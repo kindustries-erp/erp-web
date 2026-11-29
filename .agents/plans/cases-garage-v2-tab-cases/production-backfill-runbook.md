@@ -23,7 +23,7 @@ Số liệu staging chỉ để tham khảo, không dùng làm số mong đợi 
 - **Thứ tự deploy.** Code mới cần cột mới, nên migration chạy trước code. Code cũ còn chạy thì mỗi lần đồng bộ ghi lại số theo cách cũ, nên backfill chạy **sau** khi deploy xong.
 - **Trạng thái production chưa biết:** có đủ bảng garage v2 chưa, còn migration nào đang chờ, số phiếu, phiếu nhập tay, field sửa đè. Staging có 0 phiếu nhập tay và 0 field sửa đè, nên hai đường này **chưa được thử trên dữ liệu thật**.
 - **File giá trị cũ không chứng minh đã commit.** Script ghi file trước `COMMIT`. Chỉ tin khi thấy dòng `Đã ghi (một transaction).` Giờ trong tên file là UTC.
-- **Script đang bị gitignore** (`erp-api/.gitignore` dòng 26, `/scripts/*`): phải thêm ngoại lệ hoặc `git add -f`, nếu không production không có script.
+- **Script và `.gitignore`:** `/scripts/*` bị chặn mặc định; ba script của đợt này đã có ngoại lệ và đã commit. Script mới cho production cũng phải thêm ngoại lệ.
 
 ## 3. Thứ tự chạy
 
@@ -32,7 +32,12 @@ Chạy trong `erp-api`, luôn truyền file env tường minh (dưới đây là
 
 1. **Kiểm chỉ đọc:** `SELECT current_database();`, báo tên DB. `bun run migration:show` (kiểm trước nó đọc file env nào). `$S scripts/analyze-cases-garage-money.ts <env>`.
 2. **Backup:** `pg_dump -Fc` vào `backups/`, mật khẩu truyền qua `PG*` env, không in ra. Kiểm `pg_restore -l` thấy `TABLE DATA` của `cases_garage`, `case_lines_garage`, `kgara_cases`, `kgara_case_settlements`.
-3. ⛔ **Migration:** `20261129090000-add-quote-fields-cases-garage`, `20261129133000-add-data-warnings-cases-garage` (chỉ thêm cột, có `down()`). Runner chạy mọi migration đang chờ, nên phải xem hết danh sách ở bước 1.
+3. ⛔ **Migration:** runner chạy mọi migration đang chờ, nên phải xem hết danh sách ở bước 1. Tính đến 2026-11-29 code mới cần ít nhất:
+   - `20261129090000-add-quote-fields-cases-garage`, `20261129133000-add-data-warnings-cases-garage` (garage; chỉ thêm cột, có `down()`).
+   - `20261129123000-add-profile-link-override-users-management` (user, đợt khác; chỉ thêm cột). Thiếu thì truy vấn `users_management` lỗi.
+   - `20261129140500-create-company-profile-management` (đợt khác; tạo bảng và chép dữ liệu từ `company_profile`). In phiếu thu chi garage đọc hồ sơ công ty từ bảng này.
+   - Quyền `company_profile` (sửa hồ sơ công ty): em không thấy migration trên cấp quyền cho role nào; kiểm role sau khi deploy.
+   - Cả bốn đã có trên `erp_greenway_staging` (kiểm 2026-11-29).
 4. ⛔ **Deploy code mới.**
 5. ⛔ **Đồng bộ lại chi tiết** phiếu `HEADER_STALE`, `NO_DETAIL` còn tồn tại trên KGara. Lưu giá trị trước khi đồng bộ.
 6. ⛔ **Cấn trừ đầu kỳ:** `$S scripts/create-legacy-kgara-opening-receipts.ts <env>` (dry-run). Anh duyệt số, rồi thêm `--apply --expect-cases=<n> --expect-total=<số>`. Chỉ áp cho phiếu phát sinh trước 2026-07-01. Script không ghi nếu có phiếu sẽ bị đổi số đang lưu. Xem mục "Đã có cấn trừ nhưng KGara ghi thu nhiều hơn ERP". Staging: 77 phiếu, 83 dòng, 513.700.433.

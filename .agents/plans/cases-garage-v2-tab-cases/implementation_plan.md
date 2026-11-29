@@ -108,7 +108,7 @@ Runner: Main Agent. `J` = `bunx jest <spec>`, `V` = `bunx vitest run <test>`, `T
 - [x] **2.0.12** `KINDU-2370` (P0, mới) `helpers/legacy-opening-receipt.plan.ts` + spec, `scripts/create-legacy-kgara-opening-receipts.ts`: cấn trừ một lần cho phiếu cũ. Đã ghi staging: 77 phiếu, 83 dòng, 513.700.433.
 - [x] **2.0.8** `KINDU-2365` (P1) DTO, mapper list, `case-query.*`: `overCollectedAmount`, `overPaidAmount`, `dataWarnings`; lọc và sắp theo chúng. Kiểm: J.
 - [x] **2.0.9** `KINDU-2366` (P0) `cases-dashboard-garage` query KPI `[MODIFY]`: dùng cùng định nghĩa đã thu và còn thu với danh sách, theo đề xuất được duyệt ở 0.2.2. Kiểm: J module dashboard.
-- [ ] **2.0.13** `KINDU-2377` (P1, mới) `helpers/case-totals.helper.ts` + spec: phiếu nhập tay chỉ ghi nhận doanh thu, chi phí, lãi khi hoàn thành (`recognizeResult`, mục 2.7 của `money-rules.md`); làm cùng 2.3.x. Gồm cả còn thu theo phương án A. Kiểm: J.
+- [x] **2.0.13** `KINDU-2377` (P1, mới) `helpers/case-totals.helper.ts` + spec: phiếu nhập tay chỉ ghi nhận doanh thu, chi phí, lãi khi hoàn thành (`recognizeResult`, mục 2.7 của `money-rules.md`); làm cùng 2.3.x. Gồm cả còn thu theo phương án A. Kiểm: J.
 
 ### Phase 2: API còn lại
 - [x] **2.2.1** `KINDU-2312` (P1) Tóm tắt tài chính và cấn trừ: **V2 tự tính** bằng `rules/`, đọc qua `legacy-source/`, không gọi controller/service V1. Kiểm: J.
@@ -122,6 +122,7 @@ Runner: Main Agent. `J` = `bunx jest <spec>`, `V` = `bunx vitest run <test>`, `T
 - [ ] **2.3.1** `KINDU-2315` (P0) Helper thuần cho field ERP: bỏ override, cập nhật snapshot. Kiểm: J.
 - [ ] **2.3.2** `KINDU-2316` (P0) Service ghi config: transaction, mirror một chiều trong `legacy-source/`, luật OJ, thuộc tính, audit, sổ nợ sau commit. Kiểm: J gồm rollback.
 - [ ] **2.3.3** `KINDU-2317` (P0) `PATCH :id/config`, nối `PATCH :id`. Kiểm: J controller, RBAC.
+- [x] **2.3.4** `KINDU-2405` (mới, P0) Phiếu đồng bộ: V2 đổi trạng thái hoặc khôi phục thì tính lại tiền và cảnh báo trong cùng transaction, cùng hàm với projector. Kiểm: J, chạy service thật trên staging trong transaction luôn rollback.
 - [ ] **2.4.1** `KINDU-2318` 3 route sync. **Tạm gọi bộ đồng bộ V1** qua port đặt sau `legacy-source/`. Kiểm: J.
 - [ ] **2.4.2** `KINDU-2319` Xuất Excel **viết trong V2**, dùng truy vấn danh sách V2; chỉ dùng lại tiện ích Excel chung. Kiểm: J.
 - [ ] **2.4.3** `KINDU-2320` Controller xuất (tạo job, lịch sử, tải). Kiểm: J.
@@ -149,6 +150,7 @@ Runner: Main Agent. `J` = `bunx jest <spec>`, `V` = `bunx vitest run <test>`, `T
 - [ ] **4.2.1** `KINDU-2337` SKILL `cases-garage` (quy tắc tiền, một cửa, mirror) và SKILL web.
 - [ ] **4.2.2** `KINDU-2338` `/sync-agents`, `validate-agent-system.sh`, note AFFiNE.
 - [ ] **4.2.3** `KINDU-2397` (mới) Sẵn sàng backfill production: script khôi phục từ file giá trị cũ, diễn tập restore, chốt [production-backfill-runbook.md](production-backfill-runbook.md). Phải xong trước khi chạy production.
+- [x] **4.1.4** `KINDU-2406` (từ audit) `legacy-source/legacy-gross-profit.reader.spec.ts`. Kiểm: J.
 - [ ] **4.3.1** `KINDU-2339` Walkthrough, parity cuối, việc đợt 2, danh sách phụ thuộc V1 còn lại.
 
 **Thứ tự chạy:** 0.2.1 → 0.2.2 ⛔ → 2.0.1 → 2.0.2 → 1.2.1 ⛔ → 2.0.3 → 2.0.4 → 2.0.5 → 2.0.6 → 2.0.7 ⛔ → 2.0.8 → 2.0.9 → 2.2 → 2.3 → 2.4 → Phase 3 → Phase 4.
@@ -180,6 +182,7 @@ Runner: Main Agent. `J` = `bunx jest <spec>`, `V` = `bunx vitest run <test>`, `T
 
 ## ⏸️ Session Checkpoint
 - **Active Task**: `None`.
+- **2.3.4, 2.0.13, 4.1.4 xong** (2026-11-29): V2 đổi status hoặc khôi phục thì tính lại tiền, cảnh báo trong cùng transaction; phiếu nhập tay ghi nhận theo trạng thái; thêm spec reader lãi gộp. Chạy service thật trên `erp_greenway_staging` trong transaction rollback: 735 phiếu tính lại lệch 0; đổi rồi khôi phục về đúng ban đầu; phiếu nhập tay đúng; DB không đổi. Phần còn lại của 2.3.1–2.3.3 chưa làm.
 - **2.2.6 xong**: detail trả `quoteDetail` và 5 field dòng; sửa lỗi đọc số km có dấu phẩy (136 phiếu); 571 test. Backfill đã `--apply` trên `erp_greenway_staging` (anh duyệt): 292/768 phiếu, không cột ngoài dự kiến bị đổi, chạy lại dry-run 0. Dump `erp-api/backups/20261129T145257-before-odometer-outstanding-erp_greenway_staging.dump`. Kinh nghiệm cho production: [production-backfill-runbook.md](production-backfill-runbook.md).
 - **2.0.14 xong**: còn thu (đọc, lọc, tổng, drawer, sơ đồ, Tổng quan) chỉ có ở phiếu hoàn thành; tổng 2.423.000.733 (286 phiếu); hai tab khớp 13/13 tháng; 562 test. Cột `outstanding_amount` đang lưu còn số ở phiếu chưa hoàn thành, xóa ở lần backfill trước 4.1.2 (xin duyệt trước khi ghi). `2.0.13` gồm cả còn thu của phiếu nhập tay.
 - **2.2.5 xong**: danh sách và chi tiết trả `agingDays` (quy tắc 2.5). 735 phiếu khớp tính độc lập; 286 phiếu có tuổi nợ. Jest 4 module garage 101 suite / 557 test, TSC, eslint, scanner đạt.
@@ -199,6 +202,6 @@ Runner: Main Agent. `J` = `bunx jest <spec>`, `V` = `bunx vitest run <test>`, `T
 - **2.0.12 xong**: đã chèn 83 dòng trên `erp_greenway_staging`; `kgara_cases`, `cases_garage`, phiếu thu chi, sổ nợ không đổi. Hoàn tác: xóa đúng các id trong `erp-api/backups/legacy-opening-receipts-2026-11-29T06-25-08-269Z.json`. Backup: `20261129-before-legacy-opening-receipts-erp_greenway_staging.dump`.
 - **Đã xong**: 0.2.1, 0.2.2, 2.0.10 (sửa lệch +7 giờ; 768/768 ngày đúng), 2.0.11 (đồng bộ lại 11 phiếu; 15 phiếu KGara đã xóa không đồng bộ).
 - **Backup staging**: `erp-api/backups/20261129T051945-erp_greenway_staging-before-quote-fields.dump`, `20261129-before-detail-sync-3-cases-erp_greenway_staging.json`, `20261129-before-detail-resync-remaining-erp_greenway_staging.json`.
-- **Hành động tiếp theo khi Resume**: làm 2.2.7. Trước 4.1.2 chạy lại backfill (staging đã deploy còn chạy code cũ). Trước production: xong mục 5 của runbook.
+- **Hành động tiếp theo khi Resume**: làm 2.2.7. Đã commit, chưa push. Trước 4.1.2 chạy lại backfill (staging đã deploy còn chạy code cũ). Trước production: xong mục 5 của runbook.
 - **Ghi chú**: 2.0.1 đưa `legacy-opening-receipt.plan.ts` vào danh sách cho phép của boundary spec nếu cần.
 - **Lưu ý commit**: `erp-api/.gitignore` dòng 26 chặn `/scripts/*`; 3 script (backfill, analyze, opening receipts) cần thêm ngoại lệ hoặc `git add -f`.
