@@ -16,6 +16,9 @@ Số liệu staging chỉ để tham khảo, không dùng làm số mong đợi 
 | 6 | Quy tắc "còn thu" đổi sau lần backfill tiền: cột lưu còn số ở 189 phiếu chưa hoàn thành hoặc đã hủy (7.309.452.959 → 2.423.000.733) | Chốt hết quy tắc tiền rồi mới backfill production. Đổi quy tắc thì chạy lại |
 | 7 | Kết nối `pg` tự viết, dùng thẳng `DATABASE_URL`, lỗi `self-signed certificate` | Lấy `databaseUrl` và `ssl` từ `resolveScriptEnv` (`src/common/scripts/load-script-env.ts`) |
 | 8 | Lệnh kiểm bị treo vì có lệnh chờ stdin | Chạy từng bước riêng, thêm `</dev/null` và `timeout`; không gộp sửa file với ghi DB trong một lệnh |
+| 9 | Sổ nợ phải trả còn tính chiết khấu TK521 vào chi phí (staging: 25 phiếu, 31.538.900) | Deploy code mới rồi chạy `resync-garage-payable-costs.ts` (dry-run, duyệt, `--apply --expect-cases=<n>`) |
+| 10 | Chạy thử bằng `syncCase` chia lại luôn tiền thu của 5 phiếu bảo hiểm (phân bổ tạo trước khi đổi quy tắc chia ở commit `5ab6f33c`) | Script phải trả chỉ gọi `projectCase`. Phân bổ cũ vẫn sẽ bị chia lại ở lần V1 đồng bộ kế tiếp của phiếu; xử lý riêng, có duyệt |
+| 11 | Watcher `nest start -b swc --watch` không build file mới, API local tắt | Sau khi thêm file, kiểm API còn chạy; không thì khởi động lại watcher |
 
 ## 2. Cạm bẫy riêng của production
 
@@ -43,7 +46,8 @@ Chạy trong `erp-api`, luôn truyền file env tường minh (dưới đây là
 6. ⛔ **Cấn trừ đầu kỳ:** `$S scripts/create-legacy-kgara-opening-receipts.ts <env>` (dry-run). Anh duyệt số, rồi thêm `--apply --expect-cases=<n> --expect-total=<số>`. Chỉ áp cho phiếu phát sinh trước 2026-07-01. Script không ghi nếu có phiếu sẽ bị đổi số đang lưu. Xem mục "Đã có cấn trừ nhưng KGara ghi thu nhiều hơn ERP". Staging: 77 phiếu, 83 dòng, 513.700.433.
 7. **Chụp mốc:** hash mỗi dòng `cases_garage` (bỏ các cột dự kiến đổi) và hash bảng `case_lines_garage`. Chạy `reconcile-garage-debts-ledger.ts` lấy mốc sổ nợ.
 8. ⛔ **Backfill:** `$S scripts/backfill-cases-garage-quote-fields.ts <env>` (dry-run). Anh duyệt số phiếu đổi, tổng trước/sau từng cột và cảnh báo. Rồi thêm `--apply` (và `--confirm=<tên DB>` nếu script đòi). Ghi trong một transaction `SERIALIZABLE`; lỗi thì rollback toàn bộ.
-9. **Đối chiếu** theo mục 4.
+9. ⛔ **Sổ nợ phải trả** (sau backfill, vì phân tích công nợ đọc `cases_garage.cost`): `$S src/v2/modules/debts-flow-garage/scripts/resync-garage-payable-costs.ts <env> --out=<file>` (dry-run). Anh duyệt danh sách, rồi `--apply --expect-cases=<n>`. File dòng cũ: `backups/garage-payable-old-rows-*.json` (chưa có script khôi phục). Đối chiếu: `reconcile-garage-debts-ledger.ts`, dòng `Lệch v2 ↔ sổ nợ` bằng 0; V1 lệch phải trả là dự kiến.
+10. **Đối chiếu** theo mục 4.
 
 ## 4. Điều kiện đạt sau backfill
 

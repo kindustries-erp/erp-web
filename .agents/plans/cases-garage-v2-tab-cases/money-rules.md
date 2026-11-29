@@ -129,6 +129,38 @@ Dùng chung định nghĩa: doanh thu là tổng dòng trước thuế, chi phí
 
 Cảnh báo lưu: `NO_DETAIL` 13 và `HEADER_STALE` 2 (đều ở phiếu KGara đã xóa), `SPLIT_MISMATCH` 20, `COST_MISSING` 18 (17 phiếu còn hiệu lực), `COST_MISMATCH` 5, `REVENUE_MISMATCH` 0. Số ở bảng này thay cho số đo trước đồng bộ ở mục 1–3.
 
+### 2.9 Tab Khách hàng (task 2.2.7, anh chốt 2026-11-29)
+
+| Khoản | Quy tắc V2 |
+| :--- | :--- |
+| Định danh khách | **(tài khoản KGara, mã khách)** của phiếu đang mở. Phiếu không có mã khách thì không gộp với phiếu nào |
+| Bảng phiếu | Mọi phiếu của khách: mọi trạng thái, mọi ngày, kể cả phiếu bị loại khỏi công nợ hoặc báo cáo (giao diện gắn nhãn). Số từng dòng và dòng tổng dùng cùng truy vấn với danh sách chính |
+| Phạm vi thẻ và tuổi nợ | Phiếu **hoàn thành**, mọi thời gian, **không** bị loại khỏi công nợ và báo cáo. Vì vậy tổng của bảng có thể lớn hơn thẻ |
+| Tổng phải thu, đã thu, còn nợ | Tổng theo phạm vi thẻ, dùng quy tắc 2.1 và 2.2 |
+| Tỷ lệ thu hồi | (tổng phải thu − còn nợ) / tổng phải thu, một chữ số thập phân; tổng phải thu bằng 0 thì để trống. Thu dư không làm tỷ lệ vượt 100% |
+| Tuổi nợ | Quy tắc 2.5; còn nợ chia nhóm 0–30, 31–60, 61–90, trên 90 ngày. Phiếu thiếu ngày hoàn thành vào nhóm "không rõ tuổi" để các nhóm cộng lại bằng còn nợ. Nhóm chỉ ghi khoảng ngày, không gọi là quá hạn |
+| Quyền | GARAGE READ như các tab khác của drawer (V1 yêu cầu GARAGE_DEBTS READ) |
+
+- Không áp mốc 01/07/2026, nên số có thể khác trang công nợ V2 (bắt đầu từ mốc đó).
+- **Lỗi của V1:** V1 gộp khách chỉ theo mã. Đo 2026-11-29 (`erp_greenway_staging`, chỉ đọc, 735 phiếu còn hiệu lực): MAIN và OJ trùng **40 mã khách, cả 40 mã đứng tên hai khách khác nhau**. Trong cùng một tài khoản không mã nào mang hai tên.
+
+### 2.10 Định danh khách trong mọi phân hệ garage V2 (anh chốt 2026-11-29)
+
+- Cùng mã khách nhưng khác tài khoản KGara là **hai khách khác nhau**. Mọi phép gộp, lọc, bấm sang chi tiết dùng cặp (tài khoản, mã). Phiếu không có mã không gộp với nhau.
+- Không sửa mã lưu trong DB. Giao diện hiện mã gốc kèm nhãn tài khoản cho **mọi** khách, kể cả MAIN (Phase 3). Excel (2.4.2) có cột tài khoản riêng.
+- Task 2.2.8: top 5 khách của phân tích công nợ và drawer mốc thời gian đã gộp theo cặp này.
+
+#### Đối chiếu công nợ V2 (2026-11-29, `erp_greenway_staging`, chỉ đọc, hoàn thành từ 01/07/2026, không bị loại)
+
+| Phía | Phân tích công nợ | Sổ nợ | Danh sách phiếu V2 |
+| :--- | ---: | ---: | ---: |
+| Còn phải thu | 742.698.650 | 742.698.650 | 742.698.650 (47 phiếu còn nợ; so từng phiếu với sổ nợ lệch 0) |
+| Còn phải trả | 804.606.625 | 804.606.625 | 773.067.725 |
+
+Phải trả lệch 31.538.900 ở 25 phiếu: chi phí gốc trong sổ nợ bằng chi phí V2 cộng chiết khấu TK521, trái Q6.
+
+**Đã sửa code (task 2.2.9, anh duyệt), chưa ghi DB.** Sổ nợ tính chi phí bằng `resolveLegacyCaseCost` (cùng lãi gộp và quy tắc với danh sách; phiếu sửa đè chi phí hoặc trạng thái lấy số đang lưu). Phân tích công nợ đọc `cases_garage.cost`. Không còn rơi về `kgara_cases.chi_phi`. Chạy thử: 33 phiếu đổi, chỉ dòng phải trả, 0 phân bổ đổi, 0 dòng mới; còn phải trả 804.606.625 → 773.067.725; so từng phiếu với danh sách V2 lệch 0. Trong đó 4 dòng bị hủy (chi phí trên sổ chỉ là TK521), 12 phiếu đã chi vượt chi phí tổng 22.175.925 (chi dư).
+
 ## 3. Cảnh báo
 
 | Mã | Nội dung hiển thị | Số phiếu | Cách tính |

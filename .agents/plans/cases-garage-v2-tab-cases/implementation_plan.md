@@ -117,7 +117,10 @@ Runner: Main Agent. `J` = `bunx jest <spec>`, `V` = `bunx vitest run <test>`, `T
 - [x] **2.2.4** `KINDU-2341` Lãi gộp và cơ cấu chi phí theo phiếu, công thức V2. Kiểm: J.
 - [x] **2.2.5** `KINDU-2342` Tuổi nợ theo định nghĩa ở 0.2.2. Kiểm: J.
 - [x] **2.0.14** `KINDU-2392` Còn thu chỉ tính cho phiếu hoàn thành (anh chọn phương án A, 2026-11-29). Kiểm: J, API local.
-- [ ] **2.2.7** `KINDU-2391` (phát sinh từ 2.2.5) API phiếu cùng khách và thẻ tổng cho tab Khách hàng. Phạm vi "còn thu": phương án A. Kiểm: J.
+- [x] **2.2.7** `KINDU-2391` (phát sinh từ 2.2.5) API phiếu cùng khách và thẻ tổng cho tab Khách hàng. Phạm vi "còn thu": phương án A. Kiểm: J.
+- [x] **2.2.8** `KINDU-2412` (phát sinh từ 2.2.7) Công nợ V2: khách = (tài khoản KGara, mã khách); money-rules 2.10. Kiểm: J.
+- [x] **2.2.9** `KINDU-2413` (phát sinh từ 2.2.8) Phải trả công nợ V2 dùng chi phí V2: code, script chạy thử. Kiểm: J, dry-run.
+- [ ] **2.2.10** (phát sinh từ 2.2.9) ⛔ Ghi sổ nợ phải trả trên staging, sau khi code mới đã deploy; xin duyệt.
 - [x] **2.2.6** `KINDU-2343` Detail trả `quoteDetail`, 3 cột tiền, field dòng, cảnh báo. Kiểm: J.
 - [ ] **2.3.1** `KINDU-2315` (P0) Helper thuần cho field ERP: bỏ override, cập nhật snapshot. Kiểm: J.
 - [ ] **2.3.2** `KINDU-2316` (P0) Service ghi config: transaction, mirror một chiều trong `legacy-source/`, luật OJ, thuộc tính, audit, sổ nợ sau commit. Kiểm: J gồm rollback.
@@ -182,6 +185,9 @@ Runner: Main Agent. `J` = `bunx jest <spec>`, `V` = `bunx vitest run <test>`, `T
 
 ## ⏸️ Session Checkpoint
 - **Active Task**: `None`.
+- **2.2.9 xong, chưa ghi DB** (2026-11-29): chạy thử `resync-garage-payable-costs.ts` trên `erp_greenway_staging`: 33 phiếu, phải trả 804.606.625 → 773.067.725, phải thu giữ 742.698.650, hash sổ nợ không đổi. Danh sách phiếu: `erp-api/backups/garage-payable-dryrun-erp_greenway_staging-20261129.csv`. Full jest 737 suite / 4694 pass / 10 skip. API local 10003 đã tắt sau khi sửa (build của watcher thiếu `legacy-case-cost.js`), cần khởi động lại.
+- **2.2.8 xong** (2026-11-29): top 5 khách gộp theo (tài khoản, mã), trả `accountKey`; jest 735 suite / 4683 pass / 10 skip, TSC, eslint, scanner đạt. Phải thu V2 khớp 3 nguồn (742.698.650). Phải trả của công nợ còn gồm chiết khấu TK521 (lệch 31.538.900, 25 phiếu): anh duyệt sửa, làm ở 2.2.9. Phase 3: mọi nơi hiện mã khách kèm nhãn tài khoản; 2.4.2: Excel thêm cột tài khoản.
+- **2.2.7 xong** (2026-11-29): `GET :id/customer-cases`, quy tắc money-rules 2.9. API local trên `erp_greenway_staging` (chỉ GET): 735 phiếu, 299 khách, sai 0; còn nợ trên thẻ 1.130.951.170, phiếu bị loại khỏi công nợ 1.292.049.563 (cộng lại 2.423.000.733); chi nhánh khác 404. Full jest 735 suite / 4680 pass / 10 skip; TSC, eslint, scanner đạt.
 - **2.3.4, 2.0.13, 4.1.4 xong** (2026-11-29): V2 đổi status hoặc khôi phục thì tính lại tiền, cảnh báo trong cùng transaction; phiếu nhập tay ghi nhận theo trạng thái; thêm spec reader lãi gộp. Chạy service thật trên `erp_greenway_staging` trong transaction rollback: 735 phiếu tính lại lệch 0; đổi rồi khôi phục về đúng ban đầu; phiếu nhập tay đúng; DB không đổi. Phần còn lại của 2.3.1–2.3.3 chưa làm.
 - **2.2.6 xong**: detail trả `quoteDetail` và 5 field dòng; sửa lỗi đọc số km có dấu phẩy (136 phiếu); 571 test. Backfill đã `--apply` trên `erp_greenway_staging` (anh duyệt): 292/768 phiếu, không cột ngoài dự kiến bị đổi, chạy lại dry-run 0. Dump `erp-api/backups/20261129T145257-before-odometer-outstanding-erp_greenway_staging.dump`. Kinh nghiệm cho production: [production-backfill-runbook.md](production-backfill-runbook.md).
 - **2.0.14 xong**: còn thu (đọc, lọc, tổng, drawer, sơ đồ, Tổng quan) chỉ có ở phiếu hoàn thành; tổng 2.423.000.733 (286 phiếu); hai tab khớp 13/13 tháng; 562 test. Cột `outstanding_amount` đang lưu còn số ở phiếu chưa hoàn thành, xóa ở lần backfill trước 4.1.2 (xin duyệt trước khi ghi). `2.0.13` gồm cả còn thu của phiếu nhập tay.
@@ -202,6 +208,6 @@ Runner: Main Agent. `J` = `bunx jest <spec>`, `V` = `bunx vitest run <test>`, `T
 - **2.0.12 xong**: đã chèn 83 dòng trên `erp_greenway_staging`; `kgara_cases`, `cases_garage`, phiếu thu chi, sổ nợ không đổi. Hoàn tác: xóa đúng các id trong `erp-api/backups/legacy-opening-receipts-2026-11-29T06-25-08-269Z.json`. Backup: `20261129-before-legacy-opening-receipts-erp_greenway_staging.dump`.
 - **Đã xong**: 0.2.1, 0.2.2, 2.0.10 (sửa lệch +7 giờ; 768/768 ngày đúng), 2.0.11 (đồng bộ lại 11 phiếu; 15 phiếu KGara đã xóa không đồng bộ).
 - **Backup staging**: `erp-api/backups/20261129T051945-erp_greenway_staging-before-quote-fields.dump`, `20261129-before-detail-sync-3-cases-erp_greenway_staging.json`, `20261129-before-detail-resync-remaining-erp_greenway_staging.json`.
-- **Hành động tiếp theo khi Resume**: làm 2.2.7. Đã commit, chưa push. Trước 4.1.2 chạy lại backfill (staging đã deploy còn chạy code cũ). Trước production: xong mục 5 của runbook.
+- **Hành động tiếp theo khi Resume**: làm 2.3.1. 2.2.7–2.2.9 commit và push `erp-master` theo yêu cầu của anh (2026-11-29). Trước 4.1.2 chạy lại backfill (staging đã deploy còn chạy code cũ). Trước production: xong mục 5 của runbook.
 - **Ghi chú**: 2.0.1 đưa `legacy-opening-receipt.plan.ts` vào danh sách cho phép của boundary spec nếu cần.
 - **Lưu ý commit**: `erp-api/.gitignore` dòng 26 chặn `/scripts/*`; 3 script (backfill, analyze, opening receipts) cần thêm ngoại lệ hoặc `git add -f`.
