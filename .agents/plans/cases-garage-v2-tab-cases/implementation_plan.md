@@ -1,0 +1,204 @@
+# cases-garage V2 (đợt 1, bản 2): V2 tự tính, độc lập V1
+
+Repo: `erp-api`, `erp-web` · Branch: `erp-master` · Track: T2 · Structure: /erp-api-structure (Phần B) + /erp-ui-structure (Phần B)
+Consistency Check: đạt (bảng AC → Task ở cuối mục Spec)
+Plane: tiếp tục Module `cases-garage-v2-tab-cases` (KINDU-2301…2343). Task mới tạo trong module và cycle này ngay sau khi duyệt.
+
+## Context
+Anh chốt 2 nguyên tắc: **(1) V2 tính độc lập, không liên quan V1; (2) V2 phải chuẩn hơn V1 để sau này tắt hẳn V1.**
+Bản plan đầu lấy "V2 bằng V1" làm chuẩn nghiệm thu và dùng lại logic V1 qua port. Bản này đổi chuẩn: V2 có quy tắc tính riêng, đối chiếu với dữ liệu nguồn.
+
+**Đợt này chưa tắt được V1.** Đợt này làm cho **cách tính** của V2 độc lập và gom mọi chỗ đọc dữ liệu V1 về một cửa. Đồng bộ KGara và cấn trừ vẫn do V1 ghi (xem Lộ trình).
+
+## Hiện trạng đã kiểm (chỉ đọc)
+- **Nguồn thô không thuần:** `kgara_cases.raw_data` bị gộp nông payload danh sách đè lên payload chi tiết (`sync-case.service.ts:395`). ERP còn chèn thêm `TongVon`, `CostAllocationType`, `costBreakdown`, `financialSummary` (`kgara-case-lookup.service.ts`). Quy tắc V2 phải tách khóa KGara và khóa ERP.
+- **V2 đang chép số V1:** `kgara-case.field-map.ts` chép `tienCoThue`, `tienDaThanhToan`, `tienConPhaiThanhToan`; `kgara-case-money.ts` ghi rõ "cùng quy tắc dashboard V1"; mapper báo giá chép quy tắc phải thu KH/BH của V1.
+- **Hai tab có thể lệch:** `cases-dashboard-garage` (tab Tổng quan) cộng `paid_amount`, `outstanding_amount` đang lưu. Tab Phiếu dịch vụ tính từ cấn trừ. Chưa đo mức lệch.
+- **Module đọc `cases_garage`:** `cases-dashboard-garage` (cộng các cột tiền), `debts-garage` (đoạn em xem: `branch_id`), `debts-flow-garage` (đọc entity). Task 0.2.1 rà lại đầy đủ trước khi đổi số.
+- **Đã thấy dữ liệu bất thường (staging):** `GN-PDV2611-0019` (mọi khoản bằng 0, riêng `TienCoThue` 540.000); 14 phiếu chi vượt chi phí, tổng vượt 69.477.760.
+
+## 🔎 Tiền lệ trên Plane
+Tìm "KGara V2 độc lập" không có kết quả. Tìm "đồng bộ KGara v2" chỉ ra KINDU-2318 của chính module này. Đề xuất: tiếp tục module hiện tại, tạo thêm task. Không có cycle `current`.
+
+## 📝 Spec
+**Trong phạm vi:** như bản đầu (tab Phiếu dịch vụ, drawer, sửa phân loại/cờ/ghi chú/thuộc tính, đồng bộ, xuất Excel, mobile), cộng thêm: quy tắc tính riêng của V2, cảnh báo dữ liệu, "chi dư"/"thu dư", một cửa đọc dữ liệu V1.
+**Ngoài phạm vi:** thêm/sửa/xóa cấn trừ, gắn hóa đơn, thanh toán theo dòng, sửa liên kết sơ đồ, đổi URL chính (đợt 2); V2 tự đồng bộ KGara và bảng cấn trừ V2 (Lộ trình). Không chạy gì trên production.
+
+**Tiêu chí chấp nhận** (AC-1, 2, 4, 6, 7, 9 giữ nguyên)
+- **AC-1:** `/garage-cases-v2?tab=cases` mở bảng V2; `tab=overview` giữ dashboard; `/garage-cases` không đổi; chỉ admin thấy.
+- **AC-2:** đủ chức năng theo bảng parity (parity chỉ để không sót chức năng).
+- **AC-3 (đổi):** số của V2 đúng theo `money-rules.md` đã duyệt: script bất biến báo `MISMATCH 0`. Mỗi chỗ lệch V1 được phân loại; số chỗ không giải thích được = 0.
+- **AC-4:** lọc, sắp xếp, tổng khớp số đang hiển thị; tổng "toàn bộ" = tổng các dòng đúng bộ lọc (phương án A, đã xong).
+- **AC-5 (đổi):** drawer đủ khối như parity, số theo quy tắc V2.
+- **AC-6:** sửa ở V2 thì V2, V1 và sổ nợ khớp; không sinh override; có audit log.
+- **AC-7:** tab cases và drawer V2 không gọi `/api/v1/*`.
+- **AC-8 (đổi):** đồng bộ và xuất Excel chạy qua API V2 có RBAC; Excel viết trong V2, số bằng số trên bảng.
+- **AC-9:** file mới trong `src/v2` không import V1, đúng giới hạn dòng, i18n VI/EN, không `blue-*`, dùng được trên mobile.
+- **AC-10 (mới):** mỗi khoản tiền có định nghĩa, nguồn, công thức, mã cảnh báo được anh duyệt và có test. Quy tắc không đọc cột V1 đã tính sẵn, trừ ngoại lệ anh duyệt ghi trong `money-rules.md`.
+- **AC-11 (mới):** trong `cases-garage`, code chạm `kgara_*` chỉ nằm ở `legacy-source/` và danh sách phần nạp dữ liệu (projector, mapper `kgara-*`); có test chặn.
+- **AC-12 (mới):** phiếu mâu thuẫn dữ liệu, chi dư, thu dư nhìn thấy và lọc được.
+- **AC-13 (mới):** cùng bộ lọc, tổng ở tab Tổng quan bằng tổng ở tab Phiếu dịch vụ cho các khoản có ở cả hai.
+
+| AC | Task | Kiểm bằng |
+| :--- | :--- | :--- |
+| AC-1 | 3.2.3, 4.1.3 | vitest, E2E |
+| AC-2 | 0.1.1✅, 3.2.1, 3.2.2, 3.2.4 | vitest, rà parity |
+| AC-3 | 0.2.1, 2.0.3–2.0.7, 4.1.2 | script bất biến |
+| AC-4 | 2.1.2✅, 2.0.8 | jest, kiểm staging chỉ đọc |
+| AC-5 | 2.2.1–2.2.6, 3.3.1–3.3.5 | jest, vitest, E2E |
+| AC-6 | 2.3.1–2.3.3, 3.4.1 | jest, smoke |
+| AC-7 | 2.2.3, 3.1.1, 4.1.3 | grep, network trong E2E |
+| AC-8 | 2.4.1–2.4.3, 3.2.4, 3.4.2 | jest, smoke |
+| AC-9 | 3.1.2, 4.1.1 | audit, tsc, eslint |
+| AC-10 | 0.2.1, 0.2.2, 2.0.3, 2.0.4 | anh duyệt, jest |
+| AC-11 | 2.0.1, 2.0.2 | jest boundary spec |
+| AC-12 | 1.2.1, 2.0.4, 2.0.8, 3.2.5 | jest, vitest, E2E |
+| AC-13 | 2.0.9, 4.1.2 | jest, script bất biến |
+
+## ❓ Giả định (anh sửa nếu sai)
+- [ ] Phiếu nhập tay và phiếu đồng bộ dùng **chung một định nghĩa** cho doanh thu, chi phí, lãi. Hiện phiếu nhập tay tính theo dòng (`computeCaseTotals`), phiếu đồng bộ lấy theo bảng lãi gộp.
+- [ ] Cảnh báo chỉ để xem và lọc, không chặn thao tác, không tự sửa dữ liệu nguồn.
+- [ ] Chi dư, thu dư không có dòng tổng (util giới hạn 10 khóa, đã dùng đủ).
+- [ ] Field anh đã sửa đè ở V2 vẫn được giữ, quy tắc mới không ghi đè.
+
+## 🏛️ Thiết kế
+```mermaid
+graph TD
+  KG[(KGara)] -->|đồng bộ, còn là code V1| K[(kgara_*)]
+  K --> LS[cases-garage/legacy-source: một cửa đọc]
+  LS --> R[rules/: hàm thuần của V2]
+  R --> P[projector + backfill]
+  P --> C[(cases_garage: số + data_warnings)]
+  C --> L[tab Phiếu dịch vụ + drawer]
+  C --> D[tab Tổng quan]
+  L -->|ghi field ERP| C
+  L -->|mirror một chiều, tạm| K
+```
+- **Quy tắc:** hàm thuần trong `cases-garage/rules/`, đầu vào là khóa KGara trong payload, dòng hạng mục và cấn trừ; đầu ra là số và mã cảnh báo. Không nhận cột V1 đã tính sẵn.
+- **Một cửa:** SQL và repository chạm `kgara_*` chuyển vào `legacy-source/`. Sau này đổi nguồn chỉ thay ở đây. Boundary spec quét file; ngoại lệ liệt kê tường minh.
+- **DB:** thêm `cases_garage.data_warnings jsonb NOT NULL DEFAULT '[]'` (có `down()`). Chi dư và thu dư là số dẫn xuất, không thêm cột. Nếu quy tắc duyệt cần cột khác thì em quay lại xin duyệt.
+- **Mirror V2 → V1:** giữ cho phân loại, 2 cờ, ghi chú, vì V1 và các module còn đọc `kgara_cases`. Đi một chiều, nằm trong `legacy-source/`, gỡ sau.
+- **Còn phụ thuộc sau đợt này:** đồng bộ KGara (code V1); `common/services/document-traceability.service.ts` (service chung, 1.532 dòng, không viết lại); luật công nợ OJ (bọc qua `legacy-source/`).
+- **Bảo mật, đồng thời:** `@RequirePermissions` cho route mới; ghi config có `pessimistic_write` và `erp_audit_logs`; SQL tham số hóa, tên cột theo whitelist.
+- **Rollback:** URL chính giữ V1. Backfill đổi số tiền: trước `--apply` có `pg_dump -Fc` và file JSON giá trị cũ của các cột bị đổi để khôi phục. Revert code thì chạy lại backfill cũ.
+
+## 📋 Task
+Runner: Main Agent. `J` = `bunx jest <spec>`, `V` = `bunx vitest run <test>`, `TSC` = `bunx tsc --noEmit`. Mỗi task 1–2 file nguồn kèm spec; task chuyển chỗ code ghi rõ phạm vi. Đường dẫn API tính từ `erp-api/src/v2/modules/cases-garage/`. Mã KINDU của task cũ giữ nguyên.
+
+### Đã xong
+0.1.1 parity · 1.1.1, 1.1.2, 1.1.4, 1.1.3 (migration và backfill đã chạy trên staging) · 2.1.1, 2.1.2 (jest 69 suite / 335 test). Quy tắc tiền trong phần này sẽ được thay ở 2.0.x.
+
+### Phase 0.2: Quy tắc tính (chỉ đọc)
+- [x] **0.2.1** `KINDU-2355` (P0) `erp-api/scripts/analyze-cases-garage-money.ts` `[NEW]`. Kết nối ép chỉ đọc, in `current_database()`. Với 768 phiếu và các dòng: so cột đang lưu, khóa KGara ở đầu phiếu, tổng dòng, cấn trừ, bảng lãi gộp. Rà thêm: mọi nơi ghi cấn trừ có gọi projector không; module nào đọc cột tiền của `cases_garage`; mức lệch hai tab. DoD: bảng số phiếu theo từng kiểu mâu thuẫn, kèm mã mẫu. Kiểm: chạy script, TSC.
+- [x] **0.2.2** `KINDU-2356` (P0) `.agents/plans/cases-garage-v2-tab-cases/money-rules.md` `[NEW]`. Cho từng khoản: tổng phải thu, VAT, cờ hóa đơn thuế, phải thu KH, phải thu BH, đã thu, còn thu, thu dư, chi phí, đã chi, còn trả, chi dư, doanh thu, lãi, biên lãi, tuổi nợ, tiền và giá vốn dòng. Mỗi khoản: định nghĩa, nguồn, công thức, mã cảnh báo, khác biệt phiếu nhập tay, số phiếu đổi so với V2 hiện tại và so với V1. Gồm đề xuất cho AC-13. **⛔ Dừng: anh duyệt quy tắc rồi mới code.**
+
+### Phase 1.2: Database
+- [x] **1.2.1** `KINDU-2357` (P0) Migration `data_warnings` `[NEW]` và `entities/case-garage.entity.ts` `[MODIFY]`. Kiểm: J migration, TSC. **⛔ Dừng xin duyệt chạy trên staging**, chạy ngay sau khi viết để API dev không lỗi thiếu cột.
+
+### Phase 2.0: Lõi độc lập (API)
+- [x] **2.0.1** `KINDU-2358` (P0) `legacy-source/legacy-case.sql.ts` `[NEW]` + `legacy-source/legacy-boundary.spec.ts` `[NEW]`: chuyển SQL thô `kgara_*` khỏi `case-query.money.ts`, `case-query.special.ts`. DoD: spec chặn file mới ngoài danh sách cho phép. Kiểm: J.
+- [x] **2.0.2** `KINDU-2359` (P0) `legacy-source/legacy-case.reader.ts` `[NEW]`: chuyển phần đọc cấn trừ, hóa đơn liên kết, lãi gộp, chi nhánh KGara, luật OJ từ `case-list-enrichment`, `gross-profit-report`, `case-services-query`. Chỉ đổi chỗ, hành vi giữ nguyên; thu hẹp danh sách cho phép. Kiểm: J.
+- [x] **2.0.3** `KINDU-2360` (P0) `rules/case-money.rules.ts` `[NEW]` + spec theo quy tắc đã duyệt; test gồm ca 540.000, chi dư, thu dư, bảo hiểm, thiếu payload. Kiểm: J.
+- [x] **2.0.4** `KINDU-2361` (P0) `rules/case-warnings.rules.ts` `[NEW]` + spec: mã cảnh báo (và quy tắc dòng nếu 0.2.2 yêu cầu). Kiểm: J.
+- [x] **2.0.5** `KINDU-2362` (P0) `services/case-projector.service.ts`, `helpers/kgara-case.field-map.ts` `[MODIFY]`: ghi số từ `rules/`, bỏ chép cột tiền V1 (chuyển sang danh sách bỏ qua kèm lý do), thay `kgara-case-money.ts`. Kiểm: J projector, field map.
+- [x] **2.0.6** `KINDU-2363` (P0) `helpers/kgara-case-quote.mapper.ts` `[MODIFY]`: VAT và phải thu KH/BH lấy từ `rules/`. Kiểm: J.
+- [x] **2.0.7** `KINDU-2364` (P0) `scripts/backfill-cases-garage-quote-fields.ts`, `helpers/case-quote-backfill.plan.ts` `[MODIFY]`: tính lại tiền và cảnh báo, giữ override; dry-run in số phiếu đổi và tổng trước/sau từng cột; ghi file giá trị cũ trước khi ghi. Gồm cả `hasVatInvoice` còn nợ. Kiểm: J, dry-run. **⛔ Dừng xin duyệt `--apply` kèm báo cáo dry-run.**
+- [x] **2.0.10** `KINDU-2368` (P0, mới) `helpers/kgara-field-map.engine.ts` + spec: `vnLocalDateTimeToInstant` cho kết quả đúng dù tiến trình chạy TZ nào, khi `main.ts` đọc `timestamp` theo UTC. Sau sửa: chiếu lại 3 phiếu đã bị lệch +7 giờ (ghi staging, xin duyệt). Kiểm: J với TZ=UTC và TZ=Asia/Ho_Chi_Minh.
+- [x] **2.0.11** `KINDU-2369` (P0, mới) Đồng bộ lại chi tiết phiếu còn hiệu lực có đầu phiếu lệch hoặc chưa có chi tiết trên staging. Đã chạy 11 phiếu; bỏ qua 15 phiếu KGara đã xóa.
+- [x] **2.0.12** `KINDU-2370` (P0, mới) `helpers/legacy-opening-receipt.plan.ts` + spec, `scripts/create-legacy-kgara-opening-receipts.ts`: cấn trừ một lần cho phiếu cũ. Đã ghi staging: 77 phiếu, 83 dòng, 513.700.433.
+- [x] **2.0.8** `KINDU-2365` (P1) DTO, mapper list, `case-query.*`: `overCollectedAmount`, `overPaidAmount`, `dataWarnings`; lọc và sắp theo chúng. Kiểm: J.
+- [x] **2.0.9** `KINDU-2366` (P0) `cases-dashboard-garage` query KPI `[MODIFY]`: dùng cùng định nghĩa đã thu và còn thu với danh sách, theo đề xuất được duyệt ở 0.2.2. Kiểm: J module dashboard.
+- [ ] **2.0.13** `KINDU-2377` (P1, mới) `helpers/case-totals.helper.ts` + spec: phiếu nhập tay chỉ ghi nhận doanh thu, chi phí, lãi khi hoàn thành (`recognizeResult`, mục 2.7 của `money-rules.md`); làm cùng 2.3.x. Gồm cả còn thu theo phương án A. Kiểm: J.
+
+### Phase 2: API còn lại
+- [x] **2.2.1** `KINDU-2312` (P1) Tóm tắt tài chính và cấn trừ: **V2 tự tính** bằng `rules/`, đọc qua `legacy-source/`, không gọi controller/service V1. Kiểm: J.
+- [x] **2.2.2** `KINDU-2313` Hóa đơn liên kết (đọc qua `legacy-source/`) và sơ đồ chứng từ (service chung); controller `cases-garage-financials`. Kiểm: J.
+- [x] **2.2.3** `KINDU-2314` `config-options` riêng của garage (anh chốt: mỗi module tách riêng, không gộp config chung); detail trả `customAttributes`. Kiểm: J.
+- [x] **2.2.4** `KINDU-2341` Lãi gộp và cơ cấu chi phí theo phiếu, công thức V2. Kiểm: J.
+- [x] **2.2.5** `KINDU-2342` Tuổi nợ theo định nghĩa ở 0.2.2. Kiểm: J.
+- [x] **2.0.14** `KINDU-2392` Còn thu chỉ tính cho phiếu hoàn thành (anh chọn phương án A, 2026-11-29). Kiểm: J, API local.
+- [ ] **2.2.7** `KINDU-2391` (phát sinh từ 2.2.5) API phiếu cùng khách và thẻ tổng cho tab Khách hàng. Phạm vi "còn thu": phương án A. Kiểm: J.
+- [x] **2.2.6** `KINDU-2343` Detail trả `quoteDetail`, 3 cột tiền, field dòng, cảnh báo. Kiểm: J.
+- [ ] **2.3.1** `KINDU-2315` (P0) Helper thuần cho field ERP: bỏ override, cập nhật snapshot. Kiểm: J.
+- [ ] **2.3.2** `KINDU-2316` (P0) Service ghi config: transaction, mirror một chiều trong `legacy-source/`, luật OJ, thuộc tính, audit, sổ nợ sau commit. Kiểm: J gồm rollback.
+- [ ] **2.3.3** `KINDU-2317` (P0) `PATCH :id/config`, nối `PATCH :id`. Kiểm: J controller, RBAC.
+- [ ] **2.4.1** `KINDU-2318` 3 route sync. **Tạm gọi bộ đồng bộ V1** qua port đặt sau `legacy-source/`. Kiểm: J.
+- [ ] **2.4.2** `KINDU-2319` Xuất Excel **viết trong V2**, dùng truy vấn danh sách V2; chỉ dùng lại tiện ích Excel chung. Kiểm: J.
+- [ ] **2.4.3** `KINDU-2320` Controller xuất (tạo job, lịch sử, tải). Kiểm: J.
+
+### Phase 3: Web
+- [ ] **3.1.1** `KINDU-2321` Type và API client (gồm cảnh báo, chi dư, thu dư). TSC, V.
+- [ ] **3.1.2** `KINDU-2322` Đưa type dòng và badge trạng thái vào `core/cases-garage`. grep.
+- [ ] **3.2.1** `KINDU-2323` Cấu hình cột chung, xe, ngày. V.
+- [ ] **3.2.2** `KINDU-2324` Cột tài chính, dòng tổng, view mặc định và tùy chỉnh. V.
+- [ ] **3.2.3** `KINDU-2325` Trang list, tab `overview|cases`, query trên URL, `?open=`. V.
+- [ ] **3.2.4** `KINDU-2326` Nhóm trạng thái, thanh công cụ, thao tác dòng, hướng dẫn quy trình. V.
+- [ ] **3.2.5** `KINDU-2367` (mới) Badge cảnh báo kèm giải thích, hiển thị chi dư/thu dư, bộ lọc "có cảnh báo". i18n VI/EN. V.
+- [ ] **3.3.1** `KINDU-2327` Vỏ drawer và hook dữ liệu. V.
+- [ ] **3.3.2** `KINDU-2328` Tab Chi tiết: báo giá, hạng mục, xem trước chứng từ (tách task con theo parity). V.
+- [ ] **3.3.3** `KINDU-2329` Tài chính và Chứng từ liên kết, chỉ xem. V.
+- [ ] **3.3.4** `KINDU-2330` Tab Khách hàng, Lịch sử. V.
+- [ ] **3.3.5** `KINDU-2331` Cột phải, gồm danh sách cảnh báo của phiếu. V.
+- [ ] **3.4.1** `KINDU-2332` Chế độ sửa, xác nhận khi đóng còn thay đổi. V.
+- [ ] **3.4.2** `KINDU-2333` Đồng bộ và drawer xuất Excel. V.
+
+### Phase 4: QC và tri thức
+- [ ] **4.1.1** `KINDU-2334` `type:check` hai repo, eslint, audit Phần A và B.
+- [ ] **4.1.2** `KINDU-2335` (đổi) Script bất biến chỉ đọc: cột lưu = kết quả `rules/`; tổng = tổng dòng; hai tab bằng nhau. Báo cáo lệch V1 phân loại theo nguyên nhân. Chạy `reconcile-garage-debts-ledger.ts` **trước** backfill (mốc) và **sau**. DoD: `MISMATCH 0`, chỗ không giải thích được 0, chênh lệch sổ nợ so mốc được giải thích.
+- [ ] **4.1.3** `KINDU-2336` Smoke API và E2E bằng `ai-test-*`, sửa rồi hoàn nguyên, desktop và mobile. Đồng bộ KGara thử một phiếu, báo trước.
+- [ ] **4.2.1** `KINDU-2337` SKILL `cases-garage` (quy tắc tiền, một cửa, mirror) và SKILL web.
+- [ ] **4.2.2** `KINDU-2338` `/sync-agents`, `validate-agent-system.sh`, note AFFiNE.
+- [ ] **4.2.3** `KINDU-2397` (mới) Sẵn sàng backfill production: script khôi phục từ file giá trị cũ, diễn tập restore, chốt [production-backfill-runbook.md](production-backfill-runbook.md). Phải xong trước khi chạy production.
+- [ ] **4.3.1** `KINDU-2339` Walkthrough, parity cuối, việc đợt 2, danh sách phụ thuộc V1 còn lại.
+
+**Thứ tự chạy:** 0.2.1 → 0.2.2 ⛔ → 2.0.1 → 2.0.2 → 1.2.1 ⛔ → 2.0.3 → 2.0.4 → 2.0.5 → 2.0.6 → 2.0.7 ⛔ → 2.0.8 → 2.0.9 → 2.2 → 2.3 → 2.4 → Phase 3 → Phase 4.
+
+## Điểm dừng chờ anh
+1. Duyệt `money-rules.md` (0.2.2).
+2. Trước khi chạy migration trên staging (1.2.1).
+3. Trước backfill `--apply` (2.0.7): **lần này đổi số tiền đang có**, kể cả số tab Tổng quan.
+4. Trước smoke/E2E có ghi dữ liệu hoặc gọi đồng bộ KGara.
+5. Trước khi commit hoặc push.
+
+## ⚠️ Rủi ro
+- **Staging đã deploy chạy projector cũ:** mỗi lần đồng bộ, nó ghi lại số theo cách cũ lên phiếu tương ứng. Số mới chỉ giữ ổn định sau khi code mới được deploy. Trước 4.1.2 phải chạy lại backfill; kết quả QC chỉ đúng tại thời điểm chạy.
+- **Số trên màn hình sẽ đổi** ở tab V2 Tổng quan. V1 không đổi.
+- **Nguồn thô đã bị gộp:** có thể có khoản không xác định được giá trị đúng từ dữ liệu đang lưu. Khi đó quy tắc gắn cảnh báo, em không đoán; có thể cần mở KGara để xác nhận.
+- Đợt này nặng hơn bản đầu: thêm 13 task (2 task 0.2.x, 1.2.1, 9 task 2.0.x và 3.2.5). Trừ 3.2.5, tất cả làm trước khi tới giao diện.
+
+## Lộ trình tắt V1 (ngoài đợt này, mỗi mục một plan)
+1. V2 tự đồng bộ KGara và lưu payload gốc không gộp, không chèn.
+2. Bảng cấn trừ V2, thêm/sửa/xóa, chuyển dữ liệu cũ.
+3. Hóa đơn liên kết và lãi gộp sang V2.
+4. Chuyển các module còn đọc `kgara_*`.
+5. Chuyển màn V1 còn lại (chưa kiểm kê), rồi tắt.
+- Chuyển phần cấu hình (phân loại, thuộc tính tùy chỉnh: thêm, sửa, xóa, trang cấu hình) sang V2 **theo từng module**; garage nằm trong `cases-garage`. Không làm `module-config` V2 gộp.
+
+## Kiểm chứng tổng
+- Mỗi task: lệnh hẹp ghi tại task. Cuối Phase 2: `TSC`, eslint, `bunx jest src/v2/modules/cases-garage src/v2/modules/cases-dashboard-garage src/migrations`, chạy service thật trên staging bằng kết nối chỉ đọc.
+- Cuối đợt: 4.1.1 → 4.1.3; CI xanh sau khi anh yêu cầu push.
+
+## ⏸️ Session Checkpoint
+- **Active Task**: `None`.
+- **2.2.6 xong**: detail trả `quoteDetail` và 5 field dòng; sửa lỗi đọc số km có dấu phẩy (136 phiếu); 571 test. Backfill đã `--apply` trên `erp_greenway_staging` (anh duyệt): 292/768 phiếu, không cột ngoài dự kiến bị đổi, chạy lại dry-run 0. Dump `erp-api/backups/20261129T145257-before-odometer-outstanding-erp_greenway_staging.dump`. Kinh nghiệm cho production: [production-backfill-runbook.md](production-backfill-runbook.md).
+- **2.0.14 xong**: còn thu (đọc, lọc, tổng, drawer, sơ đồ, Tổng quan) chỉ có ở phiếu hoàn thành; tổng 2.423.000.733 (286 phiếu); hai tab khớp 13/13 tháng; 562 test. Cột `outstanding_amount` đang lưu còn số ở phiếu chưa hoàn thành, xóa ở lần backfill trước 4.1.2 (xin duyệt trước khi ghi). `2.0.13` gồm cả còn thu của phiếu nhập tay.
+- **2.2.5 xong**: danh sách và chi tiết trả `agingDays` (quy tắc 2.5). 735 phiếu khớp tính độc lập; 286 phiếu có tuổi nợ. Jest 4 module garage 101 suite / 557 test, TSC, eslint, scanner đạt.
+- **Chốt A** (anh, 2026-11-29): "còn thu" chỉ tính cho phiếu hoàn thành.
+- **2.2.4 xong**: `GET :id/gross-profit` (số trùng danh sách + chiết khấu, cơ cấu chi phí); `gross-profit-report` đổi sang số V2 (trước đó lấy số sổ trước chiết khấu: doanh thu 5.187.823.914, chi phí 2.994.354.648). Kiểm 735 phiếu và 557 dòng báo cáo khớp; jest 4 module garage 101 suite / 556 test, TSC, eslint, scanner đạt. Anh chốt: bỏ "lãi gộp có thuế" và "lãi dự kiến".
+- **2.2.3 xong**: `GET config-options` (`cases-garage-config.controller.ts`), chi tiết trả `customAttributes` (`{ id định nghĩa: chuỗi đang lưu }`), `services/case-config-query.service.ts` khóa cố định `GARAGE_CASE`. API local: 4 danh mục, 0 thuộc tính; 735 chi tiết trả `{}`; chưa thử được giá trị thật vì staging chưa có định nghĩa. Jest 4 module garage 101 suite / 547 test, TSC, eslint, scanner đạt.
+- **2.2.2 xong**: `GET :id/linked-invoices`, `GET :id/traceability-graph` (`services/case-documents-query.service.ts`). Kiểm chi nhánh trước khi gọi service sơ đồ chung; thiếu user id thì từ chối (service chung không che dữ liệu khi thiếu). Nút gốc dùng số v2; nút vụ việc khác bỏ số tiền (`helpers/case-traceability.mapper.ts`). 117 phiếu, 159 liên kết khớp; 10 nút vụ việc khác đều cùng chi nhánh; jest 4 module garage 99 suite / 540 test, TSC, eslint, scanner đạt. Còn: service chung chưa kiểm chi nhánh cho nút liên quan; phiếu nhập tay chưa có sơ đồ (404, hiện chưa có phiếu nhập tay).
+- **2.2.1 xong**: `GET :id/financial-summary`, `GET :id/settlements` (`cases-garage-financials.controller.ts`). Đã thu từng bên theo `payer_type`; `checkPayer` 10 phiếu (anh chọn: chỉ xét khi phần chia khớp tổng). Lam theo `/erp-api-structure`, `/erp-ui-structure` (anh nhắc 2026-11-29). 306 phiếu có cấn trừ khớp số tổng; 524 test.
+- **2.0.7 → 2.0.9 xong** (2026-11-29): backfill đã ghi staging (giá trị cũ ở `erp-api/backups/cases-garage-backfill-old-values-2026-11-29T06-40-14-641Z.json`, dump `20261129-before-money-backfill-erp_greenway_staging.dump`). API có `overCollectedAmount`, `overPaidAmount`, `dataWarnings`; lọc `column_filters.dataWarnings` (mã, `ANY`, `NONE`), sắp theo `warningCount`; ô trống xếp cuối. Tab Tổng quan khớp tab Phiếu dịch vụ 13/13 tháng. Jest 96 suite / 545 test, TSC, eslint sạch.
+- **Việc mới**: `2.0.13` (phiếu nhập tay).
+- **2.0.5, 2.0.6 xong**: projector và mapper báo giá dùng `rules/` (`rules/case-amounts.rules.ts` dùng chung với backfill). 4 module garage liên quan 91 suite / 507 test.
+- **Dry-run 2.0.7** (`erp_greenway_staging`, 768 phiếu): 763 phiếu đổi; doanh thu 7.371.865.480 → 5.110.781.408; chi phí 2.994.354.648 → 2.917.312.142; lãi 4.377.510.832 → 2.193.469.266; VAT 213.441.120 → 274.218.500; `quoteDetail` 754 (chỉ thêm `hasVatInvoice`); tổng phải thu, đã thu, còn thu, phải thu KH/BH không đổi; dòng hạng mục không đổi.
+- **Nhớ cho 2.3.x**: sửa status ở V2 trên phiếu đồng bộ phải tính lại tiền ngay (hiện chỉ tính ở lần chiếu sau).
+- **1.2.1 xong**: cột `data_warnings` đã chạy trên `erp_greenway_staging` (771 dòng rỗng; số tiền không đổi). Backup: `20261129-before-data-warnings-erp_greenway_staging.dump`.
+- **2.0.3, 2.0.4 xong**: `rules/case-money.rules.ts`, `rules/case-warnings.rules.ts` (chưa nối vào projector). `cases-garage` 47 suite / 283 test.
+- **2.0.1, 2.0.2 xong**: dữ liệu V1 đọc qua `legacy-source/`; boundary spec chỉ còn ngoại lệ module, projector, `kgara-case.mapper`. `cases-garage` 45 suite / 256 test; GET list, detail, services, lãi gộp trên API dev đều 200.
+- **2.0.12 xong**: đã chèn 83 dòng trên `erp_greenway_staging`; `kgara_cases`, `cases_garage`, phiếu thu chi, sổ nợ không đổi. Hoàn tác: xóa đúng các id trong `erp-api/backups/legacy-opening-receipts-2026-11-29T06-25-08-269Z.json`. Backup: `20261129-before-legacy-opening-receipts-erp_greenway_staging.dump`.
+- **Đã xong**: 0.2.1, 0.2.2, 2.0.10 (sửa lệch +7 giờ; 768/768 ngày đúng), 2.0.11 (đồng bộ lại 11 phiếu; 15 phiếu KGara đã xóa không đồng bộ).
+- **Backup staging**: `erp-api/backups/20261129T051945-erp_greenway_staging-before-quote-fields.dump`, `20261129-before-detail-sync-3-cases-erp_greenway_staging.json`, `20261129-before-detail-resync-remaining-erp_greenway_staging.json`.
+- **Hành động tiếp theo khi Resume**: làm 2.2.7. Trước 4.1.2 chạy lại backfill (staging đã deploy còn chạy code cũ). Trước production: xong mục 5 của runbook.
+- **Ghi chú**: 2.0.1 đưa `legacy-opening-receipt.plan.ts` vào danh sách cho phép của boundary spec nếu cần.
+- **Lưu ý commit**: `erp-api/.gitignore` dòng 26 chặn `/scripts/*`; 3 script (backfill, analyze, opening receipts) cần thêm ngoại lệ hoặc `git add -f`.
