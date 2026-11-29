@@ -63,6 +63,22 @@ describe("V2Header Organism", () => {
     expect(screen.getByTestId("custom-appearance")).toBeInTheDocument();
   });
 
+  it("render nút logo công ty trên mobile khi có onClickLogo và gọi callback khi click", () => {
+    const handleClickLogo = vi.fn();
+    render(
+      <V2Header
+        userMenuNode={<div data-testid="user-menu">Menu</div>}
+        tenantName="GREENWAY"
+        onClickLogo={handleClickLogo}
+      />,
+    );
+
+    const btn = screen.getByTestId("mobile-company-logo-btn");
+    expect(btn).toBeInTheDocument();
+    fireEvent.click(btn);
+    expect(handleClickLogo).toHaveBeenCalledTimes(1);
+  });
+
   it("áp dụng class responsive: giảm height mobile h-11 sm:h-14, hiện item cuối breadcrumb trên mobile, avatar order-1, breadcrumb order-2, notification order-3", () => {
     const { container } = render(
       <V2Header

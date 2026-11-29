@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/v2/shared/utils/cn";
+import { V2Image } from "@/v2/shared/components/atoms/v2-image";
 import { V2SidebarLogo } from "@/v2/shared/components/atoms/v2-sidebar-logo";
 import { V2SidebarToggleBtn } from "@/v2/shared/components/atoms/v2-sidebar-toggle-btn";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
@@ -8,6 +9,7 @@ import { V2SidebarHeaderProps } from "./V2SidebarHeader.type";
 
 export const V2SidebarHeader: React.FC<V2SidebarHeaderProps> = ({
   appName,
+  logoUrl,
   isCollapsed = false,
   onToggle,
   onClickLogo,
@@ -42,7 +44,13 @@ export const V2SidebarHeader: React.FC<V2SidebarHeaderProps> = ({
               onClickLogo && "cursor-pointer hover:opacity-80",
             )}
           >
-            <V2SidebarLogo />
+            <V2Image
+              src={logoUrl}
+              alt={displayAppName}
+              className="h-6 w-6 min-w-[24px] rounded-lg object-contain bg-background border border-border/60"
+              containerClassName="flex-shrink-0"
+              fallbackIcon={<V2SidebarLogo />}
+            />
             <div className="flex-1 min-w-0 overflow-hidden">
               <V2Text
                 variant="body"

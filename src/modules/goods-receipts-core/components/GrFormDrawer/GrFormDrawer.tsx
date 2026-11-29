@@ -5,7 +5,7 @@
  */
 import { useRef, useEffect, useState } from "react";
 import { useReactToPrint } from "react-to-print";
-import { useCompanyProfile } from "@/core/api/companyProfileApi";
+import { useV2CompanyProfile } from "@/v2/modules/company-profile-management";
 import { useUIStore } from "@/core/config/uiStore";
 import { useT } from "@/core/i18n";
 import { inputCls } from "@/shared/components/DrawerModal";
@@ -63,7 +63,7 @@ export function GrFormDrawer({ drawer }: GrFormDrawerProps) {
     contentRef: printRef,
     documentTitle: `PhieuNhapKho_${editing?.receiptNo || "New"}`,
   });
-  const { data: companyProfile } = useCompanyProfile();
+  const { data: companyProfile } = useV2CompanyProfile();
   const [isImportOpen, setIsImportOpen] = useState(false);
 
   const poNo = poDetail?.poNo || form.purchaseOrderId || "";

@@ -121,6 +121,7 @@ export const V2AppLayoutMobile: React.FC<V2AppLayoutProps> = ({
         tenantName={tenantName}
         branchName={branchName}
         logoUrl={logoUrl}
+        onClickLogo={onClickLogo}
         onBranchClick={onBranchClick ?? onClickLogo}
         userMenuNode={userMenuNode}
         notificationNode={notificationNode}

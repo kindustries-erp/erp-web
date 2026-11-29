@@ -83,6 +83,7 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
           activeId={activeNavId}
           onNavigate={onNavigate}
           appName={appName}
+          logoUrl={logoUrl}
           onClickLogo={onClickLogo}
           collapsed={collapsed}
           onToggleCollapse={onToggleCollapse}

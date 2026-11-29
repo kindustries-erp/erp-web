@@ -23,9 +23,9 @@ function useWithForm(
   return { qr, formData, setFormData };
 }
 
-vi.mock("@/core/api/companyProfileApi", () => ({
-  useCompanyProfile: () => ({
-    data: { company_name: "CÔNG TY TNHH BLUEWAY", short_name: "BLUEWAY" },
+vi.mock("@/v2/modules/company-profile-management", () => ({
+  useV2CompanyProfile: () => ({
+    data: { companyName: "CÔNG TY TNHH BLUEWAY", shortName: "BLUEWAY" },
   }),
 }));
 

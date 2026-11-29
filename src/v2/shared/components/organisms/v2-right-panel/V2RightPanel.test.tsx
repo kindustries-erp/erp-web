@@ -42,10 +42,10 @@ describe("V2RightPanel Organism", () => {
     // Content in middle
     expect(screen.getByTestId("test-content")).toBeInTheDocument();
 
-    // Status Bar at bottom with breadcrumb and branch
+    // Status Bar at bottom with breadcrumb only (branch badge removed)
     expect(screen.getByTestId("v2-status-bar")).toBeInTheDocument();
     expect(screen.getByText("Bán hàng")).toBeInTheDocument();
-    expect(screen.getByText("Chi nhánh Trung tâm")).toBeInTheDocument();
+    expect(screen.queryByText("Chi nhánh Trung tâm")).not.toBeInTheDocument();
 
     // Quick search trigger in top tab bar extra
     fireEvent.click(

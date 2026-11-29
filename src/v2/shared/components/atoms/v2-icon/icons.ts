@@ -20,6 +20,7 @@ export {
   Users,
   FileText,
   Building2,
+  Camera,
   Layers,
   Car,
   Network,

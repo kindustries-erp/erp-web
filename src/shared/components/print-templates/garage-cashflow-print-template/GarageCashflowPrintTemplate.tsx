@@ -62,7 +62,7 @@ export const GarageCashflowPrintTemplate = React.forwardRef<
           />
           <div className="max-w-[320px]">
             <div className="font-bold uppercase">
-              {companyProfile?.company_name || GARAGE_CASHFLOW_PRINT_DOTTED}
+              {companyProfile?.companyName || GARAGE_CASHFLOW_PRINT_DOTTED}
             </div>
             <div>{companyProfile?.address || GARAGE_CASHFLOW_PRINT_DOTTED}</div>
           </div>
@@ -131,8 +131,8 @@ export const GarageCashflowPrintTemplate = React.forwardRef<
                 companyInfo={
                   companyProfile
                     ? {
-                        companyName: companyProfile.company_name || undefined,
-                        taxCode: companyProfile.tax_code ?? undefined,
+                        companyName: companyProfile.companyName || undefined,
+                        taxCode: companyProfile.taxCode ?? undefined,
                         logo: companyProfile.logo ?? undefined,
                       }
                     : undefined

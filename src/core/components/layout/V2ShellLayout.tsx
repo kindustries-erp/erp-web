@@ -2,7 +2,12 @@ import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { Bell, ChevronsUpDown } from "lucide-react";
 import { useAppStore } from "@/core/config/appStore";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
-import { useCompanyProfile } from "@/core/api/companyProfileApi";
+import {
+  ErpCompanyProfileDrawer,
+  resolveCompanyLogoUrl,
+  useV2CompanyProfile,
+} from "@/v2/modules/company-profile-management";
+import { V2_API_BASE_URL } from "@/v2/shared/api/v2HttpClient";
 import { useT } from "@/core/i18n";
 import type { PageKey } from "@/shared/types";
 import { V2AppLayout } from "@/v2/app/layouts/v2-app-layout";
@@ -19,7 +24,6 @@ import { useV2AdaptedNavSections } from "./adapters/useV2AdaptedNavSections";
 import { useV2AdaptedTabs } from "./adapters/useV2AdaptedTabs";
 import { useEnsureValidCurrentBranch } from "./hooks/useEnsureValidCurrentBranch";
 import { useFaviconEffect } from "./hooks/useFaviconEffect";
-import { CompanyProfileDrawer } from "../CompanyProfileDrawer";
 import { V2UserProfileDrawer } from "@/v2/modules/auth";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -45,7 +49,7 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
     setAppTheme,
   } = useAppStore();
   const { employee, profile } = useAuthStore();
-  const { data: companyProfile } = useCompanyProfile();
+  const { data: companyProfile } = useV2CompanyProfile();
   const t = useT();
   useEnsureValidCurrentBranch();
   useFaviconEffect(companyProfile, t("nav.appName", "Hệ thống ERP"));
@@ -93,9 +97,14 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
     profile?.email ??
     t("nav.bottom.userFallback", "Quản trị viên");
   const branchName =
-    companyProfile?.company_name ||
-    t("v2.topbar.mainBranch", "Chi nhánh chính");
-  const tenantName = companyProfile?.company_name || "Enterprise Ecosystem";
+    companyProfile?.companyName || t("v2.topbar.mainBranch", "Chi nhánh chính");
+  const tenantName = companyProfile?.companyName || "Enterprise Ecosystem";
+  const resolvedLogoUrl = resolveCompanyLogoUrl(
+    companyProfile?.logo,
+    V2_API_BASE_URL,
+  );
+  const sidebarAppName =
+    companyProfile?.shortName?.trim() || t("nav.appName", "Hệ thống ERP");
 
   const av = displayName
     .split(" ")
@@ -387,8 +396,8 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
         onTabSelect={handleTabSelect}
         onTabClose={handleTabClose}
         breadcrumbs={breadcrumbs}
-        appName={t("nav.appName", "Hệ thống ERP")}
-        logoUrl={companyProfile?.logo || undefined}
+        appName={sidebarAppName}
+        logoUrl={resolvedLogoUrl}
         branchName={branchName}
         tenantName={tenantName}
         contentClassName="pb-1.5"
@@ -400,7 +409,6 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
         onThemeChange={setAppTheme}
         onClickLogo={() => setCompanyProfileOpen(true)}
         onSearchClick={() => setSearchModalOpen(true)}
-        onBranchClick={() => setCompanyProfileOpen(true)}
       >
         {children}
       </V2AppLayout>
@@ -415,7 +423,7 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
         }}
       />
 
-      <CompanyProfileDrawer
+      <ErpCompanyProfileDrawer
         open={companyProfileOpen}
         onClose={() => setCompanyProfileOpen(false)}
       />

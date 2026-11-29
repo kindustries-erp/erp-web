@@ -1,7 +1,12 @@
 import * as React from "react";
 import { Sparkles } from "lucide-react";
 import { cn } from "@/v2/shared/utils/cn";
-import { V2Text } from "@/v2/shared/components/atoms";
+import {
+  V2Button,
+  V2Image,
+  V2SidebarLogo,
+  V2Text,
+} from "@/v2/shared/components/atoms";
 import { Badge } from "@/v2/shared/ui";
 import { V2Breadcrumb } from "@/v2/shared/components/molecules/v2-breadcrumb";
 import { V2UserBadge } from "@/v2/shared/components/molecules/v2-user-badge";
@@ -17,6 +22,7 @@ export const V2Header: React.FC<V2HeaderProps> = ({
   tenantName,
   branchName,
   logoUrl,
+  onClickLogo,
   onBranchClick,
   showLanguageSwitcher = false,
   userMenuNode,
@@ -39,8 +45,8 @@ export const V2Header: React.FC<V2HeaderProps> = ({
       )}
       {...props}
     >
-      {/* ── Left on mobile (order-1): Avatar only. On desktop (order-3): Right ── */}
-      <div className="order-1 sm:order-3 flex items-center shrink-0">
+      {/* ── Left on mobile (order-1): Avatar + Company logo trigger. On desktop (order-3): Right ── */}
+      <div className="order-1 sm:order-3 flex items-center gap-1.5 shrink-0">
         {resolvedUserMenuNode ? (
           resolvedUserMenuNode
         ) : (
@@ -55,6 +61,25 @@ export const V2Header: React.FC<V2HeaderProps> = ({
               onBranchClick && "cursor-pointer active:scale-95 transition-all",
             )}
           />
+        )}
+        {onClickLogo && (
+          <V2Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={onClickLogo}
+            aria-label={tenantName || branchName || "Company Profile"}
+            data-testid="mobile-company-logo-btn"
+            className="sm:hidden h-9 w-9 p-1 rounded-lg shrink-0"
+          >
+            <V2Image
+              src={logoUrl}
+              alt={tenantName || branchName || "Company Logo"}
+              className="h-6 w-6 rounded-lg object-contain bg-background border border-border/60"
+              containerClassName="flex items-center justify-center"
+              fallbackIcon={<V2SidebarLogo />}
+            />
+          </V2Button>
         )}
       </div>
 

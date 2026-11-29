@@ -35,6 +35,7 @@ export interface V2SidebarProps extends V2BaseProps<HTMLElement> {
   collapsed?: boolean;
   onToggleCollapse?: () => void;
   appName?: string;
+  logoUrl?: string;
   onClickLogo?: () => void;
   onUserClick?: () => void;
   onNotificationClick?: () => void;

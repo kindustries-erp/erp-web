@@ -80,16 +80,9 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
         {children}
       </main>
 
-      {/* ── Bottom Status Bar: In OrcaQ inspired layout, breadcrumbs & branch info sit at the bottom ── */}
+      {/* ── Bottom Status Bar: Breadcrumbs only (Company Profile trigger lives at top-left) ── */}
       {hasTabs && (
-        <V2StatusBar
-          breadcrumbs={breadcrumbs}
-          branchName={branchName}
-          companyName={companyName}
-          logoUrl={logoUrl}
-          onBranchClick={onBranchClick}
-          showEnvIndicator={false}
-        />
+        <V2StatusBar breadcrumbs={breadcrumbs} showEnvIndicator={false} />
       )}
     </div>
   );

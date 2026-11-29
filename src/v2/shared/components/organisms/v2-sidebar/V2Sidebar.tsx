@@ -17,6 +17,7 @@ export const V2Sidebar: React.FC<V2SidebarProps> = ({
   collapsed,
   onToggleCollapse,
   appName,
+  logoUrl,
   onClickLogo,
   onUserClick,
   onNotificationClick,
@@ -51,6 +52,7 @@ export const V2Sidebar: React.FC<V2SidebarProps> = ({
         isCollapsed={isCollapsed}
         onToggle={toggleCollapse}
         appName={appName}
+        logoUrl={logoUrl}
         onClickLogo={onClickLogo}
       />
 
