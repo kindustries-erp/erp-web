@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Input } from "@/v2/shared/ui";
 import { cn } from "@/v2/shared/utils/cn";
+import { getV2FieldStateClasses } from "@/v2/shared/utils/v2FieldState";
 import {
   clampNumber,
   formatNumberValue,
@@ -36,6 +37,10 @@ export const V2NumberInput = React.forwardRef<
       max,
       allowNegative = false,
       locale = "vi-VN",
+      inactive,
+      disabled,
+      readOnly,
+      tabIndex,
       className,
       onFocus,
       onBlur,
@@ -56,9 +61,14 @@ export const V2NumberInput = React.forwardRef<
         type="text"
         inputMode={decimals > 0 ? "decimal" : "numeric"}
         value={shown}
+        disabled={disabled}
+        readOnly={inactive || readOnly}
+        aria-readonly={inactive || readOnly || undefined}
+        tabIndex={disabled || inactive ? -1 : tabIndex}
         className={cn(
           SIZE_STYLES[resolvedSize],
           "text-right tabular-nums",
+          getV2FieldStateClasses({ disabled, inactive }),
           className,
         )}
         onFocus={(event) => {

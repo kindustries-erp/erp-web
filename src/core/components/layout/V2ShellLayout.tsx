@@ -20,7 +20,7 @@ import { useV2AdaptedTabs } from "./adapters/useV2AdaptedTabs";
 import { useEnsureValidCurrentBranch } from "./hooks/useEnsureValidCurrentBranch";
 import { useFaviconEffect } from "./hooks/useFaviconEffect";
 import { CompanyProfileDrawer } from "../CompanyProfileDrawer";
-import { UserProfileModal } from "@/modules/auth/components/UserProfileModal";
+import { V2UserProfileDrawer } from "@/v2/modules/auth";
 import { GlobalSettingsDrawer } from "./GlobalSettingsDrawer";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -425,7 +425,7 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
         onClose={() => setCompanyProfileOpen(false)}
       />
 
-      <UserProfileModal
+      <V2UserProfileDrawer
         open={userProfileOpen}
         onClose={() => setUserProfileOpen(false)}
       />
