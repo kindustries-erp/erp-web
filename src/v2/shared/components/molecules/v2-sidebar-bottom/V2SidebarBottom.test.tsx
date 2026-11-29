@@ -66,4 +66,19 @@ describe("V2SidebarBottom Molecule", () => {
     expect(screen.queryByText("Full Email")).not.toBeInTheDocument();
     expect(renderUserMenu).toHaveBeenCalledWith({ collapsed: true });
   });
+
+  it("ẩn nút thông báo khi notificationNode={null}", () => {
+    render(
+      <V2SidebarBottom
+        avatarInitials="AD"
+        displayName="Admin User"
+        notificationNode={null}
+      />,
+    );
+
+    expect(screen.getByText("AD")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Thông báo" }),
+    ).not.toBeInTheDocument();
+  });
 });

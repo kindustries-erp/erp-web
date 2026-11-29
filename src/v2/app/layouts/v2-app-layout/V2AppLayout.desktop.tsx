@@ -1,6 +1,11 @@
 import * as React from "react";
 import { LayoutDashboard } from "lucide-react";
-import { V2Sidebar, V2RightPanel, V2EnvStamp } from "@/v2/shared/components";
+import {
+  V2Sidebar,
+  V2RightPanel,
+  V2EnvStamp,
+  resolveV2BreadcrumbsFromSections,
+} from "@/v2/shared/components";
 import { useV2PermissionChecker } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import {
@@ -47,10 +52,23 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
     [t, locale, can],
   );
 
-  const fallbackBreadcrumbs = React.useMemo(
-    () => [{ label: t("v2.nav.items.dashboard", "Tổng quan") }],
-    [t, locale],
+  const effectiveSections = React.useMemo(
+    () => sections ?? (navItems ? undefined : dynamicSections),
+    [sections, navItems, dynamicSections],
   );
+
+  const fallbackBreadcrumbs = React.useMemo(() => {
+    const navSections =
+      effectiveSections ??
+      (navItems ? [{ id: "default", items: navItems }] : []);
+    const resolved = resolveV2BreadcrumbsFromSections(
+      navSections,
+      activeNavId,
+      { onNavigate },
+    );
+    if (resolved.length > 0) return resolved;
+    return [{ label: t("v2.nav.items.dashboard", "Tổng quan") }];
+  }, [effectiveSections, navItems, activeNavId, onNavigate, t, locale]);
 
   const fallbackTabs = React.useMemo(
     () => [
@@ -78,7 +96,7 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
       {/* Card 1: Sidebar floating card */}
       {!hideSidebar && (
         <V2Sidebar
-          sections={sections ?? (navItems ? undefined : dynamicSections)}
+          sections={effectiveSections}
           items={navItems}
           activeId={activeNavId}
           onNavigate={onNavigate}
@@ -88,7 +106,7 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
           collapsed={collapsed}
           onToggleCollapse={onToggleCollapse}
           userMenuNode={userMenuNode}
-          notificationNode={notificationNode}
+          notificationNode={null}
           user={{
             displayName: effectiveUserName,
             avatarInitials: effectiveUserName
@@ -107,6 +125,7 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
         logoUrl={logoUrl}
         onSearchClick={onSearchClick}
         onBranchClick={onBranchClick}
+        topbarActions={notificationNode}
         contentClassName={contentClassName}
         tabs={tabs ?? fallbackTabs}
         activeTabId={activeTabId ?? "dashboard"}

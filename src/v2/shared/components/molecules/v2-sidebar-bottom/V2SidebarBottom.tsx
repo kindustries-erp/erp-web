@@ -117,7 +117,9 @@ export const V2SidebarBottom: React.FC<V2SidebarBottomProps> = ({
         )}
       >
         {resolvedUserMenuNode ? resolvedUserMenuNode : userButton}
-        {notificationNode ? notificationNode : notificationButton}
+        {notificationNode === null
+          ? null
+          : (notificationNode ?? notificationButton)}
       </div>
     </div>
   );

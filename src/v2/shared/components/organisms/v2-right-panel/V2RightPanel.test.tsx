@@ -71,4 +71,29 @@ describe("V2RightPanel Organism", () => {
     expect(screen.getByText("Cấu hình")).toBeInTheDocument();
     expect(screen.getByTestId("admin-content")).toBeInTheDocument();
   });
+
+  it("renders topbarActions (notification bell) to the right of quick search in TabBar extra", () => {
+    render(
+      <V2RightPanel
+        tabs={mockTabs}
+        activeTabId="dashboard"
+        onTabSelect={vi.fn()}
+        onSearchClick={vi.fn()}
+        topbarActions={<button data-testid="topbar-bell-btn">Bell</button>}
+      >
+        <div>Content</div>
+      </V2RightPanel>,
+    );
+
+    const searchBtn = screen.getByRole("button", {
+      name: "Tìm kiếm nhanh hệ thống",
+    });
+    const bellBtn = screen.getByTestId("topbar-bell-btn");
+    expect(bellBtn).toBeInTheDocument();
+    // Bell appears after search button in DOM order inside topBarExtra
+    expect(
+      searchBtn.compareDocumentPosition(bellBtn) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
 });

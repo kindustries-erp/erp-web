@@ -1,6 +1,12 @@
 import * as React from "react";
 import { BellRing } from "lucide-react";
-import { V2Button, V2Text } from "@/v2/shared/components/atoms";
+import {
+  V2Badge,
+  V2BadgeSize,
+  V2BadgeVariant,
+  V2Button,
+  V2Text,
+} from "@/v2/shared/components/atoms";
 import { V2Popover } from "../v2-popover";
 import { V2NotificationItem } from "./V2NotificationItem";
 import { useV2NotificationPopover } from "./useV2NotificationPopover.hook";
@@ -13,8 +19,8 @@ export const V2NotificationPopoverDesktop: React.FC<
   unreadCount: externalUnreadCount,
   children,
   trigger,
-  side = "top",
-  align = "start",
+  side = "bottom",
+  align = "end",
   sideOffset = 8,
   refetchInterval = 30000,
   onNotificationClick,
@@ -37,8 +43,11 @@ export const V2NotificationPopoverDesktop: React.FC<
     onNotificationClick,
   });
 
+  const effectiveUnreadCount =
+    externalUnreadCount ?? notifications.filter((n) => !n.isRead).length;
+
   const content = (
-    <div className="flex flex-col max-h-[80vh]">
+    <div className="flex flex-col max-h-[calc(100vh-84px)]">
       <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-item-border-subtle shrink-0">
         <div className="flex items-center gap-2 min-w-0">
           <BellRing className="w-4 h-4 text-primary shrink-0" />
@@ -50,6 +59,15 @@ export const V2NotificationPopoverDesktop: React.FC<
           >
             {t("v2.notifications.title", "Thông báo")}
           </V2Text>
+          {effectiveUnreadCount > 0 && (
+            <V2Badge
+              variant={V2BadgeVariant.DEFAULT}
+              size={V2BadgeSize.XS}
+              className="px-1.5 py-0 text-[10px] font-semibold"
+            >
+              {effectiveUnreadCount}
+            </V2Badge>
+          )}
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           {notifications.length > 0 && (
@@ -77,7 +95,7 @@ export const V2NotificationPopoverDesktop: React.FC<
         </div>
       </div>
 
-      <div className="overflow-y-auto max-h-[60vh] p-2.5 custom-scrollbar flex-1 min-h-0">
+      <div className="overflow-y-auto p-2.5 custom-scrollbar flex-1 min-h-0">
         {notifications.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-8 text-center">
             <div className="w-12 h-12 rounded-full bg-accent/60 flex items-center justify-center mb-3">
@@ -111,13 +129,13 @@ export const V2NotificationPopoverDesktop: React.FC<
       side={side}
       align={align}
       sideOffset={sideOffset}
-      glass
+      glass={false}
       arrow={false}
       hideCloseButton
       trigger={trigger}
       className={
         className ??
-        "w-[360px] max-w-[calc(100vw-24px)] p-0 overflow-hidden bg-surface border-item-border shadow-lg"
+        "w-[400px] max-w-[calc(100vw-24px)] p-0 overflow-hidden rounded-xl bg-surface border border-border shadow-[0_14px_38px_-6px_rgba(15,23,42,0.22),0_4px_14px_-2px_rgba(15,23,42,0.12)] dark:shadow-[0_16px_44px_rgba(0,0,0,0.65),0_0_0_1px_rgba(255,255,255,0.08)]"
       }
       content={content}
     >

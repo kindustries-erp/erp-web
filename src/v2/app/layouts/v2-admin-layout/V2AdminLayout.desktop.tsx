@@ -32,6 +32,7 @@ export const V2AdminLayoutDesktop: React.FC<V2AdminLayoutProps> = ({
     fallbackBreadcrumbs,
     handleNavigate,
   } = useV2AdminNav({
+    activeNavId,
     appName,
     tenantName,
     userName,
@@ -53,7 +54,7 @@ export const V2AdminLayoutDesktop: React.FC<V2AdminLayoutProps> = ({
           appName={effectiveAppName}
           collapsed={collapsed}
           onToggleCollapse={onToggleCollapse}
-          notificationNode={notificationNode}
+          notificationNode={null}
           user={{
             displayName: effectiveUserName,
             avatarInitials: effectiveUserName
@@ -71,6 +72,7 @@ export const V2AdminLayoutDesktop: React.FC<V2AdminLayoutProps> = ({
         logoUrl={logoUrl}
         onSearchClick={onSearchClick}
         onBranchClick={onBranchClick}
+        topbarActions={notificationNode}
         contentClassName={contentClassName}
       >
         {children}

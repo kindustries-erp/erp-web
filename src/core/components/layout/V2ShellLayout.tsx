@@ -13,6 +13,7 @@ import type { PageKey } from "@/shared/types";
 import { V2AppLayout } from "@/v2/app/layouts/v2-app-layout";
 import {
   type V2BreadcrumbItem,
+  resolveV2BreadcrumbsFromSections,
   V2UniversalSearchModal,
   V2NotificationPopover,
   V2UserMenu,
@@ -32,6 +33,11 @@ import {
 } from "@/core/api/notifications";
 import { resolveNotificationHref } from "@/v2/app/router/notificationTargetRoutes";
 import { navigateV2Url } from "@/v2/shared/utils/v2Url";
+
+const PAGE_KEY_NAV_ALIASES: Partial<Record<PageKey, string>> = {
+  "erp-permissions-core": "permission",
+  "garage-dashboard": "garage-cases",
+};
 
 interface V2ShellLayoutProps {
   children: React.ReactNode;
@@ -120,218 +126,24 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
     [navigate],
   );
 
-  // Dynamic Breadcrumb resolver based on currentPage
+  // Dynamic Breadcrumb resolver based on sidebar menu hierarchy
   const breadcrumbs: V2BreadcrumbItem[] = useMemo(() => {
-    switch (currentPage) {
-      case "dashboard":
-        return [{ label: t("nav.items.dashboard", "Tổng quan") }];
-      case "admin-dashboard-v2":
-        return [
-          { label: t("nav.items.adminDashboardV2", "Tổng quan Quản trị (v2)") },
-        ];
-      case "sales-report-dashboard":
-        return [
-          { label: t("nav.sections.sales", "Bán hàng") },
-          { label: t("nav.items.salesReportDashboard", "Báo cáo bán hàng") },
-        ];
-      case "erp-sales-orders":
-        return [
-          { label: t("nav.sections.sales", "Bán hàng") },
-          { label: t("nav.items.erpSalesOrders", "Đơn bán hàng") },
-        ];
-      case "erp-customers":
-        return [
-          { label: t("nav.sections.sales", "Bán hàng") },
-          { label: t("nav.items.customers", "Khách hàng") },
-        ];
-      case "customers-v2":
-        return [
-          { label: t("nav.sections.sales", "Bán hàng") },
-          { label: t("nav.items.customersV2", "Khách hàng (v2)") },
-        ];
-      case "after-sales":
-        return [
-          { label: t("nav.sections.sales", "Bán hàng") },
-          { label: t("nav.items.afterSales", "Sau bán hàng") },
-        ];
-      case "purchasing":
-        return [
-          { label: t("nav.sections.purchasing", "Mua hàng") },
-          { label: t("nav.items.purchasing", "Quản lý mua hàng") },
-        ];
-      case "erp-suppliers":
-        return [
-          { label: t("nav.sections.purchasing", "Mua hàng") },
-          { label: t("nav.items.suppliers", "Nhà cung cấp") },
-        ];
-      case "suppliers-v2":
-        return [
-          { label: t("nav.sections.purchasing", "Mua hàng") },
-          { label: t("nav.items.suppliersV2", "Nhà cung cấp (v2)") },
-        ];
-      case "inventory-dashboard":
-        return [
-          { label: t("nav.sections.inventory", "Kho") },
-          { label: t("nav.items.inventoryDashboard", "Tổng quan kho") },
-        ];
-      case "erp-inventory-stock":
-        return [
-          { label: t("nav.sections.inventory", "Kho") },
-          { label: t("nav.items.erpInventoryStock", "Tồn kho") },
-        ];
-      case "erp-inventory-vouchers":
-        return [
-          { label: t("nav.sections.inventory", "Kho") },
-          { label: t("nav.items.erpInventoryVouchers", "Chứng từ kho") },
-        ];
-      case "erp-inventory-tracking":
-        return [
-          { label: t("nav.sections.inventory", "Kho") },
-          {
-            label: t(
-              "nav.items.erpInventoryTrackingGroup",
-              "Theo dõi hàng hoá",
-            ),
-          },
-        ];
-      case "erp-bom":
-        return [
-          { label: t("nav.sections.manufacturing", "Sản xuất") },
-          { label: t("nav.items.erpBom", "Định mức BOM") },
-        ];
-      case "erp-production":
-        return [
-          { label: t("nav.sections.manufacturing", "Sản xuất") },
-          { label: t("nav.items.erpProduction", "Lệnh sản xuất") },
-        ];
-      case "garage-cases-v2":
-        return [
-          { label: t("nav.sections.garage", "Garage") },
-          { label: t("nav.items.garageCasesV2", "Hoạt động garage (v2)") },
-        ];
-      case "garage-dashboard":
-      case "garage-cases":
-        return [
-          { label: t("nav.sections.garage", "Garage") },
-          { label: t("nav.items.garageCases", "Hoạt động garage") },
-        ];
-      case "garage-workshop-progress":
-        return [
-          { label: t("nav.sections.garage", "Garage") },
-          {
-            label: t("nav.items.garageWorkshopProgress", "Tiến độ xưởng"),
-          },
-        ];
-      case "garage-stock-vouchers":
-        return [
-          { label: t("nav.sections.garage", "Garage") },
-          { label: t("nav.items.garageStockVouchers", "Chứng từ kho Garage") },
-        ];
-      case "garage-stock-balances":
-        return [
-          { label: t("nav.sections.garage", "Garage") },
-          { label: t("nav.items.garageStockBalances", "Tồn kho Garage") },
-        ];
-      case "garage-procurement":
-        return [
-          { label: t("nav.sections.garage", "Garage") },
-          {
-            label: t("nav.items.garageProcurement", "Mua hàng Garage"),
-          },
-        ];
-      case "garage-cashflow":
-        return [
-          { label: t("nav.sections.garage", "Garage") },
-          { label: t("nav.items.garageCashflow", "Thu chi garage") },
-        ];
-      case "garage-debts":
-        return [
-          { label: t("nav.sections.garage", "Garage") },
-          { label: t("nav.items.garageDebts", "Công nợ garage") },
-        ];
-      case "garage-opex":
-        return [
-          { label: t("nav.sections.garage", "Garage") },
-          { label: t("nav.items.garageOpex", "Chi phí vận hành") },
-        ];
-      case "vinfast-parts-stock":
-        return [
-          { label: t("nav.sections.vinfast", "Vinfast") },
-          { label: t("nav.items.vinfastPartsGroup", "Phụ tùng Vinfast") },
-        ];
-      case "cashflow":
-        return [
-          { label: t("nav.sections.accounting", "Kế toán") },
-          { label: t("nav.items.cashflow", "Dòng tiền") },
-        ];
-      case "erp-invoices":
-        return [
-          { label: t("nav.sections.accounting", "Kế toán") },
-          { label: t("nav.items.invoices", "Hóa đơn") },
-        ];
-      case "invoices-v2":
-        return [
-          { label: t("nav.sections.accounting", "Kế toán") },
-          { label: t("nav.items.invoicesV2", "Hóa đơn điện tử (v2)") },
-        ];
-      case "invoice-debts":
-        return [
-          { label: t("nav.sections.accounting", "Kế toán") },
-          { label: t("nav.items.debts", "Công nợ") },
-        ];
-      case "custom-fields":
-        return [
-          { label: t("nav.sections.settings", "Thiết lập") },
-          { label: t("nav.items.customFields", "Trường tùy chỉnh") },
-        ];
-      case "settings-branch":
-        return [
-          { label: t("nav.sections.settings", "Thiết lập") },
-          { label: t("thietlap.tabs.chi-nhanh", "Chi nhánh") },
-        ];
-      case "sys-tags":
-        return [
-          { label: t("nav.sections.settings", "Thiết lập") },
-          { label: t("nav.items.sysTags", "Tags") },
-        ];
-      case "permission":
-      case "erp-permissions-core":
-        return [
-          { label: t("breadcrumb.settings", "Hệ thống") },
-          { label: t("breadcrumb.phanquyen", "Phân quyền & Vai trò") },
-        ];
-      case "users-management":
-        return [
-          { label: t("breadcrumb.settings", "Hệ thống") },
-          { label: t("breadcrumb.users", "Quản lý người dùng") },
-        ];
-      case "file-attachments":
-        return [
-          { label: t("breadcrumb.settings", "Hệ thống") },
-          { label: t("nav.items.attachments", "Quản lý tài liệu") },
-        ];
-      case "erp-activity-logs":
-        return [
-          { label: t("breadcrumb.settings", "Hệ thống") },
-          { label: t("breadcrumb.activitylog", "Nhật ký hoạt động") },
-        ];
-      case "audit-logs-v2":
-        return [
-          { label: t("breadcrumb.settings", "Hệ thống") },
-          { label: t("nav.items.auditLogsV2", "Nhật ký hoạt động (v2)") },
-        ];
-      case "loans":
-        return [
-          { label: t("breadcrumb.tools", "Công cụ") },
-          { label: t("nav.items.loans", "Khoản vay & Lãi suất") },
-        ];
-      default:
-        return [
-          { label: t("nav.items.dashboard", "Tổng quan") },
-          { label: String(currentPage) },
-        ];
+    const resolvedNavId = PAGE_KEY_NAV_ALIASES[currentPage] ?? currentPage;
+    const fromSections = resolveV2BreadcrumbsFromSections(
+      sections,
+      resolvedNavId,
+      { onNavigate: handleNavigate },
+    );
+
+    if (fromSections.length > 0) {
+      return fromSections;
     }
-  }, [currentPage, t]);
+
+    return [
+      { label: t("nav.items.dashboard", "Tổng quan") },
+      { label: String(currentPage) },
+    ];
+  }, [currentPage, sections, handleNavigate, t]);
 
   const userMenuNode = useCallback(
     ({ collapsed = false }: { collapsed?: boolean } = {}) => (

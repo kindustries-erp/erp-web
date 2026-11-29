@@ -79,7 +79,7 @@ describe("V2Header Organism", () => {
     expect(handleClickLogo).toHaveBeenCalledTimes(1);
   });
 
-  it("áp dụng class responsive: giảm height mobile h-11 sm:h-14, hiện item cuối breadcrumb trên mobile, avatar order-1, breadcrumb order-2, notification order-3", () => {
+  it("áp dụng class responsive: giảm height mobile h-11 sm:h-14, hiện item cuối breadcrumb trên mobile, logo order-1, breadcrumb order-2, actions order-3, avatar order-4", () => {
     const { container } = render(
       <V2Header
         breadcrumbs={[
@@ -87,6 +87,7 @@ describe("V2Header Organism", () => {
           { label: "Bán hàng" },
         ]}
         userName="Admin"
+        onClickLogo={vi.fn()}
         notificationNode={<div data-testid="bell">Bell</div>}
       />,
     );
@@ -94,6 +95,12 @@ describe("V2Header Organism", () => {
     const header = screen.getByTestId("v2-header");
     expect(header).toHaveClass("h-11");
     expect(header).toHaveClass("sm:h-14");
+
+    const logoContainer = screen.getByTestId(
+      "mobile-company-logo-btn",
+    ).parentElement;
+    expect(logoContainer).toHaveClass("order-1");
+    expect(logoContainer).toHaveClass("sm:hidden");
 
     const breadcrumbContainer = container.querySelector("nav")?.parentElement;
     expect(breadcrumbContainer).toHaveClass("flex");
@@ -110,12 +117,12 @@ describe("V2Header Organism", () => {
     expect(lastCrumbWrapper).not.toHaveClass("hidden");
     expect(lastCrumbWrapper).toHaveClass("truncate");
 
-    const avatarContainer = screen.getByText("AD").closest(".order-1");
-    expect(avatarContainer).toBeInTheDocument();
-    expect(avatarContainer).toHaveClass("sm:order-3");
-
     const notificationContainer = screen.getByTestId("bell").parentElement;
     expect(notificationContainer).toHaveClass("order-3");
     expect(notificationContainer).toHaveClass("sm:order-2");
+
+    const avatarContainer = screen.getByText("AD").closest(".order-4");
+    expect(avatarContainer).toBeInTheDocument();
+    expect(avatarContainer).toHaveClass("sm:order-3");
   });
 });
