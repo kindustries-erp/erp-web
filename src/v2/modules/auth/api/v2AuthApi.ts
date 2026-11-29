@@ -63,6 +63,21 @@ export async function fetchV2Profile(): Promise<V2ProfileData> {
   return data.data;
 }
 
+export interface V2ChangePasswordPayload {
+  oldPassword: string;
+  newPassword: string;
+}
+
+/** Đổi mật khẩu của chính mình qua `POST /api/v2/auth-sessions/change-password`. */
+export async function changeV2Password(
+  payload: V2ChangePasswordPayload,
+): Promise<void> {
+  await v2HttpClient.post<AuthSessionsEnvelope<unknown>>(
+    `${AUTH_SESSIONS_PATH}/change-password`,
+    payload,
+  );
+}
+
 /** Cập nhật hồ sơ cá nhân V2 qua `PATCH /api/v2/auth-sessions/profile`. */
 export async function updateV2Profile(
   payload: V2UpdateProfilePayload,

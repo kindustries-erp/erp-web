@@ -13,12 +13,14 @@ vi.mock("@/modules/auth/domain/authStore", () => ({
       impersonation: { active: false },
       stopImpersonationAction: vi.fn(),
       bootstrapAction: vi.fn().mockResolvedValue(undefined),
+      logoutAction: vi.fn().mockResolvedValue(undefined),
     }),
 }));
 
 vi.mock("@/v2/modules/auth/api/v2AuthApi", () => ({
   fetchV2Profile: vi.fn(),
   updateV2Profile: vi.fn(),
+  changeV2Password: vi.fn(),
 }));
 
 const sampleProfile: api.V2ProfileData = {
@@ -98,5 +100,46 @@ describe("V2UserProfileDrawer", () => {
         expect.objectContaining({ fullName: "Nguyễn Văn Bình" }),
       );
     });
+  });
+
+  it("chuyển sang tab Bảo mật và đổi mật khẩu thành công qua API V2", async () => {
+    vi.mocked(api.changeV2Password).mockResolvedValueOnce(undefined);
+    render(
+      <V2UserProfileDrawer
+        open
+        onClose={vi.fn()}
+        initialProfile={sampleProfile}
+      />,
+    );
+
+    const securityTab = await screen.findByRole("tab", { name: /Bảo mật/i });
+    fireEvent.click(securityTab);
+
+    expect(
+      screen.queryByRole("button", { name: /Chỉnh sửa/i }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText(/Nhập mật khẩu hiện tại/i), {
+      target: { value: "oldpass123" },
+    });
+    fireEvent.change(screen.getByPlaceholderText(/Nhập mật khẩu mới/i), {
+      target: { value: "newpass123" },
+    });
+    fireEvent.change(screen.getByPlaceholderText(/Nhập lại mật khẩu mới/i), {
+      target: { value: "newpass123" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /Đổi mật khẩu/i }));
+
+    await waitFor(() => {
+      expect(api.changeV2Password).toHaveBeenCalledWith({
+        oldPassword: "oldpass123",
+        newPassword: "newpass123",
+      });
+    });
+
+    expect(
+      await screen.findByText(/Đổi mật khẩu thành công/i),
+    ).toBeInTheDocument();
   });
 });
