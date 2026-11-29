@@ -87,6 +87,21 @@ describe("trang dashboard garage V2", () => {
     expect(screen.getByTestId("projected-month")).toBeTruthy();
   });
 
+  it("đứng riêng thì dùng khung trang V2 có tiêu đề", () => {
+    render(<CasesDashboardGaragePage />);
+
+    expect(screen.getByTestId("v2-page-layout")).toBeTruthy();
+    expect(screen.getByText("Dashboard Garage")).toBeTruthy();
+  });
+
+  it("nhúng trong tab thì không có khung trang và tiêu đề", () => {
+    render(<CasesDashboardGaragePage embedded />);
+
+    expect(screen.queryByTestId("v2-page-layout")).toBeNull();
+    expect(screen.queryByText("Dashboard Garage")).toBeNull();
+    expect(screen.getByTestId("kpi-month")).toBeTruthy();
+  });
+
   it("mobile: chọn bố cục mobile khi viewport hẹp", () => {
     vi.mocked(useViewport).mockReturnValue({
       width: 390,

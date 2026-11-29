@@ -170,6 +170,8 @@ Runner: Main Agent. `J` = `bunx jest <spec>`, `V` = `bunx vitest run <test>`, `T
 - [ ] **3.4.2** `KINDU-2333` Đồng bộ và drawer xuất Excel. V.
 
 ### Phase 4: QC và tri thức
+- [x] **4.0.1** `KINDU-2418` Dọn nợ từ audit trước commit: thay thẻ trần bằng `V2Text` và màu cố định bằng token ở 5 file Kanban, `GarageCasePayerCell`, `GarageCaseVehicleCell`. Giữ nguyên bố cục. DoD: grep thẻ trần và màu cố định trong 7 file không còn kết quả; file < 180 dòng. Kiểm: grep, vitest `src/v2/core/cases-garage`, TSC, eslint, build-storybook. PASS: vitest core 37 file / 183 test, TSC, eslint, build-storybook. Còn lại: `GarageVehicleCasesTable` vẫn tự dựng `<table>`.
+- [x] **4.0.2** `KINDU-2419` Trang dashboard garage đứng riêng dùng `V2PageLayout`; khi nhúng vào tab thì không có header. DoD: không còn `h1` tự dựng. Kiểm: vitest trang dashboard và trang garage cases, TSC, eslint. PASS: vitest module 27 file / 121 test, cả web 696 file / 3468 test, TSC, eslint.
 - [ ] **4.1.1** `KINDU-2334` `type:check` hai repo, eslint, audit Phần A và B.
 - [ ] **4.1.2** `KINDU-2335` (đổi) Script bất biến chỉ đọc: cột lưu = kết quả `rules/`; tổng = tổng dòng; hai tab bằng nhau. Báo cáo lệch V1 phân loại theo nguyên nhân. Chạy `reconcile-garage-debts-ledger.ts` **trước** backfill (mốc) và **sau**. DoD: `MISMATCH 0`, chỗ không giải thích được 0, chênh lệch sổ nợ so mốc được giải thích.
 - [ ] **4.1.3** `KINDU-2336` Smoke API và E2E bằng `ai-test-*`, sửa rồi hoàn nguyên, desktop và mobile. Đồng bộ KGara thử một phiếu, báo trước.
@@ -240,6 +242,6 @@ Runner: Main Agent. `J` = `bunx jest <spec>`, `V` = `bunx vitest run <test>`, `T
 - **2.0.12 xong**: đã chèn 83 dòng trên `erp_greenway_staging`; `kgara_cases`, `cases_garage`, phiếu thu chi, sổ nợ không đổi. Hoàn tác: xóa đúng các id trong `erp-api/backups/legacy-opening-receipts-2026-11-29T06-25-08-269Z.json`. Backup: `20261129-before-legacy-opening-receipts-erp_greenway_staging.dump`.
 - **Đã xong**: 0.2.1, 0.2.2, 2.0.10 (sửa lệch +7 giờ; 768/768 ngày đúng), 2.0.11 (đồng bộ lại 11 phiếu; 15 phiếu KGara đã xóa không đồng bộ).
 - **Backup staging**: `erp-api/backups/20261129T051945-erp_greenway_staging-before-quote-fields.dump`, `20261129-before-detail-sync-3-cases-erp_greenway_staging.json`, `20261129-before-detail-resync-remaining-erp_greenway_staging.json`.
-- **Hành động tiếp theo khi Resume**: làm 3.3.1 (2.1.3, 3.2.1–3.2.6 xong, chưa commit). 2.2.7–2.2.9 commit và push `erp-master` theo yêu cầu của anh (2026-11-29). Trước 4.1.2 chạy lại backfill (staging đã deploy còn chạy code cũ). Trước production: xong mục 5 của runbook.
+- **Hành động tiếp theo khi Resume**: làm 3.3.1 (đã commit erp-api `ddd64b02`, erp-web `1252b067`, chưa push; 4.0.1, 4.0.2 xong, chưa commit). 2.2.7–2.2.9 commit và push `erp-master` theo yêu cầu của anh (2026-11-29). Trước 4.1.2 chạy lại backfill (staging đã deploy còn chạy code cũ). Trước production: xong mục 5 của runbook.
 - **Ghi chú**: 2.0.1 đưa `legacy-opening-receipt.plan.ts` vào danh sách cho phép của boundary spec nếu cần.
 - **Lưu ý commit**: `erp-api/.gitignore` dòng 26 chặn `/scripts/*`; 3 script (backfill, analyze, opening receipts) cần thêm ngoại lệ hoặc `git add -f`.

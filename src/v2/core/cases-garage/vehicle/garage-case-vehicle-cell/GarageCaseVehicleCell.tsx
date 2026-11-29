@@ -1,4 +1,5 @@
 import React from "react";
+import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { cn } from "@/v2/shared/utils/cn";
 
 export interface GarageCaseVehicleCellProps {
@@ -14,18 +15,24 @@ export function GarageCaseVehicleCell({
   className,
 }: GarageCaseVehicleCellProps) {
   if (!value) {
-    return <span className="text-muted-foreground/50 select-none">—</span>;
+    return (
+      <V2Text as="span" variant={null} color="faint" className="select-none">
+        —
+      </V2Text>
+    );
   }
   return (
-    <span
+    <V2Text
+      as="span"
+      variant={null}
       title={value}
       className={cn(
-        "block truncate text-xs text-slate-800 dark:text-slate-200 select-text",
+        "block truncate text-xs select-text",
         mono && "font-mono",
         className,
       )}
     >
       {value}
-    </span>
+    </V2Text>
   );
 }

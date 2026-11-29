@@ -47,14 +47,14 @@ export const GarageVehicleKanbanCard: React.FC<GarageVehicleKanbanCardProps> =
             "transition-[border-color,background-color,box-shadow] duration-150",
             "bg-kanban-card border-kanban-card-border shadow-card-item hover:border-border hover:shadow-card-item-hover",
             isOverlay &&
-              "shadow-kanban-drag border-kanban-drag-border bg-kanban-drag ring-1 ring-border/20",
+              "shadow-kanban-drag border-kanban-drag-border bg-kanban-drag ring-1 ring-border",
           )}
         >
           {/* ── Hàng 1: Biển số xe & Trạng thái phiếu active ── */}
           <div className="flex items-center justify-between gap-1.5">
             <V2Badge
               variant="outline"
-              className="bg-amber-400/10 text-amber-950 dark:text-amber-300 border-amber-500/30 dark:border-amber-400/20 font-mono font-bold text-xs px-2 py-0.5 shadow-2xs"
+              className="bg-warn-bg text-warn-fg border-border font-mono font-bold text-xs px-2 py-0.5 shadow-2xs"
             >
               {item.licensePlate}
             </V2Badge>
@@ -82,10 +82,10 @@ export const GarageVehicleKanbanCard: React.FC<GarageVehicleKanbanCardProps> =
             {(item.brandName || item.modelName || item.modelYear) && (
               <div className="flex items-center gap-1.5 text-[11px] text-muted-fg font-medium">
                 <Car className="w-3 h-3 text-muted-fg shrink-0" />
-                <span className="truncate">
+                <V2Text as="span" variant={null} color="inherit" truncate>
                   {[item.brandName, item.modelName].filter(Boolean).join(" ")}
                   {item.modelYear ? ` · ${item.modelYear}` : ""}
-                </span>
+                </V2Text>
               </div>
             )}
 
@@ -98,13 +98,13 @@ export const GarageVehicleKanbanCard: React.FC<GarageVehicleKanbanCardProps> =
                     <V2Button
                       variant="ghost"
                       size="sm"
-                      className="h-6 px-1.5 py-0 text-[11px] font-semibold text-primary hover:bg-primary/10 rounded-md gap-1"
+                      className="h-6 px-1.5 py-0 text-[11px] font-semibold text-primary hover:bg-surface-hover rounded-md gap-1"
                     >
                       <Layers className="w-3 h-3" />
-                      <span>
+                      <V2Text as="span" variant={null} color="inherit">
                         {item.caseCount}{" "}
                         {t("v2.garageCases.kanban.casesSuffix", "phiếu")}
-                      </span>
+                      </V2Text>
                     </V2Button>
                   }
                 />
@@ -120,9 +120,9 @@ export const GarageVehicleKanbanCard: React.FC<GarageVehicleKanbanCardProps> =
                   }
                 >
                   <FileText className="w-3 h-3 text-muted-fg" />
-                  <span>
+                  <V2Text as="span" variant={null} color="inherit">
                     #{item.latestCaseCode || item.cases[0]?.soChungTu}
-                  </span>
+                  </V2Text>
                 </V2Button>
               )}
 
@@ -148,7 +148,7 @@ export const GarageVehicleKanbanCard: React.FC<GarageVehicleKanbanCardProps> =
                   }
                 />
               ) : (
-                <span />
+                <V2Text as="span" variant={null} />
               )}
               {item.statusOverridden ? (
                 <GarageVehicleOverrideNotice

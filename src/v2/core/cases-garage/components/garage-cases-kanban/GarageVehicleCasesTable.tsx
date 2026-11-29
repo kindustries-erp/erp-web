@@ -1,6 +1,7 @@
 import * as React from "react";
 import { ExternalLink } from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
+import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { formatGarageMoney } from "../../cases";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { GarageCaseStatusBadge } from "../garage-case-status-badge";
@@ -32,10 +33,10 @@ export const GarageVehicleCasesTable: React.FC<
   return (
     <div
       onWheel={(e) => e.stopPropagation()}
-      className="overflow-x-auto max-h-64 overflow-y-auto rounded-lg border border-border/50 dark:border-white/[0.08] overscroll-contain"
+      className="overflow-x-auto max-h-64 overflow-y-auto rounded-lg border border-border-light overscroll-contain"
     >
       <table className="w-full text-left border-collapse text-xs">
-        <thead className="bg-surface-hover/70 dark:bg-zinc-800/60 sticky top-0 z-10 border-b border-border/50 dark:border-white/[0.08]">
+        <thead className="bg-surface-hover sticky top-0 z-10 border-b border-border-light">
           <tr className="text-[11px] text-muted-fg font-semibold uppercase tracking-wider">
             <th className="py-2 px-2.5 text-center w-10">#</th>
             {COLUMNS.map((col) => (
@@ -48,11 +49,11 @@ export const GarageVehicleCasesTable: React.FC<
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-border/40 dark:divide-white/[0.05] bg-surface/30">
+        <tbody className="divide-y divide-border-light bg-surface">
           {item.cases.map((c, idx) => (
             <tr
               key={c.id || c.rowKey}
-              className="hover:bg-surface-hover/60 transition-colors"
+              className="hover:bg-surface-hover transition-colors"
             >
               <td className="py-2 px-2.5 text-center text-muted-fg font-mono">
                 {idx + 1}
@@ -64,7 +65,9 @@ export const GarageVehicleCasesTable: React.FC<
                   className="h-auto p-0 font-mono font-bold text-xs text-primary hover:underline inline-flex items-center gap-1"
                   onClick={() => onOpenCase(c.soChungTu || c.id)}
                 >
-                  <span>{c.soChungTu}</span>
+                  <V2Text as="span" variant={null} color="inherit">
+                    {c.soChungTu}
+                  </V2Text>
                   <ExternalLink className="w-3 h-3 text-muted-fg shrink-0" />
                 </V2Button>
               </td>
@@ -94,13 +97,23 @@ export const GarageVehicleCasesTable: React.FC<
               </td>
               <td className="py-2 px-2.5 text-right font-mono font-semibold whitespace-nowrap">
                 {c.remaining > 0 ? (
-                  <span className="text-amber-600 dark:text-amber-400">
+                  <V2Text
+                    as="span"
+                    variant={null}
+                    color="inherit"
+                    className="text-warn-fg"
+                  >
                     {formatGarageMoney(c.remaining)}
-                  </span>
+                  </V2Text>
                 ) : (
-                  <span className="text-emerald-600 dark:text-emerald-400">
+                  <V2Text
+                    as="span"
+                    variant={null}
+                    color="inherit"
+                    className="text-up-fg"
+                  >
                     0 ₫
-                  </span>
+                  </V2Text>
                 )}
               </td>
             </tr>

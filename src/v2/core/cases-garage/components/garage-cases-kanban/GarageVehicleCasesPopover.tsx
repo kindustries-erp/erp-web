@@ -44,11 +44,11 @@ export const GarageVehicleCasesPopover: React.FC<
         )}
       >
         {/* ── Popover Header ── */}
-        <div className="flex items-center justify-between pb-2.5 border-b border-border/50 dark:border-white/[0.08]">
+        <div className="flex items-center justify-between pb-2.5 border-b border-border-light">
           <div className="flex items-center gap-2 min-w-0 flex-wrap">
             <V2Badge
               variant="outline"
-              className="bg-amber-400/15 text-amber-950 dark:text-amber-200 border-amber-500/40 font-mono font-bold text-xs px-2 py-0.5"
+              className="bg-warn-bg text-warn-fg border-border font-mono font-bold text-xs px-2 py-0.5"
             >
               {item.licensePlate}
             </V2Badge>
@@ -69,10 +69,10 @@ export const GarageVehicleCasesPopover: React.FC<
                 className="text-[11px] font-medium gap-1 h-5 px-1.5"
               >
                 <Car className="w-3 h-3 text-muted-fg" />
-                <span>
+                <V2Text as="span" variant={null} color="inherit">
                   {vehicleName || "—"}
                   {item.modelYear ? ` · ${item.modelYear}` : ""}
-                </span>
+                </V2Text>
               </V2Badge>
             )}
           </div>
@@ -95,30 +95,45 @@ export const GarageVehicleCasesPopover: React.FC<
         />
 
         {/* ── Popover Footer Summary ── */}
-        <div className="pt-2 border-t border-border/50 dark:border-white/[0.08] flex items-center justify-between text-xs flex-wrap gap-2">
-          <span className="text-[11px] text-muted-fg italic">
+        <div className="pt-2 border-t border-border-light flex items-center justify-between text-xs flex-wrap gap-2">
+          <V2Text
+            as="span"
+            variant={null}
+            color="muted"
+            className="text-[11px] italic"
+          >
             {t(
               "v2.garageCases.kanban.popoverHint",
               "Bấm vào số phiếu để mở xem chi tiết vụ việc",
             )}
-          </span>
+          </V2Text>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-1.5">
-              <span className="text-muted-fg">
+              <V2Text as="span" variant={null} color="muted">
                 {t("v2.garageCases.kanban.totalBilled", "Phát sinh")}:
-              </span>
-              <span className="font-mono font-bold text-foreground">
+              </V2Text>
+              <V2Text as="span" variant={null} className="font-mono font-bold">
                 {formatGarageMoney(item.totalBilled)}
-              </span>
+              </V2Text>
             </div>
             {item.totalRemaining > 0 && (
               <div className="flex items-center gap-1.5">
-                <span className="text-amber-600 dark:text-amber-400 font-medium">
+                <V2Text
+                  as="span"
+                  variant={null}
+                  color="inherit"
+                  className="text-warn-fg font-medium"
+                >
                   {t("v2.garageCases.kanban.remaining", "Còn nợ")}:
-                </span>
-                <span className="font-mono font-bold text-amber-600 dark:text-amber-400">
+                </V2Text>
+                <V2Text
+                  as="span"
+                  variant={null}
+                  color="inherit"
+                  className="font-mono font-bold text-warn-fg"
+                >
                   {formatGarageMoney(item.totalRemaining)}
-                </span>
+                </V2Text>
               </div>
             )}
           </div>
