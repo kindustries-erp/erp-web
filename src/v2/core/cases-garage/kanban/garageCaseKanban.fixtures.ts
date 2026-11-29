@@ -1,4 +1,4 @@
-import type { GarageCaseDetailRow } from "@/modules/garage/components/organisms/garage-cases-detail-drawer/components/GarageCasesTableTab.type";
+import type { GarageCaseDetailRow } from "./garageCaseKanbanRow.type";
 
 /** Dữ liệu mẫu: xe 30A-11111 có 2 phiếu (đang làm, kết thúc); xe 51F-99999 có 2 phiếu cùng báo giá. */
 export const mockCases: GarageCaseDetailRow[] = [

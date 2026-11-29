@@ -1,0 +1,69 @@
+import * as React from "react";
+import { readV2ViewState } from "@/v2/shared/components";
+import type { V2ColumnPreferencesStorage } from "@/v2/shared/components";
+import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import {
+  v2ColumnPreferencesStorage,
+  v2ViewPresetStorage,
+} from "@/v2/shared/preferences/v2TablePreferenceStorages";
+import {
+  GARAGE_CASE_VIEW_KEYS,
+  GarageCaseViewKey,
+  garageCaseViewColumns,
+  isGarageCaseViewKey,
+} from "./garageCaseViews.config";
+
+/** View hệ thống đang dùng; đang ở view tùy chỉnh thì là view nền của nó. */
+export function readGarageCaseBaseView(tableId: string): GarageCaseViewKey {
+  const { activeKey, customViews } = readV2ViewState(
+    tableId,
+    v2ViewPresetStorage,
+  );
+  const custom = customViews.find((view) => view.key === activeKey);
+  const key = custom ? custom.baseKey : activeKey;
+  return isGarageCaseViewKey(key) ? key : GarageCaseViewKey.OVERVIEW;
+}
+
+/** Chưa lưu cấu hình cột thì dùng cột của view đang chọn thay vì hiện tất cả. */
+export const garageCaseColumnStorage: V2ColumnPreferencesStorage = {
+  ...v2ColumnPreferencesStorage,
+  load: (tableId) => {
+    const saved = v2ColumnPreferencesStorage.load(tableId);
+    if (saved && (saved.order.length || Object.keys(saved.visibility).length)) {
+      return saved;
+    }
+    return {
+      sizing: saved?.sizing ?? {},
+      ...garageCaseViewColumns(readGarageCaseBaseView(tableId)),
+    };
+  },
+};
+
+const LABELS: Record<GarageCaseViewKey, [string, string]> = {
+  [GarageCaseViewKey.OVERVIEW]: ["overview", "Tổng quan"],
+  [GarageCaseViewKey.AUDIT]: ["audit", "Đối soát"],
+  [GarageCaseViewKey.ALL_COLUMNS]: ["allColumns", "Tất cả cột"],
+};
+
+/** Ba chế độ xem hệ thống cho bảng phiếu dịch vụ; view tùy chỉnh do `V2StandardTable` quản lý. */
+export function useGarageCaseTableViews(tableId: string) {
+  const { t } = useV2Translation();
+  const [view, setView] = React.useState(() => readGarageCaseBaseView(tableId));
+  const items = GARAGE_CASE_VIEW_KEYS.map((key) => ({
+    key,
+    label: t(`v2.garageCases.views.${LABELS[key][0]}`, LABELS[key][1]),
+    columns: garageCaseViewColumns(key),
+  }));
+
+  return {
+    viewModes: {
+      items,
+      activeKey: view,
+      onSelect: (key: string) => {
+        if (isGarageCaseViewKey(key)) setView(key);
+      },
+    },
+    preferencesStorage: garageCaseColumnStorage,
+    viewPresetStorage: v2ViewPresetStorage,
+  };
+}

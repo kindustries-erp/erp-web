@@ -19,8 +19,10 @@ export type CasesDashboardLayout = "desktop" | "mobile";
 /** Thân trang dùng chung; desktop xếp nhiều cột, mobile xếp dọc một cột. */
 export function CasesDashboardGaragePageBody({
   layout,
+  embedded,
 }: {
   layout: CasesDashboardLayout;
+  embedded?: boolean;
 }) {
   const { t } = useV2Translation();
   const vm = useCasesDashboardGarage();
@@ -50,13 +52,19 @@ export function CasesDashboardGaragePageBody({
   return (
     <V2Stack
       gap="md"
-      className="mx-auto w-full max-w-7xl p-4 md:p-6"
+      className={
+        embedded
+          ? "mx-auto w-full max-w-7xl"
+          : "mx-auto w-full max-w-7xl p-4 md:p-6"
+      }
       data-testid={`cases-dashboard-${layout}`}
     >
       <V2Stack gap="xs">
-        <V2Text as="h1" variant="h3" weight="bold">
-          {t("v2.casesDashboardGarage.title", "Dashboard Garage")}
-        </V2Text>
+        {embedded ? null : (
+          <V2Text as="h1" variant="h3" weight="bold">
+            {t("v2.casesDashboardGarage.title", "Dashboard Garage")}
+          </V2Text>
+        )}
         <V2Text variant="body-sm" color="muted">
           {t(
             "v2.casesDashboardGarage.subtitle",

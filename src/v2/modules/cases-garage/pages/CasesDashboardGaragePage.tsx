@@ -3,11 +3,16 @@ import { CasesDashboardGaragePageDesktop } from "./CasesDashboardGaragePage.desk
 import { CasesDashboardGaragePageMobile } from "./CasesDashboardGaragePage.mobile";
 
 /** Trang dashboard garage V2: chọn bố cục theo viewport. */
-export function CasesDashboardGaragePage() {
+export function CasesDashboardGaragePage({
+  embedded,
+}: {
+  /** Nằm trong tab của trang khác: bỏ tiêu đề và lề ngoài. */
+  embedded?: boolean;
+}) {
   const { isMobile } = useViewport();
   return isMobile ? (
-    <CasesDashboardGaragePageMobile />
+    <CasesDashboardGaragePageMobile embedded={embedded} />
   ) : (
-    <CasesDashboardGaragePageDesktop />
+    <CasesDashboardGaragePageDesktop embedded={embedded} />
   );
 }

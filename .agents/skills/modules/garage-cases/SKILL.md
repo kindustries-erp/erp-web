@@ -287,3 +287,12 @@ Cùng cơ chế với "Xuất Excel hóa đơn": tạo job nền → tiến đ�
 - `getClassificationDisplayMeta` thêm hậu tố `cases.classification.ojHasInvoice` ("OJ · Có hóa đơn" / "OJ · Invoiced") khi API trả `ojHasInvoice === true` (`null` = không phải OJ).
 - Cờ "Loại khỏi công nợ" của phiếu OJ do API tính theo hóa đơn đầu ra; thao tác đổi tay trên UI bị API bỏ qua (UI chưa khóa nút).
 - `vite.config` chỉ chạy một số thư mục test garage; test của dropdown phân loại đặt ở `modules/garage/components/__tests__/`.
+
+## 11. Tab Phiếu dịch vụ V2 `/garage-cases-v2?tab=overview|cases` (KINDU-2301, cập nhật 2026-11-29)
+- Chỉ admin, chạy song song `/garage-cases` (V1 giữ nguyên). Tab mặc định `overview` (nhúng `CasesDashboardGaragePage embedded`). Chỉ gọi `api/v2/cases-garage`. Plan, `parity.md`, `money-rules.md`: `.agents/plans/cases-garage-v2-tab-cases/`.
+- **Core** `src/v2/core/cases-garage/`: type phiếu ở `cases/`; bảng ở `components/garage-cases-table/` (`buildGarageCaseColumns`, `buildGarageCaseRowActions`, `useGarageCaseTableViews` với 3 view hệ thống `garageCaseViews.config.ts`, nhóm trạng thái `garageCaseStatusGroup.config.ts`, cảnh báo `garageCaseWarning.config.ts` + `garage-case-warning-cell/`). Core không gọi API.
+- **Module** `src/v2/modules/cases-garage/`: `pages/GarageCasesPage` + `useGarageCasesListTab`, `api/` (`casesApi`, `caseListParams`, query và mutation cấu hình không cập nhật lạc quan). Nút "Sơ đồ quy trình" nhận `WorkflowGuide` qua prop; `App.tsx` ghép với module `garage-workflow`.
+- URL: nhóm trạng thái `?cases.status=`; phiếu đang mở `?open=<id>` (`openTab=financials`, `openMode=edit`, hook `useGarageCaseOpenParam`). **Drawer chi tiết, nút Đồng bộ và Xuất Excel chưa có** (task 3.3.x, 3.4.x); API client `caseFinancialsApi`, `caseSyncApi`, `caseExportApi` đã sẵn.
+- Cảnh báo: cột `dataWarnings` (lọc `ANY`/`NONE`/mã; không gồm thu dư, chi dư), cột `overCollectedAmount`, `overPaidAmount` (không có dòng tổng, giới hạn 10 khóa summary). Định nghĩa tiền theo `money-rules.md`, đổi định nghĩa phải được duyệt.
+- Bảng dùng chung: view hệ thống có `columns` được áp tại chỗ; đổi bộ lọc theo view được hoãn qua effect (`useV2DeferredFilterChange`) để trang dựng lại bảng bằng `resetKey` không làm mất view (xem `standardize-table/references/v2-table.md`).
+- Config options riêng cho garage (`config-options` của module), không gộp chung với module khác.

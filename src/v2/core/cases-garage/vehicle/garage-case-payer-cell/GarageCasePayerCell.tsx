@@ -1,5 +1,5 @@
 import React from "react";
-import { cn } from "@/shared/utils";
+import { cn } from "@/v2/shared/utils/cn";
 
 export interface GarageCasePayerCellProps {
   name: string | null | undefined;

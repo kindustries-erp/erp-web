@@ -4,7 +4,7 @@ import { V2SearchInput } from "@/v2/shared/components/molecules/v2-search-input"
 import { V2Badge } from "@/v2/shared/components/atoms/v2-badge";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { money } from "@/shared/utils/format";
+import { formatGarageMoney } from "../../cases";
 
 export interface GarageCasesKanbanToolbarProps {
   search: string;
@@ -55,7 +55,7 @@ export const GarageCasesKanbanToolbar: React.FC<
             className="h-7 px-3 rounded-full bg-surface/70 dark:bg-zinc-900/60 border-border/40 dark:border-white/[0.08] text-foreground font-mono font-bold gap-1.5 shadow-2xs"
           >
             <CircleDollarSign className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>{money(totalRevenue)}</span>
+            <span>{formatGarageMoney(totalRevenue)}</span>
           </V2Badge>
         )}
       </div>

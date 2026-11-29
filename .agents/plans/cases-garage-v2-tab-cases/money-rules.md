@@ -161,6 +161,19 @@ Phải trả lệch 31.538.900 ở 25 phiếu: chi phí gốc trong sổ nợ b�
 
 **Đã sửa code (task 2.2.9, anh duyệt), chưa ghi DB.** Sổ nợ tính chi phí bằng `resolveLegacyCaseCost` (cùng lãi gộp và quy tắc với danh sách; phiếu sửa đè chi phí hoặc trạng thái lấy số đang lưu). Phân tích công nợ đọc `cases_garage.cost`. Không còn rơi về `kgara_cases.chi_phi`. Chạy thử: 33 phiếu đổi, chỉ dòng phải trả, 0 phân bổ đổi, 0 dòng mới; còn phải trả 804.606.625 → 773.067.725; so từng phiếu với danh sách V2 lệch 0. Trong đó 4 dòng bị hủy (chi phí trên sổ chỉ là TK521), 12 phiếu đã chi vượt chi phí tổng 22.175.925 (chi dư).
 
+### 2.11 Xuất Excel (task 2.4.2, anh chốt 2026-11-29)
+
+| Khoản | Quy tắc V2 |
+| :--- | :--- |
+| Số có trên bảng V2 | Lấy đúng từ truy vấn danh sách V2. Khoản đang trống thì ô trống. Phải thu là số tổng, không cộng lại từ phần khách và bảo hiểm. Thêm cột Thu dư, Chi dư, Tài khoản KGara |
+| Tách chi phí | Theo bút toán như drawer (mục 2.3): phụ tùng 1541, thuê ngoài 1542, hoa hồng 1543, khác, chênh lệch sổ. Các phần cộng lại bằng chi phí. Bỏ cách tách "nhân công / phụ tùng" của V1 |
+| Tách doanh thu (sheet lãi lỗ) | Dịch vụ, phụ tùng (`PT`) = tổng thành tiền trước thuế của dòng còn hiệu lực; thêm Chiết khấu (TK521). Chênh lệch = doanh thu − (dịch vụ + phụ tùng − chiết khấu). Không dồn phần thiếu vào dịch vụ |
+| Dự thu, dự chi | Giữ như V1: dự thu là phiếu thu dự kiến chưa thu; dự chi là phiếu chi chờ duyệt và đã duyệt, gắn phiếu dịch vụ; phiếu đã hủy không tính. Đọc qua `legacy-source/`. Không cộng vào đã thu, đã chi, lãi |
+| Giá vốn dòng | Mục 2.6: đọc số đang lưu, không phân bổ lại khi xuất |
+| Top khách trên Dashboard | Gộp theo (tài khoản KGara, mã khách), mục 2.10 |
+
+Đo 2026-11-29 (`erp_greenway_staging`, chỉ đọc, 578 phiếu hoàn thành): tổng dòng trước thuế bằng doanh thu ở 517 phiếu; 61 phiếu lệch, tổng 77.042.506, bằng tổng chiết khấu ở mục 1 (L3).
+
 ## 3. Cảnh báo
 
 | Mã | Nội dung hiển thị | Số phiếu | Cách tính |

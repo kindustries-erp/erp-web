@@ -77,9 +77,15 @@ const AdminDashboardV2Page = lazy(() =>
   })),
 );
 
-const CasesDashboardGarageV2Page = lazy(() =>
-  import("@/v2/modules/cases-garage").then((m) => ({
-    default: m.CasesDashboardGaragePage,
+/** Ghép trang phiếu dịch vụ với drawer quy trình: hai module không import nhau. */
+const GarageCasesV2Page = lazy(() =>
+  Promise.all([
+    import("@/v2/modules/cases-garage"),
+    import("@/v2/modules/garage-workflow"),
+  ]).then(([cases, workflow]) => ({
+    default: () => (
+      <cases.GarageCasesPage WorkflowGuide={workflow.GarageWorkflowDrawer} />
+    ),
   })),
 );
 
@@ -449,7 +455,7 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   ),
   "garage-cases-v2": () => (
     <AdminOnlyRoute>
-      <CasesDashboardGarageV2Page />
+      <GarageCasesV2Page />
     </AdminOnlyRoute>
   ),
 };

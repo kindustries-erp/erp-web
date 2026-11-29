@@ -1,9 +1,9 @@
 import * as React from "react";
 import { ExternalLink } from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
-import { money } from "@/shared/utils/format";
+import { formatGarageMoney } from "../../cases";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { KgaraCaseStatusBadge } from "@/modules/garage/components/KgaraCaseStatusBadge";
+import { GarageCaseStatusBadge } from "../garage-case-status-badge";
 import type { GarageVehicleKanbanItem } from "../../kanban";
 
 export interface GarageVehicleCasesTableProps {
@@ -84,18 +84,18 @@ export const GarageVehicleCasesTable: React.FC<
               </td>
               <td className="py-2 px-2.5 text-center whitespace-nowrap">
                 {c.serviceStatus ? (
-                  <KgaraCaseStatusBadge status={c.serviceStatus} />
+                  <GarageCaseStatusBadge status={c.serviceStatus} />
                 ) : (
                   "—"
                 )}
               </td>
               <td className="py-2 px-2.5 text-right font-mono font-semibold text-foreground whitespace-nowrap">
-                {money(c.billed)}
+                {formatGarageMoney(c.billed)}
               </td>
               <td className="py-2 px-2.5 text-right font-mono font-semibold whitespace-nowrap">
                 {c.remaining > 0 ? (
                   <span className="text-amber-600 dark:text-amber-400">
-                    {money(c.remaining)}
+                    {formatGarageMoney(c.remaining)}
                   </span>
                 ) : (
                   <span className="text-emerald-600 dark:text-emerald-400">

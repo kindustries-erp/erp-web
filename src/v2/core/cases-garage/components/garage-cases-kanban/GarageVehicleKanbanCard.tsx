@@ -5,7 +5,7 @@ import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
-import { KgaraCaseStatusBadge } from "@/modules/garage/components/KgaraCaseStatusBadge";
+import { GarageCaseStatusBadge } from "../garage-case-status-badge";
 import { GarageVehicleCasesPopover } from "./GarageVehicleCasesPopover";
 import { GarageVehicleFinanceRow } from "./GarageVehicleFinanceRow";
 import { GarageVehicleStageBadge } from "./GarageVehicleStageBadge";
@@ -60,7 +60,7 @@ export const GarageVehicleKanbanCard: React.FC<GarageVehicleKanbanCardProps> =
             </V2Badge>
 
             {item.latestStatus ? (
-              <KgaraCaseStatusBadge status={item.latestStatus} />
+              <GarageCaseStatusBadge status={item.latestStatus} />
             ) : null}
           </div>
 

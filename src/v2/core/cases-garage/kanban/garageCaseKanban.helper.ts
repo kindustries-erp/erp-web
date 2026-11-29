@@ -1,7 +1,7 @@
 import React from "react";
-import type { GarageCaseDetailRow } from "@/modules/garage/components/organisms/garage-cases-detail-drawer/components/GarageCasesTableTab.type";
+import type { GarageCaseDetailRow } from "./garageCaseKanbanRow.type";
 import type { V2KanbanLaneData } from "@/v2/shared/components/organisms/v2-kanban-board";
-import { money } from "@/shared/utils/format";
+import { formatGarageMoney } from "../cases/garageCaseMoney.format";
 import {
   GARAGE_KANBAN_LANES,
   kgaraCodeToLane,
@@ -116,7 +116,8 @@ export function buildGarageKanbanLanes(
       id: cfg.key,
       title: t(cfg.titleKey, cfg.defaultTitle),
       badgeCount: laneItems.length,
-      subtotalLabel: laneTotalBilled > 0 ? money(laneTotalBilled) : undefined,
+      subtotalLabel:
+        laneTotalBilled > 0 ? formatGarageMoney(laneTotalBilled) : undefined,
       accentColor: cfg.accentColor,
       accentClassName: cfg.accentClassName,
       icon: React.createElement(Icon, { className: "w-3.5 h-3.5" }),

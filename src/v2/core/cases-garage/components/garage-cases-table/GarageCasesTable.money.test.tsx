@@ -1,0 +1,135 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { formatGarageMoney } from "../../cases";
+import { GarageCaseColumnKey as Key } from "./GarageCaseColumns.type";
+import {
+  buildGarageCaseColumns,
+  getGarageCaseRowClassName,
+} from "./GarageCasesTable.columns";
+import { resolveCaseProgress } from "./garage-case-progress-cell";
+import { formatMargin, marginBandClass } from "./garage-case-margin-badge";
+import { caseItem, columnContext } from "./mocks/garageCaseColumns.fixture";
+
+/** `toHaveTextContent` đổi khoảng trắng không ngắt thành khoảng trắng thường ở phần nhận được. */
+const money = (value: number) => formatGarageMoney(value)!.replace(/\s/g, " ");
+
+const columns = buildGarageCaseColumns(columnContext());
+const column = (key: Key) => columns.find((c) => c.key === key)!;
+const unfinished = caseItem({
+  status: "IN_PROGRESS",
+  revenue: null,
+  cost: null,
+  profit: null,
+  margin: null,
+  outstandingAmount: null,
+  remainingPayable: null,
+  paidOutAmount: 0,
+});
+
+describe("cột tài chính", () => {
+  it("dòng tổng gửi đúng 9 khóa API, trong giới hạn 10; VAT không có tổng", () => {
+    expect(
+      columns
+        .filter((c) => c.summary && c.summary.variant !== "label")
+        .map((c) => c.key),
+    ).toEqual([
+      "revenue",
+      "cost",
+      "profit",
+      "customerReceivableAmount",
+      "insurerReceivableAmount",
+      "totalAmountWithTax",
+      "outstandingAmount",
+      "costProgress",
+      "remainingPayable",
+    ]);
+    expect(column(Key.CUSTOMER).summary?.variant).toBe("label");
+  });
+
+  it("tổng phải trả cộng theo chi phí khi bảng tự cộng", () => {
+    expect(column(Key.PAYABLE_PROGRESS).summary!.accessor!(caseItem())).toBe(
+      500_000,
+    );
+  });
+
+  it.each([
+    Key.REVENUE,
+    Key.COST,
+    Key.PROFIT,
+    Key.MARGIN,
+    Key.OUTSTANDING,
+    Key.REMAINING_PAYABLE,
+    Key.PAYABLE_PROGRESS,
+  ])("phiếu chưa hoàn thành: %s để trống, không hiện 0", (key) => {
+    const { container } = render(<>{column(key).cell(unfinished, 0)}</>);
+    expect(container).toHaveTextContent(/^—$/);
+  });
+
+  it("phiếu hoàn thành chi phí 0 vẫn hiện số 0", () => {
+    const { container } = render(
+      <>{column(Key.COST).cell(caseItem({ cost: 0 }), 0)}</>,
+    );
+    expect(container).toHaveTextContent(money(0));
+  });
+
+  it("tiến độ thu hiện đã thu, phần trăm và tổng; còn thu ở chú thích", () => {
+    const { container } = render(
+      <>{column(Key.RECEIVABLE_PROGRESS).cell(caseItem(), 0)}</>,
+    );
+    expect(container).toHaveTextContent("40%");
+    expect(container).toHaveTextContent(money(1_000_000));
+    expect(container.firstElementChild).toHaveAttribute(
+      "title",
+      `Còn phải thu: ${formatGarageMoney(600_000)}`,
+    );
+  });
+
+  it("ô thuế chỉ có nút mở Tài chính khi có hóa đơn liên kết", () => {
+    const onOpenFinancials = vi.fn();
+    const vat = buildGarageCaseColumns(
+      columnContext({ onOpenFinancials }),
+    ).find((c) => c.key === Key.VAT)!;
+    const view = render(<>{vat.cell(caseItem(), 0)}</>);
+    expect(screen.queryByRole("button")).toBeNull();
+    view.unmount();
+    const linked = caseItem({
+      linkedInvoiceCount: 3,
+      linkedInvoiceOutCount: 2,
+      linkedInvoiceInCount: 1,
+    });
+    render(<>{vat.cell(linked, 0)}</>);
+    screen.getByRole("button", { name: "2 HĐ bán ra, 1 HĐ mua vào" }).click();
+    expect(onOpenFinancials).toHaveBeenCalledWith(linked);
+  });
+
+  it("làm mờ phiếu đã hủy", () => {
+    expect(getGarageCaseRowClassName({ status: "CANCELLED" })).toBe(
+      "opacity-50",
+    );
+    expect(getGarageCaseRowClassName({ status: "COMPLETED" })).toBeUndefined();
+  });
+});
+
+describe("tiến độ thu chi", () => {
+  it.each([
+    [null, 0, null, null],
+    [1000, 0, 1000, { state: "unpaid", rate: 0 }],
+    [1000, 996, 4, { state: "partial", rate: 99 }],
+    [1000, 1000, 0, { state: "paid", rate: 100 }],
+    [1000, 1500, 0, { state: "paid", rate: 100 }],
+    [1000, 1000, null, { state: "open", rate: 100 }],
+    [null, 200, null, { state: "open", rate: null }],
+  ])("tổng %s, đã %s, còn %s", (total, paid, balance, expected) => {
+    expect(resolveCaseProgress(total, paid, balance)).toEqual(expected);
+  });
+});
+
+describe("biên lãi", () => {
+  it("6 dải màu theo ngưỡng 0, 20, 40, 60, 80", () => {
+    const bands = [-1, 0, 20, 40, 60, 80].map(marginBandClass);
+    expect(new Set(bands).size).toBe(6);
+    expect(marginBandClass(19.9)).toBe(marginBandClass(0));
+    expect(formatMargin(44.44)).toBe("+44.4%");
+    expect(formatMargin(-3)).toBe("-3.0%");
+  });
+});

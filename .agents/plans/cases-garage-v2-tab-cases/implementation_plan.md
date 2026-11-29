@@ -111,6 +111,7 @@ Runner: Main Agent. `J` = `bunx jest <spec>`, `V` = `bunx vitest run <test>`, `T
 - [x] **2.0.13** `KINDU-2377` (P1, mới) `helpers/case-totals.helper.ts` + spec: phiếu nhập tay chỉ ghi nhận doanh thu, chi phí, lãi khi hoàn thành (`recognizeResult`, mục 2.7 của `money-rules.md`); làm cùng 2.3.x. Gồm cả còn thu theo phương án A. Kiểm: J.
 
 ### Phase 2: API còn lại
+- [x] **2.1.3** `KINDU-2416` (P1, phát sinh ở 3.2.1, anh duyệt) Lọc `(Trống)` ở cột khách không khớp dòng nào: biểu thức `customer` trong `case-query.columns.ts` luôn có ít nhất một dấu cách, còn điều kiện trống so với `''`. Sửa bằng TRIM, thêm test. Kiểm: J. PASS: jest cases-garage 84 suite / 541 test, TSC, eslint. DB `erp_greenway_staging` (chỉ đọc, 768 phiếu): hiện 0 phiếu trống khách; SELECT giá trị NULL: cũ không khớp trống, mới khớp.
 - [x] **2.2.1** `KINDU-2312` (P1) Tóm tắt tài chính và cấn trừ: **V2 tự tính** bằng `rules/`, đọc qua `legacy-source/`, không gọi controller/service V1. Kiểm: J.
 - [x] **2.2.2** `KINDU-2313` Hóa đơn liên kết (đọc qua `legacy-source/`) và sơ đồ chứng từ (service chung); controller `cases-garage-financials`. Kiểm: J.
 - [x] **2.2.3** `KINDU-2314` `config-options` riêng của garage (anh chốt: mỗi module tách riêng, không gộp config chung); detail trả `customAttributes`. Kiểm: J.
@@ -122,22 +123,44 @@ Runner: Main Agent. `J` = `bunx jest <spec>`, `V` = `bunx vitest run <test>`, `T
 - [x] **2.2.9** `KINDU-2413` (phát sinh từ 2.2.8) Phải trả công nợ V2 dùng chi phí V2: code, script chạy thử. Kiểm: J, dry-run.
 - [ ] **2.2.10** (phát sinh từ 2.2.9) ⛔ Ghi sổ nợ phải trả trên staging, sau khi code mới đã deploy; xin duyệt.
 - [x] **2.2.6** `KINDU-2343` Detail trả `quoteDetail`, 3 cột tiền, field dòng, cảnh báo. Kiểm: J.
-- [ ] **2.3.1** `KINDU-2315` (P0) Helper thuần cho field ERP: bỏ override, cập nhật snapshot. Kiểm: J.
-- [ ] **2.3.2** `KINDU-2316` (P0) Service ghi config: transaction, mirror một chiều trong `legacy-source/`, luật OJ, thuộc tính, audit, sổ nợ sau commit. Kiểm: J gồm rollback.
-- [ ] **2.3.3** `KINDU-2317` (P0) `PATCH :id/config`, nối `PATCH :id`. Kiểm: J controller, RBAC.
+- [x] **2.3.1** `KINDU-2315` (P0) Helper thuần cho field ERP: bỏ override, cập nhật snapshot. Kiểm: J.
+- [x] **2.3.2** `KINDU-2316` (P0) Service ghi config: transaction, mirror một chiều trong `legacy-source/`, luật OJ, thuộc tính, audit, sổ nợ sau commit. Kiểm: J gồm rollback.
+- [x] **2.3.3** `KINDU-2317` (P0) `PATCH :id/config`, nối `PATCH :id`. Kiểm: J controller, RBAC.
 - [x] **2.3.4** `KINDU-2405` (mới, P0) Phiếu đồng bộ: V2 đổi trạng thái hoặc khôi phục thì tính lại tiền và cảnh báo trong cùng transaction, cùng hàm với projector. Kiểm: J, chạy service thật trên staging trong transaction luôn rollback.
-- [ ] **2.4.1** `KINDU-2318` 3 route sync. **Tạm gọi bộ đồng bộ V1** qua port đặt sau `legacy-source/`. Kiểm: J.
-- [ ] **2.4.2** `KINDU-2319` Xuất Excel **viết trong V2**, dùng truy vấn danh sách V2; chỉ dùng lại tiện ích Excel chung. Kiểm: J.
-- [ ] **2.4.3** `KINDU-2320` Controller xuất (tạo job, lịch sử, tải). Kiểm: J.
+- [x] **2.3.5** `KINDU-2415` (mới) `PATCH :id` ghi audit có `entityType` `GARAGE_CASE`. Kiểm: J.
+- [x] **2.4.1** `KINDU-2318` 3 route sync. **Tạm gọi bộ đồng bộ V1** qua port đặt sau `legacy-source/`. Kiểm: J.
+- [x] **2.4.2** `KINDU-2319` Xuất Excel **viết trong V2**, dùng truy vấn danh sách V2; chỉ dùng lại tiện ích Excel chung. Kiểm: J.
+- [x] **2.4.3** `KINDU-2320` Controller xuất (tạo job, lịch sử, tải). Kiểm: J.
 
 ### Phase 3: Web
-- [ ] **3.1.1** `KINDU-2321` Type và API client (gồm cảnh báo, chi dư, thu dư). TSC, V.
-- [ ] **3.1.2** `KINDU-2322` Đưa type dòng và badge trạng thái vào `core/cases-garage`. grep.
-- [ ] **3.2.1** `KINDU-2323` Cấu hình cột chung, xe, ngày. V.
-- [ ] **3.2.2** `KINDU-2324` Cột tài chính, dòng tổng, view mặc định và tùy chỉnh. V.
-- [ ] **3.2.3** `KINDU-2325` Trang list, tab `overview|cases`, query trên URL, `?open=`. V.
-- [ ] **3.2.4** `KINDU-2326` Nhóm trạng thái, thanh công cụ, thao tác dòng, hướng dẫn quy trình. V.
-- [ ] **3.2.5** `KINDU-2367` (mới) Badge cảnh báo kèm giải thích, hiển thị chi dư/thu dư, bộ lọc "có cảnh báo". i18n VI/EN. V.
+- [x] **3.1.1** `KINDU-2321` Type và API client (gồm cảnh báo, chi dư, thu dư). TSC, V.
+- [x] **3.1.2** `KINDU-2322` Đưa type dòng và badge trạng thái vào `core/cases-garage`. grep.
+- [x] **3.2.1** `KINDU-2323` Cấu hình cột chung, xe, ngày. V. PASS: cột trong `core/cases-garage/components/garage-cases-table` (thông tin, xe, chi nhánh, ngày tạo/cập nhật), khóa cột = khóa API; vitest 685 file / 3404 test, TSC, eslint core, build-storybook.
+  - Chuyển sang 3.2.2: ẩn/hiện mặc định theo view (`V2Column` không có cờ ẩn mặc định); mở tab Tài chính từ ô tiền; thứ tự ghép cột tài chính.
+  - Chưa xem trên trình duyệt (chờ 3.2.3 có trang, kiểm ở 4.1.3).
+- [x] **3.2.2** `KINDU-2324` Cột tài chính, dòng tổng, view mặc định và tùy chỉnh. V. PASS: 11 cột tiền, dòng tổng 9 khóa, 3 chế độ xem (`buildGarageCaseColumns`, `useGarageCaseTableViews`); vitest 688 file / 3438 test, TSC, eslint, build-storybook; jest cases-garage 84 suite / 542 test.
+  - API: thêm bí danh `costProgress` (lọc, sắp, tổng); khóa tổng `paidOutAmount` bỏ khỏi danh sách (giới hạn 10 khóa, không nơi nào dùng), cột vẫn lọc và sắp được.
+  - Shared: `V2ViewModeItem.columns`, bảng tự áp cột khi chọn view hệ thống (đã sửa `references/v2-table.md`; sync-agents và AFFiNE ở 4.2.2).
+  - Khác V1: ô tiền chưa có số hiện "—"; phần trăm tiến độ làm tròn xuống. Mở tab Tài chính từ nút liên kết ở ô thuế (số chứng từ mở drawer; "đối soát" ở thao tác dòng 3.2.4).
+  - Còn lại: nút "Khôi phục cột" của bảng đưa về hiện tất cả cột (hành vi chung), không về cột của view; chọn lại view để về.
+- [x] **3.2.3** `KINDU-2325` Trang list, tab `overview|cases`, query trên URL, `?open=`. V. PASS: vitest 692 file / 3448 test, TSC, eslint phần sửa.
+  - `GarageCasesPage` (module) thay trang dashboard ở route `garage-cases-v2`; tab `overview` (dashboard, bỏ tiêu đề riêng) và `cases`. `shared/utils/pageUrl.ts`: tab mặc định `overview`, `dashboard` cũ về `overview`.
+  - Query bảng trên URL tiền tố `cases.`; `?open=<id>` (+`openTab=financials`) qua `useGarageCaseOpenParam`. Chưa có drawer (3.3.1) nên bấm số chứng từ mới chỉ đổi URL.
+  - Đã nối sửa phân loại và 2 cờ ngay trên dòng (`useCaseConfigMutation`, quyền `garage:update`).
+  - Cỡ trang theo chuẩn bảng V2: 20, màn cao thì 50 (V1 luôn 20). Đặt cứng 20 thì chọn 50 sẽ mất khi tải lại vì URL bỏ giá trị bằng mặc định của khung.
+  - Chưa có chọn chi nhánh: trang hiện mọi chi nhánh (cột Chi nhánh lọc được). Cột `exclusionRules` vẫn có menu sắp xếp nhưng API bỏ qua (khung không tắt sắp xếp từng cột).
+  - Chưa xem trên trình duyệt (4.1.3).
+- [x] **3.2.4** `KINDU-2326` Nhóm trạng thái, thanh công cụ, thao tác dòng, hướng dẫn quy trình. V. PASS: vitest 695 file / 3459 test, TSC, eslint phần sửa, build-storybook.
+  - Nhóm trạng thái dùng `filterGroup` của toolbar, lưu `?cases.status=`, đổi nhóm về trang 1; đang lọc cột Trạng thái thì bỏ qua nhóm (như V1).
+  - Thao tác dòng (core, `buildGarageCaseRowActions`): đủ 5 mục; Chỉnh sửa và Phân loại thêm `openMode=edit`, khóa khi thiếu quyền `garage:update`; Đối soát mở `openTab=financials` (chỉ xem, đợt 1).
+  - Nút "Sơ đồ quy trình" trên tiêu đề trang; drawer của `garage-workflow` ghép ở `App.tsx` vì module không import module. Chữ trong drawer theo ngôn ngữ V1 (i18next) như hiện có.
+  - Nút Đồng bộ và Xuất Excel gắn cùng drawer ở **3.4.2** (chưa có nút).
+- [x] **3.2.6** `KINDU-2417` (phát sinh) Bảng V2: chọn view tự tạo có bộ lọc khác làm trang dựng lại bảng thì mất view đang chọn và cột. Sửa: `filterGroup.onChange` từ view được gọi trong effect sau khi đã lưu (`useV2DeferredFilterChange`). Test tái hiện `V2StandardTable.views.remount.test.tsx`.
+- [x] **3.2.5** `KINDU-2367` (mới) Badge cảnh báo kèm giải thích, hiển thị chi dư/thu dư, bộ lọc "có cảnh báo". i18n VI/EN. V. PASS: vitest 696 file / 3466 test, TSC, eslint phần sửa, build-storybook.
+  - Cột "Cảnh báo" (sau Trạng thái, hiện ở cả ba chế độ xem): nút số cảnh báo mở popover nhãn và giải thích 8 mã (`GarageCaseWarningList`, dùng lại ở drawer 3.3.5), dưới là thu dư, chi dư. Lọc: Có / Không có cảnh báo dữ liệu / từng mã.
+  - Cột "Thu dư", "Chi dư" (lọc số, sắp xếp; ẩn ở Tổng quan, hiện ở Đối soát và Tất cả cột; không có dòng tổng).
+  - "Có cảnh báo dữ liệu" không gồm thu dư, chi dư (API). Cột Cảnh báo có menu sắp xếp nhưng API bỏ qua (như cột Quy tắc loại trừ).
+  - Chưa xem trên trình duyệt (4.1.3).
 - [ ] **3.3.1** `KINDU-2327` Vỏ drawer và hook dữ liệu. V.
 - [ ] **3.3.2** `KINDU-2328` Tab Chi tiết: báo giá, hạng mục, xem trước chứng từ (tách task con theo parity). V.
 - [ ] **3.3.3** `KINDU-2329` Tài chính và Chứng từ liên kết, chỉ xem. V.
@@ -185,6 +208,15 @@ Runner: Main Agent. `J` = `bunx jest <spec>`, `V` = `bunx vitest run <test>`, `T
 
 ## ⏸️ Session Checkpoint
 - **Active Task**: `None`.
+- **3.1.2 xong** (2026-11-29): `GarageCaseDetailRow` sang `core/cases-garage/kanban/`; badge mới `GarageCaseStatusBadge` (core, có test và story; dùng `title` thay tooltip); `formatGarageMoney` (core) thay `money` của V1; `cn` dùng bản V2. Hai module cases-garage trong V2 chỉ còn import V1 `authStore`; `@/modules/garage` trong `src/v2` chỉ còn spec locale. Vitest 93 file / 458 test (cases-garage, garage-workflow, modules/garage V1); TSC, eslint (file đã đổi), build-storybook đạt. Chưa xem Kanban trên trình duyệt (kiểm ở 4.1.3). Chưa commit.
+- **3.1.1 xong** (2026-11-29): kiểu ở `core/cases-garage/cases/`; client `casesApi`, `caseFinancialsApi`, `caseSyncApi`, `caseExportApi`, tham số ở `modules/cases-garage/domain/caseQuery.type.ts`. `createExportJobApi` nhận thêm header tùy chọn (trước đó không gửi được chi nhánh). Vitest 98 file / 421 test (cases-garage, export-jobs và 3 module dùng export-jobs); TSC, eslint (file đã đổi) đạt; 17 cặp kiểu web ↔ API khớp tên field (chưa đối chiếu kiểu dữ liệu từng field và chưa gọi API thật). Chưa có màn nào dùng. Chưa commit.
+- **2.4.3 xong** (2026-11-29): `CasesGarageExportController` + `CaseExportJobsService`, tên file cùng mẫu V1. Full jest 759 suite / 4846 pass / 10 skip; TSC, eslint (module cases-garage), scanner đạt; 4 route trên app local trả 401 khi không đăng nhập. Chưa gọi có đăng nhập (làm ở 4.1.3). 3.4.2: `basePath` = `/api/v2/cases-garage/export/excel/background` (base URL của `v2HttpClient` không kèm tiền tố), `streamPath` = `/api/v2/cases-garage/export/excel/progress`. Hết Phase 2 trừ 2.2.10 (chờ duyệt ghi staging). Chưa commit.
+- **2.4.2 xong** (2026-11-29): `CaseExportService` + `export/` (2.4.3 làm route). Quy tắc cột tiền riêng: `money-rules.md` mục 2.11 (anh chốt: chi phí theo bút toán, doanh thu thêm cột chiết khấu, giữ dự thu/dự chi). Full jest 756 suite / 4819 pass / 10 skip; TSC, eslint, scanner đạt. Chạy service thật trên `erp_greenway_staging` (kết nối ép chỉ đọc): 735 phiếu, 3,3 giây; 10 dòng tổng trong file bằng tổng toàn bộ của danh sách; chi phí tách lệch 0 phiếu; doanh thu tách lệch 0 phiếu (chiết khấu 77.042.506, chênh lệch sổ chi phí -4.999.999); theo kỳ tháng 10: 45 phiếu, bằng SQL. Mở bằng LibreOffice: công thức tính lại không lỗi, 4 biểu đồ hiện; **chưa mở bằng Microsoft Excel**. 3.4.2: khóa `selectedColumns` đổi sang tiếng Anh. Chưa commit.
+- **2.4.1 xong** (2026-11-29): `POST sync`, `GET sync/status`, `POST :id/sync` (`cases-garage-sync.controller.ts`, `services/case-sync.service.ts`, `legacy-source/legacy-case-sync.port.ts`). Jest cases-garage 72 suite / 457 test; full jest 748 suite / 4764 pass / 10 skip; TSC, eslint, scanner đạt. API local boot lại được, 3 route trả 401 khi chưa đăng nhập. **Chưa gọi route khi đã đăng nhập và chưa gọi KGara thật** (thử ở 4.1.3, cần anh duyệt). Chưa commit.
+- **2.3.5 xong** (2026-11-29): thêm `@AuditLog` cho `PATCH :id` (sửa `entity_type` null). Kiểm bằng jest; chưa ghi thử lại trên staging.
+- **2.3.3 xong** (2026-11-29): `PATCH :id/config` (GARAGE UPDATE, audit `UPDATE_CONFIG`), `PATCH :id` tách field ERP sang cùng lệnh trong một transaction; cờ loại trừ không nhận null. Full jest API 744 suite / 4741 pass / 10 skip; TSC, eslint, scanner đạt; SKILL cases-garage đã cập nhật. **Smoke ghi thật đạt** (anh duyệt; `erp_greenway_staging`, `GR-PDV2611-0029`, `ai-test-admin`, API local 10003): app boot được; thuộc tính lạ trả 400, V2/V1/sổ nợ không đổi; ghi chú sang V1, không sửa đè, sổ nợ không đổi; bật cờ loại báo cáo thì 2 dòng nợ VOID, tắt thì OPEN lại. Sau khôi phục chỉ khác `updated_at` (V2, V1, 2 dòng nợ) và `version` 2 dòng nợ; 5 dòng `audit_logs` giữ lại. Chưa thử lưu thuộc tính hợp lệ (staging 0 định nghĩa). Phát hiện: log của `PATCH :id` có `entity_type` null. 2.3.1–2.3.3 chưa commit.
+- **2.3.2 xong** (2026-11-29): `CaseConfigCommandService` (`updateConfig`, `applyInTransaction`), `helpers/case-classification.helper.ts`, `legacy-source/legacy-case-config.mirror.ts`. Jest cases-garage 65 suite / 416 test, TSC, eslint, scanner đạt; test bằng mock, **chưa chạy trên DB thật**. Chưa nối route. Chưa commit. **Khác plan:** route `/api/v2` ghi audit vào `audit_logs` (interceptor chung), không phải `erp_audit_logs`; 2.3.3 gắn `before`/`after` vào `req.beforeSnapshot`/`afterSnapshot`. Khác V1: danh mục không tồn tại trả 404; chọn mã chưa có danh mục thì bỏ danh mục cũ; sổ nợ chỉ gọi khi phân loại hoặc cờ loại trừ đổi.
+- **2.3.1 xong** (2026-11-29): `helpers/case-erp-field.helper.ts` (`buildErpFieldWrite`, 6 field ERP: phân loại, danh mục, cờ bỏ phân loại, 2 cờ loại trừ, ghi chú). Jest cases-garage 62 suite / 394 test, TSC, eslint, scanner đạt. Chưa nối vào route nào, nên `PATCH :id` vẫn đánh dấu override cho tới 2.3.3. Chưa commit.
 - **2.2.9 xong, chưa ghi DB** (2026-11-29): chạy thử `resync-garage-payable-costs.ts` trên `erp_greenway_staging`: 33 phiếu, phải trả 804.606.625 → 773.067.725, phải thu giữ 742.698.650, hash sổ nợ không đổi. Danh sách phiếu: `erp-api/backups/garage-payable-dryrun-erp_greenway_staging-20261129.csv`. Full jest 737 suite / 4694 pass / 10 skip. API local 10003 đã tắt sau khi sửa (build của watcher thiếu `legacy-case-cost.js`), cần khởi động lại.
 - **2.2.8 xong** (2026-11-29): top 5 khách gộp theo (tài khoản, mã), trả `accountKey`; jest 735 suite / 4683 pass / 10 skip, TSC, eslint, scanner đạt. Phải thu V2 khớp 3 nguồn (742.698.650). Phải trả của công nợ còn gồm chiết khấu TK521 (lệch 31.538.900, 25 phiếu): anh duyệt sửa, làm ở 2.2.9. Phase 3: mọi nơi hiện mã khách kèm nhãn tài khoản; 2.4.2: Excel thêm cột tài khoản.
 - **2.2.7 xong** (2026-11-29): `GET :id/customer-cases`, quy tắc money-rules 2.9. API local trên `erp_greenway_staging` (chỉ GET): 735 phiếu, 299 khách, sai 0; còn nợ trên thẻ 1.130.951.170, phiếu bị loại khỏi công nợ 1.292.049.563 (cộng lại 2.423.000.733); chi nhánh khác 404. Full jest 735 suite / 4680 pass / 10 skip; TSC, eslint, scanner đạt.
@@ -208,6 +240,6 @@ Runner: Main Agent. `J` = `bunx jest <spec>`, `V` = `bunx vitest run <test>`, `T
 - **2.0.12 xong**: đã chèn 83 dòng trên `erp_greenway_staging`; `kgara_cases`, `cases_garage`, phiếu thu chi, sổ nợ không đổi. Hoàn tác: xóa đúng các id trong `erp-api/backups/legacy-opening-receipts-2026-11-29T06-25-08-269Z.json`. Backup: `20261129-before-legacy-opening-receipts-erp_greenway_staging.dump`.
 - **Đã xong**: 0.2.1, 0.2.2, 2.0.10 (sửa lệch +7 giờ; 768/768 ngày đúng), 2.0.11 (đồng bộ lại 11 phiếu; 15 phiếu KGara đã xóa không đồng bộ).
 - **Backup staging**: `erp-api/backups/20261129T051945-erp_greenway_staging-before-quote-fields.dump`, `20261129-before-detail-sync-3-cases-erp_greenway_staging.json`, `20261129-before-detail-resync-remaining-erp_greenway_staging.json`.
-- **Hành động tiếp theo khi Resume**: làm 2.3.1. 2.2.7–2.2.9 commit và push `erp-master` theo yêu cầu của anh (2026-11-29). Trước 4.1.2 chạy lại backfill (staging đã deploy còn chạy code cũ). Trước production: xong mục 5 của runbook.
+- **Hành động tiếp theo khi Resume**: làm 3.3.1 (2.1.3, 3.2.1–3.2.6 xong, chưa commit). 2.2.7–2.2.9 commit và push `erp-master` theo yêu cầu của anh (2026-11-29). Trước 4.1.2 chạy lại backfill (staging đã deploy còn chạy code cũ). Trước production: xong mục 5 của runbook.
 - **Ghi chú**: 2.0.1 đưa `legacy-opening-receipt.plan.ts` vào danh sách cho phép của boundary spec nếu cần.
 - **Lưu ý commit**: `erp-api/.gitignore` dòng 26 chặn `/scripts/*`; 3 script (backfill, analyze, opening receipts) cần thêm ngoại lệ hoặc `git add -f`.

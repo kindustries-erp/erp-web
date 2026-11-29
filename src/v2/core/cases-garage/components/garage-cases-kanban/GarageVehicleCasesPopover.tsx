@@ -7,7 +7,7 @@ import {
 } from "@/v2/shared/ui/popover";
 import { V2Badge } from "@/v2/shared/components/atoms/v2-badge";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
-import { money } from "@/shared/utils/format";
+import { formatGarageMoney } from "../../cases";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
 import { GarageVehicleCasesTable } from "./GarageVehicleCasesTable";
@@ -108,7 +108,7 @@ export const GarageVehicleCasesPopover: React.FC<
                 {t("v2.garageCases.kanban.totalBilled", "Phát sinh")}:
               </span>
               <span className="font-mono font-bold text-foreground">
-                {money(item.totalBilled)}
+                {formatGarageMoney(item.totalBilled)}
               </span>
             </div>
             {item.totalRemaining > 0 && (
@@ -117,7 +117,7 @@ export const GarageVehicleCasesPopover: React.FC<
                   {t("v2.garageCases.kanban.remaining", "Còn nợ")}:
                 </span>
                 <span className="font-mono font-bold text-amber-600 dark:text-amber-400">
-                  {money(item.totalRemaining)}
+                  {formatGarageMoney(item.totalRemaining)}
                 </span>
               </div>
             )}

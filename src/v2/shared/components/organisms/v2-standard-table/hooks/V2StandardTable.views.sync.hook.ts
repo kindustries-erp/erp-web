@@ -45,3 +45,17 @@ export function useV2ViewPresetSync({
     });
   }, [pageKey, setState]);
 }
+
+/**
+ * Trang có thể dựng lại bảng khi đổi filter group (`resetKey`). Gọi `onChange` trong effect để
+ * các effect lưu cột và view (khai báo trước) chạy xong rồi mới đổi bộ lọc.
+ */
+export function useV2DeferredFilterChange(onChange?: (key: string) => void) {
+  const [pending, setPending] = React.useState<string>();
+  React.useEffect(() => {
+    if (pending === undefined) return;
+    setPending(undefined);
+    onChange?.(pending);
+  }, [pending, onChange]);
+  return setPending;
+}

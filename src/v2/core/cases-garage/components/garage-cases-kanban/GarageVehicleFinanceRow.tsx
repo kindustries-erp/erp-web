@@ -2,7 +2,7 @@ import * as React from "react";
 import { CheckCircle2 } from "lucide-react";
 import { V2Badge } from "@/v2/shared/components/atoms/v2-badge";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
-import { money } from "@/shared/utils/format";
+import { formatGarageMoney } from "../../cases";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 
 export interface GarageVehicleFinanceRowProps {
@@ -29,7 +29,7 @@ export const GarageVehicleFinanceRow: React.FC<
           variant="numeric"
           className="font-mono font-bold text-foreground text-xs tabular-nums"
         >
-          {money(totalBilled)}
+          {formatGarageMoney(totalBilled)}
         </V2Text>
       </div>
 
@@ -45,7 +45,7 @@ export const GarageVehicleFinanceRow: React.FC<
             variant="numeric"
             className="font-mono font-bold text-amber-600 dark:text-amber-400 text-xs tabular-nums"
           >
-            {money(totalRemaining)}
+            {formatGarageMoney(totalRemaining)}
           </V2Text>
         </div>
       ) : (

@@ -1,0 +1,79 @@
+import { describe, expect, it, vi } from "vitest";
+import { garageCasesLocale } from "../../garageCases.locale";
+import {
+  GarageCaseStatusGroup,
+  garageCaseStatusGroupItems,
+  parseGarageCaseStatusGroup,
+} from "./garageCaseStatusGroup.config";
+import { buildGarageCaseRowActions } from "./GarageCasesTable.row-actions";
+import { caseItem } from "./mocks/garageCaseColumns.fixture";
+
+const fallback = (_key: string, text: string) => text;
+
+const setup = (canUpdate: boolean) => {
+  const handlers = {
+    onOpenDetail: vi.fn(),
+    onOpenEdit: vi.fn(),
+    onOpenFinancials: vi.fn(),
+  };
+  const item = caseItem();
+  const actions = buildGarageCaseRowActions({
+    t: fallback,
+    canUpdate,
+    ...handlers,
+  })(item).flatMap((group) => group.items);
+  return { handlers, item, actions };
+};
+
+describe("nhóm trạng thái phiếu", () => {
+  it("có bốn nhóm; giá trị lạ trên URL thì về Tất cả", () => {
+    expect(garageCaseStatusGroupItems(fallback).map((i) => i.label)).toEqual([
+      "Tất cả",
+      "Báo giá",
+      "Đang làm",
+      "Kết thúc",
+    ]);
+    expect(parseGarageCaseStatusGroup("in_progress")).toBe(
+      GarageCaseStatusGroup.IN_PROGRESS,
+    );
+    expect(parseGarageCaseStatusGroup("x")).toBe(GarageCaseStatusGroup.ALL);
+    expect(parseGarageCaseStatusGroup(null)).toBe(GarageCaseStatusGroup.ALL);
+  });
+
+  it("mọi nhãn mới có đủ tiếng Việt và tiếng Anh", () => {
+    for (const group of ["statusGroup", "rowActions"] as const) {
+      const vietnamese = garageCasesLocale.vi[group] as Record<string, string>;
+      const english = garageCasesLocale.en[group] as Record<string, string>;
+      expect(Object.keys(english)).toEqual(Object.keys(vietnamese));
+    }
+  });
+});
+
+describe("buildGarageCaseRowActions", () => {
+  it("đủ năm thao tác, mỗi thao tác gọi đúng hàm", () => {
+    const { handlers, item, actions } = setup(true);
+    expect(actions.map((a) => a.label)).toEqual([
+      "Xem chi tiết",
+      "Chi tiết theo đối tượng",
+      "Chỉnh sửa",
+      "Phân loại",
+      "Đối soát",
+    ]);
+    actions.forEach((action) => {
+      expect(action.disabled).toBeFalsy();
+      action.onClick();
+    });
+    expect(handlers.onOpenDetail).toHaveBeenCalledTimes(2);
+    expect(handlers.onOpenEdit).toHaveBeenCalledTimes(2);
+    expect(handlers.onOpenFinancials).toHaveBeenCalledWith(item);
+  });
+
+  it("không có quyền sửa thì khóa Chỉnh sửa và Phân loại, kèm lý do", () => {
+    const { actions } = setup(false);
+    expect(actions.filter((a) => a.disabled).map((a) => a.label)).toEqual([
+      "Chỉnh sửa",
+      "Phân loại",
+    ]);
+    expect(actions[2].disabledReason).toContain("không có quyền");
+  });
+});
