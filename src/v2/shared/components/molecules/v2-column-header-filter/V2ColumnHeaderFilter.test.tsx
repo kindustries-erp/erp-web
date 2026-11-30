@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { useV2LocaleStore } from "@/v2/shared/stores/useV2LocaleStore";
 import {
+  ColumnValueType,
   TableSortState,
   V2_ALL_MATCHING_VALUE,
 } from "@/v2/shared/types/v2-table";
@@ -114,5 +115,28 @@ describe("V2ColumnHeaderFilter", () => {
     fireEvent.click(screen.getByRole("button", { name: "Xóa bộ lọc" }));
     expect(props.onClear).toHaveBeenCalledTimes(1);
     expect(isOpen()).toBe(false);
+  });
+
+  it("shows clear sort button only when sorted and resets sort on click", () => {
+    const unsorted = renderFilter({ sort: TableSortState.NONE });
+    open();
+    expect(
+      screen.queryByRole("button", { name: "Bỏ sắp xếp" }),
+    ).not.toBeInTheDocument();
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    const sorted = renderFilter({ sort: TableSortState.DESC });
+    expect(unsorted.onSortChange).not.toHaveBeenCalled();
+    const triggers = screen.getAllByRole("button", { name: /Lọc cột/ });
+    fireEvent.click(triggers[triggers.length - 1]);
+    fireEvent.click(screen.getByRole("button", { name: "Bỏ sắp xếp" }));
+    expect(sorted.onSortChange).toHaveBeenCalledWith(TableSortState.NONE);
+  });
+
+  it("renders semantic sort labels per column valueType", () => {
+    renderFilter({ valueType: ColumnValueType.DATE });
+    open();
+    expect(screen.getByText("Cũ → mới")).toBeInTheDocument();
+    expect(screen.getByText("Mới → cũ")).toBeInTheDocument();
   });
 });

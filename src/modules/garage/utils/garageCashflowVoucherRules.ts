@@ -8,6 +8,7 @@ import {
   GARAGE_PAYMENT_METHODS,
   getGarageContentsForType,
   requiresCase,
+  requiresLinkedCase,
 } from "./garageCashflowCatalog";
 
 export interface GarageVoucherRuleState {
@@ -26,6 +27,7 @@ export type GarageVoucherRuleCode =
   | "contentRequired"
   | "contentType"
   | "methodInvalid"
+  | "caseLinked"
   | "caseRequired";
 
 export interface GarageVoucherViolation {
@@ -118,6 +120,14 @@ export function findGarageVoucherViolation(
   }
 
   if (
+    changed("voucherType", "paymentContent", "caseId") &&
+    requiresLinkedCase(content) &&
+    !next.caseId
+  ) {
+    return { code: "caseLinked", content };
+  }
+
+  if (
     changed("paymentContent", "caseId", "note") &&
     requiresCase(content) &&
     !next.caseId &&
@@ -136,6 +146,7 @@ const MESSAGES: Record<GarageVoucherRuleCode, string> = {
   contentType:
     'Nội dung thanh toán "{{content}}" không dùng cho loại phiếu này. Hãy chọn lại nội dung.',
   methodInvalid: 'Phương thức thanh toán "{{method}}" không hợp lệ.',
+  caseLinked: 'Nội dung "{{content}}" bắt buộc gắn phiếu dịch vụ.',
   caseRequired:
     'Nội dung "{{content}}" cần gắn phiếu dịch vụ. Nếu chưa có (thu trước, trả gộp), hãy ghi lý do vào Ghi chú.',
 };

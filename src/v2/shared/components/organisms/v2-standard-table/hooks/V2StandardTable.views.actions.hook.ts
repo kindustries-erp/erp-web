@@ -39,6 +39,8 @@ export interface V2ViewActionsContext {
   prefs?: Pick<V2ColumnPreferencesApi, "applyView">;
   viewModes?: V2TableToolbarConfig["viewModes"];
   filterGroup?: V2FilterGroup;
+  /** Đổi bộ lọc có sẵn sau khi bảng đã lưu cột và view đang chọn */
+  requestFilter: (filterKey: string) => void;
 }
 
 /**
@@ -61,6 +63,7 @@ export function createV2ViewActions(ctx: V2ViewActionsContext) {
     prefs,
     viewModes,
     filterGroup,
+    requestFilter,
   } = ctx;
 
   /** Đổi bộ lọc có sẵn theo view; bỏ qua khi view không có filterKey hoặc key không còn trong nhóm */
@@ -68,7 +71,12 @@ export function createV2ViewActions(ctx: V2ViewActionsContext) {
     if (!filterGroup || filterKey === undefined) return;
     if (filterKey === filterGroup.activeKey) return;
     if (!filterGroup.items.some((item) => item.key === filterKey)) return;
-    filterGroup.onChange(filterKey);
+    requestFilter(filterKey);
+  };
+
+  const applySystemColumns = (key: string) => {
+    const columns = systemItems.find((item) => item.key === key)?.columns;
+    if (columns) prefs?.applyView(columns);
   };
 
   const selectView = (key: string) => {
@@ -81,6 +89,7 @@ export function createV2ViewActions(ctx: V2ViewActionsContext) {
       viewModes.onSelect(custom.baseKey);
       return;
     }
+    applySystemColumns(key);
     viewModes.onSelect(key);
   };
 
@@ -136,7 +145,10 @@ export function createV2ViewActions(ctx: V2ViewActionsContext) {
       customViews: s.customViews.filter((v) => v.key !== key),
       activeKey: wasActive ? fallback : s.activeKey,
     }));
-    if (wasActive && fallback !== undefined) viewModes?.onSelect(fallback);
+    if (wasActive && fallback !== undefined) {
+      applySystemColumns(fallback);
+      viewModes?.onSelect(fallback);
+    }
   };
 
   return { selectView, openEdit, submitDialog, confirmDelete };

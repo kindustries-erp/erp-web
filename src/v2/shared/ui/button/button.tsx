@@ -36,7 +36,7 @@ const buttonVariants = cva(
           "group relative inline-flex items-center justify-center gap-1.5 h-6 px-3 rounded-md text-xs font-medium transition-all duration-150 select-none whitespace-nowrap bg-transparent hover:bg-transparent text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100 data-[state=active]:text-slate-900 data-[state=active]:font-semibold dark:data-[state=active]:text-white relative z-10",
       },
       size: {
-        xs: "h-6 px-2 text-[11px] rounded",
+        xs: "h-6 px-2 text-caption rounded",
         sm: "h-8 px-3 text-xs rounded-md",
         default: "h-9 px-4 py-2",
         md: "h-9 px-4 py-2",

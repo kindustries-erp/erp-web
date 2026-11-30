@@ -18,12 +18,16 @@ const CONTENT_OPTIONS: ReadonlyArray<readonly [string, string]> = [
   ["c4", "4. HHBH"],
   ["c5", "5. HH Bán hàng"],
   ["c6", "6. HH Xưởng"],
+  ["brokerCommission", "6.1. HH môi giới"],
+  ["assessorCommission", "6.2. HH giám định viên"],
+  ["generalCommission", "6.3. HH chung"],
   ["c7", "7. Ứng trước"],
   ["c8", "8. Cấn trừ"],
   ["c9", "9. Phụ tùng / vật tư"],
   ["c10", "10. Vật tư tiêu hao"],
   ["c11", "11. Chi phí vận hành"],
   ["c12", "12. Hoàn ứng"],
+  ["outsideCase", "12. Chi ngoài phiếu dịch vụ"],
   ["c13", "13. Khác"],
 ];
 

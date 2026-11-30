@@ -24,7 +24,7 @@ export const GarageVehicleOverrideNotice: React.FC<
     <div className="flex items-center gap-1" title={hint}>
       <V2Badge
         variant="outline"
-        className="h-5 border-primary/30 bg-primary/10 px-1.5 text-[10px] font-medium text-primary"
+        className="h-5 border-primary px-1.5 text-[10px] font-medium text-primary"
       >
         {t("v2.garageCases.kanban.overriddenBadge", "Đã chỉnh ở v2")}
       </V2Badge>

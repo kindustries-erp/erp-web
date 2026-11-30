@@ -50,20 +50,17 @@ export function CasesDashboardGaragePageBody({
   return (
     <V2Stack
       gap="md"
-      className="mx-auto w-full max-w-7xl p-4 md:p-6"
+      // Giữ chiều cao thật để khung ngoài cuộn; bị co thì các khối đè nhau trên màn thấp.
+      // Mobile chừa đáy cho thanh điều hướng nổi.
+      className={`mx-auto w-full max-w-7xl shrink-0 ${isDesktop ? "" : "pb-24"}`}
       data-testid={`cases-dashboard-${layout}`}
     >
-      <V2Stack gap="xs">
-        <V2Text as="h1" variant="h3" weight="bold">
-          {t("v2.casesDashboardGarage.title", "Dashboard Garage")}
-        </V2Text>
-        <V2Text variant="body-sm" color="muted">
-          {t(
-            "v2.casesDashboardGarage.subtitle",
-            "Số xe đếm theo biển số; số lệnh và tiền cộng theo lệnh.",
-          )}
-        </V2Text>
-      </V2Stack>
+      <V2Text variant="body-sm" color="muted">
+        {t(
+          "v2.casesDashboardGarage.subtitle",
+          "Số xe đếm theo biển số; số lệnh và tiền cộng theo lệnh.",
+        )}
+      </V2Text>
 
       {vm.isLoading ? (
         <V2Text variant="body-sm" color="muted">

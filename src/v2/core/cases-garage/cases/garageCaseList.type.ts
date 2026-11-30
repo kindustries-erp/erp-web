@@ -1,0 +1,90 @@
+import type { V2PaginatedResponseWithSummaries } from "@/v2/shared/types/v2-pagination";
+import type { GarageCaseLine, GarageCaseRecord } from "./garageCaseRecord.type";
+import type { GarageCaseCustomAttributes } from "./garageCaseConfig.type";
+import type { GarageCaseWarningCode } from "./garageCaseWarning.type";
+
+export interface GarageCaseListItem extends Omit<GarageCaseRecord, "services"> {
+  category: { id: string; code: string | null; name: string | null } | null;
+  /** Biên lợi nhuận (%), null khi chưa có doanh thu. */
+  margin: number | null;
+  /** HH chung KGara, đã nằm trong chi phí. */
+  generalCommissionAmount: number;
+  /** HH chung chưa biết khách hay bảo hiểm chịu: KH + BH + khoản này = tổng phải thu. */
+  unassignedCommissionAmount: number;
+  /** Số phải trả (chi phí trừ HH chung); null khi chưa ghi nhận chi phí. */
+  payableAmount: number | null;
+  /** Hoa hồng đã trả không có dòng cấn trừ; đã nằm trong `paidOutAmount`. */
+  commissionPaidAmount: number;
+  /** Tiền chi thường vượt phần NCC; không nằm trong `paidOutAmount`. */
+  supplierExcessAmount: number;
+  /** Tổng đã chi: cấn trừ chi, cộng hoa hồng đã trả, trừ chi vượt phần NCC. */
+  paidOutAmount: number;
+  /** Null khi chưa ghi nhận chi phí. */
+  remainingPayable: number | null;
+  /** Chi dư; null khi chưa ghi nhận chi phí. */
+  overPaidAmount: number | null;
+  /** Thu dư. */
+  overCollectedAmount: number;
+  agingDays: number | null;
+  dataWarnings: GarageCaseWarningCode[];
+  vatAmount: number | null;
+  customerReceivableAmount: number | null;
+  insurerReceivableAmount: number | null;
+  branchName: string | null;
+  linkedInvoiceCount: number;
+  linkedInvoiceOutCount: number;
+  linkedInvoiceInCount: number;
+  /** Null khi không phải phiếu OJ. */
+  ojHasInvoice: boolean | null;
+}
+
+/** Đầu phiếu báo giá từ KGara; null với phiếu nhập tay. */
+export interface GarageCaseQuoteDetail {
+  customerAddress: string | null;
+  customerPhone: string | null;
+  taxCode: string | null;
+  driverName: string | null;
+  engineNumber: string | null;
+  odometerKm: number | null;
+  previousOdometerKm: number | null;
+  isInsuranceVehicle: boolean;
+  /** Nhãn "Có VAT". */
+  hasVatInvoice: boolean;
+  goodsTotalAmount: number | null;
+  preTaxAmount: number | null;
+  totalPayableAmount: number | null;
+  discountRate: number | null;
+  discountAmount: number | null;
+  deductibleAmount: number | null;
+  penaltyAmount: number | null;
+  afterPenaltyAmount: number | null;
+  generalCommissionAmount: number | null;
+  insurerCommissionAmount: number | null;
+  assessorName: string | null;
+  brokerCommissionAmount: number | null;
+  brokerName: string | null;
+  externalPartsCost: number | null;
+  outsourceLaborCost: number | null;
+}
+
+export interface GarageCaseDetail extends GarageCaseListItem {
+  services?: GarageCaseLine[];
+  customAttributes: GarageCaseCustomAttributes;
+  quoteDetail: GarageCaseQuoteDetail | null;
+}
+
+export interface GarageCaseSummaryMetric {
+  total: number;
+  pageSubtotal: number;
+  cumulative: number;
+}
+
+export type GarageCaseSummaries = Record<
+  string,
+  GarageCaseSummaryMetric | null
+>;
+
+export type GarageCaseListResponse = V2PaginatedResponseWithSummaries<
+  GarageCaseListItem,
+  GarageCaseSummaries
+>;

@@ -40,4 +40,24 @@ describe("V2StatusBar Molecule", () => {
 
     expect(screen.getByTestId("custom-action")).toBeInTheDocument();
   });
+
+  it("renders footer utilities: openTabCount, clock, theme and locale toggle", () => {
+    render(
+      <V2StatusBar
+        breadcrumbs={[{ label: "Hệ thống" }, { label: "Phân quyền" }]}
+        openTabCount={4}
+      />,
+    );
+
+    expect(screen.getByText(/4 tabs/i)).toBeInTheDocument();
+    expect(screen.getByTestId("status-bar-clock")).toBeInTheDocument();
+    expect(screen.queryByText("Ctrl+K")).not.toBeInTheDocument();
+
+    expect(
+      screen.getByRole("button", { name: /Chuyển giao diện/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Đổi ngôn ngữ/i }),
+    ).toBeInTheDocument();
+  });
 });

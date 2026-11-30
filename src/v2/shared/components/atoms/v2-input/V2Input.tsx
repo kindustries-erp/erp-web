@@ -3,7 +3,7 @@ import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Icon } from "@/v2/shared/components/atoms/v2-icon";
 import { X } from "@/v2/shared/components/atoms/v2-icon/icons";
 import { cn } from "@/v2/shared/utils/cn";
-import { V2_DRAWER_FOCUS_RING_CLASS } from "@/v2/shared/utils/v2FocusRing";
+import { getV2FieldStateClasses } from "@/v2/shared/utils/v2FieldState";
 import type { V2InputProps, V2InputSize } from "./V2Input.type";
 
 const SIZE_STYLES: Record<
@@ -69,6 +69,9 @@ export const V2Input = React.forwardRef<HTMLInputElement, V2InputProps>(
       defaultValue,
       onChange,
       disabled,
+      inactive,
+      readOnly,
+      tabIndex,
       type = "text",
       ...props
     },
@@ -119,7 +122,7 @@ export const V2Input = React.forwardRef<HTMLInputElement, V2InputProps>(
       }
     };
 
-    const showClear = clearable && hasValue && !disabled;
+    const showClear = clearable && hasValue && !disabled && !inactive;
 
     return (
       <div
@@ -135,18 +138,19 @@ export const V2Input = React.forwardRef<HTMLInputElement, V2InputProps>(
           type={type}
           value={isControlled ? value : internalVal}
           disabled={disabled}
+          readOnly={inactive || readOnly}
+          aria-readonly={inactive || readOnly || undefined}
+          tabIndex={disabled || inactive ? -1 : tabIndex}
           onChange={handleChange}
           className={cn(
             "flex w-full rounded-md border border-input bg-background transition-colors",
             "text-foreground placeholder:text-muted-fg",
-            V2_DRAWER_FOCUS_RING_CLASS,
-            "disabled:cursor-not-allowed disabled:opacity-50",
+            getV2FieldStateClasses({ disabled, inactive, error }),
             "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
             sizeStyle.height,
             sizeStyle.text,
             leftIcon ? sizeStyle.plIcon : sizeStyle.plDefault,
             rightIcon || showClear ? sizeStyle.prIcon : sizeStyle.prDefault,
-            error && "border-destructive focus-visible:ring-destructive",
             variant === "search" &&
               "border-0 bg-transparent shadow-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0",
             variant === "ghost" &&

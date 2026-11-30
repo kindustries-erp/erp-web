@@ -358,12 +358,12 @@ describe("V2NotificationPopover Molecule", () => {
     const readCard = screen.getByText("Cập nhật tồn kho").closest("div.group");
 
     expect(unreadCard?.className).toContain("bg-item-bg-unread");
-    expect(unreadCard?.className).toContain("border-item-border-unread");
-    expect(unreadCard?.className).toContain("border-l-primary");
     expect(unreadCard?.className).toContain("shadow-card-item");
-    expect(readCard?.className).toContain("border-item-border");
-    expect(readCard?.className).toContain("bg-surface-hover/25");
-    expect(readCard?.className).toContain("opacity-75");
+    expect(unreadCard?.className).not.toContain("border-item-border");
+    expect(readCard?.className).toContain("shadow-2xs");
+    expect(readCard?.className).not.toContain("border-item-border");
+    expect(readCard?.className).toContain("bg-surface/60");
+    expect(readCard?.className).toContain("opacity-80");
 
     const unreadDots = screen.getAllByTestId("unread-indicator");
     expect(unreadDots[0].className).toContain("bg-primary");

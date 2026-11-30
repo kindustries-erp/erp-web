@@ -9,6 +9,7 @@ export interface SortableTabItemProps {
   isActive: boolean;
   onSelect: (key: string) => void;
   onClose?: (key: string) => void;
+  onContextMenu?: (key: string, event: React.MouseEvent) => void;
 }
 
 export const SortableTabItem: React.FC<SortableTabItemProps> = ({
@@ -16,6 +17,7 @@ export const SortableTabItem: React.FC<SortableTabItemProps> = ({
   isActive,
   onSelect,
   onClose,
+  onContextMenu,
 }) => {
   const tabKey = (tab.id ?? tab.key) || "";
   const {
@@ -49,6 +51,7 @@ export const SortableTabItem: React.FC<SortableTabItemProps> = ({
         isDragging={isDragging}
         onClick={() => onSelect(tabKey)}
         onClose={() => onClose?.(tabKey)}
+        onContextMenu={(e) => onContextMenu?.(tabKey, e)}
       />
     </div>
   );

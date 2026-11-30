@@ -56,7 +56,7 @@ describe("GarageCashflowPrintTemplate", () => {
         companyProfile={
           {
             logo: "https://cdn.test/logo.png",
-            company_name: "CÔNG TY ABC",
+            companyName: "CÔNG TY ABC",
             address: "Hà Nội",
           } as any
         }

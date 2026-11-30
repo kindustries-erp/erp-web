@@ -1,5 +1,9 @@
+import type { PayableAdjustment } from "../../../../../../utils/garageCasePayable";
+
 export interface QuoteCostSummarySectionProps {
   totalCostAmount: number;
+  /** Phần đã chi ngoài cấn trừ và phần chi phí chưa vào phải trả. */
+  payableAdjustment?: PayableAdjustment;
   activeSettlements?: any[];
   activeLinkedInvoices?: any[];
   editMode?: boolean;
@@ -41,6 +45,8 @@ export interface QuoteCostTableRow {
 
 export interface QuoteCostTableProps {
   totalCostAmount: number;
+  /** Phần đã chi ngoài cấn trừ và phần chi phí chưa vào phải trả. */
+  payableAdjustment?: PayableAdjustment;
   totalPaid: number;
   remainingAmount: number;
   activeLinkedInvoices?: any[];

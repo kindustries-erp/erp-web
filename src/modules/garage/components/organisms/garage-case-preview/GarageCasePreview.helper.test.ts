@@ -112,6 +112,23 @@ describe("GarageCasePreview.helper", () => {
     expect(summary.hasProfitData).toBe(true);
   });
 
+  it("HH chung đọc từ TienFeedback (không phải TienHoaHong) và bị trừ khỏi lãi tạm tính", () => {
+    const summary = calculateProfitSummary(
+      {},
+      {
+        TongTienHang: 82300000,
+        TienThue: 6584000,
+        TienFeedback: 9302000,
+        TienHoaHong: 123,
+      },
+      { GiaVonPhuTung: 50000000 },
+    );
+
+    expect(summary.commissionGeneral).toBe(9302000);
+    expect(summary.estimatedProfitPreTax).toBe(22998000);
+    expect(summary.estimatedProfitAfterTax).toBe(29582000);
+  });
+
   it("parseQuoteLines extracts outsourceCost (GCN) correctly", () => {
     const rawData = {
       ListPhieuDichVuChiTiet: [

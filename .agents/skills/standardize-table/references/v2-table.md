@@ -20,7 +20,7 @@ src/v2/shared/
     ├── molecules/
     │   ├── v2-table-pagination/          Kiểu V1: "Hiển thị [n▾] hàng/trang", a–b / total, ‹ 1 … 5 … N ›
     │   ├── v2-column-toggle/             Ẩn/hiện, kéo thả (@dnd-kit, có bàn phím), Khôi phục
-    │   ├── v2-column-header-filter/      Trigger + popup kiểu V1; .options (thuần), .operator, .date-slot, .panel, .hook
+    │   ├── v2-column-header-filter/      Trigger + popup kiểu V1; .options (thuần), .operator, .date-slot, .sort, .panel, .hook
     │   ├── v2-table-row-actions/         Hover pill + menu chuột phải + V2RowActionList dùng chung
     │   ├── v2-table-text/                V2TableText (text link `onTextClick`, copy, tooltip, detail/drawer; icon đặt sau text)
     │   ├── v2-tab-panel/                 V2TabPanel (lazy + keepAlive), V2PageTabs.context, useV2ToolbarPortal (slot header)
@@ -146,11 +146,11 @@ const columns = useMemo<V2Column<Order>[]>(() => [
 - Mặc định page size theo `innerHeight` (< 900 → 20, ≥ 900 → 50).
 
 **Filter header (khớp `TableColumnHeaderFilter` V1):**
-- Trigger: nhãn + icon `ListFilter` ẩn đến khi hover; active: màu primary + chấm ping; sort hiện `ArrowDownAZ`/`ArrowUpAZ`; mở popup thì `bg-muted`.
-- Popup kính mờ `blur(24px) saturate(200%)`, `rounded-xl`, w-64 (w-72 cho cột ngày). Thứ tự: Sắp xếp (bấm là áp dụng và đóng) → Tìm kiếm → Danh sách chọn (`max-h-48`, infinite scroll theo `next`) → "Bộ lọc nâng cao" (toán tử) → footer `Xóa bộ lọc` / `Áp dụng`.
+- Trigger: nhãn + icon `ListFilter` ẩn đến khi hover; active: màu primary + chấm ping; sort hiện icon theo `valueType` (`ArrowDownAZ`/`ArrowUpAZ` chữ, `ArrowDown01`/`ArrowUp10` số, `ArrowUpNarrowWide`/`ArrowDownWideNarrow` ngày); mở popup thì `bg-muted`.
+- Popup kính mờ `blur(24px) saturate(200%)`, `rounded-xl`, w-64 (w-72 cho cột ngày). Thứ tự: Sắp xếp (`V2ColumnHeaderSortBar`: segmented `divide-x` 1 lớp viền `border-border`, nhãn/icon theo `valueType`, nút `X` bỏ sắp xếp cao `h-8` bằng cụm sort, bấm là áp dụng và đóng) → Tìm kiếm → Danh sách chọn (`max-h-48`, infinite scroll theo `next`) → "Bộ lọc nâng cao" (toán tử) → footer `Xóa bộ lọc` / `Áp dụng`.
 - **Mô hình chờ**: tick option, toán tử và ô tìm kiếm chỉ commit khi bấm Áp dụng hoặc Enter; đóng popup không Áp dụng thì bỏ thay đổi (panel chỉ mount khi mở nên tự khởi tạo lại). Áp dụng chỉ phát các giá trị thực sự đổi. Ô tìm kiếm chỉ thu hẹp danh sách options (debounce 300ms); `columnSearch` (lọc dòng) commit khi Áp dụng.
 - "(Chọn tất cả đang hiển thị)" khi chưa gõ; "(Chọn tất cả kết quả tìm kiếm)" khi có từ khóa, lưu `["__ALL_MATCHING__", keyword]` và tự đồng bộ keyword mới (keyword rỗng thì bỏ chọn). `__BLANK__` hiển thị `(Trống)`. Không để lộ `:::`.
-- Cột ngày: chỉ sắp xếp + khoảng ngày (preset + từ/đến), áp dụng ngay, không footer.
+- Cột ngày: chỉ sắp xếp + khoảng ngày (nhóm "Chọn nhanh" lưới `2×3` gồm `Hôm nay`, `Hôm qua`, `7 ngày qua`, `30 ngày qua`, `Tháng này`, `Tháng trước` có highlight active preset + từ/đến + nút `Xóa bộ lọc` inline), áp dụng ngay, không footer.
 - Hỗ trợ `"..."` (khớp chính xác) và `;` (OR) trong tìm kiếm.
 
 **Dữ liệu và trạng thái:**
@@ -233,7 +233,7 @@ const columns = useMemo<V2Column<Order>[]>(() => [
 
 - **Pill tabs đã bỏ** (`toolbar.pillTabs` không còn). Nhóm lọc nhanh là `toolbar.filterGroup`, hiển thị trong popover chế độ xem dưới tiêu đề "Bộ lọc dữ liệu"; trigger ghép nhãn `"Tổng quan • Mới"` khi filter khác `allKey` (mặc định `"all"`). Chỉ có `filterGroup` (không có `viewModes`) thì trigger chỉ hiện nhãn filter.
 - **Tạo/sửa/xóa do bảng lo**: `toolbar.viewModes` chỉ nhận `items` (view hệ thống, luôn coi là `isSystem`), `activeKey`, `onSelect`. View tùy chỉnh (tên + cột hiện/ẩn + thứ tự) lưu ở `V2ViewPresetStorage`, mặc định `v2ViewPresetStorage` (store `useV2TablePreferencesStore`, đồng bộ server qua `PATCH /api/v1/app/table-preferences/:tableId`). Prop `viewPresetStorage` để thay adapter.
-- **Chọn view tùy chỉnh**: bảng gọi `prefs.applyView` (cột + thứ tự, bỏ key lạ, không để ẩn hết cột) rồi gọi `viewModes.onSelect(baseKey)`. `baseKey` là view hệ thống nền lúc tạo. Chọn view hệ thống chỉ gọi `onSelect`, không đụng cột.
+- **Chọn view tùy chỉnh**: bảng gọi `prefs.applyView` (cột + thứ tự, bỏ key lạ, không để ẩn hết cột) rồi gọi `viewModes.onSelect(baseKey)`. `baseKey` là view hệ thống nền lúc tạo. Chọn view hệ thống: item trong `viewModes.items` có `columns` (`{ visibility, order }`) thì bảng áp tại chỗ rồi mới gọi `onSelect`; không có `columns` thì chỉ gọi `onSelect`, không đụng cột. View hệ thống mới nên khai báo `columns` thay cho cách trang tự ghi preferences rồi dựng lại bảng. Chưa lưu cấu hình cột thì truyền `preferencesStorage` trả cột mặc định của view (mẫu: `useGarageCaseTableViews`).
 - **Nhớ lựa chọn**: bảng ghi `activeKey` (view đang chọn), `filterKey` (filter group) vào storage khi đổi, **không gọi callback lúc mount**. Consumer phải khôi phục state ban đầu bằng `readV2ViewState(tableId)` (`utils/v2ViewPresets.ts`) rồi đưa vào `filterGroup.activeKey` và `viewModes.activeKey`. Nếu consumer không làm vậy, bảng sẽ bỏ lựa chọn tùy chỉnh (vì `activeKey` không khớp `baseKey`).
 - **Mobile**: `viewModes` bị bỏ, không có hộp thoại view; `filterGroup` vẫn dùng được và được nhớ.
 - **Trang hóa đơn** (`src/v2/modules/finance-invoice`): hai bảng IN và OUT **mỗi bảng lưu view riêng** (theo `tableId` `invoice-shape-IN|OUT`, giống cách lưu cột). Trang khôi phục state ban đầu từ bảng IN. Một view tạo ở bảng IN sẽ không hiện ở bảng OUT. Dùng chung một khóa lưu cho cả hai sẽ làm hai bảng ghi đè dữ liệu của nhau.

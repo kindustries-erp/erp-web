@@ -1,6 +1,6 @@
 import React from "react";
 import { format } from "date-fns";
-import { type CompanyProfile } from "@/core/api/companyProfileApi";
+import type { V2CompanyProfile } from "@/v2/modules/company-profile-management";
 
 export interface GoodsIssuePrintData {
   issueNo: string;
@@ -17,7 +17,7 @@ export interface GoodsIssuePrintData {
 }
 
 interface Props {
-  companyProfile?: CompanyProfile | null;
+  companyProfile?: V2CompanyProfile | null;
   data: GoodsIssuePrintData | null;
 }
 
@@ -53,7 +53,7 @@ export const GoodsIssuePrintTemplate = React.forwardRef<HTMLDivElement, Props>(
         <div className="flex justify-between items-start mb-6">
           <div className="max-w-[50%]">
             <div className="font-bold uppercase">
-              {companyProfile?.company_name ||
+              {companyProfile?.companyName ||
                 "Đơn vị: ............................"}
             </div>
             <div>

@@ -6,4 +6,5 @@ export interface V2SidebarSubGroupProps extends V2BaseProps<HTMLDivElement> {
   activeId?: string;
   isCollapsed?: boolean;
   onNavigate?: (item: V2SidebarItem) => void;
+  onItemContextMenu?: (item: V2SidebarItem, event: React.MouseEvent) => void;
 }

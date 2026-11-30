@@ -148,4 +148,55 @@ describe("FinancialTree.helper", () => {
       expect(rows[2].percentOfTotal).toBe(58.3);
     });
   });
+
+  describe("phải trả và hoa hồng", () => {
+    const payment = {
+      id: "p-1",
+      settlementType: "PAYMENT",
+      amount: 20000000,
+    };
+
+    it("tổng phải trả trừ HH chung, đã chi cộng hoa hồng đã trả và trừ chi vượt", () => {
+      const rows = buildCostTreeItems(59302000, [payment], [], mockT, {
+        generalCommission: 9302000,
+        commissionPaid: 5000000,
+        supplierExcess: 1000000,
+      });
+
+      expect(rows[0].amount).toBe(50000000);
+      expect(rows[0].settledAmount).toBe(24000000);
+      expect(rows[0].remainingAmount).toBe(26000000);
+      const notes = rows.slice(2);
+      expect(notes.map((row) => [row.id, row.amount])).toEqual([
+        ["cost_commission_paid", 5000000],
+        ["cost_supplier_excess", 1000000],
+        ["cost_general_commission", 9302000],
+      ]);
+      expect(notes.every((row) => row.isNote)).toBe(true);
+    });
+
+    it("không có hoa hồng thì giữ nguyên số và không thêm dòng", () => {
+      const rows = buildCostTreeItems(1000, [], [], mockT);
+
+      expect(rows).toHaveLength(1);
+      expect(rows[0].remainingAmount).toBe(1000);
+    });
+
+    it("phải thu giữ số KGara và ghi thêm HH chung chưa phân bên", () => {
+      const [parent] = buildReceivablesTreeItems(
+        {
+          tienCoThue: 88884000,
+          phaiThuChuaPhanBen: 9302000,
+          rawData: { TienThanhToanKH: 0, TienThanhToanBH: 79582000 },
+        },
+        [],
+        [],
+        mockT,
+      );
+
+      expect(parent.amount).toBe(88884000);
+      expect(parent.subTitle).toContain("HH chung chưa phân bên: 9.302.000");
+      expect(parent.subTitle).toContain("BH: 79.582.000");
+    });
+  });
 });

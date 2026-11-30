@@ -1,4 +1,4 @@
-import type { GarageCaseDetailRow } from "@/modules/garage/components/organisms/garage-cases-detail-drawer/components/GarageCasesTableTab.type";
+import type { GarageCaseDetailRow } from "./garageCaseKanbanRow.type";
 
 export type GarageKanbanLaneKey =
   | "INTAKE"

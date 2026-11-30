@@ -217,18 +217,25 @@ describe("V2AppLayout Switcher", () => {
     expect(screen.getByText("Giao diện")).toBeInTheDocument();
     expect(screen.getByText("Ngôn ngữ")).toBeInTheDocument();
 
-    // Thử click chuyển theme sang Dark
-    const darkBtn = screen.getByText("Tối");
+    // Thử click chuyển theme sang Dark Classic
+    const darkBtn = screen.getByText("Dark Classic");
     fireEvent.click(darkBtn);
     expect(handleThemeChange).toHaveBeenCalledWith("classic-dark");
+
+    // Thử click chuyển theme sang Light Shell & Dark Shell
+    fireEvent.click(screen.getByText("Light Shell"));
+    expect(handleThemeChange).toHaveBeenCalledWith("shell-light");
+
+    fireEvent.click(screen.getByText("Dark Shell"));
+    expect(handleThemeChange).toHaveBeenCalledWith("shell-dark");
 
     // Thử click chuyển theme sang Midnight
     const midnightBtn = screen.getByText("Midnight");
     fireEvent.click(midnightBtn);
     expect(handleThemeChange).toHaveBeenCalledWith("midnight");
 
-    // Thử click chuyển theme sang Sáng
-    const lightBtn = screen.getByText("Sáng");
+    // Thử click chuyển theme sang Light Classic
+    const lightBtn = screen.getByText("Light Classic");
     fireEvent.click(lightBtn);
     expect(handleThemeChange).toHaveBeenCalledWith("classic-light");
   });
@@ -430,5 +437,55 @@ describe("V2AppLayout Switcher", () => {
     expect(
       screen.queryByTestId("bottom-nav-hero-button"),
     ).not.toBeInTheDocument();
+  });
+
+  it("mobile 390px: breadcrumb 3 cấp chỉ hiển thị item cuối với truncate và ẩn các cấp cha", () => {
+    Object.defineProperty(window, "innerWidth", {
+      writable: true,
+      configurable: true,
+      value: 390,
+    });
+
+    const nestedSections = [
+      {
+        id: "sec-settings",
+        label: "HỆ THỐNG",
+        items: [
+          {
+            id: "sub-access-control",
+            label: "Quản lý truy cập",
+            icon: Wrench,
+            href: "/users-management",
+            children: [
+              {
+                id: "permission",
+                label: "Phân quyền & Vai trò",
+                icon: Wrench,
+                href: "/permission",
+              },
+            ],
+          },
+        ],
+      },
+    ];
+
+    render(
+      <V2AppLayout sections={nestedSections} activeNavId="permission">
+        <div>Permission Content</div>
+      </V2AppLayout>,
+    );
+
+    expect(screen.getByTestId("v2-app-layout-mobile")).toBeInTheDocument();
+
+    const sectionEl = screen.getByText("Hệ thống");
+    expect(sectionEl.closest("div")).toHaveClass("hidden", "sm:inline-flex");
+
+    const groupEl = screen.getByText("Quản lý truy cập");
+    expect(groupEl.closest("div")).toHaveClass("hidden", "sm:inline-flex");
+
+    const leafEl = screen.getByText("Phân quyền & Vai trò");
+    expect(leafEl).toHaveAttribute("aria-current", "page");
+    expect(leafEl.closest("div")).toHaveClass("min-w-0", "truncate");
+    expect(leafEl.closest("div")).not.toHaveClass("hidden");
   });
 });

@@ -4,6 +4,8 @@ import { Boxes } from "lucide-react";
 import type { GaragePnlReportResponse } from "@/modules/garage/api/garageOpexApi";
 import { mergePnlItems } from "../utils/pnlHelpers";
 import { PnlCogsAdjustmentRows } from "./PnlCogsAdjustmentRows";
+import { PnlCogsGeneralCommissionRow } from "./PnlCogsGeneralCommissionRow";
+import { PnlCogsOjSubRow } from "./PnlCogsOjSubRow";
 import { PnlAmountCell } from "./PnlAmountCell";
 import { PnlLevel1HeaderCell } from "./PnlLevel1HeaderCell";
 
@@ -130,40 +132,23 @@ export function PnlCogsRows({
 
           {/* 2.1.1. Trong đó: Phát sinh liên quan OJ (Ẩn khi xem riêng OJ) */}
           {!isOjOnly && (
-            <tr className="text-muted-foreground bg-slate-50/30 dark:bg-slate-800/10 hover:bg-muted/10 transition-colors border-b border-border/20">
-              <td className="py-1.5 pl-14 pr-4">
-                <span className="text-[11px] italic">
-                  {t(
-                    "pnl.cogsOjSub",
-                    "2.1.1. Trong đó: Phát sinh liên quan OJ",
-                  )}
-                </span>
-              </td>
-              <PnlAmountCell
-                amount={report.oj?.cogsDirect || 0}
-                revenue={report.revenue}
-                hideDelta
-                hideRate
-                tdClassName="py-1.5 px-4 text-right tabular-nums font-mono text-[11px] text-muted-foreground"
-              />
-              <PnlAmountCell
-                amount={prevReport?.oj?.cogsDirect}
-                revenue={prevReport?.revenue}
-                isLoading={isLoadingPrev}
-                hideDelta
-                hideRate
-                tdClassName="py-1.5 px-4 text-right tabular-nums font-mono text-[11px] text-muted-foreground"
-              />
-              <PnlAmountCell
-                amount={prev2Report?.oj?.cogsDirect}
-                revenue={prev2Report?.revenue}
-                isLoading={isLoadingPrev2}
-                hideDelta
-                hideRate
-                tdClassName="py-1.5 px-4 text-right tabular-nums font-mono text-[11px] text-muted-foreground"
-              />
-            </tr>
+            <PnlCogsOjSubRow
+              report={report}
+              prevReport={prevReport}
+              prev2Report={prev2Report}
+              isLoadingPrev={isLoadingPrev}
+              isLoadingPrev2={isLoadingPrev2}
+            />
           )}
+
+          <PnlCogsGeneralCommissionRow
+            report={report}
+            prevReport={prevReport}
+            prev2Report={prev2Report}
+            isLoadingPrev={isLoadingPrev}
+            isLoadingPrev2={isLoadingPrev2}
+            isOjOnly={isOjOnly}
+          />
 
           {/* 2.2. Chi phí trực tiếp nhập tay */}
           <PnlCogsAdjustmentRows

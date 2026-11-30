@@ -1,7 +1,13 @@
 import * as React from "react";
 import { Sparkles } from "lucide-react";
 import { cn } from "@/v2/shared/utils/cn";
-import { V2Text } from "@/v2/shared/components/atoms";
+import { V2_IDENTITY_SIZE_CLASS } from "@/v2/shared/constants";
+import {
+  V2Button,
+  V2Image,
+  V2SidebarLogo,
+  V2Text,
+} from "@/v2/shared/components/atoms";
 import { Badge } from "@/v2/shared/ui";
 import { V2Breadcrumb } from "@/v2/shared/components/molecules/v2-breadcrumb";
 import { V2UserBadge } from "@/v2/shared/components/molecules/v2-user-badge";
@@ -17,6 +23,7 @@ export const V2Header: React.FC<V2HeaderProps> = ({
   tenantName,
   branchName,
   logoUrl,
+  onClickLogo,
   onBranchClick,
   showLanguageSwitcher = false,
   userMenuNode,
@@ -39,24 +46,31 @@ export const V2Header: React.FC<V2HeaderProps> = ({
       )}
       {...props}
     >
-      {/* ── Left on mobile (order-1): Avatar only. On desktop (order-3): Right ── */}
-      <div className="order-1 sm:order-3 flex items-center shrink-0">
-        {resolvedUserMenuNode ? (
-          resolvedUserMenuNode
-        ) : (
-          <V2UserBadge
-            name={userName}
-            role={userRole}
-            tenantName={tenantName || branchName}
-            avatarUrl={logoUrl}
-            onClick={onBranchClick}
-            className={cn(
-              "shrink-0 min-w-0 max-w-full",
-              onBranchClick && "cursor-pointer active:scale-95 transition-all",
-            )}
-          />
-        )}
-      </div>
+      {/* ── Left on mobile (order-1): Company logo trigger only ── */}
+      {onClickLogo && (
+        <div className="order-1 sm:hidden flex items-center shrink-0">
+          <V2Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={onClickLogo}
+            aria-label={tenantName || branchName || "Company Profile"}
+            data-testid="mobile-company-logo-btn"
+            className="h-9 w-9 p-1 rounded-lg shrink-0"
+          >
+            <V2Image
+              src={logoUrl}
+              alt={tenantName || branchName || "Company Logo"}
+              className={cn(
+                "rounded-lg object-contain bg-background border border-border/60",
+                V2_IDENTITY_SIZE_CLASS,
+              )}
+              containerClassName="flex items-center justify-center"
+              fallbackIcon={<V2SidebarLogo />}
+            />
+          </V2Button>
+        </div>
+      )}
 
       {/* ── Breadcrumbs or Title: Last item on mobile (order-2), full breadcrumbs on desktop (order-1) ── */}
       <div className="flex order-2 sm:order-1 items-center gap-1.5 sm:gap-2 min-w-0 flex-1 overflow-hidden">
@@ -97,6 +111,25 @@ export const V2Header: React.FC<V2HeaderProps> = ({
           <div className="hidden sm:block">
             <V2LanguageSwitcher />
           </div>
+        )}
+      </div>
+
+      {/* ── Right-most on mobile (order-4) & desktop (order-3): User Avatar / Menu ── */}
+      <div className="order-4 sm:order-3 flex items-center shrink-0">
+        {resolvedUserMenuNode ? (
+          resolvedUserMenuNode
+        ) : (
+          <V2UserBadge
+            name={userName}
+            role={userRole}
+            tenantName={tenantName || branchName}
+            avatarUrl={logoUrl}
+            onClick={onBranchClick}
+            className={cn(
+              "shrink-0 min-w-0 max-w-full",
+              onBranchClick && "cursor-pointer active:scale-95 transition-all",
+            )}
+          />
         )}
       </div>
     </header>

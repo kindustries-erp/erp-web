@@ -413,7 +413,7 @@
 .theme-orcaq .tab-bar-inner > div[data-tab-page] {
   border-radius: 0;
   padding: 6px 14px;
-  font-size: 12px;
+  font-size: calc(12px * var(--app-font-scale, 1));
   color: var(--orcaq-tab-inactive-fg);
   border-bottom: 2px solid transparent;
   transition:

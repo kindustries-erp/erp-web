@@ -1,6 +1,6 @@
 ---
 name: garage-cases
-description: Module tri thức Quản lý Vụ việc Dịch vụ Garage & Sửa chữa xe trên erp-web (Frontend). Chứa toàn bộ cấu trúc trang, components, Drawer, status badge, quy tắc căn gióng, column visibility, hooks, tích hợp API và trang Tiến độ xưởng /garage-workshop-progress (status v2, status nhỏ, nhật ký, quyền garage_workshop).
+description: Module tri thức Quản lý Vụ việc Dịch vụ Garage & Sửa chữa xe trên erp-web (Frontend). Chứa toàn bộ cấu trúc trang, components, Drawer, status badge, quy tắc căn gióng, column visibility, hooks, tích hợp API, trang Tiến độ xưởng /garage-workshop-progress (status v2, status nhỏ, nhật ký, quyền garage_workshop) và tab Phiếu dịch vụ V2 /garage-cases-v2 (core và module cases-garage, drawer, đồng bộ KGara, xuất Excel, quy tắc hiển thị tiền).
 ---
 
 # 📦 Module Tri Thức: Quản Lý Phiếu Dịch Vụ Garage (Garage Cases) - Frontend (`erp-web`)
@@ -287,3 +287,31 @@ Cùng cơ chế với "Xuất Excel hóa đơn": tạo job nền → tiến đ�
 - `getClassificationDisplayMeta` thêm hậu tố `cases.classification.ojHasInvoice` ("OJ · Có hóa đơn" / "OJ · Invoiced") khi API trả `ojHasInvoice === true` (`null` = không phải OJ).
 - Cờ "Loại khỏi công nợ" của phiếu OJ do API tính theo hóa đơn đầu ra; thao tác đổi tay trên UI bị API bỏ qua (UI chưa khóa nút).
 - `vite.config` chỉ chạy một số thư mục test garage; test của dropdown phân loại đặt ở `modules/garage/components/__tests__/`.
+
+## 11. Tab Phiếu dịch vụ V2 `/garage-cases-v2?tab=overview|cases` (KINDU-2301, cập nhật 2026-11-30)
+- Chỉ admin, chạy song song `/garage-cases` (V1 giữ nguyên). Chốt hiển thị là `v2/app/router/guards/admin-only-route/` (quyền API do server kiểm). Khi chạy dev, `ai-test-admin@example.com` cũng vào được riêng route này để chạy E2E; bản build production chặn. Menu sidebar chỉ hiện cho admin nên tài khoản thử mở bằng URL (breadcrumb khi đó hiện slug). Tab mặc định `overview` (nhúng `CasesDashboardGaragePage embedded`). Chỉ gọi `api/v2/cases-garage`. Plan, `parity.md`, `money-rules.md`: `.agents/plans/cases-garage-v2-tab-cases/`.
+- **Core** `src/v2/core/cases-garage/`: type phiếu ở `cases/`; bảng ở `components/garage-cases-table/` (`buildGarageCaseColumns`, `buildGarageCaseRowActions`, `useGarageCaseTableViews` với 3 view hệ thống `garageCaseViews.config.ts`, nhóm trạng thái `garageCaseStatusGroup.config.ts`, cảnh báo `garageCaseWarning.config.ts` + `garage-case-warning-cell/`). Core không gọi API.
+- **Module** `src/v2/modules/cases-garage/`: `pages/GarageCasesPage` + `useGarageCasesListTab`, `api/` (`casesApi`, `caseListParams`, query và mutation cấu hình không cập nhật lạc quan). Nút "Sơ đồ quy trình" nhận `WorkflowGuide` qua prop; `App.tsx` ghép với module `garage-workflow`.
+- URL: nhóm trạng thái `?cases.status=`; phiếu đang mở `?open=<id>` (`openTab=financials`, `openMode=edit`, hook `useGarageCaseOpenParam`).
+- Drawer chi tiết: `drawers/GarageCaseDetailDrawer` ghép các khối core `garage-case-drawer`, `-quote`, `-financials`, `-customer`, `-history`, `-side-panel`, `-config-form`. Sửa cấu hình qua `useGarageCaseConfigEdit` (xác nhận khi đóng còn thay đổi; Back/reload trình duyệt chưa chặn). Đồng bộ: `GarageCaseSyncDrawer`, `useGarageCaseKgaraSync`. Xuất Excel: `GarageCaseExportDrawer` (chưa có xuất báo cáo kỳ của tab Tổng quan như V1).
+- Thân dashboard trong tab phải giữ `shrink-0` (mobile thêm `pb-24`), nếu không `V2Stack` (mặc định `min-h-0`) co lại làm các khối đè nhau.
+- Phiếu thiếu `status_name`: API đã suy tên từ `status`, web hiển thị thẳng `statusName`, không tự suy.
+- Tiền: web chỉ hiển thị số API trả, không tự tính lại. `null` nghĩa là chưa ghi nhận (phiếu chưa hoàn thành), để trống, không thay bằng 0. Nhãn cờ hóa đơn thuế là "Có VAT". Không có "lãi gộp có thuế" và "lãi dự kiến". Chi tiết quy tắc: skill API `cases-garage` mục 4b.
+- Khách hàng được nhận diện theo cặp (tài khoản KGara, mã khách): cùng mã ở MAIN và OJ là hai khách. Hiện badge tài khoản cho mọi khách, kể cả MAIN; không nối hậu tố vào mã đang lưu.
+- Còn phải làm trước khi thay V1: chặn Back/reload khi cấu hình còn thay đổi; xuất báo cáo kỳ của tab Tổng quan; thao tác cấn trừ, gắn hóa đơn và đổi URL chính (đợt 2).
+- Cảnh báo: cột `dataWarnings` (lọc `ANY`/`NONE`/mã; không gồm thu dư, chi dư), cột `overCollectedAmount`, `overPaidAmount` (không có dòng tổng, giới hạn 10 khóa summary). Định nghĩa tiền theo `money-rules.md`, đổi định nghĩa phải được duyệt.
+- Bảng dùng chung: view hệ thống có `columns` được áp tại chỗ; đổi bộ lọc theo view được hoãn qua effect (`useV2DeferredFilterChange`) để trang dựng lại bảng bằng `resetKey` không làm mất view (xem `standardize-table/references/v2-table.md`).
+- Config options riêng cho garage (`config-options` của module), không gộp chung với module khác.
+
+- Hoa hồng KGara (2026-11-30, số lấy nguyên từ API): "Tổng phải trả" dùng `payableAmount` / `payable.amount`, không dùng `cost`. Cơ cấu chi phí dựng bằng `buildGarageCaseCostParts` (`core/cases-garage/cases/`): có `commissionSplit` thì hiện HH giám định viên, môi giới; HH chung là dòng riêng. HH chung chưa phân bên, hoa hồng đã trả, chi vượt NCC hiện ở tab Tài chính và ghi chú dưới ô bảng (`GarageCaseAmountNote`). Cảnh báo `COMMISSION_DUPLICATE`, `COMMISSION_LEDGER_MISMATCH`. Cột xuất lưu ở `v2-garage-cases-export-columns-v2` (`GarageCaseExportDrawer.storage.ts`, tự chèn cột mới cho lựa chọn cũ). V2 chưa có form phiếu thu chi.
+
+## Hoa hồng KGara và phải trả (V1, cập nhật 2026-11-30)
+
+- `chiPhi` API trả về **đã gồm HH chung** (`TienFeedback`); công nợ phải trả **tạm không gồm** khoản đó (chờ kế toán). Mọi chỗ web tự tính phải trả dùng `utils/garageCasePayable.ts` (`getCasePayableAmount`, `getCaseRemainingPayable`), không lấy `chiPhi - tienDaChi`.
+- Tổng cuối bảng cột "Tổng phải trả" lấy `totals.grandTotalPayable`, `totals.cumulativePayable`.
+- "Đã chi" web tự tính từ cấn trừ phải cộng `payments.commissionPaid`, trừ `payments.supplierExcess` (`readPayableAdjustment`, `applyPaidAdjustment`); tóm tắt tài chính trả `payableCost`.
+- Phải thu giữ số KH/BH của KGara; HH chung hiện thành "chưa phân bên" (`phaiThuChuaPhanBen`), không cộng vào KH hay BH.
+- `chiVuotNcc` hiện bằng `SupplierExcessNote`. Dòng giải thích trong cây tài chính đặt `isNote` (không gỡ được).
+- Cột xuất Excel lưu ở `garage_cases_export_columns_v3` (tự chèn 4 cột hoa hồng cho lựa chọn cũ).
+- Phiếu thu chi: danh mục `utils/garageCashflowCatalog.ts` (đối ứng API). `6.1`, `6.2`, `6.3`, `12` bắt buộc gắn phiếu dịch vụ (`requiresLinkedCase`, vi phạm `caseLinked`). Thêm nội dung chi phải sửa cả `PaymentContentCombobox`, `GarageCashflowTable.options.ts`, màu ở `GarageCashflowTable.paymentCells.tsx`, locale VI/EN.
+- Drawer phiếu chi cảnh báo chi vượt hoa hồng còn lại (không chặn lưu): `useCommissionVoucherWarning` đọc `commissionStatus` của financial-summary; sửa phiếu đã chi thì trừ số của chính phiếu khỏi `paid`.

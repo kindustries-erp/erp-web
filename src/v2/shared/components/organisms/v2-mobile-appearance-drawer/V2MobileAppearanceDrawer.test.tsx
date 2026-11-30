@@ -38,8 +38,15 @@ describe("V2MobileAppearanceDrawer Organism", () => {
     expect(screen.getByText("Ngôn ngữ")).toBeInTheDocument();
 
     // Click dark theme
-    const darkBtn = screen.getByText("Tối");
+    const darkBtn = screen.getByText("Dark Classic");
     fireEvent.click(darkBtn);
     expect(handleThemeChange).toHaveBeenCalledWith("classic-dark");
+
+    // Click shell themes
+    fireEvent.click(screen.getByText("Light Shell"));
+    expect(handleThemeChange).toHaveBeenCalledWith("shell-light");
+
+    fireEvent.click(screen.getByText("Dark Shell"));
+    expect(handleThemeChange).toHaveBeenCalledWith("shell-dark");
   });
 });

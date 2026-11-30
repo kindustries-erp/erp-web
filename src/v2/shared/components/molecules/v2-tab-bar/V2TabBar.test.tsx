@@ -110,6 +110,27 @@ describe("V2TabBar Molecule", () => {
     expect(handleSelect).toHaveBeenCalledWith("app2");
   });
 
+  it("gọi onTabContextMenu khi chuột phải vào tab ở variant='app'", () => {
+    const handleContextMenu = vi.fn();
+    render(
+      <V2TabBar
+        variant={V2TabBarVariant.APP}
+        tabs={[
+          { id: "dashboard", label: "Tổng quan", isClosable: false },
+          { id: "orders", label: "Đơn mua hàng", isClosable: true },
+        ]}
+        activeTabId="dashboard"
+        onTabContextMenu={handleContextMenu}
+      />,
+    );
+
+    fireEvent.contextMenu(screen.getByTestId("v2-tab-item-orders"));
+    expect(handleContextMenu).toHaveBeenCalledWith(
+      "orders",
+      expect.any(Object),
+    );
+  });
+
   it("renders variant='app' with only active tab showing icon", () => {
     const handleSelect = vi.fn();
     render(

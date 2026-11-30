@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "layer": "web",
+  "family": "company-profile",
+  "entity": "V2CompanyProfile",
+  "barrel": "src/v2/core/company-profile/index.ts",
+  "localeNamespace": "companyProfile",
+  "exports": {
+    "drawer": "V2CompanyProfileDrawer",
+    "fieldKey": "CompanyProfileFieldKey",
+    "entity": "V2CompanyProfile",
+    "updatePayload": "V2UpdateCompanyProfilePayload",
+    "formRules": "validateCompanyProfileForm",
+    "logoRules": "validateCompanyLogoFile"
+  }
+}

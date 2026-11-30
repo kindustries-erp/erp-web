@@ -1,0 +1,92 @@
+import * as React from "react";
+import { V2StandardDrawer } from "@/v2/shared/components/organisms/v2-standard-drawer";
+import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useViewport } from "@/v2/shared/hooks/useViewport";
+import { GarageCaseStatusBadge } from "../garage-case-status-badge";
+import {
+  buildGarageCaseDetailViewTabs,
+  buildGarageCaseDrawerTabs,
+} from "./GarageCaseDrawer.tabs";
+import { buildGarageCaseDrawerActions } from "./GarageCaseDrawer.edit";
+import { GarageCaseDrawerSkeleton } from "./GarageCaseDrawerSkeleton";
+import {
+  GarageCaseDetailView,
+  GarageCaseDrawerSection,
+  type GarageCaseDrawerProps,
+} from "./GarageCaseDrawer.type";
+
+/** Vỏ drawer phiếu dịch vụ: tiêu đề, 3 tab, chế độ xem và cột phải. Nội dung do nơi dùng truyền vào. */
+export function GarageCaseDrawer(props: GarageCaseDrawerProps) {
+  const { t } = useV2Translation();
+  const { caseRecord, loading, section, detailView } = props;
+  const content = loading
+    ? {
+        ...props,
+        badges: undefined,
+        panels: {},
+        rightPanel: (
+          <GarageCaseDrawerSkeleton
+            rows={3}
+            testId="garage-case-drawer-side-skeleton"
+          />
+        ),
+        financialsRightPanel: undefined,
+      }
+    : props;
+  const title = t("v2.garageCases.caseDrawer.title", "Sổ báo giá");
+  const { isMobile } = useViewport();
+  const edit = loading ? undefined : props.edit;
+  const editing = Boolean(edit?.editing);
+  const [collapsed, setCollapsed] = React.useState(false);
+  // Form sửa nằm ở cột phải: bắt đầu sửa thì mở lại cột đang thu gọn.
+  const [wasEditing, setWasEditing] = React.useState(editing);
+  if (wasEditing !== editing) {
+    setWasEditing(editing);
+    if (editing) setCollapsed(false);
+  }
+
+  return (
+    <V2StandardDrawer
+      id="garage-case-drawer"
+      open={props.open}
+      onClose={props.onClose}
+      mode={editing ? "edit" : "view"}
+      onToggleEdit={editing ? undefined : edit?.onStart}
+      confirmOnClose={editing && Boolean(edit?.dirty)}
+      actions={buildGarageCaseDrawerActions(
+        t,
+        edit,
+        isMobile,
+        caseRecord ? props.sync : undefined,
+      )}
+      isRightPanelCollapsed={collapsed}
+      onRightPanelCollapseChange={setCollapsed}
+      size="xl"
+      layout="2-columns"
+      title={caseRecord ? `${title}: ${caseRecord.caseCode}` : title}
+      titleExtra={<GarageCaseStatusBadge status={caseRecord?.statusName} />}
+      error={props.error}
+      tabs={buildGarageCaseDrawerTabs(t, content)}
+      activeTabKey={section}
+      onTabChange={(key) =>
+        props.onSectionChange(key as GarageCaseDrawerSection)
+      }
+      leftTabs={
+        section === GarageCaseDrawerSection.DETAIL && !loading
+          ? buildGarageCaseDetailViewTabs(t, content)
+          : undefined
+      }
+      activeLeftTabKey={detailView}
+      onLeftTabChange={(key) =>
+        props.onDetailViewChange(key as GarageCaseDetailView)
+      }
+    >
+      {loading ? (
+        <GarageCaseDrawerSkeleton
+          rows={5}
+          testId="garage-case-drawer-main-skeleton"
+        />
+      ) : null}
+    </V2StandardDrawer>
+  );
+}

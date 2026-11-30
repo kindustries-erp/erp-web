@@ -15,7 +15,6 @@ export enum ErpApiEndpoint {
   APP_CONFIG = "/api/v1/app-config",
   USER_PREFERENCES = "/api/v1/users/preferences",
   USER_TABLE_PREFERENCES = "/api/v1/users/preferences/table",
-  COMPANY_PROFILE = "/api/v1/company-profile",
   MODULE_CONFIG_CATEGORIES = "/api/v1/module-config/categories",
   MODULE_CONFIG_ATTRIBUTE_DEFS = "/api/v1/module-config/attribute-defs",
 

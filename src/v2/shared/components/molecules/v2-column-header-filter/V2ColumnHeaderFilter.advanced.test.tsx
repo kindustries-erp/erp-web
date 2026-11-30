@@ -6,6 +6,7 @@ import {
   NumberFilterOperator,
   TextFilterOperator,
 } from "@/v2/shared/types/v2-table";
+import { V2DatePreset, getDatePreset } from "./V2ColumnHeaderFilter.date";
 import { isOpen, open, renderFilter } from "./V2ColumnHeaderFilter.fixture";
 
 describe("V2ColumnHeaderFilter advanced and date filters", () => {
@@ -50,12 +51,21 @@ describe("V2ColumnHeaderFilter advanced and date filters", () => {
     );
   });
 
-  it("clears an applied date range from the slot", () => {
+  it("clears an applied date range from the slot and highlights active preset", () => {
     const props = renderFilter({
       valueType: ColumnValueType.DATE,
-      dateRange: { from: "2026-01-01", to: "2026-01-31" },
+      dateRange: getDatePreset(V2DatePreset.TODAY),
     });
     open();
+    expect(screen.getByText("Chọn nhanh")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Hôm nay" })).toHaveAttribute(
+      "data-active",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "Hôm qua" })).toHaveAttribute(
+      "data-active",
+      "false",
+    );
     fireEvent.click(screen.getByRole("button", { name: "Xóa bộ lọc" }));
     expect(props.onDateRangeChange).toHaveBeenLastCalledWith(null);
   });

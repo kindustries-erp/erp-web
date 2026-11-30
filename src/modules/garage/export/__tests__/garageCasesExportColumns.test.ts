@@ -7,6 +7,8 @@ import {
 } from "../garageCasesExportColumns";
 
 const LEGACY_KEY = "garage_cases_export_columns_v1";
+const PREVIOUS_KEY = "garage_cases_export_columns_v2";
+const COMMISSION_KEYS = ["hhMoiGioi", "hhGiamDinh", "hhChung"];
 
 describe("garageCasesExportColumns: lưu lựa chọn cột", () => {
   beforeEach(() => {
@@ -19,46 +21,54 @@ describe("garageCasesExportColumns: lưu lựa chọn cột", () => {
     );
   });
 
-  it("chuyển v1 sang v2: chèn vatAmount ngay trước doanhThu, lưu v2 và giữ các cột khác", () => {
+  it("chuyển v1: chèn vatAmount trước doanhThu và cột hoa hồng ở cuối, lưu v3", () => {
     localStorage.setItem(
       LEGACY_KEY,
       JSON.stringify(["soChungTu", "doanhThu", "chiPhi"]),
     );
-
-    expect(loadSavedGarageCasesExportColumns()).toEqual([
+    const expected = [
       "soChungTu",
       "vatAmount",
       "doanhThu",
       "chiPhi",
-    ]);
+      "phaiThuChuaPhanBen",
+      ...COMMISSION_KEYS,
+    ];
+
+    expect(loadSavedGarageCasesExportColumns()).toEqual(expected);
     expect(
       JSON.parse(
         localStorage.getItem(GARAGE_CASES_EXPORT_COLUMNS_STORAGE_KEY) ?? "[]",
       ),
-    ).toEqual(["soChungTu", "vatAmount", "doanhThu", "chiPhi"]);
+    ).toEqual(expected);
   });
 
-  it("v1 không có doanhThu thì thêm vatAmount ở cuối", () => {
-    localStorage.setItem(LEGACY_KEY, JSON.stringify(["soChungTu"]));
+  it("chuyển v2: chèn cột hoa hồng ngay sau cột neo, không chèn lại VAT đã bỏ tick", () => {
+    localStorage.setItem(
+      PREVIOUS_KEY,
+      JSON.stringify(["phaiThuKhachHang", "chiPhiPhuTung", "doanhThu"]),
+    );
 
     expect(loadSavedGarageCasesExportColumns()).toEqual([
-      "soChungTu",
-      "vatAmount",
+      "phaiThuKhachHang",
+      "phaiThuChuaPhanBen",
+      "chiPhiPhuTung",
+      ...COMMISSION_KEYS,
+      "doanhThu",
     ]);
   });
 
   it("v1 đã có vatAmount thì không chèn thêm lần nữa", () => {
     localStorage.setItem(LEGACY_KEY, JSON.stringify(["vatAmount", "doanhThu"]));
 
-    expect(loadSavedGarageCasesExportColumns()).toEqual([
-      "vatAmount",
-      "doanhThu",
-    ]);
+    expect(
+      loadSavedGarageCasesExportColumns().filter((k) => k === "vatAmount"),
+    ).toHaveLength(1);
   });
 
-  it("đã có v2 thì đọc v2 và không chèn lại VAT người dùng đã bỏ tick", () => {
+  it("đã có v3 thì đọc v3 và không chèn lại cột người dùng đã bỏ tick", () => {
     saveGarageCasesExportColumns(["soChungTu", "doanhThu"]);
-    localStorage.setItem(LEGACY_KEY, JSON.stringify(["soChungTu"]));
+    localStorage.setItem(PREVIOUS_KEY, JSON.stringify(["soChungTu"]));
 
     expect(loadSavedGarageCasesExportColumns()).toEqual([
       "soChungTu",

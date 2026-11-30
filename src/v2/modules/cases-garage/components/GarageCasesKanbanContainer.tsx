@@ -6,7 +6,7 @@ import {
   type GarageCaseV2InfoMap,
   type GarageVehicleKanbanItem,
 } from "@/v2/core/cases-garage";
-import type { GarageCaseDetailRow } from "@/modules/garage/components/organisms/garage-cases-detail-drawer/components/GarageCasesTableTab.type";
+import type { GarageCaseDetailRow } from "@/v2/core/cases-garage";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useCaseProgressAllQuery } from "../api/queries/useCaseProgressAllQuery";
 import { useCaseProgressMutations } from "../api/queries/useCaseProgressMutations";

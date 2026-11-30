@@ -27,6 +27,7 @@ interface TabBarAppViewProps extends Omit<
   activeKey: string;
   onSelect: (key: string) => void;
   onTabClose?: (key: string) => void;
+  onTabContextMenu?: (key: string, event: React.MouseEvent) => void;
   onTabsReorder?: (newTabs: V2TabItemData[]) => void;
   extra?: React.ReactNode;
   className?: string;
@@ -38,6 +39,7 @@ export const TabBarAppView: React.FC<TabBarAppViewProps> = ({
   activeKey,
   onSelect,
   onTabClose,
+  onTabContextMenu,
   onTabsReorder,
   extra,
   className,
@@ -100,7 +102,7 @@ export const TabBarAppView: React.FC<TabBarAppViewProps> = ({
       role="tablist"
       aria-label={ariaLabel || t("v2.tabBar.ariaLabel", "Thanh tab đa nhiệm")}
       className={cn(
-        "v2-tab-bar flex h-9 min-h-[36px] w-full bg-background/80 dark:bg-[color:var(--main-panel-bg,#181a20)]/85 backdrop-blur-md px-3 sm:px-4 select-none flex-shrink-0 rounded-t-2xl border-b border-border dark:border-white/[0.06] items-center justify-between",
+        "v2-tab-bar flex h-9 min-h-[36px] w-full bg-[color:var(--main-panel-bg,var(--background))] backdrop-blur-md px-3 sm:px-4 select-none flex-shrink-0 rounded-t-2xl border-b border-[color:var(--main-panel-border,var(--border))] items-center justify-between",
         className,
       )}
     >
@@ -127,6 +129,7 @@ export const TabBarAppView: React.FC<TabBarAppViewProps> = ({
                   isActive={activeKey === tabKey}
                   onSelect={onSelect}
                   onClose={onTabClose}
+                  onContextMenu={onTabContextMenu}
                 />
               );
             })}

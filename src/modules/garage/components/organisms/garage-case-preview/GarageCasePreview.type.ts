@@ -25,6 +25,8 @@ export interface CaseCostBreakdown {
   warehousePartsCost?: number;
   externalCost?: number;
   commissionCost?: number;
+  /** HH chung API đã cộng vào `totalCost`. */
+  generalCommissionCost?: number;
   discountCost?: number;
   otherCost?: number;
   totalCost?: number;

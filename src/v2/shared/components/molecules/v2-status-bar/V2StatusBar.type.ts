@@ -10,4 +10,8 @@ export interface V2StatusBarProps extends V2BaseProps<HTMLElement> {
   onBranchClick?: () => void;
   statusActions?: ReactNode;
   showEnvIndicator?: boolean;
+  /** Số tab đang mở hiển thị ở cụm tiện ích bên phải */
+  openTabCount?: number;
+  /** Hiển thị cụm tiện ích bên phải (mặc định true) */
+  showUtilities?: boolean;
 }

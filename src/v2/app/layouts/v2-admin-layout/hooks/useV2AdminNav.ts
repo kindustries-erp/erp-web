@@ -1,8 +1,9 @@
 import * as React from "react";
-import type {
-  V2SidebarNavItem,
-  V2SidebarSectionData,
-  V2BreadcrumbItem,
+import {
+  resolveV2BreadcrumbsFromSections,
+  type V2SidebarNavItem,
+  type V2SidebarSectionData,
+  type V2BreadcrumbItem,
 } from "@/v2/shared/components";
 import { useV2PermissionChecker } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -12,6 +13,7 @@ import type { V2AdminLayoutProps } from "../V2AdminLayout.type";
 
 export type UseV2AdminNavProps = Pick<
   V2AdminLayoutProps,
+  | "activeNavId"
   | "appName"
   | "tenantName"
   | "userName"
@@ -21,6 +23,7 @@ export type UseV2AdminNavProps = Pick<
 >;
 
 export function useV2AdminNav({
+  activeNavId,
   appName,
   tenantName,
   userName,
@@ -44,10 +47,17 @@ export function useV2AdminNav({
     [sections, t, locale, can],
   );
 
-  const fallbackBreadcrumbs: V2BreadcrumbItem[] = React.useMemo(
-    () => [{ label: t("v2.admin.nav.items.dashboard", "Tổng quan Quản trị") }],
-    [t, locale],
-  );
+  const fallbackBreadcrumbs: V2BreadcrumbItem[] = React.useMemo(() => {
+    if (activeNavId) {
+      const resolved = resolveV2BreadcrumbsFromSections(
+        dynamicSections,
+        activeNavId,
+        { onNavigate },
+      );
+      if (resolved.length > 0) return resolved;
+    }
+    return [{ label: t("v2.admin.nav.items.dashboard", "Tổng quan Quản trị") }];
+  }, [dynamicSections, activeNavId, onNavigate, t, locale]);
 
   const handleNavigate = React.useCallback(
     (item: V2SidebarNavItem) => {

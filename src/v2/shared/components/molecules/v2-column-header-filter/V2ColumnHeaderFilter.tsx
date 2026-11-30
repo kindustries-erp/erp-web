@@ -1,7 +1,5 @@
 import * as React from "react";
 import {
-  ArrowDownAZ,
-  ArrowUpAZ,
   ListFilter,
   V2Button,
   V2Icon,
@@ -16,6 +14,7 @@ import {
 } from "@/v2/shared/types/v2-table";
 import { cn } from "@/v2/shared/utils/cn";
 import { V2ColumnHeaderFilterPanel } from "./V2ColumnHeaderFilter.panel";
+import { getSortMeta } from "./V2ColumnHeaderFilter.sort";
 import type { V2ColumnHeaderFilterProps } from "./V2ColumnHeaderFilter.type";
 
 const ALIGN_CLASS: Record<TableColumnAlign, string> = {
@@ -44,6 +43,7 @@ export const V2ColumnHeaderFilter: React.FC<V2ColumnHeaderFilterProps> = (
     Boolean(dateRange?.from || dateRange?.to);
   const isSortActive = sort !== TableSortState.NONE;
   const hasActiveModifiers = isFilterActive || isSortActive;
+  const sortMeta = getSortMeta(props.valueType);
 
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
@@ -85,9 +85,9 @@ export const V2ColumnHeaderFilter: React.FC<V2ColumnHeaderFilterProps> = (
             )}
             {isSortActive &&
               (sort === TableSortState.ASC ? (
-                <V2Icon icon={ArrowDownAZ} size={14} />
+                <V2Icon icon={sortMeta.ascIcon} size={14} />
               ) : (
-                <V2Icon icon={ArrowUpAZ} size={14} />
+                <V2Icon icon={sortMeta.descIcon} size={14} />
               ))}
             {hasActiveModifiers && (
               <span className="absolute -right-1 -top-1 flex h-2.5 w-2.5">

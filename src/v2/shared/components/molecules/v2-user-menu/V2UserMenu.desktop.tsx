@@ -1,23 +1,23 @@
 import * as React from "react";
-import {
-  User,
-  Settings,
-  Palette,
-  Globe,
-  LogOut,
-  ChevronRight,
-  Check,
-} from "lucide-react";
 import { useAppStore } from "@/core/config/appStore";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
 import { useT } from "@/core/i18n";
 import { Popover } from "@/core/components/ui/Popover";
 import { cn, getBuildVersionLabel } from "@/shared/utils";
+import { getSystemLanguage } from "@/core/config/languages";
+import { V2Button } from "@/v2/shared/components/atoms/v2-button";
+import { V2Text } from "@/v2/shared/components/atoms/v2-text";
+import { V2Divider } from "@/v2/shared/components/atoms/v2-divider";
 import {
-  getActiveSystemLanguages,
-  getSystemLanguage,
-} from "@/core/config/languages";
-import { THEMES } from "./V2UserMenu.theme-lang";
+  V2Icon,
+  Settings,
+  Palette,
+  Globe,
+  LogOut,
+  ChevronRight,
+} from "@/v2/shared/components/atoms/v2-icon";
+import { V2UserMenuProfileHeader } from "./V2UserMenu.header";
+import { THEMES, V2UserMenuDesktopSubPanel } from "./V2UserMenu.theme-lang";
 import type { V2UserMenuProps } from "./V2UserMenu.type";
 
 export const V2UserMenuDesktop: React.FC<V2UserMenuProps> = ({
@@ -28,7 +28,7 @@ export const V2UserMenuDesktop: React.FC<V2UserMenuProps> = ({
   side = "top",
   align = "start",
 }) => {
-  const { appTheme, setAppTheme, locale, setLocale } = useAppStore();
+  const { appTheme, locale } = useAppStore();
   const { logoutAction, employee } = useAuthStore();
   const t = useT();
   const [open, setOpen] = React.useState(false);
@@ -38,10 +38,6 @@ export const V2UserMenuDesktop: React.FC<V2UserMenuProps> = ({
 
   const displayName = employee?.full_name ?? t("nav.bottom.userFallback");
   const email = employee?.email ?? "";
-  const isAdmin = email === "admin@liouni.com";
-  const themes = THEMES.filter(
-    (o) => isAdmin || (o.value !== "shell" && o.value !== "orcaq"),
-  );
   const curThemeLabel =
     THEMES.find((o) => o.value === appTheme)?.labelKey ?? "";
   const langObj = getSystemLanguage(locale);
@@ -55,161 +51,168 @@ export const V2UserMenuDesktop: React.FC<V2UserMenuProps> = ({
     .map((w: string) => w[0].toUpperCase())
     .join("");
 
+  const profileHeaderBody = (
+    <V2UserMenuProfileHeader
+      initials={initials}
+      displayName={displayName}
+      email={email}
+    />
+  );
+
   const content = (
     <div className="flex flex-row max-h-[85vh] overflow-y-auto">
       <div className="w-56 p-1.5">
-        <div className="px-2.5 py-2.5 flex items-center gap-2.5 border-b border-[color:var(--border)] mb-1">
-          <div className="w-8 h-8 min-w-[32px] bg-primary rounded-full flex items-center justify-center text-primary-fg text-[10px] font-semibold flex-shrink-0">
-            {initials}
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium text-foreground dark:text-zinc-100 truncate">
-              {displayName}
-            </p>
-            {email && (
-              <p className="text-[10px] text-muted-fg truncate">{email}</p>
-            )}
-          </div>
-        </div>
-
-        {onOpenProfile && (
-          <button
+        {onOpenProfile ? (
+          <V2Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            data-testid="v2-user-menu-profile-trigger"
+            aria-label={t("topbar.userMenu.profile")}
             onClick={() => {
               setOpen(false);
               onOpenProfile();
             }}
-            className="w-full flex items-center gap-2.5 px-2.5 py-2 text-xs text-foreground/80 hover:bg-accent/60 hover:text-foreground rounded-lg cursor-pointer text-left transition-colors"
+            className="w-full h-auto px-2.5 py-2 justify-start gap-2.5 rounded-lg hover:bg-accent/60 text-left font-normal"
           >
-            <User className="w-3.5 h-3.5 opacity-75" />
-            <span>{t("topbar.userMenu.profile")}</span>
-          </button>
+            {profileHeaderBody}
+            <V2Icon
+              icon={ChevronRight}
+              size={14}
+              className="text-muted-fg opacity-60 flex-shrink-0"
+            />
+          </V2Button>
+        ) : (
+          <div className="px-2.5 py-2 flex items-center gap-2.5">
+            {profileHeaderBody}
+          </div>
         )}
 
         {onOpenSettings && (
-          <button
-            onClick={() => {
-              setOpen(false);
-              onOpenSettings();
-            }}
-            className="w-full flex items-center gap-2.5 px-2.5 py-2 text-xs text-foreground/80 hover:bg-accent/60 hover:text-foreground rounded-lg cursor-pointer text-left transition-colors"
-          >
-            <Settings className="w-3.5 h-3.5 opacity-75" />
-            <span>{t("nav.bottom.settings")}</span>
-          </button>
+          <>
+            <V2Divider orientation="horizontal" className="my-1" />
+            <V2Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              data-testid="v2-user-menu-settings-trigger"
+              onClick={() => {
+                setOpen(false);
+                onOpenSettings();
+              }}
+              className="w-full h-auto justify-start gap-2.5 px-2.5 py-2 text-xs text-foreground/80 hover:bg-accent/60 hover:text-foreground rounded-lg font-normal"
+            >
+              <V2Icon icon={Settings} size={14} className="opacity-75" />
+              <V2Text as="span" variant="caption" className="text-inherit">
+                {t("nav.bottom.settings")}
+              </V2Text>
+            </V2Button>
+          </>
         )}
 
-        <div className="my-1 border-t border-[color:var(--border)]" />
+        <V2Divider orientation="horizontal" className="my-1" />
 
-        <button
+        <V2Button
+          type="button"
+          variant="ghost"
+          size="xs"
           onClick={() =>
             setSubMenu(subMenu === "appearance" ? null : "appearance")
           }
           className={cn(
-            "w-full flex items-center justify-between px-2.5 py-2 text-xs rounded-lg cursor-pointer text-left transition-colors",
+            "w-full h-auto justify-between px-2.5 py-2 text-xs rounded-lg font-normal",
             subMenu === "appearance"
               ? "bg-accent/80 text-foreground font-medium"
               : "text-foreground/80 hover:bg-accent/60 hover:text-foreground",
           )}
         >
           <span className="flex items-center gap-2.5">
-            <Palette className="w-3.5 h-3.5 opacity-75" />
-            <span>{t("nav.bottom.themeStyle")}</span>
+            <V2Icon icon={Palette} size={14} className="opacity-75" />
+            <V2Text as="span" variant="caption" className="text-inherit">
+              {t("nav.bottom.themeStyle")}
+            </V2Text>
           </span>
-          <span className="flex items-center gap-1 text-[10px] text-muted-fg">
-            <span>{t(curThemeLabel)}</span>
-            <ChevronRight className="w-3 h-3 opacity-60" />
+          <span className="flex items-center gap-1 text-2xs text-muted-fg">
+            <V2Text
+              as="span"
+              variant="caption"
+              color="muted"
+              className="text-2xs"
+            >
+              {t(curThemeLabel)}
+            </V2Text>
+            <V2Icon icon={ChevronRight} size={12} className="opacity-60" />
           </span>
-        </button>
+        </V2Button>
 
-        <button
+        <V2Button
+          type="button"
+          variant="ghost"
+          size="xs"
           onClick={() => setSubMenu(subMenu === "language" ? null : "language")}
           className={cn(
-            "w-full flex items-center justify-between px-2.5 py-2 text-xs rounded-lg cursor-pointer text-left transition-colors",
+            "w-full h-auto justify-between px-2.5 py-2 text-xs rounded-lg font-normal",
             subMenu === "language"
               ? "bg-accent/80 text-foreground font-medium"
               : "text-foreground/80 hover:bg-accent/60 hover:text-foreground",
           )}
         >
           <span className="flex items-center gap-2.5">
-            <Globe className="w-3.5 h-3.5 opacity-75" />
-            <span>{t("nav.bottom.languageLabel")}</span>
+            <V2Icon icon={Globe} size={14} className="opacity-75" />
+            <V2Text as="span" variant="caption" className="text-inherit">
+              {t("nav.bottom.languageLabel")}
+            </V2Text>
           </span>
-          <span className="flex items-center gap-1 text-[10px] text-muted-fg">
-            <span>{curLangLabel}</span>
-            <ChevronRight className="w-3 h-3 opacity-60" />
+          <span className="flex items-center gap-1 text-2xs text-muted-fg">
+            <V2Text
+              as="span"
+              variant="caption"
+              color="muted"
+              className="text-2xs"
+            >
+              {curLangLabel}
+            </V2Text>
+            <V2Icon icon={ChevronRight} size={12} className="opacity-60" />
           </span>
-        </button>
+        </V2Button>
 
-        <div className="my-1 border-t border-[color:var(--border)]" />
-        <button
-          onClick={logoutAction}
-          className="w-full flex items-center gap-2.5 px-2.5 py-2 text-xs text-destructive hover:bg-destructive/10 rounded-lg cursor-pointer text-left transition-colors"
-        >
-          <LogOut className="w-3.5 h-3.5" />
-          <span>{t("nav.bottom.logout")}</span>
-        </button>
-
-        <button
+        <V2Divider orientation="horizontal" className="my-1" />
+        <V2Button
           type="button"
+          variant="ghost"
+          size="xs"
+          onClick={logoutAction}
+          className="w-full h-auto justify-start gap-2.5 px-2.5 py-2 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive rounded-lg font-normal"
+        >
+          <V2Icon icon={LogOut} size={14} />
+          <V2Text as="span" variant="caption" className="text-inherit">
+            {t("nav.bottom.logout")}
+          </V2Text>
+        </V2Button>
+
+        <V2Button
+          type="button"
+          variant="ghost"
+          size="xs"
           onClick={() => {
             setOpen(false);
             onOpenChangelog?.();
           }}
-          className="w-full mt-2 py-1 px-2 rounded-md hover:bg-accent/50 transition-all flex items-center justify-center gap-1.5 text-[9px] font-semibold text-muted-fg hover:text-primary tracking-wider uppercase cursor-pointer"
+          className="w-full h-auto mt-2 py-1 px-2 rounded-md hover:bg-accent/50 justify-center gap-1.5 text-3xs font-semibold text-muted-fg hover:text-primary tracking-wider uppercase"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-          <span className="truncate">{getBuildVersionLabel()}</span>
-        </button>
+          <V2Text
+            as="span"
+            variant="caption"
+            truncate
+            className="text-3xs font-semibold text-inherit"
+          >
+            {getBuildVersionLabel()}
+          </V2Text>
+        </V2Button>
       </div>
 
-      {subMenu && (
-        <div className="w-44 p-1.5 border-l border-[color:var(--border)]">
-          <p className="px-2.5 py-1.5 text-[10px] font-medium text-muted-fg uppercase tracking-wide">
-            {subMenu === "appearance"
-              ? t("nav.bottom.themeStyle")
-              : t("nav.bottom.languageLabel")}
-          </p>
-          {subMenu === "appearance" &&
-            themes.map((opt) => (
-              <button
-                key={opt.value}
-                onClick={() => setAppTheme(opt.value)}
-                className={cn(
-                  "w-full flex items-center justify-between px-2.5 py-1.5 text-xs rounded-lg cursor-pointer text-left transition-colors",
-                  appTheme === opt.value
-                    ? "bg-primary/10 text-primary font-semibold"
-                    : "text-foreground/80 hover:bg-accent/50",
-                )}
-              >
-                <span>{t(opt.labelKey)}</span>
-                {appTheme === opt.value && (
-                  <Check className="w-3 h-3 text-primary" />
-                )}
-              </button>
-            ))}
-          {subMenu === "language" &&
-            getActiveSystemLanguages().map((opt) => (
-              <button
-                key={opt.code}
-                onClick={() => setLocale(opt.code as "vi" | "en")}
-                className={cn(
-                  "w-full flex items-center justify-between px-2.5 py-1.5 text-xs rounded-lg cursor-pointer text-left transition-colors",
-                  locale === opt.code
-                    ? "bg-primary/10 text-primary font-semibold"
-                    : "text-foreground/80 hover:bg-accent/50",
-                )}
-              >
-                <span className="flex items-center gap-1.5">
-                  <span>{opt.flag}</span>
-                  <span>{opt.nativeName}</span>
-                </span>
-                {locale === opt.code && (
-                  <Check className="w-3 h-3 text-primary" />
-                )}
-              </button>
-            ))}
-        </div>
-      )}
+      {subMenu && <V2UserMenuDesktopSubPanel subMenu={subMenu} />}
     </div>
   );
 
