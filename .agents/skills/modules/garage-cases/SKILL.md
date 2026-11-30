@@ -1,6 +1,6 @@
 ---
 name: garage-cases
-description: Module tri thức Quản lý Vụ việc Dịch vụ Garage & Sửa chữa xe trên erp-web (Frontend). Chứa toàn bộ cấu trúc trang, components, Drawer, status badge, quy tắc căn gióng, column visibility, hooks, tích hợp API và trang Tiến độ xưởng /garage-workshop-progress (status v2, status nhỏ, nhật ký, quyền garage_workshop).
+description: Module tri thức Quản lý Vụ việc Dịch vụ Garage & Sửa chữa xe trên erp-web (Frontend). Chứa toàn bộ cấu trúc trang, components, Drawer, status badge, quy tắc căn gióng, column visibility, hooks, tích hợp API, trang Tiến độ xưởng /garage-workshop-progress (status v2, status nhỏ, nhật ký, quyền garage_workshop) và tab Phiếu dịch vụ V2 /garage-cases-v2 (core và module cases-garage, drawer, đồng bộ KGara, xuất Excel, quy tắc hiển thị tiền).
 ---
 
 # 📦 Module Tri Thức: Quản Lý Phiếu Dịch Vụ Garage (Garage Cases) - Frontend (`erp-web`)
@@ -296,6 +296,9 @@ Cùng cơ chế với "Xuất Excel hóa đơn": tạo job nền → tiến đ�
 - Drawer chi tiết: `drawers/GarageCaseDetailDrawer` ghép các khối core `garage-case-drawer`, `-quote`, `-financials`, `-customer`, `-history`, `-side-panel`, `-config-form`. Sửa cấu hình qua `useGarageCaseConfigEdit` (xác nhận khi đóng còn thay đổi; Back/reload trình duyệt chưa chặn). Đồng bộ: `GarageCaseSyncDrawer`, `useGarageCaseKgaraSync`. Xuất Excel: `GarageCaseExportDrawer` (chưa có xuất báo cáo kỳ của tab Tổng quan như V1).
 - Thân dashboard trong tab phải giữ `shrink-0` (mobile thêm `pb-24`), nếu không `V2Stack` (mặc định `min-h-0`) co lại làm các khối đè nhau.
 - Phiếu thiếu `status_name`: API đã suy tên từ `status`, web hiển thị thẳng `statusName`, không tự suy.
+- Tiền: web chỉ hiển thị số API trả, không tự tính lại. `null` nghĩa là chưa ghi nhận (phiếu chưa hoàn thành), để trống, không thay bằng 0. Nhãn cờ hóa đơn thuế là "Có VAT". Không có "lãi gộp có thuế" và "lãi dự kiến". Chi tiết quy tắc: skill API `cases-garage` mục 4b.
+- Khách hàng được nhận diện theo cặp (tài khoản KGara, mã khách): cùng mã ở MAIN và OJ là hai khách. Hiện badge tài khoản cho mọi khách, kể cả MAIN; không nối hậu tố vào mã đang lưu.
+- Còn phải làm trước khi thay V1: chặn Back/reload khi cấu hình còn thay đổi; xuất báo cáo kỳ của tab Tổng quan; thao tác cấn trừ, gắn hóa đơn và đổi URL chính (đợt 2).
 - Cảnh báo: cột `dataWarnings` (lọc `ANY`/`NONE`/mã; không gồm thu dư, chi dư), cột `overCollectedAmount`, `overPaidAmount` (không có dòng tổng, giới hạn 10 khóa summary). Định nghĩa tiền theo `money-rules.md`, đổi định nghĩa phải được duyệt.
 - Bảng dùng chung: view hệ thống có `columns` được áp tại chỗ; đổi bộ lọc theo view được hoãn qua effect (`useV2DeferredFilterChange`) để trang dựng lại bảng bằng `resetKey` không làm mất view (xem `standardize-table/references/v2-table.md`).
 - Config options riêng cho garage (`config-options` của module), không gộp chung với module khác.
