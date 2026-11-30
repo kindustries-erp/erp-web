@@ -368,6 +368,7 @@
   --sidebar-outer-border: transparent;
   --sidebar-outer-shadow: none;
   --sidebar-outer-radius: 0px;
+  --sidebar-floating-toggle-right: -1.25rem;
   --sidebar-divider: rgba(255, 255, 255, 0.08);
   --sidebar-control-bg: rgba(255, 255, 255, 0.06);
   --sidebar-hover-bg: rgba(255, 255, 255, 0.07);
@@ -511,6 +512,7 @@
   --sidebar-outer-border: transparent;
   --sidebar-outer-shadow: none;
   --sidebar-outer-radius: 0px;
+  --sidebar-floating-toggle-right: -1.25rem;
   --sidebar-divider: rgba(255, 255, 255, 0.07);
   --sidebar-control-bg: rgba(255, 255, 255, 0.06);
   --sidebar-label: #a1a1aa;

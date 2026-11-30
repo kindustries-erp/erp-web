@@ -30,10 +30,10 @@ export const V2SidebarToggleBtn: React.FC<V2SidebarToggleBtnProps> = ({
       title={displayTitle}
       aria-label={displayTitle}
       className={cn(
-        "sidebar-toggle-btn border border-[color:var(--sidebar-divider,var(--border))] bg-[color:var(--sidebar-control-bg,var(--surface))] text-muted-fg hover:bg-[color:var(--sidebar-hover-bg,var(--surface-hover))] hover:text-[color:var(--sidebar-hover-fg,var(--foreground))] flex-shrink-0 p-0 transition-all",
+        "sidebar-toggle-btn border flex-shrink-0 p-0 transition-all",
         floating
-          ? "absolute -right-3 top-3.5 z-20 h-6 w-6 min-w-[24px] rounded-full shadow-sm hover:scale-105"
-          : "h-[26px] w-[26px] min-w-[26px] rounded-[7px]",
+          ? "absolute right-[var(--sidebar-floating-toggle-right,-1rem)] top-3 z-20 h-6 w-6 min-w-[24px] rounded-full border-border bg-surface text-foreground hover:bg-surface-hover shadow-sm hover:scale-105"
+          : "h-[26px] w-[26px] min-w-[26px] rounded-[7px] border-[color:var(--sidebar-divider,var(--border))] bg-[color:var(--sidebar-control-bg,var(--surface))] text-muted-fg hover:bg-[color:var(--sidebar-hover-bg,var(--surface-hover))] hover:text-[color:var(--sidebar-hover-fg,var(--foreground))]",
         className,
       )}
       {...props}

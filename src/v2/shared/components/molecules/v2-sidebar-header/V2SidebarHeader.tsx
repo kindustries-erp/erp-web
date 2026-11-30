@@ -30,11 +30,25 @@ export const V2SidebarHeader: React.FC<V2SidebarHeaderProps> = ({
       {...props}
     >
       {isCollapsed ? (
-        <V2SidebarToggleBtn
-          isCollapsed={true}
-          onClick={onToggle}
-          className="h-7 w-7 min-w-[28px] rounded-lg shadow-xs"
-        />
+        <>
+          <div
+            onClick={onClickLogo}
+            title={displayAppName}
+            className={cn(
+              "flex items-center justify-center transition-opacity",
+              onClickLogo && "cursor-pointer hover:opacity-80",
+            )}
+          >
+            <V2Image
+              src={logoUrl}
+              alt={displayAppName}
+              className="h-7 w-7 min-w-[28px] rounded-lg object-contain bg-background border border-border/60"
+              containerClassName="flex-shrink-0"
+              fallbackIcon={<V2SidebarLogo />}
+            />
+          </div>
+          <V2SidebarToggleBtn isCollapsed={true} floating onClick={onToggle} />
+        </>
       ) : (
         <>
           <div

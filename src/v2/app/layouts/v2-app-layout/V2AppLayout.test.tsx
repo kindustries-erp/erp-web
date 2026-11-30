@@ -217,18 +217,25 @@ describe("V2AppLayout Switcher", () => {
     expect(screen.getByText("Giao diện")).toBeInTheDocument();
     expect(screen.getByText("Ngôn ngữ")).toBeInTheDocument();
 
-    // Thử click chuyển theme sang Dark
-    const darkBtn = screen.getByText("Tối");
+    // Thử click chuyển theme sang Dark Classic
+    const darkBtn = screen.getByText("Dark Classic");
     fireEvent.click(darkBtn);
     expect(handleThemeChange).toHaveBeenCalledWith("classic-dark");
+
+    // Thử click chuyển theme sang Light Shell & Dark Shell
+    fireEvent.click(screen.getByText("Light Shell"));
+    expect(handleThemeChange).toHaveBeenCalledWith("shell-light");
+
+    fireEvent.click(screen.getByText("Dark Shell"));
+    expect(handleThemeChange).toHaveBeenCalledWith("shell-dark");
 
     // Thử click chuyển theme sang Midnight
     const midnightBtn = screen.getByText("Midnight");
     fireEvent.click(midnightBtn);
     expect(handleThemeChange).toHaveBeenCalledWith("midnight");
 
-    // Thử click chuyển theme sang Sáng
-    const lightBtn = screen.getByText("Sáng");
+    // Thử click chuyển theme sang Light Classic
+    const lightBtn = screen.getByText("Light Classic");
     fireEvent.click(lightBtn);
     expect(handleThemeChange).toHaveBeenCalledWith("classic-light");
   });

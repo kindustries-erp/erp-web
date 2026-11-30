@@ -87,8 +87,13 @@ describe("V2Sidebar Organism", () => {
 
     expect(aside).toHaveClass("w-[58px]");
     expect(aside).toHaveAttribute("data-collapsed", "true");
-    expect(screen.queryByTestId("v2-sidebar-logo")).not.toBeInTheDocument();
-    expect(screen.getByTestId("v2-sidebar-toggle-btn")).toBeInTheDocument();
+    expect(screen.getByTestId("v2-sidebar-logo")).toBeInTheDocument();
+    const collapsedToggle = screen.getByTestId("v2-sidebar-toggle-btn");
+    expect(collapsedToggle).toBeInTheDocument();
+    expect(collapsedToggle).toHaveClass(
+      "right-[var(--sidebar-floating-toggle-right,-1rem)]",
+      "rounded-full",
+    );
   });
 
   it("updates header and bottom labels when locale changes", () => {
