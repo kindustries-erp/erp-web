@@ -27,6 +27,7 @@ interface TabBarAppViewProps extends Omit<
   activeKey: string;
   onSelect: (key: string) => void;
   onTabClose?: (key: string) => void;
+  onTabContextMenu?: (key: string, event: React.MouseEvent) => void;
   onTabsReorder?: (newTabs: V2TabItemData[]) => void;
   extra?: React.ReactNode;
   className?: string;
@@ -38,6 +39,7 @@ export const TabBarAppView: React.FC<TabBarAppViewProps> = ({
   activeKey,
   onSelect,
   onTabClose,
+  onTabContextMenu,
   onTabsReorder,
   extra,
   className,
@@ -127,6 +129,7 @@ export const TabBarAppView: React.FC<TabBarAppViewProps> = ({
                   isActive={activeKey === tabKey}
                   onSelect={onSelect}
                   onClose={onTabClose}
+                  onContextMenu={onTabContextMenu}
                 />
               );
             })}

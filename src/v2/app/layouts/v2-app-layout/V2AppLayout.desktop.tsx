@@ -30,8 +30,10 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
   tabs,
   activeTabId,
   onNavigate,
+  onSidebarItemContextMenu,
   onTabSelect,
   onTabClose,
+  onTabContextMenu,
   onSearchClick,
   onBranchClick,
   appName,
@@ -100,6 +102,7 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
           items={navItems}
           activeId={activeNavId}
           onNavigate={onNavigate}
+          onItemContextMenu={onSidebarItemContextMenu}
           appName={appName}
           logoUrl={logoUrl}
           onClickLogo={onClickLogo}
@@ -131,6 +134,7 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
         activeTabId={activeTabId ?? "dashboard"}
         onTabSelect={onTabSelect ?? (() => {})}
         onTabClose={onTabClose}
+        onTabContextMenu={onTabContextMenu}
       >
         {children}
       </V2RightPanel>

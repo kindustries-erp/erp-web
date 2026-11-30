@@ -55,10 +55,6 @@ vi.mock("@/shared/components/TopProgressBar", () => ({
   TopProgressBar: () => null,
 }));
 
-vi.mock("@/shared/components/ContextMenu", () => ({
-  AppContextMenu: () => null,
-}));
-
 vi.mock("@/core/components/DocumentDependencyModal", () => ({
   DocumentDependencyModal: () => null,
 }));

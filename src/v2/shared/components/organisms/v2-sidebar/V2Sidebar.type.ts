@@ -31,6 +31,7 @@ export interface V2SidebarProps extends V2BaseProps<HTMLElement> {
   items?: V2SidebarItem[];
   activeId?: string;
   onNavigate?: (item: V2SidebarItem) => void;
+  onItemContextMenu?: (item: V2SidebarItem, event: React.MouseEvent) => void;
   user?: V2SidebarUserData;
   collapsed?: boolean;
   onToggleCollapse?: () => void;

@@ -18,6 +18,7 @@ export const V2SidebarSubGroup: React.FC<V2SidebarSubGroupProps> = ({
   activeId,
   isCollapsed = false,
   onNavigate,
+  onItemContextMenu,
   className,
   ...props
 }) => {
@@ -111,6 +112,7 @@ export const V2SidebarSubGroup: React.FC<V2SidebarSubGroupProps> = ({
                   key={child.id}
                   data-testid={`v2-subgroup-item-${child.id}`}
                   onClick={() => onNavigate?.(child)}
+                  onContextMenu={(e) => onItemContextMenu?.(child, e)}
                   className={cn(
                     "group flex min-h-[32px] items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer whitespace-nowrap overflow-hidden text-sm font-medium transition-colors select-none outline-none",
                     "text-muted-fg dark:text-zinc-400 opacity-80 hover:opacity-100",

@@ -162,4 +162,22 @@ describe("V2Sidebar Organism", () => {
       expect.objectContaining({ id: "erp-users" }),
     );
   });
+
+  it("gọi onItemContextMenu khi chuột phải vào nav item", () => {
+    const handleContextMenu = vi.fn();
+
+    render(
+      <V2Sidebar
+        sections={mockSections}
+        activeId="dashboard"
+        onItemContextMenu={handleContextMenu}
+      />,
+    );
+
+    fireEvent.contextMenu(screen.getByText("Khách hàng"));
+    expect(handleContextMenu).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "customers", label: "Khách hàng" }),
+      expect.any(Object),
+    );
+  });
 });

@@ -10,7 +10,7 @@ import { V2Toaster } from "@/v2/shared/components";
 import { V2PageFallback } from "@/v2/shared/components/atoms/v2-loading";
 import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
 import { TopProgressBar } from "@/shared/components/TopProgressBar";
-import { AppContextMenu } from "@/shared/components/ContextMenu";
+import { V2AppContextMenu } from "@/v2/shared/components";
 import { DocumentDependencyModal } from "@/core/components/DocumentDependencyModal";
 import { ReloadPrompt } from "@/ReloadPrompt";
 import {
@@ -732,7 +732,7 @@ export default function App() {
       <TopProgressBar />
       <V2Toaster />
       <ReloadPrompt />
-      <AppContextMenu />
+      <V2AppContextMenu />
       <DocumentDependencyModal />
       <GlobalErpDocumentOpener />
     </TooltipProvider>

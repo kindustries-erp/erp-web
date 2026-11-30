@@ -129,6 +129,12 @@ export const v2En: V2Dictionary = {
       statusChipAriaLabel: "Filter by status",
       buttonGroupAriaLabel: "Button group tabs",
     },
+    contextMenu: {
+      openInNewTab: "Open in new tab",
+      closeThisTab: "Close this tab",
+      closeTabsToRight: "Close tabs to the right",
+      closeOtherTabs: "Close other tabs",
+    },
     welcome: {
       badgeReady: "V2 Platform Ready",
       heroTitle: "ERP V2 Application Shell",

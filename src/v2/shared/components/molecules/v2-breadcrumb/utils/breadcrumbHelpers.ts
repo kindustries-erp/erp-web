@@ -1,8 +1,10 @@
+import type { LucideIcon } from "lucide-react";
 import type { V2BreadcrumbItem } from "../V2Breadcrumb.type";
 
 export interface BreadcrumbNavItem {
   id: string;
   label: string;
+  icon?: LucideIcon;
   href?: string;
   children?: BreadcrumbNavItem[];
 }
@@ -113,10 +115,11 @@ export function resolveV2BreadcrumbsFromSections<
       const formattedLabel = formatBreadcrumbLabel(node.label);
 
       if (isLast) {
-        result.push({ label: formattedLabel });
+        result.push({ label: formattedLabel, icon: node.icon });
       } else {
         result.push({
           label: formattedLabel,
+          icon: node.icon,
           href: options?.onNavigate ? undefined : node.href,
           onClick: options?.onNavigate
             ? () => options.onNavigate!(node)

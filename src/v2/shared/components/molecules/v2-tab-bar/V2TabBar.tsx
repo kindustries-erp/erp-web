@@ -13,6 +13,7 @@ export const V2TabBar: React.FC<V2TabBarProps> = ({
   onTabSelect,
   onTabChange,
   onTabClose,
+  onTabContextMenu,
   onTabsReorder,
   variant = V2TabBarVariant.APP,
   extra,
@@ -105,6 +106,7 @@ export const V2TabBar: React.FC<V2TabBarProps> = ({
       activeKey={activeKey}
       onSelect={handleSelect}
       onTabClose={onTabClose}
+      onTabContextMenu={onTabContextMenu}
       onTabsReorder={onTabsReorder}
       extra={extra}
       className={className}

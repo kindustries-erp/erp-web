@@ -19,6 +19,7 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
   activeTabId,
   onTabSelect,
   onTabClose,
+  onTabContextMenu,
   contentClassName,
   children,
   className,
@@ -54,6 +55,7 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
           activeTabId={activeTabId}
           onTabSelect={onTabSelect}
           onTabClose={onTabClose}
+          onTabContextMenu={onTabContextMenu}
           extra={topBarExtra}
           className="rounded-t-2xl rounded-b-none border-b border-[color:var(--main-panel-border,var(--border))]"
         />
@@ -80,9 +82,13 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
         {children}
       </main>
 
-      {/* ── Bottom Status Bar: Breadcrumbs only (Company Profile trigger lives at top-left) ── */}
+      {/* ── Bottom Status Bar: Breadcrumbs (view-only) + Footer Utilities ── */}
       {hasTabs && (
-        <V2StatusBar breadcrumbs={breadcrumbs} showEnvIndicator={false} />
+        <V2StatusBar
+          breadcrumbs={breadcrumbs}
+          showEnvIndicator={false}
+          openTabCount={tabs?.length}
+        />
       )}
     </div>
   );

@@ -60,14 +60,11 @@ vi.mock("@/shared/components/SlidePanel", () => ({
 
 vi.mock("@/v2/shared/components", () => ({
   V2Toaster: () => null,
+  V2AppContextMenu: () => null,
 }));
 
 vi.mock("@/shared/components/TopProgressBar", () => ({
   TopProgressBar: () => null,
-}));
-
-vi.mock("@/shared/components/ContextMenu", () => ({
-  AppContextMenu: () => null,
 }));
 
 vi.mock("@/core/components/DocumentDependencyModal", () => ({

@@ -13,12 +13,15 @@ import type { PageKey } from "@/shared/types";
 import { V2AppLayout } from "@/v2/app/layouts/v2-app-layout";
 import {
   type V2BreadcrumbItem,
+  type V2SidebarItem,
   resolveV2BreadcrumbsFromSections,
   V2UniversalSearchModal,
   V2NotificationPopover,
   V2UserMenu,
   V2Button,
   V2Text,
+  triggerV2ContextMenu,
+  V2ContextMenuSource,
 } from "@/v2/shared/components";
 import { cn } from "@/v2/shared/utils/cn";
 import {
@@ -131,13 +134,52 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
     [navigate],
   );
 
-  // Dynamic Breadcrumb resolver based on sidebar menu hierarchy
+  const handleSidebarItemContextMenu = useCallback(
+    (item: V2SidebarItem, e: React.MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      triggerV2ContextMenu(
+        e.clientX,
+        e.clientY,
+        item.id as PageKey,
+        item.label,
+        undefined,
+        V2ContextMenuSource.SIDEBAR,
+      );
+    },
+    [],
+  );
+
+  const handleTabContextMenu = useCallback(
+    (tabId: string, e: React.MouseEvent) => {
+      const openTab = useAppStore
+        .getState()
+        .openTabs.find((item) => item.instanceId === tabId);
+      const tabEntry = tabs.find((item) => item.id === tabId);
+      if (!openTab) return;
+      e.preventDefault();
+      e.stopPropagation();
+      triggerV2ContextMenu(
+        e.clientX,
+        e.clientY,
+        openTab.pageKey,
+        typeof tabEntry?.label === "string"
+          ? tabEntry.label
+          : String(openTab.pageKey),
+        undefined,
+        V2ContextMenuSource.TABBAR,
+        openTab.instanceId,
+      );
+    },
+    [tabs],
+  );
+
+  // Dynamic Breadcrumb resolver based on sidebar menu hierarchy (view-only)
   const breadcrumbs: V2BreadcrumbItem[] = useMemo(() => {
     const resolvedNavId = PAGE_KEY_NAV_ALIASES[currentPage] ?? currentPage;
     const fromSections = resolveV2BreadcrumbsFromSections(
       sections,
       resolvedNavId,
-      { onNavigate: handleNavigate },
     );
 
     if (fromSections.length > 0) {
@@ -148,7 +190,7 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
       { label: t("nav.items.dashboard", "Tổng quan") },
       { label: String(currentPage) },
     ];
-  }, [currentPage, sections, handleNavigate, t]);
+  }, [currentPage, sections, t]);
 
   const userMenuNode = useCallback(
     ({ collapsed = false }: { collapsed?: boolean } = {}) => (
@@ -219,8 +261,10 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
         tabs={tabs}
         activeTabId={activeTabId}
         onNavigate={handleNavigate}
+        onSidebarItemContextMenu={handleSidebarItemContextMenu}
         onTabSelect={handleTabSelect}
         onTabClose={handleTabClose}
+        onTabContextMenu={handleTabContextMenu}
         breadcrumbs={breadcrumbs}
         appName={sidebarAppName}
         logoUrl={resolvedLogoUrl}

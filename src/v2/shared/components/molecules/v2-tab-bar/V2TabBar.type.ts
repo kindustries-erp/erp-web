@@ -98,6 +98,8 @@ export interface V2TabBarProps extends Omit<
   onTabChange?: (key: string) => void;
   /** Callback khi đóng tab (V2TabBarVariant.APP) */
   onTabClose?: (id: string) => void;
+  /** Callback khi chuột phải vào tab (V2TabBarVariant.APP) */
+  onTabContextMenu?: (id: string, event: React.MouseEvent) => void;
   /** Callback khi người dùng kéo thả đổi thứ tự các tab (V2TabBarVariant.APP) */
   onTabsReorder?: (newTabs: V2TabItemData[]) => void;
   /** Biến thể giao diện của tab bar theo enum V2TabBarVariant */

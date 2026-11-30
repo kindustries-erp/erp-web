@@ -13,6 +13,7 @@ export const V2Sidebar: React.FC<V2SidebarProps> = ({
   items,
   activeId,
   onNavigate,
+  onItemContextMenu,
   user,
   collapsed,
   onToggleCollapse,
@@ -82,6 +83,7 @@ export const V2Sidebar: React.FC<V2SidebarProps> = ({
                     activeId={activeId}
                     isCollapsed={isCollapsed}
                     onNavigate={onNavigate}
+                    onItemContextMenu={onItemContextMenu}
                   />
                 );
               }
@@ -95,6 +97,7 @@ export const V2Sidebar: React.FC<V2SidebarProps> = ({
                   badgeCount={item.badgeCount}
                   isCollapsed={isCollapsed}
                   onClick={() => onNavigate?.(item)}
+                  onContextMenu={(e) => onItemContextMenu?.(item, e)}
                 />
               );
             })}

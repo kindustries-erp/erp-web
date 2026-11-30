@@ -11,6 +11,7 @@ import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { useEnvStore } from "@/core/store/useEnvStore";
 import { AppEnvironment } from "@/core/constants/environments";
 import { V2StatusBarProps } from "./V2StatusBar.type";
+import { V2StatusBarUtilities } from "./V2StatusBarUtilities";
 
 export const V2StatusBar: React.FC<V2StatusBarProps> = ({
   breadcrumbs = [],
@@ -20,6 +21,8 @@ export const V2StatusBar: React.FC<V2StatusBarProps> = ({
   onBranchClick,
   statusActions,
   showEnvIndicator = true,
+  openTabCount,
+  showUtilities = true,
   className,
   ...props
 }) => {
@@ -61,9 +64,9 @@ export const V2StatusBar: React.FC<V2StatusBarProps> = ({
       )}
       {...props}
     >
-      {/* Left: Breadcrumbs navigation in status bar */}
+      {/* Left: Breadcrumbs navigation in status bar (view-only) */}
       <div className="flex items-center min-w-0 flex-1 overflow-hidden">
-        <V2Breadcrumb items={breadcrumbs} />
+        <V2Breadcrumb items={breadcrumbs} interactive={false} />
       </div>
 
       {/* Right: Environment stamp, Branch badge, Actions */}
@@ -109,6 +112,8 @@ export const V2StatusBar: React.FC<V2StatusBarProps> = ({
         )}
 
         {statusActions}
+
+        {showUtilities && <V2StatusBarUtilities openTabCount={openTabCount} />}
       </div>
     </footer>
   );

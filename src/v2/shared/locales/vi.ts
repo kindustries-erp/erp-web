@@ -129,6 +129,12 @@ export const v2Vi = {
       statusChipAriaLabel: "Lọc theo trạng thái",
       buttonGroupAriaLabel: "Nhóm nút chuyển đổi tab",
     },
+    contextMenu: {
+      openInNewTab: "Mở trong tab mới",
+      closeThisTab: "Đóng tab này",
+      closeTabsToRight: "Đóng tab bên phải",
+      closeOtherTabs: "Đóng các tab khác",
+    },
     welcome: {
       badgeReady: "Nền tảng V2 Sẵn sàng",
       heroTitle: "Khung Ứng Dụng ERP V2",
