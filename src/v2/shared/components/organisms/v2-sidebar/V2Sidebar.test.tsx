@@ -61,7 +61,7 @@ describe("V2Sidebar Organism", () => {
 
     const aside = screen.getByTestId("v2-sidebar");
     expect(aside).toHaveClass("w-[210px]");
-    expect(aside).toHaveClass("rounded-2xl");
+    expect(aside).toHaveClass("rounded-[var(--sidebar-outer-radius,1rem)]");
 
     expect(screen.getByText("TỔNG QUAN")).toBeInTheDocument();
     expect(screen.getByText("BÁN HÀNG")).toBeInTheDocument();

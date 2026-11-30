@@ -42,7 +42,7 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
     <div
       data-testid="v2-right-panel"
       className={cn(
-        "v2-right-panel relative flex flex-1 min-w-0 flex-col h-full rounded-2xl border border-border dark:border-[color:var(--main-panel-border,rgba(255,255,255,0.06))] bg-background dark:bg-[color:var(--main-panel-bg,#181a20)] text-foreground shadow-[0_8px_24px_rgba(15,23,42,0.08),0_2px_8px_rgba(15,23,42,0.05)] dark:shadow-[0_16px_36px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.05)] overflow-hidden transition-all duration-200",
+        "v2-right-panel relative flex flex-1 min-w-0 flex-col h-full rounded-2xl border border-[color:var(--main-panel-border,var(--border))] bg-[color:var(--main-panel-bg,var(--background))] text-foreground shadow-[0_8px_24px_rgba(15,23,42,0.08),0_2px_8px_rgba(15,23,42,0.05)] dark:shadow-[0_16px_36px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.05)] overflow-hidden transition-all duration-200",
         className,
       )}
       {...props}
@@ -55,7 +55,7 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
           onTabSelect={onTabSelect}
           onTabClose={onTabClose}
           extra={topBarExtra}
-          className="rounded-t-2xl rounded-b-none border-b border-border dark:border-white/[0.06]"
+          className="rounded-t-2xl rounded-b-none border-b border-[color:var(--main-panel-border,var(--border))]"
         />
       ) : (
         <V2Topbar

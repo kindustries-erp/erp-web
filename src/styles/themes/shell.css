@@ -1,0 +1,202 @@
+/* ══════════════════════════════════════════
+   Shell Theme Variables (Light Shell & Dark Shell)
+   Sidebar hòa làm 1 với nền Shell (không border/shadow/radius)
+   ══════════════════════════════════════════ */
+
+/* ── 1. Light Shell (V1 Shell layout: dark outer shell & sidebar + light content) ── */
+.theme-shell-light {
+  --background: #f4f6f8;
+  --surface: #ffffff;
+  --surface-hover: #f7f8fa;
+  --border: #e4e7ec;
+  --border-light: #f0f2f5;
+  --item-border: rgba(0, 0, 0, 0.06);
+  --item-border-subtle: rgba(0, 0, 0, 0.04);
+  --item-border-unread: color-mix(in srgb, var(--primary) 28%, var(--border));
+  --item-bg-unread: color-mix(in srgb, var(--primary) 5%, var(--surface));
+  --item-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 1px rgba(0, 0, 0, 0.02);
+  --item-shadow-hover: 0 3px 8px rgba(0, 0, 0, 0.08);
+  --foreground: #0f172a;
+  --muted: #f8fafc;
+  --muted-fg: #64748b;
+  --faint: #94a3b8;
+  --primary: #1e1e1e;
+  --primary-fg: #ffffff;
+
+  --app-shell-bg: #1e1e1e;
+  --app-shell-border: transparent;
+  --sidebar-bg: #1e1e1e;
+  --sidebar-border: #2f2f2f;
+  --sidebar-outer-border: transparent;
+  --sidebar-outer-shadow: none;
+  --sidebar-outer-radius: 0px;
+  --sidebar-divider: rgba(255, 255, 255, 0.08);
+  --sidebar-control-bg: rgba(255, 255, 255, 0.06);
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.07);
+  --sidebar-hover-fg: #ffffff;
+  --sidebar-active-bg: rgba(255, 255, 255, 0.12);
+  --sidebar-active-fg: #ffffff;
+  --main-panel-bg: #f4f6f8;
+  --main-panel-border: #dfe6f2;
+
+  /* ── Status Bar & Top Tabs Tokens ── */
+  --status-bar-bg: rgba(255, 255, 255, 0.88);
+  --status-bar-border: rgba(0, 0, 0, 0.08);
+  --status-bar-fg: #0f172a;
+  --status-bar-muted: #64748b;
+
+  /* ── Tab Pill Tokens (Light Shell) ── */
+  --tab-pill-active-bg: #1e1e1e;
+  --tab-pill-active-fg: #ffffff;
+  --tab-pill-active-border: transparent;
+  --tab-pill-active-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  --tab-pill-inactive-fg: #64748b;
+  --tab-pill-hover-bg: rgba(0, 0, 0, 0.05);
+  --tab-pill-hover-fg: #0f172a;
+}
+
+.theme-shell-light .v2-sidebar,
+.theme-shell-light .v2-sidebar-flyout {
+  --surface: #1e1e1e;
+  --surface-hover: #2a2a2a;
+  --card: #262626;
+  --card-foreground: #e8eeff;
+  --accent: #2a2a2a;
+  --border: #2f2f2f;
+  --muted: #2a2a2a;
+  --foreground: #e8eeff;
+  --muted-fg: #aab8d6;
+  --faint: #7f93bd;
+  --primary: #ffffff;
+  --primary-fg: #1e1e1e;
+  --sidebar-label: #d0d8ea;
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.07);
+  --sidebar-hover-fg: #ffffff;
+  --sidebar-active-bg: rgba(255, 255, 255, 0.12);
+  --sidebar-active-fg: #ffffff;
+  --scrollbar-thumb: #3f3f46;
+  --scrollbar-thumb-hover: #52525b;
+}
+
+/* ── 2. Dark Shell (Neutral charcoal 4-layer depth L0–L3, sidebar hòa làm 1) ── */
+.theme-shell-dark,
+.theme-shell-dark.dark {
+  --background: #1c1c1c;
+  --surface: #242424;
+  --surface-hover: #2d2d2d;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-light: rgba(255, 255, 255, 0.04);
+  --table-border: rgba(255, 255, 255, 0.05);
+  --item-border: rgba(255, 255, 255, 0.06);
+  --item-border-subtle: rgba(255, 255, 255, 0.03);
+  --item-border-unread: rgba(255, 255, 255, 0.25);
+  --item-bg-unread: rgba(255, 255, 255, 0.06);
+  --item-shadow:
+    0 2px 6px -1px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --item-shadow-hover: 0 4px 14px -2px rgba(0, 0, 0, 0.7);
+  --foreground: #f4f4f5;
+  --muted: #262626;
+  --muted-fg: #a1a1aa;
+  --faint: #71717a;
+  --primary: #f4f4f5;
+  --primary-fg: #18181b;
+  --primary-accent: #e4e4e7;
+
+  --scrollbar-thumb: #3f3f46;
+  --scrollbar-thumb-hover: #52525b;
+
+  --up-bg: rgba(16, 185, 129, 0.12);
+  --up-fg: #34d399;
+  --down-bg: rgba(244, 63, 94, 0.14);
+  --down-fg: #fb7185;
+  --warn-bg: rgba(251, 191, 36, 0.14);
+  --warn-fg: #fbbf24;
+  --approve-bg: rgba(16, 185, 129, 0.12);
+  --approve-fg: #34d399;
+  --destructive: #ef4444;
+  --destructive-fg: #ffffff;
+
+  --card-shadow:
+    0 10px 30px -4px rgba(0, 0, 0, 0.5), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+  --card-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  --panel-shadow:
+    0 16px 40px -8px rgba(0, 0, 0, 0.65), 0 4px 16px rgba(0, 0, 0, 0.4);
+
+  --glass-chrome: rgba(28, 28, 28, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-blur: 8px;
+  --drawer-blur: 0px;
+  --drawer-section-blur: 0px;
+
+  /* ── Kanban & Drag-and-Drop Tokens (Dark Shell) ── */
+  --kanban-lane-bg: rgba(28, 28, 28, 0.6);
+  --kanban-lane-border: rgba(255, 255, 255, 0.08);
+  --kanban-card-bg: #242424;
+  --kanban-card-border: rgba(255, 255, 255, 0.06);
+  --kanban-card-drag-bg: #2d2d2d;
+  --kanban-card-drag-border: rgba(255, 255, 255, 0.18);
+  --kanban-card-drag-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+  --kanban-lane-over-bg: rgba(16, 185, 129, 0.12);
+  --kanban-lane-over-border: #34d399;
+  --kanban-lane-over-ring: rgba(52, 211, 153, 0.25);
+  --kanban-placeholder-border: rgba(255, 255, 255, 0.12);
+  --kanban-placeholder-bg: rgba(255, 255, 255, 0.02);
+
+  /* ── Popups & dropdowns ── */
+  --popup-bg: rgba(32, 32, 32, 0.97);
+  --popup-bg-hover: rgba(255, 255, 255, 0.08);
+  --popup-border: rgba(255, 255, 255, 0.08);
+  --popup-shadow:
+    0 24px 48px -8px rgba(0, 0, 0, 0.8), 0 8px 24px -4px rgba(0, 0, 0, 0.5);
+  --modal-bg: #1c1c1c;
+  --tooltip-bg: #2d2d2d;
+
+  /* ── Table sticky ── */
+  --table-header-bg: rgba(32, 32, 32, 0.9);
+  --table-footer-bg: rgba(32, 32, 32, 0.94);
+
+  /* ── Drawer ── */
+  --drawer-overlay-bg: rgba(0, 0, 0, 0.65);
+  --drawer-bg: #1e1e1e;
+  --drawer-shadow:
+    0 0 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --drawer-border: rgba(255, 255, 255, 0.08);
+  --drawer-header-bg: #1c1c1c;
+  --drawer-header-scrolled-bg: #1c1c1c;
+  --drawer-footer-bg: #1c1c1c;
+  --drawer-footer-scrolled-bg: #1c1c1c;
+  --drawer-section-bg: #242424;
+
+  /* ── 4-Layer Shell Depth (L0/L1 — Sidebar hòa làm 1 với Shell) ── */
+  --app-shell-bg: #121212;
+  --app-shell-border: transparent;
+  --sidebar-bg: #121212;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-outer-border: transparent;
+  --sidebar-outer-shadow: none;
+  --sidebar-outer-radius: 0px;
+  --sidebar-divider: rgba(255, 255, 255, 0.07);
+  --sidebar-control-bg: rgba(255, 255, 255, 0.06);
+  --sidebar-label: #a1a1aa;
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.07);
+  --sidebar-hover-fg: #ffffff;
+  --sidebar-active-bg: rgba(255, 255, 255, 0.12);
+  --sidebar-active-fg: #ffffff;
+  --main-panel-bg: #1c1c1c;
+  --main-panel-border: rgba(255, 255, 255, 0.08);
+
+  /* ── Status Bar & Top Tabs Tokens ── */
+  --status-bar-bg: rgba(28, 28, 28, 0.92);
+  --status-bar-border: rgba(255, 255, 255, 0.08);
+  --status-bar-fg: #f4f4f5;
+  --status-bar-muted: #a1a1aa;
+
+  /* ── Tab Pill Tokens (Dark Shell) ── */
+  --tab-pill-active-bg: rgba(255, 255, 255, 0.12);
+  --tab-pill-active-fg: #ffffff;
+  --tab-pill-active-border: rgba(255, 255, 255, 0.18);
+  --tab-pill-active-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --tab-pill-inactive-fg: #a1a1aa;
+  --tab-pill-hover-bg: rgba(255, 255, 255, 0.06);
+  --tab-pill-hover-fg: #ffffff;
+}

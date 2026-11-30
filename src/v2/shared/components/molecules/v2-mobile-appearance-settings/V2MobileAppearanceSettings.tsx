@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { AppThemeEnum } from "@/core/config/appStore";
 import { cn } from "@/v2/shared/utils/cn";
 import type { V2MobileAppearanceSettingsProps } from "./V2MobileAppearanceSettings.type";
 
@@ -34,17 +35,21 @@ export const V2MobileAppearanceSettings: React.FC<
         <div className="flex items-center gap-1">
           <V2Button
             size="xs"
-            variant={currentTheme === "classic-light" ? "secondary" : "ghost"}
+            variant={
+              currentTheme === AppThemeEnum.CLASSIC_LIGHT
+                ? "secondary"
+                : "ghost"
+            }
             className={cn(
               "h-7 px-2 text-xs border",
-              currentTheme === "classic-light"
+              currentTheme === AppThemeEnum.CLASSIC_LIGHT
                 ? "border-primary bg-primary/10 text-primary font-medium"
                 : "border-border text-muted-fg",
             )}
             leftIcon={
               <V2Icon icon={Sun} size={14} className="text-amber-500" />
             }
-            onClick={() => onThemeChange?.("classic-light")}
+            onClick={() => onThemeChange?.(AppThemeEnum.CLASSIC_LIGHT)}
             title={t("nav.bottom.themeClassicLight", "Giao diện sáng")}
           >
             <V2Text variant="caption">{t("v2.theme.light", "Sáng")}</V2Text>
@@ -52,17 +57,19 @@ export const V2MobileAppearanceSettings: React.FC<
 
           <V2Button
             size="xs"
-            variant={currentTheme === "classic-dark" ? "secondary" : "ghost"}
+            variant={
+              currentTheme === AppThemeEnum.CLASSIC_DARK ? "secondary" : "ghost"
+            }
             className={cn(
               "h-7 px-2 text-xs border",
-              currentTheme === "classic-dark"
+              currentTheme === AppThemeEnum.CLASSIC_DARK
                 ? "border-primary bg-primary/10 text-primary font-medium"
                 : "border-border text-muted-fg",
             )}
             leftIcon={
               <V2Icon icon={Moon} size={14} className="text-slate-400" />
             }
-            onClick={() => onThemeChange?.("classic-dark")}
+            onClick={() => onThemeChange?.(AppThemeEnum.CLASSIC_DARK)}
             title={t("nav.bottom.themeClassicDark", "Giao diện tối")}
           >
             <V2Text variant="caption">{t("v2.theme.dark", "Tối")}</V2Text>
@@ -70,17 +77,19 @@ export const V2MobileAppearanceSettings: React.FC<
 
           <V2Button
             size="xs"
-            variant={currentTheme === "midnight" ? "secondary" : "ghost"}
+            variant={
+              currentTheme === AppThemeEnum.MIDNIGHT ? "secondary" : "ghost"
+            }
             className={cn(
               "h-7 px-2 text-xs border",
-              currentTheme === "midnight"
+              currentTheme === AppThemeEnum.MIDNIGHT
                 ? "border-primary bg-primary/10 text-primary font-medium"
                 : "border-border text-muted-fg",
             )}
             leftIcon={
               <V2Icon icon={Sparkles} size={14} className="text-indigo-400" />
             }
-            onClick={() => onThemeChange?.("midnight")}
+            onClick={() => onThemeChange?.(AppThemeEnum.MIDNIGHT)}
             title={t("nav.bottom.themeMidnight", "Midnight")}
           >
             <V2Text variant="caption">Midnight</V2Text>

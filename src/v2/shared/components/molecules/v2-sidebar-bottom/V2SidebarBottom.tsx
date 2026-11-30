@@ -103,7 +103,7 @@ export const V2SidebarBottom: React.FC<V2SidebarBottomProps> = ({
   return (
     <div
       className={cn(
-        "v2-sidebar-bottom flex flex-col flex-shrink-0 border-t border-border px-[10px] py-[4px]",
+        "v2-sidebar-bottom flex flex-col flex-shrink-0 border-t border-[color:var(--sidebar-divider,var(--border))] px-[10px] py-[4px]",
         className,
       )}
       {...props}

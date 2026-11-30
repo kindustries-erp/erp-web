@@ -1,4 +1,4 @@
-import { useAppStore } from "@/core/config/appStore";
+import { useAppStore, AppThemeEnum } from "@/core/config/appStore";
 
 export function useChartTheme() {
   const { appTheme } = useAppStore();
@@ -7,9 +7,9 @@ export function useChartTheme() {
     document.documentElement.classList.contains("dark");
   const isDark =
     isDocDark ||
-    appTheme === "midnight" ||
-    appTheme === "orcaq" ||
-    appTheme === "classic-dark";
+    appTheme === AppThemeEnum.MIDNIGHT ||
+    appTheme === AppThemeEnum.SHELL_DARK ||
+    appTheme === AppThemeEnum.CLASSIC_DARK;
 
   if (isDark) {
     return {

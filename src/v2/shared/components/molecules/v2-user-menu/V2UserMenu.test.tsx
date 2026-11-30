@@ -21,33 +21,46 @@ vi.mock("@/modules/auth/domain/authStore", () => ({
   })),
 }));
 
-vi.mock("@/core/config/appStore", () => ({
-  useAppStore: vi.fn(() => ({
-    appTheme: "classic-dark",
-    setAppTheme: vi.fn(),
-    locale: "vi",
-    setLocale: vi.fn(),
-  })),
-}));
+vi.mock("@/core/config/appStore", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/core/config/appStore")>();
+  return {
+    ...actual,
+    useAppStore: vi.fn(() => ({
+      appTheme: actual.AppThemeEnum.CLASSIC_DARK,
+      setAppTheme: vi.fn(),
+      locale: "vi",
+      setLocale: vi.fn(),
+    })),
+  };
+});
 
 describe("V2UserMenu Molecule", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("renders trigger element on desktop", () => {
+  it("opens desktop popover, hides profile menu item, and opens profile when clicking user row", () => {
+    const handleProfile = vi.fn();
     render(
-      <V2UserMenu>
+      <V2UserMenu onOpenProfile={handleProfile}>
         <button type="button">Trigger User</button>
       </V2UserMenu>,
     );
 
-    expect(
-      screen.getByRole("button", { name: "Trigger User" }),
-    ).toBeInTheDocument();
+    const trigger = screen.getByRole("button", { name: "Trigger User" });
+    expect(trigger).toBeInTheDocument();
+    fireEvent.click(trigger);
+
+    expect(screen.getByText("Nguyễn Văn A")).toBeInTheDocument();
+    expect(screen.getByText("admin@liouni.com")).toBeInTheDocument();
+    expect(screen.queryByText("Hồ sơ cá nhân")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("v2-user-menu-profile-trigger"));
+    expect(handleProfile).toHaveBeenCalledTimes(1);
   });
 
-  it("opens mobile bottom sheet on mobile viewport when trigger clicked", async () => {
+  it("opens mobile bottom sheet, hides profile menu item, and opens profile when clicking user row", async () => {
     const { useViewport } = await import("@/v2/shared/hooks/useViewport");
     vi.mocked(useViewport).mockReturnValue({
       isMobile: true,
@@ -70,10 +83,10 @@ describe("V2UserMenu Molecule", () => {
 
     expect(screen.getByText("Nguyễn Văn A")).toBeInTheDocument();
     expect(screen.getByText("admin@liouni.com")).toBeInTheDocument();
-    expect(screen.getByText("Hồ sơ cá nhân")).toBeInTheDocument();
+    expect(screen.queryByText("Hồ sơ cá nhân")).not.toBeInTheDocument();
     expect(screen.getByText("Đăng xuất")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText("Hồ sơ cá nhân"));
-    expect(handleProfile).toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId("v2-user-menu-profile-trigger"));
+    expect(handleProfile).toHaveBeenCalledTimes(1);
   });
 });

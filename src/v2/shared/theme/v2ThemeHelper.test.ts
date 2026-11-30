@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { applyV2Theme, V2_THEMES } from "./v2ThemeHelper";
+import { V2ThemeEnum } from "./v2Theme.type";
 
 describe("v2ThemeHelper", () => {
   beforeEach(() => {
@@ -10,31 +11,35 @@ describe("v2ThemeHelper", () => {
   it("should have 5 predefined themes matching ERP", () => {
     expect(V2_THEMES).toHaveLength(5);
     expect(V2_THEMES.map((t) => t.id)).toEqual([
-      "default",
-      "classic-light",
-      "classic-dark",
-      "orcaq",
-      "midnight",
+      V2ThemeEnum.SHELL_LIGHT,
+      V2ThemeEnum.SHELL_DARK,
+      V2ThemeEnum.CLASSIC_LIGHT,
+      V2ThemeEnum.CLASSIC_DARK,
+      V2ThemeEnum.MIDNIGHT,
     ]);
   });
 
-  it("should apply default theme by clearing other theme classes and removing dark", () => {
+  it("should apply default/shell-light theme by clearing other theme classes and removing dark", () => {
     document.documentElement.classList.add(
       "theme-midnight",
       "theme-classic",
       "theme-classic-dark",
+      "theme-shell-dark",
       "dark",
     );
     applyV2Theme("default");
+    expect(
+      document.documentElement.classList.contains("theme-shell-light"),
+    ).toBe(true);
+    expect(
+      document.documentElement.classList.contains("theme-shell-dark"),
+    ).toBe(false);
     expect(document.documentElement.classList.contains("theme-classic")).toBe(
       false,
     );
     expect(
       document.documentElement.classList.contains("theme-classic-dark"),
     ).toBe(false);
-    expect(document.documentElement.classList.contains("theme-orcaq")).toBe(
-      false,
-    );
     expect(document.documentElement.classList.contains("theme-midnight")).toBe(
       false,
     );
@@ -69,11 +74,14 @@ describe("v2ThemeHelper", () => {
     );
   });
 
-  it("should apply orcaq theme without dark class", () => {
-    applyV2Theme("orcaq");
-    expect(document.documentElement.classList.contains("theme-orcaq")).toBe(
-      true,
-    );
+  it("should apply shell-dark theme with theme-shell-dark and dark class", () => {
+    applyV2Theme("shell-dark");
+    expect(
+      document.documentElement.classList.contains("theme-shell-dark"),
+    ).toBe(true);
+    expect(
+      document.documentElement.classList.contains("theme-shell-light"),
+    ).toBe(false);
     expect(document.documentElement.classList.contains("theme-classic")).toBe(
       false,
     );
@@ -83,7 +91,7 @@ describe("v2ThemeHelper", () => {
     expect(document.documentElement.classList.contains("theme-midnight")).toBe(
       false,
     );
-    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
   });
 
   it("should apply midnight theme with dark class", () => {
@@ -98,9 +106,9 @@ describe("v2ThemeHelper", () => {
     expect(
       document.documentElement.classList.contains("theme-classic-dark"),
     ).toBe(false);
-    expect(document.documentElement.classList.contains("theme-orcaq")).toBe(
-      false,
-    );
+    expect(
+      document.documentElement.classList.contains("theme-shell-dark"),
+    ).toBe(false);
   });
 
   it("should respect explicit light theme even if OS is in dark mode (preventing dark mode override bug)", () => {

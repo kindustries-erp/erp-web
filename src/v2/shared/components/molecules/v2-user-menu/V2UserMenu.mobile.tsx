@@ -1,11 +1,11 @@
 import * as React from "react";
 import {
-  User,
   Settings,
   Palette,
   Globe,
   LogOut,
   ChevronDown,
+  ChevronRight,
 } from "lucide-react";
 import { useAppStore } from "@/core/config/appStore";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
@@ -34,10 +34,7 @@ export const V2UserMenuMobile: React.FC<V2UserMenuProps> = ({
 
   const displayName = employee?.full_name ?? t("nav.bottom.userFallback");
   const email = employee?.email ?? "";
-  const isAdmin = email === "admin@liouni.com";
-  const themes = THEMES.filter(
-    (opt) => isAdmin || (opt.value !== "shell" && opt.value !== "orcaq"),
-  );
+  const themes = THEMES;
   const curThemeLabel =
     THEMES.find((o) => o.value === appTheme)?.labelKey ?? "";
   const langObj = getSystemLanguage(locale);
@@ -75,37 +72,51 @@ export const V2UserMenuMobile: React.FC<V2UserMenuProps> = ({
         bodyClassName="p-0 overflow-y-auto"
         hideCloseButton
       >
-        <div className="px-4 py-3 flex items-center gap-3 border-b border-border/60 dark:border-white/[0.08] bg-surface/50 dark:bg-card/40">
-          <div className="w-10 h-10 min-w-[40px] bg-primary rounded-full flex items-center justify-center text-primary-fg text-xs font-bold shrink-0 shadow-xs">
-            {initials}
-          </div>
-          <div className="min-w-0 flex-1">
-            <V2Text as="p" variant="body-sm" weight="semibold" truncate>
-              {displayName}
-            </V2Text>
-            {email && (
-              <V2Text as="p" variant="caption" color="muted" truncate>
-                {email}
+        {onOpenProfile ? (
+          <button
+            type="button"
+            data-testid="v2-user-menu-profile-trigger"
+            aria-label={t("topbar.userMenu.profile")}
+            onClick={() => {
+              setOpen(false);
+              onOpenProfile();
+            }}
+            className="w-full px-4 py-3 flex items-center gap-3 bg-surface/50 dark:bg-card/40 hover:bg-accent/70 dark:hover:bg-white/[0.06] cursor-pointer text-left transition-colors"
+          >
+            <div className="w-10 h-10 min-w-[40px] bg-primary rounded-full flex items-center justify-center text-primary-fg text-xs font-bold shrink-0 shadow-xs">
+              {initials}
+            </div>
+            <div className="min-w-0 flex-1">
+              <V2Text as="p" variant="body-sm" weight="semibold" truncate>
+                {displayName}
               </V2Text>
-            )}
+              {email && (
+                <V2Text as="p" variant="caption" color="muted" truncate>
+                  {email}
+                </V2Text>
+              )}
+            </div>
+            <ChevronRight className="w-4 h-4 text-muted-fg opacity-60 shrink-0" />
+          </button>
+        ) : (
+          <div className="px-4 py-3 flex items-center gap-3 bg-surface/50 dark:bg-card/40">
+            <div className="w-10 h-10 min-w-[40px] bg-primary rounded-full flex items-center justify-center text-primary-fg text-xs font-bold shrink-0 shadow-xs">
+              {initials}
+            </div>
+            <div className="min-w-0 flex-1">
+              <V2Text as="p" variant="body-sm" weight="semibold" truncate>
+                {displayName}
+              </V2Text>
+              {email && (
+                <V2Text as="p" variant="caption" color="muted" truncate>
+                  {email}
+                </V2Text>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="p-3 flex flex-col gap-1">
-          {onOpenProfile && (
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                onOpenProfile();
-              }}
-              className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-accent/70 dark:hover:bg-white/[0.06] rounded-xl transition-colors cursor-pointer text-left"
-            >
-              <User className="w-4.5 h-4.5 text-muted-fg shrink-0" />
-              <span>{t("topbar.userMenu.profile")}</span>
-            </button>
-          )}
-
           {onOpenSettings && (
             <button
               type="button"

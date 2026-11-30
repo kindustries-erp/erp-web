@@ -1,16 +1,23 @@
 import * as React from "react";
 import { Check } from "lucide-react";
-import { useAppStore, type AppTheme } from "@/core/config/appStore";
+import {
+  useAppStore,
+  AppThemeEnum,
+  type AppTheme,
+} from "@/core/config/appStore";
 import { useT } from "@/core/i18n";
 import { cn } from "@/v2/shared/utils/cn";
 import { getActiveSystemLanguages } from "@/core/config/languages";
 
 export const THEMES: { value: AppTheme; labelKey: string }[] = [
-  { value: "classic-light", labelKey: "nav.bottom.themeClassicLight" },
-  { value: "classic-dark", labelKey: "nav.bottom.themeClassicDark" },
-  { value: "shell", labelKey: "nav.bottom.themeShell" },
-  { value: "orcaq", labelKey: "nav.bottom.themeOrca" },
-  { value: "midnight", labelKey: "nav.bottom.themeMidnight" },
+  {
+    value: AppThemeEnum.CLASSIC_LIGHT,
+    labelKey: "nav.bottom.themeClassicLight",
+  },
+  { value: AppThemeEnum.CLASSIC_DARK, labelKey: "nav.bottom.themeClassicDark" },
+  { value: AppThemeEnum.SHELL_LIGHT, labelKey: "nav.bottom.themeShellLight" },
+  { value: AppThemeEnum.SHELL_DARK, labelKey: "nav.bottom.themeShellDark" },
+  { value: AppThemeEnum.MIDNIGHT, labelKey: "nav.bottom.themeMidnight" },
 ];
 
 export const V2UserMenuThemeList: React.FC<{

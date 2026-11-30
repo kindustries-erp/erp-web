@@ -32,7 +32,7 @@ export const V2SidebarNavItem: React.FC<V2SidebarNavItemProps> = ({
       }}
       className={cn(
         "group flex min-h-[34px] items-center gap-2 mx-2 px-2 py-[7px] rounded-md cursor-pointer whitespace-nowrap overflow-hidden text-[12px] font-medium transition-colors select-none",
-        "text-muted-fg dark:text-zinc-400 opacity-80 hover:opacity-100 hover:bg-[color:var(--sidebar-hover-bg,rgba(0,0,0,0.04))] hover:text-[color:var(--sidebar-hover-fg,var(--foreground))] dark:hover:text-[color:var(--sidebar-hover-fg,var(--foreground))] dark:hover:bg-[color:var(--sidebar-hover-bg,rgba(255,255,255,0.06))]",
+        "text-muted-fg opacity-85 hover:opacity-100 hover:bg-[color:var(--sidebar-hover-bg,rgba(0,0,0,0.04))] hover:text-[color:var(--sidebar-hover-fg,var(--foreground))]",
         isActive &&
           "!text-[color:var(--sidebar-active-fg,var(--foreground))] font-semibold opacity-100 bg-[color:var(--sidebar-active-bg,rgba(0,0,0,0.06))] shadow-xs",
         isCollapsed && "justify-center px-0 mx-1",

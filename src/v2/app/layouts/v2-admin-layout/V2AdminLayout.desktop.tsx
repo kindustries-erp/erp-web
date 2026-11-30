@@ -44,7 +44,7 @@ export const V2AdminLayoutDesktop: React.FC<V2AdminLayoutProps> = ({
   return (
     <div
       data-testid="v2-admin-layout-desktop"
-      className="flex h-screen w-full overflow-hidden p-2 gap-2 bg-background dark:bg-[color:var(--app-shell-bg,#131418)] text-foreground select-none"
+      className="flex h-screen w-full overflow-hidden p-2 gap-2 bg-[color:var(--app-shell-bg,var(--background))] text-foreground select-none"
     >
       {!hideSidebar && (
         <V2Sidebar
