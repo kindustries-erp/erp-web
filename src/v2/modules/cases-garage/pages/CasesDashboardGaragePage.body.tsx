@@ -50,7 +50,9 @@ export function CasesDashboardGaragePageBody({
   return (
     <V2Stack
       gap="md"
-      className="mx-auto w-full max-w-7xl"
+      // Giữ chiều cao thật để khung ngoài cuộn; bị co thì các khối đè nhau trên màn thấp.
+      // Mobile chừa đáy cho thanh điều hướng nổi.
+      className={`mx-auto w-full max-w-7xl shrink-0 ${isDesktop ? "" : "pb-24"}`}
       data-testid={`cases-dashboard-${layout}`}
     >
       <V2Text variant="body-sm" color="muted">

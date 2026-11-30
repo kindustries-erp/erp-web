@@ -21,6 +21,7 @@ import { useEnvStore } from "@/core/store/useEnvStore";
 import { GlobalErpDocumentOpener } from "@/core/components/GlobalErpDocumentOpener";
 import { V2LoginPage } from "@/v2/modules/auth/pages/login/V2LoginPage";
 import { NotFound } from "@/pages/NotFound";
+import { AdminOnlyRoute } from "@/v2/app/router/guards/admin-only-route";
 import { TooltipProvider } from "@/core/components/ui/Tooltip";
 import { VinfastPartsTrackingPage } from "@/pages/VinfastPartsTrackingPage";
 import { VinfastPartsStockPage } from "@/pages/VinfastPartsStockPage";
@@ -97,13 +98,14 @@ const GarageWorkshopProgressRoute = lazy(
   () => import("@/modules/garage/pages/GarageWorkshopProgressRoute"),
 );
 
-function AdminOnlyRoute({ children }: { children: React.ReactNode }) {
-  const email = useAuthStore((s) => s.employee?.email || s.profile?.email);
-  if (email !== "admin@liouni.com") {
-    return <NotFound />;
-  }
-  return <>{children}</>;
-}
+/** Tài khoản kiểm thử được xem thêm trang garage V2 để chạy E2E (chỉ khi chạy dev). */
+const GARAGE_V2_TEST_EMAILS = ["ai-test-admin@example.com"];
+
+const adminOnly = (page: React.ReactNode, devTestEmails?: string[]) => (
+  <AdminOnlyRoute fallback={<NotFound />} devTestEmails={devTestEmails}>
+    {page}
+  </AdminOnlyRoute>
+);
 
 const V2_REDIRECT_MAP: Record<string, string> = {
   "/v2/users-management": "/users-management",
@@ -432,36 +434,13 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "vinfast-parts-oto-stock": VinfastPartsOtoStockPage,
   "vinfast-parts-xemay-stock": VinfastPartsMotoStockPage,
   "purchasing-report-dashboard": PurchasingReportDashboardPage,
-  "customers-v2": () => (
-    <AdminOnlyRoute>
-      <BusinessPartnersCustomersV2Page />
-    </AdminOnlyRoute>
-  ),
-  "suppliers-v2": () => (
-    <AdminOnlyRoute>
-      <BusinessPartnersSuppliersV2Page />
-    </AdminOnlyRoute>
-  ),
-  "invoices-v2": () => (
-    <AdminOnlyRoute>
-      <InvoicesV2Page />
-    </AdminOnlyRoute>
-  ),
-  "audit-logs-v2": () => (
-    <AdminOnlyRoute>
-      <AuditLogsV2Page />
-    </AdminOnlyRoute>
-  ),
-  "admin-dashboard-v2": () => (
-    <AdminOnlyRoute>
-      <AdminDashboardV2Page />
-    </AdminOnlyRoute>
-  ),
-  "garage-cases-v2": () => (
-    <AdminOnlyRoute>
-      <GarageCasesV2Page />
-    </AdminOnlyRoute>
-  ),
+  "customers-v2": () => adminOnly(<BusinessPartnersCustomersV2Page />),
+  "suppliers-v2": () => adminOnly(<BusinessPartnersSuppliersV2Page />),
+  "invoices-v2": () => adminOnly(<InvoicesV2Page />),
+  "audit-logs-v2": () => adminOnly(<AuditLogsV2Page />),
+  "admin-dashboard-v2": () => adminOnly(<AdminDashboardV2Page />),
+  "garage-cases-v2": () =>
+    adminOnly(<GarageCasesV2Page />, GARAGE_V2_TEST_EMAILS),
 };
 
 const PAGE_PRELOADERS: Partial<Record<PageKey, PageLoader>> = {

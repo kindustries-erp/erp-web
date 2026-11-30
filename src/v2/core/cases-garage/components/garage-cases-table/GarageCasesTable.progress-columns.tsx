@@ -9,8 +9,8 @@ import {
 import { GarageCaseAmountText } from "./garage-case-amount-text";
 import { GarageCaseProgressCell } from "./garage-case-progress-cell";
 
-const RECEIVABLE_TINT = "bg-success/5";
-const PAYABLE_TINT = "bg-warning/5";
+const RECEIVABLE_TINT = "bg-success-bg";
+const PAYABLE_TINT = "bg-warning-bg";
 
 const balanceTone = (value: number | null) =>
   value === 0 ? "positive" : "pending";

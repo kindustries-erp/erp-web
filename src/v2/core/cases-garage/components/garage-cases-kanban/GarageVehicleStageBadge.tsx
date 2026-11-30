@@ -37,13 +37,11 @@ export const GarageVehicleStageBadge: React.FC<
       variant="outline"
       className={cn(
         "h-5 gap-1 px-1.5 text-[10px] font-medium",
-        stage
-          ? "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300"
-          : "text-muted-fg",
+        stage ? "border-warn-fg bg-warning-bg text-warn-fg" : "text-muted-fg",
       )}
     >
       <Wrench className="h-3 w-3" />
-      <span>{label}</span>
+      {label}
     </V2Badge>
   );
   if (disabled || !onSelect) return badge;
@@ -56,9 +54,13 @@ export const GarageVehicleStageBadge: React.FC<
   return (
     <Popover modal={false} open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" aria-label={label} className="cursor-pointer">
+        <V2Button
+          variant="ghost"
+          aria-label={label}
+          className="h-auto p-0 hover:bg-transparent"
+        >
           {badge}
-        </button>
+        </V2Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-48 space-y-0.5 p-1.5">
         {GARAGE_CASE_STAGES.map((s) => (

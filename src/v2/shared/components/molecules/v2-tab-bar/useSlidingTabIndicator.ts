@@ -31,11 +31,11 @@ export function useSlidingTabIndicator({
       return;
     }
 
-    const adjustedLeft = activeEl.offsetLeft - container.scrollLeft;
+    // Indicator nằm trong `container` nên cuộn cùng tab: không trừ `scrollLeft`.
     indicator.style.opacity = "1";
     indicator.style.width = `${activeEl.offsetWidth}px`;
     indicator.style.height = `${activeEl.offsetHeight}px`;
-    indicator.style.left = `${adjustedLeft}px`;
+    indicator.style.left = `${activeEl.offsetLeft}px`;
     indicator.style.top = `${activeEl.offsetTop}px`;
   }, [enabled, containerRef, indicatorRef]);
 
@@ -60,12 +60,10 @@ export function useSlidingTabIndicator({
       ).forEach((el) => ro.observe(el));
     }
 
-    container.addEventListener("scroll", updateIndicator, { passive: true });
     window.addEventListener("resize", updateIndicator);
 
     return () => {
       ro?.disconnect();
-      container.removeEventListener("scroll", updateIndicator);
       window.removeEventListener("resize", updateIndicator);
     };
   }, [enabled, containerRef, updateIndicator]);

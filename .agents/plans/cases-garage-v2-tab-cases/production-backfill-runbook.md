@@ -65,7 +65,7 @@ Staging, lần ghi cuối (`--apply` 07:54 UTC): 292/768 phiếu đổi (`quoteD
 
 - [ ] **Script khôi phục** từ file `cases-garage-backfill-old-values-*.json`. Hiện **chưa có**.
 - [ ] **Diễn tập restore** dump vào DB tạm. Chưa thử lần nào. Staging chạy PostgreSQL 16.10, `pg_dump` trên máy là 18.1, nên cần thử đúng cặp phiên bản (hoặc backup bằng `liouni-db`).
-- [ ] **Đưa các phép đối chiếu ở mục 4 vào script trong repo** (task 4.1.2). Hiện là script tạm ngoài repo, có thể mất.
+- [ ] **Đưa các phép đối chiếu ở mục 4 vào script trong repo.** Đã có `scripts/check-cases-garage-invariants.ts <env>` (task 4.1.2, chỉ đọc): cột lưu = quy tắc, quy tắc từng dòng (gồm còn thu trống khi chưa hoàn thành), dòng tổng, hai tab, phân loại lệch V1. Chạy sau bước 10; đạt khi `MISMATCH 0`, `UNEXPLAINED 0`. **Còn thiếu:** cột ngoài dự kiến so mốc, field báo giá và ngày so `raw_data`.
 - [ ] **Diễn tập cả chuỗi mục 3** trên bản sao dữ liệu production.
 
 ## 6. Khôi phục

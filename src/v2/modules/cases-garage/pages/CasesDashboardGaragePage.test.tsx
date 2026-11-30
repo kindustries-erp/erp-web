@@ -113,6 +113,10 @@ describe("trang dashboard garage V2", () => {
     render(<CasesDashboardGaragePage />);
 
     expect(screen.getByTestId("cases-dashboard-mobile")).toBeTruthy();
+    // Không được co trong khung cuộn, nếu không các khối đè lên nhau.
+    expect(screen.getByTestId("cases-dashboard-mobile").className).toContain(
+      "shrink-0",
+    );
     expect(screen.queryByTestId("cases-dashboard-desktop")).toBeNull();
   });
 
