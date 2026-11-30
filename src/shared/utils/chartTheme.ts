@@ -1,4 +1,8 @@
-import { useAppStore, AppThemeEnum } from "@/core/config/appStore";
+import {
+  useAppStore,
+  AppThemeEnum,
+  isSystemDarkMode,
+} from "@/core/config/appStore";
 
 export function useChartTheme() {
   const { appTheme } = useAppStore();
@@ -9,7 +13,8 @@ export function useChartTheme() {
     isDocDark ||
     appTheme === AppThemeEnum.MIDNIGHT ||
     appTheme === AppThemeEnum.SHELL_DARK ||
-    appTheme === AppThemeEnum.CLASSIC_DARK;
+    appTheme === AppThemeEnum.CLASSIC_DARK ||
+    (appTheme === AppThemeEnum.SYSTEM && isSystemDarkMode());
 
   if (isDark) {
     return {

@@ -143,6 +143,7 @@ export const navVi = {
     themeLight: "Giao diện sáng",
     themeDark: "Giao diện tối",
     themeStyle: "Theme",
+    themeSystem: "Theo hệ thống",
     themeShell: "Shell",
     themeShellLight: "Light Shell",
     themeShellDark: "Dark Shell",

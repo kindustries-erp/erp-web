@@ -8,9 +8,10 @@ describe("v2ThemeHelper", () => {
     vi.restoreAllMocks();
   });
 
-  it("should have 5 predefined themes matching ERP", () => {
-    expect(V2_THEMES).toHaveLength(5);
+  it("should have 6 predefined themes matching ERP", () => {
+    expect(V2_THEMES).toHaveLength(6);
     expect(V2_THEMES.map((t) => t.id)).toEqual([
+      V2ThemeEnum.SYSTEM,
       V2ThemeEnum.SHELL_LIGHT,
       V2ThemeEnum.SHELL_DARK,
       V2ThemeEnum.CLASSIC_LIGHT,
@@ -143,5 +144,47 @@ describe("v2ThemeHelper", () => {
     expect(
       document.documentElement.classList.contains("theme-classic-dark"),
     ).toBe(true);
+  });
+
+  it("should apply Light Shell when system theme is selected and OS is light, and Dark Shell when OS is dark", () => {
+    window.matchMedia = vi.fn().mockImplementation((query) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    applyV2Theme("system");
+    expect(
+      document.documentElement.classList.contains("theme-shell-light"),
+    ).toBe(true);
+    expect(
+      document.documentElement.classList.contains("theme-shell-dark"),
+    ).toBe(false);
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+
+    window.matchMedia = vi.fn().mockImplementation((query) => ({
+      matches: query.includes("prefers-color-scheme: dark"),
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    applyV2Theme("system");
+    expect(
+      document.documentElement.classList.contains("theme-shell-dark"),
+    ).toBe(true);
+    expect(
+      document.documentElement.classList.contains("theme-shell-light"),
+    ).toBe(false);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
   });
 });

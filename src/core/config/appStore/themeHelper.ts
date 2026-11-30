@@ -25,12 +25,25 @@ export function isSystemDarkMode(): boolean {
   }
 }
 
+export function isLightShellTheme(appTheme: AppTheme): boolean {
+  return (
+    appTheme === AppThemeEnum.SHELL_LIGHT ||
+    appTheme === AppThemeEnum.SHELL ||
+    (appTheme === AppThemeEnum.SYSTEM && !isSystemDarkMode())
+  );
+}
+
 export function initSystemThemeSync(): () => void {
   if (typeof window === "undefined" || !window.matchMedia) return () => {};
   if (!systemDarkMedia) {
     try {
       systemDarkMedia = window.matchMedia("(prefers-color-scheme: dark)");
       systemDarkListener = (e: MediaQueryListEvent) => {
+        if (currentAppTheme === AppThemeEnum.SYSTEM) {
+          applyDocumentTheme(AppThemeEnum.SYSTEM);
+          return;
+        }
+
         const isClassicFamily =
           currentAppTheme === AppThemeEnum.CLASSIC ||
           currentAppTheme === AppThemeEnum.CLASSIC_LIGHT ||
@@ -93,6 +106,8 @@ export function applyDocumentTheme(appTheme: AppTheme): void {
     normalizedTheme === AppThemeEnum.SHELL_DARK
   ) {
     isDark = true;
+  } else if (normalizedTheme === AppThemeEnum.SYSTEM) {
+    isDark = isSystemDarkMode();
   } else if (normalizedTheme === AppThemeEnum.CLASSIC_DARK) {
     isDark = true;
     isClassicDark = true;
@@ -105,17 +120,18 @@ export function applyDocumentTheme(appTheme: AppTheme): void {
     isClassicDark = systemDark;
   }
 
+  const isShellLight =
+    normalizedTheme === AppThemeEnum.SHELL_LIGHT ||
+    (normalizedTheme === AppThemeEnum.SYSTEM && !isDark);
+  const isShellDark =
+    normalizedTheme === AppThemeEnum.SHELL_DARK ||
+    (normalizedTheme === AppThemeEnum.SYSTEM && isDark);
+
   // Cập nhật class theme
   root.classList.toggle("theme-classic", isClassicFamily);
   root.classList.toggle("theme-classic-dark", isClassicDark);
-  root.classList.toggle(
-    "theme-shell-light",
-    normalizedTheme === AppThemeEnum.SHELL_LIGHT,
-  );
-  root.classList.toggle(
-    "theme-shell-dark",
-    normalizedTheme === AppThemeEnum.SHELL_DARK,
-  );
+  root.classList.toggle("theme-shell-light", isShellLight);
+  root.classList.toggle("theme-shell-dark", isShellDark);
   root.classList.toggle(
     "theme-midnight",
     normalizedTheme === AppThemeEnum.MIDNIGHT,

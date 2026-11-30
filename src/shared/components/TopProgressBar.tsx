@@ -1,5 +1,5 @@
 import { useUIStore } from "@/core/config/uiStore";
-import { useAppStore, AppThemeEnum } from "@/core/config/appStore";
+import { useAppStore, isLightShellTheme } from "@/core/config/appStore";
 import {
   V2TopProgressBar,
   V2TopProgressBarTone,
@@ -9,8 +9,7 @@ export function TopProgressBar() {
   const globalLoading = useUIStore((s) => s.globalLoading);
   const appTheme = useAppStore((s) => s.appTheme);
 
-  const isLightShell =
-    appTheme === AppThemeEnum.SHELL_LIGHT || appTheme === AppThemeEnum.SHELL;
+  const isLightShell = isLightShellTheme(appTheme);
 
   return (
     <V2TopProgressBar

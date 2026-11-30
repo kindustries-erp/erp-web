@@ -12,6 +12,7 @@ import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2Icon, Check } from "@/v2/shared/components/atoms/v2-icon";
 
 export const THEMES: { value: AppTheme; labelKey: string }[] = [
+  { value: AppThemeEnum.SYSTEM, labelKey: "nav.bottom.themeSystem" },
   {
     value: AppThemeEnum.CLASSIC_LIGHT,
     labelKey: "nav.bottom.themeClassicLight",

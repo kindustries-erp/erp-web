@@ -17,6 +17,13 @@ import type { V2MobileAppearanceSettingsProps } from "./V2MobileAppearanceSettin
 
 const MOBILE_THEME_OPTIONS = [
   {
+    id: AppThemeEnum.SYSTEM,
+    labelKey: "nav.bottom.themeSystem",
+    fallback: "Theo hệ thống",
+    icon: Palette,
+    iconClass: "text-primary",
+  },
+  {
     id: AppThemeEnum.CLASSIC_LIGHT,
     labelKey: "nav.bottom.themeClassicLight",
     fallback: "Light Classic",

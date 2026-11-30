@@ -143,6 +143,7 @@ export const navEn = {
     themeLight: "Light mode",
     themeDark: "Dark mode",
     themeStyle: "Theme",
+    themeSystem: "System",
     themeShell: "Shell",
     themeShellLight: "Light Shell",
     themeShellDark: "Dark Shell",

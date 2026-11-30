@@ -2,6 +2,12 @@ import { V2Theme, V2ThemeEnum, V2ThemeOption } from "./v2Theme.type";
 
 export const V2_THEMES: V2ThemeOption[] = [
   {
+    id: V2ThemeEnum.SYSTEM,
+    name: "Theo hệ thống",
+    nameEn: "System",
+    isDark: false,
+  },
+  {
     id: V2ThemeEnum.SHELL_LIGHT,
     name: "Light Shell",
     nameEn: "Light Shell",
@@ -53,6 +59,11 @@ export function applyV2Theme(theme: V2Theme): void {
     normalizedTheme === V2ThemeEnum.SHELL_DARK
   ) {
     isDark = true;
+  } else if (normalizedTheme === V2ThemeEnum.SYSTEM) {
+    isDark =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
   } else if (normalizedTheme === V2ThemeEnum.CLASSIC_DARK) {
     isDark = true;
     isClassicDark = true;
@@ -68,16 +79,17 @@ export function applyV2Theme(theme: V2Theme): void {
     isClassicDark = isSystemDark;
   }
 
+  const isShellLight =
+    normalizedTheme === V2ThemeEnum.SHELL_LIGHT ||
+    (normalizedTheme === V2ThemeEnum.SYSTEM && !isDark);
+  const isShellDark =
+    normalizedTheme === V2ThemeEnum.SHELL_DARK ||
+    (normalizedTheme === V2ThemeEnum.SYSTEM && isDark);
+
   root.classList.toggle("theme-classic", isClassicFamily);
   root.classList.toggle("theme-classic-dark", isClassicDark);
-  root.classList.toggle(
-    "theme-shell-light",
-    normalizedTheme === V2ThemeEnum.SHELL_LIGHT,
-  );
-  root.classList.toggle(
-    "theme-shell-dark",
-    normalizedTheme === V2ThemeEnum.SHELL_DARK,
-  );
+  root.classList.toggle("theme-shell-light", isShellLight);
+  root.classList.toggle("theme-shell-dark", isShellDark);
   root.classList.toggle(
     "theme-midnight",
     normalizedTheme === V2ThemeEnum.MIDNIGHT,

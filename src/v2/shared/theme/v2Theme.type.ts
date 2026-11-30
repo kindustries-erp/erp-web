@@ -1,4 +1,5 @@
 export enum V2ThemeEnum {
+  SYSTEM = "system",
   DEFAULT = "default",
   SHELL = "shell",
   SHELL_LIGHT = "shell-light",
