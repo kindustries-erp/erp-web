@@ -1,8 +1,9 @@
-# Backfill production cho cases-garage V2: kinh nghiệm từ staging
+# Backfill production cho cases-garage V2 và hoa hồng KGara: kinh nghiệm từ staging
 
-Nguồn: các lần chạy trên `erp_greenway_staging` ngày 2026-11-29. **Chưa chạy và chưa đọc gì trên production.**
-Phần khôi phục đã diễn tập ngày 2026-11-30 trên DB tạm (mục 7). **Chưa sẵn sàng cho production**: còn việc mở ở mục 5. Mỗi bước ghi đều cần anh duyệt riêng.
+Nguồn: các lần chạy trên `erp_greenway_staging` ngày 2026-11-29 (backfill cases-garage) và 2026-11-30 → 2026-12-01 (chuỗi hoa hồng KGara, plan `../garage-kgara-commission/`). **Chưa chạy và chưa đọc gì trên production.**
+Cả chuỗi đã diễn tập trên `erp_greenway_test` (bản sao staging, 2026-11-30) và chạy thật trên staging tới `verify` PASS. **Chưa sẵn sàng cho production**: còn việc mở ở mục 5. Mỗi bước ghi đều cần anh duyệt riêng (D6).
 Số liệu staging chỉ để tham khảo, không dùng làm số mong đợi cho production.
+Hướng dẫn cho kế toán: `../garage-kgara-commission/huong-dan-ke-toan.md`.
 
 ## 1. Lỗi đã gặp và cách phòng
 
@@ -16,10 +17,15 @@ Số liệu staging chỉ để tham khảo, không dùng làm số mong đợi 
 | 6 | Quy tắc "còn thu" đổi sau lần backfill tiền: cột lưu còn số ở 189 phiếu chưa hoàn thành hoặc đã hủy (7.309.452.959 → 2.423.000.733) | Chốt hết quy tắc tiền rồi mới backfill production. Đổi quy tắc thì chạy lại |
 | 7 | Kết nối `pg` tự viết, dùng thẳng `DATABASE_URL`, lỗi `self-signed certificate` | Lấy `databaseUrl` và `ssl` từ `resolveScriptEnv` (`src/common/scripts/load-script-env.ts`) |
 | 8 | Lệnh kiểm bị treo vì có lệnh chờ stdin | Chạy từng bước riêng, thêm `</dev/null` và `timeout`; không gộp sửa file với ghi DB trong một lệnh |
-| 9 | Sổ nợ phải trả còn tính chiết khấu TK521 vào chi phí (staging: 25 phiếu, 31.538.900) | Deploy code mới rồi chạy `resync-garage-payable-costs.ts` (dry-run, duyệt, `--apply --expect-cases=<n>`) |
+| 9 | Sổ nợ phải trả còn tính chiết khấu TK521 vào chi phí (staging: 25 phiếu, 31.538.900) | Deploy code mới rồi chạy bước `ledger` (mục 3 bước 11; thay `resync-garage-payable-costs.ts`) |
 | 10 | Chạy thử bằng `syncCase` chia lại luôn tiền thu của 5 phiếu bảo hiểm (phân bổ tạo trước khi đổi quy tắc chia ở commit `5ab6f33c`) | Script phải trả chỉ gọi `projectCase`. Phân bổ cũ vẫn sẽ bị chia lại ở lần V1 đồng bộ kế tiếp của phiếu; xử lý riêng, có duyệt |
 | 12 | File giá trị cũ bản đầu chỉ lưu dòng có **cột** đổi, trong khi backfill gộp khóa vào `source_snapshot` ở mọi dòng; không ghi tên DB và giá trị sau backfill (sửa 2026-11-30) | Chỉ chạy production bằng code đã có định dạng bản 2. Hai file staging ngày 2026-11-29 là bản cũ |
 | 11 | Watcher `nest start -b swc --watch` không build file mới, API local tắt | Sau khi thêm file, kiểm API còn chạy; không thì khởi động lại watcher |
+| 13 | `reclassify --restore` không trả `updated_at` cũ của phiếu chi (diễn tập 4.5.4, đã sửa) | Chỉ chạy bằng code từ `eb4eaf95` trở đi |
+| 14 | `split`/`import` lỗi Postgres 42P08 khi ghi (tham số vừa text vừa varchar, đã sửa, có spec) | Như trên. Dry-run không phát hiện được lỗi này vì không chạy câu `INSERT` |
+| 15 | Ngày trả `yyyy-mm-dd` trong file kế toán bị từ chối (đã sửa: nhận cả `dd/mm/yyyy` và `yyyy-mm-dd`) | Ngày lạ vẫn bị từ chối cả file; sửa file rồi chạy lại `import` |
+| 16 | Chạy `ledger` trước `split` làm 15 vụ tự tách hiện còn nợ môi giới (35.346.370 trên staging) | Giữ thứ tự reclassify → cases → split → (import) → ledger. Chạy lại `ledger` sau mỗi `import` hoặc `revert` |
+| 17 | `ledger` (gọi `syncCase`) chia lại tiền thu khách/bảo hiểm của 5 vụ trên staging (GR-PDV2607-0014, -0017, -0032, -0059, GR-PDV2609-0051): `settled_amount` chuyển từ dòng khách sang dòng bảo hiểm, tổng phải thu không đổi. Đây là lỗi #10, không do hoa hồng | Trên production, đọc mọi thay đổi `RECEIVABLE` trong `ledger-report.json` của dry-run và báo anh trước khi ghi |
 
 ## 2. Cạm bẫy riêng của production
 
@@ -28,28 +34,53 @@ Số liệu staging chỉ để tham khảo, không dùng làm số mong đợi 
 - **Trạng thái production chưa biết:** có đủ bảng garage v2 chưa, còn migration nào đang chờ, số phiếu, phiếu nhập tay, field sửa đè. Staging có 0 phiếu nhập tay và 0 field sửa đè, nên hai đường này **chưa được thử trên dữ liệu thật**.
 - **Bản sao DB trùng tên.** Script khôi phục chỉ so tên DB. File sinh từ bản sao (diễn tập) mang cùng tên DB với bản gốc và sẽ lọt qua chốt này. Chuyển file diễn tập ra khỏi `backups/` ngay rồi xóa; trước khi khôi phục, kiểm giờ tạo file khớp lần backfill thật và dòng `DB :` đúng host.
 - **File giá trị cũ không chứng minh đã commit.** Script ghi file trước `COMMIT`. Chỉ tin khi thấy dòng `Đã ghi (một transaction).` Giờ trong tên file là UTC.
+- **`fix-garage-commission.sh` đòi `--confirm=<tên DB>` ở mọi DB**, không dựa vào tên. Script cũ (`backfill-cases-garage-quote-fields.ts`, `restore-cases-garage-backfill.ts`) vẫn theo luật `isProduction` ở trên.
+- **Deploy làm đổi số V1 ngay**: chi phí, lãi V1 gồm HH chung tính lúc đọc. Sổ nợ và V2 chỉ đúng sau `cases`, `split`, `ledger`. Chạy chuỗi ngay sau deploy, trong giờ ít người dùng; báo kế toán trước.
+- **Phiếu chi D13 trên production chưa kiểm**: file `src/v2/modules/debts-flow-garage/scripts/data/garage-commission-reclassify-d13.csv` lấy từ staging. Mã phiếu không có thì `reclassify` bỏ qua và báo; khác số tiền, nội dung hay phiếu dịch vụ thì từ chối. Kế toán xác nhận lại danh sách trước khi ghi.
+- **Danh sách kiểm sinh lúc `split`** phản ánh dữ liệu lúc đó. Phiếu chi mới phát sinh trước khi `import` được tính lại lúc nạp (số tiền = hoa hồng còn lại); dòng đã xong thì bỏ qua.
 - **Script và `.gitignore`:** `/scripts/*` bị chặn mặc định; ba script của đợt này đã có ngoại lệ và đã commit. Script mới cho production cũng phải thêm ngoại lệ.
 
 ## 3. Thứ tự chạy
 
-Chạy trong `erp-api`, luôn truyền file env tường minh (dưới đây là `<env>`).
-`S="TS_NODE_TRANSPILE_ONLY=1 node -r ts-node/register -r tsconfig-paths/register"`
+Chạy trong `erp-api`, luôn truyền file env tường minh (dưới đây là `<env>`, ví dụ `.env.greenway-production`) và `<db>` là tên DB đọc được ở bước 1.
+`F="bash src/v2/modules/debts-flow-garage/scripts/fix-garage-commission.sh"` · `S="TS_NODE_TRANSPILE_ONLY=1 node -r ts-node/register -r tsconfig-paths/register"`
 
-1. **Kiểm chỉ đọc:** `SELECT current_database();`, báo tên DB. `bun run migration:show` (kiểm trước nó đọc file env nào). `$S scripts/analyze-cases-garage-money.ts <env>`.
-2. **Backup:** `pg_dump -Fc` vào `backups/`, mật khẩu truyền qua `PG*` env, không in ra. Kiểm `pg_restore -l` thấy `TABLE DATA` của `cases_garage`, `case_lines_garage`, `kgara_cases`, `kgara_case_settlements`.
-3. ⛔ **Migration:** runner chạy mọi migration đang chờ, nên phải xem hết danh sách ở bước 1. Tính đến 2026-11-29 code mới cần ít nhất:
+Mỗi bước có ⛔: chạy dry-run, báo anh số, anh duyệt, rồi chạy lại đúng lệnh thêm `--apply --confirm=<db>` và các `--expect-*` lấy từ dry-run. Kết quả của `$F` ghi vào `backups/garage-commission/<db>-<thời điểm>/` (gitignored), giữ lại tới khi xong cả đợt.
+
+1. **Kiểm chỉ đọc:**
+   - `SELECT current_database();` và phiên bản Postgres; báo tên DB.
+   - `$F <env> preflight`: migration chờ, khóa KGara, TK 1543, nội dung chi, số phiếu có hoa hồng theo nhóm. Thoát 3 là bị chặn.
+   - `$F <env> migrate` (không `--apply`): danh sách migration chờ.
+   - `$S scripts/analyze-cases-garage-money.ts <env>`.
+2. **Backup:** `$F <env> backup` (`pg_dump -Fc`, kiểm `pg_restore -l` đủ dữ liệu 9 bảng liên quan) và `sudo -n /usr/local/sbin/liouni-db backup <lane>`. Kiểm thêm `TABLE DATA` của `cases_garage`, `case_lines_garage`, `kgara_cases`, `kgara_case_settlements`.
+3. ⛔ **Migration:** `$F <env> migrate --apply --confirm=<db> --expect-pending=<n>`. Runner chạy mọi migration đang chờ, nên phải xem hết danh sách ở bước 1. Code mới cần ít nhất:
    - `20261129090000-add-quote-fields-cases-garage`, `20261129133000-add-data-warnings-cases-garage` (garage; chỉ thêm cột, có `down()`).
    - `20261129123000-add-profile-link-override-users-management` (user, đợt khác; chỉ thêm cột). Thiếu thì truy vấn `users_management` lỗi.
    - `20261129140500-create-company-profile-management` (đợt khác; tạo bảng và chép dữ liệu từ `company_profile`). In phiếu thu chi garage đọc hồ sơ công ty từ bảng này.
+   - `20261130100000-add-cases-garage-kgara-commission` (cột `kgara_commission_amount`), `20261130150000-create-commission-settlements-garage` (bảng khoản hoa hồng đã trả). `syncCase` đọc bảng này: thiếu thì đồng bộ phiếu chi lỗi.
    - Quyền `company_profile` (sửa hồ sơ công ty): em không thấy migration trên cấp quyền cho role nào; kiểm role sau khi deploy.
-   - Cả bốn đã có trên `erp_greenway_staging` (kiểm 2026-11-29).
-4. ⛔ **Deploy code mới.**
+   - Tất cả đã có trên `erp_greenway_staging`.
+4. ⛔ **Deploy code mới:** `../.agents/scripts/sync-branch.sh erp-greenway-production --push` (từ `erp-api` và `erp-web`, sau khi `erp-master` đã xanh). Chờ CI xanh, kiểm container chạy đúng commit (staging mất khoảng 1 phút sau khi job báo xong).
 5. ⛔ **Đồng bộ lại chi tiết** phiếu `HEADER_STALE`, `NO_DETAIL` còn tồn tại trên KGara. Lưu giá trị trước khi đồng bộ.
-6. ⛔ **Cấn trừ đầu kỳ:** `$S scripts/create-legacy-kgara-opening-receipts.ts <env>` (dry-run). Anh duyệt số, rồi thêm `--apply --expect-cases=<n> --expect-total=<số>`. Chỉ áp cho phiếu phát sinh trước 2026-07-01. Script không ghi nếu có phiếu sẽ bị đổi số đang lưu. Xem mục "Đã có cấn trừ nhưng KGara ghi thu nhiều hơn ERP". Staging: 77 phiếu, 83 dòng, 513.700.433.
-7. **Chụp mốc:** hash mỗi dòng `cases_garage` (bỏ các cột dự kiến đổi) và hash bảng `case_lines_garage`. Chạy `reconcile-garage-debts-ledger.ts` lấy mốc sổ nợ.
-8. ⛔ **Backfill:** `$S scripts/backfill-cases-garage-quote-fields.ts <env>` (dry-run). Anh duyệt số phiếu đổi, tổng trước/sau từng cột và cảnh báo. Rồi thêm `--apply` (và `--confirm=<tên DB>` nếu script đòi). Ghi trong một transaction `SERIALIZABLE`; lỗi thì rollback toàn bộ. Giữ file `backups/cases-garage-backfill-old-values-*.json`, rồi chạy thử script khôi phục (mục 6, không `--apply`): mọi dòng phải là `SAFE`.
-9. ⛔ **Sổ nợ phải trả** (sau backfill, vì phân tích công nợ đọc `cases_garage.cost`): `$S src/v2/modules/debts-flow-garage/scripts/resync-garage-payable-costs.ts <env> --out=<file>` (dry-run). Anh duyệt danh sách, rồi `--apply --expect-cases=<n>`. File dòng cũ: `backups/garage-payable-old-rows-*.json` (chưa có script khôi phục). Đối chiếu: `reconcile-garage-debts-ledger.ts` phải in `MISMATCH 0` (sổ nợ = v2) và `UNEXPLAINED 0` (lệch V1 phải trả chỉ do chiết khấu TK521 và hệ quả của nó).
-10. **Đối chiếu** theo mục 4.
+6. ⛔ **Cấn trừ đầu kỳ:** `$S scripts/create-legacy-kgara-opening-receipts.ts <env>` (dry-run). Anh duyệt số, rồi thêm `--apply --expect-cases=<n> --expect-total=<số>`. Chỉ áp cho phiếu phát sinh trước 2026-07-01. Script không ghi nếu có phiếu sẽ bị đổi số đang lưu. Staging: 77 phiếu, 83 dòng, 513.700.433.
+7. **Chụp mốc:** hash mỗi dòng `cases_garage` (bỏ các cột dự kiến đổi), hash bảng `case_lines_garage` và md5 9 bảng của bước `backup`. Chạy `$F <env> verify` lấy mốc (trước chuỗi, staging: cases-garage `MISMATCH 835`/`UNEXPLAINED 20`, đối soát `MISMATCH 59`).
+8. ⛔ **Đổi nội dung phiếu chi D13:** `$F <env> reclassify` → `--apply --confirm=<db> --expect-vouchers=<n> --expect-amount=<số>`. Giữ `reclassify-old-values-<db>.json` (hoàn tác: `reclassify --restore=<file>`). Staging: 2 phiếu, 24.250.800.
+9. ⛔ **Backfill cases-garage:** `$F <env> cases` (dry-run). Anh duyệt số phiếu đổi, tổng trước/sau từng cột và cảnh báo. Rồi thêm `--apply` (và `--confirm=<db>` nếu script đòi). Ghi trong một transaction `SERIALIZABLE`; lỗi thì rollback toàn bộ. Giữ file `backups/cases-garage-backfill-old-values-*.json`, rồi chạy thử `$F <env> cases-restore --file=<file>` (không `--apply`): mọi dòng phải là `SAFE`. Staging: 755/768 phiếu đổi, 20 phiếu HH chung 30.053.490.
+10. ⛔ **Tự tách hoa hồng (D12):** `$F <env> split` → `--apply --confirm=<db> --expect-inserts=<n> --expect-amount=<số>`. Ghi batch `split-*` (hoàn tác: `revert --batch=<batch>`). Gửi file `danh-sach-kiem-<db>.xlsx` cho kế toán. Staging: 15 khoản, 35.346.370; danh sách 25 dòng.
+11. ⛔ **Dựng lại sổ nợ** (thay cho `resync-garage-payable-costs.ts` của bản trước; gồm cả sửa chiết khấu TK521): `$F <env> ledger` (dry-run, tự kiểm khôi phục trong transaction thử). Đọc `ledger-report.json`: thay đổi từng vụ, đặc biệt mọi dòng `RECEIVABLE` (lỗi #17). Anh duyệt, rồi `--apply --confirm=<db> --expect-cases=<n> --expect-payable=<số>`. Giữ `ledger-old-rows-<db>.json` (hoàn tác: `ledger-restore --file=<file>`). Chạy lại dry-run: 0 vụ đổi. Staging: 63 vụ, phải trả 804.606.625 → 756.105.825, phải thu giữ nguyên.
+12. **Đối chiếu:** `$F <env> verify` phải in `VERIFY PASS` (hoa hồng `VIOLATIONS 0`; cases-garage `MISMATCH 0`/`UNEXPLAINED 0`; đối soát `MISMATCH 0`/`UNEXPLAINED 0`), rồi kiểm mục 4.
+13. ⛔ **Khi kế toán gửi file** (lặp lại mỗi đợt): `$F <env> import --file=<xlsx>` → `--apply --confirm=<db> --expect-inserts=<n> --expect-amount=<số>`; rồi bước 11 (cờ mới) và bước 12. Dòng bị từ chối: trả file cho kế toán sửa.
+
+### Checklist ngày chạy production (Greenway)
+
+- [ ] Anh duyệt chạy; kế toán biết lịch và không ghi phiếu chi hoa hồng trong lúc chạy.
+- [ ] Kế toán xác nhận danh sách phiếu chi D13 của production.
+- [ ] Bước 1–2 xong, tên DB đúng, backup kiểm được.
+- [ ] Bước 3–4: migration và deploy xong, container đúng commit, Nest khởi động bình thường.
+- [ ] Bước 5–7 xong, có mốc.
+- [ ] Bước 8–11 theo thứ tự, mỗi bước: dry-run, duyệt, ghi, chạy lại ra 0.
+- [ ] Bước 12 `VERIFY PASS`; mục 4 đạt.
+- [ ] Gửi danh sách kiểm cho kế toán; ghi kết quả vào plan và AFFiNE `[ERP] Garage KGara` mục 11.
 
 ## 4. Điều kiện đạt sau backfill
 
@@ -60,6 +91,8 @@ Chạy trong `erp-api`, luôn truyền file env tường minh (dưới đây là
 - [ ] `outstanding_amount` bằng `null` ở mọi phiếu chưa hoàn thành.
 - [ ] Tổng "còn thu" trên API bằng số tính độc lập; tab Tổng quan khớp tab Phiếu dịch vụ từng tháng.
 - [ ] Chênh lệch sổ nợ so mốc được giải thích.
+- [ ] Hoa hồng: mọi khoản từ 07/2026 hoặc đã xử lý (`DONE`, `AUTO_SPLIT`) hoặc có trong danh sách kiểm; trước 07 không phát sinh nợ hoa hồng; khoản tự tách không đổi tổng đã trả.
+- [ ] Mỗi bước ghi của `$F` chạy lại ra 0 thay đổi.
 
 Staging, lần ghi cuối (`--apply` 07:54 UTC): 292/768 phiếu đổi (`quoteDetail` 136, chỉ key `odometerKm`; `outstandingAmount` 189, đều về `null`); đổi ngoài dự kiến 0; dòng hạng mục không đổi; field báo giá của 735 phiếu và 5.218 dòng khớp nguồn; chạy lại dry-run: 0. Chưa kiểm lại sổ nợ và ngày trong lần này.
 
@@ -68,9 +101,12 @@ Staging, lần ghi cuối (`--apply` 07:54 UTC): 292/768 phiếu đổi (`quoteD
 - [x] **Script khôi phục** `scripts/restore-cases-garage-backfill.ts` (2026-11-30).
 - [x] **Diễn tập restore** trên DB tạm bằng dữ liệu staging (2026-11-30, mục 7). Dùng `/usr/lib/postgresql/16/bin/pg_dump` (16.15), không dùng bản mặc định trong `PATH`.
 - [ ] **Phiên bản PostgreSQL của production** chưa kiểm. Khác bản 16 thì chọn lại `pg_dump` và image diễn tập.
-- [ ] **Khôi phục sổ nợ phải trả** (bước 9) từ `garage-payable-old-rows-*.json`: chưa có script.
+- [x] **Khôi phục sổ nợ phải trả:** bước `ledger-restore` (2026-11-30), diễn tập trên `erp_greenway_test` (4.5.4): khớp md5, từ chối vụ đã đổi sau `ledger`.
 - [ ] **Đưa các phép đối chiếu ở mục 4 vào script trong repo.** Đã có `scripts/check-cases-garage-invariants.ts <env>` (task 4.1.2, chỉ đọc): cột lưu = quy tắc, quy tắc từng dòng (gồm còn thu trống khi chưa hoàn thành), dòng tổng, hai tab, phân loại lệch V1. Chạy sau bước 10; đạt khi `MISMATCH 0`, `UNEXPLAINED 0`. **Còn thiếu:** cột ngoài dự kiến so mốc, field báo giá và ngày so `raw_data`.
-- [ ] **Diễn tập cả chuỗi mục 3** trên bản sao dữ liệu production.
+- [x] **Diễn tập chuỗi hoa hồng** (bước 8–13 và mọi hoàn tác) trên bản sao staging ở `erp_greenway_test` (2026-11-30) và chạy thật trên staging (2026-12-01): `VERIFY PASS`.
+- [ ] **Diễn tập cả chuỗi mục 3** trên bản sao dữ liệu production (DB tạm, không phải DB production). ⛔ Cần anh duyệt đọc dump production.
+- [ ] **Danh sách phiếu chi D13** của production: kế toán xác nhận.
+- [ ] **Chia lại tiền thu khách/bảo hiểm** (lỗi #10, #17): anh chốt có chấp nhận khi chạy `ledger` không.
 
 ## 6. Khôi phục
 
@@ -84,6 +120,12 @@ Staging, lần ghi cuối (`--apply` 07:54 UTC): 292/768 phiếu đổi (`quoteD
   - File ghi trước khi có cột HH chung (`kgara_commission_amount`) vẫn đọc được: cột này coi là 0. Phiếu hiện có HH chung khác 0 là `CONFLICT`, kể cả khi dùng `--allow-unverified`. Thêm `--skip-conflicts` để khôi phục các phiếu còn lại.
 - Backfill, đường lui: restore từ dump vào **DB mới** rồi lấy lại dữ liệu cần thiết. Restore đè cả DB sẽ mất dữ liệu phát sinh sau lúc backup; cách này chưa diễn tập.
 - Cấn trừ đầu kỳ: xóa đúng các id trong `backups/legacy-opening-receipts-*.json`.
+- Hoa hồng (mỗi lệnh dry-run trước, ghi cần `--apply --confirm=<db>`), hoàn tác theo thứ tự ngược:
+  1. Sổ nợ: `$F <env> ledger-restore --file=<ledger-old-rows-<db>.json> --expect-cases=<n>`. Vụ đã đổi sau `ledger` bị từ chối; `--skip-changed` để khôi phục các vụ còn lại.
+  2. Khoản tự tách, khoản kế toán: `$F <env> revert --batch=<split-*|import-*> --expect-rows=<n> --expect-amount=<số>` (xóa mềm). Sau đó chạy `ledger` lại.
+  3. Phiếu chi D13: `$F <env> reclassify --restore=<reclassify-old-values-<db>.json>`.
+  4. `cases-garage`: `$F <env> cases-restore --file=<file>` như trên.
+  5. Migration: `down()` (bảng `commission_settlements_garage` mất dữ liệu; chỉ dùng khi đã revert code).
 - Revert code: chạy lại backfill của bản code cũ.
 
 Backup staging của lần ghi cuối: `erp-api/backups/20261129T145257-before-odometer-outstanding-erp_greenway_staging.dump`; giá trị cũ: `erp-api/backups/cases-garage-backfill-old-values-2026-11-29T07-54-39-962Z.json`.
@@ -102,3 +144,17 @@ Môi trường: container `postgres:16.10-alpine` tạm trên `elite` (cổng ch
 | Gỡ xung đột, khôi phục tiếp, dry-run lại | 153/153 bảng giống trước backfill (gồm `updated_at`); mọi dòng `RESTORED` |
 
 Chưa thử: file bản cũ với `--apply`, `--confirm` của DB production, dòng `MISSING` trên DB thật (mới có unit test), dữ liệu production.
+
+## 8. Chuỗi hoa hồng trên staging (2026-11-30 → 2026-12-01)
+
+| Bước | Kết quả |
+|---|---|
+| `backup` | `erp-api/backups/garage-commission/staging-4.2.2/erp_greenway_staging.dump` (154 bảng) + `liouni-db` `erp_greenway_staging-233308.dump` |
+| deploy | API `533e1a07`, web `10866bd7`; 9 bảng liên quan không đổi sau deploy |
+| `reclassify` | 2 phiếu, 24.250.800 |
+| `cases` | 755/768 phiếu, HH chung 30.053.490 |
+| `split` | 15 khoản 35.346.370, batch `split-2026-11-30T17-00-01-675Z`; danh sách kiểm 25 dòng |
+| `ledger` | 63 vụ; phải trả 804.606.625 → 756.105.825; phải thu giữ 742.698.650; 5 vụ chia lại tiền thu (lỗi #17); lần hai 0 |
+| `verify` | `VERIFY PASS` |
+| `import` | chờ file kế toán |
+
