@@ -48,13 +48,14 @@ Thứ tự cột: view `overview` và `all_columns` để doanh thu/lãi trướ
 
 | Mục | Đợt | API V2 | Nguồn V1 |
 | :--- | :-: | :--- | :--- |
-| Nút chính Đồng bộ (sổ báo giá) | 1 | Task 2.4.1 | `T/GarageCasesTable.tsx`, `components/GarageHeaderActions/GarageHeaderActionDrawers.tsx` |
+| Nút chính Đồng bộ (sổ báo giá) | 1 | Đủ (task 2.4.1, 3.4.2). Hiện khi có quyền `create`; bắt buộc đủ hai ngày | `T/GarageCasesTable.tsx`, `components/GarageHeaderActions/GarageHeaderActionDrawers.tsx` |
 | Đồng bộ lãi gộp: V1 truyền callback nhưng menu **không hiện** nút này | 1: chỉ API, không có nút | Task 2.4.1 | `components/GarageHeaderActions/buildGarageHeaderActions.tsx` |
-| Xuất Excel theo bộ lọc | 1 | Task 2.4.2, 2.4.3 | `components/GarageCaseExportDrawer/`, `components/GarageHeaderActions/` |
+| Xuất Excel theo bộ lọc | 1 | Đủ (task 2.4.2, 2.4.3, 3.4.2) cho bảng kê phiếu; không có ô chi nhánh | `components/GarageCaseExportDrawer/`, `components/GarageHeaderActions/` |
+| Xuất Excel báo cáo kỳ (tab Tổng quan, cùng drawer V1) | **Chưa có** | Chưa có ở V2: cần plan riêng trước khi tắt V1 | `components/GarageExportDrawer/` |
 | Sơ đồ quy trình (đã là module V2) | 1 | Không cần API mới | `components/GarageHeaderActions/GarageHeaderActionDrawers.tsx` |
 | Dòng: xem chi tiết | 1 | Đủ | `T/GarageCasesTable.actions.tsx` |
 | Dòng: chi tiết theo đối tượng (V1 mở cùng chỗ với xem chi tiết) | 1 | Đủ | `T/GarageCasesTable.actions.tsx` |
-| Dòng: chỉnh sửa, phân loại (mở drawer ở chế độ sửa) | 1 | Task 2.3.3 | `T/GarageCasesTable.actions.tsx` |
+| Dòng: chỉnh sửa, phân loại (mở drawer ở chế độ sửa) | 1 | Đủ (task 3.4.1): mở thẳng form sửa; `openMode=edit` bỏ khỏi URL sau khi dùng | `T/GarageCasesTable.actions.tsx` |
 | Dòng: đối soát (mở tab Tài chính) | 1, chỉ xem | Task 2.2.1 | `T/GarageCasesTable.actions.tsx` |
 
 ## 4. Drawer
@@ -69,19 +70,19 @@ Thứ tự cột: view `overview` và `all_columns` để doanh thu/lãi trướ
 | Chế độ "Bảng dữ liệu" của báo giá: không component nào gọi | Bỏ | — | `P/components/QuotePreviewTables.tsx`, `P/components/QuotePreviewViewSwitch.tsx` |
 | Tài chính: bảng phải thu và cấn trừ | 1, chỉ xem | Task 2.2.1; số KH/BH cần Task 1.1.x | `P/components/tables/quote-receivables-table/` |
 | Tài chính: bảng phải trả và cấn trừ | 1, chỉ xem | Task 2.2.1 | `P/components/tables/quote-cost-summary-section/` |
-| Tài chính: xem giao dịch ngân hàng, hóa đơn, PDF | 1 | Rà API từng drawer con ở Task 3.3.3 (AC-7) | `components/GarageCaseFinancialsTab/GarageCaseFinancialsTab.tsx` |
+| Tài chính: xem giao dịch ngân hàng, hóa đơn, PDF | 1: xem tóm tắt; 2: chứng từ gốc, PDF | Anh chốt 2026-11-30 (task 3.3.3): bảng tóm tắt từ API v2; chưa có màn xem V2 nào chỉ dùng API v2 | `components/GarageCaseFinancialsTab/GarageCaseFinancialsTab.tsx` |
 | Tài chính: thanh toán theo dòng; thêm, xóa cấn trừ và hóa đơn | 2 | — | `components/organisms/case-line-payment-drawer/`, `components/GarageCaseSettlementDrawerModal.tsx`, `components/InvoiceSelectionDrawer.tsx` |
-| Tài chính, cột phải: thông tin chung và hiệu quả kinh doanh (2 khối khác V1 đã ẩn) | 1 | Như mục cột phải | `components/GarageCaseFinancialsTab/GarageCaseFinancialsRightPanel.tsx` |
+| Tài chính, cột phải: thông tin chung và hiệu quả kinh doanh (2 khối khác V1 đã ẩn) | 1 | Đủ (task 3.3.5): cảnh báo, thông tin chung, hiệu quả kinh doanh | `components/GarageCaseFinancialsTab/GarageCaseFinancialsRightPanel.tsx` |
 | Chứng từ liên kết: sơ đồ | 1, chỉ xem | Task 2.2.2 | `components/GarageCaseStandaloneDrawer.tsx` |
 | Chứng từ liên kết: thêm, gỡ, sửa | 2 | — | `components/GarageCaseStandaloneDrawer.tsx` |
-| Khách hàng: 4 thẻ số, tỷ lệ thu hồi, phân nhóm tuổi nợ | 1 | **THIẾU** `agingDays` trong list V2 | `components/GarageCasePartnerTab.tsx` |
-| Khách hàng: bảng phiếu (STT, số CT, biển số, ngày, tổng, đã thu, còn nợ, tuổi nợ, trạng thái), dòng tổng, thao tác dòng | 1 | Đủ trừ `agingDays` | `components/GarageCasePartnerTab.tsx` |
-| Lịch sử: mốc dựng từ dữ liệu phiếu, hóa đơn, cấn trừ | 1 | Đủ (`startedAt`, `deliveredAt`); tên người tiếp nhận V1 trống 768/768 | `components/drawer/hooks/useGarageCaseDrawerLogic.ts` |
-| Cột phải: thông tin chung, ghi chú ERP | 1 | Đủ | `components/drawer/sections/GarageCaseGeneralInfoSection.tsx` |
-| Cột phải: phân loại, 2 cờ loại trừ | 1 | Task 2.2.3, 2.3.3 | `components/drawer/sections/GarageCaseDefaultAttributesSection.tsx` |
-| Cột phải: thuộc tính tùy chỉnh | 1 | Task 2.2.3, 2.3.2 | `components/GarageCaseStandaloneDrawer.tsx` |
-| Cột phải: hiệu quả kinh doanh (giá vốn, gia công, hoa hồng, lãi có thuế) | 1 | **THIẾU** route lãi gộp theo phiếu | `components/drawer/sections/GarageCaseBusinessPerformanceSection.tsx` <br>Anh chốt 2026-11-29: bỏ lãi gộp có thuế; số lấy từ `GET :id/gross-profit` |
-| Chân drawer: đồng bộ chi tiết từ KGara | 1 | Task 2.4.1 | `components/GarageCaseStandaloneDrawer.tsx` |
+| Khách hàng: 4 thẻ số, tỷ lệ thu hồi, phân nhóm tuổi nợ | 1 | Đủ (task 2.2.7, 3.3.4), số theo money-rules 2.9 | `components/GarageCasePartnerTab.tsx` |
+| Khách hàng: bảng phiếu (STT, số CT, biển số, ngày, tổng, đã thu, còn nợ, tuổi nợ, trạng thái), dòng tổng, thao tác dòng | 1 | Đủ (task 3.3.4). Cột Tuổi nợ không lọc được như V1: API chưa có khóa lọc | `components/GarageCasePartnerTab.tsx` |
+| Lịch sử: mốc dựng từ dữ liệu phiếu, hóa đơn, cấn trừ | 1 | Đủ (task 3.3.4). Mốc `updatedAt` ghi "Cập nhật gần nhất trên ERP"; bỏ tên người tiếp nhận (V1 trống 768/768) | `components/drawer/hooks/useGarageCaseDrawerLogic.ts` |
+| Cột phải: thông tin chung, ghi chú ERP | 1 | Đủ (task 3.3.5). Khách luôn kèm nhãn tài khoản KGara; thêm danh sách cảnh báo ở đầu cột | `components/drawer/sections/GarageCaseGeneralInfoSection.tsx` |
+| Cột phải: phân loại, 2 cờ loại trừ | 1 | Đủ (task 3.3.5 xem, 3.4.1 sửa). Xe tài khoản OJ khóa phân loại; xe OJ khóa cờ công nợ. Bấm vào phân loại ở chế độ xem không mở sửa (dùng nút Chỉnh sửa) | `components/drawer/sections/GarageCaseDefaultAttributesSection.tsx` |
+| Cột phải: thuộc tính tùy chỉnh | 1 | Đủ (task 3.3.5 xem, 3.4.1 sửa). Mục đã tắt chỉ xem; đổi thuộc tính cha thì xóa giá trị con không còn hợp lệ | `components/GarageCaseStandaloneDrawer.tsx` |
+| Cột phải: hiệu quả kinh doanh (giá vốn, gia công, hoa hồng, lãi có thuế) | 1 | Đủ (task 3.3.5) | `components/drawer/sections/GarageCaseBusinessPerformanceSection.tsx` <br>Anh chốt 2026-11-29: bỏ lãi gộp có thuế; số lấy từ `GET :id/gross-profit` |
+| Chân drawer: đồng bộ chi tiết từ KGara | 1 | Đủ (task 2.4.1, 3.4.2). Nút thẳng; phiếu nhập tay bị khóa | `components/GarageCaseStandaloneDrawer.tsx` |
 | Sửa, lưu, hủy, xác nhận khi đóng | 1 | Task 2.3.3 | `components/drawer/hooks/useGarageCaseDrawerLogic.ts` |
 
 Mobile: mọi mục đợt 1 phải dùng được trên mobile (AC-9).

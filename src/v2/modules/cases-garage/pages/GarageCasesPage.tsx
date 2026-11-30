@@ -1,44 +1,50 @@
-import * as React from "react";
-import { Car, Network } from "lucide-react";
+import type * as React from "react";
+import { Car } from "lucide-react";
 import type { GarageCaseListItem } from "@/v2/core/cases-garage";
-import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Stack } from "@/v2/shared/components/atoms/v2-stack";
 import { V2ModulePage } from "@/v2/shared/components/templates/v2-module-page";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { GarageCaseDetailDrawer } from "../drawers/GarageCaseDetailDrawer";
+import { useGarageCaseOpenParam } from "../hooks/useGarageCaseOpenParam";
 import { CasesDashboardGaragePage } from "./CasesDashboardGaragePage";
+import { useGarageCasesHeader } from "./useGarageCasesHeader";
 import { useGarageCasesListTab } from "./useGarageCasesListTab";
 
 export interface GarageCasesPageProps {
   /** Drawer hướng dẫn quy trình thuộc module khác nên tầng app ghép vào. */
   WorkflowGuide?: React.ComponentType<{ open: boolean; onClose: () => void }>;
+  /** Đầu công ty trên báo giá, lấy từ Hồ sơ công ty. */
+  QuoteLetterhead?: React.ComponentType;
 }
 
 /** Trang `/garage-cases-v2?tab=overview|cases`. */
-export function GarageCasesPage({ WorkflowGuide }: GarageCasesPageProps) {
+export function GarageCasesPage({
+  WorkflowGuide,
+  QuoteLetterhead,
+}: GarageCasesPageProps) {
   const { t } = useV2Translation();
-  const casesTab = useGarageCasesListTab();
-  const [guideOpen, setGuideOpen] = React.useState(false);
+  const { tab: casesTab, getTableParams } = useGarageCasesListTab();
+  const { openId, openTab, openEdit, close } = useGarageCaseOpenParam();
+  const header = useGarageCasesHeader({ WorkflowGuide, getTableParams });
 
   return (
     <V2ModulePage<GarageCaseListItem>
       title={t("v2.garageCasesPage.title", "Hoạt động garage")}
       icon={<Car className="h-4 w-4" />}
-      actions={
-        WorkflowGuide ? (
-          <V2Button
-            variant="outline"
-            size="sm"
-            onClick={() => setGuideOpen(true)}
-          >
-            <Network className="mr-1.5 h-4 w-4" />
-            {t("v2.garageCasesPage.workflowGuide", "Sơ đồ quy trình")}
-          </V2Button>
-        ) : undefined
-      }
+      actions={header.actions}
       overlays={
-        WorkflowGuide && guideOpen ? (
-          <WorkflowGuide open onClose={() => setGuideOpen(false)} />
-        ) : undefined
+        <>
+          {header.overlays}
+          {openId ? (
+            <GarageCaseDetailDrawer
+              caseId={openId}
+              openTab={openTab}
+              openEdit={openEdit}
+              onClose={close}
+              QuoteLetterhead={QuoteLetterhead}
+            />
+          ) : null}
+        </>
       }
       tabs={[
         {

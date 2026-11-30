@@ -110,6 +110,29 @@ Số ngày từ ngày hoàn thành (giờ Việt Nam) đến hôm nay, chỉ khi
 - **Ngoại lệ so với AC-10:** giá vốn từng dòng (`TongVon`, `CostAllocationType`) do **ERP tự phân bổ** bằng cách khớp tên với bút toán xuất kho. V2 đọc kết quả này, chưa tự phân bổ.
 - Tổng giá vốn dòng **không** dùng làm chi phí phiếu: còn chi phí thuê ngoài, hoa hồng và phần chưa phân bổ được.
 
+#### Hiển thị trên báo giá ở drawer (task 3.3.2, anh chốt 2026-11-30)
+
+- Bảng phụ tùng: hiện giá vốn từng dòng và tổng vốn. **Không** có dòng "lãi gộp phụ tùng" và biên lãi: 138/344 phiếu hoàn thành có phụ tùng thiếu giá vốn dòng nên số này cao hơn thật (`erp_greenway_staging`, chỉ đọc, 2026-11-30).
+- Bỏ khối "Giá vốn & gia công ngoài" (số KGara). Chi phí chỉ xem ở khối cơ cấu theo sổ (mục 2.3), kèm lãi gộp của cả phiếu khi hoàn thành.
+- Tổng kết hiện thẳng số báo giá: `TienChuaThue` (trước chiết khấu), `TienChietKhau`, `TongTienHang` (sau chiết khấu). Phải thu và VAT lấy cột V2 đang lưu (mục 2.1). Tổng hoa hồng là tổng các khoản ghi trên báo giá, không phải bút toán 1543.
+- "BH duyệt" hiện đúng số đang lưu, không lấy thành tiền thay.
+- Đầu công ty lấy từ Hồ sơ công ty.
+
+#### Hiển thị ở tab Tài chính của drawer (task 3.3.3)
+
+Không có định nghĩa tiền mới. Số tổng lấy nguyên từ `GET :id/financial-summary`; giá trị chưa ghi nhận hiện "—".
+
+- Cột "% tổng" = số tiền của dòng chia tổng phải thu (phía thu) hoặc tổng chi phí (phía chi); không có tổng thì "—".
+- Hóa đơn liên kết chỉ để tham chiếu, không cộng vào đã thu, đã chi.
+- Nhãn "BH trả" chỉ theo `payerType` đã ghi trên khoản thu, không đoán từ tên đối tác hay tên bên mua.
+
+#### Hiển thị ở cột phải của drawer (task 3.3.5)
+
+- Khối "Hiệu quả kinh doanh" lấy nguyên số từ `GET :id/gross-profit`, web không tự tính, không có đường lùi sang `rawData` như V1.
+- Doanh thu, chi phí, lãi đều null (phiếu chưa hoàn thành) thì chỉ ghi lý do, không hiện số 0.
+- Phần chi phí bằng 0 thì ẩn dòng; chênh lệch so với sổ khác 0 thì hiện.
+- Dòng chiết khấu TK521 chỉ để giải thích: đã trừ khỏi doanh thu, không trừ lần nữa. Không có lãi gộp có thuế, lãi dự kiến.
+
 ### 2.7 Phiếu nhập tay
 
 Dùng chung định nghĩa: doanh thu là tổng dòng trước thuế, chi phí là tổng giá vốn dòng, và chỉ ghi nhận khi hoàn thành. Hiện chưa có phiếu nào để đo.

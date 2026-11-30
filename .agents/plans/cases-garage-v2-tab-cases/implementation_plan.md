@@ -161,13 +161,54 @@ Runner: Main Agent. `J` = `bunx jest <spec>`, `V` = `bunx vitest run <test>`, `T
   - Cột "Thu dư", "Chi dư" (lọc số, sắp xếp; ẩn ở Tổng quan, hiện ở Đối soát và Tất cả cột; không có dòng tổng).
   - "Có cảnh báo dữ liệu" không gồm thu dư, chi dư (API). Cột Cảnh báo có menu sắp xếp nhưng API bỏ qua (như cột Quy tắc loại trừ).
   - Chưa xem trên trình duyệt (4.1.3).
-- [ ] **3.3.1** `KINDU-2327` Vỏ drawer và hook dữ liệu. V.
-- [ ] **3.3.2** `KINDU-2328` Tab Chi tiết: báo giá, hạng mục, xem trước chứng từ (tách task con theo parity). V.
-- [ ] **3.3.3** `KINDU-2329` Tài chính và Chứng từ liên kết, chỉ xem. V.
-- [ ] **3.3.4** `KINDU-2330` Tab Khách hàng, Lịch sử. V.
-- [ ] **3.3.5** `KINDU-2331` Cột phải, gồm danh sách cảnh báo của phiếu. V.
-- [ ] **3.4.1** `KINDU-2332` Chế độ sửa, xác nhận khi đóng còn thay đổi. V.
-- [ ] **3.4.2** `KINDU-2333` Đồng bộ và drawer xuất Excel. V.
+- [x] **3.3.1** `KINDU-2327` Vỏ drawer và hook dữ liệu. V.
+  - Vỏ ở core (`components/garage-case-drawer`, nhận nội dung qua slot); container `modules/cases-garage/drawers/GarageCaseDetailDrawer`, gắn ở `GarageCasesPage` theo `?open=`. Hook nạp dữ liệu: `api/queries/useCaseDetailQueries.ts`, khóa nằm dưới `casesKeys.all`.
+  - Nội dung 5 khối và cột phải còn là chỗ trống, thay ở 3.3.2–3.3.5. Badge Lịch sử gắn ở 3.3.4. `openMode=edit` chưa có tác dụng (3.4.1). Chân drawer đồng bộ ở 3.4.2.
+  - Kiểm (2026-11-30): vitest core và module cases-garage 67 file / 317 test (sau đó bỏ 2 khai báo thừa trong spec drawer, chạy lại spec đó 3/3), TSC, eslint, prettier, build-storybook đạt. Chưa xem trên trình duyệt (4.1.3).
+- [x] **3.3.2** `KINDU-2328` Tab Chi tiết: báo giá, hạng mục, xem trước chứng từ (tách task con theo parity). V.
+  - Anh chốt (2026-11-30): đầu phiếu lấy từ Hồ sơ công ty; bỏ dòng "Lãi gộp PT" và biên lãi của bảng phụ tùng; bỏ khối "Giá vốn & gia công ngoài", chi phí chỉ xem ở khối cơ cấu theo sổ.
+  - Đo (`erp_greenway_staging`, chỉ đọc): 5400 dòng thô không có dữ liệu kỹ thuật viên và GCN, không dòng nào bật `CoBaoHiemChiTiet`; bỏ 2 cột đầu, cột "BH duyệt" chỉ hiện khi có dòng bảo hiểm. `TienChuaThue = TongTienHang + TienChietKhau` ở 63/63 phiếu có chiết khấu, bằng nhau ở 704 phiếu không chiết khấu (1 phiếu lệch): hiện thẳng 3 số, không suy đoán như V1. 138/344 phiếu hoàn thành có phụ tùng thiếu giá vốn dòng.
+  - [x] **3.3.2.1** `KINDU-2420` Đầu phiếu từ Hồ sơ công ty, khối khách và xe, chữ ký. V.
+    - Core `components/garage-case-quote`; đầu công ty ghép ở tầng app (`v2/app/composition/GarageQuoteCompanyLetterhead.tsx`). Logo dùng đúng URL lưu trong Hồ sơ công ty (`/api/v1/files/:id` nếu tải lên qua màn đó): ngoại lệ của AC-7, cần nhớ khi kiểm network ở 4.1.3.
+    - Khác V1: ô trống hiện "—" (V1 ghi "0 km", và lấy km lần trước thay km hiện tại); km lần trước thành dòng riêng; thêm mã khách kèm tài khoản KGara. Kiểm: vitest 68 file / 320 test, TSC, eslint, build-storybook.
+  - [x] **3.3.2.2** `KINDU-2421` Bảng phụ tùng và dịch vụ. V.
+    - `garage-quote-lines-table`, ghép trong `GarageQuoteDocument`. Dùng `V2DrawerLinesTable` (mobile cuộn ngang). Chia nhóm theo `productTypeCode` (staging 5401 dòng còn hiệu lực: không dòng nào thiếu mã, không dòng `PT` nào nằm trong nhóm nhân công/dịch vụ; không dòng nào có giá vốn đơn vị mà thiếu tổng vốn).
+    - Khác V1: không có cột GCN và kỹ thuật viên; không có dòng lãi gộp, biên lãi; "BH duyệt" không lấy thành tiền thay khi chưa có số duyệt; thành tiền và tổng vốn không tự tính lại khi thiếu.
+  - [x] **3.3.2.3** `KINDU-2422` Cơ cấu chi phí và tổng kết. V.
+    - `garage-quote-cost-structure` (số từ `GET :id/gross-profit`) và `garage-quote-summary` (3 khối). Không có khối giá vốn, lãi dự kiến, lãi có thuế.
+    - Kiểm cuối 3.3.2 (2026-11-30): full vitest web 703 file / 3496 test, TSC, eslint (cases-garage), prettier, build-storybook đạt. Chưa xem trên trình duyệt (4.1.3); xem trước là chỉ xem, V1 cũng không có nút in.
+- [x] **3.3.3** `KINDU-2329` Tài chính và Chứng từ liên kết, chỉ xem. V.
+  - Anh chốt 2026-11-30: xem chứng từ bằng **bảng tóm tắt từ API v2** (không mở drawer V1, không gọi `/api/v1`). Chứng từ gốc và PDF để đợt 2.
+  - [x] **3.3.3.1** KINDU-2423 Bảng Phải thu và Phải trả cấn trừ, chỉ xem (core). V. `components/garage-case-financials/`; số lấy nguyên từ `financial-summary`; hóa đơn là dòng "Tham chiếu", không cộng vào đã thu, đã chi; nhãn "BH trả" theo `payerType` đã ghi.
+  - [x] **3.3.3.2** KINDU-2424 Hộp xem tóm tắt chứng từ (core). V. Nút sơ đồ chỉ lấy bản ghi của phiếu khi khớp đúng một dòng, còn lại hiện số của nút; nút không có quyền thì không mở.
+  - [x] **3.3.3.3** KINDU-2425 Ghép tab Tài chính và Chứng từ liên kết vào drawer (module). V. Chỉ tải tóm tắt tài chính và sơ đồ khi mở tab. Vitest toàn bộ 708 file / 3516 test, TSC, eslint, prettier, build-storybook đạt. Chưa xem trên trình duyệt (4.1.3). Cột phải của tab Tài chính để 3.3.5.
+- [x] **3.3.4** `KINDU-2330` Tab Khách hàng, Lịch sử. V.
+  - [x] **3.3.4.1** KINDU-2426 Thẻ công nợ khách và cột bảng phiếu cùng khách (core). V. Mã khách kèm nhãn tài khoản; nhóm tuổi nợ chỉ ghi khoảng ngày; cột Tuổi nợ không lọc, sắp xếp (API chưa có khóa); phiếu bị loại gắn nhãn, không có nút bật tắt.
+  - [x] **3.3.4.2** KINDU-2427 Dòng thời gian lịch sử phiếu (core). V. `updatedAt` ghi "Cập nhật gần nhất trên ERP" (V1 gọi sai là "Đồng bộ KGara"); không hiện tên người tiếp nhận.
+  - [x] **3.3.4.3** KINDU-2428 Ghép tab Khách hàng và Lịch sử vào drawer (module). V. Gợi ý lọc cột chỉ lấy trong phiếu của khách. Sửa lỗi shared: bảng trong `overlays` của `V2ModulePage` bị đẩy thanh công cụ lên header trang (có test). Thêm `applyV2ColumnSummaries`, `getV2SummaryKeys`. Vitest toàn bộ 714 file / 3537 test, TSC, eslint, prettier, build-storybook đạt. Chưa xem trên trình duyệt (4.1.3).
+- [x] **3.3.5** `KINDU-2331` Cột phải, gồm danh sách cảnh báo của phiếu. V.
+  - [x] **3.3.5.1** KINDU-2438 Cảnh báo, thông tin chung, ghi chú ERP (core). V.
+  - [x] **3.3.5.2** KINDU-2439 Phân loại, cờ loại trừ, thuộc tính tùy chỉnh, chỉ xem (core). V.
+  - [x] **3.3.5.3** KINDU-2440 Hiệu quả kinh doanh (core). V.
+  - [x] **3.3.5.4** KINDU-2441 Ghép cột phải vào drawer (module). V. Chế độ Tài chính bỏ khối thuộc tính; chế độ Chứng từ liên kết không có cột phải. Vitest toàn bộ 718 file / 3550 test, TSC, eslint, prettier, build-storybook đạt. Chưa xem trên trình duyệt (4.1.3).
+- [x] **3.4.1** `KINDU-2332` Chế độ sửa, xác nhận khi đóng còn thay đổi. V.
+  - [x] **3.4.1.1** KINDU-2442 Bản nháp cấu hình: chỉ gửi trường đã đổi, khóa OJ, lựa chọn theo cha (core). V.
+  - [x] **3.4.1.2** KINDU-2443 Form sửa cấu hình ở cột phải (core). V.
+  - [x] **3.4.1.3** KINDU-2444 Vỏ drawer ở chế độ sửa: nút sửa, Lưu và Hủy, xác nhận khi đóng (core). V.
+  - [x] **3.4.1.4** KINDU-2445 Ghép: lưu, `openMode=edit`, xác nhận khi chuyển phiếu (module). V.
+  - Chỉ sửa cấu hình ERP (phân loại, 2 cờ loại trừ, ghi chú, thuộc tính tùy chỉnh); cấn trừ, hóa đơn thuộc đợt 2.
+  - Body `PATCH :id/config` chỉ gồm trường đã đổi so với lúc bắt đầu sửa (V1 gửi cả bộ). Chỉ hỏi xác nhận khi còn thay đổi (V1 hỏi cả khi chưa đổi gì). Nút Hủy bỏ bản nháp ngay.
+  - Còn hở: nút Back của trình duyệt, tải lại trang hoặc chuyển màn khác không hỏi xác nhận, bản nháp mất.
+  - Kiểm (2026-11-30): vitest toàn bộ đạt (722 file / 3576 test, sau đó thêm 1 file 2 test chạy riêng đạt), TSC, eslint, prettier, build-storybook đạt. Test chỉ dùng API giả, chưa lưu dữ liệu thật; chưa xem trên trình duyệt (4.1.3).
+- [x] **3.4.2** `KINDU-2333` Đồng bộ và drawer xuất Excel. V.
+  - [x] **3.4.2.1** KINDU-2446 API: trạng thái đồng bộ trả tên chi nhánh KGara (V2 chưa có nguồn tên). J. `GET sync/status` và `POST sync` thêm `branches[]` (khớp mã chi nhánh và tài khoản); lỗi đọc tên không làm hỏng lệnh đồng bộ.
+  - [x] **3.4.2.2** KINDU-2447 Đồng bộ một phiếu ở chân drawer. V. Nút thẳng (V1 là dropdown một mục); quyền `create` như API; phiếu nhập tay khóa kèm lý do.
+  - [x] **3.4.2.3** KINDU-2448 Nút Đồng bộ và drawer đồng bộ sổ báo giá. V. `scope=cases`, mặc định 6 tháng gần nhất, bắt buộc đủ hai ngày (V1 cho một ngày); hỏi trạng thái mỗi 2 giây.
+  - [x] **3.4.2.4** KINDU-2449 Drawer xuất Excel bảng kê phiếu dịch vụ. V. 46 khóa cột khớp API (37 mặc định); theo kỳ hoặc theo bộ lọc bảng; lịch sử hỏi lại mỗi 5 giây (không dùng SSE), file vừa tạo tự tải một lần; không có ô chi nhánh vì trang không chọn chi nhánh. **Chỉ có bảng kê**: báo cáo kỳ của tab Tổng quan trong drawer V1 chưa có ở V2.
+- [x] **3.4.3** `KINDU-2450` Sửa lỗi audit trước khi commit 3.3.x và 3.4.x. V.
+  - [x] **3.4.3.1** KINDU-2451 Bỏ opacity trên token `warn-fg`.
+  - [x] **3.4.3.2** KINDU-2452 Stories cho 5 component core.
+  - [x] **3.4.3.3** KINDU-2453 Stories cho 3 component trình bày của module. Kết quả: vitest 728 file / 3601 test đạt, TSC, eslint, prettier, build-storybook đạt; stories chưa xem bằng mắt. Còn 2 chỗ opacity trên token ở file ngoài diff (`GarageVehicleOverrideNotice.tsx`, `GarageCasesTable.progress-columns.tsx`), chưa sửa.
 
 ### Phase 4: QC và tri thức
 - [x] **4.0.1** `KINDU-2418` Dọn nợ từ audit trước commit: thay thẻ trần bằng `V2Text` và màu cố định bằng token ở 5 file Kanban, `GarageCasePayerCell`, `GarageCaseVehicleCell`. Giữ nguyên bố cục. DoD: grep thẻ trần và màu cố định trong 7 file không còn kết quả; file < 180 dòng. Kiểm: grep, vitest `src/v2/core/cases-garage`, TSC, eslint, build-storybook. PASS: vitest core 37 file / 183 test, TSC, eslint, build-storybook. Còn lại: `GarageVehicleCasesTable` vẫn tự dựng `<table>`.
@@ -242,6 +283,6 @@ Runner: Main Agent. `J` = `bunx jest <spec>`, `V` = `bunx vitest run <test>`, `T
 - **2.0.12 xong**: đã chèn 83 dòng trên `erp_greenway_staging`; `kgara_cases`, `cases_garage`, phiếu thu chi, sổ nợ không đổi. Hoàn tác: xóa đúng các id trong `erp-api/backups/legacy-opening-receipts-2026-11-29T06-25-08-269Z.json`. Backup: `20261129-before-legacy-opening-receipts-erp_greenway_staging.dump`.
 - **Đã xong**: 0.2.1, 0.2.2, 2.0.10 (sửa lệch +7 giờ; 768/768 ngày đúng), 2.0.11 (đồng bộ lại 11 phiếu; 15 phiếu KGara đã xóa không đồng bộ).
 - **Backup staging**: `erp-api/backups/20261129T051945-erp_greenway_staging-before-quote-fields.dump`, `20261129-before-detail-sync-3-cases-erp_greenway_staging.json`, `20261129-before-detail-resync-remaining-erp_greenway_staging.json`.
-- **Hành động tiếp theo khi Resume**: làm 3.3.1 (đã commit erp-api `ddd64b02`, erp-web `1252b067`, chưa push; 4.0.1, 4.0.2 xong, chưa commit). 2.2.7–2.2.9 commit và push `erp-master` theo yêu cầu của anh (2026-11-29). Trước 4.1.2 chạy lại backfill (staging đã deploy còn chạy code cũ). Trước production: xong mục 5 của runbook.
+- **Hành động tiếp theo khi Resume**: Phase 3 và 3.4.3 xong; làm 4.1.1 khi anh yêu cầu (3.3.1–3.4.3 đã commit local ở cả erp-api và erp-web ngày 2026-11-30, **chưa push**; các dòng "Chưa commit" cũ ở trên đã hết hiệu lực; chưa xem trên trình duyệt, chưa gọi KGara thật và chưa tải file xuất thật: làm ở 4.1.3 sau khi anh duyệt; lần push trước: đã push `erp-master` ngày 2026-11-30: erp-api `ddd64b02`, erp-web `cb1be0c7`, gồm cả 4.0.1 và 4.0.2). 2.2.7–2.2.9 commit và push `erp-master` theo yêu cầu của anh (2026-11-29). Trước 4.1.2 chạy lại backfill (staging đã deploy còn chạy code cũ). Trước production: xong mục 5 của runbook.
 - **Ghi chú**: 2.0.1 đưa `legacy-opening-receipt.plan.ts` vào danh sách cho phép của boundary spec nếu cần.
 - **Lưu ý commit**: `erp-api/.gitignore` dòng 26 chặn `/scripts/*`; 3 script (backfill, analyze, opening receipts) cần thêm ngoại lệ hoặc `git add -f`.

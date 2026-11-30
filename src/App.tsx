@@ -82,9 +82,13 @@ const GarageCasesV2Page = lazy(() =>
   Promise.all([
     import("@/v2/modules/cases-garage"),
     import("@/v2/modules/garage-workflow"),
-  ]).then(([cases, workflow]) => ({
+    import("@/v2/app/composition/GarageQuoteCompanyLetterhead"),
+  ]).then(([cases, workflow, company]) => ({
     default: () => (
-      <cases.GarageCasesPage WorkflowGuide={workflow.GarageWorkflowDrawer} />
+      <cases.GarageCasesPage
+        WorkflowGuide={workflow.GarageWorkflowDrawer}
+        QuoteLetterhead={company.GarageQuoteCompanyLetterhead}
+      />
     ),
   })),
 );

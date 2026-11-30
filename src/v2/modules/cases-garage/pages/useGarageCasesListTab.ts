@@ -13,9 +13,11 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { casesApi } from "../api/casesApi";
+import { toCaseListParams } from "../api/caseListParams";
 import { useCaseConfigMutation } from "../api/queries/useCaseConfigMutation";
 import { useCaseConfigOptionsQuery } from "../api/queries/useCaseConfigOptionsQuery";
 import { useCasesListQuery } from "../api/queries/useCasesListQuery";
+import type { CaseListParams } from "../domain/caseQuery.type";
 import {
   GarageCaseDrawerTab,
   useGarageCaseOpenParam,
@@ -31,8 +33,14 @@ const OPTIONS_PAGE_SIZE = 20;
 const toast = (title: string, variant: "success" | "destructive") =>
   useV2ToastStore.getState().showToast({ title, variant });
 
+export interface GarageCasesListTab {
+  tab: V2ModuleListTab<GarageCaseListItem>;
+  /** Tham số bảng đang gửi lên API; bảng chưa mở lần nào thì rỗng. */
+  getTableParams: () => CaseListParams;
+}
+
 /** Cấu hình tab Phiếu dịch vụ: cột, chế độ xem, dữ liệu và thao tác trên dòng. */
-export function useGarageCasesListTab(): V2ModuleListTab<GarageCaseListItem> {
+export function useGarageCasesListTab(): GarageCasesListTab {
   const { t, locale } = useV2Translation();
   const canUpdate = useV2HasPermission({
     collection: "garage",
@@ -42,6 +50,8 @@ export function useGarageCasesListTab(): V2ModuleListTab<GarageCaseListItem> {
   const categories = useCaseConfigOptionsQuery().data?.categories;
   const views = useGarageCaseTableViews(GARAGE_CASES_TABLE_ID);
   const { statusGroup, setStatusGroup } = useGarageCaseStatusGroup();
+  const tableParams = React.useRef<CaseListParams>({});
+  const getTableParams = React.useCallback(() => tableParams.current, []);
 
   const { save, isSaving } = useCaseConfigMutation({
     onSuccess: () =>
@@ -106,7 +116,7 @@ export function useGarageCasesListTab(): V2ModuleListTab<GarageCaseListItem> {
     [t, canUpdate, open],
   );
 
-  return {
+  const tab: V2ModuleListTab<GarageCaseListItem> = {
     key: GARAGE_CASES_TAB_KEY,
     resetKey: statusGroup,
     label: t("v2.garageCasesPage.tabs.cases", "Phiếu dịch vụ"),
@@ -142,6 +152,14 @@ export function useGarageCasesListTab(): V2ModuleListTab<GarageCaseListItem> {
         },
       },
     },
-    useData: (query) => useCasesListQuery(query, onListError, statusGroup),
+    useData: (query) => {
+      const params = toCaseListParams(query, statusGroup);
+      React.useEffect(() => {
+        tableParams.current = params;
+      });
+      return useCasesListQuery(query, onListError, statusGroup);
+    },
   };
+
+  return { tab, getTableParams };
 }

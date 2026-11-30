@@ -68,6 +68,13 @@ export interface CaseSyncState {
     error?: string;
   }[];
   message: string | null;
+  /** Tên các chi nhánh KGara được nhắc tới trong trạng thái. */
+  branches?: {
+    branchExternalId: string;
+    accountKey: string;
+    name: string | null;
+    code: string | null;
+  }[];
 }
 
 export interface CaseExportPayload extends CaseTableFilterParams {

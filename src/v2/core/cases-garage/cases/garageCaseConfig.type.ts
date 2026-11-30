@@ -15,6 +15,8 @@ export interface GarageCaseAttributeOption {
   label: string;
   labelEn?: string;
   labels?: { vi?: string; en?: string };
+  /** Chỉ hiện khi thuộc tính cha đang mang giá trị này. */
+  parentValue?: string;
 }
 
 export interface GarageCaseAttributeDefOption {

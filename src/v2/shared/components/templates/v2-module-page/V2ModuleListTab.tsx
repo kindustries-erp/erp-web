@@ -4,6 +4,10 @@ import {
   createInitialQuery,
 } from "@/v2/shared/components/organisms/v2-standard-table";
 import { useV2TableUrlState } from "@/v2/shared/hooks/useV2TableUrlState";
+import {
+  applyV2ColumnSummaries,
+  getV2SummaryKeys,
+} from "./V2ModulePage.helper";
 import type { V2ModuleListTab as V2ModuleListTabConfig } from "./V2ModulePage.type";
 
 interface V2ModuleListTabProps<T> {
@@ -16,14 +20,8 @@ export function V2ModuleListTab<T>({ tab }: V2ModuleListTabProps<T>) {
     base: createInitialQuery(tab.initialQuery),
     prefix: tab.key,
   });
-  /** Cột số cần tổng từ API: mọi cột có `summary` trừ nhãn "Tổng cộng" */
   const summaryKeys = React.useMemo(
-    () =>
-      tab.table.columns
-        .filter(
-          (column) => column.summary && column.summary.variant !== "label",
-        )
-        .map((column) => column.key),
+    () => getV2SummaryKeys(tab.table.columns),
     [tab.table.columns],
   );
   const queryWithSummaries = React.useMemo(
@@ -32,24 +30,10 @@ export function V2ModuleListTab<T>({ tab }: V2ModuleListTabProps<T>) {
   );
   const data = tab.useData(queryWithSummaries);
 
-  const columns = React.useMemo(() => {
-    const summaries = data.summaries;
-    if (!summaries) return tab.table.columns;
-    return tab.table.columns.map((column) => {
-      if (!column.summary || summaries[column.key] === undefined) return column;
-      const metric = summaries[column.key];
-      return {
-        ...column,
-        summary: {
-          ...column.summary,
-          // Không tính được (null): tổng và lũy kế hiện "—", subtotal trang để bảng tự cộng
-          total: metric?.total ?? null,
-          pageSubtotal: metric?.pageSubtotal,
-          cumulative: metric ? metric.cumulative : null,
-        },
-      };
-    });
-  }, [tab.table.columns, data.summaries]);
+  const columns = React.useMemo(
+    () => applyV2ColumnSummaries(tab.table.columns, data.summaries),
+    [tab.table.columns, data.summaries],
+  );
 
   const toolbar = React.useMemo(
     () =>

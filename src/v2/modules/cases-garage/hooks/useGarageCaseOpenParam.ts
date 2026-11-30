@@ -54,5 +54,11 @@ export function useGarageCaseOpenParam() {
     [],
   );
 
-  return { openId, openTab, openEdit, open, close };
+  /** `openMode=edit` chỉ dùng một lần: bỏ khỏi URL sau khi đã mở form. */
+  const consumeEdit = React.useCallback(
+    () => updateV2SearchParams((search) => search.delete(OPEN_MODE)),
+    [],
+  );
+
+  return { openId, openTab, openEdit, open, close, consumeEdit };
 }

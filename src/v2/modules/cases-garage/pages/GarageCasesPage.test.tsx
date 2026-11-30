@@ -14,10 +14,34 @@ vi.mock("../api/casesApi", () => ({
     updateConfig: vi.fn(),
   },
 }));
+const permission = vi.hoisted(() => ({ allowed: true }));
+vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
+  useV2HasPermission: () => permission.allowed,
+}));
+vi.mock("../drawers/GarageCaseSyncDrawer", () => ({
+  GarageCaseSyncDrawer: ({ onClose }: { onClose: () => void }) => (
+    <button data-testid="sync-drawer" onClick={onClose} />
+  ),
+}));
+vi.mock("../drawers/GarageCaseExportDrawer", () => ({
+  GarageCaseExportDrawer: ({ tableParams }: { tableParams: object }) => (
+    <button data-testid="export-drawer" value={JSON.stringify(tableParams)} />
+  ),
+}));
 vi.mock("./CasesDashboardGaragePage", () => ({
   CasesDashboardGaragePage: ({ embedded }: { embedded?: boolean }) => (
     <div data-testid="dashboard" data-embedded={String(embedded)} />
   ),
+}));
+
+vi.mock("../drawers/GarageCaseDetailDrawer", () => ({
+  GarageCaseDetailDrawer: ({
+    caseId,
+    onClose,
+  }: {
+    caseId: string;
+    onClose: () => void;
+  }) => <button data-testid="case-drawer" onClick={onClose} value={caseId} />,
 }));
 
 const renderAt = (
@@ -39,6 +63,7 @@ const renderAt = (
 describe("trang phiếu dịch vụ garage V2", () => {
   beforeEach(() => {
     window.localStorage.clear();
+    permission.allowed = true;
     vi.mocked(casesApi.configOptions).mockResolvedValue({
       categories: [],
       attributeDefs: [],
@@ -101,6 +126,15 @@ describe("trang phiếu dịch vụ garage V2", () => {
     });
   });
 
+  it("?open= mở drawer, đóng thì bỏ tham số", () => {
+    renderAt("/garage-cases-v2?tab=overview&open=case-9&openMode=edit");
+    const drawer = screen.getByTestId("case-drawer") as HTMLButtonElement;
+    expect(drawer.value).toBe("case-9");
+    fireEvent.click(drawer);
+    expect(screen.queryByTestId("case-drawer")).toBeNull();
+    expect(window.location.search).toBe("?tab=overview");
+  });
+
   it("?cases.status= lọc theo nhóm trạng thái", async () => {
     renderAt("/garage-cases-v2?tab=cases&cases.status=completed");
     await waitFor(() => expect(casesApi.list).toHaveBeenCalled());
@@ -118,5 +152,36 @@ describe("trang phiếu dịch vụ garage V2", () => {
     fireEvent.click(screen.getByText(/Sơ đồ quy trình|Workflow guide/));
     fireEvent.click(screen.getByTestId("guide"));
     expect(screen.queryByTestId("guide")).toBeNull();
+  });
+
+  it("nút Đồng bộ mở drawer đồng bộ; không có quyền thì không có nút", () => {
+    const first = renderAt("/garage-cases-v2");
+    expect(screen.queryByTestId("sync-drawer")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^(Đồng bộ|Sync)$/ }));
+    fireEvent.click(screen.getByTestId("sync-drawer"));
+    expect(screen.queryByTestId("sync-drawer")).toBeNull();
+    first.unmount();
+
+    permission.allowed = false;
+    renderAt("/garage-cases-v2");
+    expect(
+      screen.queryByRole("button", { name: /^(Đồng bộ|Sync)$/ }),
+    ).toBeNull();
+  });
+
+  it("Xuất Excel nhận đúng bộ lọc mà bảng đang gửi lên API", async () => {
+    renderAt(
+      "/garage-cases-v2?tab=cases&cases.q=PDV&cases.sort=-caseDate&cases.status=completed",
+    );
+    await screen.findAllByText(caseItem().caseCode);
+    fireEvent.click(
+      screen.getByRole("button", { name: /^(Xuất Excel|Export Excel)$/ }),
+    );
+    const drawer = screen.getByTestId("export-drawer") as HTMLButtonElement;
+    expect(JSON.parse(drawer.value)).toMatchObject({
+      search: "PDV",
+      sort: "-caseDate",
+      column_filters: '{"statusTab":["completed"]}',
+    });
   });
 });

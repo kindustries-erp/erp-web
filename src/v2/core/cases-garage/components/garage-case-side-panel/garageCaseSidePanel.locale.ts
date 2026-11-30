@@ -1,0 +1,83 @@
+import {
+  registerV2ModuleLocale,
+  type V2ModuleLocale,
+} from "@/v2/shared/locales/moduleRegistry";
+
+export const garageCaseSidePanelLocale: V2ModuleLocale = {
+  vi: {
+    performance: {
+      title: "Hiệu quả kinh doanh",
+      revenue: "Doanh thu (chưa thuế)",
+      cost: "Tổng chi phí",
+      parts: "↳ Phụ tùng kho (1541)",
+      outsource: "↳ Mua ngoài, dịch vụ (1542)",
+      commission: "↳ Hoa hồng (1543)",
+      other: "↳ Khác",
+      unreconciled: "↳ Chênh lệch so với sổ",
+      profit: "Lãi gộp",
+      margin: "Biên lãi",
+      discount: "Chiết khấu đã trừ khỏi doanh thu (TK 521)",
+      loadFailed: "Không tải được hiệu quả kinh doanh",
+    },
+    attributes: {
+      defaultTitle: "Thuộc tính mặc định",
+      customTitle: "Thuộc tính tùy chỉnh",
+      classification: "Phân loại",
+      yes: "Có",
+      no: "Không",
+      loadFailed: "Không tải được cấu hình thuộc tính",
+    },
+    warnings: { title: "Cảnh báo dữ liệu" },
+    general: {
+      title: "Thông tin chung",
+      caseCode: "Số chứng từ",
+      plate: "Biển số xe",
+      customer: "Khách hàng",
+      voucherCustomer: "Tên trên phiếu",
+      status: "Trạng thái",
+      issuedAt: "Ngày phát sinh",
+      source: "Nguồn gốc xe (KGara)",
+      sourceHint: "Đồng bộ từ KGara, không sửa được",
+      internalNotes: "Ghi chú ERP",
+    },
+  },
+  en: {
+    performance: {
+      title: "Business performance",
+      revenue: "Revenue (before tax)",
+      cost: "Total cost",
+      parts: "↳ Stock parts (1541)",
+      outsource: "↳ Outsourced parts and services (1542)",
+      commission: "↳ Commission (1543)",
+      other: "↳ Other",
+      unreconciled: "↳ Difference from the ledger",
+      profit: "Gross profit",
+      margin: "Margin",
+      discount: "Discount already deducted from revenue (account 521)",
+      loadFailed: "Could not load the business performance",
+    },
+    attributes: {
+      defaultTitle: "Default attributes",
+      customTitle: "Custom attributes",
+      classification: "Classification",
+      yes: "Yes",
+      no: "No",
+      loadFailed: "Could not load the attribute settings",
+    },
+    warnings: { title: "Data warnings" },
+    general: {
+      title: "General information",
+      caseCode: "Voucher number",
+      plate: "License plate",
+      customer: "Customer",
+      voucherCustomer: "Name on voucher",
+      status: "Status",
+      issuedAt: "Issue date",
+      source: "Vehicle source (KGara)",
+      sourceHint: "Synced from KGara, read only",
+      internalNotes: "ERP notes",
+    },
+  },
+};
+
+registerV2ModuleLocale("garageCaseSidePanel", garageCaseSidePanelLocale);
