@@ -9,6 +9,7 @@ import {
   useUserAuditTimelineQuery,
 } from "../api/queries/useUserAuditTimelineQuery";
 import { useSaveUserMutation } from "../api/mutations/useUserMutations";
+import { useUserSecurityTab } from "../hooks/useUserSecurityTab";
 import {
   emptyUserForm,
   type UserFormValue,
@@ -38,7 +39,14 @@ export function useUserDrawer(props: UserDrawerProps) {
   const [form, setForm] = React.useState<UserFormValue>(emptyUserForm);
   const [initial, setInitial] = React.useState<UserFormValue>(emptyUserForm);
   const [errorKey, setErrorKey] = React.useState<string>("");
-  const [activeTab, setActiveTab] = React.useState<string>("info");
+  const [activeTab, setActiveTab] = React.useState<string>(
+    props.initialTab ?? "info",
+  );
+  const security = useUserSecurityTab({
+    userId,
+    config: props.config,
+    onSuccess: () => setMode("view"),
+  });
 
   const detail = useQuery({
     queryKey: keys.detail(userId ?? "new"),
@@ -63,8 +71,12 @@ export function useUserDrawer(props: UserDrawerProps) {
 
   React.useEffect(() => setMode(props.mode), [props.mode, props.open]);
   React.useEffect(() => {
-    if (props.open) setActiveTab("info");
-  }, [props.open, userId]);
+    if (props.open) {
+      setActiveTab(props.initialTab ?? "info");
+    } else {
+      security.reset();
+    }
+  }, [props.open, userId, props.initialTab, security.reset]);
   React.useEffect(() => {
     if (!props.open) return;
     setErrorKey("");
@@ -125,6 +137,7 @@ export function useUserDrawer(props: UserDrawerProps) {
   return {
     mode,
     setMode,
+    security,
     form,
     setField,
     creating,

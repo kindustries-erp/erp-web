@@ -28,7 +28,10 @@ const config: UserModuleConfig = {
   viewVisibility: {},
 };
 
-const renderDrawer = (recordId: string | null) => {
+const renderDrawer = (
+  recordId: string | null,
+  initialTab?: "info" | "security" | "history",
+) => {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -37,6 +40,7 @@ const renderDrawer = (recordId: string | null) => {
       <UserDrawer
         open
         mode="view"
+        initialTab={initialTab}
         recordId={recordId}
         canUpdate
         onClose={vi.fn()}
@@ -95,5 +99,36 @@ describe("UserDrawer: tab Lịch sử", () => {
     renderDrawer(null);
     await waitFor(() => expect(screen.queryByText("Lịch sử")).toBeNull());
     expect(api.timeline).not.toHaveBeenCalled();
+  });
+
+  it("tab Bảo mật yêu cầu bật edit mode mới được tạo/đặt lại mật khẩu", async () => {
+    api.resetPassword.mockResolvedValueOnce(undefined);
+    renderDrawer("u1", "security");
+
+    // View mode: không có nút Tạo ngẫu nhiên / Đặt lại mật khẩu
+    expect(await screen.findByText("••••••••")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Tạo ngẫu nhiên" })).toBeNull();
+
+    // Bật edit mode bằng nút Chỉnh sửa
+    fireEvent.click(screen.getByText("Chỉnh sửa"));
+
+    const submitBtn = await screen.findByRole("button", {
+      name: "Đặt lại mật khẩu",
+    });
+    expect(submitBtn).toBeDisabled();
+
+    const generateBtn = await screen.findByRole("button", {
+      name: "Tạo ngẫu nhiên",
+    });
+    fireEvent.click(generateBtn);
+    expect(submitBtn).not.toBeDisabled();
+
+    fireEvent.click(submitBtn);
+    await waitFor(() =>
+      expect(api.resetPassword).toHaveBeenCalledWith(
+        "u1",
+        expect.stringMatching(/^\S{12}$/),
+      ),
+    );
   });
 });

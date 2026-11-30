@@ -8,17 +8,16 @@ import { useV2TablePreferencesStore } from "@/v2/shared/preferences/useV2TablePr
 import { applyV2SystemView } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import type { UserModuleConfig } from "../users.config.type";
-import {
-  useResetUserPasswordMutation,
-  useToggleUserStatusMutation,
-} from "../api/mutations/useUserMutations";
+import { useToggleUserStatusMutation } from "../api/mutations/useUserMutations";
 import { buildUserColumns } from "../components/organisms/user-table";
+import type { UserDrawerTabKey } from "../drawers/UserDrawer.type";
 import type { UserRecord } from "../domain/user";
 import { buildUserRowActions } from "./userRowActions";
 
 export interface UserDrawerTarget {
   id: string | null;
   mode: "view" | "edit";
+  initialTab?: UserDrawerTabKey;
 }
 
 /**
@@ -38,7 +37,6 @@ export function useUserListController(config: UserModuleConfig) {
   const [statusTarget, setStatusTarget] = React.useState<UserRecord | null>(
     null,
   );
-  const [resetTarget, setResetTarget] = React.useState<UserRecord | null>(null);
   const [view, setView] = React.useState(
     () =>
       useV2TablePreferencesStore.getState().tables[tableId]?.views?.activeKey ??
@@ -68,7 +66,8 @@ export function useUserListController(config: UserModuleConfig) {
   );
 
   const open = React.useCallback(
-    (id: string | null, mode: "view" | "edit") => setDrawer({ id, mode }),
+    (id: string | null, mode: "view" | "edit", initialTab?: UserDrawerTabKey) =>
+      setDrawer({ id, mode, initialTab }),
     [],
   );
 
@@ -112,7 +111,7 @@ export function useUserListController(config: UserModuleConfig) {
         canImpersonate,
         onOpen: open,
         onToggleStatus: setStatusTarget,
-        onResetPassword: setResetTarget,
+        onResetPassword: (target) => open(target.id, "edit", "security"),
         onImpersonate: setImpersonateTarget,
       }),
     [canImpersonate, canManage, open, t],
@@ -121,11 +120,6 @@ export function useUserListController(config: UserModuleConfig) {
   const toggleStatus = useToggleUserStatusMutation(
     t,
     () => setStatusTarget(null),
-    { api, keys },
-  );
-  const resetPassword = useResetUserPasswordMutation(
-    t,
-    () => setResetTarget(null),
     { api, keys },
   );
 
@@ -155,9 +149,6 @@ export function useUserListController(config: UserModuleConfig) {
     statusTarget,
     setStatusTarget,
     toggleStatus,
-    resetTarget,
-    setResetTarget,
-    resetPassword,
     impersonateTarget,
     setImpersonateTarget,
     impersonating,
