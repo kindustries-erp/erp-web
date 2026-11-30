@@ -4,11 +4,7 @@ import { PageKey, TabInstance } from "@/shared/types";
 import { pageToPath } from "@/shared/utils/pageUrl";
 import { updateUserPreferencesApi } from "@/core/api/appConfigApi";
 import { AppState, AppTheme, AppThemeEnum } from "./types";
-import {
-  applyDocumentTheme,
-  isSystemDarkMode,
-  registerThemeChangeCallback,
-} from "./themeHelper";
+import { applyDocumentTheme, registerThemeChangeCallback } from "./themeHelper";
 import { STATIC_TABS, SECTION_ROOTS, DUPLICATABLE_PAGES } from "./constants";
 import {
   getPathWithPreservedSearch,
@@ -30,9 +26,7 @@ export const useAppStore = create<AppState>()(
       forbidden: false,
       sidebarCollapsed: false,
       mobileSidebarOpen: false,
-      appTheme: isSystemDarkMode()
-        ? AppThemeEnum.CLASSIC_DARK
-        : AppThemeEnum.CLASSIC_LIGHT,
+      appTheme: AppThemeEnum.SYSTEM,
       locale: "vi",
       isLoggedIn: false,
       companyProfileOpen: false,
@@ -544,8 +538,11 @@ export const useAppStore = create<AppState>()(
         }
       },
 
-      login: () => set({ isLoggedIn: true }),
-      logout: () =>
+      login: () => {
+        set({ isLoggedIn: true });
+        applyDocumentTheme(get().appTheme);
+      },
+      logout: () => {
         set({
           isLoggedIn: false,
           currentPage: "dashboard",
@@ -557,7 +554,9 @@ export const useAppStore = create<AppState>()(
               instanceIndex: 1,
             },
           ],
-        }),
+        });
+        applyDocumentTheme(AppThemeEnum.SYSTEM);
+      },
     }),
     {
       name: "erp-app",
@@ -578,17 +577,13 @@ export const useAppStore = create<AppState>()(
             persistedTheme === "orcaq" ||
             !persistedTheme
           ) {
-            state.appTheme = isSystemDarkMode()
-              ? AppThemeEnum.CLASSIC_DARK
-              : AppThemeEnum.CLASSIC_LIGHT;
+            state.appTheme = AppThemeEnum.SYSTEM;
           }
-          applyDocumentTheme(state.appTheme);
-        } else {
           applyDocumentTheme(
-            isSystemDarkMode()
-              ? AppThemeEnum.CLASSIC_DARK
-              : AppThemeEnum.CLASSIC_LIGHT,
+            state.isLoggedIn ? state.appTheme : AppThemeEnum.SYSTEM,
           );
+        } else {
+          applyDocumentTheme(AppThemeEnum.SYSTEM);
         }
       },
     },
