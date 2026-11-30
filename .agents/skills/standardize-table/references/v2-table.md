@@ -20,7 +20,7 @@ src/v2/shared/
     ├── molecules/
     │   ├── v2-table-pagination/          Kiểu V1: "Hiển thị [n▾] hàng/trang", a–b / total, ‹ 1 … 5 … N ›
     │   ├── v2-column-toggle/             Ẩn/hiện, kéo thả (@dnd-kit, có bàn phím), Khôi phục
-    │   ├── v2-column-header-filter/      Trigger + popup kiểu V1; .options (thuần), .operator, .date-slot, .panel, .hook
+    │   ├── v2-column-header-filter/      Trigger + popup kiểu V1; .options (thuần), .operator, .date-slot, .sort, .panel, .hook
     │   ├── v2-table-row-actions/         Hover pill + menu chuột phải + V2RowActionList dùng chung
     │   ├── v2-table-text/                V2TableText (text link `onTextClick`, copy, tooltip, detail/drawer; icon đặt sau text)
     │   ├── v2-tab-panel/                 V2TabPanel (lazy + keepAlive), V2PageTabs.context, useV2ToolbarPortal (slot header)
@@ -146,11 +146,11 @@ const columns = useMemo<V2Column<Order>[]>(() => [
 - Mặc định page size theo `innerHeight` (< 900 → 20, ≥ 900 → 50).
 
 **Filter header (khớp `TableColumnHeaderFilter` V1):**
-- Trigger: nhãn + icon `ListFilter` ẩn đến khi hover; active: màu primary + chấm ping; sort hiện `ArrowDownAZ`/`ArrowUpAZ`; mở popup thì `bg-muted`.
-- Popup kính mờ `blur(24px) saturate(200%)`, `rounded-xl`, w-64 (w-72 cho cột ngày). Thứ tự: Sắp xếp (bấm là áp dụng và đóng) → Tìm kiếm → Danh sách chọn (`max-h-48`, infinite scroll theo `next`) → "Bộ lọc nâng cao" (toán tử) → footer `Xóa bộ lọc` / `Áp dụng`.
+- Trigger: nhãn + icon `ListFilter` ẩn đến khi hover; active: màu primary + chấm ping; sort hiện icon theo `valueType` (`ArrowDownAZ`/`ArrowUpAZ` chữ, `ArrowDown01`/`ArrowUp10` số, `ArrowUpNarrowWide`/`ArrowDownWideNarrow` ngày); mở popup thì `bg-muted`.
+- Popup kính mờ `blur(24px) saturate(200%)`, `rounded-xl`, w-64 (w-72 cho cột ngày). Thứ tự: Sắp xếp (`V2ColumnHeaderSortBar`: segmented `divide-x` 1 lớp viền `border-border`, nhãn/icon theo `valueType`, nút `X` bỏ sắp xếp cao `h-8` bằng cụm sort, bấm là áp dụng và đóng) → Tìm kiếm → Danh sách chọn (`max-h-48`, infinite scroll theo `next`) → "Bộ lọc nâng cao" (toán tử) → footer `Xóa bộ lọc` / `Áp dụng`.
 - **Mô hình chờ**: tick option, toán tử và ô tìm kiếm chỉ commit khi bấm Áp dụng hoặc Enter; đóng popup không Áp dụng thì bỏ thay đổi (panel chỉ mount khi mở nên tự khởi tạo lại). Áp dụng chỉ phát các giá trị thực sự đổi. Ô tìm kiếm chỉ thu hẹp danh sách options (debounce 300ms); `columnSearch` (lọc dòng) commit khi Áp dụng.
 - "(Chọn tất cả đang hiển thị)" khi chưa gõ; "(Chọn tất cả kết quả tìm kiếm)" khi có từ khóa, lưu `["__ALL_MATCHING__", keyword]` và tự đồng bộ keyword mới (keyword rỗng thì bỏ chọn). `__BLANK__` hiển thị `(Trống)`. Không để lộ `:::`.
-- Cột ngày: chỉ sắp xếp + khoảng ngày (preset + từ/đến), áp dụng ngay, không footer.
+- Cột ngày: chỉ sắp xếp + khoảng ngày (nhóm "Chọn nhanh" lưới `2×3` gồm `Hôm nay`, `Hôm qua`, `7 ngày qua`, `30 ngày qua`, `Tháng này`, `Tháng trước` có highlight active preset + từ/đến + nút `Xóa bộ lọc` inline), áp dụng ngay, không footer.
 - Hỗ trợ `"..."` (khớp chính xác) và `;` (OR) trong tìm kiếm.
 
 **Dữ liệu và trạng thái:**
