@@ -29,7 +29,7 @@ import { useV2AdaptedNavSections } from "./adapters/useV2AdaptedNavSections";
 import { useV2AdaptedTabs } from "./adapters/useV2AdaptedTabs";
 import { useEnsureValidCurrentBranch } from "./hooks/useEnsureValidCurrentBranch";
 import { useFaviconEffect } from "./hooks/useFaviconEffect";
-import { V2UserProfileDrawer } from "@/v2/modules/auth";
+import { V2UserProfileDrawer, V2UserSettingsDrawer } from "@/v2/modules/auth";
 import { useQuery } from "@tanstack/react-query";
 import {
   notificationsApi,
@@ -66,6 +66,7 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
 
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [userProfileOpen, setUserProfileOpen] = useState(false);
+  const [userSettingsOpen, setUserSettingsOpen] = useState(false);
 
   const { data: inboxData } = useQuery({
     queryKey: ["notifications", "inbox"],
@@ -151,7 +152,10 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
 
   const userMenuNode = useCallback(
     ({ collapsed = false }: { collapsed?: boolean } = {}) => (
-      <V2UserMenu onOpenProfile={() => setUserProfileOpen(true)}>
+      <V2UserMenu
+        onOpenProfile={() => setUserProfileOpen(true)}
+        onOpenSettings={() => setUserSettingsOpen(true)}
+      >
         <div
           className={cn(
             "flex items-center gap-2 px-1 py-[7px] rounded-lg hover:bg-accent/50 cursor-pointer transition-colors",
@@ -253,6 +257,11 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
       <V2UserProfileDrawer
         open={userProfileOpen}
         onClose={() => setUserProfileOpen(false)}
+      />
+
+      <V2UserSettingsDrawer
+        open={userSettingsOpen}
+        onClose={() => setUserSettingsOpen(false)}
       />
     </>
   );

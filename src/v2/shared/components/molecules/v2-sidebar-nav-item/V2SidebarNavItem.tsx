@@ -31,7 +31,7 @@ export const V2SidebarNavItem: React.FC<V2SidebarNavItemProps> = ({
         }
       }}
       className={cn(
-        "group flex min-h-[34px] items-center gap-2 mx-2 px-2 py-[7px] rounded-md cursor-pointer whitespace-nowrap overflow-hidden text-[12px] font-medium transition-colors select-none",
+        "group flex min-h-[34px] items-center gap-2 mx-2 px-2 py-[7px] rounded-md cursor-pointer whitespace-nowrap overflow-hidden text-sm font-medium transition-colors select-none",
         "text-muted-fg opacity-85 hover:opacity-100 hover:bg-[color:var(--sidebar-hover-bg,rgba(0,0,0,0.04))] hover:text-[color:var(--sidebar-hover-fg,var(--foreground))]",
         isActive &&
           "!text-[color:var(--sidebar-active-fg,var(--foreground))] font-semibold opacity-100 bg-[color:var(--sidebar-active-bg,rgba(0,0,0,0.06))] shadow-xs",
@@ -49,7 +49,7 @@ export const V2SidebarNavItem: React.FC<V2SidebarNavItemProps> = ({
           as="span"
           variant="body-sm"
           truncate
-          className="nav-label flex-1 text-left text-[12px] text-inherit font-inherit"
+          className="nav-label flex-1 text-left text-sm text-inherit font-inherit"
         >
           {label}
         </V2Text>
@@ -58,7 +58,7 @@ export const V2SidebarNavItem: React.FC<V2SidebarNavItemProps> = ({
       {!isCollapsed && typeof badgeCount === "number" && badgeCount > 0 && (
         <Badge
           variant="secondary"
-          className="ml-auto h-4 px-1 text-[9px] font-semibold"
+          className="ml-auto h-4 px-1 text-3xs font-semibold"
         >
           {badgeCount > 99 ? "99+" : badgeCount}
         </Badge>

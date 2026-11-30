@@ -89,21 +89,25 @@ export const V2UserMenuDesktop: React.FC<V2UserMenuProps> = ({
         )}
 
         {onOpenSettings && (
-          <V2Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            onClick={() => {
-              setOpen(false);
-              onOpenSettings();
-            }}
-            className="w-full h-auto justify-start gap-2.5 px-2.5 py-2 text-xs text-foreground/80 hover:bg-accent/60 hover:text-foreground rounded-lg font-normal"
-          >
-            <V2Icon icon={Settings} size={14} className="opacity-75" />
-            <V2Text as="span" variant="caption" className="text-inherit">
-              {t("nav.bottom.settings")}
-            </V2Text>
-          </V2Button>
+          <>
+            <V2Divider orientation="horizontal" className="my-1" />
+            <V2Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              data-testid="v2-user-menu-settings-trigger"
+              onClick={() => {
+                setOpen(false);
+                onOpenSettings();
+              }}
+              className="w-full h-auto justify-start gap-2.5 px-2.5 py-2 text-xs text-foreground/80 hover:bg-accent/60 hover:text-foreground rounded-lg font-normal"
+            >
+              <V2Icon icon={Settings} size={14} className="opacity-75" />
+              <V2Text as="span" variant="caption" className="text-inherit">
+                {t("nav.bottom.settings")}
+              </V2Text>
+            </V2Button>
+          </>
         )}
 
         <V2Divider orientation="horizontal" className="my-1" />
@@ -128,12 +132,12 @@ export const V2UserMenuDesktop: React.FC<V2UserMenuProps> = ({
               {t("nav.bottom.themeStyle")}
             </V2Text>
           </span>
-          <span className="flex items-center gap-1 text-[10px] text-muted-fg">
+          <span className="flex items-center gap-1 text-2xs text-muted-fg">
             <V2Text
               as="span"
               variant="caption"
               color="muted"
-              className="text-[10px]"
+              className="text-2xs"
             >
               {t(curThemeLabel)}
             </V2Text>
@@ -159,12 +163,12 @@ export const V2UserMenuDesktop: React.FC<V2UserMenuProps> = ({
               {t("nav.bottom.languageLabel")}
             </V2Text>
           </span>
-          <span className="flex items-center gap-1 text-[10px] text-muted-fg">
+          <span className="flex items-center gap-1 text-2xs text-muted-fg">
             <V2Text
               as="span"
               variant="caption"
               color="muted"
-              className="text-[10px]"
+              className="text-2xs"
             >
               {curLangLabel}
             </V2Text>
@@ -194,14 +198,14 @@ export const V2UserMenuDesktop: React.FC<V2UserMenuProps> = ({
             setOpen(false);
             onOpenChangelog?.();
           }}
-          className="w-full h-auto mt-2 py-1 px-2 rounded-md hover:bg-accent/50 justify-center gap-1.5 text-[9px] font-semibold text-muted-fg hover:text-primary tracking-wider uppercase"
+          className="w-full h-auto mt-2 py-1 px-2 rounded-md hover:bg-accent/50 justify-center gap-1.5 text-3xs font-semibold text-muted-fg hover:text-primary tracking-wider uppercase"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
           <V2Text
             as="span"
             variant="caption"
             truncate
-            className="text-[9px] font-semibold text-inherit"
+            className="text-3xs font-semibold text-inherit"
           >
             {getBuildVersionLabel()}
           </V2Text>

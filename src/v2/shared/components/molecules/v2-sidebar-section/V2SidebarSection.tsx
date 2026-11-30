@@ -43,19 +43,19 @@ export const V2SidebarSection: React.FC<V2SidebarSectionProps> = ({
               handleToggle();
             }
           }}
-          className="sidebar-label-el flex cursor-pointer items-center justify-between px-4 pt-2 pb-1 text-[11px] font-semibold text-sidebar-label uppercase tracking-[0.08em] select-none hover:text-[color:var(--sidebar-hover-fg,var(--foreground))] transition-colors"
+          className="sidebar-label-el flex cursor-pointer items-center justify-between px-4 pt-2 pb-1 text-caption font-semibold text-sidebar-label uppercase tracking-[0.08em] select-none hover:text-[color:var(--sidebar-hover-fg,var(--foreground))] transition-colors"
         >
           <V2Text
             as="span"
             variant="label"
             truncate
-            className="text-inherit uppercase tracking-[0.08em] font-semibold text-[11px]"
+            className="text-inherit uppercase tracking-[0.08em] font-semibold text-caption"
           >
             {label}
           </V2Text>
           <span
             className={cn(
-              "nav-arrow-el ml-auto text-[10px] opacity-70 flex-shrink-0 transition-transform duration-200",
+              "nav-arrow-el ml-auto text-2xs opacity-70 flex-shrink-0 transition-transform duration-200",
               isExpanded && "rotate-90",
             )}
           >

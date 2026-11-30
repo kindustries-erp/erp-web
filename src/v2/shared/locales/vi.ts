@@ -411,6 +411,71 @@ export const v2Vi = {
       stopButton: "Quay lại tài khoản gốc",
       unknownUser: "Người dùng",
     },
+    loadingVariants: {
+      "supercar-road": "Siêu xe thể thao",
+      "tail-spin": "Vòng xoay mượt",
+      "three-dots": "Ba chấm nhảy",
+      "pulse-bars": "Thanh sóng âm",
+      rings: "Vòng sóng lan tỏa",
+      orbit: "Quỹ đạo vệ tinh",
+      grid: "Ma trận công nghệ",
+    },
+    userSettings: {
+      title: "Cài đặt hệ thống cá nhân",
+      subtitle: "Tùy chỉnh cỡ chữ và hiệu ứng tải toàn ứng dụng",
+      resetDefault: "Khôi phục mặc định",
+      close: "Đóng",
+      fontSize: {
+        sectionTitle: "Cỡ chữ toàn ứng dụng",
+        description:
+          "Điều chỉnh kích thước chữ hiển thị đồng bộ trên toàn bộ giao diện.",
+        previewTitle: "Xem trước hiển thị",
+        previewHeading: "Tiêu đề mẫu phiếu dịch vụ",
+        previewBody:
+          "Văn bản nội dung chuẩn giúp kiểm tra độ rõ nét khi đọc dữ liệu.",
+        previewCaption: "Chú thích phụ • 1.250.000 đ",
+        presets: {
+          xs: {
+            label: "Rất nhỏ (11px)",
+            desc: "Tối ưu mật độ hiển thị cao nhất",
+          },
+          sm: {
+            label: "Nhỏ (12px)",
+            desc: "Hiển thị gọn, tối đa mật độ dữ liệu bảng",
+          },
+          md: {
+            label: "Mặc định (13px)",
+            desc: "Kích thước chuẩn cân đối của hệ thống",
+          },
+          lg: {
+            label: "Lớn (14px)",
+            desc: "Chữ rõ nét hơn cho màn hình độ phân giải cao",
+          },
+          xl: {
+            label: "Rất lớn (15px)",
+            desc: "Tăng khả năng đọc tối đa trên toàn ứng dụng",
+          },
+        },
+      },
+      loadingState: {
+        sectionTitle: "Trạng thái tải toàn ứng dụng",
+        variantLabel: "Hiệu ứng tải trang & ngăn kéo",
+        variantHint:
+          "Áp dụng cho màn hình chờ chuyển trang và trạng thái tải dữ liệu trong drawer.",
+        previewLabel: "Đang tải dữ liệu mẫu...",
+        topProgressTitle: "Thanh tiến trình trên đỉnh",
+        topProgressDesc:
+          "Hiển thị dải tiến trình mảnh ở cạnh trên cùng khi hệ thống đang xử lý tác vụ nền.",
+        testTopProgress: "Chạy thử 2 giây",
+        topProgressEnabledBadge: "Thanh tiến trình đang bật",
+        topProgressDisabledBadge: "Thanh tiến trình đang tắt",
+      },
+      preview: {
+        sectionTitle: "Xem trước trực tiếp",
+        sidebarSampleTitle: "Menu điều hướng mẫu",
+        sidebarSampleItem: "Tiến độ xưởng",
+      },
+    },
   },
 };
 

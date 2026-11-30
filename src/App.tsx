@@ -8,6 +8,7 @@ import { SerialGenerationProgress } from "@/shared/components/SerialGenerationPr
 import { useSerialGenerationProgress } from "@/modules/goods-receipts-core/hooks/useSerialGenerationProgress";
 import { V2Toaster } from "@/v2/shared/components";
 import { V2PageFallback } from "@/v2/shared/components/atoms/v2-loading";
+import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
 import { TopProgressBar } from "@/shared/components/TopProgressBar";
 import { AppContextMenu } from "@/shared/components/ContextMenu";
 import { DocumentDependencyModal } from "@/core/components/DocumentDependencyModal";
@@ -488,7 +489,12 @@ function scheduleOnIdle(task: () => void) {
   return () => globalThis.clearTimeout(timer);
 }
 
-const PAGE_FALLBACK = <V2PageFallback />;
+function AppPageFallback() {
+  const loadingVariant = useV2UiSettingsStore((s) => s.loadingVariant);
+  return <V2PageFallback variant={loadingVariant} />;
+}
+
+const PAGE_FALLBACK = <AppPageFallback />;
 
 export default function App() {
   const { currentPage, currentInstanceId, isLoggedIn, syncFromUrl, openTabs } =

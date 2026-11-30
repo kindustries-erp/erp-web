@@ -43,7 +43,7 @@ export const V2UserMenuProfileHeader: React.FC<
           variant="caption"
           color="muted"
           truncate
-          className={nameVariant === "caption" ? "text-[10px]" : undefined}
+          className={nameVariant === "caption" ? "text-2xs" : undefined}
         >
           {email}
         </V2Text>

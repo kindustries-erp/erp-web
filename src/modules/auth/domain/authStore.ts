@@ -18,6 +18,7 @@ import {
 import { type AppTheme, useAppStore } from "@/core/config/appStore";
 import { useUIStore } from "@/core/config/uiStore";
 import { useUserPreferencesStore } from "@/shared/hooks/useUserPreferences";
+import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
 
 // ── Compat types — giữ đủ shape để component cũ không TS-error ───────────────
 
@@ -113,6 +114,9 @@ function applyUserPreferences(prefs?: UserPreferencesPayload) {
   }
   if (prefs.tableConfigs) {
     useUserPreferencesStore.getState().hydrateFromServer(prefs.tableConfigs);
+  }
+  if (prefs.uiConfigs) {
+    useV2UiSettingsStore.getState().applyServerUiConfigs(prefs.uiConfigs);
   }
 }
 

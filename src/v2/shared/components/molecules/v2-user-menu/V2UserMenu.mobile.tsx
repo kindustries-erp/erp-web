@@ -112,24 +112,28 @@ export const V2UserMenuMobile: React.FC<V2UserMenuProps> = ({
 
         <div className="p-3 flex flex-col gap-1">
           {onOpenSettings && (
-            <V2Button
-              type="button"
-              variant="ghost"
-              onClick={() => {
-                setOpen(false);
-                onOpenSettings();
-              }}
-              className="w-full h-auto justify-start gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-accent/70 dark:hover:bg-white/[0.06] rounded-xl"
-            >
-              <V2Icon
-                icon={Settings}
-                size={18}
-                className="text-muted-fg shrink-0"
-              />
-              <V2Text as="span" variant="body-sm" className="text-inherit">
-                {t("nav.bottom.settings")}
-              </V2Text>
-            </V2Button>
+            <>
+              <V2Divider orientation="horizontal" className="my-1 opacity-50" />
+              <V2Button
+                type="button"
+                variant="ghost"
+                data-testid="v2-user-menu-settings-trigger"
+                onClick={() => {
+                  setOpen(false);
+                  onOpenSettings();
+                }}
+                className="w-full h-auto justify-start gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-accent/70 dark:hover:bg-white/[0.06] rounded-xl"
+              >
+                <V2Icon
+                  icon={Settings}
+                  size={18}
+                  className="text-muted-fg shrink-0"
+                />
+                <V2Text as="span" variant="body-sm" className="text-inherit">
+                  {t("nav.bottom.settings")}
+                </V2Text>
+              </V2Button>
+            </>
           )}
 
           <V2Divider orientation="horizontal" className="my-1 opacity-50" />
@@ -216,13 +220,13 @@ export const V2UserMenuMobile: React.FC<V2UserMenuProps> = ({
             </V2Text>
           </V2Button>
 
-          <div className="mt-3 mb-2 flex items-center justify-center gap-1.5 text-[10px] text-muted-fg">
+          <div className="mt-3 mb-2 flex items-center justify-center gap-1.5 text-2xs text-muted-fg">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
             <V2Text
               as="span"
               variant="caption"
               color="muted"
-              className="font-mono text-[10px]"
+              className="font-mono text-2xs"
             >
               {getBuildVersionLabel()}
             </V2Text>

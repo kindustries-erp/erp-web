@@ -120,7 +120,7 @@ export const V2UserMenuDesktopSubPanel: React.FC<{
         variant="caption"
         color="muted"
         weight="medium"
-        className="px-2.5 py-1.5 text-[10px] uppercase tracking-wide"
+        className="px-2.5 py-1.5 text-2xs uppercase tracking-wide"
       >
         {subMenu === "appearance"
           ? t("nav.bottom.themeStyle")

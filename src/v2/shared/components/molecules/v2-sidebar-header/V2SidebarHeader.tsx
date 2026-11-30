@@ -77,7 +77,7 @@ export const V2SidebarHeader: React.FC<V2SidebarHeaderProps> = ({
                 variant="body"
                 weight="semibold"
                 truncate={2}
-                className="text-[13px] leading-[1.2] text-foreground font-semibold"
+                className="text-base leading-[1.2] text-foreground font-semibold"
               >
                 {displayAppName}
               </V2Text>

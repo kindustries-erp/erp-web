@@ -1,8 +1,10 @@
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
+import { getV2UserPreferences } from "@/v2/shared/api/userPreferencesApi";
 import {
   useV2LocaleStore,
   V2_USER_PREFERENCES_PATH,
 } from "@/v2/shared/stores/useV2LocaleStore";
+import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
 import { useV2TablePreferencesStore } from "./useV2TablePreferencesStore";
 import type {
   V2TablePreferenceEntry,
@@ -44,9 +46,10 @@ export async function loadV2ServerPreferences(): Promise<void> {
       v2TablePreferenceListPath(prefix),
     ),
   );
-  const [v1Tables, user, ...v2Tables] = await Promise.allSettled([
+  const [v1Tables, user, uiPrefs, ...v2Tables] = await Promise.allSettled([
     v2HttpClient.get<TablePreferencesResponse>(V2_TABLE_PREFERENCES_PATH),
     v2HttpClient.get<UserPreferencesResponse>(V2_USER_PREFERENCES_PATH),
+    getV2UserPreferences(),
     ...v2Requests,
   ]);
 
@@ -71,5 +74,11 @@ export async function loadV2ServerPreferences(): Promise<void> {
     useV2LocaleStore
       .getState()
       .applyServerLanguage(user.value.data?.data?.language);
+  }
+
+  if (uiPrefs.status === "fulfilled") {
+    useV2UiSettingsStore
+      .getState()
+      .applyServerUiConfigs(uiPrefs.value.uiConfigs);
   }
 }

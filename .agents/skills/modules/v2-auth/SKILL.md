@@ -30,7 +30,8 @@ src/v2/modules/auth/
 │   │   ├── v2-auth-input-fields/   # Email + Password inputs kèm nút toggle hiện/ẩn mật khẩu
 │   │   └── v2-dev-quick-fill/      # Nút điền nhanh admin dev (chỉ hiển thị trên localhost)
 │   └── organisms/
-│       └── v2-login-card/          # Card đăng nhập trung tâm bg-surface + shadow-lg match theme
+│       ├── v2-login-card/          # Card đăng nhập trung tâm bg-surface + shadow-lg match theme
+│       └── v2-user-settings-drawer/# Drawer Cài đặt toàn app (1-column, FontSizeSettingsSection + LoadingStateSettingsSection)
 ├── pages/
 │   └── login/
 │       ├── V2LoginPage.tsx         # Switcher < 15 LoC dùng useViewport()

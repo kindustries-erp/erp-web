@@ -411,5 +411,70 @@ export const v2En: V2Dictionary = {
       stopButton: "Return to your account",
       unknownUser: "User",
     },
+    loadingVariants: {
+      "supercar-road": "Supercar Road",
+      "tail-spin": "Smooth Tail Spin",
+      "three-dots": "Bouncing Dots",
+      "pulse-bars": "Pulse Wave Bars",
+      rings: "Ripple Rings",
+      orbit: "Satellite Orbit",
+      grid: "Tech Matrix",
+    },
+    userSettings: {
+      title: "Personal App Settings",
+      subtitle: "Customize global font size and loading indicators",
+      resetDefault: "Reset to default",
+      close: "Close",
+      fontSize: {
+        sectionTitle: "Global Font Size",
+        description:
+          "Adjust typography scale consistently across the entire application.",
+        previewTitle: "Live preview",
+        previewHeading: "Sample service order heading",
+        previewBody:
+          "Standard body text to verify readability across tables and drawers.",
+        previewCaption: "Secondary caption • 1,250,000 VND",
+        presets: {
+          xs: {
+            label: "Extra Small (11px)",
+            desc: "Maximum display density",
+          },
+          sm: {
+            label: "Small (12px)",
+            desc: "Compact view, maximizes table data density",
+          },
+          md: {
+            label: "Default (13px)",
+            desc: "Balanced standard system typography",
+          },
+          lg: {
+            label: "Large (14px)",
+            desc: "Clearer text for high-resolution displays",
+          },
+          xl: {
+            label: "Extra Large (15px)",
+            desc: "Maximum readability across the application",
+          },
+        },
+      },
+      loadingState: {
+        sectionTitle: "Global Loading State",
+        variantLabel: "Page & drawer loading animation",
+        variantHint:
+          "Applies to route page fallbacks and drawer loading states.",
+        previewLabel: "Loading sample data...",
+        topProgressTitle: "Top progress bar",
+        topProgressDesc:
+          "Show a slim progress indicator at the top edge during global operations.",
+        testTopProgress: "Preview 2s",
+        topProgressEnabledBadge: "Top progress bar enabled",
+        topProgressDisabledBadge: "Top progress bar disabled",
+      },
+      preview: {
+        sectionTitle: "Live Preview",
+        sidebarSampleTitle: "Sample sidebar menu",
+        sidebarSampleItem: "Workshop Progress",
+      },
+    },
   },
 };

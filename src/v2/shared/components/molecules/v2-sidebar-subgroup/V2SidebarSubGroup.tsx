@@ -58,7 +58,7 @@ export const V2SidebarSubGroup: React.FC<V2SidebarSubGroupProps> = ({
               data-testid={`v2-sidebar-subgroup-trigger-${item.id}`}
               aria-label={item.label}
               className={cn(
-                "group flex min-h-[34px] items-center gap-2 mx-2 px-2 py-[7px] rounded-md cursor-pointer whitespace-nowrap overflow-hidden text-[12px] font-medium transition-colors select-none outline-none",
+                "group flex min-h-[34px] items-center gap-2 mx-2 px-2 py-[7px] rounded-md cursor-pointer whitespace-nowrap overflow-hidden text-sm font-medium transition-colors select-none outline-none",
                 "text-muted-fg opacity-85 hover:opacity-100 hover:bg-[color:var(--sidebar-hover-bg,rgba(0,0,0,0.04))] hover:text-[color:var(--sidebar-hover-fg,var(--foreground))]",
                 "data-[state=open]:bg-[color:var(--sidebar-hover-bg,rgba(255,255,255,0.06))] data-[state=open]:text-[color:var(--sidebar-hover-fg,var(--foreground))] data-[state=open]:opacity-100",
                 hasActiveChild &&
@@ -71,12 +71,12 @@ export const V2SidebarSubGroup: React.FC<V2SidebarSubGroupProps> = ({
                 as="span"
                 variant="body-sm"
                 truncate
-                className="nav-label flex-1 text-left text-[12px] text-inherit font-inherit"
+                className="nav-label flex-1 text-left text-sm text-inherit font-inherit"
               >
                 {item.label}
               </V2Text>
 
-              <span className="nav-arrow-el ml-auto text-[10px] opacity-60 flex-shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-90 group-data-[state=open]:opacity-100">
+              <span className="nav-arrow-el ml-auto text-2xs opacity-60 flex-shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-90 group-data-[state=open]:opacity-100">
                 <V2Icon icon={ChevronRight} size={13} strokeWidth={2} />
               </span>
             </div>
@@ -98,7 +98,7 @@ export const V2SidebarSubGroup: React.FC<V2SidebarSubGroupProps> = ({
             <V2Text
               as="span"
               variant="label"
-              className="text-[10.5px] font-semibold text-sidebar-label dark:text-zinc-400 uppercase tracking-[0.08em]"
+              className="text-2xs font-semibold text-sidebar-label dark:text-zinc-400 uppercase tracking-[0.08em]"
             >
               {item.label}
             </V2Text>
@@ -112,7 +112,7 @@ export const V2SidebarSubGroup: React.FC<V2SidebarSubGroupProps> = ({
                   data-testid={`v2-subgroup-item-${child.id}`}
                   onClick={() => onNavigate?.(child)}
                   className={cn(
-                    "group flex min-h-[32px] items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer whitespace-nowrap overflow-hidden text-[12px] font-medium transition-colors select-none outline-none",
+                    "group flex min-h-[32px] items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer whitespace-nowrap overflow-hidden text-sm font-medium transition-colors select-none outline-none",
                     "text-muted-fg dark:text-zinc-400 opacity-80 hover:opacity-100",
                     "hover:bg-[color:var(--sidebar-hover-bg,rgba(0,0,0,0.04))] hover:text-[color:var(--sidebar-hover-fg,var(--foreground))] dark:hover:text-[color:var(--sidebar-hover-fg,var(--foreground))] dark:hover:bg-[color:var(--sidebar-hover-bg,rgba(255,255,255,0.06))]",
                     isChildActive &&
@@ -135,7 +135,7 @@ export const V2SidebarSubGroup: React.FC<V2SidebarSubGroupProps> = ({
                     as="span"
                     variant="body-sm"
                     truncate
-                    className="nav-label flex-1 text-left text-[12px] text-inherit font-inherit"
+                    className="nav-label flex-1 text-left text-sm text-inherit font-inherit"
                   >
                     {child.label}
                   </V2Text>
@@ -143,7 +143,7 @@ export const V2SidebarSubGroup: React.FC<V2SidebarSubGroupProps> = ({
                     child.badgeCount > 0 && (
                       <Badge
                         variant="secondary"
-                        className="ml-auto h-4 px-1 text-[9px] font-semibold"
+                        className="ml-auto h-4 px-1 text-3xs font-semibold"
                       >
                         {child.badgeCount > 99 ? "99+" : child.badgeCount}
                       </Badge>
