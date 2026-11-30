@@ -52,6 +52,7 @@ export const garageCasesLocale: V2ModuleLocale = {
         vat: "Thuế VAT",
         customerPay: "Khách hàng trả",
         insurerPay: "Bảo hiểm trả",
+        unassignedCommission: "HH chung chưa phân bên",
         totalReceivable: "Tổng phải thu",
         commissionTitle: "Hoa hồng ghi trên báo giá",
         assessor: "Giám định viên",
@@ -65,6 +66,9 @@ export const garageCasesLocale: V2ModuleLocale = {
         parts: "Phụ tùng kho (1541)",
         outsource: "Mua ngoài, dịch vụ (1542)",
         commission: "Hoa hồng (1543)",
+        assessorCommission: "HH giám định viên (1543)",
+        brokerCommission: "HH môi giới (1543)",
+        generalCommission: "HH chung (chưa vào phải trả)",
         other: "Khác",
         unreconciled: "Chênh lệch so với sổ",
         total: "Tổng chi phí",
@@ -139,6 +143,14 @@ export const garageCasesLocale: V2ModuleLocale = {
       COST_MISSING: {
         label: "Thiếu chi phí hàng",
         hint: "Phiếu có hàng nhưng chưa có chi phí hàng, cần kiểm tra lại lãi.",
+      },
+      COMMISSION_DUPLICATE: {
+        label: "Nghi trùng hoa hồng",
+        hint: "HH chung bằng đúng HH giám định viên hoặc môi giới, có thể một khoản bị nhập hai lần.",
+      },
+      COMMISSION_LEDGER_MISMATCH: {
+        label: "Lệch hoa hồng trên sổ",
+        hint: "TK 1543 khác tổng HH giám định viên và môi giới trên phiếu.",
       },
       SUSPECT_DUPLICATE_RECEIPT: {
         label: "Nghi thu trùng",
@@ -233,6 +245,8 @@ export const garageCasesLocale: V2ModuleLocale = {
       outstandingAmount: "Còn phải thu",
       costProgress: "Tổng phải trả",
       remainingPayable: "Còn phải trả",
+      supplierExcessNote: "Chi vượt NCC {{amount}}",
+      unassignedCommissionNote: "HH chung chưa phân bên {{amount}}",
     },
     cells: {
       copyPlate: "Sao chép biển số",
@@ -510,6 +524,7 @@ export const garageCasesLocale: V2ModuleLocale = {
         vat: "VAT",
         customerPay: "Paid by customer",
         insurerPay: "Paid by insurer",
+        unassignedCommission: "General commission, payer not assigned",
         totalReceivable: "Total receivable",
         commissionTitle: "Commission on the quotation",
         assessor: "Assessor",
@@ -523,6 +538,9 @@ export const garageCasesLocale: V2ModuleLocale = {
         parts: "Stock parts (1541)",
         outsource: "Outsourced parts and services (1542)",
         commission: "Commission (1543)",
+        assessorCommission: "Assessor commission (1543)",
+        brokerCommission: "Broker commission (1543)",
+        generalCommission: "General commission (not payable yet)",
         other: "Other",
         unreconciled: "Difference from ledger",
         total: "Total cost",
@@ -594,6 +612,14 @@ export const garageCasesLocale: V2ModuleLocale = {
       COST_MISSING: {
         label: "Missing goods cost",
         hint: "The case has goods but no goods cost yet; check the profit.",
+      },
+      COMMISSION_DUPLICATE: {
+        label: "Possible duplicate commission",
+        hint: "General commission equals the assessor or broker commission; one amount may be entered twice.",
+      },
+      COMMISSION_LEDGER_MISMATCH: {
+        label: "Commission ledger mismatch",
+        hint: "Account 1543 differs from the assessor plus broker commission on the order.",
       },
       SUSPECT_DUPLICATE_RECEIPT: {
         label: "Possible duplicate receipt",
@@ -688,6 +714,8 @@ export const garageCasesLocale: V2ModuleLocale = {
       outstandingAmount: "Outstanding",
       costProgress: "Total payable",
       remainingPayable: "Remaining payable",
+      supplierExcessNote: "Above supplier share {{amount}}",
+      unassignedCommissionNote: "Unassigned general commission {{amount}}",
     },
     cells: {
       copyPlate: "Copy plate",

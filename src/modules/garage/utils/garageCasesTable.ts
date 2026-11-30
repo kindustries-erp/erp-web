@@ -3,6 +3,11 @@ import {
   isInProgressStatus,
   isCompletedStatus,
 } from "./garageCaseViewPresets";
+import {
+  getCasePaidCost,
+  getCasePayableAmount,
+  getCaseRemainingPayable,
+} from "./garageCasePayable";
 import { isSamePlate, plateContains } from "@/shared/utils/licensePlate";
 
 export interface GarageCasesTableState {
@@ -158,14 +163,11 @@ function getCellValue(item: Record<string, any>, key: string) {
       return item.tienConPhaiThanhToan || 0;
     case "tongPhaiTra":
     case "totalPayable":
-      return item.chiPhi ?? item.rawData?.ChiPhi ?? 0;
+      return getCasePayableAmount(item);
     case "tienConPhaiChi":
     case "conPhaiTra":
-    case "remainingPayable": {
-      const cost = Number(item.chiPhi ?? item.rawData?.ChiPhi ?? 0);
-      const paidCost = Number(item.tienDaChi ?? item.rawData?.TienDaChi ?? 0);
-      return Math.max(0, cost - paidCost);
-    }
+    case "remainingPayable":
+      return getCaseRemainingPayable(item);
     case "doanhThu":
       return item.doanhThu ?? item.rawData?.DoanhThu ?? 0;
     case "chiPhi":
@@ -186,9 +188,9 @@ function getCellValue(item: Record<string, any>, key: string) {
       return "";
     }
     case "costProgress": {
-      const cost = Number(item.chiPhi ?? item.rawData?.ChiPhi ?? 0);
-      const paidCost = Number(item.tienDaChi ?? item.rawData?.TienDaChi ?? 0);
-      const balCost = Math.max(0, cost - paidCost);
+      const cost = getCasePayableAmount(item);
+      const paidCost = getCasePaidCost(item);
+      const balCost = getCaseRemainingPayable(item);
       if (balCost <= 0 && paidCost > 0) return "PAID";
       if (paidCost > 0 && balCost > 0) return "PARTIAL";
       if (paidCost <= 0 && cost > 0) return "UNPAID";

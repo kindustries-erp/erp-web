@@ -81,6 +81,7 @@ Staging, lần ghi cuối (`--apply` 07:54 UTC): 292/768 phiếu đổi (`quoteD
   4. Thêm `--apply --expect-cases=<n> --expect-lines=<m>` (production thêm `--confirm=<tên DB>`; `--skip-conflicts` nếu chấp nhận để nguyên dòng xung đột).
   5. Chạy lại dry-run: mọi dòng đã ghi phải là `RESTORED`.
   - File bản cũ (trước 2026-11-30) cần `--allow-unverified`: ghi đè cả thay đổi phát sinh sau backfill, và không khôi phục được dòng chỉ đổi snapshot.
+  - File ghi trước khi có cột HH chung (`kgara_commission_amount`) vẫn đọc được: cột này coi là 0. Phiếu hiện có HH chung khác 0 là `CONFLICT`, kể cả khi dùng `--allow-unverified`. Thêm `--skip-conflicts` để khôi phục các phiếu còn lại.
 - Backfill, đường lui: restore từ dump vào **DB mới** rồi lấy lại dữ liệu cần thiết. Restore đè cả DB sẽ mất dữ liệu phát sinh sau lúc backup; cách này chưa diễn tập.
 - Cấn trừ đầu kỳ: xóa đúng các id trong `backups/legacy-opening-receipts-*.json`.
 - Revert code: chạy lại backfill của bản code cũ.

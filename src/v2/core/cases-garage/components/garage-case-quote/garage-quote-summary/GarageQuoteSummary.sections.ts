@@ -85,6 +85,12 @@ export function buildGarageQuoteSummary(
         row("customerPay", "Khách hàng trả", record.customerReceivableAmount),
         row("insurerPay", "Bảo hiểm trả", record.insurerReceivableAmount),
         row(
+          "unassignedCommission",
+          "HH chung chưa phân bên",
+          record.unassignedCommissionAmount,
+          { hidden: !record.unassignedCommissionAmount },
+        ),
+        row(
           "totalReceivable",
           "Tổng phải thu",
           record.totalAmountWithTax,

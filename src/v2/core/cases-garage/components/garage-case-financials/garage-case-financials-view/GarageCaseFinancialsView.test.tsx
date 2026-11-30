@@ -41,7 +41,15 @@ describe("GarageCaseFinancialsView", () => {
         payers: [],
         outstanding: null,
       },
-      payable: { cost: null, paidOut: 0, remaining: null, overPaid: null },
+      payable: {
+        cost: null,
+        amount: null,
+        paidOut: 0,
+        commissionPaid: 0,
+        supplierExcess: 0,
+        remaining: null,
+        overPaid: null,
+      },
     });
     render(
       <GarageCaseFinancialsView
@@ -57,6 +65,31 @@ describe("GarageCaseFinancialsView", () => {
     expect(payables).not.toHaveTextContent(/Chi vượt|Over-paid/);
     expect(screen.getByTestId("garage-case-receivables")).not.toHaveTextContent(
       /Khách hàng|Customer/,
+    );
+  });
+
+  it("phiếu có hoa hồng: hiện HH chung chưa vào phải trả, chưa phân bên, hoa hồng đã trả, chi vượt NCC", () => {
+    const summary = financialSummary();
+    summary.payable = {
+      ...summary.payable,
+      amount: 4_700_000,
+      commissionPaid: 150_000,
+      supplierExcess: 77_000,
+    };
+    summary.receivable.unassignedCommission = 300_000;
+    render(
+      <GarageCaseFinancialsView
+        {...data()}
+        summary={summary}
+        onOpenDocument={vi.fn()}
+      />,
+    );
+    const payables = screen.getByTestId("garage-case-payables");
+    for (const amount of ["300.000", "4.700.000", "150.000", "77.000"]) {
+      expect(payables).toHaveTextContent(amount);
+    }
+    expect(screen.getByTestId("garage-case-receivables")).toHaveTextContent(
+      /chưa phân bên|payer not assigned/,
     );
   });
 

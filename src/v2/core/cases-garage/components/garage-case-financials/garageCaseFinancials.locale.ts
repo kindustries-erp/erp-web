@@ -25,6 +25,11 @@ export const garageCaseFinancialsLocale: V2ModuleLocale = {
       paidOut: "Đã chi",
       payableRemaining: "Còn phải chi",
       overPaid: "Chi vượt",
+      unassignedCommission: "HH chung chưa phân bên",
+      generalCommissionOutside: "Trong đó HH chung, chưa vào phải trả",
+      payableAmount: "Phải trả",
+      commissionPaid: "Trong đó hoa hồng đã trả (không có dòng cấn trừ)",
+      supplierExcess: "Chi vượt phần NCC",
     },
     table: {
       item: "Chứng từ",
@@ -107,6 +112,11 @@ export const garageCaseFinancialsLocale: V2ModuleLocale = {
       paidOut: "Paid out",
       payableRemaining: "Remaining to pay",
       overPaid: "Over-paid",
+      unassignedCommission: "General commission, payer not assigned",
+      generalCommissionOutside: "Of which general commission, not payable yet",
+      payableAmount: "Payable",
+      commissionPaid: "Of which commission paid (no settlement line)",
+      supplierExcess: "Paid above supplier share",
     },
     table: {
       item: "Document",

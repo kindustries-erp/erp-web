@@ -79,9 +79,9 @@ describe("GarageCaseExportDrawer.helper", () => {
     expect(caseStatusGroupOf({})).toBeUndefined();
   });
 
-  it("mặc định 37 cột; cột đã lưu bỏ khóa lạ, dữ liệu hỏng thì về mặc định", () => {
-    expect(CASE_EXPORT_DEFAULT_COLUMNS).toHaveLength(37);
-    expect(CASE_EXPORT_ALL_COLUMNS).toHaveLength(46);
+  it("mặc định 41 cột; cột đã lưu bỏ khóa lạ, dữ liệu hỏng thì về mặc định", () => {
+    expect(CASE_EXPORT_DEFAULT_COLUMNS).toHaveLength(41);
+    expect(CASE_EXPORT_ALL_COLUMNS).toHaveLength(50);
     expect(loadCaseExportColumns()).toEqual(CASE_EXPORT_DEFAULT_COLUMNS);
     window.localStorage.setItem(
       CASE_EXPORT_COLUMNS_STORAGE_KEY,
@@ -90,6 +90,22 @@ describe("GarageCaseExportDrawer.helper", () => {
     expect(loadCaseExportColumns()).toEqual(["caseCode", "createdAt"]);
     window.localStorage.setItem(CASE_EXPORT_COLUMNS_STORAGE_KEY, "{");
     expect(loadCaseExportColumns()).toEqual(CASE_EXPORT_DEFAULT_COLUMNS);
+  });
+
+  it("lựa chọn lưu bằng khóa cũ được chèn sẵn các cột hoa hồng", () => {
+    window.localStorage.setItem(
+      "v2-garage-cases-export-columns",
+      '["caseCode","costCommission"]',
+    );
+
+    expect(loadCaseExportColumns()).toEqual([
+      "caseCode",
+      "unassignedCommissionAmount",
+      "costBrokerCommission",
+      "costAssessorCommission",
+      "costCommission",
+      "costGeneralCommission",
+    ]);
   });
 
   it("mọi cột đều có nhãn VI và EN", () => {

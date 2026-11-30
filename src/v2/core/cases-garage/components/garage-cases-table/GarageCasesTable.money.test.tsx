@@ -19,6 +19,7 @@ const unfinished = caseItem({
   status: "IN_PROGRESS",
   revenue: null,
   cost: null,
+  payableAmount: null,
   profit: null,
   margin: null,
   outstandingAmount: null,
@@ -46,9 +47,9 @@ describe("cột tài chính", () => {
     expect(column(Key.CUSTOMER).summary?.variant).toBe("label");
   });
 
-  it("tổng phải trả cộng theo chi phí khi bảng tự cộng", () => {
+  it("tổng phải trả cộng theo số phải trả (không gồm HH chung) khi bảng tự cộng", () => {
     expect(column(Key.PAYABLE_PROGRESS).summary!.accessor!(caseItem())).toBe(
-      500_000,
+      450_000,
     );
   });
 

@@ -29,6 +29,7 @@ export interface GeneralFieldContext {
   caseFallbackLabel?: string;
   caseTooltip?: React.ReactNode;
   initialData?: InitialCashflowData;
+  commissionWarning?: string;
   setFormData: React.Dispatch<
     React.SetStateAction<Partial<CreateGarageCashflowVoucherDto>>
   >;
@@ -52,6 +53,7 @@ export function buildGeneralFieldConfigs(
     caseTooltip,
     initialData,
     setFormData,
+    commissionWarning,
   } = ctx;
 
   return [
@@ -96,7 +98,7 @@ export function buildGeneralFieldConfigs(
         />
       ),
     },
-    ...buildPaymentFieldConfigs(formData, voucher, t),
+    ...buildPaymentFieldConfigs(formData, voucher, t, commissionWarning),
     {
       name: GarageCashflowFieldKey.AMOUNT,
       label: t("garage:cashflowDrawer.amount", "Số tiền"),

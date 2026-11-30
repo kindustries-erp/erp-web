@@ -33,9 +33,13 @@ export const financialSummary = (
     paid: 7_000_000,
     outstanding: 3_000_000,
     overCollected: 0,
+    unassignedCommission: 0,
   },
   payable: {
     cost: 5_000_000,
+    amount: 5_000_000,
+    commissionPaid: 0,
+    supplierExcess: 0,
     paidOut: 2_000_000,
     remaining: 3_000_000,
     overPaid: 0,

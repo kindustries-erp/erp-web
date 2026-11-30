@@ -6,6 +6,7 @@ import {
   GarageCaseColumnKey as Key,
   type GarageCaseColumnContext,
 } from "./GarageCaseColumns.type";
+import { GarageCaseAmountNote } from "./garage-case-amount-note";
 import { GarageCaseAmountText } from "./garage-case-amount-text";
 import { GarageCaseProgressCell } from "./garage-case-progress-cell";
 
@@ -54,12 +55,18 @@ export function buildGarageCaseProgressColumns({
       "Tổng phải thu",
       RECEIVABLE_TINT,
       (row) => (
-        <GarageCaseProgressCell
-          kind="receivable"
-          total={row.totalAmountWithTax}
-          paid={row.paidAmount ?? 0}
-          balance={row.outstandingAmount}
-        />
+        <GarageCaseAmountNote
+          noteKey="unassignedCommissionNote"
+          noteFallback="HH chung chưa phân bên {{amount}}"
+          noteAmount={row.unassignedCommissionAmount}
+        >
+          <GarageCaseProgressCell
+            kind="receivable"
+            total={row.totalAmountWithTax}
+            paid={row.paidAmount ?? 0}
+            balance={row.outstandingAmount}
+          />
+        </GarageCaseAmountNote>
       ),
       { size: 180, mobileSlot: "meta" },
     ),
@@ -76,22 +83,28 @@ export function buildGarageCaseProgressColumns({
       (row) => (
         <GarageCaseProgressCell
           kind="payable"
-          total={row.cost}
+          total={row.payableAmount}
           paid={row.paidOutAmount}
           balance={row.remainingPayable}
         />
       ),
       {
         size: 180,
-        // Record không có field `costProgress`: cộng theo chi phí khi API chưa trả số tổng.
-        summary: { variant: "amount", accessor: (row) => row.cost },
+        // Record không có field `costProgress`: cộng theo số phải trả khi API chưa trả số tổng.
+        summary: { variant: "amount", accessor: (row) => row.payableAmount },
       },
     ),
     column(Key.REMAINING_PAYABLE, "Còn phải trả", PAYABLE_TINT, (row) => (
-      <GarageCaseAmountText
-        value={row.remainingPayable}
-        tone={balanceTone(row.remainingPayable)}
-      />
+      <GarageCaseAmountNote
+        noteKey="supplierExcessNote"
+        noteFallback="Chi vượt NCC {{amount}}"
+        noteAmount={row.supplierExcessAmount}
+      >
+        <GarageCaseAmountText
+          value={row.remainingPayable}
+          tone={balanceTone(row.remainingPayable)}
+        />
+      </GarageCaseAmountNote>
     )),
   ];
 }

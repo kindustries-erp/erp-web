@@ -302,3 +302,16 @@ Cùng cơ chế với "Xuất Excel hóa đơn": tạo job nền → tiến đ�
 - Cảnh báo: cột `dataWarnings` (lọc `ANY`/`NONE`/mã; không gồm thu dư, chi dư), cột `overCollectedAmount`, `overPaidAmount` (không có dòng tổng, giới hạn 10 khóa summary). Định nghĩa tiền theo `money-rules.md`, đổi định nghĩa phải được duyệt.
 - Bảng dùng chung: view hệ thống có `columns` được áp tại chỗ; đổi bộ lọc theo view được hoãn qua effect (`useV2DeferredFilterChange`) để trang dựng lại bảng bằng `resetKey` không làm mất view (xem `standardize-table/references/v2-table.md`).
 - Config options riêng cho garage (`config-options` của module), không gộp chung với module khác.
+
+- Hoa hồng KGara (2026-11-30, số lấy nguyên từ API): "Tổng phải trả" dùng `payableAmount` / `payable.amount`, không dùng `cost`. Cơ cấu chi phí dựng bằng `buildGarageCaseCostParts` (`core/cases-garage/cases/`): có `commissionSplit` thì hiện HH giám định viên, môi giới; HH chung là dòng riêng. HH chung chưa phân bên, hoa hồng đã trả, chi vượt NCC hiện ở tab Tài chính và ghi chú dưới ô bảng (`GarageCaseAmountNote`). Cảnh báo `COMMISSION_DUPLICATE`, `COMMISSION_LEDGER_MISMATCH`. Cột xuất lưu ở `v2-garage-cases-export-columns-v2` (`GarageCaseExportDrawer.storage.ts`, tự chèn cột mới cho lựa chọn cũ). V2 chưa có form phiếu thu chi.
+
+## Hoa hồng KGara và phải trả (V1, cập nhật 2026-11-30)
+
+- `chiPhi` API trả về **đã gồm HH chung** (`TienFeedback`); công nợ phải trả **tạm không gồm** khoản đó (chờ kế toán). Mọi chỗ web tự tính phải trả dùng `utils/garageCasePayable.ts` (`getCasePayableAmount`, `getCaseRemainingPayable`), không lấy `chiPhi - tienDaChi`.
+- Tổng cuối bảng cột "Tổng phải trả" lấy `totals.grandTotalPayable`, `totals.cumulativePayable`.
+- "Đã chi" web tự tính từ cấn trừ phải cộng `payments.commissionPaid`, trừ `payments.supplierExcess` (`readPayableAdjustment`, `applyPaidAdjustment`); tóm tắt tài chính trả `payableCost`.
+- Phải thu giữ số KH/BH của KGara; HH chung hiện thành "chưa phân bên" (`phaiThuChuaPhanBen`), không cộng vào KH hay BH.
+- `chiVuotNcc` hiện bằng `SupplierExcessNote`. Dòng giải thích trong cây tài chính đặt `isNote` (không gỡ được).
+- Cột xuất Excel lưu ở `garage_cases_export_columns_v3` (tự chèn 4 cột hoa hồng cho lựa chọn cũ).
+- Phiếu thu chi: danh mục `utils/garageCashflowCatalog.ts` (đối ứng API). `6.1`, `6.2`, `6.3`, `12` bắt buộc gắn phiếu dịch vụ (`requiresLinkedCase`, vi phạm `caseLinked`). Thêm nội dung chi phải sửa cả `PaymentContentCombobox`, `GarageCashflowTable.options.ts`, màu ở `GarageCashflowTable.paymentCells.tsx`, locale VI/EN.
+- Drawer phiếu chi cảnh báo chi vượt hoa hồng còn lại (không chặn lưu): `useCommissionVoucherWarning` đọc `commissionStatus` của financial-summary; sửa phiếu đã chi thì trừ số của chính phiếu khỏi `paid`.

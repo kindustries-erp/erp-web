@@ -100,8 +100,10 @@ export const grossProfit = (
     outsource: 1_500_000,
     commission: 500_000,
     other: 0,
+    generalCommission: 0,
     unreconciled: 0,
   },
+  commissionSplit: null,
   dataWarnings: [],
   ...overrides,
 });

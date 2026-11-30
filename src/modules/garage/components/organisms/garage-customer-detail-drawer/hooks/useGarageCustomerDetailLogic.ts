@@ -6,6 +6,10 @@ import { useSyncGarageCaseDetail } from "@/modules/garage/hooks/useGarage";
 import { useTableColumnState } from "@/shared/hooks/useTableColumnState";
 import { filterClientItems } from "@/shared/components/DataTable";
 import { toast } from "react-hot-toast";
+import {
+  getCasePaidCost,
+  getCasePayableAmount,
+} from "../../../../utils/garageCasePayable";
 import type { GarageCustomerDetailDrawerProps } from "../types";
 import {
   calculateCustomerDebtTotals,
@@ -107,7 +111,9 @@ export function useGarageCustomerDetailLogic({
         c.isCompleted !== false && Boolean(c.ngayHoanThanhCongViec);
       const bal =
         activeDebtType === "payables"
-          ? (Number(c.chiPhi) || 0) - (Number(c.tienDaChi) || 0)
+          ? Number(
+              c.tienConPhaiChi ?? getCasePayableAmount(c) - getCasePaidCost(c),
+            )
           : (Number(c.tienCoThue) || 0) - (Number(c.tienDaThanhToan) || 0);
 
       if (!map.has(lp)) {

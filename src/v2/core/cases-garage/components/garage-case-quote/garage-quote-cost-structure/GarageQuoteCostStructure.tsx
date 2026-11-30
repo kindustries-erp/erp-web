@@ -3,7 +3,11 @@ import { V2Stack } from "@/v2/shared/components/atoms/v2-stack";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2DrawerRowList } from "@/v2/shared/components/molecules/v2-drawer-field";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import type { GarageCaseGrossProfit } from "../../../cases";
+import {
+  buildGarageCaseCostParts,
+  type GarageCaseCostPartKey,
+  type GarageCaseGrossProfit,
+} from "../../../cases";
 import { formatQuoteMoney } from "../garage-quote-summary/GarageQuoteSummary.sections";
 
 export interface GarageQuoteCostStructureProps {
@@ -12,12 +16,16 @@ export interface GarageQuoteCostStructureProps {
   failed?: boolean;
 }
 
-const PARTS = [
-  ["parts", "Phụ tùng kho (1541)"],
-  ["outsource", "Mua ngoài, dịch vụ (1542)"],
-  ["commission", "Hoa hồng (1543)"],
-  ["other", "Khác"],
-] as const;
+const PART_LABELS: Record<GarageCaseCostPartKey, string> = {
+  parts: "Phụ tùng kho (1541)",
+  outsource: "Mua ngoài, dịch vụ (1542)",
+  assessorCommission: "HH giám định viên (1543)",
+  brokerCommission: "HH môi giới (1543)",
+  commission: "Hoa hồng (1543)",
+  other: "Khác",
+  generalCommission: "HH chung (chưa vào phải trả)",
+  unreconciled: "Chênh lệch so với sổ",
+};
 
 /** Cơ cấu chi phí của phiếu theo sổ chi phí; chỉ phiếu hoàn thành mới có số. */
 export function GarageQuoteCostStructure({
@@ -69,18 +77,14 @@ export function GarageQuoteCostStructure({
       </V2Stack>
       <V2DrawerRowList
         rows={[
-          ...PARTS.map(([key, fallback]) => ({
-            key,
-            label: label(key, fallback),
-            value: formatQuoteMoney(breakdown[key]),
+          ...buildGarageCaseCostParts(grossProfit).map((part) => ({
+            key: part.key,
+            label: label(part.key, PART_LABELS[part.key]),
+            value: formatQuoteMoney(part.amount),
+            valueClassName:
+              part.key === "unreconciled" ? "text-warn-fg" : undefined,
+            hidden: part.optional && !part.amount,
           })),
-          {
-            key: "unreconciled",
-            label: label("unreconciled", "Chênh lệch so với sổ"),
-            value: formatQuoteMoney(breakdown.unreconciled),
-            valueClassName: "text-warn-fg",
-            hidden: !breakdown.unreconciled,
-          },
           {
             key: "total",
             label: label("total", "Tổng chi phí"),

@@ -81,6 +81,15 @@ Kết quả: **18 phiếu**, tổng phải thu 49.503.828 (15 phiếu chi phí 0
 
 Số đổi so với V2 hiện tại: 189 phiếu chưa hoàn thành hoặc đã hủy (75 báo giá, 26 đang làm, 88 đã hủy) bỏ doanh thu và lãi (2,19 tỷ); 61 phiếu giảm đồng thời doanh thu và chi phí 77.042.506, lãi giữ nguyên. Dòng tổng luôn thỏa doanh thu − chi phí = lãi.
 
+> **Bổ sung 2026-11-30** (plan `garage-kgara-commission`, task 2.4.1). Các số đo ở mục 2.3, 2.4 và 3 là số trước thay đổi này.
+> - Phiếu hoàn thành: chi phí = `LG.chi_phi − TK521 + HH chung` (`TienFeedback`); lãi trừ HH chung; doanh thu không đổi. Cột `kgara_commission_amount` lưu HH chung.
+> - **Tạm, chờ kế toán**: phải trả = chi phí − HH chung (áp cả còn trả, chi dư, cột "Tổng phải trả", công nợ phải trả, sổ nợ). Chi phí đã sửa đè thì phải trả bằng đúng số sửa đè.
+> - **Tạm**: phần khách, bảo hiểm giữ đúng số KGara. Khi KH + BH + HH chung = tổng thì HH chung là dòng riêng "chưa phân bên" (`unassignedCommissionAmount`), không cảnh báo `SPLIT_MISMATCH`.
+> - Cơ cấu chi phí có thêm phần `generalCommission`, không rơi vào `unreconciled`.
+> - Đã trả = phiếu chi PAYMENT + HH môi giới, giám định viên đã trả mà không có dòng cấn trừ (phiếu 6.1, 6.2; khoản trả ngoài), tối đa bằng phần hoa hồng còn lại. Chi phí đã sửa đè thì không cộng.
+> - **Chi vượt phần NCC** (D15): phiếu có dòng hoa hồng trên sổ nợ thì đã trả trừ phần tiền chi thường quá phần NCC (`supplierExcessAmount`); không tính vào còn trả, chi dư. `cashBalance` vẫn trừ đủ tiền thực chi; cảnh báo `SUSPECT_PAYMENT_EQUALS_RECEIVABLE` vẫn xét cả khoản này.
+> - Cảnh báo mới (lưu, chỉ phiếu hoàn thành): `COMMISSION_DUPLICATE` (HH chung bằng HH giám định viên hoặc môi giới), `COMMISSION_LEDGER_MISMATCH` (TK 1543 khác GĐV + môi giới; chỉ khi có bút toán).
+
 #### Cơ cấu chi phí và báo cáo lãi gộp (task 2.2.4)
 
 - Cơ cấu chi phí tách theo bút toán: 1541 phụ tùng, 1542 thuê ngoài, 1543 hoa hồng, tài khoản khác là "khác"; 521 là chiết khấu, không phải chi phí. Phần `unreconciled` = chi phí phiếu − tổng bút toán chi phí (5 phiếu `COST_MISMATCH`, tổng −4.999.999). Chỉ có khi phiếu đã ghi nhận chi phí.
@@ -194,6 +203,8 @@ Phải trả lệch 31.538.900 ở 25 phiếu: chi phí gốc trong sổ nợ b�
 | Dự thu, dự chi | Giữ như V1: dự thu là phiếu thu dự kiến chưa thu; dự chi là phiếu chi chờ duyệt và đã duyệt, gắn phiếu dịch vụ; phiếu đã hủy không tính. Đọc qua `legacy-source/`. Không cộng vào đã thu, đã chi, lãi |
 | Giá vốn dòng | Mục 2.6: đọc số đang lưu, không phân bổ lại khi xuất |
 | Top khách trên Dashboard | Gộp theo (tài khoản KGara, mã khách), mục 2.10 |
+
+> **Bổ sung 2026-11-30** (plan `garage-kgara-commission`, task 2.4.4). Phần hoa hồng của chi phí gồm: HH môi giới, HH giám định viên (chỉ tách khi TK 1543 khớp số trên phiếu), HH chưa tách theo sổ, HH chung chưa vào phải trả. Thêm cột "HH chung chưa phân bên": phần khách + bảo hiểm + cột này = phải thu.
 
 Đo 2026-11-29 (`erp_greenway_staging`, chỉ đọc, 578 phiếu hoàn thành): tổng dòng trước thuế bằng doanh thu ở 517 phiếu; 61 phiếu lệch, tổng 77.042.506, bằng tổng chiết khấu ở mục 1 (L3).
 

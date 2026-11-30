@@ -7,7 +7,17 @@ export interface GarageCaseListItem extends Omit<GarageCaseRecord, "services"> {
   category: { id: string; code: string | null; name: string | null } | null;
   /** Biên lợi nhuận (%), null khi chưa có doanh thu. */
   margin: number | null;
-  /** Tổng đã chi (cấn trừ). */
+  /** HH chung KGara, đã nằm trong chi phí. */
+  generalCommissionAmount: number;
+  /** HH chung chưa biết khách hay bảo hiểm chịu: KH + BH + khoản này = tổng phải thu. */
+  unassignedCommissionAmount: number;
+  /** Số phải trả (chi phí trừ HH chung); null khi chưa ghi nhận chi phí. */
+  payableAmount: number | null;
+  /** Hoa hồng đã trả không có dòng cấn trừ; đã nằm trong `paidOutAmount`. */
+  commissionPaidAmount: number;
+  /** Tiền chi thường vượt phần NCC; không nằm trong `paidOutAmount`. */
+  supplierExcessAmount: number;
+  /** Tổng đã chi: cấn trừ chi, cộng hoa hồng đã trả, trừ chi vượt phần NCC. */
   paidOutAmount: number;
   /** Null khi chưa ghi nhận chi phí. */
   remainingPayable: number | null;

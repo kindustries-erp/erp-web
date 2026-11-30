@@ -27,6 +27,7 @@ describe("GarageQuoteCostStructure", () => {
             outsource: 0,
             commission: 0,
             other: 0,
+            generalCommission: 0,
             unreconciled: -4_999_999,
           },
         })}

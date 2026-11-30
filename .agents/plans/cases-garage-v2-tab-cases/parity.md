@@ -2,6 +2,8 @@
 
 Task 0.1.1 (KINDU-2306). Đường dẫn V1 tính từ `erp-web/src/modules/garage/`.
 
+> Cột "API V2" ở mục 1–5 ghi **tại thời điểm lập bảng** ("Task x", "THIẾU"). Trạng thái cuối của đợt 1 ở **mục 9** (2026-11-30).
+
 Viết tắt:
 - **Đợt**: `1` làm đợt này; `2` để đợt 2; `Bỏ` là code V1 không còn chạy.
 - **API V2**: `Đủ` đã có; `Task x` đã có trong plan; `THIẾU` chưa có trong plan.
@@ -135,3 +137,18 @@ Ngoài `raw_data`:
 2. V2 phải chuẩn hơn V1 để sau này tắt V1 hoàn toàn.
 
 Hệ quả đã rõ: dòng tổng "còn phải trả" chọn phương án A (tổng đúng bộ lọc đang xem). Phần sửa plan đang chờ anh duyệt.
+
+## 9. Trạng thái cuối đợt 1 (2026-11-30, task 4.3.1)
+
+Cách kiểm: đọc code V2 hiện tại, cùng test và kiểm trình duyệt đã ghi trong plan (4.1.3). Lần rà này không mở lại trình duyệt.
+
+| Nhóm | Kết quả |
+| :--- | :--- |
+| Mục 1, cột | Các cột đợt 1 có trong `GarageCaseColumnKey`; STT do `V2StandardTable` vẽ; `dataAsOf` đã bỏ. Thêm so với V1: cảnh báo, thu dư, chi dư. Phân loại và 2 cờ loại trừ đổi được ngay trên dòng |
+| Mục 2, lọc, tổng, view | Có: nhóm trạng thái, dòng tổng, 3 view hệ thống, view tùy chỉnh (bảng dùng chung), làm mờ phiếu hủy. "Còn phải trả" toàn bộ tính theo bộ lọc đang xem (phương án A) |
+| Mục 3, thanh công cụ, thao tác dòng | Đủ 5 thao tác dòng; đồng bộ, xuất bảng kê, sơ đồ quy trình |
+| Mục 4, drawer | Đủ khối đợt 1. Khoảng trống ở mục 5 (báo giá) đã lấp; "lãi dự kiến" và "lãi gộp có thuế" bỏ theo quyết định |
+| **Chưa có** | Xuất Excel báo cáo kỳ của tab Tổng quan; lọc, sắp cột Tuổi nợ ở tab Khách hàng |
+| Đợt 2 | Thêm, sửa, xóa cấn trừ và hóa đơn; thanh toán theo dòng; sửa liên kết sơ đồ; chứng từ gốc và PDF |
+
+Mục 7: chênh lệch "còn phải trả" đã chốt phương án A (mục 8). Chênh lệch tên chi nhánh **chưa có xác nhận** (walkthrough mục 4).

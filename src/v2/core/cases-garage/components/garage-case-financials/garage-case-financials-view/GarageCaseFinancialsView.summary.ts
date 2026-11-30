@@ -57,6 +57,9 @@ export function buildReceivableSummaryRows(
       hidden: !receivable.overCollected,
       valueClassName: "text-warn-fg",
     }),
+    moneyRow(t, "unassignedCommission", receivable.unassignedCommission, {
+      hidden: !receivable.unassignedCommission,
+    }),
     ...payers.map<SummaryRow>((item) => ({
       key: item.payer,
       label: t(`${K}payer.${item.payer}`),
@@ -70,14 +73,28 @@ export function buildPayableSummaryRows(
   payable: GarageCaseFinancialSummary["payable"],
   t: TranslateFn,
 ): SummaryRow[] {
+  const outsidePayable = (payable.cost ?? 0) - (payable.amount ?? 0);
   return [
     moneyRow(t, "cost", payable.cost),
+    moneyRow(t, "generalCommissionOutside", outsidePayable, {
+      hidden: !outsidePayable,
+    }),
+    moneyRow(t, "payableAmount", payable.amount, {
+      hidden: !outsidePayable,
+    }),
     moneyRow(t, "paidOut", payable.paidOut),
+    moneyRow(t, "commissionPaid", payable.commissionPaid, {
+      hidden: !payable.commissionPaid,
+    }),
     moneyRow(t, "payableRemaining", payable.remaining, {
       valueClassName: "font-semibold",
     }),
     moneyRow(t, "overPaid", payable.overPaid, {
       hidden: !payable.overPaid,
+      valueClassName: "text-warn-fg",
+    }),
+    moneyRow(t, "supplierExcess", payable.supplierExcess, {
+      hidden: !payable.supplierExcess,
       valueClassName: "text-warn-fg",
     }),
   ];

@@ -25,6 +25,7 @@ export const CASE_EXPORT_COLUMN_GROUPS = [
     columns: [
       "insurerReceivableAmount",
       "customerReceivableAmount",
+      "unassignedCommissionAmount",
       "totalAmountWithTax",
       "paidAmount",
       "outstandingAmount",
@@ -38,7 +39,10 @@ export const CASE_EXPORT_COLUMN_GROUPS = [
     columns: [
       "costParts",
       "costOutsource",
+      "costBrokerCommission",
+      "costAssessorCommission",
       "costCommission",
+      "costGeneralCommission",
       "costOther",
       "costUnreconciled",
       "payableAmount",

@@ -78,7 +78,7 @@ export function GarageCaseFinancialsView({
         title={t("v2.garageCaseFinancials.payableTitle")}
         summaryRows={buildPayableSummaryRows(summary.payable, t)}
         rows={rows(GarageCaseSide.PAYABLE)}
-        total={summary.payable.cost}
+        total={summary.payable.amount}
         notice={
           summary.payable.cost === null ? (
             <V2Text variant="caption" color="muted">

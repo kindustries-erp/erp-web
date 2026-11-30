@@ -33,6 +33,14 @@ const TEXT: Record<GarageCaseWarningCode, [string, string]> = {
     "Thiếu chi phí hàng",
     "Phiếu có hàng nhưng chưa có chi phí hàng, cần kiểm tra lại lãi.",
   ],
+  COMMISSION_DUPLICATE: [
+    "Nghi trùng hoa hồng",
+    "HH chung bằng đúng HH giám định viên hoặc môi giới, có thể một khoản bị nhập hai lần.",
+  ],
+  COMMISSION_LEDGER_MISMATCH: [
+    "Lệch hoa hồng trên sổ",
+    "TK 1543 khác tổng HH giám định viên và môi giới trên phiếu.",
+  ],
   SUSPECT_DUPLICATE_RECEIPT: [
     "Nghi thu trùng",
     "Có khoản thu nhập tay và khoản cấn trừ ngân hàng cùng số tiền. Cần kế toán xác nhận.",

@@ -13,6 +13,7 @@ export function QuoteFinancialsTabContent(
   const {
     t,
     totalCostAmount,
+    payableAdjustment,
     canPerformPayment,
     disabledReason,
     isPaymentDrawerOpen,
@@ -69,6 +70,7 @@ export function QuoteFinancialsTabContent(
       >
         <QuoteCostSummarySection
           totalCostAmount={totalCostAmount}
+          payableAdjustment={payableAdjustment}
           activeSettlements={props.activeSettlements}
           activeLinkedInvoices={props.activeLinkedInvoices}
           editMode={props.editMode}

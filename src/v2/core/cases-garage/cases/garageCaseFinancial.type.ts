@@ -22,10 +22,18 @@ export interface GarageCaseFinancialSummary {
     paid: number;
     outstanding: number | null;
     overCollected: number;
+    /** HH chung chưa biết khách hay bảo hiểm chịu. */
+    unassignedCommission: number;
   };
   payable: {
     cost: number | null;
+    /** Số phải trả: chi phí trừ HH chung. */
+    amount: number | null;
     paidOut: number;
+    /** Phần của `paidOut` không có dòng cấn trừ. */
+    commissionPaid: number;
+    /** Chi vượt phần NCC, không nằm trong `paidOut`. */
+    supplierExcess: number;
     remaining: number | null;
     overPaid: number | null;
   };
@@ -44,7 +52,14 @@ export interface GarageCaseCostBreakdown {
   outsource: number;
   commission: number;
   other: number;
+  /** HH chung trong chi phí, không có bút toán trên sổ. */
+  generalCommission: number;
   unreconciled: number;
+}
+
+export interface GarageCaseCommissionSplit {
+  assessor: number;
+  broker: number;
 }
 
 export interface GarageCaseGrossProfit {
@@ -58,6 +73,8 @@ export interface GarageCaseGrossProfit {
   /** Chiết khấu TK 521 đã trừ khỏi doanh thu. */
   discount: number | null;
   costBreakdown: GarageCaseCostBreakdown | null;
+  /** Tách TK 1543; null khi sổ lệch số trên phiếu hoặc chưa có cơ cấu chi phí. */
+  commissionSplit: GarageCaseCommissionSplit | null;
   dataWarnings: GarageCaseWarningCode[];
 }
 
