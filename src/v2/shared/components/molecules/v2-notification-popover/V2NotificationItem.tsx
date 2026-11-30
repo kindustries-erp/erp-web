@@ -78,10 +78,10 @@ export const V2NotificationItem: React.FC<V2NotificationItemProps> = ({
     <div
       onClick={handleClick}
       className={cn(
-        "group flex items-start gap-3 p-3 rounded-lg cursor-pointer transition-all relative border",
+        "group flex items-start gap-2.5 px-2.5 py-2 rounded-lg cursor-pointer transition-all relative",
         notification.isRead
-          ? "bg-surface-hover/25 border-item-border hover:bg-surface-hover/60 hover:border-item-border text-muted-fg opacity-75 hover:opacity-100"
-          : "bg-item-bg-unread border-item-border-unread border-l-[3px] border-l-primary shadow-card-item hover:shadow-card-item-hover hover:bg-surface-hover/60 text-foreground",
+          ? "bg-surface/60 shadow-2xs hover:shadow-card-item hover:bg-surface-hover/60 text-muted-fg opacity-80 hover:opacity-100"
+          : "bg-item-bg-unread shadow-card-item hover:shadow-card-item-hover hover:bg-surface-hover/70 text-foreground",
       )}
     >
       {renderNotificationIcon(
@@ -93,15 +93,15 @@ export const V2NotificationItem: React.FC<V2NotificationItemProps> = ({
       <div
         className={cn(
           "flex-1 min-w-0",
-          notification.isRead ? "pr-12 md:pr-9" : "pr-24 md:pr-16",
+          notification.isRead ? "pr-11 md:pr-8" : "pr-20 md:pr-14",
         )}
       >
         <V2Text
           as="h4"
-          variant="body-sm"
+          variant="caption"
           weight={notification.isRead ? "normal" : "semibold"}
           className={cn(
-            "mb-1 truncate block",
+            "mb-0.5 text-xs leading-snug truncate block",
             notification.isRead
               ? "text-muted-fg font-medium"
               : "text-foreground font-semibold",
@@ -112,7 +112,7 @@ export const V2NotificationItem: React.FC<V2NotificationItemProps> = ({
         <V2Text
           variant="caption"
           color="muted"
-          className="mb-2 line-clamp-2 block leading-relaxed text-muted-fg"
+          className="mb-1 line-clamp-2 block text-[11px] leading-snug text-muted-fg"
         >
           {notification.message}
         </V2Text>
@@ -132,7 +132,7 @@ export const V2NotificationItem: React.FC<V2NotificationItemProps> = ({
         </div>
       </div>
 
-      <div className="absolute top-2.5 right-2.5 flex items-center gap-1">
+      <div className="absolute top-1.5 right-1.5 flex items-center gap-0.5">
         {!notification.isRead && (
           <V2Button
             type="button"
@@ -164,7 +164,7 @@ export const V2NotificationItem: React.FC<V2NotificationItemProps> = ({
       {!notification.isRead && (
         <div
           data-testid="unread-indicator"
-          className="w-2 h-2 rounded-full bg-primary ring-2 ring-background shrink-0 absolute bottom-3 right-3 shadow-[0_0_6px_rgba(var(--primary-rgb),0.5)]"
+          className="w-1.5 h-1.5 rounded-full bg-primary ring-2 ring-background shrink-0 absolute bottom-2 right-2 shadow-[0_0_6px_rgba(var(--primary-rgb),0.5)]"
         />
       )}
     </div>

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Sparkles } from "lucide-react";
 import { cn } from "@/v2/shared/utils/cn";
+import { V2_IDENTITY_SIZE_CLASS } from "@/v2/shared/constants";
 import {
   V2Button,
   V2Image,
@@ -60,7 +61,10 @@ export const V2Header: React.FC<V2HeaderProps> = ({
             <V2Image
               src={logoUrl}
               alt={tenantName || branchName || "Company Logo"}
-              className="h-6 w-6 rounded-lg object-contain bg-background border border-border/60"
+              className={cn(
+                "rounded-lg object-contain bg-background border border-border/60",
+                V2_IDENTITY_SIZE_CLASS,
+              )}
               containerClassName="flex items-center justify-center"
               fallbackIcon={<V2SidebarLogo />}
             />

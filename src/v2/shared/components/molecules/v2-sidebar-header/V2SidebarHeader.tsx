@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/v2/shared/utils/cn";
+import { V2_IDENTITY_SIZE_CLASS } from "@/v2/shared/constants";
 import { V2Image } from "@/v2/shared/components/atoms/v2-image";
 import { V2SidebarLogo } from "@/v2/shared/components/atoms/v2-sidebar-logo";
 import { V2SidebarToggleBtn } from "@/v2/shared/components/atoms/v2-sidebar-toggle-btn";
@@ -42,7 +43,10 @@ export const V2SidebarHeader: React.FC<V2SidebarHeaderProps> = ({
             <V2Image
               src={logoUrl}
               alt={displayAppName}
-              className="h-7 w-7 min-w-[28px] rounded-lg object-contain bg-background border border-border/60"
+              className={cn(
+                "rounded-lg object-contain bg-background border border-border/60",
+                V2_IDENTITY_SIZE_CLASS,
+              )}
               containerClassName="flex-shrink-0"
               fallbackIcon={<V2SidebarLogo />}
             />
@@ -61,7 +65,10 @@ export const V2SidebarHeader: React.FC<V2SidebarHeaderProps> = ({
             <V2Image
               src={logoUrl}
               alt={displayAppName}
-              className="h-6 w-6 min-w-[24px] rounded-lg object-contain bg-background border border-border/60"
+              className={cn(
+                "rounded-lg object-contain bg-background border border-border/60",
+                V2_IDENTITY_SIZE_CLASS,
+              )}
               containerClassName="flex-shrink-0"
               fallbackIcon={<V2SidebarLogo />}
             />

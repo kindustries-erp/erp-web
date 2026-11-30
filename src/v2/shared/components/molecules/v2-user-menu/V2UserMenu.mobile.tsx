@@ -17,6 +17,7 @@ import {
 } from "@/v2/shared/components/atoms/v2-icon";
 import { cn, getBuildVersionLabel } from "@/shared/utils";
 import { getSystemLanguage } from "@/core/config/languages";
+import { V2UserMenuProfileHeader } from "./V2UserMenu.header";
 import {
   THEMES,
   V2UserMenuThemeList,
@@ -52,21 +53,13 @@ export const V2UserMenuMobile: React.FC<V2UserMenuProps> = ({
     .join("");
 
   const profileHeaderBody = (
-    <>
-      <div className="w-10 h-10 min-w-[40px] bg-primary rounded-full flex items-center justify-center text-primary-fg text-xs font-bold shrink-0 shadow-xs">
-        {initials}
-      </div>
-      <div className="min-w-0 flex-1">
-        <V2Text as="p" variant="body-sm" weight="semibold" truncate>
-          {displayName}
-        </V2Text>
-        {email && (
-          <V2Text as="p" variant="caption" color="muted" truncate>
-            {email}
-          </V2Text>
-        )}
-      </div>
-    </>
+    <V2UserMenuProfileHeader
+      initials={initials}
+      displayName={displayName}
+      email={email}
+      nameVariant="body-sm"
+      nameWeight="semibold"
+    />
   );
 
   return (

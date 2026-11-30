@@ -16,6 +16,7 @@ import {
   LogOut,
   ChevronRight,
 } from "@/v2/shared/components/atoms/v2-icon";
+import { V2UserMenuProfileHeader } from "./V2UserMenu.header";
 import { THEMES, V2UserMenuDesktopSubPanel } from "./V2UserMenu.theme-lang";
 import type { V2UserMenuProps } from "./V2UserMenu.type";
 
@@ -51,27 +52,11 @@ export const V2UserMenuDesktop: React.FC<V2UserMenuProps> = ({
     .join("");
 
   const profileHeaderBody = (
-    <>
-      <div className="w-8 h-8 min-w-[32px] bg-primary rounded-full flex items-center justify-center text-primary-fg text-[10px] font-semibold flex-shrink-0">
-        {initials}
-      </div>
-      <div className="min-w-0 flex-1">
-        <V2Text as="p" variant="caption" weight="medium" truncate>
-          {displayName}
-        </V2Text>
-        {email && (
-          <V2Text
-            as="p"
-            variant="caption"
-            color="muted"
-            truncate
-            className="text-[10px]"
-          >
-            {email}
-          </V2Text>
-        )}
-      </div>
-    </>
+    <V2UserMenuProfileHeader
+      initials={initials}
+      displayName={displayName}
+      email={email}
+    />
   );
 
   const content = (

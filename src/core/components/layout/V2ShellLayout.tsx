@@ -21,6 +21,10 @@ import {
   V2Text,
 } from "@/v2/shared/components";
 import { cn } from "@/v2/shared/utils/cn";
+import {
+  V2_IDENTITY_SIZE_CLASS,
+  V2_IDENTITY_TEXT_SIZE_CLASS,
+} from "@/v2/shared/constants";
 import { useV2AdaptedNavSections } from "./adapters/useV2AdaptedNavSections";
 import { useV2AdaptedTabs } from "./adapters/useV2AdaptedTabs";
 import { useEnsureValidCurrentBranch } from "./hooks/useEnsureValidCurrentBranch";
@@ -154,7 +158,13 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
             collapsed ? "justify-center w-full" : "flex-1 min-w-0",
           )}
         >
-          <div className="w-[22px] h-[22px] min-w-[22px] bg-primary rounded-full flex items-center justify-center text-primary-foreground text-[8px] font-semibold flex-shrink-0">
+          <div
+            className={cn(
+              "bg-primary rounded-full flex items-center justify-center text-primary-foreground font-semibold flex-shrink-0",
+              V2_IDENTITY_SIZE_CLASS,
+              V2_IDENTITY_TEXT_SIZE_CLASS,
+            )}
+          >
             {av}
           </div>
           {!collapsed && (
