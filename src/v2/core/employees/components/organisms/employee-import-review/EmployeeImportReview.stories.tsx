@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import "../../../employees.locale";
 import { EmployeeImportReview } from "./EmployeeImportReview";
-import { reviewPreviewFixture } from "./reviewFixtures";
+import { reviewPreviewFixture, reviewTwoErrorsFixture } from "./reviewFixtures";
 
 const t = (_key: string, fallback?: string) => fallback ?? _key;
 const noop = () => undefined;
@@ -39,3 +39,6 @@ export const CoDongBoQua: Story = {
   },
 };
 export const DangKiemTraLai: Story = { args: { checking: true } };
+export const NhieuLoiChonNhieu: Story = {
+  args: { preview: reviewTwoErrorsFixture },
+};

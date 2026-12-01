@@ -68,3 +68,24 @@ export const reviewPreviewFixture: EmployeeImportPreviewDto = {
   skippedRows: [],
   rows: [],
 };
+
+/** Như `reviewPreviewFixture` nhưng có 2 người lỗi chặn (để thử chọn nhiều ở khu Cần xử lý) */
+export const reviewTwoErrorsFixture: EmployeeImportPreviewDto = {
+  ...reviewPreviewFixture,
+  errorCount: 2,
+  errors: [
+    ...reviewPreviewFixture.errors,
+    {
+      row: 132,
+      column: "Họ tên",
+      key: "fullName",
+      code: "REQUIRED",
+      message: "Thiếu họ tên",
+      severity: "error",
+    },
+  ],
+  issueRows: [
+    ...(reviewPreviewFixture.issueRows ?? []),
+    { rowNumber: 132, values: { fullName: "" } },
+  ],
+};

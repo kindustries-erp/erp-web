@@ -24,6 +24,7 @@ const PREFIX = `E2EI${TAG}`;
 const NAME_A = `E2E Import A ${TAG}`;
 const DUP_CCCD = `0${String(TAG).slice(-11)}`;
 const FIX_CCCD = `1${String(TAG).slice(-11)}`;
+const BULK_CCCD = `2${String(TAG).slice(-11)}`;
 const results = [];
 const check = (step, pass, detail = "") => {
   results.push({ step, pass: !!pass });
@@ -306,6 +307,76 @@ try {
       check("C5 bảng hiện nhân viên vừa import", true);
     },
   );
+
+  await step("D. Chọn nhiều rồi bỏ qua nhiều (không ghi)", async () => {
+    await page
+      .getByRole("button", { name: "Import Excel", exact: true })
+      .click();
+    await dialog().waitFor({ timeout: 10000 });
+    const row = (n, cccd) => [
+      `${PREFIX}-${n}`,
+      `E2E Bulk ${n}`,
+      cccd,
+      "01/01/1990",
+      "ĐT",
+      "KTV",
+      "Đang làm",
+    ];
+    const file = writeImportFile(
+      [
+        row(20, BULK_CCCD),
+        row(21, BULK_CCCD),
+        row(22, BULK_CCCD),
+        row(23, "[CẦN BỔ SUNG: CCCD]"),
+        row(24, "[CẦN BỔ SUNG: CCCD]"),
+      ],
+      "employees-import-bulk.xlsx",
+    );
+    await dialog().locator('[data-testid="v2-file-input"]').setInputFiles(file);
+    await dialog()
+      .getByTestId("import-error-row-6")
+      .waitFor({ timeout: 20000 });
+    const bar = dialog().getByTestId("import-bulk-skip-bar").first();
+    await bar.getByRole("checkbox", { name: "Chọn tất cả" }).click();
+    check(
+      "D1 khu Cần xử lý chọn tất cả: Đã chọn 2",
+      (await bar.getByText("Đã chọn 2").count()) === 1,
+    );
+    let autoCheck = page.waitForResponse(
+      (r) => r.url().includes("/import?dryRun=true"),
+      { timeout: 30000 },
+    );
+    await bar.getByRole("button", { name: "Bỏ qua 2 người" }).click();
+    await autoCheck;
+    await dialog()
+      .getByText("Không còn lỗi, có thể import.")
+      .waitFor({ timeout: 15000 });
+    check("D2 bỏ qua 2 dòng lỗi trong một lần, hết lỗi chặn", true);
+    const group = dialog().getByTestId("import-warning-group-nationalId");
+    await group.locator("button[aria-expanded]").click();
+    await group.getByRole("checkbox", { name: "Chọn dòng 7" }).click();
+    await group.getByRole("checkbox", { name: "Chọn dòng 8" }).click();
+    await shot("bulk-selected");
+    autoCheck = page.waitForResponse(
+      (r) => r.url().includes("/import?dryRun=true"),
+      { timeout: 30000 },
+    );
+    await group.getByRole("button", { name: "Bỏ qua 2 người" }).click();
+    await autoCheck;
+    await waitEnabled("Import 1 nhân viên");
+    const skipped = await dialog()
+      .getByTestId("import-skipped-list")
+      .textContent();
+    check(
+      "D3 nhóm cảnh báo bỏ qua 2 người, còn Import 1 nhân viên",
+      [21, 22, 23, 24].every((n) => skipped.includes(`E2E Bulk ${n}`)),
+    );
+    check(
+      "D4 chưa ghi dữ liệu (chỉ dryRun)",
+      !(await findImported()).some((e) => /-2[0-4]$/.test(e.employeeCode)),
+    );
+    await page.keyboard.press("Escape");
+  });
 } finally {
   for (const e of await findImported().catch(() => []))
     await api("DELETE", `/api/v2/employees/${e.id}`);

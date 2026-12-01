@@ -1,5 +1,10 @@
 import { SkipForward, XCircle } from "lucide-react";
-import { V2Button, V2Text } from "@/v2/shared/components";
+import {
+  V2Button,
+  V2Stack,
+  V2TableSelectCheckbox,
+  V2Text,
+} from "@/v2/shared/components";
 import { EmployeeImportEditCell } from "../../molecules/employee-import-edit-cell";
 import {
   stripIssuePrefix,
@@ -16,10 +21,14 @@ export function ImportErrorRowCard({
   item,
   t,
   actions,
+  selected,
+  onSelect,
 }: {
   item: ImportErrorRow;
   t: ImportReviewTranslate;
   actions: ImportReviewActions;
+  selected: boolean;
+  onSelect: (on: boolean) => void;
 }) {
   return (
     <div
@@ -27,10 +36,18 @@ export function ImportErrorRowCard({
       data-testid={`import-error-row-${item.row}`}
     >
       <div className="mb-2 flex items-center justify-between gap-2">
-        <V2Text weight="semibold">
-          {t("v2.employees.import.review.row", "Dòng")} {item.row}
-          {item.name ? ` · ${item.name}` : ""}
-        </V2Text>
+        <V2Stack className="min-w-0 flex-row items-center gap-2">
+          <V2TableSelectCheckbox
+            checked={selected}
+            onCheckedChange={onSelect}
+            disabled={actions.disabled}
+            aria-label={`${t("v2.employees.import.review.selectRow", "Chọn dòng")} ${item.row}`}
+          />
+          <V2Text weight="semibold">
+            {t("v2.employees.import.review.row", "Dòng")} {item.row}
+            {item.name ? ` · ${item.name}` : ""}
+          </V2Text>
+        </V2Stack>
         <V2Button
           size="sm"
           variant="outline"

@@ -1,9 +1,15 @@
 import * as React from "react";
 import { ChevronRight, SkipForward } from "lucide-react";
-import { V2Button, V2Text } from "@/v2/shared/components";
+import {
+  V2Button,
+  V2TableSelectCheckbox,
+  V2Text,
+} from "@/v2/shared/components";
 import { cn } from "@/v2/shared/utils/cn";
 import { EmployeeImportEditCell } from "../../molecules/employee-import-edit-cell";
 import type { ImportWarningGroupData } from "./employeeImportReview.helpers";
+import { ImportBulkSkipBar } from "./ImportBulkSkipBar";
+import { useImportRowSelection } from "./useImportRowSelection";
 import {
   displayValue,
   type ImportReviewActions,
@@ -21,6 +27,11 @@ export function ImportWarningGroup({
   actions: ImportReviewActions;
 }) {
   const [open, setOpen] = React.useState(false);
+  const rowNumbers = React.useMemo(
+    () => group.rows.map((r) => r.row),
+    [group.rows],
+  );
+  const selection = useImportRowSelection(rowNumbers);
   return (
     <div
       className="rounded-lg border border-border"
@@ -44,13 +55,26 @@ export function ImportWarningGroup({
       </V2Button>
       {open && (
         <div className="flex flex-col divide-y divide-border border-t border-border">
+          <ImportBulkSkipBar
+            selection={selection}
+            t={t}
+            disabled={actions.disabled}
+            onSkip={(rows) => actions.setSkipped(rows, true)}
+            className="px-3 py-1.5"
+          />
           {group.rows.map((r) => {
             const cell = displayValue(actions, r.row, group.key, r.value);
             return (
               <div
                 key={r.row}
-                className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2 px-3 py-1.5"
+                className="grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2 px-3 py-1.5"
               >
+                <V2TableSelectCheckbox
+                  checked={selection.isSelected(r.row)}
+                  onCheckedChange={(on) => selection.toggle(r.row, on)}
+                  disabled={actions.disabled}
+                  aria-label={`${t("v2.employees.import.review.selectRow", "Chọn dòng")} ${r.row}`}
+                />
                 <V2Text variant="body-sm" truncate>
                   {t("v2.employees.import.review.row", "Dòng")} {r.row}
                   {r.name ? ` · ${r.name}` : ""}

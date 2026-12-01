@@ -12,9 +12,11 @@ import {
   groupWarningsByColumn,
 } from "./employeeImportReview.helpers";
 import type { EmployeeImportReviewProps } from "./EmployeeImportReview.type";
+import { ImportBulkSkipBar } from "./ImportBulkSkipBar";
 import { ImportErrorRowCard } from "./ImportErrorRowCard";
 import { ImportSkippedList } from "./ImportSkippedList";
 import { ImportWarningGroup } from "./ImportWarningGroup";
+import { useImportRowSelection } from "./useImportRowSelection";
 
 /** Hàng ngang icon + chữ của dòng tóm tắt */
 const ROW_CLASS = "flex-row items-center gap-1.5";
@@ -37,6 +39,11 @@ export function EmployeeImportReview(props: EmployeeImportReviewProps) {
     warnings.flatMap((g) => g.rows.map((r) => r.row)),
   ).size;
   const blocking = errors.rows.length + errors.fileErrors.length;
+  const errorRowNumbers = React.useMemo(
+    () => errors.rows.map((r) => r.row),
+    [errors.rows],
+  );
+  const errorSelection = useImportRowSelection(errorRowNumbers);
 
   return (
     <div className="flex flex-col gap-3" data-testid="employee-import-summary">
@@ -92,12 +99,22 @@ export function EmployeeImportReview(props: EmployeeImportReviewProps) {
           {errors.fileErrors.map((e, i) => (
             <V2AlertBanner key={`file-${i}`}>{e.message}</V2AlertBanner>
           ))}
+          {errors.rows.length > 1 && (
+            <ImportBulkSkipBar
+              selection={errorSelection}
+              t={t}
+              disabled={props.disabled}
+              onSkip={(rows) => props.setSkipped(rows, true)}
+            />
+          )}
           {errors.rows.map((item) => (
             <ImportErrorRowCard
               key={item.row}
               item={item}
               t={t}
               actions={props}
+              selected={errorSelection.isSelected(item.row)}
+              onSelect={(on) => errorSelection.toggle(item.row, on)}
             />
           ))}
           {blocking === 0 && (
