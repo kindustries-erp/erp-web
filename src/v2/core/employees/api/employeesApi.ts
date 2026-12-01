@@ -18,7 +18,6 @@ import type {
   EmployeeEnvelopeDto,
   EmployeeListResultDto,
   EmployeeNationalIdEnvelopeDto,
-  EmployeeNextCodeDto,
   EmployeePayloadDto,
 } from "./dtos/employee.dto";
 import type {
@@ -92,7 +91,6 @@ export const toEmployeePayload = (
   form: EmployeeFormValue,
   creating: boolean,
 ): EmployeePayloadDto => ({
-  employeeCode: text(form.employeeCode),
   fullName: form.fullName.trim(),
   status: form.status,
   email: nullable(form.email, creating),
@@ -153,9 +151,6 @@ export const employeesV2Api = {
   /** Danh mục cố định: phòng ban, hình thức làm việc */
   catalog: async (): Promise<EmployeeCatalogDto> =>
     (await v2HttpClient.get<EmployeeCatalogDto>(`${BASE}/catalog`)).data,
-  nextCode: async (): Promise<string> =>
-    (await v2HttpClient.get<EmployeeNextCodeDto>(`${BASE}/next-code`)).data
-      .nextCode,
   create: async (form: EmployeeFormValue) =>
     unwrap(
       (

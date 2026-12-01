@@ -28,6 +28,15 @@ describe("toEmployeePayload", () => {
     expect(payload.branchIds).toBeUndefined();
     expect(payload.startDate).toBeUndefined();
   });
+  it("không gửi mã nhân viên (hệ thống tự cấp, không cho sửa)", () => {
+    const withCode = { ...form, employeeCode: "NV-007" };
+    expect(toEmployeePayload(withCode, true)).not.toHaveProperty(
+      "employeeCode",
+    );
+    expect(toEmployeePayload(withCode, false)).not.toHaveProperty(
+      "employeeCode",
+    );
+  });
   it("sửa: trường nullable bị xóa gửi null để backend xóa giá trị", () => {
     const payload = toEmployeePayload(form, false);
     expect(payload.email).toBeNull();

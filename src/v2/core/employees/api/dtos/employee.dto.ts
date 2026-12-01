@@ -17,10 +17,6 @@ export interface EmployeeNationalIdEnvelopeDto {
   data: { nationalId: string | null };
 }
 
-export interface EmployeeNextCodeDto {
-  nextCode: string;
-}
-
 export interface ColumnOptionDto {
   label: string;
   value: string;
@@ -29,11 +25,10 @@ export interface ColumnOptionDto {
 export type ColumnOptionsResultDto = V2PaginatedResponse<ColumnOptionDto>;
 
 /**
- * Payload tạo/sửa. Khi sửa, trường nullable gửi `null` để xóa giá trị;
+ * Payload tạo/sửa. Không có mã nhân viên: hệ thống tự cấp khi tạo và không cho sửa. Khi sửa, trường nullable gửi `null` để xóa giá trị;
  * khi tạo, trường rỗng bị bỏ khỏi payload.
  */
 export interface EmployeePayloadDto {
-  employeeCode?: string;
   fullName: string;
   status: string;
   email?: string | null;

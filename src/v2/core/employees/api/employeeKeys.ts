@@ -8,7 +8,6 @@ export const createEmployeeKeys = (base: readonly string[]) => {
     list: (query: V2TableQuery) => [...all, "list", query] as const,
     detail: (id: string) => [...all, "detail", id] as const,
     nationalId: (id: string) => [...all, "national-id", id] as const,
-    nextCode: () => [...all, "next-code"] as const,
     branches: () => [...all, "branches"] as const,
     banks: () => [...all, "banks"] as const,
     catalog: () => [...all, "catalog"] as const,

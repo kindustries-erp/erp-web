@@ -134,4 +134,21 @@ describe("Employee form view mode render thông tin", () => {
     expect(screen.getAllByRole("textbox").length).toBeGreaterThan(0);
     expect(screen.getAllByRole("combobox").length).toBeGreaterThan(0);
   });
+
+  it("mã nhân viên: form tạo không có ô mã, form sửa hiện mã chỉ đọc", () => {
+    const { unmount } = render(
+      <EmployeeProfileSection {...base} viewing={false} creating />,
+    );
+    expect(screen.queryByText("Mã")).toBeNull();
+    unmount();
+    render(
+      <EmployeeProfileSection
+        {...base}
+        form={{ ...form, employeeCode: "NV-007" }}
+        viewing={false}
+      />,
+    );
+    const code = screen.getByDisplayValue("NV-007");
+    expect(code).toBeDisabled();
+  });
 });

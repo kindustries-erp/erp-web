@@ -22,7 +22,6 @@ export interface EmployeeApi {
   get: (id: string) => Promise<EmployeeRecord>;
   /** CCCD đầy đủ (cần quyền cập nhật), dùng khi mở form sửa */
   getNationalId: (id: string) => Promise<string>;
-  nextCode: () => Promise<string>;
   /** Danh mục cố định: phòng ban, hình thức làm việc */
   catalog: () => Promise<EmployeeCatalogDto>;
   create: (form: EmployeeFormValue) => Promise<EmployeeRecord>;

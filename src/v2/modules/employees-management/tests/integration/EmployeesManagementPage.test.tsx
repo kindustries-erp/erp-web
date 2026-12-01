@@ -8,7 +8,6 @@ const api = vi.hoisted(() => ({
   options: vi.fn(),
   get: vi.fn(),
   getNationalId: vi.fn(),
-  nextCode: vi.fn(),
   catalog: vi.fn(),
   create: vi.fn(),
   update: vi.fn(),

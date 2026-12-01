@@ -6,7 +6,6 @@ export const employeesManagementApi: EmployeeApi = {
   options: employeesV2Api.options,
   get: employeesV2Api.get,
   getNationalId: employeesV2Api.getNationalId,
-  nextCode: employeesV2Api.nextCode,
   catalog: employeesV2Api.catalog,
   create: employeesV2Api.create,
   update: employeesV2Api.update,

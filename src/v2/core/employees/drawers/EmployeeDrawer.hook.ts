@@ -43,12 +43,6 @@ export function useEmployeeDrawer(props: EmployeeDrawerProps) {
     staleTime: 0,
     gcTime: 0,
   });
-  const nextCode = useQuery({
-    queryKey: keys.nextCode(),
-    queryFn: () => api.nextCode(),
-    enabled: props.open && creating,
-    staleTime: 0,
-  });
   const branches = useEmployeeBranchOptionsQuery(
     api,
     keys,
@@ -67,14 +61,12 @@ export function useEmployeeDrawer(props: EmployeeDrawerProps) {
       setForm(loaded);
       setInitial(loaded);
     } else if (creating) {
-      const fresh = {
-        ...emptyEmployeeForm(),
-        employeeCode: nextCode.data ?? "",
-      };
+      // Mã nhân viên do hệ thống cấp khi lưu, form tạo không có ô mã
+      const fresh = emptyEmployeeForm();
       setForm(fresh);
       setInitial(fresh);
     }
-  }, [props.open, creating, detail.data, nationalId.data, nextCode.data]);
+  }, [props.open, creating, detail.data, nationalId.data]);
 
   React.useEffect(() => {
     if (!detail.error) return;
@@ -158,7 +150,7 @@ export function useEmployeeDrawer(props: EmployeeDrawerProps) {
     nationalIdMasked: detail.data?.nationalIdMasked,
     linkedUserEmail: detail.data?.linkedUser?.email,
     dirty: isEmployeeFormDirty(form, initial),
-    loading: detail.isFetching || nationalId.isFetching || nextCode.isFetching,
+    loading: detail.isFetching || nationalId.isFetching,
     saving: save.isPending,
     submit,
   };
