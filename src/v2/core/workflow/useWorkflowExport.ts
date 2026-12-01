@@ -25,11 +25,16 @@ const EXCLUDED_CLASSES = [
   "react-flow__panel",
 ];
 
-export function buildWorkflowFileName(canvasId: string, date: Date): string {
+export function buildWorkflowFileName(
+  canvasId: string,
+  date: Date,
+  versionId?: string,
+): string {
   const yyyy = date.getFullYear();
   const mm = String(date.getMonth() + 1).padStart(2, "0");
   const dd = String(date.getDate()).padStart(2, "0");
-  return `garage-workflow-${canvasId}-${yyyy}${mm}${dd}`;
+  const version = versionId ? `-ban-${versionId}` : "";
+  return `garage-workflow-${canvasId}${version}-${yyyy}${mm}${dd}`;
 }
 
 /** Khung bao của các hình chữ nhật, cộng padding. */

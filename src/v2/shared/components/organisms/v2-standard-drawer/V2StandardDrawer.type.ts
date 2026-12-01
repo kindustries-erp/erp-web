@@ -1,6 +1,9 @@
 import type * as React from "react";
 import { V2DrawerMode, V2Size, type V2DrawerModeType } from "@/v2/shared/types";
-import type { V2TabItemData } from "@/v2/shared/components/molecules/v2-tab-bar";
+import type {
+  V2TabBarVariant,
+  V2TabItemData,
+} from "@/v2/shared/components/molecules/v2-tab-bar";
 import type { DrawerAction } from "@/v2/shared/components/molecules/v2-drawer-footer";
 import type { DrawerRelatedTabItem } from "@/v2/shared/components/molecules/v2-drawer-related-deck";
 import type {
@@ -101,12 +104,14 @@ export interface V2StandardDrawerProps {
   onLeftTabChange?: (subTabKey: string) => void;
   leftTabExtra?: React.ReactNode;
 
-  // 3. Right Sub-Tabs (Optional qua V2TabBar variant="sub")
+  // 3. Right Sub-Tabs (Optional qua V2TabBar variant="underline" mặc định)
   rightTabs?: V2TabItemData[];
   activeRightTabKey?: string;
   defaultRightTabKey?: string;
   onRightTabChange?: (subTabKey: string) => void;
   rightTabExtra?: React.ReactNode;
+  /** Biến thể cho leftTabs và rightTabs (mặc định V2TabBarVariant.UNDERLINE) */
+  subTabVariant?: V2TabBarVariant;
 
   // Content Panels
   leftPanel?: React.ReactNode;

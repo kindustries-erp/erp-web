@@ -113,7 +113,7 @@ export function buildBankDetailTabs(
         <div className="flex flex-col gap-3 pb-2 flex-1 min-w-0 w-full">
           <div className="flex items-center overflow-x-auto scrollbar-none max-w-full pb-1 -mb-1">
             <V2TabBar
-              variant={V2TabBarVariant.SUB}
+              variant={V2TabBarVariant.UNDERLINE}
               activeTabKey={detailsSubTab}
               onTabChange={(k) =>
                 onDetailsSubTabChange(k as BankDetailsSubTabKey)
@@ -143,7 +143,7 @@ export function buildBankDetailTabs(
               <div className="flex flex-col gap-3 pb-2 flex-1 min-w-0 w-full">
                 <div className="flex items-center overflow-x-auto scrollbar-none max-w-full pb-1 -mb-1">
                   <V2TabBar
-                    variant={V2TabBarVariant.SUB}
+                    variant={V2TabBarVariant.UNDERLINE}
                     activeTabKey={partnerSubTab}
                     onTabChange={(k) =>
                       onPartnerSubTabChange(k as BankPartnerSubTabKey)

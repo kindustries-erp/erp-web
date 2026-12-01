@@ -99,7 +99,7 @@ export const DebtPartnerTab: React.FC<DebtPartnerTabProps> = ({
       >
         <div className="flex items-center overflow-x-auto scrollbar-none min-w-0">
           <V2TabBar
-            variant={V2TabBarVariant.SUB}
+            variant={V2TabBarVariant.UNDERLINE}
             tabs={[
               {
                 key: "all",

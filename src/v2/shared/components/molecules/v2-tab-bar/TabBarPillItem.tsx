@@ -1,7 +1,9 @@
 import * as React from "react";
+import type { LucideIcon } from "lucide-react";
 import { cn } from "@/v2/shared/utils/cn";
 import {
   V2Button,
+  V2Icon,
   V2Text,
   V2Badge,
   V2BadgeSize,
@@ -63,10 +65,22 @@ export const TabBarPillItem: React.FC<TabBarPillItemProps> = ({
       );
 
       if (React.isValidElement(tab.icon)) {
-        return <span className={iconCls}>{tab.icon}</span>;
+        return (
+          <V2Text
+            as="span"
+            color="inherit"
+            className={cn(
+              "inline-flex items-center justify-center leading-none",
+              iconCls,
+            )}
+          >
+            {tab.icon}
+          </V2Text>
+        );
       }
-      const IconComp = tab.icon as React.ElementType;
-      return <IconComp className={iconCls} />;
+      return (
+        <V2Icon icon={tab.icon as LucideIcon} size={14} className={iconCls} />
+      );
     }
 
     const colorCls = isBtnGroup
@@ -78,10 +92,26 @@ export const TabBarPillItem: React.FC<TabBarPillItemProps> = ({
         : "text-slate-400 dark:text-slate-400";
 
     if (React.isValidElement(tab.icon)) {
-      return <span className={cn("shrink-0", colorCls)}>{tab.icon}</span>;
+      return (
+        <V2Text
+          as="span"
+          color="inherit"
+          className={cn(
+            "inline-flex items-center justify-center leading-none shrink-0",
+            colorCls,
+          )}
+        >
+          {tab.icon}
+        </V2Text>
+      );
     }
-    const IconComp = tab.icon as React.ElementType;
-    return <IconComp className={cn("shrink-0 h-3.5 w-3.5", colorCls)} />;
+    return (
+      <V2Icon
+        icon={tab.icon as LucideIcon}
+        size={14}
+        className={cn("shrink-0 h-3.5 w-3.5", colorCls)}
+      />
+    );
   };
 
   const getContainerCls = () => {
@@ -157,6 +187,7 @@ export const TabBarPillItem: React.FC<TabBarPillItemProps> = ({
       </V2Text>
       {tab.dot && (
         <span
+          aria-hidden="true"
           className={cn(
             "w-1.5 h-1.5 rounded-full inline-block ml-0.5",
             DOT_COLORS[tab.dotColor || "emerald"] || "bg-emerald-500",

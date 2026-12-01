@@ -58,8 +58,8 @@ const lane = (
   height: ROW_HEIGHT,
 });
 
-/** Thẻ đặt vào ô giao giữa cột `col` và hàng `row` (đếm từ 0). */
-const card = (
+/** Thẻ đặt vào ô giao giữa cột `col` và hàng `row` (đếm từ 0). Bản sơ đồ sau dùng lại để thêm thẻ. */
+export const card = (
   id: string,
   kind: WorkflowCanvasNode["kind"],
   col: number,
@@ -79,7 +79,8 @@ const card = (
   ...options,
 });
 
-const edge = (
+/** Mũi tên của canvas end-user (key `workflow.endUser.edges.<id>`). */
+export const edge = (
   id: string,
   source: string,
   target: string,

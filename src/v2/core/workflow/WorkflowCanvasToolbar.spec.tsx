@@ -27,6 +27,7 @@ const LABELS: WorkflowCanvasToolbarLabels = {
   completed: "Kết thúc",
   cancelled: "Hủy",
   canvasLabel: "Sơ đồ:",
+  versionLabel: "Phiên bản:",
   flowsLabel: "Luồng tự động:",
   flowAll: "Tất cả luồng",
   flowAllHint: "Hiển thị mọi luồng",
@@ -125,5 +126,29 @@ describe("WorkflowCanvasToolbar", () => {
     fireEvent.click(screen.getByText("Toàn màn hình"));
 
     expect(props.onToggleFullscreen).toHaveBeenCalledTimes(1);
+  });
+
+  it("không có hoặc chỉ một phiên bản thì ẩn ô chọn Phiên bản", () => {
+    renderToolbar({
+      versionOptions: [{ value: "2026-12-01", label: "Bản 01/12/2026" }],
+      activeVersionId: "2026-12-01",
+      onSelectVersion: vi.fn(),
+    });
+
+    expect(screen.queryByText("Phiên bản:")).not.toBeInTheDocument();
+  });
+
+  it("từ 2 phiên bản thì hiện ô chọn Phiên bản với bản đang xem", () => {
+    renderToolbar({
+      versionOptions: [
+        { value: "2026-12-01", label: "Bản 01/12/2026 (hiện hành)" },
+        { value: "2026-10-19", label: "Bản 19/10/2026" },
+      ],
+      activeVersionId: "2026-10-19",
+      onSelectVersion: vi.fn(),
+    });
+
+    expect(screen.getByText("Phiên bản:")).toBeInTheDocument();
+    expect(screen.getByText("Bản 19/10/2026")).toBeInTheDocument();
   });
 });

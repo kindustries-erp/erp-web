@@ -3,43 +3,31 @@ import { describe, expect, it } from "vitest";
 import { garageEn } from "@/modules/garage/locales/en";
 import { garageVi } from "@/modules/garage/locales/vi";
 
-import {
-  GARAGE_WORKFLOW_CANVASES,
-  GARAGE_WORKFLOW_CANVAS_ORDER,
-} from "./garageWorkflowData";
-import type { WorkflowCanvasText } from "@/v2/core/workflow";
-import {
-  DEV_GUIDE,
-  END_USER_GUIDE,
-  GUIDE_PAGE_LABEL,
-  GUIDE_TOC_LABEL,
-} from "./guide/guideContent.data";
-import { GUIDE_DETAILS, GUIDE_EXAMPLE_LABEL } from "./guide/guideDetails.data";
+import { GARAGE_WORKFLOW_CANVAS_ORDER } from "./garageWorkflowData";
+import { GARAGE_WORKFLOW_VERSIONS } from "./garageWorkflowVersions";
+import type { GuideContent, WorkflowCanvasText } from "@/v2/core/workflow";
 
-function collectGuideKeys(add: (text: WorkflowCanvasText) => void) {
-  add(GUIDE_PAGE_LABEL);
-  add(GUIDE_TOC_LABEL);
-  add(GUIDE_EXAMPLE_LABEL);
-  Object.values(GUIDE_DETAILS).forEach(add);
-  [END_USER_GUIDE, DEV_GUIDE].forEach((guide) => {
-    add(guide.title);
-    add(guide.subtitle);
-    guide.sections.forEach((section) => {
-      add(section.title);
-      if (section.kind !== "static") {
-        if (section.intro) add(section.intro);
-        return;
+function collectGuideKeys(
+  guide: GuideContent,
+  add: (text: WorkflowCanvasText) => void,
+) {
+  add(guide.title);
+  add(guide.subtitle);
+  guide.sections.forEach((section) => {
+    add(section.title);
+    if (section.kind !== "static") {
+      if (section.intro) add(section.intro);
+      return;
+    }
+    section.blocks.forEach((block) => {
+      if (block.type === "paragraph") add(block.text);
+      if (block.type === "bullets") block.items.forEach(add);
+      if (block.type === "definitions") {
+        block.items.forEach((item) => {
+          add(item.term);
+          add(item.text);
+        });
       }
-      section.blocks.forEach((block) => {
-        if (block.type === "paragraph") add(block.text);
-        if (block.type === "bullets") block.items.forEach(add);
-        if (block.type === "definitions") {
-          block.items.forEach((item) => {
-            add(item.term);
-            add(item.text);
-          });
-        }
-      });
     });
   });
 }
@@ -48,28 +36,35 @@ function collectWorkflowKeys(): string[] {
   const keys = new Set<string>();
   const add = (text: WorkflowCanvasText) => keys.add(text.key);
 
-  GARAGE_WORKFLOW_CANVAS_ORDER.forEach((id) => {
-    const canvas = GARAGE_WORKFLOW_CANVASES[id];
-    add(canvas.title);
-    add(canvas.description);
-    canvas.flows?.forEach((flow) => {
-      add(flow.title);
-      add(flow.description);
-    });
-    if (canvas.corner) add(canvas.corner.title);
-    canvas.lanes.forEach((lane) => add(lane.title));
-    canvas.columns.forEach((column) => add(column.title));
-    canvas.nodes.forEach((node) => {
-      add(node.title);
-      if (node.group) add(node.group);
-      (node.badges ?? []).forEach(add);
-    });
-    canvas.edges.forEach((edge) => {
-      if (edge.label) add(edge.label);
+  GARAGE_WORKFLOW_VERSIONS.forEach((version) => {
+    add(version.label);
+    add(version.summary);
+    const guide = version.guide!;
+    [guide.pageLabel, guide.tocLabel, guide.exampleLabel].forEach(add);
+    Object.values(guide.details).forEach(add);
+    GARAGE_WORKFLOW_CANVAS_ORDER.forEach((id) => {
+      const canvas = version.canvases[id];
+      const content = guide.contentFor(canvas);
+      if (content) collectGuideKeys(content, add);
+      add(canvas.title);
+      add(canvas.description);
+      canvas.flows?.forEach((flow) => {
+        add(flow.title);
+        add(flow.description);
+      });
+      if (canvas.corner) add(canvas.corner.title);
+      canvas.lanes.forEach((lane) => add(lane.title));
+      canvas.columns.forEach((column) => add(column.title));
+      canvas.nodes.forEach((node) => {
+        add(node.title);
+        if (node.group) add(node.group);
+        (node.badges ?? []).forEach(add);
+      });
+      canvas.edges.forEach((edge) => {
+        if (edge.label) add(edge.label);
+      });
     });
   });
-
-  collectGuideKeys(add);
 
   keys.add("workflow.drawer.title");
   keys.add("workflow.drawer.subtitle");
@@ -89,6 +84,7 @@ function collectWorkflowKeys(): string[] {
     "flowAll",
     "flowAllHint",
     "canvasLabel",
+    "versionLabel",
     "clearSelection",
   ].forEach((name) => keys.add(`workflow.toolbar.${name}`));
   [
@@ -99,6 +95,9 @@ function collectWorkflowKeys(): string[] {
     "completed",
     "cancelled",
   ].forEach((name) => keys.add(`workflow.legend.${name}`));
+  ["current", "oldNotice", "backToCurrent"].forEach((name) =>
+    keys.add(`workflow.version.${name}`),
+  );
 
   return [...keys];
 }

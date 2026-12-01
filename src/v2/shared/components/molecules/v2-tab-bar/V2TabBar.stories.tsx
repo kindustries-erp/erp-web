@@ -41,6 +41,7 @@ const Demo = ({ variant }: { variant: V2TabBarVariant }) => {
 export const App = () => <Demo variant={V2TabBarVariant.APP} />;
 export const Header = () => <Demo variant={V2TabBarVariant.HEADER} />;
 export const Sub = () => <Demo variant={V2TabBarVariant.SUB} />;
+export const Underline = () => <Demo variant={V2TabBarVariant.UNDERLINE} />;
 export const SubStretch = () => {
   const [active, setActive] = useState("detail");
   return (

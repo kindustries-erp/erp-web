@@ -2,12 +2,7 @@ import * as React from "react";
 import { Plus, Users } from "lucide-react";
 import { V2Button, V2ConfirmModal, V2ModulePage } from "@/v2/shared/components";
 import type { V2ModuleTab } from "@/v2/shared/components";
-import {
-  isUserInactive,
-  useUsersQuery,
-  UserDrawer,
-  UserResetPasswordModal,
-} from "@/v2/core/users";
+import { isUserInactive, useUsersQuery, UserDrawer } from "@/v2/core/users";
 import type { UserRecord } from "@/v2/core/users";
 import {
   v2ColumnPreferencesStorage,
@@ -92,11 +87,12 @@ export function UsersManagementPage() {
         <>
           {state.drawer && (
             <UserDrawer
-              key={`${state.drawer.id ?? "new"}-${state.drawer.mode}`}
+              key={`${state.drawer.id ?? "new"}-${state.drawer.mode}-${state.drawer.initialTab ?? "info"}`}
               config={usersManagementConfig}
               open
               recordId={state.drawer.id}
               mode={state.drawer.mode}
+              initialTab={state.drawer.initialTab}
               canUpdate={state.canUpdate}
               onClose={() => state.setDrawer(null)}
             />
@@ -154,20 +150,6 @@ export function UsersManagementPage() {
             onConfirm={() => void state.confirmImpersonate()}
             onCancel={() => state.setImpersonateTarget(null)}
             onOpenChange={(open) => !open && state.setImpersonateTarget(null)}
-          />
-          <UserResetPasswordModal
-            open={Boolean(state.resetTarget)}
-            email={state.resetTarget?.email ?? ""}
-            loading={state.resetPassword.isPending}
-            t={t}
-            onSubmit={(password) => {
-              if (state.resetTarget)
-                state.resetPassword.mutate({
-                  id: state.resetTarget.id,
-                  password,
-                });
-            }}
-            onCancel={() => state.setResetTarget(null)}
           />
         </>
       }
