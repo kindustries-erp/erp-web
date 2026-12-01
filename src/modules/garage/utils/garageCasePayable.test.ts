@@ -5,6 +5,7 @@ import {
   getCasePayableAmount,
   getCaseRemainingPayable,
   readPayableAdjustment,
+  resolveGeneralCommissionAdjustment,
 } from "./garageCasePayable";
 
 const withGeneral = {
@@ -53,5 +54,33 @@ describe("garageCasePayable", () => {
       commissionPaid: 0,
       supplierExcess: 0,
     });
+  });
+});
+
+describe("resolveGeneralCommissionAdjustment", () => {
+  // Ca GR-PDV2610-0004: chi phí 59.302.000 gồm HH chung 9.302.000, phải trả của API 50.000.000.
+  const summary = { targetCost: 59302000, payableCost: 50000000 };
+
+  it("dữ liệu chi tiết không có chiPhi: vẫn trừ HH chung theo phải trả của API", () => {
+    const detail = { kgaraCommissions: { general: 9302000 } };
+    expect(resolveGeneralCommissionAdjustment(59302000, summary, detail)).toBe(
+      9302000,
+    );
+  });
+
+  it("tổng chi phí đang hiện chưa gồm HH chung: không trừ thêm", () => {
+    expect(resolveGeneralCommissionAdjustment(50000000, summary, {})).toBe(0);
+  });
+
+  it("chưa có tóm tắt: theo dòng (có chiPhi mới trừ)", () => {
+    const row = { chiPhi: 59302000, kgaraCommissions: { general: 9302000 } };
+    expect(resolveGeneralCommissionAdjustment(59302000, undefined, row)).toBe(
+      9302000,
+    );
+    expect(
+      resolveGeneralCommissionAdjustment(59302000, undefined, {
+        kgaraCommissions: { general: 9302000 },
+      }),
+    ).toBe(0);
   });
 });

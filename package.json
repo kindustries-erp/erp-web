@@ -55,6 +55,7 @@
     "e2e:invoice-pdf-source": "node e2e/invoice-pdf-source-filter.e2e.mjs",
     "e2e:garage-dashboard": "node e2e/garage-dashboard.e2e.mjs",
     "e2e:garage-kanban": "node e2e/garage-kanban.e2e.mjs",
+    "e2e:garage-kgara-commission": "node e2e/garage-kgara-commission.e2e.mjs",
     "e2e:garage-workshop-progress": "node e2e/garage-workshop-progress.e2e.mjs",
     "e2e:garage-workshop-branch-scope": "node e2e/garage-workshop-branch-scope.e2e.mjs",
     "e2e:garage-cashflow-qr": "node e2e/garage-cashflow-qr.e2e.mjs",
