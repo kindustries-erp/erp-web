@@ -496,6 +496,14 @@ export const v2En: V2Dictionary = {
             label: "Extra Large (15px)",
             desc: "Maximum readability across the application",
           },
+          xxl: {
+            label: "2X Large (16px)",
+            desc: "Ideal for large and high-resolution displays",
+          },
+          xxxl: {
+            label: "3X Large (17px)",
+            desc: "Largest text size for effortless reading",
+          },
         },
       },
       loadingState: {

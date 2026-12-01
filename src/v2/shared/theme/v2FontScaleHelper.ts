@@ -4,6 +4,8 @@ export enum V2FontSizePreset {
   MD = "md",
   LG = "lg",
   XL = "xl",
+  XXL = "xxl",
+  XXXL = "xxxl",
 }
 
 export type V2FontSizePresetType = V2FontSizePreset | `${V2FontSizePreset}`;
@@ -66,6 +68,24 @@ export const V2_FONT_SIZE_OPTIONS: readonly V2FontSizeOption[] = [
     descriptionKey: "v2.userSettings.fontSize.presets.xl.desc",
     defaultDescription: "Tăng khả năng đọc tối đa trên toàn ứng dụng",
   },
+  {
+    value: V2FontSizePreset.XXL,
+    basePx: 16,
+    scale: Number((16 / V2_BASE_FONT_SIZE_PX).toFixed(4)),
+    labelKey: "v2.userSettings.fontSize.presets.xxl.label",
+    defaultLabel: "Cực lớn (16px)",
+    descriptionKey: "v2.userSettings.fontSize.presets.xxl.desc",
+    defaultDescription: "Phù hợp màn hình lớn và độ phân giải cao",
+  },
+  {
+    value: V2FontSizePreset.XXXL,
+    basePx: 17,
+    scale: Number((17 / V2_BASE_FONT_SIZE_PX).toFixed(4)),
+    labelKey: "v2.userSettings.fontSize.presets.xxxl.label",
+    defaultLabel: "Tối đa (17px)",
+    descriptionKey: "v2.userSettings.fontSize.presets.xxxl.desc",
+    defaultDescription: "Cỡ chữ lớn nhất giúp đọc dễ dàng nhất",
+  },
 ];
 
 export function isV2FontSizePreset(value: unknown): value is V2FontSizePreset {
@@ -74,7 +94,9 @@ export function isV2FontSizePreset(value: unknown): value is V2FontSizePreset {
     value === V2FontSizePreset.SM ||
     value === V2FontSizePreset.MD ||
     value === V2FontSizePreset.LG ||
-    value === V2FontSizePreset.XL
+    value === V2FontSizePreset.XL ||
+    value === V2FontSizePreset.XXL ||
+    value === V2FontSizePreset.XXXL
   );
 }
 

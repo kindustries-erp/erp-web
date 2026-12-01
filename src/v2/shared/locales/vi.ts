@@ -496,6 +496,14 @@ export const v2Vi = {
             label: "Rất lớn (15px)",
             desc: "Tăng khả năng đọc tối đa trên toàn ứng dụng",
           },
+          xxl: {
+            label: "Cực lớn (16px)",
+            desc: "Phù hợp màn hình lớn và độ phân giải cao",
+          },
+          xxxl: {
+            label: "Tối đa (17px)",
+            desc: "Cỡ chữ lớn nhất giúp đọc dễ dàng nhất",
+          },
         },
       },
       loadingState: {
