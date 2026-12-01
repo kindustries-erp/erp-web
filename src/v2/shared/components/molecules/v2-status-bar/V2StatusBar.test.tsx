@@ -50,7 +50,9 @@ describe("V2StatusBar Molecule", () => {
     );
 
     expect(screen.getByText(/4 tabs/i)).toBeInTheDocument();
-    expect(screen.getByTestId("status-bar-clock")).toBeInTheDocument();
+    const clock = screen.getByTestId("status-bar-clock");
+    expect(clock).toBeInTheDocument();
+    expect(clock.textContent).toMatch(/^\d{2}:\d{2}:\d{2}$/);
     expect(screen.queryByText("Ctrl+K")).not.toBeInTheDocument();
 
     expect(

@@ -59,8 +59,8 @@ export default {
           foreground: "var(--foreground)",
         },
         secondary: {
-          DEFAULT: "var(--muted)",
-          foreground: "var(--foreground)",
+          DEFAULT: "var(--secondary, var(--muted))",
+          foreground: "var(--secondary-fg, var(--foreground))",
         },
         accent: {
           DEFAULT: "var(--surface-hover)",

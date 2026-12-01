@@ -26,7 +26,7 @@ export async function getUserPreferencesApi(): Promise<UserPreferencesData> {
   const res = await axiosInstance.get<{
     message: string;
     data: UserPreferencesData;
-  }>("/api/v1/app/preferences", {
+  }>("/api/v2/user-preferences", {
     _silentError: true,
   });
   return res.data.data;
@@ -35,10 +35,11 @@ export async function getUserPreferencesApi(): Promise<UserPreferencesData> {
 export async function updateUserPreferencesApi(
   payload: Partial<UserPreferencesData>,
 ): Promise<UserPreferencesData> {
+  const { tableConfigs: _ignoredTableConfigs, ...v2Payload } = payload;
   const res = await axiosInstance.patch<{
     message: string;
     data: UserPreferencesData;
-  }>("/api/v1/app/preferences", payload, {
+  }>("/api/v2/user-preferences", v2Payload, {
     _silentSuccess: true,
     _silentError: true,
   });

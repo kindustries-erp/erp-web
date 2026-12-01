@@ -85,4 +85,28 @@ describe("useV2UiSettingsStore", () => {
     );
     expect(useV2UiSettingsStore.getState().topProgressBarEnabled).toBe(false);
   });
+
+  it("sets and resets Light/Dark themeColors and syncs to server", () => {
+    useAuthStore.setState({ accessToken: "token-123" });
+    document.documentElement.classList.remove("dark");
+
+    useV2UiSettingsStore
+      .getState()
+      .setThemeColor("light", "primary", "#14B8A6");
+    expect(useV2UiSettingsStore.getState().themeColors).toEqual({
+      light: { primary: "#14b8a6" },
+    });
+    expect(document.documentElement.style.getPropertyValue("--primary")).toBe(
+      "#14b8a6",
+    );
+    expect(patchV2UserPreferences).toHaveBeenLastCalledWith({
+      uiConfigs: { themeColors: { light: { primary: "#14b8a6" } } },
+    });
+
+    useV2UiSettingsStore.getState().resetThemeColors();
+    expect(useV2UiSettingsStore.getState().themeColors).toEqual({});
+    expect(document.documentElement.style.getPropertyValue("--primary")).toBe(
+      "",
+    );
+  });
 });

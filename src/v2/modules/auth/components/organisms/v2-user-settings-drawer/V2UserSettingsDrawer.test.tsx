@@ -31,16 +31,19 @@ describe("V2UserSettingsDrawer", () => {
     document.documentElement.style.removeProperty("--app-font-scale");
   });
 
-  it("renders 2-column drawer with 2 config DrawerSections on left and live preview on right", () => {
+  it("renders 2-column drawer with 3 config DrawerSections on left and live preview on right", () => {
     render(<V2UserSettingsDrawer open onClose={vi.fn()} />);
 
     expect(screen.getByText("Cài đặt hệ thống cá nhân")).toBeInTheDocument();
     expect(screen.getByText("Cỡ chữ toàn ứng dụng")).toBeInTheDocument();
     expect(
+      screen.getByText("Màu sắc giao diện (Light / Dark)"),
+    ).toBeInTheDocument();
+    expect(
       screen.getByText("Trạng thái tải toàn ứng dụng"),
     ).toBeInTheDocument();
     expect(screen.getByText("Xem trước trực tiếp")).toBeInTheDocument();
-    expect(screen.getAllByTestId("drawer-section-body")).toHaveLength(3);
+    expect(screen.getAllByTestId("drawer-section-body")).toHaveLength(4);
   });
 
   it("updates global font size scale including xs preset via V2Combobox", () => {
@@ -87,5 +90,21 @@ describe("V2UserSettingsDrawer", () => {
       V2LoadingVariant.SUPERCAR_ROAD,
     );
     expect(useV2UiSettingsStore.getState().topProgressBarEnabled).toBe(true);
+  });
+
+  it("updates primary/secondary colors separately for Light and Dark modes", () => {
+    document.documentElement.classList.remove("dark");
+    render(<V2UserSettingsDrawer open onClose={vi.fn()} />);
+
+    fireEvent.click(screen.getByTestId("theme-colors-mode-dark"));
+    const darkPicker = screen.getByTestId("theme-color-picker-dark-primary");
+    fireEvent.change(darkPicker, { target: { value: "#8b5cf6" } });
+
+    expect(useV2UiSettingsStore.getState().themeColors).toEqual({
+      dark: { primary: "#8b5cf6" },
+    });
+
+    fireEvent.click(screen.getByTestId("theme-colors-reset-btn"));
+    expect(useV2UiSettingsStore.getState().themeColors).toEqual({});
   });
 });

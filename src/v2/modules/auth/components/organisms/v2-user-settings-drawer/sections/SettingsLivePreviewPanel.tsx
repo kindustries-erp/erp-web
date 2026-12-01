@@ -1,6 +1,7 @@
 import {
   DrawerSection,
   V2Badge,
+  V2Button,
   V2Icon,
   V2Loading,
   V2LoadingSize,
@@ -75,6 +76,17 @@ export function SettingsLivePreviewPanel({
                   "Tiến độ xưởng",
                 )}
               </V2Text>
+            </div>
+            <div className="flex items-center gap-2 pt-2">
+              <V2Button type="button" size="xs" variant="default">
+                {t("v2.userSettings.themeColors.previewPrimary", "Nút Primary")}
+              </V2Button>
+              <V2Button type="button" size="xs" variant="secondary">
+                {t(
+                  "v2.userSettings.themeColors.previewSecondary",
+                  "Nút Secondary",
+                )}
+              </V2Button>
             </div>
           </div>
         </div>

@@ -22,16 +22,17 @@ const DARK_THEMES = new Set<string>([
   AppThemeEnum.MIDNIGHT,
 ]);
 
-function formatTimeHHMM(date: Date): string {
+function formatTimeHHMMSS(date: Date): string {
   const hh = String(date.getHours()).padStart(2, "0");
   const mm = String(date.getMinutes()).padStart(2, "0");
-  return `${hh}:${mm}`;
+  const ss = String(date.getSeconds()).padStart(2, "0");
+  return `${hh}:${mm}:${ss}`;
 }
 
 /**
  * Cụm tiện ích bên phải Footer Status Bar:
  * - Số tab đang mở
- * - Giờ hệ thống
+ * - Giờ hệ thống (HH:mm:ss)
  * - Nút chuyển nhanh Theme (Light/Dark) & Ngôn ngữ (VI/EN)
  */
 export const V2StatusBarUtilities: React.FC<V2StatusBarUtilitiesProps> = ({
@@ -41,13 +42,13 @@ export const V2StatusBarUtilities: React.FC<V2StatusBarUtilitiesProps> = ({
   const appTheme = useAppStore((s) => s.appTheme);
   const setAppTheme = useAppStore((s) => s.setAppTheme);
   const [timeText, setTimeText] = React.useState(() =>
-    formatTimeHHMM(new Date()),
+    formatTimeHHMMSS(new Date()),
   );
 
   React.useEffect(() => {
     const timer = setInterval(() => {
-      setTimeText(formatTimeHHMM(new Date()));
-    }, 30_000);
+      setTimeText(formatTimeHHMMSS(new Date()));
+    }, 1_000);
     return () => clearInterval(timer);
   }, []);
 
