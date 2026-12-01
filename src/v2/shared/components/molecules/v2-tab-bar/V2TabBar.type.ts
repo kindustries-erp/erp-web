@@ -7,6 +7,8 @@ export enum V2TabBarVariant {
   APP = "app",
   HEADER = "header",
   SUB = "sub",
+  /** Thanh sub-tab gạch chân trượt dùng trong Drawer để tách cấp với Header Pill */
+  UNDERLINE = "underline",
   BUTTON_GROUP = "button-group",
   PAGE = "page",
   PILL = "pill",

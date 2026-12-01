@@ -4,6 +4,7 @@ import { TabBarPagePillView } from "./TabBarPagePillView";
 import { TabBarPillView } from "./TabBarPillView";
 import { TabBarChipView } from "./TabBarChipView";
 import { TabBarAppView } from "./TabBarAppView";
+import { TabBarUnderlineView } from "./TabBarUnderlineView";
 import { V2TabBarVariant, type V2TabBarProps } from "./V2TabBar.type";
 
 export const V2TabBar: React.FC<V2TabBarProps> = ({
@@ -76,6 +77,20 @@ export const V2TabBar: React.FC<V2TabBarProps> = ({
         metricMode={metricMode}
         equalWidth={equalWidth}
         indicator={indicator}
+      />
+    );
+  }
+
+  if (variant === V2TabBarVariant.UNDERLINE) {
+    return (
+      <TabBarUnderlineView
+        tabs={tabs}
+        activeKey={activeKey}
+        onSelect={handleSelect}
+        extra={extra}
+        className={className}
+        ariaLabel={ariaLabel}
+        stretch={stretch}
       />
     );
   }

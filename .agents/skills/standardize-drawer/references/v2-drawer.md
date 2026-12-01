@@ -131,19 +131,20 @@ export interface V2StandardDrawerProps {
   onTabChange?: (tabKey: string) => void;
   tabBarExtra?: React.ReactNode;
 
-  // 2. Left Sub-Tabs (Optional qua V2TabBar variant="sub")
+  // 2. Left Sub-Tabs (Optional qua V2TabBar variant="underline" mặc định, tùy chỉnh bằng subTabVariant)
   leftTabs?: V2TabItemData[];
   activeLeftTabKey?: string;
   defaultLeftTabKey?: string;
   onLeftTabChange?: (subTabKey: string) => void;
   leftTabExtra?: React.ReactNode;
 
-  // 3. Right Sub-Tabs (Optional qua V2TabBar variant="sub")
+  // 3. Right Sub-Tabs (Optional qua V2TabBar variant="underline" mặc định, tùy chỉnh bằng subTabVariant)
   rightTabs?: V2TabItemData[];
   activeRightTabKey?: string;
   defaultRightTabKey?: string;
   onRightTabChange?: (subTabKey: string) => void;
   rightTabExtra?: React.ReactNode;
+  subTabVariant?: V2TabBarVariant;
 
   // Content Panels
   leftPanel?: React.ReactNode;

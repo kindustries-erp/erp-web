@@ -320,4 +320,32 @@ describe("V2TabBar Molecule", () => {
       window.dispatchEvent(new Event("resize"));
     });
   });
+
+  it("renders variant=V2TabBarVariant.UNDERLINE with sliding indicator, extra and disabled guard", () => {
+    const handleChange = vi.fn();
+    render(
+      <V2TabBar
+        variant={V2TabBarVariant.UNDERLINE}
+        tabs={mockTabs}
+        activeTabKey="tab1"
+        onTabChange={handleChange}
+        extra={<button type="button">ExtraUnderline</button>}
+      />,
+    );
+
+    const tab1 = screen.getByRole("tab", { name: /Chi tiết/ });
+    const tab2 = screen.getByRole("tab", { name: /Tài chính/ });
+    const tab3 = screen.getByRole("tab", { name: /Chứng từ/ });
+
+    expect(tab1).toHaveAttribute("aria-selected", "true");
+    expect(tab1).toHaveAttribute("id", "underline-tab-tab1");
+    expect(tab2).toHaveAttribute("aria-selected", "false");
+    expect(screen.getByText("ExtraUnderline")).toBeInTheDocument();
+
+    fireEvent.click(tab2);
+    expect(handleChange).toHaveBeenCalledWith("tab2");
+
+    fireEvent.click(tab3);
+    expect(handleChange).not.toHaveBeenCalledWith("tab3");
+  });
 });

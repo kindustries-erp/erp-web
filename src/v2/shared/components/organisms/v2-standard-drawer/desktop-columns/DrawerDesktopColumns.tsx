@@ -24,6 +24,8 @@ export const DrawerDesktopColumns: React.FC<DrawerDesktopColumnsProps> = ({
   const isRightCollapsed =
     h.isRightPanelCollapsed || Boolean(h.activeTabItem?.hideRightPanel);
 
+  const subTabVariant = props.subTabVariant ?? V2TabBarVariant.UNDERLINE;
+
   return (
     <div
       className={cn(
@@ -41,7 +43,7 @@ export const DrawerDesktopColumns: React.FC<DrawerDesktopColumnsProps> = ({
       >
         {props.leftTabs && props.leftTabs.length > 0 && (
           <V2TabBar
-            variant={V2TabBarVariant.SUB}
+            variant={subTabVariant}
             tabs={props.leftTabs}
             activeTabKey={h.activeLeftTabKey}
             onTabChange={h.handleLeftTabChange}
@@ -78,7 +80,7 @@ export const DrawerDesktopColumns: React.FC<DrawerDesktopColumnsProps> = ({
           >
             {props.rightTabs && props.rightTabs.length > 0 && (
               <V2TabBar
-                variant={V2TabBarVariant.SUB}
+                variant={subTabVariant}
                 tabs={props.rightTabs}
                 activeTabKey={h.activeRightTabKey}
                 onTabChange={h.handleRightTabChange}
