@@ -3,7 +3,7 @@
 Nguồn: các lần chạy trên `erp_greenway_staging` ngày 2026-11-29 (backfill cases-garage) và 2026-11-30 → 2026-12-01 (chuỗi hoa hồng KGara, plan `../garage-kgara-commission/`). **Chưa chạy và chưa đọc gì trên production.**
 Cả chuỗi đã diễn tập trên `erp_greenway_test` (bản sao staging, 2026-11-30) và chạy thật trên staging tới `verify` PASS. **Chưa sẵn sàng cho production**: còn việc mở ở mục 5. Mỗi bước ghi đều cần anh duyệt riêng (D6).
 Số liệu staging chỉ để tham khảo, không dùng làm số mong đợi cho production.
-Hướng dẫn cho kế toán: `../garage-kgara-commission/huong-dan-ke-toan.md`.
+Hướng dẫn cho kế toán: trong sơ đồ quy trình Garage Hub, bản 01/12/2026 (cách mở: `../garage-kgara-commission/huong-dan-ke-toan.md`).
 
 ## 1. Lỗi đã gặp và cách phòng
 
