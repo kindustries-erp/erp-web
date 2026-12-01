@@ -49,10 +49,10 @@ export const TabBarPillItem: React.FC<TabBarPillItemProps> = ({
       const colorCls = isActive
         ? isHeader
           ? "text-white dark:text-teal-300"
-          : "text-teal-600 dark:text-teal-300"
+          : "text-primary"
         : isHeader
           ? "text-muted-foreground group-hover:text-foreground dark:text-slate-400 dark:group-hover:text-slate-200"
-          : "text-slate-500 dark:text-zinc-500";
+          : "text-muted-fg";
 
       const iconCls = cn(
         "shrink-0 transition-all duration-150 ease-out",
@@ -127,8 +127,8 @@ export const TabBarPillItem: React.FC<TabBarPillItemProps> = ({
     }
     // isSub:
     return isActive
-      ? "text-slate-950 font-semibold dark:text-teal-200"
-      : "text-slate-700 font-medium hover:text-slate-950 dark:text-slate-300 dark:hover:text-slate-100";
+      ? "text-foreground font-semibold"
+      : "text-muted-fg font-medium hover:text-foreground";
   };
 
   const getBadgeCls = () => {

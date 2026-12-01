@@ -22,6 +22,10 @@ import {
   type V2ThemeColorSlot,
   type V2ThemeColorsConfig,
 } from "@/v2/shared/theme/v2ThemeColorHelper";
+import {
+  V2_SYSTEM_TIMEZONE,
+  isValidTimezoneSetting,
+} from "@/v2/shared/utils/v2TimezoneHelper";
 
 export const V2_UI_SETTINGS_STORAGE_KEY = "v2_ui_settings";
 
@@ -41,6 +45,7 @@ export interface V2UiSettingsState {
   loadingVariant: V2LoadingVariant;
   topProgressBarEnabled: boolean;
   themeColors: V2ThemeColorsConfig;
+  timezone: string;
   setFontSize: (fontSize: V2FontSizePreset) => void;
   setLoadingVariant: (variant: V2LoadingVariantType) => void;
   setTopProgressBarEnabled: (enabled: boolean) => void;
@@ -49,6 +54,7 @@ export interface V2UiSettingsState {
     slot: V2ThemeColorSlot,
     hex?: string,
   ) => void;
+  setTimezone: (timezone: string) => void;
   resetThemeColors: () => void;
   resetUiSettings: () => void;
   applyServerUiConfigs: (uiConfigs: unknown) => void;
@@ -59,11 +65,13 @@ export const DEFAULT_V2_UI_SETTINGS: {
   loadingVariant: V2LoadingVariant;
   topProgressBarEnabled: boolean;
   themeColors: V2ThemeColorsConfig;
+  timezone: string;
 } = {
   fontSize: V2FontSizePreset.MD,
   loadingVariant: V2LoadingVariant.SUPERCAR_ROAD,
   topProgressBarEnabled: true,
   themeColors: {},
+  timezone: V2_SYSTEM_TIMEZONE,
 };
 
 export const useV2UiSettingsStore = create<V2UiSettingsState>()(
@@ -118,6 +126,14 @@ export const useV2UiSettingsStore = create<V2UiSettingsState>()(
         syncUiConfigsToServer({ themeColors: {} });
       },
 
+      setTimezone: (timezone) => {
+        const next = isValidTimezoneSetting(timezone)
+          ? timezone.trim()
+          : V2_SYSTEM_TIMEZONE;
+        set({ timezone: next });
+        syncUiConfigsToServer({ timezone: next });
+      },
+
       resetUiSettings: () => {
         set({ ...DEFAULT_V2_UI_SETTINGS });
         applyV2FontScale(DEFAULT_V2_UI_SETTINGS.fontSize);
@@ -135,6 +151,7 @@ export const useV2UiSettingsStore = create<V2UiSettingsState>()(
             | "loadingVariant"
             | "topProgressBarEnabled"
             | "themeColors"
+            | "timezone"
           >
         > = {};
 
@@ -152,6 +169,9 @@ export const useV2UiSettingsStore = create<V2UiSettingsState>()(
           const normalizedColors = normalizeV2ThemeColors(raw.themeColors);
           patch.themeColors = normalizedColors;
           applyV2ThemeColors(normalizedColors);
+        }
+        if (isValidTimezoneSetting(raw.timezone)) {
+          patch.timezone = raw.timezone.trim();
         }
 
         if (Object.keys(patch).length > 0) {

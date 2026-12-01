@@ -13,9 +13,9 @@ describe("v2FontScaleHelper", () => {
     document.documentElement.removeAttribute("data-v2-font-size");
   });
 
-  it("exposes 7 presets (11px, 12px, 13px, 14px, 15px, 16px, 17px)", () => {
+  it("exposes 10 presets (11px..20px)", () => {
     expect(V2_FONT_SIZE_OPTIONS.map((o) => o.basePx)).toEqual([
-      11, 12, 13, 14, 15, 16, 17,
+      11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
     ]);
   });
 
@@ -24,12 +24,15 @@ describe("v2FontScaleHelper", () => {
     expect(isV2FontSizePreset("lg")).toBe(true);
     expect(isV2FontSizePreset("xxl")).toBe(true);
     expect(isV2FontSizePreset("xxxl")).toBe(true);
+    expect(isV2FontSizePreset("4xl")).toBe(true);
+    expect(isV2FontSizePreset("6xl")).toBe(true);
     expect(isV2FontSizePreset("huge")).toBe(false);
     expect(resolveV2FontScale("xs")).toBeCloseTo(11 / 13, 3);
     expect(resolveV2FontScale("md")).toBe(1);
     expect(resolveV2FontScale("xl")).toBeCloseTo(15 / 13, 3);
     expect(resolveV2FontScale("xxl")).toBeCloseTo(16 / 13, 3);
     expect(resolveV2FontScale("xxxl")).toBeCloseTo(17 / 13, 3);
+    expect(resolveV2FontScale("6xl")).toBeCloseTo(20 / 13, 3);
   });
 
   it("applies --app-font-scale and data-v2-font-size to documentElement", () => {

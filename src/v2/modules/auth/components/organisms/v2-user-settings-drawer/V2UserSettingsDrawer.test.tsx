@@ -31,7 +31,7 @@ describe("V2UserSettingsDrawer", () => {
     document.documentElement.style.removeProperty("--app-font-scale");
   });
 
-  it("renders 2-column drawer with 3 config DrawerSections on left and live preview on right", () => {
+  it("renders 2-column drawer with 4 config DrawerSections on left and live preview on right", () => {
     render(<V2UserSettingsDrawer open onClose={vi.fn()} />);
 
     expect(screen.getByText("Cài đặt hệ thống cá nhân")).toBeInTheDocument();
@@ -39,24 +39,48 @@ describe("V2UserSettingsDrawer", () => {
     expect(
       screen.getByText("Màu sắc giao diện (Light / Dark)"),
     ).toBeInTheDocument();
+    expect(screen.getByText("Múi giờ hiển thị")).toBeInTheDocument();
     expect(
       screen.getByText("Trạng thái tải toàn ứng dụng"),
     ).toBeInTheDocument();
     expect(screen.getByText("Xem trước trực tiếp")).toBeInTheDocument();
-    expect(screen.getAllByTestId("drawer-section-body")).toHaveLength(4);
+    expect(screen.getAllByTestId("drawer-section-body")).toHaveLength(5);
   });
 
-  it("updates global font size scale including xs preset via V2Combobox", () => {
+  it("updates global font size scale via V2Slider keyboard, stepper buttons and step pills", () => {
     render(<V2UserSettingsDrawer open onClose={vi.fn()} />);
 
-    const fontWrap = screen.getByTestId("settings-font-size-combobox");
-    fireEvent.click(within(fontWrap).getByRole("combobox"));
-    fireEvent.click(screen.getByRole("option", { name: /Rất nhỏ \(11px\)/i }));
-
+    const slider = screen.getByTestId("settings-font-size-slider");
+    fireEvent.keyDown(slider, { key: "Home" });
     expect(useV2UiSettingsStore.getState().fontSize).toBe(V2FontSizePreset.XS);
     expect(document.documentElement.getAttribute("data-v2-font-size")).toBe(
       "xs",
     );
+
+    fireEvent.click(screen.getByTestId("settings-font-size-increase"));
+    expect(useV2UiSettingsStore.getState().fontSize).toBe(V2FontSizePreset.SM);
+
+    fireEvent.click(screen.getByTestId("settings-font-size-step-xl"));
+    expect(useV2UiSettingsStore.getState().fontSize).toBe(V2FontSizePreset.XL);
+
+    fireEvent.click(screen.getByTestId("settings-font-size-step-6xl"));
+    expect(useV2UiSettingsStore.getState().fontSize).toBe(V2FontSizePreset.XL6);
+  });
+
+  it("switches between system timezone and custom timezone combobox", () => {
+    render(<V2UserSettingsDrawer open onClose={vi.fn()} />);
+
+    expect(screen.getByTestId("timezone-system-info")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: /Chọn múi giờ/i }));
+
+    const tzWrap = screen.getByTestId("settings-timezone-combobox");
+    fireEvent.click(within(tzWrap).getByRole("combobox"));
+    fireEvent.click(screen.getByRole("option", { name: /Asia\/Tokyo/i }));
+
+    expect(useV2UiSettingsStore.getState().timezone).toBe("Asia/Tokyo");
+
+    fireEvent.click(screen.getByRole("tab", { name: /Theo hệ thống/i }));
+    expect(useV2UiSettingsStore.getState().timezone).toBe("system");
   });
 
   it("updates global loading variant via V2Combobox and top progress bar toggle", () => {
@@ -96,7 +120,7 @@ describe("V2UserSettingsDrawer", () => {
     document.documentElement.classList.remove("dark");
     render(<V2UserSettingsDrawer open onClose={vi.fn()} />);
 
-    fireEvent.click(screen.getByTestId("theme-colors-mode-dark"));
+    fireEvent.click(screen.getByRole("tab", { name: /Chế độ Tối/i }));
     const darkPicker = screen.getByTestId("theme-color-picker-dark-primary");
     fireEvent.change(darkPicker, { target: { value: "#8b5cf6" } });
 

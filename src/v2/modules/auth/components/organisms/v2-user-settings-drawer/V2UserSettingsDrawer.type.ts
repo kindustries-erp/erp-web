@@ -34,3 +34,8 @@ export interface ThemeColorsSettingsSectionProps {
   ) => void;
   onResetThemeColors: () => void;
 }
+
+export interface TimezoneSettingsSectionProps {
+  timezone: string;
+  onChangeTimezone: (timezone: string) => void;
+}

@@ -14,4 +14,6 @@ export interface V2StatusBarProps extends V2BaseProps<HTMLElement> {
   openTabCount?: number;
   /** Hiển thị cụm tiện ích bên phải (mặc định true) */
   showUtilities?: boolean;
+  /** Ghi đè múi giờ hiển thị ở đồng hồ footer (mặc định lấy từ store) */
+  timezone?: string;
 }

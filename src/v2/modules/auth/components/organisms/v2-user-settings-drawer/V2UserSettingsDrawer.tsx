@@ -11,6 +11,7 @@ import { FontSizeSettingsSection } from "./sections/FontSizeSettingsSection";
 import { LoadingStateSettingsSection } from "./sections/LoadingStateSettingsSection";
 import { SettingsLivePreviewPanel } from "./sections/SettingsLivePreviewPanel";
 import { ThemeColorsSettingsSection } from "./sections/ThemeColorsSettingsSection";
+import { TimezoneSettingsSection } from "./sections/TimezoneSettingsSection";
 import type { V2UserSettingsDrawerProps } from "./V2UserSettingsDrawer.type";
 
 export function V2UserSettingsDrawer({
@@ -23,11 +24,13 @@ export function V2UserSettingsDrawer({
     loadingVariant,
     topProgressBarEnabled,
     themeColors,
+    timezone,
     previewingTopProgress,
     setFontSize,
     setLoadingVariant,
     setTopProgressBarEnabled,
     setThemeColor,
+    setTimezone,
     resetThemeColors,
     resetUiSettings,
     triggerTopProgressPreview,
@@ -76,6 +79,11 @@ export function V2UserSettingsDrawer({
             onResetThemeColors={resetThemeColors}
           />
 
+          <TimezoneSettingsSection
+            timezone={timezone}
+            onChangeTimezone={setTimezone}
+          />
+
           <LoadingStateSettingsSection
             loadingVariant={loadingVariant}
             topProgressBarEnabled={topProgressBarEnabled}
@@ -90,6 +98,7 @@ export function V2UserSettingsDrawer({
         <SettingsLivePreviewPanel
           loadingVariant={loadingVariant}
           topProgressBarEnabled={topProgressBarEnabled}
+          timezone={timezone}
         />
       }
     />

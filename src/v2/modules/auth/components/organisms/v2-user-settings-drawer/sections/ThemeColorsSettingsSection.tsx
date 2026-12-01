@@ -4,6 +4,8 @@ import {
   V2Button,
   V2Icon,
   V2Stack,
+  V2TabBar,
+  V2TabBarVariant,
   V2Text,
 } from "@/v2/shared/components";
 import {
@@ -63,28 +65,34 @@ export function ThemeColorsSettingsSection({
       data-testid="settings-theme-colors-section"
     >
       <V2Stack gap="sm">
-        <div className="flex items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-muted p-0.5">
-            <V2Button
-              type="button"
-              size="xs"
-              variant={activeMode === "light" ? "default" : "ghost"}
-              onClick={() => setActiveMode("light")}
-              data-testid="theme-colors-mode-light"
-            >
-              <V2Icon icon={Sun} size={12} className="mr-1" />
-              {t("v2.userSettings.themeColors.lightMode", "Chế độ Sáng")}
-            </V2Button>
-            <V2Button
-              type="button"
-              size="xs"
-              variant={activeMode === "dark" ? "default" : "ghost"}
-              onClick={() => setActiveMode("dark")}
-              data-testid="theme-colors-mode-dark"
-            >
-              <V2Icon icon={Moon} size={12} className="mr-1" />
-              {t("v2.userSettings.themeColors.darkMode", "Chế độ Tối")}
-            </V2Button>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
+            <V2TabBar
+              variant={V2TabBarVariant.SUB}
+              activeTabKey={activeMode}
+              onTabChange={(key) => setActiveMode(key as V2ThemeColorMode)}
+              className="pb-0"
+              tabs={[
+                {
+                  key: "light",
+                  label: t(
+                    "v2.userSettings.themeColors.lightMode",
+                    "Chế độ Sáng",
+                  ),
+                  icon: Sun,
+                  alwaysShowIcon: true,
+                },
+                {
+                  key: "dark",
+                  label: t(
+                    "v2.userSettings.themeColors.darkMode",
+                    "Chế độ Tối",
+                  ),
+                  icon: Moon,
+                  alwaysShowIcon: true,
+                },
+              ]}
+            />
           </div>
 
           <V2Button

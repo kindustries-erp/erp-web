@@ -109,4 +109,27 @@ describe("useV2UiSettingsStore", () => {
       "",
     );
   });
+
+  it("updates timezone, syncs to server, hydrates valid server timezone, and resets to system", () => {
+    useAuthStore.setState({ accessToken: "token-123" });
+
+    useV2UiSettingsStore.getState().setTimezone("Asia/Tokyo");
+    expect(useV2UiSettingsStore.getState().timezone).toBe("Asia/Tokyo");
+    expect(patchV2UserPreferences).toHaveBeenLastCalledWith({
+      uiConfigs: { timezone: "Asia/Tokyo" },
+    });
+
+    useV2UiSettingsStore.getState().applyServerUiConfigs({
+      timezone: "America/New_York",
+    });
+    expect(useV2UiSettingsStore.getState().timezone).toBe("America/New_York");
+
+    useV2UiSettingsStore.getState().applyServerUiConfigs({
+      timezone: "Invalid/Zone",
+    });
+    expect(useV2UiSettingsStore.getState().timezone).toBe("America/New_York");
+
+    useV2UiSettingsStore.getState().resetUiSettings();
+    expect(useV2UiSettingsStore.getState().timezone).toBe("system");
+  });
 });

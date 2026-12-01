@@ -470,6 +470,8 @@ export const v2En: V2Dictionary = {
         sectionTitle: "Global Font Size",
         description:
           "Adjust typography scale consistently across the entire application.",
+        decrease: "Decrease font size",
+        increase: "Increase font size",
         previewTitle: "Live preview",
         previewHeading: "Sample service order heading",
         previewBody:
@@ -502,7 +504,19 @@ export const v2En: V2Dictionary = {
           },
           xxxl: {
             label: "3X Large (17px)",
-            desc: "Largest text size for effortless reading",
+            desc: "Large text size for comfortable reading",
+          },
+          "4xl": {
+            label: "4X Large (18px)",
+            desc: "Enhanced scale for wide displays",
+          },
+          "5xl": {
+            label: "5X Large (19px)",
+            desc: "High-visibility display scale",
+          },
+          "6xl": {
+            label: "Maximum (20px)",
+            desc: "Largest font size (20px) for maximum readability",
           },
         },
       },
@@ -523,6 +537,18 @@ export const v2En: V2Dictionary = {
         sectionTitle: "Live Preview",
         sidebarSampleTitle: "Sample sidebar menu",
         sidebarSampleItem: "Workshop Progress",
+        timezoneTitle: "Status bar clock",
+        timezoneSystem: "System default ({{tz}})",
+      },
+      timezone: {
+        sectionTitle: "Display Timezone",
+        description:
+          "Follow your device timezone or choose a custom timezone for the status bar clock.",
+        systemMode: "System default",
+        customMode: "Custom timezone",
+        detectedLabel: "Detected device timezone:",
+        selectLabel: "Select timezone",
+        searchPlaceholder: "Search timezone (e.g. Asia/Ho_Chi_Minh)...",
       },
       themeColors: {
         sectionTitle: "Theme Colors (Light / Dark)",
@@ -544,6 +570,16 @@ export const v2En: V2Dictionary = {
           slate: "Slate",
         },
       },
+    },
+    statusBar: {
+      openTabsTooltip: "Open tabs count",
+      tabsUnit: "tabs",
+      toggleTheme: "Toggle Light/Dark theme",
+      switchToLight: "Switch to Light mode",
+      switchToDark: "Switch to Dark mode",
+      toggleLocale: "Switch language VI/EN",
+      clockTooltipSystem: "System default: {{tz}} ({{offset}})",
+      clockTooltipCustom: "Timezone: {{tz}} ({{offset}})",
     },
   },
 };

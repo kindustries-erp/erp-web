@@ -11,6 +11,7 @@ export interface V2UiConfigsPayload {
   topProgressBarEnabled?: boolean;
   sidebarCollapsed?: boolean;
   themeColors?: V2ThemeColorsConfig;
+  timezone?: string;
 }
 
 export interface V2UserPreferencesResponse {
@@ -24,6 +25,7 @@ export interface V2UserPreferencesResponse {
   > & {
     sidebarCollapsed?: boolean;
     themeColors?: V2ThemeColorsConfig;
+    timezone?: string;
   };
 }
 
