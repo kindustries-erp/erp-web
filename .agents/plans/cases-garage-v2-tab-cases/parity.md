@@ -152,3 +152,22 @@ Cách kiểm: đọc code V2 hiện tại, cùng test và kiểm trình duyệt 
 | Đợt 2 | Thêm, sửa, xóa cấn trừ và hóa đơn; thanh toán theo dòng; sửa liên kết sơ đồ; chứng từ gốc và PDF |
 
 Mục 7: chênh lệch "còn phải trả" đã chốt phương án A (mục 8). Chênh lệch tên chi nhánh **chưa có xác nhận** (walkthrough mục 4).
+
+## 10. Tác động phụ của các route ghi V1 (đợt 2, task 0.1.2, KINDU-2617, 2026-12-01)
+
+Nguồn: `erp-api/src/kgara-api-core/controllers/kgara-case-financial.controller.ts`, `services/kgara-case-settlement-calc.service.ts`, `helpers/kgara-oj-debt-rule.helper.ts`, `hub/ledger-projector.port.ts`.
+
+| Route V1 | Ghi | Sau khi ghi | V2 làm khác |
+| :--- | :--- | :--- | :--- |
+| `POST cases/:id/settlements` | thêm dòng `kgara_case_settlements` (không DTO class, không transaction) | `recalculateCaseSettlementSummary` (ghi `tien_da_thanh_toan`, `tien_con_phai_thanh_toan` của `kgara_cases`), rồi `projectCase` sổ nợ | DTO class; transaction có khóa phiếu; thêm `recomputeAmounts` V2 (V1 **không** tính lại `cases_garage`); chặn trùng giao dịch ngân hàng |
+| `PATCH cases/:id/settlements/:sid` | sửa số tiền, nội dung, ghi chú, ngày, đối tác | như trên; chặn sửa dòng `ON_SYSTEM` | chặn thêm dòng có `cashflow_voucher_id` (sửa ở phiếu thu chi) |
+| `DELETE cases/:id/settlements/:sid` | **xóa cứng** | như trên | xóa cứng theo Q2, có xác nhận và audit `before` đủ field |
+| `POST cases/:id/linked-invoices` | thêm `kgara_case_linked_invoice` (bỏ qua nếu đã có) | `refreshOjDebtFlag`; có đổi cờ thì chiếu V2 (`notifyCaseProjector`) rồi sổ nợ | ghi cờ V2 trong cùng transaction, sổ nợ sau commit |
+| `DELETE cases/:id/linked-invoices/:lid` | xóa cứng liên kết (không đụng cấn trừ, netoff) | như trên | như trên; audit `before` |
+
+Ghi chú:
+- V1 bỏ qua id tạm (`tmp-`, `manual-tmp-`) và id không phải UUID. V2 kiểm bằng `ParseUUIDPipe` (400).
+- Lỗi chiếu sổ nợ ở V1 chỉ ghi log; V2 giữ cách này cho bước sau commit (script đối soát bắt lệch).
+- Drawer thanh toán theo dòng V1 chỉ gọi lại 2 route thêm cấn trừ và thêm hóa đơn; không có route riêng.
+
+**Tên chi nhánh (mục 7):** đóng. Anh chốt 2026-12-01 giữ tên chi nhánh ERP như V2 (Q3).
