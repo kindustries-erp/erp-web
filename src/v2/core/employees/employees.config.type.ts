@@ -1,3 +1,4 @@
+import type { V2ErpResource } from "@/v2/shared/types";
 import type { EmployeeApi } from "./api/employeeApi.type";
 import type { EmployeeKeys } from "./api/employeeKeys";
 
@@ -8,7 +9,7 @@ export interface EmployeeModuleConfig {
   /** Id bảng để lưu cấu hình cột của người dùng */
   tableId: string;
   /** Tên collection để kiểm tra quyền (employees) */
-  permissionCollection: string;
+  permissionCollection: V2ErpResource;
   /** Cột hiển thị theo từng chế độ xem hệ thống */
   viewVisibility: Record<string, Record<string, boolean>>;
 }

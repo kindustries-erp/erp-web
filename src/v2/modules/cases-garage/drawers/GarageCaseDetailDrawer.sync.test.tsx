@@ -96,7 +96,8 @@ describe("GarageCaseDetailDrawer: đồng bộ một phiếu", () => {
 
   it("không có quyền tạo thì không có nút", async () => {
     vi.mocked(useV2HasPermission).mockImplementation(
-      (permission) => permission?.action !== "create",
+      (permission) =>
+        !Array.isArray(permission) && permission?.action !== "create",
     );
     renderDrawer();
     // Chờ phiếu hiện lên rồi mới kết luận không có nút.

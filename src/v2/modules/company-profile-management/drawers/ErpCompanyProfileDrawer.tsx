@@ -1,5 +1,6 @@
 import { V2CompanyProfileDrawer } from "@/v2/core/company-profile";
 import { V2_API_BASE_URL } from "@/v2/shared/api/v2HttpClient";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2CompanyProfile } from "../hooks/useV2CompanyProfile";
 
@@ -21,8 +22,8 @@ export function ErpCompanyProfileDrawer({
     isUploadingLogo,
   } = useV2CompanyProfile();
   const canEdit = useV2HasPermission({
-    collection: "company_profile",
-    action: "update",
+    collection: V2ErpResource.COMPANY_PROFILE,
+    action: V2ErpAction.UPDATE,
   });
 
   return (

@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { GarageCaseDetail } from "@/v2/core/cases-garage";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
@@ -17,8 +18,8 @@ export function useGarageCaseKgaraSync(
 ) {
   const { t } = useV2Translation();
   const canSync = useV2HasPermission({
-    collection: "garage",
-    action: "create",
+    collection: V2ErpResource.GARAGE,
+    action: V2ErpAction.CREATE,
   });
   const client = useQueryClient();
   const sync = useMutation({

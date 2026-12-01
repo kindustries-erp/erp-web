@@ -99,8 +99,8 @@ describe("useV2AdminNav hook", () => {
 
   it("lọc các mục điều hướng admin dựa trên phân quyền RBAC", () => {
     mockCan.mockImplementation((req?: { collection: string }) => {
-      // Chỉ cho phép xem các mục không đòi quyền hoặc không phải admin_users
-      return !req || req.collection !== "admin_users";
+      // Chỉ cho phép xem dashboard, ẩn các mục admin_users và activity_logs
+      return !req || req.collection === "dashboard";
     });
 
     const { result } = renderHook(() => useV2AdminNav());
@@ -113,5 +113,6 @@ describe("useV2AdminNav hook", () => {
     expect(allItemIds).not.toContain("admin-users");
     expect(allItemIds).not.toContain("admin-permissions");
     expect(allItemIds).not.toContain("admin-audit-logs");
+    expect(allItemIds).not.toContain("admin-settings");
   });
 });

@@ -5,6 +5,7 @@ import {
   type V2DrawerFieldItem,
 } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import type { ProcurementApi } from "../../../../procurement.types";
 import type {
@@ -54,7 +55,9 @@ export function ProcurementOrderHeaderSection({
   onPickRequest,
 }: ProcurementOrderHeaderSectionProps) {
   const { t } = useV2Translation();
-  const canReadInvoices = useV2HasPermission({ collection: "invoices" });
+  const canReadInvoices = useV2HasPermission({
+    collection: V2ErpResource.INVOICES,
+  });
   const title = t("v2.procurement.sections.header", "Thông tin đơn");
 
   if (viewing) {

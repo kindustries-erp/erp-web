@@ -1,3 +1,4 @@
+import { V2ErpAction } from "@/v2/shared/types";
 import { V2Text } from "@/v2/shared/components";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -8,7 +9,7 @@ import { AuditLogsPage } from "./AuditLogsPage";
 export function AuditLogsGuarded() {
   const allowed = useV2HasPermission({
     collection: auditLogsConfig.permissionCollection,
-    action: "read",
+    action: V2ErpAction.READ,
   });
   const { t } = useV2Translation();
 

@@ -10,6 +10,7 @@ import {
   applyV2ColumnSummaries,
   getV2SummaryKeys,
 } from "@/v2/shared/components/templates/v2-module-page";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
@@ -37,8 +38,8 @@ export function useCustomerCasesTable(
 ) {
   const { t, locale } = useV2Translation();
   const canUpdate = useV2HasPermission({
-    collection: "garage",
-    action: "update",
+    collection: V2ErpResource.GARAGE,
+    action: V2ErpAction.UPDATE,
   });
 
   // Gợi ý giá trị cột được cache theo mã bảng, nên đổi khách phải bỏ cache cũ.

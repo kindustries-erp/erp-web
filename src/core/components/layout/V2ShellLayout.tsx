@@ -28,7 +28,7 @@ import {
   V2_IDENTITY_SIZE_CLASS,
   V2_IDENTITY_TEXT_SIZE_CLASS,
 } from "@/v2/shared/constants";
-import { useV2AdaptedNavSections } from "./adapters/useV2AdaptedNavSections";
+import { useV2ShellNavSections } from "@/v2/app/layouts/v2-app-layout/navigation";
 import { useV2AdaptedTabs } from "./adapters/useV2AdaptedTabs";
 import { useEnsureValidCurrentBranch } from "./hooks/useEnsureValidCurrentBranch";
 import { useFaviconEffect } from "./hooks/useFaviconEffect";
@@ -89,7 +89,7 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
     if (href) navigateV2Url(href);
   }, []);
 
-  const sections = useV2AdaptedNavSections();
+  const sections = useV2ShellNavSections();
   const { tabs, activeTabId, handleTabSelect, handleTabClose } =
     useV2AdaptedTabs();
 

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
+import { V2ErpAction } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import {
@@ -45,20 +46,20 @@ export function useProcurementList<T extends { id: string }>(
   const { t } = useV2Translation();
   const canCreate = useV2HasPermission({
     collection: config.permissionCollection,
-    action: "create",
+    action: V2ErpAction.CREATE,
   });
   const canUpdate = useV2HasPermission({
     collection: config.permissionCollection,
-    action: "update",
+    action: V2ErpAction.UPDATE,
   });
   const canDelete = useV2HasPermission({
     collection: config.permissionCollection,
-    action: "delete",
+    action: V2ErpAction.DELETE,
   });
   const canReceive = useV2HasPermission({
     collection:
       config.receivePermissionCollection ?? config.permissionCollection,
-    action: "create",
+    action: V2ErpAction.CREATE,
   });
   const [drawer, setDrawer] = React.useState<ProcurementDrawerTarget | null>(
     null,
