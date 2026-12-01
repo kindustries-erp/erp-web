@@ -25,8 +25,9 @@ const form = {
   birthDate: "1990-05-20",
   address: "12 Lê Lợi, Quận 1",
   jobTitle: "Kế toán",
-  department: "Tài chính",
-  branchId: "b1",
+  department: "ACCOUNTING",
+  employmentType: "PROBATION",
+  branchIds: ["b1", "b2"],
   status: "ACTIVE" as const,
   startDate: "2024-01-02",
   notes: "Ghi chú thử",
@@ -37,8 +38,16 @@ const base: EmployeeFormProps = {
   viewing: true,
   creating: false,
   error: null,
-  branchOptions: [{ value: "b1", label: "Chi nhánh 1" }],
+  branchOptions: [
+    { value: "b1", label: "Chi nhánh 1" },
+    { value: "b2", label: "Chi nhánh 2" },
+  ],
   branchLoading: false,
+  departmentOptions: [
+    { value: "ACCOUNTING", label: "Kế toán" },
+    { value: "SERVICE", label: "Dịch vụ" },
+  ],
+  employmentTypeOptions: [{ value: "PROBATION", label: "Thử việc" }],
   nationalIdMasked: "********1234",
   linkedUserEmail: "an@liouni.com",
   t,
@@ -61,10 +70,26 @@ describe("Employee form view mode render thông tin", () => {
     render(
       <EmployeeWorkView form={form} branchOptions={base.branchOptions} t={t} />,
     );
-    expect(screen.getByText("Chi nhánh 1")).toBeTruthy();
+    expect(screen.getByText("Chi nhánh 1, Chi nhánh 2")).toBeTruthy();
     expect(screen.getByText("Đang làm")).toBeTruthy();
     expect(screen.getByText("Kế toán")).toBeTruthy();
+    expect(screen.getByText("ACCOUNTING")).toBeTruthy();
     expectNoInputs();
+  });
+
+  it("EmployeeWorkView hiện nhãn phòng ban, hình thức theo danh mục; mã cũ dùng nhãn bản ghi", () => {
+    const { unmount } = render(<EmployeeWorkView {...base} />);
+    expect(screen.getAllByText("Kế toán").length).toBe(2);
+    expect(screen.getByText("Thử việc")).toBeTruthy();
+    unmount();
+    render(
+      <EmployeeWorkView
+        {...base}
+        form={{ ...form, department: "Xưởng cũ", employmentType: "" }}
+        departmentLabel="Xưởng cũ"
+      />,
+    );
+    expect(screen.getByText("Xưởng cũ")).toBeTruthy();
   });
 
   it("EmployeeWorkView dùng nhãn dự phòng khi chi nhánh chưa có trong danh sách", () => {
@@ -72,11 +97,14 @@ describe("Employee form view mode render thông tin", () => {
       <EmployeeWorkView
         form={form}
         branchOptions={[]}
-        branchFallbackLabel="Chi nhánh cũ"
+        branchFallbackOptions={[
+          { value: "b1", label: "Chi nhánh cũ" },
+          { value: "b2", label: "Chi nhánh khác" },
+        ]}
         t={t}
       />,
     );
-    expect(screen.getByText("Chi nhánh cũ")).toBeTruthy();
+    expect(screen.getByText("Chi nhánh cũ, Chi nhánh khác")).toBeTruthy();
   });
 
   it("các Section ở view mode không render control nhập", () => {

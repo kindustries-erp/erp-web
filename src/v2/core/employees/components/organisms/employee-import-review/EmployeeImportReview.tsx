@@ -1,0 +1,152 @@
+import * as React from "react";
+import { CheckCircle2, Loader2, SkipForward, XCircle } from "lucide-react";
+import { DrawerSection, V2AlertBanner, V2Text } from "@/v2/shared/components";
+import {
+  groupErrorsByRow,
+  groupWarningsByColumn,
+} from "./employeeImportReview.helpers";
+import type { EmployeeImportReviewProps } from "./EmployeeImportReview.type";
+import { ImportErrorRowCard } from "./ImportErrorRowCard";
+import { ImportSkippedList } from "./ImportSkippedList";
+import { ImportWarningGroup } from "./ImportWarningGroup";
+
+/**
+ * Màn kiểm tra file import theo việc cần làm: tóm tắt, "Cần xử lý" (lỗi chặn, sửa hoặc bỏ qua từng người),
+ * "Vẫn import, để trống thông tin" (cảnh báo gom theo cột, thu gọn), "Đã bỏ qua" (hoàn tác).
+ */
+export function EmployeeImportReview(props: EmployeeImportReviewProps) {
+  const { preview, t, skippedRows, rowNames, checking } = props;
+  const errors = React.useMemo(
+    () => groupErrorsByRow(preview.errors, preview.issueRows),
+    [preview.errors, preview.issueRows],
+  );
+  const warnings = React.useMemo(
+    () => groupWarningsByColumn(preview.warnings, preview.issueRows),
+    [preview.warnings, preview.issueRows],
+  );
+  const warningPeople = new Set(
+    warnings.flatMap((g) => g.rows.map((r) => r.row)),
+  ).size;
+  const blocking = errors.rows.length + errors.fileErrors.length;
+
+  return (
+    <div className="flex flex-col gap-3" data-testid="employee-import-summary">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span className="flex items-center gap-1.5 text-success">
+          <CheckCircle2 className="h-4 w-4" />
+          <V2Text weight="medium" color="success">
+            {preview.validCount}{" "}
+            {t("v2.employees.import.review.ready", "người sẵn sàng import")}
+          </V2Text>
+        </span>
+        <span
+          className={
+            blocking
+              ? "flex items-center gap-1.5 text-destructive"
+              : "flex items-center gap-1.5 text-muted-fg"
+          }
+        >
+          <XCircle className="h-4 w-4" />
+          <V2Text weight="medium" color={blocking ? "destructive" : "muted"}>
+            {blocking}{" "}
+            {t("v2.employees.import.review.blocking", "dòng cần xử lý")}
+          </V2Text>
+        </span>
+        <span className="flex items-center gap-1.5 text-muted-fg">
+          <SkipForward className="h-4 w-4" />
+          <V2Text color="muted">
+            {skippedRows.length}{" "}
+            {t("v2.employees.import.review.skipped", "dòng bỏ qua")}
+          </V2Text>
+        </span>
+        {checking && (
+          <span
+            className="flex items-center gap-1.5 text-muted-fg"
+            role="status"
+          >
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            <V2Text variant="body-sm" color="muted">
+              {t("v2.employees.import.review.rechecking", "Đang kiểm tra lại…")}
+            </V2Text>
+          </span>
+        )}
+      </div>
+
+      <DrawerSection
+        title={t(
+          "v2.employees.import.review.errorsTitle",
+          "Cần xử lý trước khi import",
+        )}
+        count={blocking}
+        collapsible={false}
+      >
+        <div className="flex flex-col gap-2">
+          {errors.fileErrors.map((e, i) => (
+            <V2AlertBanner key={`file-${i}`}>{e.message}</V2AlertBanner>
+          ))}
+          {errors.rows.map((item) => (
+            <ImportErrorRowCard
+              key={item.row}
+              item={item}
+              t={t}
+              actions={props}
+            />
+          ))}
+          {blocking === 0 && (
+            <V2Text variant="body-sm" color="success">
+              {t(
+                "v2.employees.import.review.noErrors",
+                "Không còn lỗi, có thể import.",
+              )}
+            </V2Text>
+          )}
+        </div>
+      </DrawerSection>
+
+      {warnings.length > 0 && (
+        <DrawerSection
+          title={t(
+            "v2.employees.import.review.warningsTitle",
+            "Vẫn import, để trống thông tin",
+          )}
+          count={warningPeople}
+        >
+          <V2Text variant="helper" className="mb-2 block">
+            {t(
+              "v2.employees.import.review.warningsHint",
+              "Những người này vẫn được tạo; ô sai để trống, giá trị gốc được lưu lại. Mở nhóm để sửa hoặc bỏ qua.",
+            )}
+          </V2Text>
+          <div className="flex flex-col gap-2">
+            {warnings.map((group) => (
+              <ImportWarningGroup
+                key={group.key}
+                group={group}
+                t={t}
+                actions={props}
+              />
+            ))}
+          </div>
+        </DrawerSection>
+      )}
+
+      {skippedRows.length > 0 && (
+        <DrawerSection
+          title={t(
+            "v2.employees.import.review.skippedTitle",
+            "Đã bỏ qua (không import)",
+          )}
+          count={skippedRows.length}
+        >
+          <ImportSkippedList
+            rows={skippedRows}
+            rowNames={rowNames}
+            disabled={props.disabled}
+            onRestore={(row) => props.setSkipped([row], false)}
+            t={t}
+          />
+        </DrawerSection>
+      )}
+    </div>
+  );
+}

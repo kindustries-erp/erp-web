@@ -31,6 +31,7 @@
     "e2e:users-management": "node e2e/users-management.e2e.mjs",
     "e2e:audit-logs": "node e2e/audit-logs.e2e.mjs",
     "e2e:employees-management": "node e2e/employees-management.e2e.mjs",
+    "e2e:employees-import": "node e2e/employees-import.e2e.mjs",
     "e2e:auth-sessions": "node e2e/auth-sessions.e2e.mjs",
     "e2e:loans-projection": "node e2e/loans-projection.e2e.mjs",
     "e2e:loans-record-payment": "node e2e/loans-record-payment.e2e.mjs",

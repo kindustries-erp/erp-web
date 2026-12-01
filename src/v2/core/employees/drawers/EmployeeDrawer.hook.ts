@@ -4,6 +4,8 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { useEmployeeBranchOptionsQuery } from "../api/queries/useEmployeeBranchOptionsQuery";
+import { useEmployeeBankOptionsQuery } from "../api/queries/useEmployeeBankOptionsQuery";
+import { useEmployeeCatalogQuery } from "../api/queries/useEmployeeCatalogQuery";
 import { useSaveEmployeeMutation } from "../api/mutations/useEmployeeMutations";
 import { emptyEmployeeForm, type EmployeeFormValue } from "../domain/employee";
 import {
@@ -52,6 +54,9 @@ export function useEmployeeDrawer(props: EmployeeDrawerProps) {
     keys,
     props.open && mode === "edit",
   );
+  // Danh sách ngân hàng cần cả khi xem (hiện logo/tên) và khi sửa
+  const banks = useEmployeeBankOptionsQuery(api, keys, props.open);
+  const catalog = useEmployeeCatalogQuery(api, keys, props.open);
 
   React.useEffect(() => setMode(props.mode), [props.mode, props.open]);
   React.useEffect(() => {
@@ -121,7 +126,8 @@ export function useEmployeeDrawer(props: EmployeeDrawerProps) {
       })),
     [branches.data],
   );
-  const branch = detail.data?.branch;
+  const currentBranches = detail.data?.branches;
+  const currentBank = detail.data?.bank;
 
   return {
     mode,
@@ -133,7 +139,22 @@ export function useEmployeeDrawer(props: EmployeeDrawerProps) {
     viewing: mode === "view" && !creating,
     branchOptions,
     branchLoading: branches.isFetching,
-    branchFallbackLabel: branch ? `${branch.code} · ${branch.name}` : undefined,
+    branchFallbackOptions: currentBranches?.map((b) => ({
+      value: b.id,
+      label: `${b.code} · ${b.name}`,
+    })),
+    departmentOptions: catalog.departmentOptions,
+    employmentTypeOptions: catalog.employmentTypeOptions,
+    departmentLabel: detail.data?.departmentLabel,
+    employmentTypeLabel: detail.data?.employmentTypeLabel,
+    bankOptions: banks.options,
+    bankFallbackOption: currentBank
+      ? {
+          value: currentBank.id,
+          label: `${currentBank.code} · ${currentBank.shortName}`,
+          description: currentBank.name,
+        }
+      : undefined,
     nationalIdMasked: detail.data?.nationalIdMasked,
     linkedUserEmail: detail.data?.linkedUser?.email,
     dirty: isEmployeeFormDirty(form, initial),

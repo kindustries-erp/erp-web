@@ -10,6 +10,8 @@ export const createEmployeeKeys = (base: readonly string[]) => {
     nationalId: (id: string) => [...all, "national-id", id] as const,
     nextCode: () => [...all, "next-code"] as const,
     branches: () => [...all, "branches"] as const,
+    banks: () => [...all, "banks"] as const,
+    catalog: () => [...all, "catalog"] as const,
   };
 };
 
