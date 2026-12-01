@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import {
   addMonths,
@@ -25,8 +26,8 @@ export function useLoanSimulatorPage(props: LoanSimulatorPageProps) {
   const accessToken = useAuthStore((s) => s.accessToken);
   const isAuthenticated = Boolean(accessToken);
   const canCreate = useV2HasPermission({
-    collection: "loans",
-    action: "create",
+    collection: V2ErpResource.LOANS,
+    action: V2ErpAction.CREATE,
   });
 
   const [loans, setLoans] = useState<PortfolioLoanItem[]>(() => [

@@ -10,8 +10,8 @@ import type {
 import { useQuery } from "@tanstack/react-query";
 import { garageApi } from "../../../../api/garageApi";
 import {
-  getCaseGeneralCommission,
   readPayableAdjustment,
+  resolveGeneralCommissionAdjustment,
 } from "../../../../utils/garageCasePayable";
 
 export function useQuoteFinancialsTabContent(
@@ -92,10 +92,14 @@ export function useQuoteFinancialsTabContent(
   const payableAdjustment = useMemo(
     () => ({
       ...readPayableAdjustment(financialSummary),
-      // HH chung theo đúng phiếu đang hiện: chỉ trừ khi `chiPhi` đã gồm khoản đó
-      generalCommission: getCaseGeneralCommission(props.caseData),
+      // Phải trả theo API: tổng chi phí đang hiện trừ đúng phần HH chung chưa vào phải trả
+      generalCommission: resolveGeneralCommissionAdjustment(
+        totalCostAmount,
+        financialSummary,
+        props.caseData,
+      ),
     }),
-    [financialSummary, props.caseData],
+    [financialSummary, props.caseData, totalCostAmount],
   );
 
   const handleReceivablePaymentClick = useCallback(

@@ -1,3 +1,4 @@
+import type { V2ErpResource } from "@/v2/shared/types";
 import type { ProcurementActionKey } from "./procurement.rules";
 import type { ApprovalGate } from "./approval/approval.gate";
 import type {
@@ -72,7 +73,7 @@ export interface ProcurementDrawerProps {
    * Bật ô chọn đề nghị mua (chỉ khi tạo mới). Giá trị là mã quyền collection cần có quyền `read`
    * để xem danh sách đề nghị; thiếu thì ô bị ẩn. PR không bắt buộc.
    */
-  requestPickerCollection?: string;
+  requestPickerCollection?: V2ErpResource;
   /**
    * PO: nút "Nhập kho" trong drawer (chế độ xem). Trạng thái bật/mờ tính trên chi tiết đơn.
    * Thiếu thì không hiện nút.

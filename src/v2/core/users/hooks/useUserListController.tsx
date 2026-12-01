@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
+import { V2ErpAction } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
@@ -30,7 +31,7 @@ export function useUserListController(config: UserModuleConfig) {
 
   const canManage = useV2HasPermission({
     collection: permissionCollection,
-    action: "manage",
+    action: V2ErpAction.MANAGE,
   });
 
   const [drawer, setDrawer] = React.useState<UserDrawerTarget | null>(null);

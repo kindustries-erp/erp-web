@@ -8,6 +8,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { V2ErpResource } from "@/v2/shared/types";
 import { createUserKeys } from "../../../api/userKeys";
 import type { UserApi } from "../../../api/userApi.type";
 import type { UserModuleConfig } from "../../../users.config.type";
@@ -31,7 +32,7 @@ const config: UserModuleConfig = {
   api: api as unknown as UserApi,
   keys: createUserKeys(["test-users-security"]),
   tableId: "test-users-security-table",
-  permissionCollection: "admin_users",
+  permissionCollection: V2ErpResource.ADMIN_USERS,
   requiredFields: [],
   viewVisibility: {},
 };

@@ -58,3 +58,19 @@ export function applyPaidAdjustment(
       (adjustment.supplierExcess || 0),
   );
 }
+
+/**
+ * HH chung cần trừ khỏi tổng chi phí đang hiện để ra phải trả. Có tóm tắt tài chính của API thì lấy
+ * `payableCost` làm chuẩn (tổng chi phí đang hiện − phải trả của API), vì dữ liệu chi tiết `/cases/:id`
+ * không có `chiPhi` nên không biết tổng chi phí đã gồm HH chung hay chưa. Chưa có tóm tắt thì theo dòng.
+ */
+export function resolveGeneralCommissionAdjustment(
+  totalCostAmount: number,
+  summary: any,
+  caseData: any,
+): number {
+  if (summary?.payableCost != null && totalCostAmount > 0) {
+    return Math.max(0, totalCostAmount - Number(summary.payableCost));
+  }
+  return getCaseGeneralCommission(caseData);
+}

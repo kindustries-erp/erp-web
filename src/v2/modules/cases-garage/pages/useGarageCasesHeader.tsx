@@ -4,6 +4,7 @@ import * as React from "react";
 import { FileSpreadsheet, Network, RefreshCw } from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { GarageCaseExportDrawer } from "../drawers/GarageCaseExportDrawer";
@@ -36,8 +37,8 @@ export function useGarageCasesHeader({
 }: GarageCasesHeaderInput) {
   const { t } = useV2Translation();
   const canSync = useV2HasPermission({
-    collection: "garage",
-    action: "create",
+    collection: V2ErpResource.GARAGE,
+    action: V2ErpAction.CREATE,
   });
   const [drawer, setDrawer] = React.useState<HeaderDrawer | null>(null);
   const close = () => setDrawer(null);

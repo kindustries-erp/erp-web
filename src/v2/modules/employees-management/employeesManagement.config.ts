@@ -1,3 +1,4 @@
+import { V2ErpResource } from "@/v2/shared/types";
 import {
   createEmployeeKeys,
   EMPLOYEE_VIEW_VISIBILITY,
@@ -10,6 +11,6 @@ export const employeesManagementConfig: EmployeeModuleConfig = {
   api: employeesManagementApi,
   keys: createEmployeeKeys(["v2-employees-management"]),
   tableId: "erp-employees-management-table",
-  permissionCollection: "employees",
+  permissionCollection: V2ErpResource.EMPLOYEES,
   viewVisibility: EMPLOYEE_VIEW_VISIBILITY,
 };

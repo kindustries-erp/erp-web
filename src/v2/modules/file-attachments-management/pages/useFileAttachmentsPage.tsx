@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Eye, Trash2 } from "lucide-react";
 import type { V2FilterGroup } from "@/v2/shared/components";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
@@ -24,12 +25,12 @@ export const FILES_DELETED_KEY = "deleted";
 export function useFileAttachmentsPage() {
   const { t } = useV2Translation();
   const canPurge = useV2HasPermission({
-    collection: "attachments",
-    action: "purge",
+    collection: V2ErpResource.ATTACHMENTS,
+    action: V2ErpAction.PURGE,
   });
   const canUpdate = useV2HasPermission({
-    collection: "attachments",
-    action: "update",
+    collection: V2ErpResource.ATTACHMENTS,
+    action: V2ErpAction.UPDATE,
   });
   const [detailId, setDetailId] = React.useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = React.useState(false);

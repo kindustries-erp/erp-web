@@ -4,6 +4,7 @@ import { useAuthStore } from "@/modules/auth/domain/authStore";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2Text, V2Button } from "@/v2/shared/components";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import type { AdminRouteGuardProps } from "./AdminRouteGuard.type";
 
 export const AdminRouteGuard: React.FC<AdminRouteGuardProps> = ({
@@ -14,8 +15,8 @@ export const AdminRouteGuard: React.FC<AdminRouteGuardProps> = ({
   const profileEmail = useAuthStore((s) => s.profile?.email);
   const employeeEmail = useAuthStore((s) => s.employee?.email);
   const hasAdminPermission = useV2HasPermission({
-    collection: "admin_users",
-    action: "read",
+    collection: V2ErpResource.ADMIN_USERS,
+    action: V2ErpAction.READ,
   });
 
   const isSuperAdmin =

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
+import { V2ErpAction } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { todayIsoDate } from "../../../procurement.rules";
@@ -46,10 +47,14 @@ export function useProcurementOrderDrawer(props: ProcurementDrawerProps) {
   const [discardOpen, setDiscardOpen] = React.useState(false);
   const [requestLabel, setRequestLabel] = React.useState("");
   // Ô chọn đề nghị chỉ hiện khi tạo mới, có cấu hình collection và user được đọc đề nghị
-  const canReadRequests = useV2HasPermission({
-    collection: props.requestPickerCollection ?? "",
-    action: "read",
-  });
+  const canReadRequests = useV2HasPermission(
+    props.requestPickerCollection
+      ? {
+          collection: props.requestPickerCollection,
+          action: V2ErpAction.READ,
+        }
+      : undefined,
+  );
   const canPickRequest =
     creating &&
     Boolean(props.requestPickerCollection) &&

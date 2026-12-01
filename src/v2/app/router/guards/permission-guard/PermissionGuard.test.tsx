@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { V2ErpResource } from "@/v2/shared/types";
 import { PermissionGuard } from "./PermissionGuard";
 
 const allowed = { current: true };
@@ -19,7 +20,7 @@ describe("PermissionGuard", () => {
 
   it("renders children when the user has permission", () => {
     render(
-      <PermissionGuard permission={{ collection: "erp_invoices" }}>
+      <PermissionGuard permission={{ collection: V2ErpResource.INVOICES }}>
         <div>nội dung trang</div>
       </PermissionGuard>,
     );
@@ -30,7 +31,7 @@ describe("PermissionGuard", () => {
   it("shows the forbidden message when permission is missing", () => {
     allowed.current = false;
     render(
-      <PermissionGuard permission={{ collection: "erp_invoices" }}>
+      <PermissionGuard permission={{ collection: V2ErpResource.INVOICES }}>
         <div>nội dung trang</div>
       </PermissionGuard>,
     );
@@ -42,7 +43,7 @@ describe("PermissionGuard", () => {
     allowed.current = false;
     render(
       <PermissionGuard
-        permission={{ collection: "erp_invoices" }}
+        permission={{ collection: V2ErpResource.INVOICES }}
         fallback={<div>trang thay thế</div>}
       >
         <div>nội dung trang</div>

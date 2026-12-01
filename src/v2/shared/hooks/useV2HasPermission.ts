@@ -1,16 +1,34 @@
 import { useCallback } from "react";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
+import { V2ErpAction, type V2ErpResource } from "@/v2/shared/types";
 
-export interface V2PermissionRequirement {
-  collection: string;
-  /** Mặc định `read` */
-  action?: string;
+export interface V2SinglePermissionRequirement {
+  collection: V2ErpResource;
+  /** Mặc định `V2ErpAction.READ` */
+  action?: V2ErpAction;
 }
+
+/** Một yêu cầu đơn hoặc danh sách OR (thỏa ít nhất 1 quyền) */
+export type V2PermissionRequirement =
+  | V2SinglePermissionRequirement
+  | V2SinglePermissionRequirement[];
 
 interface PermissionLike {
   collection: string;
   actions: string[];
 }
+
+const matchesSinglePermission = (
+  permissions: PermissionLike[],
+  req: V2SinglePermissionRequirement,
+): boolean => {
+  const action = req.action ?? V2ErpAction.READ;
+  return permissions.some(
+    (p) =>
+      (p.collection === req.collection || p.collection === "*") &&
+      (p.actions?.includes(action) || p.actions?.includes("*")),
+  );
+};
 
 /** Không có `requirement` nghĩa là không đòi quyền: luôn được phép */
 export const hasV2Permission = (
@@ -19,12 +37,11 @@ export const hasV2Permission = (
 ): boolean => {
   if (!requirement) return true;
   if (!Array.isArray(permissions)) return false;
-  const action = requirement.action ?? "read";
-  return permissions.some(
-    (p) =>
-      (p.collection === requirement.collection || p.collection === "*") &&
-      (p.actions?.includes(action) || p.actions?.includes("*")),
-  );
+  if (Array.isArray(requirement)) {
+    if (requirement.length === 0) return true;
+    return requirement.some((req) => matchesSinglePermission(permissions, req));
+  }
+  return matchesSinglePermission(permissions, requirement);
 };
 
 export function useV2HasPermission(

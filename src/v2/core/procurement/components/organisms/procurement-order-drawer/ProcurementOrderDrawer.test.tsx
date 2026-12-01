@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { V2ErpResource } from "@/v2/shared/types";
 import { ProcurementOrderDrawer } from "./ProcurementOrderDrawer";
 import type { ProcurementDrawerProps } from "../../../procurement.drawer.type";
 import type { ProcurementOrderDetail } from "../../../procurement.types";
@@ -180,13 +181,17 @@ const renderCreate = (overrides: Partial<ProcurementDrawerProps> = {}) => {
 describe("ProcurementOrderDrawer — đề nghị mua tùy chọn (Garage)", () => {
   it("có quyền đọc đề nghị thì hiện ô Từ đề nghị mua khi tạo mới", async () => {
     perm.allowed = true;
-    renderCreate({ requestPickerCollection: "garage_procurement_requests" });
+    renderCreate({
+      requestPickerCollection: V2ErpResource.GARAGE_PROCUREMENT_REQUESTS,
+    });
     expect(await screen.findByText("Từ đề nghị mua")).toBeInTheDocument();
   });
 
   it("không có quyền đọc đề nghị thì ẩn ô, vẫn tạo PO trực tiếp được", async () => {
     perm.allowed = false;
-    renderCreate({ requestPickerCollection: "garage_procurement_requests" });
+    renderCreate({
+      requestPickerCollection: V2ErpResource.GARAGE_PROCUREMENT_REQUESTS,
+    });
     await screen.findByRole("button", { name: /lưu nháp/i });
     expect(screen.queryByText("Từ đề nghị mua")).toBeNull();
     perm.allowed = true;
@@ -196,7 +201,7 @@ describe("ProcurementOrderDrawer — đề nghị mua tùy chọn (Garage)", () 
     perm.allowed = true;
     renderDrawer({
       documentId: "po-1",
-      requestPickerCollection: "garage_procurement_requests",
+      requestPickerCollection: V2ErpResource.GARAGE_PROCUREMENT_REQUESTS,
     });
     expect(await screen.findByText("Nhật ký duyệt")).toBeInTheDocument();
     expect(screen.queryByText("Từ đề nghị mua")).toBeNull();

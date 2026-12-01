@@ -8,6 +8,7 @@ import {
   type GarageCaseListItem,
 } from "@/v2/core/cases-garage";
 import type { V2ModuleListTab } from "@/v2/shared/components/templates/v2-module-page/V2ModulePage.type";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
@@ -43,8 +44,8 @@ export interface GarageCasesListTab {
 export function useGarageCasesListTab(): GarageCasesListTab {
   const { t, locale } = useV2Translation();
   const canUpdate = useV2HasPermission({
-    collection: "garage",
-    action: "update",
+    collection: V2ErpResource.GARAGE,
+    action: V2ErpAction.UPDATE,
   });
   const { open } = useGarageCaseOpenParam();
   const categories = useCaseConfigOptionsQuery().data?.categories;

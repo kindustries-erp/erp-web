@@ -1,4 +1,5 @@
 import { ClipboardList } from "lucide-react";
+import { V2ErpResource } from "@/v2/shared/types";
 import {
   availableProcurementActions,
   buildProcurementRequestColumns,
@@ -30,7 +31,7 @@ export const garageProcurementRequestsConfig: ProcurementListConfig<ProcurementR
     api: garageProcurementRequestsApi,
     queryKey: "v2-garage-procurement-requests",
     approvalConfigPath: "/api/v2/approval-config/garage-procurement-requests",
-    permissionCollection: "garage_procurement_requests",
+    permissionCollection: V2ErpResource.GARAGE_PROCUREMENT_REQUESTS,
     // PR nháp gửi duyệt qua "Tạo mới / Cập nhật" trong drawer, không còn "Gửi duyệt" riêng ở menu dòng
     availableActions: (row) =>
       availableProcurementActions(PROCUREMENT_REQUEST_FROM, row.status).filter(

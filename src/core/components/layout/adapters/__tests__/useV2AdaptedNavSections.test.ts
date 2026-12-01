@@ -484,5 +484,23 @@ describe("useV2AdaptedNavSections - V2 items visibility for admin@liouni.com", (
     expect(adminDashboardV2).toBeDefined();
     expect(adminDashboardV2?.label).toContain("(v2)");
     expect(adminDashboardV2?.href).toBe("/admin-dashboard-v2");
+
+    const garageCasesV2 = findNavChild(allItems, "garage-cases-v2");
+    expect(garageCasesV2).toBeDefined();
+    expect(garageCasesV2?.label).toContain("(v2)");
+    expect(garageCasesV2?.href).toBe("/garage-cases-v2");
+  });
+
+  it("hides garage-cases-v2 for admin@liouni.com when lacking GARAGE read permission", () => {
+    mockEmployeeEmail = "admin@liouni.com";
+    vi.mocked(useHasPermission).mockImplementation(
+      (resource) => resource === ErpResource.GARAGE_WORKSHOP,
+    );
+
+    const { result } = renderHook(() => useV2AdaptedNavSections());
+
+    const allItems = result.current.flatMap((s) => s.items);
+    expect(findNavChild(allItems, "garage-workshop-progress")).toBeDefined();
+    expect(findNavChild(allItems, "garage-cases-v2")).toBeUndefined();
   });
 });

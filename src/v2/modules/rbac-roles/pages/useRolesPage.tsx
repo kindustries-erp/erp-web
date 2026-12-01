@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Eye, Pencil, Trash2 } from "lucide-react";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
@@ -17,16 +18,16 @@ const TABLE_ID = "permission-table";
 export function useRolesPage() {
   const { t } = useV2Translation();
   const canCreate = useV2HasPermission({
-    collection: "admin_users",
-    action: "create",
+    collection: V2ErpResource.ADMIN_USERS,
+    action: V2ErpAction.CREATE,
   });
   const canUpdate = useV2HasPermission({
-    collection: "admin_users",
-    action: "update",
+    collection: V2ErpResource.ADMIN_USERS,
+    action: V2ErpAction.UPDATE,
   });
   const canDelete = useV2HasPermission({
-    collection: "admin_users",
-    action: "delete",
+    collection: V2ErpResource.ADMIN_USERS,
+    action: V2ErpAction.DELETE,
   });
   const [drawer, setDrawer] = React.useState<{
     id: string | null;

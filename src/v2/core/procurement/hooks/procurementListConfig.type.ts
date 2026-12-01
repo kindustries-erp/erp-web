@@ -1,3 +1,4 @@
+import type { V2ErpResource } from "@/v2/shared/types";
 import type { ProcurementActionKey } from "../procurement.rules";
 import type { ProcurementApi } from "../procurement.types";
 import type { ProcurementReceiptHistoryRow } from "../procurement.drawer.type";
@@ -8,7 +9,7 @@ export interface ProcurementListConfig<T extends { id: string }> {
   /** Khóa gốc của React Query, ví dụ `v2-garage-procurement-orders` */
   queryKey: string;
   /** Mã quyền (collection) trong RBAC */
-  permissionCollection: string;
+  permissionCollection: V2ErpResource;
   /** Các hành động chuyển trạng thái khả dụng cho một dòng */
   availableActions: (row: T) => ProcurementActionKey[];
   /** Chỉ chứng từ nháp mới mở được drawer sửa và xóa */
@@ -43,7 +44,7 @@ export interface ProcurementListConfig<T extends { id: string }> {
   /** PO: đường dẫn trang nhập kho; menu dòng có "Nhập kho" khi có trường này */
   receiveHref?: string;
   /** PO: collection quyền của trang nhập kho (mặc định dùng quyền của chính danh sách) */
-  receivePermissionCollection?: string;
+  receivePermissionCollection?: V2ErpResource;
   /** PO: dòng có được nhập kho không */
   canReceive?: (row: T) => boolean;
   /** PO: khóa lý do "Nhập kho" bị mờ; null thì không cần tooltip */
