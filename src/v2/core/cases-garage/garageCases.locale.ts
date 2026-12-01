@@ -152,6 +152,10 @@ export const garageCasesLocale: V2ModuleLocale = {
         label: "Lệch hoa hồng trên sổ",
         hint: "TK 1543 khác tổng HH giám định viên và môi giới trên phiếu.",
       },
+      SUPPORT_PENDING: {
+        label: "Xưởng hỗ trợ khách, chờ xử lý",
+        hint: "Phiếu hoàn thành từ 01/07/2026 có HH chung: khoản xưởng hỗ trợ khách, khách không trả nhưng hóa đơn đã gồm khoản này. Công nợ khách đang tính dư đúng số đó, chờ kế toán chọn cách xử lý.",
+      },
       SUSPECT_DUPLICATE_RECEIPT: {
         label: "Nghi thu trùng",
         hint: "Có khoản thu nhập tay và khoản cấn trừ ngân hàng cùng số tiền. Cần kế toán xác nhận.",
@@ -620,6 +624,10 @@ export const garageCasesLocale: V2ModuleLocale = {
       COMMISSION_LEDGER_MISMATCH: {
         label: "Commission ledger mismatch",
         hint: "Account 1543 differs from the assessor plus broker commission on the order.",
+      },
+      SUPPORT_PENDING: {
+        label: "Workshop support, pending",
+        hint: "Completed from 1 July 2026 with a general commission: the workshop supports the customer, who does not pay it, but the invoice includes it. The customer receivable is overstated by that amount until accounting decides how to handle it.",
       },
       SUSPECT_DUPLICATE_RECEIPT: {
         label: "Possible duplicate receipt",
