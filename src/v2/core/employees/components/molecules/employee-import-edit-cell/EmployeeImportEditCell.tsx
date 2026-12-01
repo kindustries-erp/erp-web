@@ -53,7 +53,7 @@ export function EmployeeImportEditCell({
 }: EmployeeImportEditCellProps) {
   const [draft, setDraft] = React.useState(value);
   React.useEffect(() => setDraft(value), [value]);
-  const accent = edited ? "ring-1 ring-primary/60 rounded-md" : undefined;
+  const accent = edited ? "ring-1 ring-primary rounded-md" : undefined;
 
   if (fieldKey === "branchCode") {
     // Nhân viên làm được nhiều nơi: chọn nhiều mã, gửi lại dạng "LVL/ĐT" như trong file

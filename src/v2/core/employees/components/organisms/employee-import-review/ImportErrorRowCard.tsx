@@ -23,7 +23,7 @@ export function ImportErrorRowCard({
 }) {
   return (
     <div
-      className="rounded-lg border border-destructive/30 bg-destructive/5 p-3"
+      className="rounded-lg border border-destructive bg-surface p-3"
       data-testid={`import-error-row-${item.row}`}
     >
       <div className="mb-2 flex items-center justify-between gap-2">

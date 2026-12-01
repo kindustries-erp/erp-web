@@ -1,10 +1,11 @@
+import { AlertTriangle, FileSpreadsheet, ListChecks } from "lucide-react";
 import {
-  AlertTriangle,
-  FileSpreadsheet,
-  ListChecks,
-  Loader2,
-} from "lucide-react";
-import { V2FileUpload, V2StandardDrawer, V2Text } from "@/v2/shared/components";
+  V2FileUpload,
+  V2Spinner,
+  V2Stack,
+  V2StandardDrawer,
+  V2Text,
+} from "@/v2/shared/components";
 import {
   EmployeeImportConfirmDialog,
   EmployeeImportRowsTable,
@@ -87,12 +88,16 @@ export function EmployeeImportDrawerView({
             />
           )}
           {state.checking && !preview && (
-            <div className="flex items-center gap-2" role="status">
-              <Loader2 className="h-4 w-4 animate-spin" />
+            <V2Stack className="flex-row items-center gap-2" role="status">
+              <V2Spinner
+                size="sm"
+                className="text-muted-fg"
+                role="presentation"
+              />
               <V2Text variant="body-sm" color="muted">
                 {t("v2.employees.import.checking", "Đang kiểm tra file…")}
               </V2Text>
-            </div>
+            </V2Stack>
           )}
           {preview &&
             (state.tab === "issues" ? (

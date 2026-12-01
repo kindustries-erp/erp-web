@@ -1,6 +1,12 @@
 import * as React from "react";
-import { CheckCircle2, Loader2, SkipForward, XCircle } from "lucide-react";
-import { DrawerSection, V2AlertBanner, V2Text } from "@/v2/shared/components";
+import { CheckCircle2, SkipForward, XCircle } from "lucide-react";
+import {
+  DrawerSection,
+  V2AlertBanner,
+  V2Spinner,
+  V2Stack,
+  V2Text,
+} from "@/v2/shared/components";
 import {
   groupErrorsByRow,
   groupWarningsByColumn,
@@ -9,6 +15,9 @@ import type { EmployeeImportReviewProps } from "./EmployeeImportReview.type";
 import { ImportErrorRowCard } from "./ImportErrorRowCard";
 import { ImportSkippedList } from "./ImportSkippedList";
 import { ImportWarningGroup } from "./ImportWarningGroup";
+
+/** Hàng ngang icon + chữ của dòng tóm tắt */
+const ROW_CLASS = "flex-row items-center gap-1.5";
 
 /**
  * Màn kiểm tra file import theo việc cần làm: tóm tắt, "Cần xử lý" (lỗi chặn, sửa hoặc bỏ qua từng người),
@@ -32,18 +41,16 @@ export function EmployeeImportReview(props: EmployeeImportReviewProps) {
   return (
     <div className="flex flex-col gap-3" data-testid="employee-import-summary">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span className="flex items-center gap-1.5 text-success">
+        <V2Stack className={ROW_CLASS + " text-success"}>
           <CheckCircle2 className="h-4 w-4" />
           <V2Text weight="medium" color="success">
             {preview.validCount}{" "}
             {t("v2.employees.import.review.ready", "người sẵn sàng import")}
           </V2Text>
-        </span>
-        <span
+        </V2Stack>
+        <V2Stack
           className={
-            blocking
-              ? "flex items-center gap-1.5 text-destructive"
-              : "flex items-center gap-1.5 text-muted-fg"
+            ROW_CLASS + (blocking ? " text-destructive" : " text-muted-fg")
           }
         >
           <XCircle className="h-4 w-4" />
@@ -51,24 +58,25 @@ export function EmployeeImportReview(props: EmployeeImportReviewProps) {
             {blocking}{" "}
             {t("v2.employees.import.review.blocking", "dòng cần xử lý")}
           </V2Text>
-        </span>
-        <span className="flex items-center gap-1.5 text-muted-fg">
+        </V2Stack>
+        <V2Stack className={ROW_CLASS + " text-muted-fg"}>
           <SkipForward className="h-4 w-4" />
           <V2Text color="muted">
             {skippedRows.length}{" "}
             {t("v2.employees.import.review.skipped", "dòng bỏ qua")}
           </V2Text>
-        </span>
+        </V2Stack>
         {checking && (
-          <span
-            className="flex items-center gap-1.5 text-muted-fg"
-            role="status"
-          >
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          <V2Stack className={ROW_CLASS + " text-muted-fg"} role="status">
+            <V2Spinner
+              size="sm"
+              className="text-muted-fg"
+              role="presentation"
+            />
             <V2Text variant="body-sm" color="muted">
               {t("v2.employees.import.review.rechecking", "Đang kiểm tra lại…")}
             </V2Text>
-          </span>
+          </V2Stack>
         )}
       </div>
 

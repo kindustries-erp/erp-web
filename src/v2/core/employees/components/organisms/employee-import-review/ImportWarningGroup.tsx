@@ -26,10 +26,10 @@ export function ImportWarningGroup({
       className="rounded-lg border border-border"
       data-testid={`import-warning-group-${group.key}`}
     >
-      <button
-        type="button"
+      <V2Button
+        variant="ghost"
         aria-expanded={open}
-        className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-surface-hover"
+        className="h-auto w-full justify-start gap-2 rounded-lg px-3 py-2 text-left"
         onClick={() => setOpen((v) => !v)}
       >
         <ChevronRight
@@ -41,7 +41,7 @@ export function ImportWarningGroup({
         <V2Text variant="body-sm" color="muted" className="ml-auto shrink-0">
           {group.rows.length} {t("v2.employees.import.review.people", "người")}
         </V2Text>
-      </button>
+      </V2Button>
       {open && (
         <div className="flex flex-col divide-y divide-border border-t border-border">
           {group.rows.map((r) => {
