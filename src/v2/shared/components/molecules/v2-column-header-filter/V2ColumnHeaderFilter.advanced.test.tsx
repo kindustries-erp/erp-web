@@ -26,6 +26,20 @@ describe("V2ColumnHeaderFilter advanced and date filters", () => {
     });
   });
 
+  it("allows entering thousand separators and comma/dot decimals in number operator input", () => {
+    const props = renderFilter({ valueType: ColumnValueType.NUMBER });
+    open();
+    const input = screen.getByLabelText("Giá trị");
+    expect(input).toHaveAttribute("type", "text");
+    expect(input).toHaveAttribute("inputmode", "decimal");
+    fireEvent.change(input, { target: { value: "1.250.000,5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Áp dụng" }));
+    expect(props.onOperatorChange).toHaveBeenCalledWith({
+      operator: NumberFilterOperator.EQUALS,
+      value: "1.250.000,5",
+    });
+  });
+
   it("uses text operators for text columns and Enter applies them", () => {
     const props = renderFilter();
     open();

@@ -82,6 +82,15 @@ describe("parseKeywords / matchesKeywords", () => {
       true,
     );
   });
+
+  it("matches numeric values across plain, thousand-separated, and dot/comma decimals", () => {
+    expect(matchesKeywords(1250000, parseKeywords("1.250.000"))).toBe(true);
+    expect(matchesKeywords(1250000, parseKeywords("1,250,000"))).toBe(true);
+    expect(matchesKeywords(1250000, parseKeywords("1.250"))).toBe(true);
+    expect(matchesKeywords(1250.5, parseKeywords("1.250,5"))).toBe(true);
+    expect(matchesKeywords(1250.5, parseKeywords("1250,5"))).toBe(true);
+    expect(matchesKeywords(1250000, parseKeywords('"1.250"'))).toBe(false);
+  });
 });
 
 describe("filterClientItems", () => {

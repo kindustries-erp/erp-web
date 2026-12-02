@@ -76,6 +76,24 @@ describe("evaluateNumber", () => {
     expect(run(NumberFilterOperator.EQUALS, "5", null)).toBe(false);
     expect(run(NumberFilterOperator.EQUALS, "", null)).toBe(true);
   });
+
+  it("evaluates formatted thousand separators and dot/comma decimals", () => {
+    expect(run(NumberFilterOperator.EQUALS, "1.000.000", 1000000)).toBe(true);
+    expect(run(NumberFilterOperator.EQUALS, "1,000,000", "1.000.000")).toBe(
+      true,
+    );
+    expect(run(NumberFilterOperator.EQUALS, "10,5", 10.5)).toBe(true);
+    expect(run(NumberFilterOperator.GREATER_THAN, "500.000", 600000)).toBe(
+      true,
+    );
+    expect(
+      evaluateNumber(1500000.5, {
+        operator: NumberFilterOperator.BETWEEN,
+        value: "1.000.000,5",
+        valueTo: "2,000,000.5",
+      }),
+    ).toBe(true);
+  });
 });
 
 describe("date evaluators", () => {
