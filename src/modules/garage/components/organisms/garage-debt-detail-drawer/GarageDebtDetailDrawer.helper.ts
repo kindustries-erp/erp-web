@@ -4,6 +4,7 @@ import type {
   MonthlyReceivablesGroupItem,
 } from "@/modules/garage/api/garageDashboardApi";
 import type { DebtRemainingCaseRow } from "./components/DebtRemainingCasesTab.type";
+import { payableTotalOf } from "@/modules/garage/utils/garageTrendPayable";
 
 export const EMPTY_CATEGORIZED: MonthlyReceivablesGroupCategorized = {
   all: [],
@@ -113,7 +114,7 @@ export function calculateDebtMetrics(
   breakdownTotalBilled?: number,
 ) {
   const totalBilled = safeItem.tienCoThue ?? safeItem.totalBilled ?? 0;
-  const totalCost = safeItem.cost ?? 0;
+  const totalCost = payableTotalOf(safeItem);
   const collectionRate =
     safeItem.collectionRate ??
     (totalBilled > 0 ? ((safeItem.paid ?? 0) / totalBilled) * 100 : 0);

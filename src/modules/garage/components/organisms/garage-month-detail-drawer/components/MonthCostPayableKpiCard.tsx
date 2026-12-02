@@ -4,6 +4,10 @@ import { Badge } from "@/shared/components/ui/badge";
 import { money } from "@/shared/utils/format";
 import { cn } from "@/shared/utils";
 import type { GarageTrendItem } from "../../../../api/garageDashboardApi";
+import {
+  payableTotalByInvoice,
+  payableTotalOf,
+} from "@/modules/garage/utils/garageTrendPayable";
 
 interface MonthCostPayableKpiCardProps {
   item: GarageTrendItem;
@@ -12,15 +16,16 @@ interface MonthCostPayableKpiCardProps {
 export const MonthCostPayableKpiCard: React.FC<
   MonthCostPayableKpiCardProps
 > = ({ item }) => {
-  const totalCost = item.cost ?? 0;
+  const totalCost = payableTotalOf(item);
+  const byInvoice = payableTotalByInvoice(item);
   const totalPaid = item.paidCost ?? 0;
   const totalPayable = item.payableCost ?? Math.max(0, totalCost - totalPaid);
   const paymentRate =
     item.costPaymentRate ?? (totalCost > 0 ? (totalPaid / totalCost) * 100 : 0);
 
-  const costWithInv = item.costWithInvoice ?? 0;
+  const costWithInv = byInvoice.withInvoice;
   const payableWithInv = item.payableCostWithInvoice ?? 0;
-  const costNoInv = item.costNoInvoice ?? 0;
+  const costNoInv = byInvoice.noInvoice;
   const payableNoInv = item.payableCostNoInvoice ?? 0;
 
   return (
