@@ -252,33 +252,35 @@
 /* ── Table Sticky Frosted Glass ── */
 .table-header-glass {
   background-color: var(
-    --table-header-bg,
+    --table-glass-header-bg,
     rgba(244, 246, 248, 0.65)
   ) !important;
-  backdrop-filter: blur(16px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(200%) !important;
+  backdrop-filter: blur(var(--table-glass-blur, 16px))
+    saturate(var(--table-glass-saturate, 200%)) !important;
+  -webkit-backdrop-filter: blur(var(--table-glass-blur, 16px))
+    saturate(var(--table-glass-saturate, 200%)) !important;
 }
 
 .table-footer-glass {
-  background-color: var(--table-footer-bg, rgba(244, 246, 248, 0.7)) !important;
-  backdrop-filter: blur(16px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(200%) !important;
+  background-color: var(
+    --table-glass-footer-bg,
+    rgba(244, 246, 248, 0.7)
+  ) !important;
+  backdrop-filter: blur(var(--table-glass-blur, 16px))
+    saturate(var(--table-glass-saturate, 200%)) !important;
+  -webkit-backdrop-filter: blur(var(--table-glass-blur, 16px))
+    saturate(var(--table-glass-saturate, 200%)) !important;
 }
 
-/* Drawer V2 mở: bảng phía sau bị che nên tắt kính của nó. Mỗi lớp kính là một lớp compositing,
-   canvas trong drawer kéo sẽ phải dựng lại chúng mỗi khung hình. Bảng trong drawer/dialog giữ kính. */
+/* Drawer V2 mở: chỉ tắt kính trong tbody (hover-pill, cell...) để giảm lớp compositing
+   khi kéo canvas trong drawer; giữ kính cho header (thead) và footer (tfoot) bảng. */
 body:has([data-v2-standard-drawer][data-state="open"])
   table
-  :is(
-    thead,
-    tfoot,
-    th,
-    td,
-    .table-header-glass,
-    .table-footer-glass,
-    [class*="backdrop-blur"],
-    [style*="backdrop-filter"]
-  ):not([data-v2-standard-drawer] *, [role="dialog"] *) {
+  tbody
+  :is(td, [class*="backdrop-blur"], [style*="backdrop-filter"]):not(
+    [data-v2-standard-drawer] *,
+    [role="dialog"] *
+  ) {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }

@@ -5,8 +5,8 @@ import { TableColumnAlign } from "@/v2/shared/types/v2-table";
 import { TableCell, TableFooter, TableRow } from "@/v2/shared/ui";
 import { cn } from "@/v2/shared/utils/cn";
 import {
-  V2_GLASS_SURFACE_CLASS,
   V2_ROW_ACTIONS_COLUMN_WIDTH,
+  V2_TABLE_FOOTER_GLASS_CLASS,
 } from "../header/V2StandardTable.header";
 import type { V2ColumnSummaryValues } from "./V2StandardTable.summary";
 import type { V2Column } from "../V2StandardTable.type";
@@ -74,7 +74,7 @@ export function V2TableSummary<T>({
               className={cn(
                 "sticky bottom-0 z-10 px-2 py-1.5 align-middle",
                 alignClass,
-                V2_GLASS_SURFACE_CLASS,
+                V2_TABLE_FOOTER_GLASS_CLASS,
               )}
             >
               {isLabel ? (
@@ -106,7 +106,10 @@ export function V2TableSummary<T>({
         })}
         <TableCell
           style={{ minWidth: V2_ROW_ACTIONS_COLUMN_WIDTH }}
-          className={cn("sticky bottom-0 right-0 z-20", V2_GLASS_SURFACE_CLASS)}
+          className={cn(
+            "sticky bottom-0 right-0 z-20",
+            V2_TABLE_FOOTER_GLASS_CLASS,
+          )}
         />
       </TableRow>
     </TableFooter>
