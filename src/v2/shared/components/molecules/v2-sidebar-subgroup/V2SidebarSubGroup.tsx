@@ -90,12 +90,12 @@ export const V2SidebarSubGroup: React.FC<V2SidebarSubGroupProps> = ({
           sideOffset={isCollapsed ? 12 : 8}
           className={cn(
             "v2-sidebar-flyout z-50 min-w-[210px] rounded-xl p-1.5 backdrop-blur-md select-none",
-            "border border-border/80 dark:border-[color:var(--sidebar-border,rgba(255,255,255,0.08))]",
+            "border border-[color:var(--popup-border,var(--sidebar-border,var(--border)))]",
             "shadow-[0_16px_36px_rgba(0,0,0,0.5),0_0_0_1px_rgba(255,255,255,0.05)]",
             "bg-[color:var(--sidebar-bg,hsl(var(--card)))] dark:bg-[color:var(--sidebar-bg,#16181e)] text-card-foreground",
           )}
         >
-          <DropdownMenuLabel className="px-2.5 pt-1.5 pb-2 border-b border-border/40 dark:border-white/5 select-none">
+          <DropdownMenuLabel className="px-2.5 pt-1.5 pb-2 border-b border-[color:var(--sidebar-divider,var(--border))] select-none">
             <V2Text
               as="span"
               variant="label"
