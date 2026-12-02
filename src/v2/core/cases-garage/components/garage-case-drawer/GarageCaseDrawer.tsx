@@ -6,9 +6,11 @@ import { GarageCaseStatusBadge } from "../garage-case-status-badge";
 import {
   buildGarageCaseDetailViewTabs,
   buildGarageCaseDrawerTabs,
+  resolveGarageQuoteMode,
 } from "./GarageCaseDrawer.tabs";
 import { buildGarageCaseDrawerActions } from "./GarageCaseDrawer.edit";
 import { GarageCaseDrawerSkeleton } from "./GarageCaseDrawerSkeleton";
+import { GarageCaseQuoteModeSwitch } from "./GarageCaseQuoteModeSwitch";
 import {
   GarageCaseDetailView,
   GarageCaseDrawerSection,
@@ -38,6 +40,19 @@ export function GarageCaseDrawer(props: GarageCaseDrawerProps) {
   const edit = loading ? undefined : props.edit;
   const editing = Boolean(edit?.editing);
   const [collapsed, setCollapsed] = React.useState(false);
+  const showDetailViews =
+    section === GarageCaseDrawerSection.DETAIL && !loading;
+  const { onQuoteModeChange } = props;
+  const quoteModeSwitch =
+    showDetailViews &&
+    detailView === GarageCaseDetailView.QUOTE &&
+    props.panels.entry &&
+    onQuoteModeChange ? (
+      <GarageCaseQuoteModeSwitch
+        value={resolveGarageQuoteMode(props)}
+        onChange={onQuoteModeChange}
+      />
+    ) : undefined;
   // Form sửa nằm ở cột phải: bắt đầu sửa thì mở lại cột đang thu gọn.
   const [wasEditing, setWasEditing] = React.useState(editing);
   if (wasEditing !== editing) {
@@ -72,10 +87,9 @@ export function GarageCaseDrawer(props: GarageCaseDrawerProps) {
         props.onSectionChange(key as GarageCaseDrawerSection)
       }
       leftTabs={
-        section === GarageCaseDrawerSection.DETAIL && !loading
-          ? buildGarageCaseDetailViewTabs(t, content)
-          : undefined
+        showDetailViews ? buildGarageCaseDetailViewTabs(t, content) : undefined
       }
+      leftTabExtra={quoteModeSwitch}
       activeLeftTabKey={detailView}
       onLeftTabChange={(key) =>
         props.onDetailViewChange(key as GarageCaseDetailView)

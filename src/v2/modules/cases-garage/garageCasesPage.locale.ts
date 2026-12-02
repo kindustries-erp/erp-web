@@ -34,6 +34,14 @@ export const garageCasesPageLocale: V2ModuleLocale = {
     toast: {
       configSaved: "Đã lưu cấu hình phiếu",
       configFailed: "Không lưu được cấu hình phiếu",
+      entrySaved: "Đã lưu phiếu",
+      entryInvalid: "Kiểm tra lại các ô báo đỏ trước khi lưu",
+      entryFailedHeader: "Không lưu được thông tin đầu phiếu",
+      entryFailedLines:
+        "Không lưu hết được dòng hạng mục; đã tải lại bảng theo dữ liệu đã lưu",
+      entryFailedConfig: "Đã lưu phiếu nhưng không lưu được cấu hình ERP",
+      reverted: "Đã về giá trị KGara",
+      revertFailed: "Không về được giá trị KGara",
       loadFailed: "Không tải được danh sách phiếu",
       caseSynced: "Đã đồng bộ phiếu từ KGara",
       caseSyncFailed: "Không đồng bộ được phiếu từ KGara",
@@ -69,6 +77,14 @@ export const garageCasesPageLocale: V2ModuleLocale = {
     toast: {
       configSaved: "Case settings saved",
       configFailed: "Could not save case settings",
+      entrySaved: "Case saved",
+      entryInvalid: "Fix the highlighted fields before saving",
+      entryFailedHeader: "Could not save the case header",
+      entryFailedLines:
+        "Not every line was saved; the table was reloaded from saved data",
+      entryFailedConfig: "Case saved, but ERP settings could not be saved",
+      reverted: "Restored KGara values",
+      revertFailed: "Could not restore KGara values",
       loadFailed: "Could not load service cases",
       caseSynced: "Case synced from KGara",
       caseSyncFailed: "Could not sync the case from KGara",

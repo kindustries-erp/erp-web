@@ -108,6 +108,8 @@ export function useGarageCaseConfigEdit({
   return {
     editing: Boolean(session),
     dirty,
+    /** Phần cấu hình đã đổi, để gộp vào một lần lưu cùng nhập liệu. */
+    payload,
     saving,
     onStart: ready ? start : undefined,
     onCancel: cancel,

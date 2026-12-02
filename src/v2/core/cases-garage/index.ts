@@ -21,4 +21,5 @@ export * from "./components/garage-case-customer";
 export * from "./components/garage-case-history";
 export * from "./components/garage-case-side-panel";
 export * from "./components/garage-case-config-form";
+export * from "./components/garage-case-entry";
 export * from "./components/garage-cases-table";

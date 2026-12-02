@@ -1,14 +1,18 @@
 import type * as React from "react";
 import {
+  GarageCaseEntryView,
   GarageCaseHistoryView,
   GarageQuoteCostStructure,
   GarageQuoteDocument,
   type GarageCaseDetail,
+  type GarageCaseEntryForm,
+  type GarageCaseEntryRevertTarget,
   type GarageCaseDocumentRef,
   type GarageCaseDrawerPanels,
   type GarageInvoicePickerProps,
   type GarageCasePerformanceProps,
 } from "@/v2/core/cases-garage";
+import { DrawerSection } from "@/v2/shared/components";
 import type { DrawerAuditItem } from "@/v2/shared/components/molecules/v2-drawer-audit-timeline";
 import {
   GarageCaseCustomerPanel,
@@ -27,6 +31,11 @@ interface PanelsInput {
   onSelectCase: (caseId: string, intent: GarageCaseOpenIntent) => void;
   QuoteLetterhead?: React.ComponentType;
   InvoicePicker?: React.ComponentType<GarageInvoicePickerProps>;
+  /** Bản nháp nhập liệu khi đang sửa. */
+  entryForm?: GarageCaseEntryForm;
+  onRevert?: (target: GarageCaseEntryRevertTarget) => void;
+  /** Tiêu đề section bọc phiếu báo giá. */
+  quoteTitle: string;
 }
 
 /** Nội dung của từng tab và chế độ xem trong drawer phiếu dịch vụ. */
@@ -40,15 +49,27 @@ export function buildGarageCaseDrawerPanels({
   onSelectCase,
   QuoteLetterhead,
   InvoicePicker,
+  entryForm,
+  onRevert,
+  quoteTitle,
 }: PanelsInput): GarageCaseDrawerPanels {
   return {
-    quote: record ? (
-      <GarageQuoteDocument
+    entry: record ? (
+      <GarageCaseEntryView
         record={record}
-        letterhead={QuoteLetterhead ? <QuoteLetterhead /> : null}
-      >
-        <GarageQuoteCostStructure {...performance} />
-      </GarageQuoteDocument>
+        form={entryForm}
+        onRevert={onRevert}
+      />
+    ) : null,
+    quote: record ? (
+      <DrawerSection collapsible title={quoteTitle}>
+        <GarageQuoteDocument
+          record={record}
+          letterhead={QuoteLetterhead ? <QuoteLetterhead /> : null}
+        >
+          <GarageQuoteCostStructure {...performance} />
+        </GarageQuoteDocument>
+      </DrawerSection>
     ) : null,
     financials: (
       <GarageCaseFinancialsPanel

@@ -3,6 +3,7 @@ import type { V2TabItemData } from "@/v2/shared/components/molecules/v2-tab-bar"
 import {
   GarageCaseDetailView,
   GarageCaseDrawerSection,
+  GarageCaseQuoteMode,
   type GarageCaseDrawerProps,
 } from "./GarageCaseDrawer.type";
 
@@ -49,15 +50,30 @@ export function buildGarageCaseDrawerTabs(
   ];
 }
 
+/** Chế độ báo giá đang hiện: chưa chọn thì Nhập liệu khi có bảng nhập liệu. */
+export const resolveGarageQuoteMode = ({
+  panels,
+  quoteMode,
+}: Pick<GarageCaseDrawerProps, "panels" | "quoteMode">) =>
+  panels.entry && quoteMode !== GarageCaseQuoteMode.DOCUMENT
+    ? GarageCaseQuoteMode.ENTRY
+    : GarageCaseQuoteMode.DOCUMENT;
+
 export function buildGarageCaseDetailViewTabs(
   t: Translate,
-  { badges, panels }: Pick<TabInput, "badges" | "panels">,
+  {
+    badges,
+    panels,
+    quoteMode,
+  }: Pick<GarageCaseDrawerProps, "badges" | "panels" | "quoteMode">,
 ): V2TabItemData[] {
+  const entry =
+    resolveGarageQuoteMode({ panels, quoteMode }) === GarageCaseQuoteMode.ENTRY;
   return [
     {
       key: GarageCaseDetailView.QUOTE,
       label: t("v2.garageCases.caseDrawer.views.quote", "Chi tiết báo giá"),
-      content: panels.quote,
+      content: entry ? panels.entry : panels.quote,
     },
     {
       key: GarageCaseDetailView.FINANCIALS,
