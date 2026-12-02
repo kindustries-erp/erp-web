@@ -3,6 +3,7 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { EmployeeStatusBadge } from "../components/molecules/employee-status-badge";
 import {
   EmployeeAccountSection,
+  EmployeeBankSection,
   EmployeeProfileSection,
   EmployeeWorkSection,
 } from "../components/organisms/employee-form";
@@ -26,7 +27,13 @@ export function EmployeeDrawer(props: EmployeeDrawerProps) {
     error: state.error,
     branchOptions: state.branchOptions,
     branchLoading: state.branchLoading,
-    branchFallbackLabel: state.branchFallbackLabel,
+    branchFallbackOptions: state.branchFallbackOptions,
+    departmentOptions: state.departmentOptions,
+    employmentTypeOptions: state.employmentTypeOptions,
+    departmentLabel: state.departmentLabel,
+    employmentTypeLabel: state.employmentTypeLabel,
+    bankOptions: state.bankOptions,
+    bankFallbackOption: state.bankFallbackOption,
     nationalIdMasked: state.nationalIdMasked,
     linkedUserEmail: state.linkedUserEmail,
     t,
@@ -84,6 +91,7 @@ export function EmployeeDrawer(props: EmployeeDrawerProps) {
       <div className="space-y-3">
         <EmployeeProfileSection {...formProps} />
         <EmployeeWorkSection {...formProps} />
+        <EmployeeBankSection {...formProps} />
         {!state.creating && (
           <EmployeeAccountSection
             linkedUserEmail={state.linkedUserEmail}

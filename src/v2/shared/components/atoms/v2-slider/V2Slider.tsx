@@ -184,7 +184,7 @@ export const V2Slider = React.forwardRef<HTMLDivElement, V2SliderProps>(
             <span
               className={cn(
                 "block h-6 w-6 sm:h-5 sm:w-5 rounded-full border-2 border-primary bg-background shadow-md transition-transform",
-                isDragging && "scale-110 ring-4 ring-primary/20",
+                isDragging && "scale-110 ring-4 ring-ring",
               )}
             />
           </div>

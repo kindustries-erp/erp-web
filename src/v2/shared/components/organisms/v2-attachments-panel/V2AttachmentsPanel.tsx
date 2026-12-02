@@ -1,8 +1,10 @@
+import * as React from "react";
 import { Download, Eye, Trash2 } from "lucide-react";
-import { V2Button } from "@/v2/shared/components/atoms/v2-button";
+import { V2Button, V2Text } from "@/v2/shared/components/atoms";
+import { V2Combobox } from "@/v2/shared/components/molecules/v2-combobox";
 import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
 import { V2FileUpload } from "@/v2/shared/components/molecules/v2-file-upload";
-import { V2FilePreviewPanel } from "../v2-file-preview-panel";
+import { V2AttachmentDetailDrawer } from "../v2-attachment-detail-drawer";
 import {
   formatFileSize,
   policyToUploadProps,
@@ -11,32 +13,45 @@ import { useV2AttachmentsPanel } from "./V2AttachmentsPanel.hook";
 import type { V2AttachmentsPanelProps } from "./V2AttachmentsPanel.type";
 import "./v2AttachmentsPanel.locale";
 
-/** Panel tài liệu đính kèm của một owner: tải lên, danh sách, xem trước, tải về, xóa */
+/** Panel tài liệu đính kèm của một owner: tải lên, danh sách, mở drawer xem chi tiết & xem trước, tải về, xóa */
 export function V2AttachmentsPanel(props: V2AttachmentsPanelProps) {
-  const { canEdit = false, className } = props;
+  const { canEdit = false, drawerZIndex, className } = props;
   const s = useV2AttachmentsPanel(props);
   const { t } = s;
   const uploadProps = policyToUploadProps(s.policy);
+
+  const categoryOptions = React.useMemo(
+    () =>
+      s.categories.map((c) => ({
+        value: c,
+        label: t(`v2.attachmentsPanel.categories.${c}`, c),
+      })),
+    [s.categories, t],
+  );
 
   return (
     <div className={`flex flex-col gap-3 ${className ?? ""}`}>
       {canEdit && (
         <div className="flex flex-col gap-2">
           {s.categories.length > 1 && (
-            <label className="flex items-center gap-2 text-sm text-muted-foreground">
-              {t("v2.attachmentsPanel.category", "Loại tài liệu")}
-              <select
-                className="rounded-md border border-border bg-background px-2 py-1 text-sm text-foreground"
-                value={s.activeCategory}
-                onChange={(e) => s.setCategory(e.target.value)}
+            <div className="flex items-center justify-between gap-2">
+              <V2Text
+                as="span"
+                variant="caption"
+                className="text-muted-fg shrink-0"
               >
-                {s.categories.map((c) => (
-                  <option key={c} value={c}>
-                    {t(`v2.attachmentsPanel.categories.${c}`, c)}
-                  </option>
-                ))}
-              </select>
-            </label>
+                {t("v2.attachmentsPanel.category", "Loại tài liệu")}
+              </V2Text>
+              <V2Combobox
+                options={categoryOptions}
+                value={s.activeCategory ?? null}
+                onValueChange={(val) => val && s.setCategory(val)}
+                searchable={false}
+                clearable={false}
+                aria-label={t("v2.attachmentsPanel.category", "Loại tài liệu")}
+                className="w-[150px]"
+              />
+            </div>
           )}
           <V2FileUpload
             multiple
@@ -53,83 +68,95 @@ export function V2AttachmentsPanel(props: V2AttachmentsPanelProps) {
       )}
 
       {s.query.isLoading && (
-        <p className="text-sm text-muted-foreground">
+        <V2Text variant="caption" className="text-muted-fg block">
           {t("v2.attachmentsPanel.loading", "Đang tải...")}
-        </p>
+        </V2Text>
       )}
       {!s.query.isLoading && s.items.length === 0 && (
-        <p className="text-sm text-muted-foreground">
+        <V2Text variant="caption" className="text-muted-fg block">
           {t("v2.attachmentsPanel.empty", "Chưa có tài liệu")}
-        </p>
+        </V2Text>
       )}
 
-      <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
-        {s.items.map((item) => (
-          <li key={item.id} className="flex items-center gap-2 px-3 py-2">
-            <div className="min-w-0 flex-1">
-              <p
-                className="truncate text-sm font-medium text-foreground"
-                title={item.fileName}
+      {s.items.length > 0 && (
+        <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
+          {s.items.map((item) => (
+            <li key={item.id} className="flex items-center gap-2 px-3 py-2">
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => void s.openPreview(item)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    void s.openPreview(item);
+                  }
+                }}
+                className="min-w-0 flex-1 cursor-pointer text-left"
               >
-                {item.fileName}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {t(
-                  `v2.attachmentsPanel.categories.${item.category}`,
-                  item.category,
-                )}{" "}
-                · {formatFileSize(item.fileSize)}
-              </p>
-            </div>
-            <V2Button
-              size="sm"
-              variant="ghost"
-              aria-label={t("v2.attachmentsPanel.preview", "Xem trước")}
-              onClick={() => void s.openPreview(item)}
-            >
-              <Eye className="h-4 w-4" />
-            </V2Button>
-            <V2Button
-              size="sm"
-              variant="ghost"
-              aria-label={t("v2.attachmentsPanel.download", "Tải xuống")}
-              onClick={() => void s.download(item)}
-            >
-              <Download className="h-4 w-4" />
-            </V2Button>
-            {canEdit && (
+                <V2Text
+                  as="div"
+                  variant="body-sm"
+                  weight="medium"
+                  className="truncate text-foreground hover:text-primary transition-colors"
+                  title={item.fileName}
+                >
+                  {item.fileName}
+                </V2Text>
+                <V2Text
+                  as="div"
+                  variant="caption"
+                  className="text-xs text-muted-fg"
+                >
+                  {t(
+                    `v2.attachmentsPanel.categories.${item.category}`,
+                    item.category,
+                  )}{" "}
+                  · {formatFileSize(item.fileSize)}
+                </V2Text>
+              </div>
               <V2Button
                 size="sm"
                 variant="ghost"
-                aria-label={t("v2.attachmentsPanel.delete", "Xóa")}
-                onClick={() => s.setDeleteTarget(item)}
+                aria-label={t("v2.attachmentsPanel.preview", "Xem trước")}
+                onClick={() => void s.openPreview(item)}
               >
-                <Trash2 className="h-4 w-4" />
+                <Eye className="h-4 w-4" />
               </V2Button>
-            )}
-          </li>
-        ))}
-      </ul>
-
-      {s.preview && (
-        <div className="rounded-md border border-border">
-          <div className="flex justify-end p-1">
-            <V2Button
-              size="sm"
-              variant="ghost"
-              onClick={() => s.setPreview(null)}
-            >
-              {t("v2.attachmentsPanel.closePreview", "Đóng xem trước")}
-            </V2Button>
-          </div>
-          <V2FilePreviewPanel
-            file={s.preview.file}
-            loading={s.preview.loading}
-            error={s.preview.error}
-            height={420}
-          />
-        </div>
+              <V2Button
+                size="sm"
+                variant="ghost"
+                aria-label={t("v2.attachmentsPanel.download", "Tải xuống")}
+                onClick={() => void s.download(item)}
+              >
+                <Download className="h-4 w-4" />
+              </V2Button>
+              {canEdit && (
+                <V2Button
+                  size="sm"
+                  variant="ghost"
+                  aria-label={t("v2.attachmentsPanel.delete", "Xóa")}
+                  onClick={() => s.setDeleteTarget(item)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </V2Button>
+              )}
+            </li>
+          ))}
+        </ul>
       )}
+
+      <V2AttachmentDetailDrawer
+        open={Boolean(s.preview)}
+        onClose={() => s.setPreview(null)}
+        file={s.preview?.item ?? null}
+        previewFile={s.preview?.file ?? null}
+        previewLoading={s.preview?.loading ?? false}
+        previewError={s.preview?.error ?? null}
+        onDownload={
+          s.preview?.item ? () => void s.download(s.preview!.item) : undefined
+        }
+        baseZIndex={drawerZIndex}
+      />
 
       <V2ConfirmModal
         open={Boolean(s.deleteTarget)}

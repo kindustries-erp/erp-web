@@ -42,6 +42,7 @@ export enum V2ErpResource {
   CASHFLOW_VOUCHERS = "erp_cashflow_vouchers",
   DASHBOARD = "dashboard",
   ATTACHMENTS = "attachments",
+  CALENDAR_EVENTS = "calendar_events",
 }
 
 export enum V2ErpAction {

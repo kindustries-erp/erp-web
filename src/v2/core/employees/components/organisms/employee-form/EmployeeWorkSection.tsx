@@ -3,25 +3,22 @@ import {
   DrawerSection,
   V2Combobox,
   V2DatePicker,
+  V2MultiCombobox,
   V2TextField as TextInput,
 } from "@/v2/shared/components";
 import type { EmployeeFormProps } from "./EmployeeForm.type";
-import { fieldError } from "./EmployeeForm.helpers";
+import {
+  fieldError,
+  mergeBranchChoices,
+  withCurrentChoice,
+} from "./EmployeeForm.helpers";
 import { EmployeeWorkView } from "./EmployeeWorkView";
 
 /** Khối công việc: view mode render thông tin, edit/create render ô nhập */
 export function EmployeeWorkSection(props: EmployeeFormProps) {
   const { form, viewing, t, setField, error } = props;
-  if (viewing) {
-    return (
-      <EmployeeWorkView
-        form={form}
-        branchOptions={props.branchOptions}
-        branchFallbackLabel={props.branchFallbackLabel}
-        t={t}
-      />
-    );
-  }
+  if (viewing) return <EmployeeWorkView {...props} />;
+  const legacy = t("v2.employees.form.legacyValue", "(cũ)");
   return (
     <DrawerSection title={t("v2.employees.form.work", "Công việc")}>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -33,21 +30,58 @@ export function EmployeeWorkSection(props: EmployeeFormProps) {
           />
         </DrawerField>
         <DrawerField label={t("v2.employees.columns.department", "Phòng ban")}>
-          <TextInput
-            viewing={false}
-            value={form.department}
-            onChange={(v) => setField("department", v)}
+          <V2Combobox
+            clearable
+            aria-label={t("v2.employees.columns.department", "Phòng ban")}
+            value={form.department || null}
+            placeholder={t(
+              "v2.employees.form.pickDepartment",
+              "Chọn phòng ban",
+            )}
+            onValueChange={(v) => setField("department", v ?? "")}
+            options={withCurrentChoice(
+              props.departmentOptions ?? [],
+              form.department,
+              props.departmentLabel,
+              legacy,
+            )}
+          />
+        </DrawerField>
+        <DrawerField
+          label={t("v2.employees.columns.employmentType", "Hình thức")}
+        >
+          <V2Combobox
+            clearable
+            searchable={false}
+            aria-label={t("v2.employees.columns.employmentType", "Hình thức")}
+            value={form.employmentType || null}
+            placeholder={t(
+              "v2.employees.form.pickEmploymentType",
+              "Học việc / Thử việc / Chính thức",
+            )}
+            onValueChange={(v) => setField("employmentType", v ?? "")}
+            options={withCurrentChoice(
+              props.employmentTypeOptions ?? [],
+              form.employmentType,
+              props.employmentTypeLabel,
+              legacy,
+            )}
           />
         </DrawerField>
         <DrawerField label={t("v2.employees.columns.branch", "Chi nhánh")}>
-          <V2Combobox
+          <V2MultiCombobox
             clearable
-            value={form.branchId}
-            loading={props.branchLoading}
-            fallbackLabel={props.branchFallbackLabel}
-            placeholder={t("v2.employees.form.noBranch", "Chưa chọn")}
-            onValueChange={(v) => setField("branchId", v ?? "")}
-            options={props.branchOptions}
+            aria-label={t("v2.employees.columns.branch", "Chi nhánh")}
+            value={form.branchIds}
+            placeholder={t(
+              "v2.employees.form.noBranch",
+              "Chưa chọn (có thể chọn nhiều nơi)",
+            )}
+            onValueChange={(ids) => setField("branchIds", ids)}
+            options={mergeBranchChoices(
+              props.branchOptions,
+              props.branchFallbackOptions,
+            )}
           />
         </DrawerField>
         <DrawerField label={t("v2.employees.columns.status", "Trạng thái")}>

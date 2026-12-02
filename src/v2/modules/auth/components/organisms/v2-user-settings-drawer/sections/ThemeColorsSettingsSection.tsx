@@ -3,6 +3,7 @@ import {
   DrawerSection,
   V2Button,
   V2Icon,
+  V2Input,
   V2Stack,
   V2TabBar,
   V2TabBarVariant,
@@ -123,15 +124,17 @@ export function ThemeColorsSettingsSection({
                   {t(item.labelKey, item.defaultLabel)}
                 </V2Text>
                 <div className="flex items-center gap-2">
-                  <input
+                  <V2Input
                     type="color"
+                    size="xs"
                     aria-label={`${t(item.labelKey, item.defaultLabel)} (${activeMode})`}
                     data-testid={`theme-color-picker-${activeMode}-${item.slot}`}
                     value={pickerValue}
                     onChange={(e) =>
                       onChangeThemeColor(activeMode, item.slot, e.target.value)
                     }
-                    className="h-6 w-8 cursor-pointer rounded border border-border bg-transparent p-0"
+                    containerClassName="w-8"
+                    inputClassName="h-6 w-8 cursor-pointer rounded border border-border bg-transparent p-0"
                   />
                   <V2Text variant="caption" color="muted" className="font-mono">
                     {currentValue ??

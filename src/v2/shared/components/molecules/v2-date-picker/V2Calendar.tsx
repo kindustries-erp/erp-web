@@ -11,11 +11,20 @@ import { V2ChevronOrientation } from "./V2DatePicker.type";
 
 export const dateTriggerClass = `flex h-10 sm:h-8 w-full justify-start text-left font-normal items-center gap-2 rounded-md border border-input bg-background px-3 text-base sm:text-sm ${V2_DRAWER_FOCUS_RING_CLASS} disabled:cursor-not-allowed disabled:opacity-50`;
 
-const dayButton =
-  "h-10 w-10 sm:h-8 sm:w-8 rounded-md text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const dayButton = `relative h-10 w-10 sm:h-8 sm:w-8 rounded-md text-sm hover:bg-muted ${V2_DRAWER_FOCUS_RING_CLASS}`;
+
+export type V2CalendarProps = DayPickerProps & {
+  /** Danh sách ngày có sự kiện để hiển thị chấm chỉ báo nhỏ */
+  eventDates?: Date[];
+};
 
 /** Lịch dùng chung cho chọn ngày và chọn khoảng ngày: kiểu dáng theo token V2, ngôn ngữ theo locale đang bật */
-export const V2Calendar = (props: DayPickerProps) => {
+export const V2Calendar = ({
+  eventDates,
+  modifiers,
+  modifiersClassNames,
+  ...props
+}: V2CalendarProps) => {
   const { locale, t } = useV2Translation();
   const classNames = {
     root: "relative text-sm w-full sm:w-auto",
@@ -71,6 +80,15 @@ export const V2Calendar = (props: DayPickerProps) => {
       labels={{
         labelPrevious: () => t("v2.form.prevMonth", "Tháng trước"),
         labelNext: () => t("v2.form.nextMonth", "Tháng sau"),
+      }}
+      modifiers={{
+        ...(eventDates?.length ? { hasEvent: eventDates } : {}),
+        ...modifiers,
+      }}
+      modifiersClassNames={{
+        hasEvent:
+          "[&>button]:after:content-[''] [&>button]:after:absolute [&>button]:after:bottom-1 [&>button]:after:left-1/2 [&>button]:after:-translate-x-1/2 [&>button]:after:w-1 [&>button]:after:h-1 [&>button]:after:rounded-full [&>button]:after:bg-primary",
+        ...modifiersClassNames,
       }}
       {...props}
     />

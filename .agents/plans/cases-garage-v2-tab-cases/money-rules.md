@@ -224,6 +224,17 @@ Phải trả lệch 31.538.900 ở 25 phiếu: chi phí gốc trong sổ nợ b�
 
 Nhóm "lưu" ghi vào `data_warnings` khi chiếu phiếu. Nhóm "khi đọc" phụ thuộc phiếu thu chi nên phải tính lúc truy vấn (lý do ở mục 4).
 
+> **Bổ sung 2026-12-02** (plan `cases-garage-voucher-warnings`). Thêm 4 cảnh báo **khi đọc** theo phiếu thu chi V2 (`cashflow_vouchers_garage`), sau khi nạp bù phiếu V1 theo đúng thực tế. Bỏ phiếu xóa mềm; "thu chi thực" = trạng thái khác `EXPECTED`, `CANCELLED`; sai số 1 đồng. Hàm thuần `erp-api/src/v2/modules/cases-garage/rules/case-voucher-warning.rules.ts`, SQL lọc cùng quy tắc ở `helpers/case-voucher-warning.sql.ts`. Hiện ở cột Cảnh báo (lọc được) và badge từng phiếu trong drawer. Không sửa dữ liệu.
+>
+> | Mã | Nội dung | Production 2026-12-02 | Badge trên phiếu |
+> | :--- | :--- | --: | :--- |
+> | `SUSPECT_VOUCHER_DUPLICATE` | ≥ 2 phiếu thực cùng loại, số tiền, ngày | 1 | các phiếu trong nhóm trùng |
+> | `SUSPECT_VOUCHER_PAYMENT_EQUALS_RECEIVABLE` | phiếu chi thực > 0 bằng tổng phải thu | 5 | phiếu chi đó |
+> | `SUSPECT_VOUCHER_RECEIPT_OVER` | tổng phiếu thu thực > tổng phải thu (mọi trạng thái phiếu DV) | 29 | mọi phiếu thu thực |
+> | `SUSPECT_VOUCHER_ON_CANCELLED_CASE` | phiếu DV đã hủy còn phiếu chưa hủy (kể cả dự thu) | 1 | các phiếu chưa hủy |
+>
+> Hai mã cũ `SUSPECT_DUPLICATE_RECEIPT`, `SUSPECT_PAYMENT_EQUALS_RECEIVABLE` vẫn tính trên cấn trừ.
+
 ## 4. AC-13: hai tab bằng nhau
 
 - **Hiện tại chưa lệch** (đã thu 3.083.408.327 ở cả hai cách tính).

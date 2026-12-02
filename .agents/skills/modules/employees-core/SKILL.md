@@ -27,6 +27,9 @@ src/v2/modules/employees-management/    # thin module: api delegate, config, pag
 
 ## 3. Quy tắc
 
+- Nhiều chi nhánh (2026-12-01): `EmployeeRecord.branchIds/branches`, form `branchIds: string[]` (`V2MultiCombobox` ở `EmployeeWorkSection`, nhãn nối ", " qua `branchLabels`/`mergeBranchChoices` trong `EmployeeForm.helpers.ts`, `branchFallbackOptions` từ `detail.branches`). Dirty so chi nhánh không theo thứ tự (`isSameBranchIds`). Payload: tạo thì bỏ khi rỗng, sửa gửi `[]` để xóa. Bảng: cột `branchIds` (filter key `branchIds`, có ô "(Trống)"), ô hiển thị tên các chi nhánh. Import: ô sửa "Nơi làm việc" chọn nhiều mã, gửi `LVL/ĐT`.
+- Tài khoản ngân hàng (2026-12-01): form/record `bankId`, `bankAccountNumber`, `bankAccountName`, `bankBranch` (+ `bank` trong record). Section `EmployeeBankSection`/`EmployeeBankView` (ô chọn ngân hàng có logo qua `resolveBankLogoUrl` của transfer-qr-core, chủ TK tự gợi ý `toBankAccountName(fullName)` khi nhập số mà ô còn trống). `EmployeeApi.listBanks` (`/api/v2/banks-management`, `is_active`), hook `useEmployeeBankOptionsQuery` (value = id). Validate `bankRequired`/`bankAccountRequired`/`invalidBankAccount`. Bảng: cột `bankId`, `bankAccountNumber` ẩn ở view tổng quan. Import: ô sửa "Ngân hàng" là combobox theo mã (value = code).
+
 - Ngày thuần (sinh, vào làm, nghỉ việc) lưu timestamptz: UI làm việc với `yyyy-MM-dd` theo giờ VN, gửi ISO lúc 00:00 +07:00 (`vnDateToIso`) và hiển thị bằng `isoToVnDate`/`formatVnDate`; không dùng `V2TableDateCell` cho các cột này.
 - Khi sửa, trường nullable bị xóa gửi `null`; khi tạo, trường rỗng bị bỏ khỏi payload. Mã nhân viên để trống thì backend sinh.
 - Bảng chỉ thấy `nationalIdMasked`; form sửa nạp CCCD đầy đủ qua `GET /:id/national-id` (chỉ khi có quyền update). Khối "Tài khoản liên kết" chỉ đọc, liên kết quản lý ở users-management.
@@ -34,6 +37,16 @@ src/v2/modules/employees-management/    # thin module: api delegate, config, pag
 - Chi nhánh lấy từ `/api/v2/branches` (response phẳng `items`).
 - users-management dùng `usersV2Api.listEmployees` gọi `/api/v2/employees?status=ACTIVE`.
 
+## 3b. Import Excel (2026-12-01)
+
+- API: `EmployeeApi.importPreview(file)` (`POST /api/v2/employees/import?dryRun=true`), `importCommit(file)` (`dryRun=false`), `downloadImportTemplate()` (`GET /import/template`, blob). Multipart qua `postV2Multipart`, timeout 120 s. DTO ở `api/dtos/employeeImport.dto.ts`. Contract backend: skill `employees-core` của erp-api mục 3b.
+- Mutation `useEmployeeImportPreviewMutation` / `useEmployeeImportCommitMutation` (commit thành công: `invalidateQueries(keys.all)` và toast số tạo mới/cập nhật).
+- UI dạng drawer (2026-12-01, theo yêu cầu: mở từ cạnh như drawer chi tiết): `drawers/EmployeeImportDrawer` (= hook `useEmployeeImportDrawer` + `EmployeeImportDrawerView`, `V2StandardDrawer` size `lg`, 1 cột, tab "Lỗi và cảnh báo" / "Dòng hợp lệ" của drawer, footer: Tải file mẫu (trái), Chọn file khác, Xác nhận import). Phần xem trước ở organism `employee-import-preview` (`EmployeeImportSummary`, `EmployeeImportRowsTable`, `EmployeeImportConfirmDialog`), molecule `employee-import-issues-table` (bỏ tiền tố `Dòng N, cột "X":` của message). Luồng: chọn file (`V2FileUpload`, .xlsx/.csv, 10 MB, 1 file) → tự gọi dry-run → "Xác nhận import" (khóa khi `errorCount > 0`) → `V2ConfirmModal` → ghi. Đóng khi đã có kết quả kiểm tra dùng `confirmOnClose` chuẩn của drawer.
+- Module `employees-management`: nút "Import Excel" trong `EmployeesManagementActions` (cần `canCreate` và `canUpdate`, khớp quyền CREATE+UPDATE của API), state `importOpen` trong `EmployeesManagementPage.hook.ts`, drawer gắn khi mở.
+- Locale: `v2.employees.import.*` (vi + en); nội suy `{{count}}` bằng `fillTemplate` vì `t` của họ chỉ nhận fallback dạng chuỗi.
+- Màn kiểm tra import (2026-12-01, làm lại theo việc cần làm): organism `employee-import-review` (`EmployeeImportReview` = dòng tóm tắt + `DrawerSection` "Cần xử lý trước khi import" (thẻ `ImportErrorRowCard` theo người, ô sửa + "Bỏ qua dòng này"), "Vẫn import, để trống thông tin" (`ImportWarningGroup` gom theo cột, nhóm thu gọn, mở ra sửa/bỏ qua từng người), "Đã bỏ qua" (`ImportSkippedList` + Hoàn tác); helper `groupErrorsByRow`/`groupWarningsByColumn`). Ô sửa ở molecule `employee-import-edit-cell` (chi nhánh chọn nhiều, giới tính chọn một, ngày `dd/MM/yyyy`, text ghi khi rời ô). Hook `useEmployeeImportEdits` (cells, skipRows, `setSkipped`, dirty) + `useEmployeeImportAutoCheck` (tự dry-run 600 ms sau lần sửa cuối, chỉ nhận kết quả mới nhất; không có nút "Kiểm tra lại"); `rowNames` nhớ tên theo dòng. Nút chính (`submitLabel`): "Còn N lỗi cần xử lý" / "Đang kiểm tra…" / "Import N nhân viên". Tab drawer: "Kiểm tra" và "Danh sách import". API `importPreview/importCommit(file, overrides?)` gửi field `overrides` (rỗng thì không gửi).
+
 ## 4. Kiểm thử
 
 `bunx vitest run src/v2/core/employees src/v2/modules/employees-management src/v2/core/users`.
+E2E import: `bun run e2e:employees-import` (tự sinh file xlsx giả, cần `E2E_PASSWORD`; khi erp-api/.env không có `PORT` thì đặt `E2E_API_URL`, `E2E_WEB_URL`; máy Mac đặt `E2E_CHROME_PATH`).

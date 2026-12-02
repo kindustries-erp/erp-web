@@ -92,16 +92,21 @@ describe("V2AttachmentsPanel", () => {
 });
 
 describe("V2AttachmentsPanel xem trước", () => {
-  it("xóa file đang xem trước thì đóng khung xem trước", async () => {
+  it("mở drawer chi tiết khi bấm xem và xóa file đang xem thì đóng drawer", async () => {
     const api = makeApi();
     renderPanel(api, true);
+    expect(
+      await screen.findByRole("combobox", { name: "Loại tài liệu" }),
+    ).toBeInTheDocument();
     fireEvent.click(await screen.findByLabelText("Xem trước"));
-    expect(await screen.findByText("Đóng xem trước")).toBeTruthy();
+    expect(
+      (await screen.findAllByText("Chi tiết tài liệu")).length,
+    ).toBeGreaterThan(0);
     fireEvent.click(screen.getByLabelText("Xóa"));
     const confirm = (await screen.findAllByText("Xóa")).pop() as HTMLElement;
     fireEvent.click(confirm);
     await waitFor(() =>
-      expect(screen.queryByText("Đóng xem trước")).toBeNull(),
+      expect(screen.queryAllByText("Chi tiết tài liệu")).toHaveLength(0),
     );
   });
 });

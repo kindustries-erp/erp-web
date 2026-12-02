@@ -24,6 +24,7 @@ export const V2StatusBar: React.FC<V2StatusBarProps> = ({
   openTabCount,
   showUtilities = true,
   timezone,
+  renderClock,
   className,
   ...props
 }) => {
@@ -118,6 +119,7 @@ export const V2StatusBar: React.FC<V2StatusBarProps> = ({
           <V2StatusBarUtilities
             openTabCount={openTabCount}
             timezone={timezone}
+            renderClock={renderClock}
           />
         )}
       </div>

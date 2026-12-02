@@ -53,6 +53,22 @@ const TEXT: Record<GarageCaseWarningCode, [string, string]> = {
     "Nghi nhập nhầm số chi",
     "Phiếu đang chi dư và có khoản chi bằng đúng tổng phải thu. Cần kế toán xác nhận.",
   ],
+  SUSPECT_VOUCHER_DUPLICATE: [
+    "Nghi trùng phiếu thu chi",
+    "Có từ 2 phiếu thu chi cùng loại, cùng số tiền, cùng ngày (không tính phiếu dự thu, đã hủy). Cần kế toán xác nhận.",
+  ],
+  SUSPECT_VOUCHER_PAYMENT_EQUALS_RECEIVABLE: [
+    "Phiếu chi bằng tổng phải thu",
+    "Có phiếu chi bằng đúng tổng phải thu của phiếu dịch vụ, có thể nhập nhầm số. Cần kế toán xác nhận.",
+  ],
+  SUSPECT_VOUCHER_RECEIPT_OVER: [
+    "Phiếu thu vượt phải thu",
+    "Tổng các phiếu thu (không tính dự thu, đã hủy) lớn hơn tổng phải thu. Cần kế toán kiểm tra các phiếu thu.",
+  ],
+  SUSPECT_VOUCHER_ON_CANCELLED_CASE: [
+    "Thu chi trên phiếu đã hủy",
+    "Phiếu dịch vụ đã hủy nhưng còn phiếu thu chi chưa hủy. Cần kế toán xử lý.",
+  ],
 };
 
 const isWarningCode = (code: string): code is GarageCaseWarningCode =>

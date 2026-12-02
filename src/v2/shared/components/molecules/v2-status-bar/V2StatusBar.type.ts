@@ -16,4 +16,6 @@ export interface V2StatusBarProps extends V2BaseProps<HTMLElement> {
   showUtilities?: boolean;
   /** Ghi đè múi giờ hiển thị ở đồng hồ footer (mặc định lấy từ store) */
   timezone?: string;
+  /** Bọc/thay thế cụm đồng hồ & ngày tháng năm ở góc phải (vd: gắn CalendarPopoverWidget) */
+  renderClock?: (clockNode: ReactNode) => ReactNode;
 }

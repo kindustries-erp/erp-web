@@ -32,6 +32,8 @@ export interface CaseVoucherRow {
   createdBy: string | null;
   isAutoExpected: boolean;
   createdAt: string;
+  /** Mã cảnh báo nghi nhập sai (`SUSPECT_VOUCHER_*`); API cũ chưa trả thì không có. */
+  warnings?: string[];
 }
 
 export interface CaseVoucherListResponse {

@@ -35,6 +35,19 @@ describe("resolvePreviewKind", () => {
     expect(resolvePreviewKind({ name: "hd.xml" })).toBe("unsupported");
   });
 
+  it("detects excel and docx when url is present", () => {
+    expect(resolvePreviewKind({ name: "bao-cao.xlsx", url: "blob:x" })).toBe(
+      "excel",
+    );
+    expect(resolvePreviewKind({ name: "hop-dong.docx", url: "blob:x" })).toBe(
+      "word",
+    );
+    expect(resolvePreviewKind({ name: "hd.xml", url: "blob:x" })).toBe("text");
+    expect(resolvePreviewKind({ name: "cu.doc", url: "blob:x" })).toBe(
+      "unsupported",
+    );
+  });
+
   it("falls back to unsupported", () => {
     expect(resolvePreviewKind({ name: "a.zip", url: "blob:x" })).toBe(
       "unsupported",
@@ -90,5 +103,27 @@ describe("V2FilePreviewPanel", () => {
     ).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: "Tải xuống" })[0]!);
     expect(onDownload).toHaveBeenCalled();
+  });
+
+  it("renders docx via docx-preview using fetchBlob", async () => {
+    const renderAsync = vi.fn(async (_buf: ArrayBuffer, el: HTMLElement) => {
+      const page = document.createElement("section");
+      page.className = "docx";
+      page.textContent = "DOCX A4";
+      el.appendChild(page);
+    });
+    vi.doMock("docx-preview", () => ({ renderAsync }));
+    const buffer = new Uint8Array([80, 75, 3, 4]).buffer;
+    const fetchBlob = vi.fn().mockResolvedValue({
+      arrayBuffer: async () => buffer,
+    });
+
+    render(
+      <V2FilePreviewPanel file={{ name: "quyet-dinh.docx", fetchBlob }} />,
+    );
+
+    expect(await screen.findByTestId("v2-docx-preview")).toBeInTheDocument();
+    expect(fetchBlob).toHaveBeenCalledTimes(1);
+    vi.doUnmock("docx-preview");
   });
 });
