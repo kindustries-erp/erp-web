@@ -6,4 +6,6 @@ export interface V2SearchInputProps {
   /** Độ trễ (ms) trước khi gọi `onChange` lúc đang gõ. Enter hoặc nút xóa gọi ngay */
   debounceMs?: number;
   className?: string;
+  /** Hiển thị AppTooltip chứa đầy đủ placeholder khi hover (mặc định true) */
+  showTooltip?: boolean;
 }

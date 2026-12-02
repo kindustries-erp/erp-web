@@ -89,4 +89,20 @@ describe("V2TableToolbarCluster", () => {
       .filter((b) => b.getAttribute("aria-label") === "Bộ lọc");
     expect(standaloneFilterButtons).toHaveLength(0);
   });
+
+  it("renders searchbox with expanded desktop width and placeholder", () => {
+    const placeholder =
+      "Tìm theo tên tệp, định dạng, người tải lên, chứng từ...";
+    render(
+      <V2TableToolbarCluster
+        {...baseProps}
+        config={{ search: { placeholder } }}
+        search={{ value: "", onChange: vi.fn() }}
+      />,
+    );
+    const input = screen.getByRole("textbox", { name: placeholder });
+    expect(input).toHaveAttribute("placeholder", placeholder);
+    expect(input.parentElement?.className).toContain("sm:w-64");
+    expect(input.parentElement?.className).toContain("sm:focus-within:w-80");
+  });
 });

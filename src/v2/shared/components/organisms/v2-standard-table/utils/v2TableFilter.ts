@@ -7,6 +7,7 @@ import type {
   V2OperatorFilter,
   V2TableQuery,
 } from "@/v2/shared/types/v2-table";
+import { normalizeSearchText } from "@/v2/shared/utils/v2SearchNormalize";
 import {
   evaluateDateOperator,
   evaluateDateRange,
@@ -40,7 +41,7 @@ export const parseKeywords = (input: string): V2Keyword[] =>
       const exact =
         part.length >= 2 && part.startsWith('"') && part.endsWith('"');
       return {
-        text: (exact ? part.slice(1, -1) : part).toLowerCase(),
+        text: normalizeSearchText(exact ? part.slice(1, -1) : part),
         exact,
       };
     })
@@ -51,7 +52,7 @@ export const matchesKeywords = (
   keywords: V2Keyword[],
 ): boolean => {
   if (keywords.length === 0) return true;
-  const text = toText(value).toLowerCase();
+  const text = normalizeSearchText(toText(value));
   return keywords.some((k) =>
     k.exact ? text === k.text : text.includes(k.text),
   );

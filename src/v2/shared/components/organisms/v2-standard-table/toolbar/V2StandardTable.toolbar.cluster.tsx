@@ -66,7 +66,7 @@ export const V2TableToolbarCluster: React.FC<V2TableToolbarClusterProps> = ({
           value={search.value}
           onChange={search.onChange}
           placeholder={config.search?.placeholder}
-          className="flex-1 min-w-0 sm:w-56"
+          className="flex-1 min-w-0 sm:w-64 lg:w-72 sm:focus-within:w-80"
         />
       )}
       {viewPresets

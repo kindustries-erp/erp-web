@@ -29,6 +29,26 @@ describe("evaluateText", () => {
   it("does not filter when the operand is empty", () => {
     expect(run(TextFilterOperator.CONTAINS, "  ", "HD-01")).toBe(true);
   });
+
+  it("matches ignoring Vietnamese diacritics, case, and underscores", () => {
+    expect(run(TextFilterOperator.CONTAINS, "mai bui", "04_-_Mai_Bui_H")).toBe(
+      true,
+    );
+    expect(run(TextFilterOperator.STARTS_WITH, "hoa don", "Hóa_đơn_01")).toBe(
+      true,
+    );
+    expect(run(TextFilterOperator.EQUALS, "MAI_BUI", "Mai Bùi")).toBe(true);
+  });
+
+  it("matches ignoring Vietnamese diacritics, case, and underscores", () => {
+    expect(run(TextFilterOperator.CONTAINS, "mai bui", "04_-_Mai_Bui_H")).toBe(
+      true,
+    );
+    expect(run(TextFilterOperator.STARTS_WITH, "hoa don", "Hóa_đơn_01")).toBe(
+      true,
+    );
+    expect(run(TextFilterOperator.EQUALS, "MAI_BUI", "Mai Bùi")).toBe(true);
+  });
 });
 
 describe("evaluateNumber", () => {

@@ -1,4 +1,5 @@
 import React from "react";
+import { normalizeSearchText } from "@/v2/shared/utils/v2SearchNormalize";
 import {
   TableColumnHeaderFilter,
   type TableColumnHeaderFilterProps,
@@ -665,8 +666,9 @@ export function evaluateTextFilter(
   }
   if (!search) return true;
 
-  const v = (val || "").toLowerCase();
-  const s = (search || "").toLowerCase();
+  const v = normalizeSearchText(val || "");
+  const s = normalizeSearchText(search || "");
+  if (!s) return true;
 
   switch (operator) {
     case TextFilterOperator.CONTAINS:
@@ -770,10 +772,10 @@ export function filterClientItems<T extends Record<string, any>>(
 
           if (selected.includes("__ALL_MATCHING__")) {
             const searchPart = selected[1]
-              ? String(selected[1]).toLowerCase().trim()
+              ? normalizeSearchText(String(selected[1]))
               : "";
             if (!searchPart) return true;
-            return strVal.toLowerCase().includes(searchPart);
+            return normalizeSearchText(strVal).includes(searchPart);
           }
           if (selected.includes("__BLANK__") && (!strVal || strVal === "")) {
             return true;
@@ -836,9 +838,9 @@ export function filterClientItems<T extends Record<string, any>>(
           const rawVal = options?.customExtractors?.[colKey]
             ? options.customExtractors[colKey](item)
             : item[colKey];
-          const strVal =
+          const strNorm =
             rawVal !== undefined && rawVal !== null
-              ? String(rawVal).toLowerCase()
+              ? normalizeSearchText(String(rawVal))
               : "";
           return keywords.some((kw) => {
             let isExact = false;
@@ -847,11 +849,12 @@ export function filterClientItems<T extends Record<string, any>>(
               isExact = true;
               cleanKw = kw.slice(1, -1);
             }
-            const kwLower = cleanKw.toLowerCase();
+            const kwNorm = normalizeSearchText(cleanKw);
+            if (!kwNorm) return false;
             if (isExact) {
-              return strVal === kwLower;
+              return strNorm === kwNorm;
             }
-            return strVal.includes(kwLower);
+            return strNorm.includes(kwNorm);
           });
         });
       }
