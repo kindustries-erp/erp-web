@@ -11,6 +11,7 @@ import { useV2PopoverDismiss } from "@/v2/shared/hooks/useV2PopoverDismiss";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { cn } from "@/v2/shared/utils/cn";
+import { V2_FIELD_SIZE_CLASS } from "@/v2/shared/utils/v2FieldSize";
 import { V2_DRAWER_FOCUS_RING_CLASS } from "@/v2/shared/utils/v2FocusRing";
 import { useV2Combobox } from "./V2Combobox.hook";
 import { V2ComboboxList } from "./V2ComboboxList";
@@ -81,7 +82,8 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
       disabled={disabled}
       onClick={isMobile ? () => !disabled && c.setOpen(true) : undefined}
       className={cn(
-        "flex h-10 sm:h-8 w-full justify-start text-left font-normal items-center gap-2 rounded-md border border-input bg-background pl-3 text-base sm:text-sm shadow-none hover:bg-background hover:text-foreground",
+        "flex w-full justify-start text-left font-normal items-center gap-2 rounded-md border border-input bg-background pl-3 shadow-none hover:bg-background hover:text-foreground",
+        V2_FIELD_SIZE_CLASS,
         canClear ? "pr-16" : "pr-9",
         V2_DRAWER_FOCUS_RING_CLASS,
         "disabled:cursor-not-allowed disabled:opacity-50",

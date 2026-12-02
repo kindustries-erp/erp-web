@@ -71,6 +71,8 @@ src/v2/modules/auth/
 
 ## 🔌 Kết nối API Auth V2 (`/api/v2/auth-sessions`)
 
+> Hồ sơ cá nhân (2026-12-02): `toViewData` (`useV2UserProfileDrawer.ts`) lấy Chức vụ từ `employee.jobTitle`, Phòng ban từ `employee.departmentLabel` (dự phòng mã `department`). Họ tên/điện thoại/ghi chú là giá trị hiệu lực do API trả (field có dấu ghi đè giữ giá trị riêng của tài khoản). Tài khoản bị khóa (ví dụ nhân viên nghỉ việc) nhận 401 ở request kế tiếp và về màn đăng nhập.
+
 Web đăng nhập, refresh, đăng xuất, hồ sơ, đổi mật khẩu, impersonate qua **API V2** (`erp-api` skill `auth-sessions`). `authStore` (95 file import) giữ nguyên; chỉ lớp API đổi và map về kiểu cũ ở đúng một chỗ.
 
 | Việc | File | Ghi chú |

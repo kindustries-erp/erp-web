@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EmployeesManagementPage } from "../../pages/EmployeesManagementPage";
 
@@ -64,11 +65,19 @@ describe("EmployeesManagementPage", () => {
     await waitFor(() => expect(api.list).toHaveBeenCalled());
   });
 
-  it("nút Import Excel mở modal import, chưa gọi API import", async () => {
+  it("nút chia đôi: bấm chính mở form thêm, mũi tên mở menu Thao tác có Import Excel", async () => {
+    const user = userEvent.setup();
     renderPage();
-    fireEvent.click(
-      await screen.findByRole("button", { name: "Import Excel" }),
-    );
+    expect(
+      await screen.findByRole("button", { name: "Thêm nhân viên" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Import Excel" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Thao tác khác" }));
+    expect(await screen.findByText("Thao tác")).toBeInTheDocument();
+    await user.click(await screen.findByText("Import Excel"));
     expect(
       await screen.findByText("Import nhân viên từ Excel"),
     ).toBeInTheDocument();

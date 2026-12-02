@@ -89,6 +89,8 @@ registerV2ModuleLocale("employees", {
       confirmActivate: "Chuyển nhân viên này sang đang làm?",
       confirmDeactivate:
         "Chuyển nhân viên này sang nghỉ việc? Ngày nghỉ việc sẽ được ghi nếu chưa có.",
+      confirmDeactivateLinked:
+        "Chuyển nhân viên này sang nghỉ việc? Tài khoản đăng nhập liên kết sẽ bị khóa và đăng xuất ngay; đi làm lại thì admin mở lại tài khoản.",
     },
     views: { all: "Tất cả cột" },
     actions: {
@@ -228,6 +230,8 @@ registerV2ModuleLocale("employees", {
       confirmActivate: "Mark this employee as working?",
       confirmDeactivate:
         "Mark this employee as left? The leave date is recorded if empty.",
+      confirmDeactivateLinked:
+        "Mark this employee as left? The linked login account is locked and signed out immediately; an admin reactivates it if they return.",
     },
     views: { all: "All columns" },
     actions: {
