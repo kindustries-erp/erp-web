@@ -15,6 +15,7 @@ import {
   summarizeGarageCaseVouchers,
 } from "../garageCaseVouchers.helper";
 import type { GarageCaseVoucherItem } from "../garageCaseVouchers.type";
+import { GarageCaseVoucherWarningBadge } from "../garage-case-voucher-warning-badge";
 
 export interface GarageCaseVoucherListProps {
   items: GarageCaseVoucherItem[];
@@ -80,6 +81,7 @@ export function GarageCaseVoucherList({
             >
               {tr(`type.${row.voucherType}`)}
             </V2Badge>
+            <GarageCaseVoucherWarningBadge codes={row.warnings} />
           </V2Stack>
           <V2Text variant="caption" color="muted">
             {subtitle(row) || "—"}

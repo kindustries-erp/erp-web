@@ -164,6 +164,22 @@ export const garageCasesLocale: V2ModuleLocale = {
         label: "Nghi nhập nhầm số chi",
         hint: "Phiếu đang chi dư và có khoản chi bằng đúng tổng phải thu. Cần kế toán xác nhận.",
       },
+      SUSPECT_VOUCHER_DUPLICATE: {
+        label: "Nghi trùng phiếu thu chi",
+        hint: "Có từ 2 phiếu thu chi cùng loại, cùng số tiền, cùng ngày (không tính phiếu dự thu, đã hủy). Cần kế toán xác nhận.",
+      },
+      SUSPECT_VOUCHER_PAYMENT_EQUALS_RECEIVABLE: {
+        label: "Phiếu chi bằng tổng phải thu",
+        hint: "Có phiếu chi bằng đúng tổng phải thu của phiếu dịch vụ, có thể nhập nhầm số. Cần kế toán xác nhận.",
+      },
+      SUSPECT_VOUCHER_RECEIPT_OVER: {
+        label: "Phiếu thu vượt phải thu",
+        hint: "Tổng các phiếu thu (không tính dự thu, đã hủy) lớn hơn tổng phải thu. Cần kế toán kiểm tra các phiếu thu.",
+      },
+      SUSPECT_VOUCHER_ON_CANCELLED_CASE: {
+        label: "Thu chi trên phiếu đã hủy",
+        hint: "Phiếu dịch vụ đã hủy nhưng còn phiếu thu chi chưa hủy. Cần kế toán xử lý.",
+      },
     },
     warningFilter: {
       any: "Có cảnh báo dữ liệu",
@@ -636,6 +652,22 @@ export const garageCasesLocale: V2ModuleLocale = {
       SUSPECT_PAYMENT_EQUALS_RECEIVABLE: {
         label: "Possible wrong payment amount",
         hint: "The case is overpaid and one payment equals the total receivable. Accounting should confirm.",
+      },
+      SUSPECT_VOUCHER_DUPLICATE: {
+        label: "Possible duplicate voucher",
+        hint: "Two or more vouchers of the same type, amount and date (expected and cancelled vouchers excluded). Accounting should confirm.",
+      },
+      SUSPECT_VOUCHER_PAYMENT_EQUALS_RECEIVABLE: {
+        label: "Payment voucher equals receivable",
+        hint: "A payment voucher equals the total receivable of the case, which may be a wrong amount. Accounting should confirm.",
+      },
+      SUSPECT_VOUCHER_RECEIPT_OVER: {
+        label: "Receipts exceed receivable",
+        hint: "Receipt vouchers (expected and cancelled excluded) add up to more than the total receivable. Accounting should check the receipts.",
+      },
+      SUSPECT_VOUCHER_ON_CANCELLED_CASE: {
+        label: "Vouchers on cancelled case",
+        hint: "The case is cancelled but still has vouchers that are not cancelled. Accounting should handle them.",
       },
     },
     warningFilter: {

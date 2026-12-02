@@ -58,4 +58,21 @@ describe("GarageCaseVoucherList", () => {
     render(<GarageCaseVoucherList items={[]} />);
     expect(screen.getByText("Chưa có phiếu thu chi")).toBeInTheDocument();
   });
+  it("phiếu có cảnh báo thì hiện nút cảnh báo cạnh mã phiếu; phiếu khác không có", () => {
+    render(
+      <GarageCaseVoucherList
+        items={[
+          v({
+            id: "1",
+            voucherCode: "PT-01",
+            warnings: ["SUSPECT_VOUCHER_RECEIPT_OVER"],
+          }),
+          v({ id: "2", voucherCode: "PT-02" }),
+        ]}
+      />,
+    );
+    expect(
+      screen.getAllByRole("button", { name: "Cảnh báo phiếu thu chi: 1" }),
+    ).toHaveLength(1);
+  });
 });
