@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Eye, Trash2 } from "lucide-react";
 import type { V2FilterGroup } from "@/v2/shared/components";
+import { formatMimeTypeLabel } from "@/v2/shared/components/organisms/v2-attachments-panel/V2AttachmentsPanel.helper";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -33,6 +34,10 @@ export function useFileAttachmentsPage() {
     action: V2ErpAction.UPDATE,
   });
   const [detailId, setDetailId] = React.useState<string | null>(null);
+  const [ownerTarget, setOwnerTarget] = React.useState<{
+    ownerType: string;
+    ownerId: string;
+  } | null>(null);
   const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [filterKey, setFilterKey] = React.useState(FILES_ALL_KEY);
   const [selected, setSelected] = React.useState<string[]>([]);
@@ -132,17 +137,64 @@ export function useFileAttachmentsPage() {
   const fetchOptions = React.useCallback(
     async (params: V2FetchOptionsParams) => {
       const res = await fileAttachmentsV2Api.options(params, filter);
-      if (params.columnKey !== "ownerType") return res;
-      return {
-        ...res,
-        items: res.items.map((opt) => ({
-          ...opt,
-          label: t(
-            `v2.fileAttachments.owners.${opt.value}`,
-            opt.label ?? String(opt.value),
-          ),
-        })),
-      };
+      if (params.columnKey === "ownerType") {
+        return {
+          ...res,
+          items: res.items.map((opt) => ({
+            ...opt,
+            label: t(
+              `v2.fileAttachments.owners.${opt.value}`,
+              opt.label ?? String(opt.value),
+            ),
+          })),
+        };
+      }
+      if (params.columnKey === "category") {
+        return {
+          ...res,
+          items: res.items.map((opt) => ({
+            ...opt,
+            label: t(
+              `v2.attachmentsPanel.categories.${opt.value}`,
+              opt.label ?? String(opt.value),
+            ),
+          })),
+        };
+      }
+      if (params.columnKey === "origin") {
+        return {
+          ...res,
+          items: res.items.map((opt) => ({
+            ...opt,
+            label: t(
+              `v2.fileAttachments.origins.${opt.value}`,
+              opt.label ?? String(opt.value),
+            ),
+          })),
+        };
+      }
+      if (params.columnKey === "mimeType") {
+        return {
+          ...res,
+          items: res.items.map((opt) => ({
+            ...opt,
+            label: formatMimeTypeLabel(String(opt.value), t),
+          })),
+        };
+      }
+      if (params.columnKey === "createdBy") {
+        return {
+          ...res,
+          items: res.items.map((opt) => ({
+            ...opt,
+            label:
+              opt.value === "__SYSTEM__"
+                ? t("v2.fileAttachments.systemUploader", "Hệ thống")
+                : (opt.label ?? String(opt.value)),
+          })),
+        };
+      }
+      return res;
     },
     [filter, t],
   );
@@ -178,6 +230,8 @@ export function useFileAttachmentsPage() {
     setSelected,
     detailId,
     setDetailId,
+    ownerTarget,
+    setOwnerTarget,
     settingsOpen,
     setSettingsOpen,
     purgeIds,
