@@ -19,15 +19,15 @@ function toForm(data: V2ProfileData | null): ProfileEditForm {
   };
 }
 
-function toViewData(data: V2ProfileData | null): ProfileViewData {
+export function toViewData(data: V2ProfileData | null): ProfileViewData {
   const emp = data?.employee ?? null;
   return {
     employeeCode: emp?.employeeCode ?? "—",
     fullName: data?.fullName ?? emp?.fullName ?? data?.email ?? "—",
     email: data?.email ?? emp?.email ?? "—",
     phone: data?.phone ?? emp?.phone ?? "—",
-    department: emp?.department ?? "—",
-    position: "—",
+    department: emp?.departmentLabel ?? emp?.department ?? "—",
+    position: emp?.jobTitle || "—",
     roleName: data?.roleName ?? "—",
     notes: data?.notes ?? emp?.notes ?? "",
     status: (emp?.status ?? data?.status ?? "ACTIVE").toLowerCase(),

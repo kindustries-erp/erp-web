@@ -4,6 +4,7 @@ import "./employees.locale";
 export * from "./domain/employee";
 export * from "./domain/rules/employeeDates";
 export * from "./domain/rules/employeeRules";
+export * from "./domain/rules/employeeStatusConfirm";
 
 // API & DTOs
 export * from "./api/dtos/employee.dto";

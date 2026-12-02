@@ -5,6 +5,7 @@ import type { V2ModuleTab } from "@/v2/shared/components";
 import {
   EmployeeDrawer,
   EmployeeImportDrawer,
+  employeeStatusConfirmMessage,
   isEmployeeInactive,
   useEmployeesQuery,
 } from "@/v2/core/employees";
@@ -116,15 +117,13 @@ export function EmployeesManagementPage() {
                 : t("v2.employees.actions.deactivate", "Chuyển sang nghỉ việc")
             }
             message={
-              activating
-                ? t(
-                    "v2.employees.status.confirmActivate",
-                    "Chuyển nhân viên này sang đang làm?",
+              state.statusTarget
+                ? employeeStatusConfirmMessage(
+                    t,
+                    state.statusTarget,
+                    activating,
                   )
-                : t(
-                    "v2.employees.status.confirmDeactivate",
-                    "Chuyển nhân viên này sang nghỉ việc?",
-                  )
+                : ""
             }
             confirmLabel={t("v2.employees.actions.confirm", "Xác nhận")}
             cancelLabel={t("v2.common.cancel", "Hủy")}
