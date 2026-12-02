@@ -169,3 +169,7 @@ Chưa thử: file bản cũ với `--apply`, `--confirm` của DB production, d�
 - HH chung trên phiếu hoàn thành: 20 phiếu, 30.053.490 (01–10/2026). Chi phí, lãi V1 đổi đúng số này ngay khi deploy.
 - Phiếu thu chi: V1 831, V2 35. Sổ nợ: phải thu 248 dòng 857.005.004; phải trả 173 dòng 902.728.483.
 - Backup: `liouni-db` `/opt/backups/erp-infra/erp_greenway_production/2026-12-02/erp_greenway_production-010957.dump` (14,6 MB); `$F backup` `erp-api/backups/garage-commission/erp_greenway_production-2026-12-02T01-10-12-253Z/` (138 bảng có dữ liệu, đủ 9 bảng garage; xem lỗi #19).
+- Quyết định của anh (2026-12-02): bỏ diễn tập trên bản sao production, chấp nhận lỗi #17 (bước `ledger` có thể phân bổ lại phiếu thu khách và bảo hiểm).
+- Bước 2: migration 7/7 đạt (`--confirm=erp_greenway_production --expect-pending=7`). Sync `erp-greenway-production`: API `49891cf5`, web `56152f57`; CI xanh, container healthy đúng 2 commit này (01:20 UTC).
+- Lưu ý CI: bước deploy API gọi Komodo bất đồng bộ, kiểm health trúng container cũ nên báo xanh trước khi image mới chạy. Phải tự kiểm `docker ps` đúng tag.
+- Bất biến sau deploy (chỉ đọc): `MISMATCH 23057`, `UNEXPLAINED 161`. Đây là số trước backfill (cột lưu của 784 phiếu chưa tính theo `rules/`); bước 9–12 phải đưa về 0/0.
