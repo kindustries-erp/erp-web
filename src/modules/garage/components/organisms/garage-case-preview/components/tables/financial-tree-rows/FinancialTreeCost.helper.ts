@@ -1,23 +1,34 @@
 import type { TFunction } from "i18next";
 import { calculatePercentage } from "./FinancialTreeReceivables.helper";
 import type { FinancialTreeItem } from "./FinancialTree.type";
+import {
+  applyPaidAdjustment,
+  type PayableAdjustment,
+} from "../../../../../../utils/garageCasePayable";
+import { buildPayableNoteItems } from "./FinancialTreePayableNotes.helper";
 
 export function buildCostTreeItems(
   totalCostAmount: number,
   activeSettlements: any[] = [],
   activeLinkedInvoices: any[] = [],
   t: TFunction,
+  adjustment: PayableAdjustment = {},
 ): FinancialTreeItem[] {
   const paymentSettlements = activeSettlements.filter((s: any) => {
     const type = s.settlementType || s.settlement_type;
     return type === "PAYMENT";
   });
 
-  const totalPaid = paymentSettlements.reduce(
+  const settled = paymentSettlements.reduce(
     (sum, s) => sum + (Number(s.amount) || 0),
     0,
   );
-  const remaining = Math.max(0, totalCostAmount - totalPaid);
+  const totalPaid = applyPaidAdjustment(settled, adjustment);
+  const payableAmount = Math.max(
+    0,
+    totalCostAmount - (adjustment.generalCommission || 0),
+  );
+  const remaining = Math.max(0, payableAmount - totalPaid);
 
   const parentItem: FinancialTreeItem = {
     id: "cost_total",
@@ -25,8 +36,8 @@ export function buildCostTreeItems(
     direction: "COST",
     title: t("cases.financials.totalCostTitle", "Tổng phải trả vụ việc"),
     iconType: "TARGET_COST",
-    targetAmount: totalCostAmount,
-    amount: totalCostAmount,
+    targetAmount: payableAmount,
+    amount: payableAmount,
     settledAmount: totalPaid,
     remainingAmount: remaining,
     percentOfTotal: 100,
@@ -52,7 +63,7 @@ export function buildCostTreeItems(
       subTitle: inv.invoiceDate || inv.invoice?.invoiceDate,
       iconType: "INVOICE",
       amount: invAmount,
-      percentOfTotal: calculatePercentage(invAmount, totalCostAmount),
+      percentOfTotal: calculatePercentage(invAmount, payableAmount),
       date: inv.invoiceDate || inv.invoice?.invoiceDate,
       partnerName: inv.sellerName || inv.invoice?.sellerName || inv.partnerName,
       invoiceNo: invNo,
@@ -77,7 +88,7 @@ export function buildCostTreeItems(
       subTitle: s.transDate,
       iconType: isCash ? "CASH" : "BANK",
       amount: sAmount,
-      percentOfTotal: calculatePercentage(sAmount, totalCostAmount),
+      percentOfTotal: calculatePercentage(sAmount, payableAmount),
       payer: "GARAGE",
       date: s.transDate,
       partnerName: s.partnerName || s.partner_name,
@@ -87,6 +98,8 @@ export function buildCostTreeItems(
       sourceType: "SETTLEMENT",
     });
   });
+
+  childItems.push(...buildPayableNoteItems(adjustment, payableAmount, t));
 
   return [parentItem, ...childItems];
 }

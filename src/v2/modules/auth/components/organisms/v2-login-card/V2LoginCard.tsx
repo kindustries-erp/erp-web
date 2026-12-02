@@ -40,8 +40,8 @@ export const V2LoginCard: React.FC<V2LoginCardProps> = ({
     <div
       data-testid="v2-login-card"
       className={cn(
-        "w-full max-w-[420px] rounded-2xl bg-surface p-8",
-        "shadow-lg dark:shadow-[0_10px_35px_-5px_rgba(0,0,0,0.5)]",
+        "w-full max-w-[420px] rounded-2xl border border-border bg-surface p-8",
+        "shadow-[var(--card-shadow)] dark:[box-shadow:var(--card-shadow),var(--card-highlight)]",
         "transition-shadow",
         className,
       )}
@@ -64,7 +64,14 @@ export const V2LoginCard: React.FC<V2LoginCardProps> = ({
           className="mb-4 flex items-center gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-xs font-medium text-destructive"
         >
           <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{errors.general}</span>
+          <V2Text
+            as="span"
+            variant="caption"
+            weight="medium"
+            className="text-destructive"
+          >
+            {errors.general}
+          </V2Text>
         </div>
       )}
 

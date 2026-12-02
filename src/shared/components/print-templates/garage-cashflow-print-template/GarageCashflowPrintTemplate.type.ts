@@ -1,4 +1,4 @@
-import type { CompanyProfile } from "@/core/api/companyProfileApi";
+import type { V2CompanyProfile } from "@/v2/modules/company-profile-management";
 import type {
   TransferQrAccountOption,
   TransferQrMode,
@@ -52,6 +52,6 @@ export interface GarageCashflowPrintLabels {
 }
 
 export interface GarageCashflowPrintTemplateProps {
-  companyProfile?: CompanyProfile | null;
+  companyProfile?: V2CompanyProfile | null;
   data: GarageCashflowPrintData | null;
 }

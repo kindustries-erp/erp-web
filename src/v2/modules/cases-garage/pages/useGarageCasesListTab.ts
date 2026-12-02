@@ -1,0 +1,166 @@
+import * as React from "react";
+import {
+  buildGarageCaseColumns,
+  buildGarageCaseRowActions,
+  garageCaseStatusGroupItems,
+  getGarageCaseRowClassName,
+  useGarageCaseTableViews,
+  type GarageCaseListItem,
+} from "@/v2/core/cases-garage";
+import type { V2ModuleListTab } from "@/v2/shared/components/templates/v2-module-page/V2ModulePage.type";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
+import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
+import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
+import { casesApi } from "../api/casesApi";
+import { toCaseListParams } from "../api/caseListParams";
+import { useCaseConfigMutation } from "../api/queries/useCaseConfigMutation";
+import { useCaseConfigOptionsQuery } from "../api/queries/useCaseConfigOptionsQuery";
+import { useCasesListQuery } from "../api/queries/useCasesListQuery";
+import type { CaseListParams } from "../domain/caseQuery.type";
+import {
+  GarageCaseDrawerTab,
+  useGarageCaseOpenParam,
+} from "../hooks/useGarageCaseOpenParam";
+import {
+  GARAGE_CASES_TAB_KEY,
+  useGarageCaseStatusGroup,
+} from "../hooks/useGarageCaseStatusGroup";
+
+export const GARAGE_CASES_TABLE_ID = "v2-garage-cases-table";
+const OPTIONS_PAGE_SIZE = 20;
+
+const toast = (title: string, variant: "success" | "destructive") =>
+  useV2ToastStore.getState().showToast({ title, variant });
+
+export interface GarageCasesListTab {
+  tab: V2ModuleListTab<GarageCaseListItem>;
+  /** Tham số bảng đang gửi lên API; bảng chưa mở lần nào thì rỗng. */
+  getTableParams: () => CaseListParams;
+}
+
+/** Cấu hình tab Phiếu dịch vụ: cột, chế độ xem, dữ liệu và thao tác trên dòng. */
+export function useGarageCasesListTab(): GarageCasesListTab {
+  const { t, locale } = useV2Translation();
+  const canUpdate = useV2HasPermission({
+    collection: V2ErpResource.GARAGE,
+    action: V2ErpAction.UPDATE,
+  });
+  const { open } = useGarageCaseOpenParam();
+  const categories = useCaseConfigOptionsQuery().data?.categories;
+  const views = useGarageCaseTableViews(GARAGE_CASES_TABLE_ID);
+  const { statusGroup, setStatusGroup } = useGarageCaseStatusGroup();
+  const tableParams = React.useRef<CaseListParams>({});
+  const getTableParams = React.useCallback(() => tableParams.current, []);
+
+  const { save, isSaving } = useCaseConfigMutation({
+    onSuccess: () =>
+      toast(
+        t("v2.garageCasesPage.toast.configSaved", "Đã lưu cấu hình phiếu"),
+        "success",
+      ),
+    onError: (error) =>
+      toast(
+        extractV2ApiError(
+          error,
+          t(
+            "v2.garageCasesPage.toast.configFailed",
+            "Không lưu được cấu hình phiếu",
+          ),
+        ),
+        "destructive",
+      ),
+  });
+
+  const onListError = React.useCallback(
+    (error: unknown) =>
+      toast(
+        extractV2ApiError(
+          error,
+          t(
+            "v2.garageCasesPage.toast.loadFailed",
+            "Không tải được danh sách phiếu",
+          ),
+        ),
+        "destructive",
+      ),
+    [t],
+  );
+
+  const columns = React.useMemo(
+    () =>
+      buildGarageCaseColumns({
+        t,
+        locale,
+        categories: categories ?? [],
+        canUpdate,
+        isSaving,
+        onOpenDetail: (item) => open(item.id),
+        onOpenFinancials: (item) =>
+          open(item.id, { tab: GarageCaseDrawerTab.FINANCIALS }),
+        onChangeConfig: (item, payload) => save({ id: item.id, payload }),
+      }),
+    [t, locale, categories, canUpdate, isSaving, open, save],
+  );
+
+  const rowActions = React.useMemo(
+    () =>
+      buildGarageCaseRowActions({
+        t,
+        canUpdate,
+        onOpenDetail: (item) => open(item.id),
+        onOpenEdit: (item) => open(item.id, { edit: true }),
+        onOpenFinancials: (item) =>
+          open(item.id, { tab: GarageCaseDrawerTab.FINANCIALS }),
+      }),
+    [t, canUpdate, open],
+  );
+
+  const tab: V2ModuleListTab<GarageCaseListItem> = {
+    key: GARAGE_CASES_TAB_KEY,
+    resetKey: statusGroup,
+    label: t("v2.garageCasesPage.tabs.cases", "Phiếu dịch vụ"),
+    kind: "list",
+    table: {
+      tableId: GARAGE_CASES_TABLE_ID,
+      columns,
+      getRowKey: (row) => row.id,
+      getRowClassName: getGarageCaseRowClassName,
+      rowActions,
+      mode: "server",
+      fetchOptions: ({ columnKey, search, pageParam, filtersStr }) =>
+        casesApi.columnOptions({
+          column: columnKey,
+          search,
+          page: pageParam,
+          pageSize: OPTIONS_PAGE_SIZE,
+          filters: filtersStr,
+        }),
+      preferencesStorage: views.preferencesStorage,
+      viewPresetStorage: views.viewPresetStorage,
+      emptyLabel: t("v2.garageCasesPage.empty", "Không có phiếu dịch vụ nào"),
+      toolbar: {
+        search: {},
+        filterPanel: {},
+        enableFullscreen: true,
+        viewModes: views.viewModes,
+        filterGroup: {
+          title: t("v2.garageCases.statusGroup.title", "Trạng thái phiếu"),
+          items: garageCaseStatusGroupItems(t),
+          activeKey: statusGroup,
+          onChange: setStatusGroup,
+        },
+      },
+    },
+    useData: (query) => {
+      const params = toCaseListParams(query, statusGroup);
+      React.useEffect(() => {
+        tableParams.current = params;
+      });
+      return useCasesListQuery(query, onListError, statusGroup);
+    },
+  };
+
+  return { tab, getTableParams };
+}

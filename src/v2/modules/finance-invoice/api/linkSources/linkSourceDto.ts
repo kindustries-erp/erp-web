@@ -67,3 +67,15 @@ export interface NetOffSuggestionDto {
     badge: NetOffSuggestionBadge;
   };
 }
+
+/** Hóa đơn dùng để ghép nối vào chứng từ khác (ví dụ phiếu dịch vụ garage) */
+export interface InvoiceLinkDto {
+  id: string;
+  direction: "IN" | "OUT";
+  invoiceNo: string | null;
+  serialNo: string | null;
+  invoiceDate: string | null;
+  /** Người mua với hóa đơn đầu ra, người bán với hóa đơn đầu vào */
+  partnerName: string | null;
+  totalAmount: number | null;
+}

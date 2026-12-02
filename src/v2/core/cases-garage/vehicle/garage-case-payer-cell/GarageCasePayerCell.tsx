@@ -1,5 +1,6 @@
 import React from "react";
-import { cn } from "@/shared/utils";
+import { V2Text } from "@/v2/shared/components/atoms/v2-text";
+import { cn } from "@/v2/shared/utils/cn";
 
 export interface GarageCasePayerCellProps {
   name: string | null | undefined;
@@ -14,20 +15,31 @@ export function GarageCasePayerCell({
   className,
 }: GarageCasePayerCellProps) {
   if (!name && !code) {
-    return <span className="text-muted-foreground/50 select-none">—</span>;
+    return (
+      <V2Text as="span" variant={null} color="faint" className="select-none">
+        —
+      </V2Text>
+    );
   }
   return (
     <div className={cn("flex min-w-0 flex-col leading-tight", className)}>
-      <span
+      <V2Text
+        as="span"
+        variant={null}
         title={name ?? code ?? undefined}
-        className="truncate text-xs font-semibold text-slate-800 dark:text-slate-200 select-text"
+        className="truncate text-xs font-semibold select-text"
       >
         {name ?? code}
-      </span>
+      </V2Text>
       {name && code && (
-        <span className="truncate font-mono text-[11px] text-muted-foreground select-text">
+        <V2Text
+          as="span"
+          variant={null}
+          color="muted"
+          className="truncate font-mono text-[11px] select-text"
+        >
           {code}
-        </span>
+        </V2Text>
       )}
     </div>
   );

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ChevronDown, X } from "lucide-react";
+import { ChevronDown, Search, X } from "lucide-react";
 import {
   V2Button,
   V2Icon,
@@ -125,19 +125,28 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
           trigger={trigger}
           content={
             <div
-              className="flex flex-col gap-1"
+              className="flex flex-col gap-1.5"
               data-v2-combobox-panel=""
               onKeyDown={c.onKeyDown}
             >
               {searchable && (
-                <V2Input
-                  sizeVariant="sm"
-                  autoFocus
-                  value={c.query}
-                  placeholder={searchHint}
-                  aria-label={searchHint}
-                  onChange={(e) => handleQueryChange(e.target.value)}
-                />
+                <div className="flex items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2 focus-within:border-foreground/30">
+                  <V2Icon
+                    icon={Search}
+                    size={14}
+                    className="shrink-0 text-muted-fg"
+                  />
+                  <V2Input
+                    variant="search"
+                    sizeVariant="sm"
+                    autoFocus
+                    value={c.query}
+                    placeholder={searchHint}
+                    aria-label={searchHint}
+                    onChange={(e) => handleQueryChange(e.target.value)}
+                    className="px-0"
+                  />
+                </div>
               )}
               <V2ComboboxList {...c.listProps} />
             </div>
@@ -149,8 +158,7 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
           glass={false}
           hideCloseButton
           portalContainer={portalContainer}
-          title={hint}
-          className="w-64 p-1"
+          className="w-[var(--radix-popover-trigger-width)] min-w-64 p-1.5"
           triggerClassName="w-full"
         />
       )}

@@ -4,11 +4,13 @@ import type {
   AgingDonutItem,
   MonthlyTrendItem,
 } from "../types";
+import { getCasePayableAmount } from "../../../../utils/garageCasePayable";
 
 function extractCaseAmounts(c: any, isPayable: boolean) {
   if (isPayable) {
     return {
-      rev: Number(c.chiPhi) || 0,
+      // Tổng phải trả (không gồm HH chung) để khớp đã chi + còn phải chi
+      rev: getCasePayableAmount(c),
       paid: Number(c.tienDaChi) || 0,
       bal: Number(c.tienConPhaiChi) || 0,
     };

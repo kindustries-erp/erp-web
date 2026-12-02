@@ -12,6 +12,7 @@ Tra module cần sửa ở bảng dưới, rồi đọc `../../modules/<module>/
 | `bom-core` | Module tri thức Định mức vật tư (BOM - Bill of Materials) trong erp-web |
 | `business-partners` | Module tri thức Đối tác (Khách hàng & Nhà cung cấp) bản V2 trong erp-web gồm V2 Core (src/v2/core/business-partners) và 2 thin modules (src/… |
 | `cash-vouchers` | Tri thức frontend cho drawer tạo mới phiếu thu/chi tiền mặt (bản V2 trong src/v2/modules/cash-vouchers), được cầu nối V1 mở từ tab Sao kê ti… |
+| `company-profile-management` | Hồ sơ công ty V2 (Web Drawer-Only): core `src/v2/core/company-profile/` + module `src/v2/modules/company-profile-management/`, `shortName` c… |
 | `employees-core` | Module tri thức Nhân viên V2 trong erp-web gồm lõi src/v2/core/employees và thin module src/v2/modules/employees-management (route /v2/emplo… |
 | `erp-inventory-adjustments` | Module tri thức Quản lý Kiểm kê & Điều chỉnh Kho trong ERP |
 | `erp-inventory-items` | Module tri thức Danh mục Mặt hàng & Master Data Kho trong ERP |

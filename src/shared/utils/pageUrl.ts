@@ -270,13 +270,13 @@ export function pageToPath(
 
   const effectiveTab =
     tab ||
-    (page === "erp-invoices" ||
-    page === "garage-cases" ||
-    page === "garage-cases-v2"
+    (page === "erp-invoices" || page === "garage-cases"
       ? "dashboard"
-      : page === "garage-procurement"
-        ? "requests"
-        : undefined);
+      : page === "garage-cases-v2"
+        ? "overview"
+        : page === "garage-procurement"
+          ? "requests"
+          : undefined);
   if (effectiveTab) {
     searchParams.set(ErpUrlQueryParam.TAB, effectiveTab);
   }
@@ -388,7 +388,7 @@ export function pathToPage(
   } else if (slug === "garage-dashboard") {
     tab = "dashboard";
   } else if (slug === "garage-cases-v2" || page === "garage-cases-v2") {
-    tab = "dashboard";
+    tab = tab === "cases" ? "cases" : "overview";
   } else if (slug === "garage-cases" || page === "garage-cases") {
     if (tab === "cases") {
       tab = "cases";

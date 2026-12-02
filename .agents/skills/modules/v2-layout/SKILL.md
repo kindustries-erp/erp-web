@@ -442,6 +442,13 @@ cd erp/erp-web && bun run storybook
 - Hook cập nhật tiêu đề trang động và favicon canvas từ `companyProfile` được bảo toàn và đặt tại `src/core/components/layout/hooks/useFaviconEffect.ts`, được mount trực tiếp vào `V2ShellLayout`.
 - Cơ chế phân quyền RBAC trên menu điều hướng được kiểm soát chặt chẽ tại `useV2AdaptedNavSections.ts` và đồng bộ vào `useNavItems.tsx` (Ctrl+K search). Các mục đặc thù như `journal-entry` (`JOURNAL_ENTRIES:READ`), `settings-accounts` (`ACCOUNTING_CONFIGS:READ`), `loans` (`LOANS:READ`) và section `sec-tools` tự động ẩn khi không có quyền.
 
+### 7.5. Cài Đặt Giao Diện Toàn Ứng Dụng (`V2UserMenu` → `V2UserSettingsDrawer`) & Footer `V2StatusBarUtilities`
+- `V2UserMenu` (`V2UserMenu.desktop.tsx` & `V2UserMenu.mobile.tsx`) cung cấp mục **Cài đặt** (`data-testid="v2-user-menu-settings-trigger"`), kích hoạt prop `onOpenSettings` được `V2ShellLayout` gắn với `<V2UserSettingsDrawer />` (2-column drawer với 4 `DrawerSection` bên trái: Cỡ chữ dùng `V2Slider`, Màu sắc giao diện Light/Dark, Múi giờ hiển thị `system` hoặc IANA timezone, và Trạng thái tải; bên phải là `SettingsLivePreviewPanel`).
+- Store toàn cục `useV2UiSettingsStore` (`src/v2/shared/stores/useV2UiSettingsStore.ts`, persist `v2_ui_settings`) đồng bộ 2 chiều với `/api/v2/user-preferences` qua `v2ServerPreferences.ts` và `authStore.applyUserPreferences`.
+- `v2FontScaleHelper.ts` đặt CSS variable `--app-font-scale` (`xs` 11px .. `6xl` 20px) và `data-v2-font-size` trên `documentElement`; `FontSizeSettingsSection` dùng atom `V2Slider` (`src/v2/shared/components/atoms/v2-slider/`, hỗ trợ kéo/vuốt `touch-none`, phím mũi tên, nút `+/-` và mốc chạm nhanh $\ge 44\text{px}$ trên mobile).
+- `v2TimezoneHelper.ts` (`src/v2/shared/utils/v2TimezoneHelper.ts`) cung cấp `resolveEffectiveTimezone`, `getV2TimezoneOptions`, `getDateTimePartsInTimezone`, `getZonedWallClockDate`, và `formatV2FooterDateTime(date, locale, timezone)` cho `V2StatusBarUtilities` (đặt cụm ngày tháng năm + `HH:mm:ss` + `GMT+offset` ngoài cùng bên phải), đồng thời nối múi giờ cho `v2TableDate.ts` (timestamp), `V2DatePicker` presets và `V2DateTimePicker`.
+- `loadingVariant` (7 biến thể `V2LoadingVariant`) áp dụng thống nhất cho `AppPageFallback` (`src/App.tsx`), `V2PageFallback`, và `DrawerStateGuard`; `topProgressBarEnabled` điều khiển hiển thị `TopProgressBar`.
+
 ---
 
 ## 8. Quy Chuẩn Kiểm Thử & Quality Gate

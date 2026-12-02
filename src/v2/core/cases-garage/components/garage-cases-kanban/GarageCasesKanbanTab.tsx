@@ -3,7 +3,7 @@ import { DrawerSection } from "@/v2/shared/components/molecules/v2-drawer-sectio
 import { V2KanbanBoard } from "@/v2/shared/components/organisms/v2-kanban-board";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
-import type { GarageCaseDetailRow } from "@/modules/garage/components/organisms/garage-cases-detail-drawer/components/GarageCasesTableTab.type";
+import type { GarageCaseDetailRow } from "../../kanban";
 import {
   groupCasesByVehicle,
   buildGarageKanbanLanes,

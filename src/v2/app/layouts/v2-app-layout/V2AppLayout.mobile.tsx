@@ -9,6 +9,7 @@ import {
   V2MobileCatalogDrawer,
   V2MobileAppearanceDrawer,
   V2EnvStamp,
+  resolveV2BreadcrumbsFromSections,
 } from "@/v2/shared/components";
 import { MAX_PINNED_MOBILE_NAV } from "@/v2/shared/stores/useV2MobileNavStore";
 import { useV2MobileNav } from "./hooks/useV2MobileNav";
@@ -72,10 +73,26 @@ export const V2AppLayoutMobile: React.FC<V2AppLayoutProps> = ({
 
   const [appearanceOpen, setAppearanceOpen] = React.useState(false);
 
-  const fallbackBreadcrumbs = React.useMemo(
-    () => [{ label: t("v2.nav.items.dashboard", "Tổng quan") }],
-    [t, locale],
-  );
+  const fallbackBreadcrumbs = React.useMemo(() => {
+    const navSections =
+      sections ??
+      (navItems ? [{ id: "default", items: navItems }] : filteredSections);
+    const resolved = resolveV2BreadcrumbsFromSections(
+      navSections,
+      activeNavId,
+      { onNavigate },
+    );
+    if (resolved.length > 0) return resolved;
+    return [{ label: t("v2.nav.items.dashboard", "Tổng quan") }];
+  }, [
+    sections,
+    navItems,
+    filteredSections,
+    activeNavId,
+    onNavigate,
+    t,
+    locale,
+  ]);
 
   const effectiveUserName =
     userName ?? t("v2.sidebar.userFallback", "Quản trị viên");
@@ -121,6 +138,7 @@ export const V2AppLayoutMobile: React.FC<V2AppLayoutProps> = ({
         tenantName={tenantName}
         branchName={branchName}
         logoUrl={logoUrl}
+        onClickLogo={onClickLogo}
         onBranchClick={onBranchClick ?? onClickLogo}
         userMenuNode={userMenuNode}
         notificationNode={notificationNode}

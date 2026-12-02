@@ -43,9 +43,12 @@ describe("useV2LocaleStore", () => {
 
     useAuthStore.setState({ accessToken: "token" });
     useV2LocaleStore.getState().setLocale("vi");
-    expect(v2HttpClient.patch).toHaveBeenCalledWith("/api/v1/app/preferences", {
-      language: "vi",
-    });
+    expect(v2HttpClient.patch).toHaveBeenCalledWith(
+      "/api/v2/user-preferences",
+      {
+        language: "vi",
+      },
+    );
   });
 
   it("applies a server language only when it is supported", () => {

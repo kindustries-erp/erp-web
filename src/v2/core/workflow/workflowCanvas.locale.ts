@@ -13,6 +13,11 @@ const CHROME_VI: Record<string, string> = {
   "toolbar.flowAll": "Tất cả luồng",
   "toolbar.flowAllHint": "Hiển thị mọi luồng, không làm mờ luồng nào",
   "toolbar.canvasLabel": "Sơ đồ:",
+  "toolbar.versionLabel": "Phiên bản:",
+  "version.current": "hiện hành",
+  "version.oldNotice":
+    "Đang xem bản cũ. Quy tắc trong bản này có thể đã thay đổi:",
+  "version.backToCurrent": "Về bản hiện hành",
   "toolbar.clearSelection": "Bỏ chọn thẻ",
   "legend.step": "Số thứ tự thao tác",
   "legend.solidArrow": "Luồng chính",
@@ -36,6 +41,11 @@ const CHROME_EN: Record<string, string> = {
   "toolbar.flowAll": "All flows",
   "toolbar.flowAllHint": "Show every flow, dim none",
   "toolbar.canvasLabel": "Diagram:",
+  "toolbar.versionLabel": "Version:",
+  "version.current": "current",
+  "version.oldNotice":
+    "Viewing an old version. Rules in this version may have changed:",
+  "version.backToCurrent": "Back to current version",
   "toolbar.clearSelection": "Clear selection",
   "legend.step": "Action order",
   "legend.solidArrow": "Main flow",

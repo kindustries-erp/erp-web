@@ -127,6 +127,28 @@ describe("useGarageCaseEditForm - Manual Off-system Cashflow Staging & Saving", 
     expect(summary?.breakdown.receipts.remainingReceivable).toBe(500000);
   });
 
+  it("tính lại phải trả giống API: cộng hoa hồng đã trả, trừ chi vượt, không gồm HH chung", () => {
+    const { result } = renderHook(() => useGarageCaseEditForm("case-123"), {
+      wrapper: createWrapper(),
+    });
+
+    const summary = result.current.getActiveFinancialSummary(
+      {
+        targetRevenue: 20000000,
+        targetCost: 12000000,
+        payableCost: 10000000,
+        breakdown: {
+          payments: { commissionPaid: 3000000, supplierExcess: 500000 },
+        },
+      },
+      [{ settlementType: "PAYMENT", sourceChannel: "ON_SYSTEM", amount: 6e6 }],
+    );
+
+    expect(summary?.breakdown.payments.totalPaid).toBe(8500000);
+    expect(summary?.breakdown.payments.remainingPayable).toBe(1500000);
+    expect(summary?.breakdown.realizedCashProfit).toBe(-9000000);
+  });
+
   it("should remove staged manual settlement before saving", () => {
     const { result } = renderHook(() => useGarageCaseEditForm("case-123"), {
       wrapper: createWrapper(),

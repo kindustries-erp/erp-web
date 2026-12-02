@@ -3,12 +3,8 @@ import { persist } from "zustand/middleware";
 import { PageKey, TabInstance } from "@/shared/types";
 import { pageToPath } from "@/shared/utils/pageUrl";
 import { updateUserPreferencesApi } from "@/core/api/appConfigApi";
-import { AppState, AppTheme } from "./types";
-import {
-  applyDocumentTheme,
-  isSystemDarkMode,
-  registerThemeChangeCallback,
-} from "./themeHelper";
+import { AppState, AppTheme, AppThemeEnum } from "./types";
+import { applyDocumentTheme, registerThemeChangeCallback } from "./themeHelper";
 import { STATIC_TABS, SECTION_ROOTS, DUPLICATABLE_PAGES } from "./constants";
 import {
   getPathWithPreservedSearch,
@@ -30,7 +26,7 @@ export const useAppStore = create<AppState>()(
       forbidden: false,
       sidebarCollapsed: false,
       mobileSidebarOpen: false,
-      appTheme: isSystemDarkMode() ? "classic-dark" : "classic-light",
+      appTheme: AppThemeEnum.SYSTEM,
       locale: "vi",
       isLoggedIn: false,
       companyProfileOpen: false,
@@ -503,11 +499,12 @@ export const useAppStore = create<AppState>()(
 
       toggleAppTheme: () => {
         const order: AppTheme[] = [
-          "classic-light",
-          "classic-dark",
-          "shell",
-          "orcaq",
-          "midnight",
+          AppThemeEnum.CLASSIC_LIGHT,
+          AppThemeEnum.CLASSIC_DARK,
+          AppThemeEnum.SHELL_LIGHT,
+          AppThemeEnum.SHELL_DARK,
+          AppThemeEnum.MIDNIGHT,
+          AppThemeEnum.SYSTEM,
         ];
         const idx = order.indexOf(get().appTheme);
         const appTheme = order[(idx + 1) % order.length];
@@ -518,10 +515,12 @@ export const useAppStore = create<AppState>()(
         }
       },
       setAppTheme: (theme) => {
-        set({ appTheme: theme });
-        applyDocumentTheme(theme);
+        const normalized: AppTheme =
+          theme === AppThemeEnum.SHELL ? AppThemeEnum.SHELL_LIGHT : theme;
+        set({ appTheme: normalized });
+        applyDocumentTheme(normalized);
         if (get().isLoggedIn) {
-          updateUserPreferencesApi({ theme }).catch(() => {});
+          updateUserPreferencesApi({ theme: normalized }).catch(() => {});
         }
       },
 
@@ -539,8 +538,11 @@ export const useAppStore = create<AppState>()(
         }
       },
 
-      login: () => set({ isLoggedIn: true }),
-      logout: () =>
+      login: () => {
+        set({ isLoggedIn: true });
+        applyDocumentTheme(get().appTheme);
+      },
+      logout: () => {
         set({
           isLoggedIn: false,
           currentPage: "dashboard",
@@ -552,7 +554,9 @@ export const useAppStore = create<AppState>()(
               instanceIndex: 1,
             },
           ],
-        }),
+        });
+        applyDocumentTheme(AppThemeEnum.SYSTEM);
+      },
     }),
     {
       name: "erp-app",
@@ -565,16 +569,21 @@ export const useAppStore = create<AppState>()(
       }),
       onRehydrateStorage: () => (state) => {
         if (state) {
-          if (state.appTheme === "classic" || !state.appTheme) {
-            state.appTheme = isSystemDarkMode()
-              ? "classic-dark"
-              : "classic-light";
+          const persistedTheme = state.appTheme as string | undefined;
+          if (persistedTheme === AppThemeEnum.SHELL) {
+            state.appTheme = AppThemeEnum.SHELL_LIGHT;
+          } else if (
+            persistedTheme === AppThemeEnum.CLASSIC ||
+            persistedTheme === "orcaq" ||
+            !persistedTheme
+          ) {
+            state.appTheme = AppThemeEnum.SYSTEM;
           }
-          applyDocumentTheme(state.appTheme);
-        } else {
           applyDocumentTheme(
-            isSystemDarkMode() ? "classic-dark" : "classic-light",
+            state.isLoggedIn ? state.appTheme : AppThemeEnum.SYSTEM,
           );
+        } else {
+          applyDocumentTheme(AppThemeEnum.SYSTEM);
         }
       },
     },

@@ -4,6 +4,7 @@ import { TabBarPagePillView } from "./TabBarPagePillView";
 import { TabBarPillView } from "./TabBarPillView";
 import { TabBarChipView } from "./TabBarChipView";
 import { TabBarAppView } from "./TabBarAppView";
+import { TabBarUnderlineView } from "./TabBarUnderlineView";
 import { V2TabBarVariant, type V2TabBarProps } from "./V2TabBar.type";
 
 export const V2TabBar: React.FC<V2TabBarProps> = ({
@@ -13,6 +14,7 @@ export const V2TabBar: React.FC<V2TabBarProps> = ({
   onTabSelect,
   onTabChange,
   onTabClose,
+  onTabContextMenu,
   onTabsReorder,
   variant = V2TabBarVariant.APP,
   extra,
@@ -79,6 +81,20 @@ export const V2TabBar: React.FC<V2TabBarProps> = ({
     );
   }
 
+  if (variant === V2TabBarVariant.UNDERLINE) {
+    return (
+      <TabBarUnderlineView
+        tabs={tabs}
+        activeKey={activeKey}
+        onSelect={handleSelect}
+        extra={extra}
+        className={className}
+        ariaLabel={ariaLabel}
+        stretch={stretch}
+      />
+    );
+  }
+
   if (
     variant === V2TabBarVariant.HEADER ||
     variant === V2TabBarVariant.BUTTON_GROUP ||
@@ -105,6 +121,7 @@ export const V2TabBar: React.FC<V2TabBarProps> = ({
       activeKey={activeKey}
       onSelect={handleSelect}
       onTabClose={onTabClose}
+      onTabContextMenu={onTabContextMenu}
       onTabsReorder={onTabsReorder}
       extra={extra}
       className={className}

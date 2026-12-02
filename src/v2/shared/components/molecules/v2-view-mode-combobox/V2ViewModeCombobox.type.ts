@@ -3,6 +3,8 @@ export interface V2ViewModeItem {
   label: string;
   /** Preset hệ thống: không sửa/xóa */
   isSystem?: boolean;
+  /** Cột của view hệ thống; có thì bảng tự áp hiện/ẩn và thứ tự khi chọn view */
+  columns?: { visibility: Record<string, boolean>; order: string[] };
 }
 
 export interface V2FilterGroupItem {

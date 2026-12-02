@@ -14,7 +14,7 @@ describe("V2SidebarHeader Molecule", () => {
     expect(handleToggle).toHaveBeenCalledTimes(1);
   });
 
-  it("thay thế logo bằng nút toggle expand khi isCollapsed=true", () => {
+  it("hiển thị logo và nút toggle floating khi isCollapsed=true", () => {
     const handleToggle = vi.fn();
     render(
       <V2SidebarHeader
@@ -24,9 +24,10 @@ describe("V2SidebarHeader Molecule", () => {
       />,
     );
     expect(screen.queryByText("ERP CORE")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("v2-sidebar-logo")).not.toBeInTheDocument();
+    expect(screen.getByTestId("v2-sidebar-logo")).toBeInTheDocument();
     const toggleBtn = screen.getByTestId("v2-sidebar-toggle-btn");
     expect(toggleBtn).toBeInTheDocument();
+    expect(toggleBtn).toHaveClass("rounded-full");
     fireEvent.click(toggleBtn);
     expect(handleToggle).toHaveBeenCalledTimes(1);
   });

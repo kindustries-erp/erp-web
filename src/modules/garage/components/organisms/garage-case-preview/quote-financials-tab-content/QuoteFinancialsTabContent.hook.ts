@@ -7,6 +7,12 @@ import type {
   QuoteFinancialsTabContentProps,
   PaymentDrawerTarget,
 } from "./QuoteFinancialsTabContent.type";
+import { useQuery } from "@tanstack/react-query";
+import { garageApi } from "../../../../api/garageApi";
+import {
+  readPayableAdjustment,
+  resolveGeneralCommissionAdjustment,
+} from "../../../../utils/garageCasePayable";
 
 export function useQuoteFinancialsTabContent(
   props: QuoteFinancialsTabContentProps,
@@ -77,6 +83,25 @@ export function useQuoteFinancialsTabContent(
     return 0;
   }, [props.caseData, props.grossProfit]);
 
+  const { data: financialSummary } = useQuery({
+    queryKey: ["garage-case-financial-summary", props.caseId],
+    queryFn: () => garageApi.getCaseFinancialSummary(props.caseId),
+    enabled: Boolean(props.caseId),
+  });
+
+  const payableAdjustment = useMemo(
+    () => ({
+      ...readPayableAdjustment(financialSummary),
+      // Phải trả theo API: tổng chi phí đang hiện trừ đúng phần HH chung chưa vào phải trả
+      generalCommission: resolveGeneralCommissionAdjustment(
+        totalCostAmount,
+        financialSummary,
+        props.caseData,
+      ),
+    }),
+    [financialSummary, props.caseData, totalCostAmount],
+  );
+
   const handleReceivablePaymentClick = useCallback(
     (row: QuoteReceivableRow) => {
       if (!canPerformPayment) return;
@@ -106,6 +131,7 @@ export function useQuoteFinancialsTabContent(
   return {
     t,
     totalCostAmount,
+    payableAdjustment,
     canPerformPayment,
     disabledReason,
     canEditFinancial: canPerformPayment,

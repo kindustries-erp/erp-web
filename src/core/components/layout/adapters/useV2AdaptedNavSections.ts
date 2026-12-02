@@ -455,7 +455,7 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           href: "/garage-workshop-progress",
         });
       }
-      if (isAdminEmail) {
+      if (canReadGarageCases && isAdminEmail) {
         items.push({
           id: "garage-cases-v2",
           label: t("nav.items.garageCasesV2", "Hoạt động garage (v2)"),
@@ -790,9 +790,12 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     canReadBom,
     canReadProduction,
     showGarage,
+    canReadGarageProcurementRequests,
     canReadGaragePurchaseOrders,
     canReadGarageCases,
     canReadGarageWorkshop,
+    canReadGarageStockVouchers,
+    canReadGarageStockLedger,
     canReadGarageCashflow,
     canReadGarageDebts,
     canReadGarageOpex,

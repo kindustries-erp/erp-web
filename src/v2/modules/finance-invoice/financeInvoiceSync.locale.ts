@@ -3,7 +3,12 @@ import { registerV2ModuleLocale } from "@/v2/shared/locales";
 export const financeInvoiceSyncLocale = {
   vi: {
     title: "Đồng bộ hóa đơn",
-    detail: { tabInfo: "Thông tin", tabDocuments: "Tài liệu" },
+    detail: {
+      tabInfo: "Thông tin",
+      tabDocuments: "Tài liệu",
+      title: "Hóa đơn",
+      loadFailed: "Không tải được hóa đơn",
+    },
     conditions: {
       title: "Điều kiện đồng bộ",
     },
@@ -48,7 +53,12 @@ export const financeInvoiceSyncLocale = {
   },
   en: {
     title: "Sync invoices",
-    detail: { tabInfo: "Information", tabDocuments: "Documents" },
+    detail: {
+      tabInfo: "Information",
+      tabDocuments: "Documents",
+      title: "Invoice",
+      loadFailed: "Could not load the invoice",
+    },
     conditions: {
       title: "Sync conditions",
     },

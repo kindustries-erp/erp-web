@@ -4,6 +4,7 @@ import { V2FormGrid } from "@/v2/shared/components/molecules/v2-form-grid";
 import { buildGeneralFieldConfigs } from "./garageCashflowDrawer.generalFields";
 import { useGarageCashflowEditSection } from "./useGarageCashflowEditSection";
 import { applyFieldChange } from "./garageCashflowDrawer.rules";
+import { useCommissionVoucherWarning } from "./useCommissionVoucherWarning";
 import type { DrawerSectionProps } from "./GarageCashflowDrawer.type";
 
 export const GarageCashflowDrawerGeneralSection: React.FC<
@@ -20,6 +21,13 @@ export const GarageCashflowDrawerGeneralSection: React.FC<
     caseFallbackLabel,
     caseTooltip,
   } = useGarageCashflowEditSection(props);
+
+  const commissionWarning = useCommissionVoucherWarning(
+    formData,
+    voucher,
+    mode !== "view",
+    t,
+  );
 
   const isReceipt =
     (voucher?.voucherType || formData.voucherType || "").toUpperCase() ===
@@ -54,6 +62,7 @@ export const GarageCashflowDrawerGeneralSection: React.FC<
         caseTooltip,
         initialData: props.initialData,
         setFormData,
+        commissionWarning,
       }),
     [
       mode,
@@ -70,6 +79,7 @@ export const GarageCashflowDrawerGeneralSection: React.FC<
       caseTooltip,
       props.initialData,
       setFormData,
+      commissionWarning,
     ],
   );
 

@@ -23,8 +23,13 @@ export interface V2AppLayoutProps extends V2BaseProps {
   tabs?: V2TabEntry[];
   activeTabId?: string;
   onNavigate?: (item: V2SidebarNavItem) => void;
+  onSidebarItemContextMenu?: (
+    item: V2SidebarNavItem,
+    event: React.MouseEvent,
+  ) => void;
   onTabSelect?: (id: string) => void;
   onTabClose?: (id: string) => void;
+  onTabContextMenu?: (id: string, event: React.MouseEvent) => void;
   onSearchClick?: () => void;
   onBranchClick?: () => void;
   appName?: string;

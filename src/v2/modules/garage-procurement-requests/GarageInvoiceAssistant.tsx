@@ -5,6 +5,7 @@ import {
   type AiCreateRequestResult,
   createAiInvoiceApi,
 } from "@/v2/core/ai-hub";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { garageProcurementRequestsConfig } from "./garageProcurementRequests.config";
 
@@ -27,12 +28,12 @@ export function GarageInvoiceAssistant({
 }: GarageInvoiceAssistantProps) {
   const queryClient = useQueryClient();
   const canUseAi = useV2HasPermission({
-    collection: "ai_hub_garage",
-    action: "create",
+    collection: V2ErpResource.AI_HUB_GARAGE,
+    action: V2ErpAction.CREATE,
   });
   const canCreateRequest = useV2HasPermission({
     collection: garageProcurementRequestsConfig.permissionCollection,
-    action: "create",
+    action: V2ErpAction.CREATE,
   });
 
   const handleCreated = React.useCallback(

@@ -5,6 +5,7 @@ import {
   type WorkshopCaseStatus,
   type WorkshopLogSubmit,
 } from "@/v2/core/cases-garage";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
@@ -31,12 +32,12 @@ const toast = (title: string, variant: "success" | "destructive") =>
 export function useGarageWorkshopProgress(branchId?: string) {
   const { t } = useV2Translation();
   const canEdit = useV2HasPermission({
-    collection: "garage_workshop",
-    action: "update",
+    collection: V2ErpResource.GARAGE_WORKSHOP,
+    action: V2ErpAction.UPDATE,
   });
   const canMoveStatus = useV2HasPermission({
-    collection: "garage",
-    action: "update",
+    collection: V2ErpResource.GARAGE,
+    action: V2ErpAction.UPDATE,
   });
   const [search, setSearch] = React.useState("");
   const [selectedId, setSelectedId] = React.useState<string | null>(null);

@@ -1,3 +1,4 @@
+import { V2ErpAction } from "@/v2/shared/types";
 import { V2Text } from "@/v2/shared/components";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -11,7 +12,7 @@ import { UsersManagementPage } from "./UsersManagementPage";
 export function UsersManagementGuarded() {
   const allowed = useV2HasPermission({
     collection: usersManagementConfig.permissionCollection,
-    action: "manage",
+    action: V2ErpAction.MANAGE,
   });
   const { t } = useV2Translation();
 

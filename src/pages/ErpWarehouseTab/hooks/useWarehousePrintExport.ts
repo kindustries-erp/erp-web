@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { useReactToPrint } from "react-to-print";
 import { useUIStore } from "@/core/config/uiStore";
 import { useT } from "@/core/i18n";
-import { useCompanyProfile } from "@/core/api/companyProfileApi";
+import { useV2CompanyProfile } from "@/v2/modules/company-profile-management";
 import { goodsReceiptsCoreApi } from "@/modules/goods-receipts-core/api/goodsReceiptsCoreApi";
 import { goodsIssuesCoreApi } from "@/modules/goods-issues-core/api/goodsIssuesCoreApi";
 import { inventoryCoreApi } from "@/modules/inventory-core/api/inventoryCoreApi";
@@ -15,7 +15,7 @@ export function useWarehousePrintExport() {
   const showToast = useUIStore((s) => s.showToast);
   const setGlobalLoading = useUIStore((s) => s.setGlobalLoading);
 
-  const { data: companyProfile } = useCompanyProfile();
+  const { data: companyProfile } = useV2CompanyProfile();
 
   const printGrRef = useRef<HTMLDivElement>(null);
   const printGiRef = useRef<HTMLDivElement>(null);

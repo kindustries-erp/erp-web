@@ -123,7 +123,7 @@ export const GarageCasesTableTab: React.FC<GarageCasesTableTabProps> = ({
       >
         <div className="flex items-center overflow-x-auto scrollbar-none min-w-0">
           <V2TabBar
-            variant={V2TabBarVariant.SUB}
+            variant={V2TabBarVariant.UNDERLINE}
             tabs={filterTabs}
             activeTabKey={categoryFilter}
             onTabChange={setCategoryFilter}

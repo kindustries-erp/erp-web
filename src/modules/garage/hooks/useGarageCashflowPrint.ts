@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useReactToPrint } from "react-to-print";
-import { useCompanyProfile } from "@/core/api/companyProfileApi";
+import { useV2CompanyProfile } from "@/v2/modules/company-profile-management";
 import {
   buildGarageCashflowPrintData,
   type GarageCashflowPrintData,
@@ -20,7 +20,7 @@ export interface GarageCashflowPrintOptions {
  * `isPrinting` bật từ lúc bấm In đến khi hộp thoại in sẵn sàng (hoặc lỗi), để UI hiện loading.
  */
 export function useGarageCashflowPrint() {
-  const { data: companyProfile } = useCompanyProfile();
+  const { data: companyProfile } = useV2CompanyProfile();
   const companyAccounts = useGarageCompanyAccounts();
 
   const printRef = useRef<HTMLDivElement>(null);
@@ -58,7 +58,7 @@ export function useGarageCashflowPrint() {
     }
   }, [printData, handlePrint]);
 
-  const companyName = companyProfile?.company_name;
+  const companyName = companyProfile?.companyName;
   const printVoucher = useCallback(
     async (
       voucher: GarageCashflowVoucher,

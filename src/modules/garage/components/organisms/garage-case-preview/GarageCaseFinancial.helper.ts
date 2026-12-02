@@ -46,7 +46,7 @@ export const buildFinancialItems = (
       order: 3,
       group: "DEDUCTION",
       labelKey: "cases.quotePreview.fin.tienFeedback",
-      defaultLabel: "3. Chiết khấu phản hồi (Feedback)",
+      defaultLabel: "3. Hoa hồng chung",
       rate: Number(rawData?.TyLeFeedback || 0),
       amount: Number(rawData?.TienFeedback || 0),
       payer: "GARAGE",

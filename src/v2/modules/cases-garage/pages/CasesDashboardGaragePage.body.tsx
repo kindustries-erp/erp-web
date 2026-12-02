@@ -13,6 +13,7 @@ import {
   toProjectedKpiView,
 } from "../domain/casesDashboard.view";
 import { CasesDashboardCasesList } from "../components/CasesDashboardCasesList";
+import { CasesDashboardPeriodReportButton } from "../components/CasesDashboardPeriodReportButton";
 
 export type CasesDashboardLayout = "desktop" | "mobile";
 
@@ -50,20 +51,20 @@ export function CasesDashboardGaragePageBody({
   return (
     <V2Stack
       gap="md"
-      className="mx-auto w-full max-w-7xl p-4 md:p-6"
+      // Giữ chiều cao thật để khung ngoài cuộn; bị co thì các khối đè nhau trên màn thấp.
+      // Mobile chừa đáy cho thanh điều hướng nổi.
+      className={`mx-auto w-full max-w-7xl shrink-0 ${isDesktop ? "" : "pb-24"}`}
       data-testid={`cases-dashboard-${layout}`}
     >
-      <V2Stack gap="xs">
-        <V2Text as="h1" variant="h3" weight="bold">
-          {t("v2.casesDashboardGarage.title", "Dashboard Garage")}
-        </V2Text>
+      <div className="flex items-center justify-between gap-3">
         <V2Text variant="body-sm" color="muted">
           {t(
             "v2.casesDashboardGarage.subtitle",
             "Số xe đếm theo biển số; số lệnh và tiền cộng theo lệnh.",
           )}
         </V2Text>
-      </V2Stack>
+        <CasesDashboardPeriodReportButton />
+      </div>
 
       {vm.isLoading ? (
         <V2Text variant="body-sm" color="muted">

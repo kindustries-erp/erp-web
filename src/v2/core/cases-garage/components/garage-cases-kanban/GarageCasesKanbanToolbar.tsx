@@ -4,7 +4,7 @@ import { V2SearchInput } from "@/v2/shared/components/molecules/v2-search-input"
 import { V2Badge } from "@/v2/shared/components/atoms/v2-badge";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { money } from "@/shared/utils/format";
+import { formatGarageMoney } from "../../cases";
 
 export interface GarageCasesKanbanToolbarProps {
   search: string;
@@ -30,7 +30,7 @@ export const GarageCasesKanbanToolbar: React.FC<
       <div className="flex items-center gap-2 flex-wrap">
         <V2Badge
           variant="outline"
-          className="h-7 px-3 rounded-full bg-surface/70 dark:bg-zinc-900/60 border-border/40 dark:border-white/[0.08] text-foreground font-medium gap-1.5 shadow-2xs"
+          className="h-7 px-3 rounded-full bg-surface border-border-light text-foreground font-medium gap-1.5 shadow-2xs"
         >
           <Car className="w-3.5 h-3.5 text-muted-fg" />
           <V2Text variant="caption" className="font-semibold text-foreground">
@@ -41,7 +41,7 @@ export const GarageCasesKanbanToolbar: React.FC<
 
         <V2Badge
           variant="outline"
-          className="h-7 px-3 rounded-full bg-surface/70 dark:bg-zinc-900/60 border-border/40 dark:border-white/[0.08] text-foreground font-medium gap-1.5 shadow-2xs"
+          className="h-7 px-3 rounded-full bg-surface border-border-light text-foreground font-medium gap-1.5 shadow-2xs"
         >
           <Layers className="w-3.5 h-3.5 text-muted-fg" />
           <V2Text variant="caption" className="font-semibold text-foreground">
@@ -52,10 +52,12 @@ export const GarageCasesKanbanToolbar: React.FC<
         {totalRevenue > 0 && (
           <V2Badge
             variant="outline"
-            className="h-7 px-3 rounded-full bg-surface/70 dark:bg-zinc-900/60 border-border/40 dark:border-white/[0.08] text-foreground font-mono font-bold gap-1.5 shadow-2xs"
+            className="h-7 px-3 rounded-full bg-surface border-border-light text-foreground font-mono font-bold gap-1.5 shadow-2xs"
           >
-            <CircleDollarSign className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>{money(totalRevenue)}</span>
+            <CircleDollarSign className="w-3.5 h-3.5 text-up-fg" />
+            <V2Text as="span" variant={null} color="inherit">
+              {formatGarageMoney(totalRevenue)}
+            </V2Text>
           </V2Badge>
         )}
       </div>

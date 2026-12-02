@@ -6,7 +6,8 @@ import {
   type GarageCaseV2InfoMap,
   type GarageVehicleKanbanItem,
 } from "@/v2/core/cases-garage";
-import type { GarageCaseDetailRow } from "@/modules/garage/components/organisms/garage-cases-detail-drawer/components/GarageCasesTableTab.type";
+import type { GarageCaseDetailRow } from "@/v2/core/cases-garage";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useCaseProgressAllQuery } from "../api/queries/useCaseProgressAllQuery";
 import { useCaseProgressMutations } from "../api/queries/useCaseProgressMutations";
@@ -27,8 +28,8 @@ export const GarageCasesKanbanContainer: React.FC<
   GarageCasesKanbanContainerProps
 > = ({ cases, branchId, onOpenCaseDetail, className }) => {
   const canUpdate = useV2HasPermission({
-    collection: "garage",
-    action: "update",
+    collection: V2ErpResource.GARAGE,
+    action: V2ErpAction.UPDATE,
   });
   const { data } = useCaseProgressAllQuery({ status: "ALL" }, true, branchId);
   const { updateStatus, updateProgress, revert } =

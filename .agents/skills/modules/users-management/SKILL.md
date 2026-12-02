@@ -29,9 +29,9 @@ src/v2/core/users/                      # lõi họ users
 │   ├── queries/                        # useUsersQuery, useUserEmployeeOptionsQuery
 │   └── mutations/useUserMutations.ts   # save, toggle status, reset password
 ├── domain/                             # user.ts (UserRecord, UserFormValue), rules/userRules.ts
-├── components/{molecules,organisms}/   # user-status-badge, user-table (cột, views), user-form, user-reset-password
-├── drawers/                            # UserDrawer + hook; view mode render nhãn - giá trị qua UserFormView (không ô nhập) (tạo: email + mật khẩu; sửa: trạng thái + nhân viên; tab Lịch sử khi xem/sửa)
-├── hooks/useUserListController.tsx     # quyền, drawer, xác nhận đổi trạng thái, đặt lại mật khẩu, đăng nhập dưới quyền, view mode
+├── components/{molecules,organisms}/   # user-status-badge, user-table (cột, views), user-form, user-security
+├── drawers/                            # UserDrawer + hook; tab Bảo mật (UserSecuritySection) đặt lại mật khẩu giống V2UserProfileDrawer; view mode render nhãn - giá trị qua UserFormView (không ô nhập) (tạo: email + mật khẩu; sửa: trạng thái + nhân viên; tab Lịch sử khi xem/sửa)
+├── hooks/useUserListController.tsx     # quyền, drawer (mở tab Bảo mật khi đặt lại mật khẩu), đổi trạng thái, đăng nhập dưới quyền, view mode
 ├── hooks/userRowActions.tsx            # hành động từng dòng (ẩn theo quyền, trạng thái, impersonate)
 └── index.ts                            # barrel @/v2/core/users
 
@@ -43,7 +43,7 @@ src/v2/modules/users-management/        # thin module: api client, config, page,
 - Request qua `v2HttpClient`. List trả `{ items, pagination }`, chi tiết/ghi trả `{ message, data }` (client bóc `data`).
 - Cột lọc/sort gửi đúng key backend: `email`, `employee`, `status`, `lastLoginAt`, `createdAt`.
 - Email chỉ nhập khi tạo; mật khẩu 8–72 ký tự (kiểm cả client và server). Sửa chỉ đổi `status` và `employeeId` (rỗng = gỡ liên kết). Backend chặn tự ngưng chính mình (400) và trả 409 khi nhân viên đã gắn user khác.
-- Đặt lại mật khẩu / ngưng hoạt động thu hồi phiên đăng nhập ở backend. Hộp thoại xóa giá trị mật khẩu khi đóng.
+- Đặt lại mật khẩu / ngưng hoạt động thu hồi phiên đăng nhập ở backend. Thực hiện trực tiếp qua tab **"Bảo mật"** trong `UserDrawer` (`UserSecuritySection` + `useUserSecurityTab`, đồng bộ giao diện với `V2UserProfileDrawer`): mặc định ở `view` mode (`V2DrawerRowList` chỉ đọc) và yêu cầu bật **Chỉnh sửa (`edit` mode)** mới nhập/tạo mật khẩu (hoặc mở thẳng `edit` mode từ menu dòng bảng). Hỗ trợ tạo mật khẩu ngẫu nhiên (`generateRandomPassword`, 12 ký tự), hiện/ẩn, sao chép nhanh, xác nhận khớp mật khẩu, và tự xóa state khi đóng drawer. Cả 3 tab (`info`, `security`, `history`) đều có icon từ registry (`UserSquare2`, `Lock`, `History`).
 - **Múi giờ**: DB `timestamptz`, API trả ISO UTC, bảng hiển thị theo múi giờ trình duyệt qua atom `V2TableDateCell`.
 - Nhân viên để liên kết: `listEmployees` gọi `/api/v2/employees?page=1&pageSize=200&status=ACTIVE` (họ employees, xem skill `employees-core`).
 - **Đăng nhập dưới quyền**: row action chỉ hiện khi `authStore.canImpersonate` (admin@liouni.com), tài khoản ACTIVE và không phải admin gốc (`canImpersonateUser` trong `userRules.ts`); xác nhận bằng `V2ConfirmModal`, gọi `authStore.impersonateAction` (auth V2 `/api/v2/auth-sessions/impersonate`); banner `V2ImpersonationBanner` cho phép quay lại.

@@ -70,4 +70,24 @@ describe("V2Breadcrumb Molecule", () => {
     const { container } = render(<V2Breadcrumb items={[]} />);
     expect(container.firstChild).toBeNull();
   });
+
+  it("khi interactive={false}: tắt link và button, chỉ hiển thị view-only", () => {
+    const handleClick = vi.fn();
+    const items = [
+      { label: "Hệ thống", href: "/system" },
+      { label: "Quản lý truy cập", onClick: handleClick },
+      { label: "Phân quyền & Vai trò" },
+    ];
+
+    render(<V2Breadcrumb items={items} interactive={false} />);
+
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getByText("Hệ thống")).toBeInTheDocument();
+    expect(screen.getByText("Quản lý truy cập")).toBeInTheDocument();
+    expect(screen.getByText("Phân quyền & Vai trò")).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
 });

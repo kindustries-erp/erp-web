@@ -84,3 +84,4 @@ export * from "./v2-chat-composer";
 export * from "./v2-autocomplete-input";
 export * from "./v2-date-time-picker";
 export * from "./v2-time-picker";
+export * from "./v2-context-menu";

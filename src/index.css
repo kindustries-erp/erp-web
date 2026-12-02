@@ -1,7 +1,7 @@
 /* ── Theme Variables ── */
 @import "./styles/themes/default.css";
 @import "./styles/themes/classic.css";
-@import "./styles/themes/orcaq.css";
+@import "./styles/themes/shell.css";
 @import "./styles/themes/midnight.css";
 
 /* ── Base & Reset ── */
@@ -29,5 +29,14 @@
     outline: none !important;
     -webkit-tap-highlight-color: transparent !important;
     --tw-ring-shadow: 0 0 #0000 !important;
+  }
+}
+
+@keyframes v2-top-progress-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
   }
 }

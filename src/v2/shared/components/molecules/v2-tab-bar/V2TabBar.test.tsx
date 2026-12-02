@@ -110,6 +110,27 @@ describe("V2TabBar Molecule", () => {
     expect(handleSelect).toHaveBeenCalledWith("app2");
   });
 
+  it("gọi onTabContextMenu khi chuột phải vào tab ở variant='app'", () => {
+    const handleContextMenu = vi.fn();
+    render(
+      <V2TabBar
+        variant={V2TabBarVariant.APP}
+        tabs={[
+          { id: "dashboard", label: "Tổng quan", isClosable: false },
+          { id: "orders", label: "Đơn mua hàng", isClosable: true },
+        ]}
+        activeTabId="dashboard"
+        onTabContextMenu={handleContextMenu}
+      />,
+    );
+
+    fireEvent.contextMenu(screen.getByTestId("v2-tab-item-orders"));
+    expect(handleContextMenu).toHaveBeenCalledWith(
+      "orders",
+      expect.any(Object),
+    );
+  });
+
   it("renders variant='app' with only active tab showing icon", () => {
     const handleSelect = vi.fn();
     render(
@@ -298,5 +319,33 @@ describe("V2TabBar Molecule", () => {
     act(() => {
       window.dispatchEvent(new Event("resize"));
     });
+  });
+
+  it("renders variant=V2TabBarVariant.UNDERLINE with sliding indicator, extra and disabled guard", () => {
+    const handleChange = vi.fn();
+    render(
+      <V2TabBar
+        variant={V2TabBarVariant.UNDERLINE}
+        tabs={mockTabs}
+        activeTabKey="tab1"
+        onTabChange={handleChange}
+        extra={<button type="button">ExtraUnderline</button>}
+      />,
+    );
+
+    const tab1 = screen.getByRole("tab", { name: /Chi tiết/ });
+    const tab2 = screen.getByRole("tab", { name: /Tài chính/ });
+    const tab3 = screen.getByRole("tab", { name: /Chứng từ/ });
+
+    expect(tab1).toHaveAttribute("aria-selected", "true");
+    expect(tab1).toHaveAttribute("id", "underline-tab-tab1");
+    expect(tab2).toHaveAttribute("aria-selected", "false");
+    expect(screen.getByText("ExtraUnderline")).toBeInTheDocument();
+
+    fireEvent.click(tab2);
+    expect(handleChange).toHaveBeenCalledWith("tab2");
+
+    fireEvent.click(tab3);
+    expect(handleChange).not.toHaveBeenCalledWith("tab3");
   });
 });

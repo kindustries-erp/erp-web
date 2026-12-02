@@ -15,8 +15,8 @@ vi.mock("react-to-print", () => ({
   },
 }));
 
-vi.mock("@/core/api/companyProfileApi", () => ({
-  useCompanyProfile: () => ({ data: { company_name: "CTY BLUEWAY" } }),
+vi.mock("@/v2/modules/company-profile-management", () => ({
+  useV2CompanyProfile: () => ({ data: { companyName: "CTY BLUEWAY" } }),
 }));
 
 vi.mock("@tanstack/react-query", async (importOriginal) => {

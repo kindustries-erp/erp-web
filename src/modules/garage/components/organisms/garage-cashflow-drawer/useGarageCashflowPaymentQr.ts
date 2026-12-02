@@ -7,7 +7,7 @@ import {
   type SetStateAction,
 } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useCompanyProfile } from "@/core/api/companyProfileApi";
+import { useV2CompanyProfile } from "@/v2/modules/company-profile-management";
 import { bankStatementApi } from "@/modules/bank-statements/api/bankStatementApi";
 import {
   toTransferQrAccountOptions,
@@ -73,10 +73,10 @@ export function useGarageCashflowPaymentQr({
   setFormData,
   readOnly = false,
 }: UseGarageCashflowPaymentQrParams) {
-  const { data: companyProfile } = useCompanyProfile();
+  const { data: companyProfile } = useV2CompanyProfile();
   const banks = useBanksCatalog();
   const companyAccounts = useGarageCompanyAccounts();
-  const companyName = companyProfile?.company_name;
+  const companyName = companyProfile?.companyName;
   const canEdit = !readOnly && Boolean(setFormData);
 
   const isReceipt =
@@ -198,8 +198,8 @@ export function useGarageCashflowPaymentQr({
   const companyInfo: TransferQrCompanyInfo | undefined = useMemo(() => {
     if (!companyProfile) return undefined;
     return {
-      companyName: companyProfile.company_name || undefined,
-      taxCode: companyProfile.tax_code ?? undefined,
+      companyName: companyProfile.companyName || undefined,
+      taxCode: companyProfile.taxCode ?? undefined,
       logo: companyProfile.logo ?? undefined,
     };
   }, [companyProfile]);

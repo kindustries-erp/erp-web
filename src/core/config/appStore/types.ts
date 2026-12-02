@@ -1,19 +1,23 @@
 import { PageKey, TabInstance } from "@/shared/types";
 
 export type AppTheme =
+  | "system"
   | "shell"
+  | "shell-light"
+  | "shell-dark"
   | "classic"
   | "classic-light"
   | "classic-dark"
-  | "orcaq"
   | "midnight";
 
 export enum AppThemeEnum {
+  SYSTEM = "system",
   CLASSIC = "classic",
   CLASSIC_LIGHT = "classic-light",
   CLASSIC_DARK = "classic-dark",
   SHELL = "shell",
-  ORCAQ = "orcaq",
+  SHELL_LIGHT = "shell-light",
+  SHELL_DARK = "shell-dark",
   MIDNIGHT = "midnight",
 }
 

@@ -32,8 +32,10 @@ export function flattenReceivablesGroupsToCases(
       for (const c of group.cases) {
         const caseCost = Number(c.cost) || 0;
         const casePaidCost = Number(c.paidCost) || 0;
-        const caseRemainingCost =
-          Number(c.remainingCost) || Math.max(0, caseCost - casePaidCost);
+        // `??`: còn phải trả bằng 0 là số thật (HH chung không vào phải trả), không tính lại
+        const caseRemainingCost = Number(
+          c.remainingCost ?? Math.max(0, caseCost - casePaidCost),
+        );
 
         const revBilled = Number(c.amount) || 0;
         const revPaid = Number(c.paid) || 0;
@@ -88,8 +90,9 @@ export function flattenReceivablesGroupsToCases(
       // Fallback an toàn nếu group không có mảng cases con
       const grpCost = Number(group.cost) || 0;
       const grpPaidCost = Number(group.paidCost) || 0;
-      const grpRemainingCost =
-        Number(group.remainingCost) || Math.max(0, grpCost - grpPaidCost);
+      const grpRemainingCost = Number(
+        group.remainingCost ?? Math.max(0, grpCost - grpPaidCost),
+      );
 
       const billed = isPayable ? grpCost : group.billed;
       const paid = isPayable ? grpPaidCost : group.paid;

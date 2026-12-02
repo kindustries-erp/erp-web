@@ -40,4 +40,44 @@ describe("V2StatusBar Molecule", () => {
 
     expect(screen.getByTestId("custom-action")).toBeInTheDocument();
   });
+
+  it("renders footer utilities with clock/date at outermost right and locale-aware date", () => {
+    render(
+      <V2StatusBar
+        breadcrumbs={[{ label: "Hệ thống" }, { label: "Phân quyền" }]}
+        openTabCount={4}
+        timezone="Asia/Ho_Chi_Minh"
+      />,
+    );
+
+    expect(screen.getByText(/4 tabs/i)).toBeInTheDocument();
+    const utilities = screen.getByTestId("v2-status-bar-utilities");
+    const clock = screen.getByTestId("status-bar-clock");
+    const localeBtn = screen.getByRole("button", { name: /Đổi ngôn ngữ/i });
+
+    expect(clock).toBeInTheDocument();
+    expect(screen.getByTestId("status-bar-time").textContent).toMatch(
+      /^\d{2}:\d{2}:\d{2}$/,
+    );
+    expect(screen.getByTestId("status-bar-date").textContent).toMatch(
+      /\d{2}\/\d{2}\/\d{4}/,
+    );
+    expect(screen.getByTestId("status-bar-timezone").textContent).toContain(
+      "GMT+7",
+    );
+    expect(
+      localeBtn.compareDocumentPosition(clock) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(utilities.lastElementChild).toBe(clock);
+
+    expect(
+      screen.getByRole("button", { name: /Chuyển giao diện/i }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(localeBtn);
+    expect(screen.getByTestId("status-bar-date").textContent).toMatch(
+      /[A-Za-z]{3},\s[A-Za-z]{3}\s\d{2},\s\d{4}/,
+    );
+  });
 });

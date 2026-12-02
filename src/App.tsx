@@ -8,8 +8,9 @@ import { SerialGenerationProgress } from "@/shared/components/SerialGenerationPr
 import { useSerialGenerationProgress } from "@/modules/goods-receipts-core/hooks/useSerialGenerationProgress";
 import { V2Toaster } from "@/v2/shared/components";
 import { V2PageFallback } from "@/v2/shared/components/atoms/v2-loading";
+import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
 import { TopProgressBar } from "@/shared/components/TopProgressBar";
-import { AppContextMenu } from "@/shared/components/ContextMenu";
+import { V2AppContextMenu } from "@/v2/shared/components";
 import { DocumentDependencyModal } from "@/core/components/DocumentDependencyModal";
 import { ReloadPrompt } from "@/ReloadPrompt";
 import {
@@ -21,6 +22,7 @@ import { useEnvStore } from "@/core/store/useEnvStore";
 import { GlobalErpDocumentOpener } from "@/core/components/GlobalErpDocumentOpener";
 import { V2LoginPage } from "@/v2/modules/auth/pages/login/V2LoginPage";
 import { NotFound } from "@/pages/NotFound";
+import { AdminOnlyRoute } from "@/v2/app/router/guards/admin-only-route";
 import { TooltipProvider } from "@/core/components/ui/Tooltip";
 import { VinfastPartsTrackingPage } from "@/pages/VinfastPartsTrackingPage";
 import { VinfastPartsStockPage } from "@/pages/VinfastPartsStockPage";
@@ -77,9 +79,23 @@ const AdminDashboardV2Page = lazy(() =>
   })),
 );
 
-const CasesDashboardGarageV2Page = lazy(() =>
-  import("@/v2/modules/cases-garage").then((m) => ({
-    default: m.CasesDashboardGaragePage,
+/** Ghép trang phiếu dịch vụ với drawer quy trình: hai module không import nhau. */
+const GarageCasesV2Page = lazy(() =>
+  Promise.all([
+    import("@/v2/modules/cases-garage"),
+    import("@/v2/modules/garage-workflow"),
+    import("@/v2/app/composition/GarageQuoteCompanyLetterhead"),
+    import("@/v2/app/composition/GarageCaseInvoicePicker"),
+    import("@/v2/app/composition/GarageCaseSourceDocumentViewer"),
+  ]).then(([cases, workflow, company, invoicePicker, sourceViewer]) => ({
+    default: () => (
+      <cases.GarageCasesPage
+        WorkflowGuide={workflow.GarageWorkflowDrawer}
+        QuoteLetterhead={company.GarageQuoteCompanyLetterhead}
+        InvoicePicker={invoicePicker.GarageCaseInvoicePicker}
+        SourceDocumentViewer={sourceViewer.GarageCaseSourceDocumentViewer}
+      />
+    ),
   })),
 );
 
@@ -87,13 +103,14 @@ const GarageWorkshopProgressRoute = lazy(
   () => import("@/modules/garage/pages/GarageWorkshopProgressRoute"),
 );
 
-function AdminOnlyRoute({ children }: { children: React.ReactNode }) {
-  const email = useAuthStore((s) => s.employee?.email || s.profile?.email);
-  if (email !== "admin@liouni.com") {
-    return <NotFound />;
-  }
-  return <>{children}</>;
-}
+/** Tài khoản kiểm thử được xem thêm trang garage V2 để chạy E2E (chỉ khi chạy dev). */
+const GARAGE_V2_TEST_EMAILS = ["ai-test-admin@example.com"];
+
+const adminOnly = (page: React.ReactNode, devTestEmails?: string[]) => (
+  <AdminOnlyRoute fallback={<NotFound />} devTestEmails={devTestEmails}>
+    {page}
+  </AdminOnlyRoute>
+);
 
 const V2_REDIRECT_MAP: Record<string, string> = {
   "/v2/users-management": "/users-management",
@@ -422,36 +439,13 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "vinfast-parts-oto-stock": VinfastPartsOtoStockPage,
   "vinfast-parts-xemay-stock": VinfastPartsMotoStockPage,
   "purchasing-report-dashboard": PurchasingReportDashboardPage,
-  "customers-v2": () => (
-    <AdminOnlyRoute>
-      <BusinessPartnersCustomersV2Page />
-    </AdminOnlyRoute>
-  ),
-  "suppliers-v2": () => (
-    <AdminOnlyRoute>
-      <BusinessPartnersSuppliersV2Page />
-    </AdminOnlyRoute>
-  ),
-  "invoices-v2": () => (
-    <AdminOnlyRoute>
-      <InvoicesV2Page />
-    </AdminOnlyRoute>
-  ),
-  "audit-logs-v2": () => (
-    <AdminOnlyRoute>
-      <AuditLogsV2Page />
-    </AdminOnlyRoute>
-  ),
-  "admin-dashboard-v2": () => (
-    <AdminOnlyRoute>
-      <AdminDashboardV2Page />
-    </AdminOnlyRoute>
-  ),
-  "garage-cases-v2": () => (
-    <AdminOnlyRoute>
-      <CasesDashboardGarageV2Page />
-    </AdminOnlyRoute>
-  ),
+  "customers-v2": () => adminOnly(<BusinessPartnersCustomersV2Page />),
+  "suppliers-v2": () => adminOnly(<BusinessPartnersSuppliersV2Page />),
+  "invoices-v2": () => adminOnly(<InvoicesV2Page />),
+  "audit-logs-v2": () => adminOnly(<AuditLogsV2Page />),
+  "admin-dashboard-v2": () => adminOnly(<AdminDashboardV2Page />),
+  "garage-cases-v2": () =>
+    adminOnly(<GarageCasesV2Page />, GARAGE_V2_TEST_EMAILS),
 };
 
 const PAGE_PRELOADERS: Partial<Record<PageKey, PageLoader>> = {
@@ -499,7 +493,12 @@ function scheduleOnIdle(task: () => void) {
   return () => globalThis.clearTimeout(timer);
 }
 
-const PAGE_FALLBACK = <V2PageFallback />;
+function AppPageFallback() {
+  const loadingVariant = useV2UiSettingsStore((s) => s.loadingVariant);
+  return <V2PageFallback variant={loadingVariant} />;
+}
+
+const PAGE_FALLBACK = <AppPageFallback />;
 
 export default function App() {
   const { currentPage, currentInstanceId, isLoggedIn, syncFromUrl, openTabs } =
@@ -737,7 +736,7 @@ export default function App() {
       <TopProgressBar />
       <V2Toaster />
       <ReloadPrompt />
-      <AppContextMenu />
+      <V2AppContextMenu />
       <DocumentDependencyModal />
       <GlobalErpDocumentOpener />
     </TooltipProvider>

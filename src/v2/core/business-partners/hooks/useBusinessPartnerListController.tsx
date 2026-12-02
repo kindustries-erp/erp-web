@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Eye, Pencil, Trash2 } from "lucide-react";
+import { V2ErpAction } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
@@ -29,15 +30,15 @@ export function useBusinessPartnerListController(
 
   const canCreate = useV2HasPermission({
     collection: permissionCollection,
-    action: "create",
+    action: V2ErpAction.CREATE,
   });
   const canUpdate = useV2HasPermission({
     collection: permissionCollection,
-    action: "update",
+    action: V2ErpAction.UPDATE,
   });
   const canDelete = useV2HasPermission({
     collection: permissionCollection,
-    action: "delete",
+    action: V2ErpAction.DELETE,
   });
 
   const [drawer, setDrawer] =

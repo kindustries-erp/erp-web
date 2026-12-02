@@ -12,6 +12,7 @@ export interface V2HeaderProps extends V2BaseProps<HTMLElement> {
   tenantName?: string;
   branchName?: string;
   logoUrl?: string;
+  onClickLogo?: () => void;
   onBranchClick?: () => void;
   showLanguageSwitcher?: boolean;
   userMenuNode?: V2UserMenuRenderProp;

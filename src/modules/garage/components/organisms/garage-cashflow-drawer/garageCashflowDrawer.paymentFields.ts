@@ -3,7 +3,11 @@ import type { V2FormFieldConfig } from "@/v2/shared/components/molecules/v2-form
 import { GarageCashflowFieldKey } from "./garageCashflowDrawer.enum";
 import { PAYMENT_METHOD_OPTIONS } from "../../molecules/payment-method-combobox";
 import { getPaymentContentSelectOptions } from "../../molecules/payment-content-combobox";
-import { requiresCase } from "../../../utils/garageCashflowCatalog";
+import {
+  requiresCase,
+  requiresLinkedCase,
+} from "../../../utils/garageCashflowCatalog";
+import { getPaymentContentUsageHint } from "./garageCashflowDrawer.commissionWarning";
 import {
   isGarageContentAllowed,
   isGarageVoucherSettled,
@@ -30,6 +34,7 @@ export function buildPaymentFieldConfigs(
   formData: FormData,
   voucher: GarageCashflowVoucher | null,
   t: (key: string, fallback?: string) => string,
+  commissionWarning?: string,
 ): V2FormFieldConfig<FormData>[] {
   const state = toRuleState(formData);
   const settled = isGarageVoucherSettled(state);
@@ -50,11 +55,19 @@ export function buildPaymentFieldConfigs(
       "garage:cashflowDrawer.contentLegacyWarning",
       "Nội dung đang lưu không đúng loại phiếu, nên chọn lại.",
     );
+  } else if (requiresLinkedCase(paymentContent) && !formData.caseId) {
+    contentHint = t(
+      "garage:cashflowDrawer.contentCaseLinkedHint",
+      "Nội dung này bắt buộc gắn phiếu dịch vụ.",
+    );
   } else if (requiresCase(paymentContent) && !formData.caseId) {
     contentHint = t(
       "garage:cashflowDrawer.contentCaseHint",
       "Nội dung này cần gắn phiếu dịch vụ, hoặc ghi lý do vào Ghi chú.",
     );
+  } else {
+    contentHint =
+      commissionWarning ?? getPaymentContentUsageHint(paymentContent, t);
   }
 
   return [

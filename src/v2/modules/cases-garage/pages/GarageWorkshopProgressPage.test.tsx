@@ -1,10 +1,14 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { useGarageWorkshopProgress } from "../hooks/useGarageWorkshopProgress";
 import { useGarageWorkshopTracking } from "../hooks/useGarageWorkshopTracking";
 import { GarageWorkshopProgressPage } from "./GarageWorkshopProgressPage";
 
+vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
+  useV2HasPermission: vi.fn(() => true),
+}));
 vi.mock("../hooks/useGarageWorkshopProgress", () => ({
   useGarageWorkshopProgress: vi.fn(),
 }));
@@ -199,5 +203,16 @@ describe("GarageWorkshopProgressPage", () => {
     expect(
       screen.queryByRole("combobox", { name: "Phạm vi chi nhánh" }),
     ).toBeNull();
+  });
+
+  it("thiếu quyền garage_workshop:read thì chặn render và không gọi hook tải dữ liệu", () => {
+    vi.mocked(useV2HasPermission).mockReturnValueOnce(false);
+    vi.clearAllMocks();
+    render(<GarageWorkshopProgressPage branchId="B1" />);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Bạn không có quyền truy cập trang này",
+    );
+    expect(useGarageWorkshopProgress).not.toHaveBeenCalled();
+    expect(useGarageWorkshopTracking).not.toHaveBeenCalled();
   });
 });

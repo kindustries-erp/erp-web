@@ -31,15 +31,14 @@ export const V2UniversalSearchModalDesktop: React.FC<
         hideCloseButton
         hideOverlay
         style={{
-          background: "var(--popup-bg, rgba(246, 248, 252, 0.9))",
+          background: "var(--popup-bg, var(--surface))",
+          boxShadow: "var(--popup-shadow)",
           backdropFilter: "blur(var(--glass-blur, 8px)) saturate(180%)",
           WebkitBackdropFilter: "blur(var(--glass-blur, 8px)) saturate(180%)",
         }}
         className={cn(
           "top-[15vh] translate-y-0 p-0 max-w-[560px] overflow-hidden rounded-2xl",
-          "border border-[color:var(--popup-border,rgba(226,232,240,0.8))] dark:border-white/10 text-foreground",
-          "shadow-[0_24px_48px_-12px_rgba(15,23,42,0.22),0_4px_16px_rgba(15,23,42,0.08),0_0_0_1px_rgba(255,255,255,0.6)_inset]",
-          "dark:shadow-[0_20px_48px_-8px_rgba(0,0,0,0.65),0_4px_16px_rgba(0,0,0,0.4),0_0_0_1px_rgba(255,255,255,0.06)_inset]",
+          "border border-[color:var(--popup-border,var(--border))] text-foreground",
         )}
       >
         <DialogTitle className="sr-only">
@@ -47,7 +46,7 @@ export const V2UniversalSearchModalDesktop: React.FC<
         </DialogTitle>
 
         {/* Search Input Bar with V2Input atom */}
-        <div className="px-3 py-2 border-b border-[color:var(--popup-border,rgba(226,232,240,0.6))] bg-transparent">
+        <div className="px-3 py-2 border-b border-[color:var(--popup-border,var(--border))] bg-transparent">
           <V2Input
             ref={inputRef}
             variant="search"
@@ -61,11 +60,11 @@ export const V2UniversalSearchModalDesktop: React.FC<
             )}
             leftIcon={<Search className="w-4 h-4 text-muted-fg opacity-70" />}
             rightIcon={
-              <kbd className="border border-[color:var(--popup-border,rgba(226,232,240,0.8))] rounded px-1.5 py-0.5 select-none inline-flex items-center">
+              <kbd className="border border-[color:var(--popup-border,var(--border))] rounded px-1.5 py-0.5 select-none inline-flex items-center">
                 <V2Text
                   as="span"
                   variant="caption"
-                  className="text-[10px] text-muted-fg/70 font-mono"
+                  className="text-[10px] text-muted-fg font-mono"
                 >
                   {t("v2.universalSearch.escKey", "Esc")}
                 </V2Text>
@@ -91,11 +90,12 @@ export const V2UniversalSearchModalDesktop: React.FC<
               return (
                 <div
                   key={item.id}
+                  data-selected={isSelected ? "true" : "false"}
                   className={cn(
                     "group flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-sm transition-all duration-150 select-none",
                     isSelected
-                      ? "bg-[color:var(--sidebar-active-bg,rgba(0,0,0,0.06))] dark:bg-white/12 shadow-xs"
-                      : "text-muted-fg hover:bg-[color:var(--sidebar-hover-bg,rgba(0,0,0,0.04))] dark:hover:bg-[color:var(--sidebar-hover-bg,rgba(255,255,255,0.06))]",
+                      ? "bg-[color:var(--popup-bg-hover,var(--surface-hover))] text-foreground shadow-xs"
+                      : "text-foreground hover:bg-[color:var(--popup-bg-hover,var(--surface-hover))]",
                   )}
                   onClick={() => handleSelect(item)}
                   onMouseEnter={() => setSelectedIndex(idx)}
@@ -104,8 +104,8 @@ export const V2UniversalSearchModalDesktop: React.FC<
                     className={cn(
                       "flex-shrink-0 transition-colors",
                       isSelected
-                        ? "text-[color:var(--sidebar-active-fg,var(--foreground))] opacity-100"
-                        : "opacity-65 text-muted-fg group-hover:opacity-100 group-hover:text-[color:var(--sidebar-hover-fg,var(--foreground))]",
+                        ? "text-foreground opacity-100"
+                        : "text-muted-fg opacity-75 group-hover:text-foreground group-hover:opacity-100",
                     )}
                   >
                     {item.icon}
@@ -116,10 +116,8 @@ export const V2UniversalSearchModalDesktop: React.FC<
                       variant="body-sm"
                       truncate
                       className={cn(
-                        "text-inherit font-inherit transition-colors",
-                        isSelected
-                          ? "!text-[color:var(--sidebar-active-fg,var(--foreground))] font-semibold opacity-100"
-                          : "group-hover:text-[color:var(--sidebar-hover-fg,var(--foreground))]",
+                        "text-foreground transition-colors",
+                        isSelected && "font-semibold",
                       )}
                     >
                       {item.title}
@@ -128,7 +126,7 @@ export const V2UniversalSearchModalDesktop: React.FC<
                       <V2Text
                         as="span"
                         variant="caption"
-                        className="text-muted-fg/60 font-normal truncate"
+                        className="text-muted-fg font-normal truncate"
                       >
                         • {item.group}
                       </V2Text>
@@ -141,8 +139,8 @@ export const V2UniversalSearchModalDesktop: React.FC<
                       className={cn(
                         "text-[10px] uppercase tracking-wider font-semibold flex-shrink-0 transition-colors",
                         isSelected
-                          ? "text-[color:var(--sidebar-active-fg,var(--foreground))] opacity-90"
-                          : "text-muted-fg/60 group-hover:text-[color:var(--sidebar-hover-fg,var(--foreground))] group-hover:opacity-80",
+                          ? "text-foreground opacity-80"
+                          : "text-muted-fg group-hover:text-foreground group-hover:opacity-80",
                       )}
                     >
                       {item.category}
@@ -155,16 +153,16 @@ export const V2UniversalSearchModalDesktop: React.FC<
         </div>
 
         {/* Footer Hint with V2Text */}
-        <div className="flex items-center justify-between px-4 py-2 border-t border-[color:var(--popup-border,rgba(226,232,240,0.6))] bg-black/[0.02] dark:bg-white/[0.02]">
+        <div className="flex items-center justify-between px-4 py-2 border-t border-[color:var(--popup-border,var(--border))] bg-muted">
           <div className="flex items-center gap-3">
-            <V2Text as="span" variant="caption" className="text-muted-fg/80">
+            <V2Text as="span" variant="caption" className="text-muted-fg">
               ↑↓ {t("v2.universalSearch.hintNavigate", "di chuyển")}
             </V2Text>
-            <V2Text as="span" variant="caption" className="text-muted-fg/80">
+            <V2Text as="span" variant="caption" className="text-muted-fg">
               ↵ {t("v2.universalSearch.hintOpen", "mở")}
             </V2Text>
           </div>
-          <V2Text as="span" variant="caption" className="text-muted-fg/80">
+          <V2Text as="span" variant="caption" className="text-muted-fg">
             Esc {t("v2.universalSearch.hintClose", "đóng")}
           </V2Text>
         </div>

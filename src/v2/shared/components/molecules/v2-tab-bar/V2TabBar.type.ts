@@ -7,6 +7,8 @@ export enum V2TabBarVariant {
   APP = "app",
   HEADER = "header",
   SUB = "sub",
+  /** Thanh sub-tab gạch chân trượt dùng trong Drawer để tách cấp với Header Pill */
+  UNDERLINE = "underline",
   BUTTON_GROUP = "button-group",
   PAGE = "page",
   PILL = "pill",
@@ -98,6 +100,8 @@ export interface V2TabBarProps extends Omit<
   onTabChange?: (key: string) => void;
   /** Callback khi đóng tab (V2TabBarVariant.APP) */
   onTabClose?: (id: string) => void;
+  /** Callback khi chuột phải vào tab (V2TabBarVariant.APP) */
+  onTabContextMenu?: (id: string, event: React.MouseEvent) => void;
   /** Callback khi người dùng kéo thả đổi thứ tự các tab (V2TabBarVariant.APP) */
   onTabsReorder?: (newTabs: V2TabItemData[]) => void;
   /** Biến thể giao diện của tab bar theo enum V2TabBarVariant */

@@ -108,7 +108,10 @@ export function V2ModulePage<T>({
             </V2TabPanel>
           ))}
         </V2Stack>
-        {overlays}
+        {/* Drawer, modal nằm ngoài tab: bảng bên trong giữ thanh công cụ tại chỗ */}
+        <V2PageTabsContext.Provider value={null}>
+          {overlays}
+        </V2PageTabsContext.Provider>
       </V2Stack>
     </V2PageTabsContext.Provider>
   );
