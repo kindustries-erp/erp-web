@@ -1,9 +1,10 @@
 import * as React from "react";
-import { Plus, UserRound } from "lucide-react";
-import { V2Button, V2ConfirmModal, V2ModulePage } from "@/v2/shared/components";
+import { UserRound } from "lucide-react";
+import { V2ConfirmModal, V2ModulePage } from "@/v2/shared/components";
 import type { V2ModuleTab } from "@/v2/shared/components";
 import {
   EmployeeDrawer,
+  EmployeeImportDrawer,
   isEmployeeInactive,
   useEmployeesQuery,
 } from "@/v2/core/employees";
@@ -13,6 +14,7 @@ import {
   v2ViewPresetStorage,
 } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { employeesManagementConfig } from "../employeesManagement.config";
+import { EmployeesManagementActions } from "./EmployeesManagementActions";
 import { useEmployeesManagementPage } from "./EmployeesManagementPage.hook";
 import "../employeesManagement.locale";
 
@@ -83,19 +85,18 @@ export function EmployeesManagementPage() {
       )}
       icon={<UserRound className="h-4 w-4" />}
       tabs={tabs}
-      actions={
-        state.canCreate ? (
-          <V2Button
-            size="sm"
-            leftIcon={<Plus className="h-4 w-4" />}
-            onClick={() => state.open(null, "edit")}
-          >
-            {t("v2.employeesManagement.create", "Thêm nhân viên")}
-          </V2Button>
-        ) : undefined
-      }
+      actions={<EmployeesManagementActions state={state} />}
       overlays={
         <>
+          {state.importOpen && (
+            <EmployeeImportDrawer
+              open
+              api={employeesManagementConfig.api}
+              keys={employeesManagementConfig.keys}
+              t={t}
+              onClose={() => state.setImportOpen(false)}
+            />
+          )}
           {state.drawer && (
             <EmployeeDrawer
               key={`${state.drawer.id ?? "new"}-${state.drawer.mode}`}

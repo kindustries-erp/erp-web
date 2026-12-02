@@ -17,6 +17,7 @@ import {
 export interface V2StatusBarUtilitiesProps {
   openTabCount?: number;
   timezone?: string;
+  renderClock?: (clockNode: React.ReactNode) => React.ReactNode;
 }
 
 const DARK_THEMES = new Set<string>([
@@ -34,6 +35,7 @@ const DARK_THEMES = new Set<string>([
 export const V2StatusBarUtilities: React.FC<V2StatusBarUtilitiesProps> = ({
   openTabCount,
   timezone,
+  renderClock,
 }) => {
   const { t, locale, setLocale } = useV2Translation();
   const appTheme = useAppStore((s) => s.appTheme);
@@ -81,6 +83,46 @@ export const V2StatusBarUtilities: React.FC<V2StatusBarUtilitiesProps> = ({
   const handleToggleLocale = () => {
     setLocale(locale === "vi" ? "en" : "vi");
   };
+
+  const clockNode = (
+    <span
+      data-testid="status-bar-clock"
+      title={clockTooltip}
+      role={renderClock ? "button" : undefined}
+      tabIndex={renderClock ? 0 : undefined}
+      className={
+        renderClock
+          ? "inline-flex h-5 items-center gap-1.5 opacity-85 hover:opacity-100 hover:text-foreground hover:bg-surface-hover rounded px-1.5 -mx-1 cursor-pointer transition-colors leading-none tabular-nums whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+          : "inline-flex h-5 items-center gap-1.5 opacity-85 leading-none tabular-nums whitespace-nowrap"
+      }
+    >
+      <V2Icon icon={Clock} size={11} aria-hidden="true" />
+      <V2Text
+        as="span"
+        variant="caption"
+        data-testid="status-bar-date"
+        className="hidden sm:inline text-[11px] leading-none text-inherit"
+      >
+        {dateTime.dateText} •
+      </V2Text>
+      <V2Text
+        as="span"
+        variant="caption"
+        data-testid="status-bar-time"
+        className="text-[11px] leading-none tabular-nums font-medium text-inherit"
+      >
+        {dateTime.timeText}
+      </V2Text>
+      <V2Text
+        as="span"
+        variant="caption"
+        data-testid="status-bar-timezone"
+        className="text-[10px] leading-none tabular-nums opacity-75 text-inherit"
+      >
+        • {dateTime.offsetLabel}
+      </V2Text>
+    </span>
+  );
 
   return (
     <div
@@ -153,37 +195,7 @@ export const V2StatusBarUtilities: React.FC<V2StatusBarUtilitiesProps> = ({
       <V2Divider orientation="vertical" className="h-3 bg-border/60" />
 
       {/* 3. Ngày tháng năm & Giờ hệ thống (ngoài cùng bên phải) */}
-      <span
-        data-testid="status-bar-clock"
-        title={clockTooltip}
-        className="inline-flex h-5 items-center gap-1.5 opacity-85 leading-none tabular-nums whitespace-nowrap"
-      >
-        <V2Icon icon={Clock} size={11} aria-hidden="true" />
-        <V2Text
-          as="span"
-          variant="caption"
-          data-testid="status-bar-date"
-          className="hidden sm:inline text-[11px] leading-none text-inherit"
-        >
-          {dateTime.dateText} •
-        </V2Text>
-        <V2Text
-          as="span"
-          variant="caption"
-          data-testid="status-bar-time"
-          className="text-[11px] leading-none tabular-nums font-medium text-inherit"
-        >
-          {dateTime.timeText}
-        </V2Text>
-        <V2Text
-          as="span"
-          variant="caption"
-          data-testid="status-bar-timezone"
-          className="text-[10px] leading-none tabular-nums opacity-75 text-inherit"
-        >
-          • {dateTime.offsetLabel}
-        </V2Text>
-      </span>
+      {renderClock ? renderClock(clockNode) : clockNode}
     </div>
   );
 };

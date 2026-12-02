@@ -1,8 +1,9 @@
+import { ErpApiEndpoint } from "@/shared/constants/apiEndpoints";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import type { V2TablePreferenceEntry } from "./v2TablePreferences.type";
 
 /** V2 (`/erp-api-structure`): module `table-preferences` của API v2 */
-export const V2_TABLE_PREFERENCES_V2_PATH = "/api/v2/table-preferences";
+export const V2_TABLE_PREFERENCES_V2_PATH = ErpApiEndpoint.TABLE_PREFERENCES_V2;
 const SYNC_DEBOUNCE_MS = 500;
 
 let pending: Record<string, V2TablePreferenceEntry> = {};

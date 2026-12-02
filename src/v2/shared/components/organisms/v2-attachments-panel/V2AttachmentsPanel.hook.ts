@@ -25,10 +25,11 @@ export function useV2AttachmentsPanel({
     null,
   );
   const [preview, setPreview] = React.useState<{
+    item: V2OwnerFile;
     file: V2FilePreviewFile | null;
     loading: boolean;
     error: string | null;
-    id: string | null;
+    id: string;
   } | null>(null);
 
   const categories = query.data?.categories ?? [];
@@ -91,14 +92,24 @@ export function useV2AttachmentsPanel({
 
   const openPreview = React.useCallback(
     async (item: V2OwnerFile) => {
-      setPreview({ file: null, loading: true, error: null, id: item.id });
+      setPreview({
+        item,
+        file: null,
+        loading: true,
+        error: null,
+        id: item.id,
+      });
       try {
         const { url } = await api.downloadUrl(item.id, true);
         setPreview({
+          item,
           file: {
             name: item.fileName,
             mimeType: item.mimeType ?? undefined,
             url,
+            fetchBlob: api.downloadBlob
+              ? () => api.downloadBlob!(item.id)
+              : undefined,
           },
           loading: false,
           error: null,
@@ -110,6 +121,7 @@ export function useV2AttachmentsPanel({
           "Không mở được tệp",
         );
         setPreview({
+          item,
           file: null,
           loading: false,
           error: extractV2ApiError(error, fallback),

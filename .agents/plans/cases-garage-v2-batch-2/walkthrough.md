@@ -2,7 +2,7 @@
 
 Story KINDU-2615. Chốt ngày 2026-12-02. Kế hoạch: [implementation_plan.md](implementation_plan.md); báo cáo kỳ: [period-report.md](period-report.md); đối chiếu chức năng: [../cases-garage-v2-tab-cases/parity.md](../cases-garage-v2-tab-cases/parity.md) mục 10, 10b.
 
-**Kết luận:** code đợt 2 xong và qua QC local. Chưa commit, chưa deploy. Smoke trên staging (4.1.2) chờ deploy. V2 vẫn chạy song song V1, **chưa tắt V1** (mục 5).
+**Kết luận:** code đợt 2 đã push `erp-master` (CI xanh) và sync staging; smoke ghi thật trên staging đạt (2026-12-02). V2 vẫn chạy song song V1, **chưa tắt V1** (mục 5).
 
 ## 1. Đã giao
 - **Phiếu thu chi từ phiếu dịch vụ** (thay cho cấn trừ, Q4): tab Tài chính có danh sách phiếu thu chi garage V2 của phiếu và nút tạo phiếu điền sẵn. Nội dung và phương thức chọn theo danh mục của API.
@@ -39,6 +39,6 @@ QC 4.1.1 (2026-12-02): API tsc 0, jest 282 suite / 2.215 test; web tsc 0, vitest
 - Cảnh báo lưu cũ của 7 phiếu sau khi nạp bù; đã tính lại.
 
 ## 5. Còn lại
-- 4.1.2: smoke ghi thật trên staging sau khi anh duyệt commit, push, sync nhánh và deploy.
+- 4.1.2 xong: smoke API trên `erp_greenway_staging` 15/0, dữ liệu hoàn nguyên, bất biến `MISMATCH 0`.
 - Production (mỗi việc duyệt riêng): nạp bù phiếu thu chi V1, tính lại cảnh báo `SUPPORT_PENDING`, backfill cases-garage theo runbook đợt 1.
 - Trước khi tắt V1: chặn Back/reload khi cấu hình còn thay đổi, đổi URL chính sang V2, chuyển mục Thu chi của báo cáo kỳ sang bảng V2 khi production đã nạp bù.

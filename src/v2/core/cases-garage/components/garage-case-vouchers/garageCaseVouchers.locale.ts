@@ -30,6 +30,7 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       CANCELLED: "Đã hủy",
     },
     cancelledNote: "Phiếu đã hủy không tính vào tổng.",
+    warning: { title: "Cảnh báo phiếu thu chi" },
     create: {
       button: "Tạo phiếu thu/chi",
       title: "Tạo phiếu thu chi",
@@ -90,6 +91,7 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       CANCELLED: "Cancelled",
     },
     cancelledNote: "Cancelled vouchers are not counted in the totals.",
+    warning: { title: "Voucher warnings" },
     create: {
       button: "New receipt/payment",
       title: "New cash voucher",

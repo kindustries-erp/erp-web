@@ -1,3 +1,4 @@
+import { isSameBranchIds } from "@/v2/shared/utils/branchIds";
 import type { EmployeeFormValue, EmployeeRecord } from "../employee";
 import { isoToVnDate, todayVnDate } from "./employeeDates";
 
@@ -6,9 +7,28 @@ export type EmployeeFormError =
   | "invalidEmail"
   | "invalidNationalId"
   | "futureBirthDate"
-  | "leaveBeforeStart";
+  | "leaveBeforeStart"
+  | "bankRequired"
+  | "bankAccountRequired"
+  | "invalidBankAccount";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** Số tài khoản 4–30 chữ/số sau khi bỏ khoảng trắng, dấu chấm, gạch ngang (khớp backend) */
+const BANK_ACCOUNT_PATTERN = /^[0-9A-Za-z]{4,30}$/;
+export const normalizeBankAccountNumber = (value: string): string =>
+  value.replace(/[\s.-]/g, "");
+
+/** Tên chủ tài khoản gợi ý từ họ tên: viết HOA, không dấu (như ngân hàng hiển thị) */
+export const toBankAccountName = (fullName: string): string =>
+  fullName
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toUpperCase()
+    .replace(/\s+/g, " ")
+    .trim();
+
 /** CCCD 12 số hoặc CMND 9 số, khớp backend */
 const NATIONAL_ID_PATTERN = /^(\d{9}|\d{12})$/;
 
@@ -31,13 +51,27 @@ export const validateEmployeeForm = (
   if (form.startDate && form.leaveDate && form.leaveDate < form.startDate) {
     return "leaveBeforeStart";
   }
+  const accountNumber = normalizeBankAccountNumber(form.bankAccountNumber);
+  if (accountNumber && !BANK_ACCOUNT_PATTERN.test(accountNumber)) {
+    return "invalidBankAccount";
+  }
+  if (accountNumber && !form.bankId) return "bankRequired";
+  if (form.bankId && !accountNumber) return "bankAccountRequired";
   return null;
 };
 
+/** So form với giá trị ban đầu; danh sách chi nhánh so không phụ thuộc thứ tự */
 export const isEmployeeFormDirty = (
   form: EmployeeFormValue,
   initial: EmployeeFormValue,
-): boolean => JSON.stringify(form) !== JSON.stringify(initial);
+): boolean => {
+  const { branchIds, ...rest } = form;
+  const { branchIds: initialBranchIds, ...initialRest } = initial;
+  return (
+    JSON.stringify(rest) !== JSON.stringify(initialRest) ||
+    !isSameBranchIds(branchIds, initialBranchIds)
+  );
+};
 
 /** Nhân viên còn liên kết tài khoản thì không xóa được (backend cũng chặn) */
 export const canDeleteEmployee = (row: EmployeeRecord): boolean =>
@@ -60,6 +94,11 @@ export const toEmployeeForm = (
   leaveDate: isoToVnDate(data.leaveDate),
   jobTitle: data.jobTitle ?? "",
   department: data.department ?? "",
-  branchId: data.branchId ?? "",
+  employmentType: data.employmentType ?? "",
+  branchIds: data.branchIds ?? [],
+  bankId: data.bankId ?? "",
+  bankAccountNumber: data.bankAccountNumber ?? "",
+  bankAccountName: data.bankAccountName ?? "",
+  bankBranch: data.bankBranch ?? "",
   nationalId,
 });

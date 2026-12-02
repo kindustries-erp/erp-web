@@ -35,6 +35,8 @@ export interface V2PopoverProps {
   triggerClassName?: string;
   /** Chế độ modal chặn tương tác nền */
   modal?: boolean;
+  /** Xử lý tương tác ngoài popover (vd: ngăn đóng khi đang mở modal con) */
+  onInteractOutside?: (event: Event) => void;
   /** Style tùy chỉnh cho PopoverContent */
   style?: React.CSSProperties;
 }

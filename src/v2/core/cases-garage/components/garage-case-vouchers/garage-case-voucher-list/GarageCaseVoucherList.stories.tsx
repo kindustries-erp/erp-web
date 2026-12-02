@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import "../garageCaseVouchers.locale";
+import "../../../garageCases.locale";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { garageCaseVoucher as v } from "../mocks/garageCaseVouchers.fixture";
 import { GarageCaseVoucherList } from "./GarageCaseVoucherList";
@@ -41,6 +42,33 @@ export const WithVouchers: Story = {
         partnerName: "Phụ tùng B",
       }),
       v({ id: "4", voucherCode: "PT-202611-009", status: "CANCELLED" }),
+    ],
+  },
+};
+export const WithWarnings: Story = {
+  args: {
+    outstanding: 0,
+    items: [
+      v({
+        id: "1",
+        voucherCode: "PT-202612-001",
+        amount: 3_000_000,
+        warnings: ["SUSPECT_VOUCHER_DUPLICATE", "SUSPECT_VOUCHER_RECEIPT_OVER"],
+      }),
+      v({
+        id: "2",
+        voucherCode: "PT-202612-002",
+        amount: 3_000_000,
+        warnings: ["SUSPECT_VOUCHER_DUPLICATE", "SUSPECT_VOUCHER_RECEIPT_OVER"],
+      }),
+      v({
+        id: "3",
+        voucherCode: "PC-202612-001",
+        voucherType: "PAYMENT",
+        amount: 4_500_000,
+        payerType: null,
+        warnings: ["SUSPECT_VOUCHER_PAYMENT_EQUALS_RECEIVABLE"],
+      }),
     ],
   },
 };

@@ -11,6 +11,8 @@ export interface GarageCaseVoucherItem {
   /** KH hoặc BH */
   payerType: string | null;
   partnerName: string | null;
+  /** Mã cảnh báo nghi nhập sai (`SUSPECT_VOUCHER_*`) API tính theo mọi phiếu của phiếu dịch vụ. */
+  warnings?: string[];
 }
 
 /** Tổng theo phiếu thu chi; phiếu đã hủy không tính. */

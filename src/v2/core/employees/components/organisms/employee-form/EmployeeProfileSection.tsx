@@ -25,19 +25,17 @@ export function EmployeeProfileSection(props: EmployeeFormProps) {
   return (
     <DrawerSection title={t("v2.employees.form.profile", "Thông tin chung")}>
       <div className="grid gap-3 sm:grid-cols-2">
-        <DrawerField label={t("v2.employees.columns.employeeCode", "Mã")}>
-          <TextInput
-            viewing={false}
-            value={form.employeeCode}
-            placeholder={
-              creating
-                ? t("v2.employees.form.codeAuto", "Tự sinh nếu để trống")
-                : undefined
-            }
-            disabled={!creating}
-            onChange={(v) => setField("employeeCode", v)}
-          />
-        </DrawerField>
+        {/* Mã do hệ thống cấp khi tạo: form tạo không có ô mã, form sửa chỉ hiển thị */}
+        {!creating && (
+          <DrawerField label={t("v2.employees.columns.employeeCode", "Mã")}>
+            <TextInput
+              viewing={false}
+              value={form.employeeCode}
+              disabled
+              onChange={() => undefined}
+            />
+          </DrawerField>
+        )}
         <DrawerField
           label={t("v2.employees.columns.fullName", "Họ tên")}
           required
