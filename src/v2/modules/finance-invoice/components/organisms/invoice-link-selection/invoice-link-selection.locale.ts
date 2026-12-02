@@ -4,6 +4,19 @@ import { registerV2ModuleLocale } from "@/v2/shared/locales";
 registerV2ModuleLocale("invoiceLinkSelection", {
   vi: {
     picker: { select: "Chọn", linked: "Đã liên kết" },
+    invoice: {
+      title: "Chọn hóa đơn",
+      empty: "Không có hóa đơn",
+      loadError: "Không tải được danh sách hóa đơn",
+      direction: { OUT: "Đầu ra", IN: "Đầu vào" },
+      col: {
+        invoiceNo: "Số hóa đơn",
+        direction: "Loại",
+        partner: "Đối tác",
+        invoiceDate: "Ngày",
+        totalAmount: "Tổng tiền",
+      },
+    },
     salesOrder: {
       title: "Chọn đơn bán hàng (SO)",
       searchPlaceholder: "Tìm theo số SO hoặc khách hàng",
@@ -65,6 +78,19 @@ registerV2ModuleLocale("invoiceLinkSelection", {
   },
   en: {
     picker: { select: "Select", linked: "Linked" },
+    invoice: {
+      title: "Choose invoice",
+      empty: "No invoices",
+      loadError: "Could not load invoices",
+      direction: { OUT: "Output", IN: "Input" },
+      col: {
+        invoiceNo: "Invoice no.",
+        direction: "Type",
+        partner: "Partner",
+        invoiceDate: "Date",
+        totalAmount: "Total",
+      },
+    },
     salesOrder: {
       title: "Choose sales order (SO)",
       searchPlaceholder: "Search by SO no. or customer",

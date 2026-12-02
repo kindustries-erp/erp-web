@@ -116,8 +116,10 @@ export function buildGarageCustomerCaseColumns({
     ),
     {
       key: "agingDays",
-      // API chưa lọc, sắp xếp theo tuổi nợ nên cột này không có bộ lọc.
-      label: text("columns.agingDays", "Tuổi nợ"),
+      // Lọc theo khoảng số ngày, sắp tăng/giảm phía server; (Trống) = phiếu không có tuổi nợ.
+      ...headerFilter.qty(text("columns.agingDays", "Tuổi nợ"), {
+        showBlankOption: true,
+      }),
       size: 110,
       align: TableColumnAlign.CENTER,
       mobileSlot: "meta",

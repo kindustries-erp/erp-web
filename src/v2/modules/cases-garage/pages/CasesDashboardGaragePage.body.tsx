@@ -13,6 +13,7 @@ import {
   toProjectedKpiView,
 } from "../domain/casesDashboard.view";
 import { CasesDashboardCasesList } from "../components/CasesDashboardCasesList";
+import { CasesDashboardPeriodReportButton } from "../components/CasesDashboardPeriodReportButton";
 
 export type CasesDashboardLayout = "desktop" | "mobile";
 
@@ -55,12 +56,15 @@ export function CasesDashboardGaragePageBody({
       className={`mx-auto w-full max-w-7xl shrink-0 ${isDesktop ? "" : "pb-24"}`}
       data-testid={`cases-dashboard-${layout}`}
     >
-      <V2Text variant="body-sm" color="muted">
-        {t(
-          "v2.casesDashboardGarage.subtitle",
-          "Số xe đếm theo biển số; số lệnh và tiền cộng theo lệnh.",
-        )}
-      </V2Text>
+      <div className="flex items-center justify-between gap-3">
+        <V2Text variant="body-sm" color="muted">
+          {t(
+            "v2.casesDashboardGarage.subtitle",
+            "Số xe đếm theo biển số; số lệnh và tiền cộng theo lệnh.",
+          )}
+        </V2Text>
+        <CasesDashboardPeriodReportButton />
+      </div>
 
       {vm.isLoading ? (
         <V2Text variant="body-sm" color="muted">

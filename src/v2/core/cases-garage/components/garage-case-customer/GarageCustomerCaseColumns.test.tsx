@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import type { GarageCaseListItem } from "../../cases";
+import { ColumnValueType } from "@/v2/shared/types/v2-table";
 import { caseItem } from "../garage-cases-table/mocks/garageCaseColumns.fixture";
 import { buildGarageCustomerCaseColumns } from "./GarageCustomerCaseColumns";
 
@@ -29,7 +30,10 @@ describe("buildGarageCustomerCaseColumns", () => {
     expect(
       columns.filter((c) => c.summary?.variant === "amount").map((c) => c.key),
     ).toEqual(["totalAmountWithTax", "paidAmount", "outstandingAmount"]);
-    expect(columns.find((c) => c.key === "agingDays")?.filter).toBeUndefined();
+    expect(columns.find((c) => c.key === "agingDays")?.filter).toMatchObject({
+      valueType: ColumnValueType.NUMBER,
+      showBlankOption: true,
+    });
   });
 
   it("đánh dấu phiếu đang mở", () => {

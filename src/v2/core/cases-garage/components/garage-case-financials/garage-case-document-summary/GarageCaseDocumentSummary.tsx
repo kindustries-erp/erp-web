@@ -1,3 +1,4 @@
+import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Stack } from "@/v2/shared/components/atoms/v2-stack";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2DrawerRowList } from "@/v2/shared/components/molecules/v2-drawer-field";
@@ -10,12 +11,15 @@ export interface GarageCaseDocumentSummaryProps {
   /** Chứng từ đang xem; null là đóng hộp. */
   document: GarageCaseDocumentRef | null;
   onClose: () => void;
+  /** Có thì hiện nút mở chứng từ gốc (drawer V2 của module sở hữu). */
+  onOpenSource?: () => void;
 }
 
 /** Tóm tắt một chứng từ từ dữ liệu API đã tải, chỉ xem; không mở chứng từ gốc. */
 export function GarageCaseDocumentSummary({
   document,
   onClose,
+  onOpenSource,
 }: GarageCaseDocumentSummaryProps) {
   const { t } = useV2Translation();
   if (!document) return null;
@@ -28,6 +32,13 @@ export function GarageCaseDocumentSummary({
       title={summary.title}
       closeAriaLabel={t("v2.garageCaseFinancials.document.close")}
       size="md"
+      footer={
+        onOpenSource ? (
+          <V2Button type="button" onClick={onOpenSource}>
+            {t("v2.garageCaseFinancials.document.openSource")}
+          </V2Button>
+        ) : undefined
+      }
     >
       <V2Stack gap="xs" data-testid="garage-case-document-summary">
         {summary.deleted && (
@@ -39,9 +50,11 @@ export function GarageCaseDocumentSummary({
           </V2Text>
         )}
         <V2DrawerRowList rows={summary.rows} />
-        <V2Text variant="caption" color="muted">
-          {t("v2.garageCaseFinancials.document.summaryOnly")}
-        </V2Text>
+        {!onOpenSource && (
+          <V2Text variant="caption" color="muted">
+            {t("v2.garageCaseFinancials.document.summaryOnly")}
+          </V2Text>
+        )}
       </V2Stack>
     </V2Modal>
   );

@@ -148,7 +148,7 @@ Cách kiểm: đọc code V2 hiện tại, cùng test và kiểm trình duyệt 
 | Mục 2, lọc, tổng, view | Có: nhóm trạng thái, dòng tổng, 3 view hệ thống, view tùy chỉnh (bảng dùng chung), làm mờ phiếu hủy. "Còn phải trả" toàn bộ tính theo bộ lọc đang xem (phương án A) |
 | Mục 3, thanh công cụ, thao tác dòng | Đủ 5 thao tác dòng; đồng bộ, xuất bảng kê, sơ đồ quy trình |
 | Mục 4, drawer | Đủ khối đợt 1. Khoảng trống ở mục 5 (báo giá) đã lấp; "lãi dự kiến" và "lãi gộp có thuế" bỏ theo quyết định |
-| **Chưa có** | Xuất Excel báo cáo kỳ của tab Tổng quan; lọc, sắp cột Tuổi nợ ở tab Khách hàng |
+| **Chưa có** | Xuất Excel báo cáo kỳ của tab Tổng quan; lọc, sắp cột Tuổi nợ ở tab Khách hàng (đã làm ở đợt 2, mục 10b) |
 | Đợt 2 | Thêm, sửa, xóa cấn trừ và hóa đơn; thanh toán theo dòng; sửa liên kết sơ đồ; chứng từ gốc và PDF |
 
 Mục 7: chênh lệch "còn phải trả" đã chốt phương án A (mục 8). Chênh lệch tên chi nhánh **chưa có xác nhận** (walkthrough mục 4).
@@ -171,3 +171,21 @@ Ghi chú:
 - Drawer thanh toán theo dòng V1 chỉ gọi lại 2 route thêm cấn trừ và thêm hóa đơn; không có route riêng.
 
 **Tên chi nhánh (mục 7):** đóng. Anh chốt 2026-12-01 giữ tên chi nhánh ERP như V2 (Q3).
+
+### 10b. Kết quả đợt 2 (2026-12-02, task 4.2.1, KINDU-2638)
+
+Anh chốt 2026-12-01 (Q4): thanh toán garage chỉ qua phiếu thu chi garage V2, nên bảng route cấn trừ ở trên chỉ còn để tham khảo. V2 không làm route thêm, sửa, xóa cấn trừ và không có drawer thanh toán theo dòng.
+
+| Việc của V1 | V2 sau đợt 2 |
+| :--- | :--- |
+| Thêm, sửa, xóa cấn trừ trên phiếu | Không làm (Q4). Tạo phiếu thu chi V2 từ tab Tài chính; phiếu tự chép sang bảng V1. Cấn trừ cũ chỉ xem |
+| Drawer thanh toán theo dòng | Không làm (Q4) |
+| Gắn, gỡ hóa đơn liên kết | Có: `POST`/`DELETE api/v2/cases-garage/:id/linked-invoices`, ghi bảng V1, cờ OJ cùng transaction, sổ nợ sau commit, audit. Web: tab Chứng từ và sơ đồ |
+| Mở chứng từ gốc, PDF | Có: drawer hóa đơn V2 (PDF) và drawer giao dịch ngân hàng, tiền mặt V2 |
+| Excel báo cáo kỳ tab Tổng quan | Có: 6 mục, tên sheet và cột như V1, nguồn số V2 (chênh lệch: `../cases-garage-v2-batch-2/period-report.md`) |
+| Lọc, sắp cột Tuổi nợ tab Khách hàng | Có, phía server |
+| Tên chi nhánh | Đóng: giữ tên ERP (Q3) |
+
+Còn lại trước khi tắt V1: chặn Back/reload khi cấu hình còn thay đổi; đổi URL chính sang V2; smoke đợt 2 trên staging sau deploy (4.1.2); production: nạp bù phiếu thu chi và tính lại cảnh báo `SUPPORT_PENDING`.
+
+Lỗi E2E phát hiện (3.6.5): form phiếu thu chi gửi nội dung và phương thức ngoài danh mục nên API trả 400; đã đổi thành ô chọn theo danh mục.

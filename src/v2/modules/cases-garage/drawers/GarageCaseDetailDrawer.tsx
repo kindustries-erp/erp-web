@@ -2,9 +2,10 @@ import * as React from "react";
 import {
   buildGarageCaseHistory,
   GarageCaseDetailView,
-  GarageCaseDocumentSummary,
   GarageCaseDrawer,
   GarageCaseDrawerSection,
+  type GarageInvoicePickerProps,
+  type GarageSourceDocumentViewerProps,
 } from "@/v2/core/cases-garage";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -25,6 +26,7 @@ import { useGarageCaseSelection } from "../hooks/useGarageCaseSelection";
 import type { GarageCaseDrawerTab } from "../hooks/useGarageCaseOpenParam";
 import { buildGarageCaseDrawerPanels } from "./GarageCaseDetailDrawer.panels";
 import { GarageCaseDiscardConfirm } from "./GarageCaseDiscardConfirm";
+import { GarageCaseDocumentOverlay } from "./GarageCaseDocumentOverlay";
 
 export interface GarageCaseDetailDrawerProps {
   caseId: string;
@@ -34,6 +36,9 @@ export interface GarageCaseDetailDrawerProps {
   onClose: () => void;
   /** Đầu công ty của báo giá, ghép từ tầng app. */
   QuoteLetterhead?: React.ComponentType;
+  /** Hộp chọn hóa đơn để gắn vào phiếu, ghép từ tầng app. */
+  InvoicePicker?: React.ComponentType<GarageInvoicePickerProps>;
+  SourceDocumentViewer?: React.ComponentType<GarageSourceDocumentViewerProps>;
 }
 
 /** Chỉ cần tổng số phiếu của khách cho badge. */
@@ -46,6 +51,8 @@ export function GarageCaseDetailDrawer({
   openEdit,
   onClose,
   QuoteLetterhead,
+  InvoicePicker,
+  SourceDocumentViewer,
 }: GarageCaseDetailDrawerProps) {
   const { t } = useV2Translation();
   const view = useGarageCaseDrawerView(caseId, openTab);
@@ -115,9 +122,10 @@ export function GarageCaseDetailDrawer({
         onConfirm={guard.confirm}
         onCancel={guard.dismiss}
       />
-      <GarageCaseDocumentSummary
+      <GarageCaseDocumentOverlay
         document={selection.document}
         onClose={selection.close}
+        SourceDocumentViewer={SourceDocumentViewer}
       />
       <GarageCaseDrawer
         open
@@ -160,6 +168,7 @@ export function GarageCaseDetailDrawer({
           onOpenDocument: selection.open,
           onSelectCase: guard.selectCase,
           QuoteLetterhead,
+          InvoicePicker,
         })}
         rightPanel={sidePanel(false)}
         financialsRightPanel={sidePanel(true)}
