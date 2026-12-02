@@ -24,7 +24,7 @@ Phiếu không gắn phiếu DV (79) chỉ nằm trong file CSV: V2 chưa có tr
 - [x] **3.1** Web `core/cases-garage`: 4 mã trong config cảnh báo, locale VI/EN.
 - [x] **3.2** Web `GarageCaseVouchersPanel`: badge cảnh báo từng phiếu (tooltip lý do). vitest + story.
 - [x] **4.1** QC: tsc, eslint, jest các module, vitest cases-garage, audit cấu trúc.
-- [ ] **4.2** ⛔ Đếm chỉ đọc trên staging và production: số phiếu DV theo từng mã khớp bảng trên (cho phép lệch do dữ liệu mới). Push/sync khi anh yêu cầu; liệt kê migration mới trước khi sync production (runbook #21).
+- [x] **4.2** ⛔ Đếm chỉ đọc trên staging và production: số phiếu DV theo từng mã khớp bảng trên (cho phép lệch do dữ liệu mới). Push/sync khi anh yêu cầu; liệt kê migration mới trước khi sync production (runbook #21).
 - [x] **4.3** SKILL `cases-garage` (API, web), `money-rules.md` mục cảnh báo, runbook.
 
 ## Rủi ro
@@ -35,6 +35,7 @@ Phiếu không gắn phiếu DV (79) chỉ nằm trong file CSV: V2 chưa có tr
 Story KINDU-2732; Task KINDU-2733 (2.1), 2734 (2.2), 2735 (3.1), 2736 (3.2), 2737 (4.1), 2738 (4.2), 2739 (4.3).
 
 ## ⏸️ Session Checkpoint
-- **Active Task**: 4.2 ⛔ (chờ anh), rồi commit/push khi anh yêu cầu.
-- Đã đối chiếu chỉ đọc trên `erp_greenway_production` khi làm 2.1: SQL và hàm thuần khớp 1 / 5 / 29 / 1, mỗi truy vấn < 50 ms; 67 phiếu thu chi có badge. Chưa đếm staging.
-- QC: erp-api tsc, eslint, jest cases-garage 727, cashflow-vouchers-garage + debts-flow-garage + kgara-api-core 1391; erp-web type:check, eslint, vitest cases-garage 506, audit không vi phạm ở file đổi.
+- **Hoàn tất 2026-12-02.** Commit `erp-master`: erp-api `7d7e28b4`, erp-web `ea9ada63`.
+- Staging (api `893eb2ac`, web `8de67141`): đếm DB và API khớp 1 / 6 / 28 / 1, 66 phiếu có badge.
+- Production: backup `/opt/backups/erp-infra/erp_greenway_production/2026-12-02/erp_greenway_production-050230.dump`; không có migration mới; container api `055a318a`, web `e6c287fb` healthy; API (`ai-test-admin`, chỉ GET) khớp 1 / 5 / 29 / 1. Web production kéo theo các commit employees import và calendar-events đã có trên `erp-master`.
+- Còn mở (plan riêng nếu cần): sắp theo số cảnh báo ~1,7 s trên production (phần chậm chủ yếu ở 2 mã cũ theo cấn trừ); phản hồi ghi phiếu của `debts-flow-garage` trả `warnings: []`.

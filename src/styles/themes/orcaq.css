@@ -73,6 +73,10 @@
   /* ── Table sticky glass ── */
   --table-header-bg: rgba(244, 244, 245, 0.68);
   --table-footer-bg: rgba(244, 244, 245, 0.72);
+  --table-glass-header-bg: rgba(244, 244, 245, 0.68);
+  --table-glass-footer-bg: rgba(244, 244, 245, 0.72);
+  --table-glass-blur: 16px;
+  --table-glass-saturate: 200%;
 
   /* ── Drawer frosted glass & overlay ── */
   --drawer-overlay-bg: rgba(0, 0, 0, 0.2);
