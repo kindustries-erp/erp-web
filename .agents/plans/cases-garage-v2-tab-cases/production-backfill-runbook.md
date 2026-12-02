@@ -26,6 +26,8 @@ Hướng dẫn cho kế toán: trong sơ đồ quy trình Garage Hub, bản 01/1
 | 15 | Ngày trả `yyyy-mm-dd` trong file kế toán bị từ chối (đã sửa: nhận cả `dd/mm/yyyy` và `yyyy-mm-dd`) | Ngày lạ vẫn bị từ chối cả file; sửa file rồi chạy lại `import` |
 | 16 | Chạy `ledger` trước `split` làm 15 vụ tự tách hiện còn nợ môi giới (35.346.370 trên staging) | Giữ thứ tự reclassify → cases → split → (import) → ledger. Chạy lại `ledger` sau mỗi `import` hoặc `revert` |
 | 17 | `ledger` (gọi `syncCase`) chia lại tiền thu khách/bảo hiểm của 5 vụ trên staging (GR-PDV2607-0014, -0017, -0032, -0059, GR-PDV2609-0051): `settled_amount` chuyển từ dòng khách sang dòng bảo hiểm, tổng phải thu không đổi. Đây là lỗi #10, không do hoa hồng | Trên production, đọc mọi thay đổi `RECEIVABLE` trong `ledger-report.json` của dry-run và báo anh trước khi ghi |
+| 18 | (production 2026-12-02) `preflight` lỗi `column "data_warnings" does not exist` trên DB chưa migrate: hai truy vấn `data_warnings` không nằm trong điều kiện `migrated` | Sửa script trước khi dùng lại trên DB chưa migrate. Tạm thời đọc tay các số (mục 9) |
+| 19 | (production 2026-12-02) `$F backup` dùng `pg_dump` 18.1 trong `PATH` (`~/.local/bin`), file chỉ `pg_restore` 18 đọc được, `/usr/lib/postgresql/16/bin/pg_restore` báo `unsupported version (1.16)` | Khôi phục bằng `pg_restore` 18, hoặc dùng bản `liouni-db backup` (dump phía server) |
 
 ## 2. Cạm bẫy riêng của production
 
@@ -100,7 +102,7 @@ Staging, lần ghi cuối (`--apply` 07:54 UTC): 292/768 phiếu đổi (`quoteD
 
 - [x] **Script khôi phục** `scripts/restore-cases-garage-backfill.ts` (2026-11-30).
 - [x] **Diễn tập restore** trên DB tạm bằng dữ liệu staging (2026-11-30, mục 7). Dùng `/usr/lib/postgresql/16/bin/pg_dump` (16.15), không dùng bản mặc định trong `PATH`.
-- [ ] **Phiên bản PostgreSQL của production** chưa kiểm. Khác bản 16 thì chọn lại `pg_dump` và image diễn tập.
+- [x] **Phiên bản PostgreSQL của production**: 16.10 (đọc 2026-12-02), cùng bản diễn tập.
 - [x] **Khôi phục sổ nợ phải trả:** bước `ledger-restore` (2026-11-30), diễn tập trên `erp_greenway_test` (4.5.4): khớp md5, từ chối vụ đã đổi sau `ledger`.
 - [x] **Đưa các phép đối chiếu ở mục 4 vào script trong repo** (2026-12-01). Đã có `scripts/check-cases-garage-invariants.ts <env>` (task 4.1.2, chỉ đọc): cột lưu = quy tắc, quy tắc từng dòng (gồm còn thu trống khi chưa hoàn thành), dòng tổng, hai tab, phân loại lệch V1. Chạy sau bước 10; đạt khi `MISMATCH 0`, `UNEXPLAINED 0`. Cột ngoài dự kiến so mốc, field báo giá và ngày so dữ liệu gốc KGara: bước `source-check` (`scripts/check-cases-garage-source.ts`, task 4.6.1, API `39976ca9`). Staging chỉ đọc: `SOURCE 0` (768 phiếu, 5.574 dòng; 5.374 dòng khớp được dòng gốc, 200 dòng còn lại trống đúng). So mốc mới thử bằng mốc chụp ngay trước đó (`BASELINE 0`) và mốc sửa giả (bắt đủ 2 chỗ), **chưa thử quanh một lần backfill thật**.
 - [x] **Diễn tập chuỗi hoa hồng** (bước 8–13 và mọi hoàn tác) trên bản sao staging ở `erp_greenway_test` (2026-11-30) và chạy thật trên staging (2026-12-01): `VERIFY PASS`.
@@ -158,3 +160,12 @@ Chưa thử: file bản cũ với `--apply`, `--confirm` của DB production, d�
 | `verify` | `VERIFY PASS` |
 | `import` | không nạp trên staging; kế toán điền file sinh từ production (task 4.2.4). Đã thử trên `erp_greenway_test` (4.5.4) |
 
+
+## 9. Production, bước 1–2 (2026-12-02, chỉ đọc và backup)
+
+- DB `erp_greenway_production` (`db-dev.liouni.com:5433`), PostgreSQL 16.10. 784 phiếu KGARA_SYNC (585 hoàn thành), 0 nhập tay, 0 sửa đè. 13 phiếu chưa tải chi tiết, 13 phiếu không có dòng hạng mục. Lượt đồng bộ cuối 2026-12-01 14:41 UTC, không lượt nào đang chạy.
+- Migration chờ: 7 (`--expect-pending=7`), gồm cả `20261201223900-rename-core-user-preferences` (đổi tên `core_user_preferences` → `user_preferences`, đợt khác). Chạy migration trước deploy thì code cũ lỗi phần preferences tới khi deploy xong.
+- Phiếu chi hoa hồng (6.1, 6.2, 6.3, 12): 0. Danh sách D13 của staging không có trên production.
+- HH chung trên phiếu hoàn thành: 20 phiếu, 30.053.490 (01–10/2026). Chi phí, lãi V1 đổi đúng số này ngay khi deploy.
+- Phiếu thu chi: V1 831, V2 35. Sổ nợ: phải thu 248 dòng 857.005.004; phải trả 173 dòng 902.728.483.
+- Backup: `liouni-db` `/opt/backups/erp-infra/erp_greenway_production/2026-12-02/erp_greenway_production-010957.dump` (14,6 MB); `$F backup` `erp-api/backups/garage-commission/erp_greenway_production-2026-12-02T01-10-12-253Z/` (138 bảng có dữ liệu, đủ 9 bảng garage; xem lỗi #19).
