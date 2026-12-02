@@ -6,6 +6,7 @@ import {
   V2EnvStamp,
   resolveV2BreadcrumbsFromSections,
 } from "@/v2/shared/components";
+import { CalendarPopoverWidget } from "@/v2/modules/calendar-events";
 import { useV2PermissionChecker } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import {
@@ -135,6 +136,7 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
         onTabSelect={onTabSelect ?? (() => {})}
         onTabClose={onTabClose}
         onTabContextMenu={onTabContextMenu}
+        renderClock={(clock) => <CalendarPopoverWidget trigger={clock} />}
       >
         {children}
       </V2RightPanel>

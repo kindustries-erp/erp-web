@@ -11,7 +11,7 @@ registerV2ModuleLocale("fileAttachments", {
     listLoadError: "Không thể tải danh sách",
     views: { overview: "Tổng quan", all: "Tất cả cột" },
     filters: { title: "Bộ lọc có sẵn", all: "Tất cả", deleted: "Đã xóa" },
-    owners: { INVOICE: "Hóa đơn" },
+    owners: { INVOICE: "Hóa đơn", CALENDAR_EVENT: "Sự kiện lịch" },
     origins: { V2: "Hệ thống mới", LEGACY: "Dữ liệu cũ" },
     columns: {
       fileName: "Tên tệp",
@@ -73,7 +73,7 @@ registerV2ModuleLocale("fileAttachments", {
     listLoadError: "Unable to load the list",
     views: { overview: "Overview", all: "All columns" },
     filters: { title: "Quick filters", all: "All", deleted: "Deleted" },
-    owners: { INVOICE: "Invoice" },
+    owners: { INVOICE: "Invoice", CALENDAR_EVENT: "Calendar event" },
     origins: { V2: "New system", LEGACY: "Legacy data" },
     columns: {
       fileName: "File name",

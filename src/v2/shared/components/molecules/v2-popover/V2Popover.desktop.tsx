@@ -30,6 +30,7 @@ export const V2PopoverDesktop: React.FC<V2PopoverProps> = ({
   className,
   triggerClassName,
   modal = false,
+  onInteractOutside,
   style,
   portalContainer,
 }) => {
@@ -46,6 +47,7 @@ export const V2PopoverDesktop: React.FC<V2PopoverProps> = ({
         align={align}
         sideOffset={sideOffset}
         onFocusOutside={(e) => e.preventDefault()}
+        onInteractOutside={onInteractOutside}
         // Popover portal ra <body>, nằm ngoài vùng khóa cuộn của Dialog modal (drawer): react-remove-scroll
         // chặn wheel/touchmove ở document. Dừng lan sự kiện tại đây để danh sách trong popover cuộn được.
         onWheel={stopScrollPropagation}
@@ -62,7 +64,7 @@ export const V2PopoverDesktop: React.FC<V2PopoverProps> = ({
       >
         {arrow && <PopoverArrow />}
         {(title || !hideCloseButton) && (
-          <div className="flex items-center justify-between pb-2 mb-2 border-b border-border/50">
+          <div className="flex items-center justify-between pb-2 mb-2 border-b border-[color:var(--item-border-subtle,var(--border))]">
             {title ? (
               <V2Text variant="body-sm" weight="semibold">
                 {title}

@@ -21,6 +21,7 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
   onTabClose,
   onTabContextMenu,
   contentClassName,
+  renderClock,
   children,
   className,
   ...props
@@ -88,6 +89,7 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
           breadcrumbs={breadcrumbs}
           showEnvIndicator={false}
           openTabCount={tabs?.length}
+          renderClock={renderClock}
         />
       )}
     </div>

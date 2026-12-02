@@ -1,5 +1,6 @@
 import * as React from "react";
 import { V2Sidebar, V2RightPanel } from "@/v2/shared/components";
+import { CalendarPopoverWidget } from "@/v2/modules/calendar-events";
 import { V2AdminRouteId } from "@/v2/shared/types";
 import { useV2AdminNav } from "./hooks/useV2AdminNav";
 import type { V2AdminLayoutProps } from "./V2AdminLayout.type";
@@ -74,6 +75,7 @@ export const V2AdminLayoutDesktop: React.FC<V2AdminLayoutProps> = ({
         onBranchClick={onBranchClick}
         topbarActions={notificationNode}
         contentClassName={contentClassName}
+        renderClock={(clock) => <CalendarPopoverWidget trigger={clock} />}
       >
         {children}
       </V2RightPanel>

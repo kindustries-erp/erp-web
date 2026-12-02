@@ -25,6 +25,28 @@ registerV2ModuleLocale("attachmentsPanel", {
     previewError: "Không mở được tệp",
     downloadError: "Không tải được tệp",
     rejected: "Một số tệp bị từ chối (sai loại hoặc quá lớn)",
+    owners: {
+      INVOICE: "Hóa đơn",
+      CALENDAR_EVENT: "Sự kiện lịch",
+    },
+    origins: {
+      V2: "Hệ thống mới",
+      LEGACY: "Dữ liệu cũ",
+    },
+    detail: {
+      title: "Chi tiết tài liệu",
+      previewSection: "Xem trước tài liệu",
+      fileName: "Tên tệp",
+      fileSize: "Dung lượng",
+      mimeType: "Định dạng",
+      category: "Loại",
+      origin: "Nguồn",
+      createdAt: "Ngày tải lên",
+      owner: "Chứng từ sở hữu",
+      deletedAt: "Ngày xóa",
+      deletedHint:
+        "Tệp đã xóa mềm. Xem trước vẫn dùng được cho đến khi xóa vĩnh viễn.",
+    },
   },
   en: {
     category: "Document type",
@@ -50,5 +72,27 @@ registerV2ModuleLocale("attachmentsPanel", {
     previewError: "Cannot open file",
     downloadError: "Cannot download file",
     rejected: "Some files were rejected (wrong type or too large)",
+    owners: {
+      INVOICE: "Invoice",
+      CALENDAR_EVENT: "Calendar event",
+    },
+    origins: {
+      V2: "New system",
+      LEGACY: "Legacy data",
+    },
+    detail: {
+      title: "Document details",
+      previewSection: "Document preview",
+      fileName: "File name",
+      fileSize: "Size",
+      mimeType: "Format",
+      category: "Type",
+      origin: "Source",
+      createdAt: "Uploaded",
+      owner: "Owning document",
+      deletedAt: "Deleted at",
+      deletedHint:
+        "Soft-deleted file. Preview works until it is permanently deleted.",
+    },
   },
 });

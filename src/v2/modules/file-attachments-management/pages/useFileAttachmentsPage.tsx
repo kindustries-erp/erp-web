@@ -130,9 +130,21 @@ export function useFileAttachmentsPage() {
   );
 
   const fetchOptions = React.useCallback(
-    (params: V2FetchOptionsParams) =>
-      fileAttachmentsV2Api.options(params, filter),
-    [filter],
+    async (params: V2FetchOptionsParams) => {
+      const res = await fileAttachmentsV2Api.options(params, filter);
+      if (params.columnKey !== "ownerType") return res;
+      return {
+        ...res,
+        items: res.items.map((opt) => ({
+          ...opt,
+          label: t(
+            `v2.fileAttachments.owners.${opt.value}`,
+            opt.label ?? String(opt.value),
+          ),
+        })),
+      };
+    },
+    [filter, t],
   );
 
   const selectView = (key: string) => {

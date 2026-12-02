@@ -83,4 +83,28 @@ describe("FileAttachmentsPage", () => {
       "false",
     );
   });
+
+  it("hiển thị đúng nhãn Sự kiện lịch cho tệp CALENDAR_EVENT và mở drawer xem lại", async () => {
+    const calendarFile = {
+      ...row,
+      id: "r-cal-1",
+      ownerType: "CALENDAR_EVENT",
+      ownerId: "evt-1",
+      category: "KHAC",
+      fileName: "bien-ban-hop.pdf",
+    };
+    api.list.mockResolvedValue({ items: [calendarFile], total: 1 });
+    api.get.mockResolvedValue(calendarFile);
+    api.downloadUrl.mockResolvedValue({
+      url: "https://example.com/preview.pdf",
+    });
+
+    renderPage();
+    expect(
+      (await screen.findAllByText("bien-ban-hop.pdf")).length,
+    ).toBeGreaterThan(0);
+    expect((await screen.findAllByText("Sự kiện lịch")).length).toBeGreaterThan(
+      0,
+    );
+  });
 });

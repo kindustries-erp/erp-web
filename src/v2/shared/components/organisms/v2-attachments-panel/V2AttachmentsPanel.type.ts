@@ -7,5 +7,7 @@ export interface V2AttachmentsPanelProps {
   canEdit?: boolean;
   /** Danh mục chọn sẵn khi tải lên; mặc định lấy danh mục đầu tiên server trả về */
   defaultCategory?: string;
+  /** Z-index cơ sở cho Drawer chi tiết khi xem tệp (truyền >= 500 khi mở từ trong Popover) */
+  drawerZIndex?: number;
   className?: string;
 }
