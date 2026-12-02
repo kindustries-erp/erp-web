@@ -54,7 +54,10 @@ describe("V2SidebarSubGroup Molecule (Flyout Popover)", () => {
     // Trigger Radix Dropdown Popover
     fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false });
 
-    expect(screen.getByRole("menu")).toBeInTheDocument();
+    const menu = screen.getByRole("menu");
+    expect(menu).toBeInTheDocument();
+    expect(menu).toHaveClass("v2-sidebar-flyout");
+    expect(menu.className).not.toContain("border-border/80");
     expect(screen.getByText("Quản lý người dùng")).toBeInTheDocument();
     expect(screen.getByText("Phân quyền & Vai trò")).toBeInTheDocument();
     expect(screen.getByText("Nhật ký hoạt động")).toBeInTheDocument();
@@ -85,7 +88,10 @@ describe("V2SidebarSubGroup Molecule (Flyout Popover)", () => {
 
     fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false });
 
-    expect(screen.getByRole("menu")).toBeInTheDocument();
+    const menu = screen.getByRole("menu");
+    expect(menu).toBeInTheDocument();
+    expect(menu).toHaveClass("v2-sidebar-flyout");
+    expect(menu.className).not.toContain("border-border/80");
     expect(screen.getByText("Quản lý người dùng")).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("v2-subgroup-item-roles"));

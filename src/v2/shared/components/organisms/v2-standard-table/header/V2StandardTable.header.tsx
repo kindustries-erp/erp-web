@@ -4,7 +4,10 @@ import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2ColumnHeaderFilter } from "@/v2/shared/components/molecules/v2-column-header-filter";
 import { TableHead, TableHeader, TableRow } from "@/v2/shared/ui";
 import { cn } from "@/v2/shared/utils/cn";
-import { GLASS_BAR_CLASS } from "@/v2/shared/ui/floating-surface";
+import {
+  TABLE_FOOTER_GLASS_CLASS,
+  TABLE_HEADER_GLASS_CLASS,
+} from "@/v2/shared/ui/floating-surface";
 import { ColumnValueType } from "@/v2/shared/types/v2-table";
 import { formatNumberOptionLabel } from "@/v2/shared/utils/v2TableFormat";
 import type { V2HeaderFilters } from "../hooks/V2StandardTable.filter.hook";
@@ -13,8 +16,14 @@ import type { V2Column } from "../V2StandardTable.type";
 
 export const V2_ROW_ACTIONS_COLUMN_WIDTH = 116;
 
-/** Nền kính dùng chung cho header và hàng tổng (mờ nền phía sau khi cuộn) */
-export const V2_GLASS_SURFACE_CLASS = GLASS_BAR_CLASS;
+/** Nền kính dùng chung cho header bảng (mờ nền phía sau khi cuộn) */
+export const V2_TABLE_HEADER_GLASS_CLASS = TABLE_HEADER_GLASS_CLASS;
+
+/** Nền kính dùng chung cho footer / hàng tổng bảng */
+export const V2_TABLE_FOOTER_GLASS_CLASS = TABLE_FOOTER_GLASS_CLASS;
+
+/** @deprecated Dùng V2_TABLE_HEADER_GLASS_CLASS hoặc V2_TABLE_FOOTER_GLASS_CLASS */
+export const V2_GLASS_SURFACE_CLASS = TABLE_HEADER_GLASS_CLASS;
 
 interface HeaderCellProps<T> {
   header: Header<T, unknown>;

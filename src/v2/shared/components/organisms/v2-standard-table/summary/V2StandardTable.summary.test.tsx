@@ -39,10 +39,13 @@ describe("V2StandardTable summary row", () => {
     const footerCells = container.querySelectorAll("tfoot td");
     expect(footerCells.length).toBeGreaterThan(0);
     footerCells.forEach((cell) =>
-      expect(cell).toHaveClass("backdrop-blur-[16px]", "backdrop-saturate-200"),
+      expect(cell).toHaveClass(
+        "backdrop-blur-[var(--table-glass-blur,16px)]",
+        "backdrop-saturate-[var(--table-glass-saturate,200%)]",
+      ),
     );
     expect(container.querySelector("thead")).toHaveClass(
-      "backdrop-blur-[16px]",
+      "backdrop-blur-[var(--table-glass-blur,16px)]",
     );
   });
 
@@ -114,7 +117,11 @@ describe("V2StandardTable summary row", () => {
     ) as HTMLElement[];
     expect(cells.length).toBeGreaterThan(0);
     cells.forEach((cell) => {
-      expect(cell).toHaveClass("sticky", "bottom-0", "backdrop-blur-[16px]");
+      expect(cell).toHaveClass(
+        "sticky",
+        "bottom-0",
+        "backdrop-blur-[var(--table-glass-blur,16px)]",
+      );
     });
   });
 });

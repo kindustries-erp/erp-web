@@ -75,6 +75,13 @@
   --sidebar-hover-fg: #ffffff;
   --sidebar-active-bg: rgba(255, 255, 255, 0.12);
   --sidebar-active-fg: #ffffff;
+  --sidebar-border: #2f2f2f;
+  --sidebar-divider: rgba(255, 255, 255, 0.08);
+  --popup-bg: rgba(30, 30, 30, 0.96);
+  --popup-bg-hover: rgba(255, 255, 255, 0.07);
+  --popup-border: rgba(255, 255, 255, 0.08);
+  --popup-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
   --scrollbar-thumb: #3f3f46;
   --scrollbar-thumb-hover: #52525b;
 }
@@ -155,6 +162,10 @@
   /* ── Table sticky ── */
   --table-header-bg: rgba(32, 32, 32, 0.9);
   --table-footer-bg: rgba(32, 32, 32, 0.94);
+  --table-glass-header-bg: rgba(32, 32, 32, 0.9);
+  --table-glass-footer-bg: rgba(32, 32, 32, 0.94);
+  --table-glass-blur: 16px;
+  --table-glass-saturate: 200%;
 
   /* ── Drawer ── */
   --drawer-overlay-bg: rgba(0, 0, 0, 0.65);

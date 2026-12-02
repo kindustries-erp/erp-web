@@ -1325,6 +1325,10 @@ export const garageEn = {
     unitPartner: "customers",
     exportCurrentView: "Quick Export Current View",
     exportDetailed: "Export Excel by Period / Advanced",
+    overCollectedNote:
+      "Over-collected {{amount}} ({{count}} cases), not netted against the outstanding receivable",
+    overPaidNote:
+      "Over-paid {{amount}} ({{count}} cases), not netted against the outstanding payable",
   },
   payables: {
     title: "Supplier Payables",
