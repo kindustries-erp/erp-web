@@ -12,8 +12,8 @@ Plane: Story KINDU-2763 (task KINDU-2764…2776, KINDU-2789). Repo `erp/erp-web`
 - `bunx vitest run src/v2/modules/cases-garage src/v2/core/cases-garage`: 120 file, 550 test PASS (trước khi thêm stories; stories không có test).
 - `bunx tsc --noEmit`, `bunx eslint --max-warnings=0` trên cases-garage: sạch.
 - `/erp-local-changes-audit`: FAIL Stories (3 component mới) → đã thêm stories (KINDU-2789); các rule khác PASS.
-- E2E: **chưa chạy**. `DATABASE_URL` trong `erp-api/.env` trỏ production, `DATABASE_URL_TEST` không còn trong `.env`, user hiện tại không có quyền CONNECT vào `erp_greenway_test`.
+- E2E `bun run e2e:garage-cases-v2-entry` trên `erp_greenway_test` (API chạy với `DATABASE_URL_TEST`, đã kiểm `current_database()`): **14/14 PASS**, phiếu thử GN-PDV2611-0014, dữ liệu đã hoàn nguyên.
+- CI commit `ccdeaa11`: Type/Lint, Unit tests, Build image, Deploy đều success.
 
 ## Còn mở
-- E2E luồng nhập liệu trên DB test (cần chuỗi kết nối DB test).
 - Khôi phục dòng KGara đã xóa từ UI (API chưa trả dòng `_deleted`).

@@ -127,14 +127,13 @@ graph TD
   - Verification: `bunx vitest run src/v2/modules/cases-garage/drawers/GarageCaseDetailDrawer.edit.test.tsx`
 
 ### Phase 4 — QC & Knowledge
-- [/] **Task 4.1.1: Audit cấu trúc + type check + E2E thủ công/Playwright trên DB test**
+- [x] **Task 4.1.1: Audit cấu trúc + type check + E2E thủ công/Playwright trên DB test**
   - QC | P0 | Lệnh: `bash .agents/skills/code-quality-audit/...audit-react-v2.sh src/v2/core/cases-garage src/v2/modules/cases-garage`, `bun run type:check`; E2E bằng tài khoản `ai-test-*`, kiểm `SELECT current_database();` trước khi ghi (DB test).
   - Commit → `git pull --rebase github-industries erp-master` → push → CI xanh.
 - [x] **Task 4.2.1: Cập nhật Module Skill `garage-cases` (web) + `/sync-agents`**
   - Files: `[MODIFY]` [erp/erp-web/.agents/skills/modules/garage-cases/SKILL.md](erp/erp-web/.agents/skills/modules/garage-cases/SKILL.md)
 
 ## ⏸️ Session Checkpoint
-- **Active Task**: `4.1.1` (KINDU-2775, In Progress: chỉ còn E2E)
-- **Tiến độ chi tiết**: 1.1.1 → 3.3.3, 4.1.2 (fix stories theo audit), 4.2.1 Done. QC local PASS; đã commit + push erp-master.
-- **Đang chặn**: E2E cần DB test (`DATABASE_URL_TEST` không còn trong `erp-api/.env`; user production không có CONNECT vào `erp_greenway_test`).
-- **Hành động tiếp theo khi Resume**: có chuỗi kết nối DB test → chạy API trên DB test, thêm luồng nhập liệu vào `e2e/garage-cases-v2-writes.e2e.mjs`, chạy E2E, rồi đóng 4.1.1 và Story KINDU-2763.
+- **Active Task**: `None` (hoàn tất)
+- **Tiến độ chi tiết**: mọi task Done (KINDU-2764…2776, 2789). E2E 14/14 PASS trên `erp_greenway_test`. Story KINDU-2763 Done.
+- **Hành động tiếp theo khi Resume**: không còn; việc mở ghi trong walkthrough.
