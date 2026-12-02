@@ -10,11 +10,16 @@ export function useV2UserSettingsDrawer() {
   const topProgressBarEnabled = useV2UiSettingsStore(
     (s) => s.topProgressBarEnabled,
   );
+  const themeColors = useV2UiSettingsStore((s) => s.themeColors);
+  const timezone = useV2UiSettingsStore((s) => s.timezone);
   const setFontSize = useV2UiSettingsStore((s) => s.setFontSize);
   const setLoadingVariant = useV2UiSettingsStore((s) => s.setLoadingVariant);
   const setTopProgressBarEnabled = useV2UiSettingsStore(
     (s) => s.setTopProgressBarEnabled,
   );
+  const setThemeColor = useV2UiSettingsStore((s) => s.setThemeColor);
+  const setTimezone = useV2UiSettingsStore((s) => s.setTimezone);
+  const resetThemeColors = useV2UiSettingsStore((s) => s.resetThemeColors);
   const resetUiSettings = useV2UiSettingsStore((s) => s.resetUiSettings);
 
   const [previewingTopProgress, setPreviewingTopProgress] = useState(false);
@@ -45,10 +50,15 @@ export function useV2UserSettingsDrawer() {
     fontSize,
     loadingVariant,
     topProgressBarEnabled,
+    themeColors,
+    timezone,
     previewingTopProgress,
     setFontSize,
     setLoadingVariant,
     setTopProgressBarEnabled,
+    setThemeColor,
+    setTimezone,
+    resetThemeColors,
     resetUiSettings,
     triggerTopProgressPreview,
   };

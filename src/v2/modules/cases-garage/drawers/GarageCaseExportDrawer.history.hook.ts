@@ -11,6 +11,22 @@ const FALLBACK_FILE_NAME = "Bang_ke_phieu_dich_vu.xlsx";
 
 export const caseExportHistoryKey = ["cases-garage-export", "history"] as const;
 
+/** Nguồn job xuất: API, khóa cache lịch sử và tên file dự phòng. */
+export interface GarageExportHistorySource {
+  api: Pick<
+    typeof caseExportApi,
+    "listBackgroundHistory" | "downloadBackgroundFile"
+  >;
+  queryKey: readonly string[];
+  fallbackFileName: string;
+}
+
+const CASE_EXPORT_SOURCE: GarageExportHistorySource = {
+  api: caseExportApi,
+  queryKey: caseExportHistoryKey,
+  fallbackFileName: FALLBACK_FILE_NAME,
+};
+
 const toastError = (error: unknown, fallback: string) =>
   useV2ToastStore.getState().showToast({
     title: (error instanceof Error && error.message) || fallback,
@@ -21,15 +37,19 @@ const toastError = (error: unknown, fallback: string) =>
  * Lịch sử file đã xuất: hỏi lại mỗi 5 giây khi còn file đang tạo; file vừa yêu cầu tạo xong thì
  * tự tải một lần.
  */
-export function useGarageCaseExportHistory(trackedJobId: string | null) {
+export function useGarageCaseExportHistory(
+  trackedJobId: string | null,
+  source: GarageExportHistorySource = CASE_EXPORT_SOURCE,
+) {
+  const { api, queryKey, fallbackFileName } = source;
   const { t } = useV2Translation();
   const [page, setPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(10);
   const [downloadingId, setDownloadingId] = React.useState<string | null>(null);
 
   const query = useQuery({
-    queryKey: [...caseExportHistoryKey, page, pageSize],
-    queryFn: () => caseExportApi.listBackgroundHistory(page, pageSize),
+    queryKey: [...queryKey, page, pageSize],
+    queryFn: () => api.listBackgroundHistory(page, pageSize),
     refetchOnWindowFocus: false,
     refetchInterval: (current) =>
       current.state.data?.items.some((item) => item.status === "RUNNING")
@@ -41,8 +61,8 @@ export function useGarageCaseExportHistory(trackedJobId: string | null) {
     async (jobId: string, fileName?: string) => {
       setDownloadingId(jobId);
       try {
-        const blob = await caseExportApi.downloadBackgroundFile(jobId);
-        saveBlob(blob, fileName || FALLBACK_FILE_NAME);
+        const blob = await api.downloadBackgroundFile(jobId);
+        saveBlob(blob, fileName || fallbackFileName);
       } catch (error) {
         toastError(
           error,
@@ -55,7 +75,7 @@ export function useGarageCaseExportHistory(trackedJobId: string | null) {
         setDownloadingId(null);
       }
     },
-    [t],
+    [t, api, fallbackFileName],
   );
 
   const rows = query.data?.items;

@@ -41,6 +41,10 @@ const TEXT: Record<GarageCaseWarningCode, [string, string]> = {
     "Lệch hoa hồng trên sổ",
     "TK 1543 khác tổng HH giám định viên và môi giới trên phiếu.",
   ],
+  SUPPORT_PENDING: [
+    "Xưởng hỗ trợ khách, chờ xử lý",
+    "Phiếu hoàn thành từ 01/07/2026 có HH chung: khoản xưởng hỗ trợ khách, khách không trả nhưng hóa đơn đã gồm khoản này. Công nợ khách đang tính dư đúng số đó, chờ kế toán chọn cách xử lý.",
+  ],
   SUSPECT_DUPLICATE_RECEIPT: [
     "Nghi thu trùng",
     "Có khoản thu nhập tay và khoản cấn trừ ngân hàng cùng số tiền. Cần kế toán xác nhận.",

@@ -1,4 +1,4 @@
-/** Mã trong `dataWarnings`: 8 mã lưu khi chiếu phiếu, 2 mã cuối tính lúc đọc. */
+/** Mã trong `dataWarnings`: 9 mã lưu khi chiếu phiếu, 2 mã cuối tính lúc đọc. */
 export const GARAGE_CASE_WARNING_CODES = [
   "NO_DETAIL",
   "HEADER_STALE",
@@ -8,6 +8,7 @@ export const GARAGE_CASE_WARNING_CODES = [
   "COST_MISSING",
   "COMMISSION_DUPLICATE",
   "COMMISSION_LEDGER_MISMATCH",
+  "SUPPORT_PENDING",
   "SUSPECT_DUPLICATE_RECEIPT",
   "SUSPECT_PAYMENT_EQUALS_RECEIVABLE",
 ] as const;

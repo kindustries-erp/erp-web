@@ -9,6 +9,7 @@ import {
   isManualSettlementNode,
 } from "../../utils/traceability.visual";
 import { copyText } from "../../utils/traceability.copy";
+import { canUnlinkTraceNode } from "../../utils/traceability.access";
 import {
   formatTraceAmount,
   formatTraceDate,
@@ -51,11 +52,7 @@ export const V2TraceNode = React.memo(
       !isJournal &&
       (!isManual || allowEdit);
     const canUnlink =
-      allowEdit &&
-      !node.isCurrent &&
-      !node.restricted &&
-      node.depth === 1 &&
-      Boolean(actions.onUnlinkNode);
+      canUnlinkTraceNode(node, allowEdit) && Boolean(actions.onUnlinkNode);
 
     const handleOpen = (event: React.MouseEvent) => {
       event.stopPropagation();

@@ -23,4 +23,11 @@ describe("V2DateTimePicker.helper", () => {
     expect(minutesBefore(30, now)).toBe("2026-11-24T09:30");
     expect(minutesBefore(0, now)).toBe("2026-11-24T10:00");
   });
+
+  it("định dạng theo múi giờ cấu hình khi truyền timeZone", () => {
+    const utc = new Date("2026-12-01T16:30:00.000Z");
+    expect(toLocalDateTime(utc, "Asia/Ho_Chi_Minh")).toBe("2026-12-01T23:30");
+    expect(toLocalDateTime(utc, "Asia/Tokyo")).toBe("2026-12-02T01:30");
+    expect(minutesBefore(30, utc, "Asia/Tokyo")).toBe("2026-12-02T01:00");
+  });
 });

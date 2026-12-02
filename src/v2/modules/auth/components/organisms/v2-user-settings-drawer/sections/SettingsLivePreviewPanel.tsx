@@ -1,6 +1,7 @@
 import {
   DrawerSection,
   V2Badge,
+  V2Button,
   V2Icon,
   V2Loading,
   V2LoadingSize,
@@ -8,19 +9,26 @@ import {
   V2Text,
   type V2LoadingVariantType,
 } from "@/v2/shared/components";
-import { LayoutDashboard } from "@/v2/shared/components/atoms/v2-icon/icons";
+import {
+  Clock,
+  LayoutDashboard,
+} from "@/v2/shared/components/atoms/v2-icon/icons";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { formatV2FooterDateTime } from "@/v2/shared/utils/v2TimezoneHelper";
 
 interface SettingsLivePreviewPanelProps {
   loadingVariant: V2LoadingVariantType;
   topProgressBarEnabled: boolean;
+  timezone: string;
 }
 
 export function SettingsLivePreviewPanel({
   loadingVariant,
   topProgressBarEnabled,
+  timezone,
 }: SettingsLivePreviewPanelProps) {
-  const { t } = useV2Translation();
+  const { t, locale } = useV2Translation();
+  const dateTimePreview = formatV2FooterDateTime(new Date(), locale, timezone);
 
   return (
     <DrawerSection
@@ -76,6 +84,17 @@ export function SettingsLivePreviewPanel({
                 )}
               </V2Text>
             </div>
+            <div className="flex items-center gap-2 pt-2">
+              <V2Button type="button" size="xs" variant="default">
+                {t("v2.userSettings.themeColors.previewPrimary", "Nút Primary")}
+              </V2Button>
+              <V2Button type="button" size="xs" variant="secondary">
+                {t(
+                  "v2.userSettings.themeColors.previewSecondary",
+                  "Nút Secondary",
+                )}
+              </V2Button>
+            </div>
           </div>
         </div>
 
@@ -99,6 +118,37 @@ export function SettingsLivePreviewPanel({
                   "Thanh tiến trình đang tắt",
                 )}
           </V2Badge>
+        </div>
+
+        <div
+          data-testid="settings-timezone-live-preview"
+          className="rounded-xl border border-border bg-muted/20 p-4 space-y-1.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <V2Icon icon={Clock} size={14} className="text-primary" />
+              <V2Text variant="section-title" color="muted">
+                {t(
+                  "v2.userSettings.preview.timezoneTitle",
+                  "Đồng hồ thanh trạng thái",
+                )}
+              </V2Text>
+            </div>
+            <V2Badge variant="secondary" className="font-mono">
+              {dateTimePreview.offsetLabel}
+            </V2Badge>
+          </div>
+          <V2Text variant="body-sm" className="font-medium tabular-nums">
+            {dateTimePreview.dateText} • {dateTimePreview.timeText}
+          </V2Text>
+          <V2Text variant="caption" color="muted" className="font-mono">
+            {dateTimePreview.isSystem
+              ? t("v2.userSettings.preview.timezoneSystem", {
+                  defaultValue: "Theo hệ thống ({{tz}})",
+                  tz: dateTimePreview.effectiveTimezone,
+                })
+              : dateTimePreview.effectiveTimezone}
+          </V2Text>
         </div>
       </V2Stack>
     </DrawerSection>

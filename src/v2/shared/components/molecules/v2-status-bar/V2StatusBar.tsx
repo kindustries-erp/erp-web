@@ -23,6 +23,7 @@ export const V2StatusBar: React.FC<V2StatusBarProps> = ({
   showEnvIndicator = true,
   openTabCount,
   showUtilities = true,
+  timezone,
   className,
   ...props
 }) => {
@@ -113,7 +114,12 @@ export const V2StatusBar: React.FC<V2StatusBarProps> = ({
 
         {statusActions}
 
-        {showUtilities && <V2StatusBarUtilities openTabCount={openTabCount} />}
+        {showUtilities && (
+          <V2StatusBarUtilities
+            openTabCount={openTabCount}
+            timezone={timezone}
+          />
+        )}
       </div>
     </footer>
   );

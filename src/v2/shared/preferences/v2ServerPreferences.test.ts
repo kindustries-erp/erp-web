@@ -39,6 +39,8 @@ describe("loadV2ServerPreferences", () => {
 
     await loadV2ServerPreferences();
 
+    expect(v2HttpClient.get).toHaveBeenCalledTimes(1);
+    expect(v2HttpClient.get).toHaveBeenCalledWith("/api/v2/table-preferences");
     expect(useV2UiSettingsStore.getState().fontSize).toBe(V2FontSizePreset.LG);
     expect(useV2UiSettingsStore.getState().loadingVariant).toBe(
       V2LoadingVariant.ORBIT,

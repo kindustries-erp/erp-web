@@ -12,6 +12,8 @@ export interface V2ExportFilterSummaryRow {
 export interface V2ExportConditionSectionProps {
   exportMode: V2ExportMode;
   onExportModeChange: (mode: V2ExportMode) => void;
+  /** Ẩn lựa chọn chế độ khi file chỉ xuất theo kỳ. Mặc định hiện. */
+  showModeSelector?: boolean;
 
   periodType: V2ExportPeriodType;
   onPeriodTypeChange: (type: V2ExportPeriodType) => void;

@@ -448,7 +448,9 @@ bun run lint:check
 - Sao kê / Sổ quỹ (`V2BankNetOffSelectionModal`, hook `useV2BankNetOffPicker`, helper `bankNetOff.helper.ts`, cột `bankNetOff.columns.tsx`): chọn nhiều dòng, số tiền cấn trừ từng dòng kẹp trong phần còn lại, xác nhận một lần → `onSelect([{id, amount}])`. Đổi nguồn Sao kê/Sổ quỹ (`sourceType` BANK/CASH) giữ lựa chọn; nút "Gợi ý khớp" lấy `POST /api/v1/erp-invoices/smart-net-off-suggestions` (`useV2NetOffSuggestions`) và chỉ hiện các gợi ý, kèm nhãn mức khớp. Phân trang/tìm kiếm dùng bảng server của V2 (không có thanh riêng).
 - Chưa có: giao dịch ngoài sổ (nhập tay, danh mục), panel phải/công nợ của drawer, Garage.
 - API chỉ đọc: `api/linkSources/` (`purchaseOrderLinkApi`, `salesOrderLinkApi`) qua `v2HttpClient`.
-- Chưa có: Garage, giao dịch ngoài sổ. Drawer hóa đơn V1 vẫn dùng modal V1 cho đến khi nối (Task 3.1).
+- Chưa có: giao dịch ngoài sổ. Drawer hóa đơn V1 vẫn dùng modal V1 cho đến khi nối (Task 3.1).
+- **Chọn hóa đơn** (garage đợt 2, 2026-12-02): `V2InvoiceSelectionModal` (bảng hóa đơn V2 mới nhất trước, hóa đơn đã gắn (`existingInvoiceIds`) đánh dấu và không chọn lại được, chọn một hóa đơn) + `api/linkSources/invoiceLinkApi.ts` (`GET api/v2/invoices`). Xuất qua barrel `finance-invoice/index.ts`; phiếu dịch vụ garage dùng qua `v2/app/composition/GarageCaseInvoicePicker.tsx`, không import thẳng.
+- **Drawer theo id** `drawers/InvoiceDetailDrawerById.tsx`: tải chi tiết theo `invoiceId`, tab Tài liệu có PDF đính kèm; module khác mở qua tầng `v2/app/composition/` (ví dụ `GarageCaseSourceDocumentViewer.tsx`).
 
 ### 7.2. Dữ liệu và API
 - Client: `api/financeInvoiceV2Api.ts` qua `v2HttpClient`. List và column-options gọi `/api/v2/invoices` (và `/api/v2/invoices/column-options`); các endpoint còn lại vẫn `/api/v1/erp-invoices`. Module V2 **không import code V1** (kiểm tra bằng grep `from "@/modules` trong `src/v2/modules/finance-invoice`).

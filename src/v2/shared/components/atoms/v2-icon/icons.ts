@@ -51,6 +51,7 @@ export {
   Check,
   Copy,
   Plus,
+  Minus,
   Edit,
   Trash,
   ClipboardList,

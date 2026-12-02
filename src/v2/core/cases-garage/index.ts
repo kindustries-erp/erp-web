@@ -16,6 +16,7 @@ export * from "./components/garage-case-status-badge";
 export * from "./components/garage-case-drawer";
 export * from "./components/garage-case-quote";
 export * from "./components/garage-case-financials";
+export * from "./components/garage-case-vouchers";
 export * from "./components/garage-case-customer";
 export * from "./components/garage-case-history";
 export * from "./components/garage-case-side-panel";

@@ -85,11 +85,15 @@ const GarageCasesV2Page = lazy(() =>
     import("@/v2/modules/cases-garage"),
     import("@/v2/modules/garage-workflow"),
     import("@/v2/app/composition/GarageQuoteCompanyLetterhead"),
-  ]).then(([cases, workflow, company]) => ({
+    import("@/v2/app/composition/GarageCaseInvoicePicker"),
+    import("@/v2/app/composition/GarageCaseSourceDocumentViewer"),
+  ]).then(([cases, workflow, company, invoicePicker, sourceViewer]) => ({
     default: () => (
       <cases.GarageCasesPage
         WorkflowGuide={workflow.GarageWorkflowDrawer}
         QuoteLetterhead={company.GarageQuoteCompanyLetterhead}
+        InvoicePicker={invoicePicker.GarageCaseInvoicePicker}
+        SourceDocumentViewer={sourceViewer.GarageCaseSourceDocumentViewer}
       />
     ),
   })),

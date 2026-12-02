@@ -62,7 +62,8 @@ export const garageCaseFinancialsLocale: V2ModuleLocale = {
     document: {
       close: "Đóng",
       summaryOnly:
-        "Đây là bản tóm tắt. Màn này chưa mở được chứng từ gốc và PDF.",
+        "Đây là bản tóm tắt. Chứng từ này không có bản gốc để mở (khoản nhập tay, hóa đơn đã xóa hoặc chưa có quyền xem).",
+      openSource: "Mở chứng từ gốc",
       invoiceDeleted: "Hóa đơn này đã bị xóa",
       amount: "Số tiền",
       date: "Ngày",
@@ -149,7 +150,8 @@ export const garageCaseFinancialsLocale: V2ModuleLocale = {
     document: {
       close: "Close",
       summaryOnly:
-        "This is a summary. The original document and PDF cannot be opened here yet.",
+        "This is a summary. There is no original document to open (manual entry, deleted invoice or no permission).",
+      openSource: "Open original document",
       invoiceDeleted: "This invoice has been deleted",
       amount: "Amount",
       date: "Date",

@@ -1,3 +1,4 @@
+export * from "./V2InvoiceSelectionModal";
 export * from "./V2PurchaseOrderSelectionModal";
 export * from "./V2SalesOrderSelectionModal";
 export * from "./V2BankNetOffSelectionModal";

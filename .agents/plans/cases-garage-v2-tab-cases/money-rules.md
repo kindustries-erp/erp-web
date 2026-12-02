@@ -88,7 +88,7 @@ Số đổi so với V2 hiện tại: 189 phiếu chưa hoàn thành hoặc đã
 > - Cơ cấu chi phí có thêm phần `generalCommission`, không rơi vào `unreconciled`.
 > - Đã trả = phiếu chi PAYMENT + HH môi giới, giám định viên đã trả mà không có dòng cấn trừ (phiếu 6.1, 6.2; khoản trả ngoài), tối đa bằng phần hoa hồng còn lại. Chi phí đã sửa đè thì không cộng.
 > - **Chi vượt phần NCC** (D15): phiếu có dòng hoa hồng trên sổ nợ thì đã trả trừ phần tiền chi thường quá phần NCC (`supplierExcessAmount`); không tính vào còn trả, chi dư. `cashBalance` vẫn trừ đủ tiền thực chi; cảnh báo `SUSPECT_PAYMENT_EQUALS_RECEIVABLE` vẫn xét cả khoản này.
-> - Cảnh báo mới (lưu, chỉ phiếu hoàn thành): `COMMISSION_DUPLICATE` (HH chung bằng HH giám định viên hoặc môi giới), `COMMISSION_LEDGER_MISMATCH` (TK 1543 khác GĐV + môi giới; chỉ khi có bút toán).
+> - Cảnh báo mới (lưu, chỉ phiếu hoàn thành): `COMMISSION_DUPLICATE` (HH chung bằng HH giám định viên hoặc môi giới), `COMMISSION_LEDGER_MISMATCH` (TK 1543 khác GĐV + môi giới; chỉ khi có bút toán). Thêm 2026-12-01: `SUPPORT_PENDING` (hoàn thành từ 01/07/2026 có HH chung: xưởng hỗ trợ khách, khách không trả nhưng hóa đơn đã gồm; không đổi số).
 
 #### Cơ cấu chi phí và báo cáo lãi gộp (task 2.2.4)
 

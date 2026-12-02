@@ -121,7 +121,7 @@ Runner: Main Agent. `J` = `bunx jest <spec>`, `V` = `bunx vitest run <test>`, `T
 - [x] **2.2.7** `KINDU-2391` (phát sinh từ 2.2.5) API phiếu cùng khách và thẻ tổng cho tab Khách hàng. Phạm vi "còn thu": phương án A. Kiểm: J.
 - [x] **2.2.8** `KINDU-2412` (phát sinh từ 2.2.7) Công nợ V2: khách = (tài khoản KGara, mã khách); money-rules 2.10. Kiểm: J.
 - [x] **2.2.9** `KINDU-2413` (phát sinh từ 2.2.8) Phải trả công nợ V2 dùng chi phí V2: code, script chạy thử. Kiểm: J, dry-run.
-- [ ] **2.2.10** (phát sinh từ 2.2.9) ⛔ Ghi sổ nợ phải trả trên staging, sau khi code mới đã deploy; xin duyệt.
+- [x] **2.2.10** (phát sinh từ 2.2.9) Ghi sổ nợ phải trả trên staging. Đóng 2026-12-01 ở đợt 2 (KINDU-2616): đã ghi qua bước `ledger` của hoa hồng (4.2.3); dry-run lại cho 0 vụ đổi.
 - [x] **2.2.6** `KINDU-2343` Detail trả `quoteDetail`, 3 cột tiền, field dòng, cảnh báo. Kiểm: J.
 - [x] **2.3.1** `KINDU-2315` (P0) Helper thuần cho field ERP: bỏ override, cập nhật snapshot. Kiểm: J.
 - [x] **2.3.2** `KINDU-2316` (P0) Service ghi config: transaction, mirror một chiều trong `legacy-source/`, luật OJ, thuộc tính, audit, sổ nợ sau commit. Kiểm: J gồm rollback.

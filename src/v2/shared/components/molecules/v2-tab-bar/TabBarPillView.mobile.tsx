@@ -137,7 +137,7 @@ export const TabBarPillViewMobile: React.FC<TabBarPillViewProps> = ({
             role="presentation"
             aria-hidden="true"
             data-tabs-indicator
-            className="pointer-events-none absolute rounded-md bg-surface border border-border dark:border-teal-500/30 shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_6px_rgba(0,0,0,0.4)] will-change-[left,width] transition-all duration-180 ease-out z-0"
+            className="pointer-events-none absolute rounded-md bg-surface dark:bg-surface-hover border border-border dark:border-primary/25 shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_6px_rgba(0,0,0,0.4)] will-change-[left,width] transition-all duration-180 ease-out z-0"
             style={{ width: 0, opacity: 0 }}
           />
           {renderPillItems(V2TabBarVariant.SUB)}

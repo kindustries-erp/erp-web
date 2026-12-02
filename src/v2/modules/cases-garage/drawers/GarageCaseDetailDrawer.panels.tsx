@@ -6,6 +6,7 @@ import {
   type GarageCaseDetail,
   type GarageCaseDocumentRef,
   type GarageCaseDrawerPanels,
+  type GarageInvoicePickerProps,
   type GarageCasePerformanceProps,
 } from "@/v2/core/cases-garage";
 import type { DrawerAuditItem } from "@/v2/shared/components/molecules/v2-drawer-audit-timeline";
@@ -25,6 +26,7 @@ interface PanelsInput {
   onOpenDocument: (document: GarageCaseDocumentRef) => void;
   onSelectCase: (caseId: string, intent: GarageCaseOpenIntent) => void;
   QuoteLetterhead?: React.ComponentType;
+  InvoicePicker?: React.ComponentType<GarageInvoicePickerProps>;
 }
 
 /** Nội dung của từng tab và chế độ xem trong drawer phiếu dịch vụ. */
@@ -37,6 +39,7 @@ export function buildGarageCaseDrawerPanels({
   onOpenDocument,
   onSelectCase,
   QuoteLetterhead,
+  InvoicePicker,
 }: PanelsInput): GarageCaseDrawerPanels {
   return {
     quote: record ? (
@@ -50,6 +53,7 @@ export function buildGarageCaseDrawerPanels({
     financials: (
       <GarageCaseFinancialsPanel
         caseId={caseId}
+        record={record}
         onOpenDocument={onOpenDocument}
       />
     ),
@@ -57,6 +61,7 @@ export function buildGarageCaseDrawerPanels({
       <GarageCaseLinkedDocsPanel
         caseId={caseId}
         onOpenDocument={onOpenDocument}
+        InvoicePicker={InvoicePicker}
       />
     ),
     customer: record ? (

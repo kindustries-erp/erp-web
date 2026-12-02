@@ -4,14 +4,16 @@ import { formatDateTimeParts } from "./v2TableDate";
 
 export interface V2TableDateCellProps {
   date: string | number | Date | null | undefined;
+  timeZone?: string;
   className?: string;
 }
 
 export const V2TableDateCell = React.memo(function V2TableDateCell({
   date,
+  timeZone,
   className,
 }: V2TableDateCellProps) {
-  const parts = formatDateTimeParts(date);
+  const parts = formatDateTimeParts(date, timeZone);
 
   if (!parts) {
     return (

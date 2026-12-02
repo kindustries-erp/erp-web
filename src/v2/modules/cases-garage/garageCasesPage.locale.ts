@@ -12,6 +12,15 @@ export const garageCasesPageLocale: V2ModuleLocale = {
     drawer: {
       loadFailed: "Không tải được phiếu dịch vụ",
       graphFailed: "Không tải được sơ đồ chứng từ liên kết",
+      linkInvoice: {
+        linked: "Đã gắn hóa đơn {{invoiceNo}}",
+        skipped: "Hóa đơn {{invoiceNo}} đã gắn với phiếu từ trước",
+        unlinked: "Đã gỡ hóa đơn khỏi phiếu",
+        failed: "Không gắn hoặc gỡ được hóa đơn",
+        onlyInvoice:
+          "Ở phiếu dịch vụ chỉ gắn được hóa đơn. Khoản thu chi tạo bằng phiếu thu chi ở tab Tài chính.",
+        unsupported: "Chưa hỗ trợ gắn loại chứng từ này vào phiếu dịch vụ",
+      },
       customerFailed: "Không tải được phiếu và công nợ của khách",
       discard: {
         title: "Bỏ thay đổi chưa lưu?",
@@ -37,6 +46,16 @@ export const garageCasesPageLocale: V2ModuleLocale = {
     drawer: {
       loadFailed: "Could not load the service case",
       graphFailed: "Could not load the linked documents graph",
+      linkInvoice: {
+        linked: "Invoice {{invoiceNo}} linked",
+        skipped: "Invoice {{invoiceNo}} was already linked to this case",
+        unlinked: "Invoice removed from the case",
+        failed: "Could not link or remove the invoice",
+        onlyInvoice:
+          "Only invoices can be linked here. Create receipts and payments with a cash voucher on the Financials tab.",
+        unsupported:
+          "Linking this document type to a case is not supported yet",
+      },
       customerFailed: "Could not load the customer's cases and debt",
       discard: {
         title: "Discard unsaved changes?",

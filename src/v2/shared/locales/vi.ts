@@ -470,6 +470,8 @@ export const v2Vi = {
         sectionTitle: "Cỡ chữ toàn ứng dụng",
         description:
           "Điều chỉnh kích thước chữ hiển thị đồng bộ trên toàn bộ giao diện.",
+        decrease: "Giảm cỡ chữ",
+        increase: "Tăng cỡ chữ",
         previewTitle: "Xem trước hiển thị",
         previewHeading: "Tiêu đề mẫu phiếu dịch vụ",
         previewBody:
@@ -496,6 +498,26 @@ export const v2Vi = {
             label: "Rất lớn (15px)",
             desc: "Tăng khả năng đọc tối đa trên toàn ứng dụng",
           },
+          xxl: {
+            label: "Cực lớn (16px)",
+            desc: "Phù hợp màn hình lớn và độ phân giải cao",
+          },
+          xxxl: {
+            label: "Tối đa (17px)",
+            desc: "Cỡ chữ lớn giúp đọc dễ dàng",
+          },
+          "4xl": {
+            label: "Siêu lớn (18px)",
+            desc: "Phóng to rõ nét cho màn hình rộng",
+          },
+          "5xl": {
+            label: "Phóng đại (19px)",
+            desc: "Tăng kích thước hiển thị tối đa",
+          },
+          "6xl": {
+            label: "Cực đại (20px)",
+            desc: "Cỡ chữ lớn nhất (20px) dễ đọc từ xa",
+          },
         },
       },
       loadingState: {
@@ -515,7 +537,49 @@ export const v2Vi = {
         sectionTitle: "Xem trước trực tiếp",
         sidebarSampleTitle: "Menu điều hướng mẫu",
         sidebarSampleItem: "Tiến độ xưởng",
+        timezoneTitle: "Đồng hồ thanh trạng thái",
+        timezoneSystem: "Theo hệ thống ({{tz}})",
       },
+      timezone: {
+        sectionTitle: "Múi giờ hiển thị",
+        description:
+          "Chọn múi giờ theo thiết bị hoặc tự chọn múi giờ riêng cho đồng hồ hệ thống.",
+        systemMode: "Theo hệ thống",
+        customMode: "Chọn múi giờ",
+        detectedLabel: "Múi giờ thiết bị đang dùng:",
+        selectLabel: "Chọn múi giờ",
+        searchPlaceholder: "Tìm múi giờ (vd: Asia/Ho_Chi_Minh)...",
+      },
+      themeColors: {
+        sectionTitle: "Màu sắc giao diện (Light / Dark)",
+        lightMode: "Chế độ Sáng",
+        darkMode: "Chế độ Tối",
+        resetMode: "Mặc định theme",
+        primaryLabel: "Màu chủ đạo (Primary)",
+        secondaryLabel: "Màu phụ (Secondary)",
+        themeDefault: "Mặc định",
+        clear: "Xóa",
+        previewPrimary: "Nút Primary",
+        previewSecondary: "Nút Secondary",
+        presets: {
+          teal: "Xanh ngọc",
+          emerald: "Lục bảo",
+          amber: "Hổ phách",
+          rose: "Hồng đậm",
+          violet: "Tím",
+          slate: "Đen than",
+        },
+      },
+    },
+    statusBar: {
+      openTabsTooltip: "Số tab đang mở",
+      tabsUnit: "tabs",
+      toggleTheme: "Chuyển giao diện Sáng/Tối",
+      switchToLight: "Chuyển sang giao diện Sáng",
+      switchToDark: "Chuyển sang giao diện Tối",
+      toggleLocale: "Đổi ngôn ngữ VI/EN",
+      clockTooltipSystem: "Theo hệ thống: {{tz}} ({{offset}})",
+      clockTooltipCustom: "Múi giờ: {{tz}} ({{offset}})",
     },
   },
 };

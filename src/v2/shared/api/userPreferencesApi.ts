@@ -1,6 +1,7 @@
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import type { V2LoadingVariantType } from "@/v2/shared/components/atoms/v2-loading/V2Loading.type";
 import type { V2FontSizePresetType } from "@/v2/shared/theme/v2FontScaleHelper";
+import type { V2ThemeColorsConfig } from "@/v2/shared/theme/v2ThemeColorHelper";
 
 export const V2_USER_PREFERENCES_V2_PATH = "/api/v2/user-preferences";
 
@@ -9,6 +10,8 @@ export interface V2UiConfigsPayload {
   loadingVariant?: V2LoadingVariantType;
   topProgressBarEnabled?: boolean;
   sidebarCollapsed?: boolean;
+  themeColors?: V2ThemeColorsConfig;
+  timezone?: string;
 }
 
 export interface V2UserPreferencesResponse {
@@ -21,6 +24,8 @@ export interface V2UserPreferencesResponse {
     >
   > & {
     sidebarCollapsed?: boolean;
+    themeColors?: V2ThemeColorsConfig;
+    timezone?: string;
   };
 }
 

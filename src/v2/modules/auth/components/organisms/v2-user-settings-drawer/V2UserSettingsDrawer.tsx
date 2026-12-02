@@ -10,6 +10,8 @@ import { useV2UserSettingsDrawer } from "./hooks/useV2UserSettingsDrawer";
 import { FontSizeSettingsSection } from "./sections/FontSizeSettingsSection";
 import { LoadingStateSettingsSection } from "./sections/LoadingStateSettingsSection";
 import { SettingsLivePreviewPanel } from "./sections/SettingsLivePreviewPanel";
+import { ThemeColorsSettingsSection } from "./sections/ThemeColorsSettingsSection";
+import { TimezoneSettingsSection } from "./sections/TimezoneSettingsSection";
 import type { V2UserSettingsDrawerProps } from "./V2UserSettingsDrawer.type";
 
 export function V2UserSettingsDrawer({
@@ -21,10 +23,15 @@ export function V2UserSettingsDrawer({
     fontSize,
     loadingVariant,
     topProgressBarEnabled,
+    themeColors,
+    timezone,
     previewingTopProgress,
     setFontSize,
     setLoadingVariant,
     setTopProgressBarEnabled,
+    setThemeColor,
+    setTimezone,
+    resetThemeColors,
     resetUiSettings,
     triggerTopProgressPreview,
   } = useV2UserSettingsDrawer();
@@ -36,7 +43,7 @@ export function V2UserSettingsDrawer({
       mode="edit"
       confirmOnClose={false}
       layout={V2DrawerLayout.TWO_COLUMNS}
-      size="md"
+      size="lg"
       icon={
         <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
           <V2Icon icon={Settings} size={16} />
@@ -66,6 +73,17 @@ export function V2UserSettingsDrawer({
             onChangeFontSize={setFontSize}
           />
 
+          <ThemeColorsSettingsSection
+            themeColors={themeColors}
+            onChangeThemeColor={setThemeColor}
+            onResetThemeColors={resetThemeColors}
+          />
+
+          <TimezoneSettingsSection
+            timezone={timezone}
+            onChangeTimezone={setTimezone}
+          />
+
           <LoadingStateSettingsSection
             loadingVariant={loadingVariant}
             topProgressBarEnabled={topProgressBarEnabled}
@@ -80,6 +98,7 @@ export function V2UserSettingsDrawer({
         <SettingsLivePreviewPanel
           loadingVariant={loadingVariant}
           topProgressBarEnabled={topProgressBarEnabled}
+          timezone={timezone}
         />
       }
     />

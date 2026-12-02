@@ -20,12 +20,12 @@ describe("v2TablePreferencePath", () => {
     );
   });
 
-  it("keeps other tables on the v1 endpoint", () => {
+  it("routes all tables to the v2 endpoint", () => {
     expect(v2TablePreferencePath("erp-customers-table")).toBe(
-      "/api/v1/app/table-preferences/erp-customers-table",
+      "/api/v2/table-preferences/erp-customers-table",
     );
     expect(v2TablePreferencePath("erp-garage-goods-receipts-table")).toBe(
-      "/api/v1/app/table-preferences/erp-garage-goods-receipts-table",
+      "/api/v2/table-preferences/erp-garage-goods-receipts-table",
     );
   });
 
@@ -37,16 +37,17 @@ describe("v2TablePreferencePath", () => {
 });
 
 describe("isV2TablePreferenceId", () => {
-  it("matches only the configured prefix", () => {
+  it("returns true for all tableIds on v2", () => {
     expect(isV2TablePreferenceId("procurement-orders-garage-table")).toBe(true);
     expect(isV2TablePreferenceId("erp-garage-procurement-orders-table")).toBe(
-      false,
+      true,
     );
   });
 });
 
 describe("v2TablePreferenceListPath", () => {
-  it("builds the list url with an encoded prefix", () => {
+  it("builds the list url with optional prefix", () => {
+    expect(v2TablePreferenceListPath()).toBe("/api/v2/table-preferences");
     expect(v2TablePreferenceListPath("procurement-")).toBe(
       "/api/v2/table-preferences?tableIdPrefix=procurement-",
     );

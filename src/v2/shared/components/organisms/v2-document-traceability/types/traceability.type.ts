@@ -49,6 +49,8 @@ export interface TraceabilityNode {
   partnerName?: string | null;
   hasPermission: boolean;
   restricted: boolean;
+  /** Không gỡ được ở màn hình đang xem (ví dụ phải gỡ ở chứng từ nguồn); vẫn mở xem được. */
+  unlinkLocked?: boolean;
   requiredResource: string;
   sourceChannel?: string;
   metadata?: Record<string, unknown>;

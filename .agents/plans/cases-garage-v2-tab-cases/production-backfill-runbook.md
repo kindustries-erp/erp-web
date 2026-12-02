@@ -63,12 +63,12 @@ Mỗi bước có ⛔: chạy dry-run, báo anh số, anh duyệt, rồi chạy 
 4. ⛔ **Deploy code mới:** `../.agents/scripts/sync-branch.sh erp-greenway-production --push` (từ `erp-api` và `erp-web`, sau khi `erp-master` đã xanh). Chờ CI xanh, kiểm container chạy đúng commit (staging mất khoảng 1 phút sau khi job báo xong).
 5. ⛔ **Đồng bộ lại chi tiết** phiếu `HEADER_STALE`, `NO_DETAIL` còn tồn tại trên KGara. Lưu giá trị trước khi đồng bộ.
 6. ⛔ **Cấn trừ đầu kỳ:** `$S scripts/create-legacy-kgara-opening-receipts.ts <env>` (dry-run). Anh duyệt số, rồi thêm `--apply --expect-cases=<n> --expect-total=<số>`. Chỉ áp cho phiếu phát sinh trước 2026-07-01. Script không ghi nếu có phiếu sẽ bị đổi số đang lưu. Staging: 77 phiếu, 83 dòng, 513.700.433.
-7. **Chụp mốc:** hash mỗi dòng `cases_garage` (bỏ các cột dự kiến đổi), hash bảng `case_lines_garage` và md5 9 bảng của bước `backup`. Chạy `$F <env> verify` lấy mốc (trước chuỗi, staging: cases-garage `MISMATCH 835`/`UNEXPLAINED 20`, đối soát `MISMATCH 59`).
+7. **Chụp mốc:** hash mỗi dòng `cases_garage` (bỏ các cột dự kiến đổi), hash bảng `case_lines_garage` và md5 9 bảng của bước `backup`. Chạy `$F <env> verify` lấy mốc (trước chuỗi, staging: cases-garage `MISMATCH 835`/`UNEXPLAINED 20`, đối soát `MISMATCH 59`). Chụp mốc từng cột bằng `$F <env> source-check --save-baseline=backups/garage-commission/baseline-<db>.json` (chỉ đọc; không ghi đè file đã có).
 8. ⛔ **Đổi nội dung phiếu chi D13:** `$F <env> reclassify` → `--apply --confirm=<db> --expect-vouchers=<n> --expect-amount=<số>`. Giữ `reclassify-old-values-<db>.json` (hoàn tác: `reclassify --restore=<file>`). Staging: 2 phiếu, 24.250.800.
-9. ⛔ **Backfill cases-garage:** `$F <env> cases` (dry-run). Anh duyệt số phiếu đổi, tổng trước/sau từng cột và cảnh báo. Rồi thêm `--apply` (và `--confirm=<db>` nếu script đòi). Ghi trong một transaction `SERIALIZABLE`; lỗi thì rollback toàn bộ. Giữ file `backups/cases-garage-backfill-old-values-*.json`, rồi chạy thử `$F <env> cases-restore --file=<file>` (không `--apply`): mọi dòng phải là `SAFE`. Staging: 755/768 phiếu đổi, 20 phiếu HH chung 30.053.490.
+9. ⛔ **Backfill cases-garage:** `$F <env> cases` (dry-run). Anh duyệt số phiếu đổi, tổng trước/sau từng cột và cảnh báo. Rồi thêm `--apply` (và `--confirm=<db>` nếu script đòi). Ghi trong một transaction `SERIALIZABLE`; lỗi thì rollback toàn bộ. Giữ file `backups/cases-garage-backfill-old-values-*.json`, rồi chạy thử `$F <env> cases-restore --file=<file>` (không `--apply`): mọi dòng phải là `SAFE`. Staging: 755/768 phiếu đổi, 20 phiếu HH chung 30.053.490. **Ngay sau khi ghi, trước bước 10:** `$F <env> source-check --baseline=<file mốc bước 7>` phải in `BASELINE 0` và `SOURCE 0`. `ledger` đồng bộ lại phiếu nên so mốc sau đó sẽ có lệch. Đồng bộ KGara chạy giữa hai lần cũng gây lệch: đối chiếu từng dòng trước khi đi tiếp.
 10. ⛔ **Tự tách hoa hồng (D12):** `$F <env> split` → `--apply --confirm=<db> --expect-inserts=<n> --expect-amount=<số>`. Ghi batch `split-*` (hoàn tác: `revert --batch=<batch>`). Gửi file `danh-sach-kiem-<db>.xlsx` cho kế toán. Staging: 15 khoản, 35.346.370; danh sách 25 dòng.
 11. ⛔ **Dựng lại sổ nợ** (thay cho `resync-garage-payable-costs.ts` của bản trước; gồm cả sửa chiết khấu TK521): `$F <env> ledger` (dry-run, tự kiểm khôi phục trong transaction thử). Đọc `ledger-report.json`: thay đổi từng vụ, đặc biệt mọi dòng `RECEIVABLE` (lỗi #17). Anh duyệt, rồi `--apply --confirm=<db> --expect-cases=<n> --expect-payable=<số>`. Giữ `ledger-old-rows-<db>.json` (hoàn tác: `ledger-restore --file=<file>`). Chạy lại dry-run: 0 vụ đổi. Staging: 63 vụ, phải trả 804.606.625 → 756.105.825, phải thu giữ nguyên.
-12. **Đối chiếu:** `$F <env> verify` phải in `VERIFY PASS` (hoa hồng `VIOLATIONS 0`; cases-garage `MISMATCH 0`/`UNEXPLAINED 0`; đối soát `MISMATCH 0`/`UNEXPLAINED 0`), rồi kiểm mục 4.
+12. **Đối chiếu:** `$F <env> verify` phải in `VERIFY PASS` (hoa hồng `VIOLATIONS 0`; cases-garage `MISMATCH 0`/`UNEXPLAINED 0`; đối soát `MISMATCH 0`/`UNEXPLAINED 0`), rồi `$F <env> source-check` (không `--baseline`) in `SOURCE 0`, và kiểm mục 4.
 13. ⛔ **Khi kế toán gửi file** (lặp lại mỗi đợt): `$F <env> import --file=<xlsx>` → `--apply --confirm=<db> --expect-inserts=<n> --expect-amount=<số>`; rồi bước 11 (cờ mới) và bước 12. Dòng bị từ chối: trả file cho kế toán sửa.
 
 ### Checklist ngày chạy production (Greenway)
@@ -102,10 +102,10 @@ Staging, lần ghi cuối (`--apply` 07:54 UTC): 292/768 phiếu đổi (`quoteD
 - [x] **Diễn tập restore** trên DB tạm bằng dữ liệu staging (2026-11-30, mục 7). Dùng `/usr/lib/postgresql/16/bin/pg_dump` (16.15), không dùng bản mặc định trong `PATH`.
 - [ ] **Phiên bản PostgreSQL của production** chưa kiểm. Khác bản 16 thì chọn lại `pg_dump` và image diễn tập.
 - [x] **Khôi phục sổ nợ phải trả:** bước `ledger-restore` (2026-11-30), diễn tập trên `erp_greenway_test` (4.5.4): khớp md5, từ chối vụ đã đổi sau `ledger`.
-- [ ] **Đưa các phép đối chiếu ở mục 4 vào script trong repo.** Đã có `scripts/check-cases-garage-invariants.ts <env>` (task 4.1.2, chỉ đọc): cột lưu = quy tắc, quy tắc từng dòng (gồm còn thu trống khi chưa hoàn thành), dòng tổng, hai tab, phân loại lệch V1. Chạy sau bước 10; đạt khi `MISMATCH 0`, `UNEXPLAINED 0`. **Còn thiếu:** cột ngoài dự kiến so mốc, field báo giá và ngày so `raw_data`.
+- [x] **Đưa các phép đối chiếu ở mục 4 vào script trong repo** (2026-12-01). Đã có `scripts/check-cases-garage-invariants.ts <env>` (task 4.1.2, chỉ đọc): cột lưu = quy tắc, quy tắc từng dòng (gồm còn thu trống khi chưa hoàn thành), dòng tổng, hai tab, phân loại lệch V1. Chạy sau bước 10; đạt khi `MISMATCH 0`, `UNEXPLAINED 0`. Cột ngoài dự kiến so mốc, field báo giá và ngày so dữ liệu gốc KGara: bước `source-check` (`scripts/check-cases-garage-source.ts`, task 4.6.1, API `39976ca9`). Staging chỉ đọc: `SOURCE 0` (768 phiếu, 5.574 dòng; 5.374 dòng khớp được dòng gốc, 200 dòng còn lại trống đúng). So mốc mới thử bằng mốc chụp ngay trước đó (`BASELINE 0`) và mốc sửa giả (bắt đủ 2 chỗ), **chưa thử quanh một lần backfill thật**.
 - [x] **Diễn tập chuỗi hoa hồng** (bước 8–13 và mọi hoàn tác) trên bản sao staging ở `erp_greenway_test` (2026-11-30) và chạy thật trên staging (2026-12-01): `VERIFY PASS`.
 - [ ] **Diễn tập cả chuỗi mục 3** trên bản sao dữ liệu production (DB tạm, không phải DB production). ⛔ Cần anh duyệt đọc dump production.
-- [ ] **Danh sách phiếu chi D13** của production: kế toán xác nhận.
+- [ ] **Danh sách phiếu chi D13** của production: kế toán xác nhận (tờ hỏi: `../garage-kgara-commission/cau-hoi-ke-toan.md`, mục 1).
 - [ ] **Chia lại tiền thu khách/bảo hiểm** (lỗi #10, #17): anh chốt có chấp nhận khi chạy `ledger` không.
 
 ## 6. Khôi phục
@@ -156,5 +156,5 @@ Chưa thử: file bản cũ với `--apply`, `--confirm` của DB production, d�
 | `split` | 15 khoản 35.346.370, batch `split-2026-11-30T17-00-01-675Z`; danh sách kiểm 25 dòng |
 | `ledger` | 63 vụ; phải trả 804.606.625 → 756.105.825; phải thu giữ 742.698.650; 5 vụ chia lại tiền thu (lỗi #17); lần hai 0 |
 | `verify` | `VERIFY PASS` |
-| `import` | chờ file kế toán |
+| `import` | không nạp trên staging; kế toán điền file sinh từ production (task 4.2.4). Đã thử trên `erp_greenway_test` (4.5.4) |
 
