@@ -1,4 +1,4 @@
-// E2E Import nhân viên từ Excel (/employees-management): nút Import Excel → drawer → chọn file → xem trước → xác nhận → thấy trong bảng.
+// E2E Import nhân viên từ Excel (/employees-management): menu "Thêm nhân viên" → Import Excel → drawer → chọn file → xem trước → xác nhận → thấy trong bảng.
 // Biến môi trường (xem erp-e2e-playwright/SKILL.md): E2E_PASSWORD bắt buộc; E2E_API_URL/E2E_WEB_URL khi erp-api/.env không có PORT.
 // E2E_TAO_EMAIL (mặc định ai-test-tao@example.com) cần quyền employees:read/create/update/delete.
 // File import do script tự sinh (dữ liệu giả), mã `E2EI<tag>-n`; cuối bài xóa mềm. KHÔNG chạy trên DB production.
@@ -65,9 +65,10 @@ async function api(method, path) {
   });
   return { status: r.status, data: await r.json().catch(() => ({})) };
 }
+// Mã nhân viên do hệ thống cấp (cột mã trong file bị bỏ qua): tìm theo TAG có trong họ tên
 const findImported = async () =>
-  (await api("GET", `/api/v2/employees?page=1&pageSize=10&search=${PREFIX}`))
-    .data.items ?? [];
+  (await api("GET", `/api/v2/employees?page=1&pageSize=20&search=${TAG}`)).data
+    .items ?? [];
 
 const browser = await chromium.launch({
   executablePath: CHROME,
@@ -93,6 +94,11 @@ async function step(name, fn) {
     await shot(`fail-${name.replace(/\W+/g, "-")}`).catch(() => {});
   }
 }
+/** Import Excel nằm trong menu của nút chia đôi "Thêm nhân viên" */
+const openImport = async () => {
+  await page.getByRole("button", { name: "Thao tác khác" }).first().click();
+  await page.getByText("Import Excel", { exact: true }).click();
+};
 const dialog = () =>
   page.getByRole("dialog").filter({ hasText: "Import nhân viên từ Excel" });
 
@@ -122,9 +128,7 @@ try {
       waitUntil: "domcontentloaded",
     });
     await page.locator("table").first().waitFor({ timeout: 20000 });
-    await page
-      .getByRole("button", { name: "Import Excel", exact: true })
-      .click();
+    await openImport();
     await dialog().waitFor({ timeout: 10000 });
     check(
       "A1 drawer mở, nút xác nhận đang khóa",
@@ -169,7 +173,7 @@ try {
       [
         [
           `${PREFIX}-8`,
-          "E2E Trùng 1",
+          `E2E Trùng 1 ${TAG}`,
           DUP_CCCD,
           "01/01/1990",
           "ĐT",
@@ -178,7 +182,7 @@ try {
         ],
         [
           `${PREFIX}-9`,
-          "E2E Trùng 2",
+          `E2E Trùng 2 ${TAG}`,
           DUP_CCCD,
           "01/01/1991",
           "ĐT",
@@ -230,8 +234,8 @@ try {
       "Import 2 nhân viên (tạo mới 2, cập nhật 0)?",
     );
     check("B6 ghi kèm bản sửa 200", res.status() === 200);
-    const created = (await findImported()).filter(
-      (e) => e.employeeCode.endsWith("-8") || e.employeeCode.endsWith("-9"),
+    const created = (await findImported()).filter((e) =>
+      e.fullName.startsWith("E2E Trùng"),
     );
     check(
       "B7 tạo đủ 2 người, người thứ 2 mang CCCD đã sửa",
@@ -244,9 +248,7 @@ try {
   await step(
     "C. Nhóm cảnh báo: bỏ qua một người rồi import phần còn lại",
     async () => {
-      await page
-        .getByRole("button", { name: "Import Excel", exact: true })
-        .click();
+      await openImport();
       await dialog().waitFor({ timeout: 10000 });
       const good = writeImportFile(
         [
@@ -299,23 +301,21 @@ try {
       const all = await findImported();
       check(
         "C4 chỉ thêm người A, người B bị bỏ qua",
-        all.some((e) => e.employeeCode === `${PREFIX}-1`) &&
-          !all.some((e) => e.employeeCode === `${PREFIX}-2`),
+        all.some((e) => e.fullName === NAME_A) &&
+          !all.some((e) => e.fullName === `E2E Import B ${TAG}`),
       );
-      await page.getByPlaceholder(/tìm/i).first().fill(PREFIX);
+      await page.getByPlaceholder(/tìm/i).first().fill(String(TAG));
       await page.getByText(NAME_A).first().waitFor({ timeout: 15000 });
       check("C5 bảng hiện nhân viên vừa import", true);
     },
   );
 
   await step("D. Chọn nhiều rồi bỏ qua nhiều (không ghi)", async () => {
-    await page
-      .getByRole("button", { name: "Import Excel", exact: true })
-      .click();
+    await openImport();
     await dialog().waitFor({ timeout: 10000 });
     const row = (n, cccd) => [
       `${PREFIX}-${n}`,
-      `E2E Bulk ${n}`,
+      `E2E Bulk ${n} ${TAG}`,
       cccd,
       "01/01/1990",
       "ĐT",
@@ -373,7 +373,7 @@ try {
     );
     check(
       "D4 chưa ghi dữ liệu (chỉ dryRun)",
-      !(await findImported()).some((e) => /-2[0-4]$/.test(e.employeeCode)),
+      !(await findImported()).some((e) => e.fullName.startsWith("E2E Bulk")),
     );
     await page.keyboard.press("Escape");
   });
@@ -386,5 +386,5 @@ const failed = results.filter((r) => !r.pass);
 console.log(
   `\nE2E employees-import: ${results.length - failed.length}/${results.length} PASS`,
 );
-console.log(`Dữ liệu test: nhân viên ${PREFIX}-* đã xóa mềm`);
+console.log(`Dữ liệu test: nhân viên có ${TAG} trong tên đã xóa mềm`);
 process.exitCode = failed.length ? 1 : 0;

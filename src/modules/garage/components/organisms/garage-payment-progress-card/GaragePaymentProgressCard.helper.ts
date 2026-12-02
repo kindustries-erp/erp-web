@@ -1,5 +1,6 @@
 import type { GarageTrendItem } from "../../../api/garageDashboardApi";
 import type { PaymentProgressTotals } from "./GaragePaymentProgressCard.type";
+import { payableTotalOf } from "../../../utils/garageTrendPayable";
 
 export function getBadgeVariant(rate: number, isReceiptTab: boolean = true) {
   if (rate >= 100) {
@@ -36,7 +37,7 @@ export const trendExtractors = {
   receivableWithInvoice: (item: GarageTrendItem) =>
     item.receivableWithInvoice || 0,
   receivableNoInvoice: (item: GarageTrendItem) => item.receivableNoInvoice || 0,
-  cost: (item: GarageTrendItem) => item.cost || 0,
+  cost: (item: GarageTrendItem) => payableTotalOf(item),
   paidCost: (item: GarageTrendItem) => item.paidCost || 0,
   payableCost: (item: GarageTrendItem) => item.payableCost || 0,
   payableCostWithInvoice: (item: GarageTrendItem) =>
@@ -66,7 +67,7 @@ export function calculateTotals(
         acc.excludedDebtAmount + (item.excludedDebtAmount || 0),
       excludedDebtCaseCount:
         acc.excludedDebtCaseCount + (item.excludedDebtCaseCount || 0),
-      cost: acc.cost + (item.cost || 0),
+      cost: acc.cost + payableTotalOf(item),
       paidCost: acc.paidCost + (item.paidCost || 0),
       payableCost: acc.payableCost + (item.payableCost || 0),
       payableCostWithInvoice:

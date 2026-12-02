@@ -1,6 +1,7 @@
 import React from "react";
 import { Wrench, Building2, ExternalLink, HelpCircle } from "lucide-react";
 import type { GarageTrendItem } from "@/modules/garage/api/garageDashboardApi";
+import { payableTotalOf } from "@/modules/garage/utils/garageTrendPayable";
 import type {
   MonthClassificationRow,
   MonthDebtType,
@@ -19,9 +20,18 @@ export function buildMonthClassificationRows(
     key: keyof GarageTrendItem,
     payableKey: keyof GarageTrendItem,
   ) => value(key, payableKey);
+  /** Tổng phải trả theo phân loại (cùng số thẻ công nợ); API cũ chưa có thì lùi về chi phí. */
+  const payableBilled = (
+    key: keyof GarageTrendItem,
+    totalKey: keyof GarageTrendItem,
+    costKey: keyof GarageTrendItem,
+  ) =>
+    isReceivable
+      ? Number(item[key] ?? 0)
+      : Number(item[totalKey] ?? item[costKey] ?? 0);
   const total = isReceivable
     ? Number(item.tienCoThue ?? 0)
-    : Number(item.cost ?? 0);
+    : payableTotalOf(item);
 
   const definitions = [
     {
@@ -31,7 +41,11 @@ export function buildMonthClassificationRows(
       icon: (
         <Wrench className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
       ),
-      billed: billed("billedSuaChuaChung", "costSuaChuaChung"),
+      billed: payableBilled(
+        "billedSuaChuaChung",
+        "payableTotalSuaChuaChung",
+        "costSuaChuaChung",
+      ),
       paid: billed("paidSuaChuaChung", "paidCostSuaChuaChung"),
       rate: billed("rateSuaChuaChung", "costRateSuaChuaChung"),
       caseCount: Number(item.caseCountSuaChuaChung ?? 0),
@@ -51,7 +65,11 @@ export function buildMonthClassificationRows(
       icon: (
         <Building2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
       ),
-      billed: billed("billedKyGuiNoiBo", "costKyGuiNoiBo"),
+      billed: payableBilled(
+        "billedKyGuiNoiBo",
+        "payableTotalKyGuiNoiBo",
+        "costKyGuiNoiBo",
+      ),
       paid: billed("paidKyGuiNoiBo", "paidCostKyGuiNoiBo"),
       rate: billed("rateKyGuiNoiBo", "costRateKyGuiNoiBo"),
       caseCount: Number(item.caseCountKyGuiNoiBo ?? 0),
@@ -71,7 +89,7 @@ export function buildMonthClassificationRows(
       icon: (
         <ExternalLink className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
       ),
-      billed: billed("billedOj", "costOj"),
+      billed: payableBilled("billedOj", "payableTotalOj", "costOj"),
       paid: billed("paidOj", "paidCostOj"),
       rate: billed("rateOj", "costRateOj"),
       caseCount: Number(item.caseCountOj ?? 0),
@@ -83,7 +101,7 @@ export function buildMonthClassificationRows(
       name: "Khác / Chưa phân loại",
       subLabel: "Chưa gắn mã phân loại",
       icon: <HelpCircle className="w-3.5 h-3.5 text-slate-500" />,
-      billed: billed("billedOther", "costOther"),
+      billed: payableBilled("billedOther", "payableTotalOther", "costOther"),
       paid: billed("paidOther", "paidCostOther"),
       rate: billed("rateOther", "costRateOther"),
       caseCount: Number(item.caseCountOther ?? 0),

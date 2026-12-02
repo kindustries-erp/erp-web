@@ -384,3 +384,4 @@ Resource RBAC: `garage`
 ## Thẻ công nợ garage V1 (`GarageDebtsKpiGrid`) (2026-12)
 
 - Thẻ Phải thu / Phải trả hiện dòng ghi chú (`bottomNode`) "Thu dư X (n phiếu)" / "Trả dư X (n phiếu)" khi `summary.overCollectedCount` / `overPaidCount` > 0 (key `garage:debts.overCollectedNote`, `overPaidNote`). Số còn thu, còn trả cộng theo từng phiếu, không bù phần dư giữa các phiếu.
+- Bảng/thanh tiến độ phải trả và drawer tháng (`DebtCostPayableKpiCard`, `MonthCostPayableKpiCard`, `buildMonthClassificationRows`, `calculateDebtMetrics`) lấy tổng phải trả qua `utils/garageTrendPayable.ts` (`payableTotalOf`, `payableTotalByInvoice`): đọc `payableTotal*` của `/stats`, API cũ chưa có thì lùi về `cost*`. Không dùng `cost` làm tổng phải trả (nó gồm HH chung, chỉ cho lãi gộp).
