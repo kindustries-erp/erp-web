@@ -5,6 +5,7 @@ import {
   type ColumnSizingState,
 } from "@tanstack/react-table";
 import axiosInstance from "@/core/api/axiosInstance";
+import { ErpApiEndpoint } from "@/shared/constants/apiEndpoints";
 
 export interface TableViewPreset {
   key: string;
@@ -57,7 +58,7 @@ function debouncedSyncToBackend(tableId: string, pref: TablePreference) {
       await Promise.all(
         Object.entries(toSend).map(([id, entry]) =>
           axiosInstance.patch(
-            `/api/v2/table-preferences/${encodeURIComponent(id)}`,
+            `${ErpApiEndpoint.TABLE_PREFERENCES_V2}/${encodeURIComponent(id)}`,
             {
               columns: {
                 order: entry.columnOrder,

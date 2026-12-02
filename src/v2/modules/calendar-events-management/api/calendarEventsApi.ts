@@ -6,7 +6,7 @@ import type {
   UpdateCalendarEventInput,
 } from "../types/calendarEvent.type";
 
-const BASE = "/api/v2/calendar-events";
+const BASE = "/api/v2/calendar-events-management";
 
 interface ListResponse {
   items: CalendarEventItem[];

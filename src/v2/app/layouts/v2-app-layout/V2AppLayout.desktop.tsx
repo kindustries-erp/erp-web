@@ -6,7 +6,7 @@ import {
   V2EnvStamp,
   resolveV2BreadcrumbsFromSections,
 } from "@/v2/shared/components";
-import { CalendarPopoverWidget } from "@/v2/modules/calendar-events";
+import { CalendarPopoverWidget } from "@/v2/modules/calendar-events-management";
 import { useV2PermissionChecker } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import {

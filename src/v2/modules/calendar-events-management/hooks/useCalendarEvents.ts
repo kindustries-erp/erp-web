@@ -11,9 +11,9 @@ import type {
 } from "../types/calendarEvent.type";
 
 export const calendarEventsKeys = {
-  all: ["v2", "calendar-events"] as const,
+  all: ["v2", "calendar-events-management"] as const,
   month: (from: string, to: string) =>
-    ["v2", "calendar-events", "month", from, to] as const,
+    ["v2", "calendar-events-management", "month", from, to] as const,
 };
 
 export function useCalendarEventsQuery(

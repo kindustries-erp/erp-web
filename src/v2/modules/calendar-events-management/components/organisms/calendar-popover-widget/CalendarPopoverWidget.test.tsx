@@ -18,7 +18,7 @@ const apiMock = vi.hoisted(() => ({
 }));
 
 const ownerFilesMock = vi.hoisted(() => ({
-  basePath: "/api/v2/calendar-events/evt-new/attachments",
+  basePath: "/api/v2/calendar-events-management/evt-new/attachments",
   list: vi.fn().mockResolvedValue({ items: [], policy: null, categories: [] }),
   upload: vi.fn().mockResolvedValue([]),
   remove: vi.fn().mockResolvedValue(undefined),
@@ -30,7 +30,7 @@ const ownerFilesMock = vi.hoisted(() => ({
 vi.mock("../../../api/calendarEventsApi", () => ({
   calendarEventsApi: apiMock,
   getCalendarEventAttachmentsBasePath: (id: string) =>
-    `/api/v2/calendar-events/${id}/attachments`,
+    `/api/v2/calendar-events-management/${id}/attachments`,
 }));
 
 vi.mock("@/v2/shared/files", async (importOriginal) => {
