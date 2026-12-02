@@ -9,6 +9,8 @@ let pending: Record<string, V2TablePreferenceEntry> = {};
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 /** Toàn bộ bảng V2 hiện đi qua API v2 */
+// Giữ tham số để không đổi chữ ký hàm nơi gọi.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export const isV2TablePreferenceId = (_tableId: string) => true;
 
 export const v2TablePreferencePath = (tableId: string) =>

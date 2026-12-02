@@ -35,6 +35,8 @@ export async function getUserPreferencesApi(): Promise<UserPreferencesData> {
 export async function updateUserPreferencesApi(
   payload: Partial<UserPreferencesData>,
 ): Promise<UserPreferencesData> {
+  // Bảng V2 lưu cấu hình qua API riêng nên bỏ `tableConfigs` khỏi payload.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { tableConfigs: _ignoredTableConfigs, ...v2Payload } = payload;
   const res = await axiosInstance.patch<{
     message: string;
