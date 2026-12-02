@@ -3,6 +3,7 @@ import { money } from "@/shared/utils/format";
 import { Tooltip } from "@/core/components/ui/Tooltip";
 import { cn } from "@/shared/utils";
 import type { GarageTrendItem } from "@/modules/garage/api/garageDashboardApi";
+import { payableTotalOf } from "../../../../utils/garageTrendPayable";
 
 interface PaymentTotalCostCellProps {
   item: GarageTrendItem;
@@ -13,7 +14,7 @@ export const PaymentTotalCostCell: React.FC<PaymentTotalCostCellProps> = ({
   item,
   hideTooltip = false,
 }) => {
-  const total = item.cost || 0;
+  const total = payableTotalOf(item);
   const paid = item.paidCost || 0;
   const bal = item.payableCost || 0;
   if (total <= 0) {

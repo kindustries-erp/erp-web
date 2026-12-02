@@ -13,6 +13,9 @@ export interface V2ProfileEmployee {
   email: string | null;
   phone: string | null;
   department: string | null;
+  /** Nhãn phòng ban theo danh mục (`department` là mã) */
+  departmentLabel?: string | null;
+  jobTitle?: string | null;
   notes: string | null;
   status: string;
   userId: string | null;

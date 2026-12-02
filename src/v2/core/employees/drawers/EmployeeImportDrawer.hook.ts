@@ -1,8 +1,6 @@
 import * as React from "react";
-import { saveBlob } from "@/v2/core/export-jobs";
 import type { V2RejectedFile } from "@/v2/shared/components";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
-import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import type { EmployeeImportPreviewDto } from "../api/dtos/employeeImport.dto";
 import {
   useEmployeeImportCommitMutation,
@@ -11,6 +9,7 @@ import {
 import { useEmployeeBranchOptionsQuery } from "../api/queries/useEmployeeBranchOptionsQuery";
 import { useEmployeeBankOptionsQuery } from "../api/queries/useEmployeeBankOptionsQuery";
 import { useEmployeeCatalogQuery } from "../api/queries/useEmployeeCatalogQuery";
+import { useEmployeeImportTemplate } from "../hooks/useEmployeeImportTemplate";
 import type {
   EmployeeImportDrawerProps,
   EmployeeImportDrawerState,
@@ -23,8 +22,7 @@ import {
 import { useEmployeeImportAutoCheck } from "./useEmployeeImportAutoCheck";
 import { useEmployeeImportEdits } from "./useEmployeeImportEdits";
 
-export const EMPLOYEE_IMPORT_TEMPLATE_NAME = "Mau_import_nhan_vien.xlsx";
-
+export { EMPLOYEE_IMPORT_TEMPLATE_NAME } from "../hooks/useEmployeeImportTemplate";
 export { fillTemplate };
 
 /**
@@ -43,7 +41,7 @@ export function useEmployeeImportDrawer({
   );
   const [tab, setTab] = React.useState<EmployeeImportTab>("issues");
   const [confirmOpen, setConfirmOpen] = React.useState(false);
-  const [downloading, setDownloading] = React.useState(false);
+  const { downloading, downloadTemplate } = useEmployeeImportTemplate(api, t);
   const edits = useEmployeeImportEdits();
   const [rowNames, setRowNames] = React.useState<Record<number, string>>({});
   /** Nhận một kết quả kiểm tra: cập nhật bản xem trước và nhớ tên theo dòng */
@@ -126,24 +124,6 @@ export function useEmployeeImportDrawer({
       edits.markChecked(sent);
     },
   });
-
-  const downloadTemplate = () => {
-    setDownloading(true);
-    api
-      .downloadImportTemplate()
-      .then((blob) => saveBlob(blob, EMPLOYEE_IMPORT_TEMPLATE_NAME))
-      .catch((error: unknown) =>
-        useV2ToastStore.getState().showToast({
-          variant: "destructive",
-          title: t(
-            "v2.employees.import.templateError",
-            "Không tải được file mẫu",
-          ),
-          description: extractV2ApiError(error, ""),
-        }),
-      )
-      .finally(() => setDownloading(false));
-  };
 
   const reset = () => {
     setFile(null);

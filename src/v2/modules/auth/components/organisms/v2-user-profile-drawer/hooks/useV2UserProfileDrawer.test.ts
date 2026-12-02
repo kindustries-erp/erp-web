@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act, waitFor } from "@testing-library/react";
-import { useV2UserProfileDrawer } from "./useV2UserProfileDrawer";
+import { toViewData, useV2UserProfileDrawer } from "./useV2UserProfileDrawer";
 import * as api from "@/v2/modules/auth/api/v2AuthApi";
 
 const mockLoadProfile = vi.fn().mockResolvedValue(undefined);
@@ -90,5 +90,27 @@ describe("useV2UserProfileDrawer", () => {
     });
     expect(result.current.editing).toBe(false);
     expect(mockLoadProfile).toHaveBeenCalled();
+  });
+});
+
+describe("toViewData", () => {
+  it("phòng ban hiện nhãn danh mục, chức vụ lấy chức danh của nhân viên", () => {
+    const view = toViewData({
+      ...sampleProfile,
+      employee: {
+        ...sampleProfile.employee!,
+        department: "BOARD",
+        departmentLabel: "Ban Giám đốc",
+        jobTitle: "Kế toán",
+      },
+    });
+    expect(view.department).toBe("Ban Giám đốc");
+    expect(view.position).toBe("Kế toán");
+  });
+
+  it("API cũ chưa có nhãn thì dùng mã; chưa có chức danh thì hiện gạch", () => {
+    const view = toViewData(sampleProfile);
+    expect(view.department).toBe("Kỹ thuật");
+    expect(view.position).toBe("—");
   });
 });

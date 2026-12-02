@@ -33,4 +33,19 @@ describe("V2TextField", () => {
     });
     expect(onChange).toHaveBeenCalledWith("Hà Nội");
   });
+
+  it("cao bằng ô chọn và ô ngày: 40px trên điện thoại, 32px từ sm", () => {
+    render(
+      <V2TextField
+        viewing={false}
+        value=""
+        className="font-mono"
+        onChange={vi.fn()}
+      />,
+    );
+    const input = screen.getByRole("textbox");
+    expect(input).toHaveClass("h-10", "sm:h-8", "text-base", "sm:text-sm");
+    expect(input).toHaveClass("font-mono");
+    expect(input).not.toHaveClass("h-9");
+  });
 });
