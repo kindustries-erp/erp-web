@@ -6,10 +6,11 @@ import { enUS, vi } from "date-fns/locale";
 import { V2Icon } from "@/v2/shared/components/atoms/v2-icon";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
+import { V2_FIELD_SIZE_CLASS } from "@/v2/shared/utils/v2FieldSize";
 import { V2_DRAWER_FOCUS_RING_CLASS } from "@/v2/shared/utils/v2FocusRing";
 import { V2ChevronOrientation } from "./V2DatePicker.type";
 
-export const dateTriggerClass = `flex h-10 sm:h-8 w-full justify-start text-left font-normal items-center gap-2 rounded-md border border-input bg-background px-3 text-base sm:text-sm ${V2_DRAWER_FOCUS_RING_CLASS} disabled:cursor-not-allowed disabled:opacity-50`;
+export const dateTriggerClass = `flex ${V2_FIELD_SIZE_CLASS} w-full justify-start text-left font-normal items-center gap-2 rounded-md border border-input bg-background px-3 ${V2_DRAWER_FOCUS_RING_CLASS} disabled:cursor-not-allowed disabled:opacity-50`;
 
 const dayButton = `relative h-10 w-10 sm:h-8 sm:w-8 rounded-md text-sm hover:bg-muted ${V2_DRAWER_FOCUS_RING_CLASS}`;
 
