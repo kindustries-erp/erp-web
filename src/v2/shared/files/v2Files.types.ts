@@ -12,6 +12,7 @@ export interface V2OwnerFile {
   id: string;
   ownerType: string;
   ownerId: string;
+  ownerLabel?: string | null;
   category: string;
   isOriginal: boolean;
   fileName: string;
@@ -19,6 +20,7 @@ export interface V2OwnerFile {
   mimeType: string | null;
   origin: "V2" | "LEGACY";
   createdBy: string | null;
+  createdByName?: string | null;
   createdAt: string;
   isDeleted: boolean;
   deletedAt: string | null;

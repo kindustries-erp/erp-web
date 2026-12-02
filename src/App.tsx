@@ -260,8 +260,15 @@ const SysTagsPage = lazy(() =>
   import("@/pages/SysTagsPage").then((m) => ({ default: m.SysTagsPage })),
 );
 const FileAttachmentsPage = lazy(() =>
-  import("@/v2/modules/file-attachments-management").then((m) => ({
-    default: m.FileAttachmentsPage,
+  Promise.all([
+    import("@/v2/modules/file-attachments-management"),
+    import("@/v2/app/composition/FileAttachmentOwnerViewer"),
+  ]).then(([files, ownerViewer]) => ({
+    default: () => (
+      <files.FileAttachmentsPage
+        OwnerDocumentViewer={ownerViewer.FileAttachmentOwnerViewer}
+      />
+    ),
   })),
 );
 const BankStatementPage = lazy(() =>

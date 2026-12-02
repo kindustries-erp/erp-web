@@ -5,6 +5,7 @@ import { GarageCaseDrawer } from "./GarageCaseDrawer";
 import {
   GarageCaseDetailView,
   GarageCaseDrawerSection,
+  GarageCaseQuoteMode,
   type GarageCaseDrawerEdit,
   type GarageCaseDrawerProps,
 } from "./GarageCaseDrawer.type";
@@ -29,6 +30,51 @@ const props = (
   rightPanel: <p>cot-phai</p>,
   financialsRightPanel: <p>cot-phai-tai-chinh</p>,
   ...overrides,
+});
+
+describe("GarageCaseDrawer: Nhập liệu / Xem phiếu", () => {
+  const withEntry = (overrides: Partial<GarageCaseDrawerProps> = {}) =>
+    props({
+      panels: { ...props().panels, entry: <p>noi-dung-nhap-lieu</p> },
+      onQuoteModeChange: vi.fn(),
+      ...overrides,
+    });
+
+  it("mặc định mở Nhập liệu, bấm Xem phiếu thì báo đổi chế độ", () => {
+    const onQuoteModeChange = vi.fn();
+    render(<GarageCaseDrawer {...withEntry({ onQuoteModeChange })} />);
+    expect(screen.getByText("noi-dung-nhap-lieu")).toBeTruthy();
+    expect(screen.queryByText("noi-dung-bao-gia")).toBeNull();
+    fireEvent.click(screen.getByText("Xem phiếu"));
+    expect(onQuoteModeChange).toHaveBeenCalledWith(
+      GarageCaseQuoteMode.DOCUMENT,
+    );
+  });
+
+  it("chế độ Xem phiếu hiện phiếu báo giá", () => {
+    render(
+      <GarageCaseDrawer
+        {...withEntry({ quoteMode: GarageCaseQuoteMode.DOCUMENT })}
+      />,
+    );
+    expect(screen.getByText("noi-dung-bao-gia")).toBeTruthy();
+    expect(screen.queryByText("noi-dung-nhap-lieu")).toBeNull();
+  });
+
+  it("chỉ hiện nút ở chế độ Chi tiết báo giá", () => {
+    render(
+      <GarageCaseDrawer
+        {...withEntry({ detailView: GarageCaseDetailView.FINANCIALS })}
+      />,
+    );
+    expect(screen.queryByText("Nhập liệu")).toBeNull();
+  });
+
+  it("không có bảng nhập liệu thì không có nút, hiện phiếu như cũ", () => {
+    render(<GarageCaseDrawer {...props({ onQuoteModeChange: vi.fn() })} />);
+    expect(screen.queryByText("Xem phiếu")).toBeNull();
+    expect(screen.getByText("noi-dung-bao-gia")).toBeTruthy();
+  });
 });
 
 describe("GarageCaseDrawer", () => {

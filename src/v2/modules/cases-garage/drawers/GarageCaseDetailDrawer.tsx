@@ -1,26 +1,24 @@
-import * as React from "react";
+import type * as React from "react";
 import {
-  buildGarageCaseHistory,
   GarageCaseDetailView,
   GarageCaseDrawer,
   GarageCaseDrawerSection,
+  GarageCaseQuoteMode,
   type GarageInvoicePickerProps,
   type GarageSourceDocumentViewerProps,
 } from "@/v2/core/cases-garage";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import {
-  useCaseCustomerCasesQuery,
   useCaseDetailQuery,
   useCaseGrossProfitQuery,
-  useCaseLinkedInvoicesQuery,
-  useCaseSettlementsQuery,
 } from "../api/queries/useCaseDetailQueries";
 import { GarageCaseSidePanel } from "../components/garage-case-side-panel";
-import { useGarageCaseConfigEdit } from "../hooks/useGarageCaseConfigEdit";
+import { useGarageCaseEntryEdit } from "../hooks/useGarageCaseEntryEdit";
 import { useGarageCaseGuardedSelection } from "../hooks/useGarageCaseGuardedSelection";
 import { useGarageCaseKgaraSync } from "../hooks/useGarageCaseKgaraSync";
 import { useGarageCaseDocumentSelection } from "../hooks/useGarageCaseDocumentSelection";
+import { useGarageCaseDrawerHistory } from "../hooks/useGarageCaseDrawerHistory";
 import { useGarageCaseDrawerView } from "../hooks/useGarageCaseDrawerView";
 import { useGarageCaseSelection } from "../hooks/useGarageCaseSelection";
 import type { GarageCaseDrawerTab } from "../hooks/useGarageCaseOpenParam";
@@ -41,9 +39,6 @@ export interface GarageCaseDetailDrawerProps {
   SourceDocumentViewer?: React.ComponentType<GarageSourceDocumentViewerProps>;
 }
 
-/** Chỉ cần tổng số phiếu của khách cho badge. */
-const CUSTOMER_COUNT_PARAMS = { page: 1, pageSize: 1 };
-
 /** Drawer chi tiết phiếu dịch vụ: nạp dữ liệu và ghép nội dung vào vỏ ở core. */
 export function GarageCaseDetailDrawer({
   caseId,
@@ -59,16 +54,15 @@ export function GarageCaseDetailDrawer({
   const selection = useGarageCaseDocumentSelection(caseId);
   const detail = useCaseDetailQuery(caseId);
   const grossProfit = useCaseGrossProfitQuery(caseId);
-  const settlements = useCaseSettlementsQuery(caseId);
-  const invoices = useCaseLinkedInvoicesQuery(caseId);
   const selectCase = useGarageCaseSelection(caseId, view);
-  const { form, ...edit } = useGarageCaseConfigEdit({
+  const { form, entry, onRevert, ...edit } = useGarageCaseEntryEdit({
     caseId,
     record: detail.data,
     openEdit,
     onStart: () => {
       view.setSection(GarageCaseDrawerSection.DETAIL);
       view.setDetailView(GarageCaseDetailView.QUOTE);
+      view.setQuoteMode(GarageCaseQuoteMode.ENTRY);
     },
   });
   const sync = useGarageCaseKgaraSync(caseId, detail.data);
@@ -80,24 +74,9 @@ export function GarageCaseDetailDrawer({
     discardEdit: edit.onCancel,
     select: selectCase,
   });
-  const customerCases = useCaseCustomerCasesQuery(
+  const { history, historyFailed, badges } = useGarageCaseDrawerHistory(
     caseId,
-    CUSTOMER_COUNT_PARAMS,
-  );
-
-  const settlementCount = settlements.data?.pagination.total;
-  const invoiceCount = invoices.data?.pagination.total;
-  const history = React.useMemo(
-    () =>
-      detail.data && settlements.data && invoices.data
-        ? buildGarageCaseHistory(
-            detail.data,
-            settlements.data.items,
-            invoices.data.items,
-            t,
-          )
-        : undefined,
-    [detail.data, settlements.data, invoices.data, t],
+    detail.data,
   );
   const performance = {
     grossProfit: grossProfit.data,
@@ -147,14 +126,9 @@ export function GarageCaseDetailDrawer({
         onSectionChange={view.setSection}
         detailView={view.detailView}
         onDetailViewChange={view.setDetailView}
-        badges={{
-          documents:
-            settlementCount === undefined || invoiceCount === undefined
-              ? undefined
-              : settlementCount + invoiceCount,
-          customerCases: customerCases.data?.extraData.customer.caseCount,
-          historyItems: history?.length,
-        }}
+        quoteMode={view.quoteMode}
+        onQuoteModeChange={view.setQuoteMode}
+        badges={badges}
         edit={edit}
         sync={sync}
         panels={buildGarageCaseDrawerPanels({
@@ -162,13 +136,14 @@ export function GarageCaseDetailDrawer({
           record: detail.data,
           performance,
           history,
-          historyFailed: [settlements, invoices].some(
-            (query) => query.error && !query.data,
-          ),
+          historyFailed,
           onOpenDocument: selection.open,
           onSelectCase: guard.selectCase,
           QuoteLetterhead,
           InvoicePicker,
+          entryForm: entry,
+          onRevert: onRevert && ((target) => void onRevert(target)),
+          quoteTitle: t("v2.garageCases.quote.title", "Sổ báo giá"),
         })}
         rightPanel={sidePanel(false)}
         financialsRightPanel={sidePanel(true)}

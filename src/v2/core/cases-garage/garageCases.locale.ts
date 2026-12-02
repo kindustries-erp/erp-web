@@ -113,6 +113,7 @@ export const garageCasesLocale: V2ModuleLocale = {
         financials: "Tài chính",
         linkedDocs: "Chứng từ liên kết",
       },
+      quoteModes: { entry: "Nhập liệu", document: "Xem phiếu" },
       edit: { save: "Lưu thay đổi" },
       sync: {
         action: "Đồng bộ chi tiết từ KGara",
@@ -602,6 +603,7 @@ export const garageCasesLocale: V2ModuleLocale = {
         financials: "Financials",
         linkedDocs: "Linked documents",
       },
+      quoteModes: { entry: "Data entry", document: "View quotation" },
       edit: { save: "Save changes" },
       sync: {
         action: "Sync details from KGara",

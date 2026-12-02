@@ -1,6 +1,9 @@
 import { V2TableText } from "@/v2/shared/components/molecules/v2-table-text";
 import type { V2Column } from "@/v2/shared/components/organisms/v2-standard-table";
-import { formatFileSize } from "@/v2/shared/components/organisms/v2-attachments-panel/V2AttachmentsPanel.helper";
+import {
+  formatFileSize,
+  formatMimeTypeLabel,
+} from "@/v2/shared/components/organisms/v2-attachments-panel/V2AttachmentsPanel.helper";
 import { ColumnValueType, TableColumnAlign } from "@/v2/shared/types/v2-table";
 import type { FileAttachment } from "../../../domain/entities/fileAttachment";
 
@@ -40,6 +43,21 @@ export const buildFileAttachmentsColumns = (
       t(`v2.fileAttachments.owners.${row.ownerType}`, row.ownerType),
   },
   {
+    key: "ownerLabel",
+    label: t(
+      "v2.fileAttachments.columns.ownerLabel",
+      "Phiếu / Chứng từ liên quan",
+    ),
+    size: 200,
+    enableResizing: true,
+    mobileSlot: "meta",
+    filter: { valueType: ColumnValueType.SELECT },
+    cell: (row) => {
+      const label = row.ownerLabel?.trim() || row.ownerId;
+      return <V2TableText text={label} />;
+    },
+  },
+  {
     key: "category",
     label: t("v2.fileAttachments.columns.category", "Loại"),
     size: 120,
@@ -48,6 +66,15 @@ export const buildFileAttachmentsColumns = (
     filter: { valueType: ColumnValueType.STATUS },
     cell: (row) =>
       t(`v2.attachmentsPanel.categories.${row.category}`, row.category),
+  },
+  {
+    key: "mimeType",
+    label: t("v2.fileAttachments.columns.mimeType", "Định dạng"),
+    size: 140,
+    enableResizing: true,
+    mobileSlot: "hidden",
+    filter: { valueType: ColumnValueType.SELECT },
+    cell: (row) => <V2TableText text={formatMimeTypeLabel(row.mimeType, t)} />,
   },
   {
     key: "origin",
@@ -66,6 +93,20 @@ export const buildFileAttachmentsColumns = (
     align: TableColumnAlign.RIGHT,
     mobileSlot: "hidden",
     cell: (row) => formatFileSize(row.fileSize),
+  },
+  {
+    key: "createdBy",
+    label: t("v2.fileAttachments.columns.createdBy", "Người tải lên"),
+    size: 170,
+    enableResizing: true,
+    mobileSlot: "meta",
+    filter: { valueType: ColumnValueType.SELECT },
+    cell: (row) => {
+      const uploader = row.createdBy
+        ? row.createdByName || row.createdBy
+        : t("v2.fileAttachments.systemUploader", "Hệ thống");
+      return <V2TableText text={uploader} />;
+    },
   },
   {
     key: "createdAt",

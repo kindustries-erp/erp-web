@@ -5,7 +5,9 @@ import type {
   GarageInvoicePickerProps,
   GarageSourceDocumentViewerProps,
 } from "@/v2/core/cases-garage";
+import { GarageItemCodeField } from "@/v2/modules/items-garage";
 import { V2Stack } from "@/v2/shared/components/atoms/v2-stack";
+import { LineItemCodeFieldProvider } from "@/v2/shared/context/LineItemCodeFieldContext";
 import { V2ModulePage } from "@/v2/shared/components/templates/v2-module-page";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { GarageCaseDetailDrawer } from "../drawers/GarageCaseDetailDrawer";
@@ -46,15 +48,18 @@ export function GarageCasesPage({
         <>
           {header.overlays}
           {openId ? (
-            <GarageCaseDetailDrawer
-              caseId={openId}
-              openTab={openTab}
-              openEdit={openEdit}
-              onClose={close}
-              QuoteLetterhead={QuoteLetterhead}
-              InvoicePicker={InvoicePicker}
-              SourceDocumentViewer={SourceDocumentViewer}
-            />
+            // Ô mã hàng trong bảng nhập dòng gợi ý từ danh mục garage.
+            <LineItemCodeFieldProvider value={GarageItemCodeField}>
+              <GarageCaseDetailDrawer
+                caseId={openId}
+                openTab={openTab}
+                openEdit={openEdit}
+                onClose={close}
+                QuoteLetterhead={QuoteLetterhead}
+                InvoicePicker={InvoicePicker}
+                SourceDocumentViewer={SourceDocumentViewer}
+              />
+            </LineItemCodeFieldProvider>
           ) : null}
         </>
       }

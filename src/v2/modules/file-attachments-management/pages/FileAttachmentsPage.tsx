@@ -15,7 +15,19 @@ import { RetentionSettingsDrawer } from "../drawers/RetentionSettingsDrawer";
 import { useFileAttachmentsPage } from "./useFileAttachmentsPage";
 import "../fileAttachments.locale";
 
-export function FileAttachmentsPage() {
+export interface FileAttachmentOwnerViewerProps {
+  ownerType: string;
+  ownerId: string;
+  onClose: () => void;
+}
+
+export interface FileAttachmentsPageProps {
+  OwnerDocumentViewer?: React.ComponentType<FileAttachmentOwnerViewerProps>;
+}
+
+export function FileAttachmentsPage({
+  OwnerDocumentViewer,
+}: FileAttachmentsPageProps = {}) {
   const s = useFileAttachmentsPage();
   const { t } = s;
   const showSelect = s.isDeleted && s.canPurge;
@@ -41,7 +53,12 @@ export function FileAttachmentsPage() {
           viewPresetStorage: v2ViewPresetStorage,
           emptyLabel: t("v2.fileAttachments.empty", "Không có tài liệu"),
           toolbar: {
-            search: {},
+            search: {
+              placeholder: t(
+                "v2.fileAttachments.searchPlaceholder",
+                "Tìm theo tên tệp, định dạng, người tải lên, chứng từ...",
+              ),
+            },
             filterPanel: {},
             filterGroup: s.filterGroup,
             enableFullscreen: true,
@@ -105,6 +122,13 @@ export function FileAttachmentsPage() {
             <FileAttachmentDrawer
               recordId={s.detailId}
               onClose={() => s.setDetailId(null)}
+            />
+          )}
+          {s.ownerTarget && OwnerDocumentViewer && (
+            <OwnerDocumentViewer
+              ownerType={s.ownerTarget.ownerType}
+              ownerId={s.ownerTarget.ownerId}
+              onClose={() => s.setOwnerTarget(null)}
             />
           )}
           {s.settingsOpen && (

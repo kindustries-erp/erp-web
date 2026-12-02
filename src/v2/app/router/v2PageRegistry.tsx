@@ -14,6 +14,7 @@ import { UsersManagementPage } from "@/v2/modules/users-management"; // v2-modul
 import { EmployeesManagementPage } from "@/v2/modules/employees-management"; // v2-module:employees-management:imports
 import { AuditLogsGuarded } from "@/v2/modules/audit-logs"; // v2-module:audit-logs:imports
 import { FileAttachmentsPage } from "@/v2/modules/file-attachments-management"; // v2-module:file-attachments-management:imports
+import { FileAttachmentOwnerViewer } from "@/v2/app/composition/FileAttachmentOwnerViewer";
 // plop:v2-page-imports
 import { V2AdminDashboardPage } from "@/v2/modules/admin-dashboard";
 
@@ -42,7 +43,9 @@ export const V2_PAGE_REGISTRY: Record<string, () => ReactNode> = {
   // v2-module:users-management:pages
   [V2AdminRouteId.AUDIT_LOGS]: () => <AuditLogsGuarded />,
   // v2-module:audit-logs:pages
-  "file-attachments-management": () => <FileAttachmentsPage />,
+  "file-attachments-management": () => (
+    <FileAttachmentsPage OwnerDocumentViewer={FileAttachmentOwnerViewer} />
+  ),
   // v2-module:file-attachments-management:pages
   // plop:v2-pages
   loans: () => <LoansListPage />,
