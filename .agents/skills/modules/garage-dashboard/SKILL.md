@@ -380,3 +380,7 @@ Resource RBAC: `garage`
 - **Bảng 9 cột (`getUnifiedProgressColumns` / `getUnifiedSummaryRow`)**: `#`, `Tháng`, `Số vụ việc`, `Tổng Phải Thu`, `Đã Thu`, `Còn Phải Thu`, `Tổng Phải Trả`, `Đã Trả`, `Còn Phải Trả`.
 - **Row Hover Tooltip (`DataTable.getRowTooltip` + `PaymentRowTooltipContent`)**: Ẩn cột `Doanh Thu`, `Còn Phải Thu Có HĐ`, `Còn Phải Thu Không HĐ`, `Không Theo Dõi Công Nợ` khỏi bảng; khi hover vào mỗi hàng sẽ hiển thị `Doanh thu`, `Chi phí`, `Lợi nhuận`, `Còn phải trả`, và `Không theo dõi công nợ` (không tách Có HĐ / Không HĐ).
 - **Test**: `src/modules/garage/components/organisms/garage-payment-progress-card/GaragePaymentProgressCard.test.tsx`.
+
+## Thẻ công nợ garage V1 (`GarageDebtsKpiGrid`) (2026-12)
+
+- Thẻ Phải thu / Phải trả hiện dòng ghi chú (`bottomNode`) "Thu dư X (n phiếu)" / "Trả dư X (n phiếu)" khi `summary.overCollectedCount` / `overPaidCount` > 0 (key `garage:debts.overCollectedNote`, `overPaidNote`). Số còn thu, còn trả cộng theo từng phiếu, không bù phần dư giữa các phiếu.

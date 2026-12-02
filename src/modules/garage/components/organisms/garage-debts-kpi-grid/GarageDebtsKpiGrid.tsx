@@ -5,6 +5,16 @@ import { money } from "@/shared/utils/format";
 import { ArrowUpRight, ArrowDownLeft, Wallet } from "lucide-react";
 import type { GarageDebtsKpiGridProps } from "./GarageDebtsKpiGrid.type";
 
+/** Dòng ghi chú thu dư / trả dư: số còn phải thu, phải trả không bù trừ phần dư giữa các phiếu. */
+const ExcessNote: React.FC<{ text: string; testId: string }> = ({
+  text,
+  testId,
+}) => (
+  <p data-testid={testId} className="text-[11px] text-muted-foreground">
+    {text}
+  </p>
+);
+
 export const GarageDebtsKpiGrid: React.FC<GarageDebtsKpiGridProps> = ({
   summary,
   isLoading = false,
@@ -27,6 +37,17 @@ export const GarageDebtsKpiGrid: React.FC<GarageDebtsKpiGridProps> = ({
           </KpiBadge>
         }
         loading={isLoading}
+        bottomNode={
+          (summary?.overCollectedCount ?? 0) > 0 ? (
+            <ExcessNote
+              testId="garage-debts-over-collected"
+              text={t("garage:debts.overCollectedNote", {
+                amount: money(summary?.overCollected ?? 0),
+                count: summary?.overCollectedCount,
+              })}
+            />
+          ) : undefined
+        }
       />
 
       {/* Card 2: Phải trả Nhà cung cấp / Chi phí xưởng */}
@@ -44,6 +65,17 @@ export const GarageDebtsKpiGrid: React.FC<GarageDebtsKpiGridProps> = ({
           </KpiBadge>
         }
         loading={isLoading}
+        bottomNode={
+          (summary?.overPaidCount ?? 0) > 0 ? (
+            <ExcessNote
+              testId="garage-debts-over-paid"
+              text={t("garage:debts.overPaidNote", {
+                amount: money(summary?.overPaid ?? 0),
+                count: summary?.overPaidCount,
+              })}
+            />
+          ) : undefined
+        }
       />
 
       {/* Card 3: Vị thế Công nợ Ròng */}

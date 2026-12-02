@@ -1332,6 +1332,10 @@ export const garageVi = {
     unitPartner: "khách hàng",
     exportCurrentView: "Xuất nhanh dữ liệu hiện tại",
     exportDetailed: "Xuất Excel theo kỳ / Nâng cao",
+    overCollectedNote:
+      "Thu dư {{amount}} ({{count}} phiếu), chưa trừ vào số còn phải thu",
+    overPaidNote:
+      "Trả dư {{amount}} ({{count}} phiếu), chưa trừ vào số còn phải trả",
   },
   payables: {
     title: "Công nợ phải trả nhà cung cấp",

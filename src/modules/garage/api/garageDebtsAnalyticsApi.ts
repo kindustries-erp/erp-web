@@ -15,10 +15,15 @@ export type GarageTimeHorizonKey =
 export interface GarageDebtsAnalyticsSummary {
   totalReceivable: number;
   paidReceivable: number;
+  /** Còn phải thu theo từng phiếu, phiếu thu dư không bù sang phiếu khác. */
   remainingReceivable: number;
+  overCollected?: number;
+  overCollectedCount?: number;
   totalPayable: number;
   paidPayable: number;
   remainingPayable: number;
+  overPaid?: number;
+  overPaidCount?: number;
   netBalance: number;
   collectionRate: number;
   paymentRate: number;
