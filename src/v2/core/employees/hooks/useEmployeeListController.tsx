@@ -12,6 +12,7 @@ import {
   useToggleEmployeeStatusMutation,
 } from "../api/mutations/useEmployeeMutations";
 import { useEmployeeBranchOptionsQuery } from "../api/queries/useEmployeeBranchOptionsQuery";
+import { useEmployeeCatalogQuery } from "../api/queries/useEmployeeCatalogQuery";
 import { buildEmployeeColumns } from "../components/organisms/employee-table";
 import type { EmployeeRecord } from "../domain/employee";
 import { buildEmployeeRowActions } from "./employeeRowActions";
@@ -63,6 +64,10 @@ export function useEmployeeListController(config: EmployeeModuleConfig) {
   }, [tableId, viewVisibility]);
 
   const branches = useEmployeeBranchOptionsQuery(api, keys);
+  const { departmentOptions, employmentTypeOptions } = useEmployeeCatalogQuery(
+    api,
+    keys,
+  );
   const branchOptions = React.useMemo(
     () =>
       (branches.data ?? []).map((b) => ({
@@ -97,8 +102,10 @@ export function useEmployeeListController(config: EmployeeModuleConfig) {
       buildEmployeeColumns(t, {
         openDetail: (id) => open(id, "view"),
         branchOptions,
+        departmentOptions,
+        employmentTypeOptions,
       }),
-    [t, open, branchOptions],
+    [t, open, branchOptions, departmentOptions, employmentTypeOptions],
   );
 
   const rowActions = React.useCallback(

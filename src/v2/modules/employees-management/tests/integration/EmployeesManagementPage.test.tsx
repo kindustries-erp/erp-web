@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EmployeesManagementPage } from "../../pages/EmployeesManagementPage";
 
@@ -8,12 +8,16 @@ const api = vi.hoisted(() => ({
   options: vi.fn(),
   get: vi.fn(),
   getNationalId: vi.fn(),
-  nextCode: vi.fn(),
+  catalog: vi.fn(),
   create: vi.fn(),
   update: vi.fn(),
   setStatus: vi.fn(),
   remove: vi.fn(),
   listBranches: vi.fn(),
+  listBanks: vi.fn(),
+  importPreview: vi.fn(),
+  importCommit: vi.fn(),
+  downloadImportTemplate: vi.fn(),
 }));
 
 vi.mock("../../api/employeesManagementApi", () => ({
@@ -39,6 +43,7 @@ const renderPage = () => {
 describe("EmployeesManagementPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    api.catalog.mockResolvedValue({ departments: [], employmentTypes: [] });
     api.list.mockResolvedValue({
       items: [],
       pagination: {
@@ -57,5 +62,17 @@ describe("EmployeesManagementPage", () => {
   it("loads the list through the module API", async () => {
     renderPage();
     await waitFor(() => expect(api.list).toHaveBeenCalled());
+  });
+
+  it("nút Import Excel mở modal import, chưa gọi API import", async () => {
+    renderPage();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Import Excel" }),
+    );
+    expect(
+      await screen.findByText("Import nhân viên từ Excel"),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("v2-file-input")).toBeInTheDocument();
+    expect(api.importPreview).not.toHaveBeenCalled();
   });
 });

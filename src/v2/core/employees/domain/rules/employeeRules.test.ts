@@ -3,6 +3,8 @@ import { emptyEmployeeForm, type EmployeeRecord } from "../employee";
 import {
   canDeleteEmployee,
   isEmployeeFormDirty,
+  normalizeBankAccountNumber,
+  toBankAccountName,
   toEmployeeForm,
   validateEmployeeForm,
 } from "./employeeRules";
@@ -58,7 +60,7 @@ describe("toEmployeeForm / dirty / delete", () => {
     fullName: "An",
     status: "INACTIVE",
     birthDate: "1990-04-30T17:00:00.000Z",
-    branchId: "b1",
+    branchIds: ["b1", "b2"],
     createdAt: "",
     updatedAt: "",
   } as EmployeeRecord;
@@ -69,15 +71,49 @@ describe("toEmployeeForm / dirty / delete", () => {
     expect(form.status).toBe("INACTIVE");
     expect(form.jobTitle).toBe("");
     expect(form.nationalId).toBe("012345678901");
+    expect(form.branchIds).toEqual(["b1", "b2"]);
   });
   it("dirty khi form khác ban đầu", () => {
     expect(isEmployeeFormDirty(base, base)).toBe(false);
     expect(isEmployeeFormDirty({ ...base, phone: "1" }, base)).toBe(true);
+    const withBranches = { ...base, branchIds: ["b1", "b2"] };
+    expect(
+      isEmployeeFormDirty({ ...base, branchIds: ["b2", "b1"] }, withBranches),
+    ).toBe(false);
+    expect(
+      isEmployeeFormDirty({ ...base, branchIds: ["b1"] }, withBranches),
+    ).toBe(true);
   });
   it("không xóa được nhân viên còn tài khoản liên kết", () => {
     expect(canDeleteEmployee(record)).toBe(true);
     expect(
       canDeleteEmployee({ ...record, linkedUser: { id: "u", email: "a@b.c" } }),
     ).toBe(false);
+  });
+});
+
+describe("tài khoản ngân hàng", () => {
+  const form = { ...emptyEmployeeForm(), fullName: "Nguyễn Văn Đức" };
+  it("validate: số sai, có số mà thiếu ngân hàng, có ngân hàng mà thiếu số", () => {
+    expect(validateEmployeeForm({ ...form, bankAccountNumber: "12" })).toBe(
+      "invalidBankAccount",
+    );
+    expect(
+      validateEmployeeForm({ ...form, bankAccountNumber: "0071 000 123" }),
+    ).toBe("bankRequired");
+    expect(validateEmployeeForm({ ...form, bankId: "bk" })).toBe(
+      "bankAccountRequired",
+    );
+    expect(
+      validateEmployeeForm({
+        ...form,
+        bankId: "bk",
+        bankAccountNumber: "0071.000-123",
+      }),
+    ).toBeNull();
+  });
+  it("chuẩn hóa số và gợi ý tên chủ tài khoản", () => {
+    expect(normalizeBankAccountNumber(" 0071 000.123-4 ")).toBe("00710001234");
+    expect(toBankAccountName("  Nguyễn   Văn Đức ")).toBe("NGUYEN VAN DUC");
   });
 });
