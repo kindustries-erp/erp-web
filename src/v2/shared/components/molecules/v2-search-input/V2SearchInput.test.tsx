@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import * as useViewportModule from "@/v2/shared/hooks/useViewport";
 import { V2SearchInput } from "./V2SearchInput";
 
 const box = () => screen.getByRole("textbox");
@@ -54,5 +55,21 @@ describe("V2SearchInput", () => {
     expect(
       screen.queryByRole("button", { name: "Xóa tìm kiếm" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("shows full placeholder tooltip on focus when empty on desktop", () => {
+    vi.spyOn(useViewportModule, "useViewport").mockReturnValue({
+      width: 1280,
+      height: 800,
+      isMobile: false,
+      isTablet: false,
+      isDesktop: true,
+    });
+
+    const fullPlaceholder =
+      "Tìm theo tên tệp, định dạng, người tải lên, chứng từ...";
+    render(<V2SearchInput onChange={vi.fn()} placeholder={fullPlaceholder} />);
+    fireEvent.focus(box());
+    expect(screen.getByRole("tooltip")).toHaveTextContent(fullPlaceholder);
   });
 });

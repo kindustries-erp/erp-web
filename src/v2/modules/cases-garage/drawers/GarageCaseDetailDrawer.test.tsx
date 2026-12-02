@@ -157,6 +157,10 @@ describe("GarageCaseDetailDrawer", () => {
     renderDrawer(GarageCaseDrawerTab.DETAIL, "case-1", () => (
       <p>dau-cong-ty</p>
     ));
+    // Mặc định mở Nhập liệu; phiếu báo giá nằm ở Xem phiếu.
+    await screen.findByTestId("garage-case-entry-view");
+    expect(screen.queryByTestId("garage-quote-document")).toBeNull();
+    fireEvent.click(screen.getByText("Xem phiếu"));
     await screen.findByTestId("garage-quote-cost");
     expect(screen.getByTestId("garage-quote-document")).toHaveTextContent(
       "dau-cong-ty",
@@ -174,7 +178,7 @@ describe("GarageCaseDetailDrawer", () => {
 
   it("tab Chi tiết chưa tải tóm tắt tài chính và sơ đồ", async () => {
     renderDrawer();
-    await screen.findByTestId("garage-quote-cost");
+    await screen.findByTestId("garage-case-entry-view");
     expect(caseFinancialsApi.summary).not.toHaveBeenCalled();
     expect(caseFinancialsApi.traceabilityGraph).not.toHaveBeenCalled();
   });
@@ -203,7 +207,7 @@ describe("GarageCaseDetailDrawer", () => {
     const openedElsewhere = vi.fn();
     window.addEventListener("open_erp_document", openedElsewhere);
     renderDrawer();
-    await screen.findByTestId("garage-quote-cost");
+    await screen.findByTestId("garage-case-entry-view");
     fireEvent.click(
       screen.getAllByText(/Chứng từ liên kết|Linked documents/)[0],
     );
@@ -224,7 +228,7 @@ describe("GarageCaseDetailDrawer", () => {
       extraData: customerExtraData(),
     });
     renderDrawer();
-    await screen.findByTestId("garage-quote-cost");
+    await screen.findByTestId("garage-case-entry-view");
     expect(casesApi.customerCases).toHaveBeenCalledTimes(1);
     fireEvent.click(
       screen.getAllByText(/Chi tiết theo khách hàng|Customer details/)[0],
@@ -246,7 +250,7 @@ describe("GarageCaseDetailDrawer", () => {
       items: [settlement()],
     });
     renderDrawer();
-    await screen.findByTestId("garage-quote-cost");
+    await screen.findByTestId("garage-case-entry-view");
     fireEvent.click(screen.getAllByText(/Lịch sử & đồng bộ|History & sync/)[0]);
     const box = await screen.findByTestId("garage-case-history");
     expect(box).toHaveTextContent(/Cập nhật gần nhất trên ERP|Last updated/);

@@ -2,6 +2,7 @@ import * as React from "react";
 import {
   GarageCaseDetailView,
   GarageCaseDrawerSection,
+  GarageCaseQuoteMode,
 } from "@/v2/core/cases-garage";
 import { GarageCaseDrawerTab } from "./useGarageCaseOpenParam";
 
@@ -12,6 +13,7 @@ const initialState = (caseId: string, openTab: GarageCaseDrawerTab) => ({
     openTab === GarageCaseDrawerTab.FINANCIALS
       ? GarageCaseDetailView.FINANCIALS
       : GarageCaseDetailView.QUOTE,
+  quoteMode: GarageCaseQuoteMode.ENTRY,
 });
 
 /** Tab và chế độ xem đang chọn; đổi phiếu hoặc đổi `openTab` thì về mặc định. */
@@ -38,11 +40,18 @@ export function useGarageCaseDrawerView(
       setStored((current) => ({ ...current, detailView })),
     [],
   );
+  const setQuoteMode = React.useCallback(
+    (quoteMode: GarageCaseQuoteMode) =>
+      setStored((current) => ({ ...current, quoteMode })),
+    [],
+  );
 
   return {
     section: state.section,
     detailView: state.detailView,
+    quoteMode: state.quoteMode,
     setSection,
     setDetailView,
+    setQuoteMode,
   };
 }

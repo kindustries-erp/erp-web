@@ -5,6 +5,7 @@ export interface FileAttachment {
   id: string;
   ownerType: string;
   ownerId: string;
+  ownerLabel?: string | null;
   category: string;
   isOriginal: boolean;
   fileName: string;
@@ -12,6 +13,7 @@ export interface FileAttachment {
   mimeType: string | null;
   origin: FileAttachmentOrigin;
   createdBy: string | null;
+  createdByName?: string | null;
   createdAt: string;
   isDeleted: boolean;
   deletedAt: string | null;

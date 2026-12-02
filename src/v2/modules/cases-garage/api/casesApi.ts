@@ -6,6 +6,8 @@ import type {
   GarageCaseConfigPayload,
   GarageCaseCustomerCasesResponse,
   GarageCaseDetail,
+  GarageCaseHeaderPayload,
+  GarageCaseLinePayload,
   GarageCaseListResponse,
   GarageCaseRecordMutationResult,
 } from "@/v2/core/cases-garage";
@@ -17,6 +19,29 @@ import type {
 import { branchHeaders, compactParams } from "./garageRequest";
 
 const BASE = "/api/v2/cases-garage";
+
+type WriteMethod = "patch" | "post" | "put" | "delete";
+
+/** Ghi phiếu hoặc dòng; mọi lệnh ghi trả về phiếu sau khi lưu. */
+const send = async (
+  method: WriteMethod,
+  url: string,
+  branchId?: string,
+  body?: object,
+): Promise<GarageCaseRecordMutationResult> => {
+  const { data } =
+    method === "delete"
+      ? await v2HttpClient.delete<GarageCaseRecordMutationResult>(
+          url,
+          branchHeaders(branchId),
+        )
+      : await v2HttpClient[method]<GarageCaseRecordMutationResult>(
+          url,
+          body,
+          branchHeaders(branchId),
+        );
+  return data;
+};
 
 const getData = async <T>(
   url: string,
@@ -77,4 +102,29 @@ export const casesApi = {
     );
     return data;
   },
+
+  /** Sửa đầu phiếu; chỉ gửi field đổi. Phiếu KGara: lưu sửa đè ở v2. */
+  update: (id: string, payload: GarageCaseHeaderPayload, branchId?: string) =>
+    send("patch", `${BASE}/${id}`, branchId, payload),
+
+  addLine: (id: string, payload: GarageCaseLinePayload, branchId?: string) =>
+    send("post", `${BASE}/${id}/services`, branchId, payload),
+
+  replaceLine: (
+    id: string,
+    lineId: string,
+    payload: GarageCaseLinePayload,
+    branchId?: string,
+  ) => send("put", `${BASE}/${id}/services/${lineId}`, branchId, payload),
+
+  /** Dòng KGara chỉ đánh dấu xóa ở v2, về KGara được. */
+  removeLine: (id: string, lineId: string, branchId?: string) =>
+    send("delete", `${BASE}/${id}/services/${lineId}`, branchId),
+
+  /** Về giá trị KGara cho header; bỏ trống `fields` là về mọi field đang sửa đè. */
+  revert: (id: string, fields?: string[], branchId?: string) =>
+    send("post", `${BASE}/${id}/revert`, branchId, fields ? { fields } : {}),
+
+  revertLine: (id: string, lineId: string, branchId?: string) =>
+    send("post", `${BASE}/${id}/services/${lineId}/revert`, branchId, {}),
 };

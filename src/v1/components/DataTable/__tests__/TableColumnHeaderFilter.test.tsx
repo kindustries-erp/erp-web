@@ -3,6 +3,11 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TableColumnHeaderFilter } from "../TableColumnHeaderFilter";
+import {
+  evaluateTextFilter,
+  filterClientItems,
+} from "../createColumnHeaderFilter";
+import { TextFilterOperator } from "../types";
 import { operationalApi } from "@/modules/operational/api/operationalApi";
 
 vi.mock("@/modules/operational/api/operationalApi", () => ({
@@ -93,5 +98,53 @@ describe("TableColumnHeaderFilter Component", () => {
     expect(
       operationalApi.getInventoryStockColumnOptions,
     ).not.toHaveBeenCalled();
+  });
+
+  it("filters column options and client items ignoring diacritics, case, and underscores", () => {
+    render(
+      <QueryClientProvider client={queryClient}>
+        <TableColumnHeaderFilter
+          title="Tên tệp"
+          columnKey="fileName"
+          sortState="none"
+          onSortChange={vi.fn()}
+          searchValue=""
+          onSearchChange={vi.fn()}
+          selectedFilters={[]}
+          onFilterChange={vi.fn()}
+          filterOptions={[
+            { label: "112026QĐNV-GANSG-04_-_Mai_Bui_H.pdf", value: "f1" },
+            { label: "Hóa_đơn_khác.xml", value: "f2" },
+          ]}
+        />
+      </QueryClientProvider>,
+    );
+
+    fireEvent.click(screen.getByText("Tên tệp"));
+    const searchInput = screen.getByPlaceholderText(/Tìm\.\.\./);
+    fireEvent.change(searchInput, { target: { value: "mai bui" } });
+
+    expect(
+      screen.getByText("112026QĐNV-GANSG-04_-_Mai_Bui_H.pdf"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Hóa_đơn_khác.xml")).not.toBeInTheDocument();
+
+    expect(
+      evaluateTextFilter("Hóa_đơn_01", "hoa don", TextFilterOperator.CONTAINS),
+    ).toBe(true);
+
+    const rows = [
+      { id: "1", name: "112026QĐNV-GANSG-04_-_Mai_Bui_H" },
+      { id: "2", name: "Khác" },
+    ];
+    const filtered = filterClientItems(rows, {
+      sorts: [],
+      setSort: vi.fn(),
+      columnFilters: {},
+      setColumnFilter: vi.fn(),
+      columnSearch: { name: "MAI BÙI" },
+      setColumnSearch: vi.fn(),
+    });
+    expect(filtered.map((r) => r.id)).toEqual(["1"]);
   });
 });

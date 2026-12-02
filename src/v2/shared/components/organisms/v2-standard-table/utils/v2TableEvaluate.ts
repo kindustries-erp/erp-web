@@ -4,6 +4,7 @@ import {
   TextFilterOperator,
 } from "@/v2/shared/types/v2-table";
 import type { V2DateRange, V2OperatorFilter } from "@/v2/shared/types/v2-table";
+import { normalizeSearchText } from "@/v2/shared/utils/v2SearchNormalize";
 
 export const toText = (value: unknown): string =>
   value === null || value === undefined ? "" : String(value);
@@ -12,14 +13,15 @@ export const evaluateText = (
   value: unknown,
   filter: V2OperatorFilter,
 ): boolean => {
-  const text = toText(value).toLowerCase();
+  const rawText = toText(value);
   if (filter.operator === TextFilterOperator.IS_EMPTY)
-    return text.trim() === "";
+    return rawText.trim() === "";
   if (filter.operator === TextFilterOperator.IS_NOT_EMPTY) {
-    return text.trim() !== "";
+    return rawText.trim() !== "";
   }
-  const needle = filter.value.trim().toLowerCase();
+  const needle = normalizeSearchText(filter.value);
   if (needle === "") return true;
+  const text = normalizeSearchText(rawText);
   switch (filter.operator) {
     case TextFilterOperator.CONTAINS:
       return text.includes(needle);

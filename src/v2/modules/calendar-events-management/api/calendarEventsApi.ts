@@ -24,6 +24,11 @@ export const calendarEventsApi = {
     return data.items ?? [];
   },
 
+  get: async (id: string): Promise<CalendarEventItem> => {
+    const { data } = await v2HttpClient.get<ItemResponse>(`${BASE}/${id}`);
+    return data.data;
+  },
+
   create: async (
     payload: CreateCalendarEventInput,
   ): Promise<CalendarEventItem> => {

@@ -15,6 +15,14 @@ export enum GarageCaseDetailView {
   LINKED_DOCS = "linkedDocs",
 }
 
+/** Hai cách xem báo giá, chọn ở góc phải chế độ Chi tiết báo giá. */
+export enum GarageCaseQuoteMode {
+  /** Đầu phiếu và bảng hạng mục, sửa được khi bấm Chỉnh sửa. */
+  ENTRY = "entry",
+  /** Phiếu báo giá hoàn chỉnh, chỉ xem. */
+  DOCUMENT = "document",
+}
+
 export interface GarageCaseDrawerBadges {
   /** Số cấn trừ và hóa đơn liên kết. */
   documents?: number;
@@ -23,7 +31,10 @@ export interface GarageCaseDrawerBadges {
 }
 
 export interface GarageCaseDrawerPanels {
+  /** Phiếu báo giá hoàn chỉnh (chế độ Xem phiếu). */
   quote?: React.ReactNode;
+  /** Đầu phiếu và bảng hạng mục (chế độ Nhập liệu); bỏ trống thì chỉ có Xem phiếu. */
+  entry?: React.ReactNode;
   financials?: React.ReactNode;
   linkedDocs?: React.ReactNode;
   customer?: React.ReactNode;
@@ -63,6 +74,9 @@ export interface GarageCaseDrawerProps {
   onSectionChange: (section: GarageCaseDrawerSection) => void;
   detailView: GarageCaseDetailView;
   onDetailViewChange: (view: GarageCaseDetailView) => void;
+  /** Bỏ trống: Nhập liệu khi có `panels.entry`. */
+  quoteMode?: GarageCaseQuoteMode;
+  onQuoteModeChange?: (mode: GarageCaseQuoteMode) => void;
   badges?: GarageCaseDrawerBadges;
   panels: GarageCaseDrawerPanels;
   rightPanel?: React.ReactNode;

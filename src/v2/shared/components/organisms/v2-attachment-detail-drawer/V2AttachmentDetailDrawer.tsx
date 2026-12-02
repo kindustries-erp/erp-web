@@ -3,7 +3,10 @@ import { V2Text } from "@/v2/shared/components/atoms";
 import { DrawerRow } from "@/v2/shared/components/molecules/v2-drawer-field";
 import { DrawerSection } from "@/v2/shared/components/molecules/v2-drawer-section";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { formatFileSize } from "../v2-attachments-panel/V2AttachmentsPanel.helper";
+import {
+  formatFileSize,
+  formatMimeTypeLabel,
+} from "../v2-attachments-panel/V2AttachmentsPanel.helper";
 import { V2FilePreviewPanel } from "../v2-file-preview-panel";
 import { V2StandardDrawer } from "../v2-standard-drawer";
 import type { V2AttachmentDetailDrawerProps } from "./V2AttachmentDetailDrawer.type";
@@ -61,7 +64,7 @@ export const V2AttachmentDetailDrawer: React.FC<
         />
         <DrawerRow
           label={t("v2.attachmentsPanel.detail.mimeType", "Định dạng")}
-          value={file.mimeType ?? "—"}
+          value={formatMimeTypeLabel(file.mimeType, t)}
         />
         <DrawerRow
           label={t("v2.attachmentsPanel.detail.category", "Loại")}
@@ -75,12 +78,20 @@ export const V2AttachmentDetailDrawer: React.FC<
           value={t(`v2.attachmentsPanel.origins.${file.origin}`, file.origin)}
         />
         <DrawerRow
+          label={t("v2.attachmentsPanel.detail.createdBy", "Người tải lên")}
+          value={
+            file.createdBy
+              ? file.createdByName || file.createdBy
+              : t("v2.attachmentsPanel.detail.systemUploader", "Hệ thống")
+          }
+        />
+        <DrawerRow
           label={t("v2.attachmentsPanel.detail.createdAt", "Ngày tải lên")}
           value={fmt(file.createdAt)}
         />
         <DrawerRow
           label={t("v2.attachmentsPanel.detail.owner", "Chứng từ sở hữu")}
-          value={`${t(`v2.attachmentsPanel.owners.${file.ownerType}`, file.ownerType)} · ${file.ownerId}`}
+          value={`${t(`v2.attachmentsPanel.owners.${file.ownerType}`, file.ownerType)} · ${file.ownerLabel || file.ownerId}`}
           copyText={file.ownerId}
           copyable
         />

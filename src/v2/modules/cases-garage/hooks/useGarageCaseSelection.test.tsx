@@ -12,8 +12,10 @@ vi.mock("./useGarageCaseOpenParam", () => ({
 const view = {
   section: "customer" as never,
   detailView: "quote" as never,
+  quoteMode: "entry" as never,
   setSection: vi.fn(),
   setDetailView: vi.fn(),
+  setQuoteMode: vi.fn(),
 };
 const select = () =>
   renderHook(() => useGarageCaseSelection("case-1", view)).result.current;

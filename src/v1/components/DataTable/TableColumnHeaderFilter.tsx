@@ -22,6 +22,7 @@ import { Input } from "@/shared/components/ui/input";
 import { Checkbox } from "@/shared/components/ui/checkbox";
 import { cn } from "@/shared/utils";
 import { formatCompositeFilterValue } from "@/shared/utils/format";
+import { normalizeSearchText } from "@/v2/shared/utils/v2SearchNormalize";
 import { useTranslation } from "react-i18next";
 import type { TableSortStateType, TableColumnAlignType } from "./types";
 
@@ -237,8 +238,8 @@ export function TableColumnHeaderFilter({
           opts = filterOptions;
         } else {
           const matchingOpts = filterOptions.filter((opt) => {
-            const labelLower = (opt.label || "").toLowerCase();
-            const valueLower = (opt.value || "").toLowerCase();
+            const labelNorm = normalizeSearchText(opt.label || "");
+            const valueNorm = normalizeSearchText(opt.value || "");
             return keywords.some((kw) => {
               let isExact = false;
               let cleanKw = kw;
@@ -246,13 +247,12 @@ export function TableColumnHeaderFilter({
                 isExact = true;
                 cleanKw = kw.slice(1, -1);
               }
-              const kwLower = cleanKw.toLowerCase();
+              const kwNorm = normalizeSearchText(cleanKw);
+              if (!kwNorm) return false;
               if (isExact) {
-                return labelLower === kwLower || valueLower === kwLower;
+                return labelNorm === kwNorm || valueNorm === kwNorm;
               }
-              return (
-                labelLower.includes(kwLower) || valueLower.includes(kwLower)
-              );
+              return labelNorm.includes(kwNorm) || valueNorm.includes(kwNorm);
             });
           });
           const matchingValues = new Set(matchingOpts.map((o) => o.value));
