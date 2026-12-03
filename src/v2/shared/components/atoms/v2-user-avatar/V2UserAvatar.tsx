@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/v2/shared/utils/cn";
+import { V2Image } from "@/v2/shared/components/atoms/v2-image";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2Tooltip } from "@/v2/shared/components/atoms/v2-tooltip";
 import type { V2UserAvatarProps, V2UserAvatarSize } from "./V2UserAvatar.type";
@@ -45,22 +46,21 @@ export const V2UserAvatar: React.FC<V2UserAvatarProps> = ({
         className,
       )}
     >
-      {avatarUrl ? (
-        <img
-          src={avatarUrl}
-          alt={name || email || displayInitials}
-          className="h-full w-full object-cover"
-        />
-      ) : (
-        <V2Text
-          as="span"
-          variant="caption"
-          weight="semibold"
-          className="text-inherit leading-none"
-        >
-          {displayInitials}
-        </V2Text>
-      )}
+      <V2Image
+        src={avatarUrl}
+        alt={name || email || displayInitials}
+        className="h-full w-full object-cover"
+        fallbackIcon={
+          <V2Text
+            as="span"
+            variant="caption"
+            weight="semibold"
+            className="text-inherit leading-none"
+          >
+            {displayInitials}
+          </V2Text>
+        }
+      />
     </span>
   );
 

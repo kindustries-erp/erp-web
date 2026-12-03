@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { V2UserAvatar, getUserAvatarInitials } from "./V2UserAvatar";
 
@@ -20,5 +20,19 @@ describe("V2UserAvatar", () => {
       <V2UserAvatar name="Khoa Ha" stacked size="xs" />,
     );
     expect(container.firstChild).toHaveClass("ring-2", "ring-background");
+  });
+
+  it("renders V2Image when avatarUrl is provided and falls back to initials on error", () => {
+    render(
+      <V2UserAvatar
+        name="Minh Nguyễn"
+        avatarUrl="https://example.com/avatar.png"
+      />,
+    );
+    const img = screen.getByTestId("v2-image");
+    expect(img).toHaveAttribute("src", "https://example.com/avatar.png");
+
+    fireEvent.error(img);
+    expect(screen.getByText("MN")).toBeInTheDocument();
   });
 });
