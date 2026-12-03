@@ -30,7 +30,9 @@ export const SortableTabItem: React.FC<SortableTabItemProps> = ({
   } = useSortable({ id: tabKey });
 
   const style: React.CSSProperties = {
-    transform: CSS.Translate.toString(transform),
+    transform: transform
+      ? CSS.Translate.toString({ ...transform, y: 0 })
+      : undefined,
     transition,
   };
 
@@ -48,6 +50,7 @@ export const SortableTabItem: React.FC<SortableTabItemProps> = ({
         icon={tab.icon as any}
         isActive={isActive}
         isClosable={tab.isClosable ?? true}
+        isPinned={tab.isPinned ?? false}
         isDragging={isDragging}
         onClick={() => onSelect(tabKey)}
         onClose={() => onClose?.(tabKey)}

@@ -7,6 +7,7 @@ import {
   useSensor,
   useSensors,
   type DragEndEvent,
+  type Modifier,
 } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -33,6 +34,11 @@ interface TabBarAppViewProps extends Omit<
   className?: string;
   ariaLabel?: string;
 }
+
+const restrictToHorizontalAxis: Modifier = ({ transform }) => ({
+  ...transform,
+  y: 0,
+});
 
 export const TabBarAppView: React.FC<TabBarAppViewProps> = ({
   tabs: initialTabs,
@@ -65,22 +71,24 @@ export const TabBarAppView: React.FC<TabBarAppViewProps> = ({
   const handleDragEnd = React.useCallback(
     (event: DragEndEvent) => {
       const { active, over } = event;
-      if (over && active.id !== over.id) {
-        setItems((currentItems) => {
-          const oldIndex = currentItems.findIndex(
-            (item) => ((item.id ?? item.key) || "") === active.id,
-          );
-          const newIndex = currentItems.findIndex(
-            (item) => ((item.id ?? item.key) || "") === over.id,
-          );
-          if (oldIndex !== -1 && newIndex !== -1) {
-            const reordered = arrayMove(currentItems, oldIndex, newIndex);
-            onTabsReorder?.(reordered);
-            return reordered;
-          }
-          return currentItems;
-        });
-      }
+      if (!over || active.id === over.id) return;
+      setItems((currentItems) => {
+        const oldIndex = currentItems.findIndex(
+          (item) => ((item.id ?? item.key) || "") === active.id,
+        );
+        const newIndex = currentItems.findIndex(
+          (item) => ((item.id ?? item.key) || "") === over.id,
+        );
+        if (oldIndex === -1 || newIndex === -1) return currentItems;
+
+        const moved = arrayMove(currentItems, oldIndex, newIndex);
+        const reordered = [
+          ...moved.filter((t) => t.isPinned),
+          ...moved.filter((t) => !t.isPinned),
+        ];
+        onTabsReorder?.(reordered);
+        return reordered;
+      });
     },
     [onTabsReorder],
   );
@@ -93,6 +101,17 @@ export const TabBarAppView: React.FC<TabBarAppViewProps> = ({
 
   const tabKeys = React.useMemo(
     () => items.map((tab) => (tab.id ?? tab.key) || ""),
+    [items],
+  );
+  const lastPinnedIndex = React.useMemo(() => {
+    let idx = -1;
+    items.forEach((tab, i) => {
+      if (tab.isPinned) idx = i;
+    });
+    return idx;
+  }, [items]);
+  const hasUnpinned = React.useMemo(
+    () => items.some((tab) => !tab.isPinned),
     [items],
   );
 
@@ -109,28 +128,37 @@ export const TabBarAppView: React.FC<TabBarAppViewProps> = ({
       <div
         ref={scrollRef}
         onWheel={handleWheel}
-        className="flex items-center gap-1.5 flex-1 min-w-0 h-full overflow-x-auto overflow-y-hidden scrollbar-none py-1 mr-2"
+        className="flex items-center gap-1.5 flex-1 min-w-0 h-full overflow-x-auto overflow-y-hidden overscroll-none scrollbar-none py-1 mr-2"
       >
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
+          modifiers={[restrictToHorizontalAxis]}
+          autoScroll={{ threshold: { x: 0.1, y: 0 } }}
           onDragEnd={handleDragEnd}
         >
           <SortableContext
             items={tabKeys}
             strategy={horizontalListSortingStrategy}
           >
-            {items.map((tab) => {
+            {items.map((tab, index) => {
               const tabKey = (tab.id ?? tab.key) || "";
               return (
-                <SortableTabItem
-                  key={tabKey}
-                  tab={tab}
-                  isActive={activeKey === tabKey}
-                  onSelect={onSelect}
-                  onClose={onTabClose}
-                  onContextMenu={onTabContextMenu}
-                />
+                <React.Fragment key={tabKey}>
+                  <SortableTabItem
+                    tab={tab}
+                    isActive={activeKey === tabKey}
+                    onSelect={onSelect}
+                    onClose={onTabClose}
+                    onContextMenu={onTabContextMenu}
+                  />
+                  {index === lastPinnedIndex && hasUnpinned && (
+                    <div
+                      className="h-4 w-px bg-border/60 mx-0.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                  )}
+                </React.Fragment>
               );
             })}
           </SortableContext>

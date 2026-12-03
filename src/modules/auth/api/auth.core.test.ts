@@ -45,12 +45,14 @@ describe("auth.core (auth V2)", () => {
     expect(http.post.mock.calls[0][1]).toEqual({ refreshToken: "rt" });
   });
 
-  it("impersonateApi gửi targetUserId", async () => {
+  it("impersonateApi gửi targetUserId với _silentSuccess", async () => {
     http.post.mockResolvedValue({ data: { data: { accessToken: "x" } } });
     await impersonateApi("u2");
-    expect(http.post).toHaveBeenCalledWith(`${BASE}/impersonate`, {
-      targetUserId: "u2",
-    });
+    expect(http.post).toHaveBeenCalledWith(
+      `${BASE}/impersonate`,
+      { targetUserId: "u2" },
+      { _silentSuccess: true },
+    );
   });
 
   it("selfUpdateProfileApi đổi snake_case <-> camelCase", async () => {

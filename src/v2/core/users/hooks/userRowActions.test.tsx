@@ -16,10 +16,19 @@ const ctx = (over = {}) => ({
   ...over,
 });
 const labels = (r: UserRecord, c = ctx()) =>
-  buildUserRowActions(r, c)[0].items.map((i) => i.label);
+  buildUserRowActions(r, c).flatMap((g) => g.items.map((i) => i.label));
 
 describe("buildUserRowActions", () => {
-  it("không có quyền manage chỉ còn Xem chi tiết", () => {
+  it("chia 2 group TRA CỨU và THAO TÁC khi có quyền manage", () => {
+    const groups = buildUserRowActions(row(), ctx());
+    expect(groups.map((g) => g.groupLabel)).toEqual(["TRA CỨU", "THAO TÁC"]);
+    expect(groups[0].items.map((i) => i.label)).toEqual(["Xem chi tiết"]);
+  });
+
+  it("không có quyền manage chỉ còn group TRA CỨU với Xem chi tiết", () => {
+    const groups = buildUserRowActions(row(), ctx({ canManage: false }));
+    expect(groups).toHaveLength(1);
+    expect(groups[0].groupLabel).toBe("TRA CỨU");
     expect(labels(row(), ctx({ canManage: false }))).toEqual(["Xem chi tiết"]);
   });
 
@@ -42,9 +51,9 @@ describe("buildUserRowActions", () => {
   it("bấm impersonate gọi đúng handler với dòng đó", () => {
     const c = ctx();
     const r = row();
-    const item = buildUserRowActions(r, c)[0].items.find(
-      (i) => i.label === "Đăng nhập dưới quyền",
-    );
+    const item = buildUserRowActions(r, c)
+      .flatMap((g) => g.items)
+      .find((i) => i.label === "Đăng nhập dưới quyền");
     item?.onClick?.();
     expect(c.onImpersonate).toHaveBeenCalledWith(r);
   });

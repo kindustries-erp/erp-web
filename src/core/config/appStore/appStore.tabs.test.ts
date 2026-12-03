@@ -66,4 +66,77 @@ describe("appStore tab bar minimum 1 tab & resetTabsToDefault", () => {
       },
     ]);
   });
+
+  it("togglePinTab dồn tab đã ghim lên đầu và bảo vệ khỏi closeTab / closeOtherTabs / closeAllTabs / closeTabsToRight", () => {
+    useAppStore.getState().navigate("erp-invoices");
+    useAppStore.getState().navigate("purchasing");
+    expect(useAppStore.getState().openTabs.map((t) => t.pageKey)).toEqual([
+      "garage-cases",
+      "erp-invoices",
+      "purchasing",
+    ]);
+
+    useAppStore.getState().togglePinTab("purchasing");
+    expect(useAppStore.getState().openTabs.map((t) => t.pageKey)).toEqual([
+      "purchasing",
+      "garage-cases",
+      "erp-invoices",
+    ]);
+    expect(useAppStore.getState().openTabs[0].pinned).toBe(true);
+
+    // Không thể đóng tab đã ghim
+    useAppStore.getState().closeTab("purchasing");
+    expect(useAppStore.getState().openTabs).toHaveLength(3);
+
+    // closeOtherTabs & closeAllTabs vẫn giữ tab đã ghim
+    useAppStore.getState().closeOtherTabs("garage-cases");
+    expect(useAppStore.getState().openTabs.map((t) => t.pageKey)).toEqual([
+      "purchasing",
+      "garage-cases",
+    ]);
+
+    useAppStore.getState().closeAllTabs();
+    expect(useAppStore.getState().openTabs.map((t) => t.pageKey)).toEqual([
+      "purchasing",
+    ]);
+
+    // Bỏ ghim xong thì đóng được bình thường khi có > 1 tab
+    useAppStore.getState().navigate("erp-invoices");
+    useAppStore.getState().togglePinTab("purchasing");
+    expect(useAppStore.getState().openTabs[0].pinned).toBe(false);
+    useAppStore.getState().closeTab("purchasing");
+    expect(useAppStore.getState().openTabs.map((t) => t.pageKey)).toEqual([
+      "erp-invoices",
+    ]);
+  });
+
+  it("setTabOrder và mở tab mới luôn giữ các tab đã ghim nằm ở đầu", () => {
+    useAppStore.getState().navigate("erp-invoices");
+    useAppStore.getState().navigate("purchasing");
+    useAppStore.getState().togglePinTab("garage-cases");
+    useAppStore.getState().togglePinTab("purchasing");
+
+    // Đổi vị trí 2 pinned tabs cho nhau, nhưng nếu cố đưa unpinned lên trước pinned thì vẫn bị đẩy về sau
+    useAppStore
+      .getState()
+      .setTabOrder(["erp-invoices", "purchasing", "garage-cases"]);
+    expect(useAppStore.getState().openTabs.map((t) => t.pageKey)).toEqual([
+      "purchasing",
+      "garage-cases",
+      "erp-invoices",
+    ]);
+
+    // Mở thêm tab mới cùng section (garage-opex): không được chèn lên trước pinned tab
+    useAppStore.getState().navigate("garage-opex");
+    const keys = useAppStore.getState().openTabs.map((t) => t.pageKey);
+    expect(keys.slice(0, 2)).toEqual(["purchasing", "garage-cases"]);
+    expect(keys).toContain("garage-opex");
+  });
+
+  it("syncFromUrl('dashboard') bị bỏ qua khi trang Tổng quan đang tạm tắt", () => {
+    useAppStore.getState().syncFromUrl("dashboard");
+    expect(
+      useAppStore.getState().openTabs.some((t) => t.pageKey === "dashboard"),
+    ).toBe(false);
+  });
 });

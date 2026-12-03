@@ -50,7 +50,7 @@ describe("useV2ShellNavSections", () => {
     const { result } = renderHook(() => useV2ShellNavSections());
     const ids = result.current.flatMap((s) => flattenIds(s.items));
 
-    expect(ids).toContain("dashboard");
+    expect(ids).not.toContain("dashboard");
     expect(ids).toContain("garage-cases");
     expect(ids).toContain("users-management");
     expect(ids).toContain("permission");

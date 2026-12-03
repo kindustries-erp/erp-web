@@ -5,6 +5,7 @@ import type { PageKey } from "@/shared/types";
 import { useT } from "@/core/i18n";
 import {
   type V2TabEntry,
+  type V2TabItemData,
   LayoutDashboard,
   Boxes,
   Users,
@@ -90,8 +91,10 @@ export function useV2AdaptedTabs(): {
   activeTabId: string;
   handleTabSelect: (instanceId: string) => void;
   handleTabClose: (instanceId: string) => void;
+  handleTabsReorder: (newTabs: V2TabItemData[]) => void;
 } {
-  const { openTabs, currentInstanceId, navigate, closeTab } = useAppStore();
+  const { openTabs, currentInstanceId, navigate, closeTab, setTabOrder } =
+    useAppStore();
   const t = useT();
 
   const tabLabel = (key: PageKey): string => {
@@ -209,7 +212,8 @@ export function useV2AdaptedTabs(): {
         id: tab.instanceId,
         label,
         icon: Icon,
-        isClosable: canCloseAny && !isStatic,
+        isPinned: Boolean(tab.pinned),
+        isClosable: canCloseAny && !isStatic && !tab.pinned,
       };
     });
   }, [openTabs, t]);
@@ -225,10 +229,15 @@ export function useV2AdaptedTabs(): {
     closeTab(instanceId);
   };
 
+  const handleTabsReorder = (newTabs: V2TabItemData[]) => {
+    setTabOrder(newTabs.map((t) => (t.id ?? t.key) || "").filter(Boolean));
+  };
+
   return {
     tabs,
     activeTabId: currentInstanceId,
     handleTabSelect,
     handleTabClose,
+    handleTabsReorder,
   };
 }

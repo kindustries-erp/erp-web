@@ -168,6 +168,7 @@ export interface TabInstance {
   customLabel?: string;
   url?: string;
   search?: string;
+  pinned?: boolean;
 }
 
 export * from "./customFields";

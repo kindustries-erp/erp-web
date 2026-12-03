@@ -160,6 +160,7 @@ export const v2Vi = {
       ariaLabel: "Thanh tab đa nhiệm",
       closeTab: "Đóng tab {{name}}",
       closeTabShort: "Đóng tab",
+      pinnedAria: "Đã ghim",
       headerAriaLabel: "Thanh điều hướng tiêu đề",
       subAriaLabel: "Thanh điều hướng phụ",
       statusChipAriaLabel: "Lọc theo trạng thái",
@@ -167,6 +168,8 @@ export const v2Vi = {
     },
     contextMenu: {
       openInNewTab: "Mở trong tab mới",
+      pinTab: "Ghim tab",
+      unpinTab: "Bỏ ghim tab",
       closeThisTab: "Đóng tab này",
       closeTabsToRight: "Đóng tab bên phải",
       closeOtherTabs: "Đóng các tab khác",

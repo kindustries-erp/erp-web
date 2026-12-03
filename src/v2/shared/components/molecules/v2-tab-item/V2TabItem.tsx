@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "@/v2/shared/utils/cn";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { V2Button, V2Text, V2Icon, X } from "@/v2/shared/components/atoms";
+import { V2Button, V2Text, V2Icon, X, Pin } from "@/v2/shared/components/atoms";
 import { V2TabItemProps } from "./V2TabItem.type";
 
 export const V2TabItem: React.FC<V2TabItemProps> = ({
@@ -10,6 +10,7 @@ export const V2TabItem: React.FC<V2TabItemProps> = ({
   icon: Icon,
   isActive = false,
   isClosable = true,
+  isPinned = false,
   showIconOnActiveOnly = true,
   isDragging = false,
   onClick,
@@ -74,7 +75,21 @@ export const V2TabItem: React.FC<V2TabItemProps> = ({
       >
         {label}
       </V2Text>
-      {isClosable && (
+      {isPinned && (
+        <span
+          data-testid={`v2-tab-item-pin-${id}`}
+          className="inline-flex items-center justify-center shrink-0 opacity-75"
+          aria-label={t("v2.tabBar.pinnedAria", "Đã ghim")}
+        >
+          <V2Icon
+            icon={Pin}
+            size={11}
+            className="rotate-45"
+            aria-hidden="true"
+          />
+        </span>
+      )}
+      {isClosable && !isPinned && (
         <V2Button
           variant="ghost"
           size="sm"

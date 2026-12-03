@@ -160,6 +160,7 @@ export const v2En: V2Dictionary = {
       ariaLabel: "Multi-task tab bar",
       closeTab: "Close tab {{name}}",
       closeTabShort: "Close tab",
+      pinnedAria: "Pinned",
       headerAriaLabel: "Drawer top navigation tabs",
       subAriaLabel: "Drawer sub navigation tabs",
       statusChipAriaLabel: "Filter by status",
@@ -167,6 +168,8 @@ export const v2En: V2Dictionary = {
     },
     contextMenu: {
       openInNewTab: "Open in new tab",
+      pinTab: "Pin tab",
+      unpinTab: "Unpin tab",
       closeThisTab: "Close this tab",
       closeTabsToRight: "Close tabs to the right",
       closeOtherTabs: "Close other tabs",

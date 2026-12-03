@@ -49,6 +49,8 @@ export interface AppState {
   closeOtherTabs: (idOrKey: string) => void;
   closeAllTabs: () => void;
   closeTabsToRight: (idOrKey: string) => void;
+  togglePinTab: (idOrKey: string) => void;
+  setTabOrder: (instanceIds: string[]) => void;
   reorderTabs: (sourceId: string, targetId: string) => void;
   resetTabsToDefault: (page: PageKey, updateHistory?: boolean) => void;
   toggleSidebar: () => void;

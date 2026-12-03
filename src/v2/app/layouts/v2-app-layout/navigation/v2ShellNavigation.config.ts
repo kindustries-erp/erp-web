@@ -61,17 +61,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
   {
     id: "sec-dashboard",
     items: [
-      {
-        id: "dashboard",
-        labelKey: "v2.nav.items.dashboard",
-        fallback: "Tổng quan",
-        icon: LayoutDashboard,
-        href: "/dashboard",
-        permission: {
-          collection: V2ErpResource.DASHBOARD,
-          action: V2ErpAction.READ,
-        },
-      },
+      // Tạm thời tắt page Tổng quan (/dashboard), giữ Tổng quan Quản trị (v2)
       {
         id: "admin-dashboard-v2",
         labelKey: "v2.nav.items.adminDashboardV2",

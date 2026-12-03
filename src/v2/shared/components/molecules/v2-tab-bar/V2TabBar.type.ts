@@ -64,6 +64,8 @@ export interface V2TabItemData {
   disabled?: boolean;
   /** Cho phép đóng tab (chỉ dùng cho V2TabBarVariant.APP) */
   isClosable?: boolean;
+  /** Tab đang được ghim trên thanh tab bar (chỉ dùng cho V2TabBarVariant.APP) */
+  isPinned?: boolean;
   /** Nội dung panel tương ứng của tab */
   content?: React.ReactNode;
   /** Nội dung panel phải riêng của tab; fallback về rightPanel của drawer nếu bỏ trống */

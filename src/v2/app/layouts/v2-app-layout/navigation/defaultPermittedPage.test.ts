@@ -3,7 +3,15 @@ import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { resolveFirstPermittedPage } from "./defaultPermittedPage";
 
 describe("resolveFirstPermittedPage", () => {
-  it("trả về dashboard khi user có quyền DASHBOARD:READ", () => {
+  it("bỏ qua /dashboard đang tạm tắt và trả về admin-dashboard-v2 cho admin khi có quyền DASHBOARD:READ", () => {
+    const page = resolveFirstPermittedPage(
+      [{ collection: V2ErpResource.DASHBOARD, actions: [V2ErpAction.READ] }],
+      "admin@liouni.com",
+    );
+    expect(page).toBe("admin-dashboard-v2");
+  });
+
+  it("bỏ qua /dashboard với user thường chỉ có DASHBOARD:READ và fallback về dashboard khi không còn mục nào khác", () => {
     const page = resolveFirstPermittedPage(
       [{ collection: V2ErpResource.DASHBOARD, actions: [V2ErpAction.READ] }],
       "staff@greenwayauto.vn",

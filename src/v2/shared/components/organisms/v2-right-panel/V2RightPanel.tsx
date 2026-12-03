@@ -19,6 +19,7 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
   activeTabId,
   onTabSelect,
   onTabClose,
+  onTabsReorder,
   onTabContextMenu,
   contentClassName,
   renderClock,
@@ -56,6 +57,7 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
           activeTabId={activeTabId}
           onTabSelect={onTabSelect}
           onTabClose={onTabClose}
+          onTabsReorder={onTabsReorder}
           onTabContextMenu={onTabContextMenu}
           extra={topBarExtra}
           className="rounded-t-2xl rounded-b-none border-b border-[color:var(--main-panel-border,var(--border))]"
