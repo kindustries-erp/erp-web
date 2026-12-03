@@ -222,6 +222,10 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "breadcrumb.garageOpex",
     group: "garage",
   },
+  "garage-opex-v2": {
+    labelKey: "breadcrumb.garageOpex",
+    group: "garage",
+  },
   "garage-cashflow": {
     labelKey: "breadcrumb.garageCashflow",
     group: "garage",
@@ -392,6 +396,7 @@ export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
     ["breadcrumb.garageWorkshopProgress"],
   ],
   "garage-opex": [["breadcrumb.garage"], ["breadcrumb.garageOpex"]],
+  "garage-opex-v2": [["breadcrumb.garage"], ["breadcrumb.garageOpex"]],
   "garage-cashflow": [["breadcrumb.garage"], ["breadcrumb.garageCashflow"]],
   "garage-customers": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],
   "garage-partners": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],

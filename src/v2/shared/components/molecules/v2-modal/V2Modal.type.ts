@@ -14,6 +14,8 @@ export interface V2ModalProps {
   hideOverlay?: boolean;
   closeAriaLabel?: string;
   className?: string;
+  /** Class cho lớp phủ nền, ví dụ z-index khi modal mở trên drawer xếp chồng */
+  overlayClassName?: string;
   bodyClassName?: string;
   headerClassName?: string;
   footerClassName?: string;

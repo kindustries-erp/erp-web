@@ -131,6 +131,7 @@ export const navVi = {
     garageProcurement: "Mua hàng Garage",
     garageProcurementRequests: "Đề nghị mua hàng Garage",
     garageOpex: "Chi phí vận hành Garage",
+    garageOpexV2: "Chi phí vận hành Garage (v2)",
     garageCashflow: "Thu chi garage",
     garageServicesGroup: "Dịch vụ Garage",
     garagePartnersGroup: "Công nợ",

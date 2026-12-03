@@ -25,6 +25,7 @@ export const V2ModalMobile: React.FC<V2ModalProps> = ({
   hideOverlay = false,
   closeAriaLabel,
   className,
+  overlayClassName,
   bodyClassName,
   headerClassName,
   footerClassName,
@@ -36,7 +37,7 @@ export const V2ModalMobile: React.FC<V2ModalProps> = ({
       <DialogContent
         hideCloseButton={hideCloseButton}
         hideOverlay={hideOverlay}
-        overlayClassName={FLOATING_OVERLAY_CLASS}
+        overlayClassName={cn(FLOATING_OVERLAY_CLASS, overlayClassName)}
         closeAriaLabel={closeAriaLabel}
         className={cn(
           "fixed inset-x-0 bottom-0 top-auto left-0 translate-x-0 translate-y-0",

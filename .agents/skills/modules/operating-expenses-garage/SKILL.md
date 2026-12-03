@@ -1,0 +1,54 @@
+---
+name: operating-expenses-garage
+description: Module tri thức Chi phí vận hành Garage V2 trong erp-web gồm lõi src/v2/core/operating-expenses (kiểu, rule nhóm chi phí, số tiền/OJ, kỳ, lặp tháng, molecules, cột bảng opex-table) và module src/v2/modules/operating-expenses-garage (route /garage-opex-v2 chỉ admin, API /api/v2/operating-expenses-garage, bảng 5 tab theo nhóm chi phí, drawer xem/sửa/tạo/nhân đôi, hộp phạm vi lặp tháng, xuất Excel nền). Đọc trước khi sửa opex garage V2 hoặc dùng lại lõi operating-expenses.
+---
+
+# Chi phí vận hành Garage V2 - Frontend (`erp-web`)
+
+## 1. Phạm vi
+- Route `/garage-opex-v2`, PageKey `garage-opex-v2`, nhãn "Chi phí vận hành Garage (v2)", nhóm menu `garage`. `App.tsx` bọc `adminOnly(..., GARAGE_V2_TEST_EMAILS)`: chỉ `admin@liouni.com`, và `ai-test-admin` khi chạy dev. Nav: `v2ShellNavigation.config.ts` (`adminOnly: true`, quyền `GARAGE` READ) và `useV2AdaptedNavSections.ts` (`canReadGarageOpex && isAdminEmail`); nhãn tab ở `useV2AdaptedTabs.ts`; breadcrumb dùng chung `breadcrumb.garageOpex`.
+- Quyền collection `V2ErpResource.GARAGE`: `create` (nút thêm, nhân đôi), `update` (sửa, lặp tháng), `delete` (xóa).
+- Backend: skill `operating-expenses-garage` của erp-api. V1 `/garage-opex` giữ nguyên; giai đoạn này V2 chỉ để kiểm thử, dữ liệu chiếu từ V1.
+
+## 2. Cấu trúc
+
+```text
+src/v2/core/operating-expenses/            # lõi họ opex, không chứa tên module
+├── operating-expenses.locale.ts           # v2.operatingExpenses.* (fields, costGroups, categories, source, recurrence, errors)
+├── api/                                   # OperatingExpenseApi (interface), createOperatingExpenseKeys
+├── domain/types/operatingExpense.types.ts # OpexCostGroup, OpexSource, OpexRecurrenceType/Scope, record, form value
+├── domain/rules/                          # costGroup.rule, opexAmount.rule, opexPeriod.rule
+└── components/
+    ├── molecules/                         # CostGroupBadge, OpexPeriodSelect, OpexAmountFields, OpexRecurrenceFields,
+    │                                      # OpexRecurringConfirmModal, OpexSourceNotice
+    └── organisms/opex-table/              # buildOpexColumns (+ cột tiền có summary)
+
+src/v2/modules/operating-expenses-garage/  # module mỏng
+├── opexGarage.locale.ts                   # v2.opexGarage.*
+├── api/                                   # operatingExpensesGarageApi, opexGarageExportApi, queries, mutations
+├── drawers/opex-garage-drawer/            # xem/sửa/tạo/nhân đôi + hộp phạm vi lặp tháng
+├── drawers/opex-garage-export-drawer/     # xuất Excel nền (cột cố định)
+└── pages/opex-garage-list/                # V2ModulePage, 5 tab pill, row actions, xác nhận xóa
+```
+
+Lõi dùng chung khác: `src/v2/core/export-jobs` có `useExportJobHistory` (poll 5 giây khi job chạy, tự tải job vừa tạo) và `toExportHistoryItem`. `V2Modal` có `overlayClassName` để đặt modal trên drawer (`className="z-[700]"`, `overlayClassName="z-[699]"`).
+
+## 3. Quy tắc UI
+- Rule phía client khớp API: `resolveCostGroup` (COGS → COMMISSION → FINANCIAL gồm `TAI_CHINH`/`LAI_VAY` → OPEX); `selectableCategoryKeys` bỏ `HOA_HONG_SALE`/`HOA_HONG_DV` (tự tính); `validateOpexAmounts` (tối đa 2 số lẻ, OJ cùng dấu và |OJ| ≤ |số tiền|). Ô tiền bỏ dấu phẩy và khoảng trắng người dùng gõ.
+- Payload: OJ trống → `"0"`, ghi chú trống → `null`, không lặp thì các trường lặp `null`, không chọn chi nhánh thì không gửi `branchIds`.
+- Bảng: tab Tất cả, Chi phí vận hành, Giá vốn, Hoa hồng, Chi phí tài chính (gửi `costGroup`); cột kỳ lọc theo ngày (`periodStart`), cột chi nhánh lọc theo danh sách `/api/v2/branches`; dòng tổng `amount`, `ojAmount` lấy từ `summaries` của API.
+- Drawer: dòng `isReadOnly` (sinh từ phiếu chi) hiện cảnh báo khóa và tắt sửa/xóa; dòng `KGARA_V1` hiện cảnh báo "lần V1 sửa tiếp theo sẽ ghi đè". Nhân đôi bỏ lặp tháng và loại hoa hồng tự tính.
+- Sửa dòng có lặp mà giữ nguyên kỳ: mở `OpexRecurringConfirmModal` chọn "Chỉ kỳ này" / "Kỳ này và các kỳ sau" rồi gọi `apply-recurring`; còn lại gọi `PATCH`.
+- Xóa qua `V2ConfirmModal` (xóa mềm).
+- Xuất Excel: chế độ theo kỳ (`periodFrom`, `periodTo`, `costGroup` của tab) hoặc theo bộ lọc hiện tại (query bảng bỏ `page`, `pageSize`, `summary_keys`).
+
+## 4. Kiểm thử
+- Vitest: `bunx vitest run src/v2/modules/operating-expenses-garage src/v2/core/operating-expenses src/v2/core/export-jobs`.
+- Nav: `src/core/components/layout/adapters/__tests__/useV2AdaptedNavSections.test.ts`.
+- E2E: `bun run e2e:operating-expenses-garage` (10 kiểm tra, desktop + 390×844), chi tiết ở skill `erp-e2e-playwright`.
+- Mock `@/modules/auth/domain/authStore` trong test phải tự chứa (không import fixtures), nếu không vitest treo do import vòng.
+
+## 5. Việc để sau
+- Chuyển cases-garage sang `useExportJobHistory`.
+- Trang `/opex` công ty có thể dùng lại lõi `operating-expenses` (đổi `OperatingExpenseApi`).
+- Khi V2 thay V1: đổi URL chính sang `/garage-opex`, giữ slug cũ làm `LEGACY_SLUGS`, bỏ `adminOnly`.

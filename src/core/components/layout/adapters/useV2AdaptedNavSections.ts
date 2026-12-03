@@ -487,6 +487,14 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           href: "/garage-opex",
         });
       }
+      if (canReadGarageOpex && isAdminEmail) {
+        items.push({
+          id: "garage-opex-v2",
+          label: t("nav.items.garageOpexV2", "Chi phí vận hành Garage (v2)"),
+          icon: Receipt,
+          href: "/garage-opex-v2",
+        });
+      }
       if (canReadGarageProcurementRequests || canReadGaragePurchaseOrders) {
         items.push({
           id: "garage-procurement",

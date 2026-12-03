@@ -68,6 +68,7 @@ export const v2Vi = {
         garageCashflow: "Thu chi garage",
         garageDebts: "Công nợ garage",
         garageOpex: "Chi phí vận hành Garage",
+        garageOpexV2: "Chi phí vận hành Garage (v2)",
         garageProcurement: "Mua hàng Garage",
         vinfastPartsGroup: "Phụ tùng Vinfast",
         invoicesV2: "Hóa đơn điện tử (v2)",

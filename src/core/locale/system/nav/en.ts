@@ -131,6 +131,7 @@ export const navEn = {
     garageProcurement: "Garage Procurement",
     garageProcurementRequests: "Garage Purchase Requests",
     garageOpex: "Garage Operating Expenses",
+    garageOpexV2: "Garage Operating Expenses (v2)",
     garageCashflow: "Garage Cashflow",
     garageServicesGroup: "Garage Services",
     garagePartnersGroup: "Debts",
