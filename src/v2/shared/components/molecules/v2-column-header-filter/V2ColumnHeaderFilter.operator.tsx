@@ -61,7 +61,7 @@ export const V2OperatorFilterField: React.FC<Props> = ({
     t(`v2.table.operators.${group}.${op}`, op);
   const commit = (op = operator, a = first, b = second) =>
     onChange(buildOperatorFilter(op, a, b));
-  const inputType = group === "number" ? "number" : "text";
+  const inputMode = group === "number" ? "decimal" : undefined;
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -110,7 +110,8 @@ export const V2OperatorFilterField: React.FC<Props> = ({
         <div className="flex items-center gap-1.5">
           <V2Input
             sizeVariant="sm"
-            type={inputType}
+            type="text"
+            inputMode={inputMode}
             aria-label={t("v2.table.valueLabel", "Giá trị")}
             value={first}
             onChange={(e) => {
@@ -121,7 +122,8 @@ export const V2OperatorFilterField: React.FC<Props> = ({
           {operatorNeedsRange(operator) && (
             <V2Input
               sizeVariant="sm"
-              type={inputType}
+              type="text"
+              inputMode={inputMode}
               aria-label={t("v2.table.to", "Đến")}
               value={second}
               onChange={(e) => {

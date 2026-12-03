@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { ResourceItem } from "../domain/entities/permission";
 import {
+  arePermissionMapsEqual,
+  areUserIdListsEqual,
   buildInitialPermissionMap,
   extractRolePermissionMeta,
   serializePermissionsMap,
@@ -121,5 +123,21 @@ describe("RoleDrawer.helper — quyền approve/reject", () => {
     expect((serialized[0] as any).roleId).toBeUndefined();
     expect((serialized[0] as any).createdAt).toBeUndefined();
     expect((serialized[0] as any).updatedAt).toBeUndefined();
+  });
+
+  it("arePermissionMapsEqual và areUserIdListsEqual phát hiện đúng thay đổi", () => {
+    const a = buildInitialPermissionMap(RESOURCES, [
+      { resource: "garage", action: "read" },
+    ]);
+    const b = buildInitialPermissionMap(RESOURCES, [
+      { resource: "garage", action: "read" },
+    ]);
+    expect(arePermissionMapsEqual(a, b)).toBe(true);
+    b.garage.update = true;
+    expect(arePermissionMapsEqual(a, b)).toBe(false);
+
+    expect(areUserIdListsEqual(["u1", "u2"], ["u2", "u1"])).toBe(true);
+    expect(areUserIdListsEqual(["u1", "u2"], ["u1", "u3"])).toBe(false);
+    expect(areUserIdListsEqual(["u1"], ["u1", "u2"])).toBe(false);
   });
 });

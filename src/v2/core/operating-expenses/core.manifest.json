@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "layer": "web",
+  "family": "operating-expenses",
+  "entity": "OperatingExpense",
+  "barrel": "src/v2/core/operating-expenses/index.ts",
+  "localeNamespace": "operatingExpenses",
+  "exports": {
+    "types": "operatingExpense.types",
+    "domainRules": "costGroup.rule",
+    "amountRules": "opexAmount.rule",
+    "periodRules": "opexPeriod.rule"
+  }
+}

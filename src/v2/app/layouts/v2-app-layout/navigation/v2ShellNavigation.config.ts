@@ -366,6 +366,18 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         },
       },
       {
+        id: "garage-opex-v2",
+        labelKey: "v2.nav.items.garageOpexV2",
+        fallback: "Chi phí vận hành Garage (v2)",
+        icon: Receipt,
+        href: "/garage-opex-v2",
+        adminOnly: true,
+        permission: {
+          collection: V2ErpResource.GARAGE,
+          action: V2ErpAction.READ,
+        },
+      },
+      {
         id: "garage-procurement",
         labelKey: "v2.nav.items.garageProcurement",
         fallback: "Mua hàng Garage",

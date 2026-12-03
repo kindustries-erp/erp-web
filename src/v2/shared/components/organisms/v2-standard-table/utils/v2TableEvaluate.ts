@@ -4,6 +4,7 @@ import {
   TextFilterOperator,
 } from "@/v2/shared/types/v2-table";
 import type { V2DateRange, V2OperatorFilter } from "@/v2/shared/types/v2-table";
+import { parseFlexibleNumber } from "@/v2/shared/utils/v2NumberParse";
 import { normalizeSearchText } from "@/v2/shared/utils/v2SearchNormalize";
 
 export const toText = (value: unknown): string =>
@@ -40,13 +41,7 @@ export const evaluateText = (
   }
 };
 
-const toNumber = (value: unknown): number | null => {
-  if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  const text = toText(value).trim();
-  if (text === "") return null;
-  const parsed = Number(text);
-  return Number.isFinite(parsed) ? parsed : null;
-};
+const toNumber = (value: unknown): number | null => parseFlexibleNumber(value);
 
 export const evaluateNumber = (
   value: unknown,

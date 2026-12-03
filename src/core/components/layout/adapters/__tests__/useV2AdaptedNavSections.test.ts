@@ -489,6 +489,11 @@ describe("useV2AdaptedNavSections - V2 items visibility for admin@liouni.com", (
     expect(garageCasesV2).toBeDefined();
     expect(garageCasesV2?.label).toContain("(v2)");
     expect(garageCasesV2?.href).toBe("/garage-cases-v2");
+
+    const garageOpexV2 = findNavChild(allItems, "garage-opex-v2");
+    expect(garageOpexV2).toBeDefined();
+    expect(garageOpexV2?.label).toContain("(v2)");
+    expect(garageOpexV2?.href).toBe("/garage-opex-v2");
   });
 
   it("hides garage-cases-v2 for admin@liouni.com when lacking GARAGE read permission", () => {
@@ -502,5 +507,6 @@ describe("useV2AdaptedNavSections - V2 items visibility for admin@liouni.com", (
     const allItems = result.current.flatMap((s) => s.items);
     expect(findNavChild(allItems, "garage-workshop-progress")).toBeDefined();
     expect(findNavChild(allItems, "garage-cases-v2")).toBeUndefined();
+    expect(findNavChild(allItems, "garage-opex-v2")).toBeUndefined();
   });
 });

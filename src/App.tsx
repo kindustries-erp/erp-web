@@ -99,6 +99,12 @@ const GarageCasesV2Page = lazy(() =>
   })),
 );
 
+const OpexGarageV2Page = lazy(() =>
+  import("@/v2/modules/operating-expenses-garage").then((m) => ({
+    default: m.OpexGarageListPage,
+  })),
+);
+
 const GarageWorkshopProgressRoute = lazy(
   () => import("@/modules/garage/pages/GarageWorkshopProgressRoute"),
 );
@@ -453,6 +459,8 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "admin-dashboard-v2": () => adminOnly(<AdminDashboardV2Page />),
   "garage-cases-v2": () =>
     adminOnly(<GarageCasesV2Page />, GARAGE_V2_TEST_EMAILS),
+  "garage-opex-v2": () =>
+    adminOnly(<OpexGarageV2Page />, GARAGE_V2_TEST_EMAILS),
 };
 
 const PAGE_PRELOADERS: Partial<Record<PageKey, PageLoader>> = {

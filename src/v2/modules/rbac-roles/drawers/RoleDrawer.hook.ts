@@ -19,6 +19,8 @@ import { isRoleFormDirty, validateRoleForm } from "../domain/rules/roleRules";
 import type { SystemUserOption } from "../components/organisms/role-users-section";
 import {
   EMPTY_ROLE_PERMISSION_META,
+  arePermissionMapsEqual,
+  areUserIdListsEqual,
   buildInitialPermissionMap,
   buildRoleHistoryItems,
   extractRolePermissionMeta,
@@ -44,15 +46,18 @@ export function useRoleDrawer(props: RoleDrawerProps) {
   const [initialForm, setInitialForm] =
     React.useState<RoleFormValue>(emptyRoleForm);
   const [permMap, setPermMap] = React.useState<PermissionMap>({});
+  const [initialPermMap, setInitialPermMap] = React.useState<PermissionMap>({});
   const [permMeta, setPermMeta] = React.useState<RolePermissionMeta>(
     EMPTY_ROLE_PERMISSION_META,
   );
   const [resources, setResources] = React.useState<ResourceItem[]>([]);
   const [selectedUserIds, setSelectedUserIds] = React.useState<string[]>([]);
+  const [initialUserIds, setInitialUserIds] = React.useState<string[]>([]);
   const [allUsers, setAllUsers] = React.useState<SystemUserOption[]>([]);
   const [loading, setLoading] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
   const [errorField, setErrorField] = React.useState<string | null>(null);
+  const [showDiscardConfirm, setShowDiscardConfirm] = React.useState(false);
 
   const creating = !props.recordId;
   const viewing = mode === "view" && !creating;
@@ -91,20 +96,30 @@ export function useRoleDrawer(props: RoleDrawerProps) {
         }
         const rolePerms =
           permsResult.status === "fulfilled" ? permsResult.value : [];
-        setPermMap(buildInitialPermissionMap(resList, rolePerms));
+        const initMap = buildInitialPermissionMap(resList, rolePerms);
+        setPermMap(initMap);
+        setInitialPermMap(initMap);
         setPermMeta(extractRolePermissionMeta(resList, rolePerms));
 
         if (usersResult.status === "fulfilled") {
-          setSelectedUserIds(usersResult.value.map((u) => u.id));
+          const ids = usersResult.value.map((u) => u.id);
+          setSelectedUserIds(ids);
+          setInitialUserIds(ids);
+        } else {
+          setSelectedUserIds([]);
+          setInitialUserIds([]);
         }
       } else {
         setRoleDetail(null);
         const fresh = emptyRoleForm();
         setForm(fresh);
         setInitialForm(fresh);
-        setPermMap(buildInitialPermissionMap(resList, []));
+        const emptyMap = buildInitialPermissionMap(resList, []);
+        setPermMap(emptyMap);
+        setInitialPermMap(emptyMap);
         setPermMeta(EMPTY_ROLE_PERMISSION_META);
         setSelectedUserIds([]);
+        setInitialUserIds([]);
       }
     } finally {
       setLoading(false);
@@ -172,6 +187,36 @@ export function useRoleDrawer(props: RoleDrawerProps) {
     [roleDetail, form.name],
   );
 
+  const dirty = React.useMemo(
+    () =>
+      isRoleFormDirty(form, initialForm) ||
+      !arePermissionMapsEqual(permMap, initialPermMap) ||
+      !areUserIdListsEqual(selectedUserIds, initialUserIds),
+    [
+      form,
+      initialForm,
+      permMap,
+      initialPermMap,
+      selectedUserIds,
+      initialUserIds,
+    ],
+  );
+
+  const requestClose = React.useCallback(() => {
+    if (dirty && !viewing) setShowDiscardConfirm(true);
+    else props.onClose();
+  }, [dirty, viewing, props]);
+
+  const confirmDiscard = React.useCallback(() => {
+    setShowDiscardConfirm(false);
+    props.onClose();
+  }, [props]);
+
+  const cancelDiscard = React.useCallback(
+    () => setShowDiscardConfirm(false),
+    [],
+  );
+
   return {
     mode,
     setMode,
@@ -191,7 +236,11 @@ export function useRoleDrawer(props: RoleDrawerProps) {
     errorField,
     creating,
     viewing,
-    dirty: isRoleFormDirty(form, initialForm),
+    dirty,
+    showDiscardConfirm,
+    requestClose,
+    confirmDiscard,
+    cancelDiscard,
     historyItems,
     reload: loadData,
     submit,
