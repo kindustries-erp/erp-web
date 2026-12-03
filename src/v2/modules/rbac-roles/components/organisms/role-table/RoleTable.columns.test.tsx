@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { buildRolesColumns } from "./RoleTable.columns";
 import { rolesViewVisibility } from "./RoleTable.views";
@@ -25,7 +25,7 @@ describe("buildRolesColumns", () => {
     ]);
   });
 
-  it("renders users column with V2Badge", () => {
+  it("renders users column with RoleUsersCell compact view and popover", () => {
     const usersCol = columns.find((c) => c.key === "users");
     expect(usersCol).toBeDefined();
 
@@ -41,6 +41,10 @@ describe("buildRolesColumns", () => {
     };
 
     render(<div>{usersCol?.cell?.(mockRole, 0)}</div>);
+    const trigger = screen.getByRole("button", { name: /2 người dùng/i });
+    expect(trigger).toBeInTheDocument();
+
+    fireEvent.click(trigger);
     expect(screen.getByText("admin@liouni.com")).toBeInTheDocument();
     expect(screen.getByText("user@liouni.com")).toBeInTheDocument();
   });

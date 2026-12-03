@@ -5,6 +5,7 @@ import {
   V2_IDENTITY_TEXT_SIZE_CLASS,
 } from "@/v2/shared/constants";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
+import { V2UserAvatar } from "@/v2/shared/components/atoms/v2-user-avatar";
 
 export interface V2UserMenuProfileHeaderProps {
   initials: string;
@@ -24,15 +25,10 @@ export const V2UserMenuProfileHeader: React.FC<
   nameWeight = "medium",
 }) => (
   <>
-    <div
-      className={cn(
-        "bg-primary rounded-full flex items-center justify-center text-primary-fg font-semibold shrink-0 shadow-xs",
-        V2_IDENTITY_SIZE_CLASS,
-        V2_IDENTITY_TEXT_SIZE_CLASS,
-      )}
-    >
-      {initials}
-    </div>
+    <V2UserAvatar
+      initials={initials}
+      className={cn(V2_IDENTITY_SIZE_CLASS, V2_IDENTITY_TEXT_SIZE_CLASS)}
+    />
     <div className="min-w-0 flex-1">
       <V2Text as="p" variant={nameVariant} weight={nameWeight} truncate>
         {displayName}

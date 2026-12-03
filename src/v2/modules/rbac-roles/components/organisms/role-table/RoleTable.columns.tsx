@@ -1,8 +1,3 @@
-import {
-  V2Badge,
-  V2BadgeVariant,
-  V2BadgeSize,
-} from "@/v2/shared/components/atoms/v2-badge";
 import { V2TableDateCell } from "@/v2/shared/components/atoms/v2-table-date-cell";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2TableText } from "@/v2/shared/components/molecules/v2-table-text";
@@ -10,17 +5,13 @@ import type { V2Column } from "@/v2/shared/components/organisms/v2-standard-tabl
 import { ColumnValueType, TableColumnAlign } from "@/v2/shared/types/v2-table";
 import { RoleStatusBadge } from "../../molecules/role-status-badge";
 import { RoleSystemBadge } from "../../molecules/role-system-badge";
-import type { Role, RoleUserSummary } from "../../../domain/entities/role";
+import { RoleUsersCell } from "../../molecules/role-users-cell";
+import type { Role } from "../../../domain/entities/role";
 
 type Translate = (key: string, fallback?: string) => string;
 
 const value = (text?: string | number | null) =>
   text === null || text === undefined || text === "" ? "—" : String(text);
-
-const formatUsers = (users?: RoleUserSummary[] | number) => {
-  if (!Array.isArray(users)) return null;
-  return users.filter((u) => u && (u.email || u.id));
-};
 
 export const buildRolesColumns = (
   t: Translate,
@@ -61,41 +52,10 @@ export const buildRolesColumns = (
   {
     key: "users",
     label: t("v2.rbacRoles.columns.users", "Người dùng"),
-    size: 260,
+    size: 200,
     enableResizing: true,
     mobileSlot: "meta",
-    cell: (row) => {
-      const list = formatUsers(row.users);
-      if (!list || list.length === 0) {
-        return (
-          <V2Text variant="caption" className="text-muted-foreground/60">
-            —
-          </V2Text>
-        );
-      }
-      return (
-        <div className="flex flex-wrap items-center gap-1 max-w-full overflow-hidden">
-          {list.slice(0, 3).map((u) => (
-            <V2Badge
-              key={u.id || u.email}
-              variant={V2BadgeVariant.OUTLINE}
-              size={V2BadgeSize.SM}
-              className="font-normal text-[11px] px-1.5 py-0 h-5 max-w-[130px] truncate border-border text-foreground/80 dark:text-foreground/90 bg-muted/20 dark:bg-muted/10"
-            >
-              {u.email || u.id}
-            </V2Badge>
-          ))}
-          {list.length > 3 && (
-            <V2Text
-              variant="caption"
-              className="text-[11px] text-muted-foreground"
-            >
-              +{list.length - 3}
-            </V2Text>
-          )}
-        </div>
-      );
-    },
+    cell: (row) => <RoleUsersCell users={row.users} t={t} />,
   },
   {
     key: "isSystem",
