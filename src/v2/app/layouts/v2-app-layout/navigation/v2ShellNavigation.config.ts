@@ -23,10 +23,12 @@ import {
   Sliders,
   Calculator,
   Wrench,
+  Landmark,
+  Banknote,
 } from "lucide-react";
-import { Landmark, Banknote, type V2SidebarItem } from "@/v2/shared/components";
+import type { V2SidebarItem } from "@/v2/shared/components/organisms/v2-sidebar";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
-import type { V2PermissionRequirement } from "@/v2/shared/hooks/useV2HasPermission";
+import type { V2PermissionRequirement } from "@/v2/shared/utils/v2PermissionCheck";
 
 export interface V2ShellNavItemDef {
   id: string;

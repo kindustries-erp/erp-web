@@ -2,8 +2,10 @@ import * as React from "react";
 import { Shield } from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
+import { V2PermissionGate } from "@/v2/shared/components/organisms/v2-permission-gate";
 import { V2ModulePage } from "@/v2/shared/components/templates/v2-module-page";
 import type { V2ModuleTab } from "@/v2/shared/components/templates/v2-module-page/V2ModulePage.type";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import {
   v2ColumnPreferencesStorage,
   v2ViewPresetStorage,
@@ -14,7 +16,7 @@ import type { Role } from "../domain/entities/role";
 import { useRolesPage } from "./useRolesPage";
 import "../rbacRoles.locale";
 
-export function RolesPage() {
+function RolesContent() {
   const state = useRolesPage();
   const { t } = state;
 
@@ -113,5 +115,18 @@ export function RolesPage() {
         </>
       }
     />
+  );
+}
+
+export function RolesPage() {
+  return (
+    <V2PermissionGate
+      permission={{
+        collection: V2ErpResource.ADMIN_USERS,
+        action: V2ErpAction.READ,
+      }}
+    >
+      <RolesContent />
+    </V2PermissionGate>
   );
 }

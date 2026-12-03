@@ -1,7 +1,13 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { V2AdminDashboardPage } from "./V2AdminDashboardPage";
+
+const permission = vi.hoisted(() => ({ allowed: true }));
+
+vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
+  useV2HasPermission: () => permission.allowed,
+}));
 
 vi.mock("../api/adminDashboardApi", () => ({
   adminDashboardApi: {
@@ -30,6 +36,10 @@ vi.mock("@/v2/shared/hooks/useV2Translation", () => ({
 
 describe("V2AdminDashboardPage Platform Split", () => {
   const originalInnerWidth = window.innerWidth;
+
+  beforeEach(() => {
+    permission.allowed = true;
+  });
 
   afterEach(() => {
     Object.defineProperty(window, "innerWidth", {
@@ -72,5 +82,14 @@ describe("V2AdminDashboardPage Platform Split", () => {
 
     expect(screen.getByTestId("admin-dashboard-mobile")).toBeDefined();
     expect(screen.getByText("Cổng Quản Trị")).toBeDefined();
+  });
+
+  it("renders V2ForbiddenState (403) when user lacks DASHBOARD:READ permission", () => {
+    permission.allowed = false;
+
+    render(<V2AdminDashboardPage />, { wrapper: createWrapper() });
+
+    expect(screen.getByTestId("v2-forbidden-state")).toBeDefined();
+    expect(screen.queryByTestId("admin-dashboard-desktop")).toBeNull();
   });
 });

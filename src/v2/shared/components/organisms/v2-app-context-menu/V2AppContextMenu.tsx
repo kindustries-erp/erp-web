@@ -125,6 +125,7 @@ export function V2AppContextMenu() {
     const targetPage = menu.page;
     const targetInstanceId = menu.instanceId || targetPage;
     const isStaticTab = Boolean(STATIC_TABS[targetPage]);
+    const isLastRemainingTab = openTabs.length <= 1;
     const isTabbarMenu = menu.source === V2ContextMenuSource.TABBAR;
 
     const targetIndex = openTabs.findIndex(
@@ -162,9 +163,9 @@ export function V2AppContextMenu() {
             id: "close-this-tab",
             label: t("v2.contextMenu.closeThisTab", "Đóng tab này"),
             icon: X,
-            disabled: isStaticTab,
+            disabled: isStaticTab || isLastRemainingTab,
             onClick: () => {
-              if (!isStaticTab) {
+              if (!isStaticTab && !isLastRemainingTab) {
                 useAppStore.getState().closeTab(targetInstanceId);
               }
             },

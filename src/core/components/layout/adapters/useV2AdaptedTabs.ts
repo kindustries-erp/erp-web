@@ -198,6 +198,7 @@ export function useV2AdaptedTabs(): {
   };
 
   const tabs: V2TabEntry[] = useMemo(() => {
+    const canCloseAny = openTabs.length > 1;
     return openTabs.map((tab) => {
       const isStatic = Boolean(STATIC_TABS[tab.pageKey]);
       const baseLabel = tabLabel(tab.pageKey);
@@ -208,7 +209,7 @@ export function useV2AdaptedTabs(): {
         id: tab.instanceId,
         label,
         icon: Icon,
-        isClosable: !isStatic,
+        isClosable: canCloseAny && !isStatic,
       };
     });
   }, [openTabs, t]);

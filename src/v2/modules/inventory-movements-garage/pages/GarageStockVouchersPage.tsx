@@ -5,9 +5,11 @@ import {
   V2Dropdown,
   V2ModulePage,
   V2ModulePageTabVariant,
+  V2PermissionGate,
   V2SplitButton,
 } from "@/v2/shared/components";
 import type { V2ModuleTab } from "@/v2/shared/components";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { LineItemCodeFieldProvider } from "@/v2/shared/context/LineItemCodeFieldContext";
 import { GarageItemCodeField } from "@/v2/modules/items-garage";
 import { GoodsReceiptDrawer } from "@/v2/core/goods-receipts";
@@ -23,7 +25,7 @@ import { useGarageStockVouchersPage } from "./GarageStockVouchersPage.hook";
 import { buildGarageVoucherTabs } from "./GarageStockVouchersPage.tabs";
 import "../inventoryMovementsGarage.locale";
 
-export function GarageStockVouchersPage() {
+function GarageStockVouchersContent() {
   const state = useGarageStockVouchersPage();
   const { t, receipt } = state;
   const workflow = useProcurementWorkflowMenu("dev");
@@ -113,5 +115,18 @@ export function GarageStockVouchersPage() {
         </LineItemCodeFieldProvider>
       }
     />
+  );
+}
+
+export function GarageStockVouchersPage() {
+  return (
+    <V2PermissionGate
+      permission={{
+        collection: V2ErpResource.GARAGE_STOCK_VOUCHERS,
+        action: V2ErpAction.READ,
+      }}
+    >
+      <GarageStockVouchersContent />
+    </V2PermissionGate>
   );
 }

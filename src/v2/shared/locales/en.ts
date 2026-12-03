@@ -308,8 +308,11 @@ export const v2En: V2Dictionary = {
       optionsTitle: "Action options",
     },
     guard: {
+      forbiddenCode: "403",
+      forbiddenTitle: "403 - Forbidden",
       forbidden: "You do not have permission to view this page",
       forbiddenHint: "Contact an administrator to request access.",
+      backHome: "Back to Home",
       adminForbidden: "Admin Area Restricted",
       adminForbiddenHint:
         "Your account does not have access permissions for the admin portal. Please return to the operational workspace.",

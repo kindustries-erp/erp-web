@@ -1,6 +1,10 @@
 import * as React from "react";
 import { UserRound } from "lucide-react";
-import { V2ConfirmModal, V2ModulePage } from "@/v2/shared/components";
+import {
+  V2ConfirmModal,
+  V2ModulePage,
+  V2PermissionGate,
+} from "@/v2/shared/components";
 import type { V2ModuleTab } from "@/v2/shared/components";
 import {
   EmployeeDrawer,
@@ -20,7 +24,7 @@ import { useEmployeesManagementPage } from "./EmployeesManagementPage.hook";
 import "../employeesManagement.locale";
 
 /** Màn Quản lý nhân viên: bố cục và nối lõi; dữ liệu và thao tác lấy từ hook của lõi */
-export function EmployeesManagementPage() {
+function EmployeesManagementContent() {
   const state = useEmployeesManagementPage();
   const { t } = state;
   const activating = state.statusTarget
@@ -160,5 +164,17 @@ export function EmployeesManagementPage() {
         </>
       }
     />
+  );
+}
+
+const EMPLOYEES_READ_PERM = {
+  collection: employeesManagementConfig.permissionCollection,
+};
+
+export function EmployeesManagementPage() {
+  return (
+    <V2PermissionGate permission={EMPLOYEES_READ_PERM}>
+      <EmployeesManagementContent />
+    </V2PermissionGate>
   );
 }

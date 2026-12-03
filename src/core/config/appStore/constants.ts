@@ -1,8 +1,6 @@
 import { PageKey, TabInfo, SectionRoot } from "@/shared/types";
 
-export const STATIC_TABS: Partial<Record<PageKey, TabInfo>> = {
-  dashboard: { labelKey: "nav.items.dashboard", closable: false },
-};
+export const STATIC_TABS: Partial<Record<PageKey, TabInfo>> = {};
 
 export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
   purchasing: { labelKey: "nav.items.purchasing", group: "purchasing" },

@@ -50,6 +50,7 @@ export interface AppState {
   closeAllTabs: () => void;
   closeTabsToRight: (idOrKey: string) => void;
   reorderTabs: (sourceId: string, targetId: string) => void;
+  resetTabsToDefault: (page: PageKey, updateHistory?: boolean) => void;
   toggleSidebar: () => void;
   setMobileSidebarOpen: (open: boolean) => void;
   setCompanyProfileOpen: (open: boolean) => void;

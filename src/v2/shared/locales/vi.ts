@@ -307,8 +307,11 @@ export const v2Vi = {
       optionsTitle: "Tùy chọn thao tác",
     },
     guard: {
+      forbiddenCode: "403",
+      forbiddenTitle: "403 - Không có quyền truy cập",
       forbidden: "Bạn không có quyền truy cập trang này",
       forbiddenHint: "Liên hệ quản trị viên để được cấp quyền.",
+      backHome: "Về trang chủ",
       adminForbidden: "Khu vực giới hạn Quản trị",
       adminForbiddenHint:
         "Tài khoản của bạn không có thẩm quyền truy cập cổng quản trị. Vui lòng quay lại không gian nghiệp vụ.",

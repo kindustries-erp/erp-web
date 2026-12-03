@@ -1,7 +1,13 @@
 import * as React from "react";
 import { Users } from "lucide-react";
-import { V2Button, V2ConfirmModal, V2ModulePage } from "@/v2/shared/components";
+import {
+  V2Button,
+  V2ConfirmModal,
+  V2ModulePage,
+  V2PermissionGate,
+} from "@/v2/shared/components";
 import type { V2ModuleTab } from "@/v2/shared/components";
+import { V2ErpAction } from "@/v2/shared/types";
 import {
   useBusinessPartnersQuery,
   BusinessPartnerDrawer,
@@ -16,7 +22,7 @@ import { useBusinessPartnersCustomersPage } from "./BusinessPartnersCustomersPag
 import "../businessPartnersCustomers.locale";
 
 /** Màn Khách hàng: bố cục và nối lõi; dữ liệu và thao tác lấy từ hook của lõi */
-export function BusinessPartnersCustomersPage() {
+function BusinessPartnersCustomersContent() {
   const state = useBusinessPartnersCustomersPage();
   const { t } = state;
 
@@ -125,5 +131,18 @@ export function BusinessPartnersCustomersPage() {
         </>
       }
     />
+  );
+}
+
+export function BusinessPartnersCustomersPage() {
+  return (
+    <V2PermissionGate
+      permission={{
+        collection: businessPartnersCustomersConfig.permissionCollection,
+        action: V2ErpAction.READ,
+      }}
+    >
+      <BusinessPartnersCustomersContent />
+    </V2PermissionGate>
   );
 }

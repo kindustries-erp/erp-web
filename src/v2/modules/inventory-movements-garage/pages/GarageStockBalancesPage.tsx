@@ -1,7 +1,12 @@
 import * as React from "react";
 import { Warehouse } from "lucide-react";
-import { V2ModulePage, V2ModulePageTabVariant } from "@/v2/shared/components";
+import {
+  V2ModulePage,
+  V2ModulePageTabVariant,
+  V2PermissionGate,
+} from "@/v2/shared/components";
 import type { V2ModuleTab } from "@/v2/shared/components";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import {
   StockLedgerDrawer,
   useStockBalanceListController,
@@ -20,7 +25,7 @@ import {
   buildGarageStockTabMetrics,
 } from "./GarageStockBalancesPage.tabs";
 
-export function GarageStockBalancesPage() {
+function GarageStockBalancesContent() {
   const state = useStockBalanceListController(config);
   const { t } = state;
   const overview = useStockBalancesOverviewQuery({
@@ -112,5 +117,18 @@ export function GarageStockBalancesPage() {
         )
       }
     />
+  );
+}
+
+export function GarageStockBalancesPage() {
+  return (
+    <V2PermissionGate
+      permission={{
+        collection: V2ErpResource.GARAGE_STOCK_LEDGER,
+        action: V2ErpAction.READ,
+      }}
+    >
+      <GarageStockBalancesContent />
+    </V2PermissionGate>
   );
 }

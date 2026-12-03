@@ -21,3 +21,4 @@ export * from "./v2-document-traceability";
 export * from "./v2-floating-chat";
 export * from "./v2-kanban-board";
 export * from "./v2-app-context-menu";
+export * from "./v2-permission-gate";

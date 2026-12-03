@@ -33,6 +33,8 @@ import { PageKey } from "@/shared/types";
 import { AppProviders } from "@/v2/app/providers";
 import { resolvePublicTool } from "@/v2/app/router/publicTools.config";
 import { resolvePublicDeckKey } from "@/v2/app/router/publicDecks.config";
+import { resolveFirstPermittedPage } from "@/v2/app/layouts/v2-app-layout/navigation/defaultPermittedPage";
+import { V2NavigationActionProvider } from "@/v2/shared/context/V2NavigationActionContext";
 
 type PageLoader = () => Promise<unknown>;
 
@@ -516,9 +518,16 @@ function AppPageFallback() {
 const PAGE_FALLBACK = <AppPageFallback />;
 
 export default function App() {
-  const { currentPage, currentInstanceId, isLoggedIn, syncFromUrl, openTabs } =
-    useAppStore();
-  const { bootstrapAction } = useAuthStore();
+  const {
+    currentPage,
+    currentInstanceId,
+    isLoggedIn,
+    syncFromUrl,
+    openTabs,
+    navigate,
+  } = useAppStore();
+  const { bootstrapAction, effectivePermissions, employee, profile } =
+    useAuthStore();
   const contentRef = useRef<HTMLDivElement | null>(null);
   const openTabsKey = openTabs.map((t) => t.instanceId).join("|");
   const publicDeckKey = resolvePublicDeckKey();
@@ -595,7 +604,7 @@ export default function App() {
         return;
       }
       const parsed = pathToPage(location.pathname, location.search);
-      if (parsed) {
+      if (parsed && location.pathname !== "/" && location.pathname !== "") {
         if (
           parsed.page === "loans" &&
           location.pathname.replace(/\/+$/, "") !== LOANS_TOOL_PATH
@@ -619,14 +628,48 @@ export default function App() {
         }
         syncFromUrl(parsed.page, parsed.tab, parsed.instanceIndex);
       } else {
-        history.replaceState(null, "", "/");
-        syncFromUrl("dashboard", undefined, 1);
+        const authState =
+          typeof useAuthStore.getState === "function"
+            ? useAuthStore.getState()
+            : undefined;
+        const firstPage = authState
+          ? resolveFirstPermittedPage(
+              authState.effectivePermissions ?? [],
+              authState.employee?.email ?? authState.profile?.email,
+            )
+          : "dashboard";
+        const targetPath = pageToPath(firstPage);
+        history.replaceState(null, "", targetPath);
+        const resolved = pathToPage(targetPath, "");
+        syncFromUrl(
+          resolved?.page ?? firstPage,
+          resolved?.tab,
+          resolved?.instanceIndex ?? 1,
+        );
       }
     };
     sync();
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
   }, []);
+
+  useEffect(() => {
+    if (!isLoggedIn || !Array.isArray(effectivePermissions)) return;
+    if (typeof window === "undefined") return;
+    if (window.location.pathname !== "/" && window.location.pathname !== "") {
+      return;
+    }
+    const firstPage = resolveFirstPermittedPage(
+      effectivePermissions,
+      employee?.email ?? profile?.email,
+    );
+    if (
+      firstPage !== "dashboard" &&
+      typeof useAppStore.getState === "function"
+    ) {
+      useAppStore.getState().resetTabsToDefault(firstPage, true);
+    }
+  }, [isLoggedIn, effectivePermissions, employee?.email, profile?.email]);
 
   useEffect(() => {
     const el = contentRef.current;
@@ -720,40 +763,50 @@ export default function App() {
   }
 
   return (
-    <TooltipProvider>
-      <V2ShellLayout>
-        <div
-          ref={contentRef}
-          onScroll={keepContentXLocked}
-          className="app-content !pt-0 flex-1 h-full overflow-x-hidden overflow-y-auto"
-        >
-          <>
-            {(() => {
-              const activeTab = openTabs.find(
-                (tab) => tab.instanceId === currentInstanceId,
-              );
-              if (!activeTab) return <NotFound />;
-              const Component = PAGE_COMPONENTS[activeTab.pageKey];
-              if (!Component) return <NotFound />;
-              return (
-                <div key={activeTab.instanceId} className="block h-full">
-                  <Suspense fallback={PAGE_FALLBACK}>
-                    <Component instanceIndex={activeTab.instanceIndex} />
-                  </Suspense>
-                </div>
-              );
-            })()}
-            <SerialGenerationProgress />
-          </>
-        </div>
-      </V2ShellLayout>
-      <SlidePanel />
-      <TopProgressBar />
-      <V2Toaster />
-      <ReloadPrompt />
-      <V2AppContextMenu />
-      <DocumentDependencyModal />
-      <GlobalErpDocumentOpener />
-    </TooltipProvider>
+    <V2NavigationActionProvider
+      onGoHome={() => {
+        const defaultPage = resolveFirstPermittedPage(
+          effectivePermissions ?? [],
+          employee?.email ?? profile?.email,
+        );
+        navigate?.(defaultPage);
+      }}
+    >
+      <TooltipProvider>
+        <V2ShellLayout>
+          <div
+            ref={contentRef}
+            onScroll={keepContentXLocked}
+            className="app-content !pt-0 flex-1 h-full overflow-x-hidden overflow-y-auto"
+          >
+            <>
+              {(() => {
+                const activeTab = openTabs.find(
+                  (tab) => tab.instanceId === currentInstanceId,
+                );
+                if (!activeTab) return <NotFound />;
+                const Component = PAGE_COMPONENTS[activeTab.pageKey];
+                if (!Component) return <NotFound />;
+                return (
+                  <div key={activeTab.instanceId} className="block h-full">
+                    <Suspense fallback={PAGE_FALLBACK}>
+                      <Component instanceIndex={activeTab.instanceIndex} />
+                    </Suspense>
+                  </div>
+                );
+              })()}
+              <SerialGenerationProgress />
+            </>
+          </div>
+        </V2ShellLayout>
+        <SlidePanel />
+        <TopProgressBar />
+        <V2Toaster />
+        <ReloadPrompt />
+        <V2AppContextMenu />
+        <DocumentDependencyModal />
+        <GlobalErpDocumentOpener />
+      </TooltipProvider>
+    </V2NavigationActionProvider>
   );
 }
