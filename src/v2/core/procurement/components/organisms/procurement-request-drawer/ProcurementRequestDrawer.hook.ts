@@ -118,6 +118,7 @@ export function useProcurementRequestDrawer(props: ProcurementDrawerProps) {
     form,
     branchOptional,
     onSaved: props.onSaved,
+    afterSave: props.afterSave,
     onClose: props.onClose,
     onUpdated: () => setMode("view"),
   });

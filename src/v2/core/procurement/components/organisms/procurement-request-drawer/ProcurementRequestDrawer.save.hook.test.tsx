@@ -69,6 +69,29 @@ describe("useProcurementRequestSave", () => {
     expect(api.replaceLines).not.toHaveBeenCalled();
   });
 
+  it("Lưu thành công: gọi afterSave(id) trước onSaved", async () => {
+    const api = makeApi();
+    const calls: string[] = [];
+    const { result } = renderHook(
+      () =>
+        useProcurementRequestSave({
+          api,
+          queryKey: "pr",
+          documentId: null,
+          creating: true,
+          form: emptyRequestForm("2026-11-11"),
+          branchOptional: true,
+          onClose: vi.fn(),
+          onUpdated: vi.fn(),
+          afterSave: (id) => calls.push(`after:${id}`),
+          onSaved: (id) => calls.push(`saved:${id}`),
+        }),
+      { wrapper },
+    );
+    result.current.mutate(undefined);
+    await waitFor(() => expect(calls).toEqual(["after:n1", "saved:n1"]));
+  });
+
   it("Lưu nháp: giữ luồng create, không gọi saveAndSubmit", async () => {
     const api = makeApi();
     const { result } = setup(true, api);

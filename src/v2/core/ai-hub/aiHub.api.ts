@@ -3,6 +3,7 @@ import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import type {
   AiCreateRequestPayload,
   AiCreateRequestResult,
+  AiEnsuredItem,
   AiInvoiceApi,
   AiInvoicePreview,
 } from "./aiHub.type";
@@ -32,6 +33,13 @@ export function createAiInvoiceApi(basePath: string): AiInvoiceApi {
         payload,
       );
       return response.data;
+    },
+    ensureItems: async (items) => {
+      const response = await v2HttpClient.post<{ items: AiEnsuredItem[] }>(
+        `${base}/items`,
+        { items },
+      );
+      return response.data.items ?? [];
     },
   };
 }

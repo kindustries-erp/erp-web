@@ -17,11 +17,16 @@ import { ProcurementRequestSummarySection } from "./sections/ProcurementRequestS
 import { ProcurementAuditSection } from "../procurement-audit-section";
 import { ProcurementRequestRelatedTab } from "./tabs/ProcurementRequestRelatedTab";
 import { useProcurementDrawerActions } from "./ProcurementRequestDrawer.biz.hook";
+import { buildRequestPanelContext } from "./ProcurementRequestDrawer.panel";
 
 /** Drawer đề nghị mua chuẩn V2: 3 top navigation tabs, 2 cột và thao tác duyệt trực tiếp. */
 export function ProcurementRequestDrawer(props: ProcurementDrawerProps) {
   const { t } = useV2Translation();
-  const state = useProcurementRequestDrawer(props);
+  const afterSaveRef = React.useRef<((id: string) => void) | null>(null);
+  const state = useProcurementRequestDrawer({
+    ...props,
+    afterSave: (id) => afterSaveRef.current?.(id),
+  });
   const title = state.creating
     ? t("v2.procurement.drawer.createRequest", "Tạo đề nghị mua")
     : state.viewing
@@ -129,6 +134,9 @@ export function ProcurementRequestDrawer(props: ProcurementDrawerProps) {
                 branchLink={state.branchLink}
                 setField={state.setField}
               />
+              {props.renderRequestPanel?.(
+                buildRequestPanelContext(props.documentId, state, afterSaveRef),
+              )}
               <ProcurementRequestSummarySection
                 form={state.form}
                 detail={state.detail}

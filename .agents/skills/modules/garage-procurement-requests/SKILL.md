@@ -216,3 +216,13 @@ src/v2/core/procurement/
 - Kiểu dùng chung: `src/v2/shared/types/v2-pagination.ts` (`V2PaginationMeta`, `V2PaginatedResponse`, `V2PaginatedResponseWithSummaries`).
 - Bảng V2 vẫn nhận `V2FetchOptionsResult` (`items`, `total`, `next`). API client dùng `toFetchOptionsResult` (`src/v2/shared/utils/v2FetchOptionsAdapter.ts`) để đổi; `V2StandardTable` không đổi.
 - Lớp API client V1 đổi wire sang kiểu phẳng cũ bằng `fromPaginatedWire` / `fromColumnOptionsWire` (`src/shared/types/pagination.ts`), nên màn hình V1 không đổi.
+
+## 19. Cập nhật 2026-12-03: tệp đính kèm và AI đọc tệp trong drawer
+
+- Core procurement thêm slot `renderRequestPanel(ctx)` vào `ProcurementDrawerProps` (cột phải, dưới Thông tin đơn) với `ProcurementRequestPanelContext { documentId, creating, linesEditable, status, lines, setLines, registerAfterSave }`; dựng ở `ProcurementRequestDrawer.panel.ts`. `useProcurementRequestSave` nhận `afterSave(id)`, gọi trước `onSaved`. PR ERP không truyền slot nên không đổi.
+- Module: `GarageRequestFilesPanel` (+ `.hook.ts`) gắn qua `renderDrawer` trong `garageProcurementRequests.config.tsx`; helper `garageRequestAi.helper.ts`; API AI tách ra `garageAiHub.api.ts` (tránh vòng import config ↔ GarageInvoiceAssistant).
+- Quyền: AI cần `ai_hub_garage:create` và phiếu còn sửa được (`linesEditable`: tạo mới hoặc nháp ở chế độ sửa); hỏi tạo mã cần thêm `garage_items:create`; công tắc lưu tệp và `V2AttachmentsPanel` sửa được cần `garage_procurement_requests:update`. Phiếu đã có id hiện `V2AttachmentsPanel` ở mọi trạng thái (kể cả Đã hủy/Đã đóng, vẫn tải lên được, không có AI). Phiếu mới không có quyền AI thì không hiện khối.
+- Lưu tệp: mặc định chỉ để AI đọc. Bật "Lưu file vào phiếu": phiếu có id tải ngay (`HOA_DON`); phiếu mới tải sau khi lưu qua `registerAfterSave` (drawer remount theo id mới nên upload chạy bằng closure, lỗi chỉ toast, phiếu vẫn lưu).
+- Dòng AI → form: `lineType`, `itemCode`, `itemName`, `qty`, `price` (đơn giá dự kiến), đơn vị vào Ghi chú (`v2.garageProcurementRequests.ai.unitNote`). "Thêm vào cuối" bỏ dòng trống mặc định. Không tự lưu phiếu. Nhãn nhóm hàng `v2.garageProcurementRequests.itemType.<VF|PT|VT|DV|CK|CCDC|HC>`.
+- Chatbot nổi `GarageInvoiceAssistant` giữ nguyên.
+- E2E: `bun run e2e:garage-pr-ai-attachment` (21 kiểm tra).

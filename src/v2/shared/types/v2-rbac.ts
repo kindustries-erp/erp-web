@@ -25,6 +25,7 @@ export enum V2ErpResource {
   GARAGE_PROCUREMENT_ORDERS = "garage_procurement_orders",
   GARAGE_PROCUREMENT_REQUESTS = "garage_procurement_requests",
   AI_HUB_GARAGE = "ai_hub_garage",
+  GARAGE_ITEMS = "garage_items",
   COMPANY_PROFILE = "company_profile",
   ACCOUNTING_CONFIGS = "accounting_configs",
   INVOICES = "invoices",

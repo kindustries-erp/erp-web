@@ -1,4 +1,6 @@
+import type * as React from "react";
 import type { V2ErpResource } from "@/v2/shared/types";
+import type { ProcurementLineFormValue } from "./form/procurementLine.form";
 import type { ProcurementActionKey } from "./procurement.rules";
 import type { ApprovalGate } from "./approval/approval.gate";
 import type {
@@ -21,6 +23,19 @@ export interface ProcurementReceiptHistoryRow {
 export interface ProcurementReceiptHistory {
   load: (orderId: string) => Promise<ProcurementReceiptHistoryRow[]>;
   onOpen: (receiptId: string) => void;
+}
+
+/** Ngữ cảnh module nhận khi gắn khối phụ (vd AI đọc tệp) vào cột phải của drawer đề nghị. */
+export interface ProcurementRequestPanelContext {
+  documentId: string | null;
+  creating: boolean;
+  /** Bảng dòng hàng đang sửa được (tạo mới, hoặc nháp ở chế độ sửa) */
+  linesEditable: boolean;
+  status: string;
+  lines: ProcurementLineFormValue[];
+  setLines: (lines: ProcurementLineFormValue[]) => void;
+  /** Đăng ký việc chạy sau khi lưu thành công (vd tải tệp lên chứng từ); `null` để gỡ */
+  registerAfterSave: (fn: ((id: string) => void) | null) => void;
 }
 
 /** Props chung của drawer chứng từ procurement. `documentId` null nghĩa là tạo mới. */
@@ -56,6 +71,10 @@ export interface ProcurementDrawerProps {
   onOrderFromRequest?: (row: ProcurementDocumentRef) => void;
   /** Lưu xong: mở lại chứng từ vừa lưu ở chế độ xem. Thiếu thì đóng drawer. */
   onSaved?: (id: string) => void;
+  /** Khối phụ của module ở cột phải drawer đề nghị, dưới Thông tin đơn (vd tệp đính kèm + AI đọc tệp) */
+  renderRequestPanel?: (ctx: ProcurementRequestPanelContext) => React.ReactNode;
+  /** Chạy sau khi lưu thành công, trước `onSaved` (drawer tự gắn từ khối phụ) */
+  afterSave?: (id: string) => void;
   /** Khóa duyệt của màn: lọc duyệt/từ chối trong drawer theo người được chọn */
   approval?: ApprovalGate;
   /** PO: khóa duyệt tắt thì thay "Gửi duyệt" bằng nút Tạo mới / Cập nhật (lưu + ghi nhận) */

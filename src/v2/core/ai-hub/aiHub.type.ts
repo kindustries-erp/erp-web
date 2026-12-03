@@ -74,6 +74,59 @@ export interface AiInvoiceApi {
   createRequest: (
     payload: AiCreateRequestPayload,
   ) => Promise<AiCreateRequestResult>;
+  /** Tạo các mã hàng người dùng đã chọn; món đã có thì trả mã sẵn có */
+  ensureItems?: (items: AiEnsureItemInput[]) => Promise<AiEnsuredItem[]>;
+}
+
+export interface AiEnsureItemInput {
+  itemName: string;
+  itemCode?: string;
+  unit?: string;
+  itemType?: string;
+}
+
+export interface AiEnsuredItem {
+  id: string;
+  itemCode: string;
+  itemName: string;
+  itemType: string | null;
+  /** true: vừa tạo; false: đã có trong danh mục */
+  created: boolean;
+}
+
+/** Một dòng AI đọc được từ tệp, sau khi gộp các tệp (trùng mã hoặc trùng tên thì cộng số lượng). */
+export interface AiReadLine {
+  key: string;
+  itemName: string;
+  /** Mã đã khớp, hoặc mã đề xuất cho dòng mới; rỗng nếu không có */
+  itemCode: string;
+  unit: string | null;
+  qty: number;
+  estUnitPrice: number | null;
+  itemType: string;
+  lineType: "GOODS" | "SERVICE";
+  /** Chưa có trong danh mục */
+  isNew: boolean;
+}
+
+/** Cách đưa dòng AI vào bảng đang có dòng. */
+export type AiLinesApplyMode = "append" | "replace";
+
+/** Một món mới trong modal hỏi tạo mã hàng. */
+export interface AiNewItemDraft {
+  key: string;
+  selected: boolean;
+  itemName: string;
+  itemCode: string;
+  itemType: string;
+  unit: string | null;
+}
+
+/** Nguồn tệp để AI đọc: tệp chọn trên máy hoặc tệp đã đính kèm (tải về khi đọc). */
+export interface AiReadSource {
+  id: string;
+  name: string;
+  load: () => Promise<File>;
 }
 
 export type AiInvoiceStep = "idle" | "reading" | "review" | "creating" | "done";

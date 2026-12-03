@@ -3,16 +3,14 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   AiInvoiceAssistant,
   type AiCreateRequestResult,
-  createAiInvoiceApi,
 } from "@/v2/core/ai-hub";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { garageProcurementRequestsConfig } from "./garageProcurementRequests.config";
 
-/** API trợ lý hóa đơn của garage (module ai-hub-garage, API v2). */
-export const garageInvoiceAssistantApi = createAiInvoiceApi(
-  "/api/v2/ai-hub-garage",
-);
+import { garageInvoiceAssistantApi } from "./garageAiHub.api";
+
+export { garageInvoiceAssistantApi };
 
 export interface GarageInvoiceAssistantProps {
   /** Mở phiếu vừa tạo (id của đề nghị mua) */

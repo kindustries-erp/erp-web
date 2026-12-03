@@ -44,4 +44,18 @@ describe("createAiInvoiceApi", () => {
     );
     expect(result.requestId).toBe("r1");
   });
+
+  it("ensureItems gửi danh sách món và trả mảng items", async () => {
+    vi.mocked(v2HttpClient.post).mockResolvedValue({
+      data: { items: [{ id: "i1", itemCode: "PT-1" }] },
+    });
+
+    const result = await api.ensureItems!([{ itemName: "Lọc dầu" }]);
+
+    expect(v2HttpClient.post).toHaveBeenCalledWith(
+      "/api/v2/ai-hub-garage/items",
+      { items: [{ itemName: "Lọc dầu" }] },
+    );
+    expect(result).toEqual([{ id: "i1", itemCode: "PT-1" }]);
+  });
 });

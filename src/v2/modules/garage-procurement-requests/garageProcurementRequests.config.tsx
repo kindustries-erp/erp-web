@@ -12,6 +12,7 @@ import type {
   ProcurementRequestRow,
 } from "@/v2/core/procurement";
 import { ProcurementRequestDrawer } from "@/v2/core/procurement";
+import { GarageRequestFilesPanel } from "./GarageRequestFilesPanel";
 
 /** Đề nghị mua hàng garage (lõi procurement-requests, API v2). */
 export const garageProcurementRequestsApi =
@@ -87,6 +88,11 @@ export const garageProcurementRequestsDisplay: ProcurementPageDisplay<Procuremen
     icon: <ClipboardList className="h-4 w-4" />,
     buildColumns: buildProcurementRequestColumns,
     renderDrawer: (props) => (
-      <ProcurementRequestDrawer {...props} branchOptional submitFromDrawer />
+      <ProcurementRequestDrawer
+        {...props}
+        branchOptional
+        submitFromDrawer
+        renderRequestPanel={(ctx) => <GarageRequestFilesPanel ctx={ctx} />}
+      />
     ),
   };

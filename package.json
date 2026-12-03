@@ -24,6 +24,7 @@
     "e2e:garage-procurement": "node e2e/garage-procurement.e2e.mjs",
     "e2e:garage-link-override": "node e2e/garage-link-override.e2e.mjs",
     "e2e:garage-save-and-act": "node e2e/garage-save-and-act.e2e.mjs",
+    "e2e:garage-pr-ai-attachment": "node e2e/garage-pr-ai-attachment.e2e.mjs",
     "e2e:garage-traceability": "node e2e/garage-traceability.e2e.mjs",
     "e2e:garage-cases-v2-writes": "node e2e/garage-cases-v2-writes.e2e.mjs",
     "e2e:garage-cases-v2-entry": "node e2e/garage-cases-v2-entry.e2e.mjs",

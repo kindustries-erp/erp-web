@@ -130,4 +130,39 @@ describe("ProcurementRequestDrawer", () => {
       expect.objectContaining({ id: "req-100" }),
     );
   });
+
+  it("gắn khối phụ của module vào cột phải với ngữ cảnh chứng từ", async () => {
+    const renderRequestPanel = vi.fn(() => <div>module-panel</div>);
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <ProcurementRequestDrawer
+          open
+          documentId="req-100"
+          mode="view"
+          canUpdate
+          onClose={vi.fn()}
+          queryKey="test-pr"
+          renderRequestPanel={renderRequestPanel}
+          api={{
+            get: vi.fn().mockResolvedValue(mockDetail),
+            create: vi.fn(),
+            replaceLines: vi.fn(),
+            list: vi.fn(),
+            transition: vi.fn(),
+          }}
+        />
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByText("module-panel")).toBeInTheDocument();
+    expect(renderRequestPanel).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        documentId: "req-100",
+        creating: false,
+        linesEditable: false,
+        status: "PENDING_APPROVAL",
+        registerAfterSave: expect.any(Function),
+      }),
+    );
+  });
 });

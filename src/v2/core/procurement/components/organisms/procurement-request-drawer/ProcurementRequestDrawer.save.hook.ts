@@ -20,6 +20,8 @@ export interface UseProcurementRequestSaveInput {
   form: ProcurementRequestFormValue;
   branchOptional: boolean;
   onSaved?: (id: string) => void;
+  /** Chạy sau khi lưu thành công, trước `onSaved` (vd tải tệp đính kèm lên) */
+  afterSave?: (id: string) => void;
   onClose: () => void;
   /** Cập nhật xong (không phải tạo mới): drawer về chế độ xem */
   onUpdated: () => void;
@@ -79,6 +81,7 @@ export function useProcurementRequestSave(
           : t("v2.procurement.drawer.savedRequest", "Đã lưu đề nghị mua"),
       );
       void queryClient.invalidateQueries({ queryKey: [queryKey] });
+      input.afterSave?.(id);
       if (!creating) input.onUpdated();
       if (input.onSaved) input.onSaved(id);
       else input.onClose();
