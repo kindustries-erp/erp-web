@@ -41,4 +41,6 @@ QC 4.1.1 (2026-12-02): API tsc 0, jest 282 suite / 2.215 test; web tsc 0, vitest
 ## 5. Còn lại
 - 4.1.2 xong: smoke API trên `erp_greenway_staging` 15/0, dữ liệu hoàn nguyên, bất biến `MISMATCH 0`.
 - Production (mỗi việc duyệt riêng): nạp bù phiếu thu chi V1, tính lại cảnh báo `SUPPORT_PENDING`, backfill cases-garage theo runbook đợt 1.
+- Production đã chạy xong 2026-12-02 (runbook đợt 1 mục 9).
+- 2026-12-03: V1 garage giữ lại chỉ làm cầu sync KGara → V2; lộ trình mới ở `../cases-garage-v2-tab-cases/implementation_plan.md` mục "Lộ trình tắt V1".
 - Trước khi tắt V1: chặn Back/reload khi cấu hình còn thay đổi, đổi URL chính sang V2, chuyển mục Thu chi của báo cáo kỳ sang bảng V2 khi production đã nạp bù.
