@@ -38,6 +38,8 @@ export interface V2ShellNavItemDef {
   href: string;
   permission?: V2PermissionRequirement;
   adminOnly?: boolean;
+  /** Mục cá nhân hóa: mở cho mọi user đăng nhập, ẩn khi đang đăng nhập hộ */
+  personalOnly?: boolean;
   children?: V2ShellNavItemDef[];
 }
 
@@ -45,6 +47,7 @@ export interface V2ShellSectionDef {
   id: string;
   labelKey?: string;
   fallback?: string;
+  personalOnly?: boolean;
   items: V2ShellNavItemDef[];
 }
 
@@ -574,20 +577,18 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
     ],
   },
   {
-    id: "sec-tools",
-    labelKey: "v2.nav.sections.tools",
-    fallback: "CÔNG CỤ",
+    id: "sec-personal",
+    labelKey: "v2.nav.sections.personal",
+    fallback: "CÁ NHÂN",
+    personalOnly: true,
     items: [
       {
         id: "loans",
         labelKey: "v2.nav.items.loans",
-        fallback: "Khoản vay & Lãi suất",
+        fallback: "Khoản vay & Dòng tiền",
         icon: Calculator,
         href: "/loans-tool",
-        permission: {
-          collection: V2ErpResource.LOANS,
-          action: V2ErpAction.READ,
-        },
+        personalOnly: true,
       },
     ],
   },

@@ -16,7 +16,8 @@ export const v2En: V2Dictionary = {
         garage: "GARAGE",
         vinfast: "VINFAST",
         accounting: "ACCOUNTING",
-        tools: "TOOLS",
+        personal: "PERSONAL",
+        utilities: "UTILITIES",
         settings: "SYSTEM",
       },
       items: {
@@ -471,6 +472,11 @@ export const v2En: V2Dictionary = {
       actorLabel: "Original account",
       stopButton: "Return to your account",
       unknownUser: "User",
+    },
+    personal: {
+      impersonationBlockedTitle: "Personal space is protected",
+      impersonationBlockedDesc:
+        "Personal user data is strictly isolated and unavailable while impersonating another account.",
     },
     loadingVariants: {
       "supercar-road": "Supercar Road",

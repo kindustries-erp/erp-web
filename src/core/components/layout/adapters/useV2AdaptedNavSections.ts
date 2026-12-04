@@ -38,8 +38,9 @@ import {
 
 export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
   const t = useT();
-  const { employee } = useAuthStore();
+  const { employee, impersonation } = useAuthStore();
   const isAdminEmail = employee?.email === "admin@liouni.com";
+  const isImpersonating = Boolean(impersonation?.active);
 
   // RBAC checks
   const canReadDashboard = useHasPermission(
@@ -180,9 +181,8 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     canReadJournalEntries ||
     canReadAccountingConfigs;
 
-  // Tools
-  const canReadLoans = useHasPermission(ErpResource.LOANS, ErpAction.READ);
-  const showTools = canReadLoans;
+  // Personal (Cá nhân)
+  const showPersonal = !isImpersonating;
 
   // HR & Admin
   const canReadEmployees = useHasPermission(
@@ -655,24 +655,20 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
       }
     }
 
-    // 9.5 Công cụ
-    if (showTools) {
-      const items: V2SidebarItem[] = [];
-      if (canReadLoans) {
-        items.push({
-          id: "loans",
-          label: t("nav.items.loans", "Khoản vay & Lãi suất"),
-          icon: Calculator,
-          href: "/loans-tool",
-        });
-      }
-      if (items.length > 0) {
-        sections.push({
-          id: "sec-tools",
-          label: t("nav.sections.tools", "CÔNG CỤ"),
-          items,
-        });
-      }
+    // 9.5 Cá nhân
+    if (showPersonal) {
+      sections.push({
+        id: "sec-personal",
+        label: t("nav.sections.personal", "CÁ NHÂN"),
+        items: [
+          {
+            id: "loans",
+            label: t("nav.items.loans", "Khoản vay & Dòng tiền"),
+            icon: Calculator,
+            href: "/loans-tool",
+          },
+        ],
+      });
     }
 
     // 10. Thiết lập
@@ -837,8 +833,7 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     canReadJournalEntries,
     canReadAccountingConfigs,
     showOpex,
-    showTools,
-    canReadLoans,
+    showPersonal,
     showAdmin,
     showHR,
     canReadAttachments,

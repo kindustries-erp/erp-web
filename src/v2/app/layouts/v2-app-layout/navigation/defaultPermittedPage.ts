@@ -20,6 +20,7 @@ function findFirstPermittedItemId(
 ): string | null {
   for (const item of items) {
     if (item.adminOnly && !isAdminEmail) continue;
+    if (item.personalOnly) continue;
     if (item.children) {
       const childId = findFirstPermittedItemId(
         item.children,
@@ -47,6 +48,7 @@ export function resolveFirstPermittedPage(
 ): PageKey {
   const isAdminEmail = userEmail === ADMIN_EMAIL;
   for (const section of sections) {
+    if (section.personalOnly) continue;
     const found = findFirstPermittedItemId(
       section.items,
       permissions,

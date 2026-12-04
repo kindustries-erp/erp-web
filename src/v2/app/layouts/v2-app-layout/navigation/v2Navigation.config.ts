@@ -122,7 +122,7 @@ export const NAV_DEFS: RawNavDef[] = [
   },
   {
     id: "loans",
-    sectionId: "tools",
+    sectionId: "personal",
     labelKey: "v2.nav.items.loans",
     fallback: "Khoản vay & Dòng tiền",
     icon: Calculator,
@@ -228,9 +228,9 @@ export const SECTION_DEFS: RawSectionDef[] = [
     fallback: "KẾ TOÁN & DÒNG TIỀN",
   },
   {
-    id: "tools",
-    labelKey: "v2.nav.sections.tools",
-    fallback: "CÔNG CỤ",
+    id: "personal",
+    labelKey: "v2.nav.sections.personal",
+    fallback: "CÁ NHÂN",
   },
   { id: "settings", labelKey: "v2.nav.sections.settings", fallback: "CÀI ĐẶT" },
 ];

@@ -7,11 +7,13 @@ import { useV2ShellNavSections } from "./useV2ShellNavSections";
 interface MockAuthState {
   employee: { email: string } | null;
   effectivePermissions: Array<{ collection: string; actions: string[] }>;
+  impersonation: { active: boolean } | null;
 }
 
 const mockAuthState: MockAuthState = {
   employee: { email: "user@example.com" },
   effectivePermissions: [],
+  impersonation: null,
 };
 
 vi.mock("@/modules/auth/domain/authStore", () => ({
@@ -36,9 +38,18 @@ describe("useV2ShellNavSections", () => {
   beforeEach(() => {
     mockAuthState.employee = { email: "user@example.com" };
     mockAuthState.effectivePermissions = [];
+    mockAuthState.impersonation = null;
   });
 
-  it("returns empty sections when user has no permissions", () => {
+  it("shows only sec-personal (loans) when user has no RBAC permissions", () => {
+    const { result } = renderHook(() => useV2ShellNavSections());
+    expect(result.current.map((s) => s.id)).toEqual(["sec-personal"]);
+    expect(result.current[0].label).toBe("CÁ NHÂN");
+    expect(result.current[0].items.map((i) => i.id)).toEqual(["loans"]);
+  });
+
+  it("hides sec-personal completely when impersonating another user", () => {
+    mockAuthState.impersonation = { active: true };
     const { result } = renderHook(() => useV2ShellNavSections());
     expect(result.current).toEqual([]);
   });

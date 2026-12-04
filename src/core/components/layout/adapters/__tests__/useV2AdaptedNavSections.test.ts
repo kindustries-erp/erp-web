@@ -397,31 +397,24 @@ describe("useV2AdaptedNavSections - accounting RBAC (journal-entry, settings-acc
   });
 });
 
-describe("useV2AdaptedNavSections - sec-tools RBAC (loans)", () => {
+describe("useV2AdaptedNavSections - sec-personal (loans)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("shows loans in sec-tools when user has LOANS permission", () => {
-    vi.mocked(useHasPermission).mockImplementation((resource) => {
-      return resource === ErpResource.LOANS;
-    });
-
-    const { result } = renderHook(() => useV2AdaptedNavSections());
-    const toolsSec = result.current.find((s) => s.id === "sec-tools");
-    const loansItem = findNavChild(toolsSec?.items, "loans");
-
-    expect(toolsSec).toBeDefined();
-    expect(loansItem).toBeDefined();
-    expect(loansItem?.href).toBe("/loans-tool");
-  });
-
-  it("hides sec-tools entirely when user lacks LOANS permission", () => {
+  it("shows loans in sec-personal even when user lacks RBAC LOANS permission", () => {
     vi.mocked(useHasPermission).mockImplementation((resource) => {
       return resource === ErpResource.ADMIN_USERS;
     });
 
     const { result } = renderHook(() => useV2AdaptedNavSections());
+    const personalSec = result.current.find((s) => s.id === "sec-personal");
+    const loansItem = findNavChild(personalSec?.items, "loans");
+
+    expect(personalSec).toBeDefined();
+    expect(personalSec?.label).toBe("CÁ NHÂN");
+    expect(loansItem).toBeDefined();
+    expect(loansItem?.href).toBe("/loans-tool");
     expect(result.current.find((s) => s.id === "sec-tools")).toBeUndefined();
   });
 });

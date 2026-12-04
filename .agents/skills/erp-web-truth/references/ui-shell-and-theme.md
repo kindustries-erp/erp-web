@@ -19,6 +19,7 @@ Tài liệu tham chiếu của `erp-web-truth`. Chỉ đọc khi task chạm và
 ## 3. Nav section tách riêng
 
 - `garage-nav-section` và `accounting-nav-section` là các organism độc lập trong `src/core/components/layout/sidebar/components/`. Mỗi section có test co-located.
+- Nhóm `CÁ NHÂN` (`sec-personal`, `personalOnly: true`) đặt ngay trên `HỆ THỐNG`: hiển thị cho mọi tài khoản đăng nhập (không qua RBAC), ẩn khi đang đăng nhập hộ (`impersonation.active`), và dùng `V2PersonalScopeGate` bảo vệ route.
 - Nhóm `HỆ THỐNG` gồm mục trực tiếp `Hộp thư` (`email-inbox`), nhóm `Quản lý truy cập` (`sub-access-control`) và nhóm `Thiết lập chung` (`sub-general-settings`).
 - Icon V2 đi qua registry `src/v2/shared/components/atoms/v2-icon/icons.ts`. Không import icon trực tiếp ngoài registry.
 

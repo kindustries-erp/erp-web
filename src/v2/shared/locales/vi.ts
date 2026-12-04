@@ -15,7 +15,8 @@ export const v2Vi = {
         garage: "GARAGE",
         vinfast: "VINFAST",
         accounting: "KẾ TOÁN",
-        tools: "CÔNG CỤ",
+        personal: "CÁ NHÂN",
+        utilities: "TIỆN ÍCH",
         settings: "HỆ THỐNG",
       },
       items: {
@@ -471,6 +472,11 @@ export const v2Vi = {
       actorLabel: "Tài khoản gốc",
       stopButton: "Quay lại tài khoản gốc",
       unknownUser: "Người dùng",
+    },
+    personal: {
+      impersonationBlockedTitle: "Không gian cá nhân được bảo vệ",
+      impersonationBlockedDesc:
+        "Dữ liệu cá nhân của người dùng được cách ly tuyệt đối và không khả dụng khi đang đăng nhập hộ.",
     },
     loadingVariants: {
       "supercar-road": "Siêu xe thể thao",
