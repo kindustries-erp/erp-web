@@ -3,6 +3,7 @@ export interface RoleUserSummary {
   email?: string | null;
   first_name?: string | null;
   last_name?: string | null;
+  status?: string | null;
 }
 
 export interface Role {

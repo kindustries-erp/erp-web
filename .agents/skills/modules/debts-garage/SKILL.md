@@ -1,0 +1,54 @@
+---
+name: debts-garage
+description: Module tri thức Công nợ Garage V2 trong erp-web gồm lõi src/v2/core/debts (kiểu, rule tuổi nợ/mốc/gộp/phạm vi, KPI, mốc thời gian, top list, cột bảng nhóm và phiếu, bộ lọc Còn nợ/Tất cả) và module src/v2/modules/debts-garage (route /garage-debts-v2 chỉ admin, API /api/v2/debts-garage, tab Tổng quan/Phải thu/Phải trả gộp theo xe, drawer nhóm hai chiều, drawer phiếu theo mốc, tạo phiếu thu, xuất Excel nền). Đọc trước khi sửa công nợ garage V2 hoặc dùng lại lõi debts.
+---
+
+# Công nợ Garage V2 - Frontend (`erp-web`)
+
+## 1. Phạm vi
+- Route `/garage-debts-v2`, PageKey `garage-debts-v2`, nhãn "Công nợ Garage (v2)", nhóm menu `garage`. `App.tsx` bọc `adminOnly(..., GARAGE_V2_TEST_EMAILS)`: chỉ `admin@liouni.com`, và `ai-test-admin` khi chạy dev. Nav: `v2ShellNavigation.config.ts` (`adminOnly: true`, quyền `GARAGE_DEBTS` READ) và `useV2AdaptedNavSections.ts` (`canReadGarageDebts && isAdminEmail`); nhãn tab ở `useV2AdaptedTabs.ts`; breadcrumb `breadcrumb.garage` → `breadcrumb.garageDebts`.
+- Quyền: trang cần `GARAGE_DEBTS` READ; nút "Tạo phiếu thu" cần `GARAGE_CASHFLOW` CREATE.
+- Backend: skill `debts-garage` của erp-api (mọi số đọc sổ nợ `debts_garage`). V1 `/garage-debts` giữ nguyên.
+
+## 2. Cấu trúc
+
+```text
+src/v2/core/debts/                         # lõi họ công nợ, không chứa tên module
+├── debts.locale.ts                        # v2.debts.* (fields, aging, horizons, groupBy, scope, parties, kpi)
+├── api/                                   # DebtGroupApi (interface), DebtListFilter {groupBy, scope}, createDebtGroupKeys
+├── domain/types/                          # DebtGroupRow, DebtGroupCaseRow, DebtAmounts, DebtAnalytics, DebtHorizon*
+├── domain/rules/                          # debtAging (tuổi nợ, tone), debtGroupBy (nhãn nhóm, phần theo bên), debtListScope
+└── components/
+    ├── debtTone.styles.ts                 # tone → token up/warn/down/muted; debtNetToneText
+    ├── molecules/                         # DebtAgingBadge, DebtAgingBuckets, DebtPartyAmounts, DebtTopList, DebtBreakdownList
+    └── organisms/                         # DebtKpiGrid, DebtHorizonGrid, debt-table (cột nhóm, cột phiếu, buildDebtScopeFilterGroup)
+
+src/v2/modules/debts-garage/               # module mỏng
+├── debtsGarage.locale.ts                  # v2.debtsGarage.* (import "@/v2/core/debts" để chắc locale lõi đã nạp)
+├── api/                                   # debtsGarageApi, debtsGarageExportApi, debtsGarageVoucherApi, queries, mutations
+├── types/debtsGarage.types.ts             # SelectedDebtGroup
+├── drawers/debt-group-drawer/             # drawer nhóm: 3 thẻ tổng, tab Phải thu / Phải trả / Liên quan
+├── drawers/debt-horizon-drawer/           # phiếu theo mốc thời gian
+├── drawers/debt-voucher-modal/            # tạo phiếu thu (form lõi cases-garage)
+├── drawers/debt-export-drawer/            # xuất Excel nền: Phải thu / Phải trả / Cả hai
+├── pages/garage-debts-list/               # V2ModulePage, 3 tab, overview/
+└── test/                                  # fixtures, debtsGarage.story.tsx (nạp cache cho stories)
+```
+
+## 3. Quy tắc UI
+- Bảng Phải thu / Phải trả mặc định gộp theo xe (`groupBy=vehicle`) và "Còn nợ" (`scope=outstanding`). Nút "Hiển thị" (`toolbar.filterGroup`) chọn Còn nợ / Tất cả; đổi thì về trang 1 (`resetKey = groupBy:scope`). Trên mobile nút tìm kiếm hiện nhãn nhóm lọc đang chọn ("Còn nợ") thay cho chữ "Tìm kiếm".
+- Bấm nhãn nhóm mở drawer nhóm: tải cả hai chiều cùng `groupKey`; chiều trả 404 coi là rỗng. Mở từ Phải trả thì vào tab Phải trả.
+- Tạo phiếu thu từ dòng phiếu (hover → "Tạo phiếu thu" hoặc "Thao tác khác"): chỉ khi phiếu có `caseId` và còn nợ; số điền sẵn là phần khách (không có thì cả phiếu). Lưu xong invalidate `["v2","debts-garage"]`.
+- Xuất Excel: loại file chọn sẵn theo tab (Tổng quan → Cả hai). Một chiều gửi bộ lọc bảng (`toDebtFilterParams`) + `groupBy`, `scope`; "Cả hai" chỉ gửi `groupBy`, `scope`. Cột cố định khớp `debt-export.columns.ts` phía API.
+- Màu dùng token theme (`up`, `warn`, `down`, `muted`); không màu raw.
+
+## 4. Kiểm thử
+- Vitest: `bunx vitest run src/v2/core/debts src/v2/modules/debts-garage`.
+- Nav: `src/core/components/layout/adapters/__tests__/useV2AdaptedNavSections.test.ts`.
+- E2E: `bun run e2e:garage-debts-v2` (13 kiểm tra, desktop + 390×844, tạo phiếu thu rồi hủy), chi tiết ở skill `erp-e2e-playwright`.
+- Stories: drawer và tab dùng `withSeededQueries` (khóa cache phải khớp `debtGroupInitialQuery`, `debtHorizonInitialQuery`).
+
+## 5. Việc để sau
+- Bộ chọn "Xem theo" (xe / khách / đối tượng) trên trang; API đã hỗ trợ `groupBy`.
+- Phải trả theo NCC thật.
+- Khi V2 thay V1: đổi URL chính sang `/garage-debts`, giữ slug cũ làm `LEGACY_SLUGS`, bỏ `adminOnly`.

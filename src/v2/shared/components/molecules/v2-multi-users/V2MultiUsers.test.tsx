@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { V2MultiUsers } from "./V2MultiUsers";
 
 describe("V2MultiUsers", () => {
@@ -48,5 +48,40 @@ describe("V2MultiUsers", () => {
     expect(screen.getAllByText(/Danh sách người dùng \(3\)/)).toHaveLength(1);
     expect(screen.getByText("admin@liouni.com")).toBeInTheDocument();
     expect(screen.getByText("huy.nn@greenwayauto.vn")).toBeInTheDocument();
+  });
+
+  it("renders item actions for single user and inside popover when renderItemActions is provided", () => {
+    const onAction = vi.fn();
+    const { rerender } = render(
+      <V2MultiUsers
+        users={[{ id: "u1", email: "user1@liouni.com" }]}
+        renderItemActions={(u) => (
+          <button type="button" onClick={() => onAction(u.id)}>
+            Act {u.id}
+          </button>
+        )}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Act u1" }));
+    expect(onAction).toHaveBeenCalledWith("u1");
+
+    rerender(
+      <V2MultiUsers
+        users={[
+          { id: "u1", email: "user1@liouni.com" },
+          { id: "u2", email: "user2@liouni.com" },
+        ]}
+        renderItemActions={(u) => (
+          <button type="button" onClick={() => onAction(u.id)}>
+            Act {u.id}
+          </button>
+        )}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /2 người dùng/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Act u2" }));
+    expect(onAction).toHaveBeenCalledWith("u2");
   });
 });

@@ -237,28 +237,19 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
   return useMemo(() => {
     const sections: V2SidebarSectionData[] = [];
 
-    // 1. Dashboard
-    if (canReadDashboard) {
-      const dashboardItems: V2SidebarItem[] = [
-        {
-          id: "dashboard",
-          label: t("nav.items.dashboard", "Tổng quan"),
-          icon: LayoutDashboard,
-          href: "/dashboard",
-        },
-      ];
-      if (isAdminEmail) {
-        dashboardItems.push({
-          id: "admin-dashboard-v2",
-          label: t("nav.items.adminDashboardV2", "Tổng quan Quản trị (v2)"),
-          icon: LayoutDashboard,
-          href: "/admin-dashboard-v2",
-        });
-      }
+    // 1. Dashboard (Tạm thời tắt page Tổng quan /dashboard, giữ Tổng quan Quản trị v2)
+    if (canReadDashboard && isAdminEmail) {
       sections.push({
         id: "sec-dashboard",
         label: undefined,
-        items: dashboardItems,
+        items: [
+          {
+            id: "admin-dashboard-v2",
+            label: t("nav.items.adminDashboardV2", "Tổng quan Quản trị (v2)"),
+            icon: LayoutDashboard,
+            href: "/admin-dashboard-v2",
+          },
+        ],
       });
     }
 
@@ -477,6 +468,14 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           label: t("nav.items.garageDebts", "Công nợ garage"),
           icon: Users,
           href: "/garage-debts",
+        });
+      }
+      if (canReadGarageDebts && isAdminEmail) {
+        items.push({
+          id: "garage-debts-v2",
+          label: t("nav.items.garageDebtsV2", "Công nợ garage (v2)"),
+          icon: Users,
+          href: "/garage-debts-v2",
         });
       }
       if (canReadGarageOpex) {

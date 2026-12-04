@@ -1,5 +1,4 @@
 import * as React from "react";
-import { LayoutDashboard } from "lucide-react";
 import {
   V2Sidebar,
   V2RightPanel,
@@ -34,6 +33,7 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
   onSidebarItemContextMenu,
   onTabSelect,
   onTabClose,
+  onTabsReorder,
   onTabContextMenu,
   onSearchClick,
   onBranchClick,
@@ -73,17 +73,7 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
     return [{ label: t("v2.nav.items.dashboard", "Tổng quan") }];
   }, [effectiveSections, navItems, activeNavId, onNavigate, t, locale]);
 
-  const fallbackTabs = React.useMemo(
-    () => [
-      {
-        id: "dashboard",
-        label: t("v2.nav.items.dashboard", "Tổng quan"),
-        icon: LayoutDashboard,
-        isClosable: false,
-      },
-    ],
-    [t, locale],
-  );
+  const fallbackTabs = React.useMemo(() => [], []);
 
   const effectiveUserName =
     userName ?? t("v2.sidebar.userFallback", "Quản trị viên");
@@ -132,9 +122,10 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
         topbarActions={notificationNode}
         contentClassName={contentClassName}
         tabs={tabs ?? fallbackTabs}
-        activeTabId={activeTabId ?? "dashboard"}
+        activeTabId={activeTabId ?? ""}
         onTabSelect={onTabSelect ?? (() => {})}
         onTabClose={onTabClose}
+        onTabsReorder={onTabsReorder}
         onTabContextMenu={onTabContextMenu}
         renderClock={(clock) => <CalendarPopoverWidget trigger={clock} />}
       >

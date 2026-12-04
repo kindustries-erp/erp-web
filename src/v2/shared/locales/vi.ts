@@ -67,6 +67,7 @@ export const v2Vi = {
         garageCasesV2: "Hoạt động garage (v2)",
         garageCashflow: "Thu chi garage",
         garageDebts: "Công nợ garage",
+        garageDebtsV2: "Công nợ garage (v2)",
         garageOpex: "Chi phí vận hành Garage",
         garageOpexV2: "Chi phí vận hành Garage (v2)",
         garageProcurement: "Mua hàng Garage",
@@ -160,6 +161,7 @@ export const v2Vi = {
       ariaLabel: "Thanh tab đa nhiệm",
       closeTab: "Đóng tab {{name}}",
       closeTabShort: "Đóng tab",
+      pinnedAria: "Đã ghim",
       headerAriaLabel: "Thanh điều hướng tiêu đề",
       subAriaLabel: "Thanh điều hướng phụ",
       statusChipAriaLabel: "Lọc theo trạng thái",
@@ -167,6 +169,8 @@ export const v2Vi = {
     },
     contextMenu: {
       openInNewTab: "Mở trong tab mới",
+      pinTab: "Ghim tab",
+      unpinTab: "Bỏ ghim tab",
       closeThisTab: "Đóng tab này",
       closeTabsToRight: "Đóng tab bên phải",
       closeOtherTabs: "Đóng các tab khác",
@@ -307,8 +311,11 @@ export const v2Vi = {
       optionsTitle: "Tùy chọn thao tác",
     },
     guard: {
+      forbiddenCode: "403",
+      forbiddenTitle: "403 - Không có quyền truy cập",
       forbidden: "Bạn không có quyền truy cập trang này",
       forbiddenHint: "Liên hệ quản trị viên để được cấp quyền.",
+      backHome: "Về trang chủ",
       adminForbidden: "Khu vực giới hạn Quản trị",
       adminForbiddenHint:
         "Tài khoản của bạn không có thẩm quyền truy cập cổng quản trị. Vui lòng quay lại không gian nghiệp vụ.",

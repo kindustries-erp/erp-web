@@ -33,6 +33,8 @@ import { PageKey } from "@/shared/types";
 import { AppProviders } from "@/v2/app/providers";
 import { resolvePublicTool } from "@/v2/app/router/publicTools.config";
 import { resolvePublicDeckKey } from "@/v2/app/router/publicDecks.config";
+import { resolveFirstPermittedPage } from "@/v2/app/layouts/v2-app-layout/navigation/defaultPermittedPage";
+import { V2NavigationActionProvider } from "@/v2/shared/context/V2NavigationActionContext";
 
 type PageLoader = () => Promise<unknown>;
 
@@ -105,6 +107,12 @@ const OpexGarageV2Page = lazy(() =>
   })),
 );
 
+const GarageDebtsV2Page = lazy(() =>
+  import("@/v2/modules/debts-garage").then((m) => ({
+    default: m.GarageDebtsListPage,
+  })),
+);
+
 const GarageWorkshopProgressRoute = lazy(
   () => import("@/modules/garage/pages/GarageWorkshopProgressRoute"),
 );
@@ -140,10 +148,6 @@ const V2_DIFF_ADMIN_REDIRECT_MAP: Record<string, string> = {
   "/v2/admin/audit-logs": "/audit-logs-v2",
   "/v2/admin/dashboard": "/admin-dashboard-v2",
 };
-
-const loadDashboard = () =>
-  import("@/pages/Dashboard").then((m) => ({ default: m.Dashboard }));
-const Dashboard = lazy(loadDashboard);
 
 const loadInventoryDashboard = () =>
   import("@/pages/InventoryDashboard").then((m) => ({
@@ -382,7 +386,6 @@ const InvoiceDebtsPage = lazy(() =>
 );
 
 const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
-  dashboard: Dashboard,
   opex: OpexPage,
   loans: LoansListPage,
   "inventory-dashboard": InventoryDashboard,
@@ -461,10 +464,11 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
     adminOnly(<GarageCasesV2Page />, GARAGE_V2_TEST_EMAILS),
   "garage-opex-v2": () =>
     adminOnly(<OpexGarageV2Page />, GARAGE_V2_TEST_EMAILS),
+  "garage-debts-v2": () =>
+    adminOnly(<GarageDebtsV2Page />, GARAGE_V2_TEST_EMAILS),
 };
 
 const PAGE_PRELOADERS: Partial<Record<PageKey, PageLoader>> = {
-  dashboard: loadDashboard,
   "inventory-dashboard": loadInventoryDashboard,
   purchasing: loadMuaHang,
   "erp-inventory-stock": loadInventoryStockPage,
@@ -516,9 +520,16 @@ function AppPageFallback() {
 const PAGE_FALLBACK = <AppPageFallback />;
 
 export default function App() {
-  const { currentPage, currentInstanceId, isLoggedIn, syncFromUrl, openTabs } =
-    useAppStore();
-  const { bootstrapAction } = useAuthStore();
+  const {
+    currentPage,
+    currentInstanceId,
+    isLoggedIn,
+    syncFromUrl,
+    openTabs,
+    navigate,
+  } = useAppStore();
+  const { bootstrapAction, effectivePermissions, employee, profile } =
+    useAuthStore();
   const contentRef = useRef<HTMLDivElement | null>(null);
   const openTabsKey = openTabs.map((t) => t.instanceId).join("|");
   const publicDeckKey = resolvePublicDeckKey();
@@ -568,6 +579,16 @@ export default function App() {
         const isAdmin =
           useAuthStore.getState().employee?.email === "admin@liouni.com" ||
           useAuthStore.getState().profile?.email === "admin@liouni.com";
+        const authState =
+          typeof useAuthStore.getState === "function"
+            ? useAuthStore.getState()
+            : undefined;
+        const fallbackPage = authState
+          ? resolveFirstPermittedPage(
+              authState.effectivePermissions ?? [],
+              authState.employee?.email ?? authState.profile?.email,
+            )
+          : "garage-cases";
         const target = isAdmin
           ? diffComponentRedirect
           : normalizedPath === "/v2/customers"
@@ -578,7 +599,11 @@ export default function App() {
                 ? "/erp-invoices"
                 : normalizedPath === "/v2/admin/audit-logs"
                   ? "/erp-activity-logs"
-                  : "/dashboard";
+                  : pageToPath(
+                      fallbackPage === "dashboard"
+                        ? "garage-cases"
+                        : fallbackPage,
+                    );
         window.history.replaceState(null, "", target + location.search);
         const parsed = pathToPage(target, location.search);
         if (parsed) {
@@ -595,7 +620,12 @@ export default function App() {
         return;
       }
       const parsed = pathToPage(location.pathname, location.search);
-      if (parsed) {
+      if (
+        parsed &&
+        parsed.page !== "dashboard" &&
+        location.pathname !== "/" &&
+        location.pathname !== ""
+      ) {
         if (
           parsed.page === "loans" &&
           location.pathname.replace(/\/+$/, "") !== LOANS_TOOL_PATH
@@ -619,14 +649,101 @@ export default function App() {
         }
         syncFromUrl(parsed.page, parsed.tab, parsed.instanceIndex);
       } else {
-        history.replaceState(null, "", "/");
-        syncFromUrl("dashboard", undefined, 1);
+        const appState =
+          typeof useAppStore.getState === "function"
+            ? useAppStore.getState()
+            : undefined;
+        const preservedTabs = (appState?.openTabs ?? []).filter(
+          (t) => t.pageKey !== "dashboard",
+        );
+        const isRootPath =
+          location.pathname === "/" || location.pathname === "";
+        if (isRootPath && preservedTabs.length > 0) {
+          const activeTab =
+            preservedTabs.find(
+              (t) => t.instanceId === appState?.currentInstanceId,
+            ) ?? preservedTabs[0];
+          const targetPath =
+            activeTab.url ||
+            pageToPath(
+              activeTab.pageKey,
+              undefined,
+              activeTab.instanceIndex === 2 ? { _i: "2" } : undefined,
+            );
+          history.replaceState(null, "", targetPath);
+          syncFromUrl(activeTab.pageKey, undefined, activeTab.instanceIndex);
+          return;
+        }
+        const authState =
+          typeof useAuthStore.getState === "function"
+            ? useAuthStore.getState()
+            : undefined;
+        const firstPage = authState
+          ? resolveFirstPermittedPage(
+              authState.effectivePermissions ?? [],
+              authState.employee?.email ?? authState.profile?.email,
+            )
+          : "dashboard";
+        if (firstPage === "dashboard") return;
+        const targetPath = pageToPath(firstPage);
+        history.replaceState(null, "", targetPath);
+        const resolved = pathToPage(targetPath, "");
+        syncFromUrl(
+          resolved?.page ?? firstPage,
+          resolved?.tab,
+          resolved?.instanceIndex ?? 1,
+        );
       }
     };
     sync();
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
   }, []);
+
+  useEffect(() => {
+    if (!isLoggedIn || !Array.isArray(effectivePermissions)) return;
+    if (typeof window === "undefined") return;
+    const path = window.location.pathname;
+    if (path !== "/" && path !== "" && path !== "/dashboard") {
+      return;
+    }
+    const appState =
+      typeof useAppStore.getState === "function"
+        ? useAppStore.getState()
+        : undefined;
+    const validTabs = (appState?.openTabs ?? []).filter(
+      (t) => t.pageKey !== "dashboard",
+    );
+    if (path !== "/dashboard" && validTabs.length > 0) {
+      const activeTab =
+        validTabs.find((t) => t.instanceId === appState?.currentInstanceId) ??
+        validTabs[0];
+      const targetPath =
+        activeTab.url ||
+        pageToPath(
+          activeTab.pageKey,
+          undefined,
+          activeTab.instanceIndex === 2 ? { _i: "2" } : undefined,
+        );
+      window.history.replaceState(null, "", targetPath);
+      syncFromUrl(activeTab.pageKey, undefined, activeTab.instanceIndex);
+      return;
+    }
+    const firstPage = resolveFirstPermittedPage(
+      effectivePermissions,
+      employee?.email ?? profile?.email,
+    );
+    if (
+      firstPage !== "dashboard" &&
+      typeof useAppStore.getState === "function"
+    ) {
+      if (validTabs.length > 0) {
+        useAppStore.getState().navigate(firstPage);
+      } else {
+        useAppStore.getState().resetTabsToDefault(firstPage, true);
+      }
+    }
+  }, [isLoggedIn, effectivePermissions, employee?.email, profile?.email]);
 
   useEffect(() => {
     const el = contentRef.current;
@@ -720,40 +837,50 @@ export default function App() {
   }
 
   return (
-    <TooltipProvider>
-      <V2ShellLayout>
-        <div
-          ref={contentRef}
-          onScroll={keepContentXLocked}
-          className="app-content !pt-0 flex-1 h-full overflow-x-hidden overflow-y-auto"
-        >
-          <>
-            {(() => {
-              const activeTab = openTabs.find(
-                (tab) => tab.instanceId === currentInstanceId,
-              );
-              if (!activeTab) return <NotFound />;
-              const Component = PAGE_COMPONENTS[activeTab.pageKey];
-              if (!Component) return <NotFound />;
-              return (
-                <div key={activeTab.instanceId} className="block h-full">
-                  <Suspense fallback={PAGE_FALLBACK}>
-                    <Component instanceIndex={activeTab.instanceIndex} />
-                  </Suspense>
-                </div>
-              );
-            })()}
-            <SerialGenerationProgress />
-          </>
-        </div>
-      </V2ShellLayout>
-      <SlidePanel />
-      <TopProgressBar />
-      <V2Toaster />
-      <ReloadPrompt />
-      <V2AppContextMenu />
-      <DocumentDependencyModal />
-      <GlobalErpDocumentOpener />
-    </TooltipProvider>
+    <V2NavigationActionProvider
+      onGoHome={() => {
+        const defaultPage = resolveFirstPermittedPage(
+          effectivePermissions ?? [],
+          employee?.email ?? profile?.email,
+        );
+        navigate?.(defaultPage);
+      }}
+    >
+      <TooltipProvider>
+        <V2ShellLayout>
+          <div
+            ref={contentRef}
+            onScroll={keepContentXLocked}
+            className="app-content !pt-0 flex-1 h-full overflow-x-hidden overflow-y-auto"
+          >
+            <>
+              {(() => {
+                const activeTab = openTabs.find(
+                  (tab) => tab.instanceId === currentInstanceId,
+                );
+                if (!activeTab) return <NotFound />;
+                const Component = PAGE_COMPONENTS[activeTab.pageKey];
+                if (!Component) return <NotFound />;
+                return (
+                  <div key={activeTab.instanceId} className="block h-full">
+                    <Suspense fallback={PAGE_FALLBACK}>
+                      <Component instanceIndex={activeTab.instanceIndex} />
+                    </Suspense>
+                  </div>
+                );
+              })()}
+              <SerialGenerationProgress />
+            </>
+          </div>
+        </V2ShellLayout>
+        <SlidePanel />
+        <TopProgressBar />
+        <V2Toaster />
+        <ReloadPrompt />
+        <V2AppContextMenu />
+        <DocumentDependencyModal />
+        <GlobalErpDocumentOpener />
+      </TooltipProvider>
+    </V2NavigationActionProvider>
   );
 }

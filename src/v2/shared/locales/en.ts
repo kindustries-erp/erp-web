@@ -67,6 +67,7 @@ export const v2En: V2Dictionary = {
         garageCasesV2: "Garage Operations (v2)",
         garageCashflow: "Garage Cashflow",
         garageDebts: "Garage Debts",
+        garageDebtsV2: "Garage Debts (v2)",
         garageOpex: "Garage Opex",
         garageOpexV2: "Garage Opex (v2)",
         garageProcurement: "Garage Procurement",
@@ -160,6 +161,7 @@ export const v2En: V2Dictionary = {
       ariaLabel: "Multi-task tab bar",
       closeTab: "Close tab {{name}}",
       closeTabShort: "Close tab",
+      pinnedAria: "Pinned",
       headerAriaLabel: "Drawer top navigation tabs",
       subAriaLabel: "Drawer sub navigation tabs",
       statusChipAriaLabel: "Filter by status",
@@ -167,6 +169,8 @@ export const v2En: V2Dictionary = {
     },
     contextMenu: {
       openInNewTab: "Open in new tab",
+      pinTab: "Pin tab",
+      unpinTab: "Unpin tab",
       closeThisTab: "Close this tab",
       closeTabsToRight: "Close tabs to the right",
       closeOtherTabs: "Close other tabs",
@@ -308,8 +312,11 @@ export const v2En: V2Dictionary = {
       optionsTitle: "Action options",
     },
     guard: {
+      forbiddenCode: "403",
+      forbiddenTitle: "403 - Forbidden",
       forbidden: "You do not have permission to view this page",
       forbiddenHint: "Contact an administrator to request access.",
+      backHome: "Back to Home",
       adminForbidden: "Admin Area Restricted",
       adminForbiddenHint:
         "Your account does not have access permissions for the admin portal. Please return to the operational workspace.",

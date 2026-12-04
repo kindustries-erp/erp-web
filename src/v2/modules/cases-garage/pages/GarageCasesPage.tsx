@@ -9,6 +9,8 @@ import { GarageItemCodeField } from "@/v2/modules/items-garage";
 import { V2Stack } from "@/v2/shared/components/atoms/v2-stack";
 import { LineItemCodeFieldProvider } from "@/v2/shared/context/LineItemCodeFieldContext";
 import { V2ModulePage } from "@/v2/shared/components/templates/v2-module-page";
+import { V2PermissionGate } from "@/v2/shared/components/organisms/v2-permission-gate";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { GarageCaseDetailDrawer } from "../drawers/GarageCaseDetailDrawer";
 import { useGarageCaseOpenParam } from "../hooks/useGarageCaseOpenParam";
@@ -27,8 +29,7 @@ export interface GarageCasesPageProps {
   SourceDocumentViewer?: React.ComponentType<GarageSourceDocumentViewerProps>;
 }
 
-/** Trang `/garage-cases-v2?tab=overview|cases`. */
-export function GarageCasesPage({
+function GarageCasesContent({
   WorkflowGuide,
   QuoteLetterhead,
   InvoicePicker,
@@ -77,5 +78,19 @@ export function GarageCasesPage({
         casesTab,
       ]}
     />
+  );
+}
+
+/** Trang `/garage-cases-v2?tab=overview|cases`. */
+export function GarageCasesPage(props: GarageCasesPageProps) {
+  return (
+    <V2PermissionGate
+      permission={{
+        collection: V2ErpResource.GARAGE,
+        action: V2ErpAction.READ,
+      }}
+    >
+      <GarageCasesContent {...props} />
+    </V2PermissionGate>
   );
 }

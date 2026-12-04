@@ -90,8 +90,13 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
   }, []);
 
   const sections = useV2ShellNavSections();
-  const { tabs, activeTabId, handleTabSelect, handleTabClose } =
-    useV2AdaptedTabs();
+  const {
+    tabs,
+    activeTabId,
+    handleTabSelect,
+    handleTabClose,
+    handleTabsReorder,
+  } = useV2AdaptedTabs();
 
   // Global Ctrl+K / Cmd+K handler
   useEffect(() => {
@@ -264,6 +269,7 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
         onSidebarItemContextMenu={handleSidebarItemContextMenu}
         onTabSelect={handleTabSelect}
         onTabClose={handleTabClose}
+        onTabsReorder={handleTabsReorder}
         onTabContextMenu={handleTabContextMenu}
         breadcrumbs={breadcrumbs}
         appName={sidebarAppName}

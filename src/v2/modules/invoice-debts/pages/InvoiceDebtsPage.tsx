@@ -2,8 +2,10 @@ import * as React from "react";
 import { FileText } from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
+import { V2PermissionGate } from "@/v2/shared/components/organisms/v2-permission-gate";
 import { V2ModulePage } from "@/v2/shared/components/templates/v2-module-page";
 import type { V2ModuleTab } from "@/v2/shared/components/templates/v2-module-page/V2ModulePage.type";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import {
   v2ColumnPreferencesStorage,
   v2ViewPresetStorage,
@@ -14,7 +16,7 @@ import type { InvoiceDebt } from "../domain/entities/invoiceDebt";
 import { useInvoiceDebtsPage } from "./useInvoiceDebtsPage";
 import "../invoiceDebts.locale";
 
-export function InvoiceDebtsPage() {
+function InvoiceDebtsContent() {
   const state = useInvoiceDebtsPage();
   const { t } = state;
 
@@ -110,5 +112,24 @@ export function InvoiceDebtsPage() {
         </>
       }
     />
+  );
+}
+
+export function InvoiceDebtsPage() {
+  return (
+    <V2PermissionGate
+      permission={[
+        {
+          collection: V2ErpResource.INVOICE_DEBTS,
+          action: V2ErpAction.READ,
+        },
+        {
+          collection: V2ErpResource.INVOICES,
+          action: V2ErpAction.READ,
+        },
+      ]}
+    >
+      <InvoiceDebtsContent />
+    </V2PermissionGate>
   );
 }

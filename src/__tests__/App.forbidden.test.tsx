@@ -16,9 +16,14 @@ let appState = {
   ] as any,
 };
 
-vi.mock("@/core/config/appStore", () => ({
-  useAppStore: () => appState,
-}));
+vi.mock("@/core/config/appStore", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/core/config/appStore")>();
+  return {
+    ...actual,
+    useAppStore: () => appState,
+  };
+});
 
 vi.mock("@/modules/auth/domain/authStore", () => ({
   useAuthStore: () => ({

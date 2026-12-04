@@ -1,8 +1,6 @@
 import { PageKey, TabInfo, SectionRoot } from "@/shared/types";
 
-export const STATIC_TABS: Partial<Record<PageKey, TabInfo>> = {
-  dashboard: { labelKey: "nav.items.dashboard", closable: false },
-};
+export const STATIC_TABS: Partial<Record<PageKey, TabInfo>> = {};
 
 export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
   purchasing: { labelKey: "nav.items.purchasing", group: "purchasing" },
@@ -242,6 +240,10 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "breadcrumb.garageDebts",
     group: "garage",
   },
+  "garage-debts-v2": {
+    labelKey: "breadcrumb.garageDebts",
+    group: "garage",
+  },
   opex: {
     labelKey: "budget:pageTitle",
     group: "accounting",
@@ -401,6 +403,7 @@ export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
   "garage-customers": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],
   "garage-partners": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],
   "garage-debts": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],
+  "garage-debts-v2": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],
 };
 
 export const DUPLICATABLE_PAGES = new Set<PageKey>([
