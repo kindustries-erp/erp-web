@@ -51,5 +51,5 @@ src/v2/modules/debts-garage/               # module mỏng
 - Stories: drawer và tab dùng `withSeededQueries` (khóa cache phải khớp `debtGroupInitialQuery`, `debtHorizonInitialQuery`).
 
 ## 5. Việc để sau
-- Phải trả theo NCC thật: trên `erp_demo` phải trả xem theo Đối tượng chỉ ra 1 dòng `NCC_CHUA_XAC_DINH` (chưa gắn được nhà cung cấp).
+- Phải trả theo NCC (2026-12-04, KINDU-2908): xem theo Đối tượng ra dòng "Vật tư kho", "NCC chưa xác định" và từng đối tác TK 331 của KGara (tên như KGara, phần lớn là loại chi phí). Nhãn mã giữ chỗ do `debtGroupLabel` / `debtPlaceholderPartyCode` (`domain/rules/debtGroupBy.rule.ts`) dịch theo `v2.debts.placeholderParty.*`; `debtGroupDisplayLabel` và `DebtBreakdownList` dùng chung rule này. Cùng tên có thể hiện hai dòng nếu khác loại đối tượng (NCC và hoa hồng). E2E G7 trong `garage-debts-v2-groupby.e2e.mjs`.
 - Khi V2 thay V1: đổi URL chính sang `/garage-debts`, giữ slug cũ làm `LEGACY_SLUGS`, bỏ `adminOnly`.

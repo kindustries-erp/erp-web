@@ -3,6 +3,13 @@ export const debtsVi = {
   unassigned: "Chưa gắn",
   unknownParty: "Khác",
   noPlate: "Không biển số",
+  placeholderParty: {
+    VAT_TU_KHO: "Vật tư kho",
+    NCC_CHUA_XAC_DINH: "NCC chưa xác định",
+    MG_CHUA_XAC_DINH: "Môi giới chưa xác định",
+    GDV_CHUA_XAC_DINH: "Giám định viên chưa xác định",
+    BH_CHUA_XAC_DINH: "Bảo hiểm chưa xác định",
+  },
   direction: {
     RECEIVABLE: "Phải thu",
     PAYABLE: "Phải trả",

@@ -5,6 +5,13 @@ export const debtsEn: typeof debtsVi = {
   unassigned: "Unassigned",
   unknownParty: "Other",
   noPlate: "No plate",
+  placeholderParty: {
+    VAT_TU_KHO: "Stock materials",
+    NCC_CHUA_XAC_DINH: "Unidentified supplier",
+    MG_CHUA_XAC_DINH: "Unidentified broker",
+    GDV_CHUA_XAC_DINH: "Unidentified assessor",
+    BH_CHUA_XAC_DINH: "Unidentified insurer",
+  },
   direction: {
     RECEIVABLE: "Receivable",
     PAYABLE: "Payable",

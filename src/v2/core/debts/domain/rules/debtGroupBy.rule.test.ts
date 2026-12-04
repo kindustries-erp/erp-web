@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { lookupV2ModuleKey } from "@/v2/shared/locales";
+import "../../debts.locale";
 import {
   DEFAULT_DEBT_GROUP_BY,
   debtPartiesOf,
   debtPartyAmounts,
   isUnassignedDebtGroupKey,
+  debtGroupLabel,
+  debtPlaceholderPartyCode,
   parseDebtGroupBy,
 } from "./debtGroupBy.rule";
 import type { DebtAmounts } from "../types/debtGroup.types";
@@ -54,5 +58,49 @@ describe("debtGroupBy.rule", () => {
     expect(debtPartyAmounts("PAYABLE", amounts, true)).toEqual([
       { party: "COMMISSION_BROKER", amount: 7 },
     ]);
+  });
+});
+
+const tr = (lang: "vi" | "en") => (key: string, fb?: string) => {
+  const v = lookupV2ModuleKey(lang, key);
+  return typeof v === "string" ? v : (fb ?? key);
+};
+
+describe("mã giữ chỗ của đối tượng", () => {
+  it("chỉ nhận mã giữ chỗ khi xem theo đối tượng", () => {
+    expect(debtPlaceholderPartyCode("party", "SUPPLIER|VAT_TU_KHO")).toBe(
+      "VAT_TU_KHO",
+    );
+    expect(
+      debtPlaceholderPartyCode("party", "SUPPLIER|NCC_CHUA_XAC_DINH|name:A"),
+    ).toBe("NCC_CHUA_XAC_DINH");
+    expect(debtPlaceholderPartyCode("party", "SUPPLIER|KHA-000097")).toBeNull();
+    expect(
+      debtPlaceholderPartyCode("vehicle", "SUPPLIER|VAT_TU_KHO"),
+    ).toBeNull();
+  });
+
+  it("nhãn dịch theo ngôn ngữ; NCC thật giữ tên API", () => {
+    const row = {
+      groupBy: "party" as const,
+      groupKey: "SUPPLIER|VAT_TU_KHO",
+      groupLabel: "Vật tư kho",
+    };
+    expect(debtGroupLabel(tr("vi"), row)).toBe("Vật tư kho");
+    expect(debtGroupLabel(tr("en"), row)).toBe("Stock materials");
+    expect(
+      debtGroupLabel(tr("en"), {
+        groupBy: "party",
+        groupKey: "COMMISSION_BROKER|MG_CHUA_XAC_DINH",
+        groupLabel: "Môi giới chưa xác định",
+      }),
+    ).toBe("Unidentified broker");
+    expect(
+      debtGroupLabel(tr("vi"), {
+        groupBy: "party",
+        groupKey: "SUPPLIER|KHA-000097",
+        groupLabel: "Gia công ngoài",
+      }),
+    ).toBe("Gia công ngoài");
   });
 });
