@@ -1,0 +1,135 @@
+import type { DebtGroupBy } from "./debtGroup.types";
+
+/** Mốc tuổi nợ (bảng mốc thời gian), khớp `GET analytics/time-horizons/:horizon/cases`. */
+export const DEBT_AGING_HORIZONS = [
+  "nextWeekDue",
+  "nextMonthDue",
+  "overdue31To60",
+  "overdue61To90",
+  "criticalOverdue90Plus",
+] as const;
+export type DebtAgingHorizon = (typeof DEBT_AGING_HORIZONS)[number];
+
+/** Mốc dự báo theo hạn thanh toán (ngày tính nợ + 30). */
+export const DEBT_FORECAST_HORIZONS = [
+  "forecastNext7Days",
+  "forecastNext30Days",
+] as const;
+export type DebtForecastHorizon = (typeof DEBT_FORECAST_HORIZONS)[number];
+
+export type DebtHorizon = DebtAgingHorizon | DebtForecastHorizon;
+
+export interface DebtHorizonAmounts {
+  receivable: number;
+  payable: number;
+  net: number;
+}
+
+export type DebtAgingBracket = "0_30" | "31_60" | "61_90" | "over_90";
+
+export interface DebtAgingComparisonItem {
+  bracket: DebtAgingBracket;
+  label: string;
+  receivableAmount: number;
+  payableAmount: number;
+  netAmount: number;
+}
+
+export interface DebtAnalyticsSummary {
+  totalReceivable: number;
+  paidReceivable: number;
+  remainingReceivable: number;
+  totalPayable: number;
+  paidPayable: number;
+  remainingPayable: number;
+  netBalance: number;
+  collectionRate: number;
+  paymentRate: number;
+}
+
+export interface DebtTopGroup {
+  groupBy?: DebtGroupBy;
+  groupKey?: string;
+  licensePlates?: string[];
+  accountKey: string;
+  partnerCode: string;
+  partnerName: string;
+  totalAmount: number;
+  balanceAmount: number;
+  overdueAmount: number;
+  maxAgingDays: number;
+  caseCount: number;
+}
+
+export interface DebtCashTrendPoint {
+  label: string;
+  cashIn: number;
+  cashOut: number;
+  netCash: number;
+}
+
+/** Response `GET analytics`. */
+export interface DebtAnalytics {
+  summary: DebtAnalyticsSummary;
+  agingComparison: DebtAgingComparisonItem[];
+  timeHorizons: Record<DebtAgingHorizon, DebtHorizonAmounts> & {
+    /** @deprecated bằng overdue31To60 + overdue61To90 */
+    overdue30To90?: DebtHorizonAmounts;
+  };
+  forecastHorizons: {
+    next7Days: DebtHorizonAmounts;
+    next30Days: DebtHorizonAmounts;
+    expectedCashflow: DebtHorizonAmounts;
+    defaultRiskProvision: {
+      receivableRisk: number;
+      payableRisk: number;
+      netRisk: number;
+    };
+  };
+  cashTrend: DebtCashTrendPoint[];
+  topReceivableCustomers: DebtTopGroup[];
+  topPayableSuppliers: DebtTopGroup[];
+}
+
+/** Một phiếu trong danh sách theo mốc. */
+export interface DebtHorizonCaseRow {
+  id: string;
+  caseId: string | null;
+  soChungTu: string | null;
+  bienSoXe: string | null;
+  accountKey: string;
+  customerCode: string | null;
+  customerName: string | null;
+  totalAmount: number;
+  paidAmount: number;
+  balanceAmount: number;
+  completionDate: string | null;
+  agingDays: number;
+  branchExternalId: string | null;
+  status: string;
+  description: string;
+}
+
+export interface DebtHorizonTopPartner {
+  groupBy?: DebtGroupBy;
+  groupKey?: string;
+  licensePlates?: string[];
+  accountKey: string;
+  partnerCode: string;
+  partnerName: string;
+  partnerType: "CUSTOMER" | "VEHICLE" | "PARTY";
+  balanceAmount: number;
+  caseCount: number;
+  sharePercentage: number;
+}
+
+/** `extraData.summary` của danh sách theo mốc. */
+export interface DebtHorizonSummary {
+  horizon: string;
+  horizonLabel: string;
+  receivableAmount: number;
+  receivableTotalAmount: number;
+  receivedAmount: number;
+  receivableCount: number;
+  topPartners: DebtHorizonTopPartner[];
+}

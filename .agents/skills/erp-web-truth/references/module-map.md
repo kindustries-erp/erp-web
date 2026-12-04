@@ -14,6 +14,7 @@ Tra module cần sửa ở bảng dưới, rồi đọc `../../modules/<module>/
 | `calendar-events-management` | Module Web V2 Footer Calendar Popover & Event Widget (`CalendarPopoverWidget`), tích hợp Multi Attachments V2 (`V2AttachmentsPanel`, `V2File… |
 | `cash-vouchers` | Tri thức frontend cho drawer tạo mới phiếu thu/chi tiền mặt (bản V2 trong src/v2/modules/cash-vouchers), được cầu nối V1 mở từ tab Sao kê ti… |
 | `company-profile-management` | Hồ sơ công ty V2 (Web Drawer-Only): core `src/v2/core/company-profile/` + module `src/v2/modules/company-profile-management/`, `shortName` c… |
+| `debts-garage` | Module tri thức Công nợ Garage V2 trong erp-web gồm lõi src/v2/core/debts (kiểu, rule tuổi nợ/mốc/gộp/phạm vi, KPI, mốc thời gian, top list,… |
 | `employees-core` | Module tri thức Nhân viên V2 trong erp-web gồm lõi src/v2/core/employees và thin module src/v2/modules/employees-management (route /v2/emplo… |
 | `erp-inventory-adjustments` | Module tri thức Quản lý Kiểm kê & Điều chỉnh Kho trong ERP |
 | `erp-inventory-items` | Module tri thức Danh mục Mặt hàng & Master Data Kho trong ERP |

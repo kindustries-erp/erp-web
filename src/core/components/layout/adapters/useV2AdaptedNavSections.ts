@@ -470,6 +470,14 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           href: "/garage-debts",
         });
       }
+      if (canReadGarageDebts && isAdminEmail) {
+        items.push({
+          id: "garage-debts-v2",
+          label: t("nav.items.garageDebtsV2", "Công nợ garage (v2)"),
+          icon: Users,
+          href: "/garage-debts-v2",
+        });
+      }
       if (canReadGarageOpex) {
         items.push({
           id: "garage-opex",

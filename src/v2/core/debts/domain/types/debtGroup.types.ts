@@ -1,0 +1,74 @@
+/**
+ * Kiểu dữ liệu công nợ V2 (họ debts), khớp response `/api/v2/debts-garage`.
+ * Phải thu và phải trả dùng chung một dạng dòng; `groupBy` quyết định cách gộp.
+ */
+export const DEBT_GROUP_BY = ["vehicle", "customer", "party"] as const;
+export type DebtGroupBy = (typeof DEBT_GROUP_BY)[number];
+
+/** Phạm vi bảng: chỉ nhóm còn nợ, hoặc cả nhóm đã trả hết. */
+export const DEBT_LIST_SCOPES = ["outstanding", "all"] as const;
+export type DebtListScope = (typeof DEBT_LIST_SCOPES)[number];
+
+export type DebtDirection = "RECEIVABLE" | "PAYABLE";
+
+/** Bên công nợ trên sổ nợ. */
+export type DebtPartyType =
+  | "CUSTOMER"
+  | "INSURER"
+  | "SUPPLIER"
+  | "COMMISSION_BROKER";
+
+/** Cột tiền chung của mọi dòng công nợ. Ngày dạng `YYYY-MM-DD`. */
+export interface DebtAmounts {
+  caseCount: number;
+  totalAmount: number;
+  paidAmount: number;
+  balanceAmount: number;
+  customerBalance: number;
+  insurerBalance: number;
+  supplierBalance: number;
+  commissionBalance: number;
+  latestDate: string | null;
+  oldestDate: string | null;
+  maxAgingDays: number;
+  aging0_30: number;
+  aging31_60: number;
+  aging61_90: number;
+  agingOver90: number;
+}
+
+/** Một dòng công nợ đã gộp; mở chi tiết bằng `groupBy` + `groupKey`. */
+export interface DebtGroupRow extends DebtAmounts {
+  groupBy: DebtGroupBy;
+  groupKey: string;
+  groupLabel: string;
+  licensePlates: string[];
+  customerNames: string;
+  partyNames: string;
+  accountKey: string;
+  branchExternalId: string | null;
+}
+
+/** Một phiếu trong nhóm. */
+export interface DebtGroupCaseRow extends DebtAmounts {
+  caseId: string | null;
+  caseCode: string;
+  statusName: string;
+  licensePlate: string;
+  customerName: string;
+  partyNames: string;
+}
+
+/** Bảng phụ của nhóm: theo bên công nợ (khi gộp theo xe) hoặc theo xe. */
+export interface DebtGroupBreakdownRow extends DebtAmounts {
+  groupBy: DebtGroupBy;
+  groupKey: string;
+  groupLabel: string;
+  partyType: DebtPartyType | string;
+}
+
+/** `extraData` của `GET .../cases`. */
+export interface DebtGroupCasesExtra {
+  group: DebtGroupRow;
+  breakdown: DebtGroupBreakdownRow[];
+}

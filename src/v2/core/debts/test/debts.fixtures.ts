@@ -1,0 +1,60 @@
+import type {
+  DebtAmounts,
+  DebtGroupCaseRow,
+  DebtGroupRow,
+} from "../domain/types/debtGroup.types";
+import type { DebtAnalyticsSummary } from "../domain/types/debtAnalytics.types";
+
+/** Dữ liệu mẫu cho test và story của lõi debts (không phải dữ liệu thật). */
+export const debtAmountsFixture: DebtAmounts = {
+  caseCount: 3,
+  totalAmount: 12_500_000,
+  paidAmount: 4_000_000,
+  balanceAmount: 8_500_000,
+  customerBalance: 5_000_000,
+  insurerBalance: 3_500_000,
+  supplierBalance: 0,
+  commissionBalance: 0,
+  latestDate: "2026-11-20",
+  oldestDate: "2026-08-02",
+  maxAgingDays: 123,
+  aging0_30: 2_000_000,
+  aging31_60: 1_500_000,
+  aging61_90: 0,
+  agingOver90: 5_000_000,
+};
+
+export const debtGroupRowFixture: DebtGroupRow = {
+  ...debtAmountsFixture,
+  groupBy: "vehicle",
+  groupKey: "30A12345",
+  groupLabel: "30A12345",
+  licensePlates: ["30A12345"],
+  customerNames: "Khách mẫu A",
+  partyNames: "Khách mẫu A, Bảo hiểm mẫu",
+  accountKey: "MAIN",
+  branchExternalId: null,
+};
+
+export const debtCaseRowFixture: DebtGroupCaseRow = {
+  ...debtAmountsFixture,
+  caseCount: 1,
+  caseId: "00000000-0000-4000-8000-000000000001",
+  caseCode: "PSC-0001",
+  statusName: "Hoàn thành",
+  licensePlate: "30A12345",
+  customerName: "Khách mẫu A",
+  partyNames: "Khách mẫu A",
+};
+
+export const debtSummaryFixture: DebtAnalyticsSummary = {
+  totalReceivable: 100_000_000,
+  paidReceivable: 60_000_000,
+  remainingReceivable: 40_000_000,
+  totalPayable: 80_000_000,
+  paidPayable: 30_000_000,
+  remainingPayable: 50_000_000,
+  netBalance: -10_000_000,
+  collectionRate: 60,
+  paymentRate: 37.5,
+};

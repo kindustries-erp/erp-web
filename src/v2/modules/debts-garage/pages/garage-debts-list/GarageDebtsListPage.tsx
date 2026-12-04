@@ -1,0 +1,75 @@
+import * as React from "react";
+import { FileSpreadsheet, Wallet } from "lucide-react";
+import type { DebtGroupRow } from "@/v2/core/debts";
+import {
+  V2Button,
+  V2ModulePage,
+  V2ModulePageTabVariant,
+} from "@/v2/shared/components";
+import { DebtExportDrawer } from "../../drawers/debt-export-drawer";
+import { DebtGroupDrawer } from "../../drawers/debt-group-drawer";
+import { DebtHorizonDrawer } from "../../drawers/debt-horizon-drawer";
+import "../../debtsGarage.locale";
+import { useGarageDebtsListPage } from "./GarageDebtsListPage.hook";
+import { DEBT_EXPORT_KIND_BY_TAB } from "../../drawers/debt-export-drawer/DebtExportDrawer.helper";
+import { buildGarageDebtsTabs } from "./GarageDebtsListPage.tabs";
+
+export interface GarageDebtsListPageProps {
+  className?: string;
+}
+
+/** Trang `/garage-debts-v2`: Tổng quan, Phải thu, Phải trả (mặc định gộp theo xe). */
+export const GarageDebtsListPage: React.FC<GarageDebtsListPageProps> = ({
+  className,
+}) => {
+  const state = useGarageDebtsListPage();
+  const { t } = state;
+  const tabs = React.useMemo(() => buildGarageDebtsTabs(state), [state]);
+
+  return (
+    <V2ModulePage<DebtGroupRow>
+      className={className}
+      tabVariant={V2ModulePageTabVariant.PILL}
+      title={t("v2.debtsGarage.page.title")}
+      description={t("v2.debtsGarage.page.subtitle")}
+      icon={<Wallet className="h-4 w-4" />}
+      actions={
+        <V2Button
+          variant="outline"
+          data-testid="debts-garage-export"
+          onClick={() => state.setExportOpen(true)}
+          className="min-h-[44px] gap-1.5 sm:min-h-0"
+        >
+          <FileSpreadsheet className="h-4 w-4" />
+          {t("v2.debtsGarage.export.open")}
+        </V2Button>
+      }
+      tabs={tabs}
+      activeTab={state.activeTab}
+      onTabChange={(key) => state.setActiveTab(key as typeof state.activeTab)}
+      syncUrl
+      overlays={
+        <>
+          <DebtHorizonDrawer
+            horizon={state.horizon}
+            groupBy={state.groupBy}
+            onClose={() => state.setHorizon(null)}
+          />
+          {state.exportOpen && (
+            <DebtExportDrawer
+              onClose={() => state.setExportOpen(false)}
+              initialKind={DEBT_EXPORT_KIND_BY_TAB[state.activeTab]}
+              filter={{ groupBy: state.groupBy, scope: state.scope }}
+              queries={state.tableQueries.current}
+            />
+          )}
+          <DebtGroupDrawer
+            group={state.selectedGroup}
+            onClose={() => state.setSelectedGroup(null)}
+          />
+        </>
+      }
+    />
+  );
+};
+GarageDebtsListPage.displayName = "GarageDebtsListPage";
