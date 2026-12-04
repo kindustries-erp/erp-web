@@ -204,6 +204,9 @@ export interface V2RightPanelProps {
   activeTabId?: string;
   onTabSelect?: (id: string) => void;
   onTabClose?: (id: string) => void;
+  hideTopbarUtilities?: boolean;
+  tabBarPosition?: V2TabBarPosition; // V2TabBarPosition.TOP (mặc định) | V2TabBarPosition.BOTTOM (Google theme)
+  variant?: V2RightPanelVariant; // V2RightPanelVariant.FLOATING (mặc định) | V2RightPanelVariant.SEAMLESS (1 khối liền mạch)
   children?: ReactNode;
   className?: string;
 }
@@ -450,6 +453,8 @@ cd erp/erp-web && bun run storybook
 - `loadingVariant` (7 biến thể `V2LoadingVariant`) áp dụng thống nhất cho `AppPageFallback` (`src/App.tsx`), `V2PageFallback`, và `DrawerStateGuard`; `topProgressBarEnabled` điều khiển hiển thị `TopProgressBar`.
 
 ---
+
+- **Tuân thủ Kiểm tra (2026-12)**: Mọi thay đổi ở Layout V2 đã bổ sung cặp theme `google-light` / `google-dark` (`src/styles/themes/google.css`, `v2-theme.css`) kèm chế độ Top-Nav hợp nhất 1 khối liền mạch trên Desktop (`p-0 gap-0`, `V2TopNavBarVariant.SEAMLESS`, `V2RightPanelVariant.SEAMLESS`, `V2TopNavMegaMenu` phẳng gọn `min-h-[34px] gap-y-0.5`, `V2NavItem` + `formatV2TopNavLabel` tại `src/v2/shared/types/v2-nav.type.ts`), `V2PopoverSide` / `V2PopoverAlign` dùng chung tại `src/v2/shared/types/v2-popover.type.ts` cho `V2UserMenu` / `Popover` / `V2Dropdown` / `V2Tooltip`, `V2ThemeGroup` chia nhóm `Light` / `Dark` kiểu VS Code (`Midnight` ở cuối), chuyển `V2TabBar` (`V2TabBarVariant.APP`) xuống đáy (`tabBarPosition={V2TabBarPosition.BOTTOM}`) ngay trên `V2StatusBar`, ẩn `V2BranchBadge` góc phải `V2TopNavBar`, dùng `V2TopNavMegaMenuVariant` (`AUTO` / `COMPACT` 2 cột / `WIDE` 3 cột) cỡ chữ `14px` và tối ưu Mobile-First (`>= 44px` touch target, safe-area insets).
 
 ## 8. Quy Chuẩn Kiểm Thử & Quality Gate
 

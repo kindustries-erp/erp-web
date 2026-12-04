@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { Bell, ChevronsUpDown } from "lucide-react";
-import { useAppStore } from "@/core/config/appStore";
+import { useAppStore, isTopNavTheme } from "@/core/config/appStore";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
 import {
   ErpCompanyProfileDrawer,
@@ -18,6 +18,8 @@ import {
   V2UniversalSearchModal,
   V2NotificationPopover,
   V2UserMenu,
+  V2PopoverSide,
+  V2PopoverAlign,
   V2Button,
   V2Text,
   triggerV2ContextMenu,
@@ -197,9 +199,13 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
     ];
   }, [currentPage, sections, t]);
 
+  const isTopNav = isTopNavTheme(appTheme);
+
   const userMenuNode = useCallback(
     ({ collapsed = false }: { collapsed?: boolean } = {}) => (
       <V2UserMenu
+        side={isTopNav ? V2PopoverSide.BOTTOM : V2PopoverSide.TOP}
+        align={isTopNav ? V2PopoverAlign.END : V2PopoverAlign.START}
         onOpenProfile={() => setUserProfileOpen(true)}
         onOpenSettings={() => setUserSettingsOpen(true)}
       >
@@ -234,7 +240,7 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
         </div>
       </V2UserMenu>
     ),
-    [av, displayName],
+    [av, displayName, isTopNav],
   );
 
   const notificationNode = (

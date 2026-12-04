@@ -149,6 +149,16 @@ export const v2En: V2Dictionary = {
       languageEn: "English",
       mainBranch: "Main Branch",
     },
+    topNav: {
+      mainNavAria: "Main navigation",
+      more: "More",
+      openSection: "Open section",
+      sectionHint: "Quick access to modules in this section",
+      overflowHint: "Other system modules",
+      mobileMenuTitle: "Navigation",
+      searchPlaceholder: "Search modules...",
+      emptyResult: "No matching modules found",
+    },
     universalSearch: {
       placeholder: "Search menus, actions...",
       noResults: "No matching results found",

@@ -113,4 +113,5 @@ export {
   PinOff,
   Type,
   RotateCcw,
+  Menu,
 } from "lucide-react";

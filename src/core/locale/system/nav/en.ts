@@ -145,6 +145,8 @@ export const navEn = {
   bottom: {
     themeLight: "Light mode",
     themeDark: "Dark mode",
+    themeGroupLight: "Light",
+    themeGroupDark: "Dark",
     themeStyle: "Theme",
     themeSystem: "System",
     themeShell: "Shell",
@@ -154,6 +156,8 @@ export const navEn = {
     themeClassicLight: "Light Classic",
     themeClassicDark: "Dark Classic",
     themeMidnight: "Midnight",
+    themeGoogleLight: "Light Google",
+    themeGoogleDark: "Dark Google",
     settings: "Settings",
     language: "English",
     languageLabel: "Language",

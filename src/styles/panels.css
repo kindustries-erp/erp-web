@@ -99,7 +99,8 @@
    applyDocumentTheme also sets `.dark` for the OS/browser preference, even
    while the selected app theme remains classic or orcaq. Keep that preference
    local to this drawer so its V2 content receives a complete dark palette with Teal accent. */
-.dark:not(.theme-midnight):not(.theme-shell-dark) [data-v2-standard-drawer] {
+.dark:not(.theme-midnight):not(.theme-shell-dark):not(.theme-google-dark)
+  [data-v2-standard-drawer] {
   color-scheme: dark;
   --background: #121417;
   --surface: #1d2129;

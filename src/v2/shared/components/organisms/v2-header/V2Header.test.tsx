@@ -79,7 +79,7 @@ describe("V2Header Organism", () => {
     expect(handleClickLogo).toHaveBeenCalledTimes(1);
   });
 
-  it("áp dụng class responsive: giảm height mobile h-11 sm:h-14, hiện item cuối breadcrumb trên mobile, logo order-1, breadcrumb order-2, actions order-3, avatar order-4", () => {
+  it("áp dụng class responsive: giảm height mobile min-h-[44px] h-12 sm:h-14, hiện item cuối breadcrumb trên mobile, logo order-1, breadcrumb order-2, actions order-3, avatar order-4", () => {
     const { container } = render(
       <V2Header
         breadcrumbs={[
@@ -93,7 +93,8 @@ describe("V2Header Organism", () => {
     );
 
     const header = screen.getByTestId("v2-header");
-    expect(header).toHaveClass("h-11");
+    expect(header).toHaveClass("min-h-[44px]");
+    expect(header).toHaveClass("h-12");
     expect(header).toHaveClass("sm:h-14");
 
     const logoContainer = screen.getByTestId(

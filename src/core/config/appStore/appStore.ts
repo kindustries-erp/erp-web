@@ -585,6 +585,8 @@ export const useAppStore = create<AppState>()(
           AppThemeEnum.SHELL_LIGHT,
           AppThemeEnum.SHELL_DARK,
           AppThemeEnum.MIDNIGHT,
+          AppThemeEnum.GOOGLE_LIGHT,
+          AppThemeEnum.GOOGLE_DARK,
           AppThemeEnum.SYSTEM,
         ];
         const idx = order.indexOf(get().appTheme);

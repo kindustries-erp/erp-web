@@ -1,4 +1,5 @@
 import * as React from "react";
+import type { V2PopoverAlign, V2PopoverSide } from "@/v2/shared/types";
 
 export interface V2DropdownItem {
   key?: string;
@@ -36,10 +37,10 @@ export interface V2DropdownProps {
   open?: boolean;
   /** Callback khi trạng thái mở/đóng thay đổi */
   onOpenChange?: (open: boolean) => void;
-  /** Canh lề (Desktop): 'start' | 'center' | 'end' */
-  align?: "start" | "center" | "end";
-  /** Vị trí hiển thị (Desktop): 'top' | 'right' | 'bottom' | 'left' */
-  side?: "top" | "right" | "bottom" | "left";
+  /** Canh lề (Desktop): V2PopoverAlign */
+  align?: V2PopoverAlign | `${V2PopoverAlign}`;
+  /** Vị trí hiển thị (Desktop): V2PopoverSide */
+  side?: V2PopoverSide | `${V2PopoverSide}`;
   /** Khoảng cách từ trigger đến dropdown panel (px) */
   sideOffset?: number;
   /** Tiêu đề dropdown (hữu ích cho Mobile Bottom Sheet) */

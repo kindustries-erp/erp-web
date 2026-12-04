@@ -149,6 +149,16 @@ export const v2Vi = {
       languageEn: "English",
       mainBranch: "Chi nhánh chính",
     },
+    topNav: {
+      mainNavAria: "Điều hướng chính",
+      more: "Thêm",
+      openSection: "Mở phân hệ",
+      sectionHint: "Truy cập nhanh các nghiệp vụ thuộc phân hệ",
+      overflowHint: "Các phân hệ khác trong hệ thống",
+      mobileMenuTitle: "Điều hướng hệ thống",
+      searchPlaceholder: "Tìm chức năng...",
+      emptyResult: "Không tìm thấy chức năng phù hợp",
+    },
     universalSearch: {
       placeholder: "Tìm kiếm menu, tác vụ...",
       noResults: "Không tìm thấy kết quả phù hợp",

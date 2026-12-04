@@ -1,14 +1,15 @@
 import * as React from "react";
+import type { V2PopoverAlign, V2PopoverSide } from "@/v2/shared/types";
 
 export interface V2TooltipProps {
   /** Nội dung tooltip hiển thị (text hoặc ReactNode) */
   content: React.ReactNode;
   /** Phần tử nhận sự kiện hover/focus */
   children: React.ReactNode;
-  /** Vị trí hiển thị: 'top' | 'right' | 'bottom' | 'left' (mặc định: 'top') */
-  side?: "top" | "right" | "bottom" | "left";
-  /** Canh lề: 'start' | 'center' | 'end' (mặc định: 'center') */
-  align?: "start" | "center" | "end";
+  /** Vị trí hiển thị: V2PopoverSide (mặc định: V2PopoverSide.TOP) */
+  side?: V2PopoverSide | `${V2PopoverSide}`;
+  /** Canh lề: V2PopoverAlign (mặc định: V2PopoverAlign.CENTER) */
+  align?: V2PopoverAlign | `${V2PopoverAlign}`;
   /** Khoảng cách từ trigger đến panel tooltip (px) (mặc định: 6) */
   sideOffset?: number;
   /** Độ trễ trước khi hiện (ms) (mặc định: 200) */

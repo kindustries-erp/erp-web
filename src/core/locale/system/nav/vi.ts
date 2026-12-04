@@ -145,6 +145,8 @@ export const navVi = {
   bottom: {
     themeLight: "Giao diện sáng",
     themeDark: "Giao diện tối",
+    themeGroupLight: "Sáng (Light)",
+    themeGroupDark: "Tối (Dark)",
     themeStyle: "Theme",
     themeSystem: "Theo hệ thống",
     themeShell: "Shell",
@@ -154,6 +156,8 @@ export const navVi = {
     themeClassicLight: "Light Classic",
     themeClassicDark: "Dark Classic",
     themeMidnight: "Midnight",
+    themeGoogleLight: "Light Google",
+    themeGoogleDark: "Dark Google",
     settings: "Cài đặt",
     language: "Tiếng Việt",
     languageLabel: "Ngôn ngữ",

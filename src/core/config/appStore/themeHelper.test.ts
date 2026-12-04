@@ -35,6 +35,21 @@ describe("themeHelper", () => {
     expect(cl.contains("theme-classic-dark")).toBe(false);
   });
 
+  it("applies Light Google and Dark Google correctly", () => {
+    applyDocumentTheme("google-light");
+    const cl = document.documentElement.classList;
+    expect(cl.contains("theme-google")).toBe(true);
+    expect(cl.contains("theme-google-light")).toBe(true);
+    expect(cl.contains("theme-google-dark")).toBe(false);
+    expect(cl.contains("dark")).toBe(false);
+
+    applyDocumentTheme("google-dark");
+    expect(cl.contains("theme-google")).toBe(true);
+    expect(cl.contains("theme-google-dark")).toBe(true);
+    expect(cl.contains("theme-google-light")).toBe(false);
+    expect(cl.contains("dark")).toBe(true);
+  });
+
   it("notifies callback when system dark mode changes for classic family", () => {
     const callback = vi.fn();
     const unregister = registerThemeChangeCallback(callback);
