@@ -7,7 +7,9 @@ import {
   V2ConfirmModal,
   V2ModulePage,
   V2ModulePageTabVariant,
+  V2PermissionGate,
 } from "@/v2/shared/components";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { OpexGarageDrawer } from "../../drawers/opex-garage-drawer";
 import { OpexGarageExportDrawer } from "../../drawers/opex-garage-export-drawer";
 import "../../opexGarage.locale";
@@ -22,7 +24,7 @@ export interface OpexGarageListPageProps {
 }
 
 /** Trang `/garage-opex-v2`: bảng chi phí theo nhóm, drawer và hộp xóa. */
-export const OpexGarageListPage: React.FC<OpexGarageListPageProps> = ({
+const OpexGarageListPageContent: React.FC<OpexGarageListPageProps> = ({
   className,
 }) => {
   const state = useOpexGarageListPage();
@@ -95,4 +97,17 @@ export const OpexGarageListPage: React.FC<OpexGarageListPageProps> = ({
     />
   );
 };
+/** Thiếu quyền đọc garage thì hiện trang 403, không gọi API. */
+export const OpexGarageListPage: React.FC<OpexGarageListPageProps> = (
+  props,
+) => (
+  <V2PermissionGate
+    permission={{
+      collection: V2ErpResource.GARAGE,
+      action: V2ErpAction.READ,
+    }}
+  >
+    <OpexGarageListPageContent {...props} />
+  </V2PermissionGate>
+);
 OpexGarageListPage.displayName = "OpexGarageListPage";
