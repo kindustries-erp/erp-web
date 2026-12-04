@@ -99,4 +99,23 @@ describe("V2TopNavBar Organism", () => {
     expect(menu.className).toContain("rounded-none");
     expect(header.className).toContain("border-b-0");
   });
+
+  it("renders notificationNode to the right of userMenuNode", () => {
+    render(
+      <V2TopNavBar
+        appName="ERP Test"
+        sections={sections}
+        onSearchClick={vi.fn()}
+        userMenuNode={<button data-testid="top-nav-user">User</button>}
+        notificationNode={<button data-testid="top-nav-bell">Bell</button>}
+      />,
+    );
+
+    const userNode = screen.getByTestId("top-nav-user");
+    const bellNode = screen.getByTestId("top-nav-bell");
+    expect(
+      userNode.compareDocumentPosition(bellNode) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
 });

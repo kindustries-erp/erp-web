@@ -58,30 +58,32 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
     [onSearchClick, topbarActions],
   );
 
-  // Compact search & notification actions moved to Footer when TabBar is hidden on Sidebar themes
+  // Compact quick search moved to Footer statusActions when TabBar is hidden on Sidebar themes
   const footerStatusActions = React.useMemo(() => {
-    if (!showFooterUtilitiesFallback) return undefined;
-    if (!onSearchClick && !topbarActions) return undefined;
+    if (!showFooterUtilitiesFallback || !onSearchClick) return undefined;
     return (
       <div
         data-testid="status-bar-fallback-actions"
         className="hidden sm:flex items-center gap-1.5 flex-shrink-0"
       >
         <V2ImpersonationBanner compact />
-        {onSearchClick && (
-          <V2QuickSearch
-            onClick={onSearchClick}
-            className="h-5 px-1.5 text-[10px]"
-          />
-        )}
-        {topbarActions && (
-          <div className="inline-flex items-center [&_button]:h-5 [&_button]:w-5 [&_svg]:h-3.5 [&_svg]:w-3.5">
-            {topbarActions}
-          </div>
-        )}
+        <V2QuickSearch
+          onClick={onSearchClick}
+          className="h-5 px-1.5 text-[10px]"
+        />
       </div>
     );
-  }, [showFooterUtilitiesFallback, onSearchClick, topbarActions]);
+  }, [showFooterUtilitiesFallback, onSearchClick]);
+
+  // Bell icon moved to outermost right of Footer when TabBar is hidden on Sidebar themes
+  const footerEndActions = React.useMemo(() => {
+    if (!showFooterUtilitiesFallback || !topbarActions) return undefined;
+    return (
+      <div className="hidden sm:inline-flex items-center flex-shrink-0 [&_button]:h-5 [&_button]:w-5 [&_svg]:h-3 [&_svg]:w-3 [&_.v2-notif-dot]:top-0.5 [&_.v2-notif-dot]:right-0.5 [&_.v2-notif-dot]:h-1.5 [&_.v2-notif-dot]:w-1.5 [&_.v2-notif-dot]:ring-1">
+        {topbarActions}
+      </div>
+    );
+  }, [showFooterUtilitiesFallback, topbarActions]);
 
   const tabBarNode = showVisibleTabBar ? (
     <V2TabBar
@@ -157,6 +159,7 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
           breadcrumbs={breadcrumbs}
           showEnvIndicator={false}
           statusActions={footerStatusActions}
+          endActions={footerEndActions}
           openTabCount={tabs?.length}
           tabs={tabs}
           activeTabId={activeTabId}

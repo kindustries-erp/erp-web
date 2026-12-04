@@ -71,14 +71,38 @@ describe("V2StatusBar Molecule", () => {
     ).toBeTruthy();
     expect(utilities.lastElementChild).toBe(clock);
 
-    expect(
-      screen.getByRole("button", { name: /Chuyển giao diện/i }),
-    ).toBeInTheDocument();
+    const themeBtn = screen.getByRole("button", { name: /Chuyển giao diện/i });
+    expect(themeBtn).toBeInTheDocument();
+
+    fireEvent.click(themeBtn);
+    expect(screen.getByText("Light Google")).toBeInTheDocument();
 
     fireEvent.click(localeBtn);
+    const englishBtn = screen.getByRole("button", { name: /English/i });
+    expect(englishBtn).toBeInTheDocument();
+    fireEvent.click(englishBtn);
     expect(screen.getByTestId("status-bar-date").textContent).toMatch(
       /[A-Za-z]{3},\s[A-Za-z]{3}\s\d{2},\s\d{4}/,
     );
+  });
+
+  it("renders endActions after status-bar-clock on the outermost right", () => {
+    render(
+      <V2StatusBar
+        breadcrumbs={[{ label: "Kho" }]}
+        endActions={<button data-testid="end-bell-btn">Bell</button>}
+      />,
+    );
+
+    const utilities = screen.getByTestId("v2-status-bar-utilities");
+    const clock = screen.getByTestId("status-bar-clock");
+    const bellActions = screen.getByTestId("status-bar-bell-actions");
+    expect(utilities.lastElementChild).toBe(bellActions);
+    expect(
+      clock.compareDocumentPosition(bellActions) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(bellActions).toContainElement(screen.getByTestId("end-bell-btn"));
   });
 
   it("opens tabs popover on click and supports select, pin, open new link, and close actions", () => {

@@ -22,6 +22,8 @@ export interface V2StatusBarProps
   logoUrl?: string;
   onBranchClick?: () => void;
   statusActions?: ReactNode;
+  /** Cụm action đặt ngoài cùng bên phải (sau đồng hồ, vd: Bell icon khi ẩn TabBar) */
+  endActions?: ReactNode;
   showEnvIndicator?: boolean;
   /** Số tab đang mở hiển thị ở cụm tiện ích bên phải */
   openTabCount?: number;

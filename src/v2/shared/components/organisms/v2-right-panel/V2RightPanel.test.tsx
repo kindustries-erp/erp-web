@@ -118,10 +118,15 @@ describe("V2RightPanel Organism", () => {
     expect(statusBar).toBeInTheDocument();
 
     const fallbackActions = screen.getByTestId("status-bar-fallback-actions");
+    const bellActions = screen.getByTestId("status-bar-bell-actions");
+    const clock = screen.getByTestId("status-bar-clock");
     expect(statusBar).toContainElement(fallbackActions);
-    expect(fallbackActions).toContainElement(
-      screen.getByTestId("topbar-bell-btn"),
-    );
+    expect(statusBar).toContainElement(bellActions);
+    expect(bellActions).toContainElement(screen.getByTestId("topbar-bell-btn"));
+    expect(
+      clock.compareDocumentPosition(bellActions) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
 
     fireEvent.click(
       screen.getByRole("button", { name: "Tìm kiếm nhanh hệ thống" }),

@@ -134,8 +134,8 @@ export const V2TopNavBar: React.FC<V2TopNavBarProps> = ({
             className="h-8 rounded-md px-2.5"
           />
         )}
-        {notificationNode}
         {resolvedUserMenuNode}
+        {notificationNode}
       </div>
 
       {isMenuOpen && (

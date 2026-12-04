@@ -260,7 +260,7 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
       >
         <Bell className="w-[18px] h-[18px] sm:w-4 sm:h-4 text-foreground/85 hover:text-foreground transition-colors" />
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full ring-2 ring-background" />
+          <span className="v2-notif-dot absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full ring-2 ring-background" />
         )}
       </V2Button>
     </V2NotificationPopover>
