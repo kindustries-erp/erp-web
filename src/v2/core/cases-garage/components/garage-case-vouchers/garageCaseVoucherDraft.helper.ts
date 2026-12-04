@@ -35,6 +35,8 @@ export interface GarageCaseVoucherDraft {
   /** Một mục của danh mục nội dung theo loại phiếu. */
   paymentContent: string;
   note: string;
+  /** Chỉ dùng khi lập phiếu ngoài phiếu dịch vụ; trong phiếu DV API tự lấy biển số. */
+  licensePlate?: string;
 }
 
 export type GarageVoucherField =
@@ -63,6 +65,7 @@ export interface GarageCaseVoucherPayload {
   partnerName?: string;
   paymentContent?: string;
   note?: string;
+  licensePlate?: string;
 }
 
 /** Ngày theo giờ máy người dùng, dạng `YYYY-MM-DD`. */
@@ -144,6 +147,8 @@ export function switchGarageVoucherType(
 
 export function validateGarageVoucherDraft(
   draft: GarageCaseVoucherDraft,
+  /** Nội dung cũ của phiếu đang sửa (có thể ngoài danh mục, ví dụ dữ liệu V1) vẫn hợp lệ. */
+  keepContent?: string,
 ): GarageCaseVoucherErrors {
   const errors: GarageCaseVoucherErrors = {};
   if (draft.amount === null) errors.amount = "required";
@@ -154,6 +159,7 @@ export function validateGarageVoucherDraft(
     errors.transDate = "required";
   if (!draft.paymentContent) errors.paymentContent = "required";
   else if (
+    draft.paymentContent !== keepContent &&
     !garageVoucherContentsFor(draft.voucherType).includes(draft.paymentContent)
   )
     errors.paymentContent = "invalid";
@@ -181,6 +187,7 @@ export function toGarageVoucherPayload(
     partnerName: text(draft.partnerName),
     paymentContent: text(draft.paymentContent),
     note: text(draft.note),
+    licensePlate: text(draft.licensePlate ?? ""),
   };
   return Object.fromEntries(
     Object.entries(payload).filter(([, value]) => value !== undefined),

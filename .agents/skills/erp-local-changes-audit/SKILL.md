@@ -20,7 +20,7 @@ Nạp `erp-ui-structure` và `erp-web-truth` trước. Quy trình đầy đủ v
 3. Quét V2 Atom: `grep -nE "<(button|input|select|textarea|span|p|label|hr)[[:space:]>]|role=\"(progressbar|tab)\"" <file>`, đối chiếu với `ls src/v2/shared/components/atoms/`. Hai loại FAIL:
    - (i) **Thẻ trần khi đã có atom**: phần tử tự dựng có atom V2 tương ứng (`V2Button`, `V2Input`, `V2Text`, `V2Badge`, `V2Progress`…). Ví dụ: `<button>` → `V2Button`, `<span>` chứa chữ → `V2Text`.
    - (ii) **Thẻ trần vì thiếu atom**: chưa có atom tương ứng nhưng file đổi không kèm task/atom mới trong `src/v2/shared/components/atoms/`, hoặc atom được tạo ở sai chỗ (V1 `src/shared`, module). Yêu cầu: tạo atom trong V2 bằng `bun run plop v2-component` (tầng `atoms`) theo `references/atomic-ui.md` mục 2.1 M2.
-   Ngoại lệ (M3 trong `references/atomic-ui.md` mục 2.1): chính file atom/`shared/ui`, test, stories, `<span className="sr-only">`, chấm hoặc gạch chân trang trí. Phải ghi lý do.
+   Ngoại lệ (M3 trong `references/atomic-ui.md` mục 2.1): chính file atom/`shared/ui`, test, stories, `<span className="sr-only">`, chấm hoặc gạch chân trang trí, bản in giấy `*-print-sheet/` (M3e). Phải ghi lý do.
 4. Quét màu theo token theme: tìm `slate-`, `zinc-`, `teal-`, `emerald-`, `amber-`, `gray-`, `#hex`. Màu có token ngữ cảnh tương ứng phải dùng token. Không dùng opacity modifier (`/50`) trên token `var()`.
 4b. Quét i18n V2 trong file đổi (`src/v2/**`):
    - Key không có tiền tố `v2.` hoặc dùng `react-i18next` là FAIL.

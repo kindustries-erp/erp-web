@@ -1,11 +1,16 @@
 import * as React from "react";
 import { cn } from "@/v2/shared/utils/cn";
 import { V2Topbar } from "../../molecules/v2-topbar";
-import { V2TabBar } from "../../molecules/v2-tab-bar";
+import { V2Breadcrumb } from "../../molecules/v2-breadcrumb";
+import { V2TabBar, V2TabBarVariant } from "../../molecules/v2-tab-bar";
 import { V2StatusBar } from "../../molecules/v2-status-bar";
 import { V2QuickSearch } from "../../molecules/v2-quick-search";
 import { V2ImpersonationBanner } from "../../molecules/v2-impersonation-banner";
-import { V2RightPanelProps } from "./V2RightPanel.type";
+import {
+  V2TabBarPosition,
+  V2RightPanelVariant,
+  type V2RightPanelProps,
+} from "./V2RightPanel.type";
 
 export const V2RightPanel: React.FC<V2RightPanelProps> = ({
   breadcrumbs,
@@ -23,11 +28,16 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
   onTabContextMenu,
   contentClassName,
   renderClock,
+  hideTopbarUtilities = false,
+  tabBarPosition = V2TabBarPosition.TOP,
+  variant = V2RightPanelVariant.FLOATING,
   children,
   className,
   ...props
 }) => {
   const hasTabs = Boolean(tabs && tabs.length > 0);
+  const isBottomTabBar = tabBarPosition === V2TabBarPosition.BOTTOM;
+  const isSeamless = variant === V2RightPanelVariant.SEAMLESS;
 
   // Quick action slot on the right side of the Top TabBar
   const topBarExtra = React.useMemo(
@@ -41,27 +51,49 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
     [onSearchClick, topbarActions],
   );
 
+  const tabBarNode = hasTabs ? (
+    <V2TabBar
+      variant={V2TabBarVariant.APP}
+      tabs={tabs!}
+      activeTabId={activeTabId}
+      onTabSelect={onTabSelect}
+      onTabClose={onTabClose}
+      onTabsReorder={onTabsReorder}
+      onTabContextMenu={onTabContextMenu}
+      extra={hideTopbarUtilities ? undefined : topBarExtra}
+      className={cn(
+        isBottomTabBar
+          ? "rounded-none border-t border-b-0 border-[color:var(--main-panel-border,var(--border))]"
+          : isSeamless
+            ? "rounded-none border-b border-[color:var(--main-panel-border,var(--border))]"
+            : "rounded-t-2xl rounded-b-none border-b border-[color:var(--main-panel-border,var(--border))]",
+      )}
+    />
+  ) : null;
+
   return (
     <div
       data-testid="v2-right-panel"
       className={cn(
-        "v2-right-panel relative flex flex-1 min-w-0 flex-col h-full rounded-2xl border border-[color:var(--main-panel-border,var(--border))] bg-[color:var(--main-panel-bg,var(--background))] text-foreground shadow-[0_8px_24px_rgba(15,23,42,0.08),0_2px_8px_rgba(15,23,42,0.05)] dark:shadow-[0_16px_36px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.05)] overflow-hidden transition-all duration-200",
+        "v2-right-panel relative flex flex-1 min-w-0 flex-col h-full bg-[color:var(--main-panel-bg,var(--background))] text-foreground overflow-hidden transition-all duration-200",
+        isSeamless
+          ? "rounded-none border-0 shadow-none"
+          : "rounded-2xl border border-[color:var(--main-panel-border,var(--border))] shadow-[0_8px_24px_rgba(15,23,42,0.08),0_2px_8px_rgba(15,23,42,0.05)] dark:shadow-[0_16px_36px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.05)]",
         className,
       )}
       {...props}
     >
-      {/* ── Top Header: If tabs exist, render V2TabBar on TOP; otherwise fallback to V2Topbar ── */}
+      {/* ── Top Header: Render V2TabBar on TOP (when tabBarPosition=TOP); otherwise fallback to V2Topbar when no tabs ── */}
       {hasTabs ? (
-        <V2TabBar
-          tabs={tabs!}
-          activeTabId={activeTabId}
-          onTabSelect={onTabSelect}
-          onTabClose={onTabClose}
-          onTabsReorder={onTabsReorder}
-          onTabContextMenu={onTabContextMenu}
-          extra={topBarExtra}
-          className="rounded-t-2xl rounded-b-none border-b border-[color:var(--main-panel-border,var(--border))]"
-        />
+        !isBottomTabBar ? (
+          tabBarNode
+        ) : null
+      ) : hideTopbarUtilities ? (
+        breadcrumbs && breadcrumbs.length > 0 ? (
+          <div className="flex h-9 min-h-[36px] items-center px-4 sm:px-6 border-b border-[color:var(--main-panel-border,var(--border))] bg-background/60 flex-shrink-0">
+            <V2Breadcrumb items={breadcrumbs} />
+          </div>
+        ) : null
       ) : (
         <V2Topbar
           breadcrumbs={breadcrumbs}
@@ -86,6 +118,8 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
       </main>
 
       {/* ── Bottom Status Bar: Breadcrumbs (view-only) + Footer Utilities ── */}
+      {/* ── Bottom TabBar (Google theme) & Bottom Status Bar ── */}
+      {isBottomTabBar && tabBarNode}
       {hasTabs && (
         <V2StatusBar
           breadcrumbs={breadcrumbs}

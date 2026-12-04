@@ -6,8 +6,8 @@ Tài liệu tham chiếu của `erp-web-truth`. Chỉ đọc khi task chạm và
 
 - `V2ShellLayout` (`src/core/components/layout/V2ShellLayout.tsx`) là App Shell đang dùng để hiển thị giao diện V2 cho các trang nghiệp vụ V1.
 - Hai adapter nối menu và tab V1 vào shell V2: `useV2AdaptedNavSections` và `useV2AdaptedTabs` (trong `src/core/components/layout/adapters/`).
-- Thành phần: `V2Sidebar` (thu gọn/mở rộng), right panel với topbar và tab bar.
-- `V2SidebarItem` có trường `children?: V2SidebarItem[]` (đệ quy).
+- Thành phần: `V2Sidebar` (thu gọn/mở rộng), `V2RightPanel` (`variant?: V2RightPanelVariant`, `tabBarPosition?: V2TabBarPosition` — mặc định `FLOATING`/`TOP`, riêng Google theme đặt `SEAMLESS`/`BOTTOM` ngay trên `V2StatusBar`). Khi chọn theme `google-light` hoặc `google-dark` (`isTopNavTheme`), Desktop/Tablet hợp nhất thành 1 khối liền mạch (`p-0 gap-0`, `V2TopNavBarVariant.SEAMLESS` + `V2TopNavMegaMenu` `V2TopNavMegaMenuVariant`, không hiển thị `V2BranchBadge` góc phải, nhãn chuẩn hóa qua `formatV2TopNavLabel`, `V2UserMenu` dùng `V2PopoverSide.BOTTOM` + `V2PopoverAlign.END`), danh sách theme chia nhóm `Light` / `Dark` (`V2ThemeGroup`, `Midnight` cuối cùng), và Mobile (`< 768px`) giữ nút mở `V2TopNavMobileDrawer` + `V2MobileAppearanceSettings` (`>= 44px`, safe-area).
+- `V2NavItem` (`V2SidebarItem`) có trường `children?: V2NavItem[]` (đệ quy), định nghĩa tại `src/v2/shared/types/v2-nav.type.ts`.
 - Molecule `V2SidebarSubGroup` (`src/v2/shared/components/molecules/v2-sidebar-subgroup/`) hiển thị nhóm con dạng flyout bên phải (`side="right"`), dùng được cả khi sidebar mở rộng và thu gọn.
 - Phân quyền RBAC lọc menu đệ quy và ẩn nhóm rỗng.
 

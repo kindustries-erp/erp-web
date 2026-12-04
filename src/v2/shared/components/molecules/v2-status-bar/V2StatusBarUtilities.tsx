@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useAppStore, AppThemeEnum } from "@/core/config/appStore";
+import { useAppStore } from "@/core/config/appStore";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
 import { formatV2FooterDateTime } from "@/v2/shared/utils/v2TimezoneHelper";
@@ -10,21 +10,19 @@ import {
   V2Icon,
   Sun,
   Moon,
-  Clock,
   Layers,
 } from "@/v2/shared/components/atoms/v2-icon";
+import { V2StatusBarClock } from "./V2StatusBarClock";
+import {
+  isAppThemeDark,
+  resolveToggledAppTheme,
+} from "./V2StatusBarUtilities.helper";
 
 export interface V2StatusBarUtilitiesProps {
   openTabCount?: number;
   timezone?: string;
   renderClock?: (clockNode: React.ReactNode) => React.ReactNode;
 }
-
-const DARK_THEMES = new Set<string>([
-  AppThemeEnum.CLASSIC_DARK,
-  AppThemeEnum.SHELL_DARK,
-  AppThemeEnum.MIDNIGHT,
-]);
 
 /**
  * Cụm tiện ích bên phải Footer Status Bar:
@@ -56,73 +54,15 @@ export const V2StatusBarUtilities: React.FC<V2StatusBarUtilitiesProps> = ({
     [now, locale, activeTimezone],
   );
 
-  const clockTooltip = dateTime.isSystem
-    ? t("v2.statusBar.clockTooltipSystem", {
-        defaultValue: "Theo hệ thống: {{tz}} ({{offset}})",
-        tz: dateTime.effectiveTimezone,
-        offset: dateTime.offsetLabel,
-      })
-    : t("v2.statusBar.clockTooltipCustom", {
-        defaultValue: "Múi giờ: {{tz}} ({{offset}})",
-        tz: dateTime.effectiveTimezone,
-        offset: dateTime.offsetLabel,
-      });
-
-  const isDark =
-    DARK_THEMES.has(appTheme) ||
-    (appTheme === AppThemeEnum.SYSTEM &&
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-color-scheme: dark)")?.matches);
+  const isDark = isAppThemeDark(appTheme);
 
   const handleToggleTheme = () => {
-    setAppTheme(
-      isDark ? AppThemeEnum.CLASSIC_LIGHT : AppThemeEnum.CLASSIC_DARK,
-    );
+    setAppTheme(resolveToggledAppTheme(appTheme, isDark));
   };
 
   const handleToggleLocale = () => {
     setLocale(locale === "vi" ? "en" : "vi");
   };
-
-  const clockNode = (
-    <span
-      data-testid="status-bar-clock"
-      title={clockTooltip}
-      role={renderClock ? "button" : undefined}
-      tabIndex={renderClock ? 0 : undefined}
-      className={
-        renderClock
-          ? "inline-flex h-5 items-center gap-1.5 opacity-85 hover:opacity-100 hover:text-foreground hover:bg-surface-hover rounded px-1.5 -mx-1 cursor-pointer transition-colors leading-none tabular-nums whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
-          : "inline-flex h-5 items-center gap-1.5 opacity-85 leading-none tabular-nums whitespace-nowrap"
-      }
-    >
-      <V2Icon icon={Clock} size={11} aria-hidden="true" />
-      <V2Text
-        as="span"
-        variant="caption"
-        data-testid="status-bar-date"
-        className="hidden sm:inline text-[11px] leading-none text-inherit"
-      >
-        {dateTime.dateText} •
-      </V2Text>
-      <V2Text
-        as="span"
-        variant="caption"
-        data-testid="status-bar-time"
-        className="text-[11px] leading-none tabular-nums font-medium text-inherit"
-      >
-        {dateTime.timeText}
-      </V2Text>
-      <V2Text
-        as="span"
-        variant="caption"
-        data-testid="status-bar-timezone"
-        className="text-[10px] leading-none tabular-nums opacity-75 text-inherit"
-      >
-        • {dateTime.offsetLabel}
-      </V2Text>
-    </span>
-  );
 
   return (
     <div
@@ -132,7 +72,7 @@ export const V2StatusBarUtilities: React.FC<V2StatusBarUtilitiesProps> = ({
       {/* 1. Số tab đang mở */}
       {typeof openTabCount === "number" && openTabCount > 0 && (
         <>
-          <span
+          <div
             className="hidden md:inline-flex h-5 items-center gap-1 opacity-80 leading-none"
             title={t("v2.statusBar.openTabsTooltip", "Số tab đang mở")}
           >
@@ -144,7 +84,7 @@ export const V2StatusBarUtilities: React.FC<V2StatusBarUtilitiesProps> = ({
             >
               {openTabCount} {t("v2.statusBar.tabsUnit", "tabs")}
             </V2Text>
-          </span>
+          </div>
           <V2Divider
             orientation="vertical"
             className="hidden md:block h-3 bg-border/60"
@@ -195,7 +135,15 @@ export const V2StatusBarUtilities: React.FC<V2StatusBarUtilitiesProps> = ({
       <V2Divider orientation="vertical" className="h-3 bg-border/60" />
 
       {/* 3. Ngày tháng năm & Giờ hệ thống (ngoài cùng bên phải) */}
-      {renderClock ? renderClock(clockNode) : clockNode}
+      <V2StatusBarClock
+        dateText={dateTime.dateText}
+        timeText={dateTime.timeText}
+        offsetLabel={dateTime.offsetLabel}
+        effectiveTimezone={dateTime.effectiveTimezone}
+        isSystem={dateTime.isSystem}
+        hasTrigger={Boolean(renderClock)}
+        renderClock={renderClock}
+      />
     </div>
   );
 };

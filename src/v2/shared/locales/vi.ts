@@ -68,6 +68,7 @@ export const v2Vi = {
         garageCashflow: "Thu chi garage",
         garageDebts: "Công nợ garage",
         garageDebtsV2: "Công nợ garage (v2)",
+        garageCashflowV2: "Thu chi garage (v2)",
         garageOpex: "Chi phí vận hành Garage",
         garageOpexV2: "Chi phí vận hành Garage (v2)",
         garageProcurement: "Mua hàng Garage",
@@ -90,6 +91,7 @@ export const v2Vi = {
         settingsCashFund: "Danh mục Quỹ",
         sysTags: "Quản lý thẻ",
         customFields: "Trường tùy chỉnh",
+        vehicleCheckSettings: "Cấu hình tiếp nhận xe",
         // plop:v2-nav-items
       },
       searchPlaceholder: "Tìm nhanh phân hệ...",
@@ -147,6 +149,16 @@ export const v2Vi = {
       languageVi: "Tiếng Việt",
       languageEn: "English",
       mainBranch: "Chi nhánh chính",
+    },
+    topNav: {
+      mainNavAria: "Điều hướng chính",
+      more: "Thêm",
+      openSection: "Mở phân hệ",
+      sectionHint: "Truy cập nhanh các nghiệp vụ thuộc phân hệ",
+      overflowHint: "Các phân hệ khác trong hệ thống",
+      mobileMenuTitle: "Điều hướng hệ thống",
+      searchPlaceholder: "Tìm chức năng...",
+      emptyResult: "Không tìm thấy chức năng phù hợp",
     },
     universalSearch: {
       placeholder: "Tìm kiếm menu, tác vụ...",

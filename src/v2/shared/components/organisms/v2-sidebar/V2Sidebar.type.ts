@@ -1,24 +1,15 @@
-import type { LucideIcon } from "lucide-react";
-import type { V2BaseProps } from "@/v2/shared/types";
+import type {
+  V2BaseProps,
+  V2NavItem,
+  V2NavSectionData,
+} from "@/v2/shared/types";
 import type { V2UserMenuRenderProp } from "@/v2/shared/components/molecules/v2-sidebar-bottom";
 
-export interface V2SidebarItem {
-  id: string;
-  label: string;
-  icon: LucideIcon;
-  href: string;
-  badgeCount?: number;
-  children?: V2SidebarItem[];
-  defaultOpen?: boolean;
-}
+export type V2SidebarItem = V2NavItem;
 
-export type V2SidebarNavItem = V2SidebarItem;
+export type V2SidebarNavItem = V2NavItem;
 
-export interface V2SidebarSectionData {
-  id: string;
-  label?: string;
-  items: V2SidebarItem[];
-}
+export type V2SidebarSectionData = V2NavSectionData;
 
 export interface V2SidebarUserData {
   displayName?: string;

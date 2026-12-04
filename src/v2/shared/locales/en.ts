@@ -68,6 +68,7 @@ export const v2En: V2Dictionary = {
         garageCashflow: "Garage Cashflow",
         garageDebts: "Garage Debts",
         garageDebtsV2: "Garage Debts (v2)",
+        garageCashflowV2: "Garage Cashflow (v2)",
         garageOpex: "Garage Opex",
         garageOpexV2: "Garage Opex (v2)",
         garageProcurement: "Garage Procurement",
@@ -90,6 +91,7 @@ export const v2En: V2Dictionary = {
         settingsCashFund: "Cash Funds",
         sysTags: "Tags",
         customFields: "Custom Fields",
+        vehicleCheckSettings: "Vehicle reception settings",
         // plop:v2-nav-items
       },
       searchPlaceholder: "Search modules...",
@@ -147,6 +149,16 @@ export const v2En: V2Dictionary = {
       languageVi: "Tiếng Việt",
       languageEn: "English",
       mainBranch: "Main Branch",
+    },
+    topNav: {
+      mainNavAria: "Main navigation",
+      more: "More",
+      openSection: "Open section",
+      sectionHint: "Quick access to modules in this section",
+      overflowHint: "Other system modules",
+      mobileMenuTitle: "Navigation",
+      searchPlaceholder: "Search modules...",
+      emptyResult: "No matching modules found",
     },
     universalSearch: {
       placeholder: "Search menus, actions...",

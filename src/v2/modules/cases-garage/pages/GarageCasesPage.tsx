@@ -6,9 +6,17 @@ import type {
   GarageSourceDocumentViewerProps,
 } from "@/v2/core/cases-garage";
 import { GarageItemCodeField } from "@/v2/modules/items-garage";
+import {
+  ReceptionDrawer,
+  useVehicleReceptionsTab,
+} from "@/v2/modules/vehicle-receptions-garage";
+import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { V2Stack } from "@/v2/shared/components/atoms/v2-stack";
 import { LineItemCodeFieldProvider } from "@/v2/shared/context/LineItemCodeFieldContext";
-import { V2ModulePage } from "@/v2/shared/components/templates/v2-module-page";
+import {
+  V2ModulePage,
+  type V2ModuleTab,
+} from "@/v2/shared/components/templates/v2-module-page";
 import { V2PermissionGate } from "@/v2/shared/components/organisms/v2-permission-gate";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -39,6 +47,11 @@ function GarageCasesContent({
   const { tab: casesTab, getTableParams } = useGarageCasesListTab();
   const { openId, openTab, openEdit, close } = useGarageCaseOpenParam();
   const header = useGarageCasesHeader({ WorkflowGuide, getTableParams });
+  const receptionsTab = useVehicleReceptionsTab();
+  const canReadReceptions = useV2HasPermission({
+    collection: V2ErpResource.GARAGE_VEHICLE_RECEPTIONS,
+    action: V2ErpAction.READ,
+  });
 
   return (
     <V2ModulePage<GarageCaseListItem>
@@ -62,6 +75,7 @@ function GarageCasesContent({
               />
             </LineItemCodeFieldProvider>
           ) : null}
+          {canReadReceptions && <ReceptionDrawer />}
         </>
       }
       tabs={[
@@ -75,13 +89,18 @@ function GarageCasesContent({
             </V2Stack>
           ),
         },
+        // Tiếp nhận xe đứng trước Phiếu dịch vụ (xe vào xưởng được tiếp nhận trước).
+        // Mỗi tab giữ dữ liệu riêng; khung không trộn dòng giữa các tab nên ép kiểu dòng là an toàn.
+        ...(canReadReceptions
+          ? [receptionsTab as unknown as V2ModuleTab<GarageCaseListItem>]
+          : []),
         casesTab,
       ]}
     />
   );
 }
 
-/** Trang `/garage-cases-v2?tab=overview|cases`. */
+/** Trang `/garage-cases-v2?tab=overview|receptions|cases`. */
 export function GarageCasesPage(props: GarageCasesPageProps) {
   return (
     <V2PermissionGate

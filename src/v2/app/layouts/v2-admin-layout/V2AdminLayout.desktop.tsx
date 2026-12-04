@@ -1,5 +1,14 @@
 import * as React from "react";
-import { V2Sidebar, V2RightPanel } from "@/v2/shared/components";
+import {
+  V2Sidebar,
+  V2TopNavBar,
+  V2TopNavBarVariant,
+  V2RightPanel,
+  V2RightPanelVariant,
+  V2TabBarPosition,
+} from "@/v2/shared/components";
+import { isV2TopNavTheme } from "@/v2/shared/theme";
+import { cn } from "@/v2/shared/utils/cn";
 import { CalendarPopoverWidget } from "@/v2/modules/calendar-events-management";
 import { V2AdminRouteId } from "@/v2/shared/types";
 import { useV2AdminNav } from "./hooks/useV2AdminNav";
@@ -22,8 +31,11 @@ export const V2AdminLayoutDesktop: React.FC<V2AdminLayoutProps> = ({
   notificationNode,
   collapsed,
   onToggleCollapse,
+  currentTheme,
+  userMenuNode,
   hideSidebar = false,
 }) => {
+  const isTopNav = isV2TopNavTheme(currentTheme);
   const {
     effectiveAppName,
     effectiveTenantName,
@@ -45,25 +57,43 @@ export const V2AdminLayoutDesktop: React.FC<V2AdminLayoutProps> = ({
   return (
     <div
       data-testid="v2-admin-layout-desktop"
-      className="flex h-screen w-full overflow-hidden p-2 gap-2 bg-[color:var(--app-shell-bg,var(--background))] text-foreground select-none"
+      className={cn(
+        "flex h-screen w-full overflow-hidden bg-[color:var(--app-shell-bg,var(--background))] text-foreground select-none",
+        isTopNav ? "flex-col p-0 gap-0" : "p-2 gap-2",
+      )}
     >
-      {!hideSidebar && (
-        <V2Sidebar
+      {isTopNav ? (
+        <V2TopNavBar
+          variant={V2TopNavBarVariant.SEAMLESS}
           sections={dynamicSections}
           activeId={activeNavId}
           onNavigate={handleNavigate}
           appName={effectiveAppName}
-          collapsed={collapsed}
-          onToggleCollapse={onToggleCollapse}
-          notificationNode={null}
-          user={{
-            displayName: effectiveUserName,
-            avatarInitials: effectiveUserName
-              ? effectiveUserName.substring(0, 2).toUpperCase()
-              : "AD",
-            unreadCount: 0,
-          }}
+          logoUrl={logoUrl}
+          onSearchClick={onSearchClick}
+          userMenuNode={userMenuNode}
+          notificationNode={notificationNode}
+          hideNavigation={hideSidebar}
         />
+      ) : (
+        !hideSidebar && (
+          <V2Sidebar
+            sections={dynamicSections}
+            activeId={activeNavId}
+            onNavigate={handleNavigate}
+            appName={effectiveAppName}
+            collapsed={collapsed}
+            onToggleCollapse={onToggleCollapse}
+            notificationNode={null}
+            user={{
+              displayName: effectiveUserName,
+              avatarInitials: effectiveUserName
+                ? effectiveUserName.substring(0, 2).toUpperCase()
+                : "AD",
+              unreadCount: 0,
+            }}
+          />
+        )
       )}
 
       <V2RightPanel
@@ -75,6 +105,13 @@ export const V2AdminLayoutDesktop: React.FC<V2AdminLayoutProps> = ({
         onBranchClick={onBranchClick}
         topbarActions={notificationNode}
         contentClassName={contentClassName}
+        hideTopbarUtilities={isTopNav}
+        tabBarPosition={
+          isTopNav ? V2TabBarPosition.BOTTOM : V2TabBarPosition.TOP
+        }
+        variant={
+          isTopNav ? V2RightPanelVariant.SEAMLESS : V2RightPanelVariant.FLOATING
+        }
         renderClock={(clock) => <CalendarPopoverWidget trigger={clock} />}
       >
         {children}

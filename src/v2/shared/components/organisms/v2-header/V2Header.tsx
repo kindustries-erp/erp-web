@@ -29,6 +29,7 @@ export const V2Header: React.FC<V2HeaderProps> = ({
   userMenuNode,
   notificationNode,
   appearanceNode,
+  mobileMenuNode,
   className,
   ...props
 }) => {
@@ -41,7 +42,7 @@ export const V2Header: React.FC<V2HeaderProps> = ({
     <header
       data-testid="v2-header"
       className={cn(
-        "flex h-11 sm:h-14 w-full shrink-0 items-center justify-between border-b border-border bg-card/60 px-2.5 sm:px-4 backdrop-blur-md select-none gap-2",
+        "flex min-h-[44px] h-12 sm:h-14 w-full shrink-0 items-center justify-between border-b border-border bg-card/80 px-2 sm:px-4 pt-[env(safe-area-inset-top,0px)] backdrop-blur-md select-none gap-1.5 sm:gap-2",
         className,
       )}
       {...props}
@@ -56,7 +57,7 @@ export const V2Header: React.FC<V2HeaderProps> = ({
             onClick={onClickLogo}
             aria-label={tenantName || branchName || "Company Profile"}
             data-testid="mobile-company-logo-btn"
-            className="h-9 w-9 p-1 rounded-lg shrink-0"
+            className="min-h-[44px] min-w-[44px] h-11 w-11 p-1 rounded-lg shrink-0 touch-manipulation active:scale-[0.98]"
           >
             <V2Image
               src={logoUrl}
@@ -103,8 +104,9 @@ export const V2Header: React.FC<V2HeaderProps> = ({
       </div>
 
       {/* ── Right Actions: Notification bell, Impersonation banner, Language Switcher (order-3 on mobile, order-2 on desktop) ── */}
-      <div className="order-3 sm:order-2 flex items-center gap-1.5 shrink-0 justify-end">
+      <div className="order-3 sm:order-2 flex items-center gap-1 shrink-0 justify-end">
         <V2ImpersonationBanner compact />
+        {mobileMenuNode}
         {appearanceNode}
         {notificationNode}
         {showLanguageSwitcher && (

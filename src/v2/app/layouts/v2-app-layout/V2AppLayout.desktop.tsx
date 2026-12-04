@@ -1,10 +1,16 @@
 import * as React from "react";
 import {
   V2Sidebar,
+  V2TopNavBar,
+  V2TopNavBarVariant,
   V2RightPanel,
+  V2RightPanelVariant,
+  V2TabBarPosition,
   V2EnvStamp,
   resolveV2BreadcrumbsFromSections,
 } from "@/v2/shared/components";
+import { isV2TopNavTheme } from "@/v2/shared/theme";
+import { cn } from "@/v2/shared/utils/cn";
 import { CalendarPopoverWidget } from "@/v2/modules/calendar-events-management";
 import { useV2PermissionChecker } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -45,8 +51,10 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
   onClickLogo,
   collapsed,
   onToggleCollapse,
+  currentTheme,
   hideSidebar = false,
 }) => {
+  const isTopNav = isV2TopNavTheme(currentTheme);
   const { t, locale } = useV2Translation();
   const can = useV2PermissionChecker();
 
@@ -83,12 +91,15 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
   return (
     <div
       data-testid="v2-app-layout-desktop"
-      className="flex h-screen w-full overflow-hidden p-2 gap-2 bg-[color:var(--app-shell-bg,var(--background))] text-foreground"
+      className={cn(
+        "flex h-screen w-full overflow-hidden bg-[color:var(--app-shell-bg,var(--background))] text-foreground",
+        isTopNav ? "flex-col p-0 gap-0" : "p-2 gap-2",
+      )}
     >
       <V2EnvStamp />
-      {/* Card 1: Sidebar floating card */}
-      {!hideSidebar && (
-        <V2Sidebar
+      {isTopNav ? (
+        <V2TopNavBar
+          variant={V2TopNavBarVariant.SEAMLESS}
           sections={effectiveSections}
           items={navItems}
           activeId={activeNavId}
@@ -97,18 +108,35 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
           appName={appName}
           logoUrl={logoUrl}
           onClickLogo={onClickLogo}
-          collapsed={collapsed}
-          onToggleCollapse={onToggleCollapse}
+          onSearchClick={onSearchClick}
           userMenuNode={userMenuNode}
-          notificationNode={null}
-          user={{
-            displayName: effectiveUserName,
-            avatarInitials: effectiveUserName
-              ? effectiveUserName.substring(0, 2).toUpperCase()
-              : "AD",
-            unreadCount: 0,
-          }}
+          notificationNode={notificationNode}
+          hideNavigation={hideSidebar}
         />
+      ) : (
+        !hideSidebar && (
+          <V2Sidebar
+            sections={effectiveSections}
+            items={navItems}
+            activeId={activeNavId}
+            onNavigate={onNavigate}
+            onItemContextMenu={onSidebarItemContextMenu}
+            appName={appName}
+            logoUrl={logoUrl}
+            onClickLogo={onClickLogo}
+            collapsed={collapsed}
+            onToggleCollapse={onToggleCollapse}
+            userMenuNode={userMenuNode}
+            notificationNode={null}
+            user={{
+              displayName: effectiveUserName,
+              avatarInitials: effectiveUserName
+                ? effectiveUserName.substring(0, 2).toUpperCase()
+                : "AD",
+              unreadCount: 0,
+            }}
+          />
+        )
       )}
 
       {/* Card 2: Right Panel floating card with Topbar, Content & TabBar */}
@@ -127,6 +155,13 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
         onTabClose={onTabClose}
         onTabsReorder={onTabsReorder}
         onTabContextMenu={onTabContextMenu}
+        hideTopbarUtilities={isTopNav}
+        tabBarPosition={
+          isTopNav ? V2TabBarPosition.BOTTOM : V2TabBarPosition.TOP
+        }
+        variant={
+          isTopNav ? V2RightPanelVariant.SEAMLESS : V2RightPanelVariant.FLOATING
+        }
         renderClock={(clock) => <CalendarPopoverWidget trigger={clock} />}
       >
         {children}
