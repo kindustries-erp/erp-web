@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "layer": "web",
+  "family": "debts",
+  "entity": "DebtGroup",
+  "barrel": "src/v2/core/debts/index.ts",
+  "localeNamespace": "debts",
+  "exports": {
+    "types": "debtGroup.types",
+    "analyticsTypes": "debtAnalytics.types",
+    "agingRules": "debtAging.rule",
+    "groupByRules": "debtGroupBy.rule",
+    "kpiGrid": "DebtKpiGrid",
+    "agingBuckets": "DebtAgingBuckets",
+    "partyAmounts": "DebtPartyAmounts",
+    "groupColumns": "buildDebtGroupColumns",
+    "caseColumns": "buildDebtCaseColumns",
+    "listScopeRules": "debtListScope.rule",
+    "scopeFilterGroup": "buildDebtScopeFilterGroup",
+    "groupBySelect": "DebtGroupBySelect",
+    "groupByParam": "useDebtGroupByParam"
+  }
+}

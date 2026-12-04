@@ -1,5 +1,6 @@
 import * as React from "react";
 import { DrawerSection } from "@/v2/shared/components/molecules/v2-drawer-section";
+import { V2SearchInput } from "@/v2/shared/components/molecules/v2-search-input";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Badge, V2BadgeVariant } from "@/v2/shared/components/atoms/v2-badge";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
@@ -34,6 +35,8 @@ export function RolePermissionsMatrix({
   onReload,
   t,
 }: MatrixProps) {
+  const [searchQuery, setSearchQuery] = React.useState("");
+
   const grantedCount = React.useMemo(() => {
     let c = 0;
     for (const res of Object.values(permMap)) {
@@ -108,13 +111,26 @@ export function RolePermissionsMatrix({
           )}
         </div>
       ) : (
-        <RolePermissionsMatrixTable
-          permMap={permMap}
-          setPermMap={setPermMap}
-          resources={resources}
-          isView={isView || isWildcard}
-          t={t}
-        />
+        <div className="space-y-2.5">
+          <V2SearchInput
+            value={searchQuery}
+            onChange={setSearchQuery}
+            debounceMs={150}
+            placeholder={t(
+              "v2.rbacRoles.matrix.searchPlaceholder",
+              "Tìm kiếm quyền, tài nguyên hoặc nhóm...",
+            )}
+          />
+          <RolePermissionsMatrixTable
+            permMap={permMap}
+            setPermMap={setPermMap}
+            resources={resources}
+            isView={isView || isWildcard}
+            searchQuery={searchQuery}
+            onClearSearch={() => setSearchQuery("")}
+            t={t}
+          />
+        </div>
       )}
     </DrawerSection>
   );

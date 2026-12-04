@@ -8,6 +8,7 @@ export interface V2TabItemProps extends V2BaseProps {
   icon?: V2IconType | React.ComponentType<any> | React.ReactNode;
   isActive?: boolean;
   isClosable?: boolean;
+  isPinned?: boolean;
   onClose?: () => void;
   /** Chỉ hiển thị icon khi tab đang active (mặc định: true) */
   showIconOnActiveOnly?: boolean;

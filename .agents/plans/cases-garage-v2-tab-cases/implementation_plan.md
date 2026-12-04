@@ -272,11 +272,15 @@ Runner: Main Agent. `J` = `bunx jest <spec>`, `V` = `bunx vitest run <test>`, `T
 - Đợt này nặng hơn bản đầu: thêm 13 task (2 task 0.2.x, 1.2.1, 9 task 2.0.x và 3.2.5). Trừ 3.2.5, tất cả làm trước khi tới giao diện.
 
 ## Lộ trình tắt V1 (ngoài đợt này, mỗi mục một plan)
-1. V2 tự đồng bộ KGara và lưu payload gốc không gộp, không chèn.
-2. Bảng cấn trừ V2, thêm/sửa/xóa, chuyển dữ liệu cũ.
-3. Hóa đơn liên kết và lãi gộp sang V2.
-4. Chuyển các module còn đọc `kgara_*`.
-5. Chuyển màn V1 còn lại (chưa kiểm kê), rồi tắt.
+**Đổi 2026-12-03 (anh chốt, KINDU-2809):** V1 garage giữ lại lâu dài, chỉ làm một việc là đồng bộ KGara (ghi `kgara_cases`, `kgara_case_services`, `kgara_gross_profit`) rồi chiếu sang V2 qua projector. "Tắt V1" = gỡ màn hình, route và dữ liệu nghiệp vụ do người dùng nhập ở V1; không gỡ job sync.
+- ~~V2 tự đồng bộ KGara~~: bỏ, V1 lo.
+- ~~Bảng cấn trừ V2~~: bỏ, thanh toán đã qua phiếu thu chi garage V2 (đợt 2, Q4).
+1. Kiểm kê màn V1 garage: giữ màn phục vụ sync, ghi lại màn đã có V2 thay.
+2. Hóa đơn liên kết: V2 tự ghi và tự đọc, bỏ ghi ngược sang `kgara_case_linked_invoice`.
+3. Công nợ, thu chi, dư thu dư chi, P&L, opex garage: V2 tự chạy, bỏ cầu ghi ngược sang `kgara_cashflow_vouchers`, `kgara_case_settlements`, `kgara_operating_expenses` (`debts-flow-garage/legacy/`, `cases-dashboard-garage/legacy-source/`).
+   - Opex garage (2026-12-03, plan `operating-expenses-garage-v2`, Story KINDU-2819): đã có bảng `operating_expenses_garage`, API `api/v2/operating-expenses-garage`, trang `/garage-opex-v2` (chỉ admin). Tạm thời V1 → V2 một chiều (projector + backfill); người dùng vẫn nhập ở V1. Còn lại: P&L V2 đọc opex V2, dòng hoa hồng tự tính chuyển sang V2, tắt projector và ẩn V1.
+   - Công nợ garage (2026-12-04, plan `garage-debts-v2`, Story KINDU-2858): API `api/v2/debts-garage` đọc sổ nợ (gộp theo xe/khách/đối tượng, lọc còn nợ/tất cả, chi tiết phiếu, analytics, xuất Excel), trang `/garage-debts-v2` (chỉ admin, chặn bằng `V2PermissionGate`). Trang opex V2 cũng đã có gate. Bộ chọn "Xem theo" (xe, khách hàng, đối tượng) xong 2026-12-04 (Story KINDU-2902). Còn lại: phải trả theo NCC thật, bỏ cầu ghi ngược sang `kgara_*`, ẩn V1.
+4. Đổi URL chính sang V2, ẩn menu V1 (chỉ còn trang sync cho admin).
 - Chuyển phần cấu hình (phân loại, thuộc tính tùy chỉnh: thêm, sửa, xóa, trang cấu hình) sang V2 **theo từng module**; garage nằm trong `cases-garage`. Không làm `module-config` V2 gộp.
 
 ## Kiểm chứng tổng

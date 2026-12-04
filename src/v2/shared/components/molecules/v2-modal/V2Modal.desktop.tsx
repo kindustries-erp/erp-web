@@ -33,6 +33,7 @@ export const V2ModalDesktop: React.FC<V2ModalProps> = ({
   hideOverlay = false,
   closeAriaLabel,
   className,
+  overlayClassName,
   bodyClassName,
   headerClassName,
   footerClassName,
@@ -44,6 +45,7 @@ export const V2ModalDesktop: React.FC<V2ModalProps> = ({
       <DialogContent
         hideCloseButton={hideCloseButton}
         hideOverlay={hideOverlay}
+        overlayClassName={overlayClassName}
         closeAriaLabel={closeAriaLabel}
         className={cn(
           FLOATING_SURFACE_CLASS,

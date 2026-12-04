@@ -4,6 +4,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as viewportHook from "@/v2/shared/hooks/useViewport";
 import { InvoiceShapePage } from "@/v2/modules/finance-invoice";
 
+const permission = vi.hoisted(() => ({ allowed: true }));
+
+vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
+  useV2HasPermission: () => permission.allowed,
+}));
+
 vi.mock("react-chartjs-2", () => {
   const stub = (name: string) => () => <div data-testid={name} />;
   return { Bar: stub("bar"), Line: stub("line"), Doughnut: stub("donut") };
@@ -24,6 +30,7 @@ const renderPage = () =>
 
 describe("InvoiceShape page (parity smoke test)", () => {
   beforeEach(() => {
+    permission.allowed = true;
     window.history.replaceState(null, "", "/v2/invoices");
     vi.spyOn(viewportHook, "useViewport").mockReturnValue({
       width: 1280,
@@ -90,5 +97,14 @@ describe("InvoiceShape page (parity smoke test)", () => {
     );
     renderPage();
     expect(await screen.findByText("Hóa đơn C26TGA-1003")).toBeInTheDocument();
+  });
+
+  it("renders V2ForbiddenState (403) when user lacks INVOICES:READ permission", () => {
+    permission.allowed = false;
+    renderPage();
+    expect(screen.getByTestId("v2-forbidden-state")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Hóa đơn điện tử" }),
+    ).toBeNull();
   });
 });

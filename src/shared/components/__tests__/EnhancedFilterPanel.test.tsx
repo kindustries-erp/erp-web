@@ -15,6 +15,7 @@ import {
 } from "@/shared/components/DataTable/createColumnHeaderFilter";
 import { ActiveFilterChips } from "@/shared/components/FilterPanel/ActiveFilterChips";
 import { FilterChipCategory } from "@/shared/components/DataTable/types";
+import { matchNumericFilter } from "@/modules/inventory-core/hooks/useVoucherClientFilter";
 
 // Mock i18n
 vi.mock("@/core/i18n", () => ({
@@ -168,6 +169,37 @@ describe("Enhanced Filter Engine & Operators", () => {
         evaluateNumberFilter(150, 20, NumberFilterOperator.BETWEEN, 100),
       ).toBe(false);
     });
+
+    it("evaluates flexible thousand and decimal formats (., ,)", () => {
+      expect(
+        evaluateNumberFilter(1000000, "1.000.000", NumberFilterOperator.EQUALS),
+      ).toBe(true);
+      expect(
+        evaluateNumberFilter(
+          1250000.5,
+          "1,250,000.5",
+          NumberFilterOperator.EQUALS,
+        ),
+      ).toBe(true);
+      expect(
+        evaluateNumberFilter(
+          1250000.5,
+          "1.250.000,5",
+          NumberFilterOperator.EQUALS,
+        ),
+      ).toBe(true);
+      expect(
+        evaluateNumberFilter(10.5, "10,5", NumberFilterOperator.EQUALS),
+      ).toBe(true);
+      expect(
+        evaluateNumberFilter(
+          "1.500.000",
+          "1.000.000",
+          NumberFilterOperator.BETWEEN,
+          "2,000,000",
+        ),
+      ).toBe(true);
+    });
   });
 
   describe("3. extractColumnFilterDescriptors", () => {
@@ -282,6 +314,20 @@ describe("Enhanced Filter Engine & Operators", () => {
       const removeBtns = screen.getAllByRole("button");
       fireEvent.click(removeBtns[0]);
       expect(onRemove).toHaveBeenCalledWith("search-code");
+    });
+  });
+
+  describe("6. matchNumericFilter (voucher client filter)", () => {
+    it("matches plain, dot/comma thousand separators, decimals, inline ops and ranges", () => {
+      expect(matchNumericFilter(1000000, "1.000.000")).toBe(true);
+      expect(matchNumericFilter(1000000, "1,000,000")).toBe(true);
+      expect(matchNumericFilter(1250000.5, "1.250.000,5")).toBe(true);
+      expect(matchNumericFilter(1250000.5, "1,250,000.5")).toBe(true);
+      expect(matchNumericFilter(1500000, ">= 1.500.000")).toBe(true);
+      expect(matchNumericFilter(1400000, ">= 1.500.000")).toBe(false);
+      expect(matchNumericFilter(10.5, "10,2..10,8")).toBe(true);
+      expect(matchNumericFilter(11, "10,2..10,8")).toBe(false);
+      expect(matchNumericFilter(500000, "500.000; 250")).toBe(true);
     });
   });
 });

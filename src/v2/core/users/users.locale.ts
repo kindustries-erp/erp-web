@@ -23,6 +23,10 @@ registerV2ModuleLocale("users", {
         "Ngưng hoạt động tài khoản này? Người dùng sẽ không đăng nhập được.",
     },
     views: { all: "Tất cả cột" },
+    actionGroups: {
+      lookup: "TRA CỨU",
+      actions: "THAO TÁC",
+    },
     actions: {
       confirm: "Xác nhận",
       view: "Xem chi tiết",
@@ -119,6 +123,10 @@ registerV2ModuleLocale("users", {
         "Deactivate this account? The user will no longer be able to sign in.",
     },
     views: { all: "All columns" },
+    actionGroups: {
+      lookup: "LOOKUP",
+      actions: "ACTIONS",
+    },
     actions: {
       confirm: "Confirm",
       view: "View details",

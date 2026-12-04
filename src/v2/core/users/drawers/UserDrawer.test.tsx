@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useAuthStore } from "@/modules/auth/domain/authStore";
 import { V2ErpResource } from "@/v2/shared/types";
 import { createUserKeys } from "../api/userKeys";
 import type { UserApi } from "../api/userApi.type";
@@ -32,6 +33,7 @@ const config: UserModuleConfig = {
 const renderDrawer = (
   recordId: string | null,
   initialTab?: "info" | "security" | "history",
+  canUpdate = true,
 ) => {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -43,7 +45,7 @@ const renderDrawer = (
         mode="view"
         initialTab={initialTab}
         recordId={recordId}
-        canUpdate
+        canUpdate={canUpdate}
         onClose={vi.fn()}
         config={config}
       />
@@ -131,5 +133,32 @@ describe("UserDrawer: tab Lịch sử", () => {
         expect.stringMatching(/^\S{12}$/),
       ),
     );
+  });
+
+  it("ẩn nút Thao tác khi không có quyền sửa và không được impersonate", async () => {
+    useAuthStore.setState({ canImpersonate: false });
+    renderDrawer("u1", "info", false);
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith("u1"));
+    expect(screen.queryByRole("button", { name: "Thao tác" })).toBeNull();
+  });
+
+  it("hiện nút Thao tác với Đặt lại mật khẩu và Đăng nhập dưới quyền khi đủ quyền", async () => {
+    const impersonateAction = vi.fn().mockResolvedValue(undefined);
+    useAuthStore.setState({ canImpersonate: true, impersonateAction });
+    renderDrawer("u1", "info", true);
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith("u1"));
+
+    const trigger = await screen.findByRole("button", { name: "Thao tác" });
+    fireEvent.click(trigger);
+
+    expect(await screen.findByText("Đăng nhập dưới quyền")).toBeInTheDocument();
+    expect(screen.getByText("Đặt lại mật khẩu")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Đăng nhập dưới quyền"));
+    expect(
+      await screen.findByText("Đăng nhập dưới quyền tài khoản này?"),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Đăng nhập" }));
+    await waitFor(() => expect(impersonateAction).toHaveBeenCalledWith("u1"));
   });
 });

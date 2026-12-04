@@ -105,4 +105,46 @@ describe("V2AppContextMenu Organism", () => {
     expect(menuEl.style.bottom).toBeTruthy();
     expect(menuEl.style.top).toBeFalsy();
   });
+
+  it("supports 'Ghim tab' / 'Bỏ ghim tab' and disables 'Đóng tab này' when pinned", () => {
+    useAppStore.setState({
+      openTabs: [
+        {
+          instanceId: "garage-cases",
+          pageKey: "garage-cases",
+          instanceIndex: 1,
+          pinned: true,
+        },
+        {
+          instanceId: "erp-invoices",
+          pageKey: "erp-invoices",
+          instanceIndex: 1,
+        },
+      ],
+    });
+
+    render(<V2AppContextMenu />);
+
+    act(() => {
+      triggerV2ContextMenu(
+        100,
+        24,
+        "garage-cases",
+        "Hoạt động garage",
+        undefined,
+        V2ContextMenuSource.TABBAR,
+        "garage-cases",
+      );
+    });
+
+    expect(
+      screen.getByRole("menuitem", { name: "Bỏ ghim tab" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("menuitem", { name: "Đóng tab này" }),
+    ).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("menuitem", { name: "Bỏ ghim tab" }));
+    expect(useAppStore.getState().openTabs[0].pinned).toBe(false);
+  });
 });

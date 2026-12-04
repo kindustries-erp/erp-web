@@ -23,6 +23,7 @@ import { Checkbox } from "@/shared/components/ui/checkbox";
 import { cn } from "@/shared/utils";
 import { formatCompositeFilterValue } from "@/shared/utils/format";
 import { normalizeSearchText } from "@/v2/shared/utils/v2SearchNormalize";
+import { matchesNumberKeyword } from "@/v2/shared/utils/v2NumberParse";
 import { useTranslation } from "react-i18next";
 import type { TableSortStateType, TableColumnAlignType } from "./types";
 
@@ -238,8 +239,16 @@ export function TableColumnHeaderFilter({
           opts = filterOptions;
         } else {
           const matchingOpts = filterOptions.filter((opt) => {
-            const labelNorm = normalizeSearchText(opt.label || "");
-            const valueNorm = normalizeSearchText(opt.value || "");
+            const labelStr = opt.label || "";
+            const valueStr = opt.value || "";
+            const formattedStr = formatOptionLabel
+              ? formatOptionLabel(labelStr || valueStr)
+              : "";
+            const labelNorm = normalizeSearchText(labelStr);
+            const valueNorm = normalizeSearchText(valueStr);
+            const formattedNorm = formattedStr
+              ? normalizeSearchText(formattedStr)
+              : "";
             return keywords.some((kw) => {
               let isExact = false;
               let cleanKw = kw;
@@ -249,10 +258,26 @@ export function TableColumnHeaderFilter({
               }
               const kwNorm = normalizeSearchText(cleanKw);
               if (!kwNorm) return false;
-              if (isExact) {
-                return labelNorm === kwNorm || valueNorm === kwNorm;
+              if (
+                matchesNumberKeyword(labelStr, cleanKw, isExact) ||
+                matchesNumberKeyword(valueStr, cleanKw, isExact) ||
+                (formattedStr &&
+                  matchesNumberKeyword(formattedStr, cleanKw, isExact))
+              ) {
+                return true;
               }
-              return labelNorm.includes(kwNorm) || valueNorm.includes(kwNorm);
+              if (isExact) {
+                return (
+                  labelNorm === kwNorm ||
+                  valueNorm === kwNorm ||
+                  formattedNorm === kwNorm
+                );
+              }
+              return (
+                labelNorm.includes(kwNorm) ||
+                valueNorm.includes(kwNorm) ||
+                formattedNorm.includes(kwNorm)
+              );
             });
           });
           const matchingValues = new Set(matchingOpts.map((o) => o.value));
@@ -303,6 +328,7 @@ export function TableColumnHeaderFilter({
     localSearch,
     debouncedLocalSearch,
     showBlankOption,
+    formatOptionLabel,
   ]);
 
   // Restore local search when popover opens, or sync when searchValue is changed/cleared from outside

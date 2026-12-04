@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { PageKey, TabInstance } from "@/shared/types";
+import { TabInstance } from "@/shared/types";
 import { pageToPath } from "@/shared/utils/pageUrl";
 import { updateUserPreferencesApi } from "@/core/api/appConfigApi";
 import { AppState, AppTheme, AppThemeEnum } from "./types";
@@ -14,15 +14,9 @@ import {
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
-      currentPage: "dashboard",
-      currentInstanceId: "dashboard",
-      openTabs: [
-        {
-          instanceId: "dashboard",
-          pageKey: "dashboard",
-          instanceIndex: 1,
-        },
-      ],
+      currentPage: "garage-cases",
+      currentInstanceId: "",
+      openTabs: [],
       forbidden: false,
       sidebarCollapsed: false,
       mobileSidebarOpen: false,
@@ -81,12 +75,15 @@ export const useAppStore = create<AppState>()(
             instanceIndex,
           };
           const group = SECTION_ROOTS[page]?.group;
+          const minUnpinnedIdx = newTabs.filter((t) => t.pinned).length;
           if (group) {
             let lastIdx = -1;
             newTabs.forEach((t, i) => {
-              if (SECTION_ROOTS[t.pageKey]?.group === group) lastIdx = i;
+              if (!t.pinned && SECTION_ROOTS[t.pageKey]?.group === group)
+                lastIdx = i;
             });
-            if (lastIdx >= 0) newTabs.splice(lastIdx + 1, 0, newTab);
+            if (lastIdx >= minUnpinnedIdx)
+              newTabs.splice(lastIdx + 1, 0, newTab);
             else newTabs.push(newTab);
           } else {
             newTabs.push(newTab);
@@ -152,7 +149,8 @@ export const useAppStore = create<AppState>()(
         };
 
         const newTabs = [...openTabs];
-        if (instance1Idx >= 0) {
+        const minUnpinnedIdx = newTabs.filter((t) => t.pinned).length;
+        if (instance1Idx >= 0 && instance1Idx + 1 >= minUnpinnedIdx) {
           newTabs.splice(instance1Idx + 1, 0, newTab);
         } else {
           newTabs.push(newTab);
@@ -173,6 +171,7 @@ export const useAppStore = create<AppState>()(
       },
 
       syncFromUrl: (page, tab, instanceIndex = 1) => {
+        if (page === "dashboard") return;
         const { openTabs } = get();
         let targetIndex: 1 | 2 = instanceIndex;
         let instanceId = targetIndex === 2 ? `${page}__2` : page;
@@ -220,12 +219,15 @@ export const useAppStore = create<AppState>()(
             url: currentUrl,
           };
           const group = SECTION_ROOTS[page]?.group;
+          const minUnpinnedIdx = newTabs.filter((t) => t.pinned).length;
           if (group) {
             let lastIdx = -1;
             newTabs.forEach((t, i) => {
-              if (SECTION_ROOTS[t.pageKey]?.group === group) lastIdx = i;
+              if (!t.pinned && SECTION_ROOTS[t.pageKey]?.group === group)
+                lastIdx = i;
             });
-            if (lastIdx >= 0) newTabs.splice(lastIdx + 1, 0, newTab);
+            if (lastIdx >= minUnpinnedIdx)
+              newTabs.splice(lastIdx + 1, 0, newTab);
             else newTabs.push(newTab);
           } else {
             newTabs.push(newTab);
@@ -256,12 +258,14 @@ export const useAppStore = create<AppState>()(
           instanceIndex: 1,
         };
         const group = SECTION_ROOTS[page]?.group;
+        const minUnpinnedIdx = newTabs.filter((t) => t.pinned).length;
         if (group) {
           let lastIdx = -1;
           newTabs.forEach((t, i) => {
-            if (SECTION_ROOTS[t.pageKey]?.group === group) lastIdx = i;
+            if (!t.pinned && SECTION_ROOTS[t.pageKey]?.group === group)
+              lastIdx = i;
           });
-          if (lastIdx >= 0) newTabs.splice(lastIdx + 1, 0, newTab);
+          if (lastIdx >= minUnpinnedIdx) newTabs.splice(lastIdx + 1, 0, newTab);
           else newTabs.push(newTab);
         } else {
           newTabs.push(newTab);
@@ -271,28 +275,26 @@ export const useAppStore = create<AppState>()(
 
       closeTab: (idOrKey) => {
         const { openTabs, currentInstanceId } = get();
+        if (openTabs.length <= 1) return;
         let idx = openTabs.findIndex((t) => t.instanceId === idOrKey);
         if (idx === -1) {
           idx = openTabs.findIndex((t) => t.pageKey === idOrKey);
         }
         if (idx === -1) return;
         const targetTab = openTabs[idx];
-        if (STATIC_TABS[targetTab.pageKey]) return;
+        if (STATIC_TABS[targetTab.pageKey] || targetTab.pinned) return;
 
         const rawNewTabs = openTabs.filter((_, i) => i !== idx);
+        if (rawNewTabs.length === 0) return;
         const { normalizedTabs, nextCurrentId } = normalizeTabInstances(
           rawNewTabs,
           currentInstanceId,
         );
 
         if (currentInstanceId === targetTab.instanceId) {
-          const nextTab = normalizedTabs[
-            Math.min(idx, normalizedTabs.length - 1)
-          ] ?? {
-            instanceId: "dashboard",
-            pageKey: "dashboard" as PageKey,
-            instanceIndex: 1 as const,
-          };
+          const nextTab =
+            normalizedTabs[Math.min(idx, normalizedTabs.length - 1)];
+          if (!nextTab) return;
           const path =
             nextTab.url ||
             getPathWithPreservedSearch(nextTab.pageKey, nextTab.instanceIndex);
@@ -330,7 +332,7 @@ export const useAppStore = create<AppState>()(
       },
 
       closeOtherTabs: (idOrKey) => {
-        const { openTabs, currentInstanceId, navigate } = get();
+        const { openTabs, currentInstanceId } = get();
         let targetId = idOrKey;
         const exists = openTabs.some((t) => t.instanceId === targetId);
         if (!exists) {
@@ -338,8 +340,12 @@ export const useAppStore = create<AppState>()(
           if (byPage) targetId = byPage.instanceId;
         }
         const rawKeepTabs = openTabs.filter(
-          (t) => t.instanceId === targetId || STATIC_TABS[t.pageKey],
+          (t) =>
+            t.instanceId === targetId ||
+            STATIC_TABS[t.pageKey] ||
+            Boolean(t.pinned),
         );
+        if (rawKeepTabs.length === 0) return;
         const { normalizedTabs, nextCurrentId } = normalizeTabInstances(
           rawKeepTabs,
           currentInstanceId,
@@ -348,53 +354,72 @@ export const useAppStore = create<AppState>()(
         const isCurrentKept = normalizedTabs.some(
           (t) => t.instanceId === nextCurrentId,
         );
-        if (!isCurrentKept) {
-          const targetTab =
-            normalizedTabs.find((t) => t.instanceId === targetId) ??
-            normalizedTabs[normalizedTabs.length - 1];
-          if (targetTab) {
-            navigate(targetTab.pageKey, targetTab.instanceIndex);
-          }
-        } else {
-          const currentTab = normalizedTabs.find(
-            (t) => t.instanceId === nextCurrentId,
+        const activeTab = isCurrentKept
+          ? normalizedTabs.find((t) => t.instanceId === nextCurrentId)
+          : (normalizedTabs.find((t) => t.instanceId === targetId) ??
+            normalizedTabs[normalizedTabs.length - 1]);
+        if (!activeTab) return;
+
+        const path =
+          activeTab.url ||
+          getPathWithPreservedSearch(
+            activeTab.pageKey,
+            activeTab.instanceIndex,
           );
-          if (currentTab) {
-            const path =
-              currentTab.url ||
-              getPathWithPreservedSearch(
-                currentTab.pageKey,
-                currentTab.instanceIndex,
-              );
-            const current = window.location.pathname + window.location.search;
-            if (current !== path) history.replaceState(null, "", path);
-            set({
-              currentPage: currentTab.pageKey,
-              currentInstanceId: currentTab.instanceId,
-              openTabs: normalizedTabs,
-            });
-          } else {
-            set({ openTabs: normalizedTabs });
-          }
+        const current = window.location.pathname + window.location.search;
+        if (current !== path) {
+          history.replaceState(null, "", path);
         }
+        set({
+          currentPage: activeTab.pageKey,
+          currentInstanceId: activeTab.instanceId,
+          openTabs: normalizedTabs,
+          forbidden: false,
+          mobileSidebarOpen: false,
+          customBreadcrumbs: isCurrentKept ? get().customBreadcrumbs : null,
+        });
       },
 
       closeAllTabs: () => {
-        const { openTabs, currentInstanceId, navigate } = get();
-        const newTabs = openTabs.filter((t) => STATIC_TABS[t.pageKey]);
-        const isCurrentKept = newTabs.some(
-          (t) => t.instanceId === currentInstanceId,
+        const { openTabs, currentInstanceId } = get();
+        const staticKeep = openTabs.filter(
+          (t) => STATIC_TABS[t.pageKey] || Boolean(t.pinned),
         );
-        if (!isCurrentKept) {
-          const fallback = newTabs[newTabs.length - 1]?.pageKey ?? "dashboard";
-          navigate(fallback);
-        } else {
-          set({ openTabs: newTabs });
-        }
+        const fallbackKeep =
+          staticKeep.length > 0
+            ? staticKeep
+            : openTabs
+                .filter((t) => t.instanceId === currentInstanceId)
+                .slice(0, 1);
+        const keptRaw =
+          fallbackKeep.length > 0 ? fallbackKeep : openTabs.slice(0, 1);
+        if (keptRaw.length === 0) return;
+        const { normalizedTabs, nextCurrentId } = normalizeTabInstances(
+          keptRaw,
+          currentInstanceId,
+        );
+        const activeTab =
+          normalizedTabs.find((t) => t.instanceId === nextCurrentId) ??
+          normalizedTabs[normalizedTabs.length - 1];
+        if (!activeTab) return;
+
+        const path =
+          activeTab.url ||
+          getPathWithPreservedSearch(
+            activeTab.pageKey,
+            activeTab.instanceIndex,
+          );
+        const current = window.location.pathname + window.location.search;
+        if (current !== path) history.replaceState(null, "", path);
+        set({
+          currentPage: activeTab.pageKey,
+          currentInstanceId: activeTab.instanceId,
+          openTabs: normalizedTabs,
+        });
       },
 
       closeTabsToRight: (idOrKey) => {
-        const { openTabs, currentInstanceId, navigate } = get();
+        const { openTabs, currentInstanceId } = get();
         let index = openTabs.findIndex((t) => t.instanceId === idOrKey);
         if (index < 0) {
           index = openTabs.findIndex((t) => t.pageKey === idOrKey);
@@ -402,8 +427,9 @@ export const useAppStore = create<AppState>()(
         if (index < 0) return;
         const rawKeepTabs = openTabs.filter((tab, tabIndex) => {
           if (tabIndex <= index) return true;
-          return Boolean(STATIC_TABS[tab.pageKey]);
+          return Boolean(STATIC_TABS[tab.pageKey] || tab.pinned);
         });
+        if (rawKeepTabs.length === 0) return;
         const { normalizedTabs, nextCurrentId } = normalizeTabInstances(
           rawKeepTabs,
           currentInstanceId,
@@ -412,34 +438,64 @@ export const useAppStore = create<AppState>()(
         const isCurrentKept = normalizedTabs.some(
           (t) => t.instanceId === nextCurrentId,
         );
-        if (!isCurrentKept) {
-          const fallbackTab = normalizedTabs[normalizedTabs.length - 1];
-          navigate(
-            fallbackTab?.pageKey ?? "dashboard",
-            fallbackTab?.instanceIndex ?? 1,
+        const activeTab = isCurrentKept
+          ? normalizedTabs.find((t) => t.instanceId === nextCurrentId)
+          : normalizedTabs[normalizedTabs.length - 1];
+        if (!activeTab) return;
+
+        const path =
+          activeTab.url ||
+          getPathWithPreservedSearch(
+            activeTab.pageKey,
+            activeTab.instanceIndex,
           );
-        } else {
-          const currentTab = normalizedTabs.find(
-            (t) => t.instanceId === nextCurrentId,
-          );
-          if (currentTab) {
-            const path =
-              currentTab.url ||
-              getPathWithPreservedSearch(
-                currentTab.pageKey,
-                currentTab.instanceIndex,
-              );
-            const current = window.location.pathname + window.location.search;
-            if (current !== path) history.replaceState(null, "", path);
-            set({
-              currentPage: currentTab.pageKey,
-              currentInstanceId: currentTab.instanceId,
-              openTabs: normalizedTabs,
-            });
-          } else {
-            set({ openTabs: normalizedTabs });
+        const current = window.location.pathname + window.location.search;
+        if (current !== path) history.replaceState(null, "", path);
+        set({
+          currentPage: activeTab.pageKey,
+          currentInstanceId: activeTab.instanceId,
+          openTabs: normalizedTabs,
+          forbidden: false,
+          mobileSidebarOpen: false,
+          customBreadcrumbs: isCurrentKept ? get().customBreadcrumbs : null,
+        });
+      },
+
+      togglePinTab: (idOrKey) => {
+        const { openTabs } = get();
+        let idx = openTabs.findIndex((t) => t.instanceId === idOrKey);
+        if (idx === -1) {
+          idx = openTabs.findIndex((t) => t.pageKey === idOrKey);
+        }
+        if (idx === -1) return;
+        const updated = openTabs.map((t, i) =>
+          i === idx ? { ...t, pinned: !t.pinned } : t,
+        );
+        const pinnedTabs = updated.filter((t) => t.pinned);
+        const unpinnedTabs = updated.filter((t) => !t.pinned);
+        set({ openTabs: [...pinnedTabs, ...unpinnedTabs] });
+      },
+
+      setTabOrder: (instanceIds) => {
+        const { openTabs } = get();
+        const byId = new Map(openTabs.map((t) => [t.instanceId, t]));
+        const ordered: TabInstance[] = [];
+        const seen = new Set<string>();
+        for (const id of instanceIds) {
+          const tab = byId.get(id);
+          if (tab && !seen.has(id)) {
+            ordered.push(tab);
+            seen.add(id);
           }
         }
+        for (const tab of openTabs) {
+          if (!seen.has(tab.instanceId)) {
+            ordered.push(tab);
+          }
+        }
+        const pinnedTabs = ordered.filter((t) => t.pinned);
+        const unpinnedTabs = ordered.filter((t) => !t.pinned);
+        set({ openTabs: [...pinnedTabs, ...unpinnedTabs] });
       },
 
       reorderTabs: (sourceId, targetId) => {
@@ -454,7 +510,9 @@ export const useAppStore = create<AppState>()(
         if (sourceIndex < 0 || targetIndex < 0) return;
         if (
           STATIC_TABS[openTabs[sourceIndex].pageKey] ||
-          STATIC_TABS[openTabs[targetIndex].pageKey]
+          STATIC_TABS[openTabs[targetIndex].pageKey] ||
+          Boolean(openTabs[sourceIndex].pinned) !==
+            Boolean(openTabs[targetIndex].pinned)
         )
           return;
 
@@ -462,6 +520,29 @@ export const useAppStore = create<AppState>()(
         const [movedTab] = newTabs.splice(sourceIndex, 1);
         newTabs.splice(targetIndex, 0, movedTab);
         set({ openTabs: newTabs });
+      },
+
+      resetTabsToDefault: (page, updateHistory = true) => {
+        const defaultTab: TabInstance = {
+          instanceId: page,
+          pageKey: page,
+          instanceIndex: 1,
+        };
+        set({
+          currentPage: page,
+          currentInstanceId: page,
+          openTabs: [defaultTab],
+          forbidden: false,
+          mobileSidebarOpen: false,
+          customBreadcrumbs: null,
+        });
+        if (updateHistory && typeof window !== "undefined") {
+          const targetPath = pageToPath(page);
+          const current = window.location.pathname + window.location.search;
+          if (current !== targetPath) {
+            window.history.replaceState(null, "", targetPath);
+          }
+        }
       },
 
       toggleSidebar: () => {
@@ -545,15 +626,9 @@ export const useAppStore = create<AppState>()(
       logout: () => {
         set({
           isLoggedIn: false,
-          currentPage: "dashboard",
-          currentInstanceId: "dashboard",
-          openTabs: [
-            {
-              instanceId: "dashboard",
-              pageKey: "dashboard",
-              instanceIndex: 1,
-            },
-          ],
+          currentPage: "garage-cases",
+          currentInstanceId: "",
+          openTabs: [],
         });
         applyDocumentTheme(AppThemeEnum.SYSTEM);
       },
@@ -566,9 +641,34 @@ export const useAppStore = create<AppState>()(
         locale: s.locale,
         isLoggedIn: s.isLoggedIn,
         currentBranchId: s.currentBranchId,
+        openTabs: s.openTabs,
+        currentPage: s.currentPage,
+        currentInstanceId: s.currentInstanceId,
       }),
       onRehydrateStorage: () => (state) => {
         if (state) {
+          // Loại bỏ tab Tổng quan (/dashboard) đang tạm tắt khỏi state lưu cũ và giữ nhóm pinned ở đầu
+          if (Array.isArray(state.openTabs)) {
+            const cleaned = state.openTabs.filter(
+              (t) => t.pageKey !== "dashboard",
+            );
+            state.openTabs = [
+              ...cleaned.filter((t) => t.pinned),
+              ...cleaned.filter((t) => !t.pinned),
+            ];
+          } else {
+            state.openTabs = [];
+          }
+          const activeExists = state.openTabs.find(
+            (t) => t.instanceId === state.currentInstanceId,
+          );
+          if (!activeExists) {
+            const firstTab = state.openTabs[0];
+            state.currentInstanceId = firstTab?.instanceId ?? "";
+            if (firstTab) {
+              state.currentPage = firstTab.pageKey;
+            }
+          }
           const persistedTheme = state.appTheme as string | undefined;
           if (persistedTheme === AppThemeEnum.SHELL) {
             state.appTheme = AppThemeEnum.SHELL_LIGHT;

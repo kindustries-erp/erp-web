@@ -10,6 +10,8 @@ import {
 } from "@/v2/shared/components/molecules/v2-context-menu";
 import {
   ExternalLink,
+  Pin,
+  PinOff,
   X,
   ArrowRight,
   XCircle,
@@ -125,17 +127,26 @@ export function V2AppContextMenu() {
     const targetPage = menu.page;
     const targetInstanceId = menu.instanceId || targetPage;
     const isStaticTab = Boolean(STATIC_TABS[targetPage]);
+    const isLastRemainingTab = openTabs.length <= 1;
     const isTabbarMenu = menu.source === V2ContextMenuSource.TABBAR;
 
     const targetIndex = openTabs.findIndex(
       (item) => item.instanceId === targetInstanceId,
     );
+    const isPinnedTab = Boolean(
+      targetIndex >= 0 && openTabs[targetIndex]?.pinned,
+    );
     const hasTabsToRightOfTarget =
       targetIndex >= 0 &&
-      openTabs.slice(targetIndex + 1).some((tab) => !STATIC_TABS[tab.pageKey]);
+      openTabs
+        .slice(targetIndex + 1)
+        .some((tab) => !STATIC_TABS[tab.pageKey] && !tab.pinned);
 
     const hasOtherClosableTabs = openTabs.some(
-      (tab) => !STATIC_TABS[tab.pageKey] && tab.instanceId !== targetInstanceId,
+      (tab) =>
+        !STATIC_TABS[tab.pageKey] &&
+        !tab.pinned &&
+        tab.instanceId !== targetInstanceId,
     );
 
     const list: V2ContextMenuGroup[] = [
@@ -159,12 +170,22 @@ export function V2AppContextMenu() {
         id: "tab-actions",
         items: [
           {
+            id: "pin-tab",
+            label: isPinnedTab
+              ? t("v2.contextMenu.unpinTab", "Bỏ ghim tab")
+              : t("v2.contextMenu.pinTab", "Ghim tab"),
+            icon: isPinnedTab ? PinOff : Pin,
+            onClick: () => {
+              useAppStore.getState().togglePinTab(targetInstanceId);
+            },
+          },
+          {
             id: "close-this-tab",
             label: t("v2.contextMenu.closeThisTab", "Đóng tab này"),
             icon: X,
-            disabled: isStaticTab,
+            disabled: isStaticTab || isPinnedTab || isLastRemainingTab,
             onClick: () => {
-              if (!isStaticTab) {
+              if (!isStaticTab && !isPinnedTab && !isLastRemainingTab) {
                 useAppStore.getState().closeTab(targetInstanceId);
               }
             },

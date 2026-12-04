@@ -5,6 +5,7 @@ import type { PageKey } from "@/shared/types";
 import { useT } from "@/core/i18n";
 import {
   type V2TabEntry,
+  type V2TabItemData,
   LayoutDashboard,
   Boxes,
   Users,
@@ -54,6 +55,8 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "garage-stock-vouchers": Package,
   "garage-stock-balances": Warehouse,
   "garage-opex": ReceiptText,
+  "garage-opex-v2": ReceiptText,
+  "garage-debts-v2": Users,
   "garage-cashflow": Wallet,
   "garage-customers": Users,
   "garage-partners": Users,
@@ -89,8 +92,10 @@ export function useV2AdaptedTabs(): {
   activeTabId: string;
   handleTabSelect: (instanceId: string) => void;
   handleTabClose: (instanceId: string) => void;
+  handleTabsReorder: (newTabs: V2TabItemData[]) => void;
 } {
-  const { openTabs, currentInstanceId, navigate, closeTab } = useAppStore();
+  const { openTabs, currentInstanceId, navigate, closeTab, setTabOrder } =
+    useAppStore();
   const t = useT();
 
   const tabLabel = (key: PageKey): string => {
@@ -138,8 +143,12 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.garageCashflow", "Thu chi garage");
       case "garage-debts":
         return t("nav.items.garageDebts", "Công nợ garage");
+      case "garage-debts-v2":
+        return t("nav.items.garageDebtsV2", "Công nợ garage (v2)");
       case "garage-opex":
         return t("nav.items.garageOpex", "Chi phí vận hành Garage");
+      case "garage-opex-v2":
+        return t("nav.items.garageOpexV2", "Chi phí vận hành Garage (v2)");
       case "vinfast-parts-stock":
         return t("nav.items.vinfastPartsGroup", "Phụ tùng Vinfast");
       case "cashflow":
@@ -195,6 +204,7 @@ export function useV2AdaptedTabs(): {
   };
 
   const tabs: V2TabEntry[] = useMemo(() => {
+    const canCloseAny = openTabs.length > 1;
     return openTabs.map((tab) => {
       const isStatic = Boolean(STATIC_TABS[tab.pageKey]);
       const baseLabel = tabLabel(tab.pageKey);
@@ -205,7 +215,8 @@ export function useV2AdaptedTabs(): {
         id: tab.instanceId,
         label,
         icon: Icon,
-        isClosable: !isStatic,
+        isPinned: Boolean(tab.pinned),
+        isClosable: canCloseAny && !isStatic && !tab.pinned,
       };
     });
   }, [openTabs, t]);
@@ -221,10 +232,15 @@ export function useV2AdaptedTabs(): {
     closeTab(instanceId);
   };
 
+  const handleTabsReorder = (newTabs: V2TabItemData[]) => {
+    setTabOrder(newTabs.map((t) => (t.id ?? t.key) || "").filter(Boolean));
+  };
+
   return {
     tabs,
     activeTabId: currentInstanceId,
     handleTabSelect,
     handleTabClose,
+    handleTabsReorder,
   };
 }

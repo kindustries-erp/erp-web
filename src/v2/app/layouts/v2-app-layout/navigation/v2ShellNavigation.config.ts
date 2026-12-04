@@ -23,10 +23,12 @@ import {
   Sliders,
   Calculator,
   Wrench,
+  Landmark,
+  Banknote,
 } from "lucide-react";
-import { Landmark, Banknote, type V2SidebarItem } from "@/v2/shared/components";
+import type { V2SidebarItem } from "@/v2/shared/components/organisms/v2-sidebar";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
-import type { V2PermissionRequirement } from "@/v2/shared/hooks/useV2HasPermission";
+import type { V2PermissionRequirement } from "@/v2/shared/utils/v2PermissionCheck";
 
 export interface V2ShellNavItemDef {
   id: string;
@@ -59,17 +61,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
   {
     id: "sec-dashboard",
     items: [
-      {
-        id: "dashboard",
-        labelKey: "v2.nav.items.dashboard",
-        fallback: "Tổng quan",
-        icon: LayoutDashboard,
-        href: "/dashboard",
-        permission: {
-          collection: V2ErpResource.DASHBOARD,
-          action: V2ErpAction.READ,
-        },
-      },
+      // Tạm thời tắt page Tổng quan (/dashboard), giữ Tổng quan Quản trị (v2)
       {
         id: "admin-dashboard-v2",
         labelKey: "v2.nav.items.adminDashboardV2",
@@ -355,11 +347,35 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         },
       },
       {
+        id: "garage-debts-v2",
+        labelKey: "v2.nav.items.garageDebtsV2",
+        fallback: "Công nợ garage (v2)",
+        icon: Users,
+        href: "/garage-debts-v2",
+        adminOnly: true,
+        permission: {
+          collection: V2ErpResource.GARAGE_DEBTS,
+          action: V2ErpAction.READ,
+        },
+      },
+      {
         id: "garage-opex",
         labelKey: "v2.nav.items.garageOpex",
         fallback: "Chi phí vận hành Garage",
         icon: Receipt,
         href: "/garage-opex",
+        permission: {
+          collection: V2ErpResource.GARAGE,
+          action: V2ErpAction.READ,
+        },
+      },
+      {
+        id: "garage-opex-v2",
+        labelKey: "v2.nav.items.garageOpexV2",
+        fallback: "Chi phí vận hành Garage (v2)",
+        icon: Receipt,
+        href: "/garage-opex-v2",
+        adminOnly: true,
         permission: {
           collection: V2ErpResource.GARAGE,
           action: V2ErpAction.READ,

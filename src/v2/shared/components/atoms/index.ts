@@ -32,3 +32,4 @@ export * from "./v2-floating-action-button";
 export * from "./v2-image";
 export * from "./v2-top-progress-bar";
 export * from "./v2-slider";
+export * from "./v2-user-avatar";

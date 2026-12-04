@@ -19,6 +19,7 @@ import { type AppTheme, useAppStore } from "@/core/config/appStore";
 import { useUIStore } from "@/core/config/uiStore";
 import { useUserPreferencesStore } from "@/shared/hooks/useUserPreferences";
 import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
+import { resolveFirstPermittedPage } from "@/v2/app/layouts/v2-app-layout/navigation/defaultPermittedPage";
 
 // ── Compat types — giữ đủ shape để component cũ không TS-error ───────────────
 
@@ -201,15 +202,25 @@ export const useAuthStore = create<AuthState>()(
           // Best-effort: load full profile
           try {
             const raw = await getProfileApi();
+            const perms = mapCorePermissionsToEffective(raw.permissions);
+            const emp = profileToEmployee(raw);
             set({
-              employee: profileToEmployee(raw),
-              effectivePermissions: mapCorePermissionsToEffective(
-                raw.permissions,
-              ),
+              employee: emp,
+              effectivePermissions: perms,
               canImpersonate: raw.email === "admin@liouni.com",
             });
             if (raw.preferences) {
               applyUserPreferences(raw.preferences);
+            }
+            if (typeof window !== "undefined") {
+              const params = new URLSearchParams(window.location.search);
+              const isRootOrLogin =
+                window.location.pathname === "/" ||
+                window.location.pathname === "/login";
+              if (!params.get("redirect") && isRootOrLogin) {
+                const defaultPage = resolveFirstPermittedPage(perms, emp.email);
+                useAppStore.getState().resetTabsToDefault(defaultPage, true);
+              }
             }
           } catch {
             // non-blocking
@@ -374,6 +385,12 @@ export const useAuthStore = create<AuthState>()(
 
         useUIStore.getState().resetShellState();
         await get().bootstrapAction();
+        const restoredState = get();
+        const restoredDefaultPage = resolveFirstPermittedPage(
+          restoredState.effectivePermissions,
+          restoredState.employee?.email ?? restoredState.profile?.email,
+        );
+        useAppStore.getState().resetTabsToDefault(restoredDefaultPage, true);
         useUIStore.getState().showToast({
           title: "Đã quay lại admin",
         });
@@ -421,6 +438,12 @@ export const useAuthStore = create<AuthState>()(
 
           useUIStore.getState().resetShellState();
           await get().bootstrapAction();
+          const targetState = get();
+          const targetDefaultPage = resolveFirstPermittedPage(
+            targetState.effectivePermissions,
+            targetState.employee?.email ?? targetState.profile?.email,
+          );
+          useAppStore.getState().resetTabsToDefault(targetDefaultPage, true);
           useUIStore.getState().showToast({
             title: "Đã đăng nhập dưới quyền user khác",
           });

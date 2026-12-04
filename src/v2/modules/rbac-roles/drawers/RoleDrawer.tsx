@@ -1,4 +1,5 @@
 import { V2StandardDrawer } from "@/v2/shared/components/organisms/v2-standard-drawer";
+import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
 import { V2DrawerHistoryTab } from "@/v2/shared/components/molecules/v2-drawer-history-tab";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { RoleFormSections } from "../components/organisms/role-form";
@@ -31,99 +32,117 @@ export function RoleDrawer(props: RoleDrawerProps) {
   ];
 
   return (
-    <V2StandardDrawer
-      id={`role-${props.recordId ?? "new"}`}
-      open={props.open}
-      onClose={props.onClose}
-      mode={state.creating ? "edit" : state.mode}
-      onToggleEdit={
-        state.viewing && props.canUpdate
-          ? () => state.setMode("edit")
-          : undefined
-      }
-      title={title}
-      subtitle={state.form.name || undefined}
-      layout="2-columns"
-      size="xl"
-      loading={state.loading}
-      confirmOnClose={state.dirty && !state.viewing}
-      tabs={drawerTabs}
-      activeTabKey={state.activeTab}
-      onTabChange={state.setActiveTab}
-      rightPanel={
-        state.activeTab === "permissions" ? (
-          <div className="flex flex-col w-full">
-            <RoleFormSections
-              form={state.form}
-              viewing={state.viewing}
-              errorField={state.errorField}
-              errorMessage={t(
-                "v2.rbacRoles.form.required",
-                "Trường này là bắt buộc",
-              )}
-              t={t}
-              setField={state.setField}
-            />
-            <RoleUsersSection
-              viewing={state.viewing}
-              loading={state.loading}
-              selectedUserIds={state.selectedUserIds}
-              allUsers={state.allUsers}
-              onUsersChange={state.setSelectedUserIds}
-              t={t}
-            />
-          </div>
-        ) : undefined
-      }
-      actions={
-        state.viewing
-          ? [
-              {
-                label: t("v2.common.close", "Đóng"),
-                onClick: props.onClose,
-                variant: "outline",
-              },
-            ]
-          : [
-              {
-                label: t("v2.common.cancel", "Hủy"),
-                onClick: props.onClose,
-                variant: "outline",
-                disabled: state.saving,
-              },
-              {
-                label: t("v2.common.save", "Lưu"),
-                onClick: state.submit,
-                primary: true,
-                loading: state.saving,
-                disabled: state.saving || state.loading,
-              },
-            ]
-      }
-    >
-      {state.activeTab === "permissions" ? (
-        <RolePermissionsMatrix
-          permMap={state.permMap}
-          setPermMap={state.setPermMap}
-          resources={state.resources}
-          loading={state.loading}
-          error={null}
-          isView={state.viewing}
-          isWildcard={state.isWildcard}
-          onReload={state.reload}
-          t={t}
-        />
-      ) : (
-        <V2DrawerHistoryTab
-          items={state.historyItems}
-          loading={state.loading}
-          title={t("v2.rbacRoles.history.title", "Lịch sử thay đổi vai trò")}
-          emptyMessage={t(
-            "v2.rbacRoles.history.empty",
-            "Chưa có bản ghi lịch sử nào",
-          )}
-        />
-      )}
-    </V2StandardDrawer>
+    <>
+      <V2StandardDrawer
+        id={`role-${props.recordId ?? "new"}`}
+        open={props.open}
+        onClose={props.onClose}
+        mode={state.creating ? "edit" : state.mode}
+        onToggleEdit={
+          state.viewing && props.canUpdate
+            ? () => state.setMode("edit")
+            : undefined
+        }
+        title={title}
+        subtitle={state.form.name || undefined}
+        layout="2-columns"
+        size="xl"
+        loading={state.loading}
+        confirmOnClose={state.dirty && !state.viewing}
+        tabs={drawerTabs}
+        activeTabKey={state.activeTab}
+        onTabChange={state.setActiveTab}
+        rightPanel={
+          state.activeTab === "permissions" ? (
+            <div className="flex flex-col w-full">
+              <RoleFormSections
+                form={state.form}
+                viewing={state.viewing}
+                errorField={state.errorField}
+                errorMessage={t(
+                  "v2.rbacRoles.form.required",
+                  "Trường này là bắt buộc",
+                )}
+                t={t}
+                setField={state.setField}
+              />
+              <RoleUsersSection
+                viewing={state.viewing}
+                loading={state.loading}
+                selectedUserIds={state.selectedUserIds}
+                allUsers={state.allUsers}
+                onUsersChange={state.setSelectedUserIds}
+                t={t}
+              />
+            </div>
+          ) : undefined
+        }
+        actions={
+          state.viewing
+            ? [
+                {
+                  label: t("v2.common.close", "Đóng"),
+                  onClick: props.onClose,
+                  variant: "outline",
+                },
+              ]
+            : [
+                {
+                  label: t("v2.common.cancel", "Hủy"),
+                  onClick: state.requestClose,
+                  variant: "outline",
+                  disabled: state.saving,
+                },
+                {
+                  label: t("v2.common.save", "Lưu"),
+                  onClick: state.submit,
+                  primary: true,
+                  loading: state.saving,
+                  disabled: state.saving || state.loading,
+                },
+              ]
+        }
+      >
+        {state.activeTab === "permissions" ? (
+          <RolePermissionsMatrix
+            permMap={state.permMap}
+            setPermMap={state.setPermMap}
+            resources={state.resources}
+            loading={state.loading}
+            error={null}
+            isView={state.viewing}
+            isWildcard={state.isWildcard}
+            onReload={state.reload}
+            t={t}
+          />
+        ) : (
+          <V2DrawerHistoryTab
+            items={state.historyItems}
+            loading={state.loading}
+            title={t("v2.rbacRoles.history.title", "Lịch sử thay đổi vai trò")}
+            emptyMessage={t(
+              "v2.rbacRoles.history.empty",
+              "Chưa có bản ghi lịch sử nào",
+            )}
+          />
+        )}
+      </V2StandardDrawer>
+      <V2ConfirmModal
+        open={state.showDiscardConfirm}
+        onOpenChange={(v) => !v && state.cancelDiscard()}
+        title={t("v2.drawer.closeConfirmTitle", "Xác nhận đóng biểu mẫu")}
+        message={t(
+          "v2.drawer.closeConfirmDesc",
+          "Biểu mẫu đang ở chế độ chỉnh sửa. Bạn có chắc chắn muốn đóng và hủy các thay đổi chưa lưu?",
+        )}
+        confirmLabel={t("v2.drawer.closeWithoutSaving", "Đóng không lưu")}
+        cancelLabel={t("v2.drawer.continueEdit", "Tiếp tục chỉnh sửa")}
+        variant="danger"
+        className="z-[700]"
+        overlayClassName="z-[699]"
+        onConfirm={state.confirmDiscard}
+        onCancel={state.cancelDiscard}
+      />
+    </>
   );
 }

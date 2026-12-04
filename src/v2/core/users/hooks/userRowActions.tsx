@@ -27,16 +27,21 @@ export const buildUserRowActions = (
     onImpersonate,
   }: UserRowActionContext,
 ): V2RowActionGroup[] => {
-  const items: V2RowActionGroup["items"] = [
+  const groups: V2RowActionGroup[] = [
     {
-      label: t("v2.users.actions.view", "Xem chi tiết"),
-      icon: <Eye className="h-3.5 w-3.5" />,
-      onClick: () => onOpen(row.id, "view"),
+      groupLabel: t("v2.users.actionGroups.lookup", "TRA CỨU"),
+      items: [
+        {
+          label: t("v2.users.actions.view", "Xem chi tiết"),
+          icon: <Eye className="h-3.5 w-3.5" />,
+          onClick: () => onOpen(row.id, "view"),
+        },
+      ],
     },
   ];
   if (canManage) {
     const inactive = isUserInactive(row.status);
-    items.push(
+    const actionItems: V2RowActionGroup["items"] = [
       {
         label: t("v2.users.actions.edit", "Chỉnh sửa"),
         icon: <Pencil className="h-3.5 w-3.5" />,
@@ -47,15 +52,15 @@ export const buildUserRowActions = (
         icon: <KeyRound className="h-3.5 w-3.5" />,
         onClick: () => onResetPassword(row),
       },
-    );
+    ];
     if (canImpersonateUser(canImpersonate, row)) {
-      items.push({
+      actionItems.push({
         label: t("v2.users.actions.impersonate", "Đăng nhập dưới quyền"),
         icon: <LogIn className="h-3.5 w-3.5" />,
         onClick: () => onImpersonate(row),
       });
     }
-    items.push({
+    actionItems.push({
       label: inactive
         ? t("v2.users.actions.activate", "Kích hoạt")
         : t("v2.users.actions.deactivate", "Ngưng hoạt động"),
@@ -67,6 +72,10 @@ export const buildUserRowActions = (
       variant: inactive ? undefined : "danger",
       onClick: () => onToggleStatus(row),
     });
+    groups.push({
+      groupLabel: t("v2.users.actionGroups.actions", "THAO TÁC"),
+      items: actionItems,
+    });
   }
-  return [{ items }];
+  return groups;
 };

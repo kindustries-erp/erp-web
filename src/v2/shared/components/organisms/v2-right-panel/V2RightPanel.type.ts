@@ -15,6 +15,7 @@ export interface V2RightPanelProps extends V2BaseProps<HTMLElement> {
   activeTabId?: string;
   onTabSelect?: (id: string) => void;
   onTabClose?: (id: string) => void;
+  onTabsReorder?: (newTabs: V2TabEntry[]) => void;
   onTabContextMenu?: (id: string, event: React.MouseEvent) => void;
   contentClassName?: string;
   renderClock?: (clockNode: ReactNode) => ReactNode;

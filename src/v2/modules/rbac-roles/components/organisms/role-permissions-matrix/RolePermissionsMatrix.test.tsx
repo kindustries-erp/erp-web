@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { RolePermissionsMatrix } from "./RolePermissionsMatrix";
 import type {
@@ -117,5 +117,62 @@ describe("RolePermissionsMatrix", () => {
     expect(screen.getByText("Công cụ & Tiện ích")).toBeInTheDocument();
     expect(screen.getByText("Khoản vay & Lãi suất")).toBeInTheDocument();
     expect(screen.getByText("2 quyền được cấp")).toBeInTheDocument();
+  });
+
+  it("filters resources by Vietnamese accent-insensitive text or resource key", () => {
+    render(
+      <RolePermissionsMatrix
+        permMap={mockPermMap}
+        setPermMap={vi.fn()}
+        resources={mockResources}
+        loading={false}
+        error={null}
+        isView={false}
+        t={(_k, fb) => fb ?? ""}
+      />,
+    );
+
+    const searchInput = screen.getByPlaceholderText(
+      "Tìm kiếm quyền, tài nguyên hoặc nhóm...",
+    );
+    fireEvent.change(searchInput, { target: { value: "don ban" } });
+    fireEvent.keyDown(searchInput, { key: "Enter" });
+
+    expect(screen.getByText("Đơn bán hàng")).toBeInTheDocument();
+    expect(screen.queryByText("Đơn mua hàng")).toBeNull();
+
+    fireEvent.change(searchInput, { target: { value: "purchase_orders" } });
+    fireEvent.keyDown(searchInput, { key: "Enter" });
+
+    expect(screen.getByText("Đơn mua hàng")).toBeInTheDocument();
+    expect(screen.queryByText("Đơn bán hàng")).toBeNull();
+  });
+
+  it("shows empty search state and allows clearing search", () => {
+    render(
+      <RolePermissionsMatrix
+        permMap={mockPermMap}
+        setPermMap={vi.fn()}
+        resources={mockResources}
+        loading={false}
+        error={null}
+        isView={false}
+        t={(_k, fb) => fb ?? ""}
+      />,
+    );
+
+    const searchInput = screen.getByPlaceholderText(
+      "Tìm kiếm quyền, tài nguyên hoặc nhóm...",
+    );
+    fireEvent.change(searchInput, { target: { value: "khong_ton_tai" } });
+    fireEvent.keyDown(searchInput, { key: "Enter" });
+
+    expect(
+      screen.getByText("Không tìm thấy quyền phù hợp"),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Xóa tìm kiếm"));
+    expect(screen.getByText("Đơn bán hàng")).toBeInTheDocument();
+    expect(screen.getByText("Đơn mua hàng")).toBeInTheDocument();
   });
 });

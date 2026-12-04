@@ -109,6 +109,8 @@ export {
   XCircle,
   PanelLeft,
   PanelLeftClose,
+  Pin,
+  PinOff,
   Type,
   RotateCcw,
 } from "lucide-react";

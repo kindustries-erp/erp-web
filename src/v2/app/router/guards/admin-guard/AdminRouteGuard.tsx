@@ -1,9 +1,8 @@
 import * as React from "react";
-import { ShieldX } from "lucide-react";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { V2Text, V2Button } from "@/v2/shared/components";
+import { V2ForbiddenState } from "@/v2/shared/components/molecules/v2-forbidden-state";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import type { AdminRouteGuardProps } from "./AdminRouteGuard.type";
 
@@ -34,29 +33,16 @@ export const AdminRouteGuard: React.FC<AdminRouteGuardProps> = ({
   };
 
   return (
-    <div
-      role="alert"
-      data-testid="admin-guard-forbidden"
-      className="mx-auto max-w-md space-y-4 py-16 text-center"
-    >
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-        <ShieldX size={28} />
-      </div>
-      <div className="space-y-1">
-        <V2Text as="h2" variant="h3" weight="bold">
-          {t("v2.guard.adminForbidden", "Khu vực giới hạn Quản trị")}
-        </V2Text>
-        <V2Text variant="body-sm" color="muted">
-          {t(
-            "v2.guard.adminForbiddenHint",
-            "Tài khoản của bạn không có thẩm quyền truy cập cổng quản trị. Vui lòng quay lại không gian nghiệp vụ.",
-          )}
-        </V2Text>
-      </div>
-      <V2Button variant="outline" size="sm" onClick={handleBackToOps}>
-        {t("v2.guard.backToOps", "Quay lại không gian làm việc")}
-      </V2Button>
-    </div>
+    <V2ForbiddenState
+      testId="admin-guard-forbidden"
+      title={t("v2.guard.adminForbidden", "Khu vực giới hạn Quản trị")}
+      description={t(
+        "v2.guard.adminForbiddenHint",
+        "Tài khoản của bạn không có thẩm quyền truy cập cổng quản trị. Vui lòng quay lại không gian nghiệp vụ.",
+      )}
+      actionLabel={t("v2.guard.backToOps", "Quay lại không gian làm việc")}
+      onGoHome={handleBackToOps}
+    />
   );
 };
 

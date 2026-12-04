@@ -5,7 +5,12 @@ import {
   useProcurementList,
   useProcurementWorkflowMenu,
 } from "@/v2/core/procurement";
-import { V2ModulePage, type V2ModuleTab } from "@/v2/shared/components";
+import {
+  V2ModulePage,
+  V2PermissionGate,
+  type V2ModuleTab,
+} from "@/v2/shared/components";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { garageProcurementRequestsConfig } from "./garageProcurementRequests.config";
 import { garageProcurementOrdersConfig } from "../garage-procurement-orders/garageProcurementOrders.config";
@@ -24,7 +29,7 @@ export interface GarageProcurementRequestsPageProps {
   defaultTab?: "requests" | "orders";
 }
 
-export function GarageProcurementRequestsPage({
+function GarageProcurementRequestsContent({
   defaultTab = "requests",
 }: GarageProcurementRequestsPageProps = {}) {
   const { t } = useV2Translation();
@@ -98,6 +103,27 @@ export function GarageProcurementRequestsPage({
         </LineItemCodeFieldProvider>
       }
     />
+  );
+}
+
+export function GarageProcurementRequestsPage(
+  props: GarageProcurementRequestsPageProps = {},
+) {
+  return (
+    <V2PermissionGate
+      permission={[
+        {
+          collection: V2ErpResource.GARAGE_PROCUREMENT_REQUESTS,
+          action: V2ErpAction.READ,
+        },
+        {
+          collection: V2ErpResource.GARAGE_PROCUREMENT_ORDERS,
+          action: V2ErpAction.READ,
+        },
+      ]}
+    >
+      <GarageProcurementRequestsContent {...props} />
+    </V2PermissionGate>
   );
 }
 

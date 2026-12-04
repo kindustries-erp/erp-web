@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { GarageCashflowTabKey } from "@/shared/constants/urlParams";
 import { useTableColumnStore } from "@/shared/hooks/useTableColumnState";
 import { useGarageStore } from "../../../store/garageStore";
+import { garageCashflowApi } from "../../../api/garageCashflowApi";
 import { useGarageCashflowTable } from "./GarageCashflowTable.hook";
 
 vi.mock("../../../api/garageCashflowApi", () => ({
@@ -106,5 +107,47 @@ describe("useGarageCashflowTable state preservation across unmount/remount", () 
 
     expect(vouchers.result.current.columnFilters).toEqual({ status: ["PAID"] });
     expect(forecast.result.current.columnFilters).toEqual({});
+  });
+
+  it("forwards money column option search and __ALL_MATCHING__ search keyword to API", async () => {
+    vi.mocked(garageCashflowApi.getOptions).mockResolvedValueOnce({
+      items: ["1500000.00"],
+      total: 1,
+      page: 1,
+      pageSize: 20,
+      totalPages: 1,
+    });
+
+    const { result } = renderHook(
+      () => useGarageCashflowTable({ tabKey: GarageCashflowTabKey.VOUCHERS }),
+      { wrapper },
+    );
+
+    const optRes = await result.current.getColumnOptions({
+      columnKey: "thu",
+      search: "1.500.000",
+      pageParam: 1,
+      pageSize: 20,
+    });
+
+    expect(garageCashflowApi.getOptions).toHaveBeenCalledWith(
+      "thu",
+      "1.500.000",
+      1,
+      20,
+      undefined,
+      GarageCashflowTabKey.VOUCHERS,
+    );
+    expect(optRes.items).toEqual([
+      { label: "1500000.00", value: "1500000.00" },
+    ]);
+
+    act(() => {
+      result.current.setColumnFilter("thu", ["__ALL_MATCHING__", "1.500.000"]);
+      result.current.setColumnSearch("thu", "1.500.000");
+    });
+
+    expect(result.current.serverFilters).toEqual({});
+    expect(result.current.columnSearch).toEqual({ thu: "1.500.000" });
   });
 });
