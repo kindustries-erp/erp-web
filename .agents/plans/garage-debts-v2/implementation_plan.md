@@ -294,3 +294,11 @@ Tìm `debts-garage`, `garage-debts`, "công nợ garage": 41 item, tất cả Do
 - Anh chốt: tên đối tác 331 giữ như KGara (phần lớn là loại chi phí).
 - Còn: 4.1.3 commit/push (anh duyệt); deploy staging chạy migration, rồi 4.1.1 dry-run staging; 4.1.4 `--apply` staging rồi production (mỗi nơi anh duyệt). Sau deploy, vụ nào đồng bộ lại sẽ tự tách.
 
+
+## ⏸️ Session Checkpoint — Story 3 hoàn tất (2026-12-04, KINDU-2908 Done)
+- 4.1.3: erp-api `ab2ac235`, erp-web `10b7f54a`; fix KINDU-2943 `8cc1f159` (vụ chỉ có TK 152 ghi Vật tư kho). CI xanh, đã sync staging và production.
+- Staging `--apply`: 107 vụ rồi 68 vụ (đổi nhãn); tổng không đổi, chạy lại 0 vụ, reconcile `MISMATCH 0`.
+- Production `--apply --confirm=erp_greenway_production`: luồng đồng bộ KGara tự tách phần lớn sau deploy (dry-run 175 vụ → còn 52), script ghi 52 vụ; tổng phải thu 890.703.564, phải trả 908.418.833, đã thu/trả 2.487.630.095 không đổi; chạy lại 0 vụ; reconcile `MISMATCH 0`. NCC 331: 114 dòng, gốc 216.355.000, còn nợ 156.700.000; Vật tư kho 172 dòng; NCC chưa xác định 6 dòng.
+- Khoản lệch 25,5M (Gate-0) = tiền chi vượt cả phần NCC (25.481.185 trên production), nằm lại ở dòng Vật tư kho theo thiết kế.
+- Lưu ý vận hành: script dùng SERIALIZABLE, khi đồng bộ KGara đang chạy có thể báo `could not serialize access`; chạy lại là được (không ghi gì khi lỗi).
+- erp_demo chưa chạy lại bản fix nhãn (68 dòng còn `NCC_CHUA_XAC_DINH`).
