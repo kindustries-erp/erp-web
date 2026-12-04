@@ -27,6 +27,7 @@
     "e2e:garage-traceability": "node e2e/garage-traceability.e2e.mjs",
     "e2e:garage-cases-v2-writes": "node e2e/garage-cases-v2-writes.e2e.mjs",
     "e2e:garage-cases-v2-entry": "node e2e/garage-cases-v2-entry.e2e.mjs",
+    "e2e:vehicle-receptions-garage": "node e2e/vehicle-receptions-garage.e2e.mjs",
     "e2e:operating-expenses-garage": "node e2e/operating-expenses-garage.e2e.mjs",
     "e2e:garage-v1-no-branch": "node e2e/garage-v1-no-branch.e2e.mjs",
     "e2e:invoice-traceability": "node e2e/invoice-traceability.e2e.mjs",

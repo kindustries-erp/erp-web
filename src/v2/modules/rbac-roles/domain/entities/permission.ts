@@ -93,6 +93,14 @@ export const FALLBACK_RESOURCES: ResourceItem[] = [
     actions: ["approve", "reject"],
   },
   {
+    resource: "garage_vehicle_receptions",
+    label: "Phiếu tiếp nhận và bàn giao xe",
+  },
+  {
+    resource: "garage_vehicle_check_templates",
+    label: "Cấu hình phiếu tiếp nhận xe",
+  },
+  {
     resource: "procurement_requests",
     label: "Đề nghị mua hàng (Procurement Requests)",
     actions: ["approve", "reject"],

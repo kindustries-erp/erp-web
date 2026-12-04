@@ -183,6 +183,10 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "nav.items.customFields",
     group: "settings",
   },
+  "vehicle-check-settings": {
+    labelKey: "nav.items.vehicleCheckSettings",
+    group: "settings",
+  },
   "bank-statement": {
     labelKey: "bankStatement.bankTitle",
     group: "accounting",
@@ -389,6 +393,11 @@ export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
     ["breadcrumb.settings"],
     ["breadcrumb.catalog"],
     ["nav.items.customFields"],
+  ],
+  "vehicle-check-settings": [
+    ["breadcrumb.settings"],
+    ["breadcrumb.catalog"],
+    ["nav.items.vehicleCheckSettings"],
   ],
   "garage-dashboard": [["breadcrumb.garage"], ["breadcrumb.garageDashboard"]],
   "garage-cases": [["breadcrumb.garage"], ["breadcrumb.garageCases"]],

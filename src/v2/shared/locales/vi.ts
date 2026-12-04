@@ -90,6 +90,7 @@ export const v2Vi = {
         settingsCashFund: "Danh mục Quỹ",
         sysTags: "Quản lý thẻ",
         customFields: "Trường tùy chỉnh",
+        vehicleCheckSettings: "Cấu hình tiếp nhận xe",
         // plop:v2-nav-items
       },
       searchPlaceholder: "Tìm nhanh phân hệ...",

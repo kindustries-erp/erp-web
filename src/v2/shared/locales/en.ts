@@ -90,6 +90,7 @@ export const v2En: V2Dictionary = {
         settingsCashFund: "Cash Funds",
         sysTags: "Tags",
         customFields: "Custom Fields",
+        vehicleCheckSettings: "Vehicle reception settings",
         // plop:v2-nav-items
       },
       searchPlaceholder: "Search modules...",

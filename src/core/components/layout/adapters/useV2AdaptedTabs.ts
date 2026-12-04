@@ -80,6 +80,7 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "settings-cash-fund": Banknote,
   "sys-tags": Settings,
   "custom-fields": Sliders,
+  "vehicle-check-settings": ClipboardList,
   "customers-v2": Users,
   "suppliers-v2": Building2,
   "invoices-v2": ReceiptText,
@@ -188,6 +189,8 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.sysTags", "Tags");
       case "custom-fields":
         return t("nav.items.customFields", "Trường tùy chỉnh");
+      case "vehicle-check-settings":
+        return t("nav.items.vehicleCheckSettings", "Cấu hình tiếp nhận xe");
       case "customers-v2":
         return t("nav.items.customersV2", "Khách hàng (v2)");
       case "suppliers-v2":

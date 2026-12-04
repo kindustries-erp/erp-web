@@ -709,6 +709,18 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
             href: "/custom-fields",
             permission: CUSTOM_FIELDS_PERMS,
           },
+          {
+            id: "vehicle-check-settings",
+            labelKey: "v2.nav.items.vehicleCheckSettings",
+            fallback: "Cấu hình tiếp nhận xe",
+            icon: ClipboardList,
+            href: "/vehicle-check-settings",
+            adminOnly: true,
+            permission: {
+              collection: V2ErpResource.GARAGE_VEHICLE_CHECK_TEMPLATES,
+              action: V2ErpAction.READ,
+            },
+          },
         ],
       },
     ],

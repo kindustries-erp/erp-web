@@ -137,6 +137,7 @@ graph TD
 - (b) File test và stories.
 - (c) `<span className="sr-only">` và phần trang trí thuần (chấm, gạch chân) không có atom tương ứng.
 - (d) V1 (`src/`) chưa được task chạm tới.
+- (e) Bản in giấy (component chỉ render cho `react-to-print`, folder `*-print-sheet/`): được dùng `<table>`, `<span>`, `<p>`, `<h1>`… và màu in `black`/`neutral-*` để giữ cỡ chữ mm/px và bố cục A4 cố định. Không áp cho phần hiển thị trên màn hình (nút In, khung xem trước).
 
 **M4. Mức độ**: `must` cho code mới và file đang sửa trong `src/v2`. File V2 cũ chưa chạm thì miễn đến khi task chạm tới, không migrate hàng loạt.
 
