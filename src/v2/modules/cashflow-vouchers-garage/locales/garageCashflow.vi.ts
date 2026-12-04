@@ -6,13 +6,17 @@ export const garageCashflowVi = {
   tabs: {
     overview: "Tổng quan",
     vouchers: "Phiếu thu chi",
-    forecast: "Dự thu chi",
   },
   period: {
     label: "Kỳ",
     placeholder: "Chọn kỳ",
   },
   actions: {
+    createReceipt: "Tạo phiếu thu",
+    createPayment: "Tạo phiếu chi",
+    createExpectedReceipt: "Tạo phiếu dự thu",
+    createExpectedPayment: "Tạo phiếu dự chi",
+    more: "Thao tác",
     create: "Tạo phiếu",
     export: "Xuất Excel",
     view: "Xem chi tiết",
@@ -33,6 +37,7 @@ export const garageCashflowVi = {
     back: "Quay lại",
   },
   drawer: {
+    transferSection: "Chuyển khoản & QR",
     viewTitle: "Phiếu {{code}}",
     createTitle: "Tạo phiếu thu chi",
     editTitle: "Sửa phiếu {{code}}",

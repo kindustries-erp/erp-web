@@ -30,6 +30,8 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
   const prefs = useV2ColumnPreferences({
     tableId,
     columnKeys,
+    // Hook so theo chuỗi khóa ghép, mảng mới mỗi lần render không làm tính lại.
+    defaultHiddenKeys: columns.filter((c) => c.defaultHidden).map((c) => c.key),
     storage: props.preferencesStorage,
   });
   const expansion = useV2RowExpansion({

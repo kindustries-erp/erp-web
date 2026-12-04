@@ -2,7 +2,10 @@
  * Hợp đồng `api/v2/cashflow-vouchers-garage` (khớp `cashflow-voucher-garage.types.ts`,
  * `create-cashflow-voucher-garage.dto.ts` của erp-api). Tiền là number.
  */
-import type { CashflowVoucherRecord } from "@/v2/core/cashflow-vouchers";
+import type {
+  CashflowVoucherQrFields,
+  CashflowVoucherRecord,
+} from "@/v2/core/cashflow-vouchers";
 import type { V2PaginationMeta } from "@/v2/shared/types/v2-pagination";
 import type { V2SummaryMetric } from "@/v2/shared/types/v2-table";
 
@@ -83,8 +86,8 @@ export interface GarageCashflowDuplicateQuery {
   excludeId?: string;
 }
 
-/** Body tạo phiếu; mã bỏ trống thì API tự sinh. */
-export interface GarageCashflowCreatePayload {
+/** Body tạo phiếu; mã bỏ trống thì API tự sinh. `qr*`: thông tin chuyển khoản (gửi null để xóa). */
+export interface GarageCashflowCreatePayload extends CashflowVoucherQrFields {
   voucherType: GarageCashflowType;
   amount: number;
   transDate: string;

@@ -69,6 +69,8 @@ export interface V2Column<T> {
   headerClassName?: string;
   enableResizing?: boolean;
   enableHiding?: boolean;
+  /** Ẩn khi người dùng chưa chọn hiện/ẩn cột; bật lại qua menu cột */
+  defaultHidden?: boolean;
   mobileSlot?: V2MobileSlot;
   summary?: V2ColumnSummary<T>;
 }

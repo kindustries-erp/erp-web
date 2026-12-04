@@ -36,4 +36,19 @@ describe("V2 Badge Primitive", () => {
     const badge = screen.getByText("Tùy biến");
     expect(badge).toHaveClass("custom-badge-class");
   });
+
+  it("bo góc rounded-md như button; size xs giữ góc 4px", () => {
+    render(<Badge>Trạng thái</Badge>);
+    const badge = screen.getByText("Trạng thái");
+    expect(badge).toHaveClass("rounded-md");
+    expect(badge).not.toHaveClass("rounded-full");
+    render(<Badge size="xs">Nhỏ</Badge>);
+    expect(screen.getByText("Nhỏ")).toHaveClass("rounded-[4px]");
+  });
+
+  it("vẫn cho ghi đè bo tròn với bong bóng đếm số", () => {
+    render(<Badge className="rounded-full">3</Badge>);
+    expect(screen.getByText("3")).toHaveClass("rounded-full");
+    expect(screen.getByText("3")).not.toHaveClass("rounded-md");
+  });
 });

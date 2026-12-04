@@ -9,7 +9,30 @@ export enum CashflowVoucherStatus {
   CANCELLED = "CANCELLED",
 }
 
-export interface CashflowVoucherRecord {
+/** Thông tin chuyển khoản dựng VietQR lưu trên phiếu (null khi chưa nhập). */
+export interface CashflowVoucherQrFields {
+  qrCompanyAccountId?: string | null;
+  qrBankBin?: string | null;
+  qrBankCode?: string | null;
+  qrAccountNumber?: string | null;
+  qrAccountName?: string | null;
+  qrTransferContent?: string | null;
+}
+
+/** Một đối tượng thu chi trong danh bạ (gợi ý khi nhập); số TK null khi chỉ có tên. */
+export interface CashflowPartnerSuggestion {
+  id: string;
+  name: string;
+  payerType: string | null;
+  bankBin: string | null;
+  bankCode: string | null;
+  accountNumber: string | null;
+  accountName: string | null;
+  useCount: number;
+  lastUsedAt: string | null;
+}
+
+export interface CashflowVoucherRecord extends CashflowVoucherQrFields {
   id: string;
   voucherCode: string;
   voucherType: CashflowVoucherType;

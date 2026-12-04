@@ -9,10 +9,15 @@ export enum GarageCashflowDrawerTab {
   ALLOCATIONS = "allocations",
 }
 
-/** Drawer mở theo chế độ; `recordId` khi xem/sửa phiếu có sẵn. */
+/**
+ * Drawer mở theo chế độ; `recordId` khi xem/sửa phiếu có sẵn, `voucherType` là loại phiếu khi tạo mới,
+ * `expected` mở sẵn phiếu dự thu/dự chi.
+ */
 export interface GarageCashflowDrawerState {
   mode: GarageCashflowDrawerMode;
   recordId?: string;
+  voucherType?: "RECEIPT" | "PAYMENT";
+  expected?: boolean;
 }
 
 export interface GarageCashflowDrawerProps {

@@ -1,14 +1,8 @@
 import * as React from "react";
 import {
-  CashflowAllocationList,
   CashflowDuplicateModal,
-  CashflowVoucherInfo,
   cashflowVoucherCommands,
 } from "@/v2/core/cashflow-vouchers";
-import {
-  GarageCaseVoucherForm,
-  GarageCaseVoucherWarningBadge,
-} from "@/v2/core/cases-garage";
 import {
   V2DrawerLayout,
   V2DrawerMode,
@@ -16,8 +10,9 @@ import {
   V2StandardDrawer,
   type DrawerAction,
 } from "@/v2/shared/components/organisms/v2-standard-drawer";
+import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
 import "../../garageCashflow.locale";
-import { GarageCashflowCasePicker } from "../garage-cashflow-case-picker";
+import { GarageCashflowDrawerBody } from "./GarageCashflowDrawer.body";
 import { useGarageCashflowDrawer } from "./GarageCashflowDrawer.hook";
 import {
   GarageCashflowDrawerMode as Mode,
@@ -30,7 +25,7 @@ export const GarageCashflowDrawer: React.FC<GarageCashflowDrawerProps> = (
   props,
 ) => {
   const ctl = useGarageCashflowDrawer(props);
-  const { t, mode, record, form } = ctl;
+  const { t, mode, record } = ctl;
   const viewing = mode === Mode.VIEW;
   const k = (key: string, v?: Record<string, unknown>) =>
     t(`v2.garageCashflow.drawer.${key}`, v);
@@ -51,7 +46,7 @@ export const GarageCashflowDrawer: React.FC<GarageCashflowDrawerProps> = (
         {
           label: k("close"),
           variant: "outline",
-          onClick: props.onClose,
+          onClick: ctl.requestClose,
           disabled: ctl.saving,
         },
         {
@@ -68,45 +63,7 @@ export const GarageCashflowDrawer: React.FC<GarageCashflowDrawerProps> = (
       ]
     : undefined;
 
-  const body = (() => {
-    if (!viewing)
-      return (
-        <GarageCaseVoucherForm
-          context={form.context}
-          draft={form.draft}
-          onChange={form.setDraft}
-          errors={form.errors}
-          submitError={ctl.submitError}
-          disabled={ctl.saving}
-          lockType={mode === Mode.EDIT}
-          showLicensePlate
-          caseSlot={
-            <GarageCashflowCasePicker
-              value={form.picked}
-              onChange={form.pickCase}
-              disabled={ctl.saving}
-            />
-          }
-        />
-      );
-    if (!record) return null;
-    if (ctl.tab === Tab.ALLOCATIONS)
-      return (
-        <CashflowAllocationList
-          rows={ctl.allocations.data}
-          loading={ctl.allocations.isLoading}
-          error={ctl.allocations.isError}
-          hasCase={!!record.caseId}
-        />
-      );
-    return (
-      <CashflowVoucherInfo
-        record={record}
-        caseCode={ctl.caseCode}
-        warningSlot={<GarageCaseVoucherWarningBadge codes={record.warnings} />}
-      />
-    );
-  })();
+  const body = <GarageCashflowDrawerBody ctl={ctl} />;
 
   return (
     <>
@@ -114,6 +71,7 @@ export const GarageCashflowDrawer: React.FC<GarageCashflowDrawerProps> = (
         id={`garage-cashflow-${record?.id ?? "new"}-${mode}`}
         open={!!props.state}
         onClose={props.onClose}
+        confirmOnClose={ctl.dirty}
         title={title}
         size={V2DrawerSize.MD}
         mode={viewing ? V2DrawerMode.VIEW : V2DrawerMode.EDIT}
@@ -142,6 +100,22 @@ export const GarageCashflowDrawer: React.FC<GarageCashflowDrawerProps> = (
         saving={ctl.saving}
         onSaveAnyway={() => void ctl.saveAnyway()}
         onBack={ctl.closeDuplicates}
+      />
+      <V2ConfirmModal
+        open={ctl.showDiscardConfirm}
+        onOpenChange={(v) => !v && ctl.cancelDiscard()}
+        title={t("v2.drawer.closeConfirmTitle", "Xác nhận đóng biểu mẫu")}
+        message={t(
+          "v2.drawer.closeConfirmDesc",
+          "Biểu mẫu đang ở chế độ chỉnh sửa. Bạn có chắc chắn muốn đóng và hủy các thay đổi chưa lưu?",
+        )}
+        confirmLabel={t("v2.drawer.closeWithoutSaving", "Đóng không lưu")}
+        cancelLabel={t("v2.drawer.continueEdit", "Tiếp tục chỉnh sửa")}
+        variant="danger"
+        className="z-[700]"
+        overlayClassName="z-[699]"
+        onConfirm={ctl.confirmDiscard}
+        onCancel={ctl.cancelDiscard}
       />
     </>
   );

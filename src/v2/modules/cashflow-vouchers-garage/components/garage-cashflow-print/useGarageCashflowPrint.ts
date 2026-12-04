@@ -3,11 +3,16 @@ import { useReactToPrint } from "react-to-print";
 import type { CashflowVoucherRecord } from "@/v2/core/cashflow-vouchers";
 import { useV2CompanyProfile } from "@/v2/modules/company-profile-management";
 import type { GarageCashflowPrintData } from "@/shared/components/print-templates/garage-cashflow-print-template";
-import { toGarageCashflowPrintData } from "./garageCashflowPrint.adapter";
+import { useGarageCashflowCompanyAccountsQuery } from "../../api";
+import {
+  buildGarageCashflowPrintQr,
+  toGarageCashflowPrintData,
+} from "./garageCashflowPrint.adapter";
 
-/** In phiếu thu chi V2: dựng dữ liệu rồi mở hộp thoại in đúng một lần mỗi lần bấm. */
+/** In phiếu thu chi V2 (kèm thẻ QR chuyển khoản): dựng dữ liệu rồi mở hộp thoại in đúng một lần mỗi lần bấm. */
 export function useGarageCashflowPrint() {
   const { data: companyProfile } = useV2CompanyProfile();
+  const companyAccounts = useGarageCashflowCompanyAccountsQuery();
   const printRef = React.useRef<HTMLDivElement>(null);
   const pending = React.useRef(false);
   const [printData, setPrintData] =
@@ -25,10 +30,19 @@ export function useGarageCashflowPrint() {
     }
   }, [printData, handlePrint]);
 
-  const print = React.useCallback((record: CashflowVoucherRecord) => {
-    pending.current = true;
-    setPrintData(toGarageCashflowPrintData(record));
-  }, []);
+  /** Dựng thẻ QR trước (lỗi thì in không có QR), rồi mới mở hộp thoại in. */
+  const print = React.useCallback(
+    async (record: CashflowVoucherRecord) => {
+      const qr = await buildGarageCashflowPrintQr(
+        record,
+        companyAccounts,
+        companyProfile?.companyName,
+      ).catch(() => undefined);
+      pending.current = true;
+      setPrintData(toGarageCashflowPrintData(record, qr));
+    },
+    [companyAccounts, companyProfile?.companyName],
+  );
 
   return { companyProfile, printRef, printData, print };
 }

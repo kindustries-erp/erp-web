@@ -8,13 +8,17 @@ export const garageCashflowEn: typeof garageCashflowVi = {
   tabs: {
     overview: "Overview",
     vouchers: "Vouchers",
-    forecast: "Forecast",
   },
   period: {
     label: "Period",
     placeholder: "Select period",
   },
   actions: {
+    createReceipt: "New receipt",
+    createPayment: "New payment",
+    createExpectedReceipt: "New expected receipt",
+    createExpectedPayment: "New expected payment",
+    more: "Actions",
     create: "New voucher",
     export: "Export Excel",
     view: "View details",
@@ -35,6 +39,7 @@ export const garageCashflowEn: typeof garageCashflowVi = {
     back: "Go back",
   },
   drawer: {
+    transferSection: "Bank transfer & QR",
     viewTitle: "Voucher {{code}}",
     createTitle: "New voucher",
     editTitle: "Edit voucher {{code}}",

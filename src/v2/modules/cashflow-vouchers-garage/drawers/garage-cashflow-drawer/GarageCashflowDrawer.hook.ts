@@ -34,7 +34,13 @@ export function useGarageCashflowDrawer({
   const allocations = useGarageCashflowAllocationsQuery(id);
   const record = id ? detail.data : undefined;
   const caseCode = allocations.data?.find((a) => a.caseCode)?.caseCode ?? null;
-  const form = useGarageCashflowForm(record, mode === Mode.EDIT, caseCode);
+  const form = useGarageCashflowForm(
+    record,
+    mode === Mode.EDIT,
+    caseCode,
+    state?.voucherType,
+    state?.expected,
+  );
   const [tab, setTab] = React.useState(GarageCashflowDrawerTab.DETAIL);
   const { create, update } = useGarageCashflowMutations();
   const qc = useQueryClient();
@@ -42,6 +48,8 @@ export function useGarageCashflowDrawer({
     React.useState<CashflowDuplicateResult | null>(null);
   const [checking, setChecking] = React.useState(false);
   const [submitError, setSubmitError] = React.useState<string | null>(null);
+  const [showDiscardConfirm, setShowDiscardConfirm] = React.useState(false);
+  const dirty = mode !== Mode.VIEW && form.dirty;
 
   React.useEffect(() => setTab(GarageCashflowDrawerTab.DETAIL), [id, mode]);
 
@@ -128,6 +136,15 @@ export function useGarageCashflowDrawer({
     duplicates,
     saveAnyway,
     closeDuplicates: () => setDuplicates(null),
+    dirty,
+    showDiscardConfirm,
+    /** Nút Đóng ở footer: đã sửa thì hỏi trước (nút X và Esc do drawer hỏi qua `confirmOnClose`). */
+    requestClose: () => (dirty ? setShowDiscardConfirm(true) : onClose()),
+    confirmDiscard: () => {
+      setShowDiscardConfirm(false);
+      onClose();
+    },
+    cancelDiscard: () => setShowDiscardConfirm(false),
   };
 }
 

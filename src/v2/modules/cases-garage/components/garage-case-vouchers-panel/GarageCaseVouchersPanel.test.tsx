@@ -17,6 +17,16 @@ vi.mock("../../api/queries/useCaseVouchers", () => ({
   useCreateCaseVoucherMutation: vi.fn(),
 }));
 
+vi.mock(
+  "@/v2/modules/cashflow-vouchers-garage/api/queries/useGarageCashflowPartnerSuggestions",
+  () => ({
+    useGarageCashflowPartnerSuggestions: () => ({
+      partners: [],
+      loading: false,
+    }),
+  }),
+);
+
 const can = vi.mocked(useV2HasPermission);
 const list = vi.mocked(useCaseVouchersQuery);
 const mutation = vi.mocked(useCreateCaseVoucherMutation);

@@ -312,6 +312,8 @@ export function ErpInvoiceDetailDrawer({ open, onClose, invoice }) {
 - Thu gọn/mở rộng giống DrawerSection V1: nội dung luôn nằm trong DOM, animate `grid-template-rows` và `opacity` (300ms). Khi thu gọn: `aria-hidden` và `inert` để không focus/tương tác được.
 - Chỉ bấm nút mũi tên mới đổi trạng thái; nút có `aria-expanded`, `aria-controls` (id của vùng nội dung) và nhãn i18n (`v2.drawer.expandSection` / `v2.drawer.collapseSection`).
 - Prop `count` hiển thị `(N)` cạnh tiêu đề (ví dụ số dòng bảng).
+- Ô thả xuống `absolute` (autocomplete, gợi ý) không bị cắt (KINDU-3095): thân section chỉ `overflow-hidden` khi thu gọn hoặc đang chạy hiệu ứng; mở xong (`transitionend`, dự phòng 350ms khi không có hiệu ứng) thì `overflow-visible`. Thẻ section có `relative focus-within:z-10` để danh sách nổi trên section kế tiếp (mỗi section có `backdrop-blur` nên tự tạo stacking context). Section `fitViewportHeight` vẫn cắt và cuộn trong thân.
+- Xác nhận khi đóng: `confirmOnClose` của `V2StandardDrawer` chỉ chặn nút X và Esc. Nút Đóng ở footer phải tự gọi `requestClose` và mở `V2ConfirmModal` (key `v2.drawer.closeConfirmTitle/Desc`, `closeWithoutSaving`, `continueEdit`, `variant="danger"`, `z-[700]`). Mẫu: `RoleDrawer`, `GarageCashflowDrawer`. Thay đổi do form tự điền (giá trị mặc định) không tính là "đã sửa".
 - Có story trong Storybook: `Components/Molecules/Overlay & Menu/V2DrawerSection`.
 
 ## Bổ sung: nhúng bảng, xem trước tệp, xếp tầng

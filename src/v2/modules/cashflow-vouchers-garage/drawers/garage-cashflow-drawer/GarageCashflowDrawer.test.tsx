@@ -17,6 +17,10 @@ vi.mock("../../api/garageCashflowApi", async (orig) => {
     garageCashflowApi: { ...actual.garageCashflowApi, ...api },
   };
 });
+vi.mock("../../api/garageCashflowAccountsApi", () => ({
+  GARAGE_COMPANY_ACCOUNTS_URL: "",
+  fetchGarageCompanyAccounts: vi.fn().mockResolvedValue([]),
+}));
 vi.mock("../../api/garageCashflowCaseLookupApi", () => ({
   garageCashflowCaseLookupApi: { search: vi.fn().mockResolvedValue([]) },
 }));
@@ -46,11 +50,15 @@ const row = {
   warnings: [],
 };
 
-const renderDrawer = (mode: GarageCashflowDrawerMode, recordId?: string) =>
+const renderDrawer = (
+  mode: GarageCashflowDrawerMode,
+  recordId?: string,
+  voucherType?: "RECEIPT" | "PAYMENT",
+) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
       <GarageCashflowDrawer
-        state={{ mode, recordId }}
+        state={{ mode, recordId, voucherType }}
         onClose={vi.fn()}
         onModeChange={vi.fn()}
         canUpdate
@@ -118,20 +126,37 @@ describe("GarageCashflowDrawer", () => {
     );
   });
 
-  it("không trùng thì lưu ngay", async () => {
+  it("sửa phiếu chi: nhóm Chuyển khoản & QR sửa số TK, body sửa gửi kèm field qr*", async () => {
+    const payment = {
+      ...row,
+      voucherType: "PAYMENT",
+      status: "PENDING",
+      qrCompanyAccountId: null,
+      qrBankBin: "970422",
+      qrBankCode: "MB",
+      qrAccountNumber: "111",
+      qrAccountName: "NCC A",
+      qrTransferContent: "Tra NCC",
+    };
+    api.get.mockResolvedValue(payment);
+    api.allocations.mockResolvedValue([]);
     const none = { items: [], total: 0 };
     api.duplicateCheck.mockResolvedValue({
       nearbyDate: none,
       sameCase: none,
       samePlate: none,
     });
-    api.create.mockResolvedValue({ ...row, voucherCode: "PT-011" });
-    renderDrawer(GarageCashflowDrawerMode.CREATE);
-    fireEvent.change(screen.getByPlaceholderText("Nhập số tiền"), {
-      target: { value: "120000" },
-    });
+    api.update.mockResolvedValue(payment);
+    renderDrawer(GarageCashflowDrawerMode.EDIT, "v1");
+    const input = await screen.findByTestId("cashflow-qr-account-number");
+    await waitFor(() => expect(input).toHaveValue("111"));
+    fireEvent.change(input, { target: { value: "2222 333" } });
     await userEvent.click(screen.getByRole("button", { name: "Lưu phiếu" }));
-    await waitFor(() => expect(api.create).toHaveBeenCalled());
-    expect(screen.queryByTestId("cashflow-duplicate")).not.toBeInTheDocument();
+    await waitFor(() => expect(api.update).toHaveBeenCalled());
+    expect(api.update.mock.calls[0][1]).toMatchObject({
+      qrBankBin: "970422",
+      qrAccountNumber: "2222333",
+      qrTransferContent: "Tra NCC",
+    });
   });
 });

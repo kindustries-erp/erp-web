@@ -40,9 +40,21 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       failed: "Không tạo được phiếu thu chi",
     },
     form: {
+      section: {
+        case: "Phiếu dịch vụ",
+        info: "Thông tin phiếu",
+        partner: "Đối tượng và xe",
+        payment: "Thanh toán",
+        transfer: "Chuyển khoản & QR",
+        note: "Ghi chú",
+      },
       type: "Loại phiếu",
       receiptHint: "Tiền khách hoặc bảo hiểm trả cho phiếu dịch vụ",
       paymentHint: "Tiền chi cho nhà cung cấp, gia công ngoài",
+      expected: "Phiếu dự kiến (chưa phát sinh tiền)",
+      expectedHint:
+        "Khoản sẽ thu/chi sau, chưa trừ công nợ. Khi tiền về, dùng lệnh Xác nhận đã thu/chi.",
+      expectedDateHint: "Ngày dự kiến thu/chi",
       amount: "Số tiền (VNĐ)",
       amountPlaceholder: "Nhập số tiền",
       transDate: "Ngày thu chi",
@@ -104,9 +116,21 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       failed: "Could not create the cash voucher",
     },
     form: {
+      section: {
+        case: "Service case",
+        info: "Voucher details",
+        partner: "Counterparty & vehicle",
+        payment: "Payment",
+        transfer: "Bank transfer & QR",
+        note: "Notes",
+      },
       type: "Voucher type",
       receiptHint: "Money paid by the customer or insurer for this case",
       paymentHint: "Money paid to suppliers and outside work",
+      expected: "Expected voucher (no money moved yet)",
+      expectedHint:
+        "Money to be received or paid later; debts are not settled yet. When the money arrives, use Confirm paid.",
+      expectedDateHint: "Expected date",
       amount: "Amount (VND)",
       amountPlaceholder: "Enter the amount",
       transDate: "Transaction date",

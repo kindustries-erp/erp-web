@@ -12,6 +12,8 @@ import type {
 export interface UseV2ColumnPreferencesOptions {
   tableId: string;
   columnKeys: string[];
+  /** Cột ẩn khi người dùng chưa chọn hiện/ẩn (`V2Column.defaultHidden`) */
+  defaultHiddenKeys?: string[];
   storage?: V2ColumnPreferencesStorage;
 }
 
@@ -34,8 +36,16 @@ export interface V2ColumnPreferencesApi {
 export const useV2ColumnPreferences = ({
   tableId,
   columnKeys,
+  defaultHiddenKeys,
   storage = localStorageColumnPreferences,
 }: UseV2ColumnPreferencesOptions): V2ColumnPreferencesApi => {
+  const hiddenKey = (defaultHiddenKeys ?? []).join("|");
+  /** Hiện/ẩn theo lựa chọn đã lưu; chưa chọn thì theo `defaultHidden` của cột */
+  const visibleIn = useCallback(
+    (visibility: Record<string, boolean>, key: string) =>
+      visibility[key] ?? !hiddenKey.split("|").includes(key),
+    [hiddenKey],
+  );
   const [prefs, setPrefs] = useState<V2ColumnPreferences>(
     () => storage.load(tableId) ?? createEmptyPreferences(),
   );
@@ -53,24 +63,24 @@ export const useV2ColumnPreferences = ({
   );
 
   const isVisible = useCallback(
-    (columnKey: string) => prefs.visibility[columnKey] !== false,
-    [prefs.visibility],
+    (columnKey: string) => visibleIn(prefs.visibility, columnKey),
+    [prefs.visibility, visibleIn],
   );
 
   const toggleColumn = useCallback(
     (columnKey: string) =>
       setPrefs((current) => {
-        const visibleCount = columnKeys.filter(
-          (key) => current.visibility[key] !== false,
+        const visibleCount = columnKeys.filter((key) =>
+          visibleIn(current.visibility, key),
         ).length;
-        const currentlyVisible = current.visibility[columnKey] !== false;
+        const currentlyVisible = visibleIn(current.visibility, columnKey);
         if (currentlyVisible && visibleCount <= 1) return current;
         return {
           ...current,
           visibility: { ...current.visibility, [columnKey]: !currentlyVisible },
         };
       }),
-    [columnKeys],
+    [columnKeys, visibleIn],
   );
 
   const setOrder = useCallback(
@@ -91,14 +101,14 @@ export const useV2ColumnPreferences = ({
         const visibility = Object.fromEntries(
           Object.entries(view.visibility).filter(([key]) => known.has(key)),
         );
-        const anyVisible = columnKeys.some((key) => visibility[key] !== false);
+        const anyVisible = columnKeys.some((key) => visibleIn(visibility, key));
         return {
           ...current,
           visibility: anyVisible ? visibility : {},
           order: view.order.filter((key) => known.has(key)),
         };
       }),
-    [columnKeys],
+    [columnKeys, visibleIn],
   );
 
   const reset = useCallback(() => {

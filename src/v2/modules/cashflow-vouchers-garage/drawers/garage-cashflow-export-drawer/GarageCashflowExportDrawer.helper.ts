@@ -33,7 +33,7 @@ export interface CashflowExportPayloadInput {
   mode: V2ExportMode;
   dateFrom: string;
   dateTo: string;
-  /** Bộ lọc của tab đang xem (luôn áp dụng, ví dụ tab Dự thu chi chỉ lấy EXPECTED) */
+  /** Bộ lọc cố định của tab đang xem (luôn áp dụng; tab Phiếu thu chi hiện không lọc thêm) */
   filter: GarageCashflowListFilter;
   /** Query bảng đang xem, dùng cho chế độ "Theo filter hiện tại" */
   tableQuery: V2TableQuery | null;

@@ -1,6 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { CashflowVoucherRecord } from "@/v2/core/cashflow-vouchers";
-import { toGarageCashflowPrintData } from "./garageCashflowPrint.adapter";
+import { TransferQrMode } from "@/v2/core/transfer-qr-core";
+import {
+  buildGarageCashflowPrintQr,
+  toGarageCashflowPrintData,
+} from "./garageCashflowPrint.adapter";
+
+vi.mock("@/v2/core/transfer-qr-core", async (orig) => ({
+  ...(await orig<typeof import("@/v2/core/transfer-qr-core")>()),
+  renderVietQrDataUrl: vi.fn(async () => "data:image/png;base64,QR"),
+}));
 
 const record = {
   id: "v1",
@@ -33,5 +42,35 @@ describe("toGarageCashflowPrintData", () => {
     });
     expect(data.amountInWords).toMatch(/triệu/i);
     expect(data.qrCodeDataUrl).toBeUndefined();
+  });
+
+  it("phiếu có QR đã lưu: bản in có ảnh QR, gợi ý ngân hàng, người nhận, nội dung", async () => {
+    const qr = await buildGarageCashflowPrintQr(
+      {
+        ...record,
+        qrBankBin: "970436",
+        qrBankCode: "VCB",
+        qrAccountNumber: "0123456789",
+        qrAccountName: "NCC B",
+        qrTransferContent: "PC-009",
+      },
+      [],
+    );
+    const data = toGarageCashflowPrintData(record, qr);
+    expect(data).toMatchObject({
+      qrCodeDataUrl: "data:image/png;base64,QR",
+      qrBankHint: "VCB - 0123456789",
+      qrContent: "PC-009",
+      qrMode: TransferQrMode.PAY_TO_SUPPLIER,
+      qrTarget: {
+        bin: "970436",
+        accountNumber: "0123456789",
+        accountName: "NCC B",
+      },
+    });
+  });
+
+  it("phiếu chi chưa có tài khoản nhận: không có thẻ QR", async () => {
+    expect(await buildGarageCashflowPrintQr(record, [])).toBeUndefined();
   });
 });

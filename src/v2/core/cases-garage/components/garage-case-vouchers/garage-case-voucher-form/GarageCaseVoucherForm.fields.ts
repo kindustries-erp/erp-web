@@ -10,6 +10,40 @@ import type {
 
 type Translate = (key: string) => string;
 
+/** Nhóm ô của form phiếu, mỗi nhóm là một DrawerSection. */
+export enum GarageVoucherSection {
+  INFO = "info",
+  PARTNER = "partner",
+  PAYMENT = "payment",
+  NOTE = "note",
+}
+
+const FIELD_SECTION: Partial<
+  Record<keyof GarageCaseVoucherDraft, GarageVoucherSection>
+> = {
+  payerType: GarageVoucherSection.PARTNER,
+  partnerName: GarageVoucherSection.PARTNER,
+  licensePlate: GarageVoucherSection.PARTNER,
+  paymentMethod: GarageVoucherSection.PAYMENT,
+  note: GarageVoucherSection.NOTE,
+};
+
+/** Chia ô theo nhóm (ô không khai báo thuộc Thông tin phiếu), giữ thứ tự trong từng nhóm. */
+export function groupGarageVoucherFields(
+  fields: V2FormFieldConfig<GarageCaseVoucherDraft>[],
+): Record<GarageVoucherSection, V2FormFieldConfig<GarageCaseVoucherDraft>[]> {
+  const groups = Object.fromEntries(
+    Object.values(GarageVoucherSection).map((s) => [s, []]),
+  ) as unknown as Record<
+    GarageVoucherSection,
+    V2FormFieldConfig<GarageCaseVoucherDraft>[]
+  >;
+  for (const field of fields) {
+    groups[FIELD_SECTION[field.name] ?? GarageVoucherSection.INFO].push(field);
+  }
+  return groups;
+}
+
 export interface GarageVoucherFieldParams {
   t: Translate;
   draft: GarageCaseVoucherDraft;
@@ -17,6 +51,10 @@ export interface GarageVoucherFieldParams {
   disabled?: boolean;
   lockType?: boolean;
   showLicensePlate?: boolean;
+  /** Ô đối tượng do module gắn vào (gợi ý danh bạ): ẩn ô nhập tên mặc định. */
+  hidePartnerName?: boolean;
+  /** Hiện công tắc "Phiếu dự kiến" (chỉ khi tạo phiếu ở trang thu chi). */
+  allowExpected?: boolean;
 }
 
 /** Cấu hình ô của form phiếu thu chi garage. */
@@ -27,6 +65,8 @@ export function buildGarageVoucherFields({
   disabled,
   lockType,
   showLicensePlate,
+  hidePartnerName,
+  allowExpected,
 }: GarageVoucherFieldParams): V2FormFieldConfig<GarageCaseVoucherDraft>[] {
   const tr = (key: string) => t(`v2.garageCaseVouchers.form.${key}`);
   const error = (field: keyof GarageCaseVoucherErrors) =>
@@ -65,6 +105,15 @@ export function buildGarageVoucherFields({
             ),
     },
     {
+      name: "expected",
+      label: tr("expected"),
+      type: "switch",
+      colSpan: 2,
+      disabled,
+      helperText: tr("expectedHint"),
+      visible: () => !!allowExpected,
+    },
+    {
       name: "amount",
       label: tr("amount"),
       type: "number",
@@ -81,6 +130,8 @@ export function buildGarageVoucherFields({
       type: "date",
       required: true,
       disabled,
+      helperText: (values) =>
+        values.expected ? tr("expectedDateHint") : undefined,
       error: error("transDate"),
     },
     {
@@ -108,6 +159,7 @@ export function buildGarageVoucherFields({
       placeholder: tr("partnerNamePlaceholder"),
       disabled,
       error: error("partnerName"),
+      visible: () => !hidePartnerName,
     },
     {
       name: "paymentContent",

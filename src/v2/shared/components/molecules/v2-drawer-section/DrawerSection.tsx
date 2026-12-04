@@ -1,4 +1,4 @@
-import React, { useId, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
@@ -28,6 +28,19 @@ export const DrawerSection: React.FC<DrawerSectionProps> = ({
   const [internalCollapsed, setInternalCollapsed] = useState(defaultCollapsed);
   const isCollapsed =
     controlledCollapsed !== undefined ? controlledCollapsed : internalCollapsed;
+  // Thân chỉ cắt nội dung khi thu gọn hoặc đang chạy hiệu ứng; mở xong thì để ô thả xuống `absolute` tràn ra ngoài.
+  const [settled, setSettled] = useState(!isCollapsed);
+  const [prevCollapsed, setPrevCollapsed] = useState(isCollapsed);
+  if (prevCollapsed !== isCollapsed) {
+    setPrevCollapsed(isCollapsed);
+    setSettled(false);
+  }
+  useEffect(() => {
+    if (isCollapsed || settled) return;
+    const timer = window.setTimeout(() => setSettled(true), 350);
+    return () => window.clearTimeout(timer);
+  }, [isCollapsed, settled]);
+  const clipBody = isCollapsed || !settled;
 
   const isFlexGrow =
     fillHeight || fitViewportHeight || Boolean(className?.includes("flex-1"));
@@ -49,7 +62,7 @@ export const DrawerSection: React.FC<DrawerSectionProps> = ({
   return (
     <div
       className={cn(
-        "mb-3 rounded-xl border border-border/50 dark:border-white/[0.06] p-2.5 sm:p-3 transition-all duration-200",
+        "relative focus-within:z-10 mb-3 rounded-xl border border-border/50 dark:border-white/[0.06] p-2.5 sm:p-3 transition-all duration-200",
         "bg-[var(--drawer-section-bg,rgba(255,255,255,0.85))] backdrop-blur-[var(--drawer-section-blur,0px)]",
         "shadow-[0_2px_8px_-1px_rgba(0,0,0,0.06),0_1px_4px_-1px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.45),0_0_0_1px_rgba(255,255,255,0.03)_inset]",
         fitViewportHeight &&
@@ -126,6 +139,9 @@ export const DrawerSection: React.FC<DrawerSectionProps> = ({
         data-testid="drawer-section-body-wrapper"
         aria-hidden={isCollapsed}
         {...(isCollapsed ? { inert: "" } : {})}
+        onTransitionEnd={(e) => {
+          if (e.target === e.currentTarget && !isCollapsed) setSettled(true);
+        }}
         className={cn(
           "grid transition-[grid-template-rows,opacity] duration-300 ease-in-out",
           isCollapsed
@@ -137,7 +153,10 @@ export const DrawerSection: React.FC<DrawerSectionProps> = ({
         <div
           data-testid="drawer-section-body"
           className={cn(
-            "overflow-hidden min-h-0",
+            "min-h-0",
+            clipBody || fitViewportHeight
+              ? "overflow-hidden"
+              : "overflow-visible",
             fitViewportHeight && !isCollapsed && "flex-1 overflow-y-auto",
             isFlexGrow &&
               !fitViewportHeight &&
