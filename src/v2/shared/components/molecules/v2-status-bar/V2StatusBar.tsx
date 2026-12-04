@@ -22,6 +22,14 @@ export const V2StatusBar: React.FC<V2StatusBarProps> = ({
   statusActions,
   showEnvIndicator = true,
   openTabCount,
+  tabs,
+  activeTabId,
+  showTabBar,
+  onToggleTabBar,
+  onTabSelect,
+  onTabClose,
+  onTabPinToggle,
+  onTabOpenExternal,
   showUtilities = true,
   timezone,
   renderClock,
@@ -118,6 +126,14 @@ export const V2StatusBar: React.FC<V2StatusBarProps> = ({
         {showUtilities && (
           <V2StatusBarUtilities
             openTabCount={openTabCount}
+            tabs={tabs}
+            activeTabId={activeTabId}
+            showTabBar={showTabBar}
+            onToggleTabBar={onToggleTabBar}
+            onTabSelect={onTabSelect}
+            onTabClose={onTabClose}
+            onTabPinToggle={onTabPinToggle}
+            onTabOpenExternal={onTabOpenExternal}
             timezone={timezone}
             renderClock={renderClock}
           />

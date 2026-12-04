@@ -36,8 +36,8 @@ export const V2PageLayout: React.FC<V2PageLayoutProps> = ({
     <div
       data-testid="v2-page-layout"
       className={cn(
-        "flex flex-col h-full overflow-hidden space-y-2 sm:space-y-4 px-2 sm:px-5 pt-1.5 sm:pt-[18px]",
-        hideHeader && "px-2 sm:px-4 pt-2 sm:pt-3 space-y-2 sm:space-y-3",
+        "flex flex-col h-full overflow-hidden space-y-2 sm:space-y-4 px-2 sm:px-5 pt-2",
+        hideHeader && "px-2 sm:px-4 pt-2 space-y-2 sm:space-y-3",
         className,
       )}
       {...restProps}

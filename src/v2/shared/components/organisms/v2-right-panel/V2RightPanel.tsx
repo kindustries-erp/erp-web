@@ -24,20 +24,27 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
   activeTabId,
   onTabSelect,
   onTabClose,
+  onTabPinToggle,
+  onTabOpenExternal,
   onTabsReorder,
   onTabContextMenu,
   contentClassName,
   renderClock,
   hideTopbarUtilities = false,
   tabBarPosition = V2TabBarPosition.TOP,
+  showTabBar = true,
+  onToggleTabBar,
   variant = V2RightPanelVariant.FLOATING,
   children,
   className,
   ...props
 }) => {
   const hasTabs = Boolean(tabs && tabs.length > 0);
+  const showVisibleTabBar = hasTabs && showTabBar;
   const isBottomTabBar = tabBarPosition === V2TabBarPosition.BOTTOM;
   const isSeamless = variant === V2RightPanelVariant.SEAMLESS;
+  const showFooterUtilitiesFallback =
+    hasTabs && !showTabBar && !isBottomTabBar && !hideTopbarUtilities;
 
   // Quick action slot on the right side of the Top TabBar
   const topBarExtra = React.useMemo(
@@ -51,7 +58,32 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
     [onSearchClick, topbarActions],
   );
 
-  const tabBarNode = hasTabs ? (
+  // Compact search & notification actions moved to Footer when TabBar is hidden on Sidebar themes
+  const footerStatusActions = React.useMemo(() => {
+    if (!showFooterUtilitiesFallback) return undefined;
+    if (!onSearchClick && !topbarActions) return undefined;
+    return (
+      <div
+        data-testid="status-bar-fallback-actions"
+        className="hidden sm:flex items-center gap-1.5 flex-shrink-0"
+      >
+        <V2ImpersonationBanner compact />
+        {onSearchClick && (
+          <V2QuickSearch
+            onClick={onSearchClick}
+            className="h-5 px-1.5 text-[10px]"
+          />
+        )}
+        {topbarActions && (
+          <div className="inline-flex items-center [&_button]:h-5 [&_button]:w-5 [&_svg]:h-3.5 [&_svg]:w-3.5">
+            {topbarActions}
+          </div>
+        )}
+      </div>
+    );
+  }, [showFooterUtilitiesFallback, onSearchClick, topbarActions]);
+
+  const tabBarNode = showVisibleTabBar ? (
     <V2TabBar
       variant={V2TabBarVariant.APP}
       tabs={tabs!}
@@ -83,9 +115,9 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
       )}
       {...props}
     >
-      {/* ── Top Header: Render V2TabBar on TOP (when tabBarPosition=TOP); otherwise fallback to V2Topbar when no tabs ── */}
+      {/* ── Top Header: Render V2TabBar on TOP (when showTabBar && tabBarPosition=TOP); otherwise fallback to V2Topbar when no tabs ── */}
       {hasTabs ? (
-        !isBottomTabBar ? (
+        showVisibleTabBar && !isBottomTabBar ? (
           tabBarNode
         ) : null
       ) : hideTopbarUtilities ? (
@@ -119,12 +151,21 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
 
       {/* ── Bottom Status Bar: Breadcrumbs (view-only) + Footer Utilities ── */}
       {/* ── Bottom TabBar (Google theme) & Bottom Status Bar ── */}
-      {isBottomTabBar && tabBarNode}
+      {showVisibleTabBar && isBottomTabBar && tabBarNode}
       {hasTabs && (
         <V2StatusBar
           breadcrumbs={breadcrumbs}
           showEnvIndicator={false}
+          statusActions={footerStatusActions}
           openTabCount={tabs?.length}
+          tabs={tabs}
+          activeTabId={activeTabId}
+          showTabBar={showTabBar}
+          onToggleTabBar={onToggleTabBar}
+          onTabSelect={onTabSelect}
+          onTabClose={onTabClose}
+          onTabPinToggle={onTabPinToggle}
+          onTabOpenExternal={onTabOpenExternal}
           renderClock={renderClock}
         />
       )}

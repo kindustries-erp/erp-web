@@ -97,6 +97,8 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
     activeTabId,
     handleTabSelect,
     handleTabClose,
+    handleTabPinToggle,
+    handleTabOpenExternal,
     handleTabsReorder,
   } = useV2AdaptedTabs();
 
@@ -275,6 +277,8 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
         onSidebarItemContextMenu={handleSidebarItemContextMenu}
         onTabSelect={handleTabSelect}
         onTabClose={handleTabClose}
+        onTabPinToggle={handleTabPinToggle}
+        onTabOpenExternal={handleTabOpenExternal}
         onTabsReorder={handleTabsReorder}
         onTabContextMenu={handleTabContextMenu}
         breadcrumbs={breadcrumbs}
@@ -282,7 +286,6 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
         logoUrl={resolvedLogoUrl}
         branchName={branchName}
         tenantName={tenantName}
-        contentClassName="pb-1.5"
         collapsed={sidebarCollapsed}
         onToggleCollapse={toggleSidebar}
         userMenuNode={userMenuNode}

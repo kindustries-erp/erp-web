@@ -222,3 +222,13 @@
   --tab-pill-hover-bg: rgba(255, 255, 255, 0.06);
   --tab-pill-hover-fg: #ffffff;
 }
+
+@media (min-width: 640px) {
+  .theme-google .app-content {
+    transform: translateX(-4px);
+  }
+
+  .theme-google .v2-page-header-main {
+    transform: translateX(-6px);
+  }
+}

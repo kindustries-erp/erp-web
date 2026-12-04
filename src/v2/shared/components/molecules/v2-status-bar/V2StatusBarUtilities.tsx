@@ -13,12 +13,14 @@ import {
   Layers,
 } from "@/v2/shared/components/atoms/v2-icon";
 import { V2StatusBarClock } from "./V2StatusBarClock";
+import { V2StatusBarTabsPopover } from "./V2StatusBarTabsPopover";
+import type { V2StatusBarTabHandlers } from "./V2StatusBar.type";
 import {
   isAppThemeDark,
   resolveToggledAppTheme,
 } from "./V2StatusBarUtilities.helper";
 
-export interface V2StatusBarUtilitiesProps {
+export interface V2StatusBarUtilitiesProps extends V2StatusBarTabHandlers {
   openTabCount?: number;
   timezone?: string;
   renderClock?: (clockNode: React.ReactNode) => React.ReactNode;
@@ -32,6 +34,14 @@ export interface V2StatusBarUtilitiesProps {
  */
 export const V2StatusBarUtilities: React.FC<V2StatusBarUtilitiesProps> = ({
   openTabCount,
+  tabs,
+  activeTabId,
+  showTabBar,
+  onToggleTabBar,
+  onTabSelect,
+  onTabClose,
+  onTabPinToggle,
+  onTabOpenExternal,
   timezone,
   renderClock,
 }) => {
@@ -64,27 +74,56 @@ export const V2StatusBarUtilities: React.FC<V2StatusBarUtilitiesProps> = ({
     setLocale(locale === "vi" ? "en" : "vi");
   };
 
+  const resolvedTabCount = tabs?.length ?? openTabCount;
+  const hasTabsList = Boolean(tabs && tabs.length > 0);
+  const tabCountTrigger = (
+    <V2Button
+      type="button"
+      variant="ghost"
+      size="xs"
+      data-testid="status-bar-tabs-trigger"
+      disabled={!hasTabsList}
+      title={t("v2.statusBar.openTabsTooltip", "Quản lý danh sách tab đang mở")}
+      className={
+        hasTabsList
+          ? "hidden md:inline-flex h-5 items-center gap-1 opacity-85 hover:opacity-100 hover:text-foreground hover:bg-surface-hover rounded px-1.5 -mx-1 cursor-pointer transition-colors leading-none"
+          : "hidden md:inline-flex h-5 items-center gap-1 opacity-80 leading-none px-0 cursor-default disabled:opacity-80"
+      }
+    >
+      <V2Icon icon={Layers} size={11} aria-hidden="true" />
+      <V2Text
+        as="span"
+        variant="caption"
+        className="text-[11px] leading-none tabular-nums text-inherit"
+      >
+        {resolvedTabCount} {t("v2.statusBar.tabsUnit", "tabs")}
+      </V2Text>
+    </V2Button>
+  );
+
   return (
     <div
       data-testid="v2-status-bar-utilities"
       className="flex items-center gap-2.5 text-[11px] leading-none text-[color:var(--status-bar-muted,var(--muted-fg))]"
     >
-      {/* 1. Số tab đang mở */}
-      {typeof openTabCount === "number" && openTabCount > 0 && (
+      {/* 1. Số tab đang mở & Popover danh sách tab */}
+      {typeof resolvedTabCount === "number" && resolvedTabCount > 0 && (
         <>
-          <div
-            className="hidden md:inline-flex h-5 items-center gap-1 opacity-80 leading-none"
-            title={t("v2.statusBar.openTabsTooltip", "Số tab đang mở")}
-          >
-            <V2Icon icon={Layers} size={11} aria-hidden="true" />
-            <V2Text
-              as="span"
-              variant="caption"
-              className="text-[11px] leading-none tabular-nums"
-            >
-              {openTabCount} {t("v2.statusBar.tabsUnit", "tabs")}
-            </V2Text>
-          </div>
+          {hasTabsList ? (
+            <V2StatusBarTabsPopover
+              trigger={tabCountTrigger}
+              tabs={tabs!}
+              activeTabId={activeTabId}
+              showTabBar={showTabBar}
+              onToggleTabBar={onToggleTabBar}
+              onTabSelect={onTabSelect}
+              onTabClose={onTabClose}
+              onTabPinToggle={onTabPinToggle}
+              onTabOpenExternal={onTabOpenExternal}
+            />
+          ) : (
+            tabCountTrigger
+          )}
           <V2Divider
             orientation="vertical"
             className="hidden md:block h-3 bg-border/60"
