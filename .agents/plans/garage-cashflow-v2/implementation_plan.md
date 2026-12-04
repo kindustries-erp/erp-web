@@ -67,6 +67,7 @@ graph LR
 **Phase 2 — API**
 - [x] **2.1.1** (KINDU-2989) `GET :id/allocations` + service + spec (đúng chi nhánh, phiếu không tồn tại 404, gồm dòng đã đảo).
 - [x] **2.2.1** (KINDU-2990) Export Excel V2 (controller, service, spec bộ lọc).
+- [x] **2.1.3** (KINDU-3036) Dòng tổng Thu/Chi của bảng bỏ phiếu hủy (anh chốt), chú thích ở ô ⓘ.
 - [x] **2.1.2** (KINDU-3031) Review: `:id/allocations` trả `transDate` lùi 1 ngày (raw SQL cột `date` qua múi +07). Sửa `trans_date::text`, thêm spec.
 - [x] **2.3.1** (KINDU-2991) Smoke `test/smoke/garage-cashflow-v2.smoke.mjs` trên API local (DB test, `ai-test-admin`): list, dashboard, tạo phiếu gắn phiếu DV → có phân bổ → hủy → phân bổ đảo; export.
 
@@ -90,7 +91,7 @@ graph LR
 - [x] **4.1.2** (KINDU-3003) Đối chiếu chỉ đọc trên staging: tổng thu chi trang V2 = V1 theo cùng kỳ.
 - [x] **4.1.3** (KINDU-3004) E2E `e2e/garage-cashflow-v2.e2e.mjs` (desktop + 390×844, `ai-test-*`, DB local): lọc, tạo phiếu thu gắn phiếu DV → công nợ V2 giảm → hủy → công nợ trở lại; in; xuất Excel.
 - [ ] **4.1.4** (KINDU-3005) ⛔ Commit, push `erp-master` 2 repo, CI xanh, sync staging (anh duyệt).
-- [~] **4.2.1** (KINDU-3006) SKILL (`cashflow-vouchers-garage` API, module web mới), `/sync-agents` (sửa luôn lệch module-map đang báo: `vehicle-check-templates-garage`, `vehicle-receptions-garage`), cập nhật lộ trình; báo trạng thái AFFiNE.
+- [x] **4.2.1** (KINDU-3006) SKILL (`cashflow-vouchers-garage` API, module web mới), `/sync-agents` (sửa luôn lệch module-map đang báo: `vehicle-check-templates-garage`, `vehicle-receptions-garage`), cập nhật lộ trình; báo trạng thái AFFiNE.
 
 ## Kiểm chứng tổng
 Smoke 2.3.1, E2E 4.1.3, đối chiếu staging 4.1.2, CI xanh.
@@ -139,5 +140,5 @@ Consistency Check: đạt (mỗi AC có task, mỗi task truy về AC; không c�
 
 - `/erp-local-changes-audit`: API PASS (scanner chỉ cảnh báo V1 có sẵn). Web: Stories FAIL → đã thêm stories (KINDU-3030); còn lại PASS.
 - Review bổ sung: lỗi ngày phân bổ lùi 1 ngày (KINDU-3031), đã sửa và kiểm trên API chạy thật.
-- SKILL: API `cashflow-vouchers-garage`, `debts-flow-garage`, `erp-e2e-api-smoke`; Web module mới `cashflow-vouchers-garage`, `erp-e2e-playwright`; `sync-agents --sync` sửa lệch module-map. AFFiNE: chưa cập nhật lộ trình (còn trong 4.2.1).
+- SKILL: API `cashflow-vouchers-garage`, `debts-flow-garage`, `erp-e2e-api-smoke`; Web module mới `cashflow-vouchers-garage`, `erp-e2e-playwright`; `sync-agents --sync` sửa lệch module-map. AFFiNE: đã thêm mục 9 vào "[ERP] Garage Cashflow" (`SWyUeiY16X`); lộ trình repo ở `cases-garage-v2-tab-cases` mục 3.
 - Trước commit: API `check:ci` PASS, jest 894 suite / 5831 test PASS; Web `check:ci` PASS, vitest 922 file / 4348 test PASS.
