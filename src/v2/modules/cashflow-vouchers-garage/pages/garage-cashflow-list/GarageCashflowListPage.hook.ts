@@ -1,0 +1,122 @@
+import * as React from "react";
+import { buildCashflowColumns } from "@/v2/core/cashflow-vouchers";
+import type { V2DateRangeValue } from "@/v2/shared/components/molecules/v2-date-picker";
+import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
+import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
+import type { V2TableQuery } from "@/v2/shared/types/v2-table";
+import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
+import {
+  GarageCashflowDrawerMode,
+  type GarageCashflowDrawerState,
+} from "../../drawers/garage-cashflow-drawer";
+import { useGarageCashflowPrint } from "../../components/garage-cashflow-print";
+import { GarageCashflowTab } from "./garageCashflowList.config";
+import { buildGarageCashflowRowActions } from "./GarageCashflowListPage.actions";
+import { useGarageCashflowCommands } from "./GarageCashflowListPage.commands.hook";
+import { currentMonthRange } from "./overview/garageCashflowPeriod.helper";
+
+const usePerm = (action: V2ErpAction) =>
+  useV2HasPermission({ collection: V2ErpResource.GARAGE_CASHFLOW, action });
+
+/** Trạng thái trang thu chi: tab, kỳ tổng quan, quyền, cột 2 bảng, drawer phiếu, xuất Excel. */
+export function useGarageCashflowListPage() {
+  const { t } = useV2Translation();
+  const showToast = useV2ToastStore((s) => s.showToast);
+  const [activeTab, setActiveTab] = React.useState<GarageCashflowTab>(
+    GarageCashflowTab.VOUCHERS,
+  );
+  const [period, setPeriod] =
+    React.useState<V2DateRangeValue>(currentMonthRange);
+  const [drawer, setDrawer] = React.useState<GarageCashflowDrawerState | null>(
+    null,
+  );
+  const [exportOpen, setExportOpen] = React.useState(false);
+  /** Query bảng mới nhất của từng tab, cho chế độ xuất "Theo filter hiện tại" */
+  const tableQueries = React.useRef<
+    Partial<Record<GarageCashflowTab, V2TableQuery>>
+  >({});
+  const canCreate = usePerm(V2ErpAction.CREATE);
+  const canUpdate = usePerm(V2ErpAction.UPDATE);
+  const canCancel = usePerm(V2ErpAction.DELETE);
+  const commands = useGarageCashflowCommands();
+  const printer = useGarageCashflowPrint();
+
+  const onListError = React.useCallback(
+    (error: unknown) =>
+      showToast({
+        title: extractV2ApiError(error, t("v2.garageCashflow.toast.listError")),
+        variant: "destructive",
+      }),
+    [showToast, t],
+  );
+
+  const openDetail = React.useCallback(
+    (id: string) =>
+      setDrawer({ mode: GarageCashflowDrawerMode.VIEW, recordId: id }),
+    [],
+  );
+  const columns = React.useMemo(
+    () => buildCashflowColumns(t, { openDetail }),
+    [openDetail, t],
+  );
+  const forecastColumns = React.useMemo(
+    () => buildCashflowColumns(t, { openDetail, withOverdue: true }),
+    [openDetail, t],
+  );
+
+  const { approve, markPaid, askCancel } = commands;
+  const rowActions = React.useMemo(
+    () =>
+      buildGarageCashflowRowActions({
+        t,
+        canUpdate,
+        canCancel,
+        onView: (row) => openDetail(row.id),
+        onEdit: (row) =>
+          setDrawer({ mode: GarageCashflowDrawerMode.EDIT, recordId: row.id }),
+        onApprove: approve,
+        onMarkPaid: markPaid,
+        onPrint: printer.print,
+        onCancel: askCancel,
+      }),
+    [
+      approve,
+      askCancel,
+      canCancel,
+      canUpdate,
+      markPaid,
+      openDetail,
+      printer.print,
+      t,
+    ],
+  );
+
+  return {
+    t,
+    rowActions,
+    commands,
+    printer,
+    activeTab,
+    setActiveTab,
+    period,
+    setPeriod,
+    canCreate,
+    canUpdate,
+    columns,
+    forecastColumns,
+    onListError,
+    drawer,
+    setDrawer,
+    openCreate: () => setDrawer({ mode: GarageCashflowDrawerMode.CREATE }),
+    closeDrawer: () => setDrawer(null),
+    exportOpen,
+    setExportOpen,
+    tableQueries,
+  };
+}
+
+export type GarageCashflowListState = ReturnType<
+  typeof useGarageCashflowListPage
+>;

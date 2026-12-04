@@ -67,7 +67,8 @@
     "e2e:garage-cashflow-forecast": "node e2e/garage-cashflow-forecast.e2e.mjs",
     "e2e:garage-cashflow-rules": "node e2e/garage-cashflow-rules.e2e.mjs",
     "e2e:garage-debts-v2": "node e2e/garage-debts-v2.e2e.mjs",
-    "e2e:garage-debts-v2-groupby": "node e2e/garage-debts-v2-groupby.e2e.mjs"
+    "e2e:garage-debts-v2-groupby": "node e2e/garage-debts-v2-groupby.e2e.mjs",
+    "e2e:garage-cashflow-v2": "node e2e/garage-cashflow-v2.e2e.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

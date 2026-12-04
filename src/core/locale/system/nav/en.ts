@@ -139,6 +139,7 @@ export const navEn = {
     garagePartners: "Garage Debts",
     garageDebts: "Garage Debts",
     garageDebtsV2: "Garage Debts (v2)",
+    garageCashflowV2: "Garage Cashflow (v2)",
     garageCustomers: "Customers",
     garageSuppliers: "Suppliers",
   },

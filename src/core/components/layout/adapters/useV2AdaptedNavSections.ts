@@ -469,6 +469,14 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           href: "/garage-cashflow",
         });
       }
+      if (canReadGarageCashflow && isAdminEmail) {
+        items.push({
+          id: "garage-cashflow-v2",
+          label: t("nav.items.garageCashflowV2", "Thu chi garage (v2)"),
+          icon: Wallet,
+          href: "/garage-cashflow-v2",
+        });
+      }
       if (canReadGarageDebts) {
         items.push({
           id: "garage-debts",

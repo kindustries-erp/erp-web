@@ -248,6 +248,10 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "breadcrumb.garageDebts",
     group: "garage",
   },
+  "garage-cashflow-v2": {
+    labelKey: "breadcrumb.garageCashflow",
+    group: "garage",
+  },
   opex: {
     labelKey: "budget:pageTitle",
     group: "accounting",
@@ -413,6 +417,7 @@ export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
   "garage-partners": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],
   "garage-debts": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],
   "garage-debts-v2": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],
+  "garage-cashflow-v2": [["breadcrumb.garage"], ["breadcrumb.garageCashflow"]],
 };
 
 export const DUPLICATABLE_PAGES = new Set<PageKey>([

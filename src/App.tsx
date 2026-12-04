@@ -119,6 +119,12 @@ const GarageDebtsV2Page = lazy(() =>
   })),
 );
 
+const GarageCashflowV2Page = lazy(() =>
+  import("@/v2/modules/cashflow-vouchers-garage").then((m) => ({
+    default: m.GarageCashflowListPage,
+  })),
+);
+
 const GarageWorkshopProgressRoute = lazy(
   () => import("@/modules/garage/pages/GarageWorkshopProgressRoute"),
 );
@@ -472,6 +478,8 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
     adminOnly(<OpexGarageV2Page />, GARAGE_V2_TEST_EMAILS),
   "garage-debts-v2": () =>
     adminOnly(<GarageDebtsV2Page />, GARAGE_V2_TEST_EMAILS),
+  "garage-cashflow-v2": () =>
+    adminOnly(<GarageCashflowV2Page />, GARAGE_V2_TEST_EMAILS),
   "vehicle-check-settings": () =>
     adminOnly(<VehicleCheckSettingsV2Page />, GARAGE_V2_TEST_EMAILS),
 };

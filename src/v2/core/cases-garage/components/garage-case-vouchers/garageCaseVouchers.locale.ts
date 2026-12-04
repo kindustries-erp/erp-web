@@ -54,6 +54,9 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       paymentContentPlaceholder: "Chọn nội dung",
       note: "Ghi chú",
       notePlaceholder: "Lý do, chứng từ kèm theo",
+      licensePlate: "Biển số",
+      licensePlatePlaceholder: "Biển số xe (không bắt buộc)",
+      typeLocked: "Không đổi được loại phiếu sau khi tạo",
       statusNote:
         "Phiếu thu ghi là đã thu ngay. Phiếu chi ở trạng thái chờ duyệt. Mã phiếu do hệ thống tự sinh.",
       error: {
@@ -115,6 +118,9 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       paymentContentPlaceholder: "Choose a description",
       note: "Note",
       notePlaceholder: "Reason, supporting documents",
+      licensePlate: "License plate",
+      licensePlatePlaceholder: "Vehicle plate (optional)",
+      typeLocked: "Voucher type cannot change after creation",
       statusNote:
         "Receipts are recorded as received right away. Payments wait for approval. The voucher code is generated automatically.",
       error: {
