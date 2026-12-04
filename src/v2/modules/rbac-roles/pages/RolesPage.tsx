@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Shield } from "lucide-react";
+import { UserDrawer } from "@/v2/core/users";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
 import { V2PermissionGate } from "@/v2/shared/components/organisms/v2-permission-gate";
@@ -13,6 +14,7 @@ import {
 import { useRolesQuery } from "../api/queries/useRolesQuery";
 import { RoleDrawer } from "../drawers/RoleDrawer";
 import type { Role } from "../domain/entities/role";
+import { rbacRolesUserConfig } from "../hooks/useRoleUserActions";
 import { useRolesPage } from "./useRolesPage";
 import "../rbacRoles.locale";
 
@@ -112,6 +114,39 @@ function RolesContent() {
             onCancel={() => state.setDeleteTarget(null)}
             onOpenChange={(open) => !open && state.setDeleteTarget(null)}
           />
+          {state.userActions.canViewUser && state.userActions.userDrawerId && (
+            <UserDrawer
+              key={`role-user-${state.userActions.userDrawerId}`}
+              config={rbacRolesUserConfig}
+              open
+              recordId={state.userActions.userDrawerId}
+              mode="view"
+              canUpdate={state.userActions.canManageUsers}
+              onClose={() => state.userActions.setUserDrawerId(null)}
+            />
+          )}
+          {state.userActions.canImpersonate && (
+            <V2ConfirmModal
+              open={Boolean(state.userActions.impersonateTarget)}
+              title={t(
+                "v2.users.impersonate.title",
+                "Đăng nhập dưới quyền tài khoản này?",
+              )}
+              message={`${t(
+                "v2.users.impersonate.message",
+                "Bạn sẽ truy cập hệ thống với các quyền của",
+              )} ${state.userActions.impersonateTarget?.email ?? ""}`}
+              confirmLabel={t("v2.users.impersonate.confirm", "Đăng nhập")}
+              cancelLabel={t("v2.common.cancel", "Hủy")}
+              variant="primary"
+              isLoading={state.userActions.impersonating}
+              onConfirm={() => void state.userActions.confirmImpersonate()}
+              onCancel={() => state.userActions.setImpersonateTarget(null)}
+              onOpenChange={(open) =>
+                !open && state.userActions.setImpersonateTarget(null)
+              }
+            />
+          )}
         </>
       }
     />

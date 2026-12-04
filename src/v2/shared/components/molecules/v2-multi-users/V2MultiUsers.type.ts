@@ -17,4 +17,5 @@ export interface V2MultiUsersProps {
   countUnit?: string;
   showCount?: boolean;
   className?: string;
+  renderItemActions?: (user: V2MultiUserItem) => React.ReactNode;
 }

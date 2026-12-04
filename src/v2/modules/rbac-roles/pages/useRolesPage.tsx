@@ -12,6 +12,7 @@ import { useRemoveRoleMutation } from "../api/mutations/useRoleMutations";
 import { buildRolesColumns } from "../components/organisms/role-table/RoleTable.columns";
 import { rolesViewVisibility } from "../components/organisms/role-table/RoleTable.views";
 import type { Role } from "../domain/entities/role";
+import { useRoleUserActions } from "../hooks/useRoleUserActions";
 
 const TABLE_ID = "permission-table";
 
@@ -67,9 +68,27 @@ export function useRolesPage() {
     [],
   );
 
+  const userActions = useRoleUserActions(t);
+
   const columns = React.useMemo(
-    () => buildRolesColumns(t, (id) => open(id, "view")),
-    [t, open],
+    () =>
+      buildRolesColumns(t, (id) => open(id, "view"), {
+        canImpersonate: userActions.canImpersonate,
+        onViewUser: userActions.canViewUser
+          ? userActions.openUserDetail
+          : undefined,
+        onImpersonateUser: userActions.canImpersonate
+          ? userActions.requestImpersonate
+          : undefined,
+      }),
+    [
+      t,
+      open,
+      userActions.canImpersonate,
+      userActions.canViewUser,
+      userActions.openUserDetail,
+      userActions.requestImpersonate,
+    ],
   );
 
   const rowActions = React.useCallback(
@@ -146,6 +165,7 @@ export function useRolesPage() {
     view,
     selectView,
     onListError,
+    userActions,
   };
 }
 
