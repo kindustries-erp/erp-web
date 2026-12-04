@@ -50,6 +50,9 @@ describe("buildCashflowColumns", () => {
     );
     expect(keys).not.toContain("overdueBucket");
     expect(cols.find((c) => c.key === "receiptAmount")?.summary).toBeTruthy();
+    expect(
+      cols.find((c) => c.key === "paymentAmount")?.summary?.metricTitle,
+    ).toBe("Tổng chi (không tính phiếu hủy)");
   });
 
   it("phiếu thu chỉ hiện số tiền ở cột Thu", () => {

@@ -96,4 +96,41 @@ describe("V2RightPanel Organism", () => {
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
+
+  it("hides V2TabBar and moves quick search + bell to V2StatusBar when showTabBar=false on Sidebar theme", () => {
+    const handleSearch = vi.fn();
+    render(
+      <V2RightPanel
+        tabs={mockTabs}
+        activeTabId="dashboard"
+        showTabBar={false}
+        onTabSelect={vi.fn()}
+        onSearchClick={handleSearch}
+        topbarActions={<button data-testid="topbar-bell-btn">Bell</button>}
+      >
+        <div>Content</div>
+      </V2RightPanel>,
+    );
+
+    expect(screen.queryByTestId("v2-tab-bar")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("v2-topbar")).not.toBeInTheDocument();
+    const statusBar = screen.getByTestId("v2-status-bar");
+    expect(statusBar).toBeInTheDocument();
+
+    const fallbackActions = screen.getByTestId("status-bar-fallback-actions");
+    const bellActions = screen.getByTestId("status-bar-bell-actions");
+    const clock = screen.getByTestId("status-bar-clock");
+    expect(statusBar).toContainElement(fallbackActions);
+    expect(statusBar).toContainElement(bellActions);
+    expect(bellActions).toContainElement(screen.getByTestId("topbar-bell-btn"));
+    expect(
+      clock.compareDocumentPosition(bellActions) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Tìm kiếm nhanh hệ thống" }),
+    );
+    expect(handleSearch).toHaveBeenCalledTimes(1);
+  });
 });

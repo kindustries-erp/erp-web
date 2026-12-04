@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useAppStore } from "@/core/config/appStore";
+import { useV2LocaleStore } from "@/v2/shared/stores/useV2LocaleStore";
 import { useT } from "@/core/i18n";
 import { cn } from "@/v2/shared/utils/cn";
 import { getActiveSystemLanguages } from "@/core/config/languages";
@@ -33,6 +34,7 @@ export const V2UserMenuThemeList: React.FC<{
 export const V2UserMenuLangList: React.FC = () => {
   const locale = useAppStore((s) => s.locale);
   const setLocale = useAppStore((s) => s.setLocale);
+  const setV2Locale = useV2LocaleStore((s) => s.setLocale);
 
   return (
     <div className="ml-7 mr-1 my-1 flex flex-col gap-1 p-1 rounded-xl bg-muted/40 dark:bg-white/[0.03] border border-border/40 dark:border-white/[0.04]">
@@ -44,7 +46,11 @@ export const V2UserMenuLangList: React.FC = () => {
             type="button"
             variant="ghost"
             size="xs"
-            onClick={() => setLocale(opt.code as "vi" | "en")}
+            onClick={() => {
+              const nextLocale = opt.code as "vi" | "en";
+              setLocale(nextLocale);
+              setV2Locale(nextLocale);
+            }}
             className={cn(
               "w-full h-auto min-h-[44px] justify-between px-3 py-2 text-xs rounded-lg text-left touch-manipulation",
               isActive
@@ -76,15 +82,23 @@ export const V2UserMenuLangList: React.FC = () => {
 
 export const V2UserMenuDesktopSubPanel: React.FC<{
   subMenu: "appearance" | "language";
-}> = ({ subMenu }) => {
+  standalone?: boolean;
+}> = ({ subMenu, standalone = false }) => {
   const appTheme = useAppStore((s) => s.appTheme);
   const setAppTheme = useAppStore((s) => s.setAppTheme);
   const locale = useAppStore((s) => s.locale);
   const setLocale = useAppStore((s) => s.setLocale);
+  const setV2Locale = useV2LocaleStore((s) => s.setLocale);
   const t = useT();
 
   return (
-    <div className="w-52 max-h-[420px] overflow-y-auto p-1.5 border-l border-[color:var(--border)]">
+    <div
+      className={
+        standalone
+          ? "w-full max-h-[420px] overflow-y-auto p-1.5"
+          : "w-52 max-h-[420px] overflow-y-auto p-1.5 border-l border-[color:var(--border)]"
+      }
+    >
       <V2Text
         as="p"
         variant="caption"
@@ -111,7 +125,11 @@ export const V2UserMenuDesktopSubPanel: React.FC<{
             type="button"
             variant="ghost"
             size="xs"
-            onClick={() => setLocale(opt.code as "vi" | "en")}
+            onClick={() => {
+              const nextLocale = opt.code as "vi" | "en";
+              setLocale(nextLocale);
+              setV2Locale(nextLocale);
+            }}
             className={cn(
               "w-full h-auto justify-between px-2.5 py-1.5 text-xs rounded-lg text-left",
               locale === opt.code

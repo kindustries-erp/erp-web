@@ -15,6 +15,8 @@ export const cashflowVouchersVi = {
     status: "Trạng thái",
     receipt: "Thu",
     payment: "Chi",
+    receiptTotal: "Tổng thu (không tính phiếu hủy)",
+    paymentTotal: "Tổng chi (không tính phiếu hủy)",
     paymentMethod: "Hình thức",
     paymentContent: "Nội dung",
     licensePlate: "Biển số",

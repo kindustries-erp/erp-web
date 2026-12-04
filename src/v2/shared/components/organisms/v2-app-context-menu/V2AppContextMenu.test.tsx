@@ -9,7 +9,7 @@ describe("V2AppContextMenu Organism", () => {
     vi.clearAllMocks();
   });
 
-  it("renders 'Mở trong tab mới' for sidebar items and opens new tab on click", () => {
+  it("renders 'Mở trong liên kết mới' for sidebar items and opens new tab on click", () => {
     const windowOpenSpy = vi
       .spyOn(window, "open")
       .mockImplementation(() => null);
@@ -28,7 +28,7 @@ describe("V2AppContextMenu Organism", () => {
     });
 
     const newTabBtn = screen.getByRole("menuitem", {
-      name: "Mở trong tab mới",
+      name: "Mở trong liên kết mới",
     });
     expect(newTabBtn).toBeInTheDocument();
     expect(screen.queryByText("Đóng tab này")).not.toBeInTheDocument();

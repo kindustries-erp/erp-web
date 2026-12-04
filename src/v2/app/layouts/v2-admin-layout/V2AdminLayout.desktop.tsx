@@ -10,6 +10,7 @@ import {
 import { isV2TopNavTheme } from "@/v2/shared/theme";
 import { cn } from "@/v2/shared/utils/cn";
 import { CalendarPopoverWidget } from "@/v2/modules/calendar-events-management";
+import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
 import { V2AdminRouteId } from "@/v2/shared/types";
 import { useV2AdminNav } from "./hooks/useV2AdminNav";
 import type { V2AdminLayoutProps } from "./V2AdminLayout.type";
@@ -109,6 +110,8 @@ export const V2AdminLayoutDesktop: React.FC<V2AdminLayoutProps> = ({
         tabBarPosition={
           isTopNav ? V2TabBarPosition.BOTTOM : V2TabBarPosition.TOP
         }
+        showTabBar={useV2UiSettingsStore((s) => s.showTabBar)}
+        onToggleTabBar={useV2UiSettingsStore((s) => s.toggleTabBar)}
         variant={
           isTopNav ? V2RightPanelVariant.SEAMLESS : V2RightPanelVariant.FLOATING
         }

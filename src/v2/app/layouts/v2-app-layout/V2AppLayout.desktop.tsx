@@ -14,6 +14,7 @@ import { cn } from "@/v2/shared/utils/cn";
 import { CalendarPopoverWidget } from "@/v2/modules/calendar-events-management";
 import { useV2PermissionChecker } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
 import {
   getV2NavigationSections,
   filterV2NavSections,
@@ -39,6 +40,8 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
   onSidebarItemContextMenu,
   onTabSelect,
   onTabClose,
+  onTabPinToggle,
+  onTabOpenExternal,
   onTabsReorder,
   onTabContextMenu,
   onSearchClick,
@@ -57,6 +60,8 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
   const isTopNav = isV2TopNavTheme(currentTheme);
   const { t, locale } = useV2Translation();
   const can = useV2PermissionChecker();
+  const showTabBar = useV2UiSettingsStore((s) => s.showTabBar);
+  const toggleTabBar = useV2UiSettingsStore((s) => s.toggleTabBar);
 
   const dynamicSections = React.useMemo(
     () => filterV2NavSections(getV2NavigationSections(t), can),
@@ -153,12 +158,16 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
         activeTabId={activeTabId ?? ""}
         onTabSelect={onTabSelect ?? (() => {})}
         onTabClose={onTabClose}
+        onTabPinToggle={onTabPinToggle}
+        onTabOpenExternal={onTabOpenExternal}
         onTabsReorder={onTabsReorder}
         onTabContextMenu={onTabContextMenu}
         hideTopbarUtilities={isTopNav}
         tabBarPosition={
           isTopNav ? V2TabBarPosition.BOTTOM : V2TabBarPosition.TOP
         }
+        showTabBar={showTabBar}
+        onToggleTabBar={toggleTabBar}
         variant={
           isTopNav ? V2RightPanelVariant.SEAMLESS : V2RightPanelVariant.FLOATING
         }

@@ -44,11 +44,14 @@ export interface V2UiSettingsState {
   fontSize: V2FontSizePreset;
   loadingVariant: V2LoadingVariant;
   topProgressBarEnabled: boolean;
+  showTabBar: boolean;
   themeColors: V2ThemeColorsConfig;
   timezone: string;
   setFontSize: (fontSize: V2FontSizePreset) => void;
   setLoadingVariant: (variant: V2LoadingVariantType) => void;
   setTopProgressBarEnabled: (enabled: boolean) => void;
+  setShowTabBar: (enabled: boolean) => void;
+  toggleTabBar: () => void;
   setThemeColor: (
     mode: V2ThemeColorMode,
     slot: V2ThemeColorSlot,
@@ -64,12 +67,14 @@ export const DEFAULT_V2_UI_SETTINGS: {
   fontSize: V2FontSizePreset;
   loadingVariant: V2LoadingVariant;
   topProgressBarEnabled: boolean;
+  showTabBar: boolean;
   themeColors: V2ThemeColorsConfig;
   timezone: string;
 } = {
   fontSize: V2FontSizePreset.MD,
   loadingVariant: V2LoadingVariant.SUPERCAR_ROAD,
   topProgressBarEnabled: true,
+  showTabBar: true,
   themeColors: {},
   timezone: V2_SYSTEM_TIMEZONE,
 };
@@ -100,6 +105,18 @@ export const useV2UiSettingsStore = create<V2UiSettingsState>()(
         const next = Boolean(enabled);
         set({ topProgressBarEnabled: next });
         syncUiConfigsToServer({ topProgressBarEnabled: next });
+      },
+
+      setShowTabBar: (enabled) => {
+        const next = Boolean(enabled);
+        set({ showTabBar: next });
+        syncUiConfigsToServer({ showTabBar: next });
+      },
+
+      toggleTabBar: () => {
+        const next = !get().showTabBar;
+        set({ showTabBar: next });
+        syncUiConfigsToServer({ showTabBar: next });
       },
 
       setThemeColor: (mode, slot, hex) => {
@@ -150,6 +167,7 @@ export const useV2UiSettingsStore = create<V2UiSettingsState>()(
             | "fontSize"
             | "loadingVariant"
             | "topProgressBarEnabled"
+            | "showTabBar"
             | "themeColors"
             | "timezone"
           >
@@ -164,6 +182,9 @@ export const useV2UiSettingsStore = create<V2UiSettingsState>()(
         }
         if (typeof raw.topProgressBarEnabled === "boolean") {
           patch.topProgressBarEnabled = raw.topProgressBarEnabled;
+        }
+        if (typeof raw.showTabBar === "boolean") {
+          patch.showTabBar = raw.showTabBar;
         }
         if (raw.themeColors && typeof raw.themeColors === "object") {
           const normalizedColors = normalizeV2ThemeColors(raw.themeColors);

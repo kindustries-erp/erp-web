@@ -155,7 +155,7 @@ export function V2AppContextMenu() {
         items: [
           {
             id: "open-new-tab",
-            label: t("v2.contextMenu.openInNewTab", "Mở trong tab mới"),
+            label: t("v2.contextMenu.openInNewTab", "Mở trong liên kết mới"),
             icon: ExternalLink,
             onClick: () => {
               window.open(pageToUrl(menu.page, menu.tab), "_blank");

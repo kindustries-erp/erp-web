@@ -67,7 +67,7 @@ export const V2TopNavBar: React.FC<V2TopNavBarProps> = ({
       ref={containerRef}
       data-testid="v2-top-nav-bar"
       className={cn(
-        "v2-top-nav-bar relative z-40 flex h-14 min-h-[56px] w-full shrink-0 items-center justify-between gap-3 px-3 lg:px-5 text-foreground select-none transition-colors",
+        "v2-top-nav-bar relative z-40 flex h-14 min-h-[56px] w-full shrink-0 items-center justify-between gap-3 px-4 sm:px-6 text-foreground select-none transition-colors",
         isSeamless
           ? cn(
               "rounded-none border-x-0 border-t-0 shadow-none",
@@ -91,7 +91,7 @@ export const V2TopNavBar: React.FC<V2TopNavBarProps> = ({
         size="sm"
         onClick={onClickLogo}
         aria-label={displayAppName}
-        className="h-10 px-2 gap-2.5 rounded-full shrink-0 hover:bg-surface-hover"
+        className="h-10 -ml-2 px-2 gap-2.5 rounded-full shrink-0 hover:bg-surface-hover"
       >
         <V2Image
           src={logoUrl}
@@ -134,8 +134,8 @@ export const V2TopNavBar: React.FC<V2TopNavBarProps> = ({
             className="h-8 rounded-md px-2.5"
           />
         )}
-        {notificationNode}
         {resolvedUserMenuNode}
+        {notificationNode}
       </div>
 
       {isMenuOpen && (

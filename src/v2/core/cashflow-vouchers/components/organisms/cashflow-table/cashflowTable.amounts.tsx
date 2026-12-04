@@ -12,13 +12,14 @@ const amountColumn = (
   key: "receiptAmount" | "paymentAmount",
   type: CashflowVoucherRecord["voucherType"],
   label: string,
+  totalTitle: string,
 ): V2Column<CashflowVoucherRecord> => ({
   key,
   label,
   size: 140,
   align: TableColumnAlign.RIGHT,
   mobileSlot: type === "RECEIPT" ? "meta" : "hidden",
-  summary: { variant: "amount", metricTitle: label },
+  summary: { variant: "amount", metricTitle: totalTitle },
   cell: (row) =>
     row.voucherType === type ? (
       <V2Text
@@ -35,10 +36,22 @@ const amountColumn = (
     ),
 });
 
-/** Cột Thu và Chi tách riêng; dòng tổng lấy `summaries.receiptAmount` / `paymentAmount` của API. */
+/** Cột Thu và Chi tách riêng; dòng tổng lấy `summaries.receiptAmount` / `paymentAmount` của API (không tính phiếu hủy). */
 export const buildCashflowAmountColumns = (
   t: Translate,
 ): V2Column<CashflowVoucherRecord>[] => [
-  amountColumn(t, "receiptAmount", "RECEIPT", t(k("fields.receipt"), "Thu")),
-  amountColumn(t, "paymentAmount", "PAYMENT", t(k("fields.payment"), "Chi")),
+  amountColumn(
+    t,
+    "receiptAmount",
+    "RECEIPT",
+    t(k("fields.receipt"), "Thu"),
+    t(k("fields.receiptTotal"), "Tổng thu (không tính phiếu hủy)"),
+  ),
+  amountColumn(
+    t,
+    "paymentAmount",
+    "PAYMENT",
+    t(k("fields.payment"), "Chi"),
+    t(k("fields.paymentTotal"), "Tổng chi (không tính phiếu hủy)"),
+  ),
 ];

@@ -538,6 +538,7 @@ describe("V2AppLayout Switcher", () => {
     expect(rightPanel.className).toContain("rounded-none");
     expect(rightPanel.className).toContain("border-0");
     const mainEl = rightPanel.querySelector("main")!;
+    expect(mainEl.className).not.toContain("pb-1.5");
     const tabBar = screen.getByTestId("v2-tab-bar");
     const statusBar = screen.getByTestId("v2-status-bar");
     expect(
@@ -592,6 +593,11 @@ describe("V2AppLayout Switcher", () => {
     expect(trigger).toBeInTheDocument();
     expect(trigger.className).toContain("min-h-[44px]");
     expect(trigger.className).toContain("min-w-[44px]");
+
+    const mobileMain = screen
+      .getByTestId("v2-app-layout-mobile")
+      .querySelector("main")!;
+    expect(mobileMain.className).toContain("pb-16");
 
     fireEvent.click(trigger);
     expect(screen.getByTestId("v2-top-nav-mobile-drawer")).toBeInTheDocument();
