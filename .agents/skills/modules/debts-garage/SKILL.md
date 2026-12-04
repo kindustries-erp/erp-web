@@ -18,9 +18,10 @@ src/v2/core/debts/                         # lõi họ công nợ, không chứa
 ├── api/                                   # DebtGroupApi (interface), DebtListFilter {groupBy, scope}, createDebtGroupKeys
 ├── domain/types/                          # DebtGroupRow, DebtGroupCaseRow, DebtAmounts, DebtAnalytics, DebtHorizon*
 ├── domain/rules/                          # debtAging (tuổi nợ, tone), debtGroupBy (nhãn nhóm, phần theo bên), debtListScope
+├── hooks/useDebtGroupByParam.ts           # "Xem theo" trên URL `?groupBy=` (mặc định xe thì bỏ tham số)
 └── components/
     ├── debtTone.styles.ts                 # tone → token up/warn/down/muted; debtNetToneText
-    ├── molecules/                         # DebtAgingBadge, DebtAgingBuckets, DebtPartyAmounts, DebtTopList, DebtBreakdownList
+    ├── molecules/                         # DebtAgingBadge, DebtAgingBuckets, DebtPartyAmounts, DebtTopList, DebtBreakdownList, DebtGroupBySelect
     └── organisms/                         # DebtKpiGrid, DebtHorizonGrid, debt-table (cột nhóm, cột phiếu, buildDebtScopeFilterGroup)
 
 src/v2/modules/debts-garage/               # module mỏng
@@ -36,6 +37,7 @@ src/v2/modules/debts-garage/               # module mỏng
 ```
 
 ## 3. Quy tắc UI
+- Nút "Xem theo" (`DebtGroupBySelect`, testid `debt-group-by-select`, `data-value`) ở đầu trang cạnh Xuất Excel: Xe / Khách hàng / Đối tượng, áp cho cả Tổng quan, hai bảng, drawer mốc, drawer nhóm và xuất Excel. Lưu trên URL `?groupBy=` (tải lại, gửi link vẫn giữ). Đổi cách xem thì đóng drawer nhóm và drawer mốc; bảng về trang 1 qua `resetKey`. Drawer đang mở che nút nên người dùng đóng drawer trước.
 - Bảng Phải thu / Phải trả mặc định gộp theo xe (`groupBy=vehicle`) và "Còn nợ" (`scope=outstanding`). Nút "Hiển thị" (`toolbar.filterGroup`) chọn Còn nợ / Tất cả; đổi thì về trang 1 (`resetKey = groupBy:scope`). Trên mobile nút tìm kiếm hiện nhãn nhóm lọc đang chọn ("Còn nợ") thay cho chữ "Tìm kiếm".
 - Bấm nhãn nhóm mở drawer nhóm: tải cả hai chiều cùng `groupKey`; chiều trả 404 coi là rỗng. Mở từ Phải trả thì vào tab Phải trả.
 - Tạo phiếu thu từ dòng phiếu (hover → "Tạo phiếu thu" hoặc "Thao tác khác"): chỉ khi phiếu có `caseId` và còn nợ; số điền sẵn là phần khách (không có thì cả phiếu). Lưu xong invalidate `["v2","debts-garage"]`.
@@ -44,11 +46,10 @@ src/v2/modules/debts-garage/               # module mỏng
 
 ## 4. Kiểm thử
 - Vitest: `bunx vitest run src/v2/core/debts src/v2/modules/debts-garage`.
-- Nav: `src/core/components/layout/adapters/__tests__/useV2AdaptedNavSections.test.ts`. Cổng quyền: `GarageDebtsListPage.gate.test.tsx`.
-- E2E: `bun run e2e:garage-debts-v2` (13 kiểm tra, desktop + 390×844, tạo phiếu thu rồi hủy), chi tiết ở skill `erp-e2e-playwright`.
+- Nav: `src/core/components/layout/adapters/__tests__/useV2AdaptedNavSections.test.ts`. Cổng quyền: `GarageDebtsListPage.gate.test.tsx`. Xem theo: `GarageDebtsListPage.groupBy.test.tsx`, `useDebtGroupByParam.test.ts`, `DebtGroupBySelect.test.tsx`.
+- E2E: `bun run e2e:garage-debts-v2` (13 kiểm tra, desktop + 390×844, tạo phiếu thu rồi hủy) và `bun run e2e:garage-debts-v2-groupby` (9 kiểm tra, chỉ đọc: 3 cách xem, tổng không đổi, drawer, xuất Excel, mobile); chi tiết ở skill `erp-e2e-playwright`.
 - Stories: drawer và tab dùng `withSeededQueries` (khóa cache phải khớp `debtGroupInitialQuery`, `debtHorizonInitialQuery`).
 
 ## 5. Việc để sau
-- Bộ chọn "Xem theo" (xe / khách / đối tượng) trên trang; API đã hỗ trợ `groupBy`.
-- Phải trả theo NCC thật.
+- Phải trả theo NCC thật: trên `erp_demo` phải trả xem theo Đối tượng chỉ ra 1 dòng `NCC_CHUA_XAC_DINH` (chưa gắn được nhà cung cấp).
 - Khi V2 thay V1: đổi URL chính sang `/garage-debts`, giữ slug cũ làm `LEGACY_SLUGS`, bỏ `adminOnly`.

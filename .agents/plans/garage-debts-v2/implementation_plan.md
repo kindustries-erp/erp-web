@@ -251,3 +251,10 @@ Tìm `debts-garage`, `garage-debts`, "công nợ garage": 41 item, tất cả Do
 - 4.1.6: `GarageDebtsListPage` và `OpexGarageListPage` bọc `V2PermissionGate` (`garage_debts` / `garage` READ). Thiếu quyền thì hiện 403, không gọi API. Test gate cho cả hai trang; vitest 5 file / 15 test PASS, tsc + eslint sạch; E2E debts 13/13, opex 10/10 (DB `erp_demo`, dữ liệu thử đã dọn).
 - 4.2.1: lộ trình tắt V1 (plan `cases-garage-v2-tab-cases`, mục 3) thêm dòng công nợ garage. AFFiNE: chưa có note công nợ garage (tìm "debts", "công nợ", "garage" chỉ ra 2 note KGara/Cashflow không liên quan), nên không cập nhật; repo là nguồn chi tiết.
 - Story KINDU-2858 Done. Tiếp theo: commit/push erp-web, CI, sync staging.
+
+## ⏸️ Session Checkpoint — Story 2 "Xem theo" (2026-12-04, KINDU-2902)
+- Chỉ web, API đã hỗ trợ `groupBy`. Task: 3.1.1 `DebtGroupBySelect` (core, KINDU-2903), 3.1.2 `useDebtGroupByParam` URL `?groupBy=` + đổi cách xem đóng drawer (KINDU-2904), 3.1.3 nút ở đầu trang (KINDU-2905), 4.1.1 QC (KINDU-2906), 4.2.1 tài liệu (KINDU-2907).
+- Kiểm chứng: vitest `src/v2/core/debts src/v2/modules/debts-garage` 28 file / 106 test PASS; `check:ci` exit 0; E2E `garage-debts-v2-groupby` 9/9 PASS (server khởi động lại, DB `erp_demo`, chỉ đọc).
+- Số đối chiếu trên `erp_demo` (Còn nợ): phải thu 739.366.690 theo cả xe/khách/đối tượng (45/39/39 dòng); phải trả 776.802.933 (74/62/1 dòng). Phải trả theo đối tượng ra 1 dòng `NCC_CHUA_XAC_DINH`: việc "phải trả theo NCC thật" còn mở.
+- Lần chạy E2E đầu fail G4: drawer che nút "Xem theo" (đúng thiết kế); script sửa thành Escape rồi đổi.
+- Tiếp theo: commit/push khi anh duyệt.

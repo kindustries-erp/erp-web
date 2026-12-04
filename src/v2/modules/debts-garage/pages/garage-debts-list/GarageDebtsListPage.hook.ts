@@ -1,9 +1,9 @@
 import * as React from "react";
 import {
-  DEFAULT_DEBT_GROUP_BY,
   DEFAULT_DEBT_LIST_SCOPE,
   buildDebtGroupColumns,
   debtGroupDisplayLabel,
+  useDebtGroupByParam,
   type DebtAgingHorizon,
   type DebtDirection,
   type DebtGroupBy,
@@ -25,10 +25,8 @@ export function useGarageDebtsListPage() {
   const showToast = useV2ToastStore((s) => s.showToast);
   const [activeTab, setActiveTab] =
     React.useState<GarageDebtsTabKey>("overview");
-  // Bộ chọn "Xem theo" làm ở đợt sau; mặc định theo xe cho cả hai chiều.
-  const [groupBy, setGroupBy] = React.useState<DebtGroupBy>(
-    DEFAULT_DEBT_GROUP_BY,
-  );
+  // "Xem theo" nằm trên URL (`?groupBy=`); mặc định theo xe cho cả hai chiều.
+  const { groupBy, setGroupBy: writeGroupBy } = useDebtGroupByParam();
   // Bảng mặc định chỉ hiện nhóm còn nợ; gạt "Tất cả" để xem cả nhóm đã trả hết.
   const [scope, setScope] = React.useState<DebtListScope>(
     DEFAULT_DEBT_LIST_SCOPE,
@@ -41,6 +39,16 @@ export function useGarageDebtsListPage() {
   const tableQueries = React.useRef<
     Partial<Record<DebtDirection, V2TableQuery>>
   >({});
+
+  /** Đổi cách gộp: đóng drawer đang mở (khóa nhóm cũ không còn đúng); bảng tự về trang 1 qua `resetKey`. */
+  const setGroupBy = React.useCallback(
+    (next: DebtGroupBy) => {
+      setSelectedGroup(null);
+      setHorizon(null);
+      writeGroupBy(next);
+    },
+    [writeGroupBy],
+  );
 
   const onListError = React.useCallback(
     (error: unknown) =>
