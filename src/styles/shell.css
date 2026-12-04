@@ -256,7 +256,7 @@
 .app-content {
   /* topbar(36px) top */
   padding-top: 36px;
-  padding-bottom: 12px !important;
+  padding-bottom: 0 !important;
   padding-left: 6px;
   padding-right: 6px;
 }
@@ -490,7 +490,7 @@
     margin: 0;
     /* topbar(36px) top */
     padding-top: 36px !important;
-    padding-bottom: 8px !important;
+    padding-bottom: 0 !important;
     padding-left: 4px;
     padding-right: 4px;
     border-radius: 0;

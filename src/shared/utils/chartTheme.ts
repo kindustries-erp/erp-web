@@ -14,6 +14,7 @@ export function useChartTheme() {
     appTheme === AppThemeEnum.MIDNIGHT ||
     appTheme === AppThemeEnum.SHELL_DARK ||
     appTheme === AppThemeEnum.CLASSIC_DARK ||
+    appTheme === AppThemeEnum.GOOGLE_DARK ||
     (appTheme === AppThemeEnum.SYSTEM && isSystemDarkMode());
 
   if (isDark) {

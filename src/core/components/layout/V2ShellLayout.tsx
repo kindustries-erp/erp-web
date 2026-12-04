@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { Bell, ChevronsUpDown } from "lucide-react";
-import { useAppStore } from "@/core/config/appStore";
+import { useAppStore, isTopNavTheme } from "@/core/config/appStore";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
 import {
   ErpCompanyProfileDrawer,
@@ -18,6 +18,8 @@ import {
   V2UniversalSearchModal,
   V2NotificationPopover,
   V2UserMenu,
+  V2PopoverSide,
+  V2PopoverAlign,
   V2Button,
   V2Text,
   triggerV2ContextMenu,
@@ -95,6 +97,8 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
     activeTabId,
     handleTabSelect,
     handleTabClose,
+    handleTabPinToggle,
+    handleTabOpenExternal,
     handleTabsReorder,
   } = useV2AdaptedTabs();
 
@@ -197,9 +201,13 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
     ];
   }, [currentPage, sections, t]);
 
+  const isTopNav = isTopNavTheme(appTheme);
+
   const userMenuNode = useCallback(
     ({ collapsed = false }: { collapsed?: boolean } = {}) => (
       <V2UserMenu
+        side={isTopNav ? V2PopoverSide.BOTTOM : V2PopoverSide.TOP}
+        align={isTopNav ? V2PopoverAlign.END : V2PopoverAlign.START}
         onOpenProfile={() => setUserProfileOpen(true)}
         onOpenSettings={() => setUserSettingsOpen(true)}
       >
@@ -234,7 +242,7 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
         </div>
       </V2UserMenu>
     ),
-    [av, displayName],
+    [av, displayName, isTopNav],
   );
 
   const notificationNode = (
@@ -252,7 +260,7 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
       >
         <Bell className="w-[18px] h-[18px] sm:w-4 sm:h-4 text-foreground/85 hover:text-foreground transition-colors" />
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full ring-2 ring-background" />
+          <span className="v2-notif-dot absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full ring-2 ring-background" />
         )}
       </V2Button>
     </V2NotificationPopover>
@@ -269,6 +277,8 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
         onSidebarItemContextMenu={handleSidebarItemContextMenu}
         onTabSelect={handleTabSelect}
         onTabClose={handleTabClose}
+        onTabPinToggle={handleTabPinToggle}
+        onTabOpenExternal={handleTabOpenExternal}
         onTabsReorder={handleTabsReorder}
         onTabContextMenu={handleTabContextMenu}
         breadcrumbs={breadcrumbs}
@@ -276,7 +286,6 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
         logoUrl={resolvedLogoUrl}
         branchName={branchName}
         tenantName={tenantName}
-        contentClassName="pb-1.5"
         collapsed={sidebarCollapsed}
         onToggleCollapse={toggleSidebar}
         userMenuNode={userMenuNode}

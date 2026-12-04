@@ -488,4 +488,118 @@ describe("V2AppLayout Switcher", () => {
     expect(leafEl.closest("div")).toHaveClass("min-w-0", "truncate");
     expect(leafEl.closest("div")).not.toHaveClass("hidden");
   });
+
+  it("desktop 1280px với google-light render V2TopNavBar và ẩn V2Sidebar", () => {
+    Object.defineProperty(window, "innerWidth", {
+      writable: true,
+      configurable: true,
+      value: 1280,
+    });
+    const sections = [
+      {
+        id: "sec-sales",
+        label: "Bán hàng",
+        items: [
+          {
+            id: "orders",
+            label: "Đơn bán hàng",
+            icon: Wrench,
+            href: "/orders",
+          },
+          {
+            id: "customers",
+            label: "Khách hàng",
+            icon: Wrench,
+            href: "/customers",
+          },
+        ],
+      },
+    ];
+    render(
+      <V2AppLayout
+        currentTheme="google-light"
+        sections={sections}
+        activeNavId="orders"
+        tabs={[{ id: "orders", label: "Đơn bán hàng" }]}
+        activeTabId="orders"
+      >
+        <div>Google Content</div>
+      </V2AppLayout>,
+    );
+
+    expect(screen.getByTestId("v2-top-nav-bar")).toBeInTheDocument();
+    expect(screen.queryByTestId("v2-sidebar")).not.toBeInTheDocument();
+
+    const desktopShell = screen.getByTestId("v2-app-layout-desktop");
+    expect(desktopShell.className).toContain("p-0");
+    expect(desktopShell.className).toContain("gap-0");
+
+    const rightPanel = screen.getByTestId("v2-right-panel");
+    expect(rightPanel.className).toContain("rounded-none");
+    expect(rightPanel.className).toContain("border-0");
+    const mainEl = rightPanel.querySelector("main")!;
+    expect(mainEl.className).not.toContain("pb-1.5");
+    const tabBar = screen.getByTestId("v2-tab-bar");
+    const statusBar = screen.getByTestId("v2-status-bar");
+    expect(
+      mainEl.compareDocumentPosition(tabBar) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      tabBar.compareDocumentPosition(statusBar) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId("top-nav-trigger-sec-sales"));
+    expect(screen.getByTestId("v2-top-nav-mega-menu")).toBeInTheDocument();
+  });
+
+  it("mobile 390px với google-dark hiển thị nút mở V2TopNavMobileDrawer đạt touch target", () => {
+    Object.defineProperty(window, "innerWidth", {
+      writable: true,
+      configurable: true,
+      value: 390,
+    });
+    const sections = [
+      {
+        id: "sec-sales",
+        label: "Bán hàng",
+        items: [
+          {
+            id: "orders",
+            label: "Đơn bán hàng",
+            icon: Wrench,
+            href: "/orders",
+          },
+          {
+            id: "customers",
+            label: "Khách hàng",
+            icon: Wrench,
+            href: "/customers",
+          },
+        ],
+      },
+    ];
+    render(
+      <V2AppLayout
+        currentTheme="google-dark"
+        sections={sections}
+        activeNavId="orders"
+      >
+        <div>Mobile Google Content</div>
+      </V2AppLayout>,
+    );
+
+    const trigger = screen.getByTestId("mobile-top-nav-trigger-btn");
+    expect(trigger).toBeInTheDocument();
+    expect(trigger.className).toContain("min-h-[44px]");
+    expect(trigger.className).toContain("min-w-[44px]");
+
+    const mobileMain = screen
+      .getByTestId("v2-app-layout-mobile")
+      .querySelector("main")!;
+    expect(mobileMain.className).toContain("pb-16");
+
+    fireEvent.click(trigger);
+    expect(screen.getByTestId("v2-top-nav-mobile-drawer")).toBeInTheDocument();
+  });
 });

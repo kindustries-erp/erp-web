@@ -1,0 +1,136 @@
+import * as React from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  hasCashflowDuplicates,
+  type CashflowDuplicateResult,
+} from "@/v2/core/cashflow-vouchers";
+import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
+import {
+  garageCashflowApi,
+  garageCashflowKeys,
+  useGarageCashflowAllocationsQuery,
+  useGarageCashflowDetailQuery,
+  useGarageCashflowMutations,
+} from "../../api";
+import { useGarageCashflowForm } from "./GarageCashflowDrawer.form.hook";
+import {
+  GarageCashflowDrawerMode as Mode,
+  GarageCashflowDrawerTab,
+  type GarageCashflowDrawerProps,
+} from "./GarageCashflowDrawer.type";
+
+/** Drawer phiếu: tải chi tiết + phân bổ, tab, form và lưu (tạo / sửa). */
+export function useGarageCashflowDrawer({
+  state,
+  onClose,
+}: GarageCashflowDrawerProps) {
+  const { t } = useV2Translation();
+  const showToast = useV2ToastStore((s) => s.showToast);
+  const mode = state?.mode ?? Mode.VIEW;
+  const id = state?.recordId ?? null;
+  const detail = useGarageCashflowDetailQuery(id);
+  const allocations = useGarageCashflowAllocationsQuery(id);
+  const record = id ? detail.data : undefined;
+  const caseCode = allocations.data?.find((a) => a.caseCode)?.caseCode ?? null;
+  const form = useGarageCashflowForm(record, mode === Mode.EDIT, caseCode);
+  const [tab, setTab] = React.useState(GarageCashflowDrawerTab.DETAIL);
+  const { create, update } = useGarageCashflowMutations();
+  const qc = useQueryClient();
+  const [duplicates, setDuplicates] =
+    React.useState<CashflowDuplicateResult | null>(null);
+  const [checking, setChecking] = React.useState(false);
+  const [submitError, setSubmitError] = React.useState<string | null>(null);
+
+  React.useEffect(() => setTab(GarageCashflowDrawerTab.DETAIL), [id, mode]);
+
+  const toast = (key: string, code?: string) =>
+    showToast({
+      title: t(`v2.garageCashflow.toast.${key}`, { code }),
+      variant: "success",
+    });
+
+  /** Lưu thật (sau kiểm lỗi, sau cảnh báo trùng). */
+  const persist = async () => {
+    try {
+      if (mode === Mode.EDIT && record) {
+        const saved = await update.mutateAsync({
+          id: record.id,
+          payload: form.updatePayload(),
+        });
+        toast("updated", saved.voucherCode);
+      } else {
+        const saved = await create.mutateAsync(form.createPayload());
+        toast("created", saved.voucherCode);
+      }
+      onClose();
+    } catch (error) {
+      setSubmitError(
+        extractV2ApiError(error, t("v2.garageCashflow.toast.saveError")),
+      );
+    }
+  };
+
+  /** Hỏi API có phiếu trùng không; lỗi kiểm tra thì bỏ qua cảnh báo, không chặn lưu. */
+  const findDuplicates = async () => {
+    const body = form.createPayload();
+    const query = {
+      amount: body.amount,
+      transDate: body.transDate,
+      licensePlate: body.licensePlate,
+      caseId: body.caseId,
+      excludeId: record?.id,
+    };
+    try {
+      return await qc.fetchQuery({
+        queryKey: [...garageCashflowKeys.all, "duplicate-check", query],
+        queryFn: () => garageCashflowApi.duplicateCheck(query),
+        staleTime: 0,
+      });
+    } catch {
+      return null;
+    }
+  };
+
+  const save = async () => {
+    if (!form.validate()) return;
+    setSubmitError(null);
+    setChecking(true);
+    const found = await findDuplicates();
+    setChecking(false);
+    if (found && hasCashflowDuplicates(found)) {
+      setDuplicates(found);
+      return;
+    }
+    await persist();
+  };
+
+  const saveAnyway = async () => {
+    await persist();
+    setDuplicates(null);
+  };
+
+  return {
+    t,
+    mode,
+    record,
+    caseCode,
+    tab,
+    setTab,
+    form,
+    save,
+    submitError,
+    allocations,
+    loading: !!id && detail.isLoading,
+    loadError: !!id && detail.isError,
+    saving: checking || create.isPending || update.isPending,
+    duplicates,
+    saveAnyway,
+    closeDuplicates: () => setDuplicates(null),
+  };
+}
+
+export type GarageCashflowDrawerController = ReturnType<
+  typeof useGarageCashflowDrawer
+>;

@@ -85,6 +85,8 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "garage-cases-v2",
   "garage-opex-v2",
   "garage-debts-v2",
+  "garage-cashflow-v2",
+  "vehicle-check-settings",
 ];
 
 const LEGACY_SLUGS: Record<string, PageKey> = {

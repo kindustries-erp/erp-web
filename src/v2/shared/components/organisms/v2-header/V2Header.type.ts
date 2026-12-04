@@ -18,4 +18,5 @@ export interface V2HeaderProps extends V2BaseProps<HTMLElement> {
   userMenuNode?: V2UserMenuRenderProp;
   notificationNode?: React.ReactNode;
   appearanceNode?: React.ReactNode;
+  mobileMenuNode?: React.ReactNode;
 }

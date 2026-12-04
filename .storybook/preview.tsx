@@ -30,6 +30,8 @@ const preview: Preview = {
           { value: "classic-dark", title: "Cổ điển tối (Dark Classic)" },
           { value: "orcaq", title: "OrcaQ" },
           { value: "midnight", title: "Midnight (Dark)" },
+          { value: "google-light", title: "Light Google" },
+          { value: "google-dark", title: "Dark Google" },
         ],
         showName: true,
       },
@@ -72,6 +74,8 @@ const preview: Preview = {
           classic: "classic",
           orcaq: "orcaq",
           midnight: "midnight",
+          "google-light": "google-light",
+          "google-dark": "google-dark",
         };
         const mappedAppTheme = appThemeMap[selectedTheme] || "shell";
         const store = useAppStore.getState();

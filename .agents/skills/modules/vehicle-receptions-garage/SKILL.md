@@ -1,0 +1,31 @@
+---
+name: vehicle-receptions-garage-web
+description: Module Frontend V2 Phiếu tiếp nhận và bàn giao xe Garage (vehicle-receptions-garage) trong erp-web, ghép lõi họ vehicle-receptions (`src/v2/core/vehicle-receptions/`). Tab "Tiếp nhận xe" trong `/garage-cases-v2`, drawer phiếu theo `?reception=<id|new>`, trang cấu hình `/vehicle-check-settings` (khối, hạng mục, góc chụp), checklist nhận/giao, chụp ảnh, in phiếu A4.
+---
+
+# Phiếu tiếp nhận và bàn giao xe Garage (V2)
+
+## 1. Ranh giới module và core
+
+- **Core** `src/v2/core/vehicle-receptions/` (barrel `@/v2/core/vehicle-receptions`, khóa i18n `v2.vehicleReceptions.*`):
+  - `domain/types`: `ReceptionStatus` (DRAFT → RECEIVED → DELIVERED, CANCELLED), `ReceptionStage` (RECEPTION, DELIVERY), `CheckResultType`, `CheckTemplateKind` (SECTION, ITEM, PHOTO_ANGLE), `VehicleBodyType`.
+  - `domain/rules`: `allowedActions(status)`, `canEditHeader`, `canChangeBodyType`, `canEditStage`, `findMissingPhotos` (góc bắt buộc và hạng mục NG cần ảnh), `templatesToSections`, `toChecklistDraft`, `isChecklistDirty`, `formatFuelLevel`, bố cục in.
+  - Molecules: `ReceptionStatusBadge`, `CheckResultToggle` (OK/NG…, màu token `success`/`destructive`/`warning`), `FuelLevelPicker` (E..F).
+  - Organisms: `ReceptionChecklist`, `ReceptionPhotoPanel` (`PhotoCaptureButton` dùng atom `V2CameraInput`), `ReceptionTable` (cột), `CheckTemplateSettings` + `CheckTemplateFormModal` (state ở `CheckTemplateFormModal.hook.ts`), `reception-print-sheet` (bản in A4, ngoại lệ M3e: được dùng thẻ HTML trần và màu in).
+- **Module** `src/v2/modules/vehicle-receptions-garage/` (khóa i18n `v2.receptionsGarage.*`):
+  - `api/`: `RECEPTIONS_BASE = /api/v2/vehicle-receptions-garage` (list, `column-options`, `:id`, `checks/:stage`, `receive`, `deliver`, `cancel` {reason}, DELETE, `photos` multipart, `photos/:photoId/content`) và `CHECK_TEMPLATES_BASE = /api/v2/vehicle-check-templates-garage`. Query/mutation bằng react-query.
+  - `pages/receptions-tab/useVehicleReceptionsTab`: trả `V2ModuleListTab`, ghép vào `GarageCasesPage` (trước tab Phiếu dịch vụ, chỉ khi có quyền READ). Ép kiểu `as unknown as V2ModuleTab<GarageCaseListItem>` vì `V2ModulePage` chỉ nhận một kiểu dòng.
+  - `pages/check-settings/VehicleCheckSettingsPage`: `V2ModulePage`, PageKey `vehicle-check-settings`, URL `/vehicle-check-settings`, `adminOnly` (GARAGE_V2_TEST_EMAILS), menu Thiết lập chung.
+  - `drawers/reception-drawer/`: `ReceptionDrawer` (`V2StandardDrawer`, LG). Phiếu mới hoặc nháp có quyền sửa mở **nhập một trang** (`ReceptionOnePage`: thông tin, kiểm tra lúc nhận, ảnh; chip cuộn tới phần). Phiếu đã nhận có tab "Kiểm tra lúc giao". Footer từ `ReceptionDrawer.footer.ts`; menu: In, Hủy phiếu, Xóa. Hộp xác nhận `ReceptionConfirmModals` (nhận xe khóa khi thiếu ảnh bắt buộc; hủy bắt buộc lý do).
+  - Xem/sửa thông tin: chế độ xem `ReceptionInfoView` (`V2DrawerRowList`), sửa `ReceptionInfoFields` (`V2FormField`). Khối "Thông tin phiếu" luôn chỉ đọc (`ReceptionGeneralSection`).
+  - Phiếu chưa lưu: `NewReceptionDraft.hook` giữ checklist và ảnh cục bộ; sau khi tạo thì lưu checklist rồi tải ảnh (helper `NewReceptionDraft.helper.ts`).
+
+## 2. Quyền
+
+- `V2ErpResource.GARAGE_VEHICLE_RECEPTIONS` (`garage_vehicle_receptions`): READ tab và drawer; CREATE nút "Thêm phiếu tiếp nhận"; UPDATE nhận/giao/hủy/sửa; DELETE xóa nháp.
+- `V2ErpResource.GARAGE_VEHICLE_CHECK_TEMPLATES` (`garage_vehicle_check_templates`): trang cấu hình.
+
+## 3. Kiểm thử
+
+- Unit: test cạnh file cho rule, hook (`ReceptionDrawer.hook`, `ReceptionActions.hook`, `ReceptionPhotos.hook`, `useReceptionOpenParam`, `CheckSettingsPanel.hook`, `useVehicleReceptionsTab`) và component drawer.
+- E2E: `bun run e2e:vehicle-receptions-garage` (tạo phiếu + ảnh góc bắt buộc, nhận xe, giao xe, hủy có lý do, xóa nháp). Xem skill `erp-e2e-playwright`.

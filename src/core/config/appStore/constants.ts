@@ -183,6 +183,10 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "nav.items.customFields",
     group: "settings",
   },
+  "vehicle-check-settings": {
+    labelKey: "nav.items.vehicleCheckSettings",
+    group: "settings",
+  },
   "bank-statement": {
     labelKey: "bankStatement.bankTitle",
     group: "accounting",
@@ -242,6 +246,10 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
   },
   "garage-debts-v2": {
     labelKey: "breadcrumb.garageDebts",
+    group: "garage",
+  },
+  "garage-cashflow-v2": {
+    labelKey: "breadcrumb.garageCashflow",
     group: "garage",
   },
   opex: {
@@ -390,6 +398,11 @@ export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
     ["breadcrumb.catalog"],
     ["nav.items.customFields"],
   ],
+  "vehicle-check-settings": [
+    ["breadcrumb.settings"],
+    ["breadcrumb.catalog"],
+    ["nav.items.vehicleCheckSettings"],
+  ],
   "garage-dashboard": [["breadcrumb.garage"], ["breadcrumb.garageDashboard"]],
   "garage-cases": [["breadcrumb.garage"], ["breadcrumb.garageCases"]],
   "garage-cases-v2": [["breadcrumb.garage"], ["breadcrumb.garageCases"]],
@@ -404,6 +417,7 @@ export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
   "garage-partners": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],
   "garage-debts": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],
   "garage-debts-v2": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],
+  "garage-cashflow-v2": [["breadcrumb.garage"], ["breadcrumb.garageCashflow"]],
 };
 
 export const DUPLICATABLE_PAGES = new Set<PageKey>([

@@ -8,6 +8,14 @@ export enum V2ThemeEnum {
   CLASSIC_LIGHT = "classic-light",
   CLASSIC_DARK = "classic-dark",
   MIDNIGHT = "midnight",
+  GOOGLE_LIGHT = "google-light",
+  GOOGLE_DARK = "google-dark",
+}
+
+export enum V2ThemeGroup {
+  SYSTEM = "system",
+  LIGHT = "light",
+  DARK = "dark",
 }
 
 export type V2Theme = V2ThemeEnum | `${V2ThemeEnum}`;
@@ -17,4 +25,5 @@ export interface V2ThemeOption {
   name: string;
   nameEn: string;
   isDark: boolean;
+  group: V2ThemeGroup;
 }

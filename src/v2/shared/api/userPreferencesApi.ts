@@ -9,6 +9,7 @@ export interface V2UiConfigsPayload {
   fontSize?: V2FontSizePresetType;
   loadingVariant?: V2LoadingVariantType;
   topProgressBarEnabled?: boolean;
+  showTabBar?: boolean;
   sidebarCollapsed?: boolean;
   themeColors?: V2ThemeColorsConfig;
   timezone?: string;
@@ -24,6 +25,7 @@ export interface V2UserPreferencesResponse {
     >
   > & {
     sidebarCollapsed?: boolean;
+    showTabBar?: boolean;
     themeColors?: V2ThemeColorsConfig;
     timezone?: string;
   };

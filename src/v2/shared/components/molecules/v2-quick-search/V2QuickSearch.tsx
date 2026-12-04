@@ -41,7 +41,7 @@ export const V2QuickSearch: React.FC<V2QuickSearchProps> = ({
       >
         {effectivePlaceholder}
       </V2Text>
-      <kbd className="hidden md:inline-flex items-center justify-center h-4 min-w-[20px] px-1 rounded-[4px] bg-muted dark:bg-white/[0.08] text-[9px] font-semibold text-muted-fg dark:text-zinc-300 border border-border/80 dark:border-white/[0.08]">
+      <kbd className="hidden md:inline-flex items-center justify-center h-4 min-w-[20px] px-1 rounded-[4px] bg-muted dark:bg-white/[0.08] text-[9px] font-semibold text-muted-fg dark:text-zinc-300 border border-[color:var(--item-border,var(--border))] dark:border-white/[0.08]">
         {effectiveShortcut}
       </kbd>
     </V2Button>

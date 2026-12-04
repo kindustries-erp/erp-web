@@ -1,0 +1,128 @@
+import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
+import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
+import {
+  TableSortState,
+  type V2FilterOption,
+  type V2FetchOptionsParams,
+  type V2TableQuery,
+} from "@/v2/shared/types/v2-table";
+import { toSummaryKeysParam } from "@/v2/shared/utils/toSummaryKeysParam";
+import { toFetchOptionsResult } from "@/v2/shared/utils/v2FetchOptionsAdapter";
+import type {
+  GarageCashflowAllocation,
+  GarageCashflowCreatePayload,
+  GarageCashflowDashboard,
+  GarageCashflowDuplicateQuery,
+  GarageCashflowDuplicateResult,
+  GarageCashflowListFilter,
+  GarageCashflowListResultDto,
+  GarageCashflowRow,
+  GarageCashflowUpdatePayload,
+} from "./dtos/garageCashflow.dto";
+
+export const GARAGE_CASHFLOW_BASE = "/api/v2/cashflow-vouchers-garage";
+const OPTIONS_PAGE_SIZE = 20;
+
+const json = (record: object) =>
+  Object.keys(record).length ? JSON.stringify(record) : undefined;
+
+/** Bộ lọc ngoài bảng → tham số API (bỏ khóa rỗng). */
+export const toGarageCashflowFilterParams = (
+  filter: GarageCashflowListFilter = {},
+) => ({
+  voucherType: filter.voucherType || undefined,
+  status: filter.status || undefined,
+  overdueBucket: filter.overdueBucket || undefined,
+  date_from: filter.dateFrom || undefined,
+  date_to: filter.dateTo || undefined,
+});
+
+/** Query bảng V2 + bộ lọc ngoài bảng → tham số list. Khóa cột của bảng trùng khóa API. */
+export const toGarageCashflowListParams = (
+  query: V2TableQuery,
+  filter: GarageCashflowListFilter = {},
+) => ({
+  page: query.page,
+  pageSize: query.pageSize,
+  search: query.search?.trim() || undefined,
+  sort:
+    query.sorts
+      .map(
+        (s) =>
+          `${s.direction === TableSortState.DESC ? "-" : ""}${s.columnKey}`,
+      )
+      .join(",") || undefined,
+  column_filters: json(query.columnFilters),
+  column_search: json(query.columnSearch),
+  column_operators: json(query.columnOperators),
+  date_ranges: json(query.dateRanges),
+  summary_keys: toSummaryKeysParam(query),
+  ...toGarageCashflowFilterParams(filter),
+});
+
+const url = (id: string, tail = "") => `${GARAGE_CASHFLOW_BASE}/${id}${tail}`;
+
+/** Phiếu thu chi garage V2: đọc, ghi, đổi trạng thái, hủy. API trả thẳng dữ liệu (không bọc `data`). */
+export const garageCashflowApi = {
+  list: async (query: V2TableQuery, filter: GarageCashflowListFilter) => {
+    const { data } = await v2HttpClient.get<GarageCashflowListResultDto>(
+      GARAGE_CASHFLOW_BASE,
+      { params: toGarageCashflowListParams(query, filter) },
+    );
+    return {
+      items: data.items ?? [],
+      total: data.pagination?.total ?? 0,
+      summaries: data.summaries,
+    };
+  },
+  options: async (params: V2FetchOptionsParams) => {
+    const { data } = await v2HttpClient.get<
+      V2PaginatedResponse<V2FilterOption>
+    >(`${GARAGE_CASHFLOW_BASE}/column-options`, {
+      params: {
+        column: params.columnKey,
+        search: params.search,
+        page: params.pageParam,
+        pageSize: OPTIONS_PAGE_SIZE,
+      },
+    });
+    return toFetchOptionsResult(data);
+  },
+  dashboard: async (dateFrom?: string, dateTo?: string) =>
+    (
+      await v2HttpClient.get<GarageCashflowDashboard>(
+        `${GARAGE_CASHFLOW_BASE}/dashboard`,
+        {
+          params: {
+            date_from: dateFrom || undefined,
+            date_to: dateTo || undefined,
+          },
+        },
+      )
+    ).data,
+  get: async (id: string) =>
+    (await v2HttpClient.get<GarageCashflowRow>(url(id))).data,
+  allocations: async (id: string) =>
+    (
+      await v2HttpClient.get<GarageCashflowAllocation[]>(
+        url(id, "/allocations"),
+      )
+    ).data,
+  duplicateCheck: async (q: GarageCashflowDuplicateQuery) =>
+    (
+      await v2HttpClient.get<GarageCashflowDuplicateResult>(
+        `${GARAGE_CASHFLOW_BASE}/duplicate-check`,
+        { params: q },
+      )
+    ).data,
+  create: async (payload: GarageCashflowCreatePayload) =>
+    (await v2HttpClient.post<GarageCashflowRow>(GARAGE_CASHFLOW_BASE, payload))
+      .data,
+  update: async (id: string, payload: GarageCashflowUpdatePayload) =>
+    (await v2HttpClient.patch<GarageCashflowRow>(url(id), payload)).data,
+  changeStatus: async (id: string, status: "APPROVED" | "PAID") =>
+    (await v2HttpClient.post<GarageCashflowRow>(url(id, "/status"), { status }))
+      .data,
+  cancel: async (id: string) =>
+    (await v2HttpClient.post<GarageCashflowRow>(url(id, "/cancel"))).data,
+};

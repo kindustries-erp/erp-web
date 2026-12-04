@@ -56,6 +56,8 @@ export enum ErpResource {
   GARAGE_STOCK_LEDGER = "garage_stock_ledger",
   GARAGE_PROCUREMENT_ORDERS = "garage_procurement_orders",
   GARAGE_PROCUREMENT_REQUESTS = "garage_procurement_requests",
+  GARAGE_VEHICLE_RECEPTIONS = "garage_vehicle_receptions",
+  GARAGE_VEHICLE_CHECK_TEMPLATES = "garage_vehicle_check_templates",
   ACCOUNTING_CONFIGS = "accounting_configs",
   INVOICES = "invoices",
   INVOICE_DEBTS = "invoice_debts",
@@ -286,6 +288,16 @@ export const RBAC_COLLECTIONS: CollectionDef[] = [
     label: "Đơn mua hàng Garage",
     group: "Garage & Xưởng dịch vụ",
   },
+  {
+    collection: "garage_vehicle_receptions",
+    label: "Phiếu tiếp nhận và bàn giao xe",
+    group: "Garage & Xưởng dịch vụ",
+  },
+  {
+    collection: "garage_vehicle_check_templates",
+    label: "Cấu hình phiếu tiếp nhận xe",
+    group: "Garage & Xưởng dịch vụ",
+  },
 ];
 
 export const CRUD_ACTIONS: { action: CrudAction; label: string }[] = [
@@ -357,6 +369,8 @@ export const PERMISSION_RESOURCE_GROUPS: PermissionResourceGroup[] = [
       ErpResource.GARAGE_GOODS_RECEIPTS,
       ErpResource.GARAGE_PROCUREMENT_REQUESTS,
       ErpResource.GARAGE_PROCUREMENT_ORDERS,
+      ErpResource.GARAGE_VEHICLE_RECEPTIONS,
+      ErpResource.GARAGE_VEHICLE_CHECK_TEMPLATES,
     ],
   },
   {

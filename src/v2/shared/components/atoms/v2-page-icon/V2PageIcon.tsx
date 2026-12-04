@@ -7,7 +7,7 @@ export const V2PageIcon = React.forwardRef<HTMLSpanElement, V2PageIconProps>(
     <span
       ref={ref}
       className={cn(
-        "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary",
+        "v2-page-icon flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary [&>svg]:!h-5 [&>svg]:!w-5 sm:[&>svg]:!h-6 sm:[&>svg]:!w-6",
         className,
       )}
       {...props}

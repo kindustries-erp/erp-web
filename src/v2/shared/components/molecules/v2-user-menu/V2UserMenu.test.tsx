@@ -1,6 +1,10 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { V2UserMenu } from "./V2UserMenu";
+import { V2PopoverAlign, V2PopoverSide } from "./V2UserMenu.type";
+import { THEMES, THEME_SECTIONS } from "./V2UserMenu.themes";
+import { V2UserMenuDesktopSubPanel } from "./V2UserMenu.theme-lang";
+import { V2ThemeGroup } from "@/v2/shared/theme";
 
 (
   globalThis as unknown as { __APP_BUILD_VERSION__: string }
@@ -63,6 +67,30 @@ describe("V2UserMenu Molecule", () => {
     fireEvent.click(trigger);
     fireEvent.click(screen.getByTestId("v2-user-menu-profile-trigger"));
     expect(handleProfile).toHaveBeenCalledTimes(1);
+  });
+
+  it("supports V2PopoverSide/V2PopoverAlign enums and groups Light/Dark themes with Midnight last", () => {
+    expect(THEME_SECTIONS.map((s) => s.group)).toEqual([
+      V2ThemeGroup.SYSTEM,
+      V2ThemeGroup.LIGHT,
+      V2ThemeGroup.DARK,
+    ]);
+    expect(THEMES[THEMES.length - 1].value).toBe("midnight");
+
+    render(
+      <V2UserMenu side={V2PopoverSide.BOTTOM} align={V2PopoverAlign.END}>
+        <button type="button">Enum User Trigger</button>
+      </V2UserMenu>,
+    );
+    expect(
+      screen.getByRole("button", { name: "Enum User Trigger" }),
+    ).toBeInTheDocument();
+
+    const { container } = render(
+      <V2UserMenuDesktopSubPanel subMenu="appearance" />,
+    );
+    expect(container.innerHTML).toContain("h-px w-full");
+    expect(container.innerHTML).not.toContain("h-4 w-px");
   });
 
   it("opens mobile bottom sheet, hides profile menu item, and opens profile/settings when clicked", async () => {

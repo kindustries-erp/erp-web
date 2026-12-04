@@ -1,0 +1,234 @@
+/* ══════════════════════════════════════════
+   Google Antigravity Theme Variables (Light & Dark)
+   ══════════════════════════════════════════ */
+
+/* ── 1. Light Google ── */
+.theme-google-light {
+  --background: #f8f9fa;
+  --surface: #ffffff;
+  --surface-hover: #f1f3f4;
+  --border: rgba(0, 0, 0, 0.09);
+  --border-light: #f1f3f4;
+  --item-border: rgba(0, 0, 0, 0.06);
+  --item-border-subtle: rgba(0, 0, 0, 0.04);
+  --item-border-unread: color-mix(in srgb, var(--primary) 28%, var(--border));
+  --item-bg-unread: color-mix(in srgb, var(--primary) 5%, var(--surface));
+  --item-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 1px rgba(0, 0, 0, 0.02);
+  --item-shadow-hover: 0 3px 8px rgba(0, 0, 0, 0.08);
+  --foreground: #1f1f1f;
+  --muted: #f1f3f4;
+  --muted-fg: #5f6368;
+  --faint: #80868b;
+  --primary: #1f1f1f;
+  --primary-fg: #ffffff;
+  --primary-accent: #3c4043;
+
+  --up-bg: #f0fdf4;
+  --up-fg: #16a34a;
+  --down-bg: #fff7ed;
+  --down-fg: #c2410c;
+  --warn-bg: #fffbeb;
+  --warn-fg: #b45309;
+  --approve-bg: #f0fdf4;
+  --approve-fg: #16a34a;
+  --destructive: #ef4444;
+  --destructive-fg: #ffffff;
+
+  --card-shadow:
+    0 8px 32px rgba(15, 23, 42, 0.08), 0 2px 10px rgba(15, 23, 42, 0.04);
+  --panel-shadow:
+    0 8px 24px -6px rgba(15, 23, 42, 0.1), 0 2px 8px -2px rgba(15, 23, 42, 0.05);
+
+  --glass-chrome: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(0, 0, 0, 0.08);
+  --glass-blur: 10px;
+  --drawer-blur: 0px;
+  --drawer-section-blur: 0px;
+
+  --popup-bg: rgba(255, 255, 255, 0.98);
+  --popup-bg-hover: #f1f3f4;
+  --popup-border: rgba(0, 0, 0, 0.09);
+  --popup-shadow:
+    0 20px 48px -12px rgba(15, 23, 42, 0.16), 0 4px 16px rgba(15, 23, 42, 0.06);
+
+  --modal-bg: #ffffff;
+  --tooltip-bg: #1f1f1f;
+
+  --table-header-bg: rgba(248, 249, 250, 0.85);
+  --table-footer-bg: rgba(248, 249, 250, 0.9);
+  --table-glass-header-bg: rgba(248, 249, 250, 0.85);
+  --table-glass-footer-bg: rgba(248, 249, 250, 0.9);
+  --table-glass-blur: 16px;
+  --table-glass-saturate: 180%;
+
+  --kanban-lane-bg: rgba(241, 243, 244, 0.7);
+  --kanban-lane-border: var(--border);
+  --kanban-card-bg: var(--surface);
+  --kanban-card-border: var(--item-border);
+  --kanban-card-drag-bg: #ffffff;
+  --kanban-card-drag-border: rgba(0, 0, 0, 0.12);
+  --kanban-card-drag-shadow:
+    0 20px 40px -10px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  --kanban-lane-over-bg: var(--approve-bg);
+  --kanban-lane-over-border: var(--approve-fg);
+  --kanban-lane-over-ring: rgba(16, 185, 129, 0.25);
+  --kanban-placeholder-border: var(--border);
+  --kanban-placeholder-bg: rgba(0, 0, 0, 0.03);
+
+  --drawer-overlay-bg: rgba(15, 23, 42, 0.04);
+  --drawer-bg: #ffffff;
+  --drawer-border: rgba(0, 0, 0, 0.08);
+  --drawer-header-bg: #f8f9fa;
+  --drawer-header-scrolled-bg: #f8f9fa;
+  --drawer-footer-bg: #f8f9fa;
+  --drawer-footer-scrolled-bg: #f8f9fa;
+  --drawer-section-bg: #ffffff;
+
+  --app-shell-bg: #f0f1f4;
+  --app-shell-border: transparent;
+  --sidebar-bg: #ffffff;
+  --sidebar-border: var(--border);
+  --sidebar-hover-bg: #f1f3f4;
+  --sidebar-hover-fg: #1f1f1f;
+  --sidebar-active-bg: rgba(31, 31, 31, 0.08);
+  --sidebar-active-fg: #1f1f1f;
+  --main-panel-bg: #f8f9fa;
+  --main-panel-border: rgba(0, 0, 0, 0.08);
+
+  --status-bar-bg: rgba(255, 255, 255, 0.92);
+  --status-bar-border: rgba(0, 0, 0, 0.08);
+  --status-bar-fg: #1f1f1f;
+  --status-bar-muted: #5f6368;
+
+  --tab-pill-active-bg: #1f1f1f;
+  --tab-pill-active-fg: #ffffff;
+  --tab-pill-active-border: transparent;
+  --tab-pill-active-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  --tab-pill-inactive-fg: #5f6368;
+  --tab-pill-hover-bg: rgba(0, 0, 0, 0.05);
+  --tab-pill-hover-fg: #1f1f1f;
+}
+
+/* ── 2. Dark Google ── */
+.theme-google-dark,
+.theme-google-dark.dark {
+  --background: #131314;
+  --surface: #1e1f20;
+  --surface-hover: #282a2c;
+  --border: rgba(255, 255, 255, 0.1);
+  --border-light: rgba(255, 255, 255, 0.05);
+  --table-border: rgba(255, 255, 255, 0.06);
+  --item-border: rgba(255, 255, 255, 0.07);
+  --item-border-subtle: rgba(255, 255, 255, 0.04);
+  --item-border-unread: rgba(255, 255, 255, 0.25);
+  --item-bg-unread: rgba(255, 255, 255, 0.06);
+  --item-shadow:
+    0 2px 6px -1px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --item-shadow-hover: 0 4px 14px -2px rgba(0, 0, 0, 0.7);
+  --foreground: #e3e3e3;
+  --muted: #1e1f20;
+  --muted-fg: #9aa0a6;
+  --faint: #747775;
+  --primary: #e3e3e3;
+  --primary-fg: #131314;
+  --primary-accent: #f1f3f4;
+
+  --scrollbar-thumb: #3c4043;
+  --scrollbar-thumb-hover: #5f6368;
+
+  --up-bg: rgba(16, 185, 129, 0.12);
+  --up-fg: #34d399;
+  --down-bg: rgba(244, 63, 94, 0.14);
+  --down-fg: #fb7185;
+  --warn-bg: rgba(251, 191, 36, 0.14);
+  --warn-fg: #fbbf24;
+  --approve-bg: rgba(16, 185, 129, 0.12);
+  --approve-fg: #34d399;
+  --destructive: #ef4444;
+  --destructive-fg: #ffffff;
+
+  --card-shadow:
+    0 10px 30px -4px rgba(0, 0, 0, 0.55), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+  --card-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  --panel-shadow:
+    0 16px 40px -8px rgba(0, 0, 0, 0.7), 0 4px 16px rgba(0, 0, 0, 0.45);
+
+  --glass-chrome: rgba(30, 31, 32, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-blur: 10px;
+  --drawer-blur: 0px;
+  --drawer-section-blur: 0px;
+
+  --kanban-lane-bg: rgba(19, 19, 20, 0.65);
+  --kanban-lane-border: rgba(255, 255, 255, 0.08);
+  --kanban-card-bg: #1e1f20;
+  --kanban-card-border: rgba(255, 255, 255, 0.07);
+  --kanban-card-drag-bg: #282a2c;
+  --kanban-card-drag-border: rgba(255, 255, 255, 0.18);
+  --kanban-card-drag-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+  --kanban-lane-over-bg: rgba(16, 185, 129, 0.12);
+  --kanban-lane-over-border: #34d399;
+  --kanban-lane-over-ring: rgba(52, 211, 153, 0.25);
+  --kanban-placeholder-border: rgba(255, 255, 255, 0.12);
+  --kanban-placeholder-bg: rgba(255, 255, 255, 0.02);
+
+  --popup-bg: rgba(30, 31, 32, 0.98);
+  --popup-bg-hover: rgba(255, 255, 255, 0.08);
+  --popup-border: rgba(255, 255, 255, 0.1);
+  --popup-shadow:
+    0 24px 48px -8px rgba(0, 0, 0, 0.8), 0 8px 24px -4px rgba(0, 0, 0, 0.5);
+  --modal-bg: #1e1f20;
+  --tooltip-bg: #282a2c;
+
+  --table-header-bg: rgba(30, 31, 32, 0.92);
+  --table-footer-bg: rgba(30, 31, 32, 0.95);
+  --table-glass-header-bg: rgba(30, 31, 32, 0.92);
+  --table-glass-footer-bg: rgba(30, 31, 32, 0.95);
+  --table-glass-blur: 16px;
+  --table-glass-saturate: 180%;
+
+  --drawer-overlay-bg: rgba(0, 0, 0, 0.65);
+  --drawer-bg: #1b1c1d;
+  --drawer-shadow:
+    0 0 40px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --drawer-border: rgba(255, 255, 255, 0.09);
+  --drawer-header-bg: #1e1f20;
+  --drawer-header-scrolled-bg: #1e1f20;
+  --drawer-footer-bg: #1e1f20;
+  --drawer-footer-scrolled-bg: #1e1f20;
+  --drawer-section-bg: #232426;
+
+  --app-shell-bg: #0e0f12;
+  --app-shell-border: transparent;
+  --sidebar-bg: #1e1f20;
+  --sidebar-border: rgba(255, 255, 255, 0.09);
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.08);
+  --sidebar-hover-fg: #ffffff;
+  --sidebar-active-bg: rgba(255, 255, 255, 0.14);
+  --sidebar-active-fg: #ffffff;
+  --main-panel-bg: #131314;
+  --main-panel-border: rgba(255, 255, 255, 0.08);
+
+  --status-bar-bg: rgba(30, 31, 32, 0.92);
+  --status-bar-border: rgba(255, 255, 255, 0.08);
+  --status-bar-fg: #e3e3e3;
+  --status-bar-muted: #9aa0a6;
+
+  --tab-pill-active-bg: rgba(255, 255, 255, 0.14);
+  --tab-pill-active-fg: #ffffff;
+  --tab-pill-active-border: rgba(255, 255, 255, 0.2);
+  --tab-pill-active-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --tab-pill-inactive-fg: #9aa0a6;
+  --tab-pill-hover-bg: rgba(255, 255, 255, 0.06);
+  --tab-pill-hover-fg: #ffffff;
+}
+
+@media (min-width: 640px) {
+  .theme-google .app-content {
+    transform: translateX(-4px);
+  }
+
+  .theme-google .v2-page-header-main {
+    transform: translateX(-6px);
+  }
+}

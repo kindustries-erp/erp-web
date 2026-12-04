@@ -18,15 +18,19 @@ import {
 } from "@/v2/shared/components/atoms/v2-icon";
 import { V2UserMenuProfileHeader } from "./V2UserMenu.header";
 import { THEMES, V2UserMenuDesktopSubPanel } from "./V2UserMenu.theme-lang";
-import type { V2UserMenuProps } from "./V2UserMenu.type";
+import {
+  V2PopoverAlign,
+  V2PopoverSide,
+  type V2UserMenuProps,
+} from "./V2UserMenu.type";
 
 export const V2UserMenuDesktop: React.FC<V2UserMenuProps> = ({
   children,
   onOpenProfile,
   onOpenSettings,
   onOpenChangelog,
-  side = "top",
-  align = "start",
+  side = V2PopoverSide.TOP,
+  align = V2PopoverAlign.START,
 }) => {
   const { appTheme, locale } = useAppStore();
   const { logoutAction, employee } = useAuthStore();

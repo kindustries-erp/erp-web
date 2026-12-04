@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { ClipboardList, Calculator, Warehouse, Wrench } from "lucide-react";
 import { useAppStore, STATIC_TABS } from "@/core/config/appStore";
 import type { PageKey } from "@/shared/types";
+import { pageToUrl } from "@/shared/utils/pageUrl";
 import { useT } from "@/core/i18n";
 import {
   type V2TabEntry,
@@ -57,6 +58,7 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "garage-opex": ReceiptText,
   "garage-opex-v2": ReceiptText,
   "garage-debts-v2": Users,
+  "garage-cashflow-v2": Wallet,
   "garage-cashflow": Wallet,
   "garage-customers": Users,
   "garage-partners": Users,
@@ -80,6 +82,7 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "settings-cash-fund": Banknote,
   "sys-tags": Settings,
   "custom-fields": Sliders,
+  "vehicle-check-settings": ClipboardList,
   "customers-v2": Users,
   "suppliers-v2": Building2,
   "invoices-v2": ReceiptText,
@@ -92,10 +95,18 @@ export function useV2AdaptedTabs(): {
   activeTabId: string;
   handleTabSelect: (instanceId: string) => void;
   handleTabClose: (instanceId: string) => void;
+  handleTabPinToggle: (instanceId: string) => void;
+  handleTabOpenExternal: (instanceId: string) => void;
   handleTabsReorder: (newTabs: V2TabItemData[]) => void;
 } {
-  const { openTabs, currentInstanceId, navigate, closeTab, setTabOrder } =
-    useAppStore();
+  const {
+    openTabs,
+    currentInstanceId,
+    navigate,
+    closeTab,
+    togglePinTab,
+    setTabOrder,
+  } = useAppStore();
   const t = useT();
 
   const tabLabel = (key: PageKey): string => {
@@ -145,6 +156,8 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.garageDebts", "Công nợ garage");
       case "garage-debts-v2":
         return t("nav.items.garageDebtsV2", "Công nợ garage (v2)");
+      case "garage-cashflow-v2":
+        return t("nav.items.garageCashflowV2", "Thu chi garage (v2)");
       case "garage-opex":
         return t("nav.items.garageOpex", "Chi phí vận hành Garage");
       case "garage-opex-v2":
@@ -188,6 +201,8 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.sysTags", "Tags");
       case "custom-fields":
         return t("nav.items.customFields", "Trường tùy chỉnh");
+      case "vehicle-check-settings":
+        return t("nav.items.vehicleCheckSettings", "Cấu hình tiếp nhận xe");
       case "customers-v2":
         return t("nav.items.customersV2", "Khách hàng (v2)");
       case "suppliers-v2":
@@ -232,6 +247,17 @@ export function useV2AdaptedTabs(): {
     closeTab(instanceId);
   };
 
+  const handleTabPinToggle = (instanceId: string) => {
+    togglePinTab(instanceId);
+  };
+
+  const handleTabOpenExternal = (instanceId: string) => {
+    const target = openTabs.find((t) => t.instanceId === instanceId);
+    if (target) {
+      window.open(pageToUrl(target.pageKey), "_blank");
+    }
+  };
+
   const handleTabsReorder = (newTabs: V2TabItemData[]) => {
     setTabOrder(newTabs.map((t) => (t.id ?? t.key) || "").filter(Boolean));
   };
@@ -241,6 +267,8 @@ export function useV2AdaptedTabs(): {
     activeTabId: currentInstanceId,
     handleTabSelect,
     handleTabClose,
+    handleTabPinToggle,
+    handleTabOpenExternal,
     handleTabsReorder,
   };
 }

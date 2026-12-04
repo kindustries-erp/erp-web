@@ -218,12 +218,19 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     canReadInventoryItems ||
     canReadInventoryVouchers;
 
+  const canReadCheckTemplates =
+    useHasPermission(
+      ErpResource.GARAGE_VEHICLE_CHECK_TEMPLATES,
+      ErpAction.READ,
+    ) && isAdminEmail;
+
   const showSettingsAccess = canReadAdminUsers || canReadActivityLogs;
   const showSettingsGeneral =
     canReadAdminUsers ||
     canReadSysTags ||
     canReadBankStatements ||
-    canReadCashStatements;
+    canReadCashStatements ||
+    canReadCheckTemplates;
   const showSettings =
     showSettingsAccess ||
     showSettingsGeneral ||
@@ -460,6 +467,14 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           label: t("nav.items.garageCashflow", "Thu chi garage"),
           icon: Wallet,
           href: "/garage-cashflow",
+        });
+      }
+      if (canReadGarageCashflow && isAdminEmail) {
+        items.push({
+          id: "garage-cashflow-v2",
+          label: t("nav.items.garageCashflowV2", "Thu chi garage (v2)"),
+          icon: Wallet,
+          href: "/garage-cashflow-v2",
         });
       }
       if (canReadGarageDebts) {
@@ -758,6 +773,14 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           label: t("nav.items.customFields", "Trường tùy chỉnh"),
           icon: Sliders,
           href: "/custom-fields",
+        });
+      }
+      if (canReadCheckTemplates) {
+        catalogChildren.push({
+          id: "vehicle-check-settings",
+          label: t("nav.items.vehicleCheckSettings", "Cấu hình tiếp nhận xe"),
+          icon: ClipboardList,
+          href: "/vehicle-check-settings",
         });
       }
       if (catalogChildren.length > 0) {

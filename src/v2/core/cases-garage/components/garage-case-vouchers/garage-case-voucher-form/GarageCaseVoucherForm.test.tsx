@@ -106,4 +106,33 @@ describe("GarageCaseVoucherForm", () => {
       expect(radio).toBeDisabled();
     }
   });
+
+  it("chế độ sửa khóa Thu/Chi; ngoài phiếu DV hiện biển số và ô chọn phiếu", () => {
+    const onChange = vi.fn();
+    render(
+      <GarageCaseVoucherForm
+        context={context}
+        draft={{ ...draft, paymentContent: "Nội dung cũ V1" }}
+        onChange={onChange}
+        lockType
+        showLicensePlate
+        caseSlot={<div data-testid="case-slot" />}
+      />,
+    );
+    expect(screen.getByTestId("case-slot")).toBeInTheDocument();
+    expect(
+      screen.getByText("Không đổi được loại phiếu sau khi tạo"),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: /^Chi/ }));
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.change(
+      screen.getByPlaceholderText("Biển số xe (không bắt buộc)"),
+      {
+        target: { value: "51A-999" },
+      },
+    );
+    expect(onChange.mock.lastCall?.[0]).toMatchObject({
+      licensePlate: "51A-999",
+    });
+  });
 });

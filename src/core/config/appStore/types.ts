@@ -8,7 +8,9 @@ export type AppTheme =
   | "classic"
   | "classic-light"
   | "classic-dark"
-  | "midnight";
+  | "midnight"
+  | "google-light"
+  | "google-dark";
 
 export enum AppThemeEnum {
   SYSTEM = "system",
@@ -19,6 +21,8 @@ export enum AppThemeEnum {
   SHELL_LIGHT = "shell-light",
   SHELL_DARK = "shell-dark",
   MIDNIGHT = "midnight",
+  GOOGLE_LIGHT = "google-light",
+  GOOGLE_DARK = "google-dark",
 }
 
 export interface AppState {
