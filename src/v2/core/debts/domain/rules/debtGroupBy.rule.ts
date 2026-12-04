@@ -20,6 +20,51 @@ export const parseDebtGroupBy = (value: unknown): DebtGroupBy =>
 export const isUnassignedDebtGroupKey = (groupKey: string): boolean =>
   /(^|\|)case:/.test(groupKey);
 
+/** Mã giữ chỗ của API (vật tư kho, đối tác chưa xác định): web dịch sang chữ đọc được. */
+export const DEBT_PLACEHOLDER_PARTY_CODES = [
+  "VAT_TU_KHO",
+  "NCC_CHUA_XAC_DINH",
+  "MG_CHUA_XAC_DINH",
+  "GDV_CHUA_XAC_DINH",
+  "BH_CHUA_XAC_DINH",
+] as const;
+export type DebtPlaceholderPartyCode =
+  (typeof DEBT_PLACEHOLDER_PARTY_CODES)[number];
+
+/** Mã giữ chỗ trong khóa nhóm theo đối tượng (`<loại>|<mã>[|name:...]`); không phải thì null. */
+export function debtPlaceholderPartyCode(
+  groupBy: DebtGroupBy,
+  groupKey: string,
+): DebtPlaceholderPartyCode | null {
+  if (groupBy !== "party") return null;
+  const code = groupKey.split("|")[1] ?? "";
+  return (DEBT_PLACEHOLDER_PARTY_CODES as readonly string[]).includes(code)
+    ? (code as DebtPlaceholderPartyCode)
+    : null;
+}
+
+type Translate = (key: string, fallback?: string) => string;
+
+/**
+ * Tên hiển thị của nhóm: mã giữ chỗ dịch theo ngôn ngữ; nhóm không gắn được (khóa `case:`) hiện
+ * "Không biển số" (theo xe) hoặc "Chưa gắn"; còn lại là tên API trả.
+ */
+export function debtGroupLabel(
+  t: Translate,
+  row: { groupBy: DebtGroupBy; groupKey: string; groupLabel: string },
+): string {
+  const placeholder = debtPlaceholderPartyCode(row.groupBy, row.groupKey);
+  if (placeholder) {
+    return t(`v2.debts.placeholderParty.${placeholder}`, row.groupLabel);
+  }
+  if (row.groupLabel && !isUnassignedDebtGroupKey(row.groupKey)) {
+    return row.groupLabel;
+  }
+  return row.groupBy === "vehicle"
+    ? t("v2.debts.noPlate", "Không biển số")
+    : row.groupLabel || t("v2.debts.unassigned", "Chưa gắn");
+}
+
 const PARTIES: Record<DebtDirection, readonly DebtPartyType[]> = {
   RECEIVABLE: ["CUSTOMER", "INSURER"],
   PAYABLE: ["SUPPLIER", "COMMISSION_BROKER"],

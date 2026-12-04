@@ -5,7 +5,7 @@ import { V2Panel } from "@/v2/shared/components/molecules/v2-panel";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
-import { isUnassignedDebtGroupKey } from "../../../domain/rules/debtGroupBy.rule";
+import { debtGroupLabel } from "../../../domain/rules/debtGroupBy.rule";
 import type { DebtGroupBreakdownRow } from "../../../domain/types/debtGroup.types";
 import { DebtAgingBadge } from "../debt-aging-badge";
 
@@ -25,12 +25,7 @@ export const DebtBreakdownList: React.FC<DebtBreakdownListProps> = ({
 }) => {
   const { t } = useV2Translation();
   const items = rows ?? [];
-  const name = (row: DebtGroupBreakdownRow) =>
-    row.groupLabel && !isUnassignedDebtGroupKey(row.groupKey)
-      ? row.groupLabel
-      : row.groupBy === "vehicle"
-        ? t("v2.debts.noPlate")
-        : t("v2.debts.unassigned");
+  const name = (row: DebtGroupBreakdownRow) => debtGroupLabel(t, row);
 
   return (
     <div data-testid="debt-breakdown-list" className={cn("min-w-0", className)}>

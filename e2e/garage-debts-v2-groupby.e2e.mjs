@@ -5,6 +5,7 @@
 //     tổng còn nợ (summaries.balanceAmount) không đổi theo cách gộp.
 // G4. Theo khách hàng: bấm dòng đầu mở drawer, chi tiết gọi groupBy=customer; đóng drawer rồi đổi sang Đối tượng.
 // G5. Xuất Excel theo khách hàng: body gửi groupBy=customer.
+// G7. Phải trả xem theo Đối tượng: có dòng "Vật tư kho" và NCC gia công đứng tên KGara (plan Story 3).
 // G6. Mobile 390x844: nút cao ≥ 44px, chọn Đối tượng qua bottom sheet, không tràn ngang.
 // Chỉ đọc dữ liệu (không tạo phiếu). Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin).
 // Chạy: bun run e2e:garage-debts-v2-groupby
@@ -252,6 +253,33 @@ try {
       `status=${res.status()} body=${JSON.stringify(sent)}`,
     );
     await page.keyboard.press("Escape");
+  });
+
+  await step("G7 phải trả theo đối tượng: Vật tư kho + NCC", page, async () => {
+    await openPage(page, "?groupBy=party");
+    const listed = response(
+      page,
+      "/suppliers",
+      (q) => q.get("groupBy") === "party" && q.get("page") === "1",
+    );
+    await selectTab(page, "Phải trả");
+    const data = await body(await listed);
+    const keys = (data?.items ?? []).map((r) => r.groupKey);
+    await page.locator("tbody tr").first().waitFor();
+    const table = await page.locator("tbody").innerText();
+    await shot(page, "G7-suppliers-party");
+    check(
+      "G7 bảng có dòng Vật tư kho, không hiện mã giữ chỗ",
+      keys.includes("SUPPLIER|VAT_TU_KHO")
+        ? table.includes("Vật tư kho") &&
+            !/VAT_TU_KHO|_CHUA_XAC_DINH/.test(table)
+        : !/VAT_TU_KHO|_CHUA_XAC_DINH/.test(table),
+      `nhóm=${keys.length} có VAT_TU_KHO=${keys.includes("SUPPLIER|VAT_TU_KHO")}`,
+    );
+    const ncc = keys.filter(
+      (k) => k.startsWith("SUPPLIER|") && !/VAT_TU_KHO|_CHUA_XAC_DINH/.test(k),
+    );
+    check("G7 có NCC gia công tách riêng", ncc.length > 0, `${ncc.length} NCC`);
   });
 
   const mobile = await browser.newContext({

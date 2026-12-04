@@ -258,3 +258,39 @@ Tìm `debts-garage`, `garage-debts`, "công nợ garage": 41 item, tất cả Do
 - Số đối chiếu trên `erp_demo` (Còn nợ): phải thu 739.366.690 theo cả xe/khách/đối tượng (45/39/39 dòng); phải trả 776.802.933 (74/62/1 dòng). Phải trả theo đối tượng ra 1 dòng `NCC_CHUA_XAC_DINH`: việc "phải trả theo NCC thật" còn mở.
 - Lần chạy E2E đầu fail G4: drawer che nút "Xem theo" (đúng thiết kế); script sửa thành Escape rồi đổi.
 - Tiếp theo: commit/push khi anh duyệt.
+
+# Story 3: Phải trả theo NCC thật (KINDU-2908, anh chốt phương án (b') 2026-12-04)
+
+## Gate-0 (chỉ đọc, `erp_greenway_staging`, 2026-12-04)
+- 159 phiếu có phải trả. Khoản NCC = TK 331→1542 (gia công ngoài, 186.005.000, 13 NCC, có `DoiTacCoCode/Name`) + TK 152→1541 (vật tư xuất kho, 1.029.277.748, không có đối tác): khớp 159/159. Hoa hồng = TK 335→1543 (104.510.045, 20 người nhận): khớp 159/159. TK 131→521 là chiết khấu, không phải chi phí.
+- Đã trả vào khoản NCC 529,6tr (523,2tr cấn trừ V1 `kgara_case_settlements`, 6,4tr phiếu chi V2). 444,4tr nằm trong phần vật tư kho; 85,1tr (46 phiếu) vượt phần vật tư. Tên người nhận phiếu chi V1 không khớp NCC 331 (0/65).
+- Khóa `UQ_debts_garage_origin (source_type, source_id, direction, party_type)`: mỗi phiếu chỉ 1 khoản NCC, cần migration.
+- Số dư NCC trong sổ 711,2tr, gốc trừ đã trả 685,7tr: lệch 25,5tr, kiểm ở dry-run.
+- (a) bỏ vật tư kho bị loại vì ~463tr đã trả mất chỗ gắn và lệch V1.
+
+## Phương án (b')
+- Mỗi phiếu: khoản gia công theo từng NCC (331), khoản hoa hồng theo từng người nhận (335), một khoản "Vật tư kho" (phần còn lại). Tổng phải trả không đổi, khớp V1.
+- Phân bổ cũ: giữ trên khoản vật tư (đổi tên từ khoản NCC cũ); phần vượt phần vật tư chuyển sang khoản gia công cùng phiếu bằng dòng đảo + phân bổ mới.
+
+## Task (Plane)
+| Task | Nội dung | Plane |
+|---|---|---|
+| 1.1.1 | Migration `party_key` + khóa mới (trình riêng, chạy `erp_demo` trước) | KINDU-2909 |
+| 2.1.1 | Rule `payable-split` + spec | KINDU-2910 |
+| 2.1.2 | `buildCaseDebtOrigins` dùng rule, void theo `party_key` + spec | KINDU-2911 |
+| 2.1.3 | Script chuyển dữ liệu cũ (dry-run/`--apply`/`--confirm`), chuyển phân bổ bằng dòng đảo + integration spec | KINDU-2912 |
+| 2.1.4 | List/chi tiết/xuất Excel phải trả theo Đối tượng + spec | KINDU-2913 |
+| 2.2.1 | Smoke API local (`erp_demo`) | KINDU-2914 |
+| 3.1.1 | Web: nhãn Vật tư kho, mã `*_CHUA_XAC_DINH` hiện chữ + test | KINDU-2915 |
+| 4.1.1 | Dry-run staging: tổng phải trả/đã trả không đổi, reconcile MISMATCH 0 | KINDU-2916 |
+| 4.1.2 | E2E phải trả theo Đối tượng | KINDU-2917 |
+| 4.1.3 | ⛔ Commit/push, CI, sync staging | KINDU-2918 |
+| 4.1.4 | ⛔ `--apply` staging rồi production | KINDU-2919 |
+| 4.2.1 | SKILL, lộ trình, checkpoint | KINDU-2920 |
+
+## ⏸️ Session Checkpoint — Story 3 (2026-12-04, KINDU-2908)
+- Done: 1.1.1 migration (chạy `erp_demo`), 2.1.1–2.1.4, 2.2.1 smoke 5/5 (`test/smoke/garage-debts-payable-split.smoke.mjs`), 3.1.1, 4.1.2 E2E 11/11 (G7), 4.2.1.
+- erp_demo đã `--apply --with-allocations`: 107 vụ, tổng gốc 931M và đã trả 565M không đổi; phải trả còn lại 777M → 819M do 31 vụ sinh dòng hoa hồng mới (demo chưa chạy bước tách hoa hồng như staging), không phải do tách NCC. Chạy lại 0 vụ đổi; reconcile `MISMATCH 0`. Backup `erp-api/backups/garage-payable-old-rows-2026-12-04T03-56-32-495Z.json`.
+- Anh chốt: tên đối tác 331 giữ như KGara (phần lớn là loại chi phí).
+- Còn: 4.1.3 commit/push (anh duyệt); deploy staging chạy migration, rồi 4.1.1 dry-run staging; 4.1.4 `--apply` staging rồi production (mỗi nơi anh duyệt). Sau deploy, vụ nào đồng bộ lại sẽ tự tách.
+

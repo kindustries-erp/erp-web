@@ -3,7 +3,7 @@ import { V2TableDateCell } from "@/v2/shared/components/atoms/v2-table-date-cell
 import { headerFilter } from "@/v2/shared/components/organisms/v2-standard-table/utils/v2HeaderFilterBuilder";
 import { TableColumnAlign } from "@/v2/shared/types/v2-table";
 import { DEBT_AGING_BUCKETS } from "../../../domain/rules/debtAging.rule";
-import { isUnassignedDebtGroupKey } from "../../../domain/rules/debtGroupBy.rule";
+import { debtGroupLabel } from "../../../domain/rules/debtGroupBy.rule";
 import type {
   DebtDirection,
   DebtGroupBy,
@@ -21,18 +21,11 @@ export interface DebtGroupColumnOptions {
   openGroup: (row: DebtGroupRow) => void;
 }
 
-/** Tên hiển thị của nhóm; nhóm không gắn được (khóa `case:`) hiện nhãn "Không biển số" / "Chưa gắn". */
-export function debtGroupDisplayLabel(
+/** Tên hiển thị của nhóm (giữ tên cũ cho nơi đang dùng). */
+export const debtGroupDisplayLabel = (
   t: DebtTranslate,
   row: Pick<DebtGroupRow, "groupBy" | "groupKey" | "groupLabel">,
-): string {
-  if (row.groupLabel && !isUnassignedDebtGroupKey(row.groupKey)) {
-    return row.groupLabel;
-  }
-  return row.groupBy === "vehicle"
-    ? t("v2.debts.noPlate", "Không biển số")
-    : row.groupLabel || t("v2.debts.unassigned", "Chưa gắn");
-}
+): string => debtGroupLabel(t, row);
 
 const text = (v: string) => (
   <V2Text as="span" truncate>
