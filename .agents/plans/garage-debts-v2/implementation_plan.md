@@ -240,3 +240,14 @@ Tìm `debts-garage`, `garage-debts`, "công nợ garage": 41 item, tất cả Do
   - Kiểu `SelectedDebtGroup` chuyển sang `types/debtsGarage.types.ts` (page re-export).
 - Kiểm chứng: `check:ci` exit 0; `bun run test` 864 file / 4169 test PASS; E2E `garage-debts-v2` 13/13 PASS (server khởi động lại, DB `erp_demo`, phiếu thử đã hủy).
 - Tiếp theo: 4.1.4 commit/push.
+
+## ⏸️ Session Checkpoint — 4.1.4 Commit/push (2026-12-04, KINDU-2879 Done)
+- erp-api `15a29f42` trên `erp-master`, CI xanh; sync `erp-greenway-staging` `68ce1267`, build + deploy elite xanh.
+- erp-web `6050a9e5` (docs plan opex) + `0a6fd23b` trên `erp-master`, CI xanh; sync `erp-greenway-staging` `46ff906e`, build + deploy elite xanh.
+- SKILL `debts-garage` (API cập nhật, web mới), `/sync-agents` OK (thuộc 4.2.1, làm trước commit theo Knowledge Sync Guard).
+- Còn lại 4.2.1: cập nhật lộ trình tắt V1, báo trạng thái AFFiNE. Đề xuất thêm: bọc `V2PermissionGate` (GARAGE_DEBTS READ) cho trang theo mẫu commit upstream `3610327b`.
+
+## ⏸️ Session Checkpoint — 4.1.6 + 4.2.1 (2026-12-04, KINDU-2901, KINDU-2880 Done)
+- 4.1.6: `GarageDebtsListPage` và `OpexGarageListPage` bọc `V2PermissionGate` (`garage_debts` / `garage` READ). Thiếu quyền thì hiện 403, không gọi API. Test gate cho cả hai trang; vitest 5 file / 15 test PASS, tsc + eslint sạch; E2E debts 13/13, opex 10/10 (DB `erp_demo`, dữ liệu thử đã dọn).
+- 4.2.1: lộ trình tắt V1 (plan `cases-garage-v2-tab-cases`, mục 3) thêm dòng công nợ garage. AFFiNE: chưa có note công nợ garage (tìm "debts", "công nợ", "garage" chỉ ra 2 note KGara/Cashflow không liên quan), nên không cập nhật; repo là nguồn chi tiết.
+- Story KINDU-2858 Done. Tiếp theo: commit/push erp-web, CI, sync staging.

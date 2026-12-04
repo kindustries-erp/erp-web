@@ -5,7 +5,9 @@ import {
   V2Button,
   V2ModulePage,
   V2ModulePageTabVariant,
+  V2PermissionGate,
 } from "@/v2/shared/components";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { DebtExportDrawer } from "../../drawers/debt-export-drawer";
 import { DebtGroupDrawer } from "../../drawers/debt-group-drawer";
 import { DebtHorizonDrawer } from "../../drawers/debt-horizon-drawer";
@@ -19,7 +21,7 @@ export interface GarageDebtsListPageProps {
 }
 
 /** Trang `/garage-debts-v2`: Tổng quan, Phải thu, Phải trả (mặc định gộp theo xe). */
-export const GarageDebtsListPage: React.FC<GarageDebtsListPageProps> = ({
+const GarageDebtsListPageContent: React.FC<GarageDebtsListPageProps> = ({
   className,
 }) => {
   const state = useGarageDebtsListPage();
@@ -72,4 +74,17 @@ export const GarageDebtsListPage: React.FC<GarageDebtsListPageProps> = ({
     />
   );
 };
+/** Thiếu quyền đọc công nợ garage thì hiện trang 403, không gọi API. */
+export const GarageDebtsListPage: React.FC<GarageDebtsListPageProps> = (
+  props,
+) => (
+  <V2PermissionGate
+    permission={{
+      collection: V2ErpResource.GARAGE_DEBTS,
+      action: V2ErpAction.READ,
+    }}
+  >
+    <GarageDebtsListPageContent {...props} />
+  </V2PermissionGate>
+);
 GarageDebtsListPage.displayName = "GarageDebtsListPage";

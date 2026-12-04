@@ -7,7 +7,7 @@ description: Module tri thức Công nợ Garage V2 trong erp-web gồm lõi src
 
 ## 1. Phạm vi
 - Route `/garage-debts-v2`, PageKey `garage-debts-v2`, nhãn "Công nợ Garage (v2)", nhóm menu `garage`. `App.tsx` bọc `adminOnly(..., GARAGE_V2_TEST_EMAILS)`: chỉ `admin@liouni.com`, và `ai-test-admin` khi chạy dev. Nav: `v2ShellNavigation.config.ts` (`adminOnly: true`, quyền `GARAGE_DEBTS` READ) và `useV2AdaptedNavSections.ts` (`canReadGarageDebts && isAdminEmail`); nhãn tab ở `useV2AdaptedTabs.ts`; breadcrumb `breadcrumb.garage` → `breadcrumb.garageDebts`.
-- Quyền: trang cần `GARAGE_DEBTS` READ; nút "Tạo phiếu thu" cần `GARAGE_CASHFLOW` CREATE.
+- Quyền: trang bọc `V2PermissionGate` (`GARAGE_DEBTS` READ): thiếu quyền thì hiện 403 (`v2-forbidden-state`), không mount trang, không gọi API; nút "Tạo phiếu thu" cần `GARAGE_CASHFLOW` CREATE.
 - Backend: skill `debts-garage` của erp-api (mọi số đọc sổ nợ `debts_garage`). V1 `/garage-debts` giữ nguyên.
 
 ## 2. Cấu trúc
@@ -44,7 +44,7 @@ src/v2/modules/debts-garage/               # module mỏng
 
 ## 4. Kiểm thử
 - Vitest: `bunx vitest run src/v2/core/debts src/v2/modules/debts-garage`.
-- Nav: `src/core/components/layout/adapters/__tests__/useV2AdaptedNavSections.test.ts`.
+- Nav: `src/core/components/layout/adapters/__tests__/useV2AdaptedNavSections.test.ts`. Cổng quyền: `GarageDebtsListPage.gate.test.tsx`.
 - E2E: `bun run e2e:garage-debts-v2` (13 kiểm tra, desktop + 390×844, tạo phiếu thu rồi hủy), chi tiết ở skill `erp-e2e-playwright`.
 - Stories: drawer và tab dùng `withSeededQueries` (khóa cache phải khớp `debtGroupInitialQuery`, `debtHorizonInitialQuery`).
 
