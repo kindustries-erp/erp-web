@@ -175,8 +175,8 @@ Không tạo lõi `operating-expenses-core`, vì opex toàn công ty giữ riên
   - API: `bunx tsc --noEmit`, `bunx jest src/v2/modules/operating-expenses-garage src/kgara-api-core --forceExit`, scanner `scan-oversized-files --strict`.
   - Web: `bun run type:check`, vitest phạm vi module và core, eslint.
 - [x] **4.1.2** E2E Playwright `e2e/operating-expenses-garage.e2e.mjs` (desktop + 390×844): lọc, tạo, nhân đôi, lặp tháng, xóa, xuất Excel.
-- [ ] **4.1.3** ⛔ Commit, push `erp-master` ở cả 2 repo, chờ CI xanh. Sync staging. Chạy backfill trên `erp_greenway_staging` (anh duyệt). Chạy script đối chiếu V1 = V2 (AC-8).
-- [ ] **4.2.1** SKILL module: API `operating-expenses-garage` mới, web module và core mới. Sửa `description`, chạy `/sync-agents`. Cập nhật lộ trình trong `cases-garage-v2-tab-cases/implementation_plan.md`. Chưa có note AFFiNE tương ứng thì ghi rõ trong báo cáo.
+- [x] **4.1.3** ⛔ Commit, push `erp-master` ở cả 2 repo, chờ CI xanh. Sync staging. Chạy backfill trên `erp_greenway_staging` (anh duyệt). Chạy script đối chiếu V1 = V2 (AC-8).
+- [x] **4.2.1** SKILL module: API `operating-expenses-garage` mới, web module và core mới. Sửa `description`, chạy `/sync-agents`. Cập nhật lộ trình trong `cases-garage-v2-tab-cases/implementation_plan.md`. Chưa có note AFFiNE tương ứng thì ghi rõ trong báo cáo.
 
 Production (migration, backfill) chưa nằm trong plan này. Làm khi anh duyệt, theo runbook #21: backup, sync, kiểm `docker ps`.
 
@@ -217,4 +217,7 @@ Production (migration, backfill) chưa nằm trong plan này. Làm khi anh duy�
 - **3.3.1 xong**: PageKey `garage-opex-v2` (types, pageUrl, appStore label + breadcrumb), `App.tsx` `adminOnly(..., GARAGE_V2_TEST_EMAILS)`, nav adminOnly ở `v2ShellNavigation.config.ts` + `useV2AdaptedNavSections.ts`, icon/nhãn tab, locale `garageOpexV2`; test nav thêm 2 kiểm tra.
 - **4.1.1 xong**: API tsc sạch; jest (opex-garage, kgara-api-core, debts-flow-garage, migrations) 212 suite, 1582 PASS; scanner không có file mới vượt ngưỡng (`garage-opex.service.ts` 547 → 574 dòng, vốn đã vượt). Web type:check, eslint `--max-warnings=0`, prettier sạch; vitest 108/108 (module, core, export-jobs, v2-modal, layout) + 139/139 (layout, navigation, utils, config); không file nào > 180 dòng.
 - **4.1.2 xong**: `bun run e2e:operating-expenses-garage` 10/10 PASS trên `erp_demo` (API 10003, web 5173, `ai-test-admin`); dữ liệu E2E đã xóa mềm. Ghi vào skill `erp-e2e-playwright`.
-- Chưa commit. **Active Task**: 4.1.3 ⛔ chờ anh duyệt (commit, push, staging, backfill staging).
+- **4.2.1 xong**: SKILL `operating-expenses-garage` ở erp-api và erp-web, `/sync-agents` OK (module-map cập nhật), lộ trình trong `cases-garage-v2-tab-cases/implementation_plan.md`. AFFiNE chưa có note opex garage nên không cập nhật.
+- **4.1.3 xong** (2026-12-03): erp-api `cbbb65c2`, erp-web `83ed473b` trên `erp-master`, CI xanh; sync `erp-greenway-staging` (API `22edfc73`, web `baaaa29e`), pipeline staging xanh gồm migration. Backfill `erp_greenway_staging` (anh duyệt): 143 dòng upsert, 0/29 tháng lệch; nhóm OPEX 49, COMMISSION 76, FINANCIAL 15, COGS 3; 0 dòng lệch tiền/loại/kỳ/phiếu so với V1; mọi dòng 1 chi nhánh; dry-run lại vẫn 0 lệch.
+- **Hoàn tất plan.** Story KINDU-2819 Done. Production (migration theo deploy, backfill) chưa làm, cần anh duyệt riêng theo runbook #21.
+- **Active Task**: None.
