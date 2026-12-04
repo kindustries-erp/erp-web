@@ -17,6 +17,8 @@ export const cashflowVouchersEn: typeof cashflowVouchersVi = {
     status: "Status",
     receipt: "In",
     payment: "Out",
+    receiptTotal: "Total in (excludes cancelled)",
+    paymentTotal: "Total out (excludes cancelled)",
     paymentMethod: "Method",
     paymentContent: "Content",
     licensePlate: "Plate",
