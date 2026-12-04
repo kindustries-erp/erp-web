@@ -9,3 +9,4 @@ export * from "./domain/rules/debtAging.rule";
 export * from "./domain/rules/debtGroupBy.rule";
 export * from "./domain/rules/debtListScope.rule";
 export * from "./components";
+export * from "./hooks/useDebtGroupByParam";

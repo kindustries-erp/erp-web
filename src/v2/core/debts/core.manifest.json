@@ -16,6 +16,8 @@
     "groupColumns": "buildDebtGroupColumns",
     "caseColumns": "buildDebtCaseColumns",
     "listScopeRules": "debtListScope.rule",
-    "scopeFilterGroup": "buildDebtScopeFilterGroup"
+    "scopeFilterGroup": "buildDebtScopeFilterGroup",
+    "groupBySelect": "DebtGroupBySelect",
+    "groupByParam": "useDebtGroupByParam"
   }
 }

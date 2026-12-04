@@ -1,0 +1,116 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  debtGroupRow,
+  debtsAnalyticsFixture,
+} from "../../test/debtsGarage.fixtures";
+
+const api = vi.hoisted(() => ({
+  list: vi.fn(),
+  options: vi.fn(),
+  analytics: vi.fn(),
+  horizonCases: vi.fn(),
+  cases: vi.fn(),
+}));
+
+// Factory không import module khác (tránh vòng import với authStore làm treo vitest)
+vi.mock("@/modules/auth/domain/authStore", () => ({
+  useAuthStore: (selector?: (s: object) => unknown) => {
+    const state = {
+      effectivePermissions: [{ collection: "garage_debts", actions: ["read"] }],
+      accessToken: "token",
+    };
+    return selector ? selector(state) : state;
+  },
+}));
+vi.mock("@/v2/shared/hooks/useViewport", () => ({
+  useViewport: () => ({ isMobile: false, isDesktop: true, isTablet: false }),
+}));
+vi.mock("../../api/debtsGarageApi", async (orig) => {
+  const actual = await orig<typeof import("../../api/debtsGarageApi")>();
+  return { ...actual, debtsGarageApi: { ...actual.debtsGarageApi, ...api } };
+});
+
+import { GarageDebtsListPage } from "./GarageDebtsListPage";
+
+const renderPage = () =>
+  render(
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      }
+    >
+      <GarageDebtsListPage />
+    </QueryClientProvider>,
+  );
+
+const pick = (label: string) => {
+  fireEvent.click(screen.getByTestId("debt-group-by-select"));
+  const options = screen.getAllByText(label);
+  fireEvent.click(options[options.length - 1]);
+};
+
+const metric = (v: number) => ({ total: v, pageSubtotal: v, cumulative: v });
+
+describe("GarageDebtsListPage — Xem theo", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    window.history.replaceState(null, "", "/garage-debts-v2");
+    api.analytics.mockResolvedValue(debtsAnalyticsFixture);
+    api.options.mockResolvedValue({ items: [], total: 0, next: null });
+    api.cases.mockResolvedValue({ items: [], total: 0, extra: null });
+    api.list.mockResolvedValue({
+      items: [debtGroupRow()],
+      total: 1,
+      summaries: { balanceAmount: metric(10_000_000) },
+    });
+  });
+
+  it("mặc định Xem theo Xe; URL có groupBy=customer thì mở theo khách hàng", async () => {
+    window.history.replaceState(null, "", "/garage-debts-v2?groupBy=customer");
+    renderPage();
+    expect(await screen.findByTestId("debts-overview-tab")).toBeInTheDocument();
+    expect(screen.getByTestId("debt-group-by-select")).toHaveAttribute(
+      "data-value",
+      "customer",
+    );
+    expect(api.analytics).toHaveBeenCalledWith("customer");
+  });
+
+  it("chọn Khách hàng ở Tổng quan: gọi analytics theo khách và ghi URL", async () => {
+    renderPage();
+    await screen.findByTestId("debts-overview-tab");
+    pick("Khách hàng");
+    await waitFor(() =>
+      expect(api.analytics).toHaveBeenLastCalledWith("customer"),
+    );
+    expect(window.location.search).toContain("groupBy=customer");
+  });
+
+  it("chọn Đối tượng ở tab Phải thu: bảng tải lại từ trang 1 theo party", async () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("tab", { name: "Phải thu" }));
+    expect(await screen.findByText("30A12345")).toBeInTheDocument();
+    pick("Đối tượng");
+    await waitFor(() =>
+      expect(api.list).toHaveBeenLastCalledWith(
+        "RECEIVABLE",
+        expect.objectContaining({ page: 1 }),
+        { groupBy: "party", scope: "outstanding" },
+      ),
+    );
+  });
+
+  it("đổi cách xem thì đóng drawer nhóm đang mở", async () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("tab", { name: "Phải thu" }));
+    fireEvent.click(await screen.findByText("30A12345"));
+    expect(await screen.findByTestId("debt-group-drawer")).toBeInTheDocument();
+    pick("Khách hàng");
+    await waitFor(() =>
+      expect(screen.queryByTestId("debt-group-drawer")).toBeNull(),
+    );
+    expect(window.location.search).toContain("groupBy=customer");
+  });
+});

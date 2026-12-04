@@ -1,6 +1,6 @@
 import * as React from "react";
 import { FileSpreadsheet, Wallet } from "lucide-react";
-import type { DebtGroupRow } from "@/v2/core/debts";
+import { DebtGroupBySelect, type DebtGroupRow } from "@/v2/core/debts";
 import {
   V2Button,
   V2ModulePage,
@@ -20,7 +20,7 @@ export interface GarageDebtsListPageProps {
   className?: string;
 }
 
-/** Trang `/garage-debts-v2`: Tổng quan, Phải thu, Phải trả (mặc định gộp theo xe). */
+/** Trang `/garage-debts-v2`: Tổng quan, Phải thu, Phải trả (nút "Xem theo": xe, khách hàng, đối tượng; mặc định theo xe). */
 const GarageDebtsListPageContent: React.FC<GarageDebtsListPageProps> = ({
   className,
 }) => {
@@ -36,15 +36,21 @@ const GarageDebtsListPageContent: React.FC<GarageDebtsListPageProps> = ({
       description={t("v2.debtsGarage.page.subtitle")}
       icon={<Wallet className="h-4 w-4" />}
       actions={
-        <V2Button
-          variant="outline"
-          data-testid="debts-garage-export"
-          onClick={() => state.setExportOpen(true)}
-          className="min-h-[44px] gap-1.5 sm:min-h-0"
-        >
-          <FileSpreadsheet className="h-4 w-4" />
-          {t("v2.debtsGarage.export.open")}
-        </V2Button>
+        <>
+          <DebtGroupBySelect
+            value={state.groupBy}
+            onChange={state.setGroupBy}
+          />
+          <V2Button
+            variant="outline"
+            data-testid="debts-garage-export"
+            onClick={() => state.setExportOpen(true)}
+            className="min-h-[44px] gap-1.5 sm:min-h-0"
+          >
+            <FileSpreadsheet className="h-4 w-4" />
+            {t("v2.debtsGarage.export.open")}
+          </V2Button>
+        </>
       }
       tabs={tabs}
       activeTab={state.activeTab}
