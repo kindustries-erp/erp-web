@@ -11,7 +11,7 @@ interface Props {
   receptionNo: string;
 }
 
-/** Hộp xác nhận nhận xe (kèm cảnh báo thiếu ảnh), giao xe, hủy (bắt buộc lý do), xóa nháp. */
+/** Hộp xác nhận nhận xe (kèm cảnh báo thiếu ảnh), giao xe, tạo phiếu dịch vụ, hủy (bắt buộc lý do), xóa nháp. */
 export const ReceptionConfirmModals: React.FC<Props> = ({
   actions: a,
   receptionNo,

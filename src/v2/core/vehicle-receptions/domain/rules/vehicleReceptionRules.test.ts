@@ -27,6 +27,7 @@ import { groupPhotosByAngle } from "./receptionPhotos.rule";
 import {
   ReceptionAction,
   allowedActions,
+  canCreateCase,
   canEditStage,
   formatFuelLevel,
 } from "./receptionStatus.rule";
@@ -56,6 +57,24 @@ describe("receptionStatus.rule", () => {
       ReceptionAction.CANCEL,
     ]);
     expect(allowedActions(ReceptionStatus.CANCELLED)).toEqual([]);
+  });
+
+  it("tạo phiếu dịch vụ khi nháp/đã nhận xe và chưa gắn RO", () => {
+    expect(canCreateCase({ status: ReceptionStatus.DRAFT, caseId: null })).toBe(
+      true,
+    );
+    expect(
+      canCreateCase({ status: ReceptionStatus.RECEIVED, caseId: null }),
+    ).toBe(true);
+    expect(
+      canCreateCase({ status: ReceptionStatus.RECEIVED, caseId: "k1" }),
+    ).toBe(false);
+    expect(
+      canCreateCase({ status: ReceptionStatus.DELIVERED, caseId: null }),
+    ).toBe(false);
+    expect(
+      canCreateCase({ status: ReceptionStatus.CANCELLED, caseId: null }),
+    ).toBe(false);
   });
 
   it("nhãn nhiên liệu", () => {

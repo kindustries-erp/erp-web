@@ -1,3 +1,4 @@
+import * as React from "react";
 import { Plus } from "lucide-react";
 import {
   V2Button,
@@ -12,8 +13,6 @@ import {
   activeGarageCaseLines,
   computeGarageEntryLineAmount,
   createGarageCaseLineDraft,
-  GARAGE_LINE_TYPE_PARTS,
-  GARAGE_LINE_TYPE_SERVICE,
   type GarageCaseEntryLineDraft,
 } from "../garageCaseEntryLines.helper";
 import "../garageCaseEntry.locale";
@@ -31,7 +30,8 @@ export interface GarageCaseEntryLinesProps {
   /** Khóa dòng sai sau lần bấm Lưu. */
   errors?: readonly string[];
   onChange?: (drafts: GarageCaseEntryLineDraft[]) => void;
-  onAdd?: (productTypeCode: string) => void;
+  /** Thêm dòng trống (loại mặc định phụ tùng; chọn hàng từ danh mục thì tự đổi loại). */
+  onAdd?: () => void;
   /** Về giá trị KGara của một dòng (chỉ khi xem); bỏ trống thì ẩn nút. */
   onRevertLine?: (lineId: string) => void;
 }
@@ -64,9 +64,41 @@ export function GarageCaseEntryLines({
       rows.flatMap((row) => (row.key !== key ? [row] : next ? [next] : [])),
     );
   const title = t("v2.garageCaseEntry.linesTitle", "Hạng mục");
+  const container = React.useRef<HTMLDivElement>(null);
+  const focusNew = React.useRef(false);
+  const add = () => {
+    focusNew.current = true;
+    onAdd?.();
+  };
+
+  // Dòng vừa thêm: đưa con trỏ vào ô đầu tiên (Mã SP) để gõ tiếp, không cần chuột.
+  React.useEffect(() => {
+    if (!focusNew.current) return;
+    focusNew.current = false;
+    const lastRow = container.current?.querySelector("tbody tr:last-of-type");
+    lastRow?.querySelector<HTMLInputElement>("input")?.focus();
+  }, [rows.length]);
+
+  /** Enter ở dòng cuối (khi không đang chọn gợi ý) thì thêm dòng mới. */
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Enter" || event.defaultPrevented || !onAdd) return;
+    const target = event.target as HTMLElement;
+    if (target.tagName !== "INPUT") return;
+    const row = target.closest("tr");
+    const rowsInBody = container.current?.querySelectorAll("tbody tr");
+    if (!row || !rowsInBody || row !== rowsInBody[rowsInBody.length - 1])
+      return;
+    event.preventDefault();
+    add();
+  };
 
   return (
-    <V2Stack gap="xs" data-testid="garage-case-entry-lines">
+    <V2Stack
+      ref={container}
+      gap="xs"
+      data-testid="garage-case-entry-lines"
+      onKeyDown={editing ? onKeyDown : undefined}
+    >
       <V2DrawerLinesTable<GarageCaseEntryLineDraft>
         ariaLabel={title}
         columns={buildGarageEntryLineColumns(t)}
@@ -108,23 +140,21 @@ export function GarageCaseEntryLines({
         </V2Text>
       )}
       {editing && onAdd && (
-        <V2Stack gap="xs" className="flex-row">
+        <V2Stack gap="xs" className="flex-row items-center">
           <V2Button
             size="sm"
             variant="outline"
             leftIcon={<Plus className="size-3.5" />}
-            onClick={() => onAdd(GARAGE_LINE_TYPE_PARTS)}
+            onClick={add}
           >
-            {t("v2.garageCaseEntry.addParts", "Thêm phụ tùng")}
+            {t("v2.garageCaseEntry.addLine", "Thêm dòng")}
           </V2Button>
-          <V2Button
-            size="sm"
-            variant="outline"
-            leftIcon={<Plus className="size-3.5" />}
-            onClick={() => onAdd(GARAGE_LINE_TYPE_SERVICE)}
-          >
-            {t("v2.garageCaseEntry.addService", "Thêm dịch vụ")}
-          </V2Button>
+          <V2Text variant="caption" className="text-muted-foreground">
+            {t(
+              "v2.garageCaseEntry.addLineHint",
+              "Gõ mã hoặc tên để tìm hàng; Enter ở dòng cuối để thêm dòng",
+            )}
+          </V2Text>
         </V2Stack>
       )}
     </V2Stack>

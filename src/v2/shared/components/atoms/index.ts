@@ -34,3 +34,4 @@ export * from "./v2-top-progress-bar";
 export * from "./v2-slider";
 export * from "./v2-user-avatar";
 export * from "./v2-camera-input";
+export * from "./v2-phone-input";

@@ -92,7 +92,7 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
 
   const save = async () => {
     if (!plan || !draft || !dirty || mutations.saving) return;
-    const errors = validateGarageCaseEntryDraft(draft);
+    const errors = validateGarageCaseEntryDraft(draft, record);
     update({ errors });
     if (errors) {
       toast(

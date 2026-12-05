@@ -32,11 +32,11 @@ function Demo({ editing }: { editing: boolean }) {
       lines={lines}
       drafts={editing ? drafts : undefined}
       onChange={setDrafts}
-      onAdd={(type) => {
+      onAdd={() => {
         seq.current += 1;
         setDrafts((rows) => [
           ...rows,
-          createNewGarageCaseLineDraft(seq.current, type),
+          createNewGarageCaseLineDraft(seq.current),
         ]);
       }}
       onRevertLine={() => undefined}

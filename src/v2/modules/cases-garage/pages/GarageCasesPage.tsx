@@ -5,14 +5,14 @@ import type {
   GarageInvoicePickerProps,
   GarageSourceDocumentViewerProps,
 } from "@/v2/core/cases-garage";
-import { GarageItemCodeField } from "@/v2/modules/items-garage";
+import { GarageItemSearchField } from "@/v2/modules/items-garage";
 import {
   ReceptionDrawer,
   useVehicleReceptionsTab,
 } from "@/v2/modules/vehicle-receptions-garage";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { V2Stack } from "@/v2/shared/components/atoms/v2-stack";
-import { LineItemCodeFieldProvider } from "@/v2/shared/context/LineItemCodeFieldContext";
+import { LineItemSearchFieldProvider } from "@/v2/shared/context/LineItemSearchFieldContext";
 import {
   V2ModulePage,
   type V2ModuleTab,
@@ -20,6 +20,7 @@ import {
 import { V2PermissionGate } from "@/v2/shared/components/organisms/v2-permission-gate";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { GarageCaseCreateDrawer } from "../drawers/GarageCaseCreateDrawer";
 import { GarageCaseDetailDrawer } from "../drawers/GarageCaseDetailDrawer";
 import { useGarageCaseOpenParam } from "../hooks/useGarageCaseOpenParam";
 import { CasesDashboardGaragePage } from "./CasesDashboardGaragePage";
@@ -45,7 +46,8 @@ function GarageCasesContent({
 }: GarageCasesPageProps) {
   const { t } = useV2Translation();
   const { tab: casesTab, getTableParams } = useGarageCasesListTab();
-  const { openId, openTab, openEdit, close } = useGarageCaseOpenParam();
+  const { openId, openTab, openEdit, creating, fromReception, open, close } =
+    useGarageCaseOpenParam();
   const header = useGarageCasesHeader({ WorkflowGuide, getTableParams });
   const receptionsTab = useVehicleReceptionsTab();
   const canReadReceptions = useV2HasPermission({
@@ -62,8 +64,8 @@ function GarageCasesContent({
         <>
           {header.overlays}
           {openId ? (
-            // Ô mã hàng trong bảng nhập dòng gợi ý từ danh mục garage.
-            <LineItemCodeFieldProvider value={GarageItemCodeField}>
+            // Ô mã/tên hàng trong bảng nhập dòng tìm theo danh mục garage.
+            <LineItemSearchFieldProvider value={GarageItemSearchField}>
               <GarageCaseDetailDrawer
                 caseId={openId}
                 openTab={openTab}
@@ -73,7 +75,16 @@ function GarageCasesContent({
                 InvoicePicker={InvoicePicker}
                 SourceDocumentViewer={SourceDocumentViewer}
               />
-            </LineItemCodeFieldProvider>
+            </LineItemSearchFieldProvider>
+          ) : null}
+          {creating ? (
+            <LineItemSearchFieldProvider value={GarageItemSearchField}>
+              <GarageCaseCreateDrawer
+                fromReception={fromReception}
+                onClose={close}
+                onCreated={(id) => open(id)}
+              />
+            </LineItemSearchFieldProvider>
           ) : null}
           {canReadReceptions && <ReceptionDrawer />}
         </>

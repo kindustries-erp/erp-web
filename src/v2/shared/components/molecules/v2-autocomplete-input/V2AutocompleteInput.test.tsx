@@ -67,4 +67,20 @@ describe("V2AutocompleteInput", () => {
     fireEvent.keyDown(input(), { key: "Escape" });
     expect(screen.queryByRole("listbox")).toBeNull();
   });
+  it("filterOptions=false giữ nguyên gợi ý từ server; có leftIcon và kiểu tel", () => {
+    render(
+      <Harness
+        filterOptions={false}
+        type="tel"
+        inputMode="numeric"
+        leftIcon={<span>+84</span>}
+        options={[{ value: "c1", label: "+84 912 345 678 · An" }]}
+      />,
+    );
+    fireEvent.change(input(), { target: { value: "912345" } });
+    expect(screen.getByText("+84 912 345 678 · An")).toBeInTheDocument();
+    expect(screen.getByText("+84")).toBeInTheDocument();
+    expect(input()).toHaveAttribute("type", "tel");
+    expect(input()).toHaveAttribute("inputmode", "numeric");
+  });
 });

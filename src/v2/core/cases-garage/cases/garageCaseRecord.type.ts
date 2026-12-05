@@ -60,6 +60,10 @@ export interface GarageCaseRecord extends GarageCaseOverrideInfo {
   vehicleModelCode: string | null;
   vehicleModelName: string | null;
   manufactureYear: number | null;
+  /** Khách garage (bảng `garage_customers`); null với phiếu KGara chưa gắn khách. */
+  customerId: string | null;
+  /** SĐT khách dạng `84` + 9 số. */
+  customerPhone: string | null;
   customerCode: string | null;
   customerName: string | null;
   voucherCustomerName: string | null;

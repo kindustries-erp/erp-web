@@ -11,6 +11,10 @@ export interface GarageCaseHeaderPayload {
   vehicleModelCode?: string | null;
   vehicleModelName?: string | null;
   manufactureYear?: number | null;
+  /** SĐT khách dạng `84` + 9 số; API tìm hoặc tạo khách garage theo số này. */
+  customerPhone?: string | null;
+  /** Khách đã chọn; API kiểm tra khớp SĐT. */
+  customerId?: string | null;
   customerCode?: string | null;
   customerName?: string | null;
   voucherCustomerName?: string | null;
@@ -55,6 +59,11 @@ export interface GarageCaseLinePayload {
 export interface GarageCaseLineChange {
   lineId: string;
   payload: GarageCaseLinePayload;
+}
+
+/** Body tạo phiếu nhập tay (`POST /cases-garage` hoặc tạo từ phiếu tiếp nhận): đầu phiếu kèm hạng mục. */
+export interface GarageCaseCreatePayload extends GarageCaseHeaderPayload {
+  services?: GarageCaseLinePayload[];
 }
 
 /**

@@ -17,6 +17,7 @@ import {
   type V2TableQuery,
 } from "@/v2/shared/types/v2-table";
 import { toFetchOptionsResult } from "@/v2/shared/utils/v2FetchOptionsAdapter";
+import { toV2ZaloPhone } from "@/v2/shared/utils/v2Phone";
 
 export const RECEPTIONS_BASE = "/api/v2/vehicle-receptions-garage";
 const OPTIONS_PAGE_SIZE = 20;
@@ -57,9 +58,11 @@ const blank = (v: string) => v.trim() || null;
 export const toReceptionPayload = (f: ReceptionFormValue) => ({
   bodyType: f.bodyType,
   caseId: f.caseId,
+  customerId: f.customerId,
   customerCode: blank(f.customerCode),
   customerName: f.customerName.trim(),
-  customerPhone: blank(f.customerPhone),
+  // API nhận `84xxxxxxxxx`; form chặn lưu khi chưa đủ 9 số.
+  customerPhone: toV2ZaloPhone(f.customerPhone) ?? f.customerPhone,
   licensePlate: f.licensePlate.trim().toUpperCase(),
   vehicleBrandName: blank(f.vehicleBrandName),
   vehicleModelName: blank(f.vehicleModelName),
@@ -69,6 +72,27 @@ export const toReceptionPayload = (f: ReceptionFormValue) => ({
   advisorNotes: blank(f.advisorNotes),
   testDriveConsent: f.testDriveConsent,
 });
+
+/** Dữ liệu điền sẵn phiếu dịch vụ từ phiếu tiếp nhận (khớp `CreateCaseDto` của API). */
+export interface ReceptionCaseDraft {
+  licensePlate: string;
+  vehicleBrandName?: string;
+  vehicleModelName?: string;
+  customerId?: string;
+  customerCode?: string;
+  customerName?: string;
+  customerPhone?: string;
+  requestDescription?: string;
+  receivedAt?: string;
+  extraData?: {
+    reception?: {
+      id: string;
+      receptionNo: string;
+      odometerKm: number | null;
+      fuelLevel: number | null;
+    };
+  };
+}
 
 export interface UploadPhotosInput {
   stage: ReceptionStage;
@@ -131,6 +155,19 @@ export const vehicleReceptionsGarageApi = {
     one<ReceptionDetail>(v2HttpClient.post(`${RECEPTIONS_BASE}/${id}/receive`)),
   deliver: (id: string) =>
     one<ReceptionDetail>(v2HttpClient.post(`${RECEPTIONS_BASE}/${id}/deliver`)),
+  /** Dữ liệu điền sẵn cho form tạo phiếu dịch vụ (khách, xe, yêu cầu); 409 nếu phiếu đã gắn RO. */
+  caseDraft: (id: string) =>
+    one<ReceptionCaseDraft>(
+      v2HttpClient.get(`${RECEPTIONS_BASE}/${id}/case-draft`),
+    ),
+  /**
+   * Tạo phiếu dịch vụ từ form (đã điền sẵn và người dùng chỉnh) rồi gắn vào phiếu tiếp nhận.
+   * Trả chi tiết phiếu tiếp nhận (đã có `caseId`, `caseCode`).
+   */
+  createCase: (id: string, payload: object) =>
+    one<ReceptionDetail>(
+      v2HttpClient.post(`${RECEPTIONS_BASE}/${id}/create-case`, payload),
+    ),
   cancel: (id: string, reason: string) =>
     one<ReceptionDetail>(
       v2HttpClient.post(`${RECEPTIONS_BASE}/${id}/cancel`, { reason }),

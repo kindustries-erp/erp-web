@@ -25,6 +25,7 @@ import {
   Wrench,
   Landmark,
   Banknote,
+  Contact,
 } from "lucide-react";
 import type { V2SidebarItem } from "@/v2/shared/components/organisms/v2-sidebar";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
@@ -358,6 +359,18 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         adminOnly: true,
         permission: {
           collection: V2ErpResource.GARAGE_DEBTS,
+          action: V2ErpAction.READ,
+        },
+      },
+      {
+        id: "garage-customer-profiles",
+        labelKey: "v2.nav.items.garageCustomerProfiles",
+        fallback: "Khách hàng garage",
+        icon: Contact,
+        href: "/garage-customer-profiles",
+        adminOnly: true,
+        permission: {
+          collection: V2ErpResource.GARAGE_CUSTOMERS,
           action: V2ErpAction.READ,
         },
       },

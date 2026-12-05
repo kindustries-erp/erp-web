@@ -1,6 +1,7 @@
 import * as React from "react";
 import { V2Image } from "@/v2/shared/components/atoms/v2-image";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { formatV2Phone } from "@/v2/shared/utils/v2Phone";
 import { splitPrintSections } from "../../../domain/rules/receptionPrintLayout.rule";
 import {
   ReceptionStage,
@@ -86,7 +87,7 @@ export const ReceptionPrintForm: React.FC<ReceptionPrintFormProps> = ({
           {field(p("vehicle"), vehicle)}
         </div>
         <div className="flex gap-4">
-          {field(p("phone"), d.customerPhone)}
+          {field(p("phone"), formatV2Phone(d.customerPhone))}
           {field(p("plate"), d.licensePlate)}
           <span className="w-[32%]">
             {field(p("receivedDate"), fmtDate(d.receivedAt ?? d.createdAt))}

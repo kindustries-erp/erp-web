@@ -56,6 +56,21 @@ const NUMBER_KEYS: readonly NumberKey[] = [
   "laborHours",
 ];
 
+/**
+ * Dòng mới chưa nhập gì (không mã, tên, diễn giải, ĐVT, kho, giá, chiết khấu, thuế, giờ công).
+ * Số lượng mặc định 1 và loại mặc định không tính. Dòng trống không gửi lên và không báo lỗi.
+ */
+export const isBlankGarageCaseLine = (draft: GarageCaseEntryLineDraft) =>
+  !draft.lineId &&
+  TEXT_KEYS.every((key) => key === "productTypeCode" || !draft[key].trim()) &&
+  NUMBER_KEYS.every((key) => key === "quantity" || draft[key] === null);
+
+/** Loại dòng theo loại hàng trong danh mục: DV là dịch vụ, còn lại là phụ tùng. */
+export const garageLineTypeOfItem = (itemType?: string | null) =>
+  itemType?.toUpperCase() === GARAGE_LINE_TYPE_SERVICE
+    ? GARAGE_LINE_TYPE_SERVICE
+    : GARAGE_LINE_TYPE_PARTS;
+
 /** Dòng còn hiệu lực theo thứ tự trên phiếu. */
 export const activeGarageCaseLines = (lines: GarageCaseLine[] = []) =>
   lines
@@ -184,19 +199,21 @@ export function buildGarageCaseLinesPlan(
       .map((line) => line.id),
     changedLines,
     addedLines: drafts
-      .filter((draft) => !draft.lineId)
+      .filter((draft) => !draft.lineId && !isBlankGarageCaseLine(draft))
       .map((draft, i) => buildGarageCaseLinePayload(draft, maxNumber + i + 1)),
   };
 }
 
-/** Dòng sai: thiếu cả mã và tên, số âm, hoặc thuế suất trên 100. Trả về khóa dòng. */
+/** Dòng sai: thiếu cả mã và tên, số âm, hoặc thuế suất trên 100 (bỏ qua dòng trống). Trả về khóa dòng. */
 export function validateGarageCaseLineDrafts(
   drafts: readonly GarageCaseEntryLineDraft[],
 ): string[] {
   return drafts
     .filter(
       (draft) =>
-        (!draft.productCode.trim() && !draft.productName.trim()) ||
+        (!isBlankGarageCaseLine(draft) &&
+          !draft.productCode.trim() &&
+          !draft.productName.trim()) ||
         NUMBER_KEYS.some((key) => n(draft[key]) < 0) ||
         n(draft.taxRate) > 100,
     )

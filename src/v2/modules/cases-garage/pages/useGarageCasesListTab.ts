@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Plus } from "lucide-react";
 import {
   buildGarageCaseColumns,
   buildGarageCaseRowActions,
@@ -47,7 +48,11 @@ export function useGarageCasesListTab(): GarageCasesListTab {
     collection: V2ErpResource.GARAGE,
     action: V2ErpAction.UPDATE,
   });
-  const { open } = useGarageCaseOpenParam();
+  const canCreate = useV2HasPermission({
+    collection: V2ErpResource.GARAGE,
+    action: V2ErpAction.CREATE,
+  });
+  const { open, openNew } = useGarageCaseOpenParam();
   const categories = useCaseConfigOptionsQuery().data?.categories;
   const views = useGarageCaseTableViews(GARAGE_CASES_TABLE_ID);
   const { statusGroup, setStatusGroup } = useGarageCaseStatusGroup();
@@ -151,6 +156,15 @@ export function useGarageCasesListTab(): GarageCasesListTab {
           activeKey: statusGroup,
           onChange: setStatusGroup,
         },
+        ...(canCreate
+          ? {
+              create: {
+                label: t("v2.garageCasesPage.create.add", "Thêm phiếu dịch vụ"),
+                icon: React.createElement(Plus, { className: "h-4 w-4" }),
+                onClick: () => openNew(),
+              },
+            }
+          : {}),
       },
     },
     useData: (query) => {

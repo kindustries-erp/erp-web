@@ -4,8 +4,10 @@ import {
   caseLine,
 } from "../garage-case-quote/mocks/garageQuote.fixture";
 import {
+  buildGarageCaseCreatePayload,
   buildGarageCaseEntrySavePlan,
   createGarageCaseEntryDraft,
+  createNewGarageCaseEntryDraft,
   isGarageCaseEntryPlanEmpty,
   validateGarageCaseEntryDraft,
 } from "./garageCaseEntryDraft.helper";
@@ -16,6 +18,8 @@ import {
 import {
   computeGarageEntryLineAmount,
   createNewGarageCaseLineDraft,
+  garageLineTypeOfItem,
+  isBlankGarageCaseLine,
 } from "./garageCaseEntryLines.helper";
 
 const lineA = caseLine({ id: "a", lineNumber: 1 });
@@ -153,13 +157,58 @@ describe("validateGarageCaseEntryDraft", () => {
       header: { ...draft.header, licensePlate: " ", manufactureYear: "1800" },
       lines: [
         { ...draft.lines[0], quantity: -1 },
-        createNewGarageCaseLineDraft(1),
+        { ...createNewGarageCaseLineDraft(1), unitPrice: 50_000 },
+        createNewGarageCaseLineDraft(2),
       ],
     });
+    // Dòng new-2 hoàn toàn trống: bỏ qua, không báo lỗi.
     expect(errors).toEqual({
       header: ["licensePlate", "manufactureYear"],
       lines: ["a", "new-1"],
     });
     expect(validateGarageCaseEntryDraft(draft)).toBeNull();
+  });
+});
+
+describe("phiếu mới", () => {
+  it("bản nháp mới có sẵn một dòng trống; Lưu không gửi dòng trống", () => {
+    const draft = createNewGarageCaseEntryDraft({
+      licensePlate: "51A-1",
+      customerPhone: "84912345678",
+    });
+    expect(draft.lines).toHaveLength(1);
+    expect(isBlankGarageCaseLine(draft.lines[0])).toBe(true);
+    expect(
+      validateGarageCaseEntryDraft(draft, { origin: "NATIVE" }),
+    ).toBeNull();
+    expect(buildGarageCaseCreatePayload(draft).services).toBeUndefined();
+
+    const filled = {
+      ...draft,
+      lines: [
+        draft.lines[0],
+        { ...createNewGarageCaseLineDraft(1), productName: "Thay nhớt" },
+        createNewGarageCaseLineDraft(2),
+      ],
+    };
+    expect(buildGarageCaseCreatePayload(filled).services).toEqual([
+      expect.objectContaining({ productName: "Thay nhớt", lineNumber: 1 }),
+    ]);
+  });
+
+  it("sửa phiếu: dòng trống thêm vào không tính là dòng mới", () => {
+    const draft = createGarageCaseEntryDraft(record);
+    const plan = buildGarageCaseEntrySavePlan(record, {
+      ...draft,
+      lines: [...draft.lines, createNewGarageCaseLineDraft(1)],
+    });
+    expect(isGarageCaseEntryPlanEmpty(plan)).toBe(true);
+  });
+
+  it("loại dòng theo loại hàng danh mục: DV là dịch vụ, còn lại phụ tùng", () => {
+    expect(garageLineTypeOfItem("DV")).toBe("DV");
+    expect(garageLineTypeOfItem("dv")).toBe("DV");
+    expect(garageLineTypeOfItem("VT")).toBe("PT");
+    expect(garageLineTypeOfItem(undefined)).toBe("PT");
   });
 });

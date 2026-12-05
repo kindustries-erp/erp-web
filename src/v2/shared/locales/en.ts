@@ -68,6 +68,7 @@ export const v2En: V2Dictionary = {
         garageCasesV2: "Garage Operations (v2)",
         garageCashflow: "Garage Cashflow",
         garageDebts: "Garage Debts",
+        garageCustomerProfiles: "Garage customers",
         garageDebtsV2: "Garage Debts (v2)",
         garageCashflowV2: "Garage Cashflow (v2)",
         garageOpex: "Garage Opex",

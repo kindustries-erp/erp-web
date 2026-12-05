@@ -34,6 +34,7 @@ import {
   ClipboardList,
   Sliders,
   Calculator,
+  Contact,
   Wrench,
 } from "lucide-react";
 
@@ -115,6 +116,11 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
   );
   const canReadGarageDebts = useHasPermission(
     ErpResource.GARAGE_DEBTS,
+    ErpAction.READ,
+  );
+  // Hồ sơ khách garage: resource `garage_customers` chưa có trong enum V1 nên dùng chuỗi
+  const canReadGarageCustomers = useHasPermission(
+    "garage_customers",
     ErpAction.READ,
   );
   const canReadGarageOpex = canReadGarageCases;
@@ -492,6 +498,14 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           label: t("nav.items.garageDebtsV2", "Công nợ garage (v2)"),
           icon: Users,
           href: "/garage-debts-v2",
+        });
+      }
+      if (canReadGarageCustomers && isAdminEmail) {
+        items.push({
+          id: "garage-customer-profiles",
+          label: t("nav.items.garageCustomerProfiles", "Khách hàng garage"),
+          icon: Contact,
+          href: "/garage-customer-profiles",
         });
       }
       if (canReadGarageOpex) {

@@ -85,6 +85,12 @@ export function buildReceptionFooter({
       loading: checks.saving,
       onClick: () => void checks.save(),
     });
+  if (actions.canCreateCase)
+    buttons.push({
+      label: a("createCase"),
+      variant: "outline",
+      onClick: () => void actions.createCase(),
+    });
   if (actions.can(ReceptionAction.RECEIVE))
     buttons.push({
       label: a("receive"),
@@ -98,18 +104,26 @@ export function buildReceptionFooter({
       onClick: () => actions.open(ReceptionConfirm.DELIVER),
     });
 
-  return { buttons, menu: draftMenu(a, actions, print) };
+  return { buttons, menu: draftMenu(a, actions, print, false) };
 }
 
-/** Menu phụ: In / Xuất PDF, Hủy phiếu, Xóa nháp (theo quyền và trạng thái). */
+/** Menu phụ: In / Xuất PDF, Tạo phiếu dịch vụ, Hủy phiếu, Xóa nháp (theo quyền và trạng thái). */
 function draftMenu(
   a: (key: string) => string,
   actions: ReceptionActionsController,
   print: () => void,
+  /** Màn nhập một trang không còn chỗ cho nút riêng: đưa "Tạo phiếu dịch vụ" vào menu. */
+  withCreateCase = true,
 ): V2DropdownEntry[] {
   const menu: V2DropdownEntry[] = [
     { key: "print", label: a("print"), onClick: print },
   ];
+  if (withCreateCase && actions.canCreateCase)
+    menu.push({
+      key: "createCase",
+      label: a("createCase"),
+      onClick: () => void actions.createCase(),
+    });
   if (actions.can(ReceptionAction.CANCEL))
     menu.push({
       key: "cancel",

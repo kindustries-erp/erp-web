@@ -1,5 +1,7 @@
+import type * as React from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render as rtlRender, screen } from "@testing-library/react";
 import {
   caseDetail,
   caseLine,
@@ -7,9 +9,26 @@ import {
 import { createGarageCaseEntryDraft } from "../garageCaseEntryDraft.helper";
 import { GarageCaseEntryView } from "./GarageCaseEntryView";
 
+vi.mock("@/v2/core/garage-customers/api/garageCustomersApi", async (orig) => ({
+  ...(await orig<object>()),
+  garageCustomersApi: {
+    suggest: vi.fn().mockResolvedValue([]),
+    lookup: vi.fn().mockResolvedValue(null),
+  },
+}));
+
+const render = (ui: React.ReactElement) =>
+  rtlRender(ui, {
+    wrapper: ({ children }) => (
+      <QueryClientProvider client={new QueryClient()}>
+        {children}
+      </QueryClientProvider>
+    ),
+  });
+
 const record = caseDetail({
-  diagnosis: "Kèn yếu",
-  overriddenFields: ["diagnosis"],
+  requestDescription: "Kèn yếu",
+  overriddenFields: ["requestDescription"],
   services: [caseLine({ id: "a", overriddenFields: ["quantity"] })],
 });
 
@@ -25,9 +44,11 @@ describe("GarageCaseEntryView", () => {
     const onRevert = vi.fn();
     render(<GarageCaseEntryView record={record} onRevert={onRevert} />);
     fireEvent.click(
-      screen.getByRole("button", { name: "Về giá trị KGara: Chẩn đoán" }),
+      screen.getByRole("button", {
+        name: "Về giá trị KGara: Yêu cầu của khách",
+      }),
     );
-    expect(onRevert).toHaveBeenCalledWith({ fields: ["diagnosis"] });
+    expect(onRevert).toHaveBeenCalledWith({ fields: ["requestDescription"] });
     fireEvent.click(screen.getByRole("button", { name: "Về giá trị KGara 1" }));
     expect(onRevert).toHaveBeenCalledWith({ lineId: "a" });
   });
@@ -41,8 +62,8 @@ describe("GarageCaseEntryView", () => {
       onAddLine: vi.fn(),
     };
     render(<GarageCaseEntryView record={record} form={form} />);
-    expect(screen.getByLabelText("Chẩn đoán")).toBeTruthy();
-    fireEvent.click(screen.getByText("Thêm phụ tùng"));
-    expect(form.onAddLine).toHaveBeenCalledWith("PT");
+    expect(screen.getByLabelText("Yêu cầu của khách")).toBeTruthy();
+    fireEvent.click(screen.getByText("Thêm dòng"));
+    expect(form.onAddLine).toHaveBeenCalled();
   });
 });

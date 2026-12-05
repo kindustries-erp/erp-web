@@ -7,13 +7,18 @@ import {
   V2Text,
   V2ToolbarIconButton,
 } from "@/v2/shared/components";
-import { LineItemCodeInput } from "@/v2/shared/context/LineItemCodeFieldContext";
+import {
+  LineItemSearchFieldKind,
+  LineItemSearchInput,
+  type LineItemSearchPick,
+} from "@/v2/shared/context/LineItemSearchFieldContext";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { GarageCaseLine } from "../../../cases";
 import { formatQuoteNumber } from "../../garage-case-quote";
 import {
   computeGarageEntryLineAmount,
   GARAGE_LINE_TYPE_PARTS,
+  garageLineTypeOfItem,
   GARAGE_LINE_TYPE_SERVICE,
   type GarageCaseEntryLineDraft,
 } from "../garageCaseEntryLines.helper";
@@ -99,25 +104,33 @@ export function GarageCaseEntryLineCell({
       </V2Button>
     );
   }
-  if (column === C.CODE) {
-    if (!editing) return draft.productCode || "—";
+  if (column === C.CODE || column === C.NAME) {
+    const isCode = column === C.CODE;
+    const key = isCode ? "productCode" : "productName";
+    if (!editing) return draft[key] || "—";
+    // Gõ mã hoặc tên đều tìm trong danh mục; chọn thì điền mã, tên, ĐVT và loại dòng.
+    const pick = (item: LineItemSearchPick) =>
+      onChange({
+        ...draft,
+        productCode: item.itemCode,
+        productName: item.itemName || draft.productName,
+        unitName: item.unit ?? draft.unitName,
+        productTypeCode: garageLineTypeOfItem(item.itemType),
+      });
     return (
-      <LineItemCodeInput
-        ariaLabel={label("code", "Mã SP")}
-        value={draft.productCode}
-        onPick={(pick) =>
-          onChange({
-            ...draft,
-            productCode: pick.itemCode,
-            productName: pick.itemName ?? draft.productName,
-            unitName: pick.unit ?? draft.unitName,
-          })
+      <LineItemSearchInput
+        ariaLabel={isCode ? label("code", "Mã SP") : label(column, column)}
+        field={
+          isCode ? LineItemSearchFieldKind.CODE : LineItemSearchFieldKind.NAME
         }
+        value={draft[key]}
+        onTextChange={(value) => onChange({ ...draft, [key]: value })}
+        onPick={pick}
       />
     );
   }
-  if (column === C.NAME || column === C.UNIT) {
-    const key = column === C.NAME ? "productName" : "unitName";
+  if (column === C.UNIT) {
+    const key = "unitName";
     if (!editing) return draft[key] || "—";
     return (
       <V2Input

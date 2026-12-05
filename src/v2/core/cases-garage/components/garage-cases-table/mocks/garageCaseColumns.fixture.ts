@@ -43,6 +43,8 @@ export const caseItem = (
     manufactureYear: 2020,
     payerCode: "BH01",
     payerName: "Bảo hiểm A",
+    customerId: null,
+    customerPhone: "84912345678",
     customerCode: "KH001",
     customerName: "Công ty A",
     voucherCustomerName: null,

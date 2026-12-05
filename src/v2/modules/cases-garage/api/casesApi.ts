@@ -4,6 +4,7 @@ import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
 import type {
   GarageCaseConfigOptions,
   GarageCaseConfigPayload,
+  GarageCaseCreatePayload,
   GarageCaseCustomerCasesResponse,
   GarageCaseDetail,
   GarageCaseHeaderPayload,
@@ -57,6 +58,9 @@ const getData = async <T>(
 
 /** Tab Phiếu dịch vụ và drawer chi tiết. `branchId` là chi nhánh ERP, bỏ trống là mọi chi nhánh. */
 export const casesApi = {
+  /** Tạo phiếu nhập tay (đầu phiếu và hạng mục); trả phiếu vừa tạo. */
+  create: (payload: GarageCaseCreatePayload, branchId?: string) =>
+    send("post", BASE, branchId, payload),
   list: (params: CaseListParams = {}, branchId?: string) =>
     getData<GarageCaseListResponse>(BASE, branchId, params),
 

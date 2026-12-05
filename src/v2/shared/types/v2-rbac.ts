@@ -28,6 +28,8 @@ export enum V2ErpResource {
   GARAGE_VEHICLE_RECEPTIONS = "garage_vehicle_receptions",
   /** Cấu hình khối/hạng mục/góc chụp của phiếu tiếp nhận */
   GARAGE_VEHICLE_CHECK_TEMPLATES = "garage_vehicle_check_templates",
+  /** Hồ sơ khách garage (SĐT, xe, lịch sử phiếu, công nợ) */
+  GARAGE_CUSTOMERS = "garage_customers",
   AI_HUB_GARAGE = "ai_hub_garage",
   COMPANY_PROFILE = "company_profile",
   ACCOUNTING_CONFIGS = "accounting_configs",

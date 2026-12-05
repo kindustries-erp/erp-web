@@ -73,17 +73,48 @@ describe("useReceptionDrawer", () => {
     act(() =>
       result.current.patch({ customerName: "An", licensePlate: "51H-1" }),
     );
+    act(() => result.current.changePhone("912345678"));
     let saved: ReceptionDetail | null = null;
     await act(async () => {
       saved = await result.current.save();
     });
     expect(create).toHaveBeenCalledWith(
-      expect.objectContaining({ customerName: "An", licensePlate: "51H-1" }),
+      expect.objectContaining({
+        customerName: "An",
+        licensePlate: "51H-1",
+        customerPhone: "912345678",
+        customerId: null,
+      }),
     );
     expect(submitDraft).toHaveBeenCalledWith(created);
     expect(toast.ok).toHaveBeenCalledWith("created");
     expect(param.replace).toHaveBeenCalledWith("r9");
     expect(saved).toBe(created);
+  });
+
+  it("chọn khách thì điền id, mã, tên; gõ số khác thì bỏ khách", () => {
+    Object.assign(param, { openValue: "new", isNew: true });
+    const { result } = renderHook(() => useReceptionDrawer());
+    act(() =>
+      result.current.resolveCustomer({
+        id: "g1",
+        code: "KHG-0001",
+        name: "Nguyễn An",
+      } as never),
+    );
+    expect(result.current.form).toMatchObject({
+      customerId: "g1",
+      customerCode: "KHG-0001",
+      customerName: "Nguyễn An",
+    });
+    act(() => result.current.changePhone("98"));
+    expect(result.current.form).toMatchObject({
+      customerPhone: "98",
+      customerId: null,
+      customerCode: "",
+      customerName: "Nguyễn An",
+    });
+    expect(result.current.attempted).toBe(false);
   });
 
   it("thiếu tên khách hoặc biển số thì cảnh báo, không gọi API", async () => {
