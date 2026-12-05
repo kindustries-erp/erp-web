@@ -322,6 +322,22 @@ export const v2En: V2Dictionary = {
     activityTimeline: {
       empty: "No activities recorded",
     },
+    sectionNav: {
+      current: "viewing",
+      summary: {
+        errors: "{{count}} error(s)",
+        errorsAria:
+          "{{count}} section(s) with errors, click to go to the first one",
+        done: "{{done}}/{{total}}",
+        doneAria: "{{done}} of {{total}} sections filled",
+      },
+      status: {
+        empty: "no information yet",
+        partial: "incomplete",
+        complete: "filled in",
+        error: "has errors",
+      },
+    },
     dropdown: {
       optionsTitle: "Action options",
     },

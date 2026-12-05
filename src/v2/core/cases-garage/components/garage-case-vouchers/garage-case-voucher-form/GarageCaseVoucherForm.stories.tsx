@@ -5,10 +5,8 @@ import {
   createGarageVoucherDraft,
   type GarageCaseVoucherContext,
 } from "../garageCaseVoucherDraft.helper";
-import {
-  GarageCaseVoucherForm,
-  type GarageCaseVoucherFormProps,
-} from "./GarageCaseVoucherForm";
+import { GarageCaseVoucherForm } from "./GarageCaseVoucherForm";
+import type { GarageCaseVoucherFormProps } from "./GarageCaseVoucherForm.type";
 
 const context: GarageCaseVoucherContext = {
   caseCode: "SC-202612-001",

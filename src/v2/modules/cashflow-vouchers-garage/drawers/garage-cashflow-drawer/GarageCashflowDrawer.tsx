@@ -20,7 +20,7 @@ import {
   type GarageCashflowDrawerProps,
 } from "./GarageCashflowDrawer.type";
 
-/** Drawer phiếu thu chi garage: xem (Chi tiết / Chuyển khoản & QR / Trừ công nợ), tạo, sửa (Thông tin / Chuyển khoản & QR). */
+/** Drawer phiếu thu chi garage: xem (tab Chi tiết / Trừ công nợ), tạo và sửa (một form có thanh mục lục). */
 export const GarageCashflowDrawer: React.FC<GarageCashflowDrawerProps> = (
   props,
 ) => {
@@ -56,22 +56,13 @@ export const GarageCashflowDrawer: React.FC<GarageCashflowDrawerProps> = (
           onClick: () => void ctl.save(),
         },
       ];
-  const transferTab = { key: Tab.TRANSFER, label: k("tabTransfer") };
+  // Xem: tab Chi tiết | Trừ công nợ. Tạo/sửa: một form có thanh mục lục, không có tab.
   const tabs = viewing
     ? [
         { key: Tab.DETAIL, label: k("tabDetail") },
-        transferTab,
         { key: Tab.ALLOCATIONS, label: k("tabAllocations") },
       ]
-    : [
-        {
-          key: Tab.DETAIL,
-          label: k("tabInfo"),
-          dot: ctl.hasFormErrors,
-          dotColor: "rose" as const,
-        },
-        transferTab,
-      ];
+    : [];
 
   const body = <GarageCashflowDrawerBody ctl={ctl} />;
 
@@ -99,6 +90,7 @@ export const GarageCashflowDrawer: React.FC<GarageCashflowDrawerProps> = (
         actions={actions}
       >
         <div
+          ref={ctl.nav.bodyRef}
           className="flex flex-col gap-3"
           data-testid="garage-cashflow-drawer"
         >

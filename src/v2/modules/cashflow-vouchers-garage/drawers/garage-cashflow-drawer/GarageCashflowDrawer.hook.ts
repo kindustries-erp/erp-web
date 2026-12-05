@@ -16,13 +16,14 @@ import {
   uploadGarageCashflowPendingFiles,
 } from "../../api";
 import { useGarageCashflowForm } from "./GarageCashflowDrawer.form.hook";
+import { useGarageCashflowSectionNav } from "./GarageCashflowDrawer.nav.hook";
 import {
   GarageCashflowDrawerMode as Mode,
   GarageCashflowDrawerTab,
   type GarageCashflowDrawerProps,
 } from "./GarageCashflowDrawer.type";
 
-/** Drawer phiếu: tải chi tiết + phân bổ, tab, form và lưu (tạo / sửa). */
+/** Drawer phiếu: tải chi tiết + phân bổ, tab (khi xem), form + mục lục và lưu (tạo / sửa). */
 export function useGarageCashflowDrawer({
   state,
   onClose,
@@ -55,6 +56,7 @@ export function useGarageCashflowDrawer({
   const [showDiscardConfirm, setShowDiscardConfirm] = React.useState(false);
   // Tệp chọn khi tạo phiếu: tải lên sau khi phiếu đã có id.
   const [pendingFiles, setPendingFiles] = React.useState<File[]>([]);
+  const nav = useGarageCashflowSectionNav(t, form, id, pendingFiles.length);
   const dirty = mode !== Mode.VIEW && (form.dirty || pendingFiles.length > 0);
 
   React.useEffect(() => {
@@ -116,8 +118,7 @@ export function useGarageCashflowDrawer({
 
   const save = async () => {
     if (!form.validate()) {
-      // Lỗi nhập đều nằm ở tab Thông tin: đưa người dùng về đó.
-      setTab(GarageCashflowDrawerTab.DETAIL);
+      nav.requestReveal(); // cuộn tới nhóm lỗi đầu tiên
       return;
     }
     setSubmitError(null);
@@ -149,8 +150,7 @@ export function useGarageCashflowDrawer({
       setPendingFiles((prev) => [...prev, ...files]),
     removePendingFile: (index: number) =>
       setPendingFiles((prev) => prev.filter((_, i) => i !== index)),
-    hasFormErrors:
-      Object.values(form.errors).some(Boolean) || !!form.splitError,
+    nav,
     save,
     submitError,
     allocations,

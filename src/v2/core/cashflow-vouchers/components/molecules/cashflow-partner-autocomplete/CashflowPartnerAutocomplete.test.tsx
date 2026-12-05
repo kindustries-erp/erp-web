@@ -18,6 +18,20 @@ const partners = [
 ];
 
 describe("CashflowPartnerAutocomplete", () => {
+  it("ô cao 32px (h-8) như các ô khác của form", () => {
+    render(
+      <CashflowPartnerAutocomplete
+        value=""
+        onChange={vi.fn()}
+        partners={partners}
+        onSelect={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByRole("combobox", { name: "Đối tượng" }).className,
+    ).toMatch(/\bh-8\b/);
+  });
+
   it("gõ thì báo tên + chữ tìm; chọn gợi ý trả về đúng đối tượng", () => {
     const onChange = vi.fn();
     const onSearchChange = vi.fn();

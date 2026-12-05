@@ -25,6 +25,15 @@ function Harness(over: Partial<V2AutocompleteInputProps>) {
 const input = () => screen.getByRole("combobox", { name: "Người làm" });
 
 describe("V2AutocompleteInput", () => {
+  it("cỡ mặc định lg (h-10); sizeVariant=sm thì h-8 cho khớp ô form", () => {
+    const { unmount } = render(<Harness />);
+    expect(input().className).toMatch(/\bh-10\b/);
+    unmount();
+    render(<Harness sizeVariant="sm" />);
+    expect(input().className).toMatch(/\bh-8\b/);
+    expect(input().className).not.toMatch(/\bh-10\b/);
+  });
+
   it("gõ thì hiện gợi ý lọc không dấu; bấm gợi ý thì điền và đóng", () => {
     const onSelect = vi.fn();
     render(<Harness onSelect={onSelect} />);

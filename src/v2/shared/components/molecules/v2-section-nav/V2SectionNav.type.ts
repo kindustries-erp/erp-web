@@ -1,0 +1,33 @@
+/** Trạng thái dữ liệu của một nhóm trong form, hiện bằng biểu tượng trên thanh mục lục. */
+export enum V2SectionStatus {
+  /** Chưa ô nào có giá trị do người dùng nhập. */
+  EMPTY = "empty",
+  /** Có ô bắt buộc nhưng mới điền một phần. */
+  PARTIAL = "partial",
+  /** Đủ ô bắt buộc (nhóm không bắt buộc: có ít nhất một giá trị). */
+  COMPLETE = "complete",
+  /** Nhóm đang có lỗi kiểm tra; đè lên các trạng thái khác. */
+  ERROR = "error",
+}
+
+export interface V2SectionNavItem {
+  /** Khớp với `sectionKey` của `DrawerSection` (hoặc `data-section-key` của phần tử đích). */
+  key: string;
+  label: string;
+  /** Nhãn ngắn hiện trên thanh khi chật; `label` đầy đủ vẫn ở tooltip và chữ cho trình đọc màn hình. */
+  shortLabel?: string;
+  /** Không truyền: chỉ hiện số thứ tự, không báo trạng thái. */
+  status?: V2SectionStatus;
+  /** Giải thích thêm trong tooltip, ví dụ "thiếu số tài khoản". */
+  hint?: string;
+  /** Tỉ lệ ô bắt buộc đã điền (0–1) khi `status` là `partial`; vẽ thành vòng tiến độ. */
+  progress?: number;
+}
+
+export interface V2SectionNavProps {
+  items: V2SectionNavItem[];
+  /** Nhãn của vùng điều hướng; cũng là tiêu đề nhỏ đầu thanh (ẩn trên mobile). */
+  ariaLabel: string;
+  className?: string;
+  "data-testid"?: string;
+}

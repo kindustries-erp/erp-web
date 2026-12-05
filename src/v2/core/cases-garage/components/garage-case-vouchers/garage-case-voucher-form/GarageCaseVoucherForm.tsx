@@ -6,9 +6,7 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import {
   switchGarageVoucherPayer,
   switchGarageVoucherType,
-  type GarageCaseVoucherContext,
   type GarageCaseVoucherDraft,
-  type GarageCaseVoucherErrors,
   type GarageVoucherPayer,
   type GarageVoucherType,
 } from "../garageCaseVoucherDraft.helper";
@@ -22,41 +20,18 @@ import {
   garageVoucherGridClass,
   garageVoucherHalfClass,
   layoutGarageVoucherFields,
-  type GarageVoucherColumns,
 } from "./GarageCaseVoucherForm.layout";
+import { GarageVoucherNavKey } from "./GarageCaseVoucherForm.nav";
+import type { GarageCaseVoucherFormProps } from "./GarageCaseVoucherForm.type";
 import {
   GarageVoucherExpectedToggle,
   withGarageVoucherTypeAddon,
 } from "./GarageCaseVoucherForm.typeRow";
 
-export interface GarageCaseVoucherFormProps {
-  context: GarageCaseVoucherContext;
-  draft: GarageCaseVoucherDraft;
-  onChange: (draft: GarageCaseVoucherDraft) => void;
-  errors?: GarageCaseVoucherErrors;
-  /** Lỗi API trả về khi lưu (luật nhập phiếu do API kiểm). */
-  submitError?: string | null;
-  disabled?: boolean;
-  /** Sửa phiếu: không đổi được Thu/Chi. */
-  lockType?: boolean;
-  /** Lập phiếu ngoài phiếu dịch vụ: hiện ô biển số. */
-  showLicensePlate?: boolean;
-  /** Ô chọn phiếu dịch vụ do module gắn vào (cần gọi API), hiện đầu nhóm "Đối tượng và xe". */
-  caseSlot?: React.ReactNode;
-  /** Ô đối tượng có gợi ý danh bạ (module gắn vào); thay ô nhập tên mặc định. */
-  partnerSlot?: React.ReactNode;
-  /** Nhóm Đính kèm (module gắn vào); không truyền thì không hiện nhóm. */
-  attachmentSlot?: React.ReactNode;
-  /** Số cột lưới: 2 (mặc định, modal) hoặc 4 (drawer). */
-  columns?: GarageVoucherColumns;
-  /** Cho tạo phiếu dự thu/dự chi (công tắc "Phiếu dự kiến"). */
-  allowExpected?: boolean;
-}
-
 /**
  * Form phiếu thu chi garage V2: tạo trong phiếu dịch vụ (điền sẵn), hoặc tạo/sửa ngoài phiếu DV.
- * Chia nhóm: Thông tin phiếu (kèm hình thức), Đối tượng và xe (kèm phiếu DV), Đính kèm, Ghi chú.
- * Chuyển khoản & QR do module đặt ở chỗ khác (drawer: tab riêng).
+ * Chia nhóm: Thông tin phiếu (kèm hình thức), Đối tượng và xe (kèm phiếu DV), Chuyển khoản & QR (slot),
+ * Đính kèm (slot), Ghi chú. Mỗi nhóm có `sectionKey` (xem `garageVoucherNavKeys`) cho thanh mục lục.
  */
 export function GarageCaseVoucherForm({
   context,
@@ -69,6 +44,7 @@ export function GarageCaseVoucherForm({
   showLicensePlate,
   caseSlot,
   partnerSlot,
+  transferSlot,
   attachmentSlot,
   allowExpected,
   columns = 2,
@@ -132,7 +108,7 @@ export function GarageCaseVoucherForm({
     />
   );
   const section = (key: string, children: React.ReactNode) => (
-    <DrawerSection title={tr(`section.${key}`)} collapsible>
+    <DrawerSection title={tr(`section.${key}`)} collapsible sectionKey={key}>
       <div data-testid={`garage-voucher-section-${key}`}>{children}</div>
     </DrawerSection>
   );
@@ -158,7 +134,9 @@ export function GarageCaseVoucherForm({
           {grid(Section.PARTNER, true, (f) => !isPayer(f))}
         </div>,
       )}
-      {attachmentSlot && section("attachments", attachmentSlot)}
+      {transferSlot && section(GarageVoucherNavKey.TRANSFER, transferSlot)}
+      {attachmentSlot &&
+        section(GarageVoucherNavKey.ATTACHMENTS, attachmentSlot)}
       {section(
         Section.NOTE,
         <>

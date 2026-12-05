@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import { V2_TONE_SOFT_CLASS, V2Tone } from "@/v2/shared/constants/v2Tone";
 import { cn } from "@/v2/shared/utils/cn";
 
 const badgeVariants = cva(
@@ -14,11 +15,10 @@ const badgeVariants = cva(
         destructive:
           "border-transparent bg-destructive text-destructive-foreground shadow hover:bg-destructive/80",
         outline: "border-border text-foreground",
-        success:
-          "border-transparent bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
-        warning:
-          "border-transparent bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/20",
-        pro: "border-amber-500/20 bg-amber-500/15 text-amber-700 dark:text-amber-400 font-bold uppercase tracking-wider",
+        // Màu trạng thái theo token theme, dùng chung với V2Progress và V2SectionNav.
+        success: V2_TONE_SOFT_CLASS[V2Tone.SUCCESS],
+        warning: V2_TONE_SOFT_CLASS[V2Tone.WARNING],
+        pro: `${V2_TONE_SOFT_CLASS[V2Tone.WARNING]} font-bold uppercase tracking-wider`,
       },
       size: {
         default: "px-2.5 py-0.5 text-xs",

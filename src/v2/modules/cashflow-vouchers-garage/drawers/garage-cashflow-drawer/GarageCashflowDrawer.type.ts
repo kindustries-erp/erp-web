@@ -5,9 +5,8 @@ export enum GarageCashflowDrawerMode {
 }
 
 export enum GarageCashflowDrawerTab {
+  /** Chỉ dùng khi xem; tạo/sửa là một form có thanh mục lục, không có tab. */
   DETAIL = "detail",
-  /** Chuyển khoản & QR: có ở cả xem lẫn tạo/sửa. */
-  TRANSFER = "transfer",
   ALLOCATIONS = "allocations",
 }
 

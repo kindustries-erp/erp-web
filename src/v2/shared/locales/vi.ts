@@ -321,6 +321,21 @@ export const v2Vi = {
     activityTimeline: {
       empty: "Chưa có sự kiện nào",
     },
+    sectionNav: {
+      current: "đang xem",
+      summary: {
+        errors: "{{count}} lỗi",
+        errorsAria: "Có {{count}} nhóm lỗi, bấm để tới nhóm lỗi đầu tiên",
+        done: "{{done}}/{{total}}",
+        doneAria: "Đã có thông tin {{done}}/{{total}} nhóm",
+      },
+      status: {
+        empty: "chưa có thông tin",
+        partial: "chưa đủ",
+        complete: "đã có thông tin",
+        error: "có lỗi",
+      },
+    },
     dropdown: {
       optionsTitle: "Tùy chọn thao tác",
     },

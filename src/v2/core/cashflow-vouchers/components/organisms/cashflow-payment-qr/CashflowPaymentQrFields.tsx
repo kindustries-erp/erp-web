@@ -57,6 +57,7 @@ export function CashflowPaymentQrFields({ qr, section }: Props) {
             error={qr.accountNumberInvalid ? k("accountNumberInvalid") : null}
           >
             <V2Input
+              size="sm"
               data-testid="cashflow-qr-account-number"
               value={info.accountNumber}
               onChange={(e) => qr.setAccountNumber(e.target.value)}
@@ -67,6 +68,7 @@ export function CashflowPaymentQrFields({ qr, section }: Props) {
           </DrawerField>
           <DrawerField label={k("accountName")}>
             <V2Input
+              size="sm"
               value={info.accountName}
               onChange={(e) => qr.setAccountName(e.target.value)}
               disabled={readOnly}
@@ -85,6 +87,7 @@ export function CashflowPaymentQrFields({ qr, section }: Props) {
       </DrawerField>
       <DrawerField label={k("content")}>
         <V2Input
+          size="sm"
           data-testid="cashflow-qr-content"
           value={info.content}
           onChange={(e) => qr.setContent(e.target.value)}

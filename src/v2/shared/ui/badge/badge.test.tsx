@@ -19,16 +19,18 @@ describe("V2 Badge Primitive", () => {
     expect(badge).toHaveClass("text-secondary-foreground");
   });
 
-  it("renders success variant with emerald classes", () => {
+  it("renders success variant with success tone of the theme", () => {
     render(<Badge variant="success">Hoàn tất</Badge>);
     const badge = screen.getByText("Hoàn tất");
-    expect(badge).toHaveClass("bg-emerald-500/15");
+    expect(badge.className).toContain("var(--approve-fg)");
+    expect(badge.className).not.toMatch(/emerald-/);
   });
 
-  it("renders warning variant with amber classes", () => {
+  it("renders warning variant with warning tone of the theme", () => {
     render(<Badge variant="warning">Cảnh báo</Badge>);
     const badge = screen.getByText("Cảnh báo");
-    expect(badge).toHaveClass("bg-amber-500/15");
+    expect(badge.className).toContain("var(--warn-fg)");
+    expect(badge.className).not.toMatch(/amber-/);
   });
 
   it("applies custom className correctly", () => {

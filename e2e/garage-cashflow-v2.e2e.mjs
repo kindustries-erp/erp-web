@@ -9,7 +9,14 @@
 //    tài khoản nhận + QR; lưu → API trả qr*, phiếu V1 cùng id có QR, danh bạ tăng lượt dùng; bản in có QR.
 // G1/H5: drawer 4 nhóm (Thông tin, Đối tượng và xe có Phiếu DV, Đính kèm, Ghi chú), công tắc một nhãn,
 //    Số tiền/Ngày/Nội dung cùng hàng ở 1600px. H7: chữ tab đang chọn theo màu nút tab ở theme sáng/tối,
-//    công tắc dự kiến cạnh Thu/Chi (hover icon hiện mô tả), Bên trả cùng hàng và trước Đối tượng. H5b: tài khoản nhận nằm ở tab "Chuyển khoản & QR".
+//    công tắc dự kiến cạnh Thu/Chi (hover icon hiện mô tả), Bên trả cùng hàng và trước Đối tượng.
+//    KINDU-3186: tạo/sửa không có tab, thanh "Mục lục phiếu" cuộn tới nhóm (H7), lưu lỗi cuộn về nhóm lỗi (H8);
+//    KINDU-3200: ô cao 32px (H9), tiến độ cuộn và pill chỉ báo (H10), trạng thái từng mục (H11);
+//    KINDU-3210: thanh vừa ở 1600px, có vạch nối (H12), mobile tự thu gọn + 44px (H13 trong F1),
+//    màu theo token theme, nút "N lỗi", bàn phím (H14);
+//    KINDU-3240: bấm mục không giật về mục cũ (H15), bo góc 8px (H17);
+//    KINDU-3256: bỏ vạch tiến độ (H10), khoảng cách đều quanh mục lục (H18), viền pill mục đầu (H19);
+//    H5b: tài khoản nhận nằm ở nhóm Chuyển khoản & QR của cùng form; B4: xem có tab Chi tiết | Trừ công nợ.
 // H6: tạo phiếu kèm 2 tệp → sửa thêm 1 → đủ 3 thì ẩn ô tải; API nhận tệp thứ 4 → 400.
 // CÓ GHI DB: chỉ chạy trên DB dev/test. Phiếu thử còn sót được hủy (soft) ở `finally`.
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin).
@@ -409,6 +416,43 @@ try {
             .click();
           const drawer = page.getByTestId("garage-cashflow-drawer");
           await drawer.getByTestId("cashflow-voucher-info").waitFor();
+          // B4: xem có 2 tab; QR là nhóm trong Chi tiết; chữ tab đang chọn theo màu nút tab ở sáng/tối.
+          const viewTabs = await page
+            .locator("[data-v2-standard-drawer]")
+            .getByRole("tab")
+            .allInnerTexts();
+          const viewNav = await page
+            .getByRole("navigation", { name: "Mục lục phiếu" })
+            .locator("[data-section-nav-item]")
+            .evaluateAll((els) => els.map((e) => e.dataset.label));
+          const tabColors = () =>
+            page
+              .locator("[data-v2-standard-drawer]")
+              .getByRole("tab", { name: "Chi tiết" })
+              .evaluate((el) => {
+                const label = el.querySelector("span") ?? el;
+                return [
+                  getComputedStyle(el).color,
+                  getComputedStyle(label).color,
+                ];
+              });
+          const light = await tabColors();
+          await page.evaluate(() =>
+            document.documentElement.classList.add("dark"),
+          );
+          const dark = await tabColors();
+          await page.evaluate(() =>
+            document.documentElement.classList.remove("dark"),
+          );
+          await shot(page, "B4-view");
+          check(
+            "B4 xem: tab Chi tiết | Trừ công nợ, QR trong Chi tiết, màu chữ tab đúng theme",
+            viewTabs.join("|") === "Chi tiết|Trừ công nợ" &&
+              viewNav.includes("Chuyển khoản & QR") &&
+              light[0] === light[1] &&
+              dark[0] === dark[1],
+            `tab=${viewTabs.join("|")} mục lục=${viewNav.join("|")} sáng=${light.join("|")} tối=${dark.join("|")}`,
+          );
           await page.getByRole("tab", { name: "Trừ công nợ" }).click();
           await drawer.getByTestId("cashflow-allocations").waitFor();
           const text = await drawer
@@ -600,20 +644,26 @@ try {
           .getByTestId("garage-voucher-section-partner")
           .getByTestId("garage-voucher-case")
           .count();
-        const qrOnInfo = await drawer
-          .getByTestId("garage-cashflow-tab-info")
-          .getByPlaceholder("Nhập số tài khoản")
+        // Tạo/sửa không còn tab: QR là nhóm "transfer" trong cùng form.
+        const drawerTabs = await page
+          .locator("[data-v2-standard-drawer]")
+          .getByRole("tab")
           .count();
+        const navLabels = await page
+          .getByRole("navigation", { name: "Mục lục phiếu" })
+          .locator("[data-section-nav-item]")
+          .evaluateAll((els) => els.map((e) => e.dataset.label));
         const checked = await drawer
           .getByRole("radio", { name: "Chi", exact: true })
           .getAttribute("aria-checked");
         check(
           "G1 nút chia đôi → Tạo phiếu chi, drawer chia nhóm",
           checked === "true" &&
-            sections.join(",") === "info,partner,attachments,note" &&
+            sections.join(",") === "info,partner,transfer,attachments,note" &&
             caseInPartner === 1 &&
-            qrOnInfo === 0,
-          `chi=${checked} nhóm=${sections.join(",")} phiếuDV trong đối tượng=${caseInPartner} QR ở tab chính=${qrOnInfo}`,
+            drawerTabs === 0 &&
+            navLabels.length === 5,
+          `chi=${checked} nhóm=${sections.join(",")} phiếuDV trong đối tượng=${caseInPartner} tab drawer=${drawerTabs} mục lục=${navLabels.join("|")}`,
         );
         // H5: công tắc chỉ một nhãn; Số tiền, Ngày, Nội dung cùng hàng.
         const switchLabels = await drawer
@@ -625,7 +675,7 @@ try {
           // Nhãn bắt buộc có thêm dấu * nên so theo đầu chuỗi.
           const esc = label.replace(/[()]/g, "\\$&");
           const box = await drawer
-            .getByTestId("garage-cashflow-tab-info")
+            .getByTestId("garage-voucher-section-info")
             .locator("label")
             .filter({ hasText: new RegExp(`^${esc}\\s*\\*?$`) })
             .first()
@@ -642,28 +692,468 @@ try {
       },
     );
 
+    await step("H9 các ô một dòng cao bằng nhau (32px)", page, async () => {
+      const heights = await page
+        .getByTestId("garage-cashflow-drawer")
+        .evaluate((root) =>
+          Array.from(
+            root.querySelectorAll(
+              "input:not([type=file]):not([type=radio]):not([type=checkbox]):not([type=hidden]), button[role=combobox]",
+            ),
+          )
+            .filter((el) => el.getBoundingClientRect().height > 0)
+            .map((el) => ({
+              ph: (
+                el.getAttribute("placeholder") ??
+                el.textContent ??
+                ""
+              ).slice(0, 18),
+              h: Math.round(el.getBoundingClientRect().height),
+            })),
+        );
+      const off = heights.filter((x) => Math.abs(x.h - 32) > 1);
+      check(
+        "H9 các ô một dòng cao bằng nhau (32px)",
+        heights.length >= 8 && off.length === 0,
+        `số ô=${heights.length} lệch=${JSON.stringify(off)}`,
+      );
+    });
+
     await step(
-      "H7 tab chuẩn, công tắc cạnh Thu/Chi, Bên trả trước Đối tượng",
+      "H12 thanh mục lục vừa ở 1600px, có vạch nối, ô tổng kết",
+      page,
+      async () => {
+        const nav = page.getByRole("navigation", { name: "Mục lục phiếu" });
+        const info = await nav.evaluate((el) => {
+          const sc = el.querySelector("[data-section-nav-item]").parentElement;
+          return {
+            fit: sc.scrollWidth <= sc.clientWidth + 1,
+            compact: el.dataset.compact ?? null,
+            labels: el.querySelectorAll("[data-section-nav-label]").length,
+            connectors: el.querySelectorAll("[data-section-nav-connector]")
+              .length,
+            summary:
+              el.querySelector("[data-testid=v2-section-nav-summary]")
+                ?.textContent ?? null,
+            width: Math.round(sc.clientWidth),
+          };
+        });
+        await shot(page, "H12-nav-fit");
+        check(
+          "H12 thanh mục lục vừa ở 1600px, có vạch nối, ô tổng kết",
+          info.fit &&
+            !info.compact &&
+            info.labels === 5 &&
+            info.connectors === 4 &&
+            /^0\/5$/.test(info.summary ?? ""),
+          JSON.stringify(info),
+        );
+      },
+    );
+
+    await step(
+      "H10 pill nằm sau mục đang xem khi cuộn cuối/đầu",
+      page,
+      async () => {
+        const nav = page.getByRole("navigation", { name: "Mục lục phiếu" });
+        const scrollTo = (where) =>
+          nav.evaluate((el, where) => {
+            let p = el.parentElement;
+            while (p && !/(auto|scroll)/.test(getComputedStyle(p).overflowY))
+              p = p.parentElement;
+            if (p) p.scrollTop = where === "end" ? p.scrollHeight : 0;
+          }, where);
+        const under = async () => {
+          const bar = await nav
+            .getByTestId("v2-section-nav-indicator")
+            .boundingBox();
+          const item = await nav
+            .locator('[aria-current="location"]')
+            .boundingBox();
+          // KINDU-3210: pill nền trượt trùng khung mục đang xem.
+          return (
+            !!bar &&
+            !!item &&
+            Math.abs(bar.x - item.x) <= 2 &&
+            Math.abs(bar.width - item.width) <= 2
+          );
+        };
+        await scrollTo("end");
+        await page.waitForTimeout(600);
+        const end = await under();
+        await scrollTo("top");
+        await page.waitForTimeout(600);
+        const top = await under();
+        // KINDU-3256: đã bỏ vạch tiến độ dưới mục lục.
+        const bars = await nav.getByTestId("v2-section-nav-progress").count();
+        check(
+          "H10 pill nằm sau mục đang xem khi cuộn cuối/đầu",
+          end && top && bars === 0,
+          `cuối=${end} đầu=${top} vạch tiến độ=${bars}`,
+        );
+      },
+    );
+
+    // KINDU-3240: H15 bấm mục không giật về mục cũ, H17 bo góc 8px.
+    const navScroll = (where) =>
+      page
+        .getByRole("navigation", { name: "Mục lục phiếu" })
+        .evaluate((el, where) => {
+          let p = el.parentElement;
+          while (p && !/(auto|scroll)/.test(getComputedStyle(p).overflowY))
+            p = p.parentElement;
+          if (!p) return;
+          const max = p.scrollHeight - p.clientHeight;
+          p.scrollTop = where === "end" ? max : where === "mid" ? max / 2 : 0;
+        }, where);
+
+    await step(
+      "H15 bấm mục: mục đang xem đi thẳng sang mục mới, không giật về mục cũ",
+      page,
+      async () => {
+        const nav = page.getByRole("navigation", { name: "Mục lục phiếu" });
+        await navScroll("top");
+        await page.waitForTimeout(500);
+        // Ghi lại mọi lần đổi mục đang xem trong lúc cuộn mượt.
+        await nav.evaluate((el) => {
+          const seq = [];
+          const read = () =>
+            el
+              .querySelector('[aria-current="location"]')
+              ?.getAttribute("data-section-nav-item") ?? null;
+          seq.push(read());
+          const mo = new MutationObserver(() => {
+            const cur = read();
+            if (cur !== seq[seq.length - 1]) seq.push(cur);
+          });
+          mo.observe(el, { subtree: true, attributeFilter: ["aria-current"] });
+          window.__navSeq = seq;
+          window.__navMo = mo;
+        });
+        await nav.locator('[data-section-nav-item="note"]').click();
+        await page.waitForTimeout(1500);
+        const seq = await page.evaluate(() => {
+          window.__navMo.disconnect();
+          return window.__navSeq;
+        });
+        await shot(page, "H15-jump-note");
+        await navScroll("top");
+        await page.waitForTimeout(500);
+        check(
+          "H15 bấm mục: mục đang xem đi thẳng sang mục mới, không giật về mục cũ",
+          seq.join(">") === "info>note",
+          `chuỗi=${seq.join(">")}`,
+        );
+      },
+    );
+
+    await step(
+      "H18 nút mục cách vạch tab và cách nhóm đầu đều nhau (≤14px)",
+      page,
+      async () => {
+        await navScroll("top");
+        await page.waitForTimeout(400);
+        const nav = page.getByRole("navigation", { name: "Mục lục phiếu" });
+        const gap = await nav.evaluate((el) => {
+          let p = el.parentElement;
+          while (p && !/(auto|scroll)/.test(getComputedStyle(p).overflowY))
+            p = p.parentElement;
+          const item = el
+            .querySelector("[data-section-nav-item]")
+            .getBoundingClientRect();
+          const first = p
+            .querySelector("[data-section-key]")
+            .getBoundingClientRect();
+          const pr = p.getBoundingClientRect();
+          const nr = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          const firstEl = p.querySelector("[data-section-key]");
+          return {
+            above: Math.round(item.top - pr.top),
+            below: Math.round(first.top - item.bottom),
+            dbg: {
+              scrollTop: p.scrollTop,
+              padTop: getComputedStyle(p).paddingTop,
+              navTop: Math.round(nr.top - pr.top),
+              navBottom: Math.round(nr.bottom - pr.top),
+              mt: cs.marginTop,
+              mb: cs.marginBottom,
+              parentGap: getComputedStyle(el.parentElement).rowGap,
+              parent:
+                el.parentElement.dataset.testid ??
+                el.parentElement.className.slice(0, 60),
+              first: firstEl.dataset.sectionKey,
+              firstTop: Math.round(first.top - pr.top),
+              prev: el.previousElementSibling?.outerHTML.slice(0, 120) ?? null,
+            },
+          };
+        });
+        await shot(page, "H18-nav-spacing");
+        check(
+          "H18 nút mục cách vạch tab và cách nhóm đầu đều nhau (≤14px)",
+          Math.abs(gap.above - gap.below) <= 2 &&
+            gap.above <= 14 &&
+            gap.below <= 14 &&
+            gap.above >= 8,
+          JSON.stringify(gap),
+        );
+      },
+    );
+
+    await step(
+      "H19 viền pill mục đầu không bị khung cuộn che",
+      page,
+      async () => {
+        const nav = page.getByRole("navigation", { name: "Mục lục phiếu" });
+        await nav.locator('[data-section-nav-item="info"]').click();
+        await page.waitForTimeout(600);
+        const r = await nav.evaluate((el) => {
+          const sc = el
+            .querySelector("[data-section-nav-item]")
+            .parentElement.getBoundingClientRect();
+          const pill = el
+            .querySelector("[data-testid=v2-section-nav-indicator]")
+            .getBoundingClientRect();
+          return { inset: Math.round((pill.left - sc.left) * 10) / 10 };
+        });
+        await navScroll("top");
+        await page.waitForTimeout(400);
+        check(
+          "H19 viền pill mục đầu không bị khung cuộn che",
+          r.inset >= 1,
+          JSON.stringify(r),
+        );
+      },
+    );
+
+    await step(
+      "H17 pill, mục và ô tổng kết bo góc 8px như nút của app",
+      page,
+      async () => {
+        const nav = page.getByRole("navigation", { name: "Mục lục phiếu" });
+        const r = await nav.evaluate((el) => {
+          const rad = (q) => {
+            const n = el.querySelector(q);
+            return n ? getComputedStyle(n).borderTopLeftRadius : null;
+          };
+          return {
+            pill: rad("[data-testid=v2-section-nav-indicator]"),
+            item: rad("[data-section-nav-item]"),
+            summary: rad("[data-testid=v2-section-nav-summary]"),
+          };
+        });
+        const save = await page
+          .getByRole("button", { name: "Lưu phiếu", exact: true })
+          .last()
+          .evaluate((b) => getComputedStyle(b).borderTopLeftRadius);
+        check(
+          "H17 pill, mục và ô tổng kết bo góc 8px như nút của app",
+          r.pill === "8px" &&
+            r.item === "8px" &&
+            r.summary === "8px" &&
+            save === "8px",
+          `${JSON.stringify(r)} nút Lưu=${save}`,
+        );
+      },
+    );
+
+    await step(
+      "H11 trạng thái mục lục đổi theo dữ liệu nhập",
       page,
       async () => {
         const drawer = page.getByTestId("garage-cashflow-drawer");
-        const info = drawer.getByTestId("garage-cashflow-tab-info");
-        // Chữ tab đang chọn phải theo màu của nút tab (không bị ép text-foreground).
-        const tabColors = async () =>
-          page.getByRole("tab", { name: "Thông tin" }).evaluate((el) => {
-            const label = el.querySelector("span") ?? el;
-            return [getComputedStyle(el).color, getComputedStyle(label).color];
-          });
-        const light = await tabColors();
-        await page.evaluate(() =>
-          document.documentElement.classList.add("dark"),
+        const nav = page.getByRole("navigation", { name: "Mục lục phiếu" });
+        const st = (key) =>
+          nav
+            .locator(`[data-section-nav-item="${key}"]`)
+            .getAttribute("data-status");
+        const all = async () => {
+          const out = {};
+          for (const k of [
+            "info",
+            "partner",
+            "transfer",
+            "attachments",
+            "note",
+          ])
+            out[k] = await st(k);
+          return out;
+        };
+        const start = await all();
+        const amount = drawer.getByPlaceholder("Nhập số tiền");
+        await amount.fill("5000");
+        const infoPartial = await poll(
+          () => st("info"),
+          (v) => v === "partial",
+          4000,
         );
-        await shot(page, "H7-dark");
-        const dark = await tabColors();
-        await page.evaluate(() =>
-          document.documentElement.classList.remove("dark"),
+        const account = drawer
+          .getByTestId("garage-voucher-section-transfer")
+          .getByPlaceholder("Nhập số tài khoản");
+        await account.fill("123456");
+        const transferPartial = await poll(
+          () => st("transfer"),
+          (v) => v === "partial",
+          4000,
         );
-        await shot(page, "H7-light");
+        const note = drawer.getByPlaceholder("Lý do, chứng từ kèm theo");
+        await note.fill("ghi chú e2e");
+        const noteDone = await poll(
+          () => st("note"),
+          (v) => v === "complete",
+          4000,
+        );
+        await shot(page, "H11-statuses");
+        // Trả form về như lúc mở để các bước sau (H8, G2) chạy đúng.
+        // Xóa như người dùng: bấm vào ô, chọn hết rồi xóa (ô số tiền đổi cách hiển thị khi nhận focus).
+        for (const box of [amount, account, note]) {
+          await box.click();
+          await page.keyboard.press("Control+A");
+          await page.keyboard.press("Backspace");
+        }
+        const back = await poll(
+          all,
+          (v) =>
+            v.info === "empty" && v.transfer === "empty" && v.note === "empty",
+          4000,
+        );
+        const infoText = await nav
+          .locator('[data-section-nav-item="info"]')
+          .textContent();
+        const amountLeft = await amount.inputValue();
+        check(
+          "H11 trạng thái mục lục đổi theo dữ liệu nhập",
+          Object.values(start).every((v) => v === "empty") &&
+            infoPartial === "partial" &&
+            transferPartial === "partial" &&
+            noteDone === "complete" &&
+            back.info === "empty",
+          `trảLại=${JSON.stringify(back)} ô số tiền="${amountLeft}" thôngTin="${infoText}" đầu=${JSON.stringify(start)} số tiền→${infoPartial} số TK→${transferPartial} ghi chú→${noteDone}`,
+        );
+      },
+    );
+
+    await step(
+      "H14 màu theo token theme, nút N lỗi tới nhóm lỗi, bàn phím",
+      page,
+      async () => {
+        const drawer = page.getByTestId("garage-cashflow-drawer");
+        const nav = page.getByRole("navigation", { name: "Mục lục phiếu" });
+        // Màu: vòng ✓ trùng token --approve-fg, badge "Đã thu/Đã chi" cùng token (pha chữ).
+        const note = drawer.getByPlaceholder("Lý do, chứng từ kèm theo");
+        await note.fill("màu e2e");
+        await poll(
+          () =>
+            nav
+              .locator('[data-section-nav-item="note"]')
+              .getAttribute("data-status"),
+          (v) => v === "complete",
+          4000,
+        );
+        const colors = await page.evaluate(() => {
+          const probe = (css) => {
+            const el = document.createElement("span");
+            el.style.color = css;
+            document.body.appendChild(el);
+            const c = getComputedStyle(el).color;
+            el.remove();
+            return c;
+          };
+          const marker = document.querySelector(
+            '[data-section-nav-item="note"] span[data-status="complete"]',
+          );
+          const badge = Array.from(
+            document.querySelectorAll("table [class*='approve-fg']"),
+          )[0];
+          return {
+            marker: marker ? getComputedStyle(marker).backgroundColor : null,
+            token: probe("var(--approve-fg)"),
+            badge: badge ? getComputedStyle(badge).color : null,
+            badgeToken: probe(
+              "color-mix(in srgb, var(--approve-fg) 78%, var(--foreground))",
+            ),
+          };
+        });
+        await note.click();
+        await page.keyboard.press("Control+A");
+        await page.keyboard.press("Backspace");
+        // Lưu form trống → ô tổng kết thành nút "N lỗi"; cuộn xuống cuối rồi bấm thì về nhóm lỗi đầu.
+        // Nút Lưu nằm ở footer, ngoài garage-cashflow-drawer.
+        await page
+          .getByRole("button", { name: "Lưu phiếu", exact: true })
+          .last()
+          .click();
+        const summary = nav.getByTestId("v2-section-nav-summary");
+        const kind = await poll(
+          () => summary.getAttribute("data-kind"),
+          (v) => v === "errors",
+          4000,
+        );
+        const errText = (await summary.textContent())?.trim();
+        await nav.locator('[data-section-nav-item="note"]').click();
+        await page.waitForTimeout(500);
+        await summary.click();
+        await page.waitForTimeout(600);
+        const jumped = await nav
+          .locator('[aria-current="location"]')
+          .getAttribute("data-section-nav-item");
+        await shot(page, "H14-errors");
+        // Bàn phím: focus mục đang xem, → chuyển focus sang mục kế.
+        await nav.locator('[aria-current="location"]').focus();
+        await page.keyboard.press("ArrowRight");
+        const focused = await page.evaluate(
+          () => document.activeElement?.dataset?.sectionNavItem ?? null,
+        );
+        await page.mouse.move(0, 0);
+        check(
+          "H14 màu theo token theme, nút N lỗi tới nhóm lỗi, bàn phím",
+          colors.marker === colors.token &&
+            (colors.badge === null || colors.badge === colors.badgeToken) &&
+            kind === "errors" &&
+            /lỗi/.test(errText ?? "") &&
+            jumped === "info" &&
+            focused === "partner",
+          `màu=${JSON.stringify(colors)} tổngKết=${kind}:"${errText}" nhảy=${jumped} focus→${focused}`,
+        );
+      },
+    );
+
+    await step(
+      "H7 mục lục cuộn tới nhóm, công tắc cạnh Thu/Chi, Bên trả trước Đối tượng",
+      page,
+      async () => {
+        const drawer = page.getByTestId("garage-cashflow-drawer");
+        const info = drawer;
+        const nav = page.getByRole("navigation", { name: "Mục lục phiếu" });
+        // Bấm mục "Ghi chú": nhóm note nằm sát dưới thanh mục lục, chip được tô.
+        const jumpTo = async (key) => {
+          await nav.locator(`[data-section-nav-item="${key}"]`).click();
+          // Rời chuột khỏi thanh để tooltip của mục không che các kiểm tra sau.
+          await page.mouse.move(0, 0);
+          await page.waitForTimeout(700);
+          const navBox = await nav.boundingBox();
+          const sec = await drawer
+            .locator(`[data-section-key="${key}"]`)
+            .boundingBox();
+          const current = await nav
+            .locator(`[data-section-nav-item="${key}"]`)
+            .getAttribute("aria-current");
+          return {
+            gap: Math.round(
+              (sec?.y ?? 0) - (navBox?.y ?? 0) - (navBox?.height ?? 0),
+            ),
+            current,
+          };
+        };
+        const toNote = await jumpTo("note");
+        await shot(page, "H7-jump-note");
+        const toInfo = await jumpTo("info");
+        const jumped =
+          toNote.current === "location" &&
+          toInfo.current === "location" &&
+          // Ghi chú là nhóm cuối: có thể không cuộn tới sát thanh, chỉ cần đã hiện dưới thanh.
+          toNote.gap >= -4 &&
+          Math.abs(toInfo.gap) <= 24;
         const typeBox = await info
           .getByRole("radio", { name: "Chi", exact: true })
           .boundingBox();
@@ -698,14 +1188,33 @@ try {
           !!partnerBox &&
           payer.x < partnerBox.x &&
           Math.abs(payer.y - partnerBox.y) <= 40;
+        // H8: lưu khi đang ở cuối form mà thiếu số tiền → cuộn về Thông tin phiếu, mục báo lỗi.
+        await jumpTo("note");
+        await page
+          .getByRole("button", { name: "Lưu phiếu", exact: true })
+          .last()
+          .click();
+        await page.waitForTimeout(800);
+        const navBox = await nav.boundingBox();
+        const infoBox = await drawer
+          .locator('[data-section-key="info"]')
+          .boundingBox();
+        const infoStatus = await nav
+          .locator('[data-section-nav-item="info"]')
+          .getAttribute("data-status");
+        await shot(page, "H8-save-error");
+        const infoGap = Math.round(
+          (infoBox?.y ?? 0) - (navBox?.y ?? 0) - (navBox?.height ?? 0),
+        );
         check(
-          "H7 tab chuẩn, công tắc cạnh Thu/Chi, Bên trả trước Đối tượng",
-          light[0] === light[1] &&
-            dark[0] === dark[1] &&
-            sameRow &&
-            /chưa trừ công nợ/.test(tipText) &&
-            payerFirst,
-          `tab sáng=${light.join("|")} tối=${dark.join("|")} cùng hàng=${sameRow} tooltip="${tipText.slice(0, 40)}" bênTrả=${JSON.stringify(payer)} đốiTượng=${JSON.stringify(partnerBox)}`,
+          "H8 lưu lỗi cuộn về nhóm lỗi, mục Thông tin phiếu báo lỗi",
+          infoStatus === "error" && Math.abs(infoGap) <= 24,
+          `trạngThái=${infoStatus} khoảng cách=${infoGap}`,
+        );
+        check(
+          "H7 mục lục cuộn tới nhóm, công tắc cạnh Thu/Chi, Bên trả trước Đối tượng",
+          jumped && sameRow && /chưa trừ công nợ/.test(tipText) && payerFirst,
+          `ghiChú=${JSON.stringify(toNote)} thôngTin=${JSON.stringify(toInfo)} cùng hàng=${sameRow} tooltip="${tipText.slice(0, 40)}" bênTrả=${JSON.stringify(payer)} đốiTượng=${JSON.stringify(partnerBox)}`,
         );
       },
     );
@@ -742,9 +1251,10 @@ try {
         check("H3 danh sách gợi ý đối tượng không bị che", onTop);
         await option.click();
         const name = await box.inputValue();
-        // H5b: tài khoản nhận nằm ở tab riêng; điền từ tab Thông tin vẫn giữ khi đổi tab.
-        await page.getByRole("tab", { name: "Chuyển khoản & QR" }).click();
-        const account = drawer.getByPlaceholder("Nhập số tài khoản");
+        // H5b: tài khoản nhận nằm ở nhóm Chuyển khoản & QR của cùng form.
+        const account = drawer
+          .getByTestId("garage-voucher-section-transfer")
+          .getByPlaceholder("Nhập số tài khoản");
         await poll(
           () => account.inputValue(),
           (v) => v === partner.accountNumber,
@@ -752,15 +1262,14 @@ try {
         );
         const accountValue = await account.inputValue();
         await shot(page, "G2-partner-picked");
-        await page.getByRole("tab", { name: "Thông tin" }).click();
         const kept = await drawer
           .getByTestId("cashflow-partner-autocomplete")
           .getByRole("combobox")
           .inputValue();
         check(
-          "H5b tài khoản nhận ở tab Chuyển khoản & QR, đổi tab không mất dữ liệu",
+          "H5b tài khoản nhận ở nhóm Chuyển khoản & QR cùng form",
           accountValue === partner.accountNumber && kept === partner.name,
-          `tk=${accountValue} đối tượng sau khi đổi tab=${kept}`,
+          `tk=${accountValue} đối tượng=${kept}`,
         );
         check(
           "G2 gõ đối tượng → gợi ý, chọn thì điền tài khoản nhận",
@@ -911,7 +1420,7 @@ try {
     const drawer = page.getByTestId("garage-cashflow-drawer");
     await drawer.waitFor();
     await drawer
-      .getByTestId("garage-cashflow-tab-info")
+      .getByTestId("garage-voucher-section-attachments")
       .locator('input[type="file"]')
       .setInputFiles([pdf("e2e-1.pdf"), pdf("e2e-2.pdf")]);
     await drawer.getByText("e2e-2.pdf").first().waitFor();
@@ -1015,11 +1524,75 @@ try {
     const overflow = await m.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth + 1,
     );
+    // Mục lục trên mobile: một hàng, bấm "Đính kèm" thì nhóm đó hiện trong màn hình.
+    const mNav = m.getByRole("navigation", { name: "Mục lục phiếu" });
+    await mNav.locator('[data-section-nav-item="attachments"]').click();
+    await m.waitForTimeout(700);
+    const attachVisible = await m
+      .getByTestId("garage-voucher-section-attachments")
+      .isVisible();
+    const navBox = await mNav.boundingBox();
+    // H13 (KINDU-3210): thiếu chỗ thì tự thu gọn, chỉ mục đang xem có chữ; mục cao ≥ 44px.
+    await m.waitForTimeout(800);
+    const compactInfo = await mNav.evaluate((el) => ({
+      pillOnCurrent: (() => {
+        const pill = el
+          .querySelector("[data-testid=v2-section-nav-indicator]")
+          .getBoundingClientRect();
+        const cur = el
+          .querySelector('[aria-current="location"]')
+          .getBoundingClientRect();
+        return (
+          Math.abs(pill.left - cur.left) <= 2 &&
+          Math.abs(pill.width - cur.width) <= 2
+        );
+      })(),
+      compact: el.dataset.compact ?? null,
+      labels: el.querySelectorAll("[data-section-nav-label]").length,
+      minH: Math.min(
+        ...Array.from(el.querySelectorAll("[data-section-nav-item]")).map((b) =>
+          Math.round(b.getBoundingClientRect().height),
+        ),
+      ),
+    }));
+    // Nav dính: nền đặc và bóng cùng màu che khe padding phía trên, nội dung cuộn không lộ ra.
+    const cover = await mNav.evaluate((nav) => {
+      const s = getComputedStyle(nav);
+      let p = nav.parentElement;
+      while (p && !/(auto|scroll)/.test(getComputedStyle(p).overflowY))
+        p = p.parentElement;
+      const gap = p
+        ? nav.getBoundingClientRect().top - p.getBoundingClientRect().top
+        : -1;
+      const shadowPx = Math.abs(
+        Number((/-(\d+)px/.exec(s.boxShadow) ?? [])[1] ?? 0),
+      );
+      return {
+        bg: s.backgroundColor,
+        solid: !/rgba\(.*,\s*0\)|transparent/.test(s.backgroundColor),
+        gap: Math.round(gap),
+        shadowPx,
+      };
+    });
+    const covered =
+      cover.solid && cover.gap >= 0 && cover.shadowPx >= cover.gap;
     await shot(m, "F1-mobile-create");
     check(
+      "H13 mobile: tự thu gọn, một mục có chữ, mục cao ≥ 44px",
+      compactInfo.compact === "true" &&
+        compactInfo.pillOnCurrent &&
+        compactInfo.labels === 1 &&
+        compactInfo.minH >= 44,
+      JSON.stringify(compactInfo),
+    );
+    check(
       "F1 mobile: trang và drawer tạo",
-      saveVisible && !overflow,
-      `overflowX=${overflow}`,
+      saveVisible &&
+        !overflow &&
+        attachVisible &&
+        (navBox?.height ?? 99) < 60 &&
+        covered,
+      `overflowX=${overflow} đínhKèm=${attachVisible} caoMụcLục=${navBox?.height} che=${JSON.stringify(cover)}`,
     );
   });
   await mobile.close();

@@ -101,6 +101,16 @@ describe("CashflowPaymentQrSection", () => {
     ).toBeInTheDocument();
   });
 
+  it("phiếu chi: ô số TK, tên người nhận, nội dung CK cao 32px (h-8)", () => {
+    render(<CashflowPaymentQrSection {...props({ voucherType: "PAYMENT" })} />);
+    const inputs = [
+      screen.getByTestId("cashflow-qr-account-number"),
+      screen.getByPlaceholderText("Ví dụ: NGUYEN VAN A"),
+      screen.getByTestId("cashflow-qr-content"),
+    ];
+    for (const el of inputs) expect(el.className).toMatch(/\bh-8\b/);
+  });
+
   it("đã lưu: hiện QR và nút tải; chỉ xem thì khóa ô", async () => {
     render(
       <CashflowPaymentQrSection

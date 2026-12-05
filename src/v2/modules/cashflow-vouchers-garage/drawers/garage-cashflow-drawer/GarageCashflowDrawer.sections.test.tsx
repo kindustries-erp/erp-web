@@ -1,5 +1,11 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -71,10 +77,17 @@ const renderDrawer = (mode: Mode, recordId?: string) => {
 };
 
 const tab = (name: RegExp) => screen.getByRole("tab", { name });
+const navChip = (name: RegExp) =>
+  within(screen.getByRole("navigation", { name: "Mục lục phiếu" })).getByRole(
+    "button",
+    { name },
+  );
 
-describe("GarageCashflowDrawer: tab Chuyển khoản & QR", () => {
+describe("GarageCashflowDrawer: một form có mục lục, QR là một nhóm", () => {
+  const scrollIntoView = vi.fn();
   beforeEach(() => {
     vi.clearAllMocks();
+    Element.prototype.scrollIntoView = scrollIntoView;
     api.get.mockResolvedValue(payment);
     api.allocations.mockResolvedValue([]);
     const none = { items: [], total: 0 };
@@ -86,23 +99,34 @@ describe("GarageCashflowDrawer: tab Chuyển khoản & QR", () => {
     api.update.mockResolvedValue(payment);
   });
 
-  it("sửa: QR nằm ở tab riêng; đổi tab giữ số TK đã sửa và lưu gửi đủ qr*", async () => {
+  it("sửa: không có tab; mục lục đủ nhóm; sửa số TK trong cùng form và lưu gửi đủ qr*", async () => {
     renderDrawer(Mode.EDIT, "v1");
-    // Drawer có thể mount lại thân khi đổi tab: luôn truy vấn lại phần tử.
-    const pane = (key: string) =>
-      screen.getByTestId(`garage-cashflow-tab-${key}`);
-    await screen.findByTestId("garage-cashflow-tab-info");
-    expect(pane("info")).toBeVisible();
-    expect(pane("transfer")).not.toBeVisible();
-
-    await userEvent.click(tab(/Chuyển khoản & QR/));
-    expect(pane("transfer")).toBeVisible();
-    const input = screen.getByTestId("cashflow-qr-account-number");
+    const input = await screen.findByTestId("cashflow-qr-account-number");
+    expect(screen.queryByRole("tab")).toBeNull();
+    const nav = screen.getByRole("navigation", { name: "Mục lục phiếu" });
+    // Tên đầy đủ ở data-label (tooltip, trình đọc màn hình); trên thanh hiện nhãn ngắn.
+    const full = Array.from(
+      nav.querySelectorAll<HTMLElement>("[data-section-nav-item]"),
+    ).map((b) => b.dataset.label);
+    expect(full).toEqual([
+      "Thông tin phiếu",
+      "Đối tượng và xe",
+      "Chuyển khoản & QR",
+      "Đính kèm",
+      "Ghi chú",
+    ]);
+    const short = Array.from(
+      nav.querySelectorAll("[data-section-nav-label]"),
+    ).map((b) => b.textContent?.trim());
+    expect(short).toEqual([
+      "Thông tin",
+      "Đối tượng",
+      "Chuyển khoản",
+      "Đính kèm",
+      "Ghi chú",
+    ]);
     await waitFor(() => expect(input).toHaveValue("111"));
     fireEvent.change(input, { target: { value: "999 888" } });
-
-    await userEvent.click(tab(/Thông tin/));
-    expect(pane("info")).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Lưu phiếu" }));
     await waitFor(() => expect(api.update).toHaveBeenCalled());
     expect(api.update.mock.calls[0][1]).toMatchObject({
@@ -113,10 +137,7 @@ describe("GarageCashflowDrawer: tab Chuyển khoản & QR", () => {
 
   it("chỉ sửa QR rồi đóng thì vẫn hỏi xác nhận", async () => {
     const onClose = renderDrawer(Mode.EDIT, "v1");
-    await userEvent.click(
-      await screen.findByRole("tab", { name: /Chuyển khoản/ }),
-    );
-    const input = screen.getByTestId("cashflow-qr-account-number");
+    const input = await screen.findByTestId("cashflow-qr-account-number");
     await waitFor(() => expect(input).toHaveValue("111"));
     fireEvent.change(input, { target: { value: "222" } });
     const footerClose = screen
@@ -127,21 +148,47 @@ describe("GarageCashflowDrawer: tab Chuyển khoản & QR", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("tạo: lưu khi đang ở tab QR mà thiếu số tiền thì quay về tab Thông tin, tab có chấm lỗi", async () => {
+  it("tạo phiếu thu: nội dung có sẵn nên thiếu số tiền là chưa đủ; nhập số tiền thì đã có", async () => {
     renderDrawer(Mode.CREATE);
-    await userEvent.click(tab(/Chuyển khoản & QR/));
-    await userEvent.click(screen.getByRole("button", { name: "Lưu phiếu" }));
-    expect(screen.getByTestId("garage-cashflow-tab-info")).toBeVisible();
-    const infoTab = tab(/Thông tin/);
-    expect(infoTab.querySelector(".bg-rose-500")).not.toBeNull();
-    expect(tab(/Chuyển khoản & QR/).querySelector(".bg-rose-500")).toBeNull();
+    const status = (name: RegExp) => navChip(name).getAttribute("data-status");
+    expect(status(/Thông tin phiếu/)).toBe("partial");
+    expect(navChip(/Thông tin phiếu/)).toHaveAccessibleName(
+      /chưa đủ: thiếu số tiền/,
+    );
+    expect(status(/Đính kèm/)).toBe("empty");
+    expect(status(/Ghi chú/)).toBe("empty");
+    fireEvent.change(screen.getByPlaceholderText("Nhập số tiền"), {
+      target: { value: "5000" },
+    });
+    await waitFor(() => expect(status(/Thông tin phiếu/)).toBe("complete"));
   });
 
-  it("xem: 3 tab Chi tiết / Chuyển khoản & QR / Trừ công nợ", async () => {
+  it("tạo: lưu thiếu số tiền thì cuộn tới Thông tin phiếu, mục báo lỗi", async () => {
+    renderDrawer(Mode.CREATE);
+    await userEvent.click(navChip(/Chuyển khoản & QR/));
+    scrollIntoView.mockClear();
+    await userEvent.click(screen.getByRole("button", { name: "Lưu phiếu" }));
+    const scrolledTo = () =>
+      scrollIntoView.mock.contexts.map((el) =>
+        (el as HTMLElement).getAttribute("data-section-key"),
+      );
+    await waitFor(() => expect(scrolledTo()).toContain("info"));
+    expect(navChip(/Thông tin phiếu/)).toHaveAttribute("data-status", "error");
+    expect(navChip(/Chuyển khoản & QR/)).not.toHaveAttribute(
+      "data-status",
+      "error",
+    );
+  });
+
+  it("xem: tab Chi tiết / Trừ công nợ; QR là nhóm trong Chi tiết", async () => {
     renderDrawer(Mode.VIEW, "v1");
     await screen.findByRole("tab", { name: /Chi tiết/ });
+    expect(screen.getAllByRole("tab")).toHaveLength(2);
     expect(tab(/Trừ công nợ/)).toBeInTheDocument();
-    await userEvent.click(tab(/Chuyển khoản & QR/));
     expect(await screen.findByText(/111/)).toBeInTheDocument();
+    expect(navChip(/Chuyển khoản & QR/)).toHaveAttribute(
+      "data-status",
+      "complete",
+    );
   });
 });

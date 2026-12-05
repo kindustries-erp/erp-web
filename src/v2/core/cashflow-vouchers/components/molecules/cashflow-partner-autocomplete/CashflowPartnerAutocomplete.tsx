@@ -38,6 +38,7 @@ export const CashflowPartnerAutocomplete: React.FC<
         disabled={disabled}
         placeholder={t("v2.cashflowVouchers.partner.placeholder")}
         aria-label={t("v2.cashflowVouchers.partner.label")}
+        sizeVariant="sm"
         inputClassName={cn(invalid && "border-destructive")}
       />
     </div>

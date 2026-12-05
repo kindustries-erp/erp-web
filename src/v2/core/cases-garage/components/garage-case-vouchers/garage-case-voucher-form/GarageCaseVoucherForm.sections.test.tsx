@@ -120,6 +120,32 @@ describe("GarageCaseVoucherForm: nhóm DrawerSection và slot", () => {
     ).toBe(true);
   });
 
+  it("slot QR là nhóm riêng sau Đối tượng và xe; nhóm có data-section-key cho mục lục", () => {
+    render(
+      <GarageCaseVoucherForm
+        context={context}
+        draft={draft}
+        onChange={vi.fn()}
+        transferSlot={<span>qr-slot</span>}
+        attachmentSlot={<span>files</span>}
+      />,
+    );
+    const keys = Array.from(
+      document.querySelectorAll("[data-section-key]"),
+    ).map((el) => el.getAttribute("data-section-key"));
+    expect(keys).toEqual([
+      "info",
+      "partner",
+      "transfer",
+      "attachments",
+      "note",
+    ]);
+    expect(
+      screen.getByTestId("garage-voucher-section-transfer"),
+    ).toHaveTextContent("qr-slot");
+    expect(screen.getByText("Chuyển khoản & QR")).toBeInTheDocument();
+  });
+
   it("mặc định 2 cột cho modal", () => {
     render(
       <GarageCaseVoucherForm

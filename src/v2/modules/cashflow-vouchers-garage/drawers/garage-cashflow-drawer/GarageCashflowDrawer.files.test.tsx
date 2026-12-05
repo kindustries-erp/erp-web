@@ -72,7 +72,7 @@ const renderDrawer = (mode: Mode, recordId?: string) =>
 
 const pickFiles = async (...names: string[]) => {
   const input = document.querySelector<HTMLInputElement>(
-    '[data-testid="garage-cashflow-tab-info"] input[type="file"]',
+    '[data-testid="garage-cashflow-drawer"] input[type="file"]',
   );
   expect(input).not.toBeNull();
   await userEvent.upload(
