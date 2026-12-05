@@ -1,6 +1,9 @@
 import * as React from "react";
 import { History, KeyRound, Lock, LogIn, UserSquare2 } from "lucide-react";
-import { useAuthStore } from "@/modules/auth/domain/authStore";
+import {
+  selectCanImpersonate,
+  useAuthStore,
+} from "@/modules/auth/domain/authStore";
 import { V2ConfirmModal } from "@/v2/shared/components";
 import type {
   V2DropdownGroup,
@@ -57,7 +60,7 @@ export function useUserDrawerImpersonate(
   status: string,
   t: Translate,
 ) {
-  const canImpersonate = useAuthStore((s) => s.canImpersonate);
+  const canImpersonate = useAuthStore(selectCanImpersonate);
   const impersonateAction = useAuthStore((s) => s.impersonateAction);
   const [confirmOpen, setConfirmOpen] = React.useState(false);
   const [impersonating, setImpersonating] = React.useState(false);

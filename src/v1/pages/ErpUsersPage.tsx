@@ -37,7 +37,10 @@ import {
 import { Combobox } from "@/shared/components/Combobox";
 import type { DrawerMode } from "@/shared/stores/useDrawerStore";
 import { useUIStore } from "@/core/config/uiStore";
-import { useAuthStore } from "@/modules/auth/domain/authStore";
+import {
+  selectCanImpersonate,
+  useAuthStore,
+} from "@/modules/auth/domain/authStore";
 import { useHasPermission } from "@/shared/hooks/useHasPermission";
 import { ErpResource, ErpAction } from "@/modules/system/types/rbac";
 import { Forbidden } from "@/pages/Forbidden";
@@ -140,7 +143,7 @@ export function ErpUsersPage() {
   }
 
   const impersonateAction = useAuthStore((s) => s.impersonateAction);
-  const canImpersonate = useAuthStore((s) => s.canImpersonate);
+  const canImpersonate = useAuthStore(selectCanImpersonate);
 
   const loadEmployees = useCallback(async () => {
     try {

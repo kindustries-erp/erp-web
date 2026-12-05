@@ -183,12 +183,13 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
     [tabs],
   );
 
-  // Dynamic Breadcrumb resolver based on sidebar menu hierarchy (view-only)
+  // Breadcrumb theo cây menu; bấm một cấp mở popover menu của cấp đó
   const breadcrumbs: V2BreadcrumbItem[] = useMemo(() => {
     const resolvedNavId = PAGE_KEY_NAV_ALIASES[currentPage] ?? currentPage;
     const fromSections = resolveV2BreadcrumbsFromSections(
       sections,
       resolvedNavId,
+      { onMenuNavigate: handleNavigate },
     );
 
     if (fromSections.length > 0) {
@@ -199,7 +200,7 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
       { label: t("nav.items.dashboard", "Tổng quan") },
       { label: String(currentPage) },
     ];
-  }, [currentPage, sections, t]);
+  }, [currentPage, sections, t, handleNavigate]);
 
   const isTopNav = isTopNavTheme(appTheme);
 

@@ -9,6 +9,8 @@ export enum V2TopNavMegaMenuVariant {
 }
 
 export interface V2TopNavMegaMenuProps {
+  /** Ẩn cột giới thiệu phân hệ bên trái (khi nhúng trong popover hẹp) */
+  hideAside?: boolean;
   section?: V2NavSectionData | null;
   overflowSections?: V2NavSectionData[];
   activeId?: string;

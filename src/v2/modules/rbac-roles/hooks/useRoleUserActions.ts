@@ -1,5 +1,8 @@
 import * as React from "react";
-import { useAuthStore } from "@/modules/auth/domain/authStore";
+import {
+  selectCanImpersonate,
+  useAuthStore,
+} from "@/modules/auth/domain/authStore";
 import {
   createUserKeys,
   usersV2Api,
@@ -32,7 +35,7 @@ export function useRoleUserActions(t: Translate) {
     collection: V2ErpResource.ADMIN_USERS,
     action: V2ErpAction.MANAGE,
   });
-  const canImpersonate = useAuthStore((state) => state.canImpersonate);
+  const canImpersonate = useAuthStore(selectCanImpersonate);
   const impersonateAction = useAuthStore((state) => state.impersonateAction);
 
   const [userDrawerId, setUserDrawerId] = React.useState<string | null>(null);

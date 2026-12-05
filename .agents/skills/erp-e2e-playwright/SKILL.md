@@ -43,6 +43,7 @@ Phạm vi: kiểm tra luồng thật trên trình duyệt với API đang chạy
 - Ví dụ (từ `erp-web/`, lấy mật khẩu từ API `.env`, không in ra):
   `E2E_PASSWORD="$(sed -n 's/^E2E_PASSWORD=//p' ../erp-api/.env | head -1 | tr -d "\"'")" bun run e2e:garage-procurement`.
 - Ảnh chụp và báo cáo ghi vào `e2e/.artifacts/` (đã gitignore).
+- Script `shell-relogin-breadcrumb.e2e.mjs` (11 kiểm tra, chỉ đọc): đăng xuất và hết phiên ở trang con rồi đăng nhập lại không ra 404; popover 3 cấp breadcrumb (mở, Esc, chọn mục, nằm trong màn hình) và mobile. Chạy: `bun run e2e:shell-relogin-breadcrumb`.
 
 ## 2. Điều kiện trước khi chạy
 

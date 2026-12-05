@@ -201,3 +201,7 @@ Các tài nguyên được gom thành 8 nhóm nghiệp vụ chính:
 - Kiểu dùng chung: `src/v2/shared/types/v2-pagination.ts` (`V2PaginationMeta`, `V2PaginatedResponse`, `V2PaginatedResponseWithSummaries`).
 - Bảng V2 vẫn nhận `V2FetchOptionsResult` (`items`, `total`, `next`). API client dùng `toFetchOptionsResult` (`src/v2/shared/utils/v2FetchOptionsAdapter.ts`) để đổi; `V2StandardTable` không đổi.
 - Lớp API client V1 đổi wire sang kiểu phẳng cũ bằng `fromPaginatedWire` / `fromColumnOptionsWire` (`src/shared/types/pagination.ts`), nên màn hình V1 không đổi.
+
+## Đăng nhập dưới quyền từ "Người dùng được gán" (2026-12-05)
+
+Nút hiện khi `selectCanImpersonate` (suy từ `profile.email`: `admin@liouni.com` hoặc `admin-*@liouni.com`). Người dùng đích phải ACTIVE và không phải tài khoản admin (`canImpersonateUser`). Ô có nhiều người dùng thì nút nằm trong popover.

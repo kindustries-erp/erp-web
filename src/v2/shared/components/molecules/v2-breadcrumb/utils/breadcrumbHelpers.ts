@@ -1,5 +1,9 @@
 import type { LucideIcon } from "lucide-react";
-import type { V2BreadcrumbItem } from "../V2Breadcrumb.type";
+import type { V2NavSectionData } from "@/v2/shared/types";
+import type {
+  V2BreadcrumbItem,
+  V2BreadcrumbMenuData,
+} from "../V2Breadcrumb.type";
 
 export interface BreadcrumbNavItem {
   id: string;
@@ -22,6 +26,8 @@ export interface ResolveBreadcrumbsOptions<
 > {
   /** Callback khi người dùng bấm vào node cha trung gian trên breadcrumb */
   onNavigate?: (item: TItem) => void;
+  /** Truyền vào thì mỗi cấp có popover menu: phân hệ, nhóm, hoặc các trang cùng cấp */
+  onMenuNavigate?: (item: { id: string }) => void;
 }
 
 const PRESERVED_ACRONYMS = new Set([
@@ -105,9 +111,27 @@ export function resolveV2BreadcrumbsFromSections<
     if (!path) continue;
 
     const result: V2BreadcrumbItem[] = [];
+    const onMenuNavigate = options?.onMenuNavigate;
+    const buildMenu = (
+      id: string,
+      label: string | undefined,
+      items: BreadcrumbNavItem[],
+    ): { menu?: V2BreadcrumbMenuData } =>
+      onMenuNavigate
+        ? {
+            menu: {
+              section: { id, label, items } as unknown as V2NavSectionData,
+              activeId: activeNavId,
+              onNavigate: onMenuNavigate,
+            },
+          }
+        : {};
 
     if (section.label?.trim()) {
-      result.push({ label: formatBreadcrumbLabel(section.label) });
+      result.push({
+        label: formatBreadcrumbLabel(section.label),
+        ...buildMenu(section.id, section.label, section.items),
+      });
     }
 
     path.forEach((node, index) => {
@@ -115,7 +139,16 @@ export function resolveV2BreadcrumbsFromSections<
       const formattedLabel = formatBreadcrumbLabel(node.label);
 
       if (isLast) {
-        result.push({ label: formattedLabel, icon: node.icon });
+        const parent = path[index - 1];
+        result.push({
+          label: formattedLabel,
+          icon: node.icon,
+          ...buildMenu(
+            parent?.id ?? section.id,
+            parent?.label ?? section.label,
+            parent?.children ?? section.items,
+          ),
+        });
       } else {
         result.push({
           label: formattedLabel,
@@ -124,6 +157,7 @@ export function resolveV2BreadcrumbsFromSections<
           onClick: options?.onNavigate
             ? () => options.onNavigate!(node)
             : undefined,
+          ...buildMenu(node.id, node.label, node.children ?? []),
         });
       }
     });

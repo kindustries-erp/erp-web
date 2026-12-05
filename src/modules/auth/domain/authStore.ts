@@ -133,7 +133,6 @@ interface AuthState {
   effectivePermissions: EffectiveCollectionPermission[]; // luôn []
   loading: boolean;
   error: string | null;
-  canImpersonate: boolean;
   impersonation: ImpersonationMetadata | null;
   actorAccessToken: string | null;
   actorRefreshToken: string | null;
@@ -153,6 +152,13 @@ interface AuthState {
   impersonateAction: (targetUserId: string) => Promise<void>;
 }
 
+/**
+ * Quyền "Đăng nhập dưới quyền" suy thẳng từ email đang đăng nhập (profile được
+ * persist), nên đúng ngay sau đăng nhập và sau reload khi bootstrap chưa xong.
+ */
+export const selectCanImpersonate = (s: AuthState): boolean =>
+  isAdminEmail(s.profile?.email);
+
 // ── Store ─────────────────────────────────────────────────────────────────────
 
 export const useAuthStore = create<AuthState>()(
@@ -166,7 +172,6 @@ export const useAuthStore = create<AuthState>()(
       effectivePermissions: [],
       loading: false,
       error: null,
-      canImpersonate: false as const,
       impersonation: null,
       actorAccessToken: null,
       actorRefreshToken: null,
@@ -193,7 +198,6 @@ export const useAuthStore = create<AuthState>()(
             loading: false,
             error: null,
             impersonation: { active: false },
-            canImpersonate: isAdminEmail(profile.email),
           });
           useUIStore.getState().resetShellState();
           useAppStore.getState().login();
@@ -208,7 +212,6 @@ export const useAuthStore = create<AuthState>()(
             set({
               employee: emp,
               effectivePermissions: perms,
-              canImpersonate: isAdminEmail(raw.email),
             });
             if (raw.preferences) {
               applyUserPreferences(raw.preferences);
@@ -257,6 +260,9 @@ export const useAuthStore = create<AuthState>()(
           impersonation: null,
         });
         useUIStore.getState().resetShellState();
+        // Đăng xuất chủ động: người đăng nhập sau không rơi vào trang của người trước.
+        // (Hết phiên đi qua clearAuth và giữ nguyên URL để quay lại.)
+        window.history.replaceState(null, "", "/");
         useAppStore.getState().logout();
       },
 
@@ -336,7 +342,6 @@ export const useAuthStore = create<AuthState>()(
             effectivePermissions: mapCorePermissionsToEffective(
               raw.permissions,
             ),
-            canImpersonate: isAdminEmail(raw.email),
           });
           useAppStore.getState().login();
           if (raw.preferences) {

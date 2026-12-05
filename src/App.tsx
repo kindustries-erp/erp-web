@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef } from "react";
 import { lazyWithRetry as lazy } from "@/shared/utils/lazyWithRetry";
 import { useAppStore } from "@/core/config/appStore";
+import { useEnsureActiveTab } from "@/core/config/appStore/useEnsureActiveTab";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
 import { V2ShellLayout } from "@/core/components/layout/V2ShellLayout";
 import { SlidePanel } from "@/shared/components/SlidePanel";
@@ -769,6 +770,9 @@ export default function App() {
       }
     }
   }, [isLoggedIn, effectivePermissions, employee?.email, profile?.email]);
+
+  // Đặt sau hai effect đồng bộ URL ở trên: chỉ dựng tab khi vẫn chưa có tab nào.
+  useEnsureActiveTab();
 
   useEffect(() => {
     const el = contentRef.current;

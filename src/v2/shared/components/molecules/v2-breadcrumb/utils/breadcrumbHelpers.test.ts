@@ -108,6 +108,30 @@ describe("resolveV2BreadcrumbsFromSections", () => {
     );
   });
 
+  it("onMenuNavigate: mỗi cấp mang menu đúng phạm vi của cấp đó", () => {
+    const onMenuNavigate = vi.fn();
+    const [section, group, page] = resolveV2BreadcrumbsFromSections(
+      mockSections,
+      "permission",
+      { onMenuNavigate },
+    );
+    const ids = (crumb: typeof section) =>
+      crumb.menu?.section.items.map((i) => i.id);
+
+    expect(ids(section)).toEqual(["sub-access-control"]);
+    expect(ids(group)).toEqual(["users-management", "permission"]);
+    expect(ids(page)).toEqual(["users-management", "permission"]);
+    expect(page.menu?.activeId).toBe("permission");
+    expect(page.menu?.onNavigate).toBe(onMenuNavigate);
+  });
+
+  it("onMenuNavigate: trang nằm ngay dưới phân hệ thì cùng cấp là cả phân hệ", () => {
+    const result = resolveV2BreadcrumbsFromSections(mockSections, "cashflow", {
+      onMenuNavigate: vi.fn(),
+    });
+    expect(result[1].menu?.section.id).toBe("sec-accounting");
+  });
+
   it("trả về mảng rỗng khi không tìm thấy activeNavId", () => {
     expect(
       resolveV2BreadcrumbsFromSections(mockSections, "non-existent"),

@@ -18,3 +18,8 @@ Gợi ý mã hàng từ danh mục garage cho bảng dòng chứng từ. Ghi nh�
 
 ## 3. Lưu ý
 - Thiếu quyền đọc danh mục: truy vấn lỗi, ô vẫn nhập tay bình thường (`retry: false`).
+
+## 4. Danh mục nối với kho và phiếu (2026-12-05)
+
+- Bảng tồn kho garage hiện cột loại hàng và nhóm sản phẩm lấy từ danh mục (xem skill `inventory-movements-garage`).
+- Dòng phiếu dịch vụ tìm hàng bằng `GarageItemSearchField`.
