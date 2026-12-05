@@ -29,3 +29,9 @@ description: Module Frontend V2 Phiếu tiếp nhận và bàn giao xe Garage (v
 
 - Unit: test cạnh file cho rule, hook (`ReceptionDrawer.hook`, `ReceptionActions.hook`, `ReceptionPhotos.hook`, `useReceptionOpenParam`, `CheckSettingsPanel.hook`, `useVehicleReceptionsTab`) và component drawer.
 - E2E: `bun run e2e:vehicle-receptions-garage` (tạo phiếu + ảnh góc bắt buộc, nhận xe, giao xe, hủy có lý do, xóa nháp). Xem skill `erp-e2e-playwright`.
+
+## 4. Khách garage và tạo phiếu dịch vụ (2026-12-05)
+
+- Form thông tin dùng `CustomerPhoneField` (skill `garage-customers`); SĐT bắt buộc, chưa đủ số thì không lưu.
+- Menu "Tạo phiếu dịch vụ" mở form tạo phiếu của `cases-garage` (`?open=new&fromReception=<id>`): lấy dữ liệu điền sẵn `GET :id/case-draft` (409 nếu phiếu đã gắn phiếu dịch vụ), lưu bằng `POST :id/create-case` (tạo và gắn trong một transaction).
+- E2E 20/20 ghi nhận theo commit `001a2626`, chưa chạy lại sau thay đổi này.

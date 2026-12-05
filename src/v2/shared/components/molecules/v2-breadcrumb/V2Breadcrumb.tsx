@@ -2,6 +2,7 @@ import * as React from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/v2/shared/utils/cn";
 import { V2Button, V2Icon, V2Text } from "@/v2/shared/components/atoms";
+import { V2BreadcrumbMenu } from "./V2BreadcrumbMenu";
 import { V2BreadcrumbProps } from "./V2Breadcrumb.type";
 
 export const V2Breadcrumb: React.FC<V2BreadcrumbProps> = ({
@@ -71,7 +72,14 @@ export const V2Breadcrumb: React.FC<V2BreadcrumbProps> = ({
                     : "inline-flex shrink-0",
               )}
             >
-              {isLast ? (
+              {item.menu ? (
+                <V2BreadcrumbMenu
+                  label={item.label}
+                  menu={item.menu}
+                  isCurrent={isLast}
+                  icon={iconNode}
+                />
+              ) : isLast ? (
                 <span
                   className="inline-flex items-center gap-1.5 min-w-0"
                   title={item.label}

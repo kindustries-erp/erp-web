@@ -136,7 +136,7 @@ describe("UserDrawer: tab Lịch sử", () => {
   });
 
   it("ẩn nút Thao tác khi không có quyền sửa và không được impersonate", async () => {
-    useAuthStore.setState({ canImpersonate: false });
+    useAuthStore.setState({ profile: null });
     renderDrawer("u1", "info", false);
     await waitFor(() => expect(api.get).toHaveBeenCalledWith("u1"));
     expect(screen.queryByRole("button", { name: "Thao tác" })).toBeNull();
@@ -144,7 +144,10 @@ describe("UserDrawer: tab Lịch sử", () => {
 
   it("hiện nút Thao tác với Đặt lại mật khẩu và Đăng nhập dưới quyền khi đủ quyền", async () => {
     const impersonateAction = vi.fn().mockResolvedValue(undefined);
-    useAuthStore.setState({ canImpersonate: true, impersonateAction });
+    useAuthStore.setState({
+      profile: { id: "me", email: "admin-1@liouni.com", status: "ACTIVE" },
+      impersonateAction,
+    });
     renderDrawer("u1", "info", true);
     await waitFor(() => expect(api.get).toHaveBeenCalledWith("u1"));
 

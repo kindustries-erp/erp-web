@@ -127,7 +127,7 @@ flowchart LR
 - [x] **Task 2.3.1: Phiếu tiếp nhận: DTO SĐT bắt buộc, resolver, đồng bộ khách với phiếu dịch vụ + spec** (AC-1, AC-3, AC-5, AC-6, AC-9)
 - [x] **Task 2.3.2: Phiếu dịch vụ: DTO, resolver, đồng bộ khách với phiếu tiếp nhận + spec** (AC-1, AC-6, AC-9)
 - [x] **Task 2.3.3: Đồng bộ KGara không ghi customer_id + spec** (AC-7)
-- [/] **Task 2.4.1: Seed quyền garage_customers** (migration 20261205100100 đã viết + spec; chờ chạy trên DB)
+- [x] **Task 2.4.1: Seed quyền garage_customers** (migration 20261205100100; đã áp qua migration gate của CI staging 47504647111 và production 47505733141)
 
 ### Phase 3: UI (erp-web)
 - [x] **Task 3.1.1: V2AutocompleteInput thêm prefix/inputMode; atom V2PhoneInput + test** (AC-1)
@@ -141,11 +141,11 @@ flowchart LR
 
 ### Phase 4: QC
 - [ ] **Task 4.1.1: E2E e2e/garage-customers.e2e.mjs**
-- [ ] **Task 4.1.2: Commit, pull --rebase, push 2 repo, CI xanh**
-- [ ] **Task 4.2.1: Skill garage-customer-profiles (api + web), cập nhật skill vehicle-receptions-garage và garage-cases, chạy /sync-agents**
+- [x] **Task 4.1.2: Commit, pull --rebase, push 2 repo, CI xanh** (erp-api `518ea7f2`, erp-web `c9f07c8d`, đã sync tới staging và production)
+- [x] **Task 4.2.1: Skill khách garage (api `garage-customers` mục 0, web `garage-customers`), cập nhật skill vehicle-receptions-garage và garage-cases, chạy /sync-agents**
 
 ## ⏸️ Session Checkpoint
-- **Active Task**: `Task 2.4.1` (chờ anh cho chạy seed quyền) rồi `Task 4.1.1`
-- **Tiến độ chi tiết**: Xong DB + API (migration bảng đã chạy trên erp_greenway_staging). API: tsc sạch, eslint sạch, jest 3 module 828 pass. Web: 3.1.x, 3.2.1 (form tiếp nhận), 3.2.2 (đầu phiếu dịch vụ) xong; vitest phạm vi liên quan 687 pass, tsc sạch phần em sửa.
+- **Active Task**: `Task 4.1.1` (E2E `e2e/garage-customers.e2e.mjs`, chưa viết)
+- **Tiến độ chi tiết**: DB, API, UI đã commit và lên staging, production (đối chiếu ngày 2026-12-05). Skill đã đồng bộ.
 - **Ghi chú**: luồng thêm nhanh xe ở bảng xưởng (case-workshop-track) tạo phiếu không SĐT nên không gắn khách; bắt buộc SĐT chỉ áp ở HTTP POST /cases-garage.
-- **Hành động tiếp theo khi Resume**: review màn hình khách garage (3.3.x, 3.4.1); hỏi anh trước khi chạy seed quyền 20261205100100; E2E 4.1.1.
+- **Hành động tiếp theo khi Resume**: viết và chạy E2E 4.1.1.

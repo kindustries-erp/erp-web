@@ -156,6 +156,7 @@ export const v2Vi = {
       mainNavAria: "Điều hướng chính",
       more: "Thêm",
       openSection: "Mở phân hệ",
+      sections: "Phân hệ",
       sectionHint: "Truy cập nhanh các nghiệp vụ thuộc phân hệ",
       overflowHint: "Các phân hệ khác trong hệ thống",
       mobileMenuTitle: "Điều hướng hệ thống",

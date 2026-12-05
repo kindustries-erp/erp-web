@@ -113,3 +113,10 @@ src/v2/modules/inventory-movements-garage/
 - Kiểu dùng chung: `src/v2/shared/types/v2-pagination.ts` (`V2PaginationMeta`, `V2PaginatedResponse`, `V2PaginatedResponseWithSummaries`).
 - Bảng V2 vẫn nhận `V2FetchOptionsResult` (`items`, `total`, `next`). API client dùng `toFetchOptionsResult` (`src/v2/shared/utils/v2FetchOptionsAdapter.ts`) để đổi; `V2StandardTable` không đổi.
 - Lớp API client V1 đổi wire sang kiểu phẳng cũ bằng `fromPaginatedWire` / `fromColumnOptionsWire` (`src/shared/types/pagination.ts`), nên màn hình V1 không đổi.
+
+## Cột danh mục trên bảng tồn (2026-12-05, `cabf583f`)
+
+- API trả dòng tồn theo danh mục `items_garage` (mã chưa có phiếu thì tồn 0) kèm `itemType`, `itemGroup`.
+- Cột `itemType` (Loại hàng) và `itemGroup` (Nhóm sản phẩm) ở core: `StockBalanceTable.catalogColumns`, lọc kiểu SELECT. View `overview` chỉ hiện `itemGroup`; view `all` hiện cả hai.
+- `buildStockBalanceBranchColumn` (cột Chi nhánh) đã viết nhưng chưa đưa vào bảng, vì dòng đang gộp theo mã hàng.
+- Tab Tồn âm không hiện số đếm (trước đây hiện cứng 0).

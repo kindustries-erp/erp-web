@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { LayoutGrid, Users } from "lucide-react";
 import { V2Breadcrumb } from "./V2Breadcrumb";
 
 const meta: Meta<typeof V2Breadcrumb> = {
@@ -41,6 +42,37 @@ export const WithLinks: Story = {
 export const FullOnMobile: Story = {
   args: {
     items: [{ label: "Hệ thống" }, { label: "Phân quyền" }],
+    mobileMode: "full",
+  },
+};
+
+const menu = {
+  section: {
+    id: "system",
+    label: "Hệ thống",
+    items: [
+      {
+        id: "access",
+        label: "Quản lý truy cập",
+        icon: LayoutGrid,
+        href: "#",
+        children: [
+          { id: "users", label: "Người dùng", icon: Users, href: "#" },
+        ],
+      },
+    ],
+  },
+  activeId: "users",
+  onNavigate: () => {},
+};
+
+export const WithMenus: Story = {
+  args: {
+    interactive: false,
+    items: [
+      { label: "Hệ thống", menu },
+      { label: "Người dùng", menu },
+    ],
     mobileMode: "full",
   },
 };
