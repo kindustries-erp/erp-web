@@ -6,6 +6,7 @@ import type {
   V2FormFieldViewModeInput,
   V2FieldOrientationInput,
 } from "../v2-form-field";
+import type { V2RadioCardLayout } from "../v2-radio-card-group/V2RadioCardGroup.type";
 
 export interface V2FormFieldConfig<T = any> {
   name: keyof T & string;
@@ -17,6 +18,8 @@ export interface V2FormFieldConfig<T = any> {
   colSpan?: 1 | 2;
   placeholder?: string;
   options?: V2FieldOption[];
+  /** Cách xếp lựa chọn của radio */
+  optionsLayout?: V2RadioCardLayout;
   copyable?: boolean;
   uppercase?: boolean;
   decimals?: number;

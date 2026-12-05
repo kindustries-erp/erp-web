@@ -1,8 +1,7 @@
 import * as React from "react";
-import { FileSpreadsheet, Plus, Wallet } from "lucide-react";
+import { Wallet } from "lucide-react";
 import type { CashflowVoucherRecord } from "@/v2/core/cashflow-vouchers";
 import {
-  V2Button,
   V2ConfirmModal,
   V2ModulePage,
   V2ModulePageTabVariant,
@@ -17,6 +16,7 @@ import {
   GARAGE_CASHFLOW_TAB_FILTERS,
   GarageCashflowTab,
 } from "./garageCashflowList.config";
+import { GarageCashflowHeaderActions } from "./GarageCashflowListPage.actions.header";
 import { useGarageCashflowListPage } from "./GarageCashflowListPage.hook";
 import { buildGarageCashflowTabs } from "./GarageCashflowListPage.tabs";
 
@@ -24,7 +24,7 @@ export interface GarageCashflowListPageProps {
   className?: string;
 }
 
-/** Trang `/garage-cashflow-v2`: tổng quan, phiếu thu chi, dự thu chi. */
+/** Trang `/garage-cashflow-v2`: tổng quan và một bảng phiếu thu chi (gồm dự thu, dự chi). */
 const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
   className,
 }) => {
@@ -45,29 +45,13 @@ const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
       onTabChange={(key) => state.setActiveTab(key as GarageCashflowTab)}
       syncUrl
       actions={
-        <>
-          {state.activeTab !== GarageCashflowTab.OVERVIEW && (
-            <V2Button
-              variant="outline"
-              data-testid="garage-cashflow-export"
-              onClick={() => state.setExportOpen(true)}
-              className="min-h-[44px] gap-1.5 sm:min-h-0"
-            >
-              <FileSpreadsheet className="h-4 w-4" />
-              {t("v2.garageCashflow.actions.export")}
-            </V2Button>
-          )}
-          {state.canCreate && (
-            <V2Button
-              data-testid="garage-cashflow-create"
-              onClick={state.openCreate}
-              className="min-h-[44px] gap-1.5 sm:min-h-0"
-            >
-              <Plus className="h-4 w-4" />
-              {t("v2.garageCashflow.actions.create")}
-            </V2Button>
-          )}
-        </>
+        <GarageCashflowHeaderActions
+          t={t}
+          activeTab={state.activeTab}
+          canCreate={state.canCreate}
+          openCreate={state.openCreate}
+          openExport={() => state.setExportOpen(true)}
+        />
       }
       overlays={
         <>

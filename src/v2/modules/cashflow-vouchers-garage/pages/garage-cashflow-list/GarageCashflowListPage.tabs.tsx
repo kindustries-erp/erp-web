@@ -10,7 +10,6 @@ import {
   type GarageCashflowListFilter,
 } from "../../api";
 import {
-  GARAGE_CASHFLOW_FORECAST_TABLE_ID,
   GARAGE_CASHFLOW_TABLE_ID,
   GARAGE_CASHFLOW_TAB_FILTERS as FILTERS,
   GarageCashflowTab,
@@ -18,7 +17,7 @@ import {
 import type { GarageCashflowListState } from "./GarageCashflowListPage.hook";
 import { GarageCashflowOverviewTab } from "./overview/GarageCashflowOverviewTab";
 
-/** Tổng quan (KPI theo kỳ), Phiếu thu chi (mọi phiếu), Dự thu chi (EXPECTED, có quá hạn). */
+/** Tổng quan (KPI theo kỳ) và Phiếu thu chi (mọi phiếu kể cả dự thu, dự chi; cột Quá hạn ẩn mặc định). */
 export function buildGarageCashflowTabs(
   state: GarageCashflowListState,
 ): V2ModuleTab<CashflowVoucherRecord>[] {
@@ -67,12 +66,6 @@ export function buildGarageCashflowTabs(
       GARAGE_CASHFLOW_TABLE_ID,
       FILTERS[GarageCashflowTab.VOUCHERS],
       state.columns,
-    ),
-    listTab(
-      GarageCashflowTab.FORECAST,
-      GARAGE_CASHFLOW_FORECAST_TABLE_ID,
-      FILTERS[GarageCashflowTab.FORECAST],
-      state.forecastColumns,
     ),
   ];
 }

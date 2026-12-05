@@ -8,13 +8,17 @@ export const garageCashflowEn: typeof garageCashflowVi = {
   tabs: {
     overview: "Overview",
     vouchers: "Vouchers",
-    forecast: "Forecast",
   },
   period: {
     label: "Period",
     placeholder: "Select period",
   },
   actions: {
+    createReceipt: "New receipt",
+    createPayment: "New payment",
+    createExpectedReceipt: "New expected receipt",
+    createExpectedPayment: "New expected payment",
+    more: "Actions",
     create: "New voucher",
     export: "Export Excel",
     view: "View details",
@@ -39,6 +43,8 @@ export const garageCashflowEn: typeof garageCashflowVi = {
     createTitle: "New voucher",
     editTitle: "Edit voucher {{code}}",
     tabDetail: "Details",
+    sectionNav: "Voucher sections",
+    attachments: "Attachments",
     tabAllocations: "Debt settlement",
     save: "Save",
     close: "Close",
@@ -51,6 +57,8 @@ export const garageCashflowEn: typeof garageCashflowVi = {
   toast: {
     listError: "Could not load vouchers",
     created: "Voucher {{code}} created",
+    uploadFailed:
+      "Voucher {{code}} created but the attachments were not uploaded. Open it to try again.",
     updated: "Voucher {{code}} saved",
     approved: "Voucher {{code}} approved",
     paid: "Voucher {{code}} marked as received/paid",

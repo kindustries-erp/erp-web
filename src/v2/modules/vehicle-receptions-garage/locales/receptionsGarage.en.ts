@@ -15,6 +15,7 @@ export const receptionsGarageEn: typeof receptionsGarageVi = {
     all: "All",
   },
   actions: {
+    createCase: "Create service order",
     create: "New reception form",
     view: "View",
     edit: "Edit details",

@@ -9,6 +9,7 @@ export interface UseV2AutocompleteInputParams {
   value: string;
   options: V2ComboboxOption[];
   maxSuggestions: number;
+  filterOptions?: boolean;
   onChange: (text: string) => void;
   onSelect: (option: V2ComboboxOption) => void;
   onSearchChange?: (query: string) => void;
@@ -19,6 +20,7 @@ export function useV2AutocompleteInput({
   value,
   options,
   maxSuggestions,
+  filterOptions = true,
   onChange,
   onSelect,
   onSearchChange,
@@ -26,8 +28,12 @@ export function useV2AutocompleteInput({
   const [open, setOpen] = React.useState(false);
   const [activeIndex, setActiveIndex] = React.useState(-1);
   const suggestions = React.useMemo(
-    () => filterV2ComboboxOptions(options, value).slice(0, maxSuggestions),
-    [options, value, maxSuggestions],
+    () =>
+      (filterOptions ? filterV2ComboboxOptions(options, value) : options).slice(
+        0,
+        maxSuggestions,
+      ),
+    [options, value, maxSuggestions, filterOptions],
   );
 
   const type = (text: string) => {

@@ -137,7 +137,6 @@ export const V2_ROUTES: V2RouteDef[] = [
     id: "loans",
     path: "/loans-tool",
     title: "Khoản vay & Dòng tiền",
-    permission: { collection: V2ErpResource.LOANS, action: V2ErpAction.READ },
   },
   {
     id: "settings",

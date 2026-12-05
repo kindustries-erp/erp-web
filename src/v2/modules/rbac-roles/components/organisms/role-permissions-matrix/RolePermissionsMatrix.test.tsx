@@ -94,19 +94,19 @@ describe("RolePermissionsMatrix", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders tools group with loans resource when provided", () => {
-    const resourcesWithLoans: ResourceItem[] = [
-      { resource: "loans", label: "Khoản vay & Lãi suất" },
+  it("renders ungrouped resources in other group when provided", () => {
+    const resourcesOther: ResourceItem[] = [
+      { resource: "custom_extra", label: "Tài nguyên bổ sung" },
     ];
-    const permMapWithLoans: PermissionMap = {
-      loans: { create: true, read: true, update: false, delete: false },
+    const permMapOther: PermissionMap = {
+      custom_extra: { create: true, read: true, update: false, delete: false },
     };
 
     render(
       <RolePermissionsMatrix
-        permMap={permMapWithLoans}
+        permMap={permMapOther}
         setPermMap={vi.fn()}
-        resources={resourcesWithLoans}
+        resources={resourcesOther}
         loading={false}
         error={null}
         isView={false}
@@ -114,8 +114,8 @@ describe("RolePermissionsMatrix", () => {
       />,
     );
 
-    expect(screen.getByText("Công cụ & Tiện ích")).toBeInTheDocument();
-    expect(screen.getByText("Khoản vay & Lãi suất")).toBeInTheDocument();
+    expect(screen.getByText("Tài nguyên khác")).toBeInTheDocument();
+    expect(screen.getByText("Tài nguyên bổ sung")).toBeInTheDocument();
     expect(screen.getByText("2 quyền được cấp")).toBeInTheDocument();
   });
 

@@ -6,9 +6,8 @@ import {
   V2ConfirmModal,
   V2ModulePage,
   V2ModulePageTabVariant,
-  V2PermissionGate,
+  V2PersonalScopeGate,
 } from "@/v2/shared/components";
-import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { LoanDetailDrawer } from "../../drawers/loan-detail-drawer";
 import { LoanFormDrawer } from "../../drawers/loan-form-drawer";
@@ -122,13 +121,8 @@ const LoansListContent: React.FC<LoansListPageProps> = ({ className }) => {
 };
 
 export const LoansListPage: React.FC<LoansListPageProps> = (props) => (
-  <V2PermissionGate
-    permission={{
-      collection: V2ErpResource.LOANS,
-      action: V2ErpAction.READ,
-    }}
-  >
+  <V2PersonalScopeGate>
     <LoansListContent {...props} />
-  </V2PermissionGate>
+  </V2PersonalScopeGate>
 );
 LoansListPage.displayName = "LoansListPage";

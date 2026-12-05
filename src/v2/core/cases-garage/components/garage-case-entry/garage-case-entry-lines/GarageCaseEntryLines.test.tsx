@@ -2,6 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { caseLine } from "../../garage-case-quote/mocks/garageQuote.fixture";
 import { createGarageCaseLineDraft } from "../garageCaseEntryLines.helper";
+import {
+  LineItemSearchFieldProvider,
+  type LineItemSearchFieldProps,
+} from "@/v2/shared/context/LineItemSearchFieldContext";
 import { GarageCaseEntryLines } from "./GarageCaseEntryLines";
 
 const lines = [
@@ -27,7 +31,7 @@ describe("GarageCaseEntryLines", () => {
     expect(within(table).getByText("DV")).toBeTruthy();
     expect(within(table).getByText("1.850.000")).toBeTruthy();
     expect(screen.queryByRole("textbox")).toBeNull();
-    expect(screen.queryByText("Thêm phụ tùng")).toBeNull();
+    expect(screen.queryByText("Thêm dòng")).toBeNull();
   });
 
   it("dòng sửa đè có dấu và nút về KGara", () => {
@@ -64,8 +68,66 @@ describe("GarageCaseEntryLines", () => {
     ]);
     fireEvent.click(screen.getByRole("button", { name: "Xóa dòng 2" }));
     expect(onChange).toHaveBeenLastCalledWith([drafts[0]]);
-    fireEvent.click(screen.getByText("Thêm dịch vụ"));
-    expect(onAdd).toHaveBeenCalledWith("DV");
+    fireEvent.click(screen.getByText("Thêm dòng"));
+    expect(onAdd).toHaveBeenCalledTimes(1);
+  });
+
+  it("Enter ở dòng cuối thêm dòng; Enter ở dòng khác thì không", () => {
+    const drafts = lines.map(createGarageCaseLineDraft);
+    const onAdd = vi.fn();
+    render(
+      <GarageCaseEntryLines
+        lines={lines}
+        drafts={drafts}
+        onChange={vi.fn()}
+        onAdd={onAdd}
+      />,
+    );
+    fireEvent.keyDown(screen.getByLabelText("Tên SP-DV 1"), { key: "Enter" });
+    expect(onAdd).not.toHaveBeenCalled();
+    fireEvent.keyDown(screen.getByLabelText("Tên SP-DV 2"), { key: "Enter" });
+    expect(onAdd).toHaveBeenCalledTimes(1);
+  });
+
+  it("chọn hàng từ ô tìm (mã hoặc tên): điền mã, tên, ĐVT và loại theo danh mục", () => {
+    const drafts = lines.map(createGarageCaseLineDraft);
+    const onChange = vi.fn();
+    const Search = (props: LineItemSearchFieldProps) => (
+      <button
+        type="button"
+        onClick={() =>
+          props.onPick({
+            itemCode: "DV-THAY-NHOT",
+            itemName: "Thay nhớt",
+            unit: "Lần",
+            itemType: "DV",
+          })
+        }
+      >
+        {`pick-${props.field}-${props.ariaLabel}`}
+      </button>
+    );
+    render(
+      <LineItemSearchFieldProvider value={Search}>
+        <GarageCaseEntryLines
+          lines={lines}
+          drafts={drafts}
+          onChange={onChange}
+        />
+      </LineItemSearchFieldProvider>,
+    );
+    fireEvent.click(screen.getByText("pick-name-Tên SP-DV 1"));
+    expect(onChange).toHaveBeenLastCalledWith([
+      {
+        ...drafts[0],
+        productCode: "DV-THAY-NHOT",
+        productName: "Thay nhớt",
+        unitName: "Lần",
+        productTypeCode: "DV",
+      },
+      drafts[1],
+    ]);
+    expect(screen.getByText("pick-code-Mã SP 2")).toBeTruthy();
   });
 
   it("báo dòng sai theo số thứ tự", () => {

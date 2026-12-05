@@ -36,3 +36,28 @@ describe("GarageCashflowCasePicker", () => {
     expect(search).toHaveBeenCalled();
   });
 });
+
+describe("GarageCashflowCasePicker compact", () => {
+  it("không nhãn, không ghi chú; ẩn phiếu DV đã chọn ở dòng khác", async () => {
+    search.mockResolvedValue([
+      found,
+      { ...found, id: "c2", caseCode: "SC-002" },
+    ]);
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <GarageCashflowCasePicker
+          value={null}
+          onChange={vi.fn()}
+          compact
+          excludeIds={["c1"]}
+        />
+      </QueryClientProvider>,
+    );
+    expect(screen.queryByText("Phiếu dịch vụ")).toBeNull();
+    await userEvent.click(
+      screen.getByRole("combobox", { name: "Phiếu dịch vụ" }),
+    );
+    expect(await screen.findByText("SC-002")).toBeInTheDocument();
+    expect(screen.queryByText("SC-001")).toBeNull();
+  });
+});

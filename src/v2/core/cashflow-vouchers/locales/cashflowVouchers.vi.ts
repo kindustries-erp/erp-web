@@ -1,4 +1,25 @@
 export const cashflowVouchersVi = {
+  partner: {
+    label: "Đối tượng",
+    placeholder: "Gõ tên hoặc số tài khoản để tìm",
+  },
+  qr: {
+    companyAccount: "Tài khoản công ty nhận tiền",
+    selectCompanyAccount: "Chọn tài khoản nhận",
+    partnerBank: "Ngân hàng thụ hưởng",
+    selectBank: "Chọn ngân hàng",
+    accountNumber: "Số tài khoản nhận tiền",
+    accountNumberPlaceholder: "Nhập số tài khoản",
+    accountNumberInvalid: "Số tài khoản chỉ gồm 1-19 ký tự chữ hoặc số",
+    accountName: "Tên người nhận (tùy chọn)",
+    accountNamePlaceholder: "Ví dụ: NGUYEN VAN A",
+    amount: "Số tiền thanh toán (VNĐ)",
+    amountHint: "Bằng số tiền phiếu, sửa ở nhóm Thông tin phiếu",
+    content: "Nội dung chuyển khoản",
+    contentPlaceholder: "Nội dung",
+    download: "Tải QR",
+    empty: "Nhập ngân hàng và số tài khoản để tạo mã QR",
+  },
   kpi: {
     receiptPaid: "Tiền vào (đã thu)",
     paymentPaid: "Tiền ra (đã chi)",
@@ -17,6 +38,8 @@ export const cashflowVouchersVi = {
     payment: "Chi",
     receiptTotal: "Tổng thu (không tính phiếu hủy)",
     paymentTotal: "Tổng chi (không tính phiếu hủy)",
+    amount: "Số tiền",
+    netTotal: "Thu − Chi (không tính phiếu hủy)",
     paymentMethod: "Hình thức",
     paymentContent: "Nội dung",
     licensePlate: "Biển số",
@@ -30,6 +53,12 @@ export const cashflowVouchersVi = {
     case: "Phiếu dịch vụ",
   },
   type: { RECEIPT: "Thu", PAYMENT: "Chi" },
+  kind: {
+    RECEIPT: "Thu",
+    PAYMENT: "Chi",
+    EXPECTED_RECEIPT: "Dự thu",
+    EXPECTED_PAYMENT: "Dự chi",
+  },
   status: {
     EXPECTED_RECEIPT: "Dự thu",
     EXPECTED_PAYMENT: "Dự chi",

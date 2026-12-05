@@ -7,7 +7,10 @@ import {
   V2Icon,
   V2Text,
 } from "@/v2/shared/components/atoms";
-import { V2AttachmentsPanel } from "@/v2/shared/components/organisms/v2-attachments-panel";
+import {
+  V2AttachmentsPanel,
+  V2AttachmentsVariant,
+} from "@/v2/shared/components/organisms/v2-attachments-panel";
 import { createV2OwnerFilesApi } from "@/v2/shared/files";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { getCalendarEventAttachmentsBasePath } from "../../../api/calendarEventsApi";
@@ -168,6 +171,7 @@ export const CalendarEventDetail: React.FC<CalendarEventDetailProps> = ({
           <V2AttachmentsPanel
             api={attachmentsApi}
             canEdit={canUpdate}
+            variant={V2AttachmentsVariant.COMPACT}
             drawerZIndex={600}
           />
         </div>

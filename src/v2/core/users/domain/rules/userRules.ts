@@ -67,6 +67,8 @@ export const isUserFormDirty = (
 ): boolean => JSON.stringify(form) !== JSON.stringify(initial);
 
 /** Email là định danh đăng nhập, chỉ nhập khi tạo mới */
+import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
+
 export const canEditUserEmail = (isCreating: boolean): boolean => isCreating;
 
 export const isUserInactive = (status: string): boolean =>
@@ -75,11 +77,8 @@ export const isUserInactive = (status: string): boolean =>
 /** Tài khoản quản trị gốc, không cho đăng nhập dưới quyền chính nó */
 export const IMPERSONATION_PROTECTED_EMAIL = "admin@liouni.com";
 
-/** Chỉ người được phép impersonate, với tài khoản ACTIVE và không phải tài khoản quản trị gốc */
+/** Chỉ người được phép impersonate, với tài khoản ACTIVE và không phải tài khoản quản trị (`admin@liouni.com` / `admin-*@liouni.com`) */
 export const canImpersonateUser = (
   allowed: boolean,
   user: { email: string; status: string },
-): boolean =>
-  allowed &&
-  user.status === "ACTIVE" &&
-  user.email.trim().toLowerCase() !== IMPERSONATION_PROTECTED_EMAIL;
+): boolean => allowed && user.status === "ACTIVE" && !isAdminEmail(user.email);

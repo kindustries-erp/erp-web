@@ -1,4 +1,8 @@
 import * as React from "react";
+import type {
+  CashflowQrChangeMeta,
+  CashflowVoucherQrFields,
+} from "@/v2/core/cashflow-vouchers";
 import {
   createGarageVoucherDraft,
   garageVoucherDraftFromRecord,
@@ -16,47 +20,94 @@ import type {
   GarageCashflowRow,
   GarageCashflowUpdatePayload,
 } from "../../api";
+import { useGarageCashflowCaseSplits } from "./GarageCashflowDrawer.splits.hook";
 
 const EMPTY_CONTEXT: GarageCaseVoucherContext = { caseCode: "" };
 
-/** Form phiếu: nháp, phiếu DV đã chọn (điền biển số, đối tượng), kiểm lỗi, dựng body tạo / sửa. */
+/** 6 field chuyển khoản của phiếu đang sửa (phiếu mới: rỗng). */
+export const pickVoucherQr = (
+  record?: CashflowVoucherQrFields,
+): CashflowVoucherQrFields =>
+  record
+    ? {
+        qrCompanyAccountId: record.qrCompanyAccountId ?? null,
+        qrBankBin: record.qrBankBin ?? null,
+        qrBankCode: record.qrBankCode ?? null,
+        qrAccountNumber: record.qrAccountNumber ?? null,
+        qrAccountName: record.qrAccountName ?? null,
+        qrTransferContent: record.qrTransferContent ?? null,
+      }
+    : {};
+
+const QR_KEYS = Object.keys(
+  pickVoucherQr({}),
+) as (keyof CashflowVoucherQrFields)[];
+
+/** Hai bộ field chuyển khoản giống nhau (coi `undefined` như `null`). */
+const sameQr = (a: CashflowVoucherQrFields, b: CashflowVoucherQrFields) =>
+  QR_KEYS.every((key) => (a[key] ?? null) === (b[key] ?? null));
+
+/** Form phiếu: nháp, các phiếu DV cấn trừ (phiếu DV đầu điền biển số, đối tượng), kiểm lỗi, dựng body tạo / sửa. */
 export function useGarageCashflowForm(
   record: GarageCashflowRow | undefined,
   editing: boolean,
   caseCode: string | null,
+  initialType: GarageCaseVoucherDraft["voucherType"] = "RECEIPT",
+  initialExpected = false,
 ) {
   const initial = React.useCallback(
     () =>
       editing && record
         ? garageVoucherDraftFromRecord(record)
-        : { ...createGarageVoucherDraft(EMPTY_CONTEXT), licensePlate: "" },
-    [editing, record],
-  );
-  const initialCase = React.useCallback(
-    (): GarageCashflowCaseOption | null =>
-      editing && record?.caseId
-        ? {
-            id: record.caseId,
-            caseCode: caseCode ?? record.licensePlate ?? record.caseId,
-            licensePlate: record.licensePlate,
-            customerName: null,
-          }
-        : null,
-    [caseCode, editing, record],
+        : {
+            ...createGarageVoucherDraft(EMPTY_CONTEXT, initialType),
+            licensePlate: "",
+            expected: initialExpected,
+          },
+    [editing, initialExpected, initialType, record],
   );
   const [draft, setDraft] = React.useState<GarageCaseVoucherDraft>(initial);
-  const [picked, setPicked] = React.useState(initialCase);
+  const splits = useGarageCashflowCaseSplits(
+    record,
+    editing,
+    caseCode,
+    draft.amount,
+    draft.voucherType,
+  );
+  const [splitError, setSplitError] = React.useState<string | null>(null);
   const [errors, setErrors] = React.useState<GarageCaseVoucherErrors>({});
+  const [qr, setQr] = React.useState<CashflowVoucherQrFields>(() =>
+    pickVoucherQr(editing ? record : undefined),
+  );
+  // Mốc so "đã sửa" của QR: thay đổi section tự làm (`meta.auto`) dời mốc theo, không tính là sửa.
+  const [qrBase, setQrBase] = React.useState(qr);
 
   React.useEffect(() => {
+    const nextQr = pickVoucherQr(editing ? record : undefined);
     setDraft(initial());
-    setPicked(initialCase());
     setErrors({});
-  }, [initial, initialCase]);
+    setSplitError(null);
+    setQr(nextQr);
+    setQrBase(nextQr);
+  }, [editing, initial, record]);
 
-  const pickCase = (next: GarageCashflowCaseOption | null) => {
-    setPicked(next);
-    if (!next) return;
+  const changeQr = (
+    next: CashflowVoucherQrFields,
+    meta?: CashflowQrChangeMeta,
+  ) => {
+    setQr(next);
+    if (meta?.auto) setQrBase(next);
+  };
+
+  const dirty =
+    JSON.stringify(draft) !== JSON.stringify(initial()) ||
+    splits.dirty ||
+    !sameQr(qr, qrBase);
+
+  /** Chọn phiếu DV cho dòng `index`; phiếu DV đầu điền sẵn biển số và đối tượng còn trống. */
+  const pickCase = (index: number, next: GarageCashflowCaseOption | null) => {
+    splits.pick(index, next);
+    if (!next || splits.items.slice(0, index).some((i) => i.caseId)) return;
     setDraft((d) => ({
       ...d,
       licensePlate: d.licensePlate?.trim()
@@ -70,9 +121,8 @@ export function useGarageCashflowForm(
   };
 
   const context: GarageCaseVoucherContext = {
-    caseCode: picked?.caseCode ?? "",
-    licensePlate: picked?.licensePlate,
-    customerName: picked?.customerName,
+    caseCode: splits.first?.caseCode ?? "",
+    licensePlate: splits.first?.licensePlate,
   };
 
   /** Kiểm lỗi; hợp lệ thì trả body, không thì `null`. */
@@ -82,24 +132,34 @@ export function useGarageCashflowForm(
       editing ? (record?.paymentContent ?? undefined) : undefined,
     );
     setErrors(found);
-    return !hasGarageVoucherErrors(found);
+    const splitCode = splits.errors[0] ?? null;
+    setSplitError(splitCode);
+    return !hasGarageVoucherErrors(found) && !splitCode;
   };
 
   const createPayload = (): GarageCashflowCreatePayload => ({
     ...toGarageVoucherPayload(draft),
-    ...(picked ? { caseId: picked.id } : {}),
+    ...qr,
+    ...(splits.first ? { caseSplits: splits.payload() } : {}),
   });
   const updatePayload = (): GarageCashflowUpdatePayload => ({
     ...toGarageVoucherUpdatePayload(draft),
-    ...(picked ? { caseId: picked.id } : {}),
+    ...qr,
+    ...(splits.dirty ? { caseSplits: splits.payload() } : {}),
   });
 
   return {
     draft,
     setDraft,
-    picked,
+    splits,
     pickCase,
+    /** Mã lỗi đầu tiên của danh sách chia khi bấm lưu (`OVER_TOTAL`, `MISSING_CASE`...). */
+    splitError,
     errors,
+    qr,
+    setQr,
+    changeQr,
+    dirty,
     context,
     validate,
     createPayload,

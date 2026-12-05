@@ -38,4 +38,24 @@ describe("useGarageCaseOpenParam", () => {
     expect(window.location.search).toBe("?tab=cases");
     expect(result.current.openId).toBeNull();
   });
+
+  it("open=new là form tạo phiếu, không phải id phiếu; đóng thì bỏ fromReception", () => {
+    const { result } = renderHook(() => useGarageCaseOpenParam());
+    act(() => result.current.openNew("r1"));
+    expect(window.location.search).toBe("?tab=cases&open=new&fromReception=r1");
+    expect(result.current.creating).toBe(true);
+    expect(result.current.openId).toBeNull();
+    expect(result.current.fromReception).toBe("r1");
+
+    act(() => result.current.open("c9"));
+    expect(window.location.search).toBe("?tab=cases&open=c9");
+    expect(result.current.creating).toBe(false);
+
+    act(() => result.current.openNew());
+    expect(window.location.search).toBe("?tab=cases&open=new");
+    expect(result.current.fromReception).toBeNull();
+
+    act(() => result.current.close());
+    expect(window.location.search).toBe("?tab=cases");
+  });
 });

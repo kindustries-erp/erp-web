@@ -64,6 +64,38 @@
        even when sidebar hover-expands from collapsed (52px) state */
     max-width: calc(100vw - 208px);
   }
+
+  .theme-google .slide-panel-overlay {
+    top: var(--v2-drawer-top, 56px);
+    bottom: var(--v2-drawer-bottom, 28px);
+  }
+
+  .theme-google .slide-panel-overlay:has(.fullscreen-drawer) {
+    top: 0;
+    bottom: 0;
+  }
+
+  .theme-google .slide-panel:not(.fullscreen-drawer) {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    height: 100% !important;
+    max-width: 100vw;
+    border-radius: 0;
+    border-top: none;
+    border-right: none;
+    border-bottom: none;
+    clip-path: inset(0 0 0 -32px);
+    box-shadow:
+      -10px 0 24px -4px rgba(15, 23, 42, 0.12),
+      -3px 0 8px -2px rgba(15, 23, 42, 0.06);
+  }
+
+  .theme-google-dark .slide-panel:not(.fullscreen-drawer) {
+    box-shadow:
+      -12px 0 28px -4px rgba(0, 0, 0, 0.55),
+      -4px 0 10px -2px rgba(0, 0, 0, 0.35);
+  }
 }
 .slide-panel-overlay.open .slide-panel {
   transform: none;

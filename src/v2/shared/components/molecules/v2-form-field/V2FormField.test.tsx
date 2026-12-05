@@ -3,6 +3,7 @@ import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { V2FormField } from "./V2FormField";
 import { V2FormFieldType } from "./V2FormField.type";
+import { V2RadioCardLayout } from "../v2-radio-card-group/V2RadioCardGroup.type";
 
 describe("V2FormField - Editing & Layout", () => {
   it("renders DrawerField label và required asterisk trong edit mode", () => {
@@ -101,5 +102,38 @@ describe("V2FormField - Editing & Layout", () => {
 
     expect(screen.getByTestId("edit-only")).toBeInTheDocument();
     expect(screen.queryByTestId("view-only")).not.toBeInTheDocument();
+  });
+
+  it("switch chỉ có một nhãn (cạnh công tắc), vẫn giữ helper", () => {
+    render(
+      <V2FormField
+        type={V2FormFieldType.SWITCH}
+        label="Phiếu dự kiến"
+        helperText="Chưa phát sinh tiền"
+        value={false}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.getAllByText("Phiếu dự kiến")).toHaveLength(1);
+    expect(screen.getByRole("switch")).toBeInTheDocument();
+    expect(screen.getByText("Chưa phát sinh tiền")).toBeInTheDocument();
+  });
+
+  it("radio truyền optionsLayout inline xuống nhóm lựa chọn", () => {
+    render(
+      <V2FormField
+        type={V2FormFieldType.RADIO}
+        name="voucherType"
+        label="Loại phiếu"
+        optionsLayout={V2RadioCardLayout.INLINE}
+        options={[
+          { value: "RECEIPT", label: "Thu" },
+          { value: "PAYMENT", label: "Chi" },
+        ]}
+        value="RECEIPT"
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("radiogroup").className).toContain("flex-wrap");
   });
 });

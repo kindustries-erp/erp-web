@@ -67,10 +67,11 @@ export const V2StatusBarTabsPopoverItem: React.FC<
   return (
     <div
       data-testid={`status-bar-tab-item-${tabId}`}
+      data-active={isActive ? "true" : "false"}
       className={cn(
         "group flex items-center justify-between gap-1.5 rounded-lg px-2 py-1.5 transition-colors",
         isActive
-          ? "bg-primary/10 text-primary"
+          ? "bg-[color:var(--tab-pill-active-bg,var(--sidebar-active-bg))] text-[color:var(--tab-pill-active-fg,var(--sidebar-active-fg))] [box-shadow:var(--tab-pill-active-shadow,none)]"
           : "text-foreground hover:bg-surface-hover",
       )}
     >
@@ -97,7 +98,10 @@ export const V2StatusBarTabsPopoverItem: React.FC<
           <V2Icon
             icon={Pin}
             size={11}
-            className="shrink-0 text-primary/70"
+            className={cn(
+              "shrink-0",
+              isActive ? "text-inherit opacity-80" : "text-primary opacity-75",
+            )}
             aria-hidden="true"
           />
         )}
@@ -117,9 +121,11 @@ export const V2StatusBarTabsPopoverItem: React.FC<
             title={pinLabel}
             className={cn(
               "h-6 w-6 p-0",
-              isPinned
-                ? "text-primary hover:text-primary"
-                : "text-muted-fg hover:text-foreground",
+              isActive
+                ? "text-inherit opacity-80 hover:opacity-100 hover:bg-current/10"
+                : isPinned
+                  ? "text-primary hover:text-primary"
+                  : "text-muted-fg hover:text-foreground",
             )}
           >
             <V2Icon
@@ -141,7 +147,12 @@ export const V2StatusBarTabsPopoverItem: React.FC<
             }}
             aria-label={openLinkLabel}
             title={openLinkLabel}
-            className="h-6 w-6 p-0 text-muted-fg hover:text-foreground"
+            className={cn(
+              "h-6 w-6 p-0",
+              isActive
+                ? "text-inherit opacity-80 hover:opacity-100 hover:bg-current/10"
+                : "text-muted-fg hover:text-foreground",
+            )}
           >
             <V2Icon icon={ExternalLink} size={12} aria-hidden="true" />
           </V2Button>
@@ -159,7 +170,12 @@ export const V2StatusBarTabsPopoverItem: React.FC<
             }}
             aria-label={closeLabel}
             title={closeLabel}
-            className="h-6 w-6 p-0 text-muted-fg hover:text-destructive disabled:opacity-30"
+            className={cn(
+              "h-6 w-6 p-0 disabled:opacity-30",
+              isActive
+                ? "text-inherit opacity-80 hover:text-destructive hover:opacity-100"
+                : "text-muted-fg hover:text-destructive",
+            )}
           >
             <V2Icon icon={X} size={12} aria-hidden="true" />
           </V2Button>

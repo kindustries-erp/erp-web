@@ -105,4 +105,20 @@ describe("garageCashflowApi", () => {
     expect(http.post.mock.calls[1][1]).toEqual({ status: "PAID" });
     expect(http.patch.mock.calls[0][0]).toBe(`${GARAGE_CASHFLOW_BASE}/v1`);
   });
+
+  it("gợi ý đối tượng: bỏ khoảng trắng, chuỗi rỗng không gửi search, kèm limit", async () => {
+    http.get.mockResolvedValue({ data: [{ id: "p1", name: "NCC A" }] });
+    expect(await api.partners("  anh tú ")).toEqual([
+      { id: "p1", name: "NCC A" },
+    ]);
+    expect(http.get).toHaveBeenLastCalledWith(
+      `${GARAGE_CASHFLOW_BASE}/partners`,
+      { params: { search: "anh tú", limit: 8 } },
+    );
+    await api.partners("", 5);
+    expect(http.get).toHaveBeenLastCalledWith(
+      `${GARAGE_CASHFLOW_BASE}/partners`,
+      { params: { search: undefined, limit: 5 } },
+    );
+  });
 });

@@ -25,6 +25,7 @@ import {
   Wrench,
   Landmark,
   Banknote,
+  Contact,
 } from "lucide-react";
 import type { V2SidebarItem } from "@/v2/shared/components/organisms/v2-sidebar";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
@@ -38,6 +39,8 @@ export interface V2ShellNavItemDef {
   href: string;
   permission?: V2PermissionRequirement;
   adminOnly?: boolean;
+  /** Mục cá nhân hóa: mở cho mọi user đăng nhập, ẩn khi đang đăng nhập hộ */
+  personalOnly?: boolean;
   children?: V2ShellNavItemDef[];
 }
 
@@ -45,6 +48,7 @@ export interface V2ShellSectionDef {
   id: string;
   labelKey?: string;
   fallback?: string;
+  personalOnly?: boolean;
   items: V2ShellNavItemDef[];
 }
 
@@ -359,6 +363,18 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         },
       },
       {
+        id: "garage-customer-profiles",
+        labelKey: "v2.nav.items.garageCustomerProfiles",
+        fallback: "Khách hàng garage",
+        icon: Contact,
+        href: "/garage-customer-profiles",
+        adminOnly: true,
+        permission: {
+          collection: V2ErpResource.GARAGE_CUSTOMERS,
+          action: V2ErpAction.READ,
+        },
+      },
+      {
         id: "garage-cashflow-v2",
         labelKey: "v2.nav.items.garageCashflowV2",
         fallback: "Thu chi garage (v2)",
@@ -574,20 +590,18 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
     ],
   },
   {
-    id: "sec-tools",
-    labelKey: "v2.nav.sections.tools",
-    fallback: "CÔNG CỤ",
+    id: "sec-personal",
+    labelKey: "v2.nav.sections.personal",
+    fallback: "CÁ NHÂN",
+    personalOnly: true,
     items: [
       {
         id: "loans",
         labelKey: "v2.nav.items.loans",
-        fallback: "Khoản vay & Lãi suất",
+        fallback: "Khoản vay & Dòng tiền",
         icon: Calculator,
         href: "/loans-tool",
-        permission: {
-          collection: V2ErpResource.LOANS,
-          action: V2ErpAction.READ,
-        },
+        personalOnly: true,
       },
     ],
   },

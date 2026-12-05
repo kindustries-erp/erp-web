@@ -6,13 +6,17 @@ export const garageCashflowVi = {
   tabs: {
     overview: "Tổng quan",
     vouchers: "Phiếu thu chi",
-    forecast: "Dự thu chi",
   },
   period: {
     label: "Kỳ",
     placeholder: "Chọn kỳ",
   },
   actions: {
+    createReceipt: "Tạo phiếu thu",
+    createPayment: "Tạo phiếu chi",
+    createExpectedReceipt: "Tạo phiếu dự thu",
+    createExpectedPayment: "Tạo phiếu dự chi",
+    more: "Thao tác",
     create: "Tạo phiếu",
     export: "Xuất Excel",
     view: "Xem chi tiết",
@@ -37,6 +41,8 @@ export const garageCashflowVi = {
     createTitle: "Tạo phiếu thu chi",
     editTitle: "Sửa phiếu {{code}}",
     tabDetail: "Chi tiết",
+    sectionNav: "Mục lục phiếu",
+    attachments: "Đính kèm",
     tabAllocations: "Trừ công nợ",
     save: "Lưu phiếu",
     close: "Đóng",
@@ -49,6 +55,8 @@ export const garageCashflowVi = {
   toast: {
     listError: "Không tải được danh sách phiếu thu chi",
     created: "Đã tạo phiếu {{code}}",
+    uploadFailed:
+      "Đã tạo phiếu {{code}} nhưng chưa tải được tệp đính kèm. Mở phiếu để tải lại.",
     updated: "Đã lưu phiếu {{code}}",
     approved: "Đã duyệt phiếu {{code}}",
     paid: "Đã xác nhận thu/chi phiếu {{code}}",

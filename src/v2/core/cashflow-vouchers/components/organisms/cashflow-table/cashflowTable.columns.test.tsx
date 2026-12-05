@@ -26,44 +26,63 @@ const row: CashflowVoucherRecord = {
   createdAt: "2026-11-30T00:00:00Z",
 };
 
-const cellOf = (key: string, r = row, withOverdue = false) => {
-  const col = buildCashflowColumns(t, {
-    openDetail: vi.fn(),
-    withOverdue,
-  }).find((c) => c.key === key);
+const cellOf = (key: string, r = row) => {
+  const col = buildCashflowColumns(t, { openDetail: vi.fn() }).find(
+    (c) => c.key === key,
+  );
   return col?.cell?.(r, 0);
 };
 
 describe("buildCashflowColumns", () => {
-  it("khóa cột trùng khóa API, có Thu/Chi với summary, không có Quá hạn mặc định", () => {
+  it("khóa cột trùng khóa API: Loại 4 giá trị, một cột Số tiền có summary, Quá hạn ẩn mặc định", () => {
     const cols = buildCashflowColumns(t, { openDetail: vi.fn() });
     const keys = cols.map((c) => c.key);
     expect(keys).toEqual(
       expect.arrayContaining([
         "transDate",
         "voucherCode",
+        "cashflowKind",
         "status",
-        "receiptAmount",
-        "paymentAmount",
+        "signedAmount",
+        "overdueBucket",
         "source",
       ]),
     );
-    expect(keys).not.toContain("overdueBucket");
-    expect(cols.find((c) => c.key === "receiptAmount")?.summary).toBeTruthy();
+    expect(keys).not.toContain("receiptAmount");
+    expect(keys).not.toContain("paymentAmount");
+    expect(keys).not.toContain("voucherType");
     expect(
-      cols.find((c) => c.key === "paymentAmount")?.summary?.metricTitle,
-    ).toBe("Tổng chi (không tính phiếu hủy)");
+      cols.find((c) => c.key === "signedAmount")?.summary?.metricTitle,
+    ).toBe("Thu − Chi (không tính phiếu hủy)");
+    expect(cols.find((c) => c.key === "overdueBucket")?.defaultHidden).toBe(
+      true,
+    );
+    const kindCol = cols.find((c) => c.key === "cashflowKind");
+    expect(kindCol?.filter).toBeTruthy();
   });
 
-  it("phiếu thu chỉ hiện số tiền ở cột Thu", () => {
-    render(
+  it("phiếu thu hiện số dương màu xanh, phiếu chi số âm màu đỏ", () => {
+    const { rerender } = render(<>{cellOf("signedAmount")}</>);
+    const inEl = screen.getByText(/\+1\.500\.000/);
+    expect(inEl.className).toContain("text-success");
+    rerender(<>{cellOf("signedAmount", { ...row, voucherType: "PAYMENT" })}</>);
+    const outEl = screen.getByText(/−1\.500\.000/);
+    expect(outEl.className).toContain("text-destructive");
+  });
+
+  it("cột Loại phân biệt Thu / Dự chi", () => {
+    const { rerender } = render(<>{cellOf("cashflowKind")}</>);
+    expect(screen.getByText("RECEIPT")).toBeInTheDocument();
+    rerender(
       <>
-        {cellOf("receiptAmount")}
-        {cellOf("paymentAmount")}
+        {cellOf("cashflowKind", {
+          ...row,
+          voucherType: "PAYMENT",
+          status: "EXPECTED",
+        })}
       </>,
     );
-    expect(screen.getByText(/1\.500\.000/)).toBeInTheDocument();
-    expect(screen.getByText("—")).toBeInTheDocument();
+    expect(screen.getByText("EXPECTED_PAYMENT")).toBeInTheDocument();
   });
 
   it("bấm mã phiếu mở chi tiết", async () => {
@@ -76,9 +95,10 @@ describe("buildCashflowColumns", () => {
     expect(openDetail).toHaveBeenCalledWith("v1");
   });
 
-  it("tab dự thu chi có cột Quá hạn tính theo ngày", () => {
+  it("cột Quá hạn tính theo ngày cho phiếu dự thu, phiếu khác để trống", () => {
     const expected = { ...row, status: "EXPECTED", transDate: "2020-01-01" };
-    render(<>{cellOf("overdueBucket", expected, true)}</>);
+    render(<>{cellOf("overdueBucket", expected)}</>);
     expect(screen.getByText(/ngày/)).toBeInTheDocument();
+    expect(cellOf("overdueBucket")).toBeNull();
   });
 });

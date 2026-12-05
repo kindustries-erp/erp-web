@@ -8,6 +8,8 @@ export interface V2ComboboxOption {
   description?: string;
   /** Biểu tượng hoặc ảnh logo hiển thị bên cạnh nhãn */
   icon?: ReactNode;
+  /** Nhãn nhóm hiển thị phía trên khi các option được phân nhóm */
+  group?: string;
   /**
    * Nội dung giải thích thêm (ví dụ chi tiết kỳ đã trả).
    * Desktop: hiện khi hover qua V2Tooltip. Mobile: hiện thành dòng phụ dưới nhãn.

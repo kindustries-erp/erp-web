@@ -12,6 +12,7 @@ import {
   History,
 } from "lucide-react";
 import { SpreadsheetPageTemplate } from "@/shared/components/SpreadsheetPageTemplate/SpreadsheetPageTemplate";
+import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import {
   type DataTableColumn,
   TableText,
@@ -534,7 +535,7 @@ export function ErpUsersPage() {
             groupLabel: t("Hành động"),
             items: [
               ...(canImpersonate &&
-              item.email !== "admin@liouni.com" &&
+              !isAdminEmail(item.email) &&
               item.status === "ACTIVE"
                 ? [
                     {

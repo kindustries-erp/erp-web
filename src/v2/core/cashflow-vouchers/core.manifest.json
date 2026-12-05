@@ -7,6 +7,8 @@
   "localeNamespace": "cashflowVouchers",
   "exports": {
     "types": "cashflowVoucher.types",
-    "statusRules": "cashflowStatus.rule"
+    "statusRules": "cashflowStatus.rule",
+    "qrRules": "cashflowVoucherQr.rule",
+    "partnerRules": "cashflowPartner.rule"
   }
 }

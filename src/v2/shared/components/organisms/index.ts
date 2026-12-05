@@ -22,4 +22,5 @@ export * from "./v2-floating-chat";
 export * from "./v2-kanban-board";
 export * from "./v2-app-context-menu";
 export * from "./v2-permission-gate";
+export * from "./v2-personal-scope-gate";
 export * from "./v2-top-nav-bar";

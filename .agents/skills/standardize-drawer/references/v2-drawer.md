@@ -312,7 +312,37 @@ export function ErpInvoiceDetailDrawer({ open, onClose, invoice }) {
 - Thu gọn/mở rộng giống DrawerSection V1: nội dung luôn nằm trong DOM, animate `grid-template-rows` và `opacity` (300ms). Khi thu gọn: `aria-hidden` và `inert` để không focus/tương tác được.
 - Chỉ bấm nút mũi tên mới đổi trạng thái; nút có `aria-expanded`, `aria-controls` (id của vùng nội dung) và nhãn i18n (`v2.drawer.expandSection` / `v2.drawer.collapseSection`).
 - Prop `count` hiển thị `(N)` cạnh tiêu đề (ví dụ số dòng bảng).
+- Ô thả xuống `absolute` (autocomplete, gợi ý) không bị cắt (KINDU-3095): thân section chỉ `overflow-hidden` khi thu gọn hoặc đang chạy hiệu ứng; mở xong (`transitionend`, dự phòng 350ms khi không có hiệu ứng) thì `overflow-visible`. Thẻ section có `relative focus-within:z-10` để danh sách nổi trên section kế tiếp (mỗi section có `backdrop-blur` nên tự tạo stacking context). Section `fitViewportHeight` vẫn cắt và cuộn trong thân.
+- Xác nhận khi đóng: `confirmOnClose` của `V2StandardDrawer` chỉ chặn nút X và Esc. Nút Đóng ở footer phải tự gọi `requestClose` và mở `V2ConfirmModal` (key `v2.drawer.closeConfirmTitle/Desc`, `closeWithoutSaving`, `continueEdit`, `variant="danger"`, `z-[700]`). Mẫu: `RoleDrawer`, `GarageCashflowDrawer`. Thay đổi do form tự điền (giá trị mặc định) không tính là "đã sửa".
 - Có story trong Storybook: `Components/Molecules/Overlay & Menu/V2DrawerSection`.
+- Prop `sectionKey` (KINDU-3186): gắn `data-section-key` và `scroll-mt-14` lên thẻ section để `V2SectionNav` cuộn tới; section đang thu gọn tự mở khi nhận sự kiện `v2-section-reveal` (hook `useDrawerSection`).
+
+## Chọn tab hay mục lục (KINDU-3186)
+
+Mỗi thanh điều hướng trong drawer chỉ dùng cho một việc:
+
+| Cấp | Dùng khi | Thành phần |
+|---|---|---|
+| Tab chính (`tabs`, header) | Dữ liệu khác nhau, xem riêng (Chi tiết, Trừ công nợ, Lịch sử, Chứng từ liên kết) | `V2TabBar variant="header"` qua `V2StandardDrawer.tabs` |
+| Tab phụ (`leftTabs`/`rightTabs`) | Chỉ ở layout 2 cột: tập dữ liệu riêng bên trong một panel | `V2TabBar variant="sub"` |
+| Mục lục (`V2SectionNav`) | Các nhóm của **một form lưu cùng nhau** (thông tin, đối tượng, chuyển khoản, đính kèm, ghi chú) | molecule `v2-section-nav` + `DrawerSection sectionKey` |
+
+- Không tách một form ra nhiều tab: tab ẩn làm người dùng không thấy lỗi và dễ quên ô ở tab kia. Dùng một form dài có mục lục.
+- Không quá 2 thanh điều hướng cùng hiện trong drawer (ví dụ tab chính + mục lục trong tab Chi tiết). Chế độ tạo/sửa chỉ có form thì bỏ tab (`tabs={[]}`).
+- `V2SectionNav` là `<nav aria-label>` dính đầu khung cuộn (`sticky top-0`). Nền là `--drawer-bg` (dự phòng `--background`, gán qua biến `--v2-section-nav-bg` vì giá trị tùy ý có dấu phẩy làm hỏng class shadow) cộng bóng cùng màu 18px che khe padding của khung cuộn phía trên thanh.
+- Kiểu dòng chữ (KINDU-3200, nâng cấp KINDU-3210, KINDU-3240, KINDU-3256), không giống tab và không có tiêu đề hiển thị (`ariaLabel` chỉ cho trình đọc màn hình). Mỗi mục là nút thường (không role `tab`) gồm vòng trạng thái + nhãn ngắn `shortLabel` (tên đầy đủ `label` ở tooltip, chữ ẩn và `data-label`). Giữa hai mục có vạch nối `V2Divider` (`data-section-nav-connector="done|todo"`), tô dần màu success khi mục trước đã đủ.
+- Mục đang xem: `aria-current="location"`, chữ đậm, vòng đặc `primary`, nền pill trượt sau mục (`v2-section-nav-indicator`, hook `useV2SectionIndicator(scrollerRef, active, layoutKey)`); hover nền `muted`, focus-visible ring, nhấn co nhẹ. Bàn phím: roving tabindex (chỉ mục đang xem nhận Tab), ←/→/Home/End chuyển focus (`useV2SectionNavKeyboard`), Enter cuộn tới nhóm.
+- Tự thu gọn (`useV2SectionCompact`): dạng đầy đủ không vừa khung thì `data-compact="true"`, chỉ mục đang xem có chữ; khung rộng lại đủ thì mở lại. Mobile: nút ≥ 44px, hai mép mờ, mục đang xem tự kéo vào giữa.
+- Cuối thanh có ô tổng kết (`V2SectionNavSummary`, `v2-section-nav-summary`): không lỗi là badge "đã có/tổng" (`data-kind="done"`), có lỗi là nút "N lỗi" (`data-kind="errors"`) bấm cuộn tới nhóm lỗi đầu tiên; không mục nào có `status` thì ẩn. Không có vạch tiến độ cuộn (đã bỏ ở KINDU-3256). Hiệu ứng tắt khi `prefers-reduced-motion`.
+- Trạng thái mục: `item.status` (`V2SectionStatus`): `empty` số trong vòng nét đứt, `partial` vòng tiến độ màu warning theo `item.progress` (0–1, tỉ lệ ô bắt buộc đã điền), `complete` vòng success có ✓, `error` vòng danger "!" nảy và nhấp nháy viền (keyframe `v2-ring` dùng `--destructive`), chữ `text-destructive`. Màu lấy từ `v2Tone` (xem `erp-web-truth/references/ui-shell-and-theme.md` mục 4), không viết cứng. `item.hint` hiện trong tooltip và chữ ẩn (`<label>, <trạng thái>: <hint>, đang xem`). Không truyền `status` thì chỉ có số thứ tự. Thuộc tính để test: `data-section-nav-item=<key>`, `data-label`, `data-status`, nhãn `[data-section-nav-label]` (nhãn ngắn, không có khi mục bị thu gọn).
+- Phân tầng: shared chỉ vẽ trạng thái; luật tính trạng thái nằm ở core của họ (mẫu `garageVoucherSectionStates` trong `GarageCaseVoucherForm.status.ts`); module ghép dữ liệu riêng (QR, số tệp) vào luật đó (mẫu `useGarageCashflowSectionNav`).
+- Mục đang xem tính theo vị trí cuộn (không dùng IntersectionObserver); cuộn hết thì chọn mục cuối.
+- Bấm mục (KINDU-3240): `jump` khóa scroll-spy vào mục vừa bấm (`createV2SectionLock` trong `v2SectionNav.lock.ts`) để sự kiện cuộn trung gian của `scrollIntoView` mượt không kéo mục đang xem về mục cũ. Mở khóa khi `scrollend`, khi hết cuộn 120ms (chưa cuộn sau 300ms), chậm nhất 1,2s, hoặc khi người dùng tự lăn chuột/chạm/bấm phím ngoài thanh. Mở khóa không dò lại ngay; lần cuộn kế tiếp mới dò. Tiến độ cuộn vẫn cập nhật trong lúc khóa.
+- Pill trượt bằng `transform: translate3d` + width/height (220ms, `cubic-bezier(0.22,1,0.36,1)`), không đổi `left/top`; lần đặt đầu không có hiệu ứng (`data-ready`). Pill, nút mục và ô tổng kết bo `rounded-md` (8px) như nút và badge của app; số/✓ trong vòng giữ tròn.
+- Khoảng cách và viền (KINDU-3256): khung cuộn ngang có `px-px` để viền `ring-1` của pill ở mục đầu/cuối không bị `overflow` cắt. Nav dùng `-mt-1 sm:-mt-2 md:-mt-[10px]` kèm mốc dính `-top-*` bằng đúng lề đó (sticky `top-0` giữ nav ở mép padding nên lề âm mất tác dụng) và `-mb-1`: nút mục cách mép trên khung cuộn và cách nhóm đầu đều 12px, bằng `gap-3` của form. Các con số này bù padding `V2StandardDrawer` (12/16/18px); dùng nav ở khung có padding khác thì chỉnh lại.
+- Cuộn từ code: `revealV2Section(key, scope)` (helper của `v2-section-nav`) phát sự kiện mở nhóm rồi `scrollIntoView` ở frame sau; trả `false` khi không tìm thấy nhóm. Lưu bị chặn: tính nhóm lỗi đầu tiên, gọi reveal **sau** lần render có lỗi (mẫu `useGarageCashflowSectionNav.requestReveal`).
+- Ô nhập của mọi nhóm luôn nằm trong DOM nên `dirty`, close-confirm và payload không cần xử lý riêng theo tab.
+- Mẫu: `GarageCashflowDrawer` (tạo/sửa: một form + mục lục; xem: tab Chi tiết | Trừ công nợ, Chi tiết có mục lục). Drawer tiếp nhận xe (`ReceptionOnePage`) chưa chuyển sang `V2SectionNav` (để Story sau).
 
 ## Bổ sung: nhúng bảng, xem trước tệp, xếp tầng
 
@@ -358,6 +388,15 @@ Drawer V2 ở `mode="view"` hiển thị **nhãn - giá trị** (từng dòng, k
 - Input trong popover tự focus (ví dụ ô tìm kiếm của `V2Combobox`) cũng theo cùng chuẩn. Variant `search` và `ghost` tắt ring bằng `focus:ring-0 focus-visible:ring-0`.
 - **Cuộn trong popover khi nằm trong drawer (KINDU-2154)**: `V2Popover` (desktop) portal ra `<body>`, nằm ngoài vùng khóa cuộn của Dialog modal; `react-remove-scroll` chặn `wheel`/`touchmove` ở `document`. `V2PopoverDesktop` dừng lan hai sự kiện này tại `PopoverContent` (`stopScrollPropagation`) nên danh sách trong `V2Combobox`, `V2MultiCombobox`, `V2MultiSelect`, `V2DatePicker`… cuộn được trong drawer. Không bật `modal` cho popover để sửa việc này (đổi hành vi bấm ra ngoài của mọi picker). Test: `V2Popover.test.tsx` (wheel trong popover không tới document).
 - Khi đụng field trong drawer/card, kiểm tra ít nhất 3 theme: `default`, `classic-dark`, `midnight` (Storybook hoặc app thật).
+
+### Form gọn: switch, radio ngang, lưới 4 cột, tệp chờ (KINDU-3124)
+- Ô `SWITCH` của `V2FormField` chỉ có nhãn cạnh công tắc (không in nhãn `DrawerField` phía trên). Không truyền thêm nhãn trùng.
+- Radio ít lựa chọn (Thu/Chi, KH/BH): `optionsLayout: V2RadioCardLayout.INLINE` (field config hoặc `V2FormGrid`) thay cho thẻ dọc; mặc định vẫn `STACK`.
+- Drawer rộng (MD trở lên) có nhiều ô ngắn (số tiền, ngày): lưới `grid-cols-1 sm:grid-cols-2 xl:grid-cols-4`, ô dài dùng `sm:col-span-2` hoặc `col-span-full`; nhóm ô con trong cùng lưới dùng `V2FormGrid gridClassName="contents"`. Mẫu: `GarageCaseVoucherForm.layout.ts`.
+- Mô tả phụ của một ô (công tắc, lựa chọn) không in thành helper dài: dùng `V2InfoHint` (shared molecule, icon chấm than; desktop hover/focus hiện tooltip, mobile chạm hiện popover). Công tắc đi kèm radio ít lựa chọn thì đặt cùng hàng, đóng khung giống thẻ radio inline (mẫu `GarageCaseVoucherForm.typeRow.tsx`, KINDU-3159).
+- Báo lỗi trên tab: dùng `dot`/`dotColor` của `V2TabItemData`, không truyền `label` là `V2Text` (base `text-foreground` đè màu chữ tab đang chọn, lệch theme).
+- Nhóm phụ dài (QR, chuyển khoản) đưa sang tab riêng của drawer thay vì kéo dài form; khi tạo/sửa giữ cả hai tab mount (`hidden`) để không mất dữ liệu, lưu lỗi thì quay về tab chứa ô lỗi.
+- Đính kèm khi tạo chứng từ: `V2PendingFilesField` (shared, `maxFiles`) giữ tệp chờ, tải lên sau khi tạo thành công; lỗi tải không hủy chứng từ, báo toast cảnh báo. Khi sửa/xem: `V2AttachmentsPanel` với `maxFiles` (đủ thì ẩn ô tải, hiện `v2-attachments-full`); server phải chặn bằng `maxFilesPerOwner()` của owner policy.
 
 ## 3. Mở V2 drawer chồng lên drawer v1 (DrawerModal)
 

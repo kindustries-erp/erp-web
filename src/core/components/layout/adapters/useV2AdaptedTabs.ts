@@ -1,5 +1,11 @@
 import { useMemo } from "react";
-import { ClipboardList, Calculator, Warehouse, Wrench } from "lucide-react";
+import {
+  ClipboardList,
+  Calculator,
+  Contact,
+  Warehouse,
+  Wrench,
+} from "lucide-react";
 import { useAppStore, STATIC_TABS } from "@/core/config/appStore";
 import type { PageKey } from "@/shared/types";
 import { pageToUrl } from "@/shared/utils/pageUrl";
@@ -83,6 +89,7 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "sys-tags": Settings,
   "custom-fields": Sliders,
   "vehicle-check-settings": ClipboardList,
+  "garage-customer-profiles": Contact,
   "customers-v2": Users,
   "suppliers-v2": Building2,
   "invoices-v2": ReceiptText,
@@ -203,6 +210,8 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.customFields", "Trường tùy chỉnh");
       case "vehicle-check-settings":
         return t("nav.items.vehicleCheckSettings", "Cấu hình tiếp nhận xe");
+      case "garage-customer-profiles":
+        return t("nav.items.garageCustomerProfiles", "Khách hàng garage");
       case "customers-v2":
         return t("nav.items.customersV2", "Khách hàng (v2)");
       case "suppliers-v2":

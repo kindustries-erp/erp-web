@@ -29,6 +29,10 @@ describe("AdminOnlyRoute", () => {
     expect(open("admin@liouni.com")).toBe(true);
   });
 
+  it("admin-*@liouni.com vào được", () => {
+    expect(open("admin-son@liouni.com")).toBe(true);
+  });
+
   it("người khác bị chặn và thấy fallback", () => {
     expect(open("user@example.com", [TESTER])).toBe(false);
     expect(screen.getByText("khong-duoc-vao")).toBeTruthy();

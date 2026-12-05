@@ -1,3 +1,6 @@
+import type * as React from "react";
+
+import type { V2InputSize } from "../../atoms/v2-input/V2Input.type";
 import type { V2ComboboxOption } from "../v2-combobox/V2Combobox.type";
 
 /** Ô nhập chữ tự do có gợi ý: gõ để lọc, chọn gợi ý để điền nhanh; không khớp vẫn giữ chữ đã gõ. */
@@ -10,6 +13,8 @@ export interface V2AutocompleteInputProps {
   options: V2ComboboxOption[];
   /** Chọn một gợi ý: ô điền nhãn của gợi ý. */
   onSelect: (option: V2ComboboxOption) => void;
+  /** Tự lọc `options` theo chữ đang gõ (mặc định có). Tắt khi server đã lọc sẵn. */
+  filterOptions?: boolean;
   /** Gọi khi gõ để module tìm trên server và thay `options`. */
   onSearchChange?: (query: string) => void;
   loading?: boolean;
@@ -20,4 +25,18 @@ export interface V2AutocompleteInputProps {
   className?: string;
   inputClassName?: string;
   "aria-label"?: string;
+  /** Node đặt đầu ô (ví dụ tiền tố `+84` của ô SĐT). */
+  leftIcon?: React.ReactNode;
+  /** Kiểu bàn phím trên mobile (ví dụ `numeric`). */
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
+  /** Kiểu input (mặc định `text`; ô SĐT dùng `tel`). */
+  type?: "text" | "tel" | "search";
+  /** Trạng thái lỗi của ô. */
+  error?: boolean | string;
+  /** Cỡ ô (mặc định `lg`); ô trong bảng dòng dùng `xs`. */
+  sizeVariant?: V2InputSize;
+  /** Class cho khung gợi ý (ví dụ rộng hơn ô khi ô nằm trong cột hẹp). */
+  panelClassName?: string;
+  /** Rời ô (sau khi danh sách gợi ý đã đóng). */
+  onBlur?: () => void;
 }

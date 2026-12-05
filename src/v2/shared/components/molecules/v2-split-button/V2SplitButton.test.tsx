@@ -31,4 +31,17 @@ describe("V2SplitButton", () => {
       screen.getByRole("button", { name: "Thao tác khác" }),
     );
   });
+
+  it("testId: nút chính nhận testId, chevron nhận testId-menu", () => {
+    render(
+      <V2SplitButton
+        label="Tạo"
+        onClick={vi.fn()}
+        renderMenu={menu}
+        testId="create"
+      />,
+    );
+    expect(screen.getByTestId("create")).toHaveTextContent("Tạo");
+    expect(screen.getByTestId("create-menu")).toBeInTheDocument();
+  });
 });

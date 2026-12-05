@@ -150,6 +150,12 @@ describe("V2StatusBar Molecule", () => {
     expect(screen.getByText("Tổng quan")).toBeInTheDocument();
     expect(screen.getByText("Đơn bán hàng")).toBeInTheDocument();
 
+    const activeRow = screen.getByTestId("status-bar-tab-item-dashboard");
+    const inactiveRow = screen.getByTestId("status-bar-tab-item-orders");
+    expect(activeRow).toHaveAttribute("data-active", "true");
+    expect(activeRow.className).toContain("--tab-pill-active-bg");
+    expect(inactiveRow).toHaveAttribute("data-active", "false");
+
     const unpinButtons = screen.getAllByRole("button", {
       name: /Bỏ ghim tab|Unpin tab/i,
     });

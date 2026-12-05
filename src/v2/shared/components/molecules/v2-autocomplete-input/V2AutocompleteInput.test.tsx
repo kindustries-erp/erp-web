@@ -25,6 +25,15 @@ function Harness(over: Partial<V2AutocompleteInputProps>) {
 const input = () => screen.getByRole("combobox", { name: "Người làm" });
 
 describe("V2AutocompleteInput", () => {
+  it("cỡ mặc định lg (h-10); sizeVariant=sm thì h-8 cho khớp ô form", () => {
+    const { unmount } = render(<Harness />);
+    expect(input().className).toMatch(/\bh-10\b/);
+    unmount();
+    render(<Harness sizeVariant="sm" />);
+    expect(input().className).toMatch(/\bh-8\b/);
+    expect(input().className).not.toMatch(/\bh-10\b/);
+  });
+
   it("gõ thì hiện gợi ý lọc không dấu; bấm gợi ý thì điền và đóng", () => {
     const onSelect = vi.fn();
     render(<Harness onSelect={onSelect} />);
@@ -66,5 +75,21 @@ describe("V2AutocompleteInput", () => {
     expect(screen.getByRole("listbox")).toBeInTheDocument();
     fireEvent.keyDown(input(), { key: "Escape" });
     expect(screen.queryByRole("listbox")).toBeNull();
+  });
+  it("filterOptions=false giữ nguyên gợi ý từ server; có leftIcon và kiểu tel", () => {
+    render(
+      <Harness
+        filterOptions={false}
+        type="tel"
+        inputMode="numeric"
+        leftIcon={<span>+84</span>}
+        options={[{ value: "c1", label: "+84 912 345 678 · An" }]}
+      />,
+    );
+    fireEvent.change(input(), { target: { value: "912345" } });
+    expect(screen.getByText("+84 912 345 678 · An")).toBeInTheDocument();
+    expect(screen.getByText("+84")).toBeInTheDocument();
+    expect(input()).toHaveAttribute("type", "tel");
+    expect(input()).toHaveAttribute("inputmode", "numeric");
   });
 });

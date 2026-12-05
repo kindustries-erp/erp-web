@@ -116,4 +116,23 @@ describe("useV2ColumnPreferences", () => {
       true,
     );
   });
+  it("cột defaultHidden ẩn khi chưa chọn, bật lên thì lưu hiện", () => {
+    const storage = createStorage();
+    const { result } = renderHook(() =>
+      useV2ColumnPreferences({
+        tableId: "t",
+        columnKeys: COLUMN_KEYS,
+        defaultHiddenKeys: ["qty"],
+        storage,
+      }),
+    );
+    expect(result.current.isVisible("qty")).toBe(false);
+    expect(result.current.isVisible("code")).toBe(true);
+    act(() => result.current.toggleColumn("qty"));
+    expect(result.current.isVisible("qty")).toBe(true);
+    expect(storage.save).toHaveBeenLastCalledWith(
+      "t",
+      expect.objectContaining({ visibility: { qty: true } }),
+    );
+  });
 });

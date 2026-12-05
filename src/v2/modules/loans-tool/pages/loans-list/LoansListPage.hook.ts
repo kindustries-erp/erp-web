@@ -1,7 +1,5 @@
 import * as React from "react";
 import { LoanItem } from "@/v2/core/loans";
-import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
-import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -23,22 +21,10 @@ export function useLoansListPage() {
   const filterView = useLoansListFilterAndView(t);
   const deleteModals = useLoansDeleteModals(t);
 
-  const canCreate = useV2HasPermission({
-    collection: V2ErpResource.LOANS,
-    action: V2ErpAction.CREATE,
-  });
-  const canUpdate = useV2HasPermission({
-    collection: V2ErpResource.LOANS,
-    action: V2ErpAction.UPDATE,
-  });
-  const canDelete = useV2HasPermission({
-    collection: V2ErpResource.LOANS,
-    action: V2ErpAction.DELETE,
-  });
-  const canPurge = useV2HasPermission({
-    collection: V2ErpResource.LOANS,
-    action: V2ErpAction.PURGE,
-  });
+  const canCreate = true;
+  const canUpdate = true;
+  const canDelete = true;
+  const canPurge = true;
 
   const [isFormOpen, setIsFormOpen] = React.useState(false);
   const [editingLoan, setEditingLoan] = React.useState<LoanItem | null>(null);

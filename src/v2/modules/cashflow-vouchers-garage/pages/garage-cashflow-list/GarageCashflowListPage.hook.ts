@@ -20,7 +20,7 @@ import { currentMonthRange } from "./overview/garageCashflowPeriod.helper";
 const usePerm = (action: V2ErpAction) =>
   useV2HasPermission({ collection: V2ErpResource.GARAGE_CASHFLOW, action });
 
-/** Trạng thái trang thu chi: tab, kỳ tổng quan, quyền, cột 2 bảng, drawer phiếu, xuất Excel. */
+/** Trạng thái trang thu chi: tab, kỳ tổng quan, quyền, cột bảng, drawer phiếu, xuất Excel. */
 export function useGarageCashflowListPage() {
   const { t } = useV2Translation();
   const showToast = useV2ToastStore((s) => s.showToast);
@@ -59,10 +59,6 @@ export function useGarageCashflowListPage() {
   );
   const columns = React.useMemo(
     () => buildCashflowColumns(t, { openDetail }),
-    [openDetail, t],
-  );
-  const forecastColumns = React.useMemo(
-    () => buildCashflowColumns(t, { openDetail, withOverdue: true }),
     [openDetail, t],
   );
 
@@ -105,11 +101,18 @@ export function useGarageCashflowListPage() {
     canCreate,
     canUpdate,
     columns,
-    forecastColumns,
     onListError,
     drawer,
     setDrawer,
-    openCreate: () => setDrawer({ mode: GarageCashflowDrawerMode.CREATE }),
+    openCreate: (
+      voucherType: "RECEIPT" | "PAYMENT" = "RECEIPT",
+      expected = false,
+    ) =>
+      setDrawer({
+        mode: GarageCashflowDrawerMode.CREATE,
+        voucherType,
+        expected,
+      }),
     closeDrawer: () => setDrawer(null),
     exportOpen,
     setExportOpen,

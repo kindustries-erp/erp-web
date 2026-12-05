@@ -15,7 +15,8 @@ export const v2Vi = {
         garage: "GARAGE",
         vinfast: "VINFAST",
         accounting: "KẾ TOÁN",
-        tools: "CÔNG CỤ",
+        personal: "CÁ NHÂN",
+        utilities: "TIỆN ÍCH",
         settings: "HỆ THỐNG",
       },
       items: {
@@ -67,6 +68,7 @@ export const v2Vi = {
         garageCasesV2: "Hoạt động garage (v2)",
         garageCashflow: "Thu chi garage",
         garageDebts: "Công nợ garage",
+        garageCustomerProfiles: "Khách hàng garage",
         garageDebtsV2: "Công nợ garage (v2)",
         garageCashflowV2: "Thu chi garage (v2)",
         garageOpex: "Chi phí vận hành Garage",
@@ -319,6 +321,21 @@ export const v2Vi = {
     activityTimeline: {
       empty: "Chưa có sự kiện nào",
     },
+    sectionNav: {
+      current: "đang xem",
+      summary: {
+        errors: "{{count}} lỗi",
+        errorsAria: "Có {{count}} nhóm lỗi, bấm để tới nhóm lỗi đầu tiên",
+        done: "{{done}}/{{total}}",
+        doneAria: "Đã có thông tin {{done}}/{{total}} nhóm",
+      },
+      status: {
+        empty: "chưa có thông tin",
+        partial: "chưa đủ",
+        complete: "đã có thông tin",
+        error: "có lỗi",
+      },
+    },
     dropdown: {
       optionsTitle: "Tùy chọn thao tác",
     },
@@ -472,6 +489,11 @@ export const v2Vi = {
       stopButton: "Quay lại tài khoản gốc",
       unknownUser: "Người dùng",
     },
+    personal: {
+      impersonationBlockedTitle: "Không gian cá nhân được bảo vệ",
+      impersonationBlockedDesc:
+        "Dữ liệu cá nhân của người dùng được cách ly tuyệt đối và không khả dụng khi đang đăng nhập hộ.",
+    },
     loadingVariants: {
       "supercar-road": "Siêu xe thể thao",
       "tail-spin": "Vòng xoay mượt",
@@ -483,9 +505,49 @@ export const v2Vi = {
     },
     userSettings: {
       title: "Cài đặt hệ thống cá nhân",
-      subtitle: "Tùy chỉnh cỡ chữ và hiệu ứng tải toàn ứng dụng",
+      subtitle:
+        "Tùy chỉnh giao diện, ngôn ngữ, cỡ chữ và hiệu ứng tải toàn ứng dụng",
       resetDefault: "Khôi phục mặc định",
       close: "Đóng",
+      tabs: {
+        general: "Chung",
+        display: "Hiển thị",
+        system: "Hệ thống & Tải",
+      },
+      general: {
+        sectionTitle: "Ngôn ngữ, Giao diện & Múi giờ",
+      },
+      language: {
+        sectionTitle: "Ngôn ngữ hiển thị",
+        description:
+          "Chọn ngôn ngữ giao diện áp dụng đồng bộ trên toàn hệ thống.",
+      },
+      appearance: {
+        sectionTitle: "Giao diện (Theme)",
+        description:
+          "Chọn chế độ sáng, tối hoặc tự động theo thiết bị cho toàn ứng dụng.",
+        groups: {
+          system: "Tự động",
+          light: "Sáng (Light)",
+          dark: "Tối (Dark)",
+        },
+        themes: {
+          system: "Theo hệ thống",
+          "classic-light": "Light Classic",
+          "shell-light": "Light Shell",
+          "google-light": "Light Google",
+          "classic-dark": "Dark Classic",
+          "shell-dark": "Dark Shell",
+          "google-dark": "Dark Google",
+          midnight: "Midnight",
+        },
+      },
+      tabBar: {
+        sectionTitle: "Thanh tab điều hướng",
+        toggleTitle: "Hiển thị thanh tab",
+        toggleDesc:
+          "Bật hoặc tắt thanh tab các trang đang mở ở cạnh trên/dưới vùng làm việc.",
+      },
       fontSize: {
         sectionTitle: "Cỡ chữ toàn ứng dụng",
         description:

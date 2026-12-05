@@ -19,6 +19,7 @@ Tài liệu tham chiếu của `erp-web-truth`. Chỉ đọc khi task chạm và
 ## 3. Nav section tách riêng
 
 - `garage-nav-section` và `accounting-nav-section` là các organism độc lập trong `src/core/components/layout/sidebar/components/`. Mỗi section có test co-located.
+- Nhóm `CÁ NHÂN` (`sec-personal`, `personalOnly: true`) đặt ngay trên `HỆ THỐNG`: hiển thị cho mọi tài khoản đăng nhập (không qua RBAC), ẩn khi đang đăng nhập hộ (`impersonation.active`), và dùng `V2PersonalScopeGate` bảo vệ route.
 - Nhóm `HỆ THỐNG` gồm mục trực tiếp `Hộp thư` (`email-inbox`), nhóm `Quản lý truy cập` (`sub-access-control`) và nhóm `Thiết lập chung` (`sub-general-settings`).
 - Icon V2 đi qua registry `src/v2/shared/components/atoms/v2-icon/icons.ts`. Không import icon trực tiếp ngoài registry.
 
@@ -48,8 +49,11 @@ Các token dưới đây đã khai báo sẵn và đổi theo theme (Default, Cl
 | Lỗi / hủy / xóa | `text-destructive`, `bg-destructive` | `red-*` |
 
 - Màu raw không đổi theo theme, nên dễ lệch khi chuyển Classic hoặc Midnight. Hex cứng trong `.tsx` thì tránh hẳn.
+- **Tone chung V2 (KINDU-3210)**: màu trạng thái lấy từ `src/v2/shared/constants/v2Tone.ts` (`V2Tone`: primary, success, warning, danger, neutral; bốn bảng `V2_TONE_SOFT_CLASS` nền nhạt + chữ + viền, `V2_TONE_SOLID_CLASS`, `V2_TONE_FILL_CLASS`, `V2_TONE_TEXT_CLASS`). Nguồn token: `--primary`, `--approve-fg`, `--warn-fg`, `--destructive`, `--muted`. `V2Badge` (success, warning, pro), `V2Progress` và `V2SectionNav` cùng đọc từ đây nên vòng ✓ trùng màu badge "Đã thu" và đổi theo theme (classic-dark: teal). Component mới cần màu trạng thái thì dùng bảng này, không viết `emerald-*`/`amber-*`/`rose-*`.
+- **Xanh success = emerald (KINDU-3256)**: theme sáng (`v2-theme.css`, `src/styles/themes/{default,classic,google}.css`) đặt `--approve-fg: #059669` (emerald-600) và `--approve-bg: #ecfdf5`, cùng họ màu với env stamp Greenway. Áp toàn app (V1 + V2, badge, chữ "Thu", vòng ✓ mục lục) và bản in thu chi garage (`GarageCashflowPrintTemplate.data.ts`). `--up-fg` (tăng/giảm số liệu) vẫn là `#16a34a`; theme `orcaq` giữ màu riêng; theme tối không đổi.
+- Tailwind 3.4 của repo **không** sinh class `/opacity` cho màu khai báo bằng `var(--x)`: `bg-primary/10`, `border-approve-fg/25` ra rỗng (không lỗi, chỉ mất màu). Cần nền nhạt thì dùng `color-mix` trên token, ví dụ `bg-[color-mix(in_srgb,var(--approve-fg)_14%,transparent)]` (mẫu trong `v2Tone.ts`).
 - `blue-*`, `sky-*`, `indigo-*` bị cấm. Kiểm nhanh trong V2: `grep -rnE "(bg|text|border|ring|fill|stroke)-(blue|sky|indigo)-[0-9]{2,3}" src/v2 --include='*.tsx'` (kết quả phải rỗng).
 
-Drawer V2 (`V2DrawerSheet`, `src/v2/shared/components/molecules/v2-drawer-sheet/`): vỏ dạng floating card, overlay tối có blur nhẹ, viền mảnh cho header và footer.
+Drawer V2 (`V2DrawerSheet`, `src/v2/shared/components/molecules/v2-drawer-sheet/`): vỏ dạng floating card, overlay tối có blur nhẹ, viền mảnh cho header và footer. Riêng theme `google-light` / `google-dark` (`.theme-google`), trên desktop cả V2 (`side="floating"`) và V1 (`.slide-panel:not(.fullscreen-drawer)`) dùng token `--v2-drawer-top` (`56px`), `--v2-drawer-bottom` (`28px`, hoặc `64px` khi `document.documentElement[data-v2-bottom-tabbar="true"]`), `--v2-drawer-right` (`0px`), `--v2-drawer-radius` (`0px`), bỏ viền trên/phải/dưới, giới hạn overlay trong khoảng giữa header và footer, và chỉ giữ box-shadow bên trái để liền mạch với `V2TopNavBar` và footer.
 
 Khi đổi token, kiểm tra cả light và dark.

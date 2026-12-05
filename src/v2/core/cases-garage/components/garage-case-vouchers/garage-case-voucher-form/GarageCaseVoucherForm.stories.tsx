@@ -5,10 +5,8 @@ import {
   createGarageVoucherDraft,
   type GarageCaseVoucherContext,
 } from "../garageCaseVoucherDraft.helper";
-import {
-  GarageCaseVoucherForm,
-  type GarageCaseVoucherFormProps,
-} from "./GarageCaseVoucherForm";
+import { GarageCaseVoucherForm } from "./GarageCaseVoucherForm";
+import type { GarageCaseVoucherFormProps } from "./GarageCaseVoucherForm.type";
 
 const context: GarageCaseVoucherContext = {
   caseCode: "SC-202612-001",
@@ -50,4 +48,17 @@ export const WithErrors: Story = {
 export const Saving: Story = { args: { disabled: true } };
 export const Mobile: Story = {
   parameters: { viewport: { defaultViewport: "mobile1" } },
+};
+/** Drawer thu chi: lưới 4 cột, phiếu DV trong nhóm Đối tượng và xe, có nhóm Đính kèm. */
+export const DrawerFourColumns: Story = {
+  args: {
+    columns: 4,
+    allowExpected: true,
+    showLicensePlate: true,
+    caseSlot: <div className="rounded border p-2 text-xs">Ô chọn phiếu DV</div>,
+    attachmentSlot: (
+      <div className="rounded border p-2 text-xs">Tệp đính kèm</div>
+    ),
+  },
+  parameters: { layout: "fullscreen" },
 };

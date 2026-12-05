@@ -3,6 +3,8 @@ export const stockBalanceViewVisibility = {
   overview: {
     itemCode: true,
     itemName: true,
+    itemType: false,
+    itemGroup: true,
     unit: false,
     qtyReceived: true,
     qtyIssued: true,
@@ -14,6 +16,8 @@ export const stockBalanceViewVisibility = {
   all: {
     itemCode: true,
     itemName: true,
+    itemType: true,
+    itemGroup: true,
     unit: true,
     qtyReceived: true,
     qtyIssued: true,

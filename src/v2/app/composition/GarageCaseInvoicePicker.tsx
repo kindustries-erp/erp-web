@@ -1,5 +1,5 @@
 import type { GarageInvoicePickerProps } from "@/v2/core/cases-garage";
-import { V2InvoiceSelectionModal } from "@/v2/modules/finance-invoice";
+import { V2InvoiceSelectionModal } from "@/v2/core/invoices";
 
 /**
  * Hộp chọn hóa đơn để gắn vào phiếu dịch vụ garage. Danh sách hóa đơn thuộc module hóa đơn,

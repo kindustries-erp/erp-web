@@ -13,6 +13,7 @@ export const receptionsGarageVi = {
     all: "Tất cả",
   },
   actions: {
+    createCase: "Tạo phiếu dịch vụ",
     create: "Thêm phiếu tiếp nhận",
     view: "Xem",
     edit: "Sửa thông tin",

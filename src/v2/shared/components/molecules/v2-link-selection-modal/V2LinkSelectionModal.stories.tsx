@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from "@storybook/react";
 import React, { useState } from "react";
 import { V2LinkSelectionModal } from "./V2LinkSelectionModal";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
-import "@/v2/modules/finance-invoice/components/organisms/invoice-link-selection/invoice-link-selection.locale";
 
 const meta: Meta<typeof V2LinkSelectionModal> = {
   title: "Components/Molecules/V2LinkSelectionModal",

@@ -16,6 +16,29 @@ export function cashflowStatusLabelKey(
   return status;
 }
 
+/** Loại hiển thị 4 giá trị, khớp cột tính `cashflowKind` của API. */
+export enum CashflowKind {
+  RECEIPT = "RECEIPT",
+  PAYMENT = "PAYMENT",
+  EXPECTED_RECEIPT = "EXPECTED_RECEIPT",
+  EXPECTED_PAYMENT = "EXPECTED_PAYMENT",
+}
+
+/** Thu / Chi / Dự thu / Dự chi: dự = phiếu đang ở trạng thái EXPECTED. */
+export function cashflowKind(
+  row: Pick<CashflowVoucherRecord, "status" | "voucherType">,
+): CashflowKind {
+  const side = row.voucherType === "PAYMENT" ? "PAYMENT" : "RECEIPT";
+  return (
+    row.status === S.EXPECTED ? `EXPECTED_${side}` : side
+  ) as CashflowKind;
+}
+
+/** Số tiền có dấu: thu dương, chi âm (khớp cột `signedAmount` của API). */
+export const cashflowSignedAmount = (
+  row: Pick<CashflowVoucherRecord, "amount" | "voucherType">,
+): number => (row.voucherType === "PAYMENT" ? -row.amount : row.amount);
+
 const BADGE: Record<string, V2BadgeVariantType> = {
   [S.EXPECTED]: "outline",
   [S.PENDING]: "warning",
