@@ -3,7 +3,7 @@ import {
   BankTransactionDetailDrawer,
   CashTransactionDetailDrawer,
 } from "@/v2/modules/bank-statements";
-import { InvoiceDetailDrawerById } from "@/v2/modules/finance-invoice";
+import { InvoiceDetailDrawerById } from "@/v2/modules/invoices-finance";
 
 /**
  * Mở chứng từ gốc của phiếu dịch vụ garage bằng drawer V2 của module sở hữu: hóa đơn (kèm PDF
