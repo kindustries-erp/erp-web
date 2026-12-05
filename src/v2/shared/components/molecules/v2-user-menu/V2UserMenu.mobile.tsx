@@ -1,5 +1,4 @@
 import * as React from "react";
-import { useAppStore } from "@/core/config/appStore";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
 import { useT } from "@/core/i18n";
 import { V2BottomSheet } from "@/v2/shared/components/molecules/v2-bottom-sheet";
@@ -9,20 +8,11 @@ import { V2Divider } from "@/v2/shared/components/atoms/v2-divider";
 import {
   V2Icon,
   Settings,
-  Palette,
-  Globe,
   LogOut,
-  ChevronDown,
   ChevronRight,
 } from "@/v2/shared/components/atoms/v2-icon";
-import { cn, getBuildVersionLabel } from "@/shared/utils";
-import { getSystemLanguage } from "@/core/config/languages";
+import { getBuildVersionLabel } from "@/shared/utils";
 import { V2UserMenuProfileHeader } from "./V2UserMenu.header";
-import {
-  THEMES,
-  V2UserMenuThemeList,
-  V2UserMenuLangList,
-} from "./V2UserMenu.theme-lang";
 import type { V2UserMenuProps } from "./V2UserMenu.type";
 
 export const V2UserMenuMobile: React.FC<V2UserMenuProps> = ({
@@ -30,20 +20,12 @@ export const V2UserMenuMobile: React.FC<V2UserMenuProps> = ({
   onOpenProfile,
   onOpenSettings,
 }) => {
-  const { appTheme, locale } = useAppStore();
   const { logoutAction, employee } = useAuthStore();
   const t = useT();
   const [open, setOpen] = React.useState(false);
-  const [subMenu, setSubMenu] = React.useState<"theme" | "lang" | null>(null);
 
   const displayName = employee?.full_name ?? t("nav.bottom.userFallback");
   const email = employee?.email ?? "";
-  const curThemeLabel =
-    THEMES.find((o) => o.value === appTheme)?.labelKey ?? "";
-  const langObj = getSystemLanguage(locale);
-  const curLangLabel = langObj
-    ? `${langObj.flag} ${langObj.nativeName}`
-    : locale.toUpperCase();
 
   const initials = displayName
     .split(" ")
@@ -77,10 +59,7 @@ export const V2UserMenuMobile: React.FC<V2UserMenuProps> = ({
 
       <V2BottomSheet
         open={open}
-        onOpenChange={(v) => {
-          setOpen(v);
-          if (!v) setSubMenu(null);
-        }}
+        onOpenChange={setOpen}
         maxHeightClass="max-h-[85dvh] h-auto"
         bodyClassName="p-0 overflow-y-auto"
         hideCloseButton
@@ -135,72 +114,6 @@ export const V2UserMenuMobile: React.FC<V2UserMenuProps> = ({
               </V2Button>
             </>
           )}
-
-          <V2Divider orientation="horizontal" className="my-1 opacity-50" />
-
-          <V2Button
-            type="button"
-            variant="ghost"
-            onClick={() => setSubMenu(subMenu === "theme" ? null : "theme")}
-            className="w-full h-auto justify-between px-3 py-2.5 text-sm font-medium text-foreground hover:bg-accent/70 dark:hover:bg-white/[0.06] rounded-xl"
-          >
-            <span className="flex items-center gap-3">
-              <V2Icon
-                icon={Palette}
-                size={18}
-                className="text-muted-fg shrink-0"
-              />
-              <V2Text as="span" variant="body-sm" className="text-inherit">
-                {t("nav.bottom.themeStyle")}
-              </V2Text>
-            </span>
-            <span className="flex items-center gap-1.5 text-xs text-muted-fg">
-              <V2Text as="span" variant="caption" color="muted">
-                {t(curThemeLabel)}
-              </V2Text>
-              <V2Icon
-                icon={ChevronDown}
-                size={16}
-                className={cn(
-                  "transition-transform duration-200",
-                  subMenu === "theme" && "rotate-180",
-                )}
-              />
-            </span>
-          </V2Button>
-          {subMenu === "theme" && <V2UserMenuThemeList themes={THEMES} />}
-
-          <V2Button
-            type="button"
-            variant="ghost"
-            onClick={() => setSubMenu(subMenu === "lang" ? null : "lang")}
-            className="w-full h-auto justify-between px-3 py-2.5 text-sm font-medium text-foreground hover:bg-accent/70 dark:hover:bg-white/[0.06] rounded-xl"
-          >
-            <span className="flex items-center gap-3">
-              <V2Icon
-                icon={Globe}
-                size={18}
-                className="text-muted-fg shrink-0"
-              />
-              <V2Text as="span" variant="body-sm" className="text-inherit">
-                {t("nav.bottom.languageLabel")}
-              </V2Text>
-            </span>
-            <span className="flex items-center gap-1.5 text-xs text-muted-fg">
-              <V2Text as="span" variant="caption" color="muted">
-                {curLangLabel}
-              </V2Text>
-              <V2Icon
-                icon={ChevronDown}
-                size={16}
-                className={cn(
-                  "transition-transform duration-200",
-                  subMenu === "lang" && "rotate-180",
-                )}
-              />
-            </span>
-          </V2Button>
-          {subMenu === "lang" && <V2UserMenuLangList />}
 
           <V2Divider orientation="horizontal" className="my-1 opacity-50" />
 

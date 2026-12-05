@@ -1,23 +1,18 @@
 import * as React from "react";
-import { useAppStore } from "@/core/config/appStore";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
 import { useT } from "@/core/i18n";
 import { Popover } from "@/core/components/ui/Popover";
-import { cn, getBuildVersionLabel } from "@/shared/utils";
-import { getSystemLanguage } from "@/core/config/languages";
+import { getBuildVersionLabel } from "@/shared/utils";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2Divider } from "@/v2/shared/components/atoms/v2-divider";
 import {
   V2Icon,
   Settings,
-  Palette,
-  Globe,
   LogOut,
   ChevronRight,
 } from "@/v2/shared/components/atoms/v2-icon";
 import { V2UserMenuProfileHeader } from "./V2UserMenu.header";
-import { THEMES, V2UserMenuDesktopSubPanel } from "./V2UserMenu.theme-lang";
 import {
   V2PopoverAlign,
   V2PopoverSide,
@@ -32,22 +27,12 @@ export const V2UserMenuDesktop: React.FC<V2UserMenuProps> = ({
   side = V2PopoverSide.TOP,
   align = V2PopoverAlign.START,
 }) => {
-  const { appTheme, locale } = useAppStore();
   const { logoutAction, employee } = useAuthStore();
   const t = useT();
   const [open, setOpen] = React.useState(false);
-  const [subMenu, setSubMenu] = React.useState<
-    "appearance" | "language" | null
-  >(null);
 
   const displayName = employee?.full_name ?? t("nav.bottom.userFallback");
   const email = employee?.email ?? "";
-  const curThemeLabel =
-    THEMES.find((o) => o.value === appTheme)?.labelKey ?? "";
-  const langObj = getSystemLanguage(locale);
-  const curLangLabel = langObj
-    ? `${langObj.flag} ${langObj.nativeName}`
-    : locale.toUpperCase();
   const initials = displayName
     .split(" ")
     .filter(Boolean)
@@ -115,72 +100,6 @@ export const V2UserMenuDesktop: React.FC<V2UserMenuProps> = ({
         )}
 
         <V2Divider orientation="horizontal" className="my-1" />
-
-        <V2Button
-          type="button"
-          variant="ghost"
-          size="xs"
-          onClick={() =>
-            setSubMenu(subMenu === "appearance" ? null : "appearance")
-          }
-          className={cn(
-            "w-full h-auto justify-between px-2.5 py-2 text-xs rounded-lg font-normal",
-            subMenu === "appearance"
-              ? "bg-accent/80 text-foreground font-medium"
-              : "text-foreground/80 hover:bg-accent/60 hover:text-foreground",
-          )}
-        >
-          <span className="flex items-center gap-2.5">
-            <V2Icon icon={Palette} size={14} className="opacity-75" />
-            <V2Text as="span" variant="caption" className="text-inherit">
-              {t("nav.bottom.themeStyle")}
-            </V2Text>
-          </span>
-          <span className="flex items-center gap-1 text-2xs text-muted-fg">
-            <V2Text
-              as="span"
-              variant="caption"
-              color="muted"
-              className="text-2xs"
-            >
-              {t(curThemeLabel)}
-            </V2Text>
-            <V2Icon icon={ChevronRight} size={12} className="opacity-60" />
-          </span>
-        </V2Button>
-
-        <V2Button
-          type="button"
-          variant="ghost"
-          size="xs"
-          onClick={() => setSubMenu(subMenu === "language" ? null : "language")}
-          className={cn(
-            "w-full h-auto justify-between px-2.5 py-2 text-xs rounded-lg font-normal",
-            subMenu === "language"
-              ? "bg-accent/80 text-foreground font-medium"
-              : "text-foreground/80 hover:bg-accent/60 hover:text-foreground",
-          )}
-        >
-          <span className="flex items-center gap-2.5">
-            <V2Icon icon={Globe} size={14} className="opacity-75" />
-            <V2Text as="span" variant="caption" className="text-inherit">
-              {t("nav.bottom.languageLabel")}
-            </V2Text>
-          </span>
-          <span className="flex items-center gap-1 text-2xs text-muted-fg">
-            <V2Text
-              as="span"
-              variant="caption"
-              color="muted"
-              className="text-2xs"
-            >
-              {curLangLabel}
-            </V2Text>
-            <V2Icon icon={ChevronRight} size={12} className="opacity-60" />
-          </span>
-        </V2Button>
-
-        <V2Divider orientation="horizontal" className="my-1" />
         <V2Button
           type="button"
           variant="ghost"
@@ -215,8 +134,6 @@ export const V2UserMenuDesktop: React.FC<V2UserMenuProps> = ({
           </V2Text>
         </V2Button>
       </div>
-
-      {subMenu && <V2UserMenuDesktopSubPanel subMenu={subMenu} />}
     </div>
   );
 
@@ -226,10 +143,7 @@ export const V2UserMenuDesktop: React.FC<V2UserMenuProps> = ({
       side={side}
       align={align}
       open={open}
-      onOpenChange={(v) => {
-        setOpen(v);
-        if (!v) setSubMenu(null);
-      }}
+      onOpenChange={setOpen}
       glass
     >
       {children}

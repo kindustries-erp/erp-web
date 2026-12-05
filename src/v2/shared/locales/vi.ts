@@ -489,9 +489,49 @@ export const v2Vi = {
     },
     userSettings: {
       title: "Cài đặt hệ thống cá nhân",
-      subtitle: "Tùy chỉnh cỡ chữ và hiệu ứng tải toàn ứng dụng",
+      subtitle:
+        "Tùy chỉnh giao diện, ngôn ngữ, cỡ chữ và hiệu ứng tải toàn ứng dụng",
       resetDefault: "Khôi phục mặc định",
       close: "Đóng",
+      tabs: {
+        general: "Chung",
+        display: "Hiển thị",
+        system: "Hệ thống & Tải",
+      },
+      general: {
+        sectionTitle: "Ngôn ngữ, Giao diện & Múi giờ",
+      },
+      language: {
+        sectionTitle: "Ngôn ngữ hiển thị",
+        description:
+          "Chọn ngôn ngữ giao diện áp dụng đồng bộ trên toàn hệ thống.",
+      },
+      appearance: {
+        sectionTitle: "Giao diện (Theme)",
+        description:
+          "Chọn chế độ sáng, tối hoặc tự động theo thiết bị cho toàn ứng dụng.",
+        groups: {
+          system: "Tự động",
+          light: "Sáng (Light)",
+          dark: "Tối (Dark)",
+        },
+        themes: {
+          system: "Theo hệ thống",
+          "classic-light": "Light Classic",
+          "shell-light": "Light Shell",
+          "google-light": "Light Google",
+          "classic-dark": "Dark Classic",
+          "shell-dark": "Dark Shell",
+          "google-dark": "Dark Google",
+          midnight: "Midnight",
+        },
+      },
+      tabBar: {
+        sectionTitle: "Thanh tab điều hướng",
+        toggleTitle: "Hiển thị thanh tab",
+        toggleDesc:
+          "Bật hoặc tắt thanh tab các trang đang mở ở cạnh trên/dưới vùng làm việc.",
+      },
       fontSize: {
         sectionTitle: "Cỡ chữ toàn ứng dụng",
         description:

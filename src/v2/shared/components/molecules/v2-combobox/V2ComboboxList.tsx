@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Check } from "lucide-react";
 import {
+  V2Divider,
   V2Icon,
   V2Spinner,
   V2Text,
@@ -60,6 +61,10 @@ export const V2ComboboxList: React.FC<V2ComboboxListProps> = ({
     )}
     {options.map((option, index) => {
       const isSelected = option.value === value;
+      const prevGroup = index > 0 ? options[index - 1]?.group : undefined;
+      const showGroupHeader = Boolean(
+        option.group && option.group !== prevGroup,
+      );
       const row = (
         <li
           key={option.value}
@@ -125,8 +130,9 @@ export const V2ComboboxList: React.FC<V2ComboboxListProps> = ({
           </div>
         </li>
       );
-      if (!option.tooltip) return row;
-      return (
+      const itemNode = !option.tooltip ? (
+        row
+      ) : (
         <V2Tooltip
           key={option.value}
           content={option.tooltip}
@@ -136,6 +142,25 @@ export const V2ComboboxList: React.FC<V2ComboboxListProps> = ({
         >
           {row}
         </V2Tooltip>
+      );
+
+      if (!showGroupHeader) return itemNode;
+
+      return (
+        <React.Fragment key={`group-${option.value}`}>
+          {index > 0 && (
+            <li role="presentation" className="px-1">
+              <V2Divider orientation="horizontal" className="my-1 opacity-50" />
+            </li>
+          )}
+          <li
+            role="presentation"
+            className="px-2 pt-1.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-fg select-none"
+          >
+            {option.group}
+          </li>
+          {itemNode}
+        </React.Fragment>
       );
     })}
   </ul>

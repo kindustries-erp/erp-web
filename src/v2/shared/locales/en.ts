@@ -489,9 +489,48 @@ export const v2En: V2Dictionary = {
     },
     userSettings: {
       title: "Personal App Settings",
-      subtitle: "Customize global font size and loading indicators",
+      subtitle: "Customize theme, language, font size, and loading indicators",
       resetDefault: "Reset to default",
       close: "Close",
+      tabs: {
+        general: "General",
+        display: "Display",
+        system: "System & Loading",
+      },
+      general: {
+        sectionTitle: "Language, Theme & Timezone",
+      },
+      language: {
+        sectionTitle: "Display Language",
+        description:
+          "Choose the interface language applied across the entire application.",
+      },
+      appearance: {
+        sectionTitle: "Theme",
+        description:
+          "Choose a light, dark, or system-matched theme for the workspace.",
+        groups: {
+          system: "System",
+          light: "Light",
+          dark: "Dark",
+        },
+        themes: {
+          system: "System",
+          "classic-light": "Light Classic",
+          "shell-light": "Light Shell",
+          "google-light": "Light Google",
+          "classic-dark": "Dark Classic",
+          "shell-dark": "Dark Shell",
+          "google-dark": "Dark Google",
+          midnight: "Midnight",
+        },
+      },
+      tabBar: {
+        sectionTitle: "Navigation Tab Bar",
+        toggleTitle: "Show tab bar",
+        toggleDesc:
+          "Show or hide the open-tabs bar at the top or bottom of the workspace.",
+      },
       fontSize: {
         sectionTitle: "Global Font Size",
         description:

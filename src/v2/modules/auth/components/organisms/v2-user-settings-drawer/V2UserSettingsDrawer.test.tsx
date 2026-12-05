@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
+import { AppThemeEnum, useAppStore } from "@/core/config/appStore";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
 import { V2LoadingVariant } from "@/v2/shared/components";
+import { useV2LocaleStore } from "@/v2/shared/stores/useV2LocaleStore";
 import {
   DEFAULT_V2_UI_SETTINGS,
   useV2UiSettingsStore,
@@ -27,28 +29,63 @@ describe("V2UserSettingsDrawer", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     useV2UiSettingsStore.setState({ ...DEFAULT_V2_UI_SETTINGS });
+    useAppStore.setState({
+      appTheme: AppThemeEnum.SYSTEM,
+      locale: "vi",
+    });
+    useV2LocaleStore.setState({ locale: "vi" });
     useAuthStore.setState({ accessToken: null });
     document.documentElement.style.removeProperty("--app-font-scale");
   });
 
-  it("renders 2-column drawer with 4 config DrawerSections on left and live preview on right", () => {
+  it("renders 2 drawer tabs (Chung, Hiển thị) with live preview on right", () => {
     render(<V2UserSettingsDrawer open onClose={vi.fn()} />);
 
     expect(screen.getByText("Cài đặt hệ thống cá nhân")).toBeInTheDocument();
-    expect(screen.getByText("Cỡ chữ toàn ứng dụng")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Chung" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Hiển thị" })).toBeInTheDocument();
+
     expect(
-      screen.getByText("Màu sắc giao diện (Light / Dark)"),
+      screen.getByText("Ngôn ngữ, Giao diện & Múi giờ"),
     ).toBeInTheDocument();
+    expect(screen.getByText("Thanh tab điều hướng")).toBeInTheDocument();
     expect(screen.getByText("Múi giờ hiển thị")).toBeInTheDocument();
     expect(
       screen.getByText("Trạng thái tải toàn ứng dụng"),
     ).toBeInTheDocument();
     expect(screen.getByText("Xem trước trực tiếp")).toBeInTheDocument();
-    expect(screen.getAllByTestId("drawer-section-body")).toHaveLength(5);
+    expect(screen.getAllByTestId("drawer-section-body")).toHaveLength(4);
   });
 
-  it("updates global font size scale via V2Slider keyboard, stepper buttons and step pills", () => {
+  it("updates language, theme (with group labels) via comboboxes and tab bar switch", () => {
     render(<V2UserSettingsDrawer open onClose={vi.fn()} />);
+
+    const langWrap = screen.getByTestId("settings-language-combobox");
+    fireEvent.click(within(langWrap).getByRole("combobox"));
+    fireEvent.click(screen.getByRole("option", { name: /English/ }));
+    expect(useAppStore.getState().locale).toBe("en");
+    expect(useV2LocaleStore.getState().locale).toBe("en");
+
+    const themeWrap = screen.getByTestId("settings-theme-combobox");
+    fireEvent.click(within(themeWrap).getByRole("combobox"));
+    expect(screen.getByText("Light")).toBeInTheDocument();
+    expect(screen.getByText("Dark")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("option", { name: /Dark Google/ }));
+    expect(useAppStore.getState().appTheme).toBe(AppThemeEnum.GOOGLE_DARK);
+
+    fireEvent.click(screen.getByTestId("settings-tab-bar-switch"));
+    expect(useV2UiSettingsStore.getState().showTabBar).toBe(true);
+  });
+
+  it("updates font size and primary/secondary colors inside Hiển thị tab", () => {
+    document.documentElement.classList.remove("dark");
+    render(<V2UserSettingsDrawer open onClose={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("tab", { name: "Hiển thị" }));
+    expect(screen.getByText("Cỡ chữ toàn ứng dụng")).toBeInTheDocument();
+    expect(
+      screen.getByText("Màu sắc giao diện (Light / Dark)"),
+    ).toBeInTheDocument();
 
     const slider = screen.getByTestId("settings-font-size-slider");
     fireEvent.keyDown(slider, { key: "Home" });
@@ -63,11 +100,19 @@ describe("V2UserSettingsDrawer", () => {
     fireEvent.click(screen.getByTestId("settings-font-size-step-xl"));
     expect(useV2UiSettingsStore.getState().fontSize).toBe(V2FontSizePreset.XL);
 
-    fireEvent.click(screen.getByTestId("settings-font-size-step-6xl"));
-    expect(useV2UiSettingsStore.getState().fontSize).toBe(V2FontSizePreset.XL6);
+    fireEvent.click(screen.getByRole("tab", { name: /Chế độ Tối/i }));
+    const darkPicker = screen.getByTestId("theme-color-picker-dark-primary");
+    fireEvent.change(darkPicker, { target: { value: "#8b5cf6" } });
+
+    expect(useV2UiSettingsStore.getState().themeColors).toEqual({
+      dark: { primary: "#8b5cf6" },
+    });
+
+    fireEvent.click(screen.getByTestId("theme-colors-reset-btn"));
+    expect(useV2UiSettingsStore.getState().themeColors).toEqual({});
   });
 
-  it("switches between system timezone and custom timezone combobox", () => {
+  it("updates timezone and loading settings inside Chung tab", () => {
     render(<V2UserSettingsDrawer open onClose={vi.fn()} />);
 
     expect(screen.getByTestId("timezone-system-info")).toBeInTheDocument();
@@ -81,10 +126,6 @@ describe("V2UserSettingsDrawer", () => {
 
     fireEvent.click(screen.getByRole("tab", { name: /Theo hệ thống/i }));
     expect(useV2UiSettingsStore.getState().timezone).toBe("system");
-  });
-
-  it("updates global loading variant via V2Combobox and top progress bar toggle", () => {
-    render(<V2UserSettingsDrawer open onClose={vi.fn()} />);
 
     const loadingWrap = screen.getByTestId("settings-loading-variant-combobox");
     fireEvent.click(within(loadingWrap).getByRole("combobox"));
@@ -103,6 +144,7 @@ describe("V2UserSettingsDrawer", () => {
     useV2UiSettingsStore.getState().setFontSize(V2FontSizePreset.XL);
     useV2UiSettingsStore.getState().setLoadingVariant(V2LoadingVariant.GRID);
     useV2UiSettingsStore.getState().setTopProgressBarEnabled(false);
+    useV2UiSettingsStore.getState().setShowTabBar(true);
 
     render(<V2UserSettingsDrawer open onClose={vi.fn()} />);
     fireEvent.click(
@@ -114,21 +156,6 @@ describe("V2UserSettingsDrawer", () => {
       V2LoadingVariant.SUPERCAR_ROAD,
     );
     expect(useV2UiSettingsStore.getState().topProgressBarEnabled).toBe(true);
-  });
-
-  it("updates primary/secondary colors separately for Light and Dark modes", () => {
-    document.documentElement.classList.remove("dark");
-    render(<V2UserSettingsDrawer open onClose={vi.fn()} />);
-
-    fireEvent.click(screen.getByRole("tab", { name: /Chế độ Tối/i }));
-    const darkPicker = screen.getByTestId("theme-color-picker-dark-primary");
-    fireEvent.change(darkPicker, { target: { value: "#8b5cf6" } });
-
-    expect(useV2UiSettingsStore.getState().themeColors).toEqual({
-      dark: { primary: "#8b5cf6" },
-    });
-
-    fireEvent.click(screen.getByTestId("theme-colors-reset-btn"));
-    expect(useV2UiSettingsStore.getState().themeColors).toEqual({});
+    expect(useV2UiSettingsStore.getState().showTabBar).toBe(false);
   });
 });
