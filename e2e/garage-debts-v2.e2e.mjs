@@ -170,10 +170,12 @@ const openVehicleDrawer = async (page) => {
       page.getByPlaceholder("Tìm kiếm...").first().fill(target.group.groupKey),
     ]);
   }
-  // Chỉ bấm trong dòng bảng (desktop) hoặc thẻ (mobile); nút tìm kiếm mobile cũng mang chữ biển số.
+  // Biển số là text thường; mở drawer bằng icon "Xem chi tiết" trong đúng dòng (desktop) hoặc thẻ (mobile).
+  // Nút tìm kiếm mobile không nằm trong tbody/li nên không bị chọn nhầm.
   await page
     .locator("tbody tr, li")
-    .getByRole("button", { name: target.group.groupKey, exact: true })
+    .filter({ hasText: target.group.groupKey })
+    .getByRole("button", { name: "Xem chi tiết", exact: true })
     .locator("visible=true")
     .first()
     .click();
@@ -245,10 +247,13 @@ try {
     if (!target) throw new Error("không có xe thử");
     await openPage(page);
     const drawer = await openVehicleDrawer(page);
+    // Dữ liệu bảng tải sau khi tab mount: chờ có timeout thay vì isVisible() tức thời.
     const hasCase = await drawer
       .getByText(target.row.caseCode, { exact: true })
       .first()
-      .isVisible();
+      .waitFor({ state: "visible", timeout: 15000 })
+      .then(() => true)
+      .catch(() => false);
     await shot(page, "C-drawer");
     check("C1 mở drawer xe, thấy phiếu còn nợ", hasCase, target.row.caseCode);
   });
@@ -268,12 +273,23 @@ try {
       await row.getByRole("button", { name: "Thao tác khác" }).click();
       await page.getByRole("menuitem", { name: "Tạo phiếu thu" }).click();
     }
-    const modal = page
+    // Drawer phiếu thu chi: phiếu DV và số tiền còn nợ điền sẵn, biển số của xe.
+    const voucherDrawer = page
       .getByRole("dialog")
-      .filter({ hasText: "Tạo phiếu thu chi" })
+      .filter({ has: page.getByTestId("garage-cashflow-drawer") })
       .last();
-    await modal.waitFor();
-    await modal.getByPlaceholder("Nhập số tiền").click();
+    await voucherDrawer.waitFor();
+    check(
+      "D1a drawer phiếu thu chi có phiếu DV chọn sẵn",
+      await voucherDrawer
+        .getByTestId("garage-cashflow-drawer")
+        .getByText(target.row.caseCode)
+        .first()
+        .isVisible(),
+      target.row.caseCode,
+    );
+    const amountInput = voucherDrawer.getByPlaceholder("Nhập số tiền").first();
+    await amountInput.click();
     await page.keyboard.press("Control+A");
     await page.keyboard.press("Backspace");
     await page.keyboard.type(String(AMOUNT));
@@ -282,7 +298,7 @@ try {
         r.request().method() === "POST" &&
         new URL(r.url()).pathname === VOUCHERS,
     );
-    await page.getByTestId("debt-voucher-save").click();
+    await voucherDrawer.getByRole("button", { name: "Lưu phiếu" }).click();
     const res = await saved;
     const body = await res.json().catch(() => ({}));
     const id = body?.id ?? body?.data?.id;
