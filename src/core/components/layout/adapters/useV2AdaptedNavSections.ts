@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useT } from "@/core/i18n";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
+import { isAdminEmail as checkAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import { useHasPermission } from "@/shared/hooks/useHasPermission";
 import { ErpResource, ErpAction } from "@/modules/system/types/rbac";
 import {
@@ -39,7 +40,7 @@ import {
 export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
   const t = useT();
   const { employee, impersonation } = useAuthStore();
-  const isAdminEmail = employee?.email === "admin@liouni.com";
+  const isAdminEmail = checkAdminEmail(employee?.email);
   const isImpersonating = Boolean(impersonation?.active);
 
   // RBAC checks

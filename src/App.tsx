@@ -23,6 +23,7 @@ import { GlobalErpDocumentOpener } from "@/core/components/GlobalErpDocumentOpen
 import { V2LoginPage } from "@/v2/modules/auth/pages/login/V2LoginPage";
 import { NotFound } from "@/pages/NotFound";
 import { AdminOnlyRoute } from "@/v2/app/router/guards/admin-only-route";
+import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import { TooltipProvider } from "@/core/components/ui/Tooltip";
 import { VinfastPartsTrackingPage } from "@/pages/VinfastPartsTrackingPage";
 import { VinfastPartsStockPage } from "@/pages/VinfastPartsStockPage";
@@ -593,8 +594,8 @@ export default function App() {
       const diffComponentRedirect = V2_DIFF_ADMIN_REDIRECT_MAP[normalizedPath];
       if (diffComponentRedirect) {
         const isAdmin =
-          useAuthStore.getState().employee?.email === "admin@liouni.com" ||
-          useAuthStore.getState().profile?.email === "admin@liouni.com";
+          isAdminEmail(useAuthStore.getState().employee?.email) ||
+          isAdminEmail(useAuthStore.getState().profile?.email);
         const authState =
           typeof useAuthStore.getState === "function"
             ? useAuthStore.getState()

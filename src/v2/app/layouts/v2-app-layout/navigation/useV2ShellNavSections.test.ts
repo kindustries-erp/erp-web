@@ -101,6 +101,16 @@ describe("useV2ShellNavSections", () => {
     expect(withGarageIds).toContain("garage-cases-v2");
   });
 
+  it("shows adminOnly items for admin-*@liouni.com when resource permission is granted", () => {
+    mockAuthState.employee = { email: "admin-son@liouni.com" };
+    mockAuthState.effectivePermissions = [
+      { collection: V2ErpResource.GARAGE, actions: [V2ErpAction.READ] },
+    ];
+    const { result } = renderHook(() => useV2ShellNavSections());
+    const ids = result.current.flatMap((s) => flattenIds(s.items));
+    expect(ids).toContain("garage-cases-v2");
+  });
+
   it("builds sub-access-control and sub-general-settings groups with filtered children", () => {
     mockAuthState.effectivePermissions = [
       { collection: V2ErpResource.ADMIN_USERS, actions: [V2ErpAction.READ] },

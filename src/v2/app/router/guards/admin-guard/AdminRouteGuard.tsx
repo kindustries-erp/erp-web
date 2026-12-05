@@ -4,6 +4,7 @@ import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2ForbiddenState } from "@/v2/shared/components/molecules/v2-forbidden-state";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
+import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import type { AdminRouteGuardProps } from "./AdminRouteGuard.type";
 
 export const AdminRouteGuard: React.FC<AdminRouteGuardProps> = ({
@@ -19,7 +20,7 @@ export const AdminRouteGuard: React.FC<AdminRouteGuardProps> = ({
   });
 
   const isSuperAdmin =
-    profileEmail === "admin@liouni.com" || employeeEmail === "admin@liouni.com";
+    isAdminEmail(profileEmail) || isAdminEmail(employeeEmail);
   const canAccessAdmin = isSuperAdmin || hasAdminPermission;
 
   if (canAccessAdmin) return <>{children}</>;

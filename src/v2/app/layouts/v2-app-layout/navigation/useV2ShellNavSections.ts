@@ -9,12 +9,11 @@ import {
   type V2PermissionRequirement,
 } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import {
   V2_SHELL_SECTIONS,
   type V2ShellNavItemDef,
 } from "./v2ShellNavigation.config";
-
-const ADMIN_EMAIL = "admin@liouni.com";
 
 type TranslateFn = (key: string, fallback?: string) => string;
 type CanFn = (req?: V2PermissionRequirement) => boolean;
@@ -68,7 +67,7 @@ export function useV2ShellNavSections(): V2SidebarSectionData[] {
   const can = useV2PermissionChecker();
   const employeeEmail = useAuthStore((s) => s.employee?.email);
   const isImpersonating = useAuthStore((s) => Boolean(s.impersonation?.active));
-  const isAdminEmail = employeeEmail === ADMIN_EMAIL;
+  const isAdmin = isAdminEmail(employeeEmail);
 
   return useMemo(() => {
     return V2_SHELL_SECTIONS.filter(
@@ -77,14 +76,8 @@ export function useV2ShellNavSections(): V2SidebarSectionData[] {
       .map((sec) => ({
         id: sec.id,
         label: sec.labelKey ? t(sec.labelKey, sec.fallback) : undefined,
-        items: buildShellNavItems(
-          sec.items,
-          t,
-          can,
-          isAdminEmail,
-          isImpersonating,
-        ),
+        items: buildShellNavItems(sec.items, t, can, isAdmin, isImpersonating),
       }))
       .filter((sec) => sec.items.length > 0);
-  }, [t, locale, can, isAdminEmail, isImpersonating]);
+  }, [t, locale, can, isAdmin, isImpersonating]);
 }

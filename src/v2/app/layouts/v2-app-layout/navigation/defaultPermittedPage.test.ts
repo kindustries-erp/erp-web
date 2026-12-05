@@ -9,6 +9,12 @@ describe("resolveFirstPermittedPage", () => {
       "admin@liouni.com",
     );
     expect(page).toBe("admin-dashboard-v2");
+    expect(
+      resolveFirstPermittedPage(
+        [{ collection: V2ErpResource.DASHBOARD, actions: [V2ErpAction.READ] }],
+        "admin-son@liouni.com",
+      ),
+    ).toBe("admin-dashboard-v2");
   });
 
   it("bỏ qua /dashboard với user thường chỉ có DASHBOARD:READ và fallback về dashboard khi không còn mục nào khác", () => {

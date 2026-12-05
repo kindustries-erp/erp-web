@@ -3,13 +3,12 @@ import {
   type V2PermissionEntryLike,
 } from "@/v2/shared/utils/v2PermissionCheck";
 import type { PageKey } from "@/shared/types";
+import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import {
   V2_SHELL_SECTIONS,
   type V2ShellNavItemDef,
   type V2ShellSectionDef,
 } from "./v2ShellNavigation.config";
-
-const ADMIN_EMAIL = "admin@liouni.com";
 
 export type PermissionEntryLike = V2PermissionEntryLike;
 
@@ -46,14 +45,10 @@ export function resolveFirstPermittedPage(
   userEmail?: string | null,
   sections: V2ShellSectionDef[] = V2_SHELL_SECTIONS,
 ): PageKey {
-  const isAdminEmail = userEmail === ADMIN_EMAIL;
+  const isAdmin = isAdminEmail(userEmail);
   for (const section of sections) {
     if (section.personalOnly) continue;
-    const found = findFirstPermittedItemId(
-      section.items,
-      permissions,
-      isAdminEmail,
-    );
+    const found = findFirstPermittedItemId(section.items, permissions, isAdmin);
     if (found) return found as PageKey;
   }
   return "dashboard";

@@ -5,6 +5,7 @@ import { useT } from "@/core/i18n";
 import { useHasPermission } from "@/shared/hooks/useHasPermission";
 import { ErpResource, ErpAction } from "@/modules/system/types/rbac";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
+import { isAdminEmail as checkAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import {
   Boxes,
   Users,
@@ -42,7 +43,7 @@ export interface NavSearchItem {
 export function useNavItems(): NavSearchItem[] {
   const t = useT();
   const { employee, impersonation } = useAuthStore();
-  const isAdminEmail = employee?.email === "admin@liouni.com";
+  const isAdminEmail = checkAdminEmail(employee?.email);
   const isImpersonating = Boolean(impersonation?.active);
 
   const canReadDashboard = useHasPermission(
