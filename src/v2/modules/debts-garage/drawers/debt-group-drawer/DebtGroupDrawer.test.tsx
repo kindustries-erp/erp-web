@@ -145,6 +145,42 @@ describe("DebtGroupDrawer", () => {
     );
   });
 
+  it("tab Phải trả: phiếu còn phải trả có Tạo phiếu chi, mở drawer phiếu chi với phiếu chọn sẵn và số tiền còn phải trả", async () => {
+    onOpenVoucher.mockClear();
+    // Chiều Phải trả có một phiếu còn 4.000.000 đ phải trả (mock mặc định chỉ có phải thu).
+    const base = api.cases.getMockImplementation()!;
+    api.cases.mockImplementation((direction: string, ...rest: unknown[]) =>
+      direction === "PAYABLE"
+        ? base("RECEIVABLE", ...rest).then((res: object) => ({
+            ...res,
+            items: [{ ...caseRow, balanceAmount: 4_000_000 }],
+          }))
+        : base(direction, ...rest),
+    );
+    renderDrawer("PAYABLE");
+    await screen.findByText("PSC-0001");
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Thao tác khác" })[0],
+    );
+    fireEvent.click(await screen.findByText("Tạo phiếu chi"));
+    expect(onOpenVoucher).toHaveBeenCalledTimes(1);
+    expect(onOpenVoucher).toHaveBeenCalledWith({
+      mode: "create",
+      voucherType: "PAYMENT",
+      preset: {
+        licensePlate: "30A12345",
+        case: {
+          id: "c1",
+          caseCode: "PSC-0001",
+          licensePlate: "30A12345",
+          customerName: "Khách mẫu A",
+          receivableBalance: null,
+        },
+        amount: 4_000_000,
+      },
+    });
+  });
+
   it("không có quyền tạo phiếu thu chi thì không có nút", async () => {
     perms.list = [{ collection: "garage_cashflow", actions: ["read"] }];
     renderDrawer();
