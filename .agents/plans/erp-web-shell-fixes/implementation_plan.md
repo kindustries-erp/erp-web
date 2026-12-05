@@ -89,3 +89,76 @@ E2E `garage-customers`, backfill SĐT khách, review sâu code khách garage, us
 - E2E `e2e:shell-relogin-breadcrumb` 11/11 trên DB `erp_greenway_staging`.
 - `sync-agents.sh --sync`, `validate-agent-system.sh` pass.
 - Chưa push, chưa sync downstream. Impersonate với `admin-1@liouni.com` cần người dùng thử lại.
+
+
+---
+
+## Đợt 2 (KINDU-3314, cycle 2028-02-14..18, task KINDU-3315..3325)
+
+# Breadcrumb mở menu cùng cấp, hết chớp 404 khi đăng nhập
+
+Repo: `erp-web` | Branch: `erp-master` (repos-dev-03, đang ahead 1: `a157dbe9`) | Không đổi API, DB
+Track: T1 | Structure: `/erp-ui-structure` | Consistency Check: đạt
+
+## Context
+1. **Breadcrumb.** Bấm "Garage" đang hiện các trang *bên trong* Garage. Anh muốn hiện các mục *cùng cấp* với mục được bấm. Đã chốt: popover **hai cột**.
+2. **404 chớp.** Đăng nhập xong thấy 404 một lúc rồi mới ra trang đúng. Cần xử lý triệt để.
+
+## 🔎 Tiền lệ trên Plane
+KINDU-3294 (Done) và task 3296..3300: hook khôi phục tab, popover breadcrumb "menu của cấp được bấm". Quyết định: tạo story mới trong module `erp-web-shell-fixes`, liên kết KINDU-3294. KINDU-2537: breadcrumb không điều hướng thẳng (giữ nguyên).
+
+## Nguyên nhân chớp 404 (đọc từ code)
+- `authStore.loginAction` gọi `appStore.login()` **trước** khi tải profile. Ở `/`, chưa có tab và chưa có quyền nên `App.tsx` vẽ `<NotFound />` suốt thời gian chờ `getProfileApi`.
+- Ở trang con, `useEnsureActiveTab` chạy bằng `useEffect` (sau khi đã vẽ) nên chớp một khung hình. Bản sửa trước của em chưa che hai khe này.
+- Đăng nhập dưới quyền / quay lại admin cũng có khe: profile đã đổi nhưng tab cũ còn, trang `adminOnly` có thể vẽ 404 trước khi `resetTabsToDefault`.
+
+## Thiết kế
+
+### A. Không bao giờ vẽ 404 khi chưa biết chắc
+1. **Thứ tự đăng nhập** (`modules/auth/domain/authStore.ts`): lấy token → tải profile và quyền (`loading` giữ `true`, nút đăng nhập quay) → đặt tab đích và `login()` trong cùng một nhịp đồng bộ. Tải profile lỗi thì vẫn đăng nhập như hiện nay.
+2. **Luật hiển thị khi chưa có tab** (rule thuần mới cạnh `core/config/appStore/`): URL lạ → 404; đang chờ quyền hoặc tab sắp dựng → loader (`V2PageFallback`); đã có quyền mà không có trang nào được phép → `ErrorPage code="403"` (thay cho 404 hiện tại).
+3. `useEnsureActiveTab` đổi sang `useLayoutEffect` để dựng tab trước khi trình duyệt vẽ.
+4. **Chuyển phiên** (impersonate, quay lại admin): cờ `switchingSession` (không persist); `App.tsx` hiện loader trong lúc cờ bật.
+
+### B. Breadcrumb mở mục cùng cấp
+- `breadcrumbHelpers`: menu của mỗi crumb = **các mục ngang hàng** với nó, `activeId` = chính nó.
+  - "Garage" → mọi phân hệ được phép (Bán hàng, Mua hàng, Kho, Garage…); mục không có nhãn phân hệ (Tổng quan Quản trị) là mục lá.
+  - Cấp nhóm "Quản lý truy cập" → các mục trong "Hệ thống".
+  - Trang hiện tại → các trang cùng cấp (như bây giờ).
+- Component mới `V2BreadcrumbCascade` (trong `v2-breadcrumb/`), dùng khi có mục ngang hàng mang mục con:
+  - Cột trái: mục cùng cấp, đang đứng được tô. Cột phải: mục con của mục đang rê/focus/chọn; nhóm lồng dùng `MegaMenuGroupCard`.
+  - Bấm mục lá thì chuyển trang và đóng. Bấm mục có con chỉ đổi cột phải.
+  - Dùng lại `MegaMenuLeafItem`, `MegaMenuGroupCard` (export thêm qua barrel mega menu); cao tối đa `65vh`, mỗi cột cuộn riêng.
+- Không có mục con thì giữ danh sách hiện tại (`V2TopNavMegaMenu`).
+- Danh sách lấy từ `useV2ShellNavSections` nên đã lọc theo quyền.
+
+## 📋 Task Breakdown
+
+**Phase 3: Web**
+- [x] 3.1.1 Tái hiện trước: thêm vào `e2e/shell-relogin-breadcrumb.e2e.mjs` bộ quan sát DOM bắt mọi lần "404" xuất hiện, làm chậm API profile 1,5s; đăng nhập ở `/` và `/users-management`. Verify: kiểm tra mới **FAIL** trên code hiện tại
+- [x] 3.1.2 Đổi thứ tự `loginAction` + test (chưa `isLoggedIn` khi profile chưa về; lúc bật đã có tab ở `/`). Verify: `bunx vitest run` file test
+- [x] 3.1.3 Rule hiển thị khi chưa có tab (404 / loader / 403), hook sang `useLayoutEffect`, gắn `App.tsx` + test
+- [x] 3.1.4 `switchingSession` cho impersonate và quay lại + test
+- [x] 3.2.1 Helper sinh menu cùng cấp + sửa test 3 cấp
+- [x] 3.2.2 `V2BreadcrumbCascade` + story + test (rê/chọn đổi cột phải, bấm lá điều hướng, Esc)
+- [x] 3.2.3 Nối vào `V2BreadcrumbMenu`, sửa test shell layout
+- [x] 3.3.1 Skill `erp-web-truth/references/ui-shell-and-theme.md`, `erp-e2e-playwright`
+
+**Phase 4: QC**
+- [x] 4.1.1 `bun run type:check`, eslint `--max-warnings=0`, prettier, `bun run test`, file mới < 180 dòng
+- [x] 4.1.2 E2E: không thấy 404 lần nào; bấm "Hệ thống" thấy các phân hệ và mục con; cấp nhóm; trang hiện tại; mobile; xem ảnh chụp
+- [x] 4.1.3 `sync-agents.sh --sync`, `validate-agent-system.sh`
+
+## Verification, môi trường
+- E2E: API 10003, web 5173, DB `erp_greenway_staging` (xác nhận lại bằng `SELECT current_database();`), tài khoản `ai-test-*`, chỉ đọc ngoài phiên đăng nhập.
+- Cổng 5173 đang có dev server từ repos-dev-03; theo quy tắc E2E em sẽ khởi động lại (chỉ tiến trình có cwd `erp/erp-api`, `erp/erp-web`), chạy xong em bật lại cho anh xem.
+- Impersonate không E2E được (không đăng nhập tài khoản admin thật): kiểm bằng unit test.
+
+## Giao hàng
+Plane KINDU: story mới trong `erp-web-shell-fixes`, cycle mới nối sau cycle cuối, tạo ngay sau `OK` và trước khi sửa file. Lưu plan vào `erp-web/.agents/plans/erp-web-shell-fixes/implementation_plan.md` (thêm đợt 2). Commit local trên `erp-master`; **chưa push, chưa sync** cho tới khi anh bảo.
+
+## Kết quả đợt 2 (2026-12-05)
+- E2E trước khi sửa: 14/15, F2 "đăng nhập tại / không chớp 404" FAIL. Sau khi sửa: 16/16 PASS (DB `erp_greenway_staging`, `ai-test-tao`).
+- `bun run test`: 993 file, 4677 test PASS. `type:check`, eslint (`src`, `--max-warnings=0`), prettier sạch. `sync-agents`, `validate-agent-system` OK.
+- Phát sinh khi làm: `?redirect=` chuyển vào `loginAction` (`applyLoginLanding`), bỏ `onSuccess` ở `App.tsx`; popover tự focus mục đầu làm cascade đổi cột phải, đã chặn theo `relatedTarget`.
+- Impersonate kiểm bằng unit test (`switchingSession.test.ts`), chưa E2E.

@@ -8,9 +8,12 @@ import type {
 
 /** Menu mở dạng popover khi bấm vào một cấp breadcrumb */
 export interface V2BreadcrumbMenuData {
-  /** Các mục (kèm mục con) của đúng cấp được bấm */
+  /** Các mục NGANG HÀNG với cấp được bấm (kèm mục con của chúng) */
   section: V2NavSectionData;
+  /** Mục đại diện cấp được bấm */
   activeId?: string;
+  /** Trang đang mở, để tô trong danh sách mục con */
+  currentId?: string;
   onNavigate: (item: V2NavItem) => void;
 }
 
@@ -21,6 +24,11 @@ export interface V2BreadcrumbItem {
   onClick?: () => void;
   /** Có menu thì cấp này luôn mở popover, kể cả khi `interactive={false}` */
   menu?: V2BreadcrumbMenuData;
+}
+
+export interface V2BreadcrumbCascadeProps {
+  menu: V2BreadcrumbMenuData;
+  onClose: () => void;
 }
 
 export interface V2BreadcrumbMenuProps {

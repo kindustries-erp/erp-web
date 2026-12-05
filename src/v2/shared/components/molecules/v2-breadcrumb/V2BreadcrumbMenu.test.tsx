@@ -63,4 +63,22 @@ describe("V2Breadcrumb với menu", () => {
     fireEvent.keyDown(panel, { key: "Escape" });
     expect(screen.queryByTestId("v2-top-nav-mega-menu")).toBeNull();
   });
+
+  it("cấp có mục con thì mở menu hai cột", async () => {
+    render(
+      <V2Breadcrumb
+        items={[
+          {
+            label: "Quản lý truy cập",
+            menu: { ...makeMenu(), activeId: "access" },
+          },
+        ]}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Quản lý truy cập" }));
+    expect(
+      await screen.findByTestId("v2-breadcrumb-cascade"),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("v2-top-nav-mega-menu")).toBeNull();
+  });
 });

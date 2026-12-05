@@ -108,7 +108,7 @@ describe("resolveV2BreadcrumbsFromSections", () => {
     );
   });
 
-  it("onMenuNavigate: mỗi cấp mang menu đúng phạm vi của cấp đó", () => {
+  it("onMenuNavigate: mỗi cấp mang menu gồm các mục ngang hàng với nó", () => {
     const onMenuNavigate = vi.fn();
     const [section, group, page] = resolveV2BreadcrumbsFromSections(
       mockSections,
@@ -118,10 +118,21 @@ describe("resolveV2BreadcrumbsFromSections", () => {
     const ids = (crumb: typeof section) =>
       crumb.menu?.section.items.map((i) => i.id);
 
-    expect(ids(section)).toEqual(["sub-access-control"]);
-    expect(ids(group)).toEqual(["users-management", "permission"]);
+    // Phân hệ không nhãn (dashboard) góp thẳng trang của nó.
+    expect(ids(section)).toEqual([
+      "dashboard",
+      "sec-accounting",
+      "sec-settings",
+    ]);
+    expect(section.menu?.activeId).toBe("sec-settings");
+    expect(section.menu?.section.items[2].children?.map((i) => i.id)).toEqual([
+      "sub-access-control",
+    ]);
+    expect(ids(group)).toEqual(["sub-access-control"]);
+    expect(group.menu?.activeId).toBe("sub-access-control");
     expect(ids(page)).toEqual(["users-management", "permission"]);
     expect(page.menu?.activeId).toBe("permission");
+    expect(section.menu?.currentId).toBe("permission");
     expect(page.menu?.onNavigate).toBe(onMenuNavigate);
   });
 

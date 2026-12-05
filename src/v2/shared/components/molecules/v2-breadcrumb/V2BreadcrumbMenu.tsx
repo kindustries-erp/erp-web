@@ -1,13 +1,18 @@
 import * as React from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/v2/shared/utils/cn";
+import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatV2TopNavLabel } from "@/v2/shared/types";
 import { V2Button, V2Icon, V2Text } from "@/v2/shared/components/atoms";
 import { V2Popover } from "../v2-popover";
 import { V2TopNavMegaMenu } from "../v2-top-nav-mega-menu";
+import { V2BreadcrumbCascade } from "./V2BreadcrumbCascade";
 import type { V2BreadcrumbMenuProps } from "./V2Breadcrumb.type";
 
-/** Một cấp breadcrumb bấm được: mở popover menu (kèm mục con) của cấp đó. */
+/**
+ * Một cấp breadcrumb bấm được: mở popover các mục ngang hàng với cấp đó; cấp có
+ * mục con thì hiện hai cột.
+ */
 export const V2BreadcrumbMenu: React.FC<V2BreadcrumbMenuProps> = ({
   label,
   menu,
@@ -15,7 +20,14 @@ export const V2BreadcrumbMenu: React.FC<V2BreadcrumbMenuProps> = ({
   icon,
 }) => {
   const [open, setOpen] = React.useState(false);
+  const { t } = useV2Translation();
   const hasGroups = menu.section.items.some((item) => item.children?.length);
+  const isCascade = menu.section.items.some(
+    (item) => item.id === menu.activeId && item.children?.length,
+  );
+  const title =
+    formatV2TopNavLabel(menu.section.label) ||
+    (isCascade ? t("v2.topNav.sections", "Phân hệ") : label);
 
   return (
     <V2Popover
@@ -31,7 +43,7 @@ export const V2BreadcrumbMenu: React.FC<V2BreadcrumbMenuProps> = ({
           weight="semibold"
           className="block md:px-4 md:pt-3"
         >
-          {formatV2TopNavLabel(menu.section.label) || label}
+          {title}
         </V2Text>
       }
       hideCloseButton
@@ -40,14 +52,18 @@ export const V2BreadcrumbMenu: React.FC<V2BreadcrumbMenuProps> = ({
         hasGroups ? "w-[min(94vw,48rem)]" : "w-[min(94vw,36rem)]",
       )}
       content={
-        <V2TopNavMegaMenu
-          section={menu.section}
-          hideAside
-          activeId={menu.activeId}
-          onNavigate={menu.onNavigate}
-          onClose={() => setOpen(false)}
-          className="static max-h-[65vh] [&>div]:py-2 [&>div]:sm:py-3 [&>div]:lg:px-4 border-0 bg-transparent shadow-none dark:shadow-none backdrop-blur-none"
-        />
+        isCascade ? (
+          <V2BreadcrumbCascade menu={menu} onClose={() => setOpen(false)} />
+        ) : (
+          <V2TopNavMegaMenu
+            section={menu.section}
+            hideAside
+            activeId={menu.activeId}
+            onNavigate={menu.onNavigate}
+            onClose={() => setOpen(false)}
+            className="static max-h-[65vh] [&>div]:py-2 [&>div]:sm:py-3 [&>div]:lg:px-4 border-0 bg-transparent shadow-none dark:shadow-none backdrop-blur-none"
+          />
+        )
       }
       trigger={
         <V2Button

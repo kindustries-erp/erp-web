@@ -1,4 +1,4 @@
-// E2E shell (chỉ đọc): đăng nhập lại không rơi vào 404, popover breadcrumb.
+// E2E shell (chỉ đọc): đăng nhập không chớp 404, breadcrumb mở mục cùng cấp.
 // E2E_PASSWORD (bắt buộc), E2E_TAO_EMAIL (mặc định ai-test-tao@example.com, cần quyền xem quản lý người dùng).
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
@@ -30,6 +30,42 @@ const browser = await chromium.launch({
   args: ["--no-sandbox"],
 });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const PROFILE_DELAY_MS = 1500;
+
+// Ghi lại mọi lần mã lỗi "404" từng được gắn vào DOM, kể cả chỉ trong một khung hình.
+await page.addInitScript(() => {
+  const isErrorCode = (el) =>
+    el.childElementCount === 0 && el.textContent?.trim() === "404";
+  new MutationObserver((records) => {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (!(node instanceof Element)) continue;
+        if ([node, ...node.querySelectorAll("*")].some(isErrorCode)) {
+          sessionStorage.setItem("e2e-seen-404", location.pathname);
+        }
+      }
+    }
+  }).observe(document, { childList: true, subtree: true });
+});
+// Làm chậm profile để lộ mọi khoảng trống giữa "có token" và "có quyền".
+await page.route("**/profile", async (route) => {
+  if (!["fetch", "xhr"].includes(route.request().resourceType())) {
+    return route.continue();
+  }
+  await new Promise((resolve) => setTimeout(resolve, PROFILE_DELAY_MS));
+  return route.continue();
+});
+
+const seen404 = () =>
+  page.evaluate(() => sessionStorage.getItem("e2e-seen-404"));
+const reset404 = () =>
+  page.evaluate(() => sessionStorage.removeItem("e2e-seen-404"));
+async function checkNoFlash(step) {
+  const where = await seen404();
+  check(step, where === null, where === null ? "" : `404 chớp ở ${where}`);
+  await reset404();
+}
+
 const pathname = () => new URL(page.url()).pathname;
 const crumbs = page.locator("nav[aria-label=Breadcrumb]:visible").first();
 const menu = page.getByTestId("v2-top-nav-mega-menu");
@@ -51,9 +87,31 @@ async function openCrumb(index) {
   return menu.locator("[data-testid^=top-nav-mega-item-]").count();
 }
 
-async function closeMenu() {
+const cascade = page.getByTestId("v2-breadcrumb-cascade");
+const levelItems = cascade.locator("[data-testid^=breadcrumb-level-item-]");
+const childItems = page
+  .getByTestId("breadcrumb-level-children")
+  .locator("[data-testid^=top-nav-mega-item-]");
+
+/** Mở một cấp có mục con và đọc hai cột. */
+async function openLevel(index) {
+  await crumbs.locator("button").nth(index).click();
+  await cascade.waitFor({ timeout: 5000 });
+  await page.waitForTimeout(400);
+  const current = cascade.locator(
+    "[data-testid^=breadcrumb-level-item-][aria-current=true]",
+  );
+  return {
+    siblings: await levelItems.count(),
+    current: (await current.innerText()).trim(),
+    expanded: await current.getAttribute("aria-expanded"),
+    children: await childItems.allInnerTexts(),
+  };
+}
+
+async function closeMenu(target = menu) {
   await page.keyboard.press("Escape");
-  await menu.waitFor({ state: "detached", timeout: 5000 });
+  await target.waitFor({ state: "detached", timeout: 5000 });
 }
 
 try {
@@ -64,6 +122,8 @@ try {
     pathname() === "/users-management" && !(await is404()),
     pathname(),
   );
+
+  await checkNoFlash("F1 đăng nhập tại trang con không chớp 404");
 
   // Đăng xuất chủ động từ menu người dùng
   await page.getByText(EMAIL, { exact: true }).first().click();
@@ -79,6 +139,13 @@ try {
     !(await is404()) && pathname() !== "/",
     pathname(),
   );
+
+  await checkNoFlash("F2 đăng nhập tại / không chớp 404");
+
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await crumbs.waitFor({ timeout: 30000 });
+  await page.waitForTimeout(2500);
+  await checkNoFlash("F3 tải lại trang khi đang đăng nhập không chớp 404");
 
   // Giả lập hết phiên ở trang con: xóa token và tab, giữ URL
   await page.goto(`${WEB}/users-management`, { waitUntil: "domcontentloaded" });
@@ -101,25 +168,53 @@ try {
     pathname(),
   );
 
+  await checkNoFlash("F4 đăng nhập lại sau hết phiên không chớp 404");
+
   const labels = await crumbs.locator("button").allInnerTexts();
   check(
     "B1 breadcrumb có 3 cấp bấm được",
     labels.length === 3,
     labels.join(" > "),
   );
-  const sectionCount = await openCrumb(0);
+  const section = await openLevel(0);
   await shot("crumb-section");
-  check("B2 cấp phân hệ mở popover đủ mục", sectionCount >= 2, sectionCount);
-  await closeMenu();
-  const groupCount = await openCrumb(1);
+  check(
+    "B2 cấp phân hệ mở các phân hệ cùng cấp, đang đứng ở đúng phân hệ",
+    section.siblings >= 5 &&
+      section.current === labels[0].trim() &&
+      section.expanded === "true" &&
+      section.children.length >= 2,
+    JSON.stringify(section),
+  );
+  await levelItems.first().hover();
+  await page.waitForTimeout(300);
+  const hovered = await childItems.allInnerTexts();
+  await shot("crumb-section-hover");
+  check(
+    "B2b rê sang phân hệ khác thì cột phải đổi theo",
+    hovered.join() !== section.children.join(),
+    hovered.slice(0, 4).join(", "),
+  );
+  await closeMenu(cascade);
+  const group = await openLevel(1);
   await shot("crumb-group");
   check(
-    "B3 cấp nhóm mở popover mục con",
-    groupCount >= 2 && groupCount <= sectionCount,
-    groupCount,
+    "B3 cấp nhóm mở các mục cùng cấp trong phân hệ",
+    group.siblings >= 2 &&
+      group.current === labels[1].trim() &&
+      group.children.some((t) => t.trim() === labels[2].trim()),
+    JSON.stringify(group),
   );
-  await closeMenu();
-  check("B4 Esc đóng popover", !(await menu.isVisible()));
+  const cascadeBox = await cascade.boundingBox();
+  await closeMenu(cascade);
+  check(
+    "B4 Esc đóng popover, popover nằm trong màn hình",
+    !(await cascade.isVisible()) &&
+      cascadeBox.x >= 0 &&
+      cascadeBox.y >= 0 &&
+      cascadeBox.x + cascadeBox.width <= 1440,
+    JSON.stringify(cascadeBox),
+  );
   await openCrumb(2);
   await shot("crumb-page");
   const box = await menu.boundingBox();

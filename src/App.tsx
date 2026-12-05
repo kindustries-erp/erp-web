@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef } from "react";
 import { lazyWithRetry as lazy } from "@/shared/utils/lazyWithRetry";
 import { useAppStore } from "@/core/config/appStore";
 import { useEnsureActiveTab } from "@/core/config/appStore/useEnsureActiveTab";
+import { ShellFallbackView } from "@/core/config/appStore/ShellFallbackView";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
 import { V2ShellLayout } from "@/core/components/layout/V2ShellLayout";
 import { SlidePanel } from "@/shared/components/SlidePanel";
@@ -554,8 +555,13 @@ export default function App() {
     openTabs,
     navigate,
   } = useAppStore();
-  const { bootstrapAction, effectivePermissions, employee, profile } =
-    useAuthStore();
+  const {
+    bootstrapAction,
+    effectivePermissions,
+    employee,
+    profile,
+    switchingSession,
+  } = useAuthStore();
   const contentRef = useRef<HTMLDivElement | null>(null);
   const openTabsKey = openTabs.map((t) => t.instanceId).join("|");
   const publicDeckKey = resolvePublicDeckKey();
@@ -827,6 +833,9 @@ export default function App() {
     );
   }
 
+  // Đang đổi người dùng: chờ quyền và tab mới khớp nhau rồi mới vẽ trang.
+  if (isLoggedIn && switchingSession) return PAGE_FALLBACK;
+
   const currentPathNorm =
     typeof window !== "undefined" ? location.pathname.replace(/\/+$/, "") : "";
   if (
@@ -843,26 +852,8 @@ export default function App() {
   }
 
   if (!isLoggedIn) {
-    return (
-      <V2LoginPage
-        onSuccess={() => {
-          const params = new URLSearchParams(window.location.search);
-          const redirect = params.get("redirect");
-          if (
-            redirect &&
-            redirect.startsWith("/") &&
-            !redirect.startsWith("//")
-          ) {
-            const url = new URL(redirect, window.location.origin);
-            window.history.replaceState(null, "", redirect);
-            const parsed = pathToPage(url.pathname, url.search);
-            if (parsed) {
-              syncFromUrl(parsed.page, parsed.tab, parsed.instanceIndex);
-            }
-          }
-        }}
-      />
-    );
+    // URL và tab đích sau đăng nhập do `loginAction` đặt (applyLoginLanding).
+    return <V2LoginPage />;
   }
 
   return (
@@ -887,7 +878,14 @@ export default function App() {
                 const activeTab = openTabs.find(
                   (tab) => tab.instanceId === currentInstanceId,
                 );
-                if (!activeTab) return <NotFound />;
+                if (!activeTab) {
+                  return (
+                    <ShellFallbackView
+                      profileLoaded={!!employee}
+                      loader={PAGE_FALLBACK}
+                    />
+                  );
+                }
                 const Component = PAGE_COMPONENTS[activeTab.pageKey];
                 if (!Component) return <NotFound />;
                 return (

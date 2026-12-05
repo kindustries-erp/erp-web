@@ -26,7 +26,7 @@ export interface ResolveBreadcrumbsOptions<
 > {
   /** Callback khi người dùng bấm vào node cha trung gian trên breadcrumb */
   onNavigate?: (item: TItem) => void;
-  /** Truyền vào thì mỗi cấp có popover menu: phân hệ, nhóm, hoặc các trang cùng cấp */
+  /** Truyền vào thì mỗi cấp có popover menu gồm các mục ngang hàng với cấp đó */
   onMenuNavigate?: (item: { id: string }) => void;
 }
 
@@ -93,6 +93,26 @@ function findNavPath<TItem extends BreadcrumbNavItem>(
   return null;
 }
 
+/** Các mục ở cấp cao nhất: mỗi phân hệ là một mục; phân hệ không nhãn góp thẳng trang của nó. */
+function toSectionLevelItems(
+  sections: BreadcrumbNavSection[],
+): BreadcrumbNavItem[] {
+  return sections.flatMap((section) => {
+    const label = section.label?.trim();
+    if (!label) return section.items;
+    if (section.items.length === 0) return [];
+    const first = section.items[0];
+    return [
+      {
+        id: section.id,
+        label,
+        icon: first.icon ?? first.children?.[0]?.icon,
+        children: section.items,
+      },
+    ];
+  });
+}
+
 /**
  * Tự động dựng danh sách breadcrumb theo đúng độ sâu cây menu (Section → Group → Item).
  * Chuẩn hóa chữ hoa ở section label và giữ nguyên node cuối là trang hiện hành.
@@ -116,12 +136,14 @@ export function resolveV2BreadcrumbsFromSections<
       id: string,
       label: string | undefined,
       items: BreadcrumbNavItem[],
+      activeId: string,
     ): { menu?: V2BreadcrumbMenuData } =>
       onMenuNavigate
         ? {
             menu: {
               section: { id, label, items } as unknown as V2NavSectionData,
-              activeId: activeNavId,
+              activeId,
+              currentId: activeNavId,
               onNavigate: onMenuNavigate,
             },
           }
@@ -130,36 +152,36 @@ export function resolveV2BreadcrumbsFromSections<
     if (section.label?.trim()) {
       result.push({
         label: formatBreadcrumbLabel(section.label),
-        ...buildMenu(section.id, section.label, section.items),
+        ...buildMenu(
+          "breadcrumb-sections",
+          undefined,
+          toSectionLevelItems(sections),
+          section.id,
+        ),
       });
     }
 
     path.forEach((node, index) => {
       const isLast = index === path.length - 1;
-      const formattedLabel = formatBreadcrumbLabel(node.label);
+      const parent = path[index - 1];
+      const crumb: V2BreadcrumbItem = {
+        label: formatBreadcrumbLabel(node.label),
+        icon: node.icon,
+        ...buildMenu(
+          parent?.id ?? section.id,
+          parent?.label ?? section.label,
+          parent?.children ?? section.items,
+          node.id,
+        ),
+      };
 
-      if (isLast) {
-        const parent = path[index - 1];
-        result.push({
-          label: formattedLabel,
-          icon: node.icon,
-          ...buildMenu(
-            parent?.id ?? section.id,
-            parent?.label ?? section.label,
-            parent?.children ?? section.items,
-          ),
-        });
-      } else {
-        result.push({
-          label: formattedLabel,
-          icon: node.icon,
-          href: options?.onNavigate ? undefined : node.href,
-          onClick: options?.onNavigate
-            ? () => options.onNavigate!(node)
-            : undefined,
-          ...buildMenu(node.id, node.label, node.children ?? []),
-        });
+      if (!isLast) {
+        crumb.href = options?.onNavigate ? undefined : node.href;
+        crumb.onClick = options?.onNavigate
+          ? () => options.onNavigate!(node)
+          : undefined;
       }
+      result.push(crumb);
     });
 
     return result;

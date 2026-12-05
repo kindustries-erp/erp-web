@@ -45,6 +45,13 @@ vi.mock("@/v2/shared/components", async (importOriginal) => ({
 
 sections.value = [
   {
+    id: "garage",
+    label: "GARAGE",
+    items: [
+      { id: "garage-cases", label: "Phiếu dịch vụ", icon: Users, href: "#" },
+    ],
+  },
+  {
     id: "system",
     label: "HỆ THỐNG",
     items: [
@@ -79,8 +86,17 @@ describe("V2ShellLayout breadcrumb", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Hệ thống" }));
-    fireEvent.click(await screen.findByTestId("top-nav-mega-item-permission"));
+    // Cột trái là các phân hệ cùng cấp; cột phải đang là mục con của "Hệ thống".
+    expect(
+      await screen.findByTestId("breadcrumb-level-item-system"),
+    ).toHaveAttribute("aria-current", "true");
+    expect(
+      screen.getByTestId("top-nav-mega-item-permission"),
+    ).toBeInTheDocument();
 
-    expect(useAppStore.getState().currentPage).toBe("permission");
+    fireEvent.click(screen.getByTestId("breadcrumb-level-item-garage"));
+    fireEvent.click(screen.getByTestId("top-nav-mega-item-garage-cases"));
+
+    expect(useAppStore.getState().currentPage).toBe("garage-cases");
   });
 });
