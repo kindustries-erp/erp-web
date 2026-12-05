@@ -331,3 +331,9 @@ Cùng cơ chế với "Xuất Excel hóa đơn": tạo job nền → tiến đ�
 - Cột xuất Excel lưu ở `garage_cases_export_columns_v3` (tự chèn 4 cột hoa hồng cho lựa chọn cũ).
 - Phiếu thu chi: danh mục `utils/garageCashflowCatalog.ts` (đối ứng API). `6.1`, `6.2`, `6.3`, `12` bắt buộc gắn phiếu dịch vụ (`requiresLinkedCase`, vi phạm `caseLinked`). Thêm nội dung chi phải sửa cả `PaymentContentCombobox`, `GarageCashflowTable.options.ts`, màu ở `GarageCashflowTable.paymentCells.tsx`, locale VI/EN.
 - Drawer phiếu chi cảnh báo chi vượt hoa hồng còn lại (không chặn lưu): `useCommissionVoucherWarning` đọc `commissionStatus` của financial-summary; sửa phiếu đã chi thì trừ số của chính phiếu khỏi `paid`.
+
+## Khách garage trên phiếu dịch vụ V2 (2026-12-05)
+
+- Đầu phiếu có ô SĐT khách (`GarageCaseEntryPhoneInput`, dùng `CustomerPhoneInput` của core `garage-customers`): chọn hoặc tra ra khách thì điền mã, tên và `customerId`. Phiếu đồng bộ KGara không bắt buộc SĐT.
+- Tạo phiếu mới: `?open=new` (`GarageCaseCreateDrawer` + `useGarageCaseCreate`); thêm `fromReception=<id>` để điền sẵn và gắn phiếu tiếp nhận.
+- Ô tìm hàng ở dòng phiếu dùng `GarageItemSearchField`.

@@ -1,5 +1,8 @@
 import * as React from "react";
-import { useAuthStore } from "@/modules/auth/domain/authStore";
+import {
+  selectCanImpersonate,
+  useAuthStore,
+} from "@/modules/auth/domain/authStore";
 import { V2ErpAction } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -79,7 +82,7 @@ export function useUserListController(config: UserModuleConfig) {
 
   const [impersonateTarget, setImpersonateTarget] =
     React.useState<UserRecord | null>(null);
-  const canImpersonate = useAuthStore((state) => state.canImpersonate);
+  const canImpersonate = useAuthStore(selectCanImpersonate);
   const impersonateAction = useAuthStore((state) => state.impersonateAction);
   const [impersonating, setImpersonating] = React.useState(false);
 

@@ -156,6 +156,7 @@ export const v2En: V2Dictionary = {
       mainNavAria: "Main navigation",
       more: "More",
       openSection: "Open section",
+      sections: "Modules",
       sectionHint: "Quick access to modules in this section",
       overflowHint: "Other system modules",
       mobileMenuTitle: "Navigation",

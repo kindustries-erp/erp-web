@@ -6,6 +6,7 @@ const DEFAULT_INCLUDE = [
   "src/v2/**/*.{test,spec}.{ts,tsx}",
   "src/shared/utils/*.test.ts",
   "src/core/components/layout/**/*.{test,spec}.{ts,tsx}",
+  "src/core/config/appStore/**/*.{test,spec}.{ts,tsx}",
   "src/modules/garage/components/organisms/garage-debt-detail-drawer/**/*.{test,spec}.{ts,tsx}",
   "src/modules/garage/components/organisms/garage-cases-detail-drawer/**/*.{test,spec}.{ts,tsx}",
   "src/modules/garage/components/organisms/garage-month-detail-drawer/**/*.{test,spec}.{ts,tsx}",

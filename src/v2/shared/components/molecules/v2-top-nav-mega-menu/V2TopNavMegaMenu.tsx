@@ -29,6 +29,7 @@ export const V2TopNavMegaMenu: React.FC<V2TopNavMegaMenuProps> = ({
   onItemContextMenu,
   onClose,
   className,
+  hideAside = false,
 }) => {
   const { t } = useV2Translation();
   const isOverflow = Boolean(overflowSections && overflowSections.length > 0);
@@ -70,7 +71,12 @@ export const V2TopNavMegaMenu: React.FC<V2TopNavMegaMenuProps> = ({
       )}
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col lg:flex-row gap-6 lg:gap-8">
-        <div className="hidden lg:flex w-64 shrink-0 flex-col justify-between gap-4 pr-6 border-r border-[color:var(--item-border,var(--border))]">
+        <div
+          className={cn(
+            "hidden w-64 shrink-0 flex-col justify-between gap-4 pr-6 border-r border-[color:var(--item-border,var(--border))]",
+            !hideAside && "lg:flex",
+          )}
+        >
           <div className="space-y-2">
             <V2Text
               as="h3"

@@ -57,3 +57,14 @@ Các token dưới đây đã khai báo sẵn và đổi theo theme (Default, Cl
 Drawer V2 (`V2DrawerSheet`, `src/v2/shared/components/molecules/v2-drawer-sheet/`): vỏ dạng floating card, overlay tối có blur nhẹ, viền mảnh cho header và footer. Riêng theme `google-light` / `google-dark` (`.theme-google`), trên desktop cả V2 (`side="floating"`) và V1 (`.slide-panel:not(.fullscreen-drawer)`) dùng token `--v2-drawer-top` (`56px`), `--v2-drawer-bottom` (`28px`, hoặc `64px` khi `document.documentElement[data-v2-bottom-tabbar="true"]`), `--v2-drawer-right` (`0px`), `--v2-drawer-radius` (`0px`), bỏ viền trên/phải/dưới, giới hạn overlay trong khoảng giữa header và footer, và chỉ giữ box-shadow bên trái để liền mạch với `V2TopNavBar` và footer.
 
 Khi đổi token, kiểm tra cả light và dark.
+
+## 5. Breadcrumb, đăng nhập và khôi phục tab (2026-12-05)
+
+- Bấm một cấp breadcrumb mở popover các mục **ngang hàng** với cấp đó (`V2BreadcrumbMenu`): phân hệ → mọi phân hệ được phép (phân hệ không nhãn góp thẳng trang của nó); nhóm → các mục cùng cấp trong phân hệ; trang hiện hành → các trang cùng cấp. Cấp đang đứng có mục con thì dùng hai cột `V2BreadcrumbCascade` (trái: cùng cấp; phải: mục con của mục đang rê, focus hoặc chọn); còn lại dùng `V2TopNavMegaMenu`. Popover tự focus mục đầu khi mở, nên cascade chỉ đổi cột phải khi focus đi giữa các mục cột trái.
+- Helper `resolveV2BreadcrumbsFromSections` chỉ gắn `menu` khi truyền `onMenuNavigate` (`V2ShellLayout` truyền); `activeId` là mục đại diện cấp được bấm, `currentId` là trang đang mở. Crumb có `menu` bấm được kể cả khi `interactive={false}`; không bật lại điều hướng thẳng (KINDU-2537).
+- **Không vẽ 404 khi chưa biết chắc:**
+  - `loginAction` tải profile và quyền trước, đặt URL và tab (`applyLoginLanding`, gồm `?redirect=` nội bộ) rồi mới gọi `appStore.login()`; `loading` giữ `true` suốt thời gian đó. Không thêm `await` giữa lúc đặt tab và `login()`.
+  - Chưa có tab active: `ShellFallbackView` theo luật `resolveShellFallback` (loader khi đang dựng tab hoặc chờ quyền, 403 khi không được phép trang nào, 404 chỉ cho URL lạ). `useEnsureActiveTab` dựng tab bằng `useLayoutEffect`.
+  - Đổi người dùng (dưới quyền, quay lại admin): cờ `switchingSession` trong auth store (không persist) bật tới khi tab mới đã đặt; `App.tsx` chỉ vẽ loader trong lúc đó.
+- Đăng xuất chủ động đưa URL về `/`; hết phiên (`clearAuth`) giữ URL.
+- Test mock `@/modules/auth/api/auth.core` không dùng `importOriginal`: vòng import auth.core → axios → authStore làm authStore nhận bản thật.
