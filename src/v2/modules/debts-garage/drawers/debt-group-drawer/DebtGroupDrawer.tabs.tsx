@@ -1,4 +1,4 @@
-import { Banknote } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import {
   DebtBreakdownList,
   DebtPartyAmounts,
@@ -7,27 +7,41 @@ import {
 import type * as React from "react";
 import type { V2TabItemData } from "@/v2/shared/components";
 import { DebtGroupCasesTable } from "./DebtGroupCasesTable";
+import type { DebtGroupDrawerState } from "./DebtGroupDrawer.hook";
 import {
-  toDebtVoucherTarget,
-  type DebtGroupDrawerState,
-} from "./DebtGroupDrawer.hook";
+  voucherDrawerStateFromCase,
+  type DebtVoucherType,
+} from "./debtGroupVoucherDrawer.helper";
 
-/** Hành động "Tạo phiếu thu" trên phiếu phải thu còn nợ (cần quyền tạo phiếu thu chi garage). */
-const receiptActions = (s: DebtGroupDrawerState) => (row: DebtGroupCaseRow) => {
-  const target = toDebtVoucherTarget(row);
-  if (!s.canCreateVoucher || !target) return [];
-  return [
-    {
-      items: [
-        {
-          label: s.t("v2.debtsGarage.groupDrawer.createReceipt"),
-          icon: <Banknote className="h-3.5 w-3.5" />,
-          onClick: () => s.setVoucher(target),
-        },
-      ],
-    },
-  ];
-};
+/**
+ * Menu phiếu DV trong tab: tab Phải thu có "Tạo phiếu thu", tab Phải trả có "Tạo phiếu chi".
+ * Cần quyền tạo phiếu thu chi garage; phiếu không gắn vụ việc hoặc hết nợ thì không có menu.
+ */
+const caseActions =
+  (s: DebtGroupDrawerState, type: DebtVoucherType) =>
+  (row: DebtGroupCaseRow) => {
+    if (!s.canCreateVoucher || !voucherDrawerStateFromCase(type, row))
+      return [];
+    const receipt = type === "RECEIPT";
+    return [
+      {
+        groupLabel: s.t("v2.debts.rowActions.voucherGroup", "Phiếu thu / chi"),
+        items: [
+          {
+            label: receipt
+              ? s.t("v2.debtsGarage.groupDrawer.createReceipt")
+              : s.t("v2.debts.rowActions.createPayment", "Tạo phiếu chi"),
+            icon: receipt ? (
+              <ArrowDownLeft className="h-3.5 w-3.5" />
+            ) : (
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            ),
+            onClick: () => s.openVoucher(type, row),
+          },
+        ],
+      },
+    ];
+  };
 
 /**
  * Tab Phải thu, Phải trả (bảng phiếu + phần theo bên) và Liên quan (khách hàng, NCC của nhóm).
@@ -57,9 +71,10 @@ export function buildDebtGroupDrawerTabs(
             data={q.data}
             loading={q.isFetching}
             onQueryChange={s.setQuery(direction)}
-            rowActions={
-              direction === "RECEIVABLE" ? receiptActions(s) : undefined
-            }
+            rowActions={caseActions(
+              s,
+              direction === "RECEIVABLE" ? "RECEIPT" : "PAYMENT",
+            )}
           />
         </div>
       ),

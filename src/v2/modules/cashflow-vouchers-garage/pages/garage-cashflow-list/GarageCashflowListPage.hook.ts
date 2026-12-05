@@ -101,6 +101,7 @@ export function useGarageCashflowListPage() {
     canCreate,
     canUpdate,
     columns,
+    openDetail,
     onListError,
     drawer,
     setDrawer,

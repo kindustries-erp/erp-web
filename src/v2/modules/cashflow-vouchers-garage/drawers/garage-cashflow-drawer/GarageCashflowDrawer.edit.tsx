@@ -122,6 +122,7 @@ function GarageCashflowCaseSplitField({
               : null
           }
           onChange={(option) => form.pickCase(index, option)}
+          defaultSearch={form.draft.licensePlate}
           excludeIds={form.splits.items
             .map((i) => i.caseId)
             .filter((id): id is string => !!id)}

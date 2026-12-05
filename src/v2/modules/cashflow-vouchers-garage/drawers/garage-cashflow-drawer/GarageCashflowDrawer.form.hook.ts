@@ -20,6 +20,7 @@ import type {
   GarageCashflowRow,
   GarageCashflowUpdatePayload,
 } from "../../api";
+import type { GarageCashflowDrawerPreset } from "./GarageCashflowDrawer.type";
 import { useGarageCashflowCaseSplits } from "./GarageCashflowDrawer.splits.hook";
 
 const EMPTY_CONTEXT: GarageCaseVoucherContext = { caseCode: "" };
@@ -54,17 +55,29 @@ export function useGarageCashflowForm(
   caseCode: string | null,
   initialType: GarageCaseVoucherDraft["voucherType"] = "RECEIPT",
   initialExpected = false,
+  preset?: GarageCashflowDrawerPreset,
 ) {
-  const initial = React.useCallback(
+  const initial = React.useCallback(() => {
+    if (editing && record) return garageVoucherDraftFromRecord(record);
+    const base = createGarageVoucherDraft(EMPTY_CONTEXT, initialType);
+    const presetCase = preset?.case;
+    return {
+      ...base,
+      // Mở từ công nợ: biển số và đối tượng (phiếu thu) lấy từ xe và phiếu DV đã chọn.
+      amount: preset?.amount ?? base.amount,
+      licensePlate: preset?.licensePlate ?? presetCase?.licensePlate ?? "",
+      partnerName:
+        initialType === "RECEIPT" ? (presetCase?.customerName ?? "") : "",
+      expected: initialExpected,
+    };
+  }, [editing, initialExpected, initialType, preset, record]);
+  // Phiếu DV chọn sẵn: một giá trị ổn định theo `preset`, không đổi theo số tiền đang gõ.
+  const presetSplit = React.useMemo(
     () =>
-      editing && record
-        ? garageVoucherDraftFromRecord(record)
-        : {
-            ...createGarageVoucherDraft(EMPTY_CONTEXT, initialType),
-            licensePlate: "",
-            expected: initialExpected,
-          },
-    [editing, initialExpected, initialType, record],
+      preset?.case
+        ? { option: preset.case, amount: preset.amount ?? null }
+        : null,
+    [preset],
   );
   const [draft, setDraft] = React.useState<GarageCaseVoucherDraft>(initial);
   const splits = useGarageCashflowCaseSplits(
@@ -73,6 +86,7 @@ export function useGarageCashflowForm(
     caseCode,
     draft.amount,
     draft.voucherType,
+    presetSplit,
   );
   const [splitError, setSplitError] = React.useState<string | null>(null);
   const [errors, setErrors] = React.useState<GarageCaseVoucherErrors>({});

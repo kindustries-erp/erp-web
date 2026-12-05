@@ -11,9 +11,10 @@ const DEBOUNCE_MS = 300;
 /** Tìm phiếu DV khi gõ (trễ 300 ms); giữ phiếu đã chọn trong danh sách để hiện nhãn. */
 export function useGarageCashflowCasePicker(
   selected: GarageCashflowCaseOption | null,
+  defaultSearch = "",
 ) {
-  const [query, setQuery] = React.useState("");
-  const [debounced, setDebounced] = React.useState("");
+  const [query, setQuery] = React.useState(defaultSearch);
+  const [debounced, setDebounced] = React.useState(defaultSearch);
   React.useEffect(() => {
     const timer = setTimeout(() => setDebounced(query), DEBOUNCE_MS);
     return () => clearTimeout(timer);

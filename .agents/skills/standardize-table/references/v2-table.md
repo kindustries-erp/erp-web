@@ -75,6 +75,7 @@ const columns = useMemo<V2Column<Order>[]>(() => [
   initialQuery={initialQuery}               // createInitialQuery() (chỉ đọc lúc mount)
   onQueryChange={setQuery}                  // page/pageSize/sorts/columnFilters/columnSearch/columnOperators/dateRanges
   rowActions={rowActions}                   // useCallback; nhóm TRA CỨU rồi THAO TÁC
+  onRowDoubleClick={openDetail}             // tùy chọn, chỉ bản desktop; bỏ qua khi double-click trúng button/a/input trong dòng
   className="min-h-0 flex-1"
 />
 ```

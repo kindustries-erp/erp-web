@@ -85,13 +85,15 @@ describe("buildCashflowColumns", () => {
     expect(screen.getByText("EXPECTED_PAYMENT")).toBeInTheDocument();
   });
 
-  it("bấm mã phiếu mở chi tiết", async () => {
+  it("icon xem chi tiết mở chi tiết, bấm chữ mã phiếu thì không mở", async () => {
     const openDetail = vi.fn();
     const col = buildCashflowColumns(t, { openDetail }).find(
       (c) => c.key === "voucherCode",
     );
     render(<>{col?.cell?.(row, 0)}</>);
     await userEvent.click(screen.getByText("PT-001"));
+    expect(openDetail).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByLabelText("Xem chi tiết"));
     expect(openDetail).toHaveBeenCalledWith("v1");
   });
 

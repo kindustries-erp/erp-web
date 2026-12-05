@@ -45,6 +45,7 @@ export function useGarageCashflowDrawer({
     caseCode,
     state?.voucherType,
     state?.expected,
+    state?.preset,
   );
   const [tab, setTab] = React.useState(GarageCashflowDrawerTab.DETAIL);
   const { create, update } = useGarageCashflowMutations();

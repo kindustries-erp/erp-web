@@ -2,6 +2,7 @@ import * as React from "react";
 import {
   DEFAULT_DEBT_LIST_SCOPE,
   buildDebtGroupColumns,
+  buildDebtGroupRowActions,
   debtGroupDisplayLabel,
   useDebtGroupByParam,
   type DebtAgingHorizon,
@@ -9,11 +10,18 @@ import {
   type DebtGroupBy,
   type DebtListScope,
 } from "@/v2/core/debts";
+import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import type { GarageCashflowDrawerState } from "@/v2/modules/cashflow-vouchers-garage";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import type { GarageDebtsTabKey } from "./garageDebtsList.config";
+import {
+  voucherDrawerStateFromGroup,
+  type DebtVoucherType,
+} from "../../drawers/debt-group-drawer/debtGroupVoucherDrawer.helper";
 import type { SelectedDebtGroup } from "../../types/debtsGarage.types";
 
 /** Nhóm đang mở chi tiết (drawer xe/khách/đối tượng, nối ở 3.2.4). */
@@ -35,6 +43,9 @@ export function useGarageDebtsListPage() {
   const [horizon, setHorizon] = React.useState<DebtAgingHorizon | null>(null);
   const [selectedGroup, setSelectedGroup] =
     React.useState<SelectedDebtGroup | null>(null);
+  // Drawer phiếu thu chi mở từ công nợ (cùng lúc chỉ mở một drawer nhóm hoặc phiếu thu chi).
+  const [voucherDrawer, setVoucherDrawer] =
+    React.useState<GarageCashflowDrawerState | null>(null);
   /** Query bảng mới nhất theo chiều nợ, cho xuất Excel theo bộ lọc hiện tại */
   const tableQueries = React.useRef<
     Partial<Record<DebtDirection, V2TableQuery>>
@@ -89,6 +100,34 @@ export function useGarageDebtsListPage() {
     return { RECEIVABLE: build("RECEIVABLE"), PAYABLE: build("PAYABLE") };
   }, [groupBy, openGroup, t]);
 
+  const canCreateVoucher = useV2HasPermission({
+    collection: V2ErpResource.GARAGE_CASHFLOW,
+    action: V2ErpAction.CREATE,
+  });
+
+  /** Mở drawer phiếu thu chi; đóng drawer nhóm và drawer mốc đang mở để không chồng lên nhau. */
+  const openVoucher = React.useCallback((next: GarageCashflowDrawerState) => {
+    setSelectedGroup(null);
+    setHorizon(null);
+    setVoucherDrawer(next);
+  }, []);
+
+  const rowActions = React.useMemo(() => {
+    const build = (direction: DebtDirection) =>
+      buildDebtGroupRowActions({
+        t,
+        canCreateVoucher,
+        openGroup: (row) =>
+          openGroup(direction, {
+            ...row,
+            label: debtGroupDisplayLabel(t, row),
+          }),
+        createVoucher: (type: DebtVoucherType, row) =>
+          openVoucher(voucherDrawerStateFromGroup(type, row)),
+      });
+    return { RECEIVABLE: build("RECEIVABLE"), PAYABLE: build("PAYABLE") };
+  }, [canCreateVoucher, openGroup, openVoucher, t]);
+
   return {
     t,
     activeTab,
@@ -98,6 +137,7 @@ export function useGarageDebtsListPage() {
     scope,
     setScope,
     columns,
+    rowActions,
     onListError,
     tableQueries,
     exportOpen,
@@ -107,6 +147,9 @@ export function useGarageDebtsListPage() {
     selectedGroup,
     setSelectedGroup,
     openGroup,
+    voucherDrawer,
+    setVoucherDrawer,
+    openVoucher,
   };
 }
 

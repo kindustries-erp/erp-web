@@ -11,6 +11,7 @@ import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { DebtExportDrawer } from "../../drawers/debt-export-drawer";
 import { DebtGroupDrawer } from "../../drawers/debt-group-drawer";
 import { DebtHorizonDrawer } from "../../drawers/debt-horizon-drawer";
+import { GarageCashflowDrawer } from "@/v2/modules/cashflow-vouchers-garage";
 import "../../debtsGarage.locale";
 import { useGarageDebtsListPage } from "./GarageDebtsListPage.hook";
 import { DEBT_EXPORT_KIND_BY_TAB } from "../../drawers/debt-export-drawer/DebtExportDrawer.helper";
@@ -74,6 +75,13 @@ const GarageDebtsListPageContent: React.FC<GarageDebtsListPageProps> = ({
           <DebtGroupDrawer
             group={state.selectedGroup}
             onClose={() => state.setSelectedGroup(null)}
+            onOpenVoucher={state.openVoucher}
+          />
+          <GarageCashflowDrawer
+            state={state.voucherDrawer}
+            onClose={() => state.setVoucherDrawer(null)}
+            onModeChange={state.setVoucherDrawer}
+            canUpdate={false}
           />
         </>
       }

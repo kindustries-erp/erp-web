@@ -41,6 +41,7 @@ const party = {
   partyType: "CUSTOMER",
 };
 
+const onOpenVoucher = vi.fn();
 const renderDrawer = (direction: "RECEIVABLE" | "PAYABLE" = "RECEIVABLE") =>
   render(
     <QueryClientProvider
@@ -49,6 +50,7 @@ const renderDrawer = (direction: "RECEIVABLE" | "PAYABLE" = "RECEIVABLE") =>
       }
     >
       <DebtGroupDrawer
+        onOpenVoucher={onOpenVoucher}
         group={{
           direction,
           groupBy: "vehicle",
@@ -123,14 +125,24 @@ describe("DebtGroupDrawer", () => {
     expect(related).toHaveTextContent("Nhà cung cấp, hoa hồng (phải trả)");
   });
 
-  it("có quyền: phiếu còn nợ có nút Tạo phiếu thu, mở modal điền sẵn", async () => {
+  it("có quyền: phiếu còn nợ ở tab Phải thu có Tạo phiếu thu, mở drawer phiếu thu chi với phiếu chọn sẵn", async () => {
+    onOpenVoucher.mockClear();
     renderDrawer();
     await screen.findByText("PSC-0001");
     fireEvent.click(
       screen.getAllByRole("button", { name: "Thao tác khác" })[0],
     );
     fireEvent.click(await screen.findByText("Tạo phiếu thu"));
-    expect(await screen.findByText("PSC-0001 · 30A12345")).toBeInTheDocument();
+    expect(onOpenVoucher).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mode: "create",
+        voucherType: "RECEIPT",
+        preset: expect.objectContaining({
+          licensePlate: "30A12345",
+          case: expect.objectContaining({ id: "c1", caseCode: "PSC-0001" }),
+        }),
+      }),
+    );
   });
 
   it("không có quyền tạo phiếu thu chi thì không có nút", async () => {

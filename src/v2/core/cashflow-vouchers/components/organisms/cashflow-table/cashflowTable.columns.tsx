@@ -60,7 +60,7 @@ export const buildCashflowColumns = (
         <V2TableText
           text={row.voucherCode}
           enableCopy
-          onTextClick={() => openDetail(row.id)}
+          onDetailClick={() => openDetail(row.id)}
         />
       ),
     },

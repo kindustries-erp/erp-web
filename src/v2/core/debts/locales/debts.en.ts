@@ -5,6 +5,13 @@ export const debtsEn: typeof debtsVi = {
   unassigned: "Unassigned",
   unknownParty: "Other",
   noPlate: "No plate",
+  rowActions: {
+    lookupGroup: "Lookup",
+    viewDetail: "View details",
+    voucherGroup: "Receipt / payment",
+    createReceipt: "Create receipt",
+    createPayment: "Create payment",
+  },
   placeholderParty: {
     VAT_TU_KHO: "Stock materials",
     NCC_CHUA_XAC_DINH: "Unidentified supplier",

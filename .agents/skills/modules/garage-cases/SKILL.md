@@ -100,7 +100,7 @@ src/modules/garage/
   1. `#` (`index`): STT 1-based (50px, `text-center`).
   2. `caseDate`: Ngày tiếp nhận (150px, `text-right`, lọc popup khoảng ngày `DateRangeColumnSlot`).
   3. `ngayHoanThanhCongViec`: Ngày kết thúc (150px, `text-right`, lọc popup khoảng ngày `DateRangeColumnSlot`).
-  4. `caseCode`: Số chứng từ (170px, `text-left`, link mở chi tiết & tooltip).
+  4. `caseCode`: Số chứng từ (170px, `text-left`, `V2TableText`: bấm chữ hoặc icon con mắt mở chi tiết, icon copy hiện khi hover, tooltip; double-click dòng cũng mở chi tiết qua `onRowDoubleClick` ở `useGarageCasesListTab.ts`).
   5. `licensePlate`: Biển số xe (140px, font mono kèm icon Car).
   6. `customerCode` & `customerName`: Mã & Tên khách hàng. Khi tên trên phiếu (`tenKhachHang` V1 / `voucherCustomerName` V2) khác tên danh mục, `GarageCaseCustomerCell` hiện thêm dòng phụ "Tên trên phiếu: …"; drawer thông tin chung có dòng "Tên trên phiếu"; bộ chọn cột export có `tenKhachHang` (mặc định 31 cột). V2 dùng `GarageVoucherNameText` / `voucherNameIfDiffers` từ `@/v2/core/cases-garage` (Kanban, popover xe, thẻ tiến độ xưởng, danh sách xe dashboard).
   7. `doanhThu`, `chiPhi`, `loiNhuan`, `margin`: Nhóm chỉ số tài chính (căn phải, định dạng tiền tệ / %).

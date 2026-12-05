@@ -38,6 +38,8 @@ export function buildGarageCashflowTabs(
       mode: "server",
       fetchOptions: garageCashflowApi.options,
       rowActions: state.rowActions,
+      onRowDoubleClick: (row: CashflowVoucherRecord) =>
+        state.openDetail(row.id),
       preferencesStorage: v2ColumnPreferencesStorage,
       viewPresetStorage: v2ViewPresetStorage,
       emptyLabel: t("v2.cashflowVouchers.empty"),

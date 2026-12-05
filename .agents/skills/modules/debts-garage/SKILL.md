@@ -26,11 +26,11 @@ src/v2/core/debts/                         # lõi họ công nợ, không chứa
 
 src/v2/modules/debts-garage/               # module mỏng
 ├── debtsGarage.locale.ts                  # v2.debtsGarage.* (import "@/v2/core/debts" để chắc locale lõi đã nạp)
-├── api/                                   # debtsGarageApi, debtsGarageExportApi, debtsGarageVoucherApi, queries, mutations
+├── api/                                   # debtsGarageApi, debtsGarageExportApi, queries
 ├── types/debtsGarage.types.ts             # SelectedDebtGroup
 ├── drawers/debt-group-drawer/             # drawer nhóm: 3 thẻ tổng, tab Phải thu / Phải trả / Liên quan
+│                                          # + debtGroupVoucherDrawer.helper.ts: state drawer phiếu thu chi từ menu
 ├── drawers/debt-horizon-drawer/           # phiếu theo mốc thời gian
-├── drawers/debt-voucher-modal/            # tạo phiếu thu (form lõi cases-garage)
 ├── drawers/debt-export-drawer/            # xuất Excel nền: Phải thu / Phải trả / Cả hai
 ├── pages/garage-debts-list/               # V2ModulePage, 3 tab, overview/
 └── test/                                  # fixtures, debtsGarage.story.tsx (nạp cache cho stories)
@@ -39,8 +39,10 @@ src/v2/modules/debts-garage/               # module mỏng
 ## 3. Quy tắc UI
 - Nút "Xem theo" (`DebtGroupBySelect`, testid `debt-group-by-select`, `data-value`) ở đầu trang cạnh Xuất Excel: Xe / Khách hàng / Đối tượng, áp cho cả Tổng quan, hai bảng, drawer mốc, drawer nhóm và xuất Excel. Lưu trên URL `?groupBy=` (tải lại, gửi link vẫn giữ). Đổi cách xem thì đóng drawer nhóm và drawer mốc; bảng về trang 1 qua `resetKey`. Drawer đang mở che nút nên người dùng đóng drawer trước.
 - Bảng Phải thu / Phải trả mặc định gộp theo xe (`groupBy=vehicle`) và "Còn nợ" (`scope=outstanding`). Nút "Hiển thị" (`toolbar.filterGroup`) chọn Còn nợ / Tất cả; đổi thì về trang 1 (`resetKey = groupBy:scope`). Trên mobile nút tìm kiếm hiện nhãn nhóm lọc đang chọn ("Còn nợ") thay cho chữ "Tìm kiếm".
-- Bấm nhãn nhóm mở drawer nhóm: tải cả hai chiều cùng `groupKey`; chiều trả 404 coi là rỗng. Mở từ Phải trả thì vào tab Phải trả.
-- Tạo phiếu thu từ dòng phiếu (hover → "Tạo phiếu thu" hoặc "Thao tác khác"): chỉ khi phiếu có `caseId` và còn nợ; số điền sẵn là phần khách (không có thì cả phiếu). Lưu xong invalidate `["v2","debts-garage"]`.
+- Bấm nhãn nhóm mở drawer nhóm: tải cả hai chiều cùng `groupKey`; chiều trả 404 coi là rỗng. Mở từ Phải trả thì vào tab Phải trả. Bấm icon con mắt hoặc double-click dòng cũng mở drawer nhóm; bấm icon copy sao chép đúng text hiển thị.
+- Menu chuột phải dòng Phải thu / Phải trả (`buildDebtGroupRowActions`, `core/debts/components/organisms/debt-table/debtGroupTable.rowActions.tsx`): nhóm "Tra cứu" > "Xem chi tiết" (mở drawer nhóm đúng tab của bảng); nhóm "Phiếu thu / chi" > "Tạo phiếu thu" và "Tạo phiếu chi" chỉ hiện khi có quyền `GARAGE_CASHFLOW` CREATE. Hai mục này mở drawer phiếu thu chi `GarageCashflowDrawer` (module `cashflow-vouchers-garage`) với loại phiếu tương ứng và biển số điền sẵn khi gộp theo xe (`debtGroupVoucherDrawer.helper.ts`); trang đóng drawer nhóm khi mở. Menu trong drawer nhóm có group label "Phiếu thu / chi" (`DebtGroupDrawer.tabs.tsx`).
+- Menu phiếu DV trong drawer nhóm: tab Phải thu có "Tạo phiếu thu", tab Phải trả có "Tạo phiếu chi". Phiếu cần `caseId` và còn nợ. Drawer phiếu thu chi mở với phiếu DV đã chọn sẵn; số tiền là phần khách còn nợ (thu, không có thì cả phiếu) hoặc còn phải trả (chi). Modal tạo phiếu thu cũ (`DebtVoucherCreateModal`) đã bỏ.
+- Lưu phiếu trong drawer phiếu thu chi làm mới `["v2","debts-garage"]` (qua `GARAGE_CASHFLOW_RELATED_ROOTS`).
 - Xuất Excel: loại file chọn sẵn theo tab (Tổng quan → Cả hai). Một chiều gửi bộ lọc bảng (`toDebtFilterParams`) + `groupBy`, `scope`; "Cả hai" chỉ gửi `groupBy`, `scope`. Cột cố định khớp `debt-export.columns.ts` phía API.
 - Màu dùng token theme (`up`, `warn`, `down`, `muted`); không màu raw.
 

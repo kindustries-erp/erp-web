@@ -3,6 +3,13 @@ export const debtsVi = {
   unassigned: "Chưa gắn",
   unknownParty: "Khác",
   noPlate: "Không biển số",
+  rowActions: {
+    lookupGroup: "Tra cứu",
+    viewDetail: "Xem chi tiết",
+    voucherGroup: "Phiếu thu / chi",
+    createReceipt: "Tạo phiếu thu",
+    createPayment: "Tạo phiếu chi",
+  },
   placeholderParty: {
     VAT_TU_KHO: "Vật tư kho",
     NCC_CHUA_XAC_DINH: "NCC chưa xác định",

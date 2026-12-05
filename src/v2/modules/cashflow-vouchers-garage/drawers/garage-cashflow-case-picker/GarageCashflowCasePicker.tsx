@@ -13,14 +13,19 @@ export interface GarageCashflowCasePickerProps {
   compact?: boolean;
   /** Phiếu DV đã chọn ở dòng khác, ẩn khỏi danh sách. */
   excludeIds?: string[];
+  /** Từ khóa gợi ý ban đầu (ví dụ biển số xe), danh sách mở ra đã lọc theo từ khóa này. */
+  defaultSearch?: string;
 }
 
 /** Ô chọn phiếu dịch vụ (không bắt buộc). Gắn phiếu DV thì phiếu thu chi tự trừ công nợ. */
 export const GarageCashflowCasePicker: React.FC<
   GarageCashflowCasePickerProps
-> = ({ value, onChange, disabled, compact, excludeIds }) => {
+> = ({ value, onChange, disabled, compact, excludeIds, defaultSearch }) => {
   const { t } = useV2Translation();
-  const { cases, setQuery, loading } = useGarageCashflowCasePicker(value);
+  const { cases, setQuery, loading } = useGarageCashflowCasePicker(
+    value,
+    defaultSearch,
+  );
   const label = t("v2.cashflowVouchers.fields.case");
 
   return (

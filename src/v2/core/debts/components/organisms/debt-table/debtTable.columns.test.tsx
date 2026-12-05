@@ -94,7 +94,7 @@ describe("buildDebtGroupColumns", () => {
     );
   });
 
-  it("bấm tên nhóm thì mở chi tiết", () => {
+  it("icon xem chi tiết mở nhóm, bấm chữ tên nhóm thì không mở", () => {
     const [first] = buildDebtGroupColumns(t, {
       direction: "RECEIVABLE",
       groupBy: "vehicle",
@@ -102,6 +102,8 @@ describe("buildDebtGroupColumns", () => {
     });
     render(<>{first.cell(debtGroupRowFixture, 0)}</>);
     fireEvent.click(screen.getByText("30A12345"));
+    expect(openGroup).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByLabelText("Xem chi tiết"));
     expect(openGroup).toHaveBeenCalledWith(debtGroupRowFixture);
   });
 
