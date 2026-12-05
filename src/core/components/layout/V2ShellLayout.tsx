@@ -32,6 +32,7 @@ import {
 } from "@/v2/shared/constants";
 import { useV2ShellNavSections } from "@/v2/app/layouts/v2-app-layout/navigation";
 import { useV2AdaptedTabs } from "./adapters/useV2AdaptedTabs";
+import { useV2ShellSearchItems } from "./adapters/useV2ShellSearchItems";
 import { useEnsureValidCurrentBranch } from "./hooks/useEnsureValidCurrentBranch";
 import { useFaviconEffect } from "./hooks/useFaviconEffect";
 import { V2UserProfileDrawer, V2UserSettingsDrawer } from "@/v2/modules/auth";
@@ -101,6 +102,9 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
     handleTabOpenExternal,
     handleTabsReorder,
   } = useV2AdaptedTabs();
+
+  // Ctrl+K: tab đang mở lên trước, rồi đến menu
+  const searchItems = useV2ShellSearchItems(tabs, activeTabId);
 
   // Global Ctrl+K / Cmd+K handler
   useEffect(() => {
@@ -303,8 +307,13 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
       <V2UniversalSearchModal
         open={searchModalOpen}
         onClose={() => setSearchModalOpen(false)}
+        items={searchItems}
         onSelect={(item) => {
-          navigate(item.id as PageKey);
+          if (item.section === "open-tab" && item.instanceId) {
+            handleTabSelect(item.instanceId);
+          } else {
+            navigate(item.id as PageKey);
+          }
           setSearchModalOpen(false);
         }}
       />

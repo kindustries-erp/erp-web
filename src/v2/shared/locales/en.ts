@@ -171,6 +171,11 @@ export const v2En: V2Dictionary = {
       hintClose: "close",
       title: "Universal Search",
       escKey: "Esc",
+      groupOpenTabs: "Open tabs",
+      groupMenu: "Menu",
+      badgeActive: "Viewing",
+      badgeOpen: "Open",
+      badgePinned: "Pinned",
     },
     tabBar: {
       ariaLabel: "Multi-task tab bar",

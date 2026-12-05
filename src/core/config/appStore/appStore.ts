@@ -90,10 +90,18 @@ export const useAppStore = create<AppState>()(
           }
         }
 
+        // Đánh dấu mốc dùng cho tab đang rời và tab đích, để Ctrl+K xếp theo gần nhất
+        const now = Date.now();
+        const stampedTabs = newTabs.map((t) =>
+          t.instanceId === instanceId || t.instanceId === currentInstanceId
+            ? { ...t, lastActiveAt: now }
+            : t,
+        );
+
         set({
           currentPage: page,
           currentInstanceId: instanceId,
-          openTabs: newTabs,
+          openTabs: stampedTabs,
           forbidden: false,
           mobileSidebarOpen: false,
           customBreadcrumbs: null,

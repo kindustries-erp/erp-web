@@ -173,6 +173,8 @@ export interface TabInstance {
   url?: string;
   search?: string;
   pinned?: boolean;
+  /** Mốc thời gian (ms) tab được dùng lần cuối; dữ liệu cũ có thể chưa có */
+  lastActiveAt?: number;
 }
 
 export * from "./customFields";

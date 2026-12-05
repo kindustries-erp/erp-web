@@ -171,6 +171,11 @@ export const v2Vi = {
       hintClose: "đóng",
       title: "Tìm kiếm toàn cục",
       escKey: "Esc",
+      groupOpenTabs: "Tab đang mở",
+      groupMenu: "Menu",
+      badgeActive: "Đang xem",
+      badgeOpen: "Đang mở",
+      badgePinned: "Đã ghim",
     },
     tabBar: {
       ariaLabel: "Thanh tab đa nhiệm",
