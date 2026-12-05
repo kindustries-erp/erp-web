@@ -1,5 +1,8 @@
 import { buildCashflowTransferContent } from "@/v2/core/cashflow-vouchers";
-import { GarageCaseVoucherForm } from "@/v2/core/cases-garage";
+import {
+  GarageCaseVoucherForm,
+  GarageVoucherCaseSplitList,
+} from "@/v2/core/cases-garage";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2PendingFilesField } from "@/v2/shared/components/molecules";
 import { V2AttachmentsPanel } from "@/v2/shared/components";
@@ -85,10 +88,38 @@ export function GarageCashflowDrawerEditBody({
             )
           }
           caseSlot={
-            <GarageCashflowCasePicker
-              value={form.picked}
-              onChange={form.pickCase}
+            <GarageVoucherCaseSplitList
+              total={form.draft.amount}
+              items={form.splits.items}
+              onChange={form.splits.setItems}
               disabled={ctl.saving}
+              error={
+                form.splitError
+                  ? ctl.t(
+                      `v2.garageCaseVouchers.split.error.${form.splitError}`,
+                    )
+                  : null
+              }
+              renderCasePicker={(item, index) => (
+                <GarageCashflowCasePicker
+                  compact
+                  value={
+                    item.caseId
+                      ? {
+                          id: item.caseId,
+                          caseCode: item.caseCode ?? item.caseId,
+                          licensePlate: item.licensePlate ?? null,
+                          customerName: null,
+                        }
+                      : null
+                  }
+                  onChange={(option) => form.pickCase(index, option)}
+                  excludeIds={form.splits.items
+                    .map((i) => i.caseId)
+                    .filter((id): id is string => !!id)}
+                  disabled={ctl.saving}
+                />
+              )}
             />
           }
           partnerSlot={

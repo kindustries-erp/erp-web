@@ -325,6 +325,12 @@ try {
       await page.getByTestId("garage-cashflow-create").click();
       const drawer = page.getByTestId("garage-cashflow-drawer");
       await drawer.waitFor();
+      await drawer.getByPlaceholder("Nhập số tiền").click();
+      await page.keyboard.press("Control+A");
+      await page.keyboard.press("Backspace");
+      await page.keyboard.type(String(AMOUNT));
+      // Phiếu DV nằm trong danh sách cấn trừ: thêm dòng (nhận cả số tiền phiếu) rồi chọn.
+      await drawer.getByRole("button", { name: "Thêm phiếu DV" }).click();
       const picker = drawer.getByTestId("garage-cashflow-case-picker");
       await picker.getByRole("combobox").click();
       await page.getByPlaceholder("Tìm kiếm...").last().fill(caseRow.caseCode);
@@ -332,10 +338,6 @@ try {
         .getByRole("option", { name: new RegExp(caseRow.caseCode) })
         .first()
         .click();
-      await drawer.getByPlaceholder("Nhập số tiền").click();
-      await page.keyboard.press("Control+A");
-      await page.keyboard.press("Backspace");
-      await page.keyboard.type(String(AMOUNT));
       await drawer
         .getByPlaceholder("Lý do, chứng từ kèm theo")
         .fill("e2e garage-cashflow-v2");

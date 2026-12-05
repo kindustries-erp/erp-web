@@ -34,7 +34,10 @@ export function useGarageCashflowDrawer({
   const detail = useGarageCashflowDetailQuery(id);
   const allocations = useGarageCashflowAllocationsQuery(id);
   const record = id ? detail.data : undefined;
-  const caseCode = allocations.data?.find((a) => a.caseCode)?.caseCode ?? null;
+  const caseCode =
+    record?.caseSplits?.[0]?.caseCode ??
+    allocations.data?.find((a) => a.caseCode)?.caseCode ??
+    null;
   const form = useGarageCashflowForm(
     record,
     mode === Mode.EDIT,
@@ -97,7 +100,7 @@ export function useGarageCashflowDrawer({
       amount: body.amount,
       transDate: body.transDate,
       licensePlate: body.licensePlate,
-      caseId: body.caseId,
+      caseId: body.caseSplits?.[0]?.caseId ?? body.caseId,
       excludeId: record?.id,
     };
     try {
@@ -146,7 +149,8 @@ export function useGarageCashflowDrawer({
       setPendingFiles((prev) => [...prev, ...files]),
     removePendingFile: (index: number) =>
       setPendingFiles((prev) => prev.filter((_, i) => i !== index)),
-    hasFormErrors: Object.values(form.errors).some(Boolean),
+    hasFormErrors:
+      Object.values(form.errors).some(Boolean) || !!form.splitError,
     save,
     submitError,
     allocations,

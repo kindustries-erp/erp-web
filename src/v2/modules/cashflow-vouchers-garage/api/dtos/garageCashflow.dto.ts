@@ -23,6 +23,27 @@ export interface GarageCashflowRow extends CashflowVoucherRecord {
   status: GarageCashflowStatus | string;
   isAutoExpected: boolean;
   warnings: string[];
+  /** Chỉ có ở `GET :id`: phiếu DV phiếu cấn trừ, mỗi phiếu DV một số tiền (rỗng = phiếu cũ, cấn trọn vào `caseId`). */
+  caseSplits?: GarageCashflowCaseSplit[];
+}
+
+/** Một phiếu DV phiếu cấn trừ (`CashflowVoucherCaseSplitRow` của erp-api). */
+export interface GarageCashflowCaseSplit {
+  id: string;
+  caseId: string;
+  caseCode: string | null;
+  licensePlate: string | null;
+  amount: number;
+  /** Doanh thu phiếu DV (tổng tiền có thuế). */
+  revenue: number | null;
+  receivableBalance: number | null;
+  payableBalance: number | null;
+}
+
+/** Dòng chia gửi lên khi tạo/sửa; tổng ≤ số tiền phiếu, tối đa 20 dòng, không trùng phiếu DV. */
+export interface GarageCashflowCaseSplitInput {
+  caseId: string;
+  amount: number;
 }
 
 export interface GarageCashflowListResultDto {
@@ -94,6 +115,8 @@ export interface GarageCashflowCreatePayload extends CashflowVoucherQrFields {
   voucherCode?: string;
   status?: GarageCashflowStatus;
   caseId?: string;
+  /** Có thì `caseId` của phiếu = phiếu DV đầu; sửa phiếu gửi `[]` để bỏ chia. */
+  caseSplits?: GarageCashflowCaseSplitInput[];
   licensePlate?: string;
   paymentMethod?: string;
   paymentContent?: string;

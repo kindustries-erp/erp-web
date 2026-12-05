@@ -9,12 +9,16 @@ export interface GarageCashflowCasePickerProps {
   value: GarageCashflowCaseOption | null;
   onChange: (value: GarageCashflowCaseOption | null) => void;
   disabled?: boolean;
+  /** Trong dòng chia phiếu DV: bỏ nhãn và ghi chú, nhãn chỉ còn cho trình đọc màn hình. */
+  compact?: boolean;
+  /** Phiếu DV đã chọn ở dòng khác, ẩn khỏi danh sách. */
+  excludeIds?: string[];
 }
 
 /** Ô chọn phiếu dịch vụ (không bắt buộc). Gắn phiếu DV thì phiếu thu chi tự trừ công nợ. */
 export const GarageCashflowCasePicker: React.FC<
   GarageCashflowCasePickerProps
-> = ({ value, onChange, disabled }) => {
+> = ({ value, onChange, disabled, compact, excludeIds }) => {
   const { t } = useV2Translation();
   const { cases, setQuery, loading } = useGarageCashflowCasePicker(value);
   const label = t("v2.cashflowVouchers.fields.case");
@@ -24,18 +28,20 @@ export const GarageCashflowCasePicker: React.FC<
       className="flex flex-col gap-1.5"
       data-testid="garage-cashflow-case-picker"
     >
-      <V2Text variant="label">{label}</V2Text>
+      {!compact && <V2Text variant="label">{label}</V2Text>}
       <V2Combobox
         aria-label={label}
         value={value?.id ?? null}
         fallbackLabel={value?.caseCode}
-        options={cases.map((c) => ({
-          value: c.id,
-          label: c.caseCode,
-          description: [c.licensePlate, c.customerName]
-            .filter(Boolean)
-            .join(" · "),
-        }))}
+        options={cases
+          .filter((c) => c.id === value?.id || !excludeIds?.includes(c.id))
+          .map((c) => ({
+            value: c.id,
+            label: c.caseCode,
+            description: [c.licensePlate, c.customerName]
+              .filter(Boolean)
+              .join(" · "),
+          }))}
         onValueChange={(id) => onChange(cases.find((c) => c.id === id) ?? null)}
         onSearchChange={setQuery}
         loading={loading}
@@ -43,9 +49,11 @@ export const GarageCashflowCasePicker: React.FC<
         disabled={disabled}
         placeholder={t("v2.garageCashflow.drawer.casePlaceholder")}
       />
-      <V2Text variant="caption" color="muted">
-        {t("v2.cashflowVouchers.allocations.noCase")}
-      </V2Text>
+      {!compact && (
+        <V2Text variant="caption" color="muted">
+          {t("v2.cashflowVouchers.allocations.noCase")}
+        </V2Text>
+      )}
     </div>
   );
 };

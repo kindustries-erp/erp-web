@@ -39,6 +39,29 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       success: "Đã tạo phiếu {{code}}",
       failed: "Không tạo được phiếu thu chi",
     },
+    split: {
+      title: "Phiếu dịch vụ cấn trừ",
+      case: "Phiếu dịch vụ",
+      amount: "Số tiền cấn",
+      add: "Thêm phiếu DV",
+      remove: "Bỏ phiếu DV này",
+      splitEvenly: "Chia đều",
+      splitByRevenue: "Theo tỷ trọng doanh thu",
+      revenueDisabled:
+        "Các phiếu DV chưa có doanh thu nên không chia theo tỷ trọng được",
+      revenue: "Doanh thu {{value}}",
+      balance: "Còn nợ {{value}}",
+      overBalance: "Vượt số còn nợ của phiếu DV, phần thừa xử lý như trả dư",
+      allocated: "Đã chia {{allocated}} / {{total}}",
+      overTotal: "Tổng cấn trừ vượt số tiền phiếu",
+      empty: "Chưa gắn phiếu dịch vụ: phiếu không trừ công nợ",
+      error: {
+        OVER_TOTAL: "Tổng cấn trừ vượt số tiền phiếu",
+        MISSING_CASE: "Có dòng chưa chọn phiếu dịch vụ",
+        INVALID_AMOUNT: "Mỗi phiếu dịch vụ cần số tiền lớn hơn 0",
+        DUPLICATE_CASE: "Một phiếu dịch vụ bị chọn hai lần",
+      },
+    },
     form: {
       section: {
         case: "Phiếu dịch vụ",
@@ -115,6 +138,30 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       cancel: "Cancel",
       success: "Voucher {{code}} created",
       failed: "Could not create the cash voucher",
+    },
+    split: {
+      title: "Service cases to settle",
+      case: "Service case",
+      amount: "Amount settled",
+      add: "Add a case",
+      remove: "Remove this case",
+      splitEvenly: "Split evenly",
+      splitByRevenue: "By revenue share",
+      revenueDisabled:
+        "These cases have no revenue yet, so they cannot be split by revenue",
+      revenue: "Revenue {{value}}",
+      balance: "Owed {{value}}",
+      overBalance:
+        "More than this case still owes; the excess is treated as an overpayment",
+      allocated: "Allocated {{allocated}} / {{total}}",
+      overTotal: "The settled total is more than the voucher amount",
+      empty: "No service case: this voucher does not settle any debt",
+      error: {
+        OVER_TOTAL: "The settled total is more than the voucher amount",
+        MISSING_CASE: "A row has no service case selected",
+        INVALID_AMOUNT: "Each service case needs an amount greater than 0",
+        DUPLICATE_CASE: "The same service case is selected twice",
+      },
     },
     form: {
       section: {

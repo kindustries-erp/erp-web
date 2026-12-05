@@ -98,7 +98,7 @@ describe("GarageCashflowDrawer", () => {
   it("tạo phiếu: thiếu số tiền thì không gọi API", async () => {
     renderDrawer(GarageCashflowDrawerMode.CREATE);
     expect(
-      screen.getByTestId("garage-cashflow-case-picker"),
+      screen.getByTestId("garage-voucher-case-split-list"),
     ).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Lưu phiếu" }));
     expect(api.create).not.toHaveBeenCalled();
