@@ -4,7 +4,6 @@ import type {
   CashflowVoucherQrFields,
 } from "@/v2/core/cashflow-vouchers";
 import {
-  createGarageVoucherDraft,
   garageVoucherDraftFromRecord,
   hasGarageVoucherErrors,
   toGarageVoucherPayload,
@@ -20,10 +19,12 @@ import type {
   GarageCashflowRow,
   GarageCashflowUpdatePayload,
 } from "../../api";
+import {
+  createGarageCashflowDraft,
+  presetCaseSplit,
+} from "./GarageCashflowDrawer.createDraft";
 import type { GarageCashflowDrawerPreset } from "./GarageCashflowDrawer.type";
 import { useGarageCashflowCaseSplits } from "./GarageCashflowDrawer.splits.hook";
-
-const EMPTY_CONTEXT: GarageCaseVoucherContext = { caseCode: "" };
 
 /** 6 field chuyển khoản của phiếu đang sửa (phiếu mới: rỗng). */
 export const pickVoucherQr = (
@@ -57,28 +58,15 @@ export function useGarageCashflowForm(
   initialExpected = false,
   preset?: GarageCashflowDrawerPreset,
 ) {
-  const initial = React.useCallback(() => {
-    if (editing && record) return garageVoucherDraftFromRecord(record);
-    const base = createGarageVoucherDraft(EMPTY_CONTEXT, initialType);
-    const presetCase = preset?.case;
-    return {
-      ...base,
-      // Mở từ công nợ: biển số và đối tượng (phiếu thu) lấy từ xe và phiếu DV đã chọn.
-      amount: preset?.amount ?? base.amount,
-      licensePlate: preset?.licensePlate ?? presetCase?.licensePlate ?? "",
-      partnerName:
-        initialType === "RECEIPT" ? (presetCase?.customerName ?? "") : "",
-      expected: initialExpected,
-    };
-  }, [editing, initialExpected, initialType, preset, record]);
-  // Phiếu DV chọn sẵn: một giá trị ổn định theo `preset`, không đổi theo số tiền đang gõ.
-  const presetSplit = React.useMemo(
+  const initial = React.useCallback(
     () =>
-      preset?.case
-        ? { option: preset.case, amount: preset.amount ?? null }
-        : null,
-    [preset],
+      editing && record
+        ? garageVoucherDraftFromRecord(record)
+        : createGarageCashflowDraft(initialType, initialExpected, preset),
+    [editing, initialExpected, initialType, preset, record],
   );
+  // Phiếu DV chọn sẵn: một giá trị ổn định theo `preset`, không đổi theo số tiền đang gõ.
+  const presetSplit = React.useMemo(() => presetCaseSplit(preset), [preset]);
   const [draft, setDraft] = React.useState<GarageCaseVoucherDraft>(initial);
   const splits = useGarageCashflowCaseSplits(
     record,

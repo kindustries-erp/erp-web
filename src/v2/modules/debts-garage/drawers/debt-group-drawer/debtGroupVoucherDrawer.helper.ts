@@ -44,7 +44,8 @@ export function voucherDrawerStateFromCase(
         caseCode: row.caseCode,
         licensePlate: plate,
         customerName: row.customerName || null,
-        receivableBalance: row.balanceAmount,
+        // Chỉ phiếu thu có số dư phải thu; phiếu chi để trống (khớp `pick()` của drawer).
+        receivableBalance: type === "RECEIPT" ? row.balanceAmount : null,
       },
       amount: outstanding,
     },

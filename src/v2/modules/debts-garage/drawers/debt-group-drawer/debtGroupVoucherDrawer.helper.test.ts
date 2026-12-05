@@ -95,3 +95,21 @@ describe("voucherDrawerStateFromGroup", () => {
     ).toBeUndefined();
   });
 });
+
+describe("voucherDrawerStateFromCase số dư", () => {
+  it("phiếu chi không gán số dư phải thu cho phiếu DV chọn sẵn", () => {
+    const state = voucherDrawerStateFromCase(
+      "PAYMENT",
+      caseRow({ balanceAmount: 2_000_000 }),
+    );
+    expect(state?.preset?.case?.receivableBalance).toBeNull();
+  });
+
+  it("phiếu thu giữ số dư phải thu của phiếu DV", () => {
+    const state = voucherDrawerStateFromCase(
+      "RECEIPT",
+      caseRow({ balanceAmount: 2_000_000 }),
+    );
+    expect(state?.preset?.case?.receivableBalance).toBe(2_000_000);
+  });
+});
