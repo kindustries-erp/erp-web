@@ -661,6 +661,7 @@ export const v2Vi = {
     },
     statusBar: {
       openTabsTooltip: "Quản lý danh sách tab đang mở",
+      shortcutLabel: "Phím tắt",
       tabsUnit: "tabs",
       tabsPopoverTitle: "Tab đang mở",
       tabsPopoverPin: "Ghim tab",

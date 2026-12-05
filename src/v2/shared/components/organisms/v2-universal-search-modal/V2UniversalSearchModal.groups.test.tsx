@@ -66,6 +66,26 @@ describe("V2UniversalSearchModal nhóm tab đang mở", () => {
     expect(screen.getByText("Đang mở")).toBeInTheDocument();
   });
 
+  it("gắn icon Eye cho tab đang xem và Layers cho tab đang mở", () => {
+    render(
+      <V2UniversalSearchModal
+        open={true}
+        onClose={vi.fn()}
+        onSelect={vi.fn()}
+        items={groupedItems}
+      />,
+    );
+
+    const statuses = screen.getAllByTestId("search-open-tab-status");
+    expect(statuses).toHaveLength(2);
+    expect(statuses[0].querySelector("svg")).not.toBeNull();
+    expect(statuses[0]).toHaveTextContent("Đang xem");
+    expect(statuses[0].className).toContain("text-primary");
+    expect(statuses[1].querySelector("svg")).not.toBeNull();
+    expect(statuses[1]).toHaveTextContent("Đang mở");
+    expect(statuses[1].className).toContain("text-muted-fg");
+  });
+
   it("Enter chọn tab đầu danh sách và trả về section open-tab", () => {
     const onSelect = vi.fn();
     render(

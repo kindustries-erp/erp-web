@@ -661,6 +661,7 @@ export const v2En: V2Dictionary = {
     },
     statusBar: {
       openTabsTooltip: "Manage open tabs",
+      shortcutLabel: "Shortcut",
       tabsUnit: "tabs",
       tabsPopoverTitle: "Open tabs",
       tabsPopoverPin: "Pin tab",

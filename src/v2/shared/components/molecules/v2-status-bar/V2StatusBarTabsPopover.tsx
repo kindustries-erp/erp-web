@@ -13,6 +13,12 @@ import {
   Layers,
 } from "@/v2/shared/components/atoms/v2-icon";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
+import { V2Kbd } from "@/v2/shared/components/atoms/v2-kbd";
+import {
+  V2_TAB_SHORTCUTS,
+  formatV2ShortcutLabel,
+  isV2MacPlatform,
+} from "@/v2/shared/constants";
 import { V2Popover } from "@/v2/shared/components/molecules/v2-popover";
 import type { V2TabEntry } from "../v2-tab-bar";
 import { V2StatusBarTabsPopoverItem } from "./V2StatusBarTabsPopoverItem";
@@ -27,6 +33,9 @@ export interface V2StatusBarTabsPopoverProps {
   onTabClose?: (tabId: string) => void;
   onTabPinToggle?: (tabId: string) => void;
   onTabOpenExternal?: (tabId: string) => void;
+  /** Mở/đóng popover từ bên ngoài (phím tắt). Không truyền thì popover tự quản lý trạng thái. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 /** Popover danh sách tab đang mở ở Footer Status Bar, kèm nút ẩn/hiện Tab Bar, ghim, mở liên kết mới và đóng tab. */
@@ -40,13 +49,28 @@ export const V2StatusBarTabsPopover: React.FC<V2StatusBarTabsPopoverProps> = ({
   onTabClose,
   onTabPinToggle,
   onTabOpenExternal,
+  open: controlledOpen,
+  onOpenChange,
 }) => {
   const { t } = useV2Translation();
-  const [open, setOpen] = React.useState(false);
+  const [internalOpen, setInternalOpen] = React.useState(false);
+  const isControlled = controlledOpen !== undefined;
+  const open = isControlled ? controlledOpen : internalOpen;
+  const setOpen = React.useCallback(
+    (next: boolean) => {
+      if (!isControlled) setInternalOpen(next);
+      onOpenChange?.(next);
+    },
+    [isControlled, onOpenChange],
+  );
 
   const toggleTabBarLabel = showTabBar
     ? t("v2.statusBar.tabsPopoverHideTabBar", "Ẩn thanh tab")
     : t("v2.statusBar.tabsPopoverShowTabBar", "Hiện thanh tab");
+  const toggleShortcutKeys = formatV2ShortcutLabel(
+    V2_TAB_SHORTCUTS.toggleTabBar,
+    isV2MacPlatform(),
+  );
 
   const content = (
     <div
@@ -97,6 +121,7 @@ export const V2StatusBarTabsPopover: React.FC<V2StatusBarTabsPopoverProps> = ({
             >
               {toggleTabBarLabel}
             </V2Text>
+            <V2Kbd keys={toggleShortcutKeys} aria-hidden="true" />
           </V2Button>
         )}
       </div>

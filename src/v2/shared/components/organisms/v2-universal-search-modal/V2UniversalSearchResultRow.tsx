@@ -2,7 +2,7 @@ import React from "react";
 import { cn } from "@/v2/shared/utils/cn";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2Text } from "@/v2/shared/components/atoms";
-import { V2Icon, Pin } from "@/v2/shared/components/atoms/v2-icon";
+import { V2Icon, Eye, Layers, Pin } from "@/v2/shared/components/atoms/v2-icon";
 import type { V2SearchItem } from "./V2UniversalSearchModal.type";
 
 export interface V2UniversalSearchResultRowProps {
@@ -86,16 +86,26 @@ export const V2UniversalSearchResultRow: React.FC<
       )}
 
       {statusLabel && (
-        <V2Text
-          as="span"
-          variant="caption"
+        <span
+          data-testid="search-open-tab-status"
           className={cn(
-            "text-[10px] uppercase tracking-wider font-semibold flex-shrink-0",
+            "inline-flex items-center gap-1 flex-shrink-0",
             item.isActive ? "text-primary" : "text-muted-fg",
           )}
         >
-          {statusLabel}
-        </V2Text>
+          <V2Icon
+            icon={item.isActive ? Eye : Layers}
+            size={12}
+            aria-hidden="true"
+          />
+          <V2Text
+            as="span"
+            variant="caption"
+            className="text-[10px] uppercase tracking-wider font-semibold"
+          >
+            {statusLabel}
+          </V2Text>
+        </span>
       )}
 
       {!isOpenTab && item.category && (
