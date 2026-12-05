@@ -6,6 +6,8 @@ export enum GarageCashflowDrawerMode {
 
 export enum GarageCashflowDrawerTab {
   DETAIL = "detail",
+  /** Chuyển khoản & QR: có ở cả xem lẫn tạo/sửa. */
+  TRANSFER = "transfer",
   ALLOCATIONS = "allocations",
 }
 

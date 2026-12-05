@@ -69,3 +69,7 @@ export const PreviewWorkspace: Story = {
     ),
   ],
 };
+/** Owner giới hạn 3 tệp (phiếu thu chi garage): còn chỗ thì hiện ô tải lên kèm gợi ý. */
+export const MaxThreeFiles: Story = { args: { maxFiles: 3 } };
+/** Đủ số tệp: ẩn ô tải lên. */
+export const MaxFilesReached: Story = { args: { maxFiles: 1 } };

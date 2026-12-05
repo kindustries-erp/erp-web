@@ -38,6 +38,8 @@ export function V2AttachmentsPanel(props: V2AttachmentsPanelProps) {
       policy={s.policy}
       uploading={s.uploading}
       onFilesSelected={s.onFilesSelected}
+      maxFiles={props.maxFiles}
+      currentCount={s.items.length}
     />
   ) : null;
 

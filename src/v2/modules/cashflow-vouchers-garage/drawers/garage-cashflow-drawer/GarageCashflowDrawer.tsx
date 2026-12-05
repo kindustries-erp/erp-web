@@ -13,6 +13,7 @@ import {
 import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
 import "../../garageCashflow.locale";
 import { GarageCashflowDrawerBody } from "./GarageCashflowDrawer.body";
+import { GarageCashflowTabLabel } from "./GarageCashflowDrawer.edit";
 import { useGarageCashflowDrawer } from "./GarageCashflowDrawer.hook";
 import {
   GarageCashflowDrawerMode as Mode,
@@ -20,7 +21,7 @@ import {
   type GarageCashflowDrawerProps,
 } from "./GarageCashflowDrawer.type";
 
-/** Drawer phiếu thu chi garage: xem (Chi tiết / Trừ công nợ), tạo, sửa. */
+/** Drawer phiếu thu chi garage: xem (Chi tiết / Chuyển khoản & QR / Trừ công nợ), tạo, sửa (Thông tin / Chuyển khoản & QR). */
 export const GarageCashflowDrawer: React.FC<GarageCashflowDrawerProps> = (
   props,
 ) => {
@@ -56,12 +57,25 @@ export const GarageCashflowDrawer: React.FC<GarageCashflowDrawerProps> = (
           onClick: () => void ctl.save(),
         },
       ];
+  const transferTab = { key: Tab.TRANSFER, label: k("tabTransfer") };
   const tabs = viewing
     ? [
         { key: Tab.DETAIL, label: k("tabDetail") },
+        transferTab,
         { key: Tab.ALLOCATIONS, label: k("tabAllocations") },
       ]
-    : undefined;
+    : [
+        {
+          key: Tab.DETAIL,
+          label: (
+            <GarageCashflowTabLabel
+              label={k("tabInfo")}
+              hasError={ctl.hasFormErrors}
+            />
+          ),
+        },
+        transferTab,
+      ];
 
   const body = <GarageCashflowDrawerBody ctl={ctl} />;
 

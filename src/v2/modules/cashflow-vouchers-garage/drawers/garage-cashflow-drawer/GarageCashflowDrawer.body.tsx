@@ -3,74 +3,26 @@ import {
   CashflowAllocationList,
   CashflowVoucherInfo,
 } from "@/v2/core/cashflow-vouchers";
-import {
-  GarageCaseVoucherForm,
-  GarageCaseVoucherWarningBadge,
-} from "@/v2/core/cases-garage";
-import { DrawerSection } from "@/v2/shared/components/molecules/v2-drawer-section";
-import { GarageCashflowPartnerField } from "../../components/garage-cashflow-partner-field";
+import { GarageCaseVoucherWarningBadge } from "@/v2/core/cases-garage";
+import { DrawerSection } from "@/v2/shared/components/molecules";
+import { V2AttachmentsPanel } from "@/v2/shared/components";
+import { GARAGE_CASHFLOW_MAX_FILES, garageCashflowFilesApi } from "../../api";
 import { GarageCashflowPaymentQr } from "../../components/garage-cashflow-payment-qr";
-import { GarageCashflowCasePicker } from "../garage-cashflow-case-picker";
+import { GarageCashflowDrawerEditBody } from "./GarageCashflowDrawer.edit";
 import type { GarageCashflowDrawerController } from "./GarageCashflowDrawer.hook";
 import {
   GarageCashflowDrawerMode as Mode,
   GarageCashflowDrawerTab as Tab,
 } from "./GarageCashflowDrawer.type";
 
-/** Thân drawer phiếu: form tạo/sửa (có nhóm Chuyển khoản & QR), hoặc Chi tiết / Trừ công nợ khi xem. */
+/** Thân drawer phiếu: tạo/sửa (Thông tin / Chuyển khoản & QR), hoặc khi xem: Chi tiết / Chuyển khoản & QR / Trừ công nợ. */
 export function GarageCashflowDrawerBody({
   ctl,
 }: {
   ctl: GarageCashflowDrawerController;
 }) {
-  const { t, mode, record, form } = ctl;
-  const viewing = mode === Mode.VIEW;
-  const transferContent = buildCashflowTransferContent({
-    note: viewing ? record?.note : form.draft.note,
-    voucherCode: record?.voucherCode,
-    licensePlate: viewing ? record?.licensePlate : form.draft.licensePlate,
-  });
-
-  if (!viewing)
-    return (
-      <GarageCaseVoucherForm
-        context={form.context}
-        draft={form.draft}
-        onChange={form.setDraft}
-        errors={form.errors}
-        submitError={ctl.submitError}
-        disabled={ctl.saving}
-        lockType={mode === Mode.EDIT}
-        allowExpected={mode === Mode.CREATE}
-        showLicensePlate
-        caseSlot={
-          <GarageCashflowCasePicker
-            value={form.picked}
-            onChange={form.pickCase}
-            disabled={ctl.saving}
-          />
-        }
-        partnerSlot={
-          <GarageCashflowPartnerField
-            draft={form.draft}
-            onDraftChange={form.setDraft}
-            onQrChange={(patch) => form.setQr((q) => ({ ...q, ...patch }))}
-            errors={form.errors}
-            disabled={ctl.saving}
-          />
-        }
-        paymentSlot={
-          <GarageCashflowPaymentQr
-            voucherType={form.draft.voucherType}
-            amount={form.draft.amount}
-            value={form.qr}
-            onChange={ctl.saving ? undefined : form.changeQr}
-            isNew={mode === Mode.CREATE}
-            defaultContent={transferContent}
-          />
-        }
-      />
-    );
+  const { mode, record } = ctl;
+  if (mode !== Mode.VIEW) return <GarageCashflowDrawerEditBody ctl={ctl} />;
   if (!record) return null;
   if (ctl.tab === Tab.ALLOCATIONS)
     return (
@@ -81,6 +33,19 @@ export function GarageCashflowDrawerBody({
         hasCase={!!record.caseId}
       />
     );
+  if (ctl.tab === Tab.TRANSFER)
+    return (
+      <GarageCashflowPaymentQr
+        voucherType={record.voucherType}
+        amount={record.amount}
+        value={record}
+        defaultContent={buildCashflowTransferContent({
+          note: record.note,
+          voucherCode: record.voucherCode,
+          licensePlate: record.licensePlate,
+        })}
+      />
+    );
   return (
     <>
       <CashflowVoucherInfo
@@ -88,15 +53,10 @@ export function GarageCashflowDrawerBody({
         caseCode={ctl.caseCode}
         warningSlot={<GarageCaseVoucherWarningBadge codes={record.warnings} />}
       />
-      <DrawerSection
-        title={t("v2.garageCashflow.drawer.transferSection")}
-        collapsible
-      >
-        <GarageCashflowPaymentQr
-          voucherType={record.voucherType}
-          amount={record.amount}
-          value={record}
-          defaultContent={transferContent}
+      <DrawerSection title={ctl.t("v2.garageCashflow.drawer.attachments")}>
+        <V2AttachmentsPanel
+          api={garageCashflowFilesApi(record.id)}
+          maxFiles={GARAGE_CASHFLOW_MAX_FILES}
         />
       </DrawerSection>
     </>

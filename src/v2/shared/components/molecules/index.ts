@@ -51,6 +51,7 @@ export * from "./v2-multi-select";
 export * from "./v2-date-picker";
 export * from "./v2-empty-state";
 export * from "./v2-file-upload";
+export * from "./v2-pending-files-field";
 export * from "./v2-panel";
 export * from "./v2-chart-frame";
 export * from "./v2-env-stamp";

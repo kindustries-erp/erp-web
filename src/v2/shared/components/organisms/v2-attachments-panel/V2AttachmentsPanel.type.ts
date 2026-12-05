@@ -18,5 +18,7 @@ export interface V2AttachmentsPanelProps {
   drawerZIndex?: number;
   /** Kiểu hiển thị: COMPACT (mặc định) hoặc PREVIEW (xem trước nội tuyến) */
   variant?: V2AttachmentsVariant;
+  /** Tổng số tệp tối đa của owner (vd. phiếu thu chi: 3). Đủ thì ẩn ô tải lên. */
+  maxFiles?: number;
   className?: string;
 }

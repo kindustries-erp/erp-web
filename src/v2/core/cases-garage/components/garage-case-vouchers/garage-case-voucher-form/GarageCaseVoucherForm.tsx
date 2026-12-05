@@ -17,6 +17,13 @@ import {
   GarageVoucherSection as Section,
   groupGarageVoucherFields,
 } from "./GarageCaseVoucherForm.fields";
+import {
+  garageVoucherFullClass,
+  garageVoucherGridClass,
+  garageVoucherHalfClass,
+  layoutGarageVoucherFields,
+  type GarageVoucherColumns,
+} from "./GarageCaseVoucherForm.layout";
 
 export interface GarageCaseVoucherFormProps {
   context: GarageCaseVoucherContext;
@@ -30,19 +37,22 @@ export interface GarageCaseVoucherFormProps {
   lockType?: boolean;
   /** Lập phiếu ngoài phiếu dịch vụ: hiện ô biển số. */
   showLicensePlate?: boolean;
-  /** Ô chọn phiếu dịch vụ do module gắn vào (cần gọi API), hiện đầu form. */
+  /** Ô chọn phiếu dịch vụ do module gắn vào (cần gọi API), hiện đầu nhóm "Đối tượng và xe". */
   caseSlot?: React.ReactNode;
   /** Ô đối tượng có gợi ý danh bạ (module gắn vào); thay ô nhập tên mặc định. */
   partnerSlot?: React.ReactNode;
-  /** Nhóm Chuyển khoản & QR (module gắn vào); không truyền thì không hiện nhóm. */
-  paymentSlot?: React.ReactNode;
+  /** Nhóm Đính kèm (module gắn vào); không truyền thì không hiện nhóm. */
+  attachmentSlot?: React.ReactNode;
+  /** Số cột lưới: 2 (mặc định, modal) hoặc 4 (drawer). */
+  columns?: GarageVoucherColumns;
   /** Cho tạo phiếu dự thu/dự chi (công tắc "Phiếu dự kiến"). */
   allowExpected?: boolean;
 }
 
 /**
  * Form phiếu thu chi garage V2: tạo trong phiếu dịch vụ (điền sẵn), hoặc tạo/sửa ngoài phiếu DV.
- * Chia nhóm: Phiếu dịch vụ, Thông tin phiếu, Đối tượng, Thanh toán, Chuyển khoản & QR, Ghi chú.
+ * Chia nhóm: Thông tin phiếu (kèm hình thức), Đối tượng và xe (kèm phiếu DV), Đính kèm, Ghi chú.
+ * Chuyển khoản & QR do module đặt ở chỗ khác (drawer: tab riêng).
  */
 export function GarageCaseVoucherForm({
   context,
@@ -55,8 +65,9 @@ export function GarageCaseVoucherForm({
   showLicensePlate,
   caseSlot,
   partnerSlot,
-  paymentSlot,
+  attachmentSlot,
   allowExpected,
+  columns = 2,
 }: GarageCaseVoucherFormProps) {
   const { t } = useV2Translation();
   const tr = (key: string) => t(`v2.garageCaseVouchers.form.${key}`);
@@ -70,7 +81,10 @@ export function GarageCaseVoucherForm({
     hidePartnerName: !!partnerSlot,
     allowExpected,
   });
-  const groups = groupGarageVoucherFields(fields);
+  const groups = groupGarageVoucherFields(
+    layoutGarageVoucherFields(fields, columns),
+  );
+  const gridClass = garageVoucherGridClass(columns);
 
   const handleChange = (name: keyof GarageCaseVoucherDraft, value: unknown) => {
     if (disabled) return;
@@ -88,11 +102,13 @@ export function GarageCaseVoucherForm({
     onChange({ ...draft, [name]: value });
   };
 
-  const grid = (section: Section) => (
+  // `contents`: ô của nhóm nằm thẳng trong lưới cha, chung hàng với slot.
+  const grid = (section: Section, inline = false) => (
     <V2FormGrid<GarageCaseVoucherDraft>
       fields={groups[section]}
       values={draft}
       onChange={handleChange}
+      gridClassName={inline ? "contents" : gridClass}
     />
   );
   const section = (key: string, children: React.ReactNode) => (
@@ -103,17 +119,25 @@ export function GarageCaseVoucherForm({
 
   return (
     <>
-      {caseSlot && section("case", caseSlot)}
       {section(Section.INFO, grid(Section.INFO))}
       {section(
         Section.PARTNER,
-        <>
-          {partnerSlot}
-          {grid(Section.PARTNER)}
-        </>,
+        <div className={gridClass}>
+          {caseSlot && (
+            <div
+              data-testid="garage-voucher-case"
+              className={garageVoucherFullClass(columns)}
+            >
+              {caseSlot}
+            </div>
+          )}
+          {partnerSlot && (
+            <div className={garageVoucherHalfClass(columns)}>{partnerSlot}</div>
+          )}
+          {grid(Section.PARTNER, true)}
+        </div>,
       )}
-      {section(Section.PAYMENT, grid(Section.PAYMENT))}
-      {paymentSlot && section("transfer", paymentSlot)}
+      {attachmentSlot && section("attachments", attachmentSlot)}
       {section(
         Section.NOTE,
         <>

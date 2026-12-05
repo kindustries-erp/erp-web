@@ -39,11 +39,13 @@ export const garageCashflowEn: typeof garageCashflowVi = {
     back: "Go back",
   },
   drawer: {
-    transferSection: "Bank transfer & QR",
     viewTitle: "Voucher {{code}}",
     createTitle: "New voucher",
     editTitle: "Edit voucher {{code}}",
     tabDetail: "Details",
+    tabInfo: "Information",
+    tabTransfer: "Bank transfer & QR",
+    attachments: "Attachments",
     tabAllocations: "Debt settlement",
     save: "Save",
     close: "Close",
@@ -56,6 +58,8 @@ export const garageCashflowEn: typeof garageCashflowVi = {
   toast: {
     listError: "Could not load vouchers",
     created: "Voucher {{code}} created",
+    uploadFailed:
+      "Voucher {{code}} created but the attachments were not uploaded. Open it to try again.",
     updated: "Voucher {{code}} saved",
     approved: "Voucher {{code}} approved",
     paid: "Voucher {{code}} marked as received/paid",

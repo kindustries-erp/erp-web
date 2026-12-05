@@ -2,6 +2,7 @@ export * from "./garageCashflowApi";
 export * from "./garageCashflowExportApi";
 export * from "./garageCashflowCaseLookupApi";
 export * from "./garageCashflowAccountsApi";
+export * from "./garageCashflowFilesApi";
 export * from "./queries/useGarageCashflowCompanyAccountsQuery";
 export * from "./queries/useGarageCashflowPartnerSuggestions";
 export * from "./queries/garageCashflowKeys";

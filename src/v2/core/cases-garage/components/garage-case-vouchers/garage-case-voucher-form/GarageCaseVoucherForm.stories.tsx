@@ -51,3 +51,16 @@ export const Saving: Story = { args: { disabled: true } };
 export const Mobile: Story = {
   parameters: { viewport: { defaultViewport: "mobile1" } },
 };
+/** Drawer thu chi: lưới 4 cột, phiếu DV trong nhóm Đối tượng và xe, có nhóm Đính kèm. */
+export const DrawerFourColumns: Story = {
+  args: {
+    columns: 4,
+    allowExpected: true,
+    showLicensePlate: true,
+    caseSlot: <div className="rounded border p-2 text-xs">Ô chọn phiếu DV</div>,
+    attachmentSlot: (
+      <div className="rounded border p-2 text-xs">Tệp đính kèm</div>
+    ),
+  },
+  parameters: { layout: "fullscreen" },
+};

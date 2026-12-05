@@ -7,6 +7,9 @@
 // H. Menu có nhãn nhóm; Tạo phiếu dự chi → EXPECTED; gợi ý đối tượng không bị che; xác nhận khi đóng.
 // G. Nút chia đôi → Tạo phiếu chi: drawer chia nhóm, gõ đối tượng hiện gợi ý danh bạ, chọn thì tự điền
 //    tài khoản nhận + QR; lưu → API trả qr*, phiếu V1 cùng id có QR, danh bạ tăng lượt dùng; bản in có QR.
+// G1/H5: drawer 4 nhóm (Thông tin, Đối tượng và xe có Phiếu DV, Đính kèm, Ghi chú), công tắc một nhãn,
+//    Số tiền/Ngày/Nội dung cùng hàng ở 1600px. H5b: tài khoản nhận nằm ở tab "Chuyển khoản & QR".
+// H6: tạo phiếu kèm 2 tệp → sửa thêm 1 → đủ 3 thì ẩn ô tải; API nhận tệp thứ 4 → 400.
 // CÓ GHI DB: chỉ chạy trên DB dev/test. Phiếu thử còn sót được hủy (soft) ở `finally`.
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin).
 // Chạy: bun run e2e:garage-cashflow-v2
@@ -70,6 +73,28 @@ const api = async (method, path, body) => {
   const json = text ? JSON.parse(text) : null;
   return { status: res.status, data: json?.data ?? json };
 };
+/** Tệp PDF nhỏ tạo trong lúc chạy. */
+const pdf = (name) => ({
+  name,
+  mimeType: "application/pdf",
+  buffer: Buffer.from("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"),
+});
+const uploadApi = async (id, file) => {
+  const form = new FormData();
+  form.append(
+    "files",
+    new Blob([file.buffer], { type: file.mimeType }),
+    file.name,
+  );
+  const res = await fetch(`${API}${BASE}/${id}/attachments`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+  });
+  return res.status;
+};
+const listFiles = async (id) =>
+  ((await api("GET", `${BASE}/${id}/attachments`)).data?.items ?? []).length;
 const poll = async (fn, ok, ms = 15000) => {
   const end = Date.now() + ms;
   let value = await fn();
@@ -563,17 +588,52 @@ try {
           "partner",
           "payment",
           "transfer",
+          "attachments",
           "note",
         ])
           if (await drawer.getByTestId(`garage-voucher-section-${key}`).count())
             sections.push(key);
+        const caseInPartner = await drawer
+          .getByTestId("garage-voucher-section-partner")
+          .getByTestId("garage-voucher-case")
+          .count();
+        const qrOnInfo = await drawer
+          .getByTestId("garage-cashflow-tab-info")
+          .getByPlaceholder("Nhập số tài khoản")
+          .count();
         const checked = await drawer
           .getByRole("radio", { name: "Chi", exact: true })
           .getAttribute("aria-checked");
         check(
           "G1 nút chia đôi → Tạo phiếu chi, drawer chia nhóm",
-          checked === "true" && sections.length === 6,
-          `chi=${checked} nhóm=${sections.join(",")}`,
+          checked === "true" &&
+            sections.join(",") === "info,partner,attachments,note" &&
+            caseInPartner === 1 &&
+            qrOnInfo === 0,
+          `chi=${checked} nhóm=${sections.join(",")} phiếuDV trong đối tượng=${caseInPartner} QR ở tab chính=${qrOnInfo}`,
+        );
+        // H5: công tắc chỉ một nhãn; Số tiền, Ngày, Nội dung cùng hàng.
+        const switchLabels = await drawer
+          .getByText("Phiếu dự kiến (chưa phát sinh tiền)", { exact: true })
+          .count();
+        const tops = [];
+        for (const label of ["Số tiền (VNĐ)", "Ngày thu chi", "Nội dung"]) {
+          // Nhãn bắt buộc có thêm dấu * nên so theo đầu chuỗi.
+          const esc = label.replace(/[()]/g, "\\$&");
+          const box = await drawer
+            .getByTestId("garage-cashflow-tab-info")
+            .locator("label")
+            .filter({ hasText: new RegExp(`^${esc}\\s*\\*?$`) })
+            .first()
+            .boundingBox({ timeout: 5000 });
+          tops.push(Math.round(box?.y ?? -1));
+        }
+        await shot(page, "H5-layout");
+        check(
+          "H5 công tắc một nhãn; Số tiền/Ngày/Nội dung cùng hàng ở 1600px",
+          switchLabels === 1 &&
+            tops.every((y) => y >= 0 && Math.abs(y - tops[0]) <= 4),
+          `nhãn công tắc=${switchLabels} y=${tops.join("/")}`,
         );
       },
     );
@@ -610,6 +670,8 @@ try {
         check("H3 danh sách gợi ý đối tượng không bị che", onTop);
         await option.click();
         const name = await box.inputValue();
+        // H5b: tài khoản nhận nằm ở tab riêng; điền từ tab Thông tin vẫn giữ khi đổi tab.
+        await page.getByRole("tab", { name: "Chuyển khoản & QR" }).click();
         const account = drawer.getByPlaceholder("Nhập số tài khoản");
         await poll(
           () => account.inputValue(),
@@ -618,6 +680,16 @@ try {
         );
         const accountValue = await account.inputValue();
         await shot(page, "G2-partner-picked");
+        await page.getByRole("tab", { name: "Thông tin" }).click();
+        const kept = await drawer
+          .getByTestId("cashflow-partner-autocomplete")
+          .getByRole("combobox")
+          .inputValue();
+        check(
+          "H5b tài khoản nhận ở tab Chuyển khoản & QR, đổi tab không mất dữ liệu",
+          accountValue === partner.accountNumber && kept === partner.name,
+          `tk=${accountValue} đối tượng sau khi đổi tab=${kept}`,
+        );
         check(
           "G2 gõ đối tượng → gợi ý, chọn thì điền tài khoản nhận",
           name === partner.name && accountValue === partner.accountNumber,
@@ -761,6 +833,67 @@ try {
       );
     },
   );
+
+  await step("H6 đính kèm tối đa 3 tệp", page, async () => {
+    await pickHeaderMenu(page, "Tạo phiếu chi");
+    const drawer = page.getByTestId("garage-cashflow-drawer");
+    await drawer.waitFor();
+    await drawer
+      .getByTestId("garage-cashflow-tab-info")
+      .locator('input[type="file"]')
+      .setInputFiles([pdf("e2e-1.pdf"), pdf("e2e-2.pdf")]);
+    await drawer.getByText("e2e-2.pdf").first().waitFor();
+    await fillAmount(page, AMOUNT);
+    await drawer
+      .getByPlaceholder("Lý do, chứng từ kèm theo")
+      .fill("e2e garage-cashflow-v2 đính kèm");
+    await drawer.getByText("Chọn nội dung", { exact: true }).first().click();
+    await page.getByText("13. Khác", { exact: true }).last().click();
+    const [res, saved] = await saveDrawer(page);
+    if (saved?.id) created.push(saved.id);
+    await drawer.waitFor({ state: "detached" });
+    const afterCreate = await poll(
+      () => listFiles(saved.id),
+      (n) => n === 2,
+      10000,
+    );
+    // Sửa phiếu: thêm tệp thứ 3 qua panel → đủ thì ẩn ô tải.
+    await openRowMenu(page, saved.voucherCode);
+    await page.getByRole("menuitem", { name: "Chỉnh sửa" }).click();
+    await drawer.waitFor();
+    await drawer.getByText("e2e-2.pdf").first().waitFor();
+    const uploaded = page.waitForResponse(
+      (r) =>
+        r.request().method() === "POST" &&
+        r.url().includes(`${BASE}/${saved.id}/attachments`),
+    );
+    await drawer
+      .locator('input[type="file"]')
+      .first()
+      .setInputFiles([pdf("e2e-3.pdf")]);
+    const third = await uploaded;
+    await drawer.getByTestId("v2-attachments-full").waitFor();
+    const inputs = await drawer.locator('input[type="file"]').count();
+    await shot(page, "H6-attachments-full");
+    const fourth = await uploadApi(saved.id, pdf("e2e-4.pdf"));
+    const total = await listFiles(saved.id);
+    await footerClose(page).click();
+    await page
+      .getByText("Đóng không lưu", { exact: true })
+      .click({ timeout: 2000 })
+      .catch(() => {});
+    await drawer.waitFor({ state: "detached", timeout: 5000 });
+    check(
+      "H6 đính kèm tối đa 3 tệp",
+      res.ok() &&
+        afterCreate === 2 &&
+        third.ok() &&
+        inputs === 0 &&
+        fourth === 400 &&
+        total === 3,
+      `${saved?.voucherCode} tạo=${afterCreate} tệp3=${third.status()} ô tải=${inputs} tệp4=${fourth} tổng=${total}`,
+    );
+  });
 
   await step("H4 xác nhận khi đóng drawer", page, async () => {
     const drawer = page.getByTestId("garage-cashflow-drawer");

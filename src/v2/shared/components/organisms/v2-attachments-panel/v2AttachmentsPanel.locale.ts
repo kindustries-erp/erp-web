@@ -29,9 +29,12 @@ registerV2ModuleLocale("attachmentsPanel", {
     previewError: "Không mở được tệp",
     downloadError: "Không tải được tệp",
     rejected: "Một số tệp bị từ chối (sai loại hoặc quá lớn)",
+    limit: "tối đa {{max}} tệp",
+    full: "Đã đủ {{max}} tệp đính kèm",
     owners: {
       INVOICE: "Hóa đơn",
       CALENDAR_EVENT: "Sự kiện lịch",
+      GARAGE_CASHFLOW_VOUCHER: "Phiếu thu chi garage",
     },
     origins: {
       V2: "Hệ thống mới",
@@ -89,9 +92,12 @@ registerV2ModuleLocale("attachmentsPanel", {
     previewError: "Cannot open file",
     downloadError: "Cannot download file",
     rejected: "Some files were rejected (wrong type or too large)",
+    limit: "up to {{max}} files",
+    full: "{{max}} attachments reached",
     owners: {
       INVOICE: "Invoice",
       CALENDAR_EVENT: "Calendar event",
+      GARAGE_CASHFLOW_VOUCHER: "Garage cash voucher",
     },
     origins: {
       V2: "New system",

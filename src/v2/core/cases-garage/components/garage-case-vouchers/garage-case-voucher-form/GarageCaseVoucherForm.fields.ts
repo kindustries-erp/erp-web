@@ -1,4 +1,5 @@
 import type { V2FormFieldConfig } from "@/v2/shared/components/molecules/v2-form-grid";
+import { V2RadioCardLayout } from "@/v2/shared/components/molecules/v2-radio-card-group";
 import {
   GARAGE_VOUCHER_METHODS,
   garageVoucherContentsFor,
@@ -14,7 +15,6 @@ type Translate = (key: string) => string;
 export enum GarageVoucherSection {
   INFO = "info",
   PARTNER = "partner",
-  PAYMENT = "payment",
   NOTE = "note",
 }
 
@@ -24,7 +24,6 @@ const FIELD_SECTION: Partial<
   payerType: GarageVoucherSection.PARTNER,
   partnerName: GarageVoucherSection.PARTNER,
   licensePlate: GarageVoucherSection.PARTNER,
-  paymentMethod: GarageVoucherSection.PAYMENT,
   note: GarageVoucherSection.NOTE,
 };
 
@@ -93,6 +92,7 @@ export function buildGarageVoucherFields({
       label: tr("type"),
       type: "radio",
       colSpan: 2,
+      optionsLayout: V2RadioCardLayout.INLINE,
       options: [
         typeOption("RECEIPT", t("v2.garageCaseVouchers.type.RECEIPT")),
         typeOption("PAYMENT", t("v2.garageCaseVouchers.type.PAYMENT")),
@@ -138,6 +138,7 @@ export function buildGarageVoucherFields({
       name: "payerType",
       label: tr("payer"),
       type: "radio",
+      optionsLayout: V2RadioCardLayout.INLINE,
       options: [
         option("KH", t("v2.garageCaseVouchers.payer.KH")),
         option("BH", t("v2.garageCaseVouchers.payer.BH")),

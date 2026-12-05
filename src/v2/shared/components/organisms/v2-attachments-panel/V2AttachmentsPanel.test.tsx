@@ -47,6 +47,7 @@ const renderPanel = (
   api: V2OwnerFilesApi,
   canEdit: boolean,
   variant?: V2AttachmentsVariant,
+  maxFiles?: number,
 ) =>
   render(
     <QueryClientProvider
@@ -54,7 +55,12 @@ const renderPanel = (
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
       }
     >
-      <V2AttachmentsPanel api={api} canEdit={canEdit} variant={variant} />
+      <V2AttachmentsPanel
+        api={api}
+        canEdit={canEdit}
+        variant={variant}
+        maxFiles={maxFiles}
+      />
     </QueryClientProvider>,
   );
 
@@ -93,6 +99,23 @@ describe("V2AttachmentsPanel", () => {
     const confirm = (await screen.findAllByText("Xóa")).pop() as HTMLElement;
     fireEvent.click(confirm);
     await waitFor(() => expect(api.remove).toHaveBeenCalledWith("1"));
+  });
+});
+
+describe("V2AttachmentsPanel maxFiles", () => {
+  it("còn chỗ thì hiện ô tải lên kèm gợi ý giới hạn", async () => {
+    renderPanel(makeApi(), true, undefined, 3);
+    expect(await screen.findByText(/tối đa 3 tệp/)).toBeInTheDocument();
+    expect(screen.queryByTestId("v2-attachments-full")).toBeNull();
+  });
+
+  it("đủ số tệp thì ẩn ô tải lên, vẫn xóa được", async () => {
+    renderPanel(makeApi(), true, undefined, 1);
+    expect(await screen.findByTestId("v2-attachments-full")).toHaveTextContent(
+      "Đã đủ 1 tệp đính kèm",
+    );
+    expect(document.querySelector('input[type="file"]')).toBeNull();
+    expect(screen.getByLabelText("Xóa")).toBeInTheDocument();
   });
 });
 

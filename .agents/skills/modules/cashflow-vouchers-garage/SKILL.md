@@ -1,6 +1,6 @@
 ---
 name: cashflow-vouchers-garage
-description: Module tri thức Thu chi Garage V2 trong erp-web gồm lõi src/v2/core/cashflow-vouchers (kiểu phiếu, rule trạng thái và lệnh theo trạng thái, badge, KPI 5 thẻ, cột bảng, danh sách trừ công nợ, thông tin phiếu, modal cảnh báo trùng) và module src/v2/modules/cashflow-vouchers-garage (route /garage-cashflow-v2 chỉ admin, API /api/v2/cashflow-vouchers-garage, 2 tab Tổng quan / Phiếu thu chi (một bảng gồm cả dự thu, dự chi; cột Loại 4 giá trị, cột Số tiền có dấu), nút chia đôi Tạo phiếu thu + menu có nhãn nhóm (Tạo phiếu: thu, chi, dự thu, dự chi | Tra cứu: Xuất Excel), drawer xem-tạo-sửa chia DrawerSection có chọn phiếu DV, công tắc phiếu dự kiến (status EXPECTED), QR chuyển khoản, gợi ý đối tượng từ danh bạ và xác nhận khi đóng lúc đã sửa, hủy có xác nhận, in phiếu có thẻ QR, xuất Excel nền). Đọc trước khi sửa thu chi garage V2.
+description: Module tri thức Thu chi Garage V2 trong erp-web gồm lõi src/v2/core/cashflow-vouchers (kiểu phiếu, rule trạng thái và lệnh theo trạng thái, badge, KPI 5 thẻ, cột bảng, danh sách trừ công nợ, thông tin phiếu, modal cảnh báo trùng) và module src/v2/modules/cashflow-vouchers-garage (route /garage-cashflow-v2 chỉ admin, API /api/v2/cashflow-vouchers-garage, 2 tab Tổng quan / Phiếu thu chi (một bảng gồm cả dự thu, dự chi; cột Loại 4 giá trị, cột Số tiền có dấu), nút chia đôi Tạo phiếu thu + menu có nhãn nhóm (Tạo phiếu: thu, chi, dự thu, dự chi | Tra cứu: Xuất Excel), drawer xem-tạo-sửa chia DrawerSection có chọn phiếu DV, công tắc phiếu dự kiến (status EXPECTED), QR chuyển khoản ở tab riêng, đính kèm tối đa 3 tệp, gợi ý đối tượng từ danh bạ và xác nhận khi đóng lúc đã sửa, hủy có xác nhận, in phiếu có thẻ QR, xuất Excel nền). Đọc trước khi sửa thu chi garage V2.
 ---
 
 # Thu chi Garage V2 - Frontend (`erp-web`)
@@ -27,8 +27,9 @@ src/v2/core/cashflow-vouchers/             # lõi họ thu chi, không chứa t�
 
 src/v2/core/cases-garage/components/garage-case-vouchers/
 └── GarageCaseVoucherForm                  # form phiếu dùng chung với drawer phiếu DV: lockType, showLicensePlate,
-                                           # caseSlot, partnerSlot, paymentSlot; chia DrawerSection (case, info,
-                                           # partner, payment, transfer, note; testid garage-voucher-section-<key>);
+                                           # caseSlot, partnerSlot, attachmentSlot, columns 2|4 (KINDU-3124);
+                                           # chia DrawerSection (info, partner có Phiếu DV ở đầu, attachments,
+                                           # note; testid garage-voucher-section-<key>); độ rộng ô ở .layout.ts;
                                            # garageCaseVoucherEdit.helper (record → nháp, nháp → PATCH)
 
 src/v2/modules/cashflow-vouchers-garage/   # module mỏng
@@ -38,7 +39,9 @@ src/v2/modules/cashflow-vouchers-garage/   # module mỏng
 ├── components/garage-cashflow-partner-field/ # ô Đối tượng có gợi ý danh bạ; dùng cả ở modal phiếu DV và modal công nợ
 ├── components/garage-cashflow-payment-qr/ # nối CashflowPaymentQrSection với tài khoản công ty, danh mục ngân hàng
 ├── components/garage-cashflow-print/      # adapter sang mẫu in V1 garage-cashflow-print-template, có thẻ QR khi phiếu có TK
-├── drawers/garage-cashflow-drawer/        # VIEW (tab Chi tiết / Trừ công nợ), CREATE, EDIT; kiểm trùng trước khi lưu
+├── api/garageCashflowFilesApi.ts          # GARAGE_CASHFLOW_MAX_FILES=3, garageCashflowFilesApi(id), uploadGarageCashflowPendingFiles
+├── drawers/garage-cashflow-drawer/        # VIEW (Chi tiết + Đính kèm / Chuyển khoản & QR / Trừ công nợ), CREATE và EDIT
+│                                          # (Thông tin / Chuyển khoản & QR, .edit.tsx); kiểm trùng trước khi lưu
 ├── drawers/garage-cashflow-case-picker/   # V2Combobox tìm phiếu DV (trễ 300 ms)
 ├── drawers/garage-cashflow-export-drawer/ # xuất Excel nền (theo kỳ hoặc bộ lọc bảng)
 ├── pages/garage-cashflow-list/            # V2ModulePage PILL 2 tab, row actions, hủy qua V2ConfirmModal,
@@ -49,7 +52,10 @@ src/v2/modules/cashflow-vouchers-garage/   # module mỏng
 ## 3. Quy tắc UI
 - Tab mặc định là "Phiếu thu chi". "Tổng quan" có chọn kỳ (mặc định tháng hiện tại) và `CashflowKpiGrid`; mục Xuất Excel ẩn ở tab này.
 - Header: `V2SplitButton` "Tạo phiếu thu" (`garage-cashflow-create`) + nút mũi tên (`garage-cashflow-create-menu`) mở `V2Dropdown` có `groupLabel` (KINDU-3095): nhóm "Tạo phiếu" (Tạo phiếu thu, Tạo phiếu chi, Tạo phiếu dự thu, Tạo phiếu dự chi) | nhóm "Tra cứu" (Xuất Excel). `openCreate(voucherType, expected?)` mở drawer với `state.expected`. Không có quyền tạo thì chỉ còn menu "Thao tác" (`garage-cashflow-actions`). Mục menu là nút thường, không có role `menuitem`.
-- QR (KINDU-3057): nhóm "Chuyển khoản & QR" trong drawer tạo/sửa/xem. Phiếu thu mới tự chọn tài khoản công ty; phiếu chi nhập ngân hàng + số TK người nhận. Payload tạo/sửa mang 6 field `qr*`. Bản in build ảnh QR trước khi in (lỗi thì in không QR).
+- Bố cục (KINDU-3124): drawer truyền `columns={4}` cho `GarageCaseVoucherForm` (xl 4 cột: Số tiền, Ngày, Hình thức, Nội dung cùng hàng; mobile 1 cột; modal phiếu DV và công nợ giữ 2 cột). Radio Loại phiếu, Bên trả dùng `optionsLayout: V2RadioCardLayout.INLINE`. Công tắc phiếu dự kiến chỉ một nhãn (shared `V2FormField` bỏ nhãn trên của SWITCH).
+- Tab QR (KINDU-3124): tạo/sửa có tab "Thông tin" | "Chuyển khoản & QR", xem có "Chi tiết" | "Chuyển khoản & QR" | "Trừ công nợ". Khi tạo/sửa, hai tab luôn mount (`hidden`) để giữ ô nhập; lưu lỗi thì quay về tab Thông tin, nhãn tab có chấm đỏ `garage-cashflow-tab-error`.
+- Đính kèm (KINDU-3124): tối đa 3 tệp mỗi phiếu (server chặn tệp thứ 4 bằng 400; phiếu hủy không thêm/xóa được). Tạo: `V2PendingFilesField`, tải sau khi POST thành công; tải lỗi thì phiếu vẫn lưu, toast cảnh báo `toast.uploadFailed`; tệp chờ tính vào `dirty`. Sửa: `V2AttachmentsPanel maxFiles={3}`; xem: panel chỉ đọc trong tab Chi tiết.
+- QR (KINDU-3057): nhóm "Chuyển khoản & QR" (nay là tab riêng) trong drawer tạo/sửa/xem. Phiếu thu mới tự chọn tài khoản công ty; phiếu chi nhập ngân hàng + số TK người nhận. Payload tạo/sửa mang 6 field `qr*`. Bản in build ảnh QR trước khi in (lỗi thì in không QR).
 - Phiếu dự thu / dự chi (KINDU-3095): API đã nhận `status: "EXPECTED"` khi tạo (không trừ công nợ). Nháp core có `expected?: boolean`, `toGarageVoucherPayload` gửi `status: "EXPECTED"` khi bật. Công tắc "Phiếu dự kiến (chưa phát sinh tiền)" chỉ hiện khi tạo ở drawer thu chi (`GarageCaseVoucherForm` prop `allowExpected`), không có ở modal phiếu DV / công nợ; khi bật, ô Ngày ghi "Ngày dự kiến thu/chi". Sửa phiếu không đổi trạng thái; chuyển thành phiếu thật bằng lệnh "Xác nhận đã thu/chi".
 - Xác nhận khi đóng (KINDU-3095): `useGarageCashflowForm` trả `dirty` (nháp, phiếu DV đã chọn hoặc QR khác bản đầu) và `changeQr(next, meta)`; thay đổi QR do section tự làm (`meta.auto`: tự điền tài khoản công ty, bỏ tài khoản lệch loại) dời mốc so, không tính là sửa. Drawer truyền `confirmOnClose={dirty}` (nút X, Esc) và nút Đóng ở footer gọi `requestClose` → `V2ConfirmModal` (key `v2.drawer.closeConfirm*`, mẫu RoleDrawer).
 - Gợi ý đối tượng: nguồn là bảng `cashflow_partners_garage` (backfill từ phiếu cũ, ghi thêm mỗi lần lưu phiếu). Ô trống: 8 đối tượng dùng nhiều nhất (`use_count`, rồi `last_used_at`). Gõ tên hoặc số TK, gợi ý lấy từ `GET partners`; số TK nằm ở dòng phụ để bộ lọc phía client không bỏ kết quả khớp số TK. Chọn gợi ý: điền tên; phiếu thu đổi bên trả (KH/BH); phiếu chi điền ngân hàng, số TK, tên TK và bỏ tài khoản công ty. Modal phiếu DV và công nợ không có nhóm QR nên chỉ điền tên + bên trả.
@@ -63,7 +69,7 @@ src/v2/modules/cashflow-vouchers-garage/   # module mỏng
 ## 4. Kiểm thử
 - Vitest: `bunx vitest run src/v2/modules/cashflow-vouchers-garage src/v2/core/cashflow-vouchers src/v2/core/cases-garage/components/garage-case-vouchers`.
 - Nav: `src/core/components/layout/adapters/__tests__/useV2AdaptedNavSections.test.ts`.
-- E2E: `bun run e2e:garage-cashflow-v2` (22 kiểm tra, desktop + 390×844), chi tiết ở skill `erp-e2e-playwright`. Smoke API: `test/smoke/garage-cashflow-v2.smoke.mjs` của erp-api.
+- E2E: `bun run e2e:garage-cashflow-v2` (25 kiểm tra, desktop + 390×844), chi tiết ở skill `erp-e2e-playwright`. Smoke API: `test/smoke/garage-cashflow-v2.smoke.mjs` của erp-api.
 
 ## 5. Việc để sau
 - Gắn giao dịch ngân hàng; biểu đồ Tổng quan; phân bổ thủ công phiếu không gắn phiếu DV.

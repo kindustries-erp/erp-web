@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import "../garageCaseVouchers.locale";
 import { createGarageVoucherDraft } from "../garageCaseVoucherDraft.helper";
 import { GarageCaseVoucherForm } from "./GarageCaseVoucherForm";
@@ -13,7 +13,7 @@ const context = {
 const draft = createGarageVoucherDraft(context, "RECEIPT", "2026-12-01");
 
 describe("GarageCaseVoucherForm: nhóm DrawerSection và slot", () => {
-  it("chia nhóm DrawerSection: ô nằm đúng nhóm; nhóm phiếu DV và QR chỉ hiện khi có slot", () => {
+  it("3 nhóm mặc định; Hình thức nằm trong Thông tin phiếu; không còn nhóm Thanh toán/QR", () => {
     render(
       <GarageCaseVoucherForm
         context={context}
@@ -22,27 +22,24 @@ describe("GarageCaseVoucherForm: nhóm DrawerSection và slot", () => {
         showLicensePlate
       />,
     );
-    for (const title of [
-      "Thông tin phiếu",
-      "Đối tượng và xe",
-      "Thanh toán",
-      "Ghi chú",
-    ])
+    for (const title of ["Thông tin phiếu", "Đối tượng và xe", "Ghi chú"])
       expect(screen.getAllByText(title).length).toBeGreaterThan(0);
-    expect(screen.queryByText("Phiếu dịch vụ")).toBeNull();
-    expect(screen.queryByText("Chuyển khoản & QR")).toBeNull();
+    for (const gone of [
+      "Phiếu dịch vụ",
+      "Thanh toán",
+      "Chuyển khoản & QR",
+      "Đính kèm",
+    ])
+      expect(screen.queryByText(gone)).toBeNull();
     const partner = screen.getByTestId("garage-voucher-section-partner");
     expect(partner).toHaveTextContent("Bên trả");
     expect(partner).toHaveTextContent("Biển số");
-    expect(
-      screen.getByTestId("garage-voucher-section-payment"),
-    ).toHaveTextContent("Hình thức");
-    expect(screen.getByTestId("garage-voucher-section-info")).toHaveTextContent(
-      "Số tiền",
-    );
+    const info = screen.getByTestId("garage-voucher-section-info");
+    expect(info).toHaveTextContent("Số tiền");
+    expect(info).toHaveTextContent("Hình thức");
   });
 
-  it("slot phiếu DV, đối tượng và QR: thay ô tên đối tượng, thêm nhóm Chuyển khoản & QR", () => {
+  it("slot phiếu DV nằm đầu Đối tượng và xe; slot đối tượng thay ô tên; slot đính kèm thêm nhóm", () => {
     render(
       <GarageCaseVoucherForm
         context={context}
@@ -50,20 +47,55 @@ describe("GarageCaseVoucherForm: nhóm DrawerSection và slot", () => {
         onChange={vi.fn()}
         caseSlot={<span>case-picker</span>}
         partnerSlot={<span>partner-picker</span>}
-        paymentSlot={<span>qr-section</span>}
+        attachmentSlot={<span>files</span>}
       />,
     );
-    expect(screen.getByTestId("garage-voucher-section-case")).toHaveTextContent(
-      "case-picker",
+    const partner = screen.getByTestId("garage-voucher-section-partner");
+    const grid = partner.firstElementChild as HTMLElement;
+    expect(grid.firstElementChild).toHaveAttribute(
+      "data-testid",
+      "garage-voucher-case",
     );
-    expect(
-      screen.getByTestId("garage-voucher-section-partner"),
-    ).toHaveTextContent("partner-picker");
+    expect(within(partner).getByText("case-picker")).toBeInTheDocument();
+    expect(within(partner).getByText("partner-picker")).toBeInTheDocument();
     expect(
       screen.queryByPlaceholderText(/Bỏ trống thì lấy tên khách/),
     ).toBeNull();
     expect(
-      screen.getByTestId("garage-voucher-section-transfer"),
-    ).toHaveTextContent("qr-section");
+      screen.getByTestId("garage-voucher-section-attachments"),
+    ).toHaveTextContent("files");
+  });
+
+  it("columns=4: lưới xl 4 cột, Loại phiếu rộng nửa hàng, radio nằm ngang", () => {
+    render(
+      <GarageCaseVoucherForm
+        context={context}
+        draft={draft}
+        onChange={vi.fn()}
+        columns={4}
+      />,
+    );
+    const info = screen.getByTestId("garage-voucher-section-info");
+    const grid = info.firstElementChild as HTMLElement;
+    expect(grid.className).toContain("xl:grid-cols-4");
+    const typeGroup = within(info).getByRole("radiogroup", {
+      name: "Loại phiếu",
+    });
+    expect(typeGroup.className).toContain("flex-wrap");
+    expect(typeGroup.closest(".sm\\:col-span-2")).not.toBeNull();
+  });
+
+  it("mặc định 2 cột cho modal", () => {
+    render(
+      <GarageCaseVoucherForm
+        context={context}
+        draft={draft}
+        onChange={vi.fn()}
+      />,
+    );
+    const grid = screen.getByTestId("garage-voucher-section-info")
+      .firstElementChild as HTMLElement;
+    expect(grid.className).toContain("md:grid-cols-2");
+    expect(grid.className).not.toContain("xl:grid-cols-4");
   });
 });

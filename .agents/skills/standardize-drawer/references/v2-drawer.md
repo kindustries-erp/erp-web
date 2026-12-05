@@ -361,6 +361,13 @@ Drawer V2 ở `mode="view"` hiển thị **nhãn - giá trị** (từng dòng, k
 - **Cuộn trong popover khi nằm trong drawer (KINDU-2154)**: `V2Popover` (desktop) portal ra `<body>`, nằm ngoài vùng khóa cuộn của Dialog modal; `react-remove-scroll` chặn `wheel`/`touchmove` ở `document`. `V2PopoverDesktop` dừng lan hai sự kiện này tại `PopoverContent` (`stopScrollPropagation`) nên danh sách trong `V2Combobox`, `V2MultiCombobox`, `V2MultiSelect`, `V2DatePicker`… cuộn được trong drawer. Không bật `modal` cho popover để sửa việc này (đổi hành vi bấm ra ngoài của mọi picker). Test: `V2Popover.test.tsx` (wheel trong popover không tới document).
 - Khi đụng field trong drawer/card, kiểm tra ít nhất 3 theme: `default`, `classic-dark`, `midnight` (Storybook hoặc app thật).
 
+### Form gọn: switch, radio ngang, lưới 4 cột, tệp chờ (KINDU-3124)
+- Ô `SWITCH` của `V2FormField` chỉ có nhãn cạnh công tắc (không in nhãn `DrawerField` phía trên). Không truyền thêm nhãn trùng.
+- Radio ít lựa chọn (Thu/Chi, KH/BH): `optionsLayout: V2RadioCardLayout.INLINE` (field config hoặc `V2FormGrid`) thay cho thẻ dọc; mặc định vẫn `STACK`.
+- Drawer rộng (MD trở lên) có nhiều ô ngắn (số tiền, ngày): lưới `grid-cols-1 sm:grid-cols-2 xl:grid-cols-4`, ô dài dùng `sm:col-span-2` hoặc `col-span-full`; nhóm ô con trong cùng lưới dùng `V2FormGrid gridClassName="contents"`. Mẫu: `GarageCaseVoucherForm.layout.ts`.
+- Nhóm phụ dài (QR, chuyển khoản) đưa sang tab riêng của drawer thay vì kéo dài form; khi tạo/sửa giữ cả hai tab mount (`hidden`) để không mất dữ liệu, lưu lỗi thì quay về tab chứa ô lỗi.
+- Đính kèm khi tạo chứng từ: `V2PendingFilesField` (shared, `maxFiles`) giữ tệp chờ, tải lên sau khi tạo thành công; lỗi tải không hủy chứng từ, báo toast cảnh báo. Khi sửa/xem: `V2AttachmentsPanel` với `maxFiles` (đủ thì ẩn ô tải, hiện `v2-attachments-full`); server phải chặn bằng `maxFilesPerOwner()` của owner policy.
+
 ## 3. Mở V2 drawer chồng lên drawer v1 (DrawerModal)
 
 - `V2StandardDrawer` nhận prop `baseZIndex`. Mặc định z-index tầng đầu là `V2_BASE_DRAWER_Z_INDEX` (50), đủ cho các trang V2.
