@@ -1,8 +1,9 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { render, screen, fireEvent, within } from "@testing-library/react";
+import { render, screen, fireEvent, within, act } from "@testing-library/react";
 import { Wrench } from "lucide-react";
 import { useV2LocaleStore } from "@/v2/shared/stores/useV2LocaleStore";
 import { useV2MobileNavStore } from "@/v2/shared/stores/useV2MobileNavStore";
+import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
 import { V2BottomNavVariant } from "@/v2/shared/components";
 import { V2AppLayout } from "./V2AppLayout";
 
@@ -539,6 +540,12 @@ describe("V2AppLayout Switcher", () => {
     expect(rightPanel.className).toContain("border-0");
     const mainEl = rightPanel.querySelector("main")!;
     expect(mainEl.className).not.toContain("pb-1.5");
+    expect(screen.queryByTestId("v2-tab-bar")).not.toBeInTheDocument();
+
+    act(() => {
+      useV2UiSettingsStore.setState({ showTabBar: true });
+    });
+
     const tabBar = screen.getByTestId("v2-tab-bar");
     const statusBar = screen.getByTestId("v2-status-bar");
     expect(
@@ -548,6 +555,10 @@ describe("V2AppLayout Switcher", () => {
       tabBar.compareDocumentPosition(statusBar) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+
+    act(() => {
+      useV2UiSettingsStore.setState({ showTabBar: false });
+    });
 
     fireEvent.click(screen.getByTestId("top-nav-trigger-sec-sales"));
     expect(screen.getByTestId("v2-top-nav-mega-menu")).toBeInTheDocument();

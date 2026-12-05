@@ -1,4 +1,9 @@
-import type { V2FilePolicy } from "@/v2/shared/files";
+import type {
+  V2FilePolicy,
+  V2OwnerFile,
+  V2OwnerFilesApi,
+} from "@/v2/shared/files";
+import type { V2FilePreviewFile } from "../v2-file-preview-panel";
 
 type Translate = (key: string, fallback?: string) => string;
 
@@ -71,5 +76,19 @@ export function policyToUploadProps(policy: V2FilePolicy | null) {
     accept: policy.allowedExtensions.map((ext) => `.${ext}`),
     maxSizeBytes: policy.maxFileBytes,
     maxFiles: policy.maxFilesPerRequest,
+  };
+}
+
+/** Tải signed URL xem trước và ánh xạ sang cấu trúc V2FilePreviewFile */
+export async function fetchV2PreviewFile(
+  api: V2OwnerFilesApi,
+  item: V2OwnerFile,
+): Promise<V2FilePreviewFile> {
+  const { url } = await api.downloadUrl(item.id, true);
+  return {
+    name: item.fileName,
+    mimeType: item.mimeType ?? undefined,
+    url,
+    fetchBlob: api.downloadBlob ? () => api.downloadBlob!(item.id) : undefined,
   };
 }

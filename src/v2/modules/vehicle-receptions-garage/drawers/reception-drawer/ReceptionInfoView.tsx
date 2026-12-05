@@ -5,10 +5,16 @@ import {
   type ReceptionDetail,
   type ReceptionFormValue,
 } from "@/v2/core/vehicle-receptions";
-import { V2DrawerRowList, type DrawerRowConfig } from "@/v2/shared/components";
+import {
+  V2Button,
+  V2DrawerRowList,
+  type DrawerRowConfig,
+} from "@/v2/shared/components";
 import { formatDateTimeParts } from "@/v2/shared/components/atoms/v2-table-date-cell";
 import { DrawerSection } from "@/v2/shared/components/molecules/v2-drawer-section";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { formatV2Phone } from "@/v2/shared/utils/v2Phone";
+import { useOpenGarageCase } from "../../hooks/useOpenGarageCase";
 
 /** Ngày giờ theo múi giờ người dùng (dd/MM/yyyy HH:mm), rỗng thì "—". */
 export const formatReceptionDateTime = (iso: string | null | undefined) => {
@@ -34,13 +40,30 @@ export const ReceptionGeneralSection: React.FC<{ detail: ReceptionDetail }> = ({
   detail,
 }) => {
   const { f, s } = useLabels();
+  const openCase = useOpenGarageCase();
   const rows: DrawerRowConfig[] = [
     {
       key: "status",
       label: f("status"),
       value: <ReceptionStatusBadge status={detail.status} />,
     },
-    { key: "caseCode", label: f("caseCode"), value: or(detail.caseCode) },
+    {
+      key: "caseCode",
+      label: f("caseCode"),
+      value:
+        detail.caseId && detail.caseCode ? (
+          <V2Button
+            type="button"
+            variant="link"
+            className="h-auto p-0"
+            onClick={() => openCase(detail.caseId as string)}
+          >
+            {detail.caseCode}
+          </V2Button>
+        ) : (
+          or(detail.caseCode)
+        ),
+    },
     {
       key: "customerCode",
       label: f("customerCode"),
@@ -88,8 +111,8 @@ export const ReceptionInfoView: React.FC<{
     {
       key: "customerPhone",
       label: f("customerPhone"),
-      value: or(form.customerPhone),
-      copyable: !!form.customerPhone,
+      value: or(formatV2Phone(detail.customerPhone)),
+      copyable: !!detail.customerPhone,
     },
     {
       key: "licensePlate",

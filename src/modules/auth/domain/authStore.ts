@@ -20,6 +20,7 @@ import { useUIStore } from "@/core/config/uiStore";
 import { useUserPreferencesStore } from "@/shared/hooks/useUserPreferences";
 import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
 import { resolveFirstPermittedPage } from "@/v2/app/layouts/v2-app-layout/navigation/defaultPermittedPage";
+import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 
 // ── Compat types — giữ đủ shape để component cũ không TS-error ───────────────
 
@@ -192,7 +193,7 @@ export const useAuthStore = create<AuthState>()(
             loading: false,
             error: null,
             impersonation: { active: false },
-            canImpersonate: profile.email === "admin@liouni.com",
+            canImpersonate: isAdminEmail(profile.email),
           });
           useUIStore.getState().resetShellState();
           useAppStore.getState().login();
@@ -207,7 +208,7 @@ export const useAuthStore = create<AuthState>()(
             set({
               employee: emp,
               effectivePermissions: perms,
-              canImpersonate: raw.email === "admin@liouni.com",
+              canImpersonate: isAdminEmail(raw.email),
             });
             if (raw.preferences) {
               applyUserPreferences(raw.preferences);
@@ -335,7 +336,7 @@ export const useAuthStore = create<AuthState>()(
             effectivePermissions: mapCorePermissionsToEffective(
               raw.permissions,
             ),
-            canImpersonate: raw.email === "admin@liouni.com",
+            canImpersonate: isAdminEmail(raw.email),
           });
           useAppStore.getState().login();
           if (raw.preferences) {
@@ -398,7 +399,7 @@ export const useAuthStore = create<AuthState>()(
 
       impersonateAction: async (targetUserId: string) => {
         const { profile, accessToken, refreshToken, expiresAt } = get();
-        if (!profile || profile.email !== "admin@liouni.com") return;
+        if (!profile || !isAdminEmail(profile.email)) return;
 
         try {
           const data = await impersonateApi(targetUserId);

@@ -106,4 +106,11 @@ describe("garageCaseVoucherDraft.helper", () => {
       toGarageVoucherPayload({ ...base, voucherType: "PAYMENT" }),
     ).not.toHaveProperty("payerType");
   });
+
+  it("phiếu dự: gửi status EXPECTED; phiếu thường không gửi status", () => {
+    expect(toGarageVoucherPayload({ ...base, expected: true })).toMatchObject({
+      status: "EXPECTED",
+    });
+    expect(toGarageVoucherPayload(base)).not.toHaveProperty("status");
+  });
 });

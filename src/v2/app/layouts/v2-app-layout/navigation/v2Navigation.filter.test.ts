@@ -72,7 +72,7 @@ describe("filterV2NavSections", () => {
       checkNone,
       V2_ROUTES,
     ).flatMap((s) => s.items.map((i) => i.id));
-    expect(opsIds).toEqual(["dashboard", "settings-app"]);
+    expect(opsIds).toEqual(["dashboard", "loans", "settings-app"]);
 
     const adminSections = filterV2NavSections(
       getV2AdminNavigationSections(t),

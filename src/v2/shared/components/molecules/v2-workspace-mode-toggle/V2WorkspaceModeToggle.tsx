@@ -12,6 +12,7 @@ import {
 } from "@/v2/shared/components/atoms";
 import { V2ErpAction, V2ErpResource, V2WorkspaceMode } from "@/v2/shared/types";
 import { cn } from "@/v2/shared/utils/cn";
+import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import type { V2WorkspaceModeToggleProps } from "./V2WorkspaceModeToggle.type";
 
 export const V2WorkspaceModeToggle: React.FC<V2WorkspaceModeToggleProps> = ({
@@ -27,8 +28,8 @@ export const V2WorkspaceModeToggle: React.FC<V2WorkspaceModeToggleProps> = ({
   });
 
   const canAccessAdmin =
-    profileEmail === "admin@liouni.com" ||
-    employeeEmail === "admin@liouni.com" ||
+    isAdminEmail(profileEmail) ||
+    isAdminEmail(employeeEmail) ||
     hasAdminPermission;
 
   const [isAdminMode, setIsAdminMode] = React.useState<boolean>(() => {

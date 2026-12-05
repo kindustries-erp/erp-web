@@ -8,6 +8,7 @@ import {
   type GarageCaseVoucherContext,
   type GarageCaseVoucherErrors,
 } from "@/v2/core/cases-garage";
+import { GarageCashflowPartnerField } from "@/v2/modules/cashflow-vouchers-garage";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Modal } from "@/v2/shared/components/molecules/v2-modal";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -93,6 +94,14 @@ export function DebtVoucherCreateModal({
         errors={errors}
         submitError={submitError}
         disabled={isSaving}
+        partnerSlot={
+          <GarageCashflowPartnerField
+            draft={draft}
+            onDraftChange={setDraft}
+            errors={errors}
+            disabled={isSaving}
+          />
+        }
       />
     </V2Modal>
   );

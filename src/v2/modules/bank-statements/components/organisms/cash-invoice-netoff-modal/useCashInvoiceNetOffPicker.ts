@@ -1,7 +1,6 @@
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { financeInvoiceV2Api } from "@/v2/modules/finance-invoice/api/financeInvoiceV2Api";
-import type { InvoiceDto } from "@/v2/modules/finance-invoice/api/dtos/invoice.dto";
+import { invoiceCoreApi, type InvoiceDto } from "@/v2/core/invoices";
 import {
   clampNetOffAmount,
   defaultNetOffAmount,
@@ -58,8 +57,7 @@ export function useCashInvoiceNetOffPicker({
 }: UseCashInvoiceNetOffPickerInput) {
   const query = useQuery({
     queryKey: ["cash-netoff-invoices", direction],
-    queryFn: () =>
-      financeInvoiceV2Api.list({ direction, page: 1, pageSize: 50 }),
+    queryFn: () => invoiceCoreApi.list({ direction, page: 1, pageSize: 50 }),
     enabled: open,
   });
 

@@ -9,12 +9,11 @@ import {
   type V2PermissionRequirement,
 } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import {
   V2_SHELL_SECTIONS,
   type V2ShellNavItemDef,
 } from "./v2ShellNavigation.config";
-
-const ADMIN_EMAIL = "admin@liouni.com";
 
 type TranslateFn = (key: string, fallback?: string) => string;
 type CanFn = (req?: V2PermissionRequirement) => boolean;
@@ -24,12 +23,20 @@ function buildShellNavItems(
   t: TranslateFn,
   can: CanFn,
   isAdminEmail: boolean,
+  isImpersonating: boolean,
 ): V2SidebarItem[] {
   const result: V2SidebarItem[] = [];
   for (const def of defs) {
     if (def.adminOnly && !isAdminEmail) continue;
+    if (def.personalOnly && isImpersonating) continue;
     if (def.children) {
-      const children = buildShellNavItems(def.children, t, can, isAdminEmail);
+      const children = buildShellNavItems(
+        def.children,
+        t,
+        can,
+        isAdminEmail,
+        isImpersonating,
+      );
       if (children.length === 0) continue;
       result.push({
         id: def.id,
@@ -59,13 +66,18 @@ export function useV2ShellNavSections(): V2SidebarSectionData[] {
   const { t, locale } = useV2Translation();
   const can = useV2PermissionChecker();
   const employeeEmail = useAuthStore((s) => s.employee?.email);
-  const isAdminEmail = employeeEmail === ADMIN_EMAIL;
+  const isImpersonating = useAuthStore((s) => Boolean(s.impersonation?.active));
+  const isAdmin = isAdminEmail(employeeEmail);
 
   return useMemo(() => {
-    return V2_SHELL_SECTIONS.map((sec) => ({
-      id: sec.id,
-      label: sec.labelKey ? t(sec.labelKey, sec.fallback) : undefined,
-      items: buildShellNavItems(sec.items, t, can, isAdminEmail),
-    })).filter((sec) => sec.items.length > 0);
-  }, [t, locale, can, isAdminEmail]);
+    return V2_SHELL_SECTIONS.filter(
+      (sec) => !(sec.personalOnly && isImpersonating),
+    )
+      .map((sec) => ({
+        id: sec.id,
+        label: sec.labelKey ? t(sec.labelKey, sec.fallback) : undefined,
+        items: buildShellNavItems(sec.items, t, can, isAdmin, isImpersonating),
+      }))
+      .filter((sec) => sec.items.length > 0);
+  }, [t, locale, can, isAdmin, isImpersonating]);
 }

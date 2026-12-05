@@ -7,6 +7,20 @@ export interface GarageCashflowCaseOption {
   caseCode: string;
   licensePlate: string | null;
   customerName: string | null;
+  /** Doanh thu (tổng tiền có thuế), dùng cho nút chia theo tỷ trọng. */
+  revenue?: number | null;
+  /** Còn phải thu của phiếu DV. */
+  receivableBalance?: number | null;
+}
+
+/** Phần của dòng `GET api/v2/cases-garage` mà lookup đọc. */
+interface GarageCashflowCaseLookupRow {
+  id: string;
+  caseCode: string;
+  licensePlate: string | null;
+  customerName: string | null;
+  totalAmountWithTax?: number | null;
+  outstandingAmount?: number | null;
 }
 
 const PAGE_SIZE = 20;
@@ -15,7 +29,7 @@ const PAGE_SIZE = 20;
 export const garageCashflowCaseLookupApi = {
   search: async (search: string): Promise<GarageCashflowCaseOption[]> => {
     const { data } = await v2HttpClient.get<
-      V2PaginatedResponse<GarageCashflowCaseOption>
+      V2PaginatedResponse<GarageCashflowCaseLookupRow>
     >("/api/v2/cases-garage", {
       params: {
         page: 1,
@@ -23,11 +37,13 @@ export const garageCashflowCaseLookupApi = {
         search: search.trim() || undefined,
       },
     });
-    return data.items.map(({ id, caseCode, licensePlate, customerName }) => ({
-      id,
-      caseCode,
-      licensePlate,
-      customerName,
+    return data.items.map((c) => ({
+      id: c.id,
+      caseCode: c.caseCode,
+      licensePlate: c.licensePlate,
+      customerName: c.customerName,
+      revenue: c.totalAmountWithTax ?? null,
+      receivableBalance: c.outstandingAmount ?? null,
     }));
   },
 };

@@ -37,7 +37,7 @@ describe("GarageCashflowExportDrawer", () => {
         <GarageCashflowExportDrawer
           onClose={vi.fn()}
           filter={{ status: "EXPECTED" }}
-          scopeLabel="Dự thu chi"
+          scopeLabel="Phiếu thu chi"
           tableQuery={null}
         />
       </QueryClientProvider>,

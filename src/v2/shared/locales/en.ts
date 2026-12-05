@@ -16,7 +16,8 @@ export const v2En: V2Dictionary = {
         garage: "GARAGE",
         vinfast: "VINFAST",
         accounting: "ACCOUNTING",
-        tools: "TOOLS",
+        personal: "PERSONAL",
+        utilities: "UTILITIES",
         settings: "SYSTEM",
       },
       items: {
@@ -67,6 +68,7 @@ export const v2En: V2Dictionary = {
         garageCasesV2: "Garage Operations (v2)",
         garageCashflow: "Garage Cashflow",
         garageDebts: "Garage Debts",
+        garageCustomerProfiles: "Garage customers",
         garageDebtsV2: "Garage Debts (v2)",
         garageCashflowV2: "Garage Cashflow (v2)",
         garageOpex: "Garage Opex",
@@ -320,6 +322,22 @@ export const v2En: V2Dictionary = {
     activityTimeline: {
       empty: "No activities recorded",
     },
+    sectionNav: {
+      current: "viewing",
+      summary: {
+        errors: "{{count}} error(s)",
+        errorsAria:
+          "{{count}} section(s) with errors, click to go to the first one",
+        done: "{{done}}/{{total}}",
+        doneAria: "{{done}} of {{total}} sections filled",
+      },
+      status: {
+        empty: "no information yet",
+        partial: "incomplete",
+        complete: "filled in",
+        error: "has errors",
+      },
+    },
     dropdown: {
       optionsTitle: "Action options",
     },
@@ -472,6 +490,11 @@ export const v2En: V2Dictionary = {
       stopButton: "Return to your account",
       unknownUser: "User",
     },
+    personal: {
+      impersonationBlockedTitle: "Personal space is protected",
+      impersonationBlockedDesc:
+        "Personal user data is strictly isolated and unavailable while impersonating another account.",
+    },
     loadingVariants: {
       "supercar-road": "Supercar Road",
       "tail-spin": "Smooth Tail Spin",
@@ -483,9 +506,48 @@ export const v2En: V2Dictionary = {
     },
     userSettings: {
       title: "Personal App Settings",
-      subtitle: "Customize global font size and loading indicators",
+      subtitle: "Customize theme, language, font size, and loading indicators",
       resetDefault: "Reset to default",
       close: "Close",
+      tabs: {
+        general: "General",
+        display: "Display",
+        system: "System & Loading",
+      },
+      general: {
+        sectionTitle: "Language, Theme & Timezone",
+      },
+      language: {
+        sectionTitle: "Display Language",
+        description:
+          "Choose the interface language applied across the entire application.",
+      },
+      appearance: {
+        sectionTitle: "Theme",
+        description:
+          "Choose a light, dark, or system-matched theme for the workspace.",
+        groups: {
+          system: "System",
+          light: "Light",
+          dark: "Dark",
+        },
+        themes: {
+          system: "System",
+          "classic-light": "Light Classic",
+          "shell-light": "Light Shell",
+          "google-light": "Light Google",
+          "classic-dark": "Dark Classic",
+          "shell-dark": "Dark Shell",
+          "google-dark": "Dark Google",
+          midnight: "Midnight",
+        },
+      },
+      tabBar: {
+        sectionTitle: "Navigation Tab Bar",
+        toggleTitle: "Show tab bar",
+        toggleDesc:
+          "Show or hide the open-tabs bar at the top or bottom of the workspace.",
+      },
       fontSize: {
         sectionTitle: "Global Font Size",
         description:

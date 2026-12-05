@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
 import { LayoutDashboard, Boxes } from "lucide-react";
 import { V2RightPanel } from "./V2RightPanel";
+import { V2TabBarPosition } from "./V2RightPanel.type";
 
 describe("V2RightPanel Organism", () => {
   const mockTabs = [
@@ -132,5 +133,58 @@ describe("V2RightPanel Organism", () => {
       screen.getByRole("button", { name: "Tìm kiếm nhanh hệ thống" }),
     );
     expect(handleSearch).toHaveBeenCalledTimes(1);
+  });
+
+  it("syncs data-v2-bottom-tabbar on documentElement when tabBarPosition=BOTTOM and showTabBar=true", () => {
+    const { rerender, unmount } = render(
+      <V2RightPanel
+        tabs={mockTabs}
+        activeTabId="dashboard"
+        tabBarPosition={V2TabBarPosition.BOTTOM}
+        showTabBar={true}
+        onTabSelect={vi.fn()}
+      >
+        <div>Content</div>
+      </V2RightPanel>,
+    );
+    expect(document.documentElement).toHaveAttribute(
+      "data-v2-bottom-tabbar",
+      "true",
+    );
+
+    rerender(
+      <V2RightPanel
+        tabs={mockTabs}
+        activeTabId="dashboard"
+        tabBarPosition={V2TabBarPosition.BOTTOM}
+        showTabBar={false}
+        onTabSelect={vi.fn()}
+      >
+        <div>Content</div>
+      </V2RightPanel>,
+    );
+    expect(document.documentElement).not.toHaveAttribute(
+      "data-v2-bottom-tabbar",
+    );
+
+    rerender(
+      <V2RightPanel
+        tabs={mockTabs}
+        activeTabId="dashboard"
+        tabBarPosition={V2TabBarPosition.BOTTOM}
+        showTabBar={true}
+        onTabSelect={vi.fn()}
+      >
+        <div>Content</div>
+      </V2RightPanel>,
+    );
+    expect(document.documentElement).toHaveAttribute(
+      "data-v2-bottom-tabbar",
+      "true",
+    );
+    unmount();
+    expect(document.documentElement).not.toHaveAttribute(
+      "data-v2-bottom-tabbar",
+    );
   });
 });

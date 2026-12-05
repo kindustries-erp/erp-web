@@ -13,15 +13,17 @@ import {
   useGarageCashflowAllocationsQuery,
   useGarageCashflowDetailQuery,
   useGarageCashflowMutations,
+  uploadGarageCashflowPendingFiles,
 } from "../../api";
 import { useGarageCashflowForm } from "./GarageCashflowDrawer.form.hook";
+import { useGarageCashflowSectionNav } from "./GarageCashflowDrawer.nav.hook";
 import {
   GarageCashflowDrawerMode as Mode,
   GarageCashflowDrawerTab,
   type GarageCashflowDrawerProps,
 } from "./GarageCashflowDrawer.type";
 
-/** Drawer phiếu: tải chi tiết + phân bổ, tab, form và lưu (tạo / sửa). */
+/** Drawer phiếu: tải chi tiết + phân bổ, tab (khi xem), form + mục lục và lưu (tạo / sửa). */
 export function useGarageCashflowDrawer({
   state,
   onClose,
@@ -33,8 +35,17 @@ export function useGarageCashflowDrawer({
   const detail = useGarageCashflowDetailQuery(id);
   const allocations = useGarageCashflowAllocationsQuery(id);
   const record = id ? detail.data : undefined;
-  const caseCode = allocations.data?.find((a) => a.caseCode)?.caseCode ?? null;
-  const form = useGarageCashflowForm(record, mode === Mode.EDIT, caseCode);
+  const caseCode =
+    record?.caseSplits?.[0]?.caseCode ??
+    allocations.data?.find((a) => a.caseCode)?.caseCode ??
+    null;
+  const form = useGarageCashflowForm(
+    record,
+    mode === Mode.EDIT,
+    caseCode,
+    state?.voucherType,
+    state?.expected,
+  );
   const [tab, setTab] = React.useState(GarageCashflowDrawerTab.DETAIL);
   const { create, update } = useGarageCashflowMutations();
   const qc = useQueryClient();
@@ -42,13 +53,21 @@ export function useGarageCashflowDrawer({
     React.useState<CashflowDuplicateResult | null>(null);
   const [checking, setChecking] = React.useState(false);
   const [submitError, setSubmitError] = React.useState<string | null>(null);
+  const [showDiscardConfirm, setShowDiscardConfirm] = React.useState(false);
+  // Tệp chọn khi tạo phiếu: tải lên sau khi phiếu đã có id.
+  const [pendingFiles, setPendingFiles] = React.useState<File[]>([]);
+  const nav = useGarageCashflowSectionNav(t, form, id, pendingFiles.length);
+  const dirty = mode !== Mode.VIEW && (form.dirty || pendingFiles.length > 0);
 
-  React.useEffect(() => setTab(GarageCashflowDrawerTab.DETAIL), [id, mode]);
+  React.useEffect(() => {
+    setTab(GarageCashflowDrawerTab.DETAIL);
+    setPendingFiles([]);
+  }, [id, mode]);
 
-  const toast = (key: string, code?: string) =>
+  const toast = (key: string, code?: string, warn = false) =>
     showToast({
       title: t(`v2.garageCashflow.toast.${key}`, { code }),
-      variant: "success",
+      variant: warn ? "warning" : "success",
     });
 
   /** Lưu thật (sau kiểm lỗi, sau cảnh báo trùng). */
@@ -62,7 +81,11 @@ export function useGarageCashflowDrawer({
         toast("updated", saved.voucherCode);
       } else {
         const saved = await create.mutateAsync(form.createPayload());
-        toast("created", saved.voucherCode);
+        const ok = await uploadGarageCashflowPendingFiles(
+          saved.id,
+          pendingFiles,
+        );
+        toast(ok ? "created" : "uploadFailed", saved.voucherCode, !ok);
       }
       onClose();
     } catch (error) {
@@ -79,7 +102,7 @@ export function useGarageCashflowDrawer({
       amount: body.amount,
       transDate: body.transDate,
       licensePlate: body.licensePlate,
-      caseId: body.caseId,
+      caseId: body.caseSplits?.[0]?.caseId ?? body.caseId,
       excludeId: record?.id,
     };
     try {
@@ -94,7 +117,10 @@ export function useGarageCashflowDrawer({
   };
 
   const save = async () => {
-    if (!form.validate()) return;
+    if (!form.validate()) {
+      nav.requestReveal(); // cuộn tới nhóm lỗi đầu tiên
+      return;
+    }
     setSubmitError(null);
     setChecking(true);
     const found = await findDuplicates();
@@ -119,6 +145,12 @@ export function useGarageCashflowDrawer({
     tab,
     setTab,
     form,
+    pendingFiles,
+    addPendingFiles: (files: File[]) =>
+      setPendingFiles((prev) => [...prev, ...files]),
+    removePendingFile: (index: number) =>
+      setPendingFiles((prev) => prev.filter((_, i) => i !== index)),
+    nav,
     save,
     submitError,
     allocations,
@@ -128,6 +160,15 @@ export function useGarageCashflowDrawer({
     duplicates,
     saveAnyway,
     closeDuplicates: () => setDuplicates(null),
+    dirty,
+    showDiscardConfirm,
+    /** Nút Đóng ở footer: đã sửa thì hỏi trước (nút X và Esc do drawer hỏi qua `confirmOnClose`). */
+    requestClose: () => (dirty ? setShowDiscardConfirm(true) : onClose()),
+    confirmDiscard: () => {
+      setShowDiscardConfirm(false);
+      onClose();
+    },
+    cancelDiscard: () => setShowDiscardConfirm(false),
   };
 }
 

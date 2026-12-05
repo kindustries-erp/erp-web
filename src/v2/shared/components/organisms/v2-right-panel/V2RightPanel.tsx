@@ -43,6 +43,14 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
   const showVisibleTabBar = hasTabs && showTabBar;
   const isBottomTabBar = tabBarPosition === V2TabBarPosition.BOTTOM;
   const isSeamless = variant === V2RightPanelVariant.SEAMLESS;
+  const hasBottomTabBar = isBottomTabBar && showVisibleTabBar;
+
+  React.useEffect(() => {
+    const root = document.documentElement;
+    if (hasBottomTabBar) root.setAttribute("data-v2-bottom-tabbar", "true");
+    else root.removeAttribute("data-v2-bottom-tabbar");
+    return () => root.removeAttribute("data-v2-bottom-tabbar");
+  }, [hasBottomTabBar]);
   const showFooterUtilitiesFallback =
     hasTabs && !showTabBar && !isBottomTabBar && !hideTopbarUtilities;
 

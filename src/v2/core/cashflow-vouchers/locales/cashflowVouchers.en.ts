@@ -1,6 +1,27 @@
 import type { cashflowVouchersVi } from "./cashflowVouchers.vi";
 
 export const cashflowVouchersEn: typeof cashflowVouchersVi = {
+  partner: {
+    label: "Party",
+    placeholder: "Type a name or account number",
+  },
+  qr: {
+    companyAccount: "Company receiving account",
+    selectCompanyAccount: "Choose the receiving account",
+    partnerBank: "Beneficiary bank",
+    selectBank: "Choose a bank",
+    accountNumber: "Receiving account number",
+    accountNumberPlaceholder: "Enter the account number",
+    accountNumberInvalid: "The account number has 1-19 letters or digits",
+    accountName: "Account holder (optional)",
+    accountNamePlaceholder: "For example: NGUYEN VAN A",
+    amount: "Amount (VND)",
+    amountHint: "Same as the voucher amount; change it under Voucher details",
+    content: "Transfer description",
+    contentPlaceholder: "Description",
+    download: "Download QR",
+    empty: "Enter a bank and account number to create the QR code",
+  },
   kpi: {
     receiptPaid: "Cash in (received)",
     paymentPaid: "Cash out (paid)",
@@ -19,6 +40,8 @@ export const cashflowVouchersEn: typeof cashflowVouchersVi = {
     payment: "Out",
     receiptTotal: "Total in (excludes cancelled)",
     paymentTotal: "Total out (excludes cancelled)",
+    amount: "Amount",
+    netTotal: "In − Out (excludes cancelled)",
     paymentMethod: "Method",
     paymentContent: "Content",
     licensePlate: "Plate",
@@ -32,6 +55,12 @@ export const cashflowVouchersEn: typeof cashflowVouchersVi = {
     case: "Service order",
   },
   type: { RECEIPT: "In", PAYMENT: "Out" },
+  kind: {
+    RECEIPT: "In",
+    PAYMENT: "Out",
+    EXPECTED_RECEIPT: "Expected in",
+    EXPECTED_PAYMENT: "Expected out",
+  },
   status: {
     EXPECTED_RECEIPT: "Expected in",
     EXPECTED_PAYMENT: "Expected out",

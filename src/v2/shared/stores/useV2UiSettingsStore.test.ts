@@ -59,6 +59,7 @@ describe("useV2UiSettingsStore", () => {
     useV2UiSettingsStore.getState().setFontSize(V2FontSizePreset.SM);
     useV2UiSettingsStore.getState().setLoadingVariant(V2LoadingVariant.GRID);
     useV2UiSettingsStore.getState().setTopProgressBarEnabled(false);
+    useV2UiSettingsStore.getState().setShowTabBar(true);
 
     useV2UiSettingsStore.getState().resetUiSettings();
 
@@ -67,6 +68,8 @@ describe("useV2UiSettingsStore", () => {
       V2LoadingVariant.SUPERCAR_ROAD,
     );
     expect(useV2UiSettingsStore.getState().topProgressBarEnabled).toBe(true);
+    expect(useV2UiSettingsStore.getState().showTabBar).toBe(false);
+    expect(DEFAULT_V2_UI_SETTINGS.showTabBar).toBe(false);
     expect(patchV2UserPreferences).toHaveBeenLastCalledWith({
       uiConfigs: DEFAULT_V2_UI_SETTINGS,
     });

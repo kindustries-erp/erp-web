@@ -7,13 +7,14 @@ import { bankStatementApi } from "@/modules/bank-statements/api/bankStatementApi
 import { getTags } from "@/modules/tags/api/tagsApi";
 import { getBranchesApi } from "@/modules/branches/api/branchApi";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
+import { isAdminEmail as checkAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import { useT } from "@/core/i18n";
 
 export function useCashflowDashboardLogic() {
   const t = useT();
   const queryClient = useQueryClient();
   const { employee } = useAuthStore();
-  const isAdminEmail = employee?.email === "admin@liouni.com";
+  const isAdminEmail = checkAdminEmail(employee?.email);
 
   const [partnerDrawerOpen, setPartnerDrawerOpen] = useState(false);
   const [selectedPartner, setSelectedPartner] = useState<{

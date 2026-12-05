@@ -3,6 +3,7 @@ import type { V2Column } from "@/v2/shared/components";
 import { ColumnValueType, TableColumnAlign } from "@/v2/shared/types/v2-table";
 import { formatNumberOptionLabel } from "@/v2/shared/utils/v2TableFormat";
 import type { StockBalanceRow } from "../../../domain/stockBalance";
+import { buildStockBalanceCatalogColumns } from "./StockBalanceTable.catalogColumns";
 
 type Translate = (key: string, fallback?: string) => string;
 const num = (value: number) => Number(value ?? 0).toLocaleString("vi-VN");
@@ -49,6 +50,7 @@ export const buildStockBalanceColumns = (
       </V2Text>
     ),
   },
+  ...buildStockBalanceCatalogColumns(t),
   {
     key: "unit",
     label: t("v2.inventoryMovements.balance.unit", "ĐVT"),

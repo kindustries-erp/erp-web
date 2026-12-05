@@ -60,6 +60,8 @@ describe("V2UserMenu Molecule", () => {
     expect(screen.getByText("Nguyễn Văn A")).toBeInTheDocument();
     expect(screen.getByText("admin@liouni.com")).toBeInTheDocument();
     expect(screen.queryByText("Hồ sơ cá nhân")).not.toBeInTheDocument();
+    expect(screen.queryByText("Theme")).not.toBeInTheDocument();
+    expect(screen.queryByText("Ngôn ngữ")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("v2-user-menu-settings-trigger"));
     expect(handleSettings).toHaveBeenCalledTimes(1);
@@ -118,6 +120,8 @@ describe("V2UserMenu Molecule", () => {
     expect(screen.getByText("Nguyễn Văn A")).toBeInTheDocument();
     expect(screen.getByText("admin@liouni.com")).toBeInTheDocument();
     expect(screen.queryByText("Hồ sơ cá nhân")).not.toBeInTheDocument();
+    expect(screen.queryByText("Theme")).not.toBeInTheDocument();
+    expect(screen.queryByText("Ngôn ngữ")).not.toBeInTheDocument();
     expect(screen.getByText("Đăng xuất")).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("v2-user-menu-settings-trigger"));

@@ -9,6 +9,7 @@ import { useFilterPanel } from "@/shared/hooks/useFilterPanel";
 import { getBranchesApi } from "@/modules/branches/api/branchApi";
 import { erpInvoiceDashboardApi } from "@/modules/erp-invoices-core/api/erpInvoiceDashboardApi";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
+import { isAdminEmail as checkAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import { ComingSoon } from "@/pages/ComingSoon";
 import { useHasAnyPermission } from "@/shared/hooks/useHasPermission";
 import { ErpResource, ErpAction } from "@/modules/system/types/rbac";
@@ -32,7 +33,7 @@ export function InvoiceDashboard({
 }: InvoiceDashboardProps = {}) {
   const { employee } = useAuthStore();
   const queryClient = useQueryClient();
-  const isAdminEmail = employee?.email === "admin@liouni.com";
+  const isAdminEmail = checkAdminEmail(employee?.email);
 
   const hasPerm = useHasAnyPermission([ErpResource.INVOICES], ErpAction.READ);
   const canView = hasPerm || isAdminEmail;

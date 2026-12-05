@@ -64,8 +64,11 @@ export interface ReceptionListItem {
   caseCode: string | null;
   status: ReceptionStatus;
   bodyType: VehicleBodyType;
+  /** Khách garage (`garage_customers`); null với phiếu cũ. */
+  customerId: string | null;
   customerCode: string | null;
   customerName: string;
+  /** SĐT dạng `84` + 9 số (phiếu cũ có thể khác). */
   customerPhone: string | null;
   licensePlate: string;
   vehicleBrandName: string | null;
@@ -163,8 +166,11 @@ export interface CheckTemplateTree {
 export interface ReceptionFormValue {
   bodyType: VehicleBodyType;
   caseId: string | null;
+  /** Khách garage đã gắn (chọn gợi ý hoặc tra đúng SĐT); null là khách mới, lưu phiếu sẽ tạo. */
+  customerId: string | null;
   customerCode: string;
   customerName: string;
+  /** 9 số thuê bao sau `+84` (ô nhập có sẵn tiền tố). */
   customerPhone: string;
   licensePlate: string;
   vehicleBrandName: string;

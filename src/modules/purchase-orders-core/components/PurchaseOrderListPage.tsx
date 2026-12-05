@@ -10,6 +10,7 @@ import {
   FileSpreadsheet,
 } from "lucide-react";
 import { SpreadsheetPageTemplate } from "@/shared/components/SpreadsheetPageTemplate";
+import { isAdminEmail as checkAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import { PurchaseOrderDrawer } from "./PurchaseOrderDrawer";
 import { PurchaseOrderExportDrawer } from "./PurchaseOrderExportDrawer";
 import { ConnectionGraphDrawer } from "./ConnectionGraphDrawer";
@@ -53,7 +54,7 @@ export function PurchaseOrderListPage() {
   const isAdmin = useHasPermission(ErpResource.SUPER_ADMIN, ErpAction.ALL);
 
   const { employee } = useAuthStore();
-  const isAdminEmail = employee?.email === "admin@liouni.com";
+  const isAdminEmail = checkAdminEmail(employee?.email);
 
   const [pendingTagIds, setPendingTagIds] = useState<string[]>([]);
   const [isExportOpen, setIsExportOpen] = useState(false);

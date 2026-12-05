@@ -46,6 +46,6 @@ export const GARAGE_CASHFLOW_PRINT_LIGHT_VARS: Record<string, string> = {
   "--muted-fg": "#64748b",
   "--warn-bg": "#fffbeb",
   "--warn-fg": "#b45309",
-  "--approve-bg": "#f0fdf4",
-  "--approve-fg": "#16a34a",
+  "--approve-bg": "#ecfdf5",
+  "--approve-fg": "#059669",
 };

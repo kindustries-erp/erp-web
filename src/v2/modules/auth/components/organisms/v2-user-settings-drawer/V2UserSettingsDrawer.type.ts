@@ -1,3 +1,4 @@
+import type { AppTheme } from "@/core/config/appStore";
 import type { V2LoadingVariantType } from "@/v2/shared/components";
 import type {
   V2FontSizePreset,
@@ -9,6 +10,20 @@ import type {
 export interface V2UserSettingsDrawerProps {
   open: boolean;
   onClose: () => void;
+}
+
+export interface GeneralSettingsSectionProps {
+  locale: "vi" | "en";
+  onChangeLocale: (locale: "vi" | "en") => void;
+  appTheme: AppTheme;
+  onChangeAppTheme: (theme: AppTheme) => void;
+  timezone: string;
+  onChangeTimezone: (timezone: string) => void;
+}
+
+export interface TabBarSettingsSectionProps {
+  showTabBar: boolean;
+  onToggleTabBar: (enabled: boolean) => void;
 }
 
 export interface FontSizeSettingsSectionProps {

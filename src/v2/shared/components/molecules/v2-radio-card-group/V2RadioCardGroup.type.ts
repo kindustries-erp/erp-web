@@ -1,5 +1,11 @@
 import type * as React from "react";
 
+/** Cách xếp lựa chọn: `stack` thẻ dọc (mặc định), `inline` viên gọn nằm ngang. */
+export enum V2RadioCardLayout {
+  STACK = "stack",
+  INLINE = "inline",
+}
+
 export interface V2RadioCardOption<T extends string> {
   value: T;
   label: string;
@@ -15,5 +21,7 @@ export interface V2RadioCardGroupProps<T extends string> {
   options: V2RadioCardOption<T>[];
   value: T;
   onValueChange: (value: T) => void;
+  /** Mặc định `STACK`. */
+  layout?: V2RadioCardLayout;
   className?: string;
 }

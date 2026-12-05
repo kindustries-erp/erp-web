@@ -5,6 +5,7 @@ import { useT } from "@/core/i18n";
 import { useHasPermission } from "@/shared/hooks/useHasPermission";
 import { ErpResource, ErpAction } from "@/modules/system/types/rbac";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
+import { isAdminEmail as checkAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import {
   Boxes,
   Users,
@@ -41,8 +42,9 @@ export interface NavSearchItem {
 
 export function useNavItems(): NavSearchItem[] {
   const t = useT();
-  const { employee } = useAuthStore();
-  const isAdminEmail = employee?.email === "admin@liouni.com";
+  const { employee, impersonation } = useAuthStore();
+  const isAdminEmail = checkAdminEmail(employee?.email);
+  const isImpersonating = Boolean(impersonation?.active);
 
   const canReadDashboard = useHasPermission(
     ErpResource.DASHBOARD,
@@ -128,7 +130,6 @@ export function useNavItems(): NavSearchItem[] {
     ErpResource.ACCOUNTING_CONFIGS,
     ErpAction.READ,
   );
-  const canReadLoans = useHasPermission(ErpResource.LOANS, ErpAction.READ);
   const canReadCashflow = canReadBankStatements || canReadCashStatements;
   const showAccounting =
     canReadInvoices ||
@@ -591,20 +592,20 @@ export function useNavItems(): NavSearchItem[] {
       });
     }
 
-    // 8.5 Tools (Công cụ)
-    if (canReadLoans) {
-      const toolsSection = t("nav.sections.tools", "CÔNG CỤ");
+    // 8.5 Personal (Cá nhân) — mở cho mọi user, ẩn khi đang đăng nhập hộ
+    if (!isImpersonating) {
+      const personalSection = t("nav.sections.personal", "CÁ NHÂN");
       items.push({
         key: "loans",
-        label: t("nav.items.loans", "Khoản vay & Lãi suất"),
-        section: toolsSection,
+        label: t("nav.items.loans", "Khoản vay & Dòng tiền"),
+        section: personalSection,
         keywords: [
           "vay",
           "khoan vay",
           "lai suat",
-          "cong cu",
+          "ca nhan",
           "loans",
-          "calculator",
+          "personal",
         ],
         icon: <Calculator className="w-4 h-4" />,
       });
@@ -742,7 +743,7 @@ export function useNavItems(): NavSearchItem[] {
     canReadBankStatements,
     canReadJournalEntries,
     canReadAccountingConfigs,
-    canReadLoans,
+    isImpersonating,
     showAccounting,
     showHR,
     canReadAdminUsers,

@@ -15,3 +15,6 @@ export const Default: Story = {};
 export const Done: Story = { args: { value: 100, tone: "emerald" } };
 export const Warning: Story = { args: { value: 30, tone: "amber" } };
 export const Indeterminate: Story = { args: { value: undefined } };
+export const Hairline: Story = {
+  args: { value: 45, size: "hairline", label: undefined, showValue: false },
+};

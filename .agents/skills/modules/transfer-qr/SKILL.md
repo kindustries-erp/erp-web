@@ -76,3 +76,5 @@ description: Tri thức frontend cho drawer tạo mã QR chuyển khoản VietQR
 - `transfer-qr-payment-card/*` (Card, Details, QrBlock, Header) không còn `slate-*`, `emerald-*`, `amber-*`: dùng token `border-border`, `bg-card`, `bg-muted`, `text-foreground`, `text-muted-foreground`, `text-success`, `text-warning`/`bg-warning-bg`. Hộp trắng quanh mã QR giữ `bg-white` để đảm bảo tương phản khi quét.
 - Khi thẻ nằm trong bản in (iframe `react-to-print`, không có class theme), mẫu in phải gắn biến màu sáng (`GARAGE_CASHFLOW_PRINT_LIGHT_VARS` của `garage-dashboard`) lên root; nếu không token sẽ lấy giá trị sai.
 - Commit `9899cc8d` (erp-web `erp-master`).
+- Thu chi garage V2 (KINDU-3057) dùng lõi này qua `src/v2/core/cashflow-vouchers` (`cashflowVoucherQr.rule`: `renderCashflowQrDataUrl` gọi `renderVietQrDataUrl`, `cashflowQrMode` → `TransferQrMode.PAY_TO_SUPPLIER` cho phiếu chi) và organism `cashflow-payment-qr`; test mock `renderVietQrDataUrl`, barrel `transfer-qr-bank-statements` cần `V2_API_BASE_URL` trong mock `v2HttpClient`.
+

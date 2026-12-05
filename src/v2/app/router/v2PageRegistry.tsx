@@ -5,7 +5,7 @@ import {
   GarageStockVouchersPage,
 } from "@/v2/modules/inventory-movements-garage"; // v2-module:inventory-movements-garage:imports
 import { GarageProcurementRequestsPage } from "@/v2/modules/garage-procurement-requests";
-import { InvoiceShapePage } from "@/v2/modules/finance-invoice";
+import { InvoiceShapePage } from "@/v2/modules/invoices-finance";
 import { BusinessPartnersCustomersPage } from "@/v2/modules/business-partners-customers"; // v2-module:business-partners-customers:imports
 import { BusinessPartnersSuppliersPage } from "@/v2/modules/business-partners-suppliers"; // v2-module:business-partners-suppliers:imports
 import { RolesPage } from "@/v2/modules/rbac-roles"; // v2-module:rbac-roles:imports

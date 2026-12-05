@@ -3,10 +3,12 @@ import {
   type ReceptionDetail,
   type ReceptionFormValue,
 } from "@/v2/core/vehicle-receptions";
+import { isV2PhoneComplete, toV2PhoneLocal } from "@/v2/shared/utils/v2Phone";
 
 export const emptyReceptionForm = (): ReceptionFormValue => ({
   bodyType: VehicleBodyType.SEDAN_4D,
   caseId: null,
+  customerId: null,
   customerCode: "",
   customerName: "",
   customerPhone: "",
@@ -27,9 +29,10 @@ export const toReceptionForm = (
     ? {
         bodyType: d.bodyType,
         caseId: d.caseId,
+        customerId: d.customerId ?? null,
         customerCode: d.customerCode ?? "",
         customerName: d.customerName,
-        customerPhone: d.customerPhone ?? "",
+        customerPhone: toV2PhoneLocal(d.customerPhone),
         licensePlate: d.licensePlate,
         vehicleBrandName: d.vehicleBrandName ?? "",
         vehicleModelName: d.vehicleModelName ?? "",
@@ -41,5 +44,8 @@ export const toReceptionForm = (
       }
     : emptyReceptionForm();
 
+/** Bắt buộc tên khách, biển số và đủ 9 số SĐT (phiếu cũ thiếu SĐT phải nhập lại mới lưu được). */
 export const isReceptionFormValid = (f: ReceptionFormValue) =>
-  !!f.customerName.trim() && !!f.licensePlate.trim();
+  !!f.customerName.trim() &&
+  !!f.licensePlate.trim() &&
+  isV2PhoneComplete(f.customerPhone);

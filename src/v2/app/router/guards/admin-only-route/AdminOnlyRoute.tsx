@@ -1,8 +1,7 @@
 import * as React from "react";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
+import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import type { AdminOnlyRouteProps } from "./AdminOnlyRoute.type";
-
-const ADMIN_EMAIL = "admin@liouni.com";
 
 /** Trang chỉ dành cho tài khoản admin. Đây là chốt hiển thị; quyền API do server kiểm. */
 export const AdminOnlyRoute: React.FC<AdminOnlyRouteProps> = ({
@@ -14,7 +13,7 @@ export const AdminOnlyRoute: React.FC<AdminOnlyRouteProps> = ({
   const isDevTester =
     import.meta.env.DEV && !!email && devTestEmails.includes(email);
 
-  if (email !== ADMIN_EMAIL && !isDevTester) return <>{fallback}</>;
+  if (!isAdminEmail(email) && !isDevTester) return <>{fallback}</>;
   return <>{children}</>;
 };
 

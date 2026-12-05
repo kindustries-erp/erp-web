@@ -48,6 +48,20 @@ describe("AdminRouteGuard", () => {
     expect(screen.getByText("Admin Protected Content")).toBeDefined();
   });
 
+  it("renders children when profile email is admin-*@liouni.com", () => {
+    mockUseAuthStore.mockImplementation((selector: any) =>
+      selector({ profile: { email: "admin-son@liouni.com" } }),
+    );
+
+    render(
+      <AdminRouteGuard>
+        <div>Admin Protected Content</div>
+      </AdminRouteGuard>,
+    );
+
+    expect(screen.getByText("Admin Protected Content")).toBeDefined();
+  });
+
   it("renders children when user has admin_users read permission", () => {
     mockUseAuthStore.mockImplementation((selector: any) =>
       selector({

@@ -17,6 +17,7 @@ export const V2AutocompleteInput: React.FC<V2AutocompleteInputProps> = ({
   options,
   onSelect,
   onSearchChange,
+  filterOptions,
   loading = false,
   maxSuggestions = 8,
   placeholder,
@@ -24,6 +25,13 @@ export const V2AutocompleteInput: React.FC<V2AutocompleteInputProps> = ({
   className,
   inputClassName,
   "aria-label": ariaLabel,
+  leftIcon,
+  inputMode,
+  type = "text",
+  error,
+  sizeVariant = "lg",
+  panelClassName,
+  onBlur,
 }) => {
   const { t } = useV2Translation();
   const { isMobile } = useViewport();
@@ -32,6 +40,7 @@ export const V2AutocompleteInput: React.FC<V2AutocompleteInputProps> = ({
     value,
     options,
     maxSuggestions,
+    filterOptions,
     onChange,
     onSelect,
     onSearchChange,
@@ -46,14 +55,24 @@ export const V2AutocompleteInput: React.FC<V2AutocompleteInputProps> = ({
         aria-controls={listId}
         aria-label={ariaLabel ?? placeholder}
         autoComplete="off"
-        sizeVariant="lg"
-        inputClassName={cn("text-base md:text-sm", inputClassName)}
+        type={type}
+        inputMode={inputMode}
+        leftIcon={leftIcon}
+        error={error}
+        sizeVariant={sizeVariant}
+        inputClassName={cn(
+          sizeVariant === "lg" && "text-base md:text-sm",
+          inputClassName,
+        )}
         value={value}
         placeholder={placeholder}
         disabled={disabled}
         onChange={(e) => a.type(e.target.value)}
         onFocus={() => a.setOpen(true)}
-        onBlur={() => a.setOpen(false)}
+        onBlur={() => {
+          a.setOpen(false);
+          onBlur?.();
+        }}
         onKeyDown={a.onKeyDown}
       />
       {a.open ? (
@@ -62,7 +81,10 @@ export const V2AutocompleteInput: React.FC<V2AutocompleteInputProps> = ({
           data-v2-autocomplete-panel=""
           // Giữ focus ở ô nhập khi bấm gợi ý (không để blur đóng danh sách trước khi chọn).
           onMouseDown={(e) => e.preventDefault()}
-          className="absolute left-0 right-0 top-full z-50 mt-1 rounded-md border border-border bg-popover p-1 shadow-lg"
+          className={cn(
+            "absolute left-0 right-0 top-full z-50 mt-1 rounded-md border border-border bg-popover p-1 shadow-lg",
+            panelClassName,
+          )}
         >
           <V2ComboboxList
             options={a.suggestions}

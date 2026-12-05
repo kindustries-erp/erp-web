@@ -37,6 +37,8 @@ export interface GarageCaseVoucherDraft {
   note: string;
   /** Chỉ dùng khi lập phiếu ngoài phiếu dịch vụ; trong phiếu DV API tự lấy biển số. */
   licensePlate?: string;
+  /** Phiếu dự thu/dự chi: chưa phát sinh tiền, gửi `status: EXPECTED`; ngày là ngày dự kiến. */
+  expected?: boolean;
 }
 
 export type GarageVoucherField =
@@ -66,6 +68,8 @@ export interface GarageCaseVoucherPayload {
   paymentContent?: string;
   note?: string;
   licensePlate?: string;
+  /** Chỉ gửi khi là phiếu dự; bỏ trống thì API tự chọn (thu: đã thu, chi: chờ duyệt). */
+  status?: "EXPECTED";
 }
 
 /** Ngày theo giờ máy người dùng, dạng `YYYY-MM-DD`. */
@@ -188,6 +192,7 @@ export function toGarageVoucherPayload(
     paymentContent: text(draft.paymentContent),
     note: text(draft.note),
     licensePlate: text(draft.licensePlate ?? ""),
+    status: draft.expected ? "EXPECTED" : undefined,
   };
   return Object.fromEntries(
     Object.entries(payload).filter(([, value]) => value !== undefined),

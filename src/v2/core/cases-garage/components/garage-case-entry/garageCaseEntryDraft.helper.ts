@@ -1,10 +1,13 @@
 import type {
   GarageCaseConfigPayload,
+  GarageCaseCreatePayload,
   GarageCaseDetail,
   GarageCaseEntrySavePlan,
 } from "../../cases";
 import {
+  buildGarageCaseCreateHeader,
   buildGarageCaseHeaderPayload,
+  createEmptyGarageCaseHeaderDraft,
   createGarageCaseHeaderDraft,
   validateGarageCaseHeaderDraft,
   type GarageCaseHeaderDraft,
@@ -12,7 +15,10 @@ import {
 } from "./garageCaseEntryHeader.helper";
 import {
   activeGarageCaseLines,
+  buildGarageCaseLinePayload,
   buildGarageCaseLinesPlan,
+  createNewGarageCaseLineDraft,
+  isBlankGarageCaseLine,
   createGarageCaseLineDraft,
   validateGarageCaseLineDrafts,
   type GarageCaseEntryLineDraft,
@@ -61,10 +67,37 @@ export const isGarageCaseEntryPlanEmpty = (plan: GarageCaseEntrySavePlan) =>
   plan.changedLines.length === 0 &&
   plan.addedLines.length === 0;
 
+/** Bản nháp phiếu mới: đầu phiếu (có thể điền sẵn, ví dụ từ phiếu tiếp nhận) và một dòng trống để nhập ngay. */
+export function createNewGarageCaseEntryDraft(
+  prefill: Partial<Record<GarageCaseHeaderKey, unknown>> = {},
+): GarageCaseEntryDraft {
+  return {
+    header: createEmptyGarageCaseHeaderDraft(prefill),
+    lines: [createNewGarageCaseLineDraft(0)],
+  };
+}
+
+/** Body tạo phiếu: đầu phiếu (bỏ ô trống) và hạng mục (bỏ dòng trống) đánh số từ 1. */
+export function buildGarageCaseCreatePayload(
+  draft: GarageCaseEntryDraft,
+): GarageCaseCreatePayload {
+  const payload: GarageCaseCreatePayload = buildGarageCaseCreateHeader(
+    draft.header,
+  );
+  const lines = draft.lines.filter((line) => !isBlankGarageCaseLine(line));
+  if (lines.length)
+    payload.services = lines.map((line, i) =>
+      buildGarageCaseLinePayload(line, i + 1),
+    );
+  return payload;
+}
+
+/** `record` cho biết nguồn phiếu (SĐT bắt buộc với phiếu nhập ở ERP). */
 export function validateGarageCaseEntryDraft(
   draft: GarageCaseEntryDraft,
+  record?: Pick<GarageCaseDetail, "origin">,
 ): GarageCaseEntryErrors | null {
-  const header = validateGarageCaseHeaderDraft(draft.header);
+  const header = validateGarageCaseHeaderDraft(draft.header, record);
   const lines = validateGarageCaseLineDrafts(draft.lines);
   return header.length || lines.length ? { header, lines } : null;
 }

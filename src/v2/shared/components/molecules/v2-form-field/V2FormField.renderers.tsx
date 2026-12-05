@@ -146,6 +146,7 @@ export function renderEditControl(props: V2FormFieldProps): React.ReactNode {
           options={props.options || []}
           value={value ? String(value) : ""}
           onValueChange={(val) => onChange?.(val)}
+          layout={props.optionsLayout}
         />
       );
 

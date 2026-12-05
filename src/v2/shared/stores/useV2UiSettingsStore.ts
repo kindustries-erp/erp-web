@@ -74,7 +74,7 @@ export const DEFAULT_V2_UI_SETTINGS: {
   fontSize: V2FontSizePreset.MD,
   loadingVariant: V2LoadingVariant.SUPERCAR_ROAD,
   topProgressBarEnabled: true,
-  showTabBar: true,
+  showTabBar: false,
   themeColors: {},
   timezone: V2_SYSTEM_TIMEZONE,
 };

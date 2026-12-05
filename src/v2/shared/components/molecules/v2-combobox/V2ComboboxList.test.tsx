@@ -59,4 +59,23 @@ describe("V2ComboboxList tooltip", () => {
     expect(screen.getByRole("option", { name: "Kỳ 3" })).toBeInTheDocument();
     expect(screen.queryByText(/Đã trả/)).not.toBeInTheDocument();
   });
+
+  it("hiển thị group label khi option có trường group", () => {
+    render(
+      <V2ComboboxList
+        {...baseProps}
+        options={[
+          { value: "light-1", label: "Light Classic", group: "Sáng (Light)" },
+          { value: "light-2", label: "Light Google", group: "Sáng (Light)" },
+          { value: "dark-1", label: "Dark Classic", group: "Tối (Dark)" },
+        ]}
+      />,
+    );
+
+    expect(screen.getAllByText("Sáng (Light)")).toHaveLength(1);
+    expect(screen.getByText("Tối (Dark)")).toBeInTheDocument();
+    expect(
+      screen.getByRole("option", { name: "Light Classic" }),
+    ).toBeInTheDocument();
+  });
 });

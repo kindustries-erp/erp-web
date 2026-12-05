@@ -15,6 +15,7 @@ import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { useReceptionListQuery, vehicleReceptionsGarageApi } from "../../api";
+import { useCreateGarageCaseFromReception } from "../../hooks/useOpenGarageCase";
 import { useReceptionOpenParam } from "../../hooks/useReceptionOpenParam";
 import { useReceptionQuickPrintStore } from "../../hooks/useReceptionQuickPrintStore";
 import "../../receptionsGarage.locale";
@@ -33,6 +34,17 @@ export function useVehicleReceptionsTab(): V2ModuleListTab<ReceptionListItem> {
     action: V2ErpAction.CREATE,
   });
   const { open, openNew } = useReceptionOpenParam();
+  const canUpdate = useV2HasPermission({
+    collection: V2ErpResource.GARAGE_VEHICLE_RECEPTIONS,
+    action: V2ErpAction.UPDATE,
+  });
+  const canCreateGarageCase = useV2HasPermission({
+    collection: V2ErpResource.GARAGE,
+    action: V2ErpAction.CREATE,
+  });
+  /** Giống API `create-case`: quyền sửa phiếu tiếp nhận và quyền tạo vụ việc garage. */
+  const canCreateCaseFromRow = canUpdate && canCreateGarageCase;
+  const createCaseFrom = useCreateGarageCaseFromReception();
   const [statusGroup, setStatusGroup] = React.useState<string>(ALL);
   const status =
     statusGroup === ALL ? undefined : (statusGroup as ReceptionStatus);
@@ -54,12 +66,15 @@ export function useVehicleReceptionsTab(): V2ModuleListTab<ReceptionListItem> {
   );
   const rowActions = React.useMemo(
     () =>
-      buildReceptionRowActions(
-        t,
-        (row) => open(row.id),
-        (row) => useReceptionQuickPrintStore.getState().request(row.id),
-      ),
-    [t, open],
+      buildReceptionRowActions(t, {
+        onView: (row) => open(row.id),
+        onPrint: (row) =>
+          useReceptionQuickPrintStore.getState().request(row.id),
+        onCreateCase: canCreateCaseFromRow
+          ? (row) => createCaseFrom(row.id)
+          : undefined,
+      }),
+    [t, open, canCreateCaseFromRow, createCaseFrom],
   );
 
   return {

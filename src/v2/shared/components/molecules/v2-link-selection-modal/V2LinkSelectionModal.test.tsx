@@ -2,7 +2,6 @@ import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { V2LinkSelectionModal } from "./V2LinkSelectionModal";
-import "@/v2/modules/finance-invoice/components/organisms/invoice-link-selection/invoice-link-selection.locale";
 
 describe("V2LinkSelectionModal", () => {
   it("renders the title and its children when open", () => {

@@ -5,6 +5,7 @@ import {
   type V2Column,
 } from "@/v2/shared/components";
 import { TableColumnAlign } from "@/v2/shared/types/v2-table";
+import { formatV2Phone } from "@/v2/shared/utils/v2Phone";
 import { headerFilter } from "@/v2/shared/components/organisms/v2-standard-table/utils/v2HeaderFilterBuilder";
 import {
   ReceptionStatus,
@@ -81,7 +82,7 @@ export const buildReceptionColumns = (
       ...headerFilter(t(k("fields.customerPhone")), { showBlankOption: true }),
       size: 120,
       mobileSlot: "hidden",
-      cell: (row) => <V2TableText text={row.customerPhone ?? ""} />,
+      cell: (row) => <V2TableText text={formatV2Phone(row.customerPhone)} />,
     },
     {
       key: "vehicleBrandName",

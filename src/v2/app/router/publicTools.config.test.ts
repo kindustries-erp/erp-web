@@ -29,10 +29,10 @@ describe("publicTools.config - resolvePublicTool", () => {
     expect(resolvePublicTool("/public/unknown-tool", false)).toBeNull();
   });
 
-  it("chứa nhóm tools, path chuẩn /public/loans-tool và alias đầy đủ", () => {
+  it("chứa nhóm utilities, path chuẩn /public/loans-tool và alias đầy đủ", () => {
     for (const tool of PUBLIC_TOOLS) {
       expect(tool.id).toBeTruthy();
-      expect(tool.sectionId).toBe("tools");
+      expect(tool.sectionId).toBe("utilities");
       expect(tool.component).toBeDefined();
     }
     const loans = PUBLIC_TOOLS.find((t) => t.id === "loans");

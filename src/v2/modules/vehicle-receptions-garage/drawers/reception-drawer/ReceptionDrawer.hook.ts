@@ -1,4 +1,5 @@
 import * as React from "react";
+import type { GarageCustomerRecord } from "@/v2/core/garage-customers";
 import {
   ReceptionStatus,
   canEditHeader,
@@ -37,6 +38,7 @@ export function useReceptionDrawer() {
     param.isNew || (canUpdate && detail?.status === ReceptionStatus.DRAFT);
 
   const [editing, setEditing] = React.useState(false);
+  const [attempted, setAttempted] = React.useState(false);
   const [form, setForm] = React.useState<ReceptionFormValue>(() =>
     toReceptionForm(detail),
   );
@@ -51,14 +53,34 @@ export function useReceptionDrawer() {
   }, [detail]);
   React.useEffect(() => {
     setEditing(false);
+    setAttempted(false);
   }, [param.openValue]);
 
   const patch = (p: Partial<ReceptionFormValue>) =>
     setForm((f) => ({ ...f, ...p }));
+  /** Gõ số khác thì bỏ khách đang gắn; chọn/tra ra khách thì điền mã và tên. */
+  const changePhone = (customerPhone: string) =>
+    setForm((f) => ({
+      ...f,
+      customerPhone,
+      customerId: null,
+      customerCode: "",
+    }));
+  const resolveCustomer = React.useCallback(
+    (c: GarageCustomerRecord) =>
+      setForm((f) => ({
+        ...f,
+        customerId: c.id,
+        customerCode: c.code,
+        customerName: c.name,
+      })),
+    [],
+  );
 
   const [saving, setSaving] = React.useState(false);
   /** Lưu header (tạo mới thì kèm checklist + ảnh đã nhập); trả về phiếu sau khi lưu. */
   const save = async (): Promise<ReceptionDetail | null> => {
+    setAttempted(true);
     if (!isReceptionFormValid(form)) {
       toast.warn(toast.t("v2.receptionsGarage.drawer.required"));
       return null;
@@ -101,6 +123,9 @@ export function useReceptionDrawer() {
     newDraft,
     form,
     patch,
+    changePhone,
+    resolveCustomer,
+    attempted,
     formMode,
     canEdit: !!detail && canEditHeader(detail.status),
     startEdit: () => setEditing(true),

@@ -1,6 +1,6 @@
 import { CalendarEventDetailDrawerById } from "@/v2/modules/calendar-events-management";
 import type { FileAttachmentOwnerViewerProps } from "@/v2/modules/file-attachments-management";
-import { InvoiceDetailDrawerById } from "@/v2/modules/finance-invoice";
+import { InvoiceDetailDrawerById } from "@/v2/modules/invoices-finance";
 
 /**
  * Mở chi tiết phiếu / chứng từ sở hữu tệp đính kèm bằng drawer V2 của module tương ứng.

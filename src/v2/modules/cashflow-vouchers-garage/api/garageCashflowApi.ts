@@ -1,3 +1,4 @@
+import type { CashflowPartnerSuggestion } from "@/v2/core/cashflow-vouchers";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
 import {
@@ -22,6 +23,7 @@ import type {
 
 export const GARAGE_CASHFLOW_BASE = "/api/v2/cashflow-vouchers-garage";
 const OPTIONS_PAGE_SIZE = 20;
+const PARTNER_LIMIT = 8;
 
 const json = (record: object) =>
   Object.keys(record).length ? JSON.stringify(record) : undefined;
@@ -123,6 +125,14 @@ export const garageCashflowApi = {
   changeStatus: async (id: string, status: "APPROVED" | "PAID") =>
     (await v2HttpClient.post<GarageCashflowRow>(url(id, "/status"), { status }))
       .data,
+  /** Danh bạ đối tượng: tìm theo tên (không dấu) hoặc đầu số TK; rỗng thì trả đối tượng hay dùng. */
+  partners: async (search: string, limit = PARTNER_LIMIT) =>
+    (
+      await v2HttpClient.get<CashflowPartnerSuggestion[]>(
+        `${GARAGE_CASHFLOW_BASE}/partners`,
+        { params: { search: search.trim() || undefined, limit } },
+      )
+    ).data ?? [],
   cancel: async (id: string) =>
     (await v2HttpClient.post<GarageCashflowRow>(url(id, "/cancel"))).data,
 };

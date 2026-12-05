@@ -108,6 +108,7 @@ export const receptionDetail = (
   caseCode: null,
   status: ReceptionStatus.DRAFT,
   bodyType: VehicleBodyType.SEDAN_4D,
+  customerId: null,
   customerCode: null,
   customerName: "Nguyễn Văn An",
   customerPhone: "0901234567",

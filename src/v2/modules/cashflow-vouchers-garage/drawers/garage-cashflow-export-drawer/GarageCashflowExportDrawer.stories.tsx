@@ -47,10 +47,6 @@ type Story = StoryObj<typeof GarageCashflowExportDrawer>;
 
 export const Default: Story = {};
 
-export const Forecast: Story = {
-  args: { filter: { status: "EXPECTED" }, scopeLabel: "Dự thu chi" },
-};
-
 export const Mobile: Story = {
   parameters: { viewport: { defaultViewport: "mobile1" } },
 };

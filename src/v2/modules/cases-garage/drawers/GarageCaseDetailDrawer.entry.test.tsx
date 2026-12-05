@@ -57,8 +57,8 @@ const page = () => ({
 
 const record = caseDetail({
   id: "case-1",
-  diagnosis: "Kèn yếu",
-  overriddenFields: ["diagnosis"],
+  requestDescription: "Kèn yếu",
+  overriddenFields: ["requestDescription"],
   services: [
     caseLine({ id: "a", overriddenFields: ["quantity"] }),
     caseLine({ id: "b", lineNumber: 2, productName: "Dầu máy" }),
@@ -86,7 +86,7 @@ const CANCEL = /^(Hủy|Cancel)$/;
 const button = (name: RegExp | string) => screen.getByRole("button", { name });
 const startEdit = async () => {
   fireEvent.click(await screen.findByRole("button", { name: EDIT }));
-  await screen.findByLabelText("Chẩn đoán");
+  await screen.findByLabelText("Yêu cầu của khách");
 };
 
 describe("GarageCaseDetailDrawer: nhập liệu", () => {
@@ -123,23 +123,24 @@ describe("GarageCaseDetailDrawer: nhập liệu", () => {
   it("Lưu gửi đủ request: đầu phiếu, xóa, sửa, thêm dòng rồi về chế độ xem", async () => {
     renderDrawer();
     await startEdit();
-    fireEvent.change(screen.getByLabelText("Chẩn đoán"), {
+    fireEvent.change(screen.getByLabelText("Yêu cầu của khách"), {
       target: { value: "Thay kèn" },
     });
     fireEvent.change(screen.getByLabelText("Tên SP-DV 1"), {
       target: { value: "Lọc dầu xịn" },
     });
     fireEvent.click(button("Xóa dòng 2"));
-    fireEvent.click(screen.getByText("Thêm dịch vụ"));
+    fireEvent.click(screen.getByText("Thêm dòng"));
     fireEvent.change(screen.getByLabelText("Tên SP-DV 2"), {
       target: { value: "Công thay kèn" },
     });
+    fireEvent.click(screen.getByLabelText("Loại 2"));
     fireEvent.click(button(SAVE));
     await waitFor(() =>
-      expect(screen.queryByLabelText("Chẩn đoán")).toBeNull(),
+      expect(screen.queryByLabelText("Yêu cầu của khách")).toBeNull(),
     );
     expect(casesApi.update).toHaveBeenCalledWith("case-1", {
-      diagnosis: "Thay kèn",
+      requestDescription: "Thay kèn",
     });
     expect(casesApi.removeLine).toHaveBeenCalledWith("case-1", "b");
     expect(casesApi.replaceLine).toHaveBeenCalledWith(
@@ -160,11 +161,11 @@ describe("GarageCaseDetailDrawer: nhập liệu", () => {
   it("Hủy bỏ bản nháp, không gửi gì", async () => {
     renderDrawer();
     await startEdit();
-    fireEvent.change(screen.getByLabelText("Chẩn đoán"), {
+    fireEvent.change(screen.getByLabelText("Yêu cầu của khách"), {
       target: { value: "Thay kèn" },
     });
     fireEvent.click(button(CANCEL));
-    expect(screen.queryByLabelText("Chẩn đoán")).toBeNull();
+    expect(screen.queryByLabelText("Yêu cầu của khách")).toBeNull();
     expect(screen.getByText("Kèn yếu")).toBeTruthy();
     expect(casesApi.update).not.toHaveBeenCalled();
   });
@@ -183,9 +184,11 @@ describe("GarageCaseDetailDrawer: nhập liệu", () => {
   it("về KGara theo field và theo dòng gọi đúng API", async () => {
     renderDrawer();
     await screen.findByText("Kèn yếu");
-    fireEvent.click(button("Về giá trị KGara: Chẩn đoán"));
+    fireEvent.click(button("Về giá trị KGara: Yêu cầu của khách"));
     await waitFor(() =>
-      expect(casesApi.revert).toHaveBeenCalledWith("case-1", ["diagnosis"]),
+      expect(casesApi.revert).toHaveBeenCalledWith("case-1", [
+        "requestDescription",
+      ]),
     );
     fireEvent.click(button("Về giá trị KGara 1"));
     await waitFor(() =>

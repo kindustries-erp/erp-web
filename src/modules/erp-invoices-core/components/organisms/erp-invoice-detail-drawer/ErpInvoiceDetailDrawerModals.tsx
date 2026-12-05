@@ -5,7 +5,7 @@ import {
   V2BankNetOffSelectionModal,
   V2PurchaseOrderSelectionModal,
   V2SalesOrderSelectionModal,
-} from "@/v2/modules/finance-invoice/components/organisms/invoice-link-selection";
+} from "@/v2/core/invoices";
 
 export interface ErpInvoiceDetailDrawerModalsProps {
   detailInvoice: ErpInvoice | null;

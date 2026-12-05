@@ -1,4 +1,5 @@
 import * as React from "react";
+import { CustomerPhoneField } from "@/v2/core/garage-customers";
 import {
   FuelLevelPicker,
   VehicleBodyType,
@@ -29,17 +30,21 @@ export const ReceptionInfoFields: React.FC<{
     <div className="flex flex-col gap-3" data-testid="reception-info">
       {detail && <ReceptionGeneralSection detail={detail} />}
       <DrawerSection title={s("sectionVehicleCustomer")} bodyClassName={GRID}>
+        <CustomerPhoneField
+          label={f("customerPhone")}
+          required
+          showError={ctl.attempted}
+          phoneLocal={form.customerPhone}
+          customerId={form.customerId}
+          customerCode={form.customerCode}
+          onPhoneChange={ctl.changePhone}
+          onCustomerResolved={ctl.resolveCustomer}
+        />
         <V2FormField
           label={f("customerName")}
           required
           value={form.customerName}
           onChange={(v: string) => patch({ customerName: v })}
-        />
-        <V2FormField
-          label={f("customerPhone")}
-          inputType="tel"
-          value={form.customerPhone}
-          onChange={(v: string) => patch({ customerPhone: v })}
         />
         <V2FormField
           label={f("licensePlate")}

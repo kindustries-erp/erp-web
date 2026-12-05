@@ -55,6 +55,17 @@ export const allowedActions = (status: ReceptionStatus): ReceptionAction[] => {
   }
 };
 
+/**
+ * Tạo phiếu dịch vụ (RO) từ phiếu tiếp nhận: phiếu nháp hoặc đã nhận xe, chưa gắn RO (khớp API).
+ * Mỗi lần xe vào là một phiếu tiếp nhận, một RO chỉ gắn một phiếu.
+ */
+export const canCreateCase = (r: {
+  status: ReceptionStatus;
+  caseId: string | null;
+}) =>
+  !r.caseId &&
+  (r.status === ReceptionStatus.DRAFT || r.status === ReceptionStatus.RECEIVED);
+
 /** Nhãn mức nhiên liệu 0..4. */
 export const FUEL_LABELS = ["E", "1/4", "1/2", "3/4", "F"] as const;
 

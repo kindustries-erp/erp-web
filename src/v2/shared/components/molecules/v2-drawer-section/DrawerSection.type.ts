@@ -19,4 +19,6 @@ export interface DrawerSectionProps {
   headerClassName?: string;
   hideHeader?: boolean;
   hideTitle?: boolean;
+  /** Khóa nhóm cho thanh mục lục `V2SectionNav`: nhận sự kiện cuộn tới thì tự mở nếu đang thu gọn. */
+  sectionKey?: string;
 }

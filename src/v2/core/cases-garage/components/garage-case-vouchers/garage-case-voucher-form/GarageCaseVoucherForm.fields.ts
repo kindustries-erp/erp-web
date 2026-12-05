@@ -1,4 +1,5 @@
 import type { V2FormFieldConfig } from "@/v2/shared/components/molecules/v2-form-grid";
+import { V2RadioCardLayout } from "@/v2/shared/components/molecules/v2-radio-card-group";
 import {
   GARAGE_VOUCHER_METHODS,
   garageVoucherContentsFor,
@@ -10,6 +11,38 @@ import type {
 
 type Translate = (key: string) => string;
 
+/** Nhóm ô của form phiếu, mỗi nhóm là một DrawerSection. */
+export enum GarageVoucherSection {
+  INFO = "info",
+  PARTNER = "partner",
+  NOTE = "note",
+}
+
+const FIELD_SECTION: Partial<
+  Record<keyof GarageCaseVoucherDraft, GarageVoucherSection>
+> = {
+  payerType: GarageVoucherSection.PARTNER,
+  partnerName: GarageVoucherSection.PARTNER,
+  licensePlate: GarageVoucherSection.PARTNER,
+  note: GarageVoucherSection.NOTE,
+};
+
+/** Chia ô theo nhóm (ô không khai báo thuộc Thông tin phiếu), giữ thứ tự trong từng nhóm. */
+export function groupGarageVoucherFields(
+  fields: V2FormFieldConfig<GarageCaseVoucherDraft>[],
+): Record<GarageVoucherSection, V2FormFieldConfig<GarageCaseVoucherDraft>[]> {
+  const groups = Object.fromEntries(
+    Object.values(GarageVoucherSection).map((s) => [s, []]),
+  ) as unknown as Record<
+    GarageVoucherSection,
+    V2FormFieldConfig<GarageCaseVoucherDraft>[]
+  >;
+  for (const field of fields) {
+    groups[FIELD_SECTION[field.name] ?? GarageVoucherSection.INFO].push(field);
+  }
+  return groups;
+}
+
 export interface GarageVoucherFieldParams {
   t: Translate;
   draft: GarageCaseVoucherDraft;
@@ -17,6 +50,8 @@ export interface GarageVoucherFieldParams {
   disabled?: boolean;
   lockType?: boolean;
   showLicensePlate?: boolean;
+  /** Ô đối tượng do module gắn vào (gợi ý danh bạ): ẩn ô nhập tên mặc định. */
+  hidePartnerName?: boolean;
 }
 
 /** Cấu hình ô của form phiếu thu chi garage. */
@@ -27,6 +62,7 @@ export function buildGarageVoucherFields({
   disabled,
   lockType,
   showLicensePlate,
+  hidePartnerName,
 }: GarageVoucherFieldParams): V2FormFieldConfig<GarageCaseVoucherDraft>[] {
   const tr = (key: string) => t(`v2.garageCaseVouchers.form.${key}`);
   const error = (field: keyof GarageCaseVoucherErrors) =>
@@ -53,6 +89,7 @@ export function buildGarageVoucherFields({
       label: tr("type"),
       type: "radio",
       colSpan: 2,
+      optionsLayout: V2RadioCardLayout.INLINE,
       options: [
         typeOption("RECEIPT", t("v2.garageCaseVouchers.type.RECEIPT")),
         typeOption("PAYMENT", t("v2.garageCaseVouchers.type.PAYMENT")),
@@ -81,12 +118,17 @@ export function buildGarageVoucherFields({
       type: "date",
       required: true,
       disabled,
+      helperText: (values) =>
+        values.expected ? tr("expectedDateHint") : undefined,
       error: error("transDate"),
     },
     {
       name: "payerType",
       label: tr("payer"),
       type: "radio",
+      // Một hàng riêng ở modal 2 cột, đứng trước ô đối tượng.
+      colSpan: 2,
+      optionsLayout: V2RadioCardLayout.INLINE,
       options: [
         option("KH", t("v2.garageCaseVouchers.payer.KH")),
         option("BH", t("v2.garageCaseVouchers.payer.BH")),
@@ -108,6 +150,7 @@ export function buildGarageVoucherFields({
       placeholder: tr("partnerNamePlaceholder"),
       disabled,
       error: error("partnerName"),
+      visible: () => !hidePartnerName,
     },
     {
       name: "paymentContent",

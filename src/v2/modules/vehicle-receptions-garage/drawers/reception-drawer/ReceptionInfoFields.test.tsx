@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { receptionDetail } from "@/v2/core/vehicle-receptions/test/vehicleReception.fixtures";
@@ -7,12 +8,22 @@ import type { ReceptionDrawerController } from "./ReceptionDrawer.hook";
 import { toReceptionForm } from "./ReceptionDrawer.helper";
 import { ReceptionInfoFields } from "./ReceptionInfoFields";
 
+vi.mock("@/v2/core/garage-customers/api/garageCustomersApi", async (orig) => ({
+  ...(await orig<object>()),
+  garageCustomersApi: {
+    suggest: vi.fn().mockResolvedValue([]),
+    lookup: vi.fn().mockResolvedValue(null),
+  },
+}));
+
 const Harness = ({
   formMode,
   patch,
+  changePhone = vi.fn(),
 }: {
   formMode: boolean;
   patch: () => void;
+  changePhone?: (v: string) => void;
 }) => {
   const { t } = useV2Translation();
   const detail = receptionDetail();
@@ -21,9 +32,16 @@ const Harness = ({
     detail,
     form: toReceptionForm(detail),
     patch,
+    changePhone,
+    resolveCustomer: vi.fn(),
+    attempted: false,
     formMode,
   } as unknown as ReceptionDrawerController;
-  return <ReceptionInfoFields ctl={ctl} />;
+  return (
+    <QueryClientProvider client={new QueryClient()}>
+      <ReceptionInfoFields ctl={ctl} />
+    </QueryClientProvider>
+  );
 };
 
 describe("ReceptionInfoFields", () => {
@@ -42,5 +60,14 @@ describe("ReceptionInfoFields", () => {
     expect(
       screen.getByRole("radiogroup", { name: "Nhiên liệu" }),
     ).toBeInTheDocument();
+  });
+
+  it("ô SĐT có tiền tố +84, gõ số gọi changePhone với 9 số thuê bao", () => {
+    const changePhone = vi.fn();
+    render(<Harness formMode patch={vi.fn()} changePhone={changePhone} />);
+    expect(screen.getByText("+84")).toBeInTheDocument();
+    const phone = screen.getByDisplayValue("901234567");
+    fireEvent.change(phone, { target: { value: "0987654321" } });
+    expect(changePhone).toHaveBeenCalledWith("987654321");
   });
 });

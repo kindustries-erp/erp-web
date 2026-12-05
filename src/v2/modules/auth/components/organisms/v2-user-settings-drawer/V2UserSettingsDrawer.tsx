@@ -3,15 +3,21 @@ import {
   V2Icon,
   V2Stack,
   V2StandardDrawer,
+  type V2TabItemData,
 } from "@/v2/shared/components";
-import { Settings } from "@/v2/shared/components/atoms/v2-icon/icons";
+import {
+  Palette,
+  Settings,
+  SlidersHorizontal,
+} from "@/v2/shared/components/atoms/v2-icon/icons";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2UserSettingsDrawer } from "./hooks/useV2UserSettingsDrawer";
 import { FontSizeSettingsSection } from "./sections/FontSizeSettingsSection";
+import { GeneralSettingsSection } from "./sections/GeneralSettingsSection";
 import { LoadingStateSettingsSection } from "./sections/LoadingStateSettingsSection";
 import { SettingsLivePreviewPanel } from "./sections/SettingsLivePreviewPanel";
+import { TabBarSettingsSection } from "./sections/TabBarSettingsSection";
 import { ThemeColorsSettingsSection } from "./sections/ThemeColorsSettingsSection";
-import { TimezoneSettingsSection } from "./sections/TimezoneSettingsSection";
 import type { V2UserSettingsDrawerProps } from "./V2UserSettingsDrawer.type";
 
 export function V2UserSettingsDrawer({
@@ -20,21 +26,77 @@ export function V2UserSettingsDrawer({
 }: V2UserSettingsDrawerProps) {
   const { t } = useV2Translation();
   const {
+    appTheme,
+    locale,
     fontSize,
     loadingVariant,
     topProgressBarEnabled,
+    showTabBar,
     themeColors,
     timezone,
     previewingTopProgress,
+    setAppTheme,
+    changeLanguage,
     setFontSize,
     setLoadingVariant,
     setTopProgressBarEnabled,
+    setShowTabBar,
     setThemeColor,
     setTimezone,
     resetThemeColors,
     resetUiSettings,
     triggerTopProgressPreview,
   } = useV2UserSettingsDrawer();
+
+  const tabs: V2TabItemData[] = [
+    {
+      id: "general",
+      label: t("v2.userSettings.tabs.general", "Chung"),
+      icon: SlidersHorizontal,
+      content: (
+        <V2Stack gap="md">
+          <GeneralSettingsSection
+            locale={locale}
+            onChangeLocale={changeLanguage}
+            appTheme={appTheme}
+            onChangeAppTheme={setAppTheme}
+            timezone={timezone}
+            onChangeTimezone={setTimezone}
+          />
+          <TabBarSettingsSection
+            showTabBar={showTabBar}
+            onToggleTabBar={setShowTabBar}
+          />
+          <LoadingStateSettingsSection
+            loadingVariant={loadingVariant}
+            topProgressBarEnabled={topProgressBarEnabled}
+            previewingTopProgress={previewingTopProgress}
+            onChangeLoadingVariant={setLoadingVariant}
+            onToggleTopProgressBar={setTopProgressBarEnabled}
+            onTriggerTopProgressPreview={triggerTopProgressPreview}
+          />
+        </V2Stack>
+      ),
+    },
+    {
+      id: "display",
+      label: t("v2.userSettings.tabs.display", "Hiển thị"),
+      icon: Palette,
+      content: (
+        <V2Stack gap="md">
+          <FontSizeSettingsSection
+            fontSize={fontSize}
+            onChangeFontSize={setFontSize}
+          />
+          <ThemeColorsSettingsSection
+            themeColors={themeColors}
+            onChangeThemeColor={setThemeColor}
+            onResetThemeColors={resetThemeColors}
+          />
+        </V2Stack>
+      ),
+    },
+  ];
 
   return (
     <V2StandardDrawer
@@ -52,8 +114,10 @@ export function V2UserSettingsDrawer({
       title={t("v2.userSettings.title", "Cài đặt hệ thống cá nhân")}
       subtitle={t(
         "v2.userSettings.subtitle",
-        "Tùy chỉnh cỡ chữ và hiệu ứng tải toàn ứng dụng",
+        "Tùy chỉnh giao diện, ngôn ngữ, cỡ chữ và hiệu ứng tải toàn ứng dụng",
       )}
+      tabs={tabs}
+      defaultTabKey="general"
       actions={[
         {
           label: t("v2.userSettings.resetDefault", "Khôi phục mặc định"),
@@ -66,34 +130,6 @@ export function V2UserSettingsDrawer({
           onClick: onClose,
         },
       ]}
-      leftPanel={
-        <V2Stack gap="md">
-          <FontSizeSettingsSection
-            fontSize={fontSize}
-            onChangeFontSize={setFontSize}
-          />
-
-          <ThemeColorsSettingsSection
-            themeColors={themeColors}
-            onChangeThemeColor={setThemeColor}
-            onResetThemeColors={resetThemeColors}
-          />
-
-          <TimezoneSettingsSection
-            timezone={timezone}
-            onChangeTimezone={setTimezone}
-          />
-
-          <LoadingStateSettingsSection
-            loadingVariant={loadingVariant}
-            topProgressBarEnabled={topProgressBarEnabled}
-            previewingTopProgress={previewingTopProgress}
-            onChangeLoadingVariant={setLoadingVariant}
-            onToggleTopProgressBar={setTopProgressBarEnabled}
-            onTriggerTopProgressPreview={triggerTopProgressPreview}
-          />
-        </V2Stack>
-      }
       rightPanel={
         <SettingsLivePreviewPanel
           loadingVariant={loadingVariant}
