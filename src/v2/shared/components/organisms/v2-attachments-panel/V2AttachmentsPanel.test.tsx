@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { V2OwnerFilesApi } from "@/v2/shared/files";
 import { V2AttachmentsPanel } from "./V2AttachmentsPanel";
+import { V2AttachmentsVariant } from "./V2AttachmentsPanel.type";
 import {
   formatFileSize,
   policyToUploadProps,
@@ -42,14 +43,18 @@ const makeApi = (): V2OwnerFilesApi => ({
   downloadUrl: vi.fn().mockResolvedValue({ url: "https://x", expiresIn: 300 }),
 });
 
-const renderPanel = (api: V2OwnerFilesApi, canEdit: boolean) =>
+const renderPanel = (
+  api: V2OwnerFilesApi,
+  canEdit: boolean,
+  variant?: V2AttachmentsVariant,
+) =>
   render(
     <QueryClientProvider
       client={
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
       }
     >
-      <V2AttachmentsPanel api={api} canEdit={canEdit} />
+      <V2AttachmentsPanel api={api} canEdit={canEdit} variant={variant} />
     </QueryClientProvider>,
   );
 
@@ -98,7 +103,7 @@ describe("V2AttachmentsPanel xem trước", () => {
     expect(
       await screen.findByRole("combobox", { name: "Loại tài liệu" }),
     ).toBeInTheDocument();
-    fireEvent.click(await screen.findByLabelText("Xem trước"));
+    fireEvent.click(await screen.findByLabelText("Xem chi tiết"));
     expect(
       (await screen.findAllByText("Chi tiết tài liệu")).length,
     ).toBeGreaterThan(0);
@@ -108,5 +113,40 @@ describe("V2AttachmentsPanel xem trước", () => {
     await waitFor(() =>
       expect(screen.queryAllByText("Chi tiết tài liệu")).toHaveLength(0),
     );
+  });
+
+  it("variant PREVIEW: tự động xem trước tệp đầu tiên và mở chi tiết khi bấm Xem chi tiết", async () => {
+    const secondItem = { ...item, id: "2", fileName: "b.pdf" };
+    const api: V2OwnerFilesApi = {
+      ...makeApi(),
+      list: vi.fn().mockResolvedValue({
+        items: [item, secondItem],
+        policy: {
+          maxFileBytes: 1024,
+          maxFilesPerRequest: 2,
+          allowedExtensions: ["pdf"],
+          allowedMimeTypes: [],
+        },
+        categories: ["HOA_DON", "KHAC"],
+      }),
+      downloadUrl: vi.fn().mockImplementation(async (id: string) => ({
+        url: `https://example.com/${id}.pdf`,
+        expiresIn: 300,
+      })),
+    };
+
+    renderPanel(api, false, V2AttachmentsVariant.PREVIEW);
+    expect(await screen.findByTitle("a.pdf")).toBeInTheDocument();
+
+    fireEvent.click(await screen.findByText("b.pdf"));
+    expect(await screen.findByTitle("b.pdf")).toBeInTheDocument();
+
+    const detailButtons = await screen.findAllByRole("button", {
+      name: "Xem chi tiết",
+    });
+    fireEvent.click(detailButtons[0]);
+    expect(
+      (await screen.findAllByText("Chi tiết tài liệu")).length,
+    ).toBeGreaterThan(0);
   });
 });
