@@ -35,6 +35,10 @@ registerV2ModuleLocale("inventoryMovements", {
     balance: {
       itemCode: "Mã hàng",
       itemName: "Tên hàng",
+      itemType: "Loại hàng",
+      itemGroup: "Nhóm sản phẩm",
+      branchId: "Chi nhánh",
+      noBranch: "(Không chi nhánh)",
       unit: "ĐVT",
       qtyReceived: "Nhập",
       qtyIssued: "Xuất",
@@ -95,6 +99,10 @@ registerV2ModuleLocale("inventoryMovements", {
     balance: {
       itemCode: "Item code",
       itemName: "Item name",
+      itemType: "Item type",
+      itemGroup: "Product group",
+      branchId: "Branch",
+      noBranch: "(No branch)",
       unit: "Unit",
       qtyReceived: "Received",
       qtyIssued: "Issued",

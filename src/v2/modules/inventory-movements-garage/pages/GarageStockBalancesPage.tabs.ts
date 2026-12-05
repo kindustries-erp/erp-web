@@ -93,7 +93,8 @@ export function buildGarageStockTabMetrics(
     }
     return metrics;
   }
-  if (tab === "OUT_OF_STOCK" || tab === "NEGATIVE") {
+  // Tồn âm: tổng thật là số âm, overview không có số theo tab nên không hiện số cứng 0
+  if (tab === "OUT_OF_STOCK") {
     return [
       {
         value: "0",

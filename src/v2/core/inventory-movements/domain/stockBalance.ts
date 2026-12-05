@@ -15,6 +15,10 @@ export interface StockBalanceRow {
   itemCode: string;
   itemName: string;
   unit: string;
+  /** Loại hàng theo danh mục (VT, PT, DV...), có khi ledger nối danh mục */
+  itemType?: string | null;
+  /** Nhóm sản phẩm theo danh mục, có khi ledger nối danh mục */
+  itemGroup?: string | null;
   qtyOnHand: number;
   avgCost: number;
   inventoryValue: number;
