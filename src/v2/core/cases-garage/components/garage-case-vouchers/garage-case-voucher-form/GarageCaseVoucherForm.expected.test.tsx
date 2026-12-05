@@ -42,4 +42,24 @@ describe("GarageCaseVoucherForm: phiếu dự kiến", () => {
     );
     expect(screen.getByText("Ngày dự kiến thu/chi")).toBeInTheDocument();
   });
+
+  it("công tắc nằm cùng hàng với radio Thu/Chi, mô tả chỉ qua icon chấm than", () => {
+    render(
+      <GarageCaseVoucherForm
+        context={context}
+        draft={draft}
+        onChange={vi.fn()}
+        allowExpected
+        columns={4}
+      />,
+    );
+    const radios = screen.getByRole("radiogroup", { name: "Loại phiếu" });
+    const toggle = screen.getByTestId("garage-voucher-expected");
+    expect(radios.parentElement).toBe(toggle.parentElement);
+    expect(screen.getAllByText("Phiếu dự kiến")).toHaveLength(1);
+    expect(
+      screen.getByRole("button", { name: "Giải thích phiếu dự kiến" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/chưa trừ công nợ/)).toBeNull();
+  });
 });

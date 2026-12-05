@@ -15,14 +15,15 @@ const FULL: Record<GarageVoucherColumns, string> = {
   4: "sm:col-span-2 xl:col-span-4",
 };
 
-/** Ô rộng nửa hàng ở lưới 4 cột (Loại phiếu, công tắc dự kiến, slot đối tượng). */
+/** Ô rộng nửa hàng ở lưới 4 cột (Bên trả, slot đối tượng). */
 const HALF_4 = "sm:col-span-2";
 
 /** Độ rộng ô ở lưới 4 cột; ô không khai báo rộng 1 cột (Số tiền, Ngày, Hình thức, Nội dung...). */
 const WIDTH_4: Partial<Record<keyof GarageCaseVoucherDraft, string>> = {
-  voucherType: HALF_4,
-  // Công tắc không có nhãn phía trên: canh đáy cho thẳng hàng với nhóm radio bên cạnh.
-  expected: `${HALF_4} sm:self-end`,
+  // Loại phiếu chiếm cả hàng: radio Thu/Chi và công tắc dự kiến nằm chung.
+  voucherType: FULL[4],
+  // Bên trả nửa hàng, chung hàng với ô đối tượng bên phải.
+  payerType: HALF_4,
   note: FULL[4],
 };
 

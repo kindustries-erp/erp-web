@@ -75,7 +75,8 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       type: "Loại phiếu",
       receiptHint: "Tiền khách hoặc bảo hiểm trả cho phiếu dịch vụ",
       paymentHint: "Tiền chi cho nhà cung cấp, gia công ngoài",
-      expected: "Phiếu dự kiến (chưa phát sinh tiền)",
+      expected: "Phiếu dự kiến",
+      expectedHintAria: "Giải thích phiếu dự kiến",
       expectedHint:
         "Khoản sẽ thu/chi sau, chưa trừ công nợ. Khi tiền về, dùng lệnh Xác nhận đã thu/chi.",
       expectedDateHint: "Ngày dự kiến thu/chi",
@@ -176,7 +177,8 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       type: "Voucher type",
       receiptHint: "Money paid by the customer or insurer for this case",
       paymentHint: "Money paid to suppliers and outside work",
-      expected: "Expected voucher (no money moved yet)",
+      expected: "Expected voucher",
+      expectedHintAria: "About expected vouchers",
       expectedHint:
         "Money to be received or paid later; debts are not settled yet. When the money arrives, use Confirm paid.",
       expectedDateHint: "Expected date",

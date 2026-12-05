@@ -13,7 +13,6 @@ import {
 import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
 import "../../garageCashflow.locale";
 import { GarageCashflowDrawerBody } from "./GarageCashflowDrawer.body";
-import { GarageCashflowTabLabel } from "./GarageCashflowDrawer.edit";
 import { useGarageCashflowDrawer } from "./GarageCashflowDrawer.hook";
 import {
   GarageCashflowDrawerMode as Mode,
@@ -67,12 +66,9 @@ export const GarageCashflowDrawer: React.FC<GarageCashflowDrawerProps> = (
     : [
         {
           key: Tab.DETAIL,
-          label: (
-            <GarageCashflowTabLabel
-              label={k("tabInfo")}
-              hasError={ctl.hasFormErrors}
-            />
-          ),
+          label: k("tabInfo"),
+          dot: ctl.hasFormErrors,
+          dotColor: "rose" as const,
         },
         transferTab,
       ];

@@ -3,7 +3,6 @@ import {
   GarageCaseVoucherForm,
   GarageVoucherCaseSplitList,
 } from "@/v2/core/cases-garage";
-import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2PendingFilesField } from "@/v2/shared/components/molecules";
 import { V2AttachmentsPanel } from "@/v2/shared/components";
 import { GARAGE_CASHFLOW_MAX_FILES, garageCashflowFilesApi } from "../../api";
@@ -15,29 +14,6 @@ import {
   GarageCashflowDrawerMode as Mode,
   GarageCashflowDrawerTab as Tab,
 } from "./GarageCashflowDrawer.type";
-
-/** Nhãn tab kèm chấm đỏ khi tab có ô lỗi. */
-export function GarageCashflowTabLabel({
-  label,
-  hasError,
-}: {
-  label: string;
-  hasError?: boolean;
-}) {
-  return (
-    <V2Text as="span" className="inline-flex items-center gap-1.5">
-      {label}
-      {hasError && (
-        <V2Text
-          as="span"
-          aria-hidden
-          data-testid="garage-cashflow-tab-error"
-          className="h-1.5 w-1.5 rounded-full bg-destructive"
-        />
-      )}
-    </V2Text>
-  );
-}
 
 /**
  * Thân drawer khi tạo/sửa: tab Thông tin (form 4 cột) và tab Chuyển khoản & QR.

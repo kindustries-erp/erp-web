@@ -52,8 +52,6 @@ export interface GarageVoucherFieldParams {
   showLicensePlate?: boolean;
   /** Ô đối tượng do module gắn vào (gợi ý danh bạ): ẩn ô nhập tên mặc định. */
   hidePartnerName?: boolean;
-  /** Hiện công tắc "Phiếu dự kiến" (chỉ khi tạo phiếu ở trang thu chi). */
-  allowExpected?: boolean;
 }
 
 /** Cấu hình ô của form phiếu thu chi garage. */
@@ -65,7 +63,6 @@ export function buildGarageVoucherFields({
   lockType,
   showLicensePlate,
   hidePartnerName,
-  allowExpected,
 }: GarageVoucherFieldParams): V2FormFieldConfig<GarageCaseVoucherDraft>[] {
   const tr = (key: string) => t(`v2.garageCaseVouchers.form.${key}`);
   const error = (field: keyof GarageCaseVoucherErrors) =>
@@ -105,15 +102,6 @@ export function buildGarageVoucherFields({
             ),
     },
     {
-      name: "expected",
-      label: tr("expected"),
-      type: "switch",
-      colSpan: 2,
-      disabled,
-      helperText: tr("expectedHint"),
-      visible: () => !!allowExpected,
-    },
-    {
       name: "amount",
       label: tr("amount"),
       type: "number",
@@ -138,6 +126,8 @@ export function buildGarageVoucherFields({
       name: "payerType",
       label: tr("payer"),
       type: "radio",
+      // Một hàng riêng ở modal 2 cột, đứng trước ô đối tượng.
+      colSpan: 2,
       optionsLayout: V2RadioCardLayout.INLINE,
       options: [
         option("KH", t("v2.garageCaseVouchers.payer.KH")),

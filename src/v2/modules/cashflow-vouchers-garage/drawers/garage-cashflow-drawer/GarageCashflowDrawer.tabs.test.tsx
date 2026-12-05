@@ -132,7 +132,9 @@ describe("GarageCashflowDrawer: tab Chuyển khoản & QR", () => {
     await userEvent.click(tab(/Chuyển khoản & QR/));
     await userEvent.click(screen.getByRole("button", { name: "Lưu phiếu" }));
     expect(screen.getByTestId("garage-cashflow-tab-info")).toBeVisible();
-    expect(screen.getByTestId("garage-cashflow-tab-error")).toBeInTheDocument();
+    const infoTab = tab(/Thông tin/);
+    expect(infoTab.querySelector(".bg-rose-500")).not.toBeNull();
+    expect(tab(/Chuyển khoản & QR/).querySelector(".bg-rose-500")).toBeNull();
   });
 
   it("xem: 3 tab Chi tiết / Chuyển khoản & QR / Trừ công nợ", async () => {

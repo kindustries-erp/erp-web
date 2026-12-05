@@ -24,6 +24,10 @@ import {
   layoutGarageVoucherFields,
   type GarageVoucherColumns,
 } from "./GarageCaseVoucherForm.layout";
+import {
+  GarageVoucherExpectedToggle,
+  withGarageVoucherTypeAddon,
+} from "./GarageCaseVoucherForm.typeRow";
 
 export interface GarageCaseVoucherFormProps {
   context: GarageCaseVoucherContext;
@@ -79,13 +83,7 @@ export function GarageCaseVoucherForm({
     lockType,
     showLicensePlate,
     hidePartnerName: !!partnerSlot,
-    allowExpected,
   });
-  const groups = groupGarageVoucherFields(
-    layoutGarageVoucherFields(fields, columns),
-  );
-  const gridClass = garageVoucherGridClass(columns);
-
   const handleChange = (name: keyof GarageCaseVoucherDraft, value: unknown) => {
     if (disabled) return;
     if (name === "voucherType") {
@@ -102,10 +100,32 @@ export function GarageCaseVoucherForm({
     onChange({ ...draft, [name]: value });
   };
 
+  const expectedToggle = allowExpected && (
+    <GarageVoucherExpectedToggle
+      t={t}
+      checked={!!draft.expected}
+      onCheckedChange={(checked) => handleChange("expected", checked)}
+      disabled={disabled}
+    />
+  );
+  const groups = groupGarageVoucherFields(
+    layoutGarageVoucherFields(
+      withGarageVoucherTypeAddon(fields, expectedToggle),
+      columns,
+    ),
+  );
+  const gridClass = garageVoucherGridClass(columns);
+
   // `contents`: ô của nhóm nằm thẳng trong lưới cha, chung hàng với slot.
-  const grid = (section: Section, inline = false) => (
+  // Bên trả đứng trước ô đối tượng (slot của module hoặc ô tên mặc định).
+  const isPayer = (f: { name: string }) => f.name === "payerType";
+  const grid = (
+    section: Section,
+    inline = false,
+    pick: (f: { name: string }) => boolean = () => true,
+  ) => (
     <V2FormGrid<GarageCaseVoucherDraft>
-      fields={groups[section]}
+      fields={groups[section].filter(pick)}
       values={draft}
       onChange={handleChange}
       gridClassName={inline ? "contents" : gridClass}
@@ -131,10 +151,11 @@ export function GarageCaseVoucherForm({
               {caseSlot}
             </div>
           )}
+          {grid(Section.PARTNER, true, isPayer)}
           {partnerSlot && (
             <div className={garageVoucherHalfClass(columns)}>{partnerSlot}</div>
           )}
-          {grid(Section.PARTNER, true)}
+          {grid(Section.PARTNER, true, (f) => !isPayer(f))}
         </div>,
       )}
       {attachmentSlot && section("attachments", attachmentSlot)}

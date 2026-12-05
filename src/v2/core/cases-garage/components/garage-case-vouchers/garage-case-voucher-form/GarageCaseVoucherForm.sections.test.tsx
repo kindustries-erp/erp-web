@@ -66,7 +66,7 @@ describe("GarageCaseVoucherForm: nhóm DrawerSection và slot", () => {
     ).toHaveTextContent("files");
   });
 
-  it("columns=4: lưới xl 4 cột, Loại phiếu rộng nửa hàng, radio nằm ngang", () => {
+  it("columns=4: lưới xl 4 cột, Loại phiếu cả hàng, radio nằm ngang", () => {
     render(
       <GarageCaseVoucherForm
         context={context}
@@ -82,7 +82,42 @@ describe("GarageCaseVoucherForm: nhóm DrawerSection và slot", () => {
       name: "Loại phiếu",
     });
     expect(typeGroup.className).toContain("flex-wrap");
-    expect(typeGroup.closest(".sm\\:col-span-2")).not.toBeNull();
+    expect(typeGroup.closest(".xl\\:col-span-4")).not.toBeNull();
+  });
+
+  it("Bên trả nằm ngang, đứng trước ô đối tượng (slot hoặc ô tên mặc định)", () => {
+    const before = (a: Node, b: Node) =>
+      !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const { unmount } = render(
+      <GarageCaseVoucherForm
+        context={context}
+        draft={draft}
+        onChange={vi.fn()}
+        columns={4}
+        partnerSlot={<span>partner-picker</span>}
+      />,
+    );
+    const payer = screen.getByRole("radiogroup", { name: "Bên trả" });
+    expect(payer.className).toContain("flex-wrap");
+    expect(payer.closest(".sm\\:col-span-2")).not.toBeNull();
+    expect(before(payer, screen.getByText("partner-picker"))).toBe(true);
+    unmount();
+
+    render(
+      <GarageCaseVoucherForm
+        context={context}
+        draft={draft}
+        onChange={vi.fn()}
+      />,
+    );
+    const modalPayer = screen.getByRole("radiogroup", { name: "Bên trả" });
+    expect(modalPayer.closest(".md\\:col-span-2")).not.toBeNull();
+    expect(
+      before(
+        modalPayer,
+        screen.getByPlaceholderText(/Bỏ trống thì lấy tên khách/),
+      ),
+    ).toBe(true);
   });
 
   it("mặc định 2 cột cho modal", () => {

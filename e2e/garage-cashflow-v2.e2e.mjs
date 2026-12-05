@@ -8,7 +8,8 @@
 // G. Nút chia đôi → Tạo phiếu chi: drawer chia nhóm, gõ đối tượng hiện gợi ý danh bạ, chọn thì tự điền
 //    tài khoản nhận + QR; lưu → API trả qr*, phiếu V1 cùng id có QR, danh bạ tăng lượt dùng; bản in có QR.
 // G1/H5: drawer 4 nhóm (Thông tin, Đối tượng và xe có Phiếu DV, Đính kèm, Ghi chú), công tắc một nhãn,
-//    Số tiền/Ngày/Nội dung cùng hàng ở 1600px. H5b: tài khoản nhận nằm ở tab "Chuyển khoản & QR".
+//    Số tiền/Ngày/Nội dung cùng hàng ở 1600px. H7: chữ tab đang chọn theo màu nút tab ở theme sáng/tối,
+//    công tắc dự kiến cạnh Thu/Chi (hover icon hiện mô tả), Bên trả cùng hàng và trước Đối tượng. H5b: tài khoản nhận nằm ở tab "Chuyển khoản & QR".
 // H6: tạo phiếu kèm 2 tệp → sửa thêm 1 → đủ 3 thì ẩn ô tải; API nhận tệp thứ 4 → 400.
 // CÓ GHI DB: chỉ chạy trên DB dev/test. Phiếu thử còn sót được hủy (soft) ở `finally`.
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin).
@@ -616,7 +617,8 @@ try {
         );
         // H5: công tắc chỉ một nhãn; Số tiền, Ngày, Nội dung cùng hàng.
         const switchLabels = await drawer
-          .getByText("Phiếu dự kiến (chưa phát sinh tiền)", { exact: true })
+          .getByTestId("garage-voucher-expected")
+          .getByText("Phiếu dự kiến", { exact: true })
           .count();
         const tops = [];
         for (const label of ["Số tiền (VNĐ)", "Ngày thu chi", "Nội dung"]) {
@@ -636,6 +638,74 @@ try {
           switchLabels === 1 &&
             tops.every((y) => y >= 0 && Math.abs(y - tops[0]) <= 4),
           `nhãn công tắc=${switchLabels} y=${tops.join("/")}`,
+        );
+      },
+    );
+
+    await step(
+      "H7 tab chuẩn, công tắc cạnh Thu/Chi, Bên trả trước Đối tượng",
+      page,
+      async () => {
+        const drawer = page.getByTestId("garage-cashflow-drawer");
+        const info = drawer.getByTestId("garage-cashflow-tab-info");
+        // Chữ tab đang chọn phải theo màu của nút tab (không bị ép text-foreground).
+        const tabColors = async () =>
+          page.getByRole("tab", { name: "Thông tin" }).evaluate((el) => {
+            const label = el.querySelector("span") ?? el;
+            return [getComputedStyle(el).color, getComputedStyle(label).color];
+          });
+        const light = await tabColors();
+        await page.evaluate(() =>
+          document.documentElement.classList.add("dark"),
+        );
+        await shot(page, "H7-dark");
+        const dark = await tabColors();
+        await page.evaluate(() =>
+          document.documentElement.classList.remove("dark"),
+        );
+        await shot(page, "H7-light");
+        const typeBox = await info
+          .getByRole("radio", { name: "Chi", exact: true })
+          .boundingBox();
+        const toggle = info.getByTestId("garage-voucher-expected");
+        const toggleBox = await toggle.boundingBox();
+        await toggle.getByTestId("garage-voucher-expected-hint").hover();
+        const tip = page.getByRole("tooltip");
+        await tip.first().waitFor({ timeout: 5000 });
+        const tipText = await tip.first().innerText();
+        await page.mouse.move(0, 0);
+        const sameRow =
+          !!typeBox &&
+          !!toggleBox &&
+          Math.abs(
+            typeBox.y +
+              typeBox.height / 2 -
+              (toggleBox.y + toggleBox.height / 2),
+          ) <= 12 &&
+          toggleBox.x > typeBox.x;
+        // Phiếu thu: Bên trả nằm cùng hàng, bên trái ô Đối tượng.
+        await info.getByRole("radio", { name: "Thu", exact: true }).click();
+        const payer = await info
+          .getByRole("radiogroup", { name: "Bên trả" })
+          .boundingBox();
+        const partnerBox = await info
+          .getByTestId("cashflow-partner-autocomplete")
+          .boundingBox();
+        await shot(page, "H7-receipt");
+        await info.getByRole("radio", { name: "Chi", exact: true }).click();
+        const payerFirst =
+          !!payer &&
+          !!partnerBox &&
+          payer.x < partnerBox.x &&
+          Math.abs(payer.y - partnerBox.y) <= 40;
+        check(
+          "H7 tab chuẩn, công tắc cạnh Thu/Chi, Bên trả trước Đối tượng",
+          light[0] === light[1] &&
+            dark[0] === dark[1] &&
+            sameRow &&
+            /chưa trừ công nợ/.test(tipText) &&
+            payerFirst,
+          `tab sáng=${light.join("|")} tối=${dark.join("|")} cùng hàng=${sameRow} tooltip="${tipText.slice(0, 40)}" bênTrả=${JSON.stringify(payer)} đốiTượng=${JSON.stringify(partnerBox)}`,
         );
       },
     );
