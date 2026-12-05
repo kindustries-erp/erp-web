@@ -51,6 +51,6 @@ Các token dưới đây đã khai báo sẵn và đổi theo theme (Default, Cl
 - Màu raw không đổi theo theme, nên dễ lệch khi chuyển Classic hoặc Midnight. Hex cứng trong `.tsx` thì tránh hẳn.
 - `blue-*`, `sky-*`, `indigo-*` bị cấm. Kiểm nhanh trong V2: `grep -rnE "(bg|text|border|ring|fill|stroke)-(blue|sky|indigo)-[0-9]{2,3}" src/v2 --include='*.tsx'` (kết quả phải rỗng).
 
-Drawer V2 (`V2DrawerSheet`, `src/v2/shared/components/molecules/v2-drawer-sheet/`): vỏ dạng floating card, overlay tối có blur nhẹ, viền mảnh cho header và footer.
+Drawer V2 (`V2DrawerSheet`, `src/v2/shared/components/molecules/v2-drawer-sheet/`): vỏ dạng floating card, overlay tối có blur nhẹ, viền mảnh cho header và footer. Riêng theme `google-light` / `google-dark` (`.theme-google`), trên desktop cả V2 (`side="floating"`) và V1 (`.slide-panel:not(.fullscreen-drawer)`) dùng token `--v2-drawer-top` (`56px`), `--v2-drawer-bottom` (`28px`, hoặc `64px` khi `document.documentElement[data-v2-bottom-tabbar="true"]`), `--v2-drawer-right` (`0px`), `--v2-drawer-radius` (`0px`), bỏ viền trên/phải/dưới, giới hạn overlay trong khoảng giữa header và footer, và chỉ giữ box-shadow bên trái để liền mạch với `V2TopNavBar` và footer.
 
 Khi đổi token, kiểm tra cả light và dark.
