@@ -1,6 +1,8 @@
 import * as React from "react";
 import { useReactToPrint } from "react-to-print";
 import type { CashflowVoucherRecord } from "@/v2/core/cashflow-vouchers";
+import { garageVoucherContentLabel } from "@/v2/core/cases-garage";
+import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2CompanyProfile } from "@/v2/modules/company-profile-management";
 import type { GarageCashflowPrintData } from "@/shared/components/print-templates/garage-cashflow-print-template";
 import { useGarageCashflowCompanyAccountsQuery } from "../../api";
@@ -12,6 +14,7 @@ import {
 /** In phiếu thu chi V2 (kèm thẻ QR chuyển khoản): dựng dữ liệu rồi mở hộp thoại in đúng một lần mỗi lần bấm. */
 export function useGarageCashflowPrint() {
   const { data: companyProfile } = useV2CompanyProfile();
+  const { t } = useV2Translation();
   const companyAccounts = useGarageCashflowCompanyAccountsQuery();
   const printRef = React.useRef<HTMLDivElement>(null);
   const pending = React.useRef(false);
@@ -39,9 +42,13 @@ export function useGarageCashflowPrint() {
         companyProfile?.companyName,
       ).catch(() => undefined);
       pending.current = true;
-      setPrintData(toGarageCashflowPrintData(record, qr));
+      setPrintData(
+        toGarageCashflowPrintData(record, qr, (value) =>
+          garageVoucherContentLabel(t, value),
+        ),
+      );
     },
-    [companyAccounts, companyProfile?.companyName],
+    [companyAccounts, companyProfile?.companyName, t],
   );
 
   return { companyProfile, printRef, printData, print };

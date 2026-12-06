@@ -71,6 +71,7 @@ export const V2StandardDrawerDesktop: React.FC<V2StandardDrawerProps> = (
         <DrawerHeader
           title={props.title}
           titleExtra={props.titleExtra}
+          headerNav={props.headerNav}
           subtitle={props.subtitle}
           icon={props.icon}
           onClose={h.requestClose}

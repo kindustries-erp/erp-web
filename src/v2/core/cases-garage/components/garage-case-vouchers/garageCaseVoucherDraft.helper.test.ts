@@ -3,6 +3,7 @@ import {
   createGarageVoucherDraft,
   hasGarageVoucherErrors,
   localDateKey,
+  switchGarageVoucherContent,
   switchGarageVoucherPayer,
   switchGarageVoucherType,
   toGarageVoucherPayload,
@@ -112,5 +113,27 @@ describe("garageCaseVoucherDraft.helper", () => {
       status: "EXPECTED",
     });
     expect(toGarageVoucherPayload(base)).not.toHaveProperty("status");
+  });
+});
+
+describe("switchGarageVoucherContent", () => {
+  it("phiếu thu chọn BH thanh toán thì bên trả là Bảo hiểm; KH thanh toán thì là Khách hàng", () => {
+    const bh = switchGarageVoucherContent(base, "3. BH thanh toán");
+    expect(bh.payerType).toBe("BH");
+    expect(bh.paymentContent).toBe("3. BH thanh toán");
+    const kh = switchGarageVoucherContent(bh, "1. KH thanh toán");
+    expect(kh.payerType).toBe("KH");
+  });
+
+  it("nội dung khác (ví dụ Khác) giữ nguyên bên trả", () => {
+    const next = switchGarageVoucherContent(base, "13. Khác");
+    expect(next.payerType).toBe(base.payerType);
+    expect(next.paymentContent).toBe("13. Khác");
+  });
+
+  it("phiếu chi không đổi bên trả", () => {
+    const pay = switchGarageVoucherType(base, "PAYMENT", context);
+    const next = switchGarageVoucherContent(pay, "3. BH thanh toán");
+    expect(next.payerType).toBe(pay.payerType);
   });
 });

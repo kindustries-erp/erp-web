@@ -11,6 +11,16 @@ export interface GarageCashflowCaseOption {
   revenue?: number | null;
   /** Còn phải thu của phiếu DV. */
   receivableBalance?: number | null;
+  /** Chi phí của phiếu DV (null khi chưa hoàn thành). */
+  cost?: number | null;
+  /** Số phải trả: chi phí trừ HH chung. */
+  payableAmount?: number | null;
+  /** Còn phải trả sau các khoản đã chi. */
+  remainingPayable?: number | null;
+  /** Phải thu khách hàng của phiếu DV. */
+  customerReceivable?: number | null;
+  /** Phải thu bảo hiểm của phiếu DV. */
+  insurerReceivable?: number | null;
 }
 
 /** Phần của dòng `GET api/v2/cases-garage` mà lookup đọc. */
@@ -21,6 +31,11 @@ interface GarageCashflowCaseLookupRow {
   customerName: string | null;
   totalAmountWithTax?: number | null;
   outstandingAmount?: number | null;
+  cost?: number | null;
+  payableAmount?: number | null;
+  remainingPayable?: number | null;
+  customerReceivableAmount?: number | null;
+  insurerReceivableAmount?: number | null;
 }
 
 const PAGE_SIZE = 20;
@@ -44,6 +59,11 @@ export const garageCashflowCaseLookupApi = {
       customerName: c.customerName,
       revenue: c.totalAmountWithTax ?? null,
       receivableBalance: c.outstandingAmount ?? null,
+      cost: c.cost ?? null,
+      payableAmount: c.payableAmount ?? null,
+      remainingPayable: c.remainingPayable ?? null,
+      customerReceivable: c.customerReceivableAmount ?? null,
+      insurerReceivable: c.insurerReceivableAmount ?? null,
     }));
   },
 };

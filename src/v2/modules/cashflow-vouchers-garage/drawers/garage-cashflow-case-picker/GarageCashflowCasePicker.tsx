@@ -2,6 +2,7 @@ import * as React from "react";
 import { V2Combobox } from "@/v2/shared/components/molecules/v2-combobox";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { garageVoucherCaseDebtDetail } from "@/v2/core/cases-garage";
 import type { GarageCashflowCaseOption } from "../../api";
 import { useGarageCashflowCasePicker } from "./GarageCashflowCasePicker.hook";
 
@@ -46,6 +47,10 @@ export const GarageCashflowCasePicker: React.FC<
             description: [c.licensePlate, c.customerName]
               .filter(Boolean)
               .join(" · "),
+            detail: garageVoucherCaseDebtDetail(
+              (key, params) => t(`v2.garageCaseVouchers.split.${key}`, params),
+              c,
+            ),
           }))}
         onValueChange={(id) => onChange(cases.find((c) => c.id === id) ?? null)}
         onSearchChange={setQuery}

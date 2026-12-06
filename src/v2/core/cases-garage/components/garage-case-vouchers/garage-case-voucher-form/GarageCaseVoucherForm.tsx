@@ -1,15 +1,9 @@
 import type * as React from "react";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
-import { DrawerSection } from "@/v2/shared/components/molecules/v2-drawer-section";
 import { V2FormGrid } from "@/v2/shared/components/molecules/v2-form-grid";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import {
-  switchGarageVoucherPayer,
-  switchGarageVoucherType,
-  type GarageCaseVoucherDraft,
-  type GarageVoucherPayer,
-  type GarageVoucherType,
-} from "../garageCaseVoucherDraft.helper";
+import type { GarageCaseVoucherDraft } from "../garageCaseVoucherDraft.helper";
+import { applyGarageVoucherFieldChange } from "./GarageCaseVoucherForm.change";
 import {
   buildGarageVoucherFields,
   GarageVoucherSection as Section,
@@ -21,7 +15,15 @@ import {
   garageVoucherHalfClass,
   layoutGarageVoucherFields,
 } from "./GarageCaseVoucherForm.layout";
-import { GarageVoucherNavKey } from "./GarageCaseVoucherForm.nav";
+import {
+  garageVoucherSectionLabelKey,
+  GarageVoucherNavKey,
+} from "./GarageCaseVoucherForm.nav";
+import {
+  GarageVoucherAmountHint,
+  GarageVoucherFormSection,
+  GarageVoucherGatedSlot,
+} from "./GarageCaseVoucherForm.parts";
 import type { GarageCaseVoucherFormProps } from "./GarageCaseVoucherForm.type";
 import {
   GarageVoucherExpectedToggle,
@@ -48,6 +50,7 @@ export function GarageCaseVoucherForm({
   attachmentSlot,
   allowExpected,
   columns = 2,
+  partnerPlacement = "partner",
 }: GarageCaseVoucherFormProps) {
   const { t } = useV2Translation();
   const tr = (key: string) => t(`v2.garageCaseVouchers.form.${key}`);
@@ -62,18 +65,14 @@ export function GarageCaseVoucherForm({
   });
   const handleChange = (name: keyof GarageCaseVoucherDraft, value: unknown) => {
     if (disabled) return;
-    if (name === "voucherType") {
-      if (lockType) return;
-      onChange(
-        switchGarageVoucherType(draft, value as GarageVoucherType, context),
-      );
-      return;
-    }
-    if (name === "payerType") {
-      onChange(switchGarageVoucherPayer(draft, value as GarageVoucherPayer));
-      return;
-    }
-    onChange({ ...draft, [name]: value });
+    const next = applyGarageVoucherFieldChange(
+      draft,
+      name,
+      value,
+      context,
+      lockType,
+    );
+    if (next) onChange(next);
   };
 
   const expectedToggle = allowExpected && (
@@ -91,10 +90,15 @@ export function GarageCaseVoucherForm({
     ),
   );
   const gridClass = garageVoucherGridClass(columns);
+  // Chưa nhập số tiền thì khóa phần đối tượng và phiếu DV (slot do module truyền vào).
+  const amountMissing = !disabled && !(Number(draft.amount) > 0);
 
   // `contents`: ô của nhóm nằm thẳng trong lưới cha, chung hàng với slot.
   // Bên trả đứng trước ô đối tượng (slot của module hoặc ô tên mặc định).
   const isPayer = (f: { name: string }) => f.name === "payerType";
+  const isCounterparty = (f: { name: string }) =>
+    isPayer(f) || f.name === "partnerName";
+  const inTransfer = partnerPlacement === "transfer" && !!transferSlot;
   const grid = (
     section: Section,
     inline = false,
@@ -107,10 +111,36 @@ export function GarageCaseVoucherForm({
       gridClassName={inline ? "contents" : gridClass}
     />
   );
+  const placement = inTransfer ? "transfer" : "partner";
   const section = (key: string, children: React.ReactNode) => (
-    <DrawerSection title={tr(`section.${key}`)} collapsible sectionKey={key}>
-      <div data-testid={`garage-voucher-section-${key}`}>{children}</div>
-    </DrawerSection>
+    <GarageVoucherFormSection
+      sectionKey={key}
+      title={tr(
+        `section.${garageVoucherSectionLabelKey(key as GarageVoucherNavKey, placement)}`,
+      )}
+    >
+      {children}
+    </GarageVoucherFormSection>
+  );
+  // Bên trả + Đối tượng: ở nhóm "Đối tượng và xe" (mặc định) hoặc đầu nhóm chuyển khoản.
+  const counterparty = (
+    <>
+      {grid(Section.PARTNER, true, isPayer)}
+      {partnerSlot && (
+        <GarageVoucherGatedSlot
+          locked={amountMissing}
+          className={garageVoucherHalfClass(columns)}
+        >
+          {partnerSlot}
+        </GarageVoucherGatedSlot>
+      )}
+    </>
+  );
+  const amountHint = amountMissing && (
+    <GarageVoucherAmountHint
+      text={tr("amountFirstHint")}
+      className={garageVoucherFullClass(columns)}
+    />
   );
 
   return (
@@ -119,22 +149,40 @@ export function GarageCaseVoucherForm({
       {section(
         Section.PARTNER,
         <div className={gridClass}>
+          {amountHint}
+          {!inTransfer && counterparty}
+          {grid(Section.PARTNER, true, (f) =>
+            inTransfer ? !isCounterparty(f) : !isPayer(f),
+          )}
           {caseSlot && (
-            <div
-              data-testid="garage-voucher-case"
+            <GarageVoucherGatedSlot
+              locked={amountMissing}
               className={garageVoucherFullClass(columns)}
+              testId="garage-voucher-case"
             >
               {caseSlot}
-            </div>
+            </GarageVoucherGatedSlot>
           )}
-          {grid(Section.PARTNER, true, isPayer)}
-          {partnerSlot && (
-            <div className={garageVoucherHalfClass(columns)}>{partnerSlot}</div>
-          )}
-          {grid(Section.PARTNER, true, (f) => !isPayer(f))}
         </div>,
       )}
-      {transferSlot && section(GarageVoucherNavKey.TRANSFER, transferSlot)}
+      {transferSlot &&
+        section(
+          GarageVoucherNavKey.TRANSFER,
+          inTransfer ? (
+            <div className="flex flex-col gap-3">
+              <div
+                className={gridClass}
+                data-testid="garage-voucher-counterparty"
+              >
+                {counterparty}
+                {grid(Section.PARTNER, true, (f) => f.name === "partnerName")}
+              </div>
+              {transferSlot}
+            </div>
+          ) : (
+            transferSlot
+          ),
+        )}
       {attachmentSlot &&
         section(GarageVoucherNavKey.ATTACHMENTS, attachmentSlot)}
       {section(

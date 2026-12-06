@@ -6,6 +6,8 @@ export interface V2ComboboxOption {
   disabled?: boolean;
   /** Dòng phụ nhỏ bên dưới nhãn (ví dụ mã số thuế) */
   description?: string;
+  /** Dòng phụ thứ hai bên dưới mô tả (ví dụ số công nợ), luôn hiện trên desktop và mobile */
+  detail?: string;
   /** Biểu tượng hoặc ảnh logo hiển thị bên cạnh nhãn */
   icon?: ReactNode;
   /** Nhãn nhóm hiển thị phía trên khi các option được phân nhóm */

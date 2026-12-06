@@ -18,6 +18,8 @@ interface V2SectionNavLinkProps {
   prevDone: boolean;
   /** Thanh đang thu gọn: chỉ mục đang xem hiện chữ. */
   compact: boolean;
+  /** Nút thấp hơn (h-7), dùng khi nav nằm trên header drawer. */
+  dense?: boolean;
   onJump: (key: string) => void;
 }
 
@@ -48,6 +50,7 @@ export const V2SectionNavLink: React.FC<V2SectionNavLinkProps> = ({
   current,
   prevDone,
   compact,
+  dense = false,
   onJump,
 }) => {
   const { t } = useV2Translation();
@@ -76,7 +79,8 @@ export const V2SectionNavLink: React.FC<V2SectionNavLinkProps> = ({
           data-status={item.status ?? "none"}
           onClick={() => onJump(item.key)}
           className={cn(
-            "relative z-10 h-8 shrink-0 gap-1.5 rounded-md px-1.5 text-xs max-sm:min-h-11 max-sm:min-w-11",
+            "relative z-10 shrink-0 gap-1.5 rounded-md px-1.5 text-xs max-sm:min-h-11 max-sm:min-w-11",
+            dense ? "h-7" : "h-8",
             "hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]",
             showLabel && "pr-2.5",
             current ? "font-semibold hover:bg-transparent" : "font-medium",

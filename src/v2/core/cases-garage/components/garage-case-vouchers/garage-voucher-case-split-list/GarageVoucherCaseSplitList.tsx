@@ -15,6 +15,7 @@ import {
   sumCaseSplits,
   type GarageVoucherCaseSplitItem,
 } from "../garageVoucherCaseSplit.rule";
+import type { GarageVoucherType } from "../garageCaseVoucherDraft.helper";
 import { GarageVoucherCaseSplitRow } from "./GarageVoucherCaseSplitRow";
 
 export interface GarageVoucherCaseSplitListProps {
@@ -27,6 +28,8 @@ export interface GarageVoucherCaseSplitListProps {
     item: GarageVoucherCaseSplitItem,
     index: number,
   ) => React.ReactNode;
+  /** Loại phiếu đang lập, để khối công nợ từng phiếu DV làm nổi đúng dòng. */
+  voucherType: GarageVoucherType;
   disabled?: boolean;
   /** Lỗi khi bấm lưu (đã dịch), hiện dưới danh sách. */
   error?: string | null;
@@ -42,6 +45,7 @@ export function GarageVoucherCaseSplitList({
   items,
   onChange,
   renderCasePicker,
+  voucherType,
   disabled,
   error,
   "data-testid": testId = "garage-voucher-case-split-list",
@@ -110,6 +114,7 @@ export function GarageVoucherCaseSplitList({
           onAmountChange={(amount) => patch(index, { amount })}
           onRemove={() => onChange(items.filter((_, i) => i !== index))}
           disabled={disabled}
+          voucherType={voucherType}
         />
       ))}
 

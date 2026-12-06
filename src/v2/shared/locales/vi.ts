@@ -106,6 +106,7 @@ export const v2Vi = {
       subtitle: "Tùy chỉnh chủ đề màu sắc và ngôn ngữ hiển thị",
     },
     common: {
+      amountInWordsPrefix: "Bằng chữ:",
       close: "Đóng",
       save: "Lưu",
       saveDraft: "Lưu nháp",

@@ -78,4 +78,24 @@ describe("V2ComboboxList tooltip", () => {
       screen.getByRole("option", { name: "Light Classic" }),
     ).toBeInTheDocument();
   });
+
+  it("option có detail hiện dòng thứ ba bên dưới mô tả, cả desktop", () => {
+    render(
+      <V2ComboboxList
+        {...baseProps}
+        options={[
+          {
+            value: "9",
+            label: "SC-9",
+            description: "29B-9 · Khách C",
+            detail: "Phải thu BH 4.000.000 · KH 1.000.000",
+          },
+        ]}
+      />,
+    );
+    const detail = screen.getByText("Phải thu BH 4.000.000 · KH 1.000.000");
+    expect(detail).toBeInTheDocument();
+    expect(detail.className).not.toContain("truncate");
+    expect(detail.className).toContain("whitespace-normal");
+  });
 });

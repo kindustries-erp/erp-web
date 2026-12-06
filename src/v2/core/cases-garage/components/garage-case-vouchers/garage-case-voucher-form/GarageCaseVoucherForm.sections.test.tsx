@@ -52,7 +52,8 @@ describe("GarageCaseVoucherForm: nhóm DrawerSection và slot", () => {
     );
     const partner = screen.getByTestId("garage-voucher-section-partner");
     const grid = partner.firstElementChild as HTMLElement;
-    expect(grid.firstElementChild).toHaveAttribute(
+    // Phiếu DV nằm sau hàng Bên trả / Đối tượng / Biển số.
+    expect(grid.lastElementChild).toHaveAttribute(
       "data-testid",
       "garage-voucher-case",
     );
@@ -85,7 +86,7 @@ describe("GarageCaseVoucherForm: nhóm DrawerSection và slot", () => {
     expect(typeGroup.closest(".xl\\:col-span-4")).not.toBeNull();
   });
 
-  it("Bên trả nằm ngang, đứng trước ô đối tượng (slot hoặc ô tên mặc định)", () => {
+  it("Bên trả là combobox, đứng trước ô đối tượng cùng hàng (columns=4)", () => {
     const before = (a: Node, b: Node) =>
       !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
     const { unmount } = render(
@@ -97,27 +98,13 @@ describe("GarageCaseVoucherForm: nhóm DrawerSection và slot", () => {
         partnerSlot={<span>partner-picker</span>}
       />,
     );
-    const payer = screen.getByRole("radiogroup", { name: "Bên trả" });
-    expect(payer.className).toContain("flex-wrap");
-    expect(payer.closest(".sm\\:col-span-2")).not.toBeNull();
-    expect(before(payer, screen.getByText("partner-picker"))).toBe(true);
-    unmount();
-
-    render(
-      <GarageCaseVoucherForm
-        context={context}
-        draft={draft}
-        onChange={vi.fn()}
-      />,
-    );
-    const modalPayer = screen.getByRole("radiogroup", { name: "Bên trả" });
-    expect(modalPayer.closest(".md\\:col-span-2")).not.toBeNull();
+    const payerLabel = screen.getByText("Bên trả");
+    expect(before(payerLabel, screen.getByText("partner-picker"))).toBe(true);
+    // Đối tượng chiếm 2 ô ở xl, nên Bên trả (1 ô) + Đối tượng (2 ô) + Biển số (1 ô) = 4 ô.
     expect(
-      before(
-        modalPayer,
-        screen.getByPlaceholderText(/Bỏ trống thì lấy tên khách/),
-      ),
-    ).toBe(true);
+      screen.getByText("partner-picker").closest(".xl\\:col-span-2"),
+    ).not.toBeNull();
+    unmount();
   });
 
   it("slot QR là nhóm riêng sau Đối tượng và xe; nhóm có data-section-key cho mục lục", () => {

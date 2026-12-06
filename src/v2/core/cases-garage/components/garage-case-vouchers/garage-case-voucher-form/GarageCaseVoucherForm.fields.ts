@@ -1,9 +1,12 @@
+import { createElement } from "react";
 import type { V2FormFieldConfig } from "@/v2/shared/components/molecules/v2-form-grid";
+import { V2AmountInWords } from "@/v2/shared/components/molecules/v2-amount-in-words";
 import { V2RadioCardLayout } from "@/v2/shared/components/molecules/v2-radio-card-group";
 import {
   GARAGE_VOUCHER_METHODS,
   garageVoucherContentsFor,
 } from "../garageCaseVoucherCatalog";
+import { garageVoucherContentLabel } from "../garageCaseVoucherContent";
 import type {
   GarageCaseVoucherDraft,
   GarageCaseVoucherErrors,
@@ -77,6 +80,9 @@ export function buildGarageVoucherFields({
     label,
     disabled: disabled || lockType,
   });
+  // Đối tượng và xe chỉ mở khi đã nhập số tiền (xem `amountFirstHint` ở form).
+  const partnerDisabled = (values: GarageCaseVoucherDraft) =>
+    !!disabled || !(Number(values.amount) > 0);
   const contents = garageVoucherContentsFor(draft.voucherType);
   const contentOptions =
     draft.paymentContent && !contents.includes(draft.paymentContent)
@@ -111,6 +117,8 @@ export function buildGarageVoucherFields({
       placeholder: tr("amountPlaceholder"),
       disabled,
       error: error("amount"),
+      helperText: (values) =>
+        createElement(V2AmountInWords, { value: values.amount }),
     },
     {
       name: "transDate",
@@ -125,10 +133,8 @@ export function buildGarageVoucherFields({
     {
       name: "payerType",
       label: tr("payer"),
-      type: "radio",
-      // Một hàng riêng ở modal 2 cột, đứng trước ô đối tượng.
-      colSpan: 2,
-      optionsLayout: V2RadioCardLayout.INLINE,
+      type: "select",
+      disabled: partnerDisabled,
       options: [
         option("KH", t("v2.garageCaseVouchers.payer.KH")),
         option("BH", t("v2.garageCaseVouchers.payer.BH")),
@@ -148,7 +154,7 @@ export function buildGarageVoucherFields({
       name: "partnerName",
       label: tr("partnerName"),
       placeholder: tr("partnerNamePlaceholder"),
-      disabled,
+      disabled: partnerDisabled,
       error: error("partnerName"),
       visible: () => !hidePartnerName,
     },
@@ -160,14 +166,16 @@ export function buildGarageVoucherFields({
       placeholder: tr("paymentContentPlaceholder"),
       disabled,
       error: error("paymentContent"),
-      options: contentOptions.map((content) => option(content, content)),
+      options: contentOptions.map((content) =>
+        option(content, garageVoucherContentLabel(t, content)),
+      ),
     },
     {
       name: "licensePlate",
       label: tr("licensePlate"),
       placeholder: tr("licensePlatePlaceholder"),
       uppercase: true,
-      disabled,
+      disabled: partnerDisabled,
       visible: () => !!showLicensePlate,
     },
     {

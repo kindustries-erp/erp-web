@@ -110,6 +110,16 @@ export interface GarageVoucherCaseSplitItem extends GarageVoucherCaseSplitDraft 
   revenue?: number | null;
   /** Còn phải thu (phiếu thu) hoặc còn phải trả (phiếu chi) của phiếu DV. */
   balance?: number | null;
+  /** Chi phí phiếu DV (null khi chưa có dữ liệu hoặc chưa hoàn thành). */
+  cost?: number | null;
+  /** Số phải trả của phiếu DV: chi phí trừ HH chung. */
+  payableAmount?: number | null;
+  /** Còn phải trả của phiếu DV sau các khoản đã chi. */
+  remainingPayable?: number | null;
+  /** Phải thu khách hàng của phiếu DV. */
+  customerReceivable?: number | null;
+  /** Phải thu bảo hiểm của phiếu DV. */
+  insurerReceivable?: number | null;
 }
 
 /** Số dòng tối đa, khớp `GARAGE_VOUCHER_MAX_CASE_SPLITS` ở erp-api. */

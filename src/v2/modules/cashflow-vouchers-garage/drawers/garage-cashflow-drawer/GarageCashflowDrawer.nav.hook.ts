@@ -2,6 +2,7 @@ import * as React from "react";
 import { isCashflowAccountNumberInvalid } from "@/v2/core/cashflow-vouchers";
 import {
   garageVoucherNavKeys,
+  garageVoucherSectionLabelKey,
   garageVoucherSectionStates,
   type GarageVoucherSectionInput,
 } from "@/v2/core/cases-garage";
@@ -15,6 +16,9 @@ import { garageCashflowFilesApi } from "../../api";
 import type { useGarageCashflowForm } from "./GarageCashflowDrawer.form.hook";
 
 type Translate = (key: string) => string;
+
+/** Drawer thu chi: Bên trả + Đối tượng nằm đầu nhóm chuyển khoản (danh bạ lưu nhanh người trả/nhận). */
+export const GARAGE_CASHFLOW_PARTNER_PLACEMENT = "transfer" as const;
 type FormController = ReturnType<typeof useGarageCashflowForm>;
 
 /** Ô bắt buộc để tạo QR: phiếu thu cần tài khoản công ty, phiếu chi cần ngân hàng + số TK. */
@@ -66,6 +70,7 @@ export function useGarageCashflowSectionNav(
     splitError: form.splitError,
     transfer: transferInput(form),
     attachmentCount,
+    partnerPlacement: GARAGE_CASHFLOW_PARTNER_PLACEMENT,
   });
   const firstError = keys.find(
     (key) => states[key].status === V2SectionStatus.ERROR,
@@ -82,17 +87,23 @@ export function useGarageCashflowSectionNav(
     revealV2Section(latest.current, bodyRef.current);
   }, [tick]);
 
-  const items: V2SectionNavItem[] = keys.map((key) => ({
-    key,
-    label: t(`v2.garageCaseVouchers.form.section.${key}`),
-    shortLabel: t(`v2.garageCaseVouchers.form.sectionShort.${key}`),
-    status: states[key].status,
-    progress: states[key].progress,
-    hint:
-      states[key].missing
-        .map((code) => t(`v2.garageCaseVouchers.form.missing.${code}`))
-        .join(", ") || undefined,
-  }));
+  const items: V2SectionNavItem[] = keys.map((key) => {
+    const label = garageVoucherSectionLabelKey(
+      key,
+      GARAGE_CASHFLOW_PARTNER_PLACEMENT,
+    );
+    return {
+      key,
+      label: t(`v2.garageCaseVouchers.form.section.${label}`),
+      shortLabel: t(`v2.garageCaseVouchers.form.sectionShort.${label}`),
+      status: states[key].status,
+      progress: states[key].progress,
+      hint:
+        states[key].missing
+          .map((code) => t(`v2.garageCaseVouchers.form.missing.${code}`))
+          .join(", ") || undefined,
+    };
+  });
 
   return {
     bodyRef,

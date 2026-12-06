@@ -106,6 +106,7 @@ export const v2En: V2Dictionary = {
       subtitle: "Customize color theme and display language",
     },
     common: {
+      amountInWordsPrefix: "In words:",
       close: "Close",
       save: "Save",
       saveDraft: "Save Draft",

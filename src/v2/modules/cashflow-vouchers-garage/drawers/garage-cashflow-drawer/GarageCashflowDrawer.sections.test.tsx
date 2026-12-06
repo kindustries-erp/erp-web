@@ -110,8 +110,8 @@ describe("GarageCashflowDrawer: một form có mục lục, QR là một nhóm",
     ).map((b) => b.dataset.label);
     expect(full).toEqual([
       "Thông tin phiếu",
-      "Đối tượng và xe",
-      "Chuyển khoản & QR",
+      "Xe và phiếu dịch vụ",
+      "Đối tượng & chuyển khoản",
       "Đính kèm",
       "Ghi chú",
     ]);
@@ -120,7 +120,7 @@ describe("GarageCashflowDrawer: một form có mục lục, QR là một nhóm",
     ).map((b) => b.textContent?.trim());
     expect(short).toEqual([
       "Thông tin",
-      "Đối tượng",
+      "Phiếu DV",
       "Chuyển khoản",
       "Đính kèm",
       "Ghi chú",
@@ -165,7 +165,7 @@ describe("GarageCashflowDrawer: một form có mục lục, QR là một nhóm",
 
   it("tạo: lưu thiếu số tiền thì cuộn tới Thông tin phiếu, mục báo lỗi", async () => {
     renderDrawer(Mode.CREATE);
-    await userEvent.click(navChip(/Chuyển khoản & QR/));
+    await userEvent.click(navChip(/Đối tượng & chuyển khoản/));
     scrollIntoView.mockClear();
     await userEvent.click(screen.getByRole("button", { name: "Lưu phiếu" }));
     const scrolledTo = () =>
@@ -174,7 +174,7 @@ describe("GarageCashflowDrawer: một form có mục lục, QR là một nhóm",
       );
     await waitFor(() => expect(scrolledTo()).toContain("info"));
     expect(navChip(/Thông tin phiếu/)).toHaveAttribute("data-status", "error");
-    expect(navChip(/Chuyển khoản & QR/)).not.toHaveAttribute(
+    expect(navChip(/Đối tượng & chuyển khoản/)).not.toHaveAttribute(
       "data-status",
       "error",
     );

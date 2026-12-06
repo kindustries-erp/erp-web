@@ -71,6 +71,8 @@ export interface V2StandardDrawerProps {
 
   title: string | React.ReactNode;
   titleExtra?: React.ReactNode;
+  /** Thanh mục lục (hoặc nội dung khác) nằm trên header, cùng hàng title. Chỉ hiện trên desktop; mobile không render. */
+  headerNav?: React.ReactNode;
   subtitle?: React.ReactNode;
   icon?: React.ReactNode;
 

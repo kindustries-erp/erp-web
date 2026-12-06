@@ -13,6 +13,7 @@ import { GarageCashflowPartnerField } from "../../components/garage-cashflow-par
 import { GarageCashflowPaymentQr } from "../../components/garage-cashflow-payment-qr";
 import { GarageCashflowCasePicker } from "../garage-cashflow-case-picker";
 import type { GarageCashflowDrawerController } from "./GarageCashflowDrawer.hook";
+import { GARAGE_CASHFLOW_PARTNER_PLACEMENT } from "./GarageCashflowDrawer.nav.hook";
 import { GarageCashflowDrawerMode as Mode } from "./GarageCashflowDrawer.type";
 
 /**
@@ -21,8 +22,10 @@ import { GarageCashflowDrawerMode as Mode } from "./GarageCashflowDrawer.type";
  */
 export function GarageCashflowDrawerEditBody({
   ctl,
+  inlineNav = false,
 }: {
   ctl: GarageCashflowDrawerController;
+  inlineNav?: boolean;
 }) {
   const { mode, record, form } = ctl;
   const transferContent = buildCashflowTransferContent({
@@ -33,10 +36,12 @@ export function GarageCashflowDrawerEditBody({
 
   return (
     <>
-      <V2SectionNav
-        items={ctl.nav.items}
-        ariaLabel={ctl.t("v2.garageCashflow.drawer.sectionNav")}
-      />
+      {inlineNav && (
+        <V2SectionNav
+          items={ctl.nav.items}
+          ariaLabel={ctl.t("v2.garageCashflow.drawer.sectionNav")}
+        />
+      )}
       <GarageCaseVoucherForm
         context={form.context}
         draft={form.draft}
@@ -48,6 +53,7 @@ export function GarageCashflowDrawerEditBody({
         allowExpected={mode === Mode.CREATE}
         showLicensePlate
         columns={4}
+        partnerPlacement={GARAGE_CASHFLOW_PARTNER_PLACEMENT}
         transferSlot={
           <GarageCashflowPaymentQr
             voucherType={form.draft.voucherType}
@@ -102,6 +108,7 @@ function GarageCashflowCaseSplitField({
       total={form.draft.amount}
       items={form.splits.items}
       onChange={form.splits.setItems}
+      voucherType={form.draft.voucherType}
       disabled={ctl.saving}
       error={
         form.splitError

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { garageVoucherContentLabel } from "@/v2/core/cases-garage";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
@@ -38,7 +39,7 @@ export const CashflowVoucherInfo: React.FC<CashflowVoucherInfoProps> = ({
       </V2Text>,
     ],
     ["paymentMethod", r.paymentMethod],
-    ["paymentContent", r.paymentContent],
+    ["paymentContent", garageVoucherContentLabel(t, r.paymentContent)],
     ["case", caseCode ?? (r.caseId ? "—" : null)],
     ["licensePlate", r.licensePlate],
     ["partnerName", r.partnerName],

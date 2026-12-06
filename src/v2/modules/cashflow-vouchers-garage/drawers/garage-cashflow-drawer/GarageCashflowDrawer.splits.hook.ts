@@ -88,6 +88,11 @@ export function useGarageCashflowCaseSplits(
         amount: preset.amount,
         revenue: option.revenue ?? null,
         balance: option.receivableBalance ?? null,
+        cost: option.cost ?? null,
+        payableAmount: option.payableAmount ?? null,
+        remainingPayable: option.remainingPayable ?? null,
+        customerReceivable: option.customerReceivable ?? null,
+        insurerReceivable: option.insurerReceivable ?? null,
       },
     ];
   }, [caseCode, editing, preset, record]);
@@ -123,6 +128,11 @@ export function useGarageCashflowCaseSplits(
           licensePlate: option?.licensePlate ?? null,
           revenue: option?.revenue ?? null,
           balance,
+          cost: option?.cost ?? null,
+          payableAmount: option?.payableAmount ?? null,
+          remainingPayable: option?.remainingPayable ?? null,
+          customerReceivable: option?.customerReceivable ?? null,
+          insurerReceivable: option?.insurerReceivable ?? null,
           amount:
             item.amount ??
             (option ? suggestCaseSplitAmount(amount, others, balance) : null),

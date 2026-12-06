@@ -11,17 +11,24 @@ import {
   type DrawerAction,
 } from "@/v2/shared/components/organisms/v2-standard-drawer";
 import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
+import {
+  findV2ScrollParent,
+  V2SectionNav,
+  V2SectionNavVariant,
+} from "@/v2/shared/components/molecules/v2-section-nav";
+import { useViewport } from "@/v2/shared/hooks/useViewport";
 import "../../garageCashflow.locale";
 import { GarageCashflowDrawerBody } from "./GarageCashflowDrawer.body";
 import { useGarageCashflowDrawer } from "./GarageCashflowDrawer.hook";
+import { garageCashflowViewNavItems } from "./GarageCashflowDrawer.viewNav";
 import {
   GarageCashflowDrawerMode as Mode,
   GarageCashflowDrawerTab as Tab,
   type GarageCashflowDrawerProps,
 } from "./GarageCashflowDrawer.type";
 
-/** Drawer phiếu thu chi garage: xem (tab Chi tiết / Trừ công nợ), tạo và sửa (một form có thanh mục lục). */
-export const GarageCashflowDrawer: React.FC<GarageCashflowDrawerProps> = (
+/** Thân drawer: xem (tab Chi tiết / Trừ công nợ), tạo và sửa (một form có thanh mục lục). */
+const GarageCashflowDrawerInner: React.FC<GarageCashflowDrawerProps> = (
   props,
 ) => {
   const ctl = useGarageCashflowDrawer(props);
@@ -64,7 +71,31 @@ export const GarageCashflowDrawer: React.FC<GarageCashflowDrawerProps> = (
       ]
     : [];
 
-  const body = <GarageCashflowDrawerBody ctl={ctl} />;
+  // Desktop: mục lục nằm trên header cùng hàng title. Mobile: giữ mục lục dính đầu thân.
+  const { isMobile } = useViewport();
+  // Vùng cuộn của thân drawer, đọc khi cần (lúc mục lục mount, thân đã có trong DOM).
+  const scrollRootRef = React.useMemo(
+    () => ({
+      get current() {
+        return findV2ScrollParent(ctl.nav.bodyRef.current);
+      },
+    }),
+    [ctl.nav.bodyRef],
+  );
+  const showHeaderNav =
+    !isMobile &&
+    !(viewing && ctl.tab === Tab.ALLOCATIONS) &&
+    (!viewing || !!record);
+  const headerNav = showHeaderNav ? (
+    <V2SectionNav
+      variant={V2SectionNavVariant.HEADER}
+      items={viewing ? garageCashflowViewNavItems(ctl) : ctl.nav.items}
+      ariaLabel={t("v2.garageCashflow.drawer.sectionNav")}
+      scrollRootRef={scrollRootRef}
+    />
+  ) : undefined;
+
+  const body = <GarageCashflowDrawerBody ctl={ctl} inlineNav={isMobile} />;
 
   return (
     <>
@@ -79,6 +110,7 @@ export const GarageCashflowDrawer: React.FC<GarageCashflowDrawerProps> = (
         layout={V2DrawerLayout.ONE_COLUMN}
         loading={ctl.loading}
         error={ctl.loadError ? k("loadError") : null}
+        headerNav={headerNav}
         tabs={tabs}
         activeTabKey={ctl.tab}
         onTabChange={(key) => ctl.setTab(key as Tab)}
@@ -121,5 +153,23 @@ export const GarageCashflowDrawer: React.FC<GarageCashflowDrawerProps> = (
       />
     </>
   );
+};
+GarageCashflowDrawerInner.displayName = "GarageCashflowDrawerInner";
+
+/**
+ * Drawer phiếu thu chi garage. Page luôn mount drawer (state = null khi đóng), nên mỗi lần mở
+ * mount lại thân bằng `key` mới để form, dòng chia, tệp chờ và lỗi của lần trước không còn sót.
+ */
+export const GarageCashflowDrawer: React.FC<GarageCashflowDrawerProps> = (
+  props,
+) => {
+  const open = !!props.state;
+  const [session, setSession] = React.useState(0);
+  const [wasOpen, setWasOpen] = React.useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setSession((n) => n + 1);
+  }
+  return <GarageCashflowDrawerInner key={session} {...props} />;
 };
 GarageCashflowDrawer.displayName = "GarageCashflowDrawer";

@@ -33,6 +33,7 @@ const setup = (
       items={items}
       onChange={onChange}
       renderCasePicker={(item) => <span>{item.caseCode ?? "chọn"}</span>}
+      voucherType="RECEIPT"
       {...props}
     />,
   );
@@ -108,5 +109,30 @@ describe("GarageVoucherCaseSplitList", () => {
     expect(
       screen.queryByTestId("garage-voucher-case-split-list-total"),
     ).toBeNull();
+  });
+
+  it("khối công nợ nằm hàng riêng trải hết bề ngang (không nằm trong cột số tiền)", () => {
+    setup({
+      items: [
+        { key: "a", caseId: "c1", caseCode: "SC-1", amount: 100, cost: 50 },
+      ],
+    });
+    const block = screen.getByTestId("garage-voucher-case-financials");
+    expect(block.parentElement?.className).toContain("sm:col-span-full");
+  });
+
+  it("nút xóa nằm cạnh ô số tiền, trước bảng công nợ (không rớt xuống cuối dòng)", () => {
+    setup({
+      items: [
+        { key: "a", caseId: "c1", caseCode: "SC-1", amount: 100, cost: 50 },
+      ],
+    });
+    const row = screen.getByTestId("garage-voucher-case-split-row-0");
+    const remove = screen.getByRole("button", { name: "Bỏ phiếu DV này" });
+    const table = screen.getByTestId("garage-voucher-case-financials");
+    expect(
+      remove.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(row.contains(remove)).toBe(true);
   });
 });

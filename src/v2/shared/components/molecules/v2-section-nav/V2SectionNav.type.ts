@@ -1,3 +1,5 @@
+import type * as React from "react";
+
 /** Trạng thái dữ liệu của một nhóm trong form, hiện bằng biểu tượng trên thanh mục lục. */
 export enum V2SectionStatus {
   /** Chưa ô nào có giá trị do người dùng nhập. */
@@ -24,8 +26,17 @@ export interface V2SectionNavItem {
   progress?: number;
 }
 
+/** `body`: dính đầu vùng cuộn của form (mặc định). `header`: nằm trên header drawer, vùng cuộn do `scrollRootRef` chỉ định. */
+export enum V2SectionNavVariant {
+  BODY = "body",
+  HEADER = "header",
+}
+
 export interface V2SectionNavProps {
   items: V2SectionNavItem[];
+  variant?: V2SectionNavVariant | `${V2SectionNavVariant}`;
+  /** Vùng cuộn chứa các nhóm (bắt buộc khi `variant` là header, vì nav không nằm trong vùng cuộn). */
+  scrollRootRef?: React.RefObject<HTMLElement | null>;
   /** Nhãn của vùng điều hướng; cũng là tiêu đề nhỏ đầu thanh (ẩn trên mobile). */
   ariaLabel: string;
   className?: string;
