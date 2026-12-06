@@ -4,7 +4,6 @@ import {
   V2TablePaginationVariant,
 } from "@/v2/shared/components/molecules/v2-table-pagination";
 import { V2TableContextMenu } from "@/v2/shared/components/molecules/v2-table-row-actions";
-import { V2SelectionSummary } from "@/v2/shared/components/molecules/v2-selection-summary";
 import { cn } from "@/v2/shared/utils/cn";
 import { V2TableGrid } from "../grid/V2StandardTable.grid";
 import { V2TableFilterDrawer } from "../filterpanel/filterdrawer";
@@ -31,7 +30,6 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
     menuGroups,
     summaryValues,
     hasSummary,
-    selectionSummary,
     totalPages,
     panel,
     filterPresets,
@@ -101,15 +99,6 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
               }
             />
           </div>
-          {selectionSummary.visible && (
-            <div className="flex shrink-0 justify-end">
-              <V2SelectionSummary
-                count={selectionSummary.count}
-                metrics={selectionSummary.metrics}
-                primaryKey={selectionSummary.primaryKey}
-              />
-            </div>
-          )}
           <V2TablePagination
             page={state.query.page}
             pageSize={state.query.pageSize}

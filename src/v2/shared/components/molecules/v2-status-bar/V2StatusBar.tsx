@@ -21,6 +21,7 @@ export const V2StatusBar: React.FC<V2StatusBarProps> = ({
   logoUrl,
   onBranchClick,
   statusActions,
+  selectionSlot,
   endActions,
   showEnvIndicator = true,
   openTabCount,
@@ -124,6 +125,8 @@ export const V2StatusBar: React.FC<V2StatusBarProps> = ({
         )}
 
         {statusActions}
+
+        {selectionSlot}
 
         {statusActions && showUtilities && (
           <V2Divider

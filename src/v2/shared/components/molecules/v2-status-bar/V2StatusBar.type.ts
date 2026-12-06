@@ -22,6 +22,8 @@ export interface V2StatusBarProps
   logoUrl?: string;
   onBranchClick?: () => void;
   statusActions?: ReactNode;
+  /** Slot đặt trước cụm tiện ích (vd: tổng các dòng đã chọn của bảng) */
+  selectionSlot?: ReactNode;
   /** Cụm action đặt ngoài cùng bên phải (sau đồng hồ, vd: Bell icon khi ẩn TabBar) */
   endActions?: ReactNode;
   showEnvIndicator?: boolean;

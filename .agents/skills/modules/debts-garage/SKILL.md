@@ -59,6 +59,6 @@ src/v2/modules/debts-garage/               # module mỏng
 ## Chọn dòng và tổng dòng đã chọn (web, 2026-12-06, KINDU-3411)
 
 - Bảng Phải thu và Phải trả bật `enableRowSelection`. Lựa chọn lưu theo chiều trong `useGarageDebtsSelection` (`pages/garage-debts-list/`), đổi `groupBy` hoặc `scope` thì lựa chọn cũ hết hiệu lực.
-- Chip và popover dùng chung từ `V2StandardTable` (xem `standardize-table` mục 15). Chỉ số chính trên chip: `balanceAmount` (`selectionSummary.primaryKey`).
+- Chip và popover dùng chung từ `V2StandardTable` (xem `standardize-table` mục 15). Desktop: chip nằm ở footer của app, không nằm trong bảng. Chỉ số chính trên chip: `balanceAmount` (`selectionSummary.primaryKey`).
 - Popover gồm: phát sinh, đã thanh toán, còn nợ, số dư đối tượng theo chiều, và các khoảng tuổi nợ. Không có "Số phiếu" và "Tuổi nợ tối đa" vì API không trả tổng cho hai cột này.
 - E2E chỉ đọc: `e2e/garage-debts-v2-selection.e2e.mjs`.

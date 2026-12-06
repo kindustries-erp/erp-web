@@ -4,6 +4,7 @@ import { V2Topbar } from "../../molecules/v2-topbar";
 import { V2Breadcrumb } from "../../molecules/v2-breadcrumb";
 import { V2TabBar, V2TabBarVariant } from "../../molecules/v2-tab-bar";
 import { V2StatusBar } from "../../molecules/v2-status-bar";
+import { V2SelectionSummaryFooter } from "../../molecules/v2-selection-summary";
 import { V2QuickSearch } from "../../molecules/v2-quick-search";
 import { V2ImpersonationBanner } from "../../molecules/v2-impersonation-banner";
 import {
@@ -167,6 +168,7 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
           breadcrumbs={breadcrumbs}
           showEnvIndicator={false}
           statusActions={footerStatusActions}
+          selectionSlot={<V2SelectionSummaryFooter />}
           endActions={footerEndActions}
           openTabCount={tabs?.length}
           tabs={tabs}

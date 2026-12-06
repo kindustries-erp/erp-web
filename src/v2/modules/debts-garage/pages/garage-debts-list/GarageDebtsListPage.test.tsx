@@ -42,6 +42,7 @@ vi.mock("../../api/debtsGarageExportApi", async (orig) => ({
 }));
 
 import { GarageDebtsListPage } from "./GarageDebtsListPage";
+import { V2SelectionSummaryFooter } from "@/v2/shared/components/molecules/v2-selection-summary";
 
 const renderPage = () =>
   render(
@@ -51,6 +52,8 @@ const renderPage = () =>
       }
     >
       <GarageDebtsListPage />
+      {/* Chip tổng các dòng đã chọn nằm ở status bar của app */}
+      <V2SelectionSummaryFooter />
     </QueryClientProvider>,
   );
 

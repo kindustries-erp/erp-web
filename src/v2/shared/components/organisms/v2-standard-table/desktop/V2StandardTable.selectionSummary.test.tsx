@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, render as rtlRender, screen } from "@testing-library/react";
 import { V2StandardTableDesktop } from "./V2StandardTable.desktop";
+import { V2SelectionSummaryFooter } from "@/v2/shared/components/molecules/v2-selection-summary";
+import { useV2SelectionSummaryStore } from "@/v2/shared/stores/useV2SelectionSummaryStore";
 import {
   COLUMNS,
   makeRows,
@@ -15,19 +17,26 @@ const columnsWithSummary = COLUMNS.map((column) =>
     : column,
 );
 
-const render = (overrides: Parameters<typeof renderTable>[1] = {}) =>
-  renderTable(V2StandardTableDesktop, {
+/** Bảng desktop đẩy tổng lên footer; footer được render cạnh bảng như trong app. */
+const render = (overrides: Parameters<typeof renderTable>[1] = {}) => {
+  const result = renderTable(V2StandardTableDesktop, {
     columns: columnsWithSummary,
     enableRowSelection: true,
     ...overrides,
   });
+  rtlRender(<V2SelectionSummaryFooter />);
+  return result;
+};
 
 const chipButton = () =>
   screen.queryByRole("button", { name: "Xem tổng các dòng đã chọn" });
 
 describe("V2StandardTableDesktop selection summary", () => {
   beforeEach(() => mockViewport(false));
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    useV2SelectionSummaryStore.setState({ owner: null, payload: null });
+  });
 
   it("không hiện chip khi chưa chọn dòng nào", () => {
     render({ selectedKeys: [] });
@@ -54,6 +63,13 @@ describe("V2StandardTableDesktop selection summary", () => {
       selectionSummary: false,
     });
     expect(chipButton()).not.toBeInTheDocument();
+  });
+
+  it("đẩy tổng lên store và xóa khi bảng unmount", () => {
+    const { unmount } = render({ items: makeRows(20), selectedKeys: ["r1"] });
+    expect(useV2SelectionSummaryStore.getState().payload?.count).toBe(1);
+    unmount();
+    expect(useV2SelectionSummaryStore.getState().payload).toBeNull();
   });
 
   it("không hiện chip khi bảng không có cột summary", () => {

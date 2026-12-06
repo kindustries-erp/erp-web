@@ -18,6 +18,7 @@ import {
   type V2ViewPresetsApi,
 } from "../hooks/V2StandardTable.views.hook";
 import { useV2SelectionSummaryModel } from "../hooks/V2StandardTable.selectionSummary";
+import { useV2PublishSelectionSummary } from "../hooks/V2StandardTable.selectionSummaryPublish";
 import type { V2StandardTableProps } from "../V2StandardTable.type";
 
 /** Toàn bộ state và bảng TanStack của bản desktop; component chỉ lo JSX */
@@ -72,6 +73,8 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
     enableRowSelection,
     option: props.selectionSummary,
   });
+  const selectionOwner = React.useId();
+  useV2PublishSelectionSummary(selectionOwner, selectionSummary);
   const totalPages = Math.max(1, Math.ceil(view.total / state.query.pageSize));
   const { menu, menuRowKey, menuGroups } = useV2RowMenu(
     view.rows,
@@ -176,7 +179,6 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
     menuGroups,
     summaryValues,
     hasSummary,
-    selectionSummary,
     totalPages,
     panel,
     filterPresets,
