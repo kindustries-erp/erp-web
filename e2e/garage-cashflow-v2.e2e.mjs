@@ -1176,7 +1176,8 @@ try {
         // Phiếu thu: Bên trả nằm cùng hàng, bên trái ô Đối tượng.
         await info.getByRole("radio", { name: "Thu", exact: true }).click();
         const payer = await info
-          .getByRole("radiogroup", { name: "Bên trả" })
+          .getByText("Bên trả", { exact: true })
+          .first()
           .boundingBox();
         const partnerBox = await info
           .getByTestId("cashflow-partner-autocomplete")
@@ -1224,6 +1225,8 @@ try {
       page,
       async () => {
         const drawer = page.getByTestId("garage-cashflow-drawer");
+        // Ô Đối tượng khóa tới khi có số tiền (nằm trong nhóm Đối tượng & chuyển khoản).
+        await fillAmount(page, AMOUNT);
         const box = drawer
           .getByTestId("cashflow-partner-autocomplete")
           .getByRole("combobox");
