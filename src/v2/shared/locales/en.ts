@@ -521,7 +521,7 @@ export const v2En: V2Dictionary = {
         system: "System & Loading",
       },
       general: {
-        sectionTitle: "Language, Theme & Timezone",
+        sectionTitle: "Language & Timezone",
       },
       language: {
         sectionTitle: "Display Language",

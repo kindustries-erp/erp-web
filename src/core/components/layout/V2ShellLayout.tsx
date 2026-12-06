@@ -7,6 +7,7 @@ import type { PageKey } from "@/shared/types";
 import { V2AppLayout } from "@/v2/app/layouts/v2-app-layout";
 import { V2UniversalSearchModal } from "@/v2/shared/components";
 import { useV2ShellNavSections } from "@/v2/app/layouts/v2-app-layout/navigation";
+import { useV2NavigationAction } from "@/v2/shared/context/V2NavigationActionContext";
 import { V2UserProfileDrawer, V2UserSettingsDrawer } from "@/v2/modules/auth";
 import { useV2AdaptedTabs } from "./adapters/useV2AdaptedTabs";
 import { useV2ShellSearchItems } from "./adapters/useV2ShellSearchItems";
@@ -98,12 +99,14 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
   );
 
   const isTopNav = isTopNavTheme(appTheme);
+  const { onGoHome } = useV2NavigationAction();
 
   const userMenuNode = useV2ShellUserMenuNode({
     displayName,
     isTopNav,
     setUserProfileOpen,
     setUserSettingsOpen,
+    setCompanyProfileOpen,
   });
 
   const notificationNode = (
@@ -140,7 +143,7 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
         notificationNode={notificationNode}
         currentTheme={appTheme}
         onThemeChange={setAppTheme}
-        onClickLogo={() => setCompanyProfileOpen(true)}
+        onClickLogo={onGoHome}
         onSearchClick={() => setSearchModalOpen(true)}
       >
         {children}

@@ -521,7 +521,7 @@ export const v2Vi = {
         system: "Hệ thống & Tải",
       },
       general: {
-        sectionTitle: "Ngôn ngữ, Giao diện & Múi giờ",
+        sectionTitle: "Ngôn ngữ & Múi giờ",
       },
       language: {
         sectionTitle: "Ngôn ngữ hiển thị",

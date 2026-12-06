@@ -18,6 +18,7 @@ interface UseV2ShellUserMenuNodeOptions {
   isTopNav: boolean;
   setUserProfileOpen: Dispatch<SetStateAction<boolean>>;
   setUserSettingsOpen: Dispatch<SetStateAction<boolean>>;
+  setCompanyProfileOpen: (open: boolean) => void;
 }
 
 /** Render prop của menu người dùng trên shell: avatar, tên, và popover Hồ sơ / Cài đặt. */
@@ -26,6 +27,7 @@ export function useV2ShellUserMenuNode({
   isTopNav,
   setUserProfileOpen,
   setUserSettingsOpen,
+  setCompanyProfileOpen,
 }: UseV2ShellUserMenuNodeOptions) {
   const av = getShellInitials(displayName);
 
@@ -36,6 +38,7 @@ export function useV2ShellUserMenuNode({
         align={isTopNav ? V2PopoverAlign.END : V2PopoverAlign.START}
         onOpenProfile={() => setUserProfileOpen(true)}
         onOpenSettings={() => setUserSettingsOpen(true)}
+        onOpenCompanyProfile={() => setCompanyProfileOpen(true)}
       >
         <div
           className={cn(
@@ -68,6 +71,13 @@ export function useV2ShellUserMenuNode({
         </div>
       </V2UserMenu>
     ),
-    [av, displayName, isTopNav, setUserProfileOpen, setUserSettingsOpen],
+    [
+      av,
+      displayName,
+      isTopNav,
+      setUserProfileOpen,
+      setUserSettingsOpen,
+      setCompanyProfileOpen,
+    ],
   );
 }
