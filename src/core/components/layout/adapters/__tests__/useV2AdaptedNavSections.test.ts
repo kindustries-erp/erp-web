@@ -488,13 +488,12 @@ describe("useV2AdaptedNavSections - V2 items visibility for admin@liouni.com", (
     expect(garageOpexV2?.label).toContain("(v2)");
     expect(garageOpexV2?.href).toBe("/garage-opex-v2");
 
-    const garageDebtsV2 = findNavChild(allItems, "garage-debts-v2");
-    expect(garageDebtsV2).toBeDefined();
-    expect(garageDebtsV2?.label).toContain("(v2)");
-    expect(garageDebtsV2?.href).toBe("/garage-debts-v2");
+    // Công nợ garage (v2) đã gộp vào Thu chi và Công nợ: không còn mục menu riêng.
+    expect(findNavChild(allItems, "garage-debts-v2")).toBeUndefined();
 
     const garageCashflowV2 = findNavChild(allItems, "garage-cashflow-v2");
     expect(garageCashflowV2).toBeDefined();
+    expect(garageCashflowV2?.label).toContain("Công nợ");
     expect(garageCashflowV2?.label).toContain("(v2)");
     expect(garageCashflowV2?.href).toBe("/garage-cashflow-v2");
   });

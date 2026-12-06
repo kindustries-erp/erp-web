@@ -12,46 +12,75 @@ import { GarageCashflowPrintFrame } from "../../components/garage-cashflow-print
 import { GarageCashflowDrawer } from "../../drawers/garage-cashflow-drawer";
 import { GarageCashflowExportDrawer } from "../../drawers/garage-cashflow-export-drawer";
 import "../../garageCashflow.locale";
+import { useV2SearchParams } from "@/v2/shared/hooks/useV2SearchParams";
 import {
+  GARAGE_CASHFLOW_DEFAULT_TAB,
   GARAGE_CASHFLOW_TAB_FILTERS,
-  GarageCashflowTab,
+  isGarageCashflowTab,
 } from "./garageCashflowList.config";
+import {
+  useNoGarageCashflowExtension,
+  type UseGarageCashflowExtension,
+} from "./GarageCashflowListPage.extension";
 import { GarageCashflowHeaderActions } from "./GarageCashflowListPage.actions.header";
 import { useGarageCashflowListPage } from "./GarageCashflowListPage.hook";
 import { buildGarageCashflowTabs } from "./GarageCashflowListPage.tabs";
 
 export interface GarageCashflowListPageProps {
   className?: string;
+  /** Tab, nút và overlay của phần gắn thêm (công nợ), do tầng ghép truyền vào. */
+  useExtension?: UseGarageCashflowExtension;
 }
 
-/** Trang `/garage-cashflow-v2`: tổng quan và một bảng phiếu thu chi (gồm dự thu, dự chi). */
+/**
+ * Trang `/garage-cashflow-v2`: Tổng quan thu chi, Phiếu thu chi (gồm dự thu, dự chi) và các tab
+ * công nợ do tầng ghép gắn thêm. Tab đang mở nằm trên URL (`?tab=`) nên rời trang rồi quay lại vẫn giữ.
+ */
 const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
   className,
+  useExtension = useNoGarageCashflowExtension,
 }) => {
   const state = useGarageCashflowListPage();
   const { t } = state;
   const { cancelTarget } = state.commands;
-  const tabs = React.useMemo(() => buildGarageCashflowTabs(state), [state]);
+  const urlTab = useV2SearchParams().get("tab") ?? GARAGE_CASHFLOW_DEFAULT_TAB;
+  const extension = useExtension({
+    activeKey: urlTab,
+    openVoucher: state.setDrawer,
+  });
+  const tabs = React.useMemo(
+    () => [...buildGarageCashflowTabs(state), ...extension.tabs],
+    [state, extension.tabs],
+  );
+  // Tab không tồn tại (ví dụ thiếu quyền công nợ) thì khung mở tab mặc định.
+  const activeKey = tabs.some((tab) => tab.key === urlTab)
+    ? urlTab
+    : GARAGE_CASHFLOW_DEFAULT_TAB;
+  const cashflowTab = isGarageCashflowTab(activeKey) ? activeKey : null;
 
   return (
     <V2ModulePage<CashflowVoucherRecord>
       className={className}
-      tabVariant={V2ModulePageTabVariant.PILL}
+      tabVariant={V2ModulePageTabVariant.STATUS_CHIP}
+      tabBarClassName="pb-0"
+      defaultTab={GARAGE_CASHFLOW_DEFAULT_TAB}
       title={t("v2.garageCashflow.page.title")}
       description={t("v2.garageCashflow.page.subtitle")}
       icon={<Wallet className="h-4 w-4" />}
       tabs={tabs}
-      activeTab={state.activeTab}
-      onTabChange={(key) => state.setActiveTab(key as GarageCashflowTab)}
       syncUrl
       actions={
-        <GarageCashflowHeaderActions
-          t={t}
-          activeTab={state.activeTab}
-          canCreate={state.canCreate}
-          openCreate={state.openCreate}
-          openExport={() => state.setExportOpen(true)}
-        />
+        cashflowTab ? (
+          <GarageCashflowHeaderActions
+            t={t}
+            activeTab={cashflowTab}
+            canCreate={state.canCreate}
+            openCreate={state.openCreate}
+            openExport={() => state.setExportOpen(true)}
+          />
+        ) : (
+          extension.actions
+        )
       }
       overlays={
         <>
@@ -61,14 +90,15 @@ const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
             onModeChange={state.setDrawer}
             canUpdate={state.canUpdate}
           />
-          {state.exportOpen && (
+          {state.exportOpen && cashflowTab && (
             <GarageCashflowExportDrawer
               onClose={() => state.setExportOpen(false)}
-              filter={GARAGE_CASHFLOW_TAB_FILTERS[state.activeTab]}
-              scopeLabel={t(`v2.garageCashflow.tabs.${state.activeTab}`)}
-              tableQuery={state.tableQueries.current[state.activeTab] ?? null}
+              filter={GARAGE_CASHFLOW_TAB_FILTERS[cashflowTab]}
+              scopeLabel={t(`v2.garageCashflow.tabs.${cashflowTab}`)}
+              tableQuery={state.tableQueries.current[cashflowTab] ?? null}
             />
           )}
+          {extension.overlays}
           <GarageCashflowPrintFrame printer={state.printer} />
           <V2ConfirmModal
             open={!!cancelTarget}
@@ -90,7 +120,7 @@ const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
   );
 };
 
-/** Thiếu quyền đọc thu chi garage thì hiện trang 403, không gọi API. */
+/** Thiếu quyền đọc thu chi garage thì hiện trang 403, không gọi API (tab công nợ có cổng quyền riêng ở tầng ghép). */
 export const GarageCashflowListPage: React.FC<GarageCashflowListPageProps> = (
   props,
 ) => (

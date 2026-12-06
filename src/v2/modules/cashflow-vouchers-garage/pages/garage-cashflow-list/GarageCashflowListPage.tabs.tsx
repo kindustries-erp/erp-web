@@ -1,3 +1,4 @@
+import { LayoutGrid, Receipt } from "lucide-react";
 import type { CashflowVoucherRecord } from "@/v2/core/cashflow-vouchers";
 import type { V2ModuleTab } from "@/v2/shared/components";
 import {
@@ -30,6 +31,8 @@ export function buildGarageCashflowTabs(
   ): V2ModuleTab<CashflowVoucherRecord> => ({
     key,
     label: t(`v2.garageCashflow.tabs.${key}`),
+    icon: Receipt,
+    tone: "success",
     kind: "list",
     table: {
       tableId,
@@ -55,6 +58,8 @@ export function buildGarageCashflowTabs(
     {
       key: GarageCashflowTab.OVERVIEW,
       label: t("v2.garageCashflow.tabs.overview"),
+      icon: LayoutGrid,
+      tone: "neutral",
       kind: "dashboard",
       content: (
         <GarageCashflowOverviewTab

@@ -24,7 +24,7 @@ describe("DebtExportDrawer.helper", () => {
   it("tab đang mở chọn sẵn file xuất", () => {
     expect(DEBT_EXPORT_KIND_BY_TAB.receivable).toBe("customers");
     expect(DEBT_EXPORT_KIND_BY_TAB.payable).toBe("suppliers");
-    expect(DEBT_EXPORT_KIND_BY_TAB.overview).toBe("all");
+    expect(DEBT_EXPORT_KIND_BY_TAB["debts-overview"]).toBe("all");
   });
 
   it("một chiều: giữ bộ lọc bảng của chiều đó, bỏ phân trang", () => {

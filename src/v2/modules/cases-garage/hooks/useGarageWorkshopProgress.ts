@@ -22,6 +22,7 @@ import {
   useWorkshopWorkersQuery,
 } from "../api/queries/useCaseWorkshopQueries";
 import { useWorkshopDefaultWorker } from "./useWorkshopDefaultWorker";
+import { useWorkshopUrlFilters } from "./useWorkshopUrlFilters";
 
 const BOARD_PARAMS = { pageSize: 200 } as const;
 const toast = (title: string, variant: "success" | "destructive") =>
@@ -39,25 +40,26 @@ export function useGarageWorkshopProgress(branchId?: string) {
     collection: V2ErpResource.GARAGE,
     action: V2ErpAction.UPDATE,
   });
-  const [search, setSearch] = React.useState("");
-  const [selectedId, setSelectedId] = React.useState<string | null>(null);
+  // Tìm kiếm và phân loại nằm trên URL để rời trang rồi quay lại vẫn còn.
+  const { search, setSearch, classification, setClassification } =
+    useWorkshopUrlFilters();
+  // Xe đang mở kèm phạm vi lúc mở; đổi phạm vi hoặc bộ lọc thì xe cũ tự hết hiệu lực.
+  const [opened, setOpened] = React.useState<{
+    id: string | null;
+    scopeKey: string;
+  }>({ id: null, scopeKey: "" });
   const [workerSearch, setWorkerSearch] = React.useState("");
   const now = useNowTick();
 
-  const [classification, setClassification] = React.useState<string | null>(
-    null,
-  );
   const boardParams = React.useMemo(
     () => ({ ...BOARD_PARAMS, classification: classification ?? undefined }),
     [classification],
   );
   // Đổi phạm vi hoặc bộ lọc thì đóng xe đang mở, tránh ghi vào xe không còn trên bảng.
+  // Không setState trong lúc render: bộ lọc nằm trên URL (useSyncExternalStore) sẽ bỏ lỡ cập nhật.
   const scopeKey = `${branchId ?? ""}|${classification ?? ""}`;
-  const [prevScopeKey, setPrevScopeKey] = React.useState(scopeKey);
-  if (prevScopeKey !== scopeKey) {
-    setPrevScopeKey(scopeKey);
-    setSelectedId(null);
-  }
+  const selectedId = opened.scopeKey === scopeKey ? opened.id : null;
+  const setSelectedId = (id: string | null) => setOpened({ id, scopeKey });
   const board = useCaseWorkshopBoardQuery(boardParams, branchId);
   const all = React.useMemo(() => board.data?.items ?? [], [board.data]);
   const items = React.useMemo(

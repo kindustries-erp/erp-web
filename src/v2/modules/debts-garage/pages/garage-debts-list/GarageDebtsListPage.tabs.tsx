@@ -67,8 +67,8 @@ export function buildGarageDebtsTabs(
   });
   return [
     {
-      key: "overview",
-      label: t("v2.debtsGarage.tabs.overview"),
+      key: "debts-overview",
+      label: t("v2.debtsGarage.tabs.debtsOverview"),
       kind: "dashboard",
       content: (
         <DebtsOverviewTab

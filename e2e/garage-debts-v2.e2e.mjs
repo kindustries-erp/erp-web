@@ -1,4 +1,4 @@
-// E2E Công nợ garage V2 (/garage-debts-v2), plan garage-debts-v2 mục 4.1.3.
+// E2E Công nợ garage V2 (/garage-cashflow-v2, trước là /garage-debts-v2), plan garage-debts-v2 mục 4.1.3.
 // A. Tải trang: tab Tổng quan, thẻ KPI và mốc thời gian.
 // B. Tab Phải thu: mặc định "Còn nợ" (scope=outstanding); chọn "Tất cả" → scope=all, nhiều dòng hơn hoặc bằng.
 // C. Bấm biển số mở drawer xe: thẻ thu/trả/chênh lệch, bảng phiếu.
@@ -138,7 +138,9 @@ const listResponse = (page, pred = () => true) =>
     { timeout: 20000 },
   );
 const openPage = async (page) => {
-  await page.goto(`${WEB}/garage-debts-v2`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${WEB}/garage-cashflow-v2?tab=debts-overview`, {
+    waitUntil: "domcontentloaded",
+  });
   await page.getByTestId("debts-overview-tab").waitFor();
 };
 /** Chọn tab trang; trên mobile tab nằm trong sheet mở từ nút `v2-tab-bar-mobile-trigger`. */
@@ -206,7 +208,7 @@ try {
     check(
       "A2 trang mở tab Tổng quan, có thẻ KPI và mốc",
       res.ok() &&
-        (await page.getByText("Công nợ Garage (v2)").first().isVisible()),
+        (await page.getByText("Thu chi và Công nợ Garage").first().isVisible()),
       `analytics ${res.status()}`,
     );
   });

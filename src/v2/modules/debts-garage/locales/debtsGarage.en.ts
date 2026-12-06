@@ -8,6 +8,7 @@ export const debtsGarageEn: typeof debtsGarageVi = {
   },
   tabs: {
     overview: "Overview",
+    debtsOverview: "Debts overview",
     receivable: "Receivable",
     payable: "Payable",
   },

@@ -63,7 +63,6 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "garage-stock-balances": Warehouse,
   "garage-opex": ReceiptText,
   "garage-opex-v2": ReceiptText,
-  "garage-debts-v2": Users,
   "garage-cashflow-v2": Wallet,
   "garage-cashflow": Wallet,
   "garage-customers": Users,
@@ -161,10 +160,11 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.garageCashflow", "Thu chi garage");
       case "garage-debts":
         return t("nav.items.garageDebts", "Công nợ garage");
-      case "garage-debts-v2":
-        return t("nav.items.garageDebtsV2", "Công nợ garage (v2)");
       case "garage-cashflow-v2":
-        return t("nav.items.garageCashflowV2", "Thu chi garage (v2)");
+        return t(
+          "nav.items.garageCashflowV2",
+          "Thu chi và Công nợ garage (v2)",
+        );
       case "garage-opex":
         return t("nav.items.garageOpex", "Chi phí vận hành Garage");
       case "garage-opex-v2":

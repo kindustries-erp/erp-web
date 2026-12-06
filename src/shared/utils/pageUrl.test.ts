@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   LOANS_TOOL_PATH,
+  garageDebtsV2RedirectUrl,
   PUBLIC_LOANS_TOOL_PATH,
   pageToPath,
   pathToPage,
@@ -227,7 +228,7 @@ describe("file-attachments URL", () => {
   });
 });
 
-describe("garage-cases-v2 (hai tab overview | cases)", () => {
+describe("garage-cases-v2 (tab overview | receptions | cases | workshop)", () => {
   it("pageToPath không tab mặc định ?tab=overview", () => {
     expect(pageToPath("garage-cases-v2")).toBe("/garage-cases-v2?tab=overview");
   });
@@ -243,6 +244,50 @@ describe("garage-cases-v2 (hai tab overview | cases)", () => {
     const parsed = pathToPage("/garage-cases-v2", "?tab=cases&open=c1");
     expect(parsed?.page).toBe("garage-cases-v2");
     expect(parsed?.tab).toBe("cases");
+  });
+
+  it("giữ tab=receptions và tab=workshop (không bị ép về overview)", () => {
+    expect(pathToPage("/garage-cases-v2", "?tab=receptions")?.tab).toBe(
+      "receptions",
+    );
+    expect(pathToPage("/garage-cases-v2", "?tab=workshop")?.tab).toBe(
+      "workshop",
+    );
+  });
+});
+
+describe("garage-debts-v2 cũ trỏ về garage-cashflow-v2", () => {
+  it("slug cũ mở trang Thu chi và Công nợ", () => {
+    expect(pathToPage("/garage-debts-v2", "")?.page).toBe("garage-cashflow-v2");
+  });
+
+  it("phải thu, phải trả giữ tab; mọi tab khác về Tổng quan công nợ", () => {
+    expect(pathToPage("/garage-debts-v2", "?tab=receivable")?.tab).toBe(
+      "receivable",
+    );
+    expect(pathToPage("/garage-debts-v2", "?tab=payable")?.tab).toBe("payable");
+    expect(pathToPage("/garage-debts-v2", "?tab=overview")?.tab).toBe(
+      "debts-overview",
+    );
+    expect(pathToPage("/garage-debts-v2", "")?.tab).toBe("debts-overview");
+  });
+
+  it("garageDebtsV2RedirectUrl: sang trang thu chi, giữ tham số khác, đổi tab", () => {
+    expect(garageDebtsV2RedirectUrl("")).toBe(
+      "/garage-cashflow-v2?tab=debts-overview",
+    );
+    expect(garageDebtsV2RedirectUrl("?tab=payable&groupBy=customer")).toBe(
+      "/garage-cashflow-v2?tab=payable&groupBy=customer",
+    );
+    expect(garageDebtsV2RedirectUrl("?tab=overview")).toBe(
+      "/garage-cashflow-v2?tab=debts-overview",
+    );
+  });
+
+  it("tab của chính trang thu chi không bị ép", () => {
+    expect(pathToPage("/garage-cashflow-v2", "?tab=payable")?.tab).toBe(
+      "payable",
+    );
   });
 });
 

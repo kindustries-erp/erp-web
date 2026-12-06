@@ -1,20 +1,19 @@
 import * as React from "react";
-import { FileSpreadsheet, Wallet } from "lucide-react";
-import { DebtGroupBySelect, type DebtGroupRow } from "@/v2/core/debts";
+import { Wallet } from "lucide-react";
+import type { DebtGroupRow } from "@/v2/core/debts";
 import {
-  V2Button,
   V2ModulePage,
   V2ModulePageTabVariant,
   V2PermissionGate,
 } from "@/v2/shared/components";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
-import { DebtExportDrawer } from "../../drawers/debt-export-drawer";
-import { DebtGroupDrawer } from "../../drawers/debt-group-drawer";
-import { DebtHorizonDrawer } from "../../drawers/debt-horizon-drawer";
 import { GarageCashflowDrawer } from "@/v2/modules/cashflow-vouchers-garage";
 import "../../debtsGarage.locale";
 import { useGarageDebtsListPage } from "./GarageDebtsListPage.hook";
-import { DEBT_EXPORT_KIND_BY_TAB } from "../../drawers/debt-export-drawer/DebtExportDrawer.helper";
+import {
+  GarageDebtsHeaderActions,
+  GarageDebtsOverlays,
+} from "./GarageDebtsListPage.parts";
 import { buildGarageDebtsTabs } from "./GarageDebtsListPage.tabs";
 
 export interface GarageDebtsListPageProps {
@@ -36,47 +35,14 @@ const GarageDebtsListPageContent: React.FC<GarageDebtsListPageProps> = ({
       title={t("v2.debtsGarage.page.title")}
       description={t("v2.debtsGarage.page.subtitle")}
       icon={<Wallet className="h-4 w-4" />}
-      actions={
-        <>
-          <DebtGroupBySelect
-            value={state.groupBy}
-            onChange={state.setGroupBy}
-          />
-          <V2Button
-            variant="outline"
-            data-testid="debts-garage-export"
-            onClick={() => state.setExportOpen(true)}
-            className="min-h-[44px] gap-1.5 sm:min-h-0"
-          >
-            <FileSpreadsheet className="h-4 w-4" />
-            {t("v2.debtsGarage.export.open")}
-          </V2Button>
-        </>
-      }
+      actions={<GarageDebtsHeaderActions state={state} />}
       tabs={tabs}
       activeTab={state.activeTab}
       onTabChange={(key) => state.setActiveTab(key as typeof state.activeTab)}
       syncUrl
       overlays={
         <>
-          <DebtHorizonDrawer
-            horizon={state.horizon}
-            groupBy={state.groupBy}
-            onClose={() => state.setHorizon(null)}
-          />
-          {state.exportOpen && (
-            <DebtExportDrawer
-              onClose={() => state.setExportOpen(false)}
-              initialKind={DEBT_EXPORT_KIND_BY_TAB[state.activeTab]}
-              filter={{ groupBy: state.groupBy, scope: state.scope }}
-              queries={state.tableQueries.current}
-            />
-          )}
-          <DebtGroupDrawer
-            group={state.selectedGroup}
-            onClose={() => state.setSelectedGroup(null)}
-            onOpenVoucher={state.openVoucher}
-          />
+          <GarageDebtsOverlays state={state} />
           <GarageCashflowDrawer
             state={state.voucherDrawer}
             onClose={() => state.setVoucherDrawer(null)}

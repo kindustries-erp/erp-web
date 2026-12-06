@@ -1,4 +1,4 @@
-// E2E chọn dòng và tổng dòng đã chọn trên bảng công nợ garage V2 (/garage-debts-v2).
+// E2E chọn dòng và tổng dòng đã chọn trên bảng công nợ garage V2 (/garage-cashflow-v2, trước là /garage-debts-v2).
 // S1. Phải thu chưa chọn dòng: chưa có chip "Đã chọn".
 // S2. Chọn một dòng: chip hiện "Đã chọn 1".
 // S3. Bấm chip: popover có tiêu đề "Tổng 1 dòng đã chọn" và dòng "Còn nợ".
@@ -42,8 +42,7 @@ async function step(name, page, fn) {
 
 const chipLocator = (page) =>
   page.getByRole("button", { name: "Xem tổng các dòng đã chọn" });
-const rowCheckbox = (page, index) =>
-  page.getByRole("checkbox").nth(index);
+const rowCheckbox = (page, index) => page.getByRole("checkbox").nth(index);
 
 const browser = await chromium.launch({
   executablePath: CHROME,
@@ -51,24 +50,35 @@ const browser = await chromium.launch({
   args: ["--no-sandbox"],
 });
 try {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+  });
   const page = await context.newPage();
   page.setDefaultTimeout(25000);
 
   await step("A0 đăng nhập và mở trang công nợ", page, async () => {
-    await page.goto(`${WEB}/garage-debts-v2`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${WEB}/garage-cashflow-v2`, {
+      waitUntil: "domcontentloaded",
+    });
     await page.fill("input[type=email]", EMAIL);
     await page.fill("input[type=password]", PASSWORD);
     await page.click("button[type=submit]");
-    await page.waitForFunction(() => !document.querySelector("input[type=password]"), null, {
-      timeout: 30000,
-    });
+    await page.waitForFunction(
+      () => !document.querySelector("input[type=password]"),
+      null,
+      {
+        timeout: 30000,
+      },
+    );
     await page.getByRole("tab", { name: "Phải thu" }).click();
     await page.getByRole("checkbox").nth(1).waitFor();
   });
 
   await step("S1 Phải thu chưa chọn dòng: không có chip", page, async () => {
-    check("S1 Phải thu chưa chọn dòng: không có chip", (await chipLocator(page).count()) === 0);
+    check(
+      "S1 Phải thu chưa chọn dòng: không có chip",
+      (await chipLocator(page).count()) === 0,
+    );
   });
 
   await step("S2 chọn một dòng: chip hiện Đã chọn 1", page, async () => {
@@ -76,24 +86,39 @@ try {
     const chip = chipLocator(page);
     await chip.waitFor();
     const text = (await chip.textContent()) ?? "";
-    check("S2 chọn một dòng: chip hiện Đã chọn 1", text.includes("Đã chọn 1"), text);
+    check(
+      "S2 chọn một dòng: chip hiện Đã chọn 1",
+      text.includes("Đã chọn 1"),
+      text,
+    );
   });
 
-  await step("S3 bấm chip: popover liệt kê tổng dòng đã chọn", page, async () => {
-    await chipLocator(page).click();
-    const title = page.getByText("Tổng 1 dòng đã chọn");
-    await title.waitFor();
-    const hasBalance = await page.getByText("Còn nợ", { exact: true }).first().isVisible();
-    check("S3 bấm chip: popover liệt kê tổng dòng đã chọn", hasBalance);
-    await page.keyboard.press("Escape");
-  });
+  await step(
+    "S3 bấm chip: popover liệt kê tổng dòng đã chọn",
+    page,
+    async () => {
+      await chipLocator(page).click();
+      const title = page.getByText("Tổng 1 dòng đã chọn");
+      await title.waitFor();
+      const hasBalance = await page
+        .getByText("Còn nợ", { exact: true })
+        .first()
+        .isVisible();
+      check("S3 bấm chip: popover liệt kê tổng dòng đã chọn", hasBalance);
+      await page.keyboard.press("Escape");
+    },
+  );
 
   await step("S4 chọn thêm dòng: chip hiện Đã chọn 2", page, async () => {
     await rowCheckbox(page, 2).click();
     const chip = chipLocator(page);
     await page.getByText("Đã chọn 2").first().waitFor();
     const text = (await chip.textContent()) ?? "";
-    check("S4 chọn thêm dòng: chip hiện Đã chọn 2", text.includes("Đã chọn 2"), text);
+    check(
+      "S4 chọn thêm dòng: chip hiện Đã chọn 2",
+      text.includes("Đã chọn 2"),
+      text,
+    );
   });
 
   await step("S5 sang Phải trả: lựa chọn không mang sang", page, async () => {

@@ -21,13 +21,10 @@ import { currentMonthRange } from "./overview/garageCashflowPeriod.helper";
 const usePerm = (action: V2ErpAction) =>
   useV2HasPermission({ collection: V2ErpResource.GARAGE_CASHFLOW, action });
 
-/** Trạng thái trang thu chi: tab, kỳ tổng quan, quyền, cột bảng, drawer phiếu, xuất Excel. */
+/** Trạng thái trang thu chi (tab đang mở nằm trên URL, do khung trang giữ): kỳ tổng quan, quyền, cột bảng, drawer phiếu, xuất Excel. */
 export function useGarageCashflowListPage() {
   const { t } = useV2Translation();
   const showToast = useV2ToastStore((s) => s.showToast);
-  const [activeTab, setActiveTab] = React.useState<GarageCashflowTab>(
-    GarageCashflowTab.VOUCHERS,
-  );
   const [period, setPeriod] =
     React.useState<V2DateRangeValue>(currentMonthRange);
   const [drawer, setDrawer] = React.useState<GarageCashflowDrawerState | null>(
@@ -96,8 +93,6 @@ export function useGarageCashflowListPage() {
     rowActions,
     commands,
     printer,
-    activeTab,
-    setActiveTab,
     period,
     setPeriod,
     canCreate,

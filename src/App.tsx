@@ -16,7 +16,9 @@ import { V2AppContextMenu } from "@/v2/shared/components";
 import { DocumentDependencyModal } from "@/core/components/DocumentDependencyModal";
 import { ReloadPrompt } from "@/ReloadPrompt";
 import {
+  LEGACY_GARAGE_DEBTS_PATH,
   LOANS_TOOL_PATH,
+  garageDebtsV2RedirectUrl,
   pathToPage,
   pageToPath,
 } from "@/shared/utils/pageUrl";
@@ -93,14 +95,19 @@ const GarageCasesV2Page = lazy(() =>
     import("@/v2/app/composition/GarageCaseInvoicePicker"),
     import("@/v2/app/composition/GarageCaseSourceDocumentViewer"),
   ]).then(([cases, workflow, company, invoicePicker, sourceViewer]) => ({
-    default: () => (
-      <cases.GarageCasesPage
-        WorkflowGuide={workflow.GarageWorkflowDrawer}
-        QuoteLetterhead={company.GarageQuoteCompanyLetterhead}
-        InvoicePicker={invoicePicker.GarageCaseInvoicePicker}
-        SourceDocumentViewer={sourceViewer.GarageCaseSourceDocumentViewer}
-      />
-    ),
+    default: function GarageCasesWithBranch() {
+      // Tab Tiến độ xưởng lọc theo chi nhánh đang chọn ở shell; trang V2 không import store của shell.
+      const branchId = useAppStore((s) => s.currentBranchId);
+      return (
+        <cases.GarageCasesPage
+          WorkflowGuide={workflow.GarageWorkflowDrawer}
+          QuoteLetterhead={company.GarageQuoteCompanyLetterhead}
+          InvoicePicker={invoicePicker.GarageCaseInvoicePicker}
+          SourceDocumentViewer={sourceViewer.GarageCaseSourceDocumentViewer}
+          branchId={branchId || undefined}
+        />
+      );
+    },
   })),
 );
 
@@ -122,15 +129,10 @@ const OpexGarageV2Page = lazy(() =>
   })),
 );
 
-const GarageDebtsV2Page = lazy(() =>
-  import("@/v2/modules/debts-garage").then((m) => ({
-    default: m.GarageDebtsListPage,
-  })),
-);
-
+/** Thu chi và Công nợ garage: hai module không import nhau nên ghép ở tầng app. */
 const GarageCashflowV2Page = lazy(() =>
-  import("@/v2/modules/cashflow-vouchers-garage").then((m) => ({
-    default: m.GarageCashflowListPage,
+  import("@/v2/app/composition/GarageCashflowDebtsPage").then((m) => ({
+    default: m.GarageCashflowDebtsPage,
   })),
 );
 
@@ -485,8 +487,6 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
     adminOnly(<GarageCasesV2Page />, GARAGE_V2_TEST_EMAILS),
   "garage-opex-v2": () =>
     adminOnly(<OpexGarageV2Page />, GARAGE_V2_TEST_EMAILS),
-  "garage-debts-v2": () =>
-    adminOnly(<GarageDebtsV2Page />, GARAGE_V2_TEST_EMAILS),
   "garage-cashflow-v2": () =>
     adminOnly(<GarageCashflowV2Page />, GARAGE_V2_TEST_EMAILS),
   "vehicle-check-settings": () =>
@@ -593,6 +593,16 @@ export default function App() {
         return;
       }
       const normalizedPath = location.pathname.replace(/\/+$/, "");
+      if (normalizedPath === LEGACY_GARAGE_DEBTS_PATH) {
+        const target = garageDebtsV2RedirectUrl(location.search);
+        window.history.replaceState(null, "", target);
+        const [targetPath, targetSearch = ""] = target.split("?");
+        const parsed = pathToPage(targetPath, `?${targetSearch}`);
+        if (parsed) {
+          syncFromUrl(parsed.page, parsed.tab, parsed.instanceIndex);
+        }
+        return;
+      }
       const sameComponentRedirect = V2_REDIRECT_MAP[normalizedPath];
       if (sameComponentRedirect) {
         window.history.replaceState(

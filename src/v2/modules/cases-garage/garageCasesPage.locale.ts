@@ -7,7 +7,11 @@ import {
 export const garageCasesPageLocale: V2ModuleLocale = {
   vi: {
     title: "Hoạt động garage",
-    tabs: { overview: "Tổng quan", cases: "Phiếu dịch vụ" },
+    tabs: {
+      overview: "Tổng quan",
+      cases: "Phiếu dịch vụ",
+      workshop: "Tiến độ xưởng",
+    },
     empty: "Không có phiếu dịch vụ nào",
     drawer: {
       loadFailed: "Không tải được phiếu dịch vụ",
@@ -60,7 +64,11 @@ export const garageCasesPageLocale: V2ModuleLocale = {
   },
   en: {
     title: "Garage activities",
-    tabs: { overview: "Overview", cases: "Service cases" },
+    tabs: {
+      overview: "Overview",
+      cases: "Service cases",
+      workshop: "Workshop progress",
+    },
     empty: "No service cases",
     drawer: {
       loadFailed: "Could not load the service case",

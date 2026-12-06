@@ -7,10 +7,49 @@ interface DirectionSelection {
   keys: string[];
 }
 
+type SelectionState = Record<DebtDirection, DirectionSelection>;
+
 const EMPTY_KEYS: string[] = [];
-const INITIAL: Record<DebtDirection, DirectionSelection> = {
+const INITIAL: SelectionState = {
   RECEIVABLE: { scopeKey: "", keys: EMPTY_KEYS },
   PAYABLE: { scopeKey: "", keys: EMPTY_KEYS },
+};
+/** Lựa chọn dòng sống qua việc rời trang rồi quay lại: mảng khóa quá lớn để đưa lên URL nên lưu theo phiên trình duyệt. */
+export const DEBTS_SELECTION_STORAGE_KEY = "v2.debtsGarage.selection";
+
+const isDirectionSelection = (value: unknown): value is DirectionSelection =>
+  typeof value === "object" &&
+  value !== null &&
+  typeof (value as DirectionSelection).scopeKey === "string" &&
+  Array.isArray((value as DirectionSelection).keys) &&
+  (value as DirectionSelection).keys.every((k) => typeof k === "string");
+
+const readSelection = (): SelectionState => {
+  try {
+    const raw = window.sessionStorage.getItem(DEBTS_SELECTION_STORAGE_KEY);
+    const parsed = raw ? (JSON.parse(raw) as Partial<SelectionState>) : {};
+    return {
+      RECEIVABLE: isDirectionSelection(parsed.RECEIVABLE)
+        ? parsed.RECEIVABLE
+        : INITIAL.RECEIVABLE,
+      PAYABLE: isDirectionSelection(parsed.PAYABLE)
+        ? parsed.PAYABLE
+        : INITIAL.PAYABLE,
+    };
+  } catch {
+    return INITIAL;
+  }
+};
+
+const writeSelection = (state: SelectionState): void => {
+  try {
+    window.sessionStorage.setItem(
+      DEBTS_SELECTION_STORAGE_KEY,
+      JSON.stringify(state),
+    );
+  } catch {
+    // Hết dung lượng hoặc bị chặn: chỉ mất khả năng khôi phục lựa chọn.
+  }
 };
 
 /**
@@ -19,7 +58,8 @@ const INITIAL: Record<DebtDirection, DirectionSelection> = {
  */
 export function useGarageDebtsSelection(scopeKey: string) {
   const [byDirection, setByDirection] =
-    React.useState<Record<DebtDirection, DirectionSelection>>(INITIAL);
+    React.useState<SelectionState>(readSelection);
+  React.useEffect(() => writeSelection(byDirection), [byDirection]);
 
   const keysOf = React.useCallback(
     (direction: DebtDirection): string[] => {

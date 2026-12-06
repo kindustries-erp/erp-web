@@ -1,0 +1,60 @@
+import * as React from "react";
+import { ArrowDownCircle, ArrowUpCircle, Scale } from "lucide-react";
+import type { CashflowVoucherRecord } from "@/v2/core/cashflow-vouchers";
+import {
+  GarageCashflowListPage,
+  type GarageCashflowExtension,
+  type UseGarageCashflowExtension,
+} from "@/v2/modules/cashflow-vouchers-garage";
+import { useGarageDebtsTabs } from "@/v2/modules/debts-garage";
+import type { V2ModuleTab } from "@/v2/shared/components";
+import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
+
+const NO_DEBTS: GarageCashflowExtension = {
+  tabs: [],
+  actions: null,
+  overlays: null,
+};
+
+/** Icon và chấm màu của chip công nợ, cùng kiểu thanh tab của trang Tồn kho Garage. */
+const DEBT_TAB_STYLE: Record<
+  string,
+  Pick<V2ModuleTab<never>, "icon" | "tone">
+> = {
+  "debts-overview": { icon: Scale, tone: "neutral" },
+  receivable: { icon: ArrowDownCircle, tone: "success" },
+  payable: { icon: ArrowUpCircle, tone: "warning" },
+};
+
+/**
+ * Phần công nợ gắn vào trang Thu chi: chỉ hiện khi có quyền đọc công nợ. Công nợ import thu chi
+ * nên thu chi không import ngược lại; hai module được ghép ở đây.
+ */
+const useGarageDebtsExtension: UseGarageCashflowExtension = ({
+  activeKey,
+  openVoucher,
+}) => {
+  const canRead = useV2HasPermission({
+    collection: V2ErpResource.GARAGE_DEBTS,
+    action: V2ErpAction.READ,
+  });
+  const debts = useGarageDebtsTabs({ activeKey, onOpenVoucher: openVoucher });
+  return React.useMemo<GarageCashflowExtension>(() => {
+    if (!canRead) return NO_DEBTS;
+    return {
+      // Khung không trộn dòng giữa các tab (mỗi tab giữ dữ liệu riêng) nên ép kiểu dòng là an toàn.
+      tabs: debts.tabs.map((tab) => ({
+        ...tab,
+        ...DEBT_TAB_STYLE[tab.key],
+      })) as unknown as V2ModuleTab<CashflowVoucherRecord>[],
+      actions: debts.actions,
+      overlays: debts.overlays,
+    };
+  }, [canRead, debts.tabs, debts.actions, debts.overlays]);
+};
+
+/** Trang `/garage-cashflow-v2`: Thu chi và Công nợ garage trong một trang nhiều tab. */
+export function GarageCashflowDebtsPage() {
+  return <GarageCashflowListPage useExtension={useGarageDebtsExtension} />;
+}
