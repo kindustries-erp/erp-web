@@ -115,16 +115,11 @@ describe("GarageCashflowDrawer: một form có mục lục, QR là một nhóm",
       "Đính kèm",
       "Ghi chú",
     ]);
-    const short = Array.from(
+    const activeLabels = Array.from(
       nav.querySelectorAll("[data-section-nav-label]"),
     ).map((b) => b.textContent?.trim());
-    expect(short).toEqual([
-      "Thông tin",
-      "Phiếu DV",
-      "Chuyển khoản",
-      "Đính kèm",
-      "Ghi chú",
-    ]);
+    expect(activeLabels).toEqual(["Thông tin phiếu"]);
+    expect(nav.querySelectorAll("[data-section-nav-icon]")).toHaveLength(5);
     await waitFor(() => expect(input).toHaveValue("111"));
     fireEvent.change(input, { target: { value: "999 888" } });
     await userEvent.click(screen.getByRole("button", { name: "Lưu phiếu" }));

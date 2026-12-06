@@ -41,7 +41,7 @@ export const V2SectionNavSummary: React.FC<V2SectionNavSummaryProps> = ({
         })}
         onClick={() => onJump(errors[0].key)}
         className={cn(
-          "h-6 shrink-0 rounded-md border px-2 text-[11px] font-semibold max-sm:min-h-11",
+          "h-7 shrink-0 rounded-md border px-2 text-[11px] font-semibold max-sm:min-h-11",
           V2_TONE_SOFT_CLASS[V2Tone.DANGER],
           "hover:brightness-95 focus-visible:ring-2 focus-visible:ring-ring",
         )}
@@ -61,7 +61,7 @@ export const V2SectionNavSummary: React.FC<V2SectionNavSummaryProps> = ({
         total: tracked.length,
       })}
       className={cn(
-        "shrink-0 rounded-md font-mono tabular-nums",
+        "h-7 shrink-0 rounded-md px-2 py-0 font-mono tabular-nums",
         done !== tracked.length && "text-muted-foreground",
       )}
     >

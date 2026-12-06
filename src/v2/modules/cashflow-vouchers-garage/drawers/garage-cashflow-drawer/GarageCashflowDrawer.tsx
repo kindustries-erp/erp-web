@@ -1,4 +1,5 @@
 import * as React from "react";
+import { formatGarageMoney } from "@/v2/core/cases-garage";
 import {
   CashflowDuplicateModal,
   cashflowVoucherCommands,
@@ -150,6 +151,27 @@ const GarageCashflowDrawerInner: React.FC<GarageCashflowDrawerProps> = (
         overlayClassName="z-[699]"
         onConfirm={ctl.confirmDiscard}
         onCancel={ctl.cancelDiscard}
+      />
+      <V2ConfirmModal
+        open={!!ctl.underAllocConfirm}
+        onOpenChange={(v) => !v && ctl.cancelUnderAlloc()}
+        title={t("v2.garageCaseVouchers.split.underConfirmTitle")}
+        message={
+          ctl.underAllocConfirm
+            ? t("v2.garageCaseVouchers.split.underConfirmMessage", {
+                total: formatGarageMoney(ctl.underAllocConfirm.total),
+                allocated: formatGarageMoney(ctl.underAllocConfirm.allocated),
+                remaining: formatGarageMoney(ctl.underAllocConfirm.remaining),
+              })
+            : ""
+        }
+        confirmLabel={t("v2.garageCaseVouchers.split.underConfirmAction")}
+        cancelLabel={t("v2.garageCaseVouchers.split.underConfirmCancel")}
+        variant="warning"
+        className="z-[700]"
+        overlayClassName="z-[699]"
+        onConfirm={() => void ctl.confirmUnderAlloc()}
+        onCancel={ctl.cancelUnderAlloc}
       />
     </>
   );

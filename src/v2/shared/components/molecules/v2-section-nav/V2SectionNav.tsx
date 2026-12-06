@@ -45,7 +45,10 @@ export const V2SectionNav: React.FC<V2SectionNavProps> = ({
   );
   const scrollerRef = React.useRef<HTMLDivElement>(null);
   const labelsId = items.map((i) => i.shortLabel ?? i.label).join("|");
-  const compact = useV2SectionCompact(scrollerRef, labelsId);
+  const compact = useV2SectionCompact(
+    scrollerRef,
+    `${labelsId}#${active ?? ""}`,
+  );
   const { indicatorRef } = useV2SectionIndicator(
     scrollerRef,
     active,
@@ -61,21 +64,18 @@ export const V2SectionNav: React.FC<V2SectionNavProps> = ({
       data-compact={compact || undefined}
       data-variant={variant}
       className={cn(
-        inHeader ? "min-w-0 flex-1" : V2_SECTION_NAV_BODY_CLASS,
+        inHeader ? "min-w-0 flex-1 overflow-hidden" : V2_SECTION_NAV_BODY_CLASS,
         className,
       )}
     >
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5">
         <div
           ref={scrollerRef}
           onKeyDown={onKeyDown}
           className={cn(
-            // px-px: chừa 1px hai bên để viền (ring) của pill ở mục đầu/cuối không bị khung cuộn cắt.
-            "relative flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto px-px sm:gap-1",
-            // Header: đệm dọc nhỏ để viền ring của pill không bị khung cuộn (overflow) cắt.
-            inHeader ? "py-0.5" : "py-1",
-            "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-            "max-sm:[mask-image:linear-gradient(to_right,transparent,black_14px,black_calc(100%-14px),transparent)]",
+            // px-px: chừa 1px hai bên để viền (ring) của pill ở mục đầu/cuối không bị khung cắt.
+            "relative flex min-w-0 flex-1 items-center overflow-hidden px-px",
+            inHeader ? "gap-0.5 py-0.5" : "gap-0.5 py-1 sm:gap-1",
           )}
         >
           <div

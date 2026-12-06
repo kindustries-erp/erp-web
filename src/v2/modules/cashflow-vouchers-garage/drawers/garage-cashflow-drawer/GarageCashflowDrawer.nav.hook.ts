@@ -1,4 +1,13 @@
 import * as React from "react";
+import {
+  FileText,
+  Paperclip,
+  QrCode,
+  StickyNote,
+  Users,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
 import { isCashflowAccountNumberInvalid } from "@/v2/core/cashflow-vouchers";
 import {
   garageVoucherNavKeys,
@@ -20,6 +29,15 @@ type Translate = (key: string) => string;
 /** Drawer thu chi: Bên trả + Đối tượng nằm đầu nhóm chuyển khoản (danh bạ lưu nhanh người trả/nhận). */
 export const GARAGE_CASHFLOW_PARTNER_PLACEMENT = "transfer" as const;
 type FormController = ReturnType<typeof useGarageCashflowForm>;
+
+const SECTION_ICONS: Record<string, LucideIcon> = {
+  info: FileText,
+  splits: Wrench,
+  partner: Users,
+  transfer: QrCode,
+  attachments: Paperclip,
+  note: StickyNote,
+};
 
 /** Ô bắt buộc để tạo QR: phiếu thu cần tài khoản công ty, phiếu chi cần ngân hàng + số TK. */
 function transferInput(
@@ -96,6 +114,7 @@ export function useGarageCashflowSectionNav(
       key,
       label: t(`v2.garageCaseVouchers.form.section.${label}`),
       shortLabel: t(`v2.garageCaseVouchers.form.sectionShort.${label}`),
+      icon: SECTION_ICONS[key],
       status: states[key].status,
       progress: states[key].progress,
       hint:

@@ -1,3 +1,8 @@
+import {
+  GARAGE_VOUCHER_CONTENTS_LINKED_CASE,
+  GARAGE_VOUCHER_CONTENTS_REQUIRING_CASE,
+} from "./garageCaseVoucherCatalog";
+
 /**
  * Quy tắc chia số tiền một phiếu thu/chi cho nhiều phiếu dịch vụ (hàm thuần, đơn vị đồng).
  * Khớp API: tổng các dòng ≤ số tiền phiếu, mỗi dòng > 0, không trùng phiếu DV.
@@ -11,7 +16,24 @@ export type GarageVoucherCaseSplitError =
   | "OVER_TOTAL"
   | "MISSING_CASE"
   | "INVALID_AMOUNT"
-  | "DUPLICATE_CASE";
+  | "DUPLICATE_CASE"
+  | "CASE_LINKED"
+  | "CASE_REQUIRED";
+
+/** Kiểm tra nội dung thanh toán có bắt buộc gắn phiếu DV (hoặc ghi chú lý do) trước khi gọi API. */
+export function validateCaseContentRequirement(
+  paymentContent: string,
+  hasCase: boolean,
+  note: string,
+): "CASE_LINKED" | "CASE_REQUIRED" | null {
+  const content = paymentContent.trim();
+  if (!content || hasCase) return null;
+  if (GARAGE_VOUCHER_CONTENTS_LINKED_CASE.includes(content))
+    return "CASE_LINKED";
+  if (GARAGE_VOUCHER_CONTENTS_REQUIRING_CASE.includes(content) && !note.trim())
+    return "CASE_REQUIRED";
+  return null;
+}
 
 const toDong = (value: number | null | undefined): number =>
   Number.isFinite(value) ? Math.round(value as number) : 0;

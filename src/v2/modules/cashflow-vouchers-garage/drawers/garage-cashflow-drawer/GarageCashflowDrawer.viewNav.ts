@@ -1,3 +1,4 @@
+import { FileText, Paperclip, QrCode, Wrench } from "lucide-react";
 import type { V2SectionNavItem } from "@/v2/shared/components/molecules/v2-section-nav";
 import { V2SectionStatus } from "@/v2/shared/components/molecules/v2-section-nav";
 import type { GarageCashflowDrawerController } from "./GarageCashflowDrawer.hook";
@@ -20,6 +21,7 @@ export function garageCashflowViewNavItems(
       key: "info",
       label: label("info"),
       shortLabel: short("info"),
+      icon: FileText,
       status: done(true),
     },
     ...(splits.length
@@ -28,6 +30,7 @@ export function garageCashflowViewNavItems(
             key: "splits",
             label: t("v2.garageCaseVouchers.split.title"),
             shortLabel: short("splits"),
+            icon: Wrench,
             status: done(true),
           },
         ]
@@ -36,12 +39,14 @@ export function garageCashflowViewNavItems(
       key: "transfer",
       label: label("transfer"),
       shortLabel: short("transfer"),
+      icon: QrCode,
       status: done(!!(record.qrAccountNumber || record.qrCompanyAccountId)),
     },
     {
       key: "attachments",
       label: label("attachments"),
       shortLabel: short("attachments"),
+      icon: Paperclip,
       status: done(ctl.nav.attachmentCount > 0),
     },
   ];

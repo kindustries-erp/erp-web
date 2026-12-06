@@ -145,6 +145,14 @@ export function GarageCaseVoucherForm({
 
   return (
     <>
+      {submitError && (
+        <div
+          role="alert"
+          className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+        >
+          {submitError}
+        </div>
+      )}
       {section(Section.INFO, grid(Section.INFO))}
       {section(
         Section.PARTNER,
@@ -193,11 +201,6 @@ export function GarageCaseVoucherForm({
             {tr("statusNote")}
           </V2Text>
         </>,
-      )}
-      {submitError && (
-        <V2Text variant="caption" color="destructive" role="alert">
-          {submitError}
-        </V2Text>
       )}
     </>
   );

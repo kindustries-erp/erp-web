@@ -6,6 +6,7 @@ export interface GarageCashflowCaseOption {
   id: string;
   caseCode: string;
   licensePlate: string | null;
+  customerCode?: string | null;
   customerName: string | null;
   /** Doanh thu (tổng tiền có thuế), dùng cho nút chia theo tỷ trọng. */
   revenue?: number | null;
@@ -28,6 +29,7 @@ interface GarageCashflowCaseLookupRow {
   id: string;
   caseCode: string;
   licensePlate: string | null;
+  customerCode?: string | null;
   customerName: string | null;
   totalAmountWithTax?: number | null;
   outstandingAmount?: number | null;
@@ -56,6 +58,7 @@ export const garageCashflowCaseLookupApi = {
       id: c.id,
       caseCode: c.caseCode,
       licensePlate: c.licensePlate,
+      customerCode: c.customerCode ?? null,
       customerName: c.customerName,
       revenue: c.totalAmountWithTax ?? null,
       receivableBalance: c.outstandingAmount ?? null,

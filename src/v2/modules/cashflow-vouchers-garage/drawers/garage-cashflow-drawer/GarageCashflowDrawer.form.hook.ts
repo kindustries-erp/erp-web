@@ -8,6 +8,7 @@ import {
   hasGarageVoucherErrors,
   toGarageVoucherPayload,
   toGarageVoucherUpdatePayload,
+  validateCaseContentRequirement,
   validateGarageVoucherDraft,
   type GarageCaseVoucherContext,
   type GarageCaseVoucherDraft,
@@ -127,6 +128,17 @@ export function useGarageCashflowForm(
     licensePlate: splits.first?.licensePlate,
   };
 
+  React.useEffect(() => {
+    if (splitError === "CASE_REQUIRED" || splitError === "CASE_LINKED") {
+      const next = validateCaseContentRequirement(
+        draft.paymentContent,
+        !!splits.first,
+        draft.note,
+      );
+      if (!next) setSplitError(null);
+    }
+  }, [splitError, draft.paymentContent, draft.note, splits.first]);
+
   /** Kiểm lỗi; hợp lệ thì trả body, không thì `null`. */
   const validate = () => {
     const found = validateGarageVoucherDraft(
@@ -134,7 +146,21 @@ export function useGarageCashflowForm(
       editing ? (record?.paymentContent ?? undefined) : undefined,
     );
     setErrors(found);
-    const splitCode = splits.errors[0] ?? null;
+    const hasCase = !!splits.first;
+    const unchangedEdit =
+      editing &&
+      !!record &&
+      draft.paymentContent === (record.paymentContent ?? "") &&
+      hasCase === !!(record.caseId || record.caseSplits?.length) &&
+      draft.note.trim() === (record.note ?? "").trim();
+    const contentCaseError = unchangedEdit
+      ? null
+      : validateCaseContentRequirement(
+          draft.paymentContent,
+          hasCase,
+          draft.note,
+        );
+    const splitCode = splits.errors[0] ?? contentCaseError ?? null;
     setSplitError(splitCode);
     return !hasGarageVoucherErrors(found) && !splitCode;
   };

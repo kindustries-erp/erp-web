@@ -4,6 +4,7 @@ import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Icon } from "@/v2/shared/components/atoms/v2-icon";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2Tooltip } from "@/v2/shared/components/atoms/v2-tooltip";
+import { V2_TONE_TEXT_CLASS, V2Tone } from "@/v2/shared/constants/v2Tone";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatGarageMoney } from "../../../cases/garageCaseMoney.format";
 import {
@@ -55,6 +56,9 @@ export function GarageVoucherCaseSplitList({
     t(`v2.garageCaseVouchers.split.${key}`, params);
   const allocated = sumCaseSplits(items);
   const over = items.length > 0 && allocated > (total ?? 0);
+  const under =
+    items.length > 0 && (total ?? 0) > 0 && allocated < (total ?? 0);
+  const remaining = Math.max(0, (total ?? 0) - allocated);
   const canQuickSplit = items.length >= 2 && !!total && total > 0;
   const revenueOk = canSplitByRevenue(items.map((i) => i.revenue));
 
@@ -134,12 +138,16 @@ export function GarageVoucherCaseSplitList({
             color={over ? "destructive" : "muted"}
             role={over ? "alert" : undefined}
             data-testid={`${testId}-total`}
+            className={under ? V2_TONE_TEXT_CLASS[V2Tone.WARNING] : undefined}
           >
             {tr("allocated", {
               allocated: formatGarageMoney(allocated),
               total: formatGarageMoney(total ?? 0),
             })}
             {over ? ` · ${tr("overTotal")}` : ""}
+            {under
+              ? ` · ${tr("underTotalHint", { remaining: formatGarageMoney(remaining) })}`
+              : ""}
           </V2Text>
         )}
       </div>

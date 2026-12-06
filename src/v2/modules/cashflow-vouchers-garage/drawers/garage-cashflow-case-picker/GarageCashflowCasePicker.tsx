@@ -44,7 +44,7 @@ export const GarageCashflowCasePicker: React.FC<
           .map((c) => ({
             value: c.id,
             label: c.caseCode,
-            description: [c.licensePlate, c.customerName]
+            description: [c.licensePlate, c.customerCode, c.customerName]
               .filter(Boolean)
               .join(" · "),
             detail: garageVoucherCaseDebtDetail(
@@ -54,6 +54,8 @@ export const GarageCashflowCasePicker: React.FC<
           }))}
         onValueChange={(id) => onChange(cases.find((c) => c.id === id) ?? null)}
         onSearchChange={setQuery}
+        clientFilter={false}
+        searchPlaceholder={t("v2.garageCashflow.drawer.caseSearchPlaceholder")}
         loading={loading}
         clearable
         disabled={disabled}

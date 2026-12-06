@@ -51,7 +51,6 @@ export function GarageCashflowDrawerEditBody({
         disabled={ctl.saving}
         lockType={mode === Mode.EDIT}
         allowExpected={mode === Mode.CREATE}
-        showLicensePlate
         columns={4}
         partnerPlacement={GARAGE_CASHFLOW_PARTNER_PLACEMENT}
         transferSlot={
@@ -129,7 +128,7 @@ function GarageCashflowCaseSplitField({
               : null
           }
           onChange={(option) => form.pickCase(index, option)}
-          defaultSearch={form.draft.licensePlate}
+          defaultSearch={index === 0 ? form.draft.licensePlate : undefined}
           excludeIds={form.splits.items
             .map((i) => i.caseId)
             .filter((id): id is string => !!id)}

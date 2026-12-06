@@ -135,4 +135,11 @@ describe("GarageVoucherCaseSplitList", () => {
     ).toBeTruthy();
     expect(row.contains(remove)).toBe(true);
   });
+
+  it("hiện chú thích phần dư khi tổng cấn trừ nhỏ hơn tổng tiền phiếu", () => {
+    setup({ total: 1000 });
+    expect(
+      screen.getByTestId("garage-voucher-case-split-list-total").textContent,
+    ).toMatch(/Còn dư 100.*chưa cấn phiếu DV/);
+  });
 });

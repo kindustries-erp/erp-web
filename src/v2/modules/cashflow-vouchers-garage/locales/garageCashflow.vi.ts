@@ -48,6 +48,7 @@ export const garageCashflowVi = {
     close: "Đóng",
     edit: "Chỉnh sửa",
     casePlaceholder: "Mã phiếu dịch vụ (không bắt buộc)",
+    caseSearchPlaceholder: "Tìm số phiếu, biển số, mã/tên đối tác, số tiền...",
     licensePlatePlaceholder: "Biển số xe",
     voucherCodeAuto: "Hệ thống tự sinh mã khi lưu",
     loadError: "Không tải được phiếu",

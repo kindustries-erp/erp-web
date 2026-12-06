@@ -28,6 +28,21 @@ export const GARAGE_VOUCHER_PAYMENT_CONTENTS = [
   "13. Khác",
 ] as const;
 
+/** Nội dung bắt buộc gắn phiếu dịch vụ, ghi chú không thay thế được. */
+export const GARAGE_VOUCHER_CONTENTS_LINKED_CASE: readonly string[] = [
+  "6.1. HH môi giới",
+  "6.2. HH giám định viên",
+  "6.3. HH chung",
+  "12. Chi ngoài phiếu dịch vụ",
+];
+
+/** Nội dung cần gắn phiếu dịch vụ; chưa có thì bắt buộc ghi lý do vào Ghi chú. */
+export const GARAGE_VOUCHER_CONTENTS_REQUIRING_CASE: readonly string[] = [
+  "1. KH thanh toán",
+  "3. BH thanh toán",
+  "8. Cấn trừ",
+];
+
 /** Phương thức thanh toán API nhận (nhãn tiếng Việt là giá trị lưu). */
 export const GARAGE_VOUCHER_METHODS = [
   "Tiền mặt",

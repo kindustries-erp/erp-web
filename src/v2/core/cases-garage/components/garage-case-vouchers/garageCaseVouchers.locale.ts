@@ -68,12 +68,21 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       overBalance: "Vượt số còn nợ của phiếu DV, phần thừa xử lý như trả dư",
       allocated: "Đã chia {{allocated}} / {{total}}",
       overTotal: "Tổng cấn trừ vượt số tiền phiếu",
+      underTotalHint: "Còn dư {{remaining}} chưa cấn phiếu DV",
+      underConfirmTitle: "Xác nhận phần tiền chưa cấn trừ hết",
+      underConfirmMessage:
+        "Tổng tiền phiếu là {{total}}, mới cấn trừ {{allocated}} vào phiếu dịch vụ. Phần dư {{remaining}} sẽ chỉ ghi nhận vào sổ quỹ/thu chi, không trừ vào công nợ của phiếu dịch vụ nào. Bạn có muốn lưu?",
+      underConfirmAction: "Vẫn lưu phiếu",
+      underConfirmCancel: "Quay lại chỉnh sửa",
       empty: "Chưa gắn phiếu dịch vụ: phiếu không trừ công nợ",
       error: {
         OVER_TOTAL: "Tổng cấn trừ vượt số tiền phiếu",
         MISSING_CASE: "Có dòng chưa chọn phiếu dịch vụ",
         INVALID_AMOUNT: "Mỗi phiếu dịch vụ cần số tiền lớn hơn 0",
         DUPLICATE_CASE: "Một phiếu dịch vụ bị chọn hai lần",
+        CASE_LINKED: "Nội dung này bắt buộc gắn phiếu dịch vụ",
+        CASE_REQUIRED:
+          "Nội dung này cần gắn phiếu dịch vụ. Nếu chưa có (thu trước, trả gộp), hãy ghi lý do vào Ghi chú",
       },
     },
     form: {
@@ -215,12 +224,21 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
         "More than this case still owes; the excess is treated as an overpayment",
       allocated: "Allocated {{allocated}} / {{total}}",
       overTotal: "The settled total is more than the voucher amount",
+      underTotalHint: "{{remaining}} unallocated",
+      underConfirmTitle: "Confirm unallocated voucher amount",
+      underConfirmMessage:
+        "Voucher total is {{total}}, with {{allocated}} allocated to service cases. The remaining {{remaining}} will only be recorded in the cashbook and will not offset any service case debt. Save anyway?",
+      underConfirmAction: "Save anyway",
+      underConfirmCancel: "Back to edit",
       empty: "No service case: this voucher does not settle any debt",
       error: {
         OVER_TOTAL: "The settled total is more than the voucher amount",
         MISSING_CASE: "A row has no service case selected",
         INVALID_AMOUNT: "Each service case needs an amount greater than 0",
         DUPLICATE_CASE: "The same service case is selected twice",
+        CASE_LINKED: "This payment content requires linking a service case",
+        CASE_REQUIRED:
+          "This payment content requires a service case, or enter a reason in Notes",
       },
     },
     form: {

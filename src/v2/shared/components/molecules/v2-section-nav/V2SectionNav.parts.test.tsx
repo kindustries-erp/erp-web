@@ -1,8 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { FileText, QrCode } from "lucide-react";
 import { DrawerSection } from "../v2-drawer-section";
 import { V2SectionNav } from "./V2SectionNav";
-import { V2SectionStatus, type V2SectionNavItem } from "./V2SectionNav.type";
+import {
+  V2SectionNavVariant,
+  V2SectionStatus,
+  type V2SectionNavItem,
+} from "./V2SectionNav.type";
 
 const S = V2SectionStatus;
 const base: V2SectionNavItem[] = [
@@ -163,5 +168,53 @@ describe("V2SectionNav: các phần", () => {
       "-mb-1",
     ])
       expect(nav.className).toContain(cls);
+  });
+
+  it("header: số thứ tự nằm trong vòng tròn khi checked, hiện icon, click mới hiện full text, không scroll", () => {
+    const iconItems: V2SectionNavItem[] = [
+      {
+        key: "info",
+        label: "Thông tin phiếu",
+        shortLabel: "Thông tin",
+        icon: FileText,
+        status: S.COMPLETE,
+      },
+      {
+        key: "qr",
+        label: "Chuyển khoản & QR",
+        shortLabel: "Chuyển khoản",
+        icon: QrCode,
+        status: S.EMPTY,
+      },
+    ];
+    render(
+      <div style={{ overflowY: "auto" }}>
+        <V2SectionNav
+          items={iconItems}
+          ariaLabel="Mục lục"
+          variant={V2SectionNavVariant.HEADER}
+        />
+        {iconItems.map((i) => (
+          <DrawerSection key={i.key} title={i.label} sectionKey={i.key}>
+            <span>{i.key}</span>
+          </DrawerSection>
+        ))}
+      </div>,
+    );
+    const infoMarker = item("info").querySelector(
+      "[data-status]:not(button)",
+    ) as HTMLElement;
+    expect(infoMarker.querySelector("[data-section-nav-icon]")).toBeTruthy();
+    expect(item("info").querySelector("[data-section-nav-index]")).toBeNull();
+    expect(item("info").parentElement?.className).toContain("overflow-hidden");
+    expect(screen.queryByTestId("v2-section-nav-traveler")).toBeNull();
+
+    fireEvent.click(item("info"));
+    expect(label("info")).toHaveTextContent("Thông tin phiếu");
+    expect(label("qr")).toBeNull();
+
+    fireEvent.click(item("qr"));
+    expect(label("qr")).toHaveTextContent("Chuyển khoản & QR");
+    expect(label("info")).toBeNull();
   });
 });

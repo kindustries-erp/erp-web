@@ -50,6 +50,8 @@ export const garageCashflowEn: typeof garageCashflowVi = {
     close: "Close",
     edit: "Edit",
     casePlaceholder: "Service order code (optional)",
+    caseSearchPlaceholder:
+      "Search case code, plate, partner code/name, amount...",
     licensePlatePlaceholder: "Plate number",
     voucherCodeAuto: "The code is generated on save",
     loadError: "Could not load the voucher",

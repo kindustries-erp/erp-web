@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import type * as React from "react";
 
 /** Trạng thái dữ liệu của một nhóm trong form, hiện bằng biểu tượng trên thanh mục lục. */
@@ -16,8 +17,10 @@ export interface V2SectionNavItem {
   /** Khớp với `sectionKey` của `DrawerSection` (hoặc `data-section-key` của phần tử đích). */
   key: string;
   label: string;
-  /** Nhãn ngắn hiện trên thanh khi chật; `label` đầy đủ vẫn ở tooltip và chữ cho trình đọc màn hình. */
+  /** Nhãn ngắn hiện trên thanh khi chật; `label` đầy đủ vẫn ở tooltip, lúc đang chọn và chữ cho trình đọc màn hình. */
   shortLabel?: string;
+  /** Icon đại diện cho bước, giúp nhận biết nhanh khi thu gọn. */
+  icon?: LucideIcon | React.ReactNode;
   /** Không truyền: chỉ hiện số thứ tự, không báo trạng thái. */
   status?: V2SectionStatus;
   /** Giải thích thêm trong tooltip, ví dụ "thiếu số tài khoản". */

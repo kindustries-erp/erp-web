@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { sumCaseSplits } from "@/v2/core/cases-garage";
 import {
   hasCashflowDuplicates,
   type CashflowDuplicateResult,
@@ -55,6 +56,11 @@ export function useGarageCashflowDrawer({
   const [checking, setChecking] = React.useState(false);
   const [submitError, setSubmitError] = React.useState<string | null>(null);
   const [showDiscardConfirm, setShowDiscardConfirm] = React.useState(false);
+  const [underAllocConfirm, setUnderAllocConfirm] = React.useState<{
+    total: number;
+    allocated: number;
+    remaining: number;
+  } | null>(null);
   // Tệp chọn khi tạo phiếu: tải lên sau khi phiếu đã có id.
   const [pendingFiles, setPendingFiles] = React.useState<File[]>([]);
   const nav = useGarageCashflowSectionNav(t, form, id, pendingFiles.length);
@@ -90,9 +96,12 @@ export function useGarageCashflowDrawer({
       }
       onClose();
     } catch (error) {
-      setSubmitError(
-        extractV2ApiError(error, t("v2.garageCashflow.toast.saveError")),
+      const message = extractV2ApiError(
+        error,
+        t("v2.garageCashflow.toast.saveError"),
       );
+      setSubmitError(message);
+      showToast({ title: message, variant: "destructive" });
     }
   };
 
@@ -117,11 +126,7 @@ export function useGarageCashflowDrawer({
     }
   };
 
-  const save = async () => {
-    if (!form.validate()) {
-      nav.requestReveal(); // cuộn tới nhóm lỗi đầu tiên
-      return;
-    }
+  const proceedSave = async () => {
     setSubmitError(null);
     setChecking(true);
     const found = await findDuplicates();
@@ -131,6 +136,30 @@ export function useGarageCashflowDrawer({
       return;
     }
     await persist();
+  };
+
+  const save = async () => {
+    if (!form.validate()) {
+      nav.requestReveal(); // cuộn tới nhóm lỗi đầu tiên
+      return;
+    }
+    const splits = form.splits.payload();
+    const totalAmount = Math.round(form.draft.amount ?? 0);
+    const allocated = sumCaseSplits(splits);
+    if (splits.length > 0 && totalAmount > 0 && allocated < totalAmount) {
+      setUnderAllocConfirm({
+        total: totalAmount,
+        allocated,
+        remaining: totalAmount - allocated,
+      });
+      return;
+    }
+    await proceedSave();
+  };
+
+  const confirmUnderAlloc = async () => {
+    setUnderAllocConfirm(null);
+    await proceedSave();
   };
 
   const saveAnyway = async () => {
@@ -162,6 +191,9 @@ export function useGarageCashflowDrawer({
     saveAnyway,
     closeDuplicates: () => setDuplicates(null),
     dirty,
+    underAllocConfirm,
+    confirmUnderAlloc,
+    cancelUnderAlloc: () => setUnderAllocConfirm(null),
     showDiscardConfirm,
     /** Nút Đóng ở footer: đã sửa thì hỏi trước (nút X và Esc do drawer hỏi qua `confirmOnClose`). */
     requestClose: () => (dirty ? setShowDiscardConfirm(true) : onClose()),
