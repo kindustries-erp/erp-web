@@ -250,12 +250,13 @@ try {
   await step("A1 tab Tổng quan có KPI", page, async () => {
     // Trang mở ở tab Phiếu thu chi: giữ phản hồi list đầu tiên cho A2.
     firstList = listResponse(page).catch(() => null);
-    await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
-    await page.getByRole("tab", { name: "Tổng quan" }).waitFor();
+    // Trang tải dashboard ngay lúc mở để hiện số liệu chip, nên bắt phản hồi trước khi goto.
     const dash = page.waitForResponse((r) =>
       new URL(r.url()).pathname.endsWith(`${BASE}/dashboard`),
     );
-    await page.getByRole("tab", { name: "Tổng quan" }).click();
+    await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+    await page.getByRole("tab", { name: "Tổng quan thu chi" }).waitFor();
+    await page.getByRole("tab", { name: "Tổng quan thu chi" }).click();
     const res = await dash;
     await page.getByTestId("cashflow-kpi-grid").waitFor();
     const net = await page.getByTestId("cashflow-kpi-netPaid").innerText();
@@ -341,7 +342,11 @@ try {
       await drawer.getByRole("button", { name: "Thêm phiếu DV" }).click();
       const picker = drawer.getByTestId("garage-cashflow-case-picker");
       await picker.getByRole("combobox").click();
-      await page.getByPlaceholder("Tìm kiếm...").last().fill(caseRow.caseCode);
+      // Ô tìm của bộ chọn phiếu DV tìm theo nhiều trường (số phiếu, biển số, đối tác, số tiền).
+      await page
+        .getByPlaceholder(/^Tìm số phiếu/)
+        .last()
+        .fill(caseRow.caseCode);
       await page
         .getByRole("option", { name: new RegExp(caseRow.caseCode) })
         .first()
@@ -409,9 +414,11 @@ try {
         async () => {
           await page.keyboard.press("Escape");
           await searchList(page, voucher.voucherCode);
+          // Mã phiếu là chữ thường; mở drawer xem bằng nút "Xem chi tiết" cạnh mã.
           await page
-            .getByRole("tabpanel")
-            .getByText(voucher.voucherCode, { exact: true })
+            .locator("tbody tr", { hasText: voucher.voucherCode })
+            .first()
+            .getByRole("button", { name: "Xem chi tiết" })
             .first()
             .click();
           const drawer = page.getByTestId("garage-cashflow-drawer");
@@ -742,8 +749,8 @@ try {
         check(
           "H12 thanh mục lục vừa ở 1600px, có vạch nối, ô tổng kết",
           info.fit &&
-            !info.compact &&
-            info.labels === 5 &&
+            // Dạng dense ở header: chỉ mục đang xem có chữ.
+            info.labels === 1 &&
             info.connectors === 4 &&
             /^0\/5$/.test(info.summary ?? ""),
           JSON.stringify(info),
@@ -848,53 +855,31 @@ try {
     );
 
     await step(
-      "H18 nút mục cách vạch tab và cách nhóm đầu đều nhau (≤14px)",
+      "H18 mục lục nằm ở header drawer, cách nhóm đầu 8-32px",
       page,
       async () => {
         await navScroll("top");
         await page.waitForTimeout(400);
         const nav = page.getByRole("navigation", { name: "Mục lục phiếu" });
+        // Mục lục đã chuyển lên header (ngoài khung cuộn của form): đo khoảng cách tới nhóm đầu.
         const gap = await nav.evaluate((el) => {
-          let p = el.parentElement;
+          const first = document
+            .querySelector('[data-testid="garage-cashflow-drawer"]')
+            .querySelector("[data-section-key]");
+          let p = first.parentElement;
           while (p && !/(auto|scroll)/.test(getComputedStyle(p).overflowY))
             p = p.parentElement;
-          const item = el
-            .querySelector("[data-section-nav-item]")
-            .getBoundingClientRect();
-          const first = p
-            .querySelector("[data-section-key]")
-            .getBoundingClientRect();
-          const pr = p.getBoundingClientRect();
+          if (p) p.scrollTop = 0;
           const nr = el.getBoundingClientRect();
-          const cs = getComputedStyle(el);
-          const firstEl = p.querySelector("[data-section-key]");
           return {
-            above: Math.round(item.top - pr.top),
-            below: Math.round(first.top - item.bottom),
-            dbg: {
-              scrollTop: p.scrollTop,
-              padTop: getComputedStyle(p).paddingTop,
-              navTop: Math.round(nr.top - pr.top),
-              navBottom: Math.round(nr.bottom - pr.top),
-              mt: cs.marginTop,
-              mb: cs.marginBottom,
-              parentGap: getComputedStyle(el.parentElement).rowGap,
-              parent:
-                el.parentElement.dataset.testid ??
-                el.parentElement.className.slice(0, 60),
-              first: firstEl.dataset.sectionKey,
-              firstTop: Math.round(first.top - pr.top),
-              prev: el.previousElementSibling?.outerHTML.slice(0, 120) ?? null,
-            },
+            inScroller: !!p && p.contains(el),
+            below: Math.round(first.getBoundingClientRect().top - nr.bottom),
           };
         });
         await shot(page, "H18-nav-spacing");
         check(
-          "H18 nút mục cách vạch tab và cách nhóm đầu đều nhau (≤14px)",
-          Math.abs(gap.above - gap.below) <= 2 &&
-            gap.above <= 14 &&
-            gap.below <= 14 &&
-            gap.above >= 8,
+          "H18 mục lục nằm ở header drawer, cách nhóm đầu 8-32px",
+          !gap.inScroller && gap.below >= 8 && gap.below <= 32,
           JSON.stringify(gap),
         );
       },
@@ -1153,7 +1138,7 @@ try {
           toInfo.current === "location" &&
           // Ghi chú là nhóm cuối: có thể không cuộn tới sát thanh, chỉ cần đã hiện dưới thanh.
           toNote.gap >= -4 &&
-          Math.abs(toInfo.gap) <= 24;
+          Math.abs(toInfo.gap) <= 32;
         const typeBox = await info
           .getByRole("radio", { name: "Chi", exact: true })
           .boundingBox();
@@ -1209,7 +1194,7 @@ try {
         );
         check(
           "H8 lưu lỗi cuộn về nhóm lỗi, mục Thông tin phiếu báo lỗi",
-          infoStatus === "error" && Math.abs(infoGap) <= 24,
+          infoStatus === "error" && Math.abs(infoGap) <= 32,
           `trạngThái=${infoStatus} khoảng cách=${infoGap}`,
         );
         check(

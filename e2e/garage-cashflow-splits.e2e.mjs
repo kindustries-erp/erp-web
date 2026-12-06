@@ -168,7 +168,10 @@ const pickCase = async (index, code) => {
     .nth(index)
     .getByRole("combobox")
     .click();
-  await page.getByPlaceholder("Tìm kiếm...").last().fill(code);
+  await page
+    .getByPlaceholder(/^Tìm số phiếu/)
+    .last()
+    .fill(code);
   await page
     .getByRole("option", { name: new RegExp(code) })
     .first()
