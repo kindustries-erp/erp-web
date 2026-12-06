@@ -25,6 +25,7 @@ import {
 import { GarageCashflowHeaderActions } from "./GarageCashflowListPage.actions.header";
 import { useGarageCashflowListPage } from "./GarageCashflowListPage.hook";
 import { buildGarageCashflowTabs } from "./GarageCashflowListPage.tabs";
+import { useGarageCashflowChipStats } from "./useGarageCashflowChipStats";
 
 export interface GarageCashflowListPageProps {
   className?: string;
@@ -41,6 +42,7 @@ const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
   useExtension = useNoGarageCashflowExtension,
 }) => {
   const state = useGarageCashflowListPage();
+  const chipStats = useGarageCashflowChipStats(state.period);
   const { t } = state;
   const { cancelTarget } = state.commands;
   const urlTab = useV2SearchParams().get("tab") ?? GARAGE_CASHFLOW_DEFAULT_TAB;
@@ -49,8 +51,8 @@ const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
     openVoucher: state.setDrawer,
   });
   const tabs = React.useMemo(
-    () => [...buildGarageCashflowTabs(state), ...extension.tabs],
-    [state, extension.tabs],
+    () => [...buildGarageCashflowTabs(state, chipStats), ...extension.tabs],
+    [state, chipStats, extension.tabs],
   );
   // Tab không tồn tại (ví dụ thiếu quyền công nợ) thì khung mở tab mặc định.
   const activeKey = tabs.some((tab) => tab.key === urlTab)

@@ -12,6 +12,7 @@ import { V2Stack } from "@/v2/shared/components/atoms/v2-stack";
 import type { V2ModuleTab } from "@/v2/shared/components/templates/v2-module-page";
 import type { V2TabMetric } from "@/v2/shared/components/molecules/v2-tab-bar";
 import { formatCompactCurrency } from "@/v2/shared/utils/formatCompactCurrency";
+import { formatFullCurrency } from "@/v2/shared/utils/formatFullCurrency";
 import { CasesDashboardGaragePage } from "./CasesDashboardGaragePage";
 import { GarageWorkshopProgressEmbedded } from "./GarageWorkshopProgressPage.embedded";
 import type { GarageCasesTabStats } from "./GarageCasesPage.stats";
@@ -80,6 +81,7 @@ export function buildGarageCasesTabs({
         },
         {
           value: money(stats.monthRevenue),
+          fullValue: formatFullCurrency(stats.monthRevenue),
           icon: Coins,
           tooltip: t(
             "v2.garageCasesPage.tabs.stats.monthRevenue",
@@ -121,6 +123,7 @@ export function buildGarageCasesTabs({
         ? [
             {
               value: money(stats.monthOutstanding),
+              fullValue: formatFullCurrency(stats.monthOutstanding),
               icon: Wallet,
               tooltip: t(
                 "v2.garageCasesPage.tabs.stats.monthOutstanding",
@@ -148,6 +151,7 @@ export function buildGarageCasesTabs({
               ? [
                   {
                     value: money(stats.inProgressAmount),
+                    fullValue: formatFullCurrency(stats.inProgressAmount),
                     icon: Coins,
                     tooltip: t(
                       "v2.garageCasesPage.tabs.stats.inProgressAmount",

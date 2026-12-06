@@ -14,6 +14,7 @@ import type { V2ModuleTab } from "@/v2/shared/components";
 import type { V2TabMetric } from "@/v2/shared/components/molecules/v2-tab-bar";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatCompactCurrency } from "@/v2/shared/utils/formatCompactCurrency";
+import { formatFullCurrency } from "@/v2/shared/utils/formatFullCurrency";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 
@@ -53,6 +54,7 @@ const useGarageDebtsExtension: UseGarageCashflowExtension = ({
     if (!canRead) return NO_DEBTS;
     const receivable: V2TabMetric | undefined = summary && {
       value: formatCompactCurrency(summary.remainingReceivable),
+      fullValue: formatFullCurrency(summary.remainingReceivable),
       icon: ArrowDownCircle,
       tooltip: t(
         "v2.debtsGarage.tabs.stats.remainingReceivable",
@@ -61,6 +63,7 @@ const useGarageDebtsExtension: UseGarageCashflowExtension = ({
     };
     const payable: V2TabMetric | undefined = summary && {
       value: formatCompactCurrency(summary.remainingPayable),
+      fullValue: formatFullCurrency(summary.remainingPayable),
       icon: ArrowUpCircle,
       tooltip: t("v2.debtsGarage.tabs.stats.remainingPayable", "Còn phải trả"),
     };

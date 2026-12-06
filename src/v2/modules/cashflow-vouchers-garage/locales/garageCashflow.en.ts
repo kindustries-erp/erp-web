@@ -9,6 +9,13 @@ export const garageCashflowEn: typeof garageCashflowVi = {
   tabs: {
     overview: "Cash flow overview",
     vouchers: "Vouchers",
+    stats: {
+      vouchersSuffix: "vouchers",
+      receiptPaid: "Collected",
+      paymentPaid: "Paid out",
+      receiptExpected: "Expected receipts (incl. pending)",
+      paymentExpected: "Expected payments (incl. pending)",
+    },
   },
   period: {
     label: "Period",

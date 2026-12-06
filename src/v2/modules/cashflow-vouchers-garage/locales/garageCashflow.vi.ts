@@ -6,6 +6,13 @@ export const garageCashflowVi = {
   tabs: {
     overview: "Tổng quan thu chi",
     vouchers: "Phiếu thu chi",
+    stats: {
+      vouchersSuffix: "phiếu",
+      receiptPaid: "Đã thu",
+      paymentPaid: "Đã chi",
+      receiptExpected: "Dự thu (gồm chờ duyệt)",
+      paymentExpected: "Dự chi (gồm chờ duyệt)",
+    },
   },
   period: {
     label: "Kỳ",

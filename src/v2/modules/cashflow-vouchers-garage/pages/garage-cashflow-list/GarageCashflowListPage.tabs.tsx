@@ -15,12 +15,17 @@ import {
   GARAGE_CASHFLOW_TAB_FILTERS as FILTERS,
   GarageCashflowTab,
 } from "./garageCashflowList.config";
+import type { GarageCashflowChipStats } from "./GarageCashflowChipStats";
 import type { GarageCashflowListState } from "./GarageCashflowListPage.hook";
 import { GarageCashflowOverviewTab } from "./overview/GarageCashflowOverviewTab";
 
-/** Tổng quan (KPI theo kỳ) và Phiếu thu chi (mọi phiếu kể cả dự thu, dự chi; cột Quá hạn ẩn mặc định). */
+/**
+ * Tổng quan (KPI theo kỳ) và Phiếu thu chi (mọi phiếu kể cả dự thu, dự chi; cột Quá hạn ẩn mặc định).
+ * Số liệu chip (`stats`) do trang truyền vào; thiếu thì chip không có số.
+ */
 export function buildGarageCashflowTabs(
   state: GarageCashflowListState,
+  stats: GarageCashflowChipStats = {},
 ): V2ModuleTab<CashflowVoucherRecord>[] {
   const { t } = state;
   const listTab = (
@@ -34,6 +39,7 @@ export function buildGarageCashflowTabs(
     icon: Receipt,
     tone: "success",
     kind: "list",
+    ...stats[key],
     table: {
       tableId,
       columns,
@@ -61,6 +67,7 @@ export function buildGarageCashflowTabs(
       icon: LayoutGrid,
       tone: "neutral",
       kind: "dashboard",
+      ...stats[GarageCashflowTab.OVERVIEW],
       content: (
         <GarageCashflowOverviewTab
           period={state.period}
