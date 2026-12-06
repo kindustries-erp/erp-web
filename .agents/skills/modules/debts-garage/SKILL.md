@@ -6,7 +6,8 @@ description: Module tri thức Công nợ Garage V2 trong erp-web gồm lõi src
 # Công nợ Garage V2 - Frontend (`erp-web`)
 
 ## 1. Phạm vi
-- Route `/garage-debts-v2`, PageKey `garage-debts-v2`, nhãn "Công nợ Garage (v2)", nhóm menu `garage`. `App.tsx` bọc `adminOnly(..., GARAGE_V2_TEST_EMAILS)`: chỉ `admin@liouni.com`, và `ai-test-admin` khi chạy dev. Nav: `v2ShellNavigation.config.ts` (`adminOnly: true`, quyền `GARAGE_DEBTS` READ) và `useV2AdaptedNavSections.ts` (`canReadGarageDebts && isAdminEmail`); nhãn tab ở `useV2AdaptedTabs.ts`; breadcrumb `breadcrumb.garage` → `breadcrumb.garageDebts`.
+- Cập nhật 2026-12-06: route và PageKey `garage-debts-v2` đã gỡ, không còn redirect; công nợ là tab (`debts-overview`, `receivable`, `payable`) của `/garage-cashflow-v2` (trang Thu chi và Công nợ, `GarageCashflowDebtsPage` trong `app/composition`). Chip tab có số dư còn phải thu/trả từ `useDebtsAnalyticsQuery`. Bản mô tả dưới đây là lịch sử.
+- Route cũ `/garage-debts-v2`, PageKey `garage-debts-v2`, nhãn "Công nợ Garage (v2)", nhóm menu `garage`. `App.tsx` bọc `adminOnly(..., GARAGE_V2_TEST_EMAILS)`: chỉ `admin@liouni.com`, và `ai-test-admin` khi chạy dev. Nav: `v2ShellNavigation.config.ts` (`adminOnly: true`, quyền `GARAGE_DEBTS` READ) và `useV2AdaptedNavSections.ts` (`canReadGarageDebts && isAdminEmail`); nhãn tab ở `useV2AdaptedTabs.ts`; breadcrumb `breadcrumb.garage` → `breadcrumb.garageDebts`.
 - Quyền: trang bọc `V2PermissionGate` (`GARAGE_DEBTS` READ): thiếu quyền thì hiện 403 (`v2-forbidden-state`), không mount trang, không gọi API; nút "Tạo phiếu thu" cần `GARAGE_CASHFLOW` CREATE.
 - Backend: skill `debts-garage` của erp-api (mọi số đọc sổ nợ `debts_garage`). V1 `/garage-debts` giữ nguyên.
 

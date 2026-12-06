@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   debtGroupRow,
   debtsAnalyticsFixture,
-} from "../../test/debtsGarage.fixtures";
+} from "@/v2/modules/debts-garage/test/debtsGarage.fixtures";
 
 const api = vi.hoisted(() => ({
   list: vi.fn(),
@@ -27,12 +27,13 @@ vi.mock("@/modules/auth/domain/authStore", () => ({
 vi.mock("@/v2/shared/hooks/useViewport", () => ({
   useViewport: () => ({ isMobile: false, isDesktop: true, isTablet: false }),
 }));
-vi.mock("../../api/debtsGarageApi", async (orig) => {
-  const actual = await orig<typeof import("../../api/debtsGarageApi")>();
+vi.mock("@/v2/modules/debts-garage/api/debtsGarageApi", async (orig) => {
+  const actual =
+    await orig<typeof import("@/v2/modules/debts-garage/api/debtsGarageApi")>();
   return { ...actual, debtsGarageApi: { ...actual.debtsGarageApi, ...api } };
 });
 
-vi.mock("../../api/debtsGarageExportApi", async (orig) => ({
+vi.mock("@/v2/modules/debts-garage/api/debtsGarageExportApi", async (orig) => ({
   ...(await orig<object>()),
   debtsGarageExportApi: () => ({
     startBackgroundExport: vi.fn(),
@@ -41,7 +42,12 @@ vi.mock("../../api/debtsGarageExportApi", async (orig) => ({
   }),
 }));
 
-import { GarageDebtsListPage } from "./GarageDebtsListPage";
+import { GarageCashflowDebtsPage } from "./GarageCashflowDebtsPage";
+
+// Trang gộp kiểm quyền GARAGE_DEBTS READ; các test này kiểm hành vi công nợ nên cho qua.
+vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
+  useV2HasPermission: () => true,
+}));
 import { V2SelectionSummaryFooter } from "@/v2/shared/components/molecules/v2-selection-summary";
 
 const renderPage = () =>
@@ -51,7 +57,7 @@ const renderPage = () =>
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
       }
     >
-      <GarageDebtsListPage />
+      <GarageCashflowDebtsPage />
       {/* Chip tổng các dòng đã chọn nằm ở status bar của app */}
       <V2SelectionSummaryFooter />
     </QueryClientProvider>,
@@ -63,10 +69,14 @@ const summary = (total: number) => ({
   cumulative: total,
 });
 
-describe("GarageDebtsListPage", () => {
+describe("Công nợ trong Thu chi và Công nợ", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    window.history.replaceState(null, "", "/garage-debts-v2");
+    window.history.replaceState(
+      null,
+      "",
+      "/garage-cashflow-v2?tab=debts-overview",
+    );
     api.analytics.mockResolvedValue(debtsAnalyticsFixture);
     api.options.mockResolvedValue({ items: [], total: 0, next: null });
     api.list.mockImplementation((direction: string) =>
@@ -99,8 +109,10 @@ describe("GarageDebtsListPage", () => {
 
   it("tab Phải thu: gọi RECEIVABLE theo xe, gửi summaryKeys tiền, hiện dòng và tổng", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("tab", { name: "Phải thu" }));
-    expect(await screen.findByText("30A12345")).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("tab", { name: new RegExp("^\\s*Phải thu") }),
+    );
+    expect((await screen.findAllByText("30A12345")).length).toBeGreaterThan(0);
     expect(api.list).toHaveBeenCalledWith(
       "RECEIVABLE",
       expect.objectContaining({
@@ -119,8 +131,10 @@ describe("GarageDebtsListPage", () => {
 
   it("tab Phải trả: gọi PAYABLE, có cột Nhà cung cấp và Hoa hồng", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("tab", { name: "Phải trả" }));
-    expect(await screen.findByText("51K99999")).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("tab", { name: new RegExp("^\\s*Phải trả") }),
+    );
+    expect((await screen.findAllByText("51K99999")).length).toBeGreaterThan(0);
     await waitFor(() =>
       expect(api.list).toHaveBeenCalledWith("PAYABLE", expect.anything(), {
         groupBy: "vehicle",
@@ -135,8 +149,10 @@ describe("GarageDebtsListPage", () => {
   it("bấm biển số ở tab Phải thu mở drawer xe", async () => {
     api.cases.mockResolvedValue({ items: [], total: 0, extra: null });
     renderPage();
-    fireEvent.click(screen.getByRole("tab", { name: "Phải thu" }));
-    fireEvent.click(await screen.findByText("30A12345"));
+    fireEvent.click(
+      screen.getByRole("tab", { name: new RegExp("^\\s*Phải thu") }),
+    );
+    fireEvent.click((await screen.findAllByText("30A12345"))[0]);
     await waitFor(() =>
       expect(api.cases).toHaveBeenCalledWith(
         "RECEIVABLE",
@@ -150,9 +166,13 @@ describe("GarageDebtsListPage", () => {
 
   it("mặc định Còn nợ; chọn Tất cả thì bảng tải lại từ trang 1 với scope all", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("tab", { name: "Phải thu" }));
-    expect(await screen.findByText("30A12345")).toBeInTheDocument();
-    const toggle = screen.getByRole("button", { name: "Hiển thị" });
+    fireEvent.click(
+      screen.getByRole("tab", { name: new RegExp("^\\s*Phải thu") }),
+    );
+    expect((await screen.findAllByText("30A12345")).length).toBeGreaterThan(0);
+    const toggle = screen.getAllByRole("button", {
+      name: new RegExp("^\\s*Hiển thị"),
+    })[0];
     expect(toggle).toHaveTextContent("Còn nợ");
     fireEvent.click(toggle);
     fireEvent.click(screen.getByRole("option", { name: /Tất cả/ }));
@@ -167,8 +187,10 @@ describe("GarageDebtsListPage", () => {
 
   it("chọn dòng ở Phải thu hiện chip tổng; sang Phải trả thì không mang lựa chọn", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("tab", { name: "Phải thu" }));
-    expect(await screen.findByText("30A12345")).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("tab", { name: new RegExp("^\\s*Phải thu") }),
+    );
+    expect((await screen.findAllByText("30A12345")).length).toBeGreaterThan(0);
 
     // checkbox đầu là chọn tất cả; checkbox thứ hai là dòng đầu tiên
     const rowCheckbox = screen.getAllByRole("checkbox")[1];
@@ -179,19 +201,27 @@ describe("GarageDebtsListPage", () => {
     });
     expect(chip).toHaveTextContent("Đã chọn 1");
     fireEvent.click(chip);
-    expect(await screen.findByText("Tổng 1 dòng đã chọn")).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("tab", { name: "Phải trả" }));
-    expect(await screen.findByText("51K99999")).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Xem tổng các dòng đã chọn" }),
+      (await screen.findAllByText("Tổng 1 dòng đã chọn")).length,
+    ).toBeGreaterThan(0);
+
+    fireEvent.click(
+      screen.getByRole("tab", { name: new RegExp("^\\s*Phải trả") }),
+    );
+    expect((await screen.findAllByText("51K99999")).length).toBeGreaterThan(0);
+    expect(
+      screen.queryByRole("button", {
+        name: new RegExp("^\\s*Xem tổng các dòng đã chọn"),
+      }),
     ).toBeNull();
   });
 
   it("nút Xuất Excel ở tab Phải trả mở drawer chọn sẵn Phải trả", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("tab", { name: "Phải trả" }));
-    expect(await screen.findByText("51K99999")).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("tab", { name: new RegExp("^\\s*Phải trả") }),
+    );
+    expect((await screen.findAllByText("51K99999")).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByTestId("debts-garage-export"));
     expect(
       await screen.findByText("Xuất Excel công nợ garage"),

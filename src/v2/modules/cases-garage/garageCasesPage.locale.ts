@@ -11,6 +11,14 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       overview: "Tổng quan",
       cases: "Phiếu dịch vụ",
       workshop: "Tiến độ xưởng",
+      stats: {
+        vehiclesSuffix: "xe",
+        casesSuffix: "phiếu",
+        monthVehicles: "Xe trong tháng này",
+        monthRevenue: "Doanh thu tháng này",
+        monthOutstanding: "Còn phải thu tháng này",
+        inProgressAmount: "Giá trị lệnh đang làm",
+      },
     },
     empty: "Không có phiếu dịch vụ nào",
     drawer: {
@@ -68,6 +76,14 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       overview: "Overview",
       cases: "Service cases",
       workshop: "Workshop progress",
+      stats: {
+        vehiclesSuffix: "vehicles",
+        casesSuffix: "cases",
+        monthVehicles: "Vehicles this month",
+        monthRevenue: "Revenue this month",
+        monthOutstanding: "Outstanding this month",
+        inProgressAmount: "Value of cases in progress",
+      },
     },
     empty: "No service cases",
     drawer: {

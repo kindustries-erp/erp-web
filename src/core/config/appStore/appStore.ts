@@ -5,7 +5,12 @@ import { pageToPath } from "@/shared/utils/pageUrl";
 import { updateUserPreferencesApi } from "@/core/api/appConfigApi";
 import { AppState, AppTheme, AppThemeEnum } from "./types";
 import { applyDocumentTheme, registerThemeChangeCallback } from "./themeHelper";
-import { STATIC_TABS, SECTION_ROOTS, DUPLICATABLE_PAGES } from "./constants";
+import {
+  STATIC_TABS,
+  SECTION_ROOTS,
+  DUPLICATABLE_PAGES,
+  RETIRED_PAGE_KEYS,
+} from "./constants";
 import {
   getPathWithPreservedSearch,
   normalizeTabInstances,
@@ -667,7 +672,8 @@ export const useAppStore = create<AppState>()(
           // Loại bỏ tab Tổng quan (/dashboard) đang tạm tắt khỏi state lưu cũ và giữ nhóm pinned ở đầu
           if (Array.isArray(state.openTabs)) {
             const cleaned = state.openTabs.filter(
-              (t) => t.pageKey !== "dashboard",
+              (t) =>
+                t.pageKey !== "dashboard" && !RETIRED_PAGE_KEYS.has(t.pageKey),
             );
             state.openTabs = [
               ...cleaned.filter((t) => t.pinned),

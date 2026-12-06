@@ -11,6 +11,10 @@ export const debtsGarageEn: typeof debtsGarageVi = {
     debtsOverview: "Debts overview",
     receivable: "Receivable",
     payable: "Payable",
+    stats: {
+      remainingReceivable: "Still receivable",
+      remainingPayable: "Still payable",
+    },
   },
   horizonDrawer: {
     title: "Receivable: {{horizon}}",

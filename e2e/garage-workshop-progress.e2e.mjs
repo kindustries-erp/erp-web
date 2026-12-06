@@ -1,4 +1,4 @@
-// E2E trang Tiến độ xưởng `/garage-workshop-progress` (desktop + mobile): xe chỉ lên bảng khi nhân viên chọn
+// E2E trang Tiến độ xưởng `/garage-cases-v2?tab=workshop` (desktop + mobile): xe chỉ lên bảng khi nhân viên chọn
 // ("Thêm xe vào bảng": xe có sẵn giữ trạng thái, tạo xe mới theo biển số), bỏ khỏi bảng có xác nhận, status v2
 // trên thẻ, ghi công đoạn có giờ sửa tay và người ngoài danh sách, ghi chú, sửa/xóa nhật ký (có xác nhận), kéo thẻ
 // đổi status cha, mobile chọn tab và cập nhật công đoạn. Dùng xe NATIVE tạo qua API trên chi nhánh ERP có xe,
@@ -87,6 +87,7 @@ const created = await api("POST", "", {
   vehicleBrandName: "VinFast",
   vehicleModelName: "VF8",
   customerName: "E2E xưởng",
+  customerPhone: "+84 912 345 678",
   payerName: "E2E",
   services: [
     {
@@ -147,10 +148,11 @@ async function openPage(viewport, isMobile) {
     null,
     { timeout: 30000 },
   );
-  await page.goto(`${WEB}/garage-workshop-progress`, {
+  await page.goto(`${WEB}/garage-cases-v2?tab=workshop`, {
     waitUntil: "domcontentloaded",
   });
-  await page.getByRole("heading", { name: "Tiến độ xưởng" }).waitFor();
+  // Tab nhúng trong Hoạt động garage: không có heading riêng, chờ khung tab.
+  await page.getByTestId("garage-workshop-embedded").waitFor();
   await page.getByPlaceholder(/Tìm biển số/).fill(PLATE);
   return page;
 }

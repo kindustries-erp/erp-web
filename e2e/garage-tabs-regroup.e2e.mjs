@@ -2,7 +2,6 @@
 // A. /garage-cases-v2 có chip Tiến độ xưởng; tab nhúng, bộ lọc nằm trên URL (workshop.q).
 // B. /garage-cashflow-v2 có chip công nợ; nút công nợ chỉ hiện ở tab công nợ; "Xem theo" và phạm vi nằm trên URL.
 // C. Rời trang sang Tồn kho Garage rồi quay lại bằng menu: tab và bộ lọc còn nguyên (cả hai trang).
-// D. /garage-debts-v2 cũ chuyển sang /garage-cashflow-v2 và giữ tab phải thu/phải trả.
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin).
 // Chạy: bun run e2e:garage-tabs-regroup (cần web và API đang chạy)
 import { chromium } from "playwright-core";
@@ -272,25 +271,6 @@ async function updateGroupBy() {
     await page.waitForTimeout(800);
   }
 }
-
-// ---------- D. URL công nợ cũ ----------
-await step(
-  "D1 /garage-debts-v2 cũ chuyển sang trang Thu chi và Công nợ",
-  async () => {
-    await openPage("/garage-debts-v2?tab=payable");
-    await page.waitForTimeout(1000);
-    check(
-      "D1a path là /garage-cashflow-v2",
-      new URL(page.url()).pathname === "/garage-cashflow-v2",
-      page.url(),
-    );
-    check("D1b giữ tab=payable", params().get("tab") === "payable", search());
-    check(
-      "D1c tab Phải trả đang mở (có nút Xem theo)",
-      await visible(page.getByTestId("debt-group-by-select")),
-    );
-  },
-);
 
 await browser.close();
 const failed = results.filter((r) => !r.pass);

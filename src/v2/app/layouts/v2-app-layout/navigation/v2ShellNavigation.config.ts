@@ -22,7 +22,6 @@ import {
   ClipboardList,
   Sliders,
   Calculator,
-  Wrench,
   Landmark,
   Banknote,
   Contact,
@@ -302,17 +301,6 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         href: "/garage-cases",
         permission: {
           collection: V2ErpResource.GARAGE,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
-        id: "garage-workshop-progress",
-        labelKey: "v2.nav.items.garageWorkshopProgress",
-        fallback: "Tiến độ xưởng",
-        icon: Wrench,
-        href: "/garage-workshop-progress",
-        permission: {
-          collection: V2ErpResource.GARAGE_WORKSHOP,
           action: V2ErpAction.READ,
         },
       },

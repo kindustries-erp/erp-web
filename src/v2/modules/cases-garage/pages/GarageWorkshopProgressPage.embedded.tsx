@@ -1,7 +1,6 @@
 import { V2Stack } from "@/v2/shared/components";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { GarageWorkshopActions } from "./GarageWorkshopProgressPage.actions";
-import type { GarageWorkshopProgressPageProps } from "./GarageWorkshopProgressPage.body";
 import { GarageWorkshopBoardContent } from "./GarageWorkshopProgressPage.content";
 import { GarageWorkshopDialogs } from "./GarageWorkshopProgressPage.dialogs";
 import { GarageWorkshopFilters } from "./GarageWorkshopProgressPage.filters";
@@ -11,9 +10,14 @@ import { useGarageWorkshopScreen } from "./GarageWorkshopProgressPage.screen";
  * Tiến độ xưởng nhúng làm một tab của trang Hoạt động garage: không có header riêng,
  * thanh lọc và nút thao tác nằm ngay trong tab. Bộ lọc nằm trên URL (`workshop.*`).
  */
+export interface GarageWorkshopProgressEmbeddedProps {
+  /** Chi nhánh ERP đang chọn (header `x-erp-branch-id`); bỏ trống là mọi chi nhánh. */
+  branchId?: string;
+}
+
 export function GarageWorkshopProgressEmbedded({
   branchId,
-}: GarageWorkshopProgressPageProps) {
+}: GarageWorkshopProgressEmbeddedProps) {
   const { isMobile } = useViewport();
   const isDesktop = !isMobile;
   const screen = useGarageWorkshopScreen(branchId);

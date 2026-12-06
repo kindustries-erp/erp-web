@@ -35,7 +35,6 @@ import {
   Sliders,
   Calculator,
   Contact,
-  Wrench,
 } from "lucide-react";
 
 export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
@@ -450,14 +449,6 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           label: t("nav.items.garageCases", "Hoạt động garage"),
           icon: Car,
           href: "/garage-cases",
-        });
-      }
-      if (canReadGarageWorkshop) {
-        items.push({
-          id: "garage-workshop-progress",
-          label: t("nav.items.garageWorkshopProgress", "Tiến độ xưởng"),
-          icon: Wrench,
-          href: "/garage-workshop-progress",
         });
       }
       if (canReadGarageCases && isAdminEmail) {

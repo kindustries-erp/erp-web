@@ -24,6 +24,7 @@ import { GarageCaseCreateDrawer } from "../drawers/GarageCaseCreateDrawer";
 import { GarageCaseDetailDrawer } from "../drawers/GarageCaseDetailDrawer";
 import { useGarageCaseOpenParam } from "../hooks/useGarageCaseOpenParam";
 import { buildGarageCasesTabs } from "./GarageCasesPage.tabs";
+import { useGarageCasesTabStats } from "./useGarageCasesTabStats";
 import { useGarageCasesHeader } from "./useGarageCasesHeader";
 import { useGarageCasesListTab } from "./useGarageCasesListTab";
 
@@ -61,8 +62,10 @@ function GarageCasesContent({
     collection: V2ErpResource.GARAGE_WORKSHOP,
     action: V2ErpAction.READ,
   });
+  const stats = useGarageCasesTabStats();
   const tabs = buildGarageCasesTabs({
     t,
+    stats,
     receptionsTab: canReadReceptions
       ? (receptionsTab as unknown as V2ModuleTab<GarageCaseListItem>)
       : undefined,

@@ -7,6 +7,7 @@ vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
   useV2HasPermission: () => permission.canRead,
 }));
 vi.mock("@/v2/modules/debts-garage", () => ({
+  useDebtsAnalyticsQuery: () => ({ data: undefined }),
   useGarageDebtsTabs: ({ activeKey }: { activeKey: string }) => ({
     tabs: ["debts-overview", "receivable", "payable"].map((key) => ({
       key,

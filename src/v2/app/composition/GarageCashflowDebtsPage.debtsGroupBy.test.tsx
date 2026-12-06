@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   debtGroupRow,
   debtsAnalyticsFixture,
-} from "../../test/debtsGarage.fixtures";
+} from "@/v2/modules/debts-garage/test/debtsGarage.fixtures";
 
 const api = vi.hoisted(() => ({
   list: vi.fn(),
@@ -27,12 +27,18 @@ vi.mock("@/modules/auth/domain/authStore", () => ({
 vi.mock("@/v2/shared/hooks/useViewport", () => ({
   useViewport: () => ({ isMobile: false, isDesktop: true, isTablet: false }),
 }));
-vi.mock("../../api/debtsGarageApi", async (orig) => {
-  const actual = await orig<typeof import("../../api/debtsGarageApi")>();
+vi.mock("@/v2/modules/debts-garage/api/debtsGarageApi", async (orig) => {
+  const actual =
+    await orig<typeof import("@/v2/modules/debts-garage/api/debtsGarageApi")>();
   return { ...actual, debtsGarageApi: { ...actual.debtsGarageApi, ...api } };
 });
 
-import { GarageDebtsListPage } from "./GarageDebtsListPage";
+import { GarageCashflowDebtsPage } from "./GarageCashflowDebtsPage";
+
+// Trang gộp kiểm quyền GARAGE_DEBTS READ; các test này kiểm hành vi công nợ nên cho qua.
+vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
+  useV2HasPermission: () => true,
+}));
 
 const renderPage = () =>
   render(
@@ -41,7 +47,7 @@ const renderPage = () =>
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
       }
     >
-      <GarageDebtsListPage />
+      <GarageCashflowDebtsPage />
     </QueryClientProvider>,
   );
 
@@ -53,10 +59,14 @@ const pick = (label: string) => {
 
 const metric = (v: number) => ({ total: v, pageSubtotal: v, cumulative: v });
 
-describe("GarageDebtsListPage — Xem theo", () => {
+describe("Công nợ trong Thu chi và Công nợ — Xem theo", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    window.history.replaceState(null, "", "/garage-debts-v2");
+    window.history.replaceState(
+      null,
+      "",
+      "/garage-cashflow-v2?tab=debts-overview",
+    );
     api.analytics.mockResolvedValue(debtsAnalyticsFixture);
     api.options.mockResolvedValue({ items: [], total: 0, next: null });
     api.cases.mockResolvedValue({ items: [], total: 0, extra: null });
@@ -68,7 +78,11 @@ describe("GarageDebtsListPage — Xem theo", () => {
   });
 
   it("mặc định Xem theo Xe; URL có groupBy=customer thì mở theo khách hàng", async () => {
-    window.history.replaceState(null, "", "/garage-debts-v2?groupBy=customer");
+    window.history.replaceState(
+      null,
+      "",
+      "/garage-cashflow-v2?tab=debts-overview&groupBy=customer",
+    );
     renderPage();
     expect(await screen.findByTestId("debts-overview-tab")).toBeInTheDocument();
     expect(screen.getByTestId("debt-group-by-select")).toHaveAttribute(
@@ -90,8 +104,10 @@ describe("GarageDebtsListPage — Xem theo", () => {
 
   it("chọn Đối tượng ở tab Phải thu: bảng tải lại từ trang 1 theo party", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("tab", { name: "Phải thu" }));
-    expect(await screen.findByText("30A12345")).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("tab", { name: new RegExp("^\\s*Phải thu") }),
+    );
+    expect((await screen.findAllByText("30A12345")).length).toBeGreaterThan(0);
     pick("Đối tượng");
     await waitFor(() =>
       expect(api.list).toHaveBeenLastCalledWith(
@@ -104,8 +120,10 @@ describe("GarageDebtsListPage — Xem theo", () => {
 
   it("đổi cách xem thì đóng drawer nhóm đang mở", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("tab", { name: "Phải thu" }));
-    fireEvent.click(await screen.findByText("30A12345"));
+    fireEvent.click(
+      screen.getByRole("tab", { name: new RegExp("^\\s*Phải thu") }),
+    );
+    fireEvent.click((await screen.findAllByText("30A12345"))[0]);
     expect(await screen.findByTestId("debt-group-drawer")).toBeInTheDocument();
     pick("Khách hàng");
     await waitFor(() =>

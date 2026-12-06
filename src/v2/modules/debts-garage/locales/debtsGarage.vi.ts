@@ -8,6 +8,10 @@ export const debtsGarageVi = {
     debtsOverview: "Tổng quan công nợ",
     receivable: "Phải thu",
     payable: "Phải trả",
+    stats: {
+      remainingReceivable: "Còn phải thu",
+      remainingPayable: "Còn phải trả",
+    },
   },
   horizonDrawer: {
     title: "Phải thu: {{horizon}}",

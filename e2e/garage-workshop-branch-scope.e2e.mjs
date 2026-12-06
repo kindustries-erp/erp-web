@@ -1,4 +1,4 @@
-// E2E trang Tiến độ xưởng `/garage-workshop-progress` theo chi nhánh ERP và bộ lọc Phân loại (Garage V2 không còn
+// E2E trang Tiến độ xưởng `/garage-cases-v2?tab=workshop` theo chi nhánh ERP và bộ lọc Phân loại (Garage V2 không còn
 // chi nhánh KGara): ô phạm vi "Tất cả chi nhánh" thì thấy mọi xe và không gửi `x-erp-branch-id`; chọn chi nhánh thì gửi
 // đúng id và xe không thuộc chi nhánh đó không hiện; không gọi `external-links`, không còn câu "KGara";
 // lọc "Xe OJ" ẩn xe chưa phân loại, hiện xe sau khi đặt phân loại OJ.
@@ -59,6 +59,7 @@ const PLATE = `E2EB-${Date.now() % 100000}`;
 const created = await api("POST", "", {
   licensePlate: PLATE,
   customerName: "E2E chi nhánh",
+  customerPhone: "+84 912 345 678",
 });
 const CASE = created.d?.id;
 check(
@@ -110,10 +111,11 @@ async function openPage(branchId) {
     null,
     { timeout: 30000 },
   );
-  await page.goto(`${WEB}/garage-workshop-progress`, {
+  await page.goto(`${WEB}/garage-cases-v2?tab=workshop`, {
     waitUntil: "domcontentloaded",
   });
-  await page.getByRole("heading", { name: "Tiến độ xưởng" }).waitFor();
+  // Tab nhúng trong Hoạt động garage: không có heading riêng, chờ khung tab.
+  await page.getByTestId("garage-workshop-embedded").waitFor();
   await page.getByPlaceholder(/Tìm biển số/).fill(PLATE);
   await page.waitForTimeout(2500);
   return { ctx, page, net };

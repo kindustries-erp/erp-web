@@ -6,8 +6,14 @@ import {
   type GarageCashflowExtension,
   type UseGarageCashflowExtension,
 } from "@/v2/modules/cashflow-vouchers-garage";
-import { useGarageDebtsTabs } from "@/v2/modules/debts-garage";
+import {
+  useDebtsAnalyticsQuery,
+  useGarageDebtsTabs,
+} from "@/v2/modules/debts-garage";
 import type { V2ModuleTab } from "@/v2/shared/components";
+import type { V2TabMetric } from "@/v2/shared/components/molecules/v2-tab-bar";
+import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { formatCompactCurrency } from "@/v2/shared/utils/formatCompactCurrency";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 
@@ -35,23 +41,46 @@ const useGarageDebtsExtension: UseGarageCashflowExtension = ({
   activeKey,
   openVoucher,
 }) => {
+  const { t } = useV2Translation();
   const canRead = useV2HasPermission({
     collection: V2ErpResource.GARAGE_DEBTS,
     action: V2ErpAction.READ,
   });
   const debts = useGarageDebtsTabs({ activeKey, onOpenVoucher: openVoucher });
+  // Cùng khóa cache với tab Tổng quan công nợ nên không gọi thêm API khi đã mở tab đó.
+  const summary = useDebtsAnalyticsQuery("vehicle", canRead).data?.summary;
   return React.useMemo<GarageCashflowExtension>(() => {
     if (!canRead) return NO_DEBTS;
+    const receivable: V2TabMetric | undefined = summary && {
+      value: formatCompactCurrency(summary.remainingReceivable),
+      icon: ArrowDownCircle,
+      tooltip: t(
+        "v2.debtsGarage.tabs.stats.remainingReceivable",
+        "Còn phải thu",
+      ),
+    };
+    const payable: V2TabMetric | undefined = summary && {
+      value: formatCompactCurrency(summary.remainingPayable),
+      icon: ArrowUpCircle,
+      tooltip: t("v2.debtsGarage.tabs.stats.remainingPayable", "Còn phải trả"),
+    };
+    const metricsByKey: Record<string, V2TabMetric[] | undefined> = {
+      "debts-overview":
+        receivable && payable ? [receivable, payable] : undefined,
+      receivable: receivable ? [receivable] : undefined,
+      payable: payable ? [payable] : undefined,
+    };
     return {
       // Khung không trộn dòng giữa các tab (mỗi tab giữ dữ liệu riêng) nên ép kiểu dòng là an toàn.
       tabs: debts.tabs.map((tab) => ({
         ...tab,
         ...DEBT_TAB_STYLE[tab.key],
+        metrics: tab.metrics ?? metricsByKey[tab.key],
       })) as unknown as V2ModuleTab<CashflowVoucherRecord>[],
       actions: debts.actions,
       overlays: debts.overlays,
     };
-  }, [canRead, debts.tabs, debts.actions, debts.overlays]);
+  }, [canRead, summary, debts.tabs, debts.actions, debts.overlays, t]);
 };
 
 /** Trang `/garage-cashflow-v2`: Thu chi và Công nợ garage trong một trang nhiều tab. */

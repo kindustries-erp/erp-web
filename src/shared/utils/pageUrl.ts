@@ -58,7 +58,6 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "file-attachments",
   "garage-dashboard",
   "garage-cases",
-  "garage-workshop-progress",
   "garage-stock-vouchers",
   "garage-stock-balances",
   "garage-procurement",
@@ -89,29 +88,10 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "garage-customer-profiles",
 ];
 
-/** Đường dẫn công nợ garage (v2) cũ, nay gộp vào trang Thu chi và Công nợ. */
-export const LEGACY_GARAGE_DEBTS_PATH = "/garage-debts-v2";
-
-/**
- * URL mới của đường dẫn công nợ cũ: sang `/garage-cashflow-v2`, giữ mọi tham số khác (groupBy, bộ lọc bảng);
- * tab `receivable`, `payable` giữ nguyên, tab khác (kể cả `overview` cũ) về `debts-overview`.
- */
-export function garageDebtsV2RedirectUrl(search: string): string {
-  const params = new URLSearchParams(search);
-  const tab = params.get(ErpUrlQueryParam.TAB);
-  params.set(
-    ErpUrlQueryParam.TAB,
-    tab === "receivable" || tab === "payable" ? tab : "debts-overview",
-  );
-  return `/garage-cashflow-v2?${params.toString()}`;
-}
-
 /** Tab hợp lệ của Hoạt động garage (v2); tab lạ (kể cả `dashboard` cũ) về `overview`. */
 const GARAGE_CASES_V2_TABS = ["overview", "receptions", "cases", "workshop"];
 
 const LEGACY_SLUGS: Record<string, PageKey> = {
-  // Công nợ garage (v2) đã gộp vào trang Thu chi và Công nợ (tab Tổng quan công nợ, Phải thu, Phải trả)
-  "garage-debts-v2": "garage-cashflow-v2",
   // Alias tiện ích cho các module V2
   "erp-customers-v2": "customers-v2",
   "erp-suppliers-v2": "suppliers-v2",
@@ -415,9 +395,6 @@ export function pathToPage(
     tab = "dashboard";
   } else if (slug === "garage-cases-v2" || page === "garage-cases-v2") {
     tab = GARAGE_CASES_V2_TABS.includes(tab ?? "") ? tab : "overview";
-  } else if (slug === "garage-debts-v2") {
-    // URL công nợ cũ: tab overview cũ nay là debts-overview; phải thu, phải trả giữ nguyên key.
-    tab = tab === "receivable" || tab === "payable" ? tab : "debts-overview";
   } else if (slug === "garage-cases" || page === "garage-cases") {
     if (tab === "cases") {
       tab = "cases";

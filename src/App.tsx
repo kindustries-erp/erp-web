@@ -16,9 +16,7 @@ import { V2AppContextMenu } from "@/v2/shared/components";
 import { DocumentDependencyModal } from "@/core/components/DocumentDependencyModal";
 import { ReloadPrompt } from "@/ReloadPrompt";
 import {
-  LEGACY_GARAGE_DEBTS_PATH,
   LOANS_TOOL_PATH,
-  garageDebtsV2RedirectUrl,
   pathToPage,
   pageToPath,
 } from "@/shared/utils/pageUrl";
@@ -134,10 +132,6 @@ const GarageCashflowV2Page = lazy(() =>
   import("@/v2/app/composition/GarageCashflowDebtsPage").then((m) => ({
     default: m.GarageCashflowDebtsPage,
   })),
-);
-
-const GarageWorkshopProgressRoute = lazy(
-  () => import("@/modules/garage/pages/GarageWorkshopProgressRoute"),
 );
 
 /** Tài khoản kiểm thử được xem thêm trang garage V2 để chạy E2E (chỉ khi chạy dev). */
@@ -456,7 +450,6 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "invoice-debts": InvoiceDebtsPage,
   "garage-dashboard": () => <GarageCasesPage initialTab="overview" />,
   "garage-cases": GarageCasesPage,
-  "garage-workshop-progress": GarageWorkshopProgressRoute,
   "garage-stock-vouchers": GarageStockVouchersPage,
   "garage-stock-balances": GarageStockBalancesPage,
   "garage-procurement": GarageProcurementRequestsPage,
@@ -593,16 +586,6 @@ export default function App() {
         return;
       }
       const normalizedPath = location.pathname.replace(/\/+$/, "");
-      if (normalizedPath === LEGACY_GARAGE_DEBTS_PATH) {
-        const target = garageDebtsV2RedirectUrl(location.search);
-        window.history.replaceState(null, "", target);
-        const [targetPath, targetSearch = ""] = target.split("?");
-        const parsed = pathToPage(targetPath, `?${targetSearch}`);
-        if (parsed) {
-          syncFromUrl(parsed.page, parsed.tab, parsed.instanceIndex);
-        }
-        return;
-      }
       const sameComponentRedirect = V2_REDIRECT_MAP[normalizedPath];
       if (sameComponentRedirect) {
         window.history.replaceState(
