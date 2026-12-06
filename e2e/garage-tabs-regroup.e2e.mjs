@@ -272,6 +272,98 @@ async function updateGroupBy() {
   }
 }
 
+// ---------- D. Số liệu chip và tooltip (KINDU-3504) ----------
+/** Di chuột vào chip, đọc mọi tooltip đang hiện, rồi đưa chuột ra. */
+async function tooltipTexts(locator) {
+  await locator.hover();
+  await page.waitForTimeout(700);
+  const texts = await page.locator('[role="tooltip"]').allInnerTexts();
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(400);
+  return texts.join("\n");
+}
+// Số tiền đủ số kiểu vi-VN, ví dụ 739.370.000 ₫ hoặc 0 ₫ (tháng chưa có phát sinh)
+const FULL_MONEY = "\\d{1,3}(?:\\.\\d{3})*";
+
+await step("D1 Thu chi: chip Tổng quan có số, tooltip đủ số khớp thẻ KPI", async () => {
+  await openPage("/garage-cashflow-v2?tab=overview");
+  await visible(page.getByTestId("garage-cashflow-overview"));
+  await page.waitForTimeout(800);
+  const kpi = await page.getByTestId("garage-cashflow-overview").innerText();
+  const chipText = await chip("Tổng quan thu chi").innerText();
+  check("D1a chip Tổng quan có số tiền", /₫/.test(chipText), chipText.slice(0, 120));
+  const tip = await tooltipTexts(chip("Tổng quan thu chi"));
+  const paid = tip.match(new RegExp(`Đã thu: (${FULL_MONEY}) ₫`));
+  const paidOut = tip.match(new RegExp(`Đã chi: (${FULL_MONEY}) ₫`));
+  check("D1b tooltip có Đã thu và Đã chi đủ số", !!paid && !!paidOut, tip.slice(0, 160));
+  check("D1c Đã thu khớp thẻ KPI (cùng số, đơn vị đ)", !!paid && kpi.includes(`${paid?.[1]} đ`), paid?.[1]);
+  check("D1d Đã chi khớp thẻ KPI (cùng số, đơn vị đ)", !!paidOut && kpi.includes(`${paidOut?.[1]} đ`), paidOut?.[1]);
+  await shot("D1-overview-tooltip");
+});
+
+await step("D2 Phiếu thu chi: badge số phiếu, dự thu, dự chi trong tooltip", async () => {
+  const tip = await tooltipTexts(chip("Phiếu thu chi"));
+  const cnt = tip.match(/Phiếu thu chi \((\d+(?:\.\d{3})*) phiếu\)/);
+  check("D2a tooltip có số phiếu", !!cnt, tip.slice(0, 160));
+  const kpi = await page.getByTestId("garage-cashflow-overview").innerText();
+  check(
+    "D2b số phiếu khớp caption thẻ KPI",
+    !!cnt && kpi.includes(`${cnt?.[1]} phiếu trong kỳ`),
+    cnt?.[1],
+  );
+  check(
+    "D2c có dự thu và dự chi (gồm chờ duyệt)",
+    new RegExp(`Dự thu \\(gồm chờ duyệt\\): ${FULL_MONEY} ₫`).test(tip) &&
+      new RegExp(`Dự chi \\(gồm chờ duyệt\\): ${FULL_MONEY} ₫`).test(tip),
+    tip.slice(0, 200),
+  );
+});
+
+await step("D3 Phiếu thu chi: danh sách có phiếu dự thu sau backfill", async () => {
+  await openPage("/garage-cashflow-v2?tab=vouchers");
+  await visible(page.getByTestId("garage-cashflow-create"));
+  await page.waitForTimeout(1500);
+  const body = await page.getByRole("tabpanel").first().innerText();
+  check("D3 bảng Phiếu thu chi có dòng Dự thu", /Dự thu/.test(body));
+  await shot("D3-vouchers");
+});
+
+await step("D4 Công nợ: chip Phải thu/Phải trả có tooltip đủ số", async () => {
+  await openPage("/garage-cashflow-v2?tab=receivable");
+  await visible(page.getByTestId("debt-group-by-select"));
+  const tipR = await tooltipTexts(chip("Phải thu"));
+  check(
+    "D4a Phải thu có Còn phải thu đủ số",
+    new RegExp(`Còn phải thu: ${FULL_MONEY} ₫`).test(tipR),
+    tipR.slice(0, 160),
+  );
+  const tipP = await tooltipTexts(chip("Phải trả"));
+  check(
+    "D4b Phải trả có Còn phải trả đủ số",
+    new RegExp(`Còn phải trả: ${FULL_MONEY} ₫`).test(tipP),
+    tipP.slice(0, 160),
+  );
+});
+
+await step("D5 Hoạt động garage: tooltip chip Phiếu dịch vụ và Tổng quan", async () => {
+  await openPage("/garage-cases-v2?tab=cases");
+  await visible(chip("Phiếu dịch vụ"));
+  const tipC = await tooltipTexts(chip("Phiếu dịch vụ"));
+  check(
+    "D5a Phiếu dịch vụ có số phiếu và còn phải thu đủ số",
+    new RegExp(`Phiếu dịch vụ \\(\\d+(?:\\.\\d{3})* phiếu\\)`).test(tipC) &&
+      new RegExp(`Còn phải thu tháng này: ${FULL_MONEY} ₫`).test(tipC),
+    tipC.slice(0, 200),
+  );
+  const tipO = await tooltipTexts(chip("Tổng quan"));
+  check(
+    "D5b Tổng quan có xe trong tháng và doanh thu đủ số",
+    new RegExp(`Xe trong tháng này: \\d+(?:\\.\\d{3})* xe`).test(tipO) &&
+      new RegExp(`Doanh thu tháng này: ${FULL_MONEY} ₫`).test(tipO),
+    tipO.slice(0, 200),
+  );
+});
+
 await browser.close();
 const failed = results.filter((r) => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} PASS`);
