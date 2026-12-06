@@ -1,10 +1,16 @@
 import {
   DrawerSection,
   V2Icon,
+  V2Kbd,
   V2Switch,
   V2Text,
 } from "@/v2/shared/components";
 import { Layers } from "@/v2/shared/components/atoms/v2-icon/icons";
+import {
+  V2_TAB_SHORTCUTS,
+  formatV2ShortcutLabel,
+  isV2MacPlatform,
+} from "@/v2/shared/constants";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { TabBarSettingsSectionProps } from "../V2UserSettingsDrawer.type";
 
@@ -37,6 +43,19 @@ export function TabBarSettingsSection({
                 "v2.userSettings.tabBar.toggleDesc",
                 "Bật hoặc tắt thanh tab các trang đang mở ở cạnh trên/dưới vùng làm việc.",
               )}
+            </V2Text>
+            <V2Text
+              variant="helper"
+              as="p"
+              className="flex items-center gap-1.5"
+            >
+              {t("v2.statusBar.shortcutLabel", "Phím tắt")}:
+              <V2Kbd
+                keys={formatV2ShortcutLabel(
+                  V2_TAB_SHORTCUTS.toggleTabBar,
+                  isV2MacPlatform(),
+                )}
+              />
             </V2Text>
           </div>
         </div>

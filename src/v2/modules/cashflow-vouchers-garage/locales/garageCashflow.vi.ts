@@ -1,11 +1,18 @@
 export const garageCashflowVi = {
   page: {
-    title: "Thu chi Garage",
-    subtitle: "Phiếu thu chi garage V2: lập phiếu, duyệt, trừ công nợ",
+    title: "Thu chi và Công nợ Garage",
+    subtitle: "Lập phiếu, duyệt, trừ công nợ; theo dõi phải thu, phải trả",
   },
   tabs: {
-    overview: "Tổng quan",
+    overview: "Tổng quan thu chi",
     vouchers: "Phiếu thu chi",
+    stats: {
+      vouchersSuffix: "phiếu",
+      receiptPaid: "Đã thu",
+      paymentPaid: "Đã chi",
+      receiptExpected: "Dự thu (gồm chờ duyệt)",
+      paymentExpected: "Dự chi (gồm chờ duyệt)",
+    },
   },
   period: {
     label: "Kỳ",
@@ -48,6 +55,7 @@ export const garageCashflowVi = {
     close: "Đóng",
     edit: "Chỉnh sửa",
     casePlaceholder: "Mã phiếu dịch vụ (không bắt buộc)",
+    caseSearchPlaceholder: "Tìm số phiếu, biển số, mã/tên đối tác, số tiền...",
     licensePlatePlaceholder: "Biển số xe",
     voucherCodeAuto: "Hệ thống tự sinh mã khi lưu",
     loadError: "Không tải được phiếu",

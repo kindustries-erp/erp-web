@@ -75,7 +75,7 @@ describe("V2StatusBar Molecule", () => {
     expect(themeBtn).toBeInTheDocument();
 
     fireEvent.click(themeBtn);
-    expect(screen.getByText("Light Google")).toBeInTheDocument();
+    expect(screen.getByText("Light Modern")).toBeInTheDocument();
 
     fireEvent.click(localeBtn);
     const englishBtn = screen.getByRole("button", { name: /English/i });

@@ -65,17 +65,17 @@
     max-width: calc(100vw - 208px);
   }
 
-  .theme-google .slide-panel-overlay {
-    top: var(--v2-drawer-top, 56px);
+  .theme-modern .slide-panel-overlay {
+    top: var(--v2-drawer-top, 44px);
     bottom: var(--v2-drawer-bottom, 28px);
   }
 
-  .theme-google .slide-panel-overlay:has(.fullscreen-drawer) {
+  .theme-modern .slide-panel-overlay:has(.fullscreen-drawer) {
     top: 0;
     bottom: 0;
   }
 
-  .theme-google .slide-panel:not(.fullscreen-drawer) {
+  .theme-modern .slide-panel:not(.fullscreen-drawer) {
     top: 0;
     right: 0;
     bottom: 0;
@@ -91,7 +91,7 @@
       -3px 0 8px -2px rgba(15, 23, 42, 0.06);
   }
 
-  .theme-google-dark .slide-panel:not(.fullscreen-drawer) {
+  .theme-modern-dark .slide-panel:not(.fullscreen-drawer) {
     box-shadow:
       -12px 0 28px -4px rgba(0, 0, 0, 0.55),
       -4px 0 10px -2px rgba(0, 0, 0, 0.35);
@@ -131,7 +131,7 @@
    applyDocumentTheme also sets `.dark` for the OS/browser preference, even
    while the selected app theme remains classic or orcaq. Keep that preference
    local to this drawer so its V2 content receives a complete dark palette with Teal accent. */
-.dark:not(.theme-midnight):not(.theme-shell-dark):not(.theme-google-dark)
+.dark:not(.theme-midnight):not(.theme-shell-dark):not(.theme-modern-dark)
   [data-v2-standard-drawer] {
   color-scheme: dark;
   --background: #121417;

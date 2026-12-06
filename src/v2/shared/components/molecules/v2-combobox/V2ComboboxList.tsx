@@ -122,6 +122,15 @@ export const V2ComboboxList: React.FC<V2ComboboxListProps> = ({
                 {option.description}
               </V2Text>
             )}
+            {option.detail && (
+              <V2Text
+                color="muted"
+                variant="caption"
+                className="block whitespace-normal break-words leading-snug mt-0.5"
+              >
+                {option.detail}
+              </V2Text>
+            )}
             {isMobile && option.tooltip && (
               <div className="mt-0.5 whitespace-normal text-xs leading-snug text-muted-foreground">
                 {option.tooltip}

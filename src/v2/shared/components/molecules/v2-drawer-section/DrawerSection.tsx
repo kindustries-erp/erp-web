@@ -134,7 +134,7 @@ export const DrawerSection: React.FC<DrawerSectionProps> = ({
           if (e.target === e.currentTarget && !isCollapsed) markSettled();
         }}
         className={cn(
-          "grid transition-[grid-template-rows,opacity] duration-300 ease-in-out",
+          "grid grid-cols-[minmax(0,1fr)] min-w-0 transition-[grid-template-rows,opacity] duration-300 ease-in-out",
           isCollapsed
             ? "grid-rows-[0fr] opacity-0 pointer-events-none"
             : "grid-rows-[1fr] opacity-100",
@@ -144,7 +144,7 @@ export const DrawerSection: React.FC<DrawerSectionProps> = ({
         <div
           data-testid="drawer-section-body"
           className={cn(
-            "min-h-0",
+            "min-h-0 min-w-0",
             clipBody || fitViewportHeight
               ? "overflow-hidden"
               : "overflow-visible",

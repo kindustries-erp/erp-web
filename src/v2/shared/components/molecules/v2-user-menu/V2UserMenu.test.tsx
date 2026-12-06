@@ -44,11 +44,16 @@ describe("V2UserMenu Molecule", () => {
     vi.clearAllMocks();
   });
 
-  it("opens desktop popover, hides profile menu item, and opens profile/settings when clicked", () => {
+  it("opens desktop popover, hides profile menu item, and opens profile/settings/company profile when clicked", () => {
     const handleProfile = vi.fn();
     const handleSettings = vi.fn();
+    const handleCompanyProfile = vi.fn();
     render(
-      <V2UserMenu onOpenProfile={handleProfile} onOpenSettings={handleSettings}>
+      <V2UserMenu
+        onOpenProfile={handleProfile}
+        onOpenSettings={handleSettings}
+        onOpenCompanyProfile={handleCompanyProfile}
+      >
         <button type="button">Trigger User</button>
       </V2UserMenu>,
     );
@@ -62,9 +67,21 @@ describe("V2UserMenu Molecule", () => {
     expect(screen.queryByText("Hồ sơ cá nhân")).not.toBeInTheDocument();
     expect(screen.queryByText("Theme")).not.toBeInTheDocument();
     expect(screen.queryByText("Ngôn ngữ")).not.toBeInTheDocument();
+    expect(screen.getByText("Hồ sơ công ty")).toBeInTheDocument();
+    expect(
+      screen
+        .getByTestId("v2-user-menu-company-profile-trigger")
+        .compareDocumentPosition(
+          screen.getByTestId("v2-user-menu-settings-trigger"),
+        ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
 
     fireEvent.click(screen.getByTestId("v2-user-menu-settings-trigger"));
     expect(handleSettings).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByTestId("v2-user-menu-company-profile-trigger"));
+    expect(handleCompanyProfile).toHaveBeenCalledTimes(1);
 
     fireEvent.click(trigger);
     fireEvent.click(screen.getByTestId("v2-user-menu-profile-trigger"));
@@ -107,8 +124,13 @@ describe("V2UserMenu Molecule", () => {
 
     const handleProfile = vi.fn();
     const handleSettings = vi.fn();
+    const handleCompanyProfile = vi.fn();
     render(
-      <V2UserMenu onOpenProfile={handleProfile} onOpenSettings={handleSettings}>
+      <V2UserMenu
+        onOpenProfile={handleProfile}
+        onOpenSettings={handleSettings}
+        onOpenCompanyProfile={handleCompanyProfile}
+      >
         <div data-testid="mobile-avatar">Avatar</div>
       </V2UserMenu>,
     );
@@ -122,10 +144,22 @@ describe("V2UserMenu Molecule", () => {
     expect(screen.queryByText("Hồ sơ cá nhân")).not.toBeInTheDocument();
     expect(screen.queryByText("Theme")).not.toBeInTheDocument();
     expect(screen.queryByText("Ngôn ngữ")).not.toBeInTheDocument();
+    expect(screen.getByText("Hồ sơ công ty")).toBeInTheDocument();
+    expect(
+      screen
+        .getByTestId("v2-user-menu-company-profile-trigger")
+        .compareDocumentPosition(
+          screen.getByTestId("v2-user-menu-settings-trigger"),
+        ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(screen.getByText("Đăng xuất")).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("v2-user-menu-settings-trigger"));
     expect(handleSettings).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByTestId("v2-user-menu-company-profile-trigger"));
+    expect(handleCompanyProfile).toHaveBeenCalledTimes(1);
 
     fireEvent.click(trigger);
     fireEvent.click(screen.getByTestId("v2-user-menu-profile-trigger"));

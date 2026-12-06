@@ -5,11 +5,12 @@ import { V2Icon } from "@/v2/shared/components/atoms/v2-icon";
 import { V2NumberInput } from "@/v2/shared/components/atoms/v2-number-input";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { formatGarageMoney } from "../../../cases/garageCaseMoney.format";
+import type { GarageVoucherType } from "../garageCaseVoucherDraft.helper";
 import {
   isCaseSplitOverBalance,
   type GarageVoucherCaseSplitItem,
 } from "../garageVoucherCaseSplit.rule";
+import { GarageVoucherCaseFinancials } from "./GarageVoucherCaseFinancials";
 
 export interface GarageVoucherCaseSplitRowProps {
   item: GarageVoucherCaseSplitItem;
@@ -19,6 +20,8 @@ export interface GarageVoucherCaseSplitRowProps {
   onAmountChange: (amount: number | null) => void;
   onRemove: () => void;
   disabled?: boolean;
+  /** Loại phiếu đang lập: quyết định dòng công nợ nào nổi bật. */
+  voucherType: GarageVoucherType;
 }
 
 /** Một dòng chia: phiếu DV, số tiền sửa tay, doanh thu và còn nợ để tham khảo. */
@@ -29,20 +32,12 @@ export function GarageVoucherCaseSplitRow({
   onAmountChange,
   onRemove,
   disabled,
+  voucherType,
 }: GarageVoucherCaseSplitRowProps) {
   const { t } = useV2Translation();
   const tr = (key: string, params?: Record<string, string>) =>
     t(`v2.garageCaseVouchers.split.${key}`, params);
   const over = isCaseSplitOverBalance(item);
-  const facts = [
-    item.revenue != null
-      ? tr("revenue", { value: formatGarageMoney(item.revenue) })
-      : null,
-    item.balance != null
-      ? tr("balance", { value: formatGarageMoney(item.balance) })
-      : null,
-  ].filter(Boolean);
-
   return (
     <div
       className="grid grid-cols-1 gap-2 rounded-md border border-border p-2 sm:grid-cols-[minmax(0,1fr)_11rem_auto] sm:items-start"
@@ -58,11 +53,6 @@ export function GarageVoucherCaseSplitRow({
           disabled={disabled}
           className={over ? "border-warning" : undefined}
         />
-        {facts.length > 0 && (
-          <V2Text variant="caption" color="muted">
-            {facts.join(" · ")}
-          </V2Text>
-        )}
         {over && (
           <V2Text variant="caption" color="warning" role="status">
             {tr("overBalance")}
@@ -79,6 +69,11 @@ export function GarageVoucherCaseSplitRow({
       >
         <V2Icon icon={Trash} size={14} />
       </V2Button>
+      {item.caseId && (
+        <div className="sm:col-span-full">
+          <GarageVoucherCaseFinancials item={item} voucherType={voucherType} />
+        </div>
+      )}
     </div>
   );
 }

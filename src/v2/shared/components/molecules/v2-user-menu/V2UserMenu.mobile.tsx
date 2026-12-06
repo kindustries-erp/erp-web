@@ -7,6 +7,7 @@ import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2Divider } from "@/v2/shared/components/atoms/v2-divider";
 import {
   V2Icon,
+  Building2,
   Settings,
   LogOut,
   ChevronRight,
@@ -19,6 +20,7 @@ export const V2UserMenuMobile: React.FC<V2UserMenuProps> = ({
   children,
   onOpenProfile,
   onOpenSettings,
+  onOpenCompanyProfile,
 }) => {
   const { logoutAction, employee } = useAuthStore();
   const t = useT();
@@ -90,29 +92,52 @@ export const V2UserMenuMobile: React.FC<V2UserMenuProps> = ({
         )}
 
         <div className="p-3 flex flex-col gap-1">
+          {(onOpenSettings || onOpenCompanyProfile) && (
+            <V2Divider orientation="horizontal" className="my-1 opacity-50" />
+          )}
+
+          {onOpenCompanyProfile && (
+            <V2Button
+              type="button"
+              variant="ghost"
+              data-testid="v2-user-menu-company-profile-trigger"
+              onClick={() => {
+                setOpen(false);
+                onOpenCompanyProfile();
+              }}
+              className="w-full h-auto justify-start gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-accent/70 dark:hover:bg-white/[0.06] rounded-xl"
+            >
+              <V2Icon
+                icon={Building2}
+                size={18}
+                className="text-muted-fg shrink-0"
+              />
+              <V2Text as="span" variant="body-sm" className="text-inherit">
+                {t("topbar.userMenu.companyProfile")}
+              </V2Text>
+            </V2Button>
+          )}
+
           {onOpenSettings && (
-            <>
-              <V2Divider orientation="horizontal" className="my-1 opacity-50" />
-              <V2Button
-                type="button"
-                variant="ghost"
-                data-testid="v2-user-menu-settings-trigger"
-                onClick={() => {
-                  setOpen(false);
-                  onOpenSettings();
-                }}
-                className="w-full h-auto justify-start gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-accent/70 dark:hover:bg-white/[0.06] rounded-xl"
-              >
-                <V2Icon
-                  icon={Settings}
-                  size={18}
-                  className="text-muted-fg shrink-0"
-                />
-                <V2Text as="span" variant="body-sm" className="text-inherit">
-                  {t("nav.bottom.settings")}
-                </V2Text>
-              </V2Button>
-            </>
+            <V2Button
+              type="button"
+              variant="ghost"
+              data-testid="v2-user-menu-settings-trigger"
+              onClick={() => {
+                setOpen(false);
+                onOpenSettings();
+              }}
+              className="w-full h-auto justify-start gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-accent/70 dark:hover:bg-white/[0.06] rounded-xl"
+            >
+              <V2Icon
+                icon={Settings}
+                size={18}
+                className="text-muted-fg shrink-0"
+              />
+              <V2Text as="span" variant="body-sm" className="text-inherit">
+                {t("nav.bottom.settings")}
+              </V2Text>
+            </V2Button>
           )}
 
           <V2Divider orientation="horizontal" className="my-1 opacity-50" />

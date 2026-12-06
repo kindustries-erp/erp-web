@@ -1,4 +1,8 @@
-import { buildDebtScopeFilterGroup, type DebtGroupRow } from "@/v2/core/debts";
+import {
+  buildDebtScopeFilterGroup,
+  debtGroupDisplayLabel,
+  type DebtGroupRow,
+} from "@/v2/core/debts";
 import type { V2ModuleTab } from "@/v2/shared/components";
 import {
   v2ColumnPreferencesStorage,
@@ -30,7 +34,13 @@ export function buildGarageDebtsTabs(
       table: {
         tableId: GARAGE_DEBTS_TABLE_IDS[direction],
         columns: state.columns[direction],
+        rowActions: state.rowActions[direction],
         getRowKey: (row: DebtGroupRow) => row.groupKey,
+        onRowDoubleClick: (row: DebtGroupRow) =>
+          state.openGroup(direction, {
+            ...row,
+            label: debtGroupDisplayLabel(t, row),
+          }),
         mode: "server" as const,
         fetchOptions: (params: Parameters<typeof debtsGarageApi.options>[1]) =>
           debtsGarageApi.options(direction, params, filter),
@@ -38,6 +48,11 @@ export function buildGarageDebtsTabs(
         viewPresetStorage: v2ViewPresetStorage,
         emptyLabel: t("v2.debts.empty"),
         toolbar: { search: {}, filterPanel: {}, filterGroup: scopeGroup },
+        enableRowSelection: true,
+        selectedKeys: state.selection.keysOf(direction),
+        onSelectionChange: (keys: string[]) =>
+          state.selection.setKeysOf(direction, keys),
+        selectionSummary: { primaryKey: "balanceAmount" },
       },
       useData: (query: Parameters<typeof useDebtGroupListQuery>[1]) => {
         state.tableQueries.current[direction] = query;
@@ -52,8 +67,8 @@ export function buildGarageDebtsTabs(
   });
   return [
     {
-      key: "overview",
-      label: t("v2.debtsGarage.tabs.overview"),
+      key: "debts-overview",
+      label: t("v2.debtsGarage.tabs.debtsOverview"),
       kind: "dashboard",
       content: (
         <DebtsOverviewTab

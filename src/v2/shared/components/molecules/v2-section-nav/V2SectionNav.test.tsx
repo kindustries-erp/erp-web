@@ -69,7 +69,7 @@ describe("V2SectionNav", () => {
     const marker = (key: string) =>
       item(key).querySelector("[data-status]:not(button)") as HTMLElement;
     expect(marker("info").dataset.status).toBe("complete");
-    expect(marker("info").querySelector("svg")).not.toBeNull();
+    expect(marker("info")).toHaveTextContent("01");
     expect(marker("qr")).toHaveTextContent("!");
     expect(marker("files")).toHaveTextContent("03");
     expect(marker("note")).toHaveTextContent("04");

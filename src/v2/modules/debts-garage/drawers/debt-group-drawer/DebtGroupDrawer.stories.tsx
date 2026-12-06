@@ -35,6 +35,7 @@ const meta: Meta<typeof DebtGroupDrawer> = {
       label: GROUP_KEY,
     },
     onClose: () => undefined,
+    onOpenVoucher: () => undefined,
   },
 };
 

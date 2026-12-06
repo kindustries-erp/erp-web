@@ -15,15 +15,13 @@ const FULL: Record<GarageVoucherColumns, string> = {
   4: "sm:col-span-2 xl:col-span-4",
 };
 
-/** Ô rộng nửa hàng ở lưới 4 cột (Bên trả, slot đối tượng). */
-const HALF_4 = "sm:col-span-2";
+/** Slot đối tượng ở lưới 4 cột: rộng 2 ô, cùng hàng Bên trả (1 ô) và Biển số (1 ô) trên desktop. */
+const PARTNER_4 = "sm:col-span-2 xl:col-span-2";
 
 /** Độ rộng ô ở lưới 4 cột; ô không khai báo rộng 1 cột (Số tiền, Ngày, Hình thức, Nội dung...). */
 const WIDTH_4: Partial<Record<keyof GarageCaseVoucherDraft, string>> = {
   // Loại phiếu chiếm cả hàng: radio Thu/Chi và công tắc dự kiến nằm chung.
   voucherType: FULL[4],
-  // Bên trả nửa hàng, chung hàng với ô đối tượng bên phải.
-  payerType: HALF_4,
   note: FULL[4],
 };
 
@@ -33,8 +31,9 @@ export const garageVoucherGridClass = (columns: GarageVoucherColumns) =>
 export const garageVoucherFullClass = (columns: GarageVoucherColumns) =>
   FULL[columns];
 
+/** Slot đối tượng: 2 ô ở lưới 4 cột; ở lưới 2 cột chiếm một ô, cạnh Bên trả. */
 export const garageVoucherHalfClass = (columns: GarageVoucherColumns) =>
-  columns === 4 ? HALF_4 : FULL[2];
+  columns === 4 ? PARTNER_4 : "";
 
 /** Áp độ rộng ô theo số cột; lưới 2 cột giữ nguyên `colSpan` của cấu hình ô. */
 export function layoutGarageVoucherFields(

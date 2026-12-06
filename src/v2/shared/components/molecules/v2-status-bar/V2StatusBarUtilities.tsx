@@ -2,12 +2,10 @@ import * as React from "react";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
 import { formatV2FooterDateTime } from "@/v2/shared/utils/v2TimezoneHelper";
-import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Divider } from "@/v2/shared/components/atoms/v2-divider";
-import { V2Text } from "@/v2/shared/components/atoms/v2-text";
-import { V2Icon, Layers } from "@/v2/shared/components/atoms/v2-icon";
-import { AppTooltip } from "@/v2/shared/components/atoms/v2-tooltip";
+import { useV2TabShortcuts } from "@/v2/shared/hooks/useV2TabShortcuts";
 import { V2StatusBarClock } from "./V2StatusBarClock";
+import { V2StatusBarTabCountTrigger } from "./V2StatusBarTabCountTrigger";
 import { V2StatusBarTabsPopover } from "./V2StatusBarTabsPopover";
 import { V2StatusBarThemeLangControls } from "./V2StatusBarThemeLangControls";
 import type { V2StatusBarTabHandlers } from "./V2StatusBar.type";
@@ -40,7 +38,7 @@ export const V2StatusBarUtilities: React.FC<V2StatusBarUtilitiesProps> = ({
   renderClock,
   endActions,
 }) => {
-  const { t, locale } = useV2Translation();
+  const { locale } = useV2Translation();
   const configuredTimezone = useV2UiSettingsStore((s) => s.timezone);
   const [now, setNow] = React.useState(() => new Date());
 
@@ -59,37 +57,15 @@ export const V2StatusBarUtilities: React.FC<V2StatusBarUtilitiesProps> = ({
 
   const resolvedTabCount = tabs?.length ?? openTabCount;
   const hasTabsList = Boolean(tabs && tabs.length > 0);
-  const openTabsTooltip = t(
-    "v2.statusBar.openTabsTooltip",
-    "Quản lý danh sách tab đang mở",
-  );
-  const tabCountTrigger = (
-    <span className="hidden md:inline-flex">
-      <AppTooltip content={openTabsTooltip} side="top" triggerOnFocus={false}>
-        <V2Button
-          type="button"
-          variant="ghost"
-          size="xs"
-          data-testid="status-bar-tabs-trigger"
-          disabled={!hasTabsList}
-          className={
-            hasTabsList
-              ? "inline-flex h-5 items-center gap-1 opacity-85 hover:opacity-100 hover:text-foreground hover:bg-surface-hover rounded px-1.5 cursor-pointer transition-colors leading-none"
-              : "inline-flex h-5 items-center gap-1 opacity-80 leading-none px-0 cursor-default disabled:opacity-80"
-          }
-        >
-          <V2Icon icon={Layers} size={11} aria-hidden="true" />
-          <V2Text
-            as="span"
-            variant="caption"
-            className="text-[11px] leading-none tabular-nums text-inherit"
-          >
-            {resolvedTabCount} {t("v2.statusBar.tabsUnit", "tabs")}
-          </V2Text>
-        </V2Button>
-      </AppTooltip>
-    </span>
-  );
+  const [tabsOpen, setTabsOpen] = React.useState(false);
+  const toggleTabsPopover = React.useCallback(() => {
+    if (hasTabsList) setTabsOpen((prev) => !prev);
+  }, [hasTabsList]);
+  useV2TabShortcuts({
+    enabled: true,
+    onOpenTabs: toggleTabsPopover,
+    onToggleTabBar,
+  });
 
   return (
     <div
@@ -101,7 +77,12 @@ export const V2StatusBarUtilities: React.FC<V2StatusBarUtilitiesProps> = ({
         <>
           {hasTabsList ? (
             <V2StatusBarTabsPopover
-              trigger={tabCountTrigger}
+              trigger={
+                <V2StatusBarTabCountTrigger
+                  count={resolvedTabCount}
+                  hasTabsList={hasTabsList}
+                />
+              }
               tabs={tabs!}
               activeTabId={activeTabId}
               showTabBar={showTabBar}
@@ -110,9 +91,14 @@ export const V2StatusBarUtilities: React.FC<V2StatusBarUtilitiesProps> = ({
               onTabClose={onTabClose}
               onTabPinToggle={onTabPinToggle}
               onTabOpenExternal={onTabOpenExternal}
+              open={tabsOpen}
+              onOpenChange={setTabsOpen}
             />
           ) : (
-            tabCountTrigger
+            <V2StatusBarTabCountTrigger
+              count={resolvedTabCount}
+              hasTabsList={hasTabsList}
+            />
           )}
           <V2Divider
             orientation="vertical"

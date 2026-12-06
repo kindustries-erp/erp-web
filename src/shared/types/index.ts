@@ -66,7 +66,6 @@ export type PageKey =
   | "garage-dashboard"
   | "garage-cases"
   | "garage-cases-v2"
-  | "garage-workshop-progress"
   | "garage-stock-vouchers"
   | "garage-stock-balances"
   | "garage-procurement"
@@ -77,7 +76,6 @@ export type PageKey =
   | "garage-customers"
   | "garage-partners"
   | "garage-debts"
-  | "garage-debts-v2"
   | "garage-cashflow-v2"
   | "garage-cashflow"
   | "erp-finished-goods"
@@ -173,6 +171,8 @@ export interface TabInstance {
   url?: string;
   search?: string;
   pinned?: boolean;
+  /** Mốc thời gian (ms) tab được dùng lần cuối; dữ liệu cũ có thể chưa có */
+  lastActiveAt?: number;
 }
 
 export * from "./customFields";

@@ -3,7 +3,7 @@
 @import "./styles/themes/classic.css";
 @import "./styles/themes/shell.css";
 @import "./styles/themes/midnight.css";
-@import "./styles/themes/google.css";
+@import "./styles/themes/modern.css";
 
 /* ── Base & Reset ── */
 @import "./styles/base.css";

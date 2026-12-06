@@ -34,6 +34,8 @@ export interface V2TabMetric {
   icon?: LucideIcon | React.ReactNode;
   /** Nội dung tooltip chi tiết khi hover trên desktop */
   tooltip?: string;
+  /** Giá trị đầy đủ (ví dụ số tiền đủ số) dùng trong tooltip của chip; thiếu thì lấy `value` nếu là chuỗi/số */
+  fullValue?: string;
   /** Tông màu nổi bật nếu cần (neutral, success, warning, danger) */
   tone?: "neutral" | "success" | "warning" | "danger";
 }

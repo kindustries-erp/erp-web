@@ -2,6 +2,7 @@ import * as React from "react";
 import { V2Combobox } from "@/v2/shared/components/molecules/v2-combobox";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { garageVoucherCaseDebtDetail } from "@/v2/core/cases-garage";
 import type { GarageCashflowCaseOption } from "../../api";
 import { useGarageCashflowCasePicker } from "./GarageCashflowCasePicker.hook";
 
@@ -13,14 +14,19 @@ export interface GarageCashflowCasePickerProps {
   compact?: boolean;
   /** Phiếu DV đã chọn ở dòng khác, ẩn khỏi danh sách. */
   excludeIds?: string[];
+  /** Từ khóa gợi ý ban đầu (ví dụ biển số xe), danh sách mở ra đã lọc theo từ khóa này. */
+  defaultSearch?: string;
 }
 
 /** Ô chọn phiếu dịch vụ (không bắt buộc). Gắn phiếu DV thì phiếu thu chi tự trừ công nợ. */
 export const GarageCashflowCasePicker: React.FC<
   GarageCashflowCasePickerProps
-> = ({ value, onChange, disabled, compact, excludeIds }) => {
+> = ({ value, onChange, disabled, compact, excludeIds, defaultSearch }) => {
   const { t } = useV2Translation();
-  const { cases, setQuery, loading } = useGarageCashflowCasePicker(value);
+  const { cases, setQuery, loading } = useGarageCashflowCasePicker(
+    value,
+    defaultSearch,
+  );
   const label = t("v2.cashflowVouchers.fields.case");
 
   return (
@@ -38,12 +44,18 @@ export const GarageCashflowCasePicker: React.FC<
           .map((c) => ({
             value: c.id,
             label: c.caseCode,
-            description: [c.licensePlate, c.customerName]
+            description: [c.licensePlate, c.customerCode, c.customerName]
               .filter(Boolean)
               .join(" · "),
+            detail: garageVoucherCaseDebtDetail(
+              (key, params) => t(`v2.garageCaseVouchers.split.${key}`, params),
+              c,
+            ),
           }))}
         onValueChange={(id) => onChange(cases.find((c) => c.id === id) ?? null)}
         onSearchChange={setQuery}
+        clientFilter={false}
+        searchPlaceholder={t("v2.garageCashflow.drawer.caseSearchPlaceholder")}
         loading={loading}
         clearable
         disabled={disabled}

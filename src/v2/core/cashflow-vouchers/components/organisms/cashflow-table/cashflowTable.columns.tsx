@@ -17,13 +17,18 @@ import {
 } from "../../../domain/types/cashflowVoucher.types";
 import { CashflowStatusBadge } from "../../molecules/cashflow-status-badge";
 import { buildCashflowAmountColumns } from "./cashflowTable.amounts";
-import { buildCashflowTextColumns } from "./cashflowTable.text";
+import {
+  buildCashflowTextColumns,
+  type CashflowContentFormatter,
+} from "./cashflowTable.text";
 
 type Translate = (key: string, fallback?: string) => string;
 type Option = { value: string; label: string };
 
 export interface CashflowColumnOptions {
   openDetail: (id: string) => void;
+  /** Nhãn hiển thị của nội dung (module cấp); không truyền thì hiện chuỗi đã lưu. */
+  formatContent?: CashflowContentFormatter;
 }
 
 const k = (key: string) => `v2.cashflowVouchers.${key}`;
@@ -31,7 +36,7 @@ const k = (key: string) => `v2.cashflowVouchers.${key}`;
 /** Cột bảng phiếu thu chi. STT do bảng tự render. Khóa cột trùng khóa lọc/sắp của API. */
 export const buildCashflowColumns = (
   t: Translate,
-  { openDetail }: CashflowColumnOptions,
+  { openDetail, formatContent }: CashflowColumnOptions,
 ): V2Column<CashflowVoucherRecord>[] => {
   const opt = (prefix: string, keys: readonly string[]): Option[] =>
     keys.map((v) => ({ value: v, label: t(k(`${prefix}.${v}`), v) }));
@@ -60,7 +65,7 @@ export const buildCashflowColumns = (
         <V2TableText
           text={row.voucherCode}
           enableCopy
-          onTextClick={() => openDetail(row.id)}
+          onDetailClick={() => openDetail(row.id)}
         />
       ),
     },
@@ -137,5 +142,5 @@ export const buildCashflowColumns = (
     },
   });
 
-  return [...columns, ...buildCashflowTextColumns(t)];
+  return [...columns, ...buildCashflowTextColumns(t, formatContent)];
 };

@@ -49,7 +49,8 @@ export function buildDebtGroupColumns(
       cell: (row) => (
         <V2TableText
           text={debtGroupDisplayLabel(t, row)}
-          onTextClick={() => openGroup(row)}
+          enableCopy
+          onDetailClick={() => openGroup(row)}
         />
       ),
     },

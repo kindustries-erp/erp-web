@@ -56,11 +56,12 @@ export const useDebtGroupCasesQuery = (
     staleTime: STALE,
   });
 
-export const useDebtsAnalyticsQuery = (groupBy: DebtGroupBy) =>
+export const useDebtsAnalyticsQuery = (groupBy: DebtGroupBy, enabled = true) =>
   useQuery({
     queryKey: keys.analytics(groupBy),
     queryFn: () => api.analytics(groupBy),
     staleTime: STALE,
+    enabled,
   });
 
 /** Phiếu theo mốc thời gian (drawer từ thẻ mốc); chỉ chạy khi đã chọn mốc. */

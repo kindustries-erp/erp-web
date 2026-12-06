@@ -8,10 +8,18 @@ export interface V2PageTabsContextValue {
 export const V2PageTabsContext =
   React.createContext<V2PageTabsContextValue | null>(null);
 
-export const V2TabPanelContext = React.createContext<{ tabKey: string } | null>(
-  null,
-);
+export interface V2TabPanelContextValue {
+  tabKey: string;
+  /** Panel đang hiển thị; panel ẩn (keepAlive) vẫn mounted nhưng là false */
+  isActive: boolean;
+}
+
+export const V2TabPanelContext =
+  React.createContext<V2TabPanelContextValue | null>(null);
 
 export const useV2PageTabs = () => React.useContext(V2PageTabsContext);
 export const useV2TabPanelKey = () =>
   React.useContext(V2TabPanelContext)?.tabKey ?? null;
+/** Ngoài panel thì coi là đang hiển thị. */
+export const useV2TabPanelIsActive = () =>
+  React.useContext(V2TabPanelContext)?.isActive ?? true;

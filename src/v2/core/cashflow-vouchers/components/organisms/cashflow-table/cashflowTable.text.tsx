@@ -27,12 +27,33 @@ const textColumn = (
   cell: (row) => <V2TableText text={row[key] ?? ""} tooltip />,
 });
 
+/** Hàm đổi nội dung đã lưu thành nhãn hiển thị (module cấp). */
+export type CashflowContentFormatter = (
+  value: string | null | undefined,
+) => string;
+
+/** Cột nội dung hiện nhãn do module cấp; lọc và sắp xếp vẫn theo chuỗi đã lưu. */
+const contentColumn = (
+  t: Translate,
+  formatContent?: CashflowContentFormatter,
+): V2Column<CashflowVoucherRecord> => {
+  const base = textColumn(t, "paymentContent", 200);
+  if (!formatContent) return base;
+  return {
+    ...base,
+    cell: (row) => (
+      <V2TableText text={formatContent(row.paymentContent)} tooltip />
+    ),
+  };
+};
+
 /** Cột chữ: hình thức, nội dung, biển số, đối tượng, bên trả, ghi chú, nguồn. */
 export const buildCashflowTextColumns = (
   t: Translate,
+  formatContent?: CashflowContentFormatter,
 ): V2Column<CashflowVoucherRecord>[] => [
   textColumn(t, "paymentMethod", 120),
-  textColumn(t, "paymentContent", 200),
+  contentColumn(t, formatContent),
   textColumn(t, "licensePlate", 110, "meta"),
   textColumn(t, "partnerName", 180),
   textColumn(t, "payerType", 110),

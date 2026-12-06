@@ -150,4 +150,39 @@ describe("V2 DrawerHeader Molecule", () => {
       screen.queryByTestId("v2-drawer-header-divider"),
     ).not.toBeInTheDocument();
   });
+
+  it("render headerNav cùng hàng header (vùng md+), không có thì không render", () => {
+    const { rerender } = render(
+      <DrawerHeader
+        title="Phiếu"
+        headerNav={<span data-testid="header-nav-item">Mục 1</span>}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId("header-nav-item")).toBeInTheDocument();
+    expect(screen.getByTestId("v2-drawer-header-nav")).toBeInTheDocument();
+
+    rerender(<DrawerHeader title="Phiếu" onClose={vi.fn()} />);
+    expect(
+      screen.queryByTestId("v2-drawer-header-nav"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("có headerNav thì header thấp hơn (py-2), không có thì giữ py-2.5", () => {
+    const { container, rerender } = render(
+      <DrawerHeader
+        title="Phiếu"
+        headerNav={<span>Mục 1</span>}
+        onClose={vi.fn()}
+      />,
+    );
+    const bar = container.firstElementChild as HTMLElement;
+    expect(bar.className.split(" ")).toContain("py-2");
+    expect(bar.className.split(" ")).not.toContain("py-2.5");
+
+    rerender(<DrawerHeader title="Phiếu" onClose={vi.fn()} />);
+    expect((container.firstElementChild as HTMLElement).className).toContain(
+      "py-2.5",
+    );
+  });
 });

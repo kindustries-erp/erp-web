@@ -27,6 +27,7 @@ vi.mock("../../api/garageCashflowCaseLookupApi", () => ({
 
 import { GarageCashflowDrawer } from "./GarageCashflowDrawer";
 import { GarageCashflowDrawerMode } from "./GarageCashflowDrawer.type";
+import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 
 const row = {
   id: "v1",
@@ -116,6 +117,9 @@ describe("GarageCashflowDrawer", () => {
     fireEvent.change(screen.getByPlaceholderText("Nhập số tiền"), {
       target: { value: "300000" },
     });
+    fireEvent.change(screen.getByPlaceholderText("Lý do, chứng từ kèm theo"), {
+      target: { value: "Thu trước" },
+    });
     await userEvent.click(screen.getByRole("button", { name: "Lưu phiếu" }));
     expect(await screen.findByTestId("cashflow-duplicate")).toBeInTheDocument();
     expect(api.create).not.toHaveBeenCalled();
@@ -158,5 +162,51 @@ describe("GarageCashflowDrawer", () => {
       qrAccountNumber: "2222333",
       qrTransferContent: "Tra NCC",
     });
+  });
+
+  it("1. KH thanh toán chưa gắn phiếu DV và chưa ghi chú thì chặn lưu ngay trên UI", async () => {
+    renderDrawer(GarageCashflowDrawerMode.CREATE);
+    fireEvent.change(screen.getByPlaceholderText("Nhập số tiền"), {
+      target: { value: "2500000" },
+    });
+    await userEvent.click(screen.getByRole("button", { name: "Lưu phiếu" }));
+    expect(api.create).not.toHaveBeenCalled();
+    expect(
+      screen.getByText(
+        /Nội dung này cần gắn phiếu dịch vụ\. Nếu chưa có \(thu trước, trả gộp\), hãy ghi lý do vào Ghi chú/,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("API trả lỗi 400 thì hiện cả toast destructive lẫn banner lỗi đầu form", async () => {
+    useV2ToastStore.setState({ toasts: [] });
+    const none = { items: [], total: 0 };
+    api.duplicateCheck.mockResolvedValue({
+      nearbyDate: none,
+      sameCase: none,
+      samePlate: none,
+    });
+    api.create.mockRejectedValue({
+      response: { data: { message: "Lỗi kiểm tra từ API" } },
+    });
+    renderDrawer(GarageCashflowDrawerMode.CREATE);
+    fireEvent.change(screen.getByPlaceholderText("Nhập số tiền"), {
+      target: { value: "2500000" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Lý do, chứng từ kèm theo"), {
+      target: { value: "Thu trước" },
+    });
+    await userEvent.click(screen.getByRole("button", { name: "Lưu phiếu" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Lỗi kiểm tra từ API",
+    );
+    expect(useV2ToastStore.getState().toasts).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          title: "Lỗi kiểm tra từ API",
+          variant: "destructive",
+        }),
+      ]),
+    );
   });
 });

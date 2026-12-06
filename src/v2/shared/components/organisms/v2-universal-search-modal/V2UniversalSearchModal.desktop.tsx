@@ -4,10 +4,9 @@ import { cn } from "@/v2/shared/utils/cn";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { Dialog, DialogContent, DialogTitle } from "@/v2/shared/ui/dialog";
 import { V2Input, V2Text } from "@/v2/shared/components/atoms";
-import type {
-  V2UniversalSearchViewProps,
-  V2SearchItem,
-} from "./V2UniversalSearchModal.type";
+import { V2UniversalSearchResultRow } from "./V2UniversalSearchResultRow";
+import { V2UniversalSearchGroupHeader } from "./V2UniversalSearchGroupHeader";
+import type { V2UniversalSearchViewProps } from "./V2UniversalSearchModal.type";
 
 export const V2UniversalSearchModalDesktop: React.FC<
   V2UniversalSearchViewProps
@@ -73,7 +72,7 @@ export const V2UniversalSearchModalDesktop: React.FC<
           />
         </div>
 
-        {/* Results List */}
+        {/* Results List: tiêu đề nhóm khi đổi section; selectedIndex tính trên danh sách phẳng */}
         <div className="max-h-[360px] overflow-y-auto p-1.5 space-y-0.5">
           {results.length === 0 ? (
             <div className="py-8 text-center text-sm text-muted-fg">
@@ -85,68 +84,22 @@ export const V2UniversalSearchModalDesktop: React.FC<
               </V2Text>
             </div>
           ) : (
-            results.map((item: V2SearchItem, idx: number) => {
-              const isSelected = idx === selectedIndex;
+            results.map((item, idx) => {
+              const showHeader =
+                Boolean(item.section) &&
+                (idx === 0 || results[idx - 1].section !== item.section);
               return (
-                <div
-                  key={item.id}
-                  data-selected={isSelected ? "true" : "false"}
-                  className={cn(
-                    "group flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-sm transition-all duration-150 select-none",
-                    isSelected
-                      ? "bg-[color:var(--popup-bg-hover,var(--surface-hover))] text-foreground shadow-xs"
-                      : "text-foreground hover:bg-[color:var(--popup-bg-hover,var(--surface-hover))]",
+                <React.Fragment key={item.id}>
+                  {showHeader && item.section && (
+                    <V2UniversalSearchGroupHeader section={item.section} />
                   )}
-                  onClick={() => handleSelect(item)}
-                  onMouseEnter={() => setSelectedIndex(idx)}
-                >
-                  <span
-                    className={cn(
-                      "flex-shrink-0 transition-colors",
-                      isSelected
-                        ? "text-foreground opacity-100"
-                        : "text-muted-fg opacity-75 group-hover:text-foreground group-hover:opacity-100",
-                    )}
-                  >
-                    {item.icon}
-                  </span>
-                  <span className="flex-1 truncate flex items-baseline gap-1.5 min-w-0">
-                    <V2Text
-                      as="span"
-                      variant="body-sm"
-                      truncate
-                      className={cn(
-                        "text-foreground transition-colors",
-                        isSelected && "font-semibold",
-                      )}
-                    >
-                      {item.title}
-                    </V2Text>
-                    {item.group && (
-                      <V2Text
-                        as="span"
-                        variant="caption"
-                        className="text-muted-fg font-normal truncate"
-                      >
-                        • {item.group}
-                      </V2Text>
-                    )}
-                  </span>
-                  {item.category && (
-                    <V2Text
-                      as="span"
-                      variant="caption"
-                      className={cn(
-                        "text-[10px] uppercase tracking-wider font-semibold flex-shrink-0 transition-colors",
-                        isSelected
-                          ? "text-foreground opacity-80"
-                          : "text-muted-fg group-hover:text-foreground group-hover:opacity-80",
-                      )}
-                    >
-                      {item.category}
-                    </V2Text>
-                  )}
-                </div>
+                  <V2UniversalSearchResultRow
+                    item={item}
+                    isSelected={idx === selectedIndex}
+                    onSelect={handleSelect}
+                    onHover={() => setSelectedIndex(idx)}
+                  />
+                </React.Fragment>
               );
             })
           )}

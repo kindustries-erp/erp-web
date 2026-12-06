@@ -88,7 +88,8 @@ describe("useV2ShellNavSections", () => {
     const { result } = renderHook(() => useV2ShellNavSections());
     const ids = result.current.flatMap((s) => flattenIds(s.items));
 
-    expect(ids).toContain("garage-workshop-progress");
+    // Tiến độ xưởng đã gộp vào garage-cases-v2 (tab), không còn mục đứng riêng
+    expect(ids).not.toContain("garage-workshop-progress");
     expect(ids).not.toContain("garage-cases-v2");
 
     mockAuthState.effectivePermissions = [

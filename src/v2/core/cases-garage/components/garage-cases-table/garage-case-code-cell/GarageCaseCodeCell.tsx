@@ -17,7 +17,7 @@ export interface GarageCaseCodeCellProps {
   onOpenDetail: () => void;
 }
 
-/** Số chứng từ (bấm để mở chi tiết) và biển số xe. */
+/** Số chứng từ (bấm chữ hoặc icon để mở chi tiết, copy khi hover) và biển số xe. */
 export function GarageCaseCodeCell({
   item,
   onOpenDetail,
@@ -31,6 +31,7 @@ export function GarageCaseCodeCell({
           text={item.caseCode || "—"}
           enableCopy={!!item.caseCode}
           onTextClick={onOpenDetail}
+          onDetailClick={onOpenDetail}
           className="min-w-0"
         />
         {item.status === "QUOTED" && (

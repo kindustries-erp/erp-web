@@ -7,6 +7,7 @@ interface UseV2ComboboxParams {
   options: V2ComboboxOption[];
   value: string | null;
   searchable: boolean;
+  clientFilter?: boolean;
   onValueChange: (value: string | null) => void;
   onScrollBottom?: () => void;
   loading?: boolean;
@@ -18,6 +19,7 @@ export function useV2Combobox({
   options,
   value,
   searchable,
+  clientFilter = true,
   onValueChange,
   onScrollBottom,
   loading,
@@ -29,8 +31,9 @@ export function useV2Combobox({
   const [activeIndex, setActiveIndex] = useState(0);
 
   const filtered = useMemo(
-    () => filterV2ComboboxOptions(options, searchable ? query : ""),
-    [options, query, searchable],
+    () =>
+      filterV2ComboboxOptions(options, searchable && clientFilter ? query : ""),
+    [options, query, searchable, clientFilter],
   );
   const selected = useMemo(
     () => options.find((option) => option.value === value) ?? null,

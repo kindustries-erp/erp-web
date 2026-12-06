@@ -11,13 +11,14 @@ import {
   DrawerSection,
   V2DrawerRowList,
   V2SectionNav,
-  V2SectionStatus,
 } from "@/v2/shared/components/molecules";
 import { V2AttachmentsPanel } from "@/v2/shared/components";
 import { GARAGE_CASHFLOW_MAX_FILES, garageCashflowFilesApi } from "../../api";
+import { useGarageCashflowContentFormatter } from "../../components/garage-cashflow-content";
 import { GarageCashflowPaymentQr } from "../../components/garage-cashflow-payment-qr";
 import { GarageCashflowDrawerEditBody } from "./GarageCashflowDrawer.edit";
 import type { GarageCashflowDrawerController } from "./GarageCashflowDrawer.hook";
+import { garageCashflowViewNavItems } from "./GarageCashflowDrawer.viewNav";
 import {
   GarageCashflowDrawerMode as Mode,
   GarageCashflowDrawerTab as Tab,
@@ -26,11 +27,16 @@ import {
 /** Thân drawer phiếu: tạo/sửa (một form có mục lục), hoặc khi xem: tab Chi tiết (có mục lục) / Trừ công nợ. */
 export function GarageCashflowDrawerBody({
   ctl,
+  inlineNav = false,
 }: {
   ctl: GarageCashflowDrawerController;
+  /** Mục lục nằm trong thân (mobile). Desktop đưa mục lục lên header nên không render ở đây. */
+  inlineNav?: boolean;
 }) {
   const { mode, record, t } = ctl;
-  if (mode !== Mode.VIEW) return <GarageCashflowDrawerEditBody ctl={ctl} />;
+  const formatContent = useGarageCashflowContentFormatter();
+  if (mode !== Mode.VIEW)
+    return <GarageCashflowDrawerEditBody ctl={ctl} inlineNav={inlineNav} />;
   if (!record) return null;
   if (ctl.tab === Tab.ALLOCATIONS)
     return (
@@ -42,52 +48,21 @@ export function GarageCashflowDrawerBody({
       />
     );
   const label = (key: string) => t(`v2.garageCaseVouchers.form.section.${key}`);
-  const short = (key: string) =>
-    t(`v2.garageCaseVouchers.form.sectionShort.${key}`);
   const splits = record.caseSplits ?? [];
-  // Xem phiếu đã lưu: chỉ "đã có" hoặc "chưa có" (phiếu không có QR hoặc tệp).
-  const done = (has: boolean) =>
-    has ? V2SectionStatus.COMPLETE : V2SectionStatus.EMPTY;
-  const nav = [
-    {
-      key: "info",
-      label: label("info"),
-      shortLabel: short("info"),
-      status: done(true),
-    },
-    ...(splits.length
-      ? [
-          {
-            key: "splits",
-            label: t("v2.garageCaseVouchers.split.title"),
-            shortLabel: short("splits"),
-            status: done(true),
-          },
-        ]
-      : []),
-    {
-      key: "transfer",
-      label: label("transfer"),
-      shortLabel: short("transfer"),
-      status: done(!!(record.qrAccountNumber || record.qrCompanyAccountId)),
-    },
-    {
-      key: "attachments",
-      label: label("attachments"),
-      shortLabel: short("attachments"),
-      status: done(ctl.nav.attachmentCount > 0),
-    },
-  ];
+  const nav = garageCashflowViewNavItems(ctl);
   return (
     <>
-      <V2SectionNav
-        items={nav}
-        ariaLabel={t("v2.garageCashflow.drawer.sectionNav")}
-      />
+      {inlineNav && (
+        <V2SectionNav
+          items={nav}
+          ariaLabel={t("v2.garageCashflow.drawer.sectionNav")}
+        />
+      )}
       <DrawerSection title={label("info")} sectionKey="info">
         <CashflowVoucherInfo
           record={record}
           caseCode={ctl.caseCode}
+          formatContent={formatContent}
           warningSlot={
             <GarageCaseVoucherWarningBadge codes={record.warnings} />
           }

@@ -202,6 +202,18 @@ describe("GarageCashflowDrawer: cấn trừ nhiều phiếu DV", () => {
     ).toBeGreaterThan(0);
     typeAmount(amountInputs()[1], "350");
     await save();
+    expect(
+      await screen.findByText("Xác nhận phần tiền chưa cấn trừ hết"),
+    ).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Quay lại chỉnh sửa" }),
+    );
+    expect(api.update).not.toHaveBeenCalled();
+
+    await save();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Vẫn lưu phiếu" }),
+    );
     await waitFor(() => expect(api.update).toHaveBeenCalled());
     expect(api.update.mock.calls[0][1].caseSplits).toEqual([
       { caseId: "c1", amount: 600 },
@@ -214,5 +226,27 @@ describe("GarageCashflowDrawer: cấn trừ nhiều phiếu DV", () => {
     const list = await screen.findByTestId("garage-cashflow-case-splits");
     expect(list.textContent).toContain("SC-001 · 51A-1");
     expect(list.textContent).toContain("SC-002 · 51A-2");
+  });
+
+  it("ẩn field Biển số và dropdown phiếu 2 không bị lọc theo biển số phiếu 1", async () => {
+    search.mockClear();
+    renderDrawer(Mode.CREATE);
+    expect(
+      screen.queryByPlaceholderText("Biển số xe (không bắt buộc)"),
+    ).toBeNull();
+    fireEvent.change(screen.getByPlaceholderText("Nhập số tiền"), {
+      target: { value: "1000" },
+    });
+    await userEvent.click(
+      screen.getByRole("button", { name: "Thêm phiếu DV" }),
+    );
+    await pickRow(0, "SC-001");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Thêm phiếu DV" }),
+    );
+    const triggers = screen.getAllByRole("combobox", { name: "Phiếu dịch vụ" });
+    await userEvent.click(triggers[1]);
+    expect(await screen.findByText("SC-002")).toBeInTheDocument();
+    expect(search).not.toHaveBeenCalledWith("51A-1");
   });
 });

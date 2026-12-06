@@ -7,6 +7,11 @@ export const v2EnTable: V2Dictionary["v2"]["table"] = {
   selectAll: "Select all",
   selectRow: "Select row",
   selectedCount: "{{count}} selected",
+  selectionSummary: {
+    open: "View totals of selected rows",
+    title: "Totals of {{count}} selected rows",
+    selectedLabel: "{{count}} selected",
+  },
   showRows: "Show",
   rowsSuffix: "rows/page",
   pageInfo: "{{from}}–{{to}} / {{total}}",

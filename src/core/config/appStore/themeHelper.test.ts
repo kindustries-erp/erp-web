@@ -35,18 +35,28 @@ describe("themeHelper", () => {
     expect(cl.contains("theme-classic-dark")).toBe(false);
   });
 
-  it("applies Light Google and Dark Google correctly", () => {
-    applyDocumentTheme("google-light");
+  it("applies Light Modern and Dark Modern correctly (and maps legacy google-*)", () => {
+    applyDocumentTheme("modern-light");
     const cl = document.documentElement.classList;
-    expect(cl.contains("theme-google")).toBe(true);
-    expect(cl.contains("theme-google-light")).toBe(true);
-    expect(cl.contains("theme-google-dark")).toBe(false);
+    expect(cl.contains("theme-modern")).toBe(true);
+    expect(cl.contains("theme-modern-light")).toBe(true);
+    expect(cl.contains("theme-modern-dark")).toBe(false);
+    expect(cl.contains("dark")).toBe(false);
+
+    applyDocumentTheme("modern-dark");
+    expect(cl.contains("theme-modern")).toBe(true);
+    expect(cl.contains("theme-modern-dark")).toBe(true);
+    expect(cl.contains("theme-modern-light")).toBe(false);
+    expect(cl.contains("dark")).toBe(true);
+
+    applyDocumentTheme("google-light");
+    expect(cl.contains("theme-modern")).toBe(true);
+    expect(cl.contains("theme-modern-light")).toBe(true);
     expect(cl.contains("dark")).toBe(false);
 
     applyDocumentTheme("google-dark");
-    expect(cl.contains("theme-google")).toBe(true);
-    expect(cl.contains("theme-google-dark")).toBe(true);
-    expect(cl.contains("theme-google-light")).toBe(false);
+    expect(cl.contains("theme-modern")).toBe(true);
+    expect(cl.contains("theme-modern-dark")).toBe(true);
     expect(cl.contains("dark")).toBe(true);
   });
 

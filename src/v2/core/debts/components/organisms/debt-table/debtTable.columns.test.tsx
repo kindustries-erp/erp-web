@@ -57,6 +57,17 @@ const CASE_API_KEYS = [
 describe("buildDebtGroupColumns", () => {
   const openGroup = vi.fn();
 
+  it("caseCount không khai báo summary: API không tính tổng caseCount, footer và popover không dùng cột này", () => {
+    const cols = buildDebtGroupColumns(t, {
+      direction: "PAYABLE",
+      groupBy: "party",
+      openGroup,
+    });
+    const caseCount = cols.find((c) => c.key === "caseCount");
+    expect(caseCount).toBeDefined();
+    expect(caseCount?.summary).toBeUndefined();
+  });
+
   it.each(["vehicle", "customer", "party"] as const)(
     "groupBy=%s: mọi cột có trong whitelist API, không lặp cột theo cách gộp",
     (groupBy) => {
@@ -94,7 +105,7 @@ describe("buildDebtGroupColumns", () => {
     );
   });
 
-  it("bấm tên nhóm thì mở chi tiết", () => {
+  it("icon xem chi tiết mở nhóm, bấm chữ tên nhóm thì không mở", () => {
     const [first] = buildDebtGroupColumns(t, {
       direction: "RECEIVABLE",
       groupBy: "vehicle",
@@ -102,6 +113,8 @@ describe("buildDebtGroupColumns", () => {
     });
     render(<>{first.cell(debtGroupRowFixture, 0)}</>);
     fireEvent.click(screen.getByText("30A12345"));
+    expect(openGroup).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByLabelText("Xem chi tiết"));
     expect(openGroup).toHaveBeenCalledWith(debtGroupRowFixture);
   });
 

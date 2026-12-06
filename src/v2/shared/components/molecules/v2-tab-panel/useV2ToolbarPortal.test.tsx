@@ -13,7 +13,7 @@ const wrap =
   ): React.FC<{ children: React.ReactNode }> =>
   ({ children }) => {
     const inner = tabKey ? (
-      <V2TabPanelContext.Provider value={{ tabKey }}>
+      <V2TabPanelContext.Provider value={{ tabKey, isActive: true }}>
         {children}
       </V2TabPanelContext.Provider>
     ) : (

@@ -133,6 +133,7 @@ export function useGarageCasesListTab(): GarageCasesListTab {
       getRowKey: (row) => row.id,
       getRowClassName: getGarageCaseRowClassName,
       rowActions,
+      onRowDoubleClick: (row) => open(row.id),
       mode: "server",
       fetchOptions: ({ columnKey, search, pageParam, filtersStr }) =>
         casesApi.columnOptions({
