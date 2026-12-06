@@ -162,6 +162,29 @@ describe("GarageDebtsListPage", () => {
     );
   });
 
+  it("chọn dòng ở Phải thu hiện chip tổng; sang Phải trả thì không mang lựa chọn", async () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("tab", { name: "Phải thu" }));
+    expect(await screen.findByText("30A12345")).toBeInTheDocument();
+
+    // checkbox đầu là chọn tất cả; checkbox thứ hai là dòng đầu tiên
+    const rowCheckbox = screen.getAllByRole("checkbox")[1];
+    fireEvent.click(rowCheckbox);
+
+    const chip = screen.getByRole("button", {
+      name: "Xem tổng các dòng đã chọn",
+    });
+    expect(chip).toHaveTextContent("Đã chọn 1");
+    fireEvent.click(chip);
+    expect(await screen.findByText("Tổng 1 dòng đã chọn")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Phải trả" }));
+    expect(await screen.findByText("51K99999")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Xem tổng các dòng đã chọn" }),
+    ).toBeNull();
+  });
+
   it("nút Xuất Excel ở tab Phải trả mở drawer chọn sẵn Phải trả", async () => {
     renderPage();
     fireEvent.click(screen.getByRole("tab", { name: "Phải trả" }));

@@ -18,6 +18,7 @@ import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import type { GarageDebtsTabKey } from "./garageDebtsList.config";
+import { useGarageDebtsSelection } from "./useGarageDebtsSelection";
 import {
   voucherDrawerStateFromGroup,
   type DebtVoucherType,
@@ -39,6 +40,8 @@ export function useGarageDebtsListPage() {
   const [scope, setScope] = React.useState<DebtListScope>(
     DEFAULT_DEBT_LIST_SCOPE,
   );
+  // Chọn dòng theo chiều nợ; đổi cách gộp hoặc phạm vi thì lựa chọn cũ tự hết hiệu lực.
+  const selection = useGarageDebtsSelection(`${groupBy}:${scope}`);
   const [exportOpen, setExportOpen] = React.useState(false);
   const [horizon, setHorizon] = React.useState<DebtAgingHorizon | null>(null);
   const [selectedGroup, setSelectedGroup] =
@@ -136,6 +139,7 @@ export function useGarageDebtsListPage() {
     setGroupBy,
     scope,
     setScope,
+    selection,
     columns,
     rowActions,
     onListError,

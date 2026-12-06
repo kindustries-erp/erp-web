@@ -55,3 +55,10 @@ src/v2/modules/debts-garage/               # module mỏng
 ## 5. Việc để sau
 - Phải trả theo NCC (2026-12-04, KINDU-2908): xem theo Đối tượng ra dòng "Vật tư kho", "NCC chưa xác định" và từng đối tác TK 331 của KGara (tên như KGara, phần lớn là loại chi phí). Nhãn mã giữ chỗ do `debtGroupLabel` / `debtPlaceholderPartyCode` (`domain/rules/debtGroupBy.rule.ts`) dịch theo `v2.debts.placeholderParty.*`; `debtGroupDisplayLabel` và `DebtBreakdownList` dùng chung rule này. Cùng tên có thể hiện hai dòng nếu khác loại đối tượng (NCC và hoa hồng). E2E G7 trong `garage-debts-v2-groupby.e2e.mjs`.
 - Khi V2 thay V1: đổi URL chính sang `/garage-debts`, giữ slug cũ làm `LEGACY_SLUGS`, bỏ `adminOnly`.
+
+## Chọn dòng và tổng dòng đã chọn (web, 2026-12-06, KINDU-3411)
+
+- Bảng Phải thu và Phải trả bật `enableRowSelection`. Lựa chọn lưu theo chiều trong `useGarageDebtsSelection` (`pages/garage-debts-list/`), đổi `groupBy` hoặc `scope` thì lựa chọn cũ hết hiệu lực.
+- Chip và popover dùng chung từ `V2StandardTable` (xem `standardize-table` mục 15). Chỉ số chính trên chip: `balanceAmount` (`selectionSummary.primaryKey`).
+- Popover gồm: phát sinh, đã thanh toán, còn nợ, số dư đối tượng theo chiều, và các khoảng tuổi nợ. Không có "Số phiếu" và "Tuổi nợ tối đa" vì API không trả tổng cho hai cột này.
+- E2E chỉ đọc: `e2e/garage-debts-v2-selection.e2e.mjs`.

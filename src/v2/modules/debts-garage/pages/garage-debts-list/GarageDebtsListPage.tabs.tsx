@@ -48,6 +48,11 @@ export function buildGarageDebtsTabs(
         viewPresetStorage: v2ViewPresetStorage,
         emptyLabel: t("v2.debts.empty"),
         toolbar: { search: {}, filterPanel: {}, filterGroup: scopeGroup },
+        enableRowSelection: true,
+        selectedKeys: state.selection.keysOf(direction),
+        onSelectionChange: (keys: string[]) =>
+          state.selection.setKeysOf(direction, keys),
+        selectionSummary: { primaryKey: "balanceAmount" },
       },
       useData: (query: Parameters<typeof useDebtGroupListQuery>[1]) => {
         state.tableQueries.current[direction] = query;
