@@ -58,4 +58,14 @@ describe("DrawerSection: ô thả xuống không bị cắt", () => {
     expect(body()).toHaveClass("overflow-hidden", "overflow-y-auto");
     expect(body()).not.toHaveClass("overflow-visible");
   });
+
+  it("khóa bề rộng cột grid và thân để bảng rộng bên trong tự cuộn ngang", () => {
+    render(
+      <DrawerSection title="Hạng mục">
+        <div style={{ minWidth: 1200 }}>Bảng rộng</div>
+      </DrawerSection>,
+    );
+    expect(wrapper()).toHaveClass("grid-cols-[minmax(0,1fr)]", "min-w-0");
+    expect(body()).toHaveClass("min-w-0");
+  });
 });
