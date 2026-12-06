@@ -8,8 +8,8 @@ export enum V2ThemeEnum {
   CLASSIC_LIGHT = "classic-light",
   CLASSIC_DARK = "classic-dark",
   MIDNIGHT = "midnight",
-  GOOGLE_LIGHT = "google-light",
-  GOOGLE_DARK = "google-dark",
+  MODERN_LIGHT = "modern-light",
+  MODERN_DARK = "modern-dark",
 }
 
 export enum V2ThemeGroup {

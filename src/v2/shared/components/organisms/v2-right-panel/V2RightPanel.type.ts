@@ -34,13 +34,13 @@ export interface V2RightPanelProps extends V2BaseProps<HTMLElement> {
   contentClassName?: string;
   renderClock?: (clockNode: ReactNode) => ReactNode;
   hideTopbarUtilities?: boolean;
-  /** Vị trí hiển thị V2TabBar (mặc định TOP; Google theme dùng BOTTOM ngay trên StatusBar) */
+  /** Vị trí hiển thị V2TabBar (mặc định TOP; Modern theme dùng BOTTOM ngay trên StatusBar) */
   tabBarPosition?: V2TabBarPosition;
   /** Hiển thị thanh V2TabBar hay ẩn đi (mặc định true) */
   showTabBar?: boolean;
   /** Callback bật/tắt hiển thị thanh V2TabBar */
   onToggleTabBar?: () => void;
-  /** Biến thể khung bao panel (mặc định FLOATING; Google theme dùng SEAMLESS liền khối) */
+  /** Biến thể khung bao panel (mặc định FLOATING; Modern theme dùng SEAMLESS liền khối) */
   variant?: V2RightPanelVariant;
   children?: ReactNode;
 }

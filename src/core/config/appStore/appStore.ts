@@ -593,8 +593,8 @@ export const useAppStore = create<AppState>()(
           AppThemeEnum.SHELL_LIGHT,
           AppThemeEnum.SHELL_DARK,
           AppThemeEnum.MIDNIGHT,
-          AppThemeEnum.GOOGLE_LIGHT,
-          AppThemeEnum.GOOGLE_DARK,
+          AppThemeEnum.MODERN_LIGHT,
+          AppThemeEnum.MODERN_DARK,
           AppThemeEnum.SYSTEM,
         ];
         const idx = order.indexOf(get().appTheme);
@@ -606,8 +606,15 @@ export const useAppStore = create<AppState>()(
         }
       },
       setAppTheme: (theme) => {
+        const raw = theme as string;
         const normalized: AppTheme =
-          theme === AppThemeEnum.SHELL ? AppThemeEnum.SHELL_LIGHT : theme;
+          raw === AppThemeEnum.SHELL
+            ? AppThemeEnum.SHELL_LIGHT
+            : raw === "google-light"
+              ? AppThemeEnum.MODERN_LIGHT
+              : raw === "google-dark"
+                ? AppThemeEnum.MODERN_DARK
+                : (theme as AppTheme);
         set({ appTheme: normalized });
         applyDocumentTheme(normalized);
         if (get().isLoggedIn) {

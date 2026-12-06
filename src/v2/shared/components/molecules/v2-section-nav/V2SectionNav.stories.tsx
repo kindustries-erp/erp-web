@@ -94,10 +94,10 @@ export const ClassicDark: Story = {
   ),
 };
 
-/** Theme google-dark. */
-export const GoogleDark: Story = {
+/** Theme modern-dark. */
+export const ModernDark: Story = {
   render: () => (
-    <div className="theme-google-dark dark bg-background p-2 text-foreground">
+    <div className="theme-modern-dark dark bg-background p-2 text-foreground">
       <Scrollable items={sections} />
     </div>
   ),

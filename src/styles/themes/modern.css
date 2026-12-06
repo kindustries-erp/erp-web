@@ -1,9 +1,9 @@
 /* ══════════════════════════════════════════
-   Google Antigravity Theme Variables (Light & Dark)
+   Modern Theme Variables (Light & Dark)
    ══════════════════════════════════════════ */
 
-/* ── 1. Light Google ── */
-.theme-google-light {
+/* ── 1. Light Modern ── */
+.theme-modern-light {
   --background: #f8f9fa;
   --surface: #ffffff;
   --surface-hover: #f1f3f4;
@@ -109,9 +109,9 @@
   --tab-pill-hover-fg: #1f1f1f;
 }
 
-/* ── 2. Dark Google ── */
-.theme-google-dark,
-.theme-google-dark.dark {
+/* ── 2. Dark Modern ── */
+.theme-modern-dark,
+.theme-modern-dark.dark {
   --background: #131314;
   --surface: #1e1f20;
   --surface-hover: #282a2c;
@@ -224,27 +224,27 @@
 }
 
 @media (min-width: 640px) {
-  .theme-google .app-content {
+  .theme-modern .app-content {
     transform: translateX(-4px);
   }
 
-  .theme-google .v2-page-header-main {
+  .theme-modern .v2-page-header-main {
     transform: translateX(-6px);
   }
 }
 
-.theme-google {
-  --v2-drawer-top: 56px;
+.theme-modern {
+  --v2-drawer-top: 44px;
   --v2-drawer-bottom: 28px;
   --v2-drawer-right: 0px;
   --v2-drawer-radius: 0px;
 }
 
-.theme-google[data-v2-bottom-tabbar="true"] {
+.theme-modern[data-v2-bottom-tabbar="true"] {
   --v2-drawer-bottom: 64px;
 }
 
-:root.theme-google [data-v2-drawer-floating] {
+:root.theme-modern [data-v2-drawer-floating] {
   border-top-width: 0;
   border-right-width: 0;
   border-bottom-width: 0;
@@ -255,19 +255,19 @@
   box-shadow: var(--drawer-shadow) !important;
 }
 
-:root.theme-google-dark [data-v2-drawer-floating] {
+:root.theme-modern-dark [data-v2-drawer-floating] {
   --drawer-shadow:
     -12px 0 28px -4px rgba(0, 0, 0, 0.55), -4px 0 10px -2px rgba(0, 0, 0, 0.35);
 }
 
-:root.theme-google-dark [data-v2-drawer-floating] {
+:root.theme-modern-dark [data-v2-drawer-floating] {
   --drawer-shadow:
     -18px 0 14px -14px rgba(0, 0, 0, 0.65), -6px 0 8px -8px rgba(0, 0, 0, 0.45);
 }
 
 @media (min-width: 768px) {
-  .theme-google [data-v2-sheet-overlay] {
-    top: var(--v2-drawer-top, 56px);
+  .theme-modern [data-v2-sheet-overlay] {
+    top: var(--v2-drawer-top, 44px);
     bottom: var(--v2-drawer-bottom, 28px);
   }
 }

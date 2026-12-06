@@ -66,7 +66,7 @@ describe("V2ComboboxList tooltip", () => {
         {...baseProps}
         options={[
           { value: "light-1", label: "Light Classic", group: "Sáng (Light)" },
-          { value: "light-2", label: "Light Google", group: "Sáng (Light)" },
+          { value: "light-2", label: "Light Modern", group: "Sáng (Light)" },
           { value: "dark-1", label: "Dark Classic", group: "Tối (Dark)" },
         ]}
       />,

@@ -14,10 +14,10 @@ describe("v2ThemeHelper", () => {
       V2ThemeEnum.SYSTEM,
       V2ThemeEnum.CLASSIC_LIGHT,
       V2ThemeEnum.SHELL_LIGHT,
-      V2ThemeEnum.GOOGLE_LIGHT,
+      V2ThemeEnum.MODERN_LIGHT,
       V2ThemeEnum.CLASSIC_DARK,
       V2ThemeEnum.SHELL_DARK,
-      V2ThemeEnum.GOOGLE_DARK,
+      V2ThemeEnum.MODERN_DARK,
       V2ThemeEnum.MIDNIGHT,
     ]);
 
@@ -30,30 +30,39 @@ describe("v2ThemeHelper", () => {
     expect(grouped.dark[grouped.dark.length - 1].id).toBe(V2ThemeEnum.MIDNIGHT);
   });
 
-  it("should apply google-light and google-dark themes correctly", () => {
-    applyV2Theme("google-light");
-    expect(document.documentElement.classList.contains("theme-google")).toBe(
+  it("should apply modern-light and modern-dark themes correctly (and map legacy google-*)", () => {
+    applyV2Theme("modern-light");
+    expect(document.documentElement.classList.contains("theme-modern")).toBe(
       true,
     );
     expect(
-      document.documentElement.classList.contains("theme-google-light"),
+      document.documentElement.classList.contains("theme-modern-light"),
     ).toBe(true);
     expect(
-      document.documentElement.classList.contains("theme-google-dark"),
+      document.documentElement.classList.contains("theme-modern-dark"),
     ).toBe(false);
     expect(document.documentElement.classList.contains("dark")).toBe(false);
 
-    applyV2Theme("google-dark");
-    expect(document.documentElement.classList.contains("theme-google")).toBe(
+    applyV2Theme("modern-dark");
+    expect(document.documentElement.classList.contains("theme-modern")).toBe(
       true,
     );
     expect(
-      document.documentElement.classList.contains("theme-google-dark"),
+      document.documentElement.classList.contains("theme-modern-dark"),
     ).toBe(true);
     expect(
-      document.documentElement.classList.contains("theme-google-light"),
+      document.documentElement.classList.contains("theme-modern-light"),
     ).toBe(false);
     expect(document.documentElement.classList.contains("dark")).toBe(true);
+
+    applyV2Theme("google-light");
+    expect(document.documentElement.classList.contains("theme-modern")).toBe(
+      true,
+    );
+    expect(
+      document.documentElement.classList.contains("theme-modern-light"),
+    ).toBe(true);
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
   });
 
   it("should apply default/shell-light theme by clearing other theme classes and removing dark", () => {

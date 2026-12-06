@@ -70,8 +70,8 @@ describe("V2UserSettingsDrawer", () => {
     fireEvent.click(within(themeWrap).getByRole("combobox"));
     expect(screen.getByText("Light")).toBeInTheDocument();
     expect(screen.getByText("Dark")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("option", { name: /Dark Google/ }));
-    expect(useAppStore.getState().appTheme).toBe(AppThemeEnum.GOOGLE_DARK);
+    fireEvent.click(screen.getByRole("option", { name: /Dark Modern/ }));
+    expect(useAppStore.getState().appTheme).toBe(AppThemeEnum.MODERN_DARK);
 
     fireEvent.click(screen.getByTestId("settings-tab-bar-switch"));
     expect(useV2UiSettingsStore.getState().showTabBar).toBe(true);

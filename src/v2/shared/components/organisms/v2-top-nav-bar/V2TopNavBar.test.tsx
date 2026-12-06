@@ -88,6 +88,8 @@ describe("V2TopNavBar Organism", () => {
     expect(screen.getByText("Bán hàng")).toBeInTheDocument();
 
     const header = screen.getByTestId("v2-top-nav-bar");
+    expect(header.className).toContain("h-11");
+    expect(header.className).toContain("min-h-[44px]");
     expect(header.className).toContain("rounded-none");
     expect(header.className).not.toContain("rounded-2xl");
 

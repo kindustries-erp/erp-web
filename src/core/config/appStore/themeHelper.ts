@@ -33,10 +33,18 @@ export function isLightShellTheme(appTheme: AppTheme): boolean {
   );
 }
 
+export function normalizeAppTheme(appTheme?: string | null): AppTheme {
+  if (appTheme === AppThemeEnum.SHELL) return AppThemeEnum.SHELL_LIGHT;
+  if (appTheme === "google-light") return AppThemeEnum.MODERN_LIGHT;
+  if (appTheme === "google-dark") return AppThemeEnum.MODERN_DARK;
+  return (appTheme as AppTheme) || AppThemeEnum.SYSTEM;
+}
+
 export function isTopNavTheme(appTheme?: string | null): boolean {
+  const normalized = normalizeAppTheme(appTheme);
   return (
-    appTheme === AppThemeEnum.GOOGLE_LIGHT ||
-    appTheme === AppThemeEnum.GOOGLE_DARK
+    normalized === AppThemeEnum.MODERN_LIGHT ||
+    normalized === AppThemeEnum.MODERN_DARK
   );
 }
 
@@ -67,8 +75,8 @@ export function initSystemThemeSync(): () => void {
           }
         } else if (isTopNavTheme(currentAppTheme)) {
           const nextTheme: AppTheme = e.matches
-            ? AppThemeEnum.GOOGLE_DARK
-            : AppThemeEnum.GOOGLE_LIGHT;
+            ? AppThemeEnum.MODERN_DARK
+            : AppThemeEnum.MODERN_LIGHT;
           applyDocumentTheme(nextTheme);
           if (themeChangeCallback) {
             themeChangeCallback(nextTheme);
@@ -102,9 +110,8 @@ export function initSystemThemeSync(): () => void {
   };
 }
 
-export function applyDocumentTheme(appTheme: AppTheme): void {
-  const normalizedTheme: AppTheme =
-    appTheme === AppThemeEnum.SHELL ? AppThemeEnum.SHELL_LIGHT : appTheme;
+export function applyDocumentTheme(appTheme: AppTheme | string): void {
+  const normalizedTheme: AppTheme = normalizeAppTheme(appTheme);
   currentAppTheme = normalizedTheme;
   const root = document.documentElement;
 
@@ -119,7 +126,7 @@ export function applyDocumentTheme(appTheme: AppTheme): void {
   if (
     normalizedTheme === AppThemeEnum.MIDNIGHT ||
     normalizedTheme === AppThemeEnum.SHELL_DARK ||
-    normalizedTheme === AppThemeEnum.GOOGLE_DARK
+    normalizedTheme === AppThemeEnum.MODERN_DARK
   ) {
     isDark = true;
   } else if (normalizedTheme === AppThemeEnum.SYSTEM) {
@@ -129,7 +136,7 @@ export function applyDocumentTheme(appTheme: AppTheme): void {
     isClassicDark = true;
   } else if (
     normalizedTheme === AppThemeEnum.CLASSIC_LIGHT ||
-    normalizedTheme === AppThemeEnum.GOOGLE_LIGHT
+    normalizedTheme === AppThemeEnum.MODERN_LIGHT
   ) {
     isDark = false;
     isClassicDark = false;
@@ -145,18 +152,18 @@ export function applyDocumentTheme(appTheme: AppTheme): void {
   const isShellDark =
     normalizedTheme === AppThemeEnum.SHELL_DARK ||
     (normalizedTheme === AppThemeEnum.SYSTEM && isDark);
-  const isGoogleLight = normalizedTheme === AppThemeEnum.GOOGLE_LIGHT;
-  const isGoogleDark = normalizedTheme === AppThemeEnum.GOOGLE_DARK;
-  const isGoogleFamily = isGoogleLight || isGoogleDark;
+  const isModernLight = normalizedTheme === AppThemeEnum.MODERN_LIGHT;
+  const isModernDark = normalizedTheme === AppThemeEnum.MODERN_DARK;
+  const isModernFamily = isModernLight || isModernDark;
 
   // Cập nhật class theme
   root.classList.toggle("theme-classic", isClassicFamily);
   root.classList.toggle("theme-classic-dark", isClassicDark);
   root.classList.toggle("theme-shell-light", isShellLight);
   root.classList.toggle("theme-shell-dark", isShellDark);
-  root.classList.toggle("theme-google", isGoogleFamily);
-  root.classList.toggle("theme-google-light", isGoogleLight);
-  root.classList.toggle("theme-google-dark", isGoogleDark);
+  root.classList.toggle("theme-modern", isModernFamily);
+  root.classList.toggle("theme-modern-light", isModernLight);
+  root.classList.toggle("theme-modern-dark", isModernDark);
   root.classList.toggle(
     "theme-midnight",
     normalizedTheme === AppThemeEnum.MIDNIGHT,

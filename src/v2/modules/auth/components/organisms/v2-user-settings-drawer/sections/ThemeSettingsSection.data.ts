@@ -43,9 +43,9 @@ export const THEME_GROUPS: ThemeGroupConfig[] = [
         defaultLabel: "Light Shell",
       },
       {
-        value: AppThemeEnum.GOOGLE_LIGHT,
-        labelKey: "v2.userSettings.appearance.themes.google-light",
-        defaultLabel: "Light Google",
+        value: AppThemeEnum.MODERN_LIGHT,
+        labelKey: "v2.userSettings.appearance.themes.modern-light",
+        defaultLabel: "Light Modern",
       },
     ],
   },
@@ -65,9 +65,9 @@ export const THEME_GROUPS: ThemeGroupConfig[] = [
         defaultLabel: "Dark Shell",
       },
       {
-        value: AppThemeEnum.GOOGLE_DARK,
-        labelKey: "v2.userSettings.appearance.themes.google-dark",
-        defaultLabel: "Dark Google",
+        value: AppThemeEnum.MODERN_DARK,
+        labelKey: "v2.userSettings.appearance.themes.modern-dark",
+        defaultLabel: "Dark Modern",
       },
       {
         value: AppThemeEnum.MIDNIGHT,

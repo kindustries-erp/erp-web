@@ -160,7 +160,7 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
       </main>
 
       {/* ── Bottom Status Bar: Breadcrumbs (view-only) + Footer Utilities ── */}
-      {/* ── Bottom TabBar (Google theme) & Bottom Status Bar ── */}
+      {/* ── Bottom TabBar (Modern theme) & Bottom Status Bar ── */}
       {showVisibleTabBar && isBottomTabBar && tabBarNode}
       {hasTabs && (
         <V2StatusBar
