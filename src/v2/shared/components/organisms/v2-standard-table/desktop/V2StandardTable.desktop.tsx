@@ -57,7 +57,7 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
         {...toolbarProps}
       />
       <div className="flex min-h-0 flex-1 gap-2">
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
           <div
             ref={scroll.scrollRef}
             className={cn(
@@ -82,6 +82,7 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
               menuRowKey={menuRowKey}
               rowActions={rowActions}
               getRowClassName={props.getRowClassName}
+              onRowDoubleClick={props.onRowDoubleClick}
               onRowContextMenu={menu.open}
               expandedKeys={expansion.expandedSet}
               renderExpandedRow={props.renderExpandedRow}
@@ -105,7 +106,7 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
             onPageChange={state.setPage}
             onPageSizeChange={state.setPageSize}
             variant={V2TablePaginationVariant.DESKTOP}
-            className="mt-2 shrink-0"
+            className="shrink-0"
           />
         </div>
       </div>

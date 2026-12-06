@@ -51,6 +51,8 @@ const lastToast = () => useV2ToastStore.getState().toasts.slice(-1)[0];
 
 describe("useGarageWorkshopProgress", () => {
   beforeEach(() => {
+    // Bộ lọc nằm trên URL nên phải xóa giữa các test.
+    window.history.replaceState(null, "", "/");
     mutateMove.mockReset().mockResolvedValue({});
     mutateCreate.mockReset().mockResolvedValue({});
     useV2ToastStore.setState({ toasts: [] });

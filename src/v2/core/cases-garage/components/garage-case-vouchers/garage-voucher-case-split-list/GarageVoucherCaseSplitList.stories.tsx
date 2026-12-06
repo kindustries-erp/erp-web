@@ -45,6 +45,7 @@ const Controlled = ({
         total={total}
         items={items}
         onChange={setItems}
+        voucherType="RECEIPT"
         renderCasePicker={(item) => (
           <span className="text-sm">{item.caseCode ?? "Chọn phiếu DV"}</span>
         )}

@@ -5,6 +5,7 @@ import type {
   GarageCaseVoucherErrors,
 } from "../garageCaseVoucherDraft.helper";
 import type { GarageVoucherColumns } from "./GarageCaseVoucherForm.layout";
+import type { GarageVoucherPartnerPlacement } from "./GarageCaseVoucherForm.nav";
 
 export interface GarageCaseVoucherFormProps {
   context: GarageCaseVoucherContext;
@@ -28,6 +29,11 @@ export interface GarageCaseVoucherFormProps {
   attachmentSlot?: React.ReactNode;
   /** Số cột lưới: 2 (mặc định, modal) hoặc 4 (drawer). */
   columns?: GarageVoucherColumns;
+  /**
+   * Chỗ đặt Bên trả + Đối tượng. `transfer`: đầu nhóm chuyển khoản (cần `transferSlot`), nhóm trên
+   * đổi tên "Xe và phiếu dịch vụ". Mặc định `partner`.
+   */
+  partnerPlacement?: GarageVoucherPartnerPlacement;
   /** Cho tạo phiếu dự thu/dự chi (công tắc "Phiếu dự kiến"). */
   allowExpected?: boolean;
 }

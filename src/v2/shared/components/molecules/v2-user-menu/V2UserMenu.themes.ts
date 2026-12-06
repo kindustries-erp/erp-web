@@ -39,8 +39,8 @@ export const THEME_SECTIONS: V2UserMenuThemeSection[] = [
         group: V2ThemeGroup.LIGHT,
       },
       {
-        value: AppThemeEnum.GOOGLE_LIGHT,
-        labelKey: "nav.bottom.themeGoogleLight",
+        value: AppThemeEnum.MODERN_LIGHT,
+        labelKey: "nav.bottom.themeModernLight",
         group: V2ThemeGroup.LIGHT,
       },
     ],
@@ -60,8 +60,8 @@ export const THEME_SECTIONS: V2UserMenuThemeSection[] = [
         group: V2ThemeGroup.DARK,
       },
       {
-        value: AppThemeEnum.GOOGLE_DARK,
-        labelKey: "nav.bottom.themeGoogleDark",
+        value: AppThemeEnum.MODERN_DARK,
+        labelKey: "nav.bottom.themeModernDark",
         group: V2ThemeGroup.DARK,
       },
       {

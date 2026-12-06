@@ -1,7 +1,14 @@
 import * as React from "react";
 import { cn } from "@/v2/shared/utils/cn";
-import { V2Button, V2Divider, V2Text } from "@/v2/shared/components/atoms";
+import {
+  V2Button,
+  V2Divider,
+  V2Stack,
+  V2Text,
+  V2Tooltip,
+} from "@/v2/shared/components/atoms";
 import type { V2TabItemData } from "./V2TabBar.type";
+import { buildChipTooltipLines } from "./TabBarChipTooltip.helper";
 import { TabBarChipComfortable } from "./TabBarChipComfortable";
 import { TabBarChipHeader } from "./TabBarChipHeader";
 import { TabBarChipMetric } from "./TabBarChipMetric";
@@ -51,8 +58,9 @@ export const TabBarChipItem: React.FC<TabBarChipItemProps> = ({
   }
 
   const showProgressBar = indicator === "progress" && !tab.hideProgress;
+  const tooltipLines = buildChipTooltipLines(tab);
 
-  return (
+  const chip = (
     <V2Button
       type="button"
       role="tab"
@@ -142,6 +150,26 @@ export const TabBarChipItem: React.FC<TabBarChipItemProps> = ({
         />
       )}
     </V2Button>
+  );
+
+  if (tooltipLines.length === 0) return chip;
+  // Tooltip gom đủ số liệu của chip, phòng khi hàng metric bị cắt vì hết chỗ (V2Tooltip không hiện trên mobile).
+  return (
+    <V2Tooltip
+      side="top"
+      delayDuration={150}
+      content={
+        <V2Stack gap="none">
+          {tooltipLines.map((line, idx) => (
+            <V2Text key={idx} as="span" variant="tab-pill" color="inherit">
+              {line}
+            </V2Text>
+          ))}
+        </V2Stack>
+      }
+    >
+      {chip}
+    </V2Tooltip>
   );
 };
 

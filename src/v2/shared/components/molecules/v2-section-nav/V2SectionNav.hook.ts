@@ -12,7 +12,10 @@ import { createV2SectionLock, type V2SectionLock } from "./v2SectionNav.lock";
  * Trạng thái thanh mục lục: mục đang xem (theo vị trí cuộn) và hàm cuộn tới nhóm.
  * Tìm nhóm trong vùng cuộn gần nhất của thanh, nên nhiều drawer chồng nhau không lẫn.
  */
-export function useV2SectionNav(keys: string[]) {
+export function useV2SectionNav(
+  keys: string[],
+  scrollRootRef?: React.RefObject<HTMLElement | null>,
+) {
   const navRef = React.useRef<HTMLElement>(null);
   const [active, setActive] = React.useState<string | null>(keys[0] ?? null);
   const keysId = keys.join("|");
@@ -21,7 +24,7 @@ export function useV2SectionNav(keys: string[]) {
   React.useEffect(() => {
     const nav = navRef.current;
     if (!nav) return;
-    const root = findV2ScrollParent(nav);
+    const root = scrollRootRef?.current ?? findV2ScrollParent(nav);
     const target: HTMLElement | Window = root ?? window;
     const lock = createV2SectionLock(target, nav);
     lockRef.current = lock;
@@ -64,12 +67,18 @@ export function useV2SectionNav(keys: string[]) {
     };
   }, [keysId]);
 
-  const jump = React.useCallback((key: string) => {
-    const scope = findV2ScrollParent(navRef.current) ?? document;
-    if (!revealV2Section(key, scope)) return;
-    lockRef.current?.lock(key);
-    setActive(key);
-  }, []);
+  const jump = React.useCallback(
+    (key: string) => {
+      const scope =
+        scrollRootRef?.current ??
+        findV2ScrollParent(navRef.current) ??
+        document;
+      if (!revealV2Section(key, scope)) return;
+      lockRef.current?.lock(key);
+      setActive(key);
+    },
+    [scrollRootRef],
+  );
 
   return { navRef, active, jump };
 }

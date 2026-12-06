@@ -67,6 +67,8 @@ export async function buildGarageCashflowPrintQr(
 export const toGarageCashflowPrintData = (
   record: CashflowVoucherRecord,
   qr?: PrintQrOptions,
+  /** Nhãn hiển thị của nội dung (hàm dịch); mặc định in đúng chuỗi đã lưu. */
+  contentLabel: (value: string | null) => string | null = (value) => value,
 ): GarageCashflowPrintData =>
   buildGarageCashflowPrintData(
     {
@@ -76,7 +78,7 @@ export const toGarageCashflowPrintData = (
       amount: record.amount,
       partnerName: record.partnerName,
       licensePlate: record.licensePlate,
-      paymentContent: record.paymentContent,
+      paymentContent: contentLabel(record.paymentContent),
       note: record.note,
     },
     qr,

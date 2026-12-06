@@ -12,7 +12,7 @@ import type {
 
 /** File xuất mặc định theo tab đang mở: Tổng quan xuất cả hai sheet. */
 export const DEBT_EXPORT_KIND_BY_TAB: Record<string, DebtsGarageExportKind> = {
-  overview: "all",
+  "debts-overview": "all",
   receivable: "customers",
   payable: "suppliers",
 };

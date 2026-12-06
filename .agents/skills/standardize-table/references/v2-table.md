@@ -75,6 +75,7 @@ const columns = useMemo<V2Column<Order>[]>(() => [
   initialQuery={initialQuery}               // createInitialQuery() (chỉ đọc lúc mount)
   onQueryChange={setQuery}                  // page/pageSize/sorts/columnFilters/columnSearch/columnOperators/dateRanges
   rowActions={rowActions}                   // useCallback; nhóm TRA CỨU rồi THAO TÁC
+  onRowDoubleClick={openDetail}             // tùy chọn, chỉ bản desktop; bỏ qua khi double-click trúng button/a/input trong dòng
   className="min-h-0 flex-1"
 />
 ```
@@ -267,3 +268,15 @@ const columns = useMemo<V2Column<Order>[]>(() => [
 - Dữ liệu phụ chung của list (ví dụ `unreadCount`) nằm trong `extraData`, đọc `res.extraData.<key>`; không chờ key phẳng ở gốc.
 - Route API v2 là `/api/v2/<tên module>`; API client V1 đổi wire sang kiểu phẳng cũ bằng `fromPaginatedWire` / `fromColumnOptionsWire` (`src/shared/types/pagination.ts`).
 
+
+## 15. Chọn dòng và tổng các dòng đã chọn (`selectionSummary`)
+
+- Bật chọn dòng: `enableRowSelection` + `selectedKeys` / `onSelectionChange` (controlled, khuyến nghị khi cần reset theo filter) hoặc để bảng tự giữ state.
+- Desktop: chip "Đã chọn N · <chỉ số chính>" hiện ở status bar dưới cùng của app (footer, trước cụm tiện ích), không nằm trong bảng. Bảng đẩy tổng qua store `useV2SelectionSummaryStore` (`shared/stores/`) bằng `useV2PublishSelectionSummary`; `V2RightPanel` truyền `V2SelectionSummaryFooter` vào slot `selectionSlot` của `V2StatusBar`. Bảng ở tab ẩn (keepAlive) không đẩy tổng, nhờ `useV2TabPanelIsActive`.
+- Mobile (không có status bar): chip hiện trên thanh phân trang của bảng.
+- Chip hiện khi: có dòng được chọn, bảng có cột `summary` (trừ `label`), và `selectionSummary` không tắt.
+- Bấm chip mở popover liệt kê mọi chỉ số của cột có `summary`, tính trên các dòng đã chọn. Tiêu đề và đơn vị lấy từ `summary.metricTitle` / `summary.unit`.
+- Chỉ số chính trên chip: `selectionSummary: { primaryKey: "<key cột>" }`; không truyền thì lấy chỉ số đầu tiên. `selectionSummary={false}` tắt hẳn.
+- Dòng đã chọn qua nhiều trang (chế độ `server`) được giữ trong cache theo `getRowKey` (hook `useV2SelectedRows`). Dòng chưa từng hiện trên trang nào thì không cộng được.
+- Cột không có `summary` (ví dụ số phiếu, tuổi nợ tối đa) không xuất hiện trong popover. Muốn cột đó có mặt thì API phải trả tổng cho nó trong `summaries`; chỉ thêm `summary` ở web sẽ làm footer mất số.
+- Thành phần: `summary/V2StandardTable.selectedSummary.ts` (tính tổng), `hooks/V2StandardTable.selectionSummary.ts` (cache dòng + model dùng chung), `hooks/V2StandardTable.selectionSummaryPublish.ts` (đẩy lên footer, desktop), molecule `v2-selection-summary/` (chip, popover, `V2SelectionSummaryFooter`), store `shared/stores/useV2SelectionSummaryStore.ts`.

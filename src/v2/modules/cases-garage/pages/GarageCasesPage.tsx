@@ -11,19 +11,20 @@ import {
   useVehicleReceptionsTab,
 } from "@/v2/modules/vehicle-receptions-garage";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
-import { V2Stack } from "@/v2/shared/components/atoms/v2-stack";
 import { LineItemSearchFieldProvider } from "@/v2/shared/context/LineItemSearchFieldContext";
 import {
   V2ModulePage,
-  type V2ModuleTab,
+  V2ModulePageTabVariant,
 } from "@/v2/shared/components/templates/v2-module-page";
+import type { V2ModuleTab } from "@/v2/shared/components/templates/v2-module-page";
 import { V2PermissionGate } from "@/v2/shared/components/organisms/v2-permission-gate";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { GarageCaseCreateDrawer } from "../drawers/GarageCaseCreateDrawer";
 import { GarageCaseDetailDrawer } from "../drawers/GarageCaseDetailDrawer";
 import { useGarageCaseOpenParam } from "../hooks/useGarageCaseOpenParam";
-import { CasesDashboardGaragePage } from "./CasesDashboardGaragePage";
+import { buildGarageCasesTabs } from "./GarageCasesPage.tabs";
+import { useGarageCasesTabStats } from "./useGarageCasesTabStats";
 import { useGarageCasesHeader } from "./useGarageCasesHeader";
 import { useGarageCasesListTab } from "./useGarageCasesListTab";
 
@@ -36,6 +37,8 @@ export interface GarageCasesPageProps {
   InvoicePicker?: React.ComponentType<GarageInvoicePickerProps>;
   /** Drawer chứng từ gốc (hóa đơn, giao dịch) thuộc module khác. */
   SourceDocumentViewer?: React.ComponentType<GarageSourceDocumentViewerProps>;
+  /** Chi nhánh ERP đang chọn ở shell; tab Tiến độ xưởng lọc theo chi nhánh này (bỏ trống là mọi chi nhánh). */
+  branchId?: string;
 }
 
 function GarageCasesContent({
@@ -43,6 +46,7 @@ function GarageCasesContent({
   QuoteLetterhead,
   InvoicePicker,
   SourceDocumentViewer,
+  branchId,
 }: GarageCasesPageProps) {
   const { t } = useV2Translation();
   const { tab: casesTab, getTableParams } = useGarageCasesListTab();
@@ -53,6 +57,21 @@ function GarageCasesContent({
   const canReadReceptions = useV2HasPermission({
     collection: V2ErpResource.GARAGE_VEHICLE_RECEPTIONS,
     action: V2ErpAction.READ,
+  });
+  const canReadWorkshop = useV2HasPermission({
+    collection: V2ErpResource.GARAGE_WORKSHOP,
+    action: V2ErpAction.READ,
+  });
+  const stats = useGarageCasesTabStats();
+  const tabs = buildGarageCasesTabs({
+    t,
+    stats,
+    receptionsTab: canReadReceptions
+      ? (receptionsTab as unknown as V2ModuleTab<GarageCaseListItem>)
+      : undefined,
+    casesTab,
+    canReadWorkshop,
+    branchId,
   });
 
   return (
@@ -89,29 +108,14 @@ function GarageCasesContent({
           {canReadReceptions && <ReceptionDrawer />}
         </>
       }
-      tabs={[
-        {
-          key: "overview",
-          label: t("v2.garageCasesPage.tabs.overview", "Tổng quan"),
-          kind: "dashboard",
-          content: (
-            <V2Stack className="min-h-0 flex-1 overflow-y-auto">
-              <CasesDashboardGaragePage embedded />
-            </V2Stack>
-          ),
-        },
-        // Tiếp nhận xe đứng trước Phiếu dịch vụ (xe vào xưởng được tiếp nhận trước).
-        // Mỗi tab giữ dữ liệu riêng; khung không trộn dòng giữa các tab nên ép kiểu dòng là an toàn.
-        ...(canReadReceptions
-          ? [receptionsTab as unknown as V2ModuleTab<GarageCaseListItem>]
-          : []),
-        casesTab,
-      ]}
+      tabs={tabs}
+      tabVariant={V2ModulePageTabVariant.STATUS_CHIP}
+      tabBarClassName="pb-0"
     />
   );
 }
 
-/** Trang `/garage-cases-v2?tab=overview|receptions|cases`. */
+/** Trang `/garage-cases-v2?tab=overview|receptions|cases|workshop`. */
 export function GarageCasesPage(props: GarageCasesPageProps) {
   return (
     <V2PermissionGate

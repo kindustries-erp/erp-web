@@ -5,6 +5,11 @@ export const v2ViTable = {
   selectAll: "Chọn tất cả",
   selectRow: "Chọn dòng",
   selectedCount: "Đã chọn {{count}}",
+  selectionSummary: {
+    open: "Xem tổng các dòng đã chọn",
+    title: "Tổng {{count}} dòng đã chọn",
+    selectedLabel: "Đã chọn {{count}}",
+  },
   showRows: "Hiển thị",
   rowsSuffix: "hàng/trang",
   pageInfo: "{{from}}–{{to}} / {{total}}",

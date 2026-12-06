@@ -25,7 +25,7 @@ const PRESET_CONFIG: Record<
   [V2ModulePageVariant.DEFAULT]: {
     headerVariant: V2PageHeaderVariant.FLAT,
     tabVariant: V2ModulePageTabVariant.PAGE,
-    containerClass: "px-2 sm:px-5 pt-1.5 sm:pt-[18px] pb-2 gap-2 sm:gap-4",
+    containerClass: "px-2 sm:px-5 pt-2 sm:pt-3 pb-2 sm:pb-3 gap-2 sm:gap-3",
   },
   [V2ModulePageVariant.CARD]: {
     headerVariant: V2PageHeaderVariant.CARD,

@@ -52,6 +52,12 @@ export function caseSplitItemsFromRecord(
   ];
 }
 
+/** Phiếu DV chọn sẵn khi mở phiếu mới (số tiền điền sẵn, không đi theo số tiền phiếu sau đó). */
+export interface GarageCashflowSplitPreset {
+  option: GarageCashflowCaseOption;
+  amount: number | null;
+}
+
 /** Bỏ dòng trống hẳn (chưa chọn phiếu DV, chưa nhập tiền). */
 const filledOf = (items: GarageVoucherCaseSplitItem[]) =>
   items.filter((i) => i.caseId || i.amount != null);
@@ -66,11 +72,30 @@ export function useGarageCashflowCaseSplits(
   caseCode: string | null,
   amount: number | null,
   voucherType: GarageVoucherType,
+  preset?: GarageCashflowSplitPreset | null,
 ) {
-  const initial = React.useCallback(
-    () => (editing ? caseSplitItemsFromRecord(record, caseCode) : []),
-    [caseCode, editing, record],
-  );
+  const initial = React.useCallback(() => {
+    if (editing) return caseSplitItemsFromRecord(record, caseCode);
+    // Tạo mới từ màn khác: phiếu DV đã chọn sẵn thành dòng đầu, số tiền lấy từ preset.
+    if (!preset) return [];
+    const option = preset.option;
+    return [
+      {
+        key: option.id,
+        caseId: option.id,
+        caseCode: option.caseCode,
+        licensePlate: option.licensePlate,
+        amount: preset.amount,
+        revenue: option.revenue ?? null,
+        balance: option.receivableBalance ?? null,
+        cost: option.cost ?? null,
+        payableAmount: option.payableAmount ?? null,
+        remainingPayable: option.remainingPayable ?? null,
+        customerReceivable: option.customerReceivable ?? null,
+        insurerReceivable: option.insurerReceivable ?? null,
+      },
+    ];
+  }, [caseCode, editing, preset, record]);
   const [items, setItems] = React.useState(initial);
   React.useEffect(() => setItems(initial()), [initial]);
 
@@ -103,6 +128,11 @@ export function useGarageCashflowCaseSplits(
           licensePlate: option?.licensePlate ?? null,
           revenue: option?.revenue ?? null,
           balance,
+          cost: option?.cost ?? null,
+          payableAmount: option?.payableAmount ?? null,
+          remainingPayable: option?.remainingPayable ?? null,
+          customerReceivable: option?.customerReceivable ?? null,
+          insurerReceivable: option?.insurerReceivable ?? null,
           amount:
             item.amount ??
             (option ? suggestCaseSplitAmount(amount, others, balance) : null),

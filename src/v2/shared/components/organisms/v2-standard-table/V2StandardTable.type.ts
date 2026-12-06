@@ -102,6 +102,11 @@ export interface V2StandardTableProps<T> {
   enableRowSelection?: boolean;
   selectedKeys?: string[];
   onSelectionChange?: (keys: string[]) => void;
+  /**
+   * Chip "Đã chọn N · …" và popover tổng các dòng đã chọn. Mặc định bật khi có `enableRowSelection`
+   * và có cột `summary`. `primaryKey` là chỉ số hiện trên chip (không có thì lấy chỉ số đầu tiên).
+   */
+  selectionSummary?: boolean | { primaryKey?: string };
   /** Cho phép hiển thị nút ẩn/hiện cột trên toolbar (mặc định: true) */
   enableColumnVisibility?: boolean;
   /** Render nội dung mở rộng dưới một dòng (opt-in) */
@@ -113,6 +118,8 @@ export interface V2StandardTableProps<T> {
   /** Callback khi trạng thái mở rộng dòng thay đổi */
   onExpandedRowsChange?: (keys: string[]) => void;
   rowActions?: (row: T) => V2RowActionGroup[];
+  /** Double-click vào dòng (bản desktop) để mở detail; bấm nút/link trong dòng không kích hoạt */
+  onRowDoubleClick?: (row: T) => void;
   getRowClassName?: (row: T, index: number) => string | undefined;
   preferencesStorage?: V2ColumnPreferencesStorage;
   /** Lưu chế độ xem tùy chỉnh và filter group đang chọn; mặc định localStorage theo `tableId` */

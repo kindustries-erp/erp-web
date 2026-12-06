@@ -1,4 +1,4 @@
-// E2E Công nợ garage V2 (/garage-debts-v2), plan garage-debts-v2 mục 4.1.3.
+// E2E Công nợ garage V2 (/garage-cashflow-v2, trước là /garage-debts-v2), plan garage-debts-v2 mục 4.1.3.
 // A. Tải trang: tab Tổng quan, thẻ KPI và mốc thời gian.
 // B. Tab Phải thu: mặc định "Còn nợ" (scope=outstanding); chọn "Tất cả" → scope=all, nhiều dòng hơn hoặc bằng.
 // C. Bấm biển số mở drawer xe: thẻ thu/trả/chênh lệch, bảng phiếu.
@@ -138,7 +138,9 @@ const listResponse = (page, pred = () => true) =>
     { timeout: 20000 },
   );
 const openPage = async (page) => {
-  await page.goto(`${WEB}/garage-debts-v2`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${WEB}/garage-cashflow-v2?tab=debts-overview`, {
+    waitUntil: "domcontentloaded",
+  });
   await page.getByTestId("debts-overview-tab").waitFor();
 };
 /** Chọn tab trang; trên mobile tab nằm trong sheet mở từ nút `v2-tab-bar-mobile-trigger`. */
@@ -170,10 +172,12 @@ const openVehicleDrawer = async (page) => {
       page.getByPlaceholder("Tìm kiếm...").first().fill(target.group.groupKey),
     ]);
   }
-  // Chỉ bấm trong dòng bảng (desktop) hoặc thẻ (mobile); nút tìm kiếm mobile cũng mang chữ biển số.
+  // Biển số là text thường; mở drawer bằng icon "Xem chi tiết" trong đúng dòng (desktop) hoặc thẻ (mobile).
+  // Nút tìm kiếm mobile không nằm trong tbody/li nên không bị chọn nhầm.
   await page
     .locator("tbody tr, li")
-    .getByRole("button", { name: target.group.groupKey, exact: true })
+    .filter({ hasText: target.group.groupKey })
+    .getByRole("button", { name: "Xem chi tiết", exact: true })
     .locator("visible=true")
     .first()
     .click();
@@ -204,7 +208,7 @@ try {
     check(
       "A2 trang mở tab Tổng quan, có thẻ KPI và mốc",
       res.ok() &&
-        (await page.getByText("Công nợ Garage (v2)").first().isVisible()),
+        (await page.getByText("Thu chi và Công nợ Garage").first().isVisible()),
       `analytics ${res.status()}`,
     );
   });
@@ -245,10 +249,13 @@ try {
     if (!target) throw new Error("không có xe thử");
     await openPage(page);
     const drawer = await openVehicleDrawer(page);
+    // Dữ liệu bảng tải sau khi tab mount: chờ có timeout thay vì isVisible() tức thời.
     const hasCase = await drawer
       .getByText(target.row.caseCode, { exact: true })
       .first()
-      .isVisible();
+      .waitFor({ state: "visible", timeout: 15000 })
+      .then(() => true)
+      .catch(() => false);
     await shot(page, "C-drawer");
     check("C1 mở drawer xe, thấy phiếu còn nợ", hasCase, target.row.caseCode);
   });
@@ -268,12 +275,23 @@ try {
       await row.getByRole("button", { name: "Thao tác khác" }).click();
       await page.getByRole("menuitem", { name: "Tạo phiếu thu" }).click();
     }
-    const modal = page
+    // Drawer phiếu thu chi: phiếu DV và số tiền còn nợ điền sẵn, biển số của xe.
+    const voucherDrawer = page
       .getByRole("dialog")
-      .filter({ hasText: "Tạo phiếu thu chi" })
+      .filter({ has: page.getByTestId("garage-cashflow-drawer") })
       .last();
-    await modal.waitFor();
-    await modal.getByPlaceholder("Nhập số tiền").click();
+    await voucherDrawer.waitFor();
+    check(
+      "D1a drawer phiếu thu chi có phiếu DV chọn sẵn",
+      await voucherDrawer
+        .getByTestId("garage-cashflow-drawer")
+        .getByText(target.row.caseCode)
+        .first()
+        .isVisible(),
+      target.row.caseCode,
+    );
+    const amountInput = voucherDrawer.getByPlaceholder("Nhập số tiền").first();
+    await amountInput.click();
     await page.keyboard.press("Control+A");
     await page.keyboard.press("Backspace");
     await page.keyboard.type(String(AMOUNT));
@@ -282,7 +300,7 @@ try {
         r.request().method() === "POST" &&
         new URL(r.url()).pathname === VOUCHERS,
     );
-    await page.getByTestId("debt-voucher-save").click();
+    await voucherDrawer.getByRole("button", { name: "Lưu phiếu" }).click();
     const res = await saved;
     const body = await res.json().catch(() => ({}));
     const id = body?.id ?? body?.data?.id;

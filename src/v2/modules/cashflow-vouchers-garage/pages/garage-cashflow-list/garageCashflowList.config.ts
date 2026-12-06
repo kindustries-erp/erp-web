@@ -8,6 +8,12 @@ export enum GarageCashflowTab {
   VOUCHERS = "vouchers",
 }
 
+/** Tab mở khi URL chưa có `?tab=`: nhân viên nhập liệu vào thẳng danh sách phiếu. */
+export const GARAGE_CASHFLOW_DEFAULT_TAB = GarageCashflowTab.VOUCHERS;
+
+export const isGarageCashflowTab = (key: string): key is GarageCashflowTab =>
+  (Object.values(GarageCashflowTab) as string[]).includes(key);
+
 /** Bộ lọc cố định của từng tab, gửi kèm list và xuất Excel. */
 export const GARAGE_CASHFLOW_TAB_FILTERS: Record<
   GarageCashflowTab,

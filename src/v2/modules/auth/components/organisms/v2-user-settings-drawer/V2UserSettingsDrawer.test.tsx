@@ -45,9 +45,7 @@ describe("V2UserSettingsDrawer", () => {
     expect(screen.getByRole("tab", { name: "Chung" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Hiển thị" })).toBeInTheDocument();
 
-    expect(
-      screen.getByText("Ngôn ngữ, Giao diện & Múi giờ"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Ngôn ngữ & Múi giờ")).toBeInTheDocument();
     expect(screen.getByText("Thanh tab điều hướng")).toBeInTheDocument();
     expect(screen.getByText("Múi giờ hiển thị")).toBeInTheDocument();
     expect(
@@ -57,7 +55,7 @@ describe("V2UserSettingsDrawer", () => {
     expect(screen.getAllByTestId("drawer-section-body")).toHaveLength(4);
   });
 
-  it("updates language, theme (with group labels) via comboboxes and tab bar switch", () => {
+  it("updates language via combobox and tab bar switch inside Chung tab", () => {
     render(<V2UserSettingsDrawer open onClose={vi.fn()} />);
 
     const langWrap = screen.getByTestId("settings-language-combobox");
@@ -66,26 +64,27 @@ describe("V2UserSettingsDrawer", () => {
     expect(useAppStore.getState().locale).toBe("en");
     expect(useV2LocaleStore.getState().locale).toBe("en");
 
-    const themeWrap = screen.getByTestId("settings-theme-combobox");
-    fireEvent.click(within(themeWrap).getByRole("combobox"));
-    expect(screen.getByText("Light")).toBeInTheDocument();
-    expect(screen.getByText("Dark")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("option", { name: /Dark Google/ }));
-    expect(useAppStore.getState().appTheme).toBe(AppThemeEnum.GOOGLE_DARK);
-
     fireEvent.click(screen.getByTestId("settings-tab-bar-switch"));
     expect(useV2UiSettingsStore.getState().showTabBar).toBe(true);
   });
 
-  it("updates font size and primary/secondary colors inside Hiển thị tab", () => {
+  it("updates theme, font size and primary/secondary colors inside Hiển thị tab", () => {
     document.documentElement.classList.remove("dark");
     render(<V2UserSettingsDrawer open onClose={vi.fn()} />);
 
     fireEvent.click(screen.getByRole("tab", { name: "Hiển thị" }));
+    expect(screen.getByText("Giao diện (Theme)")).toBeInTheDocument();
     expect(screen.getByText("Cỡ chữ toàn ứng dụng")).toBeInTheDocument();
     expect(
       screen.getByText("Màu sắc giao diện (Light / Dark)"),
     ).toBeInTheDocument();
+
+    const themeWrap = screen.getByTestId("settings-theme-combobox");
+    fireEvent.click(within(themeWrap).getByRole("combobox"));
+    expect(screen.getByText("Sáng (Light)")).toBeInTheDocument();
+    expect(screen.getByText("Tối (Dark)")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("option", { name: /Dark Modern/ }));
+    expect(useAppStore.getState().appTheme).toBe(AppThemeEnum.MODERN_DARK);
 
     const slider = screen.getByTestId("settings-font-size-slider");
     fireEvent.keyDown(slider, { key: "Home" });
@@ -115,16 +114,14 @@ describe("V2UserSettingsDrawer", () => {
   it("updates timezone and loading settings inside Chung tab", () => {
     render(<V2UserSettingsDrawer open onClose={vi.fn()} />);
 
-    expect(screen.getByTestId("timezone-system-info")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: /Chọn múi giờ/i }));
-
     const tzWrap = screen.getByTestId("settings-timezone-combobox");
     fireEvent.click(within(tzWrap).getByRole("combobox"));
     fireEvent.click(screen.getByRole("option", { name: /Asia\/Tokyo/i }));
 
     expect(useV2UiSettingsStore.getState().timezone).toBe("Asia/Tokyo");
 
-    fireEvent.click(screen.getByRole("tab", { name: /Theo hệ thống/i }));
+    fireEvent.click(within(tzWrap).getByRole("combobox"));
+    fireEvent.click(screen.getByRole("option", { name: /Theo hệ thống/i }));
     expect(useV2UiSettingsStore.getState().timezone).toBe("system");
 
     const loadingWrap = screen.getByTestId("settings-loading-variant-combobox");

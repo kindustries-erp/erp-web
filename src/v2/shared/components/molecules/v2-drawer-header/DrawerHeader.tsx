@@ -16,6 +16,7 @@ import type { DrawerHeaderProps } from "./DrawerHeader.type";
 export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
   title,
   titleExtra,
+  headerNav,
   subtitle,
   icon,
   headerExtra,
@@ -48,7 +49,8 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
   return (
     <div
       className={cn(
-        "flex items-center justify-between px-3 sm:px-4 md:px-[18px] py-2.5",
+        "flex items-center justify-between px-3 sm:px-4 md:px-[18px]",
+        headerNav ? "py-2" : "py-2.5",
         "border-b border-border/50 dark:border-white/[0.06] shrink-0 gap-2 transition-shadow duration-200",
         GLASS_BAR_CLASS,
         isScrolledTop
@@ -58,7 +60,12 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
       )}
     >
       {/* Left: Icon, Title, Badge, Subtitle */}
-      <div className="flex items-center gap-2 min-w-0 flex-1">
+      <div
+        className={cn(
+          "flex items-center gap-2 min-w-0",
+          headerNav ? "shrink-0 max-w-[180px]" : "flex-1",
+        )}
+      >
         {icon && (
           <div className="text-muted-fg dark:text-teal-400 shrink-0">
             {icon}
@@ -86,6 +93,15 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
           )}
         </div>
       </div>
+
+      {headerNav && (
+        <div
+          data-testid="v2-drawer-header-nav"
+          className="hidden min-w-0 flex-1 overflow-hidden md:flex md:justify-center"
+        >
+          {headerNav}
+        </div>
+      )}
 
       {/* Right: Controls & Actions */}
       <div className="flex items-center gap-1.5 shrink-0">

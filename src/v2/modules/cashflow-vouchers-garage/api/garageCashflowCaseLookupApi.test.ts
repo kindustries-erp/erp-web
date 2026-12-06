@@ -16,6 +16,7 @@ describe("garageCashflowCaseLookupApi", () => {
             id: "c1",
             caseCode: "SC-1",
             licensePlate: "51A",
+            customerCode: "KH01",
             customerName: "A",
             totalAmountWithTax: 3000,
             outstandingAmount: 800,
@@ -39,18 +40,60 @@ describe("garageCashflowCaseLookupApi", () => {
         id: "c1",
         caseCode: "SC-1",
         licensePlate: "51A",
+        customerCode: "KH01",
         customerName: "A",
         revenue: 3000,
         receivableBalance: 800,
+        cost: null,
+        payableAmount: null,
+        remainingPayable: null,
+        customerReceivable: null,
+        insurerReceivable: null,
       },
       {
         id: "c2",
         caseCode: "SC-2",
         licensePlate: null,
+        customerCode: null,
         customerName: null,
         revenue: null,
         receivableBalance: null,
+        cost: null,
+        payableAmount: null,
+        remainingPayable: null,
+        customerReceivable: null,
+        insurerReceivable: null,
       },
     ]);
+  });
+
+  it("map chi phí, phải trả và phải thu khách/bảo hiểm của phiếu DV", async () => {
+    vi.mocked(v2HttpClient.get).mockResolvedValue({
+      data: {
+        items: [
+          {
+            id: "c3",
+            caseCode: "SC-3",
+            licensePlate: "29B",
+            customerName: "B",
+            totalAmountWithTax: 5000,
+            outstandingAmount: 2000,
+            cost: 3500,
+            payableAmount: 3200,
+            remainingPayable: 1200,
+            customerReceivableAmount: 1000,
+            insurerReceivableAmount: 4000,
+          },
+        ],
+      },
+    });
+    const [found] = await garageCashflowCaseLookupApi.search("sc-3");
+    expect(found).toMatchObject({
+      cost: 3500,
+      payableAmount: 3200,
+      remainingPayable: 1200,
+      customerReceivable: 1000,
+      insurerReceivable: 4000,
+    });
   });
 });

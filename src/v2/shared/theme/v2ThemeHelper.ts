@@ -28,9 +28,9 @@ export const V2_THEMES: V2ThemeOption[] = [
     group: V2ThemeGroup.LIGHT,
   },
   {
-    id: V2ThemeEnum.GOOGLE_LIGHT,
-    name: "Light Google",
-    nameEn: "Light Google",
+    id: V2ThemeEnum.MODERN_LIGHT,
+    name: "Light Modern",
+    nameEn: "Light Modern",
     isDark: false,
     group: V2ThemeGroup.LIGHT,
   },
@@ -49,9 +49,9 @@ export const V2_THEMES: V2ThemeOption[] = [
     group: V2ThemeGroup.DARK,
   },
   {
-    id: V2ThemeEnum.GOOGLE_DARK,
-    name: "Dark Google",
-    nameEn: "Dark Google",
+    id: V2ThemeEnum.MODERN_DARK,
+    name: "Dark Modern",
+    nameEn: "Dark Modern",
     isDark: true,
     group: V2ThemeGroup.DARK,
   },
@@ -72,18 +72,26 @@ export function getGroupedV2Themes() {
   };
 }
 
+export function normalizeV2Theme(theme?: string | null): V2Theme {
+  if (theme === V2ThemeEnum.SHELL || theme === V2ThemeEnum.DEFAULT) {
+    return V2ThemeEnum.SHELL_LIGHT;
+  }
+  if (theme === "google-light") return V2ThemeEnum.MODERN_LIGHT;
+  if (theme === "google-dark") return V2ThemeEnum.MODERN_DARK;
+  return (theme as V2Theme) || V2ThemeEnum.SYSTEM;
+}
+
 export function isV2TopNavTheme(theme?: string | null): boolean {
+  const normalized = normalizeV2Theme(theme);
   return (
-    theme === V2ThemeEnum.GOOGLE_LIGHT || theme === V2ThemeEnum.GOOGLE_DARK
+    normalized === V2ThemeEnum.MODERN_LIGHT ||
+    normalized === V2ThemeEnum.MODERN_DARK
   );
 }
 
-export function applyV2Theme(theme: V2Theme): void {
+export function applyV2Theme(theme: V2Theme | string): void {
   const root = document.documentElement;
-  const normalizedTheme: V2Theme =
-    theme === V2ThemeEnum.SHELL || theme === V2ThemeEnum.DEFAULT
-      ? V2ThemeEnum.SHELL_LIGHT
-      : theme;
+  const normalizedTheme: V2Theme = normalizeV2Theme(theme);
 
   const isClassicFamily =
     normalizedTheme === V2ThemeEnum.CLASSIC ||
@@ -96,7 +104,7 @@ export function applyV2Theme(theme: V2Theme): void {
   if (
     normalizedTheme === V2ThemeEnum.MIDNIGHT ||
     normalizedTheme === V2ThemeEnum.SHELL_DARK ||
-    normalizedTheme === V2ThemeEnum.GOOGLE_DARK
+    normalizedTheme === V2ThemeEnum.MODERN_DARK
   ) {
     isDark = true;
   } else if (normalizedTheme === V2ThemeEnum.SYSTEM) {
@@ -109,7 +117,7 @@ export function applyV2Theme(theme: V2Theme): void {
     isClassicDark = true;
   } else if (
     normalizedTheme === V2ThemeEnum.CLASSIC_LIGHT ||
-    normalizedTheme === V2ThemeEnum.GOOGLE_LIGHT
+    normalizedTheme === V2ThemeEnum.MODERN_LIGHT
   ) {
     isDark = false;
     isClassicDark = false;
@@ -129,17 +137,17 @@ export function applyV2Theme(theme: V2Theme): void {
     normalizedTheme === V2ThemeEnum.SHELL_DARK ||
     (normalizedTheme === V2ThemeEnum.SYSTEM && isDark);
 
-  const isGoogleLight = normalizedTheme === V2ThemeEnum.GOOGLE_LIGHT;
-  const isGoogleDark = normalizedTheme === V2ThemeEnum.GOOGLE_DARK;
-  const isGoogleFamily = isGoogleLight || isGoogleDark;
+  const isModernLight = normalizedTheme === V2ThemeEnum.MODERN_LIGHT;
+  const isModernDark = normalizedTheme === V2ThemeEnum.MODERN_DARK;
+  const isModernFamily = isModernLight || isModernDark;
 
   root.classList.toggle("theme-classic", isClassicFamily);
   root.classList.toggle("theme-classic-dark", isClassicDark);
   root.classList.toggle("theme-shell-light", isShellLight);
   root.classList.toggle("theme-shell-dark", isShellDark);
-  root.classList.toggle("theme-google", isGoogleFamily);
-  root.classList.toggle("theme-google-light", isGoogleLight);
-  root.classList.toggle("theme-google-dark", isGoogleDark);
+  root.classList.toggle("theme-modern", isModernFamily);
+  root.classList.toggle("theme-modern-light", isModernLight);
+  root.classList.toggle("theme-modern-dark", isModernDark);
   root.classList.toggle(
     "theme-midnight",
     normalizedTheme === V2ThemeEnum.MIDNIGHT,

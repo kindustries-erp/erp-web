@@ -4,10 +4,9 @@ import { cn } from "@/v2/shared/utils/cn";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { Sheet, SheetContent, SheetTitle } from "@/v2/shared/ui/sheet";
 import { V2Button, V2Input, V2Text } from "@/v2/shared/components/atoms";
-import type {
-  V2UniversalSearchViewProps,
-  V2SearchItem,
-} from "./V2UniversalSearchModal.type";
+import { V2UniversalSearchResultRow } from "./V2UniversalSearchResultRow";
+import { V2UniversalSearchGroupHeader } from "./V2UniversalSearchGroupHeader";
+import type { V2UniversalSearchViewProps } from "./V2UniversalSearchModal.type";
 
 export const V2UniversalSearchModalMobile: React.FC<
   V2UniversalSearchViewProps
@@ -78,7 +77,7 @@ export const V2UniversalSearchModalMobile: React.FC<
           />
         </div>
 
-        {/* Results List */}
+        {/* Results List: tiêu đề nhóm khi đổi section, dùng chung row với desktop */}
         <div className="flex-1 overflow-y-auto p-2 space-y-1">
           {results.length === 0 ? (
             <div className="py-12 text-center text-sm text-muted-fg">
@@ -90,49 +89,24 @@ export const V2UniversalSearchModalMobile: React.FC<
               </V2Text>
             </div>
           ) : (
-            results.map((item: V2SearchItem) => (
-              <div
-                key={item.id}
-                className={cn(
-                  "group flex items-center gap-3 px-3 py-3 rounded-xl cursor-pointer text-sm transition-colors select-none",
-                  "text-foreground hover:bg-[color:var(--popup-bg-hover,var(--surface-hover))]",
-                  "active:bg-[color:var(--popup-bg-hover,var(--surface-hover))]",
-                )}
-                onClick={() => handleSelect(item)}
-              >
-                <span className="flex-shrink-0 text-muted-fg opacity-75 group-hover:opacity-100 group-active:opacity-100 group-hover:text-foreground group-active:text-foreground transition-colors">
-                  {item.icon}
-                </span>
-                <span className="flex-1 truncate flex flex-col min-w-0">
-                  <V2Text
-                    as="span"
-                    variant="body-sm"
-                    truncate
-                    className="font-medium text-foreground transition-colors"
-                  >
-                    {item.title}
-                  </V2Text>
-                  {item.group && (
-                    <V2Text
-                      as="span"
-                      variant="caption"
-                      className="text-muted-fg truncate"
-                    >
-                      {item.group}
-                    </V2Text>
+            results.map((item, idx) => {
+              const showHeader =
+                Boolean(item.section) &&
+                (idx === 0 || results[idx - 1].section !== item.section);
+              return (
+                <React.Fragment key={item.id}>
+                  {showHeader && item.section && (
+                    <V2UniversalSearchGroupHeader section={item.section} />
                   )}
-                </span>
-                {item.category && (
-                  <V2Text
-                    as="span"
-                    variant="caption"
-                    className="text-[10px] text-muted-fg uppercase tracking-wider font-semibold flex-shrink-0"
-                  >
-                    {item.category}
-                  </V2Text>
-                )}
-              </div>
-            ))
+                  <V2UniversalSearchResultRow
+                    item={item}
+                    isSelected={false}
+                    onSelect={handleSelect}
+                    onHover={() => undefined}
+                  />
+                </React.Fragment>
+              );
+            })
           )}
         </div>
       </SheetContent>

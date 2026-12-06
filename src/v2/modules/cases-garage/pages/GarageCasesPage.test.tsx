@@ -14,9 +14,19 @@ vi.mock("../api/casesApi", () => ({
     updateConfig: vi.fn(),
   },
 }));
-const permission = vi.hoisted(() => ({ allowed: true }));
+const permission = vi.hoisted(() => ({
+  allowed: true,
+  /** Tài nguyên bị từ chối riêng, ví dụ `garage_workshop`. */
+  denied: [] as string[],
+}));
 vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
-  useV2HasPermission: () => permission.allowed,
+  useV2HasPermission: (p: { collection: string }) =>
+    permission.allowed && !permission.denied.includes(p.collection),
+}));
+vi.mock("./GarageWorkshopProgressPage.embedded", () => ({
+  GarageWorkshopProgressEmbedded: ({ branchId }: { branchId?: string }) => (
+    <div data-testid="workshop-tab" data-branch={branchId ?? ""} />
+  ),
 }));
 vi.mock("../drawers/GarageCaseSyncDrawer", () => ({
   GarageCaseSyncDrawer: ({ onClose }: { onClose: () => void }) => (
@@ -64,6 +74,7 @@ describe("trang phiếu dịch vụ garage V2", () => {
   beforeEach(() => {
     window.localStorage.clear();
     permission.allowed = true;
+    permission.denied = [];
     vi.mocked(casesApi.configOptions).mockResolvedValue({
       categories: [],
       attributeDefs: [],
@@ -88,6 +99,35 @@ describe("trang phiếu dịch vụ garage V2", () => {
     renderAt("/garage-cases-v2");
     expect(screen.getByTestId("dashboard").dataset.embedded).toBe("true");
     expect(casesApi.list).not.toHaveBeenCalled();
+  });
+
+  it("?tab=workshop mở Tiến độ xưởng nhúng và truyền chi nhánh của shell", () => {
+    window.history.replaceState(null, "", "/garage-cases-v2?tab=workshop");
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <GarageCasesPage branchId="B1" />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByTestId("workshop-tab").dataset.branch).toBe("B1");
+    expect(casesApi.list).not.toHaveBeenCalled();
+  });
+
+  it("thiếu quyền garage_workshop thì không có tab Tiến độ xưởng", () => {
+    permission.denied = ["garage_workshop"];
+    renderAt("/garage-cases-v2");
+    expect(screen.queryByText("Tiến độ xưởng")).toBeNull();
+    expect(screen.getByText("Phiếu dịch vụ")).toBeTruthy();
+  });
+
+  it("có quyền thì chip Tiến độ xưởng nằm sau Phiếu dịch vụ", () => {
+    renderAt("/garage-cases-v2");
+    const labels = ["Tổng quan", "Phiếu dịch vụ", "Tiến độ xưởng"].map((l) =>
+      screen.getByText(l),
+    );
+    const order = labels.map((el) =>
+      Array.from(document.querySelectorAll("*")).indexOf(el),
+    );
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
   it("?tab=cases tải danh sách theo query trên URL, kèm khóa tổng của cột", async () => {

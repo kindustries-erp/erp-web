@@ -85,13 +85,15 @@ describe("buildCashflowColumns", () => {
     expect(screen.getByText("EXPECTED_PAYMENT")).toBeInTheDocument();
   });
 
-  it("bấm mã phiếu mở chi tiết", async () => {
+  it("icon xem chi tiết mở chi tiết, bấm chữ mã phiếu thì không mở", async () => {
     const openDetail = vi.fn();
     const col = buildCashflowColumns(t, { openDetail }).find(
       (c) => c.key === "voucherCode",
     );
     render(<>{col?.cell?.(row, 0)}</>);
     await userEvent.click(screen.getByText("PT-001"));
+    expect(openDetail).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByLabelText("Xem chi tiết"));
     expect(openDetail).toHaveBeenCalledWith("v1");
   });
 
@@ -100,5 +102,19 @@ describe("buildCashflowColumns", () => {
     render(<>{cellOf("overdueBucket", expected)}</>);
     expect(screen.getByText(/ngày/)).toBeInTheDocument();
     expect(cellOf("overdueBucket")).toBeNull();
+  });
+
+  it("cột nội dung: mặc định in chuỗi đã lưu, có formatContent thì in nhãn do module cấp", () => {
+    const record = { ...row, paymentContent: "1. KH thanh toán" };
+    const plain = cellOf("paymentContent", record);
+    const { unmount } = render(<>{plain}</>);
+    expect(screen.getByText("1. KH thanh toán")).toBeInTheDocument();
+    unmount();
+    const col = buildCashflowColumns(t, {
+      openDetail: vi.fn(),
+      formatContent: (v) => (v ? `Nhãn: ${v}` : ""),
+    }).find((c) => c.key === "paymentContent");
+    render(<>{col?.cell?.(record, 0)}</>);
+    expect(screen.getByText("Nhãn: 1. KH thanh toán")).toBeInTheDocument();
   });
 });

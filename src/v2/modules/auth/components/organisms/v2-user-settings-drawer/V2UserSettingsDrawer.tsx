@@ -18,6 +18,7 @@ import { LoadingStateSettingsSection } from "./sections/LoadingStateSettingsSect
 import { SettingsLivePreviewPanel } from "./sections/SettingsLivePreviewPanel";
 import { TabBarSettingsSection } from "./sections/TabBarSettingsSection";
 import { ThemeColorsSettingsSection } from "./sections/ThemeColorsSettingsSection";
+import { ThemeSettingsSection } from "./sections/ThemeSettingsSection";
 import type { V2UserSettingsDrawerProps } from "./V2UserSettingsDrawer.type";
 
 export function V2UserSettingsDrawer({
@@ -58,8 +59,6 @@ export function V2UserSettingsDrawer({
           <GeneralSettingsSection
             locale={locale}
             onChangeLocale={changeLanguage}
-            appTheme={appTheme}
-            onChangeAppTheme={setAppTheme}
             timezone={timezone}
             onChangeTimezone={setTimezone}
           />
@@ -87,6 +86,10 @@ export function V2UserSettingsDrawer({
           <FontSizeSettingsSection
             fontSize={fontSize}
             onChangeFontSize={setFontSize}
+          />
+          <ThemeSettingsSection
+            appTheme={appTheme}
+            onChangeAppTheme={setAppTheme}
           />
           <ThemeColorsSettingsSection
             themeColors={themeColors}

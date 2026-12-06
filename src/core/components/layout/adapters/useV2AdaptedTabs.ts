@@ -1,11 +1,5 @@
 import { useMemo } from "react";
-import {
-  ClipboardList,
-  Calculator,
-  Contact,
-  Warehouse,
-  Wrench,
-} from "lucide-react";
+import { ClipboardList, Calculator, Contact, Warehouse } from "lucide-react";
 import { useAppStore, STATIC_TABS } from "@/core/config/appStore";
 import type { PageKey } from "@/shared/types";
 import { pageToUrl } from "@/shared/utils/pageUrl";
@@ -57,13 +51,11 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "garage-dashboard": LayoutDashboard,
   "garage-cases": Car,
   "garage-cases-v2": Car,
-  "garage-workshop-progress": Wrench,
   "garage-procurement": ClipboardList,
   "garage-stock-vouchers": Package,
   "garage-stock-balances": Warehouse,
   "garage-opex": ReceiptText,
   "garage-opex-v2": ReceiptText,
-  "garage-debts-v2": Users,
   "garage-cashflow-v2": Wallet,
   "garage-cashflow": Wallet,
   "garage-customers": Users,
@@ -149,8 +141,6 @@ export function useV2AdaptedTabs(): {
       case "garage-dashboard":
       case "garage-cases":
         return t("nav.items.garageCases", "Hoạt động garage");
-      case "garage-workshop-progress":
-        return t("nav.items.garageWorkshopProgress", "Tiến độ xưởng");
       case "garage-procurement":
         return t("nav.items.garageProcurement", "Mua hàng Garage");
       case "garage-stock-vouchers":
@@ -161,10 +151,11 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.garageCashflow", "Thu chi garage");
       case "garage-debts":
         return t("nav.items.garageDebts", "Công nợ garage");
-      case "garage-debts-v2":
-        return t("nav.items.garageDebtsV2", "Công nợ garage (v2)");
       case "garage-cashflow-v2":
-        return t("nav.items.garageCashflowV2", "Thu chi garage (v2)");
+        return t(
+          "nav.items.garageCashflowV2",
+          "Thu chi và Công nợ garage (v2)",
+        );
       case "garage-opex":
         return t("nav.items.garageOpex", "Chi phí vận hành Garage");
       case "garage-opex-v2":

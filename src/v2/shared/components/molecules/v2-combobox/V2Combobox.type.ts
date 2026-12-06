@@ -6,6 +6,8 @@ export interface V2ComboboxOption {
   disabled?: boolean;
   /** Dòng phụ nhỏ bên dưới nhãn (ví dụ mã số thuế) */
   description?: string;
+  /** Dòng phụ thứ hai bên dưới mô tả (ví dụ số công nợ), luôn hiện trên desktop và mobile */
+  detail?: string;
   /** Biểu tượng hoặc ảnh logo hiển thị bên cạnh nhãn */
   icon?: ReactNode;
   /** Nhãn nhóm hiển thị phía trên khi các option được phân nhóm */
@@ -28,6 +30,8 @@ export interface V2ComboboxProps {
   searchPlaceholder?: string;
   /** Gọi mỗi khi người dùng gõ, để module tìm trên server và thay `options` */
   onSearchChange?: (query: string) => void;
+  /** Lọc lại `options` ở client theo từ khóa đang gõ (mặc định true). Đặt false khi đã tìm đa trường trên server. */
+  clientFilter?: boolean;
   /** Đang tải kết quả tìm kiếm: hiện spinner và thông báo "Đang tìm..." */
   loading?: boolean;
   /** Hiện nút bỏ lựa chọn khi đã chọn */

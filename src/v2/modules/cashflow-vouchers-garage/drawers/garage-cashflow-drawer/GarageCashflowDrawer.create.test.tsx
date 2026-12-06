@@ -63,6 +63,9 @@ describe("GarageCashflowDrawer: tạo phiếu", () => {
     fireEvent.change(screen.getByPlaceholderText("Nhập số tiền"), {
       target: { value: "120000" },
     });
+    fireEvent.change(screen.getByPlaceholderText("Lý do, chứng từ kèm theo"), {
+      target: { value: "Thu trước" },
+    });
     await userEvent.click(screen.getByRole("button", { name: "Lưu phiếu" }));
     await waitFor(() => expect(api.create).toHaveBeenCalled());
     expect(screen.queryByTestId("cashflow-duplicate")).not.toBeInTheDocument();
@@ -96,6 +99,9 @@ describe("GarageCashflowDrawer: tạo phiếu", () => {
     renderDrawer(GarageCashflowDrawerMode.CREATE, undefined, "RECEIPT", true);
     fireEvent.change(screen.getByPlaceholderText("Nhập số tiền"), {
       target: { value: "90000" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Lý do, chứng từ kèm theo"), {
+      target: { value: "Dự thu" },
     });
     await userEvent.click(screen.getByRole("button", { name: "Lưu phiếu" }));
     await waitFor(() =>

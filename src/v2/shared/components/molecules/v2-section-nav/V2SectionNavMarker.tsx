@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Check } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 import {
   V2_TONE_SOFT_CLASS,
@@ -8,12 +8,14 @@ import {
   V2Tone,
 } from "@/v2/shared/constants/v2Tone";
 import { cn } from "@/v2/shared/utils/cn";
+import { V2Icon } from "../../atoms/v2-icon";
 import { V2Text } from "../../atoms/v2-text";
 import { V2SectionStatus } from "./V2SectionNav.type";
 
 interface V2SectionNavMarkerProps {
-  /** Số thứ tự 1-based, hiện khi nhóm chưa có hoặc chưa đủ thông tin. */
+  /** Số thứ tự 1-based, dùng làm fallback khi không truyền `icon`. */
   index: number;
+  icon?: LucideIcon | React.ReactNode;
   status?: V2SectionStatus;
   /** Tỉ lệ ô bắt buộc đã điền (0–1), vẽ thành vòng tiến độ khi nhóm chưa đủ. */
   progress?: number;
@@ -21,9 +23,9 @@ interface V2SectionNavMarkerProps {
 }
 
 const BASE =
-  "relative inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full font-mono text-[9px] font-semibold leading-none";
+  "relative inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[9px] font-semibold leading-none";
 const POP = "motion-safe:animate-v2-pop";
-const R = 7.5;
+const R = 8.5;
 const C = 2 * Math.PI * R;
 
 /** Vòng tiến độ SVG: nền vòng nhạt + cung theo `value` (màu theo `currentColor`). */
@@ -34,12 +36,12 @@ const Ring: React.FC<{ value: number; dashed: boolean; tone: V2Tone }> = ({
 }) => (
   <svg
     aria-hidden="true"
-    viewBox="0 0 18 18"
+    viewBox="0 0 20 20"
     className="absolute inset-0 -rotate-90"
   >
     <circle
-      cx="9"
-      cy="9"
+      cx="10"
+      cy="10"
       r={R}
       fill="none"
       strokeWidth="1.5"
@@ -48,8 +50,8 @@ const Ring: React.FC<{ value: number; dashed: boolean; tone: V2Tone }> = ({
     />
     {value > 0 && (
       <circle
-        cx="9"
-        cy="9"
+        cx="10"
+        cy="10"
         r={R}
         fill="none"
         strokeWidth="2"
@@ -65,17 +67,54 @@ const Ring: React.FC<{ value: number; dashed: boolean; tone: V2Tone }> = ({
   </svg>
 );
 
+function renderGlyph(
+  icon: LucideIcon | React.ReactNode | undefined,
+  fallback: string,
+) {
+  if (icon) {
+    if (React.isValidElement(icon)) {
+      return (
+        <span
+          data-section-nav-icon
+          className="relative inline-flex items-center justify-center"
+        >
+          {icon}
+        </span>
+      );
+    }
+    return (
+      <V2Icon
+        icon={icon as LucideIcon}
+        size={11}
+        data-section-nav-icon
+        className="relative"
+      />
+    );
+  }
+  return (
+    <V2Text
+      as="span"
+      variant="numeric"
+      color="inherit"
+      className="relative text-[9px] leading-none"
+    >
+      {fallback}
+    </V2Text>
+  );
+}
+
 /**
- * Vòng đầu mỗi mục: ✓ (đã có), ! (lỗi), hoặc số thứ tự trong vòng tiến độ (chưa có, chưa đủ).
- * Màu theo tone chung (`v2Tone`) nên trùng màu badge và đổi theo theme.
- * Parent đặt `key` theo trạng thái để vòng "bật" lại mỗi khi trạng thái đổi.
+ * Vòng đầu mỗi mục: ưu tiên hiện `icon` bên trong vòng trạng thái (đã có, lỗi, tiến độ, trống);
+ * nếu không truyền `icon` thì fallback về số thứ tự (`01`, `02`...) hoặc `!`.
  */
 export const V2SectionNavMarker: React.FC<V2SectionNavMarkerProps> = ({
   index,
+  icon,
   status,
   progress,
   current,
 }) => {
+  const num = String(index).padStart(2, "0");
   if (status === V2SectionStatus.COMPLETE)
     return (
       <span
@@ -83,7 +122,7 @@ export const V2SectionNavMarker: React.FC<V2SectionNavMarkerProps> = ({
         data-status={status}
         className={cn(BASE, POP, V2_TONE_SOLID_CLASS[V2Tone.SUCCESS])}
       >
-        <Check className="h-2.5 w-2.5" strokeWidth={3.5} />
+        {renderGlyph(icon, num)}
       </span>
     );
   if (status === V2SectionStatus.ERROR)
@@ -98,7 +137,7 @@ export const V2SectionNavMarker: React.FC<V2SectionNavMarkerProps> = ({
           "motion-safe:[animation:v2-pop_360ms_cubic-bezier(0.34,1.56,0.64,1)_both,v2-ring_700ms_ease-out_2]",
         )}
       >
-        !
+        {renderGlyph(icon, "!")}
       </span>
     );
 
@@ -130,14 +169,7 @@ export const V2SectionNavMarker: React.FC<V2SectionNavMarkerProps> = ({
           tone={V2Tone.WARNING}
         />
       )}
-      <V2Text
-        as="span"
-        variant="numeric"
-        color="inherit"
-        className="relative text-[9px] leading-none"
-      >
-        {String(index).padStart(2, "0")}
-      </V2Text>
+      {renderGlyph(icon, num)}
     </span>
   );
 };

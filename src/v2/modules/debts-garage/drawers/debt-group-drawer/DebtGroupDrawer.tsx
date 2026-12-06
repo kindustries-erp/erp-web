@@ -7,8 +7,8 @@ import {
   V2StandardDrawer,
 } from "@/v2/shared/components/organisms/v2-standard-drawer";
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
+import type { GarageCashflowDrawerState } from "@/v2/modules/cashflow-vouchers-garage";
 import "../../debtsGarage.locale";
-import { DebtVoucherCreateModal } from "../debt-voucher-modal";
 import type { SelectedDebtGroup } from "../../types/debtsGarage.types";
 import {
   useDebtGroupDrawer,
@@ -19,14 +19,17 @@ import { buildDebtGroupDrawerTabs } from "./DebtGroupDrawer.tabs";
 export interface DebtGroupDrawerProps {
   group: SelectedDebtGroup | null;
   onClose: () => void;
+  /** Mở drawer phiếu thu chi (trang đóng drawer nhóm khi nhận) */
+  onOpenVoucher: (state: GarageCashflowDrawerState) => void;
 }
 
 /** Drawer xe (hoặc khách, đối tượng): thẻ phải thu / phải trả / chênh lệch, bảng phiếu hai chiều, bên liên quan. */
 export const DebtGroupDrawer: React.FC<DebtGroupDrawerProps> = ({
   group,
   onClose,
+  onOpenVoucher,
 }) => {
-  const s = useDebtGroupDrawer(group);
+  const s = useDebtGroupDrawer(group, onOpenVoucher);
   const { t, totals } = s;
   const card = (label: string, value: number, tone?: string) => (
     <V2StatCard
@@ -78,13 +81,6 @@ export const DebtGroupDrawer: React.FC<DebtGroupDrawerProps> = ({
         onTabChange={(key) => s.setTab(key as DebtGroupDrawerTab)}
         tabs={buildDebtGroupDrawerTabs(s, header)}
       />
-      {s.voucher && (
-        <DebtVoucherCreateModal
-          caseId={s.voucher.caseId}
-          context={s.voucher.context}
-          onClose={() => s.setVoucher(null)}
-        />
-      )}
     </>
   );
 };

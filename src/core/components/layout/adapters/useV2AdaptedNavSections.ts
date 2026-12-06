@@ -35,7 +35,6 @@ import {
   Sliders,
   Calculator,
   Contact,
-  Wrench,
 } from "lucide-react";
 
 export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
@@ -452,14 +451,6 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           href: "/garage-cases",
         });
       }
-      if (canReadGarageWorkshop) {
-        items.push({
-          id: "garage-workshop-progress",
-          label: t("nav.items.garageWorkshopProgress", "Tiến độ xưởng"),
-          icon: Wrench,
-          href: "/garage-workshop-progress",
-        });
-      }
       if (canReadGarageCases && isAdminEmail) {
         items.push({
           id: "garage-cases-v2",
@@ -479,7 +470,10 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
       if (canReadGarageCashflow && isAdminEmail) {
         items.push({
           id: "garage-cashflow-v2",
-          label: t("nav.items.garageCashflowV2", "Thu chi garage (v2)"),
+          label: t(
+            "nav.items.garageCashflowV2",
+            "Thu chi và Công nợ garage (v2)",
+          ),
           icon: Wallet,
           href: "/garage-cashflow-v2",
         });
@@ -490,14 +484,6 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           label: t("nav.items.garageDebts", "Công nợ garage"),
           icon: Users,
           href: "/garage-debts",
-        });
-      }
-      if (canReadGarageDebts && isAdminEmail) {
-        items.push({
-          id: "garage-debts-v2",
-          label: t("nav.items.garageDebtsV2", "Công nợ garage (v2)"),
-          icon: Users,
-          href: "/garage-debts-v2",
         });
       }
       if (canReadGarageCustomers && isAdminEmail) {

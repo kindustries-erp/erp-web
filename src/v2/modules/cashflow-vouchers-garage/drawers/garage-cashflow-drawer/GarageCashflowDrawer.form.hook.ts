@@ -4,11 +4,11 @@ import type {
   CashflowVoucherQrFields,
 } from "@/v2/core/cashflow-vouchers";
 import {
-  createGarageVoucherDraft,
   garageVoucherDraftFromRecord,
   hasGarageVoucherErrors,
   toGarageVoucherPayload,
   toGarageVoucherUpdatePayload,
+  validateCaseContentRequirement,
   validateGarageVoucherDraft,
   type GarageCaseVoucherContext,
   type GarageCaseVoucherDraft,
@@ -20,9 +20,12 @@ import type {
   GarageCashflowRow,
   GarageCashflowUpdatePayload,
 } from "../../api";
+import {
+  createGarageCashflowDraft,
+  presetCaseSplit,
+} from "./GarageCashflowDrawer.createDraft";
+import type { GarageCashflowDrawerPreset } from "./GarageCashflowDrawer.type";
 import { useGarageCashflowCaseSplits } from "./GarageCashflowDrawer.splits.hook";
-
-const EMPTY_CONTEXT: GarageCaseVoucherContext = { caseCode: "" };
 
 /** 6 field chuyển khoản của phiếu đang sửa (phiếu mới: rỗng). */
 export const pickVoucherQr = (
@@ -54,18 +57,17 @@ export function useGarageCashflowForm(
   caseCode: string | null,
   initialType: GarageCaseVoucherDraft["voucherType"] = "RECEIPT",
   initialExpected = false,
+  preset?: GarageCashflowDrawerPreset,
 ) {
   const initial = React.useCallback(
     () =>
       editing && record
         ? garageVoucherDraftFromRecord(record)
-        : {
-            ...createGarageVoucherDraft(EMPTY_CONTEXT, initialType),
-            licensePlate: "",
-            expected: initialExpected,
-          },
-    [editing, initialExpected, initialType, record],
+        : createGarageCashflowDraft(initialType, initialExpected, preset),
+    [editing, initialExpected, initialType, preset, record],
   );
+  // Phiếu DV chọn sẵn: một giá trị ổn định theo `preset`, không đổi theo số tiền đang gõ.
+  const presetSplit = React.useMemo(() => presetCaseSplit(preset), [preset]);
   const [draft, setDraft] = React.useState<GarageCaseVoucherDraft>(initial);
   const splits = useGarageCashflowCaseSplits(
     record,
@@ -73,6 +75,7 @@ export function useGarageCashflowForm(
     caseCode,
     draft.amount,
     draft.voucherType,
+    presetSplit,
   );
   const [splitError, setSplitError] = React.useState<string | null>(null);
   const [errors, setErrors] = React.useState<GarageCaseVoucherErrors>({});
@@ -125,6 +128,17 @@ export function useGarageCashflowForm(
     licensePlate: splits.first?.licensePlate,
   };
 
+  React.useEffect(() => {
+    if (splitError === "CASE_REQUIRED" || splitError === "CASE_LINKED") {
+      const next = validateCaseContentRequirement(
+        draft.paymentContent,
+        !!splits.first,
+        draft.note,
+      );
+      if (!next) setSplitError(null);
+    }
+  }, [splitError, draft.paymentContent, draft.note, splits.first]);
+
   /** Kiểm lỗi; hợp lệ thì trả body, không thì `null`. */
   const validate = () => {
     const found = validateGarageVoucherDraft(
@@ -132,7 +146,21 @@ export function useGarageCashflowForm(
       editing ? (record?.paymentContent ?? undefined) : undefined,
     );
     setErrors(found);
-    const splitCode = splits.errors[0] ?? null;
+    const hasCase = !!splits.first;
+    const unchangedEdit =
+      editing &&
+      !!record &&
+      draft.paymentContent === (record.paymentContent ?? "") &&
+      hasCase === !!(record.caseId || record.caseSplits?.length) &&
+      draft.note.trim() === (record.note ?? "").trim();
+    const contentCaseError = unchangedEdit
+      ? null
+      : validateCaseContentRequirement(
+          draft.paymentContent,
+          hasCase,
+          draft.note,
+        );
+    const splitCode = splits.errors[0] ?? contentCaseError ?? null;
     setSplitError(splitCode);
     return !hasGarageVoucherErrors(found) && !splitCode;
   };

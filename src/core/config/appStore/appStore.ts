@@ -5,7 +5,12 @@ import { pageToPath } from "@/shared/utils/pageUrl";
 import { updateUserPreferencesApi } from "@/core/api/appConfigApi";
 import { AppState, AppTheme, AppThemeEnum } from "./types";
 import { applyDocumentTheme, registerThemeChangeCallback } from "./themeHelper";
-import { STATIC_TABS, SECTION_ROOTS, DUPLICATABLE_PAGES } from "./constants";
+import {
+  STATIC_TABS,
+  SECTION_ROOTS,
+  DUPLICATABLE_PAGES,
+  RETIRED_PAGE_KEYS,
+} from "./constants";
 import {
   getPathWithPreservedSearch,
   normalizeTabInstances,
@@ -90,10 +95,18 @@ export const useAppStore = create<AppState>()(
           }
         }
 
+        // Đánh dấu mốc dùng cho tab đang rời và tab đích, để Ctrl+K xếp theo gần nhất
+        const now = Date.now();
+        const stampedTabs = newTabs.map((t) =>
+          t.instanceId === instanceId || t.instanceId === currentInstanceId
+            ? { ...t, lastActiveAt: now }
+            : t,
+        );
+
         set({
           currentPage: page,
           currentInstanceId: instanceId,
-          openTabs: newTabs,
+          openTabs: stampedTabs,
           forbidden: false,
           mobileSidebarOpen: false,
           customBreadcrumbs: null,
@@ -585,8 +598,8 @@ export const useAppStore = create<AppState>()(
           AppThemeEnum.SHELL_LIGHT,
           AppThemeEnum.SHELL_DARK,
           AppThemeEnum.MIDNIGHT,
-          AppThemeEnum.GOOGLE_LIGHT,
-          AppThemeEnum.GOOGLE_DARK,
+          AppThemeEnum.MODERN_LIGHT,
+          AppThemeEnum.MODERN_DARK,
           AppThemeEnum.SYSTEM,
         ];
         const idx = order.indexOf(get().appTheme);
@@ -598,8 +611,15 @@ export const useAppStore = create<AppState>()(
         }
       },
       setAppTheme: (theme) => {
+        const raw = theme as string;
         const normalized: AppTheme =
-          theme === AppThemeEnum.SHELL ? AppThemeEnum.SHELL_LIGHT : theme;
+          raw === AppThemeEnum.SHELL
+            ? AppThemeEnum.SHELL_LIGHT
+            : raw === "google-light"
+              ? AppThemeEnum.MODERN_LIGHT
+              : raw === "google-dark"
+                ? AppThemeEnum.MODERN_DARK
+                : (theme as AppTheme);
         set({ appTheme: normalized });
         applyDocumentTheme(normalized);
         if (get().isLoggedIn) {
@@ -652,7 +672,8 @@ export const useAppStore = create<AppState>()(
           // Loại bỏ tab Tổng quan (/dashboard) đang tạm tắt khỏi state lưu cũ và giữ nhóm pinned ở đầu
           if (Array.isArray(state.openTabs)) {
             const cleaned = state.openTabs.filter(
-              (t) => t.pageKey !== "dashboard",
+              (t) =>
+                t.pageKey !== "dashboard" && !RETIRED_PAGE_KEYS.has(t.pageKey),
             );
             state.openTabs = [
               ...cleaned.filter((t) => t.pinned),

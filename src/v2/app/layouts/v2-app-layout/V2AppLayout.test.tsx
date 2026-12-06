@@ -490,7 +490,7 @@ describe("V2AppLayout Switcher", () => {
     expect(leafEl.closest("div")).not.toHaveClass("hidden");
   });
 
-  it("desktop 1280px với google-light render V2TopNavBar và ẩn V2Sidebar", () => {
+  it("desktop 1280px với modern-light render V2TopNavBar và ẩn V2Sidebar", () => {
     Object.defineProperty(window, "innerWidth", {
       writable: true,
       configurable: true,
@@ -518,13 +518,13 @@ describe("V2AppLayout Switcher", () => {
     ];
     render(
       <V2AppLayout
-        currentTheme="google-light"
+        currentTheme="modern-light"
         sections={sections}
         activeNavId="orders"
         tabs={[{ id: "orders", label: "Đơn bán hàng" }]}
         activeTabId="orders"
       >
-        <div>Google Content</div>
+        <div>Modern Content</div>
       </V2AppLayout>,
     );
 
@@ -564,7 +564,7 @@ describe("V2AppLayout Switcher", () => {
     expect(screen.getByTestId("v2-top-nav-mega-menu")).toBeInTheDocument();
   });
 
-  it("mobile 390px với google-dark hiển thị nút mở V2TopNavMobileDrawer đạt touch target", () => {
+  it("mobile 390px với modern-dark hiển thị nút mở V2TopNavMobileDrawer đạt touch target", () => {
     Object.defineProperty(window, "innerWidth", {
       writable: true,
       configurable: true,
@@ -592,11 +592,11 @@ describe("V2AppLayout Switcher", () => {
     ];
     render(
       <V2AppLayout
-        currentTheme="google-dark"
+        currentTheme="modern-dark"
         sections={sections}
         activeNavId="orders"
       >
-        <div>Mobile Google Content</div>
+        <div>Mobile Modern Content</div>
       </V2AppLayout>,
     );
 

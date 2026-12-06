@@ -10,6 +10,7 @@ import {
   splitEvenly,
   suggestCaseSplitAmount,
   sumCaseSplits,
+  validateCaseContentRequirement,
   validateCaseSplits,
 } from "./garageVoucherCaseSplit.rule";
 
@@ -69,6 +70,22 @@ describe("garageVoucherCaseSplit.rule", () => {
     expect(splitByRevenue(1000, [])).toBeNull();
     expect(canSplitByRevenue([0, null])).toBe(false);
     expect(canSplitByRevenue([0, 10])).toBe(true);
+  });
+
+  it("validateCaseContentRequirement: khớp rule API cho CASE_LINKED và CASE_REQUIRED", () => {
+    expect(validateCaseContentRequirement("1. KH thanh toán", false, "")).toBe(
+      "CASE_REQUIRED",
+    );
+    expect(
+      validateCaseContentRequirement("1. KH thanh toán", false, "Thu trước"),
+    ).toBeNull();
+    expect(
+      validateCaseContentRequirement("1. KH thanh toán", true, ""),
+    ).toBeNull();
+    expect(
+      validateCaseContentRequirement("6.1. HH môi giới", false, "Lý do"),
+    ).toBe("CASE_LINKED");
+    expect(validateCaseContentRequirement("13. Khác", false, "")).toBeNull();
   });
 });
 

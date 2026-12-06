@@ -5,6 +5,8 @@ import {
 } from "@/v2/shared/components/molecules/v2-table-pagination";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
+import { V2SelectionSummary } from "@/v2/shared/components/molecules/v2-selection-summary";
+import { useV2SelectionSummaryModel } from "../hooks/V2StandardTable.selectionSummary";
 import { cn } from "@/v2/shared/utils/cn";
 import { useV2TableController } from "../hooks/V2StandardTable.controller.hook";
 import { useV2RowExpansion } from "../hooks/V2StandardTable.expand.hook";
@@ -59,6 +61,14 @@ export function V2StandardTableMobile<T>(props: V2StandardTableProps<T>) {
     () => new Set(selection.keys),
     [selection.keys],
   );
+  const selectionSummary = useV2SelectionSummaryModel({
+    columns,
+    items: view.rows,
+    getRowKey,
+    selectedKeys: selection.keys,
+    enableRowSelection: Boolean(props.enableRowSelection),
+    option: props.selectionSummary,
+  });
   const slot = useV2ToolbarPortal();
   const isSheetOpen = sheetOpen || panel.open;
   const handleSheetOpenChange = (next: boolean) => {
@@ -126,6 +136,15 @@ export function V2StandardTableMobile<T>(props: V2StandardTableProps<T>) {
           </ul>
         )}
       </div>
+      {selectionSummary.visible && (
+        <div className="flex shrink-0 justify-end">
+          <V2SelectionSummary
+            count={selectionSummary.count}
+            metrics={selectionSummary.metrics}
+            primaryKey={selectionSummary.primaryKey}
+          />
+        </div>
+      )}
       <V2TablePagination
         page={state.query.page}
         pageSize={state.query.pageSize}

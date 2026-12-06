@@ -2,12 +2,20 @@ import type { garageCashflowVi } from "./garageCashflow.vi";
 
 export const garageCashflowEn: typeof garageCashflowVi = {
   page: {
-    title: "Garage cash flow",
-    subtitle: "Garage V2 receipts and payments: create, approve, settle debts",
+    title: "Garage cash flow and debts",
+    subtitle:
+      "Create and approve vouchers, settle debts; track receivables and payables",
   },
   tabs: {
-    overview: "Overview",
+    overview: "Cash flow overview",
     vouchers: "Vouchers",
+    stats: {
+      vouchersSuffix: "vouchers",
+      receiptPaid: "Collected",
+      paymentPaid: "Paid out",
+      receiptExpected: "Expected receipts (incl. pending)",
+      paymentExpected: "Expected payments (incl. pending)",
+    },
   },
   period: {
     label: "Period",
@@ -50,6 +58,8 @@ export const garageCashflowEn: typeof garageCashflowVi = {
     close: "Close",
     edit: "Edit",
     casePlaceholder: "Service order code (optional)",
+    caseSearchPlaceholder:
+      "Search case code, plate, partner code/name, amount...",
     licensePlatePlaceholder: "Plate number",
     voucherCodeAuto: "The code is generated on save",
     loadError: "Could not load the voucher",

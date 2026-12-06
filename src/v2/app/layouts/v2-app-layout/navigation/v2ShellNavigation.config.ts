@@ -22,7 +22,6 @@ import {
   ClipboardList,
   Sliders,
   Calculator,
-  Wrench,
   Landmark,
   Banknote,
   Contact,
@@ -306,17 +305,6 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         },
       },
       {
-        id: "garage-workshop-progress",
-        labelKey: "v2.nav.items.garageWorkshopProgress",
-        fallback: "Tiến độ xưởng",
-        icon: Wrench,
-        href: "/garage-workshop-progress",
-        permission: {
-          collection: V2ErpResource.GARAGE_WORKSHOP,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
         id: "garage-cases-v2",
         labelKey: "v2.nav.items.garageCasesV2",
         fallback: "Hoạt động garage (v2)",
@@ -351,18 +339,6 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         },
       },
       {
-        id: "garage-debts-v2",
-        labelKey: "v2.nav.items.garageDebtsV2",
-        fallback: "Công nợ garage (v2)",
-        icon: Users,
-        href: "/garage-debts-v2",
-        adminOnly: true,
-        permission: {
-          collection: V2ErpResource.GARAGE_DEBTS,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
         id: "garage-customer-profiles",
         labelKey: "v2.nav.items.garageCustomerProfiles",
         fallback: "Khách hàng garage",
@@ -377,7 +353,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
       {
         id: "garage-cashflow-v2",
         labelKey: "v2.nav.items.garageCashflowV2",
-        fallback: "Thu chi garage (v2)",
+        fallback: "Thu chi và Công nợ garage (v2)",
         icon: Wallet,
         href: "/garage-cashflow-v2",
         adminOnly: true,

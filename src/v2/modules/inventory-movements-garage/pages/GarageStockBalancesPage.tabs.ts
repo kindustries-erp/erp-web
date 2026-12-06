@@ -8,6 +8,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { StockTab } from "@/v2/core/inventory-movements";
+import { formatCompactCurrency } from "@/v2/shared/utils/formatCompactCurrency";
 import type {
   V2StatusChipTone,
   V2TabMetric,
@@ -53,20 +54,9 @@ export const GARAGE_STOCK_BALANCE_TABS: readonly GarageStockBalanceTabDef[] = [
   },
 ];
 
-const numberFormatter = new Intl.NumberFormat("vi-VN");
+export { formatCompactCurrency } from "@/v2/shared/utils/formatCompactCurrency";
 
-/** Format giá trị tiền tinh gọn cho card tab (tránh tràn cắt ba chấm) */
-export function formatCompactCurrency(val: number): string {
-  if (val >= 1_000_000_000) {
-    const b = (val / 1_000_000_000).toFixed(2).replace(/\.?0+$/, "");
-    return `${b} tỷ ₫`;
-  }
-  if (val >= 1_000_000) {
-    const m = (val / 1_000_000).toFixed(2).replace(/\.?0+$/, "");
-    return `${m}M ₫`;
-  }
-  return `${numberFormatter.format(val)} ₫`;
-}
+const numberFormatter = new Intl.NumberFormat("vi-VN");
 
 /** Tạo mảng metrics kèm micro-icon và tooltip cho tab tồn kho */
 export function buildGarageStockTabMetrics(

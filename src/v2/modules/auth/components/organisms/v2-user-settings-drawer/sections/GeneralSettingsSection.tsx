@@ -1,37 +1,32 @@
-import { AppThemeEnum, type AppTheme } from "@/core/config/appStore";
+import { useMemo } from "react";
 import { getActiveSystemLanguages } from "@/core/config/languages";
 import {
   DrawerSection,
   V2Combobox,
-  V2Divider,
   V2Icon,
-  V2Stack,
   V2Text,
   type V2ComboboxOption,
 } from "@/v2/shared/components";
-import {
-  Globe,
-  Moon,
-  Palette,
-  Sparkles,
-  Sun,
-} from "@/v2/shared/components/atoms/v2-icon/icons";
+import { Clock, Globe } from "@/v2/shared/components/atoms/v2-icon/icons";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { V2ThemeGroup } from "@/v2/shared/theme";
+import {
+  V2_SYSTEM_TIMEZONE,
+  formatUtcOffset,
+  getSystemTimezone,
+  getV2TimezoneOptions,
+} from "@/v2/shared/utils/v2TimezoneHelper";
 import type { GeneralSettingsSectionProps } from "../V2UserSettingsDrawer.type";
-import { THEME_GROUPS } from "./ThemeSettingsSection.data";
-import { TimezoneSettingsSection } from "./TimezoneSettingsSection";
 
-/** Section chọn Ngôn ngữ, Giao diện (Theme) và Múi giờ trong Cài đặt chung. */
+/** Section chọn Ngôn ngữ và Múi giờ trong Cài đặt chung. */
 export function GeneralSettingsSection({
   locale,
   onChangeLocale,
-  appTheme,
-  onChangeAppTheme,
   timezone,
   onChangeTimezone,
 }: GeneralSettingsSectionProps) {
   const { t } = useV2Translation();
+  const systemTz = useMemo(() => getSystemTimezone(), []);
+  const systemOffset = useMemo(() => formatUtcOffset(systemTz), [systemTz]);
 
   const languageOptions: V2ComboboxOption[] = getActiveSystemLanguages().map(
     (lang) => ({
@@ -45,107 +40,91 @@ export function GeneralSettingsSection({
     }),
   );
 
-  const themeOptions: V2ComboboxOption[] = THEME_GROUPS.flatMap((group) => {
-    const groupLabel = t(group.labelKey, group.defaultLabel);
-    return group.items.map((item) => {
-      const ItemIcon =
-        item.value === AppThemeEnum.SYSTEM
-          ? Palette
-          : item.value === AppThemeEnum.MIDNIGHT
-            ? Sparkles
-            : group.group === V2ThemeGroup.LIGHT
-              ? Sun
-              : Moon;
-      const iconClass =
-        item.value === AppThemeEnum.SYSTEM ||
-        item.value === AppThemeEnum.MIDNIGHT
-          ? "text-primary"
-          : group.group === V2ThemeGroup.LIGHT
-            ? "text-warn-fg"
-            : "text-muted-fg";
-
-      return {
-        value: item.value,
-        label: t(item.labelKey, item.defaultLabel),
-        group: groupLabel,
-        icon: <V2Icon icon={ItemIcon} size={14} className={iconClass} />,
-      };
-    });
-  });
+  const systemModeLabel = t(
+    "v2.userSettings.timezone.systemMode",
+    "Theo hệ thống",
+  );
+  const timezoneOptions: V2ComboboxOption[] = useMemo(
+    () => [
+      {
+        value: V2_SYSTEM_TIMEZONE,
+        label: `${systemModeLabel} (${systemTz}, ${systemOffset})`,
+        icon: (
+          <V2Icon icon={Clock} size={14} className="text-primary shrink-0" />
+        ),
+      },
+      ...getV2TimezoneOptions().map((opt) => ({
+        value: opt.value,
+        label: opt.label,
+        icon: (
+          <V2Icon icon={Globe} size={14} className="text-muted-fg shrink-0" />
+        ),
+      })),
+    ],
+    [systemModeLabel, systemTz, systemOffset],
+  );
 
   const languageLabel = t(
     "v2.userSettings.language.sectionTitle",
     "Ngôn ngữ hiển thị",
   );
-  const themeLabel = t(
-    "v2.userSettings.appearance.sectionTitle",
-    "Giao diện (Theme)",
+  const timezoneLabel = t(
+    "v2.userSettings.timezone.sectionTitle",
+    "Múi giờ hiển thị",
   );
 
   return (
     <DrawerSection
-      title={t(
-        "v2.userSettings.general.sectionTitle",
-        "Ngôn ngữ, Giao diện & Múi giờ",
-      )}
+      title={t("v2.userSettings.general.sectionTitle", "Ngôn ngữ & Múi giờ")}
       data-testid="settings-general-section"
     >
-      <V2Stack gap="md">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="space-y-1.5" data-testid="settings-language-combobox">
-            <div className="flex items-center gap-1.5">
-              <V2Icon
-                icon={Globe}
-                size={13}
-                className="text-muted-fg shrink-0"
-              />
-              <V2Text variant="label">{languageLabel}</V2Text>
-            </div>
-            <V2Combobox
-              options={languageOptions}
-              value={locale}
-              searchable={false}
-              clearable={false}
-              aria-label={languageLabel}
-              onValueChange={(next) => {
-                if (next === "vi" || next === "en") {
-                  onChangeLocale(next);
-                }
-              }}
-            />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="space-y-1.5" data-testid="settings-language-combobox">
+          <div className="flex items-center gap-1.5">
+            <V2Icon icon={Globe} size={13} className="text-muted-fg shrink-0" />
+            <V2Text variant="label">{languageLabel}</V2Text>
           </div>
-
-          <div className="space-y-1.5" data-testid="settings-theme-combobox">
-            <div className="flex items-center gap-1.5">
-              <V2Icon
-                icon={Palette}
-                size={13}
-                className="text-muted-fg shrink-0"
-              />
-              <V2Text variant="label">{themeLabel}</V2Text>
-            </div>
-            <V2Combobox
-              options={themeOptions}
-              value={appTheme}
-              searchable={false}
-              clearable={false}
-              aria-label={themeLabel}
-              onValueChange={(next) => {
-                if (next) {
-                  onChangeAppTheme(next as AppTheme);
-                }
-              }}
-            />
-          </div>
+          <V2Combobox
+            options={languageOptions}
+            value={locale}
+            searchable={false}
+            clearable={false}
+            aria-label={languageLabel}
+            onValueChange={(next) => {
+              if (next === "vi" || next === "en") {
+                onChangeLocale(next);
+              }
+            }}
+          />
         </div>
 
-        <V2Divider orientation="horizontal" className="opacity-60" />
-
-        <TimezoneSettingsSection
-          timezone={timezone}
-          onChangeTimezone={onChangeTimezone}
-        />
-      </V2Stack>
+        <div className="space-y-1.5" data-testid="settings-timezone-combobox">
+          <div className="flex items-center gap-1.5">
+            <V2Icon icon={Clock} size={13} className="text-muted-fg shrink-0" />
+            <V2Text variant="label">{timezoneLabel}</V2Text>
+          </div>
+          <V2Combobox
+            options={timezoneOptions}
+            value={timezone || V2_SYSTEM_TIMEZONE}
+            searchable={true}
+            clearable={false}
+            placeholder={t(
+              "v2.userSettings.timezone.selectLabel",
+              "Chọn múi giờ",
+            )}
+            searchPlaceholder={t(
+              "v2.userSettings.timezone.searchPlaceholder",
+              "Tìm múi giờ (vd: Asia/Ho_Chi_Minh)...",
+            )}
+            aria-label={timezoneLabel}
+            onValueChange={(next) => {
+              if (typeof next === "string" && next) {
+                onChangeTimezone(next);
+              }
+            }}
+          />
+        </div>
+      </div>
     </DrawerSection>
   );
 }

@@ -8,6 +8,7 @@ import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2Divider } from "@/v2/shared/components/atoms/v2-divider";
 import {
   V2Icon,
+  Building2,
   Settings,
   LogOut,
   ChevronRight,
@@ -23,6 +24,7 @@ export const V2UserMenuDesktop: React.FC<V2UserMenuProps> = ({
   children,
   onOpenProfile,
   onOpenSettings,
+  onOpenCompanyProfile,
   onOpenChangelog,
   side = V2PopoverSide.TOP,
   align = V2PopoverAlign.START,
@@ -77,26 +79,46 @@ export const V2UserMenuDesktop: React.FC<V2UserMenuProps> = ({
           </div>
         )}
 
+        {(onOpenSettings || onOpenCompanyProfile) && (
+          <V2Divider orientation="horizontal" className="my-1" />
+        )}
+
+        {onOpenCompanyProfile && (
+          <V2Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            data-testid="v2-user-menu-company-profile-trigger"
+            onClick={() => {
+              setOpen(false);
+              onOpenCompanyProfile();
+            }}
+            className="w-full h-auto justify-start gap-2.5 px-2.5 py-2 text-xs text-foreground/80 hover:bg-accent/60 hover:text-foreground rounded-lg font-normal"
+          >
+            <V2Icon icon={Building2} size={14} className="opacity-75" />
+            <V2Text as="span" variant="caption" className="text-inherit">
+              {t("topbar.userMenu.companyProfile")}
+            </V2Text>
+          </V2Button>
+        )}
+
         {onOpenSettings && (
-          <>
-            <V2Divider orientation="horizontal" className="my-1" />
-            <V2Button
-              type="button"
-              variant="ghost"
-              size="xs"
-              data-testid="v2-user-menu-settings-trigger"
-              onClick={() => {
-                setOpen(false);
-                onOpenSettings();
-              }}
-              className="w-full h-auto justify-start gap-2.5 px-2.5 py-2 text-xs text-foreground/80 hover:bg-accent/60 hover:text-foreground rounded-lg font-normal"
-            >
-              <V2Icon icon={Settings} size={14} className="opacity-75" />
-              <V2Text as="span" variant="caption" className="text-inherit">
-                {t("nav.bottom.settings")}
-              </V2Text>
-            </V2Button>
-          </>
+          <V2Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            data-testid="v2-user-menu-settings-trigger"
+            onClick={() => {
+              setOpen(false);
+              onOpenSettings();
+            }}
+            className="w-full h-auto justify-start gap-2.5 px-2.5 py-2 text-xs text-foreground/80 hover:bg-accent/60 hover:text-foreground rounded-lg font-normal"
+          >
+            <V2Icon icon={Settings} size={14} className="opacity-75" />
+            <V2Text as="span" variant="caption" className="text-inherit">
+              {t("nav.bottom.settings")}
+            </V2Text>
+          </V2Button>
         )}
 
         <V2Divider orientation="horizontal" className="my-1" />

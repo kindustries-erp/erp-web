@@ -11,6 +11,7 @@ import {
   GarageCashflowDrawerMode,
   type GarageCashflowDrawerState,
 } from "../../drawers/garage-cashflow-drawer";
+import { useGarageCashflowContentFormatter } from "../../components/garage-cashflow-content";
 import { useGarageCashflowPrint } from "../../components/garage-cashflow-print";
 import { GarageCashflowTab } from "./garageCashflowList.config";
 import { buildGarageCashflowRowActions } from "./GarageCashflowListPage.actions";
@@ -20,13 +21,10 @@ import { currentMonthRange } from "./overview/garageCashflowPeriod.helper";
 const usePerm = (action: V2ErpAction) =>
   useV2HasPermission({ collection: V2ErpResource.GARAGE_CASHFLOW, action });
 
-/** Trạng thái trang thu chi: tab, kỳ tổng quan, quyền, cột bảng, drawer phiếu, xuất Excel. */
+/** Trạng thái trang thu chi (tab đang mở nằm trên URL, do khung trang giữ): kỳ tổng quan, quyền, cột bảng, drawer phiếu, xuất Excel. */
 export function useGarageCashflowListPage() {
   const { t } = useV2Translation();
   const showToast = useV2ToastStore((s) => s.showToast);
-  const [activeTab, setActiveTab] = React.useState<GarageCashflowTab>(
-    GarageCashflowTab.VOUCHERS,
-  );
   const [period, setPeriod] =
     React.useState<V2DateRangeValue>(currentMonthRange);
   const [drawer, setDrawer] = React.useState<GarageCashflowDrawerState | null>(
@@ -57,9 +55,10 @@ export function useGarageCashflowListPage() {
       setDrawer({ mode: GarageCashflowDrawerMode.VIEW, recordId: id }),
     [],
   );
+  const formatContent = useGarageCashflowContentFormatter();
   const columns = React.useMemo(
-    () => buildCashflowColumns(t, { openDetail }),
-    [openDetail, t],
+    () => buildCashflowColumns(t, { openDetail, formatContent }),
+    [formatContent, openDetail, t],
   );
 
   const { approve, markPaid, askCancel } = commands;
@@ -94,13 +93,12 @@ export function useGarageCashflowListPage() {
     rowActions,
     commands,
     printer,
-    activeTab,
-    setActiveTab,
     period,
     setPeriod,
     canCreate,
     canUpdate,
     columns,
+    openDetail,
     onListError,
     drawer,
     setDrawer,

@@ -18,15 +18,23 @@ interface V2SectionNavLinkProps {
   prevDone: boolean;
   /** Thanh đang thu gọn: chỉ mục đang xem hiện chữ. */
   compact: boolean;
+  /** Nút thấp hơn (h-7), dùng khi nav nằm trên header drawer. */
+  dense?: boolean;
   onJump: (key: string) => void;
 }
 
 /** Vạch nối giữa hai mục; tô dần màu success khi mục trước đã đủ thông tin. */
-const Connector: React.FC<{ done: boolean }> = ({ done }) => (
+const Connector: React.FC<{ done: boolean; dense?: boolean }> = ({
+  done,
+  dense = false,
+}) => (
   <V2Divider
     orientation="horizontal"
     data-section-nav-connector={done ? "done" : "todo"}
-    className="relative h-[2px] w-3 shrink-0 overflow-hidden rounded-full sm:w-4"
+    className={cn(
+      "relative h-[2px] shrink-0 overflow-hidden rounded-full",
+      dense ? "w-1.5 sm:w-2" : "w-3 sm:w-4",
+    )}
   >
     <span
       className={cn(
@@ -48,6 +56,7 @@ export const V2SectionNavLink: React.FC<V2SectionNavLinkProps> = ({
   current,
   prevDone,
   compact,
+  dense = false,
   onJump,
 }) => {
   const { t } = useV2Translation();
@@ -58,12 +67,13 @@ export const V2SectionNavLink: React.FC<V2SectionNavLinkProps> = ({
     ? `${item.label}: ${statusText}${item.hint ? ` (${item.hint})` : ""}`
     : item.label;
   const error = item.status === V2SectionStatus.ERROR;
-  const showLabel = !compact || current;
+  const showLabel = dense ? current : !compact || current;
+  const displayLabel = current ? item.label : (item.shortLabel ?? item.label);
   const srText = `${item.label}${statusText ? `, ${statusText}` : ""}${item.hint ? `: ${item.hint}` : ""}${current && statusText ? `, ${t("v2.sectionNav.current")}` : ""}`;
 
   return (
     <>
-      {index > 1 && <Connector done={prevDone} />}
+      {index > 1 && <Connector done={prevDone} dense={dense} />}
       <V2Tooltip content={tip} delayDuration={200} side="bottom">
         <V2Button
           type="button"
@@ -76,9 +86,10 @@ export const V2SectionNavLink: React.FC<V2SectionNavLinkProps> = ({
           data-status={item.status ?? "none"}
           onClick={() => onJump(item.key)}
           className={cn(
-            "relative z-10 h-8 shrink-0 gap-1.5 rounded-md px-1.5 text-xs max-sm:min-h-11 max-sm:min-w-11",
+            "relative z-10 shrink-0 rounded-md text-xs max-sm:min-h-11 max-sm:min-w-11",
+            dense ? "h-7 gap-1 px-1" : "h-8 gap-1.5 px-1.5",
             "hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]",
-            showLabel && "pr-2.5",
+            showLabel && (dense ? "pr-2" : "pr-2.5"),
             current ? "font-semibold hover:bg-transparent" : "font-medium",
             error
               ? "text-destructive hover:text-destructive"
@@ -90,6 +101,7 @@ export const V2SectionNavLink: React.FC<V2SectionNavLinkProps> = ({
           <V2SectionNavMarker
             key={item.status ?? "none"}
             index={index}
+            icon={item.icon}
             status={item.status}
             progress={item.progress}
             current={current}
@@ -101,9 +113,12 @@ export const V2SectionNavLink: React.FC<V2SectionNavLinkProps> = ({
               color="inherit"
               aria-hidden="true"
               data-section-nav-label
-              className="whitespace-nowrap"
+              className={cn(
+                "whitespace-nowrap",
+                dense && "max-w-[140px] truncate",
+              )}
             >
-              {item.shortLabel ?? item.label}
+              {displayLabel}
             </V2Text>
           )}
           <V2Text as="span" className="sr-only">

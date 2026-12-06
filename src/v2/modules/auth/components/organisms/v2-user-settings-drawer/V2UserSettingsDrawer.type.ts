@@ -15,10 +15,13 @@ export interface V2UserSettingsDrawerProps {
 export interface GeneralSettingsSectionProps {
   locale: "vi" | "en";
   onChangeLocale: (locale: "vi" | "en") => void;
-  appTheme: AppTheme;
-  onChangeAppTheme: (theme: AppTheme) => void;
   timezone: string;
   onChangeTimezone: (timezone: string) => void;
+}
+
+export interface ThemeSettingsSectionProps {
+  appTheme: AppTheme;
+  onChangeAppTheme: (theme: AppTheme) => void;
 }
 
 export interface TabBarSettingsSectionProps {
@@ -48,9 +51,4 @@ export interface ThemeColorsSettingsSectionProps {
     hex?: string,
   ) => void;
   onResetThemeColors: () => void;
-}
-
-export interface TimezoneSettingsSectionProps {
-  timezone: string;
-  onChangeTimezone: (timezone: string) => void;
 }

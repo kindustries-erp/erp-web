@@ -58,7 +58,6 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "file-attachments",
   "garage-dashboard",
   "garage-cases",
-  "garage-workshop-progress",
   "garage-stock-vouchers",
   "garage-stock-balances",
   "garage-procurement",
@@ -84,11 +83,13 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "admin-dashboard-v2",
   "garage-cases-v2",
   "garage-opex-v2",
-  "garage-debts-v2",
   "garage-cashflow-v2",
   "vehicle-check-settings",
   "garage-customer-profiles",
 ];
+
+/** Tab hợp lệ của Hoạt động garage (v2); tab lạ (kể cả `dashboard` cũ) về `overview`. */
+const GARAGE_CASES_V2_TABS = ["overview", "receptions", "cases", "workshop"];
 
 const LEGACY_SLUGS: Record<string, PageKey> = {
   // Alias tiện ích cho các module V2
@@ -393,7 +394,7 @@ export function pathToPage(
   } else if (slug === "garage-dashboard") {
     tab = "dashboard";
   } else if (slug === "garage-cases-v2" || page === "garage-cases-v2") {
-    tab = tab === "cases" ? "cases" : "overview";
+    tab = GARAGE_CASES_V2_TABS.includes(tab ?? "") ? tab : "overview";
   } else if (slug === "garage-cases" || page === "garage-cases") {
     if (tab === "cases") {
       tab = "cases";

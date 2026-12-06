@@ -10,7 +10,10 @@ const setup = (url: string, defaultTab?: string) => {
 };
 
 describe("useV2ModuleTabState", () => {
-  beforeEach(() => window.history.replaceState(null, "", "/v2/invoices"));
+  beforeEach(() => {
+    window.history.replaceState(null, "", "/v2/invoices");
+    window.sessionStorage.clear();
+  });
 
   it("opens the first tab when the URL has no tab", () => {
     const { result } = setup("/v2/invoices");
@@ -56,5 +59,25 @@ describe("useV2ModuleTabState", () => {
     const { result } = setup("/v2/invoices?tab=in&in.page=3");
     act(() => result.current.setActiveTab("in"));
     expect(window.location.search).toBe("?tab=in&in.page=3");
+  });
+
+  it("giữ phần đã cất khi trang unmount rồi mount lại (rời trang, quay lại)", () => {
+    const first = setup("/v2/invoices?tab=in&in.page=3&in.q=hd");
+    act(() => first.result.current.setActiveTab("out"));
+    first.unmount();
+    // Quay lại trang: URL chỉ còn khóa của tab đang mở (shell khôi phục đúng URL này).
+    const second = setup("/v2/invoices?tab=out");
+    act(() => second.result.current.setActiveTab("in"));
+    expect(window.location.search).toContain("in.page=3");
+    expect(window.location.search).toContain("in.q=hd");
+  });
+
+  it("phần cất của hai đường dẫn khác nhau không lẫn", () => {
+    const first = setup("/v2/invoices?tab=in&in.page=3");
+    act(() => first.result.current.setActiveTab("out"));
+    first.unmount();
+    const other = setup("/v2/other?tab=out");
+    act(() => other.result.current.setActiveTab("in"));
+    expect(window.location.search).toBe("?tab=in");
   });
 });

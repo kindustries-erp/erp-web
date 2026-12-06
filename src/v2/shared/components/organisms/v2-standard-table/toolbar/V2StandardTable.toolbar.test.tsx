@@ -83,7 +83,7 @@ describe("V2StandardTable toolbar", () => {
     }
   });
 
-  it("chip (N) chỉ hiện khi có dòng chọn và ✕ bỏ chọn tất cả", () => {
+  it("chip (N) chỉ hiện khi có dòng chọn, nằm bên trái nút chế độ xem và ✕ bỏ chọn tất cả", () => {
     renderTable(V2StandardTableDesktop, {
       toolbar: makeConfig(),
       enableRowSelection: true,
@@ -93,7 +93,13 @@ describe("V2StandardTable toolbar", () => {
     fireEvent.click(boxes[1]);
     fireEvent.click(boxes[2]);
     expect(screen.getByText("(2)")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Bỏ chọn (2)" }));
+    const selectionChip = screen.getByRole("button", { name: "Bỏ chọn (2)" });
+    const viewModeBtn = screen.getByRole("button", { name: "Chế độ xem" });
+    expect(
+      selectionChip.compareDocumentPosition(viewModeBtn) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    fireEvent.click(selectionChip);
     expect(screen.queryByText("(2)")).toBeNull();
   });
 

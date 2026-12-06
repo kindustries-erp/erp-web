@@ -227,7 +227,7 @@ describe("file-attachments URL", () => {
   });
 });
 
-describe("garage-cases-v2 (hai tab overview | cases)", () => {
+describe("garage-cases-v2 (tab overview | receptions | cases | workshop)", () => {
   it("pageToPath không tab mặc định ?tab=overview", () => {
     expect(pageToPath("garage-cases-v2")).toBe("/garage-cases-v2?tab=overview");
   });
@@ -243,6 +243,23 @@ describe("garage-cases-v2 (hai tab overview | cases)", () => {
     const parsed = pathToPage("/garage-cases-v2", "?tab=cases&open=c1");
     expect(parsed?.page).toBe("garage-cases-v2");
     expect(parsed?.tab).toBe("cases");
+  });
+
+  it("giữ tab=receptions và tab=workshop (không bị ép về overview)", () => {
+    expect(pathToPage("/garage-cases-v2", "?tab=receptions")?.tab).toBe(
+      "receptions",
+    );
+    expect(pathToPage("/garage-cases-v2", "?tab=workshop")?.tab).toBe(
+      "workshop",
+    );
+  });
+});
+
+describe("garage-cashflow-v2 tab", () => {
+  it("tab của chính trang thu chi không bị ép", () => {
+    expect(pathToPage("/garage-cashflow-v2", "?tab=payable")?.tab).toBe(
+      "payable",
+    );
   });
 });
 

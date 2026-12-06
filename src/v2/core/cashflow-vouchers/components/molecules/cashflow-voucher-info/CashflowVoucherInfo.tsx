@@ -11,6 +11,8 @@ export interface CashflowVoucherInfoProps {
   caseCode?: string | null;
   /** Chỗ module gắn cảnh báo nghi nhập sai. */
   warningSlot?: React.ReactNode;
+  /** Nhãn hiển thị của nội dung phiếu (module cấp); không truyền thì hiện đúng chuỗi đã lưu. */
+  formatContent?: (value: string | null | undefined) => string;
 }
 
 const k = (key: string) => `v2.cashflowVouchers.${key}`;
@@ -21,6 +23,7 @@ export const CashflowVoucherInfo: React.FC<CashflowVoucherInfoProps> = ({
   record: r,
   caseCode,
   warningSlot,
+  formatContent,
 }) => {
   const { t } = useV2Translation();
   const rows: [string, React.ReactNode][] = [
@@ -38,7 +41,10 @@ export const CashflowVoucherInfo: React.FC<CashflowVoucherInfoProps> = ({
       </V2Text>,
     ],
     ["paymentMethod", r.paymentMethod],
-    ["paymentContent", r.paymentContent],
+    [
+      "paymentContent",
+      formatContent ? formatContent(r.paymentContent) : r.paymentContent,
+    ],
     ["case", caseCode ?? (r.caseId ? "—" : null)],
     ["licensePlate", r.licensePlate],
     ["partnerName", r.partnerName],

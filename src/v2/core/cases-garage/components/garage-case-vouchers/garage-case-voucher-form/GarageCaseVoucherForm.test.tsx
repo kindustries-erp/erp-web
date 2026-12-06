@@ -22,7 +22,7 @@ describe("GarageCaseVoucherForm", () => {
         onChange={onChange}
       />,
     );
-    expect(screen.getByRole("radio", { name: /Bảo hiểm/ })).toBeInTheDocument();
+    expect(screen.getByText("Bên trả")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("radio", { name: /^Chi/ }));
     const next = onChange.mock.lastCall?.[0];
@@ -39,12 +39,10 @@ describe("GarageCaseVoucherForm", () => {
         onChange={onChange}
       />,
     );
-    expect(
-      screen.queryByRole("radio", { name: /Bảo hiểm/ }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText("Bên trả")).not.toBeInTheDocument();
   });
 
-  it("gõ ghi chú, đổi bên trả sang bảo hiểm thì nội dung đổi theo", () => {
+  it("gõ ghi chú, nội dung hiện nhãn đầy đủ", () => {
     const onChange = vi.fn();
     render(
       <GarageCaseVoucherForm
@@ -60,14 +58,8 @@ describe("GarageCaseVoucherForm", () => {
       ...draft,
       note: "Khách trả đợt 1",
     });
-    expect(screen.getByText("1. KH thanh toán")).toBeInTheDocument();
+    expect(screen.getByText("1. Khách hàng thanh toán")).toBeInTheDocument();
     expect(screen.getByText("Chuyển khoản")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("radio", { name: /Bảo hiểm/ }));
-    expect(onChange).toHaveBeenLastCalledWith({
-      ...draft,
-      payerType: "BH",
-      paymentContent: "3. BH thanh toán",
-    });
   });
 
   it("hiện lỗi theo mã, lỗi API và ghi chú trạng thái", () => {

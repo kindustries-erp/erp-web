@@ -125,6 +125,23 @@ export function switchGarageVoucherPayer(
   };
 }
 
+/**
+ * Chọn nội dung: phiếu thu "3. BH thanh toán" đặt bên trả là Bảo hiểm, "1. KH thanh toán" là Khách hàng.
+ * Chỉ đặt `payerType` trực tiếp (không qua `switchGarageVoucherPayer`) để không đổi lại nội dung.
+ */
+export function switchGarageVoucherContent(
+  draft: GarageCaseVoucherDraft,
+  paymentContent: string,
+): GarageCaseVoucherDraft {
+  const next = { ...draft, paymentContent };
+  if (draft.voucherType !== "RECEIPT") return next;
+  if (paymentContent === "3. BH thanh toán")
+    return { ...next, payerType: "BH" };
+  if (paymentContent === "1. KH thanh toán")
+    return { ...next, payerType: "KH" };
+  return next;
+}
+
 /** Đổi Thu/Chi: số tiền và đối tượng còn là giá trị điền sẵn thì điền lại theo loại mới. */
 export function switchGarageVoucherType(
   draft: GarageCaseVoucherDraft,

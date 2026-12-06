@@ -61,3 +61,28 @@ describe("GarageCashflowCasePicker compact", () => {
     expect(screen.queryByText("SC-001")).toBeNull();
   });
 });
+
+describe("GarageCashflowCasePicker công nợ từng phiếu DV", () => {
+  it("mỗi option hiện dòng phải thu BH, KH và phải trả", async () => {
+    search.mockResolvedValue([
+      {
+        ...found,
+        cost: 3500,
+        payableAmount: 3200,
+        customerReceivable: 1000,
+        insurerReceivable: 4000,
+      },
+    ]);
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <GarageCashflowCasePicker value={null} onChange={vi.fn()} />
+      </QueryClientProvider>,
+    );
+    await userEvent.click(
+      screen.getByRole("combobox", { name: "Phiếu dịch vụ" }),
+    );
+    expect(
+      await screen.findByText(/Phải thu BH .*Phải thu KH .*Phải trả/),
+    ).toBeInTheDocument();
+  });
+});

@@ -7,6 +7,7 @@ import type { GarageVoucherCaseSplitDraft } from "../garageVoucherCaseSplit.rule
 import {
   garageVoucherErrorSections,
   GarageVoucherNavKey,
+  type GarageVoucherPartnerPlacement,
 } from "./GarageCaseVoucherForm.nav";
 
 /** Mã ô còn thiếu, dịch qua `v2.garageCaseVouchers.form.missing.<mã>`. */
@@ -39,6 +40,8 @@ export interface GarageVoucherSectionInput {
     error?: boolean;
   };
   attachmentCount?: number;
+  /** Chỗ đặt ô Đối tượng; `transfer` thì tên đối tượng không tính cho nhóm xe/phiếu DV. */
+  partnerPlacement?: GarageVoucherPartnerPlacement;
 }
 
 const state = (
@@ -75,8 +78,9 @@ export function garageVoucherSectionStates(
   const rowIncomplete = splits.some(
     (s) => !s.caseId || !s.amount || s.amount <= 0,
   );
+  const placement = input.partnerPlacement ?? "partner";
   const partnerHasValue =
-    has(draft.partnerName) ||
+    (placement === "partner" && has(draft.partnerName)) ||
     has(draft.licensePlate) ||
     splits.some((s) => !!s.caseId);
 
@@ -101,7 +105,9 @@ export function garageVoucherSectionStates(
     ),
   };
 
-  const errorKeys = new Set(garageVoucherErrorSections(input.errors));
+  const errorKeys = new Set(
+    garageVoucherErrorSections(input.errors, placement),
+  );
   if (input.splitError) errorKeys.add(GarageVoucherNavKey.PARTNER);
   if (transfer?.error) errorKeys.add(GarageVoucherNavKey.TRANSFER);
   for (const key of errorKeys)

@@ -28,8 +28,13 @@ interface RowProps<T> {
   isMenuOpen: boolean;
   columnsByKey: Map<string, V2Column<T>>;
   rowActions?: (row: T) => V2RowActionGroup[];
+  onRowDoubleClick?: (row: T) => void;
   onRowContextMenu: (event: React.MouseEvent, rowKey: string) => void;
 }
+
+/** Phần tử tương tác trong dòng: double-click trên đó không kích hoạt mở detail của dòng */
+const INTERACTIVE_SELECTOR =
+  "button, a, input, select, textarea, label, [role='button'], [role='checkbox']";
 
 function V2TableRowInner<T>({
   row,
@@ -39,6 +44,7 @@ function V2TableRowInner<T>({
   isMenuOpen,
   columnsByKey,
   rowActions,
+  onRowDoubleClick,
   onRowContextMenu,
 }: RowProps<T>) {
   const groups = React.useMemo(
@@ -46,6 +52,14 @@ function V2TableRowInner<T>({
     [rowActions, row.original],
   );
   const hasActions = hasRowActions(groups);
+
+  const handleDoubleClick = onRowDoubleClick
+    ? (event: React.MouseEvent<HTMLTableRowElement>) => {
+        const target = event.target as HTMLElement;
+        if (target.closest(INTERACTIVE_SELECTOR)) return;
+        onRowDoubleClick(row.original);
+      }
+    : undefined;
 
   return (
     <TableRow
@@ -55,8 +69,10 @@ function V2TableRowInner<T>({
       onContextMenu={
         hasActions ? (event) => onRowContextMenu(event, row.id) : undefined
       }
+      onDoubleClick={handleDoubleClick}
       className={cn(
         "group h-[38px] border-b border-[color:var(--border-light)] hover:bg-surface-hover data-[state=selected]:bg-muted data-[expanded=true]:bg-[color:color-mix(in_srgb,var(--primary)_5%,transparent)] data-[context-menu-active=true]:bg-[color:color-mix(in_srgb,var(--primary)_5%,transparent)]",
+        onRowDoubleClick && "cursor-pointer",
         rowClassName,
       )}
     >
@@ -101,6 +117,7 @@ export interface V2TableBodyRowsProps<T> {
   loadingLabel: string;
   menuRowKey: string | null;
   rowActions?: (row: T) => V2RowActionGroup[];
+  onRowDoubleClick?: (row: T) => void;
   getRowClassName?: (row: T, index: number) => string | undefined;
   onRowContextMenu: (event: React.MouseEvent, rowKey: string) => void;
   expandedKeys?: Set<string>;
@@ -117,6 +134,7 @@ export function V2TableBodyRows<T>({
   loadingLabel,
   menuRowKey,
   rowActions,
+  onRowDoubleClick,
   getRowClassName,
   onRowContextMenu,
   expandedKeys,
@@ -164,6 +182,7 @@ export function V2TableBodyRows<T>({
               isMenuOpen={menuRowKey === row.id}
               columnsByKey={columnsByKey}
               rowActions={rowActions}
+              onRowDoubleClick={onRowDoubleClick}
               onRowContextMenu={onRowContextMenu}
             />
             {isExpanded && renderExpandedRow && (

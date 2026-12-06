@@ -41,6 +41,7 @@ const party = {
   partyType: "CUSTOMER",
 };
 
+const onOpenVoucher = vi.fn();
 const renderDrawer = (direction: "RECEIVABLE" | "PAYABLE" = "RECEIVABLE") =>
   render(
     <QueryClientProvider
@@ -49,6 +50,7 @@ const renderDrawer = (direction: "RECEIVABLE" | "PAYABLE" = "RECEIVABLE") =>
       }
     >
       <DebtGroupDrawer
+        onOpenVoucher={onOpenVoucher}
         group={{
           direction,
           groupBy: "vehicle",
@@ -123,14 +125,60 @@ describe("DebtGroupDrawer", () => {
     expect(related).toHaveTextContent("Nhà cung cấp, hoa hồng (phải trả)");
   });
 
-  it("có quyền: phiếu còn nợ có nút Tạo phiếu thu, mở modal điền sẵn", async () => {
+  it("có quyền: phiếu còn nợ ở tab Phải thu có Tạo phiếu thu, mở drawer phiếu thu chi với phiếu chọn sẵn", async () => {
+    onOpenVoucher.mockClear();
     renderDrawer();
     await screen.findByText("PSC-0001");
     fireEvent.click(
       screen.getAllByRole("button", { name: "Thao tác khác" })[0],
     );
     fireEvent.click(await screen.findByText("Tạo phiếu thu"));
-    expect(await screen.findByText("PSC-0001 · 30A12345")).toBeInTheDocument();
+    expect(onOpenVoucher).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mode: "create",
+        voucherType: "RECEIPT",
+        preset: expect.objectContaining({
+          licensePlate: "30A12345",
+          case: expect.objectContaining({ id: "c1", caseCode: "PSC-0001" }),
+        }),
+      }),
+    );
+  });
+
+  it("tab Phải trả: phiếu còn phải trả có Tạo phiếu chi, mở drawer phiếu chi với phiếu chọn sẵn và số tiền còn phải trả", async () => {
+    onOpenVoucher.mockClear();
+    // Chiều Phải trả có một phiếu còn 4.000.000 đ phải trả (mock mặc định chỉ có phải thu).
+    const base = api.cases.getMockImplementation()!;
+    api.cases.mockImplementation((direction: string, ...rest: unknown[]) =>
+      direction === "PAYABLE"
+        ? base("RECEIVABLE", ...rest).then((res: object) => ({
+            ...res,
+            items: [{ ...caseRow, balanceAmount: 4_000_000 }],
+          }))
+        : base(direction, ...rest),
+    );
+    renderDrawer("PAYABLE");
+    await screen.findByText("PSC-0001");
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Thao tác khác" })[0],
+    );
+    fireEvent.click(await screen.findByText("Tạo phiếu chi"));
+    expect(onOpenVoucher).toHaveBeenCalledTimes(1);
+    expect(onOpenVoucher).toHaveBeenCalledWith({
+      mode: "create",
+      voucherType: "PAYMENT",
+      preset: {
+        licensePlate: "30A12345",
+        case: {
+          id: "c1",
+          caseCode: "PSC-0001",
+          licensePlate: "30A12345",
+          customerName: "Khách mẫu A",
+          receivableBalance: null,
+        },
+        amount: 4_000_000,
+      },
+    });
   });
 
   it("không có quyền tạo phiếu thu chi thì không có nút", async () => {

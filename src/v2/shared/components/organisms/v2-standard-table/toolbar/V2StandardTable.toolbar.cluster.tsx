@@ -69,6 +69,11 @@ export const V2TableToolbarCluster: React.FC<V2TableToolbarClusterProps> = ({
           className="flex-1 min-w-0 sm:w-64 lg:w-72 sm:focus-within:w-80"
         />
       )}
+      <V2TableSelectionChip
+        count={selectedCount}
+        onClear={onClearSelection}
+        renderMenu={menuOf(config.bulkActions, "start")}
+      />
       {viewPresets
         ? (viewPresets.viewModes || viewPresets.filterGroup) && (
             <V2TableViewModes
@@ -85,11 +90,6 @@ export const V2TableToolbarCluster: React.FC<V2TableToolbarClusterProps> = ({
             />
           )}
       {columnToggle && <V2ColumnToggle {...columnToggle} />}
-      <V2TableSelectionChip
-        count={selectedCount}
-        onClear={onClearSelection}
-        renderMenu={menuOf(config.bulkActions, "start")}
-      />
       {activeFilterCount > 0 && onClearAllFilters ? (
         <V2TableFilterChip
           count={activeFilterCount}

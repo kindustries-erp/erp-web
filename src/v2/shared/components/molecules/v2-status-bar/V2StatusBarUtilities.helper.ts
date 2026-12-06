@@ -4,7 +4,7 @@ const DARK_THEMES = new Set<string>([
   AppThemeEnum.CLASSIC_DARK,
   AppThemeEnum.SHELL_DARK,
   AppThemeEnum.MIDNIGHT,
-  AppThemeEnum.GOOGLE_DARK,
+  AppThemeEnum.MODERN_DARK,
 ]);
 
 export function isAppThemeDark(appTheme: AppTheme): boolean {
@@ -22,10 +22,10 @@ export function resolveToggledAppTheme(
   isDark: boolean,
 ): AppTheme {
   if (
-    appTheme === AppThemeEnum.GOOGLE_LIGHT ||
-    appTheme === AppThemeEnum.GOOGLE_DARK
+    appTheme === AppThemeEnum.MODERN_LIGHT ||
+    appTheme === AppThemeEnum.MODERN_DARK
   ) {
-    return isDark ? AppThemeEnum.GOOGLE_LIGHT : AppThemeEnum.GOOGLE_DARK;
+    return isDark ? AppThemeEnum.MODERN_LIGHT : AppThemeEnum.MODERN_DARK;
   }
   if (
     appTheme === AppThemeEnum.SHELL_LIGHT ||

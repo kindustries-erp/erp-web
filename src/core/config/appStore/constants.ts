@@ -1,5 +1,11 @@
 import { PageKey, TabInfo, SectionRoot } from "@/shared/types";
 
+/** Trang đã gỡ khỏi shell (gộp vào trang khác hoặc xóa); tab cũ còn trong localStorage sẽ bị bỏ khi khôi phục. */
+export const RETIRED_PAGE_KEYS: ReadonlySet<string> = new Set([
+  "garage-debts-v2",
+  "garage-workshop-progress",
+]);
+
 export const STATIC_TABS: Partial<Record<PageKey, TabInfo>> = {};
 
 export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
@@ -216,10 +222,6 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "breadcrumb.garageCases",
     group: "garage",
   },
-  "garage-workshop-progress": {
-    labelKey: "breadcrumb.garageWorkshopProgress",
-    group: "garage",
-  },
   "garage-opex": {
     labelKey: "breadcrumb.garageOpex",
     group: "garage",
@@ -241,10 +243,6 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     group: "garage",
   },
   "garage-debts": {
-    labelKey: "breadcrumb.garageDebts",
-    group: "garage",
-  },
-  "garage-debts-v2": {
     labelKey: "breadcrumb.garageDebts",
     group: "garage",
   },
@@ -410,17 +408,12 @@ export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
   "garage-dashboard": [["breadcrumb.garage"], ["breadcrumb.garageDashboard"]],
   "garage-cases": [["breadcrumb.garage"], ["breadcrumb.garageCases"]],
   "garage-cases-v2": [["breadcrumb.garage"], ["breadcrumb.garageCases"]],
-  "garage-workshop-progress": [
-    ["breadcrumb.garage"],
-    ["breadcrumb.garageWorkshopProgress"],
-  ],
   "garage-opex": [["breadcrumb.garage"], ["breadcrumb.garageOpex"]],
   "garage-opex-v2": [["breadcrumb.garage"], ["breadcrumb.garageOpex"]],
   "garage-cashflow": [["breadcrumb.garage"], ["breadcrumb.garageCashflow"]],
   "garage-customers": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],
   "garage-partners": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],
   "garage-debts": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],
-  "garage-debts-v2": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],
   "garage-customer-profiles": [
     ["breadcrumb.garage"],
     ["breadcrumb.garageCustomerProfiles"],

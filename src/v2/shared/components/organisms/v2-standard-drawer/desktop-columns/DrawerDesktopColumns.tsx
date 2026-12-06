@@ -53,7 +53,7 @@ export const DrawerDesktopColumns: React.FC<DrawerDesktopColumnsProps> = ({
         <div
           key={h.activeTabKey || "tab-content"}
           className={cn(
-            "w-full animate-in fade-in-50 duration-200",
+            "w-full min-w-0 animate-in fade-in-50 duration-200",
             props.fillHeight && "flex-1 min-h-0 flex flex-col",
           )}
         >

@@ -117,8 +117,8 @@ export const TabBarPillItem: React.FC<TabBarPillItemProps> = ({
   const getContainerCls = () => {
     if (isHeader) {
       return isActive
-        ? "relative z-10 h-auto px-3 py-1.5 rounded-lg text-xs font-semibold text-white dark:text-teal-300 bg-transparent hover:bg-transparent hover:text-white dark:hover:text-teal-200 transition-colors duration-150"
-        : "relative z-10 h-auto px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground dark:text-slate-400 hover:text-foreground dark:hover:text-slate-200 hover:bg-muted/60 dark:hover:bg-white/[0.04] transition-colors duration-150";
+        ? "relative z-10 h-7 px-3 py-0 rounded-lg text-xs font-semibold text-white dark:text-teal-300 bg-transparent hover:bg-transparent hover:text-white dark:hover:text-teal-200 transition-colors duration-150"
+        : "relative z-10 h-7 px-3 py-0 rounded-lg text-xs font-medium text-muted-foreground dark:text-slate-400 hover:text-foreground dark:hover:text-slate-200 hover:bg-muted/60 dark:hover:bg-white/[0.04] transition-colors duration-150";
     }
     if (isBtnGroup) {
       return isActive
