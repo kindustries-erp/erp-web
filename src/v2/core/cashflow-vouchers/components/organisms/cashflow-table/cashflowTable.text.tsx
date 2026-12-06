@@ -1,4 +1,3 @@
-import { garageVoucherContentLabel } from "@/v2/core/cases-garage";
 import { V2TableText, V2Text, type V2Column } from "@/v2/shared/components";
 import { headerFilter } from "@/v2/shared/components/organisms/v2-standard-table/utils/v2HeaderFilterBuilder";
 import type { CashflowVoucherRecord } from "../../../domain/types/cashflowVoucher.types";
@@ -28,23 +27,33 @@ const textColumn = (
   cell: (row) => <V2TableText text={row[key] ?? ""} tooltip />,
 });
 
-/** Cột nội dung hiện nhãn đầy đủ; lọc và sắp xếp vẫn theo chuỗi đã lưu. */
-const contentColumn = (t: Translate): V2Column<CashflowVoucherRecord> => ({
-  ...textColumn(t, "paymentContent", 200),
-  cell: (row) => (
-    <V2TableText
-      text={garageVoucherContentLabel(t, row.paymentContent)}
-      tooltip
-    />
-  ),
-});
+/** Hàm đổi nội dung đã lưu thành nhãn hiển thị (module cấp). */
+export type CashflowContentFormatter = (
+  value: string | null | undefined,
+) => string;
+
+/** Cột nội dung hiện nhãn do module cấp; lọc và sắp xếp vẫn theo chuỗi đã lưu. */
+const contentColumn = (
+  t: Translate,
+  formatContent?: CashflowContentFormatter,
+): V2Column<CashflowVoucherRecord> => {
+  const base = textColumn(t, "paymentContent", 200);
+  if (!formatContent) return base;
+  return {
+    ...base,
+    cell: (row) => (
+      <V2TableText text={formatContent(row.paymentContent)} tooltip />
+    ),
+  };
+};
 
 /** Cột chữ: hình thức, nội dung, biển số, đối tượng, bên trả, ghi chú, nguồn. */
 export const buildCashflowTextColumns = (
   t: Translate,
+  formatContent?: CashflowContentFormatter,
 ): V2Column<CashflowVoucherRecord>[] => [
   textColumn(t, "paymentMethod", 120),
-  contentColumn(t),
+  contentColumn(t, formatContent),
   textColumn(t, "licensePlate", 110, "meta"),
   textColumn(t, "partnerName", 180),
   textColumn(t, "payerType", 110),

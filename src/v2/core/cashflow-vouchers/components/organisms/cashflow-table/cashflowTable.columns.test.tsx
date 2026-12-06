@@ -103,4 +103,18 @@ describe("buildCashflowColumns", () => {
     expect(screen.getByText(/ngày/)).toBeInTheDocument();
     expect(cellOf("overdueBucket")).toBeNull();
   });
+
+  it("cột nội dung: mặc định in chuỗi đã lưu, có formatContent thì in nhãn do module cấp", () => {
+    const record = { ...row, paymentContent: "1. KH thanh toán" };
+    const plain = cellOf("paymentContent", record);
+    const { unmount } = render(<>{plain}</>);
+    expect(screen.getByText("1. KH thanh toán")).toBeInTheDocument();
+    unmount();
+    const col = buildCashflowColumns(t, {
+      openDetail: vi.fn(),
+      formatContent: (v) => (v ? `Nhãn: ${v}` : ""),
+    }).find((c) => c.key === "paymentContent");
+    render(<>{col?.cell?.(record, 0)}</>);
+    expect(screen.getByText("Nhãn: 1. KH thanh toán")).toBeInTheDocument();
+  });
 });

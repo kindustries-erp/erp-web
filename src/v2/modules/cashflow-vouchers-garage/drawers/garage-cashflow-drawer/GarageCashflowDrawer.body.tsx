@@ -14,6 +14,7 @@ import {
 } from "@/v2/shared/components/molecules";
 import { V2AttachmentsPanel } from "@/v2/shared/components";
 import { GARAGE_CASHFLOW_MAX_FILES, garageCashflowFilesApi } from "../../api";
+import { useGarageCashflowContentFormatter } from "../../components/garage-cashflow-content";
 import { GarageCashflowPaymentQr } from "../../components/garage-cashflow-payment-qr";
 import { GarageCashflowDrawerEditBody } from "./GarageCashflowDrawer.edit";
 import type { GarageCashflowDrawerController } from "./GarageCashflowDrawer.hook";
@@ -33,6 +34,7 @@ export function GarageCashflowDrawerBody({
   inlineNav?: boolean;
 }) {
   const { mode, record, t } = ctl;
+  const formatContent = useGarageCashflowContentFormatter();
   if (mode !== Mode.VIEW)
     return <GarageCashflowDrawerEditBody ctl={ctl} inlineNav={inlineNav} />;
   if (!record) return null;
@@ -60,6 +62,7 @@ export function GarageCashflowDrawerBody({
         <CashflowVoucherInfo
           record={record}
           caseCode={ctl.caseCode}
+          formatContent={formatContent}
           warningSlot={
             <GarageCaseVoucherWarningBadge codes={record.warnings} />
           }

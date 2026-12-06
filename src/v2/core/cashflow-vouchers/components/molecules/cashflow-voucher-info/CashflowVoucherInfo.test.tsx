@@ -39,4 +39,16 @@ describe("CashflowVoucherInfo", () => {
     expect(screen.getByTestId("warn")).toBeInTheDocument();
     expect(screen.getByText("Bên trả").nextSibling).toHaveTextContent("—");
   });
+
+  it("nội dung: mặc định in chuỗi đã lưu, có formatContent thì in nhãn module cấp", () => {
+    const { rerender } = render(<CashflowVoucherInfo record={record} />);
+    expect(screen.getByText("Chi mua phụ tùng")).toBeInTheDocument();
+    rerender(
+      <CashflowVoucherInfo
+        record={record}
+        formatContent={(v) => `Nhãn: ${v}`}
+      />,
+    );
+    expect(screen.getByText("Nhãn: Chi mua phụ tùng")).toBeInTheDocument();
+  });
 });

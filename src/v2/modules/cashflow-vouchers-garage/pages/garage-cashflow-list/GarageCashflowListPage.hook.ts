@@ -11,6 +11,7 @@ import {
   GarageCashflowDrawerMode,
   type GarageCashflowDrawerState,
 } from "../../drawers/garage-cashflow-drawer";
+import { useGarageCashflowContentFormatter } from "../../components/garage-cashflow-content";
 import { useGarageCashflowPrint } from "../../components/garage-cashflow-print";
 import { GarageCashflowTab } from "./garageCashflowList.config";
 import { buildGarageCashflowRowActions } from "./GarageCashflowListPage.actions";
@@ -57,9 +58,10 @@ export function useGarageCashflowListPage() {
       setDrawer({ mode: GarageCashflowDrawerMode.VIEW, recordId: id }),
     [],
   );
+  const formatContent = useGarageCashflowContentFormatter();
   const columns = React.useMemo(
-    () => buildCashflowColumns(t, { openDetail }),
-    [openDetail, t],
+    () => buildCashflowColumns(t, { openDetail, formatContent }),
+    [formatContent, openDetail, t],
   );
 
   const { approve, markPaid, askCancel } = commands;

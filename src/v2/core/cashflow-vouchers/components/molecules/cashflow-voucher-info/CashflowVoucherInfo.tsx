@@ -1,5 +1,4 @@
 import * as React from "react";
-import { garageVoucherContentLabel } from "@/v2/core/cases-garage";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
@@ -12,6 +11,8 @@ export interface CashflowVoucherInfoProps {
   caseCode?: string | null;
   /** Chỗ module gắn cảnh báo nghi nhập sai. */
   warningSlot?: React.ReactNode;
+  /** Nhãn hiển thị của nội dung phiếu (module cấp); không truyền thì hiện đúng chuỗi đã lưu. */
+  formatContent?: (value: string | null | undefined) => string;
 }
 
 const k = (key: string) => `v2.cashflowVouchers.${key}`;
@@ -22,6 +23,7 @@ export const CashflowVoucherInfo: React.FC<CashflowVoucherInfoProps> = ({
   record: r,
   caseCode,
   warningSlot,
+  formatContent,
 }) => {
   const { t } = useV2Translation();
   const rows: [string, React.ReactNode][] = [
@@ -39,7 +41,10 @@ export const CashflowVoucherInfo: React.FC<CashflowVoucherInfoProps> = ({
       </V2Text>,
     ],
     ["paymentMethod", r.paymentMethod],
-    ["paymentContent", garageVoucherContentLabel(t, r.paymentContent)],
+    [
+      "paymentContent",
+      formatContent ? formatContent(r.paymentContent) : r.paymentContent,
+    ],
     ["case", caseCode ?? (r.caseId ? "—" : null)],
     ["licensePlate", r.licensePlate],
     ["partnerName", r.partnerName],
