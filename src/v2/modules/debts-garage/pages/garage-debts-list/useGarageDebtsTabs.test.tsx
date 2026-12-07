@@ -72,4 +72,20 @@ describe("useGarageDebtsTabs", () => {
     expect(hook("vouchers").actions).toBeNull();
     expect(hook("overview").actions).toBeNull();
   });
+
+  it("tab Phải thu có toolbar.viewModes cho Xem theo (vehicle/customer/party)", () => {
+    const { result } = renderHook(
+      () =>
+        useGarageDebtsTabs({ activeKey: "receivable", onOpenVoucher: vi.fn() }),
+      { wrapper },
+    );
+    const receivable = result.current.tabs.find((t) => t.key === "receivable");
+    expect(receivable?.kind).toBe("list");
+    if (receivable?.kind === "list") {
+      expect(
+        receivable.table.toolbar?.viewModes?.items.map((i) => i.key),
+      ).toEqual(["vehicle", "customer", "party"]);
+      expect(receivable.table.toolbar?.viewModes?.activeKey).toBe("vehicle");
+    }
+  });
 });

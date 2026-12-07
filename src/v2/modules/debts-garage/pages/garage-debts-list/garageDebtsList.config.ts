@@ -1,12 +1,18 @@
 import type { DebtDirection } from "@/v2/core/debts";
 
 /** Key `debts-overview` (không phải `overview`) để không trùng tab Tổng quan của trang gộp. */
+export enum GarageDebtsTab {
+  OVERVIEW = "debts-overview",
+  RECEIVABLE = "receivable",
+  PAYABLE = "payable",
+}
+
 export const GARAGE_DEBTS_TABS = [
-  "debts-overview",
-  "receivable",
-  "payable",
+  GarageDebtsTab.OVERVIEW,
+  GarageDebtsTab.RECEIVABLE,
+  GarageDebtsTab.PAYABLE,
 ] as const;
-export type GarageDebtsTabKey = (typeof GARAGE_DEBTS_TABS)[number];
+export type GarageDebtsTabKey = `${GarageDebtsTab}`;
 
 /** Tab bảng và chiều nợ tương ứng. */
 export const GARAGE_DEBTS_TAB_DIRECTION: Record<

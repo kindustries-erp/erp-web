@@ -5,9 +5,10 @@ import { DebtExportDrawer } from "../../drawers/debt-export-drawer";
 import { DEBT_EXPORT_KIND_BY_TAB } from "../../drawers/debt-export-drawer/DebtExportDrawer.helper";
 import { DebtGroupDrawer } from "../../drawers/debt-group-drawer";
 import { DebtHorizonDrawer } from "../../drawers/debt-horizon-drawer";
+import { GarageDebtsTab } from "./garageDebtsList.config";
 import type { GarageDebtsListState } from "./GarageDebtsListPage.hook";
 
-/** Nút "Xem theo" và "Xuất Excel" của các tab công nợ (chỉ hiện khi tab công nợ đang mở). */
+/** Nút "Xem theo" (chỉ ở tab Tổng quan công nợ) và "Xuất Excel" của các tab công nợ. */
 export function GarageDebtsHeaderActions({
   state,
 }: {
@@ -16,7 +17,9 @@ export function GarageDebtsHeaderActions({
   const { t } = state;
   return (
     <>
-      <DebtGroupBySelect value={state.groupBy} onChange={state.setGroupBy} />
+      {state.activeTab === GarageDebtsTab.OVERVIEW && (
+        <DebtGroupBySelect value={state.groupBy} onChange={state.setGroupBy} />
+      )}
       <V2Button
         variant="outline"
         data-testid="debts-garage-export"

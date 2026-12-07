@@ -117,6 +117,7 @@ export function useV2ViewPresets({
     setCustomFilters,
     viewModes: viewModes
       ? {
+          title: viewModes.title,
           items,
           activeKey,
           onSelect: selectView,

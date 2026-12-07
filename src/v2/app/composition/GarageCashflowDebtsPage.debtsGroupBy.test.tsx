@@ -57,6 +57,15 @@ const pick = (label: string) => {
   fireEvent.click(options[options.length - 1]);
 };
 
+const pickFromPopover = (label: string) => {
+  const toggle = screen.getAllByRole("button", {
+    name: new RegExp("^\\s*Xem theo"),
+    hidden: true,
+  })[0];
+  fireEvent.click(toggle);
+  fireEvent.click(screen.getByRole("option", { name: new RegExp(label) }));
+};
+
 const metric = (v: number) => ({ total: v, pageSubtotal: v, cumulative: v });
 
 describe("Công nợ trong Thu chi và Công nợ — Xem theo", () => {
@@ -102,13 +111,14 @@ describe("Công nợ trong Thu chi và Công nợ — Xem theo", () => {
     expect(window.location.search).toContain("groupBy=customer");
   });
 
-  it("chọn Đối tượng ở tab Phải thu: bảng tải lại từ trang 1 theo party", async () => {
+  it("chọn Đối tượng ở tab Phải thu qua popover: bảng tải lại từ trang 1 theo party", async () => {
     renderPage();
     fireEvent.click(
       screen.getByRole("tab", { name: new RegExp("^\\s*Phải thu") }),
     );
     expect((await screen.findAllByText("30A12345")).length).toBeGreaterThan(0);
-    pick("Đối tượng");
+    expect(screen.queryByTestId("debt-group-by-select")).toBeNull();
+    pickFromPopover("Đối tượng");
     await waitFor(() =>
       expect(api.list).toHaveBeenLastCalledWith(
         "RECEIVABLE",
@@ -125,7 +135,7 @@ describe("Công nợ trong Thu chi và Công nợ — Xem theo", () => {
     );
     fireEvent.click((await screen.findAllByText("30A12345"))[0]);
     expect(await screen.findByTestId("debt-group-drawer")).toBeInTheDocument();
-    pick("Khách hàng");
+    pickFromPopover("Khách hàng");
     await waitFor(() =>
       expect(screen.queryByTestId("debt-group-drawer")).toBeNull(),
     );

@@ -1,6 +1,8 @@
 import {
+  DEBT_GROUP_BY,
   buildDebtScopeFilterGroup,
   debtGroupDisplayLabel,
+  type DebtGroupBy,
   type DebtGroupRow,
 } from "@/v2/core/debts";
 import type { V2ModuleTab } from "@/v2/shared/components";
@@ -47,7 +49,21 @@ export function buildGarageDebtsTabs(
         preferencesStorage: v2ColumnPreferencesStorage,
         viewPresetStorage: v2ViewPresetStorage,
         emptyLabel: t("v2.debts.empty"),
-        toolbar: { search: {}, filterPanel: {}, filterGroup: scopeGroup },
+        toolbar: {
+          search: {},
+          filterPanel: {},
+          filterGroup: scopeGroup,
+          viewModes: {
+            title: t("v2.debts.groupBy.label"),
+            items: DEBT_GROUP_BY.map((itemKey) => ({
+              key: itemKey,
+              label: t(`v2.debts.groupBy.${itemKey}`),
+            })),
+            activeKey: groupBy,
+            onSelect: (nextKey: string) =>
+              state.setGroupBy(nextKey as DebtGroupBy),
+          },
+        },
         enableRowSelection: true,
         selectedKeys: state.selection.keysOf(direction),
         onSelectionChange: (keys: string[]) =>

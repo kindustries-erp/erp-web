@@ -72,6 +72,7 @@ export const V2TableViewModes: React.FC<V2TableViewModesProps> = ({
   return (
     <>
       <V2ViewModeCombobox
+        viewModesTitle={viewModes?.title}
         items={viewModes?.items}
         activeKey={viewModes?.activeKey}
         onSelect={viewModes?.onSelect}
