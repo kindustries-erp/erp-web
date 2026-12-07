@@ -82,13 +82,27 @@ for (const { code, g, pageNo } of cases) {
     const tab = page.getByText("Chứng từ liên kết", { exact: false }).first();
     await tab.waitFor({ timeout: 20000 });
     await tab.click();
-    await page.locator(".react-flow__node").first().waitFor({ timeout: 20000 });
+    await page.locator(".react-flow__node-traceabilityNode").first().waitFor({ timeout: 20000 });
     await page.waitForTimeout(1500);
-    const nodes = await page.locator(".react-flow__node").count();
+    // Mở mọi nhánh con đang thu gọn mặc định để đối chiếu đủ số node backend
+    while ((await page.locator('[title="Mở nhánh liên kết"]').count()) > 0) {
+      await page.locator('[title="Mở nhánh liên kết"]').first().click();
+      await page.waitForTimeout(400);
+    }
+    const nodes = await page.locator(".react-flow__node-traceabilityNode").count();
     const edges = await page.locator(".react-flow__edge").count();
     await page.screenshot({ path: `${SHOTS}garage-trace-${code}.png` }).catch(() => {});
     check(`${tag} canvas: số node = backend`, nodes === g.nodes.length, `${nodes}/${g.nodes.length}`);
     check(`${tag} canvas: số cạnh = backend (không nhân đôi)`, edges === g.edges.length, `${edges}/${g.edges.length}`);
+    const hasFooter = (await page.locator('[data-testid="v2-trace-node-footer"]').count()) === nodes;
+    check(`${tag} node: có đủ Header/Body/Footer & nút Expand`, hasFooter);
+    const expandBtn = page.locator('[data-testid="v2-trace-node-expand-btn"]').first();
+    await expandBtn.click();
+    await page.waitForTimeout(300);
+    check(`${tag} node: bấm Footer Expand hiện chi tiết`, (await page.locator('[data-testid="v2-trace-node-details"]').count()) > 0);
+    await expandBtn.click();
+    await page.waitForTimeout(300);
+    check(`${tag} node: bấm Footer Collapse ẩn chi tiết`, (await page.locator('[data-testid="v2-trace-node-details"]').count()) === 0);
     // Chế độ sửa (không lưu: gỡ/ghép chỉ đổi trạng thái trên màn hình, rồi đóng drawer)
     if (!process.env.E2E_SKIP_EDIT) {
       await page.getByRole("button", { name: "Chỉnh sửa", exact: true }).first().click();
@@ -99,11 +113,11 @@ for (const { code, g, pageNo } of cases) {
       const unlinkCount = await unlink.count();
       check(`${tag} sửa: node có nút gỡ liên kết`, unlinkCount > 0, `${unlinkCount} nút`);
       if (unlinkCount > 0) {
-        await page.locator(".react-flow__node", { hasText: "HÓA ĐƠN VAT" }).locator('[title="Gỡ liên kết chứng từ này"]').first().click();
+        await page.locator(".react-flow__node-traceabilityNode", { hasText: "HÓA ĐƠN VAT" }).locator('[title="Gỡ liên kết chứng từ này"]').first().click();
         await page.waitForTimeout(600);
         await page.getByRole("button", { name: "Gỡ liên kết", exact: true }).click();
         await page.waitForTimeout(1200);
-        const after = await page.locator(".react-flow__node").count();
+        const after = await page.locator(".react-flow__node-traceabilityNode").count();
         check(`${tag} sửa: gỡ node thì canvas giảm node`, after < nodes, `${nodes} → ${after}`);
         await page.screenshot({ path: `${SHOTS}garage-trace-${code}-edit.png` }).catch(() => {});
       }

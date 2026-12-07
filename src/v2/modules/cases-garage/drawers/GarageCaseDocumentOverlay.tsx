@@ -16,7 +16,7 @@ export interface GarageCaseDocumentOverlayProps {
   SourceDocumentViewer?: React.ComponentType<GarageSourceDocumentViewerProps>;
 }
 
-/** Hộp tóm tắt chứng từ, và drawer chứng từ gốc khi người dùng bấm mở. */
+/** Mở thẳng drawer chứng từ gốc khi có SourceDocumentViewer + bản gốc; fallback hộp tóm tắt khi chỉ xem. */
 export function GarageCaseDocumentOverlay({
   document,
   onClose,
@@ -24,6 +24,14 @@ export function GarageCaseDocumentOverlay({
 }: GarageCaseDocumentOverlayProps) {
   const [source, setSource] = useState<GarageSourceDocument | null>(null);
   const resolved = document ? resolveGarageSourceDocument(document) : null;
+  const directSource = SourceDocumentViewer && resolved ? resolved : null;
+  const activeSource = directSource ?? source;
+
+  const handleCloseSource = () => {
+    setSource(null);
+    if (directSource) onClose();
+  };
+
   const openSource =
     SourceDocumentViewer && resolved
       ? () => {
@@ -34,16 +42,18 @@ export function GarageCaseDocumentOverlay({
 
   return (
     <>
-      <GarageCaseDocumentSummary
-        document={document}
-        onClose={onClose}
-        onOpenSource={openSource}
-      />
-      {SourceDocumentViewer && source && (
+      {!directSource && (
+        <GarageCaseDocumentSummary
+          document={document}
+          onClose={onClose}
+          onOpenSource={openSource}
+        />
+      )}
+      {SourceDocumentViewer && activeSource && (
         <SourceDocumentViewer
-          key={`${source.kind}:${source.id}`}
-          document={source}
-          onClose={() => setSource(null)}
+          key={`${activeSource.kind}:${activeSource.id}`}
+          document={activeSource}
+          onClose={handleCloseSource}
         />
       )}
     </>

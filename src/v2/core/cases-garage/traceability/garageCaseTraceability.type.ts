@@ -32,6 +32,10 @@ export interface GarageCaseSettlement {
   bankTransactionId?: string | null;
   referenceNumber?: string | null;
   reference_number?: string | null;
+  receiptNumber?: string | null;
+  receipt_number?: string | null;
+  voucherCode?: string | null;
+  voucher_code?: string | null;
   bankName?: string | null;
   trans_date?: string | null;
   transDate?: string | null;

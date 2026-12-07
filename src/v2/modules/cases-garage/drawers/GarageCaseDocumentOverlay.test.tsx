@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import {
   GarageCaseDocumentKind,
   type GarageSourceDocumentViewerProps,
@@ -19,29 +19,24 @@ const invoiceRef = {
 };
 
 describe("GarageCaseDocumentOverlay", () => {
-  it("mở chứng từ gốc: đóng tóm tắt, hiện drawer gốc theo loại", () => {
+  it("mở thẳng drawer chứng từ gốc theo loại, bỏ qua modal tóm tắt khi có SourceDocumentViewer", () => {
     const onClose = vi.fn();
-    const { rerender } = render(
+    render(
       <GarageCaseDocumentOverlay
         document={invoiceRef}
         onClose={onClose}
         SourceDocumentViewer={Viewer}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Mở chứng từ gốc" }));
-    expect(onClose).toHaveBeenCalled();
-    rerender(
-      <GarageCaseDocumentOverlay
-        document={null}
-        onClose={onClose}
-        SourceDocumentViewer={Viewer}
-      />,
-    );
+    expect(
+      screen.queryByTestId("garage-case-document-summary"),
+    ).not.toBeInTheDocument();
     expect(screen.getByTestId("source")).toHaveTextContent("INVOICE:inv-1");
     Viewer.mock.lastCall?.[0].onClose();
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("không có bản gốc hoặc không có drawer gốc thì chỉ có tóm tắt", () => {
+  it("không có bản gốc hoặc không có drawer gốc thì fallback hộp tóm tắt", () => {
     const { rerender } = render(
       <GarageCaseDocumentOverlay
         document={{
@@ -53,13 +48,16 @@ describe("GarageCaseDocumentOverlay", () => {
       />,
     );
     expect(
+      screen.getByTestId("garage-case-document-summary"),
+    ).toBeInTheDocument();
+    expect(
       screen.queryByRole("button", { name: "Mở chứng từ gốc" }),
     ).not.toBeInTheDocument();
     rerender(
       <GarageCaseDocumentOverlay document={invoiceRef} onClose={vi.fn()} />,
     );
     expect(
-      screen.queryByRole("button", { name: "Mở chứng từ gốc" }),
-    ).not.toBeInTheDocument();
+      screen.getByTestId("garage-case-document-summary"),
+    ).toBeInTheDocument();
   });
 });

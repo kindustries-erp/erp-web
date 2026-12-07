@@ -63,8 +63,12 @@ try {
       await page.waitForTimeout(400);
       continue;
     }
+    while ((await page.locator('[title="Mở nhánh liên kết"]').count()) > 0) {
+      await page.locator('[title="Mở nhánh liên kết"]').first().click();
+      await page.waitForTimeout(400);
+    }
     const tag = `[hóa đơn dòng ${i + 1}]`;
-    const nodes = await page.locator(".react-flow__node").count();
+    const nodes = await page.locator(".react-flow__node-traceabilityNode").count();
     const edges = await page.locator(".react-flow__edge").count();
     check(`${tag} canvas: số node = backend`, nodes === g.nodes.length, `${nodes}/${g.nodes.length}`);
     check(`${tag} canvas: số cạnh = backend`, edges === g.edges.length, `${edges}/${g.edges.length}`);

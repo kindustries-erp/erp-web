@@ -205,4 +205,45 @@ describe("computeAlignedStagePositions", () => {
     expect(posP3.y).toBe(360);
     expect(posP4.y).toBe(540);
   });
+
+  it("pushes lower nodes down when an expanded node exceeds default row gap", () => {
+    const stages: StageNodeGroup[] = [
+      { stageKey: "ORDER_STOCK", nodes: [makeNode("A")] },
+      { stageKey: "INVOICE", nodes: [makeNode("X"), makeNode("Y")] },
+    ];
+    const edges: TraceabilityEdge[] = [
+      {
+        id: "e1",
+        source: "A",
+        target: "X",
+        relationType: "NET_OFF",
+        isTransitive: false,
+      },
+      {
+        id: "e2",
+        source: "A",
+        target: "Y",
+        relationType: "NET_OFF",
+        isTransitive: false,
+      },
+    ];
+    const nodeHeights = new Map([
+      ["A", 178],
+      ["X", 320],
+      ["Y", 178],
+    ]);
+
+    const result = computeAlignedStagePositions(
+      stages,
+      edges,
+      "horizontal",
+      nodeHeights,
+    );
+    const posX = result.nodePositions.get("X")!;
+    const posY = result.nodePositions.get("Y")!;
+
+    expect(posY.y - posX.y).toBeGreaterThanOrEqual(
+      320 + HORIZONTAL_METRICS.nodeGapY,
+    );
+  });
 });

@@ -3,6 +3,7 @@ import "@xyflow/react/dist/style.css";
 import {
   Background,
   BackgroundVariant,
+  ConnectionMode,
   ControlButton,
   Controls,
   ReactFlow,
@@ -17,6 +18,7 @@ import type {
 import type { TraceabilityCanvasActions } from "../../types/traceability.flow.type";
 import { V2TraceNode } from "../trace-node";
 import { V2TraceStageGroup } from "../trace-stage-group";
+import { V2TraceBranchGroup } from "../trace-branch-group";
 import { V2TraceEdge } from "../trace-edge";
 import { V2TraceCanvasLegend } from "./V2TraceCanvasLegend";
 import { useTraceabilityCanvas } from "./V2TraceabilityCanvas.hook";
@@ -24,6 +26,7 @@ import { useTraceabilityCanvas } from "./V2TraceabilityCanvas.hook";
 const NODE_TYPES = {
   traceabilityNode: V2TraceNode,
   stageGroupNode: V2TraceStageGroup,
+  branchGroupNode: V2TraceBranchGroup,
 };
 
 /** Nút điều khiển của React Flow theo token V2 (thay màu trắng mặc định của thư viện) */
@@ -102,6 +105,7 @@ function CanvasInner({
         style={CONTROLS_THEME}
         nodeTypes={NODE_TYPES}
         edgeTypes={EDGE_TYPES}
+        connectionMode={ConnectionMode.Loose}
         edgesReconnectable
         reconnectRadius={30}
         edgesFocusable
