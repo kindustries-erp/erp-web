@@ -97,5 +97,5 @@ Lỗi luôn đè các trạng thái khác. Phiếu thu mới có sẵn nội dun
 - Gỡ phụ thuộc core: `core/cashflow-vouchers` không import `core/cases-garage`. `CashflowVoucherInfo` và `buildCashflowColumns` nhận prop `formatContent` (mặc định in chuỗi đã lưu). Module garage truyền nhãn đầy đủ qua hook `useGarageCashflowContentFormatter` (`components/garage-cashflow-content/`), dùng chung cho bảng, drawer xem và in phiếu. Lọc/sắp xếp bảng vẫn theo chuỗi đã lưu.
 
 ## Drawer theo URL
-- Phiếu đang xem nằm trên `?open=<id>` (`useGarageCashflowDrawerState`): mở bằng push, đóng bằng replace.
+- Phiếu đang xem nằm trên `?open=<số phiếu>` (`useGarageCashflowDrawerState` + `shared/hooks/useV2RecordRef`; nơi mở vẫn truyền id, link id cũ tự đổi sang số): mở bằng push, đóng bằng replace.
 - Tạo và sửa giữ trong state, ưu tiên hơn URL, nên Back không làm mất form đang nhập.

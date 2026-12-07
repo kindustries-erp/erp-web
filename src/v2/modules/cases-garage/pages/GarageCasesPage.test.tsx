@@ -18,6 +18,7 @@ vi.mock("../api/casesApi", () => ({
     configOptions: vi.fn(),
     columnOptions: vi.fn(),
     updateConfig: vi.fn(),
+    detail: vi.fn().mockResolvedValue(null),
   },
 }));
 const permission = vi.hoisted(() => ({
@@ -178,9 +179,11 @@ describe("trang phiếu dịch vụ garage V2", () => {
   });
 
   it("?open= mở drawer, đóng thì bỏ tham số", () => {
-    renderAt("/garage-cases-v2?tab=overview&open=case-9&openMode=edit");
+    renderAt(
+      "/garage-cases-v2?tab=overview&open=13761f5c-c721-47c7-8194-dc8f782a80b4&openMode=edit",
+    );
     const drawer = screen.getByTestId("case-drawer") as HTMLButtonElement;
-    expect(drawer.value).toBe("case-9");
+    expect(drawer.value).toBe("13761f5c-c721-47c7-8194-dc8f782a80b4");
     fireEvent.click(drawer);
     expect(screen.queryByTestId("case-drawer")).toBeNull();
     expect(window.location.search).toBe("?tab=overview");

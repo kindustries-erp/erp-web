@@ -339,3 +339,6 @@ Cùng cơ chế với "Xuất Excel hóa đơn": tạo job nền → tiến đ�
 - Đầu phiếu có ô SĐT khách (`GarageCaseEntryPhoneInput`, dùng `CustomerPhoneInput` của core `garage-customers`): chọn hoặc tra ra khách thì điền mã, tên và `customerId`. Phiếu đồng bộ KGara không bắt buộc SĐT.
 - Tạo phiếu mới: `?open=new` (`GarageCaseCreateDrawer` + `useGarageCaseCreate`); thêm `fromReception=<id>` để điền sẵn và gắn phiếu tiếp nhận.
 - Ô tìm hàng ở dòng phiếu dùng `GarageItemSearchField`.
+
+## Link drawer theo số phiếu
+- `?open=<số phiếu>` (`useGarageCaseOpenRecord` + `shared/hooks/useV2RecordRef`). Nơi mở vẫn truyền id; link id cũ tự đổi sang số; `open=new` vẫn là form tạo.

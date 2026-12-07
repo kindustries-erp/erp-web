@@ -10,18 +10,26 @@ import { useV2SearchParams } from "@/v2/shared/hooks/useV2SearchParams";
 import { updateV2SearchParams } from "@/v2/shared/utils/v2Url";
 import type { SelectedDebtGroup } from "../../types/debtsGarage.types";
 
-/** `group=<chiều nợ>:<cách gộp>:<khóa nhóm>`; `groupLabel` là tiêu đề khi khác khóa nhóm. */
+/**
+ * `group=[<chiều nợ>:]<cách gộp>:<khóa nhóm>`, chiều nợ bỏ đi khi trùng `tab`.
+ * `groupLabel` là tiêu đề khi khác khóa nhóm.
+ */
 const GROUP = "group";
 const GROUP_LABEL = "groupLabel";
 const HORIZON = "horizon";
 
-const DIRECTIONS: readonly string[] = ["RECEIVABLE", "PAYABLE"];
+const DIRECTIONS: readonly string[] = ["receivable", "payable"];
 
 const parseGroup = (
   raw: string | null,
   label: string | null,
+  tab: string | null,
 ): SelectedDebtGroup | null => {
-  const [direction = "", groupBy = "", ...rest] = (raw ?? "").split(":");
+  const parts = (raw ?? "").split(":");
+  // Link cũ ghi chiều nợ viết hoa.
+  const explicit = DIRECTIONS.includes(parts[0].toLowerCase());
+  const direction = explicit ? parts.shift()!.toLowerCase() : (tab ?? "");
+  const [groupBy = "", ...rest] = parts;
   const groupKey = rest.join(":");
   const valid =
     DIRECTIONS.includes(direction) &&
@@ -29,7 +37,7 @@ const parseGroup = (
     !!groupKey;
   return valid
     ? {
-        direction: direction as DebtDirection,
+        direction: direction.toUpperCase() as DebtDirection,
         groupBy: groupBy as DebtGroupBy,
         groupKey,
         label: label ?? groupKey,
@@ -46,10 +54,11 @@ export function useGarageDebtsDrawerParams() {
   const rawGroup = params.get(GROUP);
   const rawLabel = params.get(GROUP_LABEL);
   const rawHorizon = params.get(HORIZON);
+  const tab = params.get("tab");
 
   const selectedGroup = React.useMemo(
-    () => parseGroup(rawGroup, rawLabel),
-    [rawGroup, rawLabel],
+    () => parseGroup(rawGroup, rawLabel, tab),
+    [rawGroup, rawLabel, tab],
   );
   const horizon = (DEBT_AGING_HORIZONS as readonly string[]).includes(
     rawHorizon ?? "",
@@ -65,7 +74,9 @@ export function useGarageDebtsDrawerParams() {
           search.delete(GROUP_LABEL);
           if (!group) return;
           const { direction, groupBy, groupKey, label } = group;
-          search.set(GROUP, `${direction}:${groupBy}:${groupKey}`);
+          const side = direction.toLowerCase();
+          const prefix = search.get("tab") === side ? "" : `${side}:`;
+          search.set(GROUP, `${prefix}${groupBy}:${groupKey}`);
           if (label !== groupKey) search.set(GROUP_LABEL, label);
         },
         group ? "push" : "replace",

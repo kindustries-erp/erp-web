@@ -19,6 +19,28 @@ describe("useGarageDebtsDrawerParams", () => {
     expect(window.location.search).toBe("");
   });
 
+  it("bỏ chiều nợ khi trùng tab, vẫn đọc link viết hoa cũ", () => {
+    window.history.replaceState(null, "", "/x?tab=receivable");
+    const { result } = renderHook(() => useGarageDebtsDrawerParams());
+    act(() =>
+      result.current.setSelectedGroup({
+        direction: "RECEIVABLE",
+        groupBy: "vehicle",
+        groupKey: "71A29087",
+        label: "71A29087",
+      }),
+    );
+    expect(window.location.search).toBe(
+      "?tab=receivable&group=vehicle:71A29087",
+    );
+    expect(result.current.selectedGroup?.direction).toBe("RECEIVABLE");
+    act(() => {
+      window.history.replaceState(null, "", "/x?group=PAYABLE:vehicle:1");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    expect(result.current.selectedGroup?.direction).toBe("PAYABLE");
+  });
+
   it("bỏ qua giá trị sai trên URL", () => {
     window.history.replaceState(null, "", "/x?group=ABC:party:1&horizon=zzz");
     const { result } = renderHook(() => useGarageDebtsDrawerParams());

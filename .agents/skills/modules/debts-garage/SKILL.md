@@ -65,5 +65,5 @@ src/v2/modules/debts-garage/               # module mỏng
 - E2E chỉ đọc: `e2e/garage-debts-v2-selection.e2e.mjs`.
 
 ## Drawer theo URL
-- `useGarageDebtsDrawerParams`: `?group=<chiều>:<cách gộp>:<khóa>` (kèm `groupLabel` khi tiêu đề khác khóa) và `?horizon=<mốc>`. Giá trị sai bị bỏ qua.
+- `useGarageDebtsDrawerParams`: `?group=[<chiều viết thường>:]<cách gộp>:<khóa>` (bỏ chiều khi trùng `tab`) (kèm `groupLabel` khi tiêu đề khác khóa) và `?horizon=<mốc>`. Giá trị sai bị bỏ qua.
 - Ba tab công nợ khai báo `sharedParams` (`groupBy`, `debts.scope`), sang tab thu chi thì hai param này được cất đi.

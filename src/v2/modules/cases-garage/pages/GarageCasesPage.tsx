@@ -24,6 +24,7 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { GarageCaseCreateDrawer } from "../drawers/GarageCaseCreateDrawer";
 import { GarageCaseDetailDrawer } from "../drawers/GarageCaseDetailDrawer";
 import { useGarageCaseOpenParam } from "../hooks/useGarageCaseOpenParam";
+import { useGarageCaseOpenRecord } from "../hooks/useGarageCaseOpenRecord";
 import type { CaseListParams } from "../domain/caseQuery.type";
 import { buildGarageCasesTabs } from "./GarageCasesPage.tabs";
 import { useGarageCasesTabStats } from "./useGarageCasesTabStats";
@@ -55,8 +56,9 @@ function GarageCasesContent({
   const activeTab = searchParams.get("tab") ?? "overview";
   const showHeaderActions = activeTab === "overview";
   const tableParamsRef = React.useRef<() => CaseListParams>(() => ({}));
-  const { openId, openTab, openEdit, creating, fromReception, open, close } =
+  const { openTab, openEdit, creating, fromReception, open, close } =
     useGarageCaseOpenParam();
+  const openId = useGarageCaseOpenRecord();
   const header = useGarageCasesHeader({
     WorkflowGuide,
     getTableParams: () => tableParamsRef.current(),
