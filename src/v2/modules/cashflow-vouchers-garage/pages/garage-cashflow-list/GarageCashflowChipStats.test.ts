@@ -40,4 +40,33 @@ describe("buildGarageCashflowChipStats", () => {
     ]);
     expect(vouchers?.metrics?.[1]?.tooltip).toBe("Dự chi (gồm chờ duyệt)");
   });
+
+  it("tooltip có icon và thanh so sánh theo số lớn nhất", () => {
+    const rows =
+      buildGarageCashflowChipStats(dashboard, t)[GarageCashflowTab.VOUCHERS]
+        ?.tooltipRows ?? [];
+    expect(rows.every((row) => row.icon)).toBe(true);
+    expect(rows[1]?.share).toBe(100);
+    expect(rows[0]?.share).toBeCloseTo((739_370_000 / 819_440_000) * 100);
+  });
+
+  it("Phiếu thu chi thêm nhóm tuần này với thang riêng", () => {
+    const rows =
+      buildGarageCashflowChipStats(dashboard, t, undefined, {
+        range: { from: "2026-12-07", to: "2026-12-13" },
+        dashboard: {
+          ...dashboard,
+          voucherCount: 3,
+          receiptPaid: 2_000_000_000,
+        },
+      })[GarageCashflowTab.VOUCHERS]?.tooltipRows ?? [];
+    expect(rows[4]?.label).toBe("Tuần này (07/12 – 13/12)");
+    expect(rows[5]?.value).toBe("3");
+    expect(rows[6]?.share).toBe(100);
+    expect(rows[1]?.share).toBe(100);
+    // Mọi dòng có màu phải dùng tên tone, không phải component icon
+    for (const row of rows) {
+      if (row.tone) expect(typeof row.tone).toBe("string");
+    }
+  });
 });

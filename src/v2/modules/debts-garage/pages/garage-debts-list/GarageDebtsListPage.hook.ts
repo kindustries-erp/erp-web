@@ -34,7 +34,7 @@ import type { SelectedDebtGroup } from "../../types/debtsGarage.types";
 export type { SelectedDebtGroup };
 
 export interface GarageDebtsListOptions {
-  /** Tab đang mở do trang chủ quản điều khiển (trang gộp Thu chi và Công nợ); bỏ trống thì hook tự giữ. */
+  /** Tab đang mở do trang chủ quản điều khiển (trang gộp Tài chính Garage); bỏ trống thì hook tự giữ. */
   activeTab?: GarageDebtsTabKey;
   /**
    * Mở phiếu thu chi bằng drawer của trang chủ quản. Bỏ trống thì hook tự giữ `voucherDrawer`

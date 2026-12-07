@@ -132,7 +132,7 @@ const OpexGarageV2Page = lazy(() =>
   })),
 );
 
-/** Thu chi và Công nợ garage: hai module không import nhau nên ghép ở tầng app. */
+/** Tài chính garage: hai module không import nhau nên ghép ở tầng app. */
 const GarageCashflowV2Page = lazy(() =>
   import("@/v2/app/composition/GarageCashflowDebtsPage").then((m) => ({
     default: m.GarageCashflowDebtsPage,

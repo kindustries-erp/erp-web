@@ -255,8 +255,8 @@ try {
       new URL(r.url()).pathname.endsWith(`${BASE}/dashboard`),
     );
     await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
-    await page.getByRole("tab", { name: "Tổng quan thu chi" }).waitFor();
-    await page.getByRole("tab", { name: "Tổng quan thu chi" }).click();
+    await page.getByRole("tab", { name: /^\s*Tổng quan/ }).waitFor();
+    await page.getByRole("tab", { name: /^\s*Tổng quan/ }).click();
     const res = await dash;
     await page.getByTestId("cashflow-kpi-grid").waitFor();
     const net = await page.getByTestId("cashflow-kpi-netPaid").innerText();

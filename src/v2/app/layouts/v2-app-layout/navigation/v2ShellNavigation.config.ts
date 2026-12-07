@@ -366,7 +366,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
       {
         id: "garage-cashflow-v2",
         labelKey: "v2.nav.items.garageCashflowV2",
-        fallback: "Thu chi và Công nợ garage (v2)",
+        fallback: "Tài chính garage (v2)",
         icon: Wallet,
         href: "/garage-cashflow-v2",
         adminOnly: true,

@@ -159,10 +159,7 @@ export function useV2AdaptedTabs(): {
       case "garage-debts":
         return t("nav.items.garageDebts", "Công nợ garage");
       case "garage-cashflow-v2":
-        return t(
-          "nav.items.garageCashflowV2",
-          "Thu chi và Công nợ garage (v2)",
-        );
+        return t("nav.items.garageCashflowV2", "Tài chính garage (v2)");
       case "garage-opex":
         return t("nav.items.garageOpex", "Chi phí vận hành Garage");
       case "garage-opex-v2":

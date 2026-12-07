@@ -9,6 +9,7 @@ import {
   GarageDebtsOverlays,
 } from "./GarageDebtsListPage.parts";
 import { buildGarageDebtsTabs } from "./GarageDebtsListPage.tabs";
+import { DebtsOverviewSection } from "./overview/DebtsOverviewSection";
 
 export interface UseGarageDebtsTabsInput {
   /** Tab đang mở của trang chủ quản (key bất kỳ; chỉ các key công nợ mới kích hoạt nút công nợ). */
@@ -18,7 +19,7 @@ export interface UseGarageDebtsTabsInput {
 }
 
 /**
- * Tab công nợ để nhúng vào trang khác (Thu chi và Công nợ): danh sách tab, nút header,
+ * Tab công nợ để nhúng vào trang khác (Tài chính Garage): danh sách tab, nút header,
  * và overlay. "Xem theo", phạm vi, bộ lọc bảng nằm trên URL; lựa chọn dòng nằm ở sessionStorage.
  */
 export function useGarageDebtsTabs({
@@ -36,7 +37,9 @@ export function useGarageDebtsTabs({
   return {
     tabs,
     tabKeys: GARAGE_DEBTS_TABS,
-    /** Nút "Xem theo" và "Xuất Excel"; `null` khi tab đang mở không phải tab công nợ. */
+    /** Khối Công nợ để trang chủ quản đặt trong tab Tổng quan của nó. */
+    overviewSection: <DebtsOverviewSection state={state} />,
+    /** Nút "Xuất Excel"; `null` khi tab đang mở không phải tab công nợ. */
     actions: isGarageDebtsTab(activeKey) ? (
       <GarageDebtsHeaderActions state={state} />
     ) : null,

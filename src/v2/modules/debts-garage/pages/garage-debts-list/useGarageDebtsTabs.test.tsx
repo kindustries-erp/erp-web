@@ -48,17 +48,17 @@ describe("useGarageDebtsListPage: phạm vi nằm trên URL", () => {
 });
 
 describe("useGarageDebtsTabs", () => {
-  it("dựng 3 tab công nợ với key debts-overview, receivable, payable", () => {
+  it("dựng 2 tab bảng receivable, payable và khối tổng quan", () => {
     const { result } = renderHook(
       () =>
         useGarageDebtsTabs({ activeKey: "receivable", onOpenVoucher: vi.fn() }),
       { wrapper },
     );
     expect(result.current.tabs.map((tab) => tab.key)).toEqual([
-      "debts-overview",
       "receivable",
       "payable",
     ]);
+    expect(result.current.overviewSection).toBeTruthy();
   });
 
   it("nút công nợ chỉ có khi tab đang mở là tab công nợ", () => {

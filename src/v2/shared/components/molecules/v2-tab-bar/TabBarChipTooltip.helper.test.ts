@@ -1,39 +1,51 @@
 import { describe, expect, it } from "vitest";
-import { buildChipTooltipLines } from "./TabBarChipTooltip.helper";
+import { buildChipTooltip } from "./TabBarChipTooltip.helper";
 
-describe("buildChipTooltipLines", () => {
-  it("gom tên tab kèm số phiếu rồi từng metric đầy đủ", () => {
-    const lines = buildChipTooltipLines({
-      label: "Phiếu dịch vụ",
-      badgeCount: 1234,
-      badgeCountSuffix: "phiếu",
-      metrics: [
-        { value: "1.2 tỷ", fullValue: "1.234.567.890 ₫", tooltip: "Đang làm" },
-        { value: "3 xe", tooltip: "Xe" },
+describe("buildChipTooltip", () => {
+  it("tiêu đề là tên tab kèm số phiếu, dòng lấy từ metric đầy đủ", () => {
+    expect(
+      buildChipTooltip({
+        label: "Phiếu dịch vụ",
+        badgeCount: 1234,
+        badgeCountSuffix: "phiếu",
+        metrics: [
+          {
+            value: "1.2 tỷ",
+            fullValue: "1.234.567.890 ₫",
+            tooltip: "Đang làm",
+          },
+          { label: "Xe", value: "3 xe" },
+          { value: null },
+        ],
+      }),
+    ).toEqual({
+      title: "Phiếu dịch vụ (1.234 phiếu)",
+      rows: [
+        { label: "Đang làm", value: "1.234.567.890 ₫" },
+        { label: "Xe", value: "3 xe" },
       ],
     });
-    expect(lines).toEqual([
-      "Phiếu dịch vụ (1.234 phiếu)",
-      "Đang làm: 1.234.567.890 ₫",
-      "Xe: 3 xe",
-    ]);
   });
 
-  it("dùng label làm tên metric khi thiếu tooltip và bỏ metric không có chữ", () => {
-    const lines = buildChipTooltipLines({
-      label: "Tổng quan",
-      metrics: [{ label: "Tồn", value: "95 sp" }, { value: null }],
-    });
-    expect(lines).toEqual(["Tổng quan", "Tồn: 95 sp"]);
+  it("tooltipRows thay các dòng suy từ metric", () => {
+    const tooltipRows = [{ label: "Công nợ" }, { label: "Còn", value: "5 ₫" }];
+    expect(
+      buildChipTooltip({
+        label: "Tổng quan",
+        metrics: [{ value: "1" }],
+        tooltipRows,
+      })?.rows,
+    ).toEqual(tooltipRows);
   });
 
-  it("chip không số liệu trả về mảng rỗng, không gắn tooltip", () => {
-    expect(buildChipTooltipLines({ label: "Trống" })).toEqual([]);
+  it("chip không số liệu thì không gắn tooltip", () => {
+    expect(buildChipTooltip({ label: "Trống" })).toBeNull();
   });
 
   it("chip chỉ có badge vẫn có tooltip", () => {
-    expect(
-      buildChipTooltipLines({ label: "Tiếp nhận xe", badgeCount: 0 }),
-    ).toEqual(["Tiếp nhận xe (0)"]);
+    expect(buildChipTooltip({ label: "Tiếp nhận xe", badgeCount: 0 })).toEqual({
+      title: "Tiếp nhận xe (0)",
+      rows: [],
+    });
   });
 });

@@ -173,18 +173,12 @@ await step(
   },
 );
 
-// ---------- B. Thu chi và Công nợ ----------
+// ---------- B. Tài chính Garage ----------
 await step("B1 chip thu chi và công nợ", async () => {
   await openPage("/garage-cashflow-v2");
-  const names = [
-    "Tổng quan thu chi",
-    "Phiếu thu chi",
-    "Tổng quan công nợ",
-    "Phải thu",
-    "Phải trả",
-  ];
+  const names = ["Tổng quan", "Phiếu thu chi", "Phải thu", "Phải trả"];
   const found = await Promise.all(names.map((n) => visible(chip(n))));
-  check("B1 5 chip", found.every(Boolean), found.join());
+  check("B1 4 chip", found.every(Boolean), found.join());
   check(
     "B1b mặc định mở Phiếu thu chi (có nút tạo phiếu)",
     await visible(page.getByTestId("garage-cashflow-create")),
@@ -200,7 +194,7 @@ await step("B2 tab Phải thu: nút công nợ thay nút tạo phiếu", async (
   );
   check(
     "B2b có nút Xem theo",
-    await visible(page.getByTestId("debt-group-by-select")),
+    await visible(page.getByRole("button", { name: /^\s*Xem theo/ }).first()),
   );
   check(
     "B2c có nút Xuất công nợ",
@@ -212,7 +206,10 @@ await step("B2 tab Phải thu: nút công nợ thay nút tạo phiếu", async (
   );
 });
 await step("B3 Xem theo Khách hàng: URL ghi groupBy", async () => {
-  await page.getByTestId("debt-group-by-select").click();
+  await page
+    .getByRole("button", { name: /^\s*Xem theo/ })
+    .first()
+    .click();
   await page
     .getByText("Khách hàng", { exact: true })
     .locator("visible=true")
@@ -239,11 +236,6 @@ await step("B4 phạm vi Tất cả nằm trên URL và gửi lên API", async (
 await step(
   "B5 rời trang rồi quay lại: giữ tab, Xem theo và phạm vi",
   async () => {
-    await page
-      .getByTestId("debt-group-by-select")
-      .click()
-      .catch(() => {});
-    await page.keyboard.press("Escape");
     await updateGroupBy();
     await leaveAndReturn("/garage-cashflow-v2");
     check("B5a vẫn tab=payable", params().get("tab") === "payable", search());
@@ -285,84 +277,112 @@ async function tooltipTexts(locator) {
 // Số tiền đủ số kiểu vi-VN, ví dụ 739.370.000 ₫ hoặc 0 ₫ (tháng chưa có phát sinh)
 const FULL_MONEY = "\\d{1,3}(?:\\.\\d{3})*";
 
-await step("D1 Thu chi: chip Tổng quan có số, tooltip đủ số khớp thẻ KPI", async () => {
-  await openPage("/garage-cashflow-v2?tab=overview");
-  await visible(page.getByTestId("garage-cashflow-overview"));
-  await page.waitForTimeout(800);
-  const kpi = await page.getByTestId("garage-cashflow-overview").innerText();
-  const chipText = await chip("Tổng quan thu chi").innerText();
-  check("D1a chip Tổng quan có số tiền", /₫/.test(chipText), chipText.slice(0, 120));
-  const tip = await tooltipTexts(chip("Tổng quan thu chi"));
-  const paid = tip.match(new RegExp(`Đã thu: (${FULL_MONEY}) ₫`));
-  const paidOut = tip.match(new RegExp(`Đã chi: (${FULL_MONEY}) ₫`));
-  check("D1b tooltip có Đã thu và Đã chi đủ số", !!paid && !!paidOut, tip.slice(0, 160));
-  check("D1c Đã thu khớp thẻ KPI (cùng số, đơn vị đ)", !!paid && kpi.includes(`${paid?.[1]} đ`), paid?.[1]);
-  check("D1d Đã chi khớp thẻ KPI (cùng số, đơn vị đ)", !!paidOut && kpi.includes(`${paidOut?.[1]} đ`), paidOut?.[1]);
-  await shot("D1-overview-tooltip");
-});
+await step(
+  "D1 Thu chi: chip Tổng quan có số, tooltip đủ số khớp thẻ KPI",
+  async () => {
+    await openPage("/garage-cashflow-v2?tab=overview");
+    await visible(page.getByTestId("garage-cashflow-overview"));
+    await page.waitForTimeout(800);
+    const kpi = await page.getByTestId("garage-cashflow-overview").innerText();
+    const chipText = await chip("Tổng quan").innerText();
+    check(
+      "D1a chip Tổng quan có số tiền",
+      /₫/.test(chipText),
+      chipText.slice(0, 120),
+    );
+    const tip = await tooltipTexts(chip("Tổng quan"));
+    const paid = tip.match(new RegExp(`Đã thu:\\s*(${FULL_MONEY}) ₫`));
+    const paidOut = tip.match(new RegExp(`Đã chi:\\s*(${FULL_MONEY}) ₫`));
+    check(
+      "D1b tooltip có Đã thu và Đã chi đủ số",
+      !!paid && !!paidOut,
+      tip.slice(0, 160),
+    );
+    check(
+      "D1c Đã thu khớp thẻ KPI (cùng số, đơn vị đ)",
+      !!paid && kpi.includes(`${paid?.[1]} đ`),
+      paid?.[1],
+    );
+    check(
+      "D1d Đã chi khớp thẻ KPI (cùng số, đơn vị đ)",
+      !!paidOut && kpi.includes(`${paidOut?.[1]} đ`),
+      paidOut?.[1],
+    );
+    await shot("D1-overview-tooltip");
+  },
+);
 
-await step("D2 Phiếu thu chi: badge số phiếu, dự thu, dự chi trong tooltip", async () => {
-  const tip = await tooltipTexts(chip("Phiếu thu chi"));
-  const cnt = tip.match(/Phiếu thu chi \((\d+(?:\.\d{3})*) phiếu\)/);
-  check("D2a tooltip có số phiếu", !!cnt, tip.slice(0, 160));
-  const kpi = await page.getByTestId("garage-cashflow-overview").innerText();
-  check(
-    "D2b số phiếu khớp caption thẻ KPI",
-    !!cnt && kpi.includes(`${cnt?.[1]} phiếu trong kỳ`),
-    cnt?.[1],
-  );
-  check(
-    "D2c có dự thu và dự chi (gồm chờ duyệt)",
-    new RegExp(`Dự thu \\(gồm chờ duyệt\\): ${FULL_MONEY} ₫`).test(tip) &&
-      new RegExp(`Dự chi \\(gồm chờ duyệt\\): ${FULL_MONEY} ₫`).test(tip),
-    tip.slice(0, 200),
-  );
-});
+await step(
+  "D2 Phiếu thu chi: badge số phiếu, dự thu, dự chi trong tooltip",
+  async () => {
+    const tip = await tooltipTexts(chip("Phiếu thu chi"));
+    const cnt = tip.match(/Phiếu thu chi \((\d+(?:\.\d{3})*) phiếu\)/);
+    check("D2a tooltip có số phiếu", !!cnt, tip.slice(0, 160));
+    const kpi = await page.getByTestId("garage-cashflow-overview").innerText();
+    check(
+      "D2b số phiếu khớp caption thẻ KPI",
+      !!cnt && kpi.includes(`${cnt?.[1]} phiếu trong kỳ`),
+      cnt?.[1],
+    );
+    check(
+      "D2c có dự thu và dự chi (gồm chờ duyệt)",
+      new RegExp(`Dự thu \\(gồm chờ duyệt\\):\\s*${FULL_MONEY} ₫`).test(tip) &&
+        new RegExp(`Dự chi \\(gồm chờ duyệt\\):\\s*${FULL_MONEY} ₫`).test(tip),
+      tip.slice(0, 200),
+    );
+  },
+);
 
-await step("D3 Phiếu thu chi: danh sách có phiếu dự thu sau backfill", async () => {
-  await openPage("/garage-cashflow-v2?tab=vouchers");
-  await visible(page.getByTestId("garage-cashflow-create"));
-  await page.waitForTimeout(1500);
-  const body = await page.getByRole("tabpanel").first().innerText();
-  check("D3 bảng Phiếu thu chi có dòng Dự thu", /Dự thu/.test(body));
-  await shot("D3-vouchers");
-});
+await step(
+  "D3 Phiếu thu chi: danh sách có phiếu dự thu sau backfill",
+  async () => {
+    await openPage("/garage-cashflow-v2?tab=vouchers");
+    await visible(page.getByTestId("garage-cashflow-create"));
+    await page.waitForTimeout(1500);
+    const body = await page.getByRole("tabpanel").first().innerText();
+    check("D3 bảng Phiếu thu chi có dòng Dự thu", /Dự thu/.test(body));
+    await shot("D3-vouchers");
+  },
+);
 
 await step("D4 Công nợ: chip Phải thu/Phải trả có tooltip đủ số", async () => {
   await openPage("/garage-cashflow-v2?tab=receivable");
-  await visible(page.getByTestId("debt-group-by-select"));
+  await visible(page.getByTestId("debts-garage-export"));
   const tipR = await tooltipTexts(chip("Phải thu"));
   check(
     "D4a Phải thu có Còn phải thu đủ số",
-    new RegExp(`Còn phải thu: ${FULL_MONEY} ₫`).test(tipR),
+    new RegExp(`Còn phải thu:\\s*${FULL_MONEY} ₫`).test(tipR),
     tipR.slice(0, 160),
   );
   const tipP = await tooltipTexts(chip("Phải trả"));
   check(
     "D4b Phải trả có Còn phải trả đủ số",
-    new RegExp(`Còn phải trả: ${FULL_MONEY} ₫`).test(tipP),
+    new RegExp(`Còn phải trả:\\s*${FULL_MONEY} ₫`).test(tipP),
     tipP.slice(0, 160),
   );
 });
 
-await step("D5 Hoạt động garage: tooltip chip Phiếu dịch vụ và Tổng quan", async () => {
-  await openPage("/garage-cases-v2?tab=cases");
-  await visible(chip("Phiếu dịch vụ"));
-  const tipC = await tooltipTexts(chip("Phiếu dịch vụ"));
-  check(
-    "D5a Phiếu dịch vụ có số phiếu và còn phải thu đủ số",
-    new RegExp(`Phiếu dịch vụ \\(\\d+(?:\\.\\d{3})* phiếu\\)`).test(tipC) &&
-      new RegExp(`Còn phải thu tháng này: ${FULL_MONEY} ₫`).test(tipC),
-    tipC.slice(0, 200),
-  );
-  const tipO = await tooltipTexts(chip("Tổng quan"));
-  check(
-    "D5b Tổng quan có xe trong tháng và doanh thu đủ số",
-    new RegExp(`Xe trong tháng này: \\d+(?:\\.\\d{3})* xe`).test(tipO) &&
-      new RegExp(`Doanh thu tháng này: ${FULL_MONEY} ₫`).test(tipO),
-    tipO.slice(0, 200),
-  );
-});
+await step(
+  "D5 Hoạt động garage: tooltip chip Phiếu dịch vụ và Tổng quan",
+  async () => {
+    await openPage("/garage-cases-v2?tab=cases");
+    await visible(chip("Phiếu dịch vụ"));
+    const tipC = await tooltipTexts(chip("Phiếu dịch vụ"));
+    check(
+      "D5a Phiếu dịch vụ có số phiếu và còn phải thu đủ số",
+      new RegExp(`Phiếu dịch vụ \\(\\d+(?:\\.\\d{3})* phiếu\\)`).test(tipC) &&
+        new RegExp(`Còn phải thu tháng này:\\s*${FULL_MONEY} ₫`).test(tipC),
+      tipC.slice(0, 200),
+    );
+    const tipO = await tooltipTexts(chip("Tổng quan"));
+    check(
+      "D5b Tổng quan có xe trong tháng và doanh thu đủ số",
+      new RegExp(`Xe trong tháng này:\\s*\\d+(?:\\.\\d{3})* xe`).test(tipO) &&
+        new RegExp(`Doanh thu tháng này:\\s*${FULL_MONEY} ₫`).test(tipO),
+      tipO.slice(0, 200),
+    );
+  },
+);
 
 await browser.close();
 const failed = results.filter((r) => !r.pass);

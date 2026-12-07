@@ -1,36 +1,55 @@
+import { isValidElement } from "react";
+import type { LucideIcon } from "lucide-react";
 import { numberFormatter } from "./TabBarChip.constants";
-import type { V2TabItemData, V2TabMetric } from "./V2TabBar.type";
+import type {
+  V2TabItemData,
+  V2TabMetric,
+  V2TabTooltipRow,
+} from "./V2TabBar.type";
 
-/** Chuỗi hiển thị của một metric trong tooltip; không có giá trị dạng chữ thì bỏ qua. */
-function metricTooltipLine(metric: V2TabMetric): string | null {
-  const raw =
+export interface ChipTooltip {
+  title: string | null;
+  rows: V2TabTooltipRow[];
+}
+
+/** Dòng tooltip của một metric; không có giá trị dạng chữ thì bỏ qua. */
+function metricRow(metric: V2TabMetric): V2TabTooltipRow | null {
+  const value =
     metric.fullValue ??
     (typeof metric.value === "string" || typeof metric.value === "number"
       ? String(metric.value)
       : null);
-  if (raw === null) return null;
-  const name = metric.tooltip ?? metric.label;
-  return name ? `${name}: ${raw}` : raw;
+  if (value === null) return null;
+  const icon = isValidElement(metric.icon)
+    ? undefined
+    : (metric.icon as LucideIcon | undefined);
+  return {
+    label: metric.tooltip ?? metric.label,
+    value,
+    icon,
+    tone: metric.tone,
+  };
 }
 
 /**
- * Các dòng tooltip của chip: dòng đầu là tên tab kèm số phiếu, các dòng sau là từng metric đầy đủ.
- * Chip không có số liệu (không badge, không metric) trả về mảng rỗng và không gắn tooltip.
+ * Tooltip của chip: tiêu đề là tên tab kèm số phiếu; các dòng lấy từ `tooltipRows`, thiếu thì từ metric.
+ * Chip không có số liệu trả về `null` và không gắn tooltip.
  */
-export function buildChipTooltipLines(tab: V2TabItemData): string[] {
-  const metricLines = (tab.metrics ?? [])
-    .map(metricTooltipLine)
-    .filter((line): line is string => line !== null);
+export function buildChipTooltip(tab: V2TabItemData): ChipTooltip | null {
+  const rows = tab.tooltipRows?.length
+    ? tab.tooltipRows
+    : (tab.metrics ?? [])
+        .map(metricRow)
+        .filter((row): row is V2TabTooltipRow => row !== null);
   const hasBadge = tab.badgeCount !== undefined;
-  if (!hasBadge && metricLines.length === 0) return [];
+  if (!hasBadge && rows.length === 0) return null;
 
-  const lines: string[] = [];
+  let title: string | null = null;
   if (typeof tab.label === "string" && tab.label.length > 0) {
-    lines.push(
-      hasBadge
-        ? `${tab.label} (${numberFormatter.format(tab.badgeCount ?? 0)}${tab.badgeCountSuffix ? ` ${tab.badgeCountSuffix}` : ""})`
-        : tab.label,
-    );
+    const suffix = tab.badgeCountSuffix ? ` ${tab.badgeCountSuffix}` : "";
+    title = hasBadge
+      ? `${tab.label} (${numberFormatter.format(tab.badgeCount ?? 0)}${suffix})`
+      : tab.label;
   }
-  return [...lines, ...metricLines];
+  return { title, rows };
 }

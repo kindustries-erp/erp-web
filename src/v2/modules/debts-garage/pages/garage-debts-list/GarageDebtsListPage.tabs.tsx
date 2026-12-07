@@ -17,9 +17,8 @@ import {
   GARAGE_DEBTS_TAB_DIRECTION,
 } from "./garageDebtsList.config";
 import type { GarageDebtsListState } from "./GarageDebtsListPage.hook";
-import { DebtsOverviewTab } from "./overview";
 
-/** Tab Tổng quan (dashboard) và hai tab bảng Phải thu / Phải trả, gộp theo `groupBy`. */
+/** Hai tab bảng Phải thu / Phải trả, gộp theo `groupBy`. Tổng quan nợ nằm trong tab Tổng quan của trang. */
 export function buildGarageDebtsTabs(
   state: GarageDebtsListState,
 ): V2ModuleTab<DebtGroupRow>[] {
@@ -52,7 +51,7 @@ export function buildGarageDebtsTabs(
         viewPresetStorage: v2ViewPresetStorage,
         emptyLabel: t("v2.debts.empty"),
         toolbar: {
-          search: {},
+          search: { placeholder: t("v2.debtsGarage.search.placeholder") },
           filterPanel: {},
           filterGroup: scopeGroup,
           viewModes: {
@@ -83,29 +82,5 @@ export function buildGarageDebtsTabs(
       },
     };
   });
-  return [
-    {
-      key: "debts-overview",
-      label: t("v2.debtsGarage.tabs.debtsOverview"),
-      kind: "dashboard",
-      sharedParams: GARAGE_DEBTS_SHARED_PARAMS,
-      content: (
-        <DebtsOverviewTab
-          groupBy={groupBy}
-          onOpenHorizon={state.setHorizon}
-          onOpenGroup={(direction, item) =>
-            state.openGroup(direction, {
-              groupKey: item.groupKey,
-              groupBy: item.groupBy,
-              label:
-                item.partnerName ||
-                item.licensePlates?.join(", ") ||
-                item.partnerCode,
-            })
-          }
-        />
-      ),
-    },
-    ...lists,
-  ];
+  return lists;
 }

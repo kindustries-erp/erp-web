@@ -138,7 +138,7 @@ const listResponse = (page, pred = () => true) =>
     { timeout: 20000 },
   );
 const openPage = async (page) => {
-  await page.goto(`${WEB}/garage-cashflow-v2?tab=debts-overview`, {
+  await page.goto(`${WEB}/garage-cashflow-v2?tab=overview`, {
     waitUntil: "domcontentloaded",
   });
   await page.getByTestId("debts-overview-tab").waitFor();
@@ -208,7 +208,7 @@ try {
     check(
       "A2 trang mở tab Tổng quan, có thẻ KPI và mốc",
       res.ok() &&
-        (await page.getByText("Thu chi và Công nợ Garage").first().isVisible()),
+        (await page.getByText("Tài chính Garage").first().isVisible()),
       `analytics ${res.status()}`,
     );
   });
