@@ -79,7 +79,7 @@ const body = async (res) => {
 };
 const openPage = async (page, search = "") => {
   await page.goto(
-    `${WEB}/garage-cashflow-v2?tab=debts-overview${search ? "&" + search.slice(1) : ""}`,
+    `${WEB}/garage-cashflow-v2?tab=overview${search ? "&" + search.slice(1) : ""}`,
     {
       waitUntil: "domcontentloaded",
     },
@@ -94,7 +94,12 @@ const selectTab = async (page, name) => {
 const selectButton = (page) => page.getByTestId("debt-group-by-select");
 /** Mở "Xem theo" rồi chọn cách gộp; menu (desktop) hoặc bottom sheet (mobile) render cuối body. */
 const pickGroupBy = async (page, key) => {
-  await selectButton(page).click();
+  // Tổng quan dùng nút trong khối Công nợ; tab bảng dùng popover "Hiển thị".
+  await page
+    .getByRole("button", { name: /^\s*Xem theo/ })
+    .locator("visible=true")
+    .first()
+    .click();
   await page
     .getByText(LABELS[key], { exact: true })
     .locator("visible=true")

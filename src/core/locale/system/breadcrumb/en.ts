@@ -82,6 +82,7 @@ export const breadcrumbEn = {
   garagePartners: "Garage Debts",
   garageDebts: "Garage Debts",
   garageCustomerProfiles: "Garage customers",
+  garageCustomerCare: "Zalo customer care",
   garageCustomers: "Customer Receivables",
   garageSuppliers: "Suppliers",
 };

@@ -33,6 +33,10 @@ export interface GarageCasesTabsInput {
   branchId?: string;
   /** Số liệu chip (KPI tháng và giai đoạn); thiếu thì chip không có số. */
   stats?: GarageCasesTabStats;
+  canSync?: boolean;
+  onOpenExport?: () => void;
+  onOpenSync?: () => void;
+  onOpenGuide?: () => void;
 }
 
 /** Gắn số liệu vào chip, giữ số của tab đã có sẵn nếu tab đó tự cung cấp. */
@@ -61,6 +65,10 @@ export function buildGarageCasesTabs({
   canReadWorkshop,
   branchId,
   stats,
+  canSync,
+  onOpenExport,
+  onOpenSync,
+  onOpenGuide,
 }: GarageCasesTabsInput): V2ModuleTab<GarageCaseListItem>[] {
   const vehiclesSuffix = t(
     "v2.garageCasesPage.tabs.stats.vehiclesSuffix",
@@ -142,7 +150,15 @@ export function buildGarageCasesTabs({
               icon: Wrench,
               tone: "neutral" as const,
               kind: "dashboard" as const,
-              content: <GarageWorkshopProgressEmbedded branchId={branchId} />,
+              content: (
+                <GarageWorkshopProgressEmbedded
+                  branchId={branchId}
+                  canSync={canSync}
+                  onOpenExport={onOpenExport}
+                  onOpenSync={onOpenSync}
+                  onOpenGuide={onOpenGuide}
+                />
+              ),
             },
             stats
               ? { count: stats.inProgressVehicles, suffix: vehiclesSuffix }

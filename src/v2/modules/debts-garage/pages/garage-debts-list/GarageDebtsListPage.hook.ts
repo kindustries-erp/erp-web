@@ -6,7 +6,6 @@ import {
   debtGroupDisplayLabel,
   parseDebtListScope,
   useDebtGroupByParam,
-  type DebtAgingHorizon,
   type DebtDirection,
   type DebtGroupBy,
   type DebtListScope,
@@ -23,6 +22,7 @@ import {
   GARAGE_DEBTS_SCOPE_PARAM,
   type GarageDebtsTabKey,
 } from "./garageDebtsList.config";
+import { useGarageDebtsDrawerParams } from "./useGarageDebtsDrawerParams";
 import { useGarageDebtsSelection } from "./useGarageDebtsSelection";
 import {
   voucherDrawerStateFromGroup,
@@ -34,7 +34,7 @@ import type { SelectedDebtGroup } from "../../types/debtsGarage.types";
 export type { SelectedDebtGroup };
 
 export interface GarageDebtsListOptions {
-  /** Tab đang mở do trang chủ quản điều khiển (trang gộp Thu chi và Công nợ); bỏ trống thì hook tự giữ. */
+  /** Tab đang mở do trang chủ quản điều khiển (trang gộp Tài chính Garage); bỏ trống thì hook tự giữ. */
   activeTab?: GarageDebtsTabKey;
   /**
    * Mở phiếu thu chi bằng drawer của trang chủ quản. Bỏ trống thì hook tự giữ `voucherDrawer`
@@ -63,9 +63,8 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
   // Chọn dòng theo chiều nợ; đổi cách gộp hoặc phạm vi thì lựa chọn cũ tự hết hiệu lực.
   const selection = useGarageDebtsSelection(`${groupBy}:${scope}`);
   const [exportOpen, setExportOpen] = React.useState(false);
-  const [horizon, setHorizon] = React.useState<DebtAgingHorizon | null>(null);
-  const [selectedGroup, setSelectedGroup] =
-    React.useState<SelectedDebtGroup | null>(null);
+  const { horizon, setHorizon, selectedGroup, setSelectedGroup } =
+    useGarageDebtsDrawerParams();
   // Drawer phiếu thu chi mở từ công nợ (cùng lúc chỉ mở một drawer nhóm hoặc phiếu thu chi).
   const [voucherDrawer, setVoucherDrawer] =
     React.useState<GarageCashflowDrawerState | null>(null);
@@ -81,7 +80,7 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
       setHorizon(null);
       writeGroupBy(next);
     },
-    [writeGroupBy],
+    [setHorizon, setSelectedGroup, writeGroupBy],
   );
 
   const onListError = React.useCallback(
@@ -106,7 +105,7 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
         label: row.label,
       });
     },
-    [groupBy],
+    [groupBy, setSelectedGroup],
   );
 
   const columns = React.useMemo(() => {
@@ -137,7 +136,7 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
       if (onOpenVoucher) onOpenVoucher(next);
       else setVoucherDrawer(next);
     },
-    [onOpenVoucher],
+    [onOpenVoucher, setHorizon, setSelectedGroup],
   );
 
   const rowActions = React.useMemo(() => {

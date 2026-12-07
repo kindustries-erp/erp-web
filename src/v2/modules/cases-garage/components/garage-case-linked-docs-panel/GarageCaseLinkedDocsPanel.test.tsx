@@ -89,10 +89,25 @@ beforeEach(() => {
 });
 
 describe("GarageCaseLinkedDocsPanel", () => {
-  it("có quyền: bật sửa, chỉ hóa đơn gỡ được, chỉ cho gắn hóa đơn", () => {
+  it("chế độ xem mặc định: ẩn nút ghép/gỡ liên kết ngay cả khi có quyền", () => {
     render(
       <GarageCaseLinkedDocsPanel
         caseId="c1"
+        onOpenDocument={vi.fn()}
+        InvoicePicker={InvoicePicker}
+      />,
+    );
+    expect(trace.editMode).toBe(false);
+    expect(trace.onAddLink).toBeUndefined();
+    expect(trace.onUnlinkNode).toBeUndefined();
+    expect(picker()).toBeUndefined();
+  });
+
+  it("có quyền và đang chỉnh sửa: bật sửa, chỉ hóa đơn gỡ được, chỉ cho gắn hóa đơn", () => {
+    render(
+      <GarageCaseLinkedDocsPanel
+        caseId="c1"
+        editing
         onOpenDocument={vi.fn()}
         InvoicePicker={InvoicePicker}
       />,
@@ -110,6 +125,7 @@ describe("GarageCaseLinkedDocsPanel", () => {
     render(
       <GarageCaseLinkedDocsPanel
         caseId="c1"
+        editing
         onOpenDocument={vi.fn()}
         InvoicePicker={InvoicePicker}
       />,
@@ -134,6 +150,7 @@ describe("GarageCaseLinkedDocsPanel", () => {
     render(
       <GarageCaseLinkedDocsPanel
         caseId="c1"
+        editing
         onOpenDocument={vi.fn()}
         InvoicePicker={InvoicePicker}
       />,
@@ -144,7 +161,13 @@ describe("GarageCaseLinkedDocsPanel", () => {
   });
 
   it("gỡ hóa đơn theo id liên kết; node khác không gọi API", async () => {
-    render(<GarageCaseLinkedDocsPanel caseId="c1" onOpenDocument={vi.fn()} />);
+    render(
+      <GarageCaseLinkedDocsPanel
+        caseId="c1"
+        editing
+        onOpenDocument={vi.fn()}
+      />,
+    );
     await act(() => trace.onUnlinkNode!({ id: "i1", docType: "INVOICE" }));
     expect(unlinkAsync).toHaveBeenCalledWith("l1");
     await act(() => trace.onUnlinkNode!({ id: "b1", docType: "BANK_TXN" }));
@@ -153,7 +176,13 @@ describe("GarageCaseLinkedDocsPanel", () => {
 
   it("gỡ lỗi thì không ném ra ngoài", async () => {
     unlinkAsync.mockRejectedValue(new Error("409"));
-    render(<GarageCaseLinkedDocsPanel caseId="c1" onOpenDocument={vi.fn()} />);
+    render(
+      <GarageCaseLinkedDocsPanel
+        caseId="c1"
+        editing
+        onOpenDocument={vi.fn()}
+      />,
+    );
     await expect(
       trace.onUnlinkNode!({ id: "i1", docType: "INVOICE" }),
     ).resolves.toBeUndefined();
@@ -164,6 +193,7 @@ describe("GarageCaseLinkedDocsPanel", () => {
     const { rerender } = render(
       <GarageCaseLinkedDocsPanel
         caseId="c1"
+        editing
         onOpenDocument={vi.fn()}
         InvoicePicker={InvoicePicker}
       />,
@@ -174,7 +204,11 @@ describe("GarageCaseLinkedDocsPanel", () => {
     expect(picker()).toBeUndefined();
     can.mockReturnValue(true);
     rerender(
-      <GarageCaseLinkedDocsPanel caseId="c1" onOpenDocument={vi.fn()} />,
+      <GarageCaseLinkedDocsPanel
+        caseId="c1"
+        editing
+        onOpenDocument={vi.fn()}
+      />,
     );
     expect(trace.onAddLink).toBeUndefined();
     expect(trace.onUnlinkNode).toBeDefined();

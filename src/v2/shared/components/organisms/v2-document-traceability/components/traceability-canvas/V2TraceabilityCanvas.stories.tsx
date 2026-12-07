@@ -101,3 +101,78 @@ export const VerticalEditing: Story = {
     onToggleDirection: () => undefined,
   },
 };
+
+const garageBranched: TraceabilityGraphData = {
+  rootId: "case-1",
+  rootType: "GARAGE_CASE",
+  nodes: [
+    doc("case-1", "GARAGE_CASE", "GR-PDV2610-0047", {
+      isCurrent: true,
+      depth: 0,
+      partnerName: "CÔNG TY TNHH CÔNG NGHIỆP MINH ĐĂNG",
+      amount: 16794000,
+      status: "Kết thúc",
+      metadata: { tienDaThanhToan: 16794000, tienConPhaiThanhToan: 0 },
+    }),
+    doc("inv-1", "INVOICE", "1968", {
+      depth: 1,
+      partnerName: "CÔNG TY TNHH CÔNG NGHIỆP MINH ĐĂNG",
+      amount: 16794000,
+      status: "Đã xuất",
+    }),
+    doc("bank-1", "BANK_TXN", "PT-2610-0018", {
+      depth: 1,
+      partnerName: "CÔNG TY TNHH CÔNG NGHIỆP MINH ĐĂNG",
+      netOffAmount: 16794000,
+      status: "Đã thu",
+      metadata: { isOffSystem: true },
+    }),
+    doc("gl-1", "JOURNAL_ENTRY", "GL-1968", {
+      depth: 2,
+      amount: 16794000,
+      status: "Đã ghi sổ",
+    }),
+  ],
+  edges: [
+    {
+      id: "e-case-inv",
+      source: "case-1",
+      target: "inv-1",
+      relationType: "CASE_ATTACHED",
+      isTransitive: false,
+      label: "HĐ bán ra",
+    },
+    {
+      id: "e-case-bank",
+      source: "case-1",
+      target: "bank-1",
+      relationType: "NET_OFF",
+      isTransitive: false,
+      label: "Thu ngoài ERP: 16.794.000 đ",
+    },
+    {
+      id: "e-inv-gl",
+      source: "inv-1",
+      target: "gl-1",
+      relationType: "JOURNAL_POSTED",
+      isTransitive: true,
+      label: "Bút toán (HĐ bán)",
+    },
+  ],
+  summary: {
+    totalAmount: 16794000,
+    totalNetOffAmount: 16794000,
+    matchRatio: 1,
+    directCount: 2,
+    transitiveCount: 1,
+  },
+};
+
+export const GarageBranchedObstacleFree: Story = {
+  args: {
+    graph: garageBranched,
+    direction: "horizontal",
+    allowEdit: false,
+    onToggleDirection: () => undefined,
+  },
+};

@@ -83,6 +83,7 @@ export const V2TableToolbarCluster: React.FC<V2TableToolbarClusterProps> = ({
           )
         : (viewModes || filterGroup) && (
             <V2ViewModeCombobox
+              viewModesTitle={viewModes?.title}
               items={viewModes?.items}
               activeKey={viewModes?.activeKey}
               onSelect={viewModes?.onSelect}

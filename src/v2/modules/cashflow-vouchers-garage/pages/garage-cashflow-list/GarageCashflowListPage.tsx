@@ -34,8 +34,8 @@ export interface GarageCashflowListPageProps {
 }
 
 /**
- * Trang `/garage-cashflow-v2`: Tổng quan thu chi, Phiếu thu chi (gồm dự thu, dự chi) và các tab
- * công nợ do tầng ghép gắn thêm. Tab đang mở nằm trên URL (`?tab=`) nên rời trang rồi quay lại vẫn giữ.
+ * Trang `/garage-cashflow-v2`: Tổng quan, Phiếu thu chi (gồm dự thu, dự chi) và phần công nợ
+ * (tab, khối tổng quan) do tầng ghép gắn thêm. Tab đang mở nằm trên URL (`?tab=`) nên rời trang rồi quay lại vẫn giữ.
  */
 const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
   className,
@@ -51,8 +51,11 @@ const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
     openVoucher: state.setDrawer,
   });
   const tabs = React.useMemo(
-    () => [...buildGarageCashflowTabs(state, chipStats), ...extension.tabs],
-    [state, chipStats, extension.tabs],
+    () => [
+      ...buildGarageCashflowTabs(state, chipStats, extension.overview),
+      ...extension.tabs,
+    ],
+    [state, chipStats, extension.overview, extension.tabs],
   );
   // Tab không tồn tại (ví dụ thiếu quyền công nợ) thì khung mở tab mặc định.
   const activeKey = tabs.some((tab) => tab.key === urlTab)

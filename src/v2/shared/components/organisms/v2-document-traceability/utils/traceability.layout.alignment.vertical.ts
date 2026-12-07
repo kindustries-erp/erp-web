@@ -6,9 +6,10 @@ import { buildDownstreamMap } from "./traceability.layout.alignment.horizontal";
 export const VERTICAL_METRICS = {
   minRowWidth: 780,
   rowHeight: 190,
-  cardGap: 30,
+  cardGap: 48,
   headerHeight: 20,
   edgePadding: 20,
+  bottomPadding: 28,
 };
 
 export function alignVertical(
@@ -16,10 +17,19 @@ export function alignVertical(
   upstream: Map<string, string[]>,
   positions: Map<string, { x: number; y: number }>,
   dimensions: Map<TraceabilityStageKey, { width: number; height: number }>,
+  nodeHeights?: Map<string, number>,
+  nodeWidths?: Map<string, number>,
 ) {
-  const { minRowWidth, rowHeight, cardGap, headerHeight, edgePadding } =
-    VERTICAL_METRICS;
+  const {
+    minRowWidth,
+    rowHeight,
+    cardGap,
+    headerHeight,
+    edgePadding,
+    bottomPadding,
+  } = VERTICAL_METRICS;
   const nodeY = headerHeight + 8;
+  const widthOf = (nodeId: string) => nodeWidths?.get(nodeId) ?? CARD_WIDTH;
   const stepX = CARD_WIDTH + cardGap;
 
   const maxDocs = Math.max(1, ...stages.map((s) => s.nodes.length));
@@ -48,8 +58,9 @@ export function alignVertical(
 
     const xs = [...targetXs];
     for (let i = 0; i < xs.length - 1; i++) {
-      if (xs[i + 1] < xs[i] + stepX) {
-        xs[i + 1] = xs[i] + stepX;
+      const minStep = widthOf(docs[i].id) + cardGap;
+      if (xs[i + 1] < xs[i] + minStep) {
+        xs[i + 1] = xs[i] + minStep;
       }
     }
 
@@ -101,15 +112,24 @@ export function alignVertical(
 
   let maxWidth = minRowWidth;
   stages.forEach((stage) => {
-    let maxX = 0;
+    let stageRight = 0;
     stage.nodes.forEach((doc) => {
       const p = positions.get(doc.id);
-      if (p && p.x > maxX) maxX = p.x;
+      if (p) {
+        const right = p.x + widthOf(doc.id);
+        if (right > stageRight) stageRight = right;
+      }
     });
-    const w = Math.max(minRowWidth, maxX + CARD_WIDTH + edgePadding);
+    const w = Math.max(minRowWidth, stageRight + edgePadding);
     if (w > maxWidth) maxWidth = w;
   });
-  stages.forEach((stage) =>
-    dimensions.set(stage.stageKey, { width: maxWidth, height: rowHeight }),
-  );
+  stages.forEach((stage) => {
+    let stageMaxH = 0;
+    stage.nodes.forEach((doc) => {
+      const h = nodeHeights?.get(doc.id) ?? 0;
+      if (h > stageMaxH) stageMaxH = h;
+    });
+    const height = Math.max(rowHeight, nodeY + stageMaxH + bottomPadding);
+    dimensions.set(stage.stageKey, { width: maxWidth, height });
+  });
 }

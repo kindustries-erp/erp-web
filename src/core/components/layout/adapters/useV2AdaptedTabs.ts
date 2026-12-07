@@ -1,5 +1,11 @@
 import { useMemo } from "react";
-import { ClipboardList, Calculator, Contact, Warehouse } from "lucide-react";
+import {
+  ClipboardList,
+  Calculator,
+  Contact,
+  Warehouse,
+  MessageSquareText,
+} from "lucide-react";
 import { useAppStore, STATIC_TABS } from "@/core/config/appStore";
 import type { PageKey } from "@/shared/types";
 import { pageToUrl } from "@/shared/utils/pageUrl";
@@ -82,6 +88,7 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "custom-fields": Sliders,
   "vehicle-check-settings": ClipboardList,
   "garage-customer-profiles": Contact,
+  "garage-customer-care": MessageSquareText,
   "customers-v2": Users,
   "suppliers-v2": Building2,
   "invoices-v2": ReceiptText,
@@ -152,10 +159,7 @@ export function useV2AdaptedTabs(): {
       case "garage-debts":
         return t("nav.items.garageDebts", "Công nợ garage");
       case "garage-cashflow-v2":
-        return t(
-          "nav.items.garageCashflowV2",
-          "Thu chi và Công nợ garage (v2)",
-        );
+        return t("nav.items.garageCashflowV2", "Tài chính garage (v2)");
       case "garage-opex":
         return t("nav.items.garageOpex", "Chi phí vận hành Garage");
       case "garage-opex-v2":
@@ -203,6 +207,8 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.vehicleCheckSettings", "Cấu hình tiếp nhận xe");
       case "garage-customer-profiles":
         return t("nav.items.garageCustomerProfiles", "Khách hàng garage");
+      case "garage-customer-care":
+        return t("nav.items.garageCustomerCare", "Chăm sóc khách Zalo");
       case "customers-v2":
         return t("nav.items.customersV2", "Khách hàng (v2)");
       case "suppliers-v2":

@@ -1,18 +1,27 @@
 export const garageCashflowVi = {
   page: {
-    title: "Thu chi và Công nợ Garage",
+    title: "Tài chính Garage",
     subtitle: "Lập phiếu, duyệt, trừ công nợ; theo dõi phải thu, phải trả",
   },
   tabs: {
-    overview: "Tổng quan thu chi",
+    overview: "Tổng quan",
     vouchers: "Phiếu thu chi",
     stats: {
+      thisWeek: "Tuần này",
+      voucherCount: "Số phiếu",
+      netPaid: "Chênh lệch thu – chi",
       vouchersSuffix: "phiếu",
       receiptPaid: "Đã thu",
       paymentPaid: "Đã chi",
       receiptExpected: "Dự thu (gồm chờ duyệt)",
       paymentExpected: "Dự chi (gồm chờ duyệt)",
     },
+  },
+  overview: {
+    cashflowTitle: "Thu chi",
+  },
+  search: {
+    placeholder: "Tìm số phiếu, biển số, đối tượng, nội dung…",
   },
   period: {
     label: "Kỳ",

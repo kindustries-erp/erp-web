@@ -24,6 +24,7 @@ import { GarageCaseLinkedDocsPanel } from "../components/garage-case-linked-docs
 interface PanelsInput {
   caseId: string;
   record?: GarageCaseDetail;
+  editing?: boolean;
   performance: GarageCasePerformanceProps;
   history?: DrawerAuditItem[];
   historyFailed: boolean;
@@ -42,6 +43,7 @@ interface PanelsInput {
 export function buildGarageCaseDrawerPanels({
   caseId,
   record,
+  editing,
   performance,
   history,
   historyFailed,
@@ -81,6 +83,7 @@ export function buildGarageCaseDrawerPanels({
     linkedDocs: (
       <GarageCaseLinkedDocsPanel
         caseId={caseId}
+        editing={editing}
         onOpenDocument={onOpenDocument}
         InvoicePicker={InvoicePicker}
       />

@@ -17,6 +17,7 @@ const noop = () => {};
 
 export const V2ViewModeCombobox: React.FC<V2ViewModeComboboxProps> = ({
   items = NO_ITEMS,
+  viewModesTitle,
   activeKey = "",
   onSelect = noop,
   onCreate,
@@ -49,7 +50,7 @@ export const V2ViewModeCombobox: React.FC<V2ViewModeComboboxProps> = ({
           size="sm"
           aria-label={
             hasViews
-              ? t("v2.table.viewMode", "Chế độ xem")
+              ? (viewModesTitle ?? t("v2.table.viewMode", "Chế độ xem"))
               : (filterGroup?.title ??
                 t("v2.table.filterGroupTitle", "Bộ lọc dữ liệu"))
           }
@@ -94,7 +95,9 @@ export const V2ViewModeCombobox: React.FC<V2ViewModeComboboxProps> = ({
         {showViewSection && (
           <>
             <V2ViewModeSectionHeader
-              title={t("v2.table.viewModeSection", "Chế độ xem")}
+              title={
+                viewModesTitle ?? t("v2.table.viewModeSection", "Chế độ xem")
+              }
               action={
                 onCreate && (
                   <V2ViewModeCreateButton

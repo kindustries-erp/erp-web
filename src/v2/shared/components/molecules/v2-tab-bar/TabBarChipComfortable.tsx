@@ -85,7 +85,7 @@ export const TabBarChipComfortable: React.FC<TabBarChipComfortableProps> = ({
           as="span"
           variant="tab-pill"
           color="inherit"
-          className="font-mono text-2xl font-semibold leading-none tabular-nums text-foreground"
+          className="tabular-nums text-2xl font-semibold leading-none text-foreground"
         >
           {numberFormatter.format(count)}
         </V2Text>

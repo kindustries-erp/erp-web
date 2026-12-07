@@ -28,6 +28,8 @@ export function computeAlignedStagePositions(
   stages: StageNodeGroup[],
   edges: TraceabilityEdge[],
   direction: TraceabilityLayoutDirection,
+  nodeHeights?: Map<string, number>,
+  nodeWidths?: Map<string, number>,
 ): AlignedStageResult {
   const nodePositions = new Map<string, { x: number; y: number }>();
   const stageDimensions = new Map<
@@ -53,9 +55,23 @@ export function computeAlignedStagePositions(
   }
 
   if (direction === "horizontal") {
-    alignHorizontal(stages, upstreamNeighbors, nodePositions, stageDimensions);
+    alignHorizontal(
+      stages,
+      upstreamNeighbors,
+      nodePositions,
+      stageDimensions,
+      nodeHeights,
+      nodeWidths,
+    );
   } else {
-    alignVertical(stages, upstreamNeighbors, nodePositions, stageDimensions);
+    alignVertical(
+      stages,
+      upstreamNeighbors,
+      nodePositions,
+      stageDimensions,
+      nodeHeights,
+      nodeWidths,
+    );
   }
   return { nodePositions, stageDimensions };
 }

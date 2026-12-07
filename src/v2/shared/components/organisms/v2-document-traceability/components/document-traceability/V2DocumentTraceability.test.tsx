@@ -96,10 +96,13 @@ describe("V2DocumentTraceability", () => {
     expect(screen.queryByTitle("Gỡ liên kết chứng từ này")).toBeNull();
   });
 
-  it("opens the canvas in a full-size dialog and returns inline on exit", () => {
+  it("opens the canvas in a full-viewport 100vw x 100vh dialog and returns inline on exit", () => {
     renderEntry();
     fireEvent.click(screen.getByLabelText("Toàn màn hình"));
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toBeInTheDocument();
+    expect(dialog.className).toContain("!w-screen");
+    expect(dialog.className).toContain("!h-screen");
     fireEvent.click(screen.getByLabelText("Thoát toàn màn hình"));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByLabelText("Toàn màn hình")).toBeInTheDocument();

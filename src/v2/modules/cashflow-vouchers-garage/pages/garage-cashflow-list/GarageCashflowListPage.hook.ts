@@ -7,16 +7,14 @@ import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
-import {
-  GarageCashflowDrawerMode,
-  type GarageCashflowDrawerState,
-} from "../../drawers/garage-cashflow-drawer";
+import { GarageCashflowDrawerMode } from "../../drawers/garage-cashflow-drawer";
 import { useGarageCashflowContentFormatter } from "../../components/garage-cashflow-content";
 import { useGarageCashflowPrint } from "../../components/garage-cashflow-print";
 import { GarageCashflowTab } from "./garageCashflowList.config";
 import { buildGarageCashflowRowActions } from "./GarageCashflowListPage.actions";
 import { useGarageCashflowCommands } from "./GarageCashflowListPage.commands.hook";
 import { currentMonthRange } from "./overview/garageCashflowPeriod.helper";
+import { useGarageCashflowDrawerState } from "./useGarageCashflowDrawerState";
 
 const usePerm = (action: V2ErpAction) =>
   useV2HasPermission({ collection: V2ErpResource.GARAGE_CASHFLOW, action });
@@ -27,9 +25,7 @@ export function useGarageCashflowListPage() {
   const showToast = useV2ToastStore((s) => s.showToast);
   const [period, setPeriod] =
     React.useState<V2DateRangeValue>(currentMonthRange);
-  const [drawer, setDrawer] = React.useState<GarageCashflowDrawerState | null>(
-    null,
-  );
+  const { drawer, setDrawer } = useGarageCashflowDrawerState();
   const [exportOpen, setExportOpen] = React.useState(false);
   /** Query bảng mới nhất của từng tab, cho chế độ xuất "Theo filter hiện tại" */
   const tableQueries = React.useRef<
@@ -53,7 +49,7 @@ export function useGarageCashflowListPage() {
   const openDetail = React.useCallback(
     (id: string) =>
       setDrawer({ mode: GarageCashflowDrawerMode.VIEW, recordId: id }),
-    [],
+    [setDrawer],
   );
   const formatContent = useGarageCashflowContentFormatter();
   const columns = React.useMemo(
@@ -84,6 +80,7 @@ export function useGarageCashflowListPage() {
       markPaid,
       openDetail,
       printer.print,
+      setDrawer,
       t,
     ],
   );

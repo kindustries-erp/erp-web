@@ -2,20 +2,29 @@ import type { garageCashflowVi } from "./garageCashflow.vi";
 
 export const garageCashflowEn: typeof garageCashflowVi = {
   page: {
-    title: "Garage cash flow and debts",
+    title: "Garage Finance",
     subtitle:
       "Create and approve vouchers, settle debts; track receivables and payables",
   },
   tabs: {
-    overview: "Cash flow overview",
+    overview: "Overview",
     vouchers: "Vouchers",
     stats: {
+      thisWeek: "This week",
+      voucherCount: "Vouchers",
+      netPaid: "Net cash flow",
       vouchersSuffix: "vouchers",
       receiptPaid: "Collected",
       paymentPaid: "Paid out",
       receiptExpected: "Expected receipts (incl. pending)",
       paymentExpected: "Expected payments (incl. pending)",
     },
+  },
+  overview: {
+    cashflowTitle: "Cash flow",
+  },
+  search: {
+    placeholder: "Search voucher no., plate, partner, content…",
   },
   period: {
     label: "Period",

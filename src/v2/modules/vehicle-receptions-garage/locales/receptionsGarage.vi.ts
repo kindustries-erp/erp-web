@@ -28,6 +28,10 @@ export const receptionsGarageVi = {
     close: "Đóng",
     groupLookup: "Tra cứu",
     groupOperate: "Thao tác",
+    groupConfig: "Cấu hình",
+    more: "Thao tác",
+    workflowGuide: "Sơ đồ quy trình",
+    checkSettings: "Cấu hình tiếp nhận xe",
   },
   drawer: {
     createTitle: "Phiếu tiếp nhận mới",

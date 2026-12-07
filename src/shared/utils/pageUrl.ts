@@ -86,6 +86,7 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "garage-cashflow-v2",
   "vehicle-check-settings",
   "garage-customer-profiles",
+  "garage-customer-care",
 ];
 
 /** Tab hợp lệ của Hoạt động garage (v2); tab lạ (kể cả `dashboard` cũ) về `overview`. */

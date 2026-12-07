@@ -3,12 +3,12 @@ import { cn } from "@/v2/shared/utils/cn";
 import {
   V2Button,
   V2Divider,
-  V2Stack,
   V2Text,
   V2Tooltip,
 } from "@/v2/shared/components/atoms";
 import type { V2TabItemData } from "./V2TabBar.type";
-import { buildChipTooltipLines } from "./TabBarChipTooltip.helper";
+import { buildChipTooltip } from "./TabBarChipTooltip.helper";
+import { TabBarChipTooltip } from "./TabBarChipTooltip";
 import { TabBarChipComfortable } from "./TabBarChipComfortable";
 import { TabBarChipHeader } from "./TabBarChipHeader";
 import { TabBarChipMetric } from "./TabBarChipMetric";
@@ -58,7 +58,7 @@ export const TabBarChipItem: React.FC<TabBarChipItemProps> = ({
   }
 
   const showProgressBar = indicator === "progress" && !tab.hideProgress;
-  const tooltipLines = buildChipTooltipLines(tab);
+  const tooltip = buildChipTooltip(tab);
 
   const chip = (
     <V2Button
@@ -76,7 +76,7 @@ export const TabBarChipItem: React.FC<TabBarChipItemProps> = ({
         "group relative flex h-auto shrink-0 snap-start flex-col justify-center rounded-none text-left font-normal transition-colors duration-150 select-none cursor-pointer",
         "px-3 py-2 sm:px-3.5 sm:py-2.5",
         equalWidth
-          ? "w-[136px] sm:w-[156px]"
+          ? "w-[152px] sm:w-[180px]"
           : "w-auto min-w-[120px] sm:min-w-[136px]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
         isActive
@@ -122,7 +122,7 @@ export const TabBarChipItem: React.FC<TabBarChipItemProps> = ({
               as="span"
               variant="tab-pill"
               color="inherit"
-              className="font-mono text-[11px] leading-tight text-muted-fg truncate"
+              className="tabular-nums text-[11px] leading-tight text-muted-fg truncate"
             >
               {tab.subLabel ? `${tab.subLabel} ${tab.subValue}` : tab.subValue}
             </V2Text>
@@ -152,21 +152,13 @@ export const TabBarChipItem: React.FC<TabBarChipItemProps> = ({
     </V2Button>
   );
 
-  if (tooltipLines.length === 0) return chip;
-  // Tooltip gom đủ số liệu của chip, phòng khi hàng metric bị cắt vì hết chỗ (V2Tooltip không hiện trên mobile).
+  if (!tooltip) return chip;
+  // Một tooltip cho cả chip, gom đủ số liệu của tab (V2Tooltip không hiện trên mobile).
   return (
     <V2Tooltip
-      side="top"
+      side="bottom"
       delayDuration={150}
-      content={
-        <V2Stack gap="none">
-          {tooltipLines.map((line, idx) => (
-            <V2Text key={idx} as="span" variant="tab-pill" color="inherit">
-              {line}
-            </V2Text>
-          ))}
-        </V2Stack>
-      }
+      content={<TabBarChipTooltip {...tooltip} />}
     >
       {chip}
     </V2Tooltip>

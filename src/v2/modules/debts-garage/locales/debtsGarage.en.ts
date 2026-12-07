@@ -8,13 +8,29 @@ export const debtsGarageEn: typeof debtsGarageVi = {
   },
   tabs: {
     overview: "Overview",
-    debtsOverview: "Debts overview",
     receivable: "Receivable",
     payable: "Payable",
     stats: {
+      aging: "Debt aging",
+      agingReceivable: "Receivable over 30 days",
+      agingPayable: "Payable over 30 days",
+      totalReceivable: "Total receivable",
+      paidReceivable: "Collected",
+      collectionRate: "Collection rate",
+      totalPayable: "Total payable",
+      paidPayable: "Paid",
+      paymentRate: "Payment rate",
+      netBalance: "Net balance",
       remainingReceivable: "Still receivable",
       remainingPayable: "Still payable",
     },
+  },
+  overviewSection: {
+    title: "Debts",
+    hint: "Current balance, not limited to the period",
+  },
+  search: {
+    placeholder: "Search plate, customer, party…",
   },
   horizonDrawer: {
     title: "Receivable: {{horizon}}",

@@ -160,7 +160,7 @@ const openCase = (p, tab) =>
 // Node hóa đơn: khớp đúng số hóa đơn, tránh khớp nhầm node khác có chuỗi số chứa nó.
 const invoiceNode = (invoiceNo) =>
   page
-    .locator(".react-flow__node")
+    .locator(".react-flow__node-traceabilityNode")
     .filter({ has: page.getByText(invoiceNo || "@@", { exact: true }) })
     .first();
 const clickTab = (p, name) =>
@@ -255,6 +255,7 @@ try {
     async () => {
       const before = await linkedOf(caseId);
       await openCase(page);
+      await page.getByRole("button", { name: "Chỉnh sửa" }).first().click();
       await clickTab(page, "Chứng từ liên kết");
       await page
         .locator(".react-flow__node")

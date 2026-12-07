@@ -1,6 +1,8 @@
 import {
+  DEBT_GROUP_BY,
   buildDebtScopeFilterGroup,
   debtGroupDisplayLabel,
+  type DebtGroupBy,
   type DebtGroupRow,
 } from "@/v2/core/debts";
 import type { V2ModuleTab } from "@/v2/shared/components";
@@ -10,13 +12,13 @@ import {
 } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { debtsGarageApi, useDebtGroupListQuery } from "../../api";
 import {
+  GARAGE_DEBTS_SHARED_PARAMS,
   GARAGE_DEBTS_TABLE_IDS,
   GARAGE_DEBTS_TAB_DIRECTION,
 } from "./garageDebtsList.config";
 import type { GarageDebtsListState } from "./GarageDebtsListPage.hook";
-import { DebtsOverviewTab } from "./overview";
 
-/** Tab Tổng quan (dashboard) và hai tab bảng Phải thu / Phải trả, gộp theo `groupBy`. */
+/** Hai tab bảng Phải thu / Phải trả, gộp theo `groupBy`. Tổng quan nợ nằm trong tab Tổng quan của trang. */
 export function buildGarageDebtsTabs(
   state: GarageDebtsListState,
 ): V2ModuleTab<DebtGroupRow>[] {
@@ -29,6 +31,7 @@ export function buildGarageDebtsTabs(
       key,
       label: t(`v2.debtsGarage.tabs.${key}`),
       kind: "list" as const,
+      sharedParams: GARAGE_DEBTS_SHARED_PARAMS,
       // Đổi cách gộp hoặc phạm vi thì dựng lại bảng từ trang 1.
       resetKey: `${groupBy}:${scope}`,
       table: {
@@ -47,7 +50,21 @@ export function buildGarageDebtsTabs(
         preferencesStorage: v2ColumnPreferencesStorage,
         viewPresetStorage: v2ViewPresetStorage,
         emptyLabel: t("v2.debts.empty"),
-        toolbar: { search: {}, filterPanel: {}, filterGroup: scopeGroup },
+        toolbar: {
+          search: { placeholder: t("v2.debtsGarage.search.placeholder") },
+          filterPanel: {},
+          filterGroup: scopeGroup,
+          viewModes: {
+            title: t("v2.debts.groupBy.label"),
+            items: DEBT_GROUP_BY.map((itemKey) => ({
+              key: itemKey,
+              label: t(`v2.debts.groupBy.${itemKey}`),
+            })),
+            activeKey: groupBy,
+            onSelect: (nextKey: string) =>
+              state.setGroupBy(nextKey as DebtGroupBy),
+          },
+        },
         enableRowSelection: true,
         selectedKeys: state.selection.keysOf(direction),
         onSelectionChange: (keys: string[]) =>
@@ -65,28 +82,5 @@ export function buildGarageDebtsTabs(
       },
     };
   });
-  return [
-    {
-      key: "debts-overview",
-      label: t("v2.debtsGarage.tabs.debtsOverview"),
-      kind: "dashboard",
-      content: (
-        <DebtsOverviewTab
-          groupBy={groupBy}
-          onOpenHorizon={state.setHorizon}
-          onOpenGroup={(direction, item) =>
-            state.openGroup(direction, {
-              groupKey: item.groupKey,
-              groupBy: item.groupBy,
-              label:
-                item.partnerName ||
-                item.licensePlates?.join(", ") ||
-                item.partnerCode,
-            })
-          }
-        />
-      ),
-    },
-    ...lists,
-  ];
+  return lists;
 }

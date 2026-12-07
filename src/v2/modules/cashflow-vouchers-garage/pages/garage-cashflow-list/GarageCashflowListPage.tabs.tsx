@@ -16,16 +16,18 @@ import {
   GarageCashflowTab,
 } from "./garageCashflowList.config";
 import type { GarageCashflowChipStats } from "./GarageCashflowChipStats";
+import type { GarageCashflowExtension } from "./GarageCashflowListPage.extension";
 import type { GarageCashflowListState } from "./GarageCashflowListPage.hook";
 import { GarageCashflowOverviewTab } from "./overview/GarageCashflowOverviewTab";
 
 /**
- * Tổng quan (KPI theo kỳ) và Phiếu thu chi (mọi phiếu kể cả dự thu, dự chi; cột Quá hạn ẩn mặc định).
+ * Tổng quan (KPI thu chi theo kỳ, kèm khối `overview` của phần mở rộng) và Phiếu thu chi (mọi phiếu kể cả dự thu, dự chi; cột Quá hạn ẩn mặc định).
  * Số liệu chip (`stats`) do trang truyền vào; thiếu thì chip không có số.
  */
 export function buildGarageCashflowTabs(
   state: GarageCashflowListState,
   stats: GarageCashflowChipStats = {},
+  overview?: GarageCashflowExtension["overview"],
 ): V2ModuleTab<CashflowVoucherRecord>[] {
   const { t } = state;
   const listTab = (
@@ -52,7 +54,10 @@ export function buildGarageCashflowTabs(
       preferencesStorage: v2ColumnPreferencesStorage,
       viewPresetStorage: v2ViewPresetStorage,
       emptyLabel: t("v2.cashflowVouchers.empty"),
-      toolbar: { search: {}, filterPanel: {} },
+      toolbar: {
+        search: { placeholder: t("v2.garageCashflow.search.placeholder") },
+        filterPanel: {},
+      },
     },
     useData: (query) => {
       state.tableQueries.current[key] = query;
@@ -68,11 +73,19 @@ export function buildGarageCashflowTabs(
       tone: "neutral",
       kind: "dashboard",
       ...stats[GarageCashflowTab.OVERVIEW],
+      tooltipRows: [
+        ...(stats[GarageCashflowTab.OVERVIEW]?.tooltipRows ?? []),
+        ...(overview?.tooltipRows ?? []),
+      ],
+      sharedParams: overview?.sharedParams,
       content: (
-        <GarageCashflowOverviewTab
-          period={state.period}
-          onPeriodChange={state.setPeriod}
-        />
+        <div className="flex flex-col gap-6">
+          <GarageCashflowOverviewTab
+            period={state.period}
+            onPeriodChange={state.setPeriod}
+          />
+          {overview?.section}
+        </div>
       ),
     },
     listTab(

@@ -40,6 +40,27 @@ export interface V2TabMetric {
   tone?: "neutral" | "success" | "warning" | "danger";
 }
 
+/** Màu của icon, chấm và thanh trong tooltip chip (nền tối nên dùng bảng màu sáng riêng) */
+export type V2TabTooltipTone =
+  | "neutral"
+  | "success"
+  | "warning"
+  | "orange"
+  | "danger";
+
+/** Một dòng trong tooltip của chip; thiếu cả `value` và `segments` thì là tiêu đề nhóm */
+export interface V2TabTooltipRow {
+  label?: string;
+  value?: string;
+  /** Icon đầu dòng; bỏ trống thì hiện chấm màu */
+  icon?: LucideIcon;
+  tone?: V2TabTooltipTone;
+  /** Tỷ lệ 0–100, vẽ thanh ngang dưới dòng */
+  share?: number;
+  /** Thanh chồng nhiều phần (ví dụ cơ cấu tuổi nợ) */
+  segments?: { share: number; tone: V2TabTooltipTone }[];
+}
+
 export interface V2TabItemData {
   /** Định danh của tab (hỗ trợ cả id và key) */
   id?: string;
@@ -58,6 +79,8 @@ export interface V2TabItemData {
   subLabel?: string;
   /** Danh sách metric phụ chi tiết (1-2 item gọn) */
   metrics?: V2TabMetric[];
+  /** Dòng tooltip đầy đủ của chip STATUS_CHIP; có thì thay các dòng suy từ `metrics` */
+  tooltipRows?: V2TabTooltipRow[];
   /** Tỷ lệ phần trăm tuỳ chọn (ví dụ: 82.5). Nếu bỏ trống sẽ tự tính theo badgeCount / total */
   percentage?: number;
   /** Tùy chọn ẩn thanh hairline progress bar */

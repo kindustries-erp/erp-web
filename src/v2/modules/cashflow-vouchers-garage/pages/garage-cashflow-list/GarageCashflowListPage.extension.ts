@@ -1,6 +1,7 @@
 import type * as React from "react";
 import type { CashflowVoucherRecord } from "@/v2/core/cashflow-vouchers";
 import type { V2ModuleTab } from "@/v2/shared/components";
+import type { V2TabTooltipRow } from "@/v2/shared/components/molecules/v2-tab-bar";
 import type { GarageCashflowDrawerState } from "../../drawers/garage-cashflow-drawer";
 
 /** Thứ module khác (công nợ) gắn thêm vào trang thu chi: tab, nút header và overlay. */
@@ -10,6 +11,12 @@ export interface GarageCashflowExtension {
   /** Nút header khi tab đang mở thuộc phần mở rộng; `null` thì không có nút. */
   actions: React.ReactNode;
   overlays: React.ReactNode;
+  /** Phần góp vào tab Tổng quan: khối nội dung, dòng tooltip và tham số URL cần giữ. */
+  overview?: {
+    section: React.ReactNode;
+    tooltipRows: V2TabTooltipRow[];
+    sharedParams: readonly string[];
+  };
 }
 
 export interface GarageCashflowExtensionContext {

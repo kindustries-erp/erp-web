@@ -5,9 +5,21 @@ import { cn } from "@/v2/shared/utils/cn";
 import { V2_PHONE_PREFIX, toV2PhoneLocal } from "@/v2/shared/utils/v2Phone";
 import type { V2PhoneInputProps } from "./V2PhoneInput.type";
 
-/** Tiền tố `+84` cố định đặt trong ô (dùng chung với ô SĐT có gợi ý). */
-export const V2PhonePrefix: React.FC = () => (
-  <span className="text-sm font-medium tabular-nums text-muted-fg">
+/**
+ * Tiền tố `+84` cố định đặt trong ô (dùng chung với ô SĐT có gợi ý).
+ * `leading-[normal]` khớp line-height mặc định của chữ trong `<input>`, để `+84` cùng hàng với số nhập.
+ */
+export const V2PhonePrefix: React.FC<{ className?: string }> = ({
+  className,
+}) => (
+  <span
+    // `leading-[normal]` đặt sau `className`: cỡ chữ truyền vào (`text-xs`…) kéo theo line-height riêng.
+    className={cn(
+      "text-sm tabular-nums text-muted-fg",
+      className,
+      "leading-[normal]",
+    )}
+  >
     {V2_PHONE_PREFIX}
   </span>
 );
@@ -23,7 +35,7 @@ export const V2PhoneInput = React.forwardRef<
     inputMode="numeric"
     autoComplete="tel-national"
     leftIcon={<V2PhonePrefix />}
-    inputClassName={cn("tabular-nums", inputClassName)}
+    inputClassName={cn("pl-10 tabular-nums", inputClassName)}
     value={value}
     onChange={(e) => onChange(toV2PhoneLocal(e.target.value))}
     {...props}

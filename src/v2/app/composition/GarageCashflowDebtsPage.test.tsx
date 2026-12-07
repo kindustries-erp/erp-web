@@ -7,9 +7,10 @@ vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
   useV2HasPermission: () => permission.canRead,
 }));
 vi.mock("@/v2/modules/debts-garage", () => ({
+  GARAGE_DEBTS_SHARED_PARAMS: ["groupBy"],
   useDebtsAnalyticsQuery: () => ({ data: undefined }),
   useGarageDebtsTabs: ({ activeKey }: { activeKey: string }) => ({
-    tabs: ["debts-overview", "receivable", "payable"].map((key) => ({
+    tabs: ["receivable", "payable"].map((key) => ({
       key,
       label: key,
       kind: "dashboard",
@@ -18,6 +19,7 @@ vi.mock("@/v2/modules/debts-garage", () => ({
     actions:
       activeKey === "payable" ? <span data-testid="debt-actions" /> : null,
     overlays: <span data-testid="debt-overlays" />,
+    overviewSection: <span data-testid="debt-overview-section" />,
   }),
 }));
 vi.mock("@/v2/modules/cashflow-vouchers-garage", () => ({
@@ -35,6 +37,7 @@ vi.mock("@/v2/modules/cashflow-vouchers-garage", () => ({
         <span data-testid="styled">
           {ext.tabs.every((tab) => tab.tone && tab.icon) ? "yes" : "no"}
         </span>
+        {ext.overview?.section}
         {ext.actions}
         {ext.overlays}
       </div>
@@ -49,11 +52,10 @@ describe("GarageCashflowDebtsPage", () => {
     permission.canRead = true;
   });
 
-  it("có quyền công nợ: ba tab công nợ có icon và chấm màu, kèm nút và overlay", () => {
+  it("có quyền công nợ: hai tab công nợ có icon và chấm màu, kèm khối tổng quan, nút và overlay", () => {
     render(<GarageCashflowDebtsPage />);
-    expect(screen.getByTestId("keys").textContent).toBe(
-      "debts-overview,receivable,payable",
-    );
+    expect(screen.getByTestId("keys").textContent).toBe("receivable,payable");
+    expect(screen.getByTestId("debt-overview-section")).toBeInTheDocument();
     expect(screen.getByTestId("styled").textContent).toBe("yes");
     expect(screen.getByTestId("debt-actions")).toBeInTheDocument();
     expect(screen.getByTestId("debt-overlays")).toBeInTheDocument();
@@ -63,6 +65,7 @@ describe("GarageCashflowDebtsPage", () => {
     permission.canRead = false;
     render(<GarageCashflowDebtsPage />);
     expect(screen.getByTestId("keys").textContent).toBe("");
+    expect(screen.queryByTestId("debt-overview-section")).toBeNull();
     expect(screen.queryByTestId("debt-actions")).toBeNull();
     expect(screen.queryByTestId("debt-overlays")).toBeNull();
   });

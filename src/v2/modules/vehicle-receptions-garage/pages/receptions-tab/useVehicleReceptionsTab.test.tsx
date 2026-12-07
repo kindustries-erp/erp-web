@@ -69,6 +69,28 @@ describe("useVehicleReceptionsTab", () => {
     expect(result.current.table.toolbar?.create).toBeUndefined();
   });
 
+  it("chia nhóm Tra cứu / Thao tác / Cấu hình trong dropdown nút hành động", () => {
+    const onOpenGuide = vi.fn();
+    const { result } = renderHook(() =>
+      useVehicleReceptionsTab({ onOpenGuide }),
+    );
+    const create = result.current.table.toolbar?.create;
+    expect(create?.actions?.map((g) => g.groupLabel)).toEqual([
+      "Tra cứu",
+      "Thao tác",
+      "Cấu hình",
+    ]);
+    create?.actions?.[0].items[0].onClick?.();
+    expect(onOpenGuide).toHaveBeenCalledTimes(1);
+
+    canCreate = false;
+    const { result: readOnly } = renderHook(() =>
+      useVehicleReceptionsTab({ onOpenGuide }),
+    );
+    expect(readOnly.current.table.toolbar?.create?.onClick).toBeUndefined();
+    expect(readOnly.current.table.toolbar?.create?.label).toBe("Thao tác");
+  });
+
   it("lọc nhanh theo trạng thái truyền status vào query danh sách", () => {
     const { result } = renderHook(() => useVehicleReceptionsTab());
     const query = { page: 1 } as unknown as V2TableQuery;
