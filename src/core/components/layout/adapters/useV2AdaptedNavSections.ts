@@ -35,6 +35,7 @@ import {
   Sliders,
   Calculator,
   Contact,
+  MessageSquareText,
 } from "lucide-react";
 
 export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
@@ -120,6 +121,11 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
   // Hồ sơ khách garage: resource `garage_customers` chưa có trong enum V1 nên dùng chuỗi
   const canReadGarageCustomers = useHasPermission(
     "garage_customers",
+    ErpAction.READ,
+  );
+  // Chăm sóc khách qua Zalo: resource `garage_customer_care` chưa có trong enum V1
+  const canReadGarageCustomerCare = useHasPermission(
+    "garage_customer_care",
     ErpAction.READ,
   );
   const canReadGarageOpex = canReadGarageCases;
@@ -492,6 +498,14 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           label: t("nav.items.garageCustomerProfiles", "Khách hàng garage"),
           icon: Contact,
           href: "/garage-customer-profiles",
+        });
+      }
+      if (canReadGarageCustomerCare && isAdminEmail) {
+        items.push({
+          id: "garage-customer-care",
+          label: t("nav.items.garageCustomerCare", "Chăm sóc khách Zalo"),
+          icon: MessageSquareText,
+          href: "/garage-customer-care",
         });
       }
       if (canReadGarageOpex) {

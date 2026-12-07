@@ -82,6 +82,7 @@ export const breadcrumbVi = {
   garagePartners: "Công nợ garage",
   garageDebts: "Công nợ garage",
   garageCustomerProfiles: "Khách hàng garage",
+  garageCustomerCare: "Chăm sóc khách Zalo",
   garageCustomers: "Công nợ khách hàng",
   garageSuppliers: "Nhà cung cấp",
 };

@@ -23,6 +23,7 @@
     "e2e:file-attachments": "node e2e/file-attachments.e2e.mjs",
     "e2e:garage-procurement": "node e2e/garage-procurement.e2e.mjs",
     "e2e:garage-tabs-regroup": "node e2e/garage-tabs-regroup.e2e.mjs",
+    "e2e:customer-care-garage": "node e2e/customer-care-garage.e2e.mjs",
     "e2e:garage-link-override": "node e2e/garage-link-override.e2e.mjs",
     "e2e:garage-save-and-act": "node e2e/garage-save-and-act.e2e.mjs",
     "e2e:garage-traceability": "node e2e/garage-traceability.e2e.mjs",

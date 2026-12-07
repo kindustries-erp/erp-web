@@ -25,6 +25,7 @@ import {
   Landmark,
   Banknote,
   Contact,
+  MessageSquareText,
 } from "lucide-react";
 import type { V2SidebarItem } from "@/v2/shared/components/organisms/v2-sidebar";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
@@ -347,6 +348,18 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         adminOnly: true,
         permission: {
           collection: V2ErpResource.GARAGE_CUSTOMERS,
+          action: V2ErpAction.READ,
+        },
+      },
+      {
+        id: "garage-customer-care",
+        labelKey: "v2.nav.items.garageCustomerCare",
+        fallback: "Chăm sóc khách Zalo",
+        icon: MessageSquareText,
+        href: "/garage-customer-care",
+        adminOnly: true,
+        permission: {
+          collection: V2ErpResource.GARAGE_CUSTOMER_CARE,
           action: V2ErpAction.READ,
         },
       },

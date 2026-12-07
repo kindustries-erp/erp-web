@@ -120,6 +120,11 @@ const GarageCustomersV2Page = lazy(() =>
     default: m.GarageCustomersPage,
   })),
 );
+const CustomerCareGarageV2Page = lazy(() =>
+  import("@/v2/modules/customer-care-garage").then((m) => ({
+    default: m.CustomerCareGaragePage,
+  })),
+);
 
 const OpexGarageV2Page = lazy(() =>
   import("@/v2/modules/operating-expenses-garage").then((m) => ({
@@ -486,6 +491,8 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
     adminOnly(<VehicleCheckSettingsV2Page />, GARAGE_V2_TEST_EMAILS),
   "garage-customer-profiles": () =>
     adminOnly(<GarageCustomersV2Page />, GARAGE_V2_TEST_EMAILS),
+  "garage-customer-care": () =>
+    adminOnly(<CustomerCareGarageV2Page />, GARAGE_V2_TEST_EMAILS),
 };
 
 const PAGE_PRELOADERS: Partial<Record<PageKey, PageLoader>> = {

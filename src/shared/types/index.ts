@@ -73,6 +73,7 @@ export type PageKey =
   | "garage-opex-v2"
   | "vehicle-check-settings"
   | "garage-customer-profiles"
+  | "garage-customer-care"
   | "garage-customers"
   | "garage-partners"
   | "garage-debts"

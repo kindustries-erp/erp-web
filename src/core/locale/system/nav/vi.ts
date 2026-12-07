@@ -140,6 +140,7 @@ export const navVi = {
     garagePartners: "Công nợ garage",
     garageDebts: "Công nợ garage",
     garageCustomerProfiles: "Khách hàng garage",
+    garageCustomerCare: "Chăm sóc khách Zalo",
     garageCashflowV2: "Thu chi và Công nợ garage (v2)",
     garageCustomers: "Khách hàng",
     garageSuppliers: "Nhà cung cấp",

@@ -35,7 +35,9 @@ export const CustomerPhoneInput: React.FC<CustomerPhoneInputProps> = (
         aria-label={props.label}
         type="tel"
         inputMode="numeric"
-        leftIcon={<V2PhonePrefix />}
+        sizeVariant="sm"
+        leftIcon={<V2PhonePrefix className="text-xs" />}
+        inputClassName="pl-9 tabular-nums"
         placeholder={t(k("placeholder"))}
         value={props.phoneLocal}
         onChange={f.type}
