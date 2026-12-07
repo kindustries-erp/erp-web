@@ -19,14 +19,28 @@ import { useCreateGarageCaseFromReception } from "../../hooks/useOpenGarageCase"
 import { useReceptionOpenParam } from "../../hooks/useReceptionOpenParam";
 import { useReceptionQuickPrintStore } from "../../hooks/useReceptionQuickPrintStore";
 import "../../receptionsGarage.locale";
-import { buildReceptionRowActions, createIcon } from "./receptionsTab.actions";
+import {
+  buildReceptionRowActions,
+  buildReceptionToolbarCreate,
+} from "./receptionsTab.actions";
 
 export const RECEPTIONS_TAB_KEY = "receptions";
 export const RECEPTIONS_TABLE_ID = "v2-vehicle-receptions-garage-table";
 const ALL = "all";
 
+export interface UseVehicleReceptionsTabOptions {
+  onOpenGuide?: () => void;
+}
+
+const openCheckSettings = () => {
+  window.history.pushState(null, "", "/vehicle-check-settings");
+  window.dispatchEvent(new PopStateEvent("popstate"));
+};
+
 /** Tab "Tiếp nhận xe" để ghép vào trang garage: bảng phiếu, lọc nhanh theo trạng thái, nút thêm. */
-export function useVehicleReceptionsTab(): V2ModuleListTab<ReceptionListItem> {
+export function useVehicleReceptionsTab(
+  options: UseVehicleReceptionsTabOptions = {},
+): V2ModuleListTab<ReceptionListItem> {
   const { t } = useV2Translation();
   const k = (key: string) => t(`v2.receptionsGarage.${key}`);
   const canCreate = useV2HasPermission({
@@ -107,15 +121,13 @@ export function useVehicleReceptionsTab(): V2ModuleListTab<ReceptionListItem> {
           activeKey: statusGroup,
           onChange: setStatusGroup,
         },
-        ...(canCreate
-          ? {
-              create: {
-                label: k("actions.create"),
-                icon: createIcon,
-                onClick: openNew,
-              },
-            }
-          : {}),
+        create: buildReceptionToolbarCreate({
+          t,
+          canCreate,
+          onCreate: openNew,
+          onOpenGuide: options.onOpenGuide,
+          onOpenSettings: canUpdate ? openCheckSettings : undefined,
+        }),
       },
     },
     useData: (query) => useReceptionListQuery(query, status, onListError),

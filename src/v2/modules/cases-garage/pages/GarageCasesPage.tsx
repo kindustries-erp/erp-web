@@ -1,4 +1,4 @@
-import type * as React from "react";
+import * as React from "react";
 import { Car } from "lucide-react";
 import type {
   GarageCaseListItem,
@@ -11,6 +11,7 @@ import {
   useVehicleReceptionsTab,
 } from "@/v2/modules/vehicle-receptions-garage";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
+import { useV2SearchParams } from "@/v2/shared/hooks/useV2SearchParams";
 import { LineItemSearchFieldProvider } from "@/v2/shared/context/LineItemSearchFieldContext";
 import {
   V2ModulePage,
@@ -23,6 +24,7 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { GarageCaseCreateDrawer } from "../drawers/GarageCaseCreateDrawer";
 import { GarageCaseDetailDrawer } from "../drawers/GarageCaseDetailDrawer";
 import { useGarageCaseOpenParam } from "../hooks/useGarageCaseOpenParam";
+import type { CaseListParams } from "../domain/caseQuery.type";
 import { buildGarageCasesTabs } from "./GarageCasesPage.tabs";
 import { useGarageCasesTabStats } from "./useGarageCasesTabStats";
 import { useGarageCasesHeader } from "./useGarageCasesHeader";
@@ -49,11 +51,26 @@ function GarageCasesContent({
   branchId,
 }: GarageCasesPageProps) {
   const { t } = useV2Translation();
-  const { tab: casesTab, getTableParams } = useGarageCasesListTab();
+  const searchParams = useV2SearchParams();
+  const activeTab = searchParams.get("tab") ?? "overview";
+  const showHeaderActions = activeTab === "overview";
+  const tableParamsRef = React.useRef<() => CaseListParams>(() => ({}));
   const { openId, openTab, openEdit, creating, fromReception, open, close } =
     useGarageCaseOpenParam();
-  const header = useGarageCasesHeader({ WorkflowGuide, getTableParams });
-  const receptionsTab = useVehicleReceptionsTab();
+  const header = useGarageCasesHeader({
+    WorkflowGuide,
+    getTableParams: () => tableParamsRef.current(),
+  });
+  const { tab: casesTab, getTableParams } = useGarageCasesListTab({
+    canSync: header.canSync,
+    onOpenExport: header.openExport,
+    onOpenSync: header.openSync,
+    onOpenGuide: header.openGuide,
+  });
+  tableParamsRef.current = getTableParams;
+  const receptionsTab = useVehicleReceptionsTab({
+    onOpenGuide: header.openGuide,
+  });
   const canReadReceptions = useV2HasPermission({
     collection: V2ErpResource.GARAGE_VEHICLE_RECEPTIONS,
     action: V2ErpAction.READ,
@@ -72,13 +89,17 @@ function GarageCasesContent({
     casesTab,
     canReadWorkshop,
     branchId,
+    canSync: header.canSync,
+    onOpenExport: header.openExport,
+    onOpenSync: header.openSync,
+    onOpenGuide: header.openGuide,
   });
 
   return (
     <V2ModulePage<GarageCaseListItem>
       title={t("v2.garageCasesPage.title", "Hoạt động garage")}
       icon={<Car className="h-4 w-4" />}
-      actions={header.actions}
+      actions={showHeaderActions ? header.actions : undefined}
       overlays={
         <>
           {header.overlays}

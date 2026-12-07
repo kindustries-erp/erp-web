@@ -30,6 +30,10 @@ export const receptionsGarageEn: typeof receptionsGarageVi = {
     close: "Close",
     groupLookup: "Lookup",
     groupOperate: "Actions",
+    groupConfig: "Configuration",
+    more: "Actions",
+    workflowGuide: "Workflow guide",
+    checkSettings: "Vehicle reception settings",
   },
   drawer: {
     createTitle: "New reception form",

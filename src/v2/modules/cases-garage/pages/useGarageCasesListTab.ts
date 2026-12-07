@@ -1,5 +1,4 @@
 import * as React from "react";
-import { Plus } from "lucide-react";
 import {
   buildGarageCaseColumns,
   buildGarageCaseRowActions,
@@ -28,12 +27,20 @@ import {
   GARAGE_CASES_TAB_KEY,
   useGarageCaseStatusGroup,
 } from "../hooks/useGarageCaseStatusGroup";
+import { buildGarageCasesToolbarCreate } from "./garageCasesTab.actions";
 
 export const GARAGE_CASES_TABLE_ID = "v2-garage-cases-table";
 const OPTIONS_PAGE_SIZE = 20;
 
 const toast = (title: string, variant: "success" | "destructive") =>
   useV2ToastStore.getState().showToast({ title, variant });
+
+export interface GarageCasesListTabInput {
+  canSync?: boolean;
+  onOpenExport: () => void;
+  onOpenSync: () => void;
+  onOpenGuide?: () => void;
+}
 
 export interface GarageCasesListTab {
   tab: V2ModuleListTab<GarageCaseListItem>;
@@ -42,7 +49,12 @@ export interface GarageCasesListTab {
 }
 
 /** Cấu hình tab Phiếu dịch vụ: cột, chế độ xem, dữ liệu và thao tác trên dòng. */
-export function useGarageCasesListTab(): GarageCasesListTab {
+export function useGarageCasesListTab({
+  canSync = false,
+  onOpenExport,
+  onOpenSync,
+  onOpenGuide,
+}: GarageCasesListTabInput): GarageCasesListTab {
   const { t, locale } = useV2Translation();
   const canUpdate = useV2HasPermission({
     collection: V2ErpResource.GARAGE,
@@ -157,15 +169,15 @@ export function useGarageCasesListTab(): GarageCasesListTab {
           activeKey: statusGroup,
           onChange: setStatusGroup,
         },
-        ...(canCreate
-          ? {
-              create: {
-                label: t("v2.garageCasesPage.create.add", "Thêm phiếu dịch vụ"),
-                icon: React.createElement(Plus, { className: "h-4 w-4" }),
-                onClick: () => openNew(),
-              },
-            }
-          : {}),
+        create: buildGarageCasesToolbarCreate({
+          t,
+          canCreate,
+          canSync,
+          onCreate: () => openNew(),
+          onOpenExport,
+          onOpenSync,
+          onOpenGuide,
+        }),
       },
     },
     useData: (query) => {

@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { caseItem } from "@/v2/core/cases-garage/components/garage-cases-table/mocks/garageCaseColumns.fixture";
 import { casesApi } from "../api/casesApi";
@@ -18,10 +24,14 @@ const permission = vi.hoisted(() => ({
   allowed: true,
   /** Tài nguyên bị từ chối riêng, ví dụ `garage_workshop`. */
   denied: [] as string[],
+  /** Hành động bị từ chối riêng, ví dụ `create`. */
+  deniedActions: [] as string[],
 }));
 vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
-  useV2HasPermission: (p: { collection: string }) =>
-    permission.allowed && !permission.denied.includes(p.collection),
+  useV2HasPermission: (p: { collection: string; action?: string }) =>
+    permission.allowed &&
+    !permission.denied.includes(p.collection) &&
+    !(p.action && permission.deniedActions.includes(p.action)),
 }));
 vi.mock("./GarageWorkshopProgressPage.embedded", () => ({
   GarageWorkshopProgressEmbedded: ({ branchId }: { branchId?: string }) => (
@@ -75,6 +85,7 @@ describe("trang phiếu dịch vụ garage V2", () => {
     window.localStorage.clear();
     permission.allowed = true;
     permission.denied = [];
+    permission.deniedActions = [];
     vi.mocked(casesApi.configOptions).mockResolvedValue({
       categories: [],
       attributeDefs: [],
@@ -183,18 +194,21 @@ describe("trang phiếu dịch vụ garage V2", () => {
     );
   });
 
-  it("nút Sơ đồ quy trình mở và đóng drawer được ghép từ ngoài", () => {
+  it("nút Sơ đồ quy trình ở tab Tổng quan nằm trong dropdown và mở/đóng được", () => {
     const Guide = ({ onClose }: { onClose: () => void }) => (
       <button data-testid="guide" onClick={onClose} />
     );
     renderAt("/garage-cases-v2", Guide);
     expect(screen.queryByTestId("guide")).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: /^(Thao tác khác|More actions)$/ }),
+    );
     fireEvent.click(screen.getByText(/Sơ đồ quy trình|Workflow guide/));
     fireEvent.click(screen.getByTestId("guide"));
     expect(screen.queryByTestId("guide")).toBeNull();
   });
 
-  it("nút Đồng bộ mở drawer đồng bộ; không có quyền thì không có nút", () => {
+  it("nút Đồng bộ ở tab Tổng quan mở drawer đồng bộ; thiếu quyền thì ẩn nút Đồng bộ", () => {
     const first = renderAt("/garage-cases-v2");
     expect(screen.queryByTestId("sync-drawer")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /^(Đồng bộ|Sync)$/ }));
@@ -202,21 +216,33 @@ describe("trang phiếu dịch vụ garage V2", () => {
     expect(screen.queryByTestId("sync-drawer")).toBeNull();
     first.unmount();
 
-    permission.allowed = false;
+    permission.deniedActions = ["create"];
     renderAt("/garage-cases-v2");
     expect(
       screen.queryByRole("button", { name: /^(Đồng bộ|Sync)$/ }),
     ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: /^(Thao tác|Actions)$/ }),
+    ).toBeTruthy();
   });
 
-  it("Xuất Excel nhận đúng bộ lọc mà bảng đang gửi lên API", async () => {
+  it("Xuất Excel trên ?tab=cases nằm trong dropdown nút hành động và nhận đúng bộ lọc", async () => {
     renderAt(
       "/garage-cases-v2?tab=cases&cases.q=PDV&cases.sort=-caseDate&cases.status=completed",
     );
     await screen.findAllByText(caseItem().caseCode);
+    expect(
+      screen.queryByRole("button", { name: /^(Xuất Excel|Export Excel)$/ }),
+    ).toBeNull();
+    const casesToolbar = document.querySelector(
+      '[data-toolbar-slot="cases"]',
+    ) as HTMLElement;
     fireEvent.click(
-      screen.getByRole("button", { name: /^(Xuất Excel|Export Excel)$/ }),
+      within(casesToolbar).getByRole("button", {
+        name: /^(Thao tác khác|More actions)$/,
+      }),
     );
+    fireEvent.click(screen.getByText(/^(Xuất Excel|Export Excel)$/));
     const drawer = screen.getByTestId("export-drawer") as HTMLButtonElement;
     expect(JSON.parse(drawer.value)).toMatchObject({
       search: "PDV",
