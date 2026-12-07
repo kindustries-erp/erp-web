@@ -490,7 +490,7 @@ describe("useV2AdaptedNavSections - V2 items visibility for admin@liouni.com", (
 
     const garageCashflowV2 = findNavChild(allItems, "garage-cashflow-v2");
     expect(garageCashflowV2).toBeDefined();
-    expect(garageCashflowV2?.label).toContain("Công nợ");
+    expect(garageCashflowV2?.label).toContain("Tài chính");
     expect(garageCashflowV2?.label).toContain("(v2)");
     expect(garageCashflowV2?.href).toBe("/garage-cashflow-v2");
   });

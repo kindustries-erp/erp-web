@@ -57,16 +57,21 @@ const pick = (label: string) => {
   fireEvent.click(options[options.length - 1]);
 };
 
+const pickFromPopover = (label: string) => {
+  const toggle = screen.getAllByRole("button", {
+    name: new RegExp("^\\s*Xem theo"),
+    hidden: true,
+  })[0];
+  fireEvent.click(toggle);
+  fireEvent.click(screen.getByRole("option", { name: new RegExp(label) }));
+};
+
 const metric = (v: number) => ({ total: v, pageSubtotal: v, cumulative: v });
 
-describe("Công nợ trong Thu chi và Công nợ — Xem theo", () => {
+describe("Công nợ trong Tài chính Garage — Xem theo", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    window.history.replaceState(
-      null,
-      "",
-      "/garage-cashflow-v2?tab=debts-overview",
-    );
+    window.history.replaceState(null, "", "/garage-cashflow-v2?tab=overview");
     api.analytics.mockResolvedValue(debtsAnalyticsFixture);
     api.options.mockResolvedValue({ items: [], total: 0, next: null });
     api.cases.mockResolvedValue({ items: [], total: 0, extra: null });
@@ -81,7 +86,7 @@ describe("Công nợ trong Thu chi và Công nợ — Xem theo", () => {
     window.history.replaceState(
       null,
       "",
-      "/garage-cashflow-v2?tab=debts-overview&groupBy=customer",
+      "/garage-cashflow-v2?tab=overview&groupBy=customer",
     );
     renderPage();
     expect(await screen.findByTestId("debts-overview-tab")).toBeInTheDocument();
@@ -102,13 +107,17 @@ describe("Công nợ trong Thu chi và Công nợ — Xem theo", () => {
     expect(window.location.search).toContain("groupBy=customer");
   });
 
-  it("chọn Đối tượng ở tab Phải thu: bảng tải lại từ trang 1 theo party", async () => {
+  it("chọn Đối tượng ở tab Phải thu qua popover: bảng tải lại từ trang 1 theo party", async () => {
     renderPage();
     fireEvent.click(
       screen.getByRole("tab", { name: new RegExp("^\\s*Phải thu") }),
     );
     expect((await screen.findAllByText("30A12345")).length).toBeGreaterThan(0);
-    pick("Đối tượng");
+    // Panel Tổng quan còn mount nhưng ẩn; tab bảng không có nút "Xem theo" riêng.
+    expect(
+      screen.getByTestId("debt-group-by-select").closest('[role="tabpanel"]'),
+    ).toHaveAttribute("aria-hidden", "true");
+    pickFromPopover("Đối tượng");
     await waitFor(() =>
       expect(api.list).toHaveBeenLastCalledWith(
         "RECEIVABLE",
@@ -125,7 +134,7 @@ describe("Công nợ trong Thu chi và Công nợ — Xem theo", () => {
     );
     fireEvent.click((await screen.findAllByText("30A12345"))[0]);
     expect(await screen.findByTestId("debt-group-drawer")).toBeInTheDocument();
-    pick("Khách hàng");
+    pickFromPopover("Khách hàng");
     await waitFor(() =>
       expect(screen.queryByTestId("debt-group-drawer")).toBeNull(),
     );

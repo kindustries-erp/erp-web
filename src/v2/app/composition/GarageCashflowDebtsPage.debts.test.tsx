@@ -69,14 +69,10 @@ const summary = (total: number) => ({
   cumulative: total,
 });
 
-describe("Công nợ trong Thu chi và Công nợ", () => {
+describe("Công nợ trong Tài chính Garage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    window.history.replaceState(
-      null,
-      "",
-      "/garage-cashflow-v2?tab=debts-overview",
-    );
+    window.history.replaceState(null, "", "/garage-cashflow-v2?tab=overview");
     api.analytics.mockResolvedValue(debtsAnalyticsFixture);
     api.options.mockResolvedValue({ items: [], total: 0, next: null });
     api.list.mockImplementation((direction: string) =>
@@ -171,9 +167,9 @@ describe("Công nợ trong Thu chi và Công nợ", () => {
     );
     expect((await screen.findAllByText("30A12345")).length).toBeGreaterThan(0);
     const toggle = screen.getAllByRole("button", {
-      name: new RegExp("^\\s*Hiển thị"),
+      name: new RegExp("^\\s*Xem theo"),
     })[0];
-    expect(toggle).toHaveTextContent("Còn nợ");
+    expect(toggle).toHaveTextContent("Xe • Còn nợ");
     fireEvent.click(toggle);
     fireEvent.click(screen.getByRole("option", { name: /Tất cả/ }));
     await waitFor(() =>

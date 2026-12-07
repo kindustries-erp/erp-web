@@ -30,9 +30,13 @@ export function GarageWorkshopFilters({
   onScopeChange,
 }: GarageWorkshopFiltersProps) {
   const { t } = useV2Translation();
-  const width = isDesktop ? "w-48" : "w-full";
+  const comboClass = isDesktop ? "h-8 w-40" : "w-full";
   return (
-    <V2Stack className={isDesktop ? "flex-row gap-2" : "w-full gap-2"}>
+    <V2Stack
+      className={
+        isDesktop ? "flex-row items-center gap-1.5 sm:gap-2" : "w-full gap-2"
+      }
+    >
       <V2SearchInput
         value={search}
         onChange={onSearchChange}
@@ -40,7 +44,7 @@ export function GarageWorkshopFilters({
           k("searchPlaceholder"),
           "Tìm biển số, mã phiếu, khách, người làm",
         )}
-        className={isDesktop ? "max-w-md" : "w-full"}
+        className={isDesktop ? "w-52 lg:w-64" : "w-full"}
       />
       {showScope ? (
         <V2Combobox
@@ -57,7 +61,7 @@ export function GarageWorkshopFilters({
             { value: "all", label: t(k("scopeAll"), "Tất cả chi nhánh") },
           ]}
           aria-label={t(k("scope"), "Phạm vi chi nhánh")}
-          className={width}
+          className={comboClass}
         />
       ) : null}
       <V2Combobox
@@ -68,7 +72,7 @@ export function GarageWorkshopFilters({
         options={[{ value: "OJ", label: t(k("classificationOj"), "Xe OJ") }]}
         placeholder={t(k("classificationAll"), "Tất cả phân loại")}
         aria-label={t(k("classification"), "Phân loại")}
-        className={width}
+        className={comboClass}
       />
     </V2Stack>
   );

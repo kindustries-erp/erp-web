@@ -1,8 +1,17 @@
-import { ClipboardPlus, Eye, Plus, Printer } from "lucide-react";
+import {
+  ClipboardPlus,
+  Eye,
+  Network,
+  Plus,
+  Printer,
+  Settings,
+} from "lucide-react";
 import {
   canCreateCase,
   type ReceptionListItem,
 } from "@/v2/core/vehicle-receptions";
+import type { V2DropdownGroup } from "@/v2/shared/components";
+import type { V2TableToolbarConfig } from "@/v2/shared/components/organisms/v2-standard-table";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
 
 type Translate = (key: string, fallback?: string) => string;
@@ -56,3 +65,81 @@ export const buildReceptionRowActions =
       });
     return groups;
   };
+
+export interface BuildReceptionToolbarCreateInput {
+  t: Translate;
+  canCreate: boolean;
+  onCreate: () => void;
+  onOpenGuide?: () => void;
+  onOpenSettings?: () => void;
+}
+
+const TOOLBAR_ICON = "h-4 w-4";
+
+/**
+ * Nút hành động chính + menu dropdown chia nhóm trên toolbar tab Tiếp nhận xe:
+ * nhóm "Tra cứu" (Sơ đồ quy trình), "Thao tác" (Thêm phiếu tiếp nhận), "Cấu hình" (Cấu hình tiếp nhận xe).
+ */
+export function buildReceptionToolbarCreate({
+  t,
+  canCreate,
+  onCreate,
+  onOpenGuide,
+  onOpenSettings,
+}: BuildReceptionToolbarCreateInput): V2TableToolbarConfig["create"] {
+  const actions: V2DropdownGroup[] = [
+    {
+      groupLabel: t(k("groupLookup")),
+      hidden: !onOpenGuide,
+      items: onOpenGuide
+        ? [
+            {
+              key: "guide",
+              label: t(k("workflowGuide")),
+              icon: <Network className={TOOLBAR_ICON} />,
+              onClick: onOpenGuide,
+            },
+          ]
+        : [],
+    },
+    {
+      groupLabel: t(k("groupOperate")),
+      hidden: !canCreate,
+      items: [
+        {
+          key: "create",
+          label: t(k("create")),
+          icon: <Plus className={TOOLBAR_ICON} />,
+          hidden: !canCreate,
+          onClick: onCreate,
+        },
+      ],
+    },
+    {
+      groupLabel: t(k("groupConfig")),
+      hidden: !onOpenSettings,
+      items: onOpenSettings
+        ? [
+            {
+              key: "settings",
+              label: t(k("checkSettings")),
+              icon: <Settings className={TOOLBAR_ICON} />,
+              onClick: onOpenSettings,
+            },
+          ]
+        : [],
+    },
+  ];
+
+  const hasVisibleActions = actions.some((g) => !g.hidden);
+  if (!canCreate) {
+    return hasVisibleActions ? { label: t(k("more")), actions } : undefined;
+  }
+
+  return {
+    label: t(k("create")),
+    icon: createIcon,
+    onClick: onCreate,
+    actions: hasVisibleActions ? actions : undefined,
+  };
+}

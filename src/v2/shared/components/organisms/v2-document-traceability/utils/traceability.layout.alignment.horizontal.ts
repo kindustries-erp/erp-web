@@ -6,6 +6,8 @@ export const HORIZONTAL_METRICS = {
   columnWidth: 300,
   headerHeight: 0,
   rowGap: 180,
+  nodeGapY: 76,
+  defaultNodeHeight: 140,
   minColumnHeight: 220,
   bottomPadding: 24,
 };
@@ -29,19 +31,44 @@ export function alignHorizontal(
   upstream: Map<string, string[]>,
   positions: Map<string, { x: number; y: number }>,
   dimensions: Map<TraceabilityStageKey, { width: number; height: number }>,
+  nodeHeights?: Map<string, number>,
+  nodeWidths?: Map<string, number>,
 ) {
-  const { columnWidth, headerHeight, rowGap, minColumnHeight, bottomPadding } =
-    HORIZONTAL_METRICS;
-  const nodeX = (columnWidth - CARD_WIDTH) / 2;
+  const {
+    columnWidth,
+    headerHeight,
+    rowGap,
+    nodeGapY,
+    defaultNodeHeight,
+    minColumnHeight,
+    bottomPadding,
+  } = HORIZONTAL_METRICS;
+  const widthOf = (nodeId: string) => nodeWidths?.get(nodeId) ?? CARD_WIDTH;
+  const stepAfter = (nodeId: string) => {
+    const h = nodeHeights?.get(nodeId);
+    return h !== undefined ? Math.max(rowGap, h + nodeGapY) : rowGap;
+  };
+  const heightOf = (nodeId: string) =>
+    nodeHeights?.get(nodeId) ?? defaultNodeHeight;
+
+  const stageWidths = new Map<TraceabilityStageKey, number>();
+  stages.forEach((stage) => {
+    const maxW = stage.nodes.reduce(
+      (acc, n) => Math.max(acc, widthOf(n.id)),
+      columnWidth,
+    );
+    stageWidths.set(stage.stageKey, maxW);
+  });
 
   const maxDocs = Math.max(1, ...stages.map((s) => s.nodes.length));
   const maxContentHeight = (maxDocs - 1) * rowGap;
 
   stages.forEach((stage) => {
     const docs = stage.nodes;
+    const stageW = stageWidths.get(stage.stageKey) ?? columnWidth;
     if (docs.length === 0) {
       dimensions.set(stage.stageKey, {
-        width: columnWidth,
+        width: stageW,
         height: minColumnHeight,
       });
       return;
@@ -63,8 +90,9 @@ export function alignHorizontal(
 
     const ys = [...targetYs];
     for (let i = 0; i < ys.length - 1; i++) {
-      if (ys[i + 1] < ys[i] + rowGap) {
-        ys[i + 1] = ys[i] + rowGap;
+      const minStep = stepAfter(docs[i].id);
+      if (ys[i + 1] < ys[i] + minStep) {
+        ys[i + 1] = ys[i] + minStep;
       }
     }
 
@@ -79,7 +107,10 @@ export function alignHorizontal(
     const finalYs = shiftedYs.map((y) => y + finalShift);
 
     docs.forEach((doc, idx) =>
-      positions.set(doc.id, { x: nodeX, y: finalYs[idx] }),
+      positions.set(doc.id, {
+        x: (stageW - widthOf(doc.id)) / 2,
+        y: finalYs[idx],
+      }),
     );
   });
 
@@ -101,35 +132,41 @@ export function alignHorizontal(
         children.includes(nextStageDocs[0].id)
       ) {
         const nextId = nextStageDocs[0].id;
-        const curY = positions.get(parentId)!.y;
-        const nextY = positions.get(nextId)!.y;
-        const midY = (curY + nextY) / 2;
-        positions.set(parentId, { x: nodeX, y: midY });
-        positions.set(nextId, { x: nodeX, y: midY });
+        const curPos = positions.get(parentId)!;
+        const nextPos = positions.get(nextId)!;
+        const midY = (curPos.y + nextPos.y) / 2;
+        positions.set(parentId, { x: curPos.x, y: midY });
+        positions.set(nextId, { x: nextPos.x, y: midY });
       } else if (children && children.length > 1) {
+        const curPos = positions.get(parentId)!;
         const avgY =
           children.reduce((acc, c) => acc + positions.get(c)!.y, 0) /
           children.length;
         positions.set(parentId, {
-          x: nodeX,
+          x: curPos.x,
           y: Math.max(headerHeight, avgY),
         });
       }
     }
   }
 
-  // Đồng bộ chiều cao các cột swimlane
+  // Đồng bộ chiều cao các cột swimlane theo chiều cao thực tế của node
   let maxHeight = minColumnHeight;
   stages.forEach((stage) => {
-    let maxY = 0;
+    let maxBottom = 0;
     stage.nodes.forEach((doc) => {
       const p = positions.get(doc.id);
-      if (p && p.y > maxY) maxY = p.y;
+      if (!p) return;
+      const bottom = p.y + heightOf(doc.id);
+      if (bottom > maxBottom) maxBottom = bottom;
     });
-    const h = Math.max(minColumnHeight, maxY + 140 + bottomPadding);
+    const h = Math.max(minColumnHeight, maxBottom + bottomPadding);
     if (h > maxHeight) maxHeight = h;
   });
   stages.forEach((stage) =>
-    dimensions.set(stage.stageKey, { width: columnWidth, height: maxHeight }),
+    dimensions.set(stage.stageKey, {
+      width: stageWidths.get(stage.stageKey) ?? columnWidth,
+      height: maxHeight,
+    }),
   );
 }

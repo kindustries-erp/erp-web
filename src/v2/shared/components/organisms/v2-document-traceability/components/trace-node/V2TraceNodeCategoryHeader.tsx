@@ -18,6 +18,7 @@ export interface StageTheme {
   textCls: string;
   numCls: string;
   borderLeftCls: string;
+  accentStripCls: string;
   icon: React.ReactNode;
 }
 
@@ -28,6 +29,7 @@ const STAGE_THEMES: Record<TraceabilityStageKey, StageTheme> = {
     textCls: "text-emerald-800 dark:text-emerald-300",
     numCls: "text-emerald-700/80 dark:text-emerald-400/80",
     borderLeftCls: "border-l-emerald-500 dark:border-l-emerald-400",
+    accentStripCls: "bg-emerald-500 dark:bg-emerald-400",
     icon: (
       <Package className="h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" />
     ),
@@ -38,6 +40,7 @@ const STAGE_THEMES: Record<TraceabilityStageKey, StageTheme> = {
     textCls: "text-purple-800 dark:text-purple-300",
     numCls: "text-purple-700/80 dark:text-purple-400/80",
     borderLeftCls: "border-l-purple-500 dark:border-l-purple-400",
+    accentStripCls: "bg-purple-500 dark:bg-purple-400",
     icon: (
       <Receipt className="h-3 w-3 shrink-0 text-purple-600 dark:text-purple-400" />
     ),
@@ -48,18 +51,20 @@ const STAGE_THEMES: Record<TraceabilityStageKey, StageTheme> = {
     textCls: "text-amber-800 dark:text-amber-300",
     numCls: "text-amber-700/80 dark:text-amber-400/80",
     borderLeftCls: "border-l-amber-500 dark:border-l-amber-400",
+    accentStripCls: "bg-amber-500 dark:bg-amber-400",
     icon: (
       <CreditCard className="h-3 w-3 shrink-0 text-amber-600 dark:text-amber-400" />
     ),
   },
   GENERAL_LEDGER: {
     barCls:
-      "bg-sky-500/10 dark:bg-sky-950/40 border-b border-sky-500/20 dark:border-sky-800/40",
-    textCls: "text-sky-800 dark:text-sky-300",
-    numCls: "text-sky-700/80 dark:text-sky-400/80",
-    borderLeftCls: "border-l-sky-500 dark:border-l-sky-400",
+      "bg-teal-500/10 dark:bg-teal-950/40 border-b border-teal-500/20 dark:border-teal-800/40",
+    textCls: "text-teal-800 dark:text-teal-300",
+    numCls: "text-teal-700/80 dark:text-teal-400/80",
+    borderLeftCls: "border-l-teal-500 dark:border-l-teal-400",
+    accentStripCls: "bg-teal-500 dark:bg-teal-400",
     icon: (
-      <BookOpen className="h-3 w-3 shrink-0 text-sky-600 dark:text-sky-400" />
+      <BookOpen className="h-3 w-3 shrink-0 text-teal-600 dark:text-teal-400" />
     ),
   },
 };
@@ -76,7 +81,10 @@ export const V2TraceNodeCategoryHeader = React.memo(
     const { t } = useV2Translation();
     const stage = getStageForDocType(docType);
     const theme = getStageTheme(stage.key);
-    const stageTitle = t(stage.shortTitleKey);
+    const stageTitle =
+      docType === "GARAGE_CASE"
+        ? t("v2.traceability.stage.garageCaseShort")
+        : t(stage.shortTitleKey);
 
     return (
       <div
@@ -91,7 +99,7 @@ export const V2TraceNodeCategoryHeader = React.memo(
           <V2Text
             as="span"
             className={cn(
-              "truncate font-mono text-[10px] font-bold tracking-wider uppercase",
+              "truncate font-mono text-[11px] font-bold tracking-wider uppercase",
               theme.textCls,
             )}
           >
@@ -101,7 +109,7 @@ export const V2TraceNodeCategoryHeader = React.memo(
         <V2Text
           as="span"
           className={cn(
-            "font-mono text-[10px] font-bold tracking-tight",
+            "font-mono text-[11px] font-bold tracking-tight",
             theme.numCls,
           )}
         >

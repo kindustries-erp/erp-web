@@ -104,6 +104,12 @@ export const garageCashflowApi = {
     ).data,
   get: async (id: string) =>
     (await v2HttpClient.get<GarageCashflowRow>(url(id))).data,
+  getByCode: async (code: string) =>
+    (
+      await v2HttpClient.get<GarageCashflowRow>(
+        `${GARAGE_CASHFLOW_BASE}/by-code/${encodeURIComponent(code)}`,
+      )
+    ).data,
   allocations: async (id: string) =>
     (
       await v2HttpClient.get<GarageCashflowAllocation[]>(

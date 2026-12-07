@@ -48,17 +48,17 @@ describe("useGarageDebtsListPage: phạm vi nằm trên URL", () => {
 });
 
 describe("useGarageDebtsTabs", () => {
-  it("dựng 3 tab công nợ với key debts-overview, receivable, payable", () => {
+  it("dựng 2 tab bảng receivable, payable và khối tổng quan", () => {
     const { result } = renderHook(
       () =>
         useGarageDebtsTabs({ activeKey: "receivable", onOpenVoucher: vi.fn() }),
       { wrapper },
     );
     expect(result.current.tabs.map((tab) => tab.key)).toEqual([
-      "debts-overview",
       "receivable",
       "payable",
     ]);
+    expect(result.current.overviewSection).toBeTruthy();
   });
 
   it("nút công nợ chỉ có khi tab đang mở là tab công nợ", () => {
@@ -71,5 +71,21 @@ describe("useGarageDebtsTabs", () => {
     expect(hook("debts-overview").actions).not.toBeNull();
     expect(hook("vouchers").actions).toBeNull();
     expect(hook("overview").actions).toBeNull();
+  });
+
+  it("tab Phải thu có toolbar.viewModes cho Xem theo (vehicle/customer/party)", () => {
+    const { result } = renderHook(
+      () =>
+        useGarageDebtsTabs({ activeKey: "receivable", onOpenVoucher: vi.fn() }),
+      { wrapper },
+    );
+    const receivable = result.current.tabs.find((t) => t.key === "receivable");
+    expect(receivable?.kind).toBe("list");
+    if (receivable?.kind === "list") {
+      expect(
+        receivable.table.toolbar?.viewModes?.items.map((i) => i.key),
+      ).toEqual(["vehicle", "customer", "party"]);
+      expect(receivable.table.toolbar?.viewModes?.activeKey).toBe("vehicle");
+    }
   });
 });

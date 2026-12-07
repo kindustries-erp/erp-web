@@ -26,6 +26,8 @@ import { useCaseLinkedInvoiceMutations } from "../../api/queries/useCaseLinkedIn
 
 export interface GarageCaseLinkedDocsPanelProps {
   caseId: string;
+  /** Chỉ bật thao tác ghép/gỡ liên kết khi drawer đang ở chế độ chỉnh sửa */
+  editing?: boolean;
   onOpenDocument: (document: GarageCaseDocumentRef) => void;
   /** Hộp chọn hóa đơn, ghép từ tầng app; không có thì không gắn thêm được. */
   InvoicePicker?: React.ComponentType<GarageInvoicePickerProps>;
@@ -40,6 +42,7 @@ const toast = (title: string, variant: "success" | "destructive" | "warning") =>
  */
 export function GarageCaseLinkedDocsPanel({
   caseId,
+  editing = false,
   onOpenDocument,
   InvoicePicker,
 }: GarageCaseLinkedDocsPanelProps) {
@@ -83,7 +86,9 @@ export function GarageCaseLinkedDocsPanel({
   }
 
   const linked = invoices.data?.items ?? [];
-  const addAllowed = canLink && Boolean(InvoicePicker);
+  const editActive = Boolean(editing);
+  const addAllowed = editActive && canLink && Boolean(InvoicePicker);
+  const unlinkAllowed = editActive && canUnlink;
 
   const handleAddLink: React.ComponentProps<
     typeof V2DocumentTraceability
@@ -116,10 +121,10 @@ export function GarageCaseLinkedDocsPanel({
       <V2DocumentTraceability
         rootId={caseId}
         graphData={graph.data ? lockGarageNonInvoiceUnlinks(graph.data) : null}
-        editMode={addAllowed || canUnlink}
+        editMode={addAllowed || unlinkAllowed}
         allowedDocTypes={["INVOICE"]}
         onAddLink={addAllowed ? handleAddLink : undefined}
-        onUnlinkNode={canUnlink ? handleUnlink : undefined}
+        onUnlinkNode={unlinkAllowed ? handleUnlink : undefined}
         onOpenDocument={(node) => {
           const document = resolveGarageDocumentFromNode(
             node,

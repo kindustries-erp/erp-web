@@ -43,6 +43,11 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       },
     },
     workflowGuide: "Sơ đồ quy trình",
+    actions: {
+      more: "Thao tác",
+      groupLookup: "Tra cứu",
+      groupOperate: "Thao tác",
+    },
     create: {
       title: "Phiếu dịch vụ mới",
       hint: "Nhập biển số, khách hàng và hạng mục rồi bấm Lưu",
@@ -109,6 +114,11 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       },
     },
     workflowGuide: "Workflow guide",
+    actions: {
+      more: "Actions",
+      groupLookup: "Lookup",
+      groupOperate: "Actions",
+    },
     create: {
       title: "New service case",
       hint: "Enter the plate, customer and lines, then Save",

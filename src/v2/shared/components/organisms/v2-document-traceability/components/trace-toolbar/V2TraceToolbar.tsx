@@ -8,6 +8,7 @@ import type {
 } from "../../types/traceability.type";
 import { V2TraceLinkTypeMenu } from "./V2TraceLinkTypeMenu";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
+import { V2TraceTooltip } from "../trace-node/traceNode.helper";
 
 export interface V2TraceToolbarProps {
   linkedCount: number;
@@ -71,28 +72,32 @@ export function V2TraceToolbar(props: V2TraceToolbarProps) {
           ))}
         </div>
 
-        <V2Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          aria-label={
+        <V2TraceTooltip
+          content={
             isFullscreen
               ? t("v2.traceability.toolbar.exitFullscreen")
               : t("v2.traceability.toolbar.fullscreen")
           }
-          title={
-            isFullscreen
-              ? t("v2.traceability.toolbar.exitFullscreen")
-              : t("v2.traceability.toolbar.fullscreen")
-          }
-          onClick={onToggleFullscreen}
         >
-          {isFullscreen ? (
-            <Minimize2 className="h-3.5 w-3.5" />
-          ) : (
-            <Maximize2 className="h-3.5 w-3.5" />
-          )}
-        </V2Button>
+          <V2Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            data-testid="v2-trace-fullscreen-btn"
+            aria-label={
+              isFullscreen
+                ? t("v2.traceability.toolbar.exitFullscreen")
+                : t("v2.traceability.toolbar.fullscreen")
+            }
+            onClick={onToggleFullscreen}
+          >
+            {isFullscreen ? (
+              <Minimize2 className="h-4 w-4" />
+            ) : (
+              <Maximize2 className="h-4 w-4" />
+            )}
+          </V2Button>
+        </V2TraceTooltip>
       </div>
     </div>
   );

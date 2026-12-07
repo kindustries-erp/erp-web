@@ -134,6 +134,7 @@ export function GarageCaseDetailDrawer({
         panels={buildGarageCaseDrawerPanels({
           caseId,
           record: detail.data,
+          editing: edit.editing,
           performance,
           history,
           historyFailed,

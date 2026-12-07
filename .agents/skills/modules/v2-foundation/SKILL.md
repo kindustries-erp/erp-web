@@ -20,9 +20,9 @@ Nguyên tắc: module chỉ viết **logic nghiệp vụ** (hook nhận query, t
 | :--- | :--- |
 | `utils/v2Url.ts` | `readV2SearchParams`, `updateV2SearchParams(mutate, "push" \| "replace")`, `subscribeV2Url`. Phát sự kiện `v2:urlchange` để hook cùng tab nhận biết |
 | `hooks/useV2SearchParams` | Query string hiện tại dạng `URLSearchParams`, tự cập nhật |
-| `utils/v2TableUrl.ts` | `writeV2TableQuery`, `parseV2TableQuery`, `clearV2TablePrefix`, `resetV2TableUrl`. Khóa URL: `page`, `size`, `sort` (`-field` là giảm dần), `q`, `cf`, `cs`, `co`, `dr`, thêm tiền tố `<prefix>.` khi có nhiều bảng |
+| `utils/v2TableUrl.ts` | `writeV2TableQuery`, `parseV2TableQuery`, `clearV2TablePrefix`, `resetV2TableUrl`. Khóa URL: `page`, `size`, `sort` (`-field` là giảm dần), `q`, `cf`, `cs`, `co`, `dr`, thêm tiền tố `<prefix>.` khi có nhiều bảng. `cf`, `cs`, `co`, `dr` ghi dạng gọn `cột:v1,v2;cột2:v3` (`v2TableUrlCodec`, thoát bằng `*`); chuỗi bắt đầu bằng `{` là JSON cũ, vẫn đọc được |
 | `hooks/useV2TableUrlState({ base, prefix })` | Giữ `V2TableQuery` và đồng bộ URL. Bảng là uncontrolled: truyền `initialQuery` và `onQueryChange={setQuery}` |
-| `hooks/useV2ModuleTabState` | Tab đang mở trên `?tab=`. Đổi tab thì URL chỉ còn khóa của tab đích, khóa tab cũ được cất và trả lại khi quay về |
+| `hooks/useV2ModuleTabState` | Tab đang mở trên `?tab=`. Đổi tab thì URL chỉ còn khóa của tab đích, khóa tab cũ được cất và trả lại khi quay về. Param drawer (`open`, `openTab`, `openMode`, `fromReception`, `group`, `groupLabel`, `horizon`) bị bỏ khi đổi tab. Param ngoài tiền tố mà tab dùng thì khai báo `sharedParams` trên tab |
 | `hooks/useV2OverlayState` | Chồng drawer/modal trên `?overlay=a,b` (phần tử cuối là lớp trên cùng). `open` dùng push để Back đóng lớp trên cùng, `close` dùng replace. Id có thể chứa mã bản ghi, ví dụ `invoice:123` |
 | `utils/v2TableQueryParams.ts` | Hàm thuần đổi query sang tham số API của module: `getV2PrimarySort`, `getV2ColumnFilterValues`, `getV2DateRange`, `toV2DayBounds`, `toV2OffsetPage` |
 

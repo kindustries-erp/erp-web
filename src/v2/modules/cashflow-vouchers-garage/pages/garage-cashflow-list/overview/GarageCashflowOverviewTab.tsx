@@ -28,6 +28,9 @@ export const GarageCashflowOverviewTab: React.FC<
   return (
     <div className="flex flex-col gap-4" data-testid="garage-cashflow-overview">
       <div className="flex flex-wrap items-center gap-2">
+        <V2Text as="h2" weight="semibold" className="w-full">
+          {t("v2.garageCashflow.overview.cashflowTitle")}
+        </V2Text>
         <V2Text variant="label">{t("v2.garageCashflow.period.label")}</V2Text>
         <V2DateRangePicker
           value={period}

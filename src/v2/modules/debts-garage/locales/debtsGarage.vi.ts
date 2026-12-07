@@ -5,13 +5,29 @@ export const debtsGarageVi = {
   },
   tabs: {
     overview: "Tổng quan",
-    debtsOverview: "Tổng quan công nợ",
     receivable: "Phải thu",
     payable: "Phải trả",
     stats: {
+      aging: "Tuổi nợ",
+      agingReceivable: "Phải thu quá 30 ngày",
+      agingPayable: "Phải trả quá 30 ngày",
+      totalReceivable: "Tổng phải thu",
+      paidReceivable: "Đã thu",
+      collectionRate: "Tỷ lệ thu",
+      totalPayable: "Tổng phải trả",
+      paidPayable: "Đã trả",
+      paymentRate: "Tỷ lệ trả",
+      netBalance: "Chênh lệch thu – trả",
       remainingReceivable: "Còn phải thu",
       remainingPayable: "Còn phải trả",
     },
+  },
+  overviewSection: {
+    title: "Công nợ",
+    hint: "Số dư hiện tại, không theo kỳ",
+  },
+  search: {
+    placeholder: "Tìm biển số, khách hàng, đối tượng…",
   },
   horizonDrawer: {
     title: "Phải thu: {{horizon}}",

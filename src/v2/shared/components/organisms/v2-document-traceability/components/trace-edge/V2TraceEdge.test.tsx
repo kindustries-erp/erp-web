@@ -4,9 +4,8 @@ import { render, screen } from "@testing-library/react";
 import { Position, type EdgeProps } from "@xyflow/react";
 import { V2TraceEdge } from "./V2TraceEdge";
 import "../../traceability.locale";
+import type { TraceFlowEdge } from "../../types/traceability.flow.type";
 
-// Nhãn cạnh được vẽ qua portal của ReactFlow, cần đo kích thước nút (jsdom không có).
-// Mock để kiểm nội dung nhãn trực tiếp.
 vi.mock("@xyflow/react", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@xyflow/react")>();
   return {
@@ -18,7 +17,10 @@ vi.mock("@xyflow/react", async (importOriginal) => {
   };
 });
 
-const renderEdge = (label?: string) => {
+const renderEdge = (
+  label?: string,
+  extra: Partial<EdgeProps<TraceFlowEdge>> = {},
+) => {
   const props = {
     id: "e1",
     sourceX: 0,
@@ -30,7 +32,8 @@ const renderEdge = (label?: string) => {
     label,
     animated: false,
     style: {},
-  } as unknown as EdgeProps;
+    ...extra,
+  } as unknown as EdgeProps<TraceFlowEdge>;
   return render(<V2TraceEdge {...props} />);
 };
 
@@ -50,6 +53,20 @@ describe("V2TraceEdge", () => {
     renderEdge("Liên kết");
     const container = screen.getByTestId("v2-trace-edge-label");
     expect(container.style.transform).toContain("translate(-50%, -100%)");
+  });
+
+  it("moves label off the obstacle corridor when an intermediate node blocks the straight path", () => {
+    renderEdge("Thanh toán", {
+      sourceX: 300,
+      sourceY: 90,
+      targetX: 920,
+      targetY: 90,
+      data: {
+        obstacles: [{ id: "mid", x: 460, y: 0, width: 300, height: 180 }],
+      },
+    });
+    const container = screen.getByTestId("v2-trace-edge-label");
+    expect(container.style.transform).not.toContain("90px,0");
   });
 
   it("renders no label when the edge has none", () => {

@@ -4,11 +4,13 @@ import type {
 } from "../types/traceability.type";
 
 export const CARD_WIDTH = 300;
+export const EXPANDED_CARD_WIDTH = 640;
+export const EXPANDED_GARAGE_WIDTH = 660;
 
 /** Bố cục ngang: mỗi giai đoạn là một cột, chứng từ xếp dọc */
 export const HORIZONTAL = {
   columnWidth: 300,
-  columnGap: 160,
+  columnGap: 220,
   stageStartY: 36,
   headerHeight: 0,
   rowGap: 180,
@@ -21,7 +23,7 @@ export const VERTICAL = {
   minRowWidth: 780,
   rowHeight: 190,
   stageStartY: 36,
-  rowGap: 120,
+  rowGap: 150,
   cardGap: 30,
   headerHeight: 20,
   edgePadding: 20,

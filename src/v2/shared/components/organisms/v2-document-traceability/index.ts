@@ -7,6 +7,8 @@ export type {
 } from "./types/traceability.flow.type";
 export * from "./constants/traceability.constants";
 export * from "./utils/traceability.helper";
+export * from "./utils/traceability.groups";
+export * from "./utils/traceability.node-size";
 export * from "./utils/traceability.link";
 export * from "./utils/traceability.merge";
 export * from "./utils/traceability.openDocument";
@@ -16,6 +18,7 @@ export * from "./hooks/useV2TraceabilityGraphQuery";
 export * from "./components/traceability-canvas";
 export * from "./components/trace-node";
 export * from "./components/trace-stage-group";
+export * from "./components/trace-branch-group";
 export * from "./components/trace-edge";
 export * from "./components/trace-toolbar";
 export * from "./components/trace-pipeline";

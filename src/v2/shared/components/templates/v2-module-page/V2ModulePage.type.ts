@@ -49,7 +49,10 @@ export const V2_MODULE_PAGE_TAB_TO_BAR_VARIANT: Record<
   [V2ModulePageTabVariant.STATUS_CHIP]: V2TabBarVariant.STATUS_CHIP,
 };
 
-type V2ModuleTabBase = Omit<V2TabItemData, "key" | "content">;
+type V2ModuleTabBase = Omit<V2TabItemData, "key" | "content"> & {
+  /** Tham số URL ngoài tiền tố `<key>.` mà tab dùng; sang tab không khai báo thì được cất đi */
+  sharedParams?: readonly string[];
+};
 
 /** Kết quả hook nghiệp vụ của một tab `list` */
 export interface V2ModuleListData<T> {
