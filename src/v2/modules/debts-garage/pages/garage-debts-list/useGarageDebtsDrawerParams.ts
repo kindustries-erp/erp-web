@@ -1,0 +1,89 @@
+import * as React from "react";
+import {
+  DEBT_AGING_HORIZONS,
+  DEBT_GROUP_BY,
+  type DebtAgingHorizon,
+  type DebtDirection,
+  type DebtGroupBy,
+} from "@/v2/core/debts";
+import { useV2SearchParams } from "@/v2/shared/hooks/useV2SearchParams";
+import { updateV2SearchParams } from "@/v2/shared/utils/v2Url";
+import type { SelectedDebtGroup } from "../../types/debtsGarage.types";
+
+/** `group=<chiều nợ>:<cách gộp>:<khóa nhóm>`; `groupLabel` là tiêu đề khi khác khóa nhóm. */
+const GROUP = "group";
+const GROUP_LABEL = "groupLabel";
+const HORIZON = "horizon";
+
+const DIRECTIONS: readonly string[] = ["RECEIVABLE", "PAYABLE"];
+
+const parseGroup = (
+  raw: string | null,
+  label: string | null,
+): SelectedDebtGroup | null => {
+  const [direction = "", groupBy = "", ...rest] = (raw ?? "").split(":");
+  const groupKey = rest.join(":");
+  const valid =
+    DIRECTIONS.includes(direction) &&
+    (DEBT_GROUP_BY as readonly string[]).includes(groupBy) &&
+    !!groupKey;
+  return valid
+    ? {
+        direction: direction as DebtDirection,
+        groupBy: groupBy as DebtGroupBy,
+        groupKey,
+        label: label ?? groupKey,
+      }
+    : null;
+};
+
+/**
+ * Drawer công nợ đang mở nằm trên URL (nhóm hoặc mốc tuổi nợ) nên tải lại và gửi link vẫn mở đúng.
+ * Mở bằng push để nút Back đóng lại; đóng bằng replace.
+ */
+export function useGarageDebtsDrawerParams() {
+  const params = useV2SearchParams();
+  const rawGroup = params.get(GROUP);
+  const rawLabel = params.get(GROUP_LABEL);
+  const rawHorizon = params.get(HORIZON);
+
+  const selectedGroup = React.useMemo(
+    () => parseGroup(rawGroup, rawLabel),
+    [rawGroup, rawLabel],
+  );
+  const horizon = (DEBT_AGING_HORIZONS as readonly string[]).includes(
+    rawHorizon ?? "",
+  )
+    ? (rawHorizon as DebtAgingHorizon)
+    : null;
+
+  const setSelectedGroup = React.useCallback(
+    (group: SelectedDebtGroup | null) =>
+      updateV2SearchParams(
+        (search) => {
+          search.delete(GROUP);
+          search.delete(GROUP_LABEL);
+          if (!group) return;
+          const { direction, groupBy, groupKey, label } = group;
+          search.set(GROUP, `${direction}:${groupBy}:${groupKey}`);
+          if (label !== groupKey) search.set(GROUP_LABEL, label);
+        },
+        group ? "push" : "replace",
+      ),
+    [],
+  );
+
+  const setHorizon = React.useCallback(
+    (next: DebtAgingHorizon | null) =>
+      updateV2SearchParams(
+        (search) => {
+          if (next) search.set(HORIZON, next);
+          else search.delete(HORIZON);
+        },
+        next ? "push" : "replace",
+      ),
+    [],
+  );
+
+  return { selectedGroup, setSelectedGroup, horizon, setHorizon };
+}

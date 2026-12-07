@@ -63,3 +63,7 @@ src/v2/modules/debts-garage/               # module mỏng
 - Chip và popover dùng chung từ `V2StandardTable` (xem `standardize-table` mục 15). Desktop: chip nằm ở footer của app, không nằm trong bảng. Chỉ số chính trên chip: `balanceAmount` (`selectionSummary.primaryKey`).
 - Popover gồm: phát sinh, đã thanh toán, còn nợ, số dư đối tượng theo chiều, và các khoảng tuổi nợ. Không có "Số phiếu" và "Tuổi nợ tối đa" vì API không trả tổng cho hai cột này.
 - E2E chỉ đọc: `e2e/garage-debts-v2-selection.e2e.mjs`.
+
+## Drawer theo URL
+- `useGarageDebtsDrawerParams`: `?group=<chiều>:<cách gộp>:<khóa>` (kèm `groupLabel` khi tiêu đề khác khóa) và `?horizon=<mốc>`. Giá trị sai bị bỏ qua.
+- Ba tab công nợ khai báo `sharedParams` (`groupBy`, `debts.scope`), sang tab thu chi thì hai param này được cất đi.

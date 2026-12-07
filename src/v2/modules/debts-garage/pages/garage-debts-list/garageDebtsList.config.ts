@@ -1,4 +1,4 @@
-import type { DebtDirection } from "@/v2/core/debts";
+import { DEBT_GROUP_BY_PARAM, type DebtDirection } from "@/v2/core/debts";
 
 /** Key `debts-overview` (không phải `overview`) để không trùng tab Tổng quan của trang gộp. */
 export enum GarageDebtsTab {
@@ -28,6 +28,12 @@ export const isGarageDebtsTab = (key: string): key is GarageDebtsTabKey =>
 
 /** Khóa URL của phạm vi "còn nợ / tất cả" (không tiền tố tab nên dùng chung cho Phải thu và Phải trả). */
 export const GARAGE_DEBTS_SCOPE_PARAM = "debts.scope";
+
+/** Tham số URL các tab công nợ dùng chung ("Xem theo" và phạm vi). */
+export const GARAGE_DEBTS_SHARED_PARAMS = [
+  DEBT_GROUP_BY_PARAM,
+  GARAGE_DEBTS_SCOPE_PARAM,
+] as const;
 
 /** Id bảng (lưu cấu hình cột) theo chiều nợ. */
 export const GARAGE_DEBTS_TABLE_IDS: Record<DebtDirection, string> = {

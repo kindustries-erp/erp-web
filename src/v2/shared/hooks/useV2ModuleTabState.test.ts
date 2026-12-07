@@ -81,3 +81,20 @@ describe("useV2ModuleTabState", () => {
     expect(window.location.search).toBe("?tab=in");
   });
 });
+
+describe("useV2ModuleTabState: tham số dùng chung và drawer", () => {
+  it("cất tham số tab đích không dùng, bỏ tham số drawer, trả lại khi quay về", () => {
+    window.sessionStorage.clear();
+    window.history.replaceState(null, "", "/s?tab=a&groupBy=party&open=1");
+    const { result } = renderHook(() =>
+      useV2ModuleTabState({
+        tabKeys: ["a", "b"],
+        sharedParams: { a: ["groupBy"] },
+      }),
+    );
+    act(() => result.current.setActiveTab("b"));
+    expect(window.location.search).toBe("?tab=b");
+    act(() => result.current.setActiveTab("a"));
+    expect(window.location.search).toBe("?tab=a&groupBy=party");
+  });
+});

@@ -9,10 +9,49 @@ export interface UseV2ModuleTabStateOptions {
   defaultTab?: string;
   /** Tên tham số URL giữ tab đang mở */
   paramName?: string;
+  /** Tham số URL ngoài tiền tố `<tabKey>.` mà từng tab dùng */
+  sharedParams?: Record<string, readonly string[]>;
 }
 
 type StashedParams = Array<[string, string]>;
 type StashByTab = Record<string, StashedParams>;
+
+/** Tham số mở drawer: chỉ thuộc về lúc đang xem, không mang sang tab khác */
+const OVERLAY_PARAMS = [
+  "open",
+  "openTab",
+  "openMode",
+  "fromReception",
+  "group",
+  "groupLabel",
+  "horizon",
+];
+
+/** Khóa cất các tham số dùng chung giữa nhiều tab */
+const SHARED_STASH = "$shared";
+
+/** Cất tham số mà tab đích không dùng, trả lại tham số tab đích cần */
+const swapSharedParams = (
+  search: URLSearchParams,
+  stash: StashByTab,
+  from: readonly string[],
+  to: readonly string[],
+): void => {
+  const saved = new Map(stash[SHARED_STASH] ?? []);
+  from
+    .filter((name) => !to.includes(name))
+    .forEach((name) => {
+      const value = search.get(name);
+      if (value === null) saved.delete(name);
+      else saved.set(name, value);
+      search.delete(name);
+    });
+  to.filter((name) => !from.includes(name)).forEach((name) => {
+    const value = saved.get(name);
+    if (value !== undefined && !search.has(name)) search.set(name, value);
+  });
+  stash[SHARED_STASH] = [...saved];
+};
 
 /** Phần cất nằm ở sessionStorage theo đường dẫn để sống qua việc rời trang rồi quay lại (trang bị unmount). */
 const stashKey = (paramName: string) =>
@@ -47,6 +86,7 @@ export function useV2ModuleTabState({
   tabKeys,
   defaultTab,
   paramName = "tab",
+  sharedParams,
 }: UseV2ModuleTabStateOptions) {
   const params = useV2SearchParams();
   const fromUrl = params.get(paramName);
@@ -58,6 +98,8 @@ export function useV2ModuleTabState({
 
   const activeRef = useRef(activeTab);
   activeRef.current = activeTab;
+  const sharedRef = useRef(sharedParams);
+  sharedRef.current = sharedParams;
   const stash = useRef<StashByTab | null>(null);
 
   const setActiveTab = useCallback(
@@ -71,6 +113,13 @@ export function useV2ModuleTabState({
           key.startsWith(owned),
         );
         clearV2TablePrefix(search, current);
+        OVERLAY_PARAMS.forEach((name) => search.delete(name));
+        swapSharedParams(
+          search,
+          stashed,
+          sharedRef.current?.[current] ?? [],
+          sharedRef.current?.[next] ?? [],
+        );
         search.set(paramName, next);
         (stashed[next] ?? []).forEach(([key, value]) => search.set(key, value));
       }, "push");

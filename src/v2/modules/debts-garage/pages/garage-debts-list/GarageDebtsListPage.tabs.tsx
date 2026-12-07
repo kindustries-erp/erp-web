@@ -12,6 +12,7 @@ import {
 } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { debtsGarageApi, useDebtGroupListQuery } from "../../api";
 import {
+  GARAGE_DEBTS_SHARED_PARAMS,
   GARAGE_DEBTS_TABLE_IDS,
   GARAGE_DEBTS_TAB_DIRECTION,
 } from "./garageDebtsList.config";
@@ -31,6 +32,7 @@ export function buildGarageDebtsTabs(
       key,
       label: t(`v2.debtsGarage.tabs.${key}`),
       kind: "list" as const,
+      sharedParams: GARAGE_DEBTS_SHARED_PARAMS,
       // Đổi cách gộp hoặc phạm vi thì dựng lại bảng từ trang 1.
       resetKey: `${groupBy}:${scope}`,
       table: {
@@ -86,6 +88,7 @@ export function buildGarageDebtsTabs(
       key: "debts-overview",
       label: t("v2.debtsGarage.tabs.debtsOverview"),
       kind: "dashboard",
+      sharedParams: GARAGE_DEBTS_SHARED_PARAMS,
       content: (
         <DebtsOverviewTab
           groupBy={groupBy}
