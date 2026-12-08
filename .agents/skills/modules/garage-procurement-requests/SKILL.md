@@ -216,3 +216,25 @@ src/v2/core/procurement/
 - Kiểu dùng chung: `src/v2/shared/types/v2-pagination.ts` (`V2PaginationMeta`, `V2PaginatedResponse`, `V2PaginatedResponseWithSummaries`).
 - Bảng V2 vẫn nhận `V2FetchOptionsResult` (`items`, `total`, `next`). API client dùng `toFetchOptionsResult` (`src/v2/shared/utils/v2FetchOptionsAdapter.ts`) để đổi; `V2StandardTable` không đổi.
 - Lớp API client V1 đổi wire sang kiểu phẳng cũ bằng `fromPaginatedWire` / `fromColumnOptionsWire` (`src/shared/types/pagination.ts`), nên màn hình V1 không đổi.
+
+## 8. Cập nhật 2026-12-08: drawer đề nghị mua (thay các ghi chú layout và chi nhánh cũ)
+
+- Tab Chi tiết 2 cột, size XL. Trái: Thông tin → Tệp đính kèm → Dòng hàng. Phải: Tổng quan, Nhật ký duyệt.
+- Mục lục tiến độ `V2SectionNav` trên header (mobile: đầu thân) cho 3 nhóm bên trái. Sau lần gửi lỗi đầu tiên, lỗi tính theo form hiện tại.
+- Props garage: `branchOptional submitFromDrawer linesOptional headerRequired hideBranch attachments attachmentsRequired`.
+- `headerRequired`: Nội dung và Ngày cần hàng bắt buộc. `hideBranch`: ẩn ô Chi nhánh, dữ liệu đang lưu giữ nguyên.
+- Đính kèm tối đa 5: tạo mới giữ tệp chờ (một loại áp cho các tệp chờ, có Hợp đồng).
+- `attachmentsRequired`: Gửi duyệt cần ≥ 1 tệp, Lưu nháp không cần. Tạo mới + gửi duyệt đi `create` → upload → `submit`; lỗi giữa chừng thì giữ nháp và mở lại.
+- Mục lục trên header chỉ render khi drawer đã tải xong (listener cuộn gắn lúc mount).
+- Modal duyệt: khi `ProcurementListConfig.attachments` có khai báo thì hiện dòng hàng gọn (`procurement-approve-lines`) và tệp chỉ đọc.
+
+## 9. Cập nhật 2026-12-08: danh sách đề nghị và tab chip (thay mô tả cột cũ)
+
+- Chế độ Tổng quan: Số đề nghị (240) · Ngày đề nghị (kèm giờ gửi duyệt) · Nội dung · Nội dung kèm · Trạng thái · Ngày duyệt · Tiến độ đặt · Đơn mua liên quan. `branchName`, `estimatedTotal`, `createdBy`, `approver` đặt `defaultHidden: true` vì `viewVisibility` không áp ở lần tải đầu khi bảng đã tự lưu cột. Trình duyệt đã lưu cấu hình cũ cần chọn lại "Tổng quan".
+- Thẻ mobile ẩn `estimatedTotal` (số đã nằm trong "Nội dung kèm").
+- Molecules: `procurement-request-date-cell`, `procurement-request-content-cell` (📎 mở modal tệp chỉ đọc, chặn click/double click lan ra dòng).
+- Tab dùng `V2ModulePageTabVariant.STATUS_CHIP`; số liệu từ `useGarageProcurementStats` (`GET .../stats`), dựng tooltip ở `GarageProcurementRequestsPage.chipStats.ts`. Không theo bộ lọc bảng; tổng tiền bỏ phiếu hủy và từ chối.
+- Double click dòng (cả hai tab) mở drawer xem.
+- `GarageInvoiceAssistant` chỉ hiện với email admin (`isAdminEmail`) và đủ quyền; API không đổi.
+
+- Stats tải lại khi đổi tab (khóa `[queryKey, "stats", tab]`), vì lập đơn mua làm đổi số liệu đề nghị.

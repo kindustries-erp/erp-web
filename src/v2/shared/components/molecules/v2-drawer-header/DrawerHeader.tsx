@@ -115,7 +115,8 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
             onClick={onToggleEdit}
             aria-label={editAria}
             title={editAria}
-            className="hidden sm:inline-flex"
+            // Size mặc định của Button (h-9) đè h-7 của variant: ép lại cho bằng các nút header.
+            className="hidden h-7 px-2.5 py-0 sm:inline-flex"
           >
             {editLabel}
           </V2Button>

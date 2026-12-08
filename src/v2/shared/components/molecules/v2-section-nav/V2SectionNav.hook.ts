@@ -34,7 +34,12 @@ export function useV2SectionNav(
       // Đang cuộn mượt tới mục vừa bấm: giữ nguyên mục đó, không dò lại.
       if (lock.current()) return;
       const scope = root ?? document;
-      const line = nav.getBoundingClientRect().bottom + 8;
+      // Thanh nằm ngoài vùng cuộn (header, có hàng tab ở giữa) thì lấy đỉnh vùng cuộn làm vạch.
+      const line =
+        Math.max(
+          nav.getBoundingClientRect().bottom,
+          root?.getBoundingClientRect().top ?? 0,
+        ) + 8;
       const tops = keysId
         .split("|")
         .filter(Boolean)

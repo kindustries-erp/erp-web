@@ -59,6 +59,9 @@ export interface ProcurementRequestRow {
   status: string;
   orderingStatus: string;
   estimatedTotal?: string | number | null;
+  /** Số tệp và số dòng (API chỉ trả ở danh sách). */
+  attachmentCount?: number;
+  lineCount?: number;
   branchId?: string | null;
   branchName: string | null;
   /** Id người tạo (API), dùng để nhận diện người tạo khi duyệt. */

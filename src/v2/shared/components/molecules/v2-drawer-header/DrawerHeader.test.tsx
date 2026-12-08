@@ -185,4 +185,15 @@ describe("V2 DrawerHeader Molecule", () => {
       "py-2.5",
     );
   });
+
+  it("nút Chỉnh sửa cao h-7 như các nút header khác", () => {
+    render(
+      <DrawerHeader title="T" onClose={() => {}} onToggleEdit={() => {}} />,
+    );
+    const button = screen.getByRole("button", {
+      name: "Chuyển sang chế độ chỉnh sửa",
+    });
+    expect(button.className).toContain("h-7");
+    expect(button.className).not.toContain("h-9");
+  });
 });

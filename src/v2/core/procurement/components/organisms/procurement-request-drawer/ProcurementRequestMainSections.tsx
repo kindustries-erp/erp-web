@@ -11,6 +11,8 @@ export interface ProcurementRequestSectionsProps {
   form: ProcurementRequestFormValue;
   errors: ProcurementRequestFormErrors;
   linesViewing: boolean;
+  /** Dòng hàng tùy chọn (Garage): xóa được hết dòng */
+  linesOptional?: boolean;
   setField: <K extends keyof ProcurementRequestFormValue>(
     key: K,
     value: ProcurementRequestFormValue[K],
@@ -24,11 +26,12 @@ const LINES_ERROR_KEY = {
   qty: "v2.procurement.errors.qty",
 } as const;
 
-/** Phần trái của drawer đề nghị: bảng dòng hàng. Đầu đề nằm ở cột phải. */
+/** Nhóm dòng hàng của drawer đề nghị (mục lục `lines`). */
 export function ProcurementRequestMainSections({
   form,
   errors,
   linesViewing,
+  linesOptional = false,
   setField,
 }: ProcurementRequestSectionsProps) {
   const { t } = useV2Translation();
@@ -43,6 +46,8 @@ export function ProcurementRequestMainSections({
       viewing={linesViewing}
       priceLabel={t("v2.procurement.lines.estPrice", "Đơn giá dự kiến")}
       errorText={linesError}
+      sectionKey="lines"
+      allowEmpty={linesOptional}
     />
   );
 }

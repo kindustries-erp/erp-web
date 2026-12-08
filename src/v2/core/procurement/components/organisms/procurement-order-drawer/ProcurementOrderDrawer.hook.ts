@@ -18,7 +18,10 @@ import type {
   ProcurementPoDraft,
   ProcurementRequestDetail,
 } from "../../../procurement.types";
-import { orderFormFromRequestDraft } from "../../../form/procurementOrder.form";
+import {
+  isOrderLinesLocked,
+  orderFormFromRequestDraft,
+} from "../../../form/procurementOrder.form";
 import {
   showProcurementError,
   showProcurementWarning,
@@ -217,8 +220,8 @@ export function useProcurementOrderDrawer(props: ProcurementDrawerProps) {
     requestLabel,
     requestApi: props.requestApi,
     pickRequest,
-    /** Có PR thì dòng do PR điền sẵn: không thêm, không xóa dòng */
-    linesLocked: Boolean(form.requestId),
+    /** Dòng do PR điền sẵn: không thêm, không xóa. PR không có dòng thì nhập tự do. */
+    linesLocked: isOrderLinesLocked(form),
     editable,
     mode,
     setMode,

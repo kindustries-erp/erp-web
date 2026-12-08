@@ -30,4 +30,19 @@ describe("TabBarChipTooltip", () => {
     expect(bars[0]?.firstElementChild).toHaveStyle({ width: "100%" });
     expect(bars[1]?.children).toHaveLength(2);
   });
+
+  it("nhóm đầu không thêm đường kẻ dưới tiêu đề, nhóm sau vẫn có", () => {
+    render(
+      <TabBarChipTooltip
+        title="Đơn mua"
+        rows={[
+          { label: "Theo trạng thái" },
+          { label: "Nháp", value: "1" },
+          { label: "Nhận hàng" },
+        ]}
+      />,
+    );
+    expect(screen.getByText("Theo trạng thái")).not.toHaveClass("border-t");
+    expect(screen.getByText("Nhận hàng")).toHaveClass("border-t");
+  });
 });

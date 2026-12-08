@@ -1,5 +1,4 @@
-import * as React from "react";
-import { ClipboardList, ShoppingCart } from "lucide-react";
+import { ClipboardList, ShoppingCart, type LucideIcon } from "lucide-react";
 import {
   useProcurementQuery,
   type ProcurementListConfig,
@@ -8,7 +7,7 @@ import {
   type ProcurementRequestRow,
 } from "@/v2/core/procurement";
 import type { V2ModuleTab } from "@/v2/shared/components";
-import { V2Icon } from "@/v2/shared/components/atoms";
+import type { GarageProcurementChipStat } from "./GarageProcurementRequestsPage.chipStats";
 import {
   v2ColumnPreferencesStorage,
   v2ViewPresetStorage,
@@ -27,12 +26,15 @@ type T = (key: string, fallback: string) => string;
 interface ProcurementTabInput<R extends { id: string }> {
   key: string;
   label: string;
-  icon: React.ReactNode;
+  icon: LucideIcon;
+  tone: V2ModuleTab<R>["tone"];
+  stat?: GarageProcurementChipStat;
   config: ProcurementListConfig<R>;
   tableId: string;
   state: ProcurementListTabState<R>;
   onError: (error: unknown) => void;
   emptyLabel: string;
+  onOpen: (id: string) => void;
 }
 
 /** Tab danh sách server-side: bảng V2 với bộ lọc có sẵn và chế độ xem của procurement. */
@@ -44,6 +46,8 @@ function buildListTab<R extends { id: string }>(
     key: input.key,
     label: input.label,
     icon: input.icon,
+    tone: input.tone,
+    ...input.stat,
     kind: "list",
     resetKey: state.resetKey,
     table: {
@@ -53,6 +57,7 @@ function buildListTab<R extends { id: string }>(
       mode: "server",
       fetchOptions: state.fetchOptions,
       rowActions: state.rowActions,
+      onRowDoubleClick: (row: R) => input.onOpen(row.id),
       preferencesStorage: v2ColumnPreferencesStorage,
       viewPresetStorage: v2ViewPresetStorage,
       emptyLabel: input.emptyLabel,
@@ -76,13 +81,20 @@ export function buildGarageProcurementTabs(args: {
   orders: ProcurementListTabState<ProcurementOrderRow>;
   onRequestsError: (error: unknown) => void;
   onOrdersError: (error: unknown) => void;
+  onOpenRequest: (id: string) => void;
+  onOpenOrder: (id: string) => void;
+  requestStat?: GarageProcurementChipStat;
+  orderStat?: GarageProcurementChipStat;
 }): V2ModuleTab<any>[] {
   const { t, requests, orders } = args;
   return [
     buildListTab<ProcurementRequestRow>({
       key: "requests",
       label: t("v2.garageProcurementRequests.tab", "Đề nghị mua hàng"),
-      icon: <V2Icon icon={ClipboardList} size={15} />,
+      icon: ClipboardList,
+      tone: "warning",
+      stat: args.requestStat,
+      onOpen: args.onOpenRequest,
       config: garageProcurementRequestsConfig,
       tableId: garageProcurementRequestsDisplay.tableId,
       state: requests,
@@ -92,7 +104,10 @@ export function buildGarageProcurementTabs(args: {
     buildListTab<ProcurementOrderRow>({
       key: "orders",
       label: t("v2.garageProcurementOrders.tab", "Đơn mua hàng"),
-      icon: <V2Icon icon={ShoppingCart} size={15} />,
+      icon: ShoppingCart,
+      tone: "success",
+      stat: args.orderStat,
+      onOpen: args.onOpenOrder,
       config: garageProcurementOrdersConfig,
       tableId: garageProcurementOrdersDisplay.tableId,
       state: orders,

@@ -7,6 +7,7 @@ import {
 } from "@/v2/core/procurement";
 import {
   V2ModulePage,
+  V2ModulePageTabVariant,
   V2PermissionGate,
   type V2ModuleTab,
 } from "@/v2/shared/components";
@@ -22,6 +23,15 @@ import { useGarageProcurementPageActions } from "./GarageProcurementRequestsPage
 import { buildGarageProcurementTabs } from "./GarageProcurementRequestsPage.tabs";
 import { GarageOrderOverlays } from "./GarageProcurementRequestsPage.orderOverlays";
 import { GarageRequestOverlays } from "./GarageProcurementRequestsPage.requestOverlays";
+import {
+  useGarageProcurementStats,
+  type GarageProcurementOrderStats,
+  type GarageProcurementRequestStats,
+} from "./api/garageProcurementStats";
+import {
+  buildOrderChipStat,
+  buildRequestChipStat,
+} from "./GarageProcurementRequestsPage.chipStats";
 import "./garageProcurementRequests.locale";
 import "../garage-procurement-orders/garageProcurementOrders.locale";
 
@@ -42,6 +52,19 @@ function GarageProcurementRequestsContent({
   const { requests: requestTab, orders: orderTab } =
     useGarageProcurementListStates(t, requestsState, ordersState);
 
+  const requestStats = useGarageProcurementStats<GarageProcurementRequestStats>(
+    "/api/v2/procurement-requests-garage",
+    garageProcurementRequestsConfig.queryKey,
+    garageProcurementRequestsConfig.permissionCollection,
+    activeTab,
+  );
+  const orderStats = useGarageProcurementStats<GarageProcurementOrderStats>(
+    "/api/v2/procurement-orders-garage",
+    garageProcurementOrdersConfig.queryKey,
+    garageProcurementOrdersConfig.permissionCollection,
+    activeTab,
+  );
+
   const tabs = React.useMemo<V2ModuleTab<any>[]>(
     () =>
       buildGarageProcurementTabs({
@@ -50,10 +73,18 @@ function GarageProcurementRequestsContent({
         orders: orderTab,
         onRequestsError: requestsState.onListError,
         onOrdersError: ordersState.onListError,
+        onOpenRequest: requestsState.openView,
+        onOpenOrder: ordersState.openView,
+        requestStat: buildRequestChipStat(requestStats, t),
+        orderStat: buildOrderChipStat(orderStats, t),
       }),
     [
+      orderStats,
       orderTab,
       ordersState.onListError,
+      ordersState.openView,
+      requestStats,
+      requestsState.openView,
       requestTab,
       requestsState.onListError,
       t,
@@ -91,6 +122,7 @@ function GarageProcurementRequestsContent({
       }
       icon={currentIcon}
       tabs={tabs}
+      tabVariant={V2ModulePageTabVariant.STATUS_CHIP}
       defaultTab={defaultTab}
       onTabChange={setActiveTab}
       syncUrl={true}
