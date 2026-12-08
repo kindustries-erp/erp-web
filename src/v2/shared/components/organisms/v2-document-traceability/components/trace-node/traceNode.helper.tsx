@@ -14,10 +14,15 @@ import {
   User,
   Wrench,
 } from "lucide-react";
-import { AppTooltip } from "@/v2/shared/components/atoms/v2-tooltip";
+import {
+  AppTooltip,
+  type V2TooltipProps,
+} from "@/v2/shared/components/atoms/v2-tooltip";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { cn } from "@/v2/shared/utils/cn";
+import type { NodeProps } from "@xyflow/react";
 import type { TraceabilityNodeType } from "../../types/traceability.type";
+import type { TraceDocFlowNode } from "../../types/traceability.flow.type";
 
 /** Trả về icon phân hệ tương ứng cho từng loại chứng từ */
 export function getDocTypeIcon(
@@ -68,14 +73,17 @@ export function getPartnerIcon(
 /** Tooltip chuẩn ứng dụng nổi trên cả Drawer và chế độ Toàn màn hình */
 export function V2TraceTooltip({
   content,
+  side = "top",
   children,
 }: {
   content?: React.ReactNode;
+  side?: V2TooltipProps["side"];
   children: React.ReactNode;
 }) {
   return (
     <AppTooltip
       content={content}
+      side={side}
       delayDuration={250}
       className="z-[800] max-w-[320px] whitespace-normal break-words"
       triggerOnFocus={false}
@@ -156,5 +164,26 @@ export function getTraceNodeCardClassName({
     stateCls,
     motionCls,
     restricted && "border-dashed bg-muted opacity-85",
+  );
+}
+
+/** Bộ so sánh memo cho thẻ chứng từ để tránh render lại không cần thiết khi pan/zoom */
+export function areTraceNodePropsEqual(
+  prev: NodeProps<TraceDocFlowNode>,
+  next: NodeProps<TraceDocFlowNode>,
+): boolean {
+  return (
+    prev.selected === next.selected &&
+    prev.dragging === next.dragging &&
+    prev.data.node === next.data.node &&
+    prev.data.allowEdit === next.data.allowEdit &&
+    prev.data.isExpanded === next.data.isExpanded &&
+    prev.data.handleRole === next.data.handleRole &&
+    prev.data.direction === next.data.direction &&
+    prev.data.collapsedChildrenCount === next.data.collapsedChildrenCount &&
+    prev.data.collapsedGroupId === next.data.collapsedGroupId &&
+    prev.data.branchGroupId === next.data.branchGroupId &&
+    prev.data.branchLinksCount === next.data.branchLinksCount &&
+    prev.data.isBranchCollapsed === next.data.isBranchCollapsed
   );
 }

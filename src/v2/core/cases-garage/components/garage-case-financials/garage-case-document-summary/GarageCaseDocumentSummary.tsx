@@ -32,6 +32,8 @@ export function GarageCaseDocumentSummary({
       title={summary.title}
       closeAriaLabel={t("v2.garageCaseFinancials.document.close")}
       size="md"
+      className="z-[75]"
+      overlayClassName="z-[74]"
       footer={
         onOpenSource ? (
           <V2Button type="button" onClick={onOpenSource}>

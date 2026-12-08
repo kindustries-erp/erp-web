@@ -142,17 +142,19 @@ function pickBestLabelAnchor(
   pts: Point[],
   endpointRects: NodeRect[] = [],
   sharedBusX?: number,
+  sharedBusY?: number,
 ): Point {
   if (pts.length < 2) return pts[0] ?? { x: 0, y: 0 };
 
-  // Trên đồ thị thật (`endpointRects` có dữ liệu), ưu tiên đặt nhãn trên đoạn nhánh ngang cuối
-  // trước khi vào target để các nhãn không đè lên trục bus dọc dùng chung.
+  // Trên đồ thị thật (`endpointRects` có dữ liệu), ưu tiên đặt nhãn trên đoạn nhánh cuối
+  // trước khi vào target để các nhãn không đè lên trục bus dùng chung.
   if (endpointRects.length > 0 && pts.length >= 3) {
     const tailA = pts[pts.length - 2];
     const tailB = pts[pts.length - 1];
     const tailHoriz = Math.abs(tailA.y - tailB.y) < 1;
+    const tailVert = Math.abs(tailA.x - tailB.x) < 1;
     const tailLen = Math.hypot(tailB.x - tailA.x, tailB.y - tailA.y);
-    if (tailHoriz && tailLen >= 96) {
+    if ((tailHoriz || tailVert) && tailLen >= 96) {
       return { x: (tailA.x + tailB.x) / 2, y: (tailA.y + tailB.y) / 2 };
     }
   }
@@ -163,11 +165,16 @@ function pickBestLabelAnchor(
   const endIdx = pts.length > 3 ? pts.length - 2 : pts.length - 1;
 
   for (let i = startIdx; i < endIdx; i++) {
-    const isOnSharedBus =
+    const isOnSharedBusX =
       sharedBusX !== undefined &&
       Math.abs(pts[i].x - sharedBusX) < 1 &&
       Math.abs(pts[i + 1].x - sharedBusX) < 1;
-    if (isOnSharedBus && endpointRects.length > 0) continue;
+    const isOnSharedBusY =
+      sharedBusY !== undefined &&
+      Math.abs(pts[i].y - sharedBusY) < 1 &&
+      Math.abs(pts[i + 1].y - sharedBusY) < 1;
+    if ((isOnSharedBusX || isOnSharedBusY) && endpointRects.length > 0)
+      continue;
     const len = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
     if (len > bestLen) {
       bestLen = len;
@@ -192,34 +199,53 @@ function collectCorridorAxes(
   const xSet = new Set<number>([start.x, end.x, ...extraXs]);
   const ySet = new Set<number>([start.y, end.y, ...extraYs]);
 
-  // Gom các cặp card xếp chồng theo Y tạo thành khe giữa -> dùng đúng 1 làn giữa duy nhất
+  // Gom các cặp card xếp chồng theo Y hoặc đứng cạnh theo X tạo thành khe giữa -> dùng 1 làn giữa duy nhất
   const gapBoxes = [...obstacles, ...endpointRects];
-  const gapBands: Array<{ top: number; bottom: number }> = [];
+  const gapBandsY: Array<{ top: number; bottom: number }> = [];
+  const gapBandsX: Array<{ left: number; right: number }> = [];
   for (let i = 0; i < gapBoxes.length; i++) {
     for (let j = i + 1; j < gapBoxes.length; j++) {
       const a = gapBoxes[i];
       const b = gapBoxes[j];
       const overlapX =
         Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
-      if (overlapX <= 0) continue;
-      const [upper, lower] = a.y <= b.y ? [a, b] : [b, a];
-      const gap = lower.y - (upper.y + upper.height);
-      if (gap >= 40 && gap <= 260) {
-        ySet.add((upper.y + upper.height + lower.y) / 2 + laneOffset);
-        gapBands.push({ top: upper.y + upper.height, bottom: lower.y });
+      if (overlapX > 0) {
+        const [upper, lower] = a.y <= b.y ? [a, b] : [b, a];
+        const gapY = lower.y - (upper.y + upper.height);
+        if (gapY >= 40 && gapY <= 260) {
+          ySet.add((upper.y + upper.height + lower.y) / 2 + laneOffset);
+          gapBandsY.push({ top: upper.y + upper.height, bottom: lower.y });
+        }
+      }
+      const overlapY =
+        Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+      if (overlapY > 0) {
+        const [leftBox, rightBox] = a.x <= b.x ? [a, b] : [b, a];
+        const gapX = rightBox.x - (leftBox.x + leftBox.width);
+        if (gapX >= 40 && gapX <= 260) {
+          xSet.add((leftBox.x + leftBox.width + rightBox.x) / 2 + laneOffset);
+          gapBandsX.push({
+            left: leftBox.x + leftBox.width,
+            right: rightBox.x,
+          });
+        }
       }
     }
   }
-  const inGapBand = (y: number) =>
-    gapBands.some((b) => y > b.top && y < b.bottom);
+  const inGapBandY = (y: number) =>
+    gapBandsY.some((b) => y > b.top && y < b.bottom);
+  const inGapBandX = (x: number) =>
+    gapBandsX.some((b) => x > b.left && x < b.right);
 
   for (const r of gapBoxes) {
-    xSet.add(r.x - CLEARANCE);
-    xSet.add(r.x + r.width + CLEARANCE);
+    const rawLeftX = r.x - CLEARANCE;
+    const rawRightX = r.x + r.width + CLEARANCE;
+    if (!inGapBandX(rawLeftX)) xSet.add(rawLeftX + laneOffset);
+    if (!inGapBandX(rawRightX)) xSet.add(rawRightX + laneOffset);
     const rawTopY = r.y - CLEARANCE;
     const rawBotY = r.y + r.height + CLEARANCE;
-    if (!inGapBand(rawTopY)) ySet.add(rawTopY + laneOffset);
-    if (!inGapBand(rawBotY)) ySet.add(rawBotY + laneOffset);
+    if (!inGapBandY(rawTopY)) ySet.add(rawTopY + laneOffset);
+    if (!inGapBandY(rawBotY)) ySet.add(rawBotY + laneOffset);
   }
   return {
     xs: [...xSet].sort((a, b) => a - b),
@@ -341,6 +367,11 @@ function shiftLabelAwayFromCards(
   const midX = (source.x + target.x) / 2;
   if (maxX < minX) {
     if (!overlapsAny(midX, label.y)) return { x: midX, y: label.y };
+    const minY = Math.min(source.y, target.y) + 48;
+    const maxY = Math.max(source.y, target.y) - 24;
+    for (let y = minY; y <= maxY; y += 16) {
+      if (!overlapsAny(label.x, y)) return { x: label.x, y };
+    }
     for (const dy of [-34, 34]) {
       if (!overlapsAny(label.x, label.y + dy)) {
         return { x: label.x, y: label.y + dy };
@@ -379,6 +410,13 @@ function shiftLabelAwayFromCards(
   }
   if (bestScore !== -Infinity) return { x: bestX, y: label.y };
 
+  const minY = Math.min(source.y, target.y) + 48;
+  const maxY = Math.max(source.y, target.y) - 24;
+  for (let y = minY; y <= maxY; y += 16) {
+    if (!overlapsAny(label.x, y)) {
+      return { x: label.x, y };
+    }
+  }
   for (const dy of [-34, 34]) {
     if (!overlapsAny(label.x, label.y + dy)) {
       return { x: label.x, y: label.y + dy };
@@ -446,50 +484,98 @@ export function computeEdgeGeometry(input: EdgeGeometryInput): EdgeGeometry {
     targetPosition === Position.Left && targetX > sourceX + 160
       ? targetX - BUS_OFFSET_H + laneOffset
       : undefined;
+  const busY =
+    sourcePosition === Position.Bottom && targetY > sourceY + 80
+      ? sourceY + BUS_OFFSET_V + laneOffset
+      : undefined;
+  const targetBusY =
+    targetPosition === Position.Top && targetY > sourceY + 160
+      ? targetY - BUS_OFFSET_V + laneOffset
+      : undefined;
   const centerX = isForwardH ? busX : undefined;
-  const centerY = isForwardV ? sourceY + BUS_OFFSET_V + laneOffset : undefined;
+  const centerY = isForwardV ? busY : undefined;
 
   if (obstacles.length > 0) {
-    const sBus = busX ? { x: busX, y: sourceY } : null;
-    const tBus = targetBusX ? { x: targetBusX, y: targetY } : null;
-    const sOut =
-      sBus &&
-      !polylineHitsObstacle(
-        [stepOut(sourceX, sourceY, sourcePosition, 4), sBus],
-        obstacles,
-        endpointRects,
-      )
-        ? sBus
-        : stepOut(sourceX, sourceY, sourcePosition, STUB);
-    const tIn =
-      tBus &&
-      (!sBus || tBus.x > sOut.x + 20) &&
-      !polylineHitsObstacle(
-        [tBus, stepOut(targetX, targetY, targetPosition, 4)],
-        obstacles,
-        endpointRects,
-      )
-        ? tBus
-        : stepOut(targetX, targetY, targetPosition, STUB);
-    const directMidX = centerX ?? (sOut.x + tIn.x) / 2;
-    const directPts: Point[] = [
-      sOut,
-      { x: directMidX, y: sOut.y },
-      { x: directMidX, y: tIn.y },
-      tIn,
-    ];
+    const isVerticalFlow =
+      sourcePosition === Position.Bottom || sourcePosition === Position.Top;
+    let sOut: Point;
+    let tIn: Point;
+    let directPts: Point[];
+
+    if (isVerticalFlow) {
+      const sBus = busY ? { x: sourceX, y: busY } : null;
+      const tBus = targetBusY ? { x: targetX, y: targetBusY } : null;
+      sOut =
+        sBus &&
+        !polylineHitsObstacle(
+          [stepOut(sourceX, sourceY, sourcePosition, 4), sBus],
+          obstacles,
+          endpointRects,
+        )
+          ? sBus
+          : stepOut(sourceX, sourceY, sourcePosition, STUB);
+      tIn =
+        tBus &&
+        (!sBus || tBus.y > sOut.y + 20) &&
+        !polylineHitsObstacle(
+          [tBus, stepOut(targetX, targetY, targetPosition, 4)],
+          obstacles,
+          endpointRects,
+        )
+          ? tBus
+          : stepOut(targetX, targetY, targetPosition, STUB);
+      const directMidY = centerY ?? (sOut.y + tIn.y) / 2;
+      directPts = [
+        sOut,
+        { x: sOut.x, y: directMidY },
+        { x: tIn.x, y: directMidY },
+        tIn,
+      ];
+    } else {
+      const sBus = busX ? { x: busX, y: sourceY } : null;
+      const tBus = targetBusX ? { x: targetBusX, y: targetY } : null;
+      sOut =
+        sBus &&
+        !polylineHitsObstacle(
+          [stepOut(sourceX, sourceY, sourcePosition, 4), sBus],
+          obstacles,
+          endpointRects,
+        )
+          ? sBus
+          : stepOut(sourceX, sourceY, sourcePosition, STUB);
+      tIn =
+        tBus &&
+        (!sBus || tBus.x > sOut.x + 20) &&
+        !polylineHitsObstacle(
+          [tBus, stepOut(targetX, targetY, targetPosition, 4)],
+          obstacles,
+          endpointRects,
+        )
+          ? tBus
+          : stepOut(targetX, targetY, targetPosition, STUB);
+      const directMidX = centerX ?? (sOut.x + tIn.x) / 2;
+      directPts = [
+        sOut,
+        { x: directMidX, y: sOut.y },
+        { x: directMidX, y: tIn.y },
+        tIn,
+      ];
+    }
 
     if (polylineHitsObstacle(directPts, obstacles, endpointRects)) {
-      const extraXs = [busX, targetBusX].filter(
-        (v): v is number => v !== undefined,
-      );
+      const extraXs = isVerticalFlow
+        ? []
+        : [busX, targetBusX].filter((v): v is number => v !== undefined);
+      const extraYs = isVerticalFlow
+        ? [busY, targetBusY].filter((v): v is number => v !== undefined)
+        : [];
       const avoided = findShortestOrthogonalPath(
         sOut,
         tIn,
         obstacles,
         endpointRects,
         extraXs,
-        [],
+        extraYs,
         laneOffset,
       );
       if (avoided && avoided.length >= 2) {
@@ -500,7 +586,7 @@ export function computeEdgeGeometry(input: EdgeGeometryInput): EdgeGeometry {
         ]);
         const anchor = applyParallelStagger(
           shiftLabelAwayFromCards(
-            pickBestLabelAnchor(fullPts, endpointRects, busX),
+            pickBestLabelAnchor(fullPts, endpointRects, busX, busY),
             { x: sourceX, y: sourceY },
             { x: targetX, y: targetY },
             obstacles,

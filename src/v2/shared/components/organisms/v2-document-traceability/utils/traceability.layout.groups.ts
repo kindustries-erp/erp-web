@@ -1,4 +1,4 @@
-import type { TraceabilityLayoutDirection } from "../types/traceability.type";
+import { TraceabilityLayoutDirection } from "../types/traceability.type";
 import type {
   TraceBranchGroupFlowNode,
   TraceDocFlowNode,
@@ -10,6 +10,7 @@ import type { StageNodeGroup } from "./traceability.layout.barycenter";
 export const GROUP_PAD_X = 36;
 export const GROUP_PAD_TOP = 56;
 export const GROUP_PAD_BOTTOM = 36;
+export const MIN_NESTED_GROUP_WIDTH = 440;
 const SIBLING_CLEARANCE = 24;
 const NEST_SIDE_CLEARANCE = 16;
 const NEST_TOP_CLEARANCE = 14;
@@ -70,10 +71,15 @@ export function buildBranchGroupFlowNodes(
     }
 
     if (!Number.isFinite(minX)) continue;
-    const x = minX - GROUP_PAD_X;
+    let x = minX - GROUP_PAD_X;
     const y = minY - GROUP_PAD_TOP;
-    const width = maxX - minX + GROUP_PAD_X * 2;
+    let width = maxX - minX + GROUP_PAD_X * 2;
     const height = maxY - minY + GROUP_PAD_TOP + GROUP_PAD_BOTTOM;
+    if (group.nestLevel >= 1 && width < MIN_NESTED_GROUP_WIDTH) {
+      const extra = (MIN_NESTED_GROUP_WIDTH - width) / 2;
+      x -= extra;
+      width = MIN_NESTED_GROUP_WIDTH;
+    }
     builtBoxes.set(group.anchorId, { x, y, width, height });
 
     groupNodes.push({
@@ -181,7 +187,7 @@ export function resolveNestedGroupOverlaps(
     }
     if (!Number.isFinite(minX)) continue;
 
-    if (direction === "horizontal") {
+    if (direction === TraceabilityLayoutDirection.HORIZONTAL) {
       const gX1 = minX - GROUP_PAD_X;
       const gX2 = maxX + GROUP_PAD_X;
       let gY1 = minY - GROUP_PAD_TOP;
@@ -230,8 +236,12 @@ export function resolveNestedGroupOverlaps(
     } else {
       const gY1 = minY - GROUP_PAD_TOP;
       const gY2 = maxY + GROUP_PAD_BOTTOM;
-      let gX1 = minX - GROUP_PAD_X;
-      let gX2 = maxX + GROUP_PAD_X;
+      const padX = Math.max(
+        GROUP_PAD_X,
+        (MIN_NESTED_GROUP_WIDTH - (maxX - minX)) / 2,
+      );
+      let gX1 = minX - padX;
+      let gX2 = maxX + padX;
 
       for (const n of nodes) {
         if (members.has(n.id)) continue;

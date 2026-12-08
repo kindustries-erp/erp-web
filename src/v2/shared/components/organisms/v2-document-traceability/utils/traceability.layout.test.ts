@@ -7,9 +7,10 @@ import {
 import { collectConnectedSelection } from "./traceability.layout.selection";
 import { pickEdgeHandles } from "./traceability.layout.edges";
 import { branchGroupNodeId } from "./traceability.groups";
-import type {
-  TraceabilityGraphData,
-  TraceabilityNode,
+import {
+  TraceabilityLayoutDirection,
+  type TraceabilityGraphData,
+  type TraceabilityNode,
 } from "../types/traceability.type";
 
 const doc = (
@@ -89,7 +90,7 @@ describe("computeTraceabilityLayout", () => {
   it("emits branchGroupNode for multi-branch roots and never emits stageGroupNode", () => {
     const layout = computeTraceabilityLayout({
       graph,
-      direction: "horizontal",
+      direction: TraceabilityLayoutDirection.HORIZONTAL,
       allowEdit: false,
       actions,
     });
@@ -108,7 +109,7 @@ describe("computeTraceabilityLayout", () => {
   it("assigns dynamic handle roles (start, middle, end) and obstacle data on edges", () => {
     const layout = computeTraceabilityLayout({
       graph,
-      direction: "horizontal",
+      direction: TraceabilityLayoutDirection.HORIZONTAL,
       allowEdit: false,
       actions,
     });
@@ -131,13 +132,13 @@ describe("computeTraceabilityLayout", () => {
   it("recalculates positions when a node expands and hides children when a group collapses", () => {
     const collapsed = computeBaseTraceabilityLayout({
       graph,
-      direction: "horizontal",
+      direction: TraceabilityLayoutDirection.HORIZONTAL,
       allowEdit: false,
       actions,
     });
     const expanded = computeBaseTraceabilityLayout({
       graph,
-      direction: "horizontal",
+      direction: TraceabilityLayoutDirection.HORIZONTAL,
       allowEdit: false,
       expandedNodeIds: new Set(["bank"]),
       actions,
@@ -155,7 +156,7 @@ describe("computeTraceabilityLayout", () => {
 
     const groupCollapsed = computeBaseTraceabilityLayout({
       graph,
-      direction: "horizontal",
+      direction: TraceabilityLayoutDirection.HORIZONTAL,
       allowEdit: false,
       collapsedGroupIds: new Set([branchGroupNodeId("root")]),
       actions,
@@ -174,7 +175,7 @@ describe("computeTraceabilityLayout", () => {
   it("ensures all nodes have draggable disabled", () => {
     const layout = computeTraceabilityLayout({
       graph,
-      direction: "horizontal",
+      direction: TraceabilityLayoutDirection.HORIZONTAL,
       allowEdit: false,
       actions,
     });
@@ -186,7 +187,7 @@ describe("computeTraceabilityLayout", () => {
   it("marks edges in the selection as animated and raised", () => {
     const layout = computeTraceabilityLayout({
       graph,
-      direction: "horizontal",
+      direction: TraceabilityLayoutDirection.HORIZONTAL,
       allowEdit: false,
       selectedNodeId: "root",
       actions,
@@ -201,7 +202,7 @@ describe("computeTraceabilityLayout", () => {
     expect(
       computeTraceabilityLayout({
         graph: empty,
-        direction: "horizontal",
+        direction: TraceabilityLayoutDirection.HORIZONTAL,
         allowEdit: false,
         actions,
       }),
@@ -214,7 +215,7 @@ describe("computeTraceabilityLayout", () => {
   it("applies selection to base layout without altering node coordinates", () => {
     const base = computeBaseTraceabilityLayout({
       graph,
-      direction: "horizontal",
+      direction: TraceabilityLayoutDirection.HORIZONTAL,
       allowEdit: false,
       actions,
     });
@@ -232,21 +233,39 @@ describe("pickEdgeHandles", () => {
     ({ id: "n", position: { x, y } }) as never;
 
   it("connects different stages left to right in horizontal layout", () => {
-    expect(pickEdgeHandles("horizontal", node(0, 0), node(400, 0))).toEqual({
+    expect(
+      pickEdgeHandles(
+        TraceabilityLayoutDirection.HORIZONTAL,
+        node(0, 0),
+        node(400, 0),
+      ),
+    ).toEqual({
       sourceHandle: "right",
       targetHandle: "left",
     });
   });
 
   it("connects the same stage top to bottom in horizontal layout", () => {
-    expect(pickEdgeHandles("horizontal", node(0, 0), node(0, 200))).toEqual({
+    expect(
+      pickEdgeHandles(
+        TraceabilityLayoutDirection.HORIZONTAL,
+        node(0, 0),
+        node(0, 200),
+      ),
+    ).toEqual({
       sourceHandle: "bottom",
       targetHandle: "top",
     });
   });
 
   it("connects the same row right to left in vertical layout", () => {
-    expect(pickEdgeHandles("vertical", node(300, 0), node(0, 0))).toEqual({
+    expect(
+      pickEdgeHandles(
+        TraceabilityLayoutDirection.VERTICAL,
+        node(300, 0),
+        node(0, 0),
+      ),
+    ).toEqual({
       sourceHandle: "left",
       targetHandle: "right",
     });
@@ -257,7 +276,7 @@ describe("pickEdgeHandles", () => {
     const mid = { id: "m", x: 460, y: 0, width: 300, height: 180 };
     const tgt = { id: "t", x: 920, y: 0, width: 300, height: 180 };
     const handles = pickEdgeHandles(
-      "horizontal",
+      TraceabilityLayoutDirection.HORIZONTAL,
       node(0, 0),
       node(920, 0),
       src,
@@ -272,7 +291,7 @@ describe("pickEdgeHandles", () => {
     const srcH = { id: "s", x: 300, y: 200, width: 300, height: 180 };
     const tgtH = { id: "t", x: 0, y: 0, width: 300, height: 180 };
     const horiz = pickEdgeHandles(
-      "horizontal",
+      TraceabilityLayoutDirection.HORIZONTAL,
       node(300, 200),
       node(0, 0),
       srcH,
@@ -285,7 +304,7 @@ describe("pickEdgeHandles", () => {
     const srcV = { id: "s", x: 200, y: 300, width: 300, height: 180 };
     const tgtV = { id: "t", x: 0, y: 0, width: 300, height: 180 };
     const vert = pickEdgeHandles(
-      "vertical",
+      TraceabilityLayoutDirection.VERTICAL,
       node(200, 300),
       node(0, 0),
       srcV,
@@ -296,7 +315,7 @@ describe("pickEdgeHandles", () => {
     expect(["left", "right", "bottom"]).toContain(vert.sourceHandle);
   });
 
-  it("widens horizontal stage column and shifts downstream stages when a node expands", () => {
+  it("widens sideways in horizontal mode and expands downward without widening row cards in vertical mode", () => {
     const richGraph: TraceabilityGraphData = {
       ...graph,
       nodes: [
@@ -313,22 +332,39 @@ describe("pickEdgeHandles", () => {
         doc("bank", "BANK_TXN", 1),
       ],
     };
-    const collapsed = computeTraceabilityLayout({
+    const collapsedV = computeTraceabilityLayout({
       graph: richGraph,
-      direction: "horizontal",
+      direction: TraceabilityLayoutDirection.VERTICAL,
       allowEdit: false,
       actions,
     });
-    const expanded = computeTraceabilityLayout({
+    const expandedV = computeTraceabilityLayout({
       graph: richGraph,
-      direction: "horizontal",
+      direction: TraceabilityLayoutDirection.VERTICAL,
       allowEdit: false,
       expandedNodeIds: new Set(["po"]),
       actions,
     });
-    const collapsedRoot = collapsed.nodes.find((n) => n.id === "root")!;
-    const expandedRoot = expanded.nodes.find((n) => n.id === "root")!;
-    expect(expandedRoot.position.x - collapsedRoot.position.x).toBe(360);
+    const collapsedBankV = collapsedV.nodes.find((n) => n.id === "bank")!;
+    const expandedBankV = expandedV.nodes.find((n) => n.id === "bank")!;
+    expect(expandedBankV.position.y).toBeGreaterThan(collapsedBankV.position.y);
+
+    const collapsedH = computeTraceabilityLayout({
+      graph: richGraph,
+      direction: TraceabilityLayoutDirection.HORIZONTAL,
+      allowEdit: false,
+      actions,
+    });
+    const expandedH = computeTraceabilityLayout({
+      graph: richGraph,
+      direction: TraceabilityLayoutDirection.HORIZONTAL,
+      allowEdit: false,
+      expandedNodeIds: new Set(["po"]),
+      actions,
+    });
+    const collapsedRootH = collapsedH.nodes.find((n) => n.id === "root")!;
+    const expandedRootH = expandedH.nodes.find((n) => n.id === "root")!;
+    expect(expandedRootH.position.x - collapsedRootH.position.x).toBe(360);
   });
 
   it("assigns ascending zIndex by nestLevel and keeps sibling nodes outside expanded child group bounds", () => {
@@ -375,7 +411,7 @@ describe("pickEdgeHandles", () => {
 
     const layout = computeBaseTraceabilityLayout({
       graph: nestedGraph,
-      direction: "horizontal",
+      direction: TraceabilityLayoutDirection.HORIZONTAL,
       allowEdit: false,
       collapsedGroupIds: new Set(),
       actions,
@@ -461,7 +497,7 @@ describe("pickEdgeHandles", () => {
 
     const layout = computeBaseTraceabilityLayout({
       graph: caseGraph,
-      direction: "horizontal",
+      direction: TraceabilityLayoutDirection.HORIZONTAL,
       allowEdit: false,
       collapsedGroupIds: new Set(),
       actions,
@@ -486,6 +522,104 @@ describe("pickEdgeHandles", () => {
 
     const e3 = layout.edges.find((e) => e.id === "e3")!;
     expect(["top", "bottom"]).toContain(e3.targetHandle);
+    const guard = e3.data?.obstacles?.find(
+      (o) => o.id === "branch-group-b3-guard",
+    );
+    expect(guard).toBeDefined();
+    expect(guard!.x).toBe(gx1);
+    expect(guard!.y).toBe(gy1);
+  });
+
+  it("wraps external edge outside nested subgroup and enters left/right in vertical mode (GR-PDV2610-0001 case)", () => {
+    const caseGraph: TraceabilityGraphData = {
+      rootId: "root",
+      rootType: "GARAGE_CASE",
+      nodes: [
+        doc("root", "GARAGE_CASE", 0),
+        doc("b1", "BANK_TXN", 1),
+        doc("b2", "BANK_TXN", 1),
+        doc("b3", "BANK_TXN", 1),
+        doc("b4", "BANK_TXN", 1),
+        doc("inv656", "INVOICE", 2),
+      ],
+      edges: [
+        {
+          id: "e1",
+          source: "root",
+          target: "b1",
+          relationType: "NET_OFF",
+          isTransitive: false,
+        },
+        {
+          id: "e2",
+          source: "root",
+          target: "b2",
+          relationType: "NET_OFF",
+          isTransitive: false,
+        },
+        {
+          id: "e3",
+          source: "root",
+          target: "b3",
+          relationType: "NET_OFF",
+          isTransitive: true,
+        },
+        {
+          id: "e4",
+          source: "root",
+          target: "b4",
+          relationType: "NET_OFF",
+          isTransitive: false,
+        },
+        {
+          id: "e5",
+          source: "inv656",
+          target: "b3",
+          relationType: "NET_OFF",
+          isTransitive: true,
+        },
+      ],
+      summary: {
+        totalAmount: 0,
+        totalNetOffAmount: 0,
+        matchRatio: 0,
+        directCount: 4,
+        transitiveCount: 1,
+      },
+    };
+
+    const layout = computeBaseTraceabilityLayout({
+      graph: caseGraph,
+      direction: TraceabilityLayoutDirection.VERTICAL,
+      allowEdit: false,
+      collapsedGroupIds: new Set(),
+      actions,
+    });
+
+    const subGroup = layout.nodes.find((n) => n.id === "branch-group-b3")!;
+    const gx1 = subGroup.position.x;
+    const gy1 = subGroup.position.y;
+    const gWidth = Number(subGroup.style?.width ?? 0);
+    const gx2 = gx1 + gWidth;
+    const gy2 = gy1 + Number(subGroup.style?.height ?? 0);
+
+    // Subgroup width must be >= 440px so header badges never wrap
+    expect(gWidth).toBeGreaterThanOrEqual(440);
+
+    for (const n of layout.nodes) {
+      if (n.type !== "traceabilityNode" || n.id === "b3" || n.id === "inv656")
+        continue;
+      const nx1 = n.position.x;
+      const ny1 = n.position.y;
+      const nx2 = nx1 + 300;
+      const ny2 = ny1 + 178;
+      const overlaps = nx2 > gx1 && nx1 < gx2 && ny2 > gy1 && ny1 < gy2;
+      expect(overlaps).toBe(false);
+    }
+
+    const e3 = layout.edges.find((e) => e.id === "e3")!;
+    expect(e3.sourceHandle).toBe("bottom");
+    expect(["left", "right"]).toContain(e3.targetHandle);
     const guard = e3.data?.obstacles?.find(
       (o) => o.id === "branch-group-b3-guard",
     );

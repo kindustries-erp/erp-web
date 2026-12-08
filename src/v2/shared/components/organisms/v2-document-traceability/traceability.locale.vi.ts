@@ -116,8 +116,8 @@ export const traceabilityLocaleVi: V2ModuleLocale["vi"] = {
     expand: "Mở rộng nhánh",
   },
   canvas: {
-    toVertical: "Đổi sang bố cục Dọc",
-    toHorizontal: "Đổi sang bố cục Ngang",
+    toVertical: "Bố cục Ngang (bấm để đổi sang Dọc)",
+    toHorizontal: "Bố cục Dọc (bấm để đổi sang Ngang)",
     zoomIn: "Phóng to",
     zoomOut: "Thu nhỏ",
     fitView: "Vừa khung nhìn",

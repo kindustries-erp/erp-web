@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import "../../traceability.locale";
-import type { TraceabilityGraphData } from "../../types/traceability.type";
+import {
+  TraceabilityLayoutDirection,
+  type TraceabilityGraphData,
+} from "../../types/traceability.type";
 import { V2TraceViewContent } from "./V2TraceViewContent";
 
 const sampleGraph: TraceabilityGraphData = {
@@ -77,7 +80,7 @@ export const CanvasView: Story = {
     loading: false,
     graph: sampleGraph,
     viewMode: "canvas",
-    direction: "horizontal",
+    direction: TraceabilityLayoutDirection.HORIZONTAL,
     allowEdit: false,
     isFullscreen: false,
     canLink: false,

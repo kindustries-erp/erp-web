@@ -13,6 +13,7 @@ import { DrawerMobilePanels } from "../mobile-panels";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
 import { useStandardDrawer } from "../hooks/V2StandardDrawer.hook";
+import { V2DrawerLayerProvider } from "../utils/v2DrawerLayerContext";
 import type { V2StandardDrawerProps } from "../V2StandardDrawer.type";
 
 export const V2StandardDrawerMobile: React.FC<V2StandardDrawerProps> = (
@@ -52,7 +53,7 @@ export const V2StandardDrawerMobile: React.FC<V2StandardDrawerProps> = (
       : t("v2.modal.defaultTitle", "Hộp thoại");
 
   return (
-    <>
+    <V2DrawerLayerProvider zIndex={h.zIndex}>
       <V2DrawerSheet
         open={props.open}
         modal={props.modal}
@@ -132,6 +133,6 @@ export const V2StandardDrawerMobile: React.FC<V2StandardDrawerProps> = (
         onConfirm={h.confirmClose}
         onCancel={h.cancelClose}
       />
-    </>
+    </V2DrawerLayerProvider>
   );
 };

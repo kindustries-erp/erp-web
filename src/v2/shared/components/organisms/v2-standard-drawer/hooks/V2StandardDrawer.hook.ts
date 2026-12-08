@@ -1,6 +1,7 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useV2DrawerStack } from "../utils/v2DrawerStack";
 import { useTabControl } from "../utils/v2TabControl";
+import { useDrawerScrollShadow } from "./useDrawerScrollShadow";
 import {
   V2_DRAWER_SIZE_CLASSES,
   type V2StandardDrawerProps,
@@ -113,25 +114,9 @@ export function useStandardDrawer(props: V2StandardDrawerProps) {
     requestClose,
   ]);
 
-  // Scroll detection
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const [isScrolledTop, setIsScrolledTop] = useState(false);
-  const [isScrolledBottom, setIsScrolledBottom] = useState(false);
-
-  const checkScroll = useCallback(() => {
-    const el = scrollContainerRef.current;
-    if (!el) return;
-    setIsScrolledTop(el.scrollTop > 8);
-    setIsScrolledBottom(el.scrollHeight - el.scrollTop - el.clientHeight > 8);
-  }, []);
-
-  useEffect(() => {
-    const el = scrollContainerRef.current;
-    if (!el || !open) return;
-    checkScroll();
-    el.addEventListener("scroll", checkScroll, { passive: true });
-    return () => el.removeEventListener("scroll", checkScroll);
-  }, [open, checkScroll]);
+  // Scroll detection (tắt khi có disableScrollShadow hoặc drawer mở từ Canvas)
+  const { scrollContainerRef, isScrolledTop, isScrolledBottom, checkScroll } =
+    useDrawerScrollShadow(open, props.disableScrollShadow);
 
   const effectiveLayout: V2DrawerLayoutType =
     props.layout ||

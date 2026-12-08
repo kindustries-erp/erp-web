@@ -1,8 +1,15 @@
 import React from "react";
-import { ChevronLeft, ChevronRight, ChevronUp, GitBranch } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  GitBranch,
+} from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { cn } from "@/v2/shared/utils/cn";
+import { TraceabilityLayoutDirection } from "../../types/traceability.type";
 import type { TranslateFn } from "../../types/traceability.flow.type";
 import { V2TraceTooltip } from "./traceNode.helper";
 
@@ -10,6 +17,7 @@ export interface V2TraceNodeFooterProps {
   nodeId: string;
   status?: string | null;
   isExpanded: boolean;
+  direction?: TraceabilityLayoutDirection;
   collapsedChildrenCount?: number;
   collapsedGroupId?: string;
   branchGroupId?: string;
@@ -25,6 +33,7 @@ export const V2TraceNodeFooter = React.memo(function V2TraceNodeFooter({
   nodeId,
   status,
   isExpanded,
+  direction = TraceabilityLayoutDirection.HORIZONTAL,
   collapsedChildrenCount,
   collapsedGroupId,
   branchGroupId,
@@ -135,7 +144,13 @@ export const V2TraceNodeFooter = React.memo(function V2TraceNodeFooter({
         className="nodrag nopan h-6 shrink-0 gap-1 rounded-md px-2 text-xs font-medium text-muted-fg hover:bg-surface-hover hover:text-foreground"
       >
         <V2Text as="span">{expandLabel}</V2Text>
-        {isExpanded ? (
+        {direction === TraceabilityLayoutDirection.VERTICAL ? (
+          isExpanded ? (
+            <ChevronUp className="h-3.5 w-3.5" />
+          ) : (
+            <ChevronDown className="h-3.5 w-3.5" />
+          )
+        ) : isExpanded ? (
           <ChevronLeft className="h-3.5 w-3.5" />
         ) : (
           <ChevronRight className="h-3.5 w-3.5" />

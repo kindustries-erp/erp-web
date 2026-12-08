@@ -4,9 +4,10 @@ import {
   HORIZONTAL_METRICS,
 } from "./traceability.layout.alignment";
 import type { StageNodeGroup } from "./traceability.layout.barycenter";
-import type {
-  TraceabilityEdge,
-  TraceabilityNode,
+import {
+  TraceabilityLayoutDirection,
+  type TraceabilityEdge,
+  type TraceabilityNode,
 } from "../types/traceability.type";
 
 const makeNode = (id: string): TraceabilityNode => ({
@@ -39,7 +40,11 @@ describe("computeAlignedStagePositions", () => {
       },
     ];
 
-    const result = computeAlignedStagePositions(stages, edges, "horizontal");
+    const result = computeAlignedStagePositions(
+      stages,
+      edges,
+      TraceabilityLayoutDirection.HORIZONTAL,
+    );
     const posB = result.nodePositions.get("B")!;
     const posC = result.nodePositions.get("C")!;
 
@@ -74,7 +79,11 @@ describe("computeAlignedStagePositions", () => {
       },
     ];
 
-    const result = computeAlignedStagePositions(stages, edges, "horizontal");
+    const result = computeAlignedStagePositions(
+      stages,
+      edges,
+      TraceabilityLayoutDirection.HORIZONTAL,
+    );
     const posA = result.nodePositions.get("A")!;
     const posB = result.nodePositions.get("B")!;
     const posX = result.nodePositions.get("X")!;
@@ -107,7 +116,11 @@ describe("computeAlignedStagePositions", () => {
       },
     ];
 
-    const result = computeAlignedStagePositions(stages, edges, "horizontal");
+    const result = computeAlignedStagePositions(
+      stages,
+      edges,
+      TraceabilityLayoutDirection.HORIZONTAL,
+    );
     const posX = result.nodePositions.get("X")!;
     const posY = result.nodePositions.get("Y")!;
 
@@ -130,7 +143,11 @@ describe("computeAlignedStagePositions", () => {
       },
     ];
 
-    const result = computeAlignedStagePositions(stages, edges, "horizontal");
+    const result = computeAlignedStagePositions(
+      stages,
+      edges,
+      TraceabilityLayoutDirection.HORIZONTAL,
+    );
     const dimStage1 = result.stageDimensions.get("INVOICE")!;
     const posC = result.nodePositions.get("C")!;
 
@@ -188,7 +205,11 @@ describe("computeAlignedStagePositions", () => {
       },
     ];
 
-    const result = computeAlignedStagePositions(stages, edges, "horizontal");
+    const result = computeAlignedStagePositions(
+      stages,
+      edges,
+      TraceabilityLayoutDirection.HORIZONTAL,
+    );
     const posRO = result.nodePositions.get("RO")!;
     const posINV = result.nodePositions.get("INV")!;
     const posP1 = result.nodePositions.get("P1")!;
@@ -236,7 +257,7 @@ describe("computeAlignedStagePositions", () => {
     const result = computeAlignedStagePositions(
       stages,
       edges,
-      "horizontal",
+      TraceabilityLayoutDirection.HORIZONTAL,
       nodeHeights,
     );
     const posX = result.nodePositions.get("X")!;
@@ -287,9 +308,103 @@ describe("computeAlignedStagePositions", () => {
       },
     ];
 
-    const result = computeAlignedStagePositions(stages, edges, "horizontal");
+    const result = computeAlignedStagePositions(
+      stages,
+      edges,
+      TraceabilityLayoutDirection.HORIZONTAL,
+    );
     expect(result.nodePositions.get("INV")!.y).toBe(
       result.nodePositions.get("P2")!.y,
     );
+  });
+
+  it("center-aligns vertical nodes even when parent is wider (expanded) than child", () => {
+    const stages: StageNodeGroup[] = [
+      { stageKey: "ORDER_STOCK", nodes: [makeNode("RO")] },
+      { stageKey: "PAYMENT", nodes: [makeNode("P1")] },
+    ];
+    const edges: TraceabilityEdge[] = [
+      {
+        id: "e1",
+        source: "RO",
+        target: "P1",
+        relationType: "NET_OFF",
+        isTransitive: false,
+      },
+    ];
+    const nodeWidths = new Map([
+      ["RO", 660],
+      ["P1", 300],
+    ]);
+
+    const result = computeAlignedStagePositions(
+      stages,
+      edges,
+      TraceabilityLayoutDirection.VERTICAL,
+      undefined,
+      nodeWidths,
+    );
+    const posRO = result.nodePositions.get("RO")!;
+    const posP1 = result.nodePositions.get("P1")!;
+
+    expect(posRO.x + 660 / 2).toBe(posP1.x + 300 / 2);
+  });
+
+  it("aligns multi-node intermediate stage nodes over their respective downstream children in vertical mode", () => {
+    const stages: StageNodeGroup[] = [
+      { stageKey: "ORDER_STOCK", nodes: [makeNode("RO")] },
+      { stageKey: "INVOICE", nodes: [makeNode("INV1"), makeNode("INV2")] },
+      {
+        stageKey: "PAYMENT",
+        nodes: [makeNode("P1"), makeNode("P2"), makeNode("P3"), makeNode("P4")],
+      },
+    ];
+    const edges: TraceabilityEdge[] = [
+      {
+        id: "e1",
+        source: "RO",
+        target: "P1",
+        relationType: "NET_OFF",
+        isTransitive: false,
+      },
+      {
+        id: "e2",
+        source: "RO",
+        target: "P2",
+        relationType: "NET_OFF",
+        isTransitive: false,
+      },
+      {
+        id: "e3",
+        source: "RO",
+        target: "P3",
+        relationType: "NET_OFF",
+        isTransitive: false,
+      },
+      {
+        id: "e4",
+        source: "RO",
+        target: "P4",
+        relationType: "NET_OFF",
+        isTransitive: false,
+      },
+      {
+        id: "e5",
+        source: "INV2",
+        target: "P4",
+        relationType: "NET_OFF",
+        isTransitive: true,
+      },
+    ];
+
+    const result = computeAlignedStagePositions(
+      stages,
+      edges,
+      TraceabilityLayoutDirection.VERTICAL,
+    );
+    const posINV2 = result.nodePositions.get("INV2")!;
+    const posP4 = result.nodePositions.get("P4")!;
+
+    expect(posINV2.x).toBe(posP4.x);
   });
 });

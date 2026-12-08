@@ -8,7 +8,10 @@ import type {
   TraceDocFlowNode,
   TraceNodeData,
 } from "../../types/traceability.flow.type";
-import type { TraceabilityNode } from "../../types/traceability.type";
+import {
+  TraceabilityLayoutDirection,
+  type TraceabilityNode,
+} from "../../types/traceability.type";
 
 const node = (over: Partial<TraceabilityNode> = {}): TraceabilityNode => ({
   id: "doc-1",
@@ -105,7 +108,7 @@ describe("V2TraceNode", () => {
     const { container, rerender } = renderNode({
       node: node(),
       handleRole: "start",
-      direction: "horizontal",
+      direction: TraceabilityLayoutDirection.HORIZONTAL,
     });
     expect(
       container.querySelectorAll('[data-handle-role="start"].source'),
@@ -127,7 +130,7 @@ describe("V2TraceNode", () => {
               actions: {},
               node: node(),
               handleRole: "start",
-              direction: "vertical",
+              direction: TraceabilityLayoutDirection.VERTICAL,
             },
           } as unknown as NodeProps<TraceDocFlowNode>)}
         />
@@ -241,37 +244,60 @@ describe("V2TraceNode", () => {
     expect(screen.getByText("Phải trả")).toBeInTheDocument();
   });
 
-  it("renders invoice description in compact body and opens side-by-side detail wing when expanded", () => {
-    const { container } = renderNode({
-      node: node({
-        docType: "INVOICE",
-        docNo: "2239",
-        partnerName: "Bảo Việt",
-        metadata: {
-          direction: "OUT",
-          description: "Sửa chữa thân vỏ xe",
-          preVatAmount: 9000000,
-          vatRate: 8,
-          vatAmount: 720000,
-        },
-      }),
+  it("renders invoice description in compact body and expands downward in horizontal mode vs side-by-side in vertical mode", () => {
+    const baseInvoice = node({
+      docType: "INVOICE",
+      docNo: "2239",
+      partnerName: "Bảo Việt",
+      metadata: {
+        direction: "OUT",
+        description: "Sửa chữa thân vỏ xe",
+        preVatAmount: 9000000,
+        vatRate: 8,
+        vatAmount: 720000,
+      },
+    });
+    const { container, rerender } = renderNode({
+      node: baseInvoice,
+      direction: TraceabilityLayoutDirection.HORIZONTAL,
       isExpanded: true,
     });
     expect(
       screen.getAllByText("Sửa chữa thân vỏ xe").length,
     ).toBeGreaterThanOrEqual(1);
-    expect(screen.getByTestId("v2-trace-node-details")).toBeInTheDocument();
+    const detailsH = screen.getByTestId("v2-trace-node-details");
+    expect(detailsH).toHaveAttribute("data-orientation", "side");
     expect(screen.getByText("720.000 đ (8%)")).toBeInTheDocument();
     expect(container.querySelector(".w-\\[640px\\]")).not.toBeNull();
-    const details = screen.getByTestId("v2-trace-node-details");
-    expect(
-      details.querySelector(".col-span-2 .truncate")?.textContent,
-    ).toBeTruthy();
-    expect(details.querySelector("[title]")).toBeNull();
+    expect(detailsH.querySelector("[title]")).toBeNull();
     expect(
       container.querySelector('[data-testid="v2-trace-node-body"] [title]'),
     ).toBeNull();
     expect(screen.queryByTestId("v2-trace-node-full-detail-btn")).toBeNull();
+
+    rerender(
+      <ReactFlowProvider>
+        <V2TraceNode
+          {...({
+            id: baseInvoice.id,
+            type: "traceabilityNode",
+            selected: false,
+            data: {
+              allowEdit: false,
+              actions: {},
+              node: baseInvoice,
+              direction: TraceabilityLayoutDirection.VERTICAL,
+              isExpanded: true,
+            },
+          } as unknown as NodeProps<TraceDocFlowNode>)}
+        />
+      </ReactFlowProvider>,
+    );
+    const detailsV = screen.getByTestId("v2-trace-node-details");
+    expect(detailsV).toHaveAttribute("data-orientation", "bottom");
+    expect(detailsV.querySelector(".col-span-2")).toBeNull();
+    expect(container.querySelector(".w-\\[300px\\]")).not.toBeNull();
+    expect(container.querySelector(".w-\\[640px\\]")).toBeNull();
   });
 
   it("renders noDocNo fallback and hides copy button when off-system docNo is empty", () => {

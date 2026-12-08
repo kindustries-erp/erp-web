@@ -119,8 +119,8 @@ export const traceabilityLocaleEn: V2ModuleLocale["en"] = {
     expand: "Expand branch",
   },
   canvas: {
-    toVertical: "Switch to vertical layout",
-    toHorizontal: "Switch to horizontal layout",
+    toVertical: "Horizontal layout (click for Vertical)",
+    toHorizontal: "Vertical layout (click for Horizontal)",
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",
     fitView: "Fit to screen",

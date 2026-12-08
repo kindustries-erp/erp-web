@@ -1,12 +1,13 @@
 import { MarkerType, Position } from "@xyflow/react";
 import { TRACEABILITY_STAGES } from "../constants/traceability.constants";
-import type {
-  TraceabilityGraphData,
+import {
   TraceabilityLayoutDirection,
-  TraceabilityNode,
-  TraceabilityStageKey,
+  type TraceabilityGraphData,
+  type TraceabilityNode,
+  type TraceabilityStageKey,
 } from "../types/traceability.type";
 import type {
+  HandleSide,
   NodeRect,
   TraceabilityCanvasActions,
   TraceDocFlowNode,
@@ -98,6 +99,7 @@ export function computeBaseTraceabilityLayout({
     const dims = estimateTraceNodeDimensions(
       doc,
       Boolean(expandedNodeIds?.has(doc.id)),
+      direction,
     );
     nodeDims.set(doc.id, dims);
     nodeHeights.set(doc.id, dims.height);
@@ -135,9 +137,13 @@ export function computeBaseTraceabilityLayout({
     const docs = sortedGroup?.nodes ?? [];
     const dims = stageDimensions.get(stage.key);
     const frame = placeStage(direction, stageIndex, docs.length, maxDocs, dims);
-    const stageX = direction === "horizontal" ? horizontalX : frame.x;
-    const stageY = direction === "vertical" ? verticalY : frame.y;
-    if (direction === "horizontal") {
+    const stageX =
+      direction === TraceabilityLayoutDirection.HORIZONTAL
+        ? horizontalX
+        : frame.x;
+    const stageY =
+      direction === TraceabilityLayoutDirection.VERTICAL ? verticalY : frame.y;
+    if (direction === TraceabilityLayoutDirection.HORIZONTAL) {
       horizontalX += frame.width + HORIZONTAL.columnGap;
     } else {
       verticalY += frame.height + VERTICAL.rowGap;
@@ -241,7 +247,7 @@ export function computeBaseTraceabilityLayout({
     // Khi cạnh từ ngoài đi vào node sâu bên trong group con (nestLevel >= 1),
     // bọc đường nối ra ngoài khung group con và chỉ rẽ vào tại gần vị trí node đích.
     const subgroupObstacles: NodeRect[] = [];
-    const preferredTargetSides: Array<"top" | "bottom"> = [];
+    const preferredTargetSides: HandleSide[] = [];
     if (sRect && tRect) {
       for (const grp of visibleGroups) {
         if ((grp.nestLevel ?? 0) < 1) continue;
@@ -257,33 +263,63 @@ export function computeBaseTraceabilityLayout({
         const hasMemberOnLeft = memberRects.some(
           (r) => r.x + r.width < tRect.x - 10,
         );
-        if (!hasMemberOnLeft) continue;
+        const hasMemberOnRight = memberRects.some(
+          (r) => r.x > tRect.x + tRect.width + 10,
+        );
         const hasMemberAbove = memberRects.some(
-          (r) =>
-            r.y + r.height <= tRect.y &&
-            r.x < tRect.x + tRect.width &&
-            r.x + r.width > tRect.x,
+          (r) => r.y + r.height <= tRect.y,
         );
-        const hasMemberBelow = memberRects.some(
-          (r) =>
-            r.y >= tRect.y + tRect.height &&
-            r.x < tRect.x + tRect.width &&
-            r.x + r.width > tRect.x,
-        );
-        if (!hasMemberAbove) preferredTargetSides.push("top");
-        if (!hasMemberBelow) preferredTargetSides.push("bottom");
-        const entryRightLimit =
-          !hasMemberAbove || !hasMemberBelow
-            ? tRect.x + tRect.width / 2 - 24
-            : tRect.x - 28;
-        if (entryRightLimit > gRect.x + 20) {
-          subgroupObstacles.push({
-            id: `${gRect.id}-guard`,
-            x: gRect.x,
-            y: gRect.y,
-            width: entryRightLimit - gRect.x,
-            height: gRect.height,
-          });
+
+        if (
+          direction === TraceabilityLayoutDirection.HORIZONTAL &&
+          hasMemberOnLeft
+        ) {
+          const aboveInCol = memberRects.some(
+            (r) =>
+              r.y + r.height <= tRect.y &&
+              r.x < tRect.x + tRect.width &&
+              r.x + r.width > tRect.x,
+          );
+          const belowInCol = memberRects.some(
+            (r) =>
+              r.y >= tRect.y + tRect.height &&
+              r.x < tRect.x + tRect.width &&
+              r.x + r.width > tRect.x,
+          );
+          if (!aboveInCol) preferredTargetSides.push("top");
+          if (!belowInCol) preferredTargetSides.push("bottom");
+          const entryRightLimit =
+            !aboveInCol || !belowInCol
+              ? tRect.x + tRect.width / 2 - 24
+              : tRect.x - 28;
+          if (entryRightLimit > gRect.x + 20) {
+            subgroupObstacles.push({
+              id: `${gRect.id}-guard`,
+              x: gRect.x,
+              y: gRect.y,
+              width: entryRightLimit - gRect.x,
+              height: gRect.height,
+            });
+          }
+        } else if (
+          direction === TraceabilityLayoutDirection.VERTICAL &&
+          hasMemberAbove
+        ) {
+          if (!hasMemberOnLeft) preferredTargetSides.push("left");
+          if (!hasMemberOnRight) preferredTargetSides.push("right");
+          const entryBottomLimit =
+            !hasMemberOnLeft || !hasMemberOnRight
+              ? tRect.y + tRect.height / 2 - 24
+              : tRect.y - 28;
+          if (entryBottomLimit > gRect.y + 20) {
+            subgroupObstacles.push({
+              id: `${gRect.id}-guard`,
+              x: gRect.x,
+              y: gRect.y,
+              width: gRect.width,
+              height: entryBottomLimit - gRect.y,
+            });
+          }
         }
       }
     }

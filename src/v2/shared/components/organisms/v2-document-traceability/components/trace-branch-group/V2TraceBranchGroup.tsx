@@ -78,7 +78,7 @@ export const V2TraceBranchGroup = React.memo(
             </V2Text>
             <V2Text
               as="span"
-              className="rounded-full border border-border bg-[color-mix(in_srgb,var(--muted)_65%,transparent)] px-2 py-0.5 font-mono text-[10px] font-medium text-muted-fg"
+              className="shrink-0 whitespace-nowrap rounded-full border border-border bg-[color-mix(in_srgb,var(--muted)_65%,transparent)] px-2 py-0.5 font-mono text-[10px] font-medium text-muted-fg"
             >
               {t("v2.traceability.group.itemsCount", { count: childCount })}
             </V2Text>
@@ -94,7 +94,7 @@ export const V2TraceBranchGroup = React.memo(
               onClick={handleToggle}
               onPointerDown={stopEvent}
               onMouseDown={stopEvent}
-              className="nodrag nopan h-6 gap-1 rounded-md px-2 text-[11px] font-medium text-muted-fg hover:bg-surface-hover hover:text-foreground"
+              className="nodrag nopan h-6 shrink-0 gap-1 whitespace-nowrap rounded-md px-2 text-[11px] font-medium text-muted-fg hover:bg-surface-hover hover:text-foreground"
             >
               <V2Text as="span">{actionLabel}</V2Text>
               {collapsed ? (

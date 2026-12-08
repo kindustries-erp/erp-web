@@ -296,4 +296,28 @@ describe("computeEdgeGeometry", () => {
       Math.abs(second.labelY - first.labelY) < 44;
     expect(overlaps).toBe(false);
   });
+
+  it("routes vertical fan-out edges around an intermediate obstacle via busY and canonical mid-gap X", () => {
+    const midLeft = { id: "m1", x: 20, y: 400, width: 300, height: 180 };
+    const midRight = { id: "m2", x: 400, y: 400, width: 300, height: 180 };
+    const src = { id: "src", x: 10, y: 36, width: 300, height: 216 };
+    const dst = { id: "dst", x: 400, y: 740, width: 300, height: 186 };
+
+    const g = computeEdgeGeometry({
+      sourceX: 160,
+      sourceY: 252,
+      targetX: 550,
+      targetY: 740,
+      sourcePosition: Position.Bottom,
+      targetPosition: Position.Top,
+      obstacles: [midLeft, midRight],
+      endpointRects: [src, dst],
+    });
+
+    // Should use busY = 252 + 40 = 292, mid-gap X = (320 + 400) / 2 = 360, and targetBusY = 740 - 40 = 700
+    expect(g.path).toContain("292");
+    expect(g.path).toContain("360");
+    expect(g.path).toContain("700");
+    expect(g.labelY < 400 || g.labelY > 580).toBe(true);
+  });
 });

@@ -1,7 +1,7 @@
-import type {
-  TraceabilityEdge,
+import {
   TraceabilityLayoutDirection,
-  TraceabilityStageKey,
+  type TraceabilityEdge,
+  type TraceabilityStageKey,
 } from "../types/traceability.type";
 import type { TraceabilityBranchGroup } from "./traceability.groups";
 import type { StageNodeGroup } from "./traceability.layout.barycenter";
@@ -56,7 +56,7 @@ export function computeAlignedStagePositions(
     upstreamNeighbors.get(child)!.push(parent);
   }
 
-  if (direction === "horizontal") {
+  if (direction === TraceabilityLayoutDirection.HORIZONTAL) {
     alignHorizontal(
       stages,
       upstreamNeighbors,

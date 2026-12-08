@@ -2,10 +2,17 @@ import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import {
+  registerDrawer,
+  resetDrawerStack,
+  unregisterDrawer,
+} from "@/v2/shared/components/organisms/v2-standard-drawer";
+import { resetFullscreenStack } from "../utils/traceabilityFullscreenStack";
 import { useV2Traceability } from "./useV2Traceability";
-import type {
-  TraceabilityGraphData,
-  TraceabilityNode,
+import {
+  TraceabilityLayoutDirection,
+  type TraceabilityGraphData,
+  type TraceabilityNode,
 } from "../types/traceability.type";
 
 const node = (id: string, amount = 0): TraceabilityNode => ({
@@ -114,11 +121,65 @@ describe("useV2Traceability", () => {
     expect(fetchGraph).toHaveBeenCalledTimes(1);
   });
 
-  it("toggles direction and fullscreen", () => {
-    const { result } = setup({ graphData: graph() });
+  it("defaults to horizontal direction, toggles direction/fullscreen, and resets to horizontal on rootId change", () => {
+    const { result, rerender, fetchGraph } = setup({ graphData: graph() });
+    expect(result.current.direction).toBe(
+      TraceabilityLayoutDirection.HORIZONTAL,
+    );
     act(() => result.current.toggleDirection());
-    expect(result.current.direction).toBe("vertical");
+    expect(result.current.direction).toBe(TraceabilityLayoutDirection.VERTICAL);
     act(() => result.current.toggleFullscreen());
     expect(result.current.isFullscreen).toBe(true);
+
+    rerender({
+      rootId: "root-2",
+      fetchGraph,
+      graphData: graph(),
+      editMode: false,
+    });
+    expect(result.current.direction).toBe(
+      TraceabilityLayoutDirection.HORIZONTAL,
+    );
+  });
+
+  it("exits nested fullscreen instances strictly in LIFO order with Escape and respects child drawers", () => {
+    resetDrawerStack();
+    resetFullscreenStack();
+    const traceA = setup({ rootId: "root-a", graphData: graph() });
+    act(() => traceA.result.current.toggleFullscreen());
+    expect(traceA.result.current.isFullscreen).toBe(true);
+    expect(traceA.result.current.isTopmostFullscreen).toBe(true);
+
+    // Simulate opening a child Detail Drawer above Canvas A fullscreen
+    act(() => registerDrawer("detail-drawer-b"));
+
+    const traceB = setup({ rootId: "root-b", graphData: graph() });
+    act(() => traceB.result.current.toggleFullscreen());
+    expect(traceB.result.current.isFullscreen).toBe(true);
+    expect(traceB.result.current.fullscreenDepth).toBe(1);
+    expect(traceB.result.current.isTopmostFullscreen).toBe(true);
+    expect(traceA.result.current.isTopmostFullscreen).toBe(false);
+
+    // 1st Escape exits only Canvas B (topmost fullscreen)
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    });
+    expect(traceB.result.current.isFullscreen).toBe(false);
+    expect(traceA.result.current.isFullscreen).toBe(true);
+
+    // 2nd Escape while Detail Drawer is still open keeps Canvas A fullscreen (drawer handles Esc)
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    });
+    expect(traceA.result.current.isFullscreen).toBe(true);
+
+    // Close Detail Drawer, then 3rd Escape exits Canvas A fullscreen
+    act(() => unregisterDrawer("detail-drawer-b"));
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    });
+    expect(traceA.result.current.isFullscreen).toBe(false);
+    resetDrawerStack();
+    resetFullscreenStack();
   });
 });

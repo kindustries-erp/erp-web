@@ -1,4 +1,4 @@
-import type * as React from "react";
+import * as React from "react";
 import {
   V2DrawerLayout,
   V2DrawerMode,
@@ -8,6 +8,13 @@ import {
 } from "@/v2/shared/components/organisms/v2-standard-drawer";
 import { Badge } from "@/v2/shared/ui";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+
+export const TraceabilityDrawerContext = React.createContext<{
+  fullscreenZIndex?: number;
+}>({});
+
+export const useTraceabilityDrawerContext = () =>
+  React.useContext(TraceabilityDrawerContext);
 
 export interface V2TraceabilityDrawerProps {
   open: boolean;
@@ -60,7 +67,11 @@ export function V2TraceabilityDrawer({
         },
       ]}
     >
-      <div className="min-h-0 flex-1 flex flex-col">{children}</div>
+      <TraceabilityDrawerContext.Provider
+        value={{ fullscreenZIndex: aboveV1Drawer ? 605 : 65 }}
+      >
+        <div className="min-h-0 flex-1 flex flex-col">{children}</div>
+      </TraceabilityDrawerContext.Provider>
     </V2StandardDrawer>
   );
 }

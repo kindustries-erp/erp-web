@@ -102,4 +102,7 @@ export interface TraceabilityStageConfig {
 }
 
 export type TraceabilityViewMode = "canvas" | "pipeline" | "table";
-export type TraceabilityLayoutDirection = "horizontal" | "vertical";
+export enum TraceabilityLayoutDirection {
+  HORIZONTAL = "horizontal",
+  VERTICAL = "vertical",
+}

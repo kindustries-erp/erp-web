@@ -11,6 +11,7 @@ import { V2TraceTooltip } from "./traceNode.helper";
 export interface V2TraceNodeDetailWingProps {
   node: TraceabilityNode;
   stageTheme: StageTheme;
+  orientation?: "side" | "bottom";
   t: TranslateFn;
 }
 
@@ -25,18 +26,26 @@ const TONE_CLASS = {
 export const V2TraceNodeDetailWing = React.memo(function V2TraceNodeDetailWing({
   node,
   stageTheme,
+  orientation = "side",
   t,
 }: V2TraceNodeDetailWingProps) {
   const sections = extractNodeBreakdownSections(node, t);
   const isGarage = node.docType === "GARAGE_CASE";
+  const isBottom = orientation === "bottom";
 
   return (
     <div
       data-testid="v2-trace-node-details"
+      data-orientation={orientation}
       className={cn(
-        "flex shrink-0 flex-col border-l border-[color-mix(in_srgb,var(--border)_90%,transparent)]",
+        "flex shrink-0 flex-col",
         "bg-[color-mix(in_srgb,var(--surface)_90%,var(--muted))]",
-        isGarage ? "w-[360px]" : "w-[340px]",
+        isBottom
+          ? "w-full border-t border-[color-mix(in_srgb,var(--border)_90%,transparent)]"
+          : cn(
+              "border-l border-[color-mix(in_srgb,var(--border)_90%,transparent)]",
+              isGarage ? "w-[360px]" : "w-[340px]",
+            ),
       )}
     >
       <div
@@ -73,13 +82,18 @@ export const V2TraceNodeDetailWing = React.memo(function V2TraceNodeDetailWing({
                 {section.title}
               </V2Text>
             )}
-            <div className="grid grid-cols-2 gap-x-3 gap-y-1">
+            <div
+              className={cn(
+                "grid gap-x-3 gap-y-1",
+                isBottom ? "grid-cols-1" : "grid-cols-2",
+              )}
+            >
               {section.rows.map((row) => (
                 <div
                   key={row.key}
                   className={cn(
                     "flex min-w-0 items-baseline justify-between gap-2 overflow-hidden text-[11px] leading-snug",
-                    row.fullWidth && "col-span-2",
+                    !isBottom && row.fullWidth && "col-span-2",
                     row.dividerBefore &&
                       "mt-0.5 border-t border-[color-mix(in_srgb,var(--border)_75%,transparent)] pt-1.5",
                   )}

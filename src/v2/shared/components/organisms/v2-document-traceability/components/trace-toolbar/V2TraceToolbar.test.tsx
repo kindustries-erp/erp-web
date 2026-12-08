@@ -39,11 +39,29 @@ describe("V2TraceToolbar", () => {
     expect(screen.queryByText("Ghép nối chứng từ")).toBeNull();
   });
 
-  it("toggles full screen", () => {
+  it("toggles full screen and shows rootDocNo badge only when fullscreen", () => {
     const onToggleFullscreen = vi.fn();
-    render(<V2TraceToolbar {...baseProps({ onToggleFullscreen })} />);
+    const { rerender } = render(
+      <V2TraceToolbar
+        {...baseProps({ rootDocNo: "PT-002", onToggleFullscreen })}
+      />,
+    );
+    expect(screen.queryByTestId("v2-trace-fullscreen-root-docno")).toBeNull();
     fireEvent.click(screen.getByLabelText("Toàn màn hình"));
     expect(onToggleFullscreen).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <V2TraceToolbar
+        {...baseProps({
+          rootDocNo: "PT-002",
+          isFullscreen: true,
+          onToggleFullscreen,
+        })}
+      />,
+    );
+    expect(
+      screen.getByTestId("v2-trace-fullscreen-root-docno"),
+    ).toHaveTextContent("PT-002");
   });
 });
 
