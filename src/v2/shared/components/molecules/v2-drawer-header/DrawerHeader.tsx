@@ -49,8 +49,7 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
   return (
     <div
       className={cn(
-        "flex items-center justify-between px-3 sm:px-4 md:px-[18px]",
-        headerNav ? "py-2" : "py-2.5",
+        "flex items-center justify-between px-3 sm:px-4 md:px-[18px] min-h-[44px] py-1.5",
         "border-b border-border/50 dark:border-white/[0.06] shrink-0 gap-2 transition-shadow duration-200",
         GLASS_BAR_CLASS,
         isScrolledTop
@@ -136,16 +135,16 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
           <V2Button
             type="button"
             variant="ghost"
-            size="icon-sm"
+            size="icon-xs"
             onClick={onToggleRightPanel}
             aria-label={panelAria}
             title={panelAria}
             className="hidden lg:inline-flex text-muted-fg hover:text-foreground cursor-pointer"
           >
             {isRightPanelCollapsed ? (
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-3.5 h-3.5" />
             ) : (
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-3.5 h-3.5" />
             )}
           </V2Button>
         )}
@@ -155,16 +154,16 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
           <V2Button
             type="button"
             variant="ghost"
-            size="icon-sm"
+            size="icon-xs"
             onClick={onToggleFullscreen}
             aria-label={fullscreenAria}
             title={fullscreenAria}
             className="hidden lg:inline-flex text-muted-fg hover:text-foreground cursor-pointer"
           >
             {isFullscreen ? (
-              <Minimize2 className="w-4 h-4" />
+              <Minimize2 className="w-3.5 h-3.5" />
             ) : (
-              <Maximize2 className="w-4 h-4" />
+              <Maximize2 className="w-3.5 h-3.5" />
             )}
           </V2Button>
         )}
@@ -173,12 +172,12 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
         <V2Button
           type="button"
           variant="ghost"
-          size="icon-sm"
+          size="icon-xs"
           onClick={onClose}
           aria-label={closeAriaLabel || t("v2.drawer.closeDrawer", "Đóng")}
           className="text-muted-fg hover:text-foreground cursor-pointer"
         >
-          <X className="w-4 h-4" />
+          <X className="w-3.5 h-3.5" />
         </V2Button>
       </div>
     </div>

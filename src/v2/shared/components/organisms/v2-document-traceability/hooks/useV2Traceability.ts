@@ -8,9 +8,9 @@ import {
 } from "../utils/traceabilityFullscreenStack";
 import {
   TraceabilityLayoutDirection,
+  TraceabilityViewMode,
   type TraceabilityGraphData,
   type TraceabilityNode,
-  type TraceabilityViewMode,
 } from "../types/traceability.type";
 
 export interface UseV2TraceabilityOptions {
@@ -44,7 +44,9 @@ export function useV2Traceability({
     enabled: !controlled,
   });
 
-  const [viewMode, setViewMode] = useState<TraceabilityViewMode>("canvas");
+  const [viewMode, setViewMode] = useState<TraceabilityViewMode>(
+    TraceabilityViewMode.CANVAS,
+  );
   const [direction, setDirection] = useState<TraceabilityLayoutDirection>(
     TraceabilityLayoutDirection.VERTICAL,
   );

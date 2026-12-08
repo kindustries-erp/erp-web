@@ -116,7 +116,7 @@ export function GarageCaseStandaloneDrawer(
     <button
       type="button"
       onClick={() => setLinkedDocsOpen(true)}
-      className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border border-[color:var(--border)] bg-surface hover:bg-muted/50 text-foreground shadow-sm transition-colors cursor-pointer"
+      className="flex items-center gap-1.5 h-7 px-2.5 py-1 rounded-md text-xs font-medium border border-[color:var(--border)] bg-surface hover:bg-muted/50 text-foreground shadow-sm transition-colors cursor-pointer"
     >
       <span>
         {t("cases.drawer.subTabLinkedDocs", "Chứng từ liên kết")}
@@ -163,7 +163,7 @@ export function GarageCaseStandaloneDrawer(
           customTrigger={
             <button
               type="button"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border border-[color:var(--border)] bg-white hover:bg-[color:var(--bg-muted)] text-[color:var(--fg)] shadow-sm transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 h-7 px-2.5 py-1 rounded-md text-xs font-medium border border-[color:var(--border)] bg-white hover:bg-[color:var(--bg-muted)] text-[color:var(--fg)] shadow-sm transition-colors cursor-pointer"
             >
               <span className="font-semibold text-[color:var(--fg)]">
                 {t("common:actions", "Thao tác")}

@@ -2,6 +2,7 @@ import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { V2TraceToolbar, type V2TraceToolbarProps } from "./V2TraceToolbar";
+import { TraceabilityViewMode } from "../../types/traceability.type";
 import { V2TraceLinkTypeMenu } from "./V2TraceLinkTypeMenu";
 import "../../traceability.locale";
 
@@ -14,7 +15,7 @@ const baseProps = (
   linkOpen: false,
   onLinkOpenChange: vi.fn(),
   onSelectLinkType: vi.fn(),
-  viewMode: "canvas",
+  viewMode: TraceabilityViewMode.CANVAS,
   onViewModeChange: vi.fn(),
   isFullscreen: false,
   onToggleFullscreen: vi.fn(),

@@ -3,9 +3,9 @@ import { Maximize2, Minimize2 } from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Badge } from "@/v2/shared/components/atoms/v2-badge";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import type {
-  TraceabilityNodeType,
+import {
   TraceabilityViewMode,
+  type TraceabilityNodeType,
 } from "../../types/traceability.type";
 import { V2TraceLinkTypeMenu } from "./V2TraceLinkTypeMenu";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
@@ -26,9 +26,18 @@ export interface V2TraceToolbarProps {
 }
 
 const VIEW_KEYS: { mode: TraceabilityViewMode; key: string }[] = [
-  { mode: "canvas", key: "v2.traceability.toolbar.viewCanvas" },
-  { mode: "pipeline", key: "v2.traceability.toolbar.viewPipeline" },
-  { mode: "table", key: "v2.traceability.toolbar.viewTable" },
+  {
+    mode: TraceabilityViewMode.CANVAS,
+    key: "v2.traceability.toolbar.viewCanvas",
+  },
+  {
+    mode: TraceabilityViewMode.PIPELINE,
+    key: "v2.traceability.toolbar.viewPipeline",
+  },
+  {
+    mode: TraceabilityViewMode.TABLE,
+    key: "v2.traceability.toolbar.viewTable",
+  },
 ];
 
 /** Thanh trên sơ đồ: số chứng từ, nút ghép nối, chuyển chế độ xem, và toàn màn hình */

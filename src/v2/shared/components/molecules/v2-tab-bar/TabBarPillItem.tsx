@@ -200,7 +200,7 @@ export const TabBarPillItem: React.FC<TabBarPillItemProps> = ({
           className={cn(
             "rounded-full leading-none shrink-0 font-mono transition-colors border-0",
             isHeader
-              ? "min-w-[18px] h-[18px] px-1.5 text-[10px]"
+              ? "min-w-[16px] h-4 px-1 text-[10px]"
               : isSub
                 ? "min-w-[16px] h-4 px-1.5 text-[10px] ml-1"
                 : "min-w-[16px] h-4 px-1 text-[10px]",

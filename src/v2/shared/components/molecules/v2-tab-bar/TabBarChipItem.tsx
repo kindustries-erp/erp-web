@@ -73,8 +73,8 @@ export const TabBarChipItem: React.FC<TabBarChipItemProps> = ({
       id={`status-chip-tab-${tabKey}`}
       onClick={() => !tab.disabled && onSelect(tabKey)}
       className={cn(
-        "group relative flex h-auto shrink-0 snap-start flex-col justify-center rounded-none text-left font-normal transition-colors duration-150 select-none cursor-pointer",
-        "px-3 py-1 sm:px-3.5 sm:py-1.5",
+        "group relative flex h-[42px] shrink-0 snap-start flex-col justify-center rounded-none text-left font-normal transition-colors duration-150 select-none cursor-pointer",
+        "px-2.5 py-1 sm:px-3",
         equalWidth
           ? "w-[152px] sm:w-[180px]"
           : "w-auto min-w-[120px] sm:min-w-[136px]",
@@ -132,7 +132,7 @@ export const TabBarChipItem: React.FC<TabBarChipItemProps> = ({
 
       {/* Progress bar tùy chọn nếu cần dùng (mặc định tắt khi dùng active-bar) */}
       {showProgressBar && (
-        <div className="mt-2 sm:mt-2.5 w-full">
+        <div className="mt-1 w-full">
           <TabBarChipProgress
             pct={pct}
             tone={tone}

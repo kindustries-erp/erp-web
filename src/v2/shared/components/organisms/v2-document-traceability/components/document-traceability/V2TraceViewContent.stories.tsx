@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import "../../traceability.locale";
 import {
   TraceabilityLayoutDirection,
+  TraceabilityViewMode,
   type TraceabilityGraphData,
 } from "../../types/traceability.type";
 import { V2TraceViewContent } from "./V2TraceViewContent";
@@ -79,7 +80,7 @@ export const CanvasView: Story = {
   args: {
     loading: false,
     graph: sampleGraph,
-    viewMode: "canvas",
+    viewMode: TraceabilityViewMode.CANVAS,
     direction: TraceabilityLayoutDirection.HORIZONTAL,
     allowEdit: false,
     isFullscreen: false,
@@ -92,6 +93,6 @@ export const CanvasView: Story = {
 export const TableView: Story = {
   args: {
     ...CanvasView.args,
-    viewMode: "table",
+    viewMode: TraceabilityViewMode.TABLE,
   },
 };

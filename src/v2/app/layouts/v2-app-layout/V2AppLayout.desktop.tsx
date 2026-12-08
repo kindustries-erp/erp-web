@@ -115,7 +115,7 @@ export const V2AppLayoutDesktop: React.FC<V2AppLayoutProps> = ({
           onClickLogo={onClickLogo}
           onSearchClick={onSearchClick}
           userMenuNode={userMenuNode}
-          notificationNode={notificationNode}
+          notificationNode={null}
           hideNavigation={hideSidebar}
         />
       ) : (
