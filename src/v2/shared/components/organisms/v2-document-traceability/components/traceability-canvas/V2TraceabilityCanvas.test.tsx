@@ -155,8 +155,17 @@ describe("V2TraceabilityCanvas", () => {
     // Expand invoice's sub-branch via footer summary pill
     fireEvent.click(screen.getByText("+1 liên kết"));
     expect(screen.getByText("GL-01")).toBeInTheDocument();
+    expect(
+      screen.getByTestId("v2-trace-branch-group-branch-group-inv"),
+    ).toHaveAttribute("data-nest-level", "1");
 
-    // Collapse root's branch group via group header button
+    // Node keeps link toggle button even when its sub-branch is expanded, so clicking again collapses it
+    fireEvent.click(screen.getByText("1 liên kết"));
+    expect(screen.queryByText("GL-01")).toBeNull();
+
+    // Re-expand and then collapse root's branch group via group header button
+    fireEvent.click(screen.getByText("+1 liên kết"));
+    expect(screen.getByText("GL-01")).toBeInTheDocument();
     fireEvent.click(
       screen.getByTestId("v2-trace-branch-group-toggle-branch-group-root"),
     );

@@ -163,12 +163,12 @@ describe("computeTraceabilityLayout", () => {
     const visibleDocs = groupCollapsed.nodes.filter(
       (n) => n.type === "traceabilityNode",
     );
-    expect(visibleDocs.map((n) => n.id).sort()).toEqual(["po", "root"]);
+    expect(visibleDocs.map((n) => n.id)).toEqual(["root"]);
     const rootAfter = visibleDocs.find((n) => n.id === "root")!;
     expect(
       rootAfter.type === "traceabilityNode" &&
         rootAfter.data.collapsedChildrenCount,
-    ).toBe(2);
+    ).toBe(3);
   });
 
   it("ensures all nodes have draggable disabled", () => {
@@ -329,5 +329,168 @@ describe("pickEdgeHandles", () => {
     const collapsedRoot = collapsed.nodes.find((n) => n.id === "root")!;
     const expandedRoot = expanded.nodes.find((n) => n.id === "root")!;
     expect(expandedRoot.position.x - collapsedRoot.position.x).toBe(360);
+  });
+
+  it("assigns ascending zIndex by nestLevel and keeps sibling nodes outside expanded child group bounds", () => {
+    const nestedGraph: TraceabilityGraphData = {
+      rootId: "root",
+      rootType: "GARAGE_CASE",
+      nodes: [
+        doc("root", "GARAGE_CASE", 0),
+        doc("inv1", "INVOICE", 1),
+        doc("inv2", "INVOICE", 1),
+        doc("gl1", "JOURNAL_ENTRY", 2),
+      ],
+      edges: [
+        {
+          id: "e1",
+          source: "root",
+          target: "inv1",
+          relationType: "CASE_ATTACHED",
+          isTransitive: false,
+        },
+        {
+          id: "e2",
+          source: "root",
+          target: "inv2",
+          relationType: "CASE_ATTACHED",
+          isTransitive: false,
+        },
+        {
+          id: "e3",
+          source: "inv1",
+          target: "gl1",
+          relationType: "JOURNAL_POSTED",
+          isTransitive: true,
+        },
+      ],
+      summary: {
+        totalAmount: 0,
+        totalNetOffAmount: 0,
+        matchRatio: 0,
+        directCount: 2,
+        transitiveCount: 1,
+      },
+    };
+
+    const layout = computeBaseTraceabilityLayout({
+      graph: nestedGraph,
+      direction: "horizontal",
+      allowEdit: false,
+      collapsedGroupIds: new Set(),
+      actions,
+    });
+
+    const rootGroup = layout.nodes.find((n) => n.id === "branch-group-root")!;
+    const invGroup = layout.nodes.find((n) => n.id === "branch-group-inv1")!;
+    const inv1Node = layout.nodes.find((n) => n.id === "inv1")!;
+    const inv2Node = layout.nodes.find((n) => n.id === "inv2")!;
+
+    expect(rootGroup.zIndex).toBe(1);
+    expect(invGroup.zIndex).toBe(2);
+    expect(
+      inv1Node.type === "traceabilityNode" && inv1Node.data.branchLinksCount,
+    ).toBe(1);
+    expect(
+      inv1Node.type === "traceabilityNode" && inv1Node.data.isBranchCollapsed,
+    ).toBe(false);
+
+    // Sibling node outside child group sits below the child group's bottom edge
+    const invGroupBottom =
+      invGroup.position.y + Number(invGroup.style?.height ?? 0);
+    expect(inv2Node.position.y).toBeGreaterThanOrEqual(invGroupBottom);
+  });
+
+  it("prevents expanded child subgroup (like GR-PDV2610-0001 with 656 -> 1132jOPA) from overlapping any outside sibling node", () => {
+    const caseGraph: TraceabilityGraphData = {
+      rootId: "root",
+      rootType: "GARAGE_CASE",
+      nodes: [
+        doc("root", "GARAGE_CASE", 0),
+        doc("b1", "BANK_TXN", 1),
+        doc("b2", "BANK_TXN", 1),
+        doc("b3", "BANK_TXN", 1),
+        doc("b4", "BANK_TXN", 1),
+        doc("inv656", "INVOICE", 2),
+      ],
+      edges: [
+        {
+          id: "e1",
+          source: "root",
+          target: "b1",
+          relationType: "NET_OFF",
+          isTransitive: false,
+        },
+        {
+          id: "e2",
+          source: "root",
+          target: "b2",
+          relationType: "NET_OFF",
+          isTransitive: false,
+        },
+        {
+          id: "e3",
+          source: "root",
+          target: "b3",
+          relationType: "NET_OFF",
+          isTransitive: true,
+        },
+        {
+          id: "e4",
+          source: "root",
+          target: "b4",
+          relationType: "NET_OFF",
+          isTransitive: false,
+        },
+        {
+          id: "e5",
+          source: "inv656",
+          target: "b3",
+          relationType: "NET_OFF",
+          isTransitive: true,
+        },
+      ],
+      summary: {
+        totalAmount: 0,
+        totalNetOffAmount: 0,
+        matchRatio: 0,
+        directCount: 4,
+        transitiveCount: 1,
+      },
+    };
+
+    const layout = computeBaseTraceabilityLayout({
+      graph: caseGraph,
+      direction: "horizontal",
+      allowEdit: false,
+      collapsedGroupIds: new Set(),
+      actions,
+    });
+
+    const subGroup = layout.nodes.find((n) => n.id === "branch-group-b3")!;
+    const gx1 = subGroup.position.x;
+    const gy1 = subGroup.position.y;
+    const gx2 = gx1 + Number(subGroup.style?.width ?? 0);
+    const gy2 = gy1 + Number(subGroup.style?.height ?? 0);
+
+    for (const n of layout.nodes) {
+      if (n.type !== "traceabilityNode" || n.id === "b3" || n.id === "inv656")
+        continue;
+      const nx1 = n.position.x;
+      const ny1 = n.position.y;
+      const nx2 = nx1 + 300;
+      const ny2 = ny1 + 178;
+      const overlaps = nx2 > gx1 && nx1 < gx2 && ny2 > gy1 && ny1 < gy2;
+      expect(overlaps).toBe(false);
+    }
+
+    const e3 = layout.edges.find((e) => e.id === "e3")!;
+    expect(["top", "bottom"]).toContain(e3.targetHandle);
+    const guard = e3.data?.obstacles?.find(
+      (o) => o.id === "branch-group-b3-guard",
+    );
+    expect(guard).toBeDefined();
+    expect(guard!.x).toBe(gx1);
+    expect(guard!.y).toBe(gy1);
   });
 });

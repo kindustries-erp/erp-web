@@ -1,4 +1,4 @@
-import type * as React from "react";
+import * as React from "react";
 import {
   GarageCaseDetailView,
   GarageCaseDrawer,
@@ -7,6 +7,8 @@ import {
   type GarageInvoicePickerProps,
   type GarageSourceDocumentViewerProps,
 } from "@/v2/core/cases-garage";
+import { V2TraceabilityDrawer } from "@/v2/shared/components/organisms/v2-document-traceability";
+import { GarageCaseLinkedDocsPanel } from "../components/garage-case-linked-docs-panel";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import {
@@ -83,6 +85,7 @@ export function GarageCaseDetailDrawer({
     loading: grossProfit.isPending,
     failed: Boolean(grossProfit.error),
   };
+  const [linkedDocsOpen, setLinkedDocsOpen] = React.useState(false);
 
   const sidePanel = (financialsOnly: boolean) =>
     detail.data ? (
@@ -131,17 +134,17 @@ export function GarageCaseDetailDrawer({
         badges={badges}
         edit={edit}
         sync={sync}
+        onOpenLinkedDocs={() => setLinkedDocsOpen(true)}
+        linkedDocsCount={badges?.documents}
         panels={buildGarageCaseDrawerPanels({
           caseId,
           record: detail.data,
-          editing: edit.editing,
           performance,
           history,
           historyFailed,
           onOpenDocument: selection.open,
           onSelectCase: guard.selectCase,
           QuoteLetterhead,
-          InvoicePicker,
           entryForm: entry,
           onRevert: onRevert && ((target) => void onRevert(target)),
           quoteTitle: t("v2.garageCases.quote.title", "Sổ báo giá"),
@@ -149,6 +152,19 @@ export function GarageCaseDetailDrawer({
         rightPanel={sidePanel(false)}
         financialsRightPanel={sidePanel(true)}
       />
+      <V2TraceabilityDrawer
+        open={linkedDocsOpen}
+        onClose={() => setLinkedDocsOpen(false)}
+        docCode={detail.data?.caseCode}
+        count={badges?.documents}
+      >
+        <GarageCaseLinkedDocsPanel
+          caseId={caseId}
+          editing={edit.editing}
+          onOpenDocument={selection.open}
+          InvoicePicker={InvoicePicker}
+        />
+      </V2TraceabilityDrawer>
     </>
   );
 }

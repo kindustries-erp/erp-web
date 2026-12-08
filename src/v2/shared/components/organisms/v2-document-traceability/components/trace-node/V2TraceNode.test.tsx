@@ -310,6 +310,7 @@ describe("V2TraceNode", () => {
     );
     expect(currentCard?.className).not.toContain("ring-1");
     expect(currentCard?.className).not.toContain("ring-2");
+    expect(currentCard?.className).toContain("shadow-[");
     expect(currentWrap.querySelector(".w-\\[3px\\]")).not.toBeNull();
   });
 });

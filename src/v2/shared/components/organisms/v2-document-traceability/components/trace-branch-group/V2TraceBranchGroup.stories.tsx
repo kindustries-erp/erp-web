@@ -31,7 +31,27 @@ export const Expanded: Story = {
       anchorId: "root",
       anchorDocNo: "GR-PDV2610-0047",
       anchorTitle: "Phiếu dịch vụ",
+      anchorDocType: "GARAGE_CASE",
+      nestLevel: 0,
       childCount: 3,
+      collapsed: false,
+      onToggleCollapse: () => undefined,
+    },
+  } as never,
+};
+
+export const NestedSubGroup: Story = {
+  args: {
+    id: "branch-group-inv",
+    type: "branchGroupNode",
+    data: {
+      groupId: "branch-group-inv",
+      anchorId: "inv",
+      anchorDocNo: "1915",
+      anchorTitle: "Hóa đơn VAT",
+      anchorDocType: "INVOICE",
+      nestLevel: 1,
+      childCount: 2,
       collapsed: false,
       onToggleCollapse: () => undefined,
     },

@@ -1,5 +1,10 @@
 import type { TraceabilityStageKey } from "../types/traceability.type";
+import type { TraceabilityBranchGroup } from "./traceability.groups";
 import type { StageNodeGroup } from "./traceability.layout.barycenter";
+import {
+  buildNestedGroupOwnerMap,
+  GROUP_PAD_X,
+} from "./traceability.layout.groups";
 import { CARD_WIDTH } from "./traceability.layout.placement";
 import { buildDownstreamMap } from "./traceability.layout.alignment.horizontal";
 
@@ -19,6 +24,7 @@ export function alignVertical(
   dimensions: Map<TraceabilityStageKey, { width: number; height: number }>,
   nodeHeights?: Map<string, number>,
   nodeWidths?: Map<string, number>,
+  visibleGroups?: TraceabilityBranchGroup[],
 ) {
   const {
     minRowWidth,
@@ -28,6 +34,7 @@ export function alignVertical(
     edgePadding,
     bottomPadding,
   } = VERTICAL_METRICS;
+  const nestedOwners = buildNestedGroupOwnerMap(visibleGroups ?? []);
   const nodeY = headerHeight + 8;
   const widthOf = (nodeId: string) => nodeWidths?.get(nodeId) ?? CARD_WIDTH;
   const stepX = CARD_WIDTH + cardGap;
@@ -58,7 +65,13 @@ export function alignVertical(
 
     const xs = [...targetXs];
     for (let i = 0; i < xs.length - 1; i++) {
-      const minStep = widthOf(docs[i].id) + cardGap;
+      const prevOwner = nestedOwners.get(docs[i].id);
+      const nextOwner = nestedOwners.get(docs[i + 1].id);
+      const nestedExtra =
+        prevOwner !== nextOwner && (prevOwner || nextOwner)
+          ? GROUP_PAD_X * 2 + 24
+          : 0;
+      const minStep = widthOf(docs[i].id) + Math.max(cardGap, nestedExtra);
       if (xs[i + 1] < xs[i] + minStep) {
         xs[i + 1] = xs[i] + minStep;
       }
@@ -101,7 +114,12 @@ export function alignVertical(
         const midX = (curX + nextX) / 2;
         positions.set(parentId, { x: midX, y: nodeY });
         positions.set(nextId, { x: midX, y: nodeY });
-      } else if (children && children.length > 1) {
+      } else if (
+        children &&
+        (children.length > 1 ||
+          (children.length === 1 &&
+            (upstream.get(parentId)?.length ?? 0) === 0))
+      ) {
         const avgX =
           children.reduce((acc, c) => acc + positions.get(c)!.x, 0) /
           children.length;

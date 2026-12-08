@@ -246,4 +246,50 @@ describe("computeAlignedStagePositions", () => {
       320 + HORIZONTAL_METRICS.nodeGapY,
     );
   });
+
+  it("aligns a single intermediate node without upstream (like 656) to its downstream child in a multi-node stage", () => {
+    const stages: StageNodeGroup[] = [
+      { stageKey: "ORDER_STOCK", nodes: [makeNode("RO")] },
+      { stageKey: "INVOICE", nodes: [makeNode("INV")] },
+      {
+        stageKey: "PAYMENT",
+        nodes: [makeNode("P1"), makeNode("P2"), makeNode("P3")],
+      },
+    ];
+    const edges: TraceabilityEdge[] = [
+      {
+        id: "e1",
+        source: "RO",
+        target: "P1",
+        relationType: "NET_OFF",
+        isTransitive: false,
+      },
+      {
+        id: "e2",
+        source: "RO",
+        target: "P2",
+        relationType: "NET_OFF",
+        isTransitive: false,
+      },
+      {
+        id: "e3",
+        source: "RO",
+        target: "P3",
+        relationType: "NET_OFF",
+        isTransitive: false,
+      },
+      {
+        id: "e4",
+        source: "INV",
+        target: "P2",
+        relationType: "NET_OFF",
+        isTransitive: true,
+      },
+    ];
+
+    const result = computeAlignedStagePositions(stages, edges, "horizontal");
+    expect(result.nodePositions.get("INV")!.y).toBe(
+      result.nodePositions.get("P2")!.y,
+    );
+  });
 });

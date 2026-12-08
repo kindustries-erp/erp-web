@@ -66,7 +66,7 @@ export function V2TraceViewContent({
     return (
       <div
         className={cn(
-          "w-full overflow-hidden rounded-xl border border-border bg-surface",
+          "w-full overflow-hidden rounded-xl border border-border bg-background",
           isFullscreen ? FULLSCREEN_HEIGHT : CANVAS_HEIGHT,
         )}
       >

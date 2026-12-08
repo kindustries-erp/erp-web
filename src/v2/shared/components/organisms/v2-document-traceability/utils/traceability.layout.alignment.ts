@@ -3,6 +3,7 @@ import type {
   TraceabilityLayoutDirection,
   TraceabilityStageKey,
 } from "../types/traceability.type";
+import type { TraceabilityBranchGroup } from "./traceability.groups";
 import type { StageNodeGroup } from "./traceability.layout.barycenter";
 import {
   alignHorizontal,
@@ -30,6 +31,7 @@ export function computeAlignedStagePositions(
   direction: TraceabilityLayoutDirection,
   nodeHeights?: Map<string, number>,
   nodeWidths?: Map<string, number>,
+  visibleGroups?: TraceabilityBranchGroup[],
 ): AlignedStageResult {
   const nodePositions = new Map<string, { x: number; y: number }>();
   const stageDimensions = new Map<
@@ -62,6 +64,7 @@ export function computeAlignedStagePositions(
       stageDimensions,
       nodeHeights,
       nodeWidths,
+      visibleGroups,
     );
   } else {
     alignVertical(
@@ -71,6 +74,7 @@ export function computeAlignedStagePositions(
       stageDimensions,
       nodeHeights,
       nodeWidths,
+      visibleGroups,
     );
   }
   return { nodePositions, stageDimensions };

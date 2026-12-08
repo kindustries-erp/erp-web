@@ -12,6 +12,8 @@ export interface EdgeGeometryInput {
   endpointRects?: NodeRect[];
   parallelIndex?: number;
   parallelTotal?: number;
+  laneOffset?: number;
+  avoidLabelRects?: NodeRect[];
 }
 
 export interface EdgeGeometry {
@@ -185,23 +187,25 @@ function collectCorridorAxes(
   endpointRects: NodeRect[],
   extraXs: number[],
   extraYs: number[],
+  laneOffset = 0,
 ) {
   const xSet = new Set<number>([start.x, end.x, ...extraXs]);
   const ySet = new Set<number>([start.y, end.y, ...extraYs]);
 
-  // Gom các cặp obstacle xếp chồng theo Y tạo thành khe giữa -> dùng đúng 1 làn giữa duy nhất
+  // Gom các cặp card xếp chồng theo Y tạo thành khe giữa -> dùng đúng 1 làn giữa duy nhất
+  const gapBoxes = [...obstacles, ...endpointRects];
   const gapBands: Array<{ top: number; bottom: number }> = [];
-  for (let i = 0; i < obstacles.length; i++) {
-    for (let j = i + 1; j < obstacles.length; j++) {
-      const a = obstacles[i];
-      const b = obstacles[j];
+  for (let i = 0; i < gapBoxes.length; i++) {
+    for (let j = i + 1; j < gapBoxes.length; j++) {
+      const a = gapBoxes[i];
+      const b = gapBoxes[j];
       const overlapX =
         Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
       if (overlapX <= 0) continue;
       const [upper, lower] = a.y <= b.y ? [a, b] : [b, a];
       const gap = lower.y - (upper.y + upper.height);
       if (gap >= 40 && gap <= 260) {
-        ySet.add((upper.y + upper.height + lower.y) / 2);
+        ySet.add((upper.y + upper.height + lower.y) / 2 + laneOffset);
         gapBands.push({ top: upper.y + upper.height, bottom: lower.y });
       }
     }
@@ -209,13 +213,13 @@ function collectCorridorAxes(
   const inGapBand = (y: number) =>
     gapBands.some((b) => y > b.top && y < b.bottom);
 
-  for (const r of [...obstacles, ...endpointRects]) {
+  for (const r of gapBoxes) {
     xSet.add(r.x - CLEARANCE);
     xSet.add(r.x + r.width + CLEARANCE);
-    const topY = r.y - CLEARANCE;
-    const botY = r.y + r.height + CLEARANCE;
-    if (!inGapBand(topY)) ySet.add(topY);
-    if (!inGapBand(botY)) ySet.add(botY);
+    const rawTopY = r.y - CLEARANCE;
+    const rawBotY = r.y + r.height + CLEARANCE;
+    if (!inGapBand(rawTopY)) ySet.add(rawTopY + laneOffset);
+    if (!inGapBand(rawBotY)) ySet.add(rawBotY + laneOffset);
   }
   return {
     xs: [...xSet].sort((a, b) => a - b),
@@ -230,6 +234,7 @@ function findShortestOrthogonalPath(
   endpointRects: NodeRect[] = [],
   extraXs: number[] = [],
   extraYs: number[] = [],
+  laneOffset = 0,
 ): Point[] | null {
   const { xs, ys } = collectCorridorAxes(
     start,
@@ -238,6 +243,7 @@ function findShortestOrthogonalPath(
     endpointRects,
     extraXs,
     extraYs,
+    laneOffset,
   );
 
   const sx = xs.indexOf(start.x);
@@ -312,34 +318,43 @@ function shiftLabelAwayFromCards(
   target: Point,
   obstacles: NodeRect[],
   endpointRects: NodeRect[] = [],
+  avoidLabelRects: NodeRect[] = [],
 ): Point {
   const allCards = [...obstacles, ...endpointRects];
-  if (allCards.length === 0) return label;
+  if (allCards.length === 0 && avoidLabelRects.length === 0) return label;
   const labelW = 148;
   const labelH = 44;
-  const overlapsCard = (lx: number, ly: number) =>
-    allCards.some(
-      (r) =>
-        lx + labelW / 2 > r.x - 6 &&
-        lx - labelW / 2 < r.x + r.width + 6 &&
-        ly > r.y - 6 &&
-        ly - labelH < r.y + r.height + 6,
-    );
+  const overlapsBox = (lx: number, ly: number, r: NodeRect, pad: number) =>
+    lx + labelW / 2 > r.x - pad &&
+    lx - labelW / 2 < r.x + r.width + pad &&
+    ly > r.y - pad &&
+    ly - labelH < r.y + r.height + pad;
 
-  if (!overlapsCard(label.x, label.y)) return label;
+  const overlapsAny = (lx: number, ly: number) =>
+    allCards.some((r) => overlapsBox(lx, ly, r, 6)) ||
+    avoidLabelRects.some((r) => overlapsBox(lx, ly, r, 4));
+
+  if (!overlapsAny(label.x, label.y)) return label;
 
   const minX = Math.min(source.x, target.x) + 84;
   const maxX = Math.max(source.x, target.x) - 84;
   const midX = (source.x + target.x) / 2;
   if (maxX < minX) {
-    return !overlapsCard(midX, label.y) ? { x: midX, y: label.y } : label;
+    if (!overlapsAny(midX, label.y)) return { x: midX, y: label.y };
+    for (const dy of [-34, 34]) {
+      if (!overlapsAny(label.x, label.y + dy)) {
+        return { x: label.x, y: label.y + dy };
+      }
+    }
+    return label;
   }
 
-  const cardGapScore = (lx: number) => {
+  const allBlockers = [...allCards, ...avoidLabelRects];
+  const cardGapScore = (lx: number, ly: number) => {
     let gap =
       Math.min(Math.abs(lx - source.x), Math.abs(target.x - lx)) - labelW / 2;
-    for (const r of allCards) {
-      if (label.y > r.y - 12 && label.y - labelH < r.y + r.height + 12) {
+    for (const r of allBlockers) {
+      if (ly > r.y - 12 && ly - labelH < r.y + r.height + 12) {
         const dx =
           lx < r.x
             ? r.x - (lx + labelW / 2)
@@ -354,16 +369,23 @@ function shiftLabelAwayFromCards(
   let bestX = label.x;
   let bestScore = -Infinity;
   for (let x = minX; x <= maxX; x += step) {
-    if (!overlapsCard(x, label.y)) {
-      const score = cardGapScore(x);
+    if (!overlapsAny(x, label.y)) {
+      const score = cardGapScore(x, label.y);
       if (score > bestScore) {
         bestScore = score;
         bestX = x;
       }
     }
   }
-  if (bestScore === -Infinity && !overlapsCard(midX, label.y)) {
-    bestX = midX;
+  if (bestScore !== -Infinity) return { x: bestX, y: label.y };
+
+  for (const dy of [-34, 34]) {
+    if (!overlapsAny(label.x, label.y + dy)) {
+      return { x: label.x, y: label.y + dy };
+    }
+  }
+  if (!overlapsAny(midX, label.y)) {
+    return { x: midX, y: label.y };
   }
   return { x: bestX, y: label.y };
 }
@@ -400,6 +422,8 @@ export function computeEdgeGeometry(input: EdgeGeometryInput): EdgeGeometry {
     endpointRects = [],
     parallelIndex = 0,
     parallelTotal = 1,
+    laneOffset = 0,
+    avoidLabelRects = [],
   } = input;
 
   const isForwardH =
@@ -416,14 +440,14 @@ export function computeEdgeGeometry(input: EdgeGeometryInput): EdgeGeometry {
 
   const busX =
     sourcePosition === Position.Right && targetX > sourceX + 80
-      ? sourceX + BUS_OFFSET_H
+      ? sourceX + BUS_OFFSET_H + laneOffset
       : undefined;
   const targetBusX =
     targetPosition === Position.Left && targetX > sourceX + 160
-      ? targetX - BUS_OFFSET_H
+      ? targetX - BUS_OFFSET_H + laneOffset
       : undefined;
   const centerX = isForwardH ? busX : undefined;
-  const centerY = isForwardV ? sourceY + BUS_OFFSET_V : undefined;
+  const centerY = isForwardV ? sourceY + BUS_OFFSET_V + laneOffset : undefined;
 
   if (obstacles.length > 0) {
     const sBus = busX ? { x: busX, y: sourceY } : null;
@@ -465,6 +489,8 @@ export function computeEdgeGeometry(input: EdgeGeometryInput): EdgeGeometry {
         obstacles,
         endpointRects,
         extraXs,
+        [],
+        laneOffset,
       );
       if (avoided && avoided.length >= 2) {
         const fullPts = simplifyCollinear([
@@ -479,6 +505,7 @@ export function computeEdgeGeometry(input: EdgeGeometryInput): EdgeGeometry {
             { x: targetX, y: targetY },
             obstacles,
             endpointRects,
+            avoidLabelRects,
           ),
           { x: sourceX, y: sourceY },
           { x: targetX, y: targetY },
@@ -522,6 +549,7 @@ export function computeEdgeGeometry(input: EdgeGeometryInput): EdgeGeometry {
       { x: targetX, y: targetY },
       obstacles,
       endpointRects,
+      avoidLabelRects,
     ),
     { x: sourceX, y: sourceY },
     { x: targetX, y: targetY },

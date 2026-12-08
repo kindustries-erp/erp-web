@@ -149,6 +149,9 @@ export const V2TraceNode = React.memo(
               isExpanded={isExpanded}
               collapsedChildrenCount={collapsedChildrenCount}
               collapsedGroupId={collapsedGroupId}
+              branchGroupId={data.branchGroupId}
+              branchLinksCount={data.branchLinksCount}
+              isBranchCollapsed={data.isBranchCollapsed}
               onToggleExpand={onToggleExpand}
               onExpandGroup={onExpandGroup}
               t={t}
@@ -171,5 +174,8 @@ export const V2TraceNode = React.memo(
     prev.data.handleRole === next.data.handleRole &&
     prev.data.direction === next.data.direction &&
     prev.data.collapsedChildrenCount === next.data.collapsedChildrenCount &&
-    prev.data.collapsedGroupId === next.data.collapsedGroupId,
+    prev.data.collapsedGroupId === next.data.collapsedGroupId &&
+    prev.data.branchGroupId === next.data.branchGroupId &&
+    prev.data.branchLinksCount === next.data.branchLinksCount &&
+    prev.data.isBranchCollapsed === next.data.isBranchCollapsed,
 );

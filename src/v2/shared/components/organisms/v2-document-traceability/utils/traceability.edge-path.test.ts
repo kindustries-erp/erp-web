@@ -193,4 +193,107 @@ describe("computeEdgeGeometry", () => {
     expect(g1.path).toContain("980");
     expect(g2.path).toContain("980");
   });
+
+  it("routes edges of the same type onto the exact same canonical gap lane even when one endpoint is a stacked card", () => {
+    const cardTop = { id: "dt", x: 920, y: 0, width: 300, height: 180 };
+    const cardMid = { id: "656", x: 460, y: 260, width: 300, height: 180 };
+    const cardBot = { id: "1132", x: 920, y: 260, width: 300, height: 180 };
+    const root = { id: "root", x: 0, y: 200, width: 300, height: 180 };
+    const far = { id: "far", x: 1380, y: 130, width: 300, height: 180 };
+
+    // Root -> far (cardTop & cardBot stacked at x=920, gapMidY = (180 + 260) / 2 = 220)
+    const fromRoot = computeEdgeGeometry({
+      sourceX: 300,
+      sourceY: 290,
+      targetX: 1380,
+      targetY: 220,
+      sourcePosition: Position.Right,
+      targetPosition: Position.Left,
+      obstacles: [cardTop, cardMid, cardBot],
+      endpointRects: [root, far],
+      laneOffset: 0,
+    });
+    // 656 -> far (cardBot in obstacles, cardTop in obstacles, 656 in endpointRects)
+    const fromMid = computeEdgeGeometry({
+      sourceX: 760,
+      sourceY: 350,
+      targetX: 1380,
+      targetY: 220,
+      sourcePosition: Position.Right,
+      targetPosition: Position.Left,
+      obstacles: [cardTop, cardBot],
+      endpointRects: [cardMid, far],
+      laneOffset: 0,
+    });
+
+    // Both see canonical gapMidY = 220 between cardTop (y=0..180) and cardBot (y=260..440)
+    expect(fromRoot.path).toContain("220");
+    expect(fromMid.path).toContain("220");
+  });
+
+  it("separates bus/gap lanes when laneOffset is non-zero for different edge types", () => {
+    const cardTop = { id: "dt", x: 920, y: 0, width: 300, height: 180 };
+    const cardBot = { id: "1132", x: 920, y: 260, width: 300, height: 180 };
+    const root = { id: "root", x: 0, y: 200, width: 300, height: 180 };
+
+    const gA = computeEdgeGeometry({
+      sourceX: 300,
+      sourceY: 290,
+      targetX: 920,
+      targetY: 350,
+      sourcePosition: Position.Right,
+      targetPosition: Position.Left,
+      obstacles: [cardTop],
+      endpointRects: [root, cardBot],
+      laneOffset: -7,
+    });
+    const gB = computeEdgeGeometry({
+      sourceX: 300,
+      sourceY: 290,
+      targetX: 920,
+      targetY: 350,
+      sourcePosition: Position.Right,
+      targetPosition: Position.Left,
+      obstacles: [cardTop],
+      endpointRects: [root, cardBot],
+      laneOffset: 7,
+    });
+
+    expect(gA.path).not.toBe(gB.path);
+    expect(gA.path).toContain("353");
+    expect(gB.path).toContain("367");
+  });
+
+  it("shifts edge label away from already-placed avoidLabelRects", () => {
+    const first = computeEdgeGeometry({
+      sourceX: 300,
+      sourceY: 100,
+      targetX: 900,
+      targetY: 100,
+      sourcePosition: Position.Right,
+      targetPosition: Position.Left,
+    });
+    const second = computeEdgeGeometry({
+      sourceX: 300,
+      sourceY: 100,
+      targetX: 900,
+      targetY: 100,
+      sourcePosition: Position.Right,
+      targetPosition: Position.Left,
+      avoidLabelRects: [
+        {
+          id: "lbl-1",
+          x: first.labelX - 74,
+          y: first.labelY - 22,
+          width: 148,
+          height: 44,
+        },
+      ],
+    });
+
+    const overlaps =
+      Math.abs(second.labelX - first.labelX) < 148 &&
+      Math.abs(second.labelY - first.labelY) < 44;
+    expect(overlaps).toBe(false);
+  });
 });

@@ -122,7 +122,7 @@ function CanvasInner({
       >
         <Background
           variant={BackgroundVariant.Dots}
-          color="var(--border)"
+          color="color-mix(in srgb, var(--foreground) 14%, transparent)"
           gap={22}
           size={1.2}
         />

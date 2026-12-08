@@ -150,7 +150,125 @@ describe("buildBranchGroups & filterGraphByCollapsedGroups", () => {
       "e-root-manual",
     ]);
     expect(filtered.collapsedByAnchor.get("inv")?.count).toBe(2);
+    expect(filtered.branchByAnchor.get("root")).toEqual({
+      groupId: "branch-group-root",
+      count: 4,
+      collapsed: false,
+    });
+    expect(filtered.branchByAnchor.get("inv")).toEqual({
+      groupId: "branch-group-inv",
+      count: 2,
+      collapsed: true,
+    });
     expect(filtered.visibleGroups.map((g) => g.anchorId)).toEqual(["root"]);
+  });
+
+  it("includes upstream (incoming) links and 3-level nested groups with nestLevel", () => {
+    const multiLevelGraph = makeGraph(
+      [
+        node("root", "GARAGE_CASE", 0),
+        node("inv", "INVOICE", 1),
+        node("manual", "BANK_TXN", 1),
+        node("po", "PURCHASE_ORDER", 2), // upstream PO -> inv
+        node("gl", "JOURNAL_ENTRY", 2),
+        node("sub-doc", "GOODS_RECEIPT", 3),
+      ],
+      [
+        {
+          id: "e-root-inv",
+          source: "root",
+          target: "inv",
+          relationType: "CASE_ATTACHED",
+          isTransitive: false,
+        },
+        {
+          id: "e-root-manual",
+          source: "root",
+          target: "manual",
+          relationType: "NET_OFF",
+          isTransitive: false,
+        },
+        {
+          id: "e-po-inv",
+          source: "po",
+          target: "inv",
+          relationType: "INVOICED_FROM",
+          isTransitive: true,
+        },
+        {
+          id: "e-inv-gl",
+          source: "inv",
+          target: "gl",
+          relationType: "JOURNAL_POSTED",
+          isTransitive: true,
+        },
+        {
+          id: "e-po-gr",
+          source: "po",
+          target: "sub-doc",
+          relationType: "RECEIPT_OF",
+          isTransitive: true,
+        },
+      ],
+    );
+
+    const groups = buildBranchGroups(multiLevelGraph);
+    const rootGroup = groups.find((g) => g.anchorId === "root")!;
+    const invGroup = groups.find((g) => g.anchorId === "inv")!;
+    const poGroup = groups.find((g) => g.anchorId === "po")!;
+
+    expect(rootGroup.nestLevel).toBe(0);
+    expect(invGroup.nestLevel).toBe(1);
+    expect(invGroup.parentGroupId).toBe("branch-group-root");
+    expect(invGroup.childIds.sort()).toEqual(["gl", "po", "sub-doc"]);
+    expect(poGroup.nestLevel).toBe(2);
+    expect(poGroup.parentGroupId).toBe("branch-group-inv");
+    expect(poGroup.childIds).toEqual(["sub-doc"]);
+  });
+
+  it("keeps shared direct links in outer group rather than hiding under sub-group", () => {
+    const sharedGraph = makeGraph(
+      [
+        node("root", "GARAGE_CASE", 0),
+        node("inv", "INVOICE", 1),
+        node("sharedBank", "BANK_TXN", 1),
+        node("gl", "JOURNAL_ENTRY", 2),
+      ],
+      [
+        {
+          id: "e-root-inv",
+          source: "root",
+          target: "inv",
+          relationType: "CASE_ATTACHED",
+          isTransitive: false,
+        },
+        {
+          id: "e-root-bank",
+          source: "root",
+          target: "sharedBank",
+          relationType: "NET_OFF",
+          isTransitive: false,
+        },
+        {
+          id: "e-inv-bank",
+          source: "inv",
+          target: "sharedBank",
+          relationType: "NET_OFF",
+          isTransitive: false,
+        },
+        {
+          id: "e-inv-gl",
+          source: "inv",
+          target: "gl",
+          relationType: "JOURNAL_POSTED",
+          isTransitive: true,
+        },
+      ],
+    );
+
+    const groups = buildBranchGroups(sharedGraph);
+    const invGroup = groups.find((g) => g.anchorId === "inv")!;
+    expect(invGroup.childIds).toEqual(["gl"]);
   });
 
   it("does not create a root group for a simple 1-to-1 chain", () => {

@@ -1,4 +1,4 @@
-import { MarkerType } from "@xyflow/react";
+import { MarkerType, Position } from "@xyflow/react";
 import { TRACEABILITY_STAGES } from "../constants/traceability.constants";
 import type {
   TraceabilityGraphData,
@@ -9,7 +9,6 @@ import type {
 import type {
   NodeRect,
   TraceabilityCanvasActions,
-  TraceBranchGroupFlowNode,
   TraceDocFlowNode,
   TraceFlowEdge,
   TraceFlowNode,
@@ -17,6 +16,7 @@ import type {
 import { getStageForDocType } from "./traceability.helper";
 import { collectConnectedSelection } from "./traceability.layout.selection";
 import { buildTraceEdge, pickEdgeHandles } from "./traceability.layout.edges";
+import { computeEdgeGeometry } from "./traceability.edge-path";
 import {
   CARD_WIDTH,
   HORIZONTAL,
@@ -32,14 +32,13 @@ import {
   buildBranchGroups,
   filterGraphByCollapsedGroups,
   resolveNodeHandleRoles,
-  type TraceabilityBranchGroup,
 } from "./traceability.groups";
+import {
+  buildBranchGroupFlowNodes,
+  clusterStagesByNestedGroups,
+  resolveNestedGroupOverlaps,
+} from "./traceability.layout.groups";
 import { estimateTraceNodeDimensions } from "./traceability.node-size";
-
-const GROUP_PAD_X = 36;
-const GROUP_PAD_TOP = 56;
-const GROUP_PAD_BOTTOM = 36;
-const NOOP = () => undefined;
 
 export interface TraceabilityLayoutInput {
   graph: TraceabilityGraphData;
@@ -56,80 +55,6 @@ export interface TraceabilityLayoutInput {
 export interface TraceabilityLayout {
   nodes: TraceFlowNode[];
   edges: TraceFlowEdge[];
-}
-
-function buildBranchGroupFlowNodes(
-  visibleGroups: TraceabilityBranchGroup[],
-  docNodes: TraceDocFlowNode[],
-  nodeDims: Map<string, { width: number; height: number }>,
-  onToggleGroup?: (groupId: string) => void,
-): TraceBranchGroupFlowNode[] {
-  const docMap = new Map(docNodes.map((n) => [n.id, n]));
-  const builtBoxes = new Map<
-    string,
-    { x: number; y: number; width: number; height: number }
-  >();
-  const groupNodes: TraceBranchGroupFlowNode[] = [];
-
-  for (const group of visibleGroups) {
-    let minX = Infinity;
-    let minY = Infinity;
-    let maxX = -Infinity;
-    let maxY = -Infinity;
-
-    for (const memberId of group.memberIds) {
-      const doc = docMap.get(memberId);
-      if (doc) {
-        const dims = nodeDims.get(memberId) ?? {
-          width: CARD_WIDTH,
-          height: 178,
-        };
-        minX = Math.min(minX, doc.position.x);
-        minY = Math.min(minY, doc.position.y);
-        maxX = Math.max(maxX, doc.position.x + dims.width);
-        maxY = Math.max(maxY, doc.position.y + dims.height);
-      }
-      // Nếu thành viên có nhóm con đang mở, nới khung cha bọc trọn khung con
-      if (memberId !== group.anchorId) {
-        const childBox = builtBoxes.get(memberId);
-        if (childBox) {
-          minX = Math.min(minX, childBox.x);
-          minY = Math.min(minY, childBox.y);
-          maxX = Math.max(maxX, childBox.x + childBox.width);
-          maxY = Math.max(maxY, childBox.y + childBox.height);
-        }
-      }
-    }
-
-    if (!Number.isFinite(minX)) continue;
-    const x = minX - GROUP_PAD_X;
-    const y = minY - GROUP_PAD_TOP;
-    const width = maxX - minX + GROUP_PAD_X * 2;
-    const height = maxY - minY + GROUP_PAD_TOP + GROUP_PAD_BOTTOM;
-    builtBoxes.set(group.anchorId, { x, y, width, height });
-
-    groupNodes.push({
-      id: group.id,
-      type: "branchGroupNode",
-      position: { x, y },
-      style: { width, height },
-      selected: false,
-      draggable: false,
-      selectable: false,
-      zIndex: 1,
-      data: {
-        groupId: group.id,
-        anchorId: group.anchorId,
-        anchorDocNo: group.anchorDocNo,
-        anchorTitle: group.anchorTitle,
-        childCount: group.childIds.length,
-        collapsed: false,
-        onToggleCollapse: onToggleGroup ?? NOOP,
-      },
-    });
-  }
-
-  return groupNodes;
 }
 
 /**
@@ -150,6 +75,7 @@ export function computeBaseTraceabilityLayout({
     graph: visibleGraph,
     visibleGroups,
     collapsedByAnchor,
+    branchByAnchor,
   } = filterGraphByCollapsedGroups(
     graph,
     allGroups,
@@ -183,13 +109,17 @@ export function computeBaseTraceabilityLayout({
     nodes: docsByStage.get(stage.key) ?? [],
   }));
 
-  const sortedStages = barycenterSortStages(stageGroups, visibleGraph.edges);
+  const sortedStages = clusterStagesByNestedGroups(
+    barycenterSortStages(stageGroups, visibleGraph.edges),
+    visibleGroups,
+  );
   const { nodePositions, stageDimensions } = computeAlignedStagePositions(
     sortedStages,
     visibleGraph.edges,
     direction,
     nodeHeights,
     nodeWidths,
+    visibleGroups,
   );
 
   const handleRoles = resolveNodeHandleRoles(
@@ -216,6 +146,7 @@ export function computeBaseTraceabilityLayout({
     docs.forEach((doc) => {
       const pos = nodePositions.get(doc.id) ?? { x: 0, y: 0 };
       const collapsedInfo = collapsedByAnchor.get(doc.id);
+      const branchInfo = branchByAnchor.get(doc.id);
       docNodes.push({
         id: doc.id,
         type: "traceabilityNode",
@@ -235,6 +166,9 @@ export function computeBaseTraceabilityLayout({
           direction,
           collapsedChildrenCount: collapsedInfo?.count,
           collapsedGroupId: collapsedInfo?.groupId,
+          branchGroupId: branchInfo?.groupId,
+          branchLinksCount: branchInfo?.count,
+          isBranchCollapsed: branchInfo?.collapsed,
           onToggleExpand,
           onExpandGroup: onToggleGroup,
         },
@@ -242,14 +176,21 @@ export function computeBaseTraceabilityLayout({
     });
   });
 
+  const resolvedDocNodes = resolveNestedGroupOverlaps(
+    docNodes,
+    visibleGroups,
+    nodeDims,
+    direction,
+  );
+
   const groupNodes = buildBranchGroupFlowNodes(
     visibleGroups,
-    docNodes,
+    resolvedDocNodes,
     nodeDims,
     onToggleGroup,
   );
 
-  const nodeRects: NodeRect[] = docNodes.map((n) => {
+  const nodeRects: NodeRect[] = resolvedDocNodes.map((n) => {
     const dims = nodeDims.get(n.id) ?? { width: CARD_WIDTH, height: 178 };
     return {
       id: n.id,
@@ -260,6 +201,24 @@ export function computeBaseTraceabilityLayout({
     };
   });
   const rectMap = new Map(nodeRects.map((r) => [r.id, r]));
+  const groupRectMap = new Map<string, NodeRect>();
+  for (const gNode of groupNodes) {
+    const rawId = gNode.id.replace(/^branch-group-/, "");
+    const style = gNode.style as
+      | { width?: number; height?: number }
+      | undefined;
+    if (style?.width && style?.height) {
+      const rect: NodeRect = {
+        id: gNode.id,
+        x: gNode.position.x,
+        y: gNode.position.y,
+        width: style.width,
+        height: style.height,
+      };
+      groupRectMap.set(gNode.id, rect);
+      groupRectMap.set(rawId, rect);
+    }
+  }
 
   // Đếm cặp cạnh song song để tách nhãn không bị đè
   const pairGroups = new Map<string, string[]>();
@@ -270,24 +229,80 @@ export function computeBaseTraceabilityLayout({
     pairGroups.set(key, list);
   });
 
-  const edges = visibleGraph.edges.map((edge) => {
-    const source = docNodes.find((n) => n.id === edge.source);
-    const target = docNodes.find((n) => n.id === edge.target);
-    const obstacles = nodeRects.filter(
+  const rawEdges = visibleGraph.edges.map((edge) => {
+    const source = resolvedDocNodes.find((n) => n.id === edge.source);
+    const target = resolvedDocNodes.find((n) => n.id === edge.target);
+    const baseObstacles = nodeRects.filter(
       (r) => r.id !== edge.source && r.id !== edge.target,
     );
+    const sRect = rectMap.get(edge.source);
+    const tRect = rectMap.get(edge.target);
+
+    // Khi cạnh từ ngoài đi vào node sâu bên trong group con (nestLevel >= 1),
+    // bọc đường nối ra ngoài khung group con và chỉ rẽ vào tại gần vị trí node đích.
+    const subgroupObstacles: NodeRect[] = [];
+    const preferredTargetSides: Array<"top" | "bottom"> = [];
+    if (sRect && tRect) {
+      for (const grp of visibleGroups) {
+        if ((grp.nestLevel ?? 0) < 1) continue;
+        const srcIn = grp.memberIds.includes(edge.source);
+        const tgtIn = grp.memberIds.includes(edge.target);
+        if (srcIn || !tgtIn) continue;
+        const gRect = groupRectMap.get(grp.id);
+        if (!gRect) continue;
+        const memberRects = grp.memberIds
+          .filter((id) => id !== edge.target)
+          .map((id) => rectMap.get(id))
+          .filter((r): r is NodeRect => Boolean(r));
+        const hasMemberOnLeft = memberRects.some(
+          (r) => r.x + r.width < tRect.x - 10,
+        );
+        if (!hasMemberOnLeft) continue;
+        const hasMemberAbove = memberRects.some(
+          (r) =>
+            r.y + r.height <= tRect.y &&
+            r.x < tRect.x + tRect.width &&
+            r.x + r.width > tRect.x,
+        );
+        const hasMemberBelow = memberRects.some(
+          (r) =>
+            r.y >= tRect.y + tRect.height &&
+            r.x < tRect.x + tRect.width &&
+            r.x + r.width > tRect.x,
+        );
+        if (!hasMemberAbove) preferredTargetSides.push("top");
+        if (!hasMemberBelow) preferredTargetSides.push("bottom");
+        const entryRightLimit =
+          !hasMemberAbove || !hasMemberBelow
+            ? tRect.x + tRect.width / 2 - 24
+            : tRect.x - 28;
+        if (entryRightLimit > gRect.x + 20) {
+          subgroupObstacles.push({
+            id: `${gRect.id}-guard`,
+            x: gRect.x,
+            y: gRect.y,
+            width: entryRightLimit - gRect.x,
+            height: gRect.height,
+          });
+        }
+      }
+    }
+
+    const obstacles = [...baseObstacles, ...subgroupObstacles];
     const pairKey = [edge.source, edge.target].sort().join("::");
     const siblings = pairGroups.get(pairKey) ?? [edge.id];
+    const edgeTypeKey = `${edge.relationType}:${edge.isTransitive ? "t" : "d"}`;
     const built = buildTraceEdge(
       edge,
       pickEdgeHandles(
         direction,
         source,
         target,
-        rectMap.get(edge.source),
-        rectMap.get(edge.target),
+        sRect,
+        tRect,
         obstacles,
         handleRoles.get(edge.source),
+        preferredTargetSides.length > 0 ? preferredTargetSides : undefined,
       ),
       false,
     );
@@ -296,17 +311,121 @@ export function computeBaseTraceabilityLayout({
       rectMap.get(edge.target),
     ].filter((r): r is NodeRect => Boolean(r));
     return {
-      ...built,
-      data: {
-        obstacles,
-        endpointRects,
-        parallelIndex: siblings.indexOf(edge.id),
-        parallelTotal: siblings.length,
-      },
+      built,
+      edgeTypeKey,
+      obstacles,
+      endpointRects,
+      parallelIndex: siblings.indexOf(edge.id),
+      parallelTotal: siblings.length,
     };
   });
 
-  return { nodes: [...groupNodes, ...docNodes], edges };
+  // Gom nhóm cạnh theo cổng đích để phân biệt cùng loại (đè thẳng hàng: laneOffset = 0) vs khác loại (tách làn)
+  const targetPortTypes = new Map<string, string[]>();
+  for (const item of rawEdges) {
+    const portKey = `${item.built.target}::${item.built.targetHandle ?? "left"}`;
+    const list = targetPortTypes.get(portKey) ?? [];
+    if (!list.includes(item.edgeTypeKey)) list.push(item.edgeTypeKey);
+    targetPortTypes.set(portKey, list);
+  }
+  for (const list of targetPortTypes.values()) list.sort();
+
+  const handlePoint = (rect: NodeRect, side?: string | null) => {
+    switch (side) {
+      case "left":
+        return { x: rect.x, y: rect.y + rect.height / 2, pos: Position.Left };
+      case "right":
+        return {
+          x: rect.x + rect.width,
+          y: rect.y + rect.height / 2,
+          pos: Position.Right,
+        };
+      case "top":
+        return { x: rect.x + rect.width / 2, y: rect.y, pos: Position.Top };
+      case "bottom":
+      default:
+        return {
+          x: rect.x + rect.width / 2,
+          y: rect.y + rect.height,
+          pos: Position.Bottom,
+        };
+    }
+  };
+
+  // Xếp thứ tự cạnh ngắn/nội bộ trước để nhãn cạnh dài tự né nhãn đã đặt
+  const sortedIndices = rawEdges
+    .map((item, idx) => {
+      const s = rectMap.get(item.built.source);
+      const t = rectMap.get(item.built.target);
+      const dist =
+        s && t ? Math.abs(s.x - t.x) + Math.abs(s.y - t.y) : Infinity;
+      return { idx, dist };
+    })
+    .sort((a, b) => a.dist - b.dist)
+    .map((entry) => entry.idx);
+
+  const placedLabelRects: NodeRect[] = [];
+  const edgeAvoidMap = new Map<number, NodeRect[]>();
+  const edgeLaneMap = new Map<number, number>();
+
+  for (const idx of sortedIndices) {
+    const item = rawEdges[idx];
+    const portKey = `${item.built.target}::${item.built.targetHandle ?? "left"}`;
+    const distinctTypes = targetPortTypes.get(portKey) ?? [item.edgeTypeKey];
+    const laneOffset =
+      distinctTypes.length > 1
+        ? (distinctTypes.indexOf(item.edgeTypeKey) -
+            (distinctTypes.length - 1) / 2) *
+          14
+        : 0;
+    edgeLaneMap.set(idx, laneOffset);
+
+    const avoidCopy = [...placedLabelRects];
+    edgeAvoidMap.set(idx, avoidCopy);
+
+    const sRect = rectMap.get(item.built.source);
+    const tRect = rectMap.get(item.built.target);
+    if (sRect && tRect && item.built.label) {
+      const sp = handlePoint(sRect, item.built.sourceHandle);
+      const tp = handlePoint(tRect, item.built.targetHandle);
+      const geo = computeEdgeGeometry({
+        sourceX: sp.x,
+        sourceY: sp.y,
+        targetX: tp.x,
+        targetY: tp.y,
+        sourcePosition: sp.pos,
+        targetPosition: tp.pos,
+        obstacles: item.obstacles,
+        endpointRects: item.endpointRects,
+        parallelIndex: item.parallelIndex,
+        parallelTotal: item.parallelTotal,
+        laneOffset,
+        avoidLabelRects: avoidCopy,
+      });
+      placedLabelRects.push({
+        id: item.built.id,
+        x: geo.labelX - 74,
+        y: geo.labelY - 22,
+        width: 148,
+        height: 44,
+      });
+    }
+  }
+
+  const edges: TraceFlowEdge[] = rawEdges.map((item, idx) => ({
+    ...item.built,
+    data: {
+      obstacles: item.obstacles,
+      endpointRects: item.endpointRects,
+      parallelIndex: item.parallelIndex,
+      parallelTotal: item.parallelTotal,
+      edgeTypeKey: item.edgeTypeKey,
+      laneOffset: edgeLaneMap.get(idx) ?? 0,
+      avoidLabelRects: edgeAvoidMap.get(idx) ?? [],
+    },
+  }));
+
+  return { nodes: [...groupNodes, ...resolvedDocNodes], edges };
 }
 
 /** Cập nhật trạng thái chọn (Selection State) siêu tốc O(N) đạt chuẩn 60 FPS */

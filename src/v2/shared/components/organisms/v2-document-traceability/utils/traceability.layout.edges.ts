@@ -152,6 +152,7 @@ export function pickEdgeHandles(
   targetRect?: NodeRect,
   obstacles: NodeRect[] = [],
   sourceRole?: NodeHandleRole,
+  preferredTargetSides?: HandleSide[],
 ): EdgeHandles {
   if (!sourceRect || !targetRect) {
     return pickFallbackHandles(direction, source, target, sourceRole);
@@ -222,6 +223,20 @@ export function pickEdgeHandles(
           targetRect.x > sourceRect.x + sourceRect.width + 20) ||
           (direction === "vertical" &&
             targetRect.y > sourceRect.y + sourceRect.height + 20));
+      const crossRowForward =
+        forwardAligned &&
+        ((direction === "horizontal" &&
+          Math.abs(
+            sourceRect.y +
+              sourceRect.height / 2 -
+              (targetRect.y + targetRect.height / 2),
+          ) > 40) ||
+          (direction === "vertical" &&
+            Math.abs(
+              sourceRect.x +
+                sourceRect.width / 2 -
+                (targetRect.x + targetRect.width / 2),
+            ) > 40));
       const flowBias =
         minHits === 0
           ? forwardAligned
@@ -229,8 +244,15 @@ export function pickEdgeHandles(
             : isForwardPreferred
               ? -14
               : 0
+          : crossRowForward
+            ? -140
+            : 0;
+      const subgroupEntryBias =
+        preferredTargetSides?.includes(tSide) &&
+        sSide === preferred.sourceHandle
+          ? -360
           : 0;
-      const score = manhattan + minHits * 800 + flowBias;
+      const score = manhattan + minHits * 800 + flowBias + subgroupEntryBias;
 
       if (score < bestScore) {
         bestScore = score;
