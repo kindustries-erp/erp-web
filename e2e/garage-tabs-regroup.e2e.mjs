@@ -84,6 +84,9 @@ async function leaveAndReturn(returnPath) {
   await openPage(saved ?? returnPath);
 }
 
+// Ô tìm kiếm của tab Tiến độ xưởng được portal lên header trang, không nằm trong khung tab.
+const workshopSearch = () => page.getByPlaceholder(/^Tìm biển số, mã phiếu/);
+
 // ---------- đăng nhập ----------
 await page.goto(WEB, { waitUntil: "domcontentloaded" });
 await page.fill("input[type=email]", EMAIL);
@@ -127,10 +130,7 @@ await step(
   },
 );
 await step("A3 gõ tìm kiếm: URL ghi workshop.q", async () => {
-  const box = page
-    .getByTestId("garage-workshop-embedded")
-    .locator("input")
-    .first();
+  const box = workshopSearch();
   await box.fill("zzz-e2e");
   await page.waitForTimeout(1200);
   check(
@@ -147,10 +147,7 @@ await step("A4 rời trang rồi quay lại: giữ tab và tìm kiếm", async (
     params().get("workshop.q") === "zzz-e2e",
     search(),
   );
-  const box = page
-    .getByTestId("garage-workshop-embedded")
-    .locator("input")
-    .first();
+  const box = workshopSearch();
   check("A4c ô tìm kiếm còn chữ", (await box.inputValue()) === "zzz-e2e");
 });
 await step(
@@ -383,6 +380,86 @@ await step(
     );
   },
 );
+
+// ---------- E. Mỗi trang chip đọc số từ GET .../stats ----------
+const STATS_PAGES = [
+  [
+    "/garage-procurement",
+    ["procurement-requests-garage", "procurement-orders-garage"],
+  ],
+  ["/garage-cashflow-v2", ["cashflow-vouchers-garage", "debts-garage"]],
+  ["/garage-cases-v2", ["cases-dashboard-garage"]],
+  ["/garage-stock-balances", ["inventory-movements-garage-ledger"]],
+  ["/garage-stock-vouchers", ["inventory-movements-garage-vouchers"]],
+];
+for (const [path, modules] of STATS_PAGES) {
+  await step(`E ${path}`, async () => {
+    const waits = modules.map((name) =>
+      page
+        .waitForResponse(
+          (r) => new URL(r.url()).pathname.endsWith(`/api/v2/${name}/stats`),
+          { timeout: 20000 },
+        )
+        .then((r) => r.status())
+        .catch(() => 0),
+    );
+    await openPage(path);
+    const statuses = await Promise.all(waits);
+    check(
+      `E ${path} gọi stats 200`,
+      statuses.every((code) => code === 200 || code === 304),
+      statuses.join(),
+    );
+    await shot(`E${path.replace(/\//g, "-")}`);
+  });
+}
+await step("E chứng từ kho: tooltip Tất cả đủ nhóm", async () => {
+  await openPage("/garage-stock-vouchers");
+  const tip = await tooltipTexts(chip("Tất cả"));
+  check(
+    "E tooltip chứng từ có Theo trạng thái, Theo loại, Giá trị",
+    /Theo trạng thái/.test(tip) && /Theo loại/.test(tip) && /Giá trị/.test(tip),
+    tip.slice(0, 200),
+  );
+  await shot("E-vouchers-tooltip");
+});
+
+// ---------- F. Nút Làm mới tải lại số trên tab ----------
+const REFRESH_PAGES = [
+  ...STATS_PAGES.filter(([path]) => !/cashflow|cases/.test(path)),
+  [
+    "/garage-cashflow-v2?tab=receivable",
+    ["cashflow-vouchers-garage", "debts-garage"],
+  ],
+  ["/garage-cases-v2?tab=cases", ["cases-dashboard-garage"]],
+  ["/garage-cases-v2?tab=workshop", ["cases-dashboard-garage"]],
+];
+for (const [path, modules] of REFRESH_PAGES) {
+  await step(`F ${path}`, async () => {
+    await openPage(path);
+    await page.waitForLoadState("networkidle").catch(() => {});
+    const waits = modules.map((name) =>
+      page
+        .waitForResponse(
+          (r) => new URL(r.url()).pathname.endsWith(`/api/v2/${name}/stats`),
+          { timeout: 15000 },
+        )
+        .then((r) => r.status())
+        .catch(() => 0),
+    );
+    await page
+      .getByRole("button", { name: "Làm mới", exact: true })
+      .locator("visible=true")
+      .first()
+      .click();
+    const statuses = await Promise.all(waits);
+    check(
+      `F ${path} bấm Làm mới gọi lại stats`,
+      statuses.every((code) => code === 200 || code === 304),
+      statuses.join(),
+    );
+  });
+}
 
 await browser.close();
 const failed = results.filter((r) => !r.pass);

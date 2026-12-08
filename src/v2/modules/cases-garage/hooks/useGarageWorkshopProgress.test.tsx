@@ -8,6 +8,10 @@ import { useGarageWorkshopProgress } from "./useGarageWorkshopProgress";
 const mutateMove = vi.fn();
 const boardQuery = vi.fn();
 const mutateCreate = vi.fn();
+const refreshStats = vi.fn();
+vi.mock("@/v2/shared/hooks/useV2InvalidateQueries", () => ({
+  useV2InvalidateQueries: () => refreshStats,
+}));
 const item = (over: Partial<CaseWorkshopBoardItem>) =>
   ({
     id: "c1",
@@ -57,6 +61,13 @@ describe("useGarageWorkshopProgress", () => {
     mutateCreate.mockReset().mockResolvedValue({});
     useV2ToastStore.setState({ toasts: [] });
     boardItems = null;
+  });
+
+  it("làm mới bảng thì tải lại cả số liệu tab chip", () => {
+    setPermissions([{ collection: "garage_workshop", actions: ["read"] }]);
+    const { result } = renderHook(() => useGarageWorkshopProgress("KG1"));
+    act(() => result.current.refetch());
+    expect(refreshStats).toHaveBeenCalledTimes(1);
   });
 
   it("không có quyền garage:update thì không đổi status, báo lỗi quyền", () => {

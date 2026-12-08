@@ -7,6 +7,7 @@ const api = vi.hoisted(() => ({
   list: vi.fn(),
   options: vi.fn(),
   dashboard: vi.fn(),
+  stats: vi.fn(),
 }));
 
 vi.mock("@/modules/auth/domain/authStore", () => ({

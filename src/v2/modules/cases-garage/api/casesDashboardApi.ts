@@ -1,4 +1,5 @@
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
+import type { V2StatsResponse } from "@/v2/shared/types";
 import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
 import type {
   CasesDashboardOverview,
@@ -29,6 +30,10 @@ export const casesDashboardApi = {
     );
     return data;
   },
+
+  /** Số liệu chip tab của tháng hiện tại. */
+  getStats: async (): Promise<V2StatsResponse> =>
+    (await v2HttpClient.get<V2StatsResponse>(`${BASE}/stats`)).data,
 
   /** Danh sách XE (drill-down) có phân trang; mỗi dòng một xe kèm các lệnh. */
   listVehicles: async (

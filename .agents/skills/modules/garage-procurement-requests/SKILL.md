@@ -238,3 +238,9 @@ src/v2/core/procurement/
 - `GarageInvoiceAssistant` chỉ hiện với email admin (`isAdminEmail`) và đủ quyền; API không đổi.
 
 - Stats tải lại khi đổi tab (khóa `[queryKey, "stats", tab]`), vì lập đơn mua làm đổi số liệu đề nghị.
+
+## Số liệu tab chip (`/stats`)
+
+- Chip đọc `GET procurement-requests-garage/stats` và `procurement-orders-garage/stats` theo khung chung `V2StatsResponse` (`total`, `groups`, `metrics`; `@/v2/shared/types`). Trang tổng quan giữ endpoint riêng (`không có`).
+- Thêm số mới cho chip: bổ sung vào `stats` ở API, không gọi endpoint danh sách hay tổng quan chỉ để lấy số.
+- Nút Làm mới phải tải lại cả `stats`: truyền `onRefresh` cho `V2ModulePage` kèm `useV2InvalidateQueries(<khóa stats>)`.

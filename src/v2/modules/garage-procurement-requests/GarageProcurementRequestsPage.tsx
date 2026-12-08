@@ -13,6 +13,7 @@ import {
 } from "@/v2/shared/components";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
 import { garageProcurementRequestsConfig } from "./garageProcurementRequests.config";
 import { garageProcurementOrdersConfig } from "../garage-procurement-orders/garageProcurementOrders.config";
 import {
@@ -25,6 +26,8 @@ import { GarageOrderOverlays } from "./GarageProcurementRequestsPage.orderOverla
 import { GarageRequestOverlays } from "./GarageProcurementRequestsPage.requestOverlays";
 import {
   useGarageProcurementStats,
+  toOrderStats,
+  toRequestStats,
   type GarageProcurementOrderStats,
   type GarageProcurementRequestStats,
 } from "./api/garageProcurementStats";
@@ -57,12 +60,19 @@ function GarageProcurementRequestsContent({
     garageProcurementRequestsConfig.queryKey,
     garageProcurementRequestsConfig.permissionCollection,
     activeTab,
+    toRequestStats,
   );
   const orderStats = useGarageProcurementStats<GarageProcurementOrderStats>(
     "/api/v2/procurement-orders-garage",
     garageProcurementOrdersConfig.queryKey,
     garageProcurementOrdersConfig.permissionCollection,
     activeTab,
+    toOrderStats,
+  );
+
+  const refreshStats = useV2InvalidateQueries(
+    [garageProcurementRequestsConfig.queryKey, "stats"],
+    [garageProcurementOrdersConfig.queryKey, "stats"],
   );
 
   const tabs = React.useMemo<V2ModuleTab<any>[]>(
@@ -122,6 +132,7 @@ function GarageProcurementRequestsContent({
       }
       icon={currentIcon}
       tabs={tabs}
+      onRefresh={refreshStats}
       tabVariant={V2ModulePageTabVariant.STATUS_CHIP}
       defaultTab={defaultTab}
       onTabChange={setActiveTab}

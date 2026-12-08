@@ -354,3 +354,9 @@ Cùng cơ chế với "Xuất Excel hóa đơn": tạo job nền → tiến đ�
 
 ## Link drawer theo số phiếu
 - `?open=<số phiếu>` (`useGarageCaseOpenRecord` + `shared/hooks/useV2RecordRef`). Nơi mở vẫn truyền id; link id cũ tự đổi sang số; `open=new` vẫn là form tạo.
+
+## Số liệu tab chip (`/stats`)
+
+- Chip đọc `GET cases-dashboard-garage/stats` theo khung chung `V2StatsResponse` (`total`, `groups`, `metrics`; `@/v2/shared/types`). Trang tổng quan giữ endpoint riêng (`overview`).
+- Thêm số mới cho chip: bổ sung vào `stats` ở API, không gọi endpoint danh sách hay tổng quan chỉ để lấy số.
+- Nút Làm mới phải tải lại cả `stats`: truyền `onRefresh` cho `V2ModulePage` kèm `useV2InvalidateQueries(<khóa stats>)`.

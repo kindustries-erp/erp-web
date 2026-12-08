@@ -30,4 +30,47 @@ describe("chip stats mua hàng garage", () => {
     expect(value("Trong đó chờ tôi duyệt")).toBe("1");
     expect(value("Đã duyệt")).toBe("0");
   });
+
+  it("mọi nhóm tooltip đề nghị có tiêu đề, dòng tiêu đề không có value", () => {
+    const rows = buildRequestChipStat(
+      {
+        total: 1,
+        byStatus: {},
+        byOrderingStatus: {},
+        awaitingMyApproval: 0,
+        estimatedTotal: 0,
+      },
+      t,
+    )!.tooltipRows;
+    const headings = rows
+      .filter((r) => r.value === undefined)
+      .map((r) => r.label);
+    expect(headings).toEqual([
+      "Theo trạng thái",
+      "Tiến độ đặt hàng",
+      "Tổng hợp",
+    ]);
+  });
+
+  it("đơn mua: mỗi nhóm có tiêu đề, gồm nhóm tổng hợp cuối", () => {
+    const rows = buildOrderChipStat(
+      {
+        total: 2,
+        totalAmount: 500,
+        byStatus: {},
+        byFulfillmentStatus: {},
+        byPaymentStatus: {},
+      },
+      t,
+    )!.tooltipRows;
+    const headings = rows
+      .filter((r) => r.value === undefined)
+      .map((r) => r.label);
+    expect(headings).toEqual([
+      "Theo trạng thái",
+      "Nhận hàng",
+      "Thanh toán",
+      "Tổng hợp",
+    ]);
+  });
 });

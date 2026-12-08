@@ -1,5 +1,6 @@
 import { LayoutGrid } from "lucide-react";
 import type { V2ModuleTab } from "@/v2/shared/components";
+import type { V2StatsResponse } from "@/v2/shared/types";
 import type { V2StatusChipTone } from "@/v2/shared/components/molecules/v2-tab-bar";
 import {
   v2ColumnPreferencesStorage,
@@ -10,6 +11,7 @@ import {
   type StockVoucherRow,
 } from "@/v2/core/inventory-movements";
 import { inventoryMovementsGarageConfig as config } from "../inventoryMovementsGarage.config";
+import { buildGarageVoucherChipStat } from "./GarageStockVouchersPage.chipStats";
 import type { useGarageStockVouchersPage } from "./GarageStockVouchersPage.hook";
 
 export const ALL_TAB = "all";
@@ -24,12 +26,16 @@ const VOUCHER_TONE: Record<string, V2StatusChipTone> = {
 
 type PageState = ReturnType<typeof useGarageStockVouchersPage>;
 
-/** Tab chứng từ: Tất cả (tổng các loại) + từng loại, mỗi tab kèm số phiếu theo loại. */
+/** Tab chứng từ: Tất cả + từng loại, mỗi tab kèm số phiếu, giá trị và tooltip. */
 export function buildGarageVoucherTabs(
   state: PageState,
-  typeCounts: Record<string, number>,
+  stats: V2StatsResponse | undefined,
 ): V2ModuleTab<StockVoucherRow>[] {
   const { t } = state;
+  const types = config.voucherTypes.map((item) => ({
+    code: item.code as string,
+    label: t(item.labelKey, item.labelFallback),
+  }));
   const tabDefs = [
     {
       key: ALL_TAB,
@@ -37,7 +43,6 @@ export function buildGarageVoucherTabs(
       type: undefined,
       icon: LayoutGrid,
       tone: "neutral" as V2StatusChipTone,
-      badgeCount: Object.values(typeCounts).reduce((a, b) => a + b, 0),
     },
     ...config.voucherTypes.map((item) => ({
       key: item.code,
@@ -45,14 +50,13 @@ export function buildGarageVoucherTabs(
       type: item.code as string | undefined,
       icon: item.icon,
       tone: VOUCHER_TONE[item.code] ?? ("neutral" as V2StatusChipTone),
-      badgeCount: typeCounts[item.code],
     })),
   ];
-  return tabDefs.map(({ key, label, type, icon, tone, badgeCount }) => ({
+  return tabDefs.map(({ key, label, type, icon, tone }) => ({
     key,
     icon,
     tone,
-    badgeCount,
+    ...buildGarageVoucherChipStat(stats, t, type, types),
     label,
     kind: "list" as const,
     resetKey: `${state.tableId}-${key}-${state.tableKey}`,

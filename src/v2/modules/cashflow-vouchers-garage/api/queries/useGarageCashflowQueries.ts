@@ -45,6 +45,17 @@ export const useGarageCashflowDashboardQuery = (
     staleTime: 30_000,
   });
 
+/** Số liệu chip tab thu chi (`GET stats`). */
+export const useGarageCashflowStatsQuery = (
+  dateFrom?: string,
+  dateTo?: string,
+) =>
+  useQuery({
+    queryKey: keys.stats(dateFrom, dateTo),
+    queryFn: () => api.stats(dateFrom, dateTo),
+    staleTime: 30_000,
+  });
+
 export const useGarageCashflowDetailQuery = (id: string | null) =>
   useQuery({
     queryKey: keys.detail(id ?? ""),

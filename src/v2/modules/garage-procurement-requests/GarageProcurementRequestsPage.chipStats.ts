@@ -117,6 +117,7 @@ export function buildRequestChipStat(
       ...status,
       { label: label(t, "ordering", "Tiến độ đặt hàng") },
       ...rows(t, "progress", PROGRESS, stats.byOrderingStatus),
+      { label: label(t, "summary", "Tổng hợp") },
       money(t, "estimatedTotal", "Tổng dự kiến", stats.estimatedTotal),
     ],
   };
@@ -144,6 +145,7 @@ export function buildOrderChipStat(
       ...rows(t, "progress", PROGRESS, stats.byFulfillmentStatus),
       { label: label(t, "payment", "Thanh toán") },
       ...rows(t, "paymentStatus", PAYMENT, stats.byPaymentStatus),
+      { label: label(t, "summary", "Tổng hợp") },
       money(t, "totalAmount", "Tổng giá trị", stats.totalAmount),
     ],
   };

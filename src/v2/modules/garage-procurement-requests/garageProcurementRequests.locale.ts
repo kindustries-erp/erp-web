@@ -11,6 +11,7 @@ registerV2ModuleLocale("garageProcurementRequests", {
       payment: "Thanh toán",
       estimatedTotal: "Tổng dự kiến",
       totalAmount: "Tổng giá trị",
+      summary: "Tổng hợp",
       status: {
         DRAFT: "Nháp",
         PENDING_APPROVAL: "Chờ duyệt",
@@ -54,6 +55,7 @@ registerV2ModuleLocale("garageProcurementRequests", {
       payment: "Payment",
       estimatedTotal: "Estimated total",
       totalAmount: "Total value",
+      summary: "Summary",
       status: {
         DRAFT: "Draft",
         PENDING_APPROVAL: "Pending approval",

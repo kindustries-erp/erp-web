@@ -108,6 +108,8 @@ export interface V2ModulePageProps<T> {
   /** Cụm nút bên phải tiêu đề (làm mới, tạo mới, ...) */
   actions?: React.ReactNode;
   tabs: V2ModuleTab<T>[];
+  /** Chạy thêm khi bấm Làm mới ở bảng của bất kỳ tab nào (ví dụ tải lại số liệu tab) */
+  onRefresh?: () => void;
   /** Tab đang chọn (controlled). Bỏ trống thì khung tự quản lý */
   activeTab?: string;
   /** Tab mở khi URL chưa có tab; mặc định là tab đầu tiên */

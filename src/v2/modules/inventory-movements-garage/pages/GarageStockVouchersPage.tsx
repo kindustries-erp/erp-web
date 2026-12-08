@@ -15,10 +15,11 @@ import { GarageItemCodeField } from "@/v2/modules/items-garage";
 import { GoodsReceiptDrawer } from "@/v2/core/goods-receipts";
 import {
   StockVoucherDetailDrawer,
-  useStockVoucherTypeCountsQuery,
+  useStockVoucherStatsQuery,
 } from "@/v2/core/inventory-movements";
 import type { StockVoucherRow } from "@/v2/core/inventory-movements";
 import { useProcurementWorkflowMenu } from "@/v2/core/procurement";
+import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
 import { garageGoodsReceiptsConfig } from "../purchase-receipts/garageGoodsReceipts.config";
 import { inventoryMovementsGarageConfig as config } from "../inventoryMovementsGarage.config";
 import { useGarageStockVouchersPage } from "./GarageStockVouchersPage.hook";
@@ -29,14 +30,16 @@ function GarageStockVouchersContent() {
   const state = useGarageStockVouchersPage();
   const { t, receipt } = state;
   const workflow = useProcurementWorkflowMenu("dev");
-  const typeCounts = useStockVoucherTypeCountsQuery({
+  const voucherStats = useStockVoucherStatsQuery({
     api: config.api,
     keys: config.keys,
   });
 
+  const refreshStats = useV2InvalidateQueries(config.keys.counts("vouchers"));
+
   const tabs = React.useMemo<V2ModuleTab<StockVoucherRow>[]>(
-    () => buildGarageVoucherTabs(state, typeCounts),
-    [state, typeCounts],
+    () => buildGarageVoucherTabs(state, voucherStats),
+    [state, voucherStats],
   );
 
   return (
@@ -48,6 +51,7 @@ function GarageStockVouchersContent() {
       )}
       icon={<Boxes className="h-4 w-4" />}
       tabs={tabs}
+      onRefresh={refreshStats}
       tabVariant={V2ModulePageTabVariant.STATUS_CHIP}
       tabBarClassName="pb-0"
       actions={

@@ -59,6 +59,10 @@ export function buildGarageCashflowChipStats(
     icon,
     tone,
   });
+  // Tiêu đề nhóm: dòng chỉ có nhãn, tooltip render thành tiêu đề đậm có đường kẻ phía trên.
+  const heading = (key: "periodGroup" | "expectedGroup", fallback: string) => ({
+    label: t(`v2.garageCashflow.tabs.stats.${key}`, fallback),
+  });
   // Thanh so sánh: đã thu/chi và dự thu/chi cùng một thang, mốc là số lớn nhất của khoảng đó.
   const flows = (data: GarageCashflowDashboard) => {
     const items: Parameters<typeof row>[] = [
@@ -113,6 +117,7 @@ export function buildGarageCashflowChipStats(
   return {
     [GarageCashflowTab.OVERVIEW]: {
       tooltipRows: [
+        heading("periodGroup", "Trong kỳ"),
         ...periodRows,
         ...paid,
         row(
@@ -122,6 +127,7 @@ export function buildGarageCashflowChipStats(
           Scale,
           dashboard.netPaid < 0 ? "danger" : "success",
         ),
+        heading("expectedGroup", "Dự kiến"),
         ...expected,
       ],
       metrics: [
@@ -142,7 +148,14 @@ export function buildGarageCashflowChipStats(
       ],
     },
     [GarageCashflowTab.VOUCHERS]: {
-      tooltipRows: [...periodRows, ...paid, ...expected, ...weekRows],
+      tooltipRows: [
+        heading("periodGroup", "Trong kỳ"),
+        ...periodRows,
+        ...paid,
+        heading("expectedGroup", "Dự kiến"),
+        ...expected,
+        ...weekRows,
+      ],
       badgeCount: dashboard.voucherCount,
       badgeCountSuffix: t(
         "v2.garageCashflow.tabs.stats.vouchersSuffix",

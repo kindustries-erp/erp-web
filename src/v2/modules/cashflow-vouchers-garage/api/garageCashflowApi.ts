@@ -1,3 +1,4 @@
+import type { V2StatsResponse } from "@/v2/shared/types";
 import type { CashflowPartnerSuggestion } from "@/v2/core/cashflow-vouchers";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
@@ -102,6 +103,24 @@ export const garageCashflowApi = {
         },
       )
     ).data,
+  stats: async (
+    dateFrom?: string,
+    dateTo?: string,
+  ): Promise<GarageCashflowDashboard> => {
+    const { data } = await v2HttpClient.get<V2StatsResponse>(
+      `${GARAGE_CASHFLOW_BASE}/stats`,
+      {
+        params: {
+          date_from: dateFrom || undefined,
+          date_to: dateTo || undefined,
+        },
+      },
+    );
+    return {
+      ...(data.metrics as Omit<GarageCashflowDashboard, "voucherCount">),
+      voucherCount: data.total ?? 0,
+    };
+  },
   get: async (id: string) =>
     (await v2HttpClient.get<GarageCashflowRow>(url(id))).data,
   getByCode: async (code: string) =>

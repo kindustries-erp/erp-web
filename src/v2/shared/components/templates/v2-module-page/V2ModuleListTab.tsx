@@ -12,10 +12,14 @@ import type { V2ModuleListTab as V2ModuleListTabConfig } from "./V2ModulePage.ty
 
 interface V2ModuleListTabProps<T> {
   tab: V2ModuleListTabConfig<T>;
+  onRefresh?: () => void;
 }
 
 /** Mount lazy theo tab: nơi duy nhất gọi `useData`, nên tab chưa mở thì chưa tải dữ liệu */
-export function V2ModuleListTab<T>({ tab }: V2ModuleListTabProps<T>) {
+export function V2ModuleListTab<T>({
+  tab,
+  onRefresh,
+}: V2ModuleListTabProps<T>) {
   const { query, initialQuery, setQuery } = useV2TableUrlState({
     base: createInitialQuery(tab.initialQuery),
     prefix: tab.key,
@@ -35,13 +39,20 @@ export function V2ModuleListTab<T>({ tab }: V2ModuleListTabProps<T>) {
     [tab.table.columns, data.summaries],
   );
 
-  const toolbar = React.useMemo(
-    () =>
-      tab.table.toolbar && data.refetch
-        ? { onRefresh: data.refetch, ...tab.table.toolbar }
-        : tab.table.toolbar,
-    [tab.table.toolbar, data.refetch],
-  );
+  const toolbar = React.useMemo(() => {
+    const base = tab.table.toolbar;
+    if (!base) return base;
+    const own = base.onRefresh ?? data.refetch;
+    if (!own) return base;
+    if (!onRefresh) return { ...base, onRefresh: own };
+    return {
+      ...base,
+      onRefresh: () => {
+        own();
+        onRefresh();
+      },
+    };
+  }, [tab.table.toolbar, data.refetch, onRefresh]);
 
   return (
     <V2StandardTable<T>

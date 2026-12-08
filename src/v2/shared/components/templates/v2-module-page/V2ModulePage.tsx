@@ -16,11 +16,11 @@ import {
   type V2ModuleTab,
 } from "./V2ModulePage.type";
 
-function renderTabContent<T>(tab: V2ModuleTab<T>) {
+function renderTabContent<T>(tab: V2ModuleTab<T>, onRefresh?: () => void) {
   return tab.kind === "dashboard" ? (
     tab.content
   ) : (
-    <V2ModuleListTab<T> key={tab.resetKey} tab={tab} />
+    <V2ModuleListTab<T> key={tab.resetKey} tab={tab} onRefresh={onRefresh} />
   );
 }
 
@@ -33,6 +33,7 @@ export function V2ModulePage<T>({
   tabVariant,
   actions,
   tabs,
+  onRefresh,
   activeTab,
   defaultTab,
   onTabChange,
@@ -104,7 +105,7 @@ export function V2ModulePage<T>({
         <V2Stack grow>
           {tabs.map((tab) => (
             <V2TabPanel key={tab.key} tabKey={tab.key}>
-              {renderTabContent(tab)}
+              {renderTabContent(tab, onRefresh)}
             </V2TabPanel>
           ))}
         </V2Stack>

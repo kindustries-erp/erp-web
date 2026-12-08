@@ -10,6 +10,8 @@ import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
+import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
+import { casesDashboardKeys } from "../api/queries/casesDashboardKeys";
 import type { CaseWorkshopBoardItem } from "../domain/caseWorkshop.type";
 import {
   toCreateLogPayload,
@@ -31,6 +33,7 @@ const toast = (title: string, variant: "success" | "destructive") =>
 /** Điều phối trang tiến độ xưởng: dữ liệu board/timeline/nhân viên, quyền, lệnh ghi kèm toast. */
 /** `branchId`: chi nhánh ERP đang chọn; bỏ trống là mọi chi nhánh. */
 export function useGarageWorkshopProgress(branchId?: string) {
+  const refreshStats = useV2InvalidateQueries(casesDashboardKeys.stats());
   const { t } = useV2Translation();
   const canEdit = useV2HasPermission({
     collection: V2ErpResource.GARAGE_WORKSHOP,
@@ -164,7 +167,11 @@ export function useGarageWorkshopProgress(branchId?: string) {
   return {
     isLoading: board.isLoading,
     isError: board.isError,
-    refetch: () => void board.refetch(),
+    // Làm mới cả số liệu tab chip khi bảng nhúng trong trang Hoạt động garage.
+    refetch: () => {
+      void board.refetch();
+      refreshStats();
+    },
     items,
     search,
     setSearch,

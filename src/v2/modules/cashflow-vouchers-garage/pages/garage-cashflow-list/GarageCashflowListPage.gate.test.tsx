@@ -6,6 +6,7 @@ const api = vi.hoisted(() => ({
   list: vi.fn(),
   options: vi.fn(),
   dashboard: vi.fn(),
+  stats: vi.fn(),
 }));
 
 // Factory không import module khác (tránh vòng import với authStore làm treo vitest)
@@ -38,5 +39,6 @@ describe("GarageCashflowListPage – cổng quyền", () => {
     expect(screen.getByTestId("v2-forbidden-state")).toBeInTheDocument();
     expect(api.list).not.toHaveBeenCalled();
     expect(api.dashboard).not.toHaveBeenCalled();
+    expect(api.stats).not.toHaveBeenCalled();
   });
 });

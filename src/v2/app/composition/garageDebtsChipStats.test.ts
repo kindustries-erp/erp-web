@@ -36,6 +36,14 @@ describe("buildGarageDebtsChipStats", () => {
     ).toEqual([0, 0, 0, 0, 0]);
   });
 
+  it("mỗi chip công nợ có tiêu đề ở đầu khối tổng hợp (dòng không có value)", () => {
+    const stats = buildGarageDebtsChipStats(analytics, t);
+    for (const chip of [stats.receivable!, stats.payable!]) {
+      expect(chip.tooltipRows[0]?.label).toBe("Tổng hợp công nợ");
+      expect(chip.tooltipRows[0]?.value).toBeUndefined();
+    }
+  });
+
   it("Tổng quan có số quá 30 ngày và thanh chồng", () => {
     const row = buildGarageDebtsChipStats(analytics, t).overviewRows.find(
       (item) => item.label === "Phải thu quá 30 ngày",

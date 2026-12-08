@@ -69,3 +69,9 @@ src/v2/modules/debts-garage/               # module mỏng
 ## Drawer theo URL
 - `useGarageDebtsDrawerParams`: `?group=[<chiều viết thường>:]<cách gộp>:<khóa>` (bỏ chiều khi trùng `tab`) (kèm `groupLabel` khi tiêu đề khác khóa) và `?horizon=<mốc>`. Giá trị sai bị bỏ qua.
 - Ba tab công nợ khai báo `sharedParams` (`groupBy`, `debts.scope`), sang tab thu chi thì hai param này được cất đi.
+
+## Số liệu tab chip (`/stats`)
+
+- Chip đọc `GET debts-garage/stats` theo khung chung `V2StatsResponse` (`total`, `groups`, `metrics`; `@/v2/shared/types`). Trang tổng quan giữ endpoint riêng (`analytics`).
+- Thêm số mới cho chip: bổ sung vào `stats` ở API, không gọi endpoint danh sách hay tổng quan chỉ để lấy số.
+- Nút Làm mới phải tải lại cả `stats`: truyền `onRefresh` cho `V2ModulePage` kèm `useV2InvalidateQueries(<khóa stats>)`.
