@@ -46,13 +46,13 @@ export function useV2Traceability({
 
   const [viewMode, setViewMode] = useState<TraceabilityViewMode>("canvas");
   const [direction, setDirection] = useState<TraceabilityLayoutDirection>(
-    TraceabilityLayoutDirection.HORIZONTAL,
+    TraceabilityLayoutDirection.VERTICAL,
   );
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  // Đảm bảo mỗi chứng từ mở mới luôn khởi tạo ở bố cục Ngang mặc định
+  // Đảm bảo mỗi chứng từ mở mới luôn khởi tạo ở bố cục Dọc mặc định cho Canvas
   useEffect(() => {
-    setDirection(TraceabilityLayoutDirection.HORIZONTAL);
+    setDirection(TraceabilityLayoutDirection.VERTICAL);
   }, [rootId]);
   const [linkSelectorOpen, setLinkSelectorOpen] = useState(false);
   const [unlinkingNode, setUnlinkingNode] = useState<TraceabilityNode | null>(

@@ -431,13 +431,16 @@ describe("pickEdgeHandles", () => {
       inv1Node.type === "traceabilityNode" && inv1Node.data.isBranchCollapsed,
     ).toBe(false);
 
-    // Sibling node outside child group sits below the child group's bottom edge
-    const invGroupBottom =
-      invGroup.position.y + Number(invGroup.style?.height ?? 0);
-    expect(inv2Node.position.y).toBeGreaterThanOrEqual(invGroupBottom);
+    // Child group is placed side-by-side to the right of parent group in HORIZONTAL mode (no nesting)
+    const rootGroupRight =
+      rootGroup.position.x + Number(rootGroup.style?.width ?? 0);
+    const rootGroupBottom =
+      rootGroup.position.y + Number(rootGroup.style?.height ?? 0);
+    expect(invGroup.position.x).toBeGreaterThanOrEqual(rootGroupRight);
+    expect(inv2Node.position.y).toBeLessThan(rootGroupBottom);
   });
 
-  it("prevents expanded child subgroup (like GR-PDV2610-0001 with 656 -> 1132jOPA) from overlapping any outside sibling node", () => {
+  it("places expanded child subgroup (like GR-PDV2610-0001 with 656 -> 1132jOPA) beside parent without overlapping any node", () => {
     const caseGraph: TraceabilityGraphData = {
       rootId: "root",
       rootType: "GARAGE_CASE",
@@ -503,15 +506,19 @@ describe("pickEdgeHandles", () => {
       actions,
     });
 
+    const rootGroup = layout.nodes.find((n) => n.id === "branch-group-root")!;
     const subGroup = layout.nodes.find((n) => n.id === "branch-group-b3")!;
     const gx1 = subGroup.position.x;
     const gy1 = subGroup.position.y;
     const gx2 = gx1 + Number(subGroup.style?.width ?? 0);
     const gy2 = gy1 + Number(subGroup.style?.height ?? 0);
 
+    expect(gx1).toBeGreaterThanOrEqual(
+      rootGroup.position.x + Number(rootGroup.style?.width ?? 0),
+    );
+
     for (const n of layout.nodes) {
-      if (n.type !== "traceabilityNode" || n.id === "b3" || n.id === "inv656")
-        continue;
+      if (n.type !== "traceabilityNode" || n.id === "inv656") continue;
       const nx1 = n.position.x;
       const ny1 = n.position.y;
       const nx2 = nx1 + 300;
@@ -519,18 +526,9 @@ describe("pickEdgeHandles", () => {
       const overlaps = nx2 > gx1 && nx1 < gx2 && ny2 > gy1 && ny1 < gy2;
       expect(overlaps).toBe(false);
     }
-
-    const e3 = layout.edges.find((e) => e.id === "e3")!;
-    expect(["top", "bottom"]).toContain(e3.targetHandle);
-    const guard = e3.data?.obstacles?.find(
-      (o) => o.id === "branch-group-b3-guard",
-    );
-    expect(guard).toBeDefined();
-    expect(guard!.x).toBe(gx1);
-    expect(guard!.y).toBe(gy1);
   });
 
-  it("wraps external edge outside nested subgroup and enters left/right in vertical mode (GR-PDV2610-0001 case)", () => {
+  it("places expanded child subgroup to the right of parent in vertical mode (GR-PDV2610-0001 case)", () => {
     const caseGraph: TraceabilityGraphData = {
       rootId: "root",
       rootType: "GARAGE_CASE",
@@ -596,6 +594,7 @@ describe("pickEdgeHandles", () => {
       actions,
     });
 
+    const rootGroup = layout.nodes.find((n) => n.id === "branch-group-root")!;
     const subGroup = layout.nodes.find((n) => n.id === "branch-group-b3")!;
     const gx1 = subGroup.position.x;
     const gy1 = subGroup.position.y;
@@ -605,10 +604,12 @@ describe("pickEdgeHandles", () => {
 
     // Subgroup width must be >= 440px so header badges never wrap
     expect(gWidth).toBeGreaterThanOrEqual(440);
+    expect(gy1).toBeGreaterThanOrEqual(
+      rootGroup.position.y + Number(rootGroup.style?.height ?? 0),
+    );
 
     for (const n of layout.nodes) {
-      if (n.type !== "traceabilityNode" || n.id === "b3" || n.id === "inv656")
-        continue;
+      if (n.type !== "traceabilityNode" || n.id === "inv656") continue;
       const nx1 = n.position.x;
       const ny1 = n.position.y;
       const nx2 = nx1 + 300;
@@ -616,15 +617,5 @@ describe("pickEdgeHandles", () => {
       const overlaps = nx2 > gx1 && nx1 < gx2 && ny2 > gy1 && ny1 < gy2;
       expect(overlaps).toBe(false);
     }
-
-    const e3 = layout.edges.find((e) => e.id === "e3")!;
-    expect(e3.sourceHandle).toBe("bottom");
-    expect(["left", "right"]).toContain(e3.targetHandle);
-    const guard = e3.data?.obstacles?.find(
-      (o) => o.id === "branch-group-b3-guard",
-    );
-    expect(guard).toBeDefined();
-    expect(guard!.x).toBe(gx1);
-    expect(guard!.y).toBe(gy1);
   });
 });

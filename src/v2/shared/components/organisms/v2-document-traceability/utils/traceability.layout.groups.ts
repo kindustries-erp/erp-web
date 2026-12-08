@@ -12,9 +12,6 @@ export const GROUP_PAD_TOP = 56;
 export const GROUP_PAD_BOTTOM = 36;
 export const MIN_NESTED_GROUP_WIDTH = 440;
 const SIBLING_CLEARANCE = 24;
-const NEST_SIDE_CLEARANCE = 16;
-const NEST_TOP_CLEARANCE = 14;
-const NEST_BOTTOM_CLEARANCE = 14;
 const NOOP = () => undefined;
 
 /**
@@ -29,10 +26,6 @@ export function buildBranchGroupFlowNodes(
   onToggleGroup?: (groupId: string) => void,
 ): TraceBranchGroupFlowNode[] {
   const docMap = new Map(docNodes.map((n) => [n.id, n]));
-  const builtBoxes = new Map<
-    string,
-    { x: number; y: number; width: number; height: number }
-  >();
   const groupNodes: TraceBranchGroupFlowNode[] = [];
 
   for (const group of visibleGroups) {
@@ -43,31 +36,15 @@ export function buildBranchGroupFlowNodes(
 
     for (const memberId of group.memberIds) {
       const doc = docMap.get(memberId);
-      if (doc) {
-        const dims = nodeDims.get(memberId) ?? {
-          width: CARD_WIDTH,
-          height: 178,
-        };
-        minX = Math.min(minX, doc.position.x);
-        minY = Math.min(minY, doc.position.y);
-        maxX = Math.max(maxX, doc.position.x + dims.width);
-        maxY = Math.max(maxY, doc.position.y + dims.height);
-      }
-      if (memberId !== group.anchorId) {
-        const childBox = builtBoxes.get(memberId);
-        if (childBox) {
-          minX = Math.min(minX, childBox.x - NEST_SIDE_CLEARANCE);
-          minY = Math.min(minY, childBox.y - NEST_TOP_CLEARANCE);
-          maxX = Math.max(
-            maxX,
-            childBox.x + childBox.width + NEST_SIDE_CLEARANCE,
-          );
-          maxY = Math.max(
-            maxY,
-            childBox.y + childBox.height + NEST_BOTTOM_CLEARANCE,
-          );
-        }
-      }
+      if (!doc) continue;
+      const dims = nodeDims.get(memberId) ?? {
+        width: CARD_WIDTH,
+        height: 178,
+      };
+      minX = Math.min(minX, doc.position.x);
+      minY = Math.min(minY, doc.position.y);
+      maxX = Math.max(maxX, doc.position.x + dims.width);
+      maxY = Math.max(maxY, doc.position.y + dims.height);
     }
 
     if (!Number.isFinite(minX)) continue;
@@ -80,7 +57,6 @@ export function buildBranchGroupFlowNodes(
       x -= extra;
       width = MIN_NESTED_GROUP_WIDTH;
     }
-    builtBoxes.set(group.anchorId, { x, y, width, height });
 
     groupNodes.push({
       id: group.id,

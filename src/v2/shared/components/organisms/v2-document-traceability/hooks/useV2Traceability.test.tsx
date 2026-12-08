@@ -121,13 +121,13 @@ describe("useV2Traceability", () => {
     expect(fetchGraph).toHaveBeenCalledTimes(1);
   });
 
-  it("defaults to horizontal direction, toggles direction/fullscreen, and resets to horizontal on rootId change", () => {
+  it("defaults to vertical direction, toggles direction/fullscreen, and resets to vertical on rootId change", () => {
     const { result, rerender, fetchGraph } = setup({ graphData: graph() });
+    expect(result.current.direction).toBe(TraceabilityLayoutDirection.VERTICAL);
+    act(() => result.current.toggleDirection());
     expect(result.current.direction).toBe(
       TraceabilityLayoutDirection.HORIZONTAL,
     );
-    act(() => result.current.toggleDirection());
-    expect(result.current.direction).toBe(TraceabilityLayoutDirection.VERTICAL);
     act(() => result.current.toggleFullscreen());
     expect(result.current.isFullscreen).toBe(true);
 
@@ -137,9 +137,7 @@ describe("useV2Traceability", () => {
       graphData: graph(),
       editMode: false,
     });
-    expect(result.current.direction).toBe(
-      TraceabilityLayoutDirection.HORIZONTAL,
-    );
+    expect(result.current.direction).toBe(TraceabilityLayoutDirection.VERTICAL);
   });
 
   it("exits nested fullscreen instances strictly in LIFO order with Escape and respects child drawers", () => {

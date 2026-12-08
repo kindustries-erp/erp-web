@@ -37,8 +37,11 @@ import {
 import {
   buildBranchGroupFlowNodes,
   clusterStagesByNestedGroups,
-  resolveNestedGroupOverlaps,
 } from "./traceability.layout.groups";
+import {
+  detachExpandedChildGroupMembers,
+  layoutSideBySideChildGroups,
+} from "./traceability.layout.side-groups";
 import { estimateTraceNodeDimensions } from "./traceability.node-size";
 
 export interface TraceabilityLayoutInput {
@@ -83,7 +86,17 @@ export function computeBaseTraceabilityLayout({
     collapsedGroupIds ?? new Set(),
   );
 
-  const docsByStage = groupByStage(visibleGraph.nodes);
+  const { groups: detachedGroups, sideChildNodeIds } =
+    detachExpandedChildGroupMembers(visibleGroups);
+  const primaryNodes = visibleGraph.nodes.filter(
+    (n) => !sideChildNodeIds.has(n.id),
+  );
+  const primaryNodeSet = new Set(primaryNodes.map((n) => n.id));
+  const primaryEdges = visibleGraph.edges.filter(
+    (e) => primaryNodeSet.has(e.source) && primaryNodeSet.has(e.target),
+  );
+
+  const docsByStage = groupByStage(primaryNodes);
   const activeStages = TRACEABILITY_STAGES.filter(
     (s) => (docsByStage.get(s.key)?.length ?? 0) > 0,
   );
@@ -112,16 +125,16 @@ export function computeBaseTraceabilityLayout({
   }));
 
   const sortedStages = clusterStagesByNestedGroups(
-    barycenterSortStages(stageGroups, visibleGraph.edges),
-    visibleGroups,
+    barycenterSortStages(stageGroups, primaryEdges),
+    detachedGroups,
   );
   const { nodePositions, stageDimensions } = computeAlignedStagePositions(
     sortedStages,
-    visibleGraph.edges,
+    primaryEdges,
     direction,
     nodeHeights,
     nodeWidths,
-    visibleGroups,
+    detachedGroups,
   );
 
   const handleRoles = resolveNodeHandleRoles(
@@ -182,15 +195,24 @@ export function computeBaseTraceabilityLayout({
     });
   });
 
-  const resolvedDocNodes = resolveNestedGroupOverlaps(
-    docNodes,
-    visibleGroups,
+  const resolvedDocNodes = layoutSideBySideChildGroups({
+    primaryDocNodes: docNodes,
+    allVisibleNodes: visibleGraph.nodes,
+    detachedGroups,
     nodeDims,
     direction,
-  );
+    allowEdit,
+    expandedNodeIds,
+    handleRoles,
+    collapsedByAnchor,
+    branchByAnchor,
+    onToggleExpand,
+    onToggleGroup,
+    actions,
+  });
 
   const groupNodes = buildBranchGroupFlowNodes(
-    visibleGroups,
+    detachedGroups,
     resolvedDocNodes,
     nodeDims,
     onToggleGroup,
@@ -249,7 +271,7 @@ export function computeBaseTraceabilityLayout({
     const subgroupObstacles: NodeRect[] = [];
     const preferredTargetSides: HandleSide[] = [];
     if (sRect && tRect) {
-      for (const grp of visibleGroups) {
+      for (const grp of detachedGroups) {
         if ((grp.nestLevel ?? 0) < 1) continue;
         const srcIn = grp.memberIds.includes(edge.source);
         const tgtIn = grp.memberIds.includes(edge.target);
