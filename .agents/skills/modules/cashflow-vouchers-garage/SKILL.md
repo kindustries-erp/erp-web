@@ -6,7 +6,7 @@ description: Module tri thức Thu chi Garage V2 trong erp-web gồm lõi src/v2
 # Thu chi Garage V2 - Frontend (`erp-web`)
 
 ## 1. Phạm vi
-- Cập nhật 2026-12-07 (KINDU-3624): tooltip chip Phiếu thu chi thêm nhóm tuần hiện tại (thứ Hai–Chủ nhật, gọi `GET dashboard` riêng). Số trên chip và tooltip dùng font của app (`tabular-nums`, không `font-mono`); cỡ chữ tooltip nhân `--app-font-scale`.
+- Cập nhật 2026-12-07 (KINDU-3624): tooltip chip Phiếu thu chi thêm nhóm tuần hiện tại (thứ Hai–Chủ nhật, gọi `GET stats` riêng). Số trên chip và tooltip dùng font của app (`tabular-nums`, không `font-mono`); cỡ chữ tooltip nhân `--app-font-scale`.
 - Cập nhật 2026-12-07 (KINDU-3621): `V2TabTooltipRow` có `icon`, `tone`, `share`, `segments` (`TabBarChipTooltipRow`); ô tìm phiếu ghi: số phiếu, biển số, đối tượng, nội dung.
 - Cập nhật 2026-12-07: nhãn trang và menu là "Tài chính Garage" / "Tài chính garage (v2)". Tab `overview` tên "Tổng quan" gồm khối Thu chi theo kỳ và khối công nợ do phần mở rộng góp (`overview.section`, `tooltipRows`, `sharedParams`). Mỗi chip tab có đúng một tooltip đầy đủ qua `tooltipRows` (`V2TabItemData`); metric trên chip không còn tooltip riêng.
 - Route `/garage-cashflow-v2`, PageKey `garage-cashflow-v2`, nhãn "Thu chi garage (v2)". `App.tsx` bọc `adminOnly(..., GARAGE_V2_TEST_EMAILS)`: chỉ `admin@liouni.com`, và `ai-test-admin` khi chạy dev. Nav: `v2ShellNavigation.config.ts` (`adminOnly`, quyền `GARAGE_CASHFLOW`), `useV2AdaptedNavSections.ts` (`canReadGarageCashflow && isAdminEmail`), nhãn tab ở `useV2AdaptedTabs.ts`, breadcrumb ở `core/config/appStore/constants.ts`.
@@ -58,7 +58,7 @@ src/v2/modules/cashflow-vouchers-garage/   # module mỏng
 
 ## 3. Quy tắc UI
 - Tab mặc định là "Phiếu thu chi". "Tổng quan" có chọn kỳ (mặc định tháng hiện tại) và `CashflowKpiGrid`; mục Xuất Excel ẩn ở tab này.
-- Số liệu chip (garage-tabs-regroup, KINDU-3495): `useGarageCashflowChipStats(period)` gọi `GET dashboard` cùng khóa cache với tab Tổng quan, builder thuần `buildGarageCashflowChipStats` ở `pages/garage-cashflow-list/GarageCashflowChipStats.ts`. Tổng quan: Đã thu, Đã chi. Phiếu thu chi: badge số phiếu trong kỳ (không tính hủy), metric Dự thu và Dự chi (gồm chờ duyệt). Chip có tooltip gom đủ số liệu (`fullValue` là số đầy đủ, xem `TabBarChipTooltip.helper.ts` ở `v2-tab-bar`).
+- Số liệu chip (garage-tabs-regroup, KINDU-3495): `useGarageCashflowChipStats(period)` gọi `GET stats` (tab Tổng quan vẫn dùng `dashboard`), builder thuần `buildGarageCashflowChipStats` ở `pages/garage-cashflow-list/GarageCashflowChipStats.ts`. Tổng quan: Đã thu, Đã chi. Phiếu thu chi: badge số phiếu trong kỳ (không tính hủy), metric Dự thu và Dự chi (gồm chờ duyệt). Chip có tooltip gom đủ số liệu (`fullValue` là số đầy đủ, xem `TabBarChipTooltip.helper.ts` ở `v2-tab-bar`).
 - Lưu ý dữ liệu: phiếu dự thu/dự chi (EXPECTED) bên v1 chỉ xuất hiện ở v2 sau khi chạy `debts-flow-garage/scripts/backfill-cashflow-vouchers-garage.ts --apply`. Trên `erp_demo` tại 2026-12-06 còn 790 phiếu chưa sang v2 (dry-run sạch, chưa apply).
 - Header: `V2SplitButton` "Tạo phiếu thu" (`garage-cashflow-create`) + nút mũi tên (`garage-cashflow-create-menu`) mở `V2Dropdown` có `groupLabel` (KINDU-3095): nhóm "Tạo phiếu" (Tạo phiếu thu, Tạo phiếu chi, Tạo phiếu dự thu, Tạo phiếu dự chi) | nhóm "Tra cứu" (Xuất Excel). `openCreate(voucherType, expected?)` mở drawer với `state.expected`. Không có quyền tạo thì chỉ còn menu "Thao tác" (`garage-cashflow-actions`). Mục menu là nút thường, không có role `menuitem`.
 - Bố cục (KINDU-3124): drawer truyền `columns={4}` cho `GarageCaseVoucherForm` (xl 4 cột: Số tiền, Ngày, Hình thức, Nội dung cùng hàng; mobile 1 cột; modal phiếu DV và công nợ giữ 2 cột). Radio Loại phiếu, Bên trả dùng `optionsLayout: V2RadioCardLayout.INLINE`. KINDU-3159: Loại phiếu chiếm cả hàng; công tắc "Phiếu dự kiến" (`GarageVoucherExpectedToggle`, đóng khung như thẻ radio, `garage-voucher-expected`) nằm ngay cạnh Thu/Chi qua `withGarageVoucherTypeAddon` (file `GarageCaseVoucherForm.typeRow.tsx`), mô tả `expectedHint` chỉ hiện qua icon chấm than `V2InfoHint` (desktop hover/focus = tooltip, mobile chạm = popover). Bên trả là combobox (KH/BH) cùng hàng với Đối tượng và Biển số (lưới 1+2+1 ở xl), đứng trước ô đối tượng; modal 2 cột cả hàng ngay trên ô tên đối tượng; phiếu chi không có Bên trả. Nhãn "Nội dung" hiển thị đầy đủ (`garageVoucherContentLabel`), giá trị lưu không đổi; chọn "BH thanh toán" tự đặt Bên trả = Bảo hiểm (và KH tương tự, `switchGarageVoucherContent`).
@@ -102,3 +102,9 @@ Lỗi luôn đè các trạng thái khác. Phiếu thu mới có sẵn nội dun
 ## Drawer theo URL
 - Phiếu đang xem nằm trên `?open=<số phiếu>` (`useGarageCashflowDrawerState` + `shared/hooks/useV2RecordRef`; nơi mở vẫn truyền id, link id cũ tự đổi sang số): mở bằng push, đóng bằng replace.
 - Tạo và sửa giữ trong state, ưu tiên hơn URL, nên Back không làm mất form đang nhập.
+
+## Số liệu tab chip (`/stats`)
+
+- Chip đọc `GET cashflow-vouchers-garage/stats` theo khung chung `V2StatsResponse` (`total`, `groups`, `metrics`; `@/v2/shared/types`). Trang tổng quan giữ endpoint riêng (`dashboard`).
+- Thêm số mới cho chip: bổ sung vào `stats` ở API, không gọi endpoint danh sách hay tổng quan chỉ để lấy số.
+- Nút Làm mới phải tải lại cả `stats`: truyền `onRefresh` cho `V2ModulePage` kèm `useV2InvalidateQueries(<khóa stats>)`.

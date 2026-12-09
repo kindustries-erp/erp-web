@@ -35,9 +35,11 @@ const Bar: React.FC<{ parts: NonNullable<V2TabTooltipRow["segments"]> }> = ({
 );
 
 /** Một dòng tooltip: icon hoặc chấm màu, nhãn, số và thanh mini; không có số thì là tiêu đề nhóm. */
-export const TabBarChipTooltipRow: React.FC<{ row: V2TabTooltipRow }> = ({
-  row,
-}) => {
+export const TabBarChipTooltipRow: React.FC<{
+  row: V2TabTooltipRow;
+  /** Dòng đầu: đã có đường kẻ của tiêu đề tooltip, không vẽ thêm. */
+  first?: boolean;
+}> = ({ row, first }) => {
   const tone = row.tone ?? "neutral";
   const Icon = row.icon;
   const isHeading = row.value === undefined && !row.segments;
@@ -51,7 +53,11 @@ export const TabBarChipTooltipRow: React.FC<{ row: V2TabTooltipRow }> = ({
         as="span"
         variant="tab-pill"
         color="inherit"
-        className={`${TEXT} mt-1.5 border-t border-white/15 pt-1.5 font-bold`}
+        className={cn(
+          TEXT,
+          "font-bold",
+          !first && "mt-1.5 border-t border-white/15 pt-1.5",
+        )}
       >
         {row.label}
       </V2Text>

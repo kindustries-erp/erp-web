@@ -3,6 +3,7 @@ import { V2ConfirmModal } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { ProcurementListConfig } from "../hooks/procurementListConfig.type";
 import type { ProcurementListState } from "../hooks/useProcurementList";
+import type { ProcurementApi } from "../procurement.types";
 import { ProcurementReasonModal } from "./ProcurementReasonModal";
 import { SubmitApprovalModal } from "./organisms/submit-approval-modal";
 import { ProcurementApproveModal } from "./organisms/procurement-approve-modal";
@@ -58,6 +59,9 @@ export function ProcurementListModals<T extends { id: string }>({
         open={Boolean(confirm && isApproveConfirm)}
         rowLabel={confirm ? config.rowLabel(confirm.row) : ""}
         target={confirm?.row}
+        api={config.api as ProcurementApi<unknown>}
+        queryKey={config.queryKey}
+        attachments={config.attachments}
         loading={state.isTransitioning}
         onConfirm={state.confirmAction}
         onCancel={state.closeConfirm}

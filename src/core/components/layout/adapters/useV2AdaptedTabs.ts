@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import {
   ClipboardList,
   Calculator,
+  FileSpreadsheet,
   Contact,
   Warehouse,
   MessageSquareText,
@@ -71,6 +72,7 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "vinfast-parts-stock": Package,
   cashflow: Wallet,
   loans: Calculator,
+  "spreadsheet-personal": FileSpreadsheet,
   "erp-invoices": ReceiptText,
   "journal-entry": FileText,
   "settings-accounts": Layers,
@@ -170,6 +172,8 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.cashflow", "Dòng tiền");
       case "loans":
         return t("nav.items.loans", "Khoản vay & Lãi suất");
+      case "spreadsheet-personal":
+        return t("nav.items.spreadsheetPersonal", "Bảng tính cá nhân");
       case "erp-invoices":
         return t("nav.items.invoices", "Hóa đơn");
       case "invoice-debts":

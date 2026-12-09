@@ -3,12 +3,18 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
 import { V2AlertBanner } from "@/v2/shared/components/molecules/v2-alert-banner";
 import { V2Modal } from "@/v2/shared/components/molecules/v2-modal";
+import {
+  markNextDrawerFromCanvas,
+  useV2DrawerLayerZIndex,
+} from "@/v2/shared/components/organisms/v2-standard-drawer";
 import { useV2Traceability } from "../../hooks/useV2Traceability";
+import { resolveTraceFullscreenZIndex } from "../../utils/traceabilityFullscreenStack";
 import {
   countLinkedNodes,
   getSelectableDocTypes,
 } from "../../utils/traceability.helper";
 import type { TraceabilityNodeType } from "../../types/traceability.type";
+import { useTraceabilityDrawerContext } from "../traceability-drawer/V2TraceabilityDrawer";
 import { V2TraceToolbar } from "../trace-toolbar";
 import { V2TraceViewContent } from "./V2TraceViewContent";
 import type { V2DocumentTraceabilityProps } from "./V2DocumentTraceability.type";
@@ -50,26 +56,41 @@ export function V2DocumentTraceability(props: V2DocumentTraceabilityProps) {
     getSelectableDocTypes(allowedDocTypes);
   const canLink = Boolean(allowEdit && onAddLink && linkTypes.length > 0);
   const linkedCount = graph ? countLinkedNodes(graph) : 0;
+  const rootDocNo =
+    graph?.nodes.find((n) => n.isCurrent || n.id === rootId)?.docNo ||
+    undefined;
 
   useEffect(() => {
     onLinkedCountChange?.(linkedCount);
   }, [linkedCount, onLinkedCountChange]);
+
+  const drawerCtx = useTraceabilityDrawerContext();
+  const parentDrawerZIndex = useV2DrawerLayerZIndex();
+  const resolvedFullscreenZIndex = resolveTraceFullscreenZIndex({
+    propZIndex: props.fullscreenZIndex,
+    drawerContextZIndex: drawerCtx.fullscreenZIndex,
+    parentDrawerZIndex,
+    fullscreenDepth: trace.fullscreenDepth,
+  });
 
   const selectLinkType = (type: TraceabilityNodeType) => {
     trace.setLinkSelectorOpen(false);
     onAddLink?.(undefined, type);
   };
 
-  const withExitFullscreen = <T,>(fn?: (arg: T) => void) =>
-    fn
-      ? (arg: T) => {
-          if (isFullscreen) trace.exitFullscreen();
-          fn(arg);
-        }
-      : undefined;
+  const handleOpenDocument = onOpenDocument
+    ? (node: Parameters<typeof onOpenDocument>[0]) => {
+        markNextDrawerFromCanvas();
+        onOpenDocument(node);
+      }
+    : undefined;
 
-  const handleOpenDoc = withExitFullscreen(onOpenDocument);
-  const handleEditManual = withExitFullscreen(onEditManualSettlement);
+  const handleEditManualSettlement = onEditManualSettlement
+    ? (node: Parameters<typeof onEditManualSettlement>[0]) => {
+        markNextDrawerFromCanvas();
+        onEditManualSettlement(node);
+      }
+    : undefined;
 
   const content = (
     <div
@@ -78,6 +99,7 @@ export function V2DocumentTraceability(props: V2DocumentTraceabilityProps) {
     >
       <V2TraceToolbar
         linkedCount={linkedCount}
+        rootDocNo={rootDocNo}
         canLink={canLink}
         linkTypes={linkTypes}
         linkOpen={linkSelectorOpen}
@@ -105,8 +127,8 @@ export function V2DocumentTraceability(props: V2DocumentTraceabilityProps) {
         onToggleDirection={trace.toggleDirection}
         onAddLink={onAddLink}
         onUnlinkNode={trace.requestUnlink}
-        onOpenDocument={handleOpenDoc}
-        onEditManualSettlement={handleEditManual}
+        onOpenDocument={handleOpenDocument}
+        onEditManualSettlement={handleEditManualSettlement}
       />
 
       <V2ConfirmModal
@@ -128,16 +150,18 @@ export function V2DocumentTraceability(props: V2DocumentTraceabilityProps) {
     </div>
   );
 
-  // Toàn màn hình dùng Radix Dialog lồng trong drawer (không fixed/portal ra body: bị drawer chặn), bung sát 100vw x 100vh
+  // Toàn màn hình dùng V2Modal non-modal (modal={false}) để drawer chi tiết mở chồng lên không bị chặn hoặc đóng fullscreen
   if (isFullscreen) {
     return (
       <V2Modal
         open
         size="screen"
+        modal={false}
+        disableInteractOutsideClose
         hideCloseButton
         hideOverlay
-        overlayClassName="z-[499]"
-        className="z-[500] !w-screen !h-screen !max-w-none !max-h-none !rounded-none !border-0"
+        style={{ zIndex: resolvedFullscreenZIndex }}
+        className="!w-screen !h-screen !max-w-none !max-h-none !rounded-none !border-0"
         bodyClassName="!p-3 !flex !flex-col !flex-1 !min-h-0 !overflow-hidden"
         onOpenChange={(open) => !open && trace.exitFullscreen()}
       >

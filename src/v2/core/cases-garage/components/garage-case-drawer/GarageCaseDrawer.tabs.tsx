@@ -28,7 +28,6 @@ export function buildGarageCaseDrawerTabs(
         detailView === GarageCaseDetailView.FINANCIALS
           ? (financialsRightPanel ?? rightPanel)
           : rightPanel,
-      hideRightPanel: detailView === GarageCaseDetailView.LINKED_DOCS,
     },
     {
       key: GarageCaseDrawerSection.CUSTOMER,
@@ -80,15 +79,6 @@ export function buildGarageCaseDetailViewTabs(
       label: t("v2.garageCases.caseDrawer.views.financials", "Tài chính"),
       badgeCount: badges?.documents,
       content: panels.financials,
-    },
-    {
-      key: GarageCaseDetailView.LINKED_DOCS,
-      label: t(
-        "v2.garageCases.caseDrawer.views.linkedDocs",
-        "Chứng từ liên kết",
-      ),
-      badgeCount: badges?.documents,
-      content: panels.linkedDocs,
     },
   ];
 }

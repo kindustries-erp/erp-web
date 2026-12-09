@@ -1,6 +1,6 @@
 import React from "react";
 import { Handle, Position } from "@xyflow/react";
-import type { TraceabilityLayoutDirection } from "../../types/traceability.type";
+import { TraceabilityLayoutDirection } from "../../types/traceability.type";
 import type {
   HandleSide,
   NodeHandleRole,
@@ -30,7 +30,7 @@ const SIDE_POSITION: Record<HandleSide, Position> = {
  */
 export const V2TraceNodeHandles = React.memo(function V2TraceNodeHandles({
   role = "middle",
-  direction = "horizontal",
+  direction = TraceabilityLayoutDirection.HORIZONTAL,
 }: V2TraceNodeHandlesProps) {
   const handleType = role === "end" ? "target" : "source";
   const canStart = role !== "end";

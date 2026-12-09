@@ -1,7 +1,18 @@
 import * as React from "react";
-import { V2Button, V2Modal, V2Text } from "@/v2/shared/components";
+import {
+  V2AttachmentsPanel,
+  V2Button,
+  V2Modal,
+  V2Text,
+} from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import type { ProcurementDrawerAttachments } from "../../../procurement.drawer.type";
+import type { ProcurementApi } from "../../../procurement.types";
+import { ProcurementApproveLines } from "../../molecules/procurement-approve-lines";
 import { ProcurementDocSummaryCard } from "../../molecules/procurement-doc-summary-card";
+
+/** Lớp khung xem tệp, phải nổi trên modal duyệt. */
+const PREVIEW_Z_INDEX = 600;
 
 export interface ProcurementApproveModalProps {
   open: boolean;
@@ -11,6 +22,10 @@ export interface ProcurementApproveModalProps {
   onConfirm: () => void;
   onCancel: () => void;
   onViewDetail?: () => void;
+  api?: ProcurementApi<unknown>;
+  queryKey?: string;
+  /** Họ có đính kèm: modal hiện thêm dòng hàng và tệp (chỉ đọc). Thiếu thì chỉ có tóm tắt. */
+  attachments?: ProcurementDrawerAttachments;
 }
 
 /**
@@ -26,6 +41,9 @@ export function ProcurementApproveModal({
   onConfirm,
   onCancel,
   onViewDetail,
+  api,
+  queryKey,
+  attachments,
 }: ProcurementApproveModalProps) {
   const { t } = useV2Translation();
   const docNo = target?.requestNo || target?.orderNo || rowLabel;
@@ -59,6 +77,26 @@ export function ProcurementApproveModal({
             createdByEmail={target.createdByEmail}
             onViewDetail={onViewDetail}
           />
+        )}
+
+        {open && target?.id && attachments && api && queryKey && (
+          <>
+            <ProcurementApproveLines
+              documentId={target.id}
+              api={api}
+              queryKey={queryKey}
+            />
+            <section className="flex flex-col gap-1.5">
+              <V2Text as="h3" variant="section-title">
+                {t("v2.procurement.sectionNav.attachments", "Tệp đính kèm")}
+              </V2Text>
+              <V2AttachmentsPanel
+                api={attachments.api(target.id)}
+                canEdit={false}
+                drawerZIndex={PREVIEW_Z_INDEX}
+              />
+            </section>
+          </>
         )}
 
         <V2Text variant="body" className="text-muted-fg">

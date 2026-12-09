@@ -24,3 +24,4 @@ export * from "./components/trace-toolbar";
 export * from "./components/trace-pipeline";
 export * from "./components/trace-table";
 export * from "./components/document-traceability";
+export * from "./components/traceability-drawer";

@@ -8,3 +8,4 @@ export * from "./v2-status";
 export * from "./v2-rbac";
 export * from "./v2-nav.type";
 export * from "./v2-popover.type";
+export * from "./v2-stats";

@@ -540,12 +540,6 @@ describe("V2AppLayout Switcher", () => {
     expect(rightPanel.className).toContain("border-0");
     const mainEl = rightPanel.querySelector("main")!;
     expect(mainEl.className).not.toContain("pb-1.5");
-    expect(screen.queryByTestId("v2-tab-bar")).not.toBeInTheDocument();
-
-    act(() => {
-      useV2UiSettingsStore.setState({ showTabBar: true });
-    });
-
     const tabBar = screen.getByTestId("v2-tab-bar");
     const statusBar = screen.getByTestId("v2-status-bar");
     expect(
@@ -558,6 +552,11 @@ describe("V2AppLayout Switcher", () => {
 
     act(() => {
       useV2UiSettingsStore.setState({ showTabBar: false });
+    });
+    expect(screen.queryByTestId("v2-tab-bar")).not.toBeInTheDocument();
+
+    act(() => {
+      useV2UiSettingsStore.setState({ showTabBar: true });
     });
 
     fireEvent.click(screen.getByTestId("top-nav-trigger-sec-sales"));

@@ -1,7 +1,7 @@
 import { MarkerType } from "@xyflow/react";
-import type {
-  TraceabilityEdge,
+import {
   TraceabilityLayoutDirection,
+  type TraceabilityEdge,
 } from "../types/traceability.type";
 import type {
   HandleSide,
@@ -22,10 +22,12 @@ const OBSTACLE_PAD = 12;
 /** Trả về danh sách cạnh được phép xuất phát theo vai trò node và chiều sơ đồ */
 export function allowedSourceSides(
   role: NodeHandleRole = "middle",
-  direction: TraceabilityLayoutDirection = "horizontal",
+  direction: TraceabilityLayoutDirection = TraceabilityLayoutDirection.HORIZONTAL,
 ): HandleSide[] {
   if (role !== "start") return ALL_SIDES;
-  return direction === "vertical" ? TB_START_SIDES : LR_START_SIDES;
+  return direction === TraceabilityLayoutDirection.VERTICAL
+    ? TB_START_SIDES
+    : LR_START_SIDES;
 }
 
 export interface EdgeHandles {
@@ -117,7 +119,7 @@ function pickFallbackHandles(
   const sourcePos = source?.position ?? { x: 0, y: 0 };
   const targetPos = target?.position ?? { x: 0, y: 0 };
 
-  if (direction === "horizontal") {
+  if (direction === TraceabilityLayoutDirection.HORIZONTAL) {
     if (targetPos.x > sourcePos.x + 50) {
       return { sourceHandle: "right", targetHandle: "left" };
     }
@@ -152,6 +154,7 @@ export function pickEdgeHandles(
   targetRect?: NodeRect,
   obstacles: NodeRect[] = [],
   sourceRole?: NodeHandleRole,
+  preferredTargetSides?: HandleSide[],
 ): EdgeHandles {
   if (!sourceRect || !targetRect) {
     return pickFallbackHandles(direction, source, target, sourceRole);
@@ -199,18 +202,47 @@ export function pickEdgeHandles(
         targetRect,
       ]);
       const hitsBus =
-        sSide === "right" && tSide === "left" && direction === "horizontal"
+        sSide === "right" &&
+        tSide === "left" &&
+        direction === TraceabilityLayoutDirection.HORIZONTAL
           ? countBlockedWaypoints(routeBusH, obstacles, [
               sourceRect,
               targetRect,
             ])
-          : sSide === "bottom" && tSide === "top" && direction === "vertical"
+          : sSide === "bottom" &&
+              tSide === "top" &&
+              direction === TraceabilityLayoutDirection.VERTICAL
             ? countBlockedWaypoints(routeBusV, obstacles, [
                 sourceRect,
                 targetRect,
               ])
             : Infinity;
-      const minHits = Math.min(hitsH, hitsV, hitsBus);
+      let hitsSubgroupWrap = Infinity;
+      if (
+        direction === TraceabilityLayoutDirection.VERTICAL &&
+        sSide === "bottom" &&
+        (tSide === "left" || tSide === "right") &&
+        preferredTargetSides?.includes(tSide)
+      ) {
+        const guardObs = obstacles.find((o) => o.id.endsWith("-guard"));
+        const sideX = guardObs
+          ? tSide === "left"
+            ? guardObs.x - 20
+            : guardObs.x + guardObs.width + 20
+          : tIn.x;
+        hitsSubgroupWrap = countBlockedWaypoints(
+          [
+            sOut,
+            { x: sOut.x, y: busY },
+            { x: sideX, y: busY },
+            { x: sideX, y: tIn.y },
+            tIn,
+          ],
+          obstacles,
+          [sourceRect, targetRect],
+        );
+      }
+      const minHits = Math.min(hitsH, hitsV, hitsBus, hitsSubgroupWrap);
 
       const manhattan =
         Math.abs(sOut.x - tIn.x) + Math.abs(sOut.y - tIn.y) + STUB_LEN * 2;
@@ -218,10 +250,24 @@ export function pickEdgeHandles(
         sSide === preferred.sourceHandle && tSide === preferred.targetHandle;
       const forwardAligned =
         isForwardPreferred &&
-        ((direction === "horizontal" &&
+        ((direction === TraceabilityLayoutDirection.HORIZONTAL &&
           targetRect.x > sourceRect.x + sourceRect.width + 20) ||
-          (direction === "vertical" &&
+          (direction === TraceabilityLayoutDirection.VERTICAL &&
             targetRect.y > sourceRect.y + sourceRect.height + 20));
+      const crossRowForward =
+        forwardAligned &&
+        ((direction === TraceabilityLayoutDirection.HORIZONTAL &&
+          Math.abs(
+            sourceRect.y +
+              sourceRect.height / 2 -
+              (targetRect.y + targetRect.height / 2),
+          ) > 40) ||
+          (direction === TraceabilityLayoutDirection.VERTICAL &&
+            Math.abs(
+              sourceRect.x +
+                sourceRect.width / 2 -
+                (targetRect.x + targetRect.width / 2),
+            ) > 40));
       const flowBias =
         minHits === 0
           ? forwardAligned
@@ -229,8 +275,15 @@ export function pickEdgeHandles(
             : isForwardPreferred
               ? -14
               : 0
+          : crossRowForward
+            ? -140
+            : 0;
+      const subgroupEntryBias =
+        preferredTargetSides?.includes(tSide) &&
+        sSide === preferred.sourceHandle
+          ? -360
           : 0;
-      const score = manhattan + minHits * 800 + flowBias;
+      const score = manhattan + minHits * 800 + flowBias + subgroupEntryBias;
 
       if (score < bestScore) {
         bestScore = score;

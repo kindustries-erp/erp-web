@@ -8,10 +8,12 @@ import {
 } from "@/v2/modules/cashflow-vouchers-garage";
 import {
   GARAGE_DEBTS_SHARED_PARAMS,
-  useDebtsAnalyticsQuery,
+  debtsStatsKey,
+  useDebtsStatsQuery,
   useGarageDebtsTabs,
 } from "@/v2/modules/debts-garage";
 import type { V2ModuleTab } from "@/v2/shared/components";
+import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
@@ -46,11 +48,11 @@ const useGarageDebtsExtension: UseGarageCashflowExtension = ({
     action: V2ErpAction.READ,
   });
   const debts = useGarageDebtsTabs({ activeKey, onOpenVoucher: openVoucher });
-  // Cùng khóa cache với khối Công nợ ở Tổng quan nên không gọi thêm API.
-  const analytics = useDebtsAnalyticsQuery("vehicle", canRead).data;
+  const debtStats = useDebtsStatsQuery(canRead).data;
+  const refreshStats = useV2InvalidateQueries(debtsStatsKey);
   return React.useMemo<GarageCashflowExtension>(() => {
     if (!canRead) return NO_DEBTS;
-    const stats = buildGarageDebtsChipStats(analytics, t);
+    const stats = buildGarageDebtsChipStats(debtStats, t);
     return {
       // Khung không trộn dòng giữa các tab (mỗi tab giữ dữ liệu riêng) nên ép kiểu dòng là an toàn.
       tabs: debts.tabs.map((tab) => ({
@@ -60,6 +62,7 @@ const useGarageDebtsExtension: UseGarageCashflowExtension = ({
       })) as unknown as V2ModuleTab<CashflowVoucherRecord>[],
       actions: debts.actions,
       overlays: debts.overlays,
+      onRefresh: refreshStats,
       overview: {
         section: debts.overviewSection,
         tooltipRows: stats.overviewRows,
@@ -68,11 +71,12 @@ const useGarageDebtsExtension: UseGarageCashflowExtension = ({
     };
   }, [
     canRead,
-    analytics,
+    debtStats,
     debts.tabs,
     debts.actions,
     debts.overlays,
     debts.overviewSection,
+    refreshStats,
     t,
   ]);
 };

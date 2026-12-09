@@ -11,6 +11,8 @@ export const garageCashflowEn: typeof garageCashflowVi = {
     vouchers: "Vouchers",
     stats: {
       thisWeek: "This week",
+      periodGroup: "In period",
+      expectedGroup: "Expected",
       voucherCount: "Vouchers",
       netPaid: "Net cash flow",
       vouchersSuffix: "vouchers",

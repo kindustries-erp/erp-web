@@ -122,11 +122,13 @@ export function buildGarageDebtsChipStats(
   const receivableAging = buildAging(timeHorizons, "receivable", t);
   const payableAging = buildAging(timeHorizons, "payable", t);
   const agingHeading = { label: label("aging", "Tuổi nợ") };
+  const summaryHeading = { label: label("summary", "Tổng hợp công nợ") };
 
   return {
     receivable: {
       metrics: [metric(summary.remainingReceivable, ArrowDownCircle)],
       tooltipRows: [
+        summaryHeading,
         money("totalReceivable", "Tổng phải thu", summary.totalReceivable, {
           icon: Sigma,
         }),
@@ -143,6 +145,7 @@ export function buildGarageDebtsChipStats(
     payable: {
       metrics: [metric(summary.remainingPayable, ArrowUpCircle)],
       tooltipRows: [
+        summaryHeading,
         money("totalPayable", "Tổng phải trả", summary.totalPayable, {
           icon: Sigma,
         }),

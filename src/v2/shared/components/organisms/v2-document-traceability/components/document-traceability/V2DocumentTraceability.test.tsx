@@ -2,6 +2,12 @@ import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  V2DrawerLayerProvider,
+  consumeNextDrawerFromCanvas,
+  resetDrawerStack,
+} from "@/v2/shared/components/organisms/v2-standard-drawer";
+import { resetFullscreenStack } from "../../utils/traceabilityFullscreenStack";
 import { V2DocumentTraceability } from "./V2DocumentTraceability";
 import type {
   TraceabilityGraphData,
@@ -106,5 +112,65 @@ describe("V2DocumentTraceability", () => {
     fireEvent.click(screen.getByLabelText("Thoát toàn màn hình"));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByLabelText("Toàn màn hình")).toBeInTheDocument();
+  });
+
+  it("stays in fullscreen and marks next drawer as opened from canvas when opening a document detail", () => {
+    resetDrawerStack();
+    const onOpenDocument = vi.fn();
+    renderEntry({ onOpenDocument });
+    fireEvent.click(screen.getByLabelText("Toàn màn hình"));
+    expect(screen.getByTestId("v2-trace-fullscreen-shell")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Quy trình"));
+    fireEvent.click(screen.getByTitle(/Mở.*chứng từ/));
+
+    expect(onOpenDocument).toHaveBeenCalledTimes(1);
+    expect(consumeNextDrawerFromCanvas()).toBe(true);
+    expect(screen.getByTestId("v2-trace-fullscreen-shell")).toBeInTheDocument();
+    resetDrawerStack();
+  });
+
+  it("stacks fullscreen Canvas B above a child V2StandardDrawer opened from fullscreen Canvas A", () => {
+    resetFullscreenStack();
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const graphB: TraceabilityGraphData = {
+      ...graph,
+      rootId: "txn-b",
+      nodes: [node("txn-b", 0, "PT-002")],
+      edges: [],
+    };
+    render(
+      <QueryClientProvider client={client}>
+        <V2DocumentTraceability
+          rootId="root"
+          graphData={graph}
+          fullscreenZIndex={65}
+        />
+        <V2DrawerLayerProvider zIndex={70}>
+          <V2DocumentTraceability rootId="txn-b" graphData={graphB} />
+        </V2DrawerLayerProvider>
+      </QueryClientProvider>,
+    );
+
+    const fsButtons = screen.getAllByLabelText("Toàn màn hình");
+    fireEvent.click(fsButtons[0]);
+    fireEvent.click(fsButtons[1]);
+
+    const dialogs = screen.getAllByRole("dialog");
+    expect(dialogs).toHaveLength(2);
+    expect(dialogs[0].style.zIndex).toBe("65");
+    expect(dialogs[1].style.zIndex).toBe("75");
+
+    // 1st Escape exits only Canvas B (topmost fullscreen z=75)
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    expect(screen.getByRole("dialog").style.zIndex).toBe("65");
+
+    // 2nd Escape exits Canvas A fullscreen
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryAllByRole("dialog")).toHaveLength(0);
+    resetFullscreenStack();
   });
 });

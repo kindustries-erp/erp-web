@@ -42,6 +42,10 @@ export interface TraceNodeData extends Record<string, unknown> {
   direction?: TraceabilityLayoutDirection;
   collapsedChildrenCount?: number;
   collapsedGroupId?: string;
+  /** Thông tin nhóm nhánh của node (luôn có cả khi đang mở hoặc thu gọn) */
+  branchGroupId?: string;
+  branchLinksCount?: number;
+  isBranchCollapsed?: boolean;
   onToggleExpand?: (nodeId: string) => void;
   onExpandGroup?: (groupId: string) => void;
 }
@@ -59,6 +63,8 @@ export interface TraceBranchGroupData extends Record<string, unknown> {
   anchorId: string;
   anchorDocNo: string;
   anchorTitle: string;
+  anchorDocType?: TraceabilityNodeType;
+  nestLevel?: number;
   childCount: number;
   collapsed: boolean;
   onToggleCollapse: (groupId: string) => void;
@@ -69,6 +75,9 @@ export interface TraceEdgeFlowData extends Record<string, unknown> {
   endpointRects?: NodeRect[];
   parallelIndex?: number;
   parallelTotal?: number;
+  edgeTypeKey?: string;
+  laneOffset?: number;
+  avoidLabelRects?: NodeRect[];
 }
 
 export type TraceDocFlowNode = Node<TraceNodeData, "traceabilityNode">;

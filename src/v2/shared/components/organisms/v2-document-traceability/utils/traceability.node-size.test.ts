@@ -8,7 +8,10 @@ import {
   NODE_INVOICE_COLLAPSED_HEIGHT,
   NODE_INVOICE_WING_MIN_HEIGHT,
 } from "./traceability.node-size";
-import type { TraceabilityNode } from "../types/traceability.type";
+import {
+  TraceabilityLayoutDirection,
+  type TraceabilityNode,
+} from "../types/traceability.type";
 
 const baseNode = (over: Partial<TraceabilityNode> = {}): TraceabilityNode => ({
   id: "case-1",
@@ -155,14 +158,32 @@ describe("estimateTraceNodeDimensions", () => {
       NODE_COLLAPSED_HEIGHT,
     );
 
-    const expandedGarage = estimateTraceNodeDimensions(garage, true);
-    expect(expandedGarage.height).toBeGreaterThanOrEqual(
+    const expandedGarageH = estimateTraceNodeDimensions(
+      garage,
+      true,
+      TraceabilityLayoutDirection.HORIZONTAL,
+    );
+    expect(expandedGarageH.height).toBeGreaterThanOrEqual(
       NODE_GARAGE_COLLAPSED_HEIGHT,
     );
-    expect(expandedGarage.width).toBe(660);
+    expect(expandedGarageH.width).toBe(660);
 
-    const expandedInv = estimateTraceNodeDimensions(inv, true);
-    expect(expandedInv.width).toBe(640);
-    expect(expandedInv.height).toBe(NODE_INVOICE_WING_MIN_HEIGHT);
+    const expandedInvH = estimateTraceNodeDimensions(
+      inv,
+      true,
+      TraceabilityLayoutDirection.HORIZONTAL,
+    );
+    expect(expandedInvH.width).toBe(640);
+    expect(expandedInvH.height).toBe(NODE_INVOICE_WING_MIN_HEIGHT);
+
+    const expandedGarageV = estimateTraceNodeDimensions(
+      garage,
+      true,
+      TraceabilityLayoutDirection.VERTICAL,
+    );
+    expect(expandedGarageV.width).toBe(300);
+    expect(expandedGarageV.height).toBeGreaterThan(
+      NODE_GARAGE_COLLAPSED_HEIGHT,
+    );
   });
 });

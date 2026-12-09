@@ -33,6 +33,7 @@ export const v2Vi = {
         erpInvoices: "Hóa đơn",
         cashflow: "Dòng tiền",
         loans: "Khoản vay & Dòng tiền",
+        spreadsheetPersonal: "Bảng tính cá nhân",
         catalog: "Thiết lập chung",
         allModules: "Tất cả",
         catalogTitle: "Danh mục phân hệ",

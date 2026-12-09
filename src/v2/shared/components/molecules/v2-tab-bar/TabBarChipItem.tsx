@@ -73,8 +73,8 @@ export const TabBarChipItem: React.FC<TabBarChipItemProps> = ({
       id={`status-chip-tab-${tabKey}`}
       onClick={() => !tab.disabled && onSelect(tabKey)}
       className={cn(
-        "group relative flex h-auto shrink-0 snap-start flex-col justify-center rounded-none text-left font-normal transition-colors duration-150 select-none cursor-pointer",
-        "px-3 py-2 sm:px-3.5 sm:py-2.5",
+        "group relative flex h-[42px] shrink-0 snap-start flex-col justify-center rounded-none text-left font-normal transition-colors duration-150 select-none cursor-pointer",
+        "px-2.5 py-1 sm:px-3",
         equalWidth
           ? "w-[152px] sm:w-[180px]"
           : "w-auto min-w-[120px] sm:min-w-[136px]",
@@ -96,7 +96,7 @@ export const TabBarChipItem: React.FC<TabBarChipItemProps> = ({
       />
 
       {/* Hàng 2: Số liệu bên dưới căn giữa với divider ngăn cách giữa các metric */}
-      <div className="mt-2 sm:mt-2.5 min-w-0 w-full">
+      <div className="mt-0.5 sm:mt-1 min-w-0 w-full">
         {tab.metrics && tab.metrics.length > 0 && (
           <span className="flex items-center justify-center gap-1.5 sm:gap-2 min-w-0 w-full flex-nowrap overflow-hidden">
             {tab.metrics.map((m, idx) => (
@@ -122,7 +122,7 @@ export const TabBarChipItem: React.FC<TabBarChipItemProps> = ({
               as="span"
               variant="tab-pill"
               color="inherit"
-              className="tabular-nums text-[11px] leading-tight text-muted-fg truncate"
+              className="tabular-nums text-[11px] leading-4 text-muted-fg truncate"
             >
               {tab.subLabel ? `${tab.subLabel} ${tab.subValue}` : tab.subValue}
             </V2Text>
@@ -132,7 +132,7 @@ export const TabBarChipItem: React.FC<TabBarChipItemProps> = ({
 
       {/* Progress bar tùy chọn nếu cần dùng (mặc định tắt khi dùng active-bar) */}
       {showProgressBar && (
-        <div className="mt-2 sm:mt-2.5 w-full">
+        <div className="mt-1 w-full">
           <TabBarChipProgress
             pct={pct}
             tone={tone}
@@ -158,6 +158,8 @@ export const TabBarChipItem: React.FC<TabBarChipItemProps> = ({
     <V2Tooltip
       side="bottom"
       delayDuration={150}
+      // Không animate scale: chữ trong tooltip giữ nét khi mở.
+      className="!animate-none"
       content={<TabBarChipTooltip {...tooltip} />}
     >
       {chip}

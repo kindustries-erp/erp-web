@@ -12,6 +12,7 @@ import type {
   ProcurementRequestRow,
 } from "@/v2/core/procurement";
 import { ProcurementRequestDrawer } from "@/v2/core/procurement";
+import { garageProcurementRequestAttachments } from "./api/garageProcurementRequestFilesApi";
 
 /** Đề nghị mua hàng garage (lõi procurement-requests, API v2). */
 export const garageProcurementRequestsApi =
@@ -31,6 +32,7 @@ export const garageProcurementRequestsConfig: ProcurementListConfig<ProcurementR
     api: garageProcurementRequestsApi,
     queryKey: "v2-garage-procurement-requests",
     approvalConfigPath: "/api/v2/approval-config/garage-procurement-requests",
+    attachments: garageProcurementRequestAttachments,
     permissionCollection: V2ErpResource.GARAGE_PROCUREMENT_REQUESTS,
     // PR nháp gửi duyệt qua "Tạo mới / Cập nhật" trong drawer, không còn "Gửi duyệt" riêng ở menu dòng
     availableActions: (row) =>
@@ -51,31 +53,29 @@ export const garageProcurementRequestsConfig: ProcurementListConfig<ProcurementR
   };
 
 /** Cột theo view: "overview" ẩn cột phụ, "all" hiện đủ cột. Giữ hằng số để không đổi identity. */
+const ALL_COLUMNS = {
+  requestNo: true,
+  requestDate: true,
+  title: true,
+  content: true,
+  branchName: true,
+  estimatedTotal: true,
+  status: true,
+  approvedAt: true,
+  orderingStatus: true,
+  relatedOrders: true,
+  createdBy: true,
+  approver: true,
+};
 const REQUEST_VIEW_VISIBILITY = {
   overview: {
-    requestNo: true,
-    requestDate: true,
-    title: true,
+    ...ALL_COLUMNS,
     branchName: false,
-    estimatedTotal: true,
-    status: true,
-    orderingStatus: true,
-    relatedOrders: true,
+    estimatedTotal: false,
     createdBy: false,
     approver: false,
   },
-  all: {
-    requestNo: true,
-    requestDate: true,
-    title: true,
-    branchName: true,
-    estimatedTotal: true,
-    status: true,
-    orderingStatus: true,
-    relatedOrders: true,
-    createdBy: true,
-    approver: true,
-  },
+  all: ALL_COLUMNS,
 };
 
 export const garageProcurementRequestsDisplay: ProcurementPageDisplay<ProcurementRequestRow> =
@@ -85,8 +85,23 @@ export const garageProcurementRequestsDisplay: ProcurementPageDisplay<Procuremen
     titleKey: "v2.garageProcurementRequests.title",
     descriptionKey: "v2.garageProcurementRequests.description",
     icon: <ClipboardList className="h-4 w-4" />,
-    buildColumns: buildProcurementRequestColumns,
+    buildColumns: (t, openDetail, openLinked) =>
+      buildProcurementRequestColumns(
+        t,
+        openDetail,
+        openLinked,
+        garageProcurementRequestAttachments,
+      ),
     renderDrawer: (props) => (
-      <ProcurementRequestDrawer {...props} branchOptional submitFromDrawer />
+      <ProcurementRequestDrawer
+        {...props}
+        branchOptional
+        submitFromDrawer
+        linesOptional
+        headerRequired
+        hideBranch
+        attachments={garageProcurementRequestAttachments}
+        attachmentsRequired
+      />
     ),
   };

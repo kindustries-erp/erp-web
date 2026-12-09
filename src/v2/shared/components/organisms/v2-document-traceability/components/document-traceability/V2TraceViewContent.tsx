@@ -1,13 +1,13 @@
 import React from "react";
 import { V2Skeleton } from "@/v2/shared/components/atoms/v2-skeleton";
 import { cn } from "@/v2/shared/utils/cn";
-import type {
-  TraceabilityGraphData,
-  TraceabilityLayoutDirection,
-  TraceabilityNode,
-  TraceabilityNodeType,
-  TraceabilityStageKey,
+import {
   TraceabilityViewMode,
+  type TraceabilityGraphData,
+  type TraceabilityLayoutDirection,
+  type TraceabilityNode,
+  type TraceabilityNodeType,
+  type TraceabilityStageKey,
 } from "../../types/traceability.type";
 import { V2TraceabilityCanvas } from "../traceability-canvas";
 import { V2TracePipeline } from "../trace-pipeline";
@@ -62,11 +62,11 @@ export function V2TraceViewContent({
       />
     );
   }
-  if (viewMode === "canvas") {
+  if (viewMode === TraceabilityViewMode.CANVAS) {
     return (
       <div
         className={cn(
-          "w-full overflow-hidden rounded-xl border border-border bg-surface",
+          "w-full overflow-hidden rounded-xl border border-border bg-background",
           isFullscreen ? FULLSCREEN_HEIGHT : CANVAS_HEIGHT,
         )}
       >
@@ -84,7 +84,7 @@ export function V2TraceViewContent({
       </div>
     );
   }
-  if (viewMode === "pipeline") {
+  if (viewMode === TraceabilityViewMode.PIPELINE) {
     return (
       <div className={cn(isFullscreen && "flex-1 min-h-0 overflow-y-auto")}>
         <V2TracePipeline

@@ -1,5 +1,11 @@
 import type { TraceabilityStageKey } from "../types/traceability.type";
+import type { TraceabilityBranchGroup } from "./traceability.groups";
 import type { StageNodeGroup } from "./traceability.layout.barycenter";
+import {
+  buildNestedGroupOwnerMap,
+  GROUP_PAD_BOTTOM,
+  GROUP_PAD_TOP,
+} from "./traceability.layout.groups";
 import { CARD_WIDTH } from "./traceability.layout.placement";
 
 export const HORIZONTAL_METRICS = {
@@ -33,6 +39,7 @@ export function alignHorizontal(
   dimensions: Map<TraceabilityStageKey, { width: number; height: number }>,
   nodeHeights?: Map<string, number>,
   nodeWidths?: Map<string, number>,
+  visibleGroups?: TraceabilityBranchGroup[],
 ) {
   const {
     columnWidth,
@@ -43,10 +50,21 @@ export function alignHorizontal(
     minColumnHeight,
     bottomPadding,
   } = HORIZONTAL_METRICS;
+  const nestedOwners = buildNestedGroupOwnerMap(visibleGroups ?? []);
   const widthOf = (nodeId: string) => nodeWidths?.get(nodeId) ?? CARD_WIDTH;
-  const stepAfter = (nodeId: string) => {
+  const stepAfter = (nodeId: string, nextNodeId?: string) => {
     const h = nodeHeights?.get(nodeId);
-    return h !== undefined ? Math.max(rowGap, h + nodeGapY) : rowGap;
+    const base = h !== undefined ? Math.max(rowGap, h + nodeGapY) : rowGap;
+    if (!nextNodeId) return base;
+    const prevOwner = nestedOwners.get(nodeId);
+    const nextOwner = nestedOwners.get(nextNodeId);
+    if (prevOwner !== nextOwner && (prevOwner || nextOwner)) {
+      return Math.max(
+        base,
+        (h ?? defaultNodeHeight) + GROUP_PAD_TOP + GROUP_PAD_BOTTOM + 24,
+      );
+    }
+    return base;
   };
   const heightOf = (nodeId: string) =>
     nodeHeights?.get(nodeId) ?? defaultNodeHeight;
@@ -90,7 +108,7 @@ export function alignHorizontal(
 
     const ys = [...targetYs];
     for (let i = 0; i < ys.length - 1; i++) {
-      const minStep = stepAfter(docs[i].id);
+      const minStep = stepAfter(docs[i].id, docs[i + 1].id);
       if (ys[i + 1] < ys[i] + minStep) {
         ys[i + 1] = ys[i] + minStep;
       }
@@ -137,7 +155,12 @@ export function alignHorizontal(
         const midY = (curPos.y + nextPos.y) / 2;
         positions.set(parentId, { x: curPos.x, y: midY });
         positions.set(nextId, { x: nextPos.x, y: midY });
-      } else if (children && children.length > 1) {
+      } else if (
+        children &&
+        (children.length > 1 ||
+          (children.length === 1 &&
+            (upstream.get(parentId)?.length ?? 0) === 0))
+      ) {
         const curPos = positions.get(parentId)!;
         const avgY =
           children.reduce((acc, c) => acc + positions.get(c)!.y, 0) /

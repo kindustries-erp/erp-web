@@ -27,6 +27,8 @@ import { useGarageCaseOpenParam } from "../hooks/useGarageCaseOpenParam";
 import { useGarageCaseOpenRecord } from "../hooks/useGarageCaseOpenRecord";
 import type { CaseListParams } from "../domain/caseQuery.type";
 import { buildGarageCasesTabs } from "./GarageCasesPage.tabs";
+import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
+import { casesDashboardKeys } from "../api/queries/casesDashboardKeys";
 import { useGarageCasesTabStats } from "./useGarageCasesTabStats";
 import { useGarageCasesHeader } from "./useGarageCasesHeader";
 import { useGarageCasesListTab } from "./useGarageCasesListTab";
@@ -82,6 +84,7 @@ function GarageCasesContent({
     action: V2ErpAction.READ,
   });
   const stats = useGarageCasesTabStats();
+  const refreshStats = useV2InvalidateQueries(casesDashboardKeys.stats());
   const tabs = buildGarageCasesTabs({
     t,
     stats,
@@ -132,6 +135,7 @@ function GarageCasesContent({
         </>
       }
       tabs={tabs}
+      onRefresh={refreshStats}
       tabVariant={V2ModulePageTabVariant.STATUS_CHIP}
       tabBarClassName="pb-0"
     />

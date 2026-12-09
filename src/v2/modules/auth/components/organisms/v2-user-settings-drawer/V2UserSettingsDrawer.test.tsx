@@ -65,7 +65,7 @@ describe("V2UserSettingsDrawer", () => {
     expect(useV2LocaleStore.getState().locale).toBe("en");
 
     fireEvent.click(screen.getByTestId("settings-tab-bar-switch"));
-    expect(useV2UiSettingsStore.getState().showTabBar).toBe(true);
+    expect(useV2UiSettingsStore.getState().showTabBar).toBe(false);
   });
 
   it("updates theme, font size and primary/secondary colors inside Hiển thị tab", () => {
@@ -141,7 +141,7 @@ describe("V2UserSettingsDrawer", () => {
     useV2UiSettingsStore.getState().setFontSize(V2FontSizePreset.XL);
     useV2UiSettingsStore.getState().setLoadingVariant(V2LoadingVariant.GRID);
     useV2UiSettingsStore.getState().setTopProgressBarEnabled(false);
-    useV2UiSettingsStore.getState().setShowTabBar(true);
+    useV2UiSettingsStore.getState().setShowTabBar(false);
 
     render(<V2UserSettingsDrawer open onClose={vi.fn()} />);
     fireEvent.click(
@@ -153,6 +153,6 @@ describe("V2UserSettingsDrawer", () => {
       V2LoadingVariant.SUPERCAR_ROAD,
     );
     expect(useV2UiSettingsStore.getState().topProgressBarEnabled).toBe(true);
-    expect(useV2UiSettingsStore.getState().showTabBar).toBe(false);
+    expect(useV2UiSettingsStore.getState().showTabBar).toBe(true);
   });
 });

@@ -31,6 +31,19 @@ export interface UseV2DrawerStackOptions {
 type StackListener = () => void;
 const listeners = new Set<StackListener>();
 let activeStack: string[] = [];
+let pendingFromCanvasUntil = 0;
+
+/** Đánh dấu drawer kế tiếp chuẩn bị mở được kích hoạt từ sơ đồ Canvas (tự hết hạn sau 1 giây) */
+export function markNextDrawerFromCanvas(): void {
+  pendingFromCanvasUntil = Date.now() + 1000;
+}
+
+/** Đọc và tiêu thụ cờ mở từ Canvas cho một lượt mở drawer */
+export function consumeNextDrawerFromCanvas(): boolean {
+  const active = pendingFromCanvasUntil > Date.now();
+  pendingFromCanvasUntil = 0;
+  return active;
+}
 
 export function registerDrawer(id: string): void {
   if (!activeStack.includes(id)) {
@@ -66,6 +79,7 @@ export function subscribeDrawerStack(listener: StackListener): () => void {
  */
 export function resetDrawerStack(): void {
   activeStack = [];
+  pendingFromCanvasUntil = 0;
   notify();
 }
 

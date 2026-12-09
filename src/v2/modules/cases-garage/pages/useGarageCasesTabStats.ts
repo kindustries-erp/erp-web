@@ -1,15 +1,12 @@
 import * as React from "react";
-import { useCasesDashboardOverviewQuery } from "../api/queries/useCasesDashboardOverviewQuery";
+import { useCasesDashboardStatsQuery } from "../api/queries/useCasesDashboardStatsQuery";
 import {
   buildGarageCasesTabStats,
   type GarageCasesTabStats,
 } from "./GarageCasesPage.stats";
 
-/** Số liệu chip tab (KPI tháng hiện tại), dùng chung cache với tab Tổng quan. */
+/** Số liệu chip tab (tháng hiện tại, `GET stats`). */
 export function useGarageCasesTabStats(): GarageCasesTabStats | undefined {
-  const { data } = useCasesDashboardOverviewQuery();
-  return React.useMemo(
-    () => buildGarageCasesTabStats(data?.period.month),
-    [data],
-  );
+  const { data } = useCasesDashboardStatsQuery();
+  return React.useMemo(() => buildGarageCasesTabStats(data), [data]);
 }

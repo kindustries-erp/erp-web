@@ -120,4 +120,36 @@ describe("V2ContextMenu Molecule", () => {
     expect(menu.style.bottom).toBeTruthy();
     expect(menu.style.top).toBeFalsy();
   });
+  it("hiển thị phím tắt canh phải và gắn aria-keyshortcuts", () => {
+    render(
+      <V2ContextMenu
+        position={{ x: 20, y: 20 }}
+        onClose={vi.fn()}
+        groups={[
+          {
+            id: "clip",
+            items: [
+              {
+                id: "copy",
+                label: "Sao chép",
+                shortcut: "Ctrl+C",
+                onClick: vi.fn(),
+              },
+              { id: "clear", label: "Xóa nội dung", onClick: vi.fn() },
+            ],
+          },
+        ]}
+      />,
+    );
+    const copy = screen.getByRole("menuitem", { name: /Sao chép/ });
+    expect(copy).toHaveAttribute("aria-keyshortcuts", "Ctrl+C");
+    expect(copy.querySelector("[data-context-shortcut]")?.textContent).toBe(
+      "Ctrl+C",
+    );
+    expect(
+      screen
+        .getByRole("menuitem", { name: "Xóa nội dung" })
+        .querySelector("[data-context-shortcut]"),
+    ).toBeNull();
+  });
 });

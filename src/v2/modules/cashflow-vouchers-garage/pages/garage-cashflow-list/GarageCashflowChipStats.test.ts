@@ -41,10 +41,27 @@ describe("buildGarageCashflowChipStats", () => {
     expect(vouchers?.metrics?.[1]?.tooltip).toBe("Dự chi (gồm chờ duyệt)");
   });
 
+  it("mọi nhóm tooltip bắt đầu bằng một tiêu đề (dòng không có value)", () => {
+    const stats = buildGarageCashflowChipStats(dashboard, t);
+    for (const key of [
+      GarageCashflowTab.OVERVIEW,
+      GarageCashflowTab.VOUCHERS,
+    ]) {
+      const rows = stats[key]?.tooltipRows ?? [];
+      expect(rows[0]?.value).toBeUndefined();
+      expect(rows[0]?.label).toBe("Trong kỳ");
+      expect(
+        rows.find((row) => row.label === "Dự kiến")?.value,
+      ).toBeUndefined();
+    }
+  });
+
   it("tooltip có icon và thanh so sánh theo số lớn nhất", () => {
-    const rows =
+    // Bỏ dòng tiêu đề nhóm (không có value); còn lại: Đã thu, Đã chi, Dự thu, Dự chi
+    const rows = (
       buildGarageCashflowChipStats(dashboard, t)[GarageCashflowTab.VOUCHERS]
-        ?.tooltipRows ?? [];
+        ?.tooltipRows ?? []
+    ).filter((row) => row.value !== undefined);
     expect(rows.every((row) => row.icon)).toBe(true);
     expect(rows[1]?.share).toBe(100);
     expect(rows[0]?.share).toBeCloseTo((739_370_000 / 819_440_000) * 100);
@@ -60,10 +77,11 @@ describe("buildGarageCashflowChipStats", () => {
           receiptPaid: 2_000_000_000,
         },
       })[GarageCashflowTab.VOUCHERS]?.tooltipRows ?? [];
-    expect(rows[4]?.label).toBe("Tuần này (07/12 – 13/12)");
-    expect(rows[5]?.value).toBe("3");
-    expect(rows[6]?.share).toBe(100);
-    expect(rows[1]?.share).toBe(100);
+    // Nhóm: 0 Trong kỳ, 1–2 đã thu/chi, 3 Dự kiến, 4–5 dự thu/chi, 6 tiêu đề tuần, 7 số phiếu, 8–9 thu/chi tuần
+    expect(rows[6]?.label).toBe("Tuần này (07/12 – 13/12)");
+    expect(rows[7]?.value).toBe("3");
+    expect(rows[8]?.share).toBe(100);
+    expect(rows[2]?.share).toBe(100);
     // Mọi dòng có màu phải dùng tên tone, không phải component icon
     for (const row of rows) {
       if (row.tone) expect(typeof row.tone).toBe("string");

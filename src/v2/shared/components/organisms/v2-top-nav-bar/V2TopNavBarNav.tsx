@@ -79,7 +79,7 @@ export const V2TopNavBarNav: React.FC<V2TopNavBarNavProps> = ({
               }
             }}
             className={cn(
-              "px-3.5 whitespace-nowrap shrink-0 gap-1.5 transition-colors",
+              "h-7 px-2.5 whitespace-nowrap shrink-0 gap-1.5 transition-colors",
               isOpen || isSectionActive
                 ? V2_TOP_NAV_ITEM_ACTIVE_CLASS
                 : V2_TOP_NAV_ITEM_IDLE_CLASS,
@@ -88,7 +88,7 @@ export const V2TopNavBarNav: React.FC<V2TopNavBarNavProps> = ({
               !isDirect ? (
                 <V2Icon
                   icon={isOpen ? ChevronUp : ChevronDown}
-                  size={15}
+                  size={14}
                   className="opacity-75"
                 />
               ) : undefined
@@ -97,7 +97,7 @@ export const V2TopNavBarNav: React.FC<V2TopNavBarNavProps> = ({
             <V2Text
               as="span"
               variant="body"
-              className="text-sm text-inherit font-inherit"
+              className="text-[13px] text-inherit font-inherit"
             >
               {label}
             </V2Text>
@@ -114,7 +114,7 @@ export const V2TopNavBarNav: React.FC<V2TopNavBarNavProps> = ({
           aria-expanded={isMoreOpen}
           onClick={() => onSelectSection(isMoreOpen ? null : MORE_SECTION_ID)}
           className={cn(
-            "px-3.5 whitespace-nowrap shrink-0 gap-1.5 transition-colors",
+            "h-7 px-2.5 whitespace-nowrap shrink-0 gap-1.5 transition-colors",
             isMoreOpen
               ? V2_TOP_NAV_ITEM_ACTIVE_CLASS
               : V2_TOP_NAV_ITEM_IDLE_CLASS,
@@ -122,7 +122,7 @@ export const V2TopNavBarNav: React.FC<V2TopNavBarNavProps> = ({
           rightIcon={
             <V2Icon
               icon={isMoreOpen ? ChevronUp : ChevronDown}
-              size={15}
+              size={14}
               className="opacity-75"
             />
           }
@@ -130,7 +130,7 @@ export const V2TopNavBarNav: React.FC<V2TopNavBarNavProps> = ({
           <V2Text
             as="span"
             variant="body"
-            className="text-sm text-inherit font-inherit"
+            className="text-[13px] text-inherit font-inherit"
           >
             {t("v2.topNav.more", "Thêm")}
           </V2Text>

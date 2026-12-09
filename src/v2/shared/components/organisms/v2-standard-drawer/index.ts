@@ -4,3 +4,4 @@ export * from "./mobile/V2StandardDrawer.mobile";
 export * from "./V2StandardDrawer.type";
 export * from "./hooks/V2StandardDrawer.hook";
 export * from "./utils/v2DrawerStack";
+export * from "./utils/v2DrawerLayerContext";

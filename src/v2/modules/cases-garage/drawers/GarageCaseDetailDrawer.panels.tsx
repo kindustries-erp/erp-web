@@ -9,7 +9,6 @@ import {
   type GarageCaseEntryRevertTarget,
   type GarageCaseDocumentRef,
   type GarageCaseDrawerPanels,
-  type GarageInvoicePickerProps,
   type GarageCasePerformanceProps,
 } from "@/v2/core/cases-garage";
 import { DrawerSection } from "@/v2/shared/components";
@@ -19,19 +18,16 @@ import {
   type GarageCaseOpenIntent,
 } from "../components/garage-case-customer-panel";
 import { GarageCaseFinancialsPanel } from "../components/garage-case-financials-panel";
-import { GarageCaseLinkedDocsPanel } from "../components/garage-case-linked-docs-panel";
 
 interface PanelsInput {
   caseId: string;
   record?: GarageCaseDetail;
-  editing?: boolean;
   performance: GarageCasePerformanceProps;
   history?: DrawerAuditItem[];
   historyFailed: boolean;
   onOpenDocument: (document: GarageCaseDocumentRef) => void;
   onSelectCase: (caseId: string, intent: GarageCaseOpenIntent) => void;
   QuoteLetterhead?: React.ComponentType;
-  InvoicePicker?: React.ComponentType<GarageInvoicePickerProps>;
   /** Bản nháp nhập liệu khi đang sửa. */
   entryForm?: GarageCaseEntryForm;
   onRevert?: (target: GarageCaseEntryRevertTarget) => void;
@@ -43,14 +39,12 @@ interface PanelsInput {
 export function buildGarageCaseDrawerPanels({
   caseId,
   record,
-  editing,
   performance,
   history,
   historyFailed,
   onOpenDocument,
   onSelectCase,
   QuoteLetterhead,
-  InvoicePicker,
   entryForm,
   onRevert,
   quoteTitle,
@@ -78,14 +72,6 @@ export function buildGarageCaseDrawerPanels({
         caseId={caseId}
         record={record}
         onOpenDocument={onOpenDocument}
-      />
-    ),
-    linkedDocs: (
-      <GarageCaseLinkedDocsPanel
-        caseId={caseId}
-        editing={editing}
-        onOpenDocument={onOpenDocument}
-        InvoicePicker={InvoicePicker}
       />
     ),
     customer: record ? (

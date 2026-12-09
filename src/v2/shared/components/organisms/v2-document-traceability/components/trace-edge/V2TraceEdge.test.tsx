@@ -73,4 +73,20 @@ describe("V2TraceEdge", () => {
     renderEdge(undefined);
     expect(screen.queryByText("Liên kết")).toBeNull();
   });
+
+  it("shifts label when avoidLabelRects overlaps the default midpoint", () => {
+    renderEdge("Chi trực tiếp: 500.000 đ", {
+      sourceX: 300,
+      sourceY: 100,
+      targetX: 900,
+      targetY: 100,
+      data: {
+        avoidLabelRects: [
+          { id: "lbl-other", x: 526, y: 78, width: 148, height: 44 },
+        ],
+      },
+    });
+    const container = screen.getByTestId("v2-trace-edge-label");
+    expect(container.style.transform).not.toContain("translate(600px, 100px)");
+  });
 });

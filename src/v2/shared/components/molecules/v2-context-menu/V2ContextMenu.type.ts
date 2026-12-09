@@ -19,6 +19,8 @@ export interface V2ContextMenuItem {
   disabled?: boolean;
   disabledReason?: string;
   tone?: V2ContextMenuItemTone;
+  /** Phím tắt hiển thị canh phải, vd `Ctrl+C` (chỉ để nhìn, không tự gắn phím). */
+  shortcut?: string;
   onClick: () => void;
 }
 

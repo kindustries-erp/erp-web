@@ -14,10 +14,15 @@ import {
   User,
   Wrench,
 } from "lucide-react";
-import { AppTooltip } from "@/v2/shared/components/atoms/v2-tooltip";
+import {
+  AppTooltip,
+  type V2TooltipProps,
+} from "@/v2/shared/components/atoms/v2-tooltip";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { cn } from "@/v2/shared/utils/cn";
+import type { NodeProps } from "@xyflow/react";
 import type { TraceabilityNodeType } from "../../types/traceability.type";
+import type { TraceDocFlowNode } from "../../types/traceability.flow.type";
 
 /** Trả về icon phân hệ tương ứng cho từng loại chứng từ */
 export function getDocTypeIcon(
@@ -68,14 +73,17 @@ export function getPartnerIcon(
 /** Tooltip chuẩn ứng dụng nổi trên cả Drawer và chế độ Toàn màn hình */
 export function V2TraceTooltip({
   content,
+  side = "top",
   children,
 }: {
   content?: React.ReactNode;
+  side?: V2TooltipProps["side"];
   children: React.ReactNode;
 }) {
   return (
     <AppTooltip
       content={content}
+      side={side}
       delayDuration={250}
       className="z-[800] max-w-[320px] whitespace-normal break-words"
       triggerOnFocus={false}
@@ -127,20 +135,24 @@ export function getTraceNodeCardClassName({
   dragging?: boolean;
   restricted?: boolean;
 }): string {
+  const restingShadow =
+    "shadow-[0_8px_22px_-8px_rgba(15,23,42,0.16),0_2px_6px_-1px_rgba(15,23,42,0.08)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_12px_28px_-6px_rgba(0,0,0,0.62),0_4px_10px_-2px_rgba(0,0,0,0.42)]";
   const hoverCls =
-    "hover:-translate-y-1 hover:shadow-[0_14px_30px_-8px_rgba(0,0,0,0.18),0_6px_14px_-4px_rgba(0,0,0,0.10)]";
+    "hover:-translate-y-1 hover:shadow-[0_18px_36px_-10px_rgba(15,23,42,0.22),0_8px_16px_-6px_rgba(15,23,42,0.12)] dark:hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_20px_40px_-8px_rgba(0,0,0,0.75),0_8px_18px_-4px_rgba(0,0,0,0.5)]";
   const stateCls = selected
-    ? "-translate-y-0.5 border-[color-mix(in_srgb,var(--primary)_35%,var(--border))] bg-[color-mix(in_srgb,var(--primary)_6%,var(--surface))] shadow-[0_18px_38px_-10px_color-mix(in_srgb,var(--primary)_38%,transparent),0_8px_18px_-6px_rgba(0,0,0,0.16)]"
+    ? "-translate-y-0.5 border-[color-mix(in_srgb,var(--primary)_50%,var(--border))] bg-[color-mix(in_srgb,var(--primary)_6%,var(--surface))] dark:bg-[color-mix(in_srgb,var(--primary)_12%,color-mix(in_srgb,var(--surface)_90%,var(--foreground)_10%))] shadow-[0_20px_42px_-10px_color-mix(in_srgb,var(--primary)_38%,transparent),0_10px_20px_-6px_rgba(0,0,0,0.22)]"
     : isCurrent
       ? cn(
-          "border-border bg-[color-mix(in_srgb,var(--primary)_3%,var(--surface))] shadow-[var(--item-shadow),0_4px_12px_-3px_rgba(0,0,0,0.08)]",
+          "border-[color-mix(in_srgb,var(--primary)_40%,var(--border))] bg-[color-mix(in_srgb,var(--primary)_4%,var(--surface))] dark:bg-[color-mix(in_srgb,var(--primary)_9%,color-mix(in_srgb,var(--surface)_90%,var(--foreground)_10%))]",
+          restingShadow,
           hoverCls,
-          "hover:bg-[color-mix(in_srgb,var(--primary)_6%,var(--surface))]",
+          "hover:bg-[color-mix(in_srgb,var(--primary)_7%,var(--surface))]",
         )
       : cn(
-          "border-border shadow-[var(--item-shadow),0_4px_12px_-3px_rgba(0,0,0,0.08)]",
+          "border-[color-mix(in_srgb,var(--foreground)_13%,var(--border))] dark:border-[color-mix(in_srgb,var(--foreground)_16%,var(--border))] dark:bg-[color-mix(in_srgb,var(--surface)_90%,var(--foreground)_10%)]",
+          restingShadow,
           hoverCls,
-          "hover:bg-[color-mix(in_srgb,var(--surface)_96%,var(--foreground)_4%)]",
+          "hover:bg-[color-mix(in_srgb,var(--surface)_97%,var(--foreground)_3%)]",
         );
 
   const motionCls = dragging
@@ -152,5 +164,26 @@ export function getTraceNodeCardClassName({
     stateCls,
     motionCls,
     restricted && "border-dashed bg-muted opacity-85",
+  );
+}
+
+/** Bộ so sánh memo cho thẻ chứng từ để tránh render lại không cần thiết khi pan/zoom */
+export function areTraceNodePropsEqual(
+  prev: NodeProps<TraceDocFlowNode>,
+  next: NodeProps<TraceDocFlowNode>,
+): boolean {
+  return (
+    prev.selected === next.selected &&
+    prev.dragging === next.dragging &&
+    prev.data.node === next.data.node &&
+    prev.data.allowEdit === next.data.allowEdit &&
+    prev.data.isExpanded === next.data.isExpanded &&
+    prev.data.handleRole === next.data.handleRole &&
+    prev.data.direction === next.data.direction &&
+    prev.data.collapsedChildrenCount === next.data.collapsedChildrenCount &&
+    prev.data.collapsedGroupId === next.data.collapsedGroupId &&
+    prev.data.branchGroupId === next.data.branchGroupId &&
+    prev.data.branchLinksCount === next.data.branchLinksCount &&
+    prev.data.isBranchCollapsed === next.data.isBranchCollapsed
   );
 }

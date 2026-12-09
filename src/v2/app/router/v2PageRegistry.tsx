@@ -10,6 +10,7 @@ import { BusinessPartnersCustomersPage } from "@/v2/modules/business-partners-cu
 import { BusinessPartnersSuppliersPage } from "@/v2/modules/business-partners-suppliers"; // v2-module:business-partners-suppliers:imports
 import { RolesPage } from "@/v2/modules/rbac-roles"; // v2-module:rbac-roles:imports
 import { LoansListPage } from "@/v2/modules/loans-tool";
+import { SpreadsheetWorkspacePage } from "@/v2/modules/spreadsheet-personal";
 import { UsersManagementPage } from "@/v2/modules/users-management"; // v2-module:users-management:imports
 import { EmployeesManagementPage } from "@/v2/modules/employees-management"; // v2-module:employees-management:imports
 import { AuditLogsGuarded } from "@/v2/modules/audit-logs"; // v2-module:audit-logs:imports
@@ -49,6 +50,7 @@ export const V2_PAGE_REGISTRY: Record<string, () => ReactNode> = {
   // v2-module:file-attachments-management:pages
   // plop:v2-pages
   loans: () => <LoansListPage />,
+  "spreadsheet-personal": () => <SpreadsheetWorkspacePage />,
   [V2AdminRouteId.DASHBOARD]: () => <V2AdminDashboardPage />,
   [V2AdminRouteId.USERS]: () => <UsersManagementPage />,
   invoices: () => <InvoiceShapePage />,

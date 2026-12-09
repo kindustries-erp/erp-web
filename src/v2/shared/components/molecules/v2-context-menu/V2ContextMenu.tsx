@@ -1,12 +1,9 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/v2/shared/utils/cn";
-import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Divider } from "@/v2/shared/components/atoms/v2-divider";
-import { V2Icon } from "@/v2/shared/components/atoms/v2-icon";
-import { V2Text } from "@/v2/shared/components/atoms/v2-text";
+import { V2ContextMenuItemButton } from "./V2ContextMenuItemButton";
 import {
-  V2ContextMenuItemTone,
   V2ContextMenuPlacement,
   type V2ContextMenuProps,
 } from "./V2ContextMenu.type";
@@ -134,43 +131,11 @@ export const V2ContextMenu: React.FC<V2ContextMenuProps> = ({
           )}
           <div className="flex flex-col gap-0.5">
             {group.items.map((item) => (
-              <V2Button
+              <V2ContextMenuItemButton
                 key={item.id}
-                type="button"
-                role="menuitem"
-                variant="ghost"
-                size="xs"
-                disabled={item.disabled}
-                title={item.disabled ? item.disabledReason : undefined}
-                onClick={() => {
-                  if (item.disabled) return;
-                  item.onClick();
-                  onClose();
-                }}
-                className={cn(
-                  "w-full h-auto justify-start gap-2 px-2.5 py-1.5 rounded-lg text-left font-normal",
-                  "text-foreground hover:bg-[var(--popup-bg-hover,hsl(var(--accent)))] hover:text-foreground",
-                  item.tone === V2ContextMenuItemTone.DESTRUCTIVE &&
-                    "text-destructive hover:text-destructive",
-                  "disabled:opacity-40 disabled:cursor-not-allowed",
-                )}
-              >
-                {item.icon && (
-                  <V2Icon
-                    icon={item.icon}
-                    size={14}
-                    className="flex-shrink-0 opacity-75"
-                    aria-hidden="true"
-                  />
-                )}
-                <V2Text
-                  as="span"
-                  variant="body-sm"
-                  className="text-xs text-inherit leading-snug whitespace-nowrap"
-                >
-                  {item.label}
-                </V2Text>
-              </V2Button>
+                item={item}
+                onClose={onClose}
+              />
             ))}
           </div>
         </React.Fragment>

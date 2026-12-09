@@ -292,3 +292,21 @@ describe("garage-cashflow và garage-debts URL tab parsing", () => {
     expect(pathToPage("/garage-debts", "?tab=cashflow")?.tab).toBe("overview");
   });
 });
+
+describe("URL bảng tính cá nhân (spreadsheet-personal)", () => {
+  it("pageToPath sinh /spreadsheet-personal", () => {
+    expect(pageToPath("spreadsheet-personal")).toBe("/spreadsheet-personal");
+  });
+
+  it("slug mới và slug cũ đều về PageKey spreadsheet-personal", () => {
+    expect(pathToPage("/spreadsheet-personal", "")?.page).toBe(
+      "spreadsheet-personal",
+    );
+    expect(pathToPage("/personal-spreadsheets", "?id=wb-1")?.page).toBe(
+      "spreadsheet-personal",
+    );
+    expect(pathToPage("/tools/spreadsheets", "")?.page).toBe(
+      "spreadsheet-personal",
+    );
+  });
+});
