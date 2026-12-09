@@ -45,7 +45,10 @@ describe("useV2ShellNavSections", () => {
     const { result } = renderHook(() => useV2ShellNavSections());
     expect(result.current.map((s) => s.id)).toEqual(["sec-personal"]);
     expect(result.current[0].label).toBe("CÁ NHÂN");
-    expect(result.current[0].items.map((i) => i.id)).toEqual(["loans"]);
+    expect(result.current[0].items.map((i) => i.id)).toEqual([
+      "loans",
+      "spreadsheet-personal",
+    ]);
   });
 
   it("hides sec-personal completely when impersonating another user", () => {

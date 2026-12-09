@@ -32,6 +32,7 @@ import {
   Receipt,
   ReceiptText,
   ClipboardList,
+  FileSpreadsheet,
   Sliders,
   Calculator,
   Contact,
@@ -678,6 +679,12 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
             label: t("nav.items.loans", "Khoản vay & Dòng tiền"),
             icon: Calculator,
             href: "/loans-tool",
+          },
+          {
+            id: "spreadsheet-personal",
+            label: t("nav.items.spreadsheetPersonal", "Bảng tính cá nhân"),
+            icon: FileSpreadsheet,
+            href: "/spreadsheet-personal",
           },
         ],
       });

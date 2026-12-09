@@ -29,6 +29,7 @@ import {
   PackageCheck,
   ClipboardList,
   Calculator,
+  FileSpreadsheet,
 } from "lucide-react";
 
 export interface NavSearchItem {
@@ -608,6 +609,20 @@ export function useNavItems(): NavSearchItem[] {
           "personal",
         ],
         icon: <Calculator className="w-4 h-4" />,
+      });
+      items.push({
+        key: "spreadsheet-personal",
+        label: t("nav.items.spreadsheetPersonal", "Bảng tính cá nhân"),
+        section: personalSection,
+        keywords: [
+          "bang tinh",
+          "excel",
+          "spreadsheet",
+          "cong thuc",
+          "ca nhan",
+          "personal",
+        ],
+        icon: <FileSpreadsheet className="w-4 h-4" />,
       });
     }
 

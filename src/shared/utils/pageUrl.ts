@@ -14,6 +14,7 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "dashboard",
   "opex",
   "loans",
+  "spreadsheet-personal",
   "cashflow",
   "purchasing",
   "erp-inventory-stock",
@@ -93,6 +94,8 @@ export const ALL_PAGE_KEYS: PageKey[] = [
 const GARAGE_CASES_V2_TABS = ["overview", "receptions", "cases", "workshop"];
 
 const LEGACY_SLUGS: Record<string, PageKey> = {
+  // URL cũ của bảng tính cá nhân (đổi tên module theo chuẩn `<gốc>-<biến thể>`)
+  "personal-spreadsheets": "spreadsheet-personal",
   // Alias tiện ích cho các module V2
   "erp-customers-v2": "customers-v2",
   "erp-suppliers-v2": "suppliers-v2",
@@ -344,6 +347,8 @@ export function pathToPage(
     slug === "public/loans"
   ) {
     page = "loans";
+  } else if (slug === "tools/spreadsheets") {
+    page = "spreadsheet-personal";
   } else if (
     slug === "permission" ||
     slug === "permissions" ||

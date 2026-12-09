@@ -80,3 +80,42 @@ export const TopbarTabMenu: Story = {
     ],
   },
 };
+
+/** Mục có phím tắt (`shortcut`) canh phải, kiểu menu chuột phải của bảng tính. */
+export const WithShortcuts: Story = {
+  args: {
+    position: { x: 160, y: 120 },
+    onClose: () => {},
+    groups: [
+      {
+        id: "clipboard",
+        items: [
+          { id: "cut", label: "Cắt", shortcut: "Ctrl+X", onClick: () => {} },
+          {
+            id: "copy",
+            label: "Sao chép",
+            shortcut: "Ctrl+C",
+            onClick: () => {},
+          },
+          {
+            id: "paste-values",
+            label: "Dán giá trị",
+            shortcut: "Ctrl+Shift+V",
+            onClick: () => {},
+          },
+        ],
+      },
+      {
+        id: "clear",
+        items: [
+          {
+            id: "clear",
+            label: "Xóa nội dung",
+            shortcut: "Del",
+            onClick: () => {},
+          },
+        ],
+      },
+    ],
+  },
+};

@@ -34,6 +34,7 @@ export const v2En: V2Dictionary = {
         erpInvoices: "Invoices",
         cashflow: "Cash Flow",
         loans: "Loans & Cashflow",
+        spreadsheetPersonal: "Personal Spreadsheets",
         catalog: "General Settings",
         allModules: "All",
         catalogTitle: "All Modules",

@@ -57,6 +57,11 @@ const LoansListPage = lazy(() =>
     default: m.LoansListPage,
   })),
 );
+const SpreadsheetPersonalPage = lazy(() =>
+  import("@/v2/modules/spreadsheet-personal").then((m) => ({
+    default: m.SpreadsheetWorkspacePage,
+  })),
+);
 
 const BusinessPartnersCustomersV2Page = lazy(() =>
   import("@/v2/modules/business-partners-customers").then((m) => ({
@@ -159,6 +164,8 @@ const V2_REDIRECT_MAP: Record<string, string> = {
   "/v2/garage-stock-balances": "/garage-stock-balances",
   "/v2/garage-procurement": "/garage-procurement",
   "/v2/loans": "/loans-tool",
+  "/v2/spreadsheet-personal": "/spreadsheet-personal",
+  "/v2/personal-spreadsheets": "/spreadsheet-personal",
   "/v2/permission": "/permission",
   "/v2/erp-permissions-core": "/permission",
 };
@@ -410,6 +417,7 @@ const InvoiceDebtsPage = lazy(() =>
 const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   opex: OpexPage,
   loans: LoansListPage,
+  "spreadsheet-personal": SpreadsheetPersonalPage,
   "inventory-dashboard": InventoryDashboard,
   cashflow: () => <BankStatementPage initialTab="dashboard" />,
   purchasing: MuaHang,
