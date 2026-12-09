@@ -67,7 +67,7 @@ export const TabBarPillViewDesktop: React.FC<TabBarPillViewProps> = ({
           t("v2.tabBar.headerAriaLabel", "Drawer Top Navigation Tabs")
         }
         className={cn(
-          "flex items-center justify-between px-3 sm:px-4 md:px-[18px] py-1.5",
+          "flex items-center justify-between px-3 sm:px-4 md:px-[18px] min-h-[44px] py-1.5",
           "border-b border-border/70 dark:border-white/[0.06] shrink-0 w-full gap-2",
           GLASS_BAR_CLASS,
           className,
@@ -75,7 +75,7 @@ export const TabBarPillViewDesktop: React.FC<TabBarPillViewProps> = ({
       >
         <div
           ref={headerContainerRef}
-          className="relative flex items-center gap-1.5 overflow-x-auto touch-pan-x scrollbar-none flex-1 min-w-0 py-0.5"
+          className="relative flex items-center gap-1.5 overflow-x-auto touch-pan-x scrollbar-none flex-1 min-w-0"
         >
           <div
             ref={headerIndicatorRef}

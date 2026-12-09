@@ -352,7 +352,7 @@ export function StandardFormDrawer({
         <button
           type="button"
           onClick={onToggleEdit}
-          className="px-3 py-[5px] rounded-lg text-xs font-medium border transition-colors border-primary text-primary bg-transparent hover:bg-primary hover:text-primary-fg"
+          className="h-7 px-2.5 py-1 rounded-md text-xs font-medium inline-flex items-center border transition-colors border-primary text-primary bg-transparent hover:bg-primary hover:text-primary-fg"
         >
           {t("Chỉnh sửa")}
         </button>
@@ -372,7 +372,7 @@ export function StandardFormDrawer({
               variant="ghost"
               size="icon-sm"
               onClick={handleToggleFullscreen}
-              className="text-[color:var(--faint)] hover:text-foreground h-7 w-7 p-0 hidden lg:inline-flex items-center justify-center"
+              className="text-[color:var(--faint)] hover:text-foreground h-6 w-6 p-0 hidden lg:inline-flex items-center justify-center"
               title={
                 isFullscreen
                   ? t("Thu nhỏ (Esc)", "Exit Fullscreen (Esc)")
@@ -392,7 +392,7 @@ export function StandardFormDrawer({
               variant="ghost"
               size="icon-sm"
               onClick={() => setRightPanelCollapsed((s) => !s)}
-              className="text-[color:var(--faint)] hover:text-foreground h-7 w-7 p-0 flex items-center justify-center"
+              className="text-[color:var(--faint)] hover:text-foreground h-6 w-6 p-0 flex items-center justify-center"
               title={
                 rightPanelCollapsed
                   ? t("Mở rộng cột phải")
@@ -400,9 +400,9 @@ export function StandardFormDrawer({
               }
             >
               {rightPanelCollapsed ? (
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-3.5 h-3.5" />
               ) : (
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-3.5 h-3.5" />
               )}
             </Button>
           )}

@@ -1,5 +1,10 @@
 import * as React from "react";
-import { V2StandardDrawer } from "@/v2/shared/components/organisms/v2-standard-drawer";
+import {
+  V2DrawerLayout,
+  V2DrawerMode,
+  V2DrawerSize,
+  V2StandardDrawer,
+} from "@/v2/shared/components/organisms/v2-standard-drawer";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { GarageCaseStatusBadge } from "../garage-case-status-badge";
@@ -65,7 +70,7 @@ export function GarageCaseDrawer(props: GarageCaseDrawerProps) {
       id="garage-case-drawer"
       open={props.open}
       onClose={props.onClose}
-      mode={editing ? "edit" : "view"}
+      mode={editing ? V2DrawerMode.EDIT : V2DrawerMode.VIEW}
       onToggleEdit={editing ? undefined : edit?.onStart}
       confirmOnClose={editing && Boolean(edit?.dirty)}
       actions={buildGarageCaseDrawerActions(
@@ -73,11 +78,13 @@ export function GarageCaseDrawer(props: GarageCaseDrawerProps) {
         edit,
         isMobile,
         caseRecord ? props.sync : undefined,
+        props.onOpenLinkedDocs,
+        props.linkedDocsCount ?? props.badges?.documents,
       )}
       isRightPanelCollapsed={collapsed}
       onRightPanelCollapseChange={setCollapsed}
-      size="xl"
-      layout="2-columns"
+      size={V2DrawerSize.XL}
+      layout={V2DrawerLayout.TWO_COLUMNS}
       title={caseRecord ? `${title}: ${caseRecord.caseCode}` : title}
       titleExtra={<GarageCaseStatusBadge status={caseRecord?.statusName} />}
       error={props.error}

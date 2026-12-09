@@ -1,7 +1,10 @@
 import type { V2ErpResource } from "@/v2/shared/types";
 import type { ProcurementActionKey } from "../procurement.rules";
 import type { ProcurementApi } from "../procurement.types";
-import type { ProcurementReceiptHistoryRow } from "../procurement.drawer.type";
+import type {
+  ProcurementDrawerAttachments,
+  ProcurementReceiptHistoryRow,
+} from "../procurement.drawer.type";
 
 /** Cấu hình một màn danh sách procurement: module truyền vào, core xử lý phần còn lại. */
 export interface ProcurementListConfig<T extends { id: string }> {
@@ -34,6 +37,8 @@ export interface ProcurementListConfig<T extends { id: string }> {
   approvalConfigPath?: string;
   /** Cho phép nhân bản phiếu đã từ chối/hủy (cần `api.clone`) */
   cloneable?: boolean;
+  /** PR: tệp đính kèm; có thì modal duyệt hiện thêm dòng hàng và tệp */
+  attachments?: ProcurementDrawerAttachments;
   /**
    * PO: khi khóa duyệt của họ đang TẮT, gửi duyệt đi thẳng sang APPROVED nên ẩn
    * "Gửi duyệt" trong menu; drawer thay bằng nút Tạo mới / Cập nhật (lưu + ghi nhận).

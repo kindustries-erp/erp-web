@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { UseGarageCashflowExtension } from "@/v2/modules/cashflow-vouchers-garage";
 
@@ -6,9 +6,14 @@ const permission = vi.hoisted(() => ({ canRead: true }));
 vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
   useV2HasPermission: () => permission.canRead,
 }));
+const refreshStats = vi.hoisted(() => vi.fn());
+vi.mock("@/v2/shared/hooks/useV2InvalidateQueries", () => ({
+  useV2InvalidateQueries: () => refreshStats,
+}));
 vi.mock("@/v2/modules/debts-garage", () => ({
+  debtsStatsKey: ["debts", "stats"],
   GARAGE_DEBTS_SHARED_PARAMS: ["groupBy"],
-  useDebtsAnalyticsQuery: () => ({ data: undefined }),
+  useDebtsStatsQuery: () => ({ data: undefined }),
   useGarageDebtsTabs: ({ activeKey }: { activeKey: string }) => ({
     tabs: ["receivable", "payable"].map((key) => ({
       key,
@@ -37,6 +42,7 @@ vi.mock("@/v2/modules/cashflow-vouchers-garage", () => ({
         <span data-testid="styled">
           {ext.tabs.every((tab) => tab.tone && tab.icon) ? "yes" : "no"}
         </span>
+        <button type="button" data-testid="refresh" onClick={ext.onRefresh} />
         {ext.overview?.section}
         {ext.actions}
         {ext.overlays}
@@ -68,5 +74,12 @@ describe("GarageCashflowDebtsPage", () => {
     expect(screen.queryByTestId("debt-overview-section")).toBeNull();
     expect(screen.queryByTestId("debt-actions")).toBeNull();
     expect(screen.queryByTestId("debt-overlays")).toBeNull();
+  });
+
+  it("trả hàm làm mới số liệu công nợ cho nút Làm mới", () => {
+    permission.canRead = true;
+    render(<GarageCashflowDebtsPage />);
+    fireEvent.click(screen.getByTestId("refresh"));
+    expect(refreshStats).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,4 +1,7 @@
-import type { TraceabilityNode } from "../types/traceability.type";
+import {
+  TraceabilityLayoutDirection,
+  type TraceabilityNode,
+} from "../types/traceability.type";
 import {
   CARD_WIDTH,
   EXPANDED_CARD_WIDTH,
@@ -27,22 +30,48 @@ function collapsedHeightFor(node: TraceabilityNode): number {
   return NODE_COLLAPSED_HEIGHT;
 }
 
-/** Card mở rộng sang vùng chi tiết gắn bên phải (giữ vùng trái 300px) */
+const IDENTITY_T = (key: string) => key;
+
+function estimateBottomExpandedHeight(node: TraceabilityNode): number {
+  const sections = extractNodeBreakdownSections(node, IDENTITY_T);
+  if (sections.length === 0) return 0;
+  let height = 28 + 20 + Math.max(0, sections.length - 1) * 8 + 12;
+  for (const section of sections) {
+    const titleH = sections.length > 1 ? 20 : 0;
+    const dividerCount = section.rows.filter((r) => r.dividerBefore).length;
+    height += 18 + titleH + section.rows.length * 20 + dividerCount * 8;
+  }
+  return height;
+}
+
+/** Card mở rộng sang vùng chi tiết gắn bên phải (chỉ ở bố cục ngang; bố cục dọc mở rộng dọc xuống dưới) */
 export function isWideExpandedNode(
   node: TraceabilityNode,
   isExpanded: boolean,
+  direction: TraceabilityLayoutDirection = TraceabilityLayoutDirection.HORIZONTAL,
 ): boolean {
-  return Boolean(isExpanded && !node.restricted);
+  return Boolean(
+    isExpanded &&
+    !node.restricted &&
+    direction === TraceabilityLayoutDirection.HORIZONTAL,
+  );
 }
 
-/** Ước lượng kích thước thực của card (thu gọn: 300px; mở rộng: nạp thêm wing bên phải 600px/660px) */
+/** Ước lượng kích thước thực của card: bố cục dọc mở rộng dọc xuống dưới (300px), bố cục ngang mở rộng sang phải (640px/660px) */
 export function estimateTraceNodeDimensions(
   node: TraceabilityNode,
   isExpanded: boolean,
+  direction: TraceabilityLayoutDirection = TraceabilityLayoutDirection.HORIZONTAL,
 ): { width: number; height: number } {
   const baseHeight = collapsedHeightFor(node);
-  if (!isWideExpandedNode(node, isExpanded)) {
+  if (!isExpanded || node.restricted) {
     return { width: CARD_WIDTH, height: baseHeight };
+  }
+  if (direction === TraceabilityLayoutDirection.VERTICAL) {
+    return {
+      width: CARD_WIDTH,
+      height: baseHeight + estimateBottomExpandedHeight(node),
+    };
   }
   if (node.docType === "GARAGE_CASE") {
     return {

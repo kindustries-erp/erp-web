@@ -12,6 +12,7 @@ export const debtsGarageEn: typeof debtsGarageVi = {
     payable: "Payable",
     stats: {
       aging: "Debt aging",
+      summary: "Debt summary",
       agingReceivable: "Receivable over 30 days",
       agingPayable: "Payable over 30 days",
       totalReceivable: "Total receivable",

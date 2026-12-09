@@ -34,8 +34,23 @@ export const WithCollapsedBranch: Story = {
     nodeId: "inv-1",
     status: "Đã phát hành",
     isExpanded: true,
-    collapsedChildrenCount: 2,
-    collapsedGroupId: "branch-group-inv-1",
+    branchGroupId: "branch-group-inv-1",
+    branchLinksCount: 2,
+    isBranchCollapsed: true,
+    onToggleExpand: () => undefined,
+    onExpandGroup: () => undefined,
+    t: (k) => k,
+  },
+};
+
+export const WithExpandedBranch: Story = {
+  args: {
+    nodeId: "inv-1",
+    status: "Đã phát hành",
+    isExpanded: false,
+    branchGroupId: "branch-group-inv-1",
+    branchLinksCount: 2,
+    isBranchCollapsed: false,
     onToggleExpand: () => undefined,
     onExpandGroup: () => undefined,
     t: (k) => k,

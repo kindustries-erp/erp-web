@@ -23,7 +23,7 @@ describe("useGarageCaseDrawerView", () => {
     const { result, rerender } = render(GarageCaseDrawerTab.DETAIL);
     act(() => {
       result.current.setSection(GarageCaseDrawerSection.HISTORY);
-      result.current.setDetailView(GarageCaseDetailView.LINKED_DOCS);
+      result.current.setDetailView(GarageCaseDetailView.FINANCIALS);
     });
     expect(result.current.section).toBe(GarageCaseDrawerSection.HISTORY);
     rerender({ id: "case-2", tab: GarageCaseDrawerTab.DETAIL });

@@ -38,10 +38,11 @@ function Demo({ loading, error, edit, sync }: DemoProps) {
       panels={{
         quote: <V2Text>Chi tiết báo giá</V2Text>,
         financials: <V2Text>Tài chính</V2Text>,
-        linkedDocs: <V2Text>Chứng từ liên kết</V2Text>,
         customer: <V2Text>Khách hàng</V2Text>,
         history: <V2Text>Lịch sử</V2Text>,
       }}
+      onOpenLinkedDocs={() => undefined}
+      linkedDocsCount={3}
       rightPanel={<V2Text>Thông tin chung</V2Text>}
     />
   );

@@ -8,10 +8,12 @@ import {
   V2PermissionGate,
 } from "@/v2/shared/components";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
+import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
 import { GarageCashflowPrintFrame } from "../../components/garage-cashflow-print";
 import { GarageCashflowDrawer } from "../../drawers/garage-cashflow-drawer";
 import { GarageCashflowExportDrawer } from "../../drawers/garage-cashflow-export-drawer";
 import "../../garageCashflow.locale";
+import { garageCashflowKeys } from "../../api/queries/garageCashflowKeys";
 import { useV2SearchParams } from "@/v2/shared/hooks/useV2SearchParams";
 import {
   GARAGE_CASHFLOW_DEFAULT_TAB,
@@ -50,6 +52,15 @@ const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
     activeKey: urlTab,
     openVoucher: state.setDrawer,
   });
+  const refreshOwnStats = useV2InvalidateQueries([
+    ...garageCashflowKeys.all,
+    "stats",
+  ]);
+  const { onRefresh: refreshExtensionStats } = extension;
+  const refreshStats = React.useCallback(() => {
+    refreshOwnStats();
+    refreshExtensionStats?.();
+  }, [refreshOwnStats, refreshExtensionStats]);
   const tabs = React.useMemo(
     () => [
       ...buildGarageCashflowTabs(state, chipStats, extension.overview),
@@ -73,6 +84,7 @@ const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
       description={t("v2.garageCashflow.page.subtitle")}
       icon={<Wallet className="h-4 w-4" />}
       tabs={tabs}
+      onRefresh={refreshStats}
       syncUrl
       actions={
         cashflowTab ? (

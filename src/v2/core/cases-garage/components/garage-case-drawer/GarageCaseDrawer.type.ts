@@ -12,7 +12,6 @@ export enum GarageCaseDrawerSection {
 export enum GarageCaseDetailView {
   QUOTE = "quote",
   FINANCIALS = "financials",
-  LINKED_DOCS = "linkedDocs",
 }
 
 /** Hai cách xem báo giá, chọn ở góc phải chế độ Chi tiết báo giá. */
@@ -36,7 +35,6 @@ export interface GarageCaseDrawerPanels {
   /** Đầu phiếu và bảng hạng mục (chế độ Nhập liệu); bỏ trống thì chỉ có Xem phiếu. */
   entry?: React.ReactNode;
   financials?: React.ReactNode;
-  linkedDocs?: React.ReactNode;
   customer?: React.ReactNode;
   history?: React.ReactNode;
 }
@@ -82,4 +80,7 @@ export interface GarageCaseDrawerProps {
   rightPanel?: React.ReactNode;
   /** Cột phải riêng của chế độ Tài chính; bỏ trống dùng `rightPanel`. */
   financialsRightPanel?: React.ReactNode;
+  /** Mở drawer Chứng từ liên kết từ nút ở footer. */
+  onOpenLinkedDocs?: () => void;
+  linkedDocsCount?: number;
 }

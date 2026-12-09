@@ -10,12 +10,14 @@
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
+import { attachPrFile } from "./pr-attachment.mjs";
 
 const API = resolveApiUrl();
 const WEB = resolveWebUrl();
 const PASSWORD = process.env.E2E_PASSWORD;
 const TAO_EMAIL = process.env.E2E_TAO_EMAIL ?? "ai-test-tao@example.com";
-const ADMIN_ACCOUNT_EMAIL = process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
+const ADMIN_ACCOUNT_EMAIL =
+  process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
 const CHROME = process.env.E2E_CHROME_PATH ?? "/usr/bin/google-chrome";
 if (!PASSWORD) {
   console.error(
@@ -118,6 +120,7 @@ const SUPPLIER = "02c760ca-2a7c-454b-9c52-28712653062b";
 const mkPr = async (title) => {
   const r = await api(tao, "POST", "/procurement-requests-garage", {
     requestDate: TODAY,
+    neededDate: TODAY,
     title,
     lines: [
       {
@@ -128,6 +131,7 @@ const mkPr = async (title) => {
       },
     ],
   });
+  await attachPrFile(API, tao, r.data.id);
   return r.data.id;
 };
 const prDraft = await mkPr(`${TAG} PR nháp`);
@@ -840,12 +844,8 @@ await step(
     await options.first().click();
     await page.waitForTimeout(1500);
 
-    await page
-      .getByPlaceholder("Mã...")
-      .fill(`E2E-G1-${suffix}`);
-    await page
-      .getByPlaceholder("Tên hàng...")
-      .fill(`Tạo từ UI ${TAG}`);
+    await page.getByPlaceholder("Mã...").fill(`E2E-G1-${suffix}`);
+    await page.getByPlaceholder("Tên hàng...").fill(`Tạo từ UI ${TAG}`);
     await page.getByLabel("Đơn giá", { exact: true }).fill("10");
     const [resp] = await Promise.all([
       page.waitForResponse(
@@ -1449,20 +1449,23 @@ const ctxDuyet = await browser.newContext({
 const pageDuyet = await ctxDuyet.newPage();
 pageDuyet.setDefaultTimeout(20000);
 
-await step("J1 người duyệt được chỉ định: không có Hủy với PR đã duyệt", async () => {
-  await login(pageDuyet, ADMIN_ACCOUNT_EMAIL);
-  await pageDuyet.goto(`${WEB}/v2/garage-procurement?tab=requests`, {
-    waitUntil: "domcontentloaded",
-  });
-  await waitTable(pageDuyet);
-  await openRowMenu(pageDuyet, prNos.approved);
-  const cancel = menuItem(pageDuyet, "Hủy");
-  check(
-    "J1 Người duyệt được chỉ định không thấy Hủy (chỉ Duyệt/Từ chối)",
-    (await cancel.count()) === 0,
-  );
-  await pageDuyet.keyboard.press("Escape");
-});
+await step(
+  "J1 người duyệt được chỉ định: không có Hủy với PR đã duyệt",
+  async () => {
+    await login(pageDuyet, ADMIN_ACCOUNT_EMAIL);
+    await pageDuyet.goto(`${WEB}/v2/garage-procurement?tab=requests`, {
+      waitUntil: "domcontentloaded",
+    });
+    await waitTable(pageDuyet);
+    await openRowMenu(pageDuyet, prNos.approved);
+    const cancel = menuItem(pageDuyet, "Hủy");
+    check(
+      "J1 Người duyệt được chỉ định không thấy Hủy (chỉ Duyệt/Từ chối)",
+      (await cancel.count()) === 0,
+    );
+    await pageDuyet.keyboard.press("Escape");
+  },
+);
 
 await step("J2 người tạo: Hủy bật với PR đã duyệt của mình", async () => {
   await page.goto(`${WEB}/v2/garage-procurement?tab=requests`, {
@@ -1478,26 +1481,35 @@ await step("J2 người tạo: Hủy bật với PR đã duyệt của mình", a
   await page.keyboard.press("Escape");
 });
 
-await step("J3 không phải người duyệt, có DELETE: Xóa bật với nháp của người khác", async () => {
-  await pageDuyet.goto(`${WEB}/v2/garage-procurement?tab=requests`, {
-    waitUntil: "domcontentloaded",
-  });
-  await waitTable(pageDuyet);
-  await openRowMenu(pageDuyet, prNos.draft);
-  const del = menuItem(pageDuyet, "Xóa");
-  check(
-    "J3 Xóa bật với nháp của người khác (ma trận quyền)",
-    (await del.count()) === 1 && (await del.isEnabled()),
-  );
-  await pageDuyet.keyboard.press("Escape");
-});
+await step(
+  "J3 không phải người duyệt, có DELETE: Xóa bật với nháp của người khác",
+  async () => {
+    await pageDuyet.goto(`${WEB}/v2/garage-procurement?tab=requests`, {
+      waitUntil: "domcontentloaded",
+    });
+    await waitTable(pageDuyet);
+    await openRowMenu(pageDuyet, prNos.draft);
+    const del = menuItem(pageDuyet, "Xóa");
+    check(
+      "J3 Xóa bật với nháp của người khác (ma trận quyền)",
+      (await del.count()) === 1 && (await del.isEnabled()),
+    );
+    await pageDuyet.keyboard.press("Escape");
+  },
+);
 
 await step("J4 người duyệt: Xóa bật với nháp do chính mình tạo", async () => {
   const own = await api(duyet, "POST", "/procurement-requests-garage", {
     requestDate: TODAY,
+    neededDate: TODAY,
     title: `${TAG} PR nháp của người duyệt`,
     lines: [
-      { lineType: "GOODS", itemName: `Vật tư ${TAG}`, qtyRequested: 1, estUnitPrice: 100 },
+      {
+        lineType: "GOODS",
+        itemName: `Vật tư ${TAG}`,
+        qtyRequested: 1,
+        estUnitPrice: 100,
+      },
     ],
   });
   const ownNo = (
@@ -1516,35 +1528,38 @@ await step("J4 người duyệt: Xóa bật với nháp do chính mình tạo", 
   await pageDuyet.keyboard.press("Escape");
 });
 
-await step("J5 không phải người duyệt, có DELETE: Xóa bật với đơn mua nháp của người tạo", async () => {
-  // Tạo PO nháp mới: PO nháp dùng ở trên có thể đã đổi trạng thái ở các mục trước
-  const j5 = await api(tao, "POST", "/procurement-orders-garage", {
-    orderDate: TODAY,
-    supplierId: SUPPLIER,
-    supplierName: "NCC E2E",
-    lines: [
-      {
-        lineType: "GOODS",
-        itemCode: `E2E-J5-${TAG}`.slice(0, 40),
-        itemName: `PO nháp J5 ${TAG}`,
-        qtyOrdered: 1,
-        unitPrice: 50,
-      },
-    ],
-  });
-  const j5No = j5.data.orderNo;
-  await pageDuyet.goto(`${WEB}/v2/garage-procurement?tab=orders`, {
-    waitUntil: "domcontentloaded",
-  });
-  await waitTable(pageDuyet);
-  await openRowMenu(pageDuyet, j5No);
-  const del = menuItem(pageDuyet, "Xóa");
-  check(
-    "J5 Xóa PO bật với người không phải người tạo (ma trận quyền)",
-    (await del.count()) === 1 && (await del.isEnabled()),
-  );
-  await pageDuyet.keyboard.press("Escape");
-});
+await step(
+  "J5 không phải người duyệt, có DELETE: Xóa bật với đơn mua nháp của người tạo",
+  async () => {
+    // Tạo PO nháp mới: PO nháp dùng ở trên có thể đã đổi trạng thái ở các mục trước
+    const j5 = await api(tao, "POST", "/procurement-orders-garage", {
+      orderDate: TODAY,
+      supplierId: SUPPLIER,
+      supplierName: "NCC E2E",
+      lines: [
+        {
+          lineType: "GOODS",
+          itemCode: `E2E-J5-${TAG}`.slice(0, 40),
+          itemName: `PO nháp J5 ${TAG}`,
+          qtyOrdered: 1,
+          unitPrice: 50,
+        },
+      ],
+    });
+    const j5No = j5.data.orderNo;
+    await pageDuyet.goto(`${WEB}/v2/garage-procurement?tab=orders`, {
+      waitUntil: "domcontentloaded",
+    });
+    await waitTable(pageDuyet);
+    await openRowMenu(pageDuyet, j5No);
+    const del = menuItem(pageDuyet, "Xóa");
+    check(
+      "J5 Xóa PO bật với người không phải người tạo (ma trận quyền)",
+      (await del.count()) === 1 && (await del.isEnabled()),
+    );
+    await pageDuyet.keyboard.press("Escape");
+  },
+);
 
 await ctxDuyet.close();
 await browser.close();

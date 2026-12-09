@@ -11,6 +11,8 @@ export const garageCashflowKeys = {
     [...ROOT, "list", query, filter] as const,
   dashboard: (dateFrom?: string, dateTo?: string) =>
     [...ROOT, "dashboard", dateFrom ?? "", dateTo ?? ""] as const,
+  stats: (dateFrom?: string, dateTo?: string) =>
+    [...ROOT, "stats", dateFrom ?? "", dateTo ?? ""] as const,
   detail: (id: string) => [...ROOT, "detail", id] as const,
   allocations: (id: string) => [...ROOT, "detail", id, "allocations"] as const,
   companyAccounts: () => [...ROOT, "company-accounts"] as const,

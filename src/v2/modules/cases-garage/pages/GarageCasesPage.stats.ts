@@ -1,4 +1,4 @@
-import type { CasesDashboardPeriodKpi } from "../domain/casesDashboard.type";
+import type { V2StatsResponse } from "@/v2/shared/types";
 
 /** Số liệu tháng và giai đoạn hiển thị trên chip tab Hoạt động garage. */
 export interface GarageCasesTabStats {
@@ -11,18 +11,19 @@ export interface GarageCasesTabStats {
   inProgressAmount: number;
 }
 
-/** Lấy số liệu từ KPI tháng; chưa có dữ liệu thì trả undefined để chip không hiện số. */
+/** Đổi khung stats chung sang số liệu chip; chưa có dữ liệu thì trả undefined để chip không hiện số. */
 export function buildGarageCasesTabStats(
-  period: CasesDashboardPeriodKpi | undefined,
+  stats: V2StatsResponse | undefined,
 ): GarageCasesTabStats | undefined {
-  if (!period) return undefined;
+  if (!stats) return undefined;
+  const { total, groups, metrics } = stats;
   return {
-    monthVehicles: period.totalVehicles,
-    monthRevenue: period.revenue,
-    monthCases: period.totalCases,
-    monthOutstanding: period.outstandingAmount,
-    intakeVehicles: period.stages.intake.vehicles,
-    inProgressVehicles: period.stages.inProgress.vehicles,
-    inProgressAmount: period.stages.inProgress.amount,
+    monthVehicles: metrics.totalVehicles ?? 0,
+    monthRevenue: metrics.revenue ?? 0,
+    monthCases: total ?? 0,
+    monthOutstanding: metrics.outstandingAmount ?? 0,
+    intakeVehicles: groups.stageVehicles?.intake ?? 0,
+    inProgressVehicles: groups.stageVehicles?.inProgress ?? 0,
+    inProgressAmount: groups.stageAmount?.inProgress ?? 0,
   };
 }

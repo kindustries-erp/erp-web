@@ -11,6 +11,8 @@ export interface GarageCashflowExtension {
   /** Nút header khi tab đang mở thuộc phần mở rộng; `null` thì không có nút. */
   actions: React.ReactNode;
   overlays: React.ReactNode;
+  /** Làm mới số liệu tab của phần mở rộng khi bấm Làm mới. */
+  onRefresh?: () => void;
   /** Phần góp vào tab Tổng quan: khối nội dung, dòng tooltip và tham số URL cần giữ. */
   overview?: {
     section: React.ReactNode;

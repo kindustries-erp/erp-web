@@ -15,44 +15,16 @@ import { formatCompactCurrency } from "@/v2/shared/utils/formatCompactCurrency";
 import { formatFullCurrency } from "@/v2/shared/utils/formatFullCurrency";
 import { CasesDashboardGaragePage } from "./CasesDashboardGaragePage";
 import { GarageWorkshopProgressEmbedded } from "./GarageWorkshopProgressPage.embedded";
-import type { GarageCasesTabStats } from "./GarageCasesPage.stats";
-
-type Translate = (key: string, fallback: string) => string;
+import {
+  groupedTooltip,
+  numberFormatter,
+  withChipStats,
+} from "./GarageCasesPage.chip";
+import type { GarageCasesTabsInput } from "./GarageCasesPage.tabs.type";
 
 export const GARAGE_WORKSHOP_TAB_KEY = "workshop";
 
-const numberFormatter = new Intl.NumberFormat("vi-VN");
-
-export interface GarageCasesTabsInput {
-  t: Translate;
-  /** Tab Tiếp nhận xe do module khác dựng; ép kiểu dòng vì khung không trộn dòng giữa các tab. */
-  receptionsTab?: V2ModuleTab<GarageCaseListItem>;
-  casesTab: V2ModuleTab<GarageCaseListItem>;
-  canReadWorkshop: boolean;
-  /** Chi nhánh ERP đang chọn ở shell, truyền cho tab Tiến độ xưởng. */
-  branchId?: string;
-  /** Số liệu chip (KPI tháng và giai đoạn); thiếu thì chip không có số. */
-  stats?: GarageCasesTabStats;
-  canSync?: boolean;
-  onOpenExport?: () => void;
-  onOpenSync?: () => void;
-  onOpenGuide?: () => void;
-}
-
-/** Gắn số liệu vào chip, giữ số của tab đã có sẵn nếu tab đó tự cung cấp. */
-function withChipStats<T extends V2ModuleTab<GarageCaseListItem>>(
-  tab: T,
-  badge: { count: number; suffix: string } | undefined,
-  metrics: V2TabMetric[] | undefined,
-): T {
-  if (!badge) return tab;
-  return {
-    ...tab,
-    badgeCount: tab.badgeCount ?? badge.count,
-    badgeCountSuffix: tab.badgeCountSuffix ?? badge.suffix,
-    metrics: tab.metrics ?? metrics,
-  };
-}
+export type { GarageCasesTabsInput };
 
 /**
  * Các tab trang Hoạt động garage theo thứ tự xe đi qua xưởng: Tổng quan, Tiếp nhận xe,
@@ -75,6 +47,14 @@ export function buildGarageCasesTabs({
     "xe",
   );
   const casesSuffix = t("v2.garageCasesPage.tabs.stats.casesSuffix", "phiếu");
+  const monthGroup = t(
+    "v2.garageCasesPage.tabs.stats.monthGroup",
+    "Trong tháng này",
+  );
+  const progressGroup = t(
+    "v2.garageCasesPage.tabs.stats.inProgressGroup",
+    "Đang xử lý",
+  );
   const money = (value: number) => formatCompactCurrency(value);
 
   const overviewMetrics: V2TabMetric[] | undefined = stats
@@ -107,6 +87,9 @@ export function buildGarageCasesTabs({
       tone: "neutral",
       kind: "dashboard",
       metrics: overviewMetrics,
+      tooltipRows: overviewMetrics
+        ? groupedTooltip(monthGroup, overviewMetrics)
+        : undefined,
       content: (
         <V2Stack className="min-h-0 flex-1 overflow-y-auto">
           <CasesDashboardGaragePage embedded />
@@ -121,6 +104,7 @@ export function buildGarageCasesTabs({
               ? { count: stats.intakeVehicles, suffix: vehiclesSuffix }
               : undefined,
             undefined,
+            monthGroup,
           ),
         ]
       : []),
@@ -140,6 +124,7 @@ export function buildGarageCasesTabs({
             },
           ]
         : undefined,
+      monthGroup,
     ),
     ...(canReadWorkshop
       ? [
@@ -176,6 +161,7 @@ export function buildGarageCasesTabs({
                   },
                 ]
               : undefined,
+            progressGroup,
           ),
         ]
       : []),

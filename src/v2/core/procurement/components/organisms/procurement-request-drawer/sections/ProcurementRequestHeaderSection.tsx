@@ -29,6 +29,8 @@ export interface ProcurementRequestHeaderSectionProps {
   branchLocked: boolean;
   /** Chi nhánh tùy chọn (Garage): không bắt buộc, bỏ trống được */
   branchOptional?: boolean;
+  headerRequired?: boolean;
+  hideBranch?: boolean;
   /** Họ hỗ trợ link-override: chi nhánh + tên song song sửa được (không đổi bản ghi chi nhánh). */
   branchLink?: ProcurementBranchLink;
   setField: <K extends keyof ProcurementRequestFormValue>(
@@ -47,6 +49,8 @@ export function ProcurementRequestHeaderSection({
   headerViewing,
   branchLocked,
   branchOptional = false,
+  headerRequired = false,
+  hideBranch = false,
   branchLink,
   setField,
 }: ProcurementRequestHeaderSectionProps) {
@@ -59,10 +63,11 @@ export function ProcurementRequestHeaderSection({
 
   if (headerViewing) {
     return (
-      <DrawerSection title={title}>
+      <DrawerSection title={title} sectionKey="info">
         <ProcurementRequestHeaderView
           form={form}
           branchOptional={branchOptional}
+          hideBranch={hideBranch}
         />
       </DrawerSection>
     );
@@ -121,6 +126,16 @@ export function ProcurementRequestHeaderSection({
       {
         key: "neededDate",
         label: t("v2.procurement.fields.neededDate", "Ngày cần hàng"),
+        required: headerRequired,
+        error:
+          errors.neededDate === "beforeRequest"
+            ? t(
+                "v2.procurement.errors.neededBeforeRequest",
+                "Ngày cần hàng không được trước ngày đề nghị",
+              )
+            : errors.neededDate
+              ? requiredError
+              : undefined,
         render: () => (
           <ProcurementDateField
             value={form.neededDate}
@@ -133,6 +148,8 @@ export function ProcurementRequestHeaderSection({
       {
         key: "title",
         label: t("v2.procurement.fields.title", "Nội dung"),
+        required: headerRequired,
+        error: errors.title ? requiredError : undefined,
         className: "sm:col-span-2",
         render: () => (
           <V2TextField
@@ -163,8 +180,12 @@ export function ProcurementRequestHeaderSection({
   );
 
   return (
-    <DrawerSection title={title}>
-      <V2DrawerFieldGrid fields={fields} />
+    <DrawerSection title={title} sectionKey="info">
+      <V2DrawerFieldGrid
+        fields={fields.filter(
+          (field) => !(hideBranch && field.key === "branchId"),
+        )}
+      />
     </DrawerSection>
   );
 }

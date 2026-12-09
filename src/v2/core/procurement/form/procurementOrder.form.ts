@@ -122,6 +122,15 @@ export const orderFormFromDetail = (
 });
 
 /**
+ * Dòng PO bị khóa (không thêm, không xóa) khi đơn lập từ đề nghị và dòng gắn dòng đề nghị.
+ * Đề nghị không có dòng (Garage) thì PO nhập dòng tự do nên không khóa.
+ */
+export const isOrderLinesLocked = (
+  form: Pick<ProcurementOrderFormValue, "requestId" | "lines">,
+): boolean =>
+  Boolean(form.requestId) && form.lines.some((l) => Boolean(l.requestLineId));
+
+/**
  * Form PO tạo từ PR: chi nhánh và đầu đề lấy từ PR; dòng lấy từ bản nháp (phần còn lại chưa đặt).
  * Đơn giá lấy từ đơn giá dự kiến của PR.
  */

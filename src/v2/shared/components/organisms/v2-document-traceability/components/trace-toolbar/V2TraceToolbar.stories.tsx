@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import React, { useState } from "react";
 import { V2TraceToolbar } from "./V2TraceToolbar";
 import "../../traceability.locale";
-import type { TraceabilityViewMode } from "../../types/traceability.type";
+import { TraceabilityViewMode } from "../../types/traceability.type";
 
 const meta: Meta<typeof V2TraceToolbar> = {
   title: "Components/Organisms/V2TraceToolbar",
@@ -23,7 +23,9 @@ type Story = StoryObj<typeof V2TraceToolbar>;
 const Interactive = (
   args: Partial<React.ComponentProps<typeof V2TraceToolbar>>,
 ) => {
-  const [viewMode, setViewMode] = useState<TraceabilityViewMode>("canvas");
+  const [viewMode, setViewMode] = useState<TraceabilityViewMode>(
+    TraceabilityViewMode.CANVAS,
+  );
   const [isFullscreen, setFullscreen] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
   return (

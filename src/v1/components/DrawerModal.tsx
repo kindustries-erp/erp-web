@@ -83,6 +83,7 @@ function Btn({ action }: { action: DrawerAction }) {
       size="sm"
       disabled={action.disabled || action.loading}
       onClick={action.onClick}
+      className="h-7 px-2.5 py-1 text-xs rounded-md"
     >
       {action.loading ? (
         <>
@@ -257,7 +258,7 @@ export function DrawerModal({
         {/* ── Fixed Header at Top of Panel ── */}
         <div
           className={cn(
-            "z-40 px-3 sm:px-4 py-2 sm:py-2.5 border-b border-border/80 table-header-glass flex items-center gap-2 sm:gap-2.5 flex-shrink-0 transition-shadow duration-200",
+            "z-40 px-3 sm:px-4 min-h-[44px] py-1.5 border-b border-border/80 table-header-glass flex items-center gap-2 sm:gap-2.5 flex-shrink-0 transition-shadow duration-200",
             isScrolledTop
               ? "shadow-[0_4px_16px_-4px_rgba(15,23,42,0.08),0_2px_4px_-2px_rgba(15,23,42,0.04)]"
               : "shadow-none",
@@ -296,9 +297,9 @@ export function DrawerModal({
             size="icon-sm"
             onClick={requestClose}
             aria-label={t("common.close", "Đóng")}
-            className="text-[color:var(--faint)] h-8 w-8 sm:h-7 sm:w-7 min-w-[32px] min-h-[32px] sm:min-w-0 sm:min-h-0 p-0 flex items-center justify-center"
+            className="text-[color:var(--faint)] h-7 w-7 sm:h-6 sm:w-6 min-w-[28px] min-h-[28px] sm:min-w-0 sm:min-h-0 p-0 flex items-center justify-center"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5" />
           </Button>
         </div>
 
@@ -321,7 +322,7 @@ export function DrawerModal({
         {(footerLeft || (actions && actions.length > 0)) && (
           <div
             className={cn(
-              "z-20 mt-auto px-3 sm:px-5 py-2.5 sm:py-3 border-t border-border/80 table-footer-glass flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 flex-shrink-0 transition-shadow duration-200",
+              "z-20 mt-auto px-3 sm:px-5 min-h-[44px] py-1.5 border-t border-border/80 table-footer-glass flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 flex-shrink-0 transition-shadow duration-200",
               isScrolledBottom
                 ? "shadow-[0_-4px_16px_-4px_rgba(15,23,42,0.08),0_-2px_4px_-2px_rgba(15,23,42,0.04)]"
                 : "shadow-none",
@@ -331,7 +332,7 @@ export function DrawerModal({
                 ? "var(--drawer-footer-scrolled-bg, rgba(246, 248, 252, 0.90))"
                 : "var(--drawer-footer-bg, rgba(246, 248, 252, 0.75))",
               paddingBottom:
-                "max(0.75rem, env(safe-area-inset-bottom, 0.75rem))",
+                "max(0.375rem, env(safe-area-inset-bottom, 0.375rem))",
             }}
           >
             {/* Left-aligned actions or custom footerLeft */}

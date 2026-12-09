@@ -156,4 +156,6 @@ export interface V2StandardDrawerProps {
   floating?: boolean;
   /** Nội dung chiếm hết chiều cao còn lại của drawer (desktop), để section bên trong giãn theo (ví dụ nhật ký tiến trình) */
   fillHeight?: boolean;
+  /** Tắt box-shadow cạnh trên/dưới khi cuộn nội dung (mặc định tự bật khi mở drawer từ Canvas) */
+  disableScrollShadow?: boolean;
 }

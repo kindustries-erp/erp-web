@@ -9,6 +9,7 @@ export const debtsGarageVi = {
     payable: "Phải trả",
     stats: {
       aging: "Tuổi nợ",
+      summary: "Tổng hợp công nợ",
       agingReceivable: "Phải thu quá 30 ngày",
       agingPayable: "Phải trả quá 30 ngày",
       totalReceivable: "Tổng phải thu",

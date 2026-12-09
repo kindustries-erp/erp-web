@@ -69,6 +69,14 @@ describe("V2ModuleListTab", () => {
     expect(captured.props!.toolbar.onRefresh).toBe(own);
   });
 
+  it("runs the page-level refresh together with the table refetch", () => {
+    const pageRefresh = vi.fn();
+    render(<V2ModuleListTab tab={makeTab({})} onRefresh={pageRefresh} />);
+    captured.props!.toolbar.onRefresh();
+    expect(refetch).toHaveBeenCalledTimes(1);
+    expect(pageRefresh).toHaveBeenCalledTimes(1);
+  });
+
   it("does not invent a toolbar when the page has none", () => {
     render(<V2ModuleListTab tab={makeTab()} />);
     expect(captured.props!.toolbar).toBeUndefined();

@@ -2,6 +2,7 @@ export type PageKey =
   | "opex"
   | "dashboard"
   | "loans"
+  | "spreadsheet-personal"
   | "cashflow"
   | "cashflow-vouchers"
   | "cash-fund"

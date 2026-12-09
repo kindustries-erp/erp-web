@@ -2,9 +2,10 @@ import type { Meta, StoryObj } from "@storybook/react";
 import React from "react";
 import { V2TraceabilityCanvas } from "./V2TraceabilityCanvas";
 import "../../traceability.locale";
-import type {
-  TraceabilityGraphData,
-  TraceabilityNode,
+import {
+  TraceabilityLayoutDirection,
+  type TraceabilityGraphData,
+  type TraceabilityNode,
 } from "../../types/traceability.type";
 
 const doc = (
@@ -87,13 +88,17 @@ export default meta;
 type Story = StoryObj<typeof V2TraceabilityCanvas>;
 
 export const Horizontal: Story = {
-  args: { graph: sample, direction: "horizontal", allowEdit: false },
+  args: {
+    graph: sample,
+    direction: TraceabilityLayoutDirection.HORIZONTAL,
+    allowEdit: false,
+  },
 };
 
 export const VerticalEditing: Story = {
   args: {
     graph: sample,
-    direction: "vertical",
+    direction: TraceabilityLayoutDirection.VERTICAL,
     allowEdit: true,
     onAddLink: () => undefined,
     onUnlinkNode: () => undefined,
@@ -171,7 +176,7 @@ const garageBranched: TraceabilityGraphData = {
 export const GarageBranchedObstacleFree: Story = {
   args: {
     graph: garageBranched,
-    direction: "horizontal",
+    direction: TraceabilityLayoutDirection.HORIZONTAL,
     allowEdit: false,
     onToggleDirection: () => undefined,
   },

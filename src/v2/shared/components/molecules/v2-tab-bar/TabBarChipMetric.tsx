@@ -34,7 +34,7 @@ export const TabBarChipMetric: React.FC<TabBarChipMetricProps> = ({
         variant="tab-pill"
         color="inherit"
         className={cn(
-          "tabular-nums text-[11px] leading-tight truncate",
+          "tabular-nums text-[11px] leading-4 truncate",
           metric.tone === "warning"
             ? "text-warn-fg"
             : metric.tone === "danger"

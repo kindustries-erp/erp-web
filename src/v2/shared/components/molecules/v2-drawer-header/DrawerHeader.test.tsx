@@ -168,7 +168,7 @@ describe("V2 DrawerHeader Molecule", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("có headerNav thì header thấp hơn (py-2), không có thì giữ py-2.5", () => {
+  it("giữ chiều cao 44px (min-h-[44px] py-1.5) bất kể có headerNav hay không", () => {
     const { container, rerender } = render(
       <DrawerHeader
         title="Phiếu"
@@ -177,12 +177,26 @@ describe("V2 DrawerHeader Molecule", () => {
       />,
     );
     const bar = container.firstElementChild as HTMLElement;
-    expect(bar.className.split(" ")).toContain("py-2");
-    expect(bar.className.split(" ")).not.toContain("py-2.5");
+    expect(bar.className.split(" ")).toContain("min-h-[44px]");
+    expect(bar.className.split(" ")).toContain("py-1.5");
 
     rerender(<DrawerHeader title="Phiếu" onClose={vi.fn()} />);
     expect((container.firstElementChild as HTMLElement).className).toContain(
-      "py-2.5",
+      "min-h-[44px]",
     );
+    expect((container.firstElementChild as HTMLElement).className).toContain(
+      "py-1.5",
+    );
+  });
+
+  it("nút Chỉnh sửa cao h-7 như các nút header khác", () => {
+    render(
+      <DrawerHeader title="T" onClose={() => {}} onToggleEdit={() => {}} />,
+    );
+    const button = screen.getByRole("button", {
+      name: "Chuyển sang chế độ chỉnh sửa",
+    });
+    expect(button.className).toContain("h-7");
+    expect(button.className).not.toContain("h-9");
   });
 });

@@ -8,6 +8,8 @@ export const garageCashflowVi = {
     vouchers: "Phiếu thu chi",
     stats: {
       thisWeek: "Tuần này",
+      periodGroup: "Trong kỳ",
+      expectedGroup: "Dự kiến",
       voucherCount: "Số phiếu",
       netPaid: "Chênh lệch thu – chi",
       vouchersSuffix: "phiếu",

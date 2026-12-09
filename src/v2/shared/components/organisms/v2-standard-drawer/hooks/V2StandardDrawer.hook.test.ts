@@ -1,7 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { useStandardDrawer } from "./V2StandardDrawer.hook";
-import { resetDrawerStack } from "../utils/v2DrawerStack";
+import {
+  markNextDrawerFromCanvas,
+  resetDrawerStack,
+} from "../utils/v2DrawerStack";
 import {
   V2_DRAWER_SIZE_CLASSES,
   type V2StandardDrawerProps,
@@ -157,5 +160,31 @@ describe("useStandardDrawer", () => {
 
     expect(result.current.isFullscreen).toBe(false);
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("disables top and bottom scroll shadows when opened from canvas or with disableScrollShadow", () => {
+    markNextDrawerFromCanvas();
+    const { result } = renderHook(() => useStandardDrawer(makeProps()));
+    const fakeEl = {
+      scrollTop: 50,
+      scrollHeight: 800,
+      clientHeight: 300,
+    } as HTMLDivElement;
+    Object.assign(result.current.scrollContainerRef, { current: fakeEl });
+
+    act(() => result.current.checkScroll());
+    expect(result.current.isScrolledTop).toBe(false);
+    expect(result.current.isScrolledBottom).toBe(false);
+
+    // Subsequent normal drawer without canvas marker restores scroll shadow
+    const normal = renderHook(() =>
+      useStandardDrawer(makeProps({ id: "normal" })),
+    );
+    Object.assign(normal.result.current.scrollContainerRef, {
+      current: fakeEl,
+    });
+    act(() => normal.result.current.checkScroll());
+    expect(normal.result.current.isScrolledTop).toBe(true);
+    expect(normal.result.current.isScrolledBottom).toBe(true);
   });
 });

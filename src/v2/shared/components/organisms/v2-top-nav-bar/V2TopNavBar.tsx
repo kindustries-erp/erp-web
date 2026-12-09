@@ -91,7 +91,7 @@ export const V2TopNavBar: React.FC<V2TopNavBarProps> = ({
         size="sm"
         onClick={onClickLogo}
         aria-label={displayAppName}
-        className="h-8 -ml-2 px-2 gap-2 rounded-full shrink-0 hover:bg-surface-hover"
+        className="h-7 -ml-2 px-1.5 gap-2 rounded-full shrink-0 hover:bg-surface-hover"
       >
         <V2Image
           src={logoUrl}
@@ -131,7 +131,7 @@ export const V2TopNavBar: React.FC<V2TopNavBarProps> = ({
         {onSearchClick && (
           <V2QuickSearch
             onClick={onSearchClick}
-            className="h-8 rounded-md px-2.5"
+            className="h-7 rounded-md px-2"
           />
         )}
         {resolvedUserMenuNode}

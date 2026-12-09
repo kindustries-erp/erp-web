@@ -139,6 +139,11 @@ export const V2_ROUTES: V2RouteDef[] = [
     title: "Khoản vay & Dòng tiền",
   },
   {
+    id: "spreadsheet-personal",
+    path: "/spreadsheet-personal",
+    title: "Bảng tính cá nhân",
+  },
+  {
     id: "settings",
     path: "/v2/settings",
     title: "Cài đặt cá nhân & phân hệ",

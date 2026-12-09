@@ -65,19 +65,21 @@ describe("procurementColumns", () => {
     expect(screen.getByText("APPROVED")).toBeInTheDocument();
   });
 
-  it("buildProcurementRequestColumns tạo đủ 10 cột với đầy đủ filter và format", () => {
+  it("buildProcurementRequestColumns tạo đủ 12 cột với đầy đủ filter và format", () => {
     const openDetail = vi.fn();
     const columns = buildProcurementRequestColumns(mockT, openDetail);
 
-    expect(columns).toHaveLength(10);
+    expect(columns).toHaveLength(12);
     const keys = columns.map((c) => c.key);
     expect(keys).toEqual([
       "requestNo",
       "requestDate",
       "title",
+      "content",
       "branchName",
       "estimatedTotal",
       "status",
+      "approvedAt",
       "orderingStatus",
       "relatedOrders",
       "createdBy",

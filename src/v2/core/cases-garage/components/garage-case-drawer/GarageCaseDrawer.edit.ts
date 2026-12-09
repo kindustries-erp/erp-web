@@ -27,8 +27,28 @@ const syncAction = (
   onClick: sync.onSync,
 });
 
+const linkedDocsAction = (
+  t: Translate,
+  onOpen: () => void,
+  count?: number,
+): DrawerAction => {
+  const baseLabel = t(
+    "v2.garageCases.caseDrawer.views.linkedDocs",
+    "Chứng từ liên kết",
+  );
+  return {
+    label:
+      typeof count === "number" && count > 0
+        ? `${baseLabel} (${count})`
+        : baseLabel,
+    variant: "outline",
+    align: "left",
+    onClick: onOpen,
+  };
+};
+
 /**
- * Nút ở chân drawer: đang xem thì có đồng bộ KGara; đang sửa thì có Hủy và Lưu.
+ * Nút ở chân drawer: đang xem thì có đồng bộ KGara và Chứng từ liên kết; đang sửa thì có Chứng từ liên kết, Hủy và Lưu.
  * Nút sửa trên đầu drawer bị ẩn ở mobile nên mobile có thêm nút ở chân.
  */
 export function buildGarageCaseDrawerActions(
@@ -36,9 +56,15 @@ export function buildGarageCaseDrawerActions(
   edit: GarageCaseDrawerEdit | undefined,
   isMobile: boolean,
   sync?: GarageCaseDrawerSync,
+  onOpenLinkedDocs?: () => void,
+  linkedDocsCount?: number,
 ): DrawerAction[] | undefined {
+  const linked = onOpenLinkedDocs
+    ? [linkedDocsAction(t, onOpenLinkedDocs, linkedDocsCount)]
+    : [];
   if (edit?.editing) {
     return [
+      ...linked,
       {
         label: t("v2.common.cancel", "Hủy"),
         variant: "outline",
@@ -54,7 +80,10 @@ export function buildGarageCaseDrawerActions(
       },
     ];
   }
-  const actions: DrawerAction[] = sync ? [syncAction(t, sync)] : [];
+  const actions: DrawerAction[] = [
+    ...(sync ? [syncAction(t, sync)] : []),
+    ...linked,
+  ];
   if (isMobile && edit?.onStart) {
     actions.push({
       label: t("v2.drawer.edit", "Chỉnh sửa"),

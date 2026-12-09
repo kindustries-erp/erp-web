@@ -73,7 +73,7 @@ describe("V2RightPanel Organism", () => {
     expect(screen.getByTestId("admin-content")).toBeInTheDocument();
   });
 
-  it("renders topbarActions (notification bell) to the right of quick search in TabBar extra", () => {
+  it("renders topbarActions (notification bell) in V2StatusBar to the right of clock even when showTabBar=true", () => {
     render(
       <V2RightPanel
         tabs={mockTabs}
@@ -86,14 +86,14 @@ describe("V2RightPanel Organism", () => {
       </V2RightPanel>,
     );
 
-    const searchBtn = screen.getByRole("button", {
-      name: "Tìm kiếm nhanh hệ thống",
-    });
+    const statusBar = screen.getByTestId("v2-status-bar");
+    const bellActions = screen.getByTestId("status-bar-bell-actions");
+    const clock = screen.getByTestId("status-bar-clock");
     const bellBtn = screen.getByTestId("topbar-bell-btn");
-    expect(bellBtn).toBeInTheDocument();
-    // Bell appears after search button in DOM order inside topBarExtra
+    expect(statusBar).toContainElement(bellActions);
+    expect(bellActions).toContainElement(bellBtn);
     expect(
-      searchBtn.compareDocumentPosition(bellBtn) &
+      clock.compareDocumentPosition(bellActions) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });

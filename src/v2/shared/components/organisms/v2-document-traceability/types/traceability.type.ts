@@ -101,5 +101,12 @@ export interface TraceabilityStageConfig {
   bgCls: string;
 }
 
-export type TraceabilityViewMode = "canvas" | "pipeline" | "table";
-export type TraceabilityLayoutDirection = "horizontal" | "vertical";
+export enum TraceabilityViewMode {
+  CANVAS = "canvas",
+  PIPELINE = "pipeline",
+  TABLE = "table",
+}
+export enum TraceabilityLayoutDirection {
+  HORIZONTAL = "horizontal",
+  VERTICAL = "vertical",
+}

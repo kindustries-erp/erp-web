@@ -6,6 +6,11 @@ export const RETIRED_PAGE_KEYS: ReadonlySet<string> = new Set([
   "garage-workshop-progress",
 ]);
 
+/** PageKey đã đổi tên: tab lưu từ phiên cũ được chuyển sang PageKey mới khi khôi phục. */
+export const RENAMED_PAGE_KEYS: Readonly<Record<string, PageKey>> = {
+  "personal-spreadsheets": "spreadsheet-personal",
+};
+
 export const STATIC_TABS: Partial<Record<PageKey, TabInfo>> = {};
 
 export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
@@ -210,6 +215,10 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "nav.items.loans",
     group: "tools",
   },
+  "spreadsheet-personal": {
+    labelKey: "nav.items.spreadsheetPersonal",
+    group: "tools",
+  },
   "garage-dashboard": {
     labelKey: "breadcrumb.garageDashboard",
     group: "garage",
@@ -397,6 +406,10 @@ export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
   "email-inbox": [["nav.items.system"], ["nav.items.emailInbox"]],
   cashflow: [["breadcrumb.accounting"], ["nav.items.cashflow"]],
   loans: [["breadcrumb.tools"], ["nav.items.loans"]],
+  "spreadsheet-personal": [
+    ["breadcrumb.tools"],
+    ["nav.items.spreadsheetPersonal"],
+  ],
   "settings-branch": [["breadcrumb.settings"], ["thietlap.tabs.chi-nhanh"]],
   "settings-bank": [["breadcrumb.settings"], ["thietlap.tabs.ngan-hang"]],
   "custom-fields": [

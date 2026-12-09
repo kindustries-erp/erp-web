@@ -18,11 +18,13 @@ import {
   v2ColumnPreferencesStorage,
   v2ViewPresetStorage,
 } from "@/v2/shared/preferences/v2TablePreferenceStorages";
+import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
 import { inventoryMovementsGarageConfig as config } from "../inventoryMovementsGarage.config";
 import "../inventoryMovementsGarage.locale";
 import {
   GARAGE_STOCK_BALANCE_TABS,
   buildGarageStockTabMetrics,
+  buildGarageStockTabTooltipRows,
 } from "./GarageStockBalancesPage.tabs";
 
 function GarageStockBalancesContent() {
@@ -33,8 +35,9 @@ function GarageStockBalancesContent() {
     keys: config.keys,
   });
   const counts = overview.tabCounts;
-  const totalQty = overview.summaries?.qtyOnHand?.total;
-  const totalValue = overview.summaries?.inventoryValue?.total;
+  const { totalQty, totalValue } = overview;
+
+  const refreshStats = useV2InvalidateQueries(config.keys.counts("balances"));
 
   const tabs = React.useMemo<V2ModuleTab<StockBalanceRow>[]>(
     () =>
@@ -46,6 +49,12 @@ function GarageStockBalancesContent() {
         badgeCount: counts[tab],
         badgeCountSuffix: t("v2.inventoryMovements.balance.itemsSuffix", "mã"),
         metrics: buildGarageStockTabMetrics(tab, totalQty, totalValue),
+        tooltipRows: buildGarageStockTabTooltipRows(
+          tab,
+          totalQty,
+          totalValue,
+          t,
+        ),
         kind: "list" as const,
         resetKey: `${state.tableId}-${tab}-${state.tableKey}`,
         table: {
@@ -103,6 +112,7 @@ function GarageStockBalancesContent() {
       )}
       icon={<Warehouse className="h-4 w-4" />}
       tabs={tabs}
+      onRefresh={refreshStats}
       tabVariant={V2ModulePageTabVariant.STATUS_CHIP}
       tabBarClassName="pb-0"
       overlays={

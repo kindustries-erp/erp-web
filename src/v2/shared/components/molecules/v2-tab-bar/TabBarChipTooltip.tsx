@@ -17,7 +17,7 @@ export const TabBarChipTooltip: React.FC<ChipTooltip> = ({ title, rows }) => (
       </V2Text>
     )}
     {rows.map((row, idx) => (
-      <TabBarChipTooltipRow key={idx} row={row} />
+      <TabBarChipTooltipRow key={idx} row={row} first={idx === 0} />
     ))}
   </V2Stack>
 );

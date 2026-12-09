@@ -61,10 +61,9 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
       <div className="flex items-center gap-2 flex-shrink-0">
         <V2ImpersonationBanner />
         {onSearchClick && <V2QuickSearch onClick={onSearchClick} />}
-        {topbarActions}
       </div>
     ),
-    [onSearchClick, topbarActions],
+    [onSearchClick],
   );
 
   // Compact quick search moved to Footer statusActions when TabBar is hidden on Sidebar themes
@@ -84,15 +83,15 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
     );
   }, [showFooterUtilitiesFallback, onSearchClick]);
 
-  // Bell icon moved to outermost right of Footer when TabBar is hidden on Sidebar themes
+  // Bell icon moved to outermost right of Footer (to the right of clock)
   const footerEndActions = React.useMemo(() => {
-    if (!showFooterUtilitiesFallback || !topbarActions) return undefined;
+    if (!topbarActions) return undefined;
     return (
       <div className="hidden sm:inline-flex items-center flex-shrink-0 [&_button]:h-5 [&_button]:w-5 [&_svg]:h-3 [&_svg]:w-3 [&_.v2-notif-dot]:top-0.5 [&_.v2-notif-dot]:right-0.5 [&_.v2-notif-dot]:h-1.5 [&_.v2-notif-dot]:w-1.5 [&_.v2-notif-dot]:ring-1">
         {topbarActions}
       </div>
     );
-  }, [showFooterUtilitiesFallback, topbarActions]);
+  }, [topbarActions]);
 
   const tabBarNode = showVisibleTabBar ? (
     <V2TabBar

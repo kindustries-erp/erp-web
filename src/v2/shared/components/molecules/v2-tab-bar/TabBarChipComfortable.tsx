@@ -70,7 +70,7 @@ export const TabBarChipComfortable: React.FC<TabBarChipComfortableProps> = ({
           variant="tab-pill"
           color="inherit"
           className={cn(
-            "text-xs leading-none",
+            "text-xs leading-4",
             isActive
               ? "font-semibold text-foreground"
               : "font-medium text-muted-fg group-hover:text-foreground",

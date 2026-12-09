@@ -85,8 +85,8 @@ for (const { code, g, pageNo } of cases) {
     await page.locator(".react-flow__node-traceabilityNode").first().waitFor({ timeout: 20000 });
     await page.waitForTimeout(1500);
     // Mở mọi nhánh con đang thu gọn mặc định để đối chiếu đủ số node backend
-    while ((await page.locator('[title="Mở nhánh liên kết"]').count()) > 0) {
-      await page.locator('[title="Mở nhánh liên kết"]').first().click();
+    while ((await page.locator('[aria-label="Mở nhánh liên kết"]').count()) > 0) {
+      await page.locator('[aria-label="Mở nhánh liên kết"]').first().click();
       await page.waitForTimeout(400);
     }
     const nodes = await page.locator(".react-flow__node-traceabilityNode").count();

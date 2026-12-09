@@ -25,6 +25,7 @@ export const V2PageLayout: React.FC<V2PageLayoutProps> = ({
   hideTabs,
   hideHeader,
   className,
+  contentClassName,
   children,
   ...restProps
 }) => {
@@ -105,7 +106,15 @@ export const V2PageLayout: React.FC<V2PageLayoutProps> = ({
           </div>
         ))}
 
-      <div className="flex-1 min-h-0 flex flex-col w-full pb-4">{children}</div>
+      <div
+        data-v2-page-content="true"
+        className={cn(
+          "flex-1 min-h-0 flex flex-col w-full pb-4",
+          contentClassName,
+        )}
+      >
+        {children}
+      </div>
     </div>
   );
 };

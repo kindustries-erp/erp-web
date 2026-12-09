@@ -63,8 +63,8 @@ try {
       await page.waitForTimeout(400);
       continue;
     }
-    while ((await page.locator('[title="Mở nhánh liên kết"]').count()) > 0) {
-      await page.locator('[title="Mở nhánh liên kết"]').first().click();
+    while ((await page.locator('[aria-label="Mở nhánh liên kết"]').count()) > 0) {
+      await page.locator('[aria-label="Mở nhánh liên kết"]').first().click();
       await page.waitForTimeout(400);
     }
     const tag = `[hóa đơn dòng ${i + 1}]`;

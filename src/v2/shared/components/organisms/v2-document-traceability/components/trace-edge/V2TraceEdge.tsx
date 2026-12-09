@@ -41,6 +41,8 @@ export const V2TraceEdge = React.memo(
       endpointRects: data?.endpointRects,
       parallelIndex: data?.parallelIndex,
       parallelTotal: data?.parallelTotal,
+      laneOffset: data?.laneOffset,
+      avoidLabelRects: data?.avoidLabelRects,
     });
     const parts = parseEdgeLabel(label);
 
@@ -142,5 +144,7 @@ export const V2TraceEdge = React.memo(
     prev.markerEnd === next.markerEnd &&
     prev.data?.obstacles === next.data?.obstacles &&
     prev.data?.parallelIndex === next.data?.parallelIndex &&
-    prev.data?.parallelTotal === next.data?.parallelTotal,
+    prev.data?.parallelTotal === next.data?.parallelTotal &&
+    prev.data?.laneOffset === next.data?.laneOffset &&
+    prev.data?.avoidLabelRects === next.data?.avoidLabelRects,
 );

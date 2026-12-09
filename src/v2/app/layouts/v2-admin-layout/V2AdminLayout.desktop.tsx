@@ -73,7 +73,7 @@ export const V2AdminLayoutDesktop: React.FC<V2AdminLayoutProps> = ({
           logoUrl={logoUrl}
           onSearchClick={onSearchClick}
           userMenuNode={userMenuNode}
-          notificationNode={notificationNode}
+          notificationNode={null}
           hideNavigation={hideSidebar}
         />
       ) : (

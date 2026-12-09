@@ -15,6 +15,7 @@ import {
   getPathWithPreservedSearch,
   normalizeTabInstances,
 } from "./tabHelpers";
+import { applyRenamedPageKeys } from "./renamedPageKeys";
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -671,7 +672,14 @@ export const useAppStore = create<AppState>()(
         if (state) {
           // Loại bỏ tab Tổng quan (/dashboard) đang tạm tắt khỏi state lưu cũ và giữ nhóm pinned ở đầu
           if (Array.isArray(state.openTabs)) {
-            const cleaned = state.openTabs.filter(
+            const renamed = applyRenamedPageKeys(
+              state.openTabs,
+              state.currentInstanceId,
+              state.currentPage,
+            );
+            state.currentInstanceId = renamed.currentInstanceId;
+            state.currentPage = renamed.currentPage;
+            const cleaned = renamed.tabs.filter(
               (t) =>
                 t.pageKey !== "dashboard" && !RETIRED_PAGE_KEYS.has(t.pageKey),
             );

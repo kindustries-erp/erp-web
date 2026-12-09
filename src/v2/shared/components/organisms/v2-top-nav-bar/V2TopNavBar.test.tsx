@@ -96,7 +96,7 @@ describe("V2TopNavBar Organism", () => {
     fireEvent.click(screen.getByTestId("top-nav-trigger-sec-sales-caps"));
     const trigger = screen.getByTestId("top-nav-trigger-sec-sales-caps");
     expect(trigger.className).toContain("rounded-md");
-    expect(trigger.className).toContain("h-8");
+    expect(trigger.className).toContain("h-7");
     const menu = screen.getByTestId("v2-top-nav-mega-menu");
     expect(menu.className).toContain("rounded-none");
     expect(header.className).toContain("border-b-0");

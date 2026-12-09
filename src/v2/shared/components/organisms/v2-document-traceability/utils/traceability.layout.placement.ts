@@ -1,6 +1,6 @@
-import type {
+import {
   TraceabilityLayoutDirection,
-  TraceabilityStageConfig,
+  type TraceabilityStageConfig,
 } from "../types/traceability.type";
 
 export const CARD_WIDTH = 300;
@@ -44,7 +44,7 @@ export function placeStage(
   maxDocs: number,
   customDimensions?: { width: number; height: number },
 ): StagePlacement {
-  if (direction === "horizontal") {
+  if (direction === TraceabilityLayoutDirection.HORIZONTAL) {
     const defaultHeight = Math.max(
       HORIZONTAL.minColumnHeight,
       HORIZONTAL.headerHeight +
@@ -78,7 +78,7 @@ export function placeDocument(
   docIndex: number,
   stageWidth: number,
 ): { x: number; y: number } {
-  if (direction === "horizontal") {
+  if (direction === TraceabilityLayoutDirection.HORIZONTAL) {
     return {
       x: (stageWidth - CARD_WIDTH) / 2,
       y: HORIZONTAL.headerHeight + docIndex * HORIZONTAL.rowGap,

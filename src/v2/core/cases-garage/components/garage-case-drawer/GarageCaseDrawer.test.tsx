@@ -24,7 +24,6 @@ const props = (
   panels: {
     quote: <p>noi-dung-bao-gia</p>,
     financials: <p>noi-dung-tai-chinh</p>,
-    linkedDocs: <p>noi-dung-chung-tu</p>,
     customer: <p>noi-dung-khach</p>,
   },
   rightPanel: <p>cot-phai</p>,
@@ -99,19 +98,14 @@ describe("GarageCaseDrawer", () => {
     expect(screen.queryByText("cot-phai")).toBeNull();
   });
 
-  it("chứng từ liên kết ẩn cột phải", () => {
+  it("hiện nút Chứng từ liên kết ở footer và gọi onOpenLinkedDocs khi bấm", () => {
+    const onOpenLinkedDocs = vi.fn();
     render(
-      <GarageCaseDrawer
-        {...props({ detailView: GarageCaseDetailView.LINKED_DOCS })}
-      />,
+      <GarageCaseDrawer {...props({ onOpenLinkedDocs, linkedDocsCount: 3 })} />,
     );
-    expect(screen.getByText("noi-dung-chung-tu")).toBeTruthy();
-    // Drawer chuẩn trên desktop thu cột phải lại chứ không gỡ khỏi DOM.
-    expect(
-      screen
-        .getByTestId("drawer-desktop-right-panel")
-        .getAttribute("aria-hidden"),
-    ).toBe("true");
+    const btn = screen.getByRole("button", { name: "Chứng từ liên kết (3)" });
+    fireEvent.click(btn);
+    expect(onOpenLinkedDocs).toHaveBeenCalledTimes(1);
   });
 
   it("tab khách hàng không còn chế độ xem của tab Chi tiết", () => {
