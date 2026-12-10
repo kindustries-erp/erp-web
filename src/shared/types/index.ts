@@ -69,6 +69,7 @@ export type PageKey =
   | "garage-cases-v2"
   | "garage-stock-vouchers"
   | "garage-stock-balances"
+  | "garage-items"
   | "garage-procurement"
   | "garage-opex"
   | "garage-opex-v2"

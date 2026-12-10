@@ -8,6 +8,8 @@ export interface LineItemSearchPick {
   unit?: string;
   /** Loại hàng theo danh mục (ví dụ garage: DV, PT, VT...). */
   itemType?: string;
+  /** Đơn giá bán theo danh mục; không có thì danh mục chưa có giá. */
+  unitPrice?: number;
 }
 
 export enum LineItemSearchFieldKind {

@@ -438,6 +438,17 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
           action: V2ErpAction.READ,
         },
       },
+      {
+        id: "garage-items",
+        labelKey: "v2.nav.items.garageItems",
+        fallback: "Danh mục hàng Garage",
+        icon: Boxes,
+        href: "/garage-items",
+        permission: {
+          collection: V2ErpResource.GARAGE_ITEMS,
+          action: V2ErpAction.READ,
+        },
+      },
     ],
   },
   {

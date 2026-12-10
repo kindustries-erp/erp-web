@@ -95,6 +95,8 @@ export const v2En: V2Dictionary = {
         sysTags: "Tags",
         customFields: "Custom Fields",
         vehicleCheckSettings: "Vehicle reception settings",
+        garageItems: "Garage items",
+        // v2-module:items-garage:locale-en
         // plop:v2-nav-items
       },
       searchPlaceholder: "Search modules...",
@@ -105,6 +107,18 @@ export const v2En: V2Dictionary = {
     appearance: {
       title: "Appearance & Language",
       subtitle: "Customize color theme and display language",
+    },
+    liveCamera: {
+      title: "Take photos",
+      shutter: "Shutter",
+      retake: "Retake",
+      use: "Use photo",
+      done: "Done",
+      taken: "{{count}} photo(s) used",
+      starting: "Opening camera…",
+      error:
+        "Cannot open the in-page camera. Check the browser camera permission or use the device camera.",
+      fallback: "Use device camera",
     },
     common: {
       amountInWordsPrefix: "In words:",

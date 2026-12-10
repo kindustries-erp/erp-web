@@ -255,6 +255,22 @@ describe("useV2AdaptedNavSections - garage stock items in sec-garage", () => {
     ).toBeUndefined();
   });
 
+  it("shows garage-items only with GARAGE_ITEMS permission", () => {
+    vi.mocked(useHasPermission).mockImplementation((resource) => {
+      return resource === ErpResource.GARAGE_ITEMS;
+    });
+
+    const { result } = renderHook(() => useV2AdaptedNavSections());
+    const garageSec = result.current.find((s) => s.id === "sec-garage");
+
+    expect(findNavChild(garageSec?.items, "garage-items")?.href).toBe(
+      "/garage-items",
+    );
+    expect(
+      findNavChild(garageSec?.items, "garage-stock-balances"),
+    ).toBeUndefined();
+  });
+
   it("excludes garage stock items when user lacks garage permissions", () => {
     vi.mocked(useHasPermission).mockImplementation((resource) => {
       return resource === ErpResource.ADMIN_USERS;
@@ -329,6 +345,7 @@ describe("useV2AdaptedNavSections - garage-procurement in sec-garage", () => {
       "garage-procurement",
       "garage-stock-vouchers",
       "garage-stock-balances",
+      "garage-items",
     ]);
   });
 });

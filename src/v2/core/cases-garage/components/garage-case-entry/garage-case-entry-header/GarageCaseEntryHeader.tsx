@@ -1,8 +1,7 @@
 import * as React from "react";
-import { ChevronDown, ChevronRight, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import {
   V2Badge,
-  V2Button,
   V2DrawerFieldGrid,
   V2Stack,
   V2Text,
@@ -26,6 +25,7 @@ import {
 } from "../garageCaseEntryHeader.helper";
 import "../garageCaseEntry.locale";
 import { GarageCaseEntryHeaderInput } from "./GarageCaseEntryHeaderInput";
+import { GarageCaseEntryMoreToggle } from "./GarageCaseEntryMoreToggle";
 import { GarageCaseEntryPhoneInput } from "./GarageCaseEntryPhoneInput";
 
 export interface GarageCaseEntryHeaderProps {
@@ -149,27 +149,15 @@ export function GarageCaseEntryHeader({
     };
   };
 
-  const moreLabel = t("v2.garageCaseEntry.moreInfo", "Thông tin khác");
   return (
     <V2Stack gap="sm">
       <V2DrawerFieldGrid columns={3} fields={PRIMARY_FIELDS.map(toItem)} />
-      <V2Button
-        type="button"
-        size="sm"
-        variant="ghost"
-        className="self-start px-1"
-        aria-expanded={showMore}
-        leftIcon={
-          showMore ? (
-            <ChevronDown className="size-3.5" />
-          ) : (
-            <ChevronRight className="size-3.5" />
-          )
-        }
-        onClick={() => setMoreOpen(!showMore)}
-      >
-        {moreFilled ? `${moreLabel} (${moreFilled})` : moreLabel}
-      </V2Button>
+      <GarageCaseEntryMoreToggle
+        label={t("v2.garageCaseEntry.moreInfo", "Thông tin khác")}
+        open={showMore}
+        filled={moreFilled}
+        onToggle={() => setMoreOpen(!showMore)}
+      />
       {showMore && (
         <V2DrawerFieldGrid columns={3} fields={MORE_FIELDS.map(toItem)} />
       )}

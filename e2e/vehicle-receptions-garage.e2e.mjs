@@ -1,5 +1,5 @@
 // E2E Phiếu tiếp nhận và bàn giao xe (tab "Tiếp nhận xe" của /garage-cases-v2).
-// A. Mở tab, tạo phiếu qua drawer (nhập khách + biển số, chụp đủ ảnh góc bắt buộc), Lưu → POST 201, phiếu Nháp.
+// A. Mở tab, tạo phiếu qua drawer (nhập khách + biển số, tải một loạt ảnh vào danh sách ảnh chung), Lưu → POST 201, phiếu Nháp.
 // B. Nhận xe qua hộp xác nhận → RECEIVED. C. Giao xe qua hộp xác nhận → DELIVERED, drawer chỉ xem (ReceptionInfoView).
 // D. Hủy phiếu: nút xác nhận khóa khi chưa nhập lý do, nhập lý do → CANCELLED, lý do hiện trong drawer.
 // E. Xóa phiếu nháp qua hộp xác nhận → không còn trên API.
@@ -7,7 +7,7 @@
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin).
 // Chạy: bun run e2e:vehicle-receptions-garage
 import { chromium } from "playwright-core";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
 
 const API = resolveApiUrl();
@@ -34,6 +34,13 @@ writeFileSync(
     "base64",
   ),
 );
+// ba file ảnh để kiểm chọn nhiều ảnh một lần
+const PHOTOS = [1, 2, 3].map((n) => {
+  const f = `${SHOTS}reception-dot-${n}.png`;
+  writeFileSync(f, readFileSync(PNG));
+  return f;
+});
+const PHOTO_COUNT = PHOTOS.length;
 
 const results = [];
 const check = (step, pass, detail = "") => {
@@ -90,6 +97,7 @@ const createViaApi = async (suffix) =>
       bodyType: "SEDAN_4D",
       caseId: null,
       customerName: `E2E Khách ${suffix}`,
+      customerPhone: `849${String(Date.now()).slice(-8)}`,
       licensePlate: `${PLATE}-${suffix}`,
       testDriveConsent: false,
     }),
@@ -174,10 +182,23 @@ try {
       "A2 drawer tạo mở ở chế độ nhập",
       await page.getByTestId("reception-one-page").isVisible(),
     );
+    // số điện thoại bắt buộc: 9 số sau +84, ngẫu nhiên để không trùng khách có sẵn
+    await field("Điện thoại").fill(`9${String(Date.now()).slice(-8)}`);
     await field("Khách hàng").fill(`E2E Khách ${TAG}`);
     await field("Biển số").fill(PLATE);
-    for (const a of requiredAngles)
-      await page.getByTestId(`photo-input-${a.code}`).setInputFiles(PNG);
+    check(
+      "A2b khối ảnh có nút Chụp ảnh (camera trong app)",
+      await page.getByTestId("photo-camera-open").isVisible(),
+    );
+    // ảnh chung không phân góc: chọn nhiều ảnh một lần từ thư viện
+    await page.getByTestId("photo-input").setInputFiles(PHOTOS);
+    check(
+      "A2c danh sách ảnh hiện đủ ảnh vừa chọn",
+      (await page
+        .getByTestId("reception-photo-panel")
+        .locator("figure")
+        .count()) >= PHOTO_COUNT,
+    );
     const resp = writeResp(BASE.split("/").pop());
     await footerBtn("Lưu").click();
     const res = await resp;
@@ -186,7 +207,7 @@ try {
     if (receptionId) created.push(receptionId);
     const d = await poll(
       () => detailOf(receptionId),
-      (v) => v?.photos?.RECEPTION?.length >= requiredAngles.length,
+      (v) => v?.photos?.RECEPTION?.length >= PHOTO_COUNT,
     );
     check(
       "A4 API: phiếu Nháp, đúng biển số",
@@ -194,8 +215,10 @@ try {
       d?.status,
     );
     check(
-      "A5 API: ảnh góc bắt buộc đã tải lên",
-      (d?.photos?.RECEPTION?.length ?? 0) >= requiredAngles.length,
+      "A5 API: đủ ảnh đã tải lên, ghi góc OTHER",
+      (d?.photos?.RECEPTION?.length ?? 0) >= PHOTO_COUNT &&
+        d.photos.RECEPTION.every((p) => p.angle === "OTHER"),
+      d?.photos?.RECEPTION?.map((p) => p.angle).join(","),
     );
   });
 

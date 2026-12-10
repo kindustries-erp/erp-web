@@ -154,6 +154,7 @@ describe("validateGarageCaseEntryDraft", () => {
   it("báo biển số trống, năm sai, dòng thiếu tên/mã và số âm", () => {
     const draft = createGarageCaseEntryDraft(record);
     const errors = validateGarageCaseEntryDraft({
+      ...draft,
       header: { ...draft.header, licensePlate: " ", manufactureYear: "1800" },
       lines: [
         { ...draft.lines[0], quantity: -1 },
@@ -164,17 +165,66 @@ describe("validateGarageCaseEntryDraft", () => {
     // Dòng new-2 hoàn toàn trống: bỏ qua, không báo lỗi.
     expect(errors).toEqual({
       header: ["licensePlate", "manufactureYear"],
+      quote: [],
       lines: ["a", "new-1"],
     });
     expect(validateGarageCaseEntryDraft(draft)).toBeNull();
   });
+
+  it("báo ô báo giá sai; phiếu KGara bỏ qua vì báo giá chỉ xem", () => {
+    const draft = createGarageCaseEntryDraft(record);
+    const bad = { ...draft, quote: { ...draft.quote, discountRate: 150 } };
+    expect(validateGarageCaseEntryDraft(bad)?.quote).toEqual(["discountRate"]);
+    expect(
+      validateGarageCaseEntryDraft(bad, { origin: "KGARA_SYNC" }),
+    ).toBeNull();
+  });
+});
+
+describe("báo giá trong kế hoạch lưu", () => {
+  it("chỉ đổi báo giá: plan có quote, không có header", () => {
+    const draft = createGarageCaseEntryDraft(record);
+    const plan = buildGarageCaseEntrySavePlan(record, {
+      ...draft,
+      quote: { ...draft.quote, brokerName: "Bình", discountRate: 5 },
+    });
+    expect(plan.header).toBeUndefined();
+    expect(plan.quote).toEqual({ brokerName: "Bình", discountRate: 5 });
+    expect(isGarageCaseEntryPlanEmpty(plan)).toBe(false);
+  });
+
+  it("phiếu KGara: không gửi báo giá", () => {
+    const sync = { ...record, origin: "KGARA_SYNC" as const };
+    const draft = createGarageCaseEntryDraft(sync);
+    const plan = buildGarageCaseEntrySavePlan(sync, {
+      ...draft,
+      quote: { ...draft.quote, brokerName: "Bình" },
+    });
+    expect(plan.quote).toBeUndefined();
+  });
 });
 
 describe("phiếu mới", () => {
+  it("phiếu mới: ngày báo giá mặc định lúc mở form, nguồn điền sẵn có ngày thì giữ", () => {
+    const now = new Date("2026-12-09T03:15:00.000Z");
+    const draft = createNewGarageCaseEntryDraft({ licensePlate: "51A-1" }, now);
+    expect(draft.header.issuedAt).toBe("2026-12-09T03:15:00.000Z");
+    expect(buildGarageCaseCreatePayload(draft).issuedAt).toBe(
+      "2026-12-09T03:15:00.000Z",
+    );
+    expect(
+      createNewGarageCaseEntryDraft(
+        { issuedAt: "2026-12-01T01:00:00.000Z" },
+        now,
+      ).header.issuedAt,
+    ).toBe("2026-12-01T01:00:00.000Z");
+  });
+
   it("bản nháp mới có sẵn một dòng trống; Lưu không gửi dòng trống", () => {
     const draft = createNewGarageCaseEntryDraft({
       licensePlate: "51A-1",
       customerPhone: "84912345678",
+      customerName: "Anh An",
     });
     expect(draft.lines).toHaveLength(1);
     expect(isBlankGarageCaseLine(draft.lines[0])).toBe(true);
@@ -182,6 +232,17 @@ describe("phiếu mới", () => {
       validateGarageCaseEntryDraft(draft, { origin: "NATIVE" }),
     ).toBeNull();
     expect(buildGarageCaseCreatePayload(draft).services).toBeUndefined();
+    expect(buildGarageCaseCreatePayload(draft).quote).toBeUndefined();
+    expect(
+      buildGarageCaseCreatePayload({
+        ...draft,
+        quote: {
+          ...draft.quote,
+          isInsuranceVehicle: true,
+          insurerReceivableAmount: 500_000,
+        },
+      }).quote,
+    ).toEqual({ isInsuranceVehicle: true, insurerReceivableAmount: 500_000 });
 
     const filled = {
       ...draft,

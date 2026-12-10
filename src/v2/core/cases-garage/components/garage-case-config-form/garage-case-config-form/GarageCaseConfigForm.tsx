@@ -1,17 +1,13 @@
 import { DrawerSection } from "@/v2/shared/components/molecules/v2-drawer-section";
-import { DrawerField } from "@/v2/shared/components/molecules/v2-drawer-field";
-import { V2Combobox } from "@/v2/shared/components/molecules/v2-combobox";
-import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { GarageCaseConfigOptions, GarageCaseDetail } from "../../../cases";
-import { isCaseClassificationLocked } from "../../garage-cases-table/garageCaseClassification.helper";
 import {
   isDraftDebtRuleLocked,
   type GarageCaseConfigDraft,
 } from "../garageCaseConfigDraft.helper";
+import { GarageCaseCategoryField } from "../garage-case-category-field";
 import { GarageCaseFlagField } from "../garage-case-flag-field";
 import { GarageCaseAttributeInputs } from "./GarageCaseAttributeInputs";
-import { buildGarageCategoryChoices } from "./GarageCaseConfigForm.helper";
 
 export interface GarageCaseConfigFormProps {
   record: GarageCaseDetail;
@@ -32,15 +28,10 @@ export function GarageCaseConfigForm({
   onChange,
   disabled,
 }: GarageCaseConfigFormProps) {
-  const { t, locale } = useV2Translation();
+  const { t } = useV2Translation();
   const patch = (change: Partial<GarageCaseConfigDraft>) =>
     onChange({ ...draft, ...change });
-  const classificationLocked = isCaseClassificationLocked(record);
   const debtLocked = isDraftDebtRuleLocked(record, baseline, draft, options);
-  const label = t(
-    "v2.garageCaseConfigForm.classification",
-    "Phân loại phiếu (ERP)",
-  );
 
   return (
     <>
@@ -50,33 +41,14 @@ export function GarageCaseConfigForm({
           "Thuộc tính mặc định",
         )}
       >
-        <DrawerField label={label}>
-          <V2Combobox
-            aria-label={label}
-            value={draft.categoryId}
-            options={buildGarageCategoryChoices(
-              record,
-              options.categories,
-              baseline.categoryId,
-              locale,
-            )}
-            onValueChange={(categoryId) => patch({ categoryId })}
-            placeholder={t(
-              "v2.garageCaseConfigForm.classificationPlaceholder",
-              "Chọn phân loại",
-            )}
-            clearable
-            disabled={disabled || classificationLocked}
-          />
-          {classificationLocked && (
-            <V2Text variant="caption" color="muted">
-              {t(
-                "v2.garageCases.classification.ojLocked",
-                "Xe tài khoản OJ luôn là phân loại OJ",
-              )}
-            </V2Text>
-          )}
-        </DrawerField>
+        <GarageCaseCategoryField
+          record={record}
+          categories={options.categories}
+          value={draft.categoryId}
+          baselineId={baseline.categoryId}
+          onChange={(categoryId) => patch({ categoryId })}
+          disabled={disabled}
+        />
         <GarageCaseFlagField
           label={t(
             "v2.garageCases.exclusion.reports",

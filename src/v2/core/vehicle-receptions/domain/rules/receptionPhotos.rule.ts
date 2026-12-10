@@ -4,35 +4,19 @@ import {
   type ReceptionPhoto,
 } from "../types/vehicleReception.types";
 
-export interface PhotoAngleGroup {
-  code: string;
-  name: string;
-  isRequired: boolean;
-  photos: ReceptionPhoto[];
-}
-
 /**
- * Gom ảnh theo góc đang dùng trong Setting; ảnh góc OTHER, ảnh hạng mục, và ảnh của góc
- * đã tắt/xóa khỏi Setting vào nhóm cuối "Ảnh khác" (`code = OTHER`).
+ * Chú thích dưới ảnh trong danh sách ảnh xe: tên hạng mục nếu ảnh gắn hạng mục,
+ * tên góc nếu ảnh cũ chụp theo góc, còn lại không có.
  */
-export const groupPhotosByAngle = (
-  angles: CheckTemplate[],
-  photos: ReceptionPhoto[],
-  otherName: string,
-): PhotoAngleGroup[] => {
-  const active = angles.filter((a) => a.isActive);
-  const codes = new Set(active.map((a) => a.code));
-  const groups: PhotoAngleGroup[] = active.map((a) => ({
-    code: a.code,
-    name: a.name,
-    isRequired: a.isRequired,
-    photos: photos.filter((p) => p.angle === a.code && !p.checkId),
-  }));
-  groups.push({
-    code: OTHER_PHOTO_ANGLE,
-    name: otherName,
-    isRequired: false,
-    photos: photos.filter((p) => !codes.has(p.angle) || !!p.checkId),
-  });
-  return groups;
+export const photoCaption = (
+  photo: ReceptionPhoto,
+  itemNames: Record<string, string>,
+): string | null => {
+  if (photo.checkId) return itemNames[photo.checkId] ?? null;
+  if (photo.angle === OTHER_PHOTO_ANGLE) return null;
+  return photo.angleName ?? photo.angle;
 };
+
+/** Tên các góc đang bật trong Setting, chỉ để gợi ý người chụp, không bắt buộc. */
+export const suggestedAngleNames = (angles: CheckTemplate[]): string[] =>
+  angles.filter((a) => a.isActive).map((a) => a.name);

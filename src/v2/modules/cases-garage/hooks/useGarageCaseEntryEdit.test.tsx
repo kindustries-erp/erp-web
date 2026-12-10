@@ -80,6 +80,12 @@ describe("useGarageCaseEntryEdit", () => {
         diagnosis: "Kèn hỏng",
       }),
     );
+    act(() =>
+      result.current.entry?.onQuoteChange({
+        ...result.current.entry.draft.quote,
+        brokerName: "Bình",
+      }),
+    );
     act(() => result.current.entry?.onAddLine("DV"));
     const added = result.current.entry!.draft.lines[2];
     act(() =>
@@ -93,6 +99,7 @@ describe("useGarageCaseEntryEdit", () => {
     expect(mocks.saveEntry).toHaveBeenCalledWith(
       expect.objectContaining({
         header: { diagnosis: "Kèn hỏng" },
+        quote: { brokerName: "Bình" },
         addedLines: [
           expect.objectContaining({
             productName: "Công sửa",

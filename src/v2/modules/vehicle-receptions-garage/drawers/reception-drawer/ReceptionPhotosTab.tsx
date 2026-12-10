@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  OTHER_PHOTO_ANGLE,
   ReceptionPhotoPanel,
   ReceptionStage,
   ReceptionStatus,
@@ -19,15 +20,13 @@ interface Props {
   photos: ReceptionPhotosController;
   angles: CheckTemplate[];
   status: ReceptionStatus;
-  layout?: "list" | "grid";
 }
 
-/** Ảnh xe theo lần kiểm (nhận/giao), xem lớn và xóa có xác nhận. */
+/** Ảnh xe theo lần kiểm (nhận/giao): một danh sách chung, xem lớn và xóa có xác nhận. */
 export const ReceptionPhotosTab: React.FC<Props> = ({
   photos,
   angles,
   status,
-  layout = "list",
 }) => {
   const { t } = useV2Translation();
   const stages =
@@ -56,11 +55,10 @@ export const ReceptionPhotosTab: React.FC<Props> = ({
         photoSrcs={photos.srcs}
         itemNames={photos.itemNames}
         editable={photos.editable}
-        uploadingAngle={photos.uploadingAngle}
-        onUpload={(angle, files) => void photos.upload(angle, files)}
+        uploading={photos.uploadingAngle === OTHER_PHOTO_ANGLE}
+        onUpload={(files) => void photos.upload(OTHER_PHOTO_ANGLE, files)}
         onDelete={photos.setDeleteTarget}
         onPreview={photos.setPreview}
-        layout={layout}
       />
       <V2Modal
         open={!!preview}

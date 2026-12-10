@@ -1,5 +1,7 @@
 import type * as React from "react";
-import type { GarageCaseListItem } from "../../cases";
+import type { GarageCaseListItem, GarageCaseOrigin } from "../../cases";
+import type { GarageCaseStatus } from "../../kanban/garageCaseKanban.type";
+import type { GarageCasePrintKind } from "../garage-case-print/garageCasePrint.type";
 
 /** Ba tab đầu của drawer phiếu dịch vụ. */
 export enum GarageCaseDrawerSection {
@@ -57,7 +59,23 @@ export interface GarageCaseDrawerSync {
   onSync: () => void;
 }
 
+export interface GarageCaseDrawerPrint {
+  /** Bấm một mục của menu In báo giá ở chân drawer. */
+  onPrint: (kind: GarageCasePrintKind) => void;
+}
+
+/** Đổi trạng thái ở cạnh mã phiếu; bỏ trống (không quyền, chưa tải) thì chỉ hiện badge. */
+export interface GarageCaseDrawerStatusChange {
+  status: GarageCaseStatus;
+  origin: GarageCaseOrigin;
+  onChange: (status: GarageCaseStatus) => void;
+  saving?: boolean;
+}
+
 export interface GarageCaseDrawerProps {
+  statusChange?: GarageCaseDrawerStatusChange;
+  /** Bỏ trống: không có menu In báo giá. */
+  print?: GarageCaseDrawerPrint;
   /** Bỏ trống khi không được đồng bộ. */
   sync?: GarageCaseDrawerSync;
   /** Bỏ trống: drawer chỉ xem. */

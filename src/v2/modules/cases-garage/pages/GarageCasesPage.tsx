@@ -38,6 +38,8 @@ export interface GarageCasesPageProps {
   WorkflowGuide?: React.ComponentType<{ open: boolean; onClose: () => void }>;
   /** Đầu công ty trên báo giá, lấy từ Hồ sơ công ty. */
   QuoteLetterhead?: React.ComponentType;
+  /** Đầu công ty của bản in A4 từ menu In báo giá, ghép từ tầng app. */
+  PrintHeader?: React.ComponentType;
   /** Hộp chọn hóa đơn thuộc module hóa đơn, dùng khi gắn hóa đơn vào phiếu. */
   InvoicePicker?: React.ComponentType<GarageInvoicePickerProps>;
   /** Drawer chứng từ gốc (hóa đơn, giao dịch) thuộc module khác. */
@@ -49,6 +51,7 @@ export interface GarageCasesPageProps {
 function GarageCasesContent({
   WorkflowGuide,
   QuoteLetterhead,
+  PrintHeader,
   InvoicePicker,
   SourceDocumentViewer,
   branchId,
@@ -117,6 +120,7 @@ function GarageCasesContent({
                 openEdit={openEdit}
                 onClose={close}
                 QuoteLetterhead={QuoteLetterhead}
+                PrintHeader={PrintHeader}
                 InvoicePicker={InvoicePicker}
                 SourceDocumentViewer={SourceDocumentViewer}
               />
@@ -128,6 +132,7 @@ function GarageCasesContent({
                 fromReception={fromReception}
                 onClose={close}
                 onCreated={(id) => open(id)}
+                PrintHeader={PrintHeader}
               />
             </LineItemSearchFieldProvider>
           ) : null}

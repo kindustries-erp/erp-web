@@ -155,6 +155,21 @@ describe("GarageCaseDrawer", () => {
   const CANCEL = /^(Hủy|Cancel)$/;
   const CONFIRM = /Đóng không lưu|Close without saving/;
 
+  it("menu In báo giá có khi xem và khi sửa (in bản nháp), không có khi không truyền print", () => {
+    const print = { onPrint: vi.fn() };
+    const PRINT = /^(In báo giá|Print quote)$/;
+    const { rerender } = render(<GarageCaseDrawer {...props({ print })} />);
+    expect(screen.getByRole("button", { name: PRINT })).toBeTruthy();
+    rerender(
+      <GarageCaseDrawer
+        {...props({ print, edit: editState({ editing: true }) })}
+      />,
+    );
+    expect(screen.getByRole("button", { name: PRINT })).toBeTruthy();
+    rerender(<GarageCaseDrawer {...props()} />);
+    expect(screen.queryByRole("button", { name: PRINT })).toBeNull();
+  });
+
   it("có quyền thì có nút sửa; không có thì không", () => {
     const edit = editState();
     const { rerender } = render(<GarageCaseDrawer {...props({ edit })} />);

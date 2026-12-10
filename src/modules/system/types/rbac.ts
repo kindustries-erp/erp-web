@@ -54,6 +54,8 @@ export enum ErpResource {
   GARAGE_GOODS_RECEIPTS = "garage_goods_receipts",
   GARAGE_STOCK_VOUCHERS = "garage_stock_vouchers",
   GARAGE_STOCK_LEDGER = "garage_stock_ledger",
+  /** Danh mục mã hàng/dịch vụ garage (đơn giá dùng để điền sẵn dòng báo giá). */
+  GARAGE_ITEMS = "garage_items",
   GARAGE_PROCUREMENT_ORDERS = "garage_procurement_orders",
   GARAGE_PROCUREMENT_REQUESTS = "garage_procurement_requests",
   GARAGE_VEHICLE_RECEPTIONS = "garage_vehicle_receptions",

@@ -15,4 +15,9 @@ export interface V2DrawerFieldGridProps {
   fields: V2DrawerFieldItem[];
   /** 3: lưới dày cho form nhập nhanh (1 cột mobile, 2 cột sm, 3 cột lg). */
   columns?: 1 | 2 | 3;
+  /**
+   * `top` (mặc định): nhãn nằm trên ô. `left`: mỗi trường một dòng, nhãn bên trái và ô bên phải
+   * (kiểu panel số liệu gọn); khi đó `columns` và `className` của ô không áp dụng.
+   */
+  labelPosition?: "top" | "left";
 }

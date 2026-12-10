@@ -23,7 +23,7 @@ import {
   toChecklistDraft,
   toSaveChecksPayload,
 } from "./receptionChecklist.rule";
-import { groupPhotosByAngle } from "./receptionPhotos.rule";
+import { photoCaption, suggestedAngleNames } from "./receptionPhotos.rule";
 import {
   ReceptionAction,
   allowedActions,
@@ -126,20 +126,25 @@ describe("receptionChecklist.rule", () => {
 });
 
 describe("receptionPhotos.rule", () => {
-  it("ảnh hạng mục và góc đã tắt vào nhóm Ảnh khác", () => {
-    const groups = groupPhotosByAngle(
-      [angle(), angle({ id: "a3", code: "REAR", isActive: false })],
-      [
-        photo(),
-        photo({ id: "p2", angle: "REAR" }),
-        photo({ id: "p3", checkId: "c1" }),
-      ],
-      "Ảnh khác",
-    );
-    expect(groups.map((g) => [g.code, g.photos.map((p) => p.id)])).toEqual([
-      ["FRONT_LEFT", ["p1"]],
-      ["OTHER", ["p2", "p3"]],
-    ]);
+  it("chú thích: tên hạng mục, tên góc ảnh cũ, ảnh chung không có", () => {
+    const names = { c1: "Máy lạnh" };
+    expect(photoCaption(photo({ checkId: "c1" }), names)).toBe("Máy lạnh");
+    expect(
+      photoCaption(
+        photo({ angle: "FRONT_LEFT", angleName: "Trước trái" }),
+        names,
+      ),
+    ).toBe("Trước trái");
+    expect(photoCaption(photo({ angle: "OTHER" }), names)).toBeNull();
+  });
+
+  it("gợi ý chỉ lấy góc đang bật", () => {
+    expect(
+      suggestedAngleNames([
+        angle({ name: "Trước trái" }),
+        angle({ id: "a3", name: "Sau", isActive: false }),
+      ]),
+    ).toEqual(["Trước trái"]);
   });
 });
 

@@ -8,12 +8,17 @@ import {
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { GarageCaseStatusBadge } from "../garage-case-status-badge";
+import { GarageCaseStatusSelect } from "../garage-case-status-select";
 import {
   buildGarageCaseDetailViewTabs,
   buildGarageCaseDrawerTabs,
   resolveGarageQuoteMode,
 } from "./GarageCaseDrawer.tabs";
-import { buildGarageCaseDrawerActions } from "./GarageCaseDrawer.edit";
+import "../garage-case-print/garageCasePrint.locale";
+import {
+  buildGarageCaseDrawerActions,
+  buildGarageCaseDrawerPrintItems,
+} from "./GarageCaseDrawer.edit";
 import { GarageCaseDrawerSkeleton } from "./GarageCaseDrawerSkeleton";
 import { GarageCaseQuoteModeSwitch } from "./GarageCaseQuoteModeSwitch";
 import {
@@ -81,12 +86,27 @@ export function GarageCaseDrawer(props: GarageCaseDrawerProps) {
         props.onOpenLinkedDocs,
         props.linkedDocsCount ?? props.badges?.documents,
       )}
+      actionDropdownItems={buildGarageCaseDrawerPrintItems(
+        t,
+        caseRecord && !loading ? props.print : undefined,
+        editing,
+      )}
+      actionDropdownTriggerLabel={t(
+        "v2.garageCasePrint.menu.trigger",
+        "In báo giá",
+      )}
       isRightPanelCollapsed={collapsed}
       onRightPanelCollapseChange={setCollapsed}
       size={V2DrawerSize.XL}
       layout={V2DrawerLayout.TWO_COLUMNS}
       title={caseRecord ? `${title}: ${caseRecord.caseCode}` : title}
-      titleExtra={<GarageCaseStatusBadge status={caseRecord?.statusName} />}
+      titleExtra={
+        props.statusChange && !editing && !loading ? (
+          <GarageCaseStatusSelect {...props.statusChange} />
+        ) : (
+          <GarageCaseStatusBadge status={caseRecord?.statusName} />
+        )
+      }
       error={props.error}
       tabs={buildGarageCaseDrawerTabs(t, content)}
       activeTabKey={section}

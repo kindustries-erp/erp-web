@@ -1,6 +1,9 @@
 import type { DrawerAction } from "@/v2/shared/components/molecules/v2-drawer-footer";
+import type { V2DropdownItem } from "@/v2/shared/components/molecules/v2-dropdown";
+import { GarageCasePrintKind } from "../garage-case-print/garageCasePrint.type";
 import type {
   GarageCaseDrawerEdit,
+  GarageCaseDrawerPrint,
   GarageCaseDrawerSync,
 } from "./GarageCaseDrawer.type";
 
@@ -46,6 +49,32 @@ const linkedDocsAction = (
     onClick: onOpen,
   };
 };
+
+/**
+ * Mục menu In báo giá. Đang nhập (sửa hoặc tạo, chưa lưu) chỉ in được Báo giá sửa chữa từ bản nháp; Lợi nhuận
+ * dự kiến cần số server tính nên chỉ có khi xem.
+ */
+export function buildGarageCaseDrawerPrintItems(
+  t: Translate,
+  print: GarageCaseDrawerPrint | undefined,
+  editing: boolean,
+): V2DropdownItem[] | undefined {
+  if (!print) return undefined;
+  const quote: V2DropdownItem = {
+    key: GarageCasePrintKind.REPAIR_QUOTE,
+    label: t("v2.garageCasePrint.menu.repairQuote", "Báo giá sửa chữa"),
+    onClick: () => print.onPrint(GarageCasePrintKind.REPAIR_QUOTE),
+  };
+  if (editing) return [quote];
+  return [
+    quote,
+    {
+      key: GarageCasePrintKind.EXPECTED_PROFIT,
+      label: t("v2.garageCasePrint.menu.expectedProfit", "Lợi nhuận dự kiến"),
+      onClick: () => print.onPrint(GarageCasePrintKind.EXPECTED_PROFIT),
+    },
+  ];
+}
 
 /**
  * Nút ở chân drawer: đang xem thì có đồng bộ KGara và Chứng từ liên kết; đang sửa thì có Chứng từ liên kết, Hủy và Lưu.

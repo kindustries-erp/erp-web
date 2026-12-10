@@ -138,6 +138,10 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     ErpResource.GARAGE_STOCK_LEDGER,
     ErpAction.READ,
   );
+  const canReadGarageItems = useHasPermission(
+    ErpResource.GARAGE_ITEMS,
+    ErpAction.READ,
+  );
   const canReadGaragePurchaseOrders = useHasPermission(
     ErpResource.GARAGE_PROCUREMENT_ORDERS,
     ErpAction.READ,
@@ -153,6 +157,7 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     canReadGaragePurchaseOrders ||
     canReadGarageStockVouchers ||
     canReadGarageStockLedger ||
+    canReadGarageItems ||
     canReadGarageCashflow ||
     canReadGarageDebts ||
     canReadGarageOpex;
@@ -544,6 +549,14 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           label: t("nav.items.garageStockBalances", "Tồn kho Garage"),
           icon: Warehouse,
           href: "/garage-stock-balances",
+        });
+      }
+      if (canReadGarageItems) {
+        items.push({
+          id: "garage-items",
+          label: t("nav.items.garageItems", "Danh mục hàng Garage"),
+          icon: Boxes,
+          href: "/garage-items",
         });
       }
       if (items.length > 0) {

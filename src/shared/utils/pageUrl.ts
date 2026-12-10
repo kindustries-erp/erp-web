@@ -61,6 +61,7 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "garage-cases",
   "garage-stock-vouchers",
   "garage-stock-balances",
+  "garage-items",
   "garage-procurement",
   "garage-opex",
   "garage-customers",

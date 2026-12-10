@@ -95,23 +95,27 @@ const GarageCasesV2Page = lazy(() =>
     import("@/v2/modules/cases-garage"),
     import("@/v2/modules/garage-workflow"),
     import("@/v2/app/composition/GarageQuoteCompanyLetterhead"),
+    import("@/v2/app/composition/GarageCasePrintCompanyHeader"),
     import("@/v2/app/composition/GarageCaseInvoicePicker"),
     import("@/v2/app/composition/GarageCaseSourceDocumentViewer"),
-  ]).then(([cases, workflow, company, invoicePicker, sourceViewer]) => ({
-    default: function GarageCasesWithBranch() {
-      // Tab Tiến độ xưởng lọc theo chi nhánh đang chọn ở shell; trang V2 không import store của shell.
-      const branchId = useAppStore((s) => s.currentBranchId);
-      return (
-        <cases.GarageCasesPage
-          WorkflowGuide={workflow.GarageWorkflowDrawer}
-          QuoteLetterhead={company.GarageQuoteCompanyLetterhead}
-          InvoicePicker={invoicePicker.GarageCaseInvoicePicker}
-          SourceDocumentViewer={sourceViewer.GarageCaseSourceDocumentViewer}
-          branchId={branchId || undefined}
-        />
-      );
-    },
-  })),
+  ]).then(
+    ([cases, workflow, company, printHeader, invoicePicker, sourceViewer]) => ({
+      default: function GarageCasesWithBranch() {
+        // Tab Tiến độ xưởng lọc theo chi nhánh đang chọn ở shell; trang V2 không import store của shell.
+        const branchId = useAppStore((s) => s.currentBranchId);
+        return (
+          <cases.GarageCasesPage
+            WorkflowGuide={workflow.GarageWorkflowDrawer}
+            QuoteLetterhead={company.GarageQuoteCompanyLetterhead}
+            PrintHeader={printHeader.GarageCasePrintCompanyHeader}
+            InvoicePicker={invoicePicker.GarageCaseInvoicePicker}
+            SourceDocumentViewer={sourceViewer.GarageCaseSourceDocumentViewer}
+            branchId={branchId || undefined}
+          />
+        );
+      },
+    }),
+  ),
 );
 
 const VehicleCheckSettingsV2Page = lazy(() =>
@@ -162,6 +166,7 @@ const V2_REDIRECT_MAP: Record<string, string> = {
   "/v2/garage-stock-vouchers": "/garage-stock-vouchers",
   "/v2/garage-goods-receipts": "/garage-stock-vouchers",
   "/v2/garage-stock-balances": "/garage-stock-balances",
+  "/v2/garage-items": "/garage-items",
   "/v2/garage-procurement": "/garage-procurement",
   "/v2/loans": "/loans-tool",
   "/v2/spreadsheet-personal": "/spreadsheet-personal",
@@ -370,6 +375,11 @@ const GarageStockBalancesPage = lazy(() =>
     default: m.GarageStockBalancesPage,
   })),
 );
+const GarageItemsPage = lazy(() =>
+  import("@/v2/modules/items-garage").then((m) => ({
+    default: m.GarageItemsPage,
+  })),
+);
 const GarageProcurementRequestsPage = lazy(() =>
   import("@/v2/modules/garage-procurement-requests/GarageProcurementRequestsPage").then(
     (m) => ({
@@ -465,6 +475,7 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "garage-cases": GarageCasesPage,
   "garage-stock-vouchers": GarageStockVouchersPage,
   "garage-stock-balances": GarageStockBalancesPage,
+  "garage-items": GarageItemsPage,
   "garage-procurement": GarageProcurementRequestsPage,
   "garage-opex": GarageOpex,
   "garage-cashflow": GarageCashflowPage,

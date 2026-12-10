@@ -8,6 +8,10 @@ import {
   type GarageSourceDocumentViewerProps,
 } from "@/v2/core/cases-garage";
 import { V2TraceabilityDrawer } from "@/v2/shared/components/organisms/v2-document-traceability";
+import {
+  GarageCasePrintFrame,
+  useGarageCasePrint,
+} from "../components/garage-case-print";
 import { GarageCaseLinkedDocsPanel } from "../components/garage-case-linked-docs-panel";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -23,6 +27,7 @@ import { useGarageCaseDocumentSelection } from "../hooks/useGarageCaseDocumentSe
 import { useGarageCaseDrawerHistory } from "../hooks/useGarageCaseDrawerHistory";
 import { useGarageCaseDrawerView } from "../hooks/useGarageCaseDrawerView";
 import { useGarageCaseSelection } from "../hooks/useGarageCaseSelection";
+import { useGarageCaseStatusChange } from "../hooks/useGarageCaseStatusChange";
 import type { GarageCaseDrawerTab } from "../hooks/useGarageCaseOpenParam";
 import { buildGarageCaseDrawerPanels } from "./GarageCaseDetailDrawer.panels";
 import { GarageCaseDiscardConfirm } from "./GarageCaseDiscardConfirm";
@@ -36,6 +41,8 @@ export interface GarageCaseDetailDrawerProps {
   onClose: () => void;
   /** Đầu công ty của báo giá, ghép từ tầng app. */
   QuoteLetterhead?: React.ComponentType;
+  /** Đầu công ty của bản in A4 (Báo giá sửa chữa, Lợi nhuận dự kiến), ghép từ tầng app. */
+  PrintHeader?: React.ComponentType;
   /** Hộp chọn hóa đơn để gắn vào phiếu, ghép từ tầng app. */
   InvoicePicker?: React.ComponentType<GarageInvoicePickerProps>;
   SourceDocumentViewer?: React.ComponentType<GarageSourceDocumentViewerProps>;
@@ -48,6 +55,7 @@ export function GarageCaseDetailDrawer({
   openEdit,
   onClose,
   QuoteLetterhead,
+  PrintHeader,
   InvoicePicker,
   SourceDocumentViewer,
 }: GarageCaseDetailDrawerProps) {
@@ -68,6 +76,7 @@ export function GarageCaseDetailDrawer({
     },
   });
   const sync = useGarageCaseKgaraSync(caseId, detail.data);
+  const statusChange = useGarageCaseStatusChange(detail.data);
   const guard = useGarageCaseGuardedSelection({
     currentId: caseId,
     editing: edit.editing,
@@ -85,6 +94,8 @@ export function GarageCaseDetailDrawer({
     loading: grossProfit.isPending,
     failed: Boolean(grossProfit.error),
   };
+  // Đang sửa thì in từ bản nháp (chưa cần lưu).
+  const printer = useGarageCasePrint(detail.data, entry?.draft);
   const [linkedDocsOpen, setLinkedDocsOpen] = React.useState(false);
 
   const sidePanel = (financialsOnly: boolean) =>
@@ -134,6 +145,8 @@ export function GarageCaseDetailDrawer({
         badges={badges}
         edit={edit}
         sync={sync}
+        statusChange={statusChange}
+        print={{ onPrint: printer.print }}
         onOpenLinkedDocs={() => setLinkedDocsOpen(true)}
         linkedDocsCount={badges?.documents}
         panels={buildGarageCaseDrawerPanels({
@@ -152,6 +165,7 @@ export function GarageCaseDetailDrawer({
         rightPanel={sidePanel(false)}
         financialsRightPanel={sidePanel(true)}
       />
+      <GarageCasePrintFrame printer={printer} PrintHeader={PrintHeader} />
       <V2TraceabilityDrawer
         open={linkedDocsOpen}
         onClose={() => setLinkedDocsOpen(false)}

@@ -285,6 +285,14 @@ export const garageCasesLocale: V2ModuleLocale = {
       ojLocked: "Xe tài khoản OJ luôn là phân loại OJ",
       fromKgara: "Phân loại từ KGara",
     },
+    statusSelect: {
+      label: "Trạng thái phiếu",
+      confirmCancelTitle: "Hủy phiếu dịch vụ?",
+      confirmCancelMessage:
+        "Phiếu chuyển sang trạng thái Hủy. Có thể mở lại về Tiếp nhận sau.",
+      confirmCancel: "Hủy phiếu",
+      keep: "Giữ nguyên",
+    },
     exclusion: {
       reports: "Không tính vào báo cáo",
       debt: "Không theo dõi công nợ",
@@ -774,6 +782,14 @@ export const garageCasesLocale: V2ModuleLocale = {
       ojHasInvoice: "Invoiced",
       ojLocked: "Cases of the OJ account are always classified as OJ",
       fromKgara: "KGara classification",
+    },
+    statusSelect: {
+      label: "Case status",
+      confirmCancelTitle: "Cancel this service case?",
+      confirmCancelMessage:
+        "The case moves to Cancelled. You can reopen it to Intake later.",
+      confirmCancel: "Cancel case",
+      keep: "Keep",
     },
     exclusion: {
       reports: "Exclude from reports",

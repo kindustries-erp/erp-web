@@ -1,5 +1,6 @@
 import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   caseDetail,
   caseLine,
@@ -27,9 +28,17 @@ const record = caseDetail({
   ],
 });
 
-function Demo({ editing }: { editing: boolean }) {
+/** Phiếu tạo trên ERP: phần báo giá sửa được. */
+const nativeRecord = { ...record, origin: "NATIVE" as const };
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false, enabled: false } },
+});
+
+function Demo({ editing, native }: { editing: boolean; native?: boolean }) {
+  const source = native ? nativeRecord : record;
   const [draft, setDraft] = React.useState(() =>
-    createGarageCaseEntryDraft(record),
+    createGarageCaseEntryDraft(source),
   );
   const seq = React.useRef(0);
   const form = {
@@ -37,6 +46,8 @@ function Demo({ editing }: { editing: boolean }) {
     errors: null,
     onHeaderChange: (header: typeof draft.header) =>
       setDraft((d) => ({ ...d, header })),
+    onQuoteChange: (quote: typeof draft.quote) =>
+      setDraft((d) => ({ ...d, quote })),
     onLinesChange: (lines: typeof draft.lines) =>
       setDraft((d) => ({ ...d, lines })),
     onAddLine: (type?: string) => {
@@ -48,9 +59,9 @@ function Demo({ editing }: { editing: boolean }) {
     },
   };
   return (
-    <div className="max-w-5xl">
+    <div className="max-w-7xl">
       <GarageCaseEntryView
-        record={record}
+        record={source}
         form={editing ? form : undefined}
         onRevert={editing ? undefined : () => undefined}
       />
@@ -61,6 +72,14 @@ function Demo({ editing }: { editing: boolean }) {
 const meta: Meta<typeof Demo> = {
   title: "Core/CasesGarage/GarageCaseEntryView",
   component: Demo,
+  // Ô số điện thoại tìm khách qua react-query
+  decorators: [
+    (Story) => (
+      <QueryClientProvider client={queryClient}>
+        <Story />
+      </QueryClientProvider>
+    ),
+  ],
 };
 
 export default meta;
@@ -70,3 +89,6 @@ type Story = StoryObj<typeof Demo>;
 export const View: Story = { args: { editing: false } };
 
 export const Editing: Story = { args: { editing: true } };
+
+/** Phiếu NATIVE đang sửa: panel báo giá nhập được (nhãn bên trái, ô bên phải). */
+export const NativeEditing: Story = { args: { editing: true, native: true } };

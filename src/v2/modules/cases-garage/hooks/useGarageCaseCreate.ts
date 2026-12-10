@@ -4,6 +4,7 @@ import {
   buildGarageCaseCreatePayload,
   createNewGarageCaseEntryDraft,
   createNewGarageCaseLineDraft,
+  GarageCaseEntrySaveStep,
   validateGarageCaseEntryDraft,
   type GarageCaseEntryDraft,
   type GarageCaseEntryErrors,
@@ -19,6 +20,7 @@ import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { casesApi } from "../api/casesApi";
 import { invalidateCaseData } from "../api/queries/invalidateCaseData";
+import { GARAGE_CASE_ENTRY_FAILED_KEYS } from "./garageCaseEntrySave.config";
 
 const toast = (title: string, variant: "success" | "destructive") =>
   useV2ToastStore.getState().showToast({ title, variant });
@@ -33,6 +35,8 @@ interface Session {
   key: string;
   draft: GarageCaseEntryDraft;
   errors: GarageCaseEntryErrors | null;
+  /** Phân loại ERP; lưu bằng `PATCH :id/config` ngay sau khi tạo (endpoint tính lại phân loại và luật OJ). */
+  categoryId: string | null;
   dirty: boolean;
 }
 
@@ -64,6 +68,7 @@ export function useGarageCaseCreate(
       key,
       draft: createNewGarageCaseEntryDraft(prefill.data ?? {}),
       errors: null,
+      categoryId: null,
       dirty: false,
     });
   }
@@ -73,6 +78,17 @@ export function useGarageCaseCreate(
     setSession((s) => s && { ...s, ...patch, dirty: true });
 
   const saving = createMutation.isPending || fromReceptionMutation.isPending;
+
+  // Phiếu đã tạo: lỗi phân loại chỉ báo, không chặn mở phiếu (sửa lại được ở drawer chi tiết).
+  const saveCategory = async (caseId: string, categoryId: string) => {
+    try {
+      await casesApi.updateConfig(caseId, { categoryId });
+    } catch (error) {
+      const [key, fallback] =
+        GARAGE_CASE_ENTRY_FAILED_KEYS[GarageCaseEntrySaveStep.CONFIG];
+      toast(extractV2ApiError(error, t(key, fallback)), "destructive");
+    }
+  };
 
   const save = async () => {
     if (!active || saving) return;
@@ -104,6 +120,8 @@ export function useGarageCaseCreate(
         caseId = result.data.id;
         caseCode = result.data.caseCode;
       }
+      if (caseId && active.categoryId)
+        await saveCategory(caseId, active.categoryId);
       await invalidateCaseData(qc);
       toast(
         t("v2.garageCasesPage.create.created", {
@@ -130,6 +148,7 @@ export function useGarageCaseCreate(
         errors: active.errors,
         onHeaderChange: (header) =>
           update({ draft: { ...active.draft, header } }),
+        onQuoteChange: (quote) => update({ draft: { ...active.draft, quote } }),
         onLinesChange: (lines) => update({ draft: { ...active.draft, lines } }),
         onAddLine: (productTypeCode) => {
           seq.current += 1;
@@ -161,6 +180,8 @@ export function useGarageCaseCreate(
           ),
         )
       : null,
+    categoryId: active?.categoryId ?? null,
+    setCategoryId: (categoryId: string | null) => update({ categoryId }),
     dirty: !!active?.dirty,
     saving,
     save: () => void save(),

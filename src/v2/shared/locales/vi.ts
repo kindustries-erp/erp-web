@@ -95,6 +95,8 @@ export const v2Vi = {
         sysTags: "Quản lý thẻ",
         customFields: "Trường tùy chỉnh",
         vehicleCheckSettings: "Cấu hình tiếp nhận xe",
+        garageItems: "Danh mục hàng Garage",
+        // v2-module:items-garage:locale-vi
         // plop:v2-nav-items
       },
       searchPlaceholder: "Tìm nhanh phân hệ...",
@@ -105,6 +107,18 @@ export const v2Vi = {
     appearance: {
       title: "Giao diện & Ngôn ngữ",
       subtitle: "Tùy chỉnh chủ đề màu sắc và ngôn ngữ hiển thị",
+    },
+    liveCamera: {
+      title: "Chụp ảnh",
+      shutter: "Chụp",
+      retake: "Chụp lại",
+      use: "Dùng ảnh",
+      done: "Xong",
+      taken: "Đã dùng {{count}} ảnh",
+      starting: "Đang mở camera…",
+      error:
+        "Không mở được camera trong trang. Kiểm tra quyền camera của trình duyệt hoặc dùng camera của máy.",
+      fallback: "Dùng camera của máy",
     },
     common: {
       amountInWordsPrefix: "Bằng chữ:",

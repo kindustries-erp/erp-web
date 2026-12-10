@@ -1,5 +1,6 @@
 export * from "./v2-modal";
 export * from "./v2-confirm-modal";
+export * from "./v2-live-camera";
 export * from "./v2-branch-badge";
 export * from "./v2-breadcrumb";
 export * from "./v2-language-switcher";
