@@ -6,11 +6,14 @@ import {
   fireEvent,
   cleanup,
   act,
+  within,
 } from "@testing-library/react";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
 import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
+import { V2PopoverAlign, V2PopoverSide } from "@/v2/shared/types";
 import { V2DrawerFloatingDock } from "@/v2/shared/components/organisms/v2-drawer-floating-dock";
 import { V2MiniViewCard } from "./V2MiniViewCard";
+import { computeMiniViewPopoverBounds } from "./V2MiniViewPopoverWindow.helper";
 import type { MiniViewAdapterHook } from "./V2MiniViewCard.type";
 
 describe("V2MiniViewCard", () => {
@@ -118,9 +121,21 @@ describe("V2MiniViewCard", () => {
     });
     fireEvent.click(previewBtns[0]);
     fireEvent.click(previewBtns[1]);
-    expect(screen.getAllByTestId("v2-mini-view-popover-content")).toHaveLength(
-      2,
+    const popoverContents = screen.getAllByTestId(
+      "v2-mini-view-popover-content",
     );
+    expect(popoverContents).toHaveLength(2);
+    expect(within(popoverContents[0]).queryByText("PDV-2026-009")).toBeNull();
+    expect(
+      within(popoverContents[0]).queryByRole("button", {
+        name: /Xem nhanh chi tiết/i,
+      }),
+    ).toBeNull();
+    expect(
+      within(popoverContents[0]).getByRole("button", {
+        name: /Mở Full Drawer/i,
+      }),
+    ).toBeInTheDocument();
 
     fireEvent.pointerDown(
       screen.getByRole("button", { name: "Ngoài vùng thẻ" }),
@@ -139,10 +154,13 @@ describe("V2MiniViewCard", () => {
       1,
     );
 
-    // Bấm mở tab Tài chính
-    const finButtons = screen.getAllByRole("button", { name: "Tài chính" });
-    fireEvent.click(finButtons[0]);
+    // Bấm mở tab Tài chính trên thẻ 1 -> gọi onOpenFull("financials") và tự đóng thẻ 1
+    const card1 = screen.getByTestId("v2-mini-view-card-garage_case:case-9");
+    fireEvent.click(within(card1).getByRole("button", { name: "Tài chính" }));
     expect(onOpenFull).toHaveBeenCalledWith("financials");
+    expect(
+      screen.queryByTestId("v2-mini-view-card-garage_case:case-9"),
+    ).toBeNull();
   });
 
   it("supports custom renderStats + extraProps and hides Open Full Drawer when RBAC lacks permission", () => {
@@ -193,5 +211,128 @@ describe("V2MiniViewCard", () => {
     expect(
       screen.getByTestId("v2-mini-view-card-garage_case:case-9"),
     ).toBeInTheDocument();
+  });
+
+  it("aligns popover top with card using V2PopoverSide/V2PopoverAlign enums and supports drag + resize", () => {
+    const rightBounds = computeMiniViewPopoverBounds(
+      { x: 16, y: 72, width: 320, height: 240 },
+      {
+        side: V2PopoverSide.RIGHT,
+        align: V2PopoverAlign.START,
+        viewportWidth: 1440,
+        viewportHeight: 900,
+      },
+    );
+    expect(rightBounds.x).toBe(344);
+    expect(rightBounds.y).toBe(72);
+
+    const flippedLeftBounds = computeMiniViewPopoverBounds(
+      { x: 1080, y: 72, width: 320, height: 240 },
+      {
+        side: V2PopoverSide.RIGHT,
+        align: V2PopoverAlign.START,
+        viewportWidth: 1440,
+        viewportHeight: 900,
+      },
+    );
+    expect(flippedLeftBounds.x).toBe(692);
+    expect(flippedLeftBounds.y).toBe(72);
+
+    act(() => {
+      useV2MiniViewStore.getState().openMiniView({
+        docType: "garage_case",
+        recordId: "case-pos",
+        title: "PDV-POS",
+      });
+    });
+
+    render(<HostHarness />);
+    const card = screen.getByTestId("v2-mini-view-card-garage_case:case-pos");
+    const entry = useV2MiniViewStore.getState().entries["garage_case:case-pos"];
+    expect(card.style.transform).toBe(
+      `translate3d(${entry.x}px, ${entry.y}px, 0)`,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Xem nhanh chi tiết/i }),
+    );
+    const popoverWin = screen.getByTestId("v2-mini-view-popover-window");
+    const expected = computeMiniViewPopoverBounds(entry, {
+      side: V2PopoverSide.RIGHT,
+      align: V2PopoverAlign.START,
+    });
+    expect(popoverWin.style.transform).toBe(
+      `translate3d(${expected.x}px, ${expected.y}px, 0)`,
+    );
+
+    // Drag header
+    const header = screen.getByTestId("v2-mini-view-popover-header");
+    fireEvent.pointerDown(header, { button: 0, clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(window, { clientX: 140, clientY: 130 });
+    fireEvent.pointerUp(window);
+    expect(popoverWin.style.transform).not.toBe(
+      `translate3d(${expected.x}px, ${expected.y}px, 0)`,
+    );
+
+    // Resize bottom-right corner
+    const corner = screen.getByTestId("v2-mini-view-popover-resize-corner");
+    const initialWidth = Number.parseInt(popoverWin.style.width, 10);
+    fireEvent.pointerDown(corner, { button: 0, clientX: 400, clientY: 300 });
+    fireEvent.pointerMove(window, { clientX: 460, clientY: 380 });
+    fireEvent.pointerUp(window);
+    expect(Number.parseInt(popoverWin.style.width, 10)).toBeGreaterThan(
+      initialWidth,
+    );
+    expect(popoverWin.style.height).not.toBe("");
+  });
+
+  it("supports hideQuickPopover, openFullLabel, and extraActions for Mini Canvas cards", () => {
+    const onMiniCanvas = vi.fn();
+    const onOpenFullCanvas = vi.fn();
+    act(() => {
+      useV2MiniViewStore.getState().openMiniView({
+        docType: "traceability_canvas",
+        recordId: "case-canvas-1",
+        title: "Chứng từ liên kết: PDV-001",
+        width: 520,
+        height: 380,
+      });
+    });
+
+    render(
+      <V2MiniViewCard
+        entry={
+          useV2MiniViewStore.getState().entries[
+            "traceability_canvas:case-canvas-1"
+          ]!
+        }
+        useAdapter={() => ({
+          loading: false,
+          summaryFields: [],
+          hideQuickPopover: true,
+          openFullLabel: "Mở Full Drawer Canvas",
+          extraActions: [
+            {
+              key: "toggle",
+              label: "Đổi hướng",
+              onClick: onMiniCanvas,
+            },
+          ],
+          renderStats: () => <div data-testid="mini-canvas-slot">Canvas</div>,
+          onOpenFullDrawer: onOpenFullCanvas,
+        })}
+      />,
+    );
+
+    expect(screen.getByTestId("mini-canvas-slot")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Xem nhanh chi tiết/i }),
+    ).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Đổi hướng" }));
+    expect(onMiniCanvas).toHaveBeenCalledTimes(1);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Mở Full Drawer Canvas" }),
+    );
+    expect(onOpenFullCanvas).toHaveBeenCalledWith(undefined);
   });
 });

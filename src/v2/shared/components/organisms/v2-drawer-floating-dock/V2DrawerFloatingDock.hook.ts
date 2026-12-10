@@ -39,7 +39,7 @@ export function useMinimizedDockItems() {
       .map((e) => ({
         id: e.id,
         title: e.title,
-        restore: e.restore,
+        restore: () => e.restore(false),
         close: e.close,
         canMaximize: true,
         canClose: true,

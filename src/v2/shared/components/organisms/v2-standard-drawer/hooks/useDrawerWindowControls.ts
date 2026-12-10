@@ -123,7 +123,7 @@ export function useDrawerWindowControls(
     isMinimized,
     minimize,
     restore,
-    enableMinimize: props.enableMinimize ?? false,
+    enableMinimize: props.enableMinimize ?? true,
     enableMiniView,
     switchToMiniView,
     enableResize,

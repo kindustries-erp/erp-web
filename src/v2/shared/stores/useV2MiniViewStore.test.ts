@@ -103,4 +103,23 @@ describe("useV2MiniViewStore", () => {
     expect(entry?.renderStats).toBe(renderStats);
     expect(entry?.statsLayout).toBe("grid-3");
   });
+
+  it("opens new mini views at top-left by default and cascades offset", () => {
+    const store = useV2MiniViewStore.getState();
+    const id1 = store.openMiniView({
+      docType: "garage_case",
+      recordId: "tl-1",
+      title: "PDV-TL-1",
+    });
+    const id2 = store.openMiniView({
+      docType: "invoice",
+      recordId: "tl-2",
+      title: "HD-TL-2",
+    });
+    const entries = useV2MiniViewStore.getState().entries;
+    expect(entries[id1]?.x).toBe(16);
+    expect(entries[id1]?.y).toBe(16);
+    expect(entries[id2]?.x).toBe(40);
+    expect(entries[id2]?.y).toBe(40);
+  });
 });

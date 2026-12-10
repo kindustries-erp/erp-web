@@ -110,3 +110,8 @@ export enum TraceabilityLayoutDirection {
   HORIZONTAL = "horizontal",
   VERTICAL = "vertical",
 }
+
+export enum TraceabilityCanvasVariant {
+  DEFAULT = "default",
+  MINIMALIST = "minimalist",
+}

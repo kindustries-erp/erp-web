@@ -1,4 +1,7 @@
+import * as React from "react";
+import { Network } from "lucide-react";
 import type { MiniViewAdapterHook } from "@/v2/shared/components/molecules/v2-mini-view-card";
+import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
 import { useCaseDetailQuery } from "@/v2/modules/cases-garage/api/queries/useCaseDetailQueries";
 import {
   buildFullOpener,
@@ -100,6 +103,26 @@ export const useGarageCaseMiniAdapter: MiniViewAdapterHook = (entry) => {
     tabs: [
       { key: "detail", label: "Chi tiết" },
       { key: "financials", label: "Tài chính" },
+    ],
+    extraActions: [
+      {
+        key: "mini-canvas",
+        label: t("v2.miniView.openMiniCanvas", "Sơ đồ mini"),
+        icon: React.createElement(Network, { className: "h-3 w-3" }),
+        onClick: () =>
+          useV2MiniViewStore.getState().openMiniView({
+            docType: "traceability_canvas",
+            recordId: entry.recordId,
+            title: `${t("v2.traceability.drawerTitle", "Chứng từ liên kết")}: ${data.caseCode || entry.title}`,
+            subtitle:
+              [data.licensePlate, data.customerName]
+                .filter(Boolean)
+                .join(" · ") || entry.subtitle,
+            width: 520,
+            height: 380,
+            extraProps: { sourceType: "garage_case" },
+          }),
+      },
     ],
     onOpenFullDrawer: openFull,
   };

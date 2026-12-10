@@ -8,6 +8,7 @@ import {
 } from "./V2TraceabilityCanvas";
 import "../../traceability.locale";
 import {
+  TraceabilityCanvasVariant,
   TraceabilityLayoutDirection,
   type TraceabilityGraphData,
   type TraceabilityNode,
@@ -235,5 +236,22 @@ describe("V2TraceabilityCanvas", () => {
     ).toBeGreaterThan(0);
     expect(screen.queryByTestId("v2-trace-node-full-detail-btn")).toBeNull();
     expect(screen.queryByTestId("v2-trace-node-detail-modal")).toBeNull();
+  });
+
+  it("renders minimalist nodes, compact controls, and expands all connections in MINIMALIST variant", () => {
+    render(
+      <V2TraceabilityCanvas
+        graph={branchedGraph}
+        direction={TraceabilityLayoutDirection.HORIZONTAL}
+        variant={TraceabilityCanvasVariant.MINIMALIST}
+      />,
+    );
+
+    expect(screen.getAllByTestId("v2-trace-minimal-node").length).toBe(4);
+    expect(screen.getByTestId("v2-trace-canvas-controls")).toBeInTheDocument();
+    expect(screen.getByTestId("v2-trace-zoom-in-btn")).toBeInTheDocument();
+    expect(screen.getByTestId("v2-trace-fit-view-btn")).toBeInTheDocument();
+    expect(screen.queryByTestId("v2-trace-canvas-legend")).toBeNull();
+    expect(screen.getByText("GL-01")).toBeInTheDocument();
   });
 });

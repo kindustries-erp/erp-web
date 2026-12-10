@@ -38,6 +38,8 @@ export interface GarageCaseDetailDrawerProps {
   openTab: GarageCaseDrawerTab;
   /** `openMode=edit` trên URL: mở form sửa khi tải xong. */
   openEdit?: boolean;
+  /** Mở sẵn drawer sơ đồ chứng từ liên kết (vd: mở từ Mini Canvas). */
+  defaultLinkedDocsOpen?: boolean;
   onClose: () => void;
   /** Đầu công ty của báo giá, ghép từ tầng app. */
   QuoteLetterhead?: React.ComponentType;
@@ -53,6 +55,7 @@ export function GarageCaseDetailDrawer({
   caseId,
   openTab,
   openEdit,
+  defaultLinkedDocsOpen = false,
   onClose,
   QuoteLetterhead,
   PrintHeader,
@@ -96,7 +99,9 @@ export function GarageCaseDetailDrawer({
   };
   // Đang sửa thì in từ bản nháp (chưa cần lưu).
   const printer = useGarageCasePrint(detail.data, entry?.draft);
-  const [linkedDocsOpen, setLinkedDocsOpen] = React.useState(false);
+  const [linkedDocsOpen, setLinkedDocsOpen] = React.useState(
+    defaultLinkedDocsOpen,
+  );
 
   const sidePanel = (financialsOnly: boolean) =>
     detail.data ? (
@@ -184,6 +189,21 @@ export function GarageCaseDetailDrawer({
         onClose={() => setLinkedDocsOpen(false)}
         docCode={detail.data?.caseCode}
         count={badges?.documents}
+        miniView={
+          detail.data
+            ? {
+                docType: "traceability_canvas",
+                recordId: detail.data.id,
+                title: `${t("v2.traceability.drawerTitle", "Chứng từ liên kết")}: ${detail.data.caseCode}`,
+                subtitle: [detail.data.licensePlate, detail.data.customerName]
+                  .filter(Boolean)
+                  .join(" · "),
+                width: 520,
+                height: 380,
+                extraProps: { sourceType: "garage_case" },
+              }
+            : undefined
+        }
       >
         <GarageCaseLinkedDocsPanel
           caseId={caseId}

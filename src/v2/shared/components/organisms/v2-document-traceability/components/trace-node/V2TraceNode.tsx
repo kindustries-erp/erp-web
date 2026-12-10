@@ -20,6 +20,7 @@ import {
 import { V2TraceNodeBody } from "./V2TraceNodeBody";
 import { V2TraceNodeFooter } from "./V2TraceNodeFooter";
 import { V2TraceNodeDetailWing } from "./V2TraceNodeDetailWing";
+import { V2TraceMinimalNode } from "./V2TraceMinimalNode";
 import {
   areTraceNodePropsEqual,
   getTraceNodeCardClassName,
@@ -34,6 +35,20 @@ export const V2TraceNode = React.memo(function V2TraceNode({
   dragging,
 }: NodeProps<TraceDocFlowNode>) {
   const { t } = useV2Translation();
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), COPIED_MS);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  if (data.minimalist) {
+    return (
+      <V2TraceMinimalNode data={data} selected={selected} dragging={dragging} />
+    );
+  }
+
   const {
     node,
     allowEdit,
@@ -49,13 +64,6 @@ export const V2TraceNode = React.memo(function V2TraceNode({
   const meta = getTraceabilityVisualMeta(node);
   const isJournal = node.docType === "JOURNAL_ENTRY";
   const isManual = isManualSettlementNode(node);
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), COPIED_MS);
-    return () => clearTimeout(timer);
-  }, [copied]);
 
   const canOpen =
     !node.restricted &&

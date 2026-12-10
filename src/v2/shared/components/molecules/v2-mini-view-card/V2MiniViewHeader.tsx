@@ -1,8 +1,21 @@
 import * as React from "react";
 import { GripVertical, Lock, Minus, Pin, PinOff, X } from "lucide-react";
-import { V2Badge, V2Button, V2Text } from "@/v2/shared/components/atoms";
+import {
+  AppTooltip,
+  V2Badge,
+  V2Button,
+  V2Text,
+} from "@/v2/shared/components/atoms";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { V2PopoverSide } from "@/v2/shared/types/v2-popover.type";
 import { cn } from "@/v2/shared/utils/cn";
+
+const MINI_VIEW_HEADER_CONTROLS_CONFIG = {
+  actionGroupClass: "flex items-center gap-0.5 shrink-0",
+  iconBtnSize: "icon-xs" as const,
+  iconBtnClass: "h-6 w-6",
+  iconClass: "h-3 w-3",
+} as const;
 
 export interface V2MiniViewHeaderProps {
   title: string;
@@ -92,54 +105,79 @@ export const V2MiniViewHeader: React.FC<V2MiniViewHeaderProps> = ({
         </div>
       </div>
 
-      <div className="flex items-center gap-0.5 shrink-0" data-no-drag>
-        <V2Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          onClick={onTogglePin}
-          aria-pressed={isPinned}
-          aria-label={pinLabel}
-          title={pinLabel}
-          className={cn(
-            "h-6 w-6",
-            isPinned && "bg-primary/10 text-primary hover:bg-primary/20",
-          )}
+      <div
+        className={MINI_VIEW_HEADER_CONTROLS_CONFIG.actionGroupClass}
+        data-no-drag
+      >
+        <AppTooltip
+          content={pinLabel}
+          side={V2PopoverSide.BOTTOM}
+          triggerOnFocus={false}
         >
-          {isPinned ? (
-            <PinOff className="h-3 w-3" />
-          ) : (
-            <Pin className="h-3 w-3" />
-          )}
-        </V2Button>
+          <V2Button
+            type="button"
+            variant="ghost"
+            size={MINI_VIEW_HEADER_CONTROLS_CONFIG.iconBtnSize}
+            onClick={onTogglePin}
+            aria-pressed={isPinned}
+            aria-label={pinLabel}
+            className={cn(
+              MINI_VIEW_HEADER_CONTROLS_CONFIG.iconBtnClass,
+              isPinned && "bg-primary/10 text-primary hover:bg-primary/20",
+            )}
+          >
+            {isPinned ? (
+              <PinOff className={MINI_VIEW_HEADER_CONTROLS_CONFIG.iconClass} />
+            ) : (
+              <Pin className={MINI_VIEW_HEADER_CONTROLS_CONFIG.iconClass} />
+            )}
+          </V2Button>
+        </AppTooltip>
 
-        <V2Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          onClick={onMinimize}
-          aria-label={t(
-            "v2.miniView.minimize",
-            "Thu nhỏ vào dock góc dưới phải",
-          )}
-          title={t("v2.miniView.minimize", "Thu nhỏ vào dock góc dưới phải")}
-          className="h-6 w-6"
+        <AppTooltip
+          content={t("v2.miniView.minimize", "Thu nhỏ vào dock góc dưới phải")}
+          side={V2PopoverSide.BOTTOM}
+          triggerOnFocus={false}
         >
-          <Minus className="h-3 w-3" />
-        </V2Button>
+          <V2Button
+            type="button"
+            variant="ghost"
+            size={MINI_VIEW_HEADER_CONTROLS_CONFIG.iconBtnSize}
+            onClick={onMinimize}
+            aria-label={t(
+              "v2.miniView.minimize",
+              "Thu nhỏ vào dock góc dưới phải",
+            )}
+            className={MINI_VIEW_HEADER_CONTROLS_CONFIG.iconBtnClass}
+          >
+            <Minus className={MINI_VIEW_HEADER_CONTROLS_CONFIG.iconClass} />
+          </V2Button>
+        </AppTooltip>
 
-        <V2Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          disabled={isPinned}
-          onClick={onClose}
-          aria-label={closeLabel}
-          title={closeLabel}
-          className={cn("h-6 w-6", isPinned && "opacity-45 cursor-not-allowed")}
+        <AppTooltip
+          content={closeLabel}
+          side={V2PopoverSide.BOTTOM}
+          triggerOnFocus={false}
         >
-          {isPinned ? <Lock className="h-3 w-3" /> : <X className="h-3 w-3" />}
-        </V2Button>
+          <V2Button
+            type="button"
+            variant="ghost"
+            size={MINI_VIEW_HEADER_CONTROLS_CONFIG.iconBtnSize}
+            disabled={isPinned}
+            onClick={onClose}
+            aria-label={closeLabel}
+            className={cn(
+              MINI_VIEW_HEADER_CONTROLS_CONFIG.iconBtnClass,
+              isPinned && "opacity-45 cursor-not-allowed",
+            )}
+          >
+            {isPinned ? (
+              <Lock className={MINI_VIEW_HEADER_CONTROLS_CONFIG.iconClass} />
+            ) : (
+              <X className={MINI_VIEW_HEADER_CONTROLS_CONFIG.iconClass} />
+            )}
+          </V2Button>
+        </AppTooltip>
       </div>
     </div>
   );

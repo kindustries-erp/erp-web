@@ -4,6 +4,7 @@ import { useAuthStore } from "@/modules/auth/domain/authStore";
 import { V2ErpAction } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
 import {
   showProcurementError,
   showProcurementSuccess,
@@ -186,6 +187,19 @@ export function useProcurementList<T extends { id: string }>(
     [],
   );
 
+  const openMiniView = React.useMemo(
+    () =>
+      config.miniViewDocType
+        ? (row: T) =>
+            useV2MiniViewStore.getState().openMiniView({
+              docType: config.miniViewDocType!,
+              recordId: row.id,
+              title: config.rowLabel(row),
+            })
+        : undefined,
+    [config],
+  );
+
   const currentUserId = useAuthStore((s) => s.profile?.id ?? null);
   const currentUserEmail = useAuthStore(
     (s) => s.profile?.email ?? s.employee?.email ?? null,
@@ -225,6 +239,7 @@ export function useProcurementList<T extends { id: string }>(
     currentUserId,
     currentUserEmail,
     openDrawer,
+    onOpenMiniView: openMiniView,
     start,
     openDelete: (row) => setDeleteTarget(row),
     orderFromRequest,

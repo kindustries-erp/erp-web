@@ -240,6 +240,7 @@ export interface LayoutSideBySideInput {
   onToggleExpand?: (nodeId: string) => void;
   onToggleGroup?: (groupId: string) => void;
   actions: TraceabilityCanvasActions;
+  minimalist?: boolean;
 }
 
 /**
@@ -260,6 +261,7 @@ export function layoutSideBySideChildGroups({
   onToggleExpand,
   onToggleGroup,
   actions,
+  minimalist = false,
 }: LayoutSideBySideInput): TraceDocFlowNode[] {
   const childGroups = detachedGroups
     .filter((g) => g.nestLevel >= 1 && g.memberIds.length > 0)
@@ -387,6 +389,7 @@ export function layoutSideBySideChildGroups({
           branchGroupId: branchInfo?.groupId,
           branchLinksCount: branchInfo?.count,
           isBranchCollapsed: branchInfo?.collapsed,
+          minimalist,
           onToggleExpand,
           onExpandGroup: onToggleGroup,
         },

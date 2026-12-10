@@ -50,21 +50,28 @@ describe("V2DrawerFloatingDock", () => {
 
     render(<V2DrawerFloatingDock />);
 
+    const pill = screen.getByTestId("v2-drawer-dock-pill-pr-1");
+    expect(pill.className).toContain("h-8");
+
     const restoreBtn = screen.getByRole("button", {
       name: /Khôi phục ngăn kéo: Đề nghị mua #PR-001/i,
     });
+    expect(restoreBtn).not.toHaveAttribute("title");
     fireEvent.click(restoreBtn);
     expect(restore).toHaveBeenCalledWith(false);
 
-    const maxBtn = screen.getByRole("button", {
-      name: /Mở rộng toàn màn hình: Đề nghị mua #PR-001/i,
+    const openDetailBtn = screen.getByRole("button", {
+      name: /Mở drawer chi tiết: Đề nghị mua #PR-001/i,
     });
-    fireEvent.click(maxBtn);
-    expect(restore).toHaveBeenCalledWith(true);
+    expect(openDetailBtn).not.toHaveAttribute("title");
+    fireEvent.click(openDetailBtn);
+    expect(restore).toHaveBeenCalledWith(false);
+    expect(restore).not.toHaveBeenCalledWith(true);
 
     const closeBtn = screen.getByRole("button", {
       name: /Đóng: Đề nghị mua #PR-001/i,
     });
+    expect(closeBtn).not.toHaveAttribute("title");
     fireEvent.click(closeBtn);
     expect(close).toHaveBeenCalledTimes(1);
   });

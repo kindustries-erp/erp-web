@@ -1,4 +1,12 @@
-import { Eye, Pencil, Scale, SlidersHorizontal, Users } from "lucide-react";
+import {
+  Eye,
+  Network,
+  Pencil,
+  PictureInPicture2,
+  Scale,
+  SlidersHorizontal,
+  Users,
+} from "lucide-react";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
 import type { GarageCaseListItem } from "../../cases";
 import type { GarageCaseTranslate } from "./GarageCaseColumns.type";
@@ -9,6 +17,10 @@ export interface GarageCaseRowActionContext {
   /** Có quyền sửa vụ việc garage. */
   canUpdate: boolean;
   onOpenDetail: (item: GarageCaseListItem) => void;
+  /** Mở thẻ Mini View của phiếu dịch vụ. */
+  onOpenMiniView?: (item: GarageCaseListItem) => void;
+  /** Mở Mini Canvas sơ đồ chứng từ liên kết của phiếu dịch vụ. */
+  onOpenMiniCanvas?: (item: GarageCaseListItem) => void;
   /** Mở chi tiết ở chế độ sửa. */
   onOpenEdit: (item: GarageCaseListItem) => void;
   /** Mở tab Tài chính để đối soát. */
@@ -40,6 +52,27 @@ export const buildGarageCaseRowActions =
             icon: <Eye className={ICON} />,
             onClick: () => ctx.onOpenDetail(item),
           },
+          ...(ctx.onOpenMiniView
+            ? [
+                {
+                  label: t("v2.miniView.openFromRow", "Mở Mini View"),
+                  icon: <PictureInPicture2 className={ICON} />,
+                  onClick: () => ctx.onOpenMiniView!(item),
+                },
+              ]
+            : []),
+          ...(ctx.onOpenMiniCanvas
+            ? [
+                {
+                  label: t(
+                    "v2.miniView.openCanvasFromRow",
+                    "Mở Sơ đồ liên kết (Mini)",
+                  ),
+                  icon: <Network className={ICON} />,
+                  onClick: () => ctx.onOpenMiniCanvas!(item),
+                },
+              ]
+            : []),
           {
             label: t(
               "v2.garageCases.rowActions.viewPartnerDetail",

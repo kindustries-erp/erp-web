@@ -20,6 +20,13 @@ export interface MiniViewDetailSection {
   fields: MiniViewFieldItem[];
 }
 
+export interface MiniViewExtraAction {
+  key: string;
+  label: string;
+  icon?: React.ReactNode;
+  onClick: () => void;
+}
+
 export interface MiniViewResolvedData {
   loading: boolean;
   error?: string | null;
@@ -40,6 +47,12 @@ export interface MiniViewResolvedData {
   /** Custom JSX render nội dung popover từ adapter */
   renderPopover?: MiniViewCustomRenderer;
   statsLayout?: MiniViewStatsLayout;
+  /** Ẩn nút Xem nhanh chi tiết (dùng cho Mini Canvas tự hiển thị sơ đồ trực tiếp) */
+  hideQuickPopover?: boolean;
+  /** Nhãn tùy biến cho nút mở Full Drawer ở chân thẻ */
+  openFullLabel?: string;
+  /** Các nút thao tác phụ ở chân thẻ (vd: mở Sơ đồ mini) */
+  extraActions?: MiniViewExtraAction[];
   /** Mở Full Drawer tương ứng (mở tại chỗ ở mọi trang qua Global Host) */
   onOpenFullDrawer?: (tabKey?: string) => void;
 }

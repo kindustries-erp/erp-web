@@ -11,6 +11,7 @@ import type { V2ModuleListTab } from "@/v2/shared/components/templates/v2-module
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { casesApi } from "../api/casesApi";
@@ -127,6 +128,28 @@ export function useGarageCasesListTab({
         t,
         canUpdate,
         onOpenDetail: (item) => open(item.id),
+        onOpenMiniView: (item) =>
+          useV2MiniViewStore.getState().openMiniView({
+            docType: "garage_case",
+            recordId: item.id,
+            title: item.caseCode,
+            subtitle: [item.licensePlate, item.customerName]
+              .filter(Boolean)
+              .join(" · "),
+            statusLabel: item.statusName ?? item.status,
+          }),
+        onOpenMiniCanvas: (item) =>
+          useV2MiniViewStore.getState().openMiniView({
+            docType: "traceability_canvas",
+            recordId: item.id,
+            title: `${t("v2.traceability.drawerTitle", "Chứng từ liên kết")}: ${item.caseCode}`,
+            subtitle: [item.licensePlate, item.customerName]
+              .filter(Boolean)
+              .join(" · "),
+            width: 520,
+            height: 380,
+            extraProps: { sourceType: "garage_case" },
+          }),
         onOpenEdit: (item) => open(item.id, { edit: true }),
         onOpenFinancials: (item) =>
           open(item.id, { tab: GarageCaseDrawerTab.FINANCIALS }),

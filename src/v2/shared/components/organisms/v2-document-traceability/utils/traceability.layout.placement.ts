@@ -6,6 +6,10 @@ import {
 export const CARD_WIDTH = 300;
 export const EXPANDED_CARD_WIDTH = 640;
 export const EXPANDED_GARAGE_WIDTH = 660;
+export const MINIMAL_CARD_WIDTH = 190;
+export const MINIMAL_CARD_HEIGHT = 62;
+export const MINIMAL_HORIZONTAL_GAP = 100;
+export const MINIMAL_VERTICAL_GAP = 76;
 
 /** Bố cục ngang: mỗi giai đoạn là một cột, chứng từ xếp dọc */
 export const HORIZONTAL = {

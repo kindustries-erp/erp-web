@@ -10,10 +10,54 @@ import {
   ChevronLeft,
   X,
 } from "lucide-react";
+import { AppTooltip } from "@/v2/shared/components/atoms";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { V2PopoverSide } from "@/v2/shared/types/v2-popover.type";
 import { cn } from "@/v2/shared/utils/cn";
 import type { DrawerHeaderProps } from "./DrawerHeader.type";
+
+const DRAWER_HEADER_CONTROLS_CONFIG = {
+  editBtnClass: "hidden h-7 px-2.5 py-0 sm:inline-flex",
+  dividerClass:
+    "h-4 w-px bg-border/70 dark:bg-white/[0.08] mx-1 hidden sm:block shrink-0",
+  iconBtnSize: "icon-xs" as const,
+  iconClass: "w-3.5 h-3.5",
+} as const;
+
+interface HeaderIconActionProps {
+  label: string;
+  onClick: () => void;
+  icon: React.ReactNode;
+  className?: string;
+  ariaPressed?: boolean;
+}
+
+const HeaderIconAction: React.FC<HeaderIconActionProps> = ({
+  label,
+  onClick,
+  icon,
+  className,
+  ariaPressed,
+}) => (
+  <AppTooltip
+    content={label}
+    side={V2PopoverSide.BOTTOM}
+    triggerOnFocus={false}
+  >
+    <V2Button
+      type="button"
+      variant="ghost"
+      size={DRAWER_HEADER_CONTROLS_CONFIG.iconBtnSize}
+      onClick={onClick}
+      aria-label={label}
+      aria-pressed={ariaPressed}
+      className={cn("cursor-pointer", className)}
+    >
+      {icon}
+    </V2Button>
+  </AppTooltip>
+);
 
 type DrawerHeaderControlsProps = Pick<
   DrawerHeaderProps,
@@ -80,124 +124,114 @@ export const DrawerHeaderControls: React.FC<DrawerHeaderControlsProps> = ({
       {headerExtra}
 
       {onToggleEdit && !isEditing && (
-        <V2Button
-          type="button"
-          variant="drawer-edit"
-          onClick={onToggleEdit}
-          aria-label={editAria}
-          title={editAria}
-          className="hidden h-7 px-2.5 py-0 sm:inline-flex"
+        <AppTooltip
+          content={editAria}
+          side={V2PopoverSide.BOTTOM}
+          triggerOnFocus={false}
         >
-          {editLabel}
-        </V2Button>
+          <V2Button
+            type="button"
+            variant="drawer-edit"
+            onClick={onToggleEdit}
+            aria-label={editAria}
+            className={DRAWER_HEADER_CONTROLS_CONFIG.editBtnClass}
+          >
+            {editLabel}
+          </V2Button>
+        </AppTooltip>
       )}
 
       {onToggleEdit && !isEditing && (
         <div
           data-testid="v2-drawer-header-divider"
-          className="h-4 w-px bg-border/70 dark:bg-white/[0.08] mx-1 hidden sm:block shrink-0"
+          className={DRAWER_HEADER_CONTROLS_CONFIG.dividerClass}
           aria-hidden="true"
         />
       )}
 
       {collapsibleRightPanel && onToggleRightPanel && (
-        <V2Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
+        <HeaderIconAction
+          label={panelAria}
           onClick={onToggleRightPanel}
-          aria-label={panelAria}
-          title={panelAria}
-          className="hidden lg:inline-flex text-muted-fg hover:text-foreground cursor-pointer"
-        >
-          {isRightPanelCollapsed ? (
-            <ChevronLeft className="w-3.5 h-3.5" />
-          ) : (
-            <ChevronRight className="w-3.5 h-3.5" />
-          )}
-        </V2Button>
+          className="hidden lg:inline-flex text-muted-fg hover:text-foreground"
+          icon={
+            isRightPanelCollapsed ? (
+              <ChevronLeft
+                className={DRAWER_HEADER_CONTROLS_CONFIG.iconClass}
+              />
+            ) : (
+              <ChevronRight
+                className={DRAWER_HEADER_CONTROLS_CONFIG.iconClass}
+              />
+            )
+          }
+        />
       )}
 
       {enablePin && onTogglePin && (
-        <V2Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
+        <HeaderIconAction
+          label={pinAria}
           onClick={onTogglePin}
-          aria-label={pinAria}
-          aria-pressed={isPinned}
-          title={pinAria}
+          ariaPressed={isPinned}
           className={cn(
-            "hidden lg:inline-flex cursor-pointer",
+            "hidden lg:inline-flex",
             isPinned
               ? "bg-primary/15 text-primary hover:bg-primary/20 hover:text-primary"
               : "text-muted-fg hover:text-foreground",
           )}
-        >
-          {isPinned ? (
-            <PinOff className="w-3.5 h-3.5" />
-          ) : (
-            <Pin className="w-3.5 h-3.5" />
-          )}
-        </V2Button>
+          icon={
+            isPinned ? (
+              <PinOff className={DRAWER_HEADER_CONTROLS_CONFIG.iconClass} />
+            ) : (
+              <Pin className={DRAWER_HEADER_CONTROLS_CONFIG.iconClass} />
+            )
+          }
+        />
       )}
 
       {enableMinimize && onMinimize && (
-        <V2Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
+        <HeaderIconAction
+          label={minimizeAria}
           onClick={onMinimize}
-          aria-label={minimizeAria}
-          title={minimizeAria}
-          className="text-muted-fg hover:text-foreground cursor-pointer"
-        >
-          <Minus className="w-3.5 h-3.5" />
-        </V2Button>
+          className="text-muted-fg hover:text-foreground"
+          icon={<Minus className={DRAWER_HEADER_CONTROLS_CONFIG.iconClass} />}
+        />
       )}
 
       {enableMiniView && onSwitchToMiniView && !isEditing && (
-        <V2Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
+        <HeaderIconAction
+          label={t("v2.miniView.openFromDrawer", "Thu sang Mini View")}
           onClick={onSwitchToMiniView}
-          aria-label={t("v2.miniView.openFromDrawer", "Thu sang Mini View")}
-          title={t("v2.miniView.openFromDrawer", "Thu sang Mini View")}
-          className="text-muted-fg hover:text-foreground cursor-pointer"
-        >
-          <PictureInPicture2 className="w-3.5 h-3.5" />
-        </V2Button>
+          className="text-muted-fg hover:text-foreground"
+          icon={
+            <PictureInPicture2
+              className={DRAWER_HEADER_CONTROLS_CONFIG.iconClass}
+            />
+          }
+        />
       )}
 
       {enableFullscreen && onToggleFullscreen && (
-        <V2Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
+        <HeaderIconAction
+          label={fullscreenAria}
           onClick={onToggleFullscreen}
-          aria-label={fullscreenAria}
-          title={fullscreenAria}
-          className="hidden lg:inline-flex text-muted-fg hover:text-foreground cursor-pointer"
-        >
-          {isFullscreen ? (
-            <Minimize2 className="w-3.5 h-3.5" />
-          ) : (
-            <Maximize2 className="w-3.5 h-3.5" />
-          )}
-        </V2Button>
+          className="hidden lg:inline-flex text-muted-fg hover:text-foreground"
+          icon={
+            isFullscreen ? (
+              <Minimize2 className={DRAWER_HEADER_CONTROLS_CONFIG.iconClass} />
+            ) : (
+              <Maximize2 className={DRAWER_HEADER_CONTROLS_CONFIG.iconClass} />
+            )
+          }
+        />
       )}
 
-      <V2Button
-        type="button"
-        variant="ghost"
-        size="icon-xs"
+      <HeaderIconAction
+        label={closeAriaLabel || t("v2.drawer.closeDrawer", "Đóng")}
         onClick={onClose}
-        aria-label={closeAriaLabel || t("v2.drawer.closeDrawer", "Đóng")}
-        className="text-muted-fg hover:text-foreground cursor-pointer"
-      >
-        <X className="w-3.5 h-3.5" />
-      </V2Button>
+        className="text-muted-fg hover:text-foreground"
+        icon={<X className={DRAWER_HEADER_CONTROLS_CONFIG.iconClass} />}
+      />
     </div>
   );
 };

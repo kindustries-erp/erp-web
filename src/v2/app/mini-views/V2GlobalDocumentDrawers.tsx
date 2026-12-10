@@ -29,6 +29,7 @@ export const LazyGarageCaseGlobalDrawer = React.lazy(() =>
                 ? cases.GarageCaseDrawerTab.FINANCIALS
                 : cases.GarageCaseDrawerTab.DETAIL
             }
+            defaultLinkedDocsOpen={tabKey === "linkedDocs"}
             onClose={onClose}
             QuoteLetterhead={company.GarageQuoteCompanyLetterhead}
             InvoicePicker={invoicePicker.GarageCaseInvoicePicker}
@@ -162,3 +163,5 @@ export const LazyProcurementOrderGlobalDrawer = React.lazy(() =>
     },
   })),
 );
+
+export { LazyTraceabilityCanvasGlobalDrawer } from "./V2GlobalTraceabilityDrawer";

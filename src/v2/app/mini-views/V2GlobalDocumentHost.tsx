@@ -9,6 +9,7 @@ import {
   LazyInvoiceGlobalDrawer,
   LazyProcurementOrderGlobalDrawer,
   LazyProcurementRequestGlobalDrawer,
+  LazyTraceabilityCanvasGlobalDrawer,
 } from "./V2GlobalDocumentDrawers";
 
 const GlobalDocumentSlot: React.FC<{
@@ -68,6 +69,14 @@ const GlobalDocumentSlot: React.FC<{
       return (
         <LazyProcurementOrderGlobalDrawer
           recordId={doc.recordId}
+          onClose={onClose}
+        />
+      );
+    case "traceability_canvas":
+      return (
+        <LazyTraceabilityCanvasGlobalDrawer
+          recordId={doc.recordId}
+          extraProps={doc.extraProps}
           onClose={onClose}
         />
       );

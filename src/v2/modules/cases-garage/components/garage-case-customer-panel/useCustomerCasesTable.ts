@@ -13,6 +13,7 @@ import {
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import { toCaseListParams } from "../../api/caseListParams";
 import { useCaseCustomerCasesQuery } from "../../api/queries/useCaseDetailQueries";
@@ -85,6 +86,16 @@ export function useCustomerCasesTable(
       t,
       canUpdate,
       onOpenDetail: select(GarageCaseOpenIntent.DETAIL),
+      onOpenMiniView: (item) =>
+        useV2MiniViewStore.getState().openMiniView({
+          docType: "garage_case",
+          recordId: item.id,
+          title: item.caseCode,
+          subtitle: [item.licensePlate, item.customerName]
+            .filter(Boolean)
+            .join(" · "),
+          statusLabel: item.statusName ?? item.status,
+        }),
       onOpenEdit: select(GarageCaseOpenIntent.EDIT),
       onOpenFinancials: select(GarageCaseOpenIntent.FINANCIALS),
     });

@@ -1,7 +1,13 @@
 import * as React from "react";
 import { ExternalLink } from "lucide-react";
-import { V2Badge, V2Button, V2Text } from "@/v2/shared/components/atoms";
+import {
+  AppTooltip,
+  V2Badge,
+  V2Button,
+  V2Text,
+} from "@/v2/shared/components/atoms";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { V2PopoverSide } from "@/v2/shared/types/v2-popover.type";
 import type { MiniViewResolvedData } from "./V2MiniViewCard.type";
 
 export interface V2MiniViewPopoverContentProps {
@@ -12,46 +18,41 @@ export interface V2MiniViewPopoverContentProps {
 
 export const V2MiniViewPopoverContent: React.FC<
   V2MiniViewPopoverContentProps
-> = ({ data, fallbackTitle, onSelectTab }) => {
+> = ({ data, onSelectTab }) => {
   const { t } = useV2Translation();
-  const title = data.title || fallbackTitle;
   const sections = data.detailSections ?? [];
   const lineItems = data.lineItems ?? [];
+  const openFullLabel =
+    data.openFullLabel ?? t("v2.miniView.openFullDrawer", "Mở Full Drawer");
 
   return (
     <div
       data-testid="v2-mini-view-popover-content"
-      className="flex flex-col gap-3 max-w-[380px] text-xs"
+      className="flex flex-col flex-1 min-h-0 gap-3 w-full text-xs"
     >
-      <div className="flex items-start justify-between gap-2 border-b border-border/60 pb-2">
-        <div className="min-w-0">
-          <V2Text
-            as="div"
-            variant="body-sm"
-            weight="semibold"
-            className="truncate"
-          >
-            {title}
-          </V2Text>
-          {data.subtitle && (
+      {(data.subtitle || data.statusLabel) && (
+        <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2">
+          {data.subtitle ? (
             <V2Text
               as="div"
               variant="caption"
               color="muted"
-              className="truncate"
+              className="truncate min-w-0"
             >
               {data.subtitle}
             </V2Text>
+          ) : (
+            <div />
+          )}
+          {data.statusLabel && (
+            <V2Badge variant="outline" className="shrink-0">
+              {data.statusLabel}
+            </V2Badge>
           )}
         </div>
-        {data.statusLabel && (
-          <V2Badge variant="outline" className="shrink-0">
-            {data.statusLabel}
-          </V2Badge>
-        )}
-      </div>
+      )}
 
-      <div className="max-h-[260px] overflow-y-auto pr-1 space-y-3">
+      <div className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-3">
         {(sections.length > 0
           ? sections
           : data.summaryFields.length > 0
@@ -139,28 +140,37 @@ export const V2MiniViewPopoverContent: React.FC<
       </div>
 
       {data.onOpenFullDrawer && (
-        <div className="flex flex-wrap items-center gap-1.5 border-t border-border/60 pt-2">
-          <V2Button
-            type="button"
-            size="xs"
-            variant="default"
-            onClick={() => onSelectTab(undefined)}
-            className="gap-1"
+        <div className="flex items-center justify-between gap-1.5 border-t border-border/60 pt-2">
+          <div className="flex flex-wrap items-center gap-1 min-w-0">
+            {data.tabs?.map((tab) => (
+              <V2Button
+                key={tab.key}
+                type="button"
+                size="xs"
+                variant="outline"
+                onClick={() => onSelectTab(tab.key)}
+                className="h-7 px-2 text-[11px]"
+              >
+                {tab.label}
+              </V2Button>
+            ))}
+          </div>
+          <AppTooltip
+            content={openFullLabel}
+            side={V2PopoverSide.TOP}
+            triggerOnFocus={false}
           >
-            <ExternalLink className="h-3 w-3" />
-            {t("v2.miniView.openFullDrawer", "Mở Full Drawer")}
-          </V2Button>
-          {data.tabs?.map((tab) => (
             <V2Button
-              key={tab.key}
               type="button"
-              size="xs"
-              variant="outline"
-              onClick={() => onSelectTab(tab.key)}
+              size="icon-xs"
+              variant="secondary"
+              onClick={() => onSelectTab(undefined)}
+              aria-label={openFullLabel}
+              className="h-7 w-7 shrink-0 ml-auto"
             >
-              {tab.label}
+              <ExternalLink className="h-3.5 w-3.5" />
             </V2Button>
-          ))}
+          </AppTooltip>
         </div>
       )}
     </div>

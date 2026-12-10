@@ -8,12 +8,14 @@ export interface GlobalDocumentDrawerRequest {
   docType: MiniViewDocType;
   recordId: string;
   tabKey?: string;
+  extraProps?: Record<string, unknown>;
 }
 
 export interface OpenGlobalDocumentInput {
   docType: MiniViewDocType;
   recordId: string;
   tabKey?: string;
+  extraProps?: Record<string, unknown>;
 }
 
 interface GlobalDocumentDrawerStoreState {
@@ -47,6 +49,7 @@ export const useV2GlobalDocumentDrawerStore =
           docType: input.docType,
           recordId: input.recordId,
           tabKey: input.tabKey,
+          extraProps: input.extraProps,
         };
         if (existingIdx >= 0) {
           const updated = [...state.openDocuments];

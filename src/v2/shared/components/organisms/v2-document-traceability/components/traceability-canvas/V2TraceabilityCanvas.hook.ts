@@ -35,6 +35,7 @@ export interface UseTraceabilityCanvasOptions {
   direction: TraceabilityLayoutDirection;
   allowEdit: boolean;
   isFullscreen: boolean;
+  minimalist?: boolean;
   actions: TraceabilityCanvasActions;
 }
 
@@ -51,6 +52,7 @@ export function useTraceabilityCanvas({
   direction,
   allowEdit,
   isFullscreen,
+  minimalist = false,
   actions,
 }: UseTraceabilityCanvasOptions) {
   const stableActions = useStableCanvasActions(actions);
@@ -59,7 +61,9 @@ export function useTraceabilityCanvas({
     () => new Set(),
   );
   const [collapsedGroupIds, setCollapsedGroupIds] = useState<Set<string>>(() =>
-    getDefaultCollapsedGroupIds(buildBranchGroups(graph)),
+    minimalist
+      ? new Set()
+      : getDefaultCollapsedGroupIds(buildBranchGroups(graph)),
   );
   const prevRootRef = useRef<string>(graph.rootId);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -70,8 +74,12 @@ export function useTraceabilityCanvas({
     prevRootRef.current = graph.rootId;
     setSelectedNodeId(null);
     setExpandedNodeIds(new Set());
-    setCollapsedGroupIds(getDefaultCollapsedGroupIds(buildBranchGroups(graph)));
-  }, [graph]);
+    setCollapsedGroupIds(
+      minimalist
+        ? new Set()
+        : getDefaultCollapsedGroupIds(buildBranchGroups(graph)),
+    );
+  }, [graph, minimalist]);
 
   const toggleNodeExpand = useCallback(
     (nodeId: string) =>
@@ -96,6 +104,7 @@ export function useTraceabilityCanvas({
         onToggleExpand: toggleNodeExpand,
         onToggleGroup: toggleGroupCollapse,
         actions: stableActions,
+        minimalist,
       }),
     [
       graph,
@@ -106,6 +115,7 @@ export function useTraceabilityCanvas({
       toggleNodeExpand,
       toggleGroupCollapse,
       stableActions,
+      minimalist,
     ],
   );
 

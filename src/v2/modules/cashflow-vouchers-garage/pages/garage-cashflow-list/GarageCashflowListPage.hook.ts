@@ -3,6 +3,7 @@ import { buildCashflowColumns } from "@/v2/core/cashflow-vouchers";
 import type { V2DateRangeValue } from "@/v2/shared/components/molecules/v2-date-picker";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
@@ -65,6 +66,14 @@ export function useGarageCashflowListPage() {
         canUpdate,
         canCancel,
         onView: (row) => openDetail(row.id),
+        onOpenMiniView: (row) =>
+          useV2MiniViewStore.getState().openMiniView({
+            docType: "cashflow_voucher",
+            recordId: row.id,
+            title: row.voucherCode,
+            subtitle: row.partnerName ?? undefined,
+            statusLabel: row.status,
+          }),
         onEdit: (row) =>
           setDrawer({ mode: GarageCashflowDrawerMode.EDIT, recordId: row.id }),
         onApprove: approve,

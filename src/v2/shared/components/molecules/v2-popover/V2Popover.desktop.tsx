@@ -8,6 +8,7 @@ import {
   PopoverClose,
 } from "@/v2/shared/ui/popover";
 import { cn } from "@/v2/shared/utils/cn";
+import { V2PopoverAlign, V2PopoverSide } from "@/v2/shared/types";
 import { V2PopoverProps } from "./V2Popover.type";
 
 const stopScrollPropagation = (event: React.SyntheticEvent) =>
@@ -19,8 +20,8 @@ export const V2PopoverDesktop: React.FC<V2PopoverProps> = ({
   content,
   open,
   onOpenChange,
-  side = "bottom",
-  align = "center",
+  side = V2PopoverSide.BOTTOM,
+  align = V2PopoverAlign.CENTER,
   sideOffset = 8,
   glass = true,
   arrow = true,

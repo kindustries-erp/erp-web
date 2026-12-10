@@ -54,8 +54,14 @@ export const V2MiniViewCard: React.FC<V2MiniViewCardProps> = ({
   const title = resolved.title || effectiveEntry.title;
   const subtitle = resolved.subtitle ?? effectiveEntry.subtitle;
   const statusLabel = resolved.statusLabel ?? effectiveEntry.statusLabel;
-  const openFullHandler = allowOpenFull
+  const rawOpenFullHandler = allowOpenFull
     ? (resolved.onOpenFullDrawer ?? effectiveEntry.onOpenFull)
+    : undefined;
+  const openFullHandler = rawOpenFullHandler
+    ? (tabKey?: string) => {
+        close(effectiveEntry.instanceId);
+        rawOpenFullHandler(tabKey);
+      }
     : undefined;
 
   return (

@@ -34,6 +34,7 @@ export const garageProcurementOrdersConfig: ProcurementListConfig<ProcurementOrd
     queryKey: "v2-garage-procurement-orders",
     approvalConfigPath: "/api/v2/approval-config/garage-procurement-orders",
     permissionCollection: V2ErpResource.GARAGE_PROCUREMENT_ORDERS,
+    miniViewDocType: "procurement_order",
     availableActions: (row) =>
       availableProcurementActions(PROCUREMENT_ORDER_FROM, row.status),
     isEditable: (row) => row.status === "DRAFT",

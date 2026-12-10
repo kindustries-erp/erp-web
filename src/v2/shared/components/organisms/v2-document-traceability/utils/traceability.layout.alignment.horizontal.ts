@@ -40,6 +40,7 @@ export function alignHorizontal(
   nodeHeights?: Map<string, number>,
   nodeWidths?: Map<string, number>,
   visibleGroups?: TraceabilityBranchGroup[],
+  minimalist = false,
 ) {
   const {
     columnWidth,
@@ -49,7 +50,17 @@ export function alignHorizontal(
     defaultNodeHeight,
     minColumnHeight,
     bottomPadding,
-  } = HORIZONTAL_METRICS;
+  } = minimalist
+    ? {
+        columnWidth: 190,
+        headerHeight: 0,
+        rowGap: 78,
+        nodeGapY: 18,
+        defaultNodeHeight: 62,
+        minColumnHeight: 80,
+        bottomPadding: 12,
+      }
+    : HORIZONTAL_METRICS;
   const nestedOwners = buildNestedGroupOwnerMap(visibleGroups ?? []);
   const widthOf = (nodeId: string) => nodeWidths?.get(nodeId) ?? CARD_WIDTH;
   const stepAfter = (nodeId: string, nextNodeId?: string) => {

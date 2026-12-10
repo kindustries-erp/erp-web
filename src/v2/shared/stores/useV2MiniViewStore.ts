@@ -9,6 +9,7 @@ export type MiniViewDocType =
   | "cashflow_voucher"
   | "purchase_order"
   | "sales_order"
+  | "traceability_canvas"
   | "generic";
 
 export interface MiniViewTabLink {
@@ -82,6 +83,7 @@ export interface OpenMiniViewInput {
   statusLabel?: string;
   isPinned?: boolean;
   width?: number;
+  height?: number | null;
   snapshot?: MiniViewFieldItem[];
   tabs?: MiniViewTabLink[];
   extraProps?: Record<string, unknown>;
@@ -182,17 +184,23 @@ function recomputeLayerZIndexes(
   return next;
 }
 
-function computeInitialPosition(existingCount: number, width: number) {
+function computeInitialPosition(
+  existingCount: number,
+  width: number,
+  height: number | null = null,
+) {
   const vw = typeof window !== "undefined" ? window.innerWidth : 1440;
   const vh = typeof window !== "undefined" ? window.innerHeight : 900;
+  const minTop = resolveDefaultMinTop();
   const offset = (existingCount % 5) * 24;
   return clampMiniViewBounds({
-    x: vw - width - 24 - offset,
-    y: vh - 320 - offset,
+    x: MINI_VIEW_MARGIN + offset,
+    y: minTop + offset,
     width,
-    height: null,
+    height,
     viewportWidth: vw,
     viewportHeight: vh,
+    minTop,
   });
 }
 
@@ -258,7 +266,8 @@ export const useV2MiniViewStore = create<MiniViewStoreState>((set, get) => ({
       (e) => !e.isMinimized,
     ).length;
     const width = input.width ?? MINI_VIEW_DEFAULT_WIDTH;
-    const initialBounds = computeInitialPosition(activeCount, width);
+    const height = input.height ?? null;
+    const initialBounds = computeInitialPosition(activeCount, width, height);
     const isPinned = input.isPinned ?? false;
 
     const merged = {

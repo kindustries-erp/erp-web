@@ -81,13 +81,13 @@ describe("V2StandardDrawer - Switch to Mini View flow", () => {
     );
   }
 
-  it("hides old full-drawer Pin/Minimize controls by default and switches cleanly to pinned Mini View", () => {
+  it("hides old full-drawer Pin control by default while keeping both Minimize and Mini View buttons", () => {
     render(<Harness mode="view" />);
 
     expect(screen.queryByRole("button", { name: /Ghim ngăn kéo/i })).toBeNull();
     expect(
-      screen.queryByRole("button", { name: /Thu nhỏ vào góc dưới phải/i }),
-    ).toBeNull();
+      screen.getByRole("button", { name: /Thu nhỏ vào góc dưới phải/i }),
+    ).toBeInTheDocument();
 
     // Bấm nút Thu sang Mini View -> đóng full drawer, mở Mini View (mặc định chưa ghim)
     fireEvent.click(
@@ -99,9 +99,12 @@ describe("V2StandardDrawer - Switch to Mini View flow", () => {
     expect(card).toHaveAttribute("data-pinned", "false");
     expect(screen.getByText("2.000.000 đ")).toBeInTheDocument();
 
-    // Bấm tab Tài chính trên Mini Card -> gọi onOpenFull("financials")
+    // Bấm tab Tài chính trên Mini Card -> gọi onOpenFull("financials") và tự đóng Mini Card
     fireEvent.click(screen.getByRole("button", { name: "Tài chính" }));
     expect(onOpenFull).toHaveBeenCalledWith("financials");
+    expect(
+      screen.queryByTestId("v2-mini-view-card-garage_case:case-999"),
+    ).toBeNull();
   });
 
   it("hides Mini View button when drawer is in edit mode", () => {

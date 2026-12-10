@@ -8,6 +8,7 @@ import {
 } from "@/v2/shared/components/organisms/v2-standard-drawer";
 import { Badge } from "@/v2/shared/ui";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import type { MiniViewDrawerConfig } from "@/v2/shared/stores/useV2MiniViewStore";
 
 export const TraceabilityDrawerContext = React.createContext<{
   fullscreenZIndex?: number;
@@ -25,6 +26,8 @@ export interface V2TraceabilityDrawerProps {
   count?: number;
   /** Bật khi mở chồng lên drawer V1 (DrawerModal z-index 400). */
   aboveV1Drawer?: boolean;
+  /** Cấu hình thu gọn sang Mini View (ví dụ Mini Canvas) */
+  miniView?: MiniViewDrawerConfig;
   children: React.ReactNode;
 }
 
@@ -35,6 +38,7 @@ export function V2TraceabilityDrawer({
   docCode,
   count,
   aboveV1Drawer,
+  miniView,
   children,
 }: V2TraceabilityDrawerProps) {
   const { t } = useV2Translation();
@@ -50,6 +54,7 @@ export function V2TraceabilityDrawer({
       size={V2DrawerSize.XL}
       layout={V2DrawerLayout.ONE_COLUMN}
       fillHeight
+      miniView={miniView}
       baseZIndex={aboveV1Drawer ? V2_ABOVE_V1_DRAWER_Z_INDEX : undefined}
       title={title}
       titleExtra={

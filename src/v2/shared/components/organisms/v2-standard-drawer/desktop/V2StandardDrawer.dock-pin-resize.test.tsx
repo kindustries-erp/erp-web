@@ -88,10 +88,10 @@ describe("V2StandardDrawer - Minimize, Cross-Page, Pin & Resize", () => {
     expect(screen.getByTestId("invoices-page-content")).toBeInTheDocument();
     expect(screen.getByTestId("v2-drawer-floating-dock")).toBeInTheDocument();
 
-    // Bấm nút Maximize trên pill thu nhỏ để mở toàn màn hình ngay trên trang Hóa đơn
+    // Bấm nút Mở drawer chi tiết trên pill thu nhỏ để khôi phục drawer chuẩn (không fullscreen) ngay trên trang Hóa đơn
     fireEvent.click(
       screen.getByRole("button", {
-        name: /Mở rộng toàn màn hình: Đơn mua #PO-100/i,
+        name: /Mở drawer chi tiết: Đơn mua #PO-100/i,
       }),
     );
 
@@ -101,7 +101,7 @@ describe("V2StandardDrawer - Minimize, Cross-Page, Pin & Resize", () => {
     expect(restoredInput.value).toBe("Đã sửa nháp");
     const sheet = restoredInput.closest("[data-v2-standard-drawer]");
     expect(sheet).not.toHaveAttribute("data-v2-drawer-minimized", "true");
-    expect(sheet?.className).toContain("w-screen");
+    expect(sheet?.className).not.toContain("w-screen");
   });
 
   it("does not render pin button on full drawer (pin is exclusive to mini view)", () => {
