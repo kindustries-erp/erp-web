@@ -85,21 +85,31 @@ describe("cột tài chính", () => {
     );
   });
 
-  it("ô thuế chỉ có nút mở Tài chính khi có hóa đơn liên kết", () => {
+  it("ô thuế chỉ hiện tiền thuế; cột số hóa đơn hiện số hóa đơn và mở Tài chính", () => {
     const onOpenFinancials = vi.fn();
-    const vat = buildGarageCaseColumns(
-      columnContext({ onOpenFinancials }),
-    ).find((c) => c.key === Key.VAT)!;
-    const view = render(<>{vat.cell(caseItem(), 0)}</>);
-    expect(screen.queryByRole("button")).toBeNull();
-    view.unmount();
+    const cols = buildGarageCaseColumns(columnContext({ onOpenFinancials }));
+    const vat = cols.find((c) => c.key === Key.VAT)!;
+    const invoiceCol = cols.find((c) => c.key === Key.INVOICE_NUMBERS)!;
     const linked = caseItem({
       linkedInvoiceCount: 3,
       linkedInvoiceOutCount: 2,
       linkedInvoiceInCount: 1,
+      linkedInvoiceNumbers: ["00001234", "00005678"],
     });
-    render(<>{vat.cell(linked, 0)}</>);
-    screen.getByRole("button", { name: "2 HĐ bán ra, 1 HĐ mua vào" }).click();
+    const vatView = render(<>{vat.cell(linked, 0)}</>);
+    expect(screen.queryByRole("button")).toBeNull();
+    vatView.unmount();
+
+    const emptyView = render(<>{invoiceCol.cell(caseItem(), 0)}</>);
+    expect(screen.queryByRole("button")).toBeNull();
+    emptyView.unmount();
+
+    render(<>{invoiceCol.cell(linked, 0)}</>);
+    const btn = screen.getByRole("button", {
+      name: "00001234, 00005678 · 2 HĐ bán ra, 1 HĐ mua vào",
+    });
+    expect(btn).toHaveTextContent("00001234 (+1)");
+    btn.click();
     expect(onOpenFinancials).toHaveBeenCalledWith(linked);
   });
 

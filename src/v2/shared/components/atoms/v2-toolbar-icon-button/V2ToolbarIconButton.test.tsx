@@ -6,13 +6,13 @@ import { V2ToolbarIconButton } from "./V2ToolbarIconButton";
 const icon = <Settings2 className="h-4 w-4" />;
 
 describe("V2ToolbarIconButton", () => {
-  it("có aria-label + title từ label và chạy onClick", () => {
+  it("có aria-label từ label (dùng V2Tooltip thay title native) và chạy onClick", () => {
     const onClick = vi.fn();
     render(
       <V2ToolbarIconButton label="Cấu hình" icon={icon} onClick={onClick} />,
     );
     const btn = screen.getByRole("button", { name: "Cấu hình" });
-    expect(btn).toHaveAttribute("title", "Cấu hình");
+    expect(btn).not.toHaveAttribute("title");
     fireEvent.click(btn);
     expect(onClick).toHaveBeenCalledTimes(1);
   });

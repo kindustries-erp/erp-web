@@ -39,7 +39,7 @@ export function buildGarageCaseWarningColumns({
         t("v2.garageCases.columns.dataWarnings", "Cảnh báo"),
         garageCaseWarningFilterOptions(t),
       ),
-      size: 150,
+      size: 100,
       mobileSlot: "meta",
       cell: (row) => <GarageCaseWarningCell item={row} />,
     },

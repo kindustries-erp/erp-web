@@ -69,6 +69,10 @@ export function useGarageCasesListTab({
   const categories = useCaseConfigOptionsQuery().data?.categories;
   const views = useGarageCaseTableViews(GARAGE_CASES_TABLE_ID);
   const { statusGroup, setStatusGroup } = useGarageCaseStatusGroup();
+  const [selectedKeys, setSelectedKeys] = React.useState<string[]>([]);
+  React.useEffect(() => {
+    setSelectedKeys([]);
+  }, [statusGroup]);
   const tableParams = React.useRef<CaseListParams>({});
   const getTableParams = React.useCallback(() => tableParams.current, []);
 
@@ -181,8 +185,17 @@ export function useGarageCasesListTab({
       preferencesStorage: views.preferencesStorage,
       viewPresetStorage: views.viewPresetStorage,
       emptyLabel: t("v2.garageCasesPage.empty", "Không có phiếu dịch vụ nào"),
+      enableRowSelection: true,
+      selectedKeys,
+      onSelectionChange: setSelectedKeys,
+      selectionSummary: { primaryKey: "totalAmountWithTax" },
       toolbar: {
-        search: {},
+        search: {
+          placeholder: t(
+            "v2.garageCasesPage.search.placeholder",
+            "Tìm số chứng từ, biển số, số khung, khách hàng, SĐT, số tiền…",
+          ),
+        },
         filterPanel: {},
         enableFullscreen: true,
         viewModes: views.viewModes,

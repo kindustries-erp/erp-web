@@ -13,6 +13,7 @@ import { GarageCaseClassificationCell } from "./garage-case-classification-cell"
 import { GarageCaseCodeCell } from "./garage-case-code-cell";
 import { GarageCaseCustomerCell } from "./garage-case-customer-cell";
 import { GarageCaseExclusionCell } from "./garage-case-exclusion-cell";
+import { GarageCaseLicensePlateCell } from "./garage-case-license-plate-cell";
 
 /** Cột thông tin chung. STT do `V2StandardTable` tự render. */
 export function buildGarageCaseInfoColumns(
@@ -42,7 +43,7 @@ export function buildGarageCaseInfoColumns(
     {
       key: Key.CASE_CODE,
       ...headerFilter(label(Key.CASE_CODE, "Số chứng từ")),
-      size: 180,
+      size: 160,
       mobileSlot: "title",
       cell: (row) => (
         <GarageCaseCodeCell
@@ -50,6 +51,15 @@ export function buildGarageCaseInfoColumns(
           onOpenDetail={() => ctx.onOpenDetail(row)}
         />
       ),
+    },
+    {
+      key: Key.LICENSE_PLATE,
+      ...headerFilter(label(Key.LICENSE_PLATE, "Biển số xe"), {
+        showBlankOption: true,
+      }),
+      size: 135,
+      mobileSlot: "subtitle",
+      cell: (row) => <GarageCaseLicensePlateCell item={row} />,
     },
     {
       key: Key.CUSTOMER,
@@ -80,7 +90,7 @@ export function buildGarageCaseInfoColumns(
     },
     {
       key: Key.CLASSIFICATION,
-      ...headerFilter(label(Key.CLASSIFICATION, "Phân loại ERP"), {
+      ...headerFilter(label(Key.CLASSIFICATION, "Phân loại"), {
         showBlankOption: true,
         formatOptionLabel: (code) =>
           garageCategoryNameByCode(code, ctx.categories, ctx.locale),

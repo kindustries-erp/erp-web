@@ -1,6 +1,7 @@
 import { flexRender } from "@tanstack/react-table";
 import type { Header, Table } from "@tanstack/react-table";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
+import { V2Tooltip } from "@/v2/shared/components/atoms/v2-tooltip";
 import { V2ColumnHeaderFilter } from "@/v2/shared/components/molecules/v2-column-header-filter";
 import { TableHead, TableHeader, TableRow } from "@/v2/shared/ui";
 import { cn } from "@/v2/shared/utils/cn";
@@ -9,6 +10,7 @@ import {
   TABLE_HEADER_GLASS_CLASS,
 } from "@/v2/shared/ui/floating-surface";
 import { ColumnValueType } from "@/v2/shared/types/v2-table";
+import { V2PopoverSide } from "@/v2/shared/types";
 import { formatNumberOptionLabel } from "@/v2/shared/utils/v2TableFormat";
 import type { V2HeaderFilters } from "../hooks/V2StandardTable.filter.hook";
 import type { V2TableState } from "../hooks/V2StandardTable.state.hook";
@@ -86,6 +88,9 @@ function V2TableHeaderCell<T>({
     );
 
   const isUtilityHeader = key === "__expand" || key === "__selection";
+  const headerTooltip = !isUtilityHeader
+    ? (column?.tooltip ?? column?.label)
+    : undefined;
 
   return (
     <TableHead
@@ -97,7 +102,13 @@ function V2TableHeaderCell<T>({
         column?.headerClassName,
       )}
     >
-      {content}
+      {headerTooltip ? (
+        <V2Tooltip content={headerTooltip} side={V2PopoverSide.TOP}>
+          <div className="min-w-0">{content}</div>
+        </V2Tooltip>
+      ) : (
+        content
+      )}
       {header.column.getCanResize() && (
         <div
           role="separator"

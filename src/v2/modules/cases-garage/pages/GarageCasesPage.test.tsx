@@ -7,6 +7,7 @@ import {
   within,
 } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useV2SelectionSummaryStore } from "@/v2/shared/stores/useV2SelectionSummaryStore";
 import { caseItem } from "@/v2/core/cases-garage/components/garage-cases-table/mocks/garageCaseColumns.fixture";
 import { casesApi } from "../api/casesApi";
 import { GarageCasesPage, type GarageCasesPageProps } from "./GarageCasesPage";
@@ -163,6 +164,25 @@ describe("trang phiếu dịch vụ garage V2", () => {
       ].sort(),
     );
     expect(screen.queryByTestId("dashboard")).toBeNull();
+    expect(
+      screen.getByPlaceholderText(
+        "Tìm số chứng từ, biển số, số khung, khách hàng, SĐT, số tiền…",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("chọn nhiều phiếu đẩy tổng hợp subtotal lên store", async () => {
+    useV2SelectionSummaryStore.setState({ owner: null, payload: null });
+    renderAt("/garage-cases-v2?tab=cases");
+    await screen.findByText("PDV2611-0001");
+    const checkboxes = screen.getAllByRole("checkbox");
+    expect(checkboxes.length).toBeGreaterThanOrEqual(2);
+    fireEvent.click(checkboxes[1]);
+    await waitFor(() => {
+      const payload = useV2SelectionSummaryStore.getState().payload;
+      expect(payload?.count).toBe(1);
+      expect(payload?.primaryKey).toBe("totalAmountWithTax");
+    });
   });
 
   it("bấm số chứng từ ghi ?open= và giữ tab", async () => {

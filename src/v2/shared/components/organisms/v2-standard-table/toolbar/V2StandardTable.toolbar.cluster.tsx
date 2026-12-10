@@ -90,7 +90,6 @@ export const V2TableToolbarCluster: React.FC<V2TableToolbarClusterProps> = ({
               filterGroup={filterGroup}
             />
           )}
-      {columnToggle && <V2ColumnToggle {...columnToggle} />}
       {activeFilterCount > 0 && onClearAllFilters ? (
         <V2TableFilterChip
           count={activeFilterCount}
@@ -105,6 +104,7 @@ export const V2TableToolbarCluster: React.FC<V2TableToolbarClusterProps> = ({
           />
         )
       )}
+      {columnToggle && <V2ColumnToggle {...columnToggle} />}
       {onToggleFullscreen && (
         <V2ToolbarIconButton
           label={fsLabel}

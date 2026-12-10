@@ -63,7 +63,7 @@ export function GarageCaseCustomerCell({ item }: GarageCaseCustomerCellProps) {
           >
             {code}
           </V2Text>
-          {item.accountKey && (
+          {item.accountKey && item.accountKey !== "MAIN" && (
             <V2Badge
               variant="outline"
               size="xs"

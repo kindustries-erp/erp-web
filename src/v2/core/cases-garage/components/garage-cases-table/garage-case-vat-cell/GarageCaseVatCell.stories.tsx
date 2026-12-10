@@ -11,14 +11,9 @@ export default meta;
 
 type Story = StoryObj<typeof GarageCaseVatCell>;
 
-const open = () => undefined;
-
-export const NoInvoice: Story = {
-  args: { item: caseItem(), onOpenFinancials: open },
+export const Default: Story = {
+  args: { item: caseItem() },
 };
-export const Linked: Story = {
-  args: {
-    item: caseItem({ linkedInvoiceCount: 2, linkedInvoiceOutCount: 2 }),
-    onOpenFinancials: open,
-  },
+export const ZeroVat: Story = {
+  args: { item: caseItem({ vatAmount: 0 }) },
 };

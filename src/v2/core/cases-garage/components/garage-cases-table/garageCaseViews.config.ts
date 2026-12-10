@@ -15,9 +15,9 @@ const INFO = [
   Key.CASE_DATE,
   Key.COMPLETED_AT,
   Key.CASE_CODE,
+  Key.LICENSE_PLATE,
   Key.CUSTOMER,
   Key.STATUS_NAME,
-  Key.DATA_WARNINGS,
   Key.CLASSIFICATION,
   Key.EXCLUSION_RULES,
   Key.CHASSIS_NUMBER,
@@ -29,7 +29,14 @@ const INFO = [
   Key.CREATED_AT,
   Key.UPDATED_AT,
 ];
-const PROFIT = [Key.VAT, Key.REVENUE, Key.COST, Key.PROFIT, Key.MARGIN];
+const PROFIT = [
+  Key.INVOICE_NUMBERS,
+  Key.VAT,
+  Key.REVENUE,
+  Key.COST,
+  Key.PROFIT,
+  Key.MARGIN,
+];
 const PROGRESS = [
   Key.CUSTOMER_RECEIVABLE,
   Key.INSURER_RECEIVABLE,
@@ -87,8 +94,8 @@ export function garageCaseViewColumns(
 ): GarageCaseViewColumns {
   const order =
     view === GarageCaseViewKey.AUDIT
-      ? [...INFO, ...PROGRESS, ...PROFIT]
-      : [...INFO, ...PROFIT, ...PROGRESS];
+      ? [...INFO, ...PROGRESS, ...PROFIT, Key.DATA_WARNINGS]
+      : [...INFO, ...PROFIT, ...PROGRESS, Key.DATA_WARNINGS];
   const hidden = new Set<string>(HIDDEN[view]);
   return {
     order,

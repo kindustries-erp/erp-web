@@ -59,6 +59,8 @@ export interface V2ColumnSummary<T> {
 export interface V2Column<T> {
   key: string;
   label: string;
+  /** Tooltip hiển thị khi hover vào tiêu đề cột (mặc định dùng `label`). */
+  tooltip?: string;
   cell: (row: T, index: number) => ReactNode;
   /** Lấy giá trị để lọc/sắp xếp client-side; mặc định đọc theo `key` (hỗ trợ "a.b") */
   accessor?: (row: T) => unknown;

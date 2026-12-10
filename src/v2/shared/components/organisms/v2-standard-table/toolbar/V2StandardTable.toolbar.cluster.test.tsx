@@ -36,7 +36,7 @@ describe("V2TableToolbarCluster", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders column toggle before filter button in DOM order", () => {
+  it("renders filter button before column toggle in DOM order", () => {
     const onFilterToggle = vi.fn();
     render(
       <V2TableToolbarCluster
@@ -61,7 +61,7 @@ describe("V2TableToolbarCluster", () => {
 
     expect(colBtnIdx).toBeGreaterThanOrEqual(0);
     expect(filterBtnIdx).toBeGreaterThanOrEqual(0);
-    expect(colBtnIdx).toBeLessThan(filterBtnIdx);
+    expect(filterBtnIdx).toBeLessThan(colBtnIdx);
   });
 
   it("renders only V2TableFilterChip and not duplicate filter button when activeFilterCount > 0", () => {

@@ -23,6 +23,10 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       },
     },
     empty: "Không có phiếu dịch vụ nào",
+    search: {
+      placeholder:
+        "Tìm số chứng từ, biển số, số khung, khách hàng, SĐT, số tiền…",
+    },
     drawer: {
       loadFailed: "Không tải được phiếu dịch vụ",
       graphFailed: "Không tải được sơ đồ chứng từ liên kết",
@@ -99,6 +103,9 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       },
     },
     empty: "No service cases",
+    search: {
+      placeholder: "Search case no., plate, VIN, customer, phone, amount…",
+    },
     drawer: {
       loadFailed: "Could not load the service case",
       graphFailed: "Could not load the linked documents graph",
