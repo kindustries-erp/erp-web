@@ -12,7 +12,12 @@ import { V2Toaster } from "@/v2/shared/components";
 import { V2PageFallback } from "@/v2/shared/components/atoms/v2-loading";
 import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
 import { TopProgressBar } from "@/shared/components/TopProgressBar";
-import { V2AppContextMenu } from "@/v2/shared/components";
+import { V2AppContextMenu, V2DrawerFloatingDock } from "@/v2/shared/components";
+import { V2DrawerHostTabProvider } from "@/v2/shared/context/V2DrawerHostTabContext";
+import { V2MiniViewRegistryProvider } from "@/v2/shared/context/V2MiniViewRegistryContext";
+import { V2MiniViewHost } from "@/v2/app/mini-views/V2MiniViewHost";
+import { V2GlobalDocumentHost } from "@/v2/app/mini-views/V2GlobalDocumentHost";
+import { fullMiniViewRegistry } from "@/core/components/mini-views/v1MiniViewRegistry";
 import { DocumentDependencyModal } from "@/core/components/DocumentDependencyModal";
 import { ReloadPrompt } from "@/ReloadPrompt";
 import {
@@ -886,46 +891,63 @@ export default function App() {
       }}
     >
       <TooltipProvider>
-        <V2ShellLayout>
-          <div
-            ref={contentRef}
-            onScroll={keepContentXLocked}
-            className="app-content !pt-0 flex-1 h-full overflow-x-hidden overflow-y-auto"
-          >
-            <>
-              {(() => {
-                const activeTab = openTabs.find(
-                  (tab) => tab.instanceId === currentInstanceId,
-                );
-                if (!activeTab) {
-                  return (
-                    <ShellFallbackView
-                      profileLoaded={!!employee}
-                      loader={PAGE_FALLBACK}
-                    />
+        <V2MiniViewRegistryProvider registry={fullMiniViewRegistry}>
+          <V2ShellLayout>
+            <div
+              ref={contentRef}
+              onScroll={keepContentXLocked}
+              className="app-content !pt-0 flex-1 h-full overflow-x-hidden overflow-y-auto"
+            >
+              <>
+                {(() => {
+                  const activeTab = openTabs.find(
+                    (tab) => tab.instanceId === currentInstanceId,
                   );
-                }
-                const Component = PAGE_COMPONENTS[activeTab.pageKey];
-                if (!Component) return <NotFound />;
-                return (
-                  <div key={activeTab.instanceId} className="block h-full">
-                    <Suspense fallback={PAGE_FALLBACK}>
-                      <Component instanceIndex={activeTab.instanceIndex} />
-                    </Suspense>
-                  </div>
-                );
-              })()}
-              <SerialGenerationProgress />
-            </>
-          </div>
-        </V2ShellLayout>
-        <SlidePanel />
-        <TopProgressBar />
-        <V2Toaster />
-        <ReloadPrompt />
-        <V2AppContextMenu />
-        <DocumentDependencyModal />
-        <GlobalErpDocumentOpener />
+                  if (!activeTab) {
+                    return (
+                      <ShellFallbackView
+                        profileLoaded={!!employee}
+                        loader={PAGE_FALLBACK}
+                      />
+                    );
+                  }
+                  const Component = PAGE_COMPONENTS[activeTab.pageKey];
+                  if (!Component) {
+                    return <NotFound key={activeTab.instanceId} />;
+                  }
+                  return (
+                    <div key={activeTab.instanceId} className="block h-full">
+                      <V2DrawerHostTabProvider
+                        instanceId={activeTab.instanceId}
+                        pageKey={activeTab.pageKey}
+                        isActive
+                      >
+                        <Suspense fallback={PAGE_FALLBACK}>
+                          <Component
+                            instanceIndex={
+                              activeTab.instanceId ? activeTab.instanceIndex : 0
+                            }
+                          />
+                        </Suspense>
+                      </V2DrawerHostTabProvider>
+                    </div>
+                  );
+                })()}
+                <SerialGenerationProgress />
+              </>
+            </div>
+          </V2ShellLayout>
+          <SlidePanel />
+          <TopProgressBar />
+          <V2Toaster />
+          <ReloadPrompt />
+          <V2AppContextMenu />
+          <DocumentDependencyModal />
+          <GlobalErpDocumentOpener />
+          <V2GlobalDocumentHost />
+          <V2MiniViewHost />
+          <V2DrawerFloatingDock />
+        </V2MiniViewRegistryProvider>
       </TooltipProvider>
     </V2NavigationActionProvider>
   );

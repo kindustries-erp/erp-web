@@ -112,6 +112,15 @@ export function ProcurementRequestDrawer(props: ProcurementDrawerProps) {
         }
         confirmOnClose={state.dirty && !state.viewing}
         title={title}
+        miniView={
+          props.documentId
+            ? {
+                docType: "procurement_request",
+                recordId: props.documentId,
+                title: state.detail?.requestNo || title,
+              }
+            : undefined
+        }
         titleExtra={
           state.detail ? (
             <ProcurementStatusBadge value={state.status} t={t} />

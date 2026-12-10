@@ -10,6 +10,7 @@ import type {
   V2DropdownGroup,
   V2DropdownEntry,
 } from "@/v2/shared/components/molecules/v2-dropdown";
+import type { MiniViewDrawerConfig } from "@/v2/shared/stores/useV2MiniViewStore";
 
 export type {
   V2TabItemData,
@@ -85,6 +86,19 @@ export interface V2StandardDrawerProps {
   enableFullscreen?: boolean;
   isFullscreen?: boolean;
   onFullscreenChange?: (isFullscreen: boolean) => void;
+
+  // Pin, Minimize & Resize controls
+  enableMinimize?: boolean;
+  isMinimized?: boolean;
+  onMinimizeChange?: (minimized: boolean) => void;
+  enablePin?: boolean;
+  isPinned?: boolean;
+  onPinChange?: (pinned: boolean) => void;
+  enableResize?: boolean;
+  widthPx?: number | null;
+  onWidthChange?: (widthPx: number | null) => void;
+  enableMiniView?: boolean;
+  miniView?: MiniViewDrawerConfig;
 
   // Right panel controls
   collapsibleRightPanel?: boolean;

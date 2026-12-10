@@ -15,9 +15,14 @@ const appState = {
   openTabs: [] as any,
 };
 
-vi.mock("@/core/config/appStore", () => ({
-  useAppStore: () => appState,
-}));
+vi.mock("@/core/config/appStore", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/core/config/appStore")>();
+  return {
+    ...actual,
+    useAppStore: () => appState,
+  };
+});
 
 vi.mock("@/modules/auth/domain/authStore", () => ({
   useAuthStore: () => ({
@@ -58,10 +63,16 @@ vi.mock("@/shared/components/SlidePanel", () => ({
   SlidePanel: () => null,
 }));
 
-vi.mock("@/v2/shared/components", () => ({
-  V2Toaster: () => null,
-  V2AppContextMenu: () => null,
-}));
+vi.mock("@/v2/shared/components", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/v2/shared/components")>();
+  return {
+    ...actual,
+    V2Toaster: () => null,
+    V2AppContextMenu: () => null,
+    V2DrawerFloatingDock: () => null,
+  };
+});
 
 vi.mock("@/shared/components/TopProgressBar", () => ({
   TopProgressBar: () => null,
@@ -77,6 +88,14 @@ vi.mock("@/ReloadPrompt", () => ({
 
 vi.mock("@/core/components/GlobalErpDocumentOpener", () => ({
   GlobalErpDocumentOpener: () => null,
+}));
+
+vi.mock("@/v2/app/mini-views/V2GlobalDocumentHost", () => ({
+  V2GlobalDocumentHost: () => null,
+}));
+
+vi.mock("@/v2/app/mini-views/V2MiniViewHost", () => ({
+  V2MiniViewHost: () => null,
 }));
 
 vi.mock("@/core/components/ui/Tooltip", () => ({

@@ -95,3 +95,4 @@ export * from "./v2-context-menu";
 export * from "./v2-forbidden-state";
 export * from "./v2-top-nav-mega-menu";
 export * from "./v2-top-nav-mobile-drawer";
+export * from "./v2-mini-view-card";

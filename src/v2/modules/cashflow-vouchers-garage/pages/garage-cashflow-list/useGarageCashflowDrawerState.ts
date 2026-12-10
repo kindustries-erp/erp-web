@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useV2RecordRef } from "@/v2/shared/hooks/useV2RecordRef";
+import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 import { updateV2SearchParams } from "@/v2/shared/utils/v2Url";
 import { useGarageCashflowDetailQuery } from "../../api/queries/useGarageCashflowQueries";
 import { garageCashflowApi } from "../../api/garageCashflowApi";
@@ -37,6 +38,22 @@ export function useGarageCashflowDrawerState() {
     [form, openId],
   );
 
+  const getIdentity = React.useCallback(
+    (target: GarageCashflowDrawerState) =>
+      target.mode === GarageCashflowDrawerMode.CREATE
+        ? null
+        : target.recordId
+          ? `cashflow:${target.recordId}`
+          : null,
+    [],
+  );
+  const drawerSlots =
+    useV2DockedDrawerSlots<GarageCashflowDrawerState>(getIdentity);
+
+  React.useEffect(() => {
+    drawerSlots.setDrawer(drawer);
+  }, [drawer]);
+
   // Cùng khóa cache với drawer nên không gọi thêm API.
   const record = useGarageCashflowDetailQuery(drawer?.recordId ?? null).data;
   React.useEffect(() => {
@@ -61,5 +78,9 @@ export function useGarageCashflowDrawerState() {
     [isShowing],
   );
 
-  return { drawer, setDrawer };
+  return {
+    drawer,
+    setDrawer,
+    renderDrawers: drawerSlots.renderSlots,
+  };
 }

@@ -187,4 +187,38 @@ describe("useStandardDrawer", () => {
     expect(normal.result.current.isScrolledTop).toBe(true);
     expect(normal.result.current.isScrolledBottom).toBe(true);
   });
+
+  it("keeps pin disabled on full drawer (pin belongs exclusively to Mini View)", () => {
+    const onClose = vi.fn();
+    const { result } = renderHook(() =>
+      useStandardDrawer(makeProps({ onClose })),
+    );
+
+    act(() => result.current.togglePin());
+    expect(result.current.isPinned).toBe(false);
+    expect(result.current.enablePin).toBe(false);
+
+    act(() => result.current.toggleFullscreen());
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    });
+    expect(result.current.isFullscreen).toBe(false);
+    expect(onClose).not.toHaveBeenCalled();
+
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("minimizes and restores (optionally maximizing) without losing drawer open state", () => {
+    const { result } = renderHook(() => useStandardDrawer(makeProps()));
+
+    act(() => result.current.minimize());
+    expect(result.current.isMinimized).toBe(true);
+
+    act(() => result.current.restore(true));
+    expect(result.current.isMinimized).toBe(false);
+    expect(result.current.isFullscreen).toBe(true);
+  });
 });

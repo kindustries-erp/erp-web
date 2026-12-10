@@ -57,6 +57,7 @@ export const V2StandardDrawerMobile: React.FC<V2StandardDrawerProps> = (
       <V2DrawerSheet
         open={props.open}
         modal={props.modal}
+        isMinimized={h.isMinimized}
         onRequestClose={h.requestClose}
         side="bottom"
         title={drawerTitle}
@@ -87,6 +88,10 @@ export const V2StandardDrawerMobile: React.FC<V2StandardDrawerProps> = (
           onClose={h.requestClose}
           onToggleEdit={props.onToggleEdit}
           isEditing={props.mode === "edit"}
+          enableMinimize={h.enableMinimize}
+          onMinimize={h.minimize}
+          enableMiniView={h.enableMiniView}
+          onSwitchToMiniView={h.switchToMiniView}
           closeAriaLabel={props.closeAriaLabel}
           isScrolledTop={h.isScrolledTop}
         />

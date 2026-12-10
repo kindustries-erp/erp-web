@@ -1,5 +1,6 @@
 import type { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2FilterOption } from "@/v2/shared/types/v2-table";
+import type { V2DockedSlotControls } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 import type {
   InvoiceBranchRef,
   InvoiceDetailMode,
@@ -8,10 +9,23 @@ import type {
   UpdateInvoicePayload,
 } from "@/v2/core/invoices";
 
+export interface InvoiceDrawerSlotTarget {
+  id: string;
+  mode: InvoiceDetailMode;
+  tab: InvoiceDetailTabKey;
+}
+
 /** Phần state của trang mà lớp phủ cần (trang cấp cho organism, organism không import ngược trang) */
 export interface InvoiceShapeOverlaysState {
   t: ReturnType<typeof useV2Translation>["t"];
   invoice?: InvoiceRow;
+  detailId?: string;
+  renderDrawers?: (
+    renderFn: (
+      target: InvoiceDrawerSlotTarget,
+      controls: V2DockedSlotControls<InvoiceDrawerSlotTarget>,
+    ) => React.ReactNode,
+  ) => React.ReactNode[];
   overlay: { close: (key: string) => void };
   detailMode: InvoiceDetailMode;
   detailTab: InvoiceDetailTabKey;
@@ -19,7 +33,10 @@ export interface InvoiceShapeOverlaysState {
   branchMap: ReadonlyMap<string, InvoiceBranchRef>;
   canUpdate: boolean;
   savingDetail: boolean;
-  handleSaveDetail: (payload: UpdateInvoicePayload) => Promise<void>;
+  handleSaveDetail: (
+    payload: UpdateInvoicePayload,
+    targetId?: string,
+  ) => Promise<void>;
   netOffTarget: InvoiceRow | null;
   setNetOffTarget: (row: InvoiceRow | null) => void;
   handleSelectNetOff: (

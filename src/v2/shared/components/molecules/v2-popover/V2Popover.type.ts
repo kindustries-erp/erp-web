@@ -35,6 +35,8 @@ export interface V2PopoverProps {
   triggerClassName?: string;
   /** Chế độ modal chặn tương tác nền */
   modal?: boolean;
+  /** Giữ popover luôn mở khi click ra ngoài hoặc bấm Esc; chỉ đóng khi bấm nút Close */
+  persistent?: boolean;
   /** Xử lý tương tác ngoài popover (vd: ngăn đóng khi đang mở modal con) */
   onInteractOutside?: (event: Event) => void;
   /** Style tùy chỉnh cho PopoverContent */

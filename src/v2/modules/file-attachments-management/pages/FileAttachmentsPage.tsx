@@ -120,19 +120,17 @@ function FileAttachmentsContent({
       }
       overlays={
         <>
-          {s.detailId && (
-            <FileAttachmentDrawer
-              recordId={s.detailId}
-              onClose={() => s.setDetailId(null)}
-            />
-          )}
-          {s.ownerTarget && OwnerDocumentViewer && (
-            <OwnerDocumentViewer
-              ownerType={s.ownerTarget.ownerType}
-              ownerId={s.ownerTarget.ownerId}
-              onClose={() => s.setOwnerTarget(null)}
-            />
-          )}
+          {s.renderDetailDrawers((slotId, slot) => (
+            <FileAttachmentDrawer recordId={slotId} onClose={slot.close} />
+          ))}
+          {OwnerDocumentViewer &&
+            s.renderOwnerDrawers((owner, slot) => (
+              <OwnerDocumentViewer
+                ownerType={owner.ownerType}
+                ownerId={owner.ownerId}
+                onClose={slot.close}
+              />
+            ))}
           {s.settingsOpen && (
             <RetentionSettingsDrawer onClose={() => s.setSettingsOpen(false)} />
           )}

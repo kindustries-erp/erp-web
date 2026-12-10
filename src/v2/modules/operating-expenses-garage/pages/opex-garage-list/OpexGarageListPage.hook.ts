@@ -6,6 +6,7 @@ import {
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -29,7 +30,19 @@ export function useOpexGarageListPage() {
   const showToast = useV2ToastStore((s) => s.showToast);
   const [activeTab, setActiveTab] =
     React.useState<OpexGarageTabKey>(OPEX_GARAGE_ALL_TAB);
-  const [drawer, setDrawer] = React.useState<OpexDrawerState | null>(null);
+  const getIdentity = React.useCallback(
+    (target: OpexDrawerState) =>
+      target.mode === OpexDrawerMode.CREATE ||
+      target.mode === OpexDrawerMode.DUPLICATE
+        ? null
+        : (target.record?.id ?? target.recordId ?? null),
+    [],
+  );
+  const {
+    drawer,
+    setDrawer,
+    renderSlots: renderDrawers,
+  } = useV2DockedDrawerSlots<OpexDrawerState>(getIdentity);
   const [deleteTarget, setDeleteTarget] =
     React.useState<OperatingExpenseRecord | null>(null);
   const [exportOpen, setExportOpen] = React.useState(false);
@@ -118,6 +131,7 @@ export function useOpexGarageListPage() {
     onListError,
     drawer,
     setDrawer,
+    renderDrawers,
     openCreate: () => setDrawer({ mode: OpexDrawerMode.CREATE }),
     closeDrawer: () => setDrawer(null),
     deleteTarget,

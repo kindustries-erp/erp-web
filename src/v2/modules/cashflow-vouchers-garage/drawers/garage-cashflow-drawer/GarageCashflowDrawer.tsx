@@ -106,6 +106,17 @@ const GarageCashflowDrawerInner: React.FC<GarageCashflowDrawerProps> = (
         onClose={props.onClose}
         confirmOnClose={ctl.dirty}
         title={title}
+        miniView={
+          record?.id
+            ? {
+                docType: "cashflow_voucher",
+                recordId: record.id,
+                title: record.voucherCode,
+                subtitle: record.partnerName ?? undefined,
+                statusLabel: record.status,
+              }
+            : undefined
+        }
         size={V2DrawerSize.MD}
         mode={viewing ? V2DrawerMode.VIEW : V2DrawerMode.EDIT}
         layout={V2DrawerLayout.ONE_COLUMN}

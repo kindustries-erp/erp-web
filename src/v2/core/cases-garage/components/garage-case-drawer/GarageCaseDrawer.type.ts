@@ -1,4 +1,5 @@
 import type * as React from "react";
+import type { V2StandardDrawerProps } from "@/v2/shared/components/organisms/v2-standard-drawer";
 import type { GarageCaseListItem, GarageCaseOrigin } from "../../cases";
 import type { GarageCaseStatus } from "../../kanban/garageCaseKanban.type";
 import type { GarageCasePrintKind } from "../garage-case-print/garageCasePrint.type";
@@ -101,4 +102,5 @@ export interface GarageCaseDrawerProps {
   /** Mở drawer Chứng từ liên kết từ nút ở footer. */
   onOpenLinkedDocs?: () => void;
   linkedDocsCount?: number;
+  miniView?: V2StandardDrawerProps["miniView"];
 }

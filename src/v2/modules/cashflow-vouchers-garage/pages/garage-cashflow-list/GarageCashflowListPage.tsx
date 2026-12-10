@@ -101,12 +101,24 @@ const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
       }
       overlays={
         <>
-          <GarageCashflowDrawer
-            state={state.drawer}
-            onClose={state.closeDrawer}
-            onModeChange={state.setDrawer}
-            canUpdate={state.canUpdate}
-          />
+          {state.renderDrawers((slotDrawer, slot) => (
+            <GarageCashflowDrawer
+              state={slotDrawer}
+              onClose={() => {
+                slot.close();
+                if (state.drawer?.recordId === slotDrawer.recordId) {
+                  state.closeDrawer();
+                }
+              }}
+              onModeChange={(next) => {
+                slot.update(next);
+                if (state.drawer?.recordId === slotDrawer.recordId) {
+                  state.setDrawer(next);
+                }
+              }}
+              canUpdate={state.canUpdate}
+            />
+          ))}
           {state.exportOpen && cashflowTab && (
             <GarageCashflowExportDrawer
               onClose={() => state.setExportOpen(false)}

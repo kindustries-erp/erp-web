@@ -8,6 +8,7 @@ import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 import { useV2TablePreferencesStore } from "@/v2/shared/preferences/useV2TablePreferencesStore";
 import { applyV2SystemView } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -37,7 +38,16 @@ export function useUserListController(config: UserModuleConfig) {
     action: V2ErpAction.MANAGE,
   });
 
-  const [drawer, setDrawer] = React.useState<UserDrawerTarget | null>(null);
+  const getIdentity = React.useCallback(
+    (target: UserDrawerTarget) =>
+      target.id ? `${tableId}:${target.id}` : null,
+    [tableId],
+  );
+  const {
+    drawer,
+    setDrawer,
+    renderSlots: renderDrawers,
+  } = useV2DockedDrawerSlots<UserDrawerTarget>(getIdentity);
   const [statusTarget, setStatusTarget] = React.useState<UserRecord | null>(
     null,
   );
@@ -149,6 +159,7 @@ export function useUserListController(config: UserModuleConfig) {
     canUpdate: canManage,
     drawer,
     setDrawer,
+    renderDrawers,
     open,
     statusTarget,
     setStatusTarget,

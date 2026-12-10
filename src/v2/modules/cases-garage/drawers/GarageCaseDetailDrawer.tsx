@@ -124,6 +124,19 @@ export function GarageCaseDetailDrawer({
         open
         onClose={onClose}
         caseRecord={detail.data}
+        miniView={
+          detail.data
+            ? {
+                docType: "garage_case",
+                recordId: detail.data.id,
+                title: detail.data.caseCode,
+                subtitle: [detail.data.licensePlate, detail.data.customerName]
+                  .filter(Boolean)
+                  .join(" · "),
+                statusLabel: detail.data.statusName ?? detail.data.status,
+              }
+            : undefined
+        }
         loading={detail.isPending}
         error={
           detail.error && !detail.data

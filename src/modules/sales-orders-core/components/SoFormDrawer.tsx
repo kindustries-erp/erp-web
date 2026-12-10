@@ -369,6 +369,17 @@ export function SoFormDrawer({
         open={open}
         mode={mode}
         collapsibleRightPanel={true}
+        drawerId={editing?.id ? `so:${editing.id}` : undefined}
+        miniView={
+          editing?.id
+            ? {
+                docType: "sales_order",
+                recordId: editing.id,
+                title: editing.soNo,
+                subtitle: editing.customerName || undefined,
+              }
+            : undefined
+        }
         onClose={onClose}
         onToggleEdit={onToggleEdit}
         title={

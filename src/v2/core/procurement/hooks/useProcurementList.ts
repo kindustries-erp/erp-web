@@ -20,6 +20,7 @@ import { useProcurementApprovalGate } from "./useProcurementApprovalGate";
 import { useProcurementAlreadyDecided } from "./useProcurementAlreadyDecided";
 import { useProcurementOrderIntent } from "./useProcurementOrderIntent";
 import { useProcurementIntentStore } from "../procurement.intent";
+import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 
 /** Cấu hình một màn danh sách procurement: module truyền vào, core xử lý phần còn lại. */
 export interface ProcurementActionTarget<T> {
@@ -61,9 +62,18 @@ export function useProcurementList<T extends { id: string }>(
       config.receivePermissionCollection ?? config.permissionCollection,
     action: V2ErpAction.CREATE,
   });
-  const [drawer, setDrawer] = React.useState<ProcurementDrawerTarget | null>(
-    null,
+  const getDrawerIdentity = React.useCallback(
+    (target: ProcurementDrawerTarget) =>
+      target.id ? `${config.queryKey}:${target.id}` : null,
+    [config.queryKey],
   );
+  const {
+    drawer,
+    setDrawer,
+    closeSlot,
+    updateSlot,
+    renderSlots: renderDrawers,
+  } = useV2DockedDrawerSlots<ProcurementDrawerTarget>(getDrawerIdentity);
   const [reasonTarget, setReasonTarget] =
     React.useState<ProcurementActionTarget<T> | null>(null);
   const [confirmTarget, setConfirmTarget] =
@@ -244,6 +254,9 @@ export function useProcurementList<T extends { id: string }>(
     receive,
     openReceipt,
     drawer,
+    renderDrawers,
+    closeSlot,
+    updateSlot,
     openView,
     openCreate: () => setDrawer({ id: null, mode: "edit" }),
     /** Sau khi lưu (tạo hoặc sửa): mở lại chứng từ ở chế độ xem */

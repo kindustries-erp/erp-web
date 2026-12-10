@@ -67,12 +67,14 @@ const OpexGarageListPageContent: React.FC<OpexGarageListPageProps> = ({
       }
       overlays={
         <>
-          <OpexGarageDrawer
-            state={state.drawer}
-            onClose={state.closeDrawer}
-            onModeChange={state.setDrawer}
-            canUpdate={state.canUpdate}
-          />
+          {state.renderDrawers((slotDrawer, slot) => (
+            <OpexGarageDrawer
+              state={slotDrawer}
+              onClose={slot.close}
+              onModeChange={slot.update}
+              canUpdate={state.canUpdate}
+            />
+          ))}
           {state.exportOpen && (
             <OpexGarageExportDrawer
               onClose={() => state.setExportOpen(false)}

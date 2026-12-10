@@ -13,5 +13,14 @@ export interface V2DrawerSheetProps {
   overlayStyle?: React.CSSProperties;
   /** Chế độ modal của Radix Dialog. Mặc định true. Đặt false khi có drawer/modal/popover con mở chồng lên để không khóa scroll ngoài. */
   modal?: boolean;
+  /** Ẩn lớp phủ tối nền (dùng khi ghim hoặc thu nhỏ drawer). */
+  hideOverlay?: boolean;
+  /** Chặn tự đóng khi bấm ra ngoài hoặc nhấn Esc (dùng khi ghim hoặc thu nhỏ). */
+  preventOutsideClose?: boolean;
+  /** Chặn Radix Escape khi component cha tự xử lý Escape theo stack. */
+  disableEscapeDismiss?: boolean;
+  /** Giữ DOM mounted nhưng ẩn hoàn toàn khi drawer đang thu nhỏ vào dock. */
+  isMinimized?: boolean;
+  onPointerDown?: React.PointerEventHandler<HTMLDivElement>;
   children: React.ReactNode;
 }

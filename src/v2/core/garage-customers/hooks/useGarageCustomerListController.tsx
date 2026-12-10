@@ -5,6 +5,7 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2TablePreferencesStore } from "@/v2/shared/preferences/useV2TablePreferencesStore";
 import { applyV2SystemView } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 import { V2ErpAction } from "@/v2/shared/types";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -35,9 +36,16 @@ export function useGarageCustomerListController(
   const canUpdate = useV2HasPermission(can(V2ErpAction.UPDATE));
   const canDelete = useV2HasPermission(can(V2ErpAction.DELETE));
 
-  const [drawer, setDrawer] = React.useState<GarageCustomerDrawerTarget | null>(
-    null,
+  const getIdentity = React.useCallback(
+    (target: GarageCustomerDrawerTarget) =>
+      target.id ? `${tableId}:${target.id}` : null,
+    [tableId],
   );
+  const {
+    drawer,
+    setDrawer,
+    renderSlots: renderDrawers,
+  } = useV2DockedDrawerSlots<GarageCustomerDrawerTarget>(getIdentity);
   const [deleteTarget, setDeleteTarget] =
     React.useState<GarageCustomerRecord | null>(null);
   const [view, setView] = React.useState(
@@ -136,6 +144,7 @@ export function useGarageCustomerListController(
     canDelete,
     drawer,
     setDrawer,
+    renderDrawers,
     open,
     deleteTarget,
     setDeleteTarget,

@@ -59,6 +59,13 @@ export function unregisterDrawer(id: string): void {
   }
 }
 
+export function bringDrawerToFront(id: string): void {
+  if (!activeStack.includes(id)) return;
+  if (activeStack[activeStack.length - 1] === id) return;
+  activeStack = [...activeStack.filter((item) => item !== id), id];
+  notify();
+}
+
 export function getActiveStackSnapshot(): string[] {
   return activeStack;
 }

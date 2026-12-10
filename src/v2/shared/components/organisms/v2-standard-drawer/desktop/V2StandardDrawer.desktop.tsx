@@ -8,6 +8,7 @@ import {
 } from "@/v2/shared/components/molecules/v2-tab-bar";
 import { DrawerRelatedDeck } from "@/v2/shared/components/molecules/v2-drawer-related-deck";
 import { V2Stack } from "@/v2/shared/components/atoms/v2-stack";
+import { V2DrawerResizeHandle } from "@/v2/shared/components/atoms/v2-drawer-resize-handle";
 import { DrawerConfirmCloseModal } from "../confirm-modal";
 import { DrawerStateGuard } from "../state-guard";
 import { DrawerDesktopColumns } from "../desktop-columns";
@@ -49,26 +50,57 @@ export const V2StandardDrawerDesktop: React.FC<V2StandardDrawerProps> = (
       <V2DrawerSheet
         open={props.open}
         modal={props.modal}
+        hideOverlay={h.isPinned}
+        preventOutsideClose={h.isPinned}
+        disableEscapeDismiss
+        isMinimized={h.isMinimized}
+        onPointerDown={() => {
+          if (h.isPinned && !h.isTopmost) h.bringToFront();
+        }}
         onRequestClose={h.requestClose}
         side={h.isFullscreen ? "fullscreen" : "floating"}
         title={drawerTitle}
         className={cn(
-          "p-0 flex flex-col overflow-hidden transition-all duration-300 ease-out",
+          "p-0 flex flex-col overflow-hidden",
+          h.isResizing
+            ? "transition-none"
+            : "transition-all duration-300 ease-out",
           h.sizeClass,
           props.panelClassName,
           props.className,
         )}
         style={{
-          zIndex: h.zIndex,
+          zIndex: h.isFullscreen ? 660 : h.zIndex,
+          width:
+            !h.isFullscreen && h.customWidthPx !== null
+              ? `${h.customWidthPx}px`
+              : undefined,
+          minWidth:
+            !h.isFullscreen && h.customWidthPx !== null ? "360px" : undefined,
+          maxWidth:
+            !h.isFullscreen && h.customWidthPx !== null
+              ? "calc(100vw - 48px)"
+              : undefined,
           transform:
             !h.isFullscreen && h.desktopShiftPx > 0
               ? `translateX(-${h.desktopShiftPx}px)`
               : undefined,
         }}
         overlayStyle={{
-          zIndex: h.zIndex - 1,
+          zIndex: (h.isFullscreen ? 660 : h.zIndex) - 1,
         }}
       >
+        {h.enableResize && !h.isFullscreen && (
+          <V2DrawerResizeHandle
+            isResizing={h.isResizing}
+            onPointerDown={h.handleResizePointerDown}
+            onDoubleClick={h.handleResizeDoubleClick}
+            ariaLabel={t(
+              "v2.drawer.resizeHandle",
+              "Kéo để đổi chiều rộng (nhấp đúp để đặt lại)",
+            )}
+          />
+        )}
         <DrawerHeader
           title={props.title}
           titleExtra={props.titleExtra}
@@ -81,6 +113,13 @@ export const V2StandardDrawerDesktop: React.FC<V2StandardDrawerProps> = (
           enableFullscreen={h.enableFullscreen}
           isFullscreen={h.isFullscreen}
           onToggleFullscreen={h.toggleFullscreen}
+          enablePin={h.enablePin}
+          isPinned={h.isPinned}
+          onTogglePin={h.togglePin}
+          enableMinimize={h.enableMinimize}
+          onMinimize={h.minimize}
+          enableMiniView={h.enableMiniView}
+          onSwitchToMiniView={h.switchToMiniView}
           collapsibleRightPanel={
             h.collapsibleRightPanel &&
             Boolean(h.activeRightPanel) &&

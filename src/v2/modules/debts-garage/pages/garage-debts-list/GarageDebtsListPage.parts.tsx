@@ -37,11 +37,16 @@ export function GarageDebtsOverlays({
 }) {
   return (
     <>
-      <DebtHorizonDrawer
-        horizon={state.horizon}
-        groupBy={state.groupBy}
-        onClose={() => state.setHorizon(null)}
-      />
+      {state.renderHorizonDrawers((slotHorizon, slot) => (
+        <DebtHorizonDrawer
+          horizon={slotHorizon}
+          groupBy={state.groupBy}
+          onClose={() => {
+            slot.close();
+            if (state.horizon === slotHorizon) state.setHorizon(null);
+          }}
+        />
+      ))}
       {state.exportOpen && (
         <DebtExportDrawer
           onClose={() => state.setExportOpen(false)}
@@ -50,11 +55,21 @@ export function GarageDebtsOverlays({
           queries={state.tableQueries.current}
         />
       )}
-      <DebtGroupDrawer
-        group={state.selectedGroup}
-        onClose={() => state.setSelectedGroup(null)}
-        onOpenVoucher={state.openVoucher}
-      />
+      {state.renderGroupDrawers((slotGroup, slot) => (
+        <DebtGroupDrawer
+          group={slotGroup}
+          onClose={() => {
+            slot.close();
+            if (
+              state.selectedGroup?.groupKey === slotGroup.groupKey &&
+              state.selectedGroup?.direction === slotGroup.direction
+            ) {
+              state.setSelectedGroup(null);
+            }
+          }}
+          onOpenVoucher={state.openVoucher}
+        />
+      ))}
     </>
   );
 }

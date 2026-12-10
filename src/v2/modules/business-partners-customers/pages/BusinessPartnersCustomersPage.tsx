@@ -97,17 +97,16 @@ function BusinessPartnersCustomersContent() {
       }
       overlays={
         <>
-          {state.drawer && (
+          {state.renderDrawers((slotDrawer, slot) => (
             <BusinessPartnerDrawer
-              key={`${state.drawer.id ?? "new"}-${state.drawer.mode}`}
               config={businessPartnersCustomersConfig}
               open
-              recordId={state.drawer.id}
-              mode={state.drawer.mode}
+              recordId={slotDrawer.id}
+              mode={slotDrawer.mode}
               canUpdate={state.canUpdate}
-              onClose={() => state.setDrawer(null)}
+              onClose={slot.close}
             />
-          )}
+          ))}
           <V2ConfirmModal
             open={Boolean(state.deleteTarget)}
             title={t(

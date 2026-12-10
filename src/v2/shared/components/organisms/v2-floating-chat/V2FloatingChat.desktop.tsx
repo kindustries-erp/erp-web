@@ -30,6 +30,7 @@ export const V2FloatingChatDesktop: React.FC<V2FloatingChatProps> = ({
   if (!open) {
     return (
       <V2FloatingActionButton
+        data-v2-floating-chat-launcher="true"
         icon={launcherIcon ?? <MessageCircle className="h-5 w-5" />}
         label={launcherLabel}
         onClick={() => onOpenChange(true)}

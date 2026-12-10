@@ -25,6 +25,7 @@ import { GarageCaseCreateDrawer } from "../drawers/GarageCaseCreateDrawer";
 import { GarageCaseDetailDrawer } from "../drawers/GarageCaseDetailDrawer";
 import { useGarageCaseOpenParam } from "../hooks/useGarageCaseOpenParam";
 import { useGarageCaseOpenRecord } from "../hooks/useGarageCaseOpenRecord";
+import { useGarageCaseDrawerSlots } from "../hooks/useGarageCaseDrawerSlots";
 import type { CaseListParams } from "../domain/caseQuery.type";
 import { buildGarageCasesTabs } from "./GarageCasesPage.tabs";
 import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
@@ -64,6 +65,9 @@ function GarageCasesContent({
   const { openTab, openEdit, creating, fromReception, open, close } =
     useGarageCaseOpenParam();
   const openId = useGarageCaseOpenRecord();
+  const { renderDetailDrawers, renderCreateDrawers } = useGarageCaseDrawerSlots(
+    { openId, openTab, openEdit, creating, fromReception },
+  );
   const header = useGarageCasesHeader({
     WorkflowGuide,
     getTableParams: () => tableParamsRef.current(),
@@ -111,31 +115,40 @@ function GarageCasesContent({
       overlays={
         <>
           {header.overlays}
-          {openId ? (
+          {renderDetailDrawers((slotCase, slot) => (
             // Ô mã/tên hàng trong bảng nhập dòng tìm theo danh mục garage.
             <LineItemSearchFieldProvider value={GarageItemSearchField}>
               <GarageCaseDetailDrawer
-                caseId={openId}
-                openTab={openTab}
-                openEdit={openEdit}
-                onClose={close}
+                caseId={slotCase.caseId}
+                openTab={slotCase.openTab}
+                openEdit={slotCase.openEdit}
+                onClose={() => {
+                  slot.close();
+                  if (openId === slotCase.caseId) close();
+                }}
                 QuoteLetterhead={QuoteLetterhead}
                 PrintHeader={PrintHeader}
                 InvoicePicker={InvoicePicker}
                 SourceDocumentViewer={SourceDocumentViewer}
               />
             </LineItemSearchFieldProvider>
-          ) : null}
-          {creating ? (
+          ))}
+          {renderCreateDrawers((slotCreate, slot) => (
             <LineItemSearchFieldProvider value={GarageItemSearchField}>
               <GarageCaseCreateDrawer
-                fromReception={fromReception}
-                onClose={close}
-                onCreated={(id) => open(id)}
+                fromReception={slotCreate.fromReception}
+                onClose={() => {
+                  slot.close();
+                  if (creating) close();
+                }}
+                onCreated={(id) => {
+                  slot.close();
+                  open(id);
+                }}
                 PrintHeader={PrintHeader}
               />
             </LineItemSearchFieldProvider>
-          ) : null}
+          ))}
           {canReadReceptions && <ReceptionDrawer />}
         </>
       }

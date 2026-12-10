@@ -25,7 +25,7 @@ export function useGarageCashflowListPage() {
   const showToast = useV2ToastStore((s) => s.showToast);
   const [period, setPeriod] =
     React.useState<V2DateRangeValue>(currentMonthRange);
-  const { drawer, setDrawer } = useGarageCashflowDrawerState();
+  const { drawer, setDrawer, renderDrawers } = useGarageCashflowDrawerState();
   const [exportOpen, setExportOpen] = React.useState(false);
   /** Query bảng mới nhất của từng tab, cho chế độ xuất "Theo filter hiện tại" */
   const tableQueries = React.useRef<
@@ -99,6 +99,7 @@ export function useGarageCashflowListPage() {
     onListError,
     drawer,
     setDrawer,
+    renderDrawers,
     openCreate: (
       voucherType: "RECEIPT" | "PAYMENT" = "RECEIPT",
       expected = false,

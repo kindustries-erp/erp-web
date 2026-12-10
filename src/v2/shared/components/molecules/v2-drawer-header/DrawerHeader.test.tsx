@@ -199,4 +199,47 @@ describe("V2 DrawerHeader Molecule", () => {
     expect(button.className).toContain("h-7");
     expect(button.className).not.toContain("h-9");
   });
+
+  it("renders Pin and Minimize buttons and triggers callbacks", () => {
+    const onTogglePin = vi.fn();
+    const onMinimize = vi.fn();
+    const { rerender } = render(
+      <DrawerHeader
+        title="Phiếu"
+        onClose={vi.fn()}
+        enablePin={true}
+        isPinned={false}
+        onTogglePin={onTogglePin}
+        enableMinimize={true}
+        onMinimize={onMinimize}
+      />,
+    );
+
+    const pinBtn = screen.getByRole("button", {
+      name: "Ghim ngăn kéo (vừa xem vừa thao tác trang)",
+    });
+    expect(pinBtn).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(pinBtn);
+    expect(onTogglePin).toHaveBeenCalledTimes(1);
+
+    const minimizeBtn = screen.getByRole("button", {
+      name: "Thu nhỏ vào góc dưới phải",
+    });
+    fireEvent.click(minimizeBtn);
+    expect(onMinimize).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <DrawerHeader
+        title="Phiếu"
+        onClose={vi.fn()}
+        enablePin={true}
+        isPinned={true}
+        onTogglePin={onTogglePin}
+      />,
+    );
+    const unpinBtn = screen.getByRole("button", {
+      name: "Bỏ ghim ngăn kéo",
+    });
+    expect(unpinBtn).toHaveAttribute("aria-pressed", "true");
+  });
 });

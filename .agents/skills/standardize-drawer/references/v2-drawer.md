@@ -117,6 +117,17 @@ export interface V2StandardDrawerProps {
   isFullscreen?: boolean;
   onFullscreenChange?: (isFullscreen: boolean) => void;
 
+  // Điều khiển Minimize, Pin & Resize
+  enableMinimize?: boolean; // Mặc định true — thu nhỏ vào V2DrawerFloatingDock góc dưới phải
+  isMinimized?: boolean;
+  onMinimizeChange?: (minimized: boolean) => void;
+  enablePin?: boolean; // Mặc định true trên desktop — ghim không khóa nền & giữ khi chuyển trang
+  isPinned?: boolean;
+  onPinChange?: (pinned: boolean) => void;
+  enableResize?: boolean; // Mặc định true trên desktop — kéo mép trái đổi chiều rộng (double-click reset)
+  widthPx?: number | null;
+  onWidthChange?: (widthPx: number | null) => void;
+
   // Điều khiển Thu gọn / Mở rộng Cột phải
   collapsibleRightPanel?: boolean; // Mặc định true cho layout 2-columns
   isRightPanelCollapsed?: boolean;
@@ -406,3 +417,21 @@ Drawer V2 ở `mode="view"` hiển thị **nhãn - giá trị** (từng dòng, k
 - Lưu ý: z 600 cao hơn `V2Popover` (450), nên popover/dropdown V2 mở từ bên trong drawer này sẽ bị che. Chưa đặt popover/dropdown trong drawer này cho đến khi đổi mức z.
 - Esc: `DrawerModal` bỏ qua phím Esc khi có phần tử `[data-v2-standard-drawer]` trong DOM, nên Esc đóng drawer V2 trước, drawer v1 đóng ở lần Esc sau.
 - Ví dụ: `src/v2/modules/invoice-debts/drawers/DebtNetOffDrawer.tsx`.
+
+## 4. Floating Mini View System & Tối Ưu Hiệu Năng (60fps rAF, Zero Full-Page Keep-Alive)
+
+- **Kiến trúc Floating Mini View (chỉ View, gọn nhẹ, không lag)**:
+  - Trên Full Drawer (`V2StandardDrawer` & `DrawerModal` V1), nút **Thu sang Mini View** (`PictureInPicture2`, hiện khi không ở chế độ Sửa) đóng Full Drawer nặng và bật thẻ **Mini View Card** (`V2MiniViewCard`, quản lý bởi `useV2MiniViewStore` tại cấp root thông qua `<V2MiniViewHost />`).
+  - Không dùng Keep-Alive giữ sống toàn bộ trang nguồn ở `v2Routes.tsx` / `src/App.tsx`: khi user chuyển trang, chỉ có thẻ Mini View nhẹ tự sống độc lập ở root App + pill thu nhỏ trong `V2DrawerFloatingDock`.
+  - **Drag & Resize 60fps không re-render**: `useMiniCardTransform` và `useDrawerResize` mutate trực tiếp `el.style.transform = translate3d(...)` / `el.style.width` bên trong `requestAnimationFrame` suốt lúc kéo chuột, chỉ commit state vào store 1 lần duy nhất lúc `pointerup`. Thẻ Mini Card dùng nền `bg-card` không gắn `backdrop-blur` nặng.
+  - **Pin (chỉ áp dụng cho Mini View), Minimize & Multi-Popover Click-to-Open**:
+    - Pin bị loại bỏ khỏi mọi Full Drawer (`V2StandardDrawer`, `DrawerModal`), chỉ giữ trên `V2MiniViewCard` / `useV2MiniViewStore` (huy hiệu `Đã ghim`, khóa nút đóng `X`/`Esc`, lớp `z-615` nổi trên Floating Drawer thường; thẻ chưa ghim ở lớp `30..48`).
+    - `V2TopNavBar` dùng `z-[440]` khi đóng và `z-[640]` khi Mega Menu đang mở để `V2TopNavMegaMenu` luôn nằm trên mọi Drawer thường, Mini View và Popover (chỉ dưới Fullscreen Drawer `z-[660]` và ConfirmModal `z-[700]`).
+    - Nút **Xem nhanh chi tiết** mở `V2Popover` chế độ `persistent` khi click (bỏ hover), cho phép mở song song nhiều Popover neo theo thẻ cha và chỉ đóng khi user bấm Close (`X`).
+    - Header Mini View bỏ `Maximize2`, footer lọc bỏ tab mặc định đầu tiên (chỉ hiển thị tab phụ + 1 nút **Mở Full Drawer**).
+  - **Custom Stats Props & Global Full Drawer Host (`V2GlobalDocumentHost`) + RBAC**:
+    - Caller/Adapter có thể truyền `extraProps`, `renderStats`, `renderPopover`, `statsLayout` hoặc `MiniViewFieldItem` nâng cao (`tone`, `badge`, `colSpan`, `hint`, `renderValue`) qua `V2StandardDrawerProps["miniView"]`, `openMiniView(...)` hoặc `V2MiniViewCardProps`.
+    - Bấm **Mở Full Drawer** / tab phụ gọi `useV2GlobalDocumentDrawerStore.openGlobalDocument` + kiểm tra quyền RBAC (`canReadMiniViewDoc` trong `miniViewPermissions.ts`), lazy-mount đúng Drawer qua `<V2GlobalDocumentHost />` ngay tại trang hiện tại (không đổi URL).
+  - **Adapter nhẹ theo `docType` (`V2MiniViewRegistryContext` / `v2MiniViewRegistry` / `fullMiniViewRegistry`)**: Chỉ gọi 1 query chi tiết cơ bản (`useCaseDetailQuery`, `useInvoiceDetailQuery`, `useGarageCashflowDetailQuery`, `procurement.get`, V1 PO/SO `get`), **tuyệt đối không gọi API tài chính, cấn trừ, traceability hay đính kèm**. Các drawer khác tự fallback về `generic` từ `snapshot`.
+- **Nền tảng Multi-slot & Resize của Full Drawer**:
+  - `useV2DockedDrawerSlots<T>` (`src/v2/shared/hooks/useV2DockedDrawerSlots.ts`) + `V2DrawerSlotProvider` vẫn hỗ trợ mở nhiều slot song song trên cùng trang, đồng thời **Resize handle** ở mép trái của `V2StandardDrawer` / `DrawerModal` vẫn giữ nguyên (được tối ưu `requestAnimationFrame`).

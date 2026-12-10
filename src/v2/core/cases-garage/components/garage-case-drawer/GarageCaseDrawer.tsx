@@ -107,6 +107,7 @@ export function GarageCaseDrawer(props: GarageCaseDrawerProps) {
           <GarageCaseStatusBadge status={caseRecord?.statusName} />
         )
       }
+      miniView={props.miniView}
       error={props.error}
       tabs={buildGarageCaseDrawerTabs(t, content)}
       activeTabKey={section}
