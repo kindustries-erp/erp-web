@@ -45,7 +45,7 @@ export const SortableTabItem: React.FC<SortableTabItemProps> = ({
       style={style}
       {...attributes}
       {...listeners}
-      className="shrink-0 touch-none"
+      className="flex items-center shrink-0 touch-none"
     >
       <V2TabItem
         id={tabKey}

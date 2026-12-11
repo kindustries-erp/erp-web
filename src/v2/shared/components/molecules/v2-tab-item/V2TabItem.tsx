@@ -48,8 +48,8 @@ export const V2TabItem: React.FC<V2TabItemProps> = ({
       data-testid={`v2-tab-item-${id}`}
       onClick={onClick}
       className={cn(
-        "v2-tab-item group relative flex h-7 items-center rounded-lg text-[11px] font-medium cursor-pointer transition-all duration-150 ease-out whitespace-nowrap select-none",
-        isPinned ? "w-7 px-0 justify-center" : "gap-1.5 px-2.5",
+        "v2-tab-item group relative flex h-6 items-center rounded-lg text-[11px] font-medium cursor-pointer transition-all duration-150 ease-out whitespace-nowrap select-none",
+        isPinned ? "w-6 px-0 justify-center" : "gap-1.5 px-2.5",
         isActive
           ? "bg-[color:var(--tab-pill-active-bg,var(--primary))] text-[color:var(--tab-pill-active-fg,var(--primary-fg))] border border-[color:var(--tab-pill-active-border,transparent)] [box-shadow:var(--tab-pill-active-shadow,0_1px_2px_rgba(15,23,42,0.08))] font-semibold"
           : "text-[color:var(--tab-pill-inactive-fg,var(--muted-fg))] hover:text-[color:var(--tab-pill-hover-fg,var(--foreground))] hover:bg-[color:var(--tab-pill-hover-bg,var(--surface-hover))] border border-transparent",
@@ -80,7 +80,7 @@ export const V2TabItem: React.FC<V2TabItemProps> = ({
             (React.isValidElement(EffectiveIcon) ? (
               EffectiveIcon
             ) : (
-              <V2Icon icon={EffectiveIcon as any} size={14} />
+              <V2Icon icon={EffectiveIcon as any} size={14} className="block" />
             ))}
         </span>
       )}
@@ -91,7 +91,7 @@ export const V2TabItem: React.FC<V2TabItemProps> = ({
           as="span"
           variant="body-sm"
           truncate
-          className="max-w-[130px] leading-none text-inherit text-[11px]"
+          className="max-w-[130px] text-inherit text-[11px] leading-[14px]"
         >
           {label}
         </V2Text>

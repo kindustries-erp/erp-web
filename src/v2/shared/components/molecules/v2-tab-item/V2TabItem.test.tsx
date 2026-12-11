@@ -23,10 +23,13 @@ describe("V2TabItem Molecule", () => {
 
     const tab = screen.getByRole("tab", { name: /Tổng quan/ });
     expect(tab).toHaveAttribute("aria-selected", "true");
-    expect(tab).toHaveClass("rounded-lg", "font-semibold");
+    expect(tab).toHaveClass("h-6", "rounded-lg", "font-semibold");
 
-    // Active tab renders icon
-    expect(tab.querySelector("svg")).toBeInTheDocument();
+    // Active tab renders icon and aligned label
+    const iconSvg = tab.querySelector("svg");
+    expect(iconSvg).toBeInTheDocument();
+    expect(iconSvg).toHaveClass("block");
+    expect(screen.getByText("Tổng quan")).toHaveClass("leading-[14px]");
 
     fireEvent.click(tab);
     expect(handleClick).toHaveBeenCalledTimes(1);
@@ -94,7 +97,7 @@ describe("V2TabItem Molecule", () => {
 
     const tab = screen.getByRole("tab", { name: "Tổng quan" });
     expect(tab).toHaveAttribute("data-pinned", "true");
-    expect(tab).toHaveClass("w-7", "px-0", "justify-center");
+    expect(tab).toHaveClass("h-6", "w-6", "px-0", "justify-center");
 
     // Icon vẫn hiện dù tab không active
     expect(

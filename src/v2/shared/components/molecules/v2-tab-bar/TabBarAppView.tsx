@@ -132,7 +132,7 @@ export const TabBarAppView: React.FC<TabBarAppViewProps> = ({
       <div
         ref={scrollRef}
         onWheel={handleWheel}
-        className="flex items-center gap-1.5 flex-1 min-w-0 h-full overflow-x-auto overflow-y-hidden overscroll-none scrollbar-none py-1 mr-2"
+        className="flex items-center gap-1.5 flex-1 min-w-0 h-full overflow-x-auto overflow-y-hidden overscroll-none scrollbar-none mr-2"
       >
         <DndContext
           sensors={sensors}
