@@ -64,7 +64,7 @@ describe("V2ViewModeCombobox: bộ lọc tùy chỉnh", () => {
     }).parentElement;
 
     expect(row?.className).toContain("justify-between");
-    expect(row).toHaveTextContent("Bộ lọc dữ liệu");
+    expect(row).toHaveTextContent("Bộ lọc");
   });
 
   it("chọn bộ lọc đã lưu gọi onSelect với key", () => {
@@ -124,7 +124,7 @@ describe("V2ViewModeCombobox: bộ lọc tùy chỉnh", () => {
 describe("bộ lọc custom và mục có sẵn: một danh sách, chỉ một mục được chọn", () => {
   // Chỉ xét nhóm "Bộ lọc có sẵn"; nhóm chế độ xem có lựa chọn riêng
   const selectedNames = () =>
-    within(screen.getByRole("listbox", { name: "Bộ lọc dữ liệu" }))
+    within(screen.getByRole("listbox", { name: "Bộ lọc" }))
       .getAllByRole("option")
       .filter((o) => o.getAttribute("aria-selected") === "true")
       .map((o) => o.textContent);
@@ -211,7 +211,7 @@ describe("bộ lọc custom và mục có sẵn: một danh sách, chỉ một m
     );
 
     openPopover();
-    const listbox = screen.getByRole("listbox", { name: "Bộ lọc dữ liệu" });
+    const listbox = screen.getByRole("listbox", { name: "Bộ lọc" });
 
     expect(listbox).toContainElement(
       screen.getByRole("option", { name: "PO lớn" }),

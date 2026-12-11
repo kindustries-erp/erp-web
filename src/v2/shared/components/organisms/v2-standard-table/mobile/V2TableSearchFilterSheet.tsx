@@ -5,6 +5,7 @@ import { V2BottomSheet } from "@/v2/shared/components/molecules/v2-bottom-sheet"
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2TableFilterDrawerBody } from "../filterpanel/filterdrawer/V2TableFilterDrawer.body";
 import type { V2TableFilterDrawerProps } from "../filterpanel/filterdrawer/V2TableFilterDrawer.type";
+import { V2FilterDrawerTab } from "../filterpanel/filterdrawer/V2TableFilterDrawer.ui.hook";
 import type { V2TableToolbarConfig } from "../V2StandardTable.type";
 import {
   FilterGroupSection,
@@ -112,7 +113,10 @@ export function V2TableSearchFilterSheet<T>({
 
       {hasFilterableCols && (
         <section className="flex flex-col gap-2">
-          <V2TableFilterDrawerBody {...filterDrawer} tab="columns" />
+          <V2TableFilterDrawerBody
+            {...filterDrawer}
+            tab={V2FilterDrawerTab.COLUMNS}
+          />
         </section>
       )}
     </V2BottomSheet>

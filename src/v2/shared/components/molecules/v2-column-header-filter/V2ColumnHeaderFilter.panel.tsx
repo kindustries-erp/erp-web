@@ -54,7 +54,11 @@ export const V2ColumnHeaderFilterPanel: React.FC<
     <div
       className="flex flex-col"
       onKeyDown={(event) => {
-        if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
+        if (
+          !props.autoCommit &&
+          event.key === "Enter" &&
+          event.target instanceof HTMLInputElement
+        ) {
           event.preventDefault();
           draft.apply();
         }
@@ -114,21 +118,23 @@ export const V2ColumnHeaderFilterPanel: React.FC<
             {t("v2.table.clearFilter", "Xóa bộ lọc")}
           </V2Text>
         </V2Button>
-        <V2Button
-          variant="primary"
-          size="sm"
-          className="h-7 px-3 text-xs font-medium"
-          onClick={draft.apply}
-        >
-          <V2Text
-            as="span"
-            variant="body-sm"
-            color="inherit"
-            className="text-primary-fg font-medium"
+        {!props.autoCommit && (
+          <V2Button
+            variant="primary"
+            size="sm"
+            className="h-7 px-3 text-xs font-medium"
+            onClick={draft.apply}
           >
-            {t("v2.table.apply", "Áp dụng")}
-          </V2Text>
-        </V2Button>
+            <V2Text
+              as="span"
+              variant="body-sm"
+              color="inherit"
+              className="text-primary-fg font-medium"
+            >
+              {t("v2.table.apply", "Áp dụng")}
+            </V2Text>
+          </V2Button>
+        )}
       </div>
     </div>
   );

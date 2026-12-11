@@ -75,4 +75,6 @@ export interface V2ColumnHeaderFilterPanelProps extends V2ColumnHeaderFilterProp
   isActive: boolean;
   onClose: () => void;
   searchInputRef?: React.RefObject<HTMLInputElement>;
+  /** Tự động commit mỗi lần chọn (dùng trong drawer lọc, ẩn nút Áp dụng riêng của card) */
+  autoCommit?: boolean;
 }

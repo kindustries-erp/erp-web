@@ -23,6 +23,7 @@ import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { GarageCaseCreateDrawer } from "../drawers/GarageCaseCreateDrawer";
 import { GarageCaseDetailDrawer } from "../drawers/GarageCaseDetailDrawer";
+import { GarageCasePrintFrame } from "../components/garage-case-print";
 import { useGarageCaseOpenParam } from "../hooks/useGarageCaseOpenParam";
 import { useGarageCaseOpenRecord } from "../hooks/useGarageCaseOpenRecord";
 import { useGarageCaseDrawerSlots } from "../hooks/useGarageCaseDrawerSlots";
@@ -72,7 +73,11 @@ function GarageCasesContent({
     WorkflowGuide,
     getTableParams: () => tableParamsRef.current(),
   });
-  const { tab: casesTab, getTableParams } = useGarageCasesListTab({
+  const {
+    tab: casesTab,
+    getTableParams,
+    rowPrinter,
+  } = useGarageCasesListTab({
     canSync: header.canSync,
     onOpenExport: header.openExport,
     onOpenSync: header.openSync,
@@ -150,6 +155,10 @@ function GarageCasesContent({
             </LineItemSearchFieldProvider>
           ))}
           {canReadReceptions && <ReceptionDrawer />}
+          <GarageCasePrintFrame
+            printer={rowPrinter}
+            PrintHeader={PrintHeader}
+          />
         </>
       }
       tabs={tabs}

@@ -90,6 +90,45 @@ describe("V2TableToolbarCluster", () => {
     expect(standaloneFilterButtons).toHaveLength(0);
   });
 
+  it("hides standalone column toggle and injects Cài đặt bảng into create dropdown when tableSettings is enabled", () => {
+    const onOpenTableSettings = vi.fn();
+    render(
+      <V2TableToolbarCluster
+        {...baseProps}
+        config={{
+          tableSettings: true,
+          create: {
+            label: "Thêm mới",
+            onClick: vi.fn(),
+            actions: [
+              {
+                groupLabel: "Thao tác",
+                items: [
+                  { key: "export", label: "Xuất Excel", onClick: vi.fn() },
+                ],
+              },
+            ],
+          },
+        }}
+        columnToggle={{
+          columns: [{ key: "col1", label: "Col 1", visible: true }],
+          onToggle: vi.fn(),
+          onReorder: vi.fn(),
+          onReset: vi.fn(),
+        }}
+        onOpenTableSettings={onOpenTableSettings}
+      />,
+    );
+
+    expect(
+      screen.queryByRole("button", { name: "Tùy chỉnh cột" }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Thao tác khác" }));
+    fireEvent.click(screen.getByText("Cài đặt bảng"));
+    expect(onOpenTableSettings).toHaveBeenCalledTimes(1);
+  });
+
   it("renders searchbox with expanded desktop width and placeholder", () => {
     const placeholder =
       "Tìm theo tên tệp, định dạng, người tải lên, chứng từ...";

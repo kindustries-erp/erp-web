@@ -55,7 +55,7 @@ export const V2ViewModeCombobox: React.FC<V2ViewModeComboboxProps> = ({
               hasViews
                 ? (viewModesTitle ?? t("v2.table.viewMode", "Chế độ xem"))
                 : (filterGroup?.title ??
-                  t("v2.table.filterGroupTitle", "Bộ lọc dữ liệu"))
+                  t("v2.table.filterGroupTitle", "Bộ lọc"))
             }
             className={cn(
               "bg-surface hover:bg-surface-hover dark:hover:bg-white/[0.05] border-border/80 dark:border-white/[0.06] text-foreground rounded-lg shadow-2xs font-medium",

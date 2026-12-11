@@ -28,6 +28,7 @@ import {
   GARAGE_CASES_TAB_KEY,
   useGarageCaseStatusGroup,
 } from "../hooks/useGarageCaseStatusGroup";
+import { useGarageCaseRowPrint } from "../hooks/useGarageCaseRowPrint";
 import { buildGarageCasesToolbarCreate } from "./garageCasesTab.actions";
 
 export const GARAGE_CASES_TABLE_ID = "v2-garage-cases-table";
@@ -47,6 +48,8 @@ export interface GarageCasesListTab {
   tab: V2ModuleListTab<GarageCaseListItem>;
   /** Tham số bảng đang gửi lên API; bảng chưa mở lần nào thì rỗng. */
   getTableParams: () => CaseListParams;
+  /** Bộ điều khiển in A4 từ context menu của dòng. */
+  rowPrinter: ReturnType<typeof useGarageCaseRowPrint>["printer"];
 }
 
 /** Cấu hình tab Phiếu dịch vụ: cột, chế độ xem, dữ liệu và thao tác trên dòng. */
@@ -75,6 +78,7 @@ export function useGarageCasesListTab({
   }, [statusGroup]);
   const tableParams = React.useRef<CaseListParams>({});
   const getTableParams = React.useCallback(() => tableParams.current, []);
+  const { printer: rowPrinter, printRow } = useGarageCaseRowPrint();
 
   const { save, isSaving } = useCaseConfigMutation({
     onSuccess: () =>
@@ -157,8 +161,11 @@ export function useGarageCasesListTab({
         onOpenEdit: (item) => open(item.id, { edit: true }),
         onOpenFinancials: (item) =>
           open(item.id, { tab: GarageCaseDrawerTab.FINANCIALS }),
+        onPrint: (item, kind) => {
+          void printRow(item, kind);
+        },
       }),
-    [t, canUpdate, open],
+    [t, canUpdate, open, printRow],
   );
 
   const tab: V2ModuleListTab<GarageCaseListItem> = {
@@ -199,9 +206,10 @@ export function useGarageCasesListTab({
         },
         filterPanel: {},
         enableFullscreen: true,
+        tableSettings: true,
         viewModes: views.viewModes,
         filterGroup: {
-          title: t("v2.garageCases.statusGroup.title", "Trạng thái phiếu"),
+          title: t("v2.table.filterGroupTitle", "Bộ lọc"),
           items: garageCaseStatusGroupItems(t),
           activeKey: statusGroup,
           onChange: setStatusGroup,
@@ -226,5 +234,5 @@ export function useGarageCasesListTab({
     },
   };
 
-  return { tab, getTableParams };
+  return { tab, getTableParams, rowPrinter };
 }

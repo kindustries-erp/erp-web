@@ -6,6 +6,7 @@ import { useV2TableColumns } from "../hooks/V2StandardTable.hook";
 import { useV2RowExpansion } from "../hooks/V2StandardTable.expand.hook";
 import { useV2TableController } from "../hooks/V2StandardTable.controller.hook";
 import { useV2FilterPanelToolbar } from "../filterpanel/V2StandardTable.filterpanel.hook";
+import { useV2DesktopDrawerRoutes } from "./V2StandardTable.desktop.drawer.hook";
 import { useV2DesktopToolbar } from "../toolbar/V2StandardTable.toolbar.hook";
 import { useV2TableScroll } from "../hooks/V2StandardTable.scroll.hook";
 import { useV2TableSummary } from "../summary/V2StandardTable.summary.hook";
@@ -161,6 +162,20 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
     viewPresets,
     props.enableColumnVisibility,
   );
+  const hasTableSettings = Boolean(
+    toolbarConfig?.tableSettings && toolbarProps.columnToggle,
+  );
+  const {
+    resolvedToolbarProps,
+    requestedTab,
+    inlineCreateMode,
+    setInlineCreateMode,
+  } = useV2DesktopDrawerRoutes(
+    panel,
+    toolbarProps,
+    viewPresets,
+    hasTableSettings,
+  );
 
   return {
     columns,
@@ -184,8 +199,13 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
     hasSummary,
     totalPages,
     panel,
+    views,
     filterPresets,
-    toolbarProps,
+    toolbarProps: resolvedToolbarProps,
+    requestedTab,
+    inlineCreateMode,
+    setInlineCreateMode,
+    hasTableSettings,
     isFullscreen,
     emptyLabel: props.emptyLabel ?? t("v2.table.empty", "Không có dữ liệu"),
     loadingLabel: t("v2.table.loading", "Đang tải dữ liệu..."),

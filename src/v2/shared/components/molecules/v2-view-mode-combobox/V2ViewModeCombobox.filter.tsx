@@ -37,7 +37,7 @@ export const V2FilterGroupList: React.FC<FilterListProps> = ({
   custom,
 }) => {
   const { t } = useV2Translation();
-  const heading = title ?? t("v2.table.filterGroupTitle", "Bộ lọc dữ liệu");
+  const heading = title ?? t("v2.table.filterGroupTitle", "Bộ lọc");
   const customActive = custom?.activeKey;
   return (
     <div className="flex flex-col gap-0.5 pb-1">

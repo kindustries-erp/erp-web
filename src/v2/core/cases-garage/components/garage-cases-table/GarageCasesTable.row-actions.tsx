@@ -3,12 +3,14 @@ import {
   Network,
   Pencil,
   PictureInPicture2,
+  Printer,
   Scale,
   SlidersHorizontal,
   Users,
 } from "lucide-react";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
 import type { GarageCaseListItem } from "../../cases";
+import { GarageCasePrintKind } from "../garage-case-print/garageCasePrint.type";
 import type { GarageCaseTranslate } from "./GarageCaseColumns.type";
 
 /** Module bơm thao tác mở drawer; core không giữ trạng thái và không gọi API. */
@@ -25,6 +27,8 @@ export interface GarageCaseRowActionContext {
   onOpenEdit: (item: GarageCaseListItem) => void;
   /** Mở tab Tài chính để đối soát. */
   onOpenFinancials: (item: GarageCaseListItem) => void;
+  /** In báo giá sửa chữa hoặc lợi nhuận dự kiến trực tiếp từ dòng. */
+  onPrint?: (item: GarageCaseListItem, kind: GarageCasePrintKind) => void;
 }
 
 const ICON = "h-4 w-4";
@@ -105,5 +109,32 @@ export const buildGarageCaseRowActions =
           },
         ],
       },
+      ...(ctx.onPrint
+        ? [
+            {
+              groupLabel: t("v2.garageCasePrint.menu.trigger", "In báo giá"),
+              items: [
+                {
+                  label: t(
+                    "v2.garageCasePrint.menu.repairQuote",
+                    "Báo giá sửa chữa",
+                  ),
+                  icon: <Printer className={ICON} />,
+                  onClick: () =>
+                    ctx.onPrint!(item, GarageCasePrintKind.REPAIR_QUOTE),
+                },
+                {
+                  label: t(
+                    "v2.garageCasePrint.menu.expectedProfit",
+                    "Lợi nhuận dự kiến",
+                  ),
+                  icon: <Printer className={ICON} />,
+                  onClick: () =>
+                    ctx.onPrint!(item, GarageCasePrintKind.EXPECTED_PROFIT),
+                },
+              ],
+            },
+          ]
+        : []),
     ];
   };

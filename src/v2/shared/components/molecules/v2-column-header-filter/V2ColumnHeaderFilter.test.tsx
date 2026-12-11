@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useV2LocaleStore } from "@/v2/shared/stores/useV2LocaleStore";
 import {
   ColumnValueType,
@@ -12,6 +12,7 @@ import {
   renderFilter,
   trigger,
 } from "./V2ColumnHeaderFilter.fixture";
+import { V2ColumnHeaderFilterPanel } from "./V2ColumnHeaderFilter.panel";
 
 describe("V2ColumnHeaderFilter", () => {
   beforeEach(() => useV2LocaleStore.setState({ locale: "vi" }));
@@ -248,5 +249,46 @@ describe("V2ColumnHeaderFilter", () => {
     fireEvent.click(clearSortBtn);
     expect(props.onSortChange).toHaveBeenCalledWith(TableSortState.NONE);
     expect(isOpen()).toBe(false);
+  });
+
+  it("hides per-card Áp dụng button and commits selections immediately when autoCommit is true", () => {
+    const onSelectedChange = vi.fn();
+    render(
+      <V2ColumnHeaderFilterPanel
+        columnKey="brand"
+        label="Hãng xe"
+        valueType={ColumnValueType.TEXT}
+        sort={TableSortState.NONE}
+        onSortChange={vi.fn()}
+        selected={[]}
+        onSelectedChange={onSelectedChange}
+        search=""
+        onSearchChange={vi.fn()}
+        onOperatorChange={vi.fn()}
+        onDateRangeChange={vi.fn()}
+        onClear={vi.fn()}
+        onClose={vi.fn()}
+        isActive={false}
+        autoCommit
+        optionsState={{
+          options: [
+            { value: "AUDI", label: "AUDI" },
+            { value: "BMW", label: "BMW" },
+          ],
+          status: "ready",
+          hasNextPage: false,
+          isFetchingNextPage: false,
+          onLoadMore: vi.fn(),
+          onRetry: vi.fn(),
+        }}
+      />,
+    );
+
+    expect(
+      screen.queryByRole("button", { name: "Áp dụng" }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("AUDI"));
+    expect(onSelectedChange).toHaveBeenCalledWith(["AUDI"]);
   });
 });
