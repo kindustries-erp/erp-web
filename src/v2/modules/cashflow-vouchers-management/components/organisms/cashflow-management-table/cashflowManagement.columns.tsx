@@ -118,7 +118,8 @@ export const buildCashflowManagementColumns = (
       key: "partnerName",
       ...headerFilter(t(k("partner"))),
       size: 180,
-      cell: (row) => text(row.partnerName || row.correspondentName),
+      cell: (row) =>
+        text(row.partnerMasterName || row.partnerName || row.correspondentName),
     },
     {
       key: "cashflowClassification",

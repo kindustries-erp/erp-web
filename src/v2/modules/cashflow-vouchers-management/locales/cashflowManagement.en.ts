@@ -14,6 +14,28 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     cashBook: "Cash book",
     all: "All",
   },
+  drawer: {
+    title: "Transaction {{code}}",
+    loadError: "Could not load the transaction",
+    info: "Transaction",
+    labels: "Management labels",
+    garage: "Linked garage vouchers",
+    correspondent: "Counterparty account",
+    note: "Note",
+    amount: "Amount",
+  },
+  form: {
+    save: "Save",
+    cancel: "Cancel",
+    saved: "Labels saved",
+    saveError: "Could not save",
+    partnerNotInList:
+      "This partner is not in the list yet. Create it first, then pick it.",
+    discardTitle: "Discard changes?",
+    discardMessage: "Your edits have not been saved.",
+    discard: "Discard",
+    keep: "Keep editing",
+  },
   columns: {
     transDate: "Date",
     account: "Account / cash book",

@@ -79,9 +79,9 @@ Cổng: smoke GET trên `erp_demo`, commit + push, CI xanh, rồi mới nối we
 - [x] **2.2.3** Route và menu chỉ admin · `App.tsx`, config nav/breadcrumb/tab (theo mẫu `garage-cashflow-v2`) · Verify: vitest `useV2AdaptedNavSections.test.ts`
 
 ### Phase 3: Web, drawer
-- [ ] **3.1.1** Drawer xem + `?open=` · `W/drawers/cashflow-management-drawer/` · Verify: vitest drawer
-- [ ] **3.1.2** Tùy chọn phân loại/mục đích về lõi · `core/cashflow-vouchers/domain/rules/` · Verify: vitest rule
-- [ ] **3.2.1** Form sửa nhãn (xác nhận khi đóng nếu chưa lưu) · `W/drawers/…form` + hook · DoD: diễn giải, số tiền, ngày khóa. Verify: vitest
+- [x] **3.1.1** Drawer xem + `?open=` · `W/drawers/cashflow-management-drawer/` · Verify: vitest drawer
+- [x] **3.1.2** Tùy chọn phân loại/mục đích về lõi · `core/cashflow-vouchers/domain/rules/` · Verify: vitest rule
+- [x] **3.2.1** Form sửa nhãn (xác nhận khi đóng nếu chưa lưu) · `W/drawers/…form` + hook · DoD: diễn giải, số tiền, ngày khóa. Verify: vitest
 - [ ] **3.2.2** Khối hóa đơn liên kết (nhãn Link / Cấn trừ, gỡ có xác nhận) · `core/cashflow-vouchers/components/organisms/cashflow-invoice-links/` · Verify: vitest
 - [ ] **3.3.1** Gợi ý (điểm, lý do) + chọn tay qua `V2InvoiceSelectionModal` · cùng thư mục + `W/drawers` hook · DoD: hiện lỗi backend (HĐ trạng thái 4/6). Verify: vitest
 

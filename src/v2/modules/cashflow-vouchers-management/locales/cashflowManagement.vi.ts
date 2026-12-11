@@ -12,6 +12,28 @@ export const cashflowManagementVi = {
     cashBook: "Sổ quỹ",
     all: "Tất cả",
   },
+  drawer: {
+    title: "Giao dịch {{code}}",
+    loadError: "Không tải được giao dịch",
+    info: "Thông tin giao dịch",
+    labels: "Nhãn quản lý",
+    garage: "Phiếu thu chi garage liên kết",
+    correspondent: "Tài khoản đối ứng",
+    note: "Ghi chú",
+    amount: "Số tiền",
+  },
+  form: {
+    save: "Lưu",
+    cancel: "Hủy",
+    saved: "Đã lưu nhãn giao dịch",
+    saveError: "Không lưu được",
+    partnerNotInList:
+      "Đối tượng này chưa có trong danh mục. Bấm + Tạo đối tác mới rồi chọn.",
+    discardTitle: "Bỏ thay đổi?",
+    discardMessage: "Nội dung đang sửa chưa được lưu.",
+    discard: "Bỏ thay đổi",
+    keep: "Sửa tiếp",
+  },
   columns: {
     transDate: "Ngày",
     account: "Tài khoản / sổ quỹ",
