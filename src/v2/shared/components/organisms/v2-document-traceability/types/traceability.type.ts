@@ -24,6 +24,7 @@ export type TraceabilityRelationType =
   | "ADJUSTS"
   | "ADJUSTED_BY"
   | "CASE_ATTACHED"
+  | "CASHFLOW_LINK"
   | "MATERIAL_FOR"
   | "OUTPUT_OF";
 
