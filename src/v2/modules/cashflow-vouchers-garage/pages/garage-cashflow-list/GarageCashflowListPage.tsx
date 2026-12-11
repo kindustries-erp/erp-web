@@ -61,13 +61,14 @@ const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
     refreshOwnStats();
     refreshExtensionStats?.();
   }, [refreshOwnStats, refreshExtensionStats]);
-  const tabs = React.useMemo(
-    () => [
-      ...buildGarageCashflowTabs(state, chipStats, extension.overview),
-      ...extension.tabs,
-    ],
-    [state, chipStats, extension.overview, extension.tabs],
-  );
+  const tabs = React.useMemo(() => {
+    const [overviewTab, ...restOwnTabs] = buildGarageCashflowTabs(
+      state,
+      chipStats,
+      extension.overview,
+    );
+    return [overviewTab, ...extension.tabs, ...restOwnTabs];
+  }, [state, chipStats, extension.overview, extension.tabs]);
   // Tab không tồn tại (ví dụ thiếu quyền công nợ) thì khung mở tab mặc định.
   const activeKey = tabs.some((tab) => tab.key === urlTab)
     ? urlTab

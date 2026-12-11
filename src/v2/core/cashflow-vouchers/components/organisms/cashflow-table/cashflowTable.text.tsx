@@ -9,6 +9,7 @@ const k = (key: string) => `v2.cashflowVouchers.${key}`;
 type TextKey =
   | "paymentMethod"
   | "paymentContent"
+  | "caseCode"
   | "licensePlate"
   | "partnerName"
   | "payerType"
@@ -19,12 +20,15 @@ const textColumn = (
   key: TextKey,
   size: number,
   mobileSlot: V2Column<CashflowVoucherRecord>["mobileSlot"] = "hidden",
+  enableCopy = false,
 ): V2Column<CashflowVoucherRecord> => ({
   key,
   ...headerFilter(t(k(`fields.${key}`), key), { showBlankOption: true }),
   size,
   mobileSlot,
-  cell: (row) => <V2TableText text={row[key] ?? ""} tooltip />,
+  cell: (row) => (
+    <V2TableText text={row[key] ?? ""} tooltip enableCopy={enableCopy} />
+  ),
 });
 
 /** Hàm đổi nội dung đã lưu thành nhãn hiển thị (module cấp). */
@@ -47,13 +51,15 @@ const contentColumn = (
   };
 };
 
-/** Cột chữ: hình thức, nội dung, biển số, đối tượng, bên trả, ghi chú, nguồn. */
+/** Cột chữ: hình thức, nội dung, (số phiếu DV), biển số, đối tượng, bên trả, ghi chú, nguồn. */
 export const buildCashflowTextColumns = (
   t: Translate,
   formatContent?: CashflowContentFormatter,
+  showCaseCode = false,
 ): V2Column<CashflowVoucherRecord>[] => [
   textColumn(t, "paymentMethod", 120),
   contentColumn(t, formatContent),
+  ...(showCaseCode ? [textColumn(t, "caseCode", 140, "hidden", true)] : []),
   textColumn(t, "licensePlate", 110, "meta"),
   textColumn(t, "partnerName", 180),
   textColumn(t, "payerType", 110),

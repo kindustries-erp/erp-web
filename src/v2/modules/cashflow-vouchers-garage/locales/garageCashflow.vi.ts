@@ -22,6 +22,10 @@ export const garageCashflowVi = {
   overview: {
     cashflowTitle: "Thu chi",
   },
+  views: {
+    overview: "Tổng quan",
+    all: "Tất cả cột",
+  },
   search: {
     placeholder: "Tìm số phiếu, biển số, đối tượng, nội dung…",
   },

@@ -1,4 +1,5 @@
 import { V2Text, type V2Column } from "@/v2/shared/components";
+import { headerFilter } from "@/v2/shared/components/organisms/v2-standard-table/utils/v2HeaderFilterBuilder";
 import { TableColumnAlign } from "@/v2/shared/types/v2-table";
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
 import { cashflowSignedAmount } from "../../../domain/rules/cashflowStatus.rule";
@@ -24,7 +25,7 @@ export const buildCashflowAmountColumns = (
 ): V2Column<CashflowVoucherRecord>[] => [
   {
     key: "signedAmount",
-    label: t(k("fields.amount"), "Số tiền"),
+    ...headerFilter.amount(t(k("fields.amount"), "Số tiền")),
     size: 150,
     align: TableColumnAlign.RIGHT,
     mobileSlot: "meta",

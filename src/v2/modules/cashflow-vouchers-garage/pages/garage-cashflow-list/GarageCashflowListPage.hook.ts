@@ -1,6 +1,8 @@
 import * as React from "react";
 import { buildCashflowColumns } from "@/v2/core/cashflow-vouchers";
+import { readV2ViewState } from "@/v2/shared/components";
 import type { V2DateRangeValue } from "@/v2/shared/components/molecules/v2-date-picker";
+import { v2ViewPresetStorage } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
@@ -11,7 +13,10 @@ import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { GarageCashflowDrawerMode } from "../../drawers/garage-cashflow-drawer";
 import { useGarageCashflowContentFormatter } from "../../components/garage-cashflow-content";
 import { useGarageCashflowPrint } from "../../components/garage-cashflow-print";
-import { GarageCashflowTab } from "./garageCashflowList.config";
+import {
+  GARAGE_CASHFLOW_TABLE_ID,
+  GarageCashflowTab,
+} from "./garageCashflowList.config";
 import { buildGarageCashflowRowActions } from "./GarageCashflowListPage.actions";
 import { useGarageCashflowCommands } from "./GarageCashflowListPage.commands.hook";
 import { currentMonthRange } from "./overview/garageCashflowPeriod.helper";
@@ -26,6 +31,19 @@ export function useGarageCashflowListPage() {
   const showToast = useV2ToastStore((s) => s.showToast);
   const [period, setPeriod] =
     React.useState<V2DateRangeValue>(currentMonthRange);
+  const [view, setView] = React.useState<"overview" | "all">(() => {
+    const { activeKey, customViews } = readV2ViewState(
+      GARAGE_CASHFLOW_TABLE_ID,
+      v2ViewPresetStorage,
+    );
+    const custom = customViews.find((v) => v.key === activeKey);
+    const base = custom ? custom.baseKey : activeKey;
+    return base === "all" ? "all" : "overview";
+  });
+  const selectView = React.useCallback(
+    (key: string) => setView(key === "all" ? "all" : "overview"),
+    [],
+  );
   const { drawer, setDrawer, renderDrawers } = useGarageCashflowDrawerState();
   const [exportOpen, setExportOpen] = React.useState(false);
   /** Query bảng mới nhất của từng tab, cho chế độ xuất "Theo filter hiện tại" */
@@ -54,7 +72,12 @@ export function useGarageCashflowListPage() {
   );
   const formatContent = useGarageCashflowContentFormatter();
   const columns = React.useMemo(
-    () => buildCashflowColumns(t, { openDetail, formatContent }),
+    () =>
+      buildCashflowColumns(t, {
+        openDetail,
+        formatContent,
+        showCaseCode: true,
+      }),
     [formatContent, openDetail, t],
   );
 
@@ -101,6 +124,8 @@ export function useGarageCashflowListPage() {
     printer,
     period,
     setPeriod,
+    view,
+    selectView,
     canCreate,
     canUpdate,
     columns,

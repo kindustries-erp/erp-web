@@ -100,4 +100,18 @@ describe("GarageCashflowListPage – tab công nợ gắn thêm", () => {
     expect(screen.queryByText("Phải thu")).toBeNull();
     expect(screen.getByTestId("garage-cashflow-create")).toBeInTheDocument();
   });
+
+  it("?tab=vouchers hiển thị nút View Mode dropdown và xếp tab Phiếu thu chi cuối cùng", () => {
+    renderAt("/garage-cashflow-v2?tab=vouchers");
+    const btn = screen.getByRole("button", { name: /Chế độ xem/i });
+    expect(btn).toBeInTheDocument();
+    expect(btn).toHaveTextContent("Tổng quan");
+
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.map((el) => el.textContent)).toEqual([
+      expect.stringContaining("Tổng quan"),
+      expect.stringContaining("Phải thu"),
+      expect.stringContaining("Phiếu thu chi"),
+    ]);
+  });
 });

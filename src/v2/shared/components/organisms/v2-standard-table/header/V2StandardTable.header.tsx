@@ -74,6 +74,7 @@ function V2TableHeaderCell<T>({
             ? formatNumberOptionLabel
             : undefined)
         }
+        quickPresets={spec.quickPresets}
         align={column.align}
       />
     ) : (

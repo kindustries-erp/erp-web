@@ -43,6 +43,7 @@ export const cashflowVouchersVi = {
     paymentMethod: "Hình thức",
     paymentContent: "Nội dung",
     licensePlate: "Biển số",
+    caseCode: "Số phiếu dịch vụ",
     partnerName: "Đối tượng",
     payerType: "Bên trả",
     note: "Ghi chú",

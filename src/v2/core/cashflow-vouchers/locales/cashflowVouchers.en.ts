@@ -45,6 +45,7 @@ export const cashflowVouchersEn: typeof cashflowVouchersVi = {
     paymentMethod: "Method",
     paymentContent: "Content",
     licensePlate: "Plate",
+    caseCode: "Service order",
     partnerName: "Party",
     payerType: "Payer",
     note: "Note",

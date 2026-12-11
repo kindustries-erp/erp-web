@@ -1,3 +1,4 @@
+import type * as React from "react";
 import type {
   ColumnValueType,
   TableColumnAlign,
@@ -34,6 +35,12 @@ export const V2_IDLE_OPTIONS_STATE: V2FilterOptionsState = {
   onLoadMore: () => undefined,
 };
 
+export interface V2QuickOperatorPreset {
+  key: string;
+  label: string;
+  filter: V2OperatorFilter;
+}
+
 export interface V2ColumnHeaderFilterProps {
   columnKey: string;
   label: string;
@@ -56,6 +63,8 @@ export interface V2ColumnHeaderFilterProps {
   /** Từ khóa (đã debounce) dùng để thu hẹp danh sách options */
   onOptionsSearchChange?: (search: string) => void;
   formatOptionLabel?: (value: string) => string;
+  /** Nhóm lọc nhanh hiển thị dạng dropdown trong popover (chọn là áp dụng ngay). */
+  quickPresets?: V2QuickOperatorPreset[];
   align?: TableColumnAlign;
   className?: string;
 }
@@ -63,4 +72,5 @@ export interface V2ColumnHeaderFilterProps {
 export interface V2ColumnHeaderFilterPanelProps extends V2ColumnHeaderFilterProps {
   isActive: boolean;
   onClose: () => void;
+  searchInputRef?: React.RefObject<HTMLInputElement>;
 }

@@ -25,8 +25,9 @@ describe("V2ColumnHeaderFilter", () => {
   it("shows the active state with a highlighted icon and a dot", () => {
     renderFilter({ selected: ["a"] });
     expect(trigger()).toHaveAttribute("data-active", "true");
-    expect(trigger().querySelector("span.text-primary")).not.toBeNull();
-    expect(trigger().querySelector("span.animate-ping")).not.toBeNull();
+    const clearBtn = screen.getByRole("button", { name: /Xóa lọc cột/ });
+    expect(clearBtn.className).toContain("text-primary");
+    expect(clearBtn.querySelector("span.animate-ping")).not.toBeNull();
   });
 
   it("reports opening and closing to the table", () => {
@@ -138,5 +139,71 @@ describe("V2ColumnHeaderFilter", () => {
     open();
     expect(screen.getByText("Cũ → mới")).toBeInTheDocument();
     expect(screen.getByText("Mới → cũ")).toBeInTheDocument();
+  });
+
+  it("auto-focuses the search input when opening the filter popover", () => {
+    renderFilter();
+    open();
+    expect(screen.getByPlaceholderText("Tìm kiếm...")).toHaveFocus();
+  });
+
+  it("shows quick clear button on header only when filter is active and clears without opening popover", () => {
+    renderFilter({ sort: TableSortState.ASC });
+    expect(
+      screen.queryByRole("button", { name: /Xóa lọc cột/ }),
+    ).not.toBeInTheDocument();
+
+    const active = renderFilter({ selected: ["a"] });
+    const clearButtons = screen.getAllByRole("button", {
+      name: /Xóa lọc cột/,
+    });
+    fireEvent.click(clearButtons[clearButtons.length - 1]);
+    expect(active.onClear).toHaveBeenCalledTimes(1);
+    expect(isOpen()).toBe(false);
+  });
+
+  it("renders quickPresets dropdown and applies selected preset immediately", () => {
+    const props = renderFilter({
+      valueType: ColumnValueType.NUMBER,
+      quickPresets: [
+        {
+          key: "aging0_30",
+          label: "0–30 ngày",
+          filter: {
+            operator: "between" as never,
+            value: "0",
+            valueTo: "30",
+          },
+        },
+      ],
+    });
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Chọn nhanh nhóm..." }));
+    fireEvent.click(screen.getByRole("button", { name: "0–30 ngày" }));
+    expect(props.onOperatorChange).toHaveBeenCalledWith({
+      operator: "between",
+      value: "0",
+      valueTo: "30",
+    });
+    expect(isOpen()).toBe(false);
+  });
+
+  it("toggles V2Popover guide with numbered steps, all operators, and z-index above filter popover", () => {
+    renderFilter();
+    open();
+    const hintBtn = screen.getByRole("button", {
+      name: "Hướng dẫn bộ lọc nâng cao",
+    });
+    expect(screen.queryByText("Cách sử dụng")).not.toBeInTheDocument();
+    fireEvent.click(hintBtn);
+    expect(screen.getByText("Cách sử dụng")).toBeInTheDocument();
+    expect(screen.getByText("Ví dụ minh họa")).toBeInTheDocument();
+    expect(screen.getByText(/51A-12345/)).toBeInTheDocument();
+    expect(screen.getByText(/PT-GARA-001/)).toBeInTheDocument();
+    expect(screen.getByText(/Không trống:/)).toBeInTheDocument();
+    const dialogs = document.body.querySelectorAll('[class*="z-[460]"]');
+    expect(dialogs.length).toBeGreaterThan(0);
+    fireEvent.click(hintBtn);
+    expect(screen.queryByText("Cách sử dụng")).not.toBeInTheDocument();
   });
 });
