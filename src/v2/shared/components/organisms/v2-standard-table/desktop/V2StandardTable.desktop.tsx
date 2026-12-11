@@ -24,6 +24,9 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
     table,
     columnsByKey,
     filters,
+    orderedKeys,
+    onReorderColumns,
+    onToggleColumn,
     layoutKey,
     menuRowKey,
     menu,
@@ -75,6 +78,10 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
               state={state}
               fetchOptionsFor={view.fetchOptionsFor}
               filters={filters}
+              orderedKeys={orderedKeys}
+              onReorderColumns={onReorderColumns}
+              onToggleColumn={onToggleColumn}
+              enableColumnVisibility={props.enableColumnVisibility}
               layoutKey={layoutKey}
               loading={loading}
               emptyLabel={emptyLabel}

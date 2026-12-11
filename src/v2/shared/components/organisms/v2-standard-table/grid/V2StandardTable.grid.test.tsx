@@ -54,6 +54,8 @@ const renderGrid = (
   extra: {
     summary?: Parameters<typeof V2TableGrid>[0]["summary"];
     loading?: boolean;
+    orderedKeys?: string[];
+    onReorderColumns?: (keys: string[]) => void;
   } = {},
 ) =>
   render(
@@ -65,6 +67,8 @@ const renderGrid = (
           state={stateStub}
           fetchOptionsFor={() => undefined}
           filters={filtersStub}
+          orderedKeys={extra.orderedKeys}
+          onReorderColumns={extra.onReorderColumns}
           layoutKey="layout"
           loading={extra.loading ?? false}
           emptyLabel="Không có dữ liệu"
@@ -118,5 +122,19 @@ describe("V2TableGrid", () => {
       screen.getAllByTestId("v2-table-skeleton-bar").length,
     ).toBeGreaterThan(0);
     expect(screen.queryByText("Không có dữ liệu")).not.toBeInTheDocument();
+  });
+
+  it("wires DndContext outside <table> and enables sortable headers when onReorderColumns is provided", () => {
+    const onReorderColumns = vi.fn();
+    const { container } = renderGrid(
+      [{ id: "1", code: "HD-001", amount: 500 }],
+      { orderedKeys: ["code", "amount"], onReorderColumns },
+    );
+    const table = container.querySelector("table")!;
+    expect(table.querySelectorAll(":scope > div")).toHaveLength(0);
+    expect(container.querySelector('th[data-column="code"]')).toHaveAttribute(
+      "aria-roledescription",
+      "sortable",
+    );
   });
 });

@@ -105,4 +105,26 @@ describe("V2TableToolbarCluster", () => {
     expect(input.parentElement?.className).toContain("sm:w-64");
     expect(input.parentElement?.className).toContain("sm:focus-within:w-80");
   });
+
+  it("focuses the search input when pressing Ctrl+F", () => {
+    const placeholder = "Tìm kiếm...";
+    render(
+      <V2TableToolbarCluster
+        {...baseProps}
+        config={{ search: { placeholder } }}
+        search={{ value: "", onChange: vi.fn() }}
+      />,
+    );
+    const input = screen.getByRole("textbox", { name: placeholder });
+    expect(document.activeElement).not.toBe(input);
+
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "f",
+        ctrlKey: true,
+        cancelable: true,
+      }),
+    );
+    expect(document.activeElement).toBe(input);
+  });
 });

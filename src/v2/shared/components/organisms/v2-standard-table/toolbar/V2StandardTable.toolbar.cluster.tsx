@@ -11,6 +11,7 @@ import { V2SplitButton } from "@/v2/shared/components/molecules/v2-split-button"
 import { V2TableSelectionChip } from "@/v2/shared/components/molecules/v2-table-selection-chip";
 import { V2TableFilterChip } from "@/v2/shared/components/molecules/v2-table-filter-chip";
 import { V2ViewModeCombobox } from "@/v2/shared/components/molecules/v2-view-mode-combobox";
+import { useV2SearchShortcut } from "@/v2/shared/hooks/useV2SearchShortcut";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2ViewPresetsApi } from "../hooks/V2StandardTable.views.hook";
 import type { V2TableToolbarConfig } from "../V2StandardTable.type";
@@ -53,6 +54,11 @@ export const V2TableToolbarCluster: React.FC<V2TableToolbarClusterProps> = ({
   search,
 }) => {
   const { t } = useV2Translation();
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
+  const { shortcutKeys } = useV2SearchShortcut({
+    enabled: Boolean(search),
+    inputRef: searchInputRef,
+  });
   const { filterGroup, viewModes, create } = config;
   const fsLabel = isFullscreen
     ? t("v2.table.exitFullscreen", "Thoát toàn màn hình")
@@ -63,6 +69,8 @@ export const V2TableToolbarCluster: React.FC<V2TableToolbarClusterProps> = ({
     <div className="flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0 sm:flex-initial flex-nowrap sm:flex-wrap">
       {search && (
         <V2SearchInput
+          inputRef={searchInputRef}
+          shortcutKeys={shortcutKeys}
           value={search.value}
           onChange={search.onChange}
           placeholder={config.search?.placeholder}

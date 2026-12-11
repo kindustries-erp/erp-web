@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { useV2LocaleStore } from "@/v2/shared/stores/useV2LocaleStore";
 import {
@@ -16,10 +16,12 @@ import {
 describe("V2ColumnHeaderFilter", () => {
   beforeEach(() => useV2LocaleStore.setState({ locale: "vi" }));
 
-  it("hides the filter icon until hover when nothing is active", () => {
+  it("hides the filter icon until hover when nothing is active and aligns it to the end", () => {
     renderFilter();
     expect(trigger()).toHaveAttribute("data-active", "false");
-    expect(trigger().querySelector("span.opacity-0")).not.toBeNull();
+    const iconWrap = trigger().querySelector("span.opacity-0");
+    expect(iconWrap).not.toBeNull();
+    expect(iconWrap?.className).toContain("ml-auto");
   });
 
   it("shows the active state with a highlighted icon and a dot", () => {
@@ -205,5 +207,46 @@ describe("V2ColumnHeaderFilter", () => {
     expect(dialogs.length).toBeGreaterThan(0);
     fireEvent.click(hintBtn);
     expect(screen.queryByText("Cách sử dụng")).not.toBeInTheDocument();
+  });
+
+  it("renders hide column button when onHideColumn is provided and closes on click", () => {
+    const onHideColumn = vi.fn();
+    renderFilter({ onHideColumn });
+    open();
+    const hideBtn = screen.getByRole("button", { name: "Ẩn cột" });
+    fireEvent.click(hideBtn);
+    expect(onHideColumn).toHaveBeenCalledTimes(1);
+    expect(isOpen()).toBe(false);
+  });
+
+  it("also renders hide column button on date columns when onHideColumn is provided", () => {
+    const onHideColumn = vi.fn();
+    renderFilter({ valueType: ColumnValueType.DATE, onHideColumn });
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Ẩn cột" }));
+    expect(onHideColumn).toHaveBeenCalledTimes(1);
+    expect(isOpen()).toBe(false);
+  });
+
+  it("does not render hide column button when onHideColumn is omitted", () => {
+    renderFilter();
+    open();
+    expect(
+      screen.queryByRole("button", { name: "Ẩn cột" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows quick clear-sort button without filter ping dot when only sorted", () => {
+    const props = renderFilter({ sort: TableSortState.ASC });
+    expect(trigger()).toHaveAttribute("data-active", "false");
+    expect(trigger().querySelector("span.animate-ping")).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /Xóa lọc cột/ }),
+    ).not.toBeInTheDocument();
+
+    const clearSortBtn = screen.getByRole("button", { name: /Bỏ sắp xếp cột/ });
+    fireEvent.click(clearSortBtn);
+    expect(props.onSortChange).toHaveBeenCalledWith(TableSortState.NONE);
+    expect(isOpen()).toBe(false);
   });
 });

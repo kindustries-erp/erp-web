@@ -57,6 +57,8 @@ export interface V2ColumnHeaderFilterProps {
   onDateRangeChange: (range: V2DateRange | null) => void;
   /** Xóa toàn bộ bộ lọc của riêng cột này */
   onClear: () => void;
+  /** Ẩn nhanh cột hiện tại từ popover header */
+  onHideColumn?: () => void;
   optionsState: V2FilterOptionsState;
   /** Báo cho organism biết popup đang mở/đóng để chỉ truy vấn options của cột đang mở */
   onOpenChange?: (open: boolean) => void;

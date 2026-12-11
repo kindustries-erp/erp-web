@@ -6,6 +6,7 @@ import {
   ArrowUp10,
   ArrowUpAZ,
   ArrowUpNarrowWide,
+  EyeOff,
   V2Button,
   V2Icon,
   V2Text,
@@ -60,6 +61,7 @@ interface Props {
   valueType: ColumnValueType;
   sort: TableSortState;
   onSortChange: (direction: TableSortState) => void;
+  onHideColumn?: () => void;
   onClose: () => void;
 }
 
@@ -72,6 +74,7 @@ export const V2ColumnHeaderSortBar: React.FC<Props> = ({
   valueType,
   sort,
   onSortChange,
+  onHideColumn,
   onClose,
 }) => {
   const { t } = useV2Translation();
@@ -147,6 +150,22 @@ export const V2ColumnHeaderSortBar: React.FC<Props> = ({
             }}
           >
             <V2Icon icon={X} size={14} />
+          </V2Button>
+        )}
+
+        {onHideColumn && (
+          <V2Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("v2.table.hideColumn", "Ẩn cột")}
+            title={t("v2.table.hideColumn", "Ẩn cột")}
+            className="h-8 w-8 shrink-0 rounded-lg border border-border bg-muted/50 p-0 text-muted-fg transition-colors hover:bg-surface-hover hover:text-foreground"
+            onClick={() => {
+              onHideColumn();
+              onClose();
+            }}
+          >
+            <V2Icon icon={EyeOff} size={14} />
           </V2Button>
         )}
       </div>

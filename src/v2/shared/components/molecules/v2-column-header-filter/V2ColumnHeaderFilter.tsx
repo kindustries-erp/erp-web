@@ -46,8 +46,9 @@ export const V2ColumnHeaderFilter: React.FC<V2ColumnHeaderFilterProps> = (
     Boolean(operator) ||
     Boolean(dateRange?.from || dateRange?.to);
   const isSortActive = sort !== TableSortState.NONE;
-  const hasActiveModifiers = isFilterActive || isSortActive;
   const sortMeta = getSortMeta(props.valueType);
+  const sortIcon =
+    sort === TableSortState.ASC ? sortMeta.ascIcon : sortMeta.descIcon;
 
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
@@ -76,42 +77,47 @@ export const V2ColumnHeaderFilter: React.FC<V2ColumnHeaderFilterProps> = (
             >
               {label}
             </V2Text>
-            {!isFilterActive && (
+            {!isFilterActive && !isSortActive && (
               <span
                 className={cn(
-                  "relative flex h-5 min-w-[20px] items-center justify-center gap-0.5 rounded-md px-0.5 transition-colors",
-                  hasActiveModifiers
-                    ? "text-primary"
-                    : "text-muted-fg/30 opacity-0 group-hover:opacity-100",
+                  "relative flex h-5 min-w-[20px] shrink-0 items-center justify-center gap-0.5 rounded-md px-0.5 text-muted-fg/30 opacity-0 transition-colors group-hover:opacity-100",
+                  align === TableColumnAlign.LEFT && "ml-auto",
                   open && "bg-muted opacity-100",
                 )}
               >
                 <V2Icon icon={ListFilter} size={14} />
-                {isSortActive &&
-                  (sort === TableSortState.ASC ? (
-                    <V2Icon icon={sortMeta.ascIcon} size={14} />
-                  ) : (
-                    <V2Icon icon={sortMeta.descIcon} size={14} />
-                  ))}
-                {hasActiveModifiers && (
-                  <span className="absolute -right-1 -top-1 flex h-2.5 w-2.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary" />
-                  </span>
-                )}
-              </span>
-            )}
-            {isFilterActive && isSortActive && (
-              <span className="flex h-5 items-center justify-center text-primary">
-                {sort === TableSortState.ASC ? (
-                  <V2Icon icon={sortMeta.ascIcon} size={14} />
-                ) : (
-                  <V2Icon icon={sortMeta.descIcon} size={14} />
-                )}
               </span>
             )}
           </V2Button>
         </PopoverTrigger>
+        {isSortActive && (
+          <V2Tooltip
+            content={t("v2.table.clearSort", "Bỏ sắp xếp")}
+            side={V2PopoverSide.TOP}
+          >
+            <V2Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-label={t("v2.table.clearColumnSort", {
+                label,
+                defaultValue: `Bỏ sắp xếp cột ${label}`,
+              })}
+              onClick={(event) => {
+                event.stopPropagation();
+                props.onSortChange(TableSortState.NONE);
+              }}
+              className="group/clear-sort relative flex h-5 w-5 shrink-0 items-center justify-center rounded-md p-0 text-primary transition-colors hover:bg-destructive/10 hover:text-destructive"
+            >
+              <span className="inline-flex items-center justify-center transition-all duration-150 group-hover/clear-sort:scale-75 group-hover/clear-sort:opacity-0">
+                <V2Icon icon={sortIcon} size={14} />
+              </span>
+              <span className="absolute inset-0 inline-flex scale-75 items-center justify-center opacity-0 transition-all duration-150 group-hover/clear-sort:scale-100 group-hover/clear-sort:opacity-100">
+                <V2Icon icon={X} size={14} />
+              </span>
+            </V2Button>
+          </V2Tooltip>
+        )}
         {isFilterActive && (
           <V2Tooltip
             content={t("v2.table.clearFilter", "Xóa bộ lọc")}

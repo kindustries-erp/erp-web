@@ -31,6 +31,7 @@ export const V2ColumnHeaderFilterPanel: React.FC<
       valueType={props.valueType}
       sort={sort}
       onSortChange={onSortChange}
+      onHideColumn={props.onHideColumn}
       onClose={onClose}
     />
   );

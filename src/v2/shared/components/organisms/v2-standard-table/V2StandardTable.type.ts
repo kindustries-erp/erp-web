@@ -73,6 +73,8 @@ export interface V2Column<T> {
   headerClassName?: string;
   enableResizing?: boolean;
   enableHiding?: boolean;
+  /** Cho phép kéo thả tiêu đề cột để đổi vị trí (mặc định: true) */
+  enableReordering?: boolean;
   /** Ẩn khi người dùng chưa chọn hiện/ẩn cột; bật lại qua menu cột */
   defaultHidden?: boolean;
   mobileSlot?: V2MobileSlot;
