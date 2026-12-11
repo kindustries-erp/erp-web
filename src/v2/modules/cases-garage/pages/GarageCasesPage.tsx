@@ -21,6 +21,7 @@ import type { V2ModuleTab } from "@/v2/shared/components/templates/v2-module-pag
 import { V2PermissionGate } from "@/v2/shared/components/organisms/v2-permission-gate";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { GarageCaseCompareDrawer } from "../drawers/GarageCaseCompareDrawer";
 import { GarageCaseCreateDrawer } from "../drawers/GarageCaseCreateDrawer";
 import { GarageCaseDetailDrawer } from "../drawers/GarageCaseDetailDrawer";
 import { GarageCasePrintFrame } from "../components/garage-case-print";
@@ -77,6 +78,9 @@ function GarageCasesContent({
     tab: casesTab,
     getTableParams,
     rowPrinter,
+    compareIds,
+    openCompare,
+    closeCompare,
   } = useGarageCasesListTab({
     canSync: header.canSync,
     onOpenExport: header.openExport,
@@ -158,6 +162,14 @@ function GarageCasesContent({
           <GarageCasePrintFrame
             printer={rowPrinter}
             PrintHeader={PrintHeader}
+          />
+          <GarageCaseCompareDrawer
+            caseIds={compareIds}
+            onClose={closeCompare}
+            onReopen={openCompare}
+            onOpenDetail={(id) => {
+              open(id);
+            }}
           />
         </>
       }

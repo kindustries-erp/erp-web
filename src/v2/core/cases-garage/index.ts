@@ -25,3 +25,4 @@ export * from "./components/garage-case-config-form";
 export * from "./components/garage-case-entry";
 export * from "./components/garage-cases-table";
 export * from "./components/garage-case-print";
+export * from "./components/garage-case-compare";

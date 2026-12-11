@@ -122,6 +122,8 @@ export function clampMiniViewBounds(bounds: {
   y: number;
   width: number;
   height: number | null;
+  maxWidth?: number;
+  maxHeight?: number;
   viewportWidth?: number;
   viewportHeight?: number;
   minTop?: number;
@@ -133,10 +135,12 @@ export function clampMiniViewBounds(bounds: {
     bounds.viewportHeight ??
     (typeof window !== "undefined" ? window.innerHeight : 900);
   const minTop = bounds.minTop ?? resolveDefaultMinTop();
+  const maxWidth = bounds.maxWidth ?? MINI_VIEW_MAX_WIDTH;
+  const maxHeight = bounds.maxHeight ?? MINI_VIEW_MAX_HEIGHT;
   const width = Math.round(
     Math.min(
       Math.max(bounds.width, MINI_VIEW_MIN_WIDTH),
-      MINI_VIEW_MAX_WIDTH,
+      maxWidth,
       vw - MINI_VIEW_MARGIN * 2,
     ),
   );
@@ -145,7 +149,7 @@ export function clampMiniViewBounds(bounds: {
       ? Math.round(
           Math.min(
             Math.max(bounds.height, MINI_VIEW_MIN_HEIGHT),
-            MINI_VIEW_MAX_HEIGHT,
+            maxHeight,
             vh - minTop - MINI_VIEW_MARGIN,
           ),
         )

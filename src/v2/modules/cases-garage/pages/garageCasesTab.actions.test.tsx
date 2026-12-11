@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildGarageCasesToolbarCreate } from "./garageCasesTab.actions";
+import {
+  buildGarageCasesBulkActions,
+  buildGarageCasesToolbarCreate,
+} from "./garageCasesTab.actions";
 
 const t = (_key: string, fallback?: string) => fallback ?? _key;
 
@@ -62,5 +65,47 @@ describe("buildGarageCasesToolbarCreate", () => {
       "Xuất Excel",
     ]);
     expect(create?.actions?.[1].hidden).toBe(true);
+  });
+});
+
+describe("buildGarageCasesBulkActions", () => {
+  it("disable So sánh phiếu khi chọn ít hơn 2 phiếu", () => {
+    const groups = buildGarageCasesBulkActions({
+      t,
+      selectedCount: 1,
+      onCompare: vi.fn(),
+    });
+    const item = groups[0].items[0];
+    expect(item.disabled).toBe(true);
+    expect(item.disabledReason).toBe("Chọn từ 2 đến 3 phiếu để so sánh");
+  });
+
+  it("disable So sánh phiếu khi chọn nhiều hơn 3 phiếu", () => {
+    const groups = buildGarageCasesBulkActions({
+      t,
+      selectedCount: 4,
+      onCompare: vi.fn(),
+    });
+    const item = groups[0].items[0];
+    expect(item.disabled).toBe(true);
+    expect(item.disabledReason).toBe(
+      "Chỉ so sánh được tối đa 3 phiếu cùng lúc",
+    );
+  });
+
+  it("bật So sánh phiếu và gọi onCompare khi chọn 2 hoặc 3 phiếu", () => {
+    const onCompare = vi.fn();
+    for (const selectedCount of [2, 3]) {
+      const groups = buildGarageCasesBulkActions({
+        t,
+        selectedCount,
+        onCompare,
+      });
+      const item = groups[0].items[0];
+      expect(item.disabled).toBe(false);
+      expect(item.disabledReason).toBeUndefined();
+      item.onClick?.();
+    }
+    expect(onCompare).toHaveBeenCalledTimes(2);
   });
 });

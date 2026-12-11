@@ -44,6 +44,7 @@ export const V2StandardDrawerDesktop: React.FC<V2StandardDrawerProps> = (
     typeof props.title === "string"
       ? `${props.title} ${t("v2.modal.defaultTitle", "Hộp thoại")}`
       : t("v2.modal.defaultTitle", "Hộp thoại");
+  const effectiveZIndex = h.isFullscreen ? Math.max(660, h.zIndex) : h.zIndex;
 
   return (
     <V2DrawerLayerProvider zIndex={h.zIndex}>
@@ -70,7 +71,7 @@ export const V2StandardDrawerDesktop: React.FC<V2StandardDrawerProps> = (
           props.className,
         )}
         style={{
-          zIndex: h.isFullscreen ? 660 : h.zIndex,
+          zIndex: effectiveZIndex,
           width:
             !h.isFullscreen && h.customWidthPx !== null
               ? `${h.customWidthPx}px`
@@ -87,7 +88,7 @@ export const V2StandardDrawerDesktop: React.FC<V2StandardDrawerProps> = (
               : undefined,
         }}
         overlayStyle={{
-          zIndex: (h.isFullscreen ? 660 : h.zIndex) - 1,
+          zIndex: effectiveZIndex - 1,
         }}
       >
         {h.enableResize && !h.isFullscreen && (

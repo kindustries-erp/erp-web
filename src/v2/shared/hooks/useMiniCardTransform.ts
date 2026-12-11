@@ -13,6 +13,8 @@ export interface MiniCardBounds {
 
 export interface UseMiniCardTransformOptions {
   bounds: MiniCardBounds;
+  maxWidth?: number;
+  maxHeight?: number;
   onCommitBounds: (next: Partial<MiniCardBounds>) => void;
   onFocus?: () => void;
 }
@@ -23,6 +25,8 @@ export interface UseMiniCardTransformOptions {
  */
 export function useMiniCardTransform({
   bounds,
+  maxWidth,
+  maxHeight,
   onCommitBounds,
   onFocus,
 }: UseMiniCardTransformOptions) {
@@ -77,6 +81,8 @@ export function useMiniCardTransform({
           y: origin.y + (ev.clientY - startY),
           width: origin.width,
           height: cardRef.current?.offsetHeight ?? origin.height,
+          maxWidth,
+          maxHeight,
         });
         latest = { x: clamped.x, y: clamped.y };
         if (rafRef.current === null) {
@@ -104,7 +110,7 @@ export function useMiniCardTransform({
         window.removeEventListener("pointercancel", onUp);
       };
     },
-    [cancelRaf, onCommitBounds, onFocus],
+    [cancelRaf, maxHeight, maxWidth, onCommitBounds, onFocus],
   );
 
   const startResize = useCallback(
@@ -155,6 +161,8 @@ export function useMiniCardTransform({
           y: origin.y,
           width: rawWidth,
           height: rawHeight,
+          maxWidth,
+          maxHeight,
         });
         latest = {
           x:
@@ -190,7 +198,7 @@ export function useMiniCardTransform({
         window.removeEventListener("pointercancel", onUp);
       };
     },
-    [cancelRaf, onCommitBounds, onFocus],
+    [cancelRaf, maxHeight, maxWidth, onCommitBounds, onFocus],
   );
 
   return {

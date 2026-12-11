@@ -26,11 +26,14 @@ export interface UseV2DrawerStackOptions {
   disableStackOffset?: boolean;
   /** z-index của tầng đầu tiên; mặc định `V2_BASE_DRAWER_Z_INDEX` */
   baseZIndex?: number;
+  /** Drawer hiện tại có đang ở chế độ toàn màn hình hay không. */
+  isFullscreen?: boolean;
 }
 
 type StackListener = () => void;
 const listeners = new Set<StackListener>();
 let activeStack: string[] = [];
+let fullscreenDrawers = new Set<string>();
 let pendingFromCanvasUntil = 0;
 
 /** Đánh dấu drawer kế tiếp chuẩn bị mở được kích hoạt từ sơ đồ Canvas (tự hết hạn sau 1 giây) */
@@ -53,8 +56,24 @@ export function registerDrawer(id: string): void {
 }
 
 export function unregisterDrawer(id: string): void {
+  const removedFs = fullscreenDrawers.delete(id);
   if (activeStack.includes(id)) {
     activeStack = activeStack.filter((item) => item !== id);
+    notify();
+  } else if (removedFs) {
+    notify();
+  }
+}
+
+export function setDrawerFullscreen(id: string, isFullscreen: boolean): void {
+  const has = fullscreenDrawers.has(id);
+  if (isFullscreen && !has) {
+    fullscreenDrawers = new Set(fullscreenDrawers).add(id);
+    notify();
+  } else if (!isFullscreen && has) {
+    const next = new Set(fullscreenDrawers);
+    next.delete(id);
+    fullscreenDrawers = next;
     notify();
   }
 }
@@ -86,6 +105,7 @@ export function subscribeDrawerStack(listener: StackListener): () => void {
  */
 export function resetDrawerStack(): void {
   activeStack = [];
+  fullscreenDrawers = new Set();
   pendingFromCanvasUntil = 0;
   notify();
 }
@@ -112,6 +132,14 @@ export function useV2DrawerStack(
     return undefined;
   }, [drawerId, isOpen]);
 
+  const isFullscreen = Boolean(isOpen && options?.isFullscreen);
+  useEffect(() => {
+    setDrawerFullscreen(drawerId, isFullscreen);
+    return () => {
+      if (isFullscreen) setDrawerFullscreen(drawerId, false);
+    };
+  }, [drawerId, isFullscreen]);
+
   const stack = useSyncExternalStore(
     subscribeDrawerStack,
     getActiveStackSnapshot,
@@ -131,7 +159,12 @@ export function useV2DrawerStack(
   const desktopShiftPx = disableOffset ? 0 : depth * desktopStep;
   const mobileTopOffsetPx = disableOffset ? 0 : depth * mobileStep;
   const baseZIndex = options?.baseZIndex ?? V2_BASE_DRAWER_Z_INDEX;
-  const zIndex = baseZIndex + depth * V2_Z_INDEX_STEP;
+  const hasUnderlyingFullscreen =
+    index > 0 && stack.slice(0, index).some((id) => fullscreenDrawers.has(id));
+  const effectiveBaseZ = hasUnderlyingFullscreen
+    ? Math.max(baseZIndex, 660)
+    : baseZIndex;
+  const zIndex = effectiveBaseZ + depth * V2_Z_INDEX_STEP;
 
   return {
     drawerId,

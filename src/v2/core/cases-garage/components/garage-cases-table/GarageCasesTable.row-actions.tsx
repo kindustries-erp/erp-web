@@ -1,4 +1,5 @@
 import {
+  Columns3,
   Eye,
   Network,
   Pencil,
@@ -29,6 +30,13 @@ export interface GarageCaseRowActionContext {
   onOpenFinancials: (item: GarageCaseListItem) => void;
   /** In báo giá sửa chữa hoặc lợi nhuận dự kiến trực tiếp từ dòng. */
   onPrint?: (item: GarageCaseListItem, kind: GarageCasePrintKind) => void;
+  /** Hành động so sánh hàng loạt khi đang chọn >= 2 dòng trên bảng. */
+  bulkCompare?: {
+    count: number;
+    disabled?: boolean;
+    disabledReason?: string;
+    onCompare: () => void;
+  };
 }
 
 const ICON = "h-4 w-4";
@@ -48,6 +56,28 @@ export const buildGarageCaseRowActions =
           ),
     };
     return [
+      ...(ctx.bulkCompare
+        ? [
+            {
+              groupLabel: t(
+                "v2.garageCases.compare.bulkGroup",
+                "Thao tác hàng loạt",
+              ),
+              items: [
+                {
+                  label: t(
+                    "v2.garageCases.compare.contextAction",
+                    "So sánh {{count}} phiếu đã chọn",
+                  ).replace("{{count}}", String(ctx.bulkCompare.count)),
+                  icon: <Columns3 className={ICON} />,
+                  disabled: ctx.bulkCompare.disabled,
+                  disabledReason: ctx.bulkCompare.disabledReason,
+                  onClick: ctx.bulkCompare.onCompare,
+                },
+              ],
+            },
+          ]
+        : []),
       {
         groupLabel: t("v2.garageCases.rowActions.lookupGroup", "Tra cứu"),
         items: [

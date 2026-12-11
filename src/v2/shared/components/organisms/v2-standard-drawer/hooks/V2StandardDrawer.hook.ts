@@ -84,6 +84,7 @@ export function useStandardDrawer(props: V2StandardDrawerProps) {
     stackOffsetPx: props.stackOffsetPx,
     disableStackOffset: props.disableStackOffset || win.isFullscreen,
     baseZIndex: props.baseZIndex,
+    isFullscreen: win.isFullscreen,
   });
 
   // Right panel collapsible
@@ -152,8 +153,7 @@ export function useStandardDrawer(props: V2StandardDrawerProps) {
     activeRightTabItem,
     activeRightPanel,
     ...win,
-    enableFullscreen:
-      (props.enableFullscreen ?? true) && effectiveLayout === "2-columns",
+    enableFullscreen: props.enableFullscreen ?? effectiveLayout === "2-columns",
     isRightPanelCollapsed,
     toggleRightPanel,
     collapsibleRightPanel:

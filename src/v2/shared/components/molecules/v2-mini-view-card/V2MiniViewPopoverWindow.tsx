@@ -32,6 +32,9 @@ const stopScrollPropagation = (event: React.SyntheticEvent) =>
  * mặc định căn mép trên ngang với thẻ Mini View (`V2PopoverSide.RIGHT` + `V2PopoverAlign.START`),
  * hỗ trợ kéo thả vị trí (header) và resize 4 cạnh/góc ở 60fps.
  */
+const POPOVER_MAX_WIDTH = 1280;
+const POPOVER_MAX_HEIGHT = 860;
+
 export const V2MiniViewPopoverWindow: React.FC<
   V2MiniViewPopoverWindowProps
 > = ({
@@ -62,6 +65,8 @@ export const V2MiniViewPopoverWindow: React.FC<
   const { cardRef, isTransforming, startDrag, startResize } =
     useMiniCardTransform({
       bounds,
+      maxWidth: POPOVER_MAX_WIDTH,
+      maxHeight: POPOVER_MAX_HEIGHT,
       onCommitBounds: (next) => setBounds((prev) => ({ ...prev, ...next })),
       onFocus,
     });

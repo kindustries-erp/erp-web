@@ -39,13 +39,25 @@ export const V2TableSelectionChip: React.FC<V2TableSelectionChipProps> = ({
         className,
       )}
     >
-      <AppTooltip content={actionsLabel} side={V2PopoverSide.BOTTOM}>
+      {renderMenu ? (
         <div className="h-full inline-flex items-stretch">
-          {renderMenu ? renderMenu(trigger) : trigger}
+          {renderMenu(trigger)}
         </div>
-      </AppTooltip>
+      ) : (
+        <AppTooltip
+          content={actionsLabel}
+          side={V2PopoverSide.BOTTOM}
+          triggerOnFocus={false}
+        >
+          <div className="h-full inline-flex items-stretch">{trigger}</div>
+        </AppTooltip>
+      )}
       <span className="w-px self-stretch bg-border/60" aria-hidden />
-      <AppTooltip content={deselectLabel} side={V2PopoverSide.BOTTOM}>
+      <AppTooltip
+        content={deselectLabel}
+        side={V2PopoverSide.BOTTOM}
+        triggerOnFocus={false}
+      >
         <V2Button
           type="button"
           variant="ghost"

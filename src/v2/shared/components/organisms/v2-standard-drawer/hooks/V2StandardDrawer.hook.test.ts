@@ -270,4 +270,34 @@ describe("useStandardDrawer", () => {
     expect(result.current.isMinimized).toBe(false);
     expect(result.current.isFullscreen).toBe(true);
   });
+
+  it("enables fullscreen on 1-column drawer when enableFullscreen=true is explicitly passed", () => {
+    const { result } = renderHook(() =>
+      useStandardDrawer(
+        makeProps({ layout: "1-column", size: "xl", enableFullscreen: true }),
+      ),
+    );
+    expect(result.current.effectiveLayout).toBe("1-column");
+    expect(result.current.enableFullscreen).toBe(true);
+  });
+
+  it("elevates zIndex above 660 when a lower drawer in stack is fullscreen", () => {
+    const lower = renderHook(() =>
+      useStandardDrawer(
+        makeProps({
+          id: "compare-drawer",
+          layout: "1-column",
+          enableFullscreen: true,
+          isFullscreen: true,
+        }),
+      ),
+    );
+    const upper = renderHook(() =>
+      useStandardDrawer(makeProps({ id: "detail-drawer" })),
+    );
+
+    expect(lower.result.current.isFullscreen).toBe(true);
+    expect(upper.result.current.depth).toBe(1);
+    expect(upper.result.current.zIndex).toBe(670);
+  });
 });

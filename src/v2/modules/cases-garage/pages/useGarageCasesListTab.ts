@@ -29,7 +29,12 @@ import {
   useGarageCaseStatusGroup,
 } from "../hooks/useGarageCaseStatusGroup";
 import { useGarageCaseRowPrint } from "../hooks/useGarageCaseRowPrint";
-import { buildGarageCasesToolbarCreate } from "./garageCasesTab.actions";
+import {
+  buildGarageCasesBulkActions,
+  buildGarageCasesToolbarCreate,
+  MAX_COMPARE_CASES,
+  MIN_COMPARE_CASES,
+} from "./garageCasesTab.actions";
 
 export const GARAGE_CASES_TABLE_ID = "v2-garage-cases-table";
 const OPTIONS_PAGE_SIZE = 20;
@@ -50,6 +55,10 @@ export interface GarageCasesListTab {
   getTableParams: () => CaseListParams;
   /** Bộ điều khiển in A4 từ context menu của dòng. */
   rowPrinter: ReturnType<typeof useGarageCaseRowPrint>["printer"];
+  /** Danh sách ID phiếu đang mở trong drawer so sánh 3 cột (null khi đóng). */
+  compareIds: string[] | null;
+  openCompare: (ids: string[]) => void;
+  closeCompare: () => void;
 }
 
 /** Cấu hình tab Phiếu dịch vụ: cột, chế độ xem, dữ liệu và thao tác trên dòng. */
@@ -73,6 +82,12 @@ export function useGarageCasesListTab({
   const views = useGarageCaseTableViews(GARAGE_CASES_TABLE_ID);
   const { statusGroup, setStatusGroup } = useGarageCaseStatusGroup();
   const [selectedKeys, setSelectedKeys] = React.useState<string[]>([]);
+  const [compareIds, setCompareIds] = React.useState<string[] | null>(null);
+  const openCompare = React.useCallback(
+    (ids: string[]) => setCompareIds(ids.slice(0, MAX_COMPARE_CASES)),
+    [],
+  );
+  const closeCompare = React.useCallback(() => setCompareIds(null), []);
   React.useEffect(() => {
     setSelectedKeys([]);
   }, [statusGroup]);
@@ -164,8 +179,23 @@ export function useGarageCasesListTab({
         onPrint: (item, kind) => {
           void printRow(item, kind);
         },
+        bulkCompare:
+          selectedKeys.length >= MIN_COMPARE_CASES
+            ? {
+                count: Math.min(selectedKeys.length, MAX_COMPARE_CASES),
+                disabled: selectedKeys.length > MAX_COMPARE_CASES,
+                disabledReason:
+                  selectedKeys.length > MAX_COMPARE_CASES
+                    ? t(
+                        "v2.garageCases.compare.exceedMax",
+                        "Chỉ so sánh được tối đa 3 phiếu cùng lúc",
+                      )
+                    : undefined,
+                onCompare: () => openCompare(selectedKeys),
+              }
+            : undefined,
       }),
-    [t, canUpdate, open, printRow],
+    [t, canUpdate, open, printRow, selectedKeys, openCompare],
   );
 
   const tab: V2ModuleListTab<GarageCaseListItem> = {
@@ -214,6 +244,12 @@ export function useGarageCasesListTab({
           activeKey: statusGroup,
           onChange: setStatusGroup,
         },
+        bulkActions: buildGarageCasesBulkActions({
+          t,
+          selectedCount: selectedKeys.length,
+          onCompare: () =>
+            setCompareIds(selectedKeys.slice(0, MAX_COMPARE_CASES)),
+        }),
         create: buildGarageCasesToolbarCreate({
           t,
           canCreate,
@@ -234,5 +270,12 @@ export function useGarageCasesListTab({
     },
   };
 
-  return { tab, getTableParams, rowPrinter };
+  return {
+    tab,
+    getTableParams,
+    rowPrinter,
+    compareIds,
+    openCompare,
+    closeCompare,
+  };
 }
