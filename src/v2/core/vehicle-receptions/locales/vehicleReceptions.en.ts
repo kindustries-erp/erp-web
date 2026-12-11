@@ -74,10 +74,10 @@ export const vehicleReceptionsEn: typeof vehicleReceptionsVi = {
     empty: "No check items",
   },
   photos: {
-    upload: "Take / choose photos",
-    capture: "Capture",
+    takePhoto: "Take photos",
+    uploadMany: "Upload photos",
+    hint: "Suggested angles: {{names}}",
     required: "Required",
-    otherAngle: "Other photos",
     empty: "No photos",
     delete: "Delete photo",
     uploading: "Uploading…",

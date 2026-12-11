@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/v2/shared/utils/cn";
+import { V2PopoverSide } from "@/v2/shared/types";
 import { V2Topbar } from "../../molecules/v2-topbar";
 import { V2Breadcrumb } from "../../molecules/v2-breadcrumb";
 import { V2TabBar, V2TabBarVariant } from "../../molecules/v2-tab-bar";
@@ -102,6 +103,7 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
       onTabClose={onTabClose}
       onTabsReorder={onTabsReorder}
       onTabContextMenu={onTabContextMenu}
+      tooltipSide={isBottomTabBar ? V2PopoverSide.TOP : V2PopoverSide.BOTTOM}
       extra={hideTopbarUtilities ? undefined : topBarExtra}
       className={cn(
         isBottomTabBar

@@ -56,4 +56,6 @@ export interface ProcurementListConfig<T extends { id: string }> {
   receiveBlockedKey?: (row: T) => "notIssued" | "fullyReceived" | null;
   /** PO: tải các phiếu nhập kho của đơn (lịch sử nhập nhiều đợt) */
   loadReceipts?: (orderId: string) => Promise<ProcurementReceiptHistoryRow[]>;
+  /** Loại Mini View tương ứng của danh sách (nếu drawer hỗ trợ Mini View) */
+  miniViewDocType?: "procurement_request" | "procurement_order";
 }

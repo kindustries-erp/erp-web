@@ -89,18 +89,17 @@ function GarageCustomersContent() {
       }
       overlays={
         <>
-          {state.drawer && (
+          {state.renderDrawers((slotDrawer, slot) => (
             <GarageCustomerDrawer
-              key={`${state.drawer.id ?? "new"}-${state.drawer.mode}`}
               config={garageCustomersConfig}
               open
-              recordId={state.drawer.id}
-              mode={state.drawer.mode}
+              recordId={slotDrawer.id}
+              mode={slotDrawer.mode}
               canUpdate={state.canUpdate}
-              onClose={() => state.setDrawer(null)}
+              onClose={slot.close}
               onOpenCase={openCaseInNewTab}
             />
-          )}
+          ))}
           <V2ConfirmModal
             open={Boolean(state.deleteTarget)}
             title={t(k("deleteTitle"), "Xác nhận xóa")}

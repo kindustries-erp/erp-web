@@ -54,9 +54,34 @@ export function buildGarageCashflowTabs(
       preferencesStorage: v2ColumnPreferencesStorage,
       viewPresetStorage: v2ViewPresetStorage,
       emptyLabel: t("v2.cashflowVouchers.empty"),
+      enableRowSelection: true,
+      selectOnRowClick: true,
+      selectionSummary: { primaryKey: "signedAmount" },
       toolbar: {
         search: { placeholder: t("v2.garageCashflow.search.placeholder") },
         filterPanel: {},
+        viewModes: {
+          items: [
+            {
+              key: "overview",
+              label: t("v2.garageCashflow.views.overview", "Tổng quan"),
+              columns: {
+                visibility: { overdueBucket: false },
+                order: columns.map((c) => c.key),
+              },
+            },
+            {
+              key: "all",
+              label: t("v2.garageCashflow.views.all", "Tất cả cột"),
+              columns: {
+                visibility: { overdueBucket: true },
+                order: columns.map((c) => c.key),
+              },
+            },
+          ],
+          activeKey: state.view,
+          onSelect: state.selectView,
+        },
       },
     },
     useData: (query) => {

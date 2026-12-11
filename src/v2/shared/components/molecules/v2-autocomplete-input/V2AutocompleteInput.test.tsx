@@ -92,4 +92,34 @@ describe("V2AutocompleteInput", () => {
     expect(input()).toHaveAttribute("type", "tel");
     expect(input()).toHaveAttribute("inputmode", "numeric");
   });
+
+  it("khung gợi ý render qua portal, không nằm trong khung overflow chứa ô (bảng dòng)", () => {
+    const { container } = render(
+      <div style={{ overflow: "auto", maxHeight: 40 }}>
+        <Harness panelClassName="w-[26rem]" />
+      </div>,
+    );
+    fireEvent.change(input(), { target: { value: "an" } });
+    const panel = document.querySelector("[data-v2-autocomplete-panel]");
+    expect(panel).not.toBeNull();
+    expect(container.contains(panel)).toBe(false);
+    expect(panel?.className).toMatch(/w-\[26rem\]/);
+    expect(input()).toHaveAttribute("aria-controls", panel?.id);
+  });
+
+  it("bấm lại vào ô khi đang mở thì danh sách không đóng", () => {
+    render(<Harness />);
+    fireEvent.change(input(), { target: { value: "an" } });
+    fireEvent.pointerDown(input());
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+  });
+  it("cuộn trong danh sách gợi ý không lan lên document (drawer modal khóa cuộn)", () => {
+    const onDocWheel = vi.fn();
+    document.addEventListener("wheel", onDocWheel);
+    render(<Harness />);
+    fireEvent.change(input(), { target: { value: "n" } });
+    fireEvent.wheel(screen.getByRole("listbox"));
+    expect(onDocWheel).not.toHaveBeenCalled();
+    document.removeEventListener("wheel", onDocWheel);
+  });
 });

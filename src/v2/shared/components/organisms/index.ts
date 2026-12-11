@@ -8,6 +8,7 @@ export * from "./v2-header";
 export * from "./v2-right-panel";
 export * from "./v2-sidebar";
 export * from "./v2-standard-drawer";
+export * from "./v2-drawer-floating-dock";
 export * from "./v2-standard-table";
 export * from "./v2-universal-search-modal";
 export * from "./v2-posting-lines-editor";

@@ -4,6 +4,7 @@ import { useGoodsReceiptListController } from "@/v2/core/goods-receipts";
 import { useStockVoucherListController } from "@/v2/core/inventory-movements";
 import type { StockVoucherRow } from "@/v2/core/inventory-movements";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
+import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 import { garageGoodsReceiptsConfig } from "../purchase-receipts/garageGoodsReceipts.config";
 import {
   GARAGE_PURCHASE_RECEIPT_TYPE,
@@ -21,8 +22,12 @@ export interface StockVoucherDetailTarget {
  */
 export function useGarageStockVouchersPage() {
   const receipt = useGoodsReceiptListController(garageGoodsReceiptsConfig);
-  const [detail, setDetail] = React.useState<StockVoucherDetailTarget | null>(
-    null,
+  const {
+    drawer: detail,
+    setDrawer: setDetail,
+    renderSlots: renderDetailDrawers,
+  } = useV2DockedDrawerSlots<StockVoucherDetailTarget>(
+    (target) => `${target.type}:${target.id}`,
   );
   const { open: openReceipt } = receipt;
 
@@ -69,6 +74,7 @@ export function useGarageStockVouchersPage() {
     receipt,
     rowActions,
     detail,
+    renderDetailDrawers,
     closeDetail: () => setDetail(null),
   };
 }

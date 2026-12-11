@@ -1,0 +1,59 @@
+import { useAuthStore } from "@/modules/auth/domain/authStore";
+import type { MiniViewDocType } from "@/v2/shared/stores/useV2MiniViewStore";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
+import {
+  hasV2Permission,
+  type V2PermissionRequirement,
+} from "@/v2/shared/utils/v2PermissionCheck";
+
+const MINI_VIEW_RESOURCE_MAP: Partial<Record<MiniViewDocType, V2ErpResource>> =
+  {
+    garage_case: V2ErpResource.GARAGE,
+    invoice: V2ErpResource.INVOICES,
+    cashflow_voucher: V2ErpResource.GARAGE_CASHFLOW,
+    procurement_request: V2ErpResource.GARAGE_PROCUREMENT_REQUESTS,
+    procurement_order: V2ErpResource.GARAGE_PROCUREMENT_ORDERS,
+    purchase_order: V2ErpResource.PURCHASE_ORDERS,
+    sales_order: V2ErpResource.SALES_ORDERS,
+  };
+
+export function getMiniViewPermissionRequirement(
+  docType: MiniViewDocType,
+  action: V2ErpAction = V2ErpAction.READ,
+): V2PermissionRequirement | undefined {
+  const collection = MINI_VIEW_RESOURCE_MAP[docType];
+  if (!collection) return undefined;
+  return { collection, action };
+}
+
+export function canReadMiniViewDoc(docType: MiniViewDocType): boolean {
+  const permissions = useAuthStore.getState().effectivePermissions ?? [];
+  return hasV2Permission(
+    permissions,
+    getMiniViewPermissionRequirement(docType, V2ErpAction.READ),
+  );
+}
+
+export function canUpdateMiniViewDoc(docType: MiniViewDocType): boolean {
+  const permissions = useAuthStore.getState().effectivePermissions ?? [];
+  return hasV2Permission(
+    permissions,
+    getMiniViewPermissionRequirement(docType, V2ErpAction.UPDATE),
+  );
+}
+
+export function useCanReadMiniViewDoc(docType: MiniViewDocType): boolean {
+  const permissions = useAuthStore((s) => s.effectivePermissions) ?? [];
+  return hasV2Permission(
+    permissions,
+    getMiniViewPermissionRequirement(docType, V2ErpAction.READ),
+  );
+}
+
+export function useCanUpdateMiniViewDoc(docType: MiniViewDocType): boolean {
+  const permissions = useAuthStore((s) => s.effectivePermissions) ?? [];
+  return hasV2Permission(
+    permissions,
+    getMiniViewPermissionRequirement(docType, V2ErpAction.UPDATE),
+  );
+}

@@ -72,10 +72,10 @@ export const vehicleReceptionsVi = {
     empty: "Chưa có hạng mục kiểm tra",
   },
   photos: {
-    upload: "Chụp / chọn ảnh",
-    capture: "Chụp",
+    takePhoto: "Chụp ảnh",
+    uploadMany: "Tải ảnh lên",
+    hint: "Gợi ý góc chụp: {{names}}",
     required: "Bắt buộc",
-    otherAngle: "Ảnh khác",
     empty: "Chưa có ảnh",
     delete: "Xóa ảnh",
     uploading: "Đang tải ảnh…",

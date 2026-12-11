@@ -12,7 +12,7 @@
     "@radix-ui/react-presence": "1.1.5"
   },
   "scripts": {
-    "dev": "NODE_OPTIONS=\"--max-old-space-size=384\" vite --host 0.0.0.0 --port ${PORT:-5173}",
+    "dev": "NODE_OPTIONS=\"--max-old-space-size=384\" vite --host 127.0.0.1 --port ${PORT:-5173}",
     "dev:safe": "bash bin/dev-guard.sh --default-port 5173 -- bun run dev",
     "build": "NODE_OPTIONS=\"--max-old-space-size=3072\" tsc && NODE_OPTIONS=\"--max-old-space-size=3072\" vite build",
     "preview": "vite preview",
@@ -29,6 +29,7 @@
     "e2e:garage-traceability": "node e2e/garage-traceability.e2e.mjs",
     "e2e:garage-cases-v2-writes": "node e2e/garage-cases-v2-writes.e2e.mjs",
     "e2e:garage-cases-v2-entry": "node e2e/garage-cases-v2-entry.e2e.mjs",
+    "e2e:garage-cases-v2-print": "node e2e/garage-cases-v2-print.e2e.mjs",
     "e2e:vehicle-receptions-garage": "node e2e/vehicle-receptions-garage.e2e.mjs",
     "e2e:operating-expenses-garage": "node e2e/operating-expenses-garage.e2e.mjs",
     "e2e:garage-v1-no-branch": "node e2e/garage-v1-no-branch.e2e.mjs",
@@ -61,6 +62,8 @@
     "build-storybook": "storybook build -o storybook-static",
     "e2e:invoice-attachments-v1": "bun e2e/invoice-attachments-v1.e2e.mjs",
     "e2e:invoice-pdf-source": "node e2e/invoice-pdf-source-filter.e2e.mjs",
+    "e2e:garage-items": "node e2e/garage-items.e2e.mjs",
+    "e2e:garage-cases-v2-status": "node e2e/garage-cases-v2-status.e2e.mjs",
     "e2e:garage-dashboard": "node e2e/garage-dashboard.e2e.mjs",
     "e2e:garage-kanban": "node e2e/garage-kanban.e2e.mjs",
     "e2e:garage-kgara-commission": "node e2e/garage-kgara-commission.e2e.mjs",
@@ -71,6 +74,7 @@
     "e2e:garage-cashflow-rules": "node e2e/garage-cashflow-rules.e2e.mjs",
     "e2e:garage-debts-v2": "node e2e/garage-debts-v2.e2e.mjs",
     "e2e:garage-debts-v2-groupby": "node e2e/garage-debts-v2-groupby.e2e.mjs",
+    "e2e:cashflow-management-v2": "node e2e/cashflow-management-v2.e2e.mjs",
     "e2e:garage-cashflow-v2": "node e2e/garage-cashflow-v2.e2e.mjs",
     "e2e:shell-relogin-breadcrumb": "bun e2e/shell-relogin-breadcrumb.e2e.mjs",
     "e2e:garage-cashflow-splits": "node e2e/garage-cashflow-splits.e2e.mjs",

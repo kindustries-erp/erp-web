@@ -128,6 +128,12 @@ export const InvoiceShapeDetailDrawer: React.FC<
       open={open}
       mode={state.drawerMode}
       onClose={onClose}
+      miniView={{
+        docType: "invoice",
+        recordId: invoice.id,
+        title: `${invoice.serialNo ? `${invoice.serialNo}-` : ""}${invoice.invoiceNo}`,
+        subtitle: invoice.partner,
+      }}
       title={`${t("v2.invoices.detail.titlePrefix", "Hóa đơn")} ${invoice.serialNo ? `${invoice.serialNo}-` : ""}${invoice.invoiceNo}`}
       subtitle={invoice.partner}
       titleExtra={

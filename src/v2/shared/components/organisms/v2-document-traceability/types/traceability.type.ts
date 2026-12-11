@@ -24,6 +24,7 @@ export type TraceabilityRelationType =
   | "ADJUSTS"
   | "ADJUSTED_BY"
   | "CASE_ATTACHED"
+  | "CASHFLOW_LINK"
   | "MATERIAL_FOR"
   | "OUTPUT_OF";
 
@@ -109,4 +110,9 @@ export enum TraceabilityViewMode {
 export enum TraceabilityLayoutDirection {
   HORIZONTAL = "horizontal",
   VERTICAL = "vertical",
+}
+
+export enum TraceabilityCanvasVariant {
+  DEFAULT = "default",
+  MINIMALIST = "minimalist",
 }

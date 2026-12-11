@@ -24,6 +24,9 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
     table,
     columnsByKey,
     filters,
+    orderedKeys,
+    onReorderColumns,
+    onToggleColumn,
     layoutKey,
     menuRowKey,
     menu,
@@ -32,8 +35,13 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
     hasSummary,
     totalPages,
     panel,
+    views,
     filterPresets,
     toolbarProps,
+    requestedTab,
+    inlineCreateMode,
+    setInlineCreateMode,
+    hasTableSettings,
     isFullscreen,
     emptyLabel,
     loadingLabel,
@@ -75,6 +83,10 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
               state={state}
               fetchOptionsFor={view.fetchOptionsFor}
               filters={filters}
+              orderedKeys={orderedKeys}
+              onReorderColumns={onReorderColumns}
+              onToggleColumn={onToggleColumn}
+              enableColumnVisibility={props.enableColumnVisibility}
               layoutKey={layoutKey}
               loading={loading}
               emptyLabel={emptyLabel}
@@ -83,6 +95,9 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
               rowActions={rowActions}
               getRowClassName={props.getRowClassName}
               onRowDoubleClick={props.onRowDoubleClick}
+              selectOnRowClick={Boolean(
+                props.enableRowSelection && props.selectOnRowClick,
+              )}
               onRowContextMenu={menu.open}
               expandedKeys={expansion.expandedSet}
               renderExpandedRow={props.renderExpandedRow}
@@ -116,11 +131,35 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
         state={state}
         filters={filters}
         extraContent={props.toolbar?.filterPanel?.extraContent}
+        columnToggle={hasTableSettings ? toolbarProps.columnToggle : undefined}
+        requestedTab={requestedTab}
+        inlineCreateMode={inlineCreateMode}
+        onInlineCreateModeChange={setInlineCreateMode}
+        filterCreate={{
+          onSubmit: filterPresets.create,
+          isNameTaken: (name) => filterPresets.isNameTaken(name),
+          groupOptions: views.filterGroup?.items,
+          defaultGroupKey: filterPresets.defaultGroupKey,
+        }}
+        viewCreate={{
+          onSubmit: views.submitDialog,
+          isNameTaken: (name) => views.isNameTaken(name),
+          groupOptions: views.filterGroup?.items,
+          defaultFilterKey: views.filterGroup?.activeKey,
+        }}
         presets={{
           presets: filterPresets.presets,
           activeKey: filterPresets.activeKey,
           onSelect: filterPresets.select,
           onClearActive: filterPresets.clearActive,
+          onCreate: filterPresets.canCreate
+            ? () => {
+                setInlineCreateMode("filter");
+                toolbarProps.viewPresets?.filterPresets?.openCreate();
+              }
+            : undefined,
+          onEdit: filterPresets.openEdit,
+          onDelete: filterPresets.requestDelete,
         }}
       />
       <V2TableContextMenu

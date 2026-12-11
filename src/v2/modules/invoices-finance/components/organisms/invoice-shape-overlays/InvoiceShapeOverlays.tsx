@@ -4,6 +4,7 @@ import {
   InvoiceShapeDetailDrawer,
   V2BankNetOffSelectionModal,
 } from "@/v2/core/invoices";
+import { InvoiceDetailDrawerById } from "../../../drawers/InvoiceDetailDrawerById";
 import { DETAIL_PREFIX } from "./InvoiceShapeOverlays.constants";
 import type { InvoiceShapeOverlaysProps } from "./InvoiceShapeOverlays.type";
 
@@ -14,6 +15,8 @@ export const InvoiceShapeOverlays: React.FC<InvoiceShapeOverlaysProps> = ({
   const {
     t,
     invoice,
+    detailId,
+    renderDrawers,
     overlay,
     detailMode,
     detailTab,
@@ -33,21 +36,41 @@ export const InvoiceShapeOverlays: React.FC<InvoiceShapeOverlaysProps> = ({
 
   return (
     <>
-      {invoice && (
-        <InvoiceShapeDetailDrawer
-          key={`${invoice.id}-${detailMode}-${detailTab}`}
-          invoice={invoice}
-          open
-          mode={detailMode}
-          initialTab={detailTab}
-          branchOptions={branchOptions}
-          branchMap={branchMap}
-          canEdit={canUpdate}
-          saving={savingDetail}
-          onSave={handleSaveDetail}
-          onClose={() => overlay.close(`${DETAIL_PREFIX}${invoice.id}`)}
-        />
-      )}
+      {renderDrawers
+        ? renderDrawers((slotDrawer, slot) => (
+            <InvoiceDetailDrawerById
+              invoiceId={slotDrawer.id}
+              open
+              initialTab={slotDrawer.tab}
+              mode={slotDrawer.mode}
+              branchOptions={branchOptions}
+              branchMap={branchMap}
+              canEdit={canUpdate}
+              saving={savingDetail}
+              onSave={(payload) => handleSaveDetail(payload, slotDrawer.id)}
+              onClose={() => {
+                slot.close();
+                if (detailId === slotDrawer.id) {
+                  overlay.close(`${DETAIL_PREFIX}${slotDrawer.id}`);
+                }
+              }}
+            />
+          ))
+        : invoice && (
+            <InvoiceShapeDetailDrawer
+              key={`${invoice.id}-${detailMode}-${detailTab}`}
+              invoice={invoice}
+              open
+              mode={detailMode}
+              initialTab={detailTab}
+              branchOptions={branchOptions}
+              branchMap={branchMap}
+              canEdit={canUpdate}
+              saving={savingDetail}
+              onSave={handleSaveDetail}
+              onClose={() => overlay.close(`${DETAIL_PREFIX}${invoice.id}`)}
+            />
+          )}
 
       {netOffTarget && (
         <V2BankNetOffSelectionModal

@@ -95,7 +95,7 @@ describe("V2StandardTable filter panel", () => {
     );
   });
 
-  it("áp dụng lọc trong card: cập nhật query, badge, chip; gỡ chip và xóa tất cả", async () => {
+  it("áp dụng lọc trong card: cập nhật draft chip, commit khi bấm Áp dụng ở footer, gỡ chip và xóa tất cả", async () => {
     const onQueryChange = vi.fn();
     renderTable(V2StandardTableDesktop, {
       onQueryChange,
@@ -105,28 +105,31 @@ describe("V2StandardTable filter panel", () => {
     fireEvent.click(within(p).getByRole("button", { name: /Mã/ }));
     const option = await within(p).findByText("HD-001");
     fireEvent.click(option);
+    await waitFor(() =>
+      expect(within(p).getByTestId("filter-drawer-count")).toHaveTextContent(
+        "(1)",
+      ),
+    );
+    expect(within(p).getByText("Đang lọc (1)")).toBeInTheDocument();
+
+    fireEvent.click(within(p).getByRole("button", { name: "Gỡ bộ lọc: Mã" }));
+    await waitFor(() =>
+      expect(within(p).queryByText("Đang lọc (1)")).toBeNull(),
+    );
+
+    fireEvent.click(option);
+    await waitFor(() =>
+      expect(within(p).getByText("Đang lọc (1)")).toBeInTheDocument(),
+    );
     fireEvent.click(within(p).getByRole("button", { name: "Áp dụng" }));
     await waitFor(() =>
       expect(onQueryChange).toHaveBeenLastCalledWith(
         expect.objectContaining({ columnFilters: { code: ["HD-001"] } }),
       ),
     );
-    expect(within(p).getByTestId("filter-drawer-count")).toHaveTextContent(
-      "(1)",
-    );
-    expect(within(p).getByText("Đang lọc (1)")).toBeInTheDocument();
-    // Sheet modal đặt thanh công cụ phía sau thành aria-hidden: tra cứu cả nút ẩn
     expect(
-      screen.getByRole("button", { name: "Xóa bộ lọc (1)", hidden: true }),
+      screen.getByRole("button", { name: "Xóa bộ lọc (1)" }),
     ).toBeInTheDocument();
-
-    fireEvent.click(within(p).getByRole("button", { name: "Gỡ bộ lọc: Mã" }));
-    await waitFor(() =>
-      expect(within(p).queryByText("Đang lọc (1)")).toBeNull(),
-    );
-    expect(onQueryChange).toHaveBeenLastCalledWith(
-      expect.objectContaining({ columnFilters: {} }),
-    );
   });
 
   it("nút xóa tất cả trong header panel reset mọi lọc", async () => {
@@ -172,7 +175,7 @@ describe("V2StandardTable filter drawer", () => {
     fireEvent.click(within(p).getByRole("tab", { name: /Bộ lọc đã lưu/ }));
     expect(
       within(p).getByText(
-        "Chưa có bộ lọc đã lưu. Tạo bộ lọc ở thanh công cụ của bảng.",
+        "Chưa có bộ lọc đã lưu. Bấm 'Tạo bộ lọc mới' để lưu điều kiện lọc hiện tại.",
       ),
     ).toBeInTheDocument();
   });

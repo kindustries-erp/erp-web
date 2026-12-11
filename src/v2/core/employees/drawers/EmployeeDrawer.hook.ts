@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useDrawerCancelEdit } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -121,6 +122,19 @@ export function useEmployeeDrawer(props: EmployeeDrawerProps) {
   const currentBranches = detail.data?.branches;
   const currentBank = detail.data?.bank;
 
+  const dirty = isEmployeeFormDirty(form, initial);
+  const resetEdit = React.useCallback(() => {
+    setForm(initial);
+    setError(null);
+  }, [initial]);
+  const cancel = useDrawerCancelEdit({
+    creating,
+    dirty,
+    onClose: props.onClose,
+    onReset: resetEdit,
+    onBackToView: () => setMode("view"),
+  });
+
   return {
     mode,
     setMode,
@@ -149,7 +163,8 @@ export function useEmployeeDrawer(props: EmployeeDrawerProps) {
       : undefined,
     nationalIdMasked: detail.data?.nationalIdMasked,
     linkedUserEmail: detail.data?.linkedUser?.email,
-    dirty: isEmployeeFormDirty(form, initial),
+    dirty,
+    ...cancel,
     loading: detail.isFetching || nationalId.isFetching,
     saving: save.isPending,
     submit,

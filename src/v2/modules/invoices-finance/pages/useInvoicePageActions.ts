@@ -30,10 +30,14 @@ export function useInvoicePageActions(
     null,
   );
 
-  const handleSaveDetail = async (payload: UpdateInvoicePayload) => {
-    if (!detailId) return;
+  const handleSaveDetail = async (
+    payload: UpdateInvoicePayload,
+    targetId?: string,
+  ) => {
+    const id = targetId ?? detailId;
+    if (!id) return;
     try {
-      await updateInvoice.mutateAsync({ id: detailId, payload });
+      await updateInvoice.mutateAsync({ id, payload });
       showToast({
         title: t("v2.invoices.detail.updateSuccess", "Đã cập nhật hóa đơn"),
         variant: "success",

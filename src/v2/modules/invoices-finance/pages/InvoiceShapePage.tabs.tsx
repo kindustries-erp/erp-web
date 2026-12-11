@@ -12,6 +12,7 @@ import {
   v2ColumnPreferencesStorage,
   v2ViewPresetStorage,
 } from "@/v2/shared/preferences/v2TablePreferenceStorages";
+import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
 import { createInvoiceFetchOptions } from "../api/queries/useInvoiceColumnOptions";
 import { useInvoiceDashboardQuery } from "../api/queries/useInvoiceDashboardQuery";
 import { useInvoiceList } from "../api/queries/useInvoiceShapeQuery";
@@ -71,6 +72,13 @@ const buildListTab = (
     canUpdate,
     canDelete,
     onOpenDetail: (row, mode, tab) => openDetail(row.id, mode, tab),
+    onOpenMiniView: (row) =>
+      useV2MiniViewStore.getState().openMiniView({
+        docType: "invoice",
+        recordId: row.id,
+        title: `${row.serialNo ? `${row.serialNo}-` : ""}${row.invoiceNo}`,
+        subtitle: row.partner,
+      }),
     onDownloadXml,
     onDownloadPdf,
     onOpenNetOff: setNetOffTarget,

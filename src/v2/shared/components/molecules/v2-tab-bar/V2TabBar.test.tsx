@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import React from "react";
+import { V2PopoverSide } from "@/v2/shared/types";
 import { V2TabBar } from "./V2TabBar";
 import { V2TabBarVariant, type V2TabItemData } from "./V2TabBar.type";
 
@@ -347,5 +348,35 @@ describe("V2TabBar Molecule", () => {
 
     fireEvent.click(tab3);
     expect(handleChange).not.toHaveBeenCalledWith("tab3");
+  });
+
+  it("renders pinned tabs as icon-only with sr-only label in variant='app' even when inactive", () => {
+    render(
+      <V2TabBar
+        variant={V2TabBarVariant.APP}
+        tooltipSide={V2PopoverSide.TOP}
+        tabs={[
+          {
+            id: "pinned-tab",
+            label: "Tổng quan",
+            icon: <span data-testid="pinned-icon">PinIcon</span>,
+            isPinned: true,
+          },
+          {
+            id: "normal-tab",
+            label: "Hóa đơn",
+            icon: <span data-testid="normal-icon">NormalIcon</span>,
+          },
+        ]}
+        activeTabId="normal-tab"
+      />,
+    );
+
+    const pinnedTab = screen.getByTestId("v2-tab-item-pinned-tab");
+    expect(pinnedTab).toHaveAttribute("data-pinned", "true");
+    expect(screen.getByTestId("pinned-icon")).toBeInTheDocument();
+    expect(screen.getByText("Tổng quan")).toHaveClass("sr-only");
+    expect(screen.getByTestId("normal-icon")).toBeInTheDocument();
+    expect(screen.getByTestId("v2-tab-bar-pinned-divider")).toBeInTheDocument();
   });
 });

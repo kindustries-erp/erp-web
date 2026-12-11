@@ -82,6 +82,7 @@ export const caseItem = (
     linkedInvoiceCount: 0,
     linkedInvoiceOutCount: 0,
     linkedInvoiceInCount: 0,
+    linkedInvoiceNumbers: [],
     dataWarnings: [],
     createdAt: "2026-11-01T08:00:00+07:00",
     updatedAt: "2026-11-02T08:00:00+07:00",

@@ -1,16 +1,8 @@
 import React from "react";
-import {
-  Maximize2,
-  Minimize2,
-  ChevronRight,
-  ChevronLeft,
-  X,
-} from "lucide-react";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
-import { V2Button } from "@/v2/shared/components/atoms/v2-button";
-import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
 import { GLASS_BAR_CLASS } from "@/v2/shared/ui/floating-surface";
+import { DrawerHeaderControls } from "./DrawerHeaderControls";
 import type { DrawerHeaderProps } from "./DrawerHeader.type";
 
 export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
@@ -22,10 +14,18 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
   headerExtra,
   onClose,
   onToggleEdit,
+  onCancelEdit,
   isEditing = false,
   enableFullscreen = false,
   isFullscreen = false,
   onToggleFullscreen,
+  enablePin = false,
+  isPinned = false,
+  onTogglePin,
+  enableMinimize = false,
+  onMinimize,
+  enableMiniView = false,
+  onSwitchToMiniView,
   collapsibleRightPanel = false,
   isRightPanelCollapsed = false,
   onToggleRightPanel,
@@ -33,19 +33,6 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
   closeAriaLabel,
   isScrolledTop = false,
 }) => {
-  const { t } = useV2Translation();
-
-  const panelAria = isRightPanelCollapsed
-    ? t("v2.drawer.expandRightPanel", "Mở rộng cột thông tin phải")
-    : t("v2.drawer.collapseRightPanel", "Thu gọn cột thông tin phải");
-
-  const fullscreenAria = isFullscreen
-    ? t("v2.drawer.exitFullscreen", "Thu nhỏ màn hình")
-    : t("v2.drawer.fullscreen", "Toàn màn hình");
-
-  const editLabel = t("v2.drawer.edit", "Chỉnh sửa");
-  const editAria = t("v2.drawer.editMode", "Chuyển sang chế độ chỉnh sửa");
-
   return (
     <div
       className={cn(
@@ -102,84 +89,27 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
         </div>
       )}
 
-      {/* Right: Controls & Actions */}
-      <div className="flex items-center gap-1.5 shrink-0">
-        {headerExtra}
-
-        {/* Toggle Edit Button */}
-        {onToggleEdit && !isEditing && (
-          <V2Button
-            type="button"
-            variant="drawer-edit"
-            onClick={onToggleEdit}
-            aria-label={editAria}
-            title={editAria}
-            // Size mặc định của Button (h-9) đè h-7 của variant: ép lại cho bằng các nút header.
-            className="hidden h-7 px-2.5 py-0 sm:inline-flex"
-          >
-            {editLabel}
-          </V2Button>
-        )}
-
-        {/* Divider bar */}
-        {onToggleEdit && !isEditing && (
-          <div
-            data-testid="v2-drawer-header-divider"
-            className="h-4 w-px bg-border/70 dark:bg-white/[0.08] mx-1 hidden sm:block shrink-0"
-            aria-hidden="true"
-          />
-        )}
-
-        {/* Toggle Right Panel (Desktop only) */}
-        {collapsibleRightPanel && onToggleRightPanel && (
-          <V2Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
-            onClick={onToggleRightPanel}
-            aria-label={panelAria}
-            title={panelAria}
-            className="hidden lg:inline-flex text-muted-fg hover:text-foreground cursor-pointer"
-          >
-            {isRightPanelCollapsed ? (
-              <ChevronLeft className="w-3.5 h-3.5" />
-            ) : (
-              <ChevronRight className="w-3.5 h-3.5" />
-            )}
-          </V2Button>
-        )}
-
-        {/* Fullscreen Button (Desktop only) */}
-        {enableFullscreen && onToggleFullscreen && (
-          <V2Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
-            onClick={onToggleFullscreen}
-            aria-label={fullscreenAria}
-            title={fullscreenAria}
-            className="hidden lg:inline-flex text-muted-fg hover:text-foreground cursor-pointer"
-          >
-            {isFullscreen ? (
-              <Minimize2 className="w-3.5 h-3.5" />
-            ) : (
-              <Maximize2 className="w-3.5 h-3.5" />
-            )}
-          </V2Button>
-        )}
-
-        {/* Close Button */}
-        <V2Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          onClick={onClose}
-          aria-label={closeAriaLabel || t("v2.drawer.closeDrawer", "Đóng")}
-          className="text-muted-fg hover:text-foreground cursor-pointer"
-        >
-          <X className="w-3.5 h-3.5" />
-        </V2Button>
-      </div>
+      <DrawerHeaderControls
+        headerExtra={headerExtra}
+        onClose={onClose}
+        onToggleEdit={onToggleEdit}
+        onCancelEdit={onCancelEdit}
+        isEditing={isEditing}
+        enableFullscreen={enableFullscreen}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={onToggleFullscreen}
+        enablePin={enablePin}
+        isPinned={isPinned}
+        onTogglePin={onTogglePin}
+        enableMinimize={enableMinimize}
+        onMinimize={onMinimize}
+        enableMiniView={enableMiniView}
+        onSwitchToMiniView={onSwitchToMiniView}
+        collapsibleRightPanel={collapsibleRightPanel}
+        isRightPanelCollapsed={isRightPanelCollapsed}
+        onToggleRightPanel={onToggleRightPanel}
+        closeAriaLabel={closeAriaLabel}
+      />
     </div>
   );
 };

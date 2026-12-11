@@ -12,6 +12,9 @@ export const receptionsGarageVi = {
     title: "Trạng thái phiếu",
     all: "Tất cả",
   },
+  search: {
+    placeholder: "Tìm số phiếu, biển số, khách hàng, SĐT, dòng xe…",
+  },
   actions: {
     createCase: "Tạo phiếu dịch vụ",
     create: "Thêm phiếu tiếp nhận",

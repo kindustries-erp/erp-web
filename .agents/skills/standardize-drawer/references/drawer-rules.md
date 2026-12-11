@@ -22,6 +22,7 @@ Khi tạo mới hoặc chỉnh sửa Drawer trong hệ thống, bạn **BẮT BU
 - `actions`: Mảng các nút bấm (Save, Cancel, Close...).
 - `confirmOnClose`: Bật `true` nếu đang ở mode `edit` để tránh user vô tình đóng mất data đang nhập.
 - `leftPanel`: Nội dung chính của Drawer (hoặc dùng `tabs` cho các Drawer đa góc nhìn).
+- **Minimize, Pin & Resize (mặc định bật qua `DrawerModal`)**: hỗ trợ thu nhỏ vào `V2DrawerFloatingDock` góc dưới phải (giữ sống tab nguồn khi chuyển trang), ghim không khóa nền (`Pin`) và kéo mép trái đổi chiều rộng (`360px` → `calc(100vw - 48px)`, double-click để reset).
 - **Đa ngôn ngữ (i18n)**: Tất cả text (title, label, placeholder, button...) **bắt buộc** dùng `t(...)` từ `useTranslation("namespace")`.
 
 ## 2. Quy chuẩn Kích thước Responsive theo Viewport (`vw`) & Min/Max Width trên Desktop ($\ge 1280px$)

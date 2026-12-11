@@ -96,7 +96,7 @@ export function V2ModulePage<T>({
           activeTabKey={pageTabs ? activePageTab : page.activeKey}
           onTabChange={pageTabs ? onPageTabSelect : page.handleTabChange}
           className={cn(
-            "shrink-0",
+            "shrink-0 -mt-0.5",
             tabBarClassName,
             pageTabs && pageTabs.length > 1 && "hidden sm:flex",
             !pageTabs && tabs.length <= 1 && "hidden",

@@ -1,7 +1,12 @@
 // E2E nhập liệu phiếu dịch vụ trong drawer Garage V2 (/garage-cases-v2), plan garage-case-drawer-entry (KINDU-2763).
 // A. Chi tiết báo giá có hai nút Nhập liệu / Xem phiếu; Xem phiếu hiện phiếu báo giá.
-// B. Chỉnh sửa: đổi Chẩn đoán, số lượng dòng 1, thêm dòng dịch vụ; Lưu gửi PATCH + PUT + POST, API khớp.
+// B. Chỉnh sửa: đổi Chẩn đoán (trong "Thông tin khác"), số lượng dòng 1, "Thêm dòng" rồi đổi Loại sang DV;
+//    gõ tên hàng thì khung gợi ý phủ trên bảng (B0); Lưu gửi PATCH + PUT + POST, API khớp.
 // C. Chế độ xem: badge "Đã sửa ở ERP"; "Về giá trị KGara" theo field và theo dòng trả về giá trị KGara.
+// D. Báo giá phiếu NATIVE (KINDU-3750): phiếu KGara gửi `quote` thì 400; phiếu NATIVE tạo qua API (1 dòng
+//    1.000.000 thuế 10%), nhập section "Thông tin báo giá" (ngang hàng, hẹp hơn Thông tin phiếu theo tỉ lệ 3:2) trên UI (xe bảo hiểm, BH trả 500.000, chiết khấu 10%,
+//    HH môi giới, tên lái xe), Lưu gửi PATCH quote; server tính tổng 990.000, VAT 90.000, KH trả 490.000;
+//    Xem phiếu hiện đúng số. `finally` xóa mềm phiếu NATIVE.
 // Chỉ chạy trên DB dev/test/staging, không chạy production. `finally` về KGara mọi field/dòng và xóa dòng đã thêm.
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin), E2E_CASE_ID.
 // Chạy: bun run e2e:garage-cases-v2-entry
@@ -141,17 +146,25 @@ const original = {
   lineIds: new Set(activeLines(record).map((l) => l.id)),
 };
 const lineCount = activeLines(record).length;
+let nativeId = null;
 const newQty = Number(original.quantity) + 1;
 const newName = `${TAG} công`;
 const field = (label) =>
   page.locator(`[aria-label="${label}"]:visible`).first();
 const typeNumber = async (label, value) => {
   await field(label).click();
-  await page.keyboard.press("Control+A");
+  await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.type(String(value));
 };
 const button = (name) =>
   page.getByRole("button", { name, exact: true }).first();
+// "Chẩn đoán" nằm trong nhóm "Thông tin khác" (thu gọn mặc định): mở nhóm nếu đang đóng.
+const openMoreInfo = async () => {
+  const toggle = page
+    .getByRole("button", { name: /^Thông tin khác/ })
+    .and(page.locator("[aria-expanded=false]"));
+  if (await toggle.count()) await toggle.first().click();
+};
 
 try {
   // ---------- A. Hai chế độ ----------
@@ -177,10 +190,50 @@ try {
       .getByRole("button", { name: "Chuyển sang chế độ chỉnh sửa" })
       .first()
       .click();
+    await openMoreInfo();
     await field("Chẩn đoán").fill(`${TAG} chẩn đoán`);
     await typeNumber("Số lượng 1", newQty);
-    await page.getByRole("button", { name: "Thêm dịch vụ" }).first().click();
+    // "Thêm dòng" thêm dòng phụ tùng (PT); bấm nút Loại để đổi sang dịch vụ (DV).
+    await page.getByRole("button", { name: "Thêm dòng" }).first().click();
     const n = lineCount + 1;
+    await page
+      .getByRole("button", { name: `Loại ${n}` })
+      .first()
+      .click();
+    // B0: gõ tên hàng có thật thì khung gợi ý phủ lên trên bảng (portal), không bị khung cuộn của bảng cắt.
+    const sample = (
+      await api("GET", "/api/v2/items-garage?search=&page=1&pageSize=1")
+    ).data?.items?.[0]?.itemName;
+    if (sample) {
+      await field(`Tên SP-DV ${n}`).click();
+      await field(`Tên SP-DV ${n}`).pressSequentially(sample.slice(0, 4), {
+        delay: 40,
+      });
+      const panel = page.locator("[data-v2-autocomplete-panel]").first();
+      await panel.locator("[role=option]").first().waitFor();
+      const overlay = await panel.evaluate((el) => {
+        const lines = document.querySelector(
+          "[data-testid=garage-case-entry-lines]",
+        );
+        const r = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(
+          r.left + r.width / 2,
+          r.bottom - 6,
+        );
+        return {
+          outside: !lines?.contains(el),
+          onTop: Boolean(hit && el.contains(hit)),
+        };
+      });
+      check(
+        "B0 khung gợi ý Tên SP-DV nằm ngoài bảng và không bị cắt",
+        overlay.outside && overlay.onTop,
+        JSON.stringify(overlay),
+      );
+      await page.keyboard.press("Escape");
+    } else {
+      check("B0 khung gợi ý (bỏ qua: danh mục garage trống)", true);
+    }
     await field(`Tên SP-DV ${n}`).fill(newName);
     await typeNumber(`Đơn giá ${n}`, 1000);
     const writes = [];
@@ -232,6 +285,7 @@ try {
   await step("C về giá trị KGara theo field và dòng", page, async () => {
     await page.getByText("Đã sửa ở ERP").first().waitFor();
     check("C1 thấy badge Đã sửa ở ERP", true);
+    await openMoreInfo();
     await button("Về giá trị KGara: Chẩn đoán").click();
     const h = await poll(
       () => detailOf(caseId),
@@ -256,7 +310,145 @@ try {
         Number(original.quantity),
     );
   });
+
+  // ---------- D. Báo giá phiếu NATIVE ----------
+  await step("D báo giá phiếu NATIVE", page, async () => {
+    const sync = await api("PATCH", `/api/v2/cases-garage/${caseId}`, {
+      quote: { driverName: "x" },
+    });
+    check("D0 phiếu KGara gửi quote thì 400", sync.status === 400, sync.status);
+
+    const created = await api("POST", "/api/v2/cases-garage", {
+      licensePlate: `${TAG}-NQ`,
+      customerName: `${TAG} khách`,
+      customerPhone: "84900000001",
+      services: [
+        {
+          productName: `${TAG} công`,
+          productTypeCode: "DV",
+          quantity: 1,
+          unitPrice: 1000000,
+          taxRate: 10,
+        },
+      ],
+    });
+    nativeId = (created.data?.data ?? created.data)?.id ?? null;
+    check("D1 tạo phiếu NATIVE qua API", Boolean(nativeId), created.status);
+    if (!nativeId) return;
+
+    await page.goto(`${WEB}/garage-cases-v2?tab=cases&open=${nativeId}`, {
+      waitUntil: "domcontentloaded",
+    });
+    await page
+      .getByTestId("garage-case-entry-view")
+      .waitFor({ timeout: 40000 });
+    await page
+      .getByRole("button", { name: "Chuyển sang chế độ chỉnh sửa" })
+      .first()
+      .click();
+    // "Thông tin báo giá" ngang hàng "Thông tin phiếu", chia 3:2 (viewport 1600 ≥ xl).
+    const layout = await page.evaluate(() => {
+      const box = (el) =>
+        el
+          ?.closest('.rounded-xl[class*="border-border/50"]')
+          ?.getBoundingClientRect();
+      const q = box(
+        document.querySelector("[data-testid=garage-case-entry-quote]"),
+      );
+      const h = box(document.querySelector("[aria-label='Biển số xe']"));
+      return q && h
+        ? {
+            qLeft: q.left,
+            hRight: h.right,
+            dTop: Math.abs(q.top - h.top),
+            qW: q.width,
+            hW: h.width,
+            dH: Math.abs(q.height - h.height),
+          }
+        : null;
+    });
+    check(
+      "D1b Thông tin báo giá bên phải, ngang hàng, cao bằng, hẹp hơn Thông tin phiếu (3:2)",
+      layout &&
+        layout.qLeft >= layout.hRight - 1 &&
+        layout.dTop <= 4 &&
+        layout.dH <= 2 &&
+        Math.abs(layout.hW / layout.qW - 1.5) <= 0.1,
+      JSON.stringify(layout),
+    );
+    await page.getByRole("switch", { name: "Xe bảo hiểm" }).first().click();
+    await typeNumber("Bảo hiểm trả (sau thuế)", 500000);
+    await typeNumber("Chiết khấu (%)", 10);
+    await typeNumber("Hoa hồng MG", 50000);
+    // Thông tin khách và xe của báo giá nằm trong nhóm thu gọn "Thông tin khác" của section báo giá.
+    await page
+      .getByTestId("garage-case-entry-quote")
+      .getByRole("button", { name: /^Thông tin khác/ })
+      .click();
+    await field("Tên lái xe").fill(`${TAG} lái`);
+    await shot(page, "D-quote-layout");
+    const writes = [];
+    const onResponse = (r) => {
+      const m = r.request().method();
+      if (r.url().includes(`/api/v2/cases-garage/${nativeId}`) && m !== "GET")
+        writes.push(`${m} ${r.status()}`);
+    };
+    page.on("response", onResponse);
+    await button("Lưu thay đổi").click();
+    await field("Tên lái xe").waitFor({ state: "detached", timeout: 20000 });
+    page.off("response", onResponse);
+    check(
+      "D2 Lưu gửi PATCH báo giá 2xx",
+      writes.length > 0 && writes.every((w) => /^PATCH 2\d\d$/.test(w)),
+      writes.join(", "),
+    );
+
+    const saved = await detailOf(nativeId);
+    const q = saved?.quoteDetail ?? {};
+    check(
+      "D3 API: lưu field nhập",
+      q.isInsuranceVehicle === true &&
+        Number(q.discountRate) === 10 &&
+        Number(q.brokerCommissionAmount) === 50000 &&
+        q.driverName === `${TAG} lái`,
+      JSON.stringify({
+        ins: q.isInsuranceVehicle,
+        rate: q.discountRate,
+        broker: q.brokerCommissionAmount,
+      }),
+    );
+    check(
+      "D4 API: server tính trước thuế 1.000.000, sau CK 900.000, tổng 990.000",
+      Number(q.preTaxAmount) === 1000000 &&
+        Number(q.goodsTotalAmount) === 900000 &&
+        Number(q.totalPayableAmount) === 990000,
+      `${q.preTaxAmount} / ${q.goodsTotalAmount} / ${q.totalPayableAmount}`,
+    );
+    check(
+      "D5 API: VAT 90.000, BH trả 500.000, KH trả 490.000",
+      Number(saved.vatAmount) === 90000 &&
+        Number(saved.insurerReceivableAmount) === 500000 &&
+        Number(saved.customerReceivableAmount) === 490000,
+      `${saved.vatAmount} / ${saved.insurerReceivableAmount} / ${saved.customerReceivableAmount}`,
+    );
+
+    await page.getByText("Xem phiếu", { exact: true }).first().click();
+    const doc = page.getByTestId("garage-quote-document");
+    await doc.waitFor();
+    const text = await doc.innerText();
+    check(
+      "D6 Xem phiếu hiện tổng 990.000, BH trả 500.000, KH trả 490.000",
+      ["990.000", "500.000", "490.000"].every((n) => text.includes(n)),
+      text.replace(/\s+/g, " ").slice(0, 160),
+    );
+    await page.getByText("Nhập liệu", { exact: true }).first().click();
+  });
 } finally {
+  if (nativeId) {
+    await api("DELETE", `/api/v2/cases-garage/${nativeId}`);
+    const gone = await api("GET", `/api/v2/cases-garage/${nativeId}`);
+    check("Z0 xóa mềm phiếu NATIVE thử", gone.status === 404, gone.status);
+  }
   // Dọn: về KGara mọi field/dòng đã sửa, xóa dòng đã thêm.
   const now = await detailOf(caseId);
   if ((now?.overriddenFields ?? []).length)

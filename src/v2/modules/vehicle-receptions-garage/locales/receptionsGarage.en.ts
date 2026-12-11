@@ -14,6 +14,9 @@ export const receptionsGarageEn: typeof receptionsGarageVi = {
     title: "Form status",
     all: "All",
   },
+  search: {
+    placeholder: "Search reception no., plate, customer, phone, vehicle…",
+  },
   actions: {
     createCase: "Create service order",
     create: "New reception form",

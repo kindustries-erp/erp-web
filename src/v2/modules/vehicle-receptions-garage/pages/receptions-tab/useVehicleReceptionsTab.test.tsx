@@ -114,4 +114,14 @@ describe("useVehicleReceptionsTab", () => {
       expect.any(Function),
     );
   });
+
+  it("double-click dòng mở chi tiết và có placeholder ô tìm kiếm", () => {
+    const { result } = renderHook(() => useVehicleReceptionsTab());
+    expect(result.current.table.selectOnRowClick).toBeUndefined();
+    expect(result.current.table.toolbar?.search?.placeholder).toBe(
+      "Tìm số phiếu, biển số, khách hàng, SĐT, dòng xe…",
+    );
+    result.current.table.onRowDoubleClick?.(row);
+    expect(open).toHaveBeenCalledWith(row.id);
+  });
 });

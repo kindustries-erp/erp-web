@@ -263,6 +263,10 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "breadcrumb.garageCustomerCare",
     group: "garage",
   },
+  "cashflow-management-v2": {
+    labelKey: "nav.items.cashflowManagementV2",
+    group: "accounting",
+  },
   "garage-cashflow-v2": {
     labelKey: "breadcrumb.garageCashflow",
     group: "garage",
@@ -405,6 +409,10 @@ export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
   ],
   "email-inbox": [["nav.items.system"], ["nav.items.emailInbox"]],
   cashflow: [["breadcrumb.accounting"], ["nav.items.cashflow"]],
+  "cashflow-management-v2": [
+    ["breadcrumb.accounting"],
+    ["nav.items.cashflowManagementV2"],
+  ],
   loans: [["breadcrumb.tools"], ["nav.items.loans"]],
   "spreadsheet-personal": [
     ["breadcrumb.tools"],

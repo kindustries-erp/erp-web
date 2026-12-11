@@ -21,10 +21,13 @@ import type { V2ModuleTab } from "@/v2/shared/components/templates/v2-module-pag
 import { V2PermissionGate } from "@/v2/shared/components/organisms/v2-permission-gate";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { GarageCaseCompareDrawer } from "../drawers/GarageCaseCompareDrawer";
 import { GarageCaseCreateDrawer } from "../drawers/GarageCaseCreateDrawer";
 import { GarageCaseDetailDrawer } from "../drawers/GarageCaseDetailDrawer";
+import { GarageCasePrintFrame } from "../components/garage-case-print";
 import { useGarageCaseOpenParam } from "../hooks/useGarageCaseOpenParam";
 import { useGarageCaseOpenRecord } from "../hooks/useGarageCaseOpenRecord";
+import { useGarageCaseDrawerSlots } from "../hooks/useGarageCaseDrawerSlots";
 import type { CaseListParams } from "../domain/caseQuery.type";
 import { buildGarageCasesTabs } from "./GarageCasesPage.tabs";
 import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
@@ -38,6 +41,8 @@ export interface GarageCasesPageProps {
   WorkflowGuide?: React.ComponentType<{ open: boolean; onClose: () => void }>;
   /** Đầu công ty trên báo giá, lấy từ Hồ sơ công ty. */
   QuoteLetterhead?: React.ComponentType;
+  /** Đầu công ty của bản in A4 từ menu In báo giá, ghép từ tầng app. */
+  PrintHeader?: React.ComponentType;
   /** Hộp chọn hóa đơn thuộc module hóa đơn, dùng khi gắn hóa đơn vào phiếu. */
   InvoicePicker?: React.ComponentType<GarageInvoicePickerProps>;
   /** Drawer chứng từ gốc (hóa đơn, giao dịch) thuộc module khác. */
@@ -49,6 +54,7 @@ export interface GarageCasesPageProps {
 function GarageCasesContent({
   WorkflowGuide,
   QuoteLetterhead,
+  PrintHeader,
   InvoicePicker,
   SourceDocumentViewer,
   branchId,
@@ -61,11 +67,21 @@ function GarageCasesContent({
   const { openTab, openEdit, creating, fromReception, open, close } =
     useGarageCaseOpenParam();
   const openId = useGarageCaseOpenRecord();
+  const { renderDetailDrawers, renderCreateDrawers } = useGarageCaseDrawerSlots(
+    { openId, openTab, openEdit, creating, fromReception },
+  );
   const header = useGarageCasesHeader({
     WorkflowGuide,
     getTableParams: () => tableParamsRef.current(),
   });
-  const { tab: casesTab, getTableParams } = useGarageCasesListTab({
+  const {
+    tab: casesTab,
+    getTableParams,
+    rowPrinter,
+    compareIds,
+    openCompare,
+    closeCompare,
+  } = useGarageCasesListTab({
     canSync: header.canSync,
     onOpenExport: header.openExport,
     onOpenSync: header.openSync,
@@ -108,30 +124,53 @@ function GarageCasesContent({
       overlays={
         <>
           {header.overlays}
-          {openId ? (
+          {renderDetailDrawers((slotCase, slot) => (
             // Ô mã/tên hàng trong bảng nhập dòng tìm theo danh mục garage.
             <LineItemSearchFieldProvider value={GarageItemSearchField}>
               <GarageCaseDetailDrawer
-                caseId={openId}
-                openTab={openTab}
-                openEdit={openEdit}
-                onClose={close}
+                caseId={slotCase.caseId}
+                openTab={slotCase.openTab}
+                openEdit={slotCase.openEdit}
+                onClose={() => {
+                  slot.close();
+                  if (openId === slotCase.caseId) close();
+                }}
                 QuoteLetterhead={QuoteLetterhead}
+                PrintHeader={PrintHeader}
                 InvoicePicker={InvoicePicker}
                 SourceDocumentViewer={SourceDocumentViewer}
               />
             </LineItemSearchFieldProvider>
-          ) : null}
-          {creating ? (
+          ))}
+          {renderCreateDrawers((slotCreate, slot) => (
             <LineItemSearchFieldProvider value={GarageItemSearchField}>
               <GarageCaseCreateDrawer
-                fromReception={fromReception}
-                onClose={close}
-                onCreated={(id) => open(id)}
+                fromReception={slotCreate.fromReception}
+                onClose={() => {
+                  slot.close();
+                  if (creating) close();
+                }}
+                onCreated={(id) => {
+                  slot.close();
+                  open(id);
+                }}
+                PrintHeader={PrintHeader}
               />
             </LineItemSearchFieldProvider>
-          ) : null}
+          ))}
           {canReadReceptions && <ReceptionDrawer />}
+          <GarageCasePrintFrame
+            printer={rowPrinter}
+            PrintHeader={PrintHeader}
+          />
+          <GarageCaseCompareDrawer
+            caseIds={compareIds}
+            onClose={closeCompare}
+            onReopen={openCompare}
+            onOpenDetail={(id) => {
+              open(id);
+            }}
+          />
         </>
       }
       tabs={tabs}

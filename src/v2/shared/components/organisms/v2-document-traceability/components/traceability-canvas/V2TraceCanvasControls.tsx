@@ -18,12 +18,15 @@ export interface V2TraceCanvasControlsProps {
   direction: TraceabilityLayoutDirection;
   minZoom: number;
   maxZoom: number;
+  compact?: boolean;
   onToggleDirection?: () => void;
   className?: string;
 }
 
 const CONTROL_BTN_CLS =
   "h-7 w-7 rounded-full text-muted-fg transition-colors hover:bg-surface-hover hover:text-foreground disabled:opacity-40";
+const COMPACT_BTN_CLS =
+  "h-6 w-6 rounded-full text-muted-fg transition-colors hover:bg-surface-hover hover:text-foreground disabled:opacity-40";
 
 /**
  * Thanh điều khiển nổi góc dưới trái của Canvas: thu phóng, vừa khung nhìn và đổi hướng bố cục.
@@ -33,6 +36,7 @@ export const V2TraceCanvasControls = React.memo(function V2TraceCanvasControls({
   direction,
   minZoom,
   maxZoom,
+  compact = false,
   onToggleDirection,
   className,
 }: V2TraceCanvasControlsProps) {
@@ -50,6 +54,9 @@ export const V2TraceCanvasControls = React.memo(function V2TraceCanvasControls({
 
   const atMaxZoom = zoom >= maxZoom - 0.01;
   const atMinZoom = zoom <= minZoom + 0.01;
+  const btnCls = compact ? COMPACT_BTN_CLS : CONTROL_BTN_CLS;
+  const iconSize = compact ? 13 : 14;
+  const tooltipSide = compact ? "top" : "right";
 
   return (
     <div
@@ -57,70 +64,76 @@ export const V2TraceCanvasControls = React.memo(function V2TraceCanvasControls({
       aria-label={t("v2.traceability.canvas.fitView")}
       data-testid="v2-trace-canvas-controls"
       className={cn(
-        "pointer-events-auto absolute bottom-3.5 left-3.5 z-20 flex flex-col items-center gap-0.5 rounded-full border border-border bg-surface p-1 shadow-sm transition-colors",
+        "pointer-events-auto absolute z-20 flex items-center gap-0.5 rounded-full border border-border bg-surface shadow-sm transition-colors",
+        compact
+          ? "bottom-2 right-2 flex-row p-0.5"
+          : "bottom-3.5 left-3.5 flex-col p-1",
         className,
       )}
     >
-      <V2TraceTooltip content={zoomInLabel} side="right">
+      <V2TraceTooltip content={zoomInLabel} side={tooltipSide}>
         <V2Button
           type="button"
           variant="ghost"
-          size="icon-sm"
+          size={compact ? "icon-xs" : "icon-sm"}
           data-testid="v2-trace-zoom-in-btn"
           aria-label={zoomInLabel}
           disabled={atMaxZoom}
           onClick={() => void zoomIn({ duration: 200 })}
-          className={CONTROL_BTN_CLS}
+          className={btnCls}
         >
-          <V2Icon icon={Plus} size={14} />
+          <V2Icon icon={Plus} size={iconSize} />
         </V2Button>
       </V2TraceTooltip>
 
-      <V2TraceTooltip content={zoomOutLabel} side="right">
+      <V2TraceTooltip content={zoomOutLabel} side={tooltipSide}>
         <V2Button
           type="button"
           variant="ghost"
-          size="icon-sm"
+          size={compact ? "icon-xs" : "icon-sm"}
           data-testid="v2-trace-zoom-out-btn"
           aria-label={zoomOutLabel}
           disabled={atMinZoom}
           onClick={() => void zoomOut({ duration: 200 })}
-          className={CONTROL_BTN_CLS}
+          className={btnCls}
         >
-          <V2Icon icon={Minus} size={14} />
+          <V2Icon icon={Minus} size={iconSize} />
         </V2Button>
       </V2TraceTooltip>
 
-      <V2TraceTooltip content={fitViewLabel} side="right">
+      <V2TraceTooltip content={fitViewLabel} side={tooltipSide}>
         <V2Button
           type="button"
           variant="ghost"
-          size="icon-sm"
+          size={compact ? "icon-xs" : "icon-sm"}
           data-testid="v2-trace-fit-view-btn"
           aria-label={fitViewLabel}
           onClick={() => void fitView({ padding: 0.15, duration: 240 })}
-          className={CONTROL_BTN_CLS}
+          className={btnCls}
         >
-          <V2Icon icon={Maximize} size={14} />
+          <V2Icon icon={Maximize} size={iconSize} />
         </V2Button>
       </V2TraceTooltip>
 
       {onToggleDirection && (
         <>
-          <V2Divider orientation="horizontal" className="my-0.5 w-4" />
-          <V2TraceTooltip content={toggleLabel} side="right">
+          <V2Divider
+            orientation={compact ? "vertical" : "horizontal"}
+            className={compact ? "mx-0.5 h-3.5" : "my-0.5 w-4"}
+          />
+          <V2TraceTooltip content={toggleLabel} side={tooltipSide}>
             <V2Button
               type="button"
               variant="ghost"
-              size="icon-sm"
+              size={compact ? "icon-xs" : "icon-sm"}
               data-testid="v2-trace-toggle-direction-btn"
               aria-label={toggleLabel}
               onClick={onToggleDirection}
-              className={CONTROL_BTN_CLS}
+              className={btnCls}
             >
               <V2Icon
                 icon={Network}
-                size={14}
+                size={iconSize}
                 className={cn(
                   "transition-transform duration-200",
                   direction === TraceabilityLayoutDirection.HORIZONTAL &&

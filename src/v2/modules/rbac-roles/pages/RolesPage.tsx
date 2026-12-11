@@ -86,15 +86,15 @@ function RolesContent() {
       }
       overlays={
         <>
-          {state.drawer && (
+          {state.renderDrawers((slotDrawer, slot) => (
             <RoleDrawer
               open
-              recordId={state.drawer.id}
-              mode={state.drawer.mode}
+              recordId={slotDrawer.id}
+              mode={slotDrawer.mode}
               canUpdate={state.canUpdate}
-              onClose={() => state.setDrawer(null)}
+              onClose={slot.close}
             />
-          )}
+          ))}
           <V2ConfirmModal
             open={Boolean(state.deleteTarget)}
             title={t("v2.rbacRoles.delete.title", "Xác nhận xóa vai trò")}
@@ -114,17 +114,17 @@ function RolesContent() {
             onCancel={() => state.setDeleteTarget(null)}
             onOpenChange={(open) => !open && state.setDeleteTarget(null)}
           />
-          {state.userActions.canViewUser && state.userActions.userDrawerId && (
-            <UserDrawer
-              key={`role-user-${state.userActions.userDrawerId}`}
-              config={rbacRolesUserConfig}
-              open
-              recordId={state.userActions.userDrawerId}
-              mode="view"
-              canUpdate={state.userActions.canManageUsers}
-              onClose={() => state.userActions.setUserDrawerId(null)}
-            />
-          )}
+          {state.userActions.canViewUser &&
+            state.userActions.renderUserDrawers((userId, slot) => (
+              <UserDrawer
+                config={rbacRolesUserConfig}
+                open
+                recordId={userId}
+                mode="view"
+                canUpdate={state.userActions.canManageUsers}
+                onClose={slot.close}
+              />
+            ))}
           {state.userActions.canImpersonate && (
             <V2ConfirmModal
               open={Boolean(state.userActions.impersonateTarget)}

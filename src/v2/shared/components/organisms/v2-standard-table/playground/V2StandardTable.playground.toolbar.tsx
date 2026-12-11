@@ -36,6 +36,7 @@ const DEMO_TOOLBAR: Required<V2TableToolbarConfig> = {
   onRefresh: () => {},
   search: { placeholder: "Tìm kiếm" },
   enableFullscreen: true,
+  tableSettings: false,
   create: {
     label: "Đồng bộ",
     icon: <DownloadCloud className="h-4 w-4" />,

@@ -6,11 +6,13 @@ import {
   debtGroupDisplayLabel,
   parseDebtListScope,
   useDebtGroupByParam,
+  type DebtAgingHorizon,
   type DebtDirection,
   type DebtGroupBy,
   type DebtListScope,
 } from "@/v2/core/debts";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
+import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 import { useV2UrlParam } from "@/v2/shared/hooks/useV2UrlParam";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
@@ -65,6 +67,18 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
   const [exportOpen, setExportOpen] = React.useState(false);
   const { horizon, setHorizon, selectedGroup, setSelectedGroup } =
     useGarageDebtsDrawerParams();
+  const groupSlots = useV2DockedDrawerSlots<SelectedDebtGroup>(
+    (g) => `debt-group:${g.direction}:${g.groupBy}:${g.groupKey}`,
+  );
+  const horizonSlots = useV2DockedDrawerSlots<DebtAgingHorizon>(
+    (h) => `debt-horizon:${groupBy}:${h}`,
+  );
+  React.useEffect(() => {
+    groupSlots.setDrawer(selectedGroup);
+  }, [selectedGroup]);
+  React.useEffect(() => {
+    horizonSlots.setDrawer(horizon);
+  }, [horizon]);
   // Drawer phiếu thu chi mở từ công nợ (cùng lúc chỉ mở một drawer nhóm hoặc phiếu thu chi).
   const [voucherDrawer, setVoucherDrawer] =
     React.useState<GarageCashflowDrawerState | null>(null);
@@ -172,8 +186,10 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
     setExportOpen,
     horizon,
     setHorizon,
+    renderHorizonDrawers: horizonSlots.renderSlots,
     selectedGroup,
     setSelectedGroup,
+    renderGroupDrawers: groupSlots.renderSlots,
     openGroup,
     voucherDrawer,
     setVoucherDrawer,

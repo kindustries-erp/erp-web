@@ -122,7 +122,9 @@ export function V2UserProfileDrawer({
       open={open}
       onClose={handleDrawerClose}
       mode={isSecurityTab || editing ? "edit" : "view"}
-      onToggleEdit={isSecurityTab ? undefined : handleToggleEdit}
+      onToggleEdit={isSecurityTab || editing ? undefined : handleToggleEdit}
+      onCancelEdit={!isSecurityTab && editing ? handleToggleEdit : undefined}
+      confirmOnCancelEdit={!isSecurityTab && editing}
       confirmOnClose={isSecurityTab ? passwordState.isDirty : editing}
       layout="1-column"
       size="sm"

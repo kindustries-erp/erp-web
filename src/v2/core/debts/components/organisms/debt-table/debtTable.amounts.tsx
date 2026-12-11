@@ -1,6 +1,9 @@
 import { V2Text, type V2Column } from "@/v2/shared/components";
 import { headerFilter } from "@/v2/shared/components/organisms/v2-standard-table/utils/v2HeaderFilterBuilder";
-import { TableColumnAlign } from "@/v2/shared/types/v2-table";
+import {
+  NumberFilterOperator,
+  TableColumnAlign,
+} from "@/v2/shared/types/v2-table";
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
 import type { V2MobileSlot } from "@/v2/shared/components/organisms/v2-standard-table/V2StandardTable.type";
 import { debtPartiesOf } from "../../../domain/rules/debtGroupBy.rule";
@@ -68,7 +71,45 @@ export function debtMoneyColumns<T extends DebtAmounts>(
     ...parties,
     {
       key: "maxAgingDays",
-      ...headerFilter.qty(f("maxAgingDays", "Tuổi nợ (ngày)")),
+      ...headerFilter.qty(f("maxAgingDays", "Tuổi nợ (ngày)"), {
+        quickPresets: [
+          {
+            key: "aging0_30",
+            label: t("v2.debts.aging.aging0_30", "0–30 ngày"),
+            filter: {
+              operator: NumberFilterOperator.BETWEEN,
+              value: "0",
+              valueTo: "30",
+            },
+          },
+          {
+            key: "aging31_60",
+            label: t("v2.debts.aging.aging31_60", "31–60 ngày"),
+            filter: {
+              operator: NumberFilterOperator.BETWEEN,
+              value: "31",
+              valueTo: "60",
+            },
+          },
+          {
+            key: "aging61_90",
+            label: t("v2.debts.aging.aging61_90", "61–90 ngày"),
+            filter: {
+              operator: NumberFilterOperator.BETWEEN,
+              value: "61",
+              valueTo: "90",
+            },
+          },
+          {
+            key: "agingOver90",
+            label: t("v2.debts.aging.agingOver90", "Trên 90 ngày"),
+            filter: {
+              operator: NumberFilterOperator.GREATER_THAN,
+              value: "90",
+            },
+          },
+        ],
+      }),
       size: 110,
       align: TableColumnAlign.RIGHT,
       mobileSlot: "badge",

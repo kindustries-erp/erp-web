@@ -85,18 +85,17 @@ export function UsersManagementPage() {
       }
       overlays={
         <>
-          {state.drawer && (
+          {state.renderDrawers((slotDrawer, slot) => (
             <UserDrawer
-              key={`${state.drawer.id ?? "new"}-${state.drawer.mode}-${state.drawer.initialTab ?? "info"}`}
               config={usersManagementConfig}
               open
-              recordId={state.drawer.id}
-              mode={state.drawer.mode}
-              initialTab={state.drawer.initialTab}
+              recordId={slotDrawer.id}
+              mode={slotDrawer.mode}
+              initialTab={slotDrawer.initialTab}
               canUpdate={state.canUpdate}
-              onClose={() => state.setDrawer(null)}
+              onClose={slot.close}
             />
-          )}
+          ))}
           <V2ConfirmModal
             open={Boolean(state.statusTarget)}
             title={

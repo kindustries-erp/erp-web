@@ -137,6 +137,27 @@ export function computeGarageEntryLineAmount(
   return { beforeTax, withTax: r2(beforeTax * (1 + n(draft.taxRate) / 100)) };
 }
 
+/** Tổng thành tiền trước thuế của bảng hạng mục (nháp nếu đang sửa, không thì dòng đang lưu). */
+export function sumGarageEntryLinesBeforeTax(
+  lines: GarageCaseLine[] | undefined,
+  drafts?: GarageCaseEntryLineDraft[],
+) {
+  const originals = activeGarageCaseLines(lines);
+  const byId = new Map(originals.map((line) => [line.id, line]));
+  const rows = drafts ?? originals.map(createGarageCaseLineDraft);
+  return r2(
+    rows.reduce(
+      (sum, row) =>
+        sum +
+        computeGarageEntryLineAmount(
+          row,
+          row.lineId ? byId.get(row.lineId) : undefined,
+        ).beforeTax,
+      0,
+    ),
+  );
+}
+
 const isLineChanged = (
   before: GarageCaseEntryLineDraft,
   after: GarageCaseEntryLineDraft,

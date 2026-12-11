@@ -102,17 +102,16 @@ function EmployeesManagementContent() {
               onClose={() => state.setImportOpen(false)}
             />
           )}
-          {state.drawer && (
+          {state.renderDrawers((slotDrawer, slot) => (
             <EmployeeDrawer
-              key={`${state.drawer.id ?? "new"}-${state.drawer.mode}`}
               config={employeesManagementConfig}
               open
-              recordId={state.drawer.id}
-              mode={state.drawer.mode}
+              recordId={slotDrawer.id}
+              mode={slotDrawer.mode}
               canUpdate={state.canUpdate}
-              onClose={() => state.setDrawer(null)}
+              onClose={slot.close}
             />
-          )}
+          ))}
           <V2ConfirmModal
             open={Boolean(state.statusTarget)}
             title={

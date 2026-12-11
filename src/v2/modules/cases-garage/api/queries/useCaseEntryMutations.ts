@@ -28,12 +28,15 @@ const runStep = async (
   }
 };
 
-/** Gửi tuần tự: header → xóa dòng → sửa dòng → thêm dòng → cấu hình. */
+/**
+ * Gửi tuần tự: header → xóa dòng → sửa dòng → thêm dòng → báo giá → cấu hình. Báo giá gửi sau dòng vì
+ * server kiểm chiết khấu và BH trả theo tổng các dòng đã lưu.
+ */
 export async function saveCaseEntry(
   caseId: string,
   plan: GarageCaseEntrySavePlan,
 ) {
-  const { header, config } = plan;
+  const { header, quote, config } = plan;
   if (header) {
     await runStep(GarageCaseEntrySaveStep.HEADER, () =>
       casesApi.update(caseId, header),
@@ -50,6 +53,11 @@ export async function saveCaseEntry(
       await casesApi.addLine(caseId, payload);
     }
   });
+  if (quote) {
+    await runStep(GarageCaseEntrySaveStep.QUOTE, () =>
+      casesApi.update(caseId, { quote }),
+    );
+  }
   if (config) {
     await runStep(GarageCaseEntrySaveStep.CONFIG, () =>
       casesApi.updateConfig(caseId, config),

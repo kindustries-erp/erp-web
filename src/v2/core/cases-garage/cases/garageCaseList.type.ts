@@ -34,6 +34,7 @@ export interface GarageCaseListItem extends Omit<GarageCaseRecord, "services"> {
   linkedInvoiceCount: number;
   linkedInvoiceOutCount: number;
   linkedInvoiceInCount: number;
+  linkedInvoiceNumbers: string[];
   /** Null khi không phải phiếu OJ. */
   ojHasInvoice: boolean | null;
 }

@@ -1,6 +1,17 @@
-import { Eye, Pencil, Scale, SlidersHorizontal, Users } from "lucide-react";
+import {
+  Columns3,
+  Eye,
+  Network,
+  Pencil,
+  PictureInPicture2,
+  Printer,
+  Scale,
+  SlidersHorizontal,
+  Users,
+} from "lucide-react";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
 import type { GarageCaseListItem } from "../../cases";
+import { GarageCasePrintKind } from "../garage-case-print/garageCasePrint.type";
 import type { GarageCaseTranslate } from "./GarageCaseColumns.type";
 
 /** Module bơm thao tác mở drawer; core không giữ trạng thái và không gọi API. */
@@ -9,10 +20,23 @@ export interface GarageCaseRowActionContext {
   /** Có quyền sửa vụ việc garage. */
   canUpdate: boolean;
   onOpenDetail: (item: GarageCaseListItem) => void;
+  /** Mở thẻ Mini View của phiếu dịch vụ. */
+  onOpenMiniView?: (item: GarageCaseListItem) => void;
+  /** Mở Mini Canvas sơ đồ chứng từ liên kết của phiếu dịch vụ. */
+  onOpenMiniCanvas?: (item: GarageCaseListItem) => void;
   /** Mở chi tiết ở chế độ sửa. */
   onOpenEdit: (item: GarageCaseListItem) => void;
   /** Mở tab Tài chính để đối soát. */
   onOpenFinancials: (item: GarageCaseListItem) => void;
+  /** In báo giá sửa chữa hoặc lợi nhuận dự kiến trực tiếp từ dòng. */
+  onPrint?: (item: GarageCaseListItem, kind: GarageCasePrintKind) => void;
+  /** Hành động so sánh hàng loạt khi đang chọn >= 2 dòng trên bảng. */
+  bulkCompare?: {
+    count: number;
+    disabled?: boolean;
+    disabledReason?: string;
+    onCompare: () => void;
+  };
 }
 
 const ICON = "h-4 w-4";
@@ -32,6 +56,28 @@ export const buildGarageCaseRowActions =
           ),
     };
     return [
+      ...(ctx.bulkCompare
+        ? [
+            {
+              groupLabel: t(
+                "v2.garageCases.compare.bulkGroup",
+                "Thao tác hàng loạt",
+              ),
+              items: [
+                {
+                  label: t(
+                    "v2.garageCases.compare.contextAction",
+                    "So sánh {{count}} phiếu đã chọn",
+                  ).replace("{{count}}", String(ctx.bulkCompare.count)),
+                  icon: <Columns3 className={ICON} />,
+                  disabled: ctx.bulkCompare.disabled,
+                  disabledReason: ctx.bulkCompare.disabledReason,
+                  onClick: ctx.bulkCompare.onCompare,
+                },
+              ],
+            },
+          ]
+        : []),
       {
         groupLabel: t("v2.garageCases.rowActions.lookupGroup", "Tra cứu"),
         items: [
@@ -40,6 +86,27 @@ export const buildGarageCaseRowActions =
             icon: <Eye className={ICON} />,
             onClick: () => ctx.onOpenDetail(item),
           },
+          ...(ctx.onOpenMiniView
+            ? [
+                {
+                  label: t("v2.miniView.openFromRow", "Mở Mini View"),
+                  icon: <PictureInPicture2 className={ICON} />,
+                  onClick: () => ctx.onOpenMiniView!(item),
+                },
+              ]
+            : []),
+          ...(ctx.onOpenMiniCanvas
+            ? [
+                {
+                  label: t(
+                    "v2.miniView.openCanvasFromRow",
+                    "Mở Sơ đồ liên kết (Mini)",
+                  ),
+                  icon: <Network className={ICON} />,
+                  onClick: () => ctx.onOpenMiniCanvas!(item),
+                },
+              ]
+            : []),
           {
             label: t(
               "v2.garageCases.rowActions.viewPartnerDetail",
@@ -72,5 +139,32 @@ export const buildGarageCaseRowActions =
           },
         ],
       },
+      ...(ctx.onPrint
+        ? [
+            {
+              groupLabel: t("v2.garageCasePrint.menu.trigger", "In báo giá"),
+              items: [
+                {
+                  label: t(
+                    "v2.garageCasePrint.menu.repairQuote",
+                    "Báo giá sửa chữa",
+                  ),
+                  icon: <Printer className={ICON} />,
+                  onClick: () =>
+                    ctx.onPrint!(item, GarageCasePrintKind.REPAIR_QUOTE),
+                },
+                {
+                  label: t(
+                    "v2.garageCasePrint.menu.expectedProfit",
+                    "Lợi nhuận dự kiến",
+                  ),
+                  icon: <Printer className={ICON} />,
+                  onClick: () =>
+                    ctx.onPrint!(item, GarageCasePrintKind.EXPECTED_PROFIT),
+                },
+              ],
+            },
+          ]
+        : []),
     ];
   };

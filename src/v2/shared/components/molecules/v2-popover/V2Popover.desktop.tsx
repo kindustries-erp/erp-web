@@ -8,6 +8,7 @@ import {
   PopoverClose,
 } from "@/v2/shared/ui/popover";
 import { cn } from "@/v2/shared/utils/cn";
+import { V2PopoverAlign, V2PopoverSide } from "@/v2/shared/types";
 import { V2PopoverProps } from "./V2Popover.type";
 
 const stopScrollPropagation = (event: React.SyntheticEvent) =>
@@ -19,8 +20,8 @@ export const V2PopoverDesktop: React.FC<V2PopoverProps> = ({
   content,
   open,
   onOpenChange,
-  side = "bottom",
-  align = "center",
+  side = V2PopoverSide.BOTTOM,
+  align = V2PopoverAlign.CENTER,
   sideOffset = 8,
   glass = true,
   arrow = true,
@@ -30,14 +31,20 @@ export const V2PopoverDesktop: React.FC<V2PopoverProps> = ({
   className,
   triggerClassName,
   modal = false,
+  persistent = false,
   onInteractOutside,
   style,
   portalContainer,
 }) => {
   const triggerNode = trigger ?? children;
 
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (persistent && !nextOpen) return;
+    onOpenChange?.(nextOpen);
+  };
+
   return (
-    <Popover open={open} onOpenChange={onOpenChange} modal={modal}>
+    <Popover open={open} onOpenChange={handleOpenChange} modal={modal}>
       <PopoverTrigger asChild className={triggerClassName}>
         {triggerNode}
       </PopoverTrigger>
@@ -47,7 +54,17 @@ export const V2PopoverDesktop: React.FC<V2PopoverProps> = ({
         align={align}
         sideOffset={sideOffset}
         onFocusOutside={(e) => e.preventDefault()}
-        onInteractOutside={onInteractOutside}
+        onInteractOutside={(e) => {
+          if (persistent) {
+            e.preventDefault();
+            return;
+          }
+          onInteractOutside?.(e);
+        }}
+        onPointerDownOutside={
+          persistent ? (e) => e.preventDefault() : undefined
+        }
+        onEscapeKeyDown={persistent ? (e) => e.preventDefault() : undefined}
         // Popover portal ra <body>, nằm ngoài vùng khóa cuộn của Dialog modal (drawer): react-remove-scroll
         // chặn wheel/touchmove ở document. Dừng lan sự kiện tại đây để danh sách trong popover cuộn được.
         onWheel={stopScrollPropagation}
@@ -75,6 +92,7 @@ export const V2PopoverDesktop: React.FC<V2PopoverProps> = ({
             {!hideCloseButton && (
               <PopoverClose
                 aria-label={closeAriaLabel}
+                onClick={persistent ? () => onOpenChange?.(false) : undefined}
                 className="rounded-md p-1 opacity-70 hover:opacity-100 hover:bg-surface-hover text-muted-fg hover:text-foreground cursor-pointer transition-opacity"
               >
                 <V2Icon icon={X} size={14} />

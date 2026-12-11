@@ -1,23 +1,44 @@
 import { V2StandardDrawer } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
-import { InvoiceShapeDetailDrawer } from "@/v2/core/invoices";
+import type { V2FilterOption } from "@/v2/shared/types/v2-table";
+import {
+  InvoiceShapeDetailDrawer,
+  type InvoiceBranchRef,
+  type InvoiceDetailMode,
+  type InvoiceDetailTabKey,
+  type UpdateInvoicePayload,
+} from "@/v2/core/invoices";
 import { useInvoiceDetailQuery } from "../api/queries/useInvoiceDetailQuery";
 
 export interface InvoiceDetailDrawerByIdProps {
   invoiceId: string;
   open: boolean;
   onClose: () => void;
+  initialTab?: InvoiceDetailTabKey;
+  mode?: InvoiceDetailMode;
+  branchOptions?: V2FilterOption[];
+  branchMap?: ReadonlyMap<string, InvoiceBranchRef>;
+  canEdit?: boolean;
+  saving?: boolean;
+  onSave?: (payload: UpdateInvoicePayload) => Promise<void>;
 }
 
 /**
  * Drawer chi tiết hóa đơn mở theo id (tab Thông tin và Tài liệu, gồm PDF đính kèm).
- * Dùng khi module khác chỉ có id hóa đơn, qua tầng `v2/app/composition`.
+ * Dùng khi module khác chỉ có id hóa đơn, hoặc nhiều slot hóa đơn mở song song.
  */
 export function InvoiceDetailDrawerById({
   invoiceId,
   open,
   onClose,
+  initialTab,
+  mode,
+  branchOptions,
+  branchMap,
+  canEdit,
+  saving,
+  onSave,
 }: InvoiceDetailDrawerByIdProps) {
   const { t } = useV2Translation();
   const detail = useInvoiceDetailQuery(invoiceId);
@@ -29,6 +50,13 @@ export function InvoiceDetailDrawerById({
         invoice={detail.data}
         open={open}
         onClose={onClose}
+        initialTab={initialTab}
+        mode={mode}
+        branchOptions={branchOptions}
+        branchMap={branchMap}
+        canEdit={canEdit}
+        saving={saving}
+        onSave={onSave}
       />
     );
   }

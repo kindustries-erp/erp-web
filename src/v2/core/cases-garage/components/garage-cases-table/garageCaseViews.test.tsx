@@ -36,15 +36,16 @@ describe("chế độ xem của bảng phiếu dịch vụ", () => {
     },
   );
 
-  it("tổng quan: cột như V1, thêm cột Cảnh báo, doanh thu đứng trước tiến độ thu", () => {
+  it("tổng quan: tách biển số xe, thêm số hóa đơn trước thuế GTGT, đưa Cảnh báo xuống cuối", () => {
     expect(visible(GarageCaseViewKey.OVERVIEW)).toEqual([
       "caseDate",
       "completedAt",
       "caseCode",
+      "licensePlate",
       "customer",
       "statusName",
-      "dataWarnings",
       "classification",
+      "invoiceNumbers",
       "hasInvoice",
       "revenue",
       "cost",
@@ -52,6 +53,7 @@ describe("chế độ xem của bảng phiếu dịch vụ", () => {
       "margin",
       "totalAmountWithTax",
       "costProgress",
+      "dataWarnings",
     ]);
   });
 

@@ -30,6 +30,39 @@ export interface GarageCaseHeaderPayload {
   deliveredAt?: string | null;
   requestDescription?: string | null;
   diagnosis?: string | null;
+  /**
+   * Đầu phiếu báo giá, chỉ phiếu NATIVE (phiếu KGara gửi là 400). Field không gửi giữ nguyên,
+   * `null` là xóa; `null` cả nhóm là xóa hết.
+   */
+  quote?: GarageCaseQuotePayload | null;
+}
+
+/**
+ * Phần báo giá người dùng nhập, khớp `case-quote-input.dto.ts` của erp-api. Số tự tính (trước thuế,
+ * sau chiết khấu, tổng, VAT, sau chế tài, khách trả) do server tính và trả trong `quoteDetail`.
+ */
+export interface GarageCaseQuotePayload {
+  customerAddress?: string | null;
+  taxCode?: string | null;
+  driverName?: string | null;
+  engineNumber?: string | null;
+  odometerKm?: number | null;
+  previousOdometerKm?: number | null;
+  isInsuranceVehicle?: boolean | null;
+  /** Bảo hiểm trả (sau thuế); chỉ xe bảo hiểm, không vượt tổng phải thu. */
+  insurerReceivableAmount?: number | null;
+  deductibleAmount?: number | null;
+  penaltyAmount?: number | null;
+  /** Tỷ lệ chiết khấu cả phiếu (%); có tỷ lệ thì server tính lại số tiền. */
+  discountRate?: number | null;
+  discountAmount?: number | null;
+  insurerCommissionAmount?: number | null;
+  assessorName?: string | null;
+  brokerCommissionAmount?: number | null;
+  brokerName?: string | null;
+  generalCommissionAmount?: number | null;
+  externalPartsCost?: number | null;
+  outsourceLaborCost?: number | null;
 }
 
 /**
@@ -68,13 +101,15 @@ export interface GarageCaseCreatePayload extends GarageCaseHeaderPayload {
 
 /**
  * Những gì cần gửi khi lưu phiếu ở drawer, tính từ bản nháp so với phiếu gốc.
- * Bỏ trống `header`/`config` là không đổi.
+ * Bỏ trống `header`/`quote`/`config` là không đổi. `quote` gửi sau dòng vì server kiểm chiết khấu và
+ * BH trả theo tổng các dòng.
  */
 export interface GarageCaseEntrySavePlan {
   header?: GarageCaseHeaderPayload;
   removedLineIds: string[];
   changedLines: GarageCaseLineChange[];
   addedLines: GarageCaseLinePayload[];
+  quote?: GarageCaseQuotePayload;
   config?: GarageCaseConfigPayload;
 }
 
@@ -82,5 +117,6 @@ export interface GarageCaseEntrySavePlan {
 export enum GarageCaseEntrySaveStep {
   HEADER = "header",
   LINES = "lines",
+  QUOTE = "quote",
   CONFIG = "config",
 }

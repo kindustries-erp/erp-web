@@ -21,6 +21,8 @@ import { computeEdgeGeometry } from "./traceability.edge-path";
 import {
   CARD_WIDTH,
   HORIZONTAL,
+  MINIMAL_HORIZONTAL_GAP,
+  MINIMAL_VERTICAL_GAP,
   placeStage,
   VERTICAL,
 } from "./traceability.layout.placement";
@@ -54,6 +56,7 @@ export interface TraceabilityLayoutInput {
   onToggleExpand?: (nodeId: string) => void;
   onToggleGroup?: (groupId: string) => void;
   actions: TraceabilityCanvasActions;
+  minimalist?: boolean;
 }
 
 export interface TraceabilityLayout {
@@ -73,6 +76,7 @@ export function computeBaseTraceabilityLayout({
   onToggleExpand,
   onToggleGroup,
   actions,
+  minimalist = false,
 }: Omit<TraceabilityLayoutInput, "selectedNodeId">): TraceabilityLayout {
   const allGroups = buildBranchGroups(graph);
   const {
@@ -113,6 +117,7 @@ export function computeBaseTraceabilityLayout({
       doc,
       Boolean(expandedNodeIds?.has(doc.id)),
       direction,
+      minimalist,
     );
     nodeDims.set(doc.id, dims);
     nodeHeights.set(doc.id, dims.height);
@@ -135,6 +140,7 @@ export function computeBaseTraceabilityLayout({
     nodeHeights,
     nodeWidths,
     detachedGroups,
+    minimalist,
   );
 
   const handleRoles = resolveNodeHandleRoles(
@@ -157,9 +163,12 @@ export function computeBaseTraceabilityLayout({
     const stageY =
       direction === TraceabilityLayoutDirection.VERTICAL ? verticalY : frame.y;
     if (direction === TraceabilityLayoutDirection.HORIZONTAL) {
-      horizontalX += frame.width + HORIZONTAL.columnGap;
+      horizontalX +=
+        frame.width +
+        (minimalist ? MINIMAL_HORIZONTAL_GAP : HORIZONTAL.columnGap);
     } else {
-      verticalY += frame.height + VERTICAL.rowGap;
+      verticalY +=
+        frame.height + (minimalist ? MINIMAL_VERTICAL_GAP : VERTICAL.rowGap);
     }
 
     docs.forEach((doc) => {
@@ -188,6 +197,7 @@ export function computeBaseTraceabilityLayout({
           branchGroupId: branchInfo?.groupId,
           branchLinksCount: branchInfo?.count,
           isBranchCollapsed: branchInfo?.collapsed,
+          minimalist,
           onToggleExpand,
           onExpandGroup: onToggleGroup,
         },
@@ -209,6 +219,7 @@ export function computeBaseTraceabilityLayout({
     onToggleExpand,
     onToggleGroup,
     actions,
+    minimalist,
   });
 
   const groupNodes = buildBranchGroupFlowNodes(
@@ -480,6 +491,7 @@ export function computeBaseTraceabilityLayout({
       edgeTypeKey: item.edgeTypeKey,
       laneOffset: edgeLaneMap.get(idx) ?? 0,
       avoidLabelRects: edgeAvoidMap.get(idx) ?? [],
+      minimalist,
     },
   }));
 

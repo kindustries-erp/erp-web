@@ -1,0 +1,37 @@
+import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
+import type {
+  CashflowInvoiceSuggestion,
+  CashflowLinkResult,
+} from "./dtos/cashflowManagement.dto";
+
+export const CASHFLOW_LINKS_BASE = "/api/v2/cashflow-links-flow-finance";
+const SUGGESTION_LIMIT = 10;
+
+const url = (voucherId: string, tail: string) =>
+  `${CASHFLOW_LINKS_BASE}/vouchers/${voucherId}/${tail}`;
+
+/** Link hóa đơn chỉ để tra cứu: không cấn trừ công nợ, không sinh bút toán. */
+export const cashflowInvoiceLinksApi = {
+  suggestions: async (voucherId: string) => {
+    const { data } = await v2HttpClient.get<{
+      items: CashflowInvoiceSuggestion[];
+    }>(url(voucherId, "invoice-suggestions"), {
+      params: { limit: SUGGESTION_LIMIT },
+    });
+    return data.items ?? [];
+  },
+  link: async (
+    voucherId: string,
+    invoiceIds: string[],
+    linkSource: "MANUAL" | "SUGGESTION",
+  ) =>
+    (
+      await v2HttpClient.post<CashflowLinkResult>(
+        url(voucherId, "invoice-links"),
+        { invoiceIds, linkSource },
+      )
+    ).data,
+  unlink: async (voucherId: string, invoiceId: string) => {
+    await v2HttpClient.delete(url(voucherId, `invoice-links/${invoiceId}`));
+  },
+};

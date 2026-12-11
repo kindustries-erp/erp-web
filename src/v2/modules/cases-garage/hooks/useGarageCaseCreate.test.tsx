@@ -11,7 +11,9 @@ let prefill: { data?: object; isLoading: boolean; error: unknown } = {
   error: null,
 };
 
-vi.mock("../api/casesApi", () => ({ casesApi: { create: vi.fn() } }));
+vi.mock("../api/casesApi", () => ({
+  casesApi: { create: vi.fn(), updateConfig: vi.fn() },
+}));
 vi.mock("@/v2/modules/vehicle-receptions-garage", () => ({
   useReceptionCaseDraftQuery: () => prefill,
   useCreateCaseFromReceptionMutation: () => ({
@@ -37,6 +39,7 @@ const setup = (fromReception: string | null) => {
 describe("useGarageCaseCreate", () => {
   beforeEach(() => {
     vi.mocked(casesApi.create).mockReset();
+    vi.mocked(casesApi.updateConfig).mockReset();
     createFromReception.mockReset();
     prefill = { isLoading: false, error: null };
   });
@@ -49,7 +52,7 @@ describe("useGarageCaseCreate", () => {
     await act(async () => result.current.save());
     expect(casesApi.create).not.toHaveBeenCalled();
     expect(result.current.form?.errors?.header).toEqual(
-      expect.arrayContaining(["licensePlate", "customerPhone"]),
+      expect.arrayContaining(["licensePlate", "customerPhone", "customerName"]),
     );
   });
 
@@ -65,6 +68,7 @@ describe("useGarageCaseCreate", () => {
         ...form().draft.header,
         licensePlate: "51A-123.45",
         customerPhone: "912345678",
+        customerName: "Anh An",
       }),
     );
     act(() =>
@@ -77,6 +81,9 @@ describe("useGarageCaseCreate", () => {
         },
       ]),
     );
+    act(() =>
+      form().onQuoteChange({ ...form().draft.quote, discountRate: 10 }),
+    );
     // Dòng trống thêm sau không gửi lên.
     act(() => form().onAddLine());
     expect(result.current.dirty).toBe(true);
@@ -86,6 +93,7 @@ describe("useGarageCaseCreate", () => {
     expect(payload).toMatchObject({
       licensePlate: "51A-123.45",
       customerPhone: "84912345678",
+      quote: { discountRate: 10 },
       services: [
         expect.objectContaining({
           lineNumber: 1,
@@ -95,6 +103,50 @@ describe("useGarageCaseCreate", () => {
       ],
     });
     expect(createFromReception).not.toHaveBeenCalled();
+    // Không chọn phân loại thì không gọi cấu hình.
+    expect(casesApi.updateConfig).not.toHaveBeenCalled();
+  });
+
+  const fillRequired = (result: {
+    current: ReturnType<typeof useGarageCaseCreate>;
+  }) =>
+    act(() =>
+      result.current.form!.onHeaderChange({
+        ...result.current.form!.draft.header,
+        licensePlate: "51A-123.45",
+        customerPhone: "912345678",
+        customerName: "Anh An",
+      }),
+    );
+
+  it("chọn Phân loại ERP: tạo xong lưu cấu hình theo id phiếu vừa tạo", async () => {
+    vi.mocked(casesApi.create).mockResolvedValue({
+      message: "ok",
+      data: { id: "c1", caseCode: "RO-1" },
+    } as never);
+    vi.mocked(casesApi.updateConfig).mockResolvedValue({} as never);
+    const { result, onCreated } = setup(null);
+    fillRequired(result);
+    act(() => result.current.setCategoryId("cat-retail"));
+    expect(result.current.categoryId).toBe("cat-retail");
+    await act(async () => result.current.save());
+    await waitFor(() => expect(onCreated).toHaveBeenCalledWith("c1"));
+    expect(casesApi.updateConfig).toHaveBeenCalledWith("c1", {
+      categoryId: "cat-retail",
+    });
+  });
+
+  it("lưu phân loại lỗi: vẫn mở phiếu đã tạo", async () => {
+    vi.mocked(casesApi.create).mockResolvedValue({
+      message: "ok",
+      data: { id: "c2", caseCode: "RO-2" },
+    } as never);
+    vi.mocked(casesApi.updateConfig).mockRejectedValue(new Error("400"));
+    const { result, onCreated } = setup(null);
+    fillRequired(result);
+    act(() => result.current.setCategoryId("cat-retail"));
+    await act(async () => result.current.save());
+    await waitFor(() => expect(onCreated).toHaveBeenCalledWith("c2"));
   });
 
   it("từ phiếu tiếp nhận: điền sẵn, Lưu gọi create-case của phiếu đó", async () => {

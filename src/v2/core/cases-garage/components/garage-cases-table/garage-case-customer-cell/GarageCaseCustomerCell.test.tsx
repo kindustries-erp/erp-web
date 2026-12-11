@@ -4,12 +4,17 @@ import { caseItem } from "../mocks/garageCaseColumns.fixture";
 import { GarageCaseCustomerCell } from "./GarageCaseCustomerCell";
 
 describe("GarageCaseCustomerCell", () => {
-  it.each(["MAIN", "OJ"])("luôn hiện tài khoản KGara (%s)", (accountKey) => {
-    render(<GarageCaseCustomerCell item={caseItem({ accountKey })} />);
-    expect(screen.getByTestId("garage-case-account-badge")).toHaveTextContent(
-      accountKey,
+  it("ẩn badge MAIN, vẫn hiện tài khoản khác như OJ", () => {
+    const { rerender } = render(
+      <GarageCaseCustomerCell item={caseItem({ accountKey: "MAIN" })} />,
     );
+    expect(screen.queryByTestId("garage-case-account-badge")).toBeNull();
     expect(screen.getByText("KH001")).toBeInTheDocument();
+
+    rerender(<GarageCaseCustomerCell item={caseItem({ accountKey: "OJ" })} />);
+    expect(screen.getByTestId("garage-case-account-badge")).toHaveTextContent(
+      "OJ",
+    );
   });
 
   it("hiện tên trên phiếu khi khác; không có gì thì gạch ngang", () => {

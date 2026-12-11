@@ -19,6 +19,8 @@ export interface V2TableTextProps {
   /** Dữ liệu liên kết: hiện icon ngăn kéo để mở bản ghi liên quan */
   onDrawerClick?: (event: React.MouseEvent) => void;
   className?: string;
+  /** Class màu/kiểu áp dụng trực tiếp lên chữ hiển thị (kể cả khi `onTextClick` render link). */
+  textClassName?: string;
 }
 
 const ICON_BUTTON =
@@ -32,6 +34,7 @@ export const V2TableText = React.memo(function V2TableText({
   onDetailClick,
   onDrawerClick,
   className,
+  textClassName,
 }: V2TableTextProps) {
   const { t } = useV2Translation();
 
@@ -66,7 +69,10 @@ export const V2TableText = React.memo(function V2TableText({
           <V2Button
             variant="link"
             size="xs"
-            className="h-auto min-w-0 flex-1 justify-start truncate p-0 text-left"
+            className={cn(
+              "h-auto min-w-0 flex-1 justify-start truncate p-0 text-left",
+              textClassName,
+            )}
             onClick={(event) => {
               event.stopPropagation();
               onTextClick(event);
@@ -75,7 +81,9 @@ export const V2TableText = React.memo(function V2TableText({
             {text}
           </V2Button>
         ) : (
-          <span className="min-w-0 flex-1 truncate">{text}</span>
+          <span className={cn("min-w-0 flex-1 truncate", textClassName)}>
+            {text}
+          </span>
         )}
       </V2Tooltip>
       {onDetailClick &&

@@ -35,7 +35,7 @@ export interface V2AutocompleteInputProps {
   error?: boolean | string;
   /** Cỡ ô (mặc định `lg`); ô trong bảng dòng dùng `xs`. */
   sizeVariant?: V2InputSize;
-  /** Class cho khung gợi ý (ví dụ rộng hơn ô khi ô nằm trong cột hẹp). */
+  /** Class cho khung gợi ý (render qua portal, mặc định rộng bằng ô; ví dụ `w-[26rem]` khi ô nằm trong cột hẹp). */
   panelClassName?: string;
   /** Rời ô (sau khi danh sách gợi ý đã đóng). */
   onBlur?: () => void;

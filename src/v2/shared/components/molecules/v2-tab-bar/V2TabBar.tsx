@@ -25,6 +25,7 @@ export const V2TabBar: React.FC<V2TabBarProps> = ({
   metricMode,
   equalWidth,
   indicator,
+  tooltipSide,
   ...props
 }) => {
   const activeKey =
@@ -126,6 +127,7 @@ export const V2TabBar: React.FC<V2TabBarProps> = ({
       extra={extra}
       className={className}
       ariaLabel={ariaLabel}
+      tooltipSide={tooltipSide}
     />
   );
 };

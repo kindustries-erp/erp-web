@@ -1,5 +1,6 @@
 export * from "./v2-modal";
 export * from "./v2-confirm-modal";
+export * from "./v2-live-camera";
 export * from "./v2-branch-badge";
 export * from "./v2-breadcrumb";
 export * from "./v2-language-switcher";
@@ -94,3 +95,4 @@ export * from "./v2-context-menu";
 export * from "./v2-forbidden-state";
 export * from "./v2-top-nav-mega-menu";
 export * from "./v2-top-nav-mobile-drawer";
+export * from "./v2-mini-view-card";

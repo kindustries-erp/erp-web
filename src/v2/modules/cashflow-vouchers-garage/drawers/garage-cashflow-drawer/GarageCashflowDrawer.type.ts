@@ -29,6 +29,7 @@ export interface GarageCashflowDrawerPreset {
 export interface GarageCashflowDrawerState {
   mode: GarageCashflowDrawerMode;
   recordId?: string;
+  initialTab?: GarageCashflowDrawerTab;
   voucherType?: "RECEIPT" | "PAYMENT";
   expected?: boolean;
   preset?: GarageCashflowDrawerPreset;

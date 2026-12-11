@@ -59,6 +59,7 @@ describe("v2Navigation", () => {
       "garage-stock-vouchers",
       "garage-stock-balances",
       "garage-procurement",
+      "garage-items",
     ]);
     expect(inventory?.items.some((item) => item.id.startsWith("garage-"))).toBe(
       false,

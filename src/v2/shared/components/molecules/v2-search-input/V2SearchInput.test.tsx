@@ -72,4 +72,32 @@ describe("V2SearchInput", () => {
     fireEvent.focus(box());
     expect(screen.getByRole("tooltip")).toHaveTextContent(fullPlaceholder);
   });
+
+  it("shows shortcut badge when empty and swaps to clear button when typed", () => {
+    const ref = { current: null } as React.RefObject<HTMLInputElement>;
+    const { rerender } = render(
+      <V2SearchInput
+        value=""
+        onChange={vi.fn()}
+        inputRef={ref}
+        shortcutKeys={["Ctrl", "F"]}
+      />,
+    );
+    expect(ref.current).toBe(box());
+    expect(screen.getByText("Ctrl")).toBeInTheDocument();
+    expect(screen.getByText("F")).toBeInTheDocument();
+
+    rerender(
+      <V2SearchInput
+        value="abc"
+        onChange={vi.fn()}
+        inputRef={ref}
+        shortcutKeys={["Ctrl", "F"]}
+      />,
+    );
+    expect(screen.queryByText("Ctrl")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Xóa tìm kiếm" }),
+    ).toBeInTheDocument();
+  });
 });

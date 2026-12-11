@@ -105,7 +105,19 @@ const GarageCashflowDrawerInner: React.FC<GarageCashflowDrawerProps> = (
         open={!!props.state}
         onClose={props.onClose}
         confirmOnClose={ctl.dirty}
+        confirmOnCancelEdit={mode === Mode.EDIT && !!record && ctl.dirty}
         title={title}
+        miniView={
+          record?.id
+            ? {
+                docType: "cashflow_voucher",
+                recordId: record.id,
+                title: record.voucherCode,
+                subtitle: record.partnerName ?? undefined,
+                statusLabel: record.status,
+              }
+            : undefined
+        }
         size={V2DrawerSize.MD}
         mode={viewing ? V2DrawerMode.VIEW : V2DrawerMode.EDIT}
         layout={V2DrawerLayout.ONE_COLUMN}
@@ -118,6 +130,11 @@ const GarageCashflowDrawerInner: React.FC<GarageCashflowDrawerProps> = (
         onToggleEdit={
           canEdit
             ? () => props.onModeChange({ mode: Mode.EDIT, recordId: record.id })
+            : undefined
+        }
+        onCancelEdit={
+          mode === Mode.EDIT && record
+            ? () => props.onModeChange({ mode: Mode.VIEW, recordId: record.id })
             : undefined
         }
         actions={actions}

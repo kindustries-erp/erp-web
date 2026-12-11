@@ -13,6 +13,7 @@ import {
   type GarageCaseEntryErrors,
   type GarageCaseEntryLineDraft,
   type GarageCaseHeaderDraft,
+  type GarageCaseQuoteDraft,
 } from "@/v2/core/cases-garage";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
@@ -21,11 +22,13 @@ import {
   CaseEntrySaveError,
   useCaseEntryMutations,
 } from "../api/queries/useCaseEntryMutations";
+import { GARAGE_CASE_ENTRY_FAILED_KEYS } from "./garageCaseEntrySave.config";
 import { useGarageCaseConfigEdit } from "./useGarageCaseConfigEdit";
 
 interface Session {
   caseId: string;
   header: GarageCaseHeaderDraft;
+  quote: GarageCaseQuoteDraft;
   /** Null: bảng theo dòng đang lưu (sau khi lưu dòng lỗi giữa chừng). */
   lines: GarageCaseEntryLineDraft[] | null;
   errors: GarageCaseEntryErrors | null;
@@ -35,21 +38,6 @@ type EntryEditInput = Parameters<typeof useGarageCaseConfigEdit>[0];
 
 const toast = (title: string, variant: "success" | "destructive") =>
   useV2ToastStore.getState().showToast({ title, variant });
-
-const FAILED_KEYS: Record<GarageCaseEntrySaveStep, [string, string]> = {
-  [GarageCaseEntrySaveStep.HEADER]: [
-    "v2.garageCasesPage.toast.entryFailedHeader",
-    "Không lưu được thông tin đầu phiếu",
-  ],
-  [GarageCaseEntrySaveStep.LINES]: [
-    "v2.garageCasesPage.toast.entryFailedLines",
-    "Không lưu hết được dòng hạng mục; đã tải lại bảng theo dữ liệu đã lưu",
-  ],
-  [GarageCaseEntrySaveStep.CONFIG]: [
-    "v2.garageCasesPage.toast.entryFailedConfig",
-    "Đã lưu phiếu nhưng không lưu được cấu hình ERP",
-  ],
-};
 
 const linesOf = (record: GarageCaseDetail) =>
   activeGarageCaseLines(record.services).map(createGarageCaseLineDraft);
@@ -74,13 +62,17 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
   const active = config.editing && record ? stored : null;
   if (stored && (!config.editing || stored.caseId !== caseId)) setStored(null);
   if (config.editing && record && stored?.caseId !== caseId) {
-    const { header, lines } = createGarageCaseEntryDraft(record);
-    setStored({ caseId, header, lines, errors: null });
+    const { header, quote, lines } = createGarageCaseEntryDraft(record);
+    setStored({ caseId, header, quote, lines, errors: null });
   }
 
   const draft: GarageCaseEntryDraft | null =
     active && record
-      ? { header: active.header, lines: active.lines ?? linesOf(record) }
+      ? {
+          header: active.header,
+          quote: active.quote,
+          lines: active.lines ?? linesOf(record),
+        }
       : null;
   const plan =
     draft && record
@@ -118,7 +110,7 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
           : GarageCaseEntrySaveStep.HEADER;
       // Dòng có thể đã lưu một phần: bảng theo dữ liệu mới để không thêm trùng.
       if (step === GarageCaseEntrySaveStep.LINES) update({ lines: null });
-      const [key, fallback] = FAILED_KEYS[step];
+      const [key, fallback] = GARAGE_CASE_ENTRY_FAILED_KEYS[step];
       const cause = error instanceof CaseEntrySaveError ? error.cause : error;
       toast(extractV2ApiError(cause, t(key, fallback)), "destructive");
     }
@@ -156,6 +148,7 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
           draft,
           errors: active?.errors ?? null,
           onHeaderChange: (header: GarageCaseHeaderDraft) => update({ header }),
+          onQuoteChange: (quote: GarageCaseQuoteDraft) => update({ quote }),
           onLinesChange: (lines: GarageCaseEntryLineDraft[]) =>
             update({ lines }),
           onAddLine: (productTypeCode?: string) => {

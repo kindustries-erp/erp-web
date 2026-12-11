@@ -40,6 +40,6 @@ export default meta;
 type Story = StoryObj<typeof ReceptionPhotosTab>;
 
 export const Draft: Story = {};
-export const ReceivedGrid: Story = {
-  args: { status: ReceptionStatus.RECEIVED, layout: "grid" },
+export const Received: Story = {
+  args: { status: ReceptionStatus.RECEIVED },
 };

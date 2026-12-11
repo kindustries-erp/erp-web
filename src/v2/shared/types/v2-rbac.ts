@@ -22,6 +22,7 @@ export enum V2ErpResource {
   GARAGE_GOODS_RECEIPTS = "garage_goods_receipts",
   GARAGE_STOCK_VOUCHERS = "garage_stock_vouchers",
   GARAGE_STOCK_LEDGER = "garage_stock_ledger",
+  GARAGE_ITEMS = "garage_items",
   GARAGE_PROCUREMENT_ORDERS = "garage_procurement_orders",
   GARAGE_PROCUREMENT_REQUESTS = "garage_procurement_requests",
   /** Phiếu tiếp nhận và bàn giao xe */

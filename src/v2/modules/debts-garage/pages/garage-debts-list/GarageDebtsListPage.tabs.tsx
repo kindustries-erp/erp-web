@@ -66,6 +66,7 @@ export function buildGarageDebtsTabs(
           },
         },
         enableRowSelection: true,
+        selectOnRowClick: true,
         selectedKeys: state.selection.keysOf(direction),
         onSelectionChange: (keys: string[]) =>
           state.selection.setKeysOf(direction, keys),

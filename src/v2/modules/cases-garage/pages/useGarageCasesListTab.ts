@@ -11,6 +11,7 @@ import type { V2ModuleListTab } from "@/v2/shared/components/templates/v2-module
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { casesApi } from "../api/casesApi";
@@ -27,7 +28,13 @@ import {
   GARAGE_CASES_TAB_KEY,
   useGarageCaseStatusGroup,
 } from "../hooks/useGarageCaseStatusGroup";
-import { buildGarageCasesToolbarCreate } from "./garageCasesTab.actions";
+import { useGarageCaseRowPrint } from "../hooks/useGarageCaseRowPrint";
+import {
+  buildGarageCasesBulkActions,
+  buildGarageCasesToolbarCreate,
+  MAX_COMPARE_CASES,
+  MIN_COMPARE_CASES,
+} from "./garageCasesTab.actions";
 
 export const GARAGE_CASES_TABLE_ID = "v2-garage-cases-table";
 const OPTIONS_PAGE_SIZE = 20;
@@ -46,6 +53,12 @@ export interface GarageCasesListTab {
   tab: V2ModuleListTab<GarageCaseListItem>;
   /** Tham số bảng đang gửi lên API; bảng chưa mở lần nào thì rỗng. */
   getTableParams: () => CaseListParams;
+  /** Bộ điều khiển in A4 từ context menu của dòng. */
+  rowPrinter: ReturnType<typeof useGarageCaseRowPrint>["printer"];
+  /** Danh sách ID phiếu đang mở trong drawer so sánh 3 cột (null khi đóng). */
+  compareIds: string[] | null;
+  openCompare: (ids: string[]) => void;
+  closeCompare: () => void;
 }
 
 /** Cấu hình tab Phiếu dịch vụ: cột, chế độ xem, dữ liệu và thao tác trên dòng. */
@@ -68,8 +81,19 @@ export function useGarageCasesListTab({
   const categories = useCaseConfigOptionsQuery().data?.categories;
   const views = useGarageCaseTableViews(GARAGE_CASES_TABLE_ID);
   const { statusGroup, setStatusGroup } = useGarageCaseStatusGroup();
+  const [selectedKeys, setSelectedKeys] = React.useState<string[]>([]);
+  const [compareIds, setCompareIds] = React.useState<string[] | null>(null);
+  const openCompare = React.useCallback(
+    (ids: string[]) => setCompareIds(ids.slice(0, MAX_COMPARE_CASES)),
+    [],
+  );
+  const closeCompare = React.useCallback(() => setCompareIds(null), []);
+  React.useEffect(() => {
+    setSelectedKeys([]);
+  }, [statusGroup]);
   const tableParams = React.useRef<CaseListParams>({});
   const getTableParams = React.useCallback(() => tableParams.current, []);
+  const { printer: rowPrinter, printRow } = useGarageCaseRowPrint();
 
   const { save, isSaving } = useCaseConfigMutation({
     onSuccess: () =>
@@ -127,11 +151,51 @@ export function useGarageCasesListTab({
         t,
         canUpdate,
         onOpenDetail: (item) => open(item.id),
+        onOpenMiniView: (item) =>
+          useV2MiniViewStore.getState().openMiniView({
+            docType: "garage_case",
+            recordId: item.id,
+            title: item.caseCode,
+            subtitle: [item.licensePlate, item.customerName]
+              .filter(Boolean)
+              .join(" · "),
+            statusLabel: item.statusName ?? item.status,
+          }),
+        onOpenMiniCanvas: (item) =>
+          useV2MiniViewStore.getState().openMiniView({
+            docType: "traceability_canvas",
+            recordId: item.id,
+            title: `${t("v2.traceability.drawerTitle", "Chứng từ liên kết")}: ${item.caseCode}`,
+            subtitle: [item.licensePlate, item.customerName]
+              .filter(Boolean)
+              .join(" · "),
+            width: 520,
+            height: 380,
+            extraProps: { sourceType: "garage_case" },
+          }),
         onOpenEdit: (item) => open(item.id, { edit: true }),
         onOpenFinancials: (item) =>
           open(item.id, { tab: GarageCaseDrawerTab.FINANCIALS }),
+        onPrint: (item, kind) => {
+          void printRow(item, kind);
+        },
+        bulkCompare:
+          selectedKeys.length >= MIN_COMPARE_CASES
+            ? {
+                count: Math.min(selectedKeys.length, MAX_COMPARE_CASES),
+                disabled: selectedKeys.length > MAX_COMPARE_CASES,
+                disabledReason:
+                  selectedKeys.length > MAX_COMPARE_CASES
+                    ? t(
+                        "v2.garageCases.compare.exceedMax",
+                        "Chỉ so sánh được tối đa 3 phiếu cùng lúc",
+                      )
+                    : undefined,
+                onCompare: () => openCompare(selectedKeys),
+              }
+            : undefined,
       }),
-    [t, canUpdate, open],
+    [t, canUpdate, open, printRow, selectedKeys, openCompare],
   );
 
   const tab: V2ModuleListTab<GarageCaseListItem> = {
@@ -158,17 +222,34 @@ export function useGarageCasesListTab({
       preferencesStorage: views.preferencesStorage,
       viewPresetStorage: views.viewPresetStorage,
       emptyLabel: t("v2.garageCasesPage.empty", "Không có phiếu dịch vụ nào"),
+      enableRowSelection: true,
+      selectOnRowClick: true,
+      selectedKeys,
+      onSelectionChange: setSelectedKeys,
+      selectionSummary: { primaryKey: "totalAmountWithTax" },
       toolbar: {
-        search: {},
+        search: {
+          placeholder: t(
+            "v2.garageCasesPage.search.placeholder",
+            "Tìm số chứng từ, biển số, số khung, khách hàng, SĐT, số tiền…",
+          ),
+        },
         filterPanel: {},
         enableFullscreen: true,
+        tableSettings: true,
         viewModes: views.viewModes,
         filterGroup: {
-          title: t("v2.garageCases.statusGroup.title", "Trạng thái phiếu"),
+          title: t("v2.table.filterGroupTitle", "Bộ lọc"),
           items: garageCaseStatusGroupItems(t),
           activeKey: statusGroup,
           onChange: setStatusGroup,
         },
+        bulkActions: buildGarageCasesBulkActions({
+          t,
+          selectedCount: selectedKeys.length,
+          onCompare: () =>
+            setCompareIds(selectedKeys.slice(0, MAX_COMPARE_CASES)),
+        }),
         create: buildGarageCasesToolbarCreate({
           t,
           canCreate,
@@ -189,5 +270,12 @@ export function useGarageCasesListTab({
     },
   };
 
-  return { tab, getTableParams };
+  return {
+    tab,
+    getTableParams,
+    rowPrinter,
+    compareIds,
+    openCompare,
+    closeCompare,
+  };
 }

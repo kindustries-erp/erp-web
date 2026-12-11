@@ -12,12 +12,22 @@ export interface DrawerHeaderProps {
   // Actions
   onClose: () => void;
   onToggleEdit?: () => void;
+  onCancelEdit?: () => void;
   isEditing?: boolean;
 
   // Fullscreen
   enableFullscreen?: boolean;
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
+
+  // Pin, Minimize & Mini View
+  enablePin?: boolean;
+  isPinned?: boolean;
+  onTogglePin?: () => void;
+  enableMinimize?: boolean;
+  onMinimize?: () => void;
+  enableMiniView?: boolean;
+  onSwitchToMiniView?: () => void;
 
   // Right panel collapse
   collapsibleRightPanel?: boolean;

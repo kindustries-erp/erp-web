@@ -70,6 +70,29 @@ describe("saveCaseEntry", () => {
     expect(calls).toEqual(["addLine"]);
   });
 
+  it("báo giá gửi sau dòng, trước cấu hình; lỗi thì báo bước báo giá", async () => {
+    const plan = {
+      ...FULL_PLAN,
+      header: undefined,
+      quote: { discountRate: 10 },
+    };
+    await saveCaseEntry("c1", plan);
+    expect(calls).toEqual([
+      "removeLine",
+      "replaceLine",
+      "addLine",
+      "update",
+      "updateConfig",
+    ]);
+    expect(api.update).toHaveBeenCalledWith("c1", {
+      quote: { discountRate: 10 },
+    });
+
+    api.update.mockRejectedValueOnce(new Error("400"));
+    const error = await saveCaseEntry("c1", plan).catch((e) => e);
+    expect(error.step).toBe(GarageCaseEntrySaveStep.QUOTE);
+  });
+
   it("lỗi ở nhóm dòng thì dừng, báo đúng bước, không gửi cấu hình", async () => {
     const cause = new Error("400");
     api.replaceLine.mockRejectedValueOnce(cause);

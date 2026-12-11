@@ -7,6 +7,7 @@ import {
   type GarageCaseColumnContext,
 } from "./GarageCaseColumns.type";
 import { GarageCaseAmountText } from "./garage-case-amount-text";
+import { GarageCaseIssuedInvoiceCell } from "./garage-case-issued-invoice-cell";
 import { GarageCaseMarginBadge } from "./garage-case-margin-badge";
 import { GarageCaseVatCell } from "./garage-case-vat-cell";
 
@@ -43,6 +44,20 @@ export function buildGarageCaseProfitColumns(
 
   return [
     {
+      key: Key.INVOICE_NUMBERS,
+      ...headerFilter(label(Key.INVOICE_NUMBERS, "Số hóa đơn"), {
+        showBlankOption: true,
+      }),
+      size: 140,
+      mobileSlot: "hidden",
+      cell: (row) => (
+        <GarageCaseIssuedInvoiceCell
+          item={row}
+          onOpenFinancials={() => ctx.onOpenFinancials(row)}
+        />
+      ),
+    },
+    {
       key: Key.VAT,
       ...headerFilter.select(label(Key.VAT, "Thuế GTGT"), [
         { value: "YES", label: t("v2.garageCases.invoice.hasVat", "Có VAT") },
@@ -54,12 +69,7 @@ export function buildGarageCaseProfitColumns(
       size: 140,
       align: TableColumnAlign.RIGHT,
       mobileSlot: "hidden",
-      cell: (row) => (
-        <GarageCaseVatCell
-          item={row}
-          onOpenFinancials={() => ctx.onOpenFinancials(row)}
-        />
-      ),
+      cell: (row) => <GarageCaseVatCell item={row} />,
     },
     amountColumn(Key.REVENUE, "Doanh thu"),
     amountColumn(Key.COST, "Chi phí"),

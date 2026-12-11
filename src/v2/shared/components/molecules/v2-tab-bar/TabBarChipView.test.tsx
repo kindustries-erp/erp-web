@@ -44,4 +44,19 @@ describe("V2TabBar variant STATUS_CHIP", () => {
     expect(onTabSelect).toHaveBeenCalledWith("NEGATIVE");
     expect(screen.getByText("Làm mới")).toBeInTheDocument();
   });
+
+  it("enforces min-h-11 (44px) wrapper and horizontal scroll on mobile tablist", () => {
+    const { container } = render(
+      <V2TabBar
+        variant={V2TabBarVariant.STATUS_CHIP}
+        tabs={tabs}
+        activeTabKey="ALL"
+        onTabSelect={vi.fn()}
+      />,
+    );
+    expect(container.firstElementChild?.className).toContain("min-h-11");
+    const tablist = screen.getByRole("tablist");
+    expect(tablist.className).toContain("h-11");
+    expect(tablist.className).toContain("overflow-x-auto");
+  });
 });

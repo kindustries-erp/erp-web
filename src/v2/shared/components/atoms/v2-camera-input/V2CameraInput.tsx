@@ -27,7 +27,7 @@ export const V2CameraInput = React.forwardRef<
       type="file"
       hidden
       accept={accept}
-      capture={capture}
+      capture={capture || undefined}
       multiple={multiple}
       {...props}
       onChange={(e) => {

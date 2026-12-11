@@ -8,6 +8,10 @@ import {
   type GarageSourceDocumentViewerProps,
 } from "@/v2/core/cases-garage";
 import { V2TraceabilityDrawer } from "@/v2/shared/components/organisms/v2-document-traceability";
+import {
+  GarageCasePrintFrame,
+  useGarageCasePrint,
+} from "../components/garage-case-print";
 import { GarageCaseLinkedDocsPanel } from "../components/garage-case-linked-docs-panel";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -23,6 +27,7 @@ import { useGarageCaseDocumentSelection } from "../hooks/useGarageCaseDocumentSe
 import { useGarageCaseDrawerHistory } from "../hooks/useGarageCaseDrawerHistory";
 import { useGarageCaseDrawerView } from "../hooks/useGarageCaseDrawerView";
 import { useGarageCaseSelection } from "../hooks/useGarageCaseSelection";
+import { useGarageCaseStatusChange } from "../hooks/useGarageCaseStatusChange";
 import type { GarageCaseDrawerTab } from "../hooks/useGarageCaseOpenParam";
 import { buildGarageCaseDrawerPanels } from "./GarageCaseDetailDrawer.panels";
 import { GarageCaseDiscardConfirm } from "./GarageCaseDiscardConfirm";
@@ -33,9 +38,13 @@ export interface GarageCaseDetailDrawerProps {
   openTab: GarageCaseDrawerTab;
   /** `openMode=edit` trên URL: mở form sửa khi tải xong. */
   openEdit?: boolean;
+  /** Mở sẵn drawer sơ đồ chứng từ liên kết (vd: mở từ Mini Canvas). */
+  defaultLinkedDocsOpen?: boolean;
   onClose: () => void;
   /** Đầu công ty của báo giá, ghép từ tầng app. */
   QuoteLetterhead?: React.ComponentType;
+  /** Đầu công ty của bản in A4 (Báo giá sửa chữa, Lợi nhuận dự kiến), ghép từ tầng app. */
+  PrintHeader?: React.ComponentType;
   /** Hộp chọn hóa đơn để gắn vào phiếu, ghép từ tầng app. */
   InvoicePicker?: React.ComponentType<GarageInvoicePickerProps>;
   SourceDocumentViewer?: React.ComponentType<GarageSourceDocumentViewerProps>;
@@ -46,8 +55,10 @@ export function GarageCaseDetailDrawer({
   caseId,
   openTab,
   openEdit,
+  defaultLinkedDocsOpen = false,
   onClose,
   QuoteLetterhead,
+  PrintHeader,
   InvoicePicker,
   SourceDocumentViewer,
 }: GarageCaseDetailDrawerProps) {
@@ -68,6 +79,7 @@ export function GarageCaseDetailDrawer({
     },
   });
   const sync = useGarageCaseKgaraSync(caseId, detail.data);
+  const statusChange = useGarageCaseStatusChange(detail.data);
   const guard = useGarageCaseGuardedSelection({
     currentId: caseId,
     editing: edit.editing,
@@ -85,7 +97,11 @@ export function GarageCaseDetailDrawer({
     loading: grossProfit.isPending,
     failed: Boolean(grossProfit.error),
   };
-  const [linkedDocsOpen, setLinkedDocsOpen] = React.useState(false);
+  // Đang sửa thì in từ bản nháp (chưa cần lưu).
+  const printer = useGarageCasePrint(detail.data, entry?.draft);
+  const [linkedDocsOpen, setLinkedDocsOpen] = React.useState(
+    defaultLinkedDocsOpen,
+  );
 
   const sidePanel = (financialsOnly: boolean) =>
     detail.data ? (
@@ -113,6 +129,19 @@ export function GarageCaseDetailDrawer({
         open
         onClose={onClose}
         caseRecord={detail.data}
+        miniView={
+          detail.data
+            ? {
+                docType: "garage_case",
+                recordId: detail.data.id,
+                title: detail.data.caseCode,
+                subtitle: [detail.data.licensePlate, detail.data.customerName]
+                  .filter(Boolean)
+                  .join(" · "),
+                statusLabel: detail.data.statusName ?? detail.data.status,
+              }
+            : undefined
+        }
         loading={detail.isPending}
         error={
           detail.error && !detail.data
@@ -134,6 +163,8 @@ export function GarageCaseDetailDrawer({
         badges={badges}
         edit={edit}
         sync={sync}
+        statusChange={statusChange}
+        print={{ onPrint: printer.print }}
         onOpenLinkedDocs={() => setLinkedDocsOpen(true)}
         linkedDocsCount={badges?.documents}
         panels={buildGarageCaseDrawerPanels({
@@ -152,11 +183,27 @@ export function GarageCaseDetailDrawer({
         rightPanel={sidePanel(false)}
         financialsRightPanel={sidePanel(true)}
       />
+      <GarageCasePrintFrame printer={printer} PrintHeader={PrintHeader} />
       <V2TraceabilityDrawer
         open={linkedDocsOpen}
         onClose={() => setLinkedDocsOpen(false)}
         docCode={detail.data?.caseCode}
         count={badges?.documents}
+        miniView={
+          detail.data
+            ? {
+                docType: "traceability_canvas",
+                recordId: detail.data.id,
+                title: `${t("v2.traceability.drawerTitle", "Chứng từ liên kết")}: ${detail.data.caseCode}`,
+                subtitle: [detail.data.licensePlate, detail.data.customerName]
+                  .filter(Boolean)
+                  .join(" · "),
+                width: 520,
+                height: 380,
+                extraProps: { sourceType: "garage_case" },
+              }
+            : undefined
+        }
       >
         <GarageCaseLinkedDocsPanel
           caseId={caseId}

@@ -7,6 +7,7 @@ import { V2TableSelectCheckbox } from "@/v2/shared/components/molecules/v2-table
 import { hasRowActions } from "@/v2/shared/components/molecules/v2-table-row-actions";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
+import { INTERACTIVE_SELECTOR } from "../body/V2StandardTable.body";
 import { V2TableExpandToggleButton } from "../body/V2StandardTable.expanded-row";
 import type { V2MobileSlots } from "./V2StandardTable.mobile-slots";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
@@ -23,6 +24,7 @@ export interface V2StandardTableMobileCardProps<T> {
   onToggleExpand?: () => void;
   renderExpandedRow?: (row: T, index: number) => React.ReactNode;
   enableRowSelection?: boolean;
+  selectOnRowClick?: boolean;
   rowActions?: (row: T) => V2RowActionGroup[];
   getRowClassName?: (row: T, index: number) => string | undefined;
   onToggleSelect: (key: string, checked: boolean) => void;
@@ -40,6 +42,7 @@ export function V2StandardTableMobileCard<T>({
   onToggleExpand,
   renderExpandedRow,
   enableRowSelection,
+  selectOnRowClick,
   rowActions,
   getRowClassName,
   onToggleSelect,
@@ -49,16 +52,27 @@ export function V2StandardTableMobileCard<T>({
   const groups = rowActions?.(row) ?? [];
   const { title, subtitle, badge, badges, meta } = slots;
   const badgeList = badges && badges.length > 0 ? badges : badge ? [badge] : [];
+  const canSelectOnClick = Boolean(enableRowSelection && selectOnRowClick);
+  const handleCardClick = canSelectOnClick
+    ? (event: React.MouseEvent<HTMLLIElement>) => {
+        const target = event.target as HTMLElement;
+        if (target.closest(INTERACTIVE_SELECTOR)) return;
+        if (window.getSelection()?.toString()) return;
+        onToggleSelect(rowKey, !isSelected);
+      }
+    : undefined;
 
   return (
     <li
       key={rowKey}
       data-state={isSelected ? "selected" : undefined}
+      onClick={handleCardClick}
       className={cn(
         "flex flex-col gap-2 rounded-xl border border-border/50 dark:border-white/[0.06] p-3 transition-all duration-200",
         "bg-[var(--drawer-section-bg,var(--surface))] backdrop-blur-[var(--drawer-section-blur,0px)]",
         "shadow-[0_2px_8px_-1px_rgba(0,0,0,0.06),0_1px_4px_-1px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.45),0_0_0_1px_rgba(255,255,255,0.03)_inset]",
         "data-[state=selected]:border-primary/50 data-[state=selected]:bg-primary/5 dark:data-[state=selected]:border-primary/40 dark:data-[state=selected]:bg-primary/10",
+        canSelectOnClick && "cursor-pointer",
         getRowClassName?.(row, index),
       )}
     >
