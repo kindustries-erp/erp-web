@@ -1,6 +1,6 @@
 import type * as React from "react";
 import type { LucideIcon } from "lucide-react";
-import type { V2BaseProps } from "@/v2/shared/types";
+import type { V2BaseProps, V2PopoverSide } from "@/v2/shared/types";
 
 /** Biến thể thanh tab chuẩn V2 */
 export enum V2TabBarVariant {
@@ -149,6 +149,8 @@ export interface V2TabBarProps extends Omit<
   metricMode?: "stacked" | "inline" | "icon";
   /** Chiều rộng các tab card bằng nhau (mặc định true cho STATUS_CHIP) */
   equalWidth?: boolean;
+  /** Hướng hiển thị AppTooltip cho tab ghim trên APP variant (mặc định: "top") */
+  tooltipSide?: V2PopoverSide | `${V2PopoverSide}`;
 }
 
 export interface TabBarPillViewProps {
