@@ -51,5 +51,8 @@ describe("CashflowManagementDrawer", () => {
     expect(screen.getByText("HN — Hà Nội")).toBeInTheDocument();
     expect(screen.getByText("ghi chú cũ")).toBeInTheDocument();
     expect(screen.getByText(/−/)).toHaveTextContent("250.000");
+    // Chế độ xem chỉ render thông tin, không có ô nhập.
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
   });
 });

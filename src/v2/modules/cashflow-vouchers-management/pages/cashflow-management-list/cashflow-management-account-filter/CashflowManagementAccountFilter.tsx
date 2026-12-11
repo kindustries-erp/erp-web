@@ -2,8 +2,8 @@ import * as React from "react";
 import { V2Text } from "@/v2/shared/components";
 import { V2Combobox } from "@/v2/shared/components/molecules/v2-combobox";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { useCashflowAccountOptionsQuery } from "../../api/queries/useCashflowManagementQueries";
-import type { CashflowSourceType } from "../../api/dtos/cashflowManagement.dto";
+import { useCashflowAccountOptionsQuery } from "../../../api/queries/useCashflowManagementQueries";
+import type { CashflowSourceType } from "../../../api/dtos/cashflowManagement.dto";
 
 export interface CashflowManagementAccountFilterProps {
   sourceType: CashflowSourceType;

@@ -1,5 +1,4 @@
-import { V2Text } from "@/v2/shared/components";
-import { formatDateTimeParts } from "@/v2/shared/components/atoms/v2-table-date-cell/v2TableDate";
+import { formatDateTimeParts, V2Text } from "@/v2/shared/components";
 import type { DrawerRowConfig } from "@/v2/shared/components/molecules/v2-drawer-field";
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
 import type { CashflowManagementDetail } from "../../api/dtos/cashflowManagement.dto";

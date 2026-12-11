@@ -7,7 +7,7 @@ import {
 import { cashflowManagementApi } from "../../api/cashflowManagementApi";
 import type { CashflowManagementRow } from "../../api/dtos/cashflowManagement.dto";
 import { useCashflowManagementListQuery } from "../../api/queries/useCashflowManagementQueries";
-import { CashflowManagementAccountFilter } from "./CashflowManagementAccountFilter";
+import { CashflowManagementAccountFilter } from "./cashflow-management-account-filter";
 import type { CashflowManagementTab } from "./cashflowManagementList.config";
 
 export interface CashflowManagementTabsContext {
@@ -15,6 +15,8 @@ export interface CashflowManagementTabsContext {
   tabs: readonly CashflowManagementTab[];
   columns: V2Column<CashflowManagementRow>[];
   accountOf: (tab: CashflowManagementTab) => string | null;
+  /** Đổi giá trị thì bảng của tab được dựng lại. */
+  resetKeyOf: (tab: CashflowManagementTab) => string;
   selectAccount: (tab: CashflowManagementTab, id: string | null) => void;
   openDetail: (id: string) => void;
   onListError: (error: unknown) => void;
@@ -26,6 +28,7 @@ export function buildCashflowManagementTabs({
   tabs,
   columns,
   accountOf,
+  resetKeyOf,
   selectAccount,
   openDetail,
   onListError,
@@ -41,6 +44,7 @@ export function buildCashflowManagementTabs({
       label: t(`v2.cashflowManagement.tabs.${tab.sourceType}`),
       icon: tab.sourceType === "BANK" ? Landmark : Wallet,
       kind: "list",
+      resetKey: resetKeyOf(tab),
       table: {
         tableId: tab.tableId,
         columns,

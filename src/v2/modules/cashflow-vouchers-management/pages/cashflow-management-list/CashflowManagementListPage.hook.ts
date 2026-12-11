@@ -43,17 +43,26 @@ export function useCashflowManagementListPage() {
       }),
     [showToast, t],
   );
-  const selectAccount = (tab: CashflowManagementTab, id: string | null) =>
+  // Đổi tài khoản khi đang ở trang 2 trở đi: dựng lại bảng (resetKey) để về trang 1, bộ lọc cột vẫn đọc từ URL.
+  const [resets, setResets] = React.useState({ bank: 0, cash: 0 });
+  const selectAccount = (tab: CashflowManagementTab, id: string | null) => {
+    const pageParam = `${tab.key}.page`;
+    if (search.get(pageParam)) {
+      setResets((current) => ({ ...current, [tab.key]: current[tab.key] + 1 }));
+    }
     updateV2SearchParams((params) => {
+      params.delete(pageParam);
       if (id) params.set(tab.accountParam, id);
       else params.delete(tab.accountParam);
     });
+  };
 
   const tabs = buildCashflowManagementTabs({
     t,
     tabs: CASHFLOW_MANAGEMENT_TABS.filter((tab) => can(tab.permission)),
     columns,
     accountOf: (tab) => search.get(tab.accountParam),
+    resetKeyOf: (tab) => String(resets[tab.key]),
     selectAccount,
     openDetail,
     onListError,
