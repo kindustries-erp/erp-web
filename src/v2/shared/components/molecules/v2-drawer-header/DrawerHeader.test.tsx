@@ -64,6 +64,27 @@ describe("V2 DrawerHeader Molecule", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("renders Back-to-View button and triggers onCancelEdit when isEditing=true", () => {
+    const handleCancelEdit = vi.fn();
+    render(
+      <DrawerHeader
+        title="Drawer"
+        onClose={vi.fn()}
+        onToggleEdit={vi.fn()}
+        onCancelEdit={handleCancelEdit}
+        isEditing={true}
+      />,
+    );
+
+    const backBtn = screen.getByRole("button", {
+      name: "Quay lại chế độ xem",
+    });
+    expect(backBtn).toBeInTheDocument();
+    expect(screen.getByTestId("v2-drawer-header-divider")).toBeInTheDocument();
+    fireEvent.click(backBtn);
+    expect(handleCancelEdit).toHaveBeenCalledTimes(1);
+  });
+
   it("toggles fullscreen button when enableFullscreen is true", () => {
     const handleFullscreen = vi.fn();
     const { rerender } = render(
@@ -149,5 +170,97 @@ describe("V2 DrawerHeader Molecule", () => {
     expect(
       screen.queryByTestId("v2-drawer-header-divider"),
     ).not.toBeInTheDocument();
+  });
+
+  it("render headerNav cùng hàng header (vùng md+), không có thì không render", () => {
+    const { rerender } = render(
+      <DrawerHeader
+        title="Phiếu"
+        headerNav={<span data-testid="header-nav-item">Mục 1</span>}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId("header-nav-item")).toBeInTheDocument();
+    expect(screen.getByTestId("v2-drawer-header-nav")).toBeInTheDocument();
+
+    rerender(<DrawerHeader title="Phiếu" onClose={vi.fn()} />);
+    expect(
+      screen.queryByTestId("v2-drawer-header-nav"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("giữ chiều cao 44px (min-h-[44px] py-1.5) bất kể có headerNav hay không", () => {
+    const { container, rerender } = render(
+      <DrawerHeader
+        title="Phiếu"
+        headerNav={<span>Mục 1</span>}
+        onClose={vi.fn()}
+      />,
+    );
+    const bar = container.firstElementChild as HTMLElement;
+    expect(bar.className.split(" ")).toContain("min-h-[44px]");
+    expect(bar.className.split(" ")).toContain("py-1.5");
+
+    rerender(<DrawerHeader title="Phiếu" onClose={vi.fn()} />);
+    expect((container.firstElementChild as HTMLElement).className).toContain(
+      "min-h-[44px]",
+    );
+    expect((container.firstElementChild as HTMLElement).className).toContain(
+      "py-1.5",
+    );
+  });
+
+  it("nút Chỉnh sửa cao h-7 như các nút header khác", () => {
+    render(
+      <DrawerHeader title="T" onClose={() => {}} onToggleEdit={() => {}} />,
+    );
+    const button = screen.getByRole("button", {
+      name: "Chuyển sang chế độ chỉnh sửa",
+    });
+    expect(button.className).toContain("h-7");
+    expect(button.className).not.toContain("h-9");
+  });
+
+  it("renders Pin and Minimize buttons and triggers callbacks", () => {
+    const onTogglePin = vi.fn();
+    const onMinimize = vi.fn();
+    const { rerender } = render(
+      <DrawerHeader
+        title="Phiếu"
+        onClose={vi.fn()}
+        enablePin={true}
+        isPinned={false}
+        onTogglePin={onTogglePin}
+        enableMinimize={true}
+        onMinimize={onMinimize}
+      />,
+    );
+
+    const pinBtn = screen.getByRole("button", {
+      name: "Ghim ngăn kéo (vừa xem vừa thao tác trang)",
+    });
+    expect(pinBtn).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(pinBtn);
+    expect(onTogglePin).toHaveBeenCalledTimes(1);
+
+    const minimizeBtn = screen.getByRole("button", {
+      name: "Thu nhỏ vào góc dưới phải",
+    });
+    fireEvent.click(minimizeBtn);
+    expect(onMinimize).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <DrawerHeader
+        title="Phiếu"
+        onClose={vi.fn()}
+        enablePin={true}
+        isPinned={true}
+        onTogglePin={onTogglePin}
+      />,
+    );
+    const unpinBtn = screen.getByRole("button", {
+      name: "Bỏ ghim ngăn kéo",
+    });
+    expect(unpinBtn).toHaveAttribute("aria-pressed", "true");
   });
 });

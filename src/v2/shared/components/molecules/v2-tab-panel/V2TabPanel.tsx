@@ -18,7 +18,7 @@ export const V2TabPanel: React.FC<V2TabPanelProps> = ({
   if (!isActive && (!keepAlive || (lazy && !visited.current))) return null;
 
   return (
-    <V2TabPanelContext.Provider value={{ tabKey }}>
+    <V2TabPanelContext.Provider value={{ tabKey, isActive }}>
       <div
         role="tabpanel"
         id={`v2-tabpanel-${tabKey}`}

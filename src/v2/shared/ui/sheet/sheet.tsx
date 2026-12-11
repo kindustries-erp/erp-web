@@ -47,7 +47,7 @@ export const sheetVariants = cva(
         right:
           "inset-y-0 right-0 h-full border-l border-[color:var(--drawer-border,var(--border))] dark:border-l-white/[0.08] data-[state=closed]:animate-slide-out-to-right data-[state=open]:animate-slide-in-from-right",
         floating:
-          "top-2.5 right-4 bottom-4 md:right-5 md:bottom-4.5 h-[calc(100dvh-26px)] rounded-2xl border border-[color:var(--drawer-border,var(--border))] dark:border-white/[0.08] shadow-[var(--drawer-shadow,var(--panel-shadow,0_12px_30px_rgba(15,23,42,0.16)))] data-[state=closed]:animate-slide-out-to-right data-[state=open]:animate-slide-in-from-right",
+          "top-[var(--v2-drawer-top,10px)] right-[var(--v2-drawer-right,16px)] md:right-[var(--v2-drawer-right,20px)] bottom-[var(--v2-drawer-bottom,16px)] h-[calc(100dvh-var(--v2-drawer-top,10px)-var(--v2-drawer-bottom,16px))] rounded-[var(--v2-drawer-radius,16px)] border border-[color:var(--drawer-border,var(--border))] dark:border-white/[0.08] shadow-[var(--drawer-shadow,var(--panel-shadow,0_12px_30px_rgba(15,23,42,0.16)))] data-[state=closed]:animate-slide-out-to-right data-[state=open]:animate-slide-in-from-right",
         fullscreen:
           "inset-0 w-full h-full rounded-none border-0 shadow-none data-[state=closed]:animate-slide-out-to-right data-[state=open]:animate-slide-in-from-right",
       },
@@ -94,6 +94,7 @@ const SheetContent = React.forwardRef<
       <SheetPrimitive.Content
         ref={ref}
         data-v2-standard-drawer
+        data-v2-drawer-floating={side === "floating" ? "" : undefined}
         className={cn(sheetVariants({ side }), className)}
         {...props}
       >

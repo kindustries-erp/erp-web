@@ -1,0 +1,134 @@
+import * as React from "react";
+import { Eye, Pencil, Trash2 } from "lucide-react";
+import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
+import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
+import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { useV2TablePreferencesStore } from "@/v2/shared/preferences/useV2TablePreferencesStore";
+import { applyV2SystemView } from "@/v2/shared/preferences/v2TablePreferenceStorages";
+import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
+import {
+  buildGarageItemsColumns,
+  garageItemsViewVisibility,
+  useRemoveGarageItemMutation,
+  type GarageItem,
+} from "@/v2/core/items-garage";
+
+const TABLE_ID = "v2-garage-items-table";
+
+const usePerm = (action: V2ErpAction) =>
+  useV2HasPermission({ collection: V2ErpResource.GARAGE_ITEMS, action });
+
+export function useGarageItemsPage() {
+  const { t } = useV2Translation();
+  const canCreate = usePerm(V2ErpAction.CREATE);
+  const canUpdate = usePerm(V2ErpAction.UPDATE);
+  const canDelete = usePerm(V2ErpAction.DELETE);
+  const [drawer, setDrawer] = React.useState<{
+    id: string | null;
+    mode: "view" | "edit";
+  } | null>(null);
+  const [deleteTarget, setDeleteTarget] = React.useState<GarageItem | null>(
+    null,
+  );
+  const [view, setView] = React.useState(
+    () =>
+      useV2TablePreferencesStore.getState().tables[TABLE_ID]?.views
+        ?.activeKey ?? "overview",
+  );
+  const [tableKey, setTableKey] = React.useState(0);
+
+  React.useEffect(() => {
+    if (!useV2TablePreferencesStore.getState().tables[TABLE_ID]?.columns) {
+      applyV2SystemView(
+        TABLE_ID,
+        "overview",
+        garageItemsViewVisibility.overview,
+      );
+    }
+  }, []);
+
+  const onListError = React.useCallback(
+    (error: unknown) => {
+      const fallback = t(
+        "v2.itemsGarage.listLoadError",
+        "Không thể tải danh sách",
+      );
+      useV2ToastStore.getState().showToast({
+        variant: "destructive",
+        title: fallback,
+        description: extractV2ApiError(error, fallback),
+      });
+    },
+    [t],
+  );
+
+  const open = React.useCallback(
+    (id: string | null, mode: "view" | "edit") => setDrawer({ id, mode }),
+    [],
+  );
+  const columns = React.useMemo(
+    () => buildGarageItemsColumns(t, (id) => open(id, "view")),
+    [t, open],
+  );
+  const rowActions = React.useCallback(
+    (row: GarageItem): V2RowActionGroup[] => {
+      const items: V2RowActionGroup["items"] = [
+        {
+          label: t("v2.itemsGarage.actions.view", "Xem chi tiết"),
+          icon: <Eye className="h-3.5 w-3.5" />,
+          onClick: () => open(row.id, "view"),
+        },
+      ];
+      if (canUpdate)
+        items.push({
+          label: t("v2.itemsGarage.actions.edit", "Chỉnh sửa"),
+          icon: <Pencil className="h-3.5 w-3.5" />,
+          onClick: () => open(row.id, "edit"),
+        });
+      if (canDelete)
+        items.push({
+          label: t("v2.itemsGarage.actions.delete", "Xóa"),
+          icon: <Trash2 className="h-3.5 w-3.5" />,
+          variant: "danger",
+          onClick: () => setDeleteTarget(row),
+        });
+      return [{ items }];
+    },
+    [canDelete, canUpdate, open, t],
+  );
+
+  const remove = useRemoveGarageItemMutation(t, () => setDeleteTarget(null));
+
+  const selectView = (key: string) => {
+    setView(key);
+    const visibility =
+      garageItemsViewVisibility[key as keyof typeof garageItemsViewVisibility];
+    if (visibility) {
+      applyV2SystemView(TABLE_ID, key, visibility);
+      setTableKey((value) => value + 1);
+    }
+  };
+
+  return {
+    t,
+    tableId: TABLE_ID,
+    tableKey,
+    columns,
+    rowActions,
+    canCreate,
+    canUpdate,
+    drawer,
+    setDrawer,
+    open,
+    deleteTarget,
+    setDeleteTarget,
+    remove,
+    view,
+    selectView,
+    onListError,
+  };
+}
+
+export type GarageItemsPageState = ReturnType<typeof useGarageItemsPage>;

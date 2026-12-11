@@ -24,6 +24,7 @@ export const ALL_GARAGE_CASES_EXPORT_COLUMNS: GarageCasesExportColumnItem[] = [
   { key: "bienSoXe", group: "general", defaultLabel: "Biển số xe" },
   { key: "khachHangCode", group: "general", defaultLabel: "Mã KH" },
   { key: "khachHangName", group: "general", defaultLabel: "Tên khách hàng" },
+  { key: "tenKhachHang", group: "general", defaultLabel: "Tên trên phiếu" },
   { key: "tenTinhTrangDichVu", group: "general", defaultLabel: "Trạng thái" },
   { key: "classification", group: "general", defaultLabel: "Phân loại" },
   { key: "ngayTiepNhan", group: "general", defaultLabel: "Ngày tiếp nhận" },
@@ -36,6 +37,11 @@ export const ALL_GARAGE_CASES_EXPORT_COLUMNS: GarageCasesExportColumnItem[] = [
 
   { key: "phaiThuBaoHiem", group: "receivable", defaultLabel: "Phải thu BH" },
   { key: "phaiThuKhachHang", group: "receivable", defaultLabel: "Phải thu KH" },
+  {
+    key: "phaiThuChuaPhanBen",
+    group: "receivable",
+    defaultLabel: "HH chung chưa phân bên",
+  },
   { key: "phaiThu", group: "receivable", defaultLabel: "Phải thu" },
   { key: "daThu", group: "receivable", defaultLabel: "Đã thu" },
   { key: "conPhaiThu", group: "receivable", defaultLabel: "Còn lại phải thu" },
@@ -48,6 +54,13 @@ export const ALL_GARAGE_CASES_EXPORT_COLUMNS: GarageCasesExportColumnItem[] = [
     defaultLabel: "Chi phí nhân công",
   },
   { key: "chiPhiPhuTung", group: "payable", defaultLabel: "Chi phí phụ tùng" },
+  { key: "hhMoiGioi", group: "payable", defaultLabel: "HH môi giới" },
+  { key: "hhGiamDinh", group: "payable", defaultLabel: "HH giám định viên" },
+  {
+    key: "hhChung",
+    group: "payable",
+    defaultLabel: "HH chung, chưa vào phải trả",
+  },
   { key: "phaiTra", group: "payable", defaultLabel: "Phải trả" },
   { key: "daTra", group: "payable", defaultLabel: "Đã trả" },
   { key: "conPhaiTra", group: "payable", defaultLabel: "Còn lại phải trả" },
@@ -83,7 +96,7 @@ export const ALL_GARAGE_CASES_EXPORT_COLUMNS: GarageCasesExportColumnItem[] = [
   { key: "dataAsOf", group: "system", defaultLabel: "Dữ liệu lúc" },
 ];
 
-/** Các cột nằm ngoài bộ mặc định 30 cột (chỉ xuất khi người dùng chọn). */
+/** Các cột nằm ngoài bộ mặc định 35 cột (chỉ xuất khi người dùng chọn). */
 const OPTIONAL_GARAGE_CASES_EXPORT_KEYS = new Set([
   "soKhung",
   "hangXe",
@@ -103,9 +116,12 @@ export const DEFAULT_GARAGE_CASES_EXPORT_COLUMNS =
   ).map((column) => column.key);
 
 export const GARAGE_CASES_EXPORT_COLUMNS_STORAGE_KEY =
-  "garage_cases_export_columns_v2";
+  "garage_cases_export_columns_v3";
 
-/** Key v1 đã lưu trước khi Thuế GTGT thành cột mặc định; chỉ đọc để chuyển sang v2. */
+/** Key đã lưu trước khi có cột hoa hồng; chỉ đọc để chuyển sang v3. */
+const PRE_COMMISSION_STORAGE_KEY = "garage_cases_export_columns_v2";
+
+/** Key v1 đã lưu trước khi Thuế GTGT thành cột mặc định; chỉ đọc để chuyển tiếp. */
 const LEGACY_GARAGE_CASES_EXPORT_COLUMNS_STORAGE_KEY =
   "garage_cases_export_columns_v1";
 
@@ -134,16 +150,40 @@ function insertVatColumn(columns: string[]): string[] {
   return next;
 }
 
+/** Cột mới chèn sau cột neo (thiếu cột neo thì thêm cuối); cột đã có thì giữ nguyên. */
+const COMMISSION_COLUMN_ANCHORS: [string, string[]][] = [
+  ["phaiThuKhachHang", ["phaiThuChuaPhanBen"]],
+  ["chiPhiPhuTung", ["hhMoiGioi", "hhGiamDinh", "hhChung"]],
+];
+
+function insertCommissionColumns(columns: string[]): string[] {
+  const next = [...columns];
+  for (const [anchor, keys] of COMMISSION_COLUMN_ANCHORS) {
+    const missing = keys.filter((key) => !next.includes(key));
+    const at = next.indexOf(anchor);
+    next.splice(at < 0 ? next.length : at + 1, 0, ...missing);
+  }
+  return next;
+}
+
+/** Lựa chọn lưu bởi bản cũ, đã chèn Thuế GTGT nếu là v1. */
+function readPreCommissionColumns(): string[] | null {
+  const previous = readStoredColumns(PRE_COMMISSION_STORAGE_KEY);
+  if (previous) return previous;
+  const legacy = readStoredColumns(
+    LEGACY_GARAGE_CASES_EXPORT_COLUMNS_STORAGE_KEY,
+  );
+  return legacy ? insertVatColumn(legacy) : null;
+}
+
 export function loadSavedGarageCasesExportColumns(): string[] {
   const current = readStoredColumns(GARAGE_CASES_EXPORT_COLUMNS_STORAGE_KEY);
   if (current) return current;
 
-  const legacy = readStoredColumns(
-    LEGACY_GARAGE_CASES_EXPORT_COLUMNS_STORAGE_KEY,
-  );
-  if (legacy) {
-    // Chuyển một lần: sau khi lưu v2, người dùng bỏ tick VAT sẽ không bị chèn lại.
-    const migrated = insertVatColumn(legacy);
+  const older = readPreCommissionColumns();
+  if (older) {
+    // Chuyển một lần: sau khi lưu v3, cột người dùng bỏ tick sẽ không bị chèn lại.
+    const migrated = insertCommissionColumns(older);
     saveGarageCasesExportColumns(migrated);
     return migrated;
   }

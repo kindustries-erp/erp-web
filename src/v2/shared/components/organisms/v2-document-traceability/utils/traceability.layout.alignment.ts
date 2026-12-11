@@ -1,8 +1,9 @@
-import type {
-  TraceabilityEdge,
+import {
   TraceabilityLayoutDirection,
-  TraceabilityStageKey,
+  type TraceabilityEdge,
+  type TraceabilityStageKey,
 } from "../types/traceability.type";
+import type { TraceabilityBranchGroup } from "./traceability.groups";
 import type { StageNodeGroup } from "./traceability.layout.barycenter";
 import {
   alignHorizontal,
@@ -28,6 +29,10 @@ export function computeAlignedStagePositions(
   stages: StageNodeGroup[],
   edges: TraceabilityEdge[],
   direction: TraceabilityLayoutDirection,
+  nodeHeights?: Map<string, number>,
+  nodeWidths?: Map<string, number>,
+  visibleGroups?: TraceabilityBranchGroup[],
+  minimalist = false,
 ): AlignedStageResult {
   const nodePositions = new Map<string, { x: number; y: number }>();
   const stageDimensions = new Map<
@@ -52,10 +57,28 @@ export function computeAlignedStagePositions(
     upstreamNeighbors.get(child)!.push(parent);
   }
 
-  if (direction === "horizontal") {
-    alignHorizontal(stages, upstreamNeighbors, nodePositions, stageDimensions);
+  if (direction === TraceabilityLayoutDirection.HORIZONTAL) {
+    alignHorizontal(
+      stages,
+      upstreamNeighbors,
+      nodePositions,
+      stageDimensions,
+      nodeHeights,
+      nodeWidths,
+      visibleGroups,
+      minimalist,
+    );
   } else {
-    alignVertical(stages, upstreamNeighbors, nodePositions, stageDimensions);
+    alignVertical(
+      stages,
+      upstreamNeighbors,
+      nodePositions,
+      stageDimensions,
+      nodeHeights,
+      nodeWidths,
+      visibleGroups,
+      minimalist,
+    );
   }
   return { nodePositions, stageDimensions };
 }

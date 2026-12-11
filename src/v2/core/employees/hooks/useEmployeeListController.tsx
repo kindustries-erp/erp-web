@@ -1,7 +1,9 @@
 import * as React from "react";
+import { V2ErpAction } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 import { useV2TablePreferencesStore } from "@/v2/shared/preferences/useV2TablePreferencesStore";
 import { applyV2SystemView } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -11,6 +13,7 @@ import {
   useToggleEmployeeStatusMutation,
 } from "../api/mutations/useEmployeeMutations";
 import { useEmployeeBranchOptionsQuery } from "../api/queries/useEmployeeBranchOptionsQuery";
+import { useEmployeeCatalogQuery } from "../api/queries/useEmployeeCatalogQuery";
 import { buildEmployeeColumns } from "../components/organisms/employee-table";
 import type { EmployeeRecord } from "../domain/employee";
 import { buildEmployeeRowActions } from "./employeeRowActions";
@@ -30,18 +33,27 @@ export function useEmployeeListController(config: EmployeeModuleConfig) {
 
   const canCreate = useV2HasPermission({
     collection: permissionCollection,
-    action: "create",
+    action: V2ErpAction.CREATE,
   });
   const canUpdate = useV2HasPermission({
     collection: permissionCollection,
-    action: "update",
+    action: V2ErpAction.UPDATE,
   });
   const canDelete = useV2HasPermission({
     collection: permissionCollection,
-    action: "delete",
+    action: V2ErpAction.DELETE,
   });
 
-  const [drawer, setDrawer] = React.useState<EmployeeDrawerTarget | null>(null);
+  const getIdentity = React.useCallback(
+    (target: EmployeeDrawerTarget) =>
+      target.id ? `${tableId}:${target.id}` : null,
+    [tableId],
+  );
+  const {
+    drawer,
+    setDrawer,
+    renderSlots: renderDrawers,
+  } = useV2DockedDrawerSlots<EmployeeDrawerTarget>(getIdentity);
   const [statusTarget, setStatusTarget] = React.useState<EmployeeRecord | null>(
     null,
   );
@@ -62,6 +74,10 @@ export function useEmployeeListController(config: EmployeeModuleConfig) {
   }, [tableId, viewVisibility]);
 
   const branches = useEmployeeBranchOptionsQuery(api, keys);
+  const { departmentOptions, employmentTypeOptions } = useEmployeeCatalogQuery(
+    api,
+    keys,
+  );
   const branchOptions = React.useMemo(
     () =>
       (branches.data ?? []).map((b) => ({
@@ -96,8 +112,10 @@ export function useEmployeeListController(config: EmployeeModuleConfig) {
       buildEmployeeColumns(t, {
         openDetail: (id) => open(id, "view"),
         branchOptions,
+        departmentOptions,
+        employmentTypeOptions,
       }),
-    [t, open, branchOptions],
+    [t, open, branchOptions, departmentOptions, employmentTypeOptions],
   );
 
   const rowActions = React.useCallback(
@@ -145,6 +163,7 @@ export function useEmployeeListController(config: EmployeeModuleConfig) {
     canUpdate,
     drawer,
     setDrawer,
+    renderDrawers,
     open,
     statusTarget,
     setStatusTarget,

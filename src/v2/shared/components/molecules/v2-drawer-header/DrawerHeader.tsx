@@ -1,30 +1,31 @@
 import React from "react";
-import {
-  Maximize2,
-  Minimize2,
-  ChevronRight,
-  ChevronLeft,
-  X,
-} from "lucide-react";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
-import { V2Button } from "@/v2/shared/components/atoms/v2-button";
-import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
 import { GLASS_BAR_CLASS } from "@/v2/shared/ui/floating-surface";
+import { DrawerHeaderControls } from "./DrawerHeaderControls";
 import type { DrawerHeaderProps } from "./DrawerHeader.type";
 
 export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
   title,
   titleExtra,
+  headerNav,
   subtitle,
   icon,
   headerExtra,
   onClose,
   onToggleEdit,
+  onCancelEdit,
   isEditing = false,
   enableFullscreen = false,
   isFullscreen = false,
   onToggleFullscreen,
+  enablePin = false,
+  isPinned = false,
+  onTogglePin,
+  enableMinimize = false,
+  onMinimize,
+  enableMiniView = false,
+  onSwitchToMiniView,
   collapsibleRightPanel = false,
   isRightPanelCollapsed = false,
   onToggleRightPanel,
@@ -32,23 +33,10 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
   closeAriaLabel,
   isScrolledTop = false,
 }) => {
-  const { t } = useV2Translation();
-
-  const panelAria = isRightPanelCollapsed
-    ? t("v2.drawer.expandRightPanel", "Mở rộng cột thông tin phải")
-    : t("v2.drawer.collapseRightPanel", "Thu gọn cột thông tin phải");
-
-  const fullscreenAria = isFullscreen
-    ? t("v2.drawer.exitFullscreen", "Thu nhỏ màn hình")
-    : t("v2.drawer.fullscreen", "Toàn màn hình");
-
-  const editLabel = t("v2.drawer.edit", "Chỉnh sửa");
-  const editAria = t("v2.drawer.editMode", "Chuyển sang chế độ chỉnh sửa");
-
   return (
     <div
       className={cn(
-        "flex items-center justify-between px-3 sm:px-4 md:px-[18px] py-2.5",
+        "flex items-center justify-between px-3 sm:px-4 md:px-[18px] min-h-[44px] py-1.5",
         "border-b border-border/50 dark:border-white/[0.06] shrink-0 gap-2 transition-shadow duration-200",
         GLASS_BAR_CLASS,
         isScrolledTop
@@ -58,7 +46,12 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
       )}
     >
       {/* Left: Icon, Title, Badge, Subtitle */}
-      <div className="flex items-center gap-2 min-w-0 flex-1">
+      <div
+        className={cn(
+          "flex items-center gap-2 min-w-0",
+          headerNav ? "shrink-0 max-w-[180px]" : "flex-1",
+        )}
+      >
         {icon && (
           <div className="text-muted-fg dark:text-teal-400 shrink-0">
             {icon}
@@ -87,83 +80,36 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
         </div>
       </div>
 
-      {/* Right: Controls & Actions */}
-      <div className="flex items-center gap-1.5 shrink-0">
-        {headerExtra}
-
-        {/* Toggle Edit Button */}
-        {onToggleEdit && !isEditing && (
-          <V2Button
-            type="button"
-            variant="drawer-edit"
-            onClick={onToggleEdit}
-            aria-label={editAria}
-            title={editAria}
-            className="hidden sm:inline-flex"
-          >
-            {editLabel}
-          </V2Button>
-        )}
-
-        {/* Divider bar */}
-        {onToggleEdit && !isEditing && (
-          <div
-            data-testid="v2-drawer-header-divider"
-            className="h-4 w-px bg-border/70 dark:bg-white/[0.08] mx-1 hidden sm:block shrink-0"
-            aria-hidden="true"
-          />
-        )}
-
-        {/* Toggle Right Panel (Desktop only) */}
-        {collapsibleRightPanel && onToggleRightPanel && (
-          <V2Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            onClick={onToggleRightPanel}
-            aria-label={panelAria}
-            title={panelAria}
-            className="hidden lg:inline-flex text-muted-fg hover:text-foreground cursor-pointer"
-          >
-            {isRightPanelCollapsed ? (
-              <ChevronLeft className="w-4 h-4" />
-            ) : (
-              <ChevronRight className="w-4 h-4" />
-            )}
-          </V2Button>
-        )}
-
-        {/* Fullscreen Button (Desktop only) */}
-        {enableFullscreen && onToggleFullscreen && (
-          <V2Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            onClick={onToggleFullscreen}
-            aria-label={fullscreenAria}
-            title={fullscreenAria}
-            className="hidden lg:inline-flex text-muted-fg hover:text-foreground cursor-pointer"
-          >
-            {isFullscreen ? (
-              <Minimize2 className="w-4 h-4" />
-            ) : (
-              <Maximize2 className="w-4 h-4" />
-            )}
-          </V2Button>
-        )}
-
-        {/* Close Button */}
-        <V2Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          onClick={onClose}
-          aria-label={closeAriaLabel || t("v2.drawer.closeDrawer", "Đóng")}
-          className="text-muted-fg hover:text-foreground cursor-pointer"
+      {headerNav && (
+        <div
+          data-testid="v2-drawer-header-nav"
+          className="hidden min-w-0 flex-1 overflow-hidden md:flex md:justify-center"
         >
-          <X className="w-4 h-4" />
-        </V2Button>
-      </div>
+          {headerNav}
+        </div>
+      )}
+
+      <DrawerHeaderControls
+        headerExtra={headerExtra}
+        onClose={onClose}
+        onToggleEdit={onToggleEdit}
+        onCancelEdit={onCancelEdit}
+        isEditing={isEditing}
+        enableFullscreen={enableFullscreen}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={onToggleFullscreen}
+        enablePin={enablePin}
+        isPinned={isPinned}
+        onTogglePin={onTogglePin}
+        enableMinimize={enableMinimize}
+        onMinimize={onMinimize}
+        enableMiniView={enableMiniView}
+        onSwitchToMiniView={onSwitchToMiniView}
+        collapsibleRightPanel={collapsibleRightPanel}
+        isRightPanelCollapsed={isRightPanelCollapsed}
+        onToggleRightPanel={onToggleRightPanel}
+        closeAriaLabel={closeAriaLabel}
+      />
     </div>
   );
 };

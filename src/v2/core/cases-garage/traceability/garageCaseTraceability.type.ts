@@ -32,6 +32,10 @@ export interface GarageCaseSettlement {
   bankTransactionId?: string | null;
   referenceNumber?: string | null;
   reference_number?: string | null;
+  receiptNumber?: string | null;
+  receipt_number?: string | null;
+  voucherCode?: string | null;
+  voucher_code?: string | null;
   bankName?: string | null;
   trans_date?: string | null;
   transDate?: string | null;
@@ -92,3 +96,22 @@ export type GarageAddLinkAction =
 export type GarageUnlinkTarget =
   | { kind: "INVOICE"; id: string }
   | { kind: "SETTLEMENT"; id: string };
+
+/** Hóa đơn người dùng chọn để gắn vào phiếu; `direction` quyết định loại liên kết (IN/OUT). */
+export interface GarageInvoicePickerSelection {
+  id: string;
+  invoiceNo: string | null;
+  direction: "IN" | "OUT";
+}
+
+/**
+ * Khe hộp chọn hóa đơn. Danh sách hóa đơn thuộc module hóa đơn nên tầng app ghép vào;
+ * cases-garage chỉ biết hợp đồng này.
+ */
+export interface GarageInvoicePickerProps {
+  open: boolean;
+  onClose: () => void;
+  /** Hóa đơn đã gắn: hiện nhãn, không cho chọn lại. */
+  existingInvoiceIds: string[];
+  onSelect: (invoice: GarageInvoicePickerSelection) => void;
+}

@@ -59,8 +59,8 @@ export default {
           foreground: "var(--foreground)",
         },
         secondary: {
-          DEFAULT: "var(--muted)",
-          foreground: "var(--foreground)",
+          DEFAULT: "var(--secondary, var(--muted))",
+          foreground: "var(--secondary-fg, var(--foreground))",
         },
         accent: {
           DEFAULT: "var(--surface-hover)",
@@ -117,14 +117,46 @@ export default {
         sans: ["-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
       },
       fontSize: {
-        "2xs": ["10px", { lineHeight: "14px" }],
-        xs: ["11px", { lineHeight: "16px" }],
-        sm: ["12px", { lineHeight: "18px" }],
-        base: ["13px", { lineHeight: "20px" }],
-        md: ["14px", { lineHeight: "20px" }],
-        lg: ["16px", { lineHeight: "24px" }],
-        xl: ["18px", { lineHeight: "26px" }],
-        "2xl": ["20px", { lineHeight: "28px" }],
+        "3xs": [
+          "calc(9px * var(--app-font-scale, 1))",
+          { lineHeight: "calc(12px * var(--app-font-scale, 1))" },
+        ],
+        "2xs": [
+          "calc(10px * var(--app-font-scale, 1))",
+          { lineHeight: "calc(14px * var(--app-font-scale, 1))" },
+        ],
+        caption: [
+          "calc(11px * var(--app-font-scale, 1))",
+          { lineHeight: "calc(15px * var(--app-font-scale, 1))" },
+        ],
+        xs: [
+          "calc(11px * var(--app-font-scale, 1))",
+          { lineHeight: "calc(16px * var(--app-font-scale, 1))" },
+        ],
+        sm: [
+          "calc(12px * var(--app-font-scale, 1))",
+          { lineHeight: "calc(18px * var(--app-font-scale, 1))" },
+        ],
+        base: [
+          "calc(13px * var(--app-font-scale, 1))",
+          { lineHeight: "calc(20px * var(--app-font-scale, 1))" },
+        ],
+        md: [
+          "calc(14px * var(--app-font-scale, 1))",
+          { lineHeight: "calc(20px * var(--app-font-scale, 1))" },
+        ],
+        lg: [
+          "calc(16px * var(--app-font-scale, 1))",
+          { lineHeight: "calc(24px * var(--app-font-scale, 1))" },
+        ],
+        xl: [
+          "calc(18px * var(--app-font-scale, 1))",
+          { lineHeight: "calc(26px * var(--app-font-scale, 1))" },
+        ],
+        "2xl": [
+          "calc(20px * var(--app-font-scale, 1))",
+          { lineHeight: "calc(28px * var(--app-font-scale, 1))" },
+        ],
       },
       keyframes: {
         slideDownAndFade: {
@@ -171,6 +203,19 @@ export default {
           from: { transform: "translateY(0)" },
           to: { transform: "translateY(100%)" },
         },
+        "v2-pop": {
+          "0%": { transform: "scale(0.6)", opacity: "0" },
+          "60%": { transform: "scale(1.15)", opacity: "1" },
+          "100%": { transform: "scale(1)", opacity: "1" },
+        },
+        "v2-ring": {
+          // Màu lấy từ token theme (--destructive), không viết cứng rose.
+          "0%": {
+            boxShadow:
+              "0 0 0 0 color-mix(in srgb, var(--destructive) 55%, transparent)",
+          },
+          "100%": { boxShadow: "0 0 0 7px transparent" },
+        },
       },
       animation: {
         slideDownAndFade: "slideDownAndFade 300ms ease-out forwards",
@@ -190,6 +235,8 @@ export default {
           "slide-in-from-bottom 300ms cubic-bezier(0.16, 1, 0.3, 1) forwards",
         "slide-out-to-bottom":
           "slide-out-to-bottom 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards",
+        "v2-pop": "v2-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both",
+        "v2-ring": "v2-ring 700ms ease-out 2",
       },
     },
   },

@@ -1,12 +1,16 @@
 import type * as React from "react";
 import { V2DrawerMode, V2Size, type V2DrawerModeType } from "@/v2/shared/types";
-import type { V2TabItemData } from "@/v2/shared/components/molecules/v2-tab-bar";
+import type {
+  V2TabBarVariant,
+  V2TabItemData,
+} from "@/v2/shared/components/molecules/v2-tab-bar";
 import type { DrawerAction } from "@/v2/shared/components/molecules/v2-drawer-footer";
 import type { DrawerRelatedTabItem } from "@/v2/shared/components/molecules/v2-drawer-related-deck";
 import type {
   V2DropdownGroup,
   V2DropdownEntry,
 } from "@/v2/shared/components/molecules/v2-dropdown";
+import type { MiniViewDrawerConfig } from "@/v2/shared/stores/useV2MiniViewStore";
 
 export type {
   V2TabItemData,
@@ -65,9 +69,13 @@ export interface V2StandardDrawerProps {
   mode?: V2DrawerMode | `${V2DrawerMode}`;
   onClose: () => void;
   onToggleEdit?: () => void;
+  /** Quay lại chế độ xem khi đang chỉnh sửa bản ghi có sẵn (không truyền khi đang tạo mới). */
+  onCancelEdit?: () => void;
 
   title: string | React.ReactNode;
   titleExtra?: React.ReactNode;
+  /** Thanh mục lục (hoặc nội dung khác) nằm trên header, cùng hàng title. Chỉ hiện trên desktop; mobile không render. */
+  headerNav?: React.ReactNode;
   subtitle?: React.ReactNode;
   icon?: React.ReactNode;
 
@@ -80,6 +88,19 @@ export interface V2StandardDrawerProps {
   enableFullscreen?: boolean;
   isFullscreen?: boolean;
   onFullscreenChange?: (isFullscreen: boolean) => void;
+
+  // Pin, Minimize & Resize controls
+  enableMinimize?: boolean;
+  isMinimized?: boolean;
+  onMinimizeChange?: (minimized: boolean) => void;
+  enablePin?: boolean;
+  isPinned?: boolean;
+  onPinChange?: (pinned: boolean) => void;
+  enableResize?: boolean;
+  widthPx?: number | null;
+  onWidthChange?: (widthPx: number | null) => void;
+  enableMiniView?: boolean;
+  miniView?: MiniViewDrawerConfig;
 
   // Right panel controls
   collapsibleRightPanel?: boolean;
@@ -101,12 +122,14 @@ export interface V2StandardDrawerProps {
   onLeftTabChange?: (subTabKey: string) => void;
   leftTabExtra?: React.ReactNode;
 
-  // 3. Right Sub-Tabs (Optional qua V2TabBar variant="sub")
+  // 3. Right Sub-Tabs (Optional qua V2TabBar variant="underline" mặc định)
   rightTabs?: V2TabItemData[];
   activeRightTabKey?: string;
   defaultRightTabKey?: string;
   onRightTabChange?: (subTabKey: string) => void;
   rightTabExtra?: React.ReactNode;
+  /** Biến thể cho leftTabs và rightTabs (mặc định V2TabBarVariant.UNDERLINE) */
+  subTabVariant?: V2TabBarVariant;
 
   // Content Panels
   leftPanel?: React.ReactNode;
@@ -133,6 +156,8 @@ export interface V2StandardDrawerProps {
   loading?: boolean;
   error?: string | null;
   confirmOnClose?: boolean;
+  /** Bật modal xác nhận của V2StandardDrawer trước khi gọi onCancelEdit (mặc định false). */
+  confirmOnCancelEdit?: boolean;
 
   // Multi-drawer stacking & depth
   id?: string;
@@ -149,4 +174,6 @@ export interface V2StandardDrawerProps {
   floating?: boolean;
   /** Nội dung chiếm hết chiều cao còn lại của drawer (desktop), để section bên trong giãn theo (ví dụ nhật ký tiến trình) */
   fillHeight?: boolean;
+  /** Tắt box-shadow cạnh trên/dưới khi cuộn nội dung (mặc định tự bật khi mở drawer từ Canvas) */
+  disableScrollShadow?: boolean;
 }

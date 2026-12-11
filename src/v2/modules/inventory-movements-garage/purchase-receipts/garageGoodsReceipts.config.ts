@@ -1,3 +1,4 @@
+import { V2ErpResource } from "@/v2/shared/types";
 import {
   createGoodsReceiptKeys,
   goodsReceiptViewVisibility,
@@ -12,7 +13,7 @@ export const garageGoodsReceiptsConfig: GoodsReceiptModuleConfig = {
   // Dùng chung tiền tố với khóa chứng từ và tồn kho: ghi sổ hoặc hủy phiếu nhập làm mới danh sách gộp và số dư
   keys: createGoodsReceiptKeys(["v2-garage-stock"]),
   tableId: "inventory-movements-receipts-garage-table",
-  permissionCollection: "garage_goods_receipts",
+  permissionCollection: V2ErpResource.GARAGE_GOODS_RECEIPTS,
   requiredFields: ["receiptDate", "sourceOrderId"],
   viewVisibility: goodsReceiptViewVisibility,
   // Lập phiếu nhập từ đơn mua garage đã phát hành (?fromOrder=<id>)

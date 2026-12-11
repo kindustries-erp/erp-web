@@ -1,8 +1,17 @@
 import { PageKey, TabInfo, SectionRoot } from "@/shared/types";
 
-export const STATIC_TABS: Partial<Record<PageKey, TabInfo>> = {
-  dashboard: { labelKey: "nav.items.dashboard", closable: false },
+/** Trang đã gỡ khỏi shell (gộp vào trang khác hoặc xóa); tab cũ còn trong localStorage sẽ bị bỏ khi khôi phục. */
+export const RETIRED_PAGE_KEYS: ReadonlySet<string> = new Set([
+  "garage-debts-v2",
+  "garage-workshop-progress",
+]);
+
+/** PageKey đã đổi tên: tab lưu từ phiên cũ được chuyển sang PageKey mới khi khôi phục. */
+export const RENAMED_PAGE_KEYS: Readonly<Record<string, PageKey>> = {
+  "personal-spreadsheets": "spreadsheet-personal",
 };
+
+export const STATIC_TABS: Partial<Record<PageKey, TabInfo>> = {};
 
 export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
   purchasing: { labelKey: "nav.items.purchasing", group: "purchasing" },
@@ -185,6 +194,10 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "nav.items.customFields",
     group: "settings",
   },
+  "vehicle-check-settings": {
+    labelKey: "nav.items.vehicleCheckSettings",
+    group: "settings",
+  },
   "bank-statement": {
     labelKey: "bankStatement.bankTitle",
     group: "accounting",
@@ -200,6 +213,10 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
   },
   loans: {
     labelKey: "nav.items.loans",
+    group: "tools",
+  },
+  "spreadsheet-personal": {
+    labelKey: "nav.items.spreadsheetPersonal",
     group: "tools",
   },
   "garage-dashboard": {
@@ -218,6 +235,10 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "breadcrumb.garageOpex",
     group: "garage",
   },
+  "garage-opex-v2": {
+    labelKey: "breadcrumb.garageOpex",
+    group: "garage",
+  },
   "garage-cashflow": {
     labelKey: "breadcrumb.garageCashflow",
     group: "garage",
@@ -232,6 +253,22 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
   },
   "garage-debts": {
     labelKey: "breadcrumb.garageDebts",
+    group: "garage",
+  },
+  "garage-customer-profiles": {
+    labelKey: "breadcrumb.garageCustomerProfiles",
+    group: "garage",
+  },
+  "garage-customer-care": {
+    labelKey: "breadcrumb.garageCustomerCare",
+    group: "garage",
+  },
+  "cashflow-management-v2": {
+    labelKey: "nav.items.cashflowManagementV2",
+    group: "accounting",
+  },
+  "garage-cashflow-v2": {
+    labelKey: "breadcrumb.garageCashflow",
     group: "garage",
   },
   opex: {
@@ -372,7 +409,15 @@ export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
   ],
   "email-inbox": [["nav.items.system"], ["nav.items.emailInbox"]],
   cashflow: [["breadcrumb.accounting"], ["nav.items.cashflow"]],
+  "cashflow-management-v2": [
+    ["breadcrumb.accounting"],
+    ["nav.items.cashflowManagementV2"],
+  ],
   loans: [["breadcrumb.tools"], ["nav.items.loans"]],
+  "spreadsheet-personal": [
+    ["breadcrumb.tools"],
+    ["nav.items.spreadsheetPersonal"],
+  ],
   "settings-branch": [["breadcrumb.settings"], ["thietlap.tabs.chi-nhanh"]],
   "settings-bank": [["breadcrumb.settings"], ["thietlap.tabs.ngan-hang"]],
   "custom-fields": [
@@ -380,14 +425,29 @@ export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
     ["breadcrumb.catalog"],
     ["nav.items.customFields"],
   ],
+  "vehicle-check-settings": [
+    ["breadcrumb.settings"],
+    ["breadcrumb.catalog"],
+    ["nav.items.vehicleCheckSettings"],
+  ],
   "garage-dashboard": [["breadcrumb.garage"], ["breadcrumb.garageDashboard"]],
   "garage-cases": [["breadcrumb.garage"], ["breadcrumb.garageCases"]],
   "garage-cases-v2": [["breadcrumb.garage"], ["breadcrumb.garageCases"]],
   "garage-opex": [["breadcrumb.garage"], ["breadcrumb.garageOpex"]],
+  "garage-opex-v2": [["breadcrumb.garage"], ["breadcrumb.garageOpex"]],
   "garage-cashflow": [["breadcrumb.garage"], ["breadcrumb.garageCashflow"]],
   "garage-customers": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],
   "garage-partners": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],
   "garage-debts": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],
+  "garage-customer-profiles": [
+    ["breadcrumb.garage"],
+    ["breadcrumb.garageCustomerProfiles"],
+  ],
+  "garage-customer-care": [
+    ["breadcrumb.garage"],
+    ["breadcrumb.garageCustomerCare"],
+  ],
+  "garage-cashflow-v2": [["breadcrumb.garage"], ["breadcrumb.garageCashflow"]],
 };
 
 export const DUPLICATABLE_PAGES = new Set<PageKey>([

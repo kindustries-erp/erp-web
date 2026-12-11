@@ -1,5 +1,10 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { DrawerModal, DrawerSection, type DrawerAction } from "./DrawerModal";
+import {
+  DrawerModal,
+  DrawerSection,
+  type DrawerAction,
+  type DrawerModalProps,
+} from "./DrawerModal";
 import { useT } from "@/core/i18n";
 import { ChevronRight, ChevronLeft, Maximize2, Minimize2 } from "lucide-react";
 import { Button } from "@/shared/components/ui/Button";
@@ -162,6 +167,11 @@ export interface StandardFormDrawerProps {
 
   /** ClassName bổ sung cho card container của Related Deck */
   deckCardClassName?: string;
+
+  /** Cấu hình nút chuyển sang Mini View */
+  drawerId?: string;
+  enableMiniView?: boolean;
+  miniView?: DrawerModalProps["miniView"];
 }
 
 export function StandardFormDrawer({
@@ -179,6 +189,9 @@ export function StandardFormDrawer({
   layout = "2-columns",
   size,
   confirmOnClose,
+  drawerId,
+  enableMiniView,
+  miniView,
   enableFullscreen,
   isFullscreen: controlledFullscreen,
   defaultFullscreen = false,
@@ -352,7 +365,7 @@ export function StandardFormDrawer({
         <button
           type="button"
           onClick={onToggleEdit}
-          className="px-3 py-[5px] rounded-lg text-xs font-medium border transition-colors border-primary text-primary bg-transparent hover:bg-primary hover:text-primary-fg"
+          className="h-7 px-2.5 py-1 rounded-md text-xs font-medium inline-flex items-center border transition-colors border-primary text-primary bg-transparent hover:bg-primary hover:text-primary-fg"
         >
           {t("Chỉnh sửa")}
         </button>
@@ -366,13 +379,33 @@ export function StandardFormDrawer({
               "border-l pl-2 ml-1 border-border/60",
           )}
         >
+          {hasRightPanelToggle && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => setRightPanelCollapsed((s) => !s)}
+              className="text-[color:var(--faint)] hover:text-foreground h-6 w-6 p-0 flex items-center justify-center"
+              title={
+                rightPanelCollapsed
+                  ? t("Mở rộng cột phải")
+                  : t("Thu gọn cột phải")
+              }
+            >
+              {rightPanelCollapsed ? (
+                <ChevronLeft className="w-3.5 h-3.5" />
+              ) : (
+                <ChevronRight className="w-3.5 h-3.5" />
+              )}
+            </Button>
+          )}
           {isFullscreenEnabled && (
             <Button
               type="button"
               variant="ghost"
               size="icon-sm"
               onClick={handleToggleFullscreen}
-              className="text-[color:var(--faint)] hover:text-foreground h-7 w-7 p-0 hidden lg:inline-flex items-center justify-center"
+              className="text-[color:var(--faint)] hover:text-foreground h-6 w-6 p-0 hidden lg:inline-flex items-center justify-center"
               title={
                 isFullscreen
                   ? t("Thu nhỏ (Esc)", "Exit Fullscreen (Esc)")
@@ -383,26 +416,6 @@ export function StandardFormDrawer({
                 <Minimize2 className="w-3.5 h-3.5 text-primary" />
               ) : (
                 <Maximize2 className="w-3.5 h-3.5" />
-              )}
-            </Button>
-          )}
-          {hasRightPanelToggle && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => setRightPanelCollapsed((s) => !s)}
-              className="text-[color:var(--faint)] hover:text-foreground h-7 w-7 p-0 flex items-center justify-center"
-              title={
-                rightPanelCollapsed
-                  ? t("Mở rộng cột phải")
-                  : t("Thu gọn cột phải")
-              }
-            >
-              {rightPanelCollapsed ? (
-                <ChevronLeft className="w-4 h-4" />
-              ) : (
-                <ChevronRight className="w-4 h-4" />
               )}
             </Button>
           )}
@@ -566,6 +579,14 @@ export function StandardFormDrawer({
       zIndex={zIndex}
       noAnimation={noAnimation}
       footerLeft={footerLeft}
+      drawerId={drawerId}
+      enableMiniView={mode === "edit" ? false : enableMiniView}
+      miniView={miniView}
+      onRestoreMaximize={() => {
+        if (isFullscreenEnabled && !isFullscreen) {
+          handleToggleFullscreen();
+        }
+      }}
     >
       {innerContent}
     </DrawerModal>

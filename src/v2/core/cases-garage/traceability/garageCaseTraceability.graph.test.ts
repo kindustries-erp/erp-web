@@ -188,4 +188,35 @@ describe("buildGarageCaseTraceabilityGraph", () => {
     );
     expect(g.summary.totalNetOffAmount).toBe(300);
   });
+
+  it("ưu tiên receiptNumber/voucherCode cho dòng tiền ngoài và giữ trống khi chưa có số phiếu", () => {
+    const g = buildGarageCaseTraceabilityGraph({
+      caseInfo,
+      serverGraph: null,
+      settlements: [
+        {
+          id: "s-numbered",
+          amount: 150,
+          settlement_type: "RECEIPT",
+          receiptNumber: "PT-2612-0001",
+        },
+        {
+          id: "s-empty",
+          amount: 50,
+          settlement_type: "PAYMENT",
+        },
+      ],
+      linkedInvoices: [],
+      t,
+    });
+
+    const numbered = g.nodes.find((n) => n.id === "manual-s-numbered");
+    const empty = g.nodes.find((n) => n.id === "manual-s-empty");
+    expect(numbered?.docNo).toBe("PT-2612-0001");
+    expect(empty?.docNo).toBe("");
+    expect(empty?.metadata).toMatchObject({
+      isOffSystem: true,
+      settlementType: "PAYMENT",
+    });
+  });
 });

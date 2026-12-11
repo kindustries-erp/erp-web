@@ -4,6 +4,10 @@ import {
   extractPhaiThuKhachHang,
   extractPhaiThuBaoHiem,
 } from "../../../utils/garageCasesTable";
+import {
+  getCasePayableAmount,
+  getCaseRemainingPayable,
+} from "../../../utils/garageCasePayable";
 
 export function getGarageCaseRowClassName(item: any) {
   if (
@@ -70,6 +74,7 @@ export function buildCasesSummaryRow({
   let totalPaid = 0;
   let totalBalanceVal = 0;
   let totalRemainingPayable = 0;
+  let totalPayable = 0;
 
   for (const item of visibleCases) {
     const pc = profitMap.get(item.soChungTu);
@@ -95,7 +100,6 @@ export function buildCasesSummaryRow({
         0,
     );
     const bal = Number(item.tienConPhaiThanhToan ?? Math.max(0, rec - paid));
-    const paidCost = Number(item.tienDaChi ?? item.rawData?.TienDaChi ?? 0);
 
     totalRev += rev;
     totalCost += cost;
@@ -105,7 +109,8 @@ export function buildCasesSummaryRow({
     totalPhaiThuBH += ptBh;
     totalPaid += paid;
     totalBalanceVal += bal;
-    totalRemainingPayable += Math.max(0, cost - paidCost);
+    totalPayable += getCasePayableAmount(item, cost);
+    totalRemainingPayable += getCaseRemainingPayable(item, cost);
   }
 
   const totalLabelCol =
@@ -171,6 +176,12 @@ export function buildCasesSummaryRow({
       ? Number(totals.cumulativeRemainingPayable)
       : isP1
         ? totalRemainingPayable
+        : undefined;
+  const cumPayable =
+    totals?.cumulativePayable != null
+      ? Number(totals.cumulativePayable)
+      : isP1
+        ? totalPayable
         : undefined;
   const cumCount = (page - 1) * pageSize + visibleCases.length;
 
@@ -280,9 +291,9 @@ export function buildCasesSummaryRow({
     ),
     costProgress: renderAmount(
       t("cases.columns.costProgress", "Tổng phải trả"),
-      totalCost,
-      cumCost,
-      totals?.grandTotalCost,
+      totalPayable,
+      cumPayable,
+      totals?.grandTotalPayable,
       "font-bold text-slate-700 dark:text-slate-300",
     ),
     tienConPhaiChi: renderAmount(

@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
 import { LayoutDashboard, Boxes } from "lucide-react";
 import { V2RightPanel } from "./V2RightPanel";
+import { V2TabBarPosition } from "./V2RightPanel.type";
 
 describe("V2RightPanel Organism", () => {
   const mockTabs = [
@@ -42,10 +43,10 @@ describe("V2RightPanel Organism", () => {
     // Content in middle
     expect(screen.getByTestId("test-content")).toBeInTheDocument();
 
-    // Status Bar at bottom with breadcrumb and branch
+    // Status Bar at bottom with breadcrumb only (branch badge removed)
     expect(screen.getByTestId("v2-status-bar")).toBeInTheDocument();
     expect(screen.getByText("Bán hàng")).toBeInTheDocument();
-    expect(screen.getByText("Chi nhánh Trung tâm")).toBeInTheDocument();
+    expect(screen.queryByText("Chi nhánh Trung tâm")).not.toBeInTheDocument();
 
     // Quick search trigger in top tab bar extra
     fireEvent.click(
@@ -70,5 +71,120 @@ describe("V2RightPanel Organism", () => {
     expect(screen.getByText("Hệ thống")).toBeInTheDocument();
     expect(screen.getByText("Cấu hình")).toBeInTheDocument();
     expect(screen.getByTestId("admin-content")).toBeInTheDocument();
+  });
+
+  it("renders topbarActions (notification bell) in V2StatusBar to the right of clock even when showTabBar=true", () => {
+    render(
+      <V2RightPanel
+        tabs={mockTabs}
+        activeTabId="dashboard"
+        onTabSelect={vi.fn()}
+        onSearchClick={vi.fn()}
+        topbarActions={<button data-testid="topbar-bell-btn">Bell</button>}
+      >
+        <div>Content</div>
+      </V2RightPanel>,
+    );
+
+    const statusBar = screen.getByTestId("v2-status-bar");
+    const bellActions = screen.getByTestId("status-bar-bell-actions");
+    const clock = screen.getByTestId("status-bar-clock");
+    const bellBtn = screen.getByTestId("topbar-bell-btn");
+    expect(statusBar).toContainElement(bellActions);
+    expect(bellActions).toContainElement(bellBtn);
+    expect(
+      clock.compareDocumentPosition(bellActions) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("hides V2TabBar and moves quick search + bell to V2StatusBar when showTabBar=false on Sidebar theme", () => {
+    const handleSearch = vi.fn();
+    render(
+      <V2RightPanel
+        tabs={mockTabs}
+        activeTabId="dashboard"
+        showTabBar={false}
+        onTabSelect={vi.fn()}
+        onSearchClick={handleSearch}
+        topbarActions={<button data-testid="topbar-bell-btn">Bell</button>}
+      >
+        <div>Content</div>
+      </V2RightPanel>,
+    );
+
+    expect(screen.queryByTestId("v2-tab-bar")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("v2-topbar")).not.toBeInTheDocument();
+    const statusBar = screen.getByTestId("v2-status-bar");
+    expect(statusBar).toBeInTheDocument();
+
+    const fallbackActions = screen.getByTestId("status-bar-fallback-actions");
+    const bellActions = screen.getByTestId("status-bar-bell-actions");
+    const clock = screen.getByTestId("status-bar-clock");
+    expect(statusBar).toContainElement(fallbackActions);
+    expect(statusBar).toContainElement(bellActions);
+    expect(bellActions).toContainElement(screen.getByTestId("topbar-bell-btn"));
+    expect(
+      clock.compareDocumentPosition(bellActions) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Tìm kiếm nhanh hệ thống" }),
+    );
+    expect(handleSearch).toHaveBeenCalledTimes(1);
+  });
+
+  it("syncs data-v2-bottom-tabbar on documentElement when tabBarPosition=BOTTOM and showTabBar=true", () => {
+    const { rerender, unmount } = render(
+      <V2RightPanel
+        tabs={mockTabs}
+        activeTabId="dashboard"
+        tabBarPosition={V2TabBarPosition.BOTTOM}
+        showTabBar={true}
+        onTabSelect={vi.fn()}
+      >
+        <div>Content</div>
+      </V2RightPanel>,
+    );
+    expect(document.documentElement).toHaveAttribute(
+      "data-v2-bottom-tabbar",
+      "true",
+    );
+
+    rerender(
+      <V2RightPanel
+        tabs={mockTabs}
+        activeTabId="dashboard"
+        tabBarPosition={V2TabBarPosition.BOTTOM}
+        showTabBar={false}
+        onTabSelect={vi.fn()}
+      >
+        <div>Content</div>
+      </V2RightPanel>,
+    );
+    expect(document.documentElement).not.toHaveAttribute(
+      "data-v2-bottom-tabbar",
+    );
+
+    rerender(
+      <V2RightPanel
+        tabs={mockTabs}
+        activeTabId="dashboard"
+        tabBarPosition={V2TabBarPosition.BOTTOM}
+        showTabBar={true}
+        onTabSelect={vi.fn()}
+      >
+        <div>Content</div>
+      </V2RightPanel>,
+    );
+    expect(document.documentElement).toHaveAttribute(
+      "data-v2-bottom-tabbar",
+      "true",
+    );
+    unmount();
+    expect(document.documentElement).not.toHaveAttribute(
+      "data-v2-bottom-tabbar",
+    );
   });
 });

@@ -1,17 +1,19 @@
 import * as React from "react";
-import { QrCode } from "lucide-react";
-import { V2Icon, V2Image, V2Text } from "@/v2/shared/components/atoms";
 import { VIETQR_BANKS } from "../../../domain/constants/vietQrBanks";
 import { getBankLogoUrl } from "../../../domain/constants/defaultBankOptions";
-import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import "../../../transferQr.locale";
-import { TransferQrMode } from "../../../transferQr.enum";
+import {
+  TransferQrCardVariant,
+  TransferQrMode,
+} from "../../../transferQr.enum";
 import type {
   TransferQrCompanyInfo,
   TransferQrAccountOption,
 } from "../../../transferQr.types";
+import { VIETQR_V_CENTER_ICON } from "../../../assets/vietQrBrandAssets";
 import { TransferQrPaymentCardHeader } from "./TransferQrPaymentCardHeader";
 import { TransferQrPaymentCardDetails } from "./TransferQrPaymentCardDetails";
+import { TransferQrPaymentCardQrBlock } from "./TransferQrPaymentCardQrBlock";
 
 export interface TransferQrPaymentCardProps {
   qrDataUrl: string;
@@ -24,6 +26,8 @@ export interface TransferQrPaymentCardProps {
   content?: string;
   mode?: TransferQrMode;
   cardRef?: React.Ref<HTMLDivElement>;
+  className?: string;
+  variant?: TransferQrCardVariant;
 }
 
 export function TransferQrPaymentCard({
@@ -34,9 +38,11 @@ export function TransferQrPaymentCard({
   content,
   mode = TransferQrMode.PAY_TO_SUPPLIER,
   cardRef,
+  className,
+  variant = TransferQrCardVariant.FULL,
 }: TransferQrPaymentCardProps) {
-  const { t } = useV2Translation();
   const [imgFailed, setImgFailed] = React.useState(false);
+  const [companyLogoFailed, setCompanyLogoFailed] = React.useState(false);
   const isReceive = mode === TransferQrMode.RECEIVE_FROM_CUSTOMER;
 
   const bankInfo = React.useMemo(() => {
@@ -47,90 +53,97 @@ export function TransferQrPaymentCard({
   }, [target]);
 
   const bankLogoUrl =
-    target?.logoUrl ||
-    bankInfo?.logoUrl ||
-    (bankInfo?.code
-      ? getBankLogoUrl(bankInfo.code)
-      : target?.bankCode
-        ? getBankLogoUrl(target.bankCode)
-        : null);
+    target?.logoUrl !== undefined && target?.logoUrl !== null
+      ? target.logoUrl
+      : bankInfo?.logoUrl ||
+        (bankInfo?.code
+          ? getBankLogoUrl(bankInfo.code)
+          : target?.bankCode
+            ? getBankLogoUrl(target.bankCode)
+            : null);
 
   React.useEffect(() => {
     setImgFailed(false);
   }, [bankLogoUrl]);
 
+  React.useEffect(() => {
+    setCompanyLogoFailed(false);
+  }, [companyInfo?.logo]);
+
+  const centerLogoSrc =
+    isReceive && companyInfo?.logo && !companyLogoFailed
+      ? companyInfo.logo
+      : VIETQR_V_CENTER_ICON;
+
+  const handleCenterLogoError = () => {
+    if (isReceive && companyInfo?.logo) {
+      setCompanyLogoFailed(true);
+    }
+  };
+
   const formattedAmount =
     amount != null && amount > 0
       ? `${new Intl.NumberFormat("vi-VN").format(amount)} ₫`
-      : t("v2.transferQr.card.amountFree");
+      : "";
 
   const displayAccountName = isReceive
     ? companyInfo?.companyName || target?.accountName || "CÔNG TY"
     : target?.accountName || "-";
 
+  const isHorizontal = variant === TransferQrCardVariant.HORIZONTAL;
+  const qrBlock = (
+    <TransferQrPaymentCardQrBlock
+      qrDataUrl={qrDataUrl}
+      centerLogoSrc={centerLogoSrc}
+      onCenterLogoError={handleCenterLogoError}
+      bankLogoUrl={bankLogoUrl}
+      imgFailed={imgFailed}
+      onBankLogoError={() => setImgFailed(true)}
+      bankInfo={bankInfo}
+      targetBankCode={target?.bankCode}
+      compact={isHorizontal}
+    />
+  );
+  const detailsBlock = (
+    <TransferQrPaymentCardDetails
+      isReceive={isReceive}
+      displayAccountName={displayAccountName}
+      accountNumber={target?.accountNumber}
+      formattedAmount={formattedAmount}
+      content={content}
+      stacked={isHorizontal}
+    />
+  );
+
   return (
     <div
       ref={cardRef}
-      className="w-full max-w-[340px] rounded-2xl border border-slate-200 bg-white p-4 shadow-lg text-slate-900 select-none"
+      className={
+        className ??
+        (isHorizontal
+          ? "w-full rounded-2xl border border-border bg-white p-3.5 text-foreground select-none"
+          : "w-full max-w-[340px] rounded-2xl border border-border bg-white p-4 shadow-lg text-foreground select-none")
+      }
     >
-      <TransferQrPaymentCardHeader
-        isReceive={isReceive}
-        companyInfo={companyInfo}
-        displayAccountName={displayAccountName}
-      />
+      {variant === TransferQrCardVariant.FULL && (
+        <TransferQrPaymentCardHeader
+          isReceive={isReceive}
+          companyInfo={companyInfo}
+          displayAccountName={displayAccountName}
+        />
+      )}
 
-      {/* QR Code Canvas */}
-      <div className="my-3 flex flex-col items-center">
-        <div className="relative rounded-xl bg-white p-2.5 shadow-sm border border-slate-200">
-          <V2Image
-            src={qrDataUrl}
-            alt="VietQR"
-            className="h-44 w-44 object-contain"
-          />
+      {isHorizontal ? (
+        <div className="flex items-center gap-4">
+          {qrBlock}
+          <div className="flex-1 min-w-0">{detailsBlock}</div>
         </div>
-        <div className="mt-1.5 flex items-center justify-center gap-1.5">
-          {bankLogoUrl && !imgFailed && (
-            <V2Image
-              src={bankLogoUrl}
-              alt={bankInfo?.shortName || "Bank Logo"}
-              className="h-4 w-auto max-w-[48px] object-contain"
-              crossOrigin="anonymous"
-              onError={() => setImgFailed(true)}
-              loading="lazy"
-            />
-          )}
-          <V2Text
-            variant="caption"
-            weight="semibold"
-            className="text-center text-slate-600 block"
-          >
-            {bankInfo
-              ? `${bankInfo.shortName} (${bankInfo.code})`
-              : target?.bankCode || "NAPAS 247"}
-          </V2Text>
-        </div>
-      </div>
-
-      <TransferQrPaymentCardDetails
-        isReceive={isReceive}
-        displayAccountName={displayAccountName}
-        accountNumber={target?.accountNumber}
-        formattedAmount={formattedAmount}
-        content={content}
-      />
-
-      {/* Footer hint */}
-      <div className="mt-2.5 flex items-center justify-center gap-1 text-[10px] text-slate-500">
-        <V2Icon icon={QrCode} size={12} className="text-emerald-600 shrink-0" />
-        <V2Text
-          variant="caption"
-          className="truncate text-slate-500 text-[10px]"
-        >
-          {isReceive
-            ? t("v2.transferQr.card.scanHintReceive")
-            : t("v2.transferQr.card.scanHintPay")}
-        </V2Text>
-      </div>
+      ) : (
+        <>
+          {qrBlock}
+          {detailsBlock}
+        </>
+      )}
     </div>
   );
 }

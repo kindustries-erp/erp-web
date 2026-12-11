@@ -1,0 +1,96 @@
+import * as React from "react";
+import { useV2SearchParams } from "@/v2/shared/hooks/useV2SearchParams";
+import { updateV2SearchParams } from "@/v2/shared/utils/v2Url";
+
+export enum GarageCaseDrawerTab {
+  DETAIL = "detail",
+  FINANCIALS = "financials",
+}
+
+const OPEN = "open";
+const OPEN_TAB = "openTab";
+const OPEN_MODE = "openMode";
+const EDIT_MODE = "edit";
+/** `open=new`: form tạo phiếu; kèm `fromReception=<id>` khi điền sẵn từ phiếu tiếp nhận. */
+const NEW = "new";
+const FROM_RECEPTION = "fromReception";
+
+export interface GarageCaseOpenOptions {
+  tab?: GarageCaseDrawerTab;
+  /** Mở ở chế độ sửa. */
+  edit?: boolean;
+}
+
+/**
+ * Phiếu đang mở nằm trên URL (`?open=<id>`; thêm `openTab=financials`, `openMode=edit` khi cần).
+ * `?open=new` là form tạo phiếu (`creating`), `fromReception` là phiếu tiếp nhận để điền sẵn.
+ * Mở bằng push để nút Back đóng lại; đóng bằng replace để không thêm lịch sử.
+ */
+export function useGarageCaseOpenParam() {
+  const params = useV2SearchParams();
+  const rawOpen = params.get(OPEN);
+  const creating = rawOpen === NEW;
+  const openId = creating ? null : rawOpen;
+  const fromReception = creating ? params.get(FROM_RECEPTION) : null;
+  const openTab =
+    params.get(OPEN_TAB) === GarageCaseDrawerTab.FINANCIALS
+      ? GarageCaseDrawerTab.FINANCIALS
+      : GarageCaseDrawerTab.DETAIL;
+
+  const openEdit = params.get(OPEN_MODE) === EDIT_MODE;
+
+  const open = React.useCallback(
+    (id: string, { tab, edit }: GarageCaseOpenOptions = {}) =>
+      updateV2SearchParams((search) => {
+        search.set(OPEN, id);
+        search.delete(FROM_RECEPTION);
+        if (tab === GarageCaseDrawerTab.FINANCIALS) search.set(OPEN_TAB, tab);
+        else search.delete(OPEN_TAB);
+        if (edit) search.set(OPEN_MODE, EDIT_MODE);
+        else search.delete(OPEN_MODE);
+      }, "push"),
+    [],
+  );
+
+  /** Mở form tạo phiếu; có `receptionId` thì điền sẵn từ phiếu tiếp nhận và gắn khi lưu. */
+  const openNew = React.useCallback(
+    (receptionId?: string) =>
+      updateV2SearchParams((search) => {
+        search.set(OPEN, NEW);
+        search.delete(OPEN_TAB);
+        search.delete(OPEN_MODE);
+        if (receptionId) search.set(FROM_RECEPTION, receptionId);
+        else search.delete(FROM_RECEPTION);
+      }, "push"),
+    [],
+  );
+
+  const close = React.useCallback(
+    () =>
+      updateV2SearchParams((search) => {
+        search.delete(OPEN);
+        search.delete(FROM_RECEPTION);
+        search.delete(OPEN_TAB);
+        search.delete(OPEN_MODE);
+      }),
+    [],
+  );
+
+  /** `openMode=edit` chỉ dùng một lần: bỏ khỏi URL sau khi đã mở form. */
+  const consumeEdit = React.useCallback(
+    () => updateV2SearchParams((search) => search.delete(OPEN_MODE)),
+    [],
+  );
+
+  return {
+    openId,
+    openTab,
+    openEdit,
+    creating,
+    fromReception,
+    open,
+    openNew,
+    close,
+    consumeEdit,
+  };
+}

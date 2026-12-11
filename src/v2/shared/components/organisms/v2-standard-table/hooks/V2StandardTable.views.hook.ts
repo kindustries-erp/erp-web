@@ -20,7 +20,10 @@ import type { V2ColumnPreferencesApi } from "./V2StandardTable.preferences.hook"
 import type { V2FilterPresetsApi } from "./V2StandardTable.filterpresets.hook";
 import { createV2ViewActions } from "./V2StandardTable.views.actions.hook";
 import { useV2ViewDialogState } from "./V2StandardTable.views.dialog.hook";
-import { useV2ViewPresetSync } from "./V2StandardTable.views.sync.hook";
+import {
+  useV2DeferredFilterChange,
+  useV2ViewPresetSync,
+} from "./V2StandardTable.views.sync.hook";
 
 export type { V2ViewSubmitInput } from "./V2StandardTable.views.actions.hook";
 
@@ -70,6 +73,8 @@ export function useV2ViewPresets({
     pageKey,
   });
 
+  const requestFilter = useV2DeferredFilterChange(filterGroup?.onChange);
+
   const {
     dialog,
     setDialog,
@@ -96,6 +101,7 @@ export function useV2ViewPresets({
       prefs,
       viewModes,
       filterGroup,
+      requestFilter,
     });
 
   /** Bộ lọc tùy chỉnh cùng state (cùng một lần lưu); cập nhật qua updater để không mất view */
@@ -111,6 +117,7 @@ export function useV2ViewPresets({
     setCustomFilters,
     viewModes: viewModes
       ? {
+          title: viewModes.title,
           items,
           activeKey,
           onSelect: selectView,

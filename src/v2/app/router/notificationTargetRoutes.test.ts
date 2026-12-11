@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  CUSTOMER_CARE_ALERT_TARGET,
+  CUSTOMER_CARE_FEEDBACK_TARGET,
   PROCUREMENT_REQUEST_GARAGE_TARGET,
   resolveNotificationHref,
 } from "./notificationTargetRoutes";
@@ -60,5 +62,29 @@ describe("resolveNotificationHref", () => {
         "/v2/x",
       ),
     ).toBeNull();
+  });
+
+  it("đánh giá Zalo: mở tab Đánh giá và đúng đánh giá", () => {
+    expect(
+      resolveNotificationHref(
+        { module: CUSTOMER_CARE_FEEDBACK_TARGET, id: "fb-1", action: null },
+        "/garage-customer-care",
+      ),
+    ).toBe("/garage-customer-care?tab=feedbacks&open=fb-1");
+    expect(
+      resolveNotificationHref(
+        { module: CUSTOMER_CARE_FEEDBACK_TARGET, id: "fb-1", action: null },
+        "/v2/x",
+      ),
+    ).toBe("/v2/garage-customer-care?tab=feedbacks&open=fb-1");
+  });
+
+  it("cảnh báo vận hành Zalo: mở tab Cài đặt", () => {
+    expect(
+      resolveNotificationHref(
+        { module: CUSTOMER_CARE_ALERT_TARGET, id: "TOKEN", action: null },
+        "/garage-cases-v2",
+      ),
+    ).toBe("/garage-customer-care?tab=settings");
   });
 });

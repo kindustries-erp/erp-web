@@ -100,4 +100,17 @@ describe("V2PageLayout", () => {
 
     expect(screen.queryByTestId("v2-tab-combobox")).toBeNull();
   });
+
+  it("merges contentClassName into the content wrapper", () => {
+    const { container } = render(
+      <V2PageLayout title="Nội dung" hideHeader contentClassName="gap-1.5 pb-0">
+        <div>Content</div>
+      </V2PageLayout>,
+    );
+
+    const content = container.querySelector('[data-v2-page-content="true"]');
+    expect(content?.className).toContain("gap-1.5");
+    expect(content?.className).toContain("pb-0");
+    expect(content?.className).not.toContain("pb-4");
+  });
 });

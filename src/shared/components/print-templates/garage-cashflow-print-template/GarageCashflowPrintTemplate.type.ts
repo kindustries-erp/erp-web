@@ -1,4 +1,8 @@
-import type { CompanyProfile } from "@/core/api/companyProfileApi";
+import type { V2CompanyProfile } from "@/v2/modules/company-profile-management";
+import type {
+  TransferQrAccountOption,
+  TransferQrMode,
+} from "@/v2/core/transfer-qr-core";
 
 export type GarageCashflowPrintVariant = "RECEIPT" | "PAYMENT";
 
@@ -29,6 +33,14 @@ export interface GarageCashflowPrintData {
   amount: number;
   amountInWords: string;
   note: string;
+  qrCodeDataUrl?: string | null;
+  qrBankHint?: string | null;
+  qrTarget?: Pick<
+    TransferQrAccountOption,
+    "bin" | "bankCode" | "accountNumber" | "accountName" | "logoUrl"
+  > | null;
+  qrContent?: string;
+  qrMode?: TransferQrMode;
 }
 
 export interface GarageCashflowPrintLabels {
@@ -40,6 +52,6 @@ export interface GarageCashflowPrintLabels {
 }
 
 export interface GarageCashflowPrintTemplateProps {
-  companyProfile?: CompanyProfile | null;
+  companyProfile?: V2CompanyProfile | null;
   data: GarageCashflowPrintData | null;
 }

@@ -23,8 +23,12 @@ export const V2ModalMobile: React.FC<V2ModalProps> = ({
   footer,
   hideCloseButton = false,
   hideOverlay = false,
+  modal = true,
+  disableInteractOutsideClose = false,
+  style,
   closeAriaLabel,
   className,
+  overlayClassName,
   bodyClassName,
   headerClassName,
   footerClassName,
@@ -32,12 +36,19 @@ export const V2ModalMobile: React.FC<V2ModalProps> = ({
   const hasHeader = Boolean(title || description);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} modal={modal} onOpenChange={onOpenChange}>
       <DialogContent
         hideCloseButton={hideCloseButton}
         hideOverlay={hideOverlay}
-        overlayClassName={FLOATING_OVERLAY_CLASS}
+        overlayClassName={cn(FLOATING_OVERLAY_CLASS, overlayClassName)}
         closeAriaLabel={closeAriaLabel}
+        style={style}
+        onInteractOutside={
+          disableInteractOutsideClose ? (e) => e.preventDefault() : undefined
+        }
+        onPointerDownOutside={
+          disableInteractOutsideClose ? (e) => e.preventDefault() : undefined
+        }
         className={cn(
           "fixed inset-x-0 bottom-0 top-auto left-0 translate-x-0 translate-y-0",
           "w-full max-w-none rounded-b-none rounded-t-2xl max-h-[90vh] flex flex-col p-0 overflow-hidden border-b-0",

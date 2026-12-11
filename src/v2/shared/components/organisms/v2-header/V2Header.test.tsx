@@ -63,7 +63,23 @@ describe("V2Header Organism", () => {
     expect(screen.getByTestId("custom-appearance")).toBeInTheDocument();
   });
 
-  it("áp dụng class responsive: giảm height mobile h-11 sm:h-14, hiện item cuối breadcrumb trên mobile, avatar order-1, breadcrumb order-2, notification order-3", () => {
+  it("render nút logo công ty trên mobile khi có onClickLogo và gọi callback khi click", () => {
+    const handleClickLogo = vi.fn();
+    render(
+      <V2Header
+        userMenuNode={<div data-testid="user-menu">Menu</div>}
+        tenantName="GREENWAY"
+        onClickLogo={handleClickLogo}
+      />,
+    );
+
+    const btn = screen.getByTestId("mobile-company-logo-btn");
+    expect(btn).toBeInTheDocument();
+    fireEvent.click(btn);
+    expect(handleClickLogo).toHaveBeenCalledTimes(1);
+  });
+
+  it("áp dụng class responsive: giảm height mobile min-h-[44px] h-12 sm:h-14, hiện item cuối breadcrumb trên mobile, logo order-1, breadcrumb order-2, actions order-3, avatar order-4", () => {
     const { container } = render(
       <V2Header
         breadcrumbs={[
@@ -71,13 +87,21 @@ describe("V2Header Organism", () => {
           { label: "Bán hàng" },
         ]}
         userName="Admin"
+        onClickLogo={vi.fn()}
         notificationNode={<div data-testid="bell">Bell</div>}
       />,
     );
 
     const header = screen.getByTestId("v2-header");
-    expect(header).toHaveClass("h-11");
+    expect(header).toHaveClass("min-h-[44px]");
+    expect(header).toHaveClass("h-12");
     expect(header).toHaveClass("sm:h-14");
+
+    const logoContainer = screen.getByTestId(
+      "mobile-company-logo-btn",
+    ).parentElement;
+    expect(logoContainer).toHaveClass("order-1");
+    expect(logoContainer).toHaveClass("sm:hidden");
 
     const breadcrumbContainer = container.querySelector("nav")?.parentElement;
     expect(breadcrumbContainer).toHaveClass("flex");
@@ -94,12 +118,12 @@ describe("V2Header Organism", () => {
     expect(lastCrumbWrapper).not.toHaveClass("hidden");
     expect(lastCrumbWrapper).toHaveClass("truncate");
 
-    const avatarContainer = screen.getByText("AD").closest(".order-1");
-    expect(avatarContainer).toBeInTheDocument();
-    expect(avatarContainer).toHaveClass("sm:order-3");
-
     const notificationContainer = screen.getByTestId("bell").parentElement;
     expect(notificationContainer).toHaveClass("order-3");
     expect(notificationContainer).toHaveClass("sm:order-2");
+
+    const avatarContainer = screen.getByText("AD").closest(".order-4");
+    expect(avatarContainer).toBeInTheDocument();
+    expect(avatarContainer).toHaveClass("sm:order-3");
   });
 });

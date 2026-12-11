@@ -73,6 +73,7 @@ export function CashTransactionDetailDrawer(
         onClose={props.onClose}
         mode={state.mode}
         onToggleEdit={tx && !editing ? () => state.setMode("edit") : undefined}
+        onCancelEdit={tx && editing ? state.cancelEdit : undefined}
         title={t("v2.bankStatements.cashDetail.title")}
         subtitle={tx?.referenceNumber || undefined}
         layout="2-columns"

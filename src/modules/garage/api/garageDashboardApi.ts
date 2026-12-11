@@ -13,6 +13,14 @@ export interface GarageTrendItem {
   collectionRate: number;
   paidCost: number;
   payableCost: number;
+  /** Tổng phải trả theo phiếu (chi phí ghi nhận, chưa HH chung; chỉ phiếu theo dõi công nợ). API cũ không có. */
+  payableTotal?: number;
+  payableTotalWithInvoice?: number;
+  payableTotalNoInvoice?: number;
+  payableTotalSuaChuaChung?: number;
+  payableTotalKyGuiNoiBo?: number;
+  payableTotalOj?: number;
+  payableTotalOther?: number;
   costPaymentRate: number;
   collectionRateDiff: number;
   costPaymentRateDiff: number;
@@ -295,6 +303,8 @@ export interface GarageCheckpointCaseItem {
   namSanXuat?: number | null;
   khachHangCode: string;
   khachHangName: string;
+  /** Tên khách in trên phiếu KGara (có thể khác tên danh mục). */
+  tenKhachHang?: string | null;
   tinhTrangDichVu?: number;
   tenTinhTrangDichVu: string;
   classification?: string;

@@ -9,7 +9,7 @@ const indicatorOf = (container: HTMLElement) =>
 describe("V2Progress", () => {
   const cases: Array<[V2ProgressTone, string]> = [
     ["primary", "bg-primary"],
-    ["emerald", "bg-up-fg"],
+    ["emerald", "bg-approve-fg"],
     ["amber", "bg-warn-fg"],
     ["rose", "bg-destructive"],
     ["neutral", "bg-muted-foreground"],
@@ -30,5 +30,14 @@ describe("V2Progress", () => {
   it("chưa biết tiến độ (value undefined) thì nhấp nháy", () => {
     const { container } = render(<V2Progress />);
     expect(indicatorOf(container).className).toContain("animate-pulse");
+  });
+
+  it("size hairline: vạch 2px không bo, nền viền", () => {
+    const { container } = render(<V2Progress value={40} size="hairline" />);
+    const root = container.querySelector("[data-size]") as HTMLElement;
+    expect(root.dataset.size).toBe("hairline");
+    expect(root.className).toMatch(/h-\[2px\]/);
+    expect(root.className).toContain("rounded-none");
+    expect(indicatorOf(container).style.transform).toBe("translateX(-60%)");
   });
 });

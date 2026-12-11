@@ -17,6 +17,13 @@
   opacity: 1;
   pointer-events: all;
 }
+.slide-panel-overlay.pinned {
+  pointer-events: none !important;
+  background: transparent !important;
+}
+.slide-panel-overlay.pinned .slide-panel {
+  pointer-events: auto;
+}
 
 /* Orcaq & Midnight theme: subtle dark overlay */
 .theme-orcaq .slide-panel-overlay,
@@ -64,14 +71,45 @@
        even when sidebar hover-expands from collapsed (52px) state */
     max-width: calc(100vw - 208px);
   }
+
+  .theme-modern .slide-panel-overlay {
+    top: var(--v2-drawer-top, 44px);
+    bottom: var(--v2-drawer-bottom, 28px);
+  }
+
+  .theme-modern .slide-panel-overlay:has(.fullscreen-drawer) {
+    top: 0;
+    bottom: 0;
+  }
+
+  .theme-modern .slide-panel:not(.fullscreen-drawer) {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    height: 100% !important;
+    max-width: 100vw;
+    border-radius: 0;
+    border-top: none;
+    border-right: none;
+    border-bottom: none;
+    clip-path: inset(0 0 0 -32px);
+    box-shadow:
+      -10px 0 24px -4px rgba(15, 23, 42, 0.12),
+      -3px 0 8px -2px rgba(15, 23, 42, 0.06);
+  }
+
+  .theme-modern-dark .slide-panel:not(.fullscreen-drawer) {
+    box-shadow:
+      -12px 0 28px -4px rgba(0, 0, 0, 0.55),
+      -4px 0 10px -2px rgba(0, 0, 0, 0.35);
+  }
 }
 .slide-panel-overlay.open .slide-panel {
   transform: none;
 }
 
 /* Keep V2 sheets crisp and readable on V1 routes without changing V1 slide-panel. */
-:root:not(.dark):not(.theme-orcaq):not(.theme-midnight)
-  [data-v2-standard-drawer] {
+:root:not(.dark):not(.theme-midnight) [data-v2-standard-drawer] {
   --drawer-bg: #ffffff;
   --drawer-blur: 0px;
   --drawer-shadow:
@@ -100,7 +138,8 @@
    applyDocumentTheme also sets `.dark` for the OS/browser preference, even
    while the selected app theme remains classic or orcaq. Keep that preference
    local to this drawer so its V2 content receives a complete dark palette with Teal accent. */
-.dark:not(.theme-midnight) [data-v2-standard-drawer] {
+.dark:not(.theme-midnight):not(.theme-shell-dark):not(.theme-modern-dark)
+  [data-v2-standard-drawer] {
   color-scheme: dark;
   --background: #121417;
   --surface: #1d2129;
@@ -270,7 +309,7 @@
 .partner-drawer-panel [data-radix-popper-content-wrapper] button,
 .partner-drawer-panel [role="combobox"],
 .partner-drawer-panel button {
-  font-size: 12px;
+  font-size: calc(12px * var(--app-font-scale, 1));
 }
 .partner-drawer-panel input,
 .partner-drawer-panel textarea {
@@ -311,7 +350,7 @@
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 6px;
-  font-size: 11px;
+  font-size: calc(11px * var(--app-font-scale, 1));
   font-weight: 700;
   color: var(--foreground);
 }
@@ -322,7 +361,7 @@
   color: var(--muted-fg);
   border-radius: 8px;
   padding: 4px 8px;
-  font-size: 11px;
+  font-size: calc(11px * var(--app-font-scale, 1));
   font-weight: 600;
 }
 .partner-subitem-head button:hover,

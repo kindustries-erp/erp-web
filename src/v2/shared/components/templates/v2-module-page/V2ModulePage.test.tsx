@@ -4,6 +4,7 @@ import * as viewportHook from "@/v2/shared/hooks/useViewport";
 import type { V2TableToolbarConfig } from "@/v2/shared/components/organisms/v2-standard-table";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import { V2PageHeaderVariant } from "@/v2/shared/components/molecules/v2-page-header";
+import { useV2ToolbarPortal } from "@/v2/shared/components/molecules/v2-tab-panel/useV2ToolbarPortal";
 import { V2ModulePage } from "./V2ModulePage";
 import {
   V2ModulePageTabVariant,
@@ -78,6 +79,17 @@ const renderPage = (
   );
 
 describe("V2ModulePage", () => {
+  it("nội dung overlays không được đẩy thanh công cụ lên header của trang", () => {
+    const slots: (HTMLElement | null)[] = [];
+    const Probe = () => {
+      slots.push(useV2ToolbarPortal());
+      return null;
+    };
+    renderPage({ overlays: <Probe /> });
+    expect(slots.length).toBeGreaterThan(0);
+    expect(slots.every((slot) => slot === null)).toBe(true);
+  });
+
   beforeEach(() => {
     window.history.replaceState(null, "", "/v2/orders");
     useData.mockClear();

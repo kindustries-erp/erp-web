@@ -21,7 +21,7 @@ export interface TabBarChipViewProps {
  * Dải thẻ KPI bấm được (V2TabBarVariant.STATUS_CHIP).
  * Các thẻ nằm trong một khung chung có viền; khung chỉ rộng bằng nội dung (ít tab thì gọn,
  * không kéo full width). Khi số tab vượt chiều rộng thì cuộn ngang có snap; extra xuống hàng khi hẹp.
- * Mặc định mật độ `compact` cao ~48px tinh gọn; hỗ trợ `comfortable` cho thẻ KPI lớn.
+ * Mặc định mật độ `compact` cao 44px tinh gọn; hỗ trợ `comfortable` cho thẻ KPI lớn.
  * Width các card mặc định bằng nhau 100% (`equalWidth = true`).
  * Tổng = số của tab đầu tiên ("Tất cả").
  */
@@ -43,7 +43,7 @@ export const TabBarChipView: React.FC<TabBarChipViewProps> = ({
   return (
     <div
       className={cn(
-        "flex w-full min-w-0 flex-wrap items-center justify-between gap-3 select-none",
+        "flex w-full min-w-0 min-h-11 flex-wrap items-center justify-between gap-3 select-none",
         className,
       )}
     >
@@ -54,7 +54,7 @@ export const TabBarChipView: React.FC<TabBarChipViewProps> = ({
         }
         className={cn(
           "inline-flex max-w-full min-w-0 snap-x snap-proximity items-stretch overflow-x-auto scrollbar-none touch-pan-x [-webkit-overflow-scrolling:touch] divide-x divide-border border border-border bg-surface shadow-xs",
-          density === "compact" ? "rounded-lg" : "rounded-xl",
+          density === "compact" ? "h-11 rounded-lg" : "rounded-xl",
         )}
       >
         {tabs.map((tab: V2TabItemData) => {

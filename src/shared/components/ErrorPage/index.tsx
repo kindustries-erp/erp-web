@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useDict } from "@/core/i18n";
 import { useAppStore } from "@/core/config/appStore";
+import { getFirstPermittedPage } from "@/core/config/appStore/getFirstPermittedPage";
 import { BtnPrimary } from "@/shared/components/BtnPrimary";
 
 interface ErrorPageProps {
@@ -24,7 +25,7 @@ export function ErrorPage({ code, children }: ErrorPageProps) {
         {dict.errorPages[code].description}
       </p>
       {children}
-      <BtnPrimary onClick={() => navigate("purchasing")}>
+      <BtnPrimary onClick={() => navigate(getFirstPermittedPage())}>
         {dict.errorPages[code].backHome}
       </BtnPrimary>
     </div>

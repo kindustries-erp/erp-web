@@ -1,0 +1,134 @@
+import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
+import type { V2FetchOptionsResult } from "@/v2/shared/types/v2-table";
+import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
+import type {
+  GarageCaseConfigOptions,
+  GarageCaseConfigPayload,
+  GarageCaseCreatePayload,
+  GarageCaseCustomerCasesResponse,
+  GarageCaseDetail,
+  GarageCaseHeaderPayload,
+  GarageCaseLinePayload,
+  GarageCaseListResponse,
+  GarageCaseRecordMutationResult,
+} from "@/v2/core/cases-garage";
+import type {
+  CaseColumnOptionsParams,
+  CaseListParams,
+} from "../domain/caseQuery.type";
+
+import { branchHeaders, compactParams } from "./garageRequest";
+
+const BASE = "/api/v2/cases-garage";
+
+type WriteMethod = "patch" | "post" | "put" | "delete";
+
+/** Ghi phiếu hoặc dòng; mọi lệnh ghi trả về phiếu sau khi lưu. */
+const send = async (
+  method: WriteMethod,
+  url: string,
+  branchId?: string,
+  body?: object,
+): Promise<GarageCaseRecordMutationResult> => {
+  const { data } =
+    method === "delete"
+      ? await v2HttpClient.delete<GarageCaseRecordMutationResult>(
+          url,
+          branchHeaders(branchId),
+        )
+      : await v2HttpClient[method]<GarageCaseRecordMutationResult>(
+          url,
+          body,
+          branchHeaders(branchId),
+        );
+  return data;
+};
+
+const getData = async <T>(
+  url: string,
+  branchId?: string,
+  params?: object,
+): Promise<T> => {
+  const { data } = await v2HttpClient.get<T>(url, {
+    ...(params ? { params: compactParams(params) } : {}),
+    ...branchHeaders(branchId),
+  });
+  return data;
+};
+
+/** Tab Phiếu dịch vụ và drawer chi tiết. `branchId` là chi nhánh ERP, bỏ trống là mọi chi nhánh. */
+export const casesApi = {
+  /** Tạo phiếu nhập tay (đầu phiếu và hạng mục); trả phiếu vừa tạo. */
+  create: (payload: GarageCaseCreatePayload, branchId?: string) =>
+    send("post", BASE, branchId, payload),
+  list: (params: CaseListParams = {}, branchId?: string) =>
+    getData<GarageCaseListResponse>(BASE, branchId, params),
+
+  detail: (id: string, branchId?: string) =>
+    getData<GarageCaseDetail>(`${BASE}/${id}`, branchId),
+
+  detailByCode: (code: string, branchId?: string) =>
+    getData<GarageCaseDetail>(
+      `${BASE}/by-code/${encodeURIComponent(code)}`,
+      branchId,
+    ),
+
+  columnOptions: async (
+    params: CaseColumnOptionsParams,
+    branchId?: string,
+  ): Promise<V2FetchOptionsResult> => {
+    const { items, pagination } = await getData<
+      V2PaginatedResponse<V2FetchOptionsResult["items"][number]>
+    >(`${BASE}/column-options`, branchId, params);
+    return { items, total: pagination.total, next: pagination.next };
+  },
+
+  customerCases: (id: string, params: CaseListParams = {}, branchId?: string) =>
+    getData<GarageCaseCustomerCasesResponse>(
+      `${BASE}/${id}/customer-cases`,
+      branchId,
+      params,
+    ),
+
+  configOptions: () =>
+    getData<GarageCaseConfigOptions>(`${BASE}/config-options`),
+
+  /** Không lọc khóa rỗng: `null` nghĩa là xóa giá trị. */
+  updateConfig: async (
+    id: string,
+    payload: GarageCaseConfigPayload,
+    branchId?: string,
+  ): Promise<GarageCaseRecordMutationResult> => {
+    const { data } = await v2HttpClient.patch<GarageCaseRecordMutationResult>(
+      `${BASE}/${id}/config`,
+      payload,
+      branchHeaders(branchId),
+    );
+    return data;
+  },
+
+  /** Sửa đầu phiếu; chỉ gửi field đổi. Phiếu KGara: lưu sửa đè ở v2. */
+  update: (id: string, payload: GarageCaseHeaderPayload, branchId?: string) =>
+    send("patch", `${BASE}/${id}`, branchId, payload),
+
+  addLine: (id: string, payload: GarageCaseLinePayload, branchId?: string) =>
+    send("post", `${BASE}/${id}/services`, branchId, payload),
+
+  replaceLine: (
+    id: string,
+    lineId: string,
+    payload: GarageCaseLinePayload,
+    branchId?: string,
+  ) => send("put", `${BASE}/${id}/services/${lineId}`, branchId, payload),
+
+  /** Dòng KGara chỉ đánh dấu xóa ở v2, về KGara được. */
+  removeLine: (id: string, lineId: string, branchId?: string) =>
+    send("delete", `${BASE}/${id}/services/${lineId}`, branchId),
+
+  /** Về giá trị KGara cho header; bỏ trống `fields` là về mọi field đang sửa đè. */
+  revert: (id: string, fields?: string[], branchId?: string) =>
+    send("post", `${BASE}/${id}/revert`, branchId, fields ? { fields } : {}),
+
+  revertLine: (id: string, lineId: string, branchId?: string) =>
+    send("post", `${BASE}/${id}/services/${lineId}/revert`, branchId, {}),
+};

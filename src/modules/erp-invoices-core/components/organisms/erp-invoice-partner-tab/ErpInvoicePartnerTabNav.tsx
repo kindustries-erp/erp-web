@@ -64,7 +64,7 @@ export const ErpInvoicePartnerSubTabNav = React.memo(
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 w-full">
           <div className="flex items-center overflow-x-auto scrollbar-none max-w-full pb-1 -mb-1">
             <V2TabBar
-              variant={V2TabBarVariant.SUB}
+              variant={V2TabBarVariant.UNDERLINE}
               activeTabKey={partnerSubTab}
               onTabChange={(k) => onPartnerSubTabChange(k as PartnerSubTabMode)}
               tabs={partnerTabs}

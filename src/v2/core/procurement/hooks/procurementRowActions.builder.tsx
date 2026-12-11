@@ -4,6 +4,7 @@ import {
   Eye,
   PackageCheck,
   Pencil,
+  PictureInPicture2,
   ShoppingCart,
   Trash2,
 } from "lucide-react";
@@ -33,6 +34,8 @@ export interface BuildProcurementRowActionsInput<T extends { id: string }> {
   currentUserEmail?: string | null;
   /** Mở drawer của một chứng từ ở chế độ xem hoặc sửa */
   openDrawer: (id: string, mode: "view" | "edit") => void;
+  /** Mở Mini View của chứng từ */
+  onOpenMiniView?: (row: T) => void;
   /** Mở modal lý do hoặc xác nhận cho một hành động chuyển trạng thái */
   start: (row: T, action: ProcurementActionKey) => void;
   /** Mở modal xóa nháp */
@@ -64,6 +67,7 @@ export function buildProcurementRowActions<T extends { id: string }>(
     currentUserId,
     currentUserEmail,
     openDrawer,
+    onOpenMiniView,
     start,
     openDelete,
     orderFromRequest,
@@ -78,11 +82,22 @@ export function buildProcurementRowActions<T extends { id: string }>(
       currentUserId,
       currentUserEmail,
     );
-    const lookup: V2RowAction = {
-      label: t("v2.procurement.actions.view", "Xem chi tiết"),
-      icon: <Eye className={ICON_CLASS} />,
-      onClick: () => openDrawer(row.id, "view"),
-    };
+    const lookupItems: V2RowAction[] = [
+      {
+        label: t("v2.procurement.actions.view", "Xem chi tiết"),
+        icon: <Eye className={ICON_CLASS} />,
+        onClick: () => openDrawer(row.id, "view"),
+      },
+      ...(onOpenMiniView
+        ? [
+            {
+              label: t("v2.miniView.openFromRow", "Mở Mini View"),
+              icon: <PictureInPicture2 className={ICON_CLASS} />,
+              onClick: () => onOpenMiniView(row),
+            },
+          ]
+        : []),
+    ];
 
     // Luôn hiện Chỉnh sửa khi có quyền (khớp bảng hóa đơn); không phải nháp thì mờ kèm lý do
     const editable = config.isEditable(row);
@@ -200,7 +215,7 @@ export function buildProcurementRowActions<T extends { id: string }>(
     return [
       {
         groupLabel: t("v2.procurement.actionGroups.lookup", "Tra cứu"),
-        items: [lookup],
+        items: lookupItems,
       },
       ...(operate.length
         ? [

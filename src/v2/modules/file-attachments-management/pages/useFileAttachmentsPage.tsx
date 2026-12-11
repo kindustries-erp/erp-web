@@ -1,9 +1,12 @@
 import * as React from "react";
 import { Eye, Trash2 } from "lucide-react";
 import type { V2FilterGroup } from "@/v2/shared/components";
+import { formatMimeTypeLabel } from "@/v2/shared/components/organisms/v2-attachments-panel/V2AttachmentsPanel.helper";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 import { useV2TablePreferencesStore } from "@/v2/shared/preferences/useV2TablePreferencesStore";
 import { applyV2SystemView } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import type {
@@ -24,14 +27,26 @@ export const FILES_DELETED_KEY = "deleted";
 export function useFileAttachmentsPage() {
   const { t } = useV2Translation();
   const canPurge = useV2HasPermission({
-    collection: "attachments",
-    action: "purge",
+    collection: V2ErpResource.ATTACHMENTS,
+    action: V2ErpAction.PURGE,
   });
   const canUpdate = useV2HasPermission({
-    collection: "attachments",
-    action: "update",
+    collection: V2ErpResource.ATTACHMENTS,
+    action: V2ErpAction.UPDATE,
   });
-  const [detailId, setDetailId] = React.useState<string | null>(null);
+  const {
+    drawer: detailId,
+    setDrawer: setDetailId,
+    renderSlots: renderDetailDrawers,
+  } = useV2DockedDrawerSlots<string>((id) => `file-detail:${id}`);
+  const {
+    drawer: ownerTarget,
+    setDrawer: setOwnerTarget,
+    renderSlots: renderOwnerDrawers,
+  } = useV2DockedDrawerSlots<{
+    ownerType: string;
+    ownerId: string;
+  }>((o) => `file-owner:${o.ownerType}:${o.ownerId}`);
   const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [filterKey, setFilterKey] = React.useState(FILES_ALL_KEY);
   const [selected, setSelected] = React.useState<string[]>([]);
@@ -129,9 +144,68 @@ export function useFileAttachmentsPage() {
   );
 
   const fetchOptions = React.useCallback(
-    (params: V2FetchOptionsParams) =>
-      fileAttachmentsV2Api.options(params, filter),
-    [filter],
+    async (params: V2FetchOptionsParams) => {
+      const res = await fileAttachmentsV2Api.options(params, filter);
+      if (params.columnKey === "ownerType") {
+        return {
+          ...res,
+          items: res.items.map((opt) => ({
+            ...opt,
+            label: t(
+              `v2.fileAttachments.owners.${opt.value}`,
+              opt.label ?? String(opt.value),
+            ),
+          })),
+        };
+      }
+      if (params.columnKey === "category") {
+        return {
+          ...res,
+          items: res.items.map((opt) => ({
+            ...opt,
+            label: t(
+              `v2.attachmentsPanel.categories.${opt.value}`,
+              opt.label ?? String(opt.value),
+            ),
+          })),
+        };
+      }
+      if (params.columnKey === "origin") {
+        return {
+          ...res,
+          items: res.items.map((opt) => ({
+            ...opt,
+            label: t(
+              `v2.fileAttachments.origins.${opt.value}`,
+              opt.label ?? String(opt.value),
+            ),
+          })),
+        };
+      }
+      if (params.columnKey === "mimeType") {
+        return {
+          ...res,
+          items: res.items.map((opt) => ({
+            ...opt,
+            label: formatMimeTypeLabel(String(opt.value), t),
+          })),
+        };
+      }
+      if (params.columnKey === "createdBy") {
+        return {
+          ...res,
+          items: res.items.map((opt) => ({
+            ...opt,
+            label:
+              opt.value === "__SYSTEM__"
+                ? t("v2.fileAttachments.systemUploader", "Hệ thống")
+                : (opt.label ?? String(opt.value)),
+          })),
+        };
+      }
+      return res;
+    },
+    [filter, t],
   );
 
   const selectView = (key: string) => {
@@ -165,6 +239,10 @@ export function useFileAttachmentsPage() {
     setSelected,
     detailId,
     setDetailId,
+    renderDetailDrawers,
+    ownerTarget,
+    setOwnerTarget,
+    renderOwnerDrawers,
     settingsOpen,
     setSettingsOpen,
     purgeIds,

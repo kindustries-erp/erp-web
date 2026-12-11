@@ -10,8 +10,9 @@ import {
   V2BadgeVariant,
   V2BadgeSize,
 } from "@/v2/shared/components/atoms";
-import { V2WorkspaceMode } from "@/v2/shared/types";
+import { V2ErpAction, V2ErpResource, V2WorkspaceMode } from "@/v2/shared/types";
 import { cn } from "@/v2/shared/utils/cn";
+import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import type { V2WorkspaceModeToggleProps } from "./V2WorkspaceModeToggle.type";
 
 export const V2WorkspaceModeToggle: React.FC<V2WorkspaceModeToggleProps> = ({
@@ -22,13 +23,13 @@ export const V2WorkspaceModeToggle: React.FC<V2WorkspaceModeToggleProps> = ({
   const profileEmail = useAuthStore((s) => s.profile?.email);
   const employeeEmail = useAuthStore((s) => s.employee?.email);
   const hasAdminPermission = useV2HasPermission({
-    collection: "admin_users",
-    action: "read",
+    collection: V2ErpResource.ADMIN_USERS,
+    action: V2ErpAction.READ,
   });
 
   const canAccessAdmin =
-    profileEmail === "admin@liouni.com" ||
-    employeeEmail === "admin@liouni.com" ||
+    isAdminEmail(profileEmail) ||
+    isAdminEmail(employeeEmail) ||
     hasAdminPermission;
 
   const [isAdminMode, setIsAdminMode] = React.useState<boolean>(() => {

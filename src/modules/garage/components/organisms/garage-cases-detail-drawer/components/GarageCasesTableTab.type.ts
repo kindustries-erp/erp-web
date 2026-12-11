@@ -25,6 +25,8 @@ export interface GarageCaseDetailRow {
   namSanXuat?: number | null;
   khachHangName: string;
   khachHangCode?: string | null;
+  /** Tên khách in trên phiếu KGara (có thể khác tên danh mục). */
+  tenKhachHang?: string | null;
   payerType: "KH" | "BH";
   partnerType: "insurance" | "enterprise" | "individual";
   debtorName: string;
@@ -71,4 +73,6 @@ export interface GarageCasesTableTabProps {
   initialCategoryFilter?: string;
   /** Tổng số xe theo API (checkpoint); lớn hơn số đã tải thì báo bị cắt. */
   vehicleTotal?: number;
+  /** Giới hạn chiều cao vừa khít drawer và chỉ cuộn phần thân bảng. */
+  fillHeight?: boolean;
 }

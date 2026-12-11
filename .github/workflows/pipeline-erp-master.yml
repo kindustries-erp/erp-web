@@ -43,12 +43,22 @@ jobs:
             sleep 2
             bun install --frozen-lockfile
           )
+      - name: Cache lint/type incremental state
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules/.cache/tsc
+            node_modules/.cache/prettier
+            node_modules/.cache/eslint
+          key: ${{ runner.os }}-check-ci-${{ hashFiles('**/bun.lock', 'tsconfig.json') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-check-ci-${{ hashFiles('**/bun.lock', 'tsconfig.json') }}-
       - run: bun run check:ci
 
   test:
     name: Unit tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -143,9 +153,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [static, test, build-and-push]
     timeout-minutes: 20
-    # Tạm tắt deploy:
-    # if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-    if: false
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
@@ -225,7 +233,7 @@ jobs:
 
           echo "Configuring stack $web_stack (ID: $sid_found)..."
           call /write/UpdateStack "$(jq -nc --arg id "$sid_found" --arg sid "$server_id" --arg run_dir "/opt/stacks/$web_stack" \
-            '{id:$id, config:{server_id:$sid, files_on_host:true, run_directory:$run_dir, file_paths:["compose.yaml"], env_file_path:".env", auto_pull:true}}')" >/dev/null
+            '{id:$id, config:{server_id:$sid, files_on_host:true, run_directory:$run_dir, file_paths:["compose.yaml"], env_file_path:".env", auto_pull:true, post_deploy:{path:".", command:"/opt/stacks/erp-infra/bin/erp-image-gc.sh --keep 2 || true"}}}')" >/dev/null
 
           call /write/WriteStackFileContents "$(jq -nc --arg stack "$web_stack" --arg contents "$web_compose" \
             '{stack:$stack, file_path:"compose.yaml", contents:$contents}')" >/dev/null

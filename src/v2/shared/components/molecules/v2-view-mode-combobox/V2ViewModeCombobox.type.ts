@@ -3,6 +3,8 @@ export interface V2ViewModeItem {
   label: string;
   /** Preset hệ thống: không sửa/xóa */
   isSystem?: boolean;
+  /** Cột của view hệ thống; có thì bảng tự áp hiện/ẩn và thứ tự khi chọn view */
+  columns?: { visibility: Record<string, boolean>; order: string[] };
 }
 
 export interface V2FilterGroupItem {
@@ -46,6 +48,8 @@ export interface V2CustomFilterSection {
 export interface V2ViewModeComboboxProps {
   /** Bỏ trống khi chỉ dùng filter group */
   items?: V2ViewModeItem[];
+  /** Tiêu đề nhóm chế độ xem; bỏ trống thì dùng `v2.table.viewModeSection` */
+  viewModesTitle?: string;
   /** Bộ lọc tùy chỉnh: hiện trong nhóm Bộ lọc có sẵn; cần `filterGroup` */
   customFilters?: V2CustomFilterSection;
   activeKey?: string;

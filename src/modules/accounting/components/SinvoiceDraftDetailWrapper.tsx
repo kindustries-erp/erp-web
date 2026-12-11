@@ -12,9 +12,9 @@ import {
   type ErpInvoiceItem,
 } from "@/modules/erp-invoices-core/api/erpInvoicesCoreApi";
 import {
-  useCompanyProfile,
-  type CompanyProfile,
-} from "@/core/api/companyProfileApi";
+  useV2CompanyProfile,
+  type V2CompanyProfile,
+} from "@/v2/modules/company-profile-management";
 
 interface Props {
   draft: SinvoiceDraft | null;
@@ -23,7 +23,7 @@ interface Props {
 
 function mapDraftToErpInvoice(
   draft: SinvoiceDraft,
-  companyProfile?: CompanyProfile,
+  companyProfile?: V2CompanyProfile,
 ): ErpInvoice {
   const d = draft as any;
   const lpStr = d.listProduct || draft.responsePayload?.listProduct;
@@ -58,11 +58,11 @@ function mapDraftToErpInvoice(
   const preVatAmount =
     Number(draft.totalAmount || 0) - Number(draft.vatAmount || 0);
   const sellerName =
-    companyProfile?.company_name ||
+    companyProfile?.companyName ||
     payload.companyName ||
     payload.sellerName ||
     "";
-  const sellerTaxCode = companyProfile?.tax_code || payload.sellerTaxCode || "";
+  const sellerTaxCode = companyProfile?.taxCode || payload.sellerTaxCode || "";
   const sellerAddress =
     companyProfile?.address ||
     payload.sellerAddress ||
@@ -96,7 +96,7 @@ function mapDraftToErpInvoice(
 export function SinvoiceDraftDetailWrapper({ draft, onClose }: Props) {
   const formHook = useErpInvoiceForm(() => {});
   const [detailInvoice, setDetailInvoice] = useState<ErpInvoice | null>(null);
-  const { data: companyProfile } = useCompanyProfile();
+  const { data: companyProfile } = useV2CompanyProfile();
 
   useEffect(() => {
     if (draft) {

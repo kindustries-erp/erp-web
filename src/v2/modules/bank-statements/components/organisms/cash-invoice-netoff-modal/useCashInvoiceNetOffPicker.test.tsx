@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { list } = vi.hoisted(() => ({ list: vi.fn() }));
-vi.mock("@/v2/modules/finance-invoice/api/financeInvoiceV2Api", () => ({
-  financeInvoiceV2Api: { list },
+vi.mock("@/v2/core/invoices", () => ({
+  invoiceCoreApi: { list },
 }));
 
 import { useCashInvoiceNetOffPicker } from "./useCashInvoiceNetOffPicker";

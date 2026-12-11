@@ -59,4 +59,43 @@ describe("V2ComboboxList tooltip", () => {
     expect(screen.getByRole("option", { name: "Kỳ 3" })).toBeInTheDocument();
     expect(screen.queryByText(/Đã trả/)).not.toBeInTheDocument();
   });
+
+  it("hiển thị group label khi option có trường group", () => {
+    render(
+      <V2ComboboxList
+        {...baseProps}
+        options={[
+          { value: "light-1", label: "Light Classic", group: "Sáng (Light)" },
+          { value: "light-2", label: "Light Modern", group: "Sáng (Light)" },
+          { value: "dark-1", label: "Dark Classic", group: "Tối (Dark)" },
+        ]}
+      />,
+    );
+
+    expect(screen.getAllByText("Sáng (Light)")).toHaveLength(1);
+    expect(screen.getByText("Tối (Dark)")).toBeInTheDocument();
+    expect(
+      screen.getByRole("option", { name: "Light Classic" }),
+    ).toBeInTheDocument();
+  });
+
+  it("option có detail hiện dòng thứ ba bên dưới mô tả, cả desktop", () => {
+    render(
+      <V2ComboboxList
+        {...baseProps}
+        options={[
+          {
+            value: "9",
+            label: "SC-9",
+            description: "29B-9 · Khách C",
+            detail: "Phải thu BH 4.000.000 · KH 1.000.000",
+          },
+        ]}
+      />,
+    );
+    const detail = screen.getByText("Phải thu BH 4.000.000 · KH 1.000.000");
+    expect(detail).toBeInTheDocument();
+    expect(detail.className).not.toContain("truncate");
+    expect(detail.className).toContain("whitespace-normal");
+  });
 });

@@ -149,14 +149,25 @@ function buildSettlementOverlay(
       });
     } else {
       const who = partner || t(`${K}internalPartner`);
+      const voucherNo =
+        s.receiptNumber?.trim() ||
+        s.receipt_number?.trim() ||
+        s.voucherCode?.trim() ||
+        s.voucher_code?.trim() ||
+        "";
       nodes.push({
         ...base,
-        docNo: `NOTE-${s.category || "TIEN_MAT_NGOAI"}`,
+        docNo: voucherNo,
         title: `${t(`${K}${receipt ? "manualReceipt" : "manualPayment"}`)} (${who})`,
         status: "MANUAL_NOTE",
         statusVariant: "outline",
         partnerName: who,
-        metadata: { isOffSystem: true, note: s.note, category: s.category },
+        metadata: {
+          isOffSystem: true,
+          settlementType: s.settlement_type || s.settlementType,
+          note: s.note,
+          category: s.category,
+        },
       });
     }
     const edgeKey = onSystem

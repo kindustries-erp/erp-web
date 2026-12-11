@@ -55,6 +55,12 @@ describe("V2ExportConditionSection", () => {
     expect(screen.getByText("2 điều kiện lọc")).toBeInTheDocument();
   });
 
+  it("hides the mode choice when the export only works by period", () => {
+    render(<V2ExportConditionSection {...base} showModeSelector={false} />);
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(screen.getByText("Từ ngày")).toBeInTheDocument();
+  });
+
   it("disables the start button when startDisabled is set", () => {
     render(<V2ExportConditionSection {...base} startDisabled />);
     expect(screen.getByRole("button", { name: "Xuất Excel" })).toBeDisabled();

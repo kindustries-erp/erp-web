@@ -1,31 +1,21 @@
-import { V2Text } from "@/v2/shared/components";
-import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
-import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
+import { V2PermissionGate } from "@/v2/shared/components";
 import { auditLogsConfig } from "../auditLogs.config";
 import { AuditLogsPage } from "./AuditLogsPage";
 
-/** Trang Nhật ký hoạt động kèm cổng quyền `admin_users:read`; không đủ quyền thì không gọi API. */
+/** Trang Nhật ký hoạt động kèm cổng quyền `activity_logs:read` / `admin_users:read`; không đủ quyền thì không gọi API. */
 export function AuditLogsGuarded() {
-  const allowed = useV2HasPermission({
-    collection: auditLogsConfig.permissionCollection,
-    action: "read",
-  });
-  const { t } = useV2Translation();
-
-  if (!allowed) {
-    return (
-      <div
-        role="alert"
-        className="mx-auto max-w-md space-y-1 py-12 text-center"
-      >
-        <V2Text as="h2" variant="h3" weight="bold">
-          {t("v2.guard.forbidden")}
-        </V2Text>
-        <V2Text variant="body-sm" color="muted">
-          {t("v2.guard.forbiddenHint")}
-        </V2Text>
-      </div>
-    );
-  }
-  return <AuditLogsPage />;
+  return (
+    <V2PermissionGate
+      permission={[
+        { collection: V2ErpResource.ACTIVITY_LOGS, action: V2ErpAction.READ },
+        {
+          collection: auditLogsConfig.permissionCollection,
+          action: V2ErpAction.READ,
+        },
+      ]}
+    >
+      <AuditLogsPage />
+    </V2PermissionGate>
+  );
 }

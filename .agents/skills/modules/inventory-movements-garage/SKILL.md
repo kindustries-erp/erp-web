@@ -27,7 +27,7 @@ src/v2/modules/inventory-movements-garage/
 ## 2. Trang Chứng từ kho (`/garage-stock-vouchers`, PageKey `garage-stock-vouchers`)
 
 - `tableId` = `inventory-movements-vouchers-garage-table`; phiếu nhập mua hàng dùng `inventory-movements-receipts-garage-table`. Họ `inventory-movements-` đi qua API v2 `/api/v2/table-preferences` (đăng ký ở `V2_TABLE_PREFERENCES_V2_PREFIXES`).
-- Dải tab dùng `tabVariant={V2ModulePageTabVariant.STATUS_CHIP}` (ánh xạ `V2TabBarVariant.STATUS_CHIP`: thẻ KPI bấm được trong một khung chung chỉ rộng bằng nội dung (không full width), nhiều tab thì cuộn ngang có snap; mỗi thẻ có nhãn + chấm `tone` (neutral/success/muted/warning), số lớn mono, thanh tỷ lệ so với tab đầu ("Tất cả"); component `TabBarChipView` + `TabBarChipItem` trong `v2-tab-bar`) và `tabBarClassName="pb-0"`. Badge số đếm từng loại lấy từ `useStockVoucherTypeCountsQuery` (`extraData.typeCounts` của API, bỏ qua lọc loại); Tất cả = tổng.
+- Dải tab dùng `tabVariant={V2ModulePageTabVariant.STATUS_CHIP}` (ánh xạ `V2TabBarVariant.STATUS_CHIP`: thẻ KPI bấm được trong một khung chung chỉ rộng bằng nội dung (không full width), nhiều tab thì cuộn ngang có snap; mỗi thẻ có nhãn + chấm `tone` (neutral/success/muted/warning), số lớn mono, thanh tỷ lệ so với tab đầu ("Tất cả"); component `TabBarChipView` + `TabBarChipItem` trong `v2-tab-bar`) và `tabBarClassName="pb-0"`. Số phiếu, giá trị và tooltip từng tab lấy từ `useStockVoucherStatsQuery` (`GET .../vouchers/stats`), builder `pages/GarageStockVouchersPage.chipStats.ts`. Giá trị trên chip không gồm phiếu hủy nên có thể khác dòng tổng của bảng.
 
 - Danh sách gộp từ `GET /api/v2/inventory-movements-garage-vouchers` (4 loại: `PURCHASE_RECEIPT`, `OTHER_RECEIPT`, `ISSUE`, `ADJUSTMENT`). Tab pill: Tất cả + từng loại; mỗi tab gọi cùng API với `type`. Cột Loại và Trạng thái có bộ lọc; `column-options` qua `garageStockApi.voucherOptions`.
 - API từ chối tham số lạ: `toGarageVoucherListParams` chỉ gửi `page, pageSize, search, sort, type, dateFrom, dateTo (từ dateRanges.voucherDate), column_filters, summary_keys`.
@@ -40,7 +40,7 @@ src/v2/modules/inventory-movements-garage/
 
 - Tab theo thứ tự: Tất cả (mặc định), Còn hàng, Hết hàng, Tồn âm. Có chế độ xem Tổng quan và Tất cả cột (`stockBalanceViewVisibility`, core).
 - Cột: Mã hàng, Tên hàng, ĐVT, Nhập, Xuất, Điều chỉnh (có dấu), Tồn kho, Giá vốn BQ, Giá trị tồn. Nhập/Xuất/Điều chỉnh là cộng dồn toàn thời gian từ `garage_stock_transactions` (API `qtyReceived/qtyIssued/qtyAdjusted`, tổng `totalReceived/totalIssued/totalAdjusted`).
-- Dải tab: `tabVariant={STATUS_CHIP}` (`V2TabBarVariant.STATUS_CHIP`: thẻ KPI compact chuẩn V2; hàng 1 nhãn + chấm tone + count `(67)` + `%` tỷ trọng bên phải; hàng 2 hiển thị 2 thông số tinh gọn Tồn kho và Giá trị tồn kèm micro-icon + V2Tooltip; dùng Active Tab Bar tím `h-0.5 bg-primary` ở sát chân tab active, khoảng cách giữa các element cân đối 10px đều nhau; `indicator="active-bar"`), `tabBarClassName="pb-0"`. Badge số mã từng tab lấy từ `useStockTabCountsQuery` (API `extraData.tabCounts`), tổng tồn và giá trị lấy từ `summaries` qua `useStockBalancesOverviewQuery`. Danh sách tab tồn kho nằm ở `pages/GarageStockBalancesPage.tabs.ts` (`GARAGE_STOCK_BALANCE_TABS`).
+- Dải tab: `tabVariant={STATUS_CHIP}` (`V2TabBarVariant.STATUS_CHIP`: thẻ KPI compact chuẩn V2; hàng 1 nhãn + chấm tone + count `(67)` + `%` tỷ trọng bên phải; hàng 2 hiển thị 2 thông số tinh gọn Tồn kho và Giá trị tồn kèm micro-icon + V2Tooltip; dùng Active Tab Bar tím `h-0.5 bg-primary` ở sát chân tab active, khoảng cách giữa các element cân đối 10px đều nhau; `indicator="active-bar"`), `tabBarClassName="pb-0"`. Số mã từng tab, tổng tồn và giá trị lấy từ `useStockBalancesOverviewQuery` (`GET .../ledger/stats`). Danh sách tab tồn kho nằm ở `pages/GarageStockBalancesPage.tabs.ts` (`GARAGE_STOCK_BALANCE_TABS`).
 - `tableId` = `inventory-movements-balances-garage-table`.
 - Bộ lọc và Tùy chọn cột: Hỗ trợ `column_filters` và `column_operators` gửi lên Backend lọc chính xác qua `applyTableFilters` (`itemCode`, `itemName`, `unit`, `branchId`, `qtyOnHand`, `inventoryValue`, `avgCost`, `qtyReceived`, `qtyIssued`, `qtyAdjusted`). Endpoint `GET /api/v2/inventory-movements-garage-ledger/column-options` cung cấp danh sách phân biệt (distinct) và sắp xếp số học tăng dần cho cả các cột số dư vật lý và các cột biến động kho (`qtyReceived`, `qtyIssued`, `qtyAdjusted`, `qtyOnHand`, `inventoryValue`...). Frontend cấu hình `formatOptionLabel: formatNumberOptionLabel` hiển thị số chuẩn tiếng Việt (phân cách hàng nghìn `vi-VN`). Frontend nối qua `garageStockApi.balanceOptions` và `fetchOptions` của `V2StandardTable`.
 - `GET .../inventory-movements-garage-ledger/balances` (tab `stockTab` ALL/IN_STOCK/OUT_OF_STOCK/NEGATIVE, mặc định Còn hàng) và `/transactions?itemCode=` cho thẻ kho (drawer đa tầng, hỗ trợ switch `costingMethod` WEIGHTED_AVG vs FIFO, KPI stat cards, xuất Excel, mở chứng từ gốc).
@@ -113,3 +113,16 @@ src/v2/modules/inventory-movements-garage/
 - Kiểu dùng chung: `src/v2/shared/types/v2-pagination.ts` (`V2PaginationMeta`, `V2PaginatedResponse`, `V2PaginatedResponseWithSummaries`).
 - Bảng V2 vẫn nhận `V2FetchOptionsResult` (`items`, `total`, `next`). API client dùng `toFetchOptionsResult` (`src/v2/shared/utils/v2FetchOptionsAdapter.ts`) để đổi; `V2StandardTable` không đổi.
 - Lớp API client V1 đổi wire sang kiểu phẳng cũ bằng `fromPaginatedWire` / `fromColumnOptionsWire` (`src/shared/types/pagination.ts`), nên màn hình V1 không đổi.
+
+## Cột danh mục trên bảng tồn (2026-12-05, `cabf583f`)
+
+- API trả dòng tồn theo danh mục `items_garage` (mã chưa có phiếu thì tồn 0) kèm `itemType`, `itemGroup`.
+- Cột `itemType` (Loại hàng) và `itemGroup` (Nhóm sản phẩm) ở core: `StockBalanceTable.catalogColumns`, lọc kiểu SELECT. View `overview` chỉ hiện `itemGroup`; view `all` hiện cả hai.
+- `buildStockBalanceBranchColumn` (cột Chi nhánh) đã viết nhưng chưa đưa vào bảng, vì dòng đang gộp theo mã hàng.
+- Tab Tồn âm không hiện số đếm (trước đây hiện cứng 0).
+
+## Số liệu tab chip (`/stats`)
+
+- Chip đọc `GET inventory-movements-garage-ledger/stats` và `inventory-movements-garage-vouchers/stats` theo khung chung `V2StatsResponse` (`total`, `groups`, `metrics`; `@/v2/shared/types`). Trang tổng quan giữ endpoint riêng (`không có`).
+- Thêm số mới cho chip: bổ sung vào `stats` ở API, không gọi endpoint danh sách hay tổng quan chỉ để lấy số.
+- Nút Làm mới phải tải lại cả `stats`: truyền `onRefresh` cho `V2ModulePage` kèm `useV2InvalidateQueries(<khóa stats>)`.

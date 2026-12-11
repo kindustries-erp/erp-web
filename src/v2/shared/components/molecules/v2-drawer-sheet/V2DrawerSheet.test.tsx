@@ -38,4 +38,46 @@ describe("V2DrawerSheet", () => {
 
     expect(onRequestClose).toHaveBeenCalledTimes(1);
   });
+
+  it("keeps children mounted but hidden when isMinimized=true and blocks dismiss", () => {
+    const onRequestClose = vi.fn();
+    render(
+      <V2DrawerSheet
+        open
+        side="floating"
+        title="Phiếu thu nhỏ"
+        isMinimized
+        onRequestClose={onRequestClose}
+      >
+        <p>dữ liệu giữ nguyên</p>
+      </V2DrawerSheet>,
+    );
+
+    const content = screen.getByText("dữ liệu giữ nguyên");
+    expect(content).toBeInTheDocument();
+    const sheetEl = content.closest("[data-v2-standard-drawer]");
+    expect(sheetEl).toHaveAttribute("data-v2-drawer-minimized", "true");
+    expect(sheetEl).toHaveClass("!hidden");
+    expect(document.querySelector("[data-v2-sheet-overlay]")).toBeNull();
+  });
+
+  it("hides overlay and prevents Escape close when preventOutsideClose=true", () => {
+    const onRequestClose = vi.fn();
+    render(
+      <V2DrawerSheet
+        open
+        side="floating"
+        title="Phiếu ghim"
+        hideOverlay
+        preventOutsideClose
+        onRequestClose={onRequestClose}
+      >
+        <p>nội dung ghim</p>
+      </V2DrawerSheet>,
+    );
+
+    expect(document.querySelector("[data-v2-sheet-overlay]")).toBeNull();
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(onRequestClose).not.toHaveBeenCalled();
+  });
 });

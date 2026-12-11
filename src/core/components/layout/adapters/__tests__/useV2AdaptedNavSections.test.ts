@@ -255,6 +255,22 @@ describe("useV2AdaptedNavSections - garage stock items in sec-garage", () => {
     ).toBeUndefined();
   });
 
+  it("shows garage-items only with GARAGE_ITEMS permission", () => {
+    vi.mocked(useHasPermission).mockImplementation((resource) => {
+      return resource === ErpResource.GARAGE_ITEMS;
+    });
+
+    const { result } = renderHook(() => useV2AdaptedNavSections());
+    const garageSec = result.current.find((s) => s.id === "sec-garage");
+
+    expect(findNavChild(garageSec?.items, "garage-items")?.href).toBe(
+      "/garage-items",
+    );
+    expect(
+      findNavChild(garageSec?.items, "garage-stock-balances"),
+    ).toBeUndefined();
+  });
+
   it("excludes garage stock items when user lacks garage permissions", () => {
     vi.mocked(useHasPermission).mockImplementation((resource) => {
       return resource === ErpResource.ADMIN_USERS;
@@ -303,6 +319,17 @@ describe("useV2AdaptedNavSections - garage-procurement in sec-garage", () => {
     expect(item).toBeUndefined();
   });
 
+  it("shows no garage item when user has just GARAGE_WORKSHOP read (workshop is a tab of garage-cases-v2)", () => {
+    vi.mocked(useHasPermission).mockImplementation(
+      (resource) => resource === ErpResource.GARAGE_WORKSHOP,
+    );
+
+    const { result } = renderHook(() => useV2AdaptedNavSections());
+    const garageSec = result.current.find((s) => s.id === "sec-garage");
+
+    expect(garageSec?.items.map((item) => item.id) ?? []).toEqual([]);
+  });
+
   it("renders garage section items in the expected sequence when all permissions are granted", () => {
     vi.mocked(useHasPermission).mockReturnValue(true);
 
@@ -318,6 +345,7 @@ describe("useV2AdaptedNavSections - garage-procurement in sec-garage", () => {
       "garage-procurement",
       "garage-stock-vouchers",
       "garage-stock-balances",
+      "garage-items",
     ]);
   });
 });
@@ -383,31 +411,24 @@ describe("useV2AdaptedNavSections - accounting RBAC (journal-entry, settings-acc
   });
 });
 
-describe("useV2AdaptedNavSections - sec-tools RBAC (loans)", () => {
+describe("useV2AdaptedNavSections - sec-personal (loans)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("shows loans in sec-tools when user has LOANS permission", () => {
-    vi.mocked(useHasPermission).mockImplementation((resource) => {
-      return resource === ErpResource.LOANS;
-    });
-
-    const { result } = renderHook(() => useV2AdaptedNavSections());
-    const toolsSec = result.current.find((s) => s.id === "sec-tools");
-    const loansItem = findNavChild(toolsSec?.items, "loans");
-
-    expect(toolsSec).toBeDefined();
-    expect(loansItem).toBeDefined();
-    expect(loansItem?.href).toBe("/loans-tool");
-  });
-
-  it("hides sec-tools entirely when user lacks LOANS permission", () => {
+  it("shows loans in sec-personal even when user lacks RBAC LOANS permission", () => {
     vi.mocked(useHasPermission).mockImplementation((resource) => {
       return resource === ErpResource.ADMIN_USERS;
     });
 
     const { result } = renderHook(() => useV2AdaptedNavSections());
+    const personalSec = result.current.find((s) => s.id === "sec-personal");
+    const loansItem = findNavChild(personalSec?.items, "loans");
+
+    expect(personalSec).toBeDefined();
+    expect(personalSec?.label).toBe("CÁ NHÂN");
+    expect(loansItem).toBeDefined();
+    expect(loansItem?.href).toBe("/loans-tool");
     expect(result.current.find((s) => s.id === "sec-tools")).toBeUndefined();
   });
 });
@@ -470,5 +491,87 @@ describe("useV2AdaptedNavSections - V2 items visibility for admin@liouni.com", (
     expect(adminDashboardV2).toBeDefined();
     expect(adminDashboardV2?.label).toContain("(v2)");
     expect(adminDashboardV2?.href).toBe("/admin-dashboard-v2");
+
+    const garageCasesV2 = findNavChild(allItems, "garage-cases-v2");
+    expect(garageCasesV2).toBeDefined();
+    expect(garageCasesV2?.label).toContain("(v2)");
+    expect(garageCasesV2?.href).toBe("/garage-cases-v2");
+
+    const garageOpexV2 = findNavChild(allItems, "garage-opex-v2");
+    expect(garageOpexV2).toBeDefined();
+    expect(garageOpexV2?.label).toContain("(v2)");
+    expect(garageOpexV2?.href).toBe("/garage-opex-v2");
+
+    // Công nợ garage (v2) đã gộp vào Thu chi và Công nợ: không còn mục menu riêng.
+    expect(findNavChild(allItems, "garage-debts-v2")).toBeUndefined();
+
+    const garageCashflowV2 = findNavChild(allItems, "garage-cashflow-v2");
+    expect(garageCashflowV2).toBeDefined();
+    expect(garageCashflowV2?.label).toContain("Tài chính");
+    expect(garageCashflowV2?.label).toContain("(v2)");
+    expect(garageCashflowV2?.href).toBe("/garage-cashflow-v2");
+  });
+
+  it("hides garage-cases-v2 for admin@liouni.com when lacking GARAGE read permission", () => {
+    mockEmployeeEmail = "admin@liouni.com";
+    vi.mocked(useHasPermission).mockImplementation(
+      (resource) => resource === ErpResource.GARAGE_WORKSHOP,
+    );
+
+    const { result } = renderHook(() => useV2AdaptedNavSections());
+
+    const allItems = result.current.flatMap((s) => s.items);
+    expect(findNavChild(allItems, "garage-workshop-progress")).toBeUndefined();
+    expect(findNavChild(allItems, "garage-cases-v2")).toBeUndefined();
+    expect(findNavChild(allItems, "garage-opex-v2")).toBeUndefined();
+    expect(findNavChild(allItems, "garage-debts-v2")).toBeUndefined();
+    expect(findNavChild(allItems, "garage-cashflow-v2")).toBeUndefined();
+  });
+
+  it("đặt Cấu hình tiếp nhận xe trong Thiết lập chung cho admin@liouni.com có quyền đọc mẫu kiểm tra", () => {
+    mockEmployeeEmail = "admin@liouni.com";
+    vi.mocked(useHasPermission).mockImplementation(
+      (resource) => resource === ErpResource.GARAGE_VEHICLE_CHECK_TEMPLATES,
+    );
+
+    const { result } = renderHook(() => useV2AdaptedNavSections());
+
+    const allItems = result.current.flatMap((s) => s.items);
+    const general = findNavChild(allItems, "sub-general-settings");
+    const item = general?.children?.find(
+      (c) => c.id === "vehicle-check-settings",
+    );
+    expect(item?.href).toBe("/vehicle-check-settings");
+  });
+
+  it("ẩn Cấu hình tiếp nhận xe với email không phải admin", () => {
+    mockEmployeeEmail = "staff@example.com";
+    vi.mocked(useHasPermission).mockImplementation(
+      (resource) => resource === ErpResource.GARAGE_VEHICLE_CHECK_TEMPLATES,
+    );
+
+    const { result } = renderHook(() => useV2AdaptedNavSections());
+
+    const allItems = result.current.flatMap((s) => s.items);
+    expect(findNavChild(allItems, "vehicle-check-settings")).toBeUndefined();
+  });
+});
+
+describe("useV2AdaptedNavSections - sao kê & sổ quỹ V2", () => {
+  const find = (email: string) => {
+    mockEmployeeEmail = email;
+    vi.mocked(useHasPermission).mockImplementation(
+      (resource) => resource === ErpResource.CASH_STATEMENTS,
+    );
+    const { result } = renderHook(() => useV2AdaptedNavSections());
+    return findNavChild(
+      result.current.flatMap((s) => s.items),
+      "cashflow-management-v2",
+    );
+  };
+
+  it("chỉ admin thấy menu, trỏ đúng đường dẫn", () => {
+    expect(find("user@example.com")).toBeUndefined();
+    expect(find("admin@liouni.com")?.href).toBe("/cashflow-management-v2");
   });
 });

@@ -1,180 +1,188 @@
 import React, { useEffect, useState } from "react";
 import type { NodeProps } from "@xyflow/react";
-import { Lock } from "lucide-react";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
+import { TraceabilityLayoutDirection } from "../../types/traceability.type";
 import type { TraceDocFlowNode } from "../../types/traceability.flow.type";
 import {
   getTraceabilityVisualMeta,
   isManualSettlementNode,
 } from "../../utils/traceability.visual";
 import { copyText } from "../../utils/traceability.copy";
-import {
-  formatTraceAmount,
-  formatTraceDate,
-} from "../../utils/traceability.format";
+import { canUnlinkTraceNode } from "../../utils/traceability.access";
+import { getStageForDocType } from "../../utils/traceability.helper";
 import { V2TraceNodeHandles } from "./V2TraceNodeHandles";
 import { V2TraceNodeHeader } from "./V2TraceNodeHeader";
 import {
   V2TraceNodeCategoryHeader,
   getStageTheme,
 } from "./V2TraceNodeCategoryHeader";
-import { getStageForDocType } from "../../utils/traceability.helper";
-import { V2Text } from "@/v2/shared/components/atoms/v2-text";
-import { getPartnerIcon } from "./traceNode.helper";
+import { V2TraceNodeBody } from "./V2TraceNodeBody";
+import { V2TraceNodeFooter } from "./V2TraceNodeFooter";
+import { V2TraceNodeDetailWing } from "./V2TraceNodeDetailWing";
+import { V2TraceMinimalNode } from "./V2TraceMinimalNode";
+import {
+  areTraceNodePropsEqual,
+  getTraceNodeCardClassName,
+} from "./traceNode.helper";
 
 const COPIED_MS = 1500;
 
-/** Thẻ một chứng từ: nhãn loại, số chứng từ, đối tác, ngày và số tiền */
-export const V2TraceNode = React.memo(
-  function V2TraceNode({
-    data,
-    selected,
-    dragging,
-  }: NodeProps<TraceDocFlowNode>) {
-    const { t } = useV2Translation();
-    const { node, allowEdit, actions } = data;
-    const meta = getTraceabilityVisualMeta(node);
-    const isJournal = node.docType === "JOURNAL_ENTRY";
-    const isManual = isManualSettlementNode(node);
-    const [copied, setCopied] = useState(false);
+/** Thẻ một chứng từ 3 phần (Header, Body, Footer) có nút mở rộng chi tiết & 4 cổng nối */
+export const V2TraceNode = React.memo(function V2TraceNode({
+  data,
+  selected,
+  dragging,
+}: NodeProps<TraceDocFlowNode>) {
+  const { t } = useV2Translation();
+  const [copied, setCopied] = useState(false);
 
-    useEffect(() => {
-      if (!copied) return;
-      const timer = setTimeout(() => setCopied(false), COPIED_MS);
-      return () => clearTimeout(timer);
-    }, [copied]);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), COPIED_MS);
+    return () => clearTimeout(timer);
+  }, [copied]);
 
-    const canOpen =
-      !node.restricted &&
-      node.hasPermission !== false &&
-      !isJournal &&
-      (!isManual || allowEdit);
-    const canUnlink =
-      allowEdit &&
-      !node.isCurrent &&
-      !node.restricted &&
-      node.depth === 1 &&
-      Boolean(actions.onUnlinkNode);
-
-    const handleOpen = (event: React.MouseEvent) => {
-      event.stopPropagation();
-      if (!canOpen) return;
-      if (isManual) actions.onEditManualSettlement?.(node);
-      else actions.onOpenDocument?.(node);
-    };
-
-    const handleCopy = async (event: React.MouseEvent) => {
-      event.stopPropagation();
-      event.preventDefault();
-      if (await copyText(node.docNo)) setCopied(true);
-    };
-
-    const handleUnlink = (event: React.MouseEvent) => {
-      event.stopPropagation();
-      actions.onUnlinkNode?.(node);
-    };
-
-    const amount = Number(node.netOffAmount || node.amount || 0);
-    const amountText = `${meta.amountPrefix ?? ""}${formatTraceAmount(amount)}`;
-    const amountCls =
-      meta.amountCls ??
-      (node.netOffAmount
-        ? "text-success font-semibold"
-        : "text-foreground font-semibold");
-
-    const partner = node.partnerName || node.title || "—";
-    const prefix = meta.isInvoiceIn
-      ? t("v2.traceability.node.supplierPrefix")
-      : meta.isInvoiceOut
-        ? t("v2.traceability.node.customerPrefix")
-        : "";
-    const subtitle =
-      prefix && node.partnerName ? `${prefix} ${partner}` : partner;
-
-    const isActive = Boolean(node.isCurrent || selected);
-    const stage = getStageForDocType(node.docType);
-    const stageTheme = getStageTheme(stage.key);
-
+  if (data.minimalist) {
     return (
+      <V2TraceMinimalNode data={data} selected={selected} dragging={dragging} />
+    );
+  }
+
+  const {
+    node,
+    allowEdit,
+    actions,
+    isExpanded = false,
+    handleRole = "middle",
+    direction = TraceabilityLayoutDirection.HORIZONTAL,
+    collapsedChildrenCount,
+    collapsedGroupId,
+    onToggleExpand,
+    onExpandGroup,
+  } = data;
+  const meta = getTraceabilityVisualMeta(node);
+  const isJournal = node.docType === "JOURNAL_ENTRY";
+  const isManual = isManualSettlementNode(node);
+
+  const canOpen =
+    !node.restricted &&
+    node.hasPermission !== false &&
+    !isJournal &&
+    (!isManual || allowEdit);
+  const canUnlink =
+    canUnlinkTraceNode(node, allowEdit) && Boolean(actions.onUnlinkNode);
+
+  const handleOpen = (event: React.MouseEvent) => {
+    event.stopPropagation();
+    if (!canOpen) return;
+    if (isManual) actions.onEditManualSettlement?.(node);
+    else actions.onOpenDocument?.(node);
+  };
+
+  const handleCopy = async (event: React.MouseEvent) => {
+    event.stopPropagation();
+    event.preventDefault();
+    if (await copyText(node.docNo)) setCopied(true);
+  };
+
+  const handleUnlink = (event: React.MouseEvent) => {
+    event.stopPropagation();
+    actions.onUnlinkNode?.(node);
+  };
+
+  const stage = getStageForDocType(node.docType);
+  const stageTheme = getStageTheme(stage.key);
+  const showWing = Boolean(isExpanded && !node.restricted);
+  const expandBottom = direction === TraceabilityLayoutDirection.VERTICAL;
+  const widthCls =
+    !showWing || expandBottom
+      ? "w-[300px]"
+      : node.docType === "GARAGE_CASE"
+        ? "w-[660px]"
+        : "w-[640px]";
+  const statusLabel = meta.statusLabelKey ? t(meta.statusLabelKey) : undefined;
+
+  return (
+    <div
+      onDoubleClick={handleOpen}
+      data-expanded={isExpanded ? "true" : "false"}
+      data-selected={selected ? "true" : "false"}
+      className={cn(
+        "group relative z-10 cursor-pointer transition-[width] duration-200",
+        widthCls,
+        node.restricted && "cursor-default",
+      )}
+    >
+      <V2TraceNodeHandles role={handleRole} direction={direction} />
+
       <div
-        onDoubleClick={handleOpen}
+        data-testid="v2-trace-node-card"
         className={cn(
-          "group relative z-10 w-[300px] cursor-pointer overflow-hidden rounded-2xl bg-surface text-left border-l-4",
-          stageTheme.borderLeftCls,
-          isActive
-            ? "border-2 border-primary shadow-md"
-            : "border border-border hover:border-border",
-          dragging
-            ? "!transition-none shadow-none"
-            : "transition-all duration-200 ease-out will-change-transform shadow-2xs hover:-translate-y-0.5 hover:shadow-md",
-          node.restricted &&
-            "cursor-default border-dashed border-border bg-muted opacity-80",
+          getTraceNodeCardClassName({
+            selected,
+            isCurrent: Boolean(node.isCurrent),
+            dragging,
+            restricted: Boolean(node.restricted),
+          }),
+          showWing && expandBottom && "flex-col",
         )}
       >
-        <V2TraceNodeHandles />
-        <V2TraceNodeCategoryHeader docType={node.docType} />
-        <V2TraceNodeHeader
-          meta={meta}
-          docNo={node.docNo}
-          copied={copied}
-          isCurrent={Boolean(node.isCurrent)}
-          restricted={Boolean(node.restricted)}
-          requiredResource={node.requiredResource}
-          canUnlink={canUnlink}
-          canOpen={canOpen}
-          isManual={isManual}
-          statusLabel={meta.statusLabelKey ? t(meta.statusLabelKey) : undefined}
-          onCopy={handleCopy}
-          onUnlink={handleUnlink}
-          onOpen={handleOpen}
-          t={t}
+        <span
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute inset-y-0 left-0 z-10 transition-[width] duration-200",
+            selected ? "w-[5px]" : "w-[3px]",
+            stageTheme.accentStripCls,
+          )}
         />
 
-        <div className="space-y-2 p-3">
-          <div className="flex items-center gap-1.5 text-[11px] text-muted-fg">
-            {!node.restricted &&
-              getPartnerIcon(meta.isInvoiceIn, meta.isInvoiceOut)}
-            <V2Text as="span" className="line-clamp-1 truncate">
-              {node.restricted ? (
-                <V2Text
-                  as="span"
-                  className="flex items-center gap-1 italic text-muted-fg"
-                >
-                  <Lock className="h-3 w-3" />{" "}
-                  {t("v2.traceability.node.restricted")}
-                </V2Text>
-              ) : (
-                subtitle
-              )}
-            </V2Text>
-          </div>
+        <div className="flex w-[300px] shrink-0 flex-col">
+          <V2TraceNodeCategoryHeader docType={node.docType} />
+          <V2TraceNodeHeader
+            meta={meta}
+            docNo={node.docNo}
+            copied={copied}
+            isCurrent={Boolean(node.isCurrent)}
+            restricted={Boolean(node.restricted)}
+            requiredResource={node.requiredResource}
+            canUnlink={canUnlink}
+            canOpen={canOpen}
+            isManual={isManual}
+            statusLabel={statusLabel}
+            onCopy={handleCopy}
+            onUnlink={handleUnlink}
+            onOpen={handleOpen}
+            t={t}
+          />
 
-          <div className="flex items-center justify-between border-t border-border/70 pt-2 font-mono text-xs">
-            <V2Text as="span" className="font-sans text-[11px] text-muted-fg">
-              {formatTraceDate(node.date)}
-            </V2Text>
-            {node.restricted ? (
-              <V2Text as="span" className="font-normal text-muted-fg">
-                ***
-              </V2Text>
-            ) : (
-              <V2Text
-                as="span"
-                className={amountCls}
-                title={t(meta.fullTitleKey)}
-              >
-                {amountText}
-              </V2Text>
-            )}
-          </div>
+          <V2TraceNodeBody node={node} meta={meta} t={t} />
+
+          <V2TraceNodeFooter
+            nodeId={node.id}
+            status={node.status}
+            isExpanded={isExpanded}
+            direction={direction}
+            collapsedChildrenCount={collapsedChildrenCount}
+            collapsedGroupId={collapsedGroupId}
+            branchGroupId={data.branchGroupId}
+            branchLinksCount={data.branchLinksCount}
+            isBranchCollapsed={data.isBranchCollapsed}
+            onToggleExpand={onToggleExpand}
+            onExpandGroup={onExpandGroup}
+            t={t}
+          />
         </div>
+
+        {showWing && (
+          <V2TraceNodeDetailWing
+            node={node}
+            stageTheme={stageTheme}
+            orientation={expandBottom ? "bottom" : "side"}
+            t={t}
+          />
+        )}
       </div>
-    );
-  },
-  (prev, next) =>
-    prev.selected === next.selected &&
-    prev.dragging === next.dragging &&
-    prev.data.node === next.data.node &&
-    prev.data.allowEdit === next.data.allowEdit,
-);
+    </div>
+  );
+}, areTraceNodePropsEqual);

@@ -11,7 +11,13 @@ Tra module cần sửa ở bảng dưới, rồi đọc `../../modules/<module>/
 | `bank-statements` | Tri thức frontend cho drawer xuất Excel sao kê ngân hàng / sổ quỹ tiền mặt (bản V2 trong src/v2/modules/bank-statements) |
 | `bom-core` | Module tri thức Định mức vật tư (BOM - Bill of Materials) trong erp-web |
 | `business-partners` | Module tri thức Đối tác (Khách hàng & Nhà cung cấp) bản V2 trong erp-web gồm V2 Core (src/v2/core/business-partners) và 2 thin modules (src/… |
+| `calendar-events-management` | Module Web V2 Footer Calendar Popover & Event Widget (`CalendarPopoverWidget`), tích hợp Multi Attachments V2 (`V2AttachmentsPanel`, `V2File… |
 | `cash-vouchers` | Tri thức frontend cho drawer tạo mới phiếu thu/chi tiền mặt (bản V2 trong src/v2/modules/cash-vouchers), được cầu nối V1 mở từ tab Sao kê ti… |
+| `cashflow-vouchers-garage` | Module tri thức Thu chi Garage V2 trong erp-web gồm lõi src/v2/core/cashflow-vouchers (kiểu phiếu, rule trạng thái và lệnh theo trạng thái, … |
+| `cashflow-vouchers-management` | Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/modules/cashflow-vouchers-management, route /cashflow-management-v2 chỉ admin, API … |
+| `company-profile-management` | Hồ sơ công ty V2 (Web Drawer-Only): core `src/v2/core/company-profile/` + module `src/v2/modules/company-profile-management/`, `shortName` c… |
+| `customer-care-garage` | Module Frontend V2 Chăm sóc khách garage qua Zalo OA (customer-care-garage) trong erp-web, ghép lõi họ customer-care-garage (`src/v2/core/cu… |
+| `debts-garage` | Module tri thức Công nợ Garage V2 trong erp-web gồm lõi src/v2/core/debts (kiểu, rule tuổi nợ/mốc/gộp/phạm vi, KPI, mốc thời gian, top list,… |
 | `employees-core` | Module tri thức Nhân viên V2 trong erp-web gồm lõi src/v2/core/employees và thin module src/v2/modules/employees-management (route /v2/emplo… |
 | `erp-inventory-adjustments` | Module tri thức Quản lý Kiểm kê & Điều chỉnh Kho trong ERP |
 | `erp-inventory-items` | Module tri thức Danh mục Mặt hàng & Master Data Kho trong ERP |
@@ -23,19 +29,23 @@ Tra module cần sửa ở bảng dưới, rồi đọc `../../modules/<module>/
 | `erp-suppliers` | Module tri thức Quản lý Đối Tác Kinh Doanh (Khách Hàng & Nhà Cung Cấp / Business Partners) trong erp-web |
 | `file-attachments` | Module web V2 file đính kèm dùng chung - client/hook src/v2/shared/files, organism V2AttachmentsPanel, tab "Tài liệu" ở drawer hóa đơn V2 và… |
 | `garage-cases` | Module tri thức Quản lý Vụ việc Dịch vụ Garage & Sửa chữa xe trên erp-web (Frontend) |
+| `garage-customers` | Module Frontend V2 Khách hàng garage (garage-customers, PageKey garage-customer-profiles) và ô SĐT khách dùng trên phiếu tiếp nhận, phiếu dị… |
 | `garage-dashboard` | Module tri thức Dashboard, Báo cáo Hiệu quả Garage, Quản lý Chi phí vận hành (OPEX) & Báo cáo Lợi nhuận (P&L) trong erp-api (kgara-api-core)… |
 | `garage-procurement-requests` | Module tri thức Frontend V2 cho Quản lý Đề nghị Mua hàng Garage (Garage Procurement Requests) trong erp-web |
 | `inventory-dashboard` | Module tri thức Dashboard Phân tích & Báo cáo Tồn kho Tổng quan trong ERP |
 | `inventory-movements-garage` | Module tri thức Frontend V2 cho Chứng từ kho Garage (danh sách gộp nhập mua hàng, nhập khác, xuất, điều chỉnh; thay trang Nhập kho Garage cũ… |
-| `items-garage` | Gợi ý mã hàng từ danh mục garage cho bảng dòng chứng từ (PR, PO, phiếu nhận hàng) trong erp-web, gồm LineItemCodeFieldProvider và GarageItem… |
+| `items-garage` | Danh mục hàng Garage trong erp-web (trang /garage-items, core src/v2/core/items-garage gồm API, bảng, drawer xem/sửa) và gợi ý mã hàng cho b… |
 | `loans-tool` | Module tri thức Frontend Quản lý Khoản Vay & Mô Phỏng Dòng Tiền (Loans & Cashflow Simulator V2) trong erp-web (v2/core/loans và v2/modules/l… |
+| `operating-expenses-garage` | Module tri thức Chi phí vận hành Garage V2 trong erp-web gồm lõi src/v2/core/operating-expenses (kiểu, rule nhóm chi phí, số tiền/OJ, kỳ, lặ… |
 | `production-core` | Module tri thức Quản lý Lệnh sản xuất (Production Orders / Manufacturing Orders) trong erp-web |
 | `rbac-core` | Module tri thức Quản lý Phân quyền, Vai trò & RBAC Core (Roles, Permissions & User Role Assignments) trong erp-api (rbac-core) và erp-web |
+| `spreadsheet-personal` | Module Frontend V2 Bảng tính cá nhân giống Excel (/spreadsheet-personal, slug cũ /personal-spreadsheets chuyển hướng) thuộc nhóm CÁ NHÂN (se… |
 | `transfer-qr` | Tri thức frontend cho drawer tạo mã QR chuyển khoản VietQR (lõi transfer-qr-core, module transfer-qr-bank-statements, nối vào dropdown Thao … |
 | `users-management` | Module tri thức Quản lý tài khoản V2 trong erp-web gồm lõi src/v2/core/users và thin module src/v2/modules/users-management (route /v2/users… |
 | `v2-admin-layout` | Module tri thức Kiến trúc Cổng Quản trị & Điều hành ERP V2 (/v2/admin/*) và phân tách hai luồng định tuyến (Nghiệp vụ thường /v2/* vs Cổng q… |
 | `v2-auth` | Module tri thức Đăng nhập V2 (V2LoginPage) theo kiến trúc ERP Web v2 (Atomic Design 5 tầng, Platform Split Desktop/Mobile, < 180 LoC, No Blu… |
 | `v2-foundation` | Module tri thức nền tảng V2 để dựng một module hoàn chỉnh (lấy erp-invoice làm chuẩn đối chiếu) trong erp-web: router và guard quyền, hook U… |
 | `v2-layout` | Module tri thức Kiến trúc Layout V2 (Floating 2-Cards, Platform Split Desktop/Mobile, Topbar 36px, Right Panel, TabBar, Sidebar) trong erp-w… |
+| `vehicle-receptions-garage` | Module Frontend V2 Phiếu tiếp nhận và bàn giao xe Garage (vehicle-receptions-garage) trong erp-web, ghép lõi họ vehicle-receptions (`src/v2/… |
 | `vinfast-parts-dashboard` | Module tri thức Giao diện Dashboard Tổng quan Phụ tùng VinFast trong erp-web |
 | `vinfast-parts-stock` | Module tri thức Giao diện Kho Phụ tùng VinFast (Tổng quan, Ô tô & Xe máy) trong erp-web |

@@ -1,14 +1,7 @@
+import { normalizeSearchText } from "@/v2/shared/utils/v2SearchNormalize";
 import type { V2ComboboxOption } from "./V2Combobox.type";
 
-/** Bỏ dấu tiếng Việt và hạ chữ thường để tìm không phân biệt dấu */
-export const normalizeSearchText = (text: string): string =>
-  text
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/đ/g, "d")
-    .replace(/Đ/g, "D")
-    .toLowerCase()
-    .trim();
+export { normalizeSearchText };
 
 export const filterV2ComboboxOptions = (
   options: V2ComboboxOption[],

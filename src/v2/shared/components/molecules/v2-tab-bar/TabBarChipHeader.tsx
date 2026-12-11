@@ -34,7 +34,7 @@ export const TabBarChipHeader: React.FC<TabBarChipHeaderProps> = ({
         variant="tab-pill"
         color="inherit"
         className={cn(
-          "text-xs leading-none truncate",
+          "text-xs leading-4 truncate",
           isActive
             ? "font-semibold text-foreground"
             : "font-medium text-muted-fg group-hover:text-foreground",
@@ -42,9 +42,14 @@ export const TabBarChipHeader: React.FC<TabBarChipHeaderProps> = ({
       >
         {label}
         {badgeCount !== undefined && (
-          <span className="font-mono text-[11px] font-normal text-muted-fg/80 ml-1">
+          <V2Text
+            as="span"
+            variant="tab-pill"
+            color="inherit"
+            className="tabular-nums text-[11px] font-normal text-muted-fg/80 ml-1"
+          >
             {`(${numberFormatter.format(badgeCount)})`}
-          </span>
+          </V2Text>
         )}
       </V2Text>
     </span>
@@ -53,7 +58,7 @@ export const TabBarChipHeader: React.FC<TabBarChipHeaderProps> = ({
         as="span"
         variant="tab-pill"
         color="inherit"
-        className="font-mono text-[11px] leading-none text-muted-fg/80 tabular-nums shrink-0"
+        className="tabular-nums text-[11px] leading-4 text-muted-fg/80 shrink-0"
       >
         {`${pct}%`}
       </V2Text>

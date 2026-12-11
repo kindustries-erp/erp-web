@@ -22,6 +22,8 @@ import { Input } from "@/shared/components/ui/input";
 import { Checkbox } from "@/shared/components/ui/checkbox";
 import { cn } from "@/shared/utils";
 import { formatCompositeFilterValue } from "@/shared/utils/format";
+import { normalizeSearchText } from "@/v2/shared/utils/v2SearchNormalize";
+import { matchesNumberKeyword } from "@/v2/shared/utils/v2NumberParse";
 import { useTranslation } from "react-i18next";
 import type { TableSortStateType, TableColumnAlignType } from "./types";
 
@@ -237,8 +239,16 @@ export function TableColumnHeaderFilter({
           opts = filterOptions;
         } else {
           const matchingOpts = filterOptions.filter((opt) => {
-            const labelLower = (opt.label || "").toLowerCase();
-            const valueLower = (opt.value || "").toLowerCase();
+            const labelStr = opt.label || "";
+            const valueStr = opt.value || "";
+            const formattedStr = formatOptionLabel
+              ? formatOptionLabel(labelStr || valueStr)
+              : "";
+            const labelNorm = normalizeSearchText(labelStr);
+            const valueNorm = normalizeSearchText(valueStr);
+            const formattedNorm = formattedStr
+              ? normalizeSearchText(formattedStr)
+              : "";
             return keywords.some((kw) => {
               let isExact = false;
               let cleanKw = kw;
@@ -246,12 +256,27 @@ export function TableColumnHeaderFilter({
                 isExact = true;
                 cleanKw = kw.slice(1, -1);
               }
-              const kwLower = cleanKw.toLowerCase();
+              const kwNorm = normalizeSearchText(cleanKw);
+              if (!kwNorm) return false;
+              if (
+                matchesNumberKeyword(labelStr, cleanKw, isExact) ||
+                matchesNumberKeyword(valueStr, cleanKw, isExact) ||
+                (formattedStr &&
+                  matchesNumberKeyword(formattedStr, cleanKw, isExact))
+              ) {
+                return true;
+              }
               if (isExact) {
-                return labelLower === kwLower || valueLower === kwLower;
+                return (
+                  labelNorm === kwNorm ||
+                  valueNorm === kwNorm ||
+                  formattedNorm === kwNorm
+                );
               }
               return (
-                labelLower.includes(kwLower) || valueLower.includes(kwLower)
+                labelNorm.includes(kwNorm) ||
+                valueNorm.includes(kwNorm) ||
+                formattedNorm.includes(kwNorm)
               );
             });
           });
@@ -303,6 +328,7 @@ export function TableColumnHeaderFilter({
     localSearch,
     debouncedLocalSearch,
     showBlankOption,
+    formatOptionLabel,
   ]);
 
   // Restore local search when popover opens, or sync when searchValue is changed/cleared from outside
@@ -444,19 +470,19 @@ export function TableColumnHeaderFilter({
             WebkitBackdropFilter: "blur(24px) saturate(200%)",
           }}
           className={cn(
-            "z-[9999] rounded-xl border border-border/70 p-0 shadow-[0_16px_40px_-8px_rgba(15,23,42,0.18),0_4px_12px_rgba(15,23,42,0.08),0_0_0_1px_rgba(255,255,255,0.6)_inset] outline-none",
+            "z-[9999] rounded-xl border border-border/80 dark:border-white/[0.06] p-0 shadow-[0_16px_40px_-8px_rgba(15,23,42,0.18),0_4px_12px_rgba(15,23,42,0.08)] dark:shadow-[0_16px_40px_-8px_rgba(0,0,0,0.6)] outline-none",
             dateRangeSlot ? "w-72" : "w-64",
           )}
         >
           {!hideSort && (
             <div className="flex items-center gap-1.5 border-b border-border p-2">
-              <div className="flex min-w-0 flex-1 rounded-lg border border-border/80 bg-muted/60 shadow-2xs overflow-hidden divide-x divide-border/60">
+              <div className="flex min-w-0 flex-1 rounded-lg border border-border/80 dark:border-white/[0.06] bg-muted/60 overflow-hidden divide-x divide-border/60 dark:divide-white/[0.06]">
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
                   className={cn(
-                    "h-7 min-w-0 flex-1 gap-1.5 rounded-none border-0 px-2 text-xs font-medium transition-all select-none cursor-pointer",
+                    "h-7 min-w-0 flex-1 gap-1.5 rounded-none border-0 px-2 text-xs font-medium transition-all select-none cursor-pointer focus-visible:outline-none focus-visible:ring-0",
                     sortState === "asc"
                       ? "bg-surface text-primary font-semibold shadow-2xs"
                       : "bg-surface/80 hover:bg-surface text-foreground/80 hover:text-foreground",
@@ -484,7 +510,7 @@ export function TableColumnHeaderFilter({
                   variant="ghost"
                   size="sm"
                   className={cn(
-                    "h-7 min-w-0 flex-1 gap-1.5 rounded-none border-0 px-2 text-xs font-medium transition-all select-none cursor-pointer",
+                    "h-7 min-w-0 flex-1 gap-1.5 rounded-none border-0 px-2 text-xs font-medium transition-all select-none cursor-pointer focus-visible:outline-none focus-visible:ring-0",
                     sortState === "desc"
                       ? "bg-surface text-primary font-semibold shadow-2xs"
                       : "bg-surface/80 hover:bg-surface text-foreground/80 hover:text-foreground",

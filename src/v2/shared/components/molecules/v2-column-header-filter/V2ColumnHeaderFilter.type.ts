@@ -1,3 +1,4 @@
+import type * as React from "react";
 import type {
   ColumnValueType,
   TableColumnAlign,
@@ -34,6 +35,12 @@ export const V2_IDLE_OPTIONS_STATE: V2FilterOptionsState = {
   onLoadMore: () => undefined,
 };
 
+export interface V2QuickOperatorPreset {
+  key: string;
+  label: string;
+  filter: V2OperatorFilter;
+}
+
 export interface V2ColumnHeaderFilterProps {
   columnKey: string;
   label: string;
@@ -50,12 +57,16 @@ export interface V2ColumnHeaderFilterProps {
   onDateRangeChange: (range: V2DateRange | null) => void;
   /** Xóa toàn bộ bộ lọc của riêng cột này */
   onClear: () => void;
+  /** Ẩn nhanh cột hiện tại từ popover header */
+  onHideColumn?: () => void;
   optionsState: V2FilterOptionsState;
   /** Báo cho organism biết popup đang mở/đóng để chỉ truy vấn options của cột đang mở */
   onOpenChange?: (open: boolean) => void;
   /** Từ khóa (đã debounce) dùng để thu hẹp danh sách options */
   onOptionsSearchChange?: (search: string) => void;
   formatOptionLabel?: (value: string) => string;
+  /** Nhóm lọc nhanh hiển thị dạng dropdown trong popover (chọn là áp dụng ngay). */
+  quickPresets?: V2QuickOperatorPreset[];
   align?: TableColumnAlign;
   className?: string;
 }
@@ -63,4 +74,7 @@ export interface V2ColumnHeaderFilterProps {
 export interface V2ColumnHeaderFilterPanelProps extends V2ColumnHeaderFilterProps {
   isActive: boolean;
   onClose: () => void;
+  searchInputRef?: React.RefObject<HTMLInputElement>;
+  /** Tự động commit mỗi lần chọn (dùng trong drawer lọc, ẩn nút Áp dụng riêng của card) */
+  autoCommit?: boolean;
 }

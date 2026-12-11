@@ -256,7 +256,7 @@
 .app-content {
   /* topbar(36px) top */
   padding-top: 36px;
-  padding-bottom: 12px !important;
+  padding-bottom: 0 !important;
   padding-left: 6px;
   padding-right: 6px;
 }
@@ -413,7 +413,7 @@
 .theme-orcaq .tab-bar-inner > div[data-tab-page] {
   border-radius: 0;
   padding: 6px 14px;
-  font-size: 12px;
+  font-size: calc(12px * var(--app-font-scale, 1));
   color: var(--orcaq-tab-inactive-fg);
   border-bottom: 2px solid transparent;
   transition:
@@ -490,7 +490,7 @@
     margin: 0;
     /* topbar(36px) top */
     padding-top: 36px !important;
-    padding-bottom: 8px !important;
+    padding-bottom: 0 !important;
     padding-left: 4px;
     padding-right: 4px;
     border-radius: 0;

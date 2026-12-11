@@ -67,7 +67,7 @@ export const TabBarPagePillView: React.FC<TabBarPagePillViewProps> = ({
       data-variant="pill"
       aria-label={ariaLabel || t("v2.tabBar.pageAriaLabel", "Tab trang")}
       className={cn(
-        "flex w-full items-center justify-between gap-2 border-b border-border/60 dark:border-white/[0.06] pb-2.5",
+        "flex w-full items-center justify-between gap-2 border-b border-border/60 dark:border-white/[0.06] pb-2",
         className,
       )}
     >

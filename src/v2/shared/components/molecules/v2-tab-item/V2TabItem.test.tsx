@@ -23,10 +23,13 @@ describe("V2TabItem Molecule", () => {
 
     const tab = screen.getByRole("tab", { name: /Tổng quan/ });
     expect(tab).toHaveAttribute("aria-selected", "true");
-    expect(tab).toHaveClass("rounded-lg", "font-semibold");
+    expect(tab).toHaveClass("h-6", "rounded-lg", "font-semibold");
 
-    // Active tab renders icon
-    expect(tab.querySelector("svg")).toBeInTheDocument();
+    // Active tab renders icon and aligned label
+    const iconSvg = tab.querySelector("svg");
+    expect(iconSvg).toBeInTheDocument();
+    expect(iconSvg).toHaveClass("block");
+    expect(screen.getByText("Tổng quan")).toHaveClass("leading-[14px]");
 
     fireEvent.click(tab);
     expect(handleClick).toHaveBeenCalledTimes(1);
@@ -78,5 +81,52 @@ describe("V2TabItem Molecule", () => {
 
     const tab = screen.getByRole("tab", { name: /Kéo thả/ });
     expect(tab).toHaveClass("opacity-50", "scale-[1.02]");
+  });
+
+  it("renders icon-only with sr-only label and AppTooltip when isPinned is true (even when inactive)", () => {
+    render(
+      <V2TabItem
+        id="pinned-dashboard"
+        label="Tổng quan"
+        icon={LayoutDashboard}
+        isActive={false}
+        isPinned={true}
+        isClosable={true}
+      />,
+    );
+
+    const tab = screen.getByRole("tab", { name: "Tổng quan" });
+    expect(tab).toHaveAttribute("data-pinned", "true");
+    expect(tab).toHaveClass("h-6", "w-6", "px-0", "justify-center");
+
+    // Icon vẫn hiện dù tab không active
+    expect(
+      tab.querySelector("[data-testid='v2-tab-item-icon'] svg"),
+    ).toBeInTheDocument();
+
+    // Label bị ẩn trực quan bằng sr-only
+    const hiddenLabel = screen.getByText("Tổng quan");
+    expect(hiddenLabel).toHaveClass("sr-only");
+
+    // Không có nút đóng khi đã ghim
+    expect(
+      screen.queryByRole("button", { name: /Đóng tab/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("falls back to Pin icon when isPinned is true and icon is omitted", () => {
+    render(
+      <V2TabItem
+        id="pinned-no-icon"
+        label="Tài liệu"
+        isActive={false}
+        isPinned={true}
+      />,
+    );
+
+    const tab = screen.getByRole("tab", { name: "Tài liệu" });
+    expect(
+      tab.querySelector("[data-testid='v2-tab-item-icon'] svg"),
+    ).toBeInTheDocument();
   });
 });

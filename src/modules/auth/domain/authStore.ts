@@ -16,8 +16,13 @@ import {
   type UserPreferencesPayload,
 } from "@/modules/auth/api/auth.core";
 import { type AppTheme, useAppStore } from "@/core/config/appStore";
+import { applyLoginLanding } from "@/core/config/appStore/loginLanding";
+import type { PageKey } from "@/shared/types";
 import { useUIStore } from "@/core/config/uiStore";
 import { useUserPreferencesStore } from "@/shared/hooks/useUserPreferences";
+import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
+import { resolveFirstPermittedPage } from "@/v2/app/layouts/v2-app-layout/navigation/defaultPermittedPage";
+import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 
 // ── Compat types — giữ đủ shape để component cũ không TS-error ───────────────
 
@@ -114,6 +119,9 @@ function applyUserPreferences(prefs?: UserPreferencesPayload) {
   if (prefs.tableConfigs) {
     useUserPreferencesStore.getState().hydrateFromServer(prefs.tableConfigs);
   }
+  if (prefs.uiConfigs) {
+    useV2UiSettingsStore.getState().applyServerUiConfigs(prefs.uiConfigs);
+  }
 }
 
 // ── State interface — compat với consumers cũ ─────────────────────────────────
@@ -127,8 +135,9 @@ interface AuthState {
   effectivePermissions: EffectiveCollectionPermission[]; // luôn []
   loading: boolean;
   error: string | null;
-  canImpersonate: boolean;
   impersonation: ImpersonationMetadata | null;
+  /** Đang đổi người dùng (dưới quyền / quay lại): tab và quyền chưa khớp nhau. */
+  switchingSession: boolean;
   actorAccessToken: string | null;
   actorRefreshToken: string | null;
   actorExpiresAt: number | null;
@@ -147,6 +156,13 @@ interface AuthState {
   impersonateAction: (targetUserId: string) => Promise<void>;
 }
 
+/**
+ * Quyền "Đăng nhập dưới quyền" suy thẳng từ email đang đăng nhập (profile được
+ * persist), nên đúng ngay sau đăng nhập và sau reload khi bootstrap chưa xong.
+ */
+export const selectCanImpersonate = (s: AuthState): boolean =>
+  isAdminEmail(s.profile?.email);
+
 // ── Store ─────────────────────────────────────────────────────────────────────
 
 export const useAuthStore = create<AuthState>()(
@@ -160,8 +176,8 @@ export const useAuthStore = create<AuthState>()(
       effectivePermissions: [],
       loading: false,
       error: null,
-      canImpersonate: false as const,
       impersonation: null,
+      switchingSession: false,
       actorAccessToken: null,
       actorRefreshToken: null,
       actorExpiresAt: null,
@@ -184,32 +200,37 @@ export const useAuthStore = create<AuthState>()(
               : null,
             _raw: data,
             profile,
-            loading: false,
             error: null,
             impersonation: { active: false },
-            canImpersonate: profile.email === "admin@liouni.com",
           });
           useUIStore.getState().resetShellState();
-          useAppStore.getState().login();
+          // Tải quyền TRƯỚC khi vào shell (`loading` vẫn bật): shell không bao giờ
+          // được vẽ khi chưa biết người dùng mở được trang nào.
+          let full: CoreProfileResponse | null = null;
+          try {
+            full = await getProfileApi();
+          } catch {
+            // non-blocking: App tải lại profile sau khi vào shell
+          }
+          // Phiên bị xoá trong lúc tải profile (token bị từ chối).
+          if (!get().accessToken) throw new Error("session cleared");
+          // Từ đây tới login() không được có `await`.
           if (data.preferences) {
             applyUserPreferences(data.preferences);
           }
-          // Best-effort: load full profile
-          try {
-            const raw = await getProfileApi();
-            set({
-              employee: profileToEmployee(raw),
-              effectivePermissions: mapCorePermissionsToEffective(
-                raw.permissions,
-              ),
-              canImpersonate: raw.email === "admin@liouni.com",
-            });
-            if (raw.preferences) {
-              applyUserPreferences(raw.preferences);
+          let firstPage: PageKey = "dashboard";
+          if (full) {
+            const perms = mapCorePermissionsToEffective(full.permissions);
+            const emp = profileToEmployee(full);
+            set({ employee: emp, effectivePermissions: perms });
+            if (full.preferences) {
+              applyUserPreferences(full.preferences);
             }
-          } catch {
-            // non-blocking
+            firstPage = resolveFirstPermittedPage(perms, emp.email);
           }
+          applyLoginLanding(firstPage);
+          set({ loading: false });
+          useAppStore.getState().login();
         } catch (err: unknown) {
           const message =
             (err as { response?: { data?: { message?: string } } })?.response
@@ -241,6 +262,9 @@ export const useAuthStore = create<AuthState>()(
           impersonation: null,
         });
         useUIStore.getState().resetShellState();
+        // Đăng xuất chủ động: người đăng nhập sau không rơi vào trang của người trước.
+        // (Hết phiên đi qua clearAuth và giữ nguyên URL để quay lại.)
+        window.history.replaceState(null, "", "/");
         useAppStore.getState().logout();
       },
 
@@ -320,7 +344,6 @@ export const useAuthStore = create<AuthState>()(
             effectivePermissions: mapCorePermissionsToEffective(
               raw.permissions,
             ),
-            canImpersonate: raw.email === "admin@liouni.com",
           });
           useAppStore.getState().login();
           if (raw.preferences) {
@@ -340,47 +363,59 @@ export const useAuthStore = create<AuthState>()(
         } = get();
         if (!impersonation?.active || !actorAccessToken) return;
 
+        set({ switchingSession: true });
         try {
-          const raw = localStorage.getItem("erp-auth");
-          const obj = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
-          obj.state = {
-            ...(obj.state as object | undefined),
+          try {
+            const raw = localStorage.getItem("erp-auth");
+            const obj = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+            obj.state = {
+              ...(obj.state as object | undefined),
+              accessToken: actorAccessToken,
+              refreshToken: actorRefreshToken,
+              expiresAt: actorExpiresAt,
+              actorAccessToken: null,
+              actorRefreshToken: null,
+              actorExpiresAt: null,
+              impersonation: null,
+            };
+            localStorage.setItem("erp-auth", JSON.stringify(obj));
+          } catch {
+            // silent
+          }
+
+          set({
             accessToken: actorAccessToken,
             refreshToken: actorRefreshToken,
             expiresAt: actorExpiresAt,
             actorAccessToken: null,
             actorRefreshToken: null,
             actorExpiresAt: null,
-            impersonation: null,
-          };
-          localStorage.setItem("erp-auth", JSON.stringify(obj));
-        } catch {
-          // silent
+            impersonation: { active: false },
+          });
+
+          useUIStore.getState().resetShellState();
+          await get().bootstrapAction();
+          const restoredState = get();
+          const restoredDefaultPage = resolveFirstPermittedPage(
+            restoredState.effectivePermissions,
+            restoredState.employee?.email ?? restoredState.profile?.email,
+          );
+          useAppStore.getState().resetTabsToDefault(restoredDefaultPage, true);
+          useUIStore.getState().showToast({
+            title: "Đã quay lại admin",
+          });
+        } finally {
+          set({ switchingSession: false });
         }
-
-        set({
-          accessToken: actorAccessToken,
-          refreshToken: actorRefreshToken,
-          expiresAt: actorExpiresAt,
-          actorAccessToken: null,
-          actorRefreshToken: null,
-          actorExpiresAt: null,
-          impersonation: { active: false },
-        });
-
-        useUIStore.getState().resetShellState();
-        await get().bootstrapAction();
-        useUIStore.getState().showToast({
-          title: "Đã quay lại admin",
-        });
       },
 
       impersonateAction: async (targetUserId: string) => {
         const { profile, accessToken, refreshToken, expiresAt } = get();
-        if (!profile || profile.email !== "admin@liouni.com") return;
+        if (!profile || !isAdminEmail(profile.email)) return;
 
         try {
           const data = await impersonateApi(targetUserId);
+          set({ switchingSession: true });
 
           try {
             const raw = localStorage.getItem("erp-auth");
@@ -417,10 +452,18 @@ export const useAuthStore = create<AuthState>()(
 
           useUIStore.getState().resetShellState();
           await get().bootstrapAction();
+          const targetState = get();
+          const targetDefaultPage = resolveFirstPermittedPage(
+            targetState.effectivePermissions,
+            targetState.employee?.email ?? targetState.profile?.email,
+          );
+          useAppStore.getState().resetTabsToDefault(targetDefaultPage, true);
           useUIStore.getState().showToast({
             title: "Đã đăng nhập dưới quyền user khác",
           });
+          set({ switchingSession: false });
         } catch (err: unknown) {
+          set({ switchingSession: false });
           const message =
             (err as { response?: { data?: { message?: string } } })?.response
               ?.data?.message ?? "Chuyển đổi user thất bại";

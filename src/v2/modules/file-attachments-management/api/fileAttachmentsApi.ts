@@ -96,6 +96,12 @@ export const fileAttachmentsV2Api = {
     );
     return data.data;
   },
+  downloadBlob: async (id: string): Promise<Blob> => {
+    const { data } = await v2HttpClient.get<Blob>(`${BASE}/${id}/content`, {
+      responseType: "blob",
+    });
+    return data;
+  },
   purge: async (ids: string[]): Promise<PurgeResult> => {
     const { data } = await v2HttpClient.post<PurgeEnvelopeDto>(
       `${BASE}/purge`,

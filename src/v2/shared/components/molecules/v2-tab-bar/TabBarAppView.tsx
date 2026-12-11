@@ -7,6 +7,7 @@ import {
   useSensor,
   useSensors,
   type DragEndEvent,
+  type Modifier,
 } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -14,6 +15,8 @@ import {
   sortableKeyboardCoordinates,
   arrayMove,
 } from "@dnd-kit/sortable";
+import { V2Divider } from "@/v2/shared/components/atoms";
+import type { V2PopoverSide } from "@/v2/shared/types";
 import { cn } from "@/v2/shared/utils/cn";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { SortableTabItem } from "./SortableTabItem";
@@ -27,21 +30,30 @@ interface TabBarAppViewProps extends Omit<
   activeKey: string;
   onSelect: (key: string) => void;
   onTabClose?: (key: string) => void;
+  onTabContextMenu?: (key: string, event: React.MouseEvent) => void;
   onTabsReorder?: (newTabs: V2TabItemData[]) => void;
   extra?: React.ReactNode;
   className?: string;
   ariaLabel?: string;
+  tooltipSide?: V2PopoverSide | `${V2PopoverSide}`;
 }
+
+const restrictToHorizontalAxis: Modifier = ({ transform }) => ({
+  ...transform,
+  y: 0,
+});
 
 export const TabBarAppView: React.FC<TabBarAppViewProps> = ({
   tabs: initialTabs,
   activeKey,
   onSelect,
   onTabClose,
+  onTabContextMenu,
   onTabsReorder,
   extra,
   className,
   ariaLabel,
+  tooltipSide,
 }) => {
   const { t } = useV2Translation();
   const scrollRef = React.useRef<HTMLDivElement>(null);
@@ -63,22 +75,24 @@ export const TabBarAppView: React.FC<TabBarAppViewProps> = ({
   const handleDragEnd = React.useCallback(
     (event: DragEndEvent) => {
       const { active, over } = event;
-      if (over && active.id !== over.id) {
-        setItems((currentItems) => {
-          const oldIndex = currentItems.findIndex(
-            (item) => ((item.id ?? item.key) || "") === active.id,
-          );
-          const newIndex = currentItems.findIndex(
-            (item) => ((item.id ?? item.key) || "") === over.id,
-          );
-          if (oldIndex !== -1 && newIndex !== -1) {
-            const reordered = arrayMove(currentItems, oldIndex, newIndex);
-            onTabsReorder?.(reordered);
-            return reordered;
-          }
-          return currentItems;
-        });
-      }
+      if (!over || active.id === over.id) return;
+      setItems((currentItems) => {
+        const oldIndex = currentItems.findIndex(
+          (item) => ((item.id ?? item.key) || "") === active.id,
+        );
+        const newIndex = currentItems.findIndex(
+          (item) => ((item.id ?? item.key) || "") === over.id,
+        );
+        if (oldIndex === -1 || newIndex === -1) return currentItems;
+
+        const moved = arrayMove(currentItems, oldIndex, newIndex);
+        const reordered = [
+          ...moved.filter((t) => t.isPinned),
+          ...moved.filter((t) => !t.isPinned),
+        ];
+        onTabsReorder?.(reordered);
+        return reordered;
+      });
     },
     [onTabsReorder],
   );
@@ -93,6 +107,17 @@ export const TabBarAppView: React.FC<TabBarAppViewProps> = ({
     () => items.map((tab) => (tab.id ?? tab.key) || ""),
     [items],
   );
+  const lastPinnedIndex = React.useMemo(() => {
+    let idx = -1;
+    items.forEach((tab, i) => {
+      if (tab.isPinned) idx = i;
+    });
+    return idx;
+  }, [items]);
+  const hasUnpinned = React.useMemo(
+    () => items.some((tab) => !tab.isPinned),
+    [items],
+  );
 
   return (
     <div
@@ -100,34 +125,46 @@ export const TabBarAppView: React.FC<TabBarAppViewProps> = ({
       role="tablist"
       aria-label={ariaLabel || t("v2.tabBar.ariaLabel", "Thanh tab đa nhiệm")}
       className={cn(
-        "v2-tab-bar flex h-9 min-h-[36px] w-full bg-background/80 dark:bg-[color:var(--main-panel-bg,#181a20)]/85 backdrop-blur-md px-3 sm:px-4 select-none flex-shrink-0 rounded-t-2xl border-b border-border dark:border-white/[0.06] items-center justify-between",
+        "v2-tab-bar flex h-9 min-h-[36px] w-full bg-[color:var(--main-panel-bg,var(--background))] backdrop-blur-md px-3 sm:px-4 select-none flex-shrink-0 rounded-t-2xl border-b border-[color:var(--main-panel-border,var(--border))] items-center justify-between",
         className,
       )}
     >
       <div
         ref={scrollRef}
         onWheel={handleWheel}
-        className="flex items-center gap-1.5 flex-1 min-w-0 h-full overflow-x-auto overflow-y-hidden scrollbar-none py-1 mr-2"
+        className="flex items-center gap-1.5 flex-1 min-w-0 h-full overflow-x-auto overflow-y-hidden overscroll-none scrollbar-none mr-2"
       >
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
+          modifiers={[restrictToHorizontalAxis]}
+          autoScroll={{ threshold: { x: 0.1, y: 0 } }}
           onDragEnd={handleDragEnd}
         >
           <SortableContext
             items={tabKeys}
             strategy={horizontalListSortingStrategy}
           >
-            {items.map((tab) => {
+            {items.map((tab, index) => {
               const tabKey = (tab.id ?? tab.key) || "";
               return (
-                <SortableTabItem
-                  key={tabKey}
-                  tab={tab}
-                  isActive={activeKey === tabKey}
-                  onSelect={onSelect}
-                  onClose={onTabClose}
-                />
+                <React.Fragment key={tabKey}>
+                  <SortableTabItem
+                    tab={tab}
+                    isActive={activeKey === tabKey}
+                    onSelect={onSelect}
+                    onClose={onTabClose}
+                    onContextMenu={onTabContextMenu}
+                    tooltipSide={tooltipSide}
+                  />
+                  {index === lastPinnedIndex && hasUnpinned && (
+                    <V2Divider
+                      orientation="vertical"
+                      data-testid="v2-tab-bar-pinned-divider"
+                      className="h-4 w-px min-w-[1px] bg-[color:var(--main-panel-border,var(--border))] mx-1.5 shrink-0"
+                    />
+                  )}
+                </React.Fragment>
               );
             })}
           </SortableContext>

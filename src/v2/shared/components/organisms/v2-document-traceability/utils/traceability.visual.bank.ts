@@ -12,6 +12,7 @@ import {
 /** Giao dịch ngoài ERP (nhập tay), nhận diện theo id, nguồn, số chứng từ hoặc nội dung */
 export function isManualSettlementNode(node: TraceabilityVisualInput): boolean {
   if (node.docType !== "BANK_TXN") return false;
+  if (node.metadata?.isOffSystem === true) return true;
   if (node.id?.startsWith("manual-")) return true;
   if (node.sourceChannel === "OFF_SYSTEM_MANUAL") return true;
   if (node.docNo?.includes("NGOAI")) return true;

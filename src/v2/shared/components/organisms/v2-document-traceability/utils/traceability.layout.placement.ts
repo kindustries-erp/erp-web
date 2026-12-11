@@ -1,14 +1,20 @@
-import type {
+import {
   TraceabilityLayoutDirection,
-  TraceabilityStageConfig,
+  type TraceabilityStageConfig,
 } from "../types/traceability.type";
 
 export const CARD_WIDTH = 300;
+export const EXPANDED_CARD_WIDTH = 640;
+export const EXPANDED_GARAGE_WIDTH = 660;
+export const MINIMAL_CARD_WIDTH = 190;
+export const MINIMAL_CARD_HEIGHT = 62;
+export const MINIMAL_HORIZONTAL_GAP = 100;
+export const MINIMAL_VERTICAL_GAP = 76;
 
 /** Bố cục ngang: mỗi giai đoạn là một cột, chứng từ xếp dọc */
 export const HORIZONTAL = {
   columnWidth: 300,
-  columnGap: 160,
+  columnGap: 220,
   stageStartY: 36,
   headerHeight: 0,
   rowGap: 180,
@@ -21,7 +27,7 @@ export const VERTICAL = {
   minRowWidth: 780,
   rowHeight: 190,
   stageStartY: 36,
-  rowGap: 120,
+  rowGap: 150,
   cardGap: 30,
   headerHeight: 20,
   edgePadding: 20,
@@ -42,7 +48,7 @@ export function placeStage(
   maxDocs: number,
   customDimensions?: { width: number; height: number },
 ): StagePlacement {
-  if (direction === "horizontal") {
+  if (direction === TraceabilityLayoutDirection.HORIZONTAL) {
     const defaultHeight = Math.max(
       HORIZONTAL.minColumnHeight,
       HORIZONTAL.headerHeight +
@@ -76,7 +82,7 @@ export function placeDocument(
   docIndex: number,
   stageWidth: number,
 ): { x: number; y: number } {
-  if (direction === "horizontal") {
+  if (direction === TraceabilityLayoutDirection.HORIZONTAL) {
     return {
       x: (stageWidth - CARD_WIDTH) / 2,
       y: HORIZONTAL.headerHeight + docIndex * HORIZONTAL.rowGap,

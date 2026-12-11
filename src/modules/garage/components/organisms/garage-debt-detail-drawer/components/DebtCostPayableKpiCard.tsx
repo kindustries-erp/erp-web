@@ -5,6 +5,10 @@ import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { money } from "@/shared/utils/format";
 import { cn } from "@/shared/utils";
 import type { GarageTrendItem } from "@/modules/garage/api/garageDashboardApi";
+import {
+  payableTotalByInvoice,
+  payableTotalOf,
+} from "@/modules/garage/utils/garageTrendPayable";
 
 export interface DebtCostPayableKpiCardProps {
   item: GarageTrendItem;
@@ -13,16 +17,17 @@ export interface DebtCostPayableKpiCardProps {
 export const DebtCostPayableKpiCard: React.FC<DebtCostPayableKpiCardProps> = ({
   item,
 }) => {
-  const totalCost = item.cost ?? 0;
+  const totalCost = payableTotalOf(item);
+  const byInvoice = payableTotalByInvoice(item);
   const totalPaid = item.paidCost ?? 0;
   const totalPayable = item.payableCost ?? Math.max(0, totalCost - totalPaid);
   const paymentRate =
     item.costPaymentRate ?? (totalCost > 0 ? (totalPaid / totalCost) * 100 : 0);
   const isHighRate = paymentRate >= 90;
 
-  const costWithInv = item.costWithInvoice ?? 0;
+  const costWithInv = byInvoice.withInvoice;
   const payableWithInv = item.payableCostWithInvoice ?? 0;
-  const costNoInv = item.costNoInvoice ?? 0;
+  const costNoInv = byInvoice.noInvoice;
   const payableNoInv = item.payableCostNoInvoice ?? 0;
 
   return (

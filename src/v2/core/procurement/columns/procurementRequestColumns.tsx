@@ -7,6 +7,12 @@ import type { V2Column } from "@/v2/shared/components/organisms/v2-standard-tabl
 import { ProcurementStatusBadge } from "../components/molecules/procurement-status-badge";
 import { ProcurementLinkedDocCell } from "../components/molecules/procurement-linked-doc-cell";
 import type { ProcurementRequestRow } from "../procurement.types";
+import type { ProcurementDrawerAttachments } from "../procurement.drawer.type";
+import { ProcurementRequestContentCell } from "../components/molecules/procurement-request-content-cell";
+import {
+  formatVnDateTime,
+  ProcurementRequestDateCell,
+} from "../components/molecules/procurement-request-date-cell";
 import {
   getOrderingStatusOptions,
   getRequestStatusOptions,
@@ -19,9 +25,6 @@ const formatMoney = (value: string | number | null | undefined) =>
     ? "—"
     : Number(value).toLocaleString("vi-VN", { maximumFractionDigits: 0 });
 
-const formatDate = (value: string | null | undefined) =>
-  value ? value.slice(0, 10) : "—";
-
 /**
  * Cột bảng đề nghị mua hàng (PR) garage chuẩn V2 table.
  * `openLinked` mở đơn mua liên quan (drawer PO) ngay trên trang.
@@ -30,6 +33,7 @@ export function buildProcurementRequestColumns(
   t: T,
   openDetail?: (id: string) => void,
   openLinked?: (id: string) => void,
+  attachments?: ProcurementDrawerAttachments,
 ): V2Column<ProcurementRequestRow>[] {
   return [
     {
@@ -37,7 +41,7 @@ export function buildProcurementRequestColumns(
       ...headerFilter(t("v2.procurement.columns.requestNo", "Số đề nghị"), {
         showBlankOption: false,
       }),
-      size: 160,
+      size: 240,
       mobileSlot: "title",
       summary: {
         variant: "label",
@@ -57,10 +61,10 @@ export function buildProcurementRequestColumns(
       ...headerFilter.date(
         t("v2.procurement.columns.requestDate", "Ngày đề nghị"),
       ),
-      size: 130,
+      size: 190,
       align: TableColumnAlign.RIGHT,
       mobileSlot: "subtitle",
-      cell: (row) => formatDate(row.requestDate ?? row.createdAt),
+      cell: (row) => <ProcurementRequestDateCell row={row} t={t} />,
     },
     {
       key: "title",
@@ -70,7 +74,22 @@ export function buildProcurementRequestColumns(
       cell: (row) => row.title ?? "—",
     },
     {
+      key: "content",
+      label: t("v2.procurement.columns.content", "Nội dung kèm"),
+      size: 220,
+      mobileSlot: "meta",
+      cell: (row) => (
+        <ProcurementRequestContentCell
+          row={row}
+          t={t}
+          attachments={attachments}
+        />
+      ),
+    },
+    {
       key: "branchName",
+      // Chỉ hiện ở chế độ "Tất cả cột"
+      defaultHidden: true,
       ...headerFilter(t("v2.procurement.columns.branch", "Chi nhánh")),
       size: 140,
       mobileSlot: "hidden",
@@ -78,6 +97,9 @@ export function buildProcurementRequestColumns(
     },
     {
       key: "estimatedTotal",
+      // Chỉ hiện ở chế độ "Tất cả cột"
+      defaultHidden: true,
+      mobileSlot: "hidden",
       ...headerFilter.amount(
         t("v2.procurement.columns.estimatedTotal", "Tổng dự kiến"),
       ),
@@ -99,6 +121,16 @@ export function buildProcurementRequestColumns(
       align: TableColumnAlign.CENTER,
       mobileSlot: "badge",
       cell: (row) => <ProcurementStatusBadge value={row.status} t={t} />,
+    },
+    {
+      key: "approvedAt",
+      ...headerFilter.date(
+        t("v2.procurement.columns.approvedAt", "Ngày duyệt"),
+      ),
+      size: 170,
+      align: TableColumnAlign.RIGHT,
+      mobileSlot: "meta",
+      cell: (row) => formatVnDateTime(row.approval?.approve?.at),
     },
     {
       key: "orderingStatus",
@@ -133,6 +165,8 @@ export function buildProcurementRequestColumns(
     },
     {
       key: "createdBy",
+      // Chỉ hiện ở chế độ "Tất cả cột"
+      defaultHidden: true,
       ...headerFilter(t("v2.procurement.columns.createdBy", "Người tạo")),
       size: 140,
       mobileSlot: "meta",
@@ -149,6 +183,8 @@ export function buildProcurementRequestColumns(
     },
     {
       key: "approver",
+      // Chỉ hiện ở chế độ "Tất cả cột"
+      defaultHidden: true,
       ...headerFilter(t("v2.procurement.columns.approver", "Người duyệt")),
       size: 160,
       mobileSlot: "meta",

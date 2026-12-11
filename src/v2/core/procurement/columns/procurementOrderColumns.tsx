@@ -37,7 +37,7 @@ export function buildProcurementOrderColumns(
       ...headerFilter(t("v2.procurement.columns.orderNo", "Số đơn"), {
         showBlankOption: false,
       }),
-      size: 150,
+      size: 220,
       mobileSlot: "title",
       summary: {
         variant: "label",

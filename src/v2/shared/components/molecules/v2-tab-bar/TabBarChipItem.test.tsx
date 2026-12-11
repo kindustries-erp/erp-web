@@ -24,6 +24,20 @@ describe("TabBarChipItem", () => {
     expect(screen.queryByRole("progressbar")).toBeNull();
   });
 
+  it("nhãn chip dùng line-height 16px, không còn leading-none làm cắt dấu tiếng Việt", () => {
+    render(
+      <TabBarChipItem
+        tab={{ ...tab, label: "Đề nghị mua hàng" }}
+        isActive
+        total={69}
+        onSelect={vi.fn()}
+      />,
+    );
+    const btn = screen.getByRole("tab", { name: /Đề nghị mua hàng/ });
+    expect(btn.querySelector(".leading-4")).not.toBeNull();
+    expect(btn.querySelector(".leading-none")).toBeNull();
+  });
+
   it("applies the tone dot colour", () => {
     const { container } = render(
       <TabBarChipItem

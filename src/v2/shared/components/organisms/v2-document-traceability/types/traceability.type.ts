@@ -24,6 +24,7 @@ export type TraceabilityRelationType =
   | "ADJUSTS"
   | "ADJUSTED_BY"
   | "CASE_ATTACHED"
+  | "CASHFLOW_LINK"
   | "MATERIAL_FOR"
   | "OUTPUT_OF";
 
@@ -49,6 +50,8 @@ export interface TraceabilityNode {
   partnerName?: string | null;
   hasPermission: boolean;
   restricted: boolean;
+  /** Không gỡ được ở màn hình đang xem (ví dụ phải gỡ ở chứng từ nguồn); vẫn mở xem được. */
+  unlinkLocked?: boolean;
   requiredResource: string;
   sourceChannel?: string;
   metadata?: Record<string, unknown>;
@@ -99,5 +102,17 @@ export interface TraceabilityStageConfig {
   bgCls: string;
 }
 
-export type TraceabilityViewMode = "canvas" | "pipeline" | "table";
-export type TraceabilityLayoutDirection = "horizontal" | "vertical";
+export enum TraceabilityViewMode {
+  CANVAS = "canvas",
+  PIPELINE = "pipeline",
+  TABLE = "table",
+}
+export enum TraceabilityLayoutDirection {
+  HORIZONTAL = "horizontal",
+  VERTICAL = "vertical",
+}
+
+export enum TraceabilityCanvasVariant {
+  DEFAULT = "default",
+  MINIMALIST = "minimalist",
+}

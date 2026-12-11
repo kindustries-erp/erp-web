@@ -6,6 +6,7 @@ import { useV2TableColumns } from "../hooks/V2StandardTable.hook";
 import { useV2RowExpansion } from "../hooks/V2StandardTable.expand.hook";
 import { useV2TableController } from "../hooks/V2StandardTable.controller.hook";
 import { useV2FilterPanelToolbar } from "../filterpanel/V2StandardTable.filterpanel.hook";
+import { useV2DesktopDrawerRoutes } from "./V2StandardTable.desktop.drawer.hook";
 import { useV2DesktopToolbar } from "../toolbar/V2StandardTable.toolbar.hook";
 import { useV2TableScroll } from "../hooks/V2StandardTable.scroll.hook";
 import { useV2TableSummary } from "../summary/V2StandardTable.summary.hook";
@@ -17,6 +18,8 @@ import {
   useV2ViewPresets,
   type V2ViewPresetsApi,
 } from "../hooks/V2StandardTable.views.hook";
+import { useV2SelectionSummaryModel } from "../hooks/V2StandardTable.selectionSummary";
+import { useV2PublishSelectionSummary } from "../hooks/V2StandardTable.selectionSummaryPublish";
 import type { V2StandardTableProps } from "../V2StandardTable.type";
 
 /** Toàn bộ state và bảng TanStack của bản desktop; component chỉ lo JSX */
@@ -30,6 +33,8 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
   const prefs = useV2ColumnPreferences({
     tableId,
     columnKeys,
+    // Hook so theo chuỗi khóa ghép, mảng mới mỗi lần render không làm tính lại.
+    defaultHiddenKeys: columns.filter((c) => c.defaultHidden).map((c) => c.key),
     storage: props.preferencesStorage,
   });
   const expansion = useV2RowExpansion({
@@ -61,6 +66,16 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
     loading,
   });
   const hasSummary = columns.some((column) => column.summary);
+  const selectionSummary = useV2SelectionSummaryModel({
+    columns,
+    items: view.rows,
+    getRowKey,
+    selectedKeys: selection.keys,
+    enableRowSelection,
+    option: props.selectionSummary,
+  });
+  const selectionOwner = React.useId();
+  useV2PublishSelectionSummary(selectionOwner, selectionSummary);
   const totalPages = Math.max(1, Math.ceil(view.total / state.query.pageSize));
   const { menu, menuRowKey, menuGroups } = useV2RowMenu(
     view.rows,
@@ -147,6 +162,20 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
     viewPresets,
     props.enableColumnVisibility,
   );
+  const hasTableSettings = Boolean(
+    toolbarConfig?.tableSettings && toolbarProps.columnToggle,
+  );
+  const {
+    resolvedToolbarProps,
+    requestedTab,
+    inlineCreateMode,
+    setInlineCreateMode,
+  } = useV2DesktopDrawerRoutes(
+    panel,
+    toolbarProps,
+    viewPresets,
+    hasTableSettings,
+  );
 
   return {
     columns,
@@ -159,6 +188,9 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
     table,
     columnsByKey,
     filters,
+    orderedKeys: prefs.orderedKeys,
+    onReorderColumns: prefs.setOrder,
+    onToggleColumn: prefs.toggleColumn,
     layoutKey,
     menuRowKey,
     menu,
@@ -167,8 +199,13 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
     hasSummary,
     totalPages,
     panel,
+    views,
     filterPresets,
-    toolbarProps,
+    toolbarProps: resolvedToolbarProps,
+    requestedTab,
+    inlineCreateMode,
+    setInlineCreateMode,
+    hasTableSettings,
     isFullscreen,
     emptyLabel: props.emptyLabel ?? t("v2.table.empty", "Không có dữ liệu"),
     loadingLabel: t("v2.table.loading", "Đang tải dữ liệu..."),

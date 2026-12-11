@@ -1,0 +1,30 @@
+import { describe, expect, it, vi } from "vitest";
+import { act, renderHook, waitFor } from "@testing-library/react";
+import * as React from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+vi.mock("../garageCashflowApi", () => ({
+  garageCashflowApi: { cancel: vi.fn().mockResolvedValue({ id: "v1" }) },
+}));
+
+import { useGarageCashflowMutations } from "./useGarageCashflowMutations";
+
+describe("useGarageCashflowMutations", () => {
+  it("hủy phiếu làm mới thu chi, công nợ và phiếu dịch vụ", async () => {
+    const qc = new QueryClient();
+    const spy = vi.spyOn(qc, "invalidateQueries");
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+    );
+    const { result } = renderHook(() => useGarageCashflowMutations(), {
+      wrapper,
+    });
+    await act(() => result.current.cancel.mutateAsync("v1"));
+    await waitFor(() => expect(spy).toHaveBeenCalledTimes(3));
+    expect(spy.mock.calls.map((c) => c[0]?.queryKey)).toEqual([
+      ["v2", "cashflow-vouchers-garage"],
+      ["v2", "debts-garage"],
+      ["cases-garage"],
+    ]);
+  });
+});

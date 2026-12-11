@@ -1,4 +1,5 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
+import { V2TraceabilityDrawer } from "@/v2/shared/components/organisms/v2-document-traceability";
 import { useQuery } from "@tanstack/react-query";
 import {
   StandardFormDrawer,
@@ -106,7 +107,25 @@ export function GarageCaseStandaloneDrawer(
     queryClient,
   } = logic;
 
-  let footerLeft: React.ReactNode = undefined;
+  // Đồng bộ chi tiết gọi thẳng KGara nên cần chi nhánh KGara của chính phiếu.
+  const [linkedDocsOpen, setLinkedDocsOpen] = useState(false);
+  const linkedDocsBadgeCount =
+    (activeLinkedInvoices?.length || 0) + (activeSettlements?.length || 0);
+  const syncBranchId = selectedCase?.branchExternalId || selectedBranchId;
+  const linkedDocsButton = selectedCase ? (
+    <button
+      type="button"
+      onClick={() => setLinkedDocsOpen(true)}
+      className="flex items-center gap-1.5 h-7 px-2.5 py-1 rounded-md text-xs font-medium border border-[color:var(--border)] bg-surface hover:bg-muted/50 text-foreground shadow-sm transition-colors cursor-pointer"
+    >
+      <span>
+        {t("cases.drawer.subTabLinkedDocs", "Chứng từ liên kết")}
+        {linkedDocsBadgeCount > 0 ? ` (${linkedDocsBadgeCount})` : ""}
+      </span>
+    </button>
+  ) : null;
+
+  let footerLeft: React.ReactNode = linkedDocsButton;
   if (!editMode) {
     const dropdownItems: ActionDropdownItem[] = [
       {
@@ -120,16 +139,16 @@ export function GarageCaseStandaloneDrawer(
               />
             ),
             onClick: () => {
-              if (selectedBranchId && selectedCase?.hdPhieuDichVuId) {
+              if (syncBranchId && selectedCase?.hdPhieuDichVuId) {
                 syncCaseDetail({
-                  branchId: selectedBranchId,
+                  branchId: syncBranchId,
                   caseId: selectedCase.hdPhieuDichVuId,
                 });
               }
             },
             disabled:
               isSyncingDetail ||
-              !selectedBranchId ||
+              !syncBranchId ||
               !selectedCase?.hdPhieuDichVuId,
           },
         ],
@@ -137,21 +156,24 @@ export function GarageCaseStandaloneDrawer(
     ];
 
     footerLeft = (
-      <ActionDropdown
-        align="start"
-        items={dropdownItems}
-        customTrigger={
-          <button
-            type="button"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border border-[color:var(--border)] bg-white hover:bg-[color:var(--bg-muted)] text-[color:var(--fg)] shadow-sm transition-colors cursor-pointer"
-          >
-            <span className="font-semibold text-[color:var(--fg)]">
-              {t("common:actions", "Thao tác")}
-            </span>
-            <ChevronDown className="w-3.5 h-3.5 text-[color:var(--faint)]" />
-          </button>
-        }
-      />
+      <div className="flex items-center gap-2">
+        <ActionDropdown
+          align="start"
+          items={dropdownItems}
+          customTrigger={
+            <button
+              type="button"
+              className="flex items-center gap-1.5 h-7 px-2.5 py-1 rounded-md text-xs font-medium border border-[color:var(--border)] bg-white hover:bg-[color:var(--bg-muted)] text-[color:var(--fg)] shadow-sm transition-colors cursor-pointer"
+            >
+              <span className="font-semibold text-[color:var(--fg)]">
+                {t("common:actions", "Thao tác")}
+              </span>
+              <ChevronDown className="w-3.5 h-3.5 text-[color:var(--faint)]" />
+            </button>
+          }
+        />
+        {linkedDocsButton}
+      </div>
     );
   }
 
@@ -181,7 +203,7 @@ export function GarageCaseStandaloneDrawer(
     queryKey: ["garage-cases-by-customer", effectiveBranchId, customerCode],
     queryFn: () => {
       if (!customerCode) return Promise.resolve([]);
-      return garageApi.getCasesByCustomer(effectiveBranchId, customerCode);
+      return garageApi.getCasesByCustomer(customerCode);
     },
     enabled: Boolean(props.isOpen && customerCode),
     staleTime: 30000,
@@ -193,19 +215,16 @@ export function GarageCaseStandaloneDrawer(
 
   const financialsBadgeCount =
     (activeLinkedInvoices?.length || 0) + (activeSettlements?.length || 0);
-  const linkedDocsBadgeCount =
-    (activeLinkedInvoices?.length || 0) + (activeSettlements?.length || 0);
 
   const resolvedDrawerTabs = useMemo<DrawerTopTabItem[] | undefined>(() => {
     if (!selectedCase) return undefined;
 
     return [
-      // 1. Tab Chi tiết (gồm 3 sub-tabs: Chi tiết báo giá | Tài chính | Chứng từ liên kết)
+      // 1. Tab Chi tiết (gồm 2 sub-tabs: Chi tiết báo giá | Tài chính)
       {
         key: "quote_details",
         label: t("cases.drawer.tabDetails", "Chi tiết"),
         icon: <FileText className="w-3.5 h-3.5" />,
-        hideRightPanel: detailsSubTab === "linked_docs",
         rightPanel:
           detailsSubTab === "financials" ? (
             <GarageCaseFinancialsRightPanel
@@ -224,7 +243,6 @@ export function GarageCaseStandaloneDrawer(
             onViewModeChange={setDetailsSubTab}
             onSelectCase={handleSelectCase}
             financialsBadgeCount={financialsBadgeCount}
-            linkedDocsBadgeCount={linkedDocsBadgeCount}
             financialsSlot={
               <GarageCaseFinancialsTab
                 caseId={selectedCase.id}
@@ -240,60 +258,6 @@ export function GarageCaseStandaloneDrawer(
                 onRemoveSettlement={removeSettlement}
                 onAddInvoice={addLinkedInvoice}
                 onRemoveInvoice={removeLinkedInvoice}
-              />
-            }
-            linkedDocsSlot={
-              <DrawerDocumentTraceability
-                rootId={selectedCase.id}
-                rootType="GARAGE_CASE"
-                graphData={mergedGraphData}
-                editMode={editMode}
-                allowedDocTypes={[
-                  "BANK_TXN",
-                  "INVOICE",
-                  "PURCHASE_ORDER",
-                  "SALES_ORDER",
-                ]}
-                onEditManualSettlement={handleEditSettlementNode}
-                onAddLink={(stageKey, docType) => {
-                  const action = resolveGarageAddLink(stageKey, docType);
-                  if (action === "ADD_INVOICE") handleOpenAddInvoice();
-                  else if (action === "ADD_SETTLEMENT")
-                    handleOpenAddSettlement("RECEIPT");
-                  else
-                    toast(
-                      action === "PO_UNSUPPORTED"
-                        ? t(
-                            "cases.drawer.linkPoSoon",
-                            "Tính năng ghép nối Đơn mua hàng PO đang được cập nhật.",
-                          )
-                        : t(
-                            "cases.drawer.linkSoSoon",
-                            "Tính năng ghép nối Đơn bán hàng SO đang được cập nhật.",
-                          ),
-                      { icon: "ℹ️" },
-                    );
-                }}
-                onUnlinkNode={(node) => {
-                  if (!editMode) {
-                    toast.error(
-                      t(
-                        "cases.drawer.enterEditToUnlink",
-                        "Vui lòng chuyển sang chế độ Chỉnh sửa trước khi gỡ liên kết chứng từ.",
-                      ),
-                    );
-                    return;
-                  }
-                  const target = resolveGarageUnlink(
-                    node as never,
-                    activeSettlements as never,
-                    activeLinkedInvoices as never,
-                  );
-                  if (target?.kind === "INVOICE")
-                    removeLinkedInvoice(target.id);
-                  else if (target?.kind === "SETTLEMENT")
-                    removeSettlement(target.id);
-                }}
               />
             }
           />
@@ -458,6 +422,65 @@ export function GarageCaseStandaloneDrawer(
 
       {selectedCase && (
         <>
+          <V2TraceabilityDrawer
+            open={linkedDocsOpen}
+            onClose={() => setLinkedDocsOpen(false)}
+            docCode={selectedCase.soChungTu}
+            count={linkedDocsBadgeCount}
+            aboveV1Drawer
+          >
+            <DrawerDocumentTraceability
+              rootId={selectedCase.id}
+              rootType="GARAGE_CASE"
+              graphData={mergedGraphData}
+              editMode={editMode}
+              allowedDocTypes={[
+                "BANK_TXN",
+                "INVOICE",
+                "PURCHASE_ORDER",
+                "SALES_ORDER",
+              ]}
+              onEditManualSettlement={handleEditSettlementNode}
+              onAddLink={(stageKey, docType) => {
+                const action = resolveGarageAddLink(stageKey, docType);
+                if (action === "ADD_INVOICE") handleOpenAddInvoice();
+                else if (action === "ADD_SETTLEMENT")
+                  handleOpenAddSettlement("RECEIPT");
+                else
+                  toast(
+                    action === "PO_UNSUPPORTED"
+                      ? t(
+                          "cases.drawer.linkPoSoon",
+                          "Tính năng ghép nối Đơn mua hàng PO đang được cập nhật.",
+                        )
+                      : t(
+                          "cases.drawer.linkSoSoon",
+                          "Tính năng ghép nối Đơn bán hàng SO đang được cập nhật.",
+                        ),
+                    { icon: "ℹ️" },
+                  );
+              }}
+              onUnlinkNode={(node) => {
+                if (!editMode) {
+                  toast.error(
+                    t(
+                      "cases.drawer.enterEditToUnlink",
+                      "Vui lòng chuyển sang chế độ Chỉnh sửa trước khi gỡ liên kết chứng từ.",
+                    ),
+                  );
+                  return;
+                }
+                const target = resolveGarageUnlink(
+                  node as never,
+                  activeSettlements as never,
+                  activeLinkedInvoices as never,
+                );
+                if (target?.kind === "INVOICE") removeLinkedInvoice(target.id);
+                else if (target?.kind === "SETTLEMENT")
+                  removeSettlement(target.id);
+              }}
+            />
+          </V2TraceabilityDrawer>
           <GarageCaseSettlementDrawerModal
             open={showSettlementModal}
             onClose={() => {

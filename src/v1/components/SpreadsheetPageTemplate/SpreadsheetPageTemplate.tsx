@@ -143,7 +143,7 @@ export function SpreadsheetPageTemplate<T>({
         value={filter.inputs.search}
         onChange={filter.setSearchInput}
         placeholder={searchPlaceholder}
-        className="w-[150px] max-w-full"
+        className="w-full sm:w-56 md:w-64 lg:w-72 sm:focus-within:w-80 transition-[width] duration-200 max-w-full"
       />
     ) : null;
 

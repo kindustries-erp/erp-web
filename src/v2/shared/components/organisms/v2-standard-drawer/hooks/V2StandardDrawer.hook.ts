@@ -1,6 +1,8 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { useV2DrawerStack } from "../utils/v2DrawerStack";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { useV2DrawerStack, bringDrawerToFront } from "../utils/v2DrawerStack";
 import { useTabControl } from "../utils/v2TabControl";
+import { useDrawerScrollShadow } from "./useDrawerScrollShadow";
+import { useDrawerWindowControls } from "./useDrawerWindowControls";
 import {
   V2_DRAWER_SIZE_CLASSES,
   type V2StandardDrawerProps,
@@ -10,7 +12,14 @@ import {
 } from "../V2StandardDrawer.type";
 
 export function useStandardDrawer(props: V2StandardDrawerProps) {
-  const { open, tabs, confirmOnClose = false, onClose } = props;
+  const {
+    open,
+    tabs,
+    confirmOnClose = false,
+    confirmOnCancelEdit = false,
+    onClose,
+    onCancelEdit,
+  } = props;
   const size =
     props.size ??
     (props.layout === "1-column" ? V2DrawerSize.SM : V2DrawerSize.XL);
@@ -53,20 +62,29 @@ export function useStandardDrawer(props: V2StandardDrawerProps) {
     activeRightTabItem?.content ??
     activeTabItem?.rightPanel ??
     props.rightPanel;
-  // Fullscreen controls
-  const [internalFullscreen, setInternalFullscreen] = useState(false);
-  const isFullscreen = props.isFullscreen ?? internalFullscreen;
-  const toggleFullscreen = useCallback(() => {
-    const nextVal = !isFullscreen;
-    if (props.isFullscreen === undefined) setInternalFullscreen(nextVal);
-    props.onFullscreenChange?.(nextVal);
-  }, [props.isFullscreen, isFullscreen, props.onFullscreenChange]);
 
-  // Multi-drawer stack coordination
-  const stack = useV2DrawerStack(props.id, open, {
+  const [confirmAction, setConfirmAction] = useState<
+    "close" | "cancelEdit" | null
+  >(null);
+  const showConfirmClose = confirmAction !== null;
+  const requestClose = useCallback(() => {
+    if (confirmOnClose) setConfirmAction("close");
+    else onClose();
+  }, [confirmOnClose, onClose]);
+  const requestCancelEdit = useCallback(() => {
+    if (!onCancelEdit) return;
+    if (confirmOnCancelEdit) setConfirmAction("cancelEdit");
+    else onCancelEdit();
+  }, [confirmOnCancelEdit, onCancelEdit]);
+
+  const win = useDrawerWindowControls(props, requestClose);
+
+  // Multi-drawer stack coordination (dùng win.drawerId duy nhất theo instance, bỏ qua khi đang thu nhỏ)
+  const stack = useV2DrawerStack(win.drawerId, open && !win.isMinimized, {
     stackOffsetPx: props.stackOffsetPx,
-    disableStackOffset: props.disableStackOffset || isFullscreen,
+    disableStackOffset: props.disableStackOffset || win.isFullscreen,
     baseZIndex: props.baseZIndex,
+    isFullscreen: win.isFullscreen,
   });
 
   // Right panel collapsible
@@ -84,54 +102,34 @@ export function useStandardDrawer(props: V2StandardDrawerProps) {
     props.onRightPanelCollapseChange,
   ]);
 
-  const [showConfirmClose, setShowConfirmClose] = useState(false);
-  const requestClose = useCallback(() => {
-    if (confirmOnClose) setShowConfirmClose(true);
-    else onClose();
-  }, [confirmOnClose, onClose]);
-
-  // Esc Key Handler: Only topmost active drawer listens & closes on Escape
+  // Esc Key Handler: Only topmost visible drawer listens; pinned drawer ignores Esc except exiting fullscreen
   useEffect(() => {
-    if (!open || !stack.isTopmost) return;
+    if (!open || win.isMinimized || !stack.isTopmost) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();
-        if (showConfirmClose) setShowConfirmClose(false);
-        else if (isFullscreen) toggleFullscreen();
-        else requestClose();
+        if (showConfirmClose) setConfirmAction(null);
+        else if (win.isFullscreen) win.toggleFullscreen();
+        else if (!win.isPinned) requestClose();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [
     open,
+    win.isMinimized,
+    win.isFullscreen,
+    win.isPinned,
+    win.toggleFullscreen,
     stack.isTopmost,
     showConfirmClose,
-    isFullscreen,
-    toggleFullscreen,
     requestClose,
   ]);
 
   // Scroll detection
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const [isScrolledTop, setIsScrolledTop] = useState(false);
-  const [isScrolledBottom, setIsScrolledBottom] = useState(false);
-
-  const checkScroll = useCallback(() => {
-    const el = scrollContainerRef.current;
-    if (!el) return;
-    setIsScrolledTop(el.scrollTop > 8);
-    setIsScrolledBottom(el.scrollHeight - el.scrollTop - el.clientHeight > 8);
-  }, []);
-
-  useEffect(() => {
-    const el = scrollContainerRef.current;
-    if (!el || !open) return;
-    checkScroll();
-    el.addEventListener("scroll", checkScroll, { passive: true });
-    return () => el.removeEventListener("scroll", checkScroll);
-  }, [open, checkScroll]);
+  const { scrollContainerRef, isScrolledTop, isScrolledBottom, checkScroll } =
+    useDrawerScrollShadow(open && !win.isMinimized, props.disableScrollShadow);
 
   const effectiveLayout: V2DrawerLayoutType =
     props.layout ||
@@ -139,7 +137,7 @@ export function useStandardDrawer(props: V2StandardDrawerProps) {
       ? V2DrawerLayout.ONE_COLUMN
       : V2DrawerLayout.TWO_COLUMNS);
 
-  const sizeClass = isFullscreen
+  const sizeClass = win.isFullscreen
     ? "w-screen h-dvh max-w-none rounded-none border-0"
     : V2_DRAWER_SIZE_CLASSES[size] || V2_DRAWER_SIZE_CLASSES[V2DrawerSize.XL];
 
@@ -154,10 +152,8 @@ export function useStandardDrawer(props: V2StandardDrawerProps) {
     handleRightTabChange,
     activeRightTabItem,
     activeRightPanel,
-    isFullscreen,
-    toggleFullscreen,
-    enableFullscreen:
-      (props.enableFullscreen ?? true) && effectiveLayout === "2-columns",
+    ...win,
+    enableFullscreen: props.enableFullscreen ?? effectiveLayout === "2-columns",
     isRightPanelCollapsed,
     toggleRightPanel,
     collapsibleRightPanel:
@@ -165,12 +161,16 @@ export function useStandardDrawer(props: V2StandardDrawerProps) {
     effectiveLayout,
     sizeClass,
     showConfirmClose,
+    confirmIntent: confirmAction ?? "close",
     requestClose,
+    requestCancelEdit: onCancelEdit ? requestCancelEdit : undefined,
     confirmClose: () => {
-      setShowConfirmClose(false);
-      onClose();
+      const intent = confirmAction;
+      setConfirmAction(null);
+      if (intent === "cancelEdit") onCancelEdit?.();
+      else onClose();
     },
-    cancelClose: () => setShowConfirmClose(false),
+    cancelClose: () => setConfirmAction(null),
     scrollContainerRef,
     isScrolledTop,
     isScrolledBottom,
@@ -182,5 +182,6 @@ export function useStandardDrawer(props: V2StandardDrawerProps) {
     desktopShiftPx: stack.desktopShiftPx,
     mobileTopOffsetPx: stack.mobileTopOffsetPx,
     zIndex: stack.zIndex,
+    bringToFront: () => bringDrawerToFront(win.drawerId),
   };
 }

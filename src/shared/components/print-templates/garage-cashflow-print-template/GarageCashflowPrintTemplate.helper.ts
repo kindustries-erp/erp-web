@@ -18,6 +18,13 @@ export function buildGarageCashflowPrintReason(
 
 export function buildGarageCashflowPrintData(
   source: GarageCashflowPrintSource,
+  qrOptions?: {
+    qrCodeDataUrl?: string | null;
+    qrBankHint?: string | null;
+    qrTarget?: GarageCashflowPrintData["qrTarget"];
+    qrContent?: string;
+    qrMode?: GarageCashflowPrintData["qrMode"];
+  },
 ): GarageCashflowPrintData {
   const amount = Number(source.amount) || 0;
   return {
@@ -30,5 +37,10 @@ export function buildGarageCashflowPrintData(
     amount,
     amountInWords: readVietnameseCurrency(amount),
     note: source.note || "",
+    qrCodeDataUrl: qrOptions?.qrCodeDataUrl,
+    qrBankHint: qrOptions?.qrBankHint,
+    qrTarget: qrOptions?.qrTarget,
+    qrContent: qrOptions?.qrContent,
+    qrMode: qrOptions?.qrMode,
   };
 }

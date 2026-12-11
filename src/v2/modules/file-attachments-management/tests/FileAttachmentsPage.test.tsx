@@ -22,6 +22,7 @@ const row = {
   id: "r1",
   ownerType: "INVOICE",
   ownerId: "o1",
+  ownerLabel: "C26T-0001",
   category: "HOA_DON",
   isOriginal: false,
   fileName: "HD-001.pdf",
@@ -29,13 +30,16 @@ const row = {
   mimeType: "application/pdf",
   origin: "V2" as const,
   createdBy: null,
+  createdByName: null,
   createdAt: "2026-01-01T00:00:00Z",
   isDeleted: false,
   deletedAt: null,
   deletedBy: null,
 };
 
-const renderPage = () =>
+const renderPage = (
+  props: React.ComponentProps<typeof FileAttachmentsPage> = {},
+) =>
   render(
     <QueryClientProvider
       client={
@@ -48,7 +52,7 @@ const renderPage = () =>
       }
     >
       <div className="h-[800px]">
-        <FileAttachmentsPage />
+        <FileAttachmentsPage {...props} />
       </div>
     </QueryClientProvider>,
   );
@@ -82,5 +86,69 @@ describe("FileAttachmentsPage", () => {
     expect(screen.getByRole("switch").getAttribute("aria-checked")).toBe(
       "false",
     );
+  });
+
+  it("hiển thị đúng nhãn Sự kiện lịch cho tệp CALENDAR_EVENT và mở drawer xem lại", async () => {
+    const calendarFile = {
+      ...row,
+      id: "r-cal-1",
+      ownerType: "CALENDAR_EVENT",
+      ownerId: "evt-1",
+      category: "KHAC",
+      fileName: "bien-ban-hop.pdf",
+    };
+    api.list.mockResolvedValue({ items: [calendarFile], total: 1 });
+    api.get.mockResolvedValue(calendarFile);
+    api.downloadUrl.mockResolvedValue({
+      url: "https://example.com/preview.pdf",
+    });
+
+    renderPage();
+    expect(
+      (await screen.findAllByText("bien-ban-hop.pdf")).length,
+    ).toBeGreaterThan(0);
+    expect((await screen.findAllByText("Sự kiện lịch")).length).toBeGreaterThan(
+      0,
+    );
+  });
+
+  it("hiển thị định dạng chuẩn hóa, người tải lên (Hệ thống/user), placeholder search rõ ràng và tạm ẩn mở chứng từ liên quan", async () => {
+    const userRow = {
+      ...row,
+      id: "r2",
+      fileName: "hop-dong.docx",
+      mimeType:
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      createdBy: "u1",
+      createdByName: "Nguyễn Văn A",
+      ownerType: "INVOICE",
+      ownerId: "inv-99",
+      ownerLabel: "C26T-0099",
+    };
+    api.list.mockResolvedValue({ items: [row, userRow], total: 2 });
+
+    const Viewer = vi.fn(({ ownerType, ownerId }) => (
+      <div data-testid="owner-viewer">{`${ownerType}:${ownerId}`}</div>
+    ));
+
+    renderPage({ OwnerDocumentViewer: Viewer });
+
+    expect(
+      screen.getByPlaceholderText(
+        "Tìm theo tên tệp, định dạng, người tải lên, chứng từ...",
+      ),
+    ).toBeTruthy();
+    expect((await screen.findAllByText("PDF")).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText("Word (DOCX)")).length).toBeGreaterThan(
+      0,
+    );
+    expect((await screen.findAllByText("Hệ thống")).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText("Nguyễn Văn A")).length).toBeGreaterThan(
+      0,
+    );
+
+    const ownerTexts = await screen.findAllByText("C26T-0099");
+    fireEvent.click(ownerTexts[0]);
+    expect(screen.queryByTestId("owner-viewer")).toBeNull();
   });
 });

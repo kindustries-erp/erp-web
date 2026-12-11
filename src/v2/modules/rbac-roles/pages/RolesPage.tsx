@@ -1,9 +1,12 @@
 import * as React from "react";
 import { Shield } from "lucide-react";
+import { UserDrawer } from "@/v2/core/users";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
+import { V2PermissionGate } from "@/v2/shared/components/organisms/v2-permission-gate";
 import { V2ModulePage } from "@/v2/shared/components/templates/v2-module-page";
 import type { V2ModuleTab } from "@/v2/shared/components/templates/v2-module-page/V2ModulePage.type";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import {
   v2ColumnPreferencesStorage,
   v2ViewPresetStorage,
@@ -11,10 +14,11 @@ import {
 import { useRolesQuery } from "../api/queries/useRolesQuery";
 import { RoleDrawer } from "../drawers/RoleDrawer";
 import type { Role } from "../domain/entities/role";
+import { rbacRolesUserConfig } from "../hooks/useRoleUserActions";
 import { useRolesPage } from "./useRolesPage";
 import "../rbacRoles.locale";
 
-export function RolesPage() {
+function RolesContent() {
   const state = useRolesPage();
   const { t } = state;
 
@@ -82,15 +86,15 @@ export function RolesPage() {
       }
       overlays={
         <>
-          {state.drawer && (
+          {state.renderDrawers((slotDrawer, slot) => (
             <RoleDrawer
               open
-              recordId={state.drawer.id}
-              mode={state.drawer.mode}
+              recordId={slotDrawer.id}
+              mode={slotDrawer.mode}
               canUpdate={state.canUpdate}
-              onClose={() => state.setDrawer(null)}
+              onClose={slot.close}
             />
-          )}
+          ))}
           <V2ConfirmModal
             open={Boolean(state.deleteTarget)}
             title={t("v2.rbacRoles.delete.title", "Xác nhận xóa vai trò")}
@@ -110,8 +114,54 @@ export function RolesPage() {
             onCancel={() => state.setDeleteTarget(null)}
             onOpenChange={(open) => !open && state.setDeleteTarget(null)}
           />
+          {state.userActions.canViewUser &&
+            state.userActions.renderUserDrawers((userId, slot) => (
+              <UserDrawer
+                config={rbacRolesUserConfig}
+                open
+                recordId={userId}
+                mode="view"
+                canUpdate={state.userActions.canManageUsers}
+                onClose={slot.close}
+              />
+            ))}
+          {state.userActions.canImpersonate && (
+            <V2ConfirmModal
+              open={Boolean(state.userActions.impersonateTarget)}
+              title={t(
+                "v2.users.impersonate.title",
+                "Đăng nhập dưới quyền tài khoản này?",
+              )}
+              message={`${t(
+                "v2.users.impersonate.message",
+                "Bạn sẽ truy cập hệ thống với các quyền của",
+              )} ${state.userActions.impersonateTarget?.email ?? ""}`}
+              confirmLabel={t("v2.users.impersonate.confirm", "Đăng nhập")}
+              cancelLabel={t("v2.common.cancel", "Hủy")}
+              variant="primary"
+              isLoading={state.userActions.impersonating}
+              onConfirm={() => void state.userActions.confirmImpersonate()}
+              onCancel={() => state.userActions.setImpersonateTarget(null)}
+              onOpenChange={(open) =>
+                !open && state.userActions.setImpersonateTarget(null)
+              }
+            />
+          )}
         </>
       }
     />
+  );
+}
+
+export function RolesPage() {
+  return (
+    <V2PermissionGate
+      permission={{
+        collection: V2ErpResource.ADMIN_USERS,
+        action: V2ErpAction.READ,
+      }}
+    >
+      <RolesContent />
+    </V2PermissionGate>
   );
 }

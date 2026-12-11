@@ -16,11 +16,11 @@ import {
   type V2ModuleTab,
 } from "./V2ModulePage.type";
 
-function renderTabContent<T>(tab: V2ModuleTab<T>) {
+function renderTabContent<T>(tab: V2ModuleTab<T>, onRefresh?: () => void) {
   return tab.kind === "dashboard" ? (
     tab.content
   ) : (
-    <V2ModuleListTab<T> key={tab.resetKey} tab={tab} />
+    <V2ModuleListTab<T> key={tab.resetKey} tab={tab} onRefresh={onRefresh} />
   );
 }
 
@@ -33,6 +33,7 @@ export function V2ModulePage<T>({
   tabVariant,
   actions,
   tabs,
+  onRefresh,
   activeTab,
   defaultTab,
   onTabChange,
@@ -95,7 +96,7 @@ export function V2ModulePage<T>({
           activeTabKey={pageTabs ? activePageTab : page.activeKey}
           onTabChange={pageTabs ? onPageTabSelect : page.handleTabChange}
           className={cn(
-            "shrink-0",
+            "shrink-0 -mt-0.5",
             tabBarClassName,
             pageTabs && pageTabs.length > 1 && "hidden sm:flex",
             !pageTabs && tabs.length <= 1 && "hidden",
@@ -104,11 +105,14 @@ export function V2ModulePage<T>({
         <V2Stack grow>
           {tabs.map((tab) => (
             <V2TabPanel key={tab.key} tabKey={tab.key}>
-              {renderTabContent(tab)}
+              {renderTabContent(tab, onRefresh)}
             </V2TabPanel>
           ))}
         </V2Stack>
-        {overlays}
+        {/* Drawer, modal nằm ngoài tab: bảng bên trong giữ thanh công cụ tại chỗ */}
+        <V2PageTabsContext.Provider value={null}>
+          {overlays}
+        </V2PageTabsContext.Provider>
       </V2Stack>
     </V2PageTabsContext.Provider>
   );

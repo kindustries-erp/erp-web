@@ -1,12 +1,14 @@
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/v2/shared/utils/cn";
-import { V2Button, V2Text } from "@/v2/shared/components/atoms";
+import { V2Button, V2Icon, V2Text } from "@/v2/shared/components/atoms";
+import { V2BreadcrumbMenu } from "./V2BreadcrumbMenu";
 import { V2BreadcrumbProps } from "./V2Breadcrumb.type";
 
 export const V2Breadcrumb: React.FC<V2BreadcrumbProps> = ({
   items,
   separator,
+  interactive = true,
   mobileMode = "last-only",
   className,
   ...props
@@ -17,8 +19,8 @@ export const V2Breadcrumb: React.FC<V2BreadcrumbProps> = ({
 
   const defaultSeparator = (
     <ChevronRight
-      size={14}
-      className="text-faint flex-shrink-0 opacity-70"
+      size={12}
+      className="text-faint flex-shrink-0 opacity-50"
       aria-hidden="true"
     />
   );
@@ -34,6 +36,18 @@ export const V2Breadcrumb: React.FC<V2BreadcrumbProps> = ({
     >
       {items.map((item, index) => {
         const isLast = index === items.length - 1;
+        const ItemIcon = item.icon;
+        const iconNode = ItemIcon ? (
+          <V2Icon
+            icon={ItemIcon}
+            size={12}
+            className={cn(
+              "flex-shrink-0",
+              isLast ? "text-primary opacity-90" : "opacity-65",
+            )}
+            aria-hidden="true"
+          />
+        ) : null;
 
         return (
           <React.Fragment key={`${item.label}-${index}`}>
@@ -50,6 +64,7 @@ export const V2Breadcrumb: React.FC<V2BreadcrumbProps> = ({
             )}
             <div
               className={cn(
+                "inline-flex items-center gap-1",
                 isLast
                   ? "min-w-0 truncate"
                   : isLastOnly
@@ -57,40 +72,76 @@ export const V2Breadcrumb: React.FC<V2BreadcrumbProps> = ({
                     : "inline-flex shrink-0",
               )}
             >
-              {isLast ? (
-                <V2Text
-                  variant="body-sm"
-                  weight="semibold"
-                  className="text-foreground dark:text-zinc-100 font-semibold truncate"
-                  aria-current="page"
+              {item.menu ? (
+                <V2BreadcrumbMenu
+                  label={item.label}
+                  menu={item.menu}
+                  isCurrent={isLast}
+                  icon={iconNode}
+                />
+              ) : isLast ? (
+                <span
+                  className="inline-flex items-center gap-1.5 min-w-0"
+                  title={item.label}
                 >
-                  {item.label}
-                </V2Text>
-              ) : item.href ? (
+                  {iconNode}
+                  <V2Text
+                    variant="body-sm"
+                    weight="semibold"
+                    className="text-foreground dark:text-zinc-100 font-semibold truncate text-xs"
+                    aria-current="page"
+                  >
+                    {item.label}
+                  </V2Text>
+                </span>
+              ) : interactive && item.href ? (
                 <V2Text
                   asChild
                   variant="body-sm"
-                  className="text-muted-fg hover:text-foreground truncate transition-colors"
+                  className="inline-flex items-center gap-1 text-muted-fg hover:text-foreground truncate transition-colors text-xs"
                 >
-                  <a href={item.href}>{item.label}</a>
+                  <a href={item.href} title={item.label}>
+                    {iconNode}
+                    <V2Text
+                      as="span"
+                      variant="body-sm"
+                      className="text-inherit text-xs"
+                    >
+                      {item.label}
+                    </V2Text>
+                  </a>
                 </V2Text>
-              ) : item.onClick ? (
+              ) : interactive && item.onClick ? (
                 <V2Button
                   type="button"
                   variant="ghost"
                   size="xs"
                   onClick={item.onClick}
-                  className="h-auto p-0 text-xs font-normal text-muted-fg dark:text-zinc-400 hover:text-foreground dark:hover:text-zinc-100 hover:bg-transparent truncate"
+                  title={item.label}
+                  className="h-auto p-0 gap-1 text-xs font-normal text-muted-fg dark:text-zinc-400 hover:text-foreground dark:hover:text-zinc-100 hover:bg-transparent truncate"
                 >
-                  {item.label}
+                  {iconNode}
+                  <V2Text
+                    as="span"
+                    variant="body-sm"
+                    className="text-inherit text-xs"
+                  >
+                    {item.label}
+                  </V2Text>
                 </V2Button>
               ) : (
-                <V2Text
-                  variant="body-sm"
-                  className="text-muted-fg dark:text-zinc-400 truncate"
+                <span
+                  className="inline-flex items-center gap-1 cursor-default"
+                  title={item.label}
                 >
-                  {item.label}
-                </V2Text>
+                  {iconNode}
+                  <V2Text
+                    variant="body-sm"
+                    className="text-muted-fg/80 dark:text-zinc-400 truncate text-xs"
+                  >
+                    {item.label}
+                  </V2Text>
+                </span>
               )}
             </div>
           </React.Fragment>

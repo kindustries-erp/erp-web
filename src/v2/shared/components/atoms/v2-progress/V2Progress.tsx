@@ -1,14 +1,20 @@
 import * as React from "react";
 import { Progress } from "@/v2/shared/ui/progress";
+import { V2_TONE_FILL_CLASS, V2Tone } from "@/v2/shared/constants/v2Tone";
 import { cn } from "@/v2/shared/utils/cn";
-import type { V2ProgressProps, V2ProgressTone } from "./V2Progress.type";
+import {
+  V2ProgressSize,
+  type V2ProgressProps,
+  type V2ProgressTone,
+} from "./V2Progress.type";
 
-const TONE_CLASS: Record<V2ProgressTone, string> = {
-  primary: "bg-primary",
-  emerald: "bg-up-fg",
-  amber: "bg-warn-fg",
-  rose: "bg-destructive",
-  neutral: "bg-muted-foreground",
+/** Tone cũ của V2Progress ánh xạ sang tone chung (`v2Tone`). */
+const TONE: Record<V2ProgressTone, V2Tone> = {
+  primary: V2Tone.PRIMARY,
+  emerald: V2Tone.SUCCESS,
+  amber: V2Tone.WARNING,
+  rose: V2Tone.DANGER,
+  neutral: V2Tone.NEUTRAL,
 };
 
 const clamp = (value: number) => Math.min(100, Math.max(0, value));
@@ -18,6 +24,7 @@ export const V2Progress: React.FC<V2ProgressProps> = ({
   tone = "primary",
   label,
   showValue = false,
+  size = V2ProgressSize.DEFAULT,
   className,
 }) => {
   const known = value !== undefined;
@@ -36,7 +43,16 @@ export const V2Progress: React.FC<V2ProgressProps> = ({
       <Progress
         value={percent ?? 100}
         aria-label={label}
-        indicatorClassName={cn(TONE_CLASS[tone], !known && "animate-pulse")}
+        data-size={size}
+        className={cn(
+          size === V2ProgressSize.HAIRLINE && "h-[2px] rounded-none bg-border",
+        )}
+        indicatorClassName={cn(
+          V2_TONE_FILL_CLASS[TONE[tone]],
+          size === V2ProgressSize.HAIRLINE &&
+            "duration-150 ease-out motion-reduce:transition-none",
+          !known && "animate-pulse",
+        )}
       />
     </div>
   );

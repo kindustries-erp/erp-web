@@ -57,6 +57,9 @@ export const toGarageVoucherListParams = (
 
 /** Client API chứng từ kho và tồn kho Garage, đúng hợp đồng `InventoryMovementsApi` của core */
 export const garageStockApi: InventoryMovementsApi = {
+  getVoucherStats: async () =>
+    (await v2HttpClient.get(`${VOUCHERS}/stats`)).data,
+  getBalanceStats: async () => (await v2HttpClient.get(`${LEDGER}/stats`)).data,
   listVouchers: async (query, type) => {
     const { data } = await v2HttpClient.get(VOUCHERS, {
       params: toGarageVoucherListParams(query, type),

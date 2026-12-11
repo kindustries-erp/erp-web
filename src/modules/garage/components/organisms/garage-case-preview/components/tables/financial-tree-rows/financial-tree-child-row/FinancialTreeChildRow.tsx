@@ -91,7 +91,7 @@ export function FinancialTreeChildRow({
 
       {/* ── CỘT 4: THAO TÁC (GỠ / XÓA) ── */}
       <div className="w-16 flex justify-end shrink-0 pl-1">
-        {onRemove && (
+        {onRemove && !item.isNote && (
           <Button
             type="button"
             variant="ghost"

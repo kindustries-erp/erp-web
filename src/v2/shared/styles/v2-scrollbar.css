@@ -26,13 +26,15 @@
 /* Dark theme thumbs */
 .dark ::-webkit-scrollbar-thumb,
 .theme-midnight ::-webkit-scrollbar-thumb,
-.theme-orcaq ::-webkit-scrollbar-thumb {
+.theme-shell-dark ::-webkit-scrollbar-thumb,
+.theme-shell-light .v2-sidebar ::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.2);
 }
 
 .dark ::-webkit-scrollbar-thumb:hover,
 .theme-midnight ::-webkit-scrollbar-thumb:hover,
-.theme-orcaq ::-webkit-scrollbar-thumb:hover {
+.theme-shell-dark ::-webkit-scrollbar-thumb:hover,
+.theme-shell-light .v2-sidebar ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.4);
 }
 
@@ -56,7 +58,8 @@
 
 .dark *,
 .theme-midnight *,
-.theme-orcaq * {
+.theme-shell-dark *,
+.theme-shell-light .v2-sidebar * {
   scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
 }
 

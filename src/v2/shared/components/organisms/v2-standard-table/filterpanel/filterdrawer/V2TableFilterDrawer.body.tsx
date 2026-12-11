@@ -1,7 +1,9 @@
 import * as React from "react";
-import { Check } from "lucide-react";
+import { BookmarkPlus } from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
+import { V2Stack } from "@/v2/shared/components/atoms/v2-stack";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
+import { V2ColumnToggleList } from "@/v2/shared/components/molecules/v2-column-toggle/V2ColumnToggle.list";
 import { V2FilterColumnSearch } from "@/v2/shared/components/molecules/v2-filter-column-search";
 import { DrawerSection } from "@/v2/shared/components/molecules/v2-drawer-section";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -9,8 +11,10 @@ import { buildActiveFilterChips } from "../../utils/v2ActiveFilterChips";
 import { V2TableFilterCards } from "../V2StandardTable.filtercards";
 import { V2TableFilterChips } from "../V2StandardTable.filterchips";
 import { groupFilterColumns } from "./V2TableFilterDrawer.groups";
+import { V2InlineCreateViewForm } from "./V2TableFilterDrawer.inline-forms";
+import { V2TableFilterPresetsTab } from "./V2TableFilterDrawer.presets";
 import type { V2TableFilterDrawerProps } from "./V2TableFilterDrawer.type";
-import type { V2FilterDrawerTab } from "./V2TableFilterDrawer.ui.hook";
+import { V2FilterDrawerTab } from "./V2TableFilterDrawer.ui.hook";
 
 export interface V2TableFilterDrawerBodyProps<
   T,
@@ -27,6 +31,11 @@ export function V2TableFilterDrawerBody<T>({
   filters,
   extraContent,
   presets,
+  columnToggle,
+  inlineCreateMode,
+  onInlineCreateModeChange,
+  filterCreate,
+  viewCreate,
 }: V2TableFilterDrawerBodyProps<T>) {
   const { t } = useV2Translation();
   const chips = React.useMemo(
@@ -38,47 +47,49 @@ export function V2TableFilterDrawerBody<T>({
     [chips],
   );
 
-  if (tab === "presets" && presets) {
+  if (tab === V2FilterDrawerTab.COLUMN_VISIBILITY && columnToggle) {
+    const visibleKeys = columnToggle.columns
+      .filter((c) => c.visible)
+      .map((c) => c.key);
     return (
-      <div className="flex flex-col gap-2">
-        {presets.presets.length === 0 ? (
-          <V2Text as="p" variant="caption" className="py-6 text-center">
-            {t("v2.table.filterPresetsEmpty")}
-          </V2Text>
-        ) : (
-          <ul role="list" className="flex flex-col gap-1.5">
-            {presets.presets.map((item) => {
-              const active = item.key === presets.activeKey;
-              return (
-                <li key={item.key}>
-                  <V2Button
-                    type="button"
-                    variant={active ? "secondary" : "ghost"}
-                    aria-pressed={active}
-                    onClick={() => presets.onSelect(item.key)}
-                    className="h-11 w-full justify-start gap-2 px-3 text-sm"
-                  >
-                    <span className="flex-1 truncate text-left">
-                      {item.label}
-                    </span>
-                    {active && <Check className="h-4 w-4 text-primary" />}
-                  </V2Button>
-                </li>
-              );
-            })}
-          </ul>
+      <V2Stack gap="sm">
+        {inlineCreateMode === "view" && viewCreate && (
+          <V2InlineCreateViewForm
+            visibleKeys={visibleKeys}
+            groupOptions={viewCreate.groupOptions}
+            defaultFilterKey={viewCreate.defaultFilterKey}
+            isNameTaken={viewCreate.isNameTaken}
+            onSubmit={(input) => {
+              viewCreate.onSubmit(input);
+              onInlineCreateModeChange?.(null);
+            }}
+            onCancel={() => onInlineCreateModeChange?.(null)}
+          />
         )}
-        {presets.activeKey !== undefined && (
-          <V2Button
-            type="button"
-            variant="ghost"
-            onClick={presets.onClearActive}
-            className="h-11 justify-start px-3 text-sm"
-          >
-            {t("v2.table.filterPresetClear")}
-          </V2Button>
-        )}
-      </div>
+        <V2Text variant="body-sm" color="muted">
+          {t(
+            "v2.table.tableSettingsColumnsHint",
+            "Bật/tắt và kéo thả để sắp xếp thứ tự cột hiển thị",
+          )}
+        </V2Text>
+        <V2ColumnToggleList
+          columns={columnToggle.columns}
+          onToggle={columnToggle.onToggle}
+          onReorder={columnToggle.onReorder}
+        />
+      </V2Stack>
+    );
+  }
+
+  if (tab === V2FilterDrawerTab.PRESETS && presets) {
+    return (
+      <V2TableFilterPresetsTab
+        presets={presets}
+        query={state.query}
+        inlineCreateMode={inlineCreateMode}
+        onInlineCreateModeChange={onInlineCreateModeChange}
+        filterCreate={filterCreate}
+      />
     );
   }
 
@@ -92,13 +103,26 @@ export function V2TableFilterDrawerBody<T>({
       />
       {chips.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <V2Text
-            as="span"
-            variant="caption"
-            className="text-[10px] font-semibold uppercase tracking-wider"
-          >
-            {t("v2.table.activeFilters", { count: chips.length })}
-          </V2Text>
+          <div className="flex items-center justify-between gap-2">
+            <V2Text
+              as="span"
+              variant="caption"
+              className="text-[10px] font-semibold uppercase tracking-wider"
+            >
+              {t("v2.table.activeFilters", { count: chips.length })}
+            </V2Text>
+            {presets?.onCreate && (
+              <V2Button
+                type="button"
+                size="xs"
+                variant="ghost"
+                leftIcon={<BookmarkPlus className="h-3.5 w-3.5" />}
+                onClick={presets.onCreate}
+              >
+                {t("v2.table.saveCurrentFilter", "Lưu bộ lọc")}
+              </V2Button>
+            )}
+          </div>
           <V2TableFilterChips
             chips={chips}
             onReveal={panel.reveal}
@@ -137,6 +161,7 @@ export function V2TableFilterDrawerBody<T>({
               activeKeys={activeKeys}
               expandedKey={panel.expandedKey}
               onExpandedChange={panel.setExpanded}
+              autoCommit
             />
           </DrawerSection>
         ))

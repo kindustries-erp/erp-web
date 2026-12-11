@@ -26,6 +26,7 @@ export const V2ExportConditionSection: React.FC<
 > = ({
   exportMode,
   onExportModeChange,
+  showModeSelector = true,
   periodType,
   onPeriodTypeChange,
   period,
@@ -83,21 +84,23 @@ export const V2ExportConditionSection: React.FC<
       className={cn("border-transparent dark:border-transparent", className)}
     >
       <div className="space-y-4">
-        <div className="space-y-1.5">
-          <V2Text variant="label">
-            {t("v2.exportExcel.condition.modeLabel", "Chế độ xuất dữ liệu")}
-          </V2Text>
-          <V2RadioCardGroup
-            name="v2-export-mode"
-            ariaLabel={t(
-              "v2.exportExcel.condition.modeLabel",
-              "Chế độ xuất dữ liệu",
-            )}
-            options={modeOptions}
-            value={exportMode}
-            onValueChange={onExportModeChange}
-          />
-        </div>
+        {showModeSelector && (
+          <div className="space-y-1.5">
+            <V2Text variant="label">
+              {t("v2.exportExcel.condition.modeLabel", "Chế độ xuất dữ liệu")}
+            </V2Text>
+            <V2RadioCardGroup
+              name="v2-export-mode"
+              ariaLabel={t(
+                "v2.exportExcel.condition.modeLabel",
+                "Chế độ xuất dữ liệu",
+              )}
+              options={modeOptions}
+              value={exportMode}
+              onValueChange={onExportModeChange}
+            />
+          </div>
+        )}
 
         {exportMode === "by-period" ? (
           <V2ExportPeriodFields

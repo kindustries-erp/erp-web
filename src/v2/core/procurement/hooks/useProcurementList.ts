@@ -1,8 +1,10 @@
 import * as React from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
+import { V2ErpAction } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
 import {
   showProcurementError,
   showProcurementSuccess,
@@ -19,6 +21,7 @@ import { useProcurementApprovalGate } from "./useProcurementApprovalGate";
 import { useProcurementAlreadyDecided } from "./useProcurementAlreadyDecided";
 import { useProcurementOrderIntent } from "./useProcurementOrderIntent";
 import { useProcurementIntentStore } from "../procurement.intent";
+import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 
 /** Cấu hình một màn danh sách procurement: module truyền vào, core xử lý phần còn lại. */
 export interface ProcurementActionTarget<T> {
@@ -45,24 +48,33 @@ export function useProcurementList<T extends { id: string }>(
   const { t } = useV2Translation();
   const canCreate = useV2HasPermission({
     collection: config.permissionCollection,
-    action: "create",
+    action: V2ErpAction.CREATE,
   });
   const canUpdate = useV2HasPermission({
     collection: config.permissionCollection,
-    action: "update",
+    action: V2ErpAction.UPDATE,
   });
   const canDelete = useV2HasPermission({
     collection: config.permissionCollection,
-    action: "delete",
+    action: V2ErpAction.DELETE,
   });
   const canReceive = useV2HasPermission({
     collection:
       config.receivePermissionCollection ?? config.permissionCollection,
-    action: "create",
+    action: V2ErpAction.CREATE,
   });
-  const [drawer, setDrawer] = React.useState<ProcurementDrawerTarget | null>(
-    null,
+  const getDrawerIdentity = React.useCallback(
+    (target: ProcurementDrawerTarget) =>
+      target.id ? `${config.queryKey}:${target.id}` : null,
+    [config.queryKey],
   );
+  const {
+    drawer,
+    setDrawer,
+    closeSlot,
+    updateSlot,
+    renderSlots: renderDrawers,
+  } = useV2DockedDrawerSlots<ProcurementDrawerTarget>(getDrawerIdentity);
   const [reasonTarget, setReasonTarget] =
     React.useState<ProcurementActionTarget<T> | null>(null);
   const [confirmTarget, setConfirmTarget] =
@@ -175,6 +187,19 @@ export function useProcurementList<T extends { id: string }>(
     [],
   );
 
+  const openMiniView = React.useMemo(
+    () =>
+      config.miniViewDocType
+        ? (row: T) =>
+            useV2MiniViewStore.getState().openMiniView({
+              docType: config.miniViewDocType!,
+              recordId: row.id,
+              title: config.rowLabel(row),
+            })
+        : undefined,
+    [config],
+  );
+
   const currentUserId = useAuthStore((s) => s.profile?.id ?? null);
   const currentUserEmail = useAuthStore(
     (s) => s.profile?.email ?? s.employee?.email ?? null,
@@ -214,6 +239,7 @@ export function useProcurementList<T extends { id: string }>(
     currentUserId,
     currentUserEmail,
     openDrawer,
+    onOpenMiniView: openMiniView,
     start,
     openDelete: (row) => setDeleteTarget(row),
     orderFromRequest,
@@ -243,6 +269,9 @@ export function useProcurementList<T extends { id: string }>(
     receive,
     openReceipt,
     drawer,
+    renderDrawers,
+    closeSlot,
+    updateSlot,
     openView,
     openCreate: () => setDrawer({ id: null, mode: "edit" }),
     /** Sau khi lưu (tạo hoặc sửa): mở lại chứng từ ở chế độ xem */

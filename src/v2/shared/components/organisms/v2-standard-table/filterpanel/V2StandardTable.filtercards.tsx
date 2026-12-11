@@ -31,6 +31,8 @@ export interface V2TableFilterCardsProps {
   activeKeys: Set<string>;
   expandedKey: string | null;
   onExpandedChange: (key: string, open: boolean) => void;
+  /** Tự động commit khi chọn (dùng trong drawer lọc, ẩn nút Áp dụng riêng của từng card) */
+  autoCommit?: boolean;
 }
 
 /** Danh sách card lọc theo cột: dùng chung cho panel bên phải và editor trong dialog bộ lọc */
@@ -41,6 +43,7 @@ export function V2TableFilterCards({
   activeKeys,
   expandedKey,
   onExpandedChange,
+  autoCommit = false,
 }: V2TableFilterCardsProps) {
   const { query } = state;
   return (
@@ -80,6 +83,7 @@ export function V2TableFilterCards({
               align={column.align}
               isActive={activeKeys.has(key)}
               onClose={() => onExpandedChange(key, false)}
+              autoCommit={autoCommit}
             />
           </V2FilterCard>
         );

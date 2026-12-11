@@ -28,8 +28,14 @@ interface RowProps<T> {
   isMenuOpen: boolean;
   columnsByKey: Map<string, V2Column<T>>;
   rowActions?: (row: T) => V2RowActionGroup[];
+  onRowDoubleClick?: (row: T) => void;
+  selectOnRowClick?: boolean;
   onRowContextMenu: (event: React.MouseEvent, rowKey: string) => void;
 }
+
+/** Phần tử tương tác trong dòng: click/double-click trên đó không kích hoạt hành động của cả dòng */
+export const INTERACTIVE_SELECTOR =
+  "button, a, input, select, textarea, label, [role='button'], [role='checkbox']";
 
 function V2TableRowInner<T>({
   row,
@@ -39,6 +45,8 @@ function V2TableRowInner<T>({
   isMenuOpen,
   columnsByKey,
   rowActions,
+  onRowDoubleClick,
+  selectOnRowClick,
   onRowContextMenu,
 }: RowProps<T>) {
   const groups = React.useMemo(
@@ -46,6 +54,46 @@ function V2TableRowInner<T>({
     [rowActions, row.original],
   );
   const hasActions = hasRowActions(groups);
+  const clickTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
+
+  const clearPendingClick = React.useCallback(() => {
+    if (clickTimerRef.current !== null) {
+      clearTimeout(clickTimerRef.current);
+      clickTimerRef.current = null;
+    }
+  }, []);
+
+  React.useEffect(() => clearPendingClick, [clearPendingClick]);
+
+  const handleClick = selectOnRowClick
+    ? (event: React.MouseEvent<HTMLTableRowElement>) => {
+        const target = event.target as HTMLElement;
+        if (target.closest(INTERACTIVE_SELECTOR)) return;
+        if (window.getSelection()?.toString()) return;
+        if (!onRowDoubleClick) {
+          row.toggleSelected();
+          return;
+        }
+        // Khi có double-click, trì hoãn toggle để hủy nếu người dùng bấm click thứ 2 mở drawer.
+        clearPendingClick();
+        if (event.detail >= 2) return;
+        clickTimerRef.current = setTimeout(() => {
+          clickTimerRef.current = null;
+          row.toggleSelected();
+        }, 200);
+      }
+    : undefined;
+
+  const handleDoubleClick = onRowDoubleClick
+    ? (event: React.MouseEvent<HTMLTableRowElement>) => {
+        clearPendingClick();
+        const target = event.target as HTMLElement;
+        if (target.closest(INTERACTIVE_SELECTOR)) return;
+        onRowDoubleClick(row.original);
+      }
+    : undefined;
 
   return (
     <TableRow
@@ -55,8 +103,11 @@ function V2TableRowInner<T>({
       onContextMenu={
         hasActions ? (event) => onRowContextMenu(event, row.id) : undefined
       }
+      onClick={handleClick}
+      onDoubleClick={handleDoubleClick}
       className={cn(
         "group h-[38px] border-b border-[color:var(--border-light)] hover:bg-surface-hover data-[state=selected]:bg-muted data-[expanded=true]:bg-[color:color-mix(in_srgb,var(--primary)_5%,transparent)] data-[context-menu-active=true]:bg-[color:color-mix(in_srgb,var(--primary)_5%,transparent)]",
+        (onRowDoubleClick || selectOnRowClick) && "cursor-pointer",
         rowClassName,
       )}
     >
@@ -101,6 +152,8 @@ export interface V2TableBodyRowsProps<T> {
   loadingLabel: string;
   menuRowKey: string | null;
   rowActions?: (row: T) => V2RowActionGroup[];
+  onRowDoubleClick?: (row: T) => void;
+  selectOnRowClick?: boolean;
   getRowClassName?: (row: T, index: number) => string | undefined;
   onRowContextMenu: (event: React.MouseEvent, rowKey: string) => void;
   expandedKeys?: Set<string>;
@@ -117,6 +170,8 @@ export function V2TableBodyRows<T>({
   loadingLabel,
   menuRowKey,
   rowActions,
+  onRowDoubleClick,
+  selectOnRowClick,
   getRowClassName,
   onRowContextMenu,
   expandedKeys,
@@ -164,6 +219,8 @@ export function V2TableBodyRows<T>({
               isMenuOpen={menuRowKey === row.id}
               columnsByKey={columnsByKey}
               rowActions={rowActions}
+              onRowDoubleClick={onRowDoubleClick}
+              selectOnRowClick={selectOnRowClick}
               onRowContextMenu={onRowContextMenu}
             />
             {isExpanded && renderExpandedRow && (

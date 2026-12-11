@@ -1,3 +1,4 @@
+import type { V2ErpResource } from "@/v2/shared/types";
 import type { GoodsReceiptFormField } from "./domain/goodsReceipt";
 import type { GoodsReceiptFormLine } from "./domain/goodsReceiptLine";
 import type { GoodsReceiptApi } from "./api/goodsReceiptApi.type";
@@ -38,7 +39,7 @@ export interface GoodsReceiptModuleConfig {
   /** Id bảng để lưu cấu hình cột của người dùng */
   tableId: string;
   /** Tên collection để kiểm tra quyền (create/update/delete) */
-  permissionCollection: string;
+  permissionCollection: V2ErpResource;
   /** Trường bắt buộc, theo thứ tự hiển thị trên form */
   requiredFields: readonly GoodsReceiptFormField[];
   /** Cột hiển thị theo từng chế độ xem hệ thống */

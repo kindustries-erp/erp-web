@@ -75,12 +75,12 @@ describe("GarageCaseDetailsTab Component", () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders the 3 sub-tabs 'Chi tiết báo giá', 'Tài chính' and 'Chứng từ liên kết'", async () => {
+  it("renders the 2 sub-tabs 'Chi tiết báo giá' and 'Tài chính'", async () => {
     renderComponent();
 
     expect(screen.getByText("Chi tiết báo giá")).toBeInTheDocument();
     expect(screen.getByText("Tài chính")).toBeInTheDocument();
-    expect(screen.getByText("Chứng từ liên kết")).toBeInTheDocument();
+    expect(screen.queryByText("Chứng từ liên kết")).toBeNull();
   });
 
   it("renders GarageCasePreview by default in 'details' mode", () => {
@@ -89,14 +89,12 @@ describe("GarageCaseDetailsTab Component", () => {
     expect(screen.getByTestId("garage-case-preview")).toBeInTheDocument();
   });
 
-  it("displays badge counts on 'Tài chính' and 'Chứng từ liên kết' tabs", () => {
+  it("displays badge count on 'Tài chính' tab", () => {
     renderComponent({
       financialsBadgeCount: 4,
-      linkedDocsBadgeCount: 2,
     });
 
     expect(screen.getByText("4")).toBeInTheDocument();
-    expect(screen.getByText("2")).toBeInTheDocument();
   });
 
   it("switches to 'Tài chính' when clicked in uncontrolled mode and renders financialsSlot", async () => {
@@ -119,24 +117,9 @@ describe("GarageCaseDetailsTab Component", () => {
     expect(onViewModeChange).toHaveBeenCalledWith("financials");
   });
 
-  it("switches to 'Chứng từ liên kết' when clicked and renders linkedDocsSlot", async () => {
-    const onViewModeChange = vi.fn();
-    renderComponent({
-      onViewModeChange,
-      linkedDocsSlot: (
-        <div data-testid="mock-linked-docs-slot">Linked Docs Slot</div>
-      ),
-    });
-
-    const linkTabTrigger = screen.getByText("Chứng từ liên kết");
-    fireEvent.click(linkTabTrigger);
-
-    await waitFor(() => {
-      expect(screen.getByTestId("mock-linked-docs-slot")).toBeInTheDocument();
-      expect(screen.queryByTestId("garage-case-preview")).toBeNull();
-    });
-
-    expect(onViewModeChange).toHaveBeenCalledWith("linked_docs");
+  it("does not render 'Chứng từ liên kết' sub-tab inside details tab", () => {
+    renderComponent();
+    expect(screen.queryByText("Chứng từ liên kết")).toBeNull();
   });
 
   it("renders controlled viewMode correctly when viewMode='partner'", () => {

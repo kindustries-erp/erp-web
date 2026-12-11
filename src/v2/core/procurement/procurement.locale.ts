@@ -67,6 +67,11 @@ registerV2ModuleLocale("procurement", {
       title: "Duyệt đề nghị mua hàng",
       message:
         "Bạn có chắc chắn muốn duyệt phiếu này không? Sau khi duyệt, phiếu sẽ chuyển sang trạng thái Đã duyệt.",
+      loading: "Đang tải...",
+      linesError: "Không tải được dòng hàng",
+      noLines: "Chưa có dòng hàng",
+      qty: "SL",
+      total: "Tổng",
     },
     status: {
       DRAFT: "Nháp",
@@ -106,6 +111,11 @@ registerV2ModuleLocale("procurement", {
       createdBy: "Người tạo",
       approver: "Người duyệt",
       summaryTotal: "Tổng cộng:",
+      content: "Nội dung kèm",
+      approvedAt: "Ngày duyệt",
+      sentAt: "Gửi",
+      lineUnit: "dòng",
+      viewFiles: "Xem tệp đính kèm",
     },
     receipts: {
       title: "Lịch sử nhập kho",
@@ -144,6 +154,26 @@ registerV2ModuleLocale("procurement", {
       orderingProgress: "Tiến độ đặt hàng",
       audit: "Nhật ký duyệt",
     },
+    sectionNav: {
+      label: "Mục lục",
+      info: "Thông tin đề nghị",
+      lines: "Dòng hàng",
+      attachments: "Tệp đính kèm",
+      summary: "Tổng quan",
+      missing: {
+        branch: "Chưa chọn chi nhánh",
+        requestDate: "Chưa có ngày đề nghị",
+        title: "Chưa nhập nội dung",
+        neededDate: "Ngày cần hàng trống hoặc trước ngày đề nghị",
+      },
+    },
+    attachments: {
+      uploadFailedTitle: "Chưa tải được tệp",
+      uploadFailed:
+        "Đề nghị đã lưu nháp, chưa gửi duyệt: tệp đính kèm chưa tải lên được. Tải lại tệp rồi gửi duyệt.",
+      required: "Đính kèm ít nhất 1 tệp trước khi gửi duyệt",
+      submitFailed: "Đã lưu nháp nhưng chưa gửi duyệt được",
+    },
     audit: {
       empty: "Chưa có sự kiện phê duyệt nào",
       unknownActor: "Không xác định",
@@ -157,6 +187,7 @@ registerV2ModuleLocale("procurement", {
         "Đề nghị đã được duyệt. Bạn có thể lập đơn mua hàng điền sẵn từ các dòng hàng của đề nghị này.",
     },
     lines: {
+      empty: "Chưa có dòng hàng nào trong chứng từ",
       type: "Loại",
       code: "Mã",
       name: "Tên",
@@ -173,6 +204,7 @@ registerV2ModuleLocale("procurement", {
       service: "Dịch vụ",
     },
     errors: {
+      neededBeforeRequest: "Ngày cần hàng không được trước ngày đề nghị",
       required: "Trường này bắt buộc",
       linesEmpty: "Cần ít nhất một dòng hàng",
       requestLoad: "Không tải được đề nghị mua",
@@ -291,6 +323,11 @@ registerV2ModuleLocale("procurement", {
       title: "Approve procurement request",
       message:
         "Are you sure you want to approve this request? Once approved, it will be marked as Approved.",
+      loading: "Loading...",
+      linesError: "Could not load line items",
+      noLines: "No line items",
+      qty: "Qty",
+      total: "Total",
     },
     status: {
       DRAFT: "Draft",
@@ -330,6 +367,11 @@ registerV2ModuleLocale("procurement", {
       createdBy: "Created by",
       approver: "Approver",
       summaryTotal: "Total:",
+      content: "Contents",
+      approvedAt: "Approved at",
+      sentAt: "Sent",
+      lineUnit: "lines",
+      viewFiles: "View attachments",
     },
     receipts: {
       title: "Receipt history",
@@ -368,6 +410,26 @@ registerV2ModuleLocale("procurement", {
       orderingProgress: "Ordering progress",
       audit: "Approval history",
     },
+    sectionNav: {
+      label: "Sections",
+      info: "Request info",
+      lines: "Items",
+      attachments: "Attachments",
+      summary: "Overview",
+      missing: {
+        branch: "Branch not selected",
+        requestDate: "Request date missing",
+        title: "Content missing",
+        neededDate: "Needed date missing or before request date",
+      },
+    },
+    attachments: {
+      uploadFailedTitle: "Files not uploaded",
+      uploadFailed:
+        "The request was saved as a draft and not submitted: its attachments could not be uploaded. Upload them again, then submit.",
+      required: "Attach at least 1 file before submitting",
+      submitFailed: "Saved as draft but could not submit",
+    },
     audit: {
       empty: "No approval events recorded",
       unknownActor: "Unknown",
@@ -381,6 +443,7 @@ registerV2ModuleLocale("procurement", {
         "The request has been approved. You can create a pre-filled PO from items in this request.",
     },
     lines: {
+      empty: "No items in this document yet",
       type: "Type",
       code: "Code",
       name: "Name",
@@ -397,6 +460,7 @@ registerV2ModuleLocale("procurement", {
       service: "Service",
     },
     errors: {
+      neededBeforeRequest: "Needed date cannot be before the request date",
       required: "This field is required",
       linesEmpty: "At least one line is required",
       requestLoad: "Could not load the purchase request",

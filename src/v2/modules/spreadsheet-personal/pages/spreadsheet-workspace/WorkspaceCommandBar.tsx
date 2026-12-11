@@ -1,0 +1,96 @@
+import * as React from "react";
+import {
+  FormulaBar,
+  SpreadsheetEditingSource,
+  SpreadsheetToolbar,
+  SpreadsheetCommandBar,
+} from "@/v2/core/spreadsheet-core";
+import type { useSpreadsheetWorkspacePage } from "./SpreadsheetWorkspacePage.hook";
+import { WorkbookFileMenu } from "./WorkbookFileMenu";
+import { WorkbookTitleGroup } from "./WorkbookTitleGroup";
+
+type Workspace = ReturnType<typeof useSpreadsheetWorkspacePage>;
+
+/** Ghép tên, toolbar, menu Tệp và thanh công thức vào một khối lệnh 2 × 44px. */
+export const WorkspaceCommandBar: React.FC<{ ws: Workspace }> = ({ ws }) => {
+  const filterRow = ws.activeSheet.filterRow;
+  return (
+    <SpreadsheetCommandBar
+      start={
+        <WorkbookTitleGroup
+          title={ws.title}
+          isDirty={ws.isDirty}
+          onTitleChange={ws.setTitle}
+        />
+      }
+      toolbar={
+        <SpreadsheetToolbar
+          activeStyle={ws.activeCellStyle}
+          canUndo={ws.canUndo}
+          canRedo={ws.canRedo}
+          hasFilter={filterRow !== undefined && filterRow !== null}
+          freezeRow={ws.activeSheet.freezeRow}
+          freezeCol={ws.activeSheet.freezeCol}
+          onUndo={ws.undo}
+          onRedo={ws.redo}
+          onApplyStyle={ws.applyStyle}
+          onApplyBorder={ws.applyBorder}
+          onClearFormat={ws.clearFormat}
+          onToggleFilter={ws.toggleAutoFilter}
+          onFreeze={ws.setFreeze}
+          onSortAsc={() => ws.sortColumn(ws.selection.start.col, "asc")}
+          onSortDesc={() => ws.sortColumn(ws.selection.start.col, "desc")}
+          hasMerge={ws.edit.merge.hasMerge}
+          canMerge={ws.edit.merge.canMerge}
+          onToggleMerge={ws.edit.merge.toggleMerge}
+          onAddRow={() =>
+            ws.updateActiveSheet((s) => ({
+              ...s,
+              rowCount: Math.min(500, s.rowCount + 10),
+            }))
+          }
+          onAddCol={() =>
+            ws.updateActiveSheet((s) => ({
+              ...s,
+              colCount: Math.min(52, s.colCount + 5),
+            }))
+          }
+        />
+      }
+      end={
+        <WorkbookFileMenu
+          isSaving={ws.isSaving}
+          isExporting={ws.isExporting}
+          onNew={ws.handleNewWorkbook}
+          onOpenDrawer={() => ws.setDrawerOpen(true)}
+          onImportFile={(file) => void ws.handleImportFile(file)}
+          onExportExcel={() => void ws.handleExportExcel()}
+          onSave={() => void ws.handleSave()}
+        />
+      }
+      formula={
+        <FormulaBar
+          selectionRef={ws.selectionRef}
+          value={ws.formulaInputValue}
+          caretPos={ws.caretPos}
+          onChange={(val) => {
+            if (ws.editingAddr !== ws.activeAddr) {
+              ws.handleStartEdit(
+                ws.activeAddr,
+                val,
+                SpreadsheetEditingSource.BAR,
+              );
+            } else {
+              ws.setEditingValue(val);
+            }
+          }}
+          onCaretChange={ws.setCaretPos}
+          onCommit={ws.handleCommitFromBar}
+          onCancel={ws.handleCancelEdit}
+          pointOrigin={ws.selection.start}
+          pointBounds={ws.activeSheet}
+        />
+      }
+    />
+  );
+};

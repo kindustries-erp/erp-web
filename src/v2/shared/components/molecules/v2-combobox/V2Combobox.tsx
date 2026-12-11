@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ChevronDown, X } from "lucide-react";
+import { ChevronDown, Search, X } from "lucide-react";
 import {
   V2Button,
   V2Icon,
@@ -11,6 +11,7 @@ import { useV2PopoverDismiss } from "@/v2/shared/hooks/useV2PopoverDismiss";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { cn } from "@/v2/shared/utils/cn";
+import { V2_FIELD_SIZE_CLASS } from "@/v2/shared/utils/v2FieldSize";
 import { V2_DRAWER_FOCUS_RING_CLASS } from "@/v2/shared/utils/v2FocusRing";
 import { useV2Combobox } from "./V2Combobox.hook";
 import { V2ComboboxList } from "./V2ComboboxList";
@@ -25,6 +26,7 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
   searchable = true,
   searchPlaceholder,
   onSearchChange,
+  clientFilter = true,
   loading = false,
   clearable = false,
   emptyLabel,
@@ -45,6 +47,7 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
     options,
     value,
     searchable,
+    clientFilter,
     onValueChange,
     onScrollBottom,
     loading,
@@ -81,7 +84,8 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
       disabled={disabled}
       onClick={isMobile ? () => !disabled && c.setOpen(true) : undefined}
       className={cn(
-        "flex h-10 sm:h-8 w-full justify-start text-left font-normal items-center gap-2 rounded-md border border-input bg-background pl-3 text-base sm:text-sm shadow-none hover:bg-background hover:text-foreground",
+        "flex w-full justify-start text-left font-normal items-center gap-2 rounded-md border border-input bg-background pl-3 shadow-none hover:bg-background hover:text-foreground",
+        V2_FIELD_SIZE_CLASS,
         canClear ? "pr-16" : "pr-9",
         V2_DRAWER_FOCUS_RING_CLASS,
         "disabled:cursor-not-allowed disabled:opacity-50",
@@ -125,19 +129,28 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
           trigger={trigger}
           content={
             <div
-              className="flex flex-col gap-1"
+              className="flex flex-col gap-1.5"
               data-v2-combobox-panel=""
               onKeyDown={c.onKeyDown}
             >
               {searchable && (
-                <V2Input
-                  sizeVariant="sm"
-                  autoFocus
-                  value={c.query}
-                  placeholder={searchHint}
-                  aria-label={searchHint}
-                  onChange={(e) => handleQueryChange(e.target.value)}
-                />
+                <div className="flex items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2 focus-within:border-foreground/30">
+                  <V2Icon
+                    icon={Search}
+                    size={14}
+                    className="shrink-0 text-muted-fg"
+                  />
+                  <V2Input
+                    variant="search"
+                    sizeVariant="sm"
+                    autoFocus
+                    value={c.query}
+                    placeholder={searchHint}
+                    aria-label={searchHint}
+                    onChange={(e) => handleQueryChange(e.target.value)}
+                    className="px-0"
+                  />
+                </div>
               )}
               <V2ComboboxList {...c.listProps} />
             </div>
@@ -149,8 +162,7 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
           glass={false}
           hideCloseButton
           portalContainer={portalContainer}
-          title={hint}
-          className="w-64 p-1"
+          className="w-[var(--radix-popover-trigger-width)] min-w-64 p-1.5"
           triggerClassName="w-full"
         />
       )}

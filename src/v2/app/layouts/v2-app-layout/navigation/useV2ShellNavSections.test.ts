@@ -1,0 +1,163 @@
+import { renderHook } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { V2SidebarItem } from "@/v2/shared/components";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
+import { useV2ShellNavSections } from "./useV2ShellNavSections";
+
+interface MockAuthState {
+  employee: { email: string } | null;
+  effectivePermissions: Array<{ collection: string; actions: string[] }>;
+  impersonation: { active: boolean } | null;
+}
+
+const mockAuthState: MockAuthState = {
+  employee: { email: "user@example.com" },
+  effectivePermissions: [],
+  impersonation: null,
+};
+
+vi.mock("@/modules/auth/domain/authStore", () => ({
+  useAuthStore: (selector: (s: MockAuthState) => unknown) =>
+    selector(mockAuthState),
+}));
+
+vi.mock("@/v2/shared/hooks/useV2Translation", () => ({
+  useV2Translation: () => ({
+    t: (_key: string, fallback?: string) => fallback ?? _key,
+    locale: "vi",
+  }),
+}));
+
+function flattenIds(items: V2SidebarItem[]): string[] {
+  return items.flatMap((it) =>
+    it.children ? [it.id, ...flattenIds(it.children)] : [it.id],
+  );
+}
+
+describe("useV2ShellNavSections", () => {
+  beforeEach(() => {
+    mockAuthState.employee = { email: "user@example.com" };
+    mockAuthState.effectivePermissions = [];
+    mockAuthState.impersonation = null;
+  });
+
+  it("shows only sec-personal (loans) when user has no RBAC permissions", () => {
+    const { result } = renderHook(() => useV2ShellNavSections());
+    expect(result.current.map((s) => s.id)).toEqual(["sec-personal"]);
+    expect(result.current[0].label).toBe("CÁ NHÂN");
+    expect(result.current[0].items.map((i) => i.id)).toEqual([
+      "loans",
+      "spreadsheet-personal",
+    ]);
+  });
+
+  it("hides sec-personal completely when impersonating another user", () => {
+    mockAuthState.impersonation = { active: true };
+    const { result } = renderHook(() => useV2ShellNavSections());
+    expect(result.current).toEqual([]);
+  });
+
+  it("hides adminOnly (v2) and restricted items for non-admin email even with wildcard permissions", () => {
+    mockAuthState.effectivePermissions = [
+      { collection: V2ErpResource.SUPER_ADMIN, actions: [V2ErpAction.ALL] },
+    ];
+    const { result } = renderHook(() => useV2ShellNavSections());
+    const ids = result.current.flatMap((s) => flattenIds(s.items));
+
+    expect(ids).not.toContain("dashboard");
+    expect(ids).toContain("garage-cases");
+    expect(ids).toContain("users-management");
+    expect(ids).toContain("permission");
+    expect(ids).toContain("erp-activity-logs");
+
+    expect(ids).not.toContain("admin-dashboard-v2");
+    expect(ids).not.toContain("customers-v2");
+    expect(ids).not.toContain("suppliers-v2");
+    expect(ids).not.toContain("invoices-v2");
+    expect(ids).not.toContain("audit-logs-v2");
+    expect(ids).not.toContain("garage-cases-v2");
+    expect(ids).not.toContain("opex");
+    expect(ids).not.toContain("email-inbox");
+  });
+
+  it("shows adminOnly items for admin@liouni.com only when resource permission is also granted", () => {
+    mockAuthState.employee = { email: "admin@liouni.com" };
+    mockAuthState.effectivePermissions = [
+      {
+        collection: V2ErpResource.GARAGE_WORKSHOP,
+        actions: [V2ErpAction.READ],
+      },
+    ];
+    const { result } = renderHook(() => useV2ShellNavSections());
+    const ids = result.current.flatMap((s) => flattenIds(s.items));
+
+    // Tiến độ xưởng đã gộp vào garage-cases-v2 (tab), không còn mục đứng riêng
+    expect(ids).not.toContain("garage-workshop-progress");
+    expect(ids).not.toContain("garage-cases-v2");
+
+    mockAuthState.effectivePermissions = [
+      { collection: V2ErpResource.GARAGE, actions: [V2ErpAction.READ] },
+    ];
+    const { result: withGarage } = renderHook(() => useV2ShellNavSections());
+    const withGarageIds = withGarage.current.flatMap((s) =>
+      flattenIds(s.items),
+    );
+    expect(withGarageIds).toContain("garage-cases-v2");
+  });
+
+  it("shows adminOnly items for admin-*@liouni.com when resource permission is granted", () => {
+    mockAuthState.employee = { email: "admin-son@liouni.com" };
+    mockAuthState.effectivePermissions = [
+      { collection: V2ErpResource.GARAGE, actions: [V2ErpAction.READ] },
+    ];
+    const { result } = renderHook(() => useV2ShellNavSections());
+    const ids = result.current.flatMap((s) => flattenIds(s.items));
+    expect(ids).toContain("garage-cases-v2");
+  });
+
+  it("builds sub-access-control and sub-general-settings groups with filtered children", () => {
+    mockAuthState.effectivePermissions = [
+      { collection: V2ErpResource.ADMIN_USERS, actions: [V2ErpAction.READ] },
+      { collection: V2ErpResource.SYS_TAGS, actions: [V2ErpAction.READ] },
+    ];
+    const { result } = renderHook(() => useV2ShellNavSections());
+    const settings = result.current.find((s) => s.id === "sec-settings");
+    expect(settings).toBeDefined();
+
+    const accessGroup = settings?.items.find(
+      (i) => i.id === "sub-access-control",
+    );
+    expect(accessGroup?.children?.map((c) => c.id)).toEqual(["permission"]);
+    expect(accessGroup?.href).toBe("/permission");
+
+    const generalGroup = settings?.items.find(
+      (i) => i.id === "sub-general-settings",
+    );
+    expect(generalGroup?.children?.map((c) => c.id)).toEqual([
+      "settings-branch",
+      "sys-tags",
+      "custom-fields",
+    ]);
+  });
+
+  it("requires MANAGE action for users-management", () => {
+    mockAuthState.effectivePermissions = [
+      { collection: V2ErpResource.ADMIN_USERS, actions: [V2ErpAction.READ] },
+    ];
+    const { result: readOnly } = renderHook(() => useV2ShellNavSections());
+    expect(readOnly.current.flatMap((s) => flattenIds(s.items))).not.toContain(
+      "users-management",
+    );
+
+    mockAuthState.effectivePermissions = [
+      {
+        collection: V2ErpResource.ADMIN_USERS,
+        actions: [V2ErpAction.MANAGE],
+      },
+    ];
+    const { result: withManage } = renderHook(() => useV2ShellNavSections());
+    expect(withManage.current.flatMap((s) => flattenIds(s.items))).toContain(
+      "users-management",
+    );
+  });
+});

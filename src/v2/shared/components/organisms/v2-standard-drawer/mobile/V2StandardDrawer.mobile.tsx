@@ -13,6 +13,7 @@ import { DrawerMobilePanels } from "../mobile-panels";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
 import { useStandardDrawer } from "../hooks/V2StandardDrawer.hook";
+import { V2DrawerLayerProvider } from "../utils/v2DrawerLayerContext";
 import type { V2StandardDrawerProps } from "../V2StandardDrawer.type";
 
 export const V2StandardDrawerMobile: React.FC<V2StandardDrawerProps> = (
@@ -52,10 +53,11 @@ export const V2StandardDrawerMobile: React.FC<V2StandardDrawerProps> = (
       : t("v2.modal.defaultTitle", "Hộp thoại");
 
   return (
-    <>
+    <V2DrawerLayerProvider zIndex={h.zIndex}>
       <V2DrawerSheet
         open={props.open}
         modal={props.modal}
+        isMinimized={h.isMinimized}
         onRequestClose={h.requestClose}
         side="bottom"
         title={drawerTitle}
@@ -85,7 +87,12 @@ export const V2StandardDrawerMobile: React.FC<V2StandardDrawerProps> = (
           icon={props.icon}
           onClose={h.requestClose}
           onToggleEdit={props.onToggleEdit}
+          onCancelEdit={h.requestCancelEdit}
           isEditing={props.mode === "edit"}
+          enableMinimize={h.enableMinimize}
+          onMinimize={h.minimize}
+          enableMiniView={h.enableMiniView}
+          onSwitchToMiniView={h.switchToMiniView}
           closeAriaLabel={props.closeAriaLabel}
           isScrolledTop={h.isScrolledTop}
         />
@@ -129,9 +136,10 @@ export const V2StandardDrawerMobile: React.FC<V2StandardDrawerProps> = (
 
       <DrawerConfirmCloseModal
         open={h.showConfirmClose}
+        intent={h.confirmIntent}
         onConfirm={h.confirmClose}
         onCancel={h.cancelClose}
       />
-    </>
+    </V2DrawerLayerProvider>
   );
 };

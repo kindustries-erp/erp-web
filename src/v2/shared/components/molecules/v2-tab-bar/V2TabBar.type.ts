@@ -1,12 +1,14 @@
 import type * as React from "react";
 import type { LucideIcon } from "lucide-react";
-import type { V2BaseProps } from "@/v2/shared/types";
+import type { V2BaseProps, V2PopoverSide } from "@/v2/shared/types";
 
 /** Biến thể thanh tab chuẩn V2 */
 export enum V2TabBarVariant {
   APP = "app",
   HEADER = "header",
   SUB = "sub",
+  /** Thanh sub-tab gạch chân trượt dùng trong Drawer để tách cấp với Header Pill */
+  UNDERLINE = "underline",
   BUTTON_GROUP = "button-group",
   PAGE = "page",
   PILL = "pill",
@@ -32,8 +34,31 @@ export interface V2TabMetric {
   icon?: LucideIcon | React.ReactNode;
   /** Nội dung tooltip chi tiết khi hover trên desktop */
   tooltip?: string;
+  /** Giá trị đầy đủ (ví dụ số tiền đủ số) dùng trong tooltip của chip; thiếu thì lấy `value` nếu là chuỗi/số */
+  fullValue?: string;
   /** Tông màu nổi bật nếu cần (neutral, success, warning, danger) */
   tone?: "neutral" | "success" | "warning" | "danger";
+}
+
+/** Màu của icon, chấm và thanh trong tooltip chip (nền tối nên dùng bảng màu sáng riêng) */
+export type V2TabTooltipTone =
+  | "neutral"
+  | "success"
+  | "warning"
+  | "orange"
+  | "danger";
+
+/** Một dòng trong tooltip của chip; thiếu cả `value` và `segments` thì là tiêu đề nhóm */
+export interface V2TabTooltipRow {
+  label?: string;
+  value?: string;
+  /** Icon đầu dòng; bỏ trống thì hiện chấm màu */
+  icon?: LucideIcon;
+  tone?: V2TabTooltipTone;
+  /** Tỷ lệ 0–100, vẽ thanh ngang dưới dòng */
+  share?: number;
+  /** Thanh chồng nhiều phần (ví dụ cơ cấu tuổi nợ) */
+  segments?: { share: number; tone: V2TabTooltipTone }[];
 }
 
 export interface V2TabItemData {
@@ -54,6 +79,8 @@ export interface V2TabItemData {
   subLabel?: string;
   /** Danh sách metric phụ chi tiết (1-2 item gọn) */
   metrics?: V2TabMetric[];
+  /** Dòng tooltip đầy đủ của chip STATUS_CHIP; có thì thay các dòng suy từ `metrics` */
+  tooltipRows?: V2TabTooltipRow[];
   /** Tỷ lệ phần trăm tuỳ chọn (ví dụ: 82.5). Nếu bỏ trống sẽ tự tính theo badgeCount / total */
   percentage?: number;
   /** Tùy chọn ẩn thanh hairline progress bar */
@@ -62,6 +89,8 @@ export interface V2TabItemData {
   disabled?: boolean;
   /** Cho phép đóng tab (chỉ dùng cho V2TabBarVariant.APP) */
   isClosable?: boolean;
+  /** Tab đang được ghim trên thanh tab bar (chỉ dùng cho V2TabBarVariant.APP) */
+  isPinned?: boolean;
   /** Nội dung panel tương ứng của tab */
   content?: React.ReactNode;
   /** Nội dung panel phải riêng của tab; fallback về rightPanel của drawer nếu bỏ trống */
@@ -98,6 +127,8 @@ export interface V2TabBarProps extends Omit<
   onTabChange?: (key: string) => void;
   /** Callback khi đóng tab (V2TabBarVariant.APP) */
   onTabClose?: (id: string) => void;
+  /** Callback khi chuột phải vào tab (V2TabBarVariant.APP) */
+  onTabContextMenu?: (id: string, event: React.MouseEvent) => void;
   /** Callback khi người dùng kéo thả đổi thứ tự các tab (V2TabBarVariant.APP) */
   onTabsReorder?: (newTabs: V2TabItemData[]) => void;
   /** Biến thể giao diện của tab bar theo enum V2TabBarVariant */
@@ -118,6 +149,8 @@ export interface V2TabBarProps extends Omit<
   metricMode?: "stacked" | "inline" | "icon";
   /** Chiều rộng các tab card bằng nhau (mặc định true cho STATUS_CHIP) */
   equalWidth?: boolean;
+  /** Hướng hiển thị AppTooltip cho tab ghim trên APP variant (mặc định: "top") */
+  tooltipSide?: V2PopoverSide | `${V2PopoverSide}`;
 }
 
 export interface TabBarPillViewProps {

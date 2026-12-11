@@ -16,9 +16,14 @@ let appState = {
   ] as any,
 };
 
-vi.mock("@/core/config/appStore", () => ({
-  useAppStore: () => appState,
-}));
+vi.mock("@/core/config/appStore", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/core/config/appStore")>();
+  return {
+    ...actual,
+    useAppStore: () => appState,
+  };
+});
 
 vi.mock("@/modules/auth/domain/authStore", () => ({
   useAuthStore: () => ({
@@ -55,10 +60,6 @@ vi.mock("@/shared/components/TopProgressBar", () => ({
   TopProgressBar: () => null,
 }));
 
-vi.mock("@/shared/components/ContextMenu", () => ({
-  AppContextMenu: () => null,
-}));
-
 vi.mock("@/core/components/DocumentDependencyModal", () => ({
   DocumentDependencyModal: () => null,
 }));
@@ -83,7 +84,8 @@ vi.mock("@/core/components/GlobalErpDocumentOpener", () => ({
   GlobalErpDocumentOpener: () => null,
 }));
 
-vi.mock("@/shared/utils/pageUrl", () => ({
+vi.mock("@/shared/utils/pageUrl", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/utils/pageUrl")>()),
   LOANS_TOOL_PATH: "/loans-tool",
   pathToPage: () => ({ page: "purchasing" }),
 }));

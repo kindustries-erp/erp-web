@@ -1,0 +1,216 @@
+import { formatFullCurrency } from "@/v2/shared/utils/formatFullCurrency";
+import type { GarageCaseDetail, GarageCaseQuotePayload } from "../../cases";
+
+export type GarageCaseQuoteKey = keyof GarageCaseQuotePayload;
+
+export enum GarageCaseQuoteFieldKind {
+  TEXT = "text",
+  /** Số nguyên (km). */
+  INTEGER = "integer",
+  MONEY = "money",
+  PERCENT = "percent",
+}
+
+export interface GarageCaseQuoteField {
+  key: Exclude<GarageCaseQuoteKey, "isInsuranceVehicle">;
+  kind: GarageCaseQuoteFieldKind;
+  /** Chỉ hiện và chỉ gửi khi là xe bảo hiểm. */
+  insuranceOnly?: boolean;
+  /** Luôn hiện; còn lại nằm trong nhóm thu gọn "Thông tin khác". */
+  primary?: boolean;
+  /** Có ô % đứng trước (chỉ ở FE, không lưu): gõ % thì tính ra tiền theo `garageCaseQuoteRateBase`. */
+  withRate?: boolean;
+}
+
+const { TEXT, INTEGER, MONEY, PERCENT } = GarageCaseQuoteFieldKind;
+const field = (
+  key: GarageCaseQuoteField["key"],
+  kind: GarageCaseQuoteFieldKind,
+  flags: Pick<
+    GarageCaseQuoteField,
+    "insuranceOnly" | "primary" | "withRate"
+  > = {},
+): GarageCaseQuoteField => ({ key, kind, ...flags });
+const INSURANCE = { insuranceOnly: true, primary: true };
+const PRIMARY = { primary: true };
+const WITH_RATE = { withRate: true };
+
+/**
+ * Field báo giá theo thứ tự hiển thị. Luôn hiện: phần xe bảo hiểm, hoa hồng, chiết khấu cả phiếu, phụ tùng
+ * ngoài phiếu. Thu gọn: thông tin khách, xe, người môi giới và gia công thuê ngoài (ít nhập).
+ */
+export const GARAGE_CASE_QUOTE_FIELDS: readonly GarageCaseQuoteField[] = [
+  field("insurerReceivableAmount", MONEY, INSURANCE),
+  field("deductibleAmount", MONEY, INSURANCE),
+  field("penaltyAmount", MONEY, INSURANCE),
+  field("insurerCommissionAmount", MONEY, { ...INSURANCE, ...WITH_RATE }),
+  field("assessorName", TEXT, INSURANCE),
+  field("brokerCommissionAmount", MONEY, { ...PRIMARY, ...WITH_RATE }),
+  field("generalCommissionAmount", MONEY, { ...PRIMARY, ...WITH_RATE }),
+  field("discountRate", PERCENT, PRIMARY),
+  field("discountAmount", MONEY, PRIMARY),
+  field("externalPartsCost", MONEY, PRIMARY),
+  field("customerAddress", TEXT),
+  field("taxCode", TEXT),
+  field("driverName", TEXT),
+  field("engineNumber", TEXT),
+  field("odometerKm", INTEGER),
+  field("previousOdometerKm", INTEGER),
+  field("brokerName", TEXT),
+  field("outsourceLaborCost", MONEY),
+];
+
+/** Chữ hiển thị một field báo giá ở chế độ xem; trống là "—". */
+export function garageCaseQuoteViewText(
+  field: GarageCaseQuoteField,
+  value: string | number | null,
+) {
+  if (value === null || value === "") return "—";
+  if (typeof value === "string") return value;
+  if (field.kind === MONEY) return formatFullCurrency(value);
+  if (field.kind === PERCENT) return `${value.toLocaleString("vi-VN")}%`;
+  return field.kind === INTEGER ? `${value.toLocaleString("vi-VN")} km` : "—";
+}
+
+/** Nháp báo giá: chữ rỗng và số `null` là trống. */
+export type GarageCaseQuoteDraft = {
+  isInsuranceVehicle: boolean;
+} & {
+  [K in GarageCaseQuoteField["key"]]: string | number | null;
+};
+
+const isText = (f: GarageCaseQuoteField) => f.kind === TEXT;
+
+/** Nháp trống (tạo phiếu mới). */
+export function createEmptyGarageCaseQuoteDraft(): GarageCaseQuoteDraft {
+  const draft: Record<string, unknown> = { isInsuranceVehicle: false };
+  for (const f of GARAGE_CASE_QUOTE_FIELDS)
+    draft[f.key] = isText(f) ? "" : null;
+  return draft as GarageCaseQuoteDraft;
+}
+
+/**
+ * Nháp từ phiếu đang lưu. BH trả đọc cột `insurerReceivableAmount`; có tỷ lệ chiết khấu thì để trống
+ * số tiền (server tự tính lại từ tỷ lệ).
+ */
+export function createGarageCaseQuoteDraft(
+  record: GarageCaseDetail,
+): GarageCaseQuoteDraft {
+  const draft = createEmptyGarageCaseQuoteDraft();
+  const quote = record.quoteDetail;
+  if (!quote) return draft;
+  const values = draft as Record<string, unknown>;
+  for (const f of GARAGE_CASE_QUOTE_FIELDS) {
+    const value = (quote as unknown as Record<string, unknown>)[f.key];
+    if (value !== null && value !== undefined) values[f.key] = value;
+  }
+  draft.isInsuranceVehicle = quote.isInsuranceVehicle;
+  draft.insurerReceivableAmount = quote.isInsuranceVehicle
+    ? (record.insurerReceivableAmount ?? null)
+    : null;
+  if (quote.discountRate) draft.discountAmount = null;
+  return draft;
+}
+
+/** Đổi một ô; chiết khấu % và số tiền loại trừ nhau. */
+export function applyGarageCaseQuoteChange(
+  draft: GarageCaseQuoteDraft,
+  key: GarageCaseQuoteKey,
+  value: string | number | boolean | null,
+): GarageCaseQuoteDraft {
+  const next = { ...draft, [key]: value } as GarageCaseQuoteDraft;
+  if (key === "discountRate" && value !== null) next.discountAmount = null;
+  if (key === "discountAmount" && value !== null) next.discountRate = null;
+  return next;
+}
+
+/**
+ * Tiền chiết khấu cả phiếu hiển thị: có tỷ lệ thì suy ra từ thành tiền trước thuế (cùng công thức server),
+ * không thì là số tiền nhập tay.
+ */
+export function garageCaseQuoteDiscountAmount(
+  draft: Pick<GarageCaseQuoteDraft, "discountRate" | "discountAmount">,
+  preTaxAmount: number,
+): number | null {
+  const rate = typeof draft.discountRate === "number" ? draft.discountRate : 0;
+  if (rate > 0) return garageCaseQuoteRateAmount(preTaxAmount, rate);
+  return typeof draft.discountAmount === "number" ? draft.discountAmount : null;
+}
+
+const money = (value: string | number | null) =>
+  typeof value === "number" ? value : 0;
+
+/** Tiền theo tỷ lệ, làm tròn 2 chữ số như server. */
+export const garageCaseQuoteRateAmount = (base: number, rate: number) =>
+  Math.round(base * rate) / 100;
+
+/**
+ * Số gốc để tính hoa hồng theo % như KGara: thành tiền trước thuế sau chiết khấu cả phiếu; xe bảo hiểm thì
+ * trừ tiếp K.Trừ BH và CP chế tài (số "Sau chế tài"). Không âm.
+ */
+export function garageCaseQuoteRateBase(
+  draft: GarageCaseQuoteDraft,
+  preTaxAmount: number,
+): number {
+  const afterDiscount =
+    preTaxAmount - (garageCaseQuoteDiscountAmount(draft, preTaxAmount) ?? 0);
+  const insurance = draft.isInsuranceVehicle
+    ? money(draft.deductibleAmount) + money(draft.penaltyAmount)
+    : 0;
+  return Math.max(Math.round((afterDiscount - insurance) * 100) / 100, 0);
+}
+
+/** Tắt "Xe bảo hiểm" thì các ô chỉ dành cho xe bảo hiểm coi như trống (server từ chối nếu còn số). */
+function normalize(draft: GarageCaseQuoteDraft): GarageCaseQuoteDraft {
+  if (draft.isInsuranceVehicle) return draft;
+  const next = { ...draft } as Record<string, unknown>;
+  for (const f of GARAGE_CASE_QUOTE_FIELDS)
+    if (f.insuranceOnly) next[f.key] = isText(f) ? "" : null;
+  return next as GarageCaseQuoteDraft;
+}
+
+const toPayloadValue = (value: string | number | null) => {
+  if (typeof value === "string") return value.trim() || null;
+  return value;
+};
+
+/**
+ * Body `quote`: chỉ field đổi so với phiếu gốc (tạo mới: so với nháp trống). Phiếu KGara không gửi
+ * (báo giá chỉ đọc). Không đổi gì thì `undefined`.
+ */
+export function buildGarageCaseQuotePayload(
+  record: GarageCaseDetail | undefined,
+  draft: GarageCaseQuoteDraft,
+): GarageCaseQuotePayload | undefined {
+  if (record?.origin === "KGARA_SYNC") return undefined;
+  const baseline = normalize(
+    record
+      ? createGarageCaseQuoteDraft(record)
+      : createEmptyGarageCaseQuoteDraft(),
+  );
+  const current = normalize(draft);
+  const payload: Record<string, unknown> = {};
+  if (current.isInsuranceVehicle !== baseline.isInsuranceVehicle)
+    payload.isInsuranceVehicle = current.isInsuranceVehicle;
+  for (const { key } of GARAGE_CASE_QUOTE_FIELDS) {
+    const value = toPayloadValue(current[key]);
+    if (value !== toPayloadValue(baseline[key])) payload[key] = value;
+  }
+  return Object.keys(payload).length
+    ? (payload as GarageCaseQuotePayload)
+    : undefined;
+}
+
+/** Khóa ô sai: chiết khấu % ngoài 0–100, số âm, km không nguyên. Ô bị ẩn (không phải xe BH) bỏ qua. */
+export function validateGarageCaseQuoteDraft(
+  draft: GarageCaseQuoteDraft,
+): GarageCaseQuoteKey[] {
+  const current = normalize(draft);
+  return GARAGE_CASE_QUOTE_FIELDS.filter(({ key, kind }) => {
+    const value = current[key];
+    if (typeof value !== "number") return false;
+    if (value < 0) return true;
+    if (kind === PERCENT) return value > 100;
+    return kind === INTEGER && !Number.isInteger(value);
+  }).map(({ key }) => key);
+}

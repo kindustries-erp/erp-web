@@ -17,10 +17,6 @@ export interface EmployeeNationalIdEnvelopeDto {
   data: { nationalId: string | null };
 }
 
-export interface EmployeeNextCodeDto {
-  nextCode: string;
-}
-
 export interface ColumnOptionDto {
   label: string;
   value: string;
@@ -29,11 +25,10 @@ export interface ColumnOptionDto {
 export type ColumnOptionsResultDto = V2PaginatedResponse<ColumnOptionDto>;
 
 /**
- * Payload tạo/sửa. Khi sửa, trường nullable gửi `null` để xóa giá trị;
+ * Payload tạo/sửa. Không có mã nhân viên: hệ thống tự cấp khi tạo và không cho sửa. Khi sửa, trường nullable gửi `null` để xóa giá trị;
  * khi tạo, trường rỗng bị bỏ khỏi payload.
  */
 export interface EmployeePayloadDto {
-  employeeCode?: string;
   fullName: string;
   status: string;
   email?: string | null;
@@ -44,9 +39,28 @@ export interface EmployeePayloadDto {
   startDate?: string | null;
   leaveDate?: string | null;
   jobTitle?: string | null;
+  /** Mã phòng ban trong danh mục `GET /api/v2/employees/catalog` */
   department?: string | null;
-  branchId?: string | null;
+  employmentType?: string | null;
+  /** Các chi nhánh làm việc; `[]` xóa hết chi nhánh */
+  branchIds?: string[];
   nationalId?: string | null;
+  bankId?: string | null;
+  bankAccountNumber?: string | null;
+  bankAccountName?: string | null;
+  bankBranch?: string | null;
+}
+
+/** Một mục danh mục cố định (mã + nhãn) */
+export interface EmployeeCatalogItemDto {
+  code: string;
+  label: string;
+}
+
+/** `GET /api/v2/employees/catalog`: phòng ban và hình thức làm việc */
+export interface EmployeeCatalogDto {
+  departments: EmployeeCatalogItemDto[];
+  employmentTypes: EmployeeCatalogItemDto[];
 }
 
 /** Chi nhánh dùng cho ô chọn (từ `/api/v2/branches`) */
@@ -54,4 +68,13 @@ export interface EmployeeBranchOptionDto {
   id: string;
   code: string;
   name: string;
+}
+
+/** Ngân hàng trong danh mục `/api/v2/banks-management` (chỉ các trường form cần) */
+export interface EmployeeBankOptionDto {
+  id: string;
+  code: string;
+  shortName: string;
+  name: string;
+  logoUrl?: string | null;
 }

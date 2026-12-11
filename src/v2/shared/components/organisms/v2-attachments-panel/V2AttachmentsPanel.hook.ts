@@ -10,11 +10,17 @@ import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import type { V2RejectedFile } from "@/v2/shared/components/molecules/v2-file-upload";
 import type { V2FilePreviewFile } from "../v2-file-preview-panel";
-import type { V2AttachmentsPanelProps } from "./V2AttachmentsPanel.type";
+import { fetchV2PreviewFile } from "./V2AttachmentsPanel.helper";
+import { useV2InlinePreview } from "./useV2InlinePreview";
+import {
+  V2AttachmentsVariant,
+  type V2AttachmentsPanelProps,
+} from "./V2AttachmentsPanel.type";
 
 export function useV2AttachmentsPanel({
   api,
   defaultCategory,
+  variant = V2AttachmentsVariant.COMPACT,
 }: V2AttachmentsPanelProps) {
   const { t } = useV2Translation();
   const query = useV2OwnerFilesQuery(api);
@@ -25,10 +31,11 @@ export function useV2AttachmentsPanel({
     null,
   );
   const [preview, setPreview] = React.useState<{
+    item: V2OwnerFile;
     file: V2FilePreviewFile | null;
     loading: boolean;
     error: string | null;
-    id: string | null;
+    id: string;
   } | null>(null);
 
   const categories = query.data?.categories ?? [];
@@ -91,15 +98,18 @@ export function useV2AttachmentsPanel({
 
   const openPreview = React.useCallback(
     async (item: V2OwnerFile) => {
-      setPreview({ file: null, loading: true, error: null, id: item.id });
+      setPreview({
+        item,
+        file: null,
+        loading: true,
+        error: null,
+        id: item.id,
+      });
       try {
-        const { url } = await api.downloadUrl(item.id, true);
+        const file = await fetchV2PreviewFile(api, item);
         setPreview({
-          file: {
-            name: item.fileName,
-            mimeType: item.mimeType ?? undefined,
-            url,
-          },
+          item,
+          file,
           loading: false,
           error: null,
           id: item.id,
@@ -110,6 +120,7 @@ export function useV2AttachmentsPanel({
           "Không mở được tệp",
         );
         setPreview({
+          item,
           file: null,
           loading: false,
           error: extractV2ApiError(error, fallback),
@@ -136,10 +147,18 @@ export function useV2AttachmentsPanel({
     [api, t, toast],
   );
 
+  const items = query.data?.items ?? [];
+  const inlinePreview = useV2InlinePreview({
+    api,
+    items,
+    enabled: variant === V2AttachmentsVariant.PREVIEW,
+    errorFallback: t("v2.attachmentsPanel.previewError", "Không mở được tệp"),
+  });
+
   return {
     t,
     query,
-    items: query.data?.items ?? [],
+    items,
     policy: query.data?.policy ?? null,
     categories,
     activeCategory,
@@ -154,5 +173,6 @@ export function useV2AttachmentsPanel({
     setPreview,
     openPreview,
     download,
+    inlinePreview,
   };
 }

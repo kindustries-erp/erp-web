@@ -11,6 +11,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
+import { getCasePayableAmount } from "../../../../utils/garageCasePayable";
 
 export interface CaseCashflowParams {
   voucherType: "RECEIPT" | "PAYMENT";
@@ -43,7 +44,7 @@ export function buildCustomerCaseRowActions(
   };
 
   const thuAmount = Number(row.tienCoThue) || 0;
-  const chiAmount = Number(row.chiPhi) || 0;
+  const chiAmount = getCasePayableAmount(row);
 
   return [
     {
@@ -114,7 +115,6 @@ export function buildCustomerCaseRowActions(
                     voucherType: "PAYMENT",
                     caseId: row.id,
                     licensePlate: row.bienSoXe,
-                    partnerName: row.khachHangName,
                     amount: chiAmount > 0 ? chiAmount : undefined,
                   }),
               },

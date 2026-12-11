@@ -56,7 +56,7 @@ describe("GarageCashflowPrintTemplate", () => {
         companyProfile={
           {
             logo: "https://cdn.test/logo.png",
-            company_name: "CÔNG TY ABC",
+            companyName: "CÔNG TY ABC",
             address: "Hà Nội",
           } as any
         }
@@ -78,5 +78,90 @@ describe("GarageCashflowPrintTemplate", () => {
       "src",
       GARAGE_CASHFLOW_PRINT_DEFAULT_LOGO,
     );
+  });
+
+  it("renders QR code and bank hint when qrCodeDataUrl is provided", () => {
+    render(
+      <GarageCashflowPrintTemplate
+        data={{
+          ...receiptData,
+          qrCodeDataUrl: "data:image/png;base64,mockqrdata",
+          qrBankHint: "BIDV - 123456789 - CTY LI OUNI",
+        }}
+      />,
+    );
+
+    const qrImg = screen.getByAltText("VietQR");
+    expect(qrImg).toBeInTheDocument();
+    expect(qrImg).toHaveAttribute("src", "data:image/png;base64,mockqrdata");
+    expect(
+      screen.getByText("BIDV - 123456789 - CTY LI OUNI"),
+    ).toBeInTheDocument();
+  });
+
+  it("renders TransferQrPaymentCard in compact mode without header when qrTarget is provided", () => {
+    render(
+      <GarageCashflowPrintTemplate
+        data={{
+          ...receiptData,
+          qrCodeDataUrl: "data:image/png;base64,mockqrdata",
+          qrTarget: {
+            bin: "970416",
+            bankCode: "ACB",
+            accountNumber: "878984375",
+            accountName: "XE KHACH ANH TU",
+            logoUrl: "",
+          },
+          qrContent: "MIG-20260604",
+        }}
+      />,
+    );
+
+    expect(screen.getByAltText("Napas 247")).toBeInTheDocument();
+    expect(screen.getByText("878984375")).toBeInTheDocument();
+    expect(screen.getByText("MIG-20260604")).toBeInTheDocument();
+    expect(screen.queryByAltText("Bank Logo")).not.toBeInTheDocument();
+    expect(screen.queryByText(/THẺ NHẬN TIỀN/i)).not.toBeInTheDocument();
+  });
+
+  it("không còn dòng Quyển số dưới tiêu đề", () => {
+    render(<GarageCashflowPrintTemplate data={receiptData} />);
+
+    expect(screen.queryByText(/Quyển số/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Số: PT-GARA-001/)).toBeInTheDocument();
+  });
+
+  it("canh giữa thẻ QR trong wrapper justify-center và chừa khoảng ký (pb-32) khi có QR", () => {
+    const { container } = render(
+      <GarageCashflowPrintTemplate
+        data={{
+          ...receiptData,
+          qrCodeDataUrl: "data:image/png;base64,mockqrdata",
+          qrTarget: {
+            bin: "970416",
+            bankCode: "ACB",
+            accountNumber: "878984375",
+            accountName: "XE KHACH ANH TU",
+            logoUrl: "",
+          },
+          qrContent: "MIG-20260604",
+        }}
+      />,
+    );
+
+    const qrImg = screen.getByAltText("Napas 247");
+    const centered = qrImg.closest(".justify-center");
+    expect(centered).not.toBeNull();
+    expect(centered?.className).toContain("flex");
+
+    const signRow = container.querySelector(".pb-32");
+    expect(signRow).not.toBeNull();
+    expect(container.querySelector(".pb-14")).toBeNull();
+  });
+
+  it("does not render QR code when qrCodeDataUrl is not provided", () => {
+    render(<GarageCashflowPrintTemplate data={receiptData} />);
+
+    expect(screen.queryByAltText("VietQR")).not.toBeInTheDocument();
   });
 });

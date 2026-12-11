@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useT } from "@/core/i18n";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
+import { isAdminEmail as checkAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import { useHasPermission } from "@/shared/hooks/useHasPermission";
 import { ErpResource, ErpAction } from "@/modules/system/types/rbac";
 import {
@@ -31,14 +32,18 @@ import {
   Receipt,
   ReceiptText,
   ClipboardList,
+  FileSpreadsheet,
   Sliders,
   Calculator,
+  Contact,
+  MessageSquareText,
 } from "lucide-react";
 
 export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
   const t = useT();
-  const { employee } = useAuthStore();
-  const isAdminEmail = employee?.email === "admin@liouni.com";
+  const { employee, impersonation } = useAuthStore();
+  const isAdminEmail = checkAdminEmail(employee?.email);
+  const isImpersonating = Boolean(impersonation?.active);
 
   // RBAC checks
   const canReadDashboard = useHasPermission(
@@ -106,8 +111,22 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     ErpResource.GARAGE,
     ErpAction.READ,
   );
+  const canReadGarageWorkshop = useHasPermission(
+    ErpResource.GARAGE_WORKSHOP,
+    ErpAction.READ,
+  );
   const canReadGarageDebts = useHasPermission(
     ErpResource.GARAGE_DEBTS,
+    ErpAction.READ,
+  );
+  // Hồ sơ khách garage: resource `garage_customers` chưa có trong enum V1 nên dùng chuỗi
+  const canReadGarageCustomers = useHasPermission(
+    "garage_customers",
+    ErpAction.READ,
+  );
+  // Chăm sóc khách qua Zalo: resource `garage_customer_care` chưa có trong enum V1
+  const canReadGarageCustomerCare = useHasPermission(
+    "garage_customer_care",
     ErpAction.READ,
   );
   const canReadGarageOpex = canReadGarageCases;
@@ -117,6 +136,10 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
   );
   const canReadGarageStockLedger = useHasPermission(
     ErpResource.GARAGE_STOCK_LEDGER,
+    ErpAction.READ,
+  );
+  const canReadGarageItems = useHasPermission(
+    ErpResource.GARAGE_ITEMS,
     ErpAction.READ,
   );
   const canReadGaragePurchaseOrders = useHasPermission(
@@ -129,10 +152,12 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
   );
   const showGarage =
     canReadGarageCases ||
+    canReadGarageWorkshop ||
     canReadGarageProcurementRequests ||
     canReadGaragePurchaseOrders ||
     canReadGarageStockVouchers ||
     canReadGarageStockLedger ||
+    canReadGarageItems ||
     canReadGarageCashflow ||
     canReadGarageDebts ||
     canReadGarageOpex;
@@ -174,9 +199,8 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     canReadJournalEntries ||
     canReadAccountingConfigs;
 
-  // Tools
-  const canReadLoans = useHasPermission(ErpResource.LOANS, ErpAction.READ);
-  const showTools = canReadLoans;
+  // Personal (Cá nhân)
+  const showPersonal = !isImpersonating;
 
   // HR & Admin
   const canReadEmployees = useHasPermission(
@@ -212,12 +236,19 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     canReadInventoryItems ||
     canReadInventoryVouchers;
 
+  const canReadCheckTemplates =
+    useHasPermission(
+      ErpResource.GARAGE_VEHICLE_CHECK_TEMPLATES,
+      ErpAction.READ,
+    ) && isAdminEmail;
+
   const showSettingsAccess = canReadAdminUsers || canReadActivityLogs;
   const showSettingsGeneral =
     canReadAdminUsers ||
     canReadSysTags ||
     canReadBankStatements ||
-    canReadCashStatements;
+    canReadCashStatements ||
+    canReadCheckTemplates;
   const showSettings =
     showSettingsAccess ||
     showSettingsGeneral ||
@@ -231,28 +262,19 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
   return useMemo(() => {
     const sections: V2SidebarSectionData[] = [];
 
-    // 1. Dashboard
-    if (canReadDashboard) {
-      const dashboardItems: V2SidebarItem[] = [
-        {
-          id: "dashboard",
-          label: t("nav.items.dashboard", "Tổng quan"),
-          icon: LayoutDashboard,
-          href: "/dashboard",
-        },
-      ];
-      if (isAdminEmail) {
-        dashboardItems.push({
-          id: "admin-dashboard-v2",
-          label: t("nav.items.adminDashboardV2", "Tổng quan Quản trị (v2)"),
-          icon: LayoutDashboard,
-          href: "/admin-dashboard-v2",
-        });
-      }
+    // 1. Dashboard (Tạm thời tắt page Tổng quan /dashboard, giữ Tổng quan Quản trị v2)
+    if (canReadDashboard && isAdminEmail) {
       sections.push({
         id: "sec-dashboard",
         label: undefined,
-        items: dashboardItems,
+        items: [
+          {
+            id: "admin-dashboard-v2",
+            label: t("nav.items.adminDashboardV2", "Tổng quan Quản trị (v2)"),
+            icon: LayoutDashboard,
+            href: "/admin-dashboard-v2",
+          },
+        ],
       });
     }
 
@@ -441,7 +463,7 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           href: "/garage-cases",
         });
       }
-      if (isAdminEmail) {
+      if (canReadGarageCases && isAdminEmail) {
         items.push({
           id: "garage-cases-v2",
           label: t("nav.items.garageCasesV2", "Hoạt động garage (v2)"),
@@ -457,6 +479,14 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           href: "/garage-cashflow",
         });
       }
+      if (canReadGarageCashflow && isAdminEmail) {
+        items.push({
+          id: "garage-cashflow-v2",
+          label: t("nav.items.garageCashflowV2", "Tài chính garage (v2)"),
+          icon: Wallet,
+          href: "/garage-cashflow-v2",
+        });
+      }
       if (canReadGarageDebts) {
         items.push({
           id: "garage-debts",
@@ -465,12 +495,36 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           href: "/garage-debts",
         });
       }
+      if (canReadGarageCustomers && isAdminEmail) {
+        items.push({
+          id: "garage-customer-profiles",
+          label: t("nav.items.garageCustomerProfiles", "Khách hàng garage"),
+          icon: Contact,
+          href: "/garage-customer-profiles",
+        });
+      }
+      if (canReadGarageCustomerCare && isAdminEmail) {
+        items.push({
+          id: "garage-customer-care",
+          label: t("nav.items.garageCustomerCare", "Chăm sóc khách Zalo"),
+          icon: MessageSquareText,
+          href: "/garage-customer-care",
+        });
+      }
       if (canReadGarageOpex) {
         items.push({
           id: "garage-opex",
           label: t("nav.items.garageOpex", "Chi phí vận hành Garage"),
           icon: Receipt,
           href: "/garage-opex",
+        });
+      }
+      if (canReadGarageOpex && isAdminEmail) {
+        items.push({
+          id: "garage-opex-v2",
+          label: t("nav.items.garageOpexV2", "Chi phí vận hành Garage (v2)"),
+          icon: Receipt,
+          href: "/garage-opex-v2",
         });
       }
       if (canReadGarageProcurementRequests || canReadGaragePurchaseOrders) {
@@ -495,6 +549,14 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           label: t("nav.items.garageStockBalances", "Tồn kho Garage"),
           icon: Warehouse,
           href: "/garage-stock-balances",
+        });
+      }
+      if (canReadGarageItems) {
+        items.push({
+          id: "garage-items",
+          label: t("nav.items.garageItems", "Danh mục hàng Garage"),
+          icon: Boxes,
+          href: "/garage-items",
         });
       }
       if (items.length > 0) {
@@ -531,6 +593,14 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           label: t("nav.items.cashflow", "Dòng tiền"),
           icon: Wallet,
           href: "/cashflow",
+        });
+      }
+      if (showCashflow && isAdminEmail) {
+        items.push({
+          id: "cashflow-management-v2",
+          label: t("nav.items.cashflowManagementV2", "Sao kê & sổ quỹ (v2)"),
+          icon: Wallet,
+          href: "/cashflow-management-v2",
         });
       }
       if (canReadInvoices) {
@@ -619,24 +689,26 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
       }
     }
 
-    // 9.5 Công cụ
-    if (showTools) {
-      const items: V2SidebarItem[] = [];
-      if (canReadLoans) {
-        items.push({
-          id: "loans",
-          label: t("nav.items.loans", "Khoản vay & Lãi suất"),
-          icon: Calculator,
-          href: "/loans-tool",
-        });
-      }
-      if (items.length > 0) {
-        sections.push({
-          id: "sec-tools",
-          label: t("nav.sections.tools", "CÔNG CỤ"),
-          items,
-        });
-      }
+    // 9.5 Cá nhân
+    if (showPersonal) {
+      sections.push({
+        id: "sec-personal",
+        label: t("nav.sections.personal", "CÁ NHÂN"),
+        items: [
+          {
+            id: "loans",
+            label: t("nav.items.loans", "Khoản vay & Dòng tiền"),
+            icon: Calculator,
+            href: "/loans-tool",
+          },
+          {
+            id: "spreadsheet-personal",
+            label: t("nav.items.spreadsheetPersonal", "Bảng tính cá nhân"),
+            icon: FileSpreadsheet,
+            href: "/spreadsheet-personal",
+          },
+        ],
+      });
     }
 
     // 10. Thiết lập
@@ -739,6 +811,14 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           href: "/custom-fields",
         });
       }
+      if (canReadCheckTemplates) {
+        catalogChildren.push({
+          id: "vehicle-check-settings",
+          label: t("nav.items.vehicleCheckSettings", "Cấu hình tiếp nhận xe"),
+          icon: ClipboardList,
+          href: "/vehicle-check-settings",
+        });
+      }
       if (catalogChildren.length > 0) {
         items.push({
           id: "sub-general-settings",
@@ -776,8 +856,12 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     canReadBom,
     canReadProduction,
     showGarage,
+    canReadGarageProcurementRequests,
     canReadGaragePurchaseOrders,
     canReadGarageCases,
+    canReadGarageWorkshop,
+    canReadGarageStockVouchers,
+    canReadGarageStockLedger,
     canReadGarageCashflow,
     canReadGarageDebts,
     canReadGarageOpex,
@@ -789,8 +873,7 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     canReadJournalEntries,
     canReadAccountingConfigs,
     showOpex,
-    showTools,
-    canReadLoans,
+    showPersonal,
     showAdmin,
     showHR,
     canReadAttachments,

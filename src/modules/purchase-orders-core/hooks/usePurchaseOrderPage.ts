@@ -5,13 +5,12 @@ import {
   operationalApi,
   type OperationalDocument,
 } from "@/modules/operational/api/operationalApi";
-import {
-  purchaseOrdersCoreApi,
-  type ErpPoReceipt,
-} from "@/modules/purchase-orders-core/api/purchaseOrdersCoreApi";
+import { purchaseOrdersCoreApi } from "@/modules/purchase-orders-core/api/purchaseOrdersCoreApi";
 import { extractApiError } from "@/shared/utils/apiError";
 import { usePurchaseOrderList } from "./usePurchaseOrderList";
 import { usePurchaseOrderGraph } from "./usePurchaseOrderGraph";
+import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
+import type { PoDrawerSlotTarget } from "../components/PurchaseOrderListSlotDrawer";
 
 import { useOperationalFlowStore } from "@/modules/operational/hooks/useOperationalFlowStore";
 
@@ -42,14 +41,12 @@ export function usePurchaseOrderPage() {
     graph.reset();
   }, [graph]);
 
-  const [formOpen, setFormOpen] = useState(false);
-  const [formLoading, setFormLoading] = useState(false);
-  const [viewOnly, setViewOnly] = useState(false);
-  const [activeDrawerTab, setActiveDrawerTab] = useState<string>("po_details");
-  const [editingRow, setEditingRow] = useState<OperationalDocument | null>(
-    null,
+  const drawerSlots = useV2DockedDrawerSlots<PoDrawerSlotTarget>((target) =>
+    target.id ? `v1-po:${target.id}` : null,
   );
-  const [poReceipts, setPoReceipts] = useState<ErpPoReceipt[]>([]);
+  const { setDrawer: setDrawerTarget, renderSlots: renderDrawers } =
+    drawerSlots;
+
   const [pageError, setPageError] = useState<string | null>(null);
 
   const [confirmState, setConfirmState] = useState<{
@@ -73,30 +70,9 @@ export function usePurchaseOrderPage() {
       mode: "view" | "edit" = "view",
       initialTab: string = "po_details",
     ) => {
-      setEditingRow(row);
-      setPoReceipts([]);
-      setViewOnly(mode === "view");
-      setActiveDrawerTab(initialTab);
-      setFormOpen(true);
-      setFormLoading(true);
-      setPageError(null);
-      try {
-        const document = await operationalApi.getDocument(
-          "purchase_orders",
-          row.id,
-        );
-        const po = await purchaseOrdersCoreApi.get(row.id);
-        setPoReceipts(po.receipts || []);
-        setEditingRow(document);
-      } catch (err) {
-        setPageError(
-          extractApiError(err, t("Không tải được chi tiết chứng từ")),
-        );
-      } finally {
-        setFormLoading(false);
-      }
+      setDrawerTarget({ id: row.id, row, mode, initialTab });
     },
-    [t],
+    [setDrawerTarget],
   );
 
   /**
@@ -179,20 +155,23 @@ export function usePurchaseOrderPage() {
   ]);
 
   const handleCreateNew = useCallback(() => {
-    setEditingRow(null);
-    setViewOnly(false);
-    setActiveDrawerTab("po_details");
-    setFormOpen(true);
-  }, []);
+    setDrawerTarget({
+      id: null,
+      row: null,
+      mode: "edit",
+      initialTab: "po_details",
+    });
+  }, [setDrawerTarget]);
 
   const handleCloseForm = useCallback(() => {
-    setFormOpen(false);
-    setActiveDrawerTab("po_details");
-  }, []);
+    setDrawerTarget(null);
+  }, [setDrawerTarget]);
 
   const handleToggleEdit = useCallback(() => {
-    setViewOnly(false);
-  }, []);
+    drawerSlots.setDrawer(
+      drawerSlots.drawer ? { ...drawerSlots.drawer, mode: "edit" } : null,
+    );
+  }, [drawerSlots]);
 
   const handleFormSaved = useCallback(async () => {
     await listData.listQuery.refetch();
@@ -247,13 +226,11 @@ export function usePurchaseOrderPage() {
 
   return {
     listData,
-    formOpen,
-    formLoading,
-    viewOnly,
-    activeDrawerTab,
-    setActiveDrawerTab,
-    editingRow,
-    poReceipts,
+    renderDrawers,
+    formOpen: Boolean(drawerSlots.drawer),
+    formLoading: false,
+    viewOnly: drawerSlots.drawer?.mode === "view",
+    editingRow: drawerSlots.drawer?.row ?? null,
     pageError,
     openDetail,
     openInventoryPosting,

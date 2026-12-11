@@ -3,11 +3,8 @@ import { useTranslation } from "react-i18next";
 
 import { V2WorkflowDrawer } from "@/v2/core/workflow";
 
-import { GARAGE_GUIDE } from "./garageGuideSource";
-import {
-  GARAGE_WORKFLOW_CANVAS_ORDER,
-  GARAGE_WORKFLOW_CANVASES,
-} from "./garageWorkflowData";
+import { GARAGE_WORKFLOW_CANVAS_ORDER } from "./garageWorkflowData";
+import { GARAGE_WORKFLOW_VERSIONS } from "./garageWorkflowVersions";
 
 export interface GarageWorkflowDrawerProps {
   open: boolean;
@@ -15,8 +12,8 @@ export interface GarageWorkflowDrawerProps {
 }
 
 /**
- * Drawer sơ đồ quy trình Garage Hub (V1). Engine canvas dùng chung nằm ở
- * `v2/shared/components/organisms/v2-workflow-canvas`; file này chỉ nạp dữ liệu và chữ của garage.
+ * Drawer sơ đồ quy trình Garage Hub (V1). Engine canvas dùng chung nằm ở `@/v2/core/workflow`;
+ * file này chỉ nạp các phiên bản sơ đồ và chữ của garage.
  */
 export function GarageWorkflowDrawer({
   open,
@@ -39,7 +36,7 @@ export function GarageWorkflowDrawer({
     <V2WorkflowDrawer
       open={open}
       onClose={onClose}
-      canvases={GARAGE_WORKFLOW_CANVASES}
+      versions={GARAGE_WORKFLOW_VERSIONS}
       order={GARAGE_WORKFLOW_CANVAS_ORDER}
       title={t("workflow.drawer.title", "Sơ đồ quy trình Garage Hub")}
       subtitle={t(
@@ -48,7 +45,6 @@ export function GarageWorkflowDrawer({
       )}
       canvasLabels={canvasLabels}
       t={translate}
-      guide={GARAGE_GUIDE}
     />
   );
 }

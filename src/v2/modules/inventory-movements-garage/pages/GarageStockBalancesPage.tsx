@@ -1,7 +1,12 @@
 import * as React from "react";
 import { Warehouse } from "lucide-react";
-import { V2ModulePage, V2ModulePageTabVariant } from "@/v2/shared/components";
+import {
+  V2ModulePage,
+  V2ModulePageTabVariant,
+  V2PermissionGate,
+} from "@/v2/shared/components";
 import type { V2ModuleTab } from "@/v2/shared/components";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import {
   StockLedgerDrawer,
   useStockBalanceListController,
@@ -13,14 +18,16 @@ import {
   v2ColumnPreferencesStorage,
   v2ViewPresetStorage,
 } from "@/v2/shared/preferences/v2TablePreferenceStorages";
+import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
 import { inventoryMovementsGarageConfig as config } from "../inventoryMovementsGarage.config";
 import "../inventoryMovementsGarage.locale";
 import {
   GARAGE_STOCK_BALANCE_TABS,
   buildGarageStockTabMetrics,
+  buildGarageStockTabTooltipRows,
 } from "./GarageStockBalancesPage.tabs";
 
-export function GarageStockBalancesPage() {
+function GarageStockBalancesContent() {
   const state = useStockBalanceListController(config);
   const { t } = state;
   const overview = useStockBalancesOverviewQuery({
@@ -28,8 +35,9 @@ export function GarageStockBalancesPage() {
     keys: config.keys,
   });
   const counts = overview.tabCounts;
-  const totalQty = overview.summaries?.qtyOnHand?.total;
-  const totalValue = overview.summaries?.inventoryValue?.total;
+  const { totalQty, totalValue } = overview;
+
+  const refreshStats = useV2InvalidateQueries(config.keys.counts("balances"));
 
   const tabs = React.useMemo<V2ModuleTab<StockBalanceRow>[]>(
     () =>
@@ -41,6 +49,12 @@ export function GarageStockBalancesPage() {
         badgeCount: counts[tab],
         badgeCountSuffix: t("v2.inventoryMovements.balance.itemsSuffix", "mã"),
         metrics: buildGarageStockTabMetrics(tab, totalQty, totalValue),
+        tooltipRows: buildGarageStockTabTooltipRows(
+          tab,
+          totalQty,
+          totalValue,
+          t,
+        ),
         kind: "list" as const,
         resetKey: `${state.tableId}-${tab}-${state.tableKey}`,
         table: {
@@ -98,6 +112,7 @@ export function GarageStockBalancesPage() {
       )}
       icon={<Warehouse className="h-4 w-4" />}
       tabs={tabs}
+      onRefresh={refreshStats}
       tabVariant={V2ModulePageTabVariant.STATUS_CHIP}
       tabBarClassName="pb-0"
       overlays={
@@ -112,5 +127,18 @@ export function GarageStockBalancesPage() {
         )
       }
     />
+  );
+}
+
+export function GarageStockBalancesPage() {
+  return (
+    <V2PermissionGate
+      permission={{
+        collection: V2ErpResource.GARAGE_STOCK_LEDGER,
+        action: V2ErpAction.READ,
+      }}
+    >
+      <GarageStockBalancesContent />
+    </V2PermissionGate>
   );
 }

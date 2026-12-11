@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "layer": "web",
+  "family": "cashflow-vouchers",
+  "entity": "CashflowVoucher",
+  "barrel": "src/v2/core/cashflow-vouchers/index.ts",
+  "localeNamespace": "cashflowVouchers",
+  "exports": {
+    "types": "cashflowVoucher.types",
+    "statusRules": "cashflowStatus.rule",
+    "qrRules": "cashflowVoucherQr.rule",
+    "partnerRules": "cashflowPartner.rule"
+  }
+}

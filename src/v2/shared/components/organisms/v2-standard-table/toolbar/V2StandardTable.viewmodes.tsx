@@ -7,7 +7,6 @@ import {
 } from "@/v2/shared/components/molecules/v2-view-mode-combobox";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2ViewPresetsApi } from "../hooks/V2StandardTable.views.hook";
-import type { V2FilterPreset } from "./V2StandardTable.toolbar.type";
 import { V2FilterPresetDialog } from "./V2StandardTable.filterdialog";
 import { V2ViewConfigDialog } from "./V2StandardTable.viewdialog";
 
@@ -16,12 +15,6 @@ export interface V2TableViewModesProps {
   columns: V2ColumnToggleItem[];
 }
 
-type FilterDialogState =
-  | { mode: "create" }
-  | { mode: "edit"; preset: V2FilterPreset }
-  | null;
-
-/** Chế độ xem + nhóm lọc (kèm bộ lọc tùy chỉnh), hộp thoại tạo/sửa và xác nhận xóa */
 export const V2TableViewModes: React.FC<V2TableViewModesProps> = ({
   presets,
   columns,
@@ -29,11 +22,8 @@ export const V2TableViewModes: React.FC<V2TableViewModesProps> = ({
   const { t } = useV2Translation();
   const { viewModes, filterGroup, dialog, pendingDelete } = presets;
   const filters = presets.filterPresets;
-  const [filterDialog, setFilterDialog] =
-    React.useState<FilterDialogState>(null);
-  const [pendingFilterKey, setPendingFilterKey] = React.useState<string | null>(
-    null,
-  );
+  const filterDialog = filters?.dialog ?? null;
+  const pendingFilterKey = filters?.pendingDeleteKey ?? null;
   const editing = dialog?.mode === "edit" ? dialog.view : undefined;
   const visibleKeys = editing
     ? columns
@@ -48,12 +38,9 @@ export const V2TableViewModes: React.FC<V2TableViewModesProps> = ({
         canCreate: filters.canCreate,
         onSelect: filters.select,
         onClear: filters.clearActive,
-        onCreate: () => setFilterDialog({ mode: "create" }),
-        onEdit: (key: string) => {
-          const preset = filters.presets.find((p) => p.key === key);
-          if (preset) setFilterDialog({ mode: "edit", preset });
-        },
-        onDelete: setPendingFilterKey,
+        onCreate: filters.openCreate,
+        onEdit: filters.openEdit,
+        onDelete: filters.requestDelete,
       }
     : undefined;
   const editingFilterKey =
@@ -72,6 +59,7 @@ export const V2TableViewModes: React.FC<V2TableViewModesProps> = ({
   return (
     <>
       <V2ViewModeCombobox
+        viewModesTitle={viewModes?.title}
         items={viewModes?.items}
         activeKey={viewModes?.activeKey}
         onSelect={viewModes?.onSelect}
@@ -117,14 +105,14 @@ export const V2TableViewModes: React.FC<V2TableViewModesProps> = ({
           onSubmit={(draft) => {
             if (filterDialog.mode === "create") filters.create(draft);
             else filters.update(filterDialog.preset.key, draft);
-            setFilterDialog(null);
+            filters.closeDialog();
           }}
-          onClose={() => setFilterDialog(null)}
+          onClose={filters.closeDialog}
         />
       )}
       <V2ConfirmModal
         open={pendingFilterKey !== null}
-        onOpenChange={(open) => !open && setPendingFilterKey(null)}
+        onOpenChange={(open) => !open && filters?.cancelDelete()}
         title={t("v2.table.filterPresetDeleteTitle", "Xóa bộ lọc")}
         message={t(
           "v2.table.filterPresetDeleteConfirm",
@@ -132,11 +120,8 @@ export const V2TableViewModes: React.FC<V2TableViewModesProps> = ({
         )}
         confirmLabel={t("v2.table.deleteFilterPreset", "Xóa bộ lọc")}
         variant="danger"
-        onConfirm={() => {
-          if (pendingFilterKey !== null) filters?.remove(pendingFilterKey);
-          setPendingFilterKey(null);
-        }}
-        onCancel={() => setPendingFilterKey(null)}
+        onConfirm={() => filters?.confirmDelete()}
+        onCancel={() => filters?.cancelDelete()}
       />
       <V2ConfirmModal
         open={pendingDelete !== null}

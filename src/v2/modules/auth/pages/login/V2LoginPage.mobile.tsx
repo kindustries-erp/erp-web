@@ -12,19 +12,22 @@ export const V2LoginPageMobile: React.FC<V2LoginPageMobileProps> = ({
   return (
     <div
       data-testid="v2-login-page-mobile"
-      className="flex min-h-screen w-full flex-col justify-between bg-background px-4 py-6"
+      className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-background px-4 py-6"
     >
+      {/* Subtle ambient backdrop matching active system theme */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[320px] w-[320px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.04] blur-3xl dark:bg-primary/[0.06]"
+      />
+
       {/* Top bar with language toggle */}
-      <header className="flex w-full items-center justify-end pb-4">
+      <header className="relative z-10 flex w-full items-center justify-end pb-4">
         <V2AuthLocaleToggle />
       </header>
 
       {/* Main card */}
-      <main className="my-auto flex w-full justify-center">
-        <V2LoginCard
-          onSuccess={onSuccess}
-          className="p-6 shadow-md dark:shadow-[0_8px_25px_-5px_rgba(0,0,0,0.4)]"
-        />
+      <main className="relative z-10 my-auto flex w-full justify-center">
+        <V2LoginCard onSuccess={onSuccess} className="p-6" />
       </main>
 
       {/* Mobile footer spacing */}

@@ -1,5 +1,9 @@
 import { PageKey } from "@/shared/types";
-import { ErpUrlQueryParam } from "@/shared/constants/urlParams";
+import {
+  ErpUrlQueryParam,
+  GarageCashflowTabKey,
+  GarageDebtsTabKey,
+} from "@/shared/constants/urlParams";
 
 /** URL chuẩn của module khoản vay, thống nhất với API `api/v2/loans-tool`. */
 export const LOANS_TOOL_PATH = "/loans-tool";
@@ -10,6 +14,7 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "dashboard",
   "opex",
   "loans",
+  "spreadsheet-personal",
   "cashflow",
   "purchasing",
   "erp-inventory-stock",
@@ -56,6 +61,7 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "garage-cases",
   "garage-stock-vouchers",
   "garage-stock-balances",
+  "garage-items",
   "garage-procurement",
   "garage-opex",
   "garage-customers",
@@ -78,9 +84,20 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "audit-logs-v2",
   "admin-dashboard-v2",
   "garage-cases-v2",
+  "garage-opex-v2",
+  "garage-cashflow-v2",
+  "cashflow-management-v2",
+  "vehicle-check-settings",
+  "garage-customer-profiles",
+  "garage-customer-care",
 ];
 
+/** Tab hợp lệ của Hoạt động garage (v2); tab lạ (kể cả `dashboard` cũ) về `overview`. */
+const GARAGE_CASES_V2_TABS = ["overview", "receptions", "cases", "workshop"];
+
 const LEGACY_SLUGS: Record<string, PageKey> = {
+  // URL cũ của bảng tính cá nhân (đổi tên module theo chuẩn `<gốc>-<biến thể>`)
+  "personal-spreadsheets": "spreadsheet-personal",
   // Alias tiện ích cho các module V2
   "erp-customers-v2": "customers-v2",
   "erp-suppliers-v2": "suppliers-v2",
@@ -265,13 +282,13 @@ export function pageToPath(
 
   const effectiveTab =
     tab ||
-    (page === "erp-invoices" ||
-    page === "garage-cases" ||
-    page === "garage-cases-v2"
+    (page === "erp-invoices" || page === "garage-cases"
       ? "dashboard"
-      : page === "garage-procurement"
-        ? "requests"
-        : undefined);
+      : page === "garage-cases-v2"
+        ? "overview"
+        : page === "garage-procurement"
+          ? "requests"
+          : undefined);
   if (effectiveTab) {
     searchParams.set(ErpUrlQueryParam.TAB, effectiveTab);
   }
@@ -332,6 +349,8 @@ export function pathToPage(
     slug === "public/loans"
   ) {
     page = "loans";
+  } else if (slug === "tools/spreadsheets") {
+    page = "spreadsheet-personal";
   } else if (
     slug === "permission" ||
     slug === "permissions" ||
@@ -383,7 +402,7 @@ export function pathToPage(
   } else if (slug === "garage-dashboard") {
     tab = "dashboard";
   } else if (slug === "garage-cases-v2" || page === "garage-cases-v2") {
-    tab = "dashboard";
+    tab = GARAGE_CASES_V2_TABS.includes(tab ?? "") ? tab : "overview";
   } else if (slug === "garage-cases" || page === "garage-cases") {
     if (tab === "cases") {
       tab = "cases";
@@ -391,10 +410,29 @@ export function pathToPage(
       tab = "dashboard";
     }
   } else if (slug === "garage-cashflow" || page === "garage-cashflow") {
-    if (tab === "vouchers") {
-      tab = "vouchers";
+    if (
+      tab === GarageCashflowTabKey.VOUCHERS ||
+      tab === GarageCashflowTabKey.FORECAST
+    ) {
+      // keep valid tab
     } else {
-      tab = "dashboard";
+      tab = GarageCashflowTabKey.DASHBOARD;
+    }
+  } else if (
+    slug === "garage-debts" ||
+    page === "garage-debts" ||
+    slug === "garage-partners" ||
+    slug === "garage-customers"
+  ) {
+    if (
+      tab === GarageDebtsTabKey.RECEIVABLES ||
+      tab === GarageDebtsTabKey.PAYABLES ||
+      tab === GarageDebtsTabKey.CUSTOMERS ||
+      tab === GarageDebtsTabKey.OVERVIEW
+    ) {
+      // keep valid tab
+    } else {
+      tab = GarageDebtsTabKey.OVERVIEW;
     }
   }
 

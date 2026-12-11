@@ -8,9 +8,11 @@ import {
   V2BadgeSize,
 } from "@/v2/shared/components/atoms/v2-badge";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
+import { V2Divider } from "@/v2/shared/components/atoms/v2-divider";
 import { useEnvStore } from "@/core/store/useEnvStore";
 import { AppEnvironment } from "@/core/constants/environments";
 import { V2StatusBarProps } from "./V2StatusBar.type";
+import { V2StatusBarUtilities } from "./V2StatusBarUtilities";
 
 export const V2StatusBar: React.FC<V2StatusBarProps> = ({
   breadcrumbs = [],
@@ -19,7 +21,21 @@ export const V2StatusBar: React.FC<V2StatusBarProps> = ({
   logoUrl,
   onBranchClick,
   statusActions,
+  selectionSlot,
+  endActions,
   showEnvIndicator = true,
+  openTabCount,
+  tabs,
+  activeTabId,
+  showTabBar,
+  onToggleTabBar,
+  onTabSelect,
+  onTabClose,
+  onTabPinToggle,
+  onTabOpenExternal,
+  showUtilities = true,
+  timezone,
+  renderClock,
   className,
   ...props
 }) => {
@@ -61,13 +77,13 @@ export const V2StatusBar: React.FC<V2StatusBarProps> = ({
       )}
       {...props}
     >
-      {/* Left: Breadcrumbs navigation in status bar */}
+      {/* Left: Breadcrumbs navigation in status bar (view-only) */}
       <div className="flex items-center min-w-0 flex-1 overflow-hidden">
-        <V2Breadcrumb items={breadcrumbs} />
+        <V2Breadcrumb items={breadcrumbs} interactive={false} />
       </div>
 
       {/* Right: Environment stamp, Branch badge, Actions */}
-      <div className="flex items-center gap-2 flex-shrink-0">
+      <div className="flex items-center gap-1.5 flex-shrink-0">
         {showEnvIndicator && !isProduction && envText && (
           <V2Badge
             data-testid="status-bar-env-badge"
@@ -109,6 +125,32 @@ export const V2StatusBar: React.FC<V2StatusBarProps> = ({
         )}
 
         {statusActions}
+
+        {selectionSlot}
+
+        {statusActions && showUtilities && (
+          <V2Divider
+            orientation="vertical"
+            className="hidden sm:block h-3 bg-border/60"
+          />
+        )}
+
+        {showUtilities && (
+          <V2StatusBarUtilities
+            openTabCount={openTabCount}
+            tabs={tabs}
+            activeTabId={activeTabId}
+            showTabBar={showTabBar}
+            onToggleTabBar={onToggleTabBar}
+            onTabSelect={onTabSelect}
+            onTabClose={onTabClose}
+            onTabPinToggle={onTabPinToggle}
+            onTabOpenExternal={onTabOpenExternal}
+            timezone={timezone}
+            renderClock={renderClock}
+            endActions={endActions}
+          />
+        )}
       </div>
     </footer>
   );

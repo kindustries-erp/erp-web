@@ -6,13 +6,11 @@ import {
   V2LanguageSwitcher,
   Palette,
   Globe,
-  Sun,
-  Moon,
-  Sparkles,
 } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
 import type { V2MobileAppearanceSettingsProps } from "./V2MobileAppearanceSettings.type";
+import { MOBILE_THEME_SECTIONS } from "./V2MobileAppearanceSettings.data";
 
 export const V2MobileAppearanceSettings: React.FC<
   V2MobileAppearanceSettingsProps
@@ -24,68 +22,60 @@ export const V2MobileAppearanceSettings: React.FC<
       data-testid="mobile-appearance-settings"
       className="p-3 rounded-xl bg-card border border-border space-y-3"
     >
-      <div className="flex items-center justify-between">
+      <div className="space-y-2.5">
         <div className="flex items-center gap-1.5">
           <V2Icon icon={Palette} size={14} className="text-primary" />
           <V2Text variant="caption" weight="semibold">
             {t("nav.bottom.themeStyle", "Giao diện")}
           </V2Text>
         </div>
-        <div className="flex items-center gap-1">
-          <V2Button
-            size="xs"
-            variant={currentTheme === "classic-light" ? "secondary" : "ghost"}
-            className={cn(
-              "h-7 px-2 text-xs border",
-              currentTheme === "classic-light"
-                ? "border-primary bg-primary/10 text-primary font-medium"
-                : "border-border text-muted-fg",
+        {MOBILE_THEME_SECTIONS.map((sec) => (
+          <div key={sec.group} className="space-y-1.5">
+            {sec.labelKey && (
+              <V2Text
+                as="p"
+                variant="caption"
+                color="muted"
+                weight="semibold"
+                className="text-[10px] uppercase tracking-wider text-muted-fg/75"
+              >
+                {t(sec.labelKey, sec.fallback ?? "")}
+              </V2Text>
             )}
-            leftIcon={
-              <V2Icon icon={Sun} size={14} className="text-amber-500" />
-            }
-            onClick={() => onThemeChange?.("classic-light")}
-            title={t("nav.bottom.themeClassicLight", "Giao diện sáng")}
-          >
-            <V2Text variant="caption">{t("v2.theme.light", "Sáng")}</V2Text>
-          </V2Button>
-
-          <V2Button
-            size="xs"
-            variant={currentTheme === "classic-dark" ? "secondary" : "ghost"}
-            className={cn(
-              "h-7 px-2 text-xs border",
-              currentTheme === "classic-dark"
-                ? "border-primary bg-primary/10 text-primary font-medium"
-                : "border-border text-muted-fg",
-            )}
-            leftIcon={
-              <V2Icon icon={Moon} size={14} className="text-slate-400" />
-            }
-            onClick={() => onThemeChange?.("classic-dark")}
-            title={t("nav.bottom.themeClassicDark", "Giao diện tối")}
-          >
-            <V2Text variant="caption">{t("v2.theme.dark", "Tối")}</V2Text>
-          </V2Button>
-
-          <V2Button
-            size="xs"
-            variant={currentTheme === "midnight" ? "secondary" : "ghost"}
-            className={cn(
-              "h-7 px-2 text-xs border",
-              currentTheme === "midnight"
-                ? "border-primary bg-primary/10 text-primary font-medium"
-                : "border-border text-muted-fg",
-            )}
-            leftIcon={
-              <V2Icon icon={Sparkles} size={14} className="text-indigo-400" />
-            }
-            onClick={() => onThemeChange?.("midnight")}
-            title={t("nav.bottom.themeMidnight", "Midnight")}
-          >
-            <V2Text variant="caption">Midnight</V2Text>
-          </V2Button>
-        </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {sec.items.map((opt) => {
+                const isSelected = currentTheme === opt.id;
+                const label = t(opt.labelKey, opt.fallback);
+                return (
+                  <V2Button
+                    key={opt.id}
+                    size="xs"
+                    variant={isSelected ? "secondary" : "ghost"}
+                    className={cn(
+                      "min-h-[44px] sm:min-h-[32px] h-11 sm:h-8 px-3 sm:px-2.5 text-sm sm:text-xs border touch-manipulation active:scale-[0.98]",
+                      isSelected
+                        ? "border-primary bg-primary/10 text-primary font-medium"
+                        : "border-border text-muted-fg",
+                    )}
+                    leftIcon={
+                      <V2Icon
+                        icon={opt.icon}
+                        size={14}
+                        className={opt.iconClass}
+                      />
+                    }
+                    onClick={() => onThemeChange?.(opt.id)}
+                    title={label}
+                  >
+                    <V2Text variant="caption" className="text-inherit">
+                      {label}
+                    </V2Text>
+                  </V2Button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </div>
 
       <div className="border-t border-border/50 pt-2.5 flex items-center justify-between">

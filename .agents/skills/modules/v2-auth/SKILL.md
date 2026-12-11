@@ -21,7 +21,9 @@ src/v2/modules/auth/
 │   ├── auth.constants.ts           # EMAIL_VALIDATION_REGEX, isLocalEnvironment
 │   └── hooks/
 │       ├── useV2LoginForm.ts       # Custom hook xử lý form state, validation, errors, dev quick-fill
-│       └── useV2LoginForm.test.ts  # Co-located unit test (6 test cases)
+│       ├── useV2LoginForm.test.ts  # Co-located unit test (6 test cases)
+│       ├── useV2LoginSystemTheme.ts      # Ép theme SYSTEM khi chưa login + lắng nghe OS Light/Dark
+│       └── useV2LoginSystemTheme.test.ts # Co-located unit test
 ├── components/
 │   ├── atoms/
 │   │   ├── v2-auth-brand-badge/    # Atom nhận diện thương hiệu Liouni ERP (4 ô vuông)
@@ -30,7 +32,8 @@ src/v2/modules/auth/
 │   │   ├── v2-auth-input-fields/   # Email + Password inputs kèm nút toggle hiện/ẩn mật khẩu
 │   │   └── v2-dev-quick-fill/      # Nút điền nhanh admin dev (chỉ hiển thị trên localhost)
 │   └── organisms/
-│       └── v2-login-card/          # Card đăng nhập trung tâm bg-surface + shadow-lg match theme
+│       ├── v2-login-card/          # Card đăng nhập trung tâm bg-surface + shadow-lg match theme
+│       └── v2-user-settings-drawer/# Drawer Cài đặt toàn app (1-column, FontSizeSettingsSection + LoadingStateSettingsSection)
 ├── pages/
 │   └── login/
 │       ├── V2LoginPage.tsx         # Switcher < 15 LoC dùng useViewport()
@@ -52,9 +55,10 @@ src/v2/modules/auth/
 2. **Platform Split (Desktop vs Mobile)**:
    - `V2LoginPage.tsx` là Switcher mỏng chỉ **13 LoC** (< 15 LoC).
    - Tách riêng `V2LoginPage.desktop.tsx` và `V2LoginPage.mobile.tsx` dựa trên `useViewport()`.
-3. **No Blue Mandate**:
+3. **No Blue Mandate & Theme Theo Hệ Thống**:
    - 0 vi phạm class `blue-*`.
-   - Sử dụng 100% token semantic: `bg-surface`, `bg-background`, `text-primary`, `fill-current`.
+   - Sử dụng 100% token semantic: `bg-surface`, `bg-background`, `border-border`, `var(--card-shadow)`, `var(--card-highlight)`, `text-primary`, `fill-current`.
+   - Khi chưa đăng nhập (`!isLoggedIn`), `V2LoginPage` (`useV2LoginSystemTheme`) và `appStore` luôn áp dụng theme `SYSTEM` (`theme-shell-light` / `theme-shell-dark` + `.dark` theo OS/Browser) và khôi phục `appTheme` của user khi `login()`.
 4. **Kỷ Luật LoC < 180**:
    - Tất cả các file đều < 100 LoC.
 5. **100% i18n**:
@@ -66,6 +70,8 @@ src/v2/modules/auth/
 ---
 
 ## 🔌 Kết nối API Auth V2 (`/api/v2/auth-sessions`)
+
+> Hồ sơ cá nhân (2026-12-02): `toViewData` (`useV2UserProfileDrawer.ts`) lấy Chức vụ từ `employee.jobTitle`, Phòng ban từ `employee.departmentLabel` (dự phòng mã `department`). Họ tên/điện thoại/ghi chú là giá trị hiệu lực do API trả (field có dấu ghi đè giữ giá trị riêng của tài khoản). Tài khoản bị khóa (ví dụ nhân viên nghỉ việc) nhận 401 ở request kế tiếp và về màn đăng nhập.
 
 Web đăng nhập, refresh, đăng xuất, hồ sơ, đổi mật khẩu, impersonate qua **API V2** (`erp-api` skill `auth-sessions`). `authStore` (95 file import) giữ nguyên; chỉ lớp API đổi và map về kiểu cũ ở đúng một chỗ.
 

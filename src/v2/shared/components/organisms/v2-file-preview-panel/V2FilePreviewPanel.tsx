@@ -9,6 +9,8 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
 import { resolvePreviewKind } from "./V2FilePreviewPanel.helper";
 import type { V2FilePreviewPanelProps } from "./V2FilePreviewPanel.type";
+import { V2DocxPreviewView, V2ExcelPreviewView } from "./V2RichPreviewView";
+import { useV2FilePreviewLoader } from "./useV2FilePreviewLoader.hook";
 
 export const V2FilePreviewPanel: React.FC<V2FilePreviewPanelProps> = ({
   file,
@@ -19,6 +21,14 @@ export const V2FilePreviewPanel: React.FC<V2FilePreviewPanelProps> = ({
   className,
 }) => {
   const { t } = useV2Translation();
+  const kind = React.useMemo(
+    () => (file ? resolvePreviewKind(file) : "unsupported"),
+    [file],
+  );
+  const loaded = useV2FilePreviewLoader(file, kind);
+  const isBusy = loading || loaded.loading;
+  const activeError = error ?? loaded.error;
+
   const download = onDownload && (
     <V2Button
       type="button"
@@ -32,14 +42,13 @@ export const V2FilePreviewPanel: React.FC<V2FilePreviewPanelProps> = ({
   );
 
   const body = (() => {
-    if (loading) return <V2Skeleton className="h-full min-h-48 w-full" />;
-    if (error) return <V2AlertBanner>{error}</V2AlertBanner>;
+    if (isBusy) return <V2Skeleton className="h-full min-h-48 w-full" />;
+    if (activeError) return <V2AlertBanner>{activeError}</V2AlertBanner>;
     if (!file) {
       return (
         <V2EmptyState title={t("v2.preview.empty", "Chọn tệp để xem trước")} />
       );
     }
-    const kind = resolvePreviewKind(file);
     if (kind === "pdf") {
       return (
         <iframe
@@ -60,10 +69,16 @@ export const V2FilePreviewPanel: React.FC<V2FilePreviewPanelProps> = ({
     }
     if (kind === "text") {
       return (
-        <pre className="h-full overflow-auto whitespace-pre-wrap break-words rounded-md border border-border bg-muted p-3 font-mono text-xs">
-          {file.text}
+        <pre className="h-full overflow-auto whitespace-pre-wrap break-words rounded-md border border-border bg-muted p-3 font-mono text-xs text-foreground">
+          {loaded.textContent ?? ""}
         </pre>
       );
+    }
+    if (kind === "excel") {
+      return <V2ExcelPreviewView sheets={loaded.sheets} />;
+    }
+    if (kind === "word") {
+      return <V2DocxPreviewView buffer={loaded.docxBuffer} />;
     }
     return (
       <V2EmptyState

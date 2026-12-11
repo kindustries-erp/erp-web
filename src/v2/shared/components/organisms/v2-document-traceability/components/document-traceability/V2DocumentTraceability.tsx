@@ -2,24 +2,22 @@ import React, { useEffect } from "react";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
 import { V2AlertBanner } from "@/v2/shared/components/molecules/v2-alert-banner";
-import { V2Skeleton } from "@/v2/shared/components/atoms/v2-skeleton";
 import { V2Modal } from "@/v2/shared/components/molecules/v2-modal";
-import { cn } from "@/v2/shared/utils/cn";
+import {
+  markNextDrawerFromCanvas,
+  useV2DrawerLayerZIndex,
+} from "@/v2/shared/components/organisms/v2-standard-drawer";
 import { useV2Traceability } from "../../hooks/useV2Traceability";
+import { resolveTraceFullscreenZIndex } from "../../utils/traceabilityFullscreenStack";
 import {
   countLinkedNodes,
   getSelectableDocTypes,
 } from "../../utils/traceability.helper";
 import type { TraceabilityNodeType } from "../../types/traceability.type";
-import { V2TraceabilityCanvas } from "../traceability-canvas";
-import { V2TracePipeline } from "../trace-pipeline";
-import { V2TraceTable } from "../trace-table";
+import { useTraceabilityDrawerContext } from "../traceability-drawer/V2TraceabilityDrawer";
 import { V2TraceToolbar } from "../trace-toolbar";
+import { V2TraceViewContent } from "./V2TraceViewContent";
 import type { V2DocumentTraceabilityProps } from "./V2DocumentTraceability.type";
-
-const CANVAS_HEIGHT = "h-[calc(100vh-275px)] min-h-[500px]";
-/** Toàn màn hình: sơ đồ chiếm phần còn lại của modal (trừ thanh công cụ và tiêu đề) */
-const FULLSCREEN_HEIGHT = "h-[calc(94vh-170px)]";
 
 /** Sơ đồ chứng từ liên kết hoàn chỉnh: thanh công cụ, ba chế độ xem, và xác nhận gỡ liên kết */
 export function V2DocumentTraceability(props: V2DocumentTraceabilityProps) {
@@ -58,20 +56,50 @@ export function V2DocumentTraceability(props: V2DocumentTraceabilityProps) {
     getSelectableDocTypes(allowedDocTypes);
   const canLink = Boolean(allowEdit && onAddLink && linkTypes.length > 0);
   const linkedCount = graph ? countLinkedNodes(graph) : 0;
+  const rootDocNo =
+    graph?.nodes.find((n) => n.isCurrent || n.id === rootId)?.docNo ||
+    undefined;
 
   useEffect(() => {
     onLinkedCountChange?.(linkedCount);
   }, [linkedCount, onLinkedCountChange]);
+
+  const drawerCtx = useTraceabilityDrawerContext();
+  const parentDrawerZIndex = useV2DrawerLayerZIndex();
+  const resolvedFullscreenZIndex = resolveTraceFullscreenZIndex({
+    propZIndex: props.fullscreenZIndex,
+    drawerContextZIndex: drawerCtx.fullscreenZIndex,
+    parentDrawerZIndex,
+    fullscreenDepth: trace.fullscreenDepth,
+  });
 
   const selectLinkType = (type: TraceabilityNodeType) => {
     trace.setLinkSelectorOpen(false);
     onAddLink?.(undefined, type);
   };
 
+  const handleOpenDocument = onOpenDocument
+    ? (node: Parameters<typeof onOpenDocument>[0]) => {
+        markNextDrawerFromCanvas();
+        onOpenDocument(node);
+      }
+    : undefined;
+
+  const handleEditManualSettlement = onEditManualSettlement
+    ? (node: Parameters<typeof onEditManualSettlement>[0]) => {
+        markNextDrawerFromCanvas();
+        onEditManualSettlement(node);
+      }
+    : undefined;
+
   const content = (
-    <div className="flex flex-col gap-3 flex-1 min-h-0">
+    <div
+      data-testid={isFullscreen ? "v2-trace-fullscreen-shell" : undefined}
+      className="flex flex-1 flex-col gap-3 min-h-0 h-full"
+    >
       <V2TraceToolbar
         linkedCount={linkedCount}
+        rootDocNo={rootDocNo}
         canLink={canLink}
         linkTypes={linkTypes}
         linkOpen={linkSelectorOpen}
@@ -87,51 +115,21 @@ export function V2DocumentTraceability(props: V2DocumentTraceabilityProps) {
         <V2AlertBanner>{t("v2.traceability.state.error")}</V2AlertBanner>
       )}
 
-      {trace.loading || !graph ? (
-        <V2Skeleton
-          className={cn(
-            "w-full rounded-xl",
-            isFullscreen ? FULLSCREEN_HEIGHT : CANVAS_HEIGHT,
-          )}
-        />
-      ) : viewMode === "canvas" ? (
-        <div
-          className={cn(
-            "w-full overflow-hidden rounded-xl border border-border bg-surface  ",
-            isFullscreen ? FULLSCREEN_HEIGHT : CANVAS_HEIGHT,
-          )}
-        >
-          <V2TraceabilityCanvas
-            graph={graph}
-            direction={direction}
-            allowEdit={allowEdit}
-            isFullscreen={isFullscreen}
-            onToggleDirection={trace.toggleDirection}
-            onAddLink={canLink ? onAddLink : undefined}
-            onUnlinkNode={trace.requestUnlink}
-            onOpenDocument={onOpenDocument}
-            onEditManualSettlement={onEditManualSettlement}
-          />
-        </div>
-      ) : viewMode === "pipeline" ? (
-        <V2TracePipeline
-          graph={graph}
-          allowEdit={allowEdit}
-          allowedDocTypes={allowedDocTypes}
-          onAddLink={canLink ? onAddLink : undefined}
-          onUnlinkNode={trace.requestUnlink}
-          onOpenDocument={onOpenDocument}
-          onEditManualSettlement={onEditManualSettlement}
-        />
-      ) : (
-        <V2TraceTable
-          graph={graph}
-          allowEdit={allowEdit}
-          onOpenDocument={onOpenDocument}
-          onEditManualSettlement={onEditManualSettlement}
-          onUnlinkNode={trace.requestUnlink}
-        />
-      )}
+      <V2TraceViewContent
+        loading={trace.loading}
+        graph={graph}
+        viewMode={viewMode}
+        direction={direction}
+        allowEdit={allowEdit}
+        isFullscreen={isFullscreen}
+        allowedDocTypes={allowedDocTypes}
+        canLink={canLink}
+        onToggleDirection={trace.toggleDirection}
+        onAddLink={onAddLink}
+        onUnlinkNode={trace.requestUnlink}
+        onOpenDocument={handleOpenDocument}
+        onEditManualSettlement={handleEditManualSettlement}
+      />
 
       <V2ConfirmModal
         open={Boolean(unlinkingNode)}
@@ -152,13 +150,19 @@ export function V2DocumentTraceability(props: V2DocumentTraceabilityProps) {
     </div>
   );
 
-  // Toàn màn hình dùng Radix Dialog lồng trong drawer (không fixed/portal ra body: bị drawer chặn)
+  // Toàn màn hình dùng V2Modal non-modal (modal={false}) để drawer chi tiết mở chồng lên không bị chặn hoặc đóng fullscreen
   if (isFullscreen) {
     return (
       <V2Modal
         open
         size="screen"
+        modal={false}
+        disableInteractOutsideClose
         hideCloseButton
+        hideOverlay
+        style={{ zIndex: resolvedFullscreenZIndex }}
+        className="!w-screen !h-screen !max-w-none !max-h-none !rounded-none !border-0"
+        bodyClassName="!p-3 !flex !flex-col !flex-1 !min-h-0 !overflow-hidden"
         onOpenChange={(open) => !open && trace.exitFullscreen()}
       >
         {content}

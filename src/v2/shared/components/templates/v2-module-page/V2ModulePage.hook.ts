@@ -17,7 +17,10 @@ export function useV2ModulePage<T>({
 }: UseV2ModulePageParams<T>) {
   const tabKeys = React.useMemo(() => tabs.map((tab) => tab.key), [tabs]);
 
-  const urlState = useV2ModuleTabState({ tabKeys, defaultTab });
+  const sharedParams = Object.fromEntries(
+    tabs.map((tab) => [tab.key, tab.sharedParams ?? []]),
+  );
+  const urlState = useV2ModuleTabState({ tabKeys, defaultTab, sharedParams });
   const [localTab, setLocalTab] = React.useState(
     defaultTab ?? tabKeys[0] ?? "",
   );

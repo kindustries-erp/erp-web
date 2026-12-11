@@ -122,7 +122,7 @@ export const NAV_DEFS: RawNavDef[] = [
   },
   {
     id: "loans",
-    sectionId: "tools",
+    sectionId: "personal",
     labelKey: "v2.nav.items.loans",
     fallback: "Khoản vay & Dòng tiền",
     icon: Calculator,
@@ -161,6 +161,15 @@ export const NAV_DEFS: RawNavDef[] = [
     href: "/garage-procurement?tab=requests",
   },
   // v2-module:inventory-movements-garage:nav
+  {
+    id: "garage-items",
+    sectionId: "garage",
+    labelKey: "v2.nav.items.garageItems",
+    fallback: "Danh mục hàng Garage",
+    icon: Boxes,
+    href: "/garage-items",
+  },
+  // v2-module:items-garage:nav
   {
     id: "permission",
     sectionId: "settings",
@@ -228,9 +237,9 @@ export const SECTION_DEFS: RawSectionDef[] = [
     fallback: "KẾ TOÁN & DÒNG TIỀN",
   },
   {
-    id: "tools",
-    labelKey: "v2.nav.sections.tools",
-    fallback: "CÔNG CỤ",
+    id: "personal",
+    labelKey: "v2.nav.sections.personal",
+    fallback: "CÁ NHÂN",
   },
   { id: "settings", labelKey: "v2.nav.sections.settings", fallback: "CÀI ĐẶT" },
 ];

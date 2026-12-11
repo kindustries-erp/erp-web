@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ProcurementApproveModal } from "./ProcurementApproveModal";
 
 describe("ProcurementApproveModal", () => {
@@ -57,5 +58,35 @@ describe("ProcurementApproveModal", () => {
     expect(
       screen.queryByText("Duyệt đề nghị mua hàng"),
     ).not.toBeInTheDocument();
+  });
+
+  it("họ có đính kèm: hiện dòng hàng và tệp chỉ đọc", async () => {
+    const list = vi.fn().mockResolvedValue({
+      items: [],
+      categories: [],
+      policy: null,
+    });
+    const api = { get: vi.fn().mockResolvedValue({ lines: [] }) };
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ProcurementApproveModal
+          open
+          rowLabel="PR-1"
+          target={{ id: "r1", requestNo: "PR-1" }}
+          onConfirm={vi.fn()}
+          onCancel={vi.fn()}
+          api={api as never}
+          queryKey="pr"
+          attachments={{
+            api: () => ({ basePath: "/x", list }) as never,
+            maxFiles: 5,
+          }}
+        />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("Chưa có dòng hàng")).toBeInTheDocument();
+    expect(screen.getByText("Tệp đính kèm")).toBeInTheDocument();
+    expect(list).toHaveBeenCalled();
+    expect(document.querySelector('input[type="file"]')).toBeNull();
   });
 });

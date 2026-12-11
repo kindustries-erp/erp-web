@@ -1,6 +1,8 @@
 import { Suspense, useEffect, useRef } from "react";
 import { lazyWithRetry as lazy } from "@/shared/utils/lazyWithRetry";
 import { useAppStore } from "@/core/config/appStore";
+import { useEnsureActiveTab } from "@/core/config/appStore/useEnsureActiveTab";
+import { ShellFallbackView } from "@/core/config/appStore/ShellFallbackView";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
 import { V2ShellLayout } from "@/core/components/layout/V2ShellLayout";
 import { SlidePanel } from "@/shared/components/SlidePanel";
@@ -8,8 +10,14 @@ import { SerialGenerationProgress } from "@/shared/components/SerialGenerationPr
 import { useSerialGenerationProgress } from "@/modules/goods-receipts-core/hooks/useSerialGenerationProgress";
 import { V2Toaster } from "@/v2/shared/components";
 import { V2PageFallback } from "@/v2/shared/components/atoms/v2-loading";
+import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
 import { TopProgressBar } from "@/shared/components/TopProgressBar";
-import { AppContextMenu } from "@/shared/components/ContextMenu";
+import { V2AppContextMenu, V2DrawerFloatingDock } from "@/v2/shared/components";
+import { V2DrawerHostTabProvider } from "@/v2/shared/context/V2DrawerHostTabContext";
+import { V2MiniViewRegistryProvider } from "@/v2/shared/context/V2MiniViewRegistryContext";
+import { V2MiniViewHost } from "@/v2/app/mini-views/V2MiniViewHost";
+import { V2GlobalDocumentHost } from "@/v2/app/mini-views/V2GlobalDocumentHost";
+import { fullMiniViewRegistry } from "@/core/components/mini-views/v1MiniViewRegistry";
 import { DocumentDependencyModal } from "@/core/components/DocumentDependencyModal";
 import { ReloadPrompt } from "@/ReloadPrompt";
 import {
@@ -21,6 +29,8 @@ import { useEnvStore } from "@/core/store/useEnvStore";
 import { GlobalErpDocumentOpener } from "@/core/components/GlobalErpDocumentOpener";
 import { V2LoginPage } from "@/v2/modules/auth/pages/login/V2LoginPage";
 import { NotFound } from "@/pages/NotFound";
+import { AdminOnlyRoute } from "@/v2/app/router/guards/admin-only-route";
+import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import { TooltipProvider } from "@/core/components/ui/Tooltip";
 import { VinfastPartsTrackingPage } from "@/pages/VinfastPartsTrackingPage";
 import { VinfastPartsStockPage } from "@/pages/VinfastPartsStockPage";
@@ -31,6 +41,8 @@ import { PageKey } from "@/shared/types";
 import { AppProviders } from "@/v2/app/providers";
 import { resolvePublicTool } from "@/v2/app/router/publicTools.config";
 import { resolvePublicDeckKey } from "@/v2/app/router/publicDecks.config";
+import { resolveFirstPermittedPage } from "@/v2/app/layouts/v2-app-layout/navigation/defaultPermittedPage";
+import { V2NavigationActionProvider } from "@/v2/shared/context/V2NavigationActionContext";
 
 type PageLoader = () => Promise<unknown>;
 
@@ -50,6 +62,11 @@ const LoansListPage = lazy(() =>
     default: m.LoansListPage,
   })),
 );
+const SpreadsheetPersonalPage = lazy(() =>
+  import("@/v2/modules/spreadsheet-personal").then((m) => ({
+    default: m.SpreadsheetWorkspacePage,
+  })),
+);
 
 const BusinessPartnersCustomersV2Page = lazy(() =>
   import("@/v2/modules/business-partners-customers").then((m) => ({
@@ -62,7 +79,7 @@ const BusinessPartnersSuppliersV2Page = lazy(() =>
   })),
 );
 const InvoicesV2Page = lazy(() =>
-  import("@/v2/modules/finance-invoice").then((m) => ({
+  import("@/v2/modules/invoices-finance").then((m) => ({
     default: m.InvoiceShapePage,
   })),
 );
@@ -77,19 +94,80 @@ const AdminDashboardV2Page = lazy(() =>
   })),
 );
 
-const CasesDashboardGarageV2Page = lazy(() =>
-  import("@/v2/modules/cases-garage").then((m) => ({
-    default: m.CasesDashboardGaragePage,
+/** Ghép trang phiếu dịch vụ với drawer quy trình: hai module không import nhau. */
+const GarageCasesV2Page = lazy(() =>
+  Promise.all([
+    import("@/v2/modules/cases-garage"),
+    import("@/v2/modules/garage-workflow"),
+    import("@/v2/app/composition/GarageQuoteCompanyLetterhead"),
+    import("@/v2/app/composition/GarageCasePrintCompanyHeader"),
+    import("@/v2/app/composition/GarageCaseInvoicePicker"),
+    import("@/v2/app/composition/GarageCaseSourceDocumentViewer"),
+  ]).then(
+    ([cases, workflow, company, printHeader, invoicePicker, sourceViewer]) => ({
+      default: function GarageCasesWithBranch() {
+        // Tab Tiến độ xưởng lọc theo chi nhánh đang chọn ở shell; trang V2 không import store của shell.
+        const branchId = useAppStore((s) => s.currentBranchId);
+        return (
+          <cases.GarageCasesPage
+            WorkflowGuide={workflow.GarageWorkflowDrawer}
+            QuoteLetterhead={company.GarageQuoteCompanyLetterhead}
+            PrintHeader={printHeader.GarageCasePrintCompanyHeader}
+            InvoicePicker={invoicePicker.GarageCaseInvoicePicker}
+            SourceDocumentViewer={sourceViewer.GarageCaseSourceDocumentViewer}
+            branchId={branchId || undefined}
+          />
+        );
+      },
+    }),
+  ),
+);
+
+const VehicleCheckSettingsV2Page = lazy(() =>
+  import("@/v2/modules/vehicle-receptions-garage").then((m) => ({
+    default: m.VehicleCheckSettingsPage,
   })),
 );
 
-function AdminOnlyRoute({ children }: { children: React.ReactNode }) {
-  const email = useAuthStore((s) => s.employee?.email || s.profile?.email);
-  if (email !== "admin@liouni.com") {
-    return <NotFound />;
-  }
-  return <>{children}</>;
-}
+const GarageCustomersV2Page = lazy(() =>
+  import("@/v2/modules/garage-customers").then((m) => ({
+    default: m.GarageCustomersPage,
+  })),
+);
+const CustomerCareGarageV2Page = lazy(() =>
+  import("@/v2/modules/customer-care-garage").then((m) => ({
+    default: m.CustomerCareGaragePage,
+  })),
+);
+
+const OpexGarageV2Page = lazy(() =>
+  import("@/v2/modules/operating-expenses-garage").then((m) => ({
+    default: m.OpexGarageListPage,
+  })),
+);
+
+/** Tài chính garage: hai module không import nhau nên ghép ở tầng app. */
+const GarageCashflowV2Page = lazy(() =>
+  import("@/v2/app/composition/GarageCashflowDebtsPage").then((m) => ({
+    default: m.GarageCashflowDebtsPage,
+  })),
+);
+
+/** Sao kê ngân hàng và sổ quỹ V2 (admin, chạy song song `/cashflow`). */
+const CashflowManagementV2Page = lazy(() =>
+  import("@/v2/modules/cashflow-vouchers-management").then((m) => ({
+    default: m.CashflowManagementListPage,
+  })),
+);
+
+/** Tài khoản kiểm thử được xem thêm các trang V2 chỉ admin để chạy E2E (chỉ khi chạy dev). */
+const GARAGE_V2_TEST_EMAILS = ["ai-test-admin@example.com"];
+
+const adminOnly = (page: React.ReactNode, devTestEmails?: string[]) => (
+  <AdminOnlyRoute fallback={<NotFound />} devTestEmails={devTestEmails}>
+    {page}
+  </AdminOnlyRoute>
+);
 
 const V2_REDIRECT_MAP: Record<string, string> = {
   "/v2/users-management": "/users-management",
@@ -100,8 +178,11 @@ const V2_REDIRECT_MAP: Record<string, string> = {
   "/v2/garage-stock-vouchers": "/garage-stock-vouchers",
   "/v2/garage-goods-receipts": "/garage-stock-vouchers",
   "/v2/garage-stock-balances": "/garage-stock-balances",
+  "/v2/garage-items": "/garage-items",
   "/v2/garage-procurement": "/garage-procurement",
   "/v2/loans": "/loans-tool",
+  "/v2/spreadsheet-personal": "/spreadsheet-personal",
+  "/v2/personal-spreadsheets": "/spreadsheet-personal",
   "/v2/permission": "/permission",
   "/v2/erp-permissions-core": "/permission",
 };
@@ -113,10 +194,6 @@ const V2_DIFF_ADMIN_REDIRECT_MAP: Record<string, string> = {
   "/v2/admin/audit-logs": "/audit-logs-v2",
   "/v2/admin/dashboard": "/admin-dashboard-v2",
 };
-
-const loadDashboard = () =>
-  import("@/pages/Dashboard").then((m) => ({ default: m.Dashboard }));
-const Dashboard = lazy(loadDashboard);
 
 const loadInventoryDashboard = () =>
   import("@/pages/InventoryDashboard").then((m) => ({
@@ -239,8 +316,15 @@ const SysTagsPage = lazy(() =>
   import("@/pages/SysTagsPage").then((m) => ({ default: m.SysTagsPage })),
 );
 const FileAttachmentsPage = lazy(() =>
-  import("@/v2/modules/file-attachments-management").then((m) => ({
-    default: m.FileAttachmentsPage,
+  Promise.all([
+    import("@/v2/modules/file-attachments-management"),
+    import("@/v2/app/composition/FileAttachmentOwnerViewer"),
+  ]).then(([files, ownerViewer]) => ({
+    default: () => (
+      <files.FileAttachmentsPage
+        OwnerDocumentViewer={ownerViewer.FileAttachmentOwnerViewer}
+      />
+    ),
   })),
 );
 const BankStatementPage = lazy(() =>
@@ -303,6 +387,11 @@ const GarageStockBalancesPage = lazy(() =>
     default: m.GarageStockBalancesPage,
   })),
 );
+const GarageItemsPage = lazy(() =>
+  import("@/v2/modules/items-garage").then((m) => ({
+    default: m.GarageItemsPage,
+  })),
+);
 const GarageProcurementRequestsPage = lazy(() =>
   import("@/v2/modules/garage-procurement-requests/GarageProcurementRequestsPage").then(
     (m) => ({
@@ -348,9 +437,9 @@ const InvoiceDebtsPage = lazy(() =>
 );
 
 const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
-  dashboard: Dashboard,
   opex: OpexPage,
   loans: LoansListPage,
+  "spreadsheet-personal": SpreadsheetPersonalPage,
   "inventory-dashboard": InventoryDashboard,
   cashflow: () => <BankStatementPage initialTab="dashboard" />,
   purchasing: MuaHang,
@@ -398,6 +487,7 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "garage-cases": GarageCasesPage,
   "garage-stock-vouchers": GarageStockVouchersPage,
   "garage-stock-balances": GarageStockBalancesPage,
+  "garage-items": GarageItemsPage,
   "garage-procurement": GarageProcurementRequestsPage,
   "garage-opex": GarageOpex,
   "garage-cashflow": GarageCashflowPage,
@@ -417,40 +507,28 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "vinfast-parts-oto-stock": VinfastPartsOtoStockPage,
   "vinfast-parts-xemay-stock": VinfastPartsMotoStockPage,
   "purchasing-report-dashboard": PurchasingReportDashboardPage,
-  "customers-v2": () => (
-    <AdminOnlyRoute>
-      <BusinessPartnersCustomersV2Page />
-    </AdminOnlyRoute>
-  ),
-  "suppliers-v2": () => (
-    <AdminOnlyRoute>
-      <BusinessPartnersSuppliersV2Page />
-    </AdminOnlyRoute>
-  ),
-  "invoices-v2": () => (
-    <AdminOnlyRoute>
-      <InvoicesV2Page />
-    </AdminOnlyRoute>
-  ),
-  "audit-logs-v2": () => (
-    <AdminOnlyRoute>
-      <AuditLogsV2Page />
-    </AdminOnlyRoute>
-  ),
-  "admin-dashboard-v2": () => (
-    <AdminOnlyRoute>
-      <AdminDashboardV2Page />
-    </AdminOnlyRoute>
-  ),
-  "garage-cases-v2": () => (
-    <AdminOnlyRoute>
-      <CasesDashboardGarageV2Page />
-    </AdminOnlyRoute>
-  ),
+  "customers-v2": () => adminOnly(<BusinessPartnersCustomersV2Page />),
+  "suppliers-v2": () => adminOnly(<BusinessPartnersSuppliersV2Page />),
+  "invoices-v2": () => adminOnly(<InvoicesV2Page />),
+  "audit-logs-v2": () => adminOnly(<AuditLogsV2Page />),
+  "admin-dashboard-v2": () => adminOnly(<AdminDashboardV2Page />),
+  "cashflow-management-v2": () =>
+    adminOnly(<CashflowManagementV2Page />, GARAGE_V2_TEST_EMAILS),
+  "garage-cases-v2": () =>
+    adminOnly(<GarageCasesV2Page />, GARAGE_V2_TEST_EMAILS),
+  "garage-opex-v2": () =>
+    adminOnly(<OpexGarageV2Page />, GARAGE_V2_TEST_EMAILS),
+  "garage-cashflow-v2": () =>
+    adminOnly(<GarageCashflowV2Page />, GARAGE_V2_TEST_EMAILS),
+  "vehicle-check-settings": () =>
+    adminOnly(<VehicleCheckSettingsV2Page />, GARAGE_V2_TEST_EMAILS),
+  "garage-customer-profiles": () =>
+    adminOnly(<GarageCustomersV2Page />, GARAGE_V2_TEST_EMAILS),
+  "garage-customer-care": () =>
+    adminOnly(<CustomerCareGarageV2Page />, GARAGE_V2_TEST_EMAILS),
 };
 
 const PAGE_PRELOADERS: Partial<Record<PageKey, PageLoader>> = {
-  dashboard: loadDashboard,
   "inventory-dashboard": loadInventoryDashboard,
   purchasing: loadMuaHang,
   "erp-inventory-stock": loadInventoryStockPage,
@@ -494,12 +572,29 @@ function scheduleOnIdle(task: () => void) {
   return () => globalThis.clearTimeout(timer);
 }
 
-const PAGE_FALLBACK = <V2PageFallback />;
+function AppPageFallback() {
+  const loadingVariant = useV2UiSettingsStore((s) => s.loadingVariant);
+  return <V2PageFallback variant={loadingVariant} />;
+}
+
+const PAGE_FALLBACK = <AppPageFallback />;
 
 export default function App() {
-  const { currentPage, currentInstanceId, isLoggedIn, syncFromUrl, openTabs } =
-    useAppStore();
-  const { bootstrapAction } = useAuthStore();
+  const {
+    currentPage,
+    currentInstanceId,
+    isLoggedIn,
+    syncFromUrl,
+    openTabs,
+    navigate,
+  } = useAppStore();
+  const {
+    bootstrapAction,
+    effectivePermissions,
+    employee,
+    profile,
+    switchingSession,
+  } = useAuthStore();
   const contentRef = useRef<HTMLDivElement | null>(null);
   const openTabsKey = openTabs.map((t) => t.instanceId).join("|");
   const publicDeckKey = resolvePublicDeckKey();
@@ -547,8 +642,18 @@ export default function App() {
       const diffComponentRedirect = V2_DIFF_ADMIN_REDIRECT_MAP[normalizedPath];
       if (diffComponentRedirect) {
         const isAdmin =
-          useAuthStore.getState().employee?.email === "admin@liouni.com" ||
-          useAuthStore.getState().profile?.email === "admin@liouni.com";
+          isAdminEmail(useAuthStore.getState().employee?.email) ||
+          isAdminEmail(useAuthStore.getState().profile?.email);
+        const authState =
+          typeof useAuthStore.getState === "function"
+            ? useAuthStore.getState()
+            : undefined;
+        const fallbackPage = authState
+          ? resolveFirstPermittedPage(
+              authState.effectivePermissions ?? [],
+              authState.employee?.email ?? authState.profile?.email,
+            )
+          : "garage-cases";
         const target = isAdmin
           ? diffComponentRedirect
           : normalizedPath === "/v2/customers"
@@ -559,7 +664,11 @@ export default function App() {
                 ? "/erp-invoices"
                 : normalizedPath === "/v2/admin/audit-logs"
                   ? "/erp-activity-logs"
-                  : "/dashboard";
+                  : pageToPath(
+                      fallbackPage === "dashboard"
+                        ? "garage-cases"
+                        : fallbackPage,
+                    );
         window.history.replaceState(null, "", target + location.search);
         const parsed = pathToPage(target, location.search);
         if (parsed) {
@@ -576,7 +685,12 @@ export default function App() {
         return;
       }
       const parsed = pathToPage(location.pathname, location.search);
-      if (parsed) {
+      if (
+        parsed &&
+        parsed.page !== "dashboard" &&
+        location.pathname !== "/" &&
+        location.pathname !== ""
+      ) {
         if (
           parsed.page === "loans" &&
           location.pathname.replace(/\/+$/, "") !== LOANS_TOOL_PATH
@@ -600,14 +714,104 @@ export default function App() {
         }
         syncFromUrl(parsed.page, parsed.tab, parsed.instanceIndex);
       } else {
-        history.replaceState(null, "", "/");
-        syncFromUrl("dashboard", undefined, 1);
+        const appState =
+          typeof useAppStore.getState === "function"
+            ? useAppStore.getState()
+            : undefined;
+        const preservedTabs = (appState?.openTabs ?? []).filter(
+          (t) => t.pageKey !== "dashboard",
+        );
+        const isRootPath =
+          location.pathname === "/" || location.pathname === "";
+        if (isRootPath && preservedTabs.length > 0) {
+          const activeTab =
+            preservedTabs.find(
+              (t) => t.instanceId === appState?.currentInstanceId,
+            ) ?? preservedTabs[0];
+          const targetPath =
+            activeTab.url ||
+            pageToPath(
+              activeTab.pageKey,
+              undefined,
+              activeTab.instanceIndex === 2 ? { _i: "2" } : undefined,
+            );
+          history.replaceState(null, "", targetPath);
+          syncFromUrl(activeTab.pageKey, undefined, activeTab.instanceIndex);
+          return;
+        }
+        const authState =
+          typeof useAuthStore.getState === "function"
+            ? useAuthStore.getState()
+            : undefined;
+        const firstPage = authState
+          ? resolveFirstPermittedPage(
+              authState.effectivePermissions ?? [],
+              authState.employee?.email ?? authState.profile?.email,
+            )
+          : "dashboard";
+        if (firstPage === "dashboard") return;
+        const targetPath = pageToPath(firstPage);
+        history.replaceState(null, "", targetPath);
+        const resolved = pathToPage(targetPath, "");
+        syncFromUrl(
+          resolved?.page ?? firstPage,
+          resolved?.tab,
+          resolved?.instanceIndex ?? 1,
+        );
       }
     };
     sync();
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
   }, []);
+
+  useEffect(() => {
+    if (!isLoggedIn || !Array.isArray(effectivePermissions)) return;
+    if (typeof window === "undefined") return;
+    const path = window.location.pathname;
+    if (path !== "/" && path !== "" && path !== "/dashboard") {
+      return;
+    }
+    const appState =
+      typeof useAppStore.getState === "function"
+        ? useAppStore.getState()
+        : undefined;
+    const validTabs = (appState?.openTabs ?? []).filter(
+      (t) => t.pageKey !== "dashboard",
+    );
+    if (path !== "/dashboard" && validTabs.length > 0) {
+      const activeTab =
+        validTabs.find((t) => t.instanceId === appState?.currentInstanceId) ??
+        validTabs[0];
+      const targetPath =
+        activeTab.url ||
+        pageToPath(
+          activeTab.pageKey,
+          undefined,
+          activeTab.instanceIndex === 2 ? { _i: "2" } : undefined,
+        );
+      window.history.replaceState(null, "", targetPath);
+      syncFromUrl(activeTab.pageKey, undefined, activeTab.instanceIndex);
+      return;
+    }
+    const firstPage = resolveFirstPermittedPage(
+      effectivePermissions,
+      employee?.email ?? profile?.email,
+    );
+    if (
+      firstPage !== "dashboard" &&
+      typeof useAppStore.getState === "function"
+    ) {
+      if (validTabs.length > 0) {
+        useAppStore.getState().navigate(firstPage);
+      } else {
+        useAppStore.getState().resetTabsToDefault(firstPage, true);
+      }
+    }
+  }, [isLoggedIn, effectivePermissions, employee?.email, profile?.email]);
+
+  // Đặt sau hai effect đồng bộ URL ở trên: chỉ dựng tab khi vẫn chưa có tab nào.
+  useEnsureActiveTab();
 
   useEffect(() => {
     const el = contentRef.current;
@@ -662,6 +866,9 @@ export default function App() {
     );
   }
 
+  // Đang đổi người dùng: chờ quyền và tab mới khớp nhau rồi mới vẽ trang.
+  if (isLoggedIn && switchingSession) return PAGE_FALLBACK;
+
   const currentPathNorm =
     typeof window !== "undefined" ? location.pathname.replace(/\/+$/, "") : "";
   if (
@@ -678,63 +885,79 @@ export default function App() {
   }
 
   if (!isLoggedIn) {
-    return (
-      <V2LoginPage
-        onSuccess={() => {
-          const params = new URLSearchParams(window.location.search);
-          const redirect = params.get("redirect");
-          if (
-            redirect &&
-            redirect.startsWith("/") &&
-            !redirect.startsWith("//")
-          ) {
-            const url = new URL(redirect, window.location.origin);
-            window.history.replaceState(null, "", redirect);
-            const parsed = pathToPage(url.pathname, url.search);
-            if (parsed) {
-              syncFromUrl(parsed.page, parsed.tab, parsed.instanceIndex);
-            }
-          }
-        }}
-      />
-    );
+    // URL và tab đích sau đăng nhập do `loginAction` đặt (applyLoginLanding).
+    return <V2LoginPage />;
   }
 
   return (
-    <TooltipProvider>
-      <V2ShellLayout>
-        <div
-          ref={contentRef}
-          onScroll={keepContentXLocked}
-          className="app-content !pt-0 flex-1 h-full overflow-x-hidden overflow-y-auto"
-        >
-          <>
-            {(() => {
-              const activeTab = openTabs.find(
-                (tab) => tab.instanceId === currentInstanceId,
-              );
-              if (!activeTab) return <NotFound />;
-              const Component = PAGE_COMPONENTS[activeTab.pageKey];
-              if (!Component) return <NotFound />;
-              return (
-                <div key={activeTab.instanceId} className="block h-full">
-                  <Suspense fallback={PAGE_FALLBACK}>
-                    <Component instanceIndex={activeTab.instanceIndex} />
-                  </Suspense>
-                </div>
-              );
-            })()}
-            <SerialGenerationProgress />
-          </>
-        </div>
-      </V2ShellLayout>
-      <SlidePanel />
-      <TopProgressBar />
-      <V2Toaster />
-      <ReloadPrompt />
-      <AppContextMenu />
-      <DocumentDependencyModal />
-      <GlobalErpDocumentOpener />
-    </TooltipProvider>
+    <V2NavigationActionProvider
+      onGoHome={() => {
+        const defaultPage = resolveFirstPermittedPage(
+          effectivePermissions ?? [],
+          employee?.email ?? profile?.email,
+        );
+        navigate?.(defaultPage);
+      }}
+    >
+      <TooltipProvider>
+        <V2MiniViewRegistryProvider registry={fullMiniViewRegistry}>
+          <V2ShellLayout>
+            <div
+              ref={contentRef}
+              onScroll={keepContentXLocked}
+              className="app-content !pt-0 flex-1 h-full overflow-x-hidden overflow-y-auto"
+            >
+              <>
+                {(() => {
+                  const activeTab = openTabs.find(
+                    (tab) => tab.instanceId === currentInstanceId,
+                  );
+                  if (!activeTab) {
+                    return (
+                      <ShellFallbackView
+                        profileLoaded={!!employee}
+                        loader={PAGE_FALLBACK}
+                      />
+                    );
+                  }
+                  const Component = PAGE_COMPONENTS[activeTab.pageKey];
+                  if (!Component) {
+                    return <NotFound key={activeTab.instanceId} />;
+                  }
+                  return (
+                    <div key={activeTab.instanceId} className="block h-full">
+                      <V2DrawerHostTabProvider
+                        instanceId={activeTab.instanceId}
+                        pageKey={activeTab.pageKey}
+                        isActive
+                      >
+                        <Suspense fallback={PAGE_FALLBACK}>
+                          <Component
+                            instanceIndex={
+                              activeTab.instanceId ? activeTab.instanceIndex : 0
+                            }
+                          />
+                        </Suspense>
+                      </V2DrawerHostTabProvider>
+                    </div>
+                  );
+                })()}
+                <SerialGenerationProgress />
+              </>
+            </div>
+          </V2ShellLayout>
+          <SlidePanel />
+          <TopProgressBar />
+          <V2Toaster />
+          <ReloadPrompt />
+          <V2AppContextMenu />
+          <DocumentDependencyModal />
+          <GlobalErpDocumentOpener />
+          <V2GlobalDocumentHost />
+          <V2MiniViewHost />
+          <V2DrawerFloatingDock />
+        </V2MiniViewRegistryProvider>
+      </TooltipProvider>
+    </V2NavigationActionProvider>
   );
 }

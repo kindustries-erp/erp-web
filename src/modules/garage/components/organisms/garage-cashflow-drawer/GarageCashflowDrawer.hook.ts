@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useUIStore } from "@/core/config/uiStore";
 import { useHasPermission } from "@/shared/hooks/useHasPermission";
 import { ErpResource, ErpAction } from "@/modules/system/types/rbac";
 import { auditCoreApi } from "@/modules/system/api/usersCoreApi";
@@ -8,7 +9,7 @@ import type {
   CreateGarageCashflowVoucherDto,
   GarageCashflowVoucher,
 } from "../../../api/garageCashflowApi";
-import { useGarageCashflowList } from "../../../hooks/useGarageCashflowList";
+import { useGarageCashflowMutations } from "../garage-cashflow-table/GarageCashflowTable.mutations";
 import {
   V2DrawerMode,
   type DrawerModeType,
@@ -25,8 +26,15 @@ import {
   buildBaselineCashflowAuditItems,
   mergeAuditItems,
 } from "./GarageCashflowDrawer.helper";
+import { findFormViolation } from "./garageCashflowDrawer.rules";
+import { formatGarageVoucherViolation } from "../../../utils/garageCashflowVoucherRules";
+import { isQrAccountNumberInvalid } from "./useGarageCashflowPaymentQr.helper";
 import type { DrawerAuditLogItem } from "@/shared/components/drawer/DrawerAuditTimeline";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
+
+/** Toast của app đi qua V2Toaster; `react-hot-toast` không được mount nên không hiện. */
+const showError = (title: string) =>
+  useUIStore.getState().showToast({ title, variant: "destructive" });
 
 interface UseGarageCashflowDrawerParams {
   open: boolean;
@@ -46,7 +54,7 @@ export function useGarageCashflowDrawer({
   onSuccess,
 }: UseGarageCashflowDrawerParams) {
   const t = useT();
-  const { createMutation, updateMutation } = useGarageCashflowList();
+  const { createMutation, updateMutation } = useGarageCashflowMutations();
 
   const canCreate = useHasPermission(
     ErpResource.GARAGE_CASHFLOW,
@@ -83,6 +91,19 @@ export function useGarageCashflowDrawer({
 
   const handleSave = useCallback(() => {
     if (!canSave) return;
+    if (isQrAccountNumberInvalid(formData.qrAccountNumber)) {
+      showError(t("garage:cashflowDrawer.accountNumberInvalid"));
+      return;
+    }
+
+    const violation = findFormViolation(
+      formData,
+      initialMode === "create" ? null : voucher,
+    );
+    if (violation) {
+      showError(formatGarageVoucherViolation(violation, t));
+      return;
+    }
 
     if (initialMode === "create") {
       const createDto = buildCreatePayload(formData);
@@ -107,7 +128,7 @@ export function useGarageCashflowDrawer({
         submit();
       }
     } else if (voucher) {
-      const updateDto = buildUpdatePayload(formData);
+      const updateDto = buildUpdatePayload(formData, voucher);
       const submit = () =>
         updateMutation.mutate(
           { id: voucher.id, data: updateDto },
@@ -127,7 +148,7 @@ export function useGarageCashflowDrawer({
           {
             amount: updateDto.amount,
             transDate: updateDto.transDate,
-            caseId: updateDto.caseId,
+            caseId: updateDto.caseId ?? undefined,
             licensePlate: updateDto.licensePlate,
             excludeId: voucher.id,
           },
@@ -147,6 +168,7 @@ export function useGarageCashflowDrawer({
     duplicateGuard,
     onSuccess,
     onClose,
+    t,
   ]);
 
   const { data: remoteAuditLogs, isLoading: isAuditLoading } = useQuery({

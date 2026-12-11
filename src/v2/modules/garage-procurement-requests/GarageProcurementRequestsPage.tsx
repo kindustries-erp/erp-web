@@ -5,8 +5,15 @@ import {
   useProcurementList,
   useProcurementWorkflowMenu,
 } from "@/v2/core/procurement";
-import { V2ModulePage, type V2ModuleTab } from "@/v2/shared/components";
+import {
+  V2ModulePage,
+  V2ModulePageTabVariant,
+  V2PermissionGate,
+  type V2ModuleTab,
+} from "@/v2/shared/components";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
 import { garageProcurementRequestsConfig } from "./garageProcurementRequests.config";
 import { garageProcurementOrdersConfig } from "../garage-procurement-orders/garageProcurementOrders.config";
 import {
@@ -17,6 +24,17 @@ import { useGarageProcurementPageActions } from "./GarageProcurementRequestsPage
 import { buildGarageProcurementTabs } from "./GarageProcurementRequestsPage.tabs";
 import { GarageOrderOverlays } from "./GarageProcurementRequestsPage.orderOverlays";
 import { GarageRequestOverlays } from "./GarageProcurementRequestsPage.requestOverlays";
+import {
+  useGarageProcurementStats,
+  toOrderStats,
+  toRequestStats,
+  type GarageProcurementOrderStats,
+  type GarageProcurementRequestStats,
+} from "./api/garageProcurementStats";
+import {
+  buildOrderChipStat,
+  buildRequestChipStat,
+} from "./GarageProcurementRequestsPage.chipStats";
 import "./garageProcurementRequests.locale";
 import "../garage-procurement-orders/garageProcurementOrders.locale";
 
@@ -24,7 +42,7 @@ export interface GarageProcurementRequestsPageProps {
   defaultTab?: "requests" | "orders";
 }
 
-export function GarageProcurementRequestsPage({
+function GarageProcurementRequestsContent({
   defaultTab = "requests",
 }: GarageProcurementRequestsPageProps = {}) {
   const { t } = useV2Translation();
@@ -37,6 +55,26 @@ export function GarageProcurementRequestsPage({
   const { requests: requestTab, orders: orderTab } =
     useGarageProcurementListStates(t, requestsState, ordersState);
 
+  const requestStats = useGarageProcurementStats<GarageProcurementRequestStats>(
+    "/api/v2/procurement-requests-garage",
+    garageProcurementRequestsConfig.queryKey,
+    garageProcurementRequestsConfig.permissionCollection,
+    activeTab,
+    toRequestStats,
+  );
+  const orderStats = useGarageProcurementStats<GarageProcurementOrderStats>(
+    "/api/v2/procurement-orders-garage",
+    garageProcurementOrdersConfig.queryKey,
+    garageProcurementOrdersConfig.permissionCollection,
+    activeTab,
+    toOrderStats,
+  );
+
+  const refreshStats = useV2InvalidateQueries(
+    [garageProcurementRequestsConfig.queryKey, "stats"],
+    [garageProcurementOrdersConfig.queryKey, "stats"],
+  );
+
   const tabs = React.useMemo<V2ModuleTab<any>[]>(
     () =>
       buildGarageProcurementTabs({
@@ -45,10 +83,18 @@ export function GarageProcurementRequestsPage({
         orders: orderTab,
         onRequestsError: requestsState.onListError,
         onOrdersError: ordersState.onListError,
+        onOpenRequest: requestsState.openView,
+        onOpenOrder: ordersState.openView,
+        requestStat: buildRequestChipStat(requestStats, t),
+        orderStat: buildOrderChipStat(orderStats, t),
       }),
     [
+      orderStats,
       orderTab,
       ordersState.onListError,
+      ordersState.openView,
+      requestStats,
+      requestsState.openView,
       requestTab,
       requestsState.onListError,
       t,
@@ -86,6 +132,8 @@ export function GarageProcurementRequestsPage({
       }
       icon={currentIcon}
       tabs={tabs}
+      onRefresh={refreshStats}
+      tabVariant={V2ModulePageTabVariant.STATUS_CHIP}
       defaultTab={defaultTab}
       onTabChange={setActiveTab}
       syncUrl={true}
@@ -98,6 +146,27 @@ export function GarageProcurementRequestsPage({
         </LineItemCodeFieldProvider>
       }
     />
+  );
+}
+
+export function GarageProcurementRequestsPage(
+  props: GarageProcurementRequestsPageProps = {},
+) {
+  return (
+    <V2PermissionGate
+      permission={[
+        {
+          collection: V2ErpResource.GARAGE_PROCUREMENT_REQUESTS,
+          action: V2ErpAction.READ,
+        },
+        {
+          collection: V2ErpResource.GARAGE_PROCUREMENT_ORDERS,
+          action: V2ErpAction.READ,
+        },
+      ]}
+    >
+      <GarageProcurementRequestsContent {...props} />
+    </V2PermissionGate>
   );
 }
 

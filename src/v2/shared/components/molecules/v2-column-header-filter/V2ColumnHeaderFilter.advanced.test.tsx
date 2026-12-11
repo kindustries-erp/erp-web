@@ -6,6 +6,7 @@ import {
   NumberFilterOperator,
   TextFilterOperator,
 } from "@/v2/shared/types/v2-table";
+import { V2DatePreset, getDatePreset } from "./V2ColumnHeaderFilter.date";
 import { isOpen, open, renderFilter } from "./V2ColumnHeaderFilter.fixture";
 
 describe("V2ColumnHeaderFilter advanced and date filters", () => {
@@ -22,6 +23,20 @@ describe("V2ColumnHeaderFilter advanced and date filters", () => {
     expect(props.onOperatorChange).toHaveBeenCalledWith({
       operator: NumberFilterOperator.EQUALS,
       value: "5",
+    });
+  });
+
+  it("allows entering thousand separators and comma/dot decimals in number operator input", () => {
+    const props = renderFilter({ valueType: ColumnValueType.NUMBER });
+    open();
+    const input = screen.getByLabelText("Giá trị");
+    expect(input).toHaveAttribute("type", "text");
+    expect(input).toHaveAttribute("inputmode", "decimal");
+    fireEvent.change(input, { target: { value: "1.250.000,5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Áp dụng" }));
+    expect(props.onOperatorChange).toHaveBeenCalledWith({
+      operator: NumberFilterOperator.EQUALS,
+      value: "1.250.000,5",
     });
   });
 
@@ -50,12 +65,21 @@ describe("V2ColumnHeaderFilter advanced and date filters", () => {
     );
   });
 
-  it("clears an applied date range from the slot", () => {
+  it("clears an applied date range from the slot and highlights active preset", () => {
     const props = renderFilter({
       valueType: ColumnValueType.DATE,
-      dateRange: { from: "2026-01-01", to: "2026-01-31" },
+      dateRange: getDatePreset(V2DatePreset.TODAY),
     });
     open();
+    expect(screen.getByText("Chọn nhanh")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Hôm nay" })).toHaveAttribute(
+      "data-active",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "Hôm qua" })).toHaveAttribute(
+      "data-active",
+      "false",
+    );
     fireEvent.click(screen.getByRole("button", { name: "Xóa bộ lọc" }));
     expect(props.onDateRangeChange).toHaveBeenLastCalledWith(null);
   });

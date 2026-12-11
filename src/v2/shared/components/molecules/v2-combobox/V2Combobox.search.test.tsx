@@ -46,4 +46,22 @@ describe("V2Combobox onSearchChange", () => {
     expect(screen.getByText("Đang tìm...")).toBeInTheDocument();
     expect(screen.queryByText("Không có kết quả")).toBeNull();
   });
+
+  it("keeps server-matched options when clientFilter is false", () => {
+    render(
+      <V2Combobox
+        options={[{ value: "1", label: "GR-PDV2611-0040" }]}
+        value={null}
+        onValueChange={vi.fn()}
+        onSearchChange={vi.fn()}
+        clientFilter={false}
+        searchPlaceholder="Tìm phiếu DV"
+      />,
+    );
+    fireEvent.click(screen.getByRole("combobox"));
+    fireEvent.change(screen.getByPlaceholderText("Tìm phiếu DV"), {
+      target: { value: "3850000" },
+    });
+    expect(screen.getByText("GR-PDV2611-0040")).toBeInTheDocument();
+  });
 });

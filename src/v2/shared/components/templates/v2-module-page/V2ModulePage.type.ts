@@ -49,7 +49,10 @@ export const V2_MODULE_PAGE_TAB_TO_BAR_VARIANT: Record<
   [V2ModulePageTabVariant.STATUS_CHIP]: V2TabBarVariant.STATUS_CHIP,
 };
 
-type V2ModuleTabBase = Omit<V2TabItemData, "key" | "content">;
+type V2ModuleTabBase = Omit<V2TabItemData, "key" | "content"> & {
+  /** Tham số URL ngoài tiền tố `<key>.` mà tab dùng; sang tab không khai báo thì được cất đi */
+  sharedParams?: readonly string[];
+};
 
 /** Kết quả hook nghiệp vụ của một tab `list` */
 export interface V2ModuleListData<T> {
@@ -105,6 +108,8 @@ export interface V2ModulePageProps<T> {
   /** Cụm nút bên phải tiêu đề (làm mới, tạo mới, ...) */
   actions?: React.ReactNode;
   tabs: V2ModuleTab<T>[];
+  /** Chạy thêm khi bấm Làm mới ở bảng của bất kỳ tab nào (ví dụ tải lại số liệu tab) */
+  onRefresh?: () => void;
   /** Tab đang chọn (controlled). Bỏ trống thì khung tự quản lý */
   activeTab?: string;
   /** Tab mở khi URL chưa có tab; mặc định là tab đầu tiên */
