@@ -20,6 +20,7 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 ## 3. Hành vi cần nhớ
 
 - Tab theo quyền `BANK_STATEMENTS` / `CASH_STATEMENTS`; sửa và link cần quyền UPDATE theo nguồn của dòng.
+- Cột Số tiền: một cột có dấu `signedAmount` (`buildCashflowAmountColumns` của lõi, dùng chung với phiếu thu chi garage), tổng là Thu − Chi; không còn cột Thu / Chi riêng.
 - URL: `?tab=bank|cash`, `?bankAccount=`, `?cashBook=`, `?open=<id>`.
 - `partnerName` của API là tên đối ứng chép từ sao kê; đối tác đã chọn là `partnerMasterName`. Lọc/sắp cột Đối tác (khóa `partnerName`) theo tên đang hiện: danh mục, rồi `partnerName`, rồi `correspondentName`. Đổi tài khoản/sổ quỹ khi đang ở trang 2 trở đi thì bảng dựng lại ở trang 1.
 - Form chỉ gửi trường đã đổi. Đối tượng lấy từ hóa đơn (chưa có trong danh mục) phải tạo trước vì API chỉ nhận `partnerId`.

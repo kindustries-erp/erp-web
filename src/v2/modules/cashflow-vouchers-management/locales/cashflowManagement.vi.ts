@@ -45,8 +45,6 @@ export const cashflowManagementVi = {
     account: "Tài khoản / sổ quỹ",
     referenceNumber: "Mã giao dịch",
     description: "Diễn giải",
-    credit: "Thu",
-    debit: "Chi",
     balance: "Số dư",
     partner: "Đối tác",
     classification: "Phân loại",

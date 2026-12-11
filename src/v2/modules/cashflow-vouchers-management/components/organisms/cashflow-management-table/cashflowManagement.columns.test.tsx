@@ -9,8 +9,9 @@ const t = (key: string) => key;
 const row = {
   id: "v1",
   voucherCode: "BK-1",
-  creditAmount: 1500000,
-  debitAmount: 0,
+  voucherType: "RECEIPT",
+  status: "PAID",
+  amount: 1500000,
   branchIds: ["b1", "b2"],
   invoices: [
     { invoiceId: "i1", kind: "LINK", serialNo: "C26T", invoiceNo: "12" },
@@ -32,15 +33,14 @@ const cellOf = (key: string, r = row) =>
     ?.cell?.(r, 0);
 
 describe("buildCashflowManagementColumns", () => {
-  it("khóa cột trùng khóa API, có tổng thu và chi", () => {
+  it("khóa cột trùng khóa API, một cột Số tiền có tổng thu − chi", () => {
     const list = cols();
     expect(list.map((c) => c.key)).toEqual([
       "transDate",
       "accountName",
       "referenceNumber",
       "description",
-      "creditAmount",
-      "debitAmount",
+      "signedAmount",
       "balance",
       "partnerName",
       "cashflowClassification",
@@ -50,8 +50,7 @@ describe("buildCashflowManagementColumns", () => {
       "branchIds",
     ]);
     expect(list.filter((c) => c.summary).map((c) => c.key)).toEqual([
-      "creditAmount",
-      "debitAmount",
+      "signedAmount",
     ]);
     expect(list.find((c) => c.key === "accountName")?.filter).toBeUndefined();
     expect(list.find((c) => c.key === "branchIds")?.filter).toBeUndefined();
@@ -72,11 +71,22 @@ describe("buildCashflowManagementColumns", () => {
     expect(screen.getByText("HN, SG")).toBeInTheDocument();
   });
 
-  it("dòng chưa có hóa đơn báo chưa link; cột chi trống khi bằng 0", () => {
+  it("dòng chưa có hóa đơn báo chưa link", () => {
     render(<>{cellOf("linkStatus", { ...row, invoices: [] })}</>);
     expect(
       screen.getByText("v2.cashflowManagement.linkStatus.UNLINKED"),
     ).toBeInTheDocument();
-    expect(cellOf("debitAmount")).toBeNull();
+  });
+
+  it("số tiền có dấu: thu dương, chi âm", () => {
+    const payment = { ...row, voucherType: "PAYMENT" } as CashflowManagementRow;
+    render(
+      <>
+        {cellOf("signedAmount")}
+        {cellOf("signedAmount", payment)}
+      </>,
+    );
+    expect(screen.getByText(/^\+1\.500\.000/)).toBeInTheDocument();
+    expect(screen.getByText(/^−1\.500\.000/)).toBeInTheDocument();
   });
 });

@@ -11,6 +11,7 @@ import {
 } from "@/v2/shared/types/v2-table";
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
 import {
+  buildCashflowAmountColumns,
   CASHFLOW_CLASSIFICATION_VALUES,
   CASHFLOW_PURPOSE_VALUES,
 } from "@/v2/core/cashflow-vouchers";
@@ -32,29 +33,6 @@ const text = (value: string | null) => (
     {value || "—"}
   </V2Text>
 );
-
-const money = (
-  t: Translate,
-  key: "creditAmount" | "debitAmount",
-  label: "credit" | "debit",
-): V2Column<CashflowManagementRow> => ({
-  key,
-  ...headerFilter.amount(t(k(label))),
-  size: 140,
-  align: TableColumnAlign.RIGHT,
-  mobileSlot: "meta",
-  summary: { variant: "amount" },
-  cell: (row) =>
-    row[key] ? (
-      <V2Text
-        as="span"
-        weight="semibold"
-        color={label === "credit" ? "success" : "destructive"}
-      >
-        {formatAmount(row[key])}
-      </V2Text>
-    ) : null,
-});
 
 /** Cột bảng sao kê / sổ quỹ. STT do bảng tự render. Khóa cột trùng khóa lọc/sắp của API. */
 export const buildCashflowManagementColumns = (
@@ -103,8 +81,7 @@ export const buildCashflowManagementColumns = (
       size: 280,
       cell: (row) => text(row.description),
     },
-    money(t, "creditAmount", "credit"),
-    money(t, "debitAmount", "debit"),
+    ...buildCashflowAmountColumns<CashflowManagementRow>(t),
     {
       key: "balance",
       ...headerFilter.amount(t(k("balance"))),

@@ -47,8 +47,6 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     account: "Account / cash book",
     referenceNumber: "Reference",
     description: "Description",
-    credit: "In",
-    debit: "Out",
     balance: "Balance",
     partner: "Partner",
     classification: "Classification",
