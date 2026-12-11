@@ -86,9 +86,9 @@ Cổng: smoke GET trên `erp_demo`, commit + push, CI xanh, rồi mới nối we
 - [x] **3.3.1** Gợi ý (điểm, lý do) + chọn tay qua `V2InvoiceSelectionModal` · cùng thư mục + `W/drawers` hook · DoD: hiện lỗi backend (HĐ trạng thái 4/6). Verify: vitest
 
 ### Phase 4: QC và đồng bộ tri thức
-- [ ] **4.1.1** Gate · `bun run type:check`, vitest phạm vi chạm, prettier, eslint `--max-warnings=0`, kiểm ngưỡng 180/250 dòng
-- [ ] **4.1.2** E2E · `[NEW]` `e2e/cashflow-management-v2.e2e.mjs` (desktop + 390×844, tài khoản `ai-test-*`, `erp_demo`): mở bảng, lọc chưa link, link, thấy trong cột, gỡ; đếm netoff và bút toán không đổi
-- [ ] **4.2.1** Module skill (web mới; api `cashflow-vouchers-management`), `/sync-agents`, walkthrough, plan lưu `.agents/plans/cashflow-management-ui-v2/`
+- [x] **4.1.1** Gate · `bun run type:check`, vitest phạm vi chạm, prettier, eslint `--max-warnings=0`, kiểm ngưỡng 180/250 dòng
+- [x] **4.1.2** E2E · `[NEW]` `e2e/cashflow-management-v2.e2e.mjs` (desktop + 390×844, tài khoản `ai-test-*`, `erp_demo`): mở bảng, lọc chưa link, link, thấy trong cột, gỡ; đếm netoff và bút toán không đổi
+- [x] **4.2.1** Module skill (web mới; api `cashflow-vouchers-management`), `/sync-agents`, walkthrough, plan lưu `.agents/plans/cashflow-management-ui-v2/`
 - [ ] **4.2.2** Final Gate: commit từng repo, `git pull --rebase`, push, CI xanh (chỉ push khi anh đồng ý)
 
 ## Verification tổng

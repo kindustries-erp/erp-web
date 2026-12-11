@@ -74,6 +74,7 @@
     "e2e:garage-cashflow-rules": "node e2e/garage-cashflow-rules.e2e.mjs",
     "e2e:garage-debts-v2": "node e2e/garage-debts-v2.e2e.mjs",
     "e2e:garage-debts-v2-groupby": "node e2e/garage-debts-v2-groupby.e2e.mjs",
+    "e2e:cashflow-management-v2": "node e2e/cashflow-management-v2.e2e.mjs",
     "e2e:garage-cashflow-v2": "node e2e/garage-cashflow-v2.e2e.mjs",
     "e2e:shell-relogin-breadcrumb": "bun e2e/shell-relogin-breadcrumb.e2e.mjs",
     "e2e:garage-cashflow-splits": "node e2e/garage-cashflow-splits.e2e.mjs",
