@@ -1,10 +1,40 @@
-import React, { useEffect, useCallback } from "react";
-import { ErpInvoiceStandaloneDrawer } from "@/modules/erp-invoices-core/components";
-import { GarageCaseStandaloneDrawer } from "@/modules/garage/components/GarageCaseStandaloneDrawer";
-import { PurchaseOrderStandaloneDrawer } from "@/modules/purchase-orders-core/components/PurchaseOrderStandaloneDrawer";
-import { ErpSalesOrderStandaloneDrawer } from "@/modules/sales-orders-core/components/ErpSalesOrderStandaloneDrawer";
-import { BankTransactionDetailDrawer } from "@/pages/finance/components/BankTransactionDetailDrawer";
+import React, { Suspense, useEffect, useCallback } from "react";
+import { lazyWithRetry } from "@/shared/utils/lazyWithRetry";
 import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
+
+const ErpInvoiceStandaloneDrawer = lazyWithRetry(() =>
+  import("@/modules/erp-invoices-core/components").then((m) => ({
+    default: m.ErpInvoiceStandaloneDrawer,
+  })),
+);
+const GarageCaseStandaloneDrawer = lazyWithRetry(() =>
+  import("@/modules/garage/components/GarageCaseStandaloneDrawer").then(
+    (m) => ({
+      default: m.GarageCaseStandaloneDrawer,
+    }),
+  ),
+);
+const PurchaseOrderStandaloneDrawer = lazyWithRetry(() =>
+  import("@/modules/purchase-orders-core/components/PurchaseOrderStandaloneDrawer").then(
+    (m) => ({
+      default: m.PurchaseOrderStandaloneDrawer,
+    }),
+  ),
+);
+const ErpSalesOrderStandaloneDrawer = lazyWithRetry(() =>
+  import("@/modules/sales-orders-core/components/ErpSalesOrderStandaloneDrawer").then(
+    (m) => ({
+      default: m.ErpSalesOrderStandaloneDrawer,
+    }),
+  ),
+);
+const BankTransactionDetailDrawer = lazyWithRetry(() =>
+  import("@/pages/finance/components/BankTransactionDetailDrawer").then(
+    (m) => ({
+      default: m.BankTransactionDetailDrawer,
+    }),
+  ),
+);
 
 interface OpenErpDocumentDetail {
   type:
@@ -72,7 +102,7 @@ export function GlobalErpDocumentOpener() {
   }, [handleOpenDoc]);
 
   return (
-    <>
+    <Suspense fallback={null}>
       {renderSlots((doc, slot) => {
         if (doc.type === "erp_invoice") {
           return (
@@ -121,6 +151,6 @@ export function GlobalErpDocumentOpener() {
           />
         );
       })}
-    </>
+    </Suspense>
   );
 }

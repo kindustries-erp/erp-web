@@ -51,6 +51,29 @@ export default defineConfig(({ mode }) => {
             if (id.includes("i18next") || id.includes("react-i18next")) {
               return "vendor-i18n";
             }
+            if (id.includes("@xyflow/")) {
+              return "vendor-xyflow";
+            }
+            if (
+              id.includes("jspdf") ||
+              id.includes("docx-preview") ||
+              id.includes("html-to-image") ||
+              id.includes("qrcode")
+            ) {
+              return "vendor-export";
+            }
+            if (id.includes("@radix-ui/")) {
+              return "vendor-radix";
+            }
+            if (id.includes("@tanstack/")) {
+              return "vendor-tanstack";
+            }
+            if (id.includes("lucide-react") || id.includes("motion")) {
+              return "vendor-ui";
+            }
+            if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) {
+              return "vendor-react";
+            }
           },
         },
       },
