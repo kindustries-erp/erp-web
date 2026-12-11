@@ -1,6 +1,33 @@
 import type { cashflowVouchersVi } from "./cashflowVouchers.vi";
 
 export const cashflowVouchersEn: typeof cashflowVouchersVi = {
+  invoiceLinks: {
+    reason: {
+      AMOUNT_EXACT: "Same amount",
+      AMOUNT_NEAR: "Nearly the same amount",
+      AMOUNT_CLOSE: "Amount within 5%",
+      PARTNER: "Same partner",
+      INVOICE_NO_IN_DESCRIPTION: "Invoice number in description",
+      DATE_NEAR: "Dates match closely",
+      DATE_CLOSE: "Dates are close",
+    },
+    empty: "No invoice linked",
+    kind: { LINK: "Link", NET_OFF: "Net-off" },
+    netOff: "Net-off {{amount}}",
+    total: "Invoice total {{amount}}",
+    unlink: "Unlink",
+    unlinkTitle: "Unlink invoice?",
+    unlinkMessage:
+      "Remove invoice {{invoice}} from this transaction. Debts do not change.",
+    unlinkConfirm: "Unlink",
+    unlinkCancel: "Keep",
+    suggestions: "Suggested invoices",
+    noSuggestions: "No matching invoice",
+    loadingSuggestions: "Looking for matching invoices...",
+    score: "Score {{score}}",
+    link: "Link",
+    pick: "Pick another invoice",
+  },
   partner: {
     label: "Party",
     placeholder: "Type a name or account number",

@@ -15,6 +15,7 @@ import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
 import "../../cashflowManagement.locale";
 import { useCashflowBranchOptionsQuery } from "../../api/queries/useCashflowBranchOptionsQuery";
 import { useCashflowManagementDetailQuery } from "../../api/queries/useCashflowManagementQueries";
+import { CashflowDrawerInvoices } from "./CashflowManagementDrawer.invoices";
 import { CashflowLabelEditor } from "./CashflowManagementDrawer.labels";
 import {
   buildCashflowInfoRows,
@@ -95,6 +96,16 @@ export const CashflowManagementDrawer: React.FC<
                 rows={buildCashflowLabelRows(t, record, branchNames)}
               />
             )}
+          </DrawerSection>
+          <DrawerSection
+            title={t("v2.cashflowManagement.links.title")}
+            count={record.linkedInvoices.length}
+          >
+            <CashflowDrawerInvoices
+              key={record.id}
+              record={record}
+              canUpdate={canUpdate}
+            />
           </DrawerSection>
           {record.linkedGarageVouchers.length > 0 && (
             <DrawerSection

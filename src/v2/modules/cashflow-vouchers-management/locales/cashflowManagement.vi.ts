@@ -34,6 +34,12 @@ export const cashflowManagementVi = {
     discard: "Bỏ thay đổi",
     keep: "Sửa tiếp",
   },
+  links: {
+    title: "Hóa đơn liên kết",
+    linked: "Đã gắn hóa đơn",
+    unlinked: "Đã gỡ liên kết",
+    error: "Không cập nhật được liên kết",
+  },
   columns: {
     transDate: "Ngày",
     account: "Tài khoản / sổ quỹ",

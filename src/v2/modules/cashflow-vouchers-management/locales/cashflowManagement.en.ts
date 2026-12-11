@@ -36,6 +36,12 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     discard: "Discard",
     keep: "Keep editing",
   },
+  links: {
+    title: "Linked invoices",
+    linked: "Invoice linked",
+    unlinked: "Invoice unlinked",
+    error: "Could not update the link",
+  },
   columns: {
     transDate: "Date",
     account: "Account / cash book",
