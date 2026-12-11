@@ -1,0 +1,31 @@
+export const cashflowManagementVi = {
+  page: {
+    title: "Sao kê & sổ quỹ",
+    subtitle: "Dòng tiền ngân hàng và tiền mặt, kèm hóa đơn liên kết",
+    empty: "Không có giao dịch",
+    loadError: "Không tải được danh sách giao dịch",
+    search: "Tìm diễn giải, mã giao dịch, đối tác",
+  },
+  tabs: { BANK: "Sao kê ngân hàng", CASH: "Sổ quỹ" },
+  filter: {
+    bankAccount: "Tài khoản ngân hàng",
+    cashBook: "Sổ quỹ",
+    all: "Tất cả",
+  },
+  columns: {
+    transDate: "Ngày",
+    account: "Tài khoản / sổ quỹ",
+    referenceNumber: "Mã giao dịch",
+    description: "Diễn giải",
+    credit: "Thu",
+    debit: "Chi",
+    balance: "Số dư",
+    partner: "Đối tác",
+    classification: "Phân loại",
+    purpose: "Mục đích",
+    invoice: "Hóa đơn",
+    linkStatus: "Liên kết HĐ",
+    branches: "Chi nhánh",
+  },
+  linkStatus: { LINKED: "Đã link", UNLINKED: "Chưa link" },
+};

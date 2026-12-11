@@ -72,6 +72,7 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "invoice-debts": ReceiptText,
   "vinfast-parts-stock": Package,
   cashflow: Wallet,
+  "cashflow-management-v2": Wallet,
   loans: Calculator,
   "spreadsheet-personal": FileSpreadsheet,
   "erp-invoices": ReceiptText,
@@ -171,6 +172,8 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.garageOpexV2", "Chi phí vận hành Garage (v2)");
       case "vinfast-parts-stock":
         return t("nav.items.vinfastPartsGroup", "Phụ tùng Vinfast");
+      case "cashflow-management-v2":
+        return t("nav.items.cashflowManagementV2", "Sao kê & sổ quỹ (v2)");
       case "cashflow":
         return t("nav.items.cashflow", "Dòng tiền");
       case "loans":

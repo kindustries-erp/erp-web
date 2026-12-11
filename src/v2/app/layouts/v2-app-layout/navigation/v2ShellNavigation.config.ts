@@ -492,6 +492,24 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         ],
       },
       {
+        id: "cashflow-management-v2",
+        labelKey: "v2.nav.items.cashflowManagementV2",
+        fallback: "Sao kê & sổ quỹ (v2)",
+        icon: Wallet,
+        href: "/cashflow-management-v2",
+        adminOnly: true,
+        permission: [
+          {
+            collection: V2ErpResource.BANK_STATEMENTS,
+            action: V2ErpAction.READ,
+          },
+          {
+            collection: V2ErpResource.CASH_STATEMENTS,
+            action: V2ErpAction.READ,
+          },
+        ],
+      },
+      {
         id: "erp-invoices",
         labelKey: "v2.nav.items.erpInvoices",
         fallback: "Hóa đơn",

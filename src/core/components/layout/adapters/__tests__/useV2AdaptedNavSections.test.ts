@@ -556,3 +556,22 @@ describe("useV2AdaptedNavSections - V2 items visibility for admin@liouni.com", (
     expect(findNavChild(allItems, "vehicle-check-settings")).toBeUndefined();
   });
 });
+
+describe("useV2AdaptedNavSections - sao kê & sổ quỹ V2", () => {
+  const find = (email: string) => {
+    mockEmployeeEmail = email;
+    vi.mocked(useHasPermission).mockImplementation(
+      (resource) => resource === ErpResource.CASH_STATEMENTS,
+    );
+    const { result } = renderHook(() => useV2AdaptedNavSections());
+    return findNavChild(
+      result.current.flatMap((s) => s.items),
+      "cashflow-management-v2",
+    );
+  };
+
+  it("chỉ admin thấy menu, trỏ đúng đường dẫn", () => {
+    expect(find("user@example.com")).toBeUndefined();
+    expect(find("admin@liouni.com")?.href).toBe("/cashflow-management-v2");
+  });
+});

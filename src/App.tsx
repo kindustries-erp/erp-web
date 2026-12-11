@@ -153,7 +153,14 @@ const GarageCashflowV2Page = lazy(() =>
   })),
 );
 
-/** Tài khoản kiểm thử được xem thêm trang garage V2 để chạy E2E (chỉ khi chạy dev). */
+/** Sao kê ngân hàng và sổ quỹ V2 (admin, chạy song song `/cashflow`). */
+const CashflowManagementV2Page = lazy(() =>
+  import("@/v2/modules/cashflow-vouchers-management").then((m) => ({
+    default: m.CashflowManagementListPage,
+  })),
+);
+
+/** Tài khoản kiểm thử được xem thêm các trang V2 chỉ admin để chạy E2E (chỉ khi chạy dev). */
 const GARAGE_V2_TEST_EMAILS = ["ai-test-admin@example.com"];
 
 const adminOnly = (page: React.ReactNode, devTestEmails?: string[]) => (
@@ -505,6 +512,8 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "invoices-v2": () => adminOnly(<InvoicesV2Page />),
   "audit-logs-v2": () => adminOnly(<AuditLogsV2Page />),
   "admin-dashboard-v2": () => adminOnly(<AdminDashboardV2Page />),
+  "cashflow-management-v2": () =>
+    adminOnly(<CashflowManagementV2Page />, GARAGE_V2_TEST_EMAILS),
   "garage-cases-v2": () =>
     adminOnly(<GarageCasesV2Page />, GARAGE_V2_TEST_EMAILS),
   "garage-opex-v2": () =>

@@ -1,0 +1,131 @@
+import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
+import type { V2SummaryMetric } from "@/v2/shared/types/v2-table";
+
+export type CashflowSourceType = "BANK" | "CASH";
+
+/** Nguồn hóa đơn của dòng tiền: link tra cứu V2 hoặc cấn trừ V1 (chỉ đọc). */
+export type CashflowInvoiceKind = "LINK" | "NET_OFF";
+
+export interface CashflowRowInvoice {
+  invoiceId: string;
+  kind: CashflowInvoiceKind;
+  invoiceNo: string | null;
+  serialNo: string | null;
+}
+
+/** Một dòng sao kê / sổ quỹ. `transDate` là YYYY-MM-DD (giờ VN). */
+export interface CashflowManagementRow {
+  id: string;
+  voucherCode: string;
+  voucherType: "RECEIPT" | "PAYMENT";
+  status: string;
+  sourceType: CashflowSourceType;
+  transDate: string;
+  transactedAt: string;
+  amount: number;
+  signedAmount: number;
+  creditAmount: number;
+  debitAmount: number;
+  balance: number | null;
+  description: string | null;
+  referenceNumber: string | null;
+  seqNo: string | null;
+  stt: number | null;
+  bankAccountId: string | null;
+  cashBookId: string | null;
+  accountName: string | null;
+  branchId: string | null;
+  branchIds: string[];
+  partnerId: string | null;
+  partnerName: string | null;
+  correspondentName: string | null;
+  correspondentAccount: string | null;
+  correspondentBank: string | null;
+  categoryId: string | null;
+  cashflowClassification: string | null;
+  cashflowPurpose: string | null;
+  paymentMethod: string | null;
+  note: string | null;
+  source: string;
+  importBatchId: string | null;
+  createdAt: string;
+  /** Chỉ có ở list. */
+  invoices?: CashflowRowInvoice[];
+}
+
+export interface CashflowLinkedInvoice extends CashflowRowInvoice {
+  invoiceDate: string | null;
+  direction: string | null;
+  partnerName: string | null;
+  totalAmount: number;
+  netOffAmount: number | null;
+  linkId: string | null;
+  note: string | null;
+}
+
+export interface CashflowLinkedGarageVoucher {
+  id: string;
+  voucherCode: string;
+  voucherType: "RECEIPT" | "PAYMENT";
+  status: string;
+  transDate: string;
+  amount: number;
+  licensePlate: string | null;
+  partnerName: string | null;
+}
+
+export interface CashflowManagementDetail extends CashflowManagementRow {
+  linkedInvoices: CashflowLinkedInvoice[];
+  linkedGarageVouchers: CashflowLinkedGarageVoucher[];
+}
+
+export type CashflowManagementListResultDto =
+  V2PaginatedResponse<CashflowManagementRow> & {
+    summaries?: Record<string, V2SummaryMetric | null>;
+  };
+
+export interface CashflowManagementListFilter {
+  sourceType: CashflowSourceType;
+  bankAccountId?: string | null;
+  cashBookId?: string | null;
+}
+
+/** Chỉ nhãn quản trị được sửa; số tiền, ngày, diễn giải bị API khóa. */
+export interface CashflowManagementUpdatePayload {
+  note?: string | null;
+  partnerId?: string | null;
+  branchIds?: string[];
+  cashflowClassification?: string | null;
+  cashflowPurpose?: string | null;
+}
+
+export interface CashflowBankAccount {
+  id: string;
+  bankCode: string;
+  accountNumber: string;
+  accountName: string;
+}
+
+export interface CashflowCashBook {
+  id: string;
+  name: string;
+}
+
+export interface CashflowInvoiceSuggestion {
+  invoiceId: string;
+  code: string;
+  invoiceNo: string | null;
+  issueDate: string | null;
+  amount: number;
+  partnerId: string | null;
+  score: number;
+  grade: string;
+  reasons: string[];
+  amountDiff: number;
+  dayGap: number | null;
+}
+
+export interface CashflowLinkResult {
+  linkedCount: number;
+  skippedCount: number;
+}
