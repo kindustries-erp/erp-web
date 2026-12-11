@@ -12,7 +12,14 @@ import {
 } from "../V2StandardDrawer.type";
 
 export function useStandardDrawer(props: V2StandardDrawerProps) {
-  const { open, tabs, confirmOnClose = false, onClose } = props;
+  const {
+    open,
+    tabs,
+    confirmOnClose = false,
+    confirmOnCancelEdit = false,
+    onClose,
+    onCancelEdit,
+  } = props;
   const size =
     props.size ??
     (props.layout === "1-column" ? V2DrawerSize.SM : V2DrawerSize.XL);
@@ -56,11 +63,19 @@ export function useStandardDrawer(props: V2StandardDrawerProps) {
     activeTabItem?.rightPanel ??
     props.rightPanel;
 
-  const [showConfirmClose, setShowConfirmClose] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<
+    "close" | "cancelEdit" | null
+  >(null);
+  const showConfirmClose = confirmAction !== null;
   const requestClose = useCallback(() => {
-    if (confirmOnClose) setShowConfirmClose(true);
+    if (confirmOnClose) setConfirmAction("close");
     else onClose();
   }, [confirmOnClose, onClose]);
+  const requestCancelEdit = useCallback(() => {
+    if (!onCancelEdit) return;
+    if (confirmOnCancelEdit) setConfirmAction("cancelEdit");
+    else onCancelEdit();
+  }, [confirmOnCancelEdit, onCancelEdit]);
 
   const win = useDrawerWindowControls(props, requestClose);
 
@@ -93,7 +108,7 @@ export function useStandardDrawer(props: V2StandardDrawerProps) {
       if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();
-        if (showConfirmClose) setShowConfirmClose(false);
+        if (showConfirmClose) setConfirmAction(null);
         else if (win.isFullscreen) win.toggleFullscreen();
         else if (!win.isPinned) requestClose();
       }
@@ -146,12 +161,16 @@ export function useStandardDrawer(props: V2StandardDrawerProps) {
     effectiveLayout,
     sizeClass,
     showConfirmClose,
+    confirmIntent: confirmAction ?? "close",
     requestClose,
+    requestCancelEdit: onCancelEdit ? requestCancelEdit : undefined,
     confirmClose: () => {
-      setShowConfirmClose(false);
-      onClose();
+      const intent = confirmAction;
+      setConfirmAction(null);
+      if (intent === "cancelEdit") onCancelEdit?.();
+      else onClose();
     },
-    cancelClose: () => setShowConfirmClose(false),
+    cancelClose: () => setConfirmAction(null),
     scrollContainerRef,
     isScrolledTop,
     isScrolledBottom,

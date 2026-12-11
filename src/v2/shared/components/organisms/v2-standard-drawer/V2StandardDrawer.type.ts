@@ -69,6 +69,8 @@ export interface V2StandardDrawerProps {
   mode?: V2DrawerMode | `${V2DrawerMode}`;
   onClose: () => void;
   onToggleEdit?: () => void;
+  /** Quay lại chế độ xem khi đang chỉnh sửa bản ghi có sẵn (không truyền khi đang tạo mới). */
+  onCancelEdit?: () => void;
 
   title: string | React.ReactNode;
   titleExtra?: React.ReactNode;
@@ -154,6 +156,8 @@ export interface V2StandardDrawerProps {
   loading?: boolean;
   error?: string | null;
   confirmOnClose?: boolean;
+  /** Bật modal xác nhận của V2StandardDrawer trước khi gọi onCancelEdit (mặc định false). */
+  confirmOnCancelEdit?: boolean;
 
   // Multi-drawer stacking & depth
   id?: string;

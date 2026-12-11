@@ -43,6 +43,9 @@ export function RoleDrawer(props: RoleDrawerProps) {
             ? () => state.setMode("edit")
             : undefined
         }
+        onCancelEdit={
+          !state.creating && !state.viewing ? state.cancelEdit : undefined
+        }
         title={title}
         subtitle={state.form.name || undefined}
         layout="2-columns"
@@ -89,7 +92,7 @@ export function RoleDrawer(props: RoleDrawerProps) {
             : [
                 {
                   label: t("v2.common.cancel", "Hủy"),
-                  onClick: state.requestClose,
+                  onClick: state.cancelEdit,
                   variant: "outline",
                   disabled: state.saving,
                 },

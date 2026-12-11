@@ -64,6 +64,27 @@ describe("V2 DrawerHeader Molecule", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("renders Back-to-View button and triggers onCancelEdit when isEditing=true", () => {
+    const handleCancelEdit = vi.fn();
+    render(
+      <DrawerHeader
+        title="Drawer"
+        onClose={vi.fn()}
+        onToggleEdit={vi.fn()}
+        onCancelEdit={handleCancelEdit}
+        isEditing={true}
+      />,
+    );
+
+    const backBtn = screen.getByRole("button", {
+      name: "Quay lại chế độ xem",
+    });
+    expect(backBtn).toBeInTheDocument();
+    expect(screen.getByTestId("v2-drawer-header-divider")).toBeInTheDocument();
+    fireEvent.click(backBtn);
+    expect(handleCancelEdit).toHaveBeenCalledTimes(1);
+  });
+
   it("toggles fullscreen button when enableFullscreen is true", () => {
     const handleFullscreen = vi.fn();
     const { rerender } = render(

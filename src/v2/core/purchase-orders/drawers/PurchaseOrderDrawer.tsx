@@ -45,6 +45,9 @@ export function PurchaseOrderDrawer({
             ? () => state.setMode("edit")
             : undefined
         }
+        onCancelEdit={
+          !state.creating && !state.viewing ? state.cancelEdit : undefined
+        }
         title={title}
         subtitle={state.form.poNo || undefined}
         titleExtra={

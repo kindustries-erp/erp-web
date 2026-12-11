@@ -109,6 +109,7 @@ export const V2StandardDrawerDesktop: React.FC<V2StandardDrawerProps> = (
           icon={props.icon}
           onClose={h.requestClose}
           onToggleEdit={props.onToggleEdit}
+          onCancelEdit={h.requestCancelEdit}
           isEditing={props.mode === "edit"}
           enableFullscreen={h.enableFullscreen}
           isFullscreen={h.isFullscreen}
@@ -188,6 +189,7 @@ export const V2StandardDrawerDesktop: React.FC<V2StandardDrawerProps> = (
 
       <DrawerConfirmCloseModal
         open={h.showConfirmClose}
+        intent={h.confirmIntent}
         onConfirm={h.confirmClose}
         onCancel={h.cancelClose}
       />

@@ -12,6 +12,7 @@ export interface DrawerHeaderProps {
   // Actions
   onClose: () => void;
   onToggleEdit?: () => void;
+  onCancelEdit?: () => void;
   isEditing?: boolean;
 
   // Fullscreen

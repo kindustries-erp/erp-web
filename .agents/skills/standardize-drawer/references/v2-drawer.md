@@ -103,6 +103,8 @@ export interface V2StandardDrawerProps {
   mode?: V2DrawerMode; // "view" | "edit" (default: "view")
   onClose: () => void;
   onToggleEdit?: () => void; // Hiển thị nút Chỉnh sửa góc trên bên phải khi ở mode view
+  onCancelEdit?: () => void; // Hiển thị nút Về chế độ xem góc trên bên phải khi ở mode edit (bản ghi có sẵn)
+  confirmOnCancelEdit?: boolean; // Bật modal xác nhận của V2StandardDrawer trước khi gọi onCancelEdit
 
   title: string | React.ReactNode;
   titleExtra?: React.ReactNode; // Status badge kế bên tiêu đề

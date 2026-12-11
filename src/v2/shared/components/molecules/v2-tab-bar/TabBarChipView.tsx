@@ -43,7 +43,7 @@ export const TabBarChipView: React.FC<TabBarChipViewProps> = ({
   return (
     <div
       className={cn(
-        "flex w-full min-w-0 flex-wrap items-center justify-between gap-3 select-none",
+        "flex w-full min-w-0 min-h-11 flex-wrap items-center justify-between gap-3 select-none",
         className,
       )}
     >

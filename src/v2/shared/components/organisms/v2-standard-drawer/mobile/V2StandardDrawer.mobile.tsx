@@ -87,6 +87,7 @@ export const V2StandardDrawerMobile: React.FC<V2StandardDrawerProps> = (
           icon={props.icon}
           onClose={h.requestClose}
           onToggleEdit={props.onToggleEdit}
+          onCancelEdit={h.requestCancelEdit}
           isEditing={props.mode === "edit"}
           enableMinimize={h.enableMinimize}
           onMinimize={h.minimize}
@@ -135,6 +136,7 @@ export const V2StandardDrawerMobile: React.FC<V2StandardDrawerProps> = (
 
       <DrawerConfirmCloseModal
         open={h.showConfirmClose}
+        intent={h.confirmIntent}
         onConfirm={h.confirmClose}
         onCancel={h.cancelClose}
       />

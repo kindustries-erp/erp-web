@@ -96,6 +96,55 @@ describe("useStandardDrawer", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it("calls onCancelEdit immediately when confirmOnCancelEdit is false", () => {
+    const onCancelEdit = vi.fn();
+    const onClose = vi.fn();
+    const { result } = renderHook(() =>
+      useStandardDrawer(
+        makeProps({
+          onClose,
+          mode: "edit",
+          onCancelEdit,
+          confirmOnCancelEdit: false,
+        }),
+      ),
+    );
+
+    act(() => result.current.requestCancelEdit?.());
+    expect(onCancelEdit).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(result.current.showConfirmClose).toBe(false);
+  });
+
+  it("prompts confirmation when confirmOnCancelEdit is true and calls onCancelEdit only after confirm", () => {
+    const onCancelEdit = vi.fn();
+    const onClose = vi.fn();
+    const { result } = renderHook(() =>
+      useStandardDrawer(
+        makeProps({
+          onClose,
+          mode: "edit",
+          onCancelEdit,
+          confirmOnCancelEdit: true,
+        }),
+      ),
+    );
+
+    act(() => result.current.requestCancelEdit?.());
+    expect(result.current.showConfirmClose).toBe(true);
+    expect(result.current.confirmIntent).toBe("cancelEdit");
+    expect(onCancelEdit).not.toHaveBeenCalled();
+
+    act(() => result.current.cancelClose());
+    expect(result.current.showConfirmClose).toBe(false);
+
+    act(() => result.current.requestCancelEdit?.());
+    act(() => result.current.confirmClose());
+    expect(onCancelEdit).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(result.current.showConfirmClose).toBe(false);
+  });
+
   it("toggles fullscreen with internal state and notifies the parent", () => {
     const onFullscreenChange = vi.fn();
     const { result } = renderHook(() =>

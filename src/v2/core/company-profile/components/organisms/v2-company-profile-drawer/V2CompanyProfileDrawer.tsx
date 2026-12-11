@@ -91,7 +91,9 @@ export function V2CompanyProfileDrawer({
       open={open}
       mode={editing ? "edit" : "view"}
       onClose={handleClose}
-      onToggleEdit={canEdit ? handleToggleEdit : undefined}
+      onToggleEdit={canEdit && !editing ? handleToggleEdit : undefined}
+      onCancelEdit={canEdit && editing ? handleToggleEdit : undefined}
+      confirmOnCancelEdit={editing}
       icon={headerIcon}
       title={profile?.companyName || t("v2.companyProfile.title")}
       subtitle={profile?.taxCode || t("v2.companyProfile.subtitleFallback")}

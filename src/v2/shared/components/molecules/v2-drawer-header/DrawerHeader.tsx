@@ -14,6 +14,7 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
   headerExtra,
   onClose,
   onToggleEdit,
+  onCancelEdit,
   isEditing = false,
   enableFullscreen = false,
   isFullscreen = false,
@@ -92,6 +93,7 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
         headerExtra={headerExtra}
         onClose={onClose}
         onToggleEdit={onToggleEdit}
+        onCancelEdit={onCancelEdit}
         isEditing={isEditing}
         enableFullscreen={enableFullscreen}
         isFullscreen={isFullscreen}

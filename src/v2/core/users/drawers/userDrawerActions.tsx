@@ -134,6 +134,7 @@ export function buildUserDrawerFooterActions({
   securityLoading,
   canSubmitSecurity,
   onClose,
+  onCancelEdit,
   onCancelSecurity,
   onSubmitSecurity,
   onSubmit,
@@ -146,6 +147,7 @@ export function buildUserDrawerFooterActions({
   securityLoading: boolean;
   canSubmitSecurity: boolean;
   onClose: () => void;
+  onCancelEdit: () => void;
   onCancelSecurity: () => void;
   onSubmitSecurity: () => void;
   onSubmit: () => void;
@@ -179,7 +181,7 @@ export function buildUserDrawerFooterActions({
   return [
     {
       label: t("v2.common.cancel", "Hủy"),
-      onClick: onClose,
+      onClick: onCancelEdit,
       variant: "outline" as const,
       disabled: saving,
     },

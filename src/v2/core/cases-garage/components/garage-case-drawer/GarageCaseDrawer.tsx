@@ -77,6 +77,7 @@ export function GarageCaseDrawer(props: GarageCaseDrawerProps) {
       onClose={props.onClose}
       mode={editing ? V2DrawerMode.EDIT : V2DrawerMode.VIEW}
       onToggleEdit={editing ? undefined : edit?.onStart}
+      onCancelEdit={editing ? edit?.onCancel : undefined}
       confirmOnClose={editing && Boolean(edit?.dirty)}
       actions={buildGarageCaseDrawerActions(
         t,

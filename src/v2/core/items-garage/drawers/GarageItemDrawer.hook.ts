@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useDrawerCancelEdit } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -101,6 +102,19 @@ export function useGarageItemDrawer(state: GarageItemDrawerState) {
     save.mutate({ id: state.recordId, form });
   };
 
+  const dirty = isGarageItemFormDirty(form, initial);
+  const resetEdit = React.useCallback(() => {
+    setForm(initial);
+    setErrorField(null);
+  }, [initial]);
+  const cancel = useDrawerCancelEdit({
+    creating,
+    dirty,
+    onClose: state.onClose,
+    onReset: resetEdit,
+    onBackToView: () => setMode("view"),
+  });
+
   return {
     form,
     setField,
@@ -111,7 +125,8 @@ export function useGarageItemDrawer(state: GarageItemDrawerState) {
     viewing: mode === "view" && !creating,
     loading: detail.isFetching,
     saving: save.isPending,
-    dirty: isGarageItemFormDirty(form, initial),
+    dirty,
+    ...cancel,
     errorField,
     errorMessage: t("v2.itemsGarage.form.required", "Trường này là bắt buộc"),
     submit,

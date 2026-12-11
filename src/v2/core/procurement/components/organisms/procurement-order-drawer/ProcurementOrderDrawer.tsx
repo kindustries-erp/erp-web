@@ -32,6 +32,9 @@ export function ProcurementOrderDrawer(props: ProcurementDrawerProps) {
             ? () => state.setMode("edit")
             : undefined
         }
+        onCancelEdit={
+          !state.creating && !state.viewing ? state.cancelEdit : undefined
+        }
         confirmOnClose={state.dirty && !state.viewing}
         title={title}
         miniView={

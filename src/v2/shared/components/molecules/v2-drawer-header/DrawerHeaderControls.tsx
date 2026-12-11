@@ -15,12 +15,10 @@ import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2PopoverSide } from "@/v2/shared/types/v2-popover.type";
 import { cn } from "@/v2/shared/utils/cn";
+import { DrawerHeaderEditControl } from "./DrawerHeaderEditControl";
 import type { DrawerHeaderProps } from "./DrawerHeader.type";
 
 const DRAWER_HEADER_CONTROLS_CONFIG = {
-  editBtnClass: "hidden h-7 px-2.5 py-0 sm:inline-flex",
-  dividerClass:
-    "h-4 w-px bg-border/70 dark:bg-white/[0.08] mx-1 hidden sm:block shrink-0",
   iconBtnSize: "icon-xs" as const,
   iconClass: "w-3.5 h-3.5",
 } as const;
@@ -64,6 +62,7 @@ type DrawerHeaderControlsProps = Pick<
   | "headerExtra"
   | "onClose"
   | "onToggleEdit"
+  | "onCancelEdit"
   | "isEditing"
   | "enableFullscreen"
   | "isFullscreen"
@@ -85,6 +84,7 @@ export const DrawerHeaderControls: React.FC<DrawerHeaderControlsProps> = ({
   headerExtra,
   onClose,
   onToggleEdit,
+  onCancelEdit,
   isEditing = false,
   enableFullscreen = false,
   isFullscreen = false,
@@ -116,38 +116,16 @@ export const DrawerHeaderControls: React.FC<DrawerHeaderControlsProps> = ({
     : t("v2.drawer.pin", "Ghim ngăn kéo (vừa xem vừa thao tác trang)");
 
   const minimizeAria = t("v2.drawer.minimize", "Thu nhỏ vào góc dưới phải");
-  const editLabel = t("v2.drawer.edit", "Chỉnh sửa");
-  const editAria = t("v2.drawer.editMode", "Chuyển sang chế độ chỉnh sửa");
 
   return (
     <div className="flex items-center gap-1.5 shrink-0">
       {headerExtra}
 
-      {onToggleEdit && !isEditing && (
-        <AppTooltip
-          content={editAria}
-          side={V2PopoverSide.BOTTOM}
-          triggerOnFocus={false}
-        >
-          <V2Button
-            type="button"
-            variant="drawer-edit"
-            onClick={onToggleEdit}
-            aria-label={editAria}
-            className={DRAWER_HEADER_CONTROLS_CONFIG.editBtnClass}
-          >
-            {editLabel}
-          </V2Button>
-        </AppTooltip>
-      )}
-
-      {onToggleEdit && !isEditing && (
-        <div
-          data-testid="v2-drawer-header-divider"
-          className={DRAWER_HEADER_CONTROLS_CONFIG.dividerClass}
-          aria-hidden="true"
-        />
-      )}
+      <DrawerHeaderEditControl
+        isEditing={isEditing}
+        onToggleEdit={onToggleEdit}
+        onCancelEdit={onCancelEdit}
+      />
 
       {collapsibleRightPanel && onToggleRightPanel && (
         <HeaderIconAction

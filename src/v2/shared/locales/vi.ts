@@ -322,6 +322,8 @@ export const v2Vi = {
     drawer: {
       edit: "Chỉnh sửa",
       editMode: "Chuyển sang chế độ chỉnh sửa",
+      backToView: "Về chế độ xem",
+      backToViewAria: "Quay lại chế độ xem",
       viewMode: "Chế độ xem",
       fullscreen: "Toàn màn hình",
       exitFullscreen: "Thu nhỏ màn hình",
@@ -343,6 +345,10 @@ export const v2Vi = {
         "Biểu mẫu đang ở chế độ chỉnh sửa. Bạn có chắc chắn muốn đóng và hủy các thay đổi chưa lưu?",
       closeWithoutSaving: "Đóng không lưu",
       continueEdit: "Tiếp tục chỉnh sửa",
+      cancelEditConfirmTitle: "Xác nhận hủy chỉnh sửa",
+      cancelEditConfirmDesc:
+        "Các thay đổi chưa lưu sẽ bị hủy khi quay lại chế độ xem. Bạn có muốn tiếp tục?",
+      discardChanges: "Quay lại chế độ xem",
       emptyTimeline: "Chưa có lịch sử thao tác",
       expandSection: "Mở rộng phân vùng",
       collapseSection: "Thu gọn phân vùng",

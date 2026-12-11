@@ -323,6 +323,8 @@ export const v2En: V2Dictionary = {
     drawer: {
       edit: "Edit",
       editMode: "Switch to edit mode",
+      backToView: "Back to view",
+      backToViewAria: "Return to view mode",
       viewMode: "View mode",
       fullscreen: "Full screen",
       exitFullscreen: "Exit full screen",
@@ -344,6 +346,10 @@ export const v2En: V2Dictionary = {
         "The form is in edit mode. Are you sure you want to close and discard unsaved changes?",
       closeWithoutSaving: "Close without saving",
       continueEdit: "Continue editing",
+      cancelEditConfirmTitle: "Discard changes?",
+      cancelEditConfirmDesc:
+        "Unsaved changes will be lost when returning to view mode. Do you want to continue?",
+      discardChanges: "Back to view",
       emptyTimeline: "No activity history yet",
       expandSection: "Expand section",
       collapseSection: "Collapse section",
