@@ -186,6 +186,7 @@ export function useGarageCasesListTab({
       viewPresetStorage: views.viewPresetStorage,
       emptyLabel: t("v2.garageCasesPage.empty", "Không có phiếu dịch vụ nào"),
       enableRowSelection: true,
+      selectOnRowClick: true,
       selectedKeys,
       onSelectionChange: setSelectedKeys,
       selectionSummary: { primaryKey: "totalAmountWithTax" },

@@ -83,6 +83,9 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
               rowActions={rowActions}
               getRowClassName={props.getRowClassName}
               onRowDoubleClick={props.onRowDoubleClick}
+              selectOnRowClick={Boolean(
+                props.enableRowSelection && props.selectOnRowClick,
+              )}
               onRowContextMenu={menu.open}
               expandedKeys={expansion.expandedSet}
               renderExpandedRow={props.renderExpandedRow}

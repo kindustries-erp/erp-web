@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { TableHarness } from "../mocks/V2StandardTable.table-harness";
 import type { V2Column } from "../V2StandardTable.type";
@@ -22,6 +22,7 @@ const renderBody = (
     expandedKeys?: Set<string>;
     renderExpandedRow?: (row: Row, index: number) => React.ReactNode;
     onRowDoubleClick?: (row: Row) => void;
+    selectOnRowClick?: boolean;
   } = {},
 ) =>
   render(
@@ -40,6 +41,7 @@ const renderBody = (
           expandedKeys={overrides.expandedKeys}
           renderExpandedRow={overrides.renderExpandedRow}
           onRowDoubleClick={overrides.onRowDoubleClick}
+          selectOnRowClick={overrides.selectOnRowClick}
         />
       )}
     </TableHarness>,
@@ -128,5 +130,72 @@ describe("V2TableBodyRows", () => {
     );
     fireEvent.doubleClick(screen.getByRole("button", { name: "HD-001" }));
     expect(onRowDoubleClick).not.toHaveBeenCalled();
+  });
+
+  it("toggles row selection on row click only when selectOnRowClick is true", () => {
+    const { rerender } = renderBody([{ id: "1", code: "HD-001" }]);
+    const row = screen.getByText("HD-001").closest("tr")!;
+    fireEvent.click(screen.getByText("HD-001"));
+    expect(row).not.toHaveAttribute("data-state", "selected");
+
+    rerender(
+      <TableHarness data={[{ id: "1", code: "HD-001" }]} columns={columns}>
+        {(table) => (
+          <V2TableBodyRows
+            table={table}
+            layoutKey="layout"
+            columnsByKey={columnsByKey}
+            colSpan={2}
+            loading={false}
+            emptyLabel="Không có dữ liệu"
+            loadingLabel="Đang tải dữ liệu..."
+            menuRowKey={null}
+            onRowContextMenu={vi.fn()}
+            selectOnRowClick
+          />
+        )}
+      </TableHarness>,
+    );
+    fireEvent.click(screen.getByText("HD-001"));
+    expect(screen.getByText("HD-001").closest("tr")).toHaveAttribute(
+      "data-state",
+      "selected",
+    );
+    fireEvent.click(screen.getByText("HD-001"));
+    expect(screen.getByText("HD-001").closest("tr")).not.toHaveAttribute(
+      "data-state",
+      "selected",
+    );
+  });
+
+  it("skips single-click row selection when double-clicking to open detail", () => {
+    vi.useFakeTimers();
+    try {
+      const onRowDoubleClick = vi.fn();
+      renderBody([{ id: "1", code: "HD-001" }], {
+        selectOnRowClick: true,
+        onRowDoubleClick,
+      });
+      const cell = screen.getByText("HD-001");
+      const row = cell.closest("tr")!;
+
+      fireEvent.click(cell, { detail: 1 });
+      fireEvent.click(cell, { detail: 2 });
+      fireEvent.doubleClick(cell);
+      act(() => {
+        vi.advanceTimersByTime(220);
+      });
+
+      expect(onRowDoubleClick).toHaveBeenCalledTimes(1);
+      expect(row).not.toHaveAttribute("data-state", "selected");
+
+      fireEvent.click(cell, { detail: 1 });
+      act(() => {
+        vi.advanceTimersByTime(220);
+      });
+      expect(row).toHaveAttribute("data-state", "selected");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

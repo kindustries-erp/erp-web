@@ -102,6 +102,8 @@ export interface V2StandardTableProps<T> {
   initialQuery?: Partial<V2TableQuery>;
   onQueryChange?: (query: V2TableQuery) => void;
   enableRowSelection?: boolean;
+  /** Click vào dòng (ngoài nút/link/checkbox) để chọn/bỏ chọn dòng; cần `enableRowSelection` */
+  selectOnRowClick?: boolean;
   selectedKeys?: string[];
   onSelectionChange?: (keys: string[]) => void;
   /**

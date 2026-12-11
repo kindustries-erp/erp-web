@@ -127,6 +127,9 @@ export function V2StandardTableMobile<T>(props: V2StandardTableProps<T>) {
                   onToggleExpand={() => expansion.toggleExpand(key)}
                   renderExpandedRow={props.renderExpandedRow}
                   enableRowSelection={props.enableRowSelection}
+                  selectOnRowClick={Boolean(
+                    props.enableRowSelection && props.selectOnRowClick,
+                  )}
                   rowActions={rowActions}
                   getRowClassName={props.getRowClassName}
                   onToggleSelect={selection.toggleKey}

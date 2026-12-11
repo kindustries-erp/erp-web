@@ -103,11 +103,14 @@ export function useVehicleReceptionsTab(
       mode: "server",
       fetchOptions: vehicleReceptionsGarageApi.options,
       rowActions,
+      onRowDoubleClick: (row) => open(row.id),
       preferencesStorage: v2ColumnPreferencesStorage,
       viewPresetStorage: v2ViewPresetStorage,
       emptyLabel: t("v2.vehicleReceptions.empty"),
       toolbar: {
-        search: {},
+        search: {
+          placeholder: k("search.placeholder"),
+        },
         filterPanel: {},
         filterGroup: {
           title: k("statusGroup.title"),
