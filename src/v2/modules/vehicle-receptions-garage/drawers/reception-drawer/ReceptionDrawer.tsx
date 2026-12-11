@@ -99,6 +99,7 @@ export const ReceptionDrawer: React.FC = () => {
         mode={ctl.formMode ? V2DrawerMode.EDIT : V2DrawerMode.VIEW}
         loading={ctl.loading}
         onToggleEdit={!ctl.formMode && ctl.canEdit ? ctl.startEdit : undefined}
+        onCancelEdit={ctl.formMode && !ctl.isNew ? ctl.cancelEdit : undefined}
         actions={footer.buttons}
         actionDropdownItems={footer.menu.length ? footer.menu : undefined}
       >

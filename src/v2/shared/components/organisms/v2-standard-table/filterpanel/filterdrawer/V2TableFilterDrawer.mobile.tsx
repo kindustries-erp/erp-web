@@ -7,6 +7,7 @@ import {
   V2TabBarVariant,
 } from "@/v2/shared/components/molecules/v2-tab-bar";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useV2TableState } from "../../hooks/V2StandardTable.state.hook";
 import {
   buildFilterDrawerActions,
   buildFilterDrawerTabs,
@@ -14,8 +15,8 @@ import {
 import { V2TableFilterDrawerBody } from "./V2TableFilterDrawer.body";
 import type { V2TableFilterDrawerProps } from "./V2TableFilterDrawer.type";
 import {
+  V2FilterDrawerTab,
   useV2FilterDrawerTab,
-  type V2FilterDrawerTab,
 } from "./V2TableFilterDrawer.ui.hook";
 
 /** Bản mobile: bottom sheet cao 85dvh, footer nằm dưới cùng trong vùng an toàn */
@@ -23,10 +24,27 @@ export function V2TableFilterDrawerMobile<T>(
   props: V2TableFilterDrawerProps<T>,
 ) {
   const { t } = useV2Translation();
-  const { panel, state, presets } = props;
-  const { activeTab, setTab } = useV2FilterDrawerTab(Boolean(presets));
-  const tabs = buildFilterDrawerTabs(t, presets?.presets.length);
-  const activeCount = state.activeFilterCount;
+  const { panel, state, presets, columnToggle, requestedTab } = props;
+  const hasColumnSettings = Boolean(columnToggle);
+  const { activeTab, setTab } = useV2FilterDrawerTab(
+    Boolean(presets),
+    hasColumnSettings,
+    requestedTab,
+  );
+  const tabs = buildFilterDrawerTabs(
+    t,
+    presets?.presets.length,
+    hasColumnSettings,
+  );
+  const draftState = useV2TableState({ initialQuery: state.query });
+  const wasOpenRef = React.useRef(false);
+  React.useEffect(() => {
+    if (panel.open && !wasOpenRef.current) {
+      draftState.applyQuery(state.query);
+    }
+    wasOpenRef.current = panel.open;
+  }, [panel.open, state.query, draftState]);
+  const activeCount = draftState.activeFilterCount;
 
   return (
     <V2BottomSheet
@@ -43,9 +61,16 @@ export function V2TableFilterDrawerMobile<T>(
         <div className="pb-[calc(env(safe-area-inset-bottom)+0.25rem)]">
           <DrawerFooter
             actions={buildFilterDrawerActions({
+              tab: activeTab,
               activeCount,
-              onReset: state.resetAll,
+              onReset: draftState.resetAll,
               onClose: panel.close,
+              onApply: () => {
+                state.applyQuery(draftState.query);
+                panel.close();
+              },
+              onResetLayout: columnToggle?.onReset,
+              isCustomized: columnToggle?.isCustomized,
               t,
             })}
           />
@@ -61,7 +86,11 @@ export function V2TableFilterDrawerMobile<T>(
         />
       )}
       <div className="min-h-0 flex-1 overflow-y-auto p-3">
-        <V2TableFilterDrawerBody {...props} tab={activeTab} />
+        <V2TableFilterDrawerBody
+          {...props}
+          state={draftState}
+          tab={activeTab}
+        />
       </div>
     </V2BottomSheet>
   );

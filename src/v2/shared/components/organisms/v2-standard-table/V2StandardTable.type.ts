@@ -1,3 +1,4 @@
+import type { V2QuickOperatorPreset } from "@/v2/shared/components/molecules/v2-column-header-filter";
 import type { V2SubtotalVariant } from "@/v2/shared/components/molecules/v2-subtotal-summary-cell";
 import type { ReactNode } from "react";
 import type {
@@ -31,6 +32,7 @@ export interface V2ColumnFilterSpec {
   showBlankOption?: boolean;
   formatOptionLabel?: (value: string) => string;
   filterOptions?: V2FilterOption[];
+  quickPresets?: V2QuickOperatorPreset[];
 }
 
 /** Ô tổng (subtotal + lũy kế + tổng toàn bộ) của một cột, hiện ở hàng tổng cuối bảng (desktop) */
@@ -59,6 +61,8 @@ export interface V2ColumnSummary<T> {
 export interface V2Column<T> {
   key: string;
   label: string;
+  /** Tooltip hiển thị khi hover vào tiêu đề cột (mặc định dùng `label`). */
+  tooltip?: string;
   cell: (row: T, index: number) => ReactNode;
   /** Lấy giá trị để lọc/sắp xếp client-side; mặc định đọc theo `key` (hỗ trợ "a.b") */
   accessor?: (row: T) => unknown;
@@ -69,6 +73,8 @@ export interface V2Column<T> {
   headerClassName?: string;
   enableResizing?: boolean;
   enableHiding?: boolean;
+  /** Cho phép kéo thả tiêu đề cột để đổi vị trí (mặc định: true) */
+  enableReordering?: boolean;
   /** Ẩn khi người dùng chưa chọn hiện/ẩn cột; bật lại qua menu cột */
   defaultHidden?: boolean;
   mobileSlot?: V2MobileSlot;
@@ -100,6 +106,8 @@ export interface V2StandardTableProps<T> {
   initialQuery?: Partial<V2TableQuery>;
   onQueryChange?: (query: V2TableQuery) => void;
   enableRowSelection?: boolean;
+  /** Click vào dòng (ngoài nút/link/checkbox) để chọn/bỏ chọn dòng; cần `enableRowSelection` */
+  selectOnRowClick?: boolean;
   selectedKeys?: string[];
   onSelectionChange?: (keys: string[]) => void;
   /**

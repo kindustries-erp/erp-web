@@ -42,6 +42,7 @@ export interface CashflowVoucherRecord extends CashflowVoucherQrFields {
   transDate: string;
   amount: number;
   caseId: string | null;
+  caseCode?: string | null;
   licensePlate: string | null;
   paymentMethod: string | null;
   paymentContent: string | null;

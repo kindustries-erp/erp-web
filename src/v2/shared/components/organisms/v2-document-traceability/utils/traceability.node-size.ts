@@ -6,6 +6,8 @@ import {
   CARD_WIDTH,
   EXPANDED_CARD_WIDTH,
   EXPANDED_GARAGE_WIDTH,
+  MINIMAL_CARD_HEIGHT,
+  MINIMAL_CARD_WIDTH,
 } from "./traceability.layout.placement";
 import {
   extractNodeBreakdownSections,
@@ -62,7 +64,11 @@ export function estimateTraceNodeDimensions(
   node: TraceabilityNode,
   isExpanded: boolean,
   direction: TraceabilityLayoutDirection = TraceabilityLayoutDirection.HORIZONTAL,
+  minimalist = false,
 ): { width: number; height: number } {
+  if (minimalist) {
+    return { width: MINIMAL_CARD_WIDTH, height: MINIMAL_CARD_HEIGHT };
+  }
   const baseHeight = collapsedHeightFor(node);
   if (!isExpanded || node.restricted) {
     return { width: CARD_WIDTH, height: baseHeight };

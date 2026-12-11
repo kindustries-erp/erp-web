@@ -1,10 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { caseLine } from "../../garage-case-quote/mocks/garageQuote.fixture";
-import { createGarageCaseLineDraft } from "../garageCaseEntryLines.helper";
+import {
+  createGarageCaseLineDraft,
+  type GarageCaseEntryLineDraft,
+} from "../garageCaseEntryLines.helper";
 import {
   LineItemSearchFieldProvider,
   type LineItemSearchFieldProps,
+  type LineItemSearchPick,
 } from "@/v2/shared/context/LineItemSearchFieldContext";
 import { GarageCaseEntryLines } from "./GarageCaseEntryLines";
 
@@ -89,21 +93,13 @@ describe("GarageCaseEntryLines", () => {
     expect(onAdd).toHaveBeenCalledTimes(1);
   });
 
-  it("chọn hàng từ ô tìm (mã hoặc tên): điền mã, tên, ĐVT và loại theo danh mục", () => {
-    const drafts = lines.map(createGarageCaseLineDraft);
-    const onChange = vi.fn();
+  const renderWithPick = (
+    pick: LineItemSearchPick,
+    drafts: GarageCaseEntryLineDraft[],
+    onChange: (drafts: GarageCaseEntryLineDraft[]) => void,
+  ) => {
     const Search = (props: LineItemSearchFieldProps) => (
-      <button
-        type="button"
-        onClick={() =>
-          props.onPick({
-            itemCode: "DV-THAY-NHOT",
-            itemName: "Thay nhớt",
-            unit: "Lần",
-            itemType: "DV",
-          })
-        }
-      >
+      <button type="button" onClick={() => props.onPick(pick)}>
         {`pick-${props.field}-${props.ariaLabel}`}
       </button>
     );
@@ -116,6 +112,22 @@ describe("GarageCaseEntryLines", () => {
         />
       </LineItemSearchFieldProvider>,
     );
+  };
+
+  it("chọn hàng từ ô tìm (mã hoặc tên): điền mã, tên, ĐVT, loại và đơn giá theo danh mục", () => {
+    const drafts = lines.map(createGarageCaseLineDraft);
+    const onChange = vi.fn();
+    renderWithPick(
+      {
+        itemCode: "DV-THAY-NHOT",
+        itemName: "Thay nhớt",
+        unit: "Lần",
+        itemType: "DV",
+        unitPrice: 150000,
+      },
+      drafts,
+      onChange,
+    );
     fireEvent.click(screen.getByText("pick-name-Tên SP-DV 1"));
     expect(onChange).toHaveBeenLastCalledWith([
       {
@@ -124,10 +136,25 @@ describe("GarageCaseEntryLines", () => {
         productName: "Thay nhớt",
         unitName: "Lần",
         productTypeCode: "DV",
+        unitPrice: 150000,
       },
       drafts[1],
     ]);
     expect(screen.getByText("pick-code-Mã SP 2")).toBeTruthy();
+  });
+
+  it("mã chưa có đơn giá trong danh mục thì giữ đơn giá đang nhập", () => {
+    const drafts = lines.map(createGarageCaseLineDraft);
+    drafts[0] = { ...drafts[0], unitPrice: 99000 };
+    const onChange = vi.fn();
+    renderWithPick(
+      { itemCode: "PT-1", itemName: "Lọc dầu", itemType: "PT" },
+      drafts,
+      onChange,
+    );
+    fireEvent.click(screen.getByText("pick-code-Mã SP 1"));
+    const [first] = onChange.mock.lastCall?.[0] as GarageCaseEntryLineDraft[];
+    expect(first).toMatchObject({ productCode: "PT-1", unitPrice: 99000 });
   });
 
   it("báo dòng sai theo số thứ tự", () => {

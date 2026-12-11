@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildGarageCaseDrawerActions } from "./GarageCaseDrawer.edit";
+import {
+  buildGarageCaseDrawerActions,
+  buildGarageCaseDrawerPrintItems,
+} from "./GarageCaseDrawer.edit";
+import { GarageCasePrintKind } from "../garage-case-print/garageCasePrint.type";
 
 const t = (_key: string, fallback: string) => fallback;
 const edit = {
@@ -53,5 +57,35 @@ describe("buildGarageCaseDrawerActions", () => {
         (action) => action.label,
       ),
     ).toEqual(["Hủy", "Lưu thay đổi"]);
+  });
+});
+
+describe("buildGarageCaseDrawerPrintItems", () => {
+  it("đang xem có hai mục in, bấm gọi đúng loại bản in", () => {
+    const print = { onPrint: vi.fn() };
+    const items = buildGarageCaseDrawerPrintItems(t, print, false) ?? [];
+    expect(items.map((item) => item.label)).toEqual([
+      "Báo giá sửa chữa",
+      "Lợi nhuận dự kiến",
+    ]);
+    items[0].onClick?.();
+    items[1].onClick?.();
+    expect(print.onPrint).toHaveBeenNthCalledWith(
+      1,
+      GarageCasePrintKind.REPAIR_QUOTE,
+    );
+    expect(print.onPrint).toHaveBeenNthCalledWith(
+      2,
+      GarageCasePrintKind.EXPECTED_PROFIT,
+    );
+  });
+
+  it("đang nhập chỉ có Báo giá sửa chữa (in từ bản nháp); không truyền print thì không có menu", () => {
+    const print = { onPrint: vi.fn() };
+    const items = buildGarageCaseDrawerPrintItems(t, print, true) ?? [];
+    expect(items.map((item) => item.label)).toEqual(["Báo giá sửa chữa"]);
+    expect(
+      buildGarageCaseDrawerPrintItems(t, undefined, false),
+    ).toBeUndefined();
   });
 });

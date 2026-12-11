@@ -59,6 +59,8 @@ describe("buildCashflowColumns", () => {
     );
     const kindCol = cols.find((c) => c.key === "cashflowKind");
     expect(kindCol?.filter).toBeTruthy();
+    const amountCol = cols.find((c) => c.key === "signedAmount");
+    expect(amountCol?.filter?.valueType).toBe("number");
   });
 
   it("phiếu thu hiện số dương màu xanh, phiếu chi số âm màu đỏ", () => {
@@ -116,5 +118,35 @@ describe("buildCashflowColumns", () => {
     }).find((c) => c.key === "paymentContent");
     render(<>{col?.cell?.(record, 0)}</>);
     expect(screen.getByText("Nhãn: 1. KH thanh toán")).toBeInTheDocument();
+  });
+
+  it("bật showCaseCode thì thêm cột caseCode ngay bên trái licensePlate", () => {
+    const baseKeys = buildCashflowColumns(t, { openDetail: vi.fn() }).map(
+      (c) => c.key,
+    );
+    expect(baseKeys).not.toContain("caseCode");
+
+    const keys = buildCashflowColumns(t, {
+      openDetail: vi.fn(),
+      showCaseCode: true,
+    }).map((c) => c.key);
+    const caseIdx = keys.indexOf("caseCode");
+    const plateIdx = keys.indexOf("licensePlate");
+    expect(caseIdx).toBeGreaterThan(-1);
+    expect(caseIdx).toBe(plateIdx - 1);
+  });
+
+  it("cột Ngày hiển thị đủ ngày tháng năm và giờ:phút từ createdAt khi transDate chỉ có ngày", () => {
+    render(
+      <>
+        {cellOf("transDate", {
+          ...row,
+          transDate: "2026-11-30",
+          createdAt: "2026-11-30T08:45:00Z",
+        })}
+      </>,
+    );
+    expect(screen.getByText("30/11/2026")).toBeInTheDocument();
+    expect(screen.getByText(/\d{2}:\d{2}/)).toBeInTheDocument();
   });
 });

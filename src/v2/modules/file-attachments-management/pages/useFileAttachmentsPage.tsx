@@ -6,6 +6,7 @@ import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 import { useV2TablePreferencesStore } from "@/v2/shared/preferences/useV2TablePreferencesStore";
 import { applyV2SystemView } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import type {
@@ -33,11 +34,19 @@ export function useFileAttachmentsPage() {
     collection: V2ErpResource.ATTACHMENTS,
     action: V2ErpAction.UPDATE,
   });
-  const [detailId, setDetailId] = React.useState<string | null>(null);
-  const [ownerTarget, setOwnerTarget] = React.useState<{
+  const {
+    drawer: detailId,
+    setDrawer: setDetailId,
+    renderSlots: renderDetailDrawers,
+  } = useV2DockedDrawerSlots<string>((id) => `file-detail:${id}`);
+  const {
+    drawer: ownerTarget,
+    setDrawer: setOwnerTarget,
+    renderSlots: renderOwnerDrawers,
+  } = useV2DockedDrawerSlots<{
     ownerType: string;
     ownerId: string;
-  } | null>(null);
+  }>((o) => `file-owner:${o.ownerType}:${o.ownerId}`);
   const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [filterKey, setFilterKey] = React.useState(FILES_ALL_KEY);
   const [selected, setSelected] = React.useState<string[]>([]);
@@ -230,8 +239,10 @@ export function useFileAttachmentsPage() {
     setSelected,
     detailId,
     setDetailId,
+    renderDetailDrawers,
     ownerTarget,
     setOwnerTarget,
+    renderOwnerDrawers,
     settingsOpen,
     setSettingsOpen,
     purgeIds,

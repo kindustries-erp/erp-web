@@ -32,6 +32,7 @@ export function computeAlignedStagePositions(
   nodeHeights?: Map<string, number>,
   nodeWidths?: Map<string, number>,
   visibleGroups?: TraceabilityBranchGroup[],
+  minimalist = false,
 ): AlignedStageResult {
   const nodePositions = new Map<string, { x: number; y: number }>();
   const stageDimensions = new Map<
@@ -65,6 +66,7 @@ export function computeAlignedStagePositions(
       nodeHeights,
       nodeWidths,
       visibleGroups,
+      minimalist,
     );
   } else {
     alignVertical(
@@ -75,6 +77,7 @@ export function computeAlignedStagePositions(
       nodeHeights,
       nodeWidths,
       visibleGroups,
+      minimalist,
     );
   }
   return { nodePositions, stageDimensions };

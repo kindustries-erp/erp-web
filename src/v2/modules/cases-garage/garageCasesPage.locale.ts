@@ -23,6 +23,10 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       },
     },
     empty: "Không có phiếu dịch vụ nào",
+    search: {
+      placeholder:
+        "Tìm số chứng từ, biển số, số khung, khách hàng, SĐT, số tiền…",
+    },
     drawer: {
       loadFailed: "Không tải được phiếu dịch vụ",
       graphFailed: "Không tải được sơ đồ chứng từ liên kết",
@@ -62,6 +66,8 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       draftFailed: "Không lấy được dữ liệu phiếu tiếp nhận",
     },
     toast: {
+      statusChanged: "Đã chuyển phiếu sang {{status}}",
+      statusFailed: "Không đổi được trạng thái phiếu",
       configSaved: "Đã lưu cấu hình phiếu",
       configFailed: "Không lưu được cấu hình phiếu",
       entrySaved: "Đã lưu phiếu",
@@ -69,6 +75,8 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       entryFailedHeader: "Không lưu được thông tin đầu phiếu",
       entryFailedLines:
         "Không lưu hết được dòng hạng mục; đã tải lại bảng theo dữ liệu đã lưu",
+      entryFailedQuote:
+        "Đã lưu hạng mục nhưng không lưu được thông tin báo giá",
       entryFailedConfig: "Đã lưu phiếu nhưng không lưu được cấu hình ERP",
       reverted: "Đã về giá trị KGara",
       revertFailed: "Không về được giá trị KGara",
@@ -95,6 +103,9 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       },
     },
     empty: "No service cases",
+    search: {
+      placeholder: "Search case no., plate, VIN, customer, phone, amount…",
+    },
     drawer: {
       loadFailed: "Could not load the service case",
       graphFailed: "Could not load the linked documents graph",
@@ -135,6 +146,8 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       draftFailed: "Could not load the reception data",
     },
     toast: {
+      statusChanged: "Case moved to {{status}}",
+      statusFailed: "Could not change the case status",
       configSaved: "Case settings saved",
       configFailed: "Could not save case settings",
       entrySaved: "Case saved",
@@ -142,6 +155,7 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       entryFailedHeader: "Could not save the case header",
       entryFailedLines:
         "Not every line was saved; the table was reloaded from saved data",
+      entryFailedQuote: "Lines saved, but quotation details could not be saved",
       entryFailedConfig: "Case saved, but ERP settings could not be saved",
       reverted: "Restored KGara values",
       revertFailed: "Could not restore KGara values",

@@ -11,8 +11,8 @@ import type { GarageCaseLine } from "../../../cases";
 import { formatQuoteNumber } from "../../garage-case-quote";
 import {
   activeGarageCaseLines,
-  computeGarageEntryLineAmount,
   createGarageCaseLineDraft,
+  sumGarageEntryLinesBeforeTax,
   type GarageCaseEntryLineDraft,
 } from "../garageCaseEntryLines.helper";
 import "../garageCaseEntry.locale";
@@ -50,15 +50,7 @@ export function GarageCaseEntryLines({
   const byId = new Map(originals.map((line) => [line.id, line]));
   const editing = Boolean(drafts && onChange);
   const rows = drafts ?? originals.map(createGarageCaseLineDraft);
-  const total = rows.reduce(
-    (sum, row) =>
-      sum +
-      computeGarageEntryLineAmount(
-        row,
-        row.lineId ? byId.get(row.lineId) : undefined,
-      ).beforeTax,
-    0,
-  );
+  const total = sumGarageEntryLinesBeforeTax(lines, rows);
   const replace = (key: string, next?: GarageCaseEntryLineDraft) =>
     onChange?.(
       rows.flatMap((row) => (row.key !== key ? [row] : next ? [next] : [])),

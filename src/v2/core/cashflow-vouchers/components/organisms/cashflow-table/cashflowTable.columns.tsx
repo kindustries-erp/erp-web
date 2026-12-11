@@ -29,6 +29,8 @@ export interface CashflowColumnOptions {
   openDetail: (id: string) => void;
   /** Nhãn hiển thị của nội dung (module cấp); không truyền thì hiện chuỗi đã lưu. */
   formatContent?: CashflowContentFormatter;
+  /** Hiện cột Số phiếu dịch vụ (`caseCode`) bên trái cột Biển số. */
+  showCaseCode?: boolean;
 }
 
 const k = (key: string) => `v2.cashflowVouchers.${key}`;
@@ -36,7 +38,7 @@ const k = (key: string) => `v2.cashflowVouchers.${key}`;
 /** Cột bảng phiếu thu chi. STT do bảng tự render. Khóa cột trùng khóa lọc/sắp của API. */
 export const buildCashflowColumns = (
   t: Translate,
-  { openDetail, formatContent }: CashflowColumnOptions,
+  { openDetail, formatContent, showCaseCode }: CashflowColumnOptions,
 ): V2Column<CashflowVoucherRecord>[] => {
   const opt = (prefix: string, keys: readonly string[]): Option[] =>
     keys.map((v) => ({ value: v, label: t(k(`${prefix}.${v}`), v) }));
@@ -52,9 +54,11 @@ export const buildCashflowColumns = (
     {
       key: "transDate",
       ...headerFilter.date(t(k("fields.transDate"), "Ngày")),
-      size: 110,
+      size: 120,
       mobileSlot: "subtitle",
-      cell: (row) => <V2TableDateCell date={row.transDate} />,
+      cell: (row) => (
+        <V2TableDateCell date={row.transDate} timeFallback={row.createdAt} />
+      ),
     },
     {
       key: "voucherCode",
@@ -142,5 +146,8 @@ export const buildCashflowColumns = (
     },
   });
 
-  return [...columns, ...buildCashflowTextColumns(t, formatContent)];
+  return [
+    ...columns,
+    ...buildCashflowTextColumns(t, formatContent, showCaseCode),
+  ];
 };

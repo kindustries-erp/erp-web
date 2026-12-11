@@ -1,0 +1,167 @@
+import * as React from "react";
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import {
+  caseDetail,
+  quoteDetail,
+} from "../../garage-case-quote/mocks/garageQuote.fixture";
+import {
+  createGarageCaseQuoteDraft,
+  type GarageCaseQuoteDraft,
+} from "../garageCaseEntryQuote.helper";
+import { GarageCaseEntryQuote } from "./GarageCaseEntryQuote";
+
+const native = caseDetail({
+  origin: "NATIVE",
+  quoteDetail: quoteDetail({
+    driverName: "An",
+    discountRate: null,
+    discountAmount: 50_000,
+  }),
+});
+
+function Editing({
+  onChange,
+}: {
+  onChange: (draft: GarageCaseQuoteDraft) => void;
+}) {
+  const [draft, setDraft] = React.useState(() =>
+    createGarageCaseQuoteDraft(native),
+  );
+  return (
+    <GarageCaseEntryQuote
+      record={native}
+      draft={draft}
+      preTaxAmount={1_000_000}
+      onChange={(next) => {
+        setDraft(next);
+        onChange(next);
+      }}
+    />
+  );
+}
+
+describe("GarageCaseEntryQuote", () => {
+  it("chế độ xem: hiện giá trị đang lưu, trống là —, không có ô nhập", () => {
+    render(<GarageCaseEntryQuote record={native} />);
+    expect(screen.getByText("50.000 ₫")).toBeTruthy();
+    expect(screen.getByText("Xe bảo hiểm")).toBeTruthy();
+    expect(screen.getByText("Không")).toBeTruthy();
+    expect(screen.getAllByText("—").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("textbox")).toBeNull();
+  });
+
+  it("xe không bảo hiểm ẩn ô BH trả; bật công tắc thì hiện", () => {
+    const onChange = vi.fn();
+    render(<Editing onChange={onChange} />);
+    expect(screen.queryByLabelText("Bảo hiểm trả (sau thuế)")).toBeNull();
+    fireEvent.click(screen.getByRole("switch", { name: "Xe bảo hiểm" }));
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ isInsuranceVehicle: true }),
+    );
+    expect(screen.getByLabelText("Bảo hiểm trả (sau thuế)")).toBeTruthy();
+  });
+
+  it("thông tin khách và xe thu gọn trong Thông tin khác, kèm số ô đã nhập", () => {
+    render(<GarageCaseEntryQuote record={native} />);
+    expect(screen.queryByText("Tên lái xe")).toBeNull();
+    expect(screen.queryByText("Gia công thuê ngoài")).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: /^Thông tin khác \(3\)$/ }),
+    );
+    expect(screen.getByText("An")).toBeTruthy();
+    expect(screen.getByText("Gia công thuê ngoài")).toBeTruthy();
+  });
+
+  it("ô lỗi trong Thông tin khác thì tự mở", () => {
+    render(
+      <GarageCaseEntryQuote
+        record={native}
+        draft={createGarageCaseQuoteDraft(native)}
+        errors={["odometerKm"]}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByLabelText("Số km")).toBeTruthy();
+  });
+
+  it("nhập chữ cập nhật bản nháp", () => {
+    const onChange = vi.fn();
+    render(<Editing onChange={onChange} />);
+    fireEvent.click(screen.getByRole("button", { name: /^Thông tin khác/ }));
+    fireEvent.change(screen.getByLabelText("Tên lái xe"), {
+      target: { value: "Bình" },
+    });
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ driverName: "Bình" }),
+    );
+  });
+
+  it("ô sai hiện thông báo lỗi", () => {
+    render(
+      <GarageCaseEntryQuote
+        record={native}
+        draft={createGarageCaseQuoteDraft(native)}
+        errors={["discountRate"]}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(/chiết khấu tối đa 100%/)).toBeTruthy();
+  });
+
+  it("phiếu KGara: chỉ xem dù có bản nháp", () => {
+    const sync = caseDetail({ origin: "KGARA_SYNC" });
+    render(
+      <GarageCaseEntryQuote
+        record={sync}
+        draft={createGarageCaseQuoteDraft(sync)}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole("switch")).toBeNull();
+    expect(screen.queryByRole("textbox")).toBeNull();
+  });
+  it("Chiết khấu: gõ % thì ô tiền suy ra từ thành tiền trước thuế; gõ tiền thì bỏ %", () => {
+    const onChange = vi.fn();
+    render(<Editing onChange={onChange} />);
+    const rate = screen.getByLabelText("Chiết khấu (%)") as HTMLInputElement;
+    const amount = screen.getByLabelText("Chiết khấu") as HTMLInputElement;
+    expect(amount.value).toBe("50.000");
+    fireEvent.change(rate, { target: { value: "10" } });
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ discountRate: 10, discountAmount: null }),
+    );
+    expect(amount.value).toBe("100.000");
+    fireEvent.change(amount, { target: { value: "20000" } });
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ discountRate: null, discountAmount: 20_000 }),
+    );
+  });
+
+  it("Chiết khấu chế độ xem: một dòng gồm % và tiền", () => {
+    const rated = caseDetail({
+      origin: "NATIVE",
+      quoteDetail: quoteDetail({ discountRate: 5, discountAmount: null }),
+    });
+    render(<GarageCaseEntryQuote record={rated} preTaxAmount={200_000} />);
+    expect(screen.getByText("Chiết khấu")).toBeTruthy();
+    expect(screen.getByText(/5% · 10\.000/)).toBeTruthy();
+  });
+  it("Hoa hồng: gõ % tính tiền trên thành tiền sau chiết khấu; gõ tiền thì xóa %", () => {
+    const onChange = vi.fn();
+    render(<Editing onChange={onChange} />);
+    const rate = screen.getByLabelText("Hoa hồng MG (%)") as HTMLInputElement;
+    fireEvent.change(rate, { target: { value: "10" } });
+    // (1.000.000 − chiết khấu 50.000) × 10%
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ brokerCommissionAmount: 95_000 }),
+    );
+    const amount = screen.getByLabelText("Hoa hồng MG") as HTMLInputElement;
+    expect(amount.value).toBe("95.000");
+    fireEvent.change(amount, { target: { value: "70000" } });
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ brokerCommissionAmount: 70_000 }),
+    );
+    expect(rate.value).toBe("");
+  });
+});

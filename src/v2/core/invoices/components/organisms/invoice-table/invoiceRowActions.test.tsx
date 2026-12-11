@@ -111,4 +111,25 @@ describe("buildInvoiceRowActions", () => {
       false,
     );
   });
+
+  it("includes Mở Mini View in Tra cứu group when onOpenMiniView is provided", () => {
+    const onOpenMiniView = vi.fn();
+    const groups = buildInvoiceRowActions({
+      t,
+      direction: "IN",
+      canUpdate: true,
+      canDelete: true,
+      onOpenDetail: vi.fn(),
+      onOpenMiniView,
+      onDownloadXml: vi.fn(),
+      onDownloadPdf: vi.fn(),
+      onOpenNetOff: vi.fn(),
+      onRequestDelete: vi.fn(),
+      onOpenConfig: vi.fn(),
+    })(baseRow);
+
+    expect(groups[0]?.items[1]?.label).toBe("Mở Mini View");
+    groups[0]?.items[1]?.onClick();
+    expect(onOpenMiniView).toHaveBeenCalledWith(baseRow);
+  });
 });

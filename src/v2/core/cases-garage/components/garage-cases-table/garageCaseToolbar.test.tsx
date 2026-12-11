@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { garageCasesLocale } from "../../garageCases.locale";
+import { GarageCasePrintKind } from "../garage-case-print/garageCasePrint.type";
 import {
   GarageCaseStatusGroup,
   garageCaseStatusGroupItems,
@@ -75,5 +76,34 @@ describe("buildGarageCaseRowActions", () => {
       "Phân loại",
     ]);
     expect(actions[2].disabledReason).toContain("không có quyền");
+  });
+
+  it("có onPrint thì thêm nhóm In báo giá với 2 lựa chọn in", () => {
+    const onPrint = vi.fn();
+    const item = caseItem();
+    const groups = buildGarageCaseRowActions({
+      t: fallback,
+      canUpdate: true,
+      onOpenDetail: vi.fn(),
+      onOpenEdit: vi.fn(),
+      onOpenFinancials: vi.fn(),
+      onPrint,
+    })(item);
+    const printGroup = groups.find((g) => g.groupLabel === "In báo giá");
+    expect(printGroup?.items.map((i) => i.label)).toEqual([
+      "Báo giá sửa chữa",
+      "Lợi nhuận dự kiến",
+    ]);
+    printGroup?.items.forEach((action) => action.onClick());
+    expect(onPrint).toHaveBeenNthCalledWith(
+      1,
+      item,
+      GarageCasePrintKind.REPAIR_QUOTE,
+    );
+    expect(onPrint).toHaveBeenNthCalledWith(
+      2,
+      item,
+      GarageCasePrintKind.EXPECTED_PROFIT,
+    );
   });
 });

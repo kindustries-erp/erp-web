@@ -21,12 +21,11 @@ import {
   EMPTY_ROLE_PERMISSION_META,
   arePermissionMapsEqual,
   areUserIdListsEqual,
-  buildInitialPermissionMap,
   buildRoleHistoryItems,
-  extractRolePermissionMeta,
   serializePermissionsMap,
   type RolePermissionMeta,
 } from "./RoleDrawer.helper";
+import { fetchRoleDrawerData } from "./RoleDrawer.load";
 
 export interface RoleDrawerProps {
   open: boolean;
@@ -68,59 +67,17 @@ export function useRoleDrawer(props: RoleDrawerProps) {
     if (!props.open) return;
     setLoading(true);
     try {
-      const [resResult, userResult] = await Promise.allSettled([
-        rolesV2Api.getResources(),
-        rolesV2Api.getAllUsers(),
-      ]);
-      const resList = resResult.status === "fulfilled" ? resResult.value : [];
-      const userList =
-        userResult.status === "fulfilled" ? userResult.value : [];
-      setResources(resList);
-      setAllUsers(userList);
-
-      if (props.recordId) {
-        const [detailResult, permsResult, usersResult] =
-          await Promise.allSettled([
-            rolesV2Api.get(props.recordId),
-            rolesV2Api.getPermissions(props.recordId),
-            rolesV2Api.getUsers(props.recordId),
-          ]);
-        if (detailResult.status === "fulfilled") {
-          setRoleDetail(detailResult.value);
-          const nextForm: RoleFormValue = {
-            name: detailResult.value.name ?? "",
-            description: detailResult.value.description ?? "",
-          };
-          setForm(nextForm);
-          setInitialForm(nextForm);
-        }
-        const rolePerms =
-          permsResult.status === "fulfilled" ? permsResult.value : [];
-        const initMap = buildInitialPermissionMap(resList, rolePerms);
-        setPermMap(initMap);
-        setInitialPermMap(initMap);
-        setPermMeta(extractRolePermissionMeta(resList, rolePerms));
-
-        if (usersResult.status === "fulfilled") {
-          const ids = usersResult.value.map((u) => u.id);
-          setSelectedUserIds(ids);
-          setInitialUserIds(ids);
-        } else {
-          setSelectedUserIds([]);
-          setInitialUserIds([]);
-        }
-      } else {
-        setRoleDetail(null);
-        const fresh = emptyRoleForm();
-        setForm(fresh);
-        setInitialForm(fresh);
-        const emptyMap = buildInitialPermissionMap(resList, []);
-        setPermMap(emptyMap);
-        setInitialPermMap(emptyMap);
-        setPermMeta(EMPTY_ROLE_PERMISSION_META);
-        setSelectedUserIds([]);
-        setInitialUserIds([]);
-      }
+      const data = await fetchRoleDrawerData(props.recordId);
+      setResources(data.resources);
+      setAllUsers(data.allUsers);
+      setRoleDetail(data.roleDetail);
+      setForm(data.form);
+      setInitialForm(data.form);
+      setPermMap(data.permMap);
+      setInitialPermMap(data.permMap);
+      setPermMeta(data.permMeta);
+      setSelectedUserIds(data.userIds);
+      setInitialUserIds(data.userIds);
     } finally {
       setLoading(false);
     }
@@ -207,10 +164,31 @@ export function useRoleDrawer(props: RoleDrawerProps) {
     else props.onClose();
   }, [dirty, viewing, props]);
 
+  const resetEdits = React.useCallback(() => {
+    setForm(initialForm);
+    setPermMap(initialPermMap);
+    setSelectedUserIds(initialUserIds);
+    setErrorField(null);
+  }, [initialForm, initialPermMap, initialUserIds]);
+
+  const cancelEdit = React.useCallback(() => {
+    if (creating) {
+      requestClose();
+      return;
+    }
+    if (dirty) setShowDiscardConfirm(true);
+    else {
+      resetEdits();
+      setMode("view");
+    }
+  }, [creating, dirty, requestClose, resetEdits]);
+
   const confirmDiscard = React.useCallback(() => {
     setShowDiscardConfirm(false);
-    props.onClose();
-  }, [props]);
+    resetEdits();
+    if (creating) props.onClose();
+    else setMode("view");
+  }, [creating, props, resetEdits]);
 
   const cancelDiscard = React.useCallback(
     () => setShowDiscardConfirm(false),
@@ -239,6 +217,7 @@ export function useRoleDrawer(props: RoleDrawerProps) {
     dirty,
     showDiscardConfirm,
     requestClose,
+    cancelEdit,
     confirmDiscard,
     cancelDiscard,
     historyItems,

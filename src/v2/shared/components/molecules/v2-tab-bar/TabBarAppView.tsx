@@ -15,6 +15,8 @@ import {
   sortableKeyboardCoordinates,
   arrayMove,
 } from "@dnd-kit/sortable";
+import { V2Divider } from "@/v2/shared/components/atoms";
+import type { V2PopoverSide } from "@/v2/shared/types";
 import { cn } from "@/v2/shared/utils/cn";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { SortableTabItem } from "./SortableTabItem";
@@ -33,6 +35,7 @@ interface TabBarAppViewProps extends Omit<
   extra?: React.ReactNode;
   className?: string;
   ariaLabel?: string;
+  tooltipSide?: V2PopoverSide | `${V2PopoverSide}`;
 }
 
 const restrictToHorizontalAxis: Modifier = ({ transform }) => ({
@@ -50,6 +53,7 @@ export const TabBarAppView: React.FC<TabBarAppViewProps> = ({
   extra,
   className,
   ariaLabel,
+  tooltipSide,
 }) => {
   const { t } = useV2Translation();
   const scrollRef = React.useRef<HTMLDivElement>(null);
@@ -128,7 +132,7 @@ export const TabBarAppView: React.FC<TabBarAppViewProps> = ({
       <div
         ref={scrollRef}
         onWheel={handleWheel}
-        className="flex items-center gap-1.5 flex-1 min-w-0 h-full overflow-x-auto overflow-y-hidden overscroll-none scrollbar-none py-1 mr-2"
+        className="flex items-center gap-1.5 flex-1 min-w-0 h-full overflow-x-auto overflow-y-hidden overscroll-none scrollbar-none mr-2"
       >
         <DndContext
           sensors={sensors}
@@ -151,11 +155,13 @@ export const TabBarAppView: React.FC<TabBarAppViewProps> = ({
                     onSelect={onSelect}
                     onClose={onTabClose}
                     onContextMenu={onTabContextMenu}
+                    tooltipSide={tooltipSide}
                   />
                   {index === lastPinnedIndex && hasUnpinned && (
-                    <div
-                      className="h-4 w-px bg-border/60 mx-0.5 shrink-0"
-                      aria-hidden="true"
+                    <V2Divider
+                      orientation="vertical"
+                      data-testid="v2-tab-bar-pinned-divider"
+                      className="h-4 w-px min-w-[1px] bg-[color:var(--main-panel-border,var(--border))] mx-1.5 shrink-0"
                     />
                   )}
                 </React.Fragment>

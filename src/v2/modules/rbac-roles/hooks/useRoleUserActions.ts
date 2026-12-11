@@ -11,6 +11,7 @@ import {
 } from "@/v2/core/users";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import type { RoleUserSummary } from "../domain/entities/role";
@@ -38,7 +39,11 @@ export function useRoleUserActions(t: Translate) {
   const canImpersonate = useAuthStore(selectCanImpersonate);
   const impersonateAction = useAuthStore((state) => state.impersonateAction);
 
-  const [userDrawerId, setUserDrawerId] = React.useState<string | null>(null);
+  const {
+    drawer: userDrawerId,
+    setDrawer: setUserDrawerId,
+    renderSlots: renderUserDrawers,
+  } = useV2DockedDrawerSlots<string>((id) => `role-user:${id}`);
   const [impersonateTarget, setImpersonateTarget] =
     React.useState<RoleUserSummary | null>(null);
   const [impersonating, setImpersonating] = React.useState(false);
@@ -86,6 +91,7 @@ export function useRoleUserActions(t: Translate) {
     canImpersonate,
     userDrawerId,
     setUserDrawerId,
+    renderUserDrawers,
     openUserDetail,
     impersonateTarget,
     setImpersonateTarget,

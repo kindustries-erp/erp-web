@@ -108,7 +108,8 @@ export function GarageCaseEntryLineCell({
     const isCode = column === C.CODE;
     const key = isCode ? "productCode" : "productName";
     if (!editing) return draft[key] || "—";
-    // Gõ mã hoặc tên đều tìm trong danh mục; chọn thì điền mã, tên, ĐVT và loại dòng.
+    // Gõ mã hoặc tên đều tìm trong danh mục; chọn thì điền mã, tên, ĐVT, loại dòng
+    // và đơn giá theo danh mục (mã chưa có giá thì giữ đơn giá đang nhập).
     const pick = (item: LineItemSearchPick) =>
       onChange({
         ...draft,
@@ -116,6 +117,7 @@ export function GarageCaseEntryLineCell({
         productName: item.itemName || draft.productName,
         unitName: item.unit ?? draft.unitName,
         productTypeCode: garageLineTypeOfItem(item.itemType),
+        unitPrice: item.unitPrice ?? draft.unitPrice,
       });
     return (
       <LineItemSearchInput

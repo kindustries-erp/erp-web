@@ -71,11 +71,10 @@ const StatusLine: React.FC<{
         {t(k("new"))}
       </V2Badge>
     );
+  if (status !== CustomerPhoneStatus.CHECKING) return null;
   return (
     <V2Text variant="caption" color="muted">
-      {status === CustomerPhoneStatus.CHECKING
-        ? t(k("checking"))
-        : t(k("hint"))}
+      {t(k("checking"))}
     </V2Text>
   );
 };

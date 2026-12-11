@@ -117,7 +117,7 @@ describe("GarageCaseEntryHeader", () => {
     expect(screen.getByText("+84 912 345 678")).toBeTruthy();
   });
 
-  it("nhập nhanh: biển số, tên, SĐT đứng đầu; thông tin khác thu gọn", () => {
+  it("nhập nhanh: biển số, SĐT, tên khách đứng đầu; thông tin khác thu gọn", () => {
     render(
       <GarageCaseEntryHeader
         record={record}
@@ -130,8 +130,8 @@ describe("GarageCaseEntryHeader", () => {
       .map((el) => el.textContent?.replace("*", ""));
     expect(labels.slice(0, 3)).toEqual([
       "Biển số xe",
-      "Khách hàng",
       "Số điện thoại",
+      "Khách hàng",
     ]);
     expect(screen.queryByLabelText("Chẩn đoán")).toBeNull();
     expect(

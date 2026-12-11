@@ -5,7 +5,11 @@ import {
 } from "@/v2/shared/utils/v2Phone";
 import type { GarageCaseDetail, GarageCaseHeaderPayload } from "../../cases";
 
-export type GarageCaseHeaderKey = keyof GarageCaseHeaderPayload;
+/** Ô đầu phiếu; `quote` (báo giá) có nháp riêng ở `garageCaseEntryQuote.helper.ts`. */
+export type GarageCaseHeaderKey = Exclude<
+  keyof GarageCaseHeaderPayload,
+  "quote"
+>;
 
 export enum GarageCaseHeaderFieldKind {
   TEXT = "text",
@@ -37,15 +41,17 @@ const { TEXT, LONG_TEXT, YEAR, DATE_TIME, PHONE, HIDDEN } =
   GarageCaseHeaderFieldKind;
 
 /**
- * Field đầu phiếu theo thứ tự hiển thị. Nhóm nhập nhanh trước (biển số, tên, SĐT, xe, yêu cầu),
+ * Field đầu phiếu theo thứ tự hiển thị. Nhóm nhập nhanh trước (biển số, SĐT rồi tên khách để gõ SĐT chọn khách
+ * đã có, xe, ngày báo giá, yêu cầu),
  * sau đó là thông tin khác (số khung, mã khách, người thanh toán, cố vấn, mốc ngày, chẩn đoán).
  */
 export const GARAGE_CASE_HEADER_FIELDS: readonly GarageCaseHeaderField[] = [
   field("licensePlate", TEXT, true, true),
-  field("customerName", TEXT, false, true),
   field("customerPhone", PHONE, true, true),
+  field("customerName", TEXT, true, true),
   field("vehicleBrandName", TEXT, false, true),
   field("vehicleModelName", TEXT, false, true),
+  field("issuedAt", DATE_TIME, false, true),
   field("requestDescription", LONG_TEXT, false, true),
   field("customerId", HIDDEN),
   field("chassisNumber"),
@@ -54,7 +60,6 @@ export const GARAGE_CASE_HEADER_FIELDS: readonly GarageCaseHeaderField[] = [
   field("voucherCustomerName"),
   field("payerName"),
   field("advisorName"),
-  field("issuedAt", DATE_TIME),
   field("receivedAt", DATE_TIME),
   field("startedAt", DATE_TIME),
   field("expectedCompletionAt", DATE_TIME),
@@ -167,13 +172,17 @@ export function applyGarageCasePhone(
   return next;
 }
 
-/** Chọn hoặc tra ra khách garage: gắn id, điền tên và (nếu không khóa) mã khách. */
+/**
+ * Chọn hoặc tra ra khách garage: gắn id, điền SĐT của khách, tên và (nếu không khóa) mã khách.
+ * Điền SĐT ở đây vì ô SĐT gọi đổi SĐT rồi gắn khách liền nhau trên cùng một bản nháp: lần sau ghi đè lần trước.
+ */
 export function applyGarageCaseCustomer(
   record: Pick<GarageCaseDetail, "origin">,
   draft: GarageCaseHeaderDraft,
-  customer: { id: string; code: string; name: string },
+  customer: { id: string; code: string; name: string; phone?: string | null },
 ): GarageCaseHeaderDraft {
   const next = { ...draft, customerId: customer.id };
+  if (customer.phone) next.customerPhone = toV2PhoneLocal(customer.phone);
   // Phiếu KGara giữ tên và mã khách của KGara (chỉ điền tên khi đang trống).
   if (record.origin !== "KGARA_SYNC" || !draft.customerName.trim())
     next.customerName = customer.name;
@@ -182,13 +191,18 @@ export function applyGarageCaseCustomer(
   return next;
 }
 
-/** SĐT bắt buộc với phiếu nhập ở ERP; phiếu KGara được bỏ trống. */
+/** SĐT và tên khách bắt buộc với phiếu nhập ở ERP; phiếu KGara được bỏ trống. */
+const NATIVE_ONLY_REQUIRED: ReadonlySet<GarageCaseHeaderKey> = new Set([
+  "customerPhone",
+  "customerName",
+]);
+
 export const isGarageCaseHeaderRequired = (
   record: Pick<GarageCaseDetail, "origin"> | undefined,
   field: GarageCaseHeaderField,
 ) =>
   Boolean(field.required) &&
-  !(field.kind === PHONE && record?.origin === "KGARA_SYNC");
+  !(NATIVE_ONLY_REQUIRED.has(field.key) && record?.origin === "KGARA_SYNC");
 
 /**
  * Khóa field sai: bắt buộc mà trống, SĐT chưa đủ 9 số, hoặc năm sản xuất ngoài 1900–2100.

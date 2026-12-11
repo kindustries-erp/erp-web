@@ -12,7 +12,12 @@ import { V2Toaster } from "@/v2/shared/components";
 import { V2PageFallback } from "@/v2/shared/components/atoms/v2-loading";
 import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
 import { TopProgressBar } from "@/shared/components/TopProgressBar";
-import { V2AppContextMenu } from "@/v2/shared/components";
+import { V2AppContextMenu, V2DrawerFloatingDock } from "@/v2/shared/components";
+import { V2DrawerHostTabProvider } from "@/v2/shared/context/V2DrawerHostTabContext";
+import { V2MiniViewRegistryProvider } from "@/v2/shared/context/V2MiniViewRegistryContext";
+import { V2MiniViewHost } from "@/v2/app/mini-views/V2MiniViewHost";
+import { V2GlobalDocumentHost } from "@/v2/app/mini-views/V2GlobalDocumentHost";
+import { fullMiniViewRegistry } from "@/core/components/mini-views/v1MiniViewRegistry";
 import { DocumentDependencyModal } from "@/core/components/DocumentDependencyModal";
 import { ReloadPrompt } from "@/ReloadPrompt";
 import {
@@ -95,23 +100,27 @@ const GarageCasesV2Page = lazy(() =>
     import("@/v2/modules/cases-garage"),
     import("@/v2/modules/garage-workflow"),
     import("@/v2/app/composition/GarageQuoteCompanyLetterhead"),
+    import("@/v2/app/composition/GarageCasePrintCompanyHeader"),
     import("@/v2/app/composition/GarageCaseInvoicePicker"),
     import("@/v2/app/composition/GarageCaseSourceDocumentViewer"),
-  ]).then(([cases, workflow, company, invoicePicker, sourceViewer]) => ({
-    default: function GarageCasesWithBranch() {
-      // Tab Tiến độ xưởng lọc theo chi nhánh đang chọn ở shell; trang V2 không import store của shell.
-      const branchId = useAppStore((s) => s.currentBranchId);
-      return (
-        <cases.GarageCasesPage
-          WorkflowGuide={workflow.GarageWorkflowDrawer}
-          QuoteLetterhead={company.GarageQuoteCompanyLetterhead}
-          InvoicePicker={invoicePicker.GarageCaseInvoicePicker}
-          SourceDocumentViewer={sourceViewer.GarageCaseSourceDocumentViewer}
-          branchId={branchId || undefined}
-        />
-      );
-    },
-  })),
+  ]).then(
+    ([cases, workflow, company, printHeader, invoicePicker, sourceViewer]) => ({
+      default: function GarageCasesWithBranch() {
+        // Tab Tiến độ xưởng lọc theo chi nhánh đang chọn ở shell; trang V2 không import store của shell.
+        const branchId = useAppStore((s) => s.currentBranchId);
+        return (
+          <cases.GarageCasesPage
+            WorkflowGuide={workflow.GarageWorkflowDrawer}
+            QuoteLetterhead={company.GarageQuoteCompanyLetterhead}
+            PrintHeader={printHeader.GarageCasePrintCompanyHeader}
+            InvoicePicker={invoicePicker.GarageCaseInvoicePicker}
+            SourceDocumentViewer={sourceViewer.GarageCaseSourceDocumentViewer}
+            branchId={branchId || undefined}
+          />
+        );
+      },
+    }),
+  ),
 );
 
 const VehicleCheckSettingsV2Page = lazy(() =>
@@ -144,7 +153,14 @@ const GarageCashflowV2Page = lazy(() =>
   })),
 );
 
-/** Tài khoản kiểm thử được xem thêm trang garage V2 để chạy E2E (chỉ khi chạy dev). */
+/** Sao kê ngân hàng và sổ quỹ V2 (admin, chạy song song `/cashflow`). */
+const CashflowManagementV2Page = lazy(() =>
+  import("@/v2/modules/cashflow-vouchers-management").then((m) => ({
+    default: m.CashflowManagementListPage,
+  })),
+);
+
+/** Tài khoản kiểm thử được xem thêm các trang V2 chỉ admin để chạy E2E (chỉ khi chạy dev). */
 const GARAGE_V2_TEST_EMAILS = ["ai-test-admin@example.com"];
 
 const adminOnly = (page: React.ReactNode, devTestEmails?: string[]) => (
@@ -162,6 +178,7 @@ const V2_REDIRECT_MAP: Record<string, string> = {
   "/v2/garage-stock-vouchers": "/garage-stock-vouchers",
   "/v2/garage-goods-receipts": "/garage-stock-vouchers",
   "/v2/garage-stock-balances": "/garage-stock-balances",
+  "/v2/garage-items": "/garage-items",
   "/v2/garage-procurement": "/garage-procurement",
   "/v2/loans": "/loans-tool",
   "/v2/spreadsheet-personal": "/spreadsheet-personal",
@@ -370,6 +387,11 @@ const GarageStockBalancesPage = lazy(() =>
     default: m.GarageStockBalancesPage,
   })),
 );
+const GarageItemsPage = lazy(() =>
+  import("@/v2/modules/items-garage").then((m) => ({
+    default: m.GarageItemsPage,
+  })),
+);
 const GarageProcurementRequestsPage = lazy(() =>
   import("@/v2/modules/garage-procurement-requests/GarageProcurementRequestsPage").then(
     (m) => ({
@@ -465,6 +487,7 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "garage-cases": GarageCasesPage,
   "garage-stock-vouchers": GarageStockVouchersPage,
   "garage-stock-balances": GarageStockBalancesPage,
+  "garage-items": GarageItemsPage,
   "garage-procurement": GarageProcurementRequestsPage,
   "garage-opex": GarageOpex,
   "garage-cashflow": GarageCashflowPage,
@@ -489,6 +512,8 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "invoices-v2": () => adminOnly(<InvoicesV2Page />),
   "audit-logs-v2": () => adminOnly(<AuditLogsV2Page />),
   "admin-dashboard-v2": () => adminOnly(<AdminDashboardV2Page />),
+  "cashflow-management-v2": () =>
+    adminOnly(<CashflowManagementV2Page />, GARAGE_V2_TEST_EMAILS),
   "garage-cases-v2": () =>
     adminOnly(<GarageCasesV2Page />, GARAGE_V2_TEST_EMAILS),
   "garage-opex-v2": () =>
@@ -875,46 +900,63 @@ export default function App() {
       }}
     >
       <TooltipProvider>
-        <V2ShellLayout>
-          <div
-            ref={contentRef}
-            onScroll={keepContentXLocked}
-            className="app-content !pt-0 flex-1 h-full overflow-x-hidden overflow-y-auto"
-          >
-            <>
-              {(() => {
-                const activeTab = openTabs.find(
-                  (tab) => tab.instanceId === currentInstanceId,
-                );
-                if (!activeTab) {
-                  return (
-                    <ShellFallbackView
-                      profileLoaded={!!employee}
-                      loader={PAGE_FALLBACK}
-                    />
+        <V2MiniViewRegistryProvider registry={fullMiniViewRegistry}>
+          <V2ShellLayout>
+            <div
+              ref={contentRef}
+              onScroll={keepContentXLocked}
+              className="app-content !pt-0 flex-1 h-full overflow-x-hidden overflow-y-auto"
+            >
+              <>
+                {(() => {
+                  const activeTab = openTabs.find(
+                    (tab) => tab.instanceId === currentInstanceId,
                   );
-                }
-                const Component = PAGE_COMPONENTS[activeTab.pageKey];
-                if (!Component) return <NotFound />;
-                return (
-                  <div key={activeTab.instanceId} className="block h-full">
-                    <Suspense fallback={PAGE_FALLBACK}>
-                      <Component instanceIndex={activeTab.instanceIndex} />
-                    </Suspense>
-                  </div>
-                );
-              })()}
-              <SerialGenerationProgress />
-            </>
-          </div>
-        </V2ShellLayout>
-        <SlidePanel />
-        <TopProgressBar />
-        <V2Toaster />
-        <ReloadPrompt />
-        <V2AppContextMenu />
-        <DocumentDependencyModal />
-        <GlobalErpDocumentOpener />
+                  if (!activeTab) {
+                    return (
+                      <ShellFallbackView
+                        profileLoaded={!!employee}
+                        loader={PAGE_FALLBACK}
+                      />
+                    );
+                  }
+                  const Component = PAGE_COMPONENTS[activeTab.pageKey];
+                  if (!Component) {
+                    return <NotFound key={activeTab.instanceId} />;
+                  }
+                  return (
+                    <div key={activeTab.instanceId} className="block h-full">
+                      <V2DrawerHostTabProvider
+                        instanceId={activeTab.instanceId}
+                        pageKey={activeTab.pageKey}
+                        isActive
+                      >
+                        <Suspense fallback={PAGE_FALLBACK}>
+                          <Component
+                            instanceIndex={
+                              activeTab.instanceId ? activeTab.instanceIndex : 0
+                            }
+                          />
+                        </Suspense>
+                      </V2DrawerHostTabProvider>
+                    </div>
+                  );
+                })()}
+                <SerialGenerationProgress />
+              </>
+            </div>
+          </V2ShellLayout>
+          <SlidePanel />
+          <TopProgressBar />
+          <V2Toaster />
+          <ReloadPrompt />
+          <V2AppContextMenu />
+          <DocumentDependencyModal />
+          <GlobalErpDocumentOpener />
+          <V2GlobalDocumentHost />
+          <V2MiniViewHost />
+          <V2DrawerFloatingDock />
+        </V2MiniViewRegistryProvider>
       </TooltipProvider>
     </V2NavigationActionProvider>
   );

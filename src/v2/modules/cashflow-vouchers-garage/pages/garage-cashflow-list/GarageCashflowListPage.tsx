@@ -61,13 +61,14 @@ const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
     refreshOwnStats();
     refreshExtensionStats?.();
   }, [refreshOwnStats, refreshExtensionStats]);
-  const tabs = React.useMemo(
-    () => [
-      ...buildGarageCashflowTabs(state, chipStats, extension.overview),
-      ...extension.tabs,
-    ],
-    [state, chipStats, extension.overview, extension.tabs],
-  );
+  const tabs = React.useMemo(() => {
+    const [overviewTab, ...restOwnTabs] = buildGarageCashflowTabs(
+      state,
+      chipStats,
+      extension.overview,
+    );
+    return [overviewTab, ...extension.tabs, ...restOwnTabs];
+  }, [state, chipStats, extension.overview, extension.tabs]);
   // Tab không tồn tại (ví dụ thiếu quyền công nợ) thì khung mở tab mặc định.
   const activeKey = tabs.some((tab) => tab.key === urlTab)
     ? urlTab
@@ -101,12 +102,24 @@ const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
       }
       overlays={
         <>
-          <GarageCashflowDrawer
-            state={state.drawer}
-            onClose={state.closeDrawer}
-            onModeChange={state.setDrawer}
-            canUpdate={state.canUpdate}
-          />
+          {state.renderDrawers((slotDrawer, slot) => (
+            <GarageCashflowDrawer
+              state={slotDrawer}
+              onClose={() => {
+                slot.close();
+                if (state.drawer?.recordId === slotDrawer.recordId) {
+                  state.closeDrawer();
+                }
+              }}
+              onModeChange={(next) => {
+                slot.update(next);
+                if (state.drawer?.recordId === slotDrawer.recordId) {
+                  state.setDrawer(next);
+                }
+              }}
+              canUpdate={state.canUpdate}
+            />
+          ))}
           {state.exportOpen && cashflowTab && (
             <GarageCashflowExportDrawer
               onClose={() => state.setExportOpen(false)}

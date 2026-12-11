@@ -1,3 +1,4 @@
+import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
 import { V2StandardDrawer } from "@/v2/shared/components";
 import { V2DrawerHistoryTab } from "@/v2/shared/components/molecules/v2-drawer-history-tab";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -51,6 +52,7 @@ export function UserDrawer(props: UserDrawerProps) {
     securityLoading: state.security.loading,
     canSubmitSecurity: state.security.canSubmit,
     onClose: handleClose,
+    onCancelEdit: state.cancelEdit,
     onCancelSecurity: () => {
       state.security.reset();
       state.setMode("view");
@@ -82,6 +84,11 @@ export function UserDrawer(props: UserDrawerProps) {
         onToggleEdit={
           state.viewing && props.canUpdate
             ? () => state.setMode("edit")
+            : undefined
+        }
+        onCancelEdit={
+          !state.creating && !state.viewing && !isSecurityTab
+            ? state.cancelEdit
             : undefined
         }
         title={title}
@@ -144,6 +151,20 @@ export function UserDrawer(props: UserDrawerProps) {
         onConfirm={() => void impersonate.confirm()}
         onOpenChange={impersonate.setConfirmOpen}
         t={t}
+      />
+      <V2ConfirmModal
+        open={state.discardOpen}
+        onOpenChange={state.setDiscardOpen}
+        title={t("v2.drawer.cancelEditConfirmTitle", "Xác nhận hủy chỉnh sửa")}
+        message={t(
+          "v2.drawer.cancelEditConfirmDesc",
+          "Các thay đổi chưa lưu sẽ bị hủy khi quay lại chế độ xem. Bạn có muốn tiếp tục?",
+        )}
+        confirmLabel={t("v2.drawer.discardChanges", "Quay lại chế độ xem")}
+        cancelLabel={t("v2.drawer.continueEdit", "Tiếp tục chỉnh sửa")}
+        variant="danger"
+        onConfirm={state.confirmDiscard}
+        onCancel={() => state.setDiscardOpen(false)}
       />
     </>
   );

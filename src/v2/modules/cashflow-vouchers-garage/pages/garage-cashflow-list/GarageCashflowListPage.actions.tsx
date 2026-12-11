@@ -1,4 +1,12 @@
-import { Ban, CheckCircle2, Eye, Pencil, Printer, Wallet } from "lucide-react";
+import {
+  Ban,
+  CheckCircle2,
+  Eye,
+  Pencil,
+  PictureInPicture2,
+  Printer,
+  Wallet,
+} from "lucide-react";
 import {
   cashflowVoucherCommands,
   type CashflowVoucherRecord,
@@ -12,6 +20,7 @@ export interface GarageCashflowRowActionParams {
   canUpdate: boolean;
   canCancel: boolean;
   onView: (row: CashflowVoucherRecord) => void;
+  onOpenMiniView?: (row: CashflowVoucherRecord) => void;
   onEdit: (row: CashflowVoucherRecord) => void;
   onApprove: (row: CashflowVoucherRecord) => void;
   onMarkPaid: (row: CashflowVoucherRecord) => void;
@@ -78,6 +87,15 @@ export function buildGarageCashflowRowActions(
             icon: <Eye className={icon} />,
             onClick: () => p.onView(row),
           },
+          ...(p.onOpenMiniView
+            ? [
+                {
+                  label: p.t("v2.miniView.openFromRow", "Mở Mini View"),
+                  icon: <PictureInPicture2 className={icon} />,
+                  onClick: () => p.onOpenMiniView!(row),
+                },
+              ]
+            : []),
           {
             label: k("print"),
             icon: <Printer className={icon} />,

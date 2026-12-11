@@ -51,6 +51,9 @@ export function GoodsReceiptDrawer({
             ? () => state.setMode("edit")
             : undefined
         }
+        onCancelEdit={
+          !state.creating && !state.viewing ? state.cancelEdit : undefined
+        }
         title={state.form.receiptNo || modeLabel}
         subtitle={state.form.receiptNo ? modeLabel : undefined}
         titleExtra={<GoodsReceiptStatusBadge status={state.form.status} />}

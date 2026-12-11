@@ -13,6 +13,7 @@ import { useHeaderFilterDraft } from "./V2ColumnHeaderFilter.hook";
 import { V2OperatorFilterField } from "./V2ColumnHeaderFilter.operator";
 import { getOperatorGroup } from "./V2ColumnHeaderFilter.operators";
 import { V2FilterOptionsList } from "./V2ColumnHeaderFilter.options";
+import { V2QuickPresetDropdown } from "./V2ColumnHeaderFilter.quick";
 import { V2ColumnHeaderSortBar } from "./V2ColumnHeaderFilter.sort";
 import type { V2ColumnHeaderFilterPanelProps } from "./V2ColumnHeaderFilter.type";
 
@@ -30,6 +31,7 @@ export const V2ColumnHeaderFilterPanel: React.FC<
       valueType={props.valueType}
       sort={sort}
       onSortChange={onSortChange}
+      onHideColumn={props.onHideColumn}
       onClose={onClose}
     />
   );
@@ -52,15 +54,30 @@ export const V2ColumnHeaderFilterPanel: React.FC<
     <div
       className="flex flex-col"
       onKeyDown={(event) => {
-        if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
+        if (
+          !props.autoCommit &&
+          event.key === "Enter" &&
+          event.target instanceof HTMLInputElement
+        ) {
           event.preventDefault();
           draft.apply();
         }
       }}
     >
       {sortSection}
+      {props.quickPresets && props.quickPresets.length > 0 && (
+        <V2QuickPresetDropdown
+          presets={props.quickPresets}
+          operator={props.operator}
+          onSelect={(filter) => {
+            props.onOperatorChange(filter);
+            onClose();
+          }}
+        />
+      )}
       <div className="border-b border-border-light p-2.5">
         <V2Input
+          ref={props.searchInputRef}
           sizeVariant="sm"
           leftIcon={<V2Icon icon={Search} size={16} />}
           placeholder={t("v2.table.search", "Tìm kiếm...")}
@@ -101,21 +118,23 @@ export const V2ColumnHeaderFilterPanel: React.FC<
             {t("v2.table.clearFilter", "Xóa bộ lọc")}
           </V2Text>
         </V2Button>
-        <V2Button
-          variant="primary"
-          size="sm"
-          className="h-7 px-3 text-xs font-medium"
-          onClick={draft.apply}
-        >
-          <V2Text
-            as="span"
-            variant="body-sm"
-            color="inherit"
-            className="text-primary-fg font-medium"
+        {!props.autoCommit && (
+          <V2Button
+            variant="primary"
+            size="sm"
+            className="h-7 px-3 text-xs font-medium"
+            onClick={draft.apply}
           >
-            {t("v2.table.apply", "Áp dụng")}
-          </V2Text>
-        </V2Button>
+            <V2Text
+              as="span"
+              variant="body-sm"
+              color="inherit"
+              className="text-primary-fg font-medium"
+            >
+              {t("v2.table.apply", "Áp dụng")}
+            </V2Text>
+          </V2Button>
+        )}
       </div>
     </div>
   );

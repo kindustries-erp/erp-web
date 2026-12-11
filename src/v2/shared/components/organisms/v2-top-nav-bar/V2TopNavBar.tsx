@@ -67,7 +67,8 @@ export const V2TopNavBar: React.FC<V2TopNavBarProps> = ({
       ref={containerRef}
       data-testid="v2-top-nav-bar"
       className={cn(
-        "v2-top-nav-bar relative z-40 flex h-11 min-h-[44px] w-full shrink-0 items-center justify-between gap-3 px-4 sm:px-6 text-foreground select-none transition-colors",
+        "v2-top-nav-bar relative flex h-11 min-h-[44px] w-full shrink-0 items-center justify-between gap-3 px-4 sm:px-6 text-foreground select-none transition-colors",
+        isMenuOpen ? "z-[640]" : "z-[440]",
         isSeamless
           ? cn(
               "rounded-none border-x-0 border-t-0 shadow-none",

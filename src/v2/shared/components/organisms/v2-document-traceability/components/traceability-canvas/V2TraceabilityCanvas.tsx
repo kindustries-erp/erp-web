@@ -7,9 +7,10 @@ import {
   ReactFlow,
   ReactFlowProvider,
 } from "@xyflow/react";
-import type {
-  TraceabilityGraphData,
-  TraceabilityLayoutDirection,
+import {
+  TraceabilityCanvasVariant,
+  type TraceabilityGraphData,
+  type TraceabilityLayoutDirection,
 } from "../../types/traceability.type";
 import type { TraceabilityCanvasActions } from "../../types/traceability.flow.type";
 import { V2TraceNode } from "../trace-node";
@@ -39,6 +40,7 @@ export interface V2TraceabilityCanvasProps extends TraceabilityCanvasActions {
   direction: TraceabilityLayoutDirection;
   allowEdit?: boolean;
   isFullscreen?: boolean;
+  variant?: TraceabilityCanvasVariant;
   onToggleDirection?: () => void;
 }
 
@@ -56,17 +58,20 @@ function CanvasInner({
   direction,
   allowEdit = false,
   isFullscreen = false,
+  variant = TraceabilityCanvasVariant.DEFAULT,
   onToggleDirection,
   onAddLink,
   onUnlinkNode,
   onOpenDocument,
   onEditManualSettlement,
 }: V2TraceabilityCanvasProps) {
+  const isMinimalist = variant === TraceabilityCanvasVariant.MINIMALIST;
   const canvas = useTraceabilityCanvas({
     graph,
     direction,
     allowEdit,
     isFullscreen,
+    minimalist: isMinimalist,
     actions: {
       onAddLink,
       onUnlinkNode,
@@ -88,7 +93,7 @@ function CanvasInner({
         nodeTypes={NODE_TYPES}
         edgeTypes={EDGE_TYPES}
         connectionMode={ConnectionMode.Loose}
-        edgesReconnectable
+        edgesReconnectable={!isMinimalist}
         reconnectRadius={30}
         edgesFocusable
         elevateEdgesOnSelect
@@ -99,7 +104,7 @@ function CanvasInner({
         nodesDraggable={false}
         nodesConnectable={false}
         elementsSelectable
-        onlyRenderVisibleElements
+        onlyRenderVisibleElements={!isMinimalist}
         proOptions={{ hideAttribution: true }}
       >
         <Background
@@ -112,10 +117,11 @@ function CanvasInner({
           direction={direction}
           minZoom={CANVAS_MIN_ZOOM}
           maxZoom={CANVAS_MAX_ZOOM}
+          compact={isMinimalist}
           onToggleDirection={onToggleDirection}
         />
       </ReactFlow>
-      <V2TraceCanvasLegend />
+      {!isMinimalist && <V2TraceCanvasLegend />}
     </div>
   );
 }

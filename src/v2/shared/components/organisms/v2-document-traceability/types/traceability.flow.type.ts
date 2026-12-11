@@ -46,6 +46,7 @@ export interface TraceNodeData extends Record<string, unknown> {
   branchGroupId?: string;
   branchLinksCount?: number;
   isBranchCollapsed?: boolean;
+  minimalist?: boolean;
   onToggleExpand?: (nodeId: string) => void;
   onExpandGroup?: (groupId: string) => void;
 }
@@ -78,6 +79,7 @@ export interface TraceEdgeFlowData extends Record<string, unknown> {
   edgeTypeKey?: string;
   laneOffset?: number;
   avoidLabelRects?: NodeRect[];
+  minimalist?: boolean;
 }
 
 export type TraceDocFlowNode = Node<TraceNodeData, "traceabilityNode">;

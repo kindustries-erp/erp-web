@@ -162,6 +162,15 @@ export const NAV_DEFS: RawNavDef[] = [
   },
   // v2-module:inventory-movements-garage:nav
   {
+    id: "garage-items",
+    sectionId: "garage",
+    labelKey: "v2.nav.items.garageItems",
+    fallback: "Danh mục hàng Garage",
+    icon: Boxes,
+    href: "/garage-items",
+  },
+  // v2-module:items-garage:nav
+  {
     id: "permission",
     sectionId: "settings",
     labelKey: "v2.nav.items.permission",

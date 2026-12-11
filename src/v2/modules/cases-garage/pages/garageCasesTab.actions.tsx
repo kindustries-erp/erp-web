@@ -1,4 +1,10 @@
-import { FileSpreadsheet, Network, Plus, RefreshCw } from "lucide-react";
+import {
+  Columns3,
+  FileSpreadsheet,
+  Network,
+  Plus,
+  RefreshCw,
+} from "lucide-react";
 import type { V2DropdownGroup } from "@/v2/shared/components";
 import type { V2TableToolbarConfig } from "@/v2/shared/components/organisms/v2-standard-table";
 
@@ -87,4 +93,47 @@ export function buildGarageCasesToolbarCreate({
     onClick: onCreate,
     actions,
   };
+}
+
+export const MIN_COMPARE_CASES = 2;
+export const MAX_COMPARE_CASES = 3;
+
+export interface BuildGarageCasesBulkActionsInput {
+  t: Translate;
+  selectedCount: number;
+  onCompare: () => void;
+}
+
+/** Menu thao tác hàng loạt khi chọn nhiều phiếu ở tab Phiếu dịch vụ. */
+export function buildGarageCasesBulkActions({
+  t,
+  selectedCount,
+  onCompare,
+}: BuildGarageCasesBulkActionsInput): V2DropdownGroup[] {
+  const tooFew = selectedCount < MIN_COMPARE_CASES;
+  const tooMany = selectedCount > MAX_COMPARE_CASES;
+  const disabledReason = tooFew
+    ? t("v2.garageCases.compare.needMin", "Chọn từ 2 đến 3 phiếu để so sánh")
+    : tooMany
+      ? t(
+          "v2.garageCases.compare.exceedMax",
+          "Chỉ so sánh được tối đa 3 phiếu cùng lúc",
+        )
+      : undefined;
+
+  return [
+    {
+      groupLabel: t("v2.garageCases.compare.groupLabel", "So sánh"),
+      items: [
+        {
+          key: "compare-cases",
+          label: t("v2.garageCases.compare.action", "So sánh phiếu"),
+          icon: <Columns3 className={ICON} />,
+          disabled: tooFew || tooMany,
+          disabledReason,
+          onClick: onCompare,
+        },
+      ],
+    },
+  ];
 }

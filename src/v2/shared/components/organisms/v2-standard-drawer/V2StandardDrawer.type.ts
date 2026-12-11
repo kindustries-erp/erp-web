@@ -10,6 +10,7 @@ import type {
   V2DropdownGroup,
   V2DropdownEntry,
 } from "@/v2/shared/components/molecules/v2-dropdown";
+import type { MiniViewDrawerConfig } from "@/v2/shared/stores/useV2MiniViewStore";
 
 export type {
   V2TabItemData,
@@ -68,6 +69,8 @@ export interface V2StandardDrawerProps {
   mode?: V2DrawerMode | `${V2DrawerMode}`;
   onClose: () => void;
   onToggleEdit?: () => void;
+  /** Quay lại chế độ xem khi đang chỉnh sửa bản ghi có sẵn (không truyền khi đang tạo mới). */
+  onCancelEdit?: () => void;
 
   title: string | React.ReactNode;
   titleExtra?: React.ReactNode;
@@ -85,6 +88,19 @@ export interface V2StandardDrawerProps {
   enableFullscreen?: boolean;
   isFullscreen?: boolean;
   onFullscreenChange?: (isFullscreen: boolean) => void;
+
+  // Pin, Minimize & Resize controls
+  enableMinimize?: boolean;
+  isMinimized?: boolean;
+  onMinimizeChange?: (minimized: boolean) => void;
+  enablePin?: boolean;
+  isPinned?: boolean;
+  onPinChange?: (pinned: boolean) => void;
+  enableResize?: boolean;
+  widthPx?: number | null;
+  onWidthChange?: (widthPx: number | null) => void;
+  enableMiniView?: boolean;
+  miniView?: MiniViewDrawerConfig;
 
   // Right panel controls
   collapsibleRightPanel?: boolean;
@@ -140,6 +156,8 @@ export interface V2StandardDrawerProps {
   loading?: boolean;
   error?: string | null;
   confirmOnClose?: boolean;
+  /** Bật modal xác nhận của V2StandardDrawer trước khi gọi onCancelEdit (mặc định false). */
+  confirmOnCancelEdit?: boolean;
 
   // Multi-drawer stacking & depth
   id?: string;

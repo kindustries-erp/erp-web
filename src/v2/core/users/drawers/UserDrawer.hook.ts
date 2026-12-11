@@ -39,6 +39,7 @@ export function useUserDrawer(props: UserDrawerProps) {
   const [form, setForm] = React.useState<UserFormValue>(emptyUserForm);
   const [initial, setInitial] = React.useState<UserFormValue>(emptyUserForm);
   const [errorKey, setErrorKey] = React.useState<string>("");
+  const [discardOpen, setDiscardOpen] = React.useState(false);
   const [activeTab, setActiveTab] = React.useState<string>(
     props.initialTab ?? "info",
   );
@@ -134,6 +135,24 @@ export function useUserDrawer(props: UserDrawerProps) {
   );
   const linked = detail.data?.employee;
 
+  const dirty = isUserFormDirty(form, initial);
+
+  const confirmDiscard = React.useCallback(() => {
+    setDiscardOpen(false);
+    setForm(initial);
+    setErrorKey("");
+    setMode("view");
+  }, [initial]);
+
+  const cancelEdit = React.useCallback(() => {
+    if (creating) {
+      props.onClose();
+      return;
+    }
+    if (dirty) setDiscardOpen(true);
+    else confirmDiscard();
+  }, [creating, dirty, props, confirmDiscard]);
+
   return {
     mode,
     setMode,
@@ -158,7 +177,11 @@ export function useUserDrawer(props: UserDrawerProps) {
     employeeFallbackLabel: linked
       ? `${linked.employeeCode} · ${linked.fullName}`
       : undefined,
-    dirty: isUserFormDirty(form, initial),
+    dirty,
+    discardOpen,
+    setDiscardOpen,
+    cancelEdit,
+    confirmDiscard,
     loading: detail.isFetching,
     saving: save.isPending,
     submit,

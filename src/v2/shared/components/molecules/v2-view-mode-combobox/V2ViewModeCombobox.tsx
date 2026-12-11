@@ -2,7 +2,9 @@ import * as React from "react";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
+import { V2Tooltip } from "@/v2/shared/components/atoms/v2-tooltip";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { V2PopoverSide } from "@/v2/shared/types";
 import { Popover, PopoverContent, PopoverTrigger } from "@/v2/shared/ui";
 import { V2FilterGroupList } from "./V2ViewModeCombobox.filter";
 import { V2ViewModeCreateButton } from "./V2ViewModeCombobox.create";
@@ -43,30 +45,31 @@ export const V2ViewModeCombobox: React.FC<V2ViewModeComboboxProps> = ({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <V2Button
-          type="button"
-          variant="outline"
-          size="sm"
-          aria-label={
-            hasViews
-              ? (viewModesTitle ?? t("v2.table.viewMode", "Chế độ xem"))
-              : (filterGroup?.title ??
-                t("v2.table.filterGroupTitle", "Bộ lọc dữ liệu"))
-          }
-          title={label}
-          className={cn(
-            "bg-surface hover:bg-surface-hover dark:hover:bg-white/[0.05] border-border/80 dark:border-white/[0.06] text-foreground rounded-lg shadow-2xs font-medium",
-            className,
-          )}
-          leftIcon={<SlidersHorizontal className="h-3.5 w-3.5" />}
-          rightIcon={<ChevronDown className="h-3 w-3 opacity-60" />}
-        >
-          <V2Text as="span" truncate className="max-w-56">
-            {label}
-          </V2Text>
-        </V2Button>
-      </PopoverTrigger>
+      <V2Tooltip content={label} side={V2PopoverSide.BOTTOM}>
+        <PopoverTrigger asChild>
+          <V2Button
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-label={
+              hasViews
+                ? (viewModesTitle ?? t("v2.table.viewMode", "Chế độ xem"))
+                : (filterGroup?.title ??
+                  t("v2.table.filterGroupTitle", "Bộ lọc"))
+            }
+            className={cn(
+              "bg-surface hover:bg-surface-hover dark:hover:bg-white/[0.05] border-border/80 dark:border-white/[0.06] text-foreground rounded-lg shadow-2xs font-medium",
+              className,
+            )}
+            leftIcon={<SlidersHorizontal className="h-3.5 w-3.5" />}
+            rightIcon={<ChevronDown className="h-3 w-3 opacity-60" />}
+          >
+            <V2Text as="span" truncate className="max-w-56">
+              {label}
+            </V2Text>
+          </V2Button>
+        </PopoverTrigger>
+      </V2Tooltip>
       <PopoverContent align="end" className="w-60 p-1.5">
         {filterGroup && (
           <>

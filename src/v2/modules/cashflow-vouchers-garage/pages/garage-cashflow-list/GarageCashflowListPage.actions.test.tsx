@@ -53,4 +53,18 @@ describe("buildGarageCashflowRowActions", () => {
     groups[1].items.find((i) => i.label === "cancel")?.onClick?.();
     expect(handlers.onCancel).toHaveBeenCalledWith(row("PAID"));
   });
+
+  it("thêm Mở Mini View vào nhóm Tra cứu khi có onOpenMiniView", () => {
+    const onOpenMiniView = vi.fn();
+    const groups = buildGarageCashflowRowActions({
+      t,
+      canUpdate: true,
+      canCancel: true,
+      ...handlers,
+      onOpenMiniView,
+    })(row("PAID"));
+    expect(groups[0].items[1]?.label).toBe("openFromRow");
+    groups[0].items[1]?.onClick?.();
+    expect(onOpenMiniView).toHaveBeenCalledWith(row("PAID"));
+  });
 });

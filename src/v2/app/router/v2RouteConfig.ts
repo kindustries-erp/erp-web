@@ -288,6 +288,16 @@ export const V2_ROUTES: V2RouteDef[] = [
       action: V2ErpAction.READ,
     },
   },
+  {
+    id: "garage-items",
+    path: "/garage-items",
+    title: "Danh mục hàng Garage",
+    permission: {
+      collection: V2ErpResource.GARAGE_ITEMS,
+      action: V2ErpAction.READ,
+    },
+  },
+  // v2-module:items-garage:routes
   // plop:v2-routes
 ];
 

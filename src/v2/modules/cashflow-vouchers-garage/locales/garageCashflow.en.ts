@@ -25,6 +25,10 @@ export const garageCashflowEn: typeof garageCashflowVi = {
   overview: {
     cashflowTitle: "Cash flow",
   },
+  views: {
+    overview: "Overview",
+    all: "All columns",
+  },
   search: {
     placeholder: "Search voucher no., plate, partner, content…",
   },

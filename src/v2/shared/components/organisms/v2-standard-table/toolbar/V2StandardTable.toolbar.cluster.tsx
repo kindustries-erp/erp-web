@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Maximize2, Minimize2, RefreshCw } from "lucide-react";
+import { Maximize2, Minimize2, RefreshCw, Settings2 } from "lucide-react";
 import { V2ToolbarIconButton } from "@/v2/shared/components/atoms/v2-toolbar-icon-button";
 import { V2TableFilterButton } from "@/v2/shared/components/atoms/v2-table-filter-button";
 import { V2ColumnToggle } from "@/v2/shared/components/molecules/v2-column-toggle";
@@ -11,6 +11,7 @@ import { V2SplitButton } from "@/v2/shared/components/molecules/v2-split-button"
 import { V2TableSelectionChip } from "@/v2/shared/components/molecules/v2-table-selection-chip";
 import { V2TableFilterChip } from "@/v2/shared/components/molecules/v2-table-filter-chip";
 import { V2ViewModeCombobox } from "@/v2/shared/components/molecules/v2-view-mode-combobox";
+import { useV2SearchShortcut } from "@/v2/shared/hooks/useV2SearchShortcut";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2ViewPresetsApi } from "../hooks/V2StandardTable.views.hook";
 import type { V2TableToolbarConfig } from "../V2StandardTable.type";
@@ -30,6 +31,8 @@ export interface V2TableToolbarClusterProps {
   onToggleFullscreen?: () => void;
   /** Có thì hiện ô tìm kiếm toàn cục ở đầu cụm */
   search?: { value: string; onChange: (text: string) => void };
+  /** Mở drawer cài đặt bảng (ẩn/hiện & sắp xếp cột) từ dropdown action menu */
+  onOpenTableSettings?: () => void;
 }
 
 const menuOf = (groups?: V2DropdownGroup[], align: "start" | "end" = "end") =>
@@ -51,18 +54,45 @@ export const V2TableToolbarCluster: React.FC<V2TableToolbarClusterProps> = ({
   isFullscreen,
   onToggleFullscreen,
   search,
+  onOpenTableSettings,
 }) => {
   const { t } = useV2Translation();
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
+  const { shortcutKeys } = useV2SearchShortcut({
+    enabled: Boolean(search),
+    inputRef: searchInputRef,
+  });
   const { filterGroup, viewModes, create } = config;
   const fsLabel = isFullscreen
     ? t("v2.table.exitFullscreen", "Thoát toàn màn hình")
     : t("v2.table.fullscreen", "Toàn màn hình");
   const refreshLabel = t("v2.table.refresh", "Làm mới");
+  const useSettingsDrawer = Boolean(
+    config.tableSettings && onOpenTableSettings && columnToggle,
+  );
+  const createActions = React.useMemo(() => {
+    if (!create) return undefined;
+    if (!useSettingsDrawer || !onOpenTableSettings) return create.actions;
+    const settingsGroup: V2DropdownGroup = {
+      groupLabel: t("v2.table.tableSettingsGroup", "Cài đặt"),
+      items: [
+        {
+          key: "table-settings",
+          label: t("v2.table.tableSettings", "Cài đặt bảng"),
+          icon: <Settings2 className="h-4 w-4" />,
+          onClick: onOpenTableSettings,
+        },
+      ],
+    };
+    return [...(create.actions ?? []), settingsGroup];
+  }, [create, useSettingsDrawer, onOpenTableSettings, t]);
 
   return (
     <div className="flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0 sm:flex-initial flex-nowrap sm:flex-wrap">
       {search && (
         <V2SearchInput
+          inputRef={searchInputRef}
+          shortcutKeys={shortcutKeys}
           value={search.value}
           onChange={search.onChange}
           placeholder={config.search?.placeholder}
@@ -90,7 +120,6 @@ export const V2TableToolbarCluster: React.FC<V2TableToolbarClusterProps> = ({
               filterGroup={filterGroup}
             />
           )}
-      {columnToggle && <V2ColumnToggle {...columnToggle} />}
       {activeFilterCount > 0 && onClearAllFilters ? (
         <V2TableFilterChip
           count={activeFilterCount}
@@ -104,6 +133,9 @@ export const V2TableToolbarCluster: React.FC<V2TableToolbarClusterProps> = ({
             onClick={config.onFilterToggle}
           />
         )
+      )}
+      {columnToggle && !useSettingsDrawer && (
+        <V2ColumnToggle {...columnToggle} />
       )}
       {onToggleFullscreen && (
         <V2ToolbarIconButton
@@ -135,7 +167,7 @@ export const V2TableToolbarCluster: React.FC<V2TableToolbarClusterProps> = ({
           label={create.label}
           icon={create.icon}
           onClick={create.onClick}
-          renderMenu={menuOf(create.actions)}
+          renderMenu={menuOf(createActions)}
         />
       )}
     </div>

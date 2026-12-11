@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useV2OverlayState } from "@/v2/shared/hooks/useV2OverlayState";
+import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
@@ -35,6 +36,12 @@ const toInvoiceView = (saved: V2ViewPresetState): InvoiceView => {
   return base && isInvoiceView(base) ? base : "overview";
 };
 
+export interface InvoiceDrawerTarget {
+  id: string;
+  mode: InvoiceDetailMode;
+  tab: InvoiceDetailTabKey;
+}
+
 /** State của trang hóa đơn điện tử V2 */
 export const useInvoiceShapePage = () => {
   const { t } = useV2Translation();
@@ -63,12 +70,23 @@ export const useInvoiceShapePage = () => {
 
   const overlay = useV2OverlayState();
   const { branchOptions, branchMap } = useInvoiceBranchesQuery();
+  const drawerSlots = useV2DockedDrawerSlots<InvoiceDrawerTarget>(
+    (target) => `invoice:${target.id}`,
+  );
 
   const detailId = overlay.stack
     .find((id) => id.startsWith(DETAIL_PREFIX))
     ?.slice(DETAIL_PREFIX.length);
   const detail = useInvoiceDetailQuery(detailId);
   const actions = useInvoicePageActions(t, showToast, detailId);
+
+  React.useEffect(() => {
+    if (detailId) {
+      drawerSlots.setDrawer({ id: detailId, mode: detailMode, tab: detailTab });
+    } else {
+      drawerSlots.setDrawer(null);
+    }
+  }, [detailId]);
 
   const changeTaxTab = (key: string) => {
     setTaxTab(toTaxTab(key));
@@ -85,6 +103,10 @@ export const useInvoiceShapePage = () => {
   ) => {
     setDetailMode(mode);
     setDetailTab(tab);
+    drawerSlots.setDrawer({ id, mode, tab });
+    if (detailId && detailId !== id) {
+      overlay.close(`${DETAIL_PREFIX}${detailId}`);
+    }
     overlay.open(`${DETAIL_PREFIX}${id}`);
   };
 
@@ -97,6 +119,8 @@ export const useInvoiceShapePage = () => {
     setSelected,
     resetCount,
     overlay,
+    detailId,
+    renderDrawers: drawerSlots.renderSlots,
     canUpdate,
     canDelete,
     branchOptions,

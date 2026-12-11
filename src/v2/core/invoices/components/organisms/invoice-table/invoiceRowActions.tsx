@@ -4,6 +4,7 @@ import {
   Eye,
   Info,
   Pencil,
+  PictureInPicture2,
   Scale,
   Settings,
   Trash2,
@@ -28,6 +29,7 @@ export interface BuildInvoiceRowActionsParams {
     mode: InvoiceDetailMode,
     tab: InvoiceDetailTabKey,
   ) => void;
+  onOpenMiniView?: (row: InvoiceRow) => void;
   onDownloadXml: (row: InvoiceRow) => void;
   onDownloadPdf: (row: InvoiceRow) => void;
   onOpenNetOff: (row: InvoiceRow) => void;
@@ -46,6 +48,7 @@ export const buildInvoiceRowActions =
     canUpdate,
     canDelete,
     onOpenDetail,
+    onOpenMiniView,
     onDownloadXml,
     onDownloadPdf,
     onOpenNetOff,
@@ -67,6 +70,15 @@ export const buildInvoiceRowActions =
         icon: <Eye className="h-3.5 w-3.5" />,
         onClick: () => onOpenDetail(row, "view", "info"),
       },
+      ...(onOpenMiniView
+        ? [
+            {
+              label: t("v2.miniView.openFromRow", "Mở Mini View"),
+              icon: <PictureInPicture2 className="h-3.5 w-3.5" />,
+              onClick: () => onOpenMiniView(row),
+            },
+          ]
+        : []),
       {
         label: t(
           "v2.invoices.actions.partnerDetail",

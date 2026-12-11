@@ -17,6 +17,13 @@
   opacity: 1;
   pointer-events: all;
 }
+.slide-panel-overlay.pinned {
+  pointer-events: none !important;
+  background: transparent !important;
+}
+.slide-panel-overlay.pinned .slide-panel {
+  pointer-events: auto;
+}
 
 /* Orcaq & Midnight theme: subtle dark overlay */
 .theme-orcaq .slide-panel-overlay,

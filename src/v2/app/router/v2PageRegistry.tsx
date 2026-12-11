@@ -16,6 +16,7 @@ import { EmployeesManagementPage } from "@/v2/modules/employees-management"; // 
 import { AuditLogsGuarded } from "@/v2/modules/audit-logs"; // v2-module:audit-logs:imports
 import { FileAttachmentsPage } from "@/v2/modules/file-attachments-management"; // v2-module:file-attachments-management:imports
 import { FileAttachmentOwnerViewer } from "@/v2/app/composition/FileAttachmentOwnerViewer";
+import { GarageItemsPage } from "@/v2/modules/items-garage"; // v2-module:items-garage:imports
 // plop:v2-page-imports
 import { V2AdminDashboardPage } from "@/v2/modules/admin-dashboard";
 
@@ -48,6 +49,8 @@ export const V2_PAGE_REGISTRY: Record<string, () => ReactNode> = {
     <FileAttachmentsPage OwnerDocumentViewer={FileAttachmentOwnerViewer} />
   ),
   // v2-module:file-attachments-management:pages
+  "garage-items": () => <GarageItemsPage />,
+  // v2-module:items-garage:pages
   // plop:v2-pages
   loans: () => <LoansListPage />,
   "spreadsheet-personal": () => <SpreadsheetWorkspacePage />,

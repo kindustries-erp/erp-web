@@ -22,6 +22,7 @@ export const V2FloatingChatMobile: React.FC<V2FloatingChatProps> = ({
     <>
       {!open && (
         <V2FloatingActionButton
+          data-v2-floating-chat-launcher="true"
           icon={launcherIcon ?? <MessageCircle className="h-5 w-5" />}
           label={launcherLabel}
           onClick={() => onOpenChange(true)}

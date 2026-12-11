@@ -27,6 +27,7 @@ export function alignVertical(
   nodeHeights?: Map<string, number>,
   nodeWidths?: Map<string, number>,
   visibleGroups?: TraceabilityBranchGroup[],
+  minimalist = false,
 ) {
   const {
     minRowWidth,
@@ -36,7 +37,17 @@ export function alignVertical(
     headerHeight,
     edgePadding,
     bottomPadding,
-  } = VERTICAL_METRICS;
+  } = minimalist
+    ? {
+        minRowWidth: 400,
+        rowHeight: 74,
+        cardGap: 24,
+        subgroupCorridorGap: 24,
+        headerHeight: 12,
+        edgePadding: 12,
+        bottomPadding: 14,
+      }
+    : VERTICAL_METRICS;
   const nestedOwners = buildNestedGroupOwnerMap(visibleGroups ?? []);
   const nodeY = headerHeight + 8;
   const widthOf = (nodeId: string) => nodeWidths?.get(nodeId) ?? CARD_WIDTH;

@@ -12,7 +12,8 @@ const DEBOUNCE_MS = 250;
 
 /**
  * Ô mã hoặc tên hàng của bảng dòng, gợi ý từ danh mục garage (server tìm theo cả mã và tên).
- * Gõ tự do vẫn được; chọn gợi ý thì điền mã, tên, ĐVT và loại hàng.
+ * Gõ tự do vẫn được; chọn gợi ý thì điền mã, tên, ĐVT, loại hàng và đơn giá.
+ * Chỉ tìm theo chữ người dùng gõ: giá trị do chọn gợi ý hoặc nạp dòng có sẵn không gọi API.
  */
 export function GarageItemSearchField({
   value,
@@ -23,12 +24,13 @@ export function GarageItemSearchField({
   onTextChange,
   onPick,
 }: LineItemSearchFieldProps) {
+  const [typed, setTyped] = React.useState("");
   const [term, setTerm] = React.useState("");
 
   React.useEffect(() => {
-    const timer = setTimeout(() => setTerm(value.trim()), DEBOUNCE_MS);
+    const timer = setTimeout(() => setTerm(typed.trim()), DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [value]);
+  }, [typed]);
 
   const query = useQuery({
     queryKey: ["v2-items-garage", "options", term],
@@ -67,7 +69,7 @@ export function GarageItemSearchField({
       aria-label={ariaLabel}
       className={className}
       sizeVariant="xs"
-      panelClassName="right-auto w-[26rem] max-w-[80vw]"
+      panelClassName="w-[26rem] max-w-[80vw]"
       value={value}
       placeholder={placeholder}
       options={options}
@@ -75,14 +77,18 @@ export function GarageItemSearchField({
       loading={query.isFetching}
       maxSuggestions={15}
       onChange={onTextChange}
+      onSearchChange={setTyped}
       onSelect={(option) => {
         const item = items.find((i) => i.itemCode === option.value);
+        setTyped("");
+        setTerm("");
         if (!item) return;
         onPick({
           itemCode: item.itemCode,
           itemName: item.itemName,
           unit: item.unit ?? undefined,
           itemType: item.itemType ?? undefined,
+          unitPrice: item.unitPrice ?? undefined,
         });
       }}
     />

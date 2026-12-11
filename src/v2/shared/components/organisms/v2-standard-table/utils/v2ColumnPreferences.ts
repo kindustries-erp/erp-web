@@ -1,3 +1,4 @@
+import { arrayMove } from "@dnd-kit/sortable";
 import type {
   V2ColumnPreferences,
   V2ColumnPreferencesStorage,
@@ -50,6 +51,17 @@ export const resolveColumnOrder = (
   const kept = saved.filter((key) => known.has(key));
   const keptSet = new Set(kept);
   return [...kept, ...columnKeys.filter((key) => !keptSet.has(key))];
+};
+
+export const reorderColumnKeys = (
+  orderedKeys: string[],
+  activeKey: string,
+  overKey: string,
+): string[] => {
+  const from = orderedKeys.indexOf(activeKey);
+  const to = orderedKeys.indexOf(overKey);
+  if (from < 0 || to < 0 || from === to) return orderedKeys;
+  return arrayMove(orderedKeys, from, to);
 };
 
 export const localStorageColumnPreferences: V2ColumnPreferencesStorage = {

@@ -34,6 +34,7 @@ export const garageProcurementRequestsConfig: ProcurementListConfig<ProcurementR
     approvalConfigPath: "/api/v2/approval-config/garage-procurement-requests",
     attachments: garageProcurementRequestAttachments,
     permissionCollection: V2ErpResource.GARAGE_PROCUREMENT_REQUESTS,
+    miniViewDocType: "procurement_request",
     // PR nháp gửi duyệt qua "Tạo mới / Cập nhật" trong drawer, không còn "Gửi duyệt" riêng ở menu dòng
     availableActions: (row) =>
       availableProcurementActions(PROCUREMENT_REQUEST_FROM, row.status).filter(

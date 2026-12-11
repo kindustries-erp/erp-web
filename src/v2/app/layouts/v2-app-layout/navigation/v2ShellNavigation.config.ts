@@ -438,6 +438,17 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
           action: V2ErpAction.READ,
         },
       },
+      {
+        id: "garage-items",
+        labelKey: "v2.nav.items.garageItems",
+        fallback: "Danh mục hàng Garage",
+        icon: Boxes,
+        href: "/garage-items",
+        permission: {
+          collection: V2ErpResource.GARAGE_ITEMS,
+          action: V2ErpAction.READ,
+        },
+      },
     ],
   },
   {
@@ -469,6 +480,24 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         fallback: "Dòng tiền",
         icon: Wallet,
         href: "/cashflow",
+        permission: [
+          {
+            collection: V2ErpResource.BANK_STATEMENTS,
+            action: V2ErpAction.READ,
+          },
+          {
+            collection: V2ErpResource.CASH_STATEMENTS,
+            action: V2ErpAction.READ,
+          },
+        ],
+      },
+      {
+        id: "cashflow-management-v2",
+        labelKey: "v2.nav.items.cashflowManagementV2",
+        fallback: "Sao kê & sổ quỹ (v2)",
+        icon: Wallet,
+        href: "/cashflow-management-v2",
+        adminOnly: true,
         permission: [
           {
             collection: V2ErpResource.BANK_STATEMENTS,

@@ -13,6 +13,8 @@ export interface ProcurementRowActionsInput<T extends { id: string }> {
   currentUserEmail?: string | null;
   /** Mở drawer của một chứng từ ở chế độ xem hoặc sửa */
   openDrawer: (id: string, mode: "view" | "edit") => void;
+  /** Mở Mini View của chứng từ */
+  onOpenMiniView?: (row: T) => void;
   /** Mở modal lý do hoặc xác nhận cho một hành động chuyển trạng thái */
   start: (row: T, action: ProcurementActionKey) => void;
   /** Mở modal xóa nháp */
@@ -35,6 +37,7 @@ export function useProcurementRowActions<T extends { id: string }>({
   currentUserId,
   currentUserEmail,
   openDrawer,
+  onOpenMiniView,
   start,
   openDelete,
   orderFromRequest,
@@ -55,6 +58,7 @@ export function useProcurementRowActions<T extends { id: string }>({
         currentUserId,
         currentUserEmail,
         openDrawer,
+        onOpenMiniView,
         start,
         openDelete,
         orderFromRequest,
@@ -71,6 +75,7 @@ export function useProcurementRowActions<T extends { id: string }>({
       config,
       openDelete,
       openDrawer,
+      onOpenMiniView,
       orderFromRequest,
       cloneRow,
       start,

@@ -5,6 +5,7 @@ import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 import { useV2TablePreferencesStore } from "@/v2/shared/preferences/useV2TablePreferencesStore";
 import { applyV2SystemView } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -29,10 +30,13 @@ export function useInvoiceDebtsPage() {
     collection: V2ErpResource.INVOICE_DEBTS,
     action: V2ErpAction.DELETE,
   });
-  const [drawer, setDrawer] = React.useState<{
-    id: string | null;
-    mode: "view" | "edit";
-  } | null>(null);
+  const {
+    drawer,
+    setDrawer,
+    renderSlots: renderDrawers,
+  } = useV2DockedDrawerSlots<{ id: string | null; mode: "view" | "edit" }>(
+    (target) => (target.id ? `${TABLE_ID}:${target.id}` : null),
+  );
   const [deleteTarget, setDeleteTarget] = React.useState<InvoiceDebt | null>(
     null,
   );
@@ -127,6 +131,7 @@ export function useInvoiceDebtsPage() {
     canUpdate,
     drawer,
     setDrawer,
+    renderDrawers,
     open,
     deleteTarget,
     setDeleteTarget,

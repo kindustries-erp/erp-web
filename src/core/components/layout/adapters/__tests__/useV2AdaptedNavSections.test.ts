@@ -255,6 +255,22 @@ describe("useV2AdaptedNavSections - garage stock items in sec-garage", () => {
     ).toBeUndefined();
   });
 
+  it("shows garage-items only with GARAGE_ITEMS permission", () => {
+    vi.mocked(useHasPermission).mockImplementation((resource) => {
+      return resource === ErpResource.GARAGE_ITEMS;
+    });
+
+    const { result } = renderHook(() => useV2AdaptedNavSections());
+    const garageSec = result.current.find((s) => s.id === "sec-garage");
+
+    expect(findNavChild(garageSec?.items, "garage-items")?.href).toBe(
+      "/garage-items",
+    );
+    expect(
+      findNavChild(garageSec?.items, "garage-stock-balances"),
+    ).toBeUndefined();
+  });
+
   it("excludes garage stock items when user lacks garage permissions", () => {
     vi.mocked(useHasPermission).mockImplementation((resource) => {
       return resource === ErpResource.ADMIN_USERS;
@@ -329,6 +345,7 @@ describe("useV2AdaptedNavSections - garage-procurement in sec-garage", () => {
       "garage-procurement",
       "garage-stock-vouchers",
       "garage-stock-balances",
+      "garage-items",
     ]);
   });
 });
@@ -537,5 +554,24 @@ describe("useV2AdaptedNavSections - V2 items visibility for admin@liouni.com", (
 
     const allItems = result.current.flatMap((s) => s.items);
     expect(findNavChild(allItems, "vehicle-check-settings")).toBeUndefined();
+  });
+});
+
+describe("useV2AdaptedNavSections - sao kê & sổ quỹ V2", () => {
+  const find = (email: string) => {
+    mockEmployeeEmail = email;
+    vi.mocked(useHasPermission).mockImplementation(
+      (resource) => resource === ErpResource.CASH_STATEMENTS,
+    );
+    const { result } = renderHook(() => useV2AdaptedNavSections());
+    return findNavChild(
+      result.current.flatMap((s) => s.items),
+      "cashflow-management-v2",
+    );
+  };
+
+  it("chỉ admin thấy menu, trỏ đúng đường dẫn", () => {
+    expect(find("user@example.com")).toBeUndefined();
+    expect(find("admin@liouni.com")?.href).toBe("/cashflow-management-v2");
   });
 });

@@ -104,12 +104,7 @@ export const ReceptionOnePage: React.FC<Props> = ({
       </section>
       <section ref={refs.photos} className="flex scroll-mt-16 flex-col gap-2">
         {heading(d("sectionPhotos"))}
-        <ReceptionPhotosTab
-          photos={photos}
-          angles={angles}
-          status={status}
-          layout="grid"
-        />
+        <ReceptionPhotosTab photos={photos} angles={angles} status={status} />
       </section>
     </div>
   );

@@ -35,13 +35,18 @@ export const OpexGarageDrawer: React.FC<OpexGarageDrawerProps> = (props) => {
   const locked = !!record?.isReadOnly;
   const k = (key: string) => t(`v2.opexGarage.drawer.${key}`);
 
+  const editingExisting = mode === OpexDrawerMode.EDIT && !!record;
+  const backToView = editingExisting
+    ? () => props.onModeChange({ mode: OpexDrawerMode.VIEW, record })
+    : undefined;
+
   const actions: DrawerAction[] = viewing
     ? []
     : [
         {
           label: k("cancel"),
           variant: "outline",
-          onClick: props.onClose,
+          onClick: backToView ?? props.onClose,
           disabled: ctl.saving,
         },
         {
@@ -72,6 +77,7 @@ export const OpexGarageDrawer: React.FC<OpexGarageDrawerProps> = (props) => {
             ? () => props.onModeChange({ mode: OpexDrawerMode.EDIT, record })
             : undefined
         }
+        onCancelEdit={backToView}
         actions={actions}
       >
         <div className="flex flex-col gap-3" data-testid="opex-garage-drawer">

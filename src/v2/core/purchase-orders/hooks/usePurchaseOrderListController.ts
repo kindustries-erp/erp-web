@@ -4,6 +4,7 @@ import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 import { useV2TablePreferencesStore } from "@/v2/shared/preferences/useV2TablePreferencesStore";
 import { applyV2SystemView } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -39,9 +40,16 @@ export function usePurchaseOrderListController(
     collection: config.permissionCollection,
     action: V2ErpAction.DELETE,
   });
-  const [drawer, setDrawer] = React.useState<PurchaseOrderDrawerTarget | null>(
-    null,
+  const getIdentity = React.useCallback(
+    (target: PurchaseOrderDrawerTarget) =>
+      target.id ? `${tableId}:${target.id}` : null,
+    [tableId],
   );
+  const {
+    drawer,
+    setDrawer,
+    renderSlots: renderDrawers,
+  } = useV2DockedDrawerSlots<PurchaseOrderDrawerTarget>(getIdentity);
   const [deleteTarget, setDeleteTarget] =
     React.useState<PurchaseOrderRecord | null>(null);
   const [cancelTarget, setCancelTarget] =
@@ -131,6 +139,7 @@ export function usePurchaseOrderListController(
     canDelete,
     drawer,
     setDrawer,
+    renderDrawers,
     open,
     deleteTarget,
     setDeleteTarget,

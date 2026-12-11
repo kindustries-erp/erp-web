@@ -28,3 +28,21 @@ export function resolveCaseStatusVariant(label: string): V2BadgeVariant {
   );
   return found?.[0] ?? V2BadgeVariant.SECONDARY;
 }
+
+const STATUS_TEXT_CLASS: Partial<Record<V2BadgeVariant, string>> = {
+  [V2BadgeVariant.SUCCESS]: "text-success",
+  [V2BadgeVariant.WARNING]: "text-warning",
+  [V2BadgeVariant.DESTRUCTIVE]: "text-rose-700 dark:text-rose-400",
+  [V2BadgeVariant.SECONDARY]: "text-foreground",
+};
+
+/** Màu chữ đồng bộ với badge trạng thái (dùng cho Số chứng từ và Biển số xe). */
+export function resolveCaseStatusTextClass(
+  statusName?: string | null,
+): string | undefined {
+  const label = statusName?.trim();
+  if (!label) return undefined;
+  return (
+    STATUS_TEXT_CLASS[resolveCaseStatusVariant(label)] ?? "text-foreground"
+  );
+}

@@ -77,26 +77,25 @@ function GarageStockVouchersContent() {
       overlays={
         <LineItemCodeFieldProvider value={GarageItemCodeField}>
           {workflow.drawer}
-          {receipt.drawer && (
+          {receipt.renderDrawers((slotReceipt, slot) => (
             <GoodsReceiptDrawer
-              key={`${receipt.drawer.id ?? "new"}-${receipt.drawer.mode}`}
               config={garageGoodsReceiptsConfig}
               open
-              recordId={receipt.drawer.id}
-              mode={receipt.drawer.mode}
-              prefill={receipt.drawer.prefill}
+              recordId={slotReceipt.id}
+              mode={slotReceipt.mode}
+              prefill={slotReceipt.prefill}
               canUpdate={receipt.canUpdate}
-              onClose={() => receipt.setDrawer(null)}
+              onClose={slot.close}
             />
-          )}
-          {state.detail && (
+          ))}
+          {state.renderDetailDrawers((slotDetail, slot) => (
             <StockVoucherDetailDrawer
               config={config}
-              type={state.detail.type}
-              id={state.detail.id}
-              onClose={state.closeDetail}
+              type={slotDetail.type}
+              id={slotDetail.id}
+              onClose={slot.close}
             />
-          )}
+          ))}
           <V2ConfirmModal
             open={Boolean(receipt.deleteTarget)}
             title={t("v2.goodsReceipts.delete.title", "Xác nhận xóa")}

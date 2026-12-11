@@ -48,7 +48,9 @@ export function useGarageCashflowDrawer({
     state?.expected,
     state?.preset,
   );
-  const [tab, setTab] = React.useState(GarageCashflowDrawerTab.DETAIL);
+  const [tab, setTab] = React.useState(
+    state?.initialTab ?? GarageCashflowDrawerTab.DETAIL,
+  );
   const { create, update } = useGarageCashflowMutations();
   const qc = useQueryClient();
   const [duplicates, setDuplicates] =

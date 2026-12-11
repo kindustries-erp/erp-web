@@ -464,6 +464,17 @@ export function PurchaseOrderDrawer({
         layout="2-columns"
         size="xl"
         collapsibleRightPanel={true}
+        drawerId={editing?.id ? `po:${editing.id}` : undefined}
+        miniView={
+          editing?.id
+            ? {
+                docType: "purchase_order",
+                recordId: editing.id,
+                title: docNo || editing.id,
+                subtitle: editing.supplier_name_snapshot || undefined,
+              }
+            : undefined
+        }
         confirmOnClose={!viewOnly}
         onClose={onClose}
         onToggleEdit={onToggleEdit}

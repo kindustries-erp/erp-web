@@ -33,9 +33,11 @@ const record = caseDetail({
 });
 
 describe("GarageCaseEntryView", () => {
-  it("hiện hai section thông tin phiếu và hạng mục", () => {
+  it("hiện ba section: thông tin phiếu và báo giá cùng hàng, rồi hạng mục", () => {
     render(<GarageCaseEntryView record={record} />);
     expect(screen.getByText("Thông tin phiếu")).toBeTruthy();
+    expect(screen.getByText("Thông tin báo giá")).toBeTruthy();
+    expect(screen.getByTestId("garage-case-entry-quote")).toBeTruthy();
     expect(screen.getByText("Hạng mục")).toBeTruthy();
     expect(screen.getByText("Kèn yếu")).toBeTruthy();
   });
@@ -58,11 +60,18 @@ describe("GarageCaseEntryView", () => {
       draft: createGarageCaseEntryDraft(record),
       errors: null,
       onHeaderChange: vi.fn(),
+      onQuoteChange: vi.fn(),
       onLinesChange: vi.fn(),
       onAddLine: vi.fn(),
     };
     render(<GarageCaseEntryView record={record} form={form} />);
     expect(screen.getByLabelText("Yêu cầu của khách")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Hoa hồng MG"), {
+      target: { value: "50000" },
+    });
+    expect(form.onQuoteChange).toHaveBeenCalledWith(
+      expect.objectContaining({ brokerCommissionAmount: 50000 }),
+    );
     fireEvent.click(screen.getByText("Thêm dòng"));
     expect(form.onAddLine).toHaveBeenCalled();
   });

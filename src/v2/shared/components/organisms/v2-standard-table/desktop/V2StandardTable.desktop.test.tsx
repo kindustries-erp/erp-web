@@ -136,6 +136,19 @@ describe("V2StandardTableDesktop", () => {
     expect(onSelectionChange.mock.calls[lastCall][0]).toHaveLength(20);
   });
 
+  it("toggles row selection on row click when selectOnRowClick is enabled without double-toggling checkbox", () => {
+    const onSelectionChange = vi.fn();
+    render({
+      enableRowSelection: true,
+      selectOnRowClick: true,
+      onSelectionChange,
+    });
+    fireEvent.click(screen.getByText("HD-001"));
+    expect(onSelectionChange).toHaveBeenLastCalledWith(["r1"]);
+    fireEvent.click(screen.getAllByRole("checkbox", { name: "Chọn dòng" })[0]);
+    expect(onSelectionChange).toHaveBeenLastCalledWith([]);
+  });
+
   it("hides a column from the column settings and persists it", () => {
     const storage = memoryStorage();
     render({ preferencesStorage: storage });

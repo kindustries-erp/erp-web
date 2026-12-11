@@ -74,6 +74,8 @@ export interface V2TableToolbarConfig {
   search?: { placeholder?: string };
   /** Mặc định true; bỏ qua trên mobile */
   enableFullscreen?: boolean;
+  /** Bật mục "Cài đặt bảng" trong dropdown action menu (`create.actions`) và đưa tùy chỉnh cột vào drawer */
+  tableSettings?: boolean;
   create?: {
     label: string;
     icon?: ReactNode;

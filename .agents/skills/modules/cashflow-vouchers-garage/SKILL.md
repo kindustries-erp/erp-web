@@ -6,6 +6,7 @@ description: Module tri thức Thu chi Garage V2 trong erp-web gồm lõi src/v2
 # Thu chi Garage V2 - Frontend (`erp-web`)
 
 ## 1. Phạm vi
+- Cập nhật 2026-12-11 (KINDU-4134 / KINDU-4136 / KINDU-4137): bảng `?tab=vouchers` thêm `toolbar.viewModes` ("Tổng quan" / "Tất cả cột", lưu view tùy chỉnh qua `v2ViewPresetStorage`), thêm cột `caseCode` ("Số phiếu dịch vụ", `showCaseCode: true`) ngay bên trái cột `licensePlate`, và cột `transDate` hiển thị đủ `dd/MM/yyyy` kèm giờ:phút (`timeFallback={row.createdAt}` qua `V2TableDateCell`).
 - Cập nhật 2026-12-07 (KINDU-3624): tooltip chip Phiếu thu chi thêm nhóm tuần hiện tại (thứ Hai–Chủ nhật, gọi `GET stats` riêng). Số trên chip và tooltip dùng font của app (`tabular-nums`, không `font-mono`); cỡ chữ tooltip nhân `--app-font-scale`.
 - Cập nhật 2026-12-07 (KINDU-3621): `V2TabTooltipRow` có `icon`, `tone`, `share`, `segments` (`TabBarChipTooltipRow`); ô tìm phiếu ghi: số phiếu, biển số, đối tượng, nội dung.
 - Cập nhật 2026-12-07: nhãn trang và menu là "Tài chính Garage" / "Tài chính garage (v2)". Tab `overview` tên "Tổng quan" gồm khối Thu chi theo kỳ và khối công nợ do phần mở rộng góp (`overview.section`, `tooltipRows`, `sharedParams`). Mỗi chip tab có đúng một tooltip đầy đủ qua `tooltipRows` (`V2TabItemData`); metric trên chip không còn tooltip riêng.

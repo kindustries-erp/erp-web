@@ -110,8 +110,20 @@ export function ProcurementRequestDrawer(props: ProcurementDrawerProps) {
             ? () => state.setMode("edit")
             : undefined
         }
+        onCancelEdit={
+          !state.creating && !state.viewing ? state.cancelEdit : undefined
+        }
         confirmOnClose={state.dirty && !state.viewing}
         title={title}
+        miniView={
+          props.documentId
+            ? {
+                docType: "procurement_request",
+                recordId: props.documentId,
+                title: state.detail?.requestNo || title,
+              }
+            : undefined
+        }
         titleExtra={
           state.detail ? (
             <ProcurementStatusBadge value={state.status} t={t} />

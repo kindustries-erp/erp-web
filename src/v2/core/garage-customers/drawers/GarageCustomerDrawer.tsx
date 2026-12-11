@@ -1,5 +1,6 @@
 import { Car, CircleDollarSign, History, Info } from "lucide-react";
 import {
+  DrawerConfirmCloseModal,
   V2Badge,
   V2StandardDrawer,
   type DrawerAction,
@@ -55,7 +56,7 @@ export function GarageCustomerDrawer(props: GarageCustomerDrawerProps) {
     label: state.viewing
       ? t("v2.common.close", "Đóng")
       : t("v2.common.cancel", "Hủy"),
-    onClick: props.onClose,
+    onClick: state.viewing ? props.onClose : state.cancelEdit,
     variant: "outline",
     disabled: state.saving,
   };
@@ -76,44 +77,55 @@ export function GarageCustomerDrawer(props: GarageCustomerDrawerProps) {
       : [close];
 
   return (
-    <V2StandardDrawer
-      id={`garage-customer-${props.recordId ?? "new"}`}
-      open={props.open}
-      onClose={props.onClose}
-      mode={state.creating ? "edit" : state.mode}
-      onToggleEdit={
-        state.viewing && props.canUpdate
-          ? () => {
-              state.setMode("edit");
-              state.setTab(GarageCustomerDrawerTab.INFO);
-            }
-          : undefined
-      }
-      title={title}
-      subtitle={state.record?.name}
-      titleExtra={
-        state.record ? (
-          <V2Badge variant="outline" size="xs">
-            {state.record.code}
-          </V2Badge>
-        ) : undefined
-      }
-      layout="1-column"
-      size={state.creating ? "md" : "lg"}
-      tabs={tabs.length ? tabs : undefined}
-      activeTabKey={state.tab}
-      onTabChange={state.setTab}
-      loading={state.loading}
-      confirmOnClose={state.dirty && !state.viewing}
-      actions={actions}
-    >
-      {({ activeTabKey }) => (
-        <GarageCustomerDrawerBody
-          state={state}
-          props={props}
-          activeTab={activeTabKey || state.tab}
-        />
-      )}
-    </V2StandardDrawer>
+    <>
+      <V2StandardDrawer
+        id={`garage-customer-${props.recordId ?? "new"}`}
+        open={props.open}
+        onClose={props.onClose}
+        mode={state.creating ? "edit" : state.mode}
+        onToggleEdit={
+          state.viewing && props.canUpdate
+            ? () => {
+                state.setMode("edit");
+                state.setTab(GarageCustomerDrawerTab.INFO);
+              }
+            : undefined
+        }
+        onCancelEdit={
+          !state.creating && !state.viewing ? state.cancelEdit : undefined
+        }
+        title={title}
+        subtitle={state.record?.name}
+        titleExtra={
+          state.record ? (
+            <V2Badge variant="outline" size="xs">
+              {state.record.code}
+            </V2Badge>
+          ) : undefined
+        }
+        layout="1-column"
+        size={state.creating ? "md" : "lg"}
+        tabs={tabs.length ? tabs : undefined}
+        activeTabKey={state.tab}
+        onTabChange={state.setTab}
+        loading={state.loading}
+        confirmOnClose={state.dirty && !state.viewing}
+        actions={actions}
+      >
+        {({ activeTabKey }) => (
+          <GarageCustomerDrawerBody
+            state={state}
+            props={props}
+            activeTab={activeTabKey || state.tab}
+          />
+        )}
+      </V2StandardDrawer>
+      <DrawerConfirmCloseModal
+        open={state.discardOpen}
+        intent="cancelEdit"
+        onConfirm={state.confirmDiscard}
+        onCancel={state.cancelDiscard}
+      />
+    </>
   );
 }

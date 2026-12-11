@@ -25,4 +25,13 @@ describe("V2CameraInput", () => {
     fireEvent.change(input, { target: { files: [] } });
     expect(onFiles).toHaveBeenCalledTimes(1);
   });
+
+  it("capture=false bỏ thuộc tính capture để chọn nhiều ảnh từ thư viện", () => {
+    const { getByTestId } = render(
+      <V2CameraInput data-testid="cam" capture={false} onFiles={vi.fn()} />,
+    );
+    const input = getByTestId("cam");
+    expect(input.hasAttribute("capture")).toBe(false);
+    expect((input as HTMLInputElement).multiple).toBe(true);
+  });
 });
