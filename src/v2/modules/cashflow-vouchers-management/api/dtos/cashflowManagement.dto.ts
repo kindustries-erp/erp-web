@@ -106,11 +106,13 @@ export interface CashflowBankAccount {
   bankCode: string;
   accountNumber: string;
   accountName: string;
+  branchId?: string | null;
 }
 
 export interface CashflowCashBook {
   id: string;
   name: string;
+  branchId?: string | null;
 }
 
 export interface CashflowInvoiceSuggestion {
@@ -130,4 +132,48 @@ export interface CashflowInvoiceSuggestion {
 export interface CashflowLinkResult {
   linkedCount: number;
   skippedCount: number;
+}
+
+/** Nhập tay một giao dịch. BANK cần `bankAccountId`, CASH cần `cashBookId`; chỉ một chiều. */
+export interface CashflowManualCreatePayload {
+  sourceType: CashflowSourceType;
+  bankAccountId?: string;
+  cashBookId?: string;
+  /** ISO 8601 */
+  transactedAt: string;
+  direction: "IN" | "OUT";
+  amount: number;
+  description?: string;
+  referenceNumber?: string;
+  correspondentName?: string;
+  correspondentAccount?: string;
+  correspondentBank?: string;
+  note?: string;
+  partnerId?: string;
+  branchIds?: string[];
+  categoryId?: string;
+  /** Phải đi cặp với `cashflowPurpose` (cả hai hoặc không). */
+  cashflowClassification?: string;
+  cashflowPurpose?: string;
+}
+
+export interface CashflowImportInput {
+  files: File[];
+  sourceType: CashflowSourceType;
+  bankAccountId?: string;
+  cashBookId?: string;
+  branchId?: string;
+}
+
+export interface CashflowImportResult {
+  success: boolean;
+  count: number;
+  updatedCount: number;
+  skippedCount: number;
+  importBatchId: string | null;
+}
+
+export interface CashflowRollbackResult {
+  success: boolean;
+  rolledBackCount: number;
 }

@@ -5,6 +5,8 @@ import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import { cashflowInvoiceLinksApi } from "../cashflowInvoiceLinksApi";
 import { cashflowManagementApi as api } from "../cashflowManagementApi";
 import type {
+  CashflowBankAccount,
+  CashflowCashBook,
   CashflowManagementListFilter,
   CashflowManagementRow,
   CashflowSourceType,
@@ -68,4 +70,17 @@ export const useCashflowAccountOptionsQuery = (
           }))
         : (await api.cashBooks()).map((b) => ({ value: b.id, label: b.name })),
     staleTime: 5 * 60_000,
+  });
+
+/** Tài khoản NH hoặc sổ quỹ ở dạng đầy đủ (mã ngân hàng, chi nhánh, lần upload cuối). */
+export const useCashflowAccountRowsQuery = (
+  sourceType: CashflowSourceType,
+  enabled = true,
+) =>
+  useQuery({
+    queryKey: keys.accountRows(sourceType),
+    queryFn: async (): Promise<(CashflowBankAccount | CashflowCashBook)[]> =>
+      sourceType === "BANK" ? api.bankAccounts() : api.cashBooks(),
+    enabled,
+    staleTime: 60_000,
   });

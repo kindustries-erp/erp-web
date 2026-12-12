@@ -16,4 +16,6 @@ export const cashflowManagementKeys = {
   suggestions: (id: string) => [...ROOT, "detail", id, "suggestions"] as const,
   accounts: (sourceType: CashflowSourceType) =>
     [...ROOT, "accounts", sourceType] as const,
+  accountRows: (sourceType: CashflowSourceType) =>
+    [...ROOT, "account-rows", sourceType] as const,
 };

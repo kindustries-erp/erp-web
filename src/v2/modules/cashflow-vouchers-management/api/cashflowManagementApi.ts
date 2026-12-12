@@ -16,6 +16,7 @@ import type {
   CashflowManagementListResultDto,
   CashflowManagementRow,
   CashflowManagementUpdatePayload,
+  CashflowManualCreatePayload,
   CashflowSourceType,
 } from "./dtos/cashflowManagement.dto";
 
@@ -86,6 +87,13 @@ export const cashflowManagementApi = {
     (await v2HttpClient.get<CashflowManagementDetail>(url(id))).data,
   update: async (id: string, payload: CashflowManagementUpdatePayload) =>
     (await v2HttpClient.patch<CashflowManagementRow>(url(id), payload)).data,
+  createManual: async (payload: CashflowManualCreatePayload) =>
+    (
+      await v2HttpClient.post<CashflowManagementRow>(
+        `${CASHFLOW_MANAGEMENT_BASE}/manual`,
+        payload,
+      )
+    ).data,
   bankAccounts: async () =>
     (
       await v2HttpClient.get<CashflowBankAccount[]>(

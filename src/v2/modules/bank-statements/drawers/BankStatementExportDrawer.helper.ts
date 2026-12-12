@@ -71,6 +71,44 @@ export function buildExportPayload({
   return payload;
 }
 
+/**
+ * Payload cho API dòng tiền V2 (`cashflow-vouchers-management`): khoảng ngày theo kỳ gửi `date_from`/`date_to`
+ * dạng `YYYY-MM-DD` (so sánh với ngày giao dịch giờ VN, gồm cả hai đầu). "Theo filter hiện tại" giữ tham số
+ * list của bảng V2 (cột lọc, tìm kiếm, tài khoản), bỏ phân trang.
+ */
+export function buildExportPayloadV2({
+  type,
+  exportMode,
+  baseQuery,
+  dateFrom,
+  dateTo,
+  accountId,
+  transactionType,
+  selectedColumns,
+}: BankStatementExportPayloadInput): BankStatementExportQuery {
+  const sourceType = type === "bank" ? "BANK" : "CASH";
+
+  if (exportMode === "by-current-filter") {
+    const rest = { ...baseQuery };
+    delete rest.page;
+    delete rest.pageSize;
+    return { ...rest, sourceType, selected_columns: selectedColumns };
+  }
+
+  const payload: BankStatementExportQuery = {
+    sourceType,
+    date_from: dateFrom,
+    date_to: dateTo,
+    selected_columns: selectedColumns,
+  };
+  if (accountId) {
+    if (type === "bank") payload.bankAccountId = accountId;
+    else payload.cashBookId = accountId;
+  }
+  if (transactionType) payload.transactionType = transactionType;
+  return payload;
+}
+
 export interface BankStatementFilterSummaryLabels {
   accountLabel: string;
   transactionTypeLabel: string;

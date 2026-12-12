@@ -11,6 +11,7 @@ import type {
   BankStatementExportAccount,
   BankStatementFilterSummaryInput,
 } from "../api/dtos/bankStatementExport.dto";
+import type { BankStatementExportVariant } from "../hooks/useBankStatementExportProgress";
 import { BANK_STATEMENT_EXPORT_DEFAULT_COLUMNS } from "./BankStatementExportDrawer.columns.config";
 import { useBankStatementExportDrawer } from "./BankStatementExportDrawer.hook";
 import { BankStatementExportConditions } from "./BankStatementExportConditions";
@@ -23,6 +24,8 @@ export interface BankStatementExportDrawerProps {
   accounts: BankStatementExportAccount[];
   buildBaseQuery: () => Record<string, unknown>;
   currentFilterSummary?: BankStatementFilterSummaryInput;
+  /** Nguồn xuất: `legacy` (V1, mặc định) hoặc `cashflow` (dòng tiền V2). */
+  variant?: BankStatementExportVariant;
 }
 
 export function BankStatementExportDrawer({
@@ -32,6 +35,7 @@ export function BankStatementExportDrawer({
   accounts,
   buildBaseQuery,
   currentFilterSummary,
+  variant,
 }: BankStatementExportDrawerProps) {
   const { t } = useV2Translation();
   const vm = useBankStatementExportDrawer({
@@ -40,6 +44,7 @@ export function BankStatementExportDrawer({
     accounts,
     buildBaseQuery,
     currentFilterSummary,
+    variant,
   });
   const isBank = type === "bank";
 

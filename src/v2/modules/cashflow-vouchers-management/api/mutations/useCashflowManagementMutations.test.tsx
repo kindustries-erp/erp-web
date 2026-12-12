@@ -4,7 +4,12 @@ import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const links = vi.hoisted(() => ({ link: vi.fn(), unlink: vi.fn() }));
-const api = vi.hoisted(() => ({ update: vi.fn() }));
+const api = vi.hoisted(() => ({ update: vi.fn(), createManual: vi.fn() }));
+const importApi = vi.hoisted(() => ({
+  importStatement: vi.fn(),
+  rollbackBatch: vi.fn(),
+}));
+vi.mock("../cashflowImportApi", () => ({ cashflowImportApi: importApi }));
 vi.mock("../cashflowInvoiceLinksApi", () => ({
   cashflowInvoiceLinksApi: links,
 }));
@@ -64,5 +69,51 @@ describe("useCashflowManagementMutations", () => {
       ).rejects.toThrow("400");
     });
     expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("nhập tay thành công thì làm mới, lỗi thì không", async () => {
+    api.createManual.mockResolvedValueOnce({ id: "v9" });
+    const ok = setup();
+    await act(() =>
+      ok.result.current.createManual.mutateAsync({
+        sourceType: "CASH",
+        cashBookId: "cb1",
+        transactedAt: "2026-12-10T03:00:00.000Z",
+        direction: "IN",
+        amount: 1000,
+      }),
+    );
+    await waitFor(() => expect(keysOf(ok.spy)).toHaveLength(1));
+
+    api.createManual.mockRejectedValueOnce(new Error("400"));
+    const bad = setup();
+    await act(async () => {
+      await expect(
+        bad.result.current.createManual.mutateAsync({
+          sourceType: "CASH",
+          cashBookId: "cb1",
+          transactedAt: "2026-12-10T03:00:00.000Z",
+          direction: "IN",
+          amount: 1000,
+        }),
+      ).rejects.toThrow("400");
+    });
+    expect(bad.spy).not.toHaveBeenCalled();
+  });
+
+  it("import và hoàn tác lô thành công thì làm mới cache", async () => {
+    importApi.importStatement.mockResolvedValueOnce({ importBatchId: "b1" });
+    importApi.rollbackBatch.mockResolvedValueOnce({ rolledBackCount: 1 });
+    const { result, spy } = setup();
+    await act(() =>
+      result.current.importStatement.mutateAsync({
+        files: [],
+        sourceType: "BANK",
+        bankAccountId: "a1",
+      }),
+    );
+    await act(() => result.current.rollbackBatch.mutateAsync("b1"));
+    expect(importApi.rollbackBatch).toHaveBeenCalledWith("b1");
+    await waitFor(() => expect(keysOf(spy)).toHaveLength(2));
   });
 });
