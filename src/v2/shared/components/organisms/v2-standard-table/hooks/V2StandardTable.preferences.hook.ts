@@ -123,15 +123,28 @@ export const useV2ColumnPreferences = ({
     Object.keys(prefs.visibility).length > 0 ||
     Object.keys(prefs.sizing).length > 0;
 
-  return {
-    orderedKeys,
-    sizing: prefs.sizing,
-    isCustomized,
-    isVisible,
-    toggleColumn,
-    setOrder,
-    setSizing,
-    applyView,
-    reset,
-  };
+  return useMemo(
+    () => ({
+      orderedKeys,
+      sizing: prefs.sizing,
+      isCustomized,
+      isVisible,
+      toggleColumn,
+      setOrder,
+      setSizing,
+      applyView,
+      reset,
+    }),
+    [
+      orderedKeys,
+      prefs.sizing,
+      isCustomized,
+      isVisible,
+      toggleColumn,
+      setOrder,
+      setSizing,
+      applyView,
+      reset,
+    ],
+  );
 };

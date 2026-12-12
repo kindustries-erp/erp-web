@@ -99,4 +99,83 @@ describe("V2StandardTableDesktop row actions and header filters", () => {
       }),
     );
   });
+
+  it("shows bulk actions and 'Bỏ chọn hàng loạt' in context menu when rows are selected", () => {
+    const { rowActions } = makeActions();
+    const onSelectionChange = vi.fn();
+    const bulkRun = vi.fn();
+    render({
+      rowActions,
+      enableRowSelection: true,
+      selectedKeys: ["r1", "r2"],
+      onSelectionChange,
+      toolbar: {
+        bulkActions: [
+          {
+            groupLabel: "Hàng loạt",
+            items: [
+              { key: "bulk-op", label: "Xử lý hàng loạt", onClick: bulkRun },
+            ],
+          },
+        ],
+      },
+    });
+
+    const row = screen.getByText("HD-002").closest("tr") as HTMLElement;
+    fireEvent.contextMenu(row, { clientX: 30, clientY: 40 });
+    expect(screen.getByText("Thao tác hàng loạt")).toBeInTheDocument();
+    expect(
+      screen.getByRole("menuitem", { name: "Xử lý hàng loạt" }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "Bỏ chọn hàng loạt" }),
+    );
+    expect(onSelectionChange).toHaveBeenCalledWith([]);
+  });
+
+  it("does not show 'Bỏ chọn hàng loạt' in context menu when no rows are selected", () => {
+    const { rowActions } = makeActions();
+    render({
+      rowActions,
+      enableRowSelection: true,
+      selectedKeys: [],
+      toolbar: {
+        bulkActions: [
+          {
+            groupLabel: "Hàng loạt",
+            items: [
+              { key: "bulk-op", label: "Xử lý hàng loạt", onClick: vi.fn() },
+            ],
+          },
+        ],
+      },
+    });
+
+    const row = screen.getByText("HD-002").closest("tr") as HTMLElement;
+    fireEvent.contextMenu(row, { clientX: 30, clientY: 40 });
+    expect(
+      screen.queryByRole("menuitem", { name: "Bỏ chọn hàng loạt" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows 'Bỏ chọn hàng loạt' in context menu for any selectable table without toolbar.bulkActions", () => {
+    const { rowActions } = makeActions();
+    const onSelectionChange = vi.fn();
+    render({
+      rowActions,
+      enableRowSelection: true,
+      selectedKeys: ["r1"],
+      onSelectionChange,
+    });
+
+    const row = screen.getByText("HD-002").closest("tr") as HTMLElement;
+    fireEvent.contextMenu(row, { clientX: 30, clientY: 40 });
+    expect(screen.getByText("Thao tác hàng loạt")).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "Bỏ chọn hàng loạt" }),
+    );
+    expect(onSelectionChange).toHaveBeenCalledWith([]);
+  });
 });

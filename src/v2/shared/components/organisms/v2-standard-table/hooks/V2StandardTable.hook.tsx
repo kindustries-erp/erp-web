@@ -20,6 +20,11 @@ interface UseV2TableColumnsParams<T> {
   columns: V2Column<T>[];
   prefs: V2ColumnPreferencesApi;
   enableRowSelection: boolean;
+  onToggleRowSelect?: (
+    rowKey: string,
+    checked: boolean,
+    shiftKey: boolean,
+  ) => void;
   enableRowExpansion?: boolean;
   canExpandRow?: (row: T, index: number) => boolean;
   expansion?: V2RowExpansionApi;
@@ -31,6 +36,7 @@ export function useV2TableColumns<T>({
   columns,
   prefs,
   enableRowSelection,
+  onToggleRowSelect,
   enableRowExpansion = false,
   canExpandRow,
   expansion,
@@ -87,7 +93,17 @@ export function useV2TableColumns<T>({
           <V2TableSelectCheckbox
             aria-label={t("v2.table.selectRow", "Chọn dòng")}
             checked={row.getIsSelected()}
-            onCheckedChange={(value) => row.toggleSelected(Boolean(value))}
+            onCheckedChange={(value, event) => {
+              if (onToggleRowSelect) {
+                onToggleRowSelect(
+                  row.id,
+                  Boolean(value),
+                  Boolean(event?.shiftKey),
+                );
+                return;
+              }
+              row.toggleSelected(Boolean(value));
+            }}
           />
         ),
       });
@@ -134,6 +150,7 @@ export function useV2TableColumns<T>({
   }, [
     columns,
     enableRowSelection,
+    onToggleRowSelect,
     enableRowExpansion,
     canExpandRow,
     expansion,

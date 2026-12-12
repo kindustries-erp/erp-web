@@ -147,6 +147,8 @@ export const v2EnTable: V2Dictionary["v2"]["table"] = {
   exitFullscreen: "Exit fullscreen",
   selectionActions: "Actions ({{count}})",
   deselectAll: "Deselect ({{count}})",
+  bulkActionsGroup: "Bulk actions",
+  clearBulkSelection: "Clear selection",
   viewMode: "View mode",
   createView: "Create new view",
   editView: "Edit view",

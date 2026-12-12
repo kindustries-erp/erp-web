@@ -30,7 +30,7 @@ export interface V2StandardTableMobileCardProps<T> {
   onToggleSelect: (key: string, checked: boolean) => void;
 }
 
-export function V2StandardTableMobileCard<T>({
+function V2StandardTableMobileCardInner<T>({
   row,
   rowIndex,
   rowKey,
@@ -169,3 +169,7 @@ export function V2StandardTableMobileCard<T>({
     </li>
   );
 }
+
+export const V2StandardTableMobileCard = React.memo(
+  V2StandardTableMobileCardInner,
+) as typeof V2StandardTableMobileCardInner;

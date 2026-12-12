@@ -149,6 +149,46 @@ describe("V2StandardTableDesktop", () => {
     expect(onSelectionChange).toHaveBeenLastCalledWith([]);
   });
 
+  it("supports Shift+Click range selection on row checkboxes", () => {
+    const onSelectionChange = vi.fn();
+    render({ enableRowSelection: true, onSelectionChange });
+    const checkboxes = screen.getAllByRole("checkbox", { name: "Chọn dòng" });
+
+    fireEvent.click(checkboxes[0]);
+    expect(onSelectionChange).toHaveBeenLastCalledWith(["r1"]);
+
+    fireEvent.click(checkboxes[3], { shiftKey: true });
+    expect(onSelectionChange).toHaveBeenLastCalledWith([
+      "r1",
+      "r2",
+      "r3",
+      "r4",
+    ]);
+
+    fireEvent.click(checkboxes[1], { shiftKey: true });
+    expect(onSelectionChange).toHaveBeenLastCalledWith(["r1"]);
+  });
+
+  it("supports Shift+Click range selection when selectOnRowClick is enabled", () => {
+    const onSelectionChange = vi.fn();
+    render({
+      enableRowSelection: true,
+      selectOnRowClick: true,
+      onSelectionChange,
+    });
+
+    fireEvent.click(screen.getByText("HD-002"));
+    expect(onSelectionChange).toHaveBeenLastCalledWith(["r2"]);
+
+    fireEvent.click(screen.getByText("HD-005"), { shiftKey: true });
+    expect(onSelectionChange).toHaveBeenLastCalledWith([
+      "r2",
+      "r3",
+      "r4",
+      "r5",
+    ]);
+  });
+
   it("hides a column from the column settings and persists it", () => {
     const storage = memoryStorage();
     render({ preferencesStorage: storage });

@@ -15,7 +15,26 @@ describe("V2TableSelectCheckbox", () => {
 
     fireEvent.click(screen.getByRole("checkbox", { name: "Chọn dòng" }));
 
-    expect(onCheckedChange).toHaveBeenCalledWith(true);
+    expect(onCheckedChange).toHaveBeenCalledWith(true, expect.any(Object));
+  });
+
+  it("forwards click event metadata (e.g. shiftKey) to onCheckedChange", () => {
+    const onCheckedChange = vi.fn();
+    render(
+      <V2TableSelectCheckbox
+        aria-label="Chọn dòng"
+        checked={false}
+        onCheckedChange={onCheckedChange}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Chọn dòng" }), {
+      shiftKey: true,
+    });
+
+    expect(onCheckedChange).toHaveBeenCalledTimes(1);
+    expect(onCheckedChange.mock.calls[0][0]).toBe(true);
+    expect(onCheckedChange.mock.calls[0][1]?.shiftKey).toBe(true);
   });
 
   it("accepts the indeterminate state for partial page selection", () => {

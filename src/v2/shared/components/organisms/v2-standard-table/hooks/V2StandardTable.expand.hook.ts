@@ -43,5 +43,8 @@ export function useV2RowExpansion({
     [activeKeys, expandedSet, isControlled, onExpandedRowsChange],
   );
 
-  return { expandedSet, isExpanded, toggleExpand };
+  return React.useMemo(
+    () => ({ expandedSet, isExpanded, toggleExpand }),
+    [expandedSet, isExpanded, toggleExpand],
+  );
 }
