@@ -1,9 +1,11 @@
+import * as React from "react";
 import { RotateCcw, Trash2 } from "lucide-react";
 import {
   V2Badge,
   V2Button,
   V2Input,
   V2NumberInput,
+  V2Stack,
   V2Text,
   V2ToolbarIconButton,
 } from "@/v2/shared/components";
@@ -36,12 +38,11 @@ export interface GarageCaseEntryLineCellProps {
   onRevert?: () => void;
 }
 
-type NumberField = "quantity" | "unitPrice" | "lineDiscountAmount" | "taxRate";
+type NumberField = "quantity" | "unitPrice" | "taxRate";
 
 const NUMBER_FIELDS: Partial<Record<string, NumberField>> = {
   [C.QUANTITY]: "quantity",
   [C.UNIT_PRICE]: "unitPrice",
-  [C.DISCOUNT]: "lineDiscountAmount",
   [C.TAX_RATE]: "taxRate",
 };
 
@@ -60,11 +61,70 @@ export function GarageCaseEntryLineCell({
   const label = (key: string, fallback: string) =>
     `${t(`v2.garageCaseEntry.columns.${key}`, fallback)} ${index + 1}`;
   const numberField = NUMBER_FIELDS[column];
+  const [discountMode, setDiscountMode] = React.useState<"amount" | "percent">(
+    "amount",
+  );
+  const [discountPct, setDiscountPct] = React.useState<number | null>(null);
 
   if (column === C.INDEX) return index + 1;
   if (column === C.AMOUNT) {
     return formatQuoteNumber(
       computeGarageEntryLineAmount(draft, original).beforeTax,
+    );
+  }
+  if (column === C.DISCOUNT) {
+    if (!editing) return formatQuoteNumber(draft.lineDiscountAmount);
+    const base = (draft.quantity ?? 0) * (draft.unitPrice ?? 0);
+    return (
+      <V2Stack gap="xs" className="flex-row items-center">
+        <V2NumberInput
+          aria-label={label(column, column)}
+          sizeVariant="xs"
+          min={0}
+          max={discountMode === "percent" ? 100 : undefined}
+          decimals={2}
+          value={
+            discountMode === "percent" ? discountPct : draft.lineDiscountAmount
+          }
+          onValueChange={(value) => {
+            if (discountMode === "percent") {
+              setDiscountPct(value);
+              onChange({
+                ...draft,
+                lineDiscountAmount:
+                  value === null
+                    ? null
+                    : Math.round(((base * value) / 100) * 100) / 100,
+              });
+            } else {
+              onChange({ ...draft, lineDiscountAmount: value });
+            }
+          }}
+        />
+        <V2Button
+          type="button"
+          size="xs"
+          variant="ghost"
+          className="h-6 shrink-0 px-1 text-[10px] text-muted-fg"
+          aria-label={`${label(column, column)} mode`}
+          onClick={() => {
+            if (discountMode === "amount") {
+              const nextPct =
+                base > 0 && draft.lineDiscountAmount != null
+                  ? Math.round((draft.lineDiscountAmount / base) * 10000) / 100
+                  : null;
+              setDiscountPct(nextPct);
+              setDiscountMode("percent");
+            } else {
+              setDiscountMode("amount");
+            }
+          }}
+        >
+          {discountMode === "percent"
+            ? t("v2.garageCaseEntry.discountModePercent", "%")
+            : t("v2.garageCaseEntry.discountModeAmount", "đ")}
+        </V2Button>
+      </V2Stack>
     );
   }
   if (numberField) {

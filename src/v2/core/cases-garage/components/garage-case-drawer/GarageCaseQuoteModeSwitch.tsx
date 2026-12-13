@@ -4,7 +4,10 @@ import {
   V2TabBarVariant,
 } from "@/v2/shared/components/molecules/v2-tab-bar";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { GarageCaseQuoteMode } from "./GarageCaseDrawer.type";
+export enum GarageCaseQuoteMode {
+  ENTRY = "entry",
+  DOCUMENT = "document",
+}
 
 export interface GarageCaseQuoteModeSwitchProps {
   value: GarageCaseQuoteMode;

@@ -3,9 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import "../../garageCases.locale";
 import { GarageCaseDrawer } from "./GarageCaseDrawer";
 import {
-  GarageCaseDetailView,
   GarageCaseDrawerSection,
-  GarageCaseQuoteMode,
   type GarageCaseDrawerEdit,
   type GarageCaseDrawerProps,
 } from "./GarageCaseDrawer.type";
@@ -18,11 +16,9 @@ const props = (
   caseRecord: { caseCode: "PDV-01", statusName: "Kết thúc" },
   section: GarageCaseDrawerSection.DETAIL,
   onSectionChange: vi.fn(),
-  detailView: GarageCaseDetailView.QUOTE,
-  onDetailViewChange: vi.fn(),
   badges: { documents: 3, customerCases: 12 },
   panels: {
-    quote: <p>noi-dung-bao-gia</p>,
+    entry: <p>noi-dung-nhap-lieu</p>,
     financials: <p>noi-dung-tai-chinh</p>,
     customer: <p>noi-dung-khach</p>,
   },
@@ -31,66 +27,21 @@ const props = (
   ...overrides,
 });
 
-describe("GarageCaseDrawer: Nhập liệu / Xem phiếu", () => {
-  const withEntry = (overrides: Partial<GarageCaseDrawerProps> = {}) =>
-    props({
-      panels: { ...props().panels, entry: <p>noi-dung-nhap-lieu</p> },
-      onQuoteModeChange: vi.fn(),
-      ...overrides,
-    });
-
-  it("mặc định mở Nhập liệu, bấm Xem phiếu thì báo đổi chế độ", () => {
-    const onQuoteModeChange = vi.fn();
-    render(<GarageCaseDrawer {...withEntry({ onQuoteModeChange })} />);
-    expect(screen.getByText("noi-dung-nhap-lieu")).toBeTruthy();
-    expect(screen.queryByText("noi-dung-bao-gia")).toBeNull();
-    fireEvent.click(screen.getByText("Xem phiếu"));
-    expect(onQuoteModeChange).toHaveBeenCalledWith(
-      GarageCaseQuoteMode.DOCUMENT,
-    );
-  });
-
-  it("chế độ Xem phiếu hiện phiếu báo giá", () => {
-    render(
-      <GarageCaseDrawer
-        {...withEntry({ quoteMode: GarageCaseQuoteMode.DOCUMENT })}
-      />,
-    );
-    expect(screen.getByText("noi-dung-bao-gia")).toBeTruthy();
-    expect(screen.queryByText("noi-dung-nhap-lieu")).toBeNull();
-  });
-
-  it("chỉ hiện nút ở chế độ Chi tiết báo giá", () => {
-    render(
-      <GarageCaseDrawer
-        {...withEntry({ detailView: GarageCaseDetailView.FINANCIALS })}
-      />,
-    );
-    expect(screen.queryByText("Nhập liệu")).toBeNull();
-  });
-
-  it("không có bảng nhập liệu thì không có nút, hiện phiếu như cũ", () => {
-    render(<GarageCaseDrawer {...props({ onQuoteModeChange: vi.fn() })} />);
-    expect(screen.queryByText("Xem phiếu")).toBeNull();
-    expect(screen.getByText("noi-dung-bao-gia")).toBeTruthy();
-  });
-});
-
 describe("GarageCaseDrawer", () => {
-  it("hiện số chứng từ, trạng thái, nội dung báo giá và cột phải", () => {
+  it("hiện số chứng từ, trạng thái, nội dung chi tiết và cột phải", () => {
     render(<GarageCaseDrawer {...props()} />);
     expect(screen.getByText(/: PDV-01$/)).toBeTruthy();
     expect(screen.getByText("Kết thúc")).toBeTruthy();
-    expect(screen.getByText("noi-dung-bao-gia")).toBeTruthy();
+    expect(screen.getByText("noi-dung-nhap-lieu")).toBeTruthy();
     expect(screen.getByText("cot-phai")).toBeTruthy();
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.queryByRole("combobox")).toBeNull();
   });
 
-  it("chế độ Tài chính dùng cột phải riêng", () => {
+  it("main tab Tài chính dùng cột phải riêng", () => {
     render(
       <GarageCaseDrawer
-        {...props({ detailView: GarageCaseDetailView.FINANCIALS })}
+        {...props({ section: GarageCaseDrawerSection.FINANCIALS })}
       />,
     );
     expect(screen.getByText("noi-dung-tai-chinh")).toBeTruthy();
@@ -108,23 +59,23 @@ describe("GarageCaseDrawer", () => {
     expect(onOpenLinkedDocs).toHaveBeenCalledTimes(1);
   });
 
-  it("tab khách hàng không còn chế độ xem của tab Chi tiết", () => {
+  it("tab khách hàng không còn nội dung tab Chi tiết", () => {
     render(
       <GarageCaseDrawer
         {...props({ section: GarageCaseDrawerSection.CUSTOMER })}
       />,
     );
     expect(screen.getByText("noi-dung-khach")).toBeTruthy();
-    expect(screen.queryByText("noi-dung-bao-gia")).toBeNull();
+    expect(screen.queryByText("noi-dung-nhap-lieu")).toBeNull();
     expect(screen.queryByText(/Chứng từ liên kết|Linked documents/)).toBeNull();
   });
 
-  it("báo đổi tab và đổi chế độ xem", () => {
+  it("báo đổi các main tab Tài chính và Lịch sử", () => {
     const value = props();
     render(<GarageCaseDrawer {...value} />);
-    fireEvent.click(screen.getByText(/^Tài chính$|^Financials$/));
-    expect(value.onDetailViewChange).toHaveBeenCalledWith(
-      GarageCaseDetailView.FINANCIALS,
+    fireEvent.click(screen.getByText(/Tài chính|Financials/));
+    expect(value.onSectionChange).toHaveBeenCalledWith(
+      GarageCaseDrawerSection.FINANCIALS,
     );
     fireEvent.click(screen.getByText(/Lịch sử|History/));
     expect(value.onSectionChange).toHaveBeenCalledWith(

@@ -66,18 +66,24 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
     setStored({ caseId, header, quote, lines, errors: null });
   }
 
-  const draft: GarageCaseEntryDraft | null =
-    active && record
-      ? {
-          header: active.header,
-          quote: active.quote,
-          lines: active.lines ?? linesOf(record),
-        }
-      : null;
-  const plan =
-    draft && record
-      ? buildGarageCaseEntrySavePlan(record, draft, configPayload)
-      : null;
+  const draft: GarageCaseEntryDraft | null = React.useMemo(
+    () =>
+      active && record
+        ? {
+            header: active.header,
+            quote: active.quote,
+            lines: active.lines ?? linesOf(record),
+          }
+        : null,
+    [active, record],
+  );
+  const plan = React.useMemo(
+    () =>
+      draft && record
+        ? buildGarageCaseEntrySavePlan(record, draft, configPayload)
+        : null,
+    [draft, record, configPayload],
+  );
   const dirty = Boolean(plan && !isGarageCaseEntryPlanEmpty(plan));
   const update = (patch: Partial<Session>) =>
     setStored((current) => current && { ...current, ...patch });

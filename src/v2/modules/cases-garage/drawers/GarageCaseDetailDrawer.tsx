@@ -1,9 +1,7 @@
 import * as React from "react";
 import {
-  GarageCaseDetailView,
   GarageCaseDrawer,
   GarageCaseDrawerSection,
-  GarageCaseQuoteMode,
   type GarageInvoicePickerProps,
   type GarageSourceDocumentViewerProps,
 } from "@/v2/core/cases-garage";
@@ -57,7 +55,7 @@ export function GarageCaseDetailDrawer({
   openEdit,
   defaultLinkedDocsOpen = false,
   onClose,
-  QuoteLetterhead,
+  QuoteLetterhead: _QuoteLetterhead,
   PrintHeader,
   InvoicePicker,
   SourceDocumentViewer,
@@ -74,8 +72,6 @@ export function GarageCaseDetailDrawer({
     openEdit,
     onStart: () => {
       view.setSection(GarageCaseDrawerSection.DETAIL);
-      view.setDetailView(GarageCaseDetailView.QUOTE);
-      view.setQuoteMode(GarageCaseQuoteMode.ENTRY);
     },
   });
   const sync = useGarageCaseKgaraSync(caseId, detail.data);
@@ -156,14 +152,43 @@ export function GarageCaseDetailDrawer({
         }
         section={view.section}
         onSectionChange={view.setSection}
-        detailView={view.detailView}
-        onDetailViewChange={view.setDetailView}
-        quoteMode={view.quoteMode}
-        onQuoteModeChange={view.setQuoteMode}
         badges={badges}
         edit={edit}
         sync={sync}
         statusChange={statusChange}
+        entryProgress={
+          detail.data
+            ? {
+                headerDone: Boolean(
+                  (entry?.draft.header.licensePlate ??
+                    detail.data.licensePlate) &&
+                  (entry?.draft.header.customerName ??
+                    detail.data.customerName),
+                ),
+                headerError: Boolean(
+                  entry?.errors?.header &&
+                  Object.keys(entry.errors.header).length > 0,
+                ),
+                quoteDone: Boolean(
+                  entry?.draft.quote.odometerKm != null ||
+                  entry?.draft.quote.discountAmount != null ||
+                  entry?.draft.quote.discountRate != null ||
+                  detail.data.totalAmountWithTax != null,
+                ),
+                quoteError: Boolean(
+                  entry?.errors?.quote && entry.errors.quote.length > 0,
+                ),
+                linesCount:
+                  entry?.draft.lines.length ??
+                  detail.data.services?.filter((s) => !s.externalDeletedAt)
+                    .length ??
+                  0,
+                linesError: Boolean(
+                  entry?.errors?.lines && entry.errors.lines.length > 0,
+                ),
+              }
+            : undefined
+        }
         print={{ onPrint: printer.print }}
         onOpenLinkedDocs={() => setLinkedDocsOpen(true)}
         linkedDocsCount={badges?.documents}
@@ -175,10 +200,8 @@ export function GarageCaseDetailDrawer({
           historyFailed,
           onOpenDocument: selection.open,
           onSelectCase: guard.selectCase,
-          QuoteLetterhead,
           entryForm: entry,
           onRevert: onRevert && ((target) => void onRevert(target)),
-          quoteTitle: t("v2.garageCases.quote.title", "Sổ báo giá"),
         })}
         rightPanel={sidePanel(false)}
         financialsRightPanel={sidePanel(true)}

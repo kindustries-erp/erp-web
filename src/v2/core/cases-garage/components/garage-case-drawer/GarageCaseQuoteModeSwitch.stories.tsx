@@ -1,8 +1,10 @@
 import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import "../../garageCases.locale";
-import { GarageCaseQuoteMode } from "./GarageCaseDrawer.type";
-import { GarageCaseQuoteModeSwitch } from "./GarageCaseQuoteModeSwitch";
+import {
+  GarageCaseQuoteMode,
+  GarageCaseQuoteModeSwitch,
+} from "./GarageCaseQuoteModeSwitch";
 
 function Demo({ initial }: { initial: GarageCaseQuoteMode }) {
   const [mode, setMode] = React.useState(initial);

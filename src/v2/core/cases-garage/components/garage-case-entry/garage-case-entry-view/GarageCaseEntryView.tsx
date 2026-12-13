@@ -17,6 +17,7 @@ import "../garageCaseEntry.locale";
 import { GarageCaseEntryHeader } from "../garage-case-entry-header";
 import { GarageCaseEntryLines } from "../garage-case-entry-lines";
 import { GarageCaseEntryQuote } from "../garage-case-entry-quote";
+import { GarageQuoteSummary } from "../../garage-case-quote";
 
 /** Bản nháp đang sửa và các thao tác, do tầng module cấp. */
 export interface GarageCaseEntryForm {
@@ -41,6 +42,8 @@ export interface GarageCaseEntryViewProps {
   onRevert?: (target: GarageCaseEntryRevertTarget) => void;
   /** Ô thêm ở đầu cột Thông tin báo giá (ví dụ Phân loại ERP khi tạo phiếu), do tầng module ghép. */
   quoteExtra?: React.ReactNode;
+  /** Cơ cấu chi phí (tải riêng) hiển thị cùng tổng kết báo giá bên dưới bảng hạng mục. */
+  summaryExtra?: React.ReactNode;
 }
 
 /**
@@ -53,6 +56,7 @@ export function GarageCaseEntryView({
   form,
   onRevert,
   quoteExtra,
+  summaryExtra,
 }: GarageCaseEntryViewProps) {
   const { t } = useV2Translation();
   return (
@@ -60,6 +64,7 @@ export function GarageCaseEntryView({
       <V2Stack gap="sm" className="xl:flex-row">
         <DrawerSection
           collapsible
+          sectionKey="header"
           className="min-w-0 xl:flex-1"
           title={t("v2.garageCaseEntry.headerTitle", "Thông tin phiếu")}
         >
@@ -73,6 +78,7 @@ export function GarageCaseEntryView({
         </DrawerSection>
         <DrawerSection
           collapsible
+          sectionKey="quote"
           className="min-w-0 xl:w-[24rem] xl:flex-none"
           title={t("v2.garageCaseEntry.quoteTitle", "Thông tin báo giá")}
         >
@@ -91,6 +97,7 @@ export function GarageCaseEntryView({
       </V2Stack>
       <DrawerSection
         collapsible
+        sectionKey="lines"
         title={t("v2.garageCaseEntry.linesTitle", "Hạng mục")}
         count={
           (form?.draft.lines ?? activeGarageCaseLines(record.services)).length
@@ -104,6 +111,19 @@ export function GarageCaseEntryView({
           onAdd={form?.onAddLine}
           onRevertLine={onRevert && ((lineId) => onRevert({ lineId }))}
         />
+      </DrawerSection>
+      <DrawerSection
+        collapsible
+        sectionKey="summary"
+        title={t(
+          "v2.garageCaseEntry.summaryTitle",
+          "Tổng kết & cơ cấu chi phí",
+        )}
+      >
+        <V2Stack gap="sm">
+          {summaryExtra}
+          <GarageQuoteSummary record={record} />
+        </V2Stack>
       </DrawerSection>
     </V2Stack>
   );

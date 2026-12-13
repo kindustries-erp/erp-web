@@ -4,25 +4,12 @@ import type { GarageCaseListItem, GarageCaseOrigin } from "../../cases";
 import type { GarageCaseStatus } from "../../kanban/garageCaseKanban.type";
 import type { GarageCasePrintKind } from "../garage-case-print/garageCasePrint.type";
 
-/** Ba tab đầu của drawer phiếu dịch vụ. */
+/** Bốn tab chính của drawer phiếu dịch vụ. */
 export enum GarageCaseDrawerSection {
   DETAIL = "detail",
+  FINANCIALS = "financials",
   CUSTOMER = "customer",
   HISTORY = "history",
-}
-
-/** Chế độ xem bên trong tab Chi tiết. */
-export enum GarageCaseDetailView {
-  QUOTE = "quote",
-  FINANCIALS = "financials",
-}
-
-/** Hai cách xem báo giá, chọn ở góc phải chế độ Chi tiết báo giá. */
-export enum GarageCaseQuoteMode {
-  /** Đầu phiếu và bảng hạng mục, sửa được khi bấm Chỉnh sửa. */
-  ENTRY = "entry",
-  /** Phiếu báo giá hoàn chỉnh, chỉ xem. */
-  DOCUMENT = "document",
 }
 
 export interface GarageCaseDrawerBadges {
@@ -73,8 +60,18 @@ export interface GarageCaseDrawerStatusChange {
   saving?: boolean;
 }
 
+export interface GarageCaseDrawerEntryProgress {
+  headerDone: boolean;
+  headerError?: boolean;
+  quoteDone: boolean;
+  quoteError?: boolean;
+  linesCount: number;
+  linesError?: boolean;
+}
+
 export interface GarageCaseDrawerProps {
   statusChange?: GarageCaseDrawerStatusChange;
+  entryProgress?: GarageCaseDrawerEntryProgress;
   /** Bỏ trống: không có menu In báo giá. */
   print?: GarageCaseDrawerPrint;
   /** Bỏ trống khi không được đồng bộ. */
@@ -89,11 +86,6 @@ export interface GarageCaseDrawerProps {
   error?: string | null;
   section: GarageCaseDrawerSection;
   onSectionChange: (section: GarageCaseDrawerSection) => void;
-  detailView: GarageCaseDetailView;
-  onDetailViewChange: (view: GarageCaseDetailView) => void;
-  /** Bỏ trống: Nhập liệu khi có `panels.entry`. */
-  quoteMode?: GarageCaseQuoteMode;
-  onQuoteModeChange?: (mode: GarageCaseQuoteMode) => void;
   badges?: GarageCaseDrawerBadges;
   panels: GarageCaseDrawerPanels;
   rightPanel?: React.ReactNode;

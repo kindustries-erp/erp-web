@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { act, renderHook } from "@testing-library/react";
-import {
-  GarageCaseDetailView,
-  GarageCaseDrawerSection,
-} from "@/v2/core/cases-garage";
+import { GarageCaseDrawerSection } from "@/v2/core/cases-garage";
 import { useGarageCaseDrawerView } from "./useGarageCaseDrawerView";
 import { GarageCaseDrawerTab } from "./useGarageCaseOpenParam";
 
@@ -13,21 +10,18 @@ const render = (openTab: GarageCaseDrawerTab) =>
   });
 
 describe("useGarageCaseDrawerView", () => {
-  it("openTab=financials mở tab Chi tiết ở chế độ Tài chính", () => {
+  it("openTab=financials mở thẳng main tab Tài chính", () => {
     const { result } = render(GarageCaseDrawerTab.FINANCIALS);
-    expect(result.current.section).toBe(GarageCaseDrawerSection.DETAIL);
-    expect(result.current.detailView).toBe(GarageCaseDetailView.FINANCIALS);
+    expect(result.current.section).toBe(GarageCaseDrawerSection.FINANCIALS);
   });
 
-  it("đổi phiếu đưa tab và chế độ xem về mặc định", () => {
+  it("đổi phiếu đưa tab về mặc định", () => {
     const { result, rerender } = render(GarageCaseDrawerTab.DETAIL);
     act(() => {
       result.current.setSection(GarageCaseDrawerSection.HISTORY);
-      result.current.setDetailView(GarageCaseDetailView.FINANCIALS);
     });
     expect(result.current.section).toBe(GarageCaseDrawerSection.HISTORY);
     rerender({ id: "case-2", tab: GarageCaseDrawerTab.DETAIL });
     expect(result.current.section).toBe(GarageCaseDrawerSection.DETAIL);
-    expect(result.current.detailView).toBe(GarageCaseDetailView.QUOTE);
   });
 });

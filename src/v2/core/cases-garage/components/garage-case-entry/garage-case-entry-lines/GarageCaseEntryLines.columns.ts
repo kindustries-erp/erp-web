@@ -22,17 +22,17 @@ export enum GarageEntryLineColumn {
 
 const C = GarageEntryLineColumn;
 const LAYOUT: Record<GarageEntryLineColumn, V2DrawerLinesLayout> = {
-  [C.INDEX]: { width: 44, align: "right" },
-  [C.TYPE]: { width: 64, align: "center" },
-  [C.CODE]: { width: 150 },
-  [C.NAME]: { grow: true, minWidth: 200, wrap: true },
-  [C.UNIT]: { width: 72 },
-  [C.QUANTITY]: { width: 88, align: "right" },
-  [C.UNIT_PRICE]: { width: 120, align: "right" },
-  [C.DISCOUNT]: { width: 110, align: "right" },
-  [C.TAX_RATE]: { width: 80, align: "right" },
-  [C.AMOUNT]: { width: 130, align: "right" },
-  [C.ACTIONS]: { width: 72, align: "center" },
+  [C.INDEX]: { width: 36, align: "right" },
+  [C.TYPE]: { width: 56, align: "center" },
+  [C.CODE]: { width: 120 },
+  [C.NAME]: { grow: true, minWidth: 160, wrap: true },
+  [C.UNIT]: { width: 64 },
+  [C.QUANTITY]: { width: 76, align: "right" },
+  [C.UNIT_PRICE]: { width: 100, align: "right" },
+  [C.DISCOUNT]: { width: 112, align: "right" },
+  [C.TAX_RATE]: { width: 68, align: "right" },
+  [C.AMOUNT]: { width: 108, align: "right" },
+  [C.ACTIONS]: { width: 56, align: "center" },
 };
 const FALLBACK: Record<GarageEntryLineColumn, string> = {
   [C.INDEX]: "#",

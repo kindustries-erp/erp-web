@@ -182,77 +182,132 @@ export function useGarageCasesListTab({
     [t, canUpdate, open, printRow],
   );
 
-  const tab: V2ModuleListTab<GarageCaseListItem> = {
-    key: GARAGE_CASES_TAB_KEY,
-    resetKey: statusGroup,
-    label: t("v2.garageCasesPage.tabs.cases", "Phiếu dịch vụ"),
-    kind: "list",
-    table: {
-      tableId: GARAGE_CASES_TABLE_ID,
-      columns,
-      getRowKey: (row) => row.id,
-      getRowClassName: getGarageCaseRowClassName,
-      rowActions,
-      onRowDoubleClick: (row) => open(row.id),
-      mode: "server",
-      fetchOptions: ({ columnKey, search, pageParam, filtersStr }) =>
-        casesApi.columnOptions({
-          column: columnKey,
-          search,
-          page: pageParam,
-          pageSize: OPTIONS_PAGE_SIZE,
-          filters: filtersStr,
-        }),
-      preferencesStorage: views.preferencesStorage,
-      viewPresetStorage: views.viewPresetStorage,
-      emptyLabel: t("v2.garageCasesPage.empty", "Không có phiếu dịch vụ nào"),
-      enableRowSelection: true,
-      selectOnRowClick: true,
-      selectedKeys,
-      onSelectionChange: setSelectedKeys,
-      selectionSummary: { primaryKey: "totalAmountWithTax" },
-      toolbar: {
-        search: {
-          placeholder: t(
-            "v2.garageCasesPage.search.placeholder",
-            "Tìm số chứng từ, biển số, số khung, khách hàng, SĐT, số tiền…",
-          ),
-        },
-        filterPanel: {},
-        enableFullscreen: true,
-        tableSettings: true,
-        viewModes: views.viewModes,
-        filterGroup: {
-          title: t("v2.table.filterGroupTitle", "Bộ lọc"),
-          items: garageCaseStatusGroupItems(t),
-          activeKey: statusGroup,
-          onChange: setStatusGroup,
-        },
-        bulkActions: buildGarageCasesBulkActions({
-          t,
-          selectedCount: selectedKeys.length,
-          onCompare: () =>
-            setCompareIds(selectedKeys.slice(0, MAX_COMPARE_CASES)),
-        }),
-        create: buildGarageCasesToolbarCreate({
-          t,
-          canCreate,
-          canSync,
-          onCreate: () => openNew(),
-          onOpenExport,
-          onOpenSync,
-          onOpenGuide,
-        }),
+  const handleRowDoubleClick = React.useCallback(
+    (row: GarageCaseListItem) => open(row.id),
+    [open],
+  );
+
+  const fetchOptions = React.useCallback(
+    ({
+      columnKey,
+      search,
+      pageParam,
+      filtersStr,
+    }: {
+      columnKey: string;
+      search: string;
+      pageParam: number;
+      filtersStr?: string;
+    }) =>
+      casesApi.columnOptions({
+        column: columnKey,
+        search,
+        page: pageParam,
+        pageSize: OPTIONS_PAGE_SIZE,
+        filters: filtersStr,
+      }),
+    [],
+  );
+
+  const toolbar = React.useMemo(
+    () => ({
+      search: {
+        placeholder: t(
+          "v2.garageCasesPage.search.placeholder",
+          "Tìm số chứng từ, biển số, số khung, khách hàng, SĐT, số tiền…",
+        ),
       },
-    },
-    useData: (query) => {
-      const params = toCaseListParams(query, statusGroup);
-      React.useEffect(() => {
-        tableParams.current = params;
-      });
-      return useCasesListQuery(query, onListError, statusGroup);
-    },
-  };
+      filterPanel: {},
+      enableFullscreen: true,
+      tableSettings: true,
+      viewModes: views.viewModes,
+      filterGroup: {
+        title: t("v2.table.filterGroupTitle", "Bộ lọc"),
+        items: garageCaseStatusGroupItems(t),
+        activeKey: statusGroup,
+        onChange: setStatusGroup,
+      },
+      bulkActions: buildGarageCasesBulkActions({
+        t,
+        selectedCount: selectedKeys.length,
+        onCompare: () =>
+          setCompareIds(selectedKeys.slice(0, MAX_COMPARE_CASES)),
+      }),
+      create: buildGarageCasesToolbarCreate({
+        t,
+        canCreate,
+        canSync,
+        onCreate: () => openNew(),
+        onOpenExport,
+        onOpenSync,
+        onOpenGuide,
+      }),
+    }),
+    [
+      t,
+      views.viewModes,
+      statusGroup,
+      setStatusGroup,
+      selectedKeys,
+      canCreate,
+      canSync,
+      openNew,
+      onOpenExport,
+      onOpenSync,
+      onOpenGuide,
+    ],
+  );
+
+  const tab: V2ModuleListTab<GarageCaseListItem> = React.useMemo(
+    () => ({
+      key: GARAGE_CASES_TAB_KEY,
+      resetKey: statusGroup,
+      label: t("v2.garageCasesPage.tabs.cases", "Phiếu dịch vụ"),
+      kind: "list",
+      table: {
+        tableId: GARAGE_CASES_TABLE_ID,
+        columns,
+        getRowKey: (row) => row.id,
+        getRowClassName: getGarageCaseRowClassName,
+        rowActions,
+        onRowDoubleClick: handleRowDoubleClick,
+        mode: "server",
+        fetchOptions,
+        preferencesStorage: views.preferencesStorage,
+        viewPresetStorage: views.viewPresetStorage,
+        emptyLabel: t("v2.garageCasesPage.empty", "Không có phiếu dịch vụ nào"),
+        enableRowSelection: true,
+        selectOnRowClick: true,
+        selectedKeys,
+        onSelectionChange: setSelectedKeys,
+        selectionSummary: { primaryKey: "totalAmountWithTax" },
+        toolbar,
+      },
+      useData: (query) => {
+        const params = React.useMemo(
+          () => toCaseListParams(query, statusGroup),
+          [query],
+        );
+        React.useEffect(() => {
+          tableParams.current = params;
+        }, [params]);
+        return useCasesListQuery(query, onListError, statusGroup);
+      },
+    }),
+    [
+      statusGroup,
+      t,
+      columns,
+      rowActions,
+      handleRowDoubleClick,
+      fetchOptions,
+      views.preferencesStorage,
+      views.viewPresetStorage,
+      selectedKeys,
+      toolbar,
+      onListError,
+    ],
+  );
 
   return {
     tab,

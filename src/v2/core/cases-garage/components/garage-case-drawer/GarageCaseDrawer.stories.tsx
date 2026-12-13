@@ -4,7 +4,6 @@ import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import "../../garageCases.locale";
 import { GarageCaseDrawer } from "./GarageCaseDrawer";
 import {
-  GarageCaseDetailView,
   GarageCaseDrawerSection,
   type GarageCaseDrawerProps,
 } from "./GarageCaseDrawer.type";
@@ -16,7 +15,6 @@ type DemoProps = Pick<
 
 function Demo({ loading, error, edit, sync }: DemoProps) {
   const [section, setSection] = React.useState(GarageCaseDrawerSection.DETAIL);
-  const [view, setView] = React.useState(GarageCaseDetailView.QUOTE);
   return (
     <GarageCaseDrawer
       open
@@ -32,8 +30,6 @@ function Demo({ loading, error, edit, sync }: DemoProps) {
       }
       section={section}
       onSectionChange={setSection}
-      detailView={view}
-      onDetailViewChange={setView}
       badges={{ documents: 3, customerCases: 12 }}
       panels={{
         quote: <V2Text>Chi tiết báo giá</V2Text>,

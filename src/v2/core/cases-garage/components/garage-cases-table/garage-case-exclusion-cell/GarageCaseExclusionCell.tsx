@@ -1,3 +1,4 @@
+import * as React from "react";
 import { ChevronDown, Plus, Square, CheckSquare } from "lucide-react";
 import {
   V2Badge,
@@ -30,6 +31,8 @@ export function GarageCaseExclusionCell({
   onChange,
 }: GarageCaseExclusionCellProps) {
   const { t } = useV2Translation();
+  const [activated, setActivated] = React.useState(false);
+  const [open, setOpen] = React.useState(false);
   const debtLocked = isCaseDebtRuleLocked(item);
   const rules: { key: RuleKey; short: string; label: string }[] = [
     {
@@ -62,7 +65,13 @@ export function GarageCaseExclusionCell({
         "max-w-full gap-1",
         !active.length && "border-dashed text-muted-fg",
       )}
-      onClick={(event) => event.stopPropagation()}
+      onClick={(event) => {
+        event.stopPropagation();
+        if (!activated) {
+          setActivated(true);
+          setOpen(true);
+        }
+      }}
     >
       {active.length ? (
         active.map((rule) => (
@@ -81,11 +90,13 @@ export function GarageCaseExclusionCell({
       {canUpdate && <V2Icon icon={ChevronDown} size={10} />}
     </V2Button>
   );
-  if (!canUpdate) return trigger;
+  if (!canUpdate || !activated) return trigger;
 
   return (
     <V2Dropdown
       align="center"
+      open={open}
+      onOpenChange={setOpen}
       title={t("v2.garageCases.columns.exclusionRules", "Quy tắc loại trừ")}
       trigger={trigger}
       items={rules.map((rule) => {

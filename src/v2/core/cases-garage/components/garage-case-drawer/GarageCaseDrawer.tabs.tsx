@@ -1,9 +1,7 @@
-import { FileText, History, Users } from "lucide-react";
+import { FileText, History, Users, Wallet } from "lucide-react";
 import type { V2TabItemData } from "@/v2/shared/components/molecules/v2-tab-bar";
 import {
-  GarageCaseDetailView,
   GarageCaseDrawerSection,
-  GarageCaseQuoteMode,
   type GarageCaseDrawerProps,
 } from "./GarageCaseDrawer.type";
 
@@ -11,23 +9,28 @@ type Translate = (key: string, fallback: string) => string;
 
 type TabInput = Pick<
   GarageCaseDrawerProps,
-  "badges" | "panels" | "rightPanel" | "financialsRightPanel" | "detailView"
+  "badges" | "panels" | "rightPanel" | "financialsRightPanel"
 >;
 
 export function buildGarageCaseDrawerTabs(
   t: Translate,
-  { badges, panels, rightPanel, financialsRightPanel, detailView }: TabInput,
+  { badges, panels, rightPanel, financialsRightPanel }: TabInput,
 ): V2TabItemData[] {
   return [
     {
       key: GarageCaseDrawerSection.DETAIL,
       label: t("v2.garageCases.caseDrawer.tabs.detail", "Chi tiết"),
       icon: FileText,
+      content: panels.entry ?? panels.quote,
+      rightPanel,
+    },
+    {
+      key: GarageCaseDrawerSection.FINANCIALS,
+      label: t("v2.garageCases.caseDrawer.views.financials", "Tài chính"),
+      icon: Wallet,
       badgeCount: badges?.documents,
-      rightPanel:
-        detailView === GarageCaseDetailView.FINANCIALS
-          ? (financialsRightPanel ?? rightPanel)
-          : rightPanel,
+      content: panels.financials,
+      rightPanel: financialsRightPanel ?? rightPanel,
     },
     {
       key: GarageCaseDrawerSection.CUSTOMER,
@@ -45,40 +48,6 @@ export function buildGarageCaseDrawerTabs(
       icon: History,
       badgeCount: badges?.historyItems,
       content: panels.history,
-    },
-  ];
-}
-
-/** Chế độ báo giá đang hiện: chưa chọn thì Nhập liệu khi có bảng nhập liệu. */
-export const resolveGarageQuoteMode = ({
-  panels,
-  quoteMode,
-}: Pick<GarageCaseDrawerProps, "panels" | "quoteMode">) =>
-  panels.entry && quoteMode !== GarageCaseQuoteMode.DOCUMENT
-    ? GarageCaseQuoteMode.ENTRY
-    : GarageCaseQuoteMode.DOCUMENT;
-
-export function buildGarageCaseDetailViewTabs(
-  t: Translate,
-  {
-    badges,
-    panels,
-    quoteMode,
-  }: Pick<GarageCaseDrawerProps, "badges" | "panels" | "quoteMode">,
-): V2TabItemData[] {
-  const entry =
-    resolveGarageQuoteMode({ panels, quoteMode }) === GarageCaseQuoteMode.ENTRY;
-  return [
-    {
-      key: GarageCaseDetailView.QUOTE,
-      label: t("v2.garageCases.caseDrawer.views.quote", "Chi tiết báo giá"),
-      content: entry ? panels.entry : panels.quote,
-    },
-    {
-      key: GarageCaseDetailView.FINANCIALS,
-      label: t("v2.garageCases.caseDrawer.views.financials", "Tài chính"),
-      badgeCount: badges?.documents,
-      content: panels.financials,
     },
   ];
 }

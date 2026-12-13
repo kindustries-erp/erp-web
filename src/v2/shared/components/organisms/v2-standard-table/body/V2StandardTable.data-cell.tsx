@@ -3,6 +3,7 @@ import { flexRender } from "@tanstack/react-table";
 import type { Cell } from "@tanstack/react-table";
 import {
   AppTooltip,
+  findEllipsizedText,
   useEllipsisTooltip,
 } from "@/v2/shared/components/atoms/v2-tooltip";
 import { TableCell } from "@/v2/shared/ui";
@@ -36,11 +37,26 @@ function V2TableDataCellInner<T>({
   const ellipsis = useEllipsisTooltip<HTMLTableCellElement>({
     ignoreNested: true,
   });
+  const [tooltipMounted, setTooltipMounted] = React.useState(false);
+
+  const handleRevealTooltip = React.useCallback(() => {
+    if (isUtilityCell || tooltipMounted) return;
+    if (findEllipsizedText(ellipsis.targetRef.current, true)) {
+      setTooltipMounted(true);
+      ellipsis.onOpenChange(true);
+    }
+  }, [isUtilityCell, tooltipMounted, ellipsis]);
 
   const cellNode = (
     <TableCell
       ref={isUtilityCell ? undefined : ellipsis.targetRef}
       style={{ width: size }}
+      onMouseEnter={
+        isUtilityCell || tooltipMounted ? undefined : handleRevealTooltip
+      }
+      onFocus={
+        isUtilityCell || tooltipMounted ? undefined : handleRevealTooltip
+      }
       className={cn(
         "border-r border-border py-1 text-xs",
         isUtilityCell ? "px-1 text-center" : "truncate px-2",
@@ -52,7 +68,7 @@ function V2TableDataCellInner<T>({
     </TableCell>
   );
 
-  if (isUtilityCell) {
+  if (isUtilityCell || !tooltipMounted) {
     return cellNode;
   }
 

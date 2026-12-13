@@ -7,7 +7,7 @@ export const procurementLineNoteColumn: ProcurementLineColumn = {
   id: "note",
   headerKey: "v2.procurement.lines.note",
   defaultHeader: "Ghi chú",
-  layout: { width: 200, align: "left", wrap: true },
+  layout: { width: 150, align: "left", wrap: true },
   renderCell: ({ viewing, line, onPatch, t }) =>
     viewing ? (
       <V2Text className="text-xs">{line.description || "—"}</V2Text>

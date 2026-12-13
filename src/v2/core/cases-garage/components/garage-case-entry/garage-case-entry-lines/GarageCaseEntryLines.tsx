@@ -16,6 +16,7 @@ import {
   type GarageCaseEntryLineDraft,
 } from "../garageCaseEntryLines.helper";
 import "../garageCaseEntry.locale";
+import { GarageCaseEntryBulkBar } from "./GarageCaseEntryBulkBar";
 import { GarageCaseEntryLineCell } from "./GarageCaseEntryLineCell";
 import {
   buildGarageEntryLineColumns,
@@ -46,15 +47,57 @@ export function GarageCaseEntryLines({
   onRevertLine,
 }: GarageCaseEntryLinesProps) {
   const { t } = useV2Translation();
-  const originals = activeGarageCaseLines(lines);
-  const byId = new Map(originals.map((line) => [line.id, line]));
+  const originals = React.useMemo(() => activeGarageCaseLines(lines), [lines]);
+  const byId = React.useMemo(
+    () => new Map(originals.map((line) => [line.id, line])),
+    [originals],
+  );
   const editing = Boolean(drafts && onChange);
-  const rows = drafts ?? originals.map(createGarageCaseLineDraft);
-  const total = sumGarageEntryLinesBeforeTax(lines, rows);
-  const replace = (key: string, next?: GarageCaseEntryLineDraft) =>
-    onChange?.(
-      rows.flatMap((row) => (row.key !== key ? [row] : next ? [next] : [])),
-    );
+  const rows = React.useMemo(
+    () => drafts ?? originals.map(createGarageCaseLineDraft),
+    [drafts, originals],
+  );
+  const total = React.useMemo(
+    () => sumGarageEntryLinesBeforeTax(lines, rows),
+    [lines, rows],
+  );
+  const columns = React.useMemo(() => buildGarageEntryLineColumns(t), [t]);
+  const rowsRef = React.useRef(rows);
+  rowsRef.current = rows;
+  const onChangeRef = React.useRef(onChange);
+  onChangeRef.current = onChange;
+  const onRevertLineRef = React.useRef(onRevertLine);
+  onRevertLineRef.current = onRevertLine;
+
+  const replace = React.useCallback(
+    (key: string, next?: GarageCaseEntryLineDraft) =>
+      onChangeRef.current?.(
+        rowsRef.current.flatMap((row) =>
+          row.key !== key ? [row] : next ? [next] : [],
+        ),
+      ),
+    [],
+  );
+
+  const renderCell = React.useCallback(
+    (column: { id: string }, row: GarageCaseEntryLineDraft, index: number) => (
+      <GarageCaseEntryLineCell
+        column={column.id}
+        draft={row}
+        index={index}
+        original={row.lineId ? byId.get(row.lineId) : undefined}
+        editing={editing}
+        onChange={(next) => replace(row.key, next)}
+        onRemove={() => replace(row.key)}
+        onRevert={
+          onRevertLineRef.current && row.lineId
+            ? () => onRevertLineRef.current?.(row.lineId as string)
+            : undefined
+        }
+      />
+    ),
+    [byId, editing, replace],
+  );
   const title = t("v2.garageCaseEntry.linesTitle", "Hạng mục");
   const container = React.useRef<HTMLDivElement>(null);
   const focusNew = React.useRef(false);
@@ -93,25 +136,10 @@ export function GarageCaseEntryLines({
     >
       <V2DrawerLinesTable<GarageCaseEntryLineDraft>
         ariaLabel={title}
-        columns={buildGarageEntryLineColumns(t)}
+        columns={columns}
         rows={rows}
         getRowKey={(row) => row.key}
-        renderCell={(column, row, index) => (
-          <GarageCaseEntryLineCell
-            column={column.id}
-            draft={row}
-            index={index}
-            original={row.lineId ? byId.get(row.lineId) : undefined}
-            editing={editing}
-            onChange={(next) => replace(row.key, next)}
-            onRemove={() => replace(row.key)}
-            onRevert={
-              onRevertLine && row.lineId
-                ? () => onRevertLine(row.lineId as string)
-                : undefined
-            }
-          />
-        )}
+        renderCell={renderCell}
         footerLabel={t("v2.garageCaseEntry.total", "Tổng cộng")}
         footerCells={{
           [GarageEntryLineColumn.AMOUNT]: formatQuoteNumber(total),
@@ -130,6 +158,25 @@ export function GarageCaseEntryLines({
             .join(", ")}
           )
         </V2Text>
+      )}
+      {editing && rows.length > 0 && (
+        <GarageCaseEntryBulkBar
+          onApplyTax={(rate) =>
+            onChange?.(rows.map((row) => ({ ...row, taxRate: rate })))
+          }
+          onApplyDiscountPct={(pct) =>
+            onChange?.(
+              rows.map((row) => {
+                const base = (row.quantity ?? 0) * (row.unitPrice ?? 0);
+                return {
+                  ...row,
+                  lineDiscountAmount:
+                    Math.round(((base * pct) / 100) * 100) / 100,
+                };
+              }),
+            )
+          }
+        />
       )}
       {editing && onAdd && (
         <V2Stack gap="xs" className="flex-row items-center">

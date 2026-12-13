@@ -153,18 +153,12 @@ describe("GarageCaseDetailDrawer", () => {
     });
   });
 
-  it("tab Chi tiết hiện báo giá, cơ cấu chi phí và đầu công ty được ghép", async () => {
+  it("tab Chi tiết hiện hợp nhất thông tin phiếu, báo giá, hạng mục và cơ cấu chi phí", async () => {
     renderDrawer(GarageCaseDrawerTab.DETAIL, "case-1", () => (
       <p>dau-cong-ty</p>
     ));
-    // Mặc định mở Nhập liệu; phiếu báo giá nằm ở Xem phiếu.
     await screen.findByTestId("garage-case-entry-view");
-    expect(screen.queryByTestId("garage-quote-document")).toBeNull();
-    fireEvent.click(screen.getByText("Xem phiếu"));
     await screen.findByTestId("garage-quote-cost");
-    expect(screen.getByTestId("garage-quote-document")).toHaveTextContent(
-      "dau-cong-ty",
-    );
     expect(caseFinancialsApi.grossProfit).toHaveBeenCalledWith("case-1");
   });
 

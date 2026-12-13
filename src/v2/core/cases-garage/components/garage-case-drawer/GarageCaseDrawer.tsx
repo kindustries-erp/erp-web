@@ -5,24 +5,23 @@ import {
   V2DrawerSize,
   V2StandardDrawer,
 } from "@/v2/shared/components/organisms/v2-standard-drawer";
+import {
+  V2SectionNav,
+  V2SectionNavVariant,
+} from "@/v2/shared/components/molecules/v2-section-nav";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { GarageCaseStatusBadge } from "../garage-case-status-badge";
 import { GarageCaseStatusSelect } from "../garage-case-status-select";
-import {
-  buildGarageCaseDetailViewTabs,
-  buildGarageCaseDrawerTabs,
-  resolveGarageQuoteMode,
-} from "./GarageCaseDrawer.tabs";
+import { buildGarageCaseDrawerTabs } from "./GarageCaseDrawer.tabs";
 import "../garage-case-print/garageCasePrint.locale";
 import {
   buildGarageCaseDrawerActions,
   buildGarageCaseDrawerPrintItems,
 } from "./GarageCaseDrawer.edit";
 import { GarageCaseDrawerSkeleton } from "./GarageCaseDrawerSkeleton";
-import { GarageCaseQuoteModeSwitch } from "./GarageCaseQuoteModeSwitch";
+import { useGarageCaseSectionNav } from "./useGarageCaseSectionNav";
 import {
-  GarageCaseDetailView,
   GarageCaseDrawerSection,
   type GarageCaseDrawerProps,
 } from "./GarageCaseDrawer.type";
@@ -30,7 +29,7 @@ import {
 /** Vỏ drawer phiếu dịch vụ: tiêu đề, 3 tab, chế độ xem và cột phải. Nội dung do nơi dùng truyền vào. */
 export function GarageCaseDrawer(props: GarageCaseDrawerProps) {
   const { t } = useV2Translation();
-  const { caseRecord, loading, section, detailView } = props;
+  const { caseRecord, loading, section } = props;
   const content = loading
     ? {
         ...props,
@@ -50,19 +49,20 @@ export function GarageCaseDrawer(props: GarageCaseDrawerProps) {
   const edit = loading ? undefined : props.edit;
   const editing = Boolean(edit?.editing);
   const [collapsed, setCollapsed] = React.useState(false);
-  const showDetailViews =
-    section === GarageCaseDrawerSection.DETAIL && !loading;
-  const { onQuoteModeChange } = props;
-  const quoteModeSwitch =
-    showDetailViews &&
-    detailView === GarageCaseDetailView.QUOTE &&
-    props.panels.entry &&
-    onQuoteModeChange ? (
-      <GarageCaseQuoteModeSwitch
-        value={resolveGarageQuoteMode(props)}
-        onChange={onQuoteModeChange}
-      />
-    ) : undefined;
+  const sectionNav = useGarageCaseSectionNav(props.entryProgress);
+  const showHeaderNav =
+    !isMobile &&
+    !loading &&
+    section === GarageCaseDrawerSection.DETAIL &&
+    sectionNav.items.length > 0;
+  const headerNav = showHeaderNav ? (
+    <V2SectionNav
+      variant={V2SectionNavVariant.HEADER}
+      items={sectionNav.items}
+      ariaLabel={t("v2.garageCaseEntry.headerTitle", "Tiến độ phiếu")}
+      scrollRootRef={sectionNav.scrollRootRef}
+    />
+  ) : undefined;
   // Form sửa nằm ở cột phải: bắt đầu sửa thì mở lại cột đang thu gọn.
   const [wasEditing, setWasEditing] = React.useState(editing);
   if (wasEditing !== editing) {
@@ -101,6 +101,7 @@ export function GarageCaseDrawer(props: GarageCaseDrawerProps) {
       size={V2DrawerSize.XL}
       layout={V2DrawerLayout.TWO_COLUMNS}
       title={caseRecord ? `${title}: ${caseRecord.caseCode}` : title}
+      headerNav={headerNav}
       titleExtra={
         props.statusChange && !editing && !loading ? (
           <GarageCaseStatusSelect {...props.statusChange} />
@@ -115,15 +116,8 @@ export function GarageCaseDrawer(props: GarageCaseDrawerProps) {
       onTabChange={(key) =>
         props.onSectionChange(key as GarageCaseDrawerSection)
       }
-      leftTabs={
-        showDetailViews ? buildGarageCaseDetailViewTabs(t, content) : undefined
-      }
-      leftTabExtra={quoteModeSwitch}
-      activeLeftTabKey={detailView}
-      onLeftTabChange={(key) =>
-        props.onDetailViewChange(key as GarageCaseDetailView)
-      }
     >
+      <div ref={sectionNav.anchorRef} className="hidden" />
       {loading ? (
         <GarageCaseDrawerSkeleton
           rows={5}

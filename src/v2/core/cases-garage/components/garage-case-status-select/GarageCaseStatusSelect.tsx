@@ -1,10 +1,12 @@
 import * as React from "react";
-import { V2Combobox } from "@/v2/shared/components/molecules/v2-combobox";
+import { Check, ChevronDown } from "lucide-react";
+import { V2Button, V2Dropdown, V2Icon } from "@/v2/shared/components";
 import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { GarageCaseOrigin } from "../../cases";
 import type { GarageCaseStatus } from "../../kanban/garageCaseKanban.type";
 import { allowedStatuses } from "../../workshop/garageWorkshop.track";
+import { GarageCaseStatusBadge } from "../garage-case-status-badge";
 import "../../garageCases.locale";
 
 /** Thứ tự hiển thị trạng thái, theo luồng xưởng. */
@@ -50,17 +52,55 @@ export function GarageCaseStatusSelect({
 
   return (
     <>
-      <V2Combobox
-        aria-label={k("label", "Trạng thái phiếu")}
-        className="h-7 w-36 text-xs"
-        searchable={false}
-        value={status}
-        options={STATUS_ORDER.filter((s) => allowed.has(s)).map((s) => ({
-          value: s,
-          label: label(s),
-        }))}
-        onValueChange={pick}
-        disabled={saving || allowed.size <= 1}
+      <V2Dropdown
+        align="start"
+        title={k("label", "Trạng thái phiếu")}
+        trigger={
+          <V2Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            aria-label={k("label", "Trạng thái phiếu")}
+            disabled={saving}
+            className="h-auto gap-1 rounded-full px-1 py-0.5"
+          >
+            <GarageCaseStatusBadge status={label(status)} />
+            <V2Icon icon={ChevronDown} size={12} className="text-muted-fg" />
+          </V2Button>
+        }
+        groups={[
+          {
+            groupLabel:
+              origin === "KGARA_SYNC"
+                ? t(
+                    "v2.garageCases.workshop.add.overrideHint",
+                    "Chỉ đổi trên ERP, trạng thái ở KGara giữ nguyên.",
+                  )
+                : undefined,
+            items: STATUS_ORDER.map((s) => {
+              const canMove = allowed.has(s);
+              return {
+                key: s,
+                label: label(s),
+                icon:
+                  s === status ? <V2Icon icon={Check} size={14} /> : undefined,
+                variant:
+                  s === "CANCELLED"
+                    ? ("danger" as const)
+                    : ("default" as const),
+                disabled: s === status || !canMove,
+                disabledReason: !canMove
+                  ? t("v2.garageCases.workshop.error.invalidMove", {
+                      defaultValue: "Không chuyển được từ {{from}} sang {{to}}",
+                      from: label(status),
+                      to: label(s),
+                    })
+                  : undefined,
+                onClick: () => pick(s),
+              };
+            }),
+          },
+        ]}
       />
       <V2ConfirmModal
         open={confirmCancel}
