@@ -1,0 +1,358 @@
+// E2E Cấn trừ dòng tiền V2 (/cashflow-management-v2), plan netoff-flow-v2.
+// A. Drawer: cấn 2 hóa đơn vào 1 dòng thu, công nợ V1 thấy đúng. B. Gỡ cả hai, số về 0.
+// C. Đối chiếu: tải file, kiểm dropdown, sửa, upload, xác nhận, áp. D. Lịch sử: hoàn tác.
+// E. Mobile 390x844: drawer cấn trừ và đối chiếu không tràn ngang.
+// CÓ GHI DB và R2: chỉ chạy trên DB dev/demo. Cấn thử được gỡ/hoàn tác; `finally` dọn phần sót.
+// Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin).
+// Chạy: bun run e2e:cashflow-netoff-v2
+import { chromium } from "playwright-core";
+import { createRequire } from "node:module";
+import { mkdirSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
+
+// exceljs nằm ở repo API (web không phụ thuộc exceljs); chỉ E2E cần để sửa file.
+const ExcelJS = createRequire(
+  new URL("../../erp-api/package.json", import.meta.url),
+)("exceljs");
+
+const API = resolveApiUrl();
+const WEB = resolveWebUrl();
+const PASSWORD = process.env.E2E_PASSWORD;
+const EMAIL = process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
+const CHROME = process.env.E2E_CHROME_PATH ?? "/usr/bin/google-chrome";
+if (!PASSWORD) {
+  console.error("Thiếu E2E_PASSWORD.");
+  process.exit(2);
+}
+const SHOTS = new URL("./.artifacts/", import.meta.url).pathname;
+mkdirSync(SHOTS, { recursive: true });
+const VOUCHERS = "/api/v2/cashflow-vouchers-management";
+const NETOFF = "/api/v2/netoff-flow-finance";
+const PAGE_URL = `${WEB}/cashflow-management-v2`;
+const results = [];
+const check = (step, pass, detail = "") => {
+  results.push({ step, pass: !!pass });
+  console.log(
+    `${pass ? "PASS" : "FAIL"}  ${step}${detail ? " — " + String(detail).slice(0, 1500) : ""}`,
+  );
+};
+const shot = (page, name) =>
+  page
+    .screenshot({ path: `${SHOTS}cashflow-netoff-v2-${name}.png` })
+    .catch(() => {});
+async function step(name, page, fn) {
+  try {
+    await fn();
+  } catch (err) {
+    await shot(page, `fail-${name.slice(0, 2)}`);
+    check(name, false, err instanceof Error ? err.message : err);
+  }
+}
+
+// ---------- API ----------
+const login = await fetch(`${API}/api/v2/auth-sessions/login`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ email: EMAIL, password: PASSWORD }),
+});
+const token = (await login.json()).data?.accessToken;
+check("A0 đăng nhập API", Boolean(token));
+const api = async (method, path, body, headers = {}) => {
+  const res = await fetch(`${API}${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      ...headers,
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await res.text();
+  const json = text ? JSON.parse(text) : null;
+  return { status: res.status, data: json?.data ?? json };
+};
+const netoff = async (id) => (await api("GET", `${NETOFF}/sources/${id}`)).data;
+
+// Dòng thu chưa cấn, chưa hạch toán, không chi nhánh, có 2 hóa đơn gợi ý còn dư.
+let target = null;
+let invoices = [];
+const list = await api("GET", `${VOUCHERS}?transactionType=IN&pageSize=200`);
+for (const row of list.data?.items ?? []) {
+  if (row.branchIds?.length || row.amount < 5000) continue;
+  const d = await netoff(row.id);
+  const s = d?.source;
+  if (!s || s.blockedReason || s.journalPosted || s.used > 0) continue;
+  const found = await api(
+    "GET",
+    `${NETOFF}/sources/${row.id}/suggestions?search=1&limit=50`,
+  );
+  const open = (found.data?.items ?? []).filter((i) => i.remaining >= 5000);
+  if (open.length >= 2) {
+    target = (await api("GET", `${VOUCHERS}/${row.id}`)).data;
+    invoices = open.slice(0, 2);
+    break;
+  }
+}
+check("A0 có dòng thu và 2 hóa đơn để thử", target, target?.voucherCode);
+if (!target) process.exit(1);
+const tab = target.sourceType === "BANK" ? "bank" : "cash";
+const originalNote = target.note ?? "";
+
+// ---------- UI ----------
+const browser = await chromium.launch({
+  executablePath: CHROME,
+  args: ["--no-sandbox"],
+});
+const uiLogin = async (context) => {
+  const page = await context.newPage();
+  page.setDefaultTimeout(25000);
+  await page.goto(WEB, { waitUntil: "domcontentloaded" });
+  await page.fill("input[type=email]", EMAIL);
+  await page.fill("input[type=password]", PASSWORD);
+  await page.click("button[type=submit]");
+  await page.waitForFunction(
+    () => !document.querySelector("input[type=password]"),
+    null,
+    { timeout: 30000 },
+  );
+  return page;
+};
+const overflowX = (page) =>
+  page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth + 1,
+  );
+const posted = (page, suffix) => {
+  const wait = page.waitForResponse(
+    (r) =>
+      r.request().method() === "POST" &&
+      new URL(r.url()).pathname.endsWith(suffix),
+    { timeout: 30000 },
+  );
+  // Bước bấm nút hỏng trước thì promise này không ai chờ; đừng làm sập cả script.
+  wait.catch(() => {});
+  return wait;
+};
+
+const desktop = await browser.newContext({
+  viewport: { width: 1600, height: 1000 },
+  acceptDownloads: true,
+});
+const page = await uiLogin(desktop);
+const drawerUrl = `${PAGE_URL}?tab=${tab}&open=${target.id}`;
+let batchId = null;
+
+try {
+  await step("A1 cấn 2 hóa đơn trong drawer", page, async () => {
+    await page.goto(drawerUrl, { waitUntil: "domcontentloaded" });
+    for (const [index, invoice] of invoices.entries()) {
+      await page.getByLabel("Tìm số hóa đơn hoặc đối tác").fill(invoice.code);
+      await page
+        .getByRole("button", { name: `Chọn ${invoice.code}`, exact: true })
+        .click();
+      const input = page.getByLabel(`Số tiền cấn cho ${invoice.code}`);
+      // Ô số tiền được điền sẵn: chọn hết rồi gõ như người dùng.
+      await input.click();
+      await input.press("Control+a");
+      await input.pressSequentially(String(1000 * (index + 1)));
+      await input.blur();
+    }
+    await page.getByRole("button", { name: "Cấn trừ", exact: true }).click();
+    const wait = posted(page, "/allocations");
+    await page
+      .getByRole("button", { name: "Cấn trừ", exact: true })
+      .last()
+      .click();
+    const res = await wait;
+    const after = await netoff(target.id);
+    check(
+      "A1 cấn 2 hóa đơn trong drawer",
+      res.ok() && after.source.used === 3000 && after.items.length === 2,
+      `${res.status()} used=${after.source.used}`,
+    );
+    await page.getByText("Đã cấn trừ").first().scrollIntoViewIfNeeded();
+    await shot(page, "drawer");
+  });
+
+  await step("A2 công nợ V1 thấy đúng", page, async () => {
+    const v1 = await api(
+      "GET",
+      `/api/v1/bank-transactions-core/transactions/${target.id}`,
+    );
+    const total = Number(v1.data?.netOffAmount);
+    check("A2 công nợ V1 thấy đúng", total === 3000, `v1=${total}`);
+  });
+
+  await step("B1 gỡ cả hai phân bổ", page, async () => {
+    for (let i = 0; i < 2; i++) {
+      await page.getByRole("button", { name: /^Gỡ/ }).first().click();
+      const wait = posted(page, "/reverse");
+      await page
+        .getByRole("button", { name: "Gỡ cấn trừ", exact: true })
+        .click();
+      await wait;
+      await page.waitForTimeout(800);
+    }
+    const after = await netoff(target.id);
+    check("B1 gỡ cả hai phân bổ", after.source.used === 0, after.source.used);
+  });
+
+  await step("C1 tải file đối chiếu", page, async () => {
+    await page.goto(`${PAGE_URL}?tab=${tab}`, {
+      waitUntil: "domcontentloaded",
+    });
+    await page.getByRole("button", { name: "Đối chiếu", exact: true }).click();
+    const download = page.waitForEvent("download", { timeout: 60000 });
+    await page.getByRole("button", { name: "Tải file Excel" }).click();
+    const path = `${SHOTS}doi-chieu.xlsx`;
+    await (await download).saveAs(path);
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.readFile(path);
+    const ws = wb.getWorksheet("Đối chiếu");
+    const headers = ws.getRow(1).values;
+    const column = (name) => headers.indexOf(name);
+    let rowNumber = 0;
+    ws.eachRow((r, n) => {
+      if (r.getCell(column("Mã dòng tiền")).value === target.voucherCode) {
+        rowNumber = n;
+      }
+    });
+    const cell = (name) => ws.getRow(rowNumber).getCell(column(name));
+    let label = "";
+    wb.getWorksheet("DanhMuc")
+      .getColumn(1)
+      .eachCell((c) => {
+        if (String(c.value).startsWith(`${invoices[0].code} · `)) {
+          label = String(c.value);
+        }
+      });
+    const dropdowns = [
+      "Hóa đơn",
+      "Đối tác",
+      "Phân loại",
+      "Mục đích",
+      "Chi nhánh",
+    ]
+      .map((name) => cell(name).dataValidation?.type)
+      .every((type) => type === "list");
+    check(
+      "C1 file có dòng, HĐ và đủ dropdown",
+      rowNumber > 1 && label && dropdowns,
+      `row=${rowNumber} label=${label}`,
+    );
+    cell("Hóa đơn").value = label;
+    cell("Số tiền cấn trừ").value = 1000;
+    cell("Ghi chú").value = "[E2E] đối chiếu";
+    await wb.xlsx.writeFile(`${SHOTS}doi-chieu-sua.xlsx`);
+  });
+
+  await step("C2 upload, xem khác biệt, chưa ghi", page, async () => {
+    const wait = posted(page, "/reconciliation/preview");
+    await page
+      .locator("input[type=file]")
+      .setInputFiles(`${SHOTS}doi-chieu-sua.xlsx`);
+    const res = await wait;
+    const body = await res.json();
+    batchId = body.data?.batchId ?? body.batchId;
+    await page.getByRole("button", { name: "Áp dụng 2 thay đổi" }).waitFor();
+    const after = await netoff(target.id);
+    await shot(page, "preview");
+    check(
+      "C2 upload, xem khác biệt, chưa ghi",
+      res.ok() && after.source.used === 0,
+      `${res.status()} used=${after.source.used}`,
+    );
+  });
+
+  await step("C3 xác nhận rồi áp", page, async () => {
+    await page.getByRole("button", { name: "Áp dụng 2 thay đổi" }).click();
+    const wait = posted(page, "/apply");
+    await page.getByRole("button", { name: /^Xác nhận$/ }).click();
+    const res = await wait;
+    const after = await netoff(target.id);
+    const note = (await api("GET", `${VOUCHERS}/${target.id}`)).data.note;
+    check(
+      "C3 xác nhận rồi áp",
+      res.ok() && after.source.used === 1000 && note === "[E2E] đối chiếu",
+      `${res.status()} used=${after.source.used} note=${note}`,
+    );
+  });
+
+  await step("D1 lịch sử và hoàn tác", page, async () => {
+    await page.getByRole("tab", { name: "Lịch sử" }).click();
+    const applied = page.locator("tbody tr", { hasText: "Đã áp dụng" }).first();
+    await applied.waitFor();
+    await shot(page, "history");
+    await applied.getByRole("button").last().click();
+    await page.getByText("Hoàn tác", { exact: true }).last().click();
+    await page.getByText("Hoàn tác lô đối chiếu").waitFor();
+    const wait = posted(page, "/revert");
+    await page
+      .getByRole("button", { name: "Hoàn tác", exact: true })
+      .last()
+      .click();
+    const res = await wait;
+    const after = await netoff(target.id);
+    const note = (await api("GET", `${VOUCHERS}/${target.id}`)).data.note ?? "";
+    check(
+      "D1 lịch sử và hoàn tác",
+      res.ok() && after.source.used === 0 && note === originalNote,
+      `${res.status()} used=${after.source.used} note=${note}`,
+    );
+  });
+
+  const mobile = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const small = await uiLogin(mobile);
+  await step("E1 drawer cấn trừ ở 390px", small, async () => {
+    await small.goto(drawerUrl, { waitUntil: "domcontentloaded" });
+    const search = small.getByLabel("Tìm số hóa đơn hoặc đối tác");
+    await search.scrollIntoViewIfNeeded();
+    await search.fill(invoices[0].code);
+    const pick = small.getByRole("button", {
+      name: `Chọn ${invoices[0].code}`,
+      exact: true,
+    });
+    await pick.scrollIntoViewIfNeeded();
+    await pick.click();
+    await shot(small, "mobile-drawer");
+    check("E1 drawer cấn trừ ở 390px", !(await overflowX(small)));
+  });
+  await step("E2 đối chiếu ở 390px", small, async () => {
+    await small.goto(`${PAGE_URL}?tab=${tab}`, {
+      waitUntil: "domcontentloaded",
+    });
+    await small.getByRole("button", { name: "Đối chiếu", exact: true }).click();
+    await small.getByRole("button", { name: "Tải file Excel" }).waitFor();
+    const wait = posted(small, "/reconciliation/preview");
+    await small
+      .locator("input[type=file]")
+      .setInputFiles(`${SHOTS}doi-chieu-sua.xlsx`);
+    await wait;
+    await small.getByRole("button", { name: /^Áp dụng/ }).waitFor();
+    await shot(small, "mobile-preview");
+    check("E2 đối chiếu ở 390px", !(await overflowX(small)));
+  });
+} finally {
+  // Dọn phần sót: đảo mọi phân bổ còn lại trên dòng thử, trả ghi chú.
+  const left = await netoff(target.id);
+  for (const item of left?.items ?? []) {
+    await api(
+      "POST",
+      `${NETOFF}/allocations/${item.id}/reverse`,
+      { reason: "[E2E] dọn" },
+      { "Idempotency-Key": randomUUID() },
+    );
+  }
+  await api("PATCH", `${VOUCHERS}/${target.id}`, { note: originalNote });
+  const end = await netoff(target.id);
+  check("Z dọn dữ liệu thử", end.source.used === 0, end.source.used);
+  console.log(`SOURCE=${target.id} BATCH=${batchId}`);
+  await browser.close();
+}
+const failed = results.filter((r) => !r.pass).length;
+console.log(failed ? `${failed} FAIL` : `ALL PASS (${results.length})`);
+process.exit(failed ? 1 : 0);

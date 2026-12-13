@@ -40,6 +40,21 @@ export const cashflowManagementVi = {
     unlinked: "Đã gỡ liên kết",
     error: "Không cập nhật được liên kết",
   },
+  reconciliation: {
+    action: "Đối chiếu",
+    title: {
+      BANK: "Đối chiếu sao kê bằng file",
+      CASH: "Đối chiếu sổ quỹ bằng file",
+    },
+  },
+  netoff: {
+    title: "Cấn trừ hóa đơn",
+    allocated: "Đã cấn trừ",
+    reversed: "Đã gỡ cấn trừ",
+    error: "Không cấn trừ được",
+    loadError: "Không tải được dữ liệu cấn trừ",
+    loading: "Đang tải…",
+  },
   columns: {
     transDate: "Ngày",
     account: "Tài khoản / sổ quỹ",

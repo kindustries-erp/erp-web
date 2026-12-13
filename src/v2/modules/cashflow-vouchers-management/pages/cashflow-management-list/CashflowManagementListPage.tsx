@@ -7,6 +7,7 @@ import { CashflowExportDrawer } from "../../drawers/cashflow-export-drawer";
 import { CashflowImportDrawer } from "../../drawers/cashflow-import-drawer";
 import { CashflowManagementDrawer } from "../../drawers/cashflow-management-drawer";
 import { CashflowManualDrawer } from "../../drawers/cashflow-manual-drawer";
+import { CashflowReconciliationDrawer } from "../../drawers/cashflow-reconciliation-drawer";
 import type { CashflowManagementRow } from "../../api/dtos/cashflowManagement.dto";
 import { CASHFLOW_MANAGEMENT_PERMISSIONS } from "./cashflowManagementList.config";
 import { useCashflowManagementListPage } from "./CashflowManagementListPage.hook";
@@ -36,6 +37,9 @@ const CashflowManagementListPageContent: React.FC<
             onManual={() => actions.open("manual")}
             onImport={() => actions.open("import")}
             onExport={() => actions.open("export")}
+            onReconcile={
+              actions.canReconcile ? () => actions.open("reconcile") : undefined
+            }
           />
         )
       }
@@ -57,6 +61,13 @@ const CashflowManagementListPageContent: React.FC<
                 open={actions.panel === "import"}
                 sourceType={actions.sourceType}
                 defaultAccountId={actions.accountId}
+                onClose={actions.close}
+              />
+              <CashflowReconciliationDrawer
+                open={actions.panel === "reconcile"}
+                sourceType={actions.sourceType}
+                defaultAccountId={actions.accountId}
+                canUpdate={actions.canUpdate}
                 onClose={actions.close}
               />
               <CashflowExportDrawer

@@ -42,6 +42,21 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     unlinked: "Invoice unlinked",
     error: "Could not update the link",
   },
+  reconciliation: {
+    action: "Reconcile",
+    title: {
+      BANK: "Reconcile bank statement by file",
+      CASH: "Reconcile cash book by file",
+    },
+  },
+  netoff: {
+    title: "Invoice net-off",
+    allocated: "Netted off",
+    reversed: "Net-off removed",
+    error: "Net-off failed",
+    loadError: "Could not load net-off data",
+    loading: "Loading…",
+  },
   columns: {
     transDate: "Date",
     account: "Account / cash book",

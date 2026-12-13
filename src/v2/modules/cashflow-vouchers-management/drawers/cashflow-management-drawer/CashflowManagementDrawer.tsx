@@ -17,6 +17,7 @@ import { useCashflowBranchOptionsQuery } from "../../api/queries/useCashflowBran
 import { useCashflowManagementDetailQuery } from "../../api/queries/useCashflowManagementQueries";
 import { CashflowDrawerInvoices } from "./CashflowManagementDrawer.invoices";
 import { CashflowLabelEditor } from "./CashflowManagementDrawer.labels";
+import { CashflowDrawerNetoff } from "./CashflowManagementDrawer.netoff";
 import {
   buildCashflowInfoRows,
   buildCashflowLabelRows,
@@ -41,6 +42,10 @@ export const CashflowManagementDrawer: React.FC<
         ? V2ErpResource.CASH_STATEMENTS
         : V2ErpResource.BANK_STATEMENTS,
     action: V2ErpAction.UPDATE,
+  });
+  const canReadInvoices = useV2HasPermission({
+    collection: V2ErpResource.INVOICES,
+    action: V2ErpAction.READ,
   });
   const stopEditing = React.useCallback(() => setEditingId(null), []);
   const close = () => {
@@ -97,6 +102,15 @@ export const CashflowManagementDrawer: React.FC<
               />
             )}
           </DrawerSection>
+          {canReadInvoices && (
+            <DrawerSection title={t("v2.cashflowManagement.netoff.title")}>
+              <CashflowDrawerNetoff
+                key={record.id}
+                recordId={record.id}
+                canUpdate={canUpdate}
+              />
+            </DrawerSection>
+          )}
           <DrawerSection
             title={t("v2.cashflowManagement.links.title")}
             count={record.linkedInvoices.length}

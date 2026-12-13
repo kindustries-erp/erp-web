@@ -16,7 +16,11 @@ import {
 import { buildCashflowManagementTabs } from "./CashflowManagementListPage.tabs";
 import { useCashflowManagementDrawerState } from "./useCashflowManagementDrawerState";
 
-export type CashflowManagementPanel = "manual" | "import" | "export";
+export type CashflowManagementPanel =
+  | "manual"
+  | "import"
+  | "export"
+  | "reconcile";
 
 const CREATE_RESOURCE = {
   BANK: V2ErpResource.BANK_STATEMENTS,
@@ -99,6 +103,14 @@ export function useCashflowManagementListPage() {
     canCreate: can({
       collection: CREATE_RESOURCE[activeConfig.sourceType],
       action: V2ErpAction.CREATE,
+    }),
+    canReconcile: can({
+      collection: V2ErpResource.INVOICES,
+      action: V2ErpAction.READ,
+    }),
+    canUpdate: can({
+      collection: CREATE_RESOURCE[activeConfig.sourceType],
+      action: V2ErpAction.UPDATE,
     }),
     panel,
     open: setPanel,

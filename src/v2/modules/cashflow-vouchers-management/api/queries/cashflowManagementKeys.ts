@@ -14,6 +14,11 @@ export const cashflowManagementKeys = {
     [...ROOT, "list", query, filter] as const,
   detail: (id: string) => [...ROOT, "detail", id] as const,
   suggestions: (id: string) => [...ROOT, "detail", id, "suggestions"] as const,
+  netoff: (id: string) => [...ROOT, "detail", id, "netoff"] as const,
+  netoffSuggestions: (id: string, search: string) =>
+    [...ROOT, "detail", id, "netoff-suggestions", search] as const,
+  reconciliation: (sourceType: CashflowSourceType) =>
+    [...ROOT, "reconciliation", sourceType] as const,
   accounts: (sourceType: CashflowSourceType) =>
     [...ROOT, "accounts", sourceType] as const,
   accountRows: (sourceType: CashflowSourceType) =>
