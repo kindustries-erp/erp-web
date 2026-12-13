@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
 import { NetoffPanel } from "./NetoffPanel";
+import { useNetoffDraft } from "./NetoffPanel.hook";
+import type { NetoffPanelProps } from "./NetoffPanel.type";
 
 const source = {
   id: "v1",
@@ -13,9 +15,18 @@ const source = {
   journalPosted: false,
 };
 
-const meta: Meta<typeof NetoffPanel> = {
+const Panel = (props: Omit<NetoffPanelProps, "draft">) => {
+  const draft = useNetoffDraft({
+    sourceRemaining: props.source.remaining,
+    resetKey: props.source.id,
+    onAllocate: async () => true,
+  });
+  return <NetoffPanel {...props} draft={draft} />;
+};
+
+const meta: Meta<typeof Panel> = {
   title: "V2/Core/Netoff/NetoffPanel",
-  component: NetoffPanel,
+  component: Panel,
   args: {
     source,
     items: [],
@@ -32,14 +43,13 @@ const meta: Meta<typeof NetoffPanel> = {
     search: "",
     canUpdate: true,
     onSearchChange: () => {},
-    onAllocate: async () => true,
     onReverse: () => {},
     onChangeAmount: async () => true,
   },
 };
 export default meta;
 
-type Story = StoryObj<typeof NetoffPanel>;
+type Story = StoryObj<typeof Panel>;
 
 export const Open: Story = {};
 export const ReadOnly: Story = { args: { canUpdate: false } };

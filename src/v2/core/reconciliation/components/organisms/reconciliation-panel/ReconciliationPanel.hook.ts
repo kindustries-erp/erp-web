@@ -8,14 +8,24 @@ import type {
   ReconciliationPort,
   ReconciliationDiff,
 } from "../../../domain/types/reconciliation.types";
+import { defaultSelection } from "../../../domain/rules/reconciliationChange.rule";
 
-/** Gọi cổng dữ liệu, báo kết quả bằng toast và làm mới lịch sử. */
-export function useReconciliationPanel(port: ReconciliationPort) {
+/**
+ * State và thao tác đối chiếu. Người gọi giữ hook để đặt nút "Áp dụng" ở footer drawer.
+ * `enabled` là đang mở (chưa mở thì không tải lịch sử).
+ */
+export function useReconciliationPanel(
+  port: ReconciliationPort,
+  enabled = true,
+) {
   const { t } = useV2Translation();
   const showToast = useV2ToastStore((s) => s.showToast);
   const client = useQueryClient();
   const [page, setPage] = React.useState(1);
   const [preview, setPreview] = React.useState<ReconciliationDiff | null>(null);
+  const [tab, setTab] = React.useState("file");
+  const [selected, setSelected] = React.useState<string[]>([]);
+  const [confirming, setConfirming] = React.useState(false);
   const k = (key: string, v?: Record<string, unknown>) =>
     t(`v2.reconciliation.${key}`, v);
   const fail = (key: string) => (error: unknown) =>
@@ -32,6 +42,7 @@ export function useReconciliationPanel(port: ReconciliationPort) {
   const history = useQuery({
     queryKey: [...port.queryKey, page],
     queryFn: () => port.history(page),
+    enabled,
   });
   const exporting = useMutation({
     mutationFn: port.exportFile,
@@ -46,6 +57,7 @@ export function useReconciliationPanel(port: ReconciliationPort) {
     onMutate: () => setPreview(null),
     onSuccess: (data) => {
       setPreview(data);
+      setSelected(defaultSelection(data.changes));
       void client.invalidateQueries({ queryKey: port.queryKey });
     },
     onError: fail("upload.error"),
@@ -79,6 +91,21 @@ export function useReconciliationPanel(port: ReconciliationPort) {
     );
 
   return {
+    tab,
+    setTab,
+    selected,
+    setSelected,
+    confirming,
+    setConfirming,
+    /** Đang xem trước và còn mục để áp. */
+    canApply: tab === "file" && !!preview?.changes.length,
+    /** Đóng drawer: bỏ bản xem trước đang dở. */
+    reset: () => {
+      setPreview(null);
+      setSelected([]);
+      setConfirming(false);
+      setTab("file");
+    },
     preview,
     history,
     exporting,
@@ -100,3 +127,7 @@ export function useReconciliationPanel(port: ReconciliationPort) {
       void port.downloadFile(batch).catch(fail("history.downloadError")),
   };
 }
+
+export type ReconciliationPanelState = ReturnType<
+  typeof useReconciliationPanel
+>;

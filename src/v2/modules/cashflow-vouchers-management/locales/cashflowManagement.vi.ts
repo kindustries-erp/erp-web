@@ -14,6 +14,7 @@ export const cashflowManagementVi = {
   },
   drawer: {
     stepsLabel: "Các bước xử lý giao dịch",
+    edit: "Chỉnh sửa",
     step: {
       info: "Thông tin",
       partner: "Đối tượng",

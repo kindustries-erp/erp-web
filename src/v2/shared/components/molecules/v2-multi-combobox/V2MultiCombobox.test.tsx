@@ -115,7 +115,7 @@ describe("V2MultiCombobox", () => {
         clearable
       />,
     );
-    expect(screen.getByRole("combobox")).toHaveClass("pr-14");
+    expect(screen.getByRole("combobox")).toHaveClass("pr-16");
   });
 
   it("opens the list instead of clearing when the trigger is clicked", () => {
@@ -145,5 +145,21 @@ describe("V2MultiCombobox", () => {
       screen.getByRole("option", { name: /Phú Quang/ }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("option", { name: /Đông Thành/ })).toBeNull();
+  });
+
+  it("xếp nút bỏ chọn trước mũi tên như V2Combobox", () => {
+    render(
+      <V2MultiCombobox
+        options={options}
+        value={["b1"]}
+        onValueChange={() => {}}
+        clearable
+      />,
+    );
+    const clear = screen.getByRole("button", { name: "Bỏ lựa chọn" });
+    const chevron = clear.parentElement!.lastElementChild!;
+    expect(chevron).not.toBe(clear);
+    expect(chevron.tagName.toLowerCase()).toBe("svg");
+    expect(screen.getByRole("combobox").querySelector("svg")).toBeNull();
   });
 });

@@ -13,18 +13,62 @@ const netoff = vi.hoisted(() => ({
 vi.mock("../../api/cashflowNetoffApi", () => ({ cashflowNetoffApi: netoff }));
 
 import "../../cashflowManagement.locale";
+import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import type { CashflowManagementDetail } from "../../api/dtos/cashflowManagement.dto";
+import { buildCashflowDrawerActions } from "./CashflowManagementDrawer.actions";
+import type { CashflowDrawerLabels } from "./CashflowManagementDrawer.labels.hook";
 import { CashflowDrawerNetoff } from "./CashflowManagementDrawer.netoff";
+import { useCashflowDrawerNetoff } from "./CashflowManagementDrawer.netoff.hook";
+import { cashflowDetailFixture } from "./cashflowManagementDrawer.fixtures";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+
+const record = (partnerId: string | null): CashflowManagementDetail => ({
+  ...cashflowDetailFixture,
+  voucherType: "RECEIPT",
+  partnerId,
+});
+
+/** Khung như drawer: state ở hook, nút lấy từ danh sách nút footer. */
+const Harness = (props: { canUpdate: boolean; partnerId: string | null }) => {
+  const { t } = useV2Translation();
+  const netoffState = useCashflowDrawerNetoff({
+    record: record(props.partnerId),
+    canUpdate: props.canUpdate,
+    canReadInvoices: true,
+    active: true,
+  });
+  const actions = buildCashflowDrawerActions({
+    t,
+    tab: "netoff",
+    labels: {} as CashflowDrawerLabels,
+    netoff: netoffState,
+    partnerId: props.partnerId,
+    canUpdate: props.canUpdate,
+    onCancel: vi.fn(),
+  });
+  return (
+    <>
+      <CashflowDrawerNetoff netoff={netoffState} {...props} />
+      <footer>
+        {actions.map((action) => (
+          <button
+            key={action.label}
+            type="button"
+            disabled={action.disabled}
+            onClick={action.onClick}
+          >
+            {action.label}
+          </button>
+        ))}
+      </footer>
+    </>
+  );
+};
 
 const renderNetoff = (canUpdate: boolean, partnerId: string | null = "p1") =>
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <CashflowDrawerNetoff
-        recordId="v1"
-        canUpdate={canUpdate}
-        partnerId={partnerId}
-        voucherType="RECEIPT"
-      />
+      <Harness canUpdate={canUpdate} partnerId={partnerId} />
     </QueryClientProvider>,
   );
 

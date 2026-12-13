@@ -4,6 +4,7 @@
 // E. Mobile 390x844: drawer cấn trừ và đối chiếu không tràn ngang.
 // F. Mục liên kết tra cứu: tìm theo số tiền và số HĐ, gắn, gỡ; icon giải thích.
 // H. Drawer 1 cột 3 tab: chọn được mọi combobox, kể cả khi toàn màn hình.
+// I. Thanh bước riêng từng tab; nút hành động ở footer; icon × đứng trước mũi tên; gõ tìm chỉ gọi 1 lần.
 // G. Theo đối tượng: gắn đối tượng trong drawer, phân bổ tự động, để trên đối tượng, lịch sử,
 //    cột/bộ lọc "Cấn trừ" ở bảng. Cần E2E_PARTNER_TAX_CODE (khách còn ≥2 HĐ bán mở); thiếu thì bỏ qua.
 // CÓ GHI DB và R2: chỉ chạy trên DB dev/demo. Cấn thử được gỡ/hoàn tác; `finally` dọn phần sót.
@@ -130,6 +131,16 @@ const overflowX = (page) =>
   page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth + 1,
   );
+/** Nút đang nằm ở footer drawer: footer ghim đáy màn hình, thân drawer cuộn phía trên. */
+const inFooter = async (page, locator) => {
+  const box = await locator.boundingBox();
+  return (
+    Boolean(box) && page.viewportSize().height - (box.y + box.height) <= 40
+  );
+};
+/** Nút "Cấn trừ" của footer (thanh bước có mục cùng tên, đứng trước trong DOM). */
+const footerSubmit = (page) =>
+  page.getByRole("button", { name: "Cấn trừ", exact: true }).last();
 /** Chuyển tab chính của drawer. */
 const openTab = (page, name) =>
   page.getByRole("tab", { name, exact: true }).click();
@@ -186,9 +197,12 @@ async function partnerScenario(taxCode, small) {
       const saved = page.waitForResponse(
         (r) => r.request().method() === "PATCH",
       );
-      await page
-        .getByRole("button", { name: "Gắn đối tượng", exact: true })
-        .click();
+      const attach = page.getByRole("button", {
+        name: "Gắn đối tượng",
+        exact: true,
+      });
+      check("G0 nút Gắn đối tượng ở footer", await inFooter(page, attach));
+      await attach.click();
       const res = await saved;
       await page.getByRole("region", { name: "Công nợ đối tượng" }).waitFor();
       const data = (await partnerData()).data;
@@ -228,12 +242,9 @@ async function partnerScenario(taxCode, small) {
       for (const item of proposed) {
         await page.getByLabel(`Số tiền cấn cho ${item.code}`).waitFor();
       }
-      await page.getByRole("button", { name: "Cấn trừ", exact: true }).click();
+      await footerSubmit(page).click();
       const wait = posted(page, "/allocations");
-      await page
-        .getByRole("button", { name: "Cấn trừ", exact: true })
-        .last()
-        .click();
+      await footerSubmit(page).click();
       const res = await wait;
       const after = await netoff(row.id);
       const { openTotal } = (await partnerData()).data.extraData;
@@ -377,12 +388,13 @@ try {
       await input.pressSequentially(String(1000 * (index + 1)));
       await input.blur();
     }
-    await page.getByRole("button", { name: "Cấn trừ", exact: true }).click();
+    check(
+      "A0 nút Cấn trừ nằm ở footer",
+      await inFooter(page, footerSubmit(page)),
+    );
+    await footerSubmit(page).click();
     const wait = posted(page, "/allocations");
-    await page
-      .getByRole("button", { name: "Cấn trừ", exact: true })
-      .last()
-      .click();
+    await footerSubmit(page).click();
     const res = await wait;
     const after = await netoff(target.id);
     check(
@@ -486,7 +498,9 @@ try {
   });
 
   await step("C3 xác nhận rồi áp", page, async () => {
-    await page.getByRole("button", { name: "Áp dụng 2 thay đổi" }).click();
+    const apply = page.getByRole("button", { name: "Áp dụng 2 thay đổi" });
+    check("C3 nút Áp dụng ở footer", await inFooter(page, apply));
+    await apply.click();
     const wait = posted(page, "/apply");
     await page.getByRole("button", { name: /^Xác nhận$/ }).click();
     const res = await wait;
@@ -625,6 +639,98 @@ try {
     );
   });
 
+  await step("I1 thanh bước riêng từng tab", page, async () => {
+    await page.goto(drawerUrl, { waitUntil: "domcontentloaded" });
+    const nav = page.getByTestId("v2-section-nav");
+    await nav.waitFor();
+    const detail = await nav.textContent();
+    await openTab(page, NETOFF_TAB);
+    await nav.getByText("Liên kết").first().waitFor({ state: "attached" });
+    const flow = await nav.textContent();
+    await openTab(page, "Lịch sử");
+    await nav.waitFor({ state: "detached" });
+    check(
+      "I1 thanh bước riêng từng tab",
+      /Thông tin/.test(detail) &&
+        /Đối tượng/.test(detail) &&
+        !/Cấn trừ|Liên kết/.test(detail) &&
+        /Cấn trừ/.test(flow) &&
+        !/Thông tin|Đối tượng/.test(flow),
+      `tab1=${detail} | tab2=${flow}`,
+    );
+  });
+
+  await step("I2 Hủy/Lưu ở footer, đổi tab không mất", page, async () => {
+    const drawer = await editDrawer(page);
+    const note = drawer.getByRole("textbox", { name: "Ghi chú" });
+    await note.fill("[E2E] chưa lưu");
+    const dialog = page.getByRole("dialog").last();
+    const save = dialog.getByRole("button", { name: "Lưu", exact: true });
+    const cancel = dialog.getByRole("button", { name: "Hủy", exact: true });
+    const placed =
+      (await inFooter(page, save)) && (await inFooter(page, cancel));
+    await openTab(page, NETOFF_TAB);
+    await openTab(page, "Chi tiết sao kê").catch(() =>
+      openTab(page, "Chi tiết sổ quỹ"),
+    );
+    const kept = await note.inputValue();
+    await shot(page, "footer-edit");
+    await cancel.click();
+    await page.getByRole("button", { name: /^Bỏ/ }).last().click();
+    check(
+      "I2 Hủy/Lưu ở footer, đổi tab không mất",
+      placed && kept === "[E2E] chưa lưu",
+      `footer=${placed} giữ=${kept}`,
+    );
+  });
+
+  await step("I3 icon × đứng trước mũi tên", page, async () => {
+    const drawer = await editDrawer(page);
+    await pickAll(page, drawer);
+    await page.keyboard.press("Escape");
+    // Bộ chọn CSS: popover đang mở làm thân drawer aria-hidden nên getByRole không thấy.
+    const order = await page
+      .locator('[aria-label="Bỏ lựa chọn"]')
+      .evaluateAll((buttons) =>
+        buttons.map(
+          (b) => b.nextElementSibling?.tagName.toLowerCase() === "svg",
+        ),
+      );
+    await shot(page, "icon-order");
+    check(
+      "I3 icon × đứng trước mũi tên",
+      order.length >= 3 && order.every(Boolean),
+      JSON.stringify(order),
+    );
+  });
+
+  await step("I4 gõ tìm đối tượng chỉ gọi một lần", page, async () => {
+    const drawer = await editDrawer(page);
+    await drawer
+      .getByRole("combobox", { name: "Chọn đối tượng..." })
+      .first()
+      .click();
+    const box = page.getByPlaceholder("Tìm theo tên hoặc MST");
+    await page.waitForTimeout(800);
+    const searches = [];
+    const onRequest = (r) => {
+      const url = new URL(r.url());
+      const term = url.searchParams.get("search");
+      if (url.pathname.endsWith("/business-partners/options") && term) {
+        searches.push(term);
+      }
+    };
+    page.on("request", onRequest);
+    await box.pressSequentially("congty", { delay: 60 });
+    await page.waitForTimeout(1200);
+    page.off("request", onRequest);
+    check(
+      "I4 gõ tìm đối tượng chỉ gọi một lần",
+      searches.length === 1 && searches[0] === "congty",
+      JSON.stringify(searches),
+    );
+  });
+
   const mobile = await browser.newContext({
     viewport: { width: 390, height: 844 },
     isMobile: true,
@@ -660,6 +766,20 @@ try {
       .waitFor();
     check("E4 chọn đối tượng ở 390px", !(await overflowX(small)));
   });
+  await step("E5 sửa nhãn ở 390px", small, async () => {
+    await small.goto(drawerUrl, { waitUntil: "domcontentloaded" });
+    const edit = small.getByRole("button", { name: "Chỉnh sửa", exact: true });
+    const placed = await inFooter(small, edit);
+    await edit.tap();
+    await small.getByRole("textbox", { name: "Ghi chú" }).waitFor();
+    const save = small.getByRole("button", { name: "Lưu", exact: true });
+    await shot(small, "mobile-edit");
+    check(
+      "E5 sửa nhãn ở 390px",
+      placed && (await inFooter(small, save)) && !(await overflowX(small)),
+      `footer=${placed}`,
+    );
+  });
   await step("E2 đối chiếu ở 390px", small, async () => {
     await small.goto(`${PAGE_URL}?tab=${tab}`, {
       waitUntil: "domcontentloaded",
@@ -671,9 +791,13 @@ try {
       .locator("input[type=file]")
       .setInputFiles(`${SHOTS}doi-chieu-sua.xlsx`);
     await wait;
-    await small.getByRole("button", { name: /^Áp dụng/ }).waitFor();
+    const apply = small.getByRole("button", { name: /^Áp dụng/ });
+    await apply.waitFor();
     await shot(small, "mobile-preview");
-    check("E2 đối chiếu ở 390px", !(await overflowX(small)));
+    check(
+      "E2 đối chiếu ở 390px",
+      (await inFooter(small, apply)) && !(await overflowX(small)),
+    );
   });
   await step("E3 mục liên kết và icon giải thích ở 390px", small, async () => {
     await small.goto(drawerUrl, { waitUntil: "domcontentloaded" });

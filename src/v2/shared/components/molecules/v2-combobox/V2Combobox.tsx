@@ -14,6 +14,7 @@ import { cn } from "@/v2/shared/utils/cn";
 import { V2_FIELD_SIZE_CLASS } from "@/v2/shared/utils/v2FieldSize";
 import { V2_DRAWER_FOCUS_RING_CLASS } from "@/v2/shared/utils/v2FocusRing";
 import { useV2Combobox } from "./V2Combobox.hook";
+import { useV2ComboboxSearch } from "./V2Combobox.search.hook";
 import { V2ComboboxList } from "./V2ComboboxList";
 import { V2ComboboxSheet } from "./V2ComboboxSheet";
 import type { V2ComboboxProps } from "./V2Combobox.type";
@@ -26,6 +27,7 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
   searchable = true,
   searchPlaceholder,
   onSearchChange,
+  searchDebounceMs,
   clientFilter = true,
   loading = false,
   clearable = false,
@@ -44,6 +46,8 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
   const searchHint =
     searchPlaceholder ?? t("v2.form.searchPlaceholder", "Tìm kiếm...");
 
+  const search = useV2ComboboxSearch(onSearchChange, searchDebounceMs);
+
   const c = useV2Combobox({
     options,
     value,
@@ -51,7 +55,7 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
     clientFilter,
     onValueChange,
     onScrollBottom,
-    loading,
+    loading: loading || search.pending,
     emptyLabel: emptyLabel ?? t("v2.form.noResults", "Không có kết quả"),
     loadingText: t("v2.form.searching", "Đang tìm..."),
     defaultOpen,
@@ -72,7 +76,7 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
 
   const handleQueryChange = (next: string) => {
     c.setQuery(next);
-    onSearchChange?.(next);
+    search.report(next);
   };
 
   const trigger = (

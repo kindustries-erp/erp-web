@@ -6,6 +6,10 @@ const meta: Meta<typeof ReconciliationPreview> = {
   component: ReconciliationPreview,
   args: {
     applying: false,
+    selected: ["c1"],
+    onSelectionChange: () => {},
+    confirming: false,
+    onConfirmingChange: () => {},
     onApply: async () => true,
     preview: {
       batchId: "b1",

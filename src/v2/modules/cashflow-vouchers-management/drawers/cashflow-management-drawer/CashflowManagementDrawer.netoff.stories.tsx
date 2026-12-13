@@ -1,21 +1,42 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import "../../cashflowManagement.locale";
 import { CashflowDrawerNetoff } from "./CashflowManagementDrawer.netoff";
-import { withCashflowCache } from "./cashflowManagementDrawer.fixtures";
+import { useCashflowDrawerNetoff } from "./CashflowManagementDrawer.netoff.hook";
+import {
+  cashflowDetailFixture,
+  withCashflowCache,
+} from "./cashflowManagementDrawer.fixtures";
 
-const meta: Meta<typeof CashflowDrawerNetoff> = {
+const Netoff = ({
+  canUpdate,
+  partnerId,
+}: {
+  canUpdate: boolean;
+  partnerId: string | null;
+}) => {
+  const netoff = useCashflowDrawerNetoff({
+    record: { ...cashflowDetailFixture, partnerId },
+    canUpdate,
+    canReadInvoices: true,
+    active: true,
+  });
+  return (
+    <CashflowDrawerNetoff
+      netoff={netoff}
+      canUpdate={canUpdate}
+      partnerId={partnerId}
+    />
+  );
+};
+
+const meta: Meta<typeof Netoff> = {
   title: "V2/Modules/CashflowManagement/DrawerNetoff",
-  component: CashflowDrawerNetoff,
-  args: {
-    recordId: "v1",
-    canUpdate: true,
-    partnerId: "p1",
-    voucherType: "RECEIPT",
-  },
+  component: Netoff,
+  args: { canUpdate: true, partnerId: "p1" },
   decorators: [withCashflowCache],
 };
 export default meta;
-type Story = StoryObj<typeof CashflowDrawerNetoff>;
+type Story = StoryObj<typeof Netoff>;
 
 export const CanUpdate: Story = {};
 export const NoPartner: Story = { args: { partnerId: null } };

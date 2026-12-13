@@ -10,10 +10,8 @@ import type { NetoffDraftListProps } from "./NetoffDraftList.type";
 export const NetoffDraftList: React.FC<NetoffDraftListProps> = ({
   lines,
   summary,
-  busy,
   onAmountChange,
   onRemove,
-  onSubmit,
 }) => {
   const { t } = useV2Translation();
   const k = (key: string, v?: Record<string, unknown>) =>
@@ -75,13 +73,6 @@ export const NetoffDraftList: React.FC<NetoffDraftListProps> = ({
           {k("errors.overSource")}
         </V2Text>
       )}
-      <V2Button
-        className="min-h-11 self-start sm:min-h-0"
-        disabled={busy || !summary.valid}
-        onClick={onSubmit}
-      >
-        {k("submit")}
-      </V2Button>
     </div>
   );
 };

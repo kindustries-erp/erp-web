@@ -6,6 +6,7 @@ import {
   CashflowDrawerLinksPanel,
   CashflowDrawerNetoffPanel,
 } from "./CashflowManagementDrawer.panels";
+import type { CashflowDrawerNetoffState } from "./CashflowManagementDrawer.netoff.hook";
 
 export interface CashflowDrawerTabsInput {
   /** `t` của nhóm `v2.cashflowManagement.drawer`. */
@@ -13,6 +14,7 @@ export interface CashflowDrawerTabsInput {
   record: CashflowManagementDetail;
   canUpdate: boolean;
   canReadInvoices: boolean;
+  netoff: CashflowDrawerNetoffState;
   /** Nội dung tab đầu: thông tin giao dịch và nhãn quản lý. */
   summary: React.ReactNode;
   /** Bọc nội dung mỗi tab (thanh bước trên mobile, gốc để cuộn tới mục). */
@@ -25,6 +27,7 @@ export function buildCashflowDrawerTabs({
   record,
   canUpdate,
   canReadInvoices,
+  netoff,
   summary,
   pane,
 }: CashflowDrawerTabsInput): V2TabItemData[] {
@@ -37,7 +40,11 @@ export function buildCashflowDrawerTabs({
       content: pane(
         <>
           {canReadInvoices && (
-            <CashflowDrawerNetoffPanel record={record} canUpdate={canUpdate} />
+            <CashflowDrawerNetoffPanel
+              record={record}
+              canUpdate={canUpdate}
+              netoff={netoff}
+            />
           )}
           <CashflowDrawerLinksPanel
             record={record}

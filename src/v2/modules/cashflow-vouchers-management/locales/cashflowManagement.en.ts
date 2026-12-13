@@ -16,6 +16,7 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
   },
   drawer: {
     stepsLabel: "Transaction steps",
+    edit: "Edit",
     step: {
       info: "Details",
       partner: "Partner",

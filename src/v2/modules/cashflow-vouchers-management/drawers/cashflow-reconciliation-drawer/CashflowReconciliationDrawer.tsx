@@ -1,5 +1,8 @@
 import * as React from "react";
-import { ReconciliationPanel } from "@/v2/core/reconciliation";
+import {
+  ReconciliationPanel,
+  useReconciliationPanel,
+} from "@/v2/core/reconciliation";
 import { V2StandardDrawer } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import "../../cashflowManagement.locale";
@@ -27,6 +30,7 @@ export const CashflowReconciliationDrawer: React.FC<
 > = ({ open, sourceType, defaultAccountId, canUpdate, onClose }) => {
   const { t } = useV2Translation();
   const port = useCashflowReconciliationPort(sourceType);
+  const state = useReconciliationPanel(port, open);
   const accounts = useCashflowAccountRowsQuery(sourceType, open);
   const options = React.useMemo(
     () =>
@@ -41,20 +45,37 @@ export const CashflowReconciliationDrawer: React.FC<
     [accounts.data],
   );
   const today = new Date();
+  const close = () => {
+    state.reset();
+    onClose();
+  };
 
   return (
     <V2StandardDrawer
       open={open}
-      onClose={onClose}
+      onClose={close}
       mode="view"
       title={t(`v2.cashflowManagement.reconciliation.title.${sourceType}`)}
       layout="1-column"
       size="lg"
-      actions={[]}
+      actions={
+        canUpdate && state.canApply
+          ? [
+              {
+                label: t("v2.reconciliation.preview.apply", {
+                  count: state.selected.length,
+                }),
+                primary: true,
+                disabled: !state.selected.length || state.applying.isPending,
+                onClick: () => state.setConfirming(true),
+              },
+            ]
+          : []
+      }
     >
       <ReconciliationPanel
         key={sourceType}
-        port={port}
+        state={state}
         canUpdate={canUpdate}
         accounts={options}
         defaultAccountId={defaultAccountId}

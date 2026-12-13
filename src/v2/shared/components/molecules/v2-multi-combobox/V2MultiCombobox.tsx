@@ -59,11 +59,11 @@ export const V2MultiCombobox: React.FC<V2MultiComboboxProps> = ({
       disabled={disabled}
       title={c.selected.map((o) => o.label).join(", ") || undefined}
       className={cn(
-        "flex w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-3 font-normal shadow-none hover:bg-background hover:text-foreground",
+        "flex w-full items-center justify-start gap-2 rounded-md border border-input bg-background pl-3 font-normal shadow-none hover:bg-background hover:text-foreground",
         V2_FIELD_SIZE_CLASS,
+        canClear ? "pr-16" : "pr-9",
         V2_DRAWER_FOCUS_RING_CLASS,
         "disabled:cursor-not-allowed disabled:opacity-50",
-        canClear && "pr-14",
       )}
     >
       <V2Text
@@ -84,7 +84,6 @@ export const V2MultiCombobox: React.FC<V2MultiComboboxProps> = ({
           </V2Text>
         )}
       </V2Text>
-      <V2Icon icon={ChevronDown} size={16} className="shrink-0 opacity-60" />
     </V2Button>
   );
 
@@ -139,18 +138,22 @@ export const V2MultiCombobox: React.FC<V2MultiComboboxProps> = ({
         className="z-[9999] w-64 p-1"
         triggerClassName="w-full"
       />
-      {canClear && (
-        <V2Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          aria-label={t("v2.form.clearSelection", "Bỏ lựa chọn")}
-          className="absolute right-8 top-1/2 h-5 w-5 -translate-y-1/2 rounded p-0 text-muted-fg hover:text-foreground"
-          onClick={c.clear}
-        >
-          <V2Icon icon={X} size={14} />
-        </V2Button>
-      )}
+      {/* Cùng bố cục với V2Combobox: nút bỏ chọn rồi tới mũi tên. */}
+      <div className="pointer-events-none absolute right-3 top-1/2 flex h-4 -translate-y-1/2 items-center gap-1">
+        {canClear && (
+          <V2Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            aria-label={t("v2.form.clearSelection", "Bỏ lựa chọn")}
+            className="pointer-events-auto h-5 w-5 p-0 text-muted-fg hover:text-foreground"
+            onClick={c.clear}
+          >
+            <V2Icon icon={X} size={14} />
+          </V2Button>
+        )}
+        <V2Icon icon={ChevronDown} size={16} className="shrink-0 opacity-60" />
+      </div>
     </div>
   );
 };

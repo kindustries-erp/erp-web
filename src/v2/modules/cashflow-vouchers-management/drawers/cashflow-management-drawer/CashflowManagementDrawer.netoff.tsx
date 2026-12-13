@@ -5,25 +5,22 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { navigateV2Url } from "@/v2/shared/utils/v2Url";
 import "../../cashflowManagement.locale";
+import type { CashflowDrawerNetoffState } from "./CashflowManagementDrawer.netoff.hook";
 import { CashflowDrawerPartner } from "./CashflowManagementDrawer.partner";
-import { useCashflowNetoff } from "./useCashflowNetoff";
 
 export interface CashflowDrawerNetoffProps {
-  recordId: string;
+  netoff: CashflowDrawerNetoffState;
   canUpdate: boolean;
   partnerId: string | null;
-  voucherType: "RECEIPT" | "PAYMENT";
 }
 
 /** Cấn trừ dòng tiền vào hóa đơn: trừ công nợ thật, khác với mục liên kết để tra cứu. */
 export const CashflowDrawerNetoff: React.FC<CashflowDrawerNetoffProps> = ({
-  recordId,
+  netoff,
   canUpdate,
   partnerId,
-  voucherType,
 }) => {
   const { t } = useV2Translation();
-  const netoff = useCashflowNetoff(recordId, canUpdate);
   const data = netoff.detail.data;
 
   if (!data) {
@@ -55,14 +52,15 @@ export const CashflowDrawerNetoff: React.FC<CashflowDrawerNetoffProps> = ({
     <div className="flex flex-col gap-3">
       {!partnerId && (
         <CashflowDrawerPartner
-          recordId={recordId}
-          voucherType={voucherType}
+          direction={netoff.direction}
           canUpdate={canUpdate}
+          value={netoff.partnerPick.value}
+          label={netoff.partnerPick.label}
+          onChange={netoff.pickPartner}
         />
       )}
       <NetoffPanel
-        // Đổi đối tượng thì bỏ phiếu nháp của đối tượng cũ.
-        key={partnerId ?? "none"}
+        draft={netoff.draft}
         partner={
           overview
             ? {
@@ -80,7 +78,6 @@ export const CashflowDrawerNetoff: React.FC<CashflowDrawerNetoffProps> = ({
         onSearchChange={netoff.setSearch}
         canUpdate={canUpdate}
         busy={netoff.busy}
-        onAllocate={netoff.allocate}
         onReverse={netoff.reverse}
         onChangeAmount={netoff.changeAmount}
       />

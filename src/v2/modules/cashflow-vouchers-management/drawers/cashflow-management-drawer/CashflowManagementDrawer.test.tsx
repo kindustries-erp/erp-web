@@ -124,50 +124,72 @@ describe("CashflowManagementDrawer", () => {
     ).toBeInTheDocument();
   });
 
-  it("thanh bước có bốn bước; bấm bước Liên kết thì mở tab chứa nó", async () => {
+  it("thanh bước chỉ gồm bước của tab đang mở", async () => {
     permission.allowed = true;
     api.get.mockResolvedValue(record);
     renderDrawer("v1");
 
-    const nav = await screen.findByRole("navigation", {
-      name: /Các bước xử lý giao dịch|Transaction steps/,
-    });
-    const step = (name: RegExp) => within(nav).getByRole("button", { name });
-    expect(step(/Thông tin|Details/)).toBeInTheDocument();
-    expect(step(/Đối tượng|Partner/)).toBeInTheDocument();
-    expect(step(/Cấn trừ|Netoff/)).toBeInTheDocument();
-    await userEvent.click(step(/Liên kết|Links/));
+    const steps = () =>
+      within(
+        screen.getByRole("navigation", {
+          name: /Các bước xử lý giao dịch|Transaction steps/,
+        }),
+      ).getAllByRole("button", {
+        name: /Thông tin|Details|Đối tượng|Partner|Cấn trừ|Netoff|Liên kết|Links/,
+      });
+    await screen.findByText("Thanh toán tiền hàng");
+    expect(steps()).toHaveLength(2);
+    expect(steps()[0]).toHaveAccessibleName(/Thông tin|Details/);
+    await userEvent.click(screen.getByRole("tab", { name: netoffTab }));
+    expect(steps()).toHaveLength(2);
+    expect(steps()[0]).toHaveAccessibleName(/Cấn trừ|Netoff/);
+    await userEvent.click(
+      screen.getByRole("tab", { name: /^(Lịch sử|History)$/ }),
+    );
     expect(
-      await screen.findByText(/Liên kết tra cứu|Reference links/),
-    ).toBeInTheDocument();
+      screen.queryByRole("navigation", {
+        name: /Các bước xử lý giao dịch|Transaction steps/,
+      }),
+    ).toBeNull();
   });
 
-  it("đang sửa dở mà đổi tab thì hỏi trước khi bỏ thay đổi", async () => {
+  it("Hủy / Lưu ở footer; đổi tab giữ nguyên phần đang sửa", async () => {
     permission.allowed = true;
     api.get.mockResolvedValue(record);
     renderDrawer("v1");
+    const button = (name: RegExp) => screen.queryByRole("button", { name });
+    const save = /^(Lưu|Save)$/;
+    const note = () => screen.findByRole("textbox", { name: /Ghi chú|Note/ });
 
     await screen.findByText("Thanh toán tiền hàng");
+    expect(button(save)).toBeNull();
     await userEvent.click(
       screen.getByRole("button", { name: /chế độ chỉnh sửa|edit mode/i }),
     );
-    const note = await screen.findByRole("textbox", {
-      name: /Ghi chú|Note/,
-    });
-    await userEvent.type(note, " thêm");
+    await userEvent.type(await note(), " thêm");
+    const body = screen.getByTestId("cashflow-management-drawer");
+    expect(within(body).queryByRole("button", { name: save })).toBeNull();
+    expect(button(save)).toBeEnabled();
+
     await userEvent.click(screen.getByRole("tab", { name: netoffTab }));
+    expect(button(save)).toBeNull();
+    await userEvent.click(
+      screen.getByRole("tab", { name: /^(Chi tiết sao kê|Bank statement)/ }),
+    );
+    expect(await note()).toHaveValue("ghi chú cũ thêm");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /^(Hủy|Cancel)$/ }),
+    );
     expect(
       await screen.findByText(/chưa được lưu|not been saved|unsaved/i),
     ).toBeInTheDocument();
-    expect(note).toBeInTheDocument();
     await userEvent.click(
       screen.getByRole("button", {
         name: /^(Bỏ thay đổi|Discard changes|Discard)$/,
       }),
     );
-    expect(
-      await screen.findByText(/Liên kết tra cứu|Reference links/),
-    ).toBeInTheDocument();
     expect(screen.queryByRole("textbox", { name: /Ghi chú|Note/ })).toBeNull();
+    expect(button(save)).toBeNull();
   });
 });

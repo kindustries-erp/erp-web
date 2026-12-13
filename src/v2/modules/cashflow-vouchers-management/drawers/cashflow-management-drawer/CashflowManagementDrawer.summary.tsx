@@ -5,8 +5,9 @@ import type { V2BranchOption } from "@/v2/shared/api/v2BranchOptionsApi";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import "../../cashflowManagement.locale";
 import type { CashflowManagementDetail } from "../../api/dtos/cashflowManagement.dto";
+import { CashflowLabelForm } from "./CashflowManagementDrawer.form";
+import type { CashflowDrawerLabels } from "./CashflowManagementDrawer.labels.hook";
 import { CashflowDrawerHint } from "./CashflowManagementDrawer.hint";
-import { CashflowLabelEditor } from "./CashflowManagementDrawer.labels";
 import {
   buildCashflowInfoRows,
   buildCashflowLabelRows,
@@ -15,18 +16,14 @@ import {
 export interface CashflowDrawerSummaryProps {
   record: CashflowManagementDetail;
   branches: V2BranchOption[];
-  editing: boolean;
-  onDirtyChange: (dirty: boolean) => void;
-  onDone: () => void;
+  labels: Pick<CashflowDrawerLabels, "draft" | "change">;
 }
 
 /** Tab đầu: thông tin giao dịch và nhãn quản lý (đối tượng, phân loại...). */
 export const CashflowDrawerSummary: React.FC<CashflowDrawerSummaryProps> = ({
   record,
   branches,
-  editing,
-  onDirtyChange,
-  onDone,
+  labels,
 }) => {
   const { t } = useV2Translation();
   const k = (key: string) => t(`v2.cashflowManagement.drawer.${key}`);
@@ -50,13 +47,13 @@ export const CashflowDrawerSummary: React.FC<CashflowDrawerSummaryProps> = ({
           />
         }
       >
-        {editing ? (
-          <CashflowLabelEditor
+        {labels.draft ? (
+          <CashflowLabelForm
             key={record.id}
-            record={record}
+            draft={labels.draft}
+            onChange={labels.change}
+            voucherType={record.voucherType}
             branchOptions={branches}
-            onDirtyChange={onDirtyChange}
-            onDone={onDone}
           />
         ) : (
           <V2DrawerRowList

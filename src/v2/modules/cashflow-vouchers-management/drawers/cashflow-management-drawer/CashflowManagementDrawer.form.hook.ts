@@ -1,4 +1,3 @@
-import * as React from "react";
 import { toPartnerSelectionPayload } from "@/v2/core/business-partners";
 import {
   isPurposeAllowed,
@@ -61,28 +60,15 @@ export const toCashflowLabelPayload = (
   return payload;
 };
 
-/** Bản nháp nhãn quản trị của một dòng đang sửa. */
-export function useCashflowLabelForm(record: CashflowManagementDetail) {
-  const [initial] = React.useState(() => toCashflowLabelDraft(record));
-  const [draft, setDraft] = React.useState(initial);
-  const payload = toCashflowLabelPayload(initial, draft);
-
-  const change = React.useCallback((patch: Partial<CashflowLabelDraft>) => {
-    setDraft((current) => {
-      const next = { ...current, ...patch };
-      // Đổi phân loại mà mục đích cũ không còn hợp lệ thì bỏ mục đích.
-      const allowed = isPurposeAllowed(
-        next.classification as CashflowClassification | null,
-        next.purpose as CashflowPurpose | null,
-      );
-      return allowed ? next : { ...next, purpose: null };
-    });
-  }, []);
-
-  return {
-    draft,
-    change,
-    payload,
-    dirty: payload === null || Object.keys(payload).length > 0,
-  };
-}
+/** Đổi phân loại mà mục đích cũ không còn hợp lệ thì bỏ mục đích. */
+export const applyCashflowLabelPatch = (
+  draft: CashflowLabelDraft,
+  patch: Partial<CashflowLabelDraft>,
+): CashflowLabelDraft => {
+  const next = { ...draft, ...patch };
+  const allowed = isPurposeAllowed(
+    next.classification as CashflowClassification | null,
+    next.purpose as CashflowPurpose | null,
+  );
+  return allowed ? next : { ...next, purpose: null };
+};

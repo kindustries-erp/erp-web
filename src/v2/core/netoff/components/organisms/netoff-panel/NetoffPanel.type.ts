@@ -1,9 +1,9 @@
 import type * as React from "react";
+import type { NetoffDraft } from "./NetoffPanel.hook";
 import type {
   NetoffAllocationItem,
   NetoffCandidate,
   NetoffDraftLine,
-  NetoffLineInput,
   NetoffPartnerOverview,
   NetoffSource,
 } from "../../../domain/types/netoff.types";
@@ -26,8 +26,8 @@ export interface NetoffPanelProps {
   onSearchChange: (value: string) => void;
   canUpdate: boolean;
   busy?: boolean;
-  /** Trả false nếu server từ chối (giữ phiếu nháp để sửa). */
-  onAllocate: (lines: NetoffLineInput[]) => Promise<boolean>;
+  /** Từ `useNetoffDraft`; nút cấn trừ do người gọi đặt và gọi `draft.setConfirming(true)`. */
+  draft: NetoffDraft;
   onReverse: NetoffAllocationListProps["onReverse"];
   onChangeAmount: NetoffAllocationListProps["onChangeAmount"];
   /** Có khi dòng tiền đã gắn đối tượng. */

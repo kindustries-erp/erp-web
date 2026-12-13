@@ -9,14 +9,12 @@ import { NetoffCandidateList } from "../../molecules/netoff-candidate-list";
 import { NetoffDraftList } from "../../molecules/netoff-draft-list";
 import { NetoffPartnerSummary } from "../../molecules/netoff-partner-summary";
 import { NetoffSourceSummary } from "../../molecules/netoff-source-summary";
-import { useNetoffDraft } from "./NetoffPanel.hook";
 import type { NetoffPanelProps } from "./NetoffPanel.type";
 
 /** Cấn trừ một dòng tiền: số dư, đã cấn, chọn chứng từ, nhập số và xác nhận. */
 export const NetoffPanel: React.FC<NetoffPanelProps> = (props) => {
-  const { source, items, canUpdate, busy } = props;
+  const { source, items, canUpdate, busy, draft } = props;
   const { t } = useV2Translation();
-  const draft = useNetoffDraft(props);
   const k = (key: string, v?: Record<string, unknown>) =>
     t(`v2.netoff.${key}`, v);
   const open = canUpdate && !source.blockedReason && source.remaining > 0;
@@ -49,10 +47,8 @@ export const NetoffPanel: React.FC<NetoffPanelProps> = (props) => {
           <NetoffDraftList
             lines={draft.lines}
             summary={draft.summary}
-            busy={busy}
             onAmountChange={draft.setAmount}
             onRemove={draft.remove}
-            onSubmit={() => draft.setConfirming(true)}
           />
           <V2Text as="p" weight="medium">
             {k("candidates")}

@@ -18,15 +18,15 @@ import type { ReconciliationPreviewProps } from "./ReconciliationPreview.type";
 export const ReconciliationPreview: React.FC<ReconciliationPreviewProps> = ({
   preview,
   applying,
+  selected,
+  onSelectionChange,
+  confirming,
+  onConfirmingChange,
   onApply,
 }) => {
   const { t } = useV2Translation();
   const k = (key: string, v?: Record<string, unknown>) =>
     t(`v2.reconciliation.preview.${key}`, v);
-  const [selected, setSelected] = React.useState(() =>
-    defaultSelection(preview.changes),
-  );
-  const [confirming, setConfirming] = React.useState(false);
   const columns = React.useMemo(() => buildChangeColumns(t), [t]);
   const conflicts = countConflicts(preview.changes, selected);
 
@@ -67,23 +67,18 @@ export const ReconciliationPreview: React.FC<ReconciliationPreviewProps> = ({
               <V2Button
                 variant="ghost"
                 size="sm"
-                onClick={() => setSelected(defaultSelection(preview.changes))}
+                onClick={() =>
+                  onSelectionChange(defaultSelection(preview.changes))
+                }
               >
                 {k("selectSafe")}
               </V2Button>
               <V2Button
                 variant="ghost"
                 size="sm"
-                onClick={() => setSelected([])}
+                onClick={() => onSelectionChange([])}
               >
                 {k("clear")}
-              </V2Button>
-              <V2Button
-                size="sm"
-                disabled={!selected.length || applying}
-                onClick={() => setConfirming(true)}
-              >
-                {k("apply", { count: selected.length })}
               </V2Button>
             </div>
           </div>
@@ -95,7 +90,7 @@ export const ReconciliationPreview: React.FC<ReconciliationPreviewProps> = ({
             getRowKey={(row) => row.id}
             enableRowSelection
             selectedKeys={selected}
-            onSelectionChange={setSelected}
+            onSelectionChange={onSelectionChange}
             initialQuery={{ pageSize: 20 }}
           />
         </>
@@ -111,9 +106,9 @@ export const ReconciliationPreview: React.FC<ReconciliationPreviewProps> = ({
         className="z-[1201]"
         overlayClassName="z-[1200]"
         isLoading={applying}
-        onCancel={() => setConfirming(false)}
+        onCancel={() => onConfirmingChange(false)}
         onConfirm={async () => {
-          if (await onApply(selected)) setConfirming(false);
+          if (await onApply(selected)) onConfirmingChange(false);
         }}
       />
     </section>

@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ReconciliationPort } from "../../../domain/types/reconciliation.types";
 import { ReconciliationPanel } from "./ReconciliationPanel";
+import { useReconciliationPanel } from "./ReconciliationPanel.hook";
 
 const change = {
   id: "c1",
@@ -37,15 +38,29 @@ function setup(canUpdate = true) {
     revert: vi.fn(async () => ({ revertable: [], skipped: [] })),
     onDataChanged: vi.fn(),
   };
+  // Khung như drawer: giữ state và đặt nút áp dụng bên ngoài panel.
+  const Harness = () => {
+    const state = useReconciliationPanel(port);
+    return (
+      <>
+        <ReconciliationPanel
+          state={state}
+          canUpdate={canUpdate}
+          accounts={[]}
+          defaultFrom="2026-01-01"
+          defaultTo="2026-01-31"
+        />
+        {state.canApply && (
+          <button type="button" onClick={() => state.setConfirming(true)}>
+            footer {state.selected.length}
+          </button>
+        )}
+      </>
+    );
+  };
   const view = render(
     <QueryClientProvider client={new QueryClient()}>
-      <ReconciliationPanel
-        port={port}
-        canUpdate={canUpdate}
-        accounts={[]}
-        defaultFrom="2026-01-01"
-        defaultTo="2026-01-31"
-      />
+      <Harness />
     </QueryClientProvider>,
   );
   return { port, view };
@@ -60,7 +75,7 @@ describe("ReconciliationPanel", () => {
     });
     await screen.findByText(/Sai cột khóa/);
     expect(port.apply).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: /Áp dụng 1 thay đổi/ }));
+    fireEvent.click(screen.getByRole("button", { name: "footer 1" }));
     expect(port.apply).not.toHaveBeenCalled();
     const buttons = screen.getAllByRole("button", { name: /xác nhận/i });
     fireEvent.click(buttons[buttons.length - 1]);

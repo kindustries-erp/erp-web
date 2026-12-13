@@ -11,6 +11,7 @@ import { useCashflowNetoffHistoryQuery } from "../../api/queries/useCashflowNeto
 import { CashflowDrawerHint } from "./CashflowManagementDrawer.hint";
 import { CashflowDrawerInvoices } from "./CashflowManagementDrawer.invoices";
 import { CashflowDrawerNetoff } from "./CashflowManagementDrawer.netoff";
+import type { CashflowDrawerNetoffState } from "./CashflowManagementDrawer.netoff.hook";
 
 interface PanelProps {
   record: CashflowManagementDetail;
@@ -18,10 +19,9 @@ interface PanelProps {
 }
 
 /** Tab cấn trừ: trừ công nợ thật. */
-export const CashflowDrawerNetoffPanel: React.FC<PanelProps> = ({
-  record,
-  canUpdate,
-}) => {
+export const CashflowDrawerNetoffPanel: React.FC<
+  PanelProps & { netoff: CashflowDrawerNetoffState }
+> = ({ record, canUpdate, netoff }) => {
   const { t } = useV2Translation();
   const title = t("v2.cashflowManagement.netoff.title");
   return (
@@ -31,11 +31,9 @@ export const CashflowDrawerNetoffPanel: React.FC<PanelProps> = ({
       titleExtra={<CashflowDrawerHint hintKey="netoff.hint" section={title} />}
     >
       <CashflowDrawerNetoff
-        key={record.id}
-        recordId={record.id}
+        netoff={netoff}
         canUpdate={canUpdate}
         partnerId={record.partnerId}
-        voucherType={record.voucherType}
       />
     </DrawerSection>
   );

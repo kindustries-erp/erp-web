@@ -213,7 +213,12 @@ try {
     const patched = page.waitForResponse(
       (r) => r.request().method() === "PATCH",
     );
-    await drawer.getByRole("button", { name: "Lưu", exact: true }).click();
+    // Hủy/Lưu nằm ở footer, ngoài thân drawer.
+    await page
+      .getByRole("dialog")
+      .last()
+      .getByRole("button", { name: "Lưu", exact: true })
+      .click();
     const res = await patched;
     await drawer.getByText(NOTE).waitFor();
     check(

@@ -320,6 +320,16 @@ export function ErpInvoiceDetailDrawer({ open, onClose, invoice }) {
 - Vạch kéo trên bottom sheet mobile dùng atom `V2GrabHandle`.
 - Khối bố cục dùng `V2Stack` (có `shrink-0` khi nằm trong vùng cuộn `flex-col`, vì `V2Stack` có `min-h-0`); vạch ngăn trong panel mobile dùng `V2Divider`.
 
+## Nút hành động ở footer (bắt buộc)
+
+- Hành động chính của drawer (Lưu, Hủy, Cấn trừ, Áp dụng…) truyền qua `actions` của `V2StandardDrawer`, không đặt nút trong thân. Nút của từng dòng và nút phụ trong khối (gỡ, chọn nhanh, tải file) giữ tại chỗ.
+- Drawer giữ state (form, phiếu nháp, lựa chọn) rồi truyền xuống panel của core qua props. Nhờ vậy đổi tab không mất dữ liệu. Mẫu: `CashflowManagementDrawer.hook.ts`, `CashflowReconciliationDrawer`.
+- Mobile không có nút sửa ở header: drawer có chế độ sửa phải đưa nút "Chỉnh sửa" xuống footer khi `isMobile`.
+
+## Tìm kiếm server trong `V2Combobox`
+
+- `onSearchChange` đã được trì hoãn 300ms trong component (`searchDebounceMs`, chuỗi rỗng báo ngay, đang chờ thì hiện đang tải). Nơi dùng không tự debounce thêm.
+
 ## DrawerSection (molecule) — đủ chuẩn
 
 - Thu gọn/mở rộng giống DrawerSection V1: nội dung luôn nằm trong DOM, animate `grid-template-rows` và `opacity` (300ms). Khi thu gọn: `aria-hidden` và `inert` để không focus/tương tác được.

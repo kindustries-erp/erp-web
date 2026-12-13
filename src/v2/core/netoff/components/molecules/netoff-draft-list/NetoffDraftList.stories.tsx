@@ -21,7 +21,6 @@ const meta: Meta<typeof NetoffDraftList> = {
     summary: summarizeNetoffDraft(lines, 2000000),
     onAmountChange: () => {},
     onRemove: () => {},
-    onSubmit: () => {},
   },
 };
 export default meta;

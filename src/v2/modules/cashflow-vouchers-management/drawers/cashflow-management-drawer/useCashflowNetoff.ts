@@ -20,21 +20,28 @@ const newKey = () =>
   `netoff-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
 /** Dữ liệu và thao tác cấn trừ của một dòng tiền. */
-export function useCashflowNetoff(sourceId: string, canUpdate: boolean) {
+export function useCashflowNetoff(
+  sourceId: string,
+  canUpdate: boolean,
+  /** `enabled`: được xem cấn trừ. `active`: đang mở tab cấn trừ nên mới tải gợi ý, đối tượng. */
+  { enabled = true, active = true } = {},
+) {
   const { t } = useV2Translation();
   const showToast = useV2ToastStore((s) => s.showToast);
   const qc = useQueryClient();
-  const [search, setSearch] = React.useState("");
+  const [typed, setTyped] = React.useState({ sourceId, value: "" });
+  const search = typed.sourceId === sourceId ? typed.value : "";
+  const setSearch = (value: string) => setTyped({ sourceId, value });
   const term = useV2DebouncedValue(search.trim(), 300);
   // Gửi lại đúng lệnh vừa lỗi thì giữ khóa cũ, để server không ghi hai lần.
   const attempt = React.useRef<{ body: string; key: string } | null>(null);
 
-  const detail = useCashflowNetoffDetailQuery(sourceId);
-  const partner = useCashflowNetoffPartnerQuery(sourceId);
+  const detail = useCashflowNetoffDetailQuery(sourceId, enabled);
+  const partner = useCashflowNetoffPartnerQuery(sourceId, enabled && active);
   const suggestions = useQuery({
     queryKey: keys.netoffSuggestions(sourceId, term),
     queryFn: () => api.suggestions(sourceId, term),
-    enabled: canUpdate,
+    enabled: enabled && active && canUpdate,
   });
 
   const onSettled = () => void qc.invalidateQueries({ queryKey: keys.all });

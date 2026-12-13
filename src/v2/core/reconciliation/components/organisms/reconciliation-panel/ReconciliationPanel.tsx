@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { V2TabBar } from "@/v2/shared/components";
 import { V2TabBarVariant } from "@/v2/shared/components/molecules/v2-tab-bar";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -6,18 +6,16 @@ import "../../../reconciliation.locale";
 import { ReconciliationFileStep } from "../../molecules/reconciliation-file-step";
 import { ReconciliationHistory } from "../reconciliation-history";
 import { ReconciliationPreview } from "../reconciliation-preview";
-import { useReconciliationPanel } from "./ReconciliationPanel.hook";
 import type { ReconciliationPanelProps } from "./ReconciliationPanel.type";
 
 /** Đối chiếu bằng file: tải → sửa → upload → xác nhận; lịch sử và hoàn tác ở tab thứ hai. */
 export const ReconciliationPanel: React.FC<ReconciliationPanelProps> = ({
-  port,
+  state,
   canUpdate,
   ...fileStep
 }) => {
   const { t } = useV2Translation();
-  const state = useReconciliationPanel(port);
-  const [tab, setTab] = React.useState("file");
+  const { tab, setTab } = state;
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
@@ -46,6 +44,10 @@ export const ReconciliationPanel: React.FC<ReconciliationPanelProps> = ({
               key={state.preview.batchId}
               preview={state.preview}
               applying={state.applying.isPending}
+              selected={state.selected}
+              onSelectionChange={state.setSelected}
+              confirming={state.confirming}
+              onConfirmingChange={state.setConfirming}
               onApply={state.apply}
             />
           )}

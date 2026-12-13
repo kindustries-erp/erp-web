@@ -1,5 +1,4 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { summarizeNetoffDraft } from "../../../domain/rules/netoffDraft.rule";
@@ -15,34 +14,27 @@ const lines = [
   },
 ];
 
-const renderDraft = (sourceRemaining: number) => {
-  const onSubmit = vi.fn();
+const renderDraft = (sourceRemaining: number) =>
   render(
     <NetoffDraftList
       lines={lines}
       summary={summarizeNetoffDraft(lines, sourceRemaining)}
       onAmountChange={vi.fn()}
       onRemove={vi.fn()}
-      onSubmit={onSubmit}
     />,
   );
-  return onSubmit;
-};
 
 describe("NetoffDraftList", () => {
-  it("hợp lệ thì gửi được", async () => {
-    const onSubmit = renderDraft(100);
-    await userEvent.click(
-      screen.getByRole("button", { name: /^(Cấn trừ|Net off)$/ }),
-    );
-    expect(onSubmit).toHaveBeenCalled();
+  it("không tự có nút cấn trừ (nút nằm ở footer drawer)", () => {
+    renderDraft(100);
+    expect(screen.getByRole("textbox")).toHaveValue("80");
+    expect(
+      screen.queryByRole("button", { name: /^(Cấn trừ|Net off)$/ }),
+    ).toBeNull();
   });
 
-  it("vượt dòng tiền thì báo lỗi và khóa nút", () => {
+  it("vượt dòng tiền thì báo lỗi", () => {
     renderDraft(50);
     expect(screen.getByRole("alert")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /^(Cấn trừ|Net off)$/ }),
-    ).toBeDisabled();
   });
 });

@@ -3,9 +3,31 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { NetoffPanel } from "./NetoffPanel";
+import { useNetoffDraft } from "./NetoffPanel.hook";
 import type { NetoffPanelProps } from "./NetoffPanel.type";
 
-const props = (over: Partial<NetoffPanelProps> = {}): NetoffPanelProps => ({
+type HarnessProps = Omit<NetoffPanelProps, "draft"> & {
+  onAllocate: () => Promise<boolean>;
+};
+
+/** Người gọi giữ phiếu nháp và đặt nút cấn trừ, như footer drawer. */
+const Harness = ({ onAllocate, ...panel }: HarnessProps) => {
+  const draft = useNetoffDraft({
+    sourceRemaining: panel.source.remaining,
+    resetKey: panel.source.id,
+    onAllocate,
+  });
+  return (
+    <>
+      <NetoffPanel {...panel} draft={draft} />
+      <button type="button" onClick={() => draft.setConfirming(true)}>
+        footer
+      </button>
+    </>
+  );
+};
+
+const props = (over: Partial<HarnessProps> = {}): HarnessProps => ({
   source: {
     id: "v1",
     code: "BNK-1",
@@ -39,24 +61,21 @@ const props = (over: Partial<NetoffPanelProps> = {}): NetoffPanelProps => ({
 describe("NetoffPanel", () => {
   it("chọn hóa đơn, xác nhận rồi mới gửi", async () => {
     const p = props();
-    render(<NetoffPanel {...p} />);
+    render(<Harness {...p} />);
     await userEvent.click(
       screen.getByRole("button", { name: /(Chọn|Select) HD-1/ }),
     );
+    await userEvent.click(screen.getByRole("button", { name: "footer" }));
+    expect(p.onAllocate).not.toHaveBeenCalled();
     await userEvent.click(
       screen.getByRole("button", { name: /^(Cấn trừ|Net off)$/ }),
     );
-    expect(p.onAllocate).not.toHaveBeenCalled();
-    const confirm = screen.getAllByRole("button", {
-      name: /^(Cấn trừ|Net off)$/,
-    });
-    await userEvent.click(confirm[confirm.length - 1]);
     expect(p.onAllocate).toHaveBeenCalledWith([{ targetId: "i1", amount: 70 }]);
   });
 
   it("dòng bị chặn thì không cho chọn hóa đơn", () => {
     render(
-      <NetoffPanel
+      <Harness
         {...props({
           source: { ...props().source, blockedReason: "Dòng tiền đã hủy" },
         })}
