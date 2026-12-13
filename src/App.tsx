@@ -99,28 +99,24 @@ const GarageCasesV2Page = lazy(() =>
   Promise.all([
     import("@/v2/modules/cases-garage"),
     import("@/v2/modules/garage-workflow"),
-    import("@/v2/app/composition/GarageQuoteCompanyLetterhead"),
     import("@/v2/app/composition/GarageCasePrintCompanyHeader"),
     import("@/v2/app/composition/GarageCaseInvoicePicker"),
     import("@/v2/app/composition/GarageCaseSourceDocumentViewer"),
-  ]).then(
-    ([cases, workflow, company, printHeader, invoicePicker, sourceViewer]) => ({
-      default: function GarageCasesWithBranch() {
-        // Tab Tiến độ xưởng lọc theo chi nhánh đang chọn ở shell; trang V2 không import store của shell.
-        const branchId = useAppStore((s) => s.currentBranchId);
-        return (
-          <cases.GarageCasesPage
-            WorkflowGuide={workflow.GarageWorkflowDrawer}
-            QuoteLetterhead={company.GarageQuoteCompanyLetterhead}
-            PrintHeader={printHeader.GarageCasePrintCompanyHeader}
-            InvoicePicker={invoicePicker.GarageCaseInvoicePicker}
-            SourceDocumentViewer={sourceViewer.GarageCaseSourceDocumentViewer}
-            branchId={branchId || undefined}
-          />
-        );
-      },
-    }),
-  ),
+  ]).then(([cases, workflow, printHeader, invoicePicker, sourceViewer]) => ({
+    default: function GarageCasesWithBranch() {
+      // Tab Tiến độ xưởng lọc theo chi nhánh đang chọn ở shell; trang V2 không import store của shell.
+      const branchId = useAppStore((s) => s.currentBranchId);
+      return (
+        <cases.GarageCasesPage
+          WorkflowGuide={workflow.GarageWorkflowDrawer}
+          PrintHeader={printHeader.GarageCasePrintCompanyHeader}
+          InvoicePicker={invoicePicker.GarageCaseInvoicePicker}
+          SourceDocumentViewer={sourceViewer.GarageCaseSourceDocumentViewer}
+          branchId={branchId || undefined}
+        />
+      );
+    },
+  })),
 );
 
 const VehicleCheckSettingsV2Page = lazy(() =>

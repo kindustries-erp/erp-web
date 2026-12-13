@@ -26,7 +26,6 @@ interface PanelsInput {
   historyFailed: boolean;
   onOpenDocument: (document: GarageCaseDocumentRef) => void;
   onSelectCase: (caseId: string, intent: GarageCaseOpenIntent) => void;
-  QuoteLetterhead?: React.ComponentType;
   /** Bản nháp nhập liệu khi đang sửa. */
   entryForm?: GarageCaseEntryForm;
   onRevert?: (target: GarageCaseEntryRevertTarget) => void;

@@ -7,10 +7,9 @@ export const LazyGarageCaseGlobalDrawer = React.lazy(() =>
   Promise.all([
     import("@/v2/modules/cases-garage"),
     import("@/v2/modules/items-garage"),
-    import("@/v2/app/composition/GarageQuoteCompanyLetterhead"),
     import("@/v2/app/composition/GarageCaseInvoicePicker"),
     import("@/v2/app/composition/GarageCaseSourceDocumentViewer"),
-  ]).then(([cases, items, company, invoicePicker, sourceViewer]) => ({
+  ]).then(([cases, items, invoicePicker, sourceViewer]) => ({
     default: function GlobalGarageCaseDrawer({
       recordId,
       tabKey,
@@ -31,7 +30,6 @@ export const LazyGarageCaseGlobalDrawer = React.lazy(() =>
             }
             defaultLinkedDocsOpen={tabKey === "linkedDocs"}
             onClose={onClose}
-            QuoteLetterhead={company.GarageQuoteCompanyLetterhead}
             InvoicePicker={invoicePicker.GarageCaseInvoicePicker}
             SourceDocumentViewer={sourceViewer.GarageCaseSourceDocumentViewer}
           />

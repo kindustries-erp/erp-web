@@ -50,8 +50,6 @@ export interface GarageCaseDetailDrawerProps {
   /** Mở sẵn drawer sơ đồ chứng từ liên kết (vd: mở từ Mini Canvas). */
   defaultLinkedDocsOpen?: boolean;
   onClose: () => void;
-  /** Đầu công ty của báo giá, ghép từ tầng app. */
-  QuoteLetterhead?: React.ComponentType;
   /** Đầu công ty của bản in A4 (Báo giá sửa chữa, Lợi nhuận dự kiến), ghép từ tầng app. */
   PrintHeader?: React.ComponentType;
   /** Hộp chọn hóa đơn để gắn vào phiếu, ghép từ tầng app. */

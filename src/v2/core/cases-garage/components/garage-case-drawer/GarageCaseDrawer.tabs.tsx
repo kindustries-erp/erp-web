@@ -18,7 +18,7 @@ export function buildGarageCaseDrawerTabs(
   { badges, panels, rightPanel, financialsRightPanel }: TabInput,
   detailAnchorRef?: React.RefObject<HTMLDivElement>,
 ): V2TabItemData[] {
-  const detailContent = panels.entry ?? panels.quote;
+  const detailContent = panels.entry;
   return [
     {
       key: GarageCaseDrawerSection.DETAIL,

@@ -1,12 +1,12 @@
 // E2E nhập liệu phiếu dịch vụ trong drawer Garage V2 (/garage-cases-v2), plan garage-case-drawer-entry (KINDU-2763).
-// A. Chi tiết báo giá có hai nút Nhập liệu / Xem phiếu; Xem phiếu hiện phiếu báo giá.
+// A. Chi tiết báo giá mở thẳng phần nhập liệu.
 // B. Chỉnh sửa: đổi Chẩn đoán (trong "Thông tin khác"), số lượng dòng 1, "Thêm dòng" rồi đổi Loại sang DV;
 //    gõ tên hàng thì khung gợi ý phủ trên bảng (B0); Lưu gửi PATCH + PUT + POST, API khớp.
 // C. Chế độ xem: badge "Đã sửa ở ERP"; "Về giá trị KGara" theo field và theo dòng trả về giá trị KGara.
 // D. Báo giá phiếu NATIVE (KINDU-3750): phiếu KGara gửi `quote` thì 400; phiếu NATIVE tạo qua API (1 dòng
 //    1.000.000 thuế 10%), nhập section "Thông tin báo giá" (ngang hàng, hẹp hơn Thông tin phiếu theo tỉ lệ 3:2) trên UI (xe bảo hiểm, BH trả 500.000, chiết khấu 10%,
 //    HH môi giới, tên lái xe), Lưu gửi PATCH quote; server tính tổng 990.000, VAT 90.000, KH trả 490.000;
-//    Xem phiếu hiện đúng số. `finally` xóa mềm phiếu NATIVE.
+//    drawer hiện đúng số. `finally` xóa mềm phiếu NATIVE.
 // Chỉ chạy trên DB dev/test/staging, không chạy production. `finally` về KGara mọi field/dòng và xóa dòng đã thêm.
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin), E2E_CASE_ID.
 // Chạy: bun run e2e:garage-cases-v2-entry
@@ -167,21 +167,15 @@ const openMoreInfo = async () => {
 };
 
 try {
-  // ---------- A. Hai chế độ ----------
-  await step("A hai nút Nhập liệu / Xem phiếu", page, async () => {
+  // ---------- A. Mở drawer ----------
+  await step("A mở phần nhập liệu", page, async () => {
     await page.goto(`${WEB}/garage-cases-v2?tab=cases&open=${caseId}`, {
       waitUntil: "domcontentloaded",
     });
     await page
       .getByTestId("garage-case-entry-view")
       .waitFor({ timeout: 40000 });
-    check("A2 mặc định mở Nhập liệu", true);
-    await page.getByText("Xem phiếu", { exact: true }).first().click();
-    await page.getByTestId("garage-quote-document").waitFor();
-    check("A3 Xem phiếu hiện phiếu báo giá", true);
-    await page.getByText("Nhập liệu", { exact: true }).first().click();
-    await page.getByTestId("garage-case-entry-view").waitFor();
-    check("A4 quay lại Nhập liệu", true);
+    check("A2 mở phiếu vào thẳng phần nhập liệu", true);
   });
 
   // ---------- B. Sửa và lưu ----------
@@ -432,16 +426,12 @@ try {
       `${saved.vatAmount} / ${saved.insurerReceivableAmount} / ${saved.customerReceivableAmount}`,
     );
 
-    await page.getByText("Xem phiếu", { exact: true }).first().click();
-    const doc = page.getByTestId("garage-quote-document");
-    await doc.waitFor();
-    const text = await doc.innerText();
+    const text = await page.getByRole("dialog").first().innerText();
     check(
-      "D6 Xem phiếu hiện tổng 990.000, BH trả 500.000, KH trả 490.000",
+      "D6 drawer hiện tổng 990.000, BH trả 500.000, KH trả 490.000",
       ["990.000", "500.000", "490.000"].every((n) => text.includes(n)),
       text.replace(/\s+/g, " ").slice(0, 160),
     );
-    await page.getByText("Nhập liệu", { exact: true }).first().click();
   });
 } finally {
   if (nativeId) {

@@ -20,9 +20,7 @@ export interface GarageCaseDrawerBadges {
 }
 
 export interface GarageCaseDrawerPanels {
-  /** Phiếu báo giá hoàn chỉnh (chế độ Xem phiếu). */
-  quote?: React.ReactNode;
-  /** Đầu phiếu và bảng hạng mục (chế độ Nhập liệu); bỏ trống thì chỉ có Xem phiếu. */
+  /** Đầu phiếu, thông tin báo giá và bảng hạng mục. */
   entry?: React.ReactNode;
   financials?: React.ReactNode;
   customer?: React.ReactNode;

@@ -80,19 +80,13 @@ const page = (total: number) => ({
 const renderDrawer = (
   openTab = GarageCaseDrawerTab.DETAIL,
   caseId = "case-1",
-  QuoteLetterhead?: React.ComponentType,
 ) => {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   const element = (id: string) => (
     <QueryClientProvider client={client}>
-      <GarageCaseDetailDrawer
-        caseId={id}
-        openTab={openTab}
-        onClose={vi.fn()}
-        QuoteLetterhead={QuoteLetterhead}
-      />
+      <GarageCaseDetailDrawer caseId={id} openTab={openTab} onClose={vi.fn()} />
     </QueryClientProvider>
   );
   const view = render(element(caseId));
@@ -154,9 +148,7 @@ describe("GarageCaseDetailDrawer", () => {
   });
 
   it("tab Chi tiết hiện hợp nhất thông tin phiếu, báo giá, hạng mục và cơ cấu chi phí", async () => {
-    renderDrawer(GarageCaseDrawerTab.DETAIL, "case-1", () => (
-      <p>dau-cong-ty</p>
-    ));
+    renderDrawer();
     await screen.findByTestId("garage-case-entry-view");
     await screen.findByTestId("garage-quote-cost");
     expect(caseFinancialsApi.grossProfit).toHaveBeenCalledWith("case-1");

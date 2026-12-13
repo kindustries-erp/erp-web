@@ -39,8 +39,6 @@ import { useGarageCasesListTab } from "./useGarageCasesListTab";
 export interface GarageCasesPageProps {
   /** Drawer hướng dẫn quy trình thuộc module khác nên tầng app ghép vào. */
   WorkflowGuide?: React.ComponentType<{ open: boolean; onClose: () => void }>;
-  /** Đầu công ty trên báo giá, lấy từ Hồ sơ công ty. */
-  QuoteLetterhead?: React.ComponentType;
   /** Đầu công ty của bản in A4 từ menu In báo giá, ghép từ tầng app. */
   PrintHeader?: React.ComponentType;
   /** Hộp chọn hóa đơn thuộc module hóa đơn, dùng khi gắn hóa đơn vào phiếu. */
@@ -53,7 +51,6 @@ export interface GarageCasesPageProps {
 
 function GarageCasesContent({
   WorkflowGuide,
-  QuoteLetterhead,
   PrintHeader,
   InvoicePicker,
   SourceDocumentViewer,
@@ -135,7 +132,6 @@ function GarageCasesContent({
                   slot.close();
                   if (openId === slotCase.caseId) close();
                 }}
-                QuoteLetterhead={QuoteLetterhead}
                 PrintHeader={PrintHeader}
                 InvoicePicker={InvoicePicker}
                 SourceDocumentViewer={SourceDocumentViewer}

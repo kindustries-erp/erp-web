@@ -28,10 +28,6 @@ vi.mock("@/v2/modules/items-garage", () => ({
   GarageItemSearchField: () => null,
 }));
 
-vi.mock("@/v2/app/composition/GarageQuoteCompanyLetterhead", () => ({
-  GarageQuoteCompanyLetterhead: () => null,
-}));
-
 vi.mock("@/v2/app/composition/GarageCaseInvoicePicker", () => ({
   GarageCaseInvoicePicker: () => null,
 }));

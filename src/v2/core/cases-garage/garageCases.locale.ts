@@ -10,37 +10,6 @@ import {
 export const garageCasesLocale: V2ModuleLocale = {
   vi: {
     quote: {
-      title: "Sổ báo giá",
-      caseNo: "Số phiếu",
-      date: "Ngày",
-      company: {
-        taxCode: "MST",
-        address: "Địa chỉ",
-        phone: "Điện thoại",
-        email: "Email",
-      },
-      info: {
-        customer: "Khách hàng",
-        customerCode: "Mã khách",
-        address: "Địa chỉ",
-        taxCode: "Mã số thuế",
-        driverName: "Tên lái xe",
-        phone: "Điện thoại",
-        serviceRequest: "Yêu cầu dịch vụ",
-        plate: "Biển số xe",
-        model: "Hãng / dòng",
-        odometer: "Số km",
-        previousOdometer: "Số km lần trước",
-        chassis: "Số VIN",
-        engine: "Số máy",
-      },
-      signers: {
-        director: "Giám đốc",
-        accountant: "Kế toán dịch vụ",
-        serviceManager: "Trưởng phòng dịch vụ",
-        advisor: "Cố vấn dịch vụ",
-      },
-      signatureNote: "(Ký, ghi rõ họ tên)",
       summary: {
         valueTitle: "Giá trị báo giá và chiết khấu",
         beforeDiscount: "Thành tiền trước thuế",
@@ -76,30 +45,6 @@ export const garageCasesLocale: V2ModuleLocale = {
         notRecorded: "Chi phí và lãi chỉ ghi nhận khi phiếu hoàn thành",
         failed: "Không tải được cơ cấu chi phí",
       },
-      lines: {
-        total: "Cộng",
-        parts: {
-          title: "Vật tư & phụ tùng",
-          empty: "Không có vật tư, phụ tùng",
-        },
-        services: {
-          title: "Nhân công & dịch vụ",
-          empty: "Không có nhân công, dịch vụ",
-        },
-        columns: {
-          index: "STT",
-          code: "Mã",
-          name: "Nội dung",
-          quantity: "SL",
-          unitPrice: "Đơn giá",
-          discount: "% giảm",
-          amount: "Thành tiền",
-          insuranceApproved: "BH duyệt",
-          tax: "Thuế",
-          unitCost: "ĐG vốn",
-          totalCost: "Tổng vốn",
-        },
-      },
     },
     caseDrawer: {
       title: "Sổ báo giá",
@@ -113,7 +58,6 @@ export const garageCasesLocale: V2ModuleLocale = {
         financials: "Tài chính",
         linkedDocs: "Chứng từ liên kết",
       },
-      quoteModes: { entry: "Nhập liệu", document: "Xem phiếu" },
       edit: { save: "Lưu thay đổi" },
       sync: {
         action: "Đồng bộ chi tiết từ KGara",
@@ -580,37 +524,6 @@ export const garageCasesLocale: V2ModuleLocale = {
   },
   en: {
     quote: {
-      title: "Quotation",
-      caseNo: "Case no.",
-      date: "Date",
-      company: {
-        taxCode: "Tax code",
-        address: "Address",
-        phone: "Phone",
-        email: "Email",
-      },
-      info: {
-        customer: "Customer",
-        customerCode: "Customer code",
-        address: "Address",
-        taxCode: "Tax code",
-        driverName: "Driver",
-        phone: "Phone",
-        serviceRequest: "Service request",
-        plate: "Plate no.",
-        model: "Make / model",
-        odometer: "Odometer",
-        previousOdometer: "Previous odometer",
-        chassis: "VIN",
-        engine: "Engine no.",
-      },
-      signers: {
-        director: "Director",
-        accountant: "Service accountant",
-        serviceManager: "Service manager",
-        advisor: "Service advisor",
-      },
-      signatureNote: "(Signature and full name)",
       summary: {
         valueTitle: "Quoted value and discount",
         beforeDiscount: "Amount before tax",
@@ -646,27 +559,6 @@ export const garageCasesLocale: V2ModuleLocale = {
         notRecorded: "Cost and profit are recorded when the case is completed",
         failed: "Could not load the cost breakdown",
       },
-      lines: {
-        total: "Total",
-        parts: { title: "Parts & materials", empty: "No parts or materials" },
-        services: {
-          title: "Labour & services",
-          empty: "No labour or services",
-        },
-        columns: {
-          index: "#",
-          code: "Code",
-          name: "Description",
-          quantity: "Qty",
-          unitPrice: "Unit price",
-          discount: "Disc. %",
-          amount: "Amount",
-          insuranceApproved: "Insurer approved",
-          tax: "Tax",
-          unitCost: "Unit cost",
-          totalCost: "Total cost",
-        },
-      },
     },
     caseDrawer: {
       title: "Quotation",
@@ -680,7 +572,6 @@ export const garageCasesLocale: V2ModuleLocale = {
         financials: "Financials",
         linkedDocs: "Linked documents",
       },
-      quoteModes: { entry: "Data entry", document: "View quotation" },
       edit: { save: "Save changes" },
       sync: {
         action: "Sync details from KGara",

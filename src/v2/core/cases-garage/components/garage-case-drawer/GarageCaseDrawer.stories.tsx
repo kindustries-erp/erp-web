@@ -32,7 +32,7 @@ function Demo({ loading, error, edit, sync }: DemoProps) {
       onSectionChange={setSection}
       badges={{ documents: 3, customerCases: 12 }}
       panels={{
-        quote: <V2Text>Chi tiết báo giá</V2Text>,
+        entry: <V2Text>Chi tiết báo giá</V2Text>,
         financials: <V2Text>Tài chính</V2Text>,
         customer: <V2Text>Khách hàng</V2Text>,
         history: <V2Text>Lịch sử</V2Text>,
