@@ -66,7 +66,6 @@ export function GarageCaseDetailDrawer({
   openEdit,
   defaultLinkedDocsOpen = false,
   onClose,
-  QuoteLetterhead: _QuoteLetterhead,
   PrintHeader,
   InvoicePicker,
   SourceDocumentViewer,
