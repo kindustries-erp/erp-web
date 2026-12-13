@@ -10,6 +10,10 @@ import {
   type CashflowNetoffCommand,
 } from "../../api/cashflowNetoffApi";
 import { cashflowManagementKeys as keys } from "../../api/queries/cashflowManagementKeys";
+import {
+  useCashflowNetoffDetailQuery,
+  useCashflowNetoffPartnerQuery,
+} from "../../api/queries/useCashflowNetoffQueries";
 
 const newKey = () =>
   globalThis.crypto?.randomUUID?.() ??
@@ -25,10 +29,8 @@ export function useCashflowNetoff(sourceId: string, canUpdate: boolean) {
   // Gửi lại đúng lệnh vừa lỗi thì giữ khóa cũ, để server không ghi hai lần.
   const attempt = React.useRef<{ body: string; key: string } | null>(null);
 
-  const detail = useQuery({
-    queryKey: keys.netoff(sourceId),
-    queryFn: () => api.detail(sourceId),
-  });
+  const detail = useCashflowNetoffDetailQuery(sourceId);
+  const partner = useCashflowNetoffPartnerQuery(sourceId);
   const suggestions = useQuery({
     queryKey: keys.netoffSuggestions(sourceId, term),
     queryFn: () => api.suggestions(sourceId, term),
@@ -73,6 +75,7 @@ export function useCashflowNetoff(sourceId: string, canUpdate: boolean) {
 
   return {
     detail,
+    partner: partner.data,
     candidates: suggestions.data ?? [],
     loadingCandidates: suggestions.isFetching,
     search,

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const api = vi.hoisted(() => ({ get: vi.fn() }));
@@ -15,6 +16,14 @@ vi.mock("../../api/queries/useCashflowBranchOptionsQuery", () => ({
 const permission = vi.hoisted(() => ({ allowed: false }));
 vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
   useV2HasPermission: () => permission.allowed,
+}));
+vi.mock("../../api/cashflowNetoffApi", () => ({
+  cashflowNetoffApi: {
+    detail: vi.fn().mockResolvedValue({
+      source: { amount: 250000, used: 100000, remaining: 150000 },
+      items: [],
+    }),
+  },
 }));
 vi.mock("./CashflowManagementDrawer.netoff", () => ({
   CashflowDrawerNetoff: () => null,
@@ -82,16 +91,39 @@ describe("CashflowManagementDrawer", () => {
     });
     renderDrawer("v1");
 
+    // Mặc định mở tab cấn trừ; mục liên kết nằm ở tab riêng.
     expect(
       await screen.findByText(/Cấn trừ công nợ hóa đơn|Invoice debt net-off/),
     ).toBeInTheDocument();
+    for (const id of ["drawer", "netoff"]) {
+      expect(screen.getByTestId(`cashflow-hint-${id}`)).toHaveAccessibleName();
+    }
+    await userEvent.click(
+      screen.getByRole("tab", { name: /^(Liên kết|Links)$/ }),
+    );
     expect(
-      screen.getByText(/Liên kết tra cứu|Reference links/),
+      await screen.findByText(/Liên kết tra cứu|Reference links/),
     ).toBeInTheDocument();
     // Số đếm của mục liên kết không gồm dòng cấn trừ.
     expect(screen.getByText("(1)")).toBeInTheDocument();
-    for (const id of ["drawer", "netoff", "links"]) {
-      expect(screen.getByTestId(`cashflow-hint-${id}`)).toHaveAccessibleName();
-    }
+    expect(screen.getByTestId("cashflow-hint-links")).toHaveAccessibleName();
+  });
+
+  it("thanh bước có bốn bước; bấm bước Liên kết thì mở tab liên kết", async () => {
+    permission.allowed = true;
+    api.get.mockResolvedValue(record);
+    renderDrawer("v1");
+
+    const nav = await screen.findByRole("navigation", {
+      name: /Các bước xử lý giao dịch|Transaction steps/,
+    });
+    const step = (name: RegExp) => within(nav).getByRole("button", { name });
+    expect(step(/Thông tin|Details/)).toBeInTheDocument();
+    expect(step(/Đối tượng|Partner/)).toBeInTheDocument();
+    expect(step(/Cấn trừ|Netoff/)).toBeInTheDocument();
+    await userEvent.click(step(/Liên kết|Links/));
+    expect(
+      await screen.findByText(/Liên kết tra cứu|Reference links/),
+    ).toBeInTheDocument();
   });
 });

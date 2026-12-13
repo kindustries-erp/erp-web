@@ -13,6 +13,16 @@ export const cashflowManagementVi = {
     all: "Tất cả",
   },
   drawer: {
+    stepsLabel: "Các bước xử lý giao dịch",
+    step: {
+      info: "Thông tin",
+      partner: "Đối tượng",
+      netoff: "Cấn trừ",
+      links: "Liên kết",
+    },
+    tabNetoff: "Cấn trừ & công nợ",
+    tabLinks: "Liên kết",
+    tabHistory: "Lịch sử",
     labelsHint:
       "Phân loại và mục đích dùng cho báo cáo dòng tiền, không ảnh hưởng công nợ và bút toán.",
     hintLabel: "Giải thích mục {{section}}",
@@ -53,6 +63,11 @@ export const cashflowManagementVi = {
     },
   },
   netoff: {
+    noPartner:
+      "Chưa gắn đối tượng. Chọn đối tượng để xem còn nợ bao nhiêu và phân bổ tự động.",
+    savePartner: "Gắn đối tượng",
+    openDebts: "Mở công nợ đối tác",
+    historyError: "Không tải được lịch sử cấn trừ",
     title: "Cấn trừ công nợ hóa đơn",
     hint: "Dùng tiền của dòng này để thanh toán hóa đơn: công nợ giảm thật và bút toán được làm mới. Muốn hủy thì gỡ cấn trừ, lịch sử vẫn được giữ.",
     allocated: "Đã cấn trừ",
@@ -72,8 +87,11 @@ export const cashflowManagementVi = {
     purpose: "Mục đích",
     invoice: "Hóa đơn",
     linkStatus: "Liên kết HĐ",
+    netoffStatus: "Cấn trừ",
+    unnettedAmount: "Chưa cấn",
     branches: "Chi nhánh",
   },
+  netoffStatus: { NONE: "Chưa cấn", PARTIAL: "Một phần", FULL: "Đã đủ" },
   linkStatus: { LINKED: "Đã link", UNLINKED: "Chưa link" },
   manual: {
     create: "Tạo giao dịch",

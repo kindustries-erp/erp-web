@@ -1,5 +1,7 @@
 import { V2Text, type V2Column } from "@/v2/shared/components";
 import { headerFilter } from "@/v2/shared/components/organisms/v2-standard-table/utils/v2HeaderFilterBuilder";
+import { TableColumnAlign } from "@/v2/shared/types/v2-table";
+import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
 import type {
   CashflowManagementRow,
   CashflowRowInvoice,
@@ -9,10 +11,17 @@ type Translate = (key: string, fallback?: string) => string;
 
 const k = (key: string) => `v2.cashflowManagement.${key}`;
 
+const NETOFF_STATUSES = ["NONE", "PARTIAL", "FULL"] as const;
+const NETOFF_COLOR = {
+  NONE: "muted",
+  PARTIAL: "warning",
+  FULL: "success",
+} as const;
+
 const invoiceLabel = (i: CashflowRowInvoice) =>
   [i.serialNo, i.invoiceNo].filter(Boolean).join(" ") || "—";
 
-/** Cột hóa đơn (link V2 và cấn trừ V1) và trạng thái đã/chưa link. */
+/** Cột hóa đơn (link V2 và cấn trừ V1), trạng thái liên kết và trạng thái cấn trừ. */
 export const buildCashflowInvoiceColumns = (
   t: Translate,
 ): V2Column<CashflowManagementRow>[] => [
@@ -45,5 +54,36 @@ export const buildCashflowInvoiceColumns = (
         </V2Text>
       );
     },
+  },
+  {
+    key: "netoffStatus",
+    ...headerFilter.select(
+      t(k("columns.netoffStatus")),
+      NETOFF_STATUSES.map((value) => ({
+        value,
+        label: t(k(`netoffStatus.${value}`)),
+      })),
+    ),
+    size: 120,
+    mobileSlot: "badge",
+    cell: (row) => (
+      <V2Text as="span" color={NETOFF_COLOR[row.netoffStatus ?? "NONE"]}>
+        {row.netoffStatus ? t(k(`netoffStatus.${row.netoffStatus}`)) : "—"}
+      </V2Text>
+    ),
+  },
+  {
+    key: "unnettedAmount",
+    ...headerFilter.amount(t(k("columns.unnettedAmount"))),
+    size: 140,
+    align: TableColumnAlign.RIGHT,
+    mobileSlot: "hidden",
+    cell: (row) => (
+      <V2Text as="span">
+        {row.unnettedAmount === undefined
+          ? "—"
+          : formatAmount(row.unnettedAmount)}
+      </V2Text>
+    ),
   },
 ];

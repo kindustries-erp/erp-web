@@ -13,6 +13,8 @@ export interface CashflowRowInvoice {
   serialNo: string | null;
 }
 
+export type CashflowNetoffStatus = "NONE" | "PARTIAL" | "FULL";
+
 /** Một dòng sao kê / sổ quỹ. `transDate` là YYYY-MM-DD (giờ VN). */
 export interface CashflowManagementRow {
   id: string;
@@ -53,6 +55,9 @@ export interface CashflowManagementRow {
   createdAt: string;
   /** Chỉ có ở list. */
   invoices?: CashflowRowInvoice[];
+  /** Số còn chưa cấn vào hóa đơn; chỉ có ở list. */
+  unnettedAmount?: number;
+  netoffStatus?: CashflowNetoffStatus;
 }
 
 export interface CashflowLinkedInvoice extends CashflowRowInvoice {

@@ -7,6 +7,7 @@ import "../../../netoff.locale";
 import { NetoffAllocationList } from "../../molecules/netoff-allocation-list";
 import { NetoffCandidateList } from "../../molecules/netoff-candidate-list";
 import { NetoffDraftList } from "../../molecules/netoff-draft-list";
+import { NetoffPartnerSummary } from "../../molecules/netoff-partner-summary";
 import { NetoffSourceSummary } from "../../molecules/netoff-source-summary";
 import { useNetoffDraft } from "./NetoffPanel.hook";
 import type { NetoffPanelProps } from "./NetoffPanel.type";
@@ -23,6 +24,16 @@ export const NetoffPanel: React.FC<NetoffPanelProps> = (props) => {
   return (
     <div className="flex flex-col gap-3">
       <NetoffSourceSummary source={source} />
+      {props.partner && (
+        <NetoffPartnerSummary
+          overview={props.partner.overview}
+          sourceRemaining={source.remaining}
+          actionable={open}
+          proposalCount={props.partner.proposal.length}
+          debtLink={props.partner.debtLink}
+          onDistribute={() => draft.fill(props.partner?.proposal ?? [])}
+        />
+      )}
       <V2Text as="p" weight="medium">
         {k("allocated")}
       </V2Text>

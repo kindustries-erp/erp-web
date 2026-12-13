@@ -47,3 +47,30 @@ export interface NetoffLineInput {
   targetId: string;
   amount: number;
 }
+
+/** Công nợ của đối tượng gắn trên dòng tiền. */
+export interface NetoffPartnerOverview {
+  name: string;
+  taxCode: string | null;
+  /** Còn phải cấn trên các chứng từ đang mở. */
+  openTotal: number;
+  openCount: number;
+  /** Tiền đã thu/chi chưa phân bổ của đối tượng; `null` khi không có MST. */
+  unallocated: number | null;
+  /** Hóa đơn đã cấn với dòng này nhưng thuộc đối tượng khác. */
+  otherPartnerCodes: string[];
+}
+
+/** Một phân bổ trong lịch sử, kể cả đã gỡ. */
+export interface NetoffHistoryItem {
+  id: string;
+  code: string;
+  amount: number;
+  origin: string;
+  createdAt: string;
+  createdBy: string | null;
+  reversedAt: string | null;
+  reversedBy: string | null;
+  reverseReason: string | null;
+  batchFileName: string | null;
+}

@@ -29,6 +29,8 @@ export function useNetoffDraft({
       setLines((prev) =>
         prev.map((l) => (l.targetId === targetId ? { ...l, amount } : l)),
       ),
+    /** Thay cả phiếu nháp bằng đề xuất phân bổ. */
+    fill: (next: NetoffDraftLine[]) => setLines(next),
     remove: (targetId: string) =>
       setLines((prev) => prev.filter((l) => l.targetId !== targetId)),
     submit: async () => {

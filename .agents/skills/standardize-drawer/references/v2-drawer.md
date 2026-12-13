@@ -135,6 +135,7 @@ export interface V2StandardDrawerProps {
   isRightPanelCollapsed?: boolean;
   onRightPanelCollapseChange?: (collapsed: boolean) => void;
   stickyRightPanel?: boolean;
+  wideRightPanel?: boolean; // Cột trái hẹp cố định, cột phải là vùng làm việc chính
 
   // 1. Header Tabs (Toàn cục qua V2TabBar variant="header")
   // V2TabItemData.rightPanel có thể override panel riêng cho tab đang active.

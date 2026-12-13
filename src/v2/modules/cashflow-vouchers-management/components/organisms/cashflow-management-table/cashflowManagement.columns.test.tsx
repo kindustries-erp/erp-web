@@ -47,6 +47,8 @@ describe("buildCashflowManagementColumns", () => {
       "cashflowPurpose",
       "invoiceNo",
       "linkStatus",
+      "netoffStatus",
+      "unnettedAmount",
       "branchIds",
     ]);
     expect(list.filter((c) => c.summary).map((c) => c.key)).toEqual([
@@ -76,6 +78,24 @@ describe("buildCashflowManagementColumns", () => {
     expect(
       screen.getByText("v2.cashflowManagement.linkStatus.UNLINKED"),
     ).toBeInTheDocument();
+  });
+
+  it("trạng thái cấn trừ và số còn chưa cấn", () => {
+    const partial = {
+      ...row,
+      netoffStatus: "PARTIAL",
+      unnettedAmount: 500000,
+    } as CashflowManagementRow;
+    render(
+      <>
+        {cellOf("netoffStatus", partial)}
+        {cellOf("unnettedAmount", partial)}
+      </>,
+    );
+    expect(
+      screen.getByText("v2.cashflowManagement.netoffStatus.PARTIAL"),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/500\.000/)).toBeInTheDocument();
   });
 
   it("số tiền có dấu: thu dương, chi âm", () => {

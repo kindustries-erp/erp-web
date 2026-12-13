@@ -29,7 +29,9 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 - Nhập tay: cặp phân loại/mục đích phải chọn cùng nhau; giờ nhập theo VN (gửi `+07:00`); chỉ gửi trường có giá trị. API không có xóa dòng nhập tay, nên dòng thử trên DB dev phải xóa mềm bằng SQL.
 - Import: không gửi `sourceType` trong multipart (API trả 400). Template mẫu chỉ cho Sổ quỹ (cột STT, Ngày giao dịch, Thu, Chi, Số dư, Số CT, Diễn giải, Tên đối ứng) vì khớp `parseCashXlsx`; sao kê ngân hàng phải là file gốc BIDV/TCB. Kết quả hiện tạo/cập nhật/bỏ qua và nút Hoàn tác lô qua `V2ConfirmModal`; lô đã gắn HĐ/cấn trừ/phiếu garage bị API từ chối và hiện thông điệp backend.
 - Xuất Excel: "Theo kỳ" gửi `date_from`/`date_to` ngày trần; "Theo filter hiện tại" dùng truy vấn bảng do `onQueryChange` của `buildCashflowManagementTabs` lưu vào ref (`toCashflowManagementListParams`, bỏ phân trang). Cùng tham số thì API trả file cũ đã tạo (`reused`), nên số liệu mới thêm có thể chưa có trong file.
-- Drawer có hai mục tách nhau, mỗi mục có `V2InfoHint` (mục nhãn cũng có): "Cấn trừ công nợ hóa đơn" (trừ nợ thật) và "Liên kết tra cứu (không trừ nợ)". Người có `INVOICES:READ` chỉ thấy dòng `LINK` ở mục liên kết kèm số hóa đơn đã cấn; người không có quyền đó thấy cả hai loại kèm badge, không có ô tìm và nút gắn.
+- Drawer cỡ `LG`, hai cột (`wideRightPanel`): cột trái luôn hiện thông tin giao dịch và nhãn quản lý (`.summary.tsx`); cột phải theo tab chính "Cấn trừ & công nợ" / "Liên kết" / "Lịch sử" (`.panels.tsx`). Không có `INVOICES:READ` thì chỉ còn tab Liên kết. Thanh bước `V2SectionNav` điều khiển bằng `useCashflowDrawerNav` (header trên desktop, trong thân trên mobile).
+- Bảng có cột "Cấn trừ" (`netoffStatus`: NONE/PARTIAL/FULL) và "Chưa cấn" (`unnettedAmount`), lọc và sắp phía server.
+- Hai mục tách nhau, mỗi mục có `V2InfoHint` (mục nhãn cũng có): "Cấn trừ công nợ hóa đơn" (trừ nợ thật) và "Liên kết tra cứu (không trừ nợ)". Người có `INVOICES:READ` chỉ thấy dòng `LINK` ở mục liên kết kèm số hóa đơn đã cấn; người không có quyền đó thấy cả hai loại kèm badge, không có ô tìm và nút gắn.
 - Cả hai mục tìm hóa đơn bằng `V2SearchInput` (server, debounce 300ms, không còn modal chọn hóa đơn). Placeholder liệt kê trường tìm; mobile lặp lại thành dòng chữ vì placeholder bị cắt. Muốn chữ 16px trên mobile phải dùng `text-[16px]` (`text-base` của token chỉ 13px).
 - Phân loại / Mục đích chỉ phục vụ báo cáo; nhập sao kê không tự phân loại.
 - "Đã link" gồm link V2 (`LINK`) và cấn trừ V1 (`NET_OFF`, chỉ đọc). Link không trừ công nợ, không sinh bút toán.
@@ -37,6 +39,7 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 ## Cấn trừ và đối chiếu (API `/api/v2/netoff-flow-finance`)
 
 - Mục "Cấn trừ hóa đơn" trong drawer (cần `INVOICES:READ`): `NetoffPanel` của `core/netoff`; module chỉ nối API (`cashflowNetoffApi`, `useCashflowNetoff`). Cấn trừ trừ công nợ thật, khác mục liên kết.
+- Cấn theo đối tượng: dòng chưa có đối tượng thì chọn ngay trong tab (`.partner.tsx`, `BusinessPartnerPicker`, lưu qua sửa nhãn). Có đối tượng thì `NetoffPanel` nhận `partner` (thẻ công nợ, "Phân bổ tự động" đổ đề xuất của server vào phiếu nháp, "Để trên đối tượng" kèm link `/invoice-debts`, cảnh báo HĐ khác đối tượng). Tab Lịch sử dùng `NetoffHistoryList`.
 - Nút "Đối chiếu" trên trang: `CashflowReconciliationDrawer` + `ReconciliationPanel` của `core/reconciliation`; core nhận `ReconciliationPort`, không biết URL.
 - Hộp xác nhận mở trên drawer phải đặt cả `className` và `overlayClassName`, lớp nội dung cao hơn lớp phủ; chỉ đặt lớp phủ thì nút không bấm được (jsdom không bắt được).
 - Tải file trả blob: lỗi cũng là blob, `readBlobError` đổi lại JSON để hiện thông báo server.

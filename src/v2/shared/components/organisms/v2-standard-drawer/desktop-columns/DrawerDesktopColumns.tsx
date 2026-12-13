@@ -24,6 +24,8 @@ export const DrawerDesktopColumns: React.FC<DrawerDesktopColumnsProps> = ({
   const isRightCollapsed =
     h.isRightPanelCollapsed || Boolean(h.activeTabItem?.hideRightPanel);
 
+  const wide = !!props.wideRightPanel && hasRightPanel && !isRightCollapsed;
+
   const subTabVariant = props.subTabVariant ?? V2TabBarVariant.UNDERLINE;
 
   return (
@@ -38,6 +40,7 @@ export const DrawerDesktopColumns: React.FC<DrawerDesktopColumnsProps> = ({
         gap="sm"
         className={cn(
           "flex-1 min-w-0 w-full sm:gap-4",
+          wide && "lg:flex-none lg:w-80 xl:w-88 2xl:w-96",
           props.fillHeight && "min-h-0 flex flex-col",
         )}
       >
@@ -66,12 +69,13 @@ export const DrawerDesktopColumns: React.FC<DrawerDesktopColumnsProps> = ({
           data-testid="drawer-desktop-right-panel"
           aria-hidden={isRightCollapsed}
           className={cn(
-            "shrink-0 sm:gap-4 transition-all duration-300 ease-in-out overflow-x-hidden",
+            wide ? "min-w-0 lg:flex-1" : "shrink-0",
+            "sm:gap-4 transition-all duration-300 ease-in-out overflow-x-hidden",
             props.fillHeight && "overflow-y-auto max-h-full scrollbar-thin",
             props.stickyRightPanel && "lg:sticky lg:top-0",
             isRightCollapsed
               ? "w-0 lg:w-0 opacity-0 overflow-hidden !p-0 !m-0 pointer-events-none"
-              : "w-full lg:w-72 xl:w-80 2xl:w-88 opacity-100",
+              : cn("w-full opacity-100", !wide && "lg:w-72 xl:w-80 2xl:w-88"),
           )}
         >
           <V2Stack

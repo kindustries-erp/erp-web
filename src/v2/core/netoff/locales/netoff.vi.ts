@@ -36,6 +36,30 @@ export const netoffVi = {
   confirmTitle: "Xác nhận cấn trừ",
   confirmMessage:
     "Cấn {{total}} vào {{count}} hóa đơn. Công nợ hóa đơn sẽ giảm tương ứng.",
+  partner: {
+    title: "Công nợ đối tượng",
+    openTotal: "Còn phải cấn",
+    openCount: "Hóa đơn mở",
+    unallocated: "Chưa phân bổ",
+    taxCode: "MST {{taxCode}}",
+    autoDistribute: "Phân bổ tự động",
+    autoHint:
+      "Rải số còn lại của dòng tiền vào hóa đơn cũ nhất trước. Sửa được từng dòng trước khi cấn.",
+    keep: "Để trên đối tượng",
+    kept: "{{amount}} nằm ở mục chưa phân bổ của {{name}}, trừ vào công nợ tổng. Cấn vào hóa đơn lúc nào cũng được.",
+    nothingToDistribute: "Không còn hóa đơn mở để phân bổ",
+    otherPartner:
+      "Dòng này đang cấn vào hóa đơn của đối tượng khác: {{codes}}. Kiểm tra lại đối tượng.",
+  },
+  history: {
+    title: "Lịch sử cấn trừ",
+    empty: "Chưa có lần cấn trừ nào",
+    reversed: "Đã gỡ",
+    created: "Cấn bởi {{by}} lúc {{at}}",
+    removed: "Gỡ bởi {{by}} lúc {{at}}",
+    reason: "Lý do: {{reason}}",
+    batch: "Từ file {{file}}",
+  },
   reasons: {
     AMOUNT_EXACT: "Khớp số tiền",
     AMOUNT_NEAR: "Lệch ít",

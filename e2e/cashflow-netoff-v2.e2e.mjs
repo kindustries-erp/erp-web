@@ -3,6 +3,8 @@
 // C. Đối chiếu: tải file, kiểm dropdown, sửa, upload, xác nhận, áp. D. Lịch sử: hoàn tác.
 // E. Mobile 390x844: drawer cấn trừ và đối chiếu không tràn ngang.
 // F. Mục liên kết tra cứu: tìm theo số tiền và số HĐ, gắn, gỡ; icon giải thích.
+// G. Theo đối tượng: gắn đối tượng trong drawer, phân bổ tự động, để trên đối tượng, lịch sử,
+//    cột/bộ lọc "Cấn trừ" ở bảng. Cần E2E_PARTNER_TAX_CODE (khách còn ≥2 HĐ bán mở); thiếu thì bỏ qua.
 // CÓ GHI DB và R2: chỉ chạy trên DB dev/demo. Cấn thử được gỡ/hoàn tác; `finally` dọn phần sót.
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin).
 // Chạy: bun run e2e:cashflow-netoff-v2
@@ -109,6 +111,8 @@ const browser = await chromium.launch({
 const uiLogin = async (context) => {
   const page = await context.newPage();
   page.setDefaultTimeout(25000);
+  // Vite dev nạp hàng nghìn module mỗi lần tải lại trang, chậm hơn hẳn thao tác.
+  page.setDefaultNavigationTimeout(90000);
   await page.goto(WEB, { waitUntil: "domcontentloaded" });
   await page.fill("input[type=email]", EMAIL);
   await page.fill("input[type=password]", PASSWORD);
@@ -124,6 +128,9 @@ const overflowX = (page) =>
   page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth + 1,
   );
+/** Chuyển tab chính của drawer. */
+const openTab = (page, name) =>
+  page.getByRole("tab", { name, exact: true }).click();
 /** Ô tìm của mục cấn trừ; mục này tải sau nên phải chờ rồi mới lấy ô đầu tiên. */
 const netoffSearch = async (page) => {
   await page.getByText("Hóa đơn còn phải cấn").waitFor();
@@ -144,6 +151,168 @@ const posted = (page, suffix) => {
   wait.catch(() => {});
   return wait;
 };
+
+// ---------- G. Cấn theo đối tượng ----------
+async function partnerScenario(taxCode, small) {
+  // Dòng thu chưa cấn, chưa gắn đối tượng, đủ lớn để rải qua ít nhất hai hóa đơn.
+  let row = null;
+  for (const item of list.data?.items ?? []) {
+    if (item.id === target.id || item.partnerId) continue;
+    if (item.amount < 3_000_000) continue;
+    const s = (await netoff(item.id))?.source;
+    if (s && !s.blockedReason && !s.journalPosted && s.used === 0) {
+      row = item;
+      break;
+    }
+  }
+  check("G0 có dòng thu chưa có đối tượng", row, row?.voucherCode);
+  if (!row) return;
+  const url = `${PAGE_URL}?tab=${row.sourceType === "BANK" ? "bank" : "cash"}&open=${row.id}`;
+  const partnerData = () => api("GET", `${NETOFF}/sources/${row.id}/partner`);
+  try {
+    await step("G1 gắn đối tượng trong tab cấn trừ", page, async () => {
+      await page.goto(url, { waitUntil: "domcontentloaded" });
+      await page.getByRole("combobox", { name: "Chọn đối tượng..." }).click();
+      await page.getByPlaceholder("Tìm theo tên hoặc MST").fill(taxCode);
+      await page
+        .getByRole("option")
+        .filter({ hasText: taxCode })
+        .first()
+        .click();
+      const saved = page.waitForResponse(
+        (r) => r.request().method() === "PATCH",
+      );
+      await page
+        .getByRole("button", { name: "Gắn đối tượng", exact: true })
+        .click();
+      const res = await saved;
+      await page.getByRole("region", { name: "Công nợ đối tượng" }).waitFor();
+      const data = (await partnerData()).data;
+      await shot(page, "partner");
+      check(
+        "G1 gắn đối tượng, thấy công nợ",
+        res.ok() && data.extraData.openCount >= 2,
+        `${res.status()} mở=${data.extraData.openCount} còn=${data.extraData.openTotal} chưa phân bổ=${data.extraData.unallocated}`,
+      );
+    });
+
+    await step("G2 để trên đối tượng", page, async () => {
+      await page
+        .getByRole("button", { name: "Để trên đối tượng", exact: true })
+        .click();
+      await page
+        .getByRole("status")
+        .filter({ hasText: "công nợ tổng" })
+        .waitFor();
+      const used = (await netoff(row.id)).source.used;
+      const { unallocated } = (await partnerData()).data.extraData;
+      await shot(page, "keep");
+      check(
+        "G2 để trên đối tượng: không trừ hóa đơn, tính vào chưa phân bổ",
+        used === 0 && unallocated >= row.amount,
+        `used=${used} unallocated=${unallocated}`,
+      );
+    });
+
+    await step("G3 phân bổ tự động", page, async () => {
+      const before = (await partnerData()).data;
+      const proposed = before.items.filter((i) => i.proposed > 0);
+      const total = proposed.reduce((sum, i) => sum + i.proposed, 0);
+      await page
+        .getByRole("button", { name: "Phân bổ tự động", exact: true })
+        .click();
+      for (const item of proposed) {
+        await page.getByLabel(`Số tiền cấn cho ${item.code}`).waitFor();
+      }
+      await page.getByRole("button", { name: "Cấn trừ", exact: true }).click();
+      const wait = posted(page, "/allocations");
+      await page
+        .getByRole("button", { name: "Cấn trừ", exact: true })
+        .last()
+        .click();
+      const res = await wait;
+      const after = await netoff(row.id);
+      const { openTotal } = (await partnerData()).data.extraData;
+      await shot(page, "auto");
+      check(
+        "G3 phân bổ tự động rải HĐ cũ trước, công nợ giảm đúng số",
+        res.ok() &&
+          proposed.length >= 2 &&
+          after.items.length === proposed.length &&
+          Math.round(after.source.used) === Math.round(total) &&
+          Math.round(before.extraData.openTotal - openTotal) ===
+            Math.round(total),
+        `dòng=${proposed.length} cấn=${total} nợ ${before.extraData.openTotal}→${openTotal}`,
+      );
+    });
+
+    await step("G4 gỡ một phần rồi xem lịch sử", page, async () => {
+      await page.getByRole("button", { name: /^Gỡ/ }).first().click();
+      const wait = posted(page, "/reverse");
+      await page
+        .getByRole("button", { name: "Gỡ cấn trừ", exact: true })
+        .click();
+      await wait;
+      await openTab(page, "Lịch sử");
+      await page.getByText("Đã gỡ", { exact: true }).first().waitFor();
+      const history = (await api("GET", `${NETOFF}/sources/${row.id}/history`))
+        .data.items;
+      await shot(page, "source-history");
+      check(
+        "G4 lịch sử giữ cả dòng đã gỡ kèm người làm",
+        history.some((h) => h.reversedAt && h.reversedBy) &&
+          history.every((h) => h.createdBy),
+        `${history.length} dòng`,
+      );
+    });
+
+    await step("G5 cột và bộ lọc Cấn trừ", page, async () => {
+      const filters = encodeURIComponent(
+        JSON.stringify({ netoffStatus: ["PARTIAL"] }),
+      );
+      const filtered = await api(
+        "GET",
+        `${VOUCHERS}?transactionType=IN&pageSize=200&column_filters=${filters}`,
+      );
+      const found = (filtered.data?.items ?? []).find((i) => i.id === row.id);
+      await page.goto(
+        `${PAGE_URL}?tab=${row.sourceType === "BANK" ? "bank" : "cash"}`,
+        { waitUntil: "domcontentloaded" },
+      );
+      await page.getByRole("columnheader", { name: /Chưa cấn/ }).waitFor();
+      await shot(page, "table");
+      check(
+        "G5 bảng có cột Cấn trừ, lọc Một phần ra đúng dòng",
+        found?.netoffStatus === "PARTIAL" && found.unnettedAmount > 0,
+        `${found?.netoffStatus} còn=${found?.unnettedAmount}`,
+      );
+    });
+
+    await step("G6 thẻ đối tượng ở 390px", small, async () => {
+      await small.goto(url, { waitUntil: "domcontentloaded" });
+      const card = small.getByRole("region", { name: "Công nợ đối tượng" });
+      await card.scrollIntoViewIfNeeded();
+      await shot(small, "mobile-partner");
+      check("G6 thẻ đối tượng ở 390px", !(await overflowX(small)));
+    });
+  } finally {
+    const left = await netoff(row.id);
+    for (const item of left?.items ?? []) {
+      await api(
+        "POST",
+        `${NETOFF}/allocations/${item.id}/reverse`,
+        { reason: "[E2E] dọn" },
+        { "Idempotency-Key": randomUUID() },
+      );
+    }
+    await api("PATCH", `${VOUCHERS}/${row.id}`, { partnerId: null });
+    const end = (await netoff(row.id))?.source.used;
+    const partnerId = (await api("GET", `${VOUCHERS}/${row.id}`)).data
+      .partnerId;
+    check("Z dọn dữ liệu thử phần G", end === 0 && !partnerId, `${end}`);
+    console.log(`PARTNER_SOURCE=${row.id}`);
+  }
+}
 
 const desktop = await browser.newContext({
   viewport: { width: 1600, height: 1000 },
@@ -181,7 +350,9 @@ try {
       res.ok() && after.source.used === 3000 && after.items.length === 2,
       `${res.status()} used=${after.source.used}`,
     );
+    await openTab(page, "Liên kết");
     await page.getByText("2 hóa đơn đã cấn trừ, xem ở mục Cấn trừ.").waitFor();
+    await openTab(page, "Cấn trừ & công nợ");
     await page.getByText("Đã cấn trừ").first().scrollIntoViewIfNeeded();
     await shot(page, "drawer");
   });
@@ -320,6 +491,7 @@ try {
       await page.goto(drawerUrl, { waitUntil: "domcontentloaded" });
       const [invoice] = invoices;
       await netoffSearch(page);
+      await openTab(page, "Liên kết");
       const box = page.getByLabel(SEARCH).last();
       await box.scrollIntoViewIfNeeded();
       const searched = (term) =>
@@ -431,6 +603,7 @@ try {
   await step("E3 mục liên kết và icon giải thích ở 390px", small, async () => {
     await small.goto(drawerUrl, { waitUntil: "domcontentloaded" });
     await netoffSearch(small);
+    await openTab(small, "Liên kết");
     const box = small.getByLabel(SEARCH).last();
     await box.scrollIntoViewIfNeeded();
     await box.fill(invoices[0].code);
@@ -438,6 +611,7 @@ try {
     const height = (await box.boundingBox()).height;
     const fontSize = await box.evaluate((el) => getComputedStyle(el).fontSize);
     await shot(small, "mobile-link-search");
+    await openTab(small, "Cấn trừ & công nợ");
     const hint = small.getByTestId("cashflow-hint-netoff");
     await hint.scrollIntoViewIfNeeded();
     await hint.tap();
@@ -452,6 +626,9 @@ try {
       `height=${height} font=${fontSize}`,
     );
   });
+  const taxCode = process.env.E2E_PARTNER_TAX_CODE;
+  if (!taxCode) console.log("SKIP  G — thiếu E2E_PARTNER_TAX_CODE");
+  else await partnerScenario(taxCode, small);
 } finally {
   // Dọn phần sót: đảo mọi phân bổ còn lại trên dòng thử, trả ghi chú.
   const left = await netoff(target.id);

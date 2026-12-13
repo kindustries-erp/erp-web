@@ -38,6 +38,30 @@ export const netoffEn: typeof netoffVi = {
   confirmTitle: "Confirm net-off",
   confirmMessage:
     "Net off {{total}} against {{count}} invoices. Invoice debt decreases accordingly.",
+  partner: {
+    title: "Partner balance",
+    openTotal: "Left to net",
+    openCount: "Open invoices",
+    unallocated: "Unallocated",
+    taxCode: "Tax code {{taxCode}}",
+    autoDistribute: "Auto distribute",
+    autoHint:
+      "Spreads the remaining amount over the oldest invoices first. Each line stays editable before you net off.",
+    keep: "Keep on partner",
+    kept: "{{amount}} stays unallocated on {{name}} and reduces the total debt. You can net it against invoices at any time.",
+    nothingToDistribute: "No open invoice to distribute to",
+    otherPartner:
+      "This line is netted against invoices of another partner: {{codes}}. Check the partner.",
+  },
+  history: {
+    title: "Netoff history",
+    empty: "No netoff yet",
+    reversed: "Reversed",
+    created: "Netted by {{by}} at {{at}}",
+    removed: "Reversed by {{by}} at {{at}}",
+    reason: "Reason: {{reason}}",
+    batch: "From file {{file}}",
+  },
   reasons: {
     AMOUNT_EXACT: "Exact amount",
     AMOUNT_NEAR: "Near amount",

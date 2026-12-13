@@ -15,6 +15,16 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     all: "All",
   },
   drawer: {
+    stepsLabel: "Transaction steps",
+    step: {
+      info: "Details",
+      partner: "Partner",
+      netoff: "Netoff",
+      links: "Links",
+    },
+    tabNetoff: "Netoff & debt",
+    tabLinks: "Links",
+    tabHistory: "History",
     labelsHint:
       "Classification and purpose are used for cash flow reports. They do not change debts or journal entries.",
     hintLabel: "About {{section}}",
@@ -55,6 +65,11 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     },
   },
   netoff: {
+    noPartner:
+      "No partner yet. Pick one to see the open debt and distribute automatically.",
+    savePartner: "Assign partner",
+    openDebts: "Open partner debts",
+    historyError: "Could not load the netoff history",
     title: "Invoice debt net-off",
     hint: "Pays invoices with the money of this line: the debt goes down and journal entries are refreshed. To cancel, reverse the net-off; the history is kept.",
     allocated: "Netted off",
@@ -74,8 +89,11 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     purpose: "Purpose",
     invoice: "Invoice",
     linkStatus: "Invoice link",
+    netoffStatus: "Netoff",
+    unnettedAmount: "Not netted",
     branches: "Branches",
   },
+  netoffStatus: { NONE: "Not netted", PARTIAL: "Partial", FULL: "Full" },
   linkStatus: { LINKED: "Linked", UNLINKED: "Not linked" },
   manual: {
     create: "Create transaction",
