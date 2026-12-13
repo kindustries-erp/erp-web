@@ -76,7 +76,9 @@ export const DrawerRow: React.FC<DrawerRowProps> = ({
             {value}
           </V2Text>
         ) : (
-          <div className="flex items-center justify-end">{value}</div>
+          <div className="flex w-full min-w-0 items-center justify-end">
+            {value}
+          </div>
         )}
         {copyable && (
           <V2Button

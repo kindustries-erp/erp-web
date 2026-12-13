@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Calculator, Coins, FileText, Wrench } from "lucide-react";
+import { Calculator, Car, Coins, Users, Wrench } from "lucide-react";
 import {
   findV2ScrollParent,
   V2SectionStatus,
@@ -9,11 +9,12 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { GarageCaseDrawerEntryProgress } from "./GarageCaseDrawer.type";
 
 /**
- * Tạo danh sách bước tiến độ (`V2SectionNav`) cho chế độ Nhập liệu của `GarageCaseDrawer`,
- * theo đúng chuẩn của drawer Thu Chi Garage V2.
+ * Tạo danh sách bước tiến độ (`V2SectionNav`) cho `GarageCaseDrawer`, theo đúng chuẩn Thu Chi Garage V2:
+ * chế độ xem chỉ hiện đã có / chưa có (COMPLETE / EMPTY); chế độ sửa mới validate (PARTIAL / ERROR + progress).
  */
 export function useGarageCaseSectionNav(
   progress?: GarageCaseDrawerEntryProgress,
+  editing = false,
 ) {
   const { t } = useV2Translation();
   const anchorRef = React.useRef<HTMLDivElement>(null);
@@ -29,30 +30,51 @@ export function useGarageCaseSectionNav(
 
   const items: V2SectionNavItem[] = React.useMemo(() => {
     if (!progress) return [];
-    const headerStatus = progress.headerError
-      ? V2SectionStatus.ERROR
-      : progress.headerDone
-        ? V2SectionStatus.COMPLETE
-        : V2SectionStatus.PARTIAL;
-    const quoteStatus = progress.quoteError
-      ? V2SectionStatus.ERROR
-      : progress.quoteDone
-        ? V2SectionStatus.COMPLETE
-        : V2SectionStatus.EMPTY;
-    const linesStatus = progress.linesError
-      ? V2SectionStatus.ERROR
-      : progress.linesCount > 0
-        ? V2SectionStatus.COMPLETE
-        : V2SectionStatus.EMPTY;
+    const done = (has: boolean) =>
+      has ? V2SectionStatus.COMPLETE : V2SectionStatus.EMPTY;
+    const headerStatus = editing
+      ? progress.headerError
+        ? V2SectionStatus.ERROR
+        : progress.headerDone
+          ? V2SectionStatus.COMPLETE
+          : V2SectionStatus.PARTIAL
+      : done(progress.headerDone);
+    const quoteStatus = editing
+      ? progress.quoteError
+        ? V2SectionStatus.ERROR
+        : done(progress.quoteDone)
+      : done(progress.quoteDone);
+    const linesStatus = editing
+      ? progress.linesError
+        ? V2SectionStatus.ERROR
+        : done(progress.linesCount > 0)
+      : done(progress.linesCount > 0);
+    const summaryStatus = done(progress.linesCount > 0);
 
     return [
       {
-        key: "header",
-        label: t("v2.garageCaseEntry.headerTitle", "Thông tin phiếu"),
-        shortLabel: t("v2.garageCaseEntry.headerTitle", "Thông tin phiếu"),
-        icon: FileText,
+        key: "customer",
+        label: t("v2.garageCaseEntry.customerTitle", "Thông tin khách hàng"),
+        shortLabel: t("v2.garageCaseEntry.customerShort", "Khách hàng"),
+        icon: Users,
         status: headerStatus,
-        progress: headerStatus === V2SectionStatus.COMPLETE ? 1 : 0.5,
+        progress: editing
+          ? headerStatus === V2SectionStatus.COMPLETE
+            ? 1
+            : 0.5
+          : undefined,
+      },
+      {
+        key: "header",
+        label: t("v2.garageCaseEntry.headerTitle", "Thông tin xe"),
+        shortLabel: t("v2.garageCaseEntry.headerTitle", "Thông tin xe"),
+        icon: Car,
+        status: headerStatus,
+        progress: editing
+          ? headerStatus === V2SectionStatus.COMPLETE
+            ? 1
+            : 0.5
+          : undefined,
       },
       {
         key: "quote",
@@ -60,7 +82,11 @@ export function useGarageCaseSectionNav(
         shortLabel: t("v2.garageCaseEntry.quoteTitle", "Báo giá"),
         icon: Calculator,
         status: quoteStatus,
-        progress: quoteStatus === V2SectionStatus.COMPLETE ? 1 : 0,
+        progress: editing
+          ? quoteStatus === V2SectionStatus.COMPLETE
+            ? 1
+            : 0
+          : undefined,
       },
       {
         key: "lines",
@@ -68,7 +94,7 @@ export function useGarageCaseSectionNav(
         shortLabel: t("v2.garageCaseEntry.linesTitle", "Hạng mục"),
         icon: Wrench,
         status: linesStatus,
-        progress: progress.linesCount > 0 ? 1 : 0,
+        progress: editing ? (progress.linesCount > 0 ? 1 : 0) : undefined,
       },
       {
         key: "summary",
@@ -78,14 +104,11 @@ export function useGarageCaseSectionNav(
         ),
         shortLabel: t("v2.garageCaseEntry.summaryShort", "Tổng kết"),
         icon: Coins,
-        status:
-          progress.linesCount > 0
-            ? V2SectionStatus.COMPLETE
-            : V2SectionStatus.EMPTY,
-        progress: progress.linesCount > 0 ? 1 : 0,
+        status: summaryStatus,
+        progress: editing ? (progress.linesCount > 0 ? 1 : 0) : undefined,
       },
     ];
-  }, [progress, t]);
+  }, [progress, editing, t]);
 
   return { anchorRef, scrollRootRef, items };
 }

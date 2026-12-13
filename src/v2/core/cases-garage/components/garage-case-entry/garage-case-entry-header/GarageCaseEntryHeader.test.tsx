@@ -24,14 +24,11 @@ const render = (ui: React.ReactElement) =>
   });
 
 const record = caseDetail({ diagnosis: "Kèn yếu" });
-const openMore = () =>
-  fireEvent.click(screen.getByRole("button", { name: /Thông tin khác/ }));
 
 describe("GarageCaseEntryHeader", () => {
   it("chế độ xem hiện giá trị đang lưu, không có ô nhập", () => {
     render(<GarageCaseEntryHeader record={record} />);
     expect(screen.getByText("51A-123.45")).toBeTruthy();
-    openMore();
     expect(screen.getByText("Kèn yếu")).toBeTruthy();
     expect(screen.queryByRole("textbox")).toBeNull();
   });
@@ -44,7 +41,6 @@ describe("GarageCaseEntryHeader", () => {
         onRevert={onRevert}
       />,
     );
-    openMore();
     expect(screen.getByText("Đã sửa ở ERP")).toBeTruthy();
     fireEvent.click(
       screen.getByRole("button", { name: "Về giá trị KGara: Chẩn đoán" }),
@@ -63,7 +59,6 @@ describe("GarageCaseEntryHeader", () => {
         onChange={onChange}
       />,
     );
-    openMore();
     fireEvent.change(screen.getByLabelText("Chẩn đoán"), {
       target: { value: "Thay kèn" },
     });
@@ -80,7 +75,6 @@ describe("GarageCaseEntryHeader", () => {
         onChange={vi.fn()}
       />,
     );
-    openMore();
     expect(
       (screen.getByLabelText("Mã khách hàng") as HTMLInputElement).disabled,
     ).toBe(true);
@@ -117,7 +111,7 @@ describe("GarageCaseEntryHeader", () => {
     expect(screen.getByText("+84 912 345 678")).toBeTruthy();
   });
 
-  it("nhập nhanh: biển số, SĐT, tên khách đứng đầu; thông tin khác thu gọn", () => {
+  it("biển số, SĐT, tên khách đứng đầu; hiển thị trực tiếp các trường khác", () => {
     render(
       <GarageCaseEntryHeader
         record={record}
@@ -133,12 +127,8 @@ describe("GarageCaseEntryHeader", () => {
       "Số điện thoại",
       "Khách hàng",
     ]);
-    expect(screen.queryByLabelText("Chẩn đoán")).toBeNull();
-    expect(
-      screen
-        .getByRole("button", { name: /Thông tin khác/ })
-        .getAttribute("aria-expanded"),
-    ).toBe("false");
+    expect(screen.getByLabelText("Chẩn đoán")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Thông tin khác/ })).toBeNull();
   });
 
   it("ô lỗi nằm trong thông tin khác thì tự mở", () => {

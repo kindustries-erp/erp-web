@@ -54,9 +54,11 @@ export function V2DrawerFieldGrid({
   const gridClass =
     columns === 1
       ? "grid gap-3 grid-cols-1"
-      : columns === 3
-        ? "grid gap-x-3 gap-y-2 sm:grid-cols-2 lg:grid-cols-3"
-        : "grid gap-3 sm:grid-cols-2";
+      : columns === 4
+        ? "grid gap-x-3 gap-y-2 sm:grid-cols-2 lg:grid-cols-4"
+        : columns === 3
+          ? "grid gap-x-3 gap-y-2 sm:grid-cols-2 lg:grid-cols-3"
+          : "grid gap-3 sm:grid-cols-2";
 
   return (
     <div className={gridClass}>

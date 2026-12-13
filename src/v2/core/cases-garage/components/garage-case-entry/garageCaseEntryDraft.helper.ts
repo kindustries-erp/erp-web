@@ -115,16 +115,13 @@ export function buildGarageCaseCreatePayload(
   return payload;
 }
 
-/** `record` cho biết nguồn phiếu (SĐT bắt buộc với phiếu nhập ở ERP; báo giá phiếu KGara chỉ xem nên bỏ qua). */
+/** `record` cho biết nguồn phiếu (SĐT bắt buộc với phiếu nhập ở ERP; báo giá luôn được kiểm tra). */
 export function validateGarageCaseEntryDraft(
   draft: GarageCaseEntryDraft,
   record?: Pick<GarageCaseDetail, "origin">,
 ): GarageCaseEntryErrors | null {
   const header = validateGarageCaseHeaderDraft(draft.header, record);
-  const quote =
-    record?.origin === "KGARA_SYNC"
-      ? []
-      : validateGarageCaseQuoteDraft(draft.quote);
+  const quote = validateGarageCaseQuoteDraft(draft.quote);
   const lines = validateGarageCaseLineDrafts(draft.lines);
   return header.length || quote.length || lines.length
     ? { header, quote, lines }

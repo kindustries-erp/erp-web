@@ -1,4 +1,4 @@
-import type * as React from "react";
+import * as React from "react";
 import { DrawerSection, V2Stack } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { GarageCaseDetail } from "../../../cases";
@@ -6,7 +6,10 @@ import type {
   GarageCaseEntryDraft,
   GarageCaseEntryErrors,
 } from "../garageCaseEntryDraft.helper";
-import type { GarageCaseHeaderDraft } from "../garageCaseEntryHeader.helper";
+import type {
+  GarageCaseHeaderDraft,
+  GarageCaseHeaderKey,
+} from "../garageCaseEntryHeader.helper";
 import type { GarageCaseQuoteDraft } from "../garageCaseEntryQuote.helper";
 import {
   activeGarageCaseLines,
@@ -14,7 +17,15 @@ import {
   type GarageCaseEntryLineDraft,
 } from "../garageCaseEntryLines.helper";
 import "../garageCaseEntry.locale";
-import { GarageCaseEntryHeader } from "../garage-case-entry-header";
+import {
+  GARAGE_CASE_CUSTOMER_HEADER_KEYS,
+  GARAGE_CASE_CUSTOMER_QUOTE_KEYS,
+  GarageCaseEntryCustomer,
+} from "../garage-case-entry-customer";
+import {
+  GARAGE_CASE_VEHICLE_QUOTE_KEYS,
+  GarageCaseEntryHeader,
+} from "../garage-case-entry-header";
 import { GarageCaseEntryLines } from "../garage-case-entry-lines";
 import { GarageCaseEntryQuote } from "../garage-case-entry-quote";
 import { GarageQuoteSummary } from "../../garage-case-quote";
@@ -44,6 +55,8 @@ export interface GarageCaseEntryViewProps {
   quoteExtra?: React.ReactNode;
   /** Cơ cấu chi phí (tải riêng) hiển thị cùng tổng kết báo giá bên dưới bảng hạng mục. */
   summaryExtra?: React.ReactNode;
+  /** Ẩn các field đã hiển thị trong Thông tin chung (drawer chi tiết). */
+  excludeHeaderKeys?: ReadonlySet<GarageCaseHeaderKey>;
 }
 
 /**
@@ -57,22 +70,58 @@ export function GarageCaseEntryView({
   onRevert,
   quoteExtra,
   summaryExtra,
+  excludeHeaderKeys,
 }: GarageCaseEntryViewProps) {
   const { t } = useV2Translation();
+  const headerExcludeKeys = React.useMemo(() => {
+    const next = new Set(GARAGE_CASE_CUSTOMER_HEADER_KEYS);
+    if (excludeHeaderKeys) {
+      for (const k of excludeHeaderKeys) next.add(k);
+    }
+    return next;
+  }, [excludeHeaderKeys]);
+  const quoteExcludeKeys = React.useMemo(
+    () =>
+      new Set([
+        ...GARAGE_CASE_CUSTOMER_QUOTE_KEYS,
+        ...GARAGE_CASE_VEHICLE_QUOTE_KEYS,
+      ]),
+    [],
+  );
   return (
     <V2Stack gap="sm" data-testid="garage-case-entry-view">
+      <DrawerSection
+        collapsible
+        sectionKey="customer"
+        title={t("v2.garageCaseEntry.customerTitle", "Thông tin khách hàng")}
+      >
+        <GarageCaseEntryCustomer
+          record={record}
+          headerDraft={form?.draft.header}
+          quoteDraft={form?.draft.quote}
+          headerErrors={form?.errors?.header}
+          quoteErrors={form?.errors?.quote}
+          onHeaderChange={form?.onHeaderChange}
+          onQuoteChange={form?.onQuoteChange}
+          onRevertHeader={onRevert && ((key) => onRevert({ fields: [key] }))}
+        />
+      </DrawerSection>
       <V2Stack gap="sm" className="xl:flex-row">
         <DrawerSection
           collapsible
           sectionKey="header"
           className="min-w-0 xl:flex-1"
-          title={t("v2.garageCaseEntry.headerTitle", "Thông tin phiếu")}
+          title={t("v2.garageCaseEntry.headerTitle", "Thông tin xe")}
         >
           <GarageCaseEntryHeader
             record={record}
             draft={form?.draft.header}
             errors={form?.errors?.header}
+            quoteDraft={form?.draft.quote}
+            quoteErrors={form?.errors?.quote}
+            excludeKeys={headerExcludeKeys}
             onChange={form?.onHeaderChange}
+            onQuoteChange={form?.onQuoteChange}
             onRevert={onRevert && ((key) => onRevert({ fields: [key] }))}
           />
         </DrawerSection>
@@ -87,6 +136,7 @@ export function GarageCaseEntryView({
             record={record}
             draft={form?.draft.quote}
             errors={form?.errors?.quote}
+            excludeKeys={quoteExcludeKeys}
             preTaxAmount={sumGarageEntryLinesBeforeTax(
               record.services,
               form?.draft.lines,

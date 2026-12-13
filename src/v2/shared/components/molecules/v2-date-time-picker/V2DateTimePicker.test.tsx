@@ -3,18 +3,21 @@ import { describe, expect, it, vi } from "vitest";
 import { V2DateTimePicker } from "./V2DateTimePicker";
 
 describe("V2DateTimePicker", () => {
-  it("hiện ngày và giờ; đổi giờ giữ ngày", () => {
+  it("hiện 1 field duy nhất dd/MM/yyyy HH:mm; mở popover có lịch, vạch chia dọc và cột giờ/phút", () => {
     const onValueChange = vi.fn();
     render(
       <V2DateTimePicker
         aria-label="Bắt đầu lúc"
         value="2026-11-24T08:30"
         onValueChange={onValueChange}
+        clearable
       />,
     );
-    const time = screen.getByRole("button", { name: "Bắt đầu lúc – Giờ" });
-    expect(time).toHaveTextContent("08:30");
-    fireEvent.click(time);
+    const trigger = screen.getByRole("button", { name: "Bắt đầu lúc" });
+    expect(trigger).toHaveTextContent("24/11/2026 08:30");
+    fireEvent.click(trigger);
+    expect(screen.getByTestId("v2-date-time-divider")).toBeInTheDocument();
+    expect(screen.getByRole("listbox", { name: "Giờ" })).toBeInTheDocument();
     fireEvent.click(
       within(screen.getByRole("listbox", { name: "Phút" })).getByRole(
         "option",
@@ -22,6 +25,8 @@ describe("V2DateTimePicker", () => {
       ),
     );
     expect(onValueChange).toHaveBeenCalledWith("2026-11-24T08:15");
+    fireEvent.click(screen.getByRole("button", { name: "Xóa ngày giờ" }));
+    expect(onValueChange).toHaveBeenLastCalledWith("");
   });
 
   it("nút chọn nhanh trả thời điểm lùi tương ứng", () => {
@@ -56,7 +61,7 @@ describe("V2DateTimePicker", () => {
         noFuture
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Bắt đầu lúc – Giờ" }));
+    fireEvent.click(screen.getByRole("button", { name: "Bắt đầu lúc" }));
     const hours = () => within(screen.getByRole("listbox", { name: "Giờ" }));
     expect(hours().getByRole("option", { name: "11" })).toBeDisabled();
     rerender(

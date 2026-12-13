@@ -175,14 +175,13 @@ const toPayloadValue = (value: string | number | null) => {
 };
 
 /**
- * Body `quote`: chỉ field đổi so với phiếu gốc (tạo mới: so với nháp trống). Phiếu KGara không gửi
- * (báo giá chỉ đọc). Không đổi gì thì `undefined`.
+ * Body `quote`: chỉ field đổi so với phiếu gốc (tạo mới: so với nháp trống). Áp dụng cả phiếu KGara
+ * (server merge vào `quoteDetail` và đánh dấu `overrides.quoteDetail`). Không đổi gì thì `undefined`.
  */
 export function buildGarageCaseQuotePayload(
   record: GarageCaseDetail | undefined,
   draft: GarageCaseQuoteDraft,
 ): GarageCaseQuotePayload | undefined {
-  if (record?.origin === "KGARA_SYNC") return undefined;
   const baseline = normalize(
     record
       ? createGarageCaseQuoteDraft(record)

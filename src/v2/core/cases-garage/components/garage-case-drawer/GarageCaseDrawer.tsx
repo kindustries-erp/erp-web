@@ -12,7 +12,6 @@ import {
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { GarageCaseStatusBadge } from "../garage-case-status-badge";
-import { GarageCaseStatusSelect } from "../garage-case-status-select";
 import { buildGarageCaseDrawerTabs } from "./GarageCaseDrawer.tabs";
 import "../garage-case-print/garageCasePrint.locale";
 import {
@@ -49,7 +48,7 @@ export function GarageCaseDrawer(props: GarageCaseDrawerProps) {
   const edit = loading ? undefined : props.edit;
   const editing = Boolean(edit?.editing);
   const [collapsed, setCollapsed] = React.useState(false);
-  const sectionNav = useGarageCaseSectionNav(props.entryProgress);
+  const sectionNav = useGarageCaseSectionNav(props.entryProgress, editing);
   const showHeaderNav =
     !isMobile &&
     !loading &&
@@ -102,22 +101,15 @@ export function GarageCaseDrawer(props: GarageCaseDrawerProps) {
       layout={V2DrawerLayout.TWO_COLUMNS}
       title={caseRecord ? `${title}: ${caseRecord.caseCode}` : title}
       headerNav={headerNav}
-      titleExtra={
-        props.statusChange && !editing && !loading ? (
-          <GarageCaseStatusSelect {...props.statusChange} />
-        ) : (
-          <GarageCaseStatusBadge status={caseRecord?.statusName} />
-        )
-      }
+      titleExtra={<GarageCaseStatusBadge status={caseRecord?.statusName} />}
       miniView={props.miniView}
       error={props.error}
-      tabs={buildGarageCaseDrawerTabs(t, content)}
+      tabs={buildGarageCaseDrawerTabs(t, content, sectionNav.anchorRef)}
       activeTabKey={section}
       onTabChange={(key) =>
         props.onSectionChange(key as GarageCaseDrawerSection)
       }
     >
-      <div ref={sectionNav.anchorRef} className="hidden" />
       {loading ? (
         <GarageCaseDrawerSkeleton
           rows={5}

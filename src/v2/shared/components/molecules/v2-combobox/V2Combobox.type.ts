@@ -46,4 +46,6 @@ export interface V2ComboboxProps {
   portalContainer?: HTMLElement | null;
   /** Nhãn hiển thị dự phòng khi `value` chưa có trong mảng `options` ban đầu */
   fallbackLabel?: string;
+  /** Mở sẵn danh sách ngay khi mount (vd: click-to-edit từ chế độ xem). */
+  defaultOpen?: boolean;
 }

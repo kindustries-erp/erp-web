@@ -6,7 +6,7 @@ import {
 /** Chữ của chế độ Nhập liệu trong drawer phiếu dịch vụ (`v2.garageCaseEntry.*`). */
 export const garageCaseEntryLocale: V2ModuleLocale = {
   vi: {
-    headerTitle: "Thông tin phiếu",
+    headerTitle: "Thông tin xe",
     linesTitle: "Hạng mục",
     quoteTitle: "Thông tin báo giá",
     quote: {
@@ -88,7 +88,7 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
     invalidLine: "Cần mã hoặc tên; số không âm; thuế suất tối đa 100%",
   },
   en: {
-    headerTitle: "Case information",
+    headerTitle: "Vehicle information",
     linesTitle: "Line items",
     quoteTitle: "Quotation details",
     quote: {

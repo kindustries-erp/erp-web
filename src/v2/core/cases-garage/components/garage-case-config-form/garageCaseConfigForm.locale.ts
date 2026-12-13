@@ -5,7 +5,7 @@ import {
 
 export const garageCaseConfigFormLocale: V2ModuleLocale = {
   vi: {
-    classification: "Phân loại phiếu (ERP)",
+    classification: "Phân loại",
     classificationPlaceholder: "Chọn phân loại",
     reportsHint:
       "Loại phiếu này khỏi báo cáo lãi lỗ, checkpoint và doanh thu garage",
@@ -18,7 +18,7 @@ export const garageCaseConfigFormLocale: V2ModuleLocale = {
     notesPlaceholder: "Ghi chú nội bộ trên ERP",
   },
   en: {
-    classification: "Case classification (ERP)",
+    classification: "Classification",
     classificationPlaceholder: "Select a classification",
     reportsHint:
       "Leave this case out of the garage P&L, checkpoint and revenue reports",

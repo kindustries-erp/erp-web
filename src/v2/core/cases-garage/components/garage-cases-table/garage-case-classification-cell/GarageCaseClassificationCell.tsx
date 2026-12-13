@@ -17,7 +17,7 @@ export interface GarageCaseClassificationCellProps {
   onOpenDetail: () => void;
 }
 
-/** Phân loại ERP, đổi ngay trên dòng. */
+/** Phân loại, đổi ngay trên dòng. */
 export function GarageCaseClassificationCell(
   props: GarageCaseClassificationCellProps,
 ) {
@@ -71,7 +71,7 @@ export function GarageCaseClassificationCell(
       align="center"
       open={open}
       onOpenChange={setOpen}
-      title={t("v2.garageCases.columns.classification", "Phân loại ERP")}
+      title={t("v2.garageCases.columns.classification", "Phân loại")}
       trigger={trigger}
       groups={[
         {

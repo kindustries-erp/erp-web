@@ -18,9 +18,11 @@ export interface GarageCaseCategoryFieldProps {
   baselineId?: string | null;
   onChange: (categoryId: string | null) => void;
   disabled?: boolean;
+  /** Mở sẵn danh sách khi vừa bật edit từ chế độ xem. */
+  defaultOpen?: boolean;
 }
 
-/** Ô chọn Phân loại phiếu (ERP) theo danh mục phân loại; xe tài khoản OJ luôn khóa ở OJ. */
+/** Ô chọn Phân loại theo danh mục phân loại; xe tài khoản OJ luôn khóa ở OJ. */
 export function GarageCaseCategoryField({
   record,
   categories,
@@ -28,18 +30,18 @@ export function GarageCaseCategoryField({
   baselineId = null,
   onChange,
   disabled,
+  defaultOpen,
 }: GarageCaseCategoryFieldProps) {
   const { t, locale } = useV2Translation();
   const locked = isCaseClassificationLocked(record);
-  const label = t(
-    "v2.garageCaseConfigForm.classification",
-    "Phân loại phiếu (ERP)",
-  );
+  const label = t("v2.garageCaseConfigForm.classification", "Phân loại");
   return (
     <DrawerField label={label}>
       <V2Combobox
         aria-label={label}
         value={value}
+        searchable={false}
+        defaultOpen={defaultOpen}
         options={buildGarageCategoryChoices(
           record as GarageCaseDetail,
           categories,

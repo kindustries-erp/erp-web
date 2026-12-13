@@ -180,4 +180,34 @@ describe("GarageCaseDrawer", () => {
     expect(screen.getByText("Lỗi mạng")).toBeTruthy();
     expect(screen.queryByText("noi-dung-bao-gia")).toBeNull();
   });
+
+  it("tab Chi tiết gắn anchor scroll bên trong nội dung tab và header chỉ hiện badge trạng thái", () => {
+    render(
+      <GarageCaseDrawer
+        {...props({
+          statusChange: {
+            status: "QUOTED",
+            origin: "KGARA_SYNC",
+            onChange: vi.fn(),
+          },
+          entryProgress: {
+            headerDone: false,
+            quoteDone: true,
+            linesCount: 0,
+          },
+        })}
+      />,
+    );
+    expect(screen.getByTestId("garage-case-drawer-detail-body")).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: /Trạng thái phiếu/i }),
+    ).toBeNull();
+    // Chế độ xem: không báo trạng thái partial/error như validate khi sửa
+    const markers = document.querySelectorAll("[data-status]");
+    expect(
+      Array.from(markers).every((m) =>
+        ["complete", "empty"].includes(m.getAttribute("data-status") ?? ""),
+      ),
+    ).toBe(true);
+  });
 });

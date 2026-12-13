@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { GarageCaseStatusSelect } from "./GarageCaseStatusSelect";
 
 const open = () =>
-  fireEvent.click(screen.getByRole("button", { name: "Trạng thái phiếu" }));
+  fireEvent.click(screen.getByRole("combobox", { name: "Trạng thái phiếu" }));
 
 describe("GarageCaseStatusSelect", () => {
   it("xe ERP đang Tiếp nhận: khóa trạng thái không chuyển được, chọn Báo giá thì gửi ngay", () => {
@@ -16,9 +16,9 @@ describe("GarageCaseStatusSelect", () => {
       />,
     );
     open();
-    const completed = screen.getByRole("button", { name: "Hoàn thành" });
-    expect(completed).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: "Báo giá" }));
+    const completed = screen.getByRole("option", { name: /Hoàn thành/ });
+    expect(completed).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(screen.getByRole("option", { name: /Báo giá/ }));
     expect(onChange).toHaveBeenCalledWith("QUOTED");
   });
 
@@ -32,7 +32,7 @@ describe("GarageCaseStatusSelect", () => {
       />,
     );
     open();
-    fireEvent.click(screen.getByRole("button", { name: "Hủy" }));
+    fireEvent.click(screen.getByRole("option", { name: /Hủy/ }));
     expect(onChange).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Hủy phiếu" }));
     expect(onChange).toHaveBeenCalledWith("CANCELLED");
@@ -47,7 +47,12 @@ describe("GarageCaseStatusSelect", () => {
       />,
     );
     open();
-    expect(screen.getByRole("button", { name: "Báo giá" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Đang làm" })).not.toBeDisabled();
+    expect(screen.getByRole("option", { name: /Báo giá/ })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    expect(
+      screen.getByRole("option", { name: /Đang làm/ }),
+    ).not.toHaveAttribute("aria-disabled", "true");
   });
 });

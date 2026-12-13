@@ -33,9 +33,9 @@ const record = caseDetail({
 });
 
 describe("GarageCaseEntryView", () => {
-  it("hiện ba section: thông tin phiếu và báo giá cùng hàng, rồi hạng mục", () => {
+  it("hiện ba section: thông tin xe và báo giá cùng hàng, rồi hạng mục", () => {
     render(<GarageCaseEntryView record={record} />);
-    expect(screen.getByText("Thông tin phiếu")).toBeTruthy();
+    expect(screen.getByText("Thông tin xe")).toBeTruthy();
     expect(screen.getByText("Thông tin báo giá")).toBeTruthy();
     expect(screen.getByTestId("garage-case-entry-quote")).toBeTruthy();
     expect(screen.getByText("Hạng mục")).toBeTruthy();

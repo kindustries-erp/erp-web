@@ -189,6 +189,20 @@ describe("V2 DrawerHeader Molecule", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("giữ title, titleExtra và headerNav trên cùng 1 hàng (flex-nowrap)", () => {
+    render(
+      <DrawerHeader
+        title="Sổ báo giá: PDV-01"
+        titleExtra={<span data-testid="status-badge">Đã hoàn thành</span>}
+        headerNav={<span data-testid="header-nav-item">Bước 1</span>}
+        onClose={vi.fn()}
+      />,
+    );
+    const titleRow = screen.getByTestId("v2-drawer-header-title-row");
+    expect(titleRow.className).toContain("flex-nowrap");
+    expect(titleRow.className).not.toContain("flex-wrap");
+  });
+
   it("giữ chiều cao 44px (min-h-[44px] py-1.5) bất kể có headerNav hay không", () => {
     const { container, rerender } = render(
       <DrawerHeader

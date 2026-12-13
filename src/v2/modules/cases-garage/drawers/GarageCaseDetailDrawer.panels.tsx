@@ -1,5 +1,6 @@
 import type * as React from "react";
 import {
+  GARAGE_CASE_GENERAL_HEADER_KEYS,
   GarageCaseEntryView,
   GarageCaseHistoryView,
   GarageQuoteCostStructure,
@@ -49,6 +50,7 @@ export function buildGarageCaseDrawerPanels({
         record={record}
         form={entryForm}
         onRevert={onRevert}
+        excludeHeaderKeys={GARAGE_CASE_GENERAL_HEADER_KEYS}
         summaryExtra={<GarageQuoteCostStructure {...performance} />}
       />
     ) : null,

@@ -36,6 +36,7 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
   onScrollBottom,
   fallbackLabel,
   portalContainer,
+  defaultOpen = false,
 }) => {
   const { t } = useV2Translation();
   const { isMobile } = useViewport();
@@ -53,6 +54,7 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
     loading,
     emptyLabel: emptyLabel ?? t("v2.form.noResults", "Không có kết quả"),
     loadingText: t("v2.form.searching", "Đang tìm..."),
+    defaultOpen,
   });
   const containerRef = React.useRef<HTMLDivElement>(null);
 

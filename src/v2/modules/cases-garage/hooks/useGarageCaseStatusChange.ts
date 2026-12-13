@@ -68,3 +68,16 @@ export function useGarageCaseStatusChange(
     onChange: (status) => change.mutate({ id: record.id, status }),
   };
 }
+
+/** Bản async của đổi trạng thái để `useGarageCaseEntryEdit` chỉ gửi khi bấm Lưu thay đổi. */
+export function useGarageCaseStatusCommit(caseId: string) {
+  const client = useQueryClient();
+  return async (status: GarageCaseStatus) => {
+    await caseProgressApi.updateStatus(caseId, status);
+    await Promise.all([
+      invalidateCaseData(client),
+      client.invalidateQueries({ queryKey: caseProgressKeys.all }),
+      client.invalidateQueries({ queryKey: caseWorkshopKeys.all }),
+    ]);
+  };
+}

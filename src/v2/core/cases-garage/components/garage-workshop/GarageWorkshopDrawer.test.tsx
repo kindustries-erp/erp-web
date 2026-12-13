@@ -113,7 +113,7 @@ describe("GarageWorkshopLogForm", () => {
     fireEvent.change(screen.getByPlaceholderText(/Ví dụ/), {
       target: { value: " Sơn lót " },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Bắt đầu lúc – Giờ" }));
+    fireEvent.click(screen.getByRole("button", { name: "Bắt đầu lúc" }));
     fireEvent.click(
       within(screen.getByRole("listbox", { name: "Giờ" })).getByRole("option", {
         name: "07",
@@ -172,8 +172,8 @@ describe("GarageWorkshopDrawer", () => {
     expect(screen.getByText("Đang sửa một dòng nhật ký")).toBeInTheDocument();
     // Giờ kết thúc theo múi giờ máy chạy test, chỉ kiểm có giá trị HH:mm.
     expect(
-      screen.getByRole("button", { name: "Kết thúc lúc – Giờ" }),
-    ).toHaveTextContent(/\d{2}:\d{2}/);
+      screen.getByRole("button", { name: "Kết thúc lúc" }),
+    ).toHaveTextContent(/\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/);
     fireEvent.click(screen.getByRole("button", { name: "Lưu thay đổi" }));
     await waitFor(() =>
       expect(props.onUpdate).toHaveBeenCalledWith("l1", expect.any(Object)),

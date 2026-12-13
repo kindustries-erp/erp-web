@@ -1,3 +1,4 @@
+import type * as React from "react";
 import { FileText, History, Users, Wallet } from "lucide-react";
 import type { V2TabItemData } from "@/v2/shared/components/molecules/v2-tab-bar";
 import {
@@ -15,13 +16,25 @@ type TabInput = Pick<
 export function buildGarageCaseDrawerTabs(
   t: Translate,
   { badges, panels, rightPanel, financialsRightPanel }: TabInput,
+  detailAnchorRef?: React.RefObject<HTMLDivElement>,
 ): V2TabItemData[] {
+  const detailContent = panels.entry ?? panels.quote;
   return [
     {
       key: GarageCaseDrawerSection.DETAIL,
       label: t("v2.garageCases.caseDrawer.tabs.detail", "Chi tiết"),
       icon: FileText,
-      content: panels.entry ?? panels.quote,
+      content:
+        detailContent && detailAnchorRef ? (
+          <div
+            ref={detailAnchorRef}
+            data-testid="garage-case-drawer-detail-body"
+          >
+            {detailContent}
+          </div>
+        ) : (
+          detailContent
+        ),
       rightPanel,
     },
     {

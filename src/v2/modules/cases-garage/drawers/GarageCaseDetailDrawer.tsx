@@ -17,7 +17,10 @@ import {
   useCaseDetailQuery,
   useCaseGrossProfitQuery,
 } from "../api/queries/useCaseDetailQueries";
-import { GarageCaseSidePanel } from "../components/garage-case-side-panel";
+import {
+  GarageCaseSidePanel,
+  type GarageCaseQuickFocus,
+} from "../components/garage-case-side-panel";
 import { useGarageCaseEntryEdit } from "../hooks/useGarageCaseEntryEdit";
 import { useGarageCaseGuardedSelection } from "../hooks/useGarageCaseGuardedSelection";
 import { useGarageCaseKgaraSync } from "../hooks/useGarageCaseKgaraSync";
@@ -25,8 +28,16 @@ import { useGarageCaseDocumentSelection } from "../hooks/useGarageCaseDocumentSe
 import { useGarageCaseDrawerHistory } from "../hooks/useGarageCaseDrawerHistory";
 import { useGarageCaseDrawerView } from "../hooks/useGarageCaseDrawerView";
 import { useGarageCaseSelection } from "../hooks/useGarageCaseSelection";
-import { useGarageCaseStatusChange } from "../hooks/useGarageCaseStatusChange";
+import {
+  useGarageCaseStatusChange,
+  useGarageCaseStatusCommit,
+} from "../hooks/useGarageCaseStatusChange";
 import type { GarageCaseDrawerTab } from "../hooks/useGarageCaseOpenParam";
+import {
+  buildGarageCaseEntryProgress,
+  buildGarageCaseMiniView,
+  buildGarageCaseTraceabilityMiniView,
+} from "./GarageCaseDetailDrawer.helper";
 import { buildGarageCaseDrawerPanels } from "./GarageCaseDetailDrawer.panels";
 import { GarageCaseDiscardConfirm } from "./GarageCaseDiscardConfirm";
 import { GarageCaseDocumentOverlay } from "./GarageCaseDocumentOverlay";
@@ -66,14 +77,17 @@ export function GarageCaseDetailDrawer({
   const detail = useCaseDetailQuery(caseId);
   const grossProfit = useCaseGrossProfitQuery(caseId);
   const selectCase = useGarageCaseSelection(caseId, view);
-  const { form, entry, onRevert, ...edit } = useGarageCaseEntryEdit({
-    caseId,
-    record: detail.data,
-    openEdit,
-    onStart: () => {
-      view.setSection(GarageCaseDrawerSection.DETAIL);
-    },
-  });
+  const commitStatus = useGarageCaseStatusCommit(caseId);
+  const { form, entry, onRevert, pendingStatus, onStatusChange, ...edit } =
+    useGarageCaseEntryEdit({
+      caseId,
+      record: detail.data,
+      openEdit,
+      onCommitStatus: commitStatus,
+      onStart: () => {
+        view.setSection(GarageCaseDrawerSection.DETAIL);
+      },
+    });
   const sync = useGarageCaseKgaraSync(caseId, detail.data);
   const statusChange = useGarageCaseStatusChange(detail.data);
   const guard = useGarageCaseGuardedSelection({
@@ -98,7 +112,23 @@ export function GarageCaseDetailDrawer({
   const [linkedDocsOpen, setLinkedDocsOpen] = React.useState(
     defaultLinkedDocsOpen,
   );
+  const [focusField, setFocusField] =
+    React.useState<GarageCaseQuickFocus | null>(null);
+  if (!edit.editing && focusField !== null) setFocusField(null);
+  const handleQuickEdit = edit.onStart
+    ? (field: GarageCaseQuickFocus) => {
+        setFocusField(field);
+        edit.onStart?.();
+      }
+    : undefined;
 
+  const resolvedStatus = statusChange
+    ? {
+        ...statusChange,
+        status: pendingStatus ?? statusChange.status,
+        onChange: onStatusChange,
+      }
+    : undefined;
   const sidePanel = (financialsOnly: boolean) =>
     detail.data ? (
       <GarageCaseSidePanel
@@ -106,6 +136,17 @@ export function GarageCaseDetailDrawer({
         performance={performance}
         financialsOnly={financialsOnly}
         form={form}
+        headerEdit={
+          entry && {
+            origin: detail.data.origin,
+            draft: entry.draft.header,
+            errors: entry.errors?.header,
+            onChange: entry.onHeaderChange,
+          }
+        }
+        onQuickEdit={handleQuickEdit}
+        focusField={focusField}
+        statusChange={resolvedStatus}
       />
     ) : null;
 
@@ -126,17 +167,7 @@ export function GarageCaseDetailDrawer({
         onClose={onClose}
         caseRecord={detail.data}
         miniView={
-          detail.data
-            ? {
-                docType: "garage_case",
-                recordId: detail.data.id,
-                title: detail.data.caseCode,
-                subtitle: [detail.data.licensePlate, detail.data.customerName]
-                  .filter(Boolean)
-                  .join(" · "),
-                statusLabel: detail.data.statusName ?? detail.data.status,
-              }
-            : undefined
+          detail.data ? buildGarageCaseMiniView(detail.data) : undefined
         }
         loading={detail.isPending}
         error={
@@ -155,38 +186,16 @@ export function GarageCaseDetailDrawer({
         badges={badges}
         edit={edit}
         sync={sync}
-        statusChange={statusChange}
+        statusChange={
+          statusChange && {
+            ...statusChange,
+            status: pendingStatus ?? statusChange.status,
+            onChange: onStatusChange,
+          }
+        }
         entryProgress={
           detail.data
-            ? {
-                headerDone: Boolean(
-                  (entry?.draft.header.licensePlate ??
-                    detail.data.licensePlate) &&
-                  (entry?.draft.header.customerName ??
-                    detail.data.customerName),
-                ),
-                headerError: Boolean(
-                  entry?.errors?.header &&
-                  Object.keys(entry.errors.header).length > 0,
-                ),
-                quoteDone: Boolean(
-                  entry?.draft.quote.odometerKm != null ||
-                  entry?.draft.quote.discountAmount != null ||
-                  entry?.draft.quote.discountRate != null ||
-                  detail.data.totalAmountWithTax != null,
-                ),
-                quoteError: Boolean(
-                  entry?.errors?.quote && entry.errors.quote.length > 0,
-                ),
-                linesCount:
-                  entry?.draft.lines.length ??
-                  detail.data.services?.filter((s) => !s.externalDeletedAt)
-                    .length ??
-                  0,
-                linesError: Boolean(
-                  entry?.errors?.lines && entry.errors.lines.length > 0,
-                ),
-              }
+            ? buildGarageCaseEntryProgress(detail.data, entry)
             : undefined
         }
         print={{ onPrint: printer.print }}
@@ -214,17 +223,10 @@ export function GarageCaseDetailDrawer({
         count={badges?.documents}
         miniView={
           detail.data
-            ? {
-                docType: "traceability_canvas",
-                recordId: detail.data.id,
-                title: `${t("v2.traceability.drawerTitle", "Chứng từ liên kết")}: ${detail.data.caseCode}`,
-                subtitle: [detail.data.licensePlate, detail.data.customerName]
-                  .filter(Boolean)
-                  .join(" · "),
-                width: 520,
-                height: 380,
-                extraProps: { sourceType: "garage_case" },
-              }
+            ? buildGarageCaseTraceabilityMiniView(
+                detail.data,
+                t("v2.traceability.drawerTitle", "Chứng từ liên kết"),
+              )
             : undefined
         }
       >

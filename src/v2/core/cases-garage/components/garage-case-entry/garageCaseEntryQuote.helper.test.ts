@@ -109,14 +109,20 @@ describe("buildGarageCaseQuotePayload", () => {
     });
   });
 
-  it("phiếu KGara: không gửi báo giá", () => {
+  it("phiếu KGara: vẫn gửi phần báo giá thay đổi để override", () => {
     const sync = caseDetail({ origin: "KGARA_SYNC" });
     expect(
       buildGarageCaseQuotePayload(sync, {
         ...createGarageCaseQuoteDraft(sync),
-        driverName: "Khác",
+        isInsuranceVehicle: true,
+        assessorName: "Minh",
+        brokerCommissionAmount: 25_000,
       }),
-    ).toBeUndefined();
+    ).toEqual({
+      isInsuranceVehicle: true,
+      assessorName: "Minh",
+      brokerCommissionAmount: 25_000,
+    });
   });
 });
 
