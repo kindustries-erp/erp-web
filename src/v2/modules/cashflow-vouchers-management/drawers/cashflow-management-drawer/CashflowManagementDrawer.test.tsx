@@ -48,6 +48,8 @@ const record = {
   linkedGarageVouchers: [],
 };
 
+const netoffTab = /^(Cấn trừ & liên kết|Netoff & links)$/;
+
 const renderDrawer = (recordId: string | null) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
@@ -73,7 +75,7 @@ describe("CashflowManagementDrawer", () => {
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
   });
 
-  it("tách rõ cấn trừ và liên kết, mỗi mục có icon giải thích", async () => {
+  it("ba tab chính; cấn trừ và liên kết chung một tab, mỗi mục có icon giải thích", async () => {
     permission.allowed = true;
     const link = (kind: "LINK" | "NET_OFF", id: string) => ({
       invoiceId: id,
@@ -91,25 +93,38 @@ describe("CashflowManagementDrawer", () => {
     });
     renderDrawer("v1");
 
-    // Mặc định mở tab cấn trừ; mục liên kết nằm ở tab riêng.
+    // Mặc định mở tab chi tiết.
+    expect(await screen.findByText("Thanh toán tiền hàng")).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("tab").map((tab) => tab.textContent),
+    ).toHaveLength(3);
+    await userEvent.click(screen.getByRole("tab", { name: netoffTab }));
     expect(
       await screen.findByText(/Cấn trừ công nợ hóa đơn|Invoice debt net-off/),
     ).toBeInTheDocument();
-    for (const id of ["drawer", "netoff"]) {
-      expect(screen.getByTestId(`cashflow-hint-${id}`)).toHaveAccessibleName();
-    }
-    await userEvent.click(
-      screen.getByRole("tab", { name: /^(Liên kết|Links)$/ }),
-    );
     expect(
-      await screen.findByText(/Liên kết tra cứu|Reference links/),
+      screen.getByText(/Liên kết tra cứu|Reference links/),
     ).toBeInTheDocument();
     // Số đếm của mục liên kết không gồm dòng cấn trừ.
     expect(screen.getByText("(1)")).toBeInTheDocument();
-    expect(screen.getByTestId("cashflow-hint-links")).toHaveAccessibleName();
+    for (const id of ["netoff", "links"]) {
+      expect(screen.getByTestId(`cashflow-hint-${id}`)).toHaveAccessibleName();
+    }
   });
 
-  it("thanh bước có bốn bước; bấm bước Liên kết thì mở tab liên kết", async () => {
+  it("không xem được hóa đơn thì còn hai tab, tab sau tên Liên kết", async () => {
+    permission.allowed = false;
+    api.get.mockResolvedValue(record);
+    renderDrawer("v1");
+
+    await screen.findByText("Thanh toán tiền hàng");
+    expect(screen.getAllByRole("tab")).toHaveLength(2);
+    expect(
+      screen.getByRole("tab", { name: /^(Liên kết|Links)$/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("thanh bước có bốn bước; bấm bước Liên kết thì mở tab chứa nó", async () => {
     permission.allowed = true;
     api.get.mockResolvedValue(record);
     renderDrawer("v1");
@@ -125,5 +140,34 @@ describe("CashflowManagementDrawer", () => {
     expect(
       await screen.findByText(/Liên kết tra cứu|Reference links/),
     ).toBeInTheDocument();
+  });
+
+  it("đang sửa dở mà đổi tab thì hỏi trước khi bỏ thay đổi", async () => {
+    permission.allowed = true;
+    api.get.mockResolvedValue(record);
+    renderDrawer("v1");
+
+    await screen.findByText("Thanh toán tiền hàng");
+    await userEvent.click(
+      screen.getByRole("button", { name: /chế độ chỉnh sửa|edit mode/i }),
+    );
+    const note = await screen.findByRole("textbox", {
+      name: /Ghi chú|Note/,
+    });
+    await userEvent.type(note, " thêm");
+    await userEvent.click(screen.getByRole("tab", { name: netoffTab }));
+    expect(
+      await screen.findByText(/chưa được lưu|not been saved|unsaved/i),
+    ).toBeInTheDocument();
+    expect(note).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: /^(Bỏ thay đổi|Discard changes|Discard)$/,
+      }),
+    );
+    expect(
+      await screen.findByText(/Liên kết tra cứu|Reference links/),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: /Ghi chú|Note/ })).toBeNull();
   });
 });

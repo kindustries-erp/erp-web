@@ -20,7 +20,9 @@ export const cashflowManagementVi = {
       netoff: "Cấn trừ",
       links: "Liên kết",
     },
-    tabNetoff: "Cấn trừ & công nợ",
+    tabBank: "Chi tiết sao kê",
+    tabCash: "Chi tiết sổ quỹ",
+    tabNetoff: "Cấn trừ & liên kết",
     tabLinks: "Liên kết",
     tabHistory: "Lịch sử",
     labelsHint:

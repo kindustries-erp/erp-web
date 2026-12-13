@@ -23,3 +23,12 @@ export function V2DrawerLayerProvider({
 export function useV2DrawerLayerZIndex(): number | null {
   return React.useContext(V2DrawerLayerContext);
 }
+
+/**
+ * z-index cho overlay (popover, sheet) mở từ trong drawer: overlay portal ra <body> nên phải tự
+ * nổi trên drawer chứa nó. Trả undefined khi lớp mặc định `base` của overlay đã đủ cao.
+ */
+export function useV2OverlayZIndex(base: number): number | undefined {
+  const layer = useV2DrawerLayerZIndex();
+  return layer !== null && layer >= base ? layer + 1 : undefined;
+}

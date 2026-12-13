@@ -1,4 +1,5 @@
 import * as React from "react";
+import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
 import { V2SectionNav } from "@/v2/shared/components/molecules/v2-section-nav";
 import {
   V2DrawerLayout,
@@ -14,15 +15,11 @@ import "../../cashflowManagement.locale";
 import { useCashflowBranchOptionsQuery } from "../../api/queries/useCashflowBranchOptionsQuery";
 import { useCashflowManagementDetailQuery } from "../../api/queries/useCashflowManagementQueries";
 import { useCashflowDrawerNav } from "./CashflowManagementDrawer.nav.hook";
-import {
-  CashflowDrawerHistoryPanel,
-  CashflowDrawerLinksPanel,
-  CashflowDrawerNetoffPanel,
-} from "./CashflowManagementDrawer.panels";
 import { CashflowDrawerSummary } from "./CashflowManagementDrawer.summary";
+import { buildCashflowDrawerTabs } from "./CashflowManagementDrawer.tabs";
 import type { CashflowManagementDrawerProps } from "./CashflowManagementDrawer.type";
 
-/** Drawer một dòng sao kê / sổ quỹ: thông tin bên trái, cấn trừ, liên kết, lịch sử theo tab. */
+/** Drawer một dòng sao kê / sổ quỹ: chi tiết, cấn trừ & liên kết, lịch sử theo tab chính. */
 export const CashflowManagementDrawer: React.FC<
   CashflowManagementDrawerProps
 > = ({ recordId, onClose }) => {
@@ -46,7 +43,7 @@ export const CashflowManagementDrawer: React.FC<
     collection: V2ErpResource.INVOICES,
     action: V2ErpAction.READ,
   });
-  const nav = useCashflowDrawerNav(record, canReadInvoices);
+  const nav = useCashflowDrawerNav(record, canReadInvoices, dirty);
   const stopEditing = React.useCallback(() => setEditingId(null), []);
   const close = () => {
     setEditingId(null);
@@ -55,42 +52,6 @@ export const CashflowManagementDrawer: React.FC<
   const k = (key: string, v?: Record<string, unknown>) =>
     t(`v2.cashflowManagement.drawer.${key}`, v);
 
-  const tabs = record && [
-    ...(canReadInvoices
-      ? [
-          {
-            key: "netoff",
-            label: k("tabNetoff"),
-            rightPanel: (
-              <CashflowDrawerNetoffPanel
-                record={record}
-                canUpdate={canUpdate}
-              />
-            ),
-          },
-        ]
-      : []),
-    {
-      key: "links",
-      label: k("tabLinks"),
-      rightPanel: (
-        <CashflowDrawerLinksPanel
-          record={record}
-          canUpdate={canUpdate}
-          canReadInvoices={canReadInvoices}
-        />
-      ),
-    },
-    ...(canReadInvoices
-      ? [
-          {
-            key: "history",
-            label: k("tabHistory"),
-            rightPanel: <CashflowDrawerHistoryPanel recordId={record.id} />,
-          },
-        ]
-      : []),
-  ];
   const sectionNav = (variant: "header" | "body") => (
     <V2SectionNav
       variant={variant}
@@ -101,47 +62,81 @@ export const CashflowManagementDrawer: React.FC<
     />
   );
 
-  return (
-    <V2StandardDrawer
-      id="cashflow-management"
-      open={!!recordId}
-      onClose={close}
-      confirmOnClose={dirty}
-      onToggleEdit={
-        canUpdate && record && !editing
-          ? () => setEditingId(record.id)
-          : undefined
-      }
-      title={k("title", {
-        code: record?.referenceNumber || record?.voucherCode || "",
-      })}
-      size={V2DrawerSize.LG}
-      mode={editing ? V2DrawerMode.EDIT : V2DrawerMode.VIEW}
-      layout={V2DrawerLayout.TWO_COLUMNS}
-      wideRightPanel
-      headerNav={record && !isMobile ? sectionNav("header") : undefined}
-      tabs={tabs}
-      activeTabKey={nav.tab}
-      onTabChange={nav.onTabChange}
-      loading={detail.isLoading}
-      error={detail.error ? k("loadError") : null}
-    >
-      {record && (
+  const f = (key: string) => t(`v2.cashflowManagement.form.${key}`);
+  const tabs =
+    record &&
+    buildCashflowDrawerTabs({
+      k,
+      record,
+      canUpdate,
+      canReadInvoices,
+      summary: (
+        <CashflowDrawerSummary
+          record={record}
+          branches={branches ?? []}
+          editing={editing}
+          onDirtyChange={setDirty}
+          onDone={stopEditing}
+        />
+      ),
+      pane: (content) => (
         <div
+          ref={nav.bodyRef}
           className="flex flex-col gap-3"
           data-testid="cashflow-management-drawer"
         >
           {isMobile && sectionNav("body")}
-          <CashflowDrawerSummary
-            record={record}
-            branches={branches ?? []}
-            editing={editing}
-            onDirtyChange={setDirty}
-            onDone={stopEditing}
-          />
+          {content}
         </div>
-      )}
-    </V2StandardDrawer>
+      ),
+    });
+
+  return (
+    <>
+      <V2StandardDrawer
+        id="cashflow-management"
+        open={!!recordId}
+        onClose={close}
+        confirmOnClose={dirty}
+        onToggleEdit={
+          canUpdate && record && !editing
+            ? () => {
+                nav.openDetail();
+                setEditingId(record.id);
+              }
+            : undefined
+        }
+        title={k("title", {
+          code: record?.referenceNumber || record?.voucherCode || "",
+        })}
+        size={V2DrawerSize.MD}
+        enableFullscreen
+        mode={editing ? V2DrawerMode.EDIT : V2DrawerMode.VIEW}
+        layout={V2DrawerLayout.ONE_COLUMN}
+        headerNav={record && !isMobile ? sectionNav("header") : undefined}
+        tabs={tabs}
+        activeTabKey={nav.tab}
+        onTabChange={nav.onTabChange}
+        loading={detail.isLoading}
+        error={detail.error ? k("loadError") : null}
+      />
+      <V2ConfirmModal
+        open={nav.leaving}
+        onOpenChange={(open) => !open && nav.cancelLeave()}
+        title={f("discardTitle")}
+        message={f("discardMessage")}
+        confirmLabel={f("discard")}
+        cancelLabel={f("keep")}
+        variant="danger"
+        className="z-[700]"
+        overlayClassName="z-[699]"
+        onConfirm={() => {
+          stopEditing();
+          nav.confirmLeave();
+        }}
+        onCancel={nav.cancelLeave}
+      />
+    </>
   );
 };
 CashflowManagementDrawer.displayName = "CashflowManagementDrawer";

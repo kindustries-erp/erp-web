@@ -4,8 +4,8 @@ import { V2TabBarVariant } from "@/v2/shared/components/molecules/v2-tab-bar";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import "../../../reconciliation.locale";
 import { ReconciliationFileStep } from "../../molecules/reconciliation-file-step";
-import { ReconciliationHistory } from "../../molecules/reconciliation-history";
-import { ReconciliationPreview } from "../../molecules/reconciliation-preview";
+import { ReconciliationHistory } from "../reconciliation-history";
+import { ReconciliationPreview } from "../reconciliation-preview";
 import { useReconciliationPanel } from "./ReconciliationPanel.hook";
 import type { ReconciliationPanelProps } from "./ReconciliationPanel.type";
 

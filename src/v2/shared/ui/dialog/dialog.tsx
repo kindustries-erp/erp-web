@@ -33,6 +33,7 @@ export interface DialogContentProps extends React.ComponentPropsWithoutRef<
   hideCloseButton?: boolean;
   hideOverlay?: boolean;
   overlayClassName?: string;
+  overlayStyle?: React.CSSProperties;
   closeAriaLabel?: string;
 }
 
@@ -47,13 +48,16 @@ const DialogContent = React.forwardRef<
       hideCloseButton = false,
       hideOverlay = false,
       overlayClassName,
+      overlayStyle,
       closeAriaLabel = "Close dialog",
       ...props
     },
     ref,
   ) => (
     <DialogPortal>
-      {!hideOverlay && <DialogOverlay className={overlayClassName} />}
+      {!hideOverlay && (
+        <DialogOverlay className={overlayClassName} style={overlayStyle} />
+      )}
       <DialogPrimitive.Content
         ref={ref}
         className={cn(

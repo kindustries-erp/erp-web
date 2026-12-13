@@ -20,7 +20,7 @@ export interface CashflowDrawerSummaryProps {
   onDone: () => void;
 }
 
-/** Cột trái, luôn hiện: thông tin giao dịch và nhãn quản lý (đối tượng, phân loại...). */
+/** Tab đầu: thông tin giao dịch và nhãn quản lý (đối tượng, phân loại...). */
 export const CashflowDrawerSummary: React.FC<CashflowDrawerSummaryProps> = ({
   record,
   branches,

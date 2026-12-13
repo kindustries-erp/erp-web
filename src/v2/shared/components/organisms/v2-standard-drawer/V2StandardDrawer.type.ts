@@ -107,8 +107,6 @@ export interface V2StandardDrawerProps {
   isRightPanelCollapsed?: boolean;
   onRightPanelCollapseChange?: (collapsed: boolean) => void;
   stickyRightPanel?: boolean;
-  /** Cột phải là vùng làm việc chính: cột trái hẹp cố định, cột phải chiếm phần còn lại. */
-  wideRightPanel?: boolean;
 
   // 1. Header Tabs (Toàn cục qua V2TabBar variant="header")
   tabs?: V2TabItemData[];

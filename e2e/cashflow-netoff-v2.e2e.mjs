@@ -3,6 +3,7 @@
 // C. Đối chiếu: tải file, kiểm dropdown, sửa, upload, xác nhận, áp. D. Lịch sử: hoàn tác.
 // E. Mobile 390x844: drawer cấn trừ và đối chiếu không tràn ngang.
 // F. Mục liên kết tra cứu: tìm theo số tiền và số HĐ, gắn, gỡ; icon giải thích.
+// H. Drawer 1 cột 3 tab: chọn được mọi combobox, kể cả khi toàn màn hình.
 // G. Theo đối tượng: gắn đối tượng trong drawer, phân bổ tự động, để trên đối tượng, lịch sử,
 //    cột/bộ lọc "Cấn trừ" ở bảng. Cần E2E_PARTNER_TAX_CODE (khách còn ≥2 HĐ bán mở); thiếu thì bỏ qua.
 // CÓ GHI DB và R2: chỉ chạy trên DB dev/demo. Cấn thử được gỡ/hoàn tác; `finally` dọn phần sót.
@@ -34,6 +35,7 @@ const VOUCHERS = "/api/v2/cashflow-vouchers-management";
 const NETOFF = "/api/v2/netoff-flow-finance";
 const PAGE_URL = `${WEB}/cashflow-management-v2`;
 const SEARCH = "Số HĐ, ký hiệu, đối tác, MST, diễn giải, số tiền";
+const NETOFF_TAB = "Cấn trừ & liên kết";
 const results = [];
 const check = (step, pass, detail = "") => {
   results.push({ step, pass: !!pass });
@@ -131,8 +133,9 @@ const overflowX = (page) =>
 /** Chuyển tab chính của drawer. */
 const openTab = (page, name) =>
   page.getByRole("tab", { name, exact: true }).click();
-/** Ô tìm của mục cấn trừ; mục này tải sau nên phải chờ rồi mới lấy ô đầu tiên. */
+/** Ô tìm của mục cấn trừ (mở tab trước); mục này tải sau nên phải chờ rồi mới lấy ô đầu tiên. */
 const netoffSearch = async (page) => {
+  await openTab(page, NETOFF_TAB);
   await page.getByText("Hóa đơn còn phải cấn").waitFor();
   return page.getByLabel(SEARCH).first();
 };
@@ -172,6 +175,7 @@ async function partnerScenario(taxCode, small) {
   try {
     await step("G1 gắn đối tượng trong tab cấn trừ", page, async () => {
       await page.goto(url, { waitUntil: "domcontentloaded" });
+      await openTab(page, NETOFF_TAB);
       await page.getByRole("combobox", { name: "Chọn đối tượng..." }).click();
       await page.getByPlaceholder("Tìm theo tên hoặc MST").fill(taxCode);
       await page
@@ -290,6 +294,7 @@ async function partnerScenario(taxCode, small) {
 
     await step("G6 thẻ đối tượng ở 390px", small, async () => {
       await small.goto(url, { waitUntil: "domcontentloaded" });
+      await openTab(small, NETOFF_TAB);
       const card = small.getByRole("region", { name: "Công nợ đối tượng" });
       await card.scrollIntoViewIfNeeded();
       await shot(small, "mobile-partner");
@@ -313,6 +318,41 @@ async function partnerScenario(taxCode, small) {
     console.log(`PARTNER_SOURCE=${row.id}`);
   }
 }
+
+// ---------- H. Combobox trong drawer ----------
+const editDrawer = async (page) => {
+  await page.goto(drawerUrl, { waitUntil: "domcontentloaded" });
+  await page
+    .getByRole("button", { name: /chế độ chỉnh sửa/ })
+    .last()
+    .click();
+  return page
+    .getByRole("dialog")
+    .filter({ has: page.getByTestId("cashflow-management-drawer") });
+};
+/** Mở từng ô và chọn dòng đầu; click hỏng nghĩa là danh sách bị che. Chi nhánh để cuối (chọn nhiều). */
+const pickAll = async (page, drawer) => {
+  const failed = [];
+  for (const name of [
+    "Chọn đối tượng...",
+    "Phân loại",
+    "Mục đích",
+    "Chi nhánh",
+  ]) {
+    try {
+      await drawer.getByRole("combobox", { name }).first().click();
+      await page
+        .locator("[data-radix-popper-content-wrapper]")
+        .last()
+        .getByRole("option")
+        .first()
+        .click({ timeout: 8000 });
+    } catch (err) {
+      failed.push(`${name}: ${String(err.message).split("\n")[0]}`);
+    }
+  }
+  return failed;
+};
 
 const desktop = await browser.newContext({
   viewport: { width: 1600, height: 1000 },
@@ -350,9 +390,7 @@ try {
       res.ok() && after.source.used === 3000 && after.items.length === 2,
       `${res.status()} used=${after.source.used}`,
     );
-    await openTab(page, "Liên kết");
     await page.getByText("2 hóa đơn đã cấn trừ, xem ở mục Cấn trừ.").waitFor();
-    await openTab(page, "Cấn trừ & công nợ");
     await page.getByText("Đã cấn trừ").first().scrollIntoViewIfNeeded();
     await shot(page, "drawer");
   });
@@ -491,7 +529,6 @@ try {
       await page.goto(drawerUrl, { waitUntil: "domcontentloaded" });
       const [invoice] = invoices;
       await netoffSearch(page);
-      await openTab(page, "Liên kết");
       const box = page.getByLabel(SEARCH).last();
       await box.scrollIntoViewIfNeeded();
       const searched = (term) =>
@@ -565,6 +602,29 @@ try {
     check("F2 icon giải thích trên desktop", true);
   });
 
+  await step("H1 chọn mọi combobox ở drawer thường", page, async () => {
+    const drawer = await editDrawer(page);
+    const failed = await pickAll(page, drawer);
+    await shot(page, "combobox");
+    check(
+      "H1 chọn mọi combobox ở drawer thường",
+      !failed.length,
+      failed.join("; "),
+    );
+  });
+  await step("H2 chọn mọi combobox ở toàn màn hình", page, async () => {
+    const drawer = await editDrawer(page);
+    const toggle = drawer.getByRole("button", { name: "Toàn màn hình" });
+    await toggle.click();
+    const failed = await pickAll(page, drawer);
+    await shot(page, "combobox-full");
+    check(
+      "H2 chọn mọi combobox ở toàn màn hình",
+      !failed.length,
+      failed.join("; "),
+    );
+  });
+
   const mobile = await browser.newContext({
     viewport: { width: 390, height: 844 },
     isMobile: true,
@@ -585,6 +645,21 @@ try {
     await shot(small, "mobile-drawer");
     check("E1 drawer cấn trừ ở 390px", !(await overflowX(small)));
   });
+  await step("E4 chọn đối tượng ở 390px", small, async () => {
+    await small.goto(drawerUrl, { waitUntil: "domcontentloaded" });
+    await netoffSearch(small);
+    const box = small
+      .getByRole("combobox", { name: "Chọn đối tượng..." })
+      .first();
+    await box.scrollIntoViewIfNeeded();
+    await box.tap();
+    await small.getByRole("option").first().tap();
+    await small
+      .getByRole("button", { name: "Gắn đối tượng", exact: true })
+      .and(small.locator(":enabled"))
+      .waitFor();
+    check("E4 chọn đối tượng ở 390px", !(await overflowX(small)));
+  });
   await step("E2 đối chiếu ở 390px", small, async () => {
     await small.goto(`${PAGE_URL}?tab=${tab}`, {
       waitUntil: "domcontentloaded",
@@ -603,7 +678,6 @@ try {
   await step("E3 mục liên kết và icon giải thích ở 390px", small, async () => {
     await small.goto(drawerUrl, { waitUntil: "domcontentloaded" });
     await netoffSearch(small);
-    await openTab(small, "Liên kết");
     const box = small.getByLabel(SEARCH).last();
     await box.scrollIntoViewIfNeeded();
     await box.fill(invoices[0].code);
@@ -611,7 +685,6 @@ try {
     const height = (await box.boundingBox()).height;
     const fontSize = await box.evaluate((el) => getComputedStyle(el).fontSize);
     await shot(small, "mobile-link-search");
-    await openTab(small, "Cấn trừ & công nợ");
     const hint = small.getByTestId("cashflow-hint-netoff");
     await hint.scrollIntoViewIfNeeded();
     await hint.tap();

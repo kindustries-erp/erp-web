@@ -22,7 +22,9 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
       netoff: "Netoff",
       links: "Links",
     },
-    tabNetoff: "Netoff & debt",
+    tabBank: "Statement details",
+    tabCash: "Cash book details",
+    tabNetoff: "Netoff & links",
     tabLinks: "Links",
     tabHistory: "History",
     labelsHint:

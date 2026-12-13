@@ -7,6 +7,7 @@ import {
   PopoverArrow,
   PopoverClose,
 } from "@/v2/shared/ui/popover";
+import { useV2OverlayZIndex } from "@/v2/shared/context/V2DrawerLayerContext";
 import { cn } from "@/v2/shared/utils/cn";
 import { V2PopoverAlign, V2PopoverSide } from "@/v2/shared/types";
 import { V2PopoverProps } from "./V2Popover.type";
@@ -37,6 +38,7 @@ export const V2PopoverDesktop: React.FC<V2PopoverProps> = ({
   portalContainer,
 }) => {
   const triggerNode = trigger ?? children;
+  const zIndex = useV2OverlayZIndex(450);
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (persistent && !nextOpen) return;
@@ -69,7 +71,7 @@ export const V2PopoverDesktop: React.FC<V2PopoverProps> = ({
         // chặn wheel/touchmove ở document. Dừng lan sự kiện tại đây để danh sách trong popover cuộn được.
         onWheel={stopScrollPropagation}
         onTouchMove={stopScrollPropagation}
-        style={{ pointerEvents: "auto", ...style }}
+        style={{ pointerEvents: "auto", ...(zIndex && { zIndex }), ...style }}
         className={cn(
           // Non-modal popover portals to <body>; a modal Dialog (e.g. drawer) sets body pointer-events:none, so re-enable clicks here.
           // Trên lớp nền drawer v1 (z-400): popover mở từ trong drawer phải nằm trên, không bị che

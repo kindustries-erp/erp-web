@@ -135,7 +135,6 @@ export interface V2StandardDrawerProps {
   isRightPanelCollapsed?: boolean;
   onRightPanelCollapseChange?: (collapsed: boolean) => void;
   stickyRightPanel?: boolean;
-  wideRightPanel?: boolean; // Cột trái hẹp cố định, cột phải là vùng làm việc chính
 
   // 1. Header Tabs (Toàn cục qua V2TabBar variant="header")
   // V2TabItemData.rightPanel có thể override panel riêng cho tab đang active.
@@ -415,6 +414,7 @@ Drawer V2 ở `mode="view"` hiển thị **nhãn - giá trị** (từng dòng, k
 
 ## 3. Mở V2 drawer chồng lên drawer v1 (DrawerModal)
 
+- Popover, bottom sheet portal ra `<body>` nên lấy lớp của drawer chứa nó qua `useV2OverlayZIndex` (`@/v2/shared/context/V2DrawerLayerContext`); drawer truyền lớp thực tế, kể cả toàn màn hình. Overlay mới mở từ trong drawer phải dùng hook này, không đặt z-index cứng.
 - `V2StandardDrawer` nhận prop `baseZIndex`. Mặc định z-index tầng đầu là `V2_BASE_DRAWER_Z_INDEX` (50), đủ cho các trang V2.
 - Drawer v1 (`DrawerModal`) có overlay z = 400 + 50 mỗi tầng. Mở V2 drawer trong drawer v1 thì phải truyền `baseZIndex={V2_ABOVE_V1_DRAWER_Z_INDEX}` (600), nếu không drawer V2 sẽ nằm sau drawer v1.
 - Lưu ý: z 600 cao hơn `V2Popover` (450), nên popover/dropdown V2 mở từ bên trong drawer này sẽ bị che. Chưa đặt popover/dropdown trong drawer này cho đến khi đổi mức z.
