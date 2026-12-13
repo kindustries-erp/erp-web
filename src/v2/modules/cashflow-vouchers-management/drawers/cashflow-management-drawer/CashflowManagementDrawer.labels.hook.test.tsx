@@ -42,6 +42,29 @@ describe("useCashflowDrawerLabels", () => {
     expect(result.current.editing).toBe(false);
   });
 
+  it("lưu xong muộn không đóng phiên sửa của dòng khác", async () => {
+    let finish: () => void = () => {};
+    api.update.mockImplementation(
+      () => new Promise<void>((resolve) => (finish = resolve)),
+    );
+    const { result, rerender } = setup();
+    act(() => result.current.start(cashflowDetailFixture));
+    act(() => result.current.change({ note: "mới" }));
+    let saving: Promise<void> = Promise.resolve();
+    act(() => {
+      saving = result.current.save();
+    });
+    await vi.waitFor(() => expect(api.update).toHaveBeenCalled());
+
+    rerender({ id: "v2" });
+    act(() => result.current.start({ ...cashflowDetailFixture, id: "v2" }));
+    await act(async () => {
+      finish();
+      await saving;
+    });
+    expect(result.current.editing).toBe(true);
+  });
+
   it("lưu lỗi thì giữ bản nháp; sang dòng khác thì về chế độ xem", async () => {
     api.update.mockRejectedValue(new Error("x"));
     const { result, rerender } = setup();

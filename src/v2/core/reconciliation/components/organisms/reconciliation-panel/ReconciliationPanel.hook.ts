@@ -26,6 +26,18 @@ export function useReconciliationPanel(
   const [tab, setTab] = React.useState("file");
   const [selected, setSelected] = React.useState<string[]>([]);
   const [confirming, setConfirming] = React.useState(false);
+  // Tăng mỗi lần đóng hoặc đổi nguồn: upload trả về muộn của lượt cũ thì bỏ.
+  const session = React.useRef(0);
+  const reset = React.useCallback(() => {
+    session.current += 1;
+    setPreview(null);
+    setSelected([]);
+    setConfirming(false);
+    setTab("file");
+    setPage(1);
+  }, []);
+  const scope = port.queryKey.join("|");
+  React.useEffect(() => reset, [scope, reset]);
   const k = (key: string, v?: Record<string, unknown>) =>
     t(`v2.reconciliation.${key}`, v);
   const fail = (key: string) => (error: unknown) =>
@@ -54,11 +66,15 @@ export function useReconciliationPanel(
   });
   const uploading = useMutation({
     mutationFn: port.preview,
-    onMutate: () => setPreview(null),
-    onSuccess: (data) => {
+    onMutate: () => {
+      setPreview(null);
+      return session.current;
+    },
+    onSuccess: (data, _file, started) => {
+      void client.invalidateQueries({ queryKey: port.queryKey });
+      if (started !== session.current) return;
       setPreview(data);
       setSelected(defaultSelection(data.changes));
-      void client.invalidateQueries({ queryKey: port.queryKey });
     },
     onError: fail("upload.error"),
   });
@@ -99,13 +115,8 @@ export function useReconciliationPanel(
     setConfirming,
     /** Đang xem trước và còn mục để áp. */
     canApply: tab === "file" && !!preview?.changes.length,
-    /** Đóng drawer: bỏ bản xem trước đang dở. */
-    reset: () => {
-      setPreview(null);
-      setSelected([]);
-      setConfirming(false);
-      setTab("file");
-    },
+    /** Đóng drawer: bỏ bản xem trước đang dở và về trang lịch sử đầu. */
+    reset,
     preview,
     history,
     exporting,

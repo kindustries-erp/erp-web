@@ -58,7 +58,8 @@ export function useCashflowDrawerLabels(recordId: string | null) {
     try {
       await update.mutateAsync({ id: active.id, payload });
       showToast({ title: f("saved") });
-      stop();
+      // Lưu xong muộn thì không đóng phiên sửa của dòng khác vừa mở.
+      setSession((current) => (current?.id === active.id ? null : current));
     } catch (error) {
       showToast({
         title: extractV2ApiError(error, f("saveError")),
