@@ -5,7 +5,7 @@ import { CashflowInvoiceSuggestions } from "./CashflowInvoiceSuggestions";
 const meta: Meta<typeof CashflowInvoiceSuggestions> = {
   title: "V2/Core/CashflowVouchers/CashflowInvoiceSuggestions",
   component: CashflowInvoiceSuggestions,
-  args: { onLink: () => {} },
+  args: { onLink: () => {}, search: "", onSearchChange: () => {} },
 };
 export default meta;
 
@@ -14,6 +14,8 @@ type Story = StoryObj<typeof CashflowInvoiceSuggestions>;
 export const Empty: Story = { args: { suggestions: [] } };
 
 export const Loading: Story = { args: { suggestions: [], loading: true } };
+
+export const NotFound: Story = { args: { suggestions: [], search: "abc" } };
 
 export const WithSuggestions: Story = {
   args: {

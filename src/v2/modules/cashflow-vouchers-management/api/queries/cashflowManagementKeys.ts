@@ -13,7 +13,8 @@ export const cashflowManagementKeys = {
   list: (query: V2TableQuery, filter: CashflowManagementListFilter) =>
     [...ROOT, "list", query, filter] as const,
   detail: (id: string) => [...ROOT, "detail", id] as const,
-  suggestions: (id: string) => [...ROOT, "detail", id, "suggestions"] as const,
+  suggestions: (id: string, search = "") =>
+    [...ROOT, "detail", id, "suggestions", search] as const,
   netoff: (id: string) => [...ROOT, "detail", id, "netoff"] as const,
   netoffSuggestions: (id: string, search: string) =>
     [...ROOT, "detail", id, "netoff-suggestions", search] as const,

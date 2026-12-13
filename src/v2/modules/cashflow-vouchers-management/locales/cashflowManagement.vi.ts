@@ -13,6 +13,9 @@ export const cashflowManagementVi = {
     all: "Tất cả",
   },
   drawer: {
+    labelsHint:
+      "Phân loại và mục đích dùng cho báo cáo dòng tiền, không ảnh hưởng công nợ và bút toán.",
+    hintLabel: "Giải thích mục {{section}}",
     title: "Giao dịch {{code}}",
     loadError: "Không tải được giao dịch",
     info: "Thông tin giao dịch",
@@ -35,7 +38,9 @@ export const cashflowManagementVi = {
     keep: "Sửa tiếp",
   },
   links: {
-    title: "Hóa đơn liên kết",
+    title: "Liên kết tra cứu (không trừ nợ)",
+    hint: "Chỉ ghi nhận hóa đơn liên quan để tra cứu. Không trừ công nợ, không sinh bút toán, gỡ được bất cứ lúc nào.",
+    netted: "{{count}} hóa đơn đã cấn trừ, xem ở mục Cấn trừ.",
     linked: "Đã gắn hóa đơn",
     unlinked: "Đã gỡ liên kết",
     error: "Không cập nhật được liên kết",
@@ -48,7 +53,8 @@ export const cashflowManagementVi = {
     },
   },
   netoff: {
-    title: "Cấn trừ hóa đơn",
+    title: "Cấn trừ công nợ hóa đơn",
+    hint: "Dùng tiền của dòng này để thanh toán hóa đơn: công nợ giảm thật và bút toán được làm mới. Muốn hủy thì gỡ cấn trừ, lịch sử vẫn được giữ.",
     allocated: "Đã cấn trừ",
     reversed: "Đã gỡ cấn trừ",
     error: "Không cấn trừ được",

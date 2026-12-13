@@ -12,6 +12,14 @@ vi.mock("../../api/queries/useCashflowBranchOptionsQuery", () => ({
   }),
 }));
 
+const permission = vi.hoisted(() => ({ allowed: false }));
+vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
+  useV2HasPermission: () => permission.allowed,
+}));
+vi.mock("./CashflowManagementDrawer.netoff", () => ({
+  CashflowDrawerNetoff: () => null,
+}));
+
 import { CashflowManagementDrawer } from "./CashflowManagementDrawer";
 
 const record = {
@@ -54,5 +62,36 @@ describe("CashflowManagementDrawer", () => {
     // Chế độ xem chỉ render thông tin, không có ô nhập.
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  });
+
+  it("tách rõ cấn trừ và liên kết, mỗi mục có icon giải thích", async () => {
+    permission.allowed = true;
+    const link = (kind: "LINK" | "NET_OFF", id: string) => ({
+      invoiceId: id,
+      kind,
+      invoiceNo: id,
+      serialNo: null,
+      invoiceDate: null,
+      partnerName: null,
+      totalAmount: 1,
+      netOffAmount: null,
+    });
+    api.get.mockResolvedValue({
+      ...record,
+      linkedInvoices: [link("LINK", "1"), link("NET_OFF", "2")],
+    });
+    renderDrawer("v1");
+
+    expect(
+      await screen.findByText(/Cấn trừ công nợ hóa đơn|Invoice debt net-off/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Liên kết tra cứu|Reference links/),
+    ).toBeInTheDocument();
+    // Số đếm của mục liên kết không gồm dòng cấn trừ.
+    expect(screen.getByText("(1)")).toBeInTheDocument();
+    for (const id of ["drawer", "netoff", "links"]) {
+      expect(screen.getByTestId(`cashflow-hint-${id}`)).toHaveAccessibleName();
+    }
   });
 });

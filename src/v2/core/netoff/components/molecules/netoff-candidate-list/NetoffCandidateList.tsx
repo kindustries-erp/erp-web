@@ -1,11 +1,12 @@
 import * as React from "react";
-import { V2Badge, V2Button, V2Input, V2Text } from "@/v2/shared/components";
+import { V2Badge, V2Button, V2Text } from "@/v2/shared/components";
+import { V2SearchInput } from "@/v2/shared/components/molecules/v2-search-input";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
 import "../../../netoff.locale";
 import type { NetoffCandidateListProps } from "./NetoffCandidateList.type";
 
-/** Chứng từ còn phải cấn: gợi ý sẵn, hoặc tìm theo số và đối tác. */
+/** Chứng từ còn phải cấn: gợi ý sẵn, hoặc tìm theo từ khóa. */
 export const NetoffCandidateList: React.FC<NetoffCandidateListProps> = ({
   candidates,
   loading,
@@ -21,14 +22,17 @@ export const NetoffCandidateList: React.FC<NetoffCandidateListProps> = ({
 
   return (
     <div className="flex flex-col gap-2">
-      <V2Input
-        type="search"
-        className="text-base sm:text-sm"
+      <V2SearchInput
+        className="sm:w-full sm:focus-within:w-full lg:w-full"
+        inputClassName="h-11 text-[16px] sm:h-9 sm:text-sm"
         value={search}
         placeholder={k("search")}
-        aria-label={k("search")}
-        onChange={(e) => onSearchChange(e.target.value)}
+        debounceMs={0}
+        onChange={onSearchChange}
       />
+      <V2Text as="p" color="muted" className="text-xs sm:hidden">
+        {k("searchFields", { fields: k("search") })}
+      </V2Text>
       {loading || !open.length ? (
         <V2Text as="p" color="muted">
           {k(loading ? "loading" : "candidatesEmpty")}

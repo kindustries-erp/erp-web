@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -30,9 +30,16 @@ describe("NetoffCandidateList", () => {
       screen.getByRole("button", { name: /(Chọn|Select) HD-1/ }),
     );
     expect(onAdd).toHaveBeenCalledWith(candidate);
-    await userEvent.type(screen.getByRole("searchbox"), "1");
-    expect(onSearchChange).toHaveBeenCalledWith("1");
+    const search = screen.getByRole("textbox");
+    expect(search).toHaveAttribute(
+      "placeholder",
+      expect.stringMatching(/MST|tax code/),
+    );
+    await userEvent.type(search, "1");
+    await waitFor(() => expect(onSearchChange).toHaveBeenCalledWith("1"));
     rerender(<NetoffCandidateList {...props} selectedIds={["i1"]} />);
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /HD-1/ }),
+    ).not.toBeInTheDocument();
   });
 });

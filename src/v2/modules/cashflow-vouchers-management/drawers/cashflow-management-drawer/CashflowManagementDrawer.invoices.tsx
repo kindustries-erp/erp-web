@@ -3,8 +3,7 @@ import {
   CashflowInvoiceLinks,
   CashflowInvoiceSuggestions,
 } from "@/v2/core/cashflow-vouchers";
-import { V2InvoiceSelectionModal } from "@/v2/core/invoices";
-import { V2Button, V2Text } from "@/v2/shared/components";
+import { V2Text } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { CashflowManagementDetail } from "../../api/dtos/cashflowManagement.dto";
 import { useCashflowInvoiceSuggestionsQuery } from "../../api/queries/useCashflowManagementQueries";
@@ -13,55 +12,58 @@ import { useCashflowInvoiceActions } from "./useCashflowInvoiceActions";
 export interface CashflowDrawerInvoicesProps {
   record: CashflowManagementDetail;
   canUpdate: boolean;
+  canReadInvoices: boolean;
 }
 
-/** Hóa đơn của một dòng tiền: đã gắn, gợi ý và chọn tay. Chỉ để tra cứu, không cấn trừ công nợ. */
+/**
+ * Liên kết tra cứu của một dòng tiền: đã gắn, tìm và gợi ý. Không trừ công nợ.
+ * Có quyền xem hóa đơn thì dòng cấn trừ nằm ở mục Cấn trừ, không lặp lại ở đây.
+ */
 export const CashflowDrawerInvoices: React.FC<CashflowDrawerInvoicesProps> = ({
   record,
   canUpdate,
+  canReadInvoices,
 }) => {
   const { t } = useV2Translation();
-  const [picking, setPicking] = React.useState(false);
-  const suggestions = useCashflowInvoiceSuggestionsQuery(record.id, canUpdate);
+  const [search, setSearch] = React.useState("");
+  const term = search.trim();
+  const canEdit = canUpdate && canReadInvoices;
+  const suggestions = useCashflowInvoiceSuggestionsQuery(
+    record.id,
+    canEdit,
+    term,
+  );
   const actions = useCashflowInvoiceActions(record.id);
-  const k = (key: string) => t(`v2.cashflowVouchers.invoiceLinks.${key}`);
+  const links = canReadInvoices
+    ? record.linkedInvoices.filter((i) => i.kind === "LINK")
+    : record.linkedInvoices;
+  const netted = record.linkedInvoices.length - links.length;
 
   return (
     <div className="flex flex-col gap-3">
       <CashflowInvoiceLinks
-        invoices={record.linkedInvoices}
-        canUpdate={canUpdate}
+        invoices={links}
+        canUpdate={canEdit}
+        showKind={!canReadInvoices}
         unlinking={actions.unlinking}
         onUnlink={(invoiceId) => void actions.unlink(invoiceId)}
       />
-      {canUpdate && (
-        <>
-          <V2Text as="p" weight="medium">
-            {k("suggestions")}
-          </V2Text>
-          <CashflowInvoiceSuggestions
-            suggestions={suggestions.data ?? []}
-            loading={suggestions.isLoading}
-            linking={actions.linking}
-            onLink={(invoiceId) => void actions.link(invoiceId, "SUGGESTION")}
-          />
-          <V2Button
-            variant="outline"
-            className="self-start"
-            disabled={actions.linking}
-            onClick={() => setPicking(true)}
-          >
-            {k("pick")}
-          </V2Button>
-          {picking && (
-            <V2InvoiceSelectionModal
-              open
-              onClose={() => setPicking(false)}
-              existingInvoiceIds={record.linkedInvoices.map((i) => i.invoiceId)}
-              onSelect={(invoice) => void actions.link(invoice.id, "MANUAL")}
-            />
-          )}
-        </>
+      {netted > 0 && (
+        <V2Text as="p" color="muted">
+          {t("v2.cashflowManagement.links.netted", { count: netted })}
+        </V2Text>
+      )}
+      {canEdit && (
+        <CashflowInvoiceSuggestions
+          search={search}
+          onSearchChange={setSearch}
+          suggestions={suggestions.data ?? []}
+          loading={suggestions.isLoading}
+          linking={actions.linking}
+          onLink={(invoiceId) =>
+            void actions.link(invoiceId, term ? "MANUAL" : "SUGGESTION")
+          }
+        />
       )}
     </div>
   );

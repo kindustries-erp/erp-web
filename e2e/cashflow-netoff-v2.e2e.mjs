@@ -2,6 +2,7 @@
 // A. Drawer: cấn 2 hóa đơn vào 1 dòng thu, công nợ V1 thấy đúng. B. Gỡ cả hai, số về 0.
 // C. Đối chiếu: tải file, kiểm dropdown, sửa, upload, xác nhận, áp. D. Lịch sử: hoàn tác.
 // E. Mobile 390x844: drawer cấn trừ và đối chiếu không tràn ngang.
+// F. Mục liên kết tra cứu: tìm theo số tiền và số HĐ, gắn, gỡ; icon giải thích.
 // CÓ GHI DB và R2: chỉ chạy trên DB dev/demo. Cấn thử được gỡ/hoàn tác; `finally` dọn phần sót.
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin).
 // Chạy: bun run e2e:cashflow-netoff-v2
@@ -30,6 +31,7 @@ mkdirSync(SHOTS, { recursive: true });
 const VOUCHERS = "/api/v2/cashflow-vouchers-management";
 const NETOFF = "/api/v2/netoff-flow-finance";
 const PAGE_URL = `${WEB}/cashflow-management-v2`;
+const SEARCH = "Số HĐ, ký hiệu, đối tác, MST, diễn giải, số tiền";
 const results = [];
 const check = (step, pass, detail = "") => {
   results.push({ step, pass: !!pass });
@@ -122,6 +124,15 @@ const overflowX = (page) =>
   page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth + 1,
   );
+/** Ô tìm của mục cấn trừ; mục này tải sau nên phải chờ rồi mới lấy ô đầu tiên. */
+const netoffSearch = async (page) => {
+  await page.getByText("Hóa đơn còn phải cấn").waitFor();
+  return page.getByLabel(SEARCH).first();
+};
+const items = async (response) => {
+  const body = await response.json();
+  return (body.data ?? body).items ?? [];
+};
 const posted = (page, suffix) => {
   const wait = page.waitForResponse(
     (r) =>
@@ -146,7 +157,7 @@ try {
   await step("A1 cấn 2 hóa đơn trong drawer", page, async () => {
     await page.goto(drawerUrl, { waitUntil: "domcontentloaded" });
     for (const [index, invoice] of invoices.entries()) {
-      await page.getByLabel("Tìm số hóa đơn hoặc đối tác").fill(invoice.code);
+      await (await netoffSearch(page)).fill(invoice.code);
       await page
         .getByRole("button", { name: `Chọn ${invoice.code}`, exact: true })
         .click();
@@ -170,6 +181,7 @@ try {
       res.ok() && after.source.used === 3000 && after.items.length === 2,
       `${res.status()} used=${after.source.used}`,
     );
+    await page.getByText("2 hóa đơn đã cấn trừ, xem ở mục Cấn trừ.").waitFor();
     await page.getByText("Đã cấn trừ").first().scrollIntoViewIfNeeded();
     await shot(page, "drawer");
   });
@@ -301,6 +313,86 @@ try {
     );
   });
 
+  await step(
+    "F1 liên kết: tìm theo số tiền rồi số HĐ, gắn và gỡ",
+    page,
+    async () => {
+      await page.goto(drawerUrl, { waitUntil: "domcontentloaded" });
+      const [invoice] = invoices;
+      await netoffSearch(page);
+      const box = page.getByLabel(SEARCH).last();
+      await box.scrollIntoViewIfNeeded();
+      const searched = (term) =>
+        page.waitForResponse((r) => {
+          const url = new URL(r.url());
+          return (
+            url.pathname.endsWith("/invoice-suggestions") &&
+            url.searchParams.get("search") === term
+          );
+        });
+      const amount = Math.trunc(invoice.totalAmount).toLocaleString("vi-VN");
+      let wait = searched(amount);
+      await box.fill(amount);
+      const byAmount = await items(await wait);
+      const digits = amount.replace(/\D/g, "");
+      check(
+        "F1 tìm theo số tiền có dấu chấm",
+        byAmount.length > 0 &&
+          byAmount.some((i) => String(Math.trunc(i.amount)).includes(digits)),
+        `${amount} → ${byAmount.length} kết quả`,
+      );
+      wait = searched(invoice.code);
+      await box.fill(invoice.code);
+      const found = (await items(await wait)).find(
+        (i) => i.invoiceId === invoice.invoiceId,
+      );
+      check("F1 tìm theo số HĐ ra đúng hóa đơn", found, invoice.code);
+      await shot(page, "link-search");
+      const name = found.invoiceNo || found.code;
+      const linking = posted(page, "/invoice-links");
+      await page
+        .getByRole("button", { name: `Gắn ${name}`, exact: true })
+        .first()
+        .click();
+      await linking;
+      const links = async () =>
+        (
+          await api("GET", `${VOUCHERS}/${target.id}`)
+        ).data.linkedInvoices.filter(
+          (i) => i.kind === "LINK" && i.invoiceId === invoice.invoiceId,
+        );
+      const after = await links();
+      const used = (await netoff(target.id)).source.used;
+      check(
+        "F1 gắn liên kết, không trừ công nợ",
+        after.length === 1 && used === 0,
+        `links=${after.length} used=${used}`,
+      );
+      await page
+        .getByRole("button", { name: /^Gỡ liên kết/ })
+        .first()
+        .click();
+      const removed = page.waitForResponse(
+        (r) => r.request().method() === "DELETE",
+      );
+      await page.getByRole("button", { name: "Gỡ", exact: true }).click();
+      await removed;
+      check("F1 gỡ liên kết", (await links()).length === 0);
+    },
+  );
+
+  await step("F2 icon giải thích trên desktop", page, async () => {
+    const hint = page.getByTestId("cashflow-hint-links");
+    await hint.scrollIntoViewIfNeeded();
+    await hint.hover();
+    await page
+      .getByText(/Chỉ ghi nhận hóa đơn liên quan/)
+      .first()
+      .waitFor();
+    await shot(page, "hint");
+    check("F2 icon giải thích trên desktop", true);
+  });
+
   const mobile = await browser.newContext({
     viewport: { width: 390, height: 844 },
     isMobile: true,
@@ -309,7 +401,7 @@ try {
   const small = await uiLogin(mobile);
   await step("E1 drawer cấn trừ ở 390px", small, async () => {
     await small.goto(drawerUrl, { waitUntil: "domcontentloaded" });
-    const search = small.getByLabel("Tìm số hóa đơn hoặc đối tác");
+    const search = await netoffSearch(small);
     await search.scrollIntoViewIfNeeded();
     await search.fill(invoices[0].code);
     const pick = small.getByRole("button", {
@@ -336,6 +428,30 @@ try {
     await shot(small, "mobile-preview");
     check("E2 đối chiếu ở 390px", !(await overflowX(small)));
   });
+  await step("E3 mục liên kết và icon giải thích ở 390px", small, async () => {
+    await small.goto(drawerUrl, { waitUntil: "domcontentloaded" });
+    await netoffSearch(small);
+    const box = small.getByLabel(SEARCH).last();
+    await box.scrollIntoViewIfNeeded();
+    await box.fill(invoices[0].code);
+    await small.getByRole("button", { name: /^Gắn / }).first().waitFor();
+    const height = (await box.boundingBox()).height;
+    const fontSize = await box.evaluate((el) => getComputedStyle(el).fontSize);
+    await shot(small, "mobile-link-search");
+    const hint = small.getByTestId("cashflow-hint-netoff");
+    await hint.scrollIntoViewIfNeeded();
+    await hint.tap();
+    await small
+      .getByText(/công nợ giảm thật/)
+      .first()
+      .waitFor();
+    await shot(small, "mobile-hint");
+    check(
+      "E3 mục liên kết và icon giải thích ở 390px",
+      height >= 44 && parseFloat(fontSize) >= 16 && !(await overflowX(small)),
+      `height=${height} font=${fontSize}`,
+    );
+  });
 } finally {
   // Dọn phần sót: đảo mọi phân bổ còn lại trên dòng thử, trả ghi chú.
   const left = await netoff(target.id);
@@ -348,6 +464,12 @@ try {
     );
   }
   await api("PATCH", `${VOUCHERS}/${target.id}`, { note: originalNote });
+  for (const invoice of invoices) {
+    await api(
+      "DELETE",
+      `/api/v2/cashflow-links-flow-finance/vouchers/${target.id}/invoice-links/${invoice.invoiceId}`,
+    );
+  }
   const end = await netoff(target.id);
   check("Z dọn dữ liệu thử", end.source.used === 0, end.source.used);
   console.log(`SOURCE=${target.id} BATCH=${batchId}`);

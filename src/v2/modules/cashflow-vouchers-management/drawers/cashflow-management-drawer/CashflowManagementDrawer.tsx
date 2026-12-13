@@ -11,6 +11,7 @@ import {
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { V2InfoHint } from "@/v2/shared/components/molecules/v2-info-hint";
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
 import "../../cashflowManagement.locale";
 import { useCashflowBranchOptionsQuery } from "../../api/queries/useCashflowBranchOptionsQuery";
@@ -54,6 +55,14 @@ export const CashflowManagementDrawer: React.FC<
   };
   const k = (key: string, v?: Record<string, unknown>) =>
     t(`v2.cashflowManagement.drawer.${key}`, v);
+  const hint = (key: string, section: string) => (
+    <V2InfoHint
+      content={t(`v2.cashflowManagement.${key}`)}
+      ariaLabel={t("v2.cashflowManagement.drawer.hintLabel", { section })}
+      title={section}
+      data-testid={`cashflow-hint-${key.split(".")[0]}`}
+    />
+  );
   const branchNames = (record?.branchIds ?? [])
     .map((id) => branches?.find((b) => b.value === id)?.label)
     .filter(Boolean)
@@ -87,7 +96,10 @@ export const CashflowManagementDrawer: React.FC<
           <DrawerSection title={k("info")}>
             <V2DrawerRowList rows={buildCashflowInfoRows(t, record)} />
           </DrawerSection>
-          <DrawerSection title={k("labels")}>
+          <DrawerSection
+            title={k("labels")}
+            titleExtra={hint("drawer.labelsHint", k("labels"))}
+          >
             {editing ? (
               <CashflowLabelEditor
                 key={record.id}
@@ -103,7 +115,13 @@ export const CashflowManagementDrawer: React.FC<
             )}
           </DrawerSection>
           {canReadInvoices && (
-            <DrawerSection title={t("v2.cashflowManagement.netoff.title")}>
+            <DrawerSection
+              title={t("v2.cashflowManagement.netoff.title")}
+              titleExtra={hint(
+                "netoff.hint",
+                t("v2.cashflowManagement.netoff.title"),
+              )}
+            >
               <CashflowDrawerNetoff
                 key={record.id}
                 recordId={record.id}
@@ -113,12 +131,21 @@ export const CashflowManagementDrawer: React.FC<
           )}
           <DrawerSection
             title={t("v2.cashflowManagement.links.title")}
-            count={record.linkedInvoices.length}
+            count={
+              record.linkedInvoices.filter(
+                (i) => !canReadInvoices || i.kind === "LINK",
+              ).length
+            }
+            titleExtra={hint(
+              "links.hint",
+              t("v2.cashflowManagement.links.title"),
+            )}
           >
             <CashflowDrawerInvoices
               key={record.id}
               record={record}
               canUpdate={canUpdate}
+              canReadInvoices={canReadInvoices}
             />
           </DrawerSection>
           {record.linkedGarageVouchers.length > 0 && (

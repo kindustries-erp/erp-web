@@ -15,6 +15,9 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     all: "All",
   },
   drawer: {
+    labelsHint:
+      "Classification and purpose are used for cash flow reports. They do not change debts or journal entries.",
+    hintLabel: "About {{section}}",
     title: "Transaction {{code}}",
     loadError: "Could not load the transaction",
     info: "Transaction",
@@ -37,7 +40,9 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     keep: "Keep editing",
   },
   links: {
-    title: "Linked invoices",
+    title: "Reference links (no debt change)",
+    hint: "Only records which invoices are related, for lookup. Debts and journal entries do not change, and a link can be removed at any time.",
+    netted: "{{count}} netted invoice(s), see the net-off section.",
     linked: "Invoice linked",
     unlinked: "Invoice unlinked",
     error: "Could not update the link",
@@ -50,7 +55,8 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     },
   },
   netoff: {
-    title: "Invoice net-off",
+    title: "Invoice debt net-off",
+    hint: "Pays invoices with the money of this line: the debt goes down and journal entries are refreshed. To cancel, reverse the net-off; the history is kept.",
     allocated: "Netted off",
     reversed: "Net-off removed",
     error: "Net-off failed",

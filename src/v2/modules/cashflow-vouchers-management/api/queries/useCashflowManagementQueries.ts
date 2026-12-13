@@ -49,10 +49,11 @@ export const useCashflowManagementDetailQuery = (id: string | null) =>
 export const useCashflowInvoiceSuggestionsQuery = (
   id: string | null,
   enabled = true,
+  search = "",
 ) =>
   useQuery({
-    queryKey: keys.suggestions(id ?? ""),
-    queryFn: () => cashflowInvoiceLinksApi.suggestions(id as string),
+    queryKey: keys.suggestions(id ?? "", search),
+    queryFn: () => cashflowInvoiceLinksApi.suggestions(id as string, search),
     enabled: !!id && enabled,
   });
 

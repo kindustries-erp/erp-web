@@ -122,6 +122,8 @@ export interface CashflowInvoiceSuggestion {
   issueDate: string | null;
   amount: number;
   partnerId: string | null;
+  partnerName: string | null;
+  invoiceDirection: "IN" | "OUT";
   score: number;
   grade: string;
   reasons: string[];
