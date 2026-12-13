@@ -43,6 +43,7 @@ export const debtsEn: typeof debtsVi = {
   fields: {
     groupLabel: "Group",
     licensePlates: "Plates",
+    vehicleInfo: "Brand / Model",
     customerNames: "Customers",
     partyNames: "Parties",
     accountKey: "Account",
@@ -97,5 +98,11 @@ export const debtsEn: typeof debtsVi = {
     collectionRate: "Collected",
     paymentRate: "Paid out",
     totalOf: "Billed {{amount}}",
+  },
+  cells: {
+    account: "KGara account",
+    copyCustomerName: "Copy customer name",
+    copyCustomerCode: "Copy customer code",
+    copyChassis: "Copy chassis no.",
   },
 };

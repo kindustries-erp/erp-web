@@ -37,6 +37,7 @@ export const V2FilterOptionsList: React.FC<OptionsProps> = ({
   className,
 }) => {
   const { t } = useV2Translation();
+  const baseId = React.useId();
   const { options, status } = state;
   const allMatching = isAllMatching(selected);
   const hasSearch = search.trim() !== "";
@@ -97,42 +98,64 @@ export const V2FilterOptionsList: React.FC<OptionsProps> = ({
     );
   }
 
+  const selectAllId = `${baseId}-select-all`;
+  const toggleSelectAll = () =>
+    onChange(
+      hasSearch
+        ? toggleAllMatching(selected, search)
+        : toggleAllVisible(selected, options),
+    );
+
   return (
     <div
       data-testid="v2-options-scroll"
       onScroll={handleScroll}
       className={cn("flex max-h-48 flex-col overflow-y-auto", className)}
     >
-      <label className={ROW}>
+      <label
+        htmlFor={selectAllId}
+        className={ROW}
+        onClick={(event) => {
+          event.preventDefault();
+          toggleSelectAll();
+        }}
+      >
         <Checkbox
+          id={selectAllId}
           checked={
             hasSearch ? allMatching : areAllVisibleSelected(selected, options)
           }
-          onCheckedChange={() =>
-            onChange(
-              hasSearch
-                ? toggleAllMatching(selected, search)
-                : toggleAllVisible(selected, options),
-            )
-          }
+          onClick={(event) => event.stopPropagation()}
+          onCheckedChange={toggleSelectAll}
         />
-        <V2Text variant="body-sm" weight="medium">
+        <V2Text as="span" variant="body-sm" weight="medium">
           {hasSearch
             ? t("v2.table.selectAllMatching", "(Chọn tất cả kết quả tìm kiếm)")
             : t("v2.table.selectAllVisible", "(Chọn tất cả đang hiển thị)")}
         </V2Text>
       </label>
-      {options.map((option) => {
+      {options.map((option, index) => {
         const label = resolveOptionLabel(option, blankLabel, formatOptionLabel);
+        const optionId = `${baseId}-opt-${index}`;
+        const toggleOption = () =>
+          onChange(toggleValue(selected, option.value));
         return (
-          <label key={option.value} className={ROW}>
+          <label
+            key={option.value}
+            htmlFor={optionId}
+            className={ROW}
+            onClick={(event) => {
+              event.preventDefault();
+              toggleOption();
+            }}
+          >
             <Checkbox
+              id={optionId}
               checked={!allMatching && selected.includes(option.value)}
-              onCheckedChange={() =>
-                onChange(toggleValue(selected, option.value))
-              }
+              onClick={(event) => event.stopPropagation()}
+              onCheckedChange={toggleOption}
             />
-            <V2Text variant="body-sm" truncate title={label}>
+            <V2Text as="span" variant="body-sm" truncate title={label}>
               {label}
             </V2Text>
           </label>

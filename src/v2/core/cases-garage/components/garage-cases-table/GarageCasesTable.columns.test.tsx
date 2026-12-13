@@ -100,4 +100,16 @@ describe("cột của danh sách phiếu dịch vụ", () => {
       }
     }
   });
+
+  it("cột Xe hiển thị biển số và số khung; cột Hãng / Dòng xe hiển thị hãng và dòng xe", () => {
+    const item = caseItem();
+    const plateView = render(<>{column(Key.LICENSE_PLATE).cell(item, 0)}</>);
+    expect(plateView.container).toHaveTextContent(item.licensePlate!);
+    expect(plateView.container).toHaveTextContent("VIN001");
+    plateView.unmount();
+
+    const infoView = render(<>{column(Key.VEHICLE_INFO).cell(item, 0)}</>);
+    expect(infoView.container).toHaveTextContent("Toyota");
+    expect(infoView.container).toHaveTextContent("VIOS");
+  });
 });

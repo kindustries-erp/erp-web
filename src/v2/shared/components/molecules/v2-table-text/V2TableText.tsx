@@ -3,7 +3,10 @@ import { Eye, PanelRightOpen } from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2CopyButton } from "@/v2/shared/components/atoms/v2-copy-button";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
-import { V2Tooltip } from "@/v2/shared/components/atoms/v2-tooltip";
+import {
+  AppTooltip,
+  useEllipsisTooltip,
+} from "@/v2/shared/components/atoms/v2-tooltip";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
 
@@ -38,6 +41,7 @@ export const V2TableText = React.memo(function V2TableText({
   textClassName,
 }: V2TableTextProps) {
   const { t } = useV2Translation();
+  const ellipsis = useEllipsisTooltip<HTMLElement>();
 
   const iconButton = (
     label: string,
@@ -66,11 +70,18 @@ export const V2TableText = React.memo(function V2TableText({
         className,
       )}
     >
-      <V2Tooltip content={text} side="bottom" disabled={!tooltip}>
+      <AppTooltip
+        content={text}
+        side="bottom"
+        disabled={!tooltip}
+        open={ellipsis.open}
+        onOpenChange={ellipsis.onOpenChange}
+      >
         {onTextClick ? (
           <V2Button
             variant="link"
             size="xs"
+            data-ellipsis-tooltip="true"
             className={cn(
               "h-auto min-w-0 justify-start overflow-hidden px-0 py-0.5 text-left font-medium no-underline hover:no-underline",
               textClassName,
@@ -81,6 +92,7 @@ export const V2TableText = React.memo(function V2TableText({
             }}
           >
             <V2Text
+              ref={ellipsis.targetRef}
               as="span"
               color="inherit"
               truncate
@@ -91,9 +103,11 @@ export const V2TableText = React.memo(function V2TableText({
           </V2Button>
         ) : (
           <V2Text
+            ref={ellipsis.targetRef}
             as="span"
             color="inherit"
             truncate
+            data-ellipsis-tooltip="true"
             className={cn(
               "min-w-0 text-[length:inherit] leading-[inherit]",
               textClassName,
@@ -102,7 +116,7 @@ export const V2TableText = React.memo(function V2TableText({
             {text}
           </V2Text>
         )}
-      </V2Tooltip>
+      </AppTooltip>
       {onDetailClick &&
         iconButton(
           t("v2.table.viewDetail", "Xem chi tiết"),

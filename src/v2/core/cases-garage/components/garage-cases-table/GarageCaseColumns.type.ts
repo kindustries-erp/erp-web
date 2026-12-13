@@ -10,6 +10,7 @@ export enum GarageCaseColumnKey {
   COMPLETED_AT = "completedAt",
   CASE_CODE = "caseCode",
   LICENSE_PLATE = "licensePlate",
+  VEHICLE_INFO = "vehicleInfo",
   CUSTOMER = "customer",
   STATUS_NAME = "statusName",
   CLASSIFICATION = "classification",

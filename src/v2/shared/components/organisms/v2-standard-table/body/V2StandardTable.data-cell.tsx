@@ -1,6 +1,10 @@
 import * as React from "react";
 import { flexRender } from "@tanstack/react-table";
 import type { Cell } from "@tanstack/react-table";
+import {
+  AppTooltip,
+  useEllipsisTooltip,
+} from "@/v2/shared/components/atoms/v2-tooltip";
 import { TableCell } from "@/v2/shared/ui";
 import { TableColumnAlign } from "@/v2/shared/types/v2-table";
 import { cn } from "@/v2/shared/utils/cn";
@@ -29,8 +33,13 @@ function V2TableDataCellInner<T>({
   isUtilityCell,
   size,
 }: V2TableDataCellProps<T>) {
-  return (
+  const ellipsis = useEllipsisTooltip<HTMLTableCellElement>({
+    ignoreNested: true,
+  });
+
+  const cellNode = (
     <TableCell
+      ref={isUtilityCell ? undefined : ellipsis.targetRef}
       style={{ width: size }}
       className={cn(
         "border-r border-border py-1 text-xs",
@@ -41,6 +50,21 @@ function V2TableDataCellInner<T>({
     >
       {flexRender(cell.column.columnDef.cell, cell.getContext())}
     </TableCell>
+  );
+
+  if (isUtilityCell) {
+    return cellNode;
+  }
+
+  return (
+    <AppTooltip
+      content={ellipsis.truncatedText ?? "\u200b"}
+      side="bottom"
+      open={ellipsis.open}
+      onOpenChange={ellipsis.onOpenChange}
+    >
+      {cellNode}
+    </AppTooltip>
   );
 }
 

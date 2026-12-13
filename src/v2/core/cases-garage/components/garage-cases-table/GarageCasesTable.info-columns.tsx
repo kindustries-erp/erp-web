@@ -1,7 +1,13 @@
-import { headerFilter, V2TableDateCell } from "@/v2/shared/components";
+import {
+  headerFilter,
+  V2Stack,
+  V2TableDateCell,
+  V2Text,
+} from "@/v2/shared/components";
 import type { V2Column } from "@/v2/shared/components";
 import { TableColumnAlign } from "@/v2/shared/types/v2-table";
 import type { GarageCaseListItem } from "../../cases";
+import { formatVehicleBrand, formatVehicleModel } from "../../vehicle";
 import { GarageCaseStatusBadge } from "../garage-case-status-badge";
 import {
   GarageCaseColumnKey as Key,
@@ -54,12 +60,49 @@ export function buildGarageCaseInfoColumns(
     },
     {
       key: Key.LICENSE_PLATE,
-      ...headerFilter(label(Key.LICENSE_PLATE, "Biển số xe"), {
+      ...headerFilter(label(Key.LICENSE_PLATE, "Xe"), {
         showBlankOption: true,
       }),
-      size: 135,
+      size: 145,
       mobileSlot: "subtitle",
       cell: (row) => <GarageCaseLicensePlateCell item={row} />,
+    },
+    {
+      key: Key.VEHICLE_INFO,
+      ...headerFilter(label(Key.VEHICLE_INFO, "Hãng / Dòng xe"), {
+        showBlankOption: true,
+      }),
+      size: 150,
+      mobileSlot: "hidden",
+      cell: (row) => {
+        const fields = {
+          hangXeCode: row.vehicleBrandCode,
+          hangXeName: row.vehicleBrandName,
+          dongXeCode: row.vehicleModelCode,
+          dongXeName: row.vehicleModelName,
+        };
+        const brand = formatVehicleBrand(fields) || "";
+        const model = formatVehicleModel(fields) || "";
+        if (!brand && !model) {
+          return (
+            <V2Text as="span" variant="caption" color="muted">
+              —
+            </V2Text>
+          );
+        }
+        return (
+          <V2Stack className="w-full min-w-0">
+            <V2Text as="span" variant="caption" weight="semibold" truncate>
+              {brand || "—"}
+            </V2Text>
+            {model && (
+              <V2Text as="span" variant="caption" color="muted" truncate>
+                {model}
+              </V2Text>
+            )}
+          </V2Stack>
+        );
+      },
     },
     {
       key: Key.CUSTOMER,

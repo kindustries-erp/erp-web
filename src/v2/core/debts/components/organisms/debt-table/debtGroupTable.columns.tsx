@@ -9,6 +9,8 @@ import type {
   DebtGroupBy,
   DebtGroupRow,
 } from "../../../domain/types/debtGroup.types";
+import { DebtCustomerCell } from "./DebtCustomerCell";
+import { DebtVehicleCell, DebtVehicleInfoCell } from "./DebtVehicleCell";
 import {
   debtAmountColumn,
   debtMoneyColumns,
@@ -40,46 +42,98 @@ export function buildDebtGroupColumns(
 ): V2Column<DebtGroupRow>[] {
   const f = (k: string, fb: string) => t(`v2.debts.fields.${k}`, fb);
   const titleLabel = t(`v2.debts.groupBy.${groupBy}`, groupBy);
+  const groupLabelSize = groupBy === "vehicle" ? 150 : 210;
   const columns: V2Column<DebtGroupRow>[] = [
     {
       key: "groupLabel",
       ...headerFilter(titleLabel, { showBlankOption: true }),
-      size: 200,
+      size: groupLabelSize,
       mobileSlot: "title",
-      cell: (row) => (
-        <V2TableText
-          text={debtGroupDisplayLabel(t, row)}
-          enableCopy
-          onDetailClick={() => openGroup(row)}
-        />
-      ),
+      cell: (row) => {
+        if (groupBy === "customer") {
+          return (
+            <DebtCustomerCell
+              t={t}
+              name={debtGroupDisplayLabel(t, row)}
+              code={row.customerCodes}
+              accountKey={row.accountKey}
+              onDetailClick={() => openGroup(row)}
+            />
+          );
+        }
+        if (groupBy === "vehicle") {
+          return (
+            <DebtVehicleCell
+              t={t}
+              plate={debtGroupDisplayLabel(t, row)}
+              chassis={row.chassisNumbers}
+              showIcon={Boolean(row.groupLabel.trim())}
+              onDetailClick={() => openGroup(row)}
+            />
+          );
+        }
+        return (
+          <V2TableText
+            text={debtGroupDisplayLabel(t, row)}
+            enableCopy
+            onDetailClick={() => openGroup(row)}
+          />
+        );
+      },
     },
   ];
   if (groupBy !== "vehicle") {
     columns.push({
       key: "licensePlates",
       ...headerFilter(f("licensePlates", "Biển số"), { showBlankOption: true }),
-      size: 180,
+      size: 130,
       mobileSlot: "subtitle",
-      cell: (row) => text(row.licensePlates.join(", ")),
+      cell: (row) => (
+        <DebtVehicleCell
+          t={t}
+          plate={row.licensePlates.join(", ")}
+          chassis={row.chassisNumbers}
+        />
+      ),
     });
   }
+  columns.push({
+    key: "vehicleInfo",
+    ...headerFilter(f("vehicleInfo", "Hãng / Dòng xe"), {
+      showBlankOption: true,
+    }),
+    size: 150,
+    mobileSlot: "hidden",
+    cell: (row) => (
+      <DebtVehicleInfoCell
+        brand={row.vehicleBrandNames}
+        model={row.vehicleModelNames}
+      />
+    ),
+  });
   if (groupBy !== "customer") {
     columns.push({
       key: "customerNames",
       ...headerFilter(f("customerNames", "Khách hàng"), {
         showBlankOption: true,
       }),
-      size: 200,
+      size: 210,
       mobileSlot: groupBy === "vehicle" ? "subtitle" : "hidden",
-      cell: (row) => text(row.customerNames),
+      cell: (row) => (
+        <DebtCustomerCell
+          t={t}
+          name={row.customerNames}
+          code={row.customerCodes}
+          accountKey={row.accountKey}
+        />
+      ),
     });
   }
   if (groupBy !== "party") {
     columns.push({
       key: "partyNames",
       ...headerFilter(f("partyNames", "Đối tượng"), { showBlankOption: true }),
-      size: 200,
+      size: 210,
       mobileSlot: "hidden",
       cell: (row) => text(row.partyNames),
     });

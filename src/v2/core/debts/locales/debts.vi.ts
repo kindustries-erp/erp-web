@@ -41,6 +41,7 @@ export const debtsVi = {
   fields: {
     groupLabel: "Tên nhóm",
     licensePlates: "Biển số",
+    vehicleInfo: "Hãng / Dòng xe",
     customerNames: "Khách hàng",
     partyNames: "Đối tượng",
     accountKey: "Tài khoản",
@@ -95,5 +96,11 @@ export const debtsVi = {
     collectionRate: "Tỷ lệ đã thu",
     paymentRate: "Tỷ lệ đã trả",
     totalOf: "Phát sinh {{amount}}",
+  },
+  cells: {
+    account: "Tài khoản KGara",
+    copyCustomerName: "Sao chép tên khách",
+    copyCustomerCode: "Sao chép mã khách",
+    copyChassis: "Sao chép số khung",
   },
 };

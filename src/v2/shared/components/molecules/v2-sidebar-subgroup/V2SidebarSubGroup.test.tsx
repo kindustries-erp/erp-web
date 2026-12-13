@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import React from "react";
 import { Shield, Users, FileText } from "lucide-react";
 import { V2SidebarSubGroup } from "./V2SidebarSubGroup";
@@ -69,7 +69,7 @@ describe("V2SidebarSubGroup Molecule (Flyout Popover)", () => {
     );
   });
 
-  it("renders trigger in collapsed sidebar (58px) and opens flyout popover", () => {
+  it("renders trigger in collapsed sidebar (58px) with AppTooltip and opens flyout popover", async () => {
     const handleNavigate = vi.fn();
 
     render(
@@ -84,7 +84,12 @@ describe("V2SidebarSubGroup Molecule (Flyout Popover)", () => {
       "v2-sidebar-subgroup-trigger-sub-access",
     );
     expect(trigger).toBeInTheDocument();
-    expect(trigger).toHaveAttribute("title", "Quản lý truy cập");
+    expect(trigger).not.toHaveAttribute("title");
+
+    fireEvent.focus(trigger);
+    await waitFor(() => {
+      expect(screen.getByRole("tooltip")).toHaveTextContent("Quản lý truy cập");
+    });
 
     fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false });
 

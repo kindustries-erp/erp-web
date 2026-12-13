@@ -21,6 +21,8 @@ export const V2Tooltip: React.FC<V2TooltipProps> = ({
   className,
   asChild = true,
   triggerOnFocus = true,
+  open,
+  onOpenChange,
 }) => {
   const { isMobile } = useViewport();
 
@@ -31,7 +33,7 @@ export const V2Tooltip: React.FC<V2TooltipProps> = ({
 
   return (
     <TooltipProvider delayDuration={delayDuration}>
-      <Tooltip>
+      <Tooltip open={open} onOpenChange={onOpenChange}>
         <TooltipTrigger
           asChild={asChild}
           onFocus={
