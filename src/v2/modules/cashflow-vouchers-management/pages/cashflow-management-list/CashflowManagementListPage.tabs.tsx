@@ -1,5 +1,7 @@
+import * as React from "react";
 import { Landmark, Wallet } from "lucide-react";
 import type { V2Column, V2ModuleTab } from "@/v2/shared/components";
+import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import {
   v2ColumnPreferencesStorage,
   v2ViewPresetStorage,
@@ -20,6 +22,8 @@ export interface CashflowManagementTabsContext {
   selectAccount: (tab: CashflowManagementTab, id: string | null) => void;
   openDetail: (id: string) => void;
   onListError: (error: unknown) => void;
+  /** Báo truy vấn hiện tại của bảng để drawer xuất "Theo filter hiện tại" dùng lại. */
+  onQueryChange?: (tab: CashflowManagementTab, query: V2TableQuery) => void;
 }
 
 /** Một tab bảng cho mỗi nguồn tiền người dùng được xem. */
@@ -32,6 +36,7 @@ export function buildCashflowManagementTabs({
   selectAccount,
   openDetail,
   onListError,
+  onQueryChange,
 }: CashflowManagementTabsContext): V2ModuleTab<CashflowManagementRow>[] {
   return tabs.map((tab) => {
     const accountId = accountOf(tab);
@@ -69,8 +74,14 @@ export function buildCashflowManagementTabs({
           },
         },
       },
-      useData: (query) =>
-        useCashflowManagementListQuery(query, filter, onListError),
+      useData: (query) => {
+        React.useEffect(
+          () => onQueryChange?.(tab, query),
+          // `onQueryChange` ổn định theo trang; chỉ báo lại khi truy vấn đổi.
+          [query],
+        );
+        return useCashflowManagementListQuery(query, filter, onListError);
+      },
     };
   });
 }

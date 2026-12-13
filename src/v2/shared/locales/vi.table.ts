@@ -143,6 +143,8 @@ export const v2ViTable = {
   exitFullscreen: "Thoát toàn màn hình",
   selectionActions: "Thao tác ({{count}})",
   deselectAll: "Bỏ chọn ({{count}})",
+  bulkActionsGroup: "Thao tác hàng loạt",
+  clearBulkSelection: "Bỏ chọn hàng loạt",
   viewMode: "Chế độ xem",
   createView: "Tạo chế độ xem mới",
   editView: "Sửa chế độ xem",

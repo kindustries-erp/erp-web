@@ -26,9 +26,11 @@ export interface V2TableHeaderCellProps<T> {
   filters: V2HeaderFilters;
   enableReordering?: boolean;
   onHideColumn?: () => void;
+  /** Chỉ truyền cho cột `__selection` để header checkbox cập nhật khi chọn dòng mà không re-render các cột khác */
+  selectionCheckState?: boolean | "indeterminate";
 }
 
-export function V2TableHeaderCell<T>({
+function V2TableHeaderCellInner<T>({
   header,
   column,
   state,
@@ -183,3 +185,27 @@ export function V2TableHeaderCell<T>({
     </TableHead>
   );
 }
+
+function areHeaderCellPropsEqual<T>(
+  prev: V2TableHeaderCellProps<T>,
+  next: V2TableHeaderCellProps<T>,
+): boolean {
+  return (
+    prev.header.id === next.header.id &&
+    prev.header.column.id === next.header.column.id &&
+    prev.header.getSize() === next.header.getSize() &&
+    prev.header.column.getIsResizing() === next.header.column.getIsResizing() &&
+    prev.column === next.column &&
+    prev.state.query === next.state.query &&
+    prev.hasOptionsSource === next.hasOptionsSource &&
+    prev.filters === next.filters &&
+    prev.enableReordering === next.enableReordering &&
+    Boolean(prev.onHideColumn) === Boolean(next.onHideColumn) &&
+    prev.selectionCheckState === next.selectionCheckState
+  );
+}
+
+export const V2TableHeaderCell = React.memo(
+  V2TableHeaderCellInner,
+  areHeaderCellPropsEqual,
+) as typeof V2TableHeaderCellInner;

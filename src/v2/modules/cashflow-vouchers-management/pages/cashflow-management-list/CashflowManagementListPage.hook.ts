@@ -1,4 +1,6 @@
 import * as React from "react";
+import type { V2TableQuery } from "@/v2/shared/types/v2-table";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2PermissionChecker } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2SearchParams } from "@/v2/shared/hooks/useV2SearchParams";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -14,6 +16,13 @@ import {
 import { buildCashflowManagementTabs } from "./CashflowManagementListPage.tabs";
 import { useCashflowManagementDrawerState } from "./useCashflowManagementDrawerState";
 
+export type CashflowManagementPanel = "manual" | "import" | "export";
+
+const CREATE_RESOURCE = {
+  BANK: V2ErpResource.BANK_STATEMENTS,
+  CASH: V2ErpResource.CASH_STATEMENTS,
+} as const;
+
 /** Trạng thái trang: tab theo quyền, cột, tài khoản đang lọc (trên URL), dòng đang mở. */
 export function useCashflowManagementListPage() {
   const { t } = useV2Translation();
@@ -22,6 +31,16 @@ export function useCashflowManagementListPage() {
   const search = useV2SearchParams();
   const drawer = useCashflowManagementDrawerState();
   const { openDetail } = drawer;
+  const [panel, setPanel] = React.useState<CashflowManagementPanel | null>(
+    null,
+  );
+  const tableQueries = React.useRef<Record<string, V2TableQuery>>({});
+  const onQueryChange = React.useCallback(
+    (tab: CashflowManagementTab, query: V2TableQuery) => {
+      tableQueries.current[tab.key] = query;
+    },
+    [],
+  );
   const branchOptions = useCashflowBranchOptionsQuery().data;
 
   const columns = React.useMemo(
@@ -66,7 +85,26 @@ export function useCashflowManagementListPage() {
     selectAccount,
     openDetail,
     onListError,
+    onQueryChange,
   });
 
-  return { t, tabs, drawer };
+  const activeTab =
+    tabs.find((tab) => tab.key === search.get("tab")) ?? tabs[0];
+  const activeConfig = CASHFLOW_MANAGEMENT_TABS.find(
+    (tab) => tab.key === activeTab?.key,
+  );
+  const actions = activeConfig && {
+    sourceType: activeConfig.sourceType,
+    accountId: search.get(activeConfig.accountParam),
+    canCreate: can({
+      collection: CREATE_RESOURCE[activeConfig.sourceType],
+      action: V2ErpAction.CREATE,
+    }),
+    panel,
+    open: setPanel,
+    close: () => setPanel(null),
+    getTableQuery: () => tableQueries.current[activeConfig.key] ?? null,
+  };
+
+  return { t, tabs, drawer, actions };
 }

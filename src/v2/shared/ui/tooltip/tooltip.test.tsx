@@ -61,4 +61,29 @@ describe("V2 Tooltip Primitive", () => {
       expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
     });
   });
+
+  it("uses theme-aware CSS token classes instead of hardcoded dark-only colors", async () => {
+    render(<TestTooltipWrapper content="Theme token tooltip" />);
+    fireEvent.focus(screen.getByText("Hover vào tôi"));
+
+    await waitFor(() => {
+      const tooltipEl = screen
+        .getByRole("tooltip")
+        .closest("[data-side]") as HTMLElement | null;
+      expect(tooltipEl).not.toBeNull();
+      expect(tooltipEl?.className).toContain("bg-[var(--tooltip-bg,#ffffff)]");
+      expect(tooltipEl?.className).toContain(
+        "text-[var(--tooltip-fg,#0f172a)]",
+      );
+      expect(tooltipEl?.className).toContain(
+        "border-[color:var(--tooltip-border",
+      );
+      expect(tooltipEl?.className).not.toContain("text-white/95");
+
+      const arrowEl = screen.getByTestId("tooltip-arrow");
+      expect(arrowEl.getAttribute("class")).toContain(
+        "fill-[var(--tooltip-bg,#ffffff)]",
+      );
+    });
+  });
 });

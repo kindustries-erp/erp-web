@@ -7,6 +7,7 @@ import { useV2RowExpansion } from "../hooks/V2StandardTable.expand.hook";
 import { useV2TableController } from "../hooks/V2StandardTable.controller.hook";
 import { useV2FilterPanelToolbar } from "../filterpanel/V2StandardTable.filterpanel.hook";
 import { useV2DesktopDrawerRoutes } from "./V2StandardTable.desktop.drawer.hook";
+import { useV2DesktopRowCallbacks } from "./V2StandardTable.desktop.callbacks.hook";
 import { useV2DesktopToolbar } from "../toolbar/V2StandardTable.toolbar.hook";
 import { useV2TableScroll } from "../hooks/V2StandardTable.scroll.hook";
 import { useV2TableSummary } from "../summary/V2StandardTable.summary.hook";
@@ -29,6 +30,18 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
   const { t } = useV2Translation();
   const { mode, state, columnsByKey, fetchOptionsForKey, view, selection } =
     useV2TableController(props);
+  const {
+    stableGetRowKey,
+    stableOnRowDoubleClick,
+    onToggleRowSelect,
+    clearSelection,
+  } = useV2DesktopRowCallbacks({
+    getRowKey,
+    onRowDoubleClick: props.onRowDoubleClick,
+    rows: view.rows,
+    toggleKey: selection.toggleKey,
+    onRowSelectionChange: selection.onRowSelectionChange,
+  });
   const columnKeys = React.useMemo(() => columns.map((c) => c.key), [columns]);
   const prefs = useV2ColumnPreferences({
     tableId,
@@ -45,6 +58,7 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
     columns,
     prefs,
     enableRowSelection,
+    onToggleRowSelect,
     enableRowExpansion: Boolean(props.renderExpandedRow),
     canExpandRow: props.canExpandRow,
     expansion,
@@ -69,7 +83,7 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
   const selectionSummary = useV2SelectionSummaryModel({
     columns,
     items: view.rows,
-    getRowKey,
+    getRowKey: stableGetRowKey,
     selectedKeys: selection.keys,
     enableRowSelection,
     option: props.selectionSummary,
@@ -79,15 +93,21 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
   const totalPages = Math.max(1, Math.ceil(view.total / state.query.pageSize));
   const { menu, menuRowKey, menuGroups } = useV2RowMenu(
     view.rows,
-    getRowKey,
+    stableGetRowKey,
     rowActions,
+    {
+      enableRowSelection,
+      selectedCount: selection.selectedCount,
+      bulkActions: props.toolbar?.bulkActions,
+      onClearSelection: clearSelection,
+    },
   );
 
   const table = useReactTable({
     data: view.rows,
     columns: columnDefs,
     getCoreRowModel: getCoreRowModel(),
-    getRowId: getRowKey,
+    getRowId: stableGetRowKey,
     enableRowSelection,
     columnResizeMode: "onChange",
     state: {
@@ -158,7 +178,7 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
     prefs,
     columnsByKey,
     toolbarConfig,
-    () => selection.onRowSelectionChange({}),
+    clearSelection,
     viewPresets,
     props.enableColumnVisibility,
   );
@@ -180,8 +200,10 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
   return {
     columns,
     rowActions,
+    onRowDoubleClick: stableOnRowDoubleClick,
     state,
     selection,
+    onToggleRowSelect,
     expansion,
     view,
     scroll,

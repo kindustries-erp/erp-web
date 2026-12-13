@@ -77,4 +77,32 @@ describe("V2Tooltip Atom", () => {
   it("exports AppTooltip as alias of V2Tooltip", () => {
     expect(AppTooltip).toBe(V2Tooltip);
   });
+
+  it("renders AppTooltip with theme-aware tooltip surface tokens", async () => {
+    vi.spyOn(useViewportModule, "useViewport").mockReturnValue({
+      width: 1280,
+      height: 800,
+      isMobile: false,
+      isTablet: false,
+      isDesktop: true,
+    });
+
+    render(
+      <AppTooltip content="Tooltip theo theme" delayDuration={0}>
+        <button type="button">Nút theo theme</button>
+      </AppTooltip>,
+    );
+
+    fireEvent.focus(screen.getByText("Nút theo theme"));
+
+    await waitFor(() => {
+      const contentEl = screen
+        .getByRole("tooltip")
+        .closest("[data-side]") as HTMLElement | null;
+      expect(contentEl?.className).toContain("bg-[var(--tooltip-bg,#ffffff)]");
+      expect(contentEl?.className).toContain(
+        "text-[var(--tooltip-fg,#0f172a)]",
+      );
+    });
+  });
 });

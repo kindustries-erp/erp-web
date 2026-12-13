@@ -2,7 +2,11 @@ import * as React from "react";
 import { Landmark } from "lucide-react";
 import { V2ModulePage, V2PermissionGate } from "@/v2/shared/components";
 import "../../cashflowManagement.locale";
+import { CashflowManagementActions } from "../../components/molecules/cashflow-management-actions";
+import { CashflowExportDrawer } from "../../drawers/cashflow-export-drawer";
+import { CashflowImportDrawer } from "../../drawers/cashflow-import-drawer";
 import { CashflowManagementDrawer } from "../../drawers/cashflow-management-drawer";
+import { CashflowManualDrawer } from "../../drawers/cashflow-manual-drawer";
 import type { CashflowManagementRow } from "../../api/dtos/cashflowManagement.dto";
 import { CASHFLOW_MANAGEMENT_PERMISSIONS } from "./cashflowManagementList.config";
 import { useCashflowManagementListPage } from "./CashflowManagementListPage.hook";
@@ -14,7 +18,7 @@ export interface CashflowManagementListPageProps {
 const CashflowManagementListPageContent: React.FC<
   CashflowManagementListPageProps
 > = ({ className }) => {
-  const { t, tabs, drawer } = useCashflowManagementListPage();
+  const { t, tabs, drawer, actions } = useCashflowManagementListPage();
 
   return (
     <V2ModulePage<CashflowManagementRow>
@@ -25,11 +29,46 @@ const CashflowManagementListPageContent: React.FC<
       icon={<Landmark className="h-4 w-4" />}
       tabs={tabs}
       syncUrl
+      actions={
+        actions && (
+          <CashflowManagementActions
+            canCreate={actions.canCreate}
+            onManual={() => actions.open("manual")}
+            onImport={() => actions.open("import")}
+            onExport={() => actions.open("export")}
+          />
+        )
+      }
       overlays={
-        <CashflowManagementDrawer
-          recordId={drawer.openId}
-          onClose={drawer.closeDetail}
-        />
+        <>
+          <CashflowManagementDrawer
+            recordId={drawer.openId}
+            onClose={drawer.closeDetail}
+          />
+          {actions && (
+            <>
+              <CashflowManualDrawer
+                open={actions.panel === "manual"}
+                sourceType={actions.sourceType}
+                defaultAccountId={actions.accountId}
+                onClose={actions.close}
+              />
+              <CashflowImportDrawer
+                open={actions.panel === "import"}
+                sourceType={actions.sourceType}
+                defaultAccountId={actions.accountId}
+                onClose={actions.close}
+              />
+              <CashflowExportDrawer
+                open={actions.panel === "export"}
+                sourceType={actions.sourceType}
+                accountId={actions.accountId}
+                getTableQuery={actions.getTableQuery}
+                onClose={actions.close}
+              />
+            </>
+          )}
+        </>
       }
     />
   );

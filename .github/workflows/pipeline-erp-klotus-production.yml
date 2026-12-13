@@ -156,14 +156,18 @@ jobs:
           #   server_name: elite
           #   ip: 100.75.67.115
           #   port: 8016
-          - host: dev
-            server_name: dev
-            ip: 100.90.103.19
+          # - host: dev
+          #   server_name: dev
+          #   ip: 100.90.103.19
+          #   port: 8016
+          - host: ops-01
+            server_name: ops-01
+            ip: 100.125.149.46
             port: 8016
     env:
       KOMODO_API_KEY: ${{ secrets.KOMODO_API_KEY }}
       KOMODO_API_SECRET: ${{ secrets.KOMODO_API_SECRET }}
-      KOMODO_URL: ${{ vars.KOMODO_URL || secrets.KOMODO_URL || 'http://100.75.67.115:9120' }}
+      KOMODO_URL: ${{ vars.KOMODO_URL || secrets.KOMODO_URL || 'https://komodo.liouni.com' }}
       BRANCH: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@v4
@@ -222,8 +226,26 @@ jobs:
           fi
 
           echo "Configuring stack $web_stack (ID: $sid_found)..."
-          call /write/UpdateStack "$(jq -nc --arg id "$sid_found" --arg sid "$server_id" --arg run_dir "/opt/stacks/$web_stack" \
-            '{id:$id, config:{server_id:$sid, files_on_host:true, run_directory:$run_dir, file_paths:["compose.yaml"], env_file_path:".env", auto_pull:true}}')" >/dev/null
+          update_payload="$(jq -nc --arg id "$sid_found" --arg sid "$server_id" --arg run_dir "/opt/stacks/$web_stack" \
+            '{id:$id, config:{server_id:$sid, files_on_host:true, run_directory:$run_dir, file_paths:["compose.yaml"], env_file_path:".env", auto_pull:true, registry_provider:"ghcr.io", registry_account:"kindustries2026"}}')"
+          updated=false
+          for attempt in $(seq 1 12); do
+            if resp="$(call /write/UpdateStack "$update_payload" 2>&1)"; then
+              updated=true
+              break
+            fi
+            if [[ "$resp" == *"Stack busy"* ]] || [[ "$resp" == *"Resource is busy"* ]]; then
+              echo "::warning::Stack $web_stack is busy on UpdateStack (attempt $attempt/12). Waiting 10s..."
+              sleep 10
+            else
+              echo "::error::UpdateStack failed for $web_stack: $resp" >&2
+              exit 1
+            fi
+          done
+          if [ "$updated" != "true" ]; then
+            echo "::error::UpdateStack for $web_stack remained busy after 12 attempts." >&2
+            exit 1
+          fi
 
           call /write/WriteStackFileContents "$(jq -nc --arg stack "$web_stack" --arg contents "$web_compose" \
             '{stack:$stack, file_path:"compose.yaml", contents:$contents}')" >/dev/null
@@ -248,18 +270,9 @@ jobs:
 
       - name: Pull and deploy Web through Komodo
         env:
+          IMAGE_SHA: ${{ needs.build-and-push.outputs.sha }}
           WEB_STACK: ${{ steps.provision.outputs.web_stack }}
-        run: |
-          set -euo pipefail
-          for path in PullStack DeployStack; do
-            payload="$(jq -n --arg stack "$WEB_STACK" '{stack: $stack}')"
-            curl --fail-with-body --silent --show-error \
-              -X POST "$KOMODO_URL/execute/$path" \
-              -H "X-Api-Key: $KOMODO_API_KEY" \
-              -H "X-Api-Secret: $KOMODO_API_SECRET" \
-              -H 'Content-Type: application/json' \
-              --data "$payload" >/dev/null
-          done
+        run: bash .github/scripts/komodo-deploy.sh "$WEB_STACK" web "${IMAGE_NAME}:${IMAGE_SHA}"
 
       - name: Verify Web on Tailscale endpoint
         run: |

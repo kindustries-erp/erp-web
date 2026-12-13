@@ -16,8 +16,10 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
   const {
     columns,
     rowActions,
+    onRowDoubleClick,
     state,
     selection,
+    onToggleRowSelect,
     expansion,
     view,
     scroll,
@@ -94,10 +96,11 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
               menuRowKey={menuRowKey}
               rowActions={rowActions}
               getRowClassName={props.getRowClassName}
-              onRowDoubleClick={props.onRowDoubleClick}
+              onRowDoubleClick={onRowDoubleClick}
               selectOnRowClick={Boolean(
                 props.enableRowSelection && props.selectOnRowClick,
               )}
+              onToggleRowSelect={onToggleRowSelect}
               onRowContextMenu={menu.open}
               expandedKeys={expansion.expandedSet}
               renderExpandedRow={props.renderExpandedRow}

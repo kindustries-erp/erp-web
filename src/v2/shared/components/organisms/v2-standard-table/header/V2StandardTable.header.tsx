@@ -75,6 +75,14 @@ export function V2TableHeaderRows<T>({
           >
             {group.headers.map((header) => {
               const column = columnsByKey.get(header.column.id);
+              const selectionCheckState =
+                header.column.id === "__selection"
+                  ? table.getIsAllPageRowsSelected()
+                    ? true
+                    : table.getIsSomePageRowsSelected()
+                      ? "indeterminate"
+                      : false
+                  : undefined;
               return (
                 <V2TableHeaderCell
                   key={header.id}
@@ -86,6 +94,7 @@ export function V2TableHeaderRows<T>({
                   }
                   filters={filters}
                   enableReordering={enableColumnReordering}
+                  selectionCheckState={selectionCheckState}
                   onHideColumn={
                     canHideAnyColumn && column && column.enableHiding !== false
                       ? () => onToggleColumn?.(column.key)

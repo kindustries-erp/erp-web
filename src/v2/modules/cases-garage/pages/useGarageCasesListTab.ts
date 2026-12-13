@@ -33,7 +33,6 @@ import {
   buildGarageCasesBulkActions,
   buildGarageCasesToolbarCreate,
   MAX_COMPARE_CASES,
-  MIN_COMPARE_CASES,
 } from "./garageCasesTab.actions";
 
 export const GARAGE_CASES_TABLE_ID = "v2-garage-cases-table";
@@ -179,23 +178,8 @@ export function useGarageCasesListTab({
         onPrint: (item, kind) => {
           void printRow(item, kind);
         },
-        bulkCompare:
-          selectedKeys.length >= MIN_COMPARE_CASES
-            ? {
-                count: Math.min(selectedKeys.length, MAX_COMPARE_CASES),
-                disabled: selectedKeys.length > MAX_COMPARE_CASES,
-                disabledReason:
-                  selectedKeys.length > MAX_COMPARE_CASES
-                    ? t(
-                        "v2.garageCases.compare.exceedMax",
-                        "Chỉ so sánh được tối đa 3 phiếu cùng lúc",
-                      )
-                    : undefined,
-                onCompare: () => openCompare(selectedKeys),
-              }
-            : undefined,
       }),
-    [t, canUpdate, open, printRow, selectedKeys, openCompare],
+    [t, canUpdate, open, printRow],
   );
 
   const tab: V2ModuleListTab<GarageCaseListItem> = {
