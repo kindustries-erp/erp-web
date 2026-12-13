@@ -35,3 +35,10 @@ description: Module Frontend V2 Phiếu tiếp nhận và bàn giao xe Garage (v
 - Form thông tin dùng `CustomerPhoneField` (skill `garage-customers`); SĐT bắt buộc, chưa đủ số thì không lưu.
 - Menu "Tạo phiếu dịch vụ" mở form tạo phiếu của `cases-garage` (`?open=new&fromReception=<id>`): lấy dữ liệu điền sẵn `GET :id/case-draft` (409 nếu phiếu đã gắn phiếu dịch vụ), lưu bằng `POST :id/create-case` (tạo và gắn trong một transaction).
 - E2E 20/20 ghi nhận theo commit `001a2626`, chưa chạy lại sau thay đổi này.
+
+## 5. Cột bảng Tiếp nhận xe (`ReceptionTable`, cập nhật 2026-12-13)
+
+- `ReceptionTable.columns.tsx` (`receptionNo` 160px, `licensePlate` 130px, `customerName` 210px, `customerPhone` 130px — tăng +10px so với trước):
+  - `receptionNo`: bật `onDetailClick` (icon `Eye` mở drawer chi tiết), `onTextClick` với hover highlight (`group-hover/text:text-success` + gạch chân `group-hover/text:underline` trong `V2TableText`), và `enableCopy`.
+  - `licensePlate`, `customerName`, `customerPhone`: dùng `V2TableText` bật `enableCopy` khi có dữ liệu.
+- Test co-located: `ReceptionTable.columns.test.tsx` (4 tests) và `V2TableText.test.tsx` (7 tests).

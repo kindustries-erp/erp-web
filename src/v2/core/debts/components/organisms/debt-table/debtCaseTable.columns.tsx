@@ -29,14 +29,20 @@ export function buildDebtCaseColumns(
     {
       key: "caseCode",
       ...headerFilter(f("caseCode", "Số phiếu")),
-      size: 140,
+      size: 160,
       mobileSlot: "title",
-      cell: (row) =>
-        openCase && row.caseId ? (
-          <V2TableText text={row.caseCode} onTextClick={() => openCase(row)} />
-        ) : (
-          text(row.caseCode)
-        ),
+      cell: (row) => {
+        const code = row.caseCode?.trim() ?? "";
+        const canOpen = Boolean(openCase && row.caseId);
+        return (
+          <V2TableText
+            text={code || "—"}
+            enableCopy={Boolean(code)}
+            onTextClick={canOpen ? () => openCase?.(row) : undefined}
+            onDetailClick={canOpen ? () => openCase?.(row) : undefined}
+          />
+        );
+      },
     },
     {
       key: "licensePlate",

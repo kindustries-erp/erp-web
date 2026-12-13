@@ -152,7 +152,7 @@ describe("buildDebtCaseColumns", () => {
     expect(keys).not.toContain("supplierBalance");
   });
 
-  it("có openCase thì số phiếu bấm được", () => {
+  it("có openCase thì số phiếu bấm chữ, icon xem chi tiết và sao chép được", () => {
     const openCase = vi.fn();
     const [first] = buildDebtCaseColumns(t, {
       direction: "RECEIVABLE",
@@ -161,5 +161,10 @@ describe("buildDebtCaseColumns", () => {
     render(<>{first.cell(debtCaseRowFixture, 0)}</>);
     fireEvent.click(screen.getByText("PSC-0001"));
     expect(openCase).toHaveBeenCalledWith(debtCaseRowFixture);
+    fireEvent.click(screen.getByRole("button", { name: "Xem chi tiết" }));
+    expect(openCase).toHaveBeenCalledTimes(2);
+    expect(
+      screen.getByRole("button", { name: "Sao chép" }),
+    ).toBeInTheDocument();
   });
 });

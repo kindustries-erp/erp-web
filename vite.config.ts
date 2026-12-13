@@ -10,13 +10,19 @@ const buildVersion =
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
 
+  const apiPort = process.env.VITE_API_PORT || env.VITE_API_PORT;
+  const apiHost = process.env.VITE_HOST || env.VITE_HOST || "127.0.0.1";
   const apiBaseUrl =
-    process.env.VITE_API_BASE_URL || env.VITE_API_BASE_URL || "";
+    process.env.VITE_API_BASE_URL ||
+    env.VITE_API_BASE_URL ||
+    (apiPort ? `http://${apiHost}:${apiPort}` : "");
   const cleanApiUrl = apiBaseUrl.replace(/\/$/, "");
   const escapedApiUrl = cleanApiUrl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const apiUrlPattern = new RegExp(`^${escapedApiUrl}/.*`, "i");
   return {
     server: {
+      host: process.env.VITE_HOST || env.VITE_HOST || "127.0.0.1",
+      port: Number(process.env.PORT || env.PORT || 5173),
       watch: {
         ignored: [
           "**/node_modules/**",
@@ -71,7 +77,9 @@ export default defineConfig(({ mode }) => {
             if (id.includes("lucide-react") || id.includes("motion")) {
               return "vendor-ui";
             }
-            if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) {
+            if (
+              /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)
+            ) {
               return "vendor-react";
             }
           },

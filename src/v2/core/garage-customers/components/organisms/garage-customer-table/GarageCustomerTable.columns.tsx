@@ -24,7 +24,7 @@ export const buildGarageCustomerColumns = (
   {
     key: "code",
     ...headerFilter(label(t, "code", "Mã khách")),
-    size: 140,
+    size: 150,
     enableResizing: true,
     mobileSlot: "subtitle",
     summary: {
@@ -37,6 +37,7 @@ export const buildGarageCustomerColumns = (
         text={row.code}
         enableCopy
         onTextClick={() => openDetail(row.id)}
+        onDetailClick={() => openDetail(row.id)}
       />
     ),
   },

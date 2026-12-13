@@ -51,6 +51,11 @@ describe("buildGarageCustomerColumns", () => {
     cell(columns, "code");
     fireEvent.click(screen.getByText("KHG-0001"));
     expect(openDetail).toHaveBeenCalledWith("g1");
+    fireEvent.click(screen.getByRole("button", { name: "Xem chi tiết" }));
+    expect(openDetail).toHaveBeenCalledTimes(2);
+    expect(
+      screen.getByRole("button", { name: "Sao chép" }),
+    ).toBeInTheDocument();
   });
 
   it("shows the phone as +84 xxx xxx xxx", () => {
