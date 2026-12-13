@@ -4,8 +4,15 @@ import type { GarageCaseListItem } from "../../../cases";
 import { formatDayTime } from "../../../workshop";
 import type { GarageCaseHeaderKey } from "../../garage-case-entry/garageCaseEntryHeader.helper";
 
+type MilestoneDateKey =
+  | "receivedAt"
+  | "startedAt"
+  | "expectedCompletionAt"
+  | "completedAt"
+  | "deliveredAt";
+
 const MILESTONE_DATES: ReadonlyArray<
-  [key: GarageCaseHeaderKey, fallback: string]
+  [key: MilestoneDateKey, fallback: string]
 > = [
   ["receivedAt", "Ngày tiếp nhận"],
   ["startedAt", "Bắt đầu sửa"],
