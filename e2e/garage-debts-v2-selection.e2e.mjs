@@ -1,4 +1,4 @@
-// E2E chọn dòng và tổng dòng đã chọn trên bảng công nợ garage V2 (/garage-cashflow-v2, trước là /garage-debts-v2).
+// E2E chọn dòng và tổng dòng đã chọn trên bảng công nợ garage V2 (/cashflow-garage, trước là /garage-debts-v2).
 // S1. Phải thu chưa chọn dòng: chưa có chip "Đã chọn".
 // S2. Chọn một dòng: chip hiện "Đã chọn 1".
 // S3. Bấm chip: popover có tiêu đề "Tổng 1 dòng đã chọn" và dòng "Còn nợ".
@@ -57,7 +57,7 @@ try {
   page.setDefaultTimeout(25000);
 
   await step("A0 đăng nhập và mở trang công nợ", page, async () => {
-    await page.goto(`${WEB}/garage-cashflow-v2`, {
+    await page.goto(`${WEB}/cashflow-garage`, {
       waitUntil: "domcontentloaded",
     });
     await page.fill("input[type=email]", EMAIL);

@@ -1,4 +1,4 @@
-// E2E ghi của Hoạt động garage V2 (/garage-cases-v2), plan cases-garage-v2-batch-2 mục 4.1.
+// E2E ghi của Hoạt động garage V2 (/cases-garage), plan cases-garage-v2-batch-2 mục 4.1.
 // A. Tab Tài chính: tạo phiếu thu V2 từ phiếu dịch vụ (điền sẵn), kiểm API, hủy phiếu ở `finally`.
 // B. Tab Chứng từ liên kết: gắn một hóa đơn qua hộp chọn, mở chứng từ gốc, gỡ liên kết qua hộp xác nhận.
 // C. Tab Khách hàng: cột Tuổi nợ có bộ lọc. D. Tab Tổng quan: xuất Excel báo cáo kỳ, tải file.
@@ -151,7 +151,7 @@ const createdVoucherIds = [];
 const createdLinkIds = [];
 const openCase = (p, tab) =>
   p.goto(
-    `${WEB}/garage-cases-v2?tab=cases&open=${caseId}${tab ? `&openTab=${tab}` : ""}`,
+    `${WEB}/cases-garage?tab=cases&open=${caseId}${tab ? `&openTab=${tab}` : ""}`,
     {
       waitUntil: "domcontentloaded",
     },
@@ -394,7 +394,7 @@ try {
 
   // ---------- D. Báo cáo kỳ ----------
   await step("D tab Tổng quan: xuất báo cáo kỳ", page, async () => {
-    await page.goto(`${WEB}/garage-cases-v2?tab=overview`, {
+    await page.goto(`${WEB}/cases-garage?tab=overview`, {
       waitUntil: "domcontentloaded",
     });
     await page.getByRole("button", { name: "Xuất báo cáo kỳ" }).click();

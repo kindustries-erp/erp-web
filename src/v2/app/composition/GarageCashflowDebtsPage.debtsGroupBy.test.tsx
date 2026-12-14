@@ -71,7 +71,7 @@ const metric = (v: number) => ({ total: v, pageSubtotal: v, cumulative: v });
 describe("Công nợ trong Tài chính Garage — Xem theo", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    window.history.replaceState(null, "", "/garage-cashflow-v2?tab=overview");
+    window.history.replaceState(null, "", "/cashflow-garage?tab=overview");
     api.analytics.mockResolvedValue(debtsAnalyticsFixture);
     api.options.mockResolvedValue({ items: [], total: 0, next: null });
     api.cases.mockResolvedValue({ items: [], total: 0, extra: null });
@@ -86,7 +86,7 @@ describe("Công nợ trong Tài chính Garage — Xem theo", () => {
     window.history.replaceState(
       null,
       "",
-      "/garage-cashflow-v2?tab=overview&groupBy=customer",
+      "/cashflow-garage?tab=overview&groupBy=customer",
     );
     renderPage();
     expect(await screen.findByTestId("debts-overview-tab")).toBeInTheDocument();

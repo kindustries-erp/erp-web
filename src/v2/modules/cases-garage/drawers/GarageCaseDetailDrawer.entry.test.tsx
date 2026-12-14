@@ -92,7 +92,7 @@ const startEdit = async () => {
 describe("GarageCaseDetailDrawer: nhập liệu", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    window.history.replaceState(null, "", "/garage-cases-v2?open=case-1");
+    window.history.replaceState(null, "", "/cases-garage?open=case-1");
     vi.mocked(useV2HasPermission).mockReturnValue(true);
     vi.mocked(casesApi.detail).mockResolvedValue(record);
     vi.mocked(casesApi.configOptions).mockResolvedValue({

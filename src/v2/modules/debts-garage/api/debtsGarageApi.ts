@@ -134,13 +134,13 @@ export const debtsGarageApi: DebtGroupApi = {
   },
   analytics: async (groupBy) =>
     (
-      await v2HttpClient.get<DebtAnalytics>(`${DEBTS_GARAGE_BASE}/analytics`, {
+      await v2HttpClient.get<DebtAnalytics>(`${DEBTS_GARAGE_BASE}/overview`, {
         params: { groupBy },
       })
     ).data,
   horizonCases: async (horizon, query, groupBy) => {
     const { data } = await v2HttpClient.get<DebtHorizonCasesDto>(
-      `${DEBTS_GARAGE_BASE}/analytics/time-horizons/${horizon}/cases`,
+      `${DEBTS_GARAGE_BASE}/overview/time-horizons/${horizon}/cases`,
       { params: toDebtHorizonParams(query, groupBy) },
     );
     return {

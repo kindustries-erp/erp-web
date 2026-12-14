@@ -95,7 +95,7 @@ describe("V2BreadcrumbCascade", () => {
             icon: Wrench,
             children: [
               leaf("garage-cases"),
-              { ...leaf("garage-cases-v2"), isV2: true },
+              { ...leaf("cases-garage"), isV2: true },
             ],
           },
         ],

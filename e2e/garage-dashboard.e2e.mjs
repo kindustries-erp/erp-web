@@ -1,5 +1,5 @@
 // E2E dashboard garage: đối chiếu số trên màn hình V1 (`/garage-cases?tab=dashboard`) với API,
-// kiểm guard V2 (`/garage-cases-v2`, chỉ admin). Không ghi dữ liệu.
+// kiểm guard V2 (`/cases-garage`, chỉ admin). Không ghi dữ liệu.
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin).
 // Chạy: bun run e2e:garage-dashboard
 import { chromium } from "playwright-core";
@@ -152,14 +152,14 @@ check(
 );
 
 // C. Guard V2: người không phải admin không thấy trang V2 và không có mục menu "(v2)".
-await page.goto(`${WEB}/garage-cases-v2?tab=dashboard`, {
+await page.goto(`${WEB}/cases-garage?tab=dashboard`, {
   waitUntil: "domcontentloaded",
 });
 await page.waitForTimeout(5000);
 const v2Body = await page.innerText("body");
 await page.screenshot({ path: SHOTS + "garage-dashboard-v2-guard.png" });
 check(
-  "C1 non-admin: /garage-cases-v2 hiện 404",
+  "C1 non-admin: /cases-garage hiện 404",
   /404/.test(v2Body) && !/XE THÁNG NÀY/.test(v2Body),
 );
 const menuV2 = await page

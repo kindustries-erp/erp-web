@@ -7,11 +7,11 @@ import {
 
 describe("useGarageCaseOpenParam", () => {
   beforeEach(() =>
-    window.history.replaceState(null, "", "/garage-cases-v2?tab=cases"),
+    window.history.replaceState(null, "", "/cases-garage?tab=cases"),
   );
 
   it("đọc phiếu đang mở từ URL; openTab lạ thì về chi tiết", () => {
-    window.history.replaceState(null, "", "/garage-cases-v2?open=c1&openTab=x");
+    window.history.replaceState(null, "", "/cases-garage?open=c1&openTab=x");
     const { result } = renderHook(() => useGarageCaseOpenParam());
     expect(result.current.openId).toBe("c1");
     expect(result.current.openTab).toBe(GarageCaseDrawerTab.DETAIL);

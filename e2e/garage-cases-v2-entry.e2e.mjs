@@ -1,4 +1,4 @@
-// E2E nhập liệu phiếu dịch vụ trong drawer Garage V2 (/garage-cases-v2), plan garage-case-drawer-entry (KINDU-2763).
+// E2E nhập liệu phiếu dịch vụ trong drawer Garage V2 (/cases-garage), plan garage-case-drawer-entry (KINDU-2763).
 // A. Chi tiết báo giá mở thẳng phần nhập liệu.
 // B. Chỉnh sửa: đổi Chẩn đoán (trong "Thông tin khác"), số lượng dòng 1, "Thêm dòng" rồi đổi Loại sang DV;
 //    gõ tên hàng thì khung gợi ý phủ trên bảng (B0); Lưu gửi PATCH + PUT + POST, API khớp.
@@ -169,7 +169,7 @@ const openMoreInfo = async () => {
 try {
   // ---------- A. Mở drawer ----------
   await step("A mở phần nhập liệu", page, async () => {
-    await page.goto(`${WEB}/garage-cases-v2?tab=cases&open=${caseId}`, {
+    await page.goto(`${WEB}/cases-garage?tab=cases&open=${caseId}`, {
       waitUntil: "domcontentloaded",
     });
     await page
@@ -330,7 +330,7 @@ try {
     check("D1 tạo phiếu NATIVE qua API", Boolean(nativeId), created.status);
     if (!nativeId) return;
 
-    await page.goto(`${WEB}/garage-cases-v2?tab=cases&open=${nativeId}`, {
+    await page.goto(`${WEB}/cases-garage?tab=cases&open=${nativeId}`, {
       waitUntil: "domcontentloaded",
     });
     await page

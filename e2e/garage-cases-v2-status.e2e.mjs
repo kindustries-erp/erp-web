@@ -1,4 +1,4 @@
-// E2E chỉ đọc (KINDU-3991), không ghi DB, trên /garage-cases-v2:
+// E2E chỉ đọc (KINDU-3991), không ghi DB, trên /cases-garage:
 // A. Drawer tạo phiếu (?open=new) có ô "Phân loại phiếu (ERP)" ở cột Thông tin báo giá, mở được danh sách phân loại.
 // B. Drawer chi tiết phiếu ERP (NATIVE) có ô "Trạng thái phiếu" cạnh mã phiếu; danh sách chỉ gồm trạng thái
 //    chuyển được theo luật API; chọn Hủy thì hiện hộp xác nhận, bấm "Giữ nguyên" thì không gửi PATCH status.
@@ -37,7 +37,7 @@ page.on("request", (r) => {
 });
 try {
   // ---------- A. Phân loại trong drawer tạo ----------
-  await page.goto(`${WEB}/garage-cases-v2?tab=cases&open=new`, {
+  await page.goto(`${WEB}/cases-garage?tab=cases&open=new`, {
     waitUntil: "domcontentloaded",
   });
   await page
@@ -57,7 +57,7 @@ try {
 
   // ---------- B. Trạng thái cạnh mã phiếu ----------
   if (target) {
-    await page.goto(`${WEB}/garage-cases-v2?tab=cases&open=${target.id}`, {
+    await page.goto(`${WEB}/cases-garage?tab=cases&open=${target.id}`, {
       waitUntil: "domcontentloaded",
     });
     const status = page.getByRole("combobox", { name: "Trạng thái phiếu" });

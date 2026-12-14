@@ -1,4 +1,4 @@
-// E2E bộ chọn "Xem theo" trang công nợ garage V2 (/garage-cashflow-v2, trước là /garage-debts-v2), plan garage-debts-v2 Story 2, mục 4.1.1.
+// E2E bộ chọn "Xem theo" trang công nợ garage V2 (/cashflow-garage, trước là /garage-debts-v2), plan garage-debts-v2 Story 2, mục 4.1.1.
 // G1. Mặc định Xem theo Xe, URL không có groupBy.
 // G2. Tổng quan: chọn Khách hàng → analytics gọi groupBy=customer, URL ghi groupBy=customer; tải lại vẫn giữ.
 // G3. Phải thu và Phải trả: đổi Xe → Khách hàng → Đối tượng, mỗi lần bảng tải lại trang 1 đúng groupBy;
@@ -79,7 +79,7 @@ const body = async (res) => {
 };
 const openPage = async (page, search = "") => {
   await page.goto(
-    `${WEB}/garage-cashflow-v2?tab=overview${search ? "&" + search.slice(1) : ""}`,
+    `${WEB}/cashflow-garage?tab=overview${search ? "&" + search.slice(1) : ""}`,
     {
       waitUntil: "domcontentloaded",
     },

@@ -72,7 +72,7 @@ const summary = (total: number) => ({
 describe("Công nợ trong Tài chính Garage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    window.history.replaceState(null, "", "/garage-cashflow-v2?tab=overview");
+    window.history.replaceState(null, "", "/cashflow-garage?tab=overview");
     api.analytics.mockResolvedValue(debtsAnalyticsFixture);
     api.options.mockResolvedValue({ items: [], total: 0, next: null });
     api.list.mockImplementation((direction: string) =>

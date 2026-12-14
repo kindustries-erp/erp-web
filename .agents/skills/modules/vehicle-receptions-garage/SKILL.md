@@ -1,6 +1,6 @@
 ---
 name: vehicle-receptions-garage-web
-description: Module Frontend V2 Phiếu tiếp nhận và bàn giao xe Garage (vehicle-receptions-garage) trong erp-web, ghép lõi họ vehicle-receptions (`src/v2/core/vehicle-receptions/`). Tab "Tiếp nhận xe" trong `/garage-cases-v2`, drawer phiếu theo `?reception=<id|new>`, trang cấu hình `/vehicle-check-settings` (khối, hạng mục, góc chụp), checklist nhận/giao, chụp ảnh, in phiếu A4.
+description: Module Frontend V2 Phiếu tiếp nhận và bàn giao xe Garage (vehicle-receptions-garage) trong erp-web, ghép lõi họ vehicle-receptions (`src/v2/core/vehicle-receptions/`). Tab "Tiếp nhận xe" trong `/cases-garage`, drawer phiếu theo `?reception=<id|new>`, trang cấu hình `/vehicle-check-settings` (khối, hạng mục, góc chụp), checklist nhận/giao, chụp ảnh, in phiếu A4.
 ---
 
 # Phiếu tiếp nhận và bàn giao xe Garage (V2)

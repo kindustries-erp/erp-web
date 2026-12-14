@@ -3,10 +3,12 @@ import "../garageCaseSync.locale";
 import * as React from "react";
 import { FileSpreadsheet, Network, RefreshCw } from "lucide-react";
 import {
+  V2Button,
   V2Dropdown,
   V2SplitButton,
   type V2DropdownGroup,
 } from "@/v2/shared/components";
+import { cn } from "@/v2/shared/utils/cn";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -18,6 +20,8 @@ export interface GarageCasesHeaderInput {
   /** Drawer hướng dẫn quy trình thuộc module khác nên tầng app ghép vào. */
   WorkflowGuide?: React.ComponentType<{ open: boolean; onClose: () => void }>;
   getTableParams: () => CaseListParams;
+  onReload?: () => void;
+  isReloading?: boolean;
 }
 
 enum HeaderDrawer {
@@ -32,6 +36,8 @@ const ICON = "h-4 w-4";
 export function useGarageCasesHeader({
   WorkflowGuide,
   getTableParams,
+  onReload,
+  isReloading = false,
 }: GarageCasesHeaderInput) {
   const { t } = useV2Translation();
   const canSync = useV2HasPermission({
@@ -88,16 +94,34 @@ export function useGarageCasesHeader({
   ];
 
   const actions = (
-    <V2SplitButton
-      label={
-        canSync ? syncText : t("v2.garageCasesPage.actions.more", "Thao tác")
-      }
-      icon={canSync ? <RefreshCw className={ICON} /> : undefined}
-      onClick={canSync ? openSync : undefined}
-      renderMenu={(trigger) => (
-        <V2Dropdown groups={groups} trigger={trigger} align="end" />
-      )}
-    />
+    <div className="flex items-center gap-2">
+      {onReload ? (
+        <V2Button
+          variant="outline"
+          size="sm"
+          onClick={onReload}
+          disabled={isReloading}
+          leftIcon={
+            <RefreshCw
+              className={cn("h-3.5 w-3.5", isReloading && "animate-spin")}
+            />
+          }
+          data-testid="cases-garage-overview-reload"
+        >
+          {t("v2.table.refresh", "Làm mới")}
+        </V2Button>
+      ) : null}
+      <V2SplitButton
+        label={
+          canSync ? syncText : t("v2.garageCasesPage.actions.more", "Thao tác")
+        }
+        icon={canSync ? <RefreshCw className={ICON} /> : undefined}
+        onClick={canSync ? openSync : undefined}
+        renderMenu={(trigger) => (
+          <V2Dropdown groups={groups} trigger={trigger} align="end" />
+        )}
+      />
+    </div>
   );
 
   const overlays = (

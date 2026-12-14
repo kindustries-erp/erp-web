@@ -1,6 +1,6 @@
 import type { DebtGroupBy } from "./debtGroup.types";
 
-/** Mốc tuổi nợ (bảng mốc thời gian), khớp `GET analytics/time-horizons/:horizon/cases`. */
+/** Mốc tuổi nợ (bảng mốc thời gian), khớp `GET overview/time-horizons/:horizon/cases`. */
 export const DEBT_AGING_HORIZONS = [
   "nextWeekDue",
   "nextMonthDue",

@@ -523,11 +523,10 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "admin-dashboard-v2": () => adminOnly(<AdminDashboardV2Page />),
   "cashflow-management-v2": () =>
     adminOnly(<CashflowManagementV2Page />, GARAGE_V2_TEST_EMAILS),
-  "garage-cases-v2": () =>
-    adminOnly(<GarageCasesV2Page />, GARAGE_V2_TEST_EMAILS),
+  "cases-garage": () => adminOnly(<GarageCasesV2Page />, GARAGE_V2_TEST_EMAILS),
   "garage-opex-v2": () =>
     adminOnly(<OpexGarageV2Page />, GARAGE_V2_TEST_EMAILS),
-  "garage-cashflow-v2": () =>
+  "cashflow-garage": () =>
     adminOnly(<GarageCashflowV2Page />, GARAGE_V2_TEST_EMAILS),
   "vehicle-check-settings": () =>
     adminOnly(<VehicleCheckSettingsV2Page />, GARAGE_V2_TEST_EMAILS),

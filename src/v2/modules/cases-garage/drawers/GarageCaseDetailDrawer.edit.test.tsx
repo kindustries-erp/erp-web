@@ -84,7 +84,7 @@ const toggleReports = () =>
 describe("GarageCaseDetailDrawer: chế độ sửa", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    window.history.replaceState(null, "", "/garage-cases-v2?open=case-1");
+    window.history.replaceState(null, "", "/cases-garage?open=case-1");
     vi.mocked(useV2HasPermission).mockReturnValue(true);
     vi.mocked(casesApi.detail).mockImplementation(async (id) => ({
       ...caseItem({ id }),

@@ -309,12 +309,13 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         },
       },
       {
-        id: "garage-cases-v2",
+        id: "cases-garage",
         labelKey: "v2.nav.items.garageCasesV2",
         fallback: "Hoạt động garage (v2)",
         icon: Car,
-        href: "/garage-cases-v2",
+        href: "/cases-garage",
         adminOnly: true,
+        isV2: true,
         permission: {
           collection: V2ErpResource.GARAGE,
           action: V2ErpAction.READ,
@@ -368,12 +369,13 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         },
       },
       {
-        id: "garage-cashflow-v2",
+        id: "cashflow-garage",
         labelKey: "v2.nav.items.garageCashflowV2",
         fallback: "Tài chính garage (v2)",
         icon: Wallet,
-        href: "/garage-cashflow-v2",
+        href: "/cashflow-garage",
         adminOnly: true,
+        isV2: true,
         permission: {
           collection: V2ErpResource.GARAGE_CASHFLOW,
           action: V2ErpAction.READ,

@@ -466,10 +466,10 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
       }
       if (canReadGarageCases && isAdminEmail) {
         items.push({
-          id: "garage-cases-v2",
+          id: "cases-garage",
           label: t("nav.items.garageCasesV2", "Hoạt động garage (v2)"),
           icon: Car,
-          href: "/garage-cases-v2",
+          href: "/cases-garage",
         });
       }
       if (canReadGarageCashflow) {
@@ -482,10 +482,10 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
       }
       if (canReadGarageCashflow && isAdminEmail) {
         items.push({
-          id: "garage-cashflow-v2",
+          id: "cashflow-garage",
           label: t("nav.items.garageCashflowV2", "Tài chính garage (v2)"),
           icon: Wallet,
-          href: "/garage-cashflow-v2",
+          href: "/cashflow-garage",
         });
       }
       if (canReadGarageDebts) {

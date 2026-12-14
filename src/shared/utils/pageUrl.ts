@@ -85,9 +85,9 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "invoices-v2",
   "audit-logs-v2",
   "admin-dashboard-v2",
-  "garage-cases-v2",
+  "cases-garage",
   "garage-opex-v2",
-  "garage-cashflow-v2",
+  "cashflow-garage",
   "cashflow-management-v2",
   "vehicle-check-settings",
   "garage-customer-profiles",
@@ -286,7 +286,7 @@ export function pageToPath(
     tab ||
     (page === "erp-invoices" || page === "garage-cases"
       ? "dashboard"
-      : page === "garage-cases-v2"
+      : page === "cases-garage"
         ? "overview"
         : page === "garage-procurement"
           ? "requests"
@@ -403,7 +403,7 @@ export function pathToPage(
     }
   } else if (slug === "garage-dashboard") {
     tab = "dashboard";
-  } else if (slug === "garage-cases-v2" || page === "garage-cases-v2") {
+  } else if (slug === "cases-garage" || page === "cases-garage") {
     tab = GARAGE_CASES_V2_TABS.includes(tab ?? "") ? tab : "overview";
   } else if (slug === "garage-cases" || page === "garage-cases") {
     if (tab === "cases") {

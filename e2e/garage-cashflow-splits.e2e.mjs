@@ -180,7 +180,7 @@ const pickCase = async (index, code) => {
 let voucher = null;
 
 try {
-  await page.goto(`${WEB}/garage-cashflow-v2`, {
+  await page.goto(`${WEB}/cashflow-garage`, {
     waitUntil: "domcontentloaded",
   });
   await page.getByTestId("garage-cashflow-create").click();

@@ -1,4 +1,4 @@
-// E2E Thu chi garage V2 (/garage-cashflow-v2), plan garage-cashflow-v2 mục 4.1.3.
+// E2E Thu chi garage V2 (/cashflow-garage), plan garage-cashflow-v2 mục 4.1.3.
 // A. Mở trang: tab Tổng quan (KPI), tab Phiếu thu chi (một bảng gồm cả dự thu/dự chi, cột Số tiền có dấu,
 //    summary signedAmount), không còn tab Dự thu chi; lọc cột Loại = Dự thu chỉ trả phiếu EXPECTED RECEIPT.
 // B. Tạo phiếu thu gắn phiếu DV qua drawer → công nợ V2 giảm đúng số tiền → tab "Trừ công nợ" có phân bổ.
@@ -38,7 +38,7 @@ const SHOTS = new URL("./.artifacts/", import.meta.url).pathname;
 mkdirSync(SHOTS, { recursive: true });
 const BASE = "/api/v2/cashflow-garage/vouchers";
 const LEDGER = "/api/v2/cashflow-garage/debts/ledger";
-const PAGE_URL = `${WEB}/garage-cashflow-v2`;
+const PAGE_URL = `${WEB}/cashflow-garage`;
 const AMOUNT = 1234;
 const results = [];
 const check = (step, pass, detail = "") => {

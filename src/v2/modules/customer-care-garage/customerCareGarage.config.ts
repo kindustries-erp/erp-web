@@ -10,7 +10,7 @@ export const customerCareGarageConfig = {
   },
   /** Trang phiếu dịch vụ garage V2 đọc `?open=<id>`. */
   caseUrl: (caseId: string) =>
-    `/garage-cases-v2?open=${encodeURIComponent(caseId)}`,
+    `/cases-garage?open=${encodeURIComponent(caseId)}`,
 } as const;
 
 export const CUSTOMER_CARE_TABS = [

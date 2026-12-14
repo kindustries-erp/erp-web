@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useIsFetching } from "@tanstack/react-query";
 import { Car } from "lucide-react";
 import type {
   GarageCaseListItem,
@@ -67,9 +68,14 @@ function GarageCasesContent({
   const { renderDetailDrawers, renderCreateDrawers } = useGarageCaseDrawerSlots(
     { openId, openTab, openEdit, creating, fromReception },
   );
+  const refreshOverview = useV2InvalidateQueries(casesDashboardKeys.all);
+  const isOverviewReloading =
+    useIsFetching({ queryKey: casesDashboardKeys.all }) > 0;
   const header = useGarageCasesHeader({
     WorkflowGuide,
     getTableParams: () => tableParamsRef.current(),
+    onReload: refreshOverview,
+    isReloading: isOverviewReloading,
   });
   const {
     tab: casesTab,
@@ -177,7 +183,7 @@ function GarageCasesContent({
   );
 }
 
-/** Trang `/garage-cases-v2?tab=overview|receptions|cases|workshop`. */
+/** Trang `/cases-garage?tab=overview|receptions|cases|workshop`. */
 export function GarageCasesPage(props: GarageCasesPageProps) {
   return (
     <V2PermissionGate
