@@ -1,3 +1,4 @@
+import type { SuggestedAccounting } from "@/v2/core/posting-rules";
 import type { V2PaginationMeta } from "@/v2/shared/types/v2-pagination";
 import type { V2SummaryMetric } from "@/v2/shared/types/v2-table";
 
@@ -23,6 +24,10 @@ export interface InvoiceAttachmentRef {
 
 export interface InvoiceRow {
   id: string;
+  categoryId?: string | null;
+  categoryCode?: string | null;
+  categoryName?: string | null;
+  suggestedAccounting?: SuggestedAccounting | null;
   direction: InvoiceDirection;
   invoiceNo: string;
   serialNo: string;
@@ -89,6 +94,10 @@ export type FakeInvoice = InvoiceRow;
 /** Một dòng hóa đơn từ API `/api/v2/invoices`; số tiền API có thể trả dạng chuỗi decimal */
 export interface InvoiceDto {
   id: string;
+  categoryId?: string | null;
+  categoryCode?: string | null;
+  categoryName?: string | null;
+  suggestedAccounting?: SuggestedAccounting | null;
   direction?: InvoiceDirection | null;
   status?: string | null;
   invoiceNo?: string | null;
@@ -181,6 +190,8 @@ export interface InvoiceDashboardPartnersDto {
 }
 
 export interface UpdateInvoicePayload {
+  /** `null` = bỏ phân loại */
+  categoryId?: string | null;
   branchIds?: string[];
   notes?: string | null;
 }

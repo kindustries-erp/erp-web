@@ -21,6 +21,10 @@ export function useInvoiceShapeDetailDrawer(
     () => invoice.notes ?? invoice.note ?? "",
   );
 
+  const [categoryId, setCategoryId] = React.useState<string | null>(
+    () => invoice.categoryId ?? null,
+  );
+
   React.useEffect(() => {
     setDrawerMode(mode);
   }, [mode, invoice.id]);
@@ -30,6 +34,7 @@ export function useInvoiceShapeDetailDrawer(
       invoice.branchIds ?? (invoice.branchId ? [invoice.branchId] : []),
     );
     setNotes(invoice.notes ?? invoice.note ?? "");
+    setCategoryId(invoice.categoryId ?? null);
   }, [invoice]);
 
   const api = React.useMemo(
@@ -45,6 +50,8 @@ export function useInvoiceShapeDetailDrawer(
     await onSave({
       ...(isPosted ? {} : { branchIds }),
       notes: notes.trim() || null,
+      // Chỉ gửi khi đổi: danh mục cũ đã ngừng dùng không làm hỏng lệnh lưu
+      ...(categoryId === (invoice.categoryId ?? null) ? {} : { categoryId }),
     });
     setDrawerMode("view");
   };
@@ -56,6 +63,8 @@ export function useInvoiceShapeDetailDrawer(
     setBranchIds,
     notes,
     setNotes,
+    categoryId,
+    setCategoryId,
     api,
     attachmentCount: files.data?.items.length || undefined,
     isPosted,

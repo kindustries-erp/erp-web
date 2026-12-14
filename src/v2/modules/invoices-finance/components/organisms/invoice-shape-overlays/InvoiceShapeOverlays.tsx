@@ -5,6 +5,7 @@ import {
   V2BankNetOffSelectionModal,
 } from "@/v2/core/invoices";
 import { InvoiceDetailDrawerById } from "../../../drawers/InvoiceDetailDrawerById";
+import { InvoiceBulkCategoryModal } from "../invoice-bulk-category-modal";
 import { DETAIL_PREFIX } from "./InvoiceShapeOverlays.constants";
 import type { InvoiceShapeOverlaysProps } from "./InvoiceShapeOverlays.type";
 
@@ -32,6 +33,11 @@ export const InvoiceShapeOverlays: React.FC<InvoiceShapeOverlaysProps> = ({
     setDeleteTarget,
     deletingInvoice,
     handleConfirmDelete,
+    bulkCategory,
+    setBulkCategory,
+    savingCategory,
+    handleBulkCategory,
+    setSelected,
   } = state;
 
   return (
@@ -79,6 +85,18 @@ export const InvoiceShapeOverlays: React.FC<InvoiceShapeOverlaysProps> = ({
           side={netOffTarget.direction === "OUT" ? "RECEIPT" : "PAYMENT"}
           invoiceId={netOffTarget.id}
           onSelect={(items) => void handleSelectNetOff(items)}
+        />
+      )}
+
+      {bulkCategory && (
+        <InvoiceBulkCategoryModal
+          count={bulkCategory.ids.length}
+          direction={bulkCategory.direction}
+          saving={savingCategory}
+          onApply={(categoryId) =>
+            void handleBulkCategory(categoryId).then(() => setSelected([]))
+          }
+          onClose={() => setBulkCategory(null)}
         />
       )}
 

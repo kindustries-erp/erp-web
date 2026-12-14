@@ -1,10 +1,14 @@
 import * as React from "react";
 import { Eye, Pencil, Trash2 } from "lucide-react";
 import {
+  buildCoverageColumns,
   buildPostingRuleColumns,
+  prefillRuleForm,
   useClassificationOptions,
   useRemovePostingRuleMutation,
   type PostingRule,
+  type PostingRuleCoverageItem,
+  type PostingRuleFormValue,
 } from "@/v2/core/posting-rules";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -27,6 +31,7 @@ export function usePostingRulesPage() {
   const [drawer, setDrawer] = React.useState<{
     id: string | null;
     mode: "view" | "edit";
+    initialValue?: PostingRuleFormValue;
   } | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<PostingRule | null>(
     null,
@@ -55,6 +60,25 @@ export function usePostingRulesPage() {
   const columns = React.useMemo(
     () => buildPostingRuleColumns(t, labelOf, (id) => open(id, "view")),
     [t, labelOf, open],
+  );
+  /** Đã có quy tắc đang tắt thì mở quy tắc đó, không thì tạo mới điền sẵn */
+  const openMissing = React.useCallback(
+    (item: PostingRuleCoverageItem) => {
+      if (item.inactiveRuleId) {
+        open(item.inactiveRuleId, canUpdate ? "edit" : "view");
+      } else if (canCreate) {
+        setDrawer({
+          id: null,
+          mode: "edit",
+          initialValue: prefillRuleForm(item),
+        });
+      }
+    },
+    [canCreate, canUpdate, open],
+  );
+  const coverageColumns = React.useMemo(
+    () => buildCoverageColumns(t, labelOf, openMissing),
+    [t, labelOf, openMissing],
   );
   const rowActions = React.useCallback(
     (row: PostingRule): V2RowActionGroup[] => {
@@ -89,6 +113,7 @@ export function usePostingRulesPage() {
     t,
     labelOf,
     columns,
+    coverageColumns,
     rowActions,
     canCreate,
     canUpdate,

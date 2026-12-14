@@ -5,6 +5,8 @@ export const postingRulesKeys = {
   list: (query: V2TableQuery) =>
     [...postingRulesKeys.all, "list", query] as const,
   detail: (id: string) => [...postingRulesKeys.all, "detail", id] as const,
+  lookup: () => [...postingRulesKeys.all, "lookup"] as const,
+  coverage: () => [...postingRulesKeys.all, "coverage"] as const,
   invoiceCategories: () =>
     [...postingRulesKeys.all, "invoice-categories"] as const,
 };

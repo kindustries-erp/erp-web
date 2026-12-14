@@ -24,13 +24,17 @@ export interface PostingRuleDrawerProps {
   recordId: string | null;
   mode: "view" | "edit";
   canUpdate: boolean;
+  /** Giá trị điền sẵn khi tạo mới */
+  initialValue?: PostingRuleFormValue;
   onClose: () => void;
 }
 
 export function usePostingRuleDrawer(props: PostingRuleDrawerProps) {
   const { t } = useV2Translation();
   const [mode, setMode] = React.useState(props.mode);
-  const [form, setFormState] = React.useState(emptyPostingRuleForm);
+  const [form, setFormState] = React.useState(
+    () => props.initialValue ?? emptyPostingRuleForm(),
+  );
   const [initial, setInitial] = React.useState(form);
   const [error, setError] = React.useState<PostingRuleError | null>(null);
   const creating = !props.recordId;

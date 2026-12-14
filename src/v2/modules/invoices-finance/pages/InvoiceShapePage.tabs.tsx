@@ -51,6 +51,7 @@ const buildListTab = (
     setView,
     selected,
     setSelected,
+    setSelectedDirection,
     resetCount,
     changeTaxTab,
     openDetail,
@@ -113,7 +114,10 @@ const buildListTab = (
       viewPresetStorage: v2ViewPresetStorage,
       enableRowSelection: true,
       selectedKeys: selected,
-      onSelectionChange: setSelected,
+      onSelectionChange: (keys) => {
+        setSelectedDirection(direction);
+        setSelected(keys);
+      },
       emptyLabel: t(
         "v2.invoices.table.empty",
         "Không tìm thấy hóa đơn nào phù hợp",

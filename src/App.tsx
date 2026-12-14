@@ -518,7 +518,7 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "purchasing-report-dashboard": PurchasingReportDashboardPage,
   "customers-v2": () => adminOnly(<BusinessPartnersCustomersV2Page />),
   "suppliers-v2": () => adminOnly(<BusinessPartnersSuppliersV2Page />),
-  "invoices-v2": () => adminOnly(<InvoicesV2Page />),
+  "invoices-v2": () => adminOnly(<InvoicesV2Page />, GARAGE_V2_TEST_EMAILS),
   "audit-logs-v2": () => adminOnly(<AuditLogsV2Page />),
   "admin-dashboard-v2": () => adminOnly(<AdminDashboardV2Page />),
   "cashflow-management-v2": () =>

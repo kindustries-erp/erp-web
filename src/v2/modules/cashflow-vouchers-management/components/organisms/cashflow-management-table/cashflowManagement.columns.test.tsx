@@ -45,6 +45,7 @@ describe("buildCashflowManagementColumns", () => {
       "partnerName",
       "cashflowClassification",
       "cashflowPurpose",
+      "accounting",
       "invoiceNo",
       "linkStatus",
       "netoffStatus",

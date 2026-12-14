@@ -47,22 +47,16 @@ export const cashDetailLocale = {
       },
       posting: {
         title: "Hạch toán & định khoản",
-        notPosted: "Chưa hạch toán. Bật hạch toán để soạn bút toán.",
+        notPosted: "Chưa có bút toán trên sổ cũ.",
+        legacyNotice:
+          "Sổ cũ không nhận bút toán mới. Bút toán mới nằm ở Nhật ký chung (v2).",
+        keepEntry: "Giữ bút toán đã ghi (tắt để gỡ)",
+        openJournal: "Mở Nhật ký chung (v2)",
         status: "Trạng thái",
         posted: "Đã hạch toán",
         journalNo: "Số bút toán",
         totalDebit: "Tổng Nợ",
         totalCredit: "Tổng Có",
-        toggleOn: "Bật hạch toán",
-        toggleOff: "Hủy hạch toán",
-        date: "Ngày hạch toán",
-        description: "Diễn giải bút toán",
-        errors: {
-          missingPostingDate: "Vui lòng chọn ngày hạch toán",
-          noLines: "Vui lòng nhập ít nhất 1 dòng hạch toán",
-          missingAccount: "Vui lòng chọn tài khoản cho tất cả dòng",
-          unbalanced: "Tổng Nợ và Tổng Có phải bằng nhau",
-        },
         unpostConfirm: {
           title: "Hủy hạch toán giao dịch?",
           message: "Bút toán đã ghi sổ sẽ bị gỡ khỏi sổ cái.",
@@ -71,7 +65,6 @@ export const cashDetailLocale = {
       },
       error: {
         updateInfo: "Lỗi lưu thông tin giao dịch",
-        post: "Lỗi lưu hạch toán",
         unpost: "Lỗi bỏ hạch toán",
       },
     },
@@ -123,22 +116,16 @@ export const cashDetailLocale = {
       },
       posting: {
         title: "Accounting entry",
-        notPosted: "Not posted. Enable accounting to prepare the entry.",
+        notPosted: "No entry in the old ledger.",
+        legacyNotice:
+          "The old ledger takes no new entries. New entries are in the general journal (v2).",
+        keepEntry: "Keep the posted entry (turn off to remove it)",
+        openJournal: "Open the general journal (v2)",
         status: "Status",
         posted: "Posted",
         journalNo: "Journal entry no.",
         totalDebit: "Total debit",
         totalCredit: "Total credit",
-        toggleOn: "Enable accounting",
-        toggleOff: "Cancel accounting",
-        date: "Posting date",
-        description: "Entry description",
-        errors: {
-          missingPostingDate: "Please choose a posting date",
-          noLines: "Please enter at least one posting line",
-          missingAccount: "Please choose an account for every line",
-          unbalanced: "Total debit and total credit must be equal",
-        },
         unpostConfirm: {
           title: "Cancel accounting for this transaction?",
           message: "The posted entry will be removed from the general ledger.",
@@ -147,7 +134,6 @@ export const cashDetailLocale = {
       },
       error: {
         updateInfo: "Could not save transaction info",
-        post: "Could not save accounting entry",
         unpost: "Could not unpost transaction",
       },
     },

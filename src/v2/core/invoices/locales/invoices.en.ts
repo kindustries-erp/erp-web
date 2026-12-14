@@ -20,10 +20,19 @@ export const invoicesEn = {
     audit: "Audit / Reconciliation",
     tax: "Tax & Declaration",
   },
+  bulkCategory: {
+    action: "Categorize",
+    title: "Categorize invoices",
+    apply: "Apply",
+    success: "Category updated",
+    failed: "Unable to change category",
+  },
   table: {
     empty: "No matching invoices found",
   },
   columns: {
+    category: "Category",
+    accounting: "Accounts",
     invoiceNo: "Invoice / Serial no.",
     invoiceDate: "Invoice date",
     partner: "Partner / Tax ID",
@@ -90,6 +99,7 @@ export const invoicesEn = {
     cancel: "Cancel",
   },
   detail: {
+    categoryPlaceholder: "Select category...",
     titlePrefix: "Invoice",
     tabInfo: "Information",
     tabPartner: "Partner",

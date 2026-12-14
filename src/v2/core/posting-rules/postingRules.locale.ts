@@ -6,6 +6,14 @@ registerV2ModuleLocale("postingRules", {
     title: "Quy tắc hạch toán",
     description: "Tài khoản Nợ, Có cho từng loại hóa đơn và mục đích thu chi",
     list: "Danh sách",
+    missing: "Chưa cấu hình",
+    missingEmpty: "Mọi phân loại đã có quy tắc",
+    lookup: {
+      title: "Tài khoản hạch toán",
+      missing: "Chưa cấu hình",
+      fallback: "Mặc định",
+      configure: "Cấu hình tài khoản",
+    },
     create: "Thêm quy tắc",
     empty: "Không có dữ liệu",
     listLoadError: "Không thể tải danh sách",
@@ -26,6 +34,7 @@ registerV2ModuleLocale("postingRules", {
       credit: "Có",
       note: "Ghi chú",
       isActive: "Trạng thái",
+      documentCount: "Số chứng từ",
     },
     line: {
       side: "Vế",
@@ -64,6 +73,14 @@ registerV2ModuleLocale("postingRules", {
     description:
       "Debit and credit accounts per invoice category and cash purpose",
     list: "List",
+    missing: "Not configured",
+    missingEmpty: "Every category has a rule",
+    lookup: {
+      title: "Posting accounts",
+      missing: "Not configured",
+      fallback: "Default",
+      configure: "Configure accounts",
+    },
     create: "Add rule",
     empty: "No data",
     listLoadError: "Unable to load the list",
@@ -84,6 +101,7 @@ registerV2ModuleLocale("postingRules", {
       credit: "Credit",
       note: "Note",
       isActive: "Status",
+      documentCount: "Documents",
     },
     line: {
       side: "Side",

@@ -53,21 +53,21 @@ description: Tri thức frontend cho drawer xuất Excel sao kê ngân hàng / s
 - Nối tại `modules/bank-statements/components/BankStatementsTab/components/BankStatementDrawers.tsx`: `type === "cash"` dùng `CashTransactionDetailDrawer` (export từ `@/v2/modules/bank-statements`), tab bank vẫn dùng drawer V1 `BankTransactionDetailDrawer`. Không có file cầu nối riêng.
 - Chọn dòng ở bảng kê đối tượng gọi `onSelectTransaction` → mở giao dịch khác ngay trong drawer.
 - Khóa tab từ nơi mở (`txn_details`, `txn_partner`, `partner`, `accounting`...) đi qua `resolveDetailTab`; tab Theo đối tượng ẩn khi không có tên hoặc tài khoản đối ứng (`canShowPartnerTabs`).
-- Tab: Chi tiết (`CashVoucherSummary`), Hạch toán (`CashPostingSection` + `V2PostingLinesEditor`), Theo đối tượng (`CashPartnerTransactions`, `CashPartnerAnalytics`), Chứng từ liên kết (`CashTraceabilitySection` dùng `V2DocumentTraceability` và `CashInvoiceNetOffModal`), Lịch sử (`buildAuditItems`).
-- Lưu: `buildTransactionPatch` (chỉ gửi trường đổi) + `buildPostingRequest` (POST/UNPOST/SKIP) qua `useSaveCashTransactionMutation`; lỗi báo đúng bước (`CashTransactionSaveError.step`). Lỗi lưu hiển thị ở chân drawer, không dùng prop `error` của `V2StandardDrawer` (prop đó thay toàn bộ thân).
+- Tab: Chi tiết (`CashVoucherSummary`), Hạch toán (`CashPostingSection`: chỉ xem và gỡ bút toán sổ cũ, link sang Nhật ký chung v2), Theo đối tượng (`CashPartnerTransactions`, `CashPartnerAnalytics`), Chứng từ liên kết (`CashTraceabilitySection` dùng `V2DocumentTraceability` và `CashInvoiceNetOffModal`), Lịch sử (`buildAuditItems`).
+- Lưu: `buildTransactionPatch` (chỉ gửi trường đổi) + `buildPostingRequest` (UNPOST/SKIP) qua `useSaveCashTransactionMutation`; lỗi báo đúng bước (`CashTransactionSaveError.step`). Lỗi lưu hiển thị ở chân drawer, không dùng prop `error` của `V2StandardDrawer` (prop đó thay toàn bộ thân).
 - Bỏ hạch toán và gỡ liên kết có xác nhận trước khi gọi API.
 - Hook trạng thái: `drawers/CashTransactionDetailDrawer.hook.ts`; nháp hạch toán: `drawers/useCashPostingDraft.ts`; helper thuần: `drawers/CashTransactionDetailDrawer.helper.ts`.
 - Khóa i18n: `v2.bankStatements.cashDetail.*` (`bankStatements.cashDetail.locale.ts`), `v2.bankStatements.cashflow.*`, `v2.bankStatements.cashNetOff.*`, `v2.bankStatements.cashPartner.*`, gộp vào `bankStatements.locale.ts`. Test có kiểm tra parity vi/en.
 
 ## Rule nghiệp vụ (domain/rules, value-objects)
-- `buildDefaultPostingLines`, `validatePosting` (ngày, dòng, tài khoản, cân bằng), `summarizeJournalEntry`.
+- `summarizeJournalEntry`.
 - `netOffAllocation`: mặc định số cấn trừ trừ dần theo hạn mức, kẹp `[0, còn lại]`, kiểm tra vượt hạn mức, `invoiceRemaining`.
 - `partnerTransactionQuery`: đổi trạng thái bảng đối tượng thành tham số API, số còn lại, nguồn tiền.
 - `partnerAnalytics`: tổng thu/chi/ròng, tự cộng từ chuỗi theo kỳ khi API thiếu tổng.
 - `cashflowAttributes` (value-object): phân loại và mục đích, không chứa nhãn.
 
 ## Hợp đồng API dùng (V2 client)
-- `api/cashTransactionApi.ts`: chi tiết, PATCH, post/unpost, danh sách theo đối tượng (`items`, `total`), đồ thị chứng từ, link/unlink hóa đơn.
+- `api/cashTransactionApi.ts`: chi tiết, PATCH, unpost, danh sách theo đối tượng (`items`, `total`), đồ thị chứng từ, link/unlink hóa đơn.
 - `api/partnerStatsApi.ts`: `dashboard-stats`, `transactions/column-options` (có `column_filters`).
 - `api/accountingLookupApi.ts`: tài khoản kế toán qua `chartAccountsV2Api.accountOptions()` của core `chart-of-accounts`, `journal-entries/:id`.
 - `api/branchOptionsApi.ts`: `GET /branches` (`items` hoặc `data`).

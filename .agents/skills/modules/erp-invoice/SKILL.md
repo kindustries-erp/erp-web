@@ -358,7 +358,7 @@ export interface ErpInvoice {
 - `get(id)`: Lấy chi tiết 1 hóa đơn kèm items, cấn trừ, files.
 - `create(payload)` / `update(id, payload)`: Tạo mới hoặc cập nhật hóa đơn.
 - `remove(id)` / `cancel(id)`: Xóa mềm hoặc hủy hóa đơn.
-- `postInvoice(id, payload)` / `unpostInvoice(id)`: Hạch toán hoặc hủy hạch toán sổ cái.
+- `unpostInvoice(id)`: Gỡ bút toán sổ cũ. Không còn hàm hạch toán; drawer và màn hàng loạt V1 chỉ xem và gỡ.
 - `bulkSetBranch(ids, branchId)`: Gán chi nhánh hàng loạt.
 - `bulkSetNotes(ids, notes)`: Cập nhật ghi chú hàng loạt.
 - `linkVouchers(id, payload)` / `unlinkVoucher(id, voucherId)`: Gán/Hủy cấn trừ sao kê.

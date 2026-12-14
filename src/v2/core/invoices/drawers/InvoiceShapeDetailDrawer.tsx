@@ -54,6 +54,9 @@ export const InvoiceShapeDetailDrawer: React.FC<
         content:
           state.drawerMode === "edit" ? (
             <InvoiceEditForm
+              categoryId={state.categoryId}
+              onCategoryIdChange={state.setCategoryId}
+              direction={invoice.direction}
               branchIds={state.branchIds}
               onBranchIdsChange={state.setBranchIds}
               notes={state.notes}
@@ -84,6 +87,8 @@ export const InvoiceShapeDetailDrawer: React.FC<
       state.api,
       state.attachmentCount,
       state.branchIds,
+      state.categoryId,
+      state.setCategoryId,
       state.drawerMode,
       state.isPosted,
       state.notes,

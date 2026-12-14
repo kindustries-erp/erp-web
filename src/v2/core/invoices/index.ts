@@ -9,6 +9,7 @@ export * from "./api/linkSources/linkSourceDto";
 export * from "./components/molecules/v2-invoice-no-cell";
 export * from "./components/organisms/invoice-link-selection";
 export * from "./components/organisms/invoice-table";
+export * from "./components/organisms/invoice-category-field";
 export * from "./components/organisms/invoice-shape-dashboard";
 export * from "./drawers";
 export * from "./drawers/InvoiceShapeDetailDrawer";

@@ -55,7 +55,6 @@ export function ErpInvoicesTab(props: ErpInvoicesTabProps) {
     setBulkPostingModalOpen,
     bulkNetOffDrawerOpen,
     setBulkNetOffDrawerOpen,
-    bulkPostingMode,
     monthOptions,
     branches,
     showToast,
@@ -339,7 +338,6 @@ export function ErpInvoicesTab(props: ErpInvoicesTabProps) {
         setBulkEditDrawerOpen={setBulkEditDrawerOpen}
         bulkPostingModalOpen={bulkPostingModalOpen}
         setBulkPostingModalOpen={setBulkPostingModalOpen}
-        bulkPostingMode={bulkPostingMode}
         bulkNetOffDrawerOpen={bulkNetOffDrawerOpen}
         setBulkNetOffDrawerOpen={setBulkNetOffDrawerOpen}
       />

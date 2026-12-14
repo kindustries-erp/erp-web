@@ -1,10 +1,13 @@
 import * as React from "react";
 import { ListChecks } from "lucide-react";
 import {
+  coverageRowKey,
   PostingRuleDrawer,
   postingRulesV2Api,
+  usePostingRuleCoverageQuery,
   usePostingRulesQuery,
   type PostingRule,
+  type PostingRuleCoverageItem,
 } from "@/v2/core/posting-rules";
 import { V2PermissionGate } from "@/v2/shared/components";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
@@ -19,10 +22,35 @@ import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { usePostingRulesPage } from "./PostingRulesPage.hook";
 
 const TABLE_ID = "v2-posting-rules-table";
+const COVERAGE_TABLE_ID = "v2-posting-rules-missing-table";
 
 function PostingRulesContent() {
   const state = usePostingRulesPage();
   const { t } = state;
+
+  // V2ModulePage chỉ nhận một kiểu dòng cho mọi tab
+  const missingTab = React.useMemo(
+    () =>
+      ({
+        key: "missing",
+        label: t("v2.postingRules.missing", "Chưa cấu hình"),
+        kind: "list",
+        table: {
+          tableId: COVERAGE_TABLE_ID,
+          columns: state.coverageColumns,
+          getRowKey: coverageRowKey,
+          mode: "client",
+          preferencesStorage: v2ColumnPreferencesStorage,
+          emptyLabel: t(
+            "v2.postingRules.missingEmpty",
+            "Mọi phân loại đã có quy tắc",
+          ),
+          toolbar: { search: {}, enableFullscreen: true },
+        },
+        useData: () => usePostingRuleCoverageQuery(state.onListError),
+      }) satisfies V2ModuleTab<PostingRuleCoverageItem> as unknown as V2ModuleTab<PostingRule>,
+    [state, t],
+  );
 
   const tabs = React.useMemo<V2ModuleTab<PostingRule>[]>(
     () => [
@@ -44,8 +72,9 @@ function PostingRulesContent() {
         },
         useData: (query) => usePostingRulesQuery(query, state.onListError),
       },
+      missingTab,
     ],
-    [state, t],
+    [state, t, missingTab],
   );
 
   return (
@@ -72,6 +101,7 @@ function PostingRulesContent() {
               recordId={state.drawer.id}
               mode={state.drawer.mode}
               canUpdate={state.canUpdate}
+              initialValue={state.drawer.initialValue}
               onClose={() => state.setDrawer(null)}
             />
           )}

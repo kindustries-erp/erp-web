@@ -5,14 +5,12 @@ import { describe, expect, it, vi } from "vitest";
 const {
   getTransaction,
   updateTransaction,
-  postTransaction,
   unpostTransaction,
   listBranches,
   listAccounts,
 } = vi.hoisted(() => ({
   getTransaction: vi.fn(),
   updateTransaction: vi.fn(),
-  postTransaction: vi.fn(),
   unpostTransaction: vi.fn(),
   listBranches: vi.fn(),
   listAccounts: vi.fn(),
@@ -22,7 +20,6 @@ vi.mock("../../api/cashTransactionApi", () => ({
   cashTransactionApi: {
     getTransaction,
     updateTransaction,
-    postTransaction,
     unpostTransaction,
   },
 }));
@@ -111,7 +108,7 @@ describe("CashTransactionDetailDrawer (hạch toán)", () => {
     await waitFor(() => expect(unpostTransaction).toHaveBeenCalledWith("t1"));
   });
 
-  it("bật hạch toán khi quỹ chưa có tài khoản kế toán thì báo thiếu dòng và không gửi", async () => {
+  it("chưa ghi sổ thì không còn cách ghi bút toán mới", async () => {
     getTransaction.mockResolvedValue(TX);
     renderDrawer();
     await screen.findByText("Quỹ ĐT");
@@ -120,12 +117,8 @@ describe("CashTransactionDetailDrawer (hạch toán)", () => {
       screen.getByRole("button", { name: "Chuyển sang chế độ chỉnh sửa" }),
     );
     fireEvent.click(screen.getByText("2. Hạch toán"));
-    fireEvent.click(screen.getByRole("switch"));
-    fireEvent.click(screen.getByRole("button", { name: "Lưu thay đổi" }));
 
-    expect(
-      await screen.findByText("Vui lòng nhập ít nhất 1 dòng hạch toán"),
-    ).toBeTruthy();
-    expect(postTransaction).not.toHaveBeenCalled();
+    expect(screen.getByText("Chưa có bút toán trên sổ cũ.")).toBeTruthy();
+    expect(screen.queryByRole("switch")).toBeNull();
   });
 });

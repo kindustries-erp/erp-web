@@ -78,6 +78,17 @@ export const invoicesFinanceApi = {
     return data.data;
   },
 
+  /** Gán hoặc bỏ phân loại cho nhiều hóa đơn */
+  bulkSetCategory: async (
+    ids: string[],
+    categoryId: string | null,
+  ): Promise<void> => {
+    await v2HttpClient.patch(`${V2_INVOICES_URL}/bulk-set-category`, {
+      ids,
+      categoryId,
+    });
+  },
+
   /** Xóa mềm hóa đơn nháp qua API V2 */
   remove: async (id: string): Promise<void> => {
     await v2HttpClient.delete(`${V2_INVOICES_URL}/${id}`);

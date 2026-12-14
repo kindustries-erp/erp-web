@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ClassificationAccounts } from "@/v2/core/posting-rules";
 import { V2DrawerRowList } from "@/v2/shared/components/molecules/v2-drawer-field";
 import { DrawerSection } from "@/v2/shared/components/molecules/v2-drawer-section";
 import type { V2BranchOption } from "@/v2/shared/api/v2BranchOptionsApi";
@@ -31,6 +32,11 @@ export const CashflowDrawerSummary: React.FC<CashflowDrawerSummaryProps> = ({
     .map((id) => branches.find((b) => b.value === id)?.label)
     .filter(Boolean)
     .join(", ");
+  // Đang sửa thì theo nhãn đang chọn, chưa lưu
+  const classification = labels.draft
+    ? labels.draft.classification
+    : record.cashflowClassification;
+  const purpose = labels.draft ? labels.draft.purpose : record.cashflowPurpose;
 
   return (
     <>
@@ -60,6 +66,13 @@ export const CashflowDrawerSummary: React.FC<CashflowDrawerSummaryProps> = ({
             rows={buildCashflowLabelRows(t, record, branchNames)}
           />
         )}
+        <ClassificationAccounts
+          scope="CASHFLOW"
+          direction={record.voucherType === "RECEIPT" ? "IN" : "OUT"}
+          classificationCode={
+            classification && purpose ? `${classification}:${purpose}` : null
+          }
+        />
       </DrawerSection>
     </>
   );

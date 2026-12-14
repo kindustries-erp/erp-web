@@ -20,10 +20,19 @@ export const invoicesVi = {
     audit: "Kiểm toán / Đối soát",
     tax: "Thuế & Kê khai",
   },
+  bulkCategory: {
+    action: "Phân loại",
+    title: "Phân loại hóa đơn",
+    apply: "Áp dụng",
+    success: "Đã đổi phân loại",
+    failed: "Không đổi được phân loại",
+  },
   table: {
     empty: "Không tìm thấy hóa đơn nào phù hợp",
   },
   columns: {
+    category: "Phân loại",
+    accounting: "Tài khoản",
     invoiceNo: "Số / Ký hiệu HĐ",
     invoiceDate: "Ngày lập",
     partner: "Đối tác / MST",
@@ -90,6 +99,7 @@ export const invoicesVi = {
     cancel: "Hủy",
   },
   detail: {
+    categoryPlaceholder: "Chọn phân loại...",
     titlePrefix: "Hóa đơn",
     tabInfo: "Thông tin",
     tabPartner: "Đối tượng",

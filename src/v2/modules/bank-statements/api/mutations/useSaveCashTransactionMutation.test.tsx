@@ -3,24 +3,17 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const {
-  updateTransaction,
-  postTransaction,
-  unpostTransaction,
-  linkInvoice,
-  removeInvoice,
-} = vi.hoisted(() => ({
-  updateTransaction: vi.fn(),
-  postTransaction: vi.fn(),
-  unpostTransaction: vi.fn(),
-  linkInvoice: vi.fn(),
-  removeInvoice: vi.fn(),
-}));
+const { updateTransaction, unpostTransaction, linkInvoice, removeInvoice } =
+  vi.hoisted(() => ({
+    updateTransaction: vi.fn(),
+    unpostTransaction: vi.fn(),
+    linkInvoice: vi.fn(),
+    removeInvoice: vi.fn(),
+  }));
 
 vi.mock("../cashTransactionApi", () => ({
   cashTransactionApi: {
     updateTransaction,
-    postTransaction,
     unpostTransaction,
     linkInvoice,
     removeInvoice,
@@ -28,11 +21,6 @@ vi.mock("../cashTransactionApi", () => ({
 }));
 
 import { useSaveCashTransactionMutation } from "./useSaveCashTransactionMutation";
-
-const POST_PAYLOAD = {
-  postingDate: "2026-10-27",
-  lines: [{ accountId: "1111", debit: 100, credit: 0 }],
-};
 
 const makeClient = () => {
   const client = new QueryClient({
@@ -51,9 +39,7 @@ const wrapperFor = (client: QueryClient) =>
 
 describe("useSaveCashTransactionMutation", () => {
   beforeEach(() => {
-    [updateTransaction, postTransaction, unpostTransaction].forEach((fn) =>
-      fn.mockReset(),
-    );
+    [updateTransaction, unpostTransaction].forEach((fn) => fn.mockReset());
   });
 
   it("không có thay đổi và không hạch toán thì không gọi API", async () => {
@@ -69,12 +55,12 @@ describe("useSaveCashTransactionMutation", () => {
       }),
     );
     expect(updateTransaction).not.toHaveBeenCalled();
-    expect(postTransaction).not.toHaveBeenCalled();
+    expect(unpostTransaction).not.toHaveBeenCalled();
   });
 
-  it("lưu thông tin trước, rồi mới hạch toán", async () => {
+  it("lưu thông tin trước, rồi mới gỡ bút toán", async () => {
     updateTransaction.mockResolvedValue({});
-    postTransaction.mockResolvedValue({ id: "t1" });
+    unpostTransaction.mockResolvedValue({ id: "t1" });
     const { client } = makeClient();
     const { result } = renderHook(() => useSaveCashTransactionMutation(), {
       wrapper: wrapperFor(client),
@@ -83,13 +69,12 @@ describe("useSaveCashTransactionMutation", () => {
       result.current.mutateAsync({
         transactionId: "t1",
         infoPatch: { note: "mới" },
-        accounting: { mode: "POST", payload: POST_PAYLOAD },
+        accounting: { mode: "UNPOST" },
       }),
     );
     expect(updateTransaction.mock.invocationCallOrder[0]).toBeLessThan(
-      postTransaction.mock.invocationCallOrder[0],
+      unpostTransaction.mock.invocationCallOrder[0],
     );
-    expect(postTransaction).toHaveBeenCalledWith("t1", POST_PAYLOAD);
   });
 
   it("lỗi cập nhật thông tin mang step UPDATE_INFO và không hạch toán", async () => {
@@ -105,7 +90,7 @@ describe("useSaveCashTransactionMutation", () => {
         .mutateAsync({
           transactionId: "t1",
           infoPatch: { note: "x" },
-          accounting: { mode: "POST", payload: POST_PAYLOAD },
+          accounting: { mode: "UNPOST" },
         })
         .catch(() => undefined);
     });
@@ -114,12 +99,12 @@ describe("useSaveCashTransactionMutation", () => {
       step: "UPDATE_INFO",
       serverMessage: "Sai chi nhánh",
     });
-    expect(postTransaction).not.toHaveBeenCalled();
+    expect(unpostTransaction).not.toHaveBeenCalled();
   });
 
-  it("thông tin đã lưu nhưng hạch toán lỗi thì mang step POST", async () => {
+  it("thông tin đã lưu nhưng gỡ bút toán lỗi thì mang step UNPOST", async () => {
     updateTransaction.mockResolvedValue({});
-    postTransaction.mockRejectedValue(new Error("Hạch toán không cân bằng"));
+    unpostTransaction.mockRejectedValue(new Error("Kỳ đã khóa"));
     const { client } = makeClient();
     const { result } = renderHook(() => useSaveCashTransactionMutation(), {
       wrapper: wrapperFor(client),
@@ -129,14 +114,14 @@ describe("useSaveCashTransactionMutation", () => {
         .mutateAsync({
           transactionId: "t1",
           infoPatch: { note: "x" },
-          accounting: { mode: "POST", payload: POST_PAYLOAD },
+          accounting: { mode: "UNPOST" },
         })
         .catch(() => undefined);
     });
     await waitFor(() => expect(result.current.error).toBeTruthy());
     expect(result.current.error).toMatchObject({
-      step: "POST",
-      serverMessage: "Hạch toán không cân bằng",
+      step: "UNPOST",
+      serverMessage: "Kỳ đã khóa",
     });
   });
 

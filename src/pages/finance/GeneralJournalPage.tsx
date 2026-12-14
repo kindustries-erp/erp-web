@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { BookOpen, Eye, Copy, Pencil, Building2, FileText } from "lucide-react";
+import { BookOpen, Eye, Copy, Building2, FileText } from "lucide-react";
 import { SpreadsheetPageTemplate } from "@/shared/components/SpreadsheetPageTemplate";
 import { createColumnHeaderFilter } from "@/shared/components/DataTable/createColumnHeaderFilter";
 import { TableDateCell } from "@/shared/components/DataTable/TableDateCell";
@@ -34,9 +34,6 @@ export const GeneralJournalPage: React.FC = () => {
   const [selectedJournalEntryId, setSelectedJournalEntryId] = useState<
     string | null
   >(null);
-  const [journalDrawerMode, setJournalDrawerMode] = useState<"view" | "edit">(
-    "view",
-  );
   const [selectedRowData, setSelectedRowData] = useState<any | null>(null);
 
   const headerFilter = useMemo(
@@ -124,7 +121,6 @@ export const GeneralJournalPage: React.FC = () => {
               e.stopPropagation();
               setSelectedRowData(row);
               setSelectedJournalEntryId(row._entryNo || row._id);
-              setJournalDrawerMode("view");
             }}
             detailTooltip={t(
               "journalEntries.drawer.viewTooltip",
@@ -324,7 +320,6 @@ export const GeneralJournalPage: React.FC = () => {
         onClick: () => {
           setSelectedRowData(row);
           setSelectedJournalEntryId(row._entryNo || row._id);
-          setJournalDrawerMode("view");
         },
       },
     ];
@@ -364,15 +359,6 @@ export const GeneralJournalPage: React.FC = () => {
       {
         groupLabel: t("journalEntries.drawer.groupThaoTac", "THAO TÁC"),
         items: [
-          {
-            label: t("common.edit", "Chỉnh sửa"),
-            icon: <Pencil className="w-3.5 h-3.5" />,
-            onClick: () => {
-              setSelectedRowData(row);
-              setSelectedJournalEntryId(row._entryNo || row._id);
-              setJournalDrawerMode("edit");
-            },
-          },
           {
             label: t(
               "journalEntries.drawer.copyEntryNo",
@@ -540,14 +526,10 @@ export const GeneralJournalPage: React.FC = () => {
       <JournalEntryDetailDrawer
         open={!!selectedJournalEntryId}
         journalEntryId={selectedJournalEntryId}
-        initialMode={journalDrawerMode}
         initialData={selectedRowData}
         onClose={() => {
           setSelectedJournalEntryId(null);
           setSelectedRowData(null);
-        }}
-        onSaved={() => {
-          listHook.refetch();
         }}
       />
     </>

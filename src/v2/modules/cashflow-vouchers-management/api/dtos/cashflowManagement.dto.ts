@@ -1,3 +1,4 @@
+import type { SuggestedAccounting } from "@/v2/core/posting-rules";
 import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
 import type { V2SummaryMetric } from "@/v2/shared/types/v2-table";
 
@@ -48,6 +49,7 @@ export interface CashflowManagementRow {
   categoryId: string | null;
   cashflowClassification: string | null;
   cashflowPurpose: string | null;
+  suggestedAccounting?: SuggestedAccounting | null;
   paymentMethod: string | null;
   note: string | null;
   source: string;

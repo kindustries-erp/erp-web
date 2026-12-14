@@ -8,9 +8,12 @@ import {
   type PostingRule,
   type PostingRuleFormValue,
 } from "../domain/postingRule";
+import type { PostingRuleCoverageItem } from "../domain/ruleLookup";
 
 const BASE = "/api/v2/posting-rules-finance";
 const OPTIONS_PAGE_SIZE = 20;
+/** Bảng quy tắc nhỏ: nạp một lần để tra theo phân loại */
+const ALL_RULES_PAGE_SIZE = 500;
 
 const json = (value: object) =>
   Object.keys(value).length ? JSON.stringify(value) : undefined;
@@ -60,6 +63,18 @@ export const postingRulesV2Api = {
       next: page < totalPages ? page + 1 : null,
     };
   },
+  listAll: async () => {
+    const { data } = await v2HttpClient.get<{ items: PostingRule[] }>(BASE, {
+      params: { page: 1, pageSize: ALL_RULES_PAGE_SIZE },
+    });
+    return data.items ?? [];
+  },
+  coverage: async () => {
+    const { data } = await v2HttpClient.get<{
+      data: PostingRuleCoverageItem[];
+    }>(`${BASE}/coverage`);
+    return data.data ?? [];
+  },
   get: async (id: string) => {
     const { data } = await v2HttpClient.get<Envelope>(`${BASE}/${id}`);
     return data.data;
@@ -79,7 +94,7 @@ export const postingRulesV2Api = {
 /** Danh mục phân loại hóa đơn (chưa có API v2) */
 export const fetchInvoiceCategories = async () => {
   const { data } = await v2HttpClient.get<
-    { code: string; name: string; isActive?: boolean }[]
+    { id: string; code: string; name: string; isActive?: boolean }[]
   >("/api/v1/module-config/categories", { params: { moduleKey: "INVOICE" } });
   return data ?? [];
 };

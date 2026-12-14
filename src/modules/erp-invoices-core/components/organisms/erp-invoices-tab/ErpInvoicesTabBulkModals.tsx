@@ -5,7 +5,7 @@ import { Combobox } from "@/shared/components/Combobox";
 import { InvoiceFileExportDrawer } from "@/modules/erp-invoices-core/components/organisms/invoice-file-export-drawer";
 import type { InvoiceExportDrawerProps } from "@/modules/erp-invoices-core/components/organisms/invoice-export-drawer";
 import { BulkEditDrawer } from "@/modules/erp-invoices-core/components/organisms/bulk-edit-drawer";
-import { InvoiceBulkPostingDrawer } from "@/modules/erp-invoices-core/components/organisms/invoice-bulk-posting-drawer";
+import { InvoiceBulkUnpostModal } from "@/modules/erp-invoices-core/components/organisms/invoice-bulk-unpost-modal";
 import { InvoiceBulkNetOffDrawer } from "@/modules/erp-invoices-core/components/organisms/invoice-bulk-netoff-drawer";
 import { type ErpInvoice } from "@/modules/erp-invoices-core/api/erpInvoicesCoreApi";
 
@@ -39,7 +39,6 @@ export interface InvoiceBulkModalsProps {
   // Bulk Posting
   bulkPostingModalOpen: boolean;
   setBulkPostingModalOpen: (open: boolean) => void;
-  bulkPostingMode: "post" | "unpost";
   // Bulk Netoff
   bulkNetOffDrawerOpen: boolean;
   setBulkNetOffDrawerOpen: (open: boolean) => void;
@@ -69,7 +68,6 @@ export const InvoiceBulkModals = React.memo(function InvoiceBulkModals({
   setBulkEditDrawerOpen,
   bulkPostingModalOpen,
   setBulkPostingModalOpen,
-  bulkPostingMode,
   bulkNetOffDrawerOpen,
   setBulkNetOffDrawerOpen,
 }: InvoiceBulkModalsProps) {
@@ -164,13 +162,11 @@ export const InvoiceBulkModals = React.memo(function InvoiceBulkModals({
         }}
       />
 
-      <InvoiceBulkPostingDrawer
+      <InvoiceBulkUnpostModal
         open={bulkPostingModalOpen}
-        mode={bulkPostingMode}
         onClose={() => setBulkPostingModalOpen(false)}
         selectedInvoiceIds={selectedIds}
         invoices={invoices}
-        direction={direction}
         onSuccess={() => {
           setBulkPostingModalOpen(false);
           onBulkOperationSuccess();

@@ -104,6 +104,7 @@ export const cashflowManagementVi = {
     netoffStatus: "Cấn trừ",
     unnettedAmount: "Chưa cấn",
     branches: "Chi nhánh",
+    accounting: "Tài khoản",
   },
   netoffStatus: { NONE: "Chưa cấn", PARTIAL: "Một phần", FULL: "Đã đủ" },
   linkStatus: { LINKED: "Đã link", UNLINKED: "Chưa link" },

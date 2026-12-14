@@ -5,6 +5,7 @@ import {
   V2ModulePageTabVariant,
   V2PermissionGate,
 } from "@/v2/shared/components";
+import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
@@ -38,6 +39,23 @@ const InvoiceShapeContent: React.FC<{ syncUrl?: boolean }> = ({
       tabVariant={V2ModulePageTabVariant.STATUS_CHIP}
       tabBarClassName="pb-0"
       syncUrl={syncUrl}
+      onTabChange={() => state.setSelected([])}
+      actions={
+        state.canUpdate && state.selected.length > 0 ? (
+          <V2Button
+            size="sm"
+            onClick={() =>
+              state.setBulkCategory({
+                ids: state.selected,
+                direction: state.selectedDirection,
+              })
+            }
+          >
+            {t("v2.invoices.bulkCategory.action", "Phân loại")} (
+            {state.selected.length})
+          </V2Button>
+        ) : undefined
+      }
       overlays={<InvoiceShapeOverlays state={state} />}
     />
   );

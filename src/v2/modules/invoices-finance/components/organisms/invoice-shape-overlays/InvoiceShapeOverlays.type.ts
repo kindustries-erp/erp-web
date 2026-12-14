@@ -46,6 +46,11 @@ export interface InvoiceShapeOverlaysState {
   setDeleteTarget: (row: InvoiceRow | null) => void;
   deletingInvoice: boolean;
   handleConfirmDelete: () => Promise<void>;
+  bulkCategory: { ids: string[]; direction: "IN" | "OUT" } | null;
+  setBulkCategory: (target: null) => void;
+  savingCategory: boolean;
+  handleBulkCategory: (categoryId: string | null) => Promise<void>;
+  setSelected: (ids: string[]) => void;
 }
 
 export interface InvoiceShapeOverlaysProps {

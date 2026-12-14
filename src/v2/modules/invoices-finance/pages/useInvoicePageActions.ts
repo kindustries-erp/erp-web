@@ -8,6 +8,7 @@ import type {
 import type { V2ToastPayload } from "@/v2/shared/stores/useV2ToastStore";
 import { invoicesFinanceApi } from "../api/financeInvoiceV2Api";
 import { useInvoiceMutations } from "../api/mutations/useInvoiceMutations";
+import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import {
   downloadInvoicePdf,
   downloadInvoiceXml,
@@ -22,7 +23,11 @@ export function useInvoicePageActions(
   detailId?: string,
 ) {
   const queryClient = useQueryClient();
-  const { updateInvoice, deleteInvoice } = useInvoiceMutations();
+  const { updateInvoice, deleteInvoice, setCategory } = useInvoiceMutations();
+  const [bulkCategory, setBulkCategory] = React.useState<{
+    ids: string[];
+    direction: InvoiceDirection;
+  } | null>(null);
   const [netOffTarget, setNetOffTarget] = React.useState<InvoiceRow | null>(
     null,
   );
@@ -71,6 +76,28 @@ export function useInvoicePageActions(
     }
   };
 
+  const handleBulkCategory = async (categoryId: string | null) => {
+    if (!bulkCategory) return;
+    try {
+      await setCategory.mutateAsync({ ids: bulkCategory.ids, categoryId });
+      setBulkCategory(null);
+      showToast({
+        title: t("v2.invoices.bulkCategory.success", "Đã đổi phân loại"),
+        variant: "success",
+      });
+    } catch (error) {
+      const title = t(
+        "v2.invoices.bulkCategory.failed",
+        "Không đổi được phân loại",
+      );
+      showToast({
+        title,
+        description: extractV2ApiError(error, title),
+        variant: "destructive",
+      });
+    }
+  };
+
   const handleSelectNetOff = async (
     items: { id: string; amount: number }[],
   ) => {
@@ -105,6 +132,10 @@ export function useInvoicePageActions(
 
   return {
     savingDetail: updateInvoice.isPending,
+    bulkCategory,
+    setBulkCategory,
+    savingCategory: setCategory.isPending,
+    handleBulkCategory,
     handleSaveDetail,
     netOffTarget,
     setNetOffTarget,

@@ -1,13 +1,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { toast } from "react-hot-toast";
 import { type TFunction } from "i18next";
-import {
-  Building2,
-  CheckSquare,
-  XSquare,
-  GitMerge,
-  Download,
-} from "lucide-react";
+import { Building2, XSquare, GitMerge, Download } from "lucide-react";
 
 import { V2TableSelectionChip } from "@/v2/shared/components";
 import { ActionDropdown } from "@/shared/components/ActionDropdown";
@@ -32,9 +26,6 @@ export function useInvoiceBulkActions({
   const [bulkEditDrawerOpen, setBulkEditDrawerOpen] = useState(false);
   const [bulkPostingModalOpen, setBulkPostingModalOpen] = useState(false);
   const [bulkNetOffDrawerOpen, setBulkNetOffDrawerOpen] = useState(false);
-  const [bulkPostingMode, setBulkPostingMode] = useState<"post" | "unpost">(
-    "post",
-  );
 
   const selectedIds = useMemo(
     () => Object.keys(rowSelection).filter((k) => rowSelection[k]),
@@ -129,16 +120,6 @@ export function useInvoiceBulkActions({
                     },
                   },
                   {
-                    label: t("bulkPostAll", "Hạch toán hàng loạt"),
-                    icon: (
-                      <CheckSquare className="w-4 h-4 mr-2 text-muted-foreground" />
-                    ),
-                    onClick: () => {
-                      setBulkPostingMode("post");
-                      setBulkPostingModalOpen(true);
-                    },
-                  },
-                  {
                     label: t("bulkSuggestNetOff", "Đề xuất cấn trừ sao kê"),
                     icon: (
                       <GitMerge className="w-4 h-4 mr-2 text-muted-foreground" />
@@ -151,7 +132,6 @@ export function useInvoiceBulkActions({
                     label: t("bulkUnpostAll", "Hủy hạch toán hàng loạt"),
                     icon: <XSquare className="w-4 h-4 mr-2 text-red-500" />,
                     onClick: () => {
-                      setBulkPostingMode("unpost");
                       setBulkPostingModalOpen(true);
                     },
                   },
@@ -192,7 +172,6 @@ export function useInvoiceBulkActions({
     setBulkPostingModalOpen,
     bulkNetOffDrawerOpen,
     setBulkNetOffDrawerOpen,
-    bulkPostingMode,
     selectedIds,
     monthOptions,
     bulkActionsNode,

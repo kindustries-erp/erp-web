@@ -15,6 +15,7 @@ import {
   CASHFLOW_CLASSIFICATION_VALUES,
   CASHFLOW_PURPOSE_VALUES,
 } from "@/v2/core/cashflow-vouchers";
+import { describeSuggestedAccounting } from "@/v2/core/posting-rules";
 import type { CashflowManagementRow } from "../../../api/dtos/cashflowManagement.dto";
 import { buildCashflowInvoiceColumns } from "./cashflowManagement.invoiceColumns";
 
@@ -122,6 +123,20 @@ export const buildCashflowManagementColumns = (
       mobileSlot: "hidden",
       cell: (row) =>
         text(row.cashflowPurpose && t(attr(`purpose.${row.cashflowPurpose}`))),
+    },
+    {
+      key: "accounting",
+      label: t(k("accounting")),
+      size: 220,
+      mobileSlot: "hidden",
+      cell: (row) =>
+        text(
+          describeSuggestedAccounting(
+            row.suggestedAccounting,
+            row.creditAmount > 0 ? "IN" : "OUT",
+            t,
+          ),
+        ),
     },
     ...buildCashflowInvoiceColumns(t),
     {

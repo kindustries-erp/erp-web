@@ -115,12 +115,9 @@ describe("stepMessage", () => {
   const t = (key: string) => key;
 
   it("báo đúng bước lỗi và ghép thông điệp gốc của API", () => {
-    const err = new CashTransactionSaveError(
-      "POST",
-      "Hạch toán không cân bằng",
-    );
+    const err = new CashTransactionSaveError("UNPOST", "Kỳ đã khóa");
     expect(stepMessage(err, t)).toBe(
-      "v2.bankStatements.cashDetail.error.post: Hạch toán không cân bằng",
+      "v2.bankStatements.cashDetail.error.unpost: Kỳ đã khóa",
     );
   });
 

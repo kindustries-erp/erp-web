@@ -106,6 +106,7 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     netoffStatus: "Netoff",
     unnettedAmount: "Not netted",
     branches: "Branches",
+    accounting: "Accounts",
   },
   netoffStatus: { NONE: "Not netted", PARTIAL: "Partial", FULL: "Full" },
   linkStatus: { LINKED: "Linked", UNLINKED: "Not linked" },

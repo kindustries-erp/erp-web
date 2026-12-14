@@ -30,10 +30,6 @@ export interface BankTransactionAccountingSectionProps {
   isPosted: boolean;
   accountingEnabled: boolean;
   onToggleAccounting: () => void;
-  postingState: any;
-  defaultPostingDate: string;
-  baseDescription: string;
-  unpostMutation: any;
 }
 
 export interface BankTransactionTraceabilitySectionProps {

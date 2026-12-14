@@ -1,5 +1,6 @@
 import * as React from "react";
 import { ExternalLink } from "lucide-react";
+import { ClassificationAccounts } from "@/v2/core/posting-rules";
 import {
   DrawerSection,
   V2Button,
@@ -58,6 +59,11 @@ export const InvoiceDetailInfoView: React.FC<Props> = ({
       value: branch,
     },
     {
+      key: "category",
+      label: t("v2.invoices.columns.category", "Phân loại"),
+      value: invoice.categoryName || "—",
+    },
+    {
       key: "preVat",
       label: t("v2.invoices.columns.preVatAmount", "Tiền trước thuế"),
       value: formatInvoiceMoney(invoice.preVatAmount ?? invoice.preVat),
@@ -102,6 +108,11 @@ export const InvoiceDetailInfoView: React.FC<Props> = ({
         title={t("v2.invoices.detail.generalSection", "Thông tin chung")}
       >
         <V2DrawerRowList rows={generalRows} />
+        <ClassificationAccounts
+          scope="INVOICE"
+          direction={invoice.direction}
+          classificationCode={invoice.categoryCode ?? null}
+        />
       </DrawerSection>
 
       {hasLookup && (
