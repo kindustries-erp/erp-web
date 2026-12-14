@@ -1,5 +1,6 @@
 export * from "./pages/login/V2LoginPage";
 export * from "./components/organisms/v2-login-card/V2LoginCard";
+export * from "./components/organisms/v2-workspace-reveal-overlay";
 export * from "./components/organisms/v2-user-profile-drawer";
 export * from "./components/organisms/v2-user-settings-drawer";
 export * from "./components/atoms/v2-auth-brand-badge/V2AuthBrandBadge";

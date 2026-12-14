@@ -28,6 +28,7 @@ import {
 import { useEnvStore } from "@/core/store/useEnvStore";
 import { GlobalErpDocumentOpener } from "@/core/components/GlobalErpDocumentOpener";
 import { V2LoginPage } from "@/v2/modules/auth/pages/login/V2LoginPage";
+import { V2WorkspaceRevealOverlay } from "@/v2/modules/auth";
 import { NotFound } from "@/pages/NotFound";
 import { AdminOnlyRoute } from "@/v2/app/router/guards/admin-only-route";
 import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
@@ -590,6 +591,8 @@ export default function App() {
     employee,
     profile,
     switchingSession,
+    loginRevealPending,
+    clearLoginRevealPending,
   } = useAuthStore();
   const contentRef = useRef<HTMLDivElement | null>(null);
   const openTabsKey = openTabs.map((t) => t.instanceId).join("|");
@@ -897,51 +900,58 @@ export default function App() {
     >
       <TooltipProvider>
         <V2MiniViewRegistryProvider registry={fullMiniViewRegistry}>
-          <V2ShellLayout>
-            <div
-              ref={contentRef}
-              onScroll={keepContentXLocked}
-              className="app-content !pt-0 flex-1 h-full overflow-x-hidden overflow-y-auto"
-            >
-              <>
-                {(() => {
-                  const activeTab = openTabs.find(
-                    (tab) => tab.instanceId === currentInstanceId,
-                  );
-                  if (!activeTab) {
-                    return (
-                      <ShellFallbackView
-                        profileLoaded={!!employee}
-                        loader={PAGE_FALLBACK}
-                      />
+          <div
+            className="contents"
+            data-workspace-reveal={loginRevealPending ? "true" : undefined}
+          >
+            <V2ShellLayout>
+              <div
+                ref={contentRef}
+                onScroll={keepContentXLocked}
+                className="app-content !pt-0 flex-1 h-full overflow-x-hidden overflow-y-auto"
+              >
+                <>
+                  {(() => {
+                    const activeTab = openTabs.find(
+                      (tab) => tab.instanceId === currentInstanceId,
                     );
-                  }
-                  const Component = PAGE_COMPONENTS[activeTab.pageKey];
-                  if (!Component) {
-                    return <NotFound key={activeTab.instanceId} />;
-                  }
-                  return (
-                    <div key={activeTab.instanceId} className="block h-full">
-                      <V2DrawerHostTabProvider
-                        instanceId={activeTab.instanceId}
-                        pageKey={activeTab.pageKey}
-                        isActive
-                      >
-                        <Suspense fallback={PAGE_FALLBACK}>
-                          <Component
-                            instanceIndex={
-                              activeTab.instanceId ? activeTab.instanceIndex : 0
-                            }
-                          />
-                        </Suspense>
-                      </V2DrawerHostTabProvider>
-                    </div>
-                  );
-                })()}
-                <SerialGenerationProgress />
-              </>
-            </div>
-          </V2ShellLayout>
+                    if (!activeTab) {
+                      return (
+                        <ShellFallbackView
+                          profileLoaded={!!employee}
+                          loader={PAGE_FALLBACK}
+                        />
+                      );
+                    }
+                    const Component = PAGE_COMPONENTS[activeTab.pageKey];
+                    if (!Component) {
+                      return <NotFound key={activeTab.instanceId} />;
+                    }
+                    return (
+                      <div key={activeTab.instanceId} className="block h-full">
+                        <V2DrawerHostTabProvider
+                          instanceId={activeTab.instanceId}
+                          pageKey={activeTab.pageKey}
+                          isActive
+                        >
+                          <Suspense fallback={PAGE_FALLBACK}>
+                            <Component
+                              instanceIndex={
+                                activeTab.instanceId
+                                  ? activeTab.instanceIndex
+                                  : 0
+                              }
+                            />
+                          </Suspense>
+                        </V2DrawerHostTabProvider>
+                      </div>
+                    );
+                  })()}
+                  <SerialGenerationProgress />
+                </>
+              </div>
+            </V2ShellLayout>
+          </div>
           <SlidePanel />
           <TopProgressBar />
           <V2Toaster />
@@ -952,6 +962,9 @@ export default function App() {
           <V2GlobalDocumentHost />
           <V2MiniViewHost />
           <V2DrawerFloatingDock />
+          {loginRevealPending && (
+            <V2WorkspaceRevealOverlay onComplete={clearLoginRevealPending} />
+          )}
         </V2MiniViewRegistryProvider>
       </TooltipProvider>
     </V2NavigationActionProvider>

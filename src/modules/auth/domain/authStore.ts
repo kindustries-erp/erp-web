@@ -138,12 +138,15 @@ interface AuthState {
   impersonation: ImpersonationMetadata | null;
   /** Đang đổi người dùng (dưới quyền / quay lại): tab và quyền chưa khớp nhau. */
   switchingSession: boolean;
+  /** Cờ kích hoạt animation bánh xe lăn vào navbar/sidebar sau khi login thành công. */
+  loginRevealPending: boolean;
   actorAccessToken: string | null;
   actorRefreshToken: string | null;
   actorExpiresAt: number | null;
   _raw: CoreLoginResponse | null; // internal — lưu raw response
 
   loginAction: (email: string, password: string) => Promise<void>;
+  clearLoginRevealPending: () => void;
   logoutAction: () => Promise<void>;
   clearAuth: () => void;
   updateProfileAction: (payload: SelfUpdateProfileRequest) => Promise<void>;
@@ -178,13 +181,14 @@ export const useAuthStore = create<AuthState>()(
       error: null,
       impersonation: null,
       switchingSession: false,
+      loginRevealPending: false,
       actorAccessToken: null,
       actorRefreshToken: null,
       actorExpiresAt: null,
       _raw: null,
 
       loginAction: async (email, password) => {
-        set({ loading: true, error: null });
+        set({ loading: true, error: null, loginRevealPending: true });
         try {
           const data = await loginApi({ email, password });
           const profile: UserProfile = {
@@ -235,10 +239,12 @@ export const useAuthStore = create<AuthState>()(
           const message =
             (err as { response?: { data?: { message?: string } } })?.response
               ?.data?.message ?? "Đăng nhập thất bại";
-          set({ loading: false, error: message });
+          set({ loading: false, error: message, loginRevealPending: false });
           throw err;
         }
       },
+
+      clearLoginRevealPending: () => set({ loginRevealPending: false }),
 
       logoutAction: async () => {
         const { refreshToken } = get();
@@ -260,6 +266,7 @@ export const useAuthStore = create<AuthState>()(
           loading: false,
           error: null,
           impersonation: null,
+          loginRevealPending: false,
         });
         useUIStore.getState().resetShellState();
         // Đăng xuất chủ động: người đăng nhập sau không rơi vào trang của người trước.
@@ -278,6 +285,7 @@ export const useAuthStore = create<AuthState>()(
           loading: false,
           error: null,
           impersonation: null,
+          loginRevealPending: false,
         });
         useAppStore.getState().logout();
       },
