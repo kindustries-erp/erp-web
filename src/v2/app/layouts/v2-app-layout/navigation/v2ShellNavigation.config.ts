@@ -42,6 +42,8 @@ export interface V2ShellNavItemDef {
   adminOnly?: boolean;
   /** Mục cá nhân hóa: mở cho mọi user đăng nhập, ẩn khi đang đăng nhập hộ */
   personalOnly?: boolean;
+  /** Đánh dấu mục phiên bản V2 để chèn divider ngăn cách với V1 trong menu */
+  isV2?: boolean;
   children?: V2ShellNavItemDef[];
 }
 
@@ -347,6 +349,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         icon: Contact,
         href: "/garage-customer-profiles",
         adminOnly: true,
+        isV2: true,
         permission: {
           collection: V2ErpResource.GARAGE_CUSTOMERS,
           action: V2ErpAction.READ,
@@ -359,6 +362,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         icon: MessageSquareText,
         href: "/garage-customer-care",
         adminOnly: true,
+        isV2: true,
         permission: {
           collection: V2ErpResource.GARAGE_CUSTOMER_CARE,
           action: V2ErpAction.READ,
@@ -405,6 +409,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         fallback: "Mua hàng Garage",
         icon: ClipboardList,
         href: "/garage-procurement?tab=requests",
+        isV2: true,
         permission: [
           {
             collection: V2ErpResource.GARAGE_PROCUREMENT_REQUESTS,
@@ -422,6 +427,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         fallback: "Chứng từ kho Garage",
         icon: Package,
         href: "/garage-stock-vouchers",
+        isV2: true,
         permission: {
           collection: V2ErpResource.GARAGE_STOCK_VOUCHERS,
           action: V2ErpAction.READ,
@@ -433,6 +439,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         fallback: "Tồn kho Garage",
         icon: Warehouse,
         href: "/garage-stock-balances",
+        isV2: true,
         permission: {
           collection: V2ErpResource.GARAGE_STOCK_LEDGER,
           action: V2ErpAction.READ,
@@ -444,6 +451,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         fallback: "Danh mục hàng Garage",
         icon: Boxes,
         href: "/garage-items",
+        isV2: true,
         permission: {
           collection: V2ErpResource.GARAGE_ITEMS,
           action: V2ErpAction.READ,

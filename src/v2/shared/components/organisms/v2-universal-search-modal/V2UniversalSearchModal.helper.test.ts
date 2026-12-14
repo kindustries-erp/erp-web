@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { mergeOpenTabsFirst } from "./V2UniversalSearchModal.helper";
+import { Boxes, Shield, Users } from "lucide-react";
+import {
+  flattenNavSectionsToSearchItems,
+  mergeOpenTabsFirst,
+} from "./V2UniversalSearchModal.helper";
 import type {
   V2OpenTabItem,
   V2SearchItem,
@@ -124,5 +128,65 @@ describe("mergeOpenTabsFirst", () => {
 
     expect(openTabs.map((item) => item.instanceId)).toEqual(snapshot);
     expect(menu[0].section).toBeUndefined();
+  });
+});
+
+describe("flattenNavSectionsToSearchItems", () => {
+  it("làm phẳng section, group cha và leaf items V1/V2 thành V2SearchItem", () => {
+    const items = flattenNavSectionsToSearchItems([
+      {
+        id: "sec-garage",
+        label: "GARAGE",
+        items: [
+          {
+            id: "garage-cases",
+            label: "Hoạt động garage",
+            icon: Boxes,
+            href: "/garage-cases",
+          },
+          {
+            id: "garage-stock-vouchers",
+            label: "Chứng từ kho Garage",
+            icon: Boxes,
+            href: "/garage-stock-vouchers",
+            isV2: true,
+          },
+        ],
+      },
+      {
+        id: "sec-settings",
+        label: "HỆ THỐNG",
+        items: [
+          {
+            id: "sub-access",
+            label: "Quản lý truy cập",
+            icon: Shield,
+            href: "/erp-users",
+            children: [
+              {
+                id: "audit-logs-v2",
+                label: "Nhật ký hoạt động (v2)",
+                icon: Users,
+                href: "/audit-logs-v2",
+                isV2: true,
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+
+    expect(items.map((i) => i.id)).toEqual([
+      "garage-cases",
+      "garage-stock-vouchers",
+      "audit-logs-v2",
+    ]);
+    expect(items[0].category).toBe("Garage");
+    expect(items[2]).toMatchObject({
+      id: "audit-logs-v2",
+      title: "Nhật ký hoạt động (v2)",
+      category: "Hệ thống",
+      group: "Quản lý truy cập",
+    });
   });
 });

@@ -8,6 +8,35 @@ export interface V2NavItem {
   badgeCount?: number;
   children?: V2NavItem[];
   defaultOpen?: boolean;
+  isV2?: boolean;
+}
+
+export interface V2NavVersionGroups<
+  T extends Pick<V2NavItem, "id" | "isV2"> = V2NavItem,
+> {
+  v1Items: T[];
+  v2Items: T[];
+  hasBoth: boolean;
+}
+
+/** Tách danh sách menu item thành 2 nhóm V1 và V2 để chèn divider khi có cả hai. */
+export function splitNavItemsByVersion<
+  T extends Pick<V2NavItem, "id" | "isV2">,
+>(items: T[]): V2NavVersionGroups<T> {
+  const v1Items: T[] = [];
+  const v2Items: T[] = [];
+  for (const item of items) {
+    if (item.isV2 || item.id.endsWith("-v2")) {
+      v2Items.push(item);
+    } else {
+      v1Items.push(item);
+    }
+  }
+  return {
+    v1Items,
+    v2Items,
+    hasBoth: v1Items.length > 0 && v2Items.length > 0,
+  };
 }
 
 export interface V2NavSectionData {

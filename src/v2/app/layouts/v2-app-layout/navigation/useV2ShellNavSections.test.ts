@@ -160,4 +160,31 @@ describe("useV2ShellNavSections", () => {
       "users-management",
     );
   });
+
+  it("marks V2 garage pages with isV2 while keeping V1 garage pages unmarked", () => {
+    mockAuthState.employee = { email: "admin@liouni.com" };
+    mockAuthState.effectivePermissions = [{ collection: "*", actions: ["*"] }];
+    const { result } = renderHook(() => useV2ShellNavSections());
+    const garage = result.current.find((s) => s.id === "sec-garage");
+    const v1Ids = garage?.items.filter((i) => !i.isV2).map((i) => i.id);
+    const v2Ids = garage?.items.filter((i) => i.isV2).map((i) => i.id);
+
+    expect(v1Ids).toEqual([
+      "garage-cases",
+      "garage-cashflow",
+      "garage-debts",
+      "garage-opex",
+    ]);
+    expect(v2Ids).toEqual([
+      "garage-cases-v2",
+      "garage-customer-profiles",
+      "garage-customer-care",
+      "garage-cashflow-v2",
+      "garage-opex-v2",
+      "garage-procurement",
+      "garage-stock-vouchers",
+      "garage-stock-balances",
+      "garage-items",
+    ]);
+  });
 });
