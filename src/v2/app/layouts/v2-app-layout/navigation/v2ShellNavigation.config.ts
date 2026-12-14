@@ -348,7 +348,6 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         fallback: "Khách hàng garage",
         icon: Contact,
         href: "/garage-customer-profiles",
-        adminOnly: true,
         isV2: true,
         permission: {
           collection: V2ErpResource.GARAGE_CUSTOMERS,

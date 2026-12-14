@@ -160,6 +160,7 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     canReadGarageItems ||
     canReadGarageCashflow ||
     canReadGarageDebts ||
+    canReadGarageCustomers ||
     canReadGarageOpex;
 
   // Vinfast
@@ -495,7 +496,7 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           href: "/garage-debts",
         });
       }
-      if (canReadGarageCustomers && isAdminEmail) {
+      if (canReadGarageCustomers) {
         items.push({
           id: "garage-customer-profiles",
           label: t("nav.items.garageCustomerProfiles", "Khách hàng garage"),

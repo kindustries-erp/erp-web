@@ -519,8 +519,8 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
     adminOnly(<GarageCashflowV2Page />, GARAGE_V2_TEST_EMAILS),
   "vehicle-check-settings": () =>
     adminOnly(<VehicleCheckSettingsV2Page />, GARAGE_V2_TEST_EMAILS),
-  "garage-customer-profiles": () =>
-    adminOnly(<GarageCustomersV2Page />, GARAGE_V2_TEST_EMAILS),
+  // Mở theo quyền garage_customers:read; trang tự chặn bằng V2PermissionGate
+  "garage-customer-profiles": GarageCustomersV2Page,
   "garage-customer-care": () =>
     adminOnly(<CustomerCareGarageV2Page />, GARAGE_V2_TEST_EMAILS),
 };

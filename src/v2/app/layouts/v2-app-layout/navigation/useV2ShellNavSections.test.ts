@@ -187,4 +187,27 @@ describe("useV2ShellNavSections", () => {
       "garage-items",
     ]);
   });
+
+  it("shows garage-customer-profiles to non-admin users with garage_customers:read only", () => {
+    mockAuthState.effectivePermissions = [
+      {
+        collection: V2ErpResource.GARAGE_CUSTOMERS,
+        actions: [V2ErpAction.READ],
+      },
+    ];
+    const { result } = renderHook(() => useV2ShellNavSections());
+    const ids = result.current.flatMap((s) => flattenIds(s.items));
+    expect(ids).toContain("garage-customer-profiles");
+    expect(ids).not.toContain("garage-customer-care");
+
+    mockAuthState.effectivePermissions = [
+      { collection: V2ErpResource.GARAGE, actions: [V2ErpAction.READ] },
+    ];
+    const { result: withoutPermission } = renderHook(() =>
+      useV2ShellNavSections(),
+    );
+    expect(
+      withoutPermission.current.flatMap((s) => flattenIds(s.items)),
+    ).not.toContain("garage-customer-profiles");
+  });
 });

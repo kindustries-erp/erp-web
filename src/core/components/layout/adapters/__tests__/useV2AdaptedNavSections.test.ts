@@ -341,11 +341,25 @@ describe("useV2AdaptedNavSections - garage-procurement in sec-garage", () => {
       "garage-cases",
       "garage-cashflow",
       "garage-debts",
+      "garage-customer-profiles",
       "garage-opex",
       "garage-procurement",
       "garage-stock-vouchers",
       "garage-stock-balances",
       "garage-items",
+    ]);
+  });
+
+  it("shows garage-customer-profiles to non-admin users with garage_customers read only", () => {
+    vi.mocked(useHasPermission).mockImplementation(
+      (resource) => resource === "garage_customers",
+    );
+
+    const { result } = renderHook(() => useV2AdaptedNavSections());
+    const garageSec = result.current.find((s) => s.id === "sec-garage");
+
+    expect(garageSec?.items.map((item) => item.id)).toEqual([
+      "garage-customer-profiles",
     ]);
   });
 });
