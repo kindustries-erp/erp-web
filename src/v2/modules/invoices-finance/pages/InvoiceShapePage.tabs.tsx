@@ -1,5 +1,7 @@
 import * as React from "react";
+import { ArrowDownLeft, ArrowUpRight, LayoutGrid } from "lucide-react";
 import type { V2ModuleTab } from "@/v2/shared/components";
+import type { V2StatsResponse } from "@/v2/shared/types/v2-stats";
 import {
   InvoiceShapeDashboard,
   buildInvoiceColumns,
@@ -16,6 +18,10 @@ import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
 import { createInvoiceFetchOptions } from "../api/queries/useInvoiceColumnOptions";
 import { useInvoiceDashboardQuery } from "../api/queries/useInvoiceDashboardQuery";
 import { useInvoiceList } from "../api/queries/useInvoiceShapeQuery";
+import {
+  buildInvoiceDirectionChipStats,
+  buildInvoiceOverviewChipStats,
+} from "./InvoiceShapePage.chip";
 import { getTaxTabs, invoiceTableId } from "./InvoiceShapePage.constants";
 import type { InvoiceShapePageState } from "./InvoiceShapePage.hook";
 
@@ -36,6 +42,7 @@ const buildListTab = (
   state: InvoiceShapePageState,
   direction: InvoiceDirection,
   label: string,
+  stats?: V2StatsResponse,
 ): V2ModuleTab<InvoiceRow> => {
   const {
     t,
@@ -89,6 +96,9 @@ const buildListTab = (
   return {
     key: direction.toLowerCase(),
     label,
+    icon: direction === "IN" ? ArrowDownLeft : ArrowUpRight,
+    tone: direction === "IN" ? "warning" : "success",
+    ...buildInvoiceDirectionChipStats(direction, stats, t),
     kind: "list",
     resetKey: String(resetCount),
     initialQuery: { pageSize: 20 },
@@ -134,13 +144,27 @@ const buildListTab = (
 /** Tab của trang: tổng quan (dashboard) + danh sách hóa đơn mua vào / bán ra */
 export const buildInvoiceTabs = (
   state: InvoiceShapePageState,
+  stats?: V2StatsResponse,
 ): V2ModuleTab<InvoiceRow>[] => [
   {
     key: "overview",
     label: state.t("v2.invoices.tabs.overview", "Tổng quan"),
+    icon: LayoutGrid,
+    tone: "neutral",
+    ...buildInvoiceOverviewChipStats(stats, state.t),
     kind: "dashboard",
     content: <InvoicesDashboardTab />,
   },
-  buildListTab(state, "IN", state.t("v2.invoices.tabs.in", "Hóa đơn mua vào")),
-  buildListTab(state, "OUT", state.t("v2.invoices.tabs.out", "Hóa đơn bán ra")),
+  buildListTab(
+    state,
+    "IN",
+    state.t("v2.invoices.tabs.in", "Hóa đơn mua vào"),
+    stats,
+  ),
+  buildListTab(
+    state,
+    "OUT",
+    state.t("v2.invoices.tabs.out", "Hóa đơn bán ra"),
+    stats,
+  ),
 ];

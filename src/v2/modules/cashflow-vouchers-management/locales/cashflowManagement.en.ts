@@ -8,7 +8,18 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     loadError: "Could not load transactions",
     search: "Search description, reference, partner",
   },
-  tabs: { BANK: "Bank statements", CASH: "Cash books" },
+  tabs: {
+    BANK: "Bank statements",
+    CASH: "Cash books",
+    stats: {
+      txSuffix: "tx",
+      cashIn: "Total cash in",
+      cashOut: "Total cash out",
+      net: "Net cash flow",
+      bankGroup: "Bank statement summary",
+      cashGroup: "Cash book summary",
+    },
+  },
   filter: {
     bankAccount: "Bank account",
     cashBook: "Cash book",

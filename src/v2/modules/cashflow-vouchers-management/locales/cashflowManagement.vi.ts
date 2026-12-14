@@ -6,7 +6,18 @@ export const cashflowManagementVi = {
     loadError: "Không tải được danh sách giao dịch",
     search: "Tìm diễn giải, mã giao dịch, đối tác",
   },
-  tabs: { BANK: "Sao kê ngân hàng", CASH: "Sổ quỹ" },
+  tabs: {
+    BANK: "Sao kê ngân hàng",
+    CASH: "Sổ quỹ",
+    stats: {
+      txSuffix: "giao dịch",
+      cashIn: "Tổng thu",
+      cashOut: "Tổng chi",
+      net: "Chênh lệch ròng",
+      bankGroup: "Tổng hợp sao kê ngân hàng",
+      cashGroup: "Tổng hợp sổ quỹ",
+    },
+  },
   filter: {
     bankAccount: "Tài khoản ngân hàng",
     cashBook: "Sổ quỹ",

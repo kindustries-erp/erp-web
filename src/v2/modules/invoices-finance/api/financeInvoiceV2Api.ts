@@ -1,4 +1,5 @@
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
+import type { V2StatsResponse } from "@/v2/shared/types/v2-stats";
 import type {
   InvoiceBranchRef,
   InvoiceColumnOptionsResponseDto,
@@ -120,6 +121,14 @@ export const invoicesFinanceApi = {
     const { data } = await v2HttpClient.get<Blob>(
       `${V2_INVOICES_URL}/${id}/attachments/zip`,
       { responseType: "blob" },
+    );
+    return data;
+  },
+
+  /** Số liệu chip tab tháng hiện tại theo khung `V2StatsResponse` (`GET /api/v2/invoices/stats`). */
+  getV2Stats: async (): Promise<V2StatsResponse> => {
+    const { data } = await v2HttpClient.get<V2StatsResponse>(
+      `${V2_INVOICES_URL}/stats`,
     );
     return data;
   },

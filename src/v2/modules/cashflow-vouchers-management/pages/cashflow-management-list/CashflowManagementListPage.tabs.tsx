@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Landmark, Wallet } from "lucide-react";
 import type { V2Column, V2ModuleTab } from "@/v2/shared/components";
+import type { V2StatsResponse } from "@/v2/shared/types/v2-stats";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import {
   v2ColumnPreferencesStorage,
@@ -10,6 +11,7 @@ import { cashflowManagementApi } from "../../api/cashflowManagementApi";
 import type { CashflowManagementRow } from "../../api/dtos/cashflowManagement.dto";
 import { useCashflowManagementListQuery } from "../../api/queries/useCashflowManagementQueries";
 import { CashflowManagementAccountFilter } from "./cashflow-management-account-filter";
+import { buildCashflowTabChipStats } from "./CashflowManagementPage.chip";
 import type { CashflowManagementTab } from "./cashflowManagementList.config";
 
 export interface CashflowManagementTabsContext {
@@ -24,6 +26,7 @@ export interface CashflowManagementTabsContext {
   onListError: (error: unknown) => void;
   /** Báo truy vấn hiện tại của bảng để drawer xuất "Theo filter hiện tại" dùng lại. */
   onQueryChange?: (tab: CashflowManagementTab, query: V2TableQuery) => void;
+  stats?: V2StatsResponse;
 }
 
 /** Một tab bảng cho mỗi nguồn tiền người dùng được xem. */
@@ -37,6 +40,7 @@ export function buildCashflowManagementTabs({
   openDetail,
   onListError,
   onQueryChange,
+  stats,
 }: CashflowManagementTabsContext): V2ModuleTab<CashflowManagementRow>[] {
   return tabs.map((tab) => {
     const accountId = accountOf(tab);
@@ -48,6 +52,8 @@ export function buildCashflowManagementTabs({
       key: tab.key,
       label: t(`v2.cashflowManagement.tabs.${tab.sourceType}`),
       icon: tab.sourceType === "BANK" ? Landmark : Wallet,
+      tone: tab.sourceType === "BANK" ? "neutral" : "success",
+      ...buildCashflowTabChipStats(tab.sourceType, stats, t),
       kind: "list",
       resetKey: resetKeyOf(tab),
       table: {

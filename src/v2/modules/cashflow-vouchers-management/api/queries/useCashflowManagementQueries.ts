@@ -85,3 +85,12 @@ export const useCashflowAccountRowsQuery = (
     enabled,
     staleTime: 60_000,
   });
+
+/** Thống kê tổng hợp theo nguồn & từng tài khoản (`V2StatsResponse`) hiển thị trên chip tab. */
+export const useCashflowTabStatsQuery = (enabled = true) =>
+  useQuery({
+    queryKey: keys.stats(),
+    queryFn: () => api.stats(),
+    enabled,
+    staleTime: 60_000,
+  });

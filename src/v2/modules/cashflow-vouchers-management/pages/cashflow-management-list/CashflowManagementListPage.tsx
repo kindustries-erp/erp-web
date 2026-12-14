@@ -1,6 +1,10 @@
 import * as React from "react";
 import { Landmark } from "lucide-react";
-import { V2ModulePage, V2PermissionGate } from "@/v2/shared/components";
+import {
+  V2ModulePage,
+  V2ModulePageTabVariant,
+  V2PermissionGate,
+} from "@/v2/shared/components";
 import "../../cashflowManagement.locale";
 import { CashflowManagementActions } from "../../components/molecules/cashflow-management-actions";
 import { CashflowExportDrawer } from "../../drawers/cashflow-export-drawer";
@@ -19,7 +23,8 @@ export interface CashflowManagementListPageProps {
 const CashflowManagementListPageContent: React.FC<
   CashflowManagementListPageProps
 > = ({ className }) => {
-  const { t, tabs, drawer, actions } = useCashflowManagementListPage();
+  const { t, tabs, drawer, actions, refreshStats } =
+    useCashflowManagementListPage();
 
   return (
     <V2ModulePage<CashflowManagementRow>
@@ -29,6 +34,9 @@ const CashflowManagementListPageContent: React.FC<
       description={t("v2.cashflowManagement.page.subtitle")}
       icon={<Landmark className="h-4 w-4" />}
       tabs={tabs}
+      onRefresh={refreshStats}
+      tabVariant={V2ModulePageTabVariant.STATUS_CHIP}
+      tabBarClassName="pb-0"
       syncUrl
       actions={
         actions && (

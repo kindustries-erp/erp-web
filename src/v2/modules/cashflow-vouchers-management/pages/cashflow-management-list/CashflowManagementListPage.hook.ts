@@ -1,13 +1,16 @@
 import * as React from "react";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
+import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
 import { useV2PermissionChecker } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2SearchParams } from "@/v2/shared/hooks/useV2SearchParams";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { updateV2SearchParams } from "@/v2/shared/utils/v2Url";
+import { cashflowManagementKeys } from "../../api/queries/cashflowManagementKeys";
 import { useCashflowBranchOptionsQuery } from "../../api/queries/useCashflowBranchOptionsQuery";
+import { useCashflowTabStatsQuery } from "../../api/queries/useCashflowManagementQueries";
 import { buildCashflowManagementColumns } from "../../components/organisms/cashflow-management-table";
 import {
   CASHFLOW_MANAGEMENT_TABS,
@@ -80,9 +83,15 @@ export function useCashflowManagementListPage() {
     });
   };
 
+  const allowedTabs = CASHFLOW_MANAGEMENT_TABS.filter((tab) =>
+    can(tab.permission),
+  );
+  const tabStats = useCashflowTabStatsQuery(allowedTabs.length > 0);
+  const refreshStats = useV2InvalidateQueries(cashflowManagementKeys.stats());
+
   const tabs = buildCashflowManagementTabs({
     t,
-    tabs: CASHFLOW_MANAGEMENT_TABS.filter((tab) => can(tab.permission)),
+    tabs: allowedTabs,
     columns,
     accountOf: (tab) => search.get(tab.accountParam),
     resetKeyOf: (tab) => String(resets[tab.key]),
@@ -90,6 +99,7 @@ export function useCashflowManagementListPage() {
     openDetail,
     onListError,
     onQueryChange,
+    stats: tabStats.data,
   });
 
   const activeTab =
@@ -118,5 +128,5 @@ export function useCashflowManagementListPage() {
     getTableQuery: () => tableQueries.current[activeConfig.key] ?? null,
   };
 
-  return { t, tabs, drawer, actions };
+  return { t, tabs, drawer, actions, refreshStats };
 }
