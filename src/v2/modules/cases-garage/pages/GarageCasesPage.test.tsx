@@ -35,6 +35,10 @@ vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
     !permission.denied.includes(p.collection) &&
     !(p.action && permission.deniedActions.includes(p.action)),
 }));
+// Không mock thì truy vấn số liệu tab gọi HTTP thật, treo và khóa nút Làm mới.
+vi.mock("./useGarageCasesTabStats", () => ({
+  useGarageCasesTabStats: () => undefined,
+}));
 vi.mock("./GarageWorkshopProgressPage.embedded", () => ({
   GarageWorkshopProgressEmbedded: ({ branchId }: { branchId?: string }) => (
     <div data-testid="workshop-tab" data-branch={branchId ?? ""} />
