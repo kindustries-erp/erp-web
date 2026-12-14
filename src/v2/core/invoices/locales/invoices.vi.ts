@@ -104,6 +104,7 @@ export const invoicesVi = {
     tabInfo: "Thông tin",
     tabPartner: "Đối tượng",
     tabDocuments: "Tài liệu",
+    tabNetoff: "Cấn trừ",
     generalSection: "Thông tin chung",
     lookupSection: "Thông tin tra cứu PDF gốc",
     providerCode: "Nhà cung cấp HĐĐT",
@@ -132,6 +133,24 @@ export const invoicesVi = {
     downloadStarted: "Đang tải tệp hóa đơn...",
     downloadFailed: "Không thể tải tệp hóa đơn",
     noFileToDownload: "Hóa đơn chưa có tệp để tải",
+  },
+  netoff: {
+    loading: "Đang tải...",
+    total: "Đã cấn: {{amount}}",
+    empty: "Chưa có khoản nào cấn vào hóa đơn này.",
+    bank: "Sao kê",
+    cash: "Sổ quỹ",
+    reverse: "Bỏ cấn",
+    reverseTitle: "Bỏ cấn trừ",
+    reverseMessage:
+      "Bỏ cấn {{amount}} từ {{code}}? Công nợ hóa đơn sẽ tăng lại.",
+    cancel: "Hủy",
+    hidden:
+      "Gồm {{amount}} từ dòng tiền ngoài quyền xem hoặc ngoài chi nhánh đang chọn.",
+    reversed: "Đã bỏ cấn",
+    reverseFailed: "Không bỏ cấn được",
+    allocated: "Đã cấn trừ",
+    allocateFailed: "Không cấn trừ được",
   },
   dashboard: {
     loading: "Đang tải tổng quan...",

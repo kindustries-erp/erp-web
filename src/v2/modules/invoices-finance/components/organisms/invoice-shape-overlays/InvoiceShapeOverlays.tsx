@@ -1,10 +1,8 @@
 import * as React from "react";
 import { V2ConfirmModal } from "@/v2/shared/components";
-import {
-  InvoiceShapeDetailDrawer,
-  V2BankNetOffSelectionModal,
-} from "@/v2/core/invoices";
+import { V2BankNetOffSelectionModal } from "@/v2/core/invoices";
 import { InvoiceDetailDrawerById } from "../../../drawers/InvoiceDetailDrawerById";
+import { InvoiceDrawerWithNetoff } from "../../../drawers/InvoiceDrawerWithNetoff";
 import { InvoiceBulkCategoryModal } from "../invoice-bulk-category-modal";
 import { DETAIL_PREFIX } from "./InvoiceShapeOverlays.constants";
 import type { InvoiceShapeOverlaysProps } from "./InvoiceShapeOverlays.type";
@@ -63,7 +61,7 @@ export const InvoiceShapeOverlays: React.FC<InvoiceShapeOverlaysProps> = ({
             />
           ))
         : invoice && (
-            <InvoiceShapeDetailDrawer
+            <InvoiceDrawerWithNetoff
               key={`${invoice.id}-${detailMode}-${detailTab}`}
               invoice={invoice}
               open
@@ -84,6 +82,7 @@ export const InvoiceShapeOverlays: React.FC<InvoiceShapeOverlaysProps> = ({
           onClose={() => setNetOffTarget(null)}
           side={netOffTarget.direction === "OUT" ? "RECEIPT" : "PAYMENT"}
           invoiceId={netOffTarget.id}
+          maxTotal={Math.max(0, netOffTarget.total - netOffTarget.paid)}
           onSelect={(items) => void handleSelectNetOff(items)}
         />
       )}

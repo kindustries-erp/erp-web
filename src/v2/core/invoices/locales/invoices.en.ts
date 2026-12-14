@@ -104,6 +104,7 @@ export const invoicesEn = {
     tabInfo: "Information",
     tabPartner: "Partner",
     tabDocuments: "Documents",
+    tabNetoff: "Net-off",
     generalSection: "General information",
     lookupSection: "Provider PDF lookup",
     providerCode: "E-Invoice provider",
@@ -132,6 +133,24 @@ export const invoicesEn = {
     downloadStarted: "Downloading invoice file...",
     downloadFailed: "Could not download invoice file",
     noFileToDownload: "No invoice file available to download",
+  },
+  netoff: {
+    loading: "Loading...",
+    total: "Netted off: {{amount}}",
+    empty: "Nothing is netted off against this invoice yet.",
+    bank: "Bank",
+    cash: "Cash",
+    reverse: "Undo net-off",
+    reverseTitle: "Undo net-off",
+    reverseMessage:
+      "Undo {{amount}} from {{code}}? The invoice balance goes back up.",
+    cancel: "Cancel",
+    hidden:
+      "Includes {{amount}} from cash flows you cannot see or outside the current branch.",
+    reversed: "Net-off removed",
+    reverseFailed: "Could not undo the net-off",
+    allocated: "Netted off",
+    allocateFailed: "Could not net off",
   },
   dashboard: {
     loading: "Loading overview...",

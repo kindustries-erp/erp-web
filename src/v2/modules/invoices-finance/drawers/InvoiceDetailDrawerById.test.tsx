@@ -2,13 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { useInvoiceDetailQuery } from "../api/queries/useInvoiceDetailQuery";
 import { InvoiceDetailDrawerById } from "./InvoiceDetailDrawerById";
+// Nạp locale của họ hóa đơn (drawer thật bị mock).
+import "@/v2/core/invoices";
 
 vi.mock("../api/queries/useInvoiceDetailQuery", () => ({
   useInvoiceDetailQuery: vi.fn(),
 }));
-vi.mock("@/v2/core/invoices", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/v2/core/invoices")>()),
-  InvoiceShapeDetailDrawer: ({ invoice }: { invoice: { id: string } }) => (
+vi.mock("./InvoiceDrawerWithNetoff", () => ({
+  InvoiceDrawerWithNetoff: ({ invoice }: { invoice: { id: string } }) => (
     <div data-testid="invoice-drawer">{invoice.id}</div>
   ),
 }));

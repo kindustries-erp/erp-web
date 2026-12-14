@@ -26,6 +26,8 @@ export interface InvoiceShapeDetailDrawerProps {
   canEdit?: boolean;
   saving?: boolean;
   onSave?: (payload: UpdateInvoicePayload) => Promise<void>;
+  /** Nội dung tab Cấn trừ do module cấp; không truyền thì không có tab. */
+  netoffContent?: React.ReactNode;
 }
 
 /** Drawer chi tiết & chỉnh sửa nhanh hóa đơn V2: Thông tin, Đối tượng, Tài liệu */
@@ -42,6 +44,7 @@ export const InvoiceShapeDetailDrawer: React.FC<
   canEdit = false,
   saving = false,
   onSave,
+  netoffContent,
 }) => {
   const { t } = useV2Translation();
   const state = useInvoiceShapeDetailDrawer(invoice, open, mode, onSave);
@@ -79,11 +82,21 @@ export const InvoiceShapeDetailDrawer: React.FC<
         badgeCount: state.attachmentCount,
         content: <InvoiceAttachmentsTab api={state.api} />,
       },
+      ...(netoffContent
+        ? [
+            {
+              key: "netoff",
+              label: t("v2.invoices.detail.tabNetoff", "Cấn trừ"),
+              content: netoffContent,
+            },
+          ]
+        : []),
     ],
     [
       branchMap,
       branchOptions,
       invoice,
+      netoffContent,
       state.api,
       state.attachmentCount,
       state.branchIds,

@@ -3,13 +3,13 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import type { V2FilterOption } from "@/v2/shared/types/v2-table";
 import {
-  InvoiceShapeDetailDrawer,
   type InvoiceBranchRef,
   type InvoiceDetailMode,
   type InvoiceDetailTabKey,
   type UpdateInvoicePayload,
 } from "@/v2/core/invoices";
 import { useInvoiceDetailQuery } from "../api/queries/useInvoiceDetailQuery";
+import { InvoiceDrawerWithNetoff } from "./InvoiceDrawerWithNetoff";
 
 export interface InvoiceDetailDrawerByIdProps {
   invoiceId: string;
@@ -45,7 +45,7 @@ export function InvoiceDetailDrawerById({
 
   if (detail.data) {
     return (
-      <InvoiceShapeDetailDrawer
+      <InvoiceDrawerWithNetoff
         key={detail.data.id}
         invoice={detail.data}
         open={open}

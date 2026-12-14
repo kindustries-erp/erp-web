@@ -445,7 +445,8 @@ bun run lint:check
 ### 7.2. Dữ liệu, Chi nhánh & API V2
 - **Client**: `src/v2/modules/invoices-finance/api/financeInvoiceV2Api.ts` (`v2HttpClient`, không import từ `@/modules`).
 - **Endpoints V2 đang dùng**: `GET /api/v2/invoices` (list), `GET /api/v2/invoices/column-options` (`ColumnOptionsInvoiceQueryDto`), `GET/PATCH/DELETE /api/v2/invoices/:id` (chi tiết, cập nhật `branchIds`/`notes`, xóa hóa đơn nháp), và **`GET /api/v2/branches`** (`listBranches` + `useInvoiceBranchesQuery`) thay hoàn toàn danh sách mẫu `BRANCHES` trước đây cho cột Chi nhánh, filter `branchIds` và select box trong Detail Drawer.
-- **Endpoints V1 còn lại**: `POST /api/v1/erp-invoices/:id/net-off-vouchers` (`linkVouchers`), `GET /api/v1/erp-invoices/stats`, `/dashboard/stats`, `/dashboard/partners`, tải XML/PDF gốc qua `getLegacyDownloadUrl` & `downloadAttachmentsZip`.
+- **Endpoints V1 còn lại**: `GET /api/v1/erp-invoices/stats`, `/dashboard/stats`, `/dashboard/partners`, tải XML/PDF gốc qua `getLegacyDownloadUrl` & `downloadAttachmentsZip`.
+- **Cấn trừ hóa đơn V2**: đi qua `/api/v2/netoff-flow-finance` (`api/invoiceNetoffApi.ts`): cấn bằng `POST allocations` + `Idempotency-Key`; drawer có tab "Cấn trừ" (`InvoiceDrawerWithNetoff` truyền `netoffContent` vào core, danh sách `InvoiceNetoffList`, bỏ cấn có xác nhận, ẩn khi API trả 403). Modal chọn dòng tiền nhận `maxTotal` = số còn phải cấn; chọn lại dòng đã cấn là cộng thêm. Cần quyền sửa sao kê/sổ quỹ và xem hóa đơn. Danh sách giao dịch và gợi ý trong modal vẫn đọc API V1.
 - **Tham số list (`invoiceQueryAdapter.ts`)**: hỗ trợ `direction`, `sort=-key,key`, `date_ranges`, `column_operators`, `column_filters` (bao gồm `branchIds`), `column_search`, `summary_keys`.
 - **Dữ liệu mẫu (`api/sampleMode.ts`, `isInvoiceSampleMode`)**: chỉ dùng khi `MODE=test` hoặc thiếu `VITE_API_BASE_URL`. Lỗi API thật không tự fallback dữ liệu mẫu.
 

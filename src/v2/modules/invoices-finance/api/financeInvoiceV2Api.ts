@@ -115,18 +115,6 @@ export const invoicesFinanceApi = {
     return data;
   },
 
-  /** Cấn trừ hóa đơn với giao dịch ngân hàng / sổ quỹ */
-  linkVouchers: async (
-    id: string,
-    payload: { bankTransactionId: string; netOffAmount?: number }[],
-  ): Promise<{ message: string }> => {
-    const { data } = await v2HttpClient.post<{ message: string }>(
-      `${V1_BASE_URL}/${id}/net-off-vouchers`,
-      payload,
-    );
-    return data;
-  },
-
   /** Tải toàn bộ file đính kèm hóa đơn dưới dạng ZIP qua API V2 */
   downloadAttachmentsZip: async (id: string): Promise<Blob> => {
     const { data } = await v2HttpClient.get<Blob>(

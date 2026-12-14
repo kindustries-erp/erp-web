@@ -7,7 +7,7 @@ export type TaxTab = "all" | "new" | "replacement" | "adjustment";
 export type PostingStatus = "POSTED" | "PENDING" | "UNPOSTED";
 export type InvoiceView = "overview" | "audit" | "tax";
 export type InvoiceDetailMode = "view" | "edit";
-export type InvoiceDetailTabKey = "info" | "partner" | "documents";
+export type InvoiceDetailTabKey = "info" | "partner" | "documents" | "netoff";
 
 export interface InvoiceBranchRef {
   id: string;

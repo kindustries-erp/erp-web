@@ -15,5 +15,6 @@ export * from "./drawers";
 export * from "./drawers/InvoiceShapeDetailDrawer";
 export * from "./drawers/InvoiceDetailInfoView";
 export * from "./drawers/InvoiceAttachmentsTab";
+export * from "./components/organisms/invoice-netoff-list";
 import "./locales/invoices.locale";
 import "./locales/financeInvoiceSync.locale";

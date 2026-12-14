@@ -1,12 +1,11 @@
 import * as React from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import type {
   InvoiceDirection,
   InvoiceRow,
   UpdateInvoicePayload,
 } from "@/v2/core/invoices";
 import type { V2ToastPayload } from "@/v2/shared/stores/useV2ToastStore";
-import { invoicesFinanceApi } from "../api/financeInvoiceV2Api";
+import { useInvoiceNetoffMutations } from "../api/mutations/useInvoiceNetoffMutations";
 import { useInvoiceMutations } from "../api/mutations/useInvoiceMutations";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import {
@@ -22,7 +21,7 @@ export function useInvoicePageActions(
   showToast: (payload: V2ToastPayload) => void,
   detailId?: string,
 ) {
-  const queryClient = useQueryClient();
+  const { allocate } = useInvoiceNetoffMutations();
   const { updateInvoice, deleteInvoice, setCategory } = useInvoiceMutations();
   const [bulkCategory, setBulkCategory] = React.useState<{
     ids: string[];
@@ -103,22 +102,20 @@ export function useInvoicePageActions(
   ) => {
     if (!netOffTarget || items.length === 0) return;
     try {
-      await invoicesFinanceApi.linkVouchers(
-        netOffTarget.id,
-        items.map((item) => ({
-          bankTransactionId: item.id,
-          netOffAmount: item.amount,
-        })),
-      );
+      await allocate.mutateAsync({ invoiceId: netOffTarget.id, items });
       setNetOffTarget(null);
-      void queryClient.invalidateQueries({ queryKey: ["finance-invoices"] });
-      void queryClient.invalidateQueries({ queryKey: ["invoices-finance"] });
-    } catch {
       showToast({
-        title: t(
-          "v2.invoices.detail.updateFailed",
-          "Cập nhật hóa đơn thất bại",
-        ),
+        title: t("v2.invoices.netoff.allocated", "Đã cấn trừ"),
+        variant: "success",
+      });
+    } catch (error) {
+      const title = t(
+        "v2.invoices.netoff.allocateFailed",
+        "Không cấn trừ được",
+      );
+      showToast({
+        title,
+        description: extractV2ApiError(error, title),
         variant: "destructive",
       });
     }
