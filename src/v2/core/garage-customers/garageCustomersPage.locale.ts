@@ -9,6 +9,9 @@ registerV2ModuleLocale("garageCustomersPage", {
     columns: {
       code: "Mã khách",
       name: "Tên khách hàng",
+      companyName: "Tên công ty",
+      customerType: "Loại khách",
+      identityNumber: "CCCD",
       phone: "Số điện thoại",
       email: "Email",
       address: "Địa chỉ",
@@ -17,6 +20,7 @@ registerV2ModuleLocale("garageCustomersPage", {
       notes: "Ghi chú",
       createdAt: "Ngày tạo",
     },
+    customerTypes: { INDIVIDUAL: "Cá nhân", COMPANY: "Công ty" },
     summary: { count: "Số khách" },
     actions: { view: "Xem chi tiết", edit: "Chỉnh sửa", delete: "Xóa" },
     listLoadError: "Không thể tải danh sách khách hàng",
@@ -38,6 +42,8 @@ registerV2ModuleLocale("garageCustomersPage", {
     errors: {
       nameRequired: "Tên khách hàng là bắt buộc",
       phoneInvalid: "Số điện thoại cần đủ 9 số sau +84",
+      identityInvalid: "CCCD cần đủ 12 số",
+      taxCodeInvalid: "Mã số thuế cần 10 số hoặc dạng 10 số-3 số",
     },
     toast: {
       createSuccess: "Đã thêm khách hàng",
@@ -77,6 +83,9 @@ registerV2ModuleLocale("garageCustomersPage", {
     columns: {
       code: "Customer code",
       name: "Customer name",
+      companyName: "Company name",
+      customerType: "Customer type",
+      identityNumber: "Citizen ID",
       phone: "Phone number",
       email: "Email",
       address: "Address",
@@ -85,6 +94,7 @@ registerV2ModuleLocale("garageCustomersPage", {
       notes: "Notes",
       createdAt: "Created at",
     },
+    customerTypes: { INDIVIDUAL: "Individual", COMPANY: "Company" },
     summary: { count: "Customers" },
     actions: { view: "View details", edit: "Edit", delete: "Delete" },
     listLoadError: "Unable to load customers",
@@ -106,6 +116,8 @@ registerV2ModuleLocale("garageCustomersPage", {
     errors: {
       nameRequired: "Customer name is required",
       phoneInvalid: "Phone number needs 9 digits after +84",
+      identityInvalid: "Citizen ID needs 12 digits",
+      taxCodeInvalid: "Tax code needs 10 digits or the 10-3 digit format",
     },
     toast: {
       createSuccess: "Customer added",

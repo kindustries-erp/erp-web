@@ -1,5 +1,16 @@
 import { toV2PhoneLocal } from "@/v2/shared/utils/v2Phone";
 
+/** Loại khách garage (khớp enum API): cá nhân dùng CCCD và ngày sinh, công ty dùng MST. */
+export enum GarageCustomerType {
+  INDIVIDUAL = "INDIVIDUAL",
+  COMPANY = "COMPANY",
+}
+
+export const GARAGE_CUSTOMER_TYPES = [
+  GarageCustomerType.INDIVIDUAL,
+  GarageCustomerType.COMPANY,
+] as const;
+
 /** Khách garage như API `/api/v2/garage-customers` trả về. `phone` dạng `84` + 9 số. */
 export interface GarageCustomerRecord {
   id: string;
@@ -10,6 +21,10 @@ export interface GarageCustomerRecord {
   address: string | null;
   /** `yyyy-MM-dd`. */
   birthDate: string | null;
+  customerType: GarageCustomerType;
+  /** CCCD 12 số, chỉ khách cá nhân. */
+  identityNumber: string | null;
+  /** MST, chỉ khách công ty. */
   taxCode: string | null;
   notes: string | null;
   createdAt: string | null;
@@ -34,6 +49,8 @@ export interface GarageCustomerFormValue {
   address: string;
   /** `yyyy-MM-dd`, rỗng là chưa nhập. */
   birthDate: string;
+  customerType: GarageCustomerType;
+  identityNumber: string;
   taxCode: string;
   notes: string;
 }
@@ -44,6 +61,8 @@ export const emptyGarageCustomerForm = (): GarageCustomerFormValue => ({
   email: "",
   address: "",
   birthDate: "",
+  customerType: GarageCustomerType.INDIVIDUAL,
+  identityNumber: "",
   taxCode: "",
   notes: "",
 });
@@ -56,6 +75,11 @@ export const toGarageCustomerForm = (
   email: r.email ?? "",
   address: r.address ?? "",
   birthDate: r.birthDate ?? "",
+  customerType: r.customerType ?? GarageCustomerType.INDIVIDUAL,
+  identityNumber: r.identityNumber ?? "",
   taxCode: r.taxCode ?? "",
   notes: r.notes ?? "",
 });
+
+export const isCompanyCustomer = (type: GarageCustomerType) =>
+  type === GarageCustomerType.COMPANY;

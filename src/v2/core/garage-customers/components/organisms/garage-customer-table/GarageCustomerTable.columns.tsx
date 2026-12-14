@@ -1,4 +1,5 @@
 import {
+  V2Badge,
   V2TableDateCell,
   V2TableText,
   V2Text,
@@ -7,7 +8,11 @@ import {
 } from "@/v2/shared/components";
 import { TableColumnAlign } from "@/v2/shared/types/v2-table";
 import { formatV2Phone } from "@/v2/shared/utils/v2Phone";
-import type { GarageCustomerRecord } from "../../../domain/garageCustomer";
+import {
+  GARAGE_CUSTOMER_TYPES,
+  isCompanyCustomer,
+  type GarageCustomerRecord,
+} from "../../../domain/garageCustomer";
 
 type Translate = (key: string, fallback?: string) => string;
 
@@ -15,6 +20,9 @@ const label = (t: Translate, key: string, fallback: string) =>
   t(`v2.garageCustomersPage.columns.${key}`, fallback);
 
 const optional = (text: string | null) => text || "—";
+
+const typeLabel = (t: Translate, type: string) =>
+  t(`v2.garageCustomersPage.customerTypes.${type}`, type);
 
 /** Cột bảng khách garage; khóa cột trùng whitelist lọc/sắp xếp của API. STT do bảng tự render. */
 export const buildGarageCustomerColumns = (
@@ -54,6 +62,26 @@ export const buildGarageCustomerColumns = (
     ),
   },
   {
+    key: "customerType",
+    ...headerFilter.select(
+      label(t, "customerType", "Loại khách"),
+      GARAGE_CUSTOMER_TYPES.map((value) => ({
+        value,
+        label: typeLabel(t, value),
+      })),
+    ),
+    size: 120,
+    mobileSlot: "meta",
+    cell: (row) => (
+      <V2Badge
+        size="xs"
+        variant={isCompanyCustomer(row.customerType) ? "warning" : "secondary"}
+      >
+        {typeLabel(t, row.customerType)}
+      </V2Badge>
+    ),
+  },
+  {
     key: "phone",
     ...headerFilter(label(t, "phone", "Số điện thoại")),
     size: 150,
@@ -84,6 +112,21 @@ export const buildGarageCustomerColumns = (
     align: TableColumnAlign.RIGHT,
     mobileSlot: "hidden",
     cell: (row) => <V2TableDateCell date={row.birthDate} />,
+  },
+  {
+    key: "identityNumber",
+    ...headerFilter(label(t, "identityNumber", "CCCD"), {
+      showBlankOption: true,
+    }),
+    size: 150,
+    enableResizing: true,
+    mobileSlot: "hidden",
+    cell: (row) => (
+      <V2TableText
+        text={optional(row.identityNumber)}
+        enableCopy={Boolean(row.identityNumber)}
+      />
+    ),
   },
   {
     key: "taxCode",
