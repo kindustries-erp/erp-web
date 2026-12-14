@@ -51,7 +51,8 @@ export function useGarageCasesDrawerTabs(logic: DrawerLogic): V2TabItemData[] {
       content: (
         <GarageCasesTableTab
           cases={cases}
-          initialDebtType={partnerDebtType}
+          debtType={partnerDebtType}
+          onDebtTypeChange={setPartnerDebtType}
           onOpenCaseDetail={setSelectedCaseCode}
           showProfitMetrics={showProfitMetrics}
           classification={classification}

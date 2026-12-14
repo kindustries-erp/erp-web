@@ -416,6 +416,7 @@ export const garageEn = {
       customer: "Customer",
       customerCode: "Customer Code",
       customerName: "Customer Name",
+      caseSubject: "Case payer",
       insurance: "BH",
       vatInvoice: "VAT",
       hasInvoiceTooltip: "Has VAT Invoice issued",
@@ -1329,6 +1330,10 @@ export const garageEn = {
       "Over-collected {{amount}} ({{count}} cases), not netted against the outstanding receivable",
     overPaidNote:
       "Over-paid {{amount}} ({{count}} cases), not netted against the outstanding payable",
+    detailDrawer: {
+      unpaidReceivableCases: "Cases with outstanding receivables",
+      unpaidPayableCases: "Cases with outstanding payables",
+    },
   },
   payables: {
     title: "Supplier Payables",
