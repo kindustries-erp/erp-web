@@ -77,7 +77,7 @@ export function buildGarageCaseDrawerPrintItems(
 }
 
 /**
- * Nút ở chân drawer: đang xem thì có đồng bộ KGara và Chứng từ liên kết; đang sửa thì có Chứng từ liên kết, Hủy và Lưu.
+ * Nút ở chân drawer: đang xem thì có đồng bộ KGara, Chứng từ liên kết và Nhân bản; đang sửa thì có Chứng từ liên kết, Hủy và Lưu.
  * Nút sửa trên đầu drawer bị ẩn ở mobile nên mobile có thêm nút ở chân.
  */
 export function buildGarageCaseDrawerActions(
@@ -87,6 +87,7 @@ export function buildGarageCaseDrawerActions(
   sync?: GarageCaseDrawerSync,
   onOpenLinkedDocs?: () => void,
   linkedDocsCount?: number,
+  onClone?: () => void,
 ): DrawerAction[] | undefined {
   const linked = onOpenLinkedDocs
     ? [linkedDocsAction(t, onOpenLinkedDocs, linkedDocsCount)]
@@ -113,6 +114,14 @@ export function buildGarageCaseDrawerActions(
     ...(sync ? [syncAction(t, sync)] : []),
     ...linked,
   ];
+  if (onClone) {
+    actions.push({
+      label: t("v2.garageCases.caseDrawer.clone", "Nhân bản"),
+      variant: "outline",
+      align: "left",
+      onClick: onClone,
+    });
+  }
   if (isMobile && edit?.onStart) {
     actions.push({
       label: t("v2.drawer.edit", "Chỉnh sửa"),

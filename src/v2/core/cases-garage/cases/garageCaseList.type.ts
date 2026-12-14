@@ -51,6 +51,8 @@ export interface GarageCaseQuoteDetail {
   isInsuranceVehicle: boolean;
   /** Nhãn "Có VAT". */
   hasVatInvoice: boolean;
+  /** Khách muốn xuất hóa đơn; thiếu là chưa chọn (giao diện suy từ thuế suất các dòng). */
+  wantsInvoice?: boolean | null;
   goodsTotalAmount: number | null;
   preTaxAmount: number | null;
   totalPayableAmount: number | null;

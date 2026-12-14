@@ -10,6 +10,8 @@ export interface GarageCaseDetailSlotTarget {
 
 export interface GarageCaseCreateSlotTarget {
   fromReception: string | null;
+  /** Phiếu dịch vụ được nhân bản (điền sẵn form tạo). */
+  cloneFrom: string | null;
 }
 
 /** Giữ slot drawer chi tiết & tạo phiếu dịch vụ sống song song khi thu nhỏ/ghim. */
@@ -19,6 +21,7 @@ export function useGarageCaseDrawerSlots(params: {
   openEdit: boolean;
   creating: boolean;
   fromReception: string | null;
+  cloneFrom: string | null;
 }) {
   const detailSlots = useV2DockedDrawerSlots<GarageCaseDetailSlotTarget>(
     (target) => `case:${target.caseId}`,
@@ -41,9 +44,11 @@ export function useGarageCaseDrawerSlots(params: {
 
   React.useEffect(() => {
     createSlots.setDrawer(
-      params.creating ? { fromReception: params.fromReception } : null,
+      params.creating
+        ? { fromReception: params.fromReception, cloneFrom: params.cloneFrom }
+        : null,
     );
-  }, [params.creating, params.fromReception]);
+  }, [params.creating, params.fromReception, params.cloneFrom]);
 
   return {
     renderDetailDrawers: detailSlots.renderSlots,

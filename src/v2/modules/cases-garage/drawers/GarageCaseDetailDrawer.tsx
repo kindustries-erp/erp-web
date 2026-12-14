@@ -55,6 +55,8 @@ export interface GarageCaseDetailDrawerProps {
   /** Hộp chọn hóa đơn để gắn vào phiếu, ghép từ tầng app. */
   InvoicePicker?: React.ComponentType<GarageInvoicePickerProps>;
   SourceDocumentViewer?: React.ComponentType<GarageSourceDocumentViewerProps>;
+  /** Nhân bản phiếu (nút ở chân drawer); bỏ trống khi không có quyền tạo. */
+  onClone?: () => void;
 }
 
 /** Drawer chi tiết phiếu dịch vụ: nạp dữ liệu và ghép nội dung vào vỏ ở core. */
@@ -67,6 +69,7 @@ export function GarageCaseDetailDrawer({
   PrintHeader,
   InvoicePicker,
   SourceDocumentViewer,
+  onClone,
 }: GarageCaseDetailDrawerProps) {
   const { t } = useV2Translation();
   const view = useGarageCaseDrawerView(caseId, openTab);
@@ -197,6 +200,7 @@ export function GarageCaseDetailDrawer({
         }
         print={{ onPrint: printer.print }}
         onOpenLinkedDocs={() => setLinkedDocsOpen(true)}
+        onClone={onClone}
         linkedDocsCount={badges?.documents}
         panels={buildGarageCaseDrawerPanels({
           caseId,

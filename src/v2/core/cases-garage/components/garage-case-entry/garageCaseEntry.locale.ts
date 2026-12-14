@@ -6,6 +6,14 @@ import {
 /** Chữ của chế độ Nhập liệu trong drawer phiếu dịch vụ (`v2.garageCaseEntry.*`). */
 export const garageCaseEntryLocale: V2ModuleLocale = {
   vi: {
+    customerVehicleTitle: "Thông tin khách hàng & xe",
+    customerVehicleShort: "Khách hàng & xe",
+    progressNav: "Tiến độ phiếu",
+    insuranceQuoteTitle: "Bảo hiểm & báo giá",
+    insuranceQuoteShort: "Bảo hiểm & báo giá",
+    customerTitle: "Thông tin khách hàng",
+    summaryTitle: "Tổng kết & cơ cấu chi phí",
+    summaryShort: "Tổng kết",
     headerTitle: "Thông tin xe",
     linesTitle: "Hạng mục",
     insuranceTitle: "Bảo hiểm & Giảm trừ",
@@ -54,6 +62,8 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
       no: "Không",
       invalid: "Số không âm; chiết khấu tối đa 100%; số km là số nguyên",
     },
+    wantsInvoice: "Xuất hóa đơn",
+    wantsInvoiceHint: "Tự bật khi có hạng mục nhập thuế suất",
     moreInfo: "Thông tin khác",
     fields: {
       licensePlate: "Biển số xe",
@@ -109,6 +119,14 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
     invalidLine: "Cần mã hoặc tên; số không âm; thuế suất tối đa 100%",
   },
   en: {
+    customerVehicleTitle: "Customer & vehicle",
+    customerVehicleShort: "Customer & vehicle",
+    progressNav: "Case progress",
+    insuranceQuoteTitle: "Insurance & quotation",
+    insuranceQuoteShort: "Insurance & quote",
+    customerTitle: "Customer information",
+    summaryTitle: "Summary & cost breakdown",
+    summaryShort: "Summary",
     headerTitle: "Vehicle information",
     linesTitle: "Line items",
     insuranceTitle: "Insurance & Deductions",
@@ -159,6 +177,8 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
       no: "No",
       invalid: "No negatives; discount up to 100%; odometer must be whole km",
     },
+    wantsInvoice: "Issue invoice",
+    wantsInvoiceHint: "Turns on when a line item has a tax rate",
     moreInfo: "More details",
     fields: {
       licensePlate: "License plate",

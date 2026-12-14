@@ -62,11 +62,23 @@ function GarageCasesContent({
   const activeTab = searchParams.get("tab") ?? "overview";
   const showHeaderActions = activeTab === "overview";
   const tableParamsRef = React.useRef<() => CaseListParams>(() => ({}));
-  const { openTab, openEdit, creating, fromReception, open, close } =
-    useGarageCaseOpenParam();
+  const {
+    openTab,
+    openEdit,
+    creating,
+    fromReception,
+    cloneFrom,
+    open,
+    openClone,
+    close,
+  } = useGarageCaseOpenParam();
+  const canCreate = useV2HasPermission({
+    collection: V2ErpResource.GARAGE,
+    action: V2ErpAction.CREATE,
+  });
   const openId = useGarageCaseOpenRecord();
   const { renderDetailDrawers, renderCreateDrawers } = useGarageCaseDrawerSlots(
-    { openId, openTab, openEdit, creating, fromReception },
+    { openId, openTab, openEdit, creating, fromReception, cloneFrom },
   );
   const refreshOverview = useV2InvalidateQueries(casesDashboardKeys.all);
   const isOverviewReloading =
@@ -141,6 +153,9 @@ function GarageCasesContent({
                 PrintHeader={PrintHeader}
                 InvoicePicker={InvoicePicker}
                 SourceDocumentViewer={SourceDocumentViewer}
+                onClone={
+                  canCreate ? () => openClone(slotCase.caseId) : undefined
+                }
               />
             </LineItemSearchFieldProvider>
           ))}
@@ -148,6 +163,8 @@ function GarageCasesContent({
             <LineItemSearchFieldProvider value={GarageItemSearchField}>
               <GarageCaseCreateDrawer
                 fromReception={slotCreate.fromReception}
+                cloneFrom={slotCreate.cloneFrom}
+                branchId={branchId}
                 onClose={() => {
                   slot.close();
                   if (creating) close();

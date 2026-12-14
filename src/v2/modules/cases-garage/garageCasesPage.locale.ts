@@ -64,6 +64,8 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       created: "Đã tạo phiếu dịch vụ {{code}}",
       failed: "Không tạo được phiếu dịch vụ",
       draftFailed: "Không lấy được dữ liệu phiếu tiếp nhận",
+      fromClone: "Nhân bản từ phiếu {{code}}",
+      cloneFailed: "Không tải được phiếu dịch vụ cần nhân bản",
     },
     toast: {
       statusChanged: "Đã chuyển phiếu sang {{status}}",
@@ -144,6 +146,8 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       created: "Service case {{code}} created",
       failed: "Could not create the service case",
       draftFailed: "Could not load the reception data",
+      fromClone: "Duplicated from case {{code}}",
+      cloneFailed: "Could not load the case to duplicate",
     },
     toast: {
       statusChanged: "Case moved to {{status}}",

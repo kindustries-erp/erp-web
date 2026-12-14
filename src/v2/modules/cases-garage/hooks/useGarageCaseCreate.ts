@@ -1,8 +1,8 @@
 import * as React from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
+  applyGarageCaseLinesChange,
   buildGarageCaseCreatePayload,
-  createNewGarageCaseEntryDraft,
   createNewGarageCaseLineDraft,
   GarageCaseEntrySaveStep,
   validateGarageCaseEntryDraft,
@@ -11,27 +11,23 @@ import {
   type GarageCaseCreatePayload,
   type GarageCaseEntryForm,
 } from "@/v2/core/cases-garage";
-import {
-  useCreateCaseFromReceptionMutation,
-  useReceptionCaseDraftQuery,
-} from "@/v2/modules/vehicle-receptions-garage";
+import { useCreateCaseFromReceptionMutation } from "@/v2/modules/vehicle-receptions-garage";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { casesApi } from "../api/casesApi";
 import { invalidateCaseData } from "../api/queries/invalidateCaseData";
 import { GARAGE_CASE_ENTRY_FAILED_KEYS } from "./garageCaseEntrySave.config";
+import { useGarageCaseCreateSource } from "./useGarageCaseCreateSource";
 
 const toast = (title: string, variant: "success" | "destructive") =>
   useV2ToastStore.getState().showToast({ title, variant });
-
-const EMPTY_KEY = "";
 
 /** Phiếu phải là phiếu ERP (SĐT bắt buộc), không phải phiếu đồng bộ KGara. */
 const NATIVE = { origin: "NATIVE" } as const;
 
 interface Session {
-  /** Phiếu tiếp nhận của bản nháp (chuỗi rỗng: phiếu độc lập); đổi thì dựng lại bản nháp. */
+  /** Nguồn điền sẵn của bản nháp (chuỗi rỗng: phiếu độc lập); đổi thì dựng lại bản nháp. */
   key: string;
   draft: GarageCaseEntryDraft;
   errors: GarageCaseEntryErrors | null;
@@ -43,17 +39,21 @@ interface Session {
 /**
  * Form tạo phiếu dịch vụ. `fromReception` có thì điền sẵn từ phiếu tiếp nhận (`case-draft`)
  * và Lưu gọi `create-case` của phiếu đó (tạo và gắn trong một transaction);
- * không có thì form trống và Lưu gọi `POST /cases-garage`.
+ * `cloneFrom` có thì điền sẵn từ phiếu dịch vụ đó (nhân bản) và Lưu gọi `POST /cases-garage`;
+ * `branchId` (chi nhánh đang chọn) gắn cho phiếu tạo từ phiếu tiếp nhận để xe hiện trên bảng xưởng;
+ * không có nguồn thì form trống và Lưu gọi `POST /cases-garage`.
  * Chưa ghi gì cho tới khi bấm Lưu. Lưu xong gọi `onCreated(caseId)`.
  */
 export function useGarageCaseCreate(
   fromReception: string | null,
   onCreated: (caseId: string) => void,
+  cloneFrom: string | null = null,
+  branchId?: string,
 ) {
   const { t } = useV2Translation();
   const qc = useQueryClient();
-  const key = fromReception ?? EMPTY_KEY;
-  const prefill = useReceptionCaseDraftQuery(fromReception);
+  const source = useGarageCaseCreateSource({ fromReception, cloneFrom });
+  const { key } = source;
   const fromReceptionMutation = useCreateCaseFromReceptionMutation();
   const createMutation = useMutation({
     mutationFn: (payload: GarageCaseCreatePayload) => casesApi.create(payload),
@@ -61,14 +61,13 @@ export function useGarageCaseCreate(
   const seq = React.useRef(0);
   const [session, setSession] = React.useState<Session | null>(null);
 
-  // Dựng bản nháp một lần cho mỗi nguồn: phiếu độc lập ngay, từ phiếu tiếp nhận khi có dữ liệu.
-  const ready = !fromReception || !!prefill.data;
-  if (ready && session?.key !== key) {
+  // Dựng bản nháp một lần cho mỗi nguồn: phiếu độc lập ngay, có nguồn thì khi nguồn đã tải xong.
+  if (source.ready && session?.key !== key) {
     setSession({
       key,
-      draft: createNewGarageCaseEntryDraft(prefill.data ?? {}),
+      draft: source.buildDraft(),
       errors: null,
-      categoryId: null,
+      categoryId: source.categoryId,
       dirty: false,
     });
   }
@@ -112,6 +111,7 @@ export function useGarageCaseCreate(
         const reception = await fromReceptionMutation.mutateAsync({
           receptionId: fromReception,
           payload,
+          branchId,
         });
         caseId = reception.caseId;
         caseCode = reception.caseCode;
@@ -149,7 +149,8 @@ export function useGarageCaseCreate(
         onHeaderChange: (header) =>
           update({ draft: { ...active.draft, header } }),
         onQuoteChange: (quote) => update({ draft: { ...active.draft, quote } }),
-        onLinesChange: (lines) => update({ draft: { ...active.draft, lines } }),
+        onLinesChange: (lines) =>
+          update({ draft: applyGarageCaseLinesChange(active.draft, lines) }),
         onAddLine: (productTypeCode) => {
           seq.current += 1;
           update({
@@ -168,18 +169,12 @@ export function useGarageCaseCreate(
   return {
     form,
     /** Mã phiếu tiếp nhận nguồn (hiện ở tiêu đề). */
-    receptionNo: prefill.data?.extraData?.reception?.receptionNo ?? null,
-    loading: !!fromReception && prefill.isLoading,
-    /** Phiếu tiếp nhận không tạo được phiếu (đã gắn RO, sai trạng thái, không tồn tại). */
-    loadError: prefill.error
-      ? extractV2ApiError(
-          prefill.error,
-          t(
-            "v2.garageCasesPage.create.draftFailed",
-            "Không lấy được dữ liệu phiếu tiếp nhận",
-          ),
-        )
-      : null,
+    receptionNo: source.receptionNo,
+    /** Mã phiếu gốc khi nhân bản (hiện ở tiêu đề). */
+    cloneCode: source.cloneCode,
+    loading: source.loading,
+    /** Nguồn không dùng được (phiếu tiếp nhận đã gắn RO, phiếu gốc không tồn tại...). */
+    loadError: source.loadError,
     categoryId: active?.categoryId ?? null,
     setCategoryId: (categoryId: string | null) => update({ categoryId }),
     dirty: !!active?.dirty,

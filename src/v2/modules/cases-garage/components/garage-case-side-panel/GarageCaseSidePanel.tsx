@@ -16,7 +16,10 @@ import {
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Icon } from "@/v2/shared/components/atoms/v2-icon";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
+import { CaseReceptionLink } from "@/v2/modules/vehicle-receptions-garage";
+import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { cn } from "@/v2/shared/utils/cn";
 import { useCaseConfigOptionsQuery } from "../../api/queries/useCaseConfigOptionsQuery";
 import type { GarageCaseConfigFormState } from "../../hooks/useGarageCaseConfigEdit";
@@ -88,12 +91,24 @@ export function GarageCaseSidePanel({
   focusField,
 }: GarageCaseSidePanelProps) {
   const { t } = useV2Translation();
+  const canReadReceptions = useV2HasPermission({
+    collection: V2ErpResource.GARAGE_VEHICLE_RECEPTIONS,
+    action: V2ErpAction.READ,
+  });
   return (
     <>
       <GarageCaseWarningsSection codes={record.dataWarnings} />
       <GarageCaseGeneralInfo
         record={record}
         editing={Boolean(form)}
+        receptionSlot={
+          canReadReceptions ? (
+            <CaseReceptionLink
+              caseId={record.id}
+              editing={Boolean(form || headerEdit)}
+            />
+          ) : undefined
+        }
         hideCustomer={!financialsOnly}
         hideVehicle={!financialsOnly}
         headerEdit={!financialsOnly ? headerEdit : undefined}
@@ -114,9 +129,9 @@ export function GarageCaseSidePanel({
                 "Trạng thái phiếu",
               )}
               className={cn(
-                "inline-flex h-6 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors hover:border-primary/60 hover:bg-primary/5 hover:text-primary",
+                "inline-flex h-6 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors hover:border-primary hover:bg-surface-hover hover:text-primary",
                 record.statusName?.trim()
-                  ? "border border-border bg-muted/40 text-foreground"
+                  ? "border border-border bg-muted text-foreground"
                   : "border border-dashed border-border bg-transparent text-muted-fg",
               )}
               onClick={() => onQuickEdit("status")}

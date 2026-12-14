@@ -58,4 +58,21 @@ describe("useGarageCaseOpenParam", () => {
     act(() => result.current.close());
     expect(window.location.search).toBe("?tab=cases");
   });
+
+  it("openClone mở form tạo kèm cloneFrom; mở phiếu khác hoặc đóng thì bỏ cloneFrom", () => {
+    const { result } = renderHook(() => useGarageCaseOpenParam());
+    act(() => result.current.openClone("c7"));
+    expect(window.location.search).toBe("?tab=cases&open=new&cloneFrom=c7");
+    expect(result.current.creating).toBe(true);
+    expect(result.current.cloneFrom).toBe("c7");
+    expect(result.current.fromReception).toBeNull();
+
+    act(() => result.current.open("c9"));
+    expect(window.location.search).toBe("?tab=cases&open=c9");
+    expect(result.current.cloneFrom).toBeNull();
+
+    act(() => result.current.openClone("c7"));
+    act(() => result.current.close());
+    expect(window.location.search).toBe("?tab=cases");
+  });
 });

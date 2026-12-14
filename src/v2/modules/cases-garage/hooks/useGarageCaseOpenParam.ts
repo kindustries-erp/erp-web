@@ -14,6 +14,8 @@ const EDIT_MODE = "edit";
 /** `open=new`: form tạo phiếu; kèm `fromReception=<id>` khi điền sẵn từ phiếu tiếp nhận. */
 const NEW = "new";
 const FROM_RECEPTION = "fromReception";
+/** `open=new&cloneFrom=<id>`: form tạo phiếu điền sẵn từ phiếu có sẵn (nhân bản). */
+const CLONE_FROM = "cloneFrom";
 
 export interface GarageCaseOpenOptions {
   tab?: GarageCaseDrawerTab;
@@ -23,7 +25,8 @@ export interface GarageCaseOpenOptions {
 
 /**
  * Phiếu đang mở nằm trên URL (`?open=<id>`; thêm `openTab=financials`, `openMode=edit` khi cần).
- * `?open=new` là form tạo phiếu (`creating`), `fromReception` là phiếu tiếp nhận để điền sẵn.
+ * `?open=new` là form tạo phiếu (`creating`), `fromReception` là phiếu tiếp nhận để điền sẵn,
+ * `cloneFrom` là phiếu dịch vụ được nhân bản.
  * Mở bằng push để nút Back đóng lại; đóng bằng replace để không thêm lịch sử.
  */
 export function useGarageCaseOpenParam() {
@@ -32,6 +35,7 @@ export function useGarageCaseOpenParam() {
   const creating = rawOpen === NEW;
   const openId = creating ? null : rawOpen;
   const fromReception = creating ? params.get(FROM_RECEPTION) : null;
+  const cloneFrom = creating && !fromReception ? params.get(CLONE_FROM) : null;
   const openTab =
     params.get(OPEN_TAB) === GarageCaseDrawerTab.FINANCIALS
       ? GarageCaseDrawerTab.FINANCIALS
@@ -44,6 +48,7 @@ export function useGarageCaseOpenParam() {
       updateV2SearchParams((search) => {
         search.set(OPEN, id);
         search.delete(FROM_RECEPTION);
+        search.delete(CLONE_FROM);
         if (tab === GarageCaseDrawerTab.FINANCIALS) search.set(OPEN_TAB, tab);
         else search.delete(OPEN_TAB);
         if (edit) search.set(OPEN_MODE, EDIT_MODE);
@@ -59,8 +64,22 @@ export function useGarageCaseOpenParam() {
         search.set(OPEN, NEW);
         search.delete(OPEN_TAB);
         search.delete(OPEN_MODE);
+        search.delete(CLONE_FROM);
         if (receptionId) search.set(FROM_RECEPTION, receptionId);
         else search.delete(FROM_RECEPTION);
+      }, "push"),
+    [],
+  );
+
+  /** Nhân bản: mở form tạo phiếu điền sẵn từ phiếu `caseId`; chỉ ghi khi bấm Lưu. */
+  const openClone = React.useCallback(
+    (caseId: string) =>
+      updateV2SearchParams((search) => {
+        search.set(OPEN, NEW);
+        search.set(CLONE_FROM, caseId);
+        search.delete(FROM_RECEPTION);
+        search.delete(OPEN_TAB);
+        search.delete(OPEN_MODE);
       }, "push"),
     [],
   );
@@ -70,6 +89,7 @@ export function useGarageCaseOpenParam() {
       updateV2SearchParams((search) => {
         search.delete(OPEN);
         search.delete(FROM_RECEPTION);
+        search.delete(CLONE_FROM);
         search.delete(OPEN_TAB);
         search.delete(OPEN_MODE);
       }),
@@ -88,8 +108,10 @@ export function useGarageCaseOpenParam() {
     openEdit,
     creating,
     fromReception,
+    cloneFrom,
     open,
     openNew,
+    openClone,
     close,
     consumeEdit,
   };

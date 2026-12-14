@@ -76,7 +76,7 @@ export function useGarageCasesListTab({
     collection: V2ErpResource.GARAGE,
     action: V2ErpAction.CREATE,
   });
-  const { open, openNew } = useGarageCaseOpenParam();
+  const { open, openNew, openClone } = useGarageCaseOpenParam();
   const categories = useCaseConfigOptionsQuery().data?.categories;
   const views = useGarageCaseTableViews(GARAGE_CASES_TABLE_ID);
   const { statusGroup, setStatusGroup } = useGarageCaseStatusGroup();
@@ -175,11 +175,13 @@ export function useGarageCasesListTab({
         onOpenEdit: (item) => open(item.id, { edit: true }),
         onOpenFinancials: (item) =>
           open(item.id, { tab: GarageCaseDrawerTab.FINANCIALS }),
+        canCreate,
+        onClone: (item) => openClone(item.id),
         onPrint: (item, kind) => {
           void printRow(item, kind);
         },
       }),
-    [t, canUpdate, open, printRow],
+    [t, canUpdate, canCreate, open, openClone, printRow],
   );
 
   const handleRowDoubleClick = React.useCallback(

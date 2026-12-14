@@ -91,6 +91,8 @@ export interface GarageCaseDrawerProps {
   financialsRightPanel?: React.ReactNode;
   /** Mở drawer Chứng từ liên kết từ nút ở footer. */
   onOpenLinkedDocs?: () => void;
+  /** Nhân bản phiếu: mở form tạo phiếu điền sẵn (module quyết định theo quyền tạo). */
+  onClone?: () => void;
   linkedDocsCount?: number;
   miniView?: V2StandardDrawerProps["miniView"];
 }

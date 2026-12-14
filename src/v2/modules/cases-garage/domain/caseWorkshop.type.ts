@@ -1,3 +1,4 @@
+import type { WorkshopReceptionView } from "@/v2/core/cases-garage";
 import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
 import type { CaseProgressItem, CaseProgressStatus } from "./caseProgress.type";
 
@@ -22,8 +23,14 @@ export interface CaseWorkshopBoardItem extends CaseProgressItem {
   lastNote: string | null;
 }
 
+/** Phiếu tiếp nhận chưa gắn phiếu dịch vụ (`receptions` của board), hiện ở cột Tiếp nhận. */
+export type WorkshopReceptionItem = WorkshopReceptionView;
+
 export type CaseWorkshopBoardResponse =
-  V2PaginatedResponse<CaseWorkshopBoardItem>;
+  V2PaginatedResponse<CaseWorkshopBoardItem> & {
+    /** Không tính vào phân trang; rỗng khi đang lọc phân loại. API cũ không có trường này. */
+    receptions?: WorkshopReceptionItem[];
+  };
 
 export interface CaseWorkshopBoardParams {
   page?: number;

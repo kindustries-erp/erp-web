@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { GARAGE_WORKSHOP_BOARD_QUERY_KEY } from "@/v2/core/cases-garage";
 import type {
   ChecklistDraft,
   ReceptionCheckSection,
@@ -13,11 +14,18 @@ import {
   type UploadPhotosInput,
 } from "../vehicleReceptionsGarageApi";
 
-/** Mọi lệnh ghi của phiếu; API trả chi tiết mới nên ghi thẳng vào cache chi tiết. */
+/**
+ * Mọi lệnh ghi của phiếu; API trả chi tiết mới nên ghi thẳng vào cache chi tiết.
+ * Phiếu chưa gắn phiếu dịch vụ hiện ở cột Tiếp nhận của board xưởng, nên đổi header/trạng thái thì làm mới board.
+ */
 export function useVehicleReceptionMutations() {
   const qc = useQueryClient();
-  const settle = (detail?: ReceptionDetail) => {
+  const refreshLists = () => {
     void qc.invalidateQueries({ queryKey: receptionKeys.lists() });
+    void qc.invalidateQueries({ queryKey: GARAGE_WORKSHOP_BOARD_QUERY_KEY });
+  };
+  const settle = (detail?: ReceptionDetail) => {
+    refreshLists();
     if (detail) qc.setQueryData(receptionKeys.detail(detail.id), detail);
   };
   const refetchDetail = (id: string) => {
@@ -52,8 +60,7 @@ export function useVehicleReceptionMutations() {
   });
   const remove = useMutation({
     mutationFn: api.remove,
-    onSuccess: () =>
-      void qc.invalidateQueries({ queryKey: receptionKeys.lists() }),
+    onSuccess: refreshLists,
   });
   const uploadPhotos = useMutation({
     mutationFn: async (v: { id: string } & UploadPhotosInput) =>

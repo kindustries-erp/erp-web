@@ -540,6 +540,7 @@ export const v2Vi = {
       rejectCount: "Vượt quá số tệp cho phép",
       emptyTitle: "Chưa có dữ liệu",
     },
+    kanban: { emptyLane: "Chưa có mục nào" },
     table: v2ViTable,
     auth: {
       title: "Đăng nhập",

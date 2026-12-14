@@ -28,6 +28,7 @@ export function GarageCaseGeneralInfo({
   editing = false,
   notesField,
   statusSlot,
+  receptionSlot,
   compact = false,
   headerEdit,
   hideCustomer = false,
@@ -40,6 +41,8 @@ export function GarageCaseGeneralInfo({
   notesField?: React.ReactNode;
   /** Ô đổi trạng thái thay cho text chỉ xem ở dòng Trạng thái. */
   statusSlot?: React.ReactNode;
+  /** Phiếu tiếp nhận đã gắn, hiện ngay dưới Số chứng từ; nơi dùng ghép vào, bỏ trống thì không có dòng này. */
+  receptionSlot?: React.ReactNode;
   /** Ẩn các trường trùng lặp với Thông tin phiếu (tùy chọn). */
   compact?: boolean;
   /** Khi đang sửa trên drawer chi tiết: cho sửa luôn các field cố vấn/ngày/chẩn đoán ngay trong section này. */
@@ -53,23 +56,36 @@ export function GarageCaseGeneralInfo({
   const hasSource = Boolean(
     record.customerSourceName || record.customerSourceCode,
   );
+  const rows = buildGarageCaseGeneralRows(
+    t,
+    record,
+    statusSlot,
+    compact,
+    headerEdit,
+    hideCustomer,
+    hideVehicle,
+    editing,
+    notesField,
+  ).flatMap((row) =>
+    row.key === "caseCode" && receptionSlot
+      ? [
+          row,
+          {
+            key: "reception",
+            label: t(
+              "v2.garageCaseSidePanel.general.reception",
+              "Phiếu tiếp nhận",
+            ),
+            value: receptionSlot,
+          },
+        ]
+      : [row],
+  );
   return (
     <DrawerSection
       title={t("v2.garageCaseSidePanel.general.title", "Thông tin chung")}
     >
-      <V2DrawerRowList
-        rows={buildGarageCaseGeneralRows(
-          t,
-          record,
-          statusSlot,
-          compact,
-          headerEdit,
-          hideCustomer,
-          hideVehicle,
-          editing,
-          notesField,
-        )}
-      />
+      <V2DrawerRowList rows={rows} />
       {hasSource && (
         <V2Text variant="caption" color="muted">
           {t(

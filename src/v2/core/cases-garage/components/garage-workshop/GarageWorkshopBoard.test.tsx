@@ -5,13 +5,18 @@ import {
   WORKSHOP_FIXTURE_NOW,
   workshopCaseFixture,
 } from "../../workshop/garageWorkshop.fixtures";
-import type { WorkshopCaseView } from "../../workshop";
+import type {
+  WorkshopBoardEntry,
+  WorkshopCaseView,
+  WorkshopReceptionView,
+} from "../../workshop";
 import { GarageWorkshopBoard } from "./GarageWorkshopBoard";
 import { GarageWorkshopMobileList } from "./GarageWorkshopMobileList";
 
-let boardProps: V2KanbanBoardProps<WorkshopCaseView> | null = null;
+type Entry = WorkshopBoardEntry<WorkshopCaseView>;
+let boardProps: V2KanbanBoardProps<Entry> | null = null;
 vi.mock("@/v2/shared/components/organisms/v2-kanban-board", () => ({
-  V2KanbanBoard: (p: V2KanbanBoardProps<WorkshopCaseView>) => {
+  V2KanbanBoard: (p: V2KanbanBoardProps<Entry>) => {
     boardProps = p;
     return (
       <div>
@@ -19,7 +24,7 @@ vi.mock("@/v2/shared/components/organisms/v2-kanban-board", () => ({
           <section key={l.id} data-testid={`lane-${l.id}`}>
             {l.title} ({l.badgeCount})
             {l.items.map((it) => (
-              <div key={it.id}>{p.renderCard(it, l.id)}</div>
+              <div key={p.getItemId(it)}>{p.renderCard(it, l.id)}</div>
             ))}
           </section>
         ))}
@@ -43,6 +48,19 @@ const items = [
   }),
 ];
 const NOW = WORKSHOP_FIXTURE_NOW;
+const reception: WorkshopReceptionView = {
+  id: "r1",
+  receptionNo: "TN-2612-0001",
+  status: "RECEIVED",
+  licensePlate: "51A-999",
+  customerName: "Khách tiếp nhận",
+  vehicleBrandName: null,
+  vehicleModelName: null,
+  customerRequest: "Kiểm tra phanh",
+  receivedAt: null,
+  createdAt: NOW.toISOString(),
+};
+const caseEntry = (item: WorkshopCaseView): Entry => ({ kind: "case", item });
 
 describe("GarageWorkshopBoard", () => {
   it("5 cột status v2 có số xe; trong cột xếp theo thứ tự status nhỏ", () => {
@@ -64,7 +82,10 @@ describe("GarageWorkshopBoard", () => {
     expect(screen.getByTestId("lane-IN_PROGRESS")).toHaveTextContent(
       "Đang làm (2)",
     );
-    expect(boardProps?.lanes[2].items.map((i) => i.id)).toEqual(["b", "a"]);
+    expect(boardProps?.lanes[2].items.map((i) => i.item.id)).toEqual([
+      "b",
+      "a",
+    ]);
     expect(boardProps?.isDragDisabled).toBe(false);
   });
 
@@ -83,8 +104,8 @@ describe("GarageWorkshopBoard", () => {
     );
     const drop = (target: string) =>
       boardProps?.onCardDrop?.({
-        itemId: "a",
-        item: items[0],
+        itemId: "case:a",
+        item: caseEntry(items[0]),
         sourceLaneId: "IN_PROGRESS",
         targetLaneId: target,
         targetIndex: 0,
@@ -123,7 +144,66 @@ describe("GarageWorkshopBoard", () => {
   });
 });
 
+describe("GarageWorkshopBoard: phiếu tiếp nhận", () => {
+  it("phiếu tiếp nhận ở đầu cột Tiếp nhận, không kéo được, bấm mở phiếu", () => {
+    const onOpenReception = vi.fn();
+    const onMove = vi.fn();
+    render(
+      <GarageWorkshopBoard
+        items={items}
+        receptions={[reception]}
+        now={NOW}
+        canMoveStatus
+        onMoveStatus={onMove}
+        onOpen={vi.fn()}
+        onOpenReception={onOpenReception}
+      />,
+    );
+    const intake = boardProps?.lanes[0];
+    expect(intake?.badgeCount).toBe(2);
+    expect(intake?.items.map((e) => boardProps?.getItemId(e))).toEqual([
+      "reception:r1",
+      "case:c",
+    ]);
+    expect(boardProps?.isItemDragDisabled?.(intake!.items[0])).toBe(true);
+    expect(boardProps?.isItemDragDisabled?.(intake!.items[1])).toBe(false);
+    boardProps?.onCardDrop?.({
+      itemId: "reception:r1",
+      item: intake!.items[0],
+      sourceLaneId: "INTAKE",
+      targetLaneId: "QUOTED",
+      targetIndex: 0,
+    });
+    expect(onMove).not.toHaveBeenCalled();
+    const card = screen.getByTestId("workshop-reception-card-r1");
+    expect(card).toHaveTextContent("51A-999");
+    expect(card).toHaveTextContent("Phiếu tiếp nhận");
+    expect(card).toHaveTextContent("Đã nhận xe");
+    expect(card).toHaveTextContent("Kiểm tra phanh");
+    fireEvent.click(card);
+    expect(onOpenReception).toHaveBeenCalledWith(reception);
+  });
+});
+
 describe("GarageWorkshopMobileList", () => {
+  it("tab Tiếp nhận đếm và hiện cả phiếu tiếp nhận", () => {
+    const onOpenReception = vi.fn();
+    render(
+      <GarageWorkshopMobileList
+        items={items}
+        receptions={[reception]}
+        now={NOW}
+        onOpen={vi.fn()}
+        onOpenReception={onOpenReception}
+        defaultStatus="INTAKE"
+      />,
+    );
+    const list = screen.getByTestId("workshop-mobile-list");
+    fireEvent.click(within(list).getByTestId("workshop-reception-card-r1"));
+    expect(onOpenReception).toHaveBeenCalledWith(reception);
+    expect(within(list).getByTestId("workshop-card-c")).toBeInTheDocument();
+  });
+
   it("mặc định mở tab Đang làm, đổi tab thì đổi danh sách, tab rỗng hiện thông báo", () => {
     const onOpen = vi.fn();
     render(

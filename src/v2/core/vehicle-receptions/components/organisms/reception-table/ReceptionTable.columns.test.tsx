@@ -93,6 +93,23 @@ describe("buildReceptionColumns", () => {
     }
   });
 
+  it("cột phiếu dịch vụ: đã gắn thì bấm mở phiếu, chưa gắn thì không có nút", () => {
+    const openCase = vi.fn();
+    const col = buildReceptionColumns(t, {
+      openDetail: vi.fn(),
+      openCase,
+    }).find((c) => c.key === "caseCode")!;
+    const linked = receptionDetail({ caseId: "k1", caseCode: "VV-1" });
+    const { unmount } = render(<>{col.cell?.(linked, 0)}</>);
+    fireEvent.click(screen.getByRole("button", { name: "VV-1" }));
+    expect(openCase).toHaveBeenCalledWith("k1");
+    unmount();
+    render(
+      <>{col.cell?.(receptionDetail({ caseId: null, caseCode: null }), 0)}</>,
+    );
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
   it("ẩn nút sao chép khi giá trị rỗng hoặc null", () => {
     const row = receptionDetail({
       licensePlate: "",

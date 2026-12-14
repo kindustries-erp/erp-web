@@ -27,6 +27,7 @@ import {
   GarageCaseEntryHeader,
 } from "../garage-case-entry-header";
 import { GarageCaseEntryInsurance } from "../garage-case-entry-insurance";
+import { GarageCaseEntryInvoice } from "../garage-case-entry-invoice";
 import { GarageCaseEntryLines } from "../garage-case-entry-lines";
 import {
   GARAGE_CASE_INSURANCE_QUOTE_KEYS,
@@ -154,6 +155,11 @@ export function GarageCaseEntryView({
           onChange={form?.onLinesChange}
           onAdd={form?.onAddLine}
           onRevertLine={onRevert && ((lineId) => onRevert({ lineId }))}
+        />
+        <GarageCaseEntryInvoice
+          record={record}
+          draft={form?.draft.quote}
+          onChange={form?.onQuoteChange}
         />
       </DrawerSection>
       <V2Stack gap="sm" className="xl:flex-row">

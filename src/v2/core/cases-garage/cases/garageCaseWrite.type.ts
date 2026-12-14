@@ -49,6 +49,8 @@ export interface GarageCaseQuotePayload {
   odometerKm?: number | null;
   previousOdometerKm?: number | null;
   isInsuranceVehicle?: boolean | null;
+  /** Khách muốn xuất hóa đơn. */
+  wantsInvoice?: boolean | null;
   /** Bảo hiểm trả (sau thuế); chỉ xe bảo hiểm, không vượt tổng phải thu. */
   insurerReceivableAmount?: number | null;
   deductibleAmount?: number | null;

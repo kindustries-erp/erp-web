@@ -48,6 +48,7 @@ export const garageCasesLocale: V2ModuleLocale = {
     },
     caseDrawer: {
       title: "Sổ báo giá",
+      clone: "Nhân bản",
       tabs: {
         detail: "Chi tiết",
         customer: "Chi tiết theo khách hàng",
@@ -147,6 +148,8 @@ export const garageCasesLocale: V2ModuleLocale = {
       edit: "Chỉnh sửa",
       classify: "Phân loại",
       reconcile: "Đối soát",
+      clone: "Nhân bản",
+      noCreatePermission: "Bạn không có quyền tạo phiếu garage",
       noUpdatePermission: "Bạn không có quyền sửa phiếu garage",
     },
     traceability: {
@@ -308,6 +311,11 @@ export const garageCasesLocale: V2ModuleLocale = {
         worker: "Người làm",
         overdue: "Trễ hẹn",
         open: "Cập nhật tiến độ xe {{plate}}",
+        reception: "Phiếu tiếp nhận",
+        receptionDraft: "Nháp",
+        receptionReceived: "Đã nhận xe",
+        waitingQuote: "Chờ báo giá",
+        openReception: "Mở phiếu tiếp nhận {{no}}",
       },
       drawer: {
         title: "Tiến độ xe {{plate}}",
@@ -562,6 +570,7 @@ export const garageCasesLocale: V2ModuleLocale = {
     },
     caseDrawer: {
       title: "Quotation",
+      clone: "Duplicate",
       tabs: {
         detail: "Details",
         customer: "By customer",
@@ -661,6 +670,8 @@ export const garageCasesLocale: V2ModuleLocale = {
       edit: "Edit",
       classify: "Classify",
       reconcile: "Reconcile",
+      clone: "Duplicate",
+      noCreatePermission: "You do not have permission to create garage cases",
       noUpdatePermission: "You are not allowed to edit garage cases",
     },
     traceability: {
@@ -823,6 +834,11 @@ export const garageCasesLocale: V2ModuleLocale = {
         worker: "Worker",
         overdue: "Overdue",
         open: "Update progress of vehicle {{plate}}",
+        reception: "Reception form",
+        receptionDraft: "Draft",
+        receptionReceived: "Received",
+        waitingQuote: "Waiting for quote",
+        openReception: "Open reception form {{no}}",
       },
       drawer: {
         title: "Progress of vehicle {{plate}}",

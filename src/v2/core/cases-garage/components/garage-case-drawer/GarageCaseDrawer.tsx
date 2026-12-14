@@ -58,7 +58,7 @@ export function GarageCaseDrawer(props: GarageCaseDrawerProps) {
     <V2SectionNav
       variant={V2SectionNavVariant.HEADER}
       items={sectionNav.items}
-      ariaLabel={t("v2.garageCaseEntry.headerTitle", "Tiến độ phiếu")}
+      ariaLabel={t("v2.garageCaseEntry.progressNav", "Tiến độ phiếu")}
       scrollRootRef={sectionNav.scrollRootRef}
     />
   ) : undefined;
@@ -85,6 +85,7 @@ export function GarageCaseDrawer(props: GarageCaseDrawerProps) {
         caseRecord ? props.sync : undefined,
         props.onOpenLinkedDocs,
         props.linkedDocsCount ?? props.badges?.documents,
+        caseRecord ? props.onClone : undefined,
       )}
       actionDropdownItems={buildGarageCaseDrawerPrintItems(
         t,

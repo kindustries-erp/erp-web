@@ -31,6 +31,7 @@ export const garageCaseSidePanelLocale: V2ModuleLocale = {
     general: {
       title: "Thông tin chung",
       caseCode: "Số chứng từ",
+      reception: "Phiếu tiếp nhận",
       plate: "Biển số xe",
       customer: "Khách hàng",
       voucherCustomer: "Tên trên phiếu",
@@ -68,6 +69,7 @@ export const garageCaseSidePanelLocale: V2ModuleLocale = {
     general: {
       title: "General information",
       caseCode: "Voucher number",
+      reception: "Reception form",
       plate: "License plate",
       customer: "Customer",
       voucherCustomer: "Name on voucher",

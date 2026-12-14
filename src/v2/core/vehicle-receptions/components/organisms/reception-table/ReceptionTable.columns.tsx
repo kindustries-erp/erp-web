@@ -18,6 +18,8 @@ type Translate = (key: string, fallback?: string) => string;
 
 export interface ReceptionColumnOptions {
   openDetail: (row: ReceptionListItem) => void;
+  /** Mở phiếu dịch vụ đã gắn; thiếu thì cột chỉ hiện chữ. */
+  openCase?: (caseId: string) => void;
 }
 
 const k = (key: string) => `v2.vehicleReceptions.${key}`;
@@ -25,7 +27,7 @@ const k = (key: string) => `v2.vehicleReceptions.${key}`;
 /** Cột bảng phiếu tiếp nhận; khóa cột trùng whitelist lọc/sắp của API. */
 export const buildReceptionColumns = (
   t: Translate,
-  { openDetail }: ReceptionColumnOptions,
+  { openDetail, openCase }: ReceptionColumnOptions,
 ): V2Column<ReceptionListItem>[] => {
   const opt = (prefix: string, values: string[]) =>
     values.map((v) => ({ value: v, label: t(k(`${prefix}.${v}`), v) }));
@@ -138,7 +140,19 @@ export const buildReceptionColumns = (
       label: t(k("fields.caseCode")),
       size: 140,
       mobileSlot: "hidden",
-      cell: (row) => <V2TableText text={row.caseCode ?? "—"} />,
+      cell: (row) => {
+        const { caseId, caseCode } = row;
+        const open =
+          openCase && caseId && caseCode ? () => openCase(caseId) : undefined;
+        return (
+          <V2TableText
+            text={caseCode ?? "—"}
+            enableCopy={Boolean(caseCode)}
+            onTextClick={open}
+            onDrawerClick={open}
+          />
+        );
+      },
     },
     {
       key: "odometerKm",

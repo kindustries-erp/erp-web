@@ -16,6 +16,34 @@ const edit = {
 };
 
 describe("buildGarageCaseDrawerActions", () => {
+  it("đang xem có nút Nhân bản khi được truyền onClone; đang sửa thì không", () => {
+    const onClone = vi.fn();
+    const actions =
+      buildGarageCaseDrawerActions(
+        t,
+        edit,
+        false,
+        undefined,
+        undefined,
+        0,
+        onClone,
+      ) ?? [];
+    const clone = actions.find((a) => a.label === "Nhân bản");
+    clone?.onClick?.();
+    expect(onClone).toHaveBeenCalled();
+    const editingActions =
+      buildGarageCaseDrawerActions(
+        t,
+        { ...edit, editing: true },
+        false,
+        undefined,
+        undefined,
+        0,
+        onClone,
+      ) ?? [];
+    expect(editingActions.some((a) => a.label === "Nhân bản")).toBe(false);
+  });
+
   it("mobile có nút sửa ở chân drawer; desktop dùng nút trên đầu", () => {
     const [action] = buildGarageCaseDrawerActions(t, edit, true) ?? [];
     action.onClick?.();

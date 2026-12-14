@@ -14,6 +14,7 @@ import {
   garageCaseQuoteRateBase,
   garageCaseQuoteViewText,
   type GarageCaseQuoteDraft,
+  type GarageCaseQuoteFlagKey,
   type GarageCaseQuoteKey,
 } from "../garageCaseEntryQuote.helper";
 import "../garageCaseEntry.locale";
@@ -56,7 +57,7 @@ export function GarageCaseEntryInsurance({
   const afterPenalty = garageCaseQuoteRateBase(values, preTaxAmount);
 
   const fieldItem = (
-    key: Exclude<GarageCaseQuoteKey, "isInsuranceVehicle">,
+    key: Exclude<GarageCaseQuoteKey, GarageCaseQuoteFlagKey>,
     label: string,
     helperText?: string,
   ): V2DrawerFieldItem => {
@@ -145,7 +146,7 @@ export function GarageCaseEntryInsurance({
   return (
     <V2Stack gap="sm" data-testid="garage-case-entry-insurance">
       <V2Stack gap="sm" className="flex-row flex-wrap items-center">
-        <V2Text variant="label" className="text-foreground/85">
+        <V2Text variant="label" className="text-foreground">
           {t(
             "v2.garageCaseEntry.quote.fields.isInsuranceVehicle",
             "Xe bảo hiểm",

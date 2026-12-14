@@ -26,6 +26,8 @@ export * from "./v2-popover";
 export * from "./v2-info-hint";
 export * from "./v2-section-nav";
 export * from "./v2-amount-in-words";
+export * from "./v2-money-input";
+export * from "./v2-linked-document";
 export * from "./v2-drawer-related-deck";
 export * from "./v2-dropdown";
 export * from "./v2-tab-bar";

@@ -1,12 +1,5 @@
 import * as React from "react";
-import {
-  Calculator,
-  Car,
-  Coins,
-  ShieldCheck,
-  Users,
-  Wrench,
-} from "lucide-react";
+import { Coins, ShieldCheck, Users, Wrench } from "lucide-react";
 import {
   findV2ScrollParent,
   V2SectionStatus,
@@ -17,7 +10,7 @@ import type { GarageCaseDrawerEntryProgress } from "./GarageCaseDrawer.type";
 
 /**
  * Tạo danh sách bước tiến độ (`V2SectionNav`) cho `GarageCaseDrawer`, theo đúng chuẩn Thu Chi Garage V2:
- * chế độ xem chỉ hiện đã có / chưa có (COMPLETE / EMPTY); chế độ sửa mới validate (PARTIAL / ERROR + progress).
+ * dùng cho drawer chi tiết và drawer tạo phiếu. Chế độ xem chỉ hiện đã có / chưa có (COMPLETE / EMPTY); chế độ sửa mới validate (PARTIAL / ERROR + progress).
  */
 export function useGarageCaseSectionNav(
   progress?: GarageCaseDrawerEntryProgress,
@@ -59,23 +52,18 @@ export function useGarageCaseSectionNav(
     const summaryStatus = done(progress.linesCount > 0);
 
     return [
+      // Khách hàng và xe nằm cùng một hàng nên gộp thành một bước, cuộn tới section khách hàng.
       {
         key: "customer",
-        label: t("v2.garageCaseEntry.customerTitle", "Thông tin khách hàng"),
-        shortLabel: t("v2.garageCaseEntry.customerShort", "Khách hàng"),
+        label: t(
+          "v2.garageCaseEntry.customerVehicleTitle",
+          "Thông tin khách hàng & xe",
+        ),
+        shortLabel: t(
+          "v2.garageCaseEntry.customerVehicleShort",
+          "Khách hàng & xe",
+        ),
         icon: Users,
-        status: headerStatus,
-        progress: editing
-          ? headerStatus === V2SectionStatus.COMPLETE
-            ? 1
-            : 0.5
-          : undefined,
-      },
-      {
-        key: "header",
-        label: t("v2.garageCaseEntry.headerTitle", "Thông tin xe"),
-        shortLabel: t("v2.garageCaseEntry.headerTitle", "Thông tin xe"),
-        icon: Car,
         status: headerStatus,
         progress: editing
           ? headerStatus === V2SectionStatus.COMPLETE
@@ -91,23 +79,18 @@ export function useGarageCaseSectionNav(
         status: linesStatus,
         progress: editing ? (progress.linesCount > 0 ? 1 : 0) : undefined,
       },
+      // Bảo hiểm và báo giá nằm cùng một hàng nên gộp thành một bước, cuộn tới section bảo hiểm.
       {
         key: "insurance",
-        label: t("v2.garageCaseEntry.insuranceTitle", "Bảo hiểm & Giảm trừ"),
-        shortLabel: t("v2.garageCaseEntry.insuranceShort", "Bảo hiểm"),
+        label: t(
+          "v2.garageCaseEntry.insuranceQuoteTitle",
+          "Bảo hiểm & báo giá",
+        ),
+        shortLabel: t(
+          "v2.garageCaseEntry.insuranceQuoteShort",
+          "Bảo hiểm & báo giá",
+        ),
         icon: ShieldCheck,
-        status: quoteStatus,
-        progress: editing
-          ? quoteStatus === V2SectionStatus.COMPLETE
-            ? 1
-            : 0
-          : undefined,
-      },
-      {
-        key: "quote",
-        label: t("v2.garageCaseEntry.quoteTitle", "Thông tin báo giá"),
-        shortLabel: t("v2.garageCaseEntry.quoteTitle", "Báo giá"),
-        icon: Calculator,
         status: quoteStatus,
         progress: editing
           ? quoteStatus === V2SectionStatus.COMPLETE

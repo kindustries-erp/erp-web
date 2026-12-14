@@ -23,6 +23,22 @@ describe("GarageCaseGeneralInfo", () => {
     expect(screen.queryByRole("combobox")).toBeNull();
   });
 
+  it("receptionSlot: dòng Phiếu tiếp nhận nằm giữa Số chứng từ và Trạng thái; không truyền thì không có dòng", () => {
+    const { container, rerender } = render(
+      <GarageCaseGeneralInfo record={caseItem()} receptionSlot="TN-1" />,
+    );
+    const text = container.textContent ?? "";
+    expect(text).toContain("TN-1");
+    expect(text.indexOf("Số chứng từ")).toBeLessThan(
+      text.indexOf("Phiếu tiếp nhận"),
+    );
+    expect(text.indexOf("Phiếu tiếp nhận")).toBeLessThan(
+      text.indexOf("Trạng thái"),
+    );
+    rerender(<GarageCaseGeneralInfo record={caseItem()} />);
+    expect(container).not.toHaveTextContent("Phiếu tiếp nhận");
+  });
+
   it("chế độ sửa thay dòng ghi chú bằng ô được truyền vào", () => {
     const { container } = render(
       <GarageCaseGeneralInfo

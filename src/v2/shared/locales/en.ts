@@ -542,6 +542,7 @@ export const v2En: V2Dictionary = {
       rejectCount: "Too many files",
       emptyTitle: "No data yet",
     },
+    kanban: { emptyLane: "No items yet" },
     table: v2EnTable,
     auth: {
       title: "Sign In",

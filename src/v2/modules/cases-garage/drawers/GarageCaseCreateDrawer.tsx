@@ -4,8 +4,14 @@ import {
   buildGarageCaseDrawerPrintItems,
   GarageCaseCategoryField,
   GarageCaseEntryView,
+  useGarageCaseSectionNav,
   type GarageCaseDetail,
 } from "@/v2/core/cases-garage";
+import {
+  V2SectionNav,
+  V2SectionNavVariant,
+} from "@/v2/shared/components/molecules/v2-section-nav";
+import { useViewport } from "@/v2/shared/hooks/useViewport";
 import {
   V2DrawerMode,
   V2DrawerSize,
@@ -18,6 +24,7 @@ import {
 } from "../components/garage-case-print";
 import { useCaseConfigOptionsQuery } from "../api/queries/useCaseConfigOptionsQuery";
 import { useGarageCaseCreate } from "../hooks/useGarageCaseCreate";
+import { buildGarageCaseEntryProgress } from "./GarageCaseDetailDrawer.helper";
 
 /**
  * Phiếu ảo cho form nhập liệu: phiếu ERP (SĐT bắt buộc, không khóa field nào), chưa có dòng.
@@ -32,6 +39,10 @@ const NEW_RECORD = {
 export interface GarageCaseCreateDrawerProps {
   /** Phiếu tiếp nhận để điền sẵn và gắn khi lưu; null là phiếu độc lập. */
   fromReception: string | null;
+  /** Phiếu dịch vụ được nhân bản: điền sẵn từ phiếu này, lưu thành phiếu mới. */
+  cloneFrom?: string | null;
+  /** Chi nhánh ERP đang chọn, gắn cho phiếu tạo từ phiếu tiếp nhận. */
+  branchId?: string;
   onClose: () => void;
   /** Lưu xong: mở phiếu vừa tạo. */
   onCreated: (caseId: string) => void;
@@ -45,16 +56,33 @@ export interface GarageCaseCreateDrawerProps {
  */
 export function GarageCaseCreateDrawer({
   fromReception,
+  cloneFrom = null,
+  branchId,
   onClose,
   onCreated,
   PrintHeader,
 }: GarageCaseCreateDrawerProps) {
   const { t } = useV2Translation();
-  const c = useGarageCaseCreate(fromReception, onCreated);
+  const c = useGarageCaseCreate(fromReception, onCreated, cloneFrom, branchId);
   const title = t("v2.garageCasesPage.create.title", "Phiếu dịch vụ mới");
   // In báo giá ngay từ bản nháp, không cần lưu trước.
   const printer = useGarageCasePrint(NEW_RECORD, c.form?.draft);
   const configOptions = useCaseConfigOptionsQuery();
+  // Thanh tiến độ giống drawer chi tiết khi sửa (luôn ở chế độ nhập nên validate theo bản nháp).
+  const { isMobile } = useViewport();
+  const sectionNav = useGarageCaseSectionNav(
+    c.form ? buildGarageCaseEntryProgress(NEW_RECORD, c.form) : undefined,
+    true,
+  );
+  const headerNav =
+    !isMobile && sectionNav.items.length > 0 ? (
+      <V2SectionNav
+        variant={V2SectionNavVariant.HEADER}
+        items={sectionNav.items}
+        ariaLabel={t("v2.garageCaseEntry.progressNav", "Tiến độ phiếu")}
+        scrollRootRef={sectionNav.scrollRootRef}
+      />
+    ) : undefined;
 
   return (
     <>
@@ -70,12 +98,18 @@ export function GarageCaseCreateDrawer({
                 defaultValue: "Từ phiếu tiếp nhận {{no}}",
                 no: c.receptionNo,
               })
-            : t(
-                "v2.garageCasesPage.create.hint",
-                "Nhập biển số, khách hàng và hạng mục rồi bấm Lưu",
-              )
+            : c.cloneCode
+              ? t("v2.garageCasesPage.create.fromClone", {
+                  defaultValue: "Nhân bản từ phiếu {{code}}",
+                  code: c.cloneCode,
+                })
+              : t(
+                  "v2.garageCasesPage.create.hint",
+                  "Nhập biển số, khách hàng và hạng mục rồi bấm Lưu",
+                )
         }
         size={V2DrawerSize.LG}
+        headerNav={headerNav}
         mode={V2DrawerMode.EDIT}
         loading={c.loading}
         error={c.loadError}
@@ -105,7 +139,10 @@ export function GarageCaseCreateDrawer({
         ]}
       >
         {c.form ? (
-          <div data-testid="garage-case-create-drawer">
+          <div
+            ref={sectionNav.anchorRef}
+            data-testid="garage-case-create-drawer"
+          >
             <GarageCaseEntryView
               record={NEW_RECORD}
               form={c.form}

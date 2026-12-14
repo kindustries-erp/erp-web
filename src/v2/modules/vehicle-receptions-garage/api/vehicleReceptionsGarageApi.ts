@@ -20,6 +20,8 @@ import { toFetchOptionsResult } from "@/v2/shared/utils/v2FetchOptionsAdapter";
 import { toV2ZaloPhone } from "@/v2/shared/utils/v2Phone";
 
 export const RECEPTIONS_BASE = "/api/v2/cases-garage/receptions";
+/** Chi nhánh ERP gắn cho phiếu dịch vụ tạo từ phiếu tiếp nhận (trùng header của API garage v2). */
+const ERP_BRANCH_HEADER = "x-erp-branch-id";
 const OPTIONS_PAGE_SIZE = 20;
 
 interface Envelope<T> {
@@ -110,6 +112,15 @@ export const vehicleReceptionsGarageApi = {
     >(RECEPTIONS_BASE, { params: toReceptionListParams(query, status) });
     return { items: data.items ?? [], total: data.pagination?.total ?? 0 };
   },
+  /** Phiếu tiếp nhận gắn với một phiếu dịch vụ (kể cả phiếu đã hủy), mới nhất trước. */
+  listByCase: async (caseId: string) => {
+    const { data } = await v2HttpClient.get<
+      V2PaginatedResponse<ReceptionListItem>
+    >(RECEPTIONS_BASE, {
+      params: { caseId, page: 1, pageSize: 20, sort: "-createdAt" },
+    });
+    return data.items ?? [];
+  },
   options: async (params: {
     columnKey: string;
     search?: string;
@@ -164,9 +175,14 @@ export const vehicleReceptionsGarageApi = {
    * Tạo phiếu dịch vụ từ form (đã điền sẵn và người dùng chỉnh) rồi gắn vào phiếu tiếp nhận.
    * Trả chi tiết phiếu tiếp nhận (đã có `caseId`, `caseCode`).
    */
-  createCase: (id: string, payload: object) =>
+  /** Có `branchId` thì phiếu dịch vụ thuộc chi nhánh đó, nhờ vậy hiện trên bảng xưởng lọc theo chi nhánh. */
+  createCase: (id: string, payload: object, branchId?: string) =>
     one<ReceptionDetail>(
-      v2HttpClient.post(`${RECEPTIONS_BASE}/${id}/create-case`, payload),
+      v2HttpClient.post(
+        `${RECEPTIONS_BASE}/${id}/create-case`,
+        payload,
+        branchId ? { headers: { [ERP_BRANCH_HEADER]: branchId } } : undefined,
+      ),
     ),
   cancel: (id: string, reason: string) =>
     one<ReceptionDetail>(

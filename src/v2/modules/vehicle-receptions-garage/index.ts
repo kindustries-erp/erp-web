@@ -7,6 +7,7 @@ export {
 export { CheckSettingsPanel } from "./pages/check-settings/CheckSettingsPanel";
 export { VehicleCheckSettingsPage } from "./pages/check-settings/VehicleCheckSettingsPage";
 export { ReceptionDrawer } from "./drawers/reception-drawer/ReceptionDrawer";
+export { CaseReceptionLink } from "./components/case-reception-link";
 export { useReceptionOpenParam } from "./hooks/useReceptionOpenParam";
 export {
   useCreateCaseFromReceptionMutation,

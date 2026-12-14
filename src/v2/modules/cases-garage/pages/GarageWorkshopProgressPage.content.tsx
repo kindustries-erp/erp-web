@@ -4,6 +4,7 @@ import {
 } from "@/v2/core/cases-garage";
 import { V2EmptyState, V2Stack, V2Text } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useReceptionOpenParam } from "@/v2/modules/vehicle-receptions-garage";
 import type { GarageWorkshopScreen } from "./GarageWorkshopProgressPage.screen";
 
 export interface GarageWorkshopBoardContentProps {
@@ -20,6 +21,9 @@ export function GarageWorkshopBoardContent({
 }: GarageWorkshopBoardContentProps) {
   const { t } = useV2Translation();
   const { vm, sc } = screen;
+  // Thẻ tiếp nhận mở drawer phiếu tiếp nhận (gắn ở trang Hoạt động garage, theo `?reception=`).
+  const { open: openReception } = useReceptionOpenParam();
+  const onOpenReception = (r: { id: string }) => openReception(r.id);
 
   if (vm.isError) {
     return (
@@ -54,8 +58,10 @@ export function GarageWorkshopBoardContent({
     return (
       <GarageWorkshopMobileList
         items={vm.items}
+        receptions={vm.receptions}
         now={vm.now}
         onOpen={vm.open}
+        onOpenReception={onOpenReception}
       />
     );
   }
@@ -63,11 +69,13 @@ export function GarageWorkshopBoardContent({
     <V2Stack grow className="min-h-0">
       <GarageWorkshopBoard
         items={vm.items}
+        receptions={vm.receptions}
         now={vm.now}
         canMoveStatus={vm.canMoveStatus}
         onMoveStatus={sc.request}
         onInvalidMove={sc.invalid}
         onOpen={vm.open}
+        onOpenReception={onOpenReception}
       />
     </V2Stack>
   );

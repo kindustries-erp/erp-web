@@ -1,7 +1,10 @@
 import { formatFullCurrency } from "@/v2/shared/utils/formatFullCurrency";
 import type { GarageCaseDetail, GarageCaseQuotePayload } from "../../cases";
+import { resolveGarageCaseWantsInvoice } from "./garageCaseEntryInvoice.helper";
 
 export type GarageCaseQuoteKey = keyof GarageCaseQuotePayload;
+/** Field bật/tắt, có điều khiển riêng ngoài lưới ô nhập. */
+export type GarageCaseQuoteFlagKey = "isInsuranceVehicle" | "wantsInvoice";
 
 export enum GarageCaseQuoteFieldKind {
   TEXT = "text",
@@ -12,7 +15,7 @@ export enum GarageCaseQuoteFieldKind {
 }
 
 export interface GarageCaseQuoteField {
-  key: Exclude<GarageCaseQuoteKey, "isInsuranceVehicle">;
+  key: Exclude<GarageCaseQuoteKey, GarageCaseQuoteFlagKey>;
   kind: GarageCaseQuoteFieldKind;
   /** Chỉ hiện và chỉ gửi khi là xe bảo hiểm. */
   insuranceOnly?: boolean;
@@ -75,6 +78,8 @@ export function garageCaseQuoteViewText(
 /** Nháp báo giá: chữ rỗng và số `null` là trống. */
 export type GarageCaseQuoteDraft = {
   isInsuranceVehicle: boolean;
+  /** Muốn xuất hóa đơn; lưu qua `buildGarageCaseInvoicePatch`. */
+  wantsInvoice: boolean;
 } & {
   [K in GarageCaseQuoteField["key"]]: string | number | null;
 };
@@ -83,7 +88,10 @@ const isText = (f: GarageCaseQuoteField) => f.kind === TEXT;
 
 /** Nháp trống (tạo phiếu mới). */
 export function createEmptyGarageCaseQuoteDraft(): GarageCaseQuoteDraft {
-  const draft: Record<string, unknown> = { isInsuranceVehicle: false };
+  const draft: Record<string, unknown> = {
+    isInsuranceVehicle: false,
+    wantsInvoice: false,
+  };
   for (const f of GARAGE_CASE_QUOTE_FIELDS)
     draft[f.key] = isText(f) ? "" : null;
   return draft as GarageCaseQuoteDraft;
@@ -97,6 +105,7 @@ export function createGarageCaseQuoteDraft(
   record: GarageCaseDetail,
 ): GarageCaseQuoteDraft {
   const draft = createEmptyGarageCaseQuoteDraft();
+  draft.wantsInvoice = resolveGarageCaseWantsInvoice(record);
   const quote = record.quoteDetail;
   if (!quote) return draft;
   const values = draft as Record<string, unknown>;

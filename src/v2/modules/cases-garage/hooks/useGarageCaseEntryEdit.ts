@@ -1,6 +1,7 @@
 import * as React from "react";
 import {
   activeGarageCaseLines,
+  applyGarageCaseLinesChange,
   buildGarageCaseEntrySavePlan,
   createGarageCaseEntryDraft,
   createGarageCaseLineDraft,
@@ -183,8 +184,10 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
           errors: active?.errors ?? null,
           onHeaderChange: (header: GarageCaseHeaderDraft) => update({ header }),
           onQuoteChange: (quote: GarageCaseQuoteDraft) => update({ quote }),
-          onLinesChange: (lines: GarageCaseEntryLineDraft[]) =>
-            update({ lines }),
+          onLinesChange: (lines: GarageCaseEntryLineDraft[]) => {
+            const next = applyGarageCaseLinesChange(draft, lines);
+            update({ lines: next.lines, quote: next.quote });
+          },
           onAddLine: (productTypeCode?: string) => {
             seq.current += 1;
             update({
