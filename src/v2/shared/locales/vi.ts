@@ -82,6 +82,8 @@ export const v2Vi = {
         opex: "Chi phí vận hành",
         journal: "Nhật ký chung",
         accounts: "Hệ thống tài khoản",
+        postingRules: "Quy tắc hạch toán",
+        journalV2: "Nhật ký chung (v2)",
         erpEmployees: "Nhân sự",
         attachments: "Tệp đính kèm",
         emailInbox: "Hộp thư",

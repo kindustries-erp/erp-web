@@ -3,7 +3,7 @@ import type { V2SummaryMetric } from "@/v2/shared/types/v2-table";
 
 export type InvoiceDirection = "IN" | "OUT";
 export type TaxTab = "all" | "new" | "replacement" | "adjustment";
-export type PostingStatus = "POSTED" | "UNPOSTED";
+export type PostingStatus = "POSTED" | "PENDING" | "UNPOSTED";
 export type InvoiceView = "overview" | "audit" | "tax";
 export type InvoiceDetailMode = "view" | "edit";
 export type InvoiceDetailTabKey = "info" | "partner" | "documents";

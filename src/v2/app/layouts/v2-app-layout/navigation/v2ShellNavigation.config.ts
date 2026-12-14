@@ -584,6 +584,28 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
           action: V2ErpAction.READ,
         },
       },
+      {
+        id: "journal-entries-finance",
+        labelKey: "v2.nav.items.journalV2",
+        fallback: "Nhật ký chung (v2)",
+        icon: FileText,
+        href: "/journal-entries-finance",
+        permission: {
+          collection: V2ErpResource.JOURNAL_ENTRIES,
+          action: V2ErpAction.READ,
+        },
+      },
+      {
+        id: "posting-rules-finance",
+        labelKey: "v2.nav.items.postingRules",
+        fallback: "Quy tắc hạch toán",
+        icon: Layers,
+        href: "/posting-rules-finance",
+        permission: {
+          collection: V2ErpResource.ACCOUNTING_CONFIGS,
+          action: V2ErpAction.READ,
+        },
+      },
     ],
   },
   {

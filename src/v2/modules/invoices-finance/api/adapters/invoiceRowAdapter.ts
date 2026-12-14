@@ -31,7 +31,10 @@ export function toInvoiceRow(
     vat: vatAmount,
     total: totalAmount,
     paid: netOffAmount,
-    posting: inv.postingStatus === "POSTED" ? "POSTED" : "UNPOSTED",
+    posting:
+      inv.postingStatus === "POSTED" || inv.postingStatus === "PENDING"
+        ? inv.postingStatus
+        : "UNPOSTED",
     note: inv.notes ?? inv.description ?? "",
     sellerName: inv.sellerName,
     sellerTaxCode: inv.sellerTaxCode,

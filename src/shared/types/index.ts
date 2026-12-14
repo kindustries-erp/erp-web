@@ -12,6 +12,8 @@ export type PageKey =
   | "settings-cash-fund"
   | "settings-bank"
   | "settings-accounts"
+  | "posting-rules-finance"
+  | "journal-entries-finance"
   | "receivables"
   | "payables"
   | "invoice-debts"

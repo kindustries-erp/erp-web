@@ -71,6 +71,8 @@ export const breadcrumbVi = {
   catalogFunds: "Quỹ tiền mặt",
   catalogBank: "Tài khoản ngân hàng",
   catalogAccounts: "Hệ thống tài khoản",
+  postingRules: "Quy tắc hạch toán",
+  journalV2: "Nhật ký chung (v2)",
   garage: "Garage",
   garageDashboard: "Tổng quan Garage",
   garageCases: "Hoạt động garage",

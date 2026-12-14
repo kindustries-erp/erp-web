@@ -334,6 +334,16 @@ const GeneralJournalPage = lazy(() =>
     default: m.GeneralJournalPage,
   })),
 );
+const PostingRulesPage = lazy(() =>
+  import("@/v2/modules/posting-rules-finance").then((m) => ({
+    default: m.PostingRulesPage,
+  })),
+);
+const JournalEntriesPage = lazy(() =>
+  import("@/v2/modules/journal-entries-finance").then((m) => ({
+    default: m.JournalEntriesPage,
+  })),
+);
 const ChartOfAccountsPage = lazy(() =>
   import("@/v2/modules/chart-of-accounts-management").then((m) => ({
     default: m.ChartOfAccountsPage,
@@ -475,6 +485,8 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "cash-statement": () => <BankStatementPage initialTab="cash" />,
   "journal-entry": GeneralJournalPage,
   "settings-accounts": ChartOfAccountsPage,
+  "posting-rules-finance": PostingRulesPage,
+  "journal-entries-finance": JournalEntriesPage,
   "settings-bank": ThietLapNganHang,
   "settings-cash-fund": ThietLapQuy,
   "settings-branch": SettingsBranch,

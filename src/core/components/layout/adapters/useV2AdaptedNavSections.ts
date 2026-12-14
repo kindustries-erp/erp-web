@@ -644,7 +644,21 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           href: "/journal-entry",
         });
       }
+      if (canReadJournalEntries) {
+        items.push({
+          id: "journal-entries-finance",
+          label: t("nav.items.journalV2", "Nhật ký chung (v2)"),
+          icon: FileText,
+          href: "/journal-entries-finance",
+        });
+      }
       if (canReadAccountingConfigs) {
+        items.push({
+          id: "posting-rules-finance",
+          label: t("nav.items.postingRules", "Quy tắc hạch toán"),
+          icon: Layers,
+          href: "/posting-rules-finance",
+        });
         items.push({
           id: "settings-accounts",
           label: t("nav.items.accounts", "Hệ thống tài khoản"),

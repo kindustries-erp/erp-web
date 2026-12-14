@@ -78,6 +78,8 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "erp-invoices": ReceiptText,
   "journal-entry": FileText,
   "settings-accounts": Layers,
+  "posting-rules-finance": Layers,
+  "journal-entries-finance": FileText,
   "employees-management": UserSquare2,
   "file-attachments": Paperclip,
   "email-inbox": Mail,
@@ -188,6 +190,10 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.opex", "Chi phí vận hành");
       case "journal-entry":
         return t("nav.items.journal", "Nhật ký chung");
+      case "posting-rules-finance":
+        return t("nav.items.postingRules", "Quy tắc hạch toán");
+      case "journal-entries-finance":
+        return t("nav.items.journalV2", "Nhật ký chung (v2)");
       case "settings-accounts":
         return t("nav.items.accounts", "Hệ thống tài khoản");
       case "employees-management":

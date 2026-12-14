@@ -82,6 +82,8 @@ export const v2En: V2Dictionary = {
         opex: "Operating Expenses",
         journal: "General Journal",
         accounts: "Chart of Accounts",
+        postingRules: "Posting rules",
+        journalV2: "General journal (v2)",
         erpEmployees: "HR & Employees",
         attachments: "File Attachments",
         emailInbox: "Email Inbox",

@@ -59,6 +59,7 @@ export const invoicesVi = {
     adjusted: "Đã bị điều chỉnh",
     posted: "Đã hạch toán",
     unposted: "Chưa hạch toán",
+    pendingPosting: "Chờ duyệt",
     kct: "KCT",
     ktt: "KTT",
   },

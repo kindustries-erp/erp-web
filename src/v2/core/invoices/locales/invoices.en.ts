@@ -59,6 +59,7 @@ export const invoicesEn = {
     adjusted: "Adjusted",
     posted: "Posted",
     unposted: "Unposted",
+    pendingPosting: "Pending approval",
     kct: "Exempt",
     ktt: "Non-taxable",
   },
