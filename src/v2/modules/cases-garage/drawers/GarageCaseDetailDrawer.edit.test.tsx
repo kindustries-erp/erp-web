@@ -71,7 +71,7 @@ const SAVE = /^(Lưu thay đổi|Save changes)$/;
 const CANCEL = /^(Hủy|Cancel)$/;
 const CLOSE = /^(Đóng|Close( drawer)?)$/;
 const REPORTS = /Không tính vào báo cáo|Excluded from reports/;
-const NOTES = /^(Ghi chú ERP|ERP notes)$/;
+const NOTES = /^(Ghi chú|Notes)$/;
 
 const button = (name: RegExp) => screen.getByRole("button", { name });
 const startEdit = async () => {

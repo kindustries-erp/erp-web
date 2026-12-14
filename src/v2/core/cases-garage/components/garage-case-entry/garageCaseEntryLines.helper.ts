@@ -134,7 +134,35 @@ export function computeGarageEntryLineAmount(
   const beforeTax = r2(
     base - n(draft.lineDiscountAmount) + n(original?.surchargeAmount),
   );
-  return { beforeTax, withTax: r2(beforeTax * (1 + n(draft.taxRate) / 100)) };
+  const withTax = r2(beforeTax * (1 + n(draft.taxRate) / 100));
+  return { beforeTax, taxAmount: r2(withTax - beforeTax), withTax };
+}
+
+/** Tổng thành tiền trước thuế, tiền thuế và sau thuế của bảng hạng mục. */
+export function sumGarageEntryLinesTotals(
+  lines: GarageCaseLine[] | undefined,
+  drafts?: GarageCaseEntryLineDraft[],
+) {
+  const originals = activeGarageCaseLines(lines);
+  const byId = new Map(originals.map((line) => [line.id, line]));
+  const rows = drafts ?? originals.map(createGarageCaseLineDraft);
+  let beforeTax = 0;
+  let taxAmount = 0;
+  let withTax = 0;
+  for (const row of rows) {
+    const amt = computeGarageEntryLineAmount(
+      row,
+      row.lineId ? byId.get(row.lineId) : undefined,
+    );
+    beforeTax += amt.beforeTax;
+    taxAmount += amt.taxAmount;
+    withTax += amt.withTax;
+  }
+  return {
+    beforeTax: r2(beforeTax),
+    taxAmount: r2(taxAmount),
+    withTax: r2(withTax),
+  };
 }
 
 /** Tổng thành tiền trước thuế của bảng hạng mục (nháp nếu đang sửa, không thì dòng đang lưu). */
@@ -142,20 +170,7 @@ export function sumGarageEntryLinesBeforeTax(
   lines: GarageCaseLine[] | undefined,
   drafts?: GarageCaseEntryLineDraft[],
 ) {
-  const originals = activeGarageCaseLines(lines);
-  const byId = new Map(originals.map((line) => [line.id, line]));
-  const rows = drafts ?? originals.map(createGarageCaseLineDraft);
-  return r2(
-    rows.reduce(
-      (sum, row) =>
-        sum +
-        computeGarageEntryLineAmount(
-          row,
-          row.lineId ? byId.get(row.lineId) : undefined,
-        ).beforeTax,
-      0,
-    ),
-  );
+  return sumGarageEntryLinesTotals(lines, drafts).beforeTax;
 }
 
 const isLineChanged = (

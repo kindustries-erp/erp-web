@@ -33,9 +33,37 @@ const record = caseDetail({
 });
 
 describe("GarageCaseEntryView", () => {
-  it("hiện ba section: thông tin xe và báo giá cùng hàng, rồi hạng mục", () => {
+  it("ghép khách hàng + xe cùng hàng trên hạng mục, và bảo hiểm + báo giá cùng hàng dưới hạng mục", () => {
     render(<GarageCaseEntryView record={record} />);
+    const root = screen.getByTestId("garage-case-entry-view");
+    const section = (key: string) =>
+      root.querySelector(`[data-section-key="${key}"]`) as HTMLElement;
+    const customerSec = section("customer");
+    const headerSec = section("header");
+    const linesSec = section("lines");
+    const insuranceSec = section("insurance");
+    const quoteSec = section("quote");
+    const summarySec = section("summary");
+
+    expect(customerSec.parentElement).toBe(headerSec.parentElement);
+    expect(customerSec.parentElement?.className).toContain("xl:flex-row");
+    expect(insuranceSec.parentElement).toBe(quoteSec.parentElement);
+    expect(insuranceSec.parentElement?.className).toContain("xl:flex-row");
+
+    const topLevel = Array.from(root.children);
+    expect(topLevel.indexOf(customerSec.parentElement!)).toBeLessThan(
+      topLevel.indexOf(linesSec),
+    );
+    expect(topLevel.indexOf(linesSec)).toBeLessThan(
+      topLevel.indexOf(insuranceSec.parentElement!),
+    );
+    expect(topLevel.indexOf(insuranceSec.parentElement!)).toBeLessThan(
+      topLevel.indexOf(summarySec),
+    );
+
+    expect(screen.getByText("Thông tin khách hàng")).toBeTruthy();
     expect(screen.getByText("Thông tin xe")).toBeTruthy();
+    expect(screen.getByText("Bảo hiểm & Giảm trừ")).toBeTruthy();
     expect(screen.getByText("Thông tin báo giá")).toBeTruthy();
     expect(screen.getByTestId("garage-case-entry-quote")).toBeTruthy();
     expect(screen.getByText("Hạng mục")).toBeTruthy();

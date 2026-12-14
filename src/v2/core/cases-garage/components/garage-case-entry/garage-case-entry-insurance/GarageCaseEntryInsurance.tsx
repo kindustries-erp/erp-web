@@ -1,0 +1,190 @@
+import {
+  V2DrawerFieldGrid,
+  V2Stack,
+  V2Switch,
+  V2Text,
+  type V2DrawerFieldItem,
+} from "@/v2/shared/components";
+import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import type { GarageCaseDetail } from "../../../cases";
+import {
+  applyGarageCaseQuoteChange,
+  createGarageCaseQuoteDraft,
+  GARAGE_CASE_QUOTE_FIELDS,
+  garageCaseQuoteRateBase,
+  garageCaseQuoteViewText,
+  type GarageCaseQuoteDraft,
+  type GarageCaseQuoteKey,
+} from "../garageCaseEntryQuote.helper";
+import "../garageCaseEntry.locale";
+import { GarageCaseEntryQuoteInput } from "../garage-case-entry-quote/GarageCaseEntryQuoteInput";
+import { GarageCaseEntryQuoteRateInput } from "../garage-case-entry-quote/GarageCaseEntryQuoteRateInput";
+import { GarageCaseInsuranceBreakdownCard } from "./GarageCaseInsuranceBreakdownCard";
+
+export interface GarageCaseEntryInsuranceProps {
+  record: GarageCaseDetail;
+  draft?: GarageCaseQuoteDraft;
+  errors?: readonly GarageCaseQuoteKey[];
+  preTaxAmount: number;
+  /** Tổng có thuế từ bảng hạng mục (chưa trừ chiết khấu cả phiếu). */
+  linesWithTax: number;
+  onChange?: (draft: GarageCaseQuoteDraft) => void;
+}
+
+const byKey = new Map(GARAGE_CASE_QUOTE_FIELDS.map((f) => [f.key, f]));
+
+/** Section "Bảo hiểm & Giảm trừ" đặt dưới Hạng mục: nhập miễn thường, giảm trừ/chế tài và xem công thức phân bổ. */
+export function GarageCaseEntryInsurance({
+  record,
+  draft,
+  errors = [],
+  preTaxAmount,
+  linesWithTax,
+  onChange,
+}: GarageCaseEntryInsuranceProps) {
+  const { t } = useV2Translation();
+  const editable = Boolean(draft && onChange);
+  const values =
+    (editable ? draft : undefined) ?? createGarageCaseQuoteDraft(record);
+  const change = (
+    key: GarageCaseQuoteKey,
+    value: string | number | boolean | null,
+  ) => onChange?.(applyGarageCaseQuoteChange(values, key, value));
+  const k = (sub: string, fb: string) =>
+    t(`v2.garageCaseEntry.insuranceSection.${sub}`, fb);
+
+  const afterPenalty = garageCaseQuoteRateBase(values, preTaxAmount);
+
+  const fieldItem = (
+    key: Exclude<GarageCaseQuoteKey, "isInsuranceVehicle">,
+    label: string,
+    helperText?: string,
+  ): V2DrawerFieldItem => {
+    const field = byKey.get(key)!;
+    const invalid = errors.includes(key);
+    return {
+      key,
+      label,
+      error: invalid
+        ? t(
+            "v2.garageCaseEntry.quote.invalid",
+            "Số không âm; chiết khấu tối đa 100%",
+          )
+        : undefined,
+      render: () => {
+        const control =
+          editable && field.withRate ? (
+            <GarageCaseEntryQuoteRateInput
+              label={label}
+              value={values[key] as number | null}
+              base={afterPenalty}
+              error={invalid}
+              onChange={(val) => change(key, val)}
+            />
+          ) : editable ? (
+            <GarageCaseEntryQuoteInput
+              field={field}
+              label={label}
+              value={values[key]}
+              error={invalid}
+              onChange={(val) => change(key, val)}
+            />
+          ) : (
+            <V2Text variant="body" className="min-h-8 content-center">
+              {garageCaseQuoteViewText(field, values[key])}
+            </V2Text>
+          );
+        if (!editable || !helperText) return control;
+        return (
+          <div>
+            {control}
+            <V2Text variant="caption" color="muted" className="mt-1 block">
+              {helperText}
+            </V2Text>
+          </div>
+        );
+      },
+    };
+  };
+
+  const fields: V2DrawerFieldItem[] = [
+    fieldItem(
+      "assessorName",
+      t("v2.garageCaseEntry.quote.fields.assessorName", "Giám định viên"),
+    ),
+    fieldItem(
+      "deductibleAmount",
+      k("deductibleLabel", "Miễn thường (KH chịu)"),
+      k("deductibleHint", "Khách hàng tự trả theo hợp đồng BH (trước thuế)"),
+    ),
+    fieldItem(
+      "penaltyAmount",
+      k("penaltyLabel", "Giảm trừ / Chế tài (KH chịu)"),
+      k("penaltyHint", "Phần BH từ chối/chế tài, khách hàng chịu (trước thuế)"),
+    ),
+    fieldItem(
+      "insurerReceivableAmount",
+      t(
+        "v2.garageCaseEntry.quote.fields.insurerReceivableAmount",
+        "Bảo hiểm trả (sau thuế)",
+      ),
+      k(
+        "insurerPayHint",
+        "Khách hàng trả = Tổng phải thu sau thuế − Bảo hiểm trả",
+      ),
+    ),
+    fieldItem(
+      "insurerCommissionAmount",
+      t(
+        "v2.garageCaseEntry.quote.fields.insurerCommissionAmount",
+        "Hoa hồng GĐV",
+      ),
+    ),
+  ];
+
+  return (
+    <V2Stack gap="sm" data-testid="garage-case-entry-insurance">
+      <V2Stack gap="sm" className="flex-row flex-wrap items-center">
+        <V2Text variant="label" className="text-foreground/85">
+          {t(
+            "v2.garageCaseEntry.quote.fields.isInsuranceVehicle",
+            "Xe bảo hiểm",
+          )}
+        </V2Text>
+        {editable ? (
+          <V2Switch
+            aria-label={t(
+              "v2.garageCaseEntry.quote.fields.isInsuranceVehicle",
+              "Xe bảo hiểm",
+            )}
+            checked={values.isInsuranceVehicle}
+            onCheckedChange={(checked) => change("isInsuranceVehicle", checked)}
+          />
+        ) : (
+          <V2Text variant="body" weight="medium">
+            {values.isInsuranceVehicle
+              ? t("v2.garageCaseEntry.quote.yes", "Có")
+              : t("v2.garageCaseEntry.quote.no", "Không")}
+          </V2Text>
+        )}
+        <V2Text variant="caption" color="muted">
+          {k(
+            "toggleHint",
+            "Bật nếu phiếu có bảo hiểm thanh toán (miễn thường, giảm trừ & BH trả)",
+          )}
+        </V2Text>
+      </V2Stack>
+      {values.isInsuranceVehicle && (
+        <>
+          <V2DrawerFieldGrid columns={2} fields={fields} />
+          <GarageCaseInsuranceBreakdownCard
+            record={record}
+            values={values}
+            preTaxAmount={preTaxAmount}
+            linesWithTax={linesWithTax}
+          />
+        </>
+      )}
+    </V2Stack>
+  );
+}

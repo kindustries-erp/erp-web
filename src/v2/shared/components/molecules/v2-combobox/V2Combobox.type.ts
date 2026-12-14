@@ -50,4 +50,6 @@ export interface V2ComboboxProps {
   fallbackLabel?: string;
   /** Mở sẵn danh sách ngay khi mount (vd: click-to-edit từ chế độ xem). */
   defaultOpen?: boolean;
+  /** Căn lề popover trên desktop (mặc định "start"). */
+  popoverAlign?: "start" | "center" | "end";
 }

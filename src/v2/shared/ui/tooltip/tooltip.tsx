@@ -6,16 +6,25 @@ export type TooltipProviderProps = React.ComponentPropsWithoutRef<
   typeof TooltipPrimitive.Provider
 >;
 
+const TooltipProviderContext = React.createContext(false);
+
+const useHasTooltipProvider = () => React.useContext(TooltipProviderContext);
+
 const TooltipProvider: React.FC<TooltipProviderProps> = ({
   delayDuration = 200,
   skipDelayDuration = 300,
+  children,
   ...props
 }) => (
-  <TooltipPrimitive.Provider
-    delayDuration={delayDuration}
-    skipDelayDuration={skipDelayDuration}
-    {...props}
-  />
+  <TooltipProviderContext.Provider value={true}>
+    <TooltipPrimitive.Provider
+      delayDuration={delayDuration}
+      skipDelayDuration={skipDelayDuration}
+      {...props}
+    >
+      {children}
+    </TooltipPrimitive.Provider>
+  </TooltipProviderContext.Provider>
 );
 TooltipProvider.displayName = TooltipPrimitive.Provider.displayName;
 
@@ -83,6 +92,7 @@ export {
   TooltipTrigger,
   TooltipContent,
   TooltipProvider,
+  useHasTooltipProvider,
   TooltipPortal,
   TooltipArrow,
 };

@@ -3,6 +3,10 @@ import { Copy, Check } from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { copyTextToClipboard } from "@/v2/shared/components/atoms/v2-copy-button/V2CopyButton.helper";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
+import {
+  AppTooltip,
+  useEllipsisTooltip,
+} from "@/v2/shared/components/atoms/v2-tooltip";
 import { cn } from "@/v2/shared/utils/cn";
 import type { DrawerRowProps } from "./DrawerField.type";
 
@@ -17,6 +21,8 @@ export const DrawerRow: React.FC<DrawerRowProps> = ({
   multiline,
 }) => {
   const [copied, setCopied] = useState(false);
+  const labelEllipsis = useEllipsisTooltip<HTMLElement>();
+  const valueEllipsis = useEllipsisTooltip<HTMLElement>();
 
   const handleCopy = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -43,16 +49,23 @@ export const DrawerRow: React.FC<DrawerRowProps> = ({
         className,
       )}
     >
-      <V2Text
-        color="muted"
-        variant="body-sm"
-        className={cn(
-          "font-normal shrink-0 max-w-[45%] truncate select-none",
-          labelClassName,
-        )}
+      <AppTooltip
+        content={labelEllipsis.truncatedText ?? label}
+        open={labelEllipsis.open}
+        onOpenChange={labelEllipsis.onOpenChange}
       >
-        {label}
-      </V2Text>
+        <V2Text
+          ref={labelEllipsis.targetRef}
+          color="muted"
+          variant="body-sm"
+          className={cn(
+            "font-normal shrink-0 max-w-[45%] truncate select-none",
+            labelClassName,
+          )}
+        >
+          {label}
+        </V2Text>
+      </AppTooltip>
 
       <div
         className={cn(
@@ -62,19 +75,26 @@ export const DrawerRow: React.FC<DrawerRowProps> = ({
         )}
       >
         {typeof value === "string" || typeof value === "number" ? (
-          <V2Text
-            variant="body-sm"
-            weight="medium"
-            truncate={truncateLines}
-            className={cn(
-              multiline
-                ? "whitespace-normal text-right break-words"
-                : "truncate",
-              "text-foreground",
-            )}
+          <AppTooltip
+            content={valueEllipsis.truncatedText ?? String(value)}
+            open={valueEllipsis.open}
+            onOpenChange={valueEllipsis.onOpenChange}
           >
-            {value}
-          </V2Text>
+            <V2Text
+              ref={valueEllipsis.targetRef}
+              variant="body-sm"
+              weight="medium"
+              truncate={truncateLines}
+              className={cn(
+                multiline
+                  ? "whitespace-normal text-right break-words"
+                  : "truncate",
+                "text-foreground",
+              )}
+            >
+              {value}
+            </V2Text>
+          </AppTooltip>
         ) : (
           <div className="flex w-full min-w-0 items-center justify-end">
             {value}

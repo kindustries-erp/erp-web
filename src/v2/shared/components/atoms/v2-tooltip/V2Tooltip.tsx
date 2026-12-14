@@ -5,6 +5,7 @@ import {
   TooltipContent,
   TooltipArrow,
   TooltipProvider,
+  useHasTooltipProvider,
 } from "@/v2/shared/ui/tooltip";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { V2TooltipProps } from "./V2Tooltip.type";
@@ -25,38 +26,43 @@ export const V2Tooltip: React.FC<V2TooltipProps> = ({
   onOpenChange,
 }) => {
   const { isMobile } = useViewport();
+  const hasProvider = useHasTooltipProvider();
 
   // Bỏ qua tooltip nếu bị disabled, nội dung rỗng, hoặc trên màn hình cảm ứng điện thoại
   if (disabled || !content || isMobile) {
     return <>{children}</>;
   }
 
-  return (
-    <TooltipProvider delayDuration={delayDuration}>
-      <Tooltip open={open} onOpenChange={onOpenChange}>
-        <TooltipTrigger
-          asChild={asChild}
-          onFocus={
-            triggerOnFocus
-              ? undefined
-              : (e) => {
-                  e.preventDefault();
-                }
-          }
-        >
-          {children}
-        </TooltipTrigger>
-        <TooltipContent
-          side={side}
-          align={align}
-          sideOffset={sideOffset}
-          className={className}
-        >
-          {content}
-          {arrow && <TooltipArrow />}
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+  const root = (
+    <Tooltip open={open} onOpenChange={onOpenChange}>
+      <TooltipTrigger
+        asChild={asChild}
+        onFocus={
+          triggerOnFocus
+            ? undefined
+            : (e) => {
+                e.preventDefault();
+              }
+        }
+      >
+        {children}
+      </TooltipTrigger>
+      <TooltipContent
+        side={side}
+        align={align}
+        sideOffset={sideOffset}
+        className={className}
+      >
+        {content}
+        {arrow && <TooltipArrow />}
+      </TooltipContent>
+    </Tooltip>
+  );
+
+  return hasProvider ? (
+    root
+  ) : (
+    <TooltipProvider delayDuration={delayDuration}>{root}</TooltipProvider>
   );
 };
 V2Tooltip.displayName = "V2Tooltip";

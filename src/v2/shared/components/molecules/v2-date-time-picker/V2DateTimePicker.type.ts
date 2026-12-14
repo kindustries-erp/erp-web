@@ -11,4 +11,6 @@ export interface V2DateTimePickerProps {
   className?: string;
   /** Nhãn của cả ô (ô ngày và ô giờ thêm hậu tố "ngày"/"giờ"). */
   "aria-label"?: string;
+  /** Căn lề popover trên desktop (mặc định "start"). */
+  popoverAlign?: "start" | "center" | "end";
 }

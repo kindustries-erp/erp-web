@@ -24,6 +24,8 @@ export interface GarageCaseStatusSelectProps {
   saving?: boolean;
   /** Mở sẵn danh sách khi vừa chuyển từ chế độ xem sang sửa. */
   defaultOpen?: boolean;
+  /** Căn lề popover trên desktop (mặc định "start"). */
+  popoverAlign?: "start" | "center" | "end";
 }
 
 /**
@@ -36,6 +38,7 @@ export function GarageCaseStatusSelect({
   onChange,
   saving,
   defaultOpen,
+  popoverAlign,
 }: GarageCaseStatusSelectProps) {
   const { t } = useV2Translation();
   const [confirmCancel, setConfirmCancel] = React.useState(false);
@@ -58,6 +61,7 @@ export function GarageCaseStatusSelect({
         value={status}
         searchable={false}
         defaultOpen={defaultOpen}
+        popoverAlign={popoverAlign}
         disabled={saving}
         className="w-full"
         options={STATUS_ORDER.map((s) => {

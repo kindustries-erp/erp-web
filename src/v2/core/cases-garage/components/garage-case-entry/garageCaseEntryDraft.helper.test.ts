@@ -146,7 +146,7 @@ describe("computeGarageEntryLineAmount", () => {
         lineDiscountAmount: 10_000,
         taxRate: 10,
       }),
-    ).toEqual({ beforeTax: 190_000, withTax: 209_000 });
+    ).toEqual({ beforeTax: 190_000, taxAmount: 19_000, withTax: 209_000 });
   });
 });
 

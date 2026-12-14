@@ -12,7 +12,7 @@ import { formatQuoteNumber } from "../../garage-case-quote";
 import {
   activeGarageCaseLines,
   createGarageCaseLineDraft,
-  sumGarageEntryLinesBeforeTax,
+  sumGarageEntryLinesTotals,
   type GarageCaseEntryLineDraft,
 } from "../garageCaseEntryLines.helper";
 import "../garageCaseEntry.locale";
@@ -57,8 +57,8 @@ export function GarageCaseEntryLines({
     () => drafts ?? originals.map(createGarageCaseLineDraft),
     [drafts, originals],
   );
-  const total = React.useMemo(
-    () => sumGarageEntryLinesBeforeTax(lines, rows),
+  const totals = React.useMemo(
+    () => sumGarageEntryLinesTotals(lines, rows),
     [lines, rows],
   );
   const columns = React.useMemo(() => buildGarageEntryLineColumns(t), [t]);
@@ -140,9 +140,16 @@ export function GarageCaseEntryLines({
         rows={rows}
         getRowKey={(row) => row.key}
         renderCell={renderCell}
+        maxHeight="none"
         footerLabel={t("v2.garageCaseEntry.total", "Tổng cộng")}
         footerCells={{
-          [GarageEntryLineColumn.AMOUNT]: formatQuoteNumber(total),
+          [GarageEntryLineColumn.AMOUNT]: formatQuoteNumber(totals.beforeTax),
+          [GarageEntryLineColumn.TAX_AMOUNT]: formatQuoteNumber(
+            totals.taxAmount,
+          ),
+          [GarageEntryLineColumn.AFTER_TAX_AMOUNT]: formatQuoteNumber(
+            totals.withTax,
+          ),
         }}
         emptyLabel={t("v2.garageCaseEntry.empty", "Chưa có hạng mục")}
       />

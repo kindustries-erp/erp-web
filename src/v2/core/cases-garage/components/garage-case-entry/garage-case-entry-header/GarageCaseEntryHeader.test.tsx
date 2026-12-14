@@ -142,4 +142,37 @@ describe("GarageCaseEntryHeader", () => {
     );
     expect(screen.getByLabelText("Năm sản xuất")).toBeTruthy();
   });
+
+  it("section Thông tin xe: Biển số xe, Số khung, Số máy cùng hàng 1 rồi tới Hãng xe, Dòng xe, Năm sản xuất", () => {
+    const excludeKeys = new Set([
+      "customerPhone",
+      "customerName",
+      "customerCode",
+      "voucherCustomerName",
+      "payerName",
+      "requestDescription",
+      "advisorName",
+      "issuedAt",
+      "receivedAt",
+      "startedAt",
+      "expectedCompletionAt",
+      "completedAt",
+      "deliveredAt",
+    ] as const);
+    const { container } = render(
+      <GarageCaseEntryHeader record={record} excludeKeys={excludeKeys} />,
+    );
+    const labels = Array.from(container.querySelectorAll("label")).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(labels.slice(0, 6)).toEqual([
+      "Biển số xe",
+      "Số khung",
+      "Số máy",
+      "Hãng xe",
+      "Dòng xe",
+      "Năm sản xuất",
+    ]);
+    expect(labels[labels.length - 1]).toBe("Chẩn đoán");
+  });
 });

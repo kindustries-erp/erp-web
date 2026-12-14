@@ -1,5 +1,12 @@
 import * as React from "react";
-import { Calculator, Car, Coins, Users, Wrench } from "lucide-react";
+import {
+  Calculator,
+  Car,
+  Coins,
+  ShieldCheck,
+  Users,
+  Wrench,
+} from "lucide-react";
 import {
   findV2ScrollParent,
   V2SectionStatus,
@@ -77,6 +84,26 @@ export function useGarageCaseSectionNav(
           : undefined,
       },
       {
+        key: "lines",
+        label: t("v2.garageCaseEntry.linesTitle", "Hạng mục"),
+        shortLabel: t("v2.garageCaseEntry.linesTitle", "Hạng mục"),
+        icon: Wrench,
+        status: linesStatus,
+        progress: editing ? (progress.linesCount > 0 ? 1 : 0) : undefined,
+      },
+      {
+        key: "insurance",
+        label: t("v2.garageCaseEntry.insuranceTitle", "Bảo hiểm & Giảm trừ"),
+        shortLabel: t("v2.garageCaseEntry.insuranceShort", "Bảo hiểm"),
+        icon: ShieldCheck,
+        status: quoteStatus,
+        progress: editing
+          ? quoteStatus === V2SectionStatus.COMPLETE
+            ? 1
+            : 0
+          : undefined,
+      },
+      {
         key: "quote",
         label: t("v2.garageCaseEntry.quoteTitle", "Thông tin báo giá"),
         shortLabel: t("v2.garageCaseEntry.quoteTitle", "Báo giá"),
@@ -87,14 +114,6 @@ export function useGarageCaseSectionNav(
             ? 1
             : 0
           : undefined,
-      },
-      {
-        key: "lines",
-        label: t("v2.garageCaseEntry.linesTitle", "Hạng mục"),
-        shortLabel: t("v2.garageCaseEntry.linesTitle", "Hạng mục"),
-        icon: Wrench,
-        status: linesStatus,
-        progress: editing ? (progress.linesCount > 0 ? 1 : 0) : undefined,
       },
       {
         key: "summary",

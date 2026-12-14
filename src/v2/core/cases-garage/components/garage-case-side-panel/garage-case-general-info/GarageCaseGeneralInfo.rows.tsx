@@ -13,25 +13,16 @@ import {
 } from "../../garage-case-entry/garageCaseEntryHeader.helper";
 import { GarageCaseEntryHeaderInput } from "../../garage-case-entry/garage-case-entry-header/GarageCaseEntryHeaderInput";
 import { formatDocumentDate } from "../../garage-case-financials";
-import { buildGarageCaseGeneralMilestoneRows } from "./GarageCaseGeneralInfo.dates";
+import {
+  buildGarageCaseGeneralMilestoneRows,
+  withCode,
+  withEditLayout,
+} from "./GarageCaseGeneralInfo.dates";
 
 type Translate = (key: string, fallback: string) => string;
 
 const K = "v2.garageCaseSidePanel.general.";
 const EMPTY = "—";
-
-/** Các field đã hiển thị trong Thông tin chung: ẩn khỏi section Thông tin xe trên drawer chi tiết để không trùng. */
-export const GARAGE_CASE_GENERAL_HEADER_KEYS: ReadonlySet<GarageCaseHeaderKey> =
-  new Set([
-    "advisorName",
-    "issuedAt",
-    "receivedAt",
-    "startedAt",
-    "expectedCompletionAt",
-    "completedAt",
-    "deliveredAt",
-    "diagnosis",
-  ]);
 
 export interface GarageCaseGeneralHeaderEdit {
   origin: GarageCaseListItem["origin"];
@@ -42,25 +33,6 @@ export interface GarageCaseGeneralHeaderEdit {
 
 const FIELD_BY_KEY = new Map(GARAGE_CASE_HEADER_FIELDS.map((f) => [f.key, f]));
 
-/** Giá trị kèm mã phụ (hoặc nhãn tài khoản KGara). */
-function ValueWithCode({ value, code }: { value: string; code: string }) {
-  return (
-    <V2Stack className="flex-row flex-wrap items-center justify-end gap-1.5">
-      <V2Text as="span" variant="body-sm" weight="medium">
-        {value}
-      </V2Text>
-      <V2Text as="span" variant="caption" color="muted" className="font-mono">
-        {code}
-      </V2Text>
-    </V2Stack>
-  );
-}
-
-const withCode = (value: string | null, code: string | null) => {
-  if (!value) return EMPTY;
-  return code ? <ValueWithCode value={value} code={code} /> : value;
-};
-
 export function buildGarageCaseGeneralRows(
   t: Translate,
   record: GarageCaseListItem,
@@ -69,7 +41,10 @@ export function buildGarageCaseGeneralRows(
   headerEdit?: GarageCaseGeneralHeaderEdit,
   hideCustomer = false,
   hideVehicle = false,
+  editing = false,
+  notesField?: React.ReactNode,
 ): DrawerRowConfig[] {
+  const isEditing = editing || Boolean(headerEdit);
   const row = (
     key: string,
     fallback: string,
@@ -81,6 +56,20 @@ export function buildGarageCaseGeneralRows(
     value: value || EMPTY,
     ...extra,
   });
+  const editRow = (
+    key: string,
+    fallback: string,
+    editKey: GarageCaseHeaderKey,
+    editFallback: string,
+    viewValue: DrawerRowConfig["value"],
+    extra: Partial<DrawerRowConfig> = {},
+  ) => {
+    const editor = editInput(editKey, editFallback);
+    return withEditLayout(
+      row(key, fallback, editor ?? viewValue, extra),
+      Boolean(editor),
+    );
+  };
   const editInput = (
     key: GarageCaseHeaderKey,
     fallbackLabel: string,
@@ -95,6 +84,7 @@ export function buildGarageCaseGeneralRows(
         value={headerEdit.draft[key]}
         error={Boolean(headerEdit.errors?.includes(key))}
         disabled={isGarageCaseHeaderLocked({ origin: headerEdit.origin }, key)}
+        popoverAlign="end"
         onChange={(next) =>
           headerEdit.onChange({ ...headerEdit.draft, [key]: next })
         }
@@ -102,10 +92,9 @@ export function buildGarageCaseGeneralRows(
     );
   };
   const source = record.customerSourceName || record.customerSourceCode;
-  const statusRow = row(
-    "status",
-    "Trạng thái",
-    statusSlot ?? record.statusName,
+  const statusRow = withEditLayout(
+    row("status", "Trạng thái", statusSlot ?? record.statusName),
+    isEditing,
   );
   const caseCodeRow = row("caseCode", "Số chứng từ", record.caseCode, {
     copyable: true,
@@ -119,14 +108,17 @@ export function buildGarageCaseGeneralRows(
     ),
     { multiline: true, hidden: !source },
   );
-  const notesRow = row("internalNotes", "Ghi chú ERP", record.internalNotes, {
-    multiline: 3,
-  });
+  const notesRow = withEditLayout(
+    row("internalNotes", "Ghi chú", notesField ?? record.internalNotes, {
+      multiline: 3,
+    }),
+    Boolean(notesField),
+  );
 
   if (compact) {
     return [
-      statusRow,
       caseCodeRow,
+      statusRow,
       row(
         "accountKey",
         "Tài khoản KGara",
@@ -158,17 +150,21 @@ export function buildGarageCaseGeneralRows(
   };
 
   return [
-    statusRow,
     caseCodeRow,
-    row(
+    statusRow,
+    editRow(
       "advisorName",
       "Cố vấn dịch vụ",
-      editInput("advisorName", "Cố vấn dịch vụ") ?? record.advisorName,
+      "advisorName",
+      "Cố vấn dịch vụ",
+      record.advisorName,
     ),
-    row(
+    editRow(
       "plate",
       "Biển số xe",
-      editInput("licensePlate", "Biển số xe") ?? record.licensePlate,
+      "licensePlate",
+      "Biển số xe",
+      record.licensePlate,
       { hidden: hideVehicle },
     ),
     ...vehicle
@@ -182,18 +178,22 @@ export function buildGarageCaseGeneralRows(
         const editor = editKey
           ? editInput(editKey, item.defaultLabel)
           : undefined;
-        return {
-          key: item.key,
-          label: t(item.localeKey, item.defaultLabel),
-          value: editor ?? withCode(item.value, item.code),
-          multiline: true as const,
-        };
+        return withEditLayout(
+          {
+            key: item.key,
+            label: t(item.localeKey, item.defaultLabel),
+            value: editor ?? withCode(item.value, item.code),
+            multiline: true as const,
+          },
+          Boolean(editor),
+        );
       }),
-    row(
+    editRow(
       "issuedAt",
       "Ngày phát sinh",
-      editInput("issuedAt", "Ngày báo giá") ??
-        formatDocumentDate(record.issuedAt),
+      "issuedAt",
+      "Ngày báo giá",
+      formatDocumentDate(record.issuedAt),
     ),
     ...buildGarageCaseGeneralMilestoneRows(
       record,
@@ -201,27 +201,28 @@ export function buildGarageCaseGeneralRows(
       Boolean(headerEdit),
       row,
       editInput,
-    ),
-    row(
+    ).map((item) => withEditLayout(item, Boolean(headerEdit))),
+    editRow(
       "customer",
       "Khách hàng",
-      editInput("customerName", "Khách hàng") ?? (
-        <V2Stack className="flex-row flex-wrap items-center justify-end gap-1.5">
-          <V2Text as="span" variant="body-sm" weight="medium">
-            {record.customerName || EMPTY}
-          </V2Text>
-          <V2Badge variant="outline" size="xs">
-            {record.accountKey}
-          </V2Badge>
-        </V2Stack>
-      ),
+      "customerName",
+      "Khách hàng",
+      <V2Stack className="flex-row flex-wrap items-center justify-end gap-1.5">
+        <V2Text as="span" variant="body-sm" weight="medium">
+          {record.customerName || EMPTY}
+        </V2Text>
+        <V2Badge variant="outline" size="xs">
+          {record.accountKey}
+        </V2Badge>
+      </V2Stack>,
       { multiline: 3, hidden: hideCustomer },
     ),
-    row(
+    editRow(
       "voucherCustomer",
       "Tên trên phiếu",
-      editInput("voucherCustomerName", "Tên in trên phiếu") ??
-        record.voucherCustomerName,
+      "voucherCustomerName",
+      "Tên in trên phiếu",
+      record.voucherCustomerName,
       {
         multiline: true,
         hidden:

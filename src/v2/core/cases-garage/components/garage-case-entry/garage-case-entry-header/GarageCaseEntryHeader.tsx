@@ -89,6 +89,32 @@ const ERROR_KEYS: Partial<Record<GarageCaseHeaderFieldKind, [string, string]>> =
     ],
   };
 
+const VEHICLE_ROW_ORDER: readonly string[] = [
+  "licensePlate",
+  "chassisNumber",
+  "engineNumber",
+  "vehicleBrandName",
+  "vehicleModelName",
+  "manufactureYear",
+  "odometerKm",
+  "previousOdometerKm",
+  "diagnosis",
+];
+const VEHICLE_ORDER_INDEX = new Map(
+  VEHICLE_ROW_ORDER.map((key, idx) => [key, idx]),
+);
+
+const orderVehicleFields = (
+  items: V2DrawerFieldItem[],
+): V2DrawerFieldItem[] => {
+  if (items.some((item) => item.key === "customerPhone")) return items;
+  return [...items].sort((a, b) => {
+    const ia = VEHICLE_ORDER_INDEX.get(a.key) ?? Number.MAX_SAFE_INTEGER;
+    const ib = VEHICLE_ORDER_INDEX.get(b.key) ?? Number.MAX_SAFE_INTEGER;
+    return ia - ib;
+  });
+};
+
 /** Lưới thông tin đầu phiếu: xem giá trị đang lưu, hoặc nhập khi có bản nháp. */
 export function GarageCaseEntryHeader({
   record,
@@ -142,8 +168,7 @@ export function GarageCaseEntryHeader({
       label,
       required: Boolean(draft) && isGarageCaseHeaderRequired(record, field),
       error: invalid ? t(errorKey, errorFallback) : undefined,
-      className:
-        field.kind === LONG ? "sm:col-span-2 lg:col-span-3" : undefined,
+      className: field.kind === LONG ? "sm:col-span-2" : undefined,
       render: () =>
         draft && onChange ? (
           field.kind === PHONE ? (
@@ -203,8 +228,8 @@ export function GarageCaseEntryHeader({
 
   return (
     <V2DrawerFieldGrid
-      columns={3}
-      fields={[...visibleFields.map(toItem), ...quoteItems]}
+      columns={2}
+      fields={orderVehicleFields([...visibleFields.map(toItem), ...quoteItems])}
     />
   );
 }

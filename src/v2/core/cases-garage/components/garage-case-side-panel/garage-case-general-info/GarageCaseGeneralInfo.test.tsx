@@ -56,21 +56,21 @@ describe("GarageCaseGeneralInfo", () => {
     expect(container).toHaveTextContent("VL");
   });
 
-  it("chế độ compact đưa Trạng thái lên đầu và ẩn các field trùng Thông tin phiếu", () => {
+  it("chế độ compact đưa Số chứng từ lên trước Trạng thái và ẩn các field trùng Thông tin phiếu", () => {
     const { container } = render(
       <GarageCaseGeneralInfo
-        record={caseItem({ internalNotes: "Ghi chú ERP" })}
+        record={caseItem({ internalNotes: "Ghi chú" })}
         compact
       />,
     );
     const text = container.textContent ?? "";
-    expect(text.indexOf("Trạng thái")).toBeGreaterThanOrEqual(0);
-    expect(text.indexOf("Trạng thái")).toBeLessThan(
-      text.indexOf("Số chứng từ"),
+    expect(text.indexOf("Số chứng từ")).toBeGreaterThanOrEqual(0);
+    expect(text.indexOf("Số chứng từ")).toBeLessThan(
+      text.indexOf("Trạng thái"),
     );
     expect(container).toHaveTextContent("MAIN");
     expect(container).toHaveTextContent("PDV2611-0001");
-    expect(container).toHaveTextContent("Ghi chú ERP");
+    expect(container).toHaveTextContent("Ghi chú");
     expect(container).not.toHaveTextContent("Toyota");
     expect(container).not.toHaveTextContent("Công ty A");
   });
@@ -100,19 +100,32 @@ describe("GarageCaseGeneralInfo", () => {
     expect(screen.getByLabelText(/Năm (SX|sản xuất)/)).toBeTruthy();
   });
 
-  it("hideVehicle: ẩn thông tin xe, hiện Cố vấn dịch vụ và Chẩn đoán", () => {
+  it("hideVehicle: ẩn thông tin xe, hiện Cố vấn dịch vụ", () => {
     const { container } = render(
       <GarageCaseGeneralInfo
         record={caseItem({
           advisorName: "Anh Tư",
-          diagnosis: "Hao nước làm mát",
         })}
         hideVehicle
       />,
     );
     expect(container).toHaveTextContent("Anh Tư");
-    expect(container).toHaveTextContent("Hao nước làm mát");
     expect(container).not.toHaveTextContent("Toyota");
     expect(container).not.toHaveTextContent("51A-123.45");
+  });
+
+  it("chế độ sửa: các field có chiều rộng đồng nhất và ghi chú không có chữ ERP", () => {
+    const draft = createEmptyGarageCaseHeaderDraft({ advisorName: "Lan" });
+    render(
+      <GarageCaseGeneralInfo
+        record={caseItem({ internalNotes: "Nội dung ghi chú" })}
+        editing
+        headerEdit={{ origin: "NATIVE", draft, onChange: vi.fn() }}
+      />,
+    );
+    expect(screen.getByText("Ghi chú")).toBeTruthy();
+    expect(screen.queryByText("Ghi chú ERP")).toBeNull();
+    const advisorInput = screen.getByLabelText("Cố vấn dịch vụ");
+    expect(advisorInput.closest(".sm\\:w-52")).toBeTruthy();
   });
 });

@@ -21,6 +21,17 @@ import { GarageCaseEntryQuoteDiscount } from "./GarageCaseEntryQuoteDiscount";
 import { GarageCaseEntryQuoteInput } from "./GarageCaseEntryQuoteInput";
 import { GarageCaseEntryQuoteRateInput } from "./GarageCaseEntryQuoteRateInput";
 
+/** Các field bảo hiểm đã tách sang section riêng `Bảo hiểm & Giảm trừ`. */
+export const GARAGE_CASE_INSURANCE_QUOTE_KEYS: ReadonlySet<GarageCaseQuoteKey> =
+  new Set([
+    "isInsuranceVehicle",
+    "insurerReceivableAmount",
+    "deductibleAmount",
+    "penaltyAmount",
+    "insurerCommissionAmount",
+    "assessorName",
+  ]);
+
 export interface GarageCaseEntryQuoteProps {
   record: GarageCaseDetail;
   /** Có bản nháp là đang sửa; bỏ trống là chỉ xem. */
@@ -136,6 +147,7 @@ export function GarageCaseEntryQuote({
         </V2Text>
       ),
   };
+  const showInsuranceSwitch = !excludeKeys?.has("isInsuranceVehicle");
   const visible = GARAGE_CASE_QUOTE_FIELDS.filter(
     (f) =>
       f.key !== "discountAmount" &&
@@ -146,7 +158,10 @@ export function GarageCaseEntryQuote({
     <div data-testid="garage-case-entry-quote">
       <V2DrawerFieldGrid
         labelPosition="left"
-        fields={[insuranceItem, ...visible.map(toItem)]}
+        fields={[
+          ...(showInsuranceSwitch ? [insuranceItem] : []),
+          ...visible.map(toItem),
+        ]}
       />
     </div>
   );

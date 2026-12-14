@@ -14,9 +14,12 @@ export enum GarageEntryLineColumn {
   UNIT = "unit",
   QUANTITY = "quantity",
   UNIT_PRICE = "unitPrice",
+  DISCOUNT_RATE = "discountRate",
   DISCOUNT = "discount",
-  TAX_RATE = "taxRate",
   AMOUNT = "amount",
+  TAX_RATE = "taxRate",
+  TAX_AMOUNT = "taxAmount",
+  AFTER_TAX_AMOUNT = "afterTaxAmount",
   ACTIONS = "actions",
 }
 
@@ -29,9 +32,12 @@ const LAYOUT: Record<GarageEntryLineColumn, V2DrawerLinesLayout> = {
   [C.UNIT]: { width: 64 },
   [C.QUANTITY]: { width: 76, align: "right" },
   [C.UNIT_PRICE]: { width: 100, align: "right" },
+  [C.DISCOUNT_RATE]: { width: 72, align: "right" },
   [C.DISCOUNT]: { width: 112, align: "right" },
+  [C.AMOUNT]: { width: 118, align: "right" },
   [C.TAX_RATE]: { width: 68, align: "right" },
-  [C.AMOUNT]: { width: 108, align: "right" },
+  [C.TAX_AMOUNT]: { width: 104, align: "right" },
+  [C.AFTER_TAX_AMOUNT]: { width: 118, align: "right" },
   [C.ACTIONS]: { width: 56, align: "center" },
 };
 const FALLBACK: Record<GarageEntryLineColumn, string> = {
@@ -42,9 +48,12 @@ const FALLBACK: Record<GarageEntryLineColumn, string> = {
   [C.UNIT]: "ĐVT",
   [C.QUANTITY]: "Số lượng",
   [C.UNIT_PRICE]: "Đơn giá",
+  [C.DISCOUNT_RATE]: "CK (%)",
   [C.DISCOUNT]: "Chiết khấu",
+  [C.AMOUNT]: "Thành tiền trước thuế",
   [C.TAX_RATE]: "Thuế suất",
-  [C.AMOUNT]: "Thành tiền",
+  [C.TAX_AMOUNT]: "Tiền thuế",
+  [C.AFTER_TAX_AMOUNT]: "Thành tiền sau thuế",
   [C.ACTIONS]: "",
 };
 

@@ -1,6 +1,8 @@
 import * as React from "react";
 import { ChevronDown, Search, X } from "lucide-react";
 import {
+  AppTooltip,
+  useEllipsisTooltip,
   V2Button,
   V2Icon,
   V2Input,
@@ -39,6 +41,7 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
   fallbackLabel,
   portalContainer,
   defaultOpen = false,
+  popoverAlign = "start",
 }) => {
   const { t } = useV2Translation();
   const { isMobile } = useViewport();
@@ -73,6 +76,7 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
   const displayLabel =
     c.selected?.label ?? (value && fallbackLabel ? fallbackLabel : hint);
   const isPlaceholder = !c.selected && !(value && fallbackLabel);
+  const ellipsis = useEllipsisTooltip<HTMLElement>();
 
   const handleQueryChange = (next: string) => {
     c.setQuery(next);
@@ -102,14 +106,21 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
           {c.selected.icon}
         </span>
       )}
-      <V2Text
-        as="span"
-        truncate
-        color={isPlaceholder ? "muted" : "default"}
-        className="min-w-0 flex-1 text-left"
+      <AppTooltip
+        content={ellipsis.truncatedText ?? displayLabel}
+        open={ellipsis.open}
+        onOpenChange={ellipsis.onOpenChange}
       >
-        {displayLabel}
-      </V2Text>
+        <V2Text
+          ref={ellipsis.targetRef}
+          as="span"
+          truncate
+          color={isPlaceholder ? "muted" : "default"}
+          className="min-w-0 flex-1 text-left"
+        >
+          {displayLabel}
+        </V2Text>
+      </AppTooltip>
     </V2Button>
   );
 
@@ -163,7 +174,7 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
           }
           open={c.open}
           onOpenChange={c.setOpen}
-          align="start"
+          align={popoverAlign}
           arrow={false}
           glass={false}
           hideCloseButton

@@ -102,7 +102,7 @@ export function GarageCaseEntryCustomer({
       label,
       className:
         field.kind === GarageCaseHeaderFieldKind.LONG_TEXT
-          ? "sm:col-span-2 lg:col-span-4"
+          ? "sm:col-span-2 lg:col-span-3"
           : undefined,
       required:
         Boolean(headerDraft) && isGarageCaseHeaderRequired(record, field),
@@ -214,5 +214,5 @@ export function GarageCaseEntryCustomer({
     (item): item is V2DrawerFieldItem => Boolean(item),
   );
 
-  return <V2DrawerFieldGrid columns={4} fields={orderedFields} />;
+  return <V2DrawerFieldGrid columns={3} fields={orderedFields} />;
 }

@@ -93,6 +93,7 @@ export function GarageCaseSidePanel({
       <GarageCaseWarningsSection codes={record.dataWarnings} />
       <GarageCaseGeneralInfo
         record={record}
+        editing={Boolean(form)}
         hideCustomer={!financialsOnly}
         hideVehicle={!financialsOnly}
         headerEdit={!financialsOnly ? headerEdit : undefined}
@@ -100,6 +101,7 @@ export function GarageCaseSidePanel({
           form && statusChange ? (
             <GarageCaseStatusSelect
               {...statusChange}
+              popoverAlign="end"
               defaultOpen={focusField === "status"}
             />
           ) : onQuickEdit ? (
@@ -139,6 +141,7 @@ export function GarageCaseSidePanel({
         notesField={
           form ? (
             <GarageCaseNotesField
+              inline
               value={form.draft.internalNotes}
               disabled={form.saving}
               onChange={(internalNotes) =>

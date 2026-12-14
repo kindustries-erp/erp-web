@@ -68,5 +68,17 @@ describe("V2 DrawerField & DrawerRow Molecules", () => {
       fireEvent.click(copyBtn);
       expect(writeTextMock).toHaveBeenCalledWith("19036789123");
     });
+
+    it("supports custom labelClassName and valueClassName for uniform rows", () => {
+      render(
+        <DrawerRow
+          label="Cố vấn dịch vụ rất dài"
+          value="Nguyễn Văn A"
+          labelClassName="flex-1 min-w-0 max-w-none"
+          valueClassName="w-[56%] sm:w-52 shrink-0 flex-none"
+        />,
+      );
+      expect(screen.getByText("Cố vấn dịch vụ rất dài")).toHaveClass("flex-1");
+    });
   });
 });

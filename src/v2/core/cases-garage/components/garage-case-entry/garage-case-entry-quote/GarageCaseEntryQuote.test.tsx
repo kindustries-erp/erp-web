@@ -167,4 +167,15 @@ describe("GarageCaseEntryQuote", () => {
     );
     expect(rate.value).toBe("");
   });
+
+  it("Chiết khấu: gõ số tiền thì hiển thị % tương ứng theo thành tiền trước thuế", () => {
+    const onChange = vi.fn();
+    render(<Editing onChange={onChange} />);
+    const rate = screen.getByLabelText("Chiết khấu (%)") as HTMLInputElement;
+    const amount = screen.getByLabelText("Chiết khấu") as HTMLInputElement;
+    // native có discountAmount = 50.000 trên preTaxAmount = 1.000.000 -> 5%
+    expect(rate.value).toBe("5");
+    fireEvent.change(amount, { target: { value: "20000" } });
+    expect(rate.value).toBe("2");
+  });
 });

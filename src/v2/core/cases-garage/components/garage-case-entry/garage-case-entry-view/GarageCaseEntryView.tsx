@@ -13,7 +13,7 @@ import type {
 import type { GarageCaseQuoteDraft } from "../garageCaseEntryQuote.helper";
 import {
   activeGarageCaseLines,
-  sumGarageEntryLinesBeforeTax,
+  sumGarageEntryLinesTotals,
   type GarageCaseEntryLineDraft,
 } from "../garageCaseEntryLines.helper";
 import "../garageCaseEntry.locale";
@@ -26,8 +26,12 @@ import {
   GARAGE_CASE_VEHICLE_QUOTE_KEYS,
   GarageCaseEntryHeader,
 } from "../garage-case-entry-header";
+import { GarageCaseEntryInsurance } from "../garage-case-entry-insurance";
 import { GarageCaseEntryLines } from "../garage-case-entry-lines";
-import { GarageCaseEntryQuote } from "../garage-case-entry-quote";
+import {
+  GARAGE_CASE_INSURANCE_QUOTE_KEYS,
+  GarageCaseEntryQuote,
+} from "../garage-case-entry-quote";
 import { GarageQuoteSummary } from "../../garage-case-quote";
 
 /** Bản nháp đang sửa và các thao tác, do tầng module cấp. */
@@ -60,9 +64,12 @@ export interface GarageCaseEntryViewProps {
 }
 
 /**
- * Chế độ Nhập liệu, mỗi phần một section thu gọn được: thông tin phiếu và thông tin báo giá nằm ngang hàng
- * (từ màn `xl`: thông tin phiếu chiếm phần còn lại, báo giá là cột hẹp cố định kiểu panel KGara, hai section cao
- * bằng nhau; màn hẹp hơn xếp dọc), bên dưới là bảng hạng mục.
+ * Chế độ Nhập liệu, mỗi phần một section thu gọn được:
+ * - Hàng 1 (từ `xl`): Thông tin khách hàng (`xl:flex-1`) + Thông tin xe (`xl:w-[24rem]`).
+ * - Hàng 2: Bảng hạng mục toàn chiều rộng.
+ * - Hàng 3 (từ `xl`): Bảo hiểm & Giảm trừ (`xl:flex-1`) + Thông tin báo giá (`xl:w-[24rem]`).
+ * - Hàng 4: Tổng kết & cơ cấu chi phí toàn chiều rộng.
+ * Màn hẹp hơn `xl` tự xếp dọc theo đúng thứ tự trên.
  */
 export function GarageCaseEntryView({
   record,
@@ -85,32 +92,38 @@ export function GarageCaseEntryView({
       new Set([
         ...GARAGE_CASE_CUSTOMER_QUOTE_KEYS,
         ...GARAGE_CASE_VEHICLE_QUOTE_KEYS,
+        ...GARAGE_CASE_INSURANCE_QUOTE_KEYS,
       ]),
     [],
   );
+  const lineTotals = React.useMemo(
+    () => sumGarageEntryLinesTotals(record.services, form?.draft.lines),
+    [record.services, form?.draft.lines],
+  );
   return (
     <V2Stack gap="sm" data-testid="garage-case-entry-view">
-      <DrawerSection
-        collapsible
-        sectionKey="customer"
-        title={t("v2.garageCaseEntry.customerTitle", "Thông tin khách hàng")}
-      >
-        <GarageCaseEntryCustomer
-          record={record}
-          headerDraft={form?.draft.header}
-          quoteDraft={form?.draft.quote}
-          headerErrors={form?.errors?.header}
-          quoteErrors={form?.errors?.quote}
-          onHeaderChange={form?.onHeaderChange}
-          onQuoteChange={form?.onQuoteChange}
-          onRevertHeader={onRevert && ((key) => onRevert({ fields: [key] }))}
-        />
-      </DrawerSection>
       <V2Stack gap="sm" className="xl:flex-row">
         <DrawerSection
           collapsible
-          sectionKey="header"
+          sectionKey="customer"
           className="min-w-0 xl:flex-1"
+          title={t("v2.garageCaseEntry.customerTitle", "Thông tin khách hàng")}
+        >
+          <GarageCaseEntryCustomer
+            record={record}
+            headerDraft={form?.draft.header}
+            quoteDraft={form?.draft.quote}
+            headerErrors={form?.errors?.header}
+            quoteErrors={form?.errors?.quote}
+            onHeaderChange={form?.onHeaderChange}
+            onQuoteChange={form?.onQuoteChange}
+            onRevertHeader={onRevert && ((key) => onRevert({ fields: [key] }))}
+          />
+        </DrawerSection>
+        <DrawerSection
+          collapsible
+          sectionKey="header"
+          className="min-w-0 xl:w-[24rem] xl:flex-none"
           title={t("v2.garageCaseEntry.headerTitle", "Thông tin xe")}
         >
           <GarageCaseEntryHeader
@@ -123,25 +136,6 @@ export function GarageCaseEntryView({
             onChange={form?.onHeaderChange}
             onQuoteChange={form?.onQuoteChange}
             onRevert={onRevert && ((key) => onRevert({ fields: [key] }))}
-          />
-        </DrawerSection>
-        <DrawerSection
-          collapsible
-          sectionKey="quote"
-          className="min-w-0 xl:w-[24rem] xl:flex-none"
-          title={t("v2.garageCaseEntry.quoteTitle", "Thông tin báo giá")}
-        >
-          {quoteExtra}
-          <GarageCaseEntryQuote
-            record={record}
-            draft={form?.draft.quote}
-            errors={form?.errors?.quote}
-            excludeKeys={quoteExcludeKeys}
-            preTaxAmount={sumGarageEntryLinesBeforeTax(
-              record.services,
-              form?.draft.lines,
-            )}
-            onChange={form?.onQuoteChange}
           />
         </DrawerSection>
       </V2Stack>
@@ -162,6 +156,39 @@ export function GarageCaseEntryView({
           onRevertLine={onRevert && ((lineId) => onRevert({ lineId }))}
         />
       </DrawerSection>
+      <V2Stack gap="sm" className="xl:flex-row">
+        <DrawerSection
+          collapsible
+          sectionKey="insurance"
+          className="min-w-0 xl:flex-1"
+          title={t("v2.garageCaseEntry.insuranceTitle", "Bảo hiểm & Giảm trừ")}
+        >
+          <GarageCaseEntryInsurance
+            record={record}
+            draft={form?.draft.quote}
+            errors={form?.errors?.quote}
+            preTaxAmount={lineTotals.beforeTax}
+            linesWithTax={lineTotals.withTax}
+            onChange={form?.onQuoteChange}
+          />
+        </DrawerSection>
+        <DrawerSection
+          collapsible
+          sectionKey="quote"
+          className="min-w-0 xl:w-[24rem] xl:flex-none"
+          title={t("v2.garageCaseEntry.quoteTitle", "Thông tin báo giá")}
+        >
+          {quoteExtra}
+          <GarageCaseEntryQuote
+            record={record}
+            draft={form?.draft.quote}
+            errors={form?.errors?.quote}
+            excludeKeys={quoteExcludeKeys}
+            preTaxAmount={lineTotals.beforeTax}
+            onChange={form?.onQuoteChange}
+          />
+        </DrawerSection>
+      </V2Stack>
       <DrawerSection
         collapsible
         sectionKey="summary"

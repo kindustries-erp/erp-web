@@ -8,7 +8,25 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
   vi: {
     headerTitle: "Thông tin xe",
     linesTitle: "Hạng mục",
+    insuranceTitle: "Bảo hiểm & Giảm trừ",
+    insuranceShort: "Bảo hiểm",
     quoteTitle: "Thông tin báo giá",
+    insuranceSection: {
+      toggleHint:
+        "Bật nếu phiếu có bảo hiểm thanh toán (miễn thường, giảm trừ & BH trả)",
+      deductibleLabel: "Miễn thường (KH chịu)",
+      deductibleHint: "Khách hàng tự trả theo hợp đồng BH (trước thuế)",
+      penaltyLabel: "Giảm trừ / Chế tài (KH chịu)",
+      penaltyHint: "Phần BH từ chối/chế tài, khách hàng chịu (trước thuế)",
+      insurerPayHint: "Khách hàng trả = Tổng phải thu sau thuế − Bảo hiểm trả",
+      breakdownTitle: "Cách tính phân bổ & gốc hoa hồng",
+      afterDiscount: "(1) Sau chiết khấu (trước thuế)",
+      deductions: "(2) Miễn thường + Giảm trừ/Chế tài",
+      afterPenalty: "(3) Sau chế tài (gốc tính hoa hồng)",
+      totalWithTax: "(4) Tổng phải thu (sau thuế)",
+      insurerPay: "→ Bảo hiểm trả (sau thuế)",
+      customerPay: "→ Khách hàng trả (sau thuế)",
+    },
     quote: {
       fields: {
         isInsuranceVehicle: "Xe bảo hiểm",
@@ -65,9 +83,12 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
       unit: "ĐVT",
       quantity: "Số lượng",
       unitPrice: "Đơn giá",
+      discountRate: "CK (%)",
       discount: "Chiết khấu",
       taxRate: "Thuế suất",
-      amount: "Thành tiền",
+      amount: "Thành tiền trước thuế",
+      taxAmount: "Tiền thuế",
+      afterTaxAmount: "Thành tiền sau thuế",
     },
     lineTypes: { PT: "PT", DV: "DV" },
     addLine: "Thêm dòng",
@@ -90,7 +111,27 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
   en: {
     headerTitle: "Vehicle information",
     linesTitle: "Line items",
+    insuranceTitle: "Insurance & Deductions",
+    insuranceShort: "Insurance",
     quoteTitle: "Quotation details",
+    insuranceSection: {
+      toggleHint:
+        "Enable when an insurer pays part of this case (deductible, penalty & insurer share)",
+      deductibleLabel: "Deductible (customer)",
+      deductibleHint:
+        "Customer out-of-pocket deductible per policy (before tax)",
+      penaltyLabel: "Deduction / Penalty (customer)",
+      penaltyHint:
+        "Amount disallowed/penalized by insurer, borne by customer (before tax)",
+      insurerPayHint: "Customer pays = Total with tax − Insurer pays",
+      breakdownTitle: "Allocation & commission base breakdown",
+      afterDiscount: "(1) After discount (before tax)",
+      deductions: "(2) Deductible + Penalty",
+      afterPenalty: "(3) After penalty (commission base)",
+      totalWithTax: "(4) Total receivable (incl. tax)",
+      insurerPay: "→ Insurer pays (incl. tax)",
+      customerPay: "→ Customer pays (incl. tax)",
+    },
     quote: {
       fields: {
         isInsuranceVehicle: "Insured vehicle",
@@ -147,9 +188,12 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
       unit: "Unit",
       quantity: "Qty",
       unitPrice: "Unit price",
+      discountRate: "Disc. (%)",
       discount: "Discount",
       taxRate: "Tax rate",
-      amount: "Amount",
+      amount: "Amount before tax",
+      taxAmount: "Tax amount",
+      afterTaxAmount: "Amount after tax",
     },
     lineTypes: { PT: "Part", DV: "Service" },
     addLine: "Add line",

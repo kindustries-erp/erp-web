@@ -14,8 +14,8 @@ export const garageCaseConfigFormLocale: V2ModuleLocale = {
     selectPlaceholder: "Chọn giá trị",
     selectParentFirst: "Chọn thuộc tính cha trước",
     inactive: "Thuộc tính đã tắt, chỉ xem",
-    notes: "Ghi chú ERP",
-    notesPlaceholder: "Ghi chú nội bộ trên ERP",
+    notes: "Ghi chú",
+    notesPlaceholder: "Ghi chú nội bộ",
   },
   en: {
     classification: "Classification",
@@ -28,8 +28,8 @@ export const garageCaseConfigFormLocale: V2ModuleLocale = {
     selectPlaceholder: "Select a value",
     selectParentFirst: "Select the parent attribute first",
     inactive: "Inactive attribute, read only",
-    notes: "ERP notes",
-    notesPlaceholder: "Internal ERP notes",
+    notes: "Notes",
+    notesPlaceholder: "Internal notes",
   },
 };
 

@@ -4,14 +4,28 @@ import { V2DrawerRowList } from "@/v2/shared/components/molecules/v2-drawer-fiel
 import { DrawerSection } from "@/v2/shared/components/molecules/v2-drawer-section";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { GarageCaseListItem } from "../../../cases";
+import type { GarageCaseHeaderKey } from "../../garage-case-entry/garageCaseEntryHeader.helper";
 import {
   buildGarageCaseGeneralRows,
   type GarageCaseGeneralHeaderEdit,
 } from "./GarageCaseGeneralInfo.rows";
 
+/** Các field đã hiển thị trong Thông tin chung: ẩn khỏi section Thông tin xe trên drawer chi tiết để không trùng. */
+export const GARAGE_CASE_GENERAL_HEADER_KEYS: ReadonlySet<GarageCaseHeaderKey> =
+  new Set([
+    "advisorName",
+    "issuedAt",
+    "receivedAt",
+    "startedAt",
+    "expectedCompletionAt",
+    "completedAt",
+    "deliveredAt",
+  ]);
+
 /** Thông tin chung và ghi chú ERP của phiếu, kèm ô đổi trạng thái & sửa 9 field chung trong edit mode. */
 export function GarageCaseGeneralInfo({
   record,
+  editing = false,
   notesField,
   statusSlot,
   compact = false,
@@ -20,6 +34,8 @@ export function GarageCaseGeneralInfo({
   hideVehicle = false,
 }: {
   record: GarageCaseListItem;
+  /** Chế độ sửa: căn đều chiều rộng các ô nhập liệu và căn phải. */
+  editing?: boolean;
   /** Chế độ sửa: ô ghi chú thay cho dòng ghi chú chỉ xem. */
   notesField?: React.ReactNode;
   /** Ô đổi trạng thái thay cho text chỉ xem ở dòng Trạng thái. */
@@ -50,7 +66,9 @@ export function GarageCaseGeneralInfo({
           headerEdit,
           hideCustomer,
           hideVehicle,
-        ).filter((row) => !notesField || row.key !== "internalNotes")}
+          editing,
+          notesField,
+        )}
       />
       {hasSource && (
         <V2Text variant="caption" color="muted">
@@ -60,7 +78,6 @@ export function GarageCaseGeneralInfo({
           )}
         </V2Text>
       )}
-      {notesField}
     </DrawerSection>
   );
 }

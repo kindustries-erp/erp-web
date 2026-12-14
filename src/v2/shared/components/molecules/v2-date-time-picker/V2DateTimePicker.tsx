@@ -49,6 +49,7 @@ export const V2DateTimePicker: React.FC<V2DateTimePickerProps> = ({
   disabled = false,
   className,
   "aria-label": ariaLabel,
+  popoverAlign = "start",
 }) => {
   const { t } = useV2Translation();
   const { isMobile } = useViewport();
@@ -194,7 +195,7 @@ export const V2DateTimePicker: React.FC<V2DateTimePickerProps> = ({
             trigger={trigger}
             open={open}
             onOpenChange={setOpen}
-            align="start"
+            align={popoverAlign}
             arrow={false}
             glass={false}
             hideCloseButton
