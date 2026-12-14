@@ -19,7 +19,7 @@ import {
 import { toFetchOptionsResult } from "@/v2/shared/utils/v2FetchOptionsAdapter";
 import { toV2ZaloPhone } from "@/v2/shared/utils/v2Phone";
 
-export const RECEPTIONS_BASE = "/api/v2/vehicle-receptions-garage";
+export const RECEPTIONS_BASE = "/api/v2/cases-garage/receptions";
 const OPTIONS_PAGE_SIZE = 20;
 
 interface Envelope<T> {

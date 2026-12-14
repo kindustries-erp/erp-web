@@ -1,5 +1,5 @@
 /**
- * Kiểu dữ liệu dashboard garage V2, khớp DTO của `api/v2/cases-dashboard-garage`.
+ * Kiểu dữ liệu dashboard garage V2, khớp DTO của `api/v2/cases-garage`.
  * Mọi số XE là số biển khác nhau (distinct); số LỆNH và tiền cộng theo lệnh.
  * Tổng các giai đoạn có thể lớn hơn tổng xe vì một xe có thể nằm ở nhiều giai đoạn.
  */

@@ -70,7 +70,7 @@ describe("garageCustomerDocumentsApi", () => {
     );
 
     expect(out).toEqual({ items: [{ id: "r1" }], total: 7 });
-    expect(http.get).toHaveBeenCalledWith("/api/v2/vehicle-receptions-garage", {
+    expect(http.get).toHaveBeenCalledWith("/api/v2/cases-garage/receptions", {
       params: expect.objectContaining({ customerId: "g1" }),
     });
   });

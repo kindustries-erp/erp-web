@@ -15,7 +15,7 @@ import {
 } from "../domain/garageCustomer";
 import type { GarageCustomerApi } from "./garageCustomerApi.type";
 
-export const GARAGE_CUSTOMERS_BASE = "/api/v2/garage-customers";
+export const GARAGE_CUSTOMERS_BASE = "/api/v2/customers-garage";
 const OPTIONS_PAGE_SIZE = 20;
 
 interface Envelope<T> {

@@ -7,7 +7,7 @@ import type {
 
 import { branchHeaders } from "./garageRequest";
 
-const BASE = "/api/v2/cashflow-vouchers-garage";
+const BASE = "/api/v2/cashflow-garage/vouchers";
 /** Trần trang của API phiếu thu chi; một phiếu dịch vụ hiếm khi có nhiều phiếu hơn. */
 export const CASE_VOUCHER_PAGE_SIZE = 200;
 

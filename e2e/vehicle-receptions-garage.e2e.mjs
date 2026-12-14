@@ -21,7 +21,7 @@ if (!PASSWORD) {
 }
 const SHOTS = new URL("./.artifacts/", import.meta.url).pathname;
 mkdirSync(SHOTS, { recursive: true });
-const BASE = "/api/v2/vehicle-receptions-garage";
+const BASE = "/api/v2/cases-garage/receptions";
 const TEMPLATES = "/api/v2/vehicle-check-templates-garage";
 const TAG = Date.now().toString(36).slice(-5).toUpperCase();
 const PLATE = `E2E-${TAG}`;

@@ -7,7 +7,7 @@ vi.mock("@/v2/shared/api/v2HttpClient", () => ({
 }));
 
 const get = vi.mocked(v2HttpClient.get);
-const BASE = "/api/v2/cases-dashboard-garage";
+const BASE = "/api/v2/cases-garage";
 
 describe("casesDashboardApi", () => {
   beforeEach(() => {
@@ -40,7 +40,7 @@ describe("casesDashboardApi", () => {
       page: 2,
       pageSize: 20,
     });
-    expect(get).toHaveBeenCalledWith(BASE, {
+    expect(get).toHaveBeenCalledWith(`${BASE}/overview/vehicles`, {
       params: {
         date_from: "2026-11-01",
         date_to: "2026-11-30",

@@ -36,8 +36,8 @@ if (!PASSWORD) {
 }
 const SHOTS = new URL("./.artifacts/", import.meta.url).pathname;
 mkdirSync(SHOTS, { recursive: true });
-const BASE = "/api/v2/cashflow-vouchers-garage";
-const LEDGER = "/api/v2/debts-garage/ledger";
+const BASE = "/api/v2/cashflow-garage/vouchers";
+const LEDGER = "/api/v2/cashflow-garage/debts/ledger";
 const PAGE_URL = `${WEB}/garage-cashflow-v2`;
 const AMOUNT = 1234;
 const results = [];

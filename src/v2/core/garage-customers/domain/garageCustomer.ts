@@ -11,7 +11,7 @@ export const GARAGE_CUSTOMER_TYPES = [
   GarageCustomerType.COMPANY,
 ] as const;
 
-/** Khách garage như API `/api/v2/garage-customers` trả về. `phone` dạng `84` + 9 số. */
+/** Khách garage như API `/api/v2/customers-garage` trả về. `phone` dạng `84` + 9 số. */
 export interface GarageCustomerRecord {
   id: string;
   code: string;

@@ -22,7 +22,8 @@ import type {
   GarageCashflowUpdatePayload,
 } from "./dtos/garageCashflow.dto";
 
-export const GARAGE_CASHFLOW_BASE = "/api/v2/cashflow-vouchers-garage";
+export const GARAGE_CASHFLOW_ROOT = "/api/v2/cashflow-garage";
+export const GARAGE_CASHFLOW_BASE = `${GARAGE_CASHFLOW_ROOT}/vouchers`;
 const OPTIONS_PAGE_SIZE = 20;
 const PARTNER_LIMIT = 8;
 
@@ -94,7 +95,7 @@ export const garageCashflowApi = {
   dashboard: async (dateFrom?: string, dateTo?: string) =>
     (
       await v2HttpClient.get<GarageCashflowDashboard>(
-        `${GARAGE_CASHFLOW_BASE}/dashboard`,
+        `${GARAGE_CASHFLOW_ROOT}/overview`,
         {
           params: {
             date_from: dateFrom || undefined,
@@ -108,7 +109,7 @@ export const garageCashflowApi = {
     dateTo?: string,
   ): Promise<GarageCashflowDashboard> => {
     const { data } = await v2HttpClient.get<V2StatsResponse>(
-      `${GARAGE_CASHFLOW_BASE}/stats`,
+      `${GARAGE_CASHFLOW_ROOT}/stats`,
       {
         params: {
           date_from: dateFrom || undefined,

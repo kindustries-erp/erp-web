@@ -23,7 +23,7 @@ if (!PASSWORD) {
 }
 const SHOTS = new URL("./.artifacts/", import.meta.url).pathname;
 mkdirSync(SHOTS, { recursive: true });
-const BASE = "/api/v2/debts-garage";
+const BASE = "/api/v2/cashflow-garage/debts";
 const LABELS = { vehicle: "Xe", customer: "Khách hàng", party: "Đối tượng" };
 const results = [];
 const check = (name, pass, detail = "") => {

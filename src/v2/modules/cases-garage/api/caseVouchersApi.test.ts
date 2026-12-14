@@ -7,7 +7,7 @@ vi.mock("@/v2/shared/api/v2HttpClient", () => ({
 }));
 
 const http = vi.mocked(v2HttpClient);
-const BASE = "/api/v2/cashflow-vouchers-garage";
+const BASE = "/api/v2/cashflow-garage/vouchers";
 
 beforeEach(() => {
   http.get.mockReset().mockResolvedValue({ data: { items: [] } } as never);

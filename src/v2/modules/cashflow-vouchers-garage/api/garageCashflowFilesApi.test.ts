@@ -20,7 +20,7 @@ describe("garageCashflowFilesApi", () => {
 
   it("dùng route đính kèm của phiếu", () => {
     expect(garageCashflowFilesApi("v1").basePath).toBe(
-      "/api/v2/cashflow-vouchers-garage/v1/attachments",
+      "/api/v2/cashflow-garage/vouchers/v1/attachments",
     );
     expect(garageCashflowFilesPath("v2")).toContain("/v2/attachments");
   });
@@ -36,7 +36,7 @@ describe("garageCashflowFilesApi", () => {
     http.post.mockResolvedValueOnce({ data: { data: [] } });
     expect(await uploadGarageCashflowPendingFiles("v1", [file])).toBe(true);
     expect(http.post.mock.calls[1][0]).toBe(
-      "/api/v2/cashflow-vouchers-garage/v1/attachments",
+      "/api/v2/cashflow-garage/vouchers/v1/attachments",
     );
   });
 });

@@ -10,7 +10,7 @@ export const PERIOD_REPORT_SECTIONS = [
 
 export type PeriodReportSection = (typeof PERIOD_REPORT_SECTIONS)[number];
 
-/** Body của `POST api/v2/cases-dashboard-garage/export/period/background`. */
+/** Body của `POST api/v2/cases-garage/export/period/background`. */
 export interface PeriodReportExportPayload {
   from: string;
   to: string;

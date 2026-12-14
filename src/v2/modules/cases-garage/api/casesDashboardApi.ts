@@ -8,7 +8,7 @@ import type {
   CasesDashboardVehiclesParams,
 } from "../domain/casesDashboard.type";
 
-const BASE = "/api/v2/cases-dashboard-garage";
+const BASE = "/api/v2/cases-garage";
 
 /** Bỏ các khóa rỗng để query string gọn và backend dùng giá trị mặc định. */
 function compactParams<T extends object>(params: T): Partial<T> {
@@ -41,7 +41,7 @@ export const casesDashboardApi = {
   ): Promise<V2PaginatedResponse<CasesDashboardVehicleItem>> => {
     const { data } = await v2HttpClient.get<
       V2PaginatedResponse<CasesDashboardVehicleItem>
-    >(BASE, { params: compactParams(params ?? {}) });
+    >(`${BASE}/overview/vehicles`, { params: compactParams(params ?? {}) });
     return data;
   },
 };

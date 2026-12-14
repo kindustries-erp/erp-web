@@ -387,8 +387,8 @@ const STATS_PAGES = [
     "/garage-procurement",
     ["procurement-requests-garage", "procurement-orders-garage"],
   ],
-  ["/garage-cashflow-v2", ["cashflow-vouchers-garage", "debts-garage"]],
-  ["/garage-cases-v2", ["cases-dashboard-garage"]],
+  ["/garage-cashflow-v2", ["cashflow-garage", "cashflow-garage/debts"]],
+  ["/garage-cases-v2", ["cases-garage"]],
   ["/garage-stock-balances", ["inventory-movements-garage-ledger"]],
   ["/garage-stock-vouchers", ["inventory-movements-garage-vouchers"]],
 ];
@@ -429,10 +429,10 @@ const REFRESH_PAGES = [
   ...STATS_PAGES.filter(([path]) => !/cashflow|cases/.test(path)),
   [
     "/garage-cashflow-v2?tab=receivable",
-    ["cashflow-vouchers-garage", "debts-garage"],
+    ["cashflow-garage", "cashflow-garage/debts"],
   ],
-  ["/garage-cases-v2?tab=cases", ["cases-dashboard-garage"]],
-  ["/garage-cases-v2?tab=workshop", ["cases-dashboard-garage"]],
+  ["/garage-cases-v2?tab=cases", ["cases-garage"]],
+  ["/garage-cases-v2?tab=workshop", ["cases-garage"]],
 ];
 for (const [path, modules] of REFRESH_PAGES) {
   await step(`F ${path}`, async () => {

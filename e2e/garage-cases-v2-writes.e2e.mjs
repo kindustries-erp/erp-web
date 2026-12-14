@@ -67,7 +67,7 @@ const vouchersOf = async (caseId) =>
   (
     await api(
       "GET",
-      `/api/v2/cashflow-vouchers-garage?caseId=${caseId}&page=1&pageSize=200`,
+      `/api/v2/cashflow-garage/vouchers?caseId=${caseId}&page=1&pageSize=200`,
     )
   ).data?.items ?? [];
 const linkedOf = async (caseId) => {
@@ -440,7 +440,7 @@ try {
   for (const id of createdVoucherIds) {
     const res = await api(
       "POST",
-      `/api/v2/cashflow-vouchers-garage/${id}/cancel`,
+      `/api/v2/cashflow-garage/vouchers/${id}/cancel`,
     );
     check(`Z hủy phiếu thử ${id.slice(0, 8)}`, res.status < 300, res.status);
   }

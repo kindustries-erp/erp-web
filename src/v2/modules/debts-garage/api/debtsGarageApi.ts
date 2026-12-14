@@ -19,7 +19,7 @@ import type {
   DebtHorizonCasesDto,
 } from "./dtos/debtsGarage.dto";
 
-export const DEBTS_GARAGE_BASE = "/api/v2/debts-garage";
+export const DEBTS_GARAGE_BASE = "/api/v2/cashflow-garage/debts";
 const OPTIONS_PAGE_SIZE = 20;
 
 const isNotFound = (error: unknown) =>
