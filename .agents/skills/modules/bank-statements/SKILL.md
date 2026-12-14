@@ -69,7 +69,7 @@ description: Tri thức frontend cho drawer xuất Excel sao kê ngân hàng / s
 ## Hợp đồng API dùng (V2 client)
 - `api/cashTransactionApi.ts`: chi tiết, PATCH, post/unpost, danh sách theo đối tượng (`items`, `total`), đồ thị chứng từ, link/unlink hóa đơn.
 - `api/partnerStatsApi.ts`: `dashboard-stats`, `transactions/column-options` (có `column_filters`).
-- `api/accountingLookupApi.ts`: `chart-of-accounts` (mảng hoặc `{items}`), `journal-entries/:id`.
+- `api/accountingLookupApi.ts`: tài khoản kế toán qua `chartAccountsV2Api.accountOptions()` của core `chart-of-accounts`, `journal-entries/:id`.
 - `api/branchOptionsApi.ts`: `GET /branches` (`items` hoặc `data`).
 
 ## Còn lại

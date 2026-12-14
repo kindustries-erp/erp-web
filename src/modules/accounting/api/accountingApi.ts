@@ -131,6 +131,17 @@ export const accountingApi = {
     return res.data;
   },
 
+  /** Toàn bộ tài khoản (không phân trang) cho ô chọn, từ API V2 */
+  getChartOfAccountOptions: async (
+    isActive?: boolean,
+  ): Promise<ChartOfAccountItem[]> => {
+    const res = await axiosInstance.get<{ items: ChartOfAccountItem[] }>(
+      "/api/v2/chart-of-accounts-management/options",
+      { params: isActive === undefined ? undefined : { isActive } },
+    );
+    return res.data.items;
+  },
+
   getColumnOptions: async (
     column: string,
     search?: string,

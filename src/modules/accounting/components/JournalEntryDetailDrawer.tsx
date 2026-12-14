@@ -103,7 +103,7 @@ export function JournalEntryDetailDrawer({
   // Fetch Chart of Accounts for Combobox
   const { data: accountsData } = useQuery({
     queryKey: ["chart-of-accounts-dropdown"],
-    queryFn: () => accountingApi.getChartOfAccounts({ page: 1, pageSize: 500 }),
+    queryFn: () => accountingApi.getChartOfAccountOptions(),
     enabled: open,
     staleTime: 60 * 1000,
   });
@@ -117,9 +117,7 @@ export function JournalEntryDetailDrawer({
   });
 
   const accountOptions = useMemo(() => {
-    const list: ChartOfAccountItem[] = Array.isArray(accountsData)
-      ? accountsData
-      : accountsData?.items || [];
+    const list: ChartOfAccountItem[] = accountsData ?? [];
     return list
       .filter((a) => a.isActive !== false && a.is_active !== false)
       .map((a) => {

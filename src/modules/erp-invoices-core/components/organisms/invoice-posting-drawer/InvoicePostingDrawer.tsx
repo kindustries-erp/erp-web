@@ -42,15 +42,10 @@ export function InvoicePostingDrawer({
     enabled: open && !!invoiceId,
   });
 
-  // Fetch Chart of Accounts
-  // Hóa đơn nhiều chi nhánh dùng chi nhánh đầu để lấy hệ thống tài khoản
-  const primaryBranchId = resolveBranchIds(invoice)[0] ?? null;
+  // Fetch Chart of Accounts (danh mục dùng chung mọi chi nhánh)
   const { data: chartOfAccounts } = useQuery({
-    queryKey: ["chart-of-accounts", primaryBranchId],
-    queryFn: () =>
-      accountingApi.getChartOfAccounts({
-        branchId: primaryBranchId ?? undefined,
-      }),
+    queryKey: ["chart-of-accounts"],
+    queryFn: () => accountingApi.getChartOfAccountOptions(),
     enabled: !!invoice,
   });
 
@@ -62,10 +57,7 @@ export function InvoicePostingDrawer({
   });
 
   const accountOptions = useMemo(() => {
-    const list = Array.isArray(chartOfAccounts)
-      ? chartOfAccounts
-      : chartOfAccounts?.items || [];
-    return list.map((a: any) => ({
+    return (chartOfAccounts ?? []).map((a) => ({
       value: a.id,
       label: `${a.accountCode} - ${a.accountName}`,
     }));

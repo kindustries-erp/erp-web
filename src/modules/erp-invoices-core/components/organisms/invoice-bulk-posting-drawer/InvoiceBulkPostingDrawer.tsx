@@ -183,7 +183,7 @@ export function InvoiceBulkPostingDrawer({
   const coaQueries = useQueries({
     queries: uniqueBranchIds.map((bId) => ({
       queryKey: ["chart-of-accounts", bId],
-      queryFn: () => accountingApi.getChartOfAccounts({ branchId: bId }),
+      queryFn: () => accountingApi.getChartOfAccountOptions(),
       enabled: !!bId && open,
     })),
   });
@@ -192,8 +192,7 @@ export function InvoiceBulkPostingDrawer({
     const map: Record<string, { value: string; label: string }[]> = {};
     uniqueBranchIds.forEach((bId, idx) => {
       const data = coaQueries[idx]?.data;
-      const list = Array.isArray(data) ? data : data?.items || [];
-      map[bId] = list.map((a: any) => ({
+      map[bId] = (data ?? []).map((a) => ({
         value: a.id,
         label: `${a.accountCode} - ${a.accountName}`,
       }));

@@ -334,7 +334,7 @@ const GeneralJournalPage = lazy(() =>
   })),
 );
 const ChartOfAccountsPage = lazy(() =>
-  import("@/pages/finance/ChartOfAccountsPage").then((m) => ({
+  import("@/v2/modules/chart-of-accounts-management").then((m) => ({
     default: m.ChartOfAccountsPage,
   })),
 );
