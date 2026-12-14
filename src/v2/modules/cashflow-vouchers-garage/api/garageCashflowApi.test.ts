@@ -73,7 +73,9 @@ describe("garageCashflowApi", () => {
     http.get
       .mockResolvedValueOnce({ data: { id: "v1" } })
       .mockResolvedValueOnce({ data: [{ id: "a1" }] })
-      .mockResolvedValueOnce({ data: { voucherCount: 3 } });
+      .mockResolvedValueOnce({
+        data: { metrics: { voucherCount: 3 }, sections: {} },
+      });
     expect((await api.get("v1")).id).toBe("v1");
     expect((await api.allocations("v1"))[0].id).toBe("a1");
     expect(http.get.mock.calls[1][0]).toBe(

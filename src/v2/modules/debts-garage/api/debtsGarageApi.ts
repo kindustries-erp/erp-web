@@ -5,6 +5,7 @@ import type {
   DebtListFilter,
 } from "@/v2/core/debts";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
+import type { V2OverviewResponse } from "@/v2/shared/types";
 import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
 import {
   TableSortState,
@@ -132,12 +133,12 @@ export const debtsGarageApi: DebtGroupApi = {
       extra: data.extraData,
     };
   },
-  analytics: async (groupBy) =>
-    (
-      await v2HttpClient.get<DebtAnalytics>(`${DEBTS_GARAGE_BASE}/overview`, {
-        params: { groupBy },
-      })
-    ).data,
+  analytics: async (groupBy) => {
+    const { data } = await v2HttpClient.get<
+      V2OverviewResponse<Record<string, unknown> & DebtAnalytics>
+    >(`${DEBTS_GARAGE_BASE}/overview`, { params: { groupBy } });
+    return data.sections ?? (data as unknown as DebtAnalytics);
+  },
   horizonCases: async (horizon, query, groupBy) => {
     const { data } = await v2HttpClient.get<DebtHorizonCasesDto>(
       `${DEBTS_GARAGE_BASE}/overview/time-horizons/${horizon}/cases`,

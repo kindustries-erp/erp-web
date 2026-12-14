@@ -50,12 +50,17 @@ const data = {
 };
 
 function hook(overrides: Record<string, unknown> = {}) {
+  const stage = (overrides.selectedStage as string | null) ?? null;
   return {
     kpi: data.kpi,
     funnel: data.funnel,
     isLoading: false,
     hasError: false,
-    selectedStage: null,
+    selectedMonth: "ALL",
+    setSelectedMonth: vi.fn(),
+    selectedStage: stage,
+    drilldown: stage ? { label: stage, stage } : null,
+    openDrilldown: vi.fn(),
     openStage: vi.fn(),
     closeStage: vi.fn(),
     vehicles: undefined,
@@ -126,7 +131,7 @@ describe("trang dashboard garage V2", () => {
     render(<CasesDashboardGaragePage />);
 
     const row = screen.getByTestId("funnel-row-completed");
-    fireEvent.click(row.querySelector("button") as HTMLButtonElement);
+    fireEvent.click(row);
 
     expect(h.openStage).toHaveBeenCalledWith("completed");
   });

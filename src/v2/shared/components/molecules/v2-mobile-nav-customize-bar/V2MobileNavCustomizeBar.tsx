@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Sliders, RotateCcw, Check, AlertCircle } from "lucide-react";
-import { V2Button, V2Text, V2Icon } from "@/v2/shared/components";
+import { V2Button, V2Text, V2Icon } from "@/v2/shared/components/atoms";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2MobileNavCustomizeBarProps } from "./V2MobileNavCustomizeBar.type";
 

@@ -96,3 +96,5 @@ export * from "./v2-forbidden-state";
 export * from "./v2-top-nav-mega-menu";
 export * from "./v2-top-nav-mobile-drawer";
 export * from "./v2-mini-view-card";
+export * from "./v2-overview-card";
+export * from "./v2-overview-section-header";

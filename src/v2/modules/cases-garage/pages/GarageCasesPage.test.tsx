@@ -22,6 +22,11 @@ vi.mock("../api/casesApi", () => ({
     detail: vi.fn().mockResolvedValue(null),
   },
 }));
+vi.mock("../api/casesDashboardApi", () => ({
+  casesDashboardApi: {
+    stats: vi.fn().mockResolvedValue({}),
+  },
+}));
 const permission = vi.hoisted(() => ({
   allowed: true,
   /** Tài nguyên bị từ chối riêng, ví dụ `garage_workshop`. */

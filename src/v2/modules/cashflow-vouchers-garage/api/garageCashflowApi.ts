@@ -1,4 +1,4 @@
-import type { V2StatsResponse } from "@/v2/shared/types";
+import type { V2OverviewResponse, V2StatsResponse } from "@/v2/shared/types";
 import type { CashflowPartnerSuggestion } from "@/v2/core/cashflow-vouchers";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
@@ -92,18 +92,21 @@ export const garageCashflowApi = {
     });
     return toFetchOptionsResult(data);
   },
-  dashboard: async (dateFrom?: string, dateTo?: string) =>
-    (
-      await v2HttpClient.get<GarageCashflowDashboard>(
-        `${GARAGE_CASHFLOW_ROOT}/overview`,
-        {
-          params: {
-            date_from: dateFrom || undefined,
-            date_to: dateTo || undefined,
-          },
+  dashboard: async (
+    dateFrom?: string,
+    dateTo?: string,
+  ): Promise<GarageCashflowDashboard> => {
+    const { data } = await v2HttpClient.get<V2OverviewResponse>(
+      `${GARAGE_CASHFLOW_ROOT}/overview`,
+      {
+        params: {
+          date_from: dateFrom || undefined,
+          date_to: dateTo || undefined,
         },
-      )
-    ).data,
+      },
+    );
+    return data.metrics as unknown as GarageCashflowDashboard;
+  },
   stats: async (
     dateFrom?: string,
     dateTo?: string,

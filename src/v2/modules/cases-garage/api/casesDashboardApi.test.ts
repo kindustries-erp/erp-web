@@ -15,9 +15,14 @@ describe("casesDashboardApi", () => {
     get.mockResolvedValue({ data: {} } as never);
   });
 
-  it("overview gọi đúng route; không truyền tham số thì không gửi param", async () => {
-    await casesDashboardApi.getOverview();
+  it("overview gọi đúng route; không truyền tham số thì không gửi param và unwrap sections", async () => {
+    const mockSections = { period: { month: {} }, funnel: {} };
+    get.mockResolvedValueOnce({
+      data: { metrics: { monthVehicles: 5 }, sections: mockSections },
+    } as never);
+    const res = await casesDashboardApi.getOverview();
     expect(get).toHaveBeenCalledWith(`${BASE}/overview`, { params: {} });
+    expect(res).toEqual(mockSections);
   });
 
   it("overview gửi date và khoảng ngày, bỏ giá trị rỗng", async () => {

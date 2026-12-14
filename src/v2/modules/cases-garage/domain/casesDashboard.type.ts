@@ -131,10 +131,21 @@ export interface CasesDashboardVehicleItem {
   cases: CasesDashboardCaseItem[];
 }
 
-/** `GET /overview`: KPI các kỳ và phễu giai đoạn trong một lần gọi. */
+export interface CasesDashboardPnlMonth {
+  year: number;
+  month: number;
+  revenue: number;
+  cogs: number;
+  opexTotal: number;
+  grossProfit: number;
+  netProfit: number;
+}
+
+/** `GET /overview`: KPI các kỳ, phễu giai đoạn và 12 tháng P&L trong một lần gọi. */
 export interface CasesDashboardOverview {
   period: CasesDashboardPeriodKpis;
   funnel: CasesDashboardFunnel;
+  pnlMonths?: CasesDashboardPnlMonth[];
 }
 
 /** Tham số `GET /overview`: `date` là ngày gốc KPI; khoảng ngày dành cho phễu. */

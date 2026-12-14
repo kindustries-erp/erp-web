@@ -1,38 +1,68 @@
 import { useCallback, useState } from "react";
 import { useCasesDashboardOverviewQuery } from "../api/queries/useCasesDashboardOverviewQuery";
 import { useCasesDashboardVehiclesQuery } from "../api/queries/useCasesDashboardVehiclesQuery";
-import type { CasesDashboardFunnelStage } from "../domain/casesDashboard.type";
+import type {
+  CasesDashboardClass,
+  CasesDashboardFunnelStage,
+  CasesDashboardStage,
+} from "../domain/casesDashboard.type";
 
 export const CASES_LIST_PAGE_SIZE = 20;
 
-/** Dữ liệu và trạng thái của trang dashboard garage; danh sách xe chỉ tải khi chọn một giai đoạn. */
+export interface DashboardDrilldownFilter {
+  label: string;
+  stage?: CasesDashboardStage;
+  classification?: CasesDashboardClass;
+  date_from?: string;
+  date_to?: string;
+}
+
+/** Dữ liệu và trạng thái của trang dashboard garage; danh sách xe chỉ tải khi chọn drill-down. */
 export function useCasesDashboardGarage() {
   const overviewQuery = useCasesDashboardOverviewQuery();
-  const [selectedStage, setSelectedStage] =
-    useState<CasesDashboardFunnelStage | null>(null);
+  const [selectedMonth, setSelectedMonth] = useState<string>("ALL");
+  const [drilldown, setDrilldown] = useState<DashboardDrilldownFilter | null>(
+    null,
+  );
   const [page, setPage] = useState(1);
+
   const vehiclesQuery = useCasesDashboardVehiclesQuery(
     {
-      stage: selectedStage ?? undefined,
+      stage: drilldown?.stage,
+      classification: drilldown?.classification,
+      date_from: drilldown?.date_from,
+      date_to: drilldown?.date_to,
       page,
       pageSize: CASES_LIST_PAGE_SIZE,
     },
-    selectedStage !== null,
+    drilldown !== null,
   );
 
-  const openStage = useCallback((stage: CasesDashboardFunnelStage) => {
-    setSelectedStage(stage);
+  const openDrilldown = useCallback((next: DashboardDrilldownFilter) => {
+    setDrilldown(next);
     setPage(1);
   }, []);
 
-  const closeStage = useCallback(() => setSelectedStage(null), []);
+  const openStage = useCallback(
+    (stage: CasesDashboardFunnelStage) => {
+      openDrilldown({ label: stage, stage });
+    },
+    [openDrilldown],
+  );
+
+  const closeStage = useCallback(() => setDrilldown(null), []);
 
   return {
     kpi: overviewQuery.data?.period,
     funnel: overviewQuery.data?.funnel,
+    pnlMonths: overviewQuery.data?.pnlMonths ?? [],
     isLoading: overviewQuery.isLoading,
     hasError: overviewQuery.isError,
-    selectedStage,
+    selectedMonth,
+    setSelectedMonth,
+    selectedStage: drilldown?.stage ?? null,
+    drilldown,
+    openDrilldown,
     openStage,
     closeStage,
     vehicles: vehiclesQuery.data,

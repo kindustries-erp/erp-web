@@ -32,10 +32,20 @@ export interface CasesDashboardFunnelRowView {
   rate: number;
 }
 
-/** Một dòng bảng phân loại. */
+export interface CasesDashboardClassStageCell {
+  vehicles: number;
+  amount: number;
+}
+
+/** Một dòng bảng phân loại (đủ 8 cột giống V1). */
 export interface CasesDashboardClassRowView {
   key: CasesDashboardClassKey;
   vehicles: number;
   cases: number;
   amount: number;
+  quotation?: CasesDashboardClassStageCell;
+  inProgress?: CasesDashboardClassStageCell;
+  completed?: CasesDashboardClassStageCell;
+  cancelled?: CasesDashboardClassStageCell;
+  conversionRate?: number;
 }
