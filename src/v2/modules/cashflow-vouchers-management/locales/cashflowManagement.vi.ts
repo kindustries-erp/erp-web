@@ -80,6 +80,7 @@ export const cashflowManagementVi = {
     noPartner:
       "Chưa gắn đối tượng. Chọn đối tượng để xem còn nợ bao nhiêu và phân bổ tự động.",
     savePartner: "Gắn đối tượng",
+    goToPartnerEdit: "Chọn đối tác ở Chi tiết",
     openDebts: "Mở công nợ đối tác",
     historyError: "Không tải được lịch sử cấn trừ",
     title: "Cấn trừ công nợ hóa đơn",
@@ -117,7 +118,7 @@ export const cashflowManagementVi = {
     copyCode: "Sao chép mã giao dịch",
     copiedCode: "Đã sao chép mã giao dịch",
     actionsGroup: "Thao tác",
-    editLabels: "Chỉnh sửa nhãn quản lý",
+    editLabels: "Chỉnh sửa",
     toolsGroup: "Tiện ích",
     exportExcel: "Xuất Excel",
     reconcileAuto: "Đối soát tự động",

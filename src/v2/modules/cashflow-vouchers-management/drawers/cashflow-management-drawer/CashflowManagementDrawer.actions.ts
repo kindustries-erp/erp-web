@@ -22,7 +22,6 @@ export function buildCashflowDrawerActions({
   tab,
   labels,
   netoff,
-  partnerId,
   canUpdate,
   mobileEdit,
   onCancel,
@@ -57,14 +56,6 @@ export function buildCashflowDrawerActions({
   }
   if (tab !== "netoff" || !canUpdate) return [];
   const actions: DrawerAction[] = [];
-  if (!partnerId && netoff.partnerPick.value) {
-    actions.push({
-      label: t("v2.cashflowManagement.netoff.savePartner"),
-      variant: "outline",
-      loading: netoff.savingPartner,
-      onClick: () => void netoff.savePartner(),
-    });
-  }
   if (netoff.open && netoff.draft.lines.length) {
     actions.push({
       label: t("v2.netoff.submit"),

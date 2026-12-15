@@ -82,6 +82,7 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     noPartner:
       "No partner yet. Pick one to see the open debt and distribute automatically.",
     savePartner: "Assign partner",
+    goToPartnerEdit: "Select partner in Details",
     openDebts: "Open partner debts",
     historyError: "Could not load the netoff history",
     title: "Invoice debt net-off",
@@ -119,7 +120,7 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     copyCode: "Copy reference code",
     copiedCode: "Reference code copied",
     actionsGroup: "Actions",
-    editLabels: "Edit management labels",
+    editLabels: "Edit",
     toolsGroup: "Tools",
     exportExcel: "Export Excel",
     reconcileAuto: "Auto reconciliation",

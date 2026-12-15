@@ -43,9 +43,7 @@ describe("buildCashflowManagementRowActions", () => {
       "Lịch sử cấn trừ",
       "Sao chép mã giao dịch",
     ]);
-    expect(groups[1]!.items.map((i) => i.label)).toEqual([
-      "Chỉnh sửa nhãn quản lý",
-    ]);
+    expect(groups[1]!.items.map((i) => i.label)).toEqual(["Chỉnh sửa"]);
     expect(groups[2]!.items.map((i) => i.label)).toEqual([
       "Xuất Excel",
       "Đối soát tự động",

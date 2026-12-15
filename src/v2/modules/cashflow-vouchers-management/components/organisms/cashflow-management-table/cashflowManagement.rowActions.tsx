@@ -94,7 +94,7 @@ export const buildCashflowManagementRowActions =
     const actionItems: V2RowAction[] = [];
     if (canUpdate) {
       actionItems.push({
-        label: t(k("editLabels"), "Chỉnh sửa nhãn quản lý"),
+        label: t(k("editLabels"), "Chỉnh sửa"),
         icon: <Pencil className="h-3.5 w-3.5" />,
         onClick: () => onOpenDetail(row, { tab: "detail", mode: "edit" }),
       });

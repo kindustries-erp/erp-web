@@ -29,7 +29,11 @@ const record = (partnerId: string | null): CashflowManagementDetail => ({
 });
 
 /** Khung như drawer: state ở hook, nút lấy từ danh sách nút footer. */
-const Harness = (props: { canUpdate: boolean; partnerId: string | null }) => {
+const Harness = (props: {
+  canUpdate: boolean;
+  partnerId: string | null;
+  onGoToPartnerEdit?: () => void;
+}) => {
   const { t } = useV2Translation();
   const netoffState = useCashflowDrawerNetoff({
     record: record(props.partnerId),
@@ -192,11 +196,26 @@ describe("CashflowDrawerNetoff", () => {
     });
   });
 
-  it("dòng chưa có đối tượng thì mời chọn đối tượng; chỉ xem thì không có ô chọn", async () => {
-    renderNetoff(false, null);
+  it("dòng chưa có đối tượng thì mời chọn ở Chi tiết; có quyền sửa thì hiện nút chuyển tab", async () => {
+    const onGoToPartnerEdit = vi.fn();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Harness
+          canUpdate={true}
+          partnerId={null}
+          onGoToPartnerEdit={onGoToPartnerEdit}
+        />
+      </QueryClientProvider>,
+    );
     expect(
       await screen.findByText(/Chưa gắn đối tượng|No partner yet/),
     ).toBeInTheDocument();
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: /Chọn đối tác ở Chi tiết|Select partner in Details/,
+      }),
+    );
+    expect(onGoToPartnerEdit).toHaveBeenCalledTimes(1);
   });
 });

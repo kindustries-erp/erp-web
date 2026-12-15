@@ -66,13 +66,15 @@ export const CashflowDrawerSummary: React.FC<CashflowDrawerSummaryProps> = ({
             rows={buildCashflowLabelRows(t, record, branchNames)}
           />
         )}
-        <ClassificationAccounts
-          scope="CASHFLOW"
-          direction={record.voucherType === "RECEIPT" ? "IN" : "OUT"}
-          classificationCode={
-            classification && purpose ? `${classification}:${purpose}` : null
-          }
-        />
+        <div className="mt-3">
+          <ClassificationAccounts
+            scope="CASHFLOW"
+            direction={record.voucherType === "RECEIPT" ? "IN" : "OUT"}
+            classificationCode={
+              classification && purpose ? `${classification}:${purpose}` : null
+            }
+          />
+        </div>
       </DrawerSection>
     </>
   );

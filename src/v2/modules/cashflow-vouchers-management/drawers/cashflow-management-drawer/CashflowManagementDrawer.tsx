@@ -64,6 +64,7 @@ export const CashflowManagementDrawer: React.FC<
       canUpdate: h.canUpdate,
       canReadInvoices: h.canReadInvoices,
       netoff: h.netoff,
+      onGoToPartnerEdit: h.edit,
       summary: (
         <CashflowDrawerSummary
           record={record}

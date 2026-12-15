@@ -20,8 +20,11 @@ interface PanelProps {
 
 /** Tab cấn trừ: trừ công nợ thật. */
 export const CashflowDrawerNetoffPanel: React.FC<
-  PanelProps & { netoff: CashflowDrawerNetoffState }
-> = ({ record, canUpdate, netoff }) => {
+  PanelProps & {
+    netoff: CashflowDrawerNetoffState;
+    onGoToPartnerEdit?: () => void;
+  }
+> = ({ record, canUpdate, netoff, onGoToPartnerEdit }) => {
   const { t } = useV2Translation();
   const title = t("v2.cashflowManagement.netoff.title");
   return (
@@ -34,6 +37,7 @@ export const CashflowDrawerNetoffPanel: React.FC<
         netoff={netoff}
         canUpdate={canUpdate}
         partnerId={record.partnerId}
+        onGoToPartnerEdit={onGoToPartnerEdit}
       />
     </DrawerSection>
   );

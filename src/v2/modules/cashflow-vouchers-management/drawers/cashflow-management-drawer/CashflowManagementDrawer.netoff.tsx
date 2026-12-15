@@ -6,12 +6,12 @@ import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { navigateV2Url } from "@/v2/shared/utils/v2Url";
 import "../../cashflowManagement.locale";
 import type { CashflowDrawerNetoffState } from "./CashflowManagementDrawer.netoff.hook";
-import { CashflowDrawerPartner } from "./CashflowManagementDrawer.partner";
 
 export interface CashflowDrawerNetoffProps {
   netoff: CashflowDrawerNetoffState;
   canUpdate: boolean;
   partnerId: string | null;
+  onGoToPartnerEdit?: () => void;
 }
 
 /** Cấn trừ dòng tiền vào hóa đơn: trừ công nợ thật, khác với mục liên kết để tra cứu. */
@@ -19,6 +19,7 @@ export const CashflowDrawerNetoff: React.FC<CashflowDrawerNetoffProps> = ({
   netoff,
   canUpdate,
   partnerId,
+  onGoToPartnerEdit,
 }) => {
   const { t } = useV2Translation();
   const data = netoff.detail.data;
@@ -51,13 +52,21 @@ export const CashflowDrawerNetoff: React.FC<CashflowDrawerNetoffProps> = ({
   return (
     <div className="flex flex-col gap-3">
       {!partnerId && (
-        <CashflowDrawerPartner
-          direction={netoff.direction}
-          canUpdate={canUpdate}
-          value={netoff.partnerPick.value}
-          label={netoff.partnerPick.label}
-          onChange={netoff.pickPartner}
-        />
+        <div className="flex flex-col gap-2 rounded-lg border border-border bg-muted/30 p-3">
+          <V2Text as="p" color="muted" className="text-xs">
+            {t("v2.cashflowManagement.netoff.noPartner")}
+          </V2Text>
+          {canUpdate && onGoToPartnerEdit && (
+            <V2Button
+              variant="outline"
+              size="sm"
+              className="self-start"
+              onClick={onGoToPartnerEdit}
+            >
+              {t("v2.cashflowManagement.netoff.goToPartnerEdit")}
+            </V2Button>
+          )}
+        </div>
       )}
       <NetoffPanel
         draft={netoff.draft}

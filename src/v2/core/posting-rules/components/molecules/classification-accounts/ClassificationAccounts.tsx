@@ -1,3 +1,4 @@
+import { BookOpen, Settings2 } from "lucide-react";
 import { V2Badge } from "@/v2/shared/components/atoms/v2-badge";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
@@ -38,32 +39,53 @@ export function ClassificationAccounts(props: PostingRuleKey) {
 
   return (
     <div
-      className="rounded-md border border-border bg-muted/40 p-2"
+      className="flex flex-col gap-2.5 rounded-lg border border-border bg-muted/30 p-3"
       data-testid="classification-accounts"
     >
       <div className="flex items-center justify-between gap-2">
-        <V2Text as="span" className="text-xs font-medium">
-          {t("v2.postingRules.lookup.title", "Tài khoản hạch toán")}
-        </V2Text>
-        {status && (
-          <V2Badge variant={rule ? "secondary" : "warning"}>{status}</V2Badge>
-        )}
-      </div>
-      {rule &&
-        (["DEBIT", "CREDIT"] as const).map((side) => (
-          <V2Text key={side} as="p" className="text-xs">
-            {t(`v2.postingRules.sides.${side}`, side)}:{" "}
-            {accountsOf(rule, side, money).join("; ")}
+        <div className="flex min-w-0 items-center gap-1.5">
+          <BookOpen className="h-3.5 w-3.5 shrink-0 text-muted-fg" />
+          <V2Text as="span" className="text-xs font-semibold text-foreground">
+            {t("v2.postingRules.lookup.title", "Tài khoản hạch toán")}
           </V2Text>
-        ))}
-      <V2Button
-        variant="link"
-        size="sm"
-        className="h-auto px-0"
-        onClick={() => openPostingRulesPage(isFallback)}
-      >
-        {t("v2.postingRules.lookup.configure", "Cấu hình tài khoản")}
-      </V2Button>
+          {status && (
+            <V2Badge
+              variant={rule ? "secondary" : "warning"}
+              size="xs"
+              className="shrink-0"
+            >
+              {status}
+            </V2Badge>
+          )}
+        </div>
+        <V2Button
+          variant="ghost"
+          size="xs"
+          className="h-6 shrink-0 gap-1 px-2 text-xs text-muted-fg hover:text-foreground"
+          onClick={() => openPostingRulesPage(isFallback)}
+        >
+          <Settings2 className="h-3 w-3" />
+          {t("v2.postingRules.lookup.configure", "Cấu hình tài khoản")}
+        </V2Button>
+      </div>
+      {rule && (
+        <div className="flex flex-col gap-1.5 border-t border-border/60 pt-2">
+          {(["DEBIT", "CREDIT"] as const).map((side) => (
+            <div key={side} className="flex items-center gap-2 text-xs">
+              <V2Badge
+                variant={side === "DEBIT" ? "success" : "warning"}
+                size="xs"
+                className="min-w-8 justify-center shrink-0"
+              >
+                {t(`v2.postingRules.sides.${side}`, side)}
+              </V2Badge>
+              <V2Text as="span" className="text-xs font-medium text-foreground">
+                {accountsOf(rule, side, money).join("; ")}
+              </V2Text>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
