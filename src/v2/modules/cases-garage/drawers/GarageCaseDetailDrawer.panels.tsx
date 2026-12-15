@@ -3,13 +3,11 @@ import {
   GARAGE_CASE_GENERAL_HEADER_KEYS,
   GarageCaseEntryView,
   GarageCaseHistoryView,
-  GarageQuoteCostStructure,
   type GarageCaseDetail,
   type GarageCaseEntryForm,
   type GarageCaseEntryRevertTarget,
   type GarageCaseDocumentRef,
   type GarageCaseDrawerPanels,
-  type GarageCasePerformanceProps,
 } from "@/v2/core/cases-garage";
 import type { DrawerAuditItem } from "@/v2/shared/components/molecules/v2-drawer-audit-timeline";
 import {
@@ -21,7 +19,6 @@ import { GarageCaseFinancialsPanel } from "../components/garage-case-financials-
 interface PanelsInput {
   caseId: string;
   record?: GarageCaseDetail;
-  performance: GarageCasePerformanceProps;
   history?: DrawerAuditItem[];
   historyFailed: boolean;
   onOpenDocument: (document: GarageCaseDocumentRef) => void;
@@ -35,7 +32,6 @@ interface PanelsInput {
 export function buildGarageCaseDrawerPanels({
   caseId,
   record,
-  performance,
   history,
   historyFailed,
   onOpenDocument,
@@ -50,7 +46,6 @@ export function buildGarageCaseDrawerPanels({
         form={entryForm}
         onRevert={onRevert}
         excludeHeaderKeys={GARAGE_CASE_GENERAL_HEADER_KEYS}
-        summaryExtra={<GarageQuoteCostStructure {...performance} />}
       />
     ) : null,
     financials: (

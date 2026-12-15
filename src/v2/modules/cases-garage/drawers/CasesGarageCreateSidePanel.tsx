@@ -1,0 +1,92 @@
+import {
+  GarageCaseConfigForm,
+  GarageCaseGeneralInfo,
+  GarageCaseNotesField,
+  type GarageCaseConfigDraft,
+  type GarageCaseDetail,
+  type GarageCaseHeaderDraft,
+  type GarageCaseHeaderKey,
+} from "@/v2/core/cases-garage";
+import { V2Input } from "@/v2/shared/components/atoms/v2-input";
+import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useCaseConfigOptionsQuery } from "../api/queries/useCaseConfigOptionsQuery";
+
+export interface CasesGarageCreateSidePanelProps {
+  record: GarageCaseDetail;
+  caseCode: string;
+  onCaseCodeChange: (caseCode: string) => void;
+  headerDraft: GarageCaseHeaderDraft;
+  headerErrors?: readonly GarageCaseHeaderKey[];
+  onHeaderChange: (draft: GarageCaseHeaderDraft) => void;
+  configDraft: GarageCaseConfigDraft;
+  onConfigChange: (draft: GarageCaseConfigDraft) => void;
+  saving?: boolean;
+}
+
+/** Cột phải của drawer tạo phiếu dịch vụ: Số chứng từ, Thông tin chung, Ghi chú và Cấu hình/Thuộc tính ERP. */
+export function CasesGarageCreateSidePanel({
+  record,
+  caseCode,
+  onCaseCodeChange,
+  headerDraft,
+  headerErrors,
+  onHeaderChange,
+  configDraft,
+  onConfigChange,
+  saving = false,
+}: CasesGarageCreateSidePanelProps) {
+  const { t } = useV2Translation();
+  const options = useCaseConfigOptionsQuery();
+
+  return (
+    <>
+      <GarageCaseGeneralInfo
+        record={record}
+        editing
+        hideCustomer
+        hideVehicle
+        caseCodeField={
+          <V2Input
+            aria-label={t(
+              "v2.garageCaseSidePanel.general.caseCode",
+              "Số chứng từ",
+            )}
+            value={caseCode}
+            disabled={saving}
+            placeholder={t(
+              "v2.garageCasesPage.create.caseCodePlaceholder",
+              "Tự sinh nếu để trống",
+            )}
+            onChange={(e) => onCaseCodeChange(e.target.value)}
+          />
+        }
+        headerEdit={{
+          origin: "NATIVE",
+          draft: headerDraft,
+          errors: headerErrors,
+          onChange: onHeaderChange,
+        }}
+        notesField={
+          <GarageCaseNotesField
+            inline
+            value={configDraft.internalNotes}
+            disabled={saving}
+            onChange={(internalNotes) =>
+              onConfigChange({ ...configDraft, internalNotes })
+            }
+          />
+        }
+      />
+      {options.data ? (
+        <GarageCaseConfigForm
+          record={record}
+          options={options.data}
+          baseline={configDraft}
+          draft={configDraft}
+          onChange={onConfigChange}
+          disabled={saving}
+        />
+      ) : null}
+    </>
+  );
+}

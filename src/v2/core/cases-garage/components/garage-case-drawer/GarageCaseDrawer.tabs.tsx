@@ -4,7 +4,7 @@ import type { V2TabItemData } from "@/v2/shared/components/molecules/v2-tab-bar"
 import {
   GarageCaseDrawerSection,
   type GarageCaseDrawerProps,
-} from "./GarageCaseDrawer.type";
+} from "./CasesGarageDrawer.type";
 
 type Translate = (key: string, fallback: string) => string;
 

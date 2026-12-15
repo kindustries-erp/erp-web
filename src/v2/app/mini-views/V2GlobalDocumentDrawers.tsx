@@ -21,7 +21,7 @@ export const LazyGarageCaseGlobalDrawer = React.lazy(() =>
     }) {
       return (
         <LineItemSearchFieldProvider value={items.GarageItemSearchField}>
-          <cases.GarageCaseDetailDrawer
+          <cases.CasesGarageDetailDrawer
             caseId={recordId}
             openTab={
               tabKey === "financials"

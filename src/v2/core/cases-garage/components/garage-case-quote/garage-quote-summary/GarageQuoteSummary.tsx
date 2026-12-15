@@ -5,14 +5,11 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { GarageCaseDetail } from "../../../cases";
 import { buildGarageQuoteSummary } from "./GarageQuoteSummary.sections";
 
-/** Tổng kết báo giá: giá trị, phân bổ thanh toán, hoa hồng. */
+/** Tổng kết báo giá (layout 1 cột cho cột phải): giá trị, phân bổ thanh toán, hoa hồng. */
 export function GarageQuoteSummary({ record }: { record: GarageCaseDetail }) {
   const { t } = useV2Translation();
   return (
-    <div
-      className="grid grid-cols-1 items-start gap-3 lg:grid-cols-3"
-      data-testid="garage-quote-summary"
-    >
+    <V2Stack gap="sm" data-testid="garage-quote-summary">
       {buildGarageQuoteSummary(t, record).map((section) => (
         <V2Stack
           key={section.key}
@@ -26,6 +23,6 @@ export function GarageQuoteSummary({ record }: { record: GarageCaseDetail }) {
           <V2DrawerRowList rows={section.rows} />
         </V2Stack>
       ))}
-    </div>
+    </V2Stack>
   );
 }

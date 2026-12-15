@@ -1,12 +1,12 @@
 import * as React from "react";
-import { Coins, ShieldCheck, Users, Wrench } from "lucide-react";
+import { ShieldCheck, Users, Wrench } from "lucide-react";
 import {
   findV2ScrollParent,
   V2SectionStatus,
   type V2SectionNavItem,
 } from "@/v2/shared/components/molecules/v2-section-nav";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import type { GarageCaseDrawerEntryProgress } from "./GarageCaseDrawer.type";
+import type { GarageCaseDrawerEntryProgress } from "./CasesGarageDrawer.type";
 
 /**
  * Tạo danh sách bước tiến độ (`V2SectionNav`) cho `GarageCaseDrawer`, theo đúng chuẩn Thu Chi Garage V2:
@@ -49,7 +49,6 @@ export function useGarageCaseSectionNav(
         ? V2SectionStatus.ERROR
         : done(progress.linesCount > 0)
       : done(progress.linesCount > 0);
-    const summaryStatus = done(progress.linesCount > 0);
 
     return [
       // Khách hàng và xe nằm cùng một hàng nên gộp thành một bước, cuộn tới section khách hàng.
@@ -97,17 +96,6 @@ export function useGarageCaseSectionNav(
             ? 1
             : 0
           : undefined,
-      },
-      {
-        key: "summary",
-        label: t(
-          "v2.garageCaseEntry.summaryTitle",
-          "Tổng kết & cơ cấu chi phí",
-        ),
-        shortLabel: t("v2.garageCaseEntry.summaryShort", "Tổng kết"),
-        icon: Coins,
-        status: summaryStatus,
-        progress: editing ? (progress.linesCount > 0 ? 1 : 0) : undefined,
       },
     ];
   }, [progress, editing, t]);

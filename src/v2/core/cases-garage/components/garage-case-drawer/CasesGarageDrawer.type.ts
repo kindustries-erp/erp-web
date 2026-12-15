@@ -82,8 +82,8 @@ export interface GarageCaseDrawerProps {
   caseRecord?: Pick<GarageCaseListItem, "caseCode" | "statusName">;
   loading?: boolean;
   error?: string | null;
-  section: GarageCaseDrawerSection;
-  onSectionChange: (section: GarageCaseDrawerSection) => void;
+  section?: GarageCaseDrawerSection;
+  onSectionChange?: (section: GarageCaseDrawerSection) => void;
   badges?: GarageCaseDrawerBadges;
   panels: GarageCaseDrawerPanels;
   rightPanel?: React.ReactNode;
@@ -95,4 +95,15 @@ export interface GarageCaseDrawerProps {
   onClone?: () => void;
   linkedDocsCount?: number;
   miniView?: V2StandardDrawerProps["miniView"];
+  /** Chế độ tạo mới: luôn ở EDIT, 2 cột không tab, không hiện badge trạng thái. */
+  createMode?: boolean;
+  id?: string;
+  title?: string;
+  subtitle?: React.ReactNode;
+  icon?: React.ReactNode;
+  saveLabel?: string;
+  cancelLabel?: string;
+  saveDisabled?: boolean;
 }
+
+export type CasesGarageDrawerProps = GarageCaseDrawerProps;

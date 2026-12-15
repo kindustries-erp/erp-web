@@ -11,7 +11,7 @@ vi.mock("@/v2/modules/cases-garage", () => ({
     DETAIL: "detail",
     FINANCIALS: "financials",
   },
-  GarageCaseDetailDrawer: ({
+  CasesGarageDetailDrawer: ({
     caseId,
     openTab,
   }: {

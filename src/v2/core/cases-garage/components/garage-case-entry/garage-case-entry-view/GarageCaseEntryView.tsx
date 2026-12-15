@@ -33,7 +33,6 @@ import {
   GARAGE_CASE_INSURANCE_QUOTE_KEYS,
   GarageCaseEntryQuote,
 } from "../garage-case-entry-quote";
-import { GarageQuoteSummary } from "../../garage-case-quote";
 
 /** Bản nháp đang sửa và các thao tác, do tầng module cấp. */
 export interface GarageCaseEntryForm {
@@ -58,8 +57,6 @@ export interface GarageCaseEntryViewProps {
   onRevert?: (target: GarageCaseEntryRevertTarget) => void;
   /** Ô thêm ở đầu cột Thông tin báo giá (ví dụ Phân loại ERP khi tạo phiếu), do tầng module ghép. */
   quoteExtra?: React.ReactNode;
-  /** Cơ cấu chi phí (tải riêng) hiển thị cùng tổng kết báo giá bên dưới bảng hạng mục. */
-  summaryExtra?: React.ReactNode;
   /** Ẩn các field đã hiển thị trong Thông tin chung (drawer chi tiết). */
   excludeHeaderKeys?: ReadonlySet<GarageCaseHeaderKey>;
 }
@@ -69,7 +66,7 @@ export interface GarageCaseEntryViewProps {
  * - Hàng 1 (từ `xl`): Thông tin khách hàng (`xl:flex-1`) + Thông tin xe (`xl:w-[24rem]`).
  * - Hàng 2: Bảng hạng mục toàn chiều rộng.
  * - Hàng 3 (từ `xl`): Bảo hiểm & Giảm trừ (`xl:flex-1`) + Thông tin báo giá (`xl:w-[24rem]`).
- * - Hàng 4: Tổng kết & cơ cấu chi phí toàn chiều rộng.
+ * - Hàng 4: Xuất hóa đơn (2 bên Khách hàng & Bảo hiểm).
  * Màn hẹp hơn `xl` tự xếp dọc theo đúng thứ tự trên.
  */
 export function GarageCaseEntryView({
@@ -77,12 +74,14 @@ export function GarageCaseEntryView({
   form,
   onRevert,
   quoteExtra,
-  summaryExtra,
   excludeHeaderKeys,
 }: GarageCaseEntryViewProps) {
   const { t } = useV2Translation();
   const headerExcludeKeys = React.useMemo(() => {
     const next = new Set(GARAGE_CASE_CUSTOMER_HEADER_KEYS);
+    next.add("customerIdentityNumber");
+    next.add("insurerTaxCode");
+    next.add("insurerAddress");
     if (excludeHeaderKeys) {
       for (const k of excludeHeaderKeys) next.add(k);
     }
@@ -156,11 +155,6 @@ export function GarageCaseEntryView({
           onAdd={form?.onAddLine}
           onRevertLine={onRevert && ((lineId) => onRevert({ lineId }))}
         />
-        <GarageCaseEntryInvoice
-          record={record}
-          draft={form?.draft.quote}
-          onChange={form?.onQuoteChange}
-        />
       </DrawerSection>
       <V2Stack gap="sm" className="xl:flex-row">
         <DrawerSection
@@ -197,16 +191,20 @@ export function GarageCaseEntryView({
       </V2Stack>
       <DrawerSection
         collapsible
-        sectionKey="summary"
-        title={t(
-          "v2.garageCaseEntry.summaryTitle",
-          "Tổng kết & cơ cấu chi phí",
-        )}
+        sectionKey="invoice"
+        title={t("v2.garageCaseEntry.wantsInvoice", "Xuất hóa đơn")}
       >
-        <V2Stack gap="sm">
-          {summaryExtra}
-          <GarageQuoteSummary record={record} />
-        </V2Stack>
+        <GarageCaseEntryInvoice
+          record={record}
+          headerDraft={form?.draft.header}
+          quoteDraft={form?.draft.quote}
+          headerErrors={form?.errors?.header}
+          quoteErrors={form?.errors?.quote}
+          preTaxAmount={lineTotals.beforeTax}
+          linesWithTax={lineTotals.withTax}
+          onHeaderChange={form?.onHeaderChange}
+          onQuoteChange={form?.onQuoteChange}
+        />
       </DrawerSection>
     </V2Stack>
   );

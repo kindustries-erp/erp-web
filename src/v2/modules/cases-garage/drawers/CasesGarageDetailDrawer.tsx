@@ -1,6 +1,6 @@
 import * as React from "react";
 import {
-  GarageCaseDrawer,
+  CasesGarageDrawer,
   GarageCaseDrawerSection,
   type GarageInvoicePickerProps,
   type GarageSourceDocumentViewerProps,
@@ -28,10 +28,7 @@ import { useGarageCaseDocumentSelection } from "../hooks/useGarageCaseDocumentSe
 import { useGarageCaseDrawerHistory } from "../hooks/useGarageCaseDrawerHistory";
 import { useGarageCaseDrawerView } from "../hooks/useGarageCaseDrawerView";
 import { useGarageCaseSelection } from "../hooks/useGarageCaseSelection";
-import {
-  useGarageCaseStatusChange,
-  useGarageCaseStatusCommit,
-} from "../hooks/useGarageCaseStatusChange";
+import { useGarageCaseStatusChange } from "../hooks/useGarageCaseStatusChange";
 import type { GarageCaseDrawerTab } from "../hooks/useGarageCaseOpenParam";
 import {
   buildGarageCaseEntryProgress,
@@ -42,7 +39,7 @@ import { buildGarageCaseDrawerPanels } from "./GarageCaseDetailDrawer.panels";
 import { GarageCaseDiscardConfirm } from "./GarageCaseDiscardConfirm";
 import { GarageCaseDocumentOverlay } from "./GarageCaseDocumentOverlay";
 
-export interface GarageCaseDetailDrawerProps {
+export interface CasesGarageDetailDrawerProps {
   caseId: string;
   openTab: GarageCaseDrawerTab;
   /** `openMode=edit` trên URL: mở form sửa khi tải xong. */
@@ -59,8 +56,10 @@ export interface GarageCaseDetailDrawerProps {
   onClone?: () => void;
 }
 
-/** Drawer chi tiết phiếu dịch vụ: nạp dữ liệu và ghép nội dung vào vỏ ở core. */
-export function GarageCaseDetailDrawer({
+export type GarageCaseDetailDrawerProps = CasesGarageDetailDrawerProps;
+
+/** Drawer chi tiết phiếu dịch vụ: nạp dữ liệu và ghép nội dung vào vỏ `CasesGarageDrawer` ở core. */
+export function CasesGarageDetailDrawer({
   caseId,
   openTab,
   openEdit,
@@ -70,24 +69,21 @@ export function GarageCaseDetailDrawer({
   InvoicePicker,
   SourceDocumentViewer,
   onClone,
-}: GarageCaseDetailDrawerProps) {
+}: CasesGarageDetailDrawerProps) {
   const { t } = useV2Translation();
   const view = useGarageCaseDrawerView(caseId, openTab);
   const selection = useGarageCaseDocumentSelection(caseId);
   const detail = useCaseDetailQuery(caseId);
   const grossProfit = useCaseGrossProfitQuery(caseId);
   const selectCase = useGarageCaseSelection(caseId, view);
-  const commitStatus = useGarageCaseStatusCommit(caseId);
-  const { form, entry, onRevert, pendingStatus, onStatusChange, ...edit } =
-    useGarageCaseEntryEdit({
-      caseId,
-      record: detail.data,
-      openEdit,
-      onCommitStatus: commitStatus,
-      onStart: () => {
-        view.setSection(GarageCaseDrawerSection.DETAIL);
-      },
-    });
+  const { form, entry, onRevert, ...edit } = useGarageCaseEntryEdit({
+    caseId,
+    record: detail.data,
+    openEdit,
+    onStart: () => {
+      view.setSection(GarageCaseDrawerSection.DETAIL);
+    },
+  });
   const sync = useGarageCaseKgaraSync(caseId, detail.data);
   const statusChange = useGarageCaseStatusChange(detail.data);
   const guard = useGarageCaseGuardedSelection({
@@ -122,13 +118,6 @@ export function GarageCaseDetailDrawer({
       }
     : undefined;
 
-  const resolvedStatus = statusChange
-    ? {
-        ...statusChange,
-        status: pendingStatus ?? statusChange.status,
-        onChange: onStatusChange,
-      }
-    : undefined;
   const sidePanel = (financialsOnly: boolean) =>
     detail.data ? (
       <GarageCaseSidePanel
@@ -146,7 +135,6 @@ export function GarageCaseDetailDrawer({
         }
         onQuickEdit={handleQuickEdit}
         focusField={focusField}
-        statusChange={resolvedStatus}
       />
     ) : null;
 
@@ -162,7 +150,7 @@ export function GarageCaseDetailDrawer({
         onClose={selection.close}
         SourceDocumentViewer={SourceDocumentViewer}
       />
-      <GarageCaseDrawer
+      <CasesGarageDrawer
         open
         onClose={onClose}
         caseRecord={detail.data}
@@ -186,13 +174,7 @@ export function GarageCaseDetailDrawer({
         badges={badges}
         edit={edit}
         sync={sync}
-        statusChange={
-          statusChange && {
-            ...statusChange,
-            status: pendingStatus ?? statusChange.status,
-            onChange: onStatusChange,
-          }
-        }
+        statusChange={statusChange}
         entryProgress={
           detail.data
             ? buildGarageCaseEntryProgress(detail.data, entry)
@@ -205,7 +187,6 @@ export function GarageCaseDetailDrawer({
         panels={buildGarageCaseDrawerPanels({
           caseId,
           record: detail.data,
-          performance,
           history,
           historyFailed,
           onOpenDocument: selection.open,
@@ -241,3 +222,5 @@ export function GarageCaseDetailDrawer({
     </>
   );
 }
+
+export { CasesGarageDetailDrawer as GarageCaseDetailDrawer };

@@ -127,6 +127,27 @@ export function GarageCaseEntryLines({
     add();
   };
 
+  const totalLabel = t("v2.garageCaseEntry.total", "Tổng cộng");
+  const addLineButton =
+    editing && onAdd ? (
+      <V2Stack gap="xs" className="flex-row items-center font-normal">
+        <V2Button
+          size="sm"
+          variant="outline"
+          leftIcon={<Plus className="size-3.5" />}
+          onClick={add}
+        >
+          {t("v2.garageCaseEntry.addLine", "Thêm dòng")}
+        </V2Button>
+        <V2Text variant="caption" className="text-muted-foreground">
+          {t(
+            "v2.garageCaseEntry.addLineHint",
+            "Gõ mã hoặc tên để tìm hàng; Enter ở dòng cuối để thêm dòng",
+          )}
+        </V2Text>
+      </V2Stack>
+    ) : null;
+
   return (
     <V2Stack
       ref={container}
@@ -141,7 +162,19 @@ export function GarageCaseEntryLines({
         getRowKey={(row) => row.key}
         renderCell={renderCell}
         maxHeight="none"
-        footerLabel={t("v2.garageCaseEntry.total", "Tổng cộng")}
+        footerOffsetCols={addLineButton ? 1 : 0}
+        footerLabel={
+          addLineButton ? (
+            <div className="flex items-center justify-between gap-2">
+              {addLineButton}
+              <V2Text as="span" variant="body-sm" weight="semibold">
+                {totalLabel}
+              </V2Text>
+            </div>
+          ) : (
+            totalLabel
+          )
+        }
         footerCells={{
           [GarageEntryLineColumn.AMOUNT]: formatQuoteNumber(totals.beforeTax),
           [GarageEntryLineColumn.TAX_AMOUNT]: formatQuoteNumber(
@@ -153,6 +186,7 @@ export function GarageCaseEntryLines({
         }}
         emptyLabel={t("v2.garageCaseEntry.empty", "Chưa có hạng mục")}
       />
+      {rows.length === 0 && addLineButton}
       {editing && errors.length > 0 && (
         <V2Text variant="caption" className="text-destructive">
           {t(
@@ -184,24 +218,6 @@ export function GarageCaseEntryLines({
             )
           }
         />
-      )}
-      {editing && onAdd && (
-        <V2Stack gap="xs" className="flex-row items-center">
-          <V2Button
-            size="sm"
-            variant="outline"
-            leftIcon={<Plus className="size-3.5" />}
-            onClick={add}
-          >
-            {t("v2.garageCaseEntry.addLine", "Thêm dòng")}
-          </V2Button>
-          <V2Text variant="caption" className="text-muted-foreground">
-            {t(
-              "v2.garageCaseEntry.addLineHint",
-              "Gõ mã hoặc tên để tìm hàng; Enter ở dòng cuối để thêm dòng",
-            )}
-          </V2Text>
-        </V2Stack>
       )}
     </V2Stack>
   );

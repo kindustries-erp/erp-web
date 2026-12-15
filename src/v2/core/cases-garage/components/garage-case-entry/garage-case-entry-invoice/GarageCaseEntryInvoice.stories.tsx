@@ -13,5 +13,8 @@ type Story = StoryObj<typeof GarageCaseEntryInvoice>;
 
 export const View: Story = {};
 export const Edit: Story = {
-  args: { draft: createEmptyGarageCaseQuoteDraft(), onChange: () => {} },
+  args: {
+    quoteDraft: createEmptyGarageCaseQuoteDraft(),
+    onQuoteChange: () => {},
+  },
 };

@@ -70,8 +70,8 @@ vi.mock("./CasesDashboardGaragePage", () => ({
   ),
 }));
 
-vi.mock("../drawers/GarageCaseDetailDrawer", () => ({
-  GarageCaseDetailDrawer: ({
+vi.mock("../drawers/CasesGarageDetailDrawer", () => ({
+  CasesGarageDetailDrawer: ({
     caseId,
     onClose,
   }: {

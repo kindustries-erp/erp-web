@@ -18,8 +18,11 @@ export interface GarageCaseHeaderPayload {
   customerCode?: string | null;
   customerName?: string | null;
   voucherCustomerName?: string | null;
+  customerIdentityNumber?: string | null;
   payerCode?: string | null;
   payerName?: string | null;
+  insurerTaxCode?: string | null;
+  insurerAddress?: string | null;
   advisorCode?: string | null;
   advisorName?: string | null;
   issuedAt?: string | null;
@@ -98,6 +101,8 @@ export interface GarageCaseLineChange {
 
 /** Body tạo phiếu nhập tay (`POST /cases-garage` hoặc tạo từ phiếu tiếp nhận): đầu phiếu kèm hạng mục. */
 export interface GarageCaseCreatePayload extends GarageCaseHeaderPayload {
+  /** Số chứng từ tự nhập; bỏ trống thì hệ thống tự sinh (`VV-YYMM-NNNN`). */
+  caseCode?: string;
   services?: GarageCaseLinePayload[];
 }
 

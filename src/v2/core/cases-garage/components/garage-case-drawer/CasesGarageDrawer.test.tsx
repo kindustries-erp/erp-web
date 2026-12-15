@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import "../../garageCases.locale";
-import { GarageCaseDrawer } from "./GarageCaseDrawer";
+import { CasesGarageDrawer as GarageCaseDrawer } from "./CasesGarageDrawer";
 import {
   GarageCaseDrawerSection,
   type GarageCaseDrawerEdit,
   type GarageCaseDrawerProps,
-} from "./GarageCaseDrawer.type";
+} from "./CasesGarageDrawer.type";
 
 const props = (
   overrides: Partial<GarageCaseDrawerProps> = {},

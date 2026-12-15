@@ -27,6 +27,7 @@ export function GarageCaseGeneralInfo({
   record,
   editing = false,
   notesField,
+  caseCodeField,
   statusSlot,
   receptionSlot,
   compact = false,
@@ -39,6 +40,8 @@ export function GarageCaseGeneralInfo({
   editing?: boolean;
   /** Chế độ sửa: ô ghi chú thay cho dòng ghi chú chỉ xem. */
   notesField?: React.ReactNode;
+  /** Chế độ tạo mới: ô nhập Số chứng từ thay cho text chỉ xem. */
+  caseCodeField?: React.ReactNode;
   /** Ô đổi trạng thái thay cho text chỉ xem ở dòng Trạng thái. */
   statusSlot?: React.ReactNode;
   /** Phiếu tiếp nhận đã gắn, hiện ngay dưới Số chứng từ; nơi dùng ghép vào, bỏ trống thì không có dòng này. */
@@ -66,6 +69,7 @@ export function GarageCaseGeneralInfo({
     hideVehicle,
     editing,
     notesField,
+    caseCodeField,
   ).flatMap((row) =>
     row.key === "caseCode" && receptionSlot
       ? [

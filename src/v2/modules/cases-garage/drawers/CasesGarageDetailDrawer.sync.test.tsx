@@ -7,7 +7,7 @@ import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { casesApi } from "../api/casesApi";
 import { caseSyncApi } from "../api/caseSyncApi";
 import { GarageCaseDrawerTab } from "../hooks/useGarageCaseOpenParam";
-import { GarageCaseDetailDrawer } from "./GarageCaseDetailDrawer";
+import { CasesGarageDetailDrawer as GarageCaseDetailDrawer } from "./CasesGarageDetailDrawer";
 import "../garageCasesPage.locale";
 
 const pending = () => new Promise<never>(() => undefined);

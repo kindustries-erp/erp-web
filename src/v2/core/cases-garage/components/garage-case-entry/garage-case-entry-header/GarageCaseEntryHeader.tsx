@@ -67,8 +67,13 @@ const {
   YEAR,
   HIDDEN,
 } = GarageCaseHeaderFieldKind;
+const INVOICE_HEADER_KEYS: ReadonlySet<GarageCaseHeaderKey> = new Set([
+  "customerIdentityNumber",
+  "insurerTaxCode",
+  "insurerAddress",
+]);
 const VISIBLE_FIELDS = GARAGE_CASE_HEADER_FIELDS.filter(
-  (f) => f.kind !== HIDDEN,
+  (f) => f.kind !== HIDDEN && !INVOICE_HEADER_KEYS.has(f.key),
 );
 
 const viewText = (field: GarageCaseHeaderField, value: string) => {

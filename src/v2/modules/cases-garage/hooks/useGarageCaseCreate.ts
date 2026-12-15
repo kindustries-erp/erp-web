@@ -2,13 +2,18 @@ import * as React from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   applyGarageCaseLinesChange,
+  buildGarageCaseConfigPayload,
   buildGarageCaseCreatePayload,
   createNewGarageCaseLineDraft,
   GarageCaseEntrySaveStep,
   validateGarageCaseEntryDraft,
+  type GarageCaseConfigDraft,
+  type GarageCaseConfigOptions,
+  type GarageCaseConfigPayload,
+  type GarageCaseCreatePayload,
+  type GarageCaseDetail,
   type GarageCaseEntryDraft,
   type GarageCaseEntryErrors,
-  type GarageCaseCreatePayload,
   type GarageCaseEntryForm,
 } from "@/v2/core/cases-garage";
 import { useCreateCaseFromReceptionMutation } from "@/v2/modules/vehicle-receptions-garage";
@@ -16,6 +21,7 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { casesApi } from "../api/casesApi";
+import { casesKeys } from "../api/queries/casesKeys";
 import { invalidateCaseData } from "../api/queries/invalidateCaseData";
 import { GARAGE_CASE_ENTRY_FAILED_KEYS } from "./garageCaseEntrySave.config";
 import { useGarageCaseCreateSource } from "./useGarageCaseCreateSource";
@@ -25,14 +31,53 @@ const toast = (title: string, variant: "success" | "destructive") =>
 
 /** Phiếu phải là phiếu ERP (SĐT bắt buộc), không phải phiếu đồng bộ KGara. */
 const NATIVE = { origin: "NATIVE" } as const;
+const NATIVE_RECORD = {
+  origin: "NATIVE",
+  accountKey: null,
+  classification: null,
+} as unknown as GarageCaseDetail;
+const EMPTY_CONFIG: GarageCaseConfigDraft = {
+  categoryId: null,
+  excludeFromReports: false,
+  excludeFromDebt: false,
+  internalNotes: "",
+  attributes: {},
+};
+
+function buildCreateConfigPayload(
+  config: GarageCaseConfigDraft,
+  options: GarageCaseConfigOptions | undefined,
+): GarageCaseConfigPayload {
+  if (options) {
+    return buildGarageCaseConfigPayload(
+      NATIVE_RECORD,
+      EMPTY_CONFIG,
+      config,
+      options,
+    );
+  }
+  const payload: GarageCaseConfigPayload = {};
+  if (config.categoryId !== null) payload.categoryId = config.categoryId;
+  if (config.excludeFromReports) payload.excludeFromReports = true;
+  if (config.excludeFromDebt) payload.excludeFromDebt = true;
+  if (config.internalNotes.trim()) {
+    payload.internalNotes = config.internalNotes.trim();
+  }
+  if (Object.keys(config.attributes).length > 0) {
+    payload.customAttributes = config.attributes;
+  }
+  return payload;
+}
 
 interface Session {
   /** Nguồn điền sẵn của bản nháp (chuỗi rỗng: phiếu độc lập); đổi thì dựng lại bản nháp. */
   key: string;
+  /** Số chứng từ tự nhập; rỗng thì backend tự sinh (`VV-YYMM-NNNN`). */
+  caseCode: string;
   draft: GarageCaseEntryDraft;
   errors: GarageCaseEntryErrors | null;
-  /** Phân loại ERP; lưu bằng `PATCH :id/config` ngay sau khi tạo (endpoint tính lại phân loại và luật OJ). */
-  categoryId: string | null;
+  /** Cấu hình & ghi chú ERP; lưu bằng `PATCH :id/config` ngay sau khi tạo. */
+  config: GarageCaseConfigDraft;
   dirty: boolean;
 }
 
@@ -65,9 +110,10 @@ export function useGarageCaseCreate(
   if (source.ready && session?.key !== key) {
     setSession({
       key,
+      caseCode: "",
       draft: source.buildDraft(),
       errors: null,
-      categoryId: source.categoryId,
+      config: { ...EMPTY_CONFIG, categoryId: source.categoryId },
       dirty: false,
     });
   }
@@ -78,10 +124,15 @@ export function useGarageCaseCreate(
 
   const saving = createMutation.isPending || fromReceptionMutation.isPending;
 
-  // Phiếu đã tạo: lỗi phân loại chỉ báo, không chặn mở phiếu (sửa lại được ở drawer chi tiết).
-  const saveCategory = async (caseId: string, categoryId: string) => {
+  // Phiếu đã tạo: lỗi cấu hình/ghi chú chỉ báo, không chặn mở phiếu (sửa lại được ở drawer chi tiết).
+  const saveConfig = async (caseId: string, config: GarageCaseConfigDraft) => {
+    const options = qc.getQueryData<GarageCaseConfigOptions>(
+      casesKeys.configOptions(),
+    );
+    const configPayload = buildCreateConfigPayload(config, options);
+    if (Object.keys(configPayload).length === 0) return;
     try {
-      await casesApi.updateConfig(caseId, { categoryId });
+      await casesApi.updateConfig(caseId, configPayload);
     } catch (error) {
       const [key, fallback] =
         GARAGE_CASE_ENTRY_FAILED_KEYS[GarageCaseEntrySaveStep.CONFIG];
@@ -103,7 +154,11 @@ export function useGarageCaseCreate(
       );
       return;
     }
-    const payload = buildGarageCaseCreatePayload(active.draft);
+    const basePayload = buildGarageCaseCreatePayload(active.draft);
+    const trimmedCode = active.caseCode.trim();
+    const payload: GarageCaseCreatePayload = trimmedCode
+      ? { ...basePayload, caseCode: trimmedCode }
+      : basePayload;
     try {
       let caseId: string | null;
       let caseCode: string | null | undefined;
@@ -120,8 +175,7 @@ export function useGarageCaseCreate(
         caseId = result.data.id;
         caseCode = result.data.caseCode;
       }
-      if (caseId && active.categoryId)
-        await saveCategory(caseId, active.categoryId);
+      if (caseId) await saveConfig(caseId, active.config);
       await invalidateCaseData(qc);
       toast(
         t("v2.garageCasesPage.create.created", {
@@ -175,8 +229,15 @@ export function useGarageCaseCreate(
     loading: source.loading,
     /** Nguồn không dùng được (phiếu tiếp nhận đã gắn RO, phiếu gốc không tồn tại...). */
     loadError: source.loadError,
-    categoryId: active?.categoryId ?? null,
-    setCategoryId: (categoryId: string | null) => update({ categoryId }),
+    caseCode: active?.caseCode ?? "",
+    setCaseCode: (caseCode: string) => update({ caseCode }),
+    config: active?.config ?? EMPTY_CONFIG,
+    setConfig: (config: GarageCaseConfigDraft) => update({ config }),
+    categoryId: active?.config.categoryId ?? null,
+    setCategoryId: (categoryId: string | null) =>
+      update({
+        config: { ...(active?.config ?? EMPTY_CONFIG), categoryId },
+      }),
     dirty: !!active?.dirty,
     saving,
     save: () => void save(),

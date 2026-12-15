@@ -60,6 +60,7 @@ export function V2DrawerLinesTable<R>({
   renderCell,
   footerCells,
   footerLabel,
+  footerOffsetCols = 0,
   emptyLabel,
   maxHeight = "60vh",
 }: V2DrawerLinesTableProps<R>) {
@@ -139,9 +140,13 @@ export function V2DrawerLinesTable<R>({
         {hasFooter && rows.length > 0 && (
           <tfoot className="sticky bottom-0 z-10 border-t border-border bg-muted/95 font-semibold">
             <tr>
-              {labelSpan > 0 && (
+              {labelSpan > 0 &&
+                Array.from({
+                  length: Math.min(footerOffsetCols, labelSpan),
+                }).map((_, idx) => <td key={idx} className="px-1.5 py-1" />)}
+              {labelSpan > footerOffsetCols && (
                 <td
-                  colSpan={labelSpan}
+                  colSpan={labelSpan - footerOffsetCols}
                   className="whitespace-nowrap px-1.5 py-1 text-right"
                 >
                   {footerLabel}

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   buildGarageCaseDrawerActions,
   buildGarageCaseDrawerPrintItems,
-} from "./GarageCaseDrawer.edit";
+} from "./CasesGarageDrawer.edit";
 import { GarageCasePrintKind } from "../garage-case-print/garageCasePrint.type";
 
 const t = (_key: string, fallback: string) => fallback;

@@ -12,23 +12,29 @@ import {
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { GarageCaseStatusBadge } from "../garage-case-status-badge";
+import { GarageCaseStatusSelect } from "../garage-case-status-select";
 import { buildGarageCaseDrawerTabs } from "./GarageCaseDrawer.tabs";
 import "../garage-case-print/garageCasePrint.locale";
 import {
   buildGarageCaseDrawerActions,
   buildGarageCaseDrawerPrintItems,
-} from "./GarageCaseDrawer.edit";
+} from "./CasesGarageDrawer.edit";
 import { GarageCaseDrawerSkeleton } from "./GarageCaseDrawerSkeleton";
 import { useGarageCaseSectionNav } from "./useGarageCaseSectionNav";
 import {
   GarageCaseDrawerSection,
-  type GarageCaseDrawerProps,
-} from "./GarageCaseDrawer.type";
+  type CasesGarageDrawerProps,
+} from "./CasesGarageDrawer.type";
 
-/** Vỏ drawer phiếu dịch vụ: tiêu đề, 3 tab, chế độ xem và cột phải. Nội dung do nơi dùng truyền vào. */
-export function GarageCaseDrawer(props: GarageCaseDrawerProps) {
+/** Vỏ drawer phiếu dịch vụ dùng chung cho cả tạo mới (`createMode`) và xem/sửa chi tiết. */
+export function CasesGarageDrawer(props: CasesGarageDrawerProps) {
   const { t } = useV2Translation();
-  const { caseRecord, loading, section } = props;
+  const {
+    caseRecord,
+    loading,
+    createMode = false,
+    section = GarageCaseDrawerSection.DETAIL,
+  } = props;
   const content = loading
     ? {
         ...props,
@@ -43,16 +49,19 @@ export function GarageCaseDrawer(props: GarageCaseDrawerProps) {
         financialsRightPanel: undefined,
       }
     : props;
-  const title = t("v2.garageCases.caseDrawer.title", "Sổ báo giá");
+  const defaultTitle = t("v2.garageCases.caseDrawer.title", "Sổ báo giá");
+  const resolvedTitle =
+    props.title ??
+    (caseRecord ? `${defaultTitle}: ${caseRecord.caseCode}` : defaultTitle);
   const { isMobile } = useViewport();
   const edit = loading ? undefined : props.edit;
-  const editing = Boolean(edit?.editing);
+  const editing = createMode ? true : Boolean(edit?.editing);
   const [collapsed, setCollapsed] = React.useState(false);
   const sectionNav = useGarageCaseSectionNav(props.entryProgress, editing);
   const showHeaderNav =
     !isMobile &&
     !loading &&
-    section === GarageCaseDrawerSection.DETAIL &&
+    (createMode || section === GarageCaseDrawerSection.DETAIL) &&
     sectionNav.items.length > 0;
   const headerNav = showHeaderNav ? (
     <V2SectionNav
@@ -69,47 +78,84 @@ export function GarageCaseDrawer(props: GarageCaseDrawerProps) {
     if (editing) setCollapsed(false);
   }
 
+  const createLeftPanel =
+    createMode && !loading && props.panels.entry ? (
+      <div ref={sectionNav.anchorRef} data-testid="case-garage-create-body">
+        {props.panels.entry}
+      </div>
+    ) : undefined;
+
   return (
     <V2StandardDrawer
-      id="garage-case-drawer"
+      id={props.id ?? "garage-case-drawer"}
       open={props.open}
       onClose={props.onClose}
       mode={editing ? V2DrawerMode.EDIT : V2DrawerMode.VIEW}
-      onToggleEdit={editing ? undefined : edit?.onStart}
-      onCancelEdit={editing ? edit?.onCancel : undefined}
+      onToggleEdit={createMode || editing ? undefined : edit?.onStart}
+      onCancelEdit={createMode || !editing ? undefined : edit?.onCancel}
       confirmOnClose={editing && Boolean(edit?.dirty)}
       actions={buildGarageCaseDrawerActions(
         t,
         edit,
         isMobile,
-        caseRecord ? props.sync : undefined,
-        props.onOpenLinkedDocs,
+        caseRecord && !createMode ? props.sync : undefined,
+        createMode ? undefined : props.onOpenLinkedDocs,
         props.linkedDocsCount ?? props.badges?.documents,
-        caseRecord ? props.onClone : undefined,
+        caseRecord && !createMode ? props.onClone : undefined,
+        createMode
+          ? {
+              createMode: true,
+              saveLabel: props.saveLabel,
+              cancelLabel: props.cancelLabel,
+              saveDisabled: props.saveDisabled,
+            }
+          : undefined,
       )}
       actionDropdownItems={buildGarageCaseDrawerPrintItems(
         t,
-        caseRecord && !loading ? props.print : undefined,
+        (createMode || caseRecord) && !loading ? props.print : undefined,
         editing,
       )}
       actionDropdownTriggerLabel={t(
         "v2.garageCasePrint.menu.trigger",
         "In báo giá",
       )}
+      footerLeft={
+        !createMode && caseRecord && props.statusChange ? (
+          <GarageCaseStatusSelect
+            {...props.statusChange}
+            variant="footer-button"
+          />
+        ) : undefined
+      }
       isRightPanelCollapsed={collapsed}
       onRightPanelCollapseChange={setCollapsed}
       size={V2DrawerSize.XL}
       layout={V2DrawerLayout.TWO_COLUMNS}
-      title={caseRecord ? `${title}: ${caseRecord.caseCode}` : title}
+      icon={props.icon}
+      title={resolvedTitle}
+      subtitle={props.subtitle}
       headerNav={headerNav}
-      titleExtra={<GarageCaseStatusBadge status={caseRecord?.statusName} />}
-      miniView={props.miniView}
-      error={props.error}
-      tabs={buildGarageCaseDrawerTabs(t, content, sectionNav.anchorRef)}
-      activeTabKey={section}
-      onTabChange={(key) =>
-        props.onSectionChange(key as GarageCaseDrawerSection)
+      titleExtra={
+        createMode ? undefined : (
+          <GarageCaseStatusBadge status={caseRecord?.statusName} />
+        )
       }
+      miniView={createMode ? undefined : props.miniView}
+      error={props.error}
+      tabs={
+        createMode
+          ? undefined
+          : buildGarageCaseDrawerTabs(t, content, sectionNav.anchorRef)
+      }
+      activeTabKey={createMode ? undefined : section}
+      onTabChange={
+        createMode
+          ? undefined
+          : (key) => props.onSectionChange?.(key as GarageCaseDrawerSection)
+      }
+      leftPanel={createLeftPanel}
+      rightPanel={createMode ? content.rightPanel : undefined}
     >
       {loading ? (
         <GarageCaseDrawerSkeleton

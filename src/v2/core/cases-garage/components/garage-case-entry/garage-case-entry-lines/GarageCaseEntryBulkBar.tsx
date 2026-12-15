@@ -24,7 +24,7 @@ export function GarageCaseEntryBulkBar({
   return (
     <V2Stack
       gap="sm"
-      className="flex-row flex-wrap items-center rounded border border-border bg-muted/30 px-2 py-1"
+      className="flex-row flex-wrap items-center rounded border border-border bg-muted/30 px-2.5 py-1.5"
     >
       <V2Stack gap="xs" className="flex-row items-center">
         <V2Text variant="caption" className="text-muted-fg whitespace-nowrap">

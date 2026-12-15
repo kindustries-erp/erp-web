@@ -22,7 +22,7 @@ import { attributeDefs } from "@/v2/core/cases-garage/components/garage-case-sid
 import { casesApi } from "../api/casesApi";
 import { caseFinancialsApi } from "../api/caseFinancialsApi";
 import { GarageCaseDrawerTab } from "../hooks/useGarageCaseOpenParam";
-import { GarageCaseDetailDrawer } from "./GarageCaseDetailDrawer";
+import { CasesGarageDetailDrawer as GarageCaseDetailDrawer } from "./CasesGarageDetailDrawer";
 import "../garageCasesPage.locale";
 import type { V2DocumentTraceabilityProps } from "@/v2/shared/components/organisms/v2-document-traceability";
 

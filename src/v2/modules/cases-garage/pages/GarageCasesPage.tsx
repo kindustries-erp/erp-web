@@ -23,8 +23,8 @@ import { V2PermissionGate } from "@/v2/shared/components/organisms/v2-permission
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { GarageCaseCompareDrawer } from "../drawers/GarageCaseCompareDrawer";
-import { GarageCaseCreateDrawer } from "../drawers/GarageCaseCreateDrawer";
-import { GarageCaseDetailDrawer } from "../drawers/GarageCaseDetailDrawer";
+import { CasesGarageCreateDrawer } from "../drawers/CasesGarageCreateDrawer";
+import { CasesGarageDetailDrawer } from "../drawers/CasesGarageDetailDrawer";
 import { GarageCasePrintFrame } from "../components/garage-case-print";
 import { useGarageCaseOpenParam } from "../hooks/useGarageCaseOpenParam";
 import { useGarageCaseOpenRecord } from "../hooks/useGarageCaseOpenRecord";
@@ -139,7 +139,7 @@ function GarageCasesContent({
           {renderDetailDrawers((slotCase, slot) => (
             // Ô mã/tên hàng trong bảng nhập dòng tìm theo danh mục garage.
             <LineItemSearchFieldProvider value={GarageItemSearchField}>
-              <GarageCaseDetailDrawer
+              <CasesGarageDetailDrawer
                 caseId={slotCase.caseId}
                 openTab={slotCase.openTab}
                 openEdit={slotCase.openEdit}
@@ -158,7 +158,7 @@ function GarageCasesContent({
           ))}
           {renderCreateDrawers((slotCreate, slot) => (
             <LineItemSearchFieldProvider value={GarageItemSearchField}>
-              <GarageCaseCreateDrawer
+              <CasesGarageCreateDrawer
                 fromReception={slotCreate.fromReception}
                 cloneFrom={slotCreate.cloneFrom}
                 branchId={branchId}

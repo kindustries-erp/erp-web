@@ -30,6 +30,8 @@ export interface V2DrawerLinesTableProps<R> {
   /** Ô tổng ở chân bảng theo id cột; các cột trước cột đầu tiên có giá trị gộp vào nhãn */
   footerCells?: Record<string, React.ReactNode>;
   footerLabel?: React.ReactNode;
+  /** Số cột trống đầu hàng footer trước `footerLabel` (ví dụ bỏ qua cột `#`). */
+  footerOffsetCols?: number;
   emptyLabel?: React.ReactNode;
   /** Chiều cao tối đa của vùng cuộn; header và chân bảng được dính khi cuộn */
   maxHeight?: string;

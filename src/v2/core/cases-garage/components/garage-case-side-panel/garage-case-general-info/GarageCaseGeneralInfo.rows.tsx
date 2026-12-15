@@ -43,6 +43,7 @@ export function buildGarageCaseGeneralRows(
   hideVehicle = false,
   editing = false,
   notesField?: React.ReactNode,
+  caseCodeField?: React.ReactNode,
 ): DrawerRowConfig[] {
   const isEditing = editing || Boolean(headerEdit);
   const row = (
@@ -96,9 +97,12 @@ export function buildGarageCaseGeneralRows(
     row("status", "Trạng thái", statusSlot ?? record.statusName),
     isEditing,
   );
-  const caseCodeRow = row("caseCode", "Số chứng từ", record.caseCode, {
-    copyable: true,
-  });
+  const caseCodeRow = withEditLayout(
+    row("caseCode", "Số chứng từ", caseCodeField ?? record.caseCode, {
+      copyable: !caseCodeField,
+    }),
+    Boolean(caseCodeField),
+  );
   const sourceRow = row(
     "source",
     "Nguồn gốc xe (KGara)",

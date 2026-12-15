@@ -4,6 +4,100 @@ import {
   activeGarageCaseLines,
   type GarageCaseEntryLineDraft,
 } from "./garageCaseEntryLines.helper";
+import {
+  garageCaseQuoteDiscountAmount,
+  type GarageCaseQuoteDraft,
+} from "./garageCaseEntryQuote.helper";
+
+export interface GarageCaseInvoicePartyTotals {
+  preTax: number;
+  tax: number;
+  afterTax: number;
+}
+
+export interface GarageCaseInvoiceSplit {
+  customer: GarageCaseInvoicePartyTotals;
+  insurer: GarageCaseInvoicePartyTotals;
+  deductible: number;
+  penalty: number;
+}
+
+/** Tính tách Thành tiền trước thuế / Tiền thuế / Thành tiền sau thuế cho Khách hàng và Bảo hiểm. */
+export function computeGarageCaseInvoiceSplit(
+  record: GarageCaseDetail,
+  quote: GarageCaseQuoteDraft,
+  preTaxAmount: number,
+  linesWithTax: number,
+  hasInsurance: boolean,
+): GarageCaseInvoiceSplit {
+  const discount = garageCaseQuoteDiscountAmount(quote, preTaxAmount) ?? 0;
+  const afterDiscount = Math.max(
+    Math.round((preTaxAmount - discount) * 100) / 100,
+    0,
+  );
+  const computedWithTax =
+    preTaxAmount > 0
+      ? Math.round(((linesWithTax * afterDiscount) / preTaxAmount) * 100) / 100
+      : linesWithTax;
+  const totalWithTax =
+    preTaxAmount === 0 && linesWithTax === 0
+      ? (record.totalAmountWithTax ?? 0)
+      : computedWithTax;
+  const deductible =
+    typeof quote.deductibleAmount === "number" ? quote.deductibleAmount : 0;
+  const penalty =
+    typeof quote.penaltyAmount === "number" ? quote.penaltyAmount : 0;
+
+  if (!hasInsurance) {
+    const tax = Math.max(
+      Math.round((totalWithTax - afterDiscount) * 100) / 100,
+      0,
+    );
+    return {
+      customer: { preTax: afterDiscount, tax, afterTax: totalWithTax },
+      insurer: { preTax: 0, tax: 0, afterTax: 0 },
+      deductible,
+      penalty,
+    };
+  }
+
+  const insurerAfterTax =
+    typeof quote.insurerReceivableAmount === "number"
+      ? quote.insurerReceivableAmount
+      : (record.insurerReceivableAmount ?? 0);
+  const customerAfterTax = Math.max(
+    Math.round((totalWithTax - insurerAfterTax) * 100) / 100,
+    0,
+  );
+  const ratio = totalWithTax > 0 ? afterDiscount / totalWithTax : 1;
+  const insurerPreTax = Math.round(insurerAfterTax * ratio);
+  const insurerTax = Math.max(
+    Math.round((insurerAfterTax - insurerPreTax) * 100) / 100,
+    0,
+  );
+  const customerPreTax = Math.max(
+    Math.round((afterDiscount - insurerPreTax) * 100) / 100,
+    0,
+  );
+  const customerTax = Math.max(
+    Math.round((customerAfterTax - customerPreTax) * 100) / 100,
+    0,
+  );
+  return {
+    customer: {
+      preTax: customerPreTax,
+      tax: customerTax,
+      afterTax: customerAfterTax,
+    },
+    insurer: {
+      preTax: insurerPreTax,
+      tax: insurerTax,
+      afterTax: insurerAfterTax,
+    },
+    deductible,
+    penalty,
+  };
+}
 
 /** Có ít nhất một dòng nhập thuế suất lớn hơn 0. */
 export const hasTaxedGarageCaseLine = (

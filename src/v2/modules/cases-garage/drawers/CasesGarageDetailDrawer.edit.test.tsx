@@ -12,7 +12,7 @@ import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { casesApi } from "../api/casesApi";
 import { caseFinancialsApi } from "../api/caseFinancialsApi";
 import { GarageCaseDrawerTab } from "../hooks/useGarageCaseOpenParam";
-import { GarageCaseDetailDrawer } from "./GarageCaseDetailDrawer";
+import { CasesGarageDetailDrawer as GarageCaseDetailDrawer } from "./CasesGarageDetailDrawer";
 import "../garageCasesPage.locale";
 
 vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({

@@ -5,7 +5,7 @@ import type {
   GarageCaseDrawerEdit,
   GarageCaseDrawerPrint,
   GarageCaseDrawerSync,
-} from "./GarageCaseDrawer.type";
+} from "./CasesGarageDrawer.type";
 
 type Translate = (key: string, fallback: string) => string;
 
@@ -76,6 +76,13 @@ export function buildGarageCaseDrawerPrintItems(
   ];
 }
 
+export interface GarageCaseDrawerCreateActionsConfig {
+  createMode?: boolean;
+  saveLabel?: string;
+  cancelLabel?: string;
+  saveDisabled?: boolean;
+}
+
 /**
  * Nút ở chân drawer: đang xem thì có đồng bộ KGara, Chứng từ liên kết và Nhân bản; đang sửa thì có Chứng từ liên kết, Hủy và Lưu.
  * Nút sửa trên đầu drawer bị ẩn ở mobile nên mobile có thêm nút ở chân.
@@ -88,25 +95,30 @@ export function buildGarageCaseDrawerActions(
   onOpenLinkedDocs?: () => void,
   linkedDocsCount?: number,
   onClone?: () => void,
+  createConfig?: GarageCaseDrawerCreateActionsConfig,
 ): DrawerAction[] | undefined {
-  const linked = onOpenLinkedDocs
-    ? [linkedDocsAction(t, onOpenLinkedDocs, linkedDocsCount)]
-    : [];
-  if (edit?.editing) {
+  const linked =
+    !createConfig?.createMode && onOpenLinkedDocs
+      ? [linkedDocsAction(t, onOpenLinkedDocs, linkedDocsCount)]
+      : [];
+  if (edit?.editing || createConfig?.createMode) {
     return [
       ...linked,
       {
-        label: t("v2.common.cancel", "Hủy"),
+        label: createConfig?.cancelLabel ?? t("v2.common.cancel", "Hủy"),
         variant: "outline",
-        disabled: edit.saving,
-        onClick: edit.onCancel,
+        disabled: edit?.saving,
+        onClick: edit?.onCancel ?? (() => {}),
       },
       {
-        label: t("v2.garageCases.caseDrawer.edit.save", "Lưu thay đổi"),
+        label:
+          createConfig?.saveLabel ??
+          t("v2.garageCases.caseDrawer.edit.save", "Lưu thay đổi"),
         primary: true,
-        loading: edit.saving,
-        disabled: edit.saving || !edit.dirty,
-        onClick: edit.onSave,
+        loading: edit?.saving,
+        disabled:
+          Boolean(edit?.saving) || (createConfig?.saveDisabled ?? !edit?.dirty),
+        onClick: edit?.onSave ?? (() => {}),
       },
     ];
   }

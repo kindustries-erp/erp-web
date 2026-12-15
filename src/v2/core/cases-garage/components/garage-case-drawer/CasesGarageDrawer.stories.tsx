@@ -2,11 +2,11 @@ import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import "../../garageCases.locale";
-import { GarageCaseDrawer } from "./GarageCaseDrawer";
+import { CasesGarageDrawer as GarageCaseDrawer } from "./CasesGarageDrawer";
 import {
   GarageCaseDrawerSection,
   type GarageCaseDrawerProps,
-} from "./GarageCaseDrawer.type";
+} from "./CasesGarageDrawer.type";
 
 type DemoProps = Pick<
   GarageCaseDrawerProps,
