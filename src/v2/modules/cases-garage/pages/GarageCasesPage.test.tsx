@@ -49,14 +49,19 @@ vi.mock("./GarageWorkshopProgressPage.embedded", () => ({
     <div data-testid="workshop-tab" data-branch={branchId ?? ""} />
   ),
 }));
-vi.mock("../drawers/GarageCaseSyncDrawer", () => ({
-  GarageCaseSyncDrawer: ({ onClose }: { onClose: () => void }) => (
-    <button data-testid="sync-drawer" onClick={onClose} />
-  ),
-}));
-vi.mock("../drawers/GarageCaseExportDrawer", () => ({
-  GarageCaseExportDrawer: ({ tableParams }: { tableParams: object }) => (
-    <button data-testid="export-drawer" value={JSON.stringify(tableParams)} />
+vi.mock("../drawers/GarageExportDrawer", () => ({
+  GarageExportDrawer: ({
+    defaultKind,
+    tableParams,
+  }: {
+    defaultKind?: string;
+    tableParams?: object;
+  }) => (
+    <button
+      data-testid="export-drawer"
+      data-kind={defaultKind ?? ""}
+      value={JSON.stringify(tableParams ?? {})}
+    />
   ),
 }));
 vi.mock("./CasesDashboardGaragePage", () => ({
@@ -132,6 +137,8 @@ describe("trang phiếu dịch vụ garage V2", () => {
     expect(casesApi.list).not.toHaveBeenCalled();
 
     const reloadBtn = screen.getByTestId("cases-garage-overview-reload");
+    expect(reloadBtn).toHaveAttribute("aria-label", "Làm mới");
+    expect(reloadBtn.textContent).toBe("");
     await waitFor(() => expect(reloadBtn).not.toBeDisabled());
     fireEvent.click(reloadBtn);
     expect(spy).toHaveBeenCalledWith({ queryKey: ["cases-dashboard-garage"] });
@@ -250,22 +257,14 @@ describe("trang phiếu dịch vụ garage V2", () => {
     renderAt("/cases-garage", Guide);
     expect(screen.queryByTestId("guide")).toBeNull();
     fireEvent.click(
-      screen.getByRole("button", { name: /^(Thao tác khác|More actions)$/ }),
+      screen.getByRole("button", { name: /^(Thao tác|Actions)$/ }),
     );
     fireEvent.click(screen.getByText(/Sơ đồ quy trình|Workflow guide/));
     fireEvent.click(screen.getByTestId("guide"));
     expect(screen.queryByTestId("guide")).toBeNull();
   });
 
-  it("nút Đồng bộ ở tab Tổng quan mở drawer đồng bộ; thiếu quyền thì ẩn nút Đồng bộ", () => {
-    const first = renderAt("/cases-garage");
-    expect(screen.queryByTestId("sync-drawer")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /^(Đồng bộ|Sync)$/ }));
-    fireEvent.click(screen.getByTestId("sync-drawer"));
-    expect(screen.queryByTestId("sync-drawer")).toBeNull();
-    first.unmount();
-
-    permission.deniedActions = ["create"];
+  it("tab Tổng quan hiển thị nút Thao tác và không còn nút Đồng bộ", () => {
     renderAt("/cases-garage");
     expect(
       screen.queryByRole("button", { name: /^(Đồng bộ|Sync)$/ }),

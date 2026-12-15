@@ -86,6 +86,7 @@ function GarageCasesContent({
   const header = useGarageCasesHeader({
     WorkflowGuide,
     getTableParams: () => tableParamsRef.current(),
+    activeTab,
     onReload: refreshOverview,
     isReloading: isOverviewReloading,
   });
@@ -97,9 +98,7 @@ function GarageCasesContent({
     openCompare,
     closeCompare,
   } = useGarageCasesListTab({
-    canSync: header.canSync,
     onOpenExport: header.openExport,
-    onOpenSync: header.openSync,
     onOpenGuide: header.openGuide,
   });
   tableParamsRef.current = getTableParams;
@@ -125,9 +124,7 @@ function GarageCasesContent({
     casesTab,
     canReadWorkshop,
     branchId,
-    canSync: header.canSync,
     onOpenExport: header.openExport,
-    onOpenSync: header.openSync,
     onOpenGuide: header.openGuide,
   });
 

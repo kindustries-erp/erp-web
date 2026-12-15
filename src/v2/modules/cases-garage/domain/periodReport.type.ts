@@ -1,10 +1,9 @@
-/** Mục của file báo cáo kỳ, cùng khóa với `PERIOD_REPORT_SECTION_KEYS` ở erp-api. */
+/** Mục của file báo cáo kỳ (5 mục khớp 1–1 với 5 sheet). */
 export const PERIOD_REPORT_SECTIONS = [
   "overview",
   "pnl",
-  "receivables",
-  "payables",
-  "overdue",
+  "casePnl",
+  "debts",
   "cashflow",
 ] as const;
 

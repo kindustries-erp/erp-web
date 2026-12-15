@@ -1,25 +1,24 @@
 import "../garageCaseExport.locale";
-import "../garageCaseSync.locale";
 import * as React from "react";
 import { FileSpreadsheet, Network, RefreshCw } from "lucide-react";
 import {
-  V2Button,
   V2Dropdown,
   V2SplitButton,
+  V2ToolbarIconButton,
   type V2DropdownGroup,
 } from "@/v2/shared/components";
 import { cn } from "@/v2/shared/utils/cn";
-import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
-import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
+import { useMinimumSpin } from "@/v2/shared/hooks/useMinimumSpin";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { GarageCaseExportDrawer } from "../drawers/GarageCaseExportDrawer";
-import { GarageCaseSyncDrawer } from "../drawers/GarageCaseSyncDrawer";
+import { GarageExportDrawer } from "../drawers/GarageExportDrawer";
+import type { GarageExportKind } from "../drawers/GarageExportDrawer.hook";
 import type { CaseListParams } from "../domain/caseQuery.type";
 
 export interface GarageCasesHeaderInput {
   /** Drawer hướng dẫn quy trình thuộc module khác nên tầng app ghép vào. */
   WorkflowGuide?: React.ComponentType<{ open: boolean; onClose: () => void }>;
   getTableParams: () => CaseListParams;
+  activeTab?: string;
   onReload?: () => void;
   isReloading?: boolean;
 }
@@ -27,7 +26,6 @@ export interface GarageCasesHeaderInput {
 enum HeaderDrawer {
   GUIDE = "guide",
   EXPORT = "export",
-  SYNC = "sync",
 }
 
 const ICON = "h-4 w-4";
@@ -36,14 +34,13 @@ const ICON = "h-4 w-4";
 export function useGarageCasesHeader({
   WorkflowGuide,
   getTableParams,
+  activeTab = "overview",
   onReload,
   isReloading = false,
 }: GarageCasesHeaderInput) {
   const { t } = useV2Translation();
-  const canSync = useV2HasPermission({
-    collection: V2ErpResource.GARAGE,
-    action: V2ErpAction.CREATE,
-  });
+  const { spinning: reloadSpinning, trigger: triggerReloadSpin } =
+    useMinimumSpin(isReloading);
   const [drawer, setDrawer] = React.useState<HeaderDrawer | null>(null);
   const close = () => setDrawer(null);
   const openGuide = React.useCallback(() => setDrawer(HeaderDrawer.GUIDE), []);
@@ -51,10 +48,8 @@ export function useGarageCasesHeader({
     () => setDrawer(HeaderDrawer.EXPORT),
     [],
   );
-  const openSync = React.useCallback(() => setDrawer(HeaderDrawer.SYNC), []);
   const guideText = t("v2.garageCasesPage.workflowGuide", "Sơ đồ quy trình");
   const exportText = t("v2.garageCaseExport.button", "Xuất Excel");
-  const syncText = t("v2.garageCaseSync.button", "Đồng bộ");
 
   const groups: V2DropdownGroup[] = [
     {
@@ -78,45 +73,26 @@ export function useGarageCasesHeader({
           : []),
       ],
     },
-    {
-      groupLabel: t("v2.garageCasesPage.actions.groupOperate", "Thao tác"),
-      hidden: !canSync,
-      items: [
-        {
-          key: "sync",
-          label: syncText,
-          icon: <RefreshCw className={ICON} />,
-          hidden: !canSync,
-          onClick: openSync,
-        },
-      ],
-    },
   ];
 
   const actions = (
     <div className="flex items-center gap-2">
       {onReload ? (
-        <V2Button
-          variant="outline"
-          size="sm"
-          onClick={onReload}
-          disabled={isReloading}
-          leftIcon={
-            <RefreshCw
-              className={cn("h-3.5 w-3.5", isReloading && "animate-spin")}
-            />
+        <V2ToolbarIconButton
+          label={t("v2.table.refresh", "Làm mới")}
+          icon={
+            <RefreshCw className={cn(ICON, reloadSpinning && "animate-spin")} />
           }
+          disabled={isReloading}
+          onClick={() => {
+            triggerReloadSpin();
+            onReload();
+          }}
           data-testid="cases-garage-overview-reload"
-        >
-          {t("v2.table.refresh", "Làm mới")}
-        </V2Button>
+        />
       ) : null}
       <V2SplitButton
-        label={
-          canSync ? syncText : t("v2.garageCasesPage.actions.more", "Thao tác")
-        }
-        icon={canSync ? <RefreshCw className={ICON} /> : undefined}
-        onClick={canSync ? openSync : undefined}
+        label={t("v2.garageCasesPage.actions.more", "Thao tác")}
         renderMenu={(trigger) => (
           <V2Dropdown groups={groups} trigger={trigger} align="end" />
         )}
@@ -124,19 +100,22 @@ export function useGarageCasesHeader({
     </div>
   );
 
+  const defaultExportKind: GarageExportKind =
+    activeTab === "overview" ? "period" : "cases";
+  const exportTableParams =
+    activeTab === "cases" ? getTableParams() : undefined;
+
   const overlays = (
     <>
       {WorkflowGuide && drawer === HeaderDrawer.GUIDE ? (
         <WorkflowGuide open onClose={close} />
       ) : null}
       {drawer === HeaderDrawer.EXPORT ? (
-        <GarageCaseExportDrawer
+        <GarageExportDrawer
           onClose={close}
-          tableParams={getTableParams()}
+          defaultKind={defaultExportKind}
+          tableParams={exportTableParams}
         />
-      ) : null}
-      {canSync && drawer === HeaderDrawer.SYNC ? (
-        <GarageCaseSyncDrawer onClose={close} />
       ) : null}
     </>
   );
@@ -144,9 +123,7 @@ export function useGarageCasesHeader({
   return {
     actions,
     overlays,
-    canSync,
     openGuide: WorkflowGuide ? openGuide : undefined,
     openExport,
-    openSync,
   };
 }

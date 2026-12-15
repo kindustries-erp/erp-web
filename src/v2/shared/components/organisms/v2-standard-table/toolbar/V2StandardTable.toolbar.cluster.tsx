@@ -13,6 +13,7 @@ import { V2TableFilterChip } from "@/v2/shared/components/molecules/v2-table-fil
 import { V2ViewModeCombobox } from "@/v2/shared/components/molecules/v2-view-mode-combobox";
 import { useV2SearchShortcut } from "@/v2/shared/hooks/useV2SearchShortcut";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useMinimumSpin } from "@/v2/shared/hooks/useMinimumSpin";
 import type { V2ViewPresetsApi } from "../hooks/V2StandardTable.views.hook";
 import type { V2TableToolbarConfig } from "../V2StandardTable.type";
 import { V2TableViewModes } from "./V2StandardTable.viewmodes";
@@ -57,6 +58,8 @@ export const V2TableToolbarCluster: React.FC<V2TableToolbarClusterProps> = ({
   onOpenTableSettings,
 }) => {
   const { t } = useV2Translation();
+  const { spinning: refreshSpinning, trigger: triggerRefreshSpin } =
+    useMinimumSpin(Boolean(loading));
   const searchInputRef = React.useRef<HTMLInputElement>(null);
   const { shortcutKeys } = useV2SearchShortcut({
     enabled: Boolean(search),
@@ -155,11 +158,14 @@ export const V2TableToolbarCluster: React.FC<V2TableToolbarClusterProps> = ({
           label={refreshLabel}
           icon={
             <RefreshCw
-              className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
+              className={refreshSpinning ? "h-4 w-4 animate-spin" : "h-4 w-4"}
             />
           }
           disabled={loading}
-          onClick={config.onRefresh}
+          onClick={() => {
+            triggerRefreshSpin();
+            config.onRefresh?.();
+          }}
         />
       )}
       {create && (

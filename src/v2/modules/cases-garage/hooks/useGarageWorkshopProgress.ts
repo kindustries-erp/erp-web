@@ -176,6 +176,7 @@ export function useGarageWorkshopProgress(branchId?: string) {
 
   return {
     isLoading: board.isLoading,
+    isFetching: board.isFetching,
     isError: board.isError,
     // Làm mới cả số liệu tab chip khi bảng nhúng trong trang Hoạt động garage.
     refetch: () => {

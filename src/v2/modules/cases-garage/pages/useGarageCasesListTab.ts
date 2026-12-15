@@ -42,9 +42,7 @@ const toast = (title: string, variant: "success" | "destructive") =>
   useV2ToastStore.getState().showToast({ title, variant });
 
 export interface GarageCasesListTabInput {
-  canSync?: boolean;
   onOpenExport: () => void;
-  onOpenSync: () => void;
   onOpenGuide?: () => void;
 }
 
@@ -62,9 +60,7 @@ export interface GarageCasesListTab {
 
 /** Cấu hình tab Phiếu dịch vụ: cột, chế độ xem, dữ liệu và thao tác trên dòng. */
 export function useGarageCasesListTab({
-  canSync = false,
   onOpenExport,
-  onOpenSync,
   onOpenGuide,
 }: GarageCasesListTabInput): GarageCasesListTab {
   const { t, locale } = useV2Translation();
@@ -238,10 +234,8 @@ export function useGarageCasesListTab({
       create: buildGarageCasesToolbarCreate({
         t,
         canCreate,
-        canSync,
         onCreate: () => openNew(),
         onOpenExport,
-        onOpenSync,
         onOpenGuide,
       }),
     }),
@@ -252,10 +246,8 @@ export function useGarageCasesListTab({
       setStatusGroup,
       selectedKeys,
       canCreate,
-      canSync,
       openNew,
       onOpenExport,
-      onOpenSync,
       onOpenGuide,
     ],
   );

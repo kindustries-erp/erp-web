@@ -11,7 +11,6 @@ import {
 import { toPeriodKpiCardProps } from "../domain/casesDashboard.view";
 import { CasesDashboardDetailDrawer } from "../drawers/cases-dashboard-detail-drawer";
 import { CasesDashboardFunnelHub } from "../components/CasesDashboardFunnelHub";
-import { CasesDashboardPeriodReportButton } from "../components/CasesDashboardPeriodReportButton";
 import { CasesDashboardPnlChartCard } from "../components/CasesDashboardPnlChartCard";
 
 export type CasesDashboardLayout = "desktop" | "mobile";
@@ -54,15 +53,12 @@ export function CasesDashboardGaragePageBody({
       className={`w-full shrink-0 gap-6 ${isDesktop ? "" : "pb-24"}`}
       data-testid={`cases-dashboard-${layout}`}
     >
-      <div className="flex items-center justify-between gap-3">
-        <V2Text variant="body-sm" color="muted">
-          {t(
-            "v2.casesDashboardGarage.subtitle",
-            "Số xe đếm theo biển số; số lệnh và tiền cộng theo lệnh.",
-          )}
-        </V2Text>
-        <CasesDashboardPeriodReportButton />
-      </div>
+      <V2Text variant="body-sm" color="muted">
+        {t(
+          "v2.casesDashboardGarage.subtitle",
+          "Số xe đếm theo biển số; số lệnh và tiền cộng theo lệnh.",
+        )}
+      </V2Text>
 
       {vm.isLoading ? (
         <V2Text variant="body-sm" color="muted">
