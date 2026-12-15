@@ -8,6 +8,7 @@ import { cn } from "@/v2/shared/utils/cn";
 import { V2TableGrid } from "../grid/V2StandardTable.grid";
 import { V2TableFilterDrawer } from "../filterpanel/filterdrawer";
 import { V2TableToolbar } from "../toolbar/V2StandardTable.toolbar";
+import { fromPresetQuery } from "../utils/v2FilterPresets";
 import type { V2StandardTableProps } from "../V2StandardTable.type";
 import { useV2DesktopTable } from "./V2StandardTable.desktop.hook";
 
@@ -147,27 +148,30 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
         inlineCreateMode={inlineCreateMode}
         onInlineCreateModeChange={setInlineCreateMode}
         filterCreate={{
-          onSubmit: filterPresets.create,
+          onSubmit: (draft) => {
+            if (filterPresets.create(draft)) {
+              state.applyQuery(fromPresetQuery(draft.query));
+            }
+          },
           isNameTaken: (name) => filterPresets.isNameTaken(name),
           groupOptions: views.filterGroup?.items,
           defaultGroupKey: filterPresets.defaultGroupKey,
         }}
         viewCreate={{
-          onSubmit: views.submitDialog,
+          onSubmit: views.createView,
+          onCreate: toolbarProps.viewPresets?.viewModes?.onCreate,
           isNameTaken: (name) => views.isNameTaken(name),
           groupOptions: views.filterGroup?.items,
           defaultFilterKey: views.filterGroup?.activeKey,
         }}
+        viewModes={toolbarProps.viewPresets?.viewModes}
         presets={{
           presets: filterPresets.presets,
           activeKey: filterPresets.activeKey,
           onSelect: filterPresets.select,
           onClearActive: filterPresets.clearActive,
           onCreate: filterPresets.canCreate
-            ? () => {
-                setInlineCreateMode("filter");
-                toolbarProps.viewPresets?.filterPresets?.openCreate();
-              }
+            ? () => toolbarProps.viewPresets?.filterPresets?.openCreate()
             : undefined,
           onEdit: filterPresets.openEdit,
           onDelete: filterPresets.requestDelete,

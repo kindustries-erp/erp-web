@@ -85,7 +85,7 @@ export function useV2ViewPresets({
     pendingDelete,
   } = useV2ViewDialogState(items);
 
-  const { selectView, openEdit, submitDialog, confirmDelete } =
+  const { selectView, openEdit, createView, submitDialog, confirmDelete } =
     createV2ViewActions({
       state,
       setState,
@@ -129,6 +129,7 @@ export function useV2ViewPresets({
     filterGroup,
     dialog,
     closeDialog,
+    createView,
     submitDialog,
     isNameTaken: (name: string, exceptKey?: string) =>
       isViewNameTaken(items, name, exceptKey),

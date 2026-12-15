@@ -168,6 +168,8 @@ export const v2ViTable = {
   filterPresetUseCurrent: "Dùng điều kiện đang áp dụng",
   filterPresetClearConditions: "Xóa điều kiện",
   filterPresetEmpty: "Thêm ít nhất một điều kiện lọc để lưu",
+  filterPresetSelectConditionHint:
+    "Chọn ít nhất một điều kiện lọc bên dưới rồi lưu",
   filterPresetDeleteTitle: "Xóa bộ lọc",
   filterPresetDeleteConfirm: "Bạn chắc chắn muốn xóa bộ lọc này?",
   createViewTitle: "Tạo chế độ xem",
@@ -193,6 +195,9 @@ export const v2ViTable = {
   removeFilter: "Gỡ bộ lọc",
   noMatchingColumns: "Không có cột phù hợp",
   filterTabColumns: "Cột",
+  filterTabFilters: "Bộ lọc",
+  filterTabViews: "Chế độ xem",
+  viewVisibleColumnsCount: "Đang hiển thị {{visible}}/{{total}} cột",
   filterTabPresets: "Bộ lọc đã lưu",
   filterTabColumnVisibility: "Hiển thị cột",
   filterGroupText: "Văn bản",

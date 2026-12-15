@@ -8,7 +8,7 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import type { V2FilterPresetDraft } from "../../hooks/V2StandardTable.filterpresets.hook";
 import type { V2ViewSubmitInput } from "../../hooks/V2StandardTable.views.hook";
-import { toPresetQuery } from "../../utils/v2FilterPresets";
+import { hasConditions, toPresetQuery } from "../../utils/v2FilterPresets";
 
 export interface V2InlineCreateFilterFormProps {
   query: V2TableQuery;
@@ -19,7 +19,7 @@ export interface V2InlineCreateFilterFormProps {
   onCancel: () => void;
 }
 
-/** Form tạo nhanh bộ lọc đã lưu ngay trong tab Bộ lọc đã lưu của drawer. */
+/** Form tạo nhanh bộ lọc đã lưu ngay trong tab Cột của drawer. */
 export const V2InlineCreateFilterForm: React.FC<
   V2InlineCreateFilterFormProps
 > = ({
@@ -34,6 +34,18 @@ export const V2InlineCreateFilterForm: React.FC<
   const [name, setName] = React.useState("");
   const [groupKey, setGroupKey] = React.useState(defaultGroupKey);
   const [error, setError] = React.useState<string | null>(null);
+  const presetQuery = React.useMemo(() => toPresetQuery(query), [query]);
+  const canSave = hasConditions(presetQuery);
+
+  React.useEffect(() => {
+    if (
+      canSave &&
+      error ===
+        t("v2.table.filterPresetEmpty", "Thêm ít nhất một điều kiện lọc để lưu")
+    ) {
+      setError(null);
+    }
+  }, [canSave, error, t]);
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -50,7 +62,16 @@ export const V2InlineCreateFilterForm: React.FC<
       );
       return;
     }
-    onSubmit({ label: trimmed, groupKey, query: toPresetQuery(query) });
+    if (!canSave) {
+      setError(
+        t(
+          "v2.table.filterPresetEmpty",
+          "Thêm ít nhất một điều kiện lọc để lưu",
+        ),
+      );
+      return;
+    }
+    onSubmit({ label: trimmed, groupKey, query: presetQuery });
   };
 
   return (
@@ -88,6 +109,14 @@ export const V2InlineCreateFilterForm: React.FC<
               </V2Button>
             ))}
           </div>
+        )}
+        {!canSave && !error && (
+          <V2Text variant="caption" color="muted">
+            {t(
+              "v2.table.filterPresetSelectConditionHint",
+              "Chọn ít nhất một điều kiện lọc bên dưới rồi lưu",
+            )}
+          </V2Text>
         )}
         {error && (
           <V2Text variant="caption" className="text-destructive">
