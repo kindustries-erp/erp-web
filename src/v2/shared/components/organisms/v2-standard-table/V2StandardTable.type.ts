@@ -1,4 +1,5 @@
 import type { V2QuickOperatorPreset } from "@/v2/shared/components/molecules/v2-column-header-filter";
+import type { V2SelectionSummaryMetric } from "@/v2/shared/components/molecules/v2-selection-summary";
 import type { V2SubtotalVariant } from "@/v2/shared/components/molecules/v2-subtotal-summary-cell";
 import type { ReactNode } from "react";
 import type {
@@ -93,6 +94,11 @@ export interface V2ColumnPreferencesStorage {
   clear: (tableId: string) => void;
 }
 
+export interface V2SelectionSummaryOption<T = unknown> {
+  primaryKey?: string;
+  extraMetrics?: (rows: T[]) => V2SelectionSummaryMetric[];
+}
+
 export interface V2StandardTableProps<T> {
   tableId: string;
   columns: V2Column<T>[];
@@ -114,7 +120,7 @@ export interface V2StandardTableProps<T> {
    * Chip "Đã chọn N · …" và popover tổng các dòng đã chọn. Mặc định bật khi có `enableRowSelection`
    * và có cột `summary`. `primaryKey` là chỉ số hiện trên chip (không có thì lấy chỉ số đầu tiên).
    */
-  selectionSummary?: boolean | { primaryKey?: string };
+  selectionSummary?: boolean | V2SelectionSummaryOption<T>;
   /** Cho phép hiển thị nút ẩn/hiện cột trên toolbar (mặc định: true) */
   enableColumnVisibility?: boolean;
   /** Render nội dung mở rộng dưới một dòng (opt-in) */

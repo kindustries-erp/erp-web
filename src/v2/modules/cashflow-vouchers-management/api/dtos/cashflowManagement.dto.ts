@@ -37,6 +37,8 @@ export interface CashflowManagementRow {
   bankAccountId: string | null;
   cashBookId: string | null;
   accountName: string | null;
+  bankCode: string | null;
+  accountNumber: string | null;
   branchId: string | null;
   branchIds: string[];
   partnerId: string | null;

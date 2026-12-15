@@ -2,13 +2,16 @@ import * as React from "react";
 
 export type CashflowDrawerTab = "detail" | "netoff" | "history";
 
-/** Tab chính của drawer; đổi dòng thì về tab đầu. */
-export function useCashflowDrawerNav(recordId: string) {
+/** Tab chính của drawer; đổi dòng thì về tab mặc định hoặc `initialTab`. */
+export function useCashflowDrawerNav(
+  recordId: string,
+  initialTab: CashflowDrawerTab = "detail",
+) {
   const [state, setState] = React.useState<{
     id: string;
     tab: CashflowDrawerTab;
-  }>({ id: "", tab: "detail" });
-  const tab: CashflowDrawerTab = state.id === recordId ? state.tab : "detail";
+  }>({ id: "", tab: initialTab });
+  const tab: CashflowDrawerTab = state.id === recordId ? state.tab : initialTab;
 
   return {
     tab,

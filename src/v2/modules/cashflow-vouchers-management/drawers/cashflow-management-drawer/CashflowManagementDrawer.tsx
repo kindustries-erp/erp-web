@@ -21,10 +21,15 @@ import type { CashflowManagementDrawerProps } from "./CashflowManagementDrawer.t
 /** Drawer một dòng sao kê / sổ quỹ: chi tiết, cấn trừ & liên kết, lịch sử theo tab chính. */
 export const CashflowManagementDrawer: React.FC<
   CashflowManagementDrawerProps
-> = ({ recordId, onClose }) => {
+> = ({ recordId, initialTab, initialMode, onClose }) => {
   const { t } = useV2Translation();
   const branches = useCashflowBranchOptionsQuery().data ?? [];
-  const h = useCashflowManagementDrawer(recordId, onClose);
+  const h = useCashflowManagementDrawer(
+    recordId,
+    onClose,
+    initialTab,
+    initialMode,
+  );
   const { record } = h;
   const k = (key: string, v?: Record<string, unknown>) =>
     t(`v2.cashflowManagement.drawer.${key}`, v);
@@ -91,6 +96,23 @@ export const CashflowManagementDrawer: React.FC<
         })}
         size={V2DrawerSize.MD}
         enableFullscreen
+        enableMiniView={Boolean(record)}
+        miniView={
+          record
+            ? {
+                docType: "cashflow_management",
+                recordId: record.id,
+                title: record.referenceNumber || record.voucherCode,
+                subtitle:
+                  record.partnerMasterName ||
+                  record.partnerName ||
+                  record.correspondentName ||
+                  undefined,
+                statusLabel: record.netoffStatus ?? record.status,
+                onOpenFull: () => h.nav.onTabChange(h.nav.tab),
+              }
+            : undefined
+        }
         mode={h.labels.editing ? V2DrawerMode.EDIT : V2DrawerMode.VIEW}
         layout={V2DrawerLayout.ONE_COLUMN}
         headerNav={record && !h.isMobile ? sectionNav("header") : undefined}

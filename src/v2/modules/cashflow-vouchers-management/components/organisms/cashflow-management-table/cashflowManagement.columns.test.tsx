@@ -37,7 +37,8 @@ describe("buildCashflowManagementColumns", () => {
     const list = cols();
     expect(list.map((c) => c.key)).toEqual([
       "transDate",
-      "accountName",
+      "bankCode",
+      "accountNumber",
       "referenceNumber",
       "description",
       "signedAmount",
@@ -55,8 +56,21 @@ describe("buildCashflowManagementColumns", () => {
     expect(list.filter((c) => c.summary).map((c) => c.key)).toEqual([
       "signedAmount",
     ]);
-    expect(list.find((c) => c.key === "accountName")?.filter).toBeUndefined();
+    expect(list.find((c) => c.key === "bankCode")?.filter).toBeDefined();
+    expect(list.find((c) => c.key === "accountNumber")?.filter).toBeDefined();
     expect(list.find((c) => c.key === "branchIds")?.filter).toBeUndefined();
+  });
+
+  it("tab CASH giữ cột accountName (Sổ quỹ) kèm filter", () => {
+    const list = buildCashflowManagementColumns(t, {
+      sourceType: "CASH",
+      openDetail: vi.fn(),
+      branchOptions: [],
+    });
+    expect(list.map((c) => c.key)).toContain("accountName");
+    expect(list.map((c) => c.key)).not.toContain("bankCode");
+    expect(list.map((c) => c.key)).not.toContain("accountNumber");
+    expect(list.find((c) => c.key === "accountName")?.filter).toBeDefined();
   });
 
   it("hiện số hóa đơn, trạng thái đã link và mã chi nhánh", () => {

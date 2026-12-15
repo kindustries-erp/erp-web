@@ -5,6 +5,7 @@ import {
 } from "@/v2/shared/stores/useV2GlobalDocumentDrawerStore";
 import {
   LazyCashflowGlobalDrawer,
+  LazyCashflowManagementGlobalDrawer,
   LazyGarageCaseGlobalDrawer,
   LazyInvoiceGlobalDrawer,
   LazyProcurementOrderGlobalDrawer,
@@ -53,6 +54,14 @@ const GlobalDocumentSlot: React.FC<{
     case "cashflow_voucher":
       return (
         <LazyCashflowGlobalDrawer
+          recordId={doc.recordId}
+          tabKey={doc.tabKey}
+          onClose={onClose}
+        />
+      );
+    case "cashflow_management":
+      return (
+        <LazyCashflowManagementGlobalDrawer
           recordId={doc.recordId}
           tabKey={doc.tabKey}
           onClose={onClose}

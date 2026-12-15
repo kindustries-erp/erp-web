@@ -78,6 +78,12 @@ describe("V2 Tooltip Primitive", () => {
       expect(tooltipEl?.className).toContain(
         "border-[color:var(--tooltip-border",
       );
+      expect(tooltipEl?.className).toContain(
+        "max-w-[min(360px,calc(100vw-24px))]",
+      );
+      expect(tooltipEl?.className).toContain("whitespace-normal");
+      expect(tooltipEl?.className).toContain("break-words");
+      expect(tooltipEl?.className).toContain("[overflow-wrap:anywhere]");
       expect(tooltipEl?.className).not.toContain("text-white/95");
 
       const arrowEl = screen.getByTestId("tooltip-arrow");

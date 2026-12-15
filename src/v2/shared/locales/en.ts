@@ -390,6 +390,7 @@ export const v2En: V2Dictionary = {
         procurement_request: "Purchase Request",
         procurement_order: "Purchase Order V2",
         cashflow_voucher: "Cashflow Voucher",
+        cashflow_management: "Cashflow Transaction",
         purchase_order: "Purchase Order",
         sales_order: "Sales Order",
         traceability_canvas: "Traceability Canvas",

@@ -9,6 +9,7 @@ export interface TabBarChipHeaderProps {
   tone: V2StatusChipTone;
   pct: number;
   total: number;
+  hidePercentage?: boolean;
   isActive: boolean;
   badgeCount?: number;
 }
@@ -19,6 +20,7 @@ export const TabBarChipHeader: React.FC<TabBarChipHeaderProps> = ({
   tone,
   pct,
   total,
+  hidePercentage = false,
   isActive,
   badgeCount,
 }) => (
@@ -53,7 +55,7 @@ export const TabBarChipHeader: React.FC<TabBarChipHeaderProps> = ({
         )}
       </V2Text>
     </span>
-    {total > 0 && (
+    {!hidePercentage && total > 0 && (
       <V2Text
         as="span"
         variant="tab-pill"

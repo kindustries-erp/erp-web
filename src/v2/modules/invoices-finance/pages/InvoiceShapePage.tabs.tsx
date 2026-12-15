@@ -1,6 +1,7 @@
 import * as React from "react";
 import { ArrowDownLeft, ArrowUpRight, LayoutGrid } from "lucide-react";
 import type { V2ModuleTab } from "@/v2/shared/components";
+import { buildV2CompareBulkActions } from "@/v2/shared/components/organisms/v2-standard-table/utils/v2CompareBulkAction";
 import type { V2StatsResponse } from "@/v2/shared/types/v2-stats";
 import {
   InvoiceShapeDashboard,
@@ -15,6 +16,7 @@ import {
   v2ViewPresetStorage,
 } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
+import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { createInvoiceFetchOptions } from "../api/queries/useInvoiceColumnOptions";
 import { useInvoiceDashboardQuery } from "../api/queries/useInvoiceDashboardQuery";
 import { useInvoiceList } from "../api/queries/useInvoiceShapeQuery";
@@ -52,6 +54,7 @@ const buildListTab = (
     selected,
     setSelected,
     setSelectedDirection,
+    openCompare,
     resetCount,
     changeTaxTab,
     openDetail,
@@ -86,6 +89,15 @@ const buildListTab = (
         title: `${row.serialNo ? `${row.serialNo}-` : ""}${row.invoiceNo}`,
         subtitle: row.partner,
       }),
+    onCopyInvoiceNo: (invoiceNo) => {
+      void navigator.clipboard?.writeText(invoiceNo);
+      useV2ToastStore.getState().showToast({
+        title: t(
+          "v2.invoices.actions.copiedInvoiceNo",
+          "Đã sao chép số hóa đơn",
+        ),
+      });
+    },
     onDownloadXml,
     onDownloadPdf,
     onOpenNetOff: (row) => openDetail(row.id, "view", "netoff"),
@@ -112,16 +124,19 @@ const buildListTab = (
       preferencesStorage: v2ColumnPreferencesStorage,
       viewPresetStorage: v2ViewPresetStorage,
       enableRowSelection: true,
+      selectOnRowClick: true,
       selectedKeys: selected,
       onSelectionChange: (keys) => {
         setSelectedDirection(direction);
         setSelected(keys);
       },
+      selectionSummary: { primaryKey: "total" },
       emptyLabel: t(
         "v2.invoices.table.empty",
         "Không tìm thấy hóa đơn nào phù hợp",
       ),
       rowActions,
+      onRowDoubleClick: (row) => openDetail(row.id, "view", "info"),
       toolbar: {
         filterGroup: {
           title: t("v2.invoices.taxTabs.title", "Loại hóa đơn thuế"),
@@ -140,6 +155,20 @@ const buildListTab = (
         search: {
           placeholder: t("v2.invoices.table.searchPlaceholder"),
         },
+        bulkActions: buildV2CompareBulkActions({
+          groupLabel: t("v2.invoices.compare.groupLabel", "So sánh"),
+          actionLabel: t("v2.invoices.compare.action", "So sánh hóa đơn"),
+          needMinLabel: t(
+            "v2.invoices.compare.needMin",
+            "Chọn từ 2 đến 3 hóa đơn để so sánh",
+          ),
+          exceedMaxLabel: t(
+            "v2.invoices.compare.exceedMax",
+            "Chỉ so sánh được tối đa 3 hóa đơn cùng lúc",
+          ),
+          selectedCount: selected.length,
+          onCompare: () => openCompare(selected.slice(0, 3)),
+        }),
         filterPanel: {},
         enableFullscreen: true,
       },

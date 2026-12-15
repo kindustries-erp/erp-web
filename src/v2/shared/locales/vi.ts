@@ -388,6 +388,7 @@ export const v2Vi = {
         procurement_request: "Đề nghị mua hàng",
         procurement_order: "Đơn mua hàng V2",
         cashflow_voucher: "Phiếu thu chi",
+        cashflow_management: "Giao dịch dòng tiền",
         purchase_order: "Đơn mua hàng",
         sales_order: "Đơn bán hàng",
         traceability_canvas: "Sơ đồ liên kết",

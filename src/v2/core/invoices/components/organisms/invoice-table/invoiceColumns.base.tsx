@@ -36,22 +36,22 @@ export const getBaseInvoiceColumns = (
 
   return [
     {
-      key: "invoiceNo",
-      ...headerFilter(t("v2.invoices.columns.invoiceNo", "Số / Ký hiệu HĐ"), {
-        showBlankOption: true,
-      }),
-      size: 210,
-      mobileSlot: "title",
-      cell: (row) => (
-        <V2InvoiceNoCell invoice={row} onOpen={() => onOpen(row.id)} />
-      ),
-    },
-    {
       key: "invoiceDate",
       ...headerFilter.date(t("v2.invoices.columns.invoiceDate", "Ngày lập")),
       size: 120,
       mobileSlot: "meta",
       cell: (row) => <V2TableDateCell date={row.invoiceDate} />,
+    },
+    {
+      key: "invoiceNo",
+      ...headerFilter(t("v2.invoices.columns.invoiceNo", "Số / Ký hiệu HĐ"), {
+        showBlankOption: true,
+      }),
+      size: 170,
+      mobileSlot: "title",
+      cell: (row) => (
+        <V2InvoiceNoCell invoice={row} onOpen={() => onOpen(row.id)} />
+      ),
     },
     {
       key: "partner",

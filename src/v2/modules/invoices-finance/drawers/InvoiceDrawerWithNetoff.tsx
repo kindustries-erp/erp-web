@@ -17,8 +17,9 @@ export function InvoiceDrawerWithNetoff(
 ) {
   const { t } = useV2Translation();
   const initialTab = props.initialTab ?? "info";
+  const targetId = props.invoice?.id ?? props.invoiceId ?? "";
   const [tab, setTab] = React.useState<string>(initialTab);
-  React.useEffect(() => setTab(initialTab), [initialTab, props.invoice.id]);
+  React.useEffect(() => setTab(initialTab), [initialTab, targetId]);
   const canBank = useV2HasPermission({
     collection: V2ErpResource.BANK_STATEMENTS,
     action: V2ErpAction.UPDATE,
@@ -28,9 +29,9 @@ export function InvoiceDrawerWithNetoff(
     action: V2ErpAction.UPDATE,
   });
   const canUpdate = canBank || canCash;
-  const active = tab === "netoff";
-  const netoff = useInvoiceNetoff(props.invoice.id, canUpdate, active);
-  const links = useInvoiceVoucherLinks(props.invoice.id, canUpdate, active);
+  const active = Boolean(props.invoice) && tab === "netoff";
+  const netoff = useInvoiceNetoff(targetId, canUpdate, active);
+  const links = useInvoiceVoucherLinks(targetId, canUpdate, active);
   const lines = netoff.draft.lines.length;
 
   return (

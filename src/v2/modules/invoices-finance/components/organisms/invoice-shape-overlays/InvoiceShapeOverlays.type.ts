@@ -46,6 +46,14 @@ export interface InvoiceShapeOverlaysState {
   savingCategory: boolean;
   handleBulkCategory: (categoryId: string | null) => Promise<void>;
   setSelected: (ids: string[]) => void;
+  compareIds?: string[] | null;
+  openCompare?: (ids: string[]) => void;
+  closeCompare?: () => void;
+  openDetail?: (
+    id: string,
+    mode?: InvoiceDetailMode,
+    tab?: InvoiceDetailTabKey,
+  ) => void;
 }
 
 export interface InvoiceShapeOverlaysProps {

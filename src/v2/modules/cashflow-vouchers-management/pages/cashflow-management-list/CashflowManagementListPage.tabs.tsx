@@ -1,14 +1,21 @@
 import * as React from "react";
 import { Landmark, Wallet } from "lucide-react";
 import type { V2Column, V2ModuleTab } from "@/v2/shared/components";
+import { buildV2CompareBulkActions } from "@/v2/shared/components/organisms/v2-standard-table/utils/v2CompareBulkAction";
 import type { V2StatsResponse } from "@/v2/shared/types/v2-stats";
-import type { V2TableQuery } from "@/v2/shared/types/v2-table";
+import type {
+  V2RowActionGroup,
+  V2TableQuery,
+} from "@/v2/shared/types/v2-table";
 import {
   v2ColumnPreferencesStorage,
   v2ViewPresetStorage,
 } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { cashflowManagementApi } from "../../api/cashflowManagementApi";
-import type { CashflowManagementRow } from "../../api/dtos/cashflowManagement.dto";
+import type {
+  CashflowManagementRow,
+  CashflowSourceType,
+} from "../../api/dtos/cashflowManagement.dto";
 import { useCashflowManagementListQuery } from "../../api/queries/useCashflowManagementQueries";
 import { CashflowManagementAccountFilter } from "./cashflow-management-account-filter";
 import { buildCashflowTabChipStats } from "./CashflowManagementPage.chip";
@@ -17,7 +24,17 @@ import type { CashflowManagementTab } from "./cashflowManagementList.config";
 export interface CashflowManagementTabsContext {
   t: (key: string) => string;
   tabs: readonly CashflowManagementTab[];
-  columns: V2Column<CashflowManagementRow>[];
+  columnsBySource: Record<
+    CashflowSourceType,
+    V2Column<CashflowManagementRow>[]
+  >;
+  rowActionsBySource: Record<
+    CashflowSourceType,
+    (row: CashflowManagementRow) => V2RowActionGroup[]
+  >;
+  selectedKeysBySource: Record<CashflowSourceType, string[]>;
+  onSelectionChange: (source: CashflowSourceType, keys: string[]) => void;
+  onCompare: (ids: string[]) => void;
   accountOf: (tab: CashflowManagementTab) => string | null;
   /** Đổi giá trị thì bảng của tab được dựng lại. */
   resetKeyOf: (tab: CashflowManagementTab) => string;
@@ -33,7 +50,11 @@ export interface CashflowManagementTabsContext {
 export function buildCashflowManagementTabs({
   t,
   tabs,
-  columns,
+  columnsBySource,
+  rowActionsBySource,
+  selectedKeysBySource,
+  onSelectionChange,
+  onCompare,
   accountOf,
   resetKeyOf,
   selectAccount,
@@ -58,17 +79,60 @@ export function buildCashflowManagementTabs({
       resetKey: resetKeyOf(tab),
       table: {
         tableId: tab.tableId,
-        columns,
+        columns: columnsBySource[tab.sourceType],
         getRowKey: (row: CashflowManagementRow) => row.id,
         mode: "server",
         fetchOptions: (params) =>
           cashflowManagementApi.options(params, tab.sourceType),
+        rowActions: rowActionsBySource[tab.sourceType],
+        enableRowSelection: true,
+        selectOnRowClick: true,
+        selectedKeys: selectedKeysBySource[tab.sourceType],
+        onSelectionChange: (keys: string[]) =>
+          onSelectionChange(tab.sourceType, keys),
+        selectionSummary: {
+          primaryKey: "signedAmount",
+          extraMetrics: (rows) => {
+            const active = rows.filter((r) => r.status !== "CANCELLED");
+            const cashIn = active.reduce(
+              (sum, r) => sum + (Number(r.creditAmount) || 0),
+              0,
+            );
+            const cashOut = active.reduce(
+              (sum, r) => sum + (Number(r.debitAmount) || 0),
+              0,
+            );
+            return [
+              {
+                key: "creditAmount",
+                label: t("v2.cashflowManagement.tabs.stats.cashIn"),
+                variant: "amount",
+                value: cashIn,
+              },
+              {
+                key: "debitAmount",
+                label: t("v2.cashflowManagement.tabs.stats.cashOut"),
+                variant: "amount",
+                value: cashOut,
+              },
+            ];
+          },
+        },
         onRowDoubleClick: (row: CashflowManagementRow) => openDetail(row.id),
         preferencesStorage: v2ColumnPreferencesStorage,
         viewPresetStorage: v2ViewPresetStorage,
         emptyLabel: t("v2.cashflowManagement.page.empty"),
         toolbar: {
           search: { placeholder: t("v2.cashflowManagement.page.search") },
+          bulkActions: buildV2CompareBulkActions({
+            groupLabel: t("v2.cashflowManagement.compare.groupLabel"),
+            actionLabel: t("v2.cashflowManagement.compare.action"),
+            needMinLabel: t("v2.cashflowManagement.compare.needMin"),
+            exceedMaxLabel: t("v2.cashflowManagement.compare.exceedMax"),
+            selectedCount: selectedKeysBySource[tab.sourceType].length,
+            onCompare: () =>
+              onCompare(selectedKeysBySource[tab.sourceType].slice(0, 3)),
+          }),
           filterPanel: {
             extraContent: (
               <CashflowManagementAccountFilter

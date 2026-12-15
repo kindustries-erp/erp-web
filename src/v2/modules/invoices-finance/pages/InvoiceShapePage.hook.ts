@@ -71,6 +71,7 @@ export const useInvoiceShapePage = () => {
   const [resetCount, setResetCount] = React.useState(0);
   const [detailMode, setDetailMode] = React.useState<InvoiceDetailMode>("view");
   const [detailTab, setDetailTab] = React.useState<InvoiceDetailTabKey>("info");
+  const [compareIds, setCompareIds] = React.useState<string[] | null>(null);
 
   const overlay = useV2OverlayState();
   const { branchOptions, branchMap } = useInvoiceBranchesQuery();
@@ -107,7 +108,6 @@ export const useInvoiceShapePage = () => {
   ) => {
     setDetailMode(mode);
     setDetailTab(tab);
-    drawerSlots.setDrawer({ id, mode, tab });
     if (detailId && detailId !== id) {
       overlay.close(`${DETAIL_PREFIX}${detailId}`);
     }
@@ -137,6 +137,9 @@ export const useInvoiceShapePage = () => {
     detailMode,
     detailTab,
     invoice: detail.data,
+    compareIds,
+    openCompare: setCompareIds,
+    closeCompare: () => setCompareIds(null),
     ...actions,
   };
 };

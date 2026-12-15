@@ -23,6 +23,8 @@ export const cashflowDetailFixture: CashflowManagementDetail = {
   bankAccountId: "a1",
   cashBookId: null,
   accountName: "TCB 1903",
+  bankCode: "TCB",
+  accountNumber: "1903",
   branchId: "b1",
   branchIds: ["b1"],
   partnerId: "p1",

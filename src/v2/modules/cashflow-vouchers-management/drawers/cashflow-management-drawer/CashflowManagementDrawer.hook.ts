@@ -7,7 +7,10 @@ import "../../cashflowManagement.locale";
 import { useCashflowManagementDetailQuery } from "../../api/queries/useCashflowManagementQueries";
 import { buildCashflowDrawerActions } from "./CashflowManagementDrawer.actions";
 import { useCashflowDrawerLabels } from "./CashflowManagementDrawer.labels.hook";
-import { useCashflowDrawerNav } from "./CashflowManagementDrawer.nav.hook";
+import {
+  useCashflowDrawerNav,
+  type CashflowDrawerTab,
+} from "./CashflowManagementDrawer.nav.hook";
 import { useCashflowDrawerNetoff } from "./CashflowManagementDrawer.netoff.hook";
 import { buildCashflowDrawerSteps } from "./CashflowManagementDrawer.steps";
 
@@ -15,6 +18,8 @@ import { buildCashflowDrawerSteps } from "./CashflowManagementDrawer.steps";
 export function useCashflowManagementDrawer(
   recordId: string | null,
   onClose: () => void,
+  initialTab: CashflowDrawerTab = "detail",
+  initialMode: "view" | "edit" = "view",
 ) {
   const { t } = useV2Translation();
   const { isMobile } = useViewport();
@@ -31,8 +36,25 @@ export function useCashflowManagementDrawer(
     collection: V2ErpResource.INVOICES,
     action: V2ErpAction.READ,
   });
-  const nav = useCashflowDrawerNav(record?.id ?? "");
+  const nav = useCashflowDrawerNav(record?.id ?? "", initialTab);
   const labels = useCashflowDrawerLabels(recordId);
+  const autoEditRef = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (
+      initialMode === "edit" &&
+      canUpdate &&
+      record &&
+      !labels.editing &&
+      autoEditRef.current !== record.id
+    ) {
+      autoEditRef.current = record.id;
+      nav.onTabChange("detail");
+      labels.start(record);
+    }
+    if (!recordId) {
+      autoEditRef.current = null;
+    }
+  }, [initialMode, canUpdate, record, recordId, labels, nav]);
   const netoff = useCashflowDrawerNetoff({
     record,
     canUpdate,

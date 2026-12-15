@@ -1,5 +1,8 @@
 import { useMemo, useRef } from "react";
-import type { V2Column } from "../V2StandardTable.type";
+import type {
+  V2Column,
+  V2SelectionSummaryOption,
+} from "../V2StandardTable.type";
 import {
   buildSelectedSummary,
   resolveSelectionSummaryOption,
@@ -56,7 +59,7 @@ export interface V2SelectionSummaryModelInput<T> {
   getRowKey: (row: T) => string;
   selectedKeys: readonly string[];
   enableRowSelection: boolean;
-  option: boolean | { primaryKey?: string } | undefined;
+  option: boolean | V2SelectionSummaryOption<T> | undefined;
 }
 
 /**
@@ -72,11 +75,13 @@ export const useV2SelectionSummaryModel = <T>({
   option,
 }: V2SelectionSummaryModelInput<T>) => {
   const selectedRows = useV2SelectedRows(items, getRowKey, selectedKeys);
-  const metrics = useMemo(
-    () => buildSelectedSummary(columns, selectedRows),
-    [columns, selectedRows],
-  );
-  const { enabled, primaryKey } = resolveSelectionSummaryOption(option);
+  const { enabled, primaryKey, extraMetrics } =
+    resolveSelectionSummaryOption(option);
+  const metrics = useMemo(() => {
+    const base = buildSelectedSummary(columns, selectedRows);
+    const extras = extraMetrics ? extraMetrics(selectedRows) : [];
+    return extras.length > 0 ? [...extras, ...base] : base;
+  }, [columns, selectedRows, extraMetrics]);
   const visible =
     enableRowSelection &&
     enabled &&

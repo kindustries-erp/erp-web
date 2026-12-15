@@ -10,20 +10,28 @@ const setup = (canCreate: boolean) => {
 };
 
 describe("CashflowManagementActions", () => {
-  it("có quyền tạo thì hiện đủ ba nút và gọi đúng callback", () => {
+  it("có quyền tạo thì gom đủ hành động vào dropdown menu và gọi đúng callback", () => {
     const h = setup(true);
-    const buttons = screen.getAllByRole("button");
-    expect(buttons).toHaveLength(3);
-    buttons.forEach((b) => fireEvent.click(b));
-    expect(h.onExport).toHaveBeenCalledTimes(1);
-    expect(h.onImport).toHaveBeenCalledTimes(1);
+    const trigger = screen.getByRole("button", { name: "Thao tác" });
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByText("Tạo giao dịch"));
     expect(h.onManual).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByText("Import sao kê"));
+    expect(h.onImport).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByText("Xuất Excel"));
+    expect(h.onExport).toHaveBeenCalledTimes(1);
   });
 
-  it("chỉ có quyền xem thì chỉ còn nút xuất Excel", () => {
+  it("chỉ có quyền xem thì dropdown chỉ có Xuất Excel", () => {
     const h = setup(false);
-    expect(screen.getAllByRole("button")).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button"));
+    fireEvent.click(screen.getByRole("button", { name: "Thao tác" }));
+    expect(screen.queryByText("Tạo giao dịch")).not.toBeInTheDocument();
+    expect(screen.queryByText("Import sao kê")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("Xuất Excel"));
     expect(h.onExport).toHaveBeenCalledTimes(1);
     expect(h.onImport).not.toHaveBeenCalled();
   });

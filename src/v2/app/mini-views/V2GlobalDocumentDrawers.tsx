@@ -162,4 +162,28 @@ export const LazyProcurementOrderGlobalDrawer = React.lazy(() =>
   })),
 );
 
+export const LazyCashflowManagementGlobalDrawer = React.lazy(() =>
+  import("@/v2/modules/cashflow-vouchers-management").then((m) => ({
+    default: function GlobalCashflowManagementDrawer({
+      recordId,
+      tabKey,
+      onClose,
+    }: {
+      recordId: string;
+      tabKey?: string;
+      onClose: () => void;
+    }) {
+      const initialTab =
+        tabKey === "netoff" || tabKey === "history" ? tabKey : "detail";
+      return (
+        <m.CashflowManagementDrawer
+          recordId={recordId}
+          initialTab={initialTab}
+          onClose={onClose}
+        />
+      );
+    },
+  })),
+);
+
 export { LazyTraceabilityCanvasGlobalDrawer } from "./V2GlobalTraceabilityDrawer";

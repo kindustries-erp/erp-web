@@ -1,5 +1,6 @@
 import * as React from "react";
 import { V2ConfirmModal } from "@/v2/shared/components";
+import { InvoiceCompareDrawer } from "../../../drawers/InvoiceCompareDrawer";
 import { InvoiceDetailDrawerById } from "../../../drawers/InvoiceDetailDrawerById";
 import { InvoiceDrawerWithNetoff } from "../../../drawers/InvoiceDrawerWithNetoff";
 import { InvoiceBulkCategoryModal } from "../invoice-bulk-category-modal";
@@ -32,6 +33,10 @@ export const InvoiceShapeOverlays: React.FC<InvoiceShapeOverlaysProps> = ({
     savingCategory,
     handleBulkCategory,
     setSelected,
+    compareIds,
+    openCompare,
+    closeCompare,
+    openDetail,
   } = state;
 
   return (
@@ -97,6 +102,15 @@ export const InvoiceShapeOverlays: React.FC<InvoiceShapeOverlaysProps> = ({
         isLoading={deletingInvoice}
         onConfirm={() => void handleConfirmDelete()}
         onCancel={() => setDeleteTarget(null)}
+      />
+      <InvoiceCompareDrawer
+        ids={compareIds ?? null}
+        onClose={() => closeCompare?.()}
+        onReopen={openCompare}
+        onOpenDetail={(id) => {
+          closeCompare?.();
+          openDetail?.(id, "view", "info");
+        }}
       />
     </>
   );

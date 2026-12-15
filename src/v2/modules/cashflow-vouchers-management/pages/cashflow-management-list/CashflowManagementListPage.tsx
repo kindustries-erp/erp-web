@@ -7,6 +7,7 @@ import {
 } from "@/v2/shared/components";
 import "../../cashflowManagement.locale";
 import { CashflowManagementActions } from "../../components/molecules/cashflow-management-actions";
+import { CashflowCompareDrawer } from "../../drawers/cashflow-compare-drawer/CashflowCompareDrawer";
 import { CashflowExportDrawer } from "../../drawers/cashflow-export-drawer";
 import { CashflowImportDrawer } from "../../drawers/cashflow-import-drawer";
 import { CashflowManagementDrawer } from "../../drawers/cashflow-management-drawer";
@@ -23,8 +24,16 @@ export interface CashflowManagementListPageProps {
 const CashflowManagementListPageContent: React.FC<
   CashflowManagementListPageProps
 > = ({ className }) => {
-  const { t, tabs, drawer, actions, refreshStats } =
-    useCashflowManagementListPage();
+  const {
+    t,
+    tabs,
+    drawer,
+    actions,
+    refreshStats,
+    compareIds,
+    openCompare,
+    closeCompare,
+  } = useCashflowManagementListPage();
 
   return (
     <V2ModulePage<CashflowManagementRow>
@@ -55,7 +64,18 @@ const CashflowManagementListPageContent: React.FC<
         <>
           <CashflowManagementDrawer
             recordId={drawer.openId}
+            initialTab={drawer.initialTab}
+            initialMode={drawer.initialMode}
             onClose={drawer.closeDetail}
+          />
+          <CashflowCompareDrawer
+            ids={compareIds}
+            onClose={closeCompare}
+            onReopen={openCompare}
+            onOpenDetail={(id) => {
+              closeCompare();
+              drawer.openDetail(id);
+            }}
           />
           {actions && (
             <>

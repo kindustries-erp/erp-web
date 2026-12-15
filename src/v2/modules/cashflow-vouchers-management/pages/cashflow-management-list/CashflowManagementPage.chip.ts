@@ -11,6 +11,7 @@ import type { CashflowSourceType } from "../../api/dtos/cashflowManagement.dto";
 export interface CashflowTabChipStats {
   badgeCount?: number;
   badgeCountSuffix?: string;
+  hidePercentage?: boolean;
   metrics?: V2TabMetric[];
   tooltipRows?: V2TabTooltipRow[];
 }
@@ -118,6 +119,7 @@ export function buildCashflowTabChipStats(
   return {
     badgeCount: count,
     badgeCountSuffix: txSuffix,
+    hidePercentage: true,
     metrics,
     tooltipRows,
   };

@@ -9,19 +9,19 @@ vi.mock("../api/queries/useInvoiceDetailQuery", () => ({
   useInvoiceDetailQuery: vi.fn(),
 }));
 vi.mock("./InvoiceDrawerWithNetoff", () => ({
-  InvoiceDrawerWithNetoff: ({ invoice }: { invoice: { id: string } }) => (
-    <div data-testid="invoice-drawer">{invoice.id}</div>
-  ),
-}));
-vi.mock("@/v2/shared/components", () => ({
-  V2DrawerSize: { MD: "md" },
-  V2StandardDrawer: ({
+  InvoiceDrawerWithNetoff: ({
+    invoice,
     loading,
     error,
   }: {
+    invoice?: { id: string };
     loading?: boolean;
     error?: string | null;
-  }) => <div data-testid="shell">{loading ? "loading" : error}</div>,
+  }) => (
+    <div data-testid="invoice-drawer">
+      {loading ? "loading" : error ? error : invoice?.id}
+    </div>
+  ),
 }));
 
 const query = vi.mocked(useInvoiceDetailQuery);
@@ -45,10 +45,10 @@ describe("InvoiceDetailDrawerById", () => {
     const { rerender } = render(
       <InvoiceDetailDrawerById invoiceId="x" open onClose={vi.fn()} />,
     );
-    expect(screen.getByTestId("shell")).toHaveTextContent("loading");
+    expect(screen.getByTestId("invoice-drawer")).toHaveTextContent("loading");
     set({ data: undefined, isPending: false, error: new Error("404") });
     rerender(<InvoiceDetailDrawerById invoiceId="x" open onClose={vi.fn()} />);
-    expect(screen.getByTestId("shell")).toHaveTextContent(
+    expect(screen.getByTestId("invoice-drawer")).toHaveTextContent(
       "Không tải được hóa đơn",
     );
   });

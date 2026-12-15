@@ -104,6 +104,12 @@ describe("V2Tooltip Atom", () => {
       expect(contentEl?.className).toContain(
         "text-[var(--tooltip-fg,#0f172a)]",
       );
+      expect(contentEl?.className).toContain(
+        "max-w-[min(360px,calc(100vw-24px))]",
+      );
+      expect(contentEl?.className).toContain("whitespace-normal");
+      expect(contentEl?.className).toContain("break-words");
+      expect(contentEl?.className).toContain("[overflow-wrap:anywhere]");
     });
   });
 
