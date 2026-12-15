@@ -26,7 +26,6 @@ import {
   GARAGE_CASE_VEHICLE_QUOTE_KEYS,
   GarageCaseEntryHeader,
 } from "../garage-case-entry-header";
-import { GarageCaseEntryInsurance } from "../garage-case-entry-insurance";
 import { GarageCaseEntryInvoice } from "../garage-case-entry-invoice";
 import { GarageCaseEntryLines } from "../garage-case-entry-lines";
 import {
@@ -161,15 +160,21 @@ export function GarageCaseEntryView({
           collapsible
           sectionKey="insurance"
           className="min-w-0 xl:flex-1"
-          title={t("v2.garageCaseEntry.insuranceTitle", "Bảo hiểm & Giảm trừ")}
+          title={t(
+            "v2.garageCaseEntry.invoiceInsuranceSectionTitle",
+            "Xuất hóa đơn & Bảo hiểm",
+          )}
         >
-          <GarageCaseEntryInsurance
+          <GarageCaseEntryInvoice
             record={record}
-            draft={form?.draft.quote}
-            errors={form?.errors?.quote}
+            headerDraft={form?.draft.header}
+            quoteDraft={form?.draft.quote}
+            headerErrors={form?.errors?.header}
+            quoteErrors={form?.errors?.quote}
             preTaxAmount={lineTotals.beforeTax}
             linesWithTax={lineTotals.withTax}
-            onChange={form?.onQuoteChange}
+            onHeaderChange={form?.onHeaderChange}
+            onQuoteChange={form?.onQuoteChange}
           />
         </DrawerSection>
         <DrawerSection
@@ -189,23 +194,6 @@ export function GarageCaseEntryView({
           />
         </DrawerSection>
       </V2Stack>
-      <DrawerSection
-        collapsible
-        sectionKey="invoice"
-        title={t("v2.garageCaseEntry.wantsInvoice", "Xuất hóa đơn")}
-      >
-        <GarageCaseEntryInvoice
-          record={record}
-          headerDraft={form?.draft.header}
-          quoteDraft={form?.draft.quote}
-          headerErrors={form?.errors?.header}
-          quoteErrors={form?.errors?.quote}
-          preTaxAmount={lineTotals.beforeTax}
-          linesWithTax={lineTotals.withTax}
-          onHeaderChange={form?.onHeaderChange}
-          onQuoteChange={form?.onQuoteChange}
-        />
-      </DrawerSection>
     </V2Stack>
   );
 }

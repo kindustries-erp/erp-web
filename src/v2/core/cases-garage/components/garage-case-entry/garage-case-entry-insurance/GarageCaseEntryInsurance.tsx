@@ -29,6 +29,8 @@ export interface GarageCaseEntryInsuranceProps {
   preTaxAmount: number;
   /** Tổng có thuế từ bảng hạng mục (chưa trừ chiết khấu cả phiếu). */
   linesWithTax: number;
+  /** Ẩn công tắc "Xe bảo hiểm" khi đã được render ở thanh điều khiển gộp phía trên. */
+  hideToggle?: boolean;
   onChange?: (draft: GarageCaseQuoteDraft) => void;
 }
 
@@ -41,6 +43,7 @@ export function GarageCaseEntryInsurance({
   errors = [],
   preTaxAmount,
   linesWithTax,
+  hideToggle = false,
   onChange,
 }: GarageCaseEntryInsuranceProps) {
   const { t } = useV2Translation();
@@ -145,36 +148,40 @@ export function GarageCaseEntryInsurance({
 
   return (
     <V2Stack gap="sm" data-testid="garage-case-entry-insurance">
-      <V2Stack gap="sm" className="flex-row flex-wrap items-center">
-        <V2Text variant="label" className="text-foreground">
-          {t(
-            "v2.garageCaseEntry.quote.fields.isInsuranceVehicle",
-            "Xe bảo hiểm",
-          )}
-        </V2Text>
-        {editable ? (
-          <V2Switch
-            aria-label={t(
+      {!hideToggle && (
+        <V2Stack gap="sm" className="flex-row flex-wrap items-center">
+          <V2Text variant="label" className="text-foreground">
+            {t(
               "v2.garageCaseEntry.quote.fields.isInsuranceVehicle",
               "Xe bảo hiểm",
             )}
-            checked={values.isInsuranceVehicle}
-            onCheckedChange={(checked) => change("isInsuranceVehicle", checked)}
-          />
-        ) : (
-          <V2Text variant="body" weight="medium">
-            {values.isInsuranceVehicle
-              ? t("v2.garageCaseEntry.quote.yes", "Có")
-              : t("v2.garageCaseEntry.quote.no", "Không")}
           </V2Text>
-        )}
-        <V2Text variant="caption" color="muted">
-          {k(
-            "toggleHint",
-            "Bật nếu phiếu có bảo hiểm thanh toán (miễn thường, giảm trừ & BH trả)",
+          {editable ? (
+            <V2Switch
+              aria-label={t(
+                "v2.garageCaseEntry.quote.fields.isInsuranceVehicle",
+                "Xe bảo hiểm",
+              )}
+              checked={values.isInsuranceVehicle}
+              onCheckedChange={(checked) =>
+                change("isInsuranceVehicle", checked)
+              }
+            />
+          ) : (
+            <V2Text variant="body" weight="medium">
+              {values.isInsuranceVehicle
+                ? t("v2.garageCaseEntry.quote.yes", "Có")
+                : t("v2.garageCaseEntry.quote.no", "Không")}
+            </V2Text>
           )}
-        </V2Text>
-      </V2Stack>
+          <V2Text variant="caption" color="muted">
+            {k(
+              "toggleHint",
+              "Bật nếu phiếu có bảo hiểm thanh toán (miễn thường, giảm trừ & BH trả)",
+            )}
+          </V2Text>
+        </V2Stack>
+      )}
       {values.isInsuranceVehicle && (
         <>
           <V2DrawerFieldGrid columns={2} fields={fields} />

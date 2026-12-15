@@ -78,16 +78,16 @@ export function useGarageCaseSectionNav(
         status: linesStatus,
         progress: editing ? (progress.linesCount > 0 ? 1 : 0) : undefined,
       },
-      // Bảo hiểm và báo giá nằm cùng một hàng nên gộp thành một bước, cuộn tới section bảo hiểm.
+      // Xuất hóa đơn, bảo hiểm và báo giá nằm cùng một hàng nên gộp thành một bước, cuộn tới section hóa đơn & bảo hiểm.
       {
         key: "insurance",
         label: t(
           "v2.garageCaseEntry.insuranceQuoteTitle",
-          "Bảo hiểm & báo giá",
+          "Hóa đơn, BH & báo giá",
         ),
         shortLabel: t(
           "v2.garageCaseEntry.insuranceQuoteShort",
-          "Bảo hiểm & báo giá",
+          "Hóa đơn, BH & báo giá",
         ),
         icon: ShieldCheck,
         status: quoteStatus,

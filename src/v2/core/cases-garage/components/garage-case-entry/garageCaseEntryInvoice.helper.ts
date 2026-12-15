@@ -104,10 +104,11 @@ export const hasTaxedGarageCaseLine = (
   lines: ReadonlyArray<{ taxRate: number | null }>,
 ) => lines.some((line) => (line.taxRate ?? 0) > 0);
 
-/** "Xuất hóa đơn" của phiếu đang lưu: theo lựa chọn đã lưu; chưa chọn thì bật khi có dòng có thuế. */
+/** "Xuất hóa đơn" của phiếu đang lưu: xe bảo hiểm luôn bật; còn lại theo lựa chọn đã lưu hoặc có dòng thuế. */
 export const resolveGarageCaseWantsInvoice = (record: GarageCaseDetail) =>
-  record.quoteDetail?.wantsInvoice ??
-  hasTaxedGarageCaseLine(activeGarageCaseLines(record.services));
+  Boolean(record.quoteDetail?.isInsuranceVehicle) ||
+  (record.quoteDetail?.wantsInvoice ??
+    hasTaxedGarageCaseLine(activeGarageCaseLines(record.services)));
 
 /**
  * Đổi bảng hạng mục. Bảng từ chưa có thuế sang có thuế thì tự bật "Xuất hóa đơn"; người dùng vẫn tắt được,

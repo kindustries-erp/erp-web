@@ -33,7 +33,7 @@ export function GarageCaseEntryInvoiceCard({
       <V2Text variant="caption" weight="bold">
         {title}
       </V2Text>
-      <V2DrawerFieldGrid columns={2} fields={fields} />
+      <V2DrawerFieldGrid columns={1} fields={fields} />
       <V2DrawerRowList
         rows={[
           {

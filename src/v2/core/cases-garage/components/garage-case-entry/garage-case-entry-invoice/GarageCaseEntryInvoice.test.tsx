@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import {
   caseDetail,
   caseLine,
+  quoteDetail,
 } from "../../garage-case-quote/mocks/garageQuote.fixture";
 import { createEmptyGarageCaseHeaderDraft } from "../garageCaseEntryHeader.helper";
 import { createEmptyGarageCaseQuoteDraft } from "../garageCaseEntryQuote.helper";
@@ -67,7 +68,50 @@ describe("GarageCaseEntryInvoice", () => {
     expect(screen.getByLabelText("CCCD")).toBeInTheDocument();
     expect(screen.getByLabelText("MST bảo hiểm")).toBeInTheDocument();
     expect(screen.getByLabelText("Địa chỉ bảo hiểm")).toBeInTheDocument();
-    expect(screen.getByText("Miễn thường (KH chịu)")).toBeInTheDocument();
+    expect(screen.getAllByText("Miễn thường (KH chịu)").length).toBeGreaterThan(
+      0,
+    );
     expect(screen.getByText("Giảm trừ / Chế tài")).toBeInTheDocument();
+    expect(box()).toBeDisabled();
+  });
+
+  it("bật Xe bảo hiểm trong section gộp sẽ tự bật Xuất hóa đơn", () => {
+    const onChange = vi.fn();
+    render(
+      <GarageCaseEntryInvoice
+        record={caseDetail()}
+        quoteDraft={createEmptyGarageCaseQuoteDraft()}
+        onQuoteChange={onChange}
+      />,
+    );
+    fireEvent.click(screen.getByRole("switch", { name: "Xe bảo hiểm" }));
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({
+        isInsuranceVehicle: true,
+        wantsInvoice: true,
+      }),
+    );
+  });
+
+  it("dữ liệu cũ có Xe bảo hiểm đang bật (dù wantsInvoice=false) vẫn tự động bật Xuất hóa đơn", () => {
+    render(
+      <GarageCaseEntryInvoice
+        record={caseDetail({
+          quoteDetail: quoteDetail({
+            isInsuranceVehicle: true,
+            wantsInvoice: false,
+          }),
+        })}
+      />,
+    );
+    expect(screen.getByTestId("garage-case-entry-invoice")).toHaveTextContent(
+      "Xuất hóa đơnCó",
+    );
+    expect(
+      screen.getByText("Thông tin xuất hóa đơn — Khách hàng"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Thông tin xuất hóa đơn — Bảo hiểm"),
+    ).toBeInTheDocument();
   });
 });

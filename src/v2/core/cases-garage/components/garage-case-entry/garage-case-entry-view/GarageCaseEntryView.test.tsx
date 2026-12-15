@@ -43,7 +43,6 @@ describe("GarageCaseEntryView", () => {
     const linesSec = section("lines");
     const insuranceSec = section("insurance");
     const quoteSec = section("quote");
-    const invoiceSec = section("invoice");
 
     expect(customerSec.parentElement).toBe(headerSec.parentElement);
     expect(customerSec.parentElement?.className).toContain("xl:flex-row");
@@ -57,14 +56,12 @@ describe("GarageCaseEntryView", () => {
     expect(topLevel.indexOf(linesSec)).toBeLessThan(
       topLevel.indexOf(insuranceSec.parentElement!),
     );
-    expect(topLevel.indexOf(insuranceSec.parentElement!)).toBeLessThan(
-      topLevel.indexOf(invoiceSec),
-    );
+    expect(section("invoice")).toBeNull();
     expect(section("summary")).toBeNull();
 
     expect(screen.getByText("Thông tin khách hàng")).toBeTruthy();
     expect(screen.getByText("Thông tin xe")).toBeTruthy();
-    expect(screen.getByText("Bảo hiểm & Giảm trừ")).toBeTruthy();
+    expect(screen.getByText("Xuất hóa đơn & Bảo hiểm")).toBeTruthy();
     expect(screen.getByText("Thông tin báo giá")).toBeTruthy();
     expect(screen.getByTestId("garage-case-entry-quote")).toBeTruthy();
     expect(screen.getByText("Hạng mục")).toBeTruthy();

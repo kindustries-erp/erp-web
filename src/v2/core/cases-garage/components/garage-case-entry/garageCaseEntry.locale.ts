@@ -9,8 +9,9 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
     customerVehicleTitle: "Thông tin khách hàng & xe",
     customerVehicleShort: "Khách hàng & xe",
     progressNav: "Tiến độ phiếu",
-    insuranceQuoteTitle: "Bảo hiểm & báo giá",
-    insuranceQuoteShort: "Bảo hiểm & báo giá",
+    insuranceQuoteTitle: "Hóa đơn, BH & báo giá",
+    insuranceQuoteShort: "Hóa đơn, BH & báo giá",
+    invoiceInsuranceSectionTitle: "Xuất hóa đơn & Bảo hiểm",
     customerTitle: "Thông tin khách hàng",
     summaryTitle: "Tổng kết & cơ cấu chi phí",
     summaryShort: "Tổng kết",
@@ -64,6 +65,8 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
     },
     wantsInvoice: "Xuất hóa đơn",
     wantsInvoiceHint: "Tự bật khi có hạng mục nhập thuế suất",
+    wantsInvoiceInsuranceRequiredHint:
+      "Bắt buộc xuất hóa đơn khi kích hoạt xe bảo hiểm",
     moreInfo: "Thông tin khác",
     fields: {
       licensePlate: "Biển số xe",
@@ -122,8 +125,9 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
     customerVehicleTitle: "Customer & vehicle",
     customerVehicleShort: "Customer & vehicle",
     progressNav: "Case progress",
-    insuranceQuoteTitle: "Insurance & quotation",
-    insuranceQuoteShort: "Insurance & quote",
+    insuranceQuoteTitle: "Invoice, insurance & quotation",
+    insuranceQuoteShort: "Invoice, ins. & quote",
+    invoiceInsuranceSectionTitle: "Invoice & Insurance",
     customerTitle: "Customer information",
     summaryTitle: "Summary & cost breakdown",
     summaryShort: "Summary",
@@ -179,6 +183,8 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
     },
     wantsInvoice: "Issue invoice",
     wantsInvoiceHint: "Turns on when a line item has a tax rate",
+    wantsInvoiceInsuranceRequiredHint:
+      "Invoice is required when insurance vehicle is enabled",
     moreInfo: "More details",
     fields: {
       licensePlate: "License plate",

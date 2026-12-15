@@ -4,7 +4,6 @@ import {
   type V2DrawerFieldItem,
 } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { Checkbox } from "@/v2/shared/ui/checkbox";
 import { formatFullCurrency } from "@/v2/shared/utils/formatFullCurrency";
 import { formatV2Phone } from "@/v2/shared/utils/v2Phone";
 import type { GarageCaseDetail } from "../../../cases";
@@ -30,7 +29,9 @@ import {
 } from "../garageCaseEntryQuote.helper";
 import { GarageCaseEntryQuoteInput } from "../garage-case-entry-quote/GarageCaseEntryQuoteInput";
 import "../garageCaseEntry.locale";
+import { GarageCaseEntryInsurance } from "../garage-case-entry-insurance";
 import { GarageCaseEntryInvoiceCard } from "./GarageCaseEntryInvoiceCard";
+import { GarageCaseEntryInvoiceControls } from "./GarageCaseEntryInvoiceControls";
 
 export interface GarageCaseEntryInvoiceProps {
   record: GarageCaseDetail;
@@ -79,7 +80,6 @@ export function GarageCaseEntryInvoice({
     linesWithTax,
     hasInsurance,
   );
-  const label = t("v2.garageCaseEntry.wantsInvoice", "Xuất hóa đơn");
 
   const headerItem = (
     key: GarageCaseHeaderKey,
@@ -143,60 +143,28 @@ export function GarageCaseEntryInvoice({
 
   return (
     <V2Stack gap="sm" data-testid="garage-case-entry-invoice">
-      {editable ? (
-        <V2Stack gap="xs" className="flex-row items-center">
-          <Checkbox
-            checked={wantsInvoice}
-            onCheckedChange={(value) =>
-              onQuoteChange?.(
-                applyGarageCaseQuoteChange(
-                  quoteValues,
-                  "wantsInvoice",
-                  value === true,
-                ),
-              )
-            }
-            aria-label={label}
-          />
-          <V2Text
-            as="label"
-            variant="body-sm"
-            weight="semibold"
-            onClick={() =>
-              onQuoteChange?.(
-                applyGarageCaseQuoteChange(
-                  quoteValues,
-                  "wantsInvoice",
-                  !wantsInvoice,
-                ),
-              )
-            }
-            className="cursor-pointer select-none"
-          >
-            {label}
-          </V2Text>
-          <V2Text variant="caption" color="muted">
-            {t(
-              "v2.garageCaseEntry.wantsInvoiceHint",
-              "Tự bật khi có hạng mục nhập thuế suất",
-            )}
-          </V2Text>
-        </V2Stack>
-      ) : (
-        <V2Stack gap="sm" className="flex-row items-center">
-          <V2Text variant="label" className="text-foreground">
-            {label}
-          </V2Text>
-          <V2Text variant="body" weight="medium">
-            {wantsInvoice
-              ? t("v2.garageCaseEntry.quote.yes", "Có")
-              : t("v2.garageCaseEntry.quote.no", "Không")}
-          </V2Text>
-        </V2Stack>
+      <GarageCaseEntryInvoiceControls
+        editable={editable}
+        wantsInvoice={wantsInvoice}
+        quoteValues={quoteValues}
+        onQuoteChange={onQuoteChange}
+        t={t}
+      />
+
+      {quoteValues.isInsuranceVehicle && (
+        <GarageCaseEntryInsurance
+          hideToggle
+          record={record}
+          draft={quoteDraft}
+          errors={quoteErrors}
+          preTaxAmount={preTaxAmount}
+          linesWithTax={linesWithTax}
+          onChange={onQuoteChange}
+        />
       )}
 
       {wantsInvoice && (
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2">
           <GarageCaseEntryInvoiceCard
             title={t(
               "v2.garageCaseEntry.invoiceCustomerTitle",

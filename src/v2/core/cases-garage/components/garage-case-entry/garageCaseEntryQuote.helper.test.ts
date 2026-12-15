@@ -68,6 +68,34 @@ describe("applyGarageCaseQuoteChange", () => {
       discountAmount: 2000,
     });
   });
+
+  it("bật Xe bảo hiểm tự động bật Xuất hóa đơn và không cho bỏ tick Xuất hóa đơn khi đang bật bảo hiểm", () => {
+    const base = createEmptyGarageCaseQuoteDraft();
+    const insured = applyGarageCaseQuoteChange(
+      base,
+      "isInsuranceVehicle",
+      true,
+    );
+    expect(insured).toMatchObject({
+      isInsuranceVehicle: true,
+      wantsInvoice: true,
+    });
+    const triedUncheck = applyGarageCaseQuoteChange(
+      insured,
+      "wantsInvoice",
+      false,
+    );
+    expect(triedUncheck.wantsInvoice).toBe(true);
+    const turnedOff = applyGarageCaseQuoteChange(
+      insured,
+      "isInsuranceVehicle",
+      false,
+    );
+    expect(turnedOff.isInsuranceVehicle).toBe(false);
+    expect(
+      applyGarageCaseQuoteChange(turnedOff, "wantsInvoice", false).wantsInvoice,
+    ).toBe(false);
+  });
 });
 
 describe("buildGarageCaseQuotePayload", () => {

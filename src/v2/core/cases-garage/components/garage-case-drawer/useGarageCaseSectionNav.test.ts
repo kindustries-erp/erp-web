@@ -17,7 +17,7 @@ describe("useGarageCaseSectionNav", () => {
       "lines",
       "insurance",
     ]);
-    expect(result.current.items[2].label).toBe("Bảo hiểm & báo giá");
+    expect(result.current.items[2].label).toBe("Hóa đơn, BH & báo giá");
     expect(result.current.items[0]).toMatchObject({
       label: "Thông tin khách hàng & xe",
       status: V2SectionStatus.COMPLETE,

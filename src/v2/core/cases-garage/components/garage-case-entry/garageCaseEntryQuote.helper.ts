@@ -127,7 +127,11 @@ export function applyGarageCaseQuoteChange(
   key: GarageCaseQuoteKey,
   value: string | number | boolean | null,
 ): GarageCaseQuoteDraft {
+  if (key === "wantsInvoice" && value === false && draft.isInsuranceVehicle) {
+    return draft;
+  }
   const next = { ...draft, [key]: value } as GarageCaseQuoteDraft;
+  if (key === "isInsuranceVehicle" && value === true) next.wantsInvoice = true;
   if (key === "discountRate" && value !== null) next.discountAmount = null;
   if (key === "discountAmount" && value !== null) next.discountRate = null;
   return next;
