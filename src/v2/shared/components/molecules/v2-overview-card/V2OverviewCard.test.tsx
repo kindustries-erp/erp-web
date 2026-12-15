@@ -10,7 +10,7 @@ describe("V2OverviewCard", () => {
       </V2OverviewCard>,
     );
     const card = screen.getByTestId("ov-card");
-    expect(card.className).toContain("shadow-[var(--card-shadow)]");
+    expect(card.className).toContain("[box-shadow:var(--panel-shadow)]");
     expect(screen.getByText("Nội dung card")).toBeTruthy();
   });
 });

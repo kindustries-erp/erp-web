@@ -126,8 +126,14 @@ export interface V2StandardTableProps<T> {
   /** Callback khi trạng thái mở rộng dòng thay đổi */
   onExpandedRowsChange?: (keys: string[]) => void;
   rowActions?: (row: T) => V2RowActionGroup[];
+  /** Click một lần vào dòng (bản desktop); bấm nút/link/checkbox trong dòng không kích hoạt */
+  onRowClick?: (row: T) => void;
   /** Double-click vào dòng (bản desktop) để mở detail; bấm nút/link trong dòng không kích hoạt */
   onRowDoubleClick?: (row: T) => void;
+  /** Ẩn thanh toolbar (dùng cho bảng nhúng gọn trong card) */
+  hideToolbar?: boolean;
+  /** Ẩn phân trang cuối bảng (dùng cho bảng tóm tắt ít dòng) */
+  hidePagination?: boolean;
   getRowClassName?: (row: T, index: number) => string | undefined;
   preferencesStorage?: V2ColumnPreferencesStorage;
   /** Lưu chế độ xem tùy chỉnh và filter group đang chọn; mặc định localStorage theo `tableId` */

@@ -1,9 +1,6 @@
 import * as React from "react";
 import { BarChart3, Inbox, TrendingUp } from "lucide-react";
-import {
-  CasesDashboardClassificationTable,
-  CasesDashboardProjectedCard,
-} from "@/v2/core/cases-garage";
+import { CasesDashboardClassificationTable } from "@/v2/core/cases-garage";
 import { V2Switch, V2Text } from "@/v2/shared/components/atoms";
 import {
   V2Combobox,
@@ -19,17 +16,18 @@ import {
   type CasesDashboardFunnelStage,
   type CasesDashboardProjected,
 } from "../domain/casesDashboard.type";
-import {
-  toClassRows,
-  toProjectedClassifications,
-} from "../domain/casesDashboard.view";
+import { toClassRows } from "../domain/casesDashboard.view";
 import { CasesDashboardFunnelCharts } from "./CasesDashboardFunnelCharts";
+import {
+  buildFunnelDonutSlices,
+  buildFunnelMonthOptions,
+} from "./CasesDashboardFunnelHub.helper";
 import { CasesDashboardFunnelStageCards } from "./CasesDashboardFunnelStageCards";
 
 export interface CasesDashboardFunnelHubProps {
   funnel: FunnelDto;
-  projectedToday: CasesDashboardProjected;
-  projectedMonth: CasesDashboardProjected;
+  projectedToday?: CasesDashboardProjected;
+  projectedMonth?: CasesDashboardProjected;
   selectedMonth: string;
   onMonthChange: (month: string) => void;
   onStageClick: (stage: CasesDashboardFunnelStage) => void;
@@ -37,11 +35,9 @@ export interface CasesDashboardFunnelHubProps {
   onClassificationClick: (classification: CasesDashboardClass) => void;
 }
 
-/** Section 3 chuẩn V2 giống V1 GarageConversionFunnelCard: Header + Card 1 (5 phễu + 2 dự thu + bảng 8 cột) + Card 2 (V2ComboChart + 2 V2DonutChart). */
+/** Section 3 chuẩn V2 giống V1 GarageConversionFunnelCard: Header + Card 1 (5 phễu + 2 dự thu + bảng V2StandardTable) + Card 2 (3 V2OverviewCard chart). */
 export function CasesDashboardFunnelHub({
   funnel,
-  projectedToday,
-  projectedMonth,
   selectedMonth,
   onMonthChange,
   onStageClick,
@@ -57,40 +53,21 @@ export function CasesDashboardFunnelHub({
         .reverse(),
     [funnel.byMonth],
   );
+  const allLabel = t("v2.casesDashboardGarage.allMonths", "Tất cả các tháng");
   const monthOptions = React.useMemo(
-    () => [
-      {
-        value: "ALL",
-        label: t("v2.casesDashboardGarage.allMonths", "Tất cả các tháng"),
-      },
-      ...months.map((m) => ({
-        value: m,
-        label: `Tháng ${m.slice(5)}/${m.slice(0, 4)}`,
-      })),
-    ],
-    [months, t],
+    () => buildFunnelMonthOptions(months, allLabel),
+    [months, allLabel],
   );
-
   const activeBucket =
     selectedMonth !== "ALL" && funnel.byMonth?.[selectedMonth]
       ? funnel.byMonth[selectedMonth]
       : funnel.overall;
-
-  const classSlices = CASES_DASHBOARD_CLASSES.map((key) => ({
-    label: t(`v2.garageCasesDashboard.classification.${key}`, key),
-    value:
-      mode === "amount"
-        ? (funnel.byClassification[key]?.totalAmount ?? 0)
-        : (funnel.byClassification[key]?.totalVehicles ?? 0),
-  }));
-
-  const stageSlices = CASES_DASHBOARD_FUNNEL_STAGES.map((key) => ({
-    label: t(`v2.garageCasesDashboard.stage.${key}`, key),
-    value:
-      mode === "amount"
-        ? (activeBucket.stages[key]?.amount ?? 0)
-        : (activeBucket.stages[key]?.vehicles ?? 0),
-  }));
+  const { classSlices, stageSlices } = buildFunnelDonutSlices(
+    funnel,
+    activeBucket,
+    mode,
+    t,
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -122,16 +99,20 @@ export function CasesDashboardFunnelHub({
         }
       />
 
-      {/* CARD 1: 5 Cards Phễu + 2 Cards Dự Thu + Bảng Chi Tiết 8 cột */}
       <V2OverviewCard padding="lg" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
+          <V2Text
+            as="span"
+            variant="caption"
+            weight="bold"
+            className="flex items-center gap-1.5 uppercase tracking-wider"
+          >
             <Inbox className="h-3.5 w-3.5 text-primary" />
             {t(
               "v2.casesDashboardGarage.stageOverviewTitle",
               "Tổng Quan Các Giai Đoạn Phễu Tiếp Nhận",
             )}
-          </span>
+          </V2Text>
           <V2Text variant="caption" color="muted">
             {t(
               "v2.casesDashboardGarage.subtitle",
@@ -146,53 +127,38 @@ export function CasesDashboardFunnelHub({
           onIntakeClick={onIntakeClick}
         />
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <CasesDashboardProjectedCard
-            title={t(
-              "v2.casesDashboardGarage.projectedToday",
-              "Dự thu hôm nay",
-            )}
-            vehicles={projectedToday.totalVehicles}
-            amount={projectedToday.totalAmount}
-            classifications={toProjectedClassifications(projectedToday)}
-            onClassificationClick={(c) =>
-              onClassificationClick(c as CasesDashboardClass)
-            }
-            testId="projected-today"
-          />
-          <CasesDashboardProjectedCard
-            title={t(
-              "v2.casesDashboardGarage.projectedMonth",
-              "Dự thu cả tháng",
-            )}
-            vehicles={projectedMonth.totalVehicles}
-            amount={projectedMonth.totalAmount}
-            classifications={toProjectedClassifications(projectedMonth)}
-            onClassificationClick={(c) =>
-              onClassificationClick(c as CasesDashboardClass)
-            }
-            testId="projected-month"
-          />
-        </div>
-
         <CasesDashboardClassificationTable
           rows={toClassRows(funnel)}
           onRowClick={onClassificationClick}
         />
       </V2OverviewCard>
 
-      {/* CARD 2: Phân Tích Xu Hướng & Cơ Cấu Chuyển Đổi */}
       <V2OverviewCard padding="lg" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-foreground">
-            <BarChart3 className="h-3.5 w-3.5 text-primary" />
-            {t(
-              "v2.casesDashboardGarage.chartsTitle",
-              "Phân Tích Xu Hướng & Cơ Cấu Chuyển Đổi",
-            )}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <V2Text
+              as="span"
+              variant="caption"
+              weight="bold"
+              className="flex items-center gap-1.5 uppercase tracking-wider"
+            >
+              <BarChart3 className="h-3.5 w-3.5 text-primary" />
+              {t(
+                "v2.casesDashboardGarage.chartsTitle",
+                "Phân Tích Xu Hướng & Cơ Cấu Chuyển Đổi",
+              )}
+            </V2Text>
+            <V2Text variant="caption" color="muted">
+              •{" "}
+              {selectedMonth === "ALL"
+                ? t("v2.casesDashboardGarage.allSixMonths", "Toàn bộ 6 tháng")
+                : `Tháng ${selectedMonth.slice(5)}/${selectedMonth.slice(0, 4)}`}
+            </V2Text>
+          </div>
           <div className="flex items-center gap-2 text-xs">
-            <span
+            <V2Text
+              as="span"
+              variant="caption"
               className={
                 mode === "amount"
                   ? "font-semibold text-primary"
@@ -200,7 +166,7 @@ export function CasesDashboardFunnelHub({
               }
             >
               {t("v2.casesDashboardGarage.byAmount", "Giá trị (VND)")}
-            </span>
+            </V2Text>
             <V2Switch
               checked={mode === "vehicles"}
               onCheckedChange={(checked) =>
@@ -211,7 +177,9 @@ export function CasesDashboardFunnelHub({
                 "Chuyển đổi Giá trị hoặc Số lượng",
               )}
             />
-            <span
+            <V2Text
+              as="span"
+              variant="caption"
               className={
                 mode === "vehicles"
                   ? "font-semibold text-primary"
@@ -219,7 +187,7 @@ export function CasesDashboardFunnelHub({
               }
             >
               {t("v2.casesDashboardGarage.byVehicles", "Số lượng (Xe)")}
-            </span>
+            </V2Text>
           </div>
         </div>
 
@@ -229,6 +197,14 @@ export function CasesDashboardFunnelHub({
           stages={stageSlices}
           mode={mode}
           onMonthSelect={onMonthChange}
+          onClassificationSelect={(idx) => {
+            const key = CASES_DASHBOARD_CLASSES[idx];
+            if (key) onClassificationClick(key);
+          }}
+          onStageSelect={(idx) => {
+            const key = CASES_DASHBOARD_FUNNEL_STAGES[idx];
+            if (key) onStageClick(key);
+          }}
         />
       </V2OverviewCard>
     </div>

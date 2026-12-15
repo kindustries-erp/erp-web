@@ -26,6 +26,7 @@ export interface V2TableRowProps<T> {
   isMenuOpen: boolean;
   columnsByKey: Map<string, V2Column<T>>;
   rowActions?: (row: T) => V2RowActionGroup[];
+  onRowClick?: (row: T) => void;
   onRowDoubleClick?: (row: T) => void;
   selectOnRowClick?: boolean;
   onToggleRowSelect?: (
@@ -45,6 +46,7 @@ function V2TableRowInner<T>({
   isMenuOpen,
   columnsByKey,
   rowActions,
+  onRowClick,
   onRowDoubleClick,
   selectOnRowClick,
   onToggleRowSelect,
@@ -86,30 +88,35 @@ function V2TableRowInner<T>({
       }
     : undefined;
 
-  const handleClick = selectOnRowClick
-    ? (event: React.MouseEvent<HTMLTableRowElement>) => {
-        const target = event.target as HTMLElement;
-        if (target.closest(INTERACTIVE_SELECTOR)) return;
-        if (event.shiftKey) {
+  const handleClick =
+    selectOnRowClick || onRowClick
+      ? (event: React.MouseEvent<HTMLTableRowElement>) => {
+          const target = event.target as HTMLElement;
+          if (target.closest(INTERACTIVE_SELECTOR)) return;
+          if (window.getSelection()?.toString()) return;
+          if (!selectOnRowClick && onRowClick) {
+            onRowClick(row.original);
+            return;
+          }
+          if (event.shiftKey) {
+            clearPendingClick();
+            window.getSelection()?.removeAllRanges();
+            toggleCurrentRow(true);
+            return;
+          }
+          if (!onRowDoubleClick) {
+            toggleCurrentRow(false);
+            return;
+          }
+          // Khi có double-click, trì hoãn toggle để hủy nếu người dùng bấm click thứ 2 mở drawer.
           clearPendingClick();
-          window.getSelection()?.removeAllRanges();
-          toggleCurrentRow(true);
-          return;
+          if (event.detail >= 2) return;
+          clickTimerRef.current = setTimeout(() => {
+            clickTimerRef.current = null;
+            toggleCurrentRow(false);
+          }, 200);
         }
-        if (window.getSelection()?.toString()) return;
-        if (!onRowDoubleClick) {
-          toggleCurrentRow(false);
-          return;
-        }
-        // Khi có double-click, trì hoãn toggle để hủy nếu người dùng bấm click thứ 2 mở drawer.
-        clearPendingClick();
-        if (event.detail >= 2) return;
-        clickTimerRef.current = setTimeout(() => {
-          clickTimerRef.current = null;
-          toggleCurrentRow(false);
-        }, 200);
-      }
-    : undefined;
+      : undefined;
 
   const handleDoubleClick = onRowDoubleClick
     ? (event: React.MouseEvent<HTMLTableRowElement>) => {
@@ -133,7 +140,8 @@ function V2TableRowInner<T>({
       onDoubleClick={handleDoubleClick}
       className={cn(
         "group h-[38px] border-b border-[color:var(--border-light)] hover:bg-surface-hover data-[state=selected]:bg-muted data-[expanded=true]:bg-[color:color-mix(in_srgb,var(--primary)_5%,transparent)] data-[context-menu-active=true]:bg-[color:color-mix(in_srgb,var(--primary)_5%,transparent)]",
-        (onRowDoubleClick || selectOnRowClick) && "cursor-pointer",
+        (onRowClick || onRowDoubleClick || selectOnRowClick) &&
+          "cursor-pointer",
         rowClassName,
       )}
     >

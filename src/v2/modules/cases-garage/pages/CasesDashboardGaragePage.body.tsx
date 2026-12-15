@@ -2,9 +2,14 @@ import { V2Stack, V2Text } from "@/v2/shared/components/atoms";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { CasesDashboardPeriodKpiCard } from "@/v2/core/cases-garage";
 import { useGarageCaseOpenParam } from "../hooks/useGarageCaseOpenParam";
+import { useGarageCaseOpenRecord } from "../hooks/useGarageCaseOpenRecord";
 import { useCasesDashboardGarage } from "../hooks/useCasesDashboardGarage";
+import {
+  getFunnelMonthDateRange,
+  getKpiPeriodDateRange,
+} from "../domain/casesDashboardDateRange.helper";
 import { toPeriodKpiCardProps } from "../domain/casesDashboard.view";
-import { CasesDashboardCasesList } from "../components/CasesDashboardCasesList";
+import { CasesDashboardDetailDrawer } from "../drawers/cases-dashboard-detail-drawer";
 import { CasesDashboardFunnelHub } from "../components/CasesDashboardFunnelHub";
 import { CasesDashboardPeriodReportButton } from "../components/CasesDashboardPeriodReportButton";
 import { CasesDashboardPnlChartCard } from "../components/CasesDashboardPnlChartCard";
@@ -20,6 +25,7 @@ export function CasesDashboardGaragePageBody({
   const { t } = useV2Translation();
   const vm = useCasesDashboardGarage();
   const { open: openCase } = useGarageCaseOpenParam();
+  const openCaseId = useGarageCaseOpenRecord();
   const isDesktop = layout === "desktop";
   const kpiGrid = isDesktop
     ? "grid grid-cols-3 gap-4"
@@ -36,19 +42,16 @@ export function CasesDashboardGaragePageBody({
     );
   }
 
-  const drilldownLabel = vm.drilldown?.label
-    ? t(`v2.garageCasesDashboard.stage.${vm.drilldown.label}`, {
-        defaultValue: t(
-          `v2.garageCasesDashboard.classification.${vm.drilldown.label}`,
-          vm.drilldown.label,
-        ),
-      })
-    : "";
+  const funnelMonths = Object.keys(vm.funnel?.byMonth ?? {});
+  const monthRange = getKpiPeriodDateRange("month");
+  const weekRange = getKpiPeriodDateRange("week");
+  const dayRange = getKpiPeriodDateRange("day");
+  const funnelRange = getFunnelMonthDateRange(vm.selectedMonth, funnelMonths);
 
   return (
     <V2Stack
       gap="md"
-      className={`mx-auto w-full max-w-7xl shrink-0 gap-6 ${isDesktop ? "" : "pb-24"}`}
+      className={`w-full shrink-0 gap-6 ${isDesktop ? "" : "pb-24"}`}
       data-testid={`cases-dashboard-${layout}`}
     >
       <div className="flex items-center justify-between gap-3">
@@ -76,9 +79,12 @@ export function CasesDashboardGaragePageBody({
             onCardClick={() =>
               vm.openDrilldown({
                 label: t("v2.casesDashboardGarage.month", "Xe Tháng này"),
+                ...monthRange,
               })
             }
-            onStageClick={(stage) => vm.openDrilldown({ label: stage, stage })}
+            onStageClick={(stage) =>
+              vm.openDrilldown({ label: stage, stage, ...monthRange })
+            }
             testId="kpi-month"
           />
           <CasesDashboardPeriodKpiCard
@@ -87,9 +93,12 @@ export function CasesDashboardGaragePageBody({
             onCardClick={() =>
               vm.openDrilldown({
                 label: t("v2.casesDashboardGarage.week", "Xe Tuần này"),
+                ...weekRange,
               })
             }
-            onStageClick={(stage) => vm.openDrilldown({ label: stage, stage })}
+            onStageClick={(stage) =>
+              vm.openDrilldown({ label: stage, stage, ...weekRange })
+            }
             testId="kpi-week"
           />
           <CasesDashboardPeriodKpiCard
@@ -98,9 +107,12 @@ export function CasesDashboardGaragePageBody({
             onCardClick={() =>
               vm.openDrilldown({
                 label: t("v2.casesDashboardGarage.day", "Xe Hôm nay"),
+                ...dayRange,
               })
             }
-            onStageClick={(stage) => vm.openDrilldown({ label: stage, stage })}
+            onStageClick={(stage) =>
+              vm.openDrilldown({ label: stage, stage, ...dayRange })
+            }
             testId="kpi-day"
           />
         </div>
@@ -119,7 +131,16 @@ export function CasesDashboardGaragePageBody({
           projectedMonth={vm.kpi.projectedMonth}
           selectedMonth={vm.selectedMonth}
           onMonthChange={vm.setSelectedMonth}
-          onStageClick={vm.openStage}
+          onStageClick={(stage) =>
+            vm.openStage
+              ? vm.openStage(stage)
+              : vm.openDrilldown({
+                  label: stage,
+                  stage,
+                  ...funnelRange,
+                  isFunnel: true,
+                })
+          }
           onIntakeClick={() =>
             vm.openDrilldown({
               label: t(
@@ -127,26 +148,33 @@ export function CasesDashboardGaragePageBody({
                 "1. Tổng Tiếp Nhận",
               ),
               stage: "intake",
+              ...funnelRange,
+              isFunnel: true,
             })
           }
           onClassificationClick={(classification) =>
-            vm.openDrilldown({ label: classification, classification })
+            vm.openDrilldown({
+              label: classification,
+              classification,
+              ...funnelRange,
+              isFunnel: true,
+            })
           }
         />
       ) : null}
 
-      {vm.drilldown ? (
-        <CasesDashboardCasesList
-          title={`${t("v2.casesDashboardGarage.vehiclesTitle", "Danh sách xe")} · ${drilldownLabel}`}
-          items={vm.vehicles?.items ?? []}
-          pagination={vm.vehicles?.pagination}
-          loading={vm.vehiclesLoading}
-          onPrevious={() => vm.setPage(Math.max(1, vm.page - 1))}
-          onNext={() => vm.setPage(vm.page + 1)}
-          onClose={vm.closeStage}
-          onCaseOpen={openCase}
-        />
-      ) : null}
+      <CasesDashboardDetailDrawer
+        open={Boolean(vm.drilldown)}
+        modal={!openCaseId}
+        drilldown={vm.drilldown}
+        items={vm.vehicles?.items ?? []}
+        pagination={vm.vehicles?.pagination}
+        loading={vm.vehiclesLoading}
+        onClose={vm.closeStage}
+        onFilterChange={(patch) => vm.updateDrilldownFilter?.(patch)}
+        onPageChange={vm.setPage}
+        onCaseOpen={openCase}
+      />
     </V2Stack>
   );
 }

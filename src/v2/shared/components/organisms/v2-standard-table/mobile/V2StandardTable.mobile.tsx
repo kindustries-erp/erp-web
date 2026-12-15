@@ -78,18 +78,23 @@ export function V2StandardTableMobile<T>(props: V2StandardTableProps<T>) {
 
   return (
     <div className={cn("flex h-full min-h-0 flex-col gap-2", props.className)}>
-      <V2StandardTableMobileToolbar
-        activeFilterCount={state.activeFilterCount}
-        onClearAllFilters={state.resetAll}
-        selectedCount={selection.selectedCount}
-        toolbarExtra={props.toolbarExtra}
-        config={toolbarConfig && { ...toolbarConfig, viewModes: undefined }}
-        portalTarget={slot}
-        onClearSelection={() => selection.onRowSelectionChange({})}
-        loading={loading}
-        search={{ value: state.query.search ?? "", onChange: state.setSearch }}
-        onOpenSheet={() => setSheetOpen(true)}
-      />
+      {!props.hideToolbar && (
+        <V2StandardTableMobileToolbar
+          activeFilterCount={state.activeFilterCount}
+          onClearAllFilters={state.resetAll}
+          selectedCount={selection.selectedCount}
+          toolbarExtra={props.toolbarExtra}
+          config={toolbarConfig && { ...toolbarConfig, viewModes: undefined }}
+          portalTarget={slot}
+          onClearSelection={() => selection.onRowSelectionChange({})}
+          loading={loading}
+          search={{
+            value: state.query.search ?? "",
+            onChange: state.setSearch,
+          }}
+          onOpenSheet={() => setSheetOpen(true)}
+        />
+      )}
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
         {view.rows.length === 0 && loading ? (
           <V2TableSkeletonCards
@@ -148,15 +153,17 @@ export function V2StandardTableMobile<T>(props: V2StandardTableProps<T>) {
           />
         </div>
       )}
-      <V2TablePagination
-        page={state.query.page}
-        pageSize={state.query.pageSize}
-        total={view.total}
-        onPageChange={state.setPage}
-        onPageSizeChange={state.setPageSize}
-        variant={V2TablePaginationVariant.MOBILE}
-        className="mt-2 shrink-0 pb-12 sm:pb-0"
-      />
+      {!props.hidePagination && (
+        <V2TablePagination
+          page={state.query.page}
+          pageSize={state.query.pageSize}
+          total={view.total}
+          onPageChange={state.setPage}
+          onPageSizeChange={state.setPageSize}
+          variant={V2TablePaginationVariant.MOBILE}
+          className="mt-2 shrink-0 pb-12 sm:pb-0"
+        />
+      )}
       <V2TableSearchFilterSheet
         open={isSheetOpen}
         onOpenChange={handleSheetOpenChange}

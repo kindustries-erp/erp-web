@@ -20,6 +20,7 @@ export interface V2TableBodyRowsProps<T> {
   loadingLabel: string;
   menuRowKey: string | null;
   rowActions?: (row: T) => V2RowActionGroup[];
+  onRowClick?: (row: T) => void;
   onRowDoubleClick?: (row: T) => void;
   selectOnRowClick?: boolean;
   onToggleRowSelect?: (
@@ -43,6 +44,7 @@ export function V2TableBodyRows<T>({
   loadingLabel,
   menuRowKey,
   rowActions,
+  onRowClick,
   onRowDoubleClick,
   selectOnRowClick,
   onToggleRowSelect,
@@ -93,6 +95,7 @@ export function V2TableBodyRows<T>({
               isMenuOpen={menuRowKey === row.id}
               columnsByKey={columnsByKey}
               rowActions={rowActions}
+              onRowClick={onRowClick}
               onRowDoubleClick={onRowDoubleClick}
               selectOnRowClick={selectOnRowClick}
               onToggleRowSelect={onToggleRowSelect}

@@ -57,21 +57,26 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
         isFullscreen && "fixed inset-0 z-[60] h-auto bg-background p-4",
       )}
     >
-      <V2TableToolbar
-        activeFilterCount={state.activeFilterCount}
-        onClearAllFilters={state.resetAll}
-        selectedCount={selection.selectedCount}
-        toolbarExtra={props.toolbarExtra}
-        loading={loading}
-        search={{ value: state.query.search ?? "", onChange: state.setSearch }}
-        {...toolbarProps}
-      />
+      {!props.hideToolbar && (
+        <V2TableToolbar
+          activeFilterCount={state.activeFilterCount}
+          onClearAllFilters={state.resetAll}
+          selectedCount={selection.selectedCount}
+          toolbarExtra={props.toolbarExtra}
+          loading={loading}
+          search={{
+            value: state.query.search ?? "",
+            onChange: state.setSearch,
+          }}
+          {...toolbarProps}
+        />
+      )}
       <div className="flex min-h-0 flex-1 gap-2">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
           <div
             ref={scroll.scrollRef}
             className={cn(
-              "relative flex min-h-0 w-full flex-1 flex-col overflow-auto rounded-xl border border-border/20 dark:border-transparent bg-surface shadow-[var(--card-shadow)] transition-shadow duration-150",
+              "relative flex min-h-0 w-full flex-1 flex-col overflow-auto [overflow-anchor:none] rounded-xl border border-border/20 dark:border-transparent bg-surface [box-shadow:var(--panel-shadow)] transition-shadow duration-150",
               scroll.isScrolledTop &&
                 "shadow-[inset_0_4px_6px_-2px_rgba(0,0,0,0.05)]",
               scroll.isScrolledBottom &&
@@ -96,6 +101,7 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
               menuRowKey={menuRowKey}
               rowActions={rowActions}
               getRowClassName={props.getRowClassName}
+              onRowClick={props.onRowClick}
               onRowDoubleClick={onRowDoubleClick}
               selectOnRowClick={Boolean(
                 props.enableRowSelection && props.selectOnRowClick,
@@ -117,15 +123,17 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
               }
             />
           </div>
-          <V2TablePagination
-            page={state.query.page}
-            pageSize={state.query.pageSize}
-            total={view.total}
-            onPageChange={state.setPage}
-            onPageSizeChange={state.setPageSize}
-            variant={V2TablePaginationVariant.DESKTOP}
-            className="shrink-0"
-          />
+          {!props.hidePagination && (
+            <V2TablePagination
+              page={state.query.page}
+              pageSize={state.query.pageSize}
+              total={view.total}
+              onPageChange={state.setPage}
+              onPageSizeChange={state.setPageSize}
+              variant={V2TablePaginationVariant.DESKTOP}
+              className="shrink-0"
+            />
+          )}
         </div>
       </div>
       <V2TableFilterDrawer

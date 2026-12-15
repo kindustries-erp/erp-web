@@ -15,6 +15,7 @@ export interface DashboardDrilldownFilter {
   classification?: CasesDashboardClass;
   date_from?: string;
   date_to?: string;
+  isFunnel?: boolean;
 }
 
 /** Dữ liệu và trạng thái của trang dashboard garage; danh sách xe chỉ tải khi chọn drill-down. */
@@ -50,6 +51,18 @@ export function useCasesDashboardGarage() {
     [openDrilldown],
   );
 
+  const updateDrilldownFilter = useCallback(
+    (
+      patch: Partial<
+        Pick<DashboardDrilldownFilter, "stage" | "classification">
+      >,
+    ) => {
+      setDrilldown((prev) => (prev ? { ...prev, ...patch } : prev));
+      setPage(1);
+    },
+    [],
+  );
+
   const closeStage = useCallback(() => setDrilldown(null), []);
 
   return {
@@ -63,6 +76,7 @@ export function useCasesDashboardGarage() {
     selectedStage: drilldown?.stage ?? null,
     drilldown,
     openDrilldown,
+    updateDrilldownFilter,
     openStage,
     closeStage,
     vehicles: vehiclesQuery.data,

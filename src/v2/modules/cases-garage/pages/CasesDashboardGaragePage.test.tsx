@@ -1,6 +1,13 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { CasesDashboardGaragePage } from "./CasesDashboardGaragePage";
+
+function renderWithQuery(ui: React.ReactElement) {
+  return render(
+    <QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>,
+  );
+}
 import { useCasesDashboardGarage } from "../hooks/useCasesDashboardGarage";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 
@@ -84,23 +91,27 @@ describe("trang dashboard garage V2", () => {
   });
 
   it("desktop: render bố cục desktop với thẻ tháng và dự thu", () => {
-    render(<CasesDashboardGaragePage />);
+    renderWithQuery(<CasesDashboardGaragePage />);
 
     expect(screen.getByTestId("cases-dashboard-desktop")).toBeTruthy();
+    expect(
+      screen.getByTestId("cases-dashboard-desktop").className,
+    ).not.toContain("max-w-7xl");
     expect(screen.queryByTestId("cases-dashboard-mobile")).toBeNull();
     expect(screen.getByTestId("kpi-month")).toBeTruthy();
-    expect(screen.getByTestId("projected-month")).toBeTruthy();
+    expect(screen.queryByTestId("projected-today")).toBeNull();
+    expect(screen.queryByTestId("projected-month")).toBeNull();
   });
 
   it("đứng riêng thì dùng khung trang V2 có tiêu đề", () => {
-    render(<CasesDashboardGaragePage />);
+    renderWithQuery(<CasesDashboardGaragePage />);
 
     expect(screen.getByTestId("v2-page-layout")).toBeTruthy();
     expect(screen.getByText("Dashboard Garage")).toBeTruthy();
   });
 
   it("nhúng trong tab thì không có khung trang và tiêu đề", () => {
-    render(<CasesDashboardGaragePage embedded />);
+    renderWithQuery(<CasesDashboardGaragePage embedded />);
 
     expect(screen.queryByTestId("v2-page-layout")).toBeNull();
     expect(screen.queryByText("Dashboard Garage")).toBeNull();
@@ -115,7 +126,7 @@ describe("trang dashboard garage V2", () => {
       isTablet: false,
       isDesktop: false,
     });
-    render(<CasesDashboardGaragePage />);
+    renderWithQuery(<CasesDashboardGaragePage />);
 
     expect(screen.getByTestId("cases-dashboard-mobile")).toBeTruthy();
     // Không được co trong khung cuộn, nếu không các khối đè lên nhau.
@@ -128,7 +139,7 @@ describe("trang dashboard garage V2", () => {
   it("bấm một giai đoạn của phễu gọi openStage với đúng khóa", () => {
     const h = hook();
     vi.mocked(useCasesDashboardGarage).mockReturnValue(h as never);
-    render(<CasesDashboardGaragePage />);
+    renderWithQuery(<CasesDashboardGaragePage />);
 
     const row = screen.getByTestId("funnel-row-completed");
     fireEvent.click(row);
@@ -164,9 +175,9 @@ describe("trang dashboard garage V2", () => {
         },
       }) as never,
     );
-    render(<CasesDashboardGaragePage />);
+    renderWithQuery(<CasesDashboardGaragePage />);
 
-    expect(screen.getByTestId("cases-dashboard-cases-list")).toBeTruthy();
+    expect(screen.getByTestId("cases-dashboard-detail-drawer")).toBeTruthy();
     expect(screen.getByText("PH-001, PH-002")).toBeTruthy();
     expect(screen.getByText("51A12345")).toBeTruthy();
   });
@@ -175,7 +186,7 @@ describe("trang dashboard garage V2", () => {
     vi.mocked(useCasesDashboardGarage).mockReturnValue(
       hook({ hasError: true, kpi: undefined, funnel: undefined }) as never,
     );
-    render(<CasesDashboardGaragePage />);
+    renderWithQuery(<CasesDashboardGaragePage />);
 
     expect(screen.queryByTestId("kpi-month")).toBeNull();
     expect(screen.getByText(/Không tải được|Could not load/)).toBeTruthy();

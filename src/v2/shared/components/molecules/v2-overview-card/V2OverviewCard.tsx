@@ -22,7 +22,7 @@ export const V2OverviewCard: React.FC<V2OverviewCardProps> = ({
 }) => (
   <Tag
     className={cn(
-      "rounded-xl border border-border/30 dark:border-white/[0.06] bg-surface shadow-[var(--card-shadow)] transition-shadow duration-150",
+      "rounded-xl border border-border/60 dark:border-white/[0.06] bg-surface [box-shadow:var(--panel-shadow)] transition-shadow duration-150",
       PADDING[padding],
       className,
     )}

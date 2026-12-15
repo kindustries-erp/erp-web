@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { CasesDashboardKpiCard } from "./CasesDashboardKpiCard";
@@ -114,13 +115,16 @@ describe("lõi dashboard garage: phễu", () => {
 
 describe("lõi dashboard garage: bảng phân loại", () => {
   it("render dòng theo phân loại với xe, lệnh và tiền", () => {
+    const qc = new QueryClient();
     render(
-      <CasesDashboardClassificationTable
-        rows={[
-          { key: "SUA_CHUA_CHUNG", vehicles: 1234, cases: 7, amount: 500 },
-          { key: "KHAC", vehicles: 0, cases: 0, amount: 0 },
-        ]}
-      />,
+      <QueryClientProvider client={qc}>
+        <CasesDashboardClassificationTable
+          rows={[
+            { key: "SUA_CHUA_CHUNG", vehicles: 1234, cases: 7, amount: 500 },
+            { key: "KHAC", vehicles: 0, cases: 0, amount: 0 },
+          ]}
+        />
+      </QueryClientProvider>,
     );
 
     const table = screen.getByTestId("cases-dashboard-classification");
