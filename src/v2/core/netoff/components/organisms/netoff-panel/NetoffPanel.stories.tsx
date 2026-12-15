@@ -56,3 +56,4 @@ export const ReadOnly: Story = { args: { canUpdate: false } };
 export const Blocked: Story = {
   args: { source: { ...source, blockedReason: "Dòng tiền đã hủy" } },
 };
+export const FromInvoice: Story = { args: { perspective: "target" } };

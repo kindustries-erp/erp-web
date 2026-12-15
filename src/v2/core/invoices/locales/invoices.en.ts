@@ -28,6 +28,8 @@ export const invoicesEn = {
     failed: "Unable to change category",
   },
   table: {
+    searchPlaceholder:
+      "Invoice no., series, partner, tax code, description, note",
     empty: "No matching invoices found",
   },
   columns: {
@@ -104,7 +106,7 @@ export const invoicesEn = {
     tabInfo: "Information",
     tabPartner: "Partner",
     tabDocuments: "Documents",
-    tabNetoff: "Net-off",
+    tabNetoff: "Net-off & links",
     generalSection: "General information",
     lookupSection: "Provider PDF lookup",
     providerCode: "E-Invoice provider",
@@ -134,17 +136,32 @@ export const invoicesEn = {
     downloadFailed: "Could not download invoice file",
     noFileToDownload: "No invoice file available to download",
   },
-  netoff: {
-    loading: "Loading...",
-    total: "Netted off: {{amount}}",
-    empty: "Nothing is netted off against this invoice yet.",
-    bank: "Bank",
-    cash: "Cash",
-    reverse: "Undo net-off",
-    reverseTitle: "Undo net-off",
-    reverseMessage:
-      "Undo {{amount}} from {{code}}? The invoice balance goes back up.",
+  voucherLinks: {
+    title: "Reference links (no debt change)",
+    hint: "Only records related cash entries for lookup. No debt is reduced, no journal entry is created, and links can be removed at any time.",
+    empty: "No cash entry linked",
+    loadError: "Could not load cash entry links",
+    search: "Transaction code, description, reference, partner, amount",
+    searchFields: "Search by: {{fields}}",
+    loading: "Loading…",
+    noCandidates: "No matching cash entries",
+    link: "Link",
+    linked: "Cash entry linked",
+    unlink: "Unlink",
+    unlinkTitle: "Remove link?",
+    unlinkMessage:
+      "Remove the link to cash entry {{code}}. Debt stays the same.",
+    unlinkConfirm: "Unlink",
+    unlinked: "Link removed",
     cancel: "Cancel",
+    failed: "Could not update the link",
+  },
+  netoff: {
+    title: "Net off invoice debt",
+    hint: "Pays this invoice with received or spent money: the debt really goes down and the cash entry's journal is regenerated. Remove the net-off to undo it; history is kept.",
+    hintLabel: "About {{section}}",
+    loadError: "Could not load net-off",
+    loading: "Loading...",
     hidden:
       "Includes {{amount}} from cash flows you cannot see or outside the current branch.",
     reversed: "Net-off removed",

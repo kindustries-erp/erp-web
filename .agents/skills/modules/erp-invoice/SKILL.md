@@ -484,3 +484,10 @@ bun run lint:check
 - Kiểu dùng chung: `src/v2/shared/types/v2-pagination.ts` (`V2PaginationMeta`, `V2PaginatedResponse`, `V2PaginatedResponseWithSummaries`).
 - Bảng V2 vẫn nhận `V2FetchOptionsResult` (`items`, `total`, `next`). API client dùng `toFetchOptionsResult` (`src/v2/shared/utils/v2FetchOptionsAdapter.ts`) để đổi; `V2StandardTable` không đổi.
 - Lớp API client V1 đổi wire sang kiểu phẳng cũ bằng `fromPaginatedWire` / `fromColumnOptionsWire` (`src/shared/types/pagination.ts`), nên màn hình V1 không đổi.
+
+## Hóa đơn V2 (`src/v2/modules/invoices-finance`): cấn trừ, liên kết, tìm kiếm
+
+- Drawer `InvoiceShapeDetailDrawer` (core/invoices) cỡ `MD`, tab điều khiển được; header có nút Chỉnh sửa và nút quay về chế độ xem (`onToggleEdit`/`onCancelEdit`), mobile đưa Chỉnh sửa xuống footer. Footer theo tab: tab cấn trừ chỉ có Đóng và Cấn trừ.
+- Tab "Cấn trừ & liên kết" do module cấp qua `netoffTab` (`drawers/InvoiceDrawerWithNetoff.tsx`): `NetoffPanel perspective="target"` của `core/netoff` + `InvoiceVoucherLinks`. Hook `useInvoiceNetoff` (giữ `Idempotency-Key` khi gửi lại) và `useInvoiceVoucherLinks`. Không có quyền xem dòng tiền (403) thì ẩn tab.
+- Menu dòng "Cấn trừ" mở drawer ngay tab này. Trang V2 không còn dùng `V2BankNetOffSelectionModal`; modal đó vẫn còn vì drawer hóa đơn V1 dùng.
+- Hai tab danh sách có `toolbar.search` (server). `INVOICE_SEARCH_COLUMNS` phía API: cột ngày phải bọc `to_char`, không thì `lower(date)` làm mọi từ khóa lỗi 500.

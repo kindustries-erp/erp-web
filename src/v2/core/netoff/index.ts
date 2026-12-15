@@ -1,5 +1,6 @@
 import "./netoff.locale";
 
+export type { NetoffPerspective } from "./netoffText.hook";
 export * from "./domain/types/netoff.types";
 export * from "./domain/rules/netoffDraft.rule";
 export * from "./components/molecules/netoff-source-summary";

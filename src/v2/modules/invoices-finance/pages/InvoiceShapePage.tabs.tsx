@@ -62,7 +62,6 @@ const buildListTab = (
     viewModes,
     onDownloadXml,
     onDownloadPdf,
-    setNetOffTarget,
     setDeleteTarget,
     openConfig,
   } = state;
@@ -89,7 +88,7 @@ const buildListTab = (
       }),
     onDownloadXml,
     onDownloadPdf,
-    onOpenNetOff: setNetOffTarget,
+    onOpenNetOff: (row) => openDetail(row.id, "view", "netoff"),
     onRequestDelete: setDeleteTarget,
     onOpenConfig: openConfig,
   });
@@ -137,6 +136,9 @@ const buildListTab = (
           onSelect: (key) => {
             if (isInvoiceView(key)) setView(key);
           },
+        },
+        search: {
+          placeholder: t("v2.invoices.table.searchPlaceholder"),
         },
         filterPanel: {},
         enableFullscreen: true,

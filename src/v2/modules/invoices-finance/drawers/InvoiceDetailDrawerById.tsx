@@ -1,4 +1,4 @@
-import { V2StandardDrawer } from "@/v2/shared/components";
+import { V2DrawerSize, V2StandardDrawer } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import type { V2FilterOption } from "@/v2/shared/types/v2-table";
@@ -69,7 +69,7 @@ export function InvoiceDetailDrawerById({
       mode="view"
       onClose={onClose}
       title={t("v2.financeInvoiceSync.detail.title")}
-      size="xl"
+      size={V2DrawerSize.MD}
       loading={detail.isPending}
       error={
         failed

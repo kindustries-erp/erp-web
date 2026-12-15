@@ -6,10 +6,10 @@ import {
   V2NumberInput,
   V2Text,
 } from "@/v2/shared/components";
-import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
 import type { NetoffAllocationItem } from "../../../domain/types/netoff.types";
 import type { NetoffAllocationListProps } from "./NetoffAllocationList.type";
+import { useNetoffText } from "../../../netoffText.hook";
 
 interface NetoffAllocationRowProps extends Pick<
   NetoffAllocationListProps,
@@ -27,11 +27,9 @@ export const NetoffAllocationRow: React.FC<NetoffAllocationRowProps> = ({
   onChangeAmount,
   onAskReverse,
 }) => {
-  const { t } = useV2Translation();
   const [editing, setEditing] = React.useState(false);
   const [amount, setAmount] = React.useState<number | null>(item.amount);
-  const k = (key: string, v?: Record<string, unknown>) =>
-    t(`v2.netoff.${key}`, v);
+  const k = useNetoffText();
 
   const save = async () => {
     if (!amount || amount <= 0) return;
@@ -64,7 +62,7 @@ export const NetoffAllocationRow: React.FC<NetoffAllocationRowProps> = ({
             })}
           </V2Text>
         </div>
-        {canUpdate && !editing && (
+        {canUpdate && !item.readOnly && !editing && (
           <div className="flex shrink-0 gap-1">
             <V2Button
               variant="ghost"

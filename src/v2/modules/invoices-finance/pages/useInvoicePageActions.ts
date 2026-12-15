@@ -5,7 +5,6 @@ import type {
   UpdateInvoicePayload,
 } from "@/v2/core/invoices";
 import type { V2ToastPayload } from "@/v2/shared/stores/useV2ToastStore";
-import { useInvoiceNetoffMutations } from "../api/mutations/useInvoiceNetoffMutations";
 import { useInvoiceMutations } from "../api/mutations/useInvoiceMutations";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import {
@@ -15,21 +14,17 @@ import {
 
 type Translate = (key: string, fallback?: string) => string;
 
-/** Hành động ghi/tải cho màn danh sách hóa đơn V2 (lưu, xóa, đối soát, tải tệp, mở cấu hình) */
+/** Hành động ghi/tải cho màn danh sách hóa đơn V2 (lưu, xóa, tải tệp, mở cấu hình) */
 export function useInvoicePageActions(
   t: Translate,
   showToast: (payload: V2ToastPayload) => void,
   detailId?: string,
 ) {
-  const { allocate } = useInvoiceNetoffMutations();
   const { updateInvoice, deleteInvoice, setCategory } = useInvoiceMutations();
   const [bulkCategory, setBulkCategory] = React.useState<{
     ids: string[];
     direction: InvoiceDirection;
   } | null>(null);
-  const [netOffTarget, setNetOffTarget] = React.useState<InvoiceRow | null>(
-    null,
-  );
   const [deleteTarget, setDeleteTarget] = React.useState<InvoiceRow | null>(
     null,
   );
@@ -97,30 +92,6 @@ export function useInvoicePageActions(
     }
   };
 
-  const handleSelectNetOff = async (
-    items: { id: string; amount: number }[],
-  ) => {
-    if (!netOffTarget || items.length === 0) return;
-    try {
-      await allocate.mutateAsync({ invoiceId: netOffTarget.id, items });
-      setNetOffTarget(null);
-      showToast({
-        title: t("v2.invoices.netoff.allocated", "Đã cấn trừ"),
-        variant: "success",
-      });
-    } catch (error) {
-      const title = t(
-        "v2.invoices.netoff.allocateFailed",
-        "Không cấn trừ được",
-      );
-      showToast({
-        title,
-        description: extractV2ApiError(error, title),
-        variant: "destructive",
-      });
-    }
-  };
-
   const openConfig = (direction: InvoiceDirection) => {
     const moduleKey = direction === "IN" ? "INVOICE_IN" : "INVOICE_OUT";
     window.history.pushState(null, "", `/custom-fields?module=${moduleKey}`);
@@ -134,9 +105,6 @@ export function useInvoicePageActions(
     savingCategory: setCategory.isPending,
     handleBulkCategory,
     handleSaveDetail,
-    netOffTarget,
-    setNetOffTarget,
-    handleSelectNetOff,
     deleteTarget,
     setDeleteTarget,
     deletingInvoice: deleteInvoice.isPending,

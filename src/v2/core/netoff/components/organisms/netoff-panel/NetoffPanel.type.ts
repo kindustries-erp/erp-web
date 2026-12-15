@@ -1,5 +1,6 @@
 import type * as React from "react";
 import type { NetoffDraft } from "./NetoffPanel.hook";
+import type { NetoffPerspective } from "../../../netoffText.hook";
 import type {
   NetoffAllocationItem,
   NetoffCandidate,
@@ -18,6 +19,8 @@ export interface NetoffPanelPartner {
 }
 
 export interface NetoffPanelProps {
+  /** `target`: đứng từ hóa đơn, `source` là hóa đơn và ứng viên là dòng tiền. */
+  perspective?: NetoffPerspective;
   source: NetoffSource;
   items: NetoffAllocationItem[];
   candidates: NetoffCandidate[];

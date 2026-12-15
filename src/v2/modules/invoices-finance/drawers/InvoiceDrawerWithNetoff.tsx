@@ -1,61 +1,66 @@
+import * as React from "react";
 import {
-  InvoiceNetoffList,
   InvoiceShapeDetailDrawer,
   type InvoiceShapeDetailDrawerProps,
 } from "@/v2/core/invoices";
+import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
-import {
-  extractV2ApiError,
-  isForbiddenError,
-} from "@/v2/shared/utils/v2ApiError";
-import { useInvoiceNetoffMutations } from "../api/mutations/useInvoiceNetoffMutations";
-import { useInvoiceNetoffQuery } from "../api/queries/useInvoiceNetoffQuery";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
+import { isForbiddenError } from "@/v2/shared/utils/v2ApiError";
+import { InvoiceDrawerNetoffTab } from "./InvoiceDrawerNetoffTab";
+import { useInvoiceNetoff } from "./useInvoiceNetoff";
+import { useInvoiceVoucherLinks } from "./useInvoiceVoucherLinks";
 
-/** Drawer hóa đơn kèm tab Cấn trừ; không có quyền xem dòng tiền thì ẩn tab. */
+/** Drawer hóa đơn kèm tab Cấn trừ & liên kết; không có quyền xem dòng tiền thì ẩn tab. */
 export function InvoiceDrawerWithNetoff(
-  props: Omit<InvoiceShapeDetailDrawerProps, "netoffContent">,
+  props: Omit<InvoiceShapeDetailDrawerProps, "netoffTab" | "onTabChange">,
 ) {
   const { t } = useV2Translation();
-  const showToast = useV2ToastStore((state) => state.showToast);
-  const netoff = useInvoiceNetoffQuery(props.invoice.id);
-  const { reverse } = useInvoiceNetoffMutations();
-
-  const onReverse = async (allocationId: string) => {
-    try {
-      await reverse.mutateAsync(allocationId);
-      showToast({
-        title: t("v2.invoices.netoff.reversed"),
-        variant: "success",
-      });
-    } catch (error) {
-      const title = t("v2.invoices.netoff.reverseFailed");
-      showToast({
-        title,
-        description: extractV2ApiError(error, title),
-        variant: "destructive",
-      });
-    }
-  };
+  const initialTab = props.initialTab ?? "info";
+  const [tab, setTab] = React.useState<string>(initialTab);
+  React.useEffect(() => setTab(initialTab), [initialTab, props.invoice.id]);
+  const canBank = useV2HasPermission({
+    collection: V2ErpResource.BANK_STATEMENTS,
+    action: V2ErpAction.UPDATE,
+  });
+  const canCash = useV2HasPermission({
+    collection: V2ErpResource.CASH_STATEMENTS,
+    action: V2ErpAction.UPDATE,
+  });
+  const canUpdate = canBank || canCash;
+  const active = tab === "netoff";
+  const netoff = useInvoiceNetoff(props.invoice.id, canUpdate, active);
+  const links = useInvoiceVoucherLinks(props.invoice.id, canUpdate, active);
+  const lines = netoff.draft.lines.length;
 
   return (
     <InvoiceShapeDetailDrawer
       {...props}
-      netoffContent={
-        isForbiddenError(netoff.error) ? undefined : (
-          <InvoiceNetoffList
-            items={netoff.data?.items ?? []}
-            hiddenAmount={netoff.data?.extraData.hiddenAmount}
-            loading={netoff.isPending}
-            error={
-              netoff.error
-                ? extractV2ApiError(netoff.error, netoff.error.message)
-                : null
+      onTabChange={setTab}
+      netoffTab={
+        isForbiddenError(netoff.detail.error)
+          ? undefined
+          : {
+              content: (
+                <InvoiceDrawerNetoffTab
+                  netoff={netoff}
+                  links={links}
+                  canUpdate={canUpdate}
+                />
+              ),
+              actions:
+                netoff.open && lines
+                  ? [
+                      {
+                        label: t("v2.netoff.submit"),
+                        primary: true,
+                        disabled: netoff.busy || !netoff.draft.summary.valid,
+                        onClick: () => netoff.draft.setConfirming(true),
+                      },
+                    ]
+                  : [],
+              dirty: lines > 0,
             }
-            busy={reverse.isPending}
-            onReverse={(id) => void onReverse(id)}
-          />
-        )
       }
     />
   );

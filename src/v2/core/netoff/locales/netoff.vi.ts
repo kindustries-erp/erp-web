@@ -60,6 +60,21 @@ export const netoffVi = {
     reason: "Lý do: {{reason}}",
     batch: "Từ file {{file}}",
   },
+  target: {
+    allocatedEmpty: "Chưa cấn trừ dòng tiền nào",
+    invoiceRemaining: "Dòng tiền còn {{amount}}",
+    reverseMessage: "Gỡ {{amount}} đã cấn từ dòng tiền {{code}}.",
+    candidates: "Dòng tiền còn cấn được",
+    search: "Mã giao dịch, diễn giải, số tham chiếu, đối tác, số tiền",
+    candidatesEmpty: "Không có dòng tiền phù hợp",
+    after: "Hóa đơn còn sau cấn",
+    errors: {
+      overTarget: "Vượt số còn lại của dòng tiền",
+      overSource: "Tổng vượt số còn phải cấn của hóa đơn",
+    },
+    confirmMessage:
+      "Cấn {{total}} từ {{count}} dòng tiền vào hóa đơn này. Công nợ hóa đơn sẽ giảm tương ứng.",
+  },
   reasons: {
     AMOUNT_EXACT: "Khớp số tiền",
     AMOUNT_NEAR: "Lệch ít",

@@ -62,6 +62,21 @@ export const netoffEn: typeof netoffVi = {
     reason: "Reason: {{reason}}",
     batch: "From file {{file}}",
   },
+  target: {
+    allocatedEmpty: "No cash entry netted off yet",
+    invoiceRemaining: "Cash entry open {{amount}}",
+    reverseMessage: "Remove {{amount}} netted off from cash entry {{code}}.",
+    candidates: "Cash entries available",
+    search: "Transaction code, description, reference, partner, amount",
+    candidatesEmpty: "No matching cash entries",
+    after: "Invoice open afterwards",
+    errors: {
+      overTarget: "Exceeds the cash entry remaining amount",
+      overSource: "Total exceeds the invoice open amount",
+    },
+    confirmMessage:
+      "Net off {{total}} from {{count}} cash entries against this invoice. Invoice debt decreases accordingly.",
+  },
   reasons: {
     AMOUNT_EXACT: "Exact amount",
     AMOUNT_NEAR: "Near amount",

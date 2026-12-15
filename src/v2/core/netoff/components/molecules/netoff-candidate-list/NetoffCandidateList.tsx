@@ -1,10 +1,9 @@
 import * as React from "react";
 import { V2Badge, V2Button, V2Text } from "@/v2/shared/components";
 import { V2SearchInput } from "@/v2/shared/components/molecules/v2-search-input";
-import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
-import "../../../netoff.locale";
 import type { NetoffCandidateListProps } from "./NetoffCandidateList.type";
+import { useNetoffText } from "../../../netoffText.hook";
 
 /** Chứng từ còn phải cấn: gợi ý sẵn, hoặc tìm theo từ khóa. */
 export const NetoffCandidateList: React.FC<NetoffCandidateListProps> = ({
@@ -15,9 +14,7 @@ export const NetoffCandidateList: React.FC<NetoffCandidateListProps> = ({
   onSearchChange,
   onAdd,
 }) => {
-  const { t } = useV2Translation();
-  const k = (key: string, v?: Record<string, unknown>) =>
-    t(`v2.netoff.${key}`, v);
+  const k = useNetoffText();
   const open = candidates.filter((c) => !selectedIds.includes(c.targetId));
 
   return (

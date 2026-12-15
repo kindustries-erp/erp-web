@@ -1,13 +1,12 @@
 import * as React from "react";
 import { V2ConfirmModal } from "@/v2/shared/components";
-import { V2BankNetOffSelectionModal } from "@/v2/core/invoices";
 import { InvoiceDetailDrawerById } from "../../../drawers/InvoiceDetailDrawerById";
 import { InvoiceDrawerWithNetoff } from "../../../drawers/InvoiceDrawerWithNetoff";
 import { InvoiceBulkCategoryModal } from "../invoice-bulk-category-modal";
 import { DETAIL_PREFIX } from "./InvoiceShapeOverlays.constants";
 import type { InvoiceShapeOverlaysProps } from "./InvoiceShapeOverlays.type";
 
-/** Các lớp phủ của trang hóa đơn V2: Drawer chi tiết/sửa, Modal đối soát dòng tiền, Modal xác nhận xóa */
+/** Các lớp phủ của trang hóa đơn V2: Drawer chi tiết/sửa (gồm cấn trừ), Modal xác nhận xóa */
 export const InvoiceShapeOverlays: React.FC<InvoiceShapeOverlaysProps> = ({
   state,
 }) => {
@@ -24,9 +23,6 @@ export const InvoiceShapeOverlays: React.FC<InvoiceShapeOverlaysProps> = ({
     canUpdate,
     savingDetail,
     handleSaveDetail,
-    netOffTarget,
-    setNetOffTarget,
-    handleSelectNetOff,
     deleteTarget,
     setDeleteTarget,
     deletingInvoice,
@@ -75,17 +71,6 @@ export const InvoiceShapeOverlays: React.FC<InvoiceShapeOverlaysProps> = ({
               onClose={() => overlay.close(`${DETAIL_PREFIX}${invoice.id}`)}
             />
           )}
-
-      {netOffTarget && (
-        <V2BankNetOffSelectionModal
-          open
-          onClose={() => setNetOffTarget(null)}
-          side={netOffTarget.direction === "OUT" ? "RECEIPT" : "PAYMENT"}
-          invoiceId={netOffTarget.id}
-          maxTotal={Math.max(0, netOffTarget.total - netOffTarget.paid)}
-          onSelect={(items) => void handleSelectNetOff(items)}
-        />
-      )}
 
       {bulkCategory && (
         <InvoiceBulkCategoryModal

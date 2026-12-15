@@ -1,12 +1,11 @@
 import * as React from "react";
 import { V2Text } from "@/v2/shared/components";
 import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
-import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
-import "../../../netoff.locale";
 import type { NetoffAllocationItem } from "../../../domain/types/netoff.types";
 import type { NetoffAllocationListProps } from "./NetoffAllocationList.type";
 import { NetoffAllocationRow } from "./NetoffAllocationRow";
+import { useNetoffText } from "../../../netoffText.hook";
 
 /** Các phân bổ còn hiệu lực; gỡ phải xác nhận. */
 export const NetoffAllocationList: React.FC<NetoffAllocationListProps> = ({
@@ -16,10 +15,8 @@ export const NetoffAllocationList: React.FC<NetoffAllocationListProps> = ({
   onReverse,
   onChangeAmount,
 }) => {
-  const { t } = useV2Translation();
   const [target, setTarget] = React.useState<NetoffAllocationItem | null>(null);
-  const k = (key: string, v?: Record<string, unknown>) =>
-    t(`v2.netoff.${key}`, v);
+  const k = useNetoffText();
 
   if (!items.length) {
     return (

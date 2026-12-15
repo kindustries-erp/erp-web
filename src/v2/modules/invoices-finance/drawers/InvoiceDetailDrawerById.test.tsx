@@ -14,6 +14,7 @@ vi.mock("./InvoiceDrawerWithNetoff", () => ({
   ),
 }));
 vi.mock("@/v2/shared/components", () => ({
+  V2DrawerSize: { MD: "md" },
   V2StandardDrawer: ({
     loading,
     error,

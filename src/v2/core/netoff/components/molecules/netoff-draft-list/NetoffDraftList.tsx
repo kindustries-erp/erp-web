@@ -1,10 +1,9 @@
 import * as React from "react";
 import { X } from "lucide-react";
 import { V2Button, V2NumberInput, V2Text } from "@/v2/shared/components";
-import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
-import "../../../netoff.locale";
 import type { NetoffDraftListProps } from "./NetoffDraftList.type";
+import { useNetoffText } from "../../../netoffText.hook";
 
 /** Phiếu nháp: số cấn từng chứng từ, tổng và số còn lại sau cấn. */
 export const NetoffDraftList: React.FC<NetoffDraftListProps> = ({
@@ -13,9 +12,7 @@ export const NetoffDraftList: React.FC<NetoffDraftListProps> = ({
   onAmountChange,
   onRemove,
 }) => {
-  const { t } = useV2Translation();
-  const k = (key: string, v?: Record<string, unknown>) =>
-    t(`v2.netoff.${key}`, v);
+  const k = useNetoffText();
   if (!lines.length) return null;
 
   return (

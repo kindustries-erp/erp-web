@@ -37,11 +37,6 @@ export interface InvoiceShapeOverlaysState {
     payload: UpdateInvoicePayload,
     targetId?: string,
   ) => Promise<void>;
-  netOffTarget: InvoiceRow | null;
-  setNetOffTarget: (row: InvoiceRow | null) => void;
-  handleSelectNetOff: (
-    items: { id: string; amount: number }[],
-  ) => Promise<void>;
   deleteTarget: InvoiceRow | null;
   setDeleteTarget: (row: InvoiceRow | null) => void;
   deletingInvoice: boolean;

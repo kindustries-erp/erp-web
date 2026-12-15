@@ -23,6 +23,8 @@ export interface NetoffAllocationItem {
   invoiceRemaining: number;
   amount: number;
   origin: string;
+  /** Dòng này người dùng không được sửa hay gỡ. */
+  readOnly?: boolean;
 }
 
 /** Chứng từ còn dư có thể cấn. */

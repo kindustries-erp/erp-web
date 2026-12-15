@@ -82,6 +82,36 @@ describe("NetoffPanel", () => {
       />,
     );
     expect(screen.getByText("Dòng tiền đã hủy")).toBeInTheDocument();
-    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  });
+
+  it("đứng từ hóa đơn thì đổi nhãn tìm kiếm và khóa dòng chỉ đọc", () => {
+    render(
+      <Harness
+        {...props({
+          perspective: "target",
+          items: [
+            {
+              id: "a1",
+              targetId: "v9",
+              code: "BNK-9",
+              issueDate: null,
+              partnerName: null,
+              totalAmount: 10,
+              invoiceRemaining: 0,
+              amount: 10,
+              origin: "V2",
+              readOnly: true,
+            },
+          ],
+        })}
+      />,
+    );
+    expect(
+      screen.getByPlaceholderText(/Mã giao dịch|Transaction code/),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /(Gỡ|Remove) BNK-9/ }),
+    ).not.toBeInTheDocument();
   });
 });
