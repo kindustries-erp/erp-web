@@ -22,6 +22,12 @@ const acc = (over: object) => ({
 describe("fetchGarageCompanyAccounts", () => {
   beforeEach(() => vi.mocked(v2HttpClient.get).mockReset());
 
+  it("gọi danh mục tài khoản của API V2", () => {
+    expect(GARAGE_COMPANY_ACCOUNTS_URL).toBe(
+      "/api/v2/cashflow-vouchers-management/bank-accounts",
+    );
+  });
+
   it("bỏ tài khoản ngừng dùng hoặc đã xóa, khớp BIN", async () => {
     vi.mocked(v2HttpClient.get).mockResolvedValue({
       data: [

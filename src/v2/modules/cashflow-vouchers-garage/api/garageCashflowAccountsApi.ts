@@ -5,9 +5,9 @@ import {
   type TransferQrBankStatementsAccount,
 } from "@/v2/modules/transfer-qr-bank-statements";
 
-/** Tài khoản ngân hàng công ty (`erp_bank_accounts`); API trả mảng phẳng. */
+/** Tài khoản ngân hàng của dòng tiền V2 (`finance_bank_accounts`); API trả mảng phẳng. */
 export const GARAGE_COMPANY_ACCOUNTS_URL =
-  "/api/v1/bank-transactions-core/bank-accounts";
+  "/api/v2/cashflow-vouchers-management/bank-accounts";
 
 interface CompanyAccountDto extends TransferQrBankStatementsAccount {
   isActive?: boolean;

@@ -20,7 +20,7 @@ const TONE: Record<OpexNoticeTone, string> = {
   [OpexNoticeTone.LOCKED]: "border-border bg-muted text-muted-foreground",
 };
 
-/** Ghi chú nguồn dòng trong drawer: dòng đồng bộ từ V1 (có thể bị ghi đè) hoặc dòng khóa vì sinh từ phiếu chi. */
+/** Ghi chú nguồn dòng trong drawer: dòng chép từ V1 trước đây (không còn đồng bộ) hoặc dòng khóa vì sinh từ phiếu chi. */
 export const OpexSourceNotice: React.FC<OpexSourceNoticeProps> = ({
   tone,
   children,

@@ -43,7 +43,7 @@ src/v2/core/cases-garage/components/garage-case-vouchers/
 src/v2/modules/cashflow-vouchers-garage/   # module mỏng
 ├── garageCashflow.locale.ts               # v2.garageCashflow.*
 ├── api/                                   # garageCashflowApi (+ partners), CaseLookupApi, ExportApi, AccountsApi (tài khoản
-│                                          # công ty), keys, queries (useGarageCashflowPartnerSuggestions trễ 300 ms), mutations
+│                                          # công ty, V2 `/api/v2/cashflow-vouchers-management/bank-accounts`), keys, queries (useGarageCashflowPartnerSuggestions trễ 300 ms), mutations
 ├── components/garage-cashflow-partner-field/ # ô Đối tượng có gợi ý danh bạ; dùng cả ở modal phiếu DV và modal công nợ
 ├── components/garage-cashflow-payment-qr/ # nối CashflowPaymentQrSection với tài khoản công ty, danh mục ngân hàng
 ├── components/garage-cashflow-print/      # adapter sang mẫu in V1 garage-cashflow-print-template, có thẻ QR khi phiếu có TK
