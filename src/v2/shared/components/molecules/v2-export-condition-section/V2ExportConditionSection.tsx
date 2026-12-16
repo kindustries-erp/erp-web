@@ -8,7 +8,6 @@ import {
   type V2RadioCardOption,
 } from "@/v2/shared/components/molecules/v2-radio-card-group";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { cn } from "@/v2/shared/utils/cn";
 import { isDateRangeInvalid } from "@/v2/shared/utils/exportPeriod";
 import { V2ExportFilterSummary } from "./V2ExportFilterSummary";
 import { V2ExportPeriodFields } from "./V2ExportPeriodFields";
