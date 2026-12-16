@@ -1,6 +1,6 @@
 // E2E chỉ đọc (KINDU-3991), không ghi DB, trên /cases-garage:
 // A. Drawer tạo phiếu (?open=new) có ô "Phân loại" ở cột phải (Thuộc tính mặc định), mở được danh sách phân loại.
-// B. Drawer chi tiết phiếu ERP (NATIVE): bấm Trạng thái ở Thông tin chung thì bật sửa và có ô "Trạng thái phiếu"; danh sách chỉ gồm trạng thái
+// B. Drawer chi tiết phiếu ERP (NATIVE): nút "Chuyển trạng thái" ở chân drawer; danh sách chỉ mở các trạng thái
 //    chuyển được theo luật API; chọn Hủy thì hiện hộp xác nhận, bấm "Giữ nguyên" thì không gửi PATCH status.
 // Tài khoản cần quyền garage:update (đặt E2E_TAO_EMAIL, ví dụ ai-test-admin@example.com).
 // Chạy: bun run e2e:garage-cases-v2-status
@@ -63,26 +63,19 @@ try {
     await page.goto(`${WEB}/cases-garage?tab=cases&open=${target.id}`, {
       waitUntil: "domcontentloaded",
     });
-    // Chế độ xem: Trạng thái ở Thông tin chung là nút; bấm thì bật sửa và mở sẵn danh sách trạng thái.
-    const quick = page.getByRole("button", { name: "Trạng thái phiếu" });
-    await quick.first().waitFor({ timeout: 40000 });
-    await quick.first().click();
-    const status = page.getByRole("combobox", { name: "Trạng thái phiếu" });
-    await status.first().waitFor({ timeout: 15000 });
-    check("B1 drawer chi tiết có ô Trạng thái phiếu", true, target.status);
-    await page.waitForTimeout(500);
-    if ((await page.getByRole("option").count()) === 0) {
-      await status.first().click();
-      await page.waitForTimeout(500);
-    }
-    const labels = await page.getByRole("option").allInnerTexts();
+    // Trạng thái đổi bằng nút "Chuyển trạng thái" ở chân drawer (dropdown, mục không chuyển được bị khóa).
+    const trigger = page.getByRole("button", { name: "Chuyển trạng thái" });
+    await trigger.first().waitFor({ timeout: 40000 });
+    check("B1 drawer chi tiết có nút Chuyển trạng thái", true, target.status);
+    await trigger.first().click();
+    const cancelItem = page.getByRole("button", { name: "Hủy", exact: true });
+    await cancelItem.last().waitFor({ timeout: 10000 });
     check(
-      "B2 danh sách có trạng thái hiện tại và Hủy",
-      labels.length >= 2 && labels.some((l) => l.trim() === "Hủy"),
-      labels.join(", "),
+      "B2 danh sách cho chuyển sang Hủy",
+      await cancelItem.last().isEnabled(),
     );
     await page.screenshot({ path: SHOTS + "gcv2s-status-options.png" });
-    await page.getByRole("option", { name: "Hủy", exact: true }).click();
+    await cancelItem.last().click();
     const keep = page.getByRole("button", { name: "Giữ nguyên", exact: true });
     await keep.waitFor({ timeout: 10000 });
     check("B3 chọn Hủy thì hỏi xác nhận", true);

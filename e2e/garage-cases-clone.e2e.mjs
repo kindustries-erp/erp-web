@@ -106,8 +106,8 @@ let sourceCode = null;
 let cloneId = null;
 const field = (label) =>
   page.locator(`[aria-label="${label}"]:visible`).first();
-const createDrawer = () => page.getByTestId("garage-case-create-drawer");
-// Thanh tiến độ trên đầu drawer: 4 bước, gộp các section cùng hàng (khách hàng + xe, bảo hiểm + báo giá).
+const createDrawer = () => page.getByTestId("case-garage-create-drawer");
+// Thanh tiến độ trên đầu drawer: 3 bước (khách hàng & xe, hạng mục, hóa đơn + bảo hiểm + báo giá gộp cùng hàng).
 const progressNav = async () => {
   const nav = page.locator('nav[aria-label="Tiến độ phiếu"]:visible').first();
   await nav.waitFor({ timeout: 15000 });
@@ -119,9 +119,9 @@ const progressNav = async () => {
   return items;
 };
 const navOk = (items) =>
-  items.length === 4 &&
+  items.length === 3 &&
   /khách hàng & xe/i.test(items[0]) &&
-  /bảo hiểm & báo giá/i.test(items[2]);
+  /hóa đơn, bh & báo giá/i.test(items[2]);
 const openMoreInfo = async () => {
   const toggle = page
     .getByRole("button", { name: /^Thông tin khác/ })
@@ -171,7 +171,7 @@ try {
       .waitFor({ timeout: 40000 });
     const detailNav = await progressNav();
     check(
-      "B0 drawer chi tiết: thanh tiến độ 4 bước, gộp section cùng hàng",
+      "B0 drawer chi tiết: thanh tiến độ 3 bước, gộp section cùng hàng",
       navOk(detailNav),
       detailNav.join(" | "),
     );
@@ -191,7 +191,7 @@ try {
     check("B3 biển số điền sẵn", plate === PLATE, plate);
     const createNav = await progressNav();
     check(
-      "B3b drawer tạo phiếu có thanh tiến độ 4 bước",
+      "B3b drawer tạo phiếu có thanh tiến độ 3 bước",
       navOk(createNav),
       createNav.join(" | "),
     );

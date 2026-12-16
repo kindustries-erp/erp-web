@@ -204,7 +204,7 @@ try {
     .getByRole("button", { name: "Tạo phiếu dịch vụ", exact: true })
     .last()
     .click();
-  await page.getByTestId("garage-case-create-drawer").waitFor();
+  await page.getByTestId("case-garage-create-drawer").waitFor();
   const createResp = page.waitForResponse(
     (r) =>
       r.request().method() === "POST" &&
