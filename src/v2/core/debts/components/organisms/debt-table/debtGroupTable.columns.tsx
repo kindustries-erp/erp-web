@@ -14,6 +14,7 @@ import { DebtVehicleCell, DebtVehicleInfoCell } from "./DebtVehicleCell";
 import {
   debtAmountColumn,
   debtMoneyColumns,
+  type DebtPaymentDetailsRenderer,
   type DebtTranslate,
 } from "./debtTable.amounts";
 
@@ -21,6 +22,8 @@ export interface DebtGroupColumnOptions {
   direction: DebtDirection;
   groupBy: DebtGroupBy;
   openGroup: (row: DebtGroupRow) => void;
+  /** Popup phiếu thu/chi của ô theo bên; module gọi API. */
+  renderPaymentDetails?: DebtPaymentDetailsRenderer<DebtGroupRow>;
 }
 
 /** Tên hiển thị của nhóm (giữ tên cũ cho nơi đang dùng). */
@@ -38,7 +41,12 @@ const text = (v: string) => (
 /** Cột bảng nhóm công nợ (phải thu hoặc phải trả). Khóa cột trùng khóa API. STT do bảng tự render. */
 export function buildDebtGroupColumns(
   t: DebtTranslate,
-  { direction, groupBy, openGroup }: DebtGroupColumnOptions,
+  {
+    direction,
+    groupBy,
+    openGroup,
+    renderPaymentDetails,
+  }: DebtGroupColumnOptions,
 ): V2Column<DebtGroupRow>[] {
   const f = (k: string, fb: string) => t(`v2.debts.fields.${k}`, fb);
   const titleLabel = t(`v2.debts.groupBy.${groupBy}`, groupBy);
@@ -148,7 +156,7 @@ export function buildDebtGroupColumns(
       mobileSlot: "hidden",
       cell: (row) => <V2Text as="span">{row.caseCount}</V2Text>,
     },
-    ...debtMoneyColumns<DebtGroupRow>(t, direction, true),
+    ...debtMoneyColumns<DebtGroupRow>(t, direction, true, renderPaymentDetails),
     ...DEBT_AGING_BUCKETS.map((b) =>
       debtAmountColumn<DebtGroupRow>(b, t(`v2.debts.aging.${b}`, b), {
         size: 130,

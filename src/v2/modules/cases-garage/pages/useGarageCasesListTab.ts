@@ -15,6 +15,7 @@ import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { casesApi } from "../api/casesApi";
+import { GarageCasePaymentDetails } from "../components/garage-case-payment-details";
 import { toCaseListParams } from "../api/caseListParams";
 import { useCaseConfigMutation } from "../api/queries/useCaseConfigMutation";
 import { useCaseConfigOptionsQuery } from "../api/queries/useCaseConfigOptionsQuery";
@@ -133,6 +134,11 @@ export function useGarageCasesListTab({
         canUpdate,
         isSaving,
         onOpenDetail: (item) => open(item.id),
+        renderPaymentDetails: (item, scope) =>
+          React.createElement(GarageCasePaymentDetails, {
+            caseId: item.id,
+            scope,
+          }),
         onOpenFinancials: (item) =>
           open(item.id, { tab: GarageCaseDrawerTab.FINANCIALS }),
         onChangeConfig: (item, payload) => save({ id: item.id, payload }),

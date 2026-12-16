@@ -78,6 +78,7 @@
     "e2e:garage-cashflow-forecast": "node e2e/garage-cashflow-forecast.e2e.mjs",
     "e2e:garage-cashflow-rules": "node e2e/garage-cashflow-rules.e2e.mjs",
     "e2e:garage-debts-v2": "node e2e/garage-debts-v2.e2e.mjs",
+    "e2e:garage-payment-progress": "node e2e/garage-payment-progress.e2e.mjs",
     "e2e:garage-debts-v2-groupby": "node e2e/garage-debts-v2-groupby.e2e.mjs",
     "e2e:cashflow-management-v2": "node e2e/cashflow-management-v2.e2e.mjs",
     "e2e:cashflow-netoff-v2": "node e2e/cashflow-netoff-v2.e2e.mjs",

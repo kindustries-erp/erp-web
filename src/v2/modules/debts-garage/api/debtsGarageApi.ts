@@ -1,8 +1,11 @@
 import type {
   DebtAnalytics,
   DebtDirection,
+  DebtGroupAllocation,
   DebtGroupApi,
+  DebtGroupBy,
   DebtListFilter,
+  DebtPartyKey,
 } from "@/v2/core/debts";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import type { V2OverviewResponse } from "@/v2/shared/types";
@@ -150,4 +153,18 @@ export const debtsGarageApi: DebtGroupApi = {
       summary: data.extraData.summary,
     };
   },
+};
+
+/** Phiếu thu/chi đã phân bổ vào khoản nợ của một nhóm và một bên (popup ô theo bên). */
+export const fetchDebtGroupAllocations = async (
+  direction: DebtDirection,
+  groupBy: DebtGroupBy,
+  groupKey: string,
+  party: DebtPartyKey,
+): Promise<DebtGroupAllocation[]> => {
+  const { data } = await v2HttpClient.get<DebtGroupAllocation[]>(
+    `${debtPath(direction)}/allocations`,
+    { params: { groupBy, groupKey, party } },
+  );
+  return Array.isArray(data) ? data : [];
 };

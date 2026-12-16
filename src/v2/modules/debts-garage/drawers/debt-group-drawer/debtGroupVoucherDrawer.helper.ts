@@ -46,6 +46,17 @@ export function voucherDrawerStateFromCase(
         customerName: row.customerName || null,
         // Chỉ phiếu thu có số dư phải thu; phiếu chi để trống (khớp `pick()` của drawer).
         receivableBalance: type === "RECEIPT" ? row.balanceAmount : null,
+        // Ô tóm tắt của phiếu DV trong drawer: phải thu KH/BH (thu) hoặc phải trả, còn trả (chi).
+        ...(type === "RECEIPT"
+          ? {
+              revenue: row.totalAmount,
+              customerReceivable: row.customerTotal,
+              insurerReceivable: row.insurerTotal,
+            }
+          : {
+              payableAmount: row.totalAmount,
+              remainingPayable: row.balanceAmount,
+            }),
       },
       amount: outstanding,
     },

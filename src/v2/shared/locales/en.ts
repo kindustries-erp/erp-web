@@ -397,6 +397,17 @@ export const v2En: V2Dictionary = {
         generic: "Document",
       },
     },
+    paymentProgress: {
+      paid: "Received",
+      paidOut: "Paid",
+      total: "Total",
+      settled: "Settled",
+      details: "Receipts and payments",
+      close: "Close",
+      empty: "No vouchers yet",
+      error: "Could not load vouchers",
+      listTotal: "{{count}} vouchers",
+    },
     activityTimeline: {
       empty: "No activities recorded",
     },

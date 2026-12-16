@@ -395,6 +395,17 @@ export const v2Vi = {
         generic: "Chứng từ",
       },
     },
+    paymentProgress: {
+      paid: "Đã thu",
+      paidOut: "Đã trả",
+      total: "Tổng",
+      settled: "Đã đủ",
+      details: "Phiếu thu chi",
+      close: "Đóng",
+      empty: "Chưa có phiếu nào",
+      error: "Không tải được danh sách phiếu",
+      listTotal: "Cộng {{count}} phiếu",
+    },
     activityTimeline: {
       empty: "Chưa có sự kiện nào",
     },

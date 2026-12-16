@@ -18,15 +18,42 @@ export type DebtPartyType =
   | "SUPPLIER"
   | "COMMISSION_BROKER";
 
+/** Bên công nợ theo tên tham số API (`party` của `.../allocations`). */
+export type DebtPartyKey = "customer" | "insurer" | "supplier" | "commission";
+
+/** Một phiếu thu/chi đã phân bổ vào khoản nợ của nhóm (`GET .../allocations`). */
+export interface DebtGroupAllocation {
+  allocationId: string;
+  voucherId: string | null;
+  voucherCode: string;
+  sourceType: string;
+  transDate: string | null;
+  amount: number;
+  paymentMethod: string | null;
+  partnerName: string;
+  caseId: string | null;
+  caseCode: string;
+  licensePlate: string;
+}
+
 /** Cột tiền chung của mọi dòng công nợ. Ngày dạng `YYYY-MM-DD`. */
 export interface DebtAmounts {
   caseCount: number;
   totalAmount: number;
   paidAmount: number;
   balanceAmount: number;
+  /** Theo bên: tổng phát sinh, đã thu/đã trả, còn nợ. */
+  customerTotal: number;
+  customerPaid: number;
   customerBalance: number;
+  insurerTotal: number;
+  insurerPaid: number;
   insurerBalance: number;
+  supplierTotal: number;
+  supplierPaid: number;
   supplierBalance: number;
+  commissionTotal: number;
+  commissionPaid: number;
   commissionBalance: number;
   latestDate: string | null;
   oldestDate: string | null;

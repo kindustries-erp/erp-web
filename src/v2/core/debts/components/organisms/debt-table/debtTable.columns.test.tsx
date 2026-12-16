@@ -52,6 +52,10 @@ const CASE_API_KEYS = [
   "totalAmount",
   "paidAmount",
   "balanceAmount",
+  "customerBalance",
+  "insurerBalance",
+  "supplierBalance",
+  "commissionBalance",
   "maxAgingDays",
 ];
 
@@ -104,6 +108,45 @@ describe("buildDebtGroupColumns", () => {
     expect(pay).toEqual(
       expect.arrayContaining(["supplierBalance", "commissionBalance"]),
     );
+  });
+
+  it("bỏ cột Đã thanh toán, Phát sinh; ô Tổng phải thu khóa theo còn nợ, hiện còn lại, đã thu, tổng", () => {
+    const cols = buildDebtGroupColumns(t, {
+      direction: "RECEIVABLE",
+      groupBy: "vehicle",
+      openGroup,
+    });
+    const keys = cols.map((c) => c.key);
+    expect(keys).not.toContain("paidAmount");
+    expect(keys).not.toContain("totalAmount");
+    const total = cols.find((c) => c.key === "balanceAmount")!;
+    const { container } = render(<>{total.cell(debtGroupRowFixture, 0)}</>);
+    expect(container).toHaveTextContent("8.500.000");
+    expect(container).toHaveTextContent("Đã thu 4.000.000");
+    expect(container).toHaveTextContent("Tổng 12.500.000");
+  });
+
+  it("ô theo bên: còn lại, đã thu, tổng của bên; bấm mở popup phiếu đúng bên", () => {
+    const renderPaymentDetails = vi.fn(() => <span>phiếu khách</span>);
+    const cols = buildDebtGroupColumns(t, {
+      direction: "RECEIVABLE",
+      groupBy: "vehicle",
+      openGroup,
+      renderPaymentDetails,
+    });
+    const customer = cols.find((c) => c.key === "customerBalance")!;
+    render(<>{customer.cell(debtGroupRowFixture, 0)}</>);
+    const button = screen.getByRole("button", { name: "Phiếu thu chi" });
+    expect(button).toHaveTextContent("5.000.000");
+    expect(button).toHaveTextContent("Đã thu 2.000.000");
+    expect(button).toHaveTextContent("Tổng 7.000.000");
+    expect(renderPaymentDetails).toHaveBeenCalledWith(
+      debtGroupRowFixture,
+      "customer",
+    );
+    fireEvent.click(button);
+    expect(screen.getByText("Phiếu thu Khách hàng")).toBeInTheDocument();
+    expect(screen.getByText("phiếu khách")).toBeInTheDocument();
   });
 
   it("icon xem chi tiết mở nhóm, bấm chữ tên nhóm thì không mở", () => {
@@ -241,12 +284,29 @@ describe("buildDebtGroupColumns", () => {
 });
 
 describe("buildDebtCaseColumns", () => {
-  it("mọi cột có trong whitelist API; không cột phần theo bên", () => {
+  it("mọi cột có trong whitelist API; có cột theo bên đúng chiều nợ", () => {
     const keys = buildDebtCaseColumns(t, { direction: "PAYABLE" }).map(
       (c) => c.key,
     );
     keys.forEach((k) => expect(CASE_API_KEYS).toContain(k));
-    expect(keys).not.toContain("supplierBalance");
+    expect(keys).toEqual(
+      expect.arrayContaining(["supplierBalance", "commissionBalance"]),
+    );
+    expect(keys).not.toContain("customerBalance");
+  });
+
+  it("ô theo bên của phiếu mở popup phiếu thu đúng bên", () => {
+    const renderPaymentDetails = vi.fn(() => <span>phiếu</span>);
+    const cols = buildDebtCaseColumns(t, {
+      direction: "RECEIVABLE",
+      renderPaymentDetails,
+    });
+    const customer = cols.find((c) => c.key === "customerBalance")!;
+    render(<>{customer.cell(debtCaseRowFixture, 0)}</>);
+    expect(renderPaymentDetails).toHaveBeenCalledWith(
+      debtCaseRowFixture,
+      "customer",
+    );
   });
 
   it("có openCase thì số phiếu bấm chữ, icon xem chi tiết và sao chép được", () => {

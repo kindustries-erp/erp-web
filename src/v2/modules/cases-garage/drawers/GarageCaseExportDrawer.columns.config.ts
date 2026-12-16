@@ -25,6 +25,10 @@ export const CASE_EXPORT_COLUMN_GROUPS = [
     columns: [
       "insurerReceivableAmount",
       "customerReceivableAmount",
+      "insurerPaidAmount",
+      "insurerOutstandingAmount",
+      "customerPaidAmount",
+      "customerOutstandingAmount",
       "unassignedCommissionAmount",
       "totalAmountWithTax",
       "paidAmount",

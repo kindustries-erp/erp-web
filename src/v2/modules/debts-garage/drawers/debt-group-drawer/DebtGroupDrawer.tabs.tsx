@@ -71,6 +71,7 @@ export function buildDebtGroupDrawerTabs(
             data={q.data}
             loading={q.isFetching}
             onQueryChange={s.setQuery(direction)}
+            group={s.group ?? undefined}
             rowActions={caseActions(
               s,
               direction === "RECEIVABLE" ? "RECEIPT" : "PAYMENT",

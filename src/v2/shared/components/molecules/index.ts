@@ -23,6 +23,7 @@ export * from "./v2-activity-timeline";
 export * from "./v2-drawer-header";
 export * from "./v2-drawer-footer";
 export * from "./v2-popover";
+export * from "./v2-payment-progress-cell";
 export * from "./v2-info-hint";
 export * from "./v2-section-nav";
 export * from "./v2-amount-in-words";

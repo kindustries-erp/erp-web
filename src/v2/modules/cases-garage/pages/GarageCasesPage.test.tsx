@@ -192,8 +192,8 @@ describe("trang phiếu dịch vụ garage V2", () => {
         "outstandingAmount",
         "costProgress",
         "remainingPayable",
-        "customerReceivableAmount",
-        "insurerReceivableAmount",
+        "customerOutstandingAmount",
+        "insurerOutstandingAmount",
       ].sort(),
     );
     expect(screen.queryByTestId("dashboard")).toBeNull();

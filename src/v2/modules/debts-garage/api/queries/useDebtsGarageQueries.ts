@@ -6,10 +6,14 @@ import type {
   DebtGroupRow,
   DebtHorizon,
   DebtListFilter,
+  DebtPartyKey,
 } from "@/v2/core/debts";
 import type { V2ModuleListData } from "@/v2/shared/components";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
-import { debtsGarageApi as api } from "../debtsGarageApi";
+import {
+  debtsGarageApi as api,
+  fetchDebtGroupAllocations,
+} from "../debtsGarageApi";
 import { debtsGarageKeys as keys } from "./debtsGarageKeys";
 
 const STALE = 30_000;
@@ -75,5 +79,26 @@ export const useDebtHorizonCasesQuery = (
     queryFn: () => api.horizonCases(horizon as DebtHorizon, query, groupBy),
     enabled: !!horizon,
     placeholderData: keepPreviousData,
+    staleTime: STALE,
+  });
+
+/** Phiếu thu/chi của một ô theo bên; chỉ tải khi popup mở (component chỉ mount lúc đó). */
+export const useDebtGroupAllocationsQuery = (
+  direction: DebtDirection,
+  groupBy: DebtGroupBy,
+  groupKey: string,
+  party: DebtPartyKey,
+) =>
+  useQuery({
+    queryKey: [
+      ...keys.all,
+      "allocations",
+      direction,
+      groupBy,
+      groupKey,
+      party,
+    ] as const,
+    queryFn: () =>
+      fetchDebtGroupAllocations(direction, groupBy, groupKey, party),
     staleTime: STALE,
   });
