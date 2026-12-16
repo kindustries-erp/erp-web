@@ -25,6 +25,7 @@ import {
   GARAGE_CASE_QUOTE_FIELDS,
   garageCaseQuoteViewText,
   type GarageCaseQuoteDraft,
+  type GarageCaseQuoteFlagKey,
   type GarageCaseQuoteKey,
 } from "../garageCaseEntryQuote.helper";
 import { GarageCaseEntryQuoteInput } from "../garage-case-entry-quote/GarageCaseEntryQuoteInput";
@@ -113,7 +114,7 @@ export function GarageCaseEntryInvoice({
   };
 
   const quoteItem = (
-    key: Exclude<GarageCaseQuoteKey, "isInsuranceVehicle" | "wantsInvoice">,
+    key: Exclude<GarageCaseQuoteKey, GarageCaseQuoteFlagKey>,
     fallback: string,
   ): V2DrawerFieldItem => {
     const field = QUOTE_MAP.get(key)!;
