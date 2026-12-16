@@ -6,9 +6,9 @@ import type {
   CaseProgressStatus,
   UpdateCaseProgressPayload,
 } from "../../domain/caseProgress.type";
-import { casesDashboardKeys } from "./casesDashboardKeys";
 import { caseProgressApi } from "../caseProgressApi";
 import { caseProgressKeys } from "./caseProgressKeys";
+import { invalidateCaseData } from "./invalidateCaseData";
 
 /** Cache gồm danh sách phân trang (`list`) và mảng đủ trang (`listAll`) dưới cùng tiền tố khóa. */
 type CachedProgress = CaseProgressListResponse | CaseProgressItem[];
@@ -53,10 +53,7 @@ function rollback(client: QueryClient, snapshot?: Snapshot) {
  */
 export function useCaseProgressMutations(branchId?: string) {
   const client = useQueryClient();
-  const refresh = () => {
-    void client.invalidateQueries({ queryKey: caseProgressKeys.all });
-    void client.invalidateQueries({ queryKey: casesDashboardKeys.all });
-  };
+  const refresh = () => void invalidateCaseData(client);
 
   const updateStatus = useMutation({
     mutationFn: (v: { id: string; status: CaseProgressStatus }) =>
