@@ -1,4 +1,4 @@
-// E2E Phiếu tiếp nhận và bàn giao xe (tab "Tiếp nhận xe" của /garage-cases-v2).
+// E2E Phiếu tiếp nhận và bàn giao xe (tab "Tiếp nhận xe" của /cases-garage).
 // A. Mở tab, tạo phiếu qua drawer (nhập khách + biển số, tải một loạt ảnh vào danh sách ảnh chung), Lưu → POST 201, phiếu Nháp.
 // B. Nhận xe qua hộp xác nhận → RECEIVED. C. Giao xe qua hộp xác nhận → DELIVERED, drawer chỉ xem (ReceptionInfoView).
 // D. Hủy phiếu: nút xác nhận khóa khi chưa nhập lý do, nhập lý do → CANCELLED, lý do hiện trong drawer.
@@ -21,7 +21,7 @@ if (!PASSWORD) {
 }
 const SHOTS = new URL("./.artifacts/", import.meta.url).pathname;
 mkdirSync(SHOTS, { recursive: true });
-const BASE = "/api/v2/vehicle-receptions-garage";
+const BASE = "/api/v2/cases-garage/receptions";
 const TEMPLATES = "/api/v2/vehicle-check-templates-garage";
 const TAG = Date.now().toString(36).slice(-5).toUpperCase();
 const PLATE = `E2E-${TAG}`;
@@ -141,7 +141,7 @@ const field = (label) =>
     )
     .first();
 const openReception = async (id) => {
-  await page.goto(`${WEB}/garage-cases-v2?tab=receptions&reception=${id}`, {
+  await page.goto(`${WEB}/cases-garage?tab=receptions&reception=${id}`, {
     waitUntil: "domcontentloaded",
   });
   await drawer().waitFor();
@@ -170,7 +170,7 @@ try {
 
   let receptionId = null;
   await step("A tạo phiếu qua drawer", page, async () => {
-    await page.goto(`${WEB}/garage-cases-v2?tab=receptions`, {
+    await page.goto(`${WEB}/cases-garage?tab=receptions`, {
       waitUntil: "domcontentloaded",
     });
     await page

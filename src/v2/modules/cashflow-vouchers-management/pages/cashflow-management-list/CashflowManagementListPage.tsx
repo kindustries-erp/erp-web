@@ -1,12 +1,18 @@
 import * as React from "react";
 import { Landmark } from "lucide-react";
-import { V2ModulePage, V2PermissionGate } from "@/v2/shared/components";
+import {
+  V2ModulePage,
+  V2ModulePageTabVariant,
+  V2PermissionGate,
+} from "@/v2/shared/components";
 import "../../cashflowManagement.locale";
 import { CashflowManagementActions } from "../../components/molecules/cashflow-management-actions";
+import { CashflowCompareDrawer } from "../../drawers/cashflow-compare-drawer/CashflowCompareDrawer";
 import { CashflowExportDrawer } from "../../drawers/cashflow-export-drawer";
 import { CashflowImportDrawer } from "../../drawers/cashflow-import-drawer";
 import { CashflowManagementDrawer } from "../../drawers/cashflow-management-drawer";
 import { CashflowManualDrawer } from "../../drawers/cashflow-manual-drawer";
+import { CashflowReconciliationDrawer } from "../../drawers/cashflow-reconciliation-drawer";
 import type { CashflowManagementRow } from "../../api/dtos/cashflowManagement.dto";
 import { CASHFLOW_MANAGEMENT_PERMISSIONS } from "./cashflowManagementList.config";
 import { useCashflowManagementListPage } from "./CashflowManagementListPage.hook";
@@ -18,7 +24,16 @@ export interface CashflowManagementListPageProps {
 const CashflowManagementListPageContent: React.FC<
   CashflowManagementListPageProps
 > = ({ className }) => {
-  const { t, tabs, drawer, actions } = useCashflowManagementListPage();
+  const {
+    t,
+    tabs,
+    drawer,
+    actions,
+    refreshStats,
+    compareIds,
+    openCompare,
+    closeCompare,
+  } = useCashflowManagementListPage();
 
   return (
     <V2ModulePage<CashflowManagementRow>
@@ -28,6 +43,9 @@ const CashflowManagementListPageContent: React.FC<
       description={t("v2.cashflowManagement.page.subtitle")}
       icon={<Landmark className="h-4 w-4" />}
       tabs={tabs}
+      onRefresh={refreshStats}
+      tabVariant={V2ModulePageTabVariant.STATUS_CHIP}
+      tabBarClassName="pb-0"
       syncUrl
       actions={
         actions && (
@@ -36,6 +54,9 @@ const CashflowManagementListPageContent: React.FC<
             onManual={() => actions.open("manual")}
             onImport={() => actions.open("import")}
             onExport={() => actions.open("export")}
+            onReconcile={
+              actions.canReconcile ? () => actions.open("reconcile") : undefined
+            }
           />
         )
       }
@@ -43,7 +64,18 @@ const CashflowManagementListPageContent: React.FC<
         <>
           <CashflowManagementDrawer
             recordId={drawer.openId}
+            initialTab={drawer.initialTab}
+            initialMode={drawer.initialMode}
             onClose={drawer.closeDetail}
+          />
+          <CashflowCompareDrawer
+            ids={compareIds}
+            onClose={closeCompare}
+            onReopen={openCompare}
+            onOpenDetail={(id) => {
+              closeCompare();
+              drawer.openDetail(id);
+            }}
           />
           {actions && (
             <>
@@ -57,6 +89,13 @@ const CashflowManagementListPageContent: React.FC<
                 open={actions.panel === "import"}
                 sourceType={actions.sourceType}
                 defaultAccountId={actions.accountId}
+                onClose={actions.close}
+              />
+              <CashflowReconciliationDrawer
+                open={actions.panel === "reconcile"}
+                sourceType={actions.sourceType}
+                defaultAccountId={actions.accountId}
+                canUpdate={actions.canUpdate}
                 onClose={actions.close}
               />
               <CashflowExportDrawer

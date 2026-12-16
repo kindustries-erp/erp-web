@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useIsFetching } from "@tanstack/react-query";
 import { Wallet } from "lucide-react";
 import type { CashflowVoucherRecord } from "@/v2/core/cashflow-vouchers";
 import {
@@ -18,6 +19,7 @@ import { useV2SearchParams } from "@/v2/shared/hooks/useV2SearchParams";
 import {
   GARAGE_CASHFLOW_DEFAULT_TAB,
   GARAGE_CASHFLOW_TAB_FILTERS,
+  GarageCashflowTab,
   isGarageCashflowTab,
 } from "./garageCashflowList.config";
 import {
@@ -36,7 +38,7 @@ export interface GarageCashflowListPageProps {
 }
 
 /**
- * Trang `/garage-cashflow-v2`: Tổng quan, Phiếu thu chi (gồm dự thu, dự chi) và phần công nợ
+ * Trang `/cashflow-garage`: Tổng quan, Phiếu thu chi (gồm dự thu, dự chi) và phần công nợ
  * (tab, khối tổng quan) do tầng ghép gắn thêm. Tab đang mở nằm trên URL (`?tab=`) nên rời trang rồi quay lại vẫn giữ.
  */
 const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
@@ -57,6 +59,14 @@ const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
     "stats",
   ]);
   const { onRefresh: refreshExtensionStats } = extension;
+  const refreshOwnOverview = useV2InvalidateQueries(garageCashflowKeys.all);
+  const isOwnOverviewFetching =
+    useIsFetching({ queryKey: garageCashflowKeys.all }) > 0;
+  const { onRefresh: refreshExtensionOverview } = extension.overview ?? {};
+  const refreshOverview = React.useCallback(() => {
+    refreshOwnOverview();
+    refreshExtensionOverview?.();
+  }, [refreshOwnOverview, refreshExtensionOverview]);
   const refreshStats = React.useCallback(() => {
     refreshOwnStats();
     refreshExtensionStats?.();
@@ -95,6 +105,15 @@ const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
             canCreate={state.canCreate}
             openCreate={state.openCreate}
             openExport={() => state.setExportOpen(true)}
+            onReload={
+              cashflowTab === GarageCashflowTab.OVERVIEW
+                ? refreshOverview
+                : undefined
+            }
+            isReloading={
+              cashflowTab === GarageCashflowTab.OVERVIEW &&
+              isOwnOverviewFetching
+            }
           />
         ) : (
           extension.actions

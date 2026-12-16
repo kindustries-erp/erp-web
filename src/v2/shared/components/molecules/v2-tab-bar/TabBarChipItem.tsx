@@ -91,6 +91,7 @@ export const TabBarChipItem: React.FC<TabBarChipItemProps> = ({
         tone={tone}
         pct={pct}
         total={total}
+        hidePercentage={tab.hidePercentage}
         isActive={isActive}
         badgeCount={tab.badgeCount !== undefined ? count : undefined}
       />

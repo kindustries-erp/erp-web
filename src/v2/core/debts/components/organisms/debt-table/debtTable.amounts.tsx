@@ -1,4 +1,9 @@
-import { V2Text, type V2Column } from "@/v2/shared/components";
+import type * as React from "react";
+import {
+  V2PaymentProgressCell,
+  V2Text,
+  type V2Column,
+} from "@/v2/shared/components";
 import { headerFilter } from "@/v2/shared/components/organisms/v2-standard-table/utils/v2HeaderFilterBuilder";
 import {
   NumberFilterOperator,
@@ -10,6 +15,7 @@ import { debtPartiesOf } from "../../../domain/rules/debtGroupBy.rule";
 import type {
   DebtAmounts,
   DebtDirection,
+  DebtPartyKey,
   DebtPartyType,
 } from "../../../domain/types/debtGroup.types";
 import { DebtAgingBadge } from "../../molecules/debt-aging-badge";
@@ -39,35 +45,112 @@ export function debtAmountColumn<T extends DebtAmounts>(
   };
 }
 
-const PARTY_KEY: Record<DebtPartyType, keyof DebtAmounts & string> = {
-  CUSTOMER: "customerBalance",
-  INSURER: "insurerBalance",
-  SUPPLIER: "supplierBalance",
-  COMMISSION_BROKER: "commissionBalance",
+type Money = keyof DebtAmounts & string;
+
+/** Bên công nợ: khóa API và ba cột tiền (tổng, đã thu/trả, còn nợ). */
+const PARTY: Record<DebtPartyType, [DebtPartyKey, Money, Money, Money]> = {
+  CUSTOMER: ["customer", "customerTotal", "customerPaid", "customerBalance"],
+  INSURER: ["insurer", "insurerTotal", "insurerPaid", "insurerBalance"],
+  SUPPLIER: ["supplier", "supplierTotal", "supplierPaid", "supplierBalance"],
+  COMMISSION_BROKER: [
+    "commission",
+    "commissionTotal",
+    "commissionPaid",
+    "commissionBalance",
+  ],
 };
 
-/** Cột phát sinh, đã trả, còn nợ, phần theo bên của chiều nợ, tuổi nợ lớn nhất. */
+/** Nội dung popup phiếu thu/chi của ô theo bên (module gọi API). */
+export type DebtPaymentDetailsRenderer<T> = (
+  row: T,
+  party: DebtPartyKey,
+) => React.ReactNode;
+
+/** Ô tiến độ: dòng chính còn nợ, dòng phụ đã thu/trả kèm %, dòng cuối tổng. Khóa cột là cột còn nợ. */
+function progressColumn<T extends DebtAmounts>(
+  key: Money,
+  label: string,
+  pick: (row: T) => [number, number, number],
+  paidLabel: string,
+  opts: {
+    size?: number;
+    mobileSlot?: V2MobileSlot;
+    details?: (row: T) => React.ReactNode;
+    detailsTitle?: string;
+  } = {},
+): V2Column<T> {
+  return {
+    key,
+    ...headerFilter.amount(label),
+    size: opts.size ?? 170,
+    align: TableColumnAlign.RIGHT,
+    mobileSlot: opts.mobileSlot ?? "hidden",
+    summary: { variant: "amount", metricTitle: label },
+    cell: (row) => {
+      const [total, paid, balance] = pick(row);
+      return (
+        <V2PaymentProgressCell
+          total={total || null}
+          paid={paid}
+          balance={total || balance ? balance : null}
+          paidLabel={paidLabel}
+          details={paid > 0 ? opts.details?.(row) : undefined}
+          detailsTitle={opts.detailsTitle}
+        />
+      );
+    },
+  };
+}
+
+/**
+ * Cột tổng phải thu/phải trả (gộp phát sinh, đã thanh toán, còn nợ vào một ô), các bên của chiều nợ
+ * (ô theo bên, bấm mở phiếu thu/chi), tuổi nợ lớn nhất. Lọc, sắp xếp, dòng tổng theo số còn nợ.
+ */
 export function debtMoneyColumns<T extends DebtAmounts>(
   t: DebtTranslate,
   direction: DebtDirection,
   withParties: boolean,
+  renderDetails?: DebtPaymentDetailsRenderer<T>,
 ): V2Column<T>[] {
   const f = (k: string, fb: string) => t(`v2.debts.fields.${k}`, fb);
+  const receivable = direction === "RECEIVABLE";
+  const paidLabel = receivable
+    ? f("received", "Đã thu")
+    : f("paidOut", "Đã trả");
   const parties = withParties
-    ? debtPartiesOf(direction).map((p) =>
-        debtAmountColumn<T>(PARTY_KEY[p], t(`v2.debts.parties.${p}`, p), {
-          size: 130,
-        }),
-      )
+    ? debtPartiesOf(direction).map((p) => {
+        const [party, total, paid, balance] = PARTY[p];
+        const label = t(`v2.debts.parties.${p}`, p);
+        const title = (
+          receivable
+            ? f("receiptsTitle", "Phiếu thu {{party}}")
+            : f("paymentsTitle", "Phiếu chi {{party}}")
+        ).replace("{{party}}", label);
+        return progressColumn<T>(
+          balance,
+          t(`v2.debts.partyColumns.${p}`, label),
+          (row) =>
+            [row[total], row[paid], row[balance]] as [number, number, number],
+          paidLabel,
+          {
+            details: renderDetails
+              ? (row) => renderDetails(row, party)
+              : undefined,
+            detailsTitle: title,
+          },
+        );
+      })
     : [];
   return [
-    debtAmountColumn<T>("totalAmount", f("totalAmount", "Phát sinh")),
-    debtAmountColumn<T>("paidAmount", f("paidAmount", "Đã thanh toán")),
-    debtAmountColumn<T>("balanceAmount", f("balanceAmount", "Còn nợ"), {
-      size: 150,
-      mobileSlot: "meta",
-      strong: true,
-    }),
+    progressColumn<T>(
+      "balanceAmount",
+      receivable
+        ? f("receivableTotal", "Tổng phải thu")
+        : f("payableTotal", "Tổng phải trả"),
+      (row) => [row.totalAmount, row.paidAmount, row.balanceAmount],
+      paidLabel,
+      { size: 180, mobileSlot: "meta" },
+    ),
     ...parties,
     {
       key: "maxAgingDays",

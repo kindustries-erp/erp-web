@@ -3,6 +3,7 @@ import { cn } from "@/v2/shared/utils/cn";
 import { V2SidebarIcon } from "@/v2/shared/components/atoms/v2-sidebar-icon";
 import { V2Icon, ChevronRight } from "@/v2/shared/components/atoms/v2-icon";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
+import { AppTooltip } from "@/v2/shared/components/atoms/v2-tooltip";
 import { Badge } from "@/v2/shared/ui";
 import {
   DropdownMenu,
@@ -32,57 +33,58 @@ export const V2SidebarSubGroup: React.FC<V2SidebarSubGroupProps> = ({
       {...props}
     >
       <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild>
-          {isCollapsed ? (
-            <button
-              type="button"
-              data-testid={`v2-sidebar-subgroup-trigger-${item.id}`}
-              title={item.label}
-              aria-label={item.label}
-              className={cn(
-                "group relative flex h-9 w-full items-center justify-center rounded-lg transition-colors outline-none cursor-pointer",
-                "text-muted-fg hover:bg-[color:var(--sidebar-hover-bg,rgba(0,0,0,0.04))] hover:text-foreground dark:hover:bg-[color:var(--sidebar-hover-bg,rgba(255,255,255,0.06))]",
-                "data-[state=open]:bg-[color:var(--sidebar-hover-bg,rgba(255,255,255,0.06))] data-[state=open]:text-foreground",
-                hasActiveChild &&
-                  "!text-[color:var(--sidebar-active-fg,var(--foreground))] font-semibold bg-[color:var(--sidebar-active-bg,rgba(0,0,0,0.06))] shadow-xs",
-              )}
-            >
-              <V2SidebarIcon icon={item.icon} isActive={hasActiveChild} />
-              {hasActiveChild && (
-                <span className="absolute right-1 top-2 h-1.5 w-1.5 rounded-full bg-primary" />
-              )}
-            </button>
-          ) : (
-            <div
-              role="button"
-              tabIndex={0}
-              data-testid={`v2-sidebar-subgroup-trigger-${item.id}`}
-              aria-label={item.label}
-              className={cn(
-                "group flex min-h-[34px] items-center gap-2 mx-2 px-2 py-[7px] rounded-md cursor-pointer whitespace-nowrap overflow-hidden text-sm font-medium transition-colors select-none outline-none",
-                "text-muted-fg opacity-85 hover:opacity-100 hover:bg-[color:var(--sidebar-hover-bg,rgba(0,0,0,0.04))] hover:text-[color:var(--sidebar-hover-fg,var(--foreground))]",
-                "data-[state=open]:bg-[color:var(--sidebar-hover-bg,rgba(255,255,255,0.06))] data-[state=open]:text-[color:var(--sidebar-hover-fg,var(--foreground))] data-[state=open]:opacity-100",
-                hasActiveChild &&
-                  "!text-[color:var(--sidebar-active-fg,var(--foreground))] font-semibold opacity-100 bg-[color:var(--sidebar-active-bg,rgba(0,0,0,0.06))] shadow-xs",
-              )}
-            >
-              <V2SidebarIcon icon={item.icon} isActive={hasActiveChild} />
-
-              <V2Text
-                as="span"
-                variant="body-sm"
-                truncate
-                className="nav-label flex-1 text-left text-sm text-inherit font-inherit"
+        <AppTooltip content={item.label} side="right" disabled={!isCollapsed}>
+          <DropdownMenuTrigger asChild>
+            {isCollapsed ? (
+              <button
+                type="button"
+                data-testid={`v2-sidebar-subgroup-trigger-${item.id}`}
+                aria-label={item.label}
+                className={cn(
+                  "group relative flex h-9 w-full items-center justify-center rounded-lg transition-colors outline-none cursor-pointer",
+                  "text-muted-fg hover:bg-[color:var(--sidebar-hover-bg,rgba(0,0,0,0.04))] hover:text-foreground dark:hover:bg-[color:var(--sidebar-hover-bg,rgba(255,255,255,0.06))]",
+                  "data-[state=open]:bg-[color:var(--sidebar-hover-bg,rgba(255,255,255,0.06))] data-[state=open]:text-foreground",
+                  hasActiveChild &&
+                    "!text-[color:var(--sidebar-active-fg,var(--foreground))] font-semibold bg-[color:var(--sidebar-active-bg,rgba(0,0,0,0.06))] shadow-xs",
+                )}
               >
-                {item.label}
-              </V2Text>
+                <V2SidebarIcon icon={item.icon} isActive={hasActiveChild} />
+                {hasActiveChild && (
+                  <span className="absolute right-1 top-2 h-1.5 w-1.5 rounded-full bg-primary" />
+                )}
+              </button>
+            ) : (
+              <div
+                role="button"
+                tabIndex={0}
+                data-testid={`v2-sidebar-subgroup-trigger-${item.id}`}
+                aria-label={item.label}
+                className={cn(
+                  "group flex min-h-[34px] items-center gap-2 mx-2 px-2 py-[7px] rounded-md cursor-pointer whitespace-nowrap overflow-hidden text-sm font-medium transition-colors select-none outline-none",
+                  "text-muted-fg opacity-85 hover:opacity-100 hover:bg-[color:var(--sidebar-hover-bg,rgba(0,0,0,0.04))] hover:text-[color:var(--sidebar-hover-fg,var(--foreground))]",
+                  "data-[state=open]:bg-[color:var(--sidebar-hover-bg,rgba(255,255,255,0.06))] data-[state=open]:text-[color:var(--sidebar-hover-fg,var(--foreground))] data-[state=open]:opacity-100",
+                  hasActiveChild &&
+                    "!text-[color:var(--sidebar-active-fg,var(--foreground))] font-semibold opacity-100 bg-[color:var(--sidebar-active-bg,rgba(0,0,0,0.06))] shadow-xs",
+                )}
+              >
+                <V2SidebarIcon icon={item.icon} isActive={hasActiveChild} />
 
-              <span className="nav-arrow-el ml-auto text-2xs opacity-60 flex-shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-90 group-data-[state=open]:opacity-100">
-                <V2Icon icon={ChevronRight} size={13} strokeWidth={2} />
-              </span>
-            </div>
-          )}
-        </DropdownMenuTrigger>
+                <V2Text
+                  as="span"
+                  variant="body-sm"
+                  truncate
+                  className="nav-label flex-1 text-left text-sm text-inherit font-inherit"
+                >
+                  {item.label}
+                </V2Text>
+
+                <span className="nav-arrow-el ml-auto text-2xs opacity-60 flex-shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-90 group-data-[state=open]:opacity-100">
+                  <V2Icon icon={ChevronRight} size={13} strokeWidth={2} />
+                </span>
+              </div>
+            )}
+          </DropdownMenuTrigger>
+        </AppTooltip>
 
         <DropdownMenuContent
           side="right"

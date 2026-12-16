@@ -1,5 +1,11 @@
 import * as React from "react";
-import { V2Badge, V2StandardDrawer } from "@/v2/shared/components";
+import {
+  V2Badge,
+  V2DrawerSize,
+  V2StandardDrawer,
+} from "@/v2/shared/components";
+import type { DrawerAction } from "@/v2/shared/components/organisms/v2-standard-drawer";
+import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2FilterOption } from "@/v2/shared/types/v2-table";
 import type {
@@ -9,14 +15,24 @@ import type {
   InvoiceRow,
   UpdateInvoicePayload,
 } from "../domain/invoice.types";
-import { InvoiceAttachmentsTab } from "./InvoiceAttachmentsTab";
-import { InvoiceEditForm } from "./InvoiceEditForm";
-import { InvoicePartnerInfoView } from "./InvoicePartnerInfoView";
+import { buildInvoiceDrawerActions } from "./InvoiceShapeDetailDrawer.actions";
 import { useInvoiceShapeDetailDrawer } from "./InvoiceShapeDetailDrawer.hook";
-import { InvoiceDetailInfoView } from "./InvoiceDetailInfoView";
+import { useInvoiceDrawerTabs } from "./InvoiceShapeDetailDrawer.tabs";
+
+/** Tab Cấn trừ & liên kết do module cấp. */
+export interface InvoiceDrawerNetoffTab {
+  content: React.ReactNode;
+  /** Nút ở footer khi đang mở tab này. */
+  actions?: DrawerAction[];
+  /** Còn phiếu nháp chưa cấn: đóng drawer phải hỏi. */
+  dirty?: boolean;
+}
 
 export interface InvoiceShapeDetailDrawerProps {
-  invoice: InvoiceRow;
+  invoice?: InvoiceRow;
+  invoiceId?: string;
+  loading?: boolean;
+  error?: string | null;
   open: boolean;
   onClose: () => void;
   initialTab?: InvoiceDetailTabKey;
@@ -26,13 +42,38 @@ export interface InvoiceShapeDetailDrawerProps {
   canEdit?: boolean;
   saving?: boolean;
   onSave?: (payload: UpdateInvoicePayload) => Promise<void>;
+  /** Không truyền thì không có tab Cấn trừ & liên kết. */
+  netoffTab?: InvoiceDrawerNetoffTab;
+  onTabChange?: (tab: string) => void;
 }
+
+const EMPTY_INVOICE: InvoiceRow = {
+  id: "",
+  direction: "IN",
+  invoiceNo: "",
+  serialNo: "",
+  invoiceDate: "",
+  partner: "",
+  taxCode: "",
+  taxTab: "new",
+  branchId: "",
+  preVat: 0,
+  vat: 0,
+  total: 0,
+  paid: 0,
+  posting: "UNPOSTED",
+  note: "",
+  status: "ISSUED",
+};
 
 /** Drawer chi tiết & chỉnh sửa nhanh hóa đơn V2: Thông tin, Đối tượng, Tài liệu */
 export const InvoiceShapeDetailDrawer: React.FC<
   InvoiceShapeDetailDrawerProps
 > = ({
   invoice,
+  invoiceId,
+  loading = false,
+  error = null,
   open,
   onClose,
   initialTab = "info",
@@ -42,110 +83,101 @@ export const InvoiceShapeDetailDrawer: React.FC<
   canEdit = false,
   saving = false,
   onSave,
+  netoffTab,
+  onTabChange,
 }) => {
   const { t } = useV2Translation();
-  const state = useInvoiceShapeDetailDrawer(invoice, open, mode, onSave);
-
-  const tabs = React.useMemo(
-    () => [
-      {
-        key: "info",
-        label: t("v2.invoices.detail.tabInfo", "Thông tin"),
-        content:
-          state.drawerMode === "edit" ? (
-            <InvoiceEditForm
-              branchIds={state.branchIds}
-              onBranchIdsChange={state.setBranchIds}
-              notes={state.notes}
-              onNotesChange={state.setNotes}
-              branchOptions={branchOptions}
-              isPosted={state.isPosted}
-            />
-          ) : (
-            <InvoiceDetailInfoView invoice={invoice} branchMap={branchMap} />
-          ),
-      },
-      {
-        key: "partner",
-        label: t("v2.invoices.detail.tabPartner", "Đối tượng"),
-        content: <InvoicePartnerInfoView invoice={invoice} />,
-      },
-      {
-        key: "documents",
-        label: t("v2.invoices.detail.tabDocuments", "Tài liệu"),
-        badgeCount: state.attachmentCount,
-        content: <InvoiceAttachmentsTab api={state.api} />,
-      },
-    ],
-    [
-      branchMap,
-      branchOptions,
-      invoice,
-      state.api,
-      state.attachmentCount,
-      state.branchIds,
-      state.drawerMode,
-      state.isPosted,
-      state.notes,
-      state.setBranchIds,
-      state.setNotes,
-      t,
-    ],
+  const { isMobile } = useViewport();
+  const resolvedInvoice = invoice ?? EMPTY_INVOICE;
+  const state = useInvoiceShapeDetailDrawer(
+    resolvedInvoice,
+    open && Boolean(invoice),
+    mode,
+    initialTab,
+    onSave,
   );
-
-  const actions =
-    state.drawerMode === "edit"
-      ? [
-          {
-            label: t("v2.invoices.actions.cancel", "Hủy"),
-            onClick: () => state.setDrawerMode("view"),
-          },
-          {
-            label: t("v2.invoices.actions.save", "Lưu thay đổi"),
-            variant: "primary" as const,
-            loading: saving,
-            onClick: () => void state.handleSave(),
-          },
-        ]
-      : [
-          ...(canEdit && onSave && invoice.status !== "CANCELLED"
-            ? [
-                {
-                  label: t("v2.invoices.actions.edit", "Chỉnh sửa"),
-                  onClick: () => state.setDrawerMode("edit"),
-                },
-              ]
-            : []),
-          {
-            label: t("v2.invoices.actions.close", "Đóng"),
-            onClick: onClose,
-          },
-        ];
+  const builtTabs = useInvoiceDrawerTabs({
+    invoice: resolvedInvoice,
+    state,
+    branchOptions,
+    branchMap,
+    netoffContent: netoffTab?.content,
+  });
+  const tabs = invoice ? builtTabs : [];
+  // Tab Cấn trừ bị ẩn (không có quyền) thì quay về Thông tin, không để trống.
+  const activeTab = tabs.some((item) => item.key === state.tab)
+    ? state.tab
+    : "info";
+  const dirty = state.dirty || !!netoffTab?.dirty;
+  const editable =
+    Boolean(invoice) && canEdit && !!onSave && invoice?.status !== "CANCELLED";
+  const startEdit =
+    editable && state.drawerMode === "view"
+      ? () => {
+          state.startEdit();
+          onTabChange?.("info");
+        }
+      : undefined;
+  const actions = invoice
+    ? buildInvoiceDrawerActions({
+        t,
+        state: { ...state, tab: activeTab },
+        dirty,
+        saving,
+        mobileEdit: isMobile ? startEdit : undefined,
+        netoffActions: netoffTab?.actions,
+        onClose,
+      })
+    : [];
+  const number = invoice
+    ? `${invoice.serialNo ? `${invoice.serialNo}-` : ""}${invoice.invoiceNo}`
+    : "";
 
   return (
     <V2StandardDrawer
-      id={`invoice:${invoice.id}`}
+      id={`invoice:${invoice?.id ?? invoiceId ?? ""}`}
       open={open}
+      loading={loading}
+      error={error}
       mode={state.drawerMode}
       onClose={onClose}
-      miniView={{
-        docType: "invoice",
-        recordId: invoice.id,
-        title: `${invoice.serialNo ? `${invoice.serialNo}-` : ""}${invoice.invoiceNo}`,
-        subtitle: invoice.partner,
-      }}
-      title={`${t("v2.invoices.detail.titlePrefix", "Hóa đơn")} ${invoice.serialNo ? `${invoice.serialNo}-` : ""}${invoice.invoiceNo}`}
-      subtitle={invoice.partner}
-      titleExtra={
-        <V2Badge variant={state.isPosted ? "success" : "warning"}>
-          {state.isPosted
-            ? t("v2.invoices.status.posted", "Đã hạch toán")
-            : t("v2.invoices.status.unposted", "Chưa hạch toán")}
-        </V2Badge>
+      onToggleEdit={startEdit}
+      onCancelEdit={state.drawerMode === "edit" ? state.cancelEdit : undefined}
+      confirmOnClose={dirty}
+      confirmOnCancelEdit={state.dirty}
+      enableMiniView={Boolean(invoice)}
+      miniView={
+        invoice
+          ? {
+              docType: "invoice",
+              recordId: invoice.id,
+              title: number,
+              subtitle: invoice.partner,
+            }
+          : undefined
       }
-      size="xl"
+      title={
+        invoice
+          ? `${t("v2.invoices.detail.titlePrefix", "Hóa đơn")} ${number}`
+          : t("v2.financeInvoiceSync.detail.title", "Chi tiết hóa đơn")
+      }
+      subtitle={invoice?.partner}
+      titleExtra={
+        invoice ? (
+          <V2Badge variant={state.isPosted ? "success" : "warning"}>
+            {state.isPosted
+              ? t("v2.invoices.status.posted", "Đã hạch toán")
+              : t("v2.invoices.status.unposted", "Chưa hạch toán")}
+          </V2Badge>
+        ) : undefined
+      }
+      size={V2DrawerSize.MD}
       tabs={tabs}
-      defaultTabKey={initialTab}
+      activeTabKey={activeTab}
+      onTabChange={(key) => {
+        state.setTab(key);
+        onTabChange?.(key);
+      }}
       actions={actions}
     />
   );

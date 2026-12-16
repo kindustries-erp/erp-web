@@ -175,6 +175,8 @@ describe("DebtGroupDrawer", () => {
           licensePlate: "30A12345",
           customerName: "Khách mẫu A",
           receivableBalance: null,
+          payableAmount: 12_000_000,
+          remainingPayable: 4_000_000,
         },
         amount: 4_000_000,
       },

@@ -1,6 +1,7 @@
 import * as React from "react";
 import {
   activeGarageCaseLines,
+  applyGarageCaseLinesChange,
   buildGarageCaseEntrySavePlan,
   createGarageCaseEntryDraft,
   createGarageCaseLineDraft,
@@ -14,7 +15,9 @@ import {
   type GarageCaseEntryLineDraft,
   type GarageCaseHeaderDraft,
   type GarageCaseQuoteDraft,
+  type GarageCaseStatus,
 } from "@/v2/core/cases-garage";
+import { revealV2Section } from "@/v2/shared/components/molecules/v2-section-nav";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -29,12 +32,16 @@ interface Session {
   caseId: string;
   header: GarageCaseHeaderDraft;
   quote: GarageCaseQuoteDraft;
+  /** Trạng thái nháp: chỉ gửi lên API khi bấm Lưu thay đổi. */
+  status: GarageCaseStatus;
   /** Null: bảng theo dòng đang lưu (sau khi lưu dòng lỗi giữa chừng). */
   lines: GarageCaseEntryLineDraft[] | null;
   errors: GarageCaseEntryErrors | null;
 }
 
-type EntryEditInput = Parameters<typeof useGarageCaseConfigEdit>[0];
+type EntryEditInput = Parameters<typeof useGarageCaseConfigEdit>[0] & {
+  onCommitStatus?: (status: GarageCaseStatus) => Promise<void>;
+};
 
 const toast = (title: string, variant: "success" | "destructive") =>
   useV2ToastStore.getState().showToast({ title, variant });
@@ -63,22 +70,39 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
   if (stored && (!config.editing || stored.caseId !== caseId)) setStored(null);
   if (config.editing && record && stored?.caseId !== caseId) {
     const { header, quote, lines } = createGarageCaseEntryDraft(record);
-    setStored({ caseId, header, quote, lines, errors: null });
+    setStored({
+      caseId,
+      header,
+      quote,
+      status: record.status,
+      lines,
+      errors: null,
+    });
   }
 
-  const draft: GarageCaseEntryDraft | null =
-    active && record
-      ? {
-          header: active.header,
-          quote: active.quote,
-          lines: active.lines ?? linesOf(record),
-        }
-      : null;
-  const plan =
-    draft && record
-      ? buildGarageCaseEntrySavePlan(record, draft, configPayload)
-      : null;
-  const dirty = Boolean(plan && !isGarageCaseEntryPlanEmpty(plan));
+  const draft: GarageCaseEntryDraft | null = React.useMemo(
+    () =>
+      active && record
+        ? {
+            header: active.header,
+            quote: active.quote,
+            lines: active.lines ?? linesOf(record),
+          }
+        : null,
+    [active, record],
+  );
+  const plan = React.useMemo(
+    () =>
+      draft && record
+        ? buildGarageCaseEntrySavePlan(record, draft, configPayload)
+        : null,
+    [draft, record, configPayload],
+  );
+  const statusDirty = Boolean(
+    active && record && active.status !== record.status,
+  );
+  const dirty =
+    Boolean(plan && !isGarageCaseEntryPlanEmpty(plan)) || statusDirty;
   const update = (patch: Partial<Session>) =>
     setStored((current) => current && { ...current, ...patch });
 
@@ -87,6 +111,12 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
     const errors = validateGarageCaseEntryDraft(draft, record);
     update({ errors });
     if (errors) {
+      const firstError = errors.header.length
+        ? "header"
+        : errors.quote.length
+          ? "quote"
+          : "lines";
+      revealV2Section(firstError);
       toast(
         t(
           "v2.garageCasesPage.toast.entryInvalid",
@@ -97,7 +127,12 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
       return;
     }
     try {
-      await mutations.saveEntry(plan);
+      if (!isGarageCaseEntryPlanEmpty(plan)) {
+        await mutations.saveEntry(plan);
+      }
+      if (statusDirty && active && input.onCommitStatus) {
+        await input.onCommitStatus(active.status);
+      }
       toast(
         t("v2.garageCasesPage.toast.entrySaved", "Đã lưu phiếu"),
         "success",
@@ -149,8 +184,10 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
           errors: active?.errors ?? null,
           onHeaderChange: (header: GarageCaseHeaderDraft) => update({ header }),
           onQuoteChange: (quote: GarageCaseQuoteDraft) => update({ quote }),
-          onLinesChange: (lines: GarageCaseEntryLineDraft[]) =>
-            update({ lines }),
+          onLinesChange: (lines: GarageCaseEntryLineDraft[]) => {
+            const next = applyGarageCaseLinesChange(draft, lines);
+            update({ lines: next.lines, quote: next.quote });
+          },
           onAddLine: (productTypeCode?: string) => {
             seq.current += 1;
             update({
@@ -165,6 +202,8 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
     /** Về KGara chỉ khi không sửa và có quyền; bỏ trống thì ẩn nút. */
     onRevert: !config.editing && config.onStart ? revert : undefined,
     reverting: mutations.reverting,
+    pendingStatus: active?.status,
+    onStatusChange: (status: GarageCaseStatus) => update({ status }),
   };
 }
 

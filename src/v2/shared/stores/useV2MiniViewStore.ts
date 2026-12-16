@@ -7,6 +7,7 @@ export type MiniViewDocType =
   | "procurement_request"
   | "procurement_order"
   | "cashflow_voucher"
+  | "cashflow_management"
   | "purchase_order"
   | "sales_order"
   | "traceability_canvas"

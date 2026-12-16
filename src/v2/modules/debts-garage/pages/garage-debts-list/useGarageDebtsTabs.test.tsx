@@ -17,7 +17,7 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
 );
 
 beforeEach(() => {
-  window.history.replaceState(null, "", "/garage-cashflow-v2");
+  window.history.replaceState(null, "", "/cashflow-garage");
   window.sessionStorage.clear();
 });
 

@@ -44,4 +44,8 @@ export interface V2SectionNavProps {
   ariaLabel: string;
   className?: string;
   "data-testid"?: string;
+  /** Mục đang chọn do nơi dùng quản (nội dung chia nhiều tab/cột, không suy được từ vị trí cuộn). */
+  activeKey?: string;
+  /** Gọi khi bấm một mục, trước khi cuộn tới nhóm (nếu nhóm đang có trong vùng cuộn). */
+  onSelect?: (key: string) => void;
 }

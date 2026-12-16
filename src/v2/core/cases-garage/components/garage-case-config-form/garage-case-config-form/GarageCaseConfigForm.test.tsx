@@ -56,7 +56,7 @@ describe("GarageCaseConfigForm", () => {
     renderForm(caseDetail({ accountKey: "OJ" }));
     expect(
       screen.getByRole("combobox", {
-        name: /Phân loại phiếu|Case classification/,
+        name: /Phân loại|Classification/,
       }),
     ).toBeDisabled();
     expect(box(DEBT)).toBeDisabled();

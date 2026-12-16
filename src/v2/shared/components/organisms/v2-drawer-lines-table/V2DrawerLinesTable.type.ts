@@ -8,9 +8,10 @@ export interface V2DrawerLinesColumn {
   headerTitle?: string;
   /** Độ rộng cố định (px). Bỏ qua khi `grow` = true */
   width?: number;
-  /** Cột co giãn lấy phần còn lại; `minWidth` làm sàn */
+  /** Cột co giãn lấy phần còn lại; `minWidth` làm sàn, `maxWidth` làm trần */
   grow?: boolean;
   minWidth?: number;
+  maxWidth?: number;
   align?: "left" | "center" | "right";
   /** Cho phép xuống dòng (tên, ghi chú). Mặc định: một dòng, cắt bằng ellipsis */
   wrap?: boolean;
@@ -29,6 +30,8 @@ export interface V2DrawerLinesTableProps<R> {
   /** Ô tổng ở chân bảng theo id cột; các cột trước cột đầu tiên có giá trị gộp vào nhãn */
   footerCells?: Record<string, React.ReactNode>;
   footerLabel?: React.ReactNode;
+  /** Số cột trống đầu hàng footer trước `footerLabel` (ví dụ bỏ qua cột `#`). */
+  footerOffsetCols?: number;
   emptyLabel?: React.ReactNode;
   /** Chiều cao tối đa của vùng cuộn; header và chân bảng được dính khi cuộn */
   maxHeight?: string;
@@ -37,5 +40,5 @@ export interface V2DrawerLinesTableProps<R> {
 /** Kích thước và căn lề của một cột, dùng trong cấu hình cột của từng bảng dòng */
 export type V2DrawerLinesLayout = Pick<
   V2DrawerLinesColumn,
-  "width" | "grow" | "minWidth" | "align" | "wrap"
+  "width" | "grow" | "minWidth" | "maxWidth" | "align" | "wrap"
 >;

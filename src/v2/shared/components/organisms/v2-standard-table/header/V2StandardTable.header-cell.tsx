@@ -5,7 +5,10 @@ import { flexRender } from "@tanstack/react-table";
 import type { Header } from "@tanstack/react-table";
 import { GripVertical } from "lucide-react";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
-import { V2Tooltip } from "@/v2/shared/components/atoms/v2-tooltip";
+import {
+  AppTooltip,
+  useEllipsisTooltip,
+} from "@/v2/shared/components/atoms/v2-tooltip";
 import { V2ColumnHeaderFilter } from "@/v2/shared/components/molecules/v2-column-header-filter";
 import { TableHead } from "@/v2/shared/ui";
 import { cn } from "@/v2/shared/utils/cn";
@@ -116,12 +119,14 @@ function V2TableHeaderCellInner<T>({
       </V2Text>
     );
 
+  const hasCustomTooltip = Boolean(column?.tooltip);
   const headerTooltip = !isCompactUtility
     ? (column?.tooltip ?? column?.label)
     : undefined;
+  const ellipsis = useEllipsisTooltip<HTMLDivElement>();
 
   const innerContent = canReorder ? (
-    <div className="flex min-w-0 items-center gap-0.5">
+    <div ref={ellipsis.targetRef} className="flex min-w-0 items-center gap-0.5">
       <GripVertical
         aria-hidden
         className="h-3 w-3 shrink-0 text-muted-fg/50 opacity-0 transition-opacity group-hover/th:opacity-100"
@@ -129,7 +134,9 @@ function V2TableHeaderCellInner<T>({
       <div className="min-w-0 flex-1">{content}</div>
     </div>
   ) : (
-    <div className="min-w-0">{content}</div>
+    <div ref={ellipsis.targetRef} className="min-w-0">
+      {content}
+    </div>
   );
 
   const dragStyle: React.CSSProperties = {
@@ -163,9 +170,14 @@ function V2TableHeaderCellInner<T>({
       )}
     >
       {headerTooltip && !isDragging ? (
-        <V2Tooltip content={headerTooltip} side={V2PopoverSide.TOP}>
+        <AppTooltip
+          content={headerTooltip}
+          side={V2PopoverSide.TOP}
+          open={hasCustomTooltip ? undefined : ellipsis.open}
+          onOpenChange={hasCustomTooltip ? undefined : ellipsis.onOpenChange}
+        >
           {innerContent}
-        </V2Tooltip>
+        </AppTooltip>
       ) : (
         innerContent
       )}

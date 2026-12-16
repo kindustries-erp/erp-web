@@ -71,6 +71,8 @@ export const breadcrumbEn = {
   catalogFunds: "Cash Funds",
   catalogBank: "Bank Accounts",
   catalogAccounts: "Chart of Accounts",
+  postingRules: "Posting rules",
+  journalV2: "General journal (v2)",
   garage: "Garage",
   garageDashboard: "Garage Dashboard",
   garageCases: "Garage Activities",

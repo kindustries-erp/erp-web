@@ -6,7 +6,10 @@ import {
 } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatV2Phone } from "@/v2/shared/utils/v2Phone";
-import type { GarageCustomerRecord } from "../../../domain/garageCustomer";
+import {
+  isCompanyCustomer,
+  type GarageCustomerRecord,
+} from "../../../domain/garageCustomer";
 
 export interface GarageCustomerInfoViewProps {
   record: GarageCustomerRecord;
@@ -20,6 +23,29 @@ export function GarageCustomerInfoView({
 }: GarageCustomerInfoViewProps) {
   const { t } = useV2Translation();
   const phone = formatV2Phone(record.phone);
+  const company = isCompanyCustomer(record.customerType);
+  const identityRows: DrawerRowConfig[] = company
+    ? [
+        {
+          key: "taxCode",
+          label: t(k("taxCode"), "Mã số thuế"),
+          value: record.taxCode || "—",
+          copyable: Boolean(record.taxCode),
+        },
+      ]
+    : [
+        {
+          key: "identityNumber",
+          label: t(k("identityNumber"), "CCCD"),
+          value: record.identityNumber || "—",
+          copyable: Boolean(record.identityNumber),
+        },
+        {
+          key: "birthDate",
+          label: t(k("birthDate"), "Ngày sinh"),
+          value: formatDisplayDate(record.birthDate) || "—",
+        },
+      ];
   const rows: DrawerRowConfig[] = [
     {
       key: "code",
@@ -27,7 +53,21 @@ export function GarageCustomerInfoView({
       value: record.code,
       copyable: true,
     },
-    { key: "name", label: t(k("name"), "Tên khách hàng"), value: record.name },
+    {
+      key: "customerType",
+      label: t(k("customerType"), "Loại khách"),
+      value: t(
+        `v2.garageCustomersPage.customerTypes.${record.customerType}`,
+        record.customerType,
+      ),
+    },
+    {
+      key: "name",
+      label: company
+        ? t(k("companyName"), "Tên công ty")
+        : t(k("name"), "Tên khách hàng"),
+      value: record.name,
+    },
     {
       key: "phone",
       label: t(k("phone"), "Số điện thoại"),
@@ -41,17 +81,7 @@ export function GarageCustomerInfoView({
       value: record.email || "—",
       copyable: Boolean(record.email),
     },
-    {
-      key: "birthDate",
-      label: t(k("birthDate"), "Ngày sinh"),
-      value: formatDisplayDate(record.birthDate) || "—",
-    },
-    {
-      key: "taxCode",
-      label: t(k("taxCode"), "Mã số thuế"),
-      value: record.taxCode || "—",
-      copyable: Boolean(record.taxCode),
-    },
+    ...identityRows,
     {
       key: "address",
       label: t(k("address"), "Địa chỉ"),

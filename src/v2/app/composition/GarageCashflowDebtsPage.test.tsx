@@ -12,6 +12,7 @@ vi.mock("@/v2/shared/hooks/useV2InvalidateQueries", () => ({
 }));
 vi.mock("@/v2/modules/debts-garage", () => ({
   debtsStatsKey: ["debts", "stats"],
+  debtsGarageKeys: { all: ["debts-garage"] },
   GARAGE_DEBTS_SHARED_PARAMS: ["groupBy"],
   useDebtsStatsQuery: () => ({ data: undefined }),
   useGarageDebtsTabs: ({ activeKey }: { activeKey: string }) => ({

@@ -37,8 +37,8 @@ describe("cột tài chính", () => {
       "revenue",
       "cost",
       "profit",
-      "customerReceivableAmount",
-      "insurerReceivableAmount",
+      "customerOutstandingAmount",
+      "insurerOutstandingAmount",
       "totalAmountWithTax",
       "outstandingAmount",
       "costProgress",
@@ -73,16 +73,36 @@ describe("cột tài chính", () => {
     expect(container).toHaveTextContent(money(0));
   });
 
-  it("tiến độ thu hiện đã thu, phần trăm và tổng; còn thu ở chú thích", () => {
+  it("tổng phải thu: dòng chính còn thu, dòng phụ đã thu kèm %, dòng cuối tổng", () => {
     const { container } = render(
       <>{column(Key.RECEIVABLE_PROGRESS).cell(caseItem(), 0)}</>,
     );
+    expect(container).toHaveTextContent(money(600_000));
+    expect(container).toHaveTextContent(`Đã thu ${money(400_000)}`);
     expect(container).toHaveTextContent("40%");
-    expect(container).toHaveTextContent(money(1_000_000));
-    expect(container.firstElementChild).toHaveAttribute(
-      "title",
-      `Còn phải thu: ${formatGarageMoney(600_000)}`,
+    expect(container).toHaveTextContent(`Tổng ${money(1_000_000)}`);
+  });
+
+  it("phải thu KH theo bên: còn lại, đã thu, tổng; có popup khi đã thu", () => {
+    const renderPaymentDetails = vi.fn(() => <span>phiếu</span>);
+    const cols = buildGarageCaseColumns(
+      columnContext({ renderPaymentDetails }),
     );
+    const kh = cols.find((c) => c.key === Key.CUSTOMER_RECEIVABLE)!;
+    render(<>{kh.cell(caseItem(), 0)}</>);
+    expect(renderPaymentDetails).toHaveBeenCalledWith(
+      expect.objectContaining({ id: caseItem().id }),
+      "customer",
+    );
+    expect(
+      screen.getByRole("button", { name: "Phiếu thu chi" }),
+    ).toHaveTextContent(money(600_000));
+  });
+
+  it("phải thu BH không có phần BH thì gạch ngang", () => {
+    const bh = column(Key.INSURER_RECEIVABLE);
+    const { container } = render(<>{bh.cell(caseItem(), 0)}</>);
+    expect(container).toHaveTextContent(/^—$/);
   });
 
   it("ô thuế chỉ hiện tiền thuế; cột số hóa đơn hiện số hóa đơn và mở Tài chính", () => {

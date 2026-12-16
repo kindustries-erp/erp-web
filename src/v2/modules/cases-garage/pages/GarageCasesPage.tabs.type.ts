@@ -13,8 +13,6 @@ export interface GarageCasesTabsInput {
   branchId?: string;
   /** Số liệu chip (KPI tháng và giai đoạn); thiếu thì chip không có số. */
   stats?: GarageCasesTabStats;
-  canSync?: boolean;
   onOpenExport?: () => void;
-  onOpenSync?: () => void;
   onOpenGuide?: () => void;
 }

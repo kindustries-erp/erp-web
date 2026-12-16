@@ -27,10 +27,14 @@ describe("V2SidebarNavItem Molecule", () => {
     expect(item).toHaveClass("font-semibold");
   });
 
-  it("ẩn label khi isCollapsed=true", () => {
+  it("ẩn label khi isCollapsed=true và hiện AppTooltip khi focus", () => {
     render(
       <V2SidebarNavItem label="Bán hàng" icon={Home} isCollapsed={true} />,
     );
     expect(screen.queryByText("Bán hàng")).not.toBeInTheDocument();
+    const item = screen.getByTestId("v2-sidebar-nav-item");
+    expect(item).not.toHaveAttribute("title");
+    fireEvent.focus(item);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Bán hàng");
   });
 });

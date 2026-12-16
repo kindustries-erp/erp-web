@@ -418,6 +418,7 @@ export const garageVi = {
       customer: "Khách hàng",
       customerCode: "Mã KH",
       customerName: "Tên khách hàng",
+      caseSubject: "Đối tượng của phiếu",
       insurance: "BH",
       vatInvoice: "Thuế GTGT",
       hasInvoiceTooltip: "Có xuất hóa đơn VAT",
@@ -1336,6 +1337,10 @@ export const garageVi = {
       "Thu dư {{amount}} ({{count}} phiếu), chưa trừ vào số còn phải thu",
     overPaidNote:
       "Trả dư {{amount}} ({{count}} phiếu), chưa trừ vào số còn phải trả",
+    detailDrawer: {
+      unpaidReceivableCases: "Danh sách phiếu còn phải thu",
+      unpaidPayableCases: "Danh sách phiếu còn phải chi",
+    },
   },
   payables: {
     title: "Công nợ phải trả nhà cung cấp",

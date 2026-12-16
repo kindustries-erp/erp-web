@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "layer": "web",
+  "family": "journal-entries",
+  "entity": "JournalEntry",
+  "barrel": "src/v2/core/journal-entries/index.ts",
+  "localeNamespace": "journalEntries",
+  "exports": {
+    "recordType": "JournalEntry",
+    "formValueType": "JournalEntryFormValue",
+    "keysFactory": "journalEntriesKeys",
+    "query": "useJournalEntriesQuery",
+    "drawer": "JournalEntryDrawer",
+    "viewVisibility": null,
+    "nextCode": false
+  }
+}

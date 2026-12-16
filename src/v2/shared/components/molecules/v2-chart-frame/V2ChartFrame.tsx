@@ -31,7 +31,7 @@ export const V2ChartFrame: React.FC<V2ChartFrameProps> = ({
   return (
     <div className={cn("flex w-full flex-col gap-3", className)}>
       <div className="flex items-center justify-between gap-2">
-        {legend.length >= 2 ? (
+        {legend.length >= 2 || legend.some((l) => l.valueText) ? (
           <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
             {legend.map((item) => (
               <li
@@ -51,11 +51,26 @@ export const V2ChartFrame: React.FC<V2ChartFrameProps> = ({
                 ) : (
                   <span
                     aria-hidden
-                    className="h-2 w-2 rounded-full"
+                    className="h-2 w-2 shrink-0 rounded-full"
                     style={{ backgroundColor: item.color }}
                   />
                 )}
-                {item.label}
+                {item.onClick ? (
+                  <button
+                    type="button"
+                    onClick={item.onClick}
+                    className="hover:text-foreground hover:underline"
+                  >
+                    {item.label}
+                  </button>
+                ) : (
+                  <span>{item.label}</span>
+                )}
+                {item.valueText ? (
+                  <span className="font-semibold tabular-nums text-foreground">
+                    {item.valueText}
+                  </span>
+                ) : null}
               </li>
             ))}
           </ul>

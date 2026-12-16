@@ -1,4 +1,3 @@
-import * as React from "react";
 import { RotateCcw } from "lucide-react";
 import {
   V2Badge,
@@ -10,7 +9,7 @@ import {
 } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatV2Phone } from "@/v2/shared/utils/v2Phone";
-import type { GarageCaseDetail } from "../../../cases";
+import type { GarageCaseDetail, GarageCasePlateLookup } from "../../../cases";
 import { formatDayTime } from "../../../workshop";
 import {
   createGarageCaseHeaderDraft,
@@ -23,10 +22,28 @@ import {
   type GarageCaseHeaderField,
   type GarageCaseHeaderKey,
 } from "../garageCaseEntryHeader.helper";
+import {
+  applyGarageCaseQuoteChange,
+  createGarageCaseQuoteDraft,
+  GARAGE_CASE_QUOTE_FIELDS,
+  garageCaseQuoteViewText,
+  type GarageCaseQuoteDraft,
+  type GarageCaseQuoteKey,
+} from "../garageCaseEntryQuote.helper";
 import "../garageCaseEntry.locale";
+import { GarageCaseEntryQuoteInput } from "../garage-case-entry-quote/GarageCaseEntryQuoteInput";
 import { GarageCaseEntryHeaderInput } from "./GarageCaseEntryHeaderInput";
-import { GarageCaseEntryMoreToggle } from "./GarageCaseEntryMoreToggle";
 import { GarageCaseEntryPhoneInput } from "./GarageCaseEntryPhoneInput";
+import { GarageCaseEntryPlateInput } from "./GarageCaseEntryPlateInput";
+import { orderVehicleFields } from "./garageCaseEntryHeaderLayout.helper";
+
+/** 3 field xe từ báo giá được đưa vào section Thông tin xe. */
+export const GARAGE_CASE_VEHICLE_QUOTE_KEYS: ReadonlySet<GarageCaseQuoteKey> =
+  new Set(["engineNumber", "odometerKm", "previousOdometerKm"]);
+
+const VEHICLE_QUOTE_FIELDS = GARAGE_CASE_QUOTE_FIELDS.filter((f) =>
+  GARAGE_CASE_VEHICLE_QUOTE_KEYS.has(f.key),
+);
 
 export interface GarageCaseEntryHeaderProps {
   record: GarageCaseDetail;
@@ -34,9 +51,17 @@ export interface GarageCaseEntryHeaderProps {
   draft?: GarageCaseHeaderDraft;
   /** Field sai sau lần bấm Lưu. */
   errors?: readonly GarageCaseHeaderKey[];
+  /** Bản nháp báo giá để sửa 3 field xe (Số máy, Số km, Số km lần trước) ngay trong Thông tin xe. */
+  quoteDraft?: GarageCaseQuoteDraft;
+  quoteErrors?: readonly GarageCaseQuoteKey[];
+  /** Ẩn các field đã hiển thị ở Thông tin chung / Thông tin khách hàng. */
+  excludeKeys?: ReadonlySet<GarageCaseHeaderKey>;
   onChange?: (draft: GarageCaseHeaderDraft) => void;
+  onQuoteChange?: (draft: GarageCaseQuoteDraft) => void;
   /** Về giá trị KGara của một field (chỉ khi xem); bỏ trống thì ẩn nút. */
   onRevert?: (key: GarageCaseHeaderKey) => void;
+  /** Gợi ý biển số đã từng làm (chỉ form tạo phiếu). */
+  plateLookup?: GarageCasePlateLookup;
 }
 
 const {
@@ -46,11 +71,14 @@ const {
   YEAR,
   HIDDEN,
 } = GarageCaseHeaderFieldKind;
+const INVOICE_HEADER_KEYS: ReadonlySet<GarageCaseHeaderKey> = new Set([
+  "customerIdentityNumber",
+  "insurerTaxCode",
+  "insurerAddress",
+]);
 const VISIBLE_FIELDS = GARAGE_CASE_HEADER_FIELDS.filter(
-  (f) => f.kind !== HIDDEN,
+  (f) => f.kind !== HIDDEN && !INVOICE_HEADER_KEYS.has(f.key),
 );
-const PRIMARY_FIELDS = VISIBLE_FIELDS.filter((f) => f.primary);
-const MORE_FIELDS = VISIBLE_FIELDS.filter((f) => !f.primary);
 
 const viewText = (field: GarageCaseHeaderField, value: string) => {
   if (field.kind === DATE_TIME) return formatDayTime(value);
@@ -75,11 +103,20 @@ export function GarageCaseEntryHeader({
   record,
   draft,
   errors = [],
+  quoteDraft,
+  quoteErrors = [],
+  excludeKeys,
   onChange,
+  onQuoteChange,
   onRevert,
+  plateLookup,
 }: GarageCaseEntryHeaderProps) {
   const { t } = useV2Translation();
   const values = draft ?? createGarageCaseHeaderDraft(record);
+  const quoteValues = quoteDraft ?? createGarageCaseQuoteDraft(record);
+  const visibleFields = excludeKeys
+    ? VISIBLE_FIELDS.filter((f) => !excludeKeys.has(f.key))
+    : VISIBLE_FIELDS;
 
   const renderView = (field: GarageCaseHeaderField, label: string) => {
     const value = values[field.key];
@@ -105,12 +142,6 @@ export function GarageCaseEntryHeader({
     );
   };
 
-  const [moreOpen, setMoreOpen] = React.useState(false);
-  // Ô lỗi nằm trong phần thu gọn thì mở ra để thấy.
-  const moreHasError = MORE_FIELDS.some((f) => errors.includes(f.key));
-  const showMore = moreOpen || moreHasError;
-  const moreFilled = MORE_FIELDS.filter((f) => values[f.key].trim()).length;
-
   const toItem = (field: GarageCaseHeaderField): V2DrawerFieldItem => {
     const label = t(`v2.garageCaseEntry.fields.${field.key}`, field.key);
     const invalid = errors.includes(field.key);
@@ -121,8 +152,7 @@ export function GarageCaseEntryHeader({
       label,
       required: Boolean(draft) && isGarageCaseHeaderRequired(record, field),
       error: invalid ? t(errorKey, errorFallback) : undefined,
-      className:
-        field.kind === LONG ? "sm:col-span-2 lg:col-span-3" : undefined,
+      className: field.kind === LONG ? "sm:col-span-2" : undefined,
       render: () =>
         draft && onChange ? (
           field.kind === PHONE ? (
@@ -132,6 +162,14 @@ export function GarageCaseEntryHeader({
               label={label}
               error={invalid}
               onChange={onChange}
+            />
+          ) : field.key === "licensePlate" && plateLookup ? (
+            <GarageCaseEntryPlateInput
+              value={draft.licensePlate}
+              label={label}
+              error={invalid}
+              lookup={plateLookup}
+              onChange={(value) => onChange({ ...draft, licensePlate: value })}
             />
           ) : (
             <GarageCaseEntryHeaderInput
@@ -149,18 +187,41 @@ export function GarageCaseEntryHeader({
     };
   };
 
+  const quoteItems: V2DrawerFieldItem[] = VEHICLE_QUOTE_FIELDS.map((field) => {
+    const label = t(`v2.garageCaseEntry.quote.fields.${field.key}`, field.key);
+    const invalid = quoteErrors.includes(field.key);
+    const value = quoteValues[field.key];
+    return {
+      key: field.key,
+      label,
+      error: invalid
+        ? t("v2.garageCaseEntry.quote.invalid", "Giá trị không hợp lệ")
+        : undefined,
+      render: () =>
+        quoteDraft && onQuoteChange ? (
+          <GarageCaseEntryQuoteInput
+            field={field}
+            label={label}
+            value={value}
+            error={invalid}
+            onChange={(next) =>
+              onQuoteChange(
+                applyGarageCaseQuoteChange(quoteDraft, field.key, next),
+              )
+            }
+          />
+        ) : (
+          <V2Text variant="body" className="min-h-8 content-center">
+            {garageCaseQuoteViewText(field, value)}
+          </V2Text>
+        ),
+    };
+  });
+
   return (
-    <V2Stack gap="sm">
-      <V2DrawerFieldGrid columns={3} fields={PRIMARY_FIELDS.map(toItem)} />
-      <GarageCaseEntryMoreToggle
-        label={t("v2.garageCaseEntry.moreInfo", "Thông tin khác")}
-        open={showMore}
-        filled={moreFilled}
-        onToggle={() => setMoreOpen(!showMore)}
-      />
-      {showMore && (
-        <V2DrawerFieldGrid columns={3} fields={MORE_FIELDS.map(toItem)} />
-      )}
-    </V2Stack>
+    <V2DrawerFieldGrid
+      columns={2}
+      fields={orderVehicleFields([...visibleFields.map(toItem), ...quoteItems])}
+    />
   );
 }

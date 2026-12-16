@@ -132,4 +132,28 @@ describe("buildInvoiceRowActions", () => {
     groups[0]?.items[1]?.onClick();
     expect(onOpenMiniView).toHaveBeenCalledWith(baseRow);
   });
+
+  it("includes Sao chép số hóa đơn in Tra cứu group when onCopyInvoiceNo is provided", () => {
+    const onCopyInvoiceNo = vi.fn();
+    const groups = buildInvoiceRowActions({
+      t,
+      direction: "IN",
+      canUpdate: true,
+      canDelete: true,
+      onOpenDetail: vi.fn(),
+      onCopyInvoiceNo,
+      onDownloadXml: vi.fn(),
+      onDownloadPdf: vi.fn(),
+      onOpenNetOff: vi.fn(),
+      onRequestDelete: vi.fn(),
+      onOpenConfig: vi.fn(),
+    })(baseRow);
+
+    const copyItem = groups[0]?.items.find(
+      (i) => i.label === "Sao chép số hóa đơn",
+    );
+    expect(copyItem).toBeDefined();
+    copyItem?.onClick();
+    expect(onCopyInvoiceNo).toHaveBeenCalledWith("0001", baseRow);
+  });
 });

@@ -67,10 +67,13 @@ export interface GarageCaseRecord extends GarageCaseOverrideInfo {
   customerCode: string | null;
   customerName: string | null;
   voucherCustomerName: string | null;
+  customerIdentityNumber?: string | null;
   customerSourceName: string | null;
   customerSourceCode: string | null;
   payerCode: string | null;
   payerName: string | null;
+  insurerTaxCode?: string | null;
+  insurerAddress?: string | null;
   status: GarageCaseStatus;
   kgaraStatusCode: number | null;
   statusName: string | null;

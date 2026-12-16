@@ -17,6 +17,7 @@ const invoiceName = (i: CashflowInvoiceLinkItem) =>
 export const CashflowInvoiceLinks: React.FC<CashflowInvoiceLinksProps> = ({
   invoices,
   canUpdate,
+  showKind = true,
   unlinking,
   onUnlink,
 }) => {
@@ -48,12 +49,14 @@ export const CashflowInvoiceLinks: React.FC<CashflowInvoiceLinksProps> = ({
                 <V2Text as="span" weight="medium">
                   {invoiceName(invoice)}
                 </V2Text>
-                <V2Badge
-                  size="xs"
-                  variant={invoice.kind === "LINK" ? "secondary" : "outline"}
-                >
-                  {k(`kind.${invoice.kind}`)}
-                </V2Badge>
+                {showKind && (
+                  <V2Badge
+                    size="xs"
+                    variant={invoice.kind === "LINK" ? "secondary" : "outline"}
+                  >
+                    {k(`kind.${invoice.kind}`)}
+                  </V2Badge>
+                )}
               </div>
               <V2Text as="span" color="muted" truncate>
                 {[invoice.invoiceDate?.slice(0, 10), invoice.partnerName]

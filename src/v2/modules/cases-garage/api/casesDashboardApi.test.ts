@@ -7,7 +7,7 @@ vi.mock("@/v2/shared/api/v2HttpClient", () => ({
 }));
 
 const get = vi.mocked(v2HttpClient.get);
-const BASE = "/api/v2/cases-dashboard-garage";
+const BASE = "/api/v2/cases-garage";
 
 describe("casesDashboardApi", () => {
   beforeEach(() => {
@@ -15,9 +15,14 @@ describe("casesDashboardApi", () => {
     get.mockResolvedValue({ data: {} } as never);
   });
 
-  it("overview gọi đúng route; không truyền tham số thì không gửi param", async () => {
-    await casesDashboardApi.getOverview();
+  it("overview gọi đúng route; không truyền tham số thì không gửi param và unwrap sections", async () => {
+    const mockSections = { period: { month: {} }, funnel: {} };
+    get.mockResolvedValueOnce({
+      data: { metrics: { monthVehicles: 5 }, sections: mockSections },
+    } as never);
+    const res = await casesDashboardApi.getOverview();
     expect(get).toHaveBeenCalledWith(`${BASE}/overview`, { params: {} });
+    expect(res).toEqual(mockSections);
   });
 
   it("overview gửi date và khoảng ngày, bỏ giá trị rỗng", async () => {
@@ -40,7 +45,7 @@ describe("casesDashboardApi", () => {
       page: 2,
       pageSize: 20,
     });
-    expect(get).toHaveBeenCalledWith(BASE, {
+    expect(get).toHaveBeenCalledWith(`${BASE}/overview/vehicles`, {
       params: {
         date_from: "2026-11-01",
         date_to: "2026-11-30",

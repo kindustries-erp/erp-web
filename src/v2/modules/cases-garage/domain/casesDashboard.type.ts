@@ -1,5 +1,5 @@
 /**
- * Kiểu dữ liệu dashboard garage V2, khớp DTO của `api/v2/cases-dashboard-garage`.
+ * Kiểu dữ liệu dashboard garage V2, khớp DTO của `api/v2/cases-garage`.
  * Mọi số XE là số biển khác nhau (distinct); số LỆNH và tiền cộng theo lệnh.
  * Tổng các giai đoạn có thể lớn hơn tổng xe vì một xe có thể nằm ở nhiều giai đoạn.
  */
@@ -131,10 +131,21 @@ export interface CasesDashboardVehicleItem {
   cases: CasesDashboardCaseItem[];
 }
 
-/** `GET /overview`: KPI các kỳ và phễu giai đoạn trong một lần gọi. */
+export interface CasesDashboardPnlMonth {
+  year: number;
+  month: number;
+  revenue: number;
+  cogs: number;
+  opexTotal: number;
+  grossProfit: number;
+  netProfit: number;
+}
+
+/** `GET /overview`: KPI các kỳ, phễu giai đoạn và 12 tháng P&L trong một lần gọi. */
 export interface CasesDashboardOverview {
   period: CasesDashboardPeriodKpis;
   funnel: CasesDashboardFunnel;
+  pnlMonths?: CasesDashboardPnlMonth[];
 }
 
 /** Tham số `GET /overview`: `date` là ngày gốc KPI; khoảng ngày dành cho phễu. */

@@ -1,7 +1,13 @@
 import { formatFullCurrency } from "@/v2/shared/utils/formatFullCurrency";
 import type { GarageCaseDetail, GarageCaseQuotePayload } from "../../cases";
+import { resolveGarageCaseWantsInvoice } from "./garageCaseEntryInvoice.helper";
 
 export type GarageCaseQuoteKey = keyof GarageCaseQuotePayload;
+/** Field bật/tắt, có điều khiển riêng ngoài lưới ô nhập. */
+export type GarageCaseQuoteFlagKey =
+  | "isInsuranceVehicle"
+  | "wantsInvoice"
+  | "insuranceSplitWithTax";
 
 export enum GarageCaseQuoteFieldKind {
   TEXT = "text",
@@ -12,7 +18,7 @@ export enum GarageCaseQuoteFieldKind {
 }
 
 export interface GarageCaseQuoteField {
-  key: Exclude<GarageCaseQuoteKey, "isInsuranceVehicle">;
+  key: Exclude<GarageCaseQuoteKey, GarageCaseQuoteFlagKey>;
   kind: GarageCaseQuoteFieldKind;
   /** Chỉ hiện và chỉ gửi khi là xe bảo hiểm. */
   insuranceOnly?: boolean;
@@ -75,6 +81,10 @@ export function garageCaseQuoteViewText(
 /** Nháp báo giá: chữ rỗng và số `null` là trống. */
 export type GarageCaseQuoteDraft = {
   isInsuranceVehicle: boolean;
+  /** Muốn xuất hóa đơn; lưu qua `buildGarageCaseInvoicePatch`. */
+  wantsInvoice: boolean;
+  /** Tính thuế phần chia BH/khách; `null` là chưa chọn (theo `wantsInvoice`). */
+  insuranceSplitWithTax: boolean | null;
 } & {
   [K in GarageCaseQuoteField["key"]]: string | number | null;
 };
@@ -83,7 +93,11 @@ const isText = (f: GarageCaseQuoteField) => f.kind === TEXT;
 
 /** Nháp trống (tạo phiếu mới). */
 export function createEmptyGarageCaseQuoteDraft(): GarageCaseQuoteDraft {
-  const draft: Record<string, unknown> = { isInsuranceVehicle: false };
+  const draft: Record<string, unknown> = {
+    isInsuranceVehicle: false,
+    wantsInvoice: false,
+    insuranceSplitWithTax: null,
+  };
   for (const f of GARAGE_CASE_QUOTE_FIELDS)
     draft[f.key] = isText(f) ? "" : null;
   return draft as GarageCaseQuoteDraft;
@@ -97,6 +111,7 @@ export function createGarageCaseQuoteDraft(
   record: GarageCaseDetail,
 ): GarageCaseQuoteDraft {
   const draft = createEmptyGarageCaseQuoteDraft();
+  draft.wantsInvoice = resolveGarageCaseWantsInvoice(record);
   const quote = record.quoteDetail;
   if (!quote) return draft;
   const values = draft as Record<string, unknown>;
@@ -105,6 +120,7 @@ export function createGarageCaseQuoteDraft(
     if (value !== null && value !== undefined) values[f.key] = value;
   }
   draft.isInsuranceVehicle = quote.isInsuranceVehicle;
+  draft.insuranceSplitWithTax = quote.insuranceSplitWithTax ?? null;
   draft.insurerReceivableAmount = quote.isInsuranceVehicle
     ? (record.insurerReceivableAmount ?? null)
     : null;
@@ -118,7 +134,11 @@ export function applyGarageCaseQuoteChange(
   key: GarageCaseQuoteKey,
   value: string | number | boolean | null,
 ): GarageCaseQuoteDraft {
+  if (key === "wantsInvoice" && value === false && draft.isInsuranceVehicle) {
+    return draft;
+  }
   const next = { ...draft, [key]: value } as GarageCaseQuoteDraft;
+  if (key === "isInsuranceVehicle" && value === true) next.wantsInvoice = true;
   if (key === "discountRate" && value !== null) next.discountAmount = null;
   if (key === "discountAmount" && value !== null) next.discountRate = null;
   return next;
@@ -175,14 +195,13 @@ const toPayloadValue = (value: string | number | null) => {
 };
 
 /**
- * Body `quote`: chỉ field đổi so với phiếu gốc (tạo mới: so với nháp trống). Phiếu KGara không gửi
- * (báo giá chỉ đọc). Không đổi gì thì `undefined`.
+ * Body `quote`: chỉ field đổi so với phiếu gốc (tạo mới: so với nháp trống). Áp dụng cả phiếu KGara
+ * (server merge vào `quoteDetail` và đánh dấu `overrides.quoteDetail`). Không đổi gì thì `undefined`.
  */
 export function buildGarageCaseQuotePayload(
   record: GarageCaseDetail | undefined,
   draft: GarageCaseQuoteDraft,
 ): GarageCaseQuotePayload | undefined {
-  if (record?.origin === "KGARA_SYNC") return undefined;
   const baseline = normalize(
     record
       ? createGarageCaseQuoteDraft(record)
@@ -192,6 +211,8 @@ export function buildGarageCaseQuotePayload(
   const payload: Record<string, unknown> = {};
   if (current.isInsuranceVehicle !== baseline.isInsuranceVehicle)
     payload.isInsuranceVehicle = current.isInsuranceVehicle;
+  if (current.insuranceSplitWithTax !== baseline.insuranceSplitWithTax)
+    payload.insuranceSplitWithTax = current.insuranceSplitWithTax;
   for (const { key } of GARAGE_CASE_QUOTE_FIELDS) {
     const value = toPayloadValue(current[key]);
     if (value !== toPayloadValue(baseline[key])) payload[key] = value;

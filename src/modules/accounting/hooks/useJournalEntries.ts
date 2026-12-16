@@ -5,7 +5,6 @@ import {
   getJournalEntryAccountsApi,
   getJournalEntryApi,
   getJournalEntryPeriodsApi,
-  postJournalEntryApi,
 } from "@/modules/accounting/api/journalEntriesApi";
 import type {
   AccountingPeriod,
@@ -176,23 +175,6 @@ export function useJournalEntryActions(onDone: () => void) {
     [onDone],
   );
 
-  const post = useCallback(
-    async (id: string) => {
-      setSaving(true);
-      setError("");
-      try {
-        await postJournalEntryApi(id);
-        await onDone();
-        setSelected(await getJournalEntryApi(id));
-      } catch (err) {
-        setError(getErrorMessage(err, "Không thể hạch toán bút toán."));
-      } finally {
-        setSaving(false);
-      }
-    },
-    [onDone],
-  );
-
   return {
     selected,
     setSelected,
@@ -202,6 +184,5 @@ export function useJournalEntryActions(onDone: () => void) {
     setError,
     openDetail,
     create,
-    post,
   };
 }

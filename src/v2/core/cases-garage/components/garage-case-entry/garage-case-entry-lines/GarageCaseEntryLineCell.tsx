@@ -1,3 +1,4 @@
+import * as React from "react";
 import { RotateCcw, Trash2 } from "lucide-react";
 import {
   V2Badge,
@@ -23,6 +24,7 @@ import {
   type GarageCaseEntryLineDraft,
 } from "../garageCaseEntryLines.helper";
 import { GarageEntryLineColumn as C } from "./GarageCaseEntryLines.columns";
+import { GarageCaseEntryLineDiscountCell } from "./GarageCaseEntryLineDiscountCell";
 
 export interface GarageCaseEntryLineCellProps {
   column: string;
@@ -36,12 +38,11 @@ export interface GarageCaseEntryLineCellProps {
   onRevert?: () => void;
 }
 
-type NumberField = "quantity" | "unitPrice" | "lineDiscountAmount" | "taxRate";
+type NumberField = "quantity" | "unitPrice" | "taxRate";
 
 const NUMBER_FIELDS: Partial<Record<string, NumberField>> = {
   [C.QUANTITY]: "quantity",
   [C.UNIT_PRICE]: "unitPrice",
-  [C.DISCOUNT]: "lineDiscountAmount",
   [C.TAX_RATE]: "taxRate",
 };
 
@@ -62,9 +63,34 @@ export function GarageCaseEntryLineCell({
   const numberField = NUMBER_FIELDS[column];
 
   if (column === C.INDEX) return index + 1;
-  if (column === C.AMOUNT) {
-    return formatQuoteNumber(
-      computeGarageEntryLineAmount(draft, original).beforeTax,
+  if (
+    column === C.AMOUNT ||
+    column === C.TAX_AMOUNT ||
+    column === C.AFTER_TAX_AMOUNT
+  ) {
+    const amounts = computeGarageEntryLineAmount(draft, original);
+    const value =
+      column === C.AMOUNT
+        ? amounts.beforeTax
+        : column === C.TAX_AMOUNT
+          ? amounts.taxAmount
+          : amounts.withTax;
+    return formatQuoteNumber(value);
+  }
+  if (column === C.DISCOUNT_RATE || column === C.DISCOUNT) {
+    const isRate = column === C.DISCOUNT_RATE;
+    const base = (draft.quantity ?? 0) * (draft.unitPrice ?? 0);
+    return (
+      <GarageCaseEntryLineDiscountCell
+        mode={isRate ? "rate" : "amount"}
+        label={label(column, isRate ? "CK (%)" : "Chiết khấu")}
+        base={base}
+        amount={draft.lineDiscountAmount}
+        editing={editing}
+        onChange={(lineDiscountAmount) =>
+          onChange({ ...draft, lineDiscountAmount })
+        }
+      />
     );
   }
   if (numberField) {

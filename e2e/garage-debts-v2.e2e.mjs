@@ -1,4 +1,4 @@
-// E2E Công nợ garage V2 (/garage-cashflow-v2, trước là /garage-debts-v2), plan garage-debts-v2 mục 4.1.3.
+// E2E Công nợ garage V2 (/cashflow-garage, trước là /garage-debts-v2), plan garage-debts-v2 mục 4.1.3.
 // A. Tải trang: tab Tổng quan, thẻ KPI và mốc thời gian.
 // B. Tab Phải thu: mặc định "Còn nợ" (scope=outstanding); chọn "Tất cả" → scope=all, nhiều dòng hơn hoặc bằng.
 // C. Bấm biển số mở drawer xe: thẻ thu/trả/chênh lệch, bảng phiếu.
@@ -23,8 +23,8 @@ if (!PASSWORD) {
 }
 const SHOTS = new URL("./.artifacts/", import.meta.url).pathname;
 mkdirSync(SHOTS, { recursive: true });
-const BASE = "/api/v2/debts-garage";
-const VOUCHERS = "/api/v2/cashflow-vouchers-garage";
+const BASE = "/api/v2/cashflow-garage/debts";
+const VOUCHERS = "/api/v2/cashflow-garage/vouchers";
 const AMOUNT = 1000;
 const results = [];
 const check = (step, pass, detail = "") => {
@@ -138,7 +138,7 @@ const listResponse = (page, pred = () => true) =>
     { timeout: 20000 },
   );
 const openPage = async (page) => {
-  await page.goto(`${WEB}/garage-cashflow-v2?tab=overview`, {
+  await page.goto(`${WEB}/cashflow-garage?tab=overview`, {
     waitUntil: "domcontentloaded",
   });
   await page.getByTestId("debts-overview-tab").waitFor();

@@ -26,7 +26,10 @@ export * from "./api/caseListParams";
 export * from "./api/queries/casesKeys";
 export * from "./hooks/useGarageCaseOpenParam";
 export * from "./hooks/useGarageCaseStatusGroup";
-export { GarageCaseDetailDrawer } from "./drawers/GarageCaseDetailDrawer";
+export {
+  CasesGarageDetailDrawer,
+  CasesGarageDetailDrawer as GarageCaseDetailDrawer,
+} from "./drawers/CasesGarageDetailDrawer";
 export {
   useCaseDetailQuery,
   useCaseTraceabilityQuery,

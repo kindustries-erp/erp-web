@@ -38,21 +38,25 @@ function buildShellNavItems(
         isImpersonating,
       );
       if (children.length === 0) continue;
+      const isV2 = Boolean(def.isV2 || def.id.endsWith("-v2"));
       result.push({
         id: def.id,
         label: t(def.labelKey, def.fallback),
         icon: def.icon,
         href: children[0]?.href ?? def.href,
         children,
+        ...(isV2 ? { isV2: true } : {}),
       });
       continue;
     }
     if (!can(def.permission)) continue;
+    const isV2 = Boolean(def.isV2 || def.id.endsWith("-v2"));
     result.push({
       id: def.id,
       label: t(def.labelKey, def.fallback),
       icon: def.icon,
       href: def.href,
+      ...(isV2 ? { isV2: true } : {}),
     });
   }
   return result;

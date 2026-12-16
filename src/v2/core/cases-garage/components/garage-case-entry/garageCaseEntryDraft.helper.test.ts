@@ -146,7 +146,7 @@ describe("computeGarageEntryLineAmount", () => {
         lineDiscountAmount: 10_000,
         taxRate: 10,
       }),
-    ).toEqual({ beforeTax: 190_000, withTax: 209_000 });
+    ).toEqual({ beforeTax: 190_000, taxAmount: 19_000, withTax: 209_000 });
   });
 });
 
@@ -171,13 +171,13 @@ describe("validateGarageCaseEntryDraft", () => {
     expect(validateGarageCaseEntryDraft(draft)).toBeNull();
   });
 
-  it("báo ô báo giá sai; phiếu KGara bỏ qua vì báo giá chỉ xem", () => {
+  it("báo ô báo giá sai cho cả phiếu NATIVE và KGARA_SYNC", () => {
     const draft = createGarageCaseEntryDraft(record);
     const bad = { ...draft, quote: { ...draft.quote, discountRate: 150 } };
     expect(validateGarageCaseEntryDraft(bad)?.quote).toEqual(["discountRate"]);
     expect(
-      validateGarageCaseEntryDraft(bad, { origin: "KGARA_SYNC" }),
-    ).toBeNull();
+      validateGarageCaseEntryDraft(bad, { origin: "KGARA_SYNC" })?.quote,
+    ).toEqual(["discountRate"]);
   });
 });
 
@@ -193,14 +193,14 @@ describe("báo giá trong kế hoạch lưu", () => {
     expect(isGarageCaseEntryPlanEmpty(plan)).toBe(false);
   });
 
-  it("phiếu KGara: không gửi báo giá", () => {
+  it("phiếu KGara: vẫn đưa báo giá thay đổi vào kế hoạch lưu", () => {
     const sync = { ...record, origin: "KGARA_SYNC" as const };
     const draft = createGarageCaseEntryDraft(sync);
     const plan = buildGarageCaseEntrySavePlan(sync, {
       ...draft,
       quote: { ...draft.quote, brokerName: "Bình" },
     });
-    expect(plan.quote).toBeUndefined();
+    expect(plan.quote).toEqual({ brokerName: "Bình" });
   });
 });
 

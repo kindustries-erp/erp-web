@@ -435,18 +435,6 @@ export function useErpInvoiceForm(onReload: () => Promise<void> | void) {
       return;
     }
 
-    if (
-      (form as any).accountingEnabled &&
-      postingState.lines.length > 0 &&
-      !postingState.isBalanced
-    ) {
-      const errMsg =
-        "Hạch toán kế toán không cân bằng. Vui lòng kiểm tra lại tổng Nợ và Có.";
-      setFormError(errMsg);
-      toast.error(errMsg);
-      return;
-    }
-
     setSaving(true);
     setFormError(null);
     try {
@@ -495,18 +483,15 @@ export function useErpInvoiceForm(onReload: () => Promise<void> | void) {
       let invoiceNoToProcess = form.invoiceNo;
 
       const accountingEnabled = !!(form as any).accountingEnabled;
-      let needsRepost = false;
 
       if (detailInvoice) {
         invoiceIdToProcess = detailInvoice.id;
         const wasPosted = detailInvoice.postingStatus === "POSTED";
 
+        // Sổ cũ chỉ gỡ khi người dùng tắt hạch toán; không gỡ rồi ghi lại
         if (wasPosted && !accountingEnabled) {
           await erpInvoicesCoreApi.unpostInvoice(invoiceIdToProcess);
           postingState.reset();
-        } else if (wasPosted && accountingEnabled && postingState.isDirty) {
-          await erpInvoicesCoreApi.unpostInvoice(invoiceIdToProcess);
-          needsRepost = true;
         }
 
         const updated = await erpInvoicesCoreApi.update(
@@ -648,46 +633,6 @@ export function useErpInvoiceForm(onReload: () => Promise<void> | void) {
           pendingDeletedPdfs,
           pendingAddedAttachments,
         );
-      }
-
-      // Auto-post accounting if there are lines and it should post
-      const wasPosted = detailInvoice?.postingStatus === "POSTED";
-      const shouldPostManual =
-        accountingEnabled &&
-        (!wasPosted || needsRepost) &&
-        postingState.lines.length > 0;
-      if (shouldPostManual) {
-        // Validate accountId trước khi submit
-        const emptyAccountLine = postingState.lines.find((l) => !l.accountId);
-        if (emptyAccountLine) {
-          setFormError(
-            "Vui lòng chọn Tài khoản đầy đủ cho các dòng hạch toán trước khi lưu.",
-          );
-          setSaving(false);
-          return;
-        }
-
-        try {
-          await erpInvoicesCoreApi.postInvoice(invoiceIdToProcess, {
-            postingDate:
-              postingState.postingDate ||
-              form.invoiceDate ||
-              new Date().toISOString().slice(0, 10),
-            description: postingState.description,
-            lines: postingState.lines.map((l) => ({
-              accountId: l.accountId,
-              debit: l.debit || 0,
-              credit: l.credit || 0,
-              description: l.description,
-            })),
-          });
-        } catch (err: any) {
-          throw new Error(
-            err?.response?.data?.message ||
-              err.message ||
-              "Lỗi hạch toán tự động sau khi lưu.",
-          );
-        }
       }
 
       if (!detailInvoice) {

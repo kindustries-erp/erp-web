@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useIsFetching } from "@tanstack/react-query";
 import { Car } from "lucide-react";
 import type {
   GarageCaseListItem,
@@ -22,8 +23,8 @@ import { V2PermissionGate } from "@/v2/shared/components/organisms/v2-permission
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { GarageCaseCompareDrawer } from "../drawers/GarageCaseCompareDrawer";
-import { GarageCaseCreateDrawer } from "../drawers/GarageCaseCreateDrawer";
-import { GarageCaseDetailDrawer } from "../drawers/GarageCaseDetailDrawer";
+import { CasesGarageCreateDrawer } from "../drawers/CasesGarageCreateDrawer";
+import { CasesGarageDetailDrawer } from "../drawers/CasesGarageDetailDrawer";
 import { GarageCasePrintFrame } from "../components/garage-case-print";
 import { useGarageCaseOpenParam } from "../hooks/useGarageCaseOpenParam";
 import { useGarageCaseOpenRecord } from "../hooks/useGarageCaseOpenRecord";
@@ -39,8 +40,6 @@ import { useGarageCasesListTab } from "./useGarageCasesListTab";
 export interface GarageCasesPageProps {
   /** Drawer hướng dẫn quy trình thuộc module khác nên tầng app ghép vào. */
   WorkflowGuide?: React.ComponentType<{ open: boolean; onClose: () => void }>;
-  /** Đầu công ty trên báo giá, lấy từ Hồ sơ công ty. */
-  QuoteLetterhead?: React.ComponentType;
   /** Đầu công ty của bản in A4 từ menu In báo giá, ghép từ tầng app. */
   PrintHeader?: React.ComponentType;
   /** Hộp chọn hóa đơn thuộc module hóa đơn, dùng khi gắn hóa đơn vào phiếu. */
@@ -53,7 +52,6 @@ export interface GarageCasesPageProps {
 
 function GarageCasesContent({
   WorkflowGuide,
-  QuoteLetterhead,
   PrintHeader,
   InvoicePicker,
   SourceDocumentViewer,
@@ -64,15 +62,33 @@ function GarageCasesContent({
   const activeTab = searchParams.get("tab") ?? "overview";
   const showHeaderActions = activeTab === "overview";
   const tableParamsRef = React.useRef<() => CaseListParams>(() => ({}));
-  const { openTab, openEdit, creating, fromReception, open, close } =
-    useGarageCaseOpenParam();
+  const {
+    openTab,
+    openEdit,
+    creating,
+    fromReception,
+    cloneFrom,
+    open,
+    openClone,
+    close,
+  } = useGarageCaseOpenParam();
+  const canCreate = useV2HasPermission({
+    collection: V2ErpResource.GARAGE,
+    action: V2ErpAction.CREATE,
+  });
   const openId = useGarageCaseOpenRecord();
   const { renderDetailDrawers, renderCreateDrawers } = useGarageCaseDrawerSlots(
-    { openId, openTab, openEdit, creating, fromReception },
+    { openId, openTab, openEdit, creating, fromReception, cloneFrom },
   );
+  const refreshOverview = useV2InvalidateQueries(casesDashboardKeys.all);
+  const isOverviewReloading =
+    useIsFetching({ queryKey: casesDashboardKeys.all }) > 0;
   const header = useGarageCasesHeader({
     WorkflowGuide,
     getTableParams: () => tableParamsRef.current(),
+    activeTab,
+    onReload: refreshOverview,
+    isReloading: isOverviewReloading,
   });
   const {
     tab: casesTab,
@@ -82,9 +98,7 @@ function GarageCasesContent({
     openCompare,
     closeCompare,
   } = useGarageCasesListTab({
-    canSync: header.canSync,
     onOpenExport: header.openExport,
-    onOpenSync: header.openSync,
     onOpenGuide: header.openGuide,
   });
   tableParamsRef.current = getTableParams;
@@ -110,9 +124,7 @@ function GarageCasesContent({
     casesTab,
     canReadWorkshop,
     branchId,
-    canSync: header.canSync,
     onOpenExport: header.openExport,
-    onOpenSync: header.openSync,
     onOpenGuide: header.openGuide,
   });
 
@@ -127,7 +139,7 @@ function GarageCasesContent({
           {renderDetailDrawers((slotCase, slot) => (
             // Ô mã/tên hàng trong bảng nhập dòng tìm theo danh mục garage.
             <LineItemSearchFieldProvider value={GarageItemSearchField}>
-              <GarageCaseDetailDrawer
+              <CasesGarageDetailDrawer
                 caseId={slotCase.caseId}
                 openTab={slotCase.openTab}
                 openEdit={slotCase.openEdit}
@@ -135,17 +147,21 @@ function GarageCasesContent({
                   slot.close();
                   if (openId === slotCase.caseId) close();
                 }}
-                QuoteLetterhead={QuoteLetterhead}
                 PrintHeader={PrintHeader}
                 InvoicePicker={InvoicePicker}
                 SourceDocumentViewer={SourceDocumentViewer}
+                onClone={
+                  canCreate ? () => openClone(slotCase.caseId) : undefined
+                }
               />
             </LineItemSearchFieldProvider>
           ))}
           {renderCreateDrawers((slotCreate, slot) => (
             <LineItemSearchFieldProvider value={GarageItemSearchField}>
-              <GarageCaseCreateDrawer
+              <CasesGarageCreateDrawer
                 fromReception={slotCreate.fromReception}
+                cloneFrom={slotCreate.cloneFrom}
+                branchId={branchId}
                 onClose={() => {
                   slot.close();
                   if (creating) close();
@@ -181,7 +197,7 @@ function GarageCasesContent({
   );
 }
 
-/** Trang `/garage-cases-v2?tab=overview|receptions|cases|workshop`. */
+/** Trang `/cases-garage?tab=overview|receptions|cases|workshop`. */
 export function GarageCasesPage(props: GarageCasesPageProps) {
   return (
     <V2PermissionGate

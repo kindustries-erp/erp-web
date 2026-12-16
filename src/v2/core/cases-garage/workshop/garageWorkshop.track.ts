@@ -8,14 +8,6 @@ import type {
 /** Giá trị lựa chọn "xe chưa có, tạo mới" trong danh sách ứng viên. */
 export const WORKSHOP_NEW_CANDIDATE = "__new__";
 
-const ALL: readonly WorkshopCaseStatus[] = [
-  "INTAKE",
-  "QUOTED",
-  "IN_PROGRESS",
-  "COMPLETED",
-  "CANCELLED",
-];
-
 /** Bảng chuyển trạng thái của xe nhập ở ERP (`NATIVE`), khớp backend `kgara-status.map.ts`. */
 export const WORKSHOP_NATIVE_TRANSITIONS: Readonly<
   Record<WorkshopCaseStatus, readonly WorkshopCaseStatus[]>
@@ -29,14 +21,13 @@ export const WORKSHOP_NATIVE_TRANSITIONS: Readonly<
 
 /**
  * Trạng thái đổi được của xe có sẵn: luôn gồm trạng thái hiện tại; không có quyền `garage:update` thì chỉ
- * giữ nguyên. Xe KGara đổi tự do (ghi đè ở ERP), xe NATIVE theo `WORKSHOP_NATIVE_TRANSITIONS`.
+ * giữ nguyên. Mọi nguồn xe (`NATIVE` và `KGARA_SYNC`) áp dụng đồng nhất bảng `WORKSHOP_NATIVE_TRANSITIONS`.
  */
 export function allowedStatuses(
   c: { origin: WorkshopCaseOrigin; status: WorkshopCaseStatus },
   canChangeStatus: boolean,
 ): ReadonlySet<WorkshopCaseStatus> {
   if (!canChangeStatus) return new Set([c.status]);
-  if (c.origin === "KGARA_SYNC") return new Set(ALL);
   return new Set([c.status, ...WORKSHOP_NATIVE_TRANSITIONS[c.status]]);
 }
 

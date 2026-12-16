@@ -129,6 +129,11 @@ describe("GaragePaymentProgressCard Organism (L3)", () => {
   it("renders row tooltip content with revenue, cost, profit, payable, and excluded debt", () => {
     render(<PaymentRowTooltipContent item={mockTrendData[0] as any} />);
 
+    const tooltip = screen.getByTestId("row-tooltip-2026-07");
+    expect(tooltip).toHaveClass("text-[var(--tooltip-fg,var(--foreground))]");
+    expect(tooltip.innerHTML).not.toContain("text-white");
+    expect(tooltip.innerHTML).not.toContain("border-white/15");
+
     expect(screen.getByText("Tháng 07/2026")).toBeInTheDocument();
     expect(screen.getByText("Doanh thu:")).toBeInTheDocument();
     expect(screen.getByText("Chi phí:")).toBeInTheDocument();

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   buildGarageCaseDrawerActions,
   buildGarageCaseDrawerPrintItems,
-} from "./GarageCaseDrawer.edit";
+} from "./CasesGarageDrawer.edit";
 import { GarageCasePrintKind } from "../garage-case-print/garageCasePrint.type";
 
 const t = (_key: string, fallback: string) => fallback;
@@ -16,6 +16,34 @@ const edit = {
 };
 
 describe("buildGarageCaseDrawerActions", () => {
+  it("đang xem có nút Nhân bản khi được truyền onClone; đang sửa thì không", () => {
+    const onClone = vi.fn();
+    const actions =
+      buildGarageCaseDrawerActions(
+        t,
+        edit,
+        false,
+        undefined,
+        undefined,
+        0,
+        onClone,
+      ) ?? [];
+    const clone = actions.find((a) => a.label === "Nhân bản");
+    clone?.onClick?.();
+    expect(onClone).toHaveBeenCalled();
+    const editingActions =
+      buildGarageCaseDrawerActions(
+        t,
+        { ...edit, editing: true },
+        false,
+        undefined,
+        undefined,
+        0,
+        onClone,
+      ) ?? [];
+    expect(editingActions.some((a) => a.label === "Nhân bản")).toBe(false);
+  });
+
   it("mobile có nút sửa ở chân drawer; desktop dùng nút trên đầu", () => {
     const [action] = buildGarageCaseDrawerActions(t, edit, true) ?? [];
     action.onClick?.();
@@ -24,7 +52,7 @@ describe("buildGarageCaseDrawerActions", () => {
     expect(buildGarageCaseDrawerActions(t, edit, false)).toBeUndefined();
   });
 
-  it("đang xem có nút đồng bộ KGara; phiếu nhập tay thì khóa kèm lý do", () => {
+  it("đang xem có nút đồng bộ KGara; phiếu tạo trên ERP thì ẩn nút", () => {
     const sync = { syncing: false, available: true, onSync: vi.fn() };
     const [action] = buildGarageCaseDrawerActions(t, edit, false, sync) ?? [];
     expect(action).toMatchObject({
@@ -35,13 +63,12 @@ describe("buildGarageCaseDrawerActions", () => {
     action.onClick?.();
     expect(sync.onSync).toHaveBeenCalled();
 
-    const [locked] =
+    expect(
       buildGarageCaseDrawerActions(t, edit, false, {
         ...sync,
         available: false,
-      }) ?? [];
-    expect(locked.disabled).toBe(true);
-    expect(locked.disabledReason).toContain("nhập tay");
+      }),
+    ).toBeUndefined();
     expect(
       buildGarageCaseDrawerActions(t, { ...edit, editing: true }, false, sync),
     ).toHaveLength(2);

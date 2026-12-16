@@ -24,12 +24,11 @@ import {
   GARAGE_DEBTS_SCOPE_PARAM,
   type GarageDebtsTabKey,
 } from "./garageDebtsList.config";
+import { DebtGroupPaymentDetails } from "../../components/debt-group-payment-details";
 import { useGarageDebtsDrawerParams } from "./useGarageDebtsDrawerParams";
 import { useGarageDebtsSelection } from "./useGarageDebtsSelection";
-import {
-  voucherDrawerStateFromGroup,
-  type DebtVoucherType,
-} from "../../drawers/debt-group-drawer/debtGroupVoucherDrawer.helper";
+import { useGroupVoucherOpener } from "./useGroupVoucherOpener";
+import type { DebtVoucherType } from "../../drawers/debt-group-drawer/debtGroupVoucherDrawer.helper";
 import type { SelectedDebtGroup } from "../../types/debtsGarage.types";
 
 /** Nhóm đang mở chi tiết (drawer xe/khách/đối tượng, nối ở 3.2.4). */
@@ -132,6 +131,13 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
             ...row,
             label: debtGroupDisplayLabel(t, row),
           }),
+        renderPaymentDetails: (row, party) =>
+          React.createElement(DebtGroupPaymentDetails, {
+            direction,
+            groupBy: row.groupBy,
+            groupKey: row.groupKey,
+            party,
+          }),
       });
     return { RECEIVABLE: build("RECEIVABLE"), PAYABLE: build("PAYABLE") };
   }, [groupBy, openGroup, t]);
@@ -153,6 +159,7 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
     [onOpenVoucher, setHorizon, setSelectedGroup],
   );
 
+  const openGroupVoucher = useGroupVoucherOpener(openVoucher);
   const rowActions = React.useMemo(() => {
     const build = (direction: DebtDirection) =>
       buildDebtGroupRowActions({
@@ -164,10 +171,10 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
             label: debtGroupDisplayLabel(t, row),
           }),
         createVoucher: (type: DebtVoucherType, row) =>
-          openVoucher(voucherDrawerStateFromGroup(type, row)),
+          void openGroupVoucher(type, row),
       });
     return { RECEIVABLE: build("RECEIVABLE"), PAYABLE: build("PAYABLE") };
-  }, [canCreateVoucher, openGroup, openVoucher, t]);
+  }, [canCreateVoucher, openGroup, openGroupVoucher, t]);
 
   return {
     t,

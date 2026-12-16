@@ -1,5 +1,5 @@
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
-import type { V2StatsResponse } from "@/v2/shared/types";
+import type { V2OverviewResponse, V2StatsResponse } from "@/v2/shared/types";
 import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
 import type {
   CasesDashboardOverview,
@@ -8,7 +8,7 @@ import type {
   CasesDashboardVehiclesParams,
 } from "../domain/casesDashboard.type";
 
-const BASE = "/api/v2/cases-dashboard-garage";
+const BASE = "/api/v2/cases-garage";
 
 /** Bỏ các khóa rỗng để query string gọn và backend dùng giá trị mặc định. */
 function compactParams<T extends object>(params: T): Partial<T> {
@@ -24,11 +24,10 @@ export const casesDashboardApi = {
   getOverview: async (
     params?: CasesDashboardOverviewParams,
   ): Promise<CasesDashboardOverview> => {
-    const { data } = await v2HttpClient.get<CasesDashboardOverview>(
-      `${BASE}/overview`,
-      { params: compactParams(params ?? {}) },
-    );
-    return data;
+    const { data } = await v2HttpClient.get<
+      V2OverviewResponse<CasesDashboardOverview>
+    >(`${BASE}/overview`, { params: compactParams(params ?? {}) });
+    return data.sections ?? (data as unknown as CasesDashboardOverview);
   },
 
   /** Số liệu chip tab của tháng hiện tại. */
@@ -41,7 +40,7 @@ export const casesDashboardApi = {
   ): Promise<V2PaginatedResponse<CasesDashboardVehicleItem>> => {
     const { data } = await v2HttpClient.get<
       V2PaginatedResponse<CasesDashboardVehicleItem>
-    >(BASE, { params: compactParams(params ?? {}) });
+    >(`${BASE}/overview/vehicles`, { params: compactParams(params ?? {}) });
     return data;
   },
 };

@@ -29,6 +29,12 @@ export const debtsEn: typeof debtsVi = {
     customer: "Customer",
     party: "Party",
   },
+  partyColumns: {
+    CUSTOMER: "Customer receivable",
+    INSURER: "Insurer receivable",
+    SUPPLIER: "Supplier payable",
+    COMMISSION_BROKER: "Commission payable",
+  },
   parties: {
     CUSTOMER: "Customer",
     INSURER: "Insurer",
@@ -43,6 +49,7 @@ export const debtsEn: typeof debtsVi = {
   fields: {
     groupLabel: "Group",
     licensePlates: "Plates",
+    vehicleInfo: "Brand / Model",
     customerNames: "Customers",
     partyNames: "Parties",
     accountKey: "Account",
@@ -52,6 +59,13 @@ export const debtsEn: typeof debtsVi = {
     totalAmount: "Billed",
     paidAmount: "Paid",
     balanceAmount: "Balance",
+    receivableTotal: "Total receivable",
+    payableTotal: "Total payable",
+    received: "Received",
+    paidOut: "Paid",
+    receiptsTitle: "Receipts · {{party}}",
+    paymentsTitle: "Payments · {{party}}",
+    noVoucher: "Allocation without voucher",
     overdueAmount: "Overdue",
     paidRate: "Paid rate",
     latestDate: "Latest date",
@@ -97,5 +111,11 @@ export const debtsEn: typeof debtsVi = {
     collectionRate: "Collected",
     paymentRate: "Paid out",
     totalOf: "Billed {{amount}}",
+  },
+  cells: {
+    account: "KGara account",
+    copyCustomerName: "Copy customer name",
+    copyCustomerCode: "Copy customer code",
+    copyChassis: "Copy chassis no.",
   },
 };

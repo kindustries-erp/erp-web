@@ -72,7 +72,7 @@ describe("V2Input", () => {
   it("uses the drawer focus ring (theme-aware, no white offset)", () => {
     render(<V2Input placeholder="Focus" />);
     const input = screen.getByPlaceholderText("Focus");
-    expect(input.className).toContain("focus-visible:ring-primary/40");
+    expect(input.className).toContain("focus-visible:ring-foreground/15");
     expect(input.className).toContain("focus-visible:ring-offset-0");
     expect(input.className).not.toContain("ring-offset-2");
   });

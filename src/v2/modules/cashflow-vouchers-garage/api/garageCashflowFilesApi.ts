@@ -4,7 +4,7 @@ import { createV2OwnerFilesApi } from "@/v2/shared/files";
 export const GARAGE_CASHFLOW_MAX_FILES = 3;
 
 export const garageCashflowFilesPath = (id: string) =>
-  `/api/v2/cashflow-vouchers-garage/${id}/attachments`;
+  `/api/v2/cashflow-garage/vouchers/${id}/attachments`;
 
 /** Client đính kèm của một phiếu: list, upload, remove, download-url. */
 export const garageCashflowFilesApi = (id: string) =>

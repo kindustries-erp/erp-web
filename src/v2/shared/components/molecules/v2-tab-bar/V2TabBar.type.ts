@@ -83,6 +83,8 @@ export interface V2TabItemData {
   tooltipRows?: V2TabTooltipRow[];
   /** Tỷ lệ phần trăm tuỳ chọn (ví dụ: 82.5). Nếu bỏ trống sẽ tự tính theo badgeCount / total */
   percentage?: number;
+  /** Ẩn tỷ lệ % bên phải chip STATUS_CHIP */
+  hidePercentage?: boolean;
   /** Tùy chọn ẩn thanh hairline progress bar */
   hideProgress?: boolean;
   /** Trạng thái vô hiệu hóa tab */

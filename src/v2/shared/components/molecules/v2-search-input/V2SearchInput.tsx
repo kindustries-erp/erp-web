@@ -15,6 +15,7 @@ export const V2SearchInput: React.FC<V2SearchInputProps> = ({
   placeholder,
   debounceMs = 300,
   className,
+  inputClassName,
   showTooltip = true,
   inputRef,
   shortcutKeys,
@@ -56,6 +57,7 @@ export const V2SearchInput: React.FC<V2SearchInputProps> = ({
           className={cn(
             "h-8 pl-8 text-sm",
             draft === "" && shortcutKeys?.length ? "pr-14" : "pr-8",
+            inputClassName,
           )}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => {

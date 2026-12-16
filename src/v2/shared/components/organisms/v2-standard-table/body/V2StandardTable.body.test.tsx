@@ -254,4 +254,26 @@ describe("V2TableBodyRows", () => {
       "selected",
     );
   });
+
+  it("chỉ hiện AppTooltip cho cell khi nội dung bị ellipsis", () => {
+    renderBody([{ id: "1", code: "HD-001" }]);
+    const cell = screen.getByText("HD-001").closest("td")!;
+    Object.defineProperty(cell, "scrollWidth", {
+      value: 80,
+      configurable: true,
+    });
+    Object.defineProperty(cell, "clientWidth", {
+      value: 80,
+      configurable: true,
+    });
+    fireEvent.focus(cell);
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+
+    Object.defineProperty(cell, "scrollWidth", {
+      value: 160,
+      configurable: true,
+    });
+    fireEvent.focus(cell);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("HD-001");
+  });
 });

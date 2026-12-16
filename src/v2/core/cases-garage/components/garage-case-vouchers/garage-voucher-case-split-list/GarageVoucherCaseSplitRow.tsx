@@ -2,7 +2,7 @@ import type * as React from "react";
 import { Trash } from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Icon } from "@/v2/shared/components/atoms/v2-icon";
-import { V2NumberInput } from "@/v2/shared/components/atoms/v2-number-input";
+import { V2MoneyInput } from "@/v2/shared/components/molecules/v2-money-input";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { GarageVoucherType } from "../garageCaseVoucherDraft.helper";
@@ -45,7 +45,7 @@ export function GarageVoucherCaseSplitRow({
     >
       <div className="min-w-0">{casePicker}</div>
       <div className="flex flex-col gap-1">
-        <V2NumberInput
+        <V2MoneyInput
           aria-label={tr("amount")}
           value={item.amount}
           onValueChange={onAmountChange}

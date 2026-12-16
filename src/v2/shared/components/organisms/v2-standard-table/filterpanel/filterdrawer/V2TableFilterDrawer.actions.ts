@@ -68,28 +68,22 @@ export function buildFilterDrawerActions({
   ];
 }
 
-/** Tab của drawer lọc & cài đặt: Cột, Bộ lọc đã lưu (nếu có preset), Hiển thị cột (nếu bật). */
+/** Tab của drawer cài đặt bảng: Bộ lọc và Chế độ xem (khi bật cấu hình cột). */
 export function buildFilterDrawerTabs(
   t: Translate,
-  presetCount: number | undefined,
   hasColumnSettings = false,
+  activeFilterCount = 0,
 ): V2TabItemData[] | undefined {
-  if (presetCount === undefined && !hasColumnSettings) return undefined;
-  const tabs: V2TabItemData[] = [
-    { key: V2FilterDrawerTab.COLUMNS, label: t("v2.table.filterTabColumns") },
-  ];
-  if (presetCount !== undefined) {
-    tabs.push({
-      key: V2FilterDrawerTab.PRESETS,
-      label: t("v2.table.filterTabPresets"),
-      badgeCount: presetCount,
-    });
-  }
-  if (hasColumnSettings) {
-    tabs.push({
+  if (!hasColumnSettings) return undefined;
+  return [
+    {
+      key: V2FilterDrawerTab.COLUMNS,
+      label: t("v2.table.filterTabFilters", "Bộ lọc"),
+      badgeCount: activeFilterCount > 0 ? activeFilterCount : undefined,
+    },
+    {
       key: V2FilterDrawerTab.COLUMN_VISIBILITY,
-      label: t("v2.table.filterTabColumnVisibility", "Hiển thị cột"),
-    });
-  }
-  return tabs;
+      label: t("v2.table.filterTabViews", "Chế độ xem"),
+    },
+  ];
 }

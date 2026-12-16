@@ -8,6 +8,7 @@ import {
 } from "@/v2/modules/cashflow-vouchers-garage";
 import {
   GARAGE_DEBTS_SHARED_PARAMS,
+  debtsGarageKeys,
   debtsStatsKey,
   useDebtsStatsQuery,
   useGarageDebtsTabs,
@@ -50,6 +51,7 @@ const useGarageDebtsExtension: UseGarageCashflowExtension = ({
   const debts = useGarageDebtsTabs({ activeKey, onOpenVoucher: openVoucher });
   const debtStats = useDebtsStatsQuery(canRead).data;
   const refreshStats = useV2InvalidateQueries(debtsStatsKey);
+  const refreshOverview = useV2InvalidateQueries(debtsGarageKeys.all);
   return React.useMemo<GarageCashflowExtension>(() => {
     if (!canRead) return NO_DEBTS;
     const stats = buildGarageDebtsChipStats(debtStats, t);
@@ -67,6 +69,7 @@ const useGarageDebtsExtension: UseGarageCashflowExtension = ({
         section: debts.overviewSection,
         tooltipRows: stats.overviewRows,
         sharedParams: GARAGE_DEBTS_SHARED_PARAMS,
+        onRefresh: refreshOverview,
       },
     };
   }, [
@@ -77,11 +80,12 @@ const useGarageDebtsExtension: UseGarageCashflowExtension = ({
     debts.overlays,
     debts.overviewSection,
     refreshStats,
+    refreshOverview,
     t,
   ]);
 };
 
-/** Trang `/garage-cashflow-v2`: Tài chính garage (thu chi và công nợ) trong một trang nhiều tab. */
+/** Trang `/cashflow-garage`: Tài chính garage (thu chi và công nợ) trong một trang nhiều tab. */
 export function GarageCashflowDebtsPage() {
   return <GarageCashflowListPage useExtension={useGarageDebtsExtension} />;
 }

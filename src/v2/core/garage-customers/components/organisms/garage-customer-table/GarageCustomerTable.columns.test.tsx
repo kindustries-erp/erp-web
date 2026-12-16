@@ -1,6 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { GarageCustomerRecord } from "../../../domain/garageCustomer";
+import {
+  GarageCustomerType,
+  type GarageCustomerRecord,
+} from "../../../domain/garageCustomer";
 import { buildGarageCustomerColumns } from "./GarageCustomerTable.columns";
 import { GARAGE_CUSTOMER_VIEW_VISIBILITY } from "./GarageCustomerTable.views";
 
@@ -12,6 +15,8 @@ const record: GarageCustomerRecord = {
   email: null,
   address: null,
   birthDate: null,
+  customerType: GarageCustomerType.INDIVIDUAL,
+  identityNumber: null,
   taxCode: null,
   notes: null,
   createdAt: "2026-12-01T00:00:00Z",
@@ -31,10 +36,12 @@ describe("buildGarageCustomerColumns", () => {
     expect(columns.map((c) => c.key)).toEqual([
       "code",
       "name",
+      "customerType",
       "phone",
       "email",
       "address",
       "birthDate",
+      "identityNumber",
       "taxCode",
       "createdAt",
     ]);
@@ -51,6 +58,11 @@ describe("buildGarageCustomerColumns", () => {
     cell(columns, "code");
     fireEvent.click(screen.getByText("KHG-0001"));
     expect(openDetail).toHaveBeenCalledWith("g1");
+    fireEvent.click(screen.getByRole("button", { name: "Xem chi tiết" }));
+    expect(openDetail).toHaveBeenCalledTimes(2);
+    expect(
+      screen.getByRole("button", { name: "Sao chép" }),
+    ).toBeInTheDocument();
   });
 
   it("shows the phone as +84 xxx xxx xxx", () => {

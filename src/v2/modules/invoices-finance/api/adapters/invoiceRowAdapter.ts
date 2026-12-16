@@ -27,11 +27,18 @@ export function toInvoiceRow(
     branchIds: resolveBranchIds(inv),
     branches: inv.branches ?? undefined,
     status: inv.status ?? null,
+    categoryId: inv.categoryId ?? null,
+    categoryCode: inv.categoryCode ?? null,
+    categoryName: inv.categoryName ?? null,
+    suggestedAccounting: inv.suggestedAccounting ?? null,
     preVat: preVatAmount,
     vat: vatAmount,
     total: totalAmount,
     paid: netOffAmount,
-    posting: inv.postingStatus === "POSTED" ? "POSTED" : "UNPOSTED",
+    posting:
+      inv.postingStatus === "POSTED" || inv.postingStatus === "PENDING"
+        ? inv.postingStatus
+        : "UNPOSTED",
     note: inv.notes ?? inv.description ?? "",
     sellerName: inv.sellerName,
     sellerTaxCode: inv.sellerTaxCode,

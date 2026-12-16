@@ -11,6 +11,7 @@ const api = vi.hoisted(() => ({
   options: vi.fn(),
   bankAccounts: vi.fn(),
   cashBooks: vi.fn(),
+  stats: vi.fn(),
 }));
 
 // Factory không import module khác (tránh vòng import với authStore làm treo vitest)
@@ -52,6 +53,21 @@ describe("CashflowManagementListPage", () => {
     api.list.mockReset().mockResolvedValue({ items: [], total: 0 });
     api.bankAccounts.mockResolvedValue([]);
     api.cashBooks.mockResolvedValue([]);
+    api.stats.mockResolvedValue({
+      total: 0,
+      groups: {
+        sourceCount: {},
+        sourceCashIn: {},
+        sourceCashOut: {},
+        bankAccountCount: {},
+        bankAccountCashIn: {},
+        bankAccountCashOut: {},
+        cashBookCount: {},
+        cashBookCashIn: {},
+        cashBookCashOut: {},
+      },
+      metrics: { totalCashIn: 0, totalCashOut: 0, netCashFlow: 0 },
+    });
   });
 
   it("thiếu cả hai quyền thì hiện 403 và không gọi API", () => {
@@ -120,5 +136,31 @@ describe("CashflowManagementListPage", () => {
       expect(query.page).toBe(1);
       expect(query.search).toBe("coc");
     });
+  });
+
+  it("hiển thị số lượng giao dịch và thu/chi trên chip tab từ stats", async () => {
+    allow("bank_statements", "cash_statements");
+    api.stats.mockResolvedValue({
+      total: 18,
+      groups: {
+        sourceCount: { BANK: 18 },
+        sourceCashIn: { BANK: 500_000_000 },
+        sourceCashOut: { BANK: 200_000_000 },
+        bankAccountCount: { "TCB 1903": 18 },
+        bankAccountCashIn: { "TCB 1903": 500_000_000 },
+        bankAccountCashOut: { "TCB 1903": 200_000_000 },
+        cashBookCount: {},
+        cashBookCashIn: {},
+        cashBookCashOut: {},
+      },
+      metrics: {
+        totalCashIn: 500_000_000,
+        totalCashOut: 200_000_000,
+        netCashFlow: 300_000_000,
+      },
+    });
+    renderPage();
+    expect(await screen.findByText(/18/)).toBeInTheDocument();
+    expect(await screen.findByText(/500/)).toBeInTheDocument();
   });
 });

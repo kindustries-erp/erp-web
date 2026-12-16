@@ -3,7 +3,6 @@ export const erpInvoicesViBulk = {
   bulkActions: "Thao tác",
   bulkAssignAll: "Gán hàng loạt",
   bulkAccountingGroup: "Nghiệp vụ & Hạch toán",
-  bulkPostAll: "Hạch toán hàng loạt",
   bulkSuggestNetOff: "Đề xuất cấn trừ sao kê",
   bulkUnpostAll: "Hủy hạch toán hàng loạt",
   bulkDownloadGroup: "Tải & Xuất tệp",

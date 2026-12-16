@@ -7,8 +7,12 @@ import {
 } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2FilterOption } from "@/v2/shared/types/v2-table";
+import { InvoiceCategoryField } from "../components/organisms/invoice-category-field";
 
 interface Props {
+  categoryId: string | null;
+  onCategoryIdChange: (next: string | null) => void;
+  direction: "IN" | "OUT";
   branchIds: string[];
   onBranchIdsChange: (next: string[]) => void;
   notes: string;
@@ -19,6 +23,9 @@ interface Props {
 
 /** Form chỉnh sửa nhanh hóa đơn V2: gán chi nhánh (từ /api/v2/branches) và ghi chú */
 export const InvoiceEditForm: React.FC<Props> = ({
+  categoryId,
+  onCategoryIdChange,
+  direction,
   branchIds,
   onBranchIdsChange,
   notes,
@@ -33,6 +40,11 @@ export const InvoiceEditForm: React.FC<Props> = ({
       title={t("v2.invoices.detail.generalSection", "Thông tin chung")}
     >
       <div className="flex flex-col gap-3">
+        <InvoiceCategoryField
+          value={categoryId}
+          direction={direction}
+          onChange={onCategoryIdChange}
+        />
         <DrawerField
           label={t("v2.invoices.detail.branch", "Chi nhánh")}
           helperText={

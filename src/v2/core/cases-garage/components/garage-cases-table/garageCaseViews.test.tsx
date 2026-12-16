@@ -42,6 +42,7 @@ describe("chế độ xem của bảng phiếu dịch vụ", () => {
       "completedAt",
       "caseCode",
       "licensePlate",
+      "vehicleInfo",
       "customer",
       "statusName",
       "classification",

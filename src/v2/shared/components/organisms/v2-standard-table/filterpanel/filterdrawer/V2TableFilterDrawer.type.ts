@@ -1,6 +1,9 @@
 import type * as React from "react";
 import type { V2ColumnToggleProps } from "@/v2/shared/components/molecules/v2-column-toggle";
-import type { V2FilterGroupItem } from "@/v2/shared/components/molecules/v2-view-mode-combobox";
+import type {
+  V2FilterGroupItem,
+  V2ViewModeItem,
+} from "@/v2/shared/components/molecules/v2-view-mode-combobox";
 import type { V2FilterPreset } from "../../toolbar/V2StandardTable.toolbar.type";
 import type { V2HeaderFilters } from "../../hooks/V2StandardTable.filter.hook";
 import type { V2FilterPresetDraft } from "../../hooks/V2StandardTable.filterpresets.hook";
@@ -17,6 +20,15 @@ export interface V2TableFilterDrawerPresets {
   onSelect: (key: string) => void;
   onClearActive: () => void;
   onCreate?: () => void;
+  onEdit?: (key: string) => void;
+  onDelete?: (key: string) => void;
+}
+
+/** Danh sách chế độ xem truyền vào tab Chế độ xem của drawer */
+export interface V2TableFilterDrawerViewModes {
+  items: V2ViewModeItem[];
+  activeKey?: string;
+  onSelect: (key: string) => void;
   onEdit?: (key: string) => void;
   onDelete?: (key: string) => void;
 }
@@ -44,8 +56,10 @@ export interface V2TableFilterDrawerProps<T> {
   };
   viewCreate?: {
     onSubmit: (input: V2ViewSubmitInput) => void;
+    onCreate?: () => void;
     isNameTaken: (name: string) => boolean;
     groupOptions?: V2FilterGroupItem[];
     defaultFilterKey?: string;
   };
+  viewModes?: V2TableFilterDrawerViewModes;
 }

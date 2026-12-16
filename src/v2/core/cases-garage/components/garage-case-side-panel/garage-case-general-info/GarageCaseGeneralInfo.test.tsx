@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
 import "../../../garageCases.locale";
 import "../garageCaseSidePanel.locale";
 import { caseItem } from "../../garage-cases-table/mocks/garageCaseColumns.fixture";
+import { createEmptyGarageCaseHeaderDraft } from "../../garage-case-entry/garageCaseEntryHeader.helper";
 import { GarageCaseGeneralInfo } from "./GarageCaseGeneralInfo";
 
 describe("GarageCaseGeneralInfo", () => {
@@ -20,6 +21,22 @@ describe("GarageCaseGeneralInfo", () => {
     expect(container).toHaveTextContent("Hẹn giao thứ sáu");
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.queryByRole("combobox")).toBeNull();
+  });
+
+  it("receptionSlot: dòng Phiếu tiếp nhận nằm giữa Số chứng từ và Trạng thái; không truyền thì không có dòng", () => {
+    const { container, rerender } = render(
+      <GarageCaseGeneralInfo record={caseItem()} receptionSlot="TN-1" />,
+    );
+    const text = container.textContent ?? "";
+    expect(text).toContain("TN-1");
+    expect(text.indexOf("Số chứng từ")).toBeLessThan(
+      text.indexOf("Phiếu tiếp nhận"),
+    );
+    expect(text.indexOf("Phiếu tiếp nhận")).toBeLessThan(
+      text.indexOf("Trạng thái"),
+    );
+    rerender(<GarageCaseGeneralInfo record={caseItem()} />);
+    expect(container).not.toHaveTextContent("Phiếu tiếp nhận");
   });
 
   it("chế độ sửa thay dòng ghi chú bằng ô được truyền vào", () => {
@@ -53,5 +70,78 @@ describe("GarageCaseGeneralInfo", () => {
     expect(container).toHaveTextContent("Anh B");
     expect(container).toHaveTextContent("Khách vãng lai");
     expect(container).toHaveTextContent("VL");
+  });
+
+  it("chế độ compact đưa Số chứng từ lên trước Trạng thái và ẩn các field trùng Thông tin phiếu", () => {
+    const { container } = render(
+      <GarageCaseGeneralInfo
+        record={caseItem({ internalNotes: "Ghi chú" })}
+        compact
+      />,
+    );
+    const text = container.textContent ?? "";
+    expect(text.indexOf("Số chứng từ")).toBeGreaterThanOrEqual(0);
+    expect(text.indexOf("Số chứng từ")).toBeLessThan(
+      text.indexOf("Trạng thái"),
+    );
+    expect(container).toHaveTextContent("MAIN");
+    expect(container).toHaveTextContent("PDV2611-0001");
+    expect(container).toHaveTextContent("Ghi chú");
+    expect(container).not.toHaveTextContent("Toyota");
+    expect(container).not.toHaveTextContent("Công ty A");
+  });
+
+  it("truyền headerEdit: cho sửa Hãng xe, Dòng xe, Số khung, Năm sản xuất", () => {
+    const onChange = vi.fn();
+    const draft = createEmptyGarageCaseHeaderDraft({
+      vehicleBrandName: "Toyota",
+      vehicleModelName: "Vios",
+      chassisNumber: "RL4",
+      manufactureYear: "2022",
+    });
+    render(
+      <GarageCaseGeneralInfo
+        record={caseItem()}
+        headerEdit={{ origin: "NATIVE", draft, onChange }}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("Hãng xe"), {
+      target: { value: "Mazda" },
+    });
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({ vehicleBrandName: "Mazda" }),
+    );
+    expect(screen.getByLabelText("Dòng xe")).toBeTruthy();
+    expect(screen.getByLabelText("Số khung")).toBeTruthy();
+    expect(screen.getByLabelText(/Năm (SX|sản xuất)/)).toBeTruthy();
+  });
+
+  it("hideVehicle: ẩn thông tin xe, hiện Cố vấn dịch vụ", () => {
+    const { container } = render(
+      <GarageCaseGeneralInfo
+        record={caseItem({
+          advisorName: "Anh Tư",
+        })}
+        hideVehicle
+      />,
+    );
+    expect(container).toHaveTextContent("Anh Tư");
+    expect(container).not.toHaveTextContent("Toyota");
+    expect(container).not.toHaveTextContent("51A-123.45");
+  });
+
+  it("chế độ sửa: các field có chiều rộng đồng nhất và ghi chú không có chữ ERP", () => {
+    const draft = createEmptyGarageCaseHeaderDraft({ advisorName: "Lan" });
+    render(
+      <GarageCaseGeneralInfo
+        record={caseItem({ internalNotes: "Nội dung ghi chú" })}
+        editing
+        headerEdit={{ origin: "NATIVE", draft, onChange: vi.fn() }}
+      />,
+    );
+    expect(screen.getByText("Ghi chú")).toBeTruthy();
+    expect(screen.queryByText("Ghi chú ERP")).toBeNull();
+    const advisorInput = screen.getByLabelText("Cố vấn dịch vụ");
+    expect(advisorInput.closest(".sm\\:w-52")).toBeTruthy();
   });
 });

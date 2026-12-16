@@ -1,3 +1,4 @@
+import type { SuggestedAccounting } from "@/v2/core/posting-rules";
 import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
 import type { V2SummaryMetric } from "@/v2/shared/types/v2-table";
 
@@ -12,6 +13,8 @@ export interface CashflowRowInvoice {
   invoiceNo: string | null;
   serialNo: string | null;
 }
+
+export type CashflowNetoffStatus = "NONE" | "PARTIAL" | "FULL";
 
 /** Một dòng sao kê / sổ quỹ. `transDate` là YYYY-MM-DD (giờ VN). */
 export interface CashflowManagementRow {
@@ -34,6 +37,8 @@ export interface CashflowManagementRow {
   bankAccountId: string | null;
   cashBookId: string | null;
   accountName: string | null;
+  bankCode: string | null;
+  accountNumber: string | null;
   branchId: string | null;
   branchIds: string[];
   partnerId: string | null;
@@ -46,6 +51,7 @@ export interface CashflowManagementRow {
   categoryId: string | null;
   cashflowClassification: string | null;
   cashflowPurpose: string | null;
+  suggestedAccounting?: SuggestedAccounting | null;
   paymentMethod: string | null;
   note: string | null;
   source: string;
@@ -53,6 +59,9 @@ export interface CashflowManagementRow {
   createdAt: string;
   /** Chỉ có ở list. */
   invoices?: CashflowRowInvoice[];
+  /** Số còn chưa cấn vào hóa đơn; chỉ có ở list. */
+  unnettedAmount?: number;
+  netoffStatus?: CashflowNetoffStatus;
 }
 
 export interface CashflowLinkedInvoice extends CashflowRowInvoice {
@@ -122,6 +131,8 @@ export interface CashflowInvoiceSuggestion {
   issueDate: string | null;
   amount: number;
   partnerId: string | null;
+  partnerName: string | null;
+  invoiceDirection: "IN" | "OUT";
   score: number;
   grade: string;
   reasons: string[];

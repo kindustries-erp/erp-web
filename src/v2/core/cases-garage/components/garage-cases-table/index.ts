@@ -23,3 +23,4 @@ export * from "./garage-case-progress-cell";
 export * from "./garage-case-margin-badge";
 export * from "./garage-case-vat-cell";
 export * from "./garage-case-issued-invoice-cell";
+export * from "./garageCasePaymentDetails.helper";

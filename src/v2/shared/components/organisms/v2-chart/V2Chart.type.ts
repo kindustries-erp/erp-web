@@ -30,6 +30,12 @@ export interface V2LineChartProps extends V2ChartBaseProps {
 export interface V2DonutChartProps extends V2ChartBaseProps {
   /** Giá trị của từng mảng, cùng thứ tự với `labels` (tối đa 5, phần dư gộp vào "Khác") */
   values: number[];
+  /** Bảng màu tùy chỉnh cho từng lát cắt */
+  colors?: string[];
+  /** Hiện giá trị và tỷ lệ % cạnh tên mục trong legend */
+  showLegendValues?: boolean;
+  /** Callback khi nhấp vào một lát cắt hoặc mục legend */
+  onSliceClick?: (index: number) => void;
 }
 
 export interface V2ComboSeries extends V2ChartSeries {

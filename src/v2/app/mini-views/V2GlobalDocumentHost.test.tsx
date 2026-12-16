@@ -11,7 +11,7 @@ vi.mock("@/v2/modules/cases-garage", () => ({
     DETAIL: "detail",
     FINANCIALS: "financials",
   },
-  GarageCaseDetailDrawer: ({
+  CasesGarageDetailDrawer: ({
     caseId,
     openTab,
   }: {
@@ -26,10 +26,6 @@ vi.mock("@/v2/modules/cases-garage", () => ({
 
 vi.mock("@/v2/modules/items-garage", () => ({
   GarageItemSearchField: () => null,
-}));
-
-vi.mock("@/v2/app/composition/GarageQuoteCompanyLetterhead", () => ({
-  GarageQuoteCompanyLetterhead: () => null,
 }));
 
 vi.mock("@/v2/app/composition/GarageCaseInvoicePicker", () => ({

@@ -6,6 +6,8 @@ import {
 } from "@dnd-kit/sortable";
 import { V2Badge } from "@/v2/shared/components/atoms/v2-badge";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
+import { V2EmptyState } from "@/v2/shared/components/molecules/v2-empty-state";
+import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
 import { V2KanbanCardWrapper } from "./V2KanbanCardWrapper";
 import type { V2KanbanLaneProps } from "./V2KanbanBoard.type";
@@ -15,8 +17,10 @@ function V2KanbanLaneInner<T = any>({
   getItemId,
   renderCard,
   isDragDisabled = false,
-  emptyMessage = "Chưa có mục nào",
+  isItemDragDisabled,
+  emptyMessage,
 }: V2KanbanLaneProps<T>) {
+  const { t } = useV2Translation();
   const { setNodeRef, isOver } = useDroppable({
     id: lane.id,
     disabled: lane.isDropDisabled,
@@ -41,7 +45,7 @@ function V2KanbanLaneInner<T = any>({
       {/* ── Lane Header ── */}
       <div
         className={cn(
-          "flex items-center justify-between px-3.5 py-2.5 border-b border-kanban-lane-border rounded-t-2xl bg-kanban-card/80",
+          "flex items-center justify-between px-3.5 py-2.5 border-b border-kanban-lane-border rounded-t-2xl bg-kanban-card",
           lane.headerClassName,
         )}
       >
@@ -71,7 +75,7 @@ function V2KanbanLaneInner<T = any>({
           {lane.badgeCount !== undefined && (
             <V2Badge
               variant="outline"
-              className="text-[10px] h-5 px-1.5 font-bold font-mono bg-surface dark:bg-zinc-900 border-border/60 dark:border-white/[0.08]"
+              className="text-[10px] h-5 px-1.5 font-bold font-mono bg-surface border-border"
             >
               {lane.badgeCount}
             </V2Badge>
@@ -97,7 +101,9 @@ function V2KanbanLaneInner<T = any>({
               <V2KanbanCardWrapper
                 key={id}
                 id={id}
-                isDragDisabled={isDragDisabled}
+                isDragDisabled={
+                  isDragDisabled || Boolean(isItemDragDisabled?.(item))
+                }
               >
                 {renderCard(item, lane.id, false)}
               </V2KanbanCardWrapper>
@@ -106,11 +112,10 @@ function V2KanbanLaneInner<T = any>({
         </SortableContext>
 
         {lane.items.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-12 px-4 rounded-xl border border-dashed border-border/40 dark:border-white/[0.06] text-center">
-            <V2Text variant="caption" className="text-muted-fg/70 text-xs">
-              {emptyMessage}
-            </V2Text>
-          </div>
+          <V2EmptyState
+            title={emptyMessage ?? t("v2.kanban.emptyLane", "Chưa có mục nào")}
+            className="rounded-xl border border-dashed border-border"
+          />
         )}
       </div>
     </div>

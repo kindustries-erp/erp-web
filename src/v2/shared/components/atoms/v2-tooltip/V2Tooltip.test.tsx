@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import React from "react";
 import { V2Tooltip, AppTooltip } from "./V2Tooltip";
+import { findEllipsizedText } from "./useEllipsisTooltip";
 import * as useViewportModule from "@/v2/shared/hooks/useViewport";
 
 describe("V2Tooltip Atom", () => {
@@ -103,6 +104,59 @@ describe("V2Tooltip Atom", () => {
       expect(contentEl?.className).toContain(
         "text-[var(--tooltip-fg,#0f172a)]",
       );
+      expect(contentEl?.className).toContain(
+        "max-w-[min(360px,calc(100vw-24px))]",
+      );
+      expect(contentEl?.className).toContain("whitespace-normal");
+      expect(contentEl?.className).toContain("break-words");
+      expect(contentEl?.className).toContain("[overflow-wrap:anywhere]");
+    });
+  });
+
+  describe("findEllipsizedText", () => {
+    it("trả về null khi không bị cắt ellipsis và trả text khi scrollWidth > clientWidth", () => {
+      const container = document.createElement("div");
+      const span = document.createElement("span");
+      span.className = "truncate";
+      span.textContent = "Nội dung rất dài bị cắt";
+      Object.defineProperty(span, "scrollWidth", {
+        value: 100,
+        configurable: true,
+      });
+      Object.defineProperty(span, "clientWidth", {
+        value: 100,
+        configurable: true,
+      });
+      container.appendChild(span);
+      expect(findEllipsizedText(container)).toBeNull();
+
+      Object.defineProperty(span, "scrollWidth", {
+        value: 180,
+        configurable: true,
+      });
+      expect(findEllipsizedText(container)).toBe("Nội dung rất dài bị cắt");
+    });
+
+    it("bỏ qua phần tử thuộc [data-ellipsis-tooltip='true'] khi ignoreNested=true", () => {
+      const container = document.createElement("div");
+      const nested = document.createElement("div");
+      nested.setAttribute("data-ellipsis-tooltip", "true");
+      const span = document.createElement("span");
+      span.className = "truncate";
+      span.textContent = "Đã có tooltip riêng";
+      Object.defineProperty(span, "scrollWidth", {
+        value: 200,
+        configurable: true,
+      });
+      Object.defineProperty(span, "clientWidth", {
+        value: 80,
+        configurable: true,
+      });
+      nested.appendChild(span);
+      container.appendChild(nested);
+
+      expect(findEllipsizedText(container, true)).toBeNull();
+      expect(findEllipsizedText(container, false)).toBe("Đã có tooltip riêng");
     });
   });
 });

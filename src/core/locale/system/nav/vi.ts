@@ -51,6 +51,8 @@ export const navVi = {
     catalogFunds: "Quỹ tiền mặt",
     catalogBank: "Tài khoản ngân hàng",
     catalogAccounts: "Hệ thống tài khoản",
+    postingRules: "Quy tắc hạch toán",
+    journalV2: "Nhật ký chung (v2)",
     erpInventoryMasters: "Thiết lập kho",
     erpInventoryUom: "Đơn vị tính",
     erpInventoryItemTypes: "Loại hàng hóa",

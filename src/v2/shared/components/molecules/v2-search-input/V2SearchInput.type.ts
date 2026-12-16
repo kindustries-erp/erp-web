@@ -8,6 +8,8 @@ export interface V2SearchInputProps {
   /** Độ trễ (ms) trước khi gọi `onChange` lúc đang gõ. Enter hoặc nút xóa gọi ngay */
   debounceMs?: number;
   className?: string;
+  /** Class cho thẻ `<input>` (vd. cao 44px, chữ 16px trên mobile) */
+  inputClassName?: string;
   /** Hiển thị AppTooltip chứa đầy đủ placeholder khi hover (mặc định true) */
   showTooltip?: boolean;
   /** Ref gắn vào thẻ `<input>` để focus bằng phím tắt */

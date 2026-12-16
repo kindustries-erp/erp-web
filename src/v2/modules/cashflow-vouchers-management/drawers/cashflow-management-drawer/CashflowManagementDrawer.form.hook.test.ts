@@ -1,11 +1,10 @@
-import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import type { CashflowManagementDetail } from "../../api/dtos/cashflowManagement.dto";
 import {
   toCashflowLabelDraft,
   toCashflowLabelPayload,
-  useCashflowLabelForm,
+  applyCashflowLabelPatch,
 } from "./CashflowManagementDrawer.form.hook";
 
 const record = {
@@ -47,15 +46,14 @@ describe("nhãn dòng tiền", () => {
     ).toBeNull();
   });
 
-  it("đổi phân loại thì bỏ mục đích không còn hợp lệ", () => {
-    const { result } = renderHook(() => useCashflowLabelForm(record));
-    expect(result.current.dirty).toBe(false);
-    act(() => result.current.change({ classification: "FINANCING" }));
-    expect(result.current.draft.purpose).toBeNull();
-    expect(result.current.payload).toEqual({
+  it("đổi phân loại mà mục đích cũ không hợp lệ thì bỏ mục đích", () => {
+    const next = applyCashflowLabelPatch(initial, {
+      classification: "FINANCING",
+    });
+    expect(next.purpose).toBeNull();
+    expect(toCashflowLabelPayload(initial, next)).toEqual({
       cashflowClassification: "FINANCING",
       cashflowPurpose: null,
     });
-    expect(result.current.dirty).toBe(true);
   });
 });

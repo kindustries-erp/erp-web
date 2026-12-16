@@ -9,7 +9,7 @@ import type {
   GarageCustomerVehicle,
 } from "../domain/garageCustomer";
 
-/** Hợp đồng API của họ garage-customers (`/api/v2/garage-customers`). */
+/** Hợp đồng API của họ customers-garage (`/api/v2/customers-garage`). */
 export interface GarageCustomerApi {
   list: (
     query: V2TableQuery,

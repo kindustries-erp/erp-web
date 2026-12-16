@@ -49,21 +49,33 @@ const LABELS: Record<GarageCaseViewKey, [string, string]> = {
 export function useGarageCaseTableViews(tableId: string) {
   const { t } = useV2Translation();
   const [view, setView] = React.useState(() => readGarageCaseBaseView(tableId));
-  const items = GARAGE_CASE_VIEW_KEYS.map((key) => ({
-    key,
-    label: t(`v2.garageCases.views.${LABELS[key][0]}`, LABELS[key][1]),
-    columns: garageCaseViewColumns(key),
-  }));
+  const items = React.useMemo(
+    () =>
+      GARAGE_CASE_VIEW_KEYS.map((key) => ({
+        key,
+        label: t(`v2.garageCases.views.${LABELS[key][0]}`, LABELS[key][1]),
+        columns: garageCaseViewColumns(key),
+      })),
+    [t],
+  );
 
-  return {
-    viewModes: {
+  const viewModes = React.useMemo(
+    () => ({
       items,
       activeKey: view,
       onSelect: (key: string) => {
         if (isGarageCaseViewKey(key)) setView(key);
       },
-    },
-    preferencesStorage: garageCaseColumnStorage,
-    viewPresetStorage: v2ViewPresetStorage,
-  };
+    }),
+    [items, view],
+  );
+
+  return React.useMemo(
+    () => ({
+      viewModes,
+      preferencesStorage: garageCaseColumnStorage,
+      viewPresetStorage: v2ViewPresetStorage,
+    }),
+    [viewModes],
+  );
 }

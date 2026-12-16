@@ -178,6 +178,9 @@ export const bankStatementVi = {
   statusPosted: "Đã hạch toán",
   statusUnposted: "Chưa hạch toán",
   tabAccounting: "Hạch toán kế toán",
+  legacyPostingNotice:
+    "Sổ cũ không nhận bút toán mới. Bút toán mới nằm ở Nhật ký chung (v2).",
+  keepPostingBtn: "Giữ bút toán",
   tabAccountingTitle: "Hạch toán & Định khoản kế toán",
   tabTraceability: "Chứng từ liên kết",
   linkedDocsTraceability: "Mạng lưới chứng từ liên kết & Cấn trừ",

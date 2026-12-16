@@ -1,3 +1,4 @@
+import { chartAccountsV2Api } from "@/v2/core/chart-of-accounts";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 
 const BASE = "/api/v1/accounting-core";
@@ -27,13 +28,9 @@ export interface JournalEntryDto {
 }
 
 export const accountingLookupApi = {
-  /** API trả về mảng hoặc `{ items }` tùy phiên bản; chuẩn hóa về mảng */
-  listChartOfAccounts: async (): Promise<ChartOfAccountDto[]> => {
-    const { data } = await v2HttpClient.get<
-      ChartOfAccountDto[] | { items: ChartOfAccountDto[] }
-    >(`${BASE}/chart-of-accounts`);
-    return Array.isArray(data) ? data : (data.items ?? []);
-  },
+  /** Toàn bộ tài khoản, không phân trang */
+  listChartOfAccounts: (): Promise<ChartOfAccountDto[]> =>
+    chartAccountsV2Api.accountOptions(),
 
   getJournalEntry: async (id: string): Promise<JournalEntryDto> => {
     const { data } = await v2HttpClient.get<JournalEntryDto>(

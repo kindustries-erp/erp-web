@@ -5,66 +5,52 @@ import type { CashPostingDraft } from "./CashPostingSection.type";
 
 const t = (key: string, options?: Record<string, unknown>) =>
   options ? `${key}:${JSON.stringify(options)}` : key;
-const accounts = [{ value: "1111", label: "1111 - Quỹ" }];
 
 const base: CashPostingDraft = {
-  accountingEnabled: false,
-  postingDate: "2026-10-01",
-  description: "",
-  lines: [],
+  keepEntry: false,
   isPosted: false,
   journalNo: null,
   summary: null,
 };
 
-const handlers = () => ({
-  onToggleAccounting: vi.fn(),
-  onPostingDateChange: vi.fn(),
-  onDescriptionChange: vi.fn(),
-  onLinesChange: vi.fn(),
-});
+const renderSection = (posting: CashPostingDraft, editMode: boolean) => {
+  const onKeepEntryChange = vi.fn();
+  render(
+    <CashPostingSection
+      posting={posting}
+      editMode={editMode}
+      accounts={[]}
+      onKeepEntryChange={onKeepEntryChange}
+      t={t}
+    />,
+  );
+  return onKeepEntryChange;
+};
 
 describe("CashPostingSection", () => {
-  it("xem: chưa ghi sổ thì báo chưa hạch toán", () => {
-    render(
-      <CashPostingSection
-        posting={base}
-        editMode={false}
-        accounts={accounts}
-        t={t}
-        {...handlers()}
-      />,
-    );
+  it("chưa ghi sổ: không cho soạn bút toán", () => {
+    renderSection(base, true);
+    expect(screen.queryByRole("switch")).toBeNull();
     expect(
       screen.getByText("v2.bankStatements.cashDetail.posting.notPosted"),
     ).toBeTruthy();
   });
 
-  it("sửa: bật công tắc gọi onToggleAccounting(true)", () => {
-    const h = handlers();
-    render(
-      <CashPostingSection
-        posting={base}
-        editMode
-        accounts={accounts}
-        t={t}
-        {...h}
-      />,
+  it("đã ghi sổ, đang sửa: cho gỡ bút toán", () => {
+    const onChange = renderSection(
+      { ...base, keepEntry: true, isPosted: true },
+      true,
     );
     fireEvent.click(screen.getByRole("switch"));
-    expect(h.onToggleAccounting).toHaveBeenCalledWith(true);
+    expect(onChange).toHaveBeenCalledWith(false);
   });
 
-  it("sửa khi đang bật: hiện nút thêm dòng", () => {
-    render(
-      <CashPostingSection
-        posting={{ ...base, accountingEnabled: true }}
-        editMode
-        accounts={accounts}
-        t={t}
-        {...handlers()}
-      />,
+  it("nút mở Nhật ký chung đổi đường dẫn", () => {
+    const push = vi.spyOn(window.history, "pushState");
+    renderSection(base, false);
+    fireEvent.click(
+      screen.getByRole("button", { name: /posting\.openJournal/ }),
     );
-    expect(screen.getByRole("button", { name: /Thêm dòng/ })).toBeTruthy();
+    expect(push).toHaveBeenCalledWith(null, "", "/journal-entries-finance");
   });
 });

@@ -41,10 +41,23 @@ export const buildDonutData = (
 export const buildDonutOptions = (
   theme: V2ChartTheme,
   format: Format,
+  onSliceClick?: (index: number) => void,
 ): ChartOptions<"doughnut"> => ({
   responsive: true,
   maintainAspectRatio: false,
   cutout: "68%",
+  onClick: onSliceClick
+    ? (_event, elements) => {
+        if (elements.length > 0) onSliceClick(elements[0].index);
+      }
+    : undefined,
+  onHover: onSliceClick
+    ? (event, elements) => {
+        const target = event.native?.target as HTMLElement | null;
+        if (target)
+          target.style.cursor = elements.length > 0 ? "pointer" : "default";
+      }
+    : undefined,
   plugins: {
     legend: { display: false },
     tooltip: {

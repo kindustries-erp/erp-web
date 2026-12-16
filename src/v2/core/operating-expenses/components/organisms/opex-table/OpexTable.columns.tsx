@@ -79,12 +79,17 @@ export const buildOpexColumns = (
       }),
       size: 240,
       mobileSlot: "title",
-      cell: (row) => (
-        <V2TableText
-          text={row.categoryName}
-          onTextClick={() => openDetail(row.id)}
-        />
-      ),
+      cell: (row) => {
+        const categoryName = row.categoryName?.trim() ?? "";
+        return (
+          <V2TableText
+            text={categoryName}
+            enableCopy={Boolean(categoryName)}
+            onTextClick={() => openDetail(row.id)}
+            onDetailClick={() => openDetail(row.id)}
+          />
+        );
+      },
     },
     {
       key: "recurrenceType",

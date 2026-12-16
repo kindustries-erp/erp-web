@@ -24,7 +24,11 @@ export const cashflowVouchersVi = {
     loadingSuggestions: "Đang tìm hóa đơn phù hợp...",
     score: "Điểm {{score}}",
     link: "Gắn",
-    pick: "Chọn hóa đơn khác",
+    searchPlaceholder: "Số HĐ, ký hiệu, đối tác, MST, diễn giải, số tiền",
+    searchFields: "Tìm theo: {{fields}}",
+    notFound: "Không tìm thấy hóa đơn",
+    results: "Kết quả tìm",
+    direction: { IN: "HĐ mua", OUT: "HĐ bán" },
   },
   partner: {
     label: "Đối tượng",

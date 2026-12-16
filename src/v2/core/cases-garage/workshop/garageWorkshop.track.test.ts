@@ -37,10 +37,10 @@ describe("allowedTrackStatuses", () => {
     expect([...allowedTrackStatuses(cand(), false)]).toEqual(["QUOTED"]);
   });
 
-  it("xe KGara đổi tự do; xe NATIVE theo bảng chuyển", () => {
-    expect(
-      allowedTrackStatuses(cand({ origin: "KGARA_SYNC" }), true).size,
-    ).toBe(5);
+  it("xe KGara và xe NATIVE áp dụng cùng bảng chuyển; không quyền thì chỉ giữ", () => {
+    expect([
+      ...allowedTrackStatuses(cand({ origin: "KGARA_SYNC" }), true),
+    ]).toEqual(["QUOTED", "IN_PROGRESS", "CANCELLED"]);
     expect([...allowedTrackStatuses(cand(), true)]).toEqual([
       "QUOTED",
       "IN_PROGRESS",
@@ -73,13 +73,13 @@ describe("toTrackSubmit", () => {
 });
 
 describe("allowedStatuses", () => {
-  it("xe ERP Báo giá: giữ, sang Đang làm hoặc Hủy; KGara: mọi trạng thái; không quyền: chỉ giữ", () => {
+  it("xe ERP và KGara Báo giá: giữ, sang Đang làm hoặc Hủy; không quyền: chỉ giữ", () => {
     expect([
       ...allowedStatuses({ origin: "NATIVE", status: "QUOTED" }, true),
     ]).toEqual(["QUOTED", "IN_PROGRESS", "CANCELLED"]);
-    expect(
-      allowedStatuses({ origin: "KGARA_SYNC", status: "QUOTED" }, true).size,
-    ).toBe(5);
+    expect([
+      ...allowedStatuses({ origin: "KGARA_SYNC", status: "QUOTED" }, true),
+    ]).toEqual(["QUOTED", "IN_PROGRESS", "CANCELLED"]);
     expect([
       ...allowedStatuses({ origin: "KGARA_SYNC", status: "QUOTED" }, false),
     ]).toEqual(["QUOTED"]);

@@ -13,7 +13,7 @@ import { DrawerMobilePanels } from "../mobile-panels";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
 import { useStandardDrawer } from "../hooks/V2StandardDrawer.hook";
-import { V2DrawerLayerProvider } from "../utils/v2DrawerLayerContext";
+import { V2DrawerLayerProvider } from "@/v2/shared/context/V2DrawerLayerContext";
 import type { V2StandardDrawerProps } from "../V2StandardDrawer.type";
 
 export const V2StandardDrawerMobile: React.FC<V2StandardDrawerProps> = (

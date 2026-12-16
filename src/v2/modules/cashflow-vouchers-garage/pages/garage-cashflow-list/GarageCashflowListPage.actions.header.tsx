@@ -5,9 +5,11 @@ import {
   CalendarClock,
   CalendarPlus,
   FileSpreadsheet,
+  RefreshCw,
 } from "lucide-react";
-import { V2Dropdown, V2SplitButton } from "@/v2/shared/components";
+import { V2Button, V2Dropdown, V2SplitButton } from "@/v2/shared/components";
 import type { V2DropdownGroup } from "@/v2/shared/components";
+import { cn } from "@/v2/shared/utils/cn";
 import { GarageCashflowTab } from "./garageCashflowList.config";
 
 type Translate = (key: string) => string;
@@ -19,6 +21,8 @@ export interface GarageCashflowHeaderActionsProps {
   /** `expected`: phiếu dự thu/dự chi (status EXPECTED, chưa phát sinh tiền). */
   openCreate: (voucherType: "RECEIPT" | "PAYMENT", expected?: boolean) => void;
   openExport: () => void;
+  onReload?: () => void;
+  isReloading?: boolean;
 }
 
 const icon = "h-4 w-4";
@@ -29,7 +33,15 @@ const icon = "h-4 w-4";
  */
 export const GarageCashflowHeaderActions: React.FC<
   GarageCashflowHeaderActionsProps
-> = ({ t, activeTab, canCreate, openCreate, openExport }) => {
+> = ({
+  t,
+  activeTab,
+  canCreate,
+  openCreate,
+  openExport,
+  onReload,
+  isReloading = false,
+}) => {
   const k = (key: string) => t(`v2.garageCashflow.actions.${key}`);
   const canExport = activeTab !== GarageCashflowTab.OVERVIEW;
   const groups: V2DropdownGroup[] = [
@@ -76,17 +88,40 @@ export const GarageCashflowHeaderActions: React.FC<
       ],
     },
   ];
-  if (!canCreate && !canExport) return null;
+  if (!onReload && !canCreate && !canExport) return null;
   return (
-    <V2SplitButton
-      testId={canCreate ? "garage-cashflow-create" : "garage-cashflow-actions"}
-      label={canCreate ? k("createReceipt") : k("more")}
-      icon={canCreate ? <ArrowDownCircle className={icon} /> : undefined}
-      onClick={canCreate ? () => openCreate("RECEIPT") : undefined}
-      className="min-h-[44px] sm:min-h-0"
-      renderMenu={(trigger) => (
-        <V2Dropdown groups={groups} trigger={trigger} align="end" />
-      )}
-    />
+    <div className="flex items-center gap-2">
+      {onReload ? (
+        <V2Button
+          variant="outline"
+          size="sm"
+          onClick={onReload}
+          disabled={isReloading}
+          leftIcon={
+            <RefreshCw
+              className={cn("h-3.5 w-3.5", isReloading && "animate-spin")}
+            />
+          }
+          className="min-h-[44px] sm:min-h-0"
+          data-testid="cashflow-garage-overview-reload"
+        >
+          {t("v2.table.refresh")}
+        </V2Button>
+      ) : null}
+      {canCreate || canExport ? (
+        <V2SplitButton
+          testId={
+            canCreate ? "garage-cashflow-create" : "garage-cashflow-actions"
+          }
+          label={canCreate ? k("createReceipt") : k("more")}
+          icon={canCreate ? <ArrowDownCircle className={icon} /> : undefined}
+          onClick={canCreate ? () => openCreate("RECEIPT") : undefined}
+          className="min-h-[44px] sm:min-h-0"
+          renderMenu={(trigger) => (
+            <V2Dropdown groups={groups} trigger={trigger} align="end" />
+          )}
+        />
+      ) : null}
+    </div>
   );
 };

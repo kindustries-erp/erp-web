@@ -107,3 +107,13 @@ export const WORKSHOP_STAGE_DANGER_MINUTES = 24 * 60;
 
 /** Board làm mới mỗi phút; đồng hồ trên thẻ cũng nhích theo phút. */
 export const WORKSHOP_CLOCK_TICK_MS = 60_000;
+
+/**
+ * Khóa React Query gốc của board tiến độ xưởng. Đặt ở core để module khác (phiếu tiếp nhận) làm mới board
+ * mà không import module cases-garage.
+ */
+export const GARAGE_WORKSHOP_QUERY_ROOT = ["cases-garage-workshop"] as const;
+export const GARAGE_WORKSHOP_BOARD_QUERY_KEY = [
+  ...GARAGE_WORKSHOP_QUERY_ROOT,
+  "board",
+] as const;

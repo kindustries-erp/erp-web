@@ -18,6 +18,8 @@ type Translate = (key: string, fallback?: string) => string;
 
 export interface ReceptionColumnOptions {
   openDetail: (row: ReceptionListItem) => void;
+  /** Mở phiếu dịch vụ đã gắn; thiếu thì cột chỉ hiện chữ. */
+  openCase?: (caseId: string) => void;
 }
 
 const k = (key: string) => `v2.vehicleReceptions.${key}`;
@@ -25,7 +27,7 @@ const k = (key: string) => `v2.vehicleReceptions.${key}`;
 /** Cột bảng phiếu tiếp nhận; khóa cột trùng whitelist lọc/sắp của API. */
 export const buildReceptionColumns = (
   t: Translate,
-  { openDetail }: ReceptionColumnOptions,
+  { openDetail, openCase }: ReceptionColumnOptions,
 ): V2Column<ReceptionListItem>[] => {
   const opt = (prefix: string, values: string[]) =>
     values.map((v) => ({ value: v, label: t(k(`${prefix}.${v}`), v) }));
@@ -41,14 +43,20 @@ export const buildReceptionColumns = (
     {
       key: "receptionNo",
       ...headerFilter(t(k("fields.receptionNo"))),
-      size: 150,
+      size: 160,
       mobileSlot: "subtitle",
-      cell: (row) => (
-        <V2TableText
-          text={row.receptionNo}
-          onTextClick={() => openDetail(row)}
-        />
-      ),
+      cell: (row) => {
+        const receptionNo = row.receptionNo?.trim() ?? "";
+        return (
+          <V2TableText
+            text={receptionNo}
+            enableCopy={Boolean(receptionNo)}
+            onTextClick={() => openDetail(row)}
+            onDetailClick={() => openDetail(row)}
+            textClassName="font-medium transition-colors group-hover/text:text-success"
+          />
+        );
+      },
     },
     {
       key: "status",
@@ -63,26 +71,39 @@ export const buildReceptionColumns = (
     {
       key: "licensePlate",
       ...headerFilter(t(k("fields.licensePlate"))),
-      size: 120,
+      size: 130,
       mobileSlot: "title",
-      cell: (row) => (
-        <V2Text as="span" className="font-medium">
-          {row.licensePlate}
-        </V2Text>
-      ),
+      cell: (row) => {
+        const licensePlate = row.licensePlate?.trim() ?? "";
+        return (
+          <V2TableText
+            text={licensePlate}
+            enableCopy={Boolean(licensePlate)}
+            textClassName="font-medium"
+          />
+        );
+      },
     },
     {
       key: "customerName",
       ...headerFilter(t(k("fields.customerName"))),
-      size: 200,
-      cell: (row) => <V2TableText text={row.customerName} />,
+      size: 210,
+      cell: (row) => {
+        const customerName = row.customerName?.trim() ?? "";
+        return (
+          <V2TableText text={customerName} enableCopy={Boolean(customerName)} />
+        );
+      },
     },
     {
       key: "customerPhone",
       ...headerFilter(t(k("fields.customerPhone")), { showBlankOption: true }),
-      size: 120,
+      size: 130,
       mobileSlot: "hidden",
-      cell: (row) => <V2TableText text={formatV2Phone(row.customerPhone)} />,
+      cell: (row) => {
+        const phone = formatV2Phone(row.customerPhone);
+        return <V2TableText text={phone} enableCopy={Boolean(phone)} />;
+      },
     },
     {
       key: "vehicleBrandName",
@@ -119,7 +140,19 @@ export const buildReceptionColumns = (
       label: t(k("fields.caseCode")),
       size: 140,
       mobileSlot: "hidden",
-      cell: (row) => <V2TableText text={row.caseCode ?? "—"} />,
+      cell: (row) => {
+        const { caseId, caseCode } = row;
+        const open =
+          openCase && caseId && caseCode ? () => openCase(caseId) : undefined;
+        return (
+          <V2TableText
+            text={caseCode ?? "—"}
+            enableCopy={Boolean(caseCode)}
+            onTextClick={open}
+            onDrawerClick={open}
+          />
+        );
+      },
     },
     {
       key: "odometerKm",

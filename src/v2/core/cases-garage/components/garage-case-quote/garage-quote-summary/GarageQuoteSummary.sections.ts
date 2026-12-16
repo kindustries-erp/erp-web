@@ -61,40 +61,63 @@ export function buildGarageQuoteSummary(
       title: label("valueTitle", "Giá trị báo giá và chiết khấu"),
       rows: [
         row("beforeDiscount", "Thành tiền trước thuế", quote?.preTaxAmount),
-        row("discount", "Chiết khấu", quote?.discountAmount, {
-          label: `${label("discount", "Chiết khấu")}${rate}`,
+        row("discount", "− Chiết khấu", quote?.discountAmount, {
+          label: `− ${label("discount", "Chiết khấu")}${rate}`,
           hidden: !quote?.discountAmount,
         }),
-        row("afterDiscount", "Sau chiết khấu", quote?.goodsTotalAmount, total),
+        row(
+          "afterDiscount",
+          "= Sau chiết khấu (trước thuế)",
+          quote?.goodsTotalAmount,
+          total,
+        ),
+        row("vat", "+ Thuế VAT", record.vatAmount, {
+          label: `+ ${label("vat", "Thuế VAT")}`,
+        }),
+        row(
+          "totalReceivable",
+          "= Tổng phải thu (sau thuế)",
+          record.totalAmountWithTax,
+          total,
+        ),
       ],
     },
     {
       key: "settlement",
       title: label("settlementTitle", "Phân bổ thanh toán (sau thuế)"),
       rows: [
-        row(
-          "deductible",
-          "Khấu trừ và chế tài",
-          sumQuoteAmounts(quote?.deductibleAmount, quote?.penaltyAmount),
-          { hidden: !insured },
-        ),
-        row("afterPenalty", "Sau chế tài", quote?.afterPenaltyAmount, {
-          hidden: !insured,
-        }),
-        row("vat", "Thuế VAT", record.vatAmount),
         row("customerPay", "Khách hàng trả", record.customerReceivableAmount),
-        row("insurerPay", "Bảo hiểm trả", record.insurerReceivableAmount),
+        row("insurerPay", "+ Bảo hiểm trả", record.insurerReceivableAmount, {
+          label: `+ ${label("insurerPay", "Bảo hiểm trả")}`,
+        }),
         row(
           "unassignedCommission",
-          "HH chung chưa phân bên",
+          "+ HH chung chưa phân bên",
           record.unassignedCommissionAmount,
-          { hidden: !record.unassignedCommissionAmount },
+          {
+            label: `+ ${label("unassignedCommission", "HH chung chưa phân bên")}`,
+            hidden: !record.unassignedCommissionAmount,
+          },
         ),
         row(
           "totalReceivable",
-          "Tổng phải thu",
+          "= Tổng phải thu",
           record.totalAmountWithTax,
           total,
+        ),
+        row(
+          "deductible",
+          "− Miễn thường & chế tài",
+          sumQuoteAmounts(quote?.deductibleAmount, quote?.penaltyAmount),
+          { hidden: !insured },
+        ),
+        row(
+          "afterPenalty",
+          "= Sau chế tài (gốc HH)",
+          quote?.afterPenaltyAmount,
+          {
+            hidden: !insured,
+          },
         ),
       ],
     },

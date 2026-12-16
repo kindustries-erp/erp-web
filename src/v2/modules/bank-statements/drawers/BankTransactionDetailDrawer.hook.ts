@@ -9,7 +9,6 @@ import type { BankGeneralDraft } from "../components/organisms/bank-general-info
 import {
   buildHistoryItems,
   isDraftDirty,
-  postingErrorMessage,
   resolveInitialDrawerTabs,
   stepMessage,
   toAccountOptions,
@@ -130,9 +129,7 @@ export function useBankTransactionDetailDrawer(
 
   const submit = () => {
     if (!tx || !draft) return;
-    const built = posting.buildRequest(isPosted);
-    if (built.error) return fail(postingErrorMessage(built.error, t));
-    const request = built.request ?? { mode: "SKIP" as const };
+    const request = posting.buildRequest(isPosted);
     if (request.mode === "UNPOST") return setConfirmUnpost(true);
     runSave(request);
   };
@@ -155,7 +152,7 @@ export function useBankTransactionDetailDrawer(
     setPartnerSubTab,
     draft,
     updateDraft,
-    posting: tx ? postingViewOf(tx, posting.form) : null,
+    posting: tx ? postingViewOf(tx, posting.keepEntry) : null,
     postingActions: posting,
     accounts: toAccountOptions(accountsQuery.data ?? []),
     branchOptions: branches.data ?? [],

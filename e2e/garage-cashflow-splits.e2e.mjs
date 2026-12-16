@@ -21,8 +21,8 @@ if (!PASSWORD) throw new Error("Thiếu E2E_PASSWORD");
 const SHOTS = new URL("./.artifacts/", import.meta.url).pathname;
 mkdirSync(SHOTS, { recursive: true });
 
-const BASE = "/api/v2/cashflow-vouchers-garage";
-const LEDGER = "/api/v2/debts-garage/ledger";
+const BASE = "/api/v2/cashflow-garage/vouchers";
+const LEDGER = "/api/v2/cashflow-garage/debts/ledger";
 const TOTAL = 2000;
 const results = [];
 const check = (step, pass, detail = "") => {
@@ -180,7 +180,7 @@ const pickCase = async (index, code) => {
 let voucher = null;
 
 try {
-  await page.goto(`${WEB}/garage-cashflow-v2`, {
+  await page.goto(`${WEB}/cashflow-garage`, {
     waitUntil: "domcontentloaded",
   });
   await page.getByTestId("garage-cashflow-create").click();

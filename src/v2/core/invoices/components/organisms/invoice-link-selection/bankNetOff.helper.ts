@@ -86,6 +86,7 @@ export function mergeSelectionKeys(
   keys: string[],
   rowById: (id: string) => BankTransactionLinkDto | undefined,
   isLinked: (id: string) => boolean,
+  maxTotal = Number.POSITIVE_INFINITY,
 ): Record<string, NetOffSelection> {
   const visible = new Set(visibleIds);
   const next: Record<string, NetOffSelection> = {};
@@ -96,7 +97,10 @@ export function mergeSelectionKeys(
     if (isLinked(key)) continue;
     const txn = rowById(key) ?? current[key]?.txn;
     if (!txn) continue;
-    next[key] = current[key] ?? { txn, amount: remainingOf(txn) };
+    next[key] = current[key] ?? {
+      txn,
+      amount: clampAmount(remainingOf(txn), maxTotal - sumSelected(next)),
+    };
   }
   return next;
 }

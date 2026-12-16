@@ -320,6 +320,16 @@ export function ErpInvoiceDetailDrawer({ open, onClose, invoice }) {
 - Vạch kéo trên bottom sheet mobile dùng atom `V2GrabHandle`.
 - Khối bố cục dùng `V2Stack` (có `shrink-0` khi nằm trong vùng cuộn `flex-col`, vì `V2Stack` có `min-h-0`); vạch ngăn trong panel mobile dùng `V2Divider`.
 
+## Nút hành động ở footer (bắt buộc)
+
+- Hành động chính của drawer (Lưu, Hủy, Cấn trừ, Áp dụng…) truyền qua `actions` của `V2StandardDrawer`, không đặt nút trong thân. Nút của từng dòng và nút phụ trong khối (gỡ, chọn nhanh, tải file) giữ tại chỗ.
+- Drawer giữ state (form, phiếu nháp, lựa chọn) rồi truyền xuống panel của core qua props. Nhờ vậy đổi tab không mất dữ liệu. Mẫu: `CashflowManagementDrawer.hook.ts`, `CashflowReconciliationDrawer`.
+- Mobile không có nút sửa ở header: drawer có chế độ sửa phải đưa nút "Chỉnh sửa" xuống footer khi `isMobile`.
+
+## Tìm kiếm server trong `V2Combobox`
+
+- `onSearchChange` đã được trì hoãn 300ms trong component (`searchDebounceMs`, chuỗi rỗng báo ngay, đang chờ thì hiện đang tải). Nơi dùng không tự debounce thêm.
+
 ## DrawerSection (molecule) — đủ chuẩn
 
 - Thu gọn/mở rộng giống DrawerSection V1: nội dung luôn nằm trong DOM, animate `grid-template-rows` và `opacity` (300ms). Khi thu gọn: `aria-hidden` và `inert` để không focus/tương tác được.
@@ -414,6 +424,7 @@ Drawer V2 ở `mode="view"` hiển thị **nhãn - giá trị** (từng dòng, k
 
 ## 3. Mở V2 drawer chồng lên drawer v1 (DrawerModal)
 
+- Popover, bottom sheet portal ra `<body>` nên lấy lớp của drawer chứa nó qua `useV2OverlayZIndex` (`@/v2/shared/context/V2DrawerLayerContext`); drawer truyền lớp thực tế, kể cả toàn màn hình. Overlay mới mở từ trong drawer phải dùng hook này, không đặt z-index cứng.
 - `V2StandardDrawer` nhận prop `baseZIndex`. Mặc định z-index tầng đầu là `V2_BASE_DRAWER_Z_INDEX` (50), đủ cho các trang V2.
 - Drawer v1 (`DrawerModal`) có overlay z = 400 + 50 mỗi tầng. Mở V2 drawer trong drawer v1 thì phải truyền `baseZIndex={V2_ABOVE_V1_DRAWER_Z_INDEX}` (600), nếu không drawer V2 sẽ nằm sau drawer v1.
 - Lưu ý: z 600 cao hơn `V2Popover` (450), nên popover/dropdown V2 mở từ bên trong drawer này sẽ bị che. Chưa đặt popover/dropdown trong drawer này cho đến khi đổi mức z.

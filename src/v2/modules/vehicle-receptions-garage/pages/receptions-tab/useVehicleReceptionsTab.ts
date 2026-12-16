@@ -15,7 +15,10 @@ import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { useReceptionListQuery, vehicleReceptionsGarageApi } from "../../api";
-import { useCreateGarageCaseFromReception } from "../../hooks/useOpenGarageCase";
+import {
+  useCreateGarageCaseFromReception,
+  useOpenGarageCase,
+} from "../../hooks/useOpenGarageCase";
 import { useReceptionOpenParam } from "../../hooks/useReceptionOpenParam";
 import { useReceptionQuickPrintStore } from "../../hooks/useReceptionQuickPrintStore";
 import "../../receptionsGarage.locale";
@@ -59,6 +62,7 @@ export function useVehicleReceptionsTab(
   /** Giống API `create-case`: quyền sửa phiếu tiếp nhận và quyền tạo vụ việc garage. */
   const canCreateCaseFromRow = canUpdate && canCreateGarageCase;
   const createCaseFrom = useCreateGarageCaseFromReception();
+  const openCase = useOpenGarageCase();
   const [statusGroup, setStatusGroup] = React.useState<string>(ALL);
   const status =
     statusGroup === ALL ? undefined : (statusGroup as ReceptionStatus);
@@ -75,8 +79,12 @@ export function useVehicleReceptionsTab(
     [t],
   );
   const columns = React.useMemo(
-    () => buildReceptionColumns(t, { openDetail: (row) => open(row.id) }),
-    [t, open],
+    () =>
+      buildReceptionColumns(t, {
+        openDetail: (row) => open(row.id),
+        openCase,
+      }),
+    [t, open, openCase],
   );
   const rowActions = React.useMemo(
     () =>

@@ -11,6 +11,7 @@ export interface GarageCaseEntryHeaderInputProps {
   value: string;
   error: boolean;
   disabled: boolean;
+  popoverAlign?: "start" | "center" | "end";
   onChange: (value: string) => void;
 }
 
@@ -21,6 +22,7 @@ export function GarageCaseEntryHeaderInput({
   value,
   error,
   disabled,
+  popoverAlign,
   onChange,
 }: GarageCaseEntryHeaderInputProps) {
   if (field.kind === GarageCaseHeaderFieldKind.DATE_TIME) {
@@ -31,6 +33,7 @@ export function GarageCaseEntryHeaderInput({
         onValueChange={(local) => onChange(fromLocalInput(local) ?? "")}
         clearable
         disabled={disabled}
+        popoverAlign={popoverAlign}
       />
     );
   }

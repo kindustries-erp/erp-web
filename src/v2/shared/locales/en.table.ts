@@ -172,6 +172,8 @@ export const v2EnTable: V2Dictionary["v2"]["table"] = {
   filterPresetUseCurrent: "Use applied conditions",
   filterPresetClearConditions: "Clear conditions",
   filterPresetEmpty: "Add at least one filter condition to save",
+  filterPresetSelectConditionHint:
+    "Select at least one filter condition below to save",
   filterPresetDeleteTitle: "Delete filter",
   filterPresetDeleteConfirm: "Are you sure you want to delete this filter?",
   createViewTitle: "Create view",
@@ -197,6 +199,9 @@ export const v2EnTable: V2Dictionary["v2"]["table"] = {
   removeFilter: "Remove filter",
   noMatchingColumns: "No matching columns",
   filterTabColumns: "Columns",
+  filterTabFilters: "Filters",
+  filterTabViews: "Views",
+  viewVisibleColumnsCount: "Showing {{visible}}/{{total}} columns",
   filterTabPresets: "Saved filters",
   filterTabColumnVisibility: "Column visibility",
   filterGroupText: "Text",

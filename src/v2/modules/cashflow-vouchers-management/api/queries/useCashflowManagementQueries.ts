@@ -49,10 +49,11 @@ export const useCashflowManagementDetailQuery = (id: string | null) =>
 export const useCashflowInvoiceSuggestionsQuery = (
   id: string | null,
   enabled = true,
+  search = "",
 ) =>
   useQuery({
-    queryKey: keys.suggestions(id ?? ""),
-    queryFn: () => cashflowInvoiceLinksApi.suggestions(id as string),
+    queryKey: keys.suggestions(id ?? "", search),
+    queryFn: () => cashflowInvoiceLinksApi.suggestions(id as string, search),
     enabled: !!id && enabled,
   });
 
@@ -81,6 +82,15 @@ export const useCashflowAccountRowsQuery = (
     queryKey: keys.accountRows(sourceType),
     queryFn: async (): Promise<(CashflowBankAccount | CashflowCashBook)[]> =>
       sourceType === "BANK" ? api.bankAccounts() : api.cashBooks(),
+    enabled,
+    staleTime: 60_000,
+  });
+
+/** Thống kê tổng hợp theo nguồn & từng tài khoản (`V2StatsResponse`) hiển thị trên chip tab. */
+export const useCashflowTabStatsQuery = (enabled = true) =>
+  useQuery({
+    queryKey: keys.stats(),
+    queryFn: () => api.stats(),
     enabled,
     staleTime: 60_000,
   });

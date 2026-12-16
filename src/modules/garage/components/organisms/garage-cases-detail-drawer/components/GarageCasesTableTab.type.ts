@@ -61,9 +61,13 @@ export interface FunnelStageCounts {
   cancelled: number;
 }
 
+export type GarageDebtType = "receivables" | "payables";
+
 export interface GarageCasesTableTabProps {
   cases: GarageCaseDetailRow[];
-  initialDebtType?: "receivables" | "payables";
+  /** Chiều công nợ đang xem; bỏ qua ở drawer doanh thu (`showProfitMetrics`). */
+  debtType?: GarageDebtType;
+  onDebtTypeChange?: (value: GarageDebtType) => void;
   onOpenCaseDetail?: (caseCode: string) => void;
   showProfitMetrics?: boolean;
   filterMode?: "partner" | "classification";

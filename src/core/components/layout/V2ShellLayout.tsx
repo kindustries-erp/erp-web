@@ -65,8 +65,8 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
     handleTabsReorder,
   } = useV2AdaptedTabs();
 
-  // Ctrl+K: tab đang mở lên trước, rồi đến menu
-  const searchItems = useV2ShellSearchItems(tabs, activeTabId);
+  // Ctrl+K: tab đang mở lên trước, rồi đến menu (đồng bộ trực tiếp từ sections V2)
+  const searchItems = useV2ShellSearchItems(tabs, activeTabId, sections);
   const {
     open: searchModalOpen,
     setOpen: setSearchModalOpen,

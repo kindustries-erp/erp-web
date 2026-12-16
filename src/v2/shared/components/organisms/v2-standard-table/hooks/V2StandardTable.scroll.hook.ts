@@ -4,8 +4,13 @@ const TOP_THRESHOLD_PX = 2;
 const BOTTOM_THRESHOLD_PX = 4;
 
 /** Theo dõi vị trí cuộn của khung bảng để hiện bóng đổ trên/dưới như V1 */
-export const useV2TableScroll = (rowCount: number, loading: boolean) => {
+export const useV2TableScroll = (
+  rowCount: number,
+  loading: boolean,
+  page?: number,
+) => {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const prevPageRef = useRef<number | undefined>(page);
   const [isScrolledTop, setIsScrolledTop] = useState(false);
   const [isScrolledBottom, setIsScrolledBottom] = useState(false);
 
@@ -21,6 +26,10 @@ export const useV2TableScroll = (rowCount: number, loading: boolean) => {
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
+    if (page !== undefined && prevPageRef.current !== page) {
+      prevPageRef.current = page;
+      el.scrollTop = 0;
+    }
     update();
     el.addEventListener("scroll", update, { passive: true });
     const observer =
@@ -30,7 +39,7 @@ export const useV2TableScroll = (rowCount: number, loading: boolean) => {
       el.removeEventListener("scroll", update);
       observer?.disconnect();
     };
-  }, [update, rowCount, loading]);
+  }, [update, rowCount, loading, page]);
 
   return { scrollRef, isScrolledTop, isScrolledBottom };
 };

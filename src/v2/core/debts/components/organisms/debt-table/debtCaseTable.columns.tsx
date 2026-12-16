@@ -5,12 +5,18 @@ import type {
   DebtDirection,
   DebtGroupCaseRow,
 } from "../../../domain/types/debtGroup.types";
-import { debtMoneyColumns, type DebtTranslate } from "./debtTable.amounts";
+import {
+  debtMoneyColumns,
+  type DebtPaymentDetailsRenderer,
+  type DebtTranslate,
+} from "./debtTable.amounts";
 
 export interface DebtCaseColumnOptions {
   direction: DebtDirection;
   /** Mở phiếu (vụ việc); không truyền thì số phiếu là chữ thường */
   openCase?: (row: DebtGroupCaseRow) => void;
+  /** Popup phiếu thu/chi của ô theo bên (module gọi API, lọc theo phiếu). */
+  renderPaymentDetails?: DebtPaymentDetailsRenderer<DebtGroupCaseRow>;
 }
 
 const text = (v: string) => (
@@ -22,21 +28,27 @@ const text = (v: string) => (
 /** Cột bảng phiếu trong một nhóm công nợ. Khóa cột trùng khóa API `.../cases`. */
 export function buildDebtCaseColumns(
   t: DebtTranslate,
-  { direction, openCase }: DebtCaseColumnOptions,
+  { direction, openCase, renderPaymentDetails }: DebtCaseColumnOptions,
 ): V2Column<DebtGroupCaseRow>[] {
   const f = (k: string, fb: string) => t(`v2.debts.fields.${k}`, fb);
   return [
     {
       key: "caseCode",
       ...headerFilter(f("caseCode", "Số phiếu")),
-      size: 140,
+      size: 160,
       mobileSlot: "title",
-      cell: (row) =>
-        openCase && row.caseId ? (
-          <V2TableText text={row.caseCode} onTextClick={() => openCase(row)} />
-        ) : (
-          text(row.caseCode)
-        ),
+      cell: (row) => {
+        const code = row.caseCode?.trim() ?? "";
+        const canOpen = Boolean(openCase && row.caseId);
+        return (
+          <V2TableText
+            text={code || "—"}
+            enableCopy={Boolean(code)}
+            onTextClick={canOpen ? () => openCase?.(row) : undefined}
+            onDetailClick={canOpen ? () => openCase?.(row) : undefined}
+          />
+        );
+      },
     },
     {
       key: "licensePlate",
@@ -75,6 +87,11 @@ export function buildDebtCaseColumns(
       mobileSlot: "hidden",
       cell: (row) => <V2TableDateCell date={row.oldestDate} />,
     },
-    ...debtMoneyColumns<DebtGroupCaseRow>(t, direction, false),
+    ...debtMoneyColumns<DebtGroupCaseRow>(
+      t,
+      direction,
+      true,
+      renderPaymentDetails,
+    ),
   ];
 }

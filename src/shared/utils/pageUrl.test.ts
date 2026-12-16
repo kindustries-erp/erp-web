@@ -227,39 +227,33 @@ describe("file-attachments URL", () => {
   });
 });
 
-describe("garage-cases-v2 (tab overview | receptions | cases | workshop)", () => {
+describe("cases-garage (tab overview | receptions | cases | workshop)", () => {
   it("pageToPath không tab mặc định ?tab=overview", () => {
-    expect(pageToPath("garage-cases-v2")).toBe("/garage-cases-v2?tab=overview");
+    expect(pageToPath("cases-garage")).toBe("/cases-garage?tab=overview");
   });
 
   it("không có tab hoặc tab lạ (kể cả dashboard cũ) thì về overview", () => {
-    expect(pathToPage("/garage-cases-v2", "")?.tab).toBe("overview");
-    expect(pathToPage("/garage-cases-v2", "?tab=dashboard")?.tab).toBe(
-      "overview",
-    );
+    expect(pathToPage("/cases-garage", "")?.tab).toBe("overview");
+    expect(pathToPage("/cases-garage", "?tab=dashboard")?.tab).toBe("overview");
   });
 
   it("giữ tab=cases", () => {
-    const parsed = pathToPage("/garage-cases-v2", "?tab=cases&open=c1");
-    expect(parsed?.page).toBe("garage-cases-v2");
+    const parsed = pathToPage("/cases-garage", "?tab=cases&open=c1");
+    expect(parsed?.page).toBe("cases-garage");
     expect(parsed?.tab).toBe("cases");
   });
 
   it("giữ tab=receptions và tab=workshop (không bị ép về overview)", () => {
-    expect(pathToPage("/garage-cases-v2", "?tab=receptions")?.tab).toBe(
+    expect(pathToPage("/cases-garage", "?tab=receptions")?.tab).toBe(
       "receptions",
     );
-    expect(pathToPage("/garage-cases-v2", "?tab=workshop")?.tab).toBe(
-      "workshop",
-    );
+    expect(pathToPage("/cases-garage", "?tab=workshop")?.tab).toBe("workshop");
   });
 });
 
-describe("garage-cashflow-v2 tab", () => {
+describe("cashflow-garage tab", () => {
   it("tab của chính trang thu chi không bị ép", () => {
-    expect(pathToPage("/garage-cashflow-v2", "?tab=payable")?.tab).toBe(
-      "payable",
-    );
+    expect(pathToPage("/cashflow-garage", "?tab=payable")?.tab).toBe("payable");
   });
 });
 

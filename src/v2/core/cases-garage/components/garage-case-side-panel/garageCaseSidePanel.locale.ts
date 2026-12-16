@@ -31,6 +31,7 @@ export const garageCaseSidePanelLocale: V2ModuleLocale = {
     general: {
       title: "Thông tin chung",
       caseCode: "Số chứng từ",
+      reception: "Phiếu tiếp nhận",
       plate: "Biển số xe",
       customer: "Khách hàng",
       voucherCustomer: "Tên trên phiếu",
@@ -38,7 +39,7 @@ export const garageCaseSidePanelLocale: V2ModuleLocale = {
       issuedAt: "Ngày phát sinh",
       source: "Nguồn gốc xe (KGara)",
       sourceHint: "Đồng bộ từ KGara, không sửa được",
-      internalNotes: "Ghi chú ERP",
+      internalNotes: "Ghi chú",
     },
   },
   en: {
@@ -68,6 +69,7 @@ export const garageCaseSidePanelLocale: V2ModuleLocale = {
     general: {
       title: "General information",
       caseCode: "Voucher number",
+      reception: "Reception form",
       plate: "License plate",
       customer: "Customer",
       voucherCustomer: "Name on voucher",
@@ -75,7 +77,7 @@ export const garageCaseSidePanelLocale: V2ModuleLocale = {
       issuedAt: "Issue date",
       source: "Vehicle source (KGara)",
       sourceHint: "Synced from KGara, read only",
-      internalNotes: "ERP notes",
+      internalNotes: "Notes",
     },
   },
 };

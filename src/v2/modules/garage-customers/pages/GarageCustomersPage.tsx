@@ -126,7 +126,7 @@ function GarageCustomersContent() {
 /** Mở phiếu dịch vụ ở tab mới (trang phiếu garage V2 đọc `?open=<id>`), giữ drawer khách đang xem. */
 const openCaseInNewTab = (caseId: string) =>
   window.open(
-    `/garage-cases-v2?open=${encodeURIComponent(caseId)}`,
+    `/cases-garage?open=${encodeURIComponent(caseId)}`,
     "_blank",
     "noopener",
   );
