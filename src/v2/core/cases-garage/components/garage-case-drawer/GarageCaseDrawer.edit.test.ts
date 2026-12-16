@@ -88,15 +88,15 @@ describe("buildGarageCaseDrawerActions", () => {
 });
 
 describe("buildGarageCaseDrawerPrintItems", () => {
-  it("đang xem có hai mục in, bấm gọi đúng loại bản in", () => {
+  it("đang xem có hai mục in và mục xuất Excel, bấm gọi đúng loại", () => {
     const print = { onPrint: vi.fn() };
     const items = buildGarageCaseDrawerPrintItems(t, print, false) ?? [];
     expect(items.map((item) => item.label)).toEqual([
       "Báo giá sửa chữa",
       "Lợi nhuận dự kiến",
+      "Xuất Excel báo giá",
     ]);
-    items[0].onClick?.();
-    items[1].onClick?.();
+    items.forEach((item) => item.onClick?.());
     expect(print.onPrint).toHaveBeenNthCalledWith(
       1,
       GarageCasePrintKind.REPAIR_QUOTE,
@@ -104,6 +104,10 @@ describe("buildGarageCaseDrawerPrintItems", () => {
     expect(print.onPrint).toHaveBeenNthCalledWith(
       2,
       GarageCasePrintKind.EXPECTED_PROFIT,
+    );
+    expect(print.onPrint).toHaveBeenNthCalledWith(
+      3,
+      GarageCasePrintKind.REPAIR_QUOTE_EXCEL,
     );
   });
 

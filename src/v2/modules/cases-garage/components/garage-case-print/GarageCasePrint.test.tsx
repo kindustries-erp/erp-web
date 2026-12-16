@@ -13,6 +13,15 @@ vi.mock("react-to-print", () => ({
   useReactToPrint: () => handlePrint,
 }));
 
+const exportRepairQuote = vi.hoisted(() =>
+  vi.fn(() => Promise.resolve(new Blob(["xlsx"]))),
+);
+vi.mock("../../api/casesApi", () => ({
+  casesApi: { exportRepairQuote },
+}));
+const saveBlob = vi.hoisted(() => vi.fn());
+vi.mock("@/v2/core/export-jobs", () => ({ saveBlob }));
+
 describe("useGarageCasePrint", () => {
   beforeEach(() => handlePrint.mockClear());
 
@@ -27,6 +36,34 @@ describe("useGarageCasePrint", () => {
     act(() => result.current.print(GarageCasePrintKind.EXPECTED_PROFIT));
     expect(handlePrint).toHaveBeenCalledTimes(3);
     expect(result.current.kind).toBe(GarageCasePrintKind.EXPECTED_PROFIT);
+  });
+});
+
+describe("useGarageCasePrint xuất Excel", () => {
+  beforeEach(() => {
+    handlePrint.mockClear();
+    exportRepairQuote.mockClear();
+    saveBlob.mockClear();
+  });
+
+  it("loại Excel gọi API theo phiếu đã lưu và tải file, không mở hộp thoại in", async () => {
+    const saved = printCase();
+    const { result } = renderHook(() => useGarageCasePrint(saved));
+    await act(async () =>
+      result.current.print(GarageCasePrintKind.REPAIR_QUOTE_EXCEL),
+    );
+    expect(handlePrint).not.toHaveBeenCalled();
+    expect(result.current.kind).toBeNull();
+    expect(exportRepairQuote).toHaveBeenCalledWith(saved.id);
+    expect(saveBlob).toHaveBeenCalledWith(
+      expect.any(Blob),
+      `BaoGiaSuaChua_${saved.caseCode}.xlsx`,
+    );
+    const other = { ...saved, id: "case-khac" };
+    await act(async () =>
+      result.current.print(GarageCasePrintKind.REPAIR_QUOTE_EXCEL, other),
+    );
+    expect(exportRepairQuote).toHaveBeenLastCalledWith("case-khac");
   });
 });
 

@@ -35,7 +35,7 @@ export function useGarageCaseRowPrint() {
           staleTime: STALE_TIME,
         });
         setRecord(detail);
-        print(kind);
+        print(kind, detail);
       } catch (error) {
         useV2ToastStore.getState().showToast({
           title: extractV2ApiError(

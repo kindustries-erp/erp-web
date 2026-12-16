@@ -46,7 +46,7 @@ const linkedDocsAction = (
 
 /**
  * Mục menu In báo giá. Đang nhập (sửa hoặc tạo, chưa lưu) chỉ in được Báo giá sửa chữa từ bản nháp; Lợi nhuận
- * dự kiến cần số server tính nên chỉ có khi xem.
+ * dự kiến và file Excel báo giá do server dựng từ phiếu đã lưu nên chỉ có khi xem.
  */
 export function buildGarageCaseDrawerPrintItems(
   t: Translate,
@@ -59,6 +59,11 @@ export function buildGarageCaseDrawerPrintItems(
     label: t("v2.garageCasePrint.menu.repairQuote", "Báo giá sửa chữa"),
     onClick: () => print.onPrint(GarageCasePrintKind.REPAIR_QUOTE),
   };
+  const excel: V2DropdownItem = {
+    key: GarageCasePrintKind.REPAIR_QUOTE_EXCEL,
+    label: t("v2.garageCasePrint.menu.repairQuoteExcel", "Xuất Excel báo giá"),
+    onClick: () => print.onPrint(GarageCasePrintKind.REPAIR_QUOTE_EXCEL),
+  };
   if (editing) return [quote];
   return [
     quote,
@@ -67,6 +72,7 @@ export function buildGarageCaseDrawerPrintItems(
       label: t("v2.garageCasePrint.menu.expectedProfit", "Lợi nhuận dự kiến"),
       onClick: () => print.onPrint(GarageCasePrintKind.EXPECTED_PROFIT),
     },
+    excel,
   ];
 }
 
