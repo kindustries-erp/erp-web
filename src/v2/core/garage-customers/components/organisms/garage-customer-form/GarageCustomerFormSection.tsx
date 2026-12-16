@@ -38,7 +38,7 @@ const k = (key: string) => `v2.garageCustomersPage.${key}`;
 
 /**
  * Form tạo/sửa khách garage (chế độ sửa). Chế độ xem dùng `GarageCustomerInfoView`.
- * Cá nhân: CCCD và ngày sinh. Công ty: mã số thuế, nhãn tên đổi thành "Tên công ty".
+ * Cá nhân: CCCD và ngày sinh. Loại tổ chức (công ty, bảo hiểm, NCC...): mã số thuế, nhãn tên đổi thành "Tên công ty".
  */
 export function GarageCustomerFormSection({
   form,

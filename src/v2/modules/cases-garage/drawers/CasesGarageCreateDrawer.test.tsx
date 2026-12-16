@@ -60,20 +60,23 @@ describe("CasesGarageCreateDrawer", () => {
     });
   });
 
-  it("dùng chung CasesGarageDrawer 2 cột: Thông tin chung & Cấu hình nằm ở cột phải, không trùng ở Thông tin xe", async () => {
+  it("không có cột phải: Thông tin chung & Thuộc tính nằm trong lưới nhập liệu, không trùng ở Thông tin xe", async () => {
     renderDrawer();
     const body = await screen.findByTestId("case-garage-create-body");
-    expect(body).toBeInTheDocument();
     expect(screen.getByTestId("case-garage-create-drawer")).toBeInTheDocument();
+    expect(screen.queryByTestId("drawer-desktop-right-panel")).toBeNull();
 
-    // Cột phải hiển thị Thông tin chung + Thuộc tính mặc định + Cờ loại trừ.
-    expect(await screen.findByText("Thông tin chung")).toBeInTheDocument();
-    expect(await screen.findByText("Thuộc tính mặc định")).toBeInTheDocument();
+    expect(
+      await within(body).findByText("Thông tin chung"),
+    ).toBeInTheDocument();
+    expect(
+      await within(body).findByText("Thuộc tính mặc định"),
+    ).toBeInTheDocument();
     expect(screen.getByText("Không tính vào báo cáo")).toBeInTheDocument();
     expect(screen.getByText("Không theo dõi công nợ")).toBeInTheDocument();
 
-    // Cố vấn dịch vụ nằm ở cột phải, không nằm lặp lại trong cột trái.
-    expect(within(body).queryByLabelText("Cố vấn dịch vụ")).toBeNull();
+    // Cố vấn dịch vụ chỉ có một ô (ở Thông tin chung), không lặp ở Thông tin xe.
+    expect(within(body).getAllByLabelText("Cố vấn dịch vụ")).toHaveLength(1);
   });
 
   it("nhập thông tin tối thiểu + ghi chú nội bộ và bấm Lưu gọi create + updateConfig", async () => {

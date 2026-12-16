@@ -28,7 +28,7 @@ const LAYOUT: Record<GarageEntryLineColumn, V2DrawerLinesLayout> = {
   [C.INDEX]: { width: 36, align: "right" },
   [C.TYPE]: { width: 56, align: "center" },
   [C.CODE]: { width: 120 },
-  [C.NAME]: { grow: true, minWidth: 160, wrap: true },
+  [C.NAME]: { grow: true, minWidth: 220, wrap: true },
   [C.UNIT]: { width: 64 },
   [C.QUANTITY]: { width: 76, align: "right" },
   [C.UNIT_PRICE]: { width: 100, align: "right" },

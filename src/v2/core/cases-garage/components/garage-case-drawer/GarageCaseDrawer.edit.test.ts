@@ -52,7 +52,7 @@ describe("buildGarageCaseDrawerActions", () => {
     expect(buildGarageCaseDrawerActions(t, edit, false)).toBeUndefined();
   });
 
-  it("đang xem có nút đồng bộ KGara; phiếu nhập tay thì khóa kèm lý do", () => {
+  it("đang xem có nút đồng bộ KGara; phiếu tạo trên ERP thì ẩn nút", () => {
     const sync = { syncing: false, available: true, onSync: vi.fn() };
     const [action] = buildGarageCaseDrawerActions(t, edit, false, sync) ?? [];
     expect(action).toMatchObject({
@@ -63,13 +63,12 @@ describe("buildGarageCaseDrawerActions", () => {
     action.onClick?.();
     expect(sync.onSync).toHaveBeenCalled();
 
-    const [locked] =
+    expect(
       buildGarageCaseDrawerActions(t, edit, false, {
         ...sync,
         available: false,
-      }) ?? [];
-    expect(locked.disabled).toBe(true);
-    expect(locked.disabledReason).toContain("nhập tay");
+      }),
+    ).toBeUndefined();
     expect(
       buildGarageCaseDrawerActions(t, { ...edit, editing: true }, false, sync),
     ).toHaveLength(2);

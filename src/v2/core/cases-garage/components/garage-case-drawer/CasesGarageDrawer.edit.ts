@@ -20,13 +20,7 @@ const syncAction = (
   variant: "outline",
   align: "left",
   loading: sync.syncing,
-  disabled: sync.syncing || !sync.available,
-  disabledReason: sync.available
-    ? undefined
-    : t(
-        "v2.garageCases.caseDrawer.sync.unavailable",
-        "Vụ việc nhập tay không có phiếu KGara để đồng bộ",
-      ),
+  disabled: sync.syncing,
   onClick: sync.onSync,
 });
 
@@ -84,7 +78,7 @@ export interface GarageCaseDrawerCreateActionsConfig {
 }
 
 /**
- * Nút ở chân drawer: đang xem thì có đồng bộ KGara, Chứng từ liên kết và Nhân bản; đang sửa thì có Chứng từ liên kết, Hủy và Lưu.
+ * Nút ở chân drawer: đang xem thì có đồng bộ KGara (chỉ phiếu từ KGara; phiếu tạo trên ERP ẩn nút), Chứng từ liên kết và Nhân bản; đang sửa thì có Chứng từ liên kết, Hủy và Lưu.
  * Nút sửa trên đầu drawer bị ẩn ở mobile nên mobile có thêm nút ở chân.
  */
 export function buildGarageCaseDrawerActions(
@@ -123,7 +117,7 @@ export function buildGarageCaseDrawerActions(
     ];
   }
   const actions: DrawerAction[] = [
-    ...(sync ? [syncAction(t, sync)] : []),
+    ...(sync?.available ? [syncAction(t, sync)] : []),
     ...linked,
   ];
   if (onClone) {

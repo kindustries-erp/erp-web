@@ -25,6 +25,7 @@ import { casesKeys } from "../api/queries/casesKeys";
 import { invalidateCaseData } from "../api/queries/invalidateCaseData";
 import { GARAGE_CASE_ENTRY_FAILED_KEYS } from "./garageCaseEntrySave.config";
 import { useGarageCaseCreateSource } from "./useGarageCaseCreateSource";
+import { useGarageCasePlateLookup } from "./useGarageCasePlateLookup";
 
 const toast = (title: string, variant: "success" | "destructive") =>
   useV2ToastStore.getState().showToast({ title, variant });
@@ -121,6 +122,7 @@ export function useGarageCaseCreate(
 
   const update = (patch: Partial<Omit<Session, "key">>) =>
     setSession((s) => s && { ...s, ...patch, dirty: true });
+  const plateLookup = useGarageCasePlateLookup(setSession);
 
   const saving = createMutation.isPending || fromReceptionMutation.isPending;
 
@@ -205,6 +207,7 @@ export function useGarageCaseCreate(
         onQuoteChange: (quote) => update({ draft: { ...active.draft, quote } }),
         onLinesChange: (lines) =>
           update({ draft: applyGarageCaseLinesChange(active.draft, lines) }),
+        plateLookup,
         onAddLine: (productTypeCode) => {
           seq.current += 1;
           update({

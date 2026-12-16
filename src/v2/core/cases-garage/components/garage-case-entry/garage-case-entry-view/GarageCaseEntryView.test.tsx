@@ -33,6 +33,33 @@ const record = caseDetail({
 });
 
 describe("GarageCaseEntryView", () => {
+  it("topAside nằm ở hàng đầu, bottomAside nằm ở hàng dưới sau báo giá", () => {
+    render(
+      <GarageCaseEntryView
+        record={record}
+        topAside={<div data-testid="top-aside" />}
+        bottomAside={<div data-testid="bottom-aside" />}
+        footer={<div data-testid="footer" />}
+      />,
+    );
+    const root = screen.getByTestId("garage-case-entry-view");
+    const section = (key: string) =>
+      root.querySelector(`[data-section-key="${key}"]`) as HTMLElement;
+    expect(root.lastElementChild?.contains(screen.getByTestId("footer"))).toBe(
+      true,
+    );
+    const topRow = section("customer").parentElement!;
+    const bottomRow = section("insurance").parentElement!;
+    expect(topRow.contains(screen.getByTestId("top-aside"))).toBe(true);
+    expect(bottomRow.contains(screen.getByTestId("bottom-aside"))).toBe(true);
+    expect(section("quote").parentElement).toBe(bottomRow);
+    expect(
+      section("quote").compareDocumentPosition(
+        screen.getByTestId("bottom-aside"),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("ghép khách hàng + xe cùng hàng trên hạng mục, và bảo hiểm + báo giá cùng hàng dưới hạng mục", () => {
     render(<GarageCaseEntryView record={record} />);
     const root = screen.getByTestId("garage-case-entry-view");

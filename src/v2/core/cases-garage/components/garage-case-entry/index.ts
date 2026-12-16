@@ -2,6 +2,7 @@ export * from "./garageCaseEntryHeader.helper";
 export * from "./garageCaseEntryLines.helper";
 export * from "./garageCaseEntryDraft.helper";
 export * from "./garageCaseEntryClone.helper";
+export * from "./garageCaseEntryPrevious.helper";
 export * from "./garageCaseEntryQuote.helper";
 export * from "./garageCaseEntryInvoice.helper";
 export * from "./garage-case-entry-header";

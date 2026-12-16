@@ -9,7 +9,7 @@ import {
 } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatV2Phone } from "@/v2/shared/utils/v2Phone";
-import type { GarageCaseDetail } from "../../../cases";
+import type { GarageCaseDetail, GarageCasePlateLookup } from "../../../cases";
 import { formatDayTime } from "../../../workshop";
 import {
   createGarageCaseHeaderDraft,
@@ -34,6 +34,8 @@ import "../garageCaseEntry.locale";
 import { GarageCaseEntryQuoteInput } from "../garage-case-entry-quote/GarageCaseEntryQuoteInput";
 import { GarageCaseEntryHeaderInput } from "./GarageCaseEntryHeaderInput";
 import { GarageCaseEntryPhoneInput } from "./GarageCaseEntryPhoneInput";
+import { GarageCaseEntryPlateInput } from "./GarageCaseEntryPlateInput";
+import { orderVehicleFields } from "./garageCaseEntryHeaderLayout.helper";
 
 /** 3 field xe từ báo giá được đưa vào section Thông tin xe. */
 export const GARAGE_CASE_VEHICLE_QUOTE_KEYS: ReadonlySet<GarageCaseQuoteKey> =
@@ -58,6 +60,8 @@ export interface GarageCaseEntryHeaderProps {
   onQuoteChange?: (draft: GarageCaseQuoteDraft) => void;
   /** Về giá trị KGara của một field (chỉ khi xem); bỏ trống thì ẩn nút. */
   onRevert?: (key: GarageCaseHeaderKey) => void;
+  /** Gợi ý biển số đã từng làm (chỉ form tạo phiếu). */
+  plateLookup?: GarageCasePlateLookup;
 }
 
 const {
@@ -94,32 +98,6 @@ const ERROR_KEYS: Partial<Record<GarageCaseHeaderFieldKind, [string, string]>> =
     ],
   };
 
-const VEHICLE_ROW_ORDER: readonly string[] = [
-  "licensePlate",
-  "chassisNumber",
-  "engineNumber",
-  "vehicleBrandName",
-  "vehicleModelName",
-  "manufactureYear",
-  "odometerKm",
-  "previousOdometerKm",
-  "diagnosis",
-];
-const VEHICLE_ORDER_INDEX = new Map(
-  VEHICLE_ROW_ORDER.map((key, idx) => [key, idx]),
-);
-
-const orderVehicleFields = (
-  items: V2DrawerFieldItem[],
-): V2DrawerFieldItem[] => {
-  if (items.some((item) => item.key === "customerPhone")) return items;
-  return [...items].sort((a, b) => {
-    const ia = VEHICLE_ORDER_INDEX.get(a.key) ?? Number.MAX_SAFE_INTEGER;
-    const ib = VEHICLE_ORDER_INDEX.get(b.key) ?? Number.MAX_SAFE_INTEGER;
-    return ia - ib;
-  });
-};
-
 /** Lưới thông tin đầu phiếu: xem giá trị đang lưu, hoặc nhập khi có bản nháp. */
 export function GarageCaseEntryHeader({
   record,
@@ -131,6 +109,7 @@ export function GarageCaseEntryHeader({
   onChange,
   onQuoteChange,
   onRevert,
+  plateLookup,
 }: GarageCaseEntryHeaderProps) {
   const { t } = useV2Translation();
   const values = draft ?? createGarageCaseHeaderDraft(record);
@@ -183,6 +162,14 @@ export function GarageCaseEntryHeader({
               label={label}
               error={invalid}
               onChange={onChange}
+            />
+          ) : field.key === "licensePlate" && plateLookup ? (
+            <GarageCaseEntryPlateInput
+              value={draft.licensePlate}
+              label={label}
+              error={invalid}
+              lookup={plateLookup}
+              onChange={(value) => onChange({ ...draft, licensePlate: value })}
             />
           ) : (
             <GarageCaseEntryHeaderInput

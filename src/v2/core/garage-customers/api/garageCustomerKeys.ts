@@ -25,6 +25,9 @@ export type GarageCustomerKeys = ReturnType<typeof createGarageCustomerKeys>;
 export const garageCustomerPhoneKeys = {
   all: ["v2-garage-customers-phone"] as const,
   suggest: (q: string) => ["v2-garage-customers-phone", "suggest", q] as const,
+  /** Gợi ý theo tên khách (ô Khách hàng trên phiếu). */
+  nameSuggest: (q: string) =>
+    ["v2-garage-customers-phone", "name-suggest", q] as const,
   lookup: (phone: string) =>
     ["v2-garage-customers-phone", "lookup", phone] as const,
 };

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { DrawerSection, V2Stack } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import type { GarageCaseDetail } from "../../../cases";
+import type { GarageCaseDetail, GarageCasePlateLookup } from "../../../cases";
 import type {
   GarageCaseEntryDraft,
   GarageCaseEntryErrors,
@@ -41,6 +41,8 @@ export interface GarageCaseEntryForm {
   onQuoteChange: (quote: GarageCaseQuoteDraft) => void;
   onLinesChange: (lines: GarageCaseEntryLineDraft[]) => void;
   onAddLine: (productTypeCode?: string) => void;
+  /** Gợi ý biển số đã từng làm; chỉ form tạo phiếu cấp. */
+  plateLookup?: GarageCasePlateLookup;
 }
 
 export interface GarageCaseEntryRevertTarget {
@@ -58,14 +60,32 @@ export interface GarageCaseEntryViewProps {
   quoteExtra?: React.ReactNode;
   /** Ẩn các field đã hiển thị trong Thông tin chung (drawer chi tiết). */
   excludeHeaderKeys?: ReadonlySet<GarageCaseHeaderKey>;
+  /** Cột phải của hàng đầu (ví dụ Thông tin chung), do tầng module ghép. */
+  topAside?: React.ReactNode;
+  /** Cột phải của hàng dưới bảng hạng mục (ví dụ Thuộc tính, hiệu quả), do tầng module ghép. */
+  bottomAside?: React.ReactNode;
+  /** Phần cuối, trải hết chiều ngang (ví dụ Hiệu quả kinh doanh, Tổng kết), do tầng module ghép. */
+  footer?: React.ReactNode;
 }
+
+/** Cột phụ bên phải của một hàng (từ `xl`); drawer không dùng cột phải để bảng hạng mục trải hết chiều ngang. */
+const EntryAside = ({ children }: { children?: React.ReactNode }) =>
+  children ? (
+    <V2Stack
+      gap="sm"
+      className="min-w-0 xl:w-[22rem] xl:flex-none xl:[&>*:last-child]:flex-1"
+    >
+      {children}
+    </V2Stack>
+  ) : null;
 
 /**
  * Chế độ Nhập liệu, mỗi phần một section thu gọn được:
- * - Hàng 1 (từ `xl`): Thông tin khách hàng (`xl:flex-1`) + Thông tin xe (`xl:w-[24rem]`).
+ * - Hàng 1 (từ `xl`): Thông tin khách hàng (`xl:flex-1`) + Thông tin xe (`xl:w-[24rem]`) + `topAside` (`xl:w-[22rem]`).
  * - Hàng 2: Bảng hạng mục toàn chiều rộng.
- * - Hàng 3 (từ `xl`): Bảo hiểm & Giảm trừ (`xl:flex-1`) + Thông tin báo giá (`xl:w-[24rem]`).
- * - Hàng 4: Xuất hóa đơn (2 bên Khách hàng & Bảo hiểm).
+ * - Hàng 3 (từ `xl`): Xuất hóa đơn & Bảo hiểm (`xl:flex-1`) + Thông tin báo giá (`xl:w-[24rem]`) + `bottomAside` (`xl:w-[22rem]`).
+ * - Cuối: `footer` trải hết chiều ngang.
+ * Các section cùng hàng cao bằng nhau.
  * Màn hẹp hơn `xl` tự xếp dọc theo đúng thứ tự trên.
  */
 export function GarageCaseEntryView({
@@ -74,6 +94,9 @@ export function GarageCaseEntryView({
   onRevert,
   quoteExtra,
   excludeHeaderKeys,
+  topAside,
+  bottomAside,
+  footer,
 }: GarageCaseEntryViewProps) {
   const { t } = useV2Translation();
   const headerExcludeKeys = React.useMemo(() => {
@@ -135,8 +158,10 @@ export function GarageCaseEntryView({
             onChange={form?.onHeaderChange}
             onQuoteChange={form?.onQuoteChange}
             onRevert={onRevert && ((key) => onRevert({ fields: [key] }))}
+            plateLookup={form?.plateLookup}
           />
         </DrawerSection>
+        <EntryAside>{topAside}</EntryAside>
       </V2Stack>
       <DrawerSection
         collapsible
@@ -193,7 +218,9 @@ export function GarageCaseEntryView({
             onChange={form?.onQuoteChange}
           />
         </DrawerSection>
+        <EntryAside>{bottomAside}</EntryAside>
       </V2Stack>
+      {footer ? <V2Stack gap="sm">{footer}</V2Stack> : null}
     </V2Stack>
   );
 }

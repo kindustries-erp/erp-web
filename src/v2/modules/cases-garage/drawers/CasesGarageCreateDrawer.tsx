@@ -41,7 +41,8 @@ export interface CasesGarageCreateDrawerProps {
 }
 
 /**
- * Drawer tạo phiếu dịch vụ: dùng chung shell `CasesGarageDrawer` (2 cột XL) với drawer chi tiết.
+ * Drawer tạo phiếu dịch vụ: dùng chung shell `CasesGarageDrawer` (XL) với drawer chi tiết;
+ * không dùng cột phải, Thông tin chung và Thuộc tính nằm trong lưới nhập liệu.
  */
 export function CasesGarageCreateDrawer({
   fromReception,
@@ -69,6 +70,22 @@ export function CasesGarageCreateDrawer({
           "v2.garageCasesPage.create.hint",
           "Nhập biển số, khách hàng và hạng mục rồi bấm Lưu",
         );
+  // Thông tin chung cạnh hàng đầu, Thuộc tính cạnh hàng dưới: bảng hạng mục trải hết chiều ngang.
+  const sidePanel = (part: "top" | "bottom") =>
+    c.form ? (
+      <CasesGarageCreateSidePanel
+        part={part}
+        record={NEW_RECORD}
+        caseCode={c.caseCode}
+        onCaseCodeChange={c.setCaseCode}
+        headerDraft={c.form.draft.header}
+        headerErrors={c.form.errors?.header}
+        onHeaderChange={c.form.onHeaderChange}
+        configDraft={c.config}
+        onConfigChange={c.setConfig}
+        saving={c.saving}
+      />
+    ) : null;
 
   return (
     <>
@@ -103,25 +120,12 @@ export function CasesGarageCreateDrawer({
                 record={NEW_RECORD}
                 form={c.form}
                 excludeHeaderKeys={GARAGE_CASE_GENERAL_HEADER_KEYS}
+                topAside={sidePanel("top")}
+                bottomAside={sidePanel("bottom")}
               />
             </div>
           ) : null,
         }}
-        rightPanel={
-          c.form ? (
-            <CasesGarageCreateSidePanel
-              record={NEW_RECORD}
-              caseCode={c.caseCode}
-              onCaseCodeChange={c.setCaseCode}
-              headerDraft={c.form.draft.header}
-              headerErrors={c.form.errors?.header}
-              onHeaderChange={c.form.onHeaderChange}
-              configDraft={c.config}
-              onConfigChange={c.setConfig}
-              saving={c.saving}
-            />
-          ) : null
-        }
       />
       <GarageCasePrintFrame printer={printer} PrintHeader={PrintHeader} />
     </>

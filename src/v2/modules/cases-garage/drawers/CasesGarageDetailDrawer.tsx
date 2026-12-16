@@ -20,6 +20,7 @@ import {
 import {
   GarageCaseSidePanel,
   type GarageCaseQuickFocus,
+  type GarageCaseSidePanelPart,
 } from "../components/garage-case-side-panel";
 import { useGarageCaseEntryEdit } from "../hooks/useGarageCaseEntryEdit";
 import { useGarageCaseGuardedSelection } from "../hooks/useGarageCaseGuardedSelection";
@@ -118,9 +119,13 @@ export function CasesGarageDetailDrawer({
       }
     : undefined;
 
-  const sidePanel = (financialsOnly: boolean) =>
+  const sidePanel = (
+    financialsOnly: boolean,
+    part?: GarageCaseSidePanelPart,
+  ) =>
     detail.data ? (
       <GarageCaseSidePanel
+        part={part}
         record={detail.data}
         performance={performance}
         financialsOnly={financialsOnly}
@@ -193,8 +198,13 @@ export function CasesGarageDetailDrawer({
           onSelectCase: guard.selectCase,
           entryForm: entry,
           onRevert: onRevert && ((target) => void onRevert(target)),
+          // Tab Chi tiết không dùng cột phải: bảng hạng mục trải hết chiều ngang.
+          entryAside: {
+            top: sidePanel(false, "top"),
+            bottom: sidePanel(false, "bottom"),
+            footer: sidePanel(false, "footer"),
+          },
         })}
-        rightPanel={sidePanel(false)}
         financialsRightPanel={sidePanel(true)}
       />
       <GarageCasePrintFrame printer={printer} PrintHeader={PrintHeader} />

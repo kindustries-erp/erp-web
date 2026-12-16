@@ -29,6 +29,7 @@ import {
 } from "../garageCaseEntryQuote.helper";
 import "../garageCaseEntry.locale";
 import { GarageCaseEntryHeaderInput } from "../garage-case-entry-header/GarageCaseEntryHeaderInput";
+import { GarageCaseEntryNameInput } from "../garage-case-entry-header/GarageCaseEntryNameInput";
 import { GarageCaseEntryPhoneInput } from "../garage-case-entry-header/GarageCaseEntryPhoneInput";
 import { GarageCaseEntryQuoteInput } from "../garage-case-entry-quote/GarageCaseEntryQuoteInput";
 
@@ -122,6 +123,15 @@ export function GarageCaseEntryCustomer({
               draft={headerDraft}
               label={label}
               error={invalid}
+              onChange={onHeaderChange}
+            />
+          ) : field.key === "customerName" ? (
+            <GarageCaseEntryNameInput
+              record={record}
+              draft={headerDraft}
+              label={label}
+              error={invalid}
+              disabled={isGarageCaseHeaderLocked(record, field.key)}
               onChange={onHeaderChange}
             />
           ) : (

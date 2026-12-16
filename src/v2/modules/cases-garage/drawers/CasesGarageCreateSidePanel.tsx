@@ -21,9 +21,11 @@ export interface CasesGarageCreateSidePanelProps {
   configDraft: GarageCaseConfigDraft;
   onConfigChange: (draft: GarageCaseConfigDraft) => void;
   saving?: boolean;
+  /** `top`: Thông tin chung; `bottom`: Thuộc tính mặc định; bỏ trống là cả hai. */
+  part?: "top" | "bottom";
 }
 
-/** Cột phải của drawer tạo phiếu dịch vụ: Số chứng từ, Thông tin chung, Ghi chú và Cấu hình/Thuộc tính ERP. */
+/** Phần phụ của drawer tạo phiếu: Số chứng từ, Thông tin chung, Ghi chú (`top`) và Cấu hình/Thuộc tính ERP (`bottom`). */
 export function CasesGarageCreateSidePanel({
   record,
   caseCode,
@@ -34,50 +36,53 @@ export function CasesGarageCreateSidePanel({
   configDraft,
   onConfigChange,
   saving = false,
+  part,
 }: CasesGarageCreateSidePanelProps) {
   const { t } = useV2Translation();
   const options = useCaseConfigOptionsQuery();
 
   return (
     <>
-      <GarageCaseGeneralInfo
-        record={record}
-        editing
-        hideCustomer
-        hideVehicle
-        caseCodeField={
-          <V2Input
-            aria-label={t(
-              "v2.garageCaseSidePanel.general.caseCode",
-              "Số chứng từ",
-            )}
-            value={caseCode}
-            disabled={saving}
-            placeholder={t(
-              "v2.garageCasesPage.create.caseCodePlaceholder",
-              "Tự sinh nếu để trống",
-            )}
-            onChange={(e) => onCaseCodeChange(e.target.value)}
-          />
-        }
-        headerEdit={{
-          origin: "NATIVE",
-          draft: headerDraft,
-          errors: headerErrors,
-          onChange: onHeaderChange,
-        }}
-        notesField={
-          <GarageCaseNotesField
-            inline
-            value={configDraft.internalNotes}
-            disabled={saving}
-            onChange={(internalNotes) =>
-              onConfigChange({ ...configDraft, internalNotes })
-            }
-          />
-        }
-      />
-      {options.data ? (
+      {part !== "bottom" && (
+        <GarageCaseGeneralInfo
+          record={record}
+          editing
+          hideCustomer
+          hideVehicle
+          caseCodeField={
+            <V2Input
+              aria-label={t(
+                "v2.garageCaseSidePanel.general.caseCode",
+                "Số chứng từ",
+              )}
+              value={caseCode}
+              disabled={saving}
+              placeholder={t(
+                "v2.garageCasesPage.create.caseCodePlaceholder",
+                "Tự sinh nếu để trống",
+              )}
+              onChange={(e) => onCaseCodeChange(e.target.value)}
+            />
+          }
+          headerEdit={{
+            origin: "NATIVE",
+            draft: headerDraft,
+            errors: headerErrors,
+            onChange: onHeaderChange,
+          }}
+          notesField={
+            <GarageCaseNotesField
+              inline
+              value={configDraft.internalNotes}
+              disabled={saving}
+              onChange={(internalNotes) =>
+                onConfigChange({ ...configDraft, internalNotes })
+              }
+            />
+          }
+        />
+      )}
+      {part !== "top" && options.data ? (
         <GarageCaseConfigForm
           record={record}
           options={options.data}

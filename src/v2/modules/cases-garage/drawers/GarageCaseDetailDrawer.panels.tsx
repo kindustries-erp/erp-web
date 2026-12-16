@@ -26,6 +26,12 @@ interface PanelsInput {
   /** Bản nháp nhập liệu khi đang sửa. */
   entryForm?: GarageCaseEntryForm;
   onRevert?: (target: GarageCaseEntryRevertTarget) => void;
+  /** Phần cột phải đặt vào lưới tab Chi tiết: `top` cạnh hàng đầu, `bottom` cạnh hàng dưới hạng mục, `footer` hàng cuối. */
+  entryAside?: {
+    top: React.ReactNode;
+    bottom: React.ReactNode;
+    footer: React.ReactNode;
+  };
 }
 
 /** Nội dung của từng tab trong drawer phiếu dịch vụ. */
@@ -38,6 +44,7 @@ export function buildGarageCaseDrawerPanels({
   onSelectCase,
   entryForm,
   onRevert,
+  entryAside,
 }: PanelsInput): GarageCaseDrawerPanels {
   return {
     entry: record ? (
@@ -46,6 +53,9 @@ export function buildGarageCaseDrawerPanels({
         form={entryForm}
         onRevert={onRevert}
         excludeHeaderKeys={GARAGE_CASE_GENERAL_HEADER_KEYS}
+        topAside={entryAside?.top}
+        bottomAside={entryAside?.bottom}
+        footer={entryAside?.footer}
       />
     ) : null,
     financials: (

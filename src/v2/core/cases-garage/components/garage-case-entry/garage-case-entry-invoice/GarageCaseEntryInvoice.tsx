@@ -172,13 +172,17 @@ export function GarageCaseEntryInvoice({
               "Thông tin xuất hóa đơn — Khách hàng",
             )}
             totals={split.customer}
+            wide={!hasInsurance}
             t={t}
             fields={[
               headerItem("voucherCustomerName", "Tên xuất hóa đơn"),
               headerItem("customerPhone", "Số điện thoại", true),
               headerItem("customerIdentityNumber", "CCCD"),
               quoteItem("taxCode", "Mã số thuế"),
-              quoteItem("customerAddress", "Địa chỉ"),
+              {
+                ...quoteItem("customerAddress", "Địa chỉ"),
+                className: "sm:col-span-2",
+              },
             ]}
           />
           {hasInsurance && (

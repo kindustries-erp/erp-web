@@ -114,7 +114,8 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
     },
     lineTypes: { PT: "PT", DV: "DV" },
     addLine: "Thêm dòng",
-    addLineHint: "Gõ mã hoặc tên để tìm hàng; Enter ở dòng cuối để thêm dòng",
+    addLineHint:
+      "Gõ mã hoặc tên để tìm hàng; Enter ở dòng cuối để thêm dòng; phím mũi tên để chuyển ô",
     bulkTaxLabel: "Thuế suất (%)",
     bulkDiscountLabel: "Chiết khấu (%)",
     applyAll: "Áp dụng tất cả",
@@ -242,7 +243,7 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
     lineTypes: { PT: "Part", DV: "Service" },
     addLine: "Add line",
     addLineHint:
-      "Type a code or name to search; press Enter on the last line to add one",
+      "Type a code or name to search; press Enter on the last line to add one; use arrow keys to move between cells",
     bulkTaxLabel: "Tax rate (%)",
     bulkDiscountLabel: "Discount (%)",
     applyAll: "Apply all",

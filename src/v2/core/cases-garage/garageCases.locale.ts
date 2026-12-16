@@ -62,7 +62,6 @@ export const garageCasesLocale: V2ModuleLocale = {
       edit: { save: "Lưu thay đổi" },
       sync: {
         action: "Đồng bộ chi tiết từ KGara",
-        unavailable: "Vụ việc nhập tay không có phiếu KGara để đồng bộ",
       },
     },
     warnings: {
@@ -589,7 +588,6 @@ export const garageCasesLocale: V2ModuleLocale = {
       edit: { save: "Save changes" },
       sync: {
         action: "Sync details from KGara",
-        unavailable: "Manual cases have no KGara ticket to sync",
       },
     },
     warnings: {

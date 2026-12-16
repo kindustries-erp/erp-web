@@ -16,7 +16,12 @@ let prefill: { data?: object; isLoading: boolean; error: unknown } = {
 };
 
 vi.mock("../api/casesApi", () => ({
-  casesApi: { create: vi.fn(), updateConfig: vi.fn(), detail: vi.fn() },
+  casesApi: {
+    create: vi.fn(),
+    updateConfig: vi.fn(),
+    detail: vi.fn(),
+    plateSuggest: vi.fn(),
+  },
 }));
 vi.mock("@/v2/modules/vehicle-receptions-garage", () => ({
   useReceptionCaseDraftQuery: () => prefill,
@@ -252,5 +257,33 @@ describe("useGarageCaseCreate", () => {
     expect(casesApi.updateConfig).toHaveBeenCalledWith("c3", {
       categoryId: "cat-1",
     });
+  });
+
+  it("chọn biển số đã làm: tải phiếu cũ, điền khách và xe, giữ hạng mục đang nhập", async () => {
+    vi.mocked(casesApi.detail).mockResolvedValue(
+      caseDetail({
+        id: "old",
+        customerId: "g1",
+        customerCode: "KHG-0001",
+        customerName: "Công ty An",
+        customerPhone: "84912345678",
+        licensePlate: "51L-906.83",
+      }),
+    );
+    const { result } = setup(null);
+    const lines = result.current.form?.draft.lines;
+    await act(async () => {
+      await result.current.form?.plateLookup?.pick({
+        caseId: "old",
+      } as never);
+    });
+    expect(casesApi.detail).toHaveBeenCalledWith("old");
+    expect(result.current.form?.draft.header).toMatchObject({
+      customerId: "g1",
+      customerName: "Công ty An",
+      customerPhone: "912345678",
+      licensePlate: "51L-906.83",
+    });
+    expect(result.current.form?.draft.lines).toEqual(lines);
   });
 });

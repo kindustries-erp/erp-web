@@ -66,6 +66,7 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       draftFailed: "Không lấy được dữ liệu phiếu tiếp nhận",
       fromClone: "Nhân bản từ phiếu {{code}}",
       cloneFailed: "Không tải được phiếu dịch vụ cần nhân bản",
+      previousFailed: "Không tải được phiếu cũ của biển số này",
     },
     toast: {
       statusChanged: "Đã chuyển phiếu sang {{status}}",
@@ -148,6 +149,7 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       draftFailed: "Could not load the reception data",
       fromClone: "Duplicated from case {{code}}",
       cloneFailed: "Could not load the case to duplicate",
+      previousFailed: "Could not load the previous case for this plate",
     },
     toast: {
       statusChanged: "Case moved to {{status}}",

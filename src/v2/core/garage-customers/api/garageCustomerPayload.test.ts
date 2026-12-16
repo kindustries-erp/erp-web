@@ -40,4 +40,20 @@ describe("toGarageCustomerPayload", () => {
       birthDate: null,
     });
   });
+
+  it.each([
+    GarageCustomerType.INSURER,
+    GarageCustomerType.SUPPLIER,
+    GarageCustomerType.INTERNAL,
+    GarageCustomerType.OUTSOURCE,
+  ])("loại tổ chức %s gửi MST như công ty, bỏ CCCD và ngày sinh", (type) => {
+    expect(
+      toGarageCustomerPayload({ ...base, customerType: type }),
+    ).toMatchObject({
+      customerType: type,
+      taxCode: "0312345678",
+      identityNumber: null,
+      birthDate: null,
+    });
+  });
 });

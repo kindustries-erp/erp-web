@@ -22,6 +22,7 @@ import {
   buildGarageEntryLineColumns,
   GarageEntryLineColumn,
 } from "./GarageCaseEntryLines.columns";
+import { moveGarageLineFocus } from "./garageCaseEntryLinesNav";
 
 export interface GarageCaseEntryLinesProps {
   /** Dòng đang lưu của phiếu. */
@@ -114,8 +115,12 @@ export function GarageCaseEntryLines({
     lastRow?.querySelector<HTMLInputElement>("input")?.focus();
   }, [rows.length]);
 
-  /** Enter ở dòng cuối (khi không đang chọn gợi ý) thì thêm dòng mới. */
+  /** Mũi tên chuyển ô như bảng tính; Enter ở dòng cuối (khi không đang chọn gợi ý) thì thêm dòng mới. */
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (moveGarageLineFocus(event)) {
+      event.preventDefault();
+      return;
+    }
     if (event.key !== "Enter" || event.defaultPrevented || !onAdd) return;
     const target = event.target as HTMLElement;
     if (target.tagName !== "INPUT") return;
@@ -142,7 +147,7 @@ export function GarageCaseEntryLines({
         <V2Text variant="caption" className="text-muted-foreground">
           {t(
             "v2.garageCaseEntry.addLineHint",
-            "Gõ mã hoặc tên để tìm hàng; Enter ở dòng cuối để thêm dòng",
+            "Gõ mã hoặc tên để tìm hàng; Enter ở dòng cuối để thêm dòng; phím mũi tên để chuyển ô",
           )}
         </V2Text>
       </V2Stack>

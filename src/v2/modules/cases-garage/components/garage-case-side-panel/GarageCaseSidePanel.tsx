@@ -22,6 +22,9 @@ import type { GarageCaseConfigFormState } from "../../hooks/useGarageCaseConfigE
 
 export type GarageCaseQuickFocus = "classification";
 
+/** Phần của cột phải: `top` (cảnh báo, Thông tin chung), `bottom` (thuộc tính), `footer` (hiệu quả, tổng kết). */
+export type GarageCaseSidePanelPart = "top" | "bottom" | "footer";
+
 export interface GarageCaseSidePanelProps {
   record: GarageCaseDetail;
   performance: GarageCasePerformanceProps;
@@ -35,6 +38,8 @@ export interface GarageCaseSidePanelProps {
   onQuickEdit?: (field: GarageCaseQuickFocus) => void;
   /** Dropdown cần mở sẵn ngay khi chuyển từ view sang edit. */
   focusField?: GarageCaseQuickFocus | null;
+  /** Chỉ hiện một phần (tab Chi tiết đặt hai phần ở hai hàng); bỏ trống là cả cột. */
+  part?: GarageCaseSidePanelPart;
 }
 
 function ConnectedAttributes({
@@ -82,44 +87,50 @@ export function GarageCaseSidePanel({
   headerEdit,
   onQuickEdit,
   focusField,
+  part,
 }: GarageCaseSidePanelProps) {
   const { t } = useV2Translation();
   const canReadReceptions = useV2HasPermission({
     collection: V2ErpResource.GARAGE_VEHICLE_RECEPTIONS,
     action: V2ErpAction.READ,
   });
+  const showTop = !part || part === "top";
+  const showBottom = !part || part === "bottom";
+  const showFooter = !part || part === "footer";
   return (
     <>
-      <GarageCaseWarningsSection codes={record.dataWarnings} />
-      <GarageCaseGeneralInfo
-        record={record}
-        editing={Boolean(form)}
-        receptionSlot={
-          canReadReceptions ? (
-            <CaseReceptionLink
-              caseId={record.id}
-              editing={Boolean(form || headerEdit)}
-            />
-          ) : undefined
-        }
-        hideCustomer={!financialsOnly}
-        hideVehicle={!financialsOnly}
-        headerEdit={!financialsOnly ? headerEdit : undefined}
-        statusSlot={<GarageCaseStatusBadge status={record.statusName} />}
-        notesField={
-          form ? (
-            <GarageCaseNotesField
-              inline
-              value={form.draft.internalNotes}
-              disabled={form.saving}
-              onChange={(internalNotes) =>
-                form.onChange({ ...form.draft, internalNotes })
-              }
-            />
-          ) : undefined
-        }
-      />
-      {!financialsOnly && (
+      {showTop && <GarageCaseWarningsSection codes={record.dataWarnings} />}
+      {showTop && (
+        <GarageCaseGeneralInfo
+          record={record}
+          editing={Boolean(form)}
+          receptionSlot={
+            canReadReceptions ? (
+              <CaseReceptionLink
+                caseId={record.id}
+                editing={Boolean(form || headerEdit)}
+              />
+            ) : undefined
+          }
+          hideCustomer={!financialsOnly}
+          hideVehicle={!financialsOnly}
+          headerEdit={!financialsOnly ? headerEdit : undefined}
+          statusSlot={<GarageCaseStatusBadge status={record.statusName} />}
+          notesField={
+            form ? (
+              <GarageCaseNotesField
+                inline
+                value={form.draft.internalNotes}
+                disabled={form.saving}
+                onChange={(internalNotes) =>
+                  form.onChange({ ...form.draft, internalNotes })
+                }
+              />
+            ) : undefined
+          }
+        />
+      )}
+      {showBottom && !financialsOnly && (
         <ConnectedAttributes
           record={record}
           form={form}
@@ -129,19 +140,21 @@ export function GarageCaseSidePanel({
           defaultOpenCategory={focusField === "classification"}
         />
       )}
-      <GarageCasePerformance {...performance} />
-      <DrawerSection
-        collapsible
-        title={t(
-          "v2.garageCaseEntry.summaryTitle",
-          "Tổng kết & cơ cấu chi phí",
-        )}
-      >
-        <V2Stack gap="sm">
-          <GarageQuoteSummary record={record} />
-          <GarageQuoteCostStructure {...performance} />
-        </V2Stack>
-      </DrawerSection>
+      {showFooter && <GarageCasePerformance {...performance} />}
+      {showFooter && (
+        <DrawerSection
+          collapsible
+          title={t(
+            "v2.garageCaseEntry.summaryTitle",
+            "Tổng kết & cơ cấu chi phí",
+          )}
+        >
+          <V2Stack gap="sm">
+            <GarageQuoteSummary record={record} wide={part === "footer"} />
+            <GarageQuoteCostStructure {...performance} />
+          </V2Stack>
+        </DrawerSection>
+      )}
     </>
   );
 }

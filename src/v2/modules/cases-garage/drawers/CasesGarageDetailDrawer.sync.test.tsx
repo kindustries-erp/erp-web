@@ -89,9 +89,10 @@ describe("GarageCaseDetailDrawer: đồng bộ một phiếu", () => {
     await waitFor(() => expect(casesApi.detail).toHaveBeenCalledTimes(2));
   });
 
-  it("phiếu nhập tay thì khóa nút", async () => {
+  it("phiếu tạo trên ERP thì ẩn nút", async () => {
     renderDrawer({ origin: "NATIVE", externalId: null });
-    expect(await syncButton()).toBeDisabled();
+    await screen.findAllByText(/PDV/);
+    expect(screen.queryByRole("button", { name: SYNC })).toBeNull();
   });
 
   it("không có quyền tạo thì không có nút", async () => {

@@ -10,6 +10,7 @@ import type {
   GarageCaseHeaderPayload,
   GarageCaseLinePayload,
   GarageCaseListResponse,
+  GarageCasePlateSuggestion,
   GarageCaseRecordMutationResult,
 } from "@/v2/core/cases-garage";
 import type {
@@ -66,6 +67,13 @@ export const casesApi = {
 
   detail: (id: string, branchId?: string) =>
     getData<GarageCaseDetail>(`${BASE}/${id}`, branchId),
+
+  /** Biển số đã từng làm (so khớp bỏ dấu), mỗi biển kèm phiếu gần nhất. */
+  plateSuggest: (q: string, limit = 8, branchId?: string) =>
+    getData<GarageCasePlateSuggestion[]>(`${BASE}/plate-suggest`, branchId, {
+      q,
+      limit,
+    }),
 
   detailByCode: (code: string, branchId?: string) =>
     getData<GarageCaseDetail>(

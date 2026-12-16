@@ -6,6 +6,7 @@ import {
   type DrawerRowConfig,
   type V2DrawerFieldItem,
 } from "@/v2/shared/components";
+import { cn } from "@/v2/shared/utils/cn";
 import { formatFullCurrency } from "@/v2/shared/utils/formatFullCurrency";
 import type { GarageCaseInvoicePartyTotals } from "../garageCaseEntryInvoice.helper";
 
@@ -15,6 +16,8 @@ export interface GarageCaseEntryInvoiceCardProps {
   totals: GarageCaseInvoicePartyTotals;
   t: (key: string, fallback: string) => string;
   extraRows?: DrawerRowConfig[];
+  /** Thẻ đứng một mình (không có bên bảo hiểm): trải hết chiều ngang, trường xếp 2 cột. */
+  wide?: boolean;
 }
 
 /** Khối thông tin xuất hóa đơn cho một bên (Khách hàng hoặc Bảo hiểm). */
@@ -24,16 +27,20 @@ export function GarageCaseEntryInvoiceCard({
   totals,
   t,
   extraRows = [],
+  wide = false,
 }: GarageCaseEntryInvoiceCardProps) {
   return (
     <V2Stack
       gap="sm"
-      className="min-w-0 rounded-lg border border-border-light bg-surface p-3"
+      className={cn(
+        "min-w-0 rounded-lg border border-border-light bg-surface p-3",
+        wide && "2xl:col-span-2",
+      )}
     >
       <V2Text variant="caption" weight="bold">
         {title}
       </V2Text>
-      <V2DrawerFieldGrid columns={1} fields={fields} />
+      <V2DrawerFieldGrid columns={wide ? 2 : 1} fields={fields} />
       <V2DrawerRowList
         rows={[
           {

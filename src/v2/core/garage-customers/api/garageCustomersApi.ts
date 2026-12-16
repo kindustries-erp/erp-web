@@ -47,7 +47,7 @@ export const toGarageCustomerListParams = (query: V2TableQuery) => ({
 
 /**
  * Form → body API: SĐT gửi dạng `84xxxxxxxxx`, chuỗi trống gửi null.
- * Field không thuộc loại khách gửi null: cá nhân bỏ MST, công ty bỏ CCCD và ngày sinh.
+ * Field không thuộc loại khách gửi null: cá nhân bỏ MST, loại tổ chức bỏ CCCD và ngày sinh.
  */
 export const toGarageCustomerPayload = (f: GarageCustomerFormValue) => {
   const company = isCompanyCustomer(f.customerType);

@@ -244,20 +244,26 @@ describe("GarageCaseDetailDrawer", () => {
     expect(box).not.toHaveTextContent(/Đồng bộ dữ liệu KGara/);
   });
 
-  it("cột phải: cảnh báo, thông tin chung, thuộc tính và hiệu quả kinh doanh", async () => {
+  it("tab Chi tiết không có cột phải: Thông tin chung ở hàng đầu, thuộc tính và hiệu quả ở hàng dưới hạng mục", async () => {
     vi.mocked(casesApi.detail).mockResolvedValue({
       ...caseItem({ dataWarnings: ["COST_MISSING"] }),
       customAttributes: { area: "south" },
       quoteDetail: null,
     });
     renderDrawer();
-    const side = await screen.findByTestId("drawer-desktop-right-panel");
+    const side = await screen.findByTestId("garage-case-entry-view");
+    expect(screen.queryByTestId("drawer-desktop-right-panel")).toBeNull();
     await waitFor(() => expect(side).toHaveTextContent("Miền Nam"));
     await waitFor(() => expect(side).toHaveTextContent("44.4%"));
     expect(side).toHaveTextContent(/Thiếu chi phí hàng|Missing goods cost/);
-    expect(side).toHaveTextContent(/Thông tin chung|General information/);
     expect(side).toHaveTextContent("Sửa chữa chung");
     expect(within(side).queryByRole("textbox")).toBeNull();
+    const text = side.textContent ?? "";
+    const general = text.search(/Thông tin chung|General information/);
+    const lines = text.search(/Hạng mục|Line items/);
+    expect(general).toBeGreaterThan(-1);
+    expect(general).toBeLessThan(lines);
+    expect(text.indexOf("Miền Nam")).toBeGreaterThan(lines);
   });
 
   it("cột phải ở chế độ Tài chính bỏ khối thuộc tính", async () => {
