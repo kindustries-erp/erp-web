@@ -8,6 +8,7 @@ import {
   garageCaseQuoteDiscountAmount,
   type GarageCaseQuoteDraft,
 } from "./garageCaseEntryQuote.helper";
+import { computeGarageCaseEntrySummary } from "./garage-case-entry-lines/garageCaseEntrySummaryTable.helper";
 
 export interface GarageCaseInvoicePartyTotals {
   preTax: number;
@@ -61,38 +62,22 @@ export function computeGarageCaseInvoiceSplit(
     };
   }
 
-  const insurerAfterTax =
-    typeof quote.insurerReceivableAmount === "number"
-      ? quote.insurerReceivableAmount
-      : (record.insurerReceivableAmount ?? 0);
-  const customerAfterTax = Math.max(
-    Math.round((totalWithTax - insurerAfterTax) * 100) / 100,
-    0,
-  );
-  const ratio = totalWithTax > 0 ? afterDiscount / totalWithTax : 1;
-  const insurerPreTax = Math.round(insurerAfterTax * ratio);
-  const insurerTax = Math.max(
-    Math.round((insurerAfterTax - insurerPreTax) * 100) / 100,
-    0,
-  );
-  const customerPreTax = Math.max(
-    Math.round((afterDiscount - insurerPreTax) * 100) / 100,
-    0,
-  );
-  const customerTax = Math.max(
-    Math.round((customerAfterTax - customerPreTax) * 100) / 100,
-    0,
+  const s = computeGarageCaseEntrySummary(
+    record,
+    quote,
+    preTaxAmount,
+    linesWithTax,
   );
   return {
     customer: {
-      preTax: customerPreTax,
-      tax: customerTax,
-      afterTax: customerAfterTax,
+      preTax: s.customerPreTax,
+      tax: s.customerTax,
+      afterTax: s.customerAfterTax,
     },
     insurer: {
-      preTax: insurerPreTax,
-      tax: insurerTax,
-      afterTax: insurerAfterTax,
+      preTax: s.insurerPreTax,
+      tax: s.insurerTax,
+      afterTax: s.insurerAfterTax,
     },
     deductible,
     penalty,

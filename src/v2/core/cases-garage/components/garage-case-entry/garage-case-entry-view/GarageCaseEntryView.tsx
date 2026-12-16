@@ -10,7 +10,10 @@ import type {
   GarageCaseHeaderDraft,
   GarageCaseHeaderKey,
 } from "../garageCaseEntryHeader.helper";
-import type { GarageCaseQuoteDraft } from "../garageCaseEntryQuote.helper";
+import type {
+  GarageCaseQuoteDraft,
+  GarageCaseQuoteKey,
+} from "../garageCaseEntryQuote.helper";
 import {
   activeGarageCaseLines,
   sumGarageEntryLinesTotals,
@@ -27,7 +30,11 @@ import {
   GarageCaseEntryHeader,
 } from "../garage-case-entry-header";
 import { GarageCaseEntryInvoice } from "../garage-case-entry-invoice";
-import { GarageCaseEntryLines } from "../garage-case-entry-lines";
+import { resolveGarageCaseWantsInvoice } from "../garageCaseEntryInvoice.helper";
+import {
+  GarageCaseEntryLines,
+  GarageCaseEntrySummaryTable,
+} from "../garage-case-entry-lines";
 import {
   GARAGE_CASE_INSURANCE_QUOTE_KEYS,
   GarageCaseEntryQuote,
@@ -79,15 +86,7 @@ const EntryAside = ({ children }: { children?: React.ReactNode }) =>
     </V2Stack>
   ) : null;
 
-/**
- * Chế độ Nhập liệu, mỗi phần một section thu gọn được:
- * - Hàng 1 (từ `xl`): Thông tin khách hàng (`xl:flex-1`) + Thông tin xe (`xl:w-[24rem]`) + `topAside` (`xl:w-[22rem]`).
- * - Hàng 2: Bảng hạng mục toàn chiều rộng.
- * - Hàng 3 (từ `xl`): Xuất hóa đơn & Bảo hiểm (`xl:flex-1`) + Thông tin báo giá (`xl:w-[24rem]`) + `bottomAside` (`xl:w-[22rem]`).
- * - Cuối: `footer` trải hết chiều ngang.
- * Các section cùng hàng cao bằng nhau.
- * Màn hẹp hơn `xl` tự xếp dọc theo đúng thứ tự trên.
- */
+/** Chế độ Nhập liệu: Hàng 1 (Khách + Xe + topAside), Hàng 2 (Hạng mục), Hàng 3 (Hóa đơn & BH + Báo giá + bottomAside), Cuối (footer). */
 export function GarageCaseEntryView({
   record,
   form,
@@ -99,25 +98,31 @@ export function GarageCaseEntryView({
   footer,
 }: GarageCaseEntryViewProps) {
   const { t } = useV2Translation();
-  const headerExcludeKeys = React.useMemo(() => {
-    const next = new Set(GARAGE_CASE_CUSTOMER_HEADER_KEYS);
-    next.add("customerIdentityNumber");
-    next.add("insurerTaxCode");
-    next.add("insurerAddress");
-    if (excludeHeaderKeys) {
-      for (const k of excludeHeaderKeys) next.add(k);
-    }
-    return next;
-  }, [excludeHeaderKeys]);
+  const headerExcludeKeys = React.useMemo(
+    () =>
+      new Set<GarageCaseHeaderKey>([
+        ...GARAGE_CASE_CUSTOMER_HEADER_KEYS,
+        "customerIdentityNumber",
+        "insurerTaxCode",
+        "insurerAddress",
+        ...(excludeHeaderKeys ?? []),
+      ]),
+    [excludeHeaderKeys],
+  );
   const quoteExcludeKeys = React.useMemo(
     () =>
-      new Set([
+      new Set<GarageCaseQuoteKey>([
         ...GARAGE_CASE_CUSTOMER_QUOTE_KEYS,
         ...GARAGE_CASE_VEHICLE_QUOTE_KEYS,
         ...GARAGE_CASE_INSURANCE_QUOTE_KEYS,
+        "discountRate",
+        "discountAmount",
       ]),
     [],
   );
+  const wantsInvoice = form
+    ? form.draft.quote.wantsInvoice
+    : resolveGarageCaseWantsInvoice(record);
   const lineTotals = React.useMemo(
     () => sumGarageEntryLinesTotals(record.services, form?.draft.lines),
     [record.services, form?.draft.lines],
@@ -175,9 +180,22 @@ export function GarageCaseEntryView({
           lines={record.services}
           drafts={form?.draft.lines}
           errors={form?.errors?.lines}
+          showTax={wantsInvoice}
           onChange={form?.onLinesChange}
           onAdd={form?.onAddLine}
           onRevertLine={onRevert && ((lineId) => onRevert({ lineId }))}
+          renderSummary={(sync) => (
+            <GarageCaseEntrySummaryTable
+              record={record}
+              quoteDraft={form?.draft.quote}
+              quoteErrors={form?.errors?.quote}
+              preTaxAmount={lineTotals.beforeTax}
+              linesWithTax={lineTotals.withTax}
+              showTax={wantsInvoice}
+              onQuoteChange={form?.onQuoteChange}
+              {...sync}
+            />
+          )}
         />
       </DrawerSection>
       <V2Stack gap="sm" className="xl:flex-row">

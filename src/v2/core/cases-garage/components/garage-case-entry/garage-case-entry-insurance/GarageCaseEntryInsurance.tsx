@@ -34,6 +34,8 @@ export interface GarageCaseEntryInsuranceProps {
   linesWithTax: number;
   /** Ẩn công tắc "Xe bảo hiểm" khi đã được render ở thanh điều khiển gộp phía trên. */
   hideToggle?: boolean;
+  /** Ẩn các ô tiền đã đưa lên bảng tổng hợp dưới Hạng mục để tránh trùng lặp. */
+  hideAmountFields?: boolean;
   onChange?: (draft: GarageCaseQuoteDraft) => void;
 }
 
@@ -47,6 +49,7 @@ export function GarageCaseEntryInsurance({
   preTaxAmount,
   linesWithTax,
   hideToggle = false,
+  hideAmountFields = false,
   onChange,
 }: GarageCaseEntryInsuranceProps) {
   const { t } = useV2Translation();
@@ -139,30 +142,38 @@ export function GarageCaseEntryInsurance({
         render: () => <GarageCaseInsurerAutoField figures={figures} />,
       };
 
-  const fields: V2DrawerFieldItem[] = [
-    fieldItem(
-      "assessorName",
-      t("v2.garageCaseEntry.quote.fields.assessorName", "Giám định viên"),
-    ),
-    fieldItem(
-      "deductibleAmount",
-      k("deductibleLabel", "Miễn thường (KH chịu)"),
-      k("deductibleHint", "Khách hàng tự trả theo hợp đồng BH (trước thuế)"),
-    ),
-    fieldItem(
-      "penaltyAmount",
-      k("penaltyLabel", "Giảm trừ / Chế tài (KH chịu)"),
-      k("penaltyHint", "Phần BH từ chối/chế tài, khách hàng chịu (trước thuế)"),
-    ),
-    insurerItem,
-    fieldItem(
-      "insurerCommissionAmount",
-      t(
-        "v2.garageCaseEntry.quote.fields.insurerCommissionAmount",
-        "Hoa hồng GĐV",
-      ),
-    ),
-  ];
+  const fields: V2DrawerFieldItem[] = hideAmountFields
+    ? []
+    : [
+        fieldItem(
+          "assessorName",
+          t("v2.garageCaseEntry.quote.fields.assessorName", "Giám định viên"),
+        ),
+        fieldItem(
+          "deductibleAmount",
+          k("deductibleLabel", "Miễn thường (KH chịu)"),
+          k(
+            "deductibleHint",
+            "Khách hàng tự trả theo hợp đồng BH (trước thuế)",
+          ),
+        ),
+        fieldItem(
+          "penaltyAmount",
+          k("penaltyLabel", "Giảm trừ / Chế tài (KH chịu)"),
+          k(
+            "penaltyHint",
+            "Phần BH từ chối/chế tài, khách hàng chịu (trước thuế)",
+          ),
+        ),
+        insurerItem,
+        fieldItem(
+          "insurerCommissionAmount",
+          t(
+            "v2.garageCaseEntry.quote.fields.insurerCommissionAmount",
+            "Hoa hồng GĐV",
+          ),
+        ),
+      ];
 
   return (
     <V2Stack gap="sm" data-testid="garage-case-entry-insurance">
@@ -209,8 +220,12 @@ export function GarageCaseEntryInsurance({
               onChange={(checked) => change("insuranceSplitWithTax", checked)}
             />
           )}
-          <V2DrawerFieldGrid columns={2} fields={fields} />
-          <GarageCaseInsuranceBreakdownCard figures={figures} />
+          {fields.length > 0 && (
+            <V2DrawerFieldGrid columns={2} fields={fields} />
+          )}
+          {!hideAmountFields && (
+            <GarageCaseInsuranceBreakdownCard figures={figures} />
+          )}
         </>
       )}
     </V2Stack>

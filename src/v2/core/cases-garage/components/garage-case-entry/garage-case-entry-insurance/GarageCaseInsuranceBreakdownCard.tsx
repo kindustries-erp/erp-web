@@ -69,7 +69,10 @@ export function GarageCaseInsuranceBreakdownCard({
       />
       {figures.fromKgara && (
         <V2Text variant="caption" color="muted">
-          {k("kgaraSource", "Tổng, BH trả và khách trả lấy theo KGara")}
+          {k(
+            "kgaraSource",
+            "Tổng, BH trả và khách trả lấy theo số liệu đã lưu",
+          )}
         </V2Text>
       )}
     </V2Stack>

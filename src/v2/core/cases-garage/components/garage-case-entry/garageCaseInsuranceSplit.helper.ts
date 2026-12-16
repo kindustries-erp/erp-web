@@ -57,7 +57,15 @@ export function computeGarageCaseInsuranceFigures(
 
   if (record.origin === "KGARA_SYNC") {
     const totalWithTax = record.totalAmountWithTax ?? 0;
-    const insurer = record.insurerReceivableAmount ?? 0;
+    const hasDraftInsurer =
+      typeof values.insurerReceivableAmount === "number" &&
+      values.insurerReceivableAmount !== record.insurerReceivableAmount;
+    const insurer = hasDraftInsurer
+      ? (values.insurerReceivableAmount as number)
+      : (record.insurerReceivableAmount ?? 0);
+    const customer = hasDraftInsurer
+      ? Math.max(0, r2(totalWithTax - insurer))
+      : (record.customerReceivableAmount ?? r2(totalWithTax - insurer));
     return {
       ...base,
       fromKgara: true,
@@ -65,7 +73,7 @@ export function computeGarageCaseInsuranceFigures(
       ratePercent: 0,
       totalWithTax,
       insurer,
-      customer: record.customerReceivableAmount ?? r2(totalWithTax - insurer),
+      customer,
     };
   }
 

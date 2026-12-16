@@ -26,11 +26,11 @@ interface PanelsInput {
   /** Bản nháp nhập liệu khi đang sửa. */
   entryForm?: GarageCaseEntryForm;
   onRevert?: (target: GarageCaseEntryRevertTarget) => void;
-  /** Phần cột phải đặt vào lưới tab Chi tiết: `top` cạnh hàng đầu, `bottom` cạnh hàng dưới hạng mục, `footer` hàng cuối. */
+  /** Phần phụ đặt vào lưới tab Chi tiết: `top` cạnh hàng đầu, `bottom` cạnh hàng dưới hạng mục, `footer` hàng cuối. */
   entryAside?: {
-    top: React.ReactNode;
-    bottom: React.ReactNode;
-    footer: React.ReactNode;
+    top?: React.ReactNode;
+    bottom?: React.ReactNode;
+    footer?: React.ReactNode;
   };
 }
 

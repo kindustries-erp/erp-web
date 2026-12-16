@@ -10,12 +10,14 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 export interface GarageCaseEntryBulkBarProps {
   onApplyTax: (rate: number) => void;
   onApplyDiscountPct: (pct: number) => void;
+  showTax?: boolean;
 }
 
 /** Thanh áp dụng nhanh thuế suất và chiết khấu % cho toàn bộ dòng hạng mục. */
 export function GarageCaseEntryBulkBar({
   onApplyTax,
   onApplyDiscountPct,
+  showTax = true,
 }: GarageCaseEntryBulkBarProps) {
   const { t } = useV2Translation();
   const [taxRate, setTaxRate] = React.useState<number | null>(null);
@@ -54,31 +56,33 @@ export function GarageCaseEntryBulkBar({
           {t("v2.garageCaseEntry.applyAll", "Áp dụng tất cả")}
         </V2Button>
       </V2Stack>
-      <V2Stack gap="xs" className="flex-row items-center">
-        <V2Text variant="caption" className="text-muted-fg whitespace-nowrap">
-          {t("v2.garageCaseEntry.bulkTaxLabel", "Thuế suất (%)")}
-        </V2Text>
-        <V2NumberInput
-          aria-label={t("v2.garageCaseEntry.bulkTaxLabel", "Thuế suất (%)")}
-          sizeVariant="xs"
-          className="w-16"
-          min={0}
-          max={100}
-          decimals={2}
-          value={taxRate}
-          onValueChange={setTaxRate}
-        />
-        <V2Button
-          size="xs"
-          variant="outline"
-          disabled={taxRate === null}
-          onClick={() => {
-            if (taxRate !== null) onApplyTax(taxRate);
-          }}
-        >
-          {t("v2.garageCaseEntry.applyAll", "Áp dụng tất cả")}
-        </V2Button>
-      </V2Stack>
+      {showTax && (
+        <V2Stack gap="xs" className="flex-row items-center">
+          <V2Text variant="caption" className="text-muted-fg whitespace-nowrap">
+            {t("v2.garageCaseEntry.bulkTaxLabel", "Thuế suất (%)")}
+          </V2Text>
+          <V2NumberInput
+            aria-label={t("v2.garageCaseEntry.bulkTaxLabel", "Thuế suất (%)")}
+            sizeVariant="xs"
+            className="w-16"
+            min={0}
+            max={100}
+            decimals={2}
+            value={taxRate}
+            onValueChange={setTaxRate}
+          />
+          <V2Button
+            size="xs"
+            variant="outline"
+            disabled={taxRate === null}
+            onClick={() => {
+              if (taxRate !== null) onApplyTax(taxRate);
+            }}
+          >
+            {t("v2.garageCaseEntry.applyAll", "Áp dụng tất cả")}
+          </V2Button>
+        </V2Stack>
+      )}
     </V2Stack>
   );
 }

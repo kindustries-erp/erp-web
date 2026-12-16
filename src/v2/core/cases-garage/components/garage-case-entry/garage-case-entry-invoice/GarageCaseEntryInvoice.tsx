@@ -4,8 +4,6 @@ import {
   type V2DrawerFieldItem,
 } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { formatFullCurrency } from "@/v2/shared/utils/formatFullCurrency";
-import { formatV2Phone } from "@/v2/shared/utils/v2Phone";
 import type { GarageCaseDetail } from "../../../cases";
 import {
   createGarageCaseHeaderDraft,
@@ -31,8 +29,8 @@ import {
 import { GarageCaseEntryQuoteInput } from "../garage-case-entry-quote/GarageCaseEntryQuoteInput";
 import "../garageCaseEntry.locale";
 import { GarageCaseEntryInsurance } from "../garage-case-entry-insurance";
+import { CustomerIdentityTaxField } from "./CustomerIdentityTaxField";
 import { GarageCaseEntryInvoiceCard } from "./GarageCaseEntryInvoiceCard";
-import { GarageCaseEntryInvoiceControls } from "./GarageCaseEntryInvoiceControls";
 
 export interface GarageCaseEntryInvoiceProps {
   record: GarageCaseDetail;
@@ -85,7 +83,6 @@ export function GarageCaseEntryInvoice({
   const headerItem = (
     key: GarageCaseHeaderKey,
     fallback: string,
-    readOnly = false,
   ): V2DrawerFieldItem => {
     const field = HEADER_MAP.get(key)!;
     const fieldLabel = t(`v2.garageCaseEntry.fields.${key}`, fallback);
@@ -94,7 +91,7 @@ export function GarageCaseEntryInvoice({
       key,
       label: fieldLabel,
       render: () =>
-        editable && onHeaderChange && !readOnly ? (
+        editable && onHeaderChange ? (
           <GarageCaseEntryHeaderInput
             field={field}
             label={fieldLabel}
@@ -107,7 +104,7 @@ export function GarageCaseEntryInvoice({
           />
         ) : (
           <V2Text variant="body" className="min-h-8 content-center">
-            {(key === "customerPhone" ? formatV2Phone(val) : val) || "—"}
+            {val || "—"}
           </V2Text>
         ),
     };
@@ -144,17 +141,19 @@ export function GarageCaseEntryInvoice({
 
   return (
     <V2Stack gap="sm" data-testid="garage-case-entry-invoice">
-      <GarageCaseEntryInvoiceControls
-        editable={editable}
-        wantsInvoice={wantsInvoice}
-        quoteValues={quoteValues}
-        onQuoteChange={onQuoteChange}
-        t={t}
-      />
+      {!wantsInvoice && !quoteValues.isInsuranceVehicle && (
+        <V2Text variant="caption" color="muted">
+          {t(
+            "v2.garageCaseEntry.invoiceSectionEmptyHint",
+            "Bật Xuất hóa đơn hoặc Xe bảo hiểm ở bảng trên để nhập thông tin xuất hóa đơn & bảo hiểm.",
+          )}
+        </V2Text>
+      )}
 
       {quoteValues.isInsuranceVehicle && (
         <GarageCaseEntryInsurance
           hideToggle
+          hideAmountFields
           record={record}
           draft={quoteDraft}
           errors={quoteErrors}
@@ -176,9 +175,26 @@ export function GarageCaseEntryInvoice({
             t={t}
             fields={[
               headerItem("voucherCustomerName", "Tên xuất hóa đơn"),
-              headerItem("customerPhone", "Số điện thoại", true),
-              headerItem("customerIdentityNumber", "CCCD"),
-              quoteItem("taxCode", "Mã số thuế"),
+              {
+                key: "customerIdentityOrTax",
+                label: t(
+                  "v2.garageCaseEntry.fields.customerIdentityOrTax",
+                  "CCCD / MST",
+                ),
+                render: () => (
+                  <CustomerIdentityTaxField
+                    record={record}
+                    editable={editable}
+                    headerValues={headerValues}
+                    quoteValues={quoteValues}
+                    headerErrors={headerErrors}
+                    quoteErrors={quoteErrors}
+                    onHeaderChange={onHeaderChange}
+                    onQuoteChange={onQuoteChange}
+                    t={t}
+                  />
+                ),
+              },
               {
                 ...quoteItem("customerAddress", "Địa chỉ"),
                 className: "sm:col-span-2",
@@ -197,26 +213,6 @@ export function GarageCaseEntryInvoice({
                 headerItem("payerName", "Công ty bảo hiểm"),
                 headerItem("insurerTaxCode", "MST bảo hiểm"),
                 headerItem("insurerAddress", "Địa chỉ bảo hiểm"),
-              ]}
-              extraRows={[
-                {
-                  key: "deductible",
-                  label: t(
-                    "v2.garageCaseEntry.fields.deductibleAmount",
-                    "Miễn thường (KH chịu)",
-                  ),
-                  value: formatFullCurrency(split.deductible),
-                  hidden: !split.deductible,
-                },
-                {
-                  key: "penalty",
-                  label: t(
-                    "v2.garageCaseEntry.fields.penaltyAmount",
-                    "Giảm trừ / Chế tài",
-                  ),
-                  value: formatFullCurrency(split.penalty),
-                  hidden: !split.penalty,
-                },
               ]}
             />
           )}
