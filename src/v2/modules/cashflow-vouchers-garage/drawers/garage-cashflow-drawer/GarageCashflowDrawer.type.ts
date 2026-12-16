@@ -12,13 +12,21 @@ export enum GarageCashflowDrawerTab {
   ALLOCATIONS = "allocations",
 }
 
+/** Phiếu DV chọn sẵn khi mở phiếu mới (số tiền điền sẵn, không đi theo số tiền phiếu sau đó). */
+export interface GarageCashflowSplitPreset {
+  option: GarageCashflowCaseOption;
+  amount: number | null;
+}
+
 /**
- * Điền sẵn khi mở phiếu mới từ màn khác (công nợ): biển số để gợi ý phiếu DV, `case` là phiếu DV
- * đã chọn sẵn (dòng đầu của danh sách cấn trừ), `amount` là số tiền điền sẵn.
+ * Điền sẵn khi mở phiếu mới từ màn khác: biển số để gợi ý phiếu DV, `amount` là số tiền điền sẵn.
+ * `case` là một phiếu DV chọn sẵn (công nợ); `cases` là nhiều phiếu DV chọn sẵn, mỗi phiếu một dòng
+ * cấn trừ kèm số tiền riêng (chọn nhiều ở bảng phiếu dịch vụ). Có `cases` thì bỏ qua `case`.
  */
 export interface GarageCashflowDrawerPreset {
   licensePlate?: string;
   case?: GarageCashflowCaseOption;
+  cases?: GarageCashflowSplitPreset[];
   amount?: number | null;
 }
 
