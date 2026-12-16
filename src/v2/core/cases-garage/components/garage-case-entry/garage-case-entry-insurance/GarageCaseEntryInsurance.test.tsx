@@ -30,6 +30,7 @@ describe("GarageCaseEntryInsurance", () => {
       insurerReceivableAmount: 8_000_000,
       quoteDetail: quoteDetail({
         isInsuranceVehicle: true,
+        wantsInvoice: true,
         deductibleAmount: 500_000,
         penaltyAmount: 200_000,
         discountRate: 5,
@@ -48,11 +49,14 @@ describe("GarageCaseEntryInsurance", () => {
     );
     expect(screen.getByLabelText("Miễn thường (KH chịu)")).toBeTruthy();
     expect(screen.getByLabelText("Giảm trừ / Chế tài (KH chịu)")).toBeTruthy();
-    // Sau chiết khấu 5% = 9.500.000; trừ 700.000 = 8.800.000; Tổng sau thuế = 10.450.000; KH trả = 2.450.000
+    // Sau CK 5% = 9.500.000; trừ 700.000 = 8.800.000; thuế 10% theo dòng:
+    // tổng 10.450.000, BH trả 9.680.000 (tự tính), KH trả 770.000
     expect(screen.getByText("9.500.000 ₫")).toBeTruthy();
     expect(screen.getByText("8.800.000 ₫")).toBeTruthy();
     expect(screen.getByText("10.450.000 ₫")).toBeTruthy();
-    expect(screen.getByText("2.450.000 ₫")).toBeTruthy();
+    expect(screen.getAllByText("9.680.000 ₫")).toHaveLength(2);
+    expect(screen.getByText("770.000 ₫")).toBeTruthy();
+    expect(screen.getByTestId("garage-case-insurer-auto")).toBeTruthy();
     const card = screen.getByTestId("garage-case-insurance-breakdown");
     expect(card.className).toContain("border-border-light");
     expect(card.className).toContain("bg-surface");
@@ -63,5 +67,50 @@ describe("GarageCaseEntryInsurance", () => {
     expect(onChange).toHaveBeenCalledWith(
       expect.objectContaining({ deductibleAmount: 1_000_000 }),
     );
+  });
+
+  it("tắt Tính thuế phần BH/khách trả thì gửi insuranceSplitWithTax=false", () => {
+    const record = caseDetail({
+      origin: "NATIVE",
+      quoteDetail: quoteDetail({
+        isInsuranceVehicle: true,
+        wantsInvoice: true,
+      }),
+    });
+    const onChange = vi.fn();
+    render(
+      <GarageCaseEntryInsurance
+        record={record}
+        draft={createGarageCaseQuoteDraft(record)}
+        preTaxAmount={10_000_000}
+        linesWithTax={11_000_000}
+        onChange={onChange}
+      />,
+    );
+    fireEvent.click(screen.getByLabelText("Tính thuế phần BH/khách trả"));
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({ insuranceSplitWithTax: false }),
+    );
+  });
+
+  it("phiếu KGara: không có công tắc thuế, bảng tính theo số KGara", () => {
+    const record = caseDetail({
+      origin: "KGARA_SYNC",
+      totalAmountWithTax: 26_913_600,
+      insurerReceivableAmount: 26_913_600,
+      customerReceivableAmount: 0,
+      quoteDetail: quoteDetail({ isInsuranceVehicle: true }),
+    });
+    render(
+      <GarageCaseEntryInsurance
+        record={record}
+        preTaxAmount={24_920_000}
+        linesWithTax={24_920_000}
+      />,
+    );
+    expect(screen.queryByTestId("garage-case-insurance-split-tax")).toBeNull();
+    expect(
+      screen.getByText("Tổng, BH trả và khách trả lấy theo KGara"),
+    ).toBeTruthy();
   });
 });

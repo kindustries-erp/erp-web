@@ -17,10 +17,13 @@ import {
   type GarageCaseQuoteFlagKey,
   type GarageCaseQuoteKey,
 } from "../garageCaseEntryQuote.helper";
+import { computeGarageCaseInsuranceFigures } from "../garageCaseInsuranceSplit.helper";
 import "../garageCaseEntry.locale";
 import { GarageCaseEntryQuoteInput } from "../garage-case-entry-quote/GarageCaseEntryQuoteInput";
 import { GarageCaseEntryQuoteRateInput } from "../garage-case-entry-quote/GarageCaseEntryQuoteRateInput";
 import { GarageCaseInsuranceBreakdownCard } from "./GarageCaseInsuranceBreakdownCard";
+import { GarageCaseInsuranceSplitToggle } from "./GarageCaseInsuranceSplitToggle";
+import { GarageCaseInsurerAutoField } from "./GarageCaseInsurerAutoField";
 
 export interface GarageCaseEntryInsuranceProps {
   record: GarageCaseDetail;
@@ -58,7 +61,6 @@ export function GarageCaseEntryInsurance({
     t(`v2.garageCaseEntry.insuranceSection.${sub}`, fb);
 
   const afterPenalty = garageCaseQuoteRateBase(values, preTaxAmount);
-
   const fieldItem = (
     key: Exclude<GarageCaseQuoteKey, GarageCaseQuoteFlagKey>,
     label: string,
@@ -111,6 +113,32 @@ export function GarageCaseEntryInsurance({
     };
   };
 
+  const figures = computeGarageCaseInsuranceFigures(
+    record,
+    values,
+    preTaxAmount,
+    linesWithTax,
+  );
+  const insurerLabel = t(
+    "v2.garageCaseEntry.quote.fields.insurerReceivableAmount",
+    "Bảo hiểm trả (sau thuế)",
+  );
+  // Phiếu NATIVE: BH trả do server tự tính, chỉ hiển thị. Phiếu KGara giữ ô nhập.
+  const insurerItem: V2DrawerFieldItem = figures.fromKgara
+    ? fieldItem(
+        "insurerReceivableAmount",
+        insurerLabel,
+        k(
+          "insurerPayHint",
+          "Khách hàng trả = Tổng phải thu sau thuế − Bảo hiểm trả",
+        ),
+      )
+    : {
+        key: "insurerReceivableAmount",
+        label: insurerLabel,
+        render: () => <GarageCaseInsurerAutoField figures={figures} />,
+      };
+
   const fields: V2DrawerFieldItem[] = [
     fieldItem(
       "assessorName",
@@ -126,17 +154,7 @@ export function GarageCaseEntryInsurance({
       k("penaltyLabel", "Giảm trừ / Chế tài (KH chịu)"),
       k("penaltyHint", "Phần BH từ chối/chế tài, khách hàng chịu (trước thuế)"),
     ),
-    fieldItem(
-      "insurerReceivableAmount",
-      t(
-        "v2.garageCaseEntry.quote.fields.insurerReceivableAmount",
-        "Bảo hiểm trả (sau thuế)",
-      ),
-      k(
-        "insurerPayHint",
-        "Khách hàng trả = Tổng phải thu sau thuế − Bảo hiểm trả",
-      ),
-    ),
+    insurerItem,
     fieldItem(
       "insurerCommissionAmount",
       t(
@@ -184,13 +202,15 @@ export function GarageCaseEntryInsurance({
       )}
       {values.isInsuranceVehicle && (
         <>
+          {!figures.fromKgara && (
+            <GarageCaseInsuranceSplitToggle
+              checked={figures.withTax}
+              editable={editable}
+              onChange={(checked) => change("insuranceSplitWithTax", checked)}
+            />
+          )}
           <V2DrawerFieldGrid columns={2} fields={fields} />
-          <GarageCaseInsuranceBreakdownCard
-            record={record}
-            values={values}
-            preTaxAmount={preTaxAmount}
-            linesWithTax={linesWithTax}
-          />
+          <GarageCaseInsuranceBreakdownCard figures={figures} />
         </>
       )}
     </V2Stack>

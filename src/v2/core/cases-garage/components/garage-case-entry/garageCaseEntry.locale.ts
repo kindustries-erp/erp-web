@@ -35,6 +35,15 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
       totalWithTax: "(4) Tổng phải thu (sau thuế)",
       insurerPay: "→ Bảo hiểm trả (sau thuế)",
       customerPay: "→ Khách hàng trả (sau thuế)",
+      totalNoTax: "(4) Tổng phải thu (không thuế)",
+      insurerPayNoTax: "→ Bảo hiểm trả (không thuế)",
+      customerPayNoTax: "→ Khách hàng trả (không thuế)",
+      splitWithTaxLabel: "Tính thuế phần BH/khách trả",
+      splitWithTaxHint:
+        'Mặc định theo "Khách muốn xuất hóa đơn"; dòng không có VAT thì dùng 8%',
+      insurerPayAuto: "Tự tính = (3) Sau chế tài × (1 + thuế {{rate}}%)",
+      insurerPayAutoNoTax: "Tự tính = (3) Sau chế tài (không thuế)",
+      kgaraSource: "Tổng, BH trả và khách trả lấy theo KGara",
     },
     quote: {
       fields: {
@@ -153,6 +162,15 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
       totalWithTax: "(4) Total receivable (incl. tax)",
       insurerPay: "→ Insurer pays (incl. tax)",
       customerPay: "→ Customer pays (incl. tax)",
+      totalNoTax: "(4) Total receivable (no tax)",
+      insurerPayNoTax: "→ Insurer pays (no tax)",
+      customerPayNoTax: "→ Customer pays (no tax)",
+      splitWithTaxLabel: "Apply tax to insurer/customer split",
+      splitWithTaxHint:
+        'Defaults to "Customer wants invoice"; lines without VAT use 8%',
+      insurerPayAuto: "Auto = (3) After penalty × (1 + {{rate}}% tax)",
+      insurerPayAutoNoTax: "Auto = (3) After penalty (no tax)",
+      kgaraSource: "Total, insurer and customer amounts follow KGara",
     },
     quote: {
       fields: {

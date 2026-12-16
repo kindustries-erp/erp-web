@@ -30,6 +30,12 @@ export interface GarageCaseListItem extends Omit<GarageCaseRecord, "services"> {
   vatAmount: number | null;
   customerReceivableAmount: number | null;
   insurerReceivableAmount: number | null;
+  /** Đã thu theo bên: BH là payer BH (KGara) hoặc khoản phải thu bảo hiểm (sổ nợ V2); KH là phần còn lại. */
+  customerPaidAmount?: number;
+  insurerPaidAmount?: number;
+  /** Còn thu theo bên; null khi phiếu chưa hoàn thành hoặc bên đó không có phần phải thu. */
+  customerOutstandingAmount?: number | null;
+  insurerOutstandingAmount?: number | null;
   branchName: string | null;
   linkedInvoiceCount: number;
   linkedInvoiceOutCount: number;
@@ -53,6 +59,8 @@ export interface GarageCaseQuoteDetail {
   hasVatInvoice: boolean;
   /** Khách muốn xuất hóa đơn; thiếu là chưa chọn (giao diện suy từ thuế suất các dòng). */
   wantsInvoice?: boolean | null;
+  /** Phiếu NATIVE xe bảo hiểm: tính thuế phần BH trả/khách trả; thiếu là theo `wantsInvoice`. */
+  insuranceSplitWithTax?: boolean | null;
   goodsTotalAmount: number | null;
   preTaxAmount: number | null;
   totalPayableAmount: number | null;

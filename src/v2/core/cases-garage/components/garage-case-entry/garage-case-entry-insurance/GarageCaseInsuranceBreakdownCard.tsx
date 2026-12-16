@@ -1,50 +1,20 @@
 import { V2DrawerRowList, V2Stack, V2Text } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatFullCurrency } from "@/v2/shared/utils/formatFullCurrency";
-import type { GarageCaseDetail } from "../../../cases";
-import {
-  garageCaseQuoteDiscountAmount,
-  garageCaseQuoteRateBase,
-  type GarageCaseQuoteDraft,
-} from "../garageCaseEntryQuote.helper";
+import type { GarageCaseInsuranceFigures } from "../garageCaseInsuranceSplit.helper";
 
 export interface GarageCaseInsuranceBreakdownCardProps {
-  record: GarageCaseDetail;
-  values: GarageCaseQuoteDraft;
-  preTaxAmount: number;
-  linesWithTax: number;
+  figures: GarageCaseInsuranceFigures;
 }
 
 /** Card giải thích cách tính phân bổ bảo hiểm/khách hàng và gốc tính hoa hồng (khớp style Tổng kết). */
 export function GarageCaseInsuranceBreakdownCard({
-  record,
-  values,
-  preTaxAmount,
-  linesWithTax,
+  figures,
 }: GarageCaseInsuranceBreakdownCardProps) {
   const { t } = useV2Translation();
   const k = (sub: string, fb: string) =>
     t(`v2.garageCaseEntry.insuranceSection.${sub}`, fb);
-
-  const discount = garageCaseQuoteDiscountAmount(values, preTaxAmount) ?? 0;
-  const afterDiscount = Math.max(
-    Math.round((preTaxAmount - discount) * 100) / 100,
-    0,
-  );
-  const deductible =
-    typeof values.deductibleAmount === "number" ? values.deductibleAmount : 0;
-  const penalty =
-    typeof values.penaltyAmount === "number" ? values.penaltyAmount : 0;
-  const afterPenalty = garageCaseQuoteRateBase(values, preTaxAmount);
-  const totalWithTax =
-    preTaxAmount > 0
-      ? Math.round(((linesWithTax * afterDiscount) / preTaxAmount) * 100) / 100
-      : linesWithTax;
-  const insurerPay =
-    typeof values.insurerReceivableAmount === "number"
-      ? values.insurerReceivableAmount
-      : (record.insurerReceivableAmount ?? 0);
-  const customerPay = Math.round((totalWithTax - insurerPay) * 100) / 100;
+  const taxed = figures.withTax;
 
   return (
     <V2Stack
@@ -60,37 +30,48 @@ export function GarageCaseInsuranceBreakdownCard({
           {
             key: "afterDiscount",
             label: k("afterDiscount", "(1) Sau chiết khấu (trước thuế)"),
-            value: formatFullCurrency(afterDiscount),
+            value: formatFullCurrency(figures.afterDiscount),
           },
           {
             key: "deductions",
             label: k("deductions", "(2) Miễn thường + Giảm trừ/Chế tài"),
-            value: `− ${formatFullCurrency(deductible + penalty)}`,
+            value: `− ${formatFullCurrency(figures.deductions)}`,
           },
           {
             key: "afterPenalty",
             label: k("afterPenalty", "(3) Sau chế tài (gốc tính hoa hồng)"),
-            value: formatFullCurrency(afterPenalty),
+            value: formatFullCurrency(figures.afterPenalty),
             valueClassName: "font-semibold",
           },
           {
             key: "totalWithTax",
-            label: k("totalWithTax", "(4) Tổng phải thu (sau thuế)"),
-            value: formatFullCurrency(totalWithTax),
+            label: taxed
+              ? k("totalWithTax", "(4) Tổng phải thu (sau thuế)")
+              : k("totalNoTax", "(4) Tổng phải thu (không thuế)"),
+            value: formatFullCurrency(figures.totalWithTax),
           },
           {
             key: "insurerPay",
-            label: k("insurerPay", "→ Bảo hiểm trả (sau thuế)"),
-            value: formatFullCurrency(insurerPay),
+            label: taxed
+              ? k("insurerPay", "→ Bảo hiểm trả (sau thuế)")
+              : k("insurerPayNoTax", "→ Bảo hiểm trả (không thuế)"),
+            value: formatFullCurrency(figures.insurer),
           },
           {
             key: "customerPay",
-            label: k("customerPay", "→ Khách hàng trả (sau thuế)"),
-            value: formatFullCurrency(customerPay),
+            label: taxed
+              ? k("customerPay", "→ Khách hàng trả (sau thuế)")
+              : k("customerPayNoTax", "→ Khách hàng trả (không thuế)"),
+            value: formatFullCurrency(figures.customer),
             valueClassName: "font-semibold",
           },
         ]}
       />
+      {figures.fromKgara && (
+        <V2Text variant="caption" color="muted">
+          {k("kgaraSource", "Tổng, BH trả và khách trả lấy theo KGara")}
+        </V2Text>
+      )}
     </V2Stack>
   );
 }

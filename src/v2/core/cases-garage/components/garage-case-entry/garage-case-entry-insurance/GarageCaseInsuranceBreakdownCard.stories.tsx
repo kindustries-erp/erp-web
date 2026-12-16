@@ -4,6 +4,7 @@ import {
   quoteDetail,
 } from "../../garage-case-quote/mocks/garageQuote.fixture";
 import { createGarageCaseQuoteDraft } from "../garageCaseEntryQuote.helper";
+import { computeGarageCaseInsuranceFigures } from "../garageCaseInsuranceSplit.helper";
 import "../garageCaseEntry.locale";
 import { GarageCaseInsuranceBreakdownCard } from "./GarageCaseInsuranceBreakdownCard";
 
@@ -33,10 +34,12 @@ function Demo({ withDeductions = true }: { withDeductions?: boolean }) {
   return (
     <div className="max-w-xl">
       <GarageCaseInsuranceBreakdownCard
-        record={source}
-        values={createGarageCaseQuoteDraft(source)}
-        preTaxAmount={10_000_000}
-        linesWithTax={11_000_000}
+        figures={computeGarageCaseInsuranceFigures(
+          source,
+          { ...createGarageCaseQuoteDraft(source), wantsInvoice: true },
+          10_000_000,
+          11_000_000,
+        )}
       />
     </div>
   );

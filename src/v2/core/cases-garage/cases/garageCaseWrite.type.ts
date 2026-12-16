@@ -54,7 +54,9 @@ export interface GarageCaseQuotePayload {
   isInsuranceVehicle?: boolean | null;
   /** Khách muốn xuất hóa đơn. */
   wantsInvoice?: boolean | null;
-  /** Bảo hiểm trả (sau thuế); chỉ xe bảo hiểm, không vượt tổng phải thu. */
+  /** Xe bảo hiểm phiếu NATIVE: tính thuế phần BH trả/khách trả. Không gửi hoặc null là theo `wantsInvoice`. */
+  insuranceSplitWithTax?: boolean | null;
+  /** Bảo hiểm trả. Xe bảo hiểm phiếu NATIVE: server tự tính từ sau chế tài, giá trị gửi bị bỏ qua. */
   insurerReceivableAmount?: number | null;
   deductibleAmount?: number | null;
   penaltyAmount?: number | null;
