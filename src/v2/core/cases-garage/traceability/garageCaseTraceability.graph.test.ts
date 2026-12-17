@@ -127,9 +127,33 @@ describe("buildGarageCaseTraceabilityGraph", () => {
       }),
       settlements: [],
       linkedInvoices: [],
+      removedInvoiceIds: ["inv-1"],
       t,
     });
     expect(g.nodes.map((n) => n.id)).toEqual(["case-1"]);
+  });
+
+  it("giữ hóa đơn backend tự tìm thấy (không có dòng liên kết) khi chưa gỡ", () => {
+    const g = buildGarageCaseTraceabilityGraph({
+      caseInfo,
+      serverGraph: serverGraph({
+        nodes: [node("case-1", "GARAGE_CASE", 0), node("inv-2", "INVOICE")],
+        edges: [
+          {
+            id: "a",
+            source: "case-1",
+            target: "inv-2",
+            relationType: "INVOICED_FROM",
+            isTransitive: false,
+          },
+        ],
+      }),
+      settlements: [],
+      linkedInvoices: [],
+      t,
+    });
+    expect(g.nodes.map((n) => n.id)).toEqual(["case-1", "inv-2"]);
+    expect(g.edges).toHaveLength(1);
   });
 
   it("giữ node chặng sau còn nối với root", () => {

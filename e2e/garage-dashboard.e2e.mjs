@@ -1,6 +1,6 @@
 // E2E dashboard garage: đối chiếu số trên màn hình V1 (`/garage-cases?tab=dashboard`) với API,
 // kiểm guard V2 (`/cases-garage`, chỉ admin). Không ghi dữ liệu.
-// Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin).
+// Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin), E2E_TAO_EMAIL (tài khoản thường cho guard, mặc định ai-test-tao).
 // Chạy: bun run e2e:garage-dashboard
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
@@ -10,6 +10,7 @@ const API = resolveApiUrl();
 const WEB = resolveWebUrl();
 const PASSWORD = process.env.E2E_PASSWORD;
 const EMAIL = process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
+const NON_ADMIN_EMAIL = process.env.E2E_TAO_EMAIL ?? "ai-test-tao@example.com";
 const CHROME = process.env.E2E_CHROME_PATH ?? "/usr/bin/google-chrome";
 if (!PASSWORD) {
   console.error("Thiếu E2E_PASSWORD.");
@@ -152,17 +153,31 @@ check(
 );
 
 // C. Guard V2: người không phải admin không thấy trang V2 và không có mục menu "(v2)".
-await page.goto(`${WEB}/cases-garage?tab=dashboard`, {
+// ai-test-admin được mở /cases-garage khi chạy dev (GARAGE_V2_TEST_EMAILS), nên mục này đăng nhập tài khoản thường.
+const guardPage = await (
+  await browser.newContext({ viewport: { width: 1600, height: 1000 } })
+).newPage();
+guardPage.setDefaultTimeout(25000);
+await guardPage.goto(WEB, { waitUntil: "domcontentloaded" });
+await guardPage.fill("input[type=email]", NON_ADMIN_EMAIL);
+await guardPage.fill("input[type=password]", PASSWORD);
+await guardPage.click("button[type=submit]");
+await guardPage.waitForFunction(
+  () => !document.querySelector("input[type=password]"),
+  null,
+  { timeout: 30000 },
+);
+await guardPage.goto(`${WEB}/cases-garage?tab=dashboard`, {
   waitUntil: "domcontentloaded",
 });
-await page.waitForTimeout(5000);
-const v2Body = await page.innerText("body");
-await page.screenshot({ path: SHOTS + "garage-dashboard-v2-guard.png" });
+await guardPage.waitForTimeout(5000);
+const v2Body = await guardPage.innerText("body");
+await guardPage.screenshot({ path: SHOTS + "garage-dashboard-v2-guard.png" });
 check(
   "C1 non-admin: /cases-garage hiện 404",
   /404/.test(v2Body) && !/XE THÁNG NÀY/.test(v2Body),
 );
-const menuV2 = await page
+const menuV2 = await guardPage
   .getByRole("link", { name: "Hoạt động garage (v2)", exact: true })
   .count();
 check(

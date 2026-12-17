@@ -20,6 +20,10 @@ export interface V2LinkPickerModalProps<T extends { id: string }> {
   /** Các cột dữ liệu; cột chọn được thêm tự động ở cuối */
   columns: V2Column<T>[];
   picker: V2LinkPickerState<T>;
+  /** Lớp z-index khi mở chồng lên drawer (ví dụ drawer Chứng từ liên kết): class cho nội dung modal */
+  className?: string;
+  /** Class z-index cho lớp phủ nền, đi cùng `className` */
+  overlayClassName?: string;
 }
 
 /**
@@ -35,6 +39,8 @@ export function V2LinkPickerModal<T extends { id: string }>({
   tableId,
   columns,
   picker,
+  className,
+  overlayClassName,
 }: V2LinkPickerModalProps<T>) {
   const { t } = useV2Translation();
 
@@ -67,7 +73,13 @@ export function V2LinkPickerModal<T extends { id: string }>({
   );
 
   return (
-    <V2LinkSelectionModal open={open} onClose={onClose} title={title}>
+    <V2LinkSelectionModal
+      open={open}
+      onClose={onClose}
+      title={title}
+      className={className}
+      overlayClassName={overlayClassName}
+    >
       <V2StandardTable<T>
         tableId={tableId}
         mode="server"

@@ -2507,11 +2507,11 @@ export const garageVi = {
             b1: "Garage Hub: erp-api/src/kgara-api-core/hub/ (garage-hub.service.ts và thư mục handlers).",
             b2: "Dự thu: erp-api/src/kgara-api-core/services/garage-case-forecast.service.ts.",
             b3: "Quy tắc phiếu chi: erp-api/src/kgara-api-core/helpers/garage-cashflow-payment-rules.ts; phân loại sổ quỹ: helpers/garage-ledger-classifier.ts.",
-            b4: "Lịch sync: erp-api/src/kgara-api-core/kgara-sync.scheduler.ts. Tri thức module: erp-api/.agents/skills/modules/garage-cashflow/SKILL.md.",
+            b4: "Đồng bộ KGara (chỉ chạy tay, không còn lịch tự động): erp-api/src/kgara-api-core/services/kgara-bulk-sync.service.ts. Tri thức module: erp-api/.agents/skills/modules/garage-cashflow/SKILL.md.",
             b1ex: "Muốn biết handler nào chạy khi phiếu đổi trạng thái: bắt đầu từ garage-hub.service.ts.",
             b2ex: "Đổi cách tính số tiền hay hạn của Dự thu: bắt đầu đọc file này.",
             b3ex: "Thêm một nội dung phiếu chi mới không trừ công nợ: xem quy tắc trong file này trước.",
-            b4ex: "Đổi giờ đồng bộ: sửa lịch trong scheduler; SKILL.md ghi các quy tắc đã chốt của module.",
+            b4ex: "Cần dữ liệu mới từ KGara: bấm nút Đồng bộ trên trang và chọn khoảng ngày; SKILL.md ghi các quy tắc đã chốt của module.",
           },
           moduleExample: {
             activity:

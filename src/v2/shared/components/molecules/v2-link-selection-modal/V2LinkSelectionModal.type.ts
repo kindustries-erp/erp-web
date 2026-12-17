@@ -11,4 +11,8 @@ export interface V2LinkSelectionModalProps {
   footerActions?: React.ReactNode;
   /** Cỡ modal; mặc định 2xl để đủ rộng cho bảng nhiều cột */
   size?: "xl" | "2xl" | "screen" | "full";
+  /** Lớp z-index khi mở chồng lên drawer (ví dụ drawer Chứng từ liên kết): class cho nội dung modal */
+  className?: string;
+  /** Class z-index cho lớp phủ nền, đi cùng `className` */
+  overlayClassName?: string;
 }

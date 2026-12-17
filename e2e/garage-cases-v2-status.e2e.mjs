@@ -2,7 +2,7 @@
 // A. Drawer tạo phiếu (?open=new) có ô "Phân loại" ở cột phải (Thuộc tính mặc định), mở được danh sách phân loại.
 // B. Drawer chi tiết phiếu ERP (NATIVE): nút "Chuyển trạng thái" ở chân drawer; danh sách chỉ mở các trạng thái
 //    chuyển được theo luật API; chọn Hủy thì hiện hộp xác nhận, bấm "Giữ nguyên" thì không gửi PATCH status.
-// Tài khoản cần quyền garage:update (đặt E2E_TAO_EMAIL, ví dụ ai-test-admin@example.com).
+// Trang /cases-garage chỉ mở cho admin và tài khoản thử ai-test-admin (E2E_ADMIN_EMAIL), cần quyền garage:update.
 // Chạy: bun run e2e:garage-cases-v2-status
 import {
   SHOTS,
@@ -15,8 +15,9 @@ import {
 } from "./file-attachments-helpers.mjs";
 
 requireEnv();
+const EMAIL = process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
 const { state, check } = makeChecker();
-const call = apiCall(await apiLogin());
+const call = apiCall(await apiLogin(EMAIL));
 const list = await call(
   "GET",
   `/api/v2/cases-garage?page=1&pageSize=50&column_filters=${encodeURIComponent(
@@ -31,7 +32,7 @@ const target = items.find(
 );
 check("S0 có phiếu NATIVE để mở", Boolean(target), target?.caseCode);
 
-const { browser, page } = await openBrowser();
+const { browser, page } = await openBrowser({ email: EMAIL });
 const statusWrites = [];
 page.on("request", (r) => {
   if (r.method() === "PATCH" && /\/cases-garage\/[^/]+\/status$/.test(r.url()))

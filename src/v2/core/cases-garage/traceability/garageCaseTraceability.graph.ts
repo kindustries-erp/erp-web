@@ -197,12 +197,17 @@ function buildSettlementOverlay(
 export function buildGarageCaseTraceabilityGraph(
   input: BuildGarageCaseTraceabilityInput,
 ): TraceabilityGraphData {
-  const { caseInfo, serverGraph, settlements, linkedInvoices, t, maxDepth } =
-    input;
+  const {
+    caseInfo,
+    serverGraph,
+    settlements,
+    linkedInvoices,
+    removedInvoiceIds = [],
+    t,
+    maxDepth,
+  } = input;
   const root = buildRootNode(caseInfo, t);
-  const activeInvoiceIds = new Set(
-    linkedInvoices.map(invoiceIdOf).filter((id): id is string => Boolean(id)),
-  );
+  const removedInvoices = new Set(removedInvoiceIds);
   const activeBankIds = new Set<string>();
   settlements.forEach((s) => {
     [s.id, s.tempId, bankTxnIdOf(s), manualNodeId(s)].forEach((id) => {
@@ -220,7 +225,7 @@ export function buildGarageCaseTraceabilityGraph(
     // Chỉ node gắn trực tiếp mới đối chiếu với danh sách đang hiệu lực; chặng sau giữ nếu còn nối root
     isNodeActive: (node) => {
       if (node.depth !== 1) return true;
-      if (node.docType === "INVOICE") return activeInvoiceIds.has(node.id);
+      if (node.docType === "INVOICE") return !removedInvoices.has(node.id);
       if (node.docType === "BANK_TXN") return activeBankIds.has(node.id);
       return true;
     },

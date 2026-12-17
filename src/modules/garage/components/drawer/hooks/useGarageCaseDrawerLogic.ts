@@ -354,17 +354,30 @@ export function useGarageCaseDrawerLogic({
   // Sơ đồ chứng từ liên kết: gộp đồ thị server với thay đổi đang sửa (logic ở core garage-cases)
   const mergedGraphData = useMemo<TraceabilityGraphData | null>(() => {
     if (!selectedCase) return null;
+    // Chỉ ẩn hóa đơn đã gỡ khi sửa; hóa đơn backend tìm theo số đơn không có dòng liên kết vẫn hiện.
+    const activeInvoiceIds = new Set(
+      activeLinkedInvoices.map((inv: { invoiceId?: string }) => inv.invoiceId),
+    );
+    const removedInvoiceIds = (
+      (serverLinkedInvoices ?? []) as {
+        invoiceId?: string;
+      }[]
+    )
+      .map((inv) => inv.invoiceId)
+      .filter((id): id is string => Boolean(id) && !activeInvoiceIds.has(id));
     return buildGarageCaseTraceabilityGraph({
       caseInfo: selectedCase as never,
       serverGraph: (serverGraph ?? null) as never,
       settlements: activeSettlements as never,
       linkedInvoices: activeLinkedInvoices as never,
+      removedInvoiceIds,
       t: tTrace,
     }) as TraceabilityGraphData;
   }, [
     selectedCase,
     activeSettlements,
     activeLinkedInvoices,
+    serverLinkedInvoices,
     serverGraph,
     tTrace,
   ]);

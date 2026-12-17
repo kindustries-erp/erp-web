@@ -321,7 +321,7 @@ export const DEV_GUIDE: GuideContent = {
           "Garage Hub: erp-api/src/kgara-api-core/hub/ (garage-hub.service.ts và thư mục handlers).",
           "Dự thu: erp-api/src/kgara-api-core/services/garage-case-forecast.service.ts.",
           "Quy tắc phiếu chi: erp-api/src/kgara-api-core/helpers/garage-cashflow-payment-rules.ts; phân loại sổ quỹ: helpers/garage-ledger-classifier.ts.",
-          "Lịch sync: erp-api/src/kgara-api-core/kgara-sync.scheduler.ts. Tri thức module: erp-api/.agents/skills/modules/garage-cashflow/SKILL.md.",
+          "Đồng bộ KGara (chỉ chạy tay, không còn lịch tự động): erp-api/src/kgara-api-core/services/kgara-bulk-sync.service.ts. Tri thức module: erp-api/.agents/skills/modules/garage-cashflow/SKILL.md.",
         ]),
       ],
     },
