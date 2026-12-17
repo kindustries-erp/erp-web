@@ -19,6 +19,7 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { buildGarageDebtsChipStats } from "./garageDebtsChipStats";
+import { useGarageReconcileLookup } from "./useGarageReconcileLookup";
 
 const NO_DEBTS: GarageCashflowExtension = {
   tabs: [],
@@ -85,7 +86,29 @@ const useGarageDebtsExtension: UseGarageCashflowExtension = ({
   ]);
 };
 
+/**
+ * Ghép công nợ với Đối chiếu thu chi (menu Tra cứu ở các tab thu chi). Đối chiếu có hiệu lực
+ * cả khi không có quyền công nợ.
+ */
+const useGarageFinanceExtension: UseGarageCashflowExtension = (context) => {
+  const debts = useGarageDebtsExtension(context);
+  const reconcile = useGarageReconcileLookup();
+  return React.useMemo<GarageCashflowExtension>(
+    () => ({
+      ...debts,
+      lookupItems: reconcile.lookupItems,
+      overlays: (
+        <>
+          {debts.overlays}
+          {reconcile.overlay}
+        </>
+      ),
+    }),
+    [debts, reconcile.lookupItems, reconcile.overlay],
+  );
+};
+
 /** Trang `/cashflow-garage`: Tài chính garage (thu chi và công nợ) trong một trang nhiều tab. */
 export function GarageCashflowDebtsPage() {
-  return <GarageCashflowListPage useExtension={useGarageDebtsExtension} />;
+  return <GarageCashflowListPage useExtension={useGarageFinanceExtension} />;
 }

@@ -2,12 +2,16 @@
 // A. Tìm qua API một PDV còn phải thu > 5.000, ưu tiên PDV khác chi nhánh shell đang chọn
 //    (đối chiếu không lọc chi nhánh nên vẫn phải mở và tải file được).
 // B. Mở drawer PDV, bấm "Đối chiếu thu chi" ở chân drawer: drawer đối chiếu riêng PDV, không có ô khoảng ngày.
-// C. Tải file (tiêu đề (*), hàng 2 ví dụ VD, sheet Hóa đơn), điền 1 phiếu thu 1.000 vào dòng trống và
+// C. Tải file (dòng 1 SUM, dòng 3 nhãn VÙNG ĐIỀN / CHỈ XEM, tiêu đề (*) ở dòng 4, dòng 5 ví dụ VD,
+//    dòng PDV từ dòng 6, dòng phiếu cấp 2 dưới PDV, sheet Hóa đơn), điền 1 phiếu thu 1.000 vào dòng trống và
 //    1 hóa đơn smoke (tạo qua API) vào sheet Hóa đơn, upload: bảng khác biệt có "Tạo phiếu" và "Gắn chứng từ"
 //    (Hóa đơn ...), nút "Áp dụng 2 dòng" ở footer, chưa ghi DB. Xác nhận: tạo phiếu, công nợ giảm 1.000, gắn hóa đơn.
 // D. Tab Lịch sử: hoàn tác lô, công nợ trở lại, hóa đơn gỡ khỏi PDV.
 // KINDU-5023: hóa đơn E2E xóa mềm ở `finally`.
-// E. Menu "Thao tác" đầu trang có "Đối chiếu thu chi" mở drawer theo kỳ (có ô khoảng ngày).
+// E. Tab Tổng quan: menu cạnh nút chính "Xuất Excel" có "Đối chiếu thu chi" mở drawer theo kỳ (có ô khoảng ngày).
+// E2. Tab Phiếu dịch vụ: menu toolbar có "Đối chiếu thu chi" mở drawer theo kỳ.
+// F. Tab Tổng quan: bấm nút chính "Xuất Excel" mở drawer xuất.
+// G. /cashflow-garage tab Tổng quan và Phiếu thu chi: menu có "Đối chiếu thu chi" mở drawer theo kỳ.
 // GHI DB và R2: chỉ chạy trên DB dev/test (`erp_demo`). `finally` hủy phiếu còn sót.
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin).
 // Chạy: bun run e2e:garage-case-reconciliation
@@ -165,8 +169,8 @@ const caseCode = unwrap(
 let before = 0;
 let applied = false;
 let voucherIds = [];
-const headerOf = (ws) =>
-  (ws.getRow(1).values ?? []).map((h) =>
+const headerOf = (ws, rowNo = 1) =>
+  (ws.getRow(rowNo).values ?? []).map((h) =>
     typeof h === "string" ? h.replace(/\s*\(\*\)$/, "") : h,
   );
 const linkedInvoiceIds = async () => {
@@ -211,14 +215,23 @@ try {
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.readFile(path);
     const ws = wb.getWorksheet("Đối chiếu");
-    const headers = headerOf(ws);
+    // Sheet Đối chiếu: dòng 1–2 tổng, dòng 3 dải vùng, dòng 4 tiêu đề, dòng 5 ví dụ, dữ liệu từ dòng 6.
+    const headers = headerOf(ws, 4);
     const col = (name) => headers.indexOf(name);
-    const marked = ws.getRow(1).getCell(col("Loại")).value === "Loại (*)";
-    const example = ws.getRow(2).getCell(col("Khóa dòng")).value === "VD";
+    const marked = ws.getRow(4).getCell(col("Loại")).value === "Loại (*)";
+    const example = ws.getRow(5).getCell(col("Khóa dòng")).value === "VD";
+    const band = JSON.stringify(ws.getRow(3).values ?? []);
+    const zones =
+      band.includes("VÙNG ĐIỀN") &&
+      band.includes("CHỈ XEM") &&
+      col("Loại") < col("Hóa đơn đã gắn") &&
+      String(
+        ws.getRow(1).getCell(col("Tổng Doanh thu")).value?.formula ?? "",
+      ).startsWith("SUM(");
     // Dòng PDV (Khóa dòng CASE:) mang cột "Chi tiết trong kỳ", in đậm; dòng phiếu nằm ngay dưới.
     const isCaseRow = (r) =>
       String(r.getCell(col("Khóa dòng")).value ?? "").startsWith("CASE:");
-    const caseRow = ws.getRow(3);
+    const caseRow = ws.getRow(6);
     const pnlRow =
       isCaseRow(caseRow) &&
       caseRow.getCell(col("Mã PDV")).value === caseCode &&
@@ -227,13 +240,14 @@ try {
       caseRow.getCell(col("Mã PDV")).font?.bold === true;
     let blank = 0;
     ws.eachRow((r, n) => {
-      if (n <= 2 || blank || isCaseRow(r)) return;
+      if (n < 6 || blank || isCaseRow(r)) return;
       const filled = ["Mã phiếu", "Loại", "Số tiền"].some(
         (h) => r.getCell(col(h)).value,
       );
       if (r.getCell(col("Mã PDV")).value === caseCode && !filled) blank = n;
     });
     const row = ws.getRow(blank);
+    const outlined = row.outlineLevel === 1 && !caseRow.outlineLevel;
     const typeList = row.getCell(col("Loại")).dataValidation?.type;
     row.getCell(col("Loại")).value = "Thu";
     row.getCell(col("Ngày")).value = new Date();
@@ -255,14 +269,16 @@ try {
     }
     await wb.xlsx.writeFile(`${SHOTS}gcrecon-sua.xlsx`);
     check(
-      "C1 file: tiêu đề (*), hàng 2 ví dụ, hàng 3 dòng PDV theo Chi tiết trong kỳ, dòng trống của PDV, ô Loại có dropdown, có sheet Hóa đơn",
+      "C1 file: dải VÙNG ĐIỀN/CHỈ XEM, SUM dòng 1, tiêu đề (*) dòng 4, dòng 5 ví dụ, dòng 6 PDV theo Chi tiết trong kỳ, dòng trống cấp 2, ô Loại có dropdown, có sheet Hóa đơn",
       marked &&
         example &&
+        zones &&
         pnlRow &&
-        blank > 3 &&
+        outlined &&
+        blank > 6 &&
         typeList === "list" &&
         Boolean(inv),
-      `marked=${marked} example=${example} pnl=${pnlRow} blank=${blank} type=${typeList} inv=${Boolean(inv)}`,
+      `marked=${marked} example=${example} zones=${zones} pnl=${pnlRow} outlined=${outlined} blank=${blank} type=${typeList} inv=${Boolean(inv)}`,
     );
   });
 
@@ -332,17 +348,90 @@ try {
     );
   });
 
-  await step("E1 menu đầu trang mở đối chiếu theo kỳ", page, async () => {
-    await page.goto(`${WEB}/cases-garage?tab=overview`, {
-      waitUntil: "domcontentloaded",
+  /** Mở menu bằng `openMenu`, bấm "Đối chiếu thu chi", chờ drawer theo kỳ có ô khoảng ngày. */
+  const openPeriodRecon = async (name, url, openMenu) => {
+    await step(name, page, async () => {
+      await page.goto(url, { waitUntil: "domcontentloaded" });
+      await openMenu();
+      await page
+        .getByRole("menuitem", { name: "Đối chiếu thu chi", exact: true })
+        .or(page.getByText("Đối chiếu thu chi", { exact: true }))
+        .last()
+        .click();
+      await page.getByText("Đối chiếu thu chi phiếu dịch vụ").first().waitFor();
+      const range = await page
+        .getByText(/\d{2}\/\d{2}\/\d{4} đến \d{2}/)
+        .count();
+      await shot(page, name.replace(/\W+/g, "-"));
+      check(`${name}, có ô kỳ`, range > 0);
     });
-    await page.getByRole("button", { name: "Thao tác" }).first().click();
-    await page.getByText("Đối chiếu thu chi", { exact: true }).last().click();
-    await page.getByText("Đối chiếu thu chi phiếu dịch vụ").first().waitFor();
-    const range = await page.getByText(/\d{2}\/\d{2}\/\d{4} đến \d{2}/).count();
-    await shot(page, "drawer-period");
-    check("E1 menu đầu trang mở đối chiếu theo kỳ, có ô kỳ", range > 0);
-  });
+  };
+
+  await openPeriodRecon(
+    "E1 tab Tổng quan: menu cạnh Xuất Excel mở đối chiếu theo kỳ",
+    `${WEB}/cases-garage?tab=overview`,
+    () => page.getByTestId("cases-garage-overview-actions-menu").click(),
+  );
+
+  await openPeriodRecon(
+    "E2 tab Phiếu dịch vụ: menu toolbar mở đối chiếu theo kỳ",
+    `${WEB}/cases-garage?tab=cases`,
+    async () => {
+      const toolbar = page.locator('[data-toolbar-slot="cases"]');
+      await toolbar.waitFor();
+      await toolbar
+        .getByRole("button", {
+          name: /^(Thao tác khác|More actions|Thao tác)$/,
+        })
+        .first()
+        .click();
+    },
+  );
+
+  await step(
+    "F1 tab Tổng quan: nút chính Xuất Excel mở drawer xuất",
+    page,
+    async () => {
+      await page.goto(`${WEB}/cases-garage?tab=overview`, {
+        waitUntil: "domcontentloaded",
+      });
+      const main = page.getByTestId("cases-garage-overview-actions");
+      await main.waitFor();
+      const label = (await main.textContent()) ?? "";
+      await main.click();
+      await page.getByRole("dialog").last().waitFor();
+      const drawerText =
+        (await page.getByRole("dialog").last().textContent()) ?? "";
+      await shot(page, "export-drawer");
+      check(
+        "F1 nút chính Xuất Excel mở drawer xuất",
+        /Xuất Excel/.test(label) && /Xuất|Excel/.test(drawerText),
+        `label=${label}`,
+      );
+    },
+  );
+
+  await openPeriodRecon(
+    "G1 Tài chính garage tab Tổng quan: menu có đối chiếu theo kỳ",
+    `${WEB}/cashflow-garage?tab=overview`,
+    () =>
+      page
+        .getByTestId("garage-cashflow-create-menu")
+        .or(page.getByTestId("garage-cashflow-actions-menu"))
+        .first()
+        .click(),
+  );
+
+  await openPeriodRecon(
+    "G2 Tài chính garage tab Phiếu thu chi: menu có đối chiếu theo kỳ",
+    `${WEB}/cashflow-garage?tab=vouchers`,
+    () =>
+      page
+        .getByTestId("garage-cashflow-create-menu")
+        .or(page.getByTestId("garage-cashflow-actions-menu"))
+        .first()
+        .click(),
+  );
 } finally {
   if (applied) {
     for (const id of voucherIds) {

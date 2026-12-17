@@ -1,3 +1,4 @@
+import "../garageCaseReconciliation.locale";
 import * as React from "react";
 import {
   ReconciliationPanel,

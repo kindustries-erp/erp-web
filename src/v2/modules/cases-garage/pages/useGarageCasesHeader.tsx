@@ -65,40 +65,36 @@ export function useGarageCasesHeader({
     (target: GarageCaseReconciliationTarget = {}) => setReconcile(target),
     [],
   );
+  const openReconcilePeriod = React.useCallback(() => setReconcile({}), []);
   const guideText = t("v2.garageCasesPage.workflowGuide", "Sơ đồ quy trình");
   const exportText = t("v2.garageCaseExport.button", "Xuất Excel");
 
+  const menuItems = [
+    ...(canReconcile
+      ? [
+          {
+            key: "reconcile",
+            label: t("v2.garageCaseReconciliation.button"),
+            icon: <FileCheck2 className={ICON} />,
+            onClick: openReconcilePeriod,
+          },
+        ]
+      : []),
+    ...(WorkflowGuide
+      ? [
+          {
+            key: "guide",
+            label: guideText,
+            icon: <Network className={ICON} />,
+            onClick: openGuide,
+          },
+        ]
+      : []),
+  ];
   const groups: V2DropdownGroup[] = [
     {
       groupLabel: t("v2.garageCasesPage.actions.groupLookup", "Tra cứu"),
-      items: [
-        {
-          key: "export",
-          label: exportText,
-          icon: <FileSpreadsheet className={ICON} />,
-          onClick: openExport,
-        },
-        ...(canReconcile
-          ? [
-              {
-                key: "reconcile",
-                label: t("v2.garageCaseReconciliation.button"),
-                icon: <FileCheck2 className={ICON} />,
-                onClick: () => openReconcile(),
-              },
-            ]
-          : []),
-        ...(WorkflowGuide
-          ? [
-              {
-                key: "guide",
-                label: guideText,
-                icon: <Network className={ICON} />,
-                onClick: openGuide,
-              },
-            ]
-          : []),
-      ],
+      items: menuItems,
     },
   ];
 
@@ -119,10 +115,17 @@ export function useGarageCasesHeader({
         />
       ) : null}
       <V2SplitButton
-        label={t("v2.garageCasesPage.actions.more", "Thao tác")}
-        renderMenu={(trigger) => (
-          <V2Dropdown groups={groups} trigger={trigger} align="end" />
-        )}
+        label={exportText}
+        icon={<FileSpreadsheet className={ICON} />}
+        onClick={openExport}
+        testId="cases-garage-overview-actions"
+        renderMenu={
+          menuItems.length
+            ? (trigger) => (
+                <V2Dropdown groups={groups} trigger={trigger} align="end" />
+              )
+            : undefined
+        }
       />
     </div>
   );
@@ -160,6 +163,8 @@ export function useGarageCasesHeader({
     overlays,
     reconcileOverlay,
     openReconcile: canReconcile ? openReconcile : undefined,
+    /** Mở đối chiếu theo kỳ (không gắn sẵn phiếu). */
+    openReconcilePeriod: canReconcile ? openReconcilePeriod : undefined,
     openGuide: WorkflowGuide ? openGuide : undefined,
     openExport,
   };

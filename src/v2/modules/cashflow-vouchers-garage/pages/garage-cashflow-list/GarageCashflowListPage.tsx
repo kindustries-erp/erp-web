@@ -105,6 +105,7 @@ const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
             canCreate={state.canCreate}
             openCreate={state.openCreate}
             openExport={() => state.setExportOpen(true)}
+            lookupItems={extension.lookupItems}
             onReload={
               cashflowTab === GarageCashflowTab.OVERVIEW
                 ? refreshOverview

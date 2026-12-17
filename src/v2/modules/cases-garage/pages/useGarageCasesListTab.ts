@@ -51,6 +51,8 @@ export interface GarageCasesListTabInput {
   onOpenGuide?: () => void;
   /** Mở đối chiếu thu chi bằng Excel cho một phiếu; bỏ trống khi không có quyền. */
   onOpenReconcile?: (item: GarageCaseListItem) => void;
+  /** Mở đối chiếu theo kỳ từ menu toolbar; bỏ trống khi không có quyền. */
+  onOpenReconcilePeriod?: () => void;
 }
 
 export interface GarageCasesListTab {
@@ -72,6 +74,7 @@ export function useGarageCasesListTab({
   onOpenExport,
   onOpenGuide,
   onOpenReconcile,
+  onOpenReconcilePeriod,
 }: GarageCasesListTabInput): GarageCasesListTab {
   const { t, locale } = useV2Translation();
   const canUpdate = useV2HasPermission({
@@ -263,6 +266,7 @@ export function useGarageCasesListTab({
         onCreate: () => openNew(),
         onOpenExport,
         onOpenGuide,
+        onOpenReconcile: onOpenReconcilePeriod,
       }),
     }),
     [
@@ -277,6 +281,7 @@ export function useGarageCasesListTab({
       openNew,
       onOpenExport,
       onOpenGuide,
+      onOpenReconcilePeriod,
     ],
   );
 
