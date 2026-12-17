@@ -11,6 +11,8 @@ export interface V2ChartLegendItem {
   label: string;
   color: string;
   isLine?: boolean;
+  valueText?: string;
+  onClick?: () => void;
 }
 
 export interface V2ChartFrameProps {

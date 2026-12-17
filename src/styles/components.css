@@ -9,9 +9,9 @@
   pointer-events: auto;
   user-select: text;
   -webkit-user-select: text;
-  background: var(--tooltip-bg, #0f172a) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  color: #ffffff !important;
+  background: var(--tooltip-bg, #ffffff) !important;
+  border: 1px solid var(--tooltip-border, rgba(15, 23, 42, 0.12)) !important;
+  color: var(--tooltip-fg, #0f172a) !important;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: calc(12px * var(--app-font-scale, 1));
   font-weight: 500;
@@ -21,9 +21,11 @@
   word-wrap: break-word;
   padding: 6px 10px;
   border-radius: 6px;
-  box-shadow:
-    0 4px 14px 0 rgba(0, 0, 0, 0.25),
-    0 2px 4px 0 rgba(0, 0, 0, 0.15) !important;
+  box-shadow: var(
+    --tooltip-shadow,
+    0 8px 24px -4px rgba(15, 23, 42, 0.12),
+    0 2px 6px -1px rgba(15, 23, 42, 0.06)
+  ) !important;
   animation-duration: 0.15s;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform, opacity;
@@ -33,7 +35,7 @@
   animation-name: slideLeftAndFade;
 }
 .tooltip-arrow {
-  fill: var(--tooltip-bg, #0f172a) !important;
+  fill: var(--tooltip-bg, #ffffff) !important;
 }
 
 /* ── Form Inputs ── */

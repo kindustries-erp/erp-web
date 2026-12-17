@@ -60,3 +60,10 @@ export const ViewMode: Story = {
 export const EditMode: Story = {
   args: { mode: "edit" },
 };
+
+export const NetoffTab: Story = {
+  args: {
+    initialTab: "netoff",
+    netoffTab: { content: <p>Nội dung cấn trừ do module cấp</p> },
+  },
+};

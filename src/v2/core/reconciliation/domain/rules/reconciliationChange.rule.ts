@@ -1,0 +1,38 @@
+import type { ReconciliationChange } from "../types/reconciliation.types";
+
+export const isSelectable = (change: ReconciliationChange): boolean =>
+  change.selectable !== false;
+
+/** Mặc định chọn mọi thay đổi chọn được và không xung đột. */
+export const defaultSelection = (changes: ReconciliationChange[]): string[] =>
+  changes.filter((c) => isSelectable(c) && !c.conflict).map((c) => c.id);
+
+/** Bỏ các mục chỉ để xem khỏi danh sách chọn. */
+export const keepSelectable = (
+  changes: ReconciliationChange[],
+  ids: string[],
+): string[] => {
+  const allowed = new Set(changes.filter(isSelectable).map((c) => c.id));
+  return ids.filter((id) => allowed.has(id));
+};
+
+const LINK_KINDS = new Set(["LINK_ADD", "LINK_CHANGE", "LINK_REMOVE"]);
+
+export const countConflicts = (
+  changes: ReconciliationChange[],
+  selected: string[],
+): number =>
+  changes.filter((c) => c.conflict && selected.includes(c.id)).length;
+
+export type ReconciliationValueSlot = "before" | "current" | "after";
+
+/** Chữ hiển thị: ưu tiên nhãn; số tiền định dạng; rỗng trả `null`. */
+export function changeValue(
+  change: ReconciliationChange,
+  slot: ReconciliationValueSlot,
+  formatMoney: (value: number) => string,
+): string | null {
+  const raw = change[slot];
+  if (LINK_KINDS.has(change.kind)) return formatMoney(Number(raw ?? 0));
+  return change[`${slot}Label`] ?? raw;
+}

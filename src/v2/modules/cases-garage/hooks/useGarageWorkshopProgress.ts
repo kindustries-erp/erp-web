@@ -1,6 +1,7 @@
 import * as React from "react";
 import {
   filterWorkshopCases,
+  filterWorkshopReceptions,
   useNowTick,
   type WorkshopCaseStatus,
   type WorkshopLogSubmit,
@@ -30,7 +31,7 @@ const BOARD_PARAMS = { pageSize: 200 } as const;
 const toast = (title: string, variant: "success" | "destructive") =>
   useV2ToastStore.getState().showToast({ title, variant });
 
-/** Điều phối trang tiến độ xưởng: dữ liệu board/timeline/nhân viên, quyền, lệnh ghi kèm toast. */
+/** Điều phối trang tiến độ xưởng: dữ liệu board (xe + phiếu tiếp nhận chờ báo giá)/timeline/nhân viên, quyền, lệnh ghi kèm toast. */
 /** `branchId`: chi nhánh ERP đang chọn; bỏ trống là mọi chi nhánh. */
 export function useGarageWorkshopProgress(branchId?: string) {
   const refreshStats = useV2InvalidateQueries(casesDashboardKeys.stats());
@@ -69,6 +70,15 @@ export function useGarageWorkshopProgress(branchId?: string) {
     () => filterWorkshopCases(all, search),
     [all, search],
   );
+  const allReceptions = React.useMemo(
+    () => board.data?.receptions ?? [],
+    [board.data],
+  );
+  const receptions = React.useMemo(
+    () => filterWorkshopReceptions(allReceptions, search),
+    [allReceptions, search],
+  );
+  const noCards = all.length === 0 && allReceptions.length === 0;
   const selected = all.find((c) => c.id === selectedId) ?? null;
   const timeline = useCaseWorkshopTimelineQuery(selectedId, branchId);
   const workers = useWorkshopWorkersQuery(
@@ -92,6 +102,7 @@ export function useGarageWorkshopProgress(branchId?: string) {
   const moveStatus = (
     item: CaseWorkshopBoardItem,
     status: WorkshopCaseStatus,
+    completionNote?: string | null,
   ) => {
     const p = item.licensePlate || item.caseCode;
     if (!canMoveStatus) {
@@ -105,7 +116,7 @@ export function useGarageWorkshopProgress(branchId?: string) {
       return;
     }
     const label = t(`v2.garageCases.workshop.status.${status}`, status);
-    m.moveStatus.mutateAsync({ id: item.id, status }).then(
+    m.moveStatus.mutateAsync({ id: item.id, status, completionNote }).then(
       () =>
         toast(
           t("v2.garageCases.workshop.toast.moved", {
@@ -166,6 +177,7 @@ export function useGarageWorkshopProgress(branchId?: string) {
 
   return {
     isLoading: board.isLoading,
+    isFetching: board.isFetching,
     isError: board.isError,
     // Làm mới cả số liệu tab chip khi bảng nhúng trong trang Hoạt động garage.
     refetch: () => {
@@ -173,6 +185,7 @@ export function useGarageWorkshopProgress(branchId?: string) {
       refreshStats();
     },
     items,
+    receptions,
     search,
     setSearch,
     classification,
@@ -183,7 +196,7 @@ export function useGarageWorkshopProgress(branchId?: string) {
     selected,
     open: (c: CaseWorkshopBoardItem) => setSelectedId(c.id),
     openById: setSelectedId,
-    boardEmpty: !board.isLoading && all.length === 0 && !classification,
+    boardEmpty: !board.isLoading && noCards && !classification,
     filterEmpty:
       !board.isLoading && all.length === 0 && Boolean(classification),
     defaultWorker,

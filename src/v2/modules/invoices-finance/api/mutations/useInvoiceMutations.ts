@@ -27,5 +27,16 @@ export function useInvoiceMutations() {
     onSuccess: invalidateAll,
   });
 
-  return { updateInvoice, deleteInvoice };
+  const setCategory = useMutation({
+    mutationFn: ({
+      ids,
+      categoryId,
+    }: {
+      ids: string[];
+      categoryId: string | null;
+    }) => invoicesFinanceApi.bulkSetCategory(ids, categoryId),
+    onSuccess: invalidateAll,
+  });
+
+  return { updateInvoice, deleteInvoice, setCategory };
 }

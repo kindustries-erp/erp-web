@@ -1,5 +1,6 @@
 import {
   Building2,
+  Copy,
   Download,
   Eye,
   Info,
@@ -30,6 +31,7 @@ export interface BuildInvoiceRowActionsParams {
     tab: InvoiceDetailTabKey,
   ) => void;
   onOpenMiniView?: (row: InvoiceRow) => void;
+  onCopyInvoiceNo?: (invoiceNo: string, row: InvoiceRow) => void;
   onDownloadXml: (row: InvoiceRow) => void;
   onDownloadPdf: (row: InvoiceRow) => void;
   onOpenNetOff: (row: InvoiceRow) => void;
@@ -49,6 +51,7 @@ export const buildInvoiceRowActions =
     canDelete,
     onOpenDetail,
     onOpenMiniView,
+    onCopyInvoiceNo,
     onDownloadXml,
     onDownloadPdf,
     onOpenNetOff,
@@ -94,6 +97,13 @@ export const buildInvoiceRowActions =
         label: t("v2.invoices.actions.lookupInfo", "Thông tin tra cứu"),
         icon: <Info className="h-3.5 w-3.5" />,
         onClick: () => onOpenDetail(row, "view", "info"),
+      });
+    }
+    if (onCopyInvoiceNo && row.invoiceNo) {
+      lookupItems.push({
+        label: t("v2.invoices.actions.copyInvoiceNo", "Sao chép số hóa đơn"),
+        icon: <Copy className="h-3.5 w-3.5" />,
+        onClick: () => onCopyInvoiceNo(row.invoiceNo, row),
       });
     }
 

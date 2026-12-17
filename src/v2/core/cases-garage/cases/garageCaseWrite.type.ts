@@ -18,8 +18,11 @@ export interface GarageCaseHeaderPayload {
   customerCode?: string | null;
   customerName?: string | null;
   voucherCustomerName?: string | null;
+  customerIdentityNumber?: string | null;
   payerCode?: string | null;
   payerName?: string | null;
+  insurerTaxCode?: string | null;
+  insurerAddress?: string | null;
   advisorCode?: string | null;
   advisorName?: string | null;
   issuedAt?: string | null;
@@ -49,7 +52,11 @@ export interface GarageCaseQuotePayload {
   odometerKm?: number | null;
   previousOdometerKm?: number | null;
   isInsuranceVehicle?: boolean | null;
-  /** Bảo hiểm trả (sau thuế); chỉ xe bảo hiểm, không vượt tổng phải thu. */
+  /** Khách muốn xuất hóa đơn. */
+  wantsInvoice?: boolean | null;
+  /** Xe bảo hiểm phiếu NATIVE: tính thuế phần BH trả/khách trả. Không gửi hoặc null là theo `wantsInvoice`. */
+  insuranceSplitWithTax?: boolean | null;
+  /** Bảo hiểm trả. Xe bảo hiểm phiếu NATIVE: server tự tính từ sau chế tài, giá trị gửi bị bỏ qua. */
   insurerReceivableAmount?: number | null;
   deductibleAmount?: number | null;
   penaltyAmount?: number | null;
@@ -96,6 +103,10 @@ export interface GarageCaseLineChange {
 
 /** Body tạo phiếu nhập tay (`POST /cases-garage` hoặc tạo từ phiếu tiếp nhận): đầu phiếu kèm hạng mục. */
 export interface GarageCaseCreatePayload extends GarageCaseHeaderPayload {
+  /** Số chứng từ tự nhập; bỏ trống thì hệ thống tự sinh `GR-PDVYYMM-XXXX` (xe ngoài OJ: `OJ-PDVYYMM-XXXX`). */
+  caseCode?: string;
+  /** Phân loại ERP: server dựa vào đây để cấp mã `OJ-PDV...` cho xe ngoài. */
+  categoryId?: string;
   services?: GarageCaseLinePayload[];
 }
 

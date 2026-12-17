@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { bankStatementExportApi } from "../api/bankStatementExportApi";
+import type { BankStatementExportVariant } from "../hooks/useBankStatementExportProgress";
 import { useBankStatementExportProgressStore } from "../stores/useBankStatementExportProgressStore";
 import { toHistoryViewItem } from "./BankStatementExportDrawer.helper";
+import { resolveBankStatementExportSource } from "./BankStatementExportDrawer.source";
 
 interface UseBankStatementExportHistoryOptions {
   open: boolean;
   page: number;
   pageSize: number;
+  variant?: BankStatementExportVariant;
 }
 
 /**
@@ -19,14 +21,19 @@ export function useBankStatementExportHistory({
   open,
   page,
   pageSize,
+  variant = "legacy",
 }: UseBankStatementExportHistoryOptions) {
   const { t } = useV2Translation();
   const progress = useBankStatementExportProgressStore();
   const terminalRefreshGuardRef = useRef<string | null>(null);
 
   const historyQuery = useQuery({
-    queryKey: ["bank-statement-export-history", page, pageSize],
-    queryFn: () => bankStatementExportApi.listBackgroundHistory(page, pageSize),
+    queryKey: ["bank-statement-export-history", variant, page, pageSize],
+    queryFn: () =>
+      resolveBankStatementExportSource(variant).api.listBackgroundHistory(
+        page,
+        pageSize,
+      ),
     enabled: open,
     staleTime: 30_000,
     refetchOnWindowFocus: false,

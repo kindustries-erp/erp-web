@@ -121,26 +121,6 @@ export const bankStatementApi = {
     return res.data;
   },
 
-  postTransaction: async (
-    id: string,
-    payload: {
-      postingDate: string;
-      description?: string;
-      lines: {
-        accountId: string;
-        debit: number;
-        credit: number;
-        description?: string;
-      }[];
-    },
-  ): Promise<BankTransactionPostingDetail> => {
-    const res = await axiosInstance.post(
-      `/api/v1/bank-transactions-core/transactions/${id}/post`,
-      payload,
-    );
-    return res.data;
-  },
-
   unpostTransaction: async (
     id: string,
   ): Promise<BankTransactionPostingDetail> => {

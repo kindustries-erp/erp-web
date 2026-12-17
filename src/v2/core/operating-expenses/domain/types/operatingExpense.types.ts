@@ -6,7 +6,7 @@ export enum OpexCostGroup {
   FINANCIAL = "FINANCIAL",
 }
 
-/** Nguồn dòng: đồng bộ từ V1 hay tạo trực tiếp ở V2. */
+/** Nguồn dòng: chép từ V1 trước đây hay tạo trực tiếp ở V2. */
 export enum OpexSource {
   KGARA_V1 = "KGARA_V1",
   NATIVE = "NATIVE",

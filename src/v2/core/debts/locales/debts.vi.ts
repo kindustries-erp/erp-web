@@ -27,6 +27,12 @@ export const debtsVi = {
     customer: "Khách hàng",
     party: "Đối tượng",
   },
+  partyColumns: {
+    CUSTOMER: "Phải thu KH",
+    INSURER: "Phải thu BH",
+    SUPPLIER: "Phải trả NCC",
+    COMMISSION_BROKER: "Phải trả HH",
+  },
   parties: {
     CUSTOMER: "Khách hàng",
     INSURER: "Bảo hiểm",
@@ -41,6 +47,7 @@ export const debtsVi = {
   fields: {
     groupLabel: "Tên nhóm",
     licensePlates: "Biển số",
+    vehicleInfo: "Hãng / Dòng xe",
     customerNames: "Khách hàng",
     partyNames: "Đối tượng",
     accountKey: "Tài khoản",
@@ -50,6 +57,13 @@ export const debtsVi = {
     totalAmount: "Phát sinh",
     paidAmount: "Đã thanh toán",
     balanceAmount: "Còn nợ",
+    receivableTotal: "Tổng phải thu",
+    payableTotal: "Tổng phải trả",
+    received: "Đã thu",
+    paidOut: "Đã trả",
+    receiptsTitle: "Phiếu thu {{party}}",
+    paymentsTitle: "Phiếu chi {{party}}",
+    noVoucher: "Phân bổ không có phiếu",
     overdueAmount: "Quá hạn",
     paidRate: "Tỷ lệ thanh toán",
     latestDate: "Ngày gần nhất",
@@ -95,5 +109,11 @@ export const debtsVi = {
     collectionRate: "Tỷ lệ đã thu",
     paymentRate: "Tỷ lệ đã trả",
     totalOf: "Phát sinh {{amount}}",
+  },
+  cells: {
+    account: "Tài khoản KGara",
+    copyCustomerName: "Sao chép tên khách",
+    copyCustomerCode: "Sao chép mã khách",
+    copyChassis: "Sao chép số khung",
   },
 };

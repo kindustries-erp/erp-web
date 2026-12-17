@@ -36,6 +36,10 @@ export const receptionsGarageVi = {
     workflowGuide: "Sơ đồ quy trình",
     checkSettings: "Cấu hình tiếp nhận xe",
   },
+  link: {
+    case: "Phiếu dịch vụ",
+    loadFailed: "Không tải được phiếu tiếp nhận",
+  },
   drawer: {
     createTitle: "Phiếu tiếp nhận mới",
     sectionGeneral: "Thông tin phiếu",
@@ -46,6 +50,7 @@ export const receptionsGarageVi = {
     sectionVehicleCustomer: "Xe và khách hàng",
     sectionChecks: "Kiểm tra lúc nhận",
     sectionPhotos: "Ảnh xe",
+    navAria: "Tiến độ phiếu",
     navInfo: "Thông tin",
     navChecks: "Kiểm tra {{done}}/{{total}}",
     navProblems: "NG {{count}}",

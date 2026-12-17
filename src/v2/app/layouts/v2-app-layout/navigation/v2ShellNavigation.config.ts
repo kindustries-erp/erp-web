@@ -42,6 +42,8 @@ export interface V2ShellNavItemDef {
   adminOnly?: boolean;
   /** Mục cá nhân hóa: mở cho mọi user đăng nhập, ẩn khi đang đăng nhập hộ */
   personalOnly?: boolean;
+  /** Đánh dấu mục phiên bản V2 để chèn divider ngăn cách với V1 trong menu */
+  isV2?: boolean;
   children?: V2ShellNavItemDef[];
 }
 
@@ -307,12 +309,13 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         },
       },
       {
-        id: "garage-cases-v2",
+        id: "cases-garage",
         labelKey: "v2.nav.items.garageCasesV2",
         fallback: "Hoạt động garage (v2)",
         icon: Car,
-        href: "/garage-cases-v2",
+        href: "/cases-garage",
         adminOnly: true,
+        isV2: true,
         permission: {
           collection: V2ErpResource.GARAGE,
           action: V2ErpAction.READ,
@@ -346,7 +349,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         fallback: "Khách hàng garage",
         icon: Contact,
         href: "/garage-customer-profiles",
-        adminOnly: true,
+        isV2: true,
         permission: {
           collection: V2ErpResource.GARAGE_CUSTOMERS,
           action: V2ErpAction.READ,
@@ -359,18 +362,20 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         icon: MessageSquareText,
         href: "/garage-customer-care",
         adminOnly: true,
+        isV2: true,
         permission: {
           collection: V2ErpResource.GARAGE_CUSTOMER_CARE,
           action: V2ErpAction.READ,
         },
       },
       {
-        id: "garage-cashflow-v2",
+        id: "cashflow-garage",
         labelKey: "v2.nav.items.garageCashflowV2",
         fallback: "Tài chính garage (v2)",
         icon: Wallet,
-        href: "/garage-cashflow-v2",
+        href: "/cashflow-garage",
         adminOnly: true,
+        isV2: true,
         permission: {
           collection: V2ErpResource.GARAGE_CASHFLOW,
           action: V2ErpAction.READ,
@@ -405,6 +410,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         fallback: "Mua hàng Garage",
         icon: ClipboardList,
         href: "/garage-procurement?tab=requests",
+        isV2: true,
         permission: [
           {
             collection: V2ErpResource.GARAGE_PROCUREMENT_REQUESTS,
@@ -422,6 +428,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         fallback: "Chứng từ kho Garage",
         icon: Package,
         href: "/garage-stock-vouchers",
+        isV2: true,
         permission: {
           collection: V2ErpResource.GARAGE_STOCK_VOUCHERS,
           action: V2ErpAction.READ,
@@ -433,6 +440,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         fallback: "Tồn kho Garage",
         icon: Warehouse,
         href: "/garage-stock-balances",
+        isV2: true,
         permission: {
           collection: V2ErpResource.GARAGE_STOCK_LEDGER,
           action: V2ErpAction.READ,
@@ -444,6 +452,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         fallback: "Danh mục hàng Garage",
         icon: Boxes,
         href: "/garage-items",
+        isV2: true,
         permission: {
           collection: V2ErpResource.GARAGE_ITEMS,
           action: V2ErpAction.READ,
@@ -572,6 +581,28 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         fallback: "Hệ thống tài khoản",
         icon: Layers,
         href: "/settings-accounts",
+        permission: {
+          collection: V2ErpResource.ACCOUNTING_CONFIGS,
+          action: V2ErpAction.READ,
+        },
+      },
+      {
+        id: "journal-entries-finance",
+        labelKey: "v2.nav.items.journalV2",
+        fallback: "Nhật ký chung (v2)",
+        icon: FileText,
+        href: "/journal-entries-finance",
+        permission: {
+          collection: V2ErpResource.JOURNAL_ENTRIES,
+          action: V2ErpAction.READ,
+        },
+      },
+      {
+        id: "posting-rules-finance",
+        labelKey: "v2.nav.items.postingRules",
+        fallback: "Quy tắc hạch toán",
+        icon: Layers,
+        href: "/posting-rules-finance",
         permission: {
           collection: V2ErpResource.ACCOUNTING_CONFIGS,
           action: V2ErpAction.READ,

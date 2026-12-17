@@ -37,12 +37,20 @@ export const V2SectionNav: React.FC<V2SectionNavProps> = ({
   variant = V2SectionNavVariant.BODY,
   scrollRootRef,
   "data-testid": testId = "v2-section-nav",
+  activeKey,
+  onSelect,
 }) => {
   const inHeader = variant === V2SectionNavVariant.HEADER;
-  const { navRef, active, jump } = useV2SectionNav(
+  const spy = useV2SectionNav(
     items.map((i) => i.key),
     scrollRootRef,
   );
+  const { navRef } = spy;
+  const active = activeKey ?? spy.active;
+  const jump = (key: string) => {
+    onSelect?.(key);
+    spy.jump(key);
+  };
   const scrollerRef = React.useRef<HTMLDivElement>(null);
   const labelsId = items.map((i) => i.shortLabel ?? i.label).join("|");
   const compact = useV2SectionCompact(

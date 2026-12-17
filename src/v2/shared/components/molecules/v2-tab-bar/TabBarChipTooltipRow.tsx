@@ -6,13 +6,28 @@ import type { V2TabTooltipRow, V2TabTooltipTone } from "./V2TabBar.type";
 const TEXT =
   "text-[length:calc(13px*var(--app-font-scale,1))] leading-[calc(20px*var(--app-font-scale,1))]";
 
-/** Tooltip luôn nền tối ở mọi theme nên dùng sắc độ sáng cố định. */
+/** Màu từng tone theo nền tooltip (sáng ở Light theme, tối ở Dark theme). */
 const TONE: Record<V2TabTooltipTone, { text: string; bar: string }> = {
-  neutral: { text: "text-slate-300", bar: "bg-slate-300" },
-  success: { text: "text-emerald-400", bar: "bg-emerald-400" },
-  warning: { text: "text-amber-300", bar: "bg-amber-300" },
-  orange: { text: "text-orange-400", bar: "bg-orange-400" },
-  danger: { text: "text-rose-400", bar: "bg-rose-400" },
+  neutral: {
+    text: "text-slate-600 dark:text-slate-300",
+    bar: "bg-slate-500 dark:bg-slate-300",
+  },
+  success: {
+    text: "text-emerald-600 dark:text-emerald-400",
+    bar: "bg-emerald-500 dark:bg-emerald-400",
+  },
+  warning: {
+    text: "text-amber-600 dark:text-amber-300",
+    bar: "bg-amber-500 dark:bg-amber-300",
+  },
+  orange: {
+    text: "text-orange-600 dark:text-orange-400",
+    bar: "bg-orange-500 dark:bg-orange-400",
+  },
+  danger: {
+    text: "text-rose-600 dark:text-rose-400",
+    bar: "bg-rose-500 dark:bg-rose-400",
+  },
 };
 
 /** Thanh ngang mini: một hoặc nhiều phần, mỗi phần rộng theo tỷ lệ 0–100. */
@@ -22,7 +37,7 @@ const Bar: React.FC<{ parts: NonNullable<V2TabTooltipRow["segments"]> }> = ({
   <span
     aria-hidden="true"
     data-testid="chip-tooltip-bar"
-    className="flex h-1 w-full gap-px overflow-hidden rounded-full bg-white/15"
+    className="flex h-1 w-full gap-px overflow-hidden rounded-full bg-black/10 dark:bg-white/15"
   >
     {parts.map((part, idx) => (
       <span
@@ -56,7 +71,8 @@ export const TabBarChipTooltipRow: React.FC<{
         className={cn(
           TEXT,
           "font-bold",
-          !first && "mt-1.5 border-t border-white/15 pt-1.5",
+          !first &&
+            "mt-1.5 border-t border-[color:var(--tooltip-border,var(--border))] pt-1.5",
         )}
       >
         {row.label}

@@ -138,6 +138,9 @@ const desktop = await browser.newContext({
 });
 const page = await uiLogin(desktop);
 const drawer = page.getByTestId("cashflow-management-drawer");
+/** Liên kết nằm ở tab thứ hai của drawer. */
+const openLinks = () =>
+  page.getByRole("tab", { name: "Cấn trừ & liên kết", exact: true }).click();
 const row = page
   .locator("tbody tr", { hasText: target.referenceNumber })
   .first();
@@ -180,6 +183,7 @@ try {
     await wait;
     await row.dblclick();
     await drawer.waitFor();
+    await openLinks();
     const name = suggestion.invoiceNo || suggestion.code;
     const posted = page.waitForResponse(
       (r) =>
@@ -209,7 +213,12 @@ try {
     const patched = page.waitForResponse(
       (r) => r.request().method() === "PATCH",
     );
-    await drawer.getByRole("button", { name: "Lưu", exact: true }).click();
+    // Hủy/Lưu nằm ở footer, ngoài thân drawer.
+    await page
+      .getByRole("dialog")
+      .last()
+      .getByRole("button", { name: "Lưu", exact: true })
+      .click();
     const res = await patched;
     await drawer.getByText(NOTE).waitFor();
     check(
@@ -231,6 +240,7 @@ try {
   await step("E1 gỡ link qua hộp xác nhận", page, async () => {
     await row.dblclick();
     await drawer.waitFor();
+    await openLinks();
     await drawer.getByRole("button", { name: /^Gỡ liên kết/ }).click();
     const deleted = page.waitForResponse(
       (r) => r.request().method() === "DELETE",

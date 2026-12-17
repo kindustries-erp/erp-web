@@ -3,58 +3,33 @@ import { Check, Pencil, Plus, Trash2 } from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import type { V2TableQuery } from "@/v2/shared/types/v2-table";
-import { V2InlineCreateFilterForm } from "./V2TableFilterDrawer.inline-forms";
-import type {
-  V2TableFilterDrawerPresets,
-  V2TableFilterDrawerProps,
-} from "./V2TableFilterDrawer.type";
+import type { V2TableFilterDrawerPresets } from "./V2TableFilterDrawer.type";
 
-interface V2TableFilterPresetsTabProps<T> {
+interface V2TableFilterPresetsTabProps {
   presets: V2TableFilterDrawerPresets;
-  query: V2TableQuery;
-  inlineCreateMode?: "filter" | "view" | null;
-  onInlineCreateModeChange?: (mode: "filter" | "view" | null) => void;
-  filterCreate?: V2TableFilterDrawerProps<T>["filterCreate"];
+  showCreateButton?: boolean;
 }
 
-/** Tab "Bộ lọc đã lưu" trong drawer: tạo, chọn, sửa, xóa và bỏ lọc đang chọn. */
-export function V2TableFilterPresetsTab<T>({
+/** Danh sách bộ lọc đã lưu trong drawer: tạo, chọn, sửa, xóa và bỏ lọc đang chọn. */
+export function V2TableFilterPresetsTab({
   presets,
-  query,
-  inlineCreateMode,
-  onInlineCreateModeChange,
-  filterCreate,
-}: V2TableFilterPresetsTabProps<T>) {
+  showCreateButton = true,
+}: V2TableFilterPresetsTabProps) {
   const { t } = useV2Translation();
 
   return (
     <div className="flex flex-col gap-2">
-      {inlineCreateMode === "filter" && filterCreate ? (
-        <V2InlineCreateFilterForm
-          query={query}
-          groupOptions={filterCreate.groupOptions}
-          defaultGroupKey={filterCreate.defaultGroupKey}
-          isNameTaken={filterCreate.isNameTaken}
-          onSubmit={(draft) => {
-            filterCreate.onSubmit(draft);
-            onInlineCreateModeChange?.(null);
-          }}
-          onCancel={() => onInlineCreateModeChange?.(null)}
-        />
-      ) : (
-        presets.onCreate && (
-          <V2Button
-            type="button"
-            variant="outline"
-            size="sm"
-            leftIcon={<Plus className="h-4 w-4" />}
-            onClick={presets.onCreate}
-            className="w-full justify-start"
-          >
-            {t("v2.table.createFilterPreset", "Tạo bộ lọc mới")}
-          </V2Button>
-        )
+      {showCreateButton && presets.onCreate && (
+        <V2Button
+          type="button"
+          variant="outline"
+          size="sm"
+          leftIcon={<Plus className="h-4 w-4" />}
+          onClick={presets.onCreate}
+          className="w-full justify-start"
+        >
+          {t("v2.table.createFilterPreset", "Tạo bộ lọc mới")}
+        </V2Button>
       )}
       {presets.presets.length === 0 ? (
         <V2Text as="p" variant="caption" className="py-6 text-center">
@@ -73,9 +48,13 @@ export function V2TableFilterPresetsTab<T>({
                   onClick={() => presets.onSelect(item.key)}
                   className="h-10 min-w-0 flex-1 justify-start gap-2 px-3 text-sm"
                 >
-                  <span className="flex-1 truncate text-left">
+                  <V2Text
+                    as="span"
+                    variant="body-sm"
+                    className="flex-1 truncate text-left"
+                  >
                     {item.label}
-                  </span>
+                  </V2Text>
                   {active && <Check className="h-4 w-4 text-primary" />}
                 </V2Button>
                 {presets.onEdit && (

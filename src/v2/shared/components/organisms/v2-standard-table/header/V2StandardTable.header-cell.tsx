@@ -5,7 +5,10 @@ import { flexRender } from "@tanstack/react-table";
 import type { Header } from "@tanstack/react-table";
 import { GripVertical } from "lucide-react";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
-import { V2Tooltip } from "@/v2/shared/components/atoms/v2-tooltip";
+import {
+  AppTooltip,
+  useEllipsisTooltip,
+} from "@/v2/shared/components/atoms/v2-tooltip";
 import { V2ColumnHeaderFilter } from "@/v2/shared/components/molecules/v2-column-header-filter";
 import { TableHead } from "@/v2/shared/ui";
 import { cn } from "@/v2/shared/utils/cn";
@@ -26,9 +29,11 @@ export interface V2TableHeaderCellProps<T> {
   filters: V2HeaderFilters;
   enableReordering?: boolean;
   onHideColumn?: () => void;
+  /** Chỉ truyền cho cột `__selection` để header checkbox cập nhật khi chọn dòng mà không re-render các cột khác */
+  selectionCheckState?: boolean | "indeterminate";
 }
 
-export function V2TableHeaderCell<T>({
+function V2TableHeaderCellInner<T>({
   header,
   column,
   state,
@@ -114,12 +119,14 @@ export function V2TableHeaderCell<T>({
       </V2Text>
     );
 
+  const hasCustomTooltip = Boolean(column?.tooltip);
   const headerTooltip = !isCompactUtility
     ? (column?.tooltip ?? column?.label)
     : undefined;
+  const ellipsis = useEllipsisTooltip<HTMLDivElement>();
 
   const innerContent = canReorder ? (
-    <div className="flex min-w-0 items-center gap-0.5">
+    <div ref={ellipsis.targetRef} className="flex min-w-0 items-center gap-0.5">
       <GripVertical
         aria-hidden
         className="h-3 w-3 shrink-0 text-muted-fg/50 opacity-0 transition-opacity group-hover/th:opacity-100"
@@ -127,7 +134,9 @@ export function V2TableHeaderCell<T>({
       <div className="min-w-0 flex-1">{content}</div>
     </div>
   ) : (
-    <div className="min-w-0">{content}</div>
+    <div ref={ellipsis.targetRef} className="min-w-0">
+      {content}
+    </div>
   );
 
   const dragStyle: React.CSSProperties = {
@@ -161,9 +170,14 @@ export function V2TableHeaderCell<T>({
       )}
     >
       {headerTooltip && !isDragging ? (
-        <V2Tooltip content={headerTooltip} side={V2PopoverSide.TOP}>
+        <AppTooltip
+          content={headerTooltip}
+          side={V2PopoverSide.TOP}
+          open={hasCustomTooltip ? undefined : ellipsis.open}
+          onOpenChange={hasCustomTooltip ? undefined : ellipsis.onOpenChange}
+        >
           {innerContent}
-        </V2Tooltip>
+        </AppTooltip>
       ) : (
         innerContent
       )}
@@ -183,3 +197,27 @@ export function V2TableHeaderCell<T>({
     </TableHead>
   );
 }
+
+function areHeaderCellPropsEqual<T>(
+  prev: V2TableHeaderCellProps<T>,
+  next: V2TableHeaderCellProps<T>,
+): boolean {
+  return (
+    prev.header.id === next.header.id &&
+    prev.header.column.id === next.header.column.id &&
+    prev.header.getSize() === next.header.getSize() &&
+    prev.header.column.getIsResizing() === next.header.column.getIsResizing() &&
+    prev.column === next.column &&
+    prev.state.query === next.state.query &&
+    prev.hasOptionsSource === next.hasOptionsSource &&
+    prev.filters === next.filters &&
+    prev.enableReordering === next.enableReordering &&
+    Boolean(prev.onHideColumn) === Boolean(next.onHideColumn) &&
+    prev.selectionCheckState === next.selectionCheckState
+  );
+}
+
+export const V2TableHeaderCell = React.memo(
+  V2TableHeaderCellInner,
+  areHeaderCellPropsEqual,
+) as typeof V2TableHeaderCellInner;

@@ -1,19 +1,27 @@
 import type { V2SelectionSummaryMetric } from "@/v2/shared/components/molecules/v2-selection-summary";
-import type { V2Column } from "../V2StandardTable.type";
+import type {
+  V2Column,
+  V2SelectionSummaryOption,
+} from "../V2StandardTable.type";
 import { readSummaryNumber, sumRows } from "./V2StandardTable.summary";
 
-export interface V2ResolvedSelectionSummary {
+export interface V2ResolvedSelectionSummary<T = unknown> {
   enabled: boolean;
   primaryKey?: string;
+  extraMetrics?: (rows: T[]) => V2SelectionSummaryMetric[];
 }
 
-/** Chuẩn hóa prop `selectionSummary`: mặc định bật, `false` tắt, object thì lấy `primaryKey`. */
-export const resolveSelectionSummaryOption = (
-  option: boolean | { primaryKey?: string } | undefined,
-): V2ResolvedSelectionSummary => {
+/** Chuẩn hóa prop `selectionSummary`: mặc định bật, `false` tắt, object thì lấy `primaryKey` và `extraMetrics`. */
+export const resolveSelectionSummaryOption = <T>(
+  option: boolean | V2SelectionSummaryOption<T> | undefined,
+): V2ResolvedSelectionSummary<T> => {
   if (option === undefined || option === true) return { enabled: true };
   if (option === false) return { enabled: false };
-  return { enabled: true, primaryKey: option.primaryKey };
+  return {
+    enabled: true,
+    primaryKey: option.primaryKey,
+    extraMetrics: option.extraMetrics,
+  };
 };
 
 /**

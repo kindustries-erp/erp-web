@@ -341,11 +341,25 @@ describe("useV2AdaptedNavSections - garage-procurement in sec-garage", () => {
       "garage-cases",
       "garage-cashflow",
       "garage-debts",
+      "garage-customer-profiles",
       "garage-opex",
       "garage-procurement",
       "garage-stock-vouchers",
       "garage-stock-balances",
       "garage-items",
+    ]);
+  });
+
+  it("shows garage-customer-profiles to non-admin users with garage_customers read only", () => {
+    vi.mocked(useHasPermission).mockImplementation(
+      (resource) => resource === "garage_customers",
+    );
+
+    const { result } = renderHook(() => useV2AdaptedNavSections());
+    const garageSec = result.current.find((s) => s.id === "sec-garage");
+
+    expect(garageSec?.items.map((item) => item.id)).toEqual([
+      "garage-customer-profiles",
     ]);
   });
 });
@@ -492,10 +506,10 @@ describe("useV2AdaptedNavSections - V2 items visibility for admin@liouni.com", (
     expect(adminDashboardV2?.label).toContain("(v2)");
     expect(adminDashboardV2?.href).toBe("/admin-dashboard-v2");
 
-    const garageCasesV2 = findNavChild(allItems, "garage-cases-v2");
+    const garageCasesV2 = findNavChild(allItems, "cases-garage");
     expect(garageCasesV2).toBeDefined();
     expect(garageCasesV2?.label).toContain("(v2)");
-    expect(garageCasesV2?.href).toBe("/garage-cases-v2");
+    expect(garageCasesV2?.href).toBe("/cases-garage");
 
     const garageOpexV2 = findNavChild(allItems, "garage-opex-v2");
     expect(garageOpexV2).toBeDefined();
@@ -505,11 +519,11 @@ describe("useV2AdaptedNavSections - V2 items visibility for admin@liouni.com", (
     // Công nợ garage (v2) đã gộp vào Thu chi và Công nợ: không còn mục menu riêng.
     expect(findNavChild(allItems, "garage-debts-v2")).toBeUndefined();
 
-    const garageCashflowV2 = findNavChild(allItems, "garage-cashflow-v2");
+    const garageCashflowV2 = findNavChild(allItems, "cashflow-garage");
     expect(garageCashflowV2).toBeDefined();
     expect(garageCashflowV2?.label).toContain("Tài chính");
     expect(garageCashflowV2?.label).toContain("(v2)");
-    expect(garageCashflowV2?.href).toBe("/garage-cashflow-v2");
+    expect(garageCashflowV2?.href).toBe("/cashflow-garage");
   });
 
   it("hides garage-cases-v2 for admin@liouni.com when lacking GARAGE read permission", () => {
@@ -522,10 +536,10 @@ describe("useV2AdaptedNavSections - V2 items visibility for admin@liouni.com", (
 
     const allItems = result.current.flatMap((s) => s.items);
     expect(findNavChild(allItems, "garage-workshop-progress")).toBeUndefined();
-    expect(findNavChild(allItems, "garage-cases-v2")).toBeUndefined();
+    expect(findNavChild(allItems, "cases-garage")).toBeUndefined();
     expect(findNavChild(allItems, "garage-opex-v2")).toBeUndefined();
     expect(findNavChild(allItems, "garage-debts-v2")).toBeUndefined();
-    expect(findNavChild(allItems, "garage-cashflow-v2")).toBeUndefined();
+    expect(findNavChild(allItems, "cashflow-garage")).toBeUndefined();
   });
 
   it("đặt Cấu hình tiếp nhận xe trong Thiết lập chung cho admin@liouni.com có quyền đọc mẫu kiểm tra", () => {

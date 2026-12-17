@@ -1,4 +1,4 @@
-// E2E trang Tiến độ xưởng `/garage-cases-v2?tab=workshop` (desktop + mobile): xe chỉ lên bảng khi nhân viên chọn
+// E2E trang Tiến độ xưởng `/cases-garage?tab=workshop` (desktop + mobile): xe chỉ lên bảng khi nhân viên chọn
 // ("Thêm xe vào bảng": xe có sẵn giữ trạng thái, tạo xe mới theo biển số), bỏ khỏi bảng có xác nhận, status v2
 // trên thẻ, ghi công đoạn có giờ sửa tay và người ngoài danh sách, ghi chú, sửa/xóa nhật ký (có xác nhận), kéo thẻ
 // đổi status cha, mobile chọn tab và cập nhật công đoạn. Dùng xe NATIVE tạo qua API trên chi nhánh ERP có xe,
@@ -148,7 +148,7 @@ async function openPage(viewport, isMobile) {
     null,
     { timeout: 30000 },
   );
-  await page.goto(`${WEB}/garage-cases-v2?tab=workshop`, {
+  await page.goto(`${WEB}/cases-garage?tab=workshop`, {
     waitUntil: "domcontentloaded",
   });
   // Tab nhúng trong Hoạt động garage: không có heading riêng, chờ khung tab.

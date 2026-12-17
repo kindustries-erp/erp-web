@@ -1,3 +1,4 @@
+import * as React from "react";
 import { Check, ChevronDown, Settings2 } from "lucide-react";
 import { V2Button, V2Dropdown, V2Icon, V2Text } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -16,13 +17,15 @@ export interface GarageCaseClassificationCellProps {
   onOpenDetail: () => void;
 }
 
-/** Phân loại ERP, đổi ngay trên dòng. */
+/** Phân loại, đổi ngay trên dòng. */
 export function GarageCaseClassificationCell(
   props: GarageCaseClassificationCellProps,
 ) {
   const { t } = useV2Translation();
   const { label, title, editable, options, selectedId, select } =
     useClassificationCell(props);
+  const [activated, setActivated] = React.useState(false);
+  const [open, setOpen] = React.useState(false);
 
   const trigger = (
     <V2Button
@@ -36,7 +39,13 @@ export function GarageCaseClassificationCell(
         "max-w-full gap-1",
         !label && "border-dashed text-muted-fg",
       )}
-      onClick={(event) => event.stopPropagation()}
+      onClick={(event) => {
+        event.stopPropagation();
+        if (!activated) {
+          setActivated(true);
+          setOpen(true);
+        }
+      }}
     >
       <V2Text as="span" variant="caption" color="inherit" truncate>
         {label ??
@@ -53,13 +62,16 @@ export function GarageCaseClassificationCell(
       </V2Text>
     );
   }
+  if (!activated) return trigger;
 
   const check = (id: string | null) =>
     id === selectedId ? <V2Icon icon={Check} size={14} /> : undefined;
   return (
     <V2Dropdown
       align="center"
-      title={t("v2.garageCases.columns.classification", "Phân loại ERP")}
+      open={open}
+      onOpenChange={setOpen}
+      title={t("v2.garageCases.columns.classification", "Phân loại")}
       trigger={trigger}
       groups={[
         {

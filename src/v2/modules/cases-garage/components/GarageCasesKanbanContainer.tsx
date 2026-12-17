@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  GarageCaseCompletionNoteModal,
   GarageCasesKanbanTab,
   type GarageCaseStage,
   type GarageCaseStatus,
@@ -11,6 +12,7 @@ import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useCaseProgressAllQuery } from "../api/queries/useCaseProgressAllQuery";
 import { useCaseProgressMutations } from "../api/queries/useCaseProgressMutations";
+import { useGarageCaseCompletionPrompt } from "../hooks/useGarageCaseCompletionPrompt";
 
 export interface GarageCasesKanbanContainerProps {
   cases: GarageCaseDetailRow[];
@@ -34,6 +36,22 @@ export const GarageCasesKanbanContainer: React.FC<
   const { data } = useCaseProgressAllQuery({ status: "ALL" }, true, branchId);
   const { updateStatus, updateProgress, revert } =
     useCaseProgressMutations(branchId);
+  const prompt = useGarageCaseCompletionPrompt();
+
+  /** Kéo sang Hoàn thành: hỏi ghi chú một lần, áp cho mọi phiếu của xe; quay lại thì không đổi. */
+  const moveStatus = async (
+    item: GarageVehicleKanbanItem,
+    status: GarageCaseStatus,
+  ) => {
+    const answer =
+      status === "COMPLETED" ? await prompt.ask(item.licensePlate) : {};
+    if (!answer) return false;
+    await Promise.all(
+      idsOf(item).map((id) =>
+        updateStatus.mutateAsync({ id, status, ...answer }),
+      ),
+    );
+  };
 
   const v2Info = React.useMemo<GarageCaseV2InfoMap | undefined>(
     () =>
@@ -52,34 +70,33 @@ export const GarageCasesKanbanContainer: React.FC<
   );
 
   return (
-    <GarageCasesKanbanTab
-      cases={cases}
-      v2Info={v2Info}
-      canEdit={canUpdate && Boolean(v2Info)}
-      className={className}
-      onOpenCaseDetail={onOpenCaseDetail}
-      onMoveStatus={(item, status) =>
-        Promise.all(
-          idsOf(item).map((id) => updateStatus.mutateAsync({ id, status })),
-        )
-      }
-      onChangeStage={(item, stage) =>
-        Promise.all(
-          idsOf(item).map((id) =>
-            updateProgress.mutateAsync({
-              id,
-              payload: { progressStage: stage },
-            }),
-          ),
-        )
-      }
-      onRevertStatus={(item) =>
-        Promise.all(
-          idsOf(item).map((id) =>
-            revert.mutateAsync({ id, fields: ["status"] }),
-          ),
-        )
-      }
-    />
+    <>
+      <GarageCasesKanbanTab
+        cases={cases}
+        v2Info={v2Info}
+        canEdit={canUpdate && Boolean(v2Info)}
+        className={className}
+        onOpenCaseDetail={onOpenCaseDetail}
+        onMoveStatus={moveStatus}
+        onChangeStage={(item, stage) =>
+          Promise.all(
+            idsOf(item).map((id) =>
+              updateProgress.mutateAsync({
+                id,
+                payload: { progressStage: stage },
+              }),
+            ),
+          )
+        }
+        onRevertStatus={(item) =>
+          Promise.all(
+            idsOf(item).map((id) =>
+              revert.mutateAsync({ id, fields: ["status"] }),
+            ),
+          )
+        }
+      />
+      <GarageCaseCompletionNoteModal {...prompt.modalProps} />
+    </>
   );
 };

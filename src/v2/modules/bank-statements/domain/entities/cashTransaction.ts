@@ -17,15 +17,3 @@ export interface CashClassificationDraft {
   classification: CashflowClassification | null;
   purpose: CashflowPurpose | null;
 }
-
-/** Mã lỗi nghiệp vụ của hạch toán; UI map sang chuỗi i18n */
-export type PostingValidationError =
-  | "MISSING_POSTING_DATE"
-  | "NO_LINES"
-  | "MISSING_ACCOUNT"
-  | "UNBALANCED";
-
-export interface PostingValidationResult {
-  ok: boolean;
-  error?: PostingValidationError;
-}

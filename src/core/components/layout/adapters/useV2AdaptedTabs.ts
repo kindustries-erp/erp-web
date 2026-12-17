@@ -57,14 +57,14 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "erp-finished-goods": PackageCheck,
   "garage-dashboard": LayoutDashboard,
   "garage-cases": Car,
-  "garage-cases-v2": Car,
+  "cases-garage": Car,
   "garage-procurement": ClipboardList,
   "garage-stock-vouchers": Package,
   "garage-stock-balances": Warehouse,
   "garage-items": Boxes,
   "garage-opex": ReceiptText,
   "garage-opex-v2": ReceiptText,
-  "garage-cashflow-v2": Wallet,
+  "cashflow-garage": Wallet,
   "garage-cashflow": Wallet,
   "garage-customers": Users,
   "garage-partners": Users,
@@ -78,6 +78,8 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "erp-invoices": ReceiptText,
   "journal-entry": FileText,
   "settings-accounts": Layers,
+  "posting-rules-finance": Layers,
+  "journal-entries-finance": FileText,
   "employees-management": UserSquare2,
   "file-attachments": Paperclip,
   "email-inbox": Mail,
@@ -147,7 +149,7 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.erpProduction", "Lệnh sản xuất");
       case "erp-finished-goods":
         return t("nav.items.erpFinishedGoods", "Thành phẩm");
-      case "garage-cases-v2":
+      case "cases-garage":
         return t("nav.items.garageCasesV2", "Hoạt động garage (v2)");
       case "garage-dashboard":
       case "garage-cases":
@@ -164,7 +166,7 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.garageCashflow", "Thu chi garage");
       case "garage-debts":
         return t("nav.items.garageDebts", "Công nợ garage");
-      case "garage-cashflow-v2":
+      case "cashflow-garage":
         return t("nav.items.garageCashflowV2", "Tài chính garage (v2)");
       case "garage-opex":
         return t("nav.items.garageOpex", "Chi phí vận hành Garage");
@@ -188,6 +190,10 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.opex", "Chi phí vận hành");
       case "journal-entry":
         return t("nav.items.journal", "Nhật ký chung");
+      case "posting-rules-finance":
+        return t("nav.items.postingRules", "Quy tắc hạch toán");
+      case "journal-entries-finance":
+        return t("nav.items.journalV2", "Nhật ký chung (v2)");
       case "settings-accounts":
         return t("nav.items.accounts", "Hệ thống tài khoản");
       case "employees-management":

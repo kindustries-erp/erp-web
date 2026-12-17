@@ -38,4 +38,19 @@ describe("V2LinkSelectionModal", () => {
     );
     expect(screen.getByText("Xác nhận")).toBeInTheDocument();
   });
+
+  it("passes the stacking classes to the dialog content", () => {
+    render(
+      <V2LinkSelectionModal
+        open
+        onClose={vi.fn()}
+        title="T"
+        className="z-[75]"
+        overlayClassName="z-[74]"
+      >
+        <p>x</p>
+      </V2LinkSelectionModal>,
+    );
+    expect(screen.getByRole("dialog")).toHaveClass("z-[75]");
+  });
 });

@@ -11,10 +11,14 @@ import { useDocumentDependencyStore } from "@/core/config/documentDependencyStor
 import { vi } from "@/core/locale/vi";
 import { en } from "@/core/locale/en";
 
-export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL !== undefined
-    ? import.meta.env.VITE_API_BASE_URL
-    : "http://localhost:10000";
+import { resolveApiBaseUrl } from "@/v2/shared/api/resolveApiBaseUrl";
+
+export const API_BASE_URL = resolveApiBaseUrl(
+  import.meta.env,
+  "http://localhost:10000",
+  typeof window !== "undefined" ? window.location.hostname : undefined,
+  typeof window !== "undefined" ? window.location.protocol : undefined,
+);
 
 // ── Custom config flags for opt-out ──────────────────────────────────────────
 declare module "axios" {

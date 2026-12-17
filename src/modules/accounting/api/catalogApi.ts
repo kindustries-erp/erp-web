@@ -150,14 +150,25 @@ export async function deleteCompanyBankAccountApi(id: string): Promise<void> {
 
 // ── Chart of Accounts API ──────────────────────────────────────────────────
 
-/** Flat list for select/dropdown use (up to 500 records, sorted by account_code). */
+/** Toàn bộ tài khoản cho ô chọn (API V2), kèm tên trường kiểu cũ cho nơi còn đọc */
 export async function getChartOfAccountsApi(): Promise<ChartOfAccount[]> {
   return dedupeRequest("chart-of-accounts:list", async () => {
-    const { data } = await axiosInstance.get<PaginatedResponse<ChartOfAccount>>(
-      "/api/v1/accounting-core/chart-of-accounts",
-      { params: { page: 1, pageSize: 500, sort: "account_code" } },
-    );
-    return data.items || data;
+    const { data } = await axiosInstance.get<{
+      items: {
+        id: string;
+        accountCode: string;
+        accountName: string;
+        accountType: string;
+        parentId: string | null;
+        isActive: boolean;
+      }[];
+    }>("/api/v2/chart-of-accounts-management/options");
+    return data.items.map((account) => ({
+      ...account,
+      account_code: account.accountCode,
+      account_name: account.accountName,
+      account_type: account.accountType,
+    }));
   });
 }
 

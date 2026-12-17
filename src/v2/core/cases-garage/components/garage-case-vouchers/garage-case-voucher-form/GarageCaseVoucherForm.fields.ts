@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import type { V2FormFieldConfig } from "@/v2/shared/components/molecules/v2-form-grid";
-import { V2AmountInWords } from "@/v2/shared/components/molecules/v2-amount-in-words";
+import { V2MoneyInput } from "@/v2/shared/components/molecules/v2-money-input";
 import { V2RadioCardLayout } from "@/v2/shared/components/molecules/v2-radio-card-group";
 import {
   GARAGE_VOUCHER_METHODS,
@@ -117,8 +117,17 @@ export function buildGarageVoucherFields({
       placeholder: tr("amountPlaceholder"),
       disabled,
       error: error("amount"),
-      helperText: (values) =>
-        createElement(V2AmountInWords, { value: values.amount }),
+      renderEdit: (props, onChange) =>
+        createElement(V2MoneyInput, {
+          size: "sm",
+          "aria-label": props.label,
+          value: typeof props.value === "number" ? props.value : null,
+          onValueChange: (val) => onChange(val ?? null),
+          onBlur: props.onBlur,
+          placeholder: props.placeholder,
+          disabled: props.disabled,
+          className: props.className,
+        }),
     },
     {
       name: "transDate",

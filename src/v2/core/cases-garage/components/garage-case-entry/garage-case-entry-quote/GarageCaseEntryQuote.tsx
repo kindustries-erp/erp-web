@@ -1,7 +1,5 @@
-import * as React from "react";
 import {
   V2DrawerFieldGrid,
-  V2Stack,
   V2Switch,
   V2Text,
   type V2DrawerFieldItem,
@@ -19,37 +17,48 @@ import {
   type GarageCaseQuoteKey,
 } from "../garageCaseEntryQuote.helper";
 import "../garageCaseEntry.locale";
-import { GarageCaseEntryMoreToggle } from "../garage-case-entry-header/GarageCaseEntryMoreToggle";
 import { GarageCaseEntryQuoteDiscount } from "./GarageCaseEntryQuoteDiscount";
 import { GarageCaseEntryQuoteInput } from "./GarageCaseEntryQuoteInput";
 import { GarageCaseEntryQuoteRateInput } from "./GarageCaseEntryQuoteRateInput";
 
+/** Các field bảo hiểm đã tách sang section/bảng trên (giữ `assessorName` và `insurerCommissionAmount` ở Thông tin báo giá). */
+export const GARAGE_CASE_INSURANCE_QUOTE_KEYS: ReadonlySet<GarageCaseQuoteKey> =
+  new Set([
+    "isInsuranceVehicle",
+    "insurerReceivableAmount",
+    "deductibleAmount",
+    "penaltyAmount",
+  ]);
+
 export interface GarageCaseEntryQuoteProps {
   record: GarageCaseDetail;
-  /** Có bản nháp là đang sửa; bỏ trống (hoặc phiếu KGara) là chỉ xem. */
+  /** Có bản nháp là đang sửa; bỏ trống là chỉ xem. */
   draft?: GarageCaseQuoteDraft;
   /** Field sai sau lần bấm Lưu. */
   errors?: readonly GarageCaseQuoteKey[];
   /** Thành tiền trước thuế của bảng hạng mục: suy ra tiền khi nhập % (chiết khấu, hoa hồng). */
   preTaxAmount?: number;
+  /** Ẩn các field khách hàng đã chuyển sang section Thông tin khách hàng. */
+  excludeKeys?: ReadonlySet<GarageCaseQuoteKey>;
   onChange?: (draft: GarageCaseQuoteDraft) => void;
 }
 
 /**
  * Section "Thông tin báo giá" (ngang hàng "Thông tin phiếu"), mỗi trường một dòng nhãn bên trái, ô bên phải
- * như panel báo giá KGara. Luôn hiện: công tắc "Xe bảo hiểm" và các ô bảo
- * hiểm khi bật, hoa hồng, chiết khấu cả phiếu, phụ tùng ngoài phiếu; thông tin khách, xe, người môi giới, gia công thuê ngoài nằm
- * trong nhóm thu gọn "Thông tin khác" (ô lỗi trong nhóm thì tự mở). Phiếu KGara chỉ xem.
+ * như panel báo giá KGara. Hiện trực tiếp công tắc "Xe bảo hiểm" (các ô bảo hiểm hiện khi bật), hoa hồng,
+ * chiết khấu cả phiếu, phụ tùng ngoài phiếu và các thông tin khác (trừ nhóm khách hàng đã tách riêng).
+ * Phiếu KGara cũng sửa đè được (ghi `overrides.quoteDetail`).
  */
 export function GarageCaseEntryQuote({
   record,
   draft,
   errors = [],
   preTaxAmount = 0,
+  excludeKeys,
   onChange,
 }: GarageCaseEntryQuoteProps) {
   const { t } = useV2Translation();
-  const editable = Boolean(draft && onChange) && record.origin !== "KGARA_SYNC";
+  const editable = Boolean(draft && onChange);
   const values =
     (editable ? draft : undefined) ?? createGarageCaseQuoteDraft(record);
   const change = (
@@ -136,36 +145,22 @@ export function GarageCaseEntryQuote({
         </V2Text>
       ),
   };
+  const showInsuranceSwitch = !excludeKeys?.has("isInsuranceVehicle");
   const visible = GARAGE_CASE_QUOTE_FIELDS.filter(
     (f) =>
       f.key !== "discountAmount" &&
+      !excludeKeys?.has(f.key) &&
       (values.isInsuranceVehicle || !f.insuranceOnly),
   );
-  const more = visible.filter((f) => !f.primary);
-  const [moreOpen, setMoreOpen] = React.useState(false);
-  const showMore = moreOpen || more.some((f) => errors.includes(f.key));
-  const moreFilled = more.filter((f) => {
-    const value = values[f.key];
-    return typeof value === "string" ? value.trim() !== "" : value !== null;
-  }).length;
   return (
-    <V2Stack gap="sm" data-testid="garage-case-entry-quote">
+    <div data-testid="garage-case-entry-quote">
       <V2DrawerFieldGrid
         labelPosition="left"
         fields={[
-          insuranceItem,
-          ...visible.filter((f) => f.primary).map(toItem),
+          ...(showInsuranceSwitch ? [insuranceItem] : []),
+          ...visible.map(toItem),
         ]}
       />
-      <GarageCaseEntryMoreToggle
-        label={t("v2.garageCaseEntry.moreInfo", "Thông tin khác")}
-        open={showMore}
-        filled={moreFilled}
-        onToggle={() => setMoreOpen(!showMore)}
-      />
-      {showMore && (
-        <V2DrawerFieldGrid labelPosition="left" fields={more.map(toItem)} />
-      )}
-    </V2Stack>
+    </div>
   );
 }

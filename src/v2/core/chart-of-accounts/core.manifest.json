@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "layer": "web",
+  "family": "chart-of-accounts",
+  "entity": "ChartAccount",
+  "barrel": "src/v2/core/chart-of-accounts/index.ts",
+  "localeNamespace": "chartOfAccounts",
+  "exports": {
+    "recordType": "ChartAccount",
+    "formValueType": "ChartAccountFormValue",
+    "keysFactory": "chartAccountsKeys",
+    "query": "useChartAccountsQuery",
+    "drawer": "ChartAccountDrawer",
+    "viewVisibility": "chartAccountsViewVisibility",
+    "nextCode": false
+  }
+}

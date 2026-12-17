@@ -33,6 +33,16 @@ describe("useGarageKanbanActions", () => {
     expect(toast.success).toHaveBeenCalledTimes(1);
   });
 
+  it("người dùng hủy giữa chừng (callback trả false) thì không báo toast", async () => {
+    const onMoveStatus = vi.fn().mockResolvedValue(false);
+    const { result } = renderHook(() =>
+      useGarageKanbanActions({ editable: true, onMoveStatus }),
+    );
+    await act(() => result.current.handleCardDrop(drop("COMPLETED")));
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
   it("cột QUOTATION ánh xạ sang status QUOTED", async () => {
     const onMoveStatus = vi.fn().mockResolvedValue(undefined);
     const { result } = renderHook(() =>

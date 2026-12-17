@@ -83,7 +83,7 @@ describe("resolveNotificationHref", () => {
     expect(
       resolveNotificationHref(
         { module: CUSTOMER_CARE_ALERT_TARGET, id: "TOKEN", action: null },
-        "/garage-cases-v2",
+        "/cases-garage",
       ),
     ).toBe("/garage-customer-care?tab=settings");
   });

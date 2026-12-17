@@ -163,6 +163,21 @@ describe("GarageCasesDetailDrawer: Organism lõi dùng chung", () => {
     );
   });
 
+  it("debt mode: đổi Phải trả ở tab phiếu thì tab đối tượng đổi theo", () => {
+    renderCasesScope({ kind: "month", item: monthItem }, false);
+
+    fireEvent.click(screen.getByRole("tab", { name: /Phải trả/ }));
+    expect(
+      screen.getByText("Danh sách phiếu còn phải chi"),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Phân loại theo đối tượng"));
+    expect(screen.getByRole("tab", { name: /Phải trả/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+
   it("chỉ bật overflow-hidden khi chuyển sang tab Kanban ở checkpoint mode", () => {
     renderCasesScope(
       {

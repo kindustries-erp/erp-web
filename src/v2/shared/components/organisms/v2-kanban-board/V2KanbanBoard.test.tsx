@@ -62,6 +62,24 @@ describe("V2KanbanBoard Component", () => {
     expect(screen.getByTestId("card-task-3")).toHaveTextContent("Việc 3");
   });
 
+  it("isItemDragDisabled khóa kéo riêng thẻ được chọn, thẻ khác vẫn kéo được", () => {
+    render(
+      <V2KanbanBoard<MockCardItem>
+        lanes={mockLanes}
+        getItemId={(item) => item.id}
+        isItemDragDisabled={(item) => item.id === "task-1"}
+        renderCard={(item) => (
+          <div data-testid={`card-${item.id}`}>{item.title}</div>
+        )}
+      />,
+    );
+    const wrapper = (id: string) =>
+      screen.getByTestId(`card-${id}`).parentElement;
+    expect(wrapper("task-1")).not.toHaveAttribute("aria-roledescription");
+    expect(wrapper("task-1")).toHaveClass("cursor-default");
+    expect(wrapper("task-2")).toHaveAttribute("aria-roledescription");
+  });
+
   it("displays empty lane message when lane has no items", () => {
     render(
       <V2KanbanBoard<MockCardItem>
@@ -73,6 +91,17 @@ describe("V2KanbanBoard Component", () => {
     );
 
     expect(screen.getByText("Không có việc nào")).toBeInTheDocument();
+  });
+
+  it("không truyền câu báo trống thì dùng câu mặc định theo i18n", () => {
+    render(
+      <V2KanbanBoard<MockCardItem>
+        lanes={mockLanes}
+        getItemId={(item) => item.id}
+        renderCard={(item) => <div>{item.title}</div>}
+      />,
+    );
+    expect(screen.getByText("Chưa có mục nào")).toBeInTheDocument();
   });
 
   it("helper findItemAndLane finds items correctly", () => {

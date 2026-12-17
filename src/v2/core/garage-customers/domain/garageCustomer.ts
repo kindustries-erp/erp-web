@@ -1,6 +1,28 @@
 import { toV2PhoneLocal } from "@/v2/shared/utils/v2Phone";
 
-/** Khách garage như API `/api/v2/garage-customers` trả về. `phone` dạng `84` + 9 số. */
+/**
+ * Loại khách garage (khớp enum API, theo nhóm đối tác KGara): cá nhân dùng CCCD và ngày sinh,
+ * các loại tổ chức (công ty, bảo hiểm, nhà cung cấp, nội bộ, gia công ngoài) dùng MST.
+ */
+export enum GarageCustomerType {
+  INDIVIDUAL = "INDIVIDUAL",
+  COMPANY = "COMPANY",
+  INSURER = "INSURER",
+  SUPPLIER = "SUPPLIER",
+  INTERNAL = "INTERNAL",
+  OUTSOURCE = "OUTSOURCE",
+}
+
+export const GARAGE_CUSTOMER_TYPES = [
+  GarageCustomerType.INDIVIDUAL,
+  GarageCustomerType.COMPANY,
+  GarageCustomerType.INSURER,
+  GarageCustomerType.SUPPLIER,
+  GarageCustomerType.INTERNAL,
+  GarageCustomerType.OUTSOURCE,
+] as const;
+
+/** Khách garage như API `/api/v2/customers-garage` trả về. `phone` dạng `84` + 9 số. */
 export interface GarageCustomerRecord {
   id: string;
   code: string;
@@ -10,6 +32,10 @@ export interface GarageCustomerRecord {
   address: string | null;
   /** `yyyy-MM-dd`. */
   birthDate: string | null;
+  customerType: GarageCustomerType;
+  /** CCCD 12 số, chỉ khách cá nhân. */
+  identityNumber: string | null;
+  /** MST, chỉ khách loại tổ chức. */
   taxCode: string | null;
   notes: string | null;
   createdAt: string | null;
@@ -34,6 +60,8 @@ export interface GarageCustomerFormValue {
   address: string;
   /** `yyyy-MM-dd`, rỗng là chưa nhập. */
   birthDate: string;
+  customerType: GarageCustomerType;
+  identityNumber: string;
   taxCode: string;
   notes: string;
 }
@@ -44,6 +72,8 @@ export const emptyGarageCustomerForm = (): GarageCustomerFormValue => ({
   email: "",
   address: "",
   birthDate: "",
+  customerType: GarageCustomerType.INDIVIDUAL,
+  identityNumber: "",
   taxCode: "",
   notes: "",
 });
@@ -56,6 +86,12 @@ export const toGarageCustomerForm = (
   email: r.email ?? "",
   address: r.address ?? "",
   birthDate: r.birthDate ?? "",
+  customerType: r.customerType ?? GarageCustomerType.INDIVIDUAL,
+  identityNumber: r.identityNumber ?? "",
   taxCode: r.taxCode ?? "",
   notes: r.notes ?? "",
 });
+
+/** Loại tổ chức (mọi loại trừ cá nhân): dùng MST, không có CCCD và ngày sinh. Khớp `ORGANIZATION_CUSTOMER_TYPES` của API. */
+export const isCompanyCustomer = (type: GarageCustomerType) =>
+  type !== GarageCustomerType.INDIVIDUAL;

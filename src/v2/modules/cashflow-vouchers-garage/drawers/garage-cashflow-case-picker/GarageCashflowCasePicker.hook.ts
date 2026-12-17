@@ -6,23 +6,16 @@ import {
   type GarageCashflowCaseOption,
 } from "../../api";
 
-const DEBOUNCE_MS = 300;
-
-/** Tìm phiếu DV khi gõ (trễ 300 ms); giữ phiếu đã chọn trong danh sách để hiện nhãn. */
+/** Tìm phiếu DV theo chữ gõ (`V2Combobox` đã trễ); giữ phiếu đã chọn để hiện nhãn. */
 export function useGarageCashflowCasePicker(
   selected: GarageCashflowCaseOption | null,
   defaultSearch = "",
 ) {
   const [query, setQuery] = React.useState(defaultSearch);
-  const [debounced, setDebounced] = React.useState(defaultSearch);
-  React.useEffect(() => {
-    const timer = setTimeout(() => setDebounced(query), DEBOUNCE_MS);
-    return () => clearTimeout(timer);
-  }, [query]);
 
   const result = useQuery({
-    queryKey: [...garageCashflowKeys.all, "case-lookup", debounced],
-    queryFn: () => garageCashflowCaseLookupApi.search(debounced),
+    queryKey: [...garageCashflowKeys.all, "case-lookup", query],
+    queryFn: () => garageCashflowCaseLookupApi.search(query),
     placeholderData: keepPreviousData,
     staleTime: 30_000,
   });

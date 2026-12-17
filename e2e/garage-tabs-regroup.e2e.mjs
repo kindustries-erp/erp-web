@@ -1,6 +1,6 @@
 // E2E gộp tab garage (plan garage-tabs-regroup, KINDU-3462), CHỈ ĐỌC, không ghi DB.
-// A. /garage-cases-v2 có chip Tiến độ xưởng; tab nhúng, bộ lọc nằm trên URL (workshop.q).
-// B. /garage-cashflow-v2 có chip công nợ; nút công nợ chỉ hiện ở tab công nợ; "Xem theo" và phạm vi nằm trên URL.
+// A. /cases-garage có chip Tiến độ xưởng; tab nhúng, bộ lọc nằm trên URL (workshop.q).
+// B. /cashflow-garage có chip công nợ; nút công nợ chỉ hiện ở tab công nợ; "Xem theo" và phạm vi nằm trên URL.
 // C. Rời trang sang Tồn kho Garage rồi quay lại bằng menu: tab và bộ lọc còn nguyên (cả hai trang).
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin).
 // Chạy: bun run e2e:garage-tabs-regroup (cần web và API đang chạy)
@@ -106,7 +106,7 @@ check("0 đăng nhập UI", true);
 await step(
   "A1 chip: Tổng quan, Tiếp nhận xe, Phiếu dịch vụ, Tiến độ xưởng",
   async () => {
-    await openPage("/garage-cases-v2");
+    await openPage("/cases-garage");
     const names = ["Tổng quan", "Phiếu dịch vụ", "Tiến độ xưởng"];
     const found = await Promise.all(names.map((n) => visible(chip(n))));
     check("A1 chip trang Hoạt động garage", found.every(Boolean), found.join());
@@ -140,7 +140,7 @@ await step("A3 gõ tìm kiếm: URL ghi workshop.q", async () => {
   );
 });
 await step("A4 rời trang rồi quay lại: giữ tab và tìm kiếm", async () => {
-  await leaveAndReturn("/garage-cases-v2");
+  await leaveAndReturn("/cases-garage");
   check("A4a vẫn tab=workshop", params().get("tab") === "workshop", search());
   check(
     "A4b vẫn workshop.q",
@@ -172,7 +172,7 @@ await step(
 
 // ---------- B. Tài chính Garage ----------
 await step("B1 chip thu chi và công nợ", async () => {
-  await openPage("/garage-cashflow-v2");
+  await openPage("/cashflow-garage");
   const names = ["Tổng quan", "Phiếu thu chi", "Phải thu", "Phải trả"];
   const found = await Promise.all(names.map((n) => visible(chip(n))));
   check("B1 4 chip", found.every(Boolean), found.join());
@@ -226,7 +226,7 @@ await step("B4 phạm vi Tất cả nằm trên URL và gửi lên API", async (
       timeout: 15000,
     },
   );
-  await openPage("/garage-cashflow-v2?tab=payable&debts.scope=all");
+  await openPage("/cashflow-garage?tab=payable&debts.scope=all");
   const hit = await req.then(() => true).catch(() => false);
   check("B4 API nhận scope=all", hit, search());
 });
@@ -234,7 +234,7 @@ await step(
   "B5 rời trang rồi quay lại: giữ tab, Xem theo và phạm vi",
   async () => {
     await updateGroupBy();
-    await leaveAndReturn("/garage-cashflow-v2");
+    await leaveAndReturn("/cashflow-garage");
     check("B5a vẫn tab=payable", params().get("tab") === "payable", search());
     check(
       "B5b vẫn debts.scope=all",
@@ -277,7 +277,7 @@ const FULL_MONEY = "\\d{1,3}(?:\\.\\d{3})*";
 await step(
   "D1 Thu chi: chip Tổng quan có số, tooltip đủ số khớp thẻ KPI",
   async () => {
-    await openPage("/garage-cashflow-v2?tab=overview");
+    await openPage("/cashflow-garage?tab=overview");
     await visible(page.getByTestId("garage-cashflow-overview"));
     await page.waitForTimeout(800);
     const kpi = await page.getByTestId("garage-cashflow-overview").innerText();
@@ -333,7 +333,7 @@ await step(
 await step(
   "D3 Phiếu thu chi: danh sách có phiếu dự thu sau backfill",
   async () => {
-    await openPage("/garage-cashflow-v2?tab=vouchers");
+    await openPage("/cashflow-garage?tab=vouchers");
     await visible(page.getByTestId("garage-cashflow-create"));
     await page.waitForTimeout(1500);
     const body = await page.getByRole("tabpanel").first().innerText();
@@ -343,7 +343,7 @@ await step(
 );
 
 await step("D4 Công nợ: chip Phải thu/Phải trả có tooltip đủ số", async () => {
-  await openPage("/garage-cashflow-v2?tab=receivable");
+  await openPage("/cashflow-garage?tab=receivable");
   await visible(page.getByTestId("debts-garage-export"));
   const tipR = await tooltipTexts(chip("Phải thu"));
   check(
@@ -362,7 +362,7 @@ await step("D4 Công nợ: chip Phải thu/Phải trả có tooltip đủ số",
 await step(
   "D5 Hoạt động garage: tooltip chip Phiếu dịch vụ và Tổng quan",
   async () => {
-    await openPage("/garage-cases-v2?tab=cases");
+    await openPage("/cases-garage?tab=cases");
     await visible(chip("Phiếu dịch vụ"));
     const tipC = await tooltipTexts(chip("Phiếu dịch vụ"));
     check(
@@ -387,8 +387,8 @@ const STATS_PAGES = [
     "/garage-procurement",
     ["procurement-requests-garage", "procurement-orders-garage"],
   ],
-  ["/garage-cashflow-v2", ["cashflow-vouchers-garage", "debts-garage"]],
-  ["/garage-cases-v2", ["cases-dashboard-garage"]],
+  ["/cashflow-garage", ["cashflow-garage", "cashflow-garage/debts"]],
+  ["/cases-garage", ["cases-garage"]],
   ["/garage-stock-balances", ["inventory-movements-garage-ledger"]],
   ["/garage-stock-vouchers", ["inventory-movements-garage-vouchers"]],
 ];
@@ -428,11 +428,11 @@ await step("E chứng từ kho: tooltip Tất cả đủ nhóm", async () => {
 const REFRESH_PAGES = [
   ...STATS_PAGES.filter(([path]) => !/cashflow|cases/.test(path)),
   [
-    "/garage-cashflow-v2?tab=receivable",
-    ["cashflow-vouchers-garage", "debts-garage"],
+    "/cashflow-garage?tab=receivable",
+    ["cashflow-garage", "cashflow-garage/debts"],
   ],
-  ["/garage-cases-v2?tab=cases", ["cases-dashboard-garage"]],
-  ["/garage-cases-v2?tab=workshop", ["cases-dashboard-garage"]],
+  ["/cases-garage?tab=cases", ["cases-garage"]],
+  ["/cases-garage?tab=workshop", ["cases-garage"]],
 ];
 for (const [path, modules] of REFRESH_PAGES) {
   await step(`F ${path}`, async () => {

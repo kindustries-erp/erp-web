@@ -169,4 +169,56 @@ describe("GarageCaseEntryLines", () => {
     );
     expect(screen.getByText(/\(2\)$/)).toBeTruthy();
   });
+
+  it("cột theo chuẩn hóa đơn điện tử và chiết khấu dòng hiển thị cả % lẫn số tiền", () => {
+    const taxedLines = [
+      caseLine({
+        id: "t1",
+        productName: "Lọc dầu",
+        quantity: 2,
+        unitPrice: 500_000,
+        lineDiscountAmount: 100_000,
+        taxRate: 10,
+      }),
+    ];
+    const drafts = taxedLines.map(createGarageCaseLineDraft);
+    const onChange = vi.fn();
+    render(
+      <GarageCaseEntryLines
+        lines={taxedLines}
+        drafts={drafts}
+        onChange={onChange}
+      />,
+    );
+    const headers = screen
+      .getAllByRole("columnheader")
+      .map((el) => el.textContent?.trim());
+    expect(headers).toContain("CK (%)");
+    expect(headers).toContain("Chiết khấu");
+    expect(headers.indexOf("CK (%)")).toBeLessThan(
+      headers.indexOf("Chiết khấu"),
+    );
+    expect(headers).toContain("Thành tiền trước thuế");
+    expect(headers.indexOf("Thành tiền trước thuế")).toBeLessThan(
+      headers.indexOf("Thuế suất"),
+    );
+    expect(headers.indexOf("Thuế suất")).toBeLessThan(
+      headers.indexOf("Tiền thuế"),
+    );
+    expect(headers.indexOf("Tiền thuế")).toBeLessThan(
+      headers.indexOf("Thành tiền sau thuế"),
+    );
+    const pctInput = screen.getByLabelText("CK (%) 1") as HTMLInputElement;
+    const amtInput = screen.getByLabelText("Chiết khấu 1") as HTMLInputElement;
+    expect(pctInput.value).toBe("10");
+    expect(amtInput.value).toBe("100.000");
+    fireEvent.change(pctInput, { target: { value: "20" } });
+    expect(onChange).toHaveBeenLastCalledWith([
+      expect.objectContaining({ lineDiscountAmount: 200_000 }),
+    ]);
+    // Trước thuế 900.000, thuế 10% = 90.000, sau thuế = 990.000
+    expect(screen.getAllByText("900.000").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("90.000").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("990.000").length).toBeGreaterThan(0);
+  });
 });

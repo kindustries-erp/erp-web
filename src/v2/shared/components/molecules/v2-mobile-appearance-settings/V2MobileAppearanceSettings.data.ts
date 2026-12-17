@@ -1,6 +1,6 @@
 import { AppThemeEnum } from "@/core/config/appStore";
 import { V2ThemeGroup } from "@/v2/shared/theme";
-import { Palette, Sun, Moon, Sparkles } from "@/v2/shared/components";
+import { Palette, Sun, Moon, Sparkles } from "@/v2/shared/components/atoms";
 
 export const MOBILE_THEME_SECTIONS = [
   {

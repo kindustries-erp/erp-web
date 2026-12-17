@@ -15,6 +15,7 @@ Tra module cần sửa ở bảng dưới, rồi đọc `../../modules/<module>/
 | `cash-vouchers` | Tri thức frontend cho drawer tạo mới phiếu thu/chi tiền mặt (bản V2 trong src/v2/modules/cash-vouchers), được cầu nối V1 mở từ tab Sao kê ti… |
 | `cashflow-vouchers-garage` | Module tri thức Thu chi Garage V2 trong erp-web gồm lõi src/v2/core/cashflow-vouchers (kiểu phiếu, rule trạng thái và lệnh theo trạng thái, … |
 | `cashflow-vouchers-management` | Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/modules/cashflow-vouchers-management, route /cashflow-management-v2 chỉ admin, API … |
+| `chart-of-accounts-management` | Trang Hệ thống tài khoản kế toán V2 (/settings-accounts) và ô chọn tài khoản |
 | `company-profile-management` | Hồ sơ công ty V2 (Web Drawer-Only): core `src/v2/core/company-profile/` + module `src/v2/modules/company-profile-management/`, `shortName` c… |
 | `customer-care-garage` | Module Frontend V2 Chăm sóc khách garage qua Zalo OA (customer-care-garage) trong erp-web, ghép lõi họ customer-care-garage (`src/v2/core/cu… |
 | `debts-garage` | Module tri thức Công nợ Garage V2 trong erp-web gồm lõi src/v2/core/debts (kiểu, rule tuổi nợ/mốc/gộp/phạm vi, KPI, mốc thời gian, top list,… |
@@ -35,8 +36,10 @@ Tra module cần sửa ở bảng dưới, rồi đọc `../../modules/<module>/
 | `inventory-dashboard` | Module tri thức Dashboard Phân tích & Báo cáo Tồn kho Tổng quan trong ERP |
 | `inventory-movements-garage` | Module tri thức Frontend V2 cho Chứng từ kho Garage (danh sách gộp nhập mua hàng, nhập khác, xuất, điều chỉnh; thay trang Nhập kho Garage cũ… |
 | `items-garage` | Danh mục hàng Garage trong erp-web (trang /garage-items, core src/v2/core/items-garage gồm API, bảng, drawer xem/sửa) và gợi ý mã hàng cho b… |
+| `journal-entries-finance` | Trang Nhật ký chung V2 (/journal-entries-finance) - duyệt, từ chối, hủy, tạo bút toán chờ duyệt |
 | `loans-tool` | Module tri thức Frontend Quản lý Khoản Vay & Mô Phỏng Dòng Tiền (Loans & Cashflow Simulator V2) trong erp-web (v2/core/loans và v2/modules/l… |
 | `operating-expenses-garage` | Module tri thức Chi phí vận hành Garage V2 trong erp-web gồm lõi src/v2/core/operating-expenses (kiểu, rule nhóm chi phí, số tiền/OJ, kỳ, lặ… |
+| `posting-rules-finance` | Trang Quy tắc hạch toán V2 (/posting-rules-finance) |
 | `production-core` | Module tri thức Quản lý Lệnh sản xuất (Production Orders / Manufacturing Orders) trong erp-web |
 | `rbac-core` | Module tri thức Quản lý Phân quyền, Vai trò & RBAC Core (Roles, Permissions & User Role Assignments) trong erp-api (rbac-core) và erp-web |
 | `spreadsheet-personal` | Module Frontend V2 Bảng tính cá nhân giống Excel (/spreadsheet-personal, slug cũ /personal-spreadsheets chuyển hướng) thuộc nhóm CÁ NHÂN (se… |

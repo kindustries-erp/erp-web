@@ -10,6 +10,7 @@
 // Chạy: bun run e2e:garage-cashflow-splits
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
+import { focusTableSearch } from "./v2-table-helpers.mjs";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
 
 const API = resolveApiUrl();
@@ -21,8 +22,8 @@ if (!PASSWORD) throw new Error("Thiếu E2E_PASSWORD");
 const SHOTS = new URL("./.artifacts/", import.meta.url).pathname;
 mkdirSync(SHOTS, { recursive: true });
 
-const BASE = "/api/v2/cashflow-vouchers-garage";
-const LEDGER = "/api/v2/debts-garage/ledger";
+const BASE = "/api/v2/cashflow-garage/vouchers";
+const LEDGER = "/api/v2/cashflow-garage/debts/ledger";
 const TOTAL = 2000;
 const results = [];
 const check = (step, pass, detail = "") => {
@@ -180,7 +181,7 @@ const pickCase = async (index, code) => {
 let voucher = null;
 
 try {
-  await page.goto(`${WEB}/garage-cashflow-v2`, {
+  await page.goto(`${WEB}/cashflow-garage`, {
     waitUntil: "domcontentloaded",
   });
   await page.getByTestId("garage-cashflow-create").click();
@@ -305,31 +306,28 @@ try {
   );
 
   if (voucher?.id) {
-    await step("I1d V1 có một settlement mỗi phiếu DV", page, async () => {
-      const ok = [];
-      for (const s of voucher.splits) {
-        const rows = await v1Settlements(s.caseId);
-        ok.push(
-          rows.some(
-            (r) => r.id === s.id && Number(r.amount) === Number(s.amount),
-          ),
+    await step(
+      "I1d V1 không có settlement của phiếu V2 (không mirror)",
+      page,
+      async () => {
+        const ok = [];
+        for (const s of voucher.splits) {
+          const rows = await v1Settlements(s.caseId);
+          ok.push(!rows.some((r) => r.id === s.id));
+        }
+        check(
+          "I1d V1 không có settlement của phiếu V2 (không mirror)",
+          ok.length === 2 && ok.every(Boolean),
+          `khớp=${ok}`,
         );
-      }
-      check(
-        "I1d V1 có một settlement mỗi phiếu DV",
-        ok.length === 2 && ok.every(Boolean),
-        `khớp=${ok}`,
-      );
-    });
+      },
+    );
 
     await step(
       "I1e drawer xem liệt kê phiếu DV kèm số tiền",
       page,
       async () => {
-        await page
-          .getByPlaceholder("Tìm kiếm...")
-          .first()
-          .fill(voucher.voucherCode);
+        await (await focusTableSearch(page)).fill(voucher.voucherCode);
         const row = page
           .locator("tbody tr", { hasText: voucher.voucherCode })
           .first();

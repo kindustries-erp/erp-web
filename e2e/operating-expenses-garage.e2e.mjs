@@ -9,6 +9,7 @@
 // Chạy: bun run e2e:operating-expenses-garage
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
+import { focusTableSearch } from "./v2-table-helpers.mjs";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
 
 const API = resolveApiUrl();
@@ -128,7 +129,7 @@ const drawerSave = (page) =>
   page.getByRole("button", { name: "Lưu", exact: true }).last();
 const searchList = async (page, text) => {
   const wait = listResponse(page, (u) => u.searchParams.get("search") === text);
-  await page.getByPlaceholder("Tìm kiếm...").first().fill(text);
+  await (await focusTableSearch(page)).fill(text);
   await wait;
   await page.waitForTimeout(500);
 };

@@ -39,7 +39,7 @@ export function useV2DesktopDrawerRoutes<T>(
             ...viewPresets.filterPresets,
             openCreate: () => {
               setInlineCreateMode("filter");
-              setRequestedTab(V2FilterDrawerTab.PRESETS);
+              setRequestedTab(V2FilterDrawerTab.COLUMNS);
               panel.setOpen(true);
             },
           }

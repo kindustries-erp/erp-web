@@ -17,7 +17,7 @@ describe("GarageWorkshopTimeFields", () => {
       />,
     );
     expect(document.querySelector('input[type="datetime-local"]')).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Bắt đầu lúc – Giờ" }));
+    fireEvent.click(screen.getByRole("button", { name: "Bắt đầu lúc" }));
     fireEvent.click(
       within(screen.getByRole("listbox", { name: "Phút" })).getByRole(
         "option",
@@ -31,7 +31,7 @@ describe("GarageWorkshopTimeFields", () => {
     expect(onChange).toHaveBeenLastCalledWith({
       startedAt: "2026-11-24T09:30",
     });
-    expect(screen.queryByLabelText("Kết thúc lúc – Giờ")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Kết thúc lúc" })).toBeNull();
     rerender(
       <GarageWorkshopTimeFields
         startedAt="2026-11-24T08:00"
@@ -42,8 +42,8 @@ describe("GarageWorkshopTimeFields", () => {
       />,
     );
     expect(
-      screen.getByRole("button", { name: "Kết thúc lúc – Giờ" }),
-    ).toHaveTextContent("09:00");
+      screen.getByRole("button", { name: "Kết thúc lúc" }),
+    ).toHaveTextContent("24/11/2026 09:00");
     vi.useRealTimers();
   });
 });

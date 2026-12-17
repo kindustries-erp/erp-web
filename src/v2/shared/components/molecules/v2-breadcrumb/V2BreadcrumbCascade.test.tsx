@@ -82,4 +82,44 @@ describe("V2BreadcrumbCascade", () => {
     );
     expect(onClose).toHaveBeenCalled();
   });
+
+  it("chèn divider giữa V1 và V2 ở cột trái và cột phải khi có cả hai nhóm", () => {
+    const mixedMenu: V2BreadcrumbMenuData = {
+      section: {
+        id: "sec-sales",
+        items: [
+          { ...leaf("erp-customers") },
+          { ...leaf("customers-v2"), isV2: true },
+          {
+            ...leaf("garage"),
+            icon: Wrench,
+            children: [
+              leaf("garage-cases"),
+              { ...leaf("cases-garage"), isV2: true },
+            ],
+          },
+        ],
+      },
+      activeId: "garage",
+      currentId: "garage-cases",
+      onNavigate: vi.fn(),
+    };
+    render(<V2BreadcrumbCascade menu={mixedMenu} onClose={vi.fn()} />);
+    expect(
+      screen.getByTestId("breadcrumb-cascade-left-version-divider"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId("breadcrumb-cascade-right-version-divider"),
+    ).toBeInTheDocument();
+  });
+
+  it("không render divider khi chỉ có item V1", () => {
+    renderCascade();
+    expect(
+      screen.queryByTestId("breadcrumb-cascade-left-version-divider"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("breadcrumb-cascade-right-version-divider"),
+    ).not.toBeInTheDocument();
+  });
 });

@@ -1,4 +1,5 @@
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
+import type { V2StatsResponse } from "@/v2/shared/types/v2-stats";
 import type {
   InvoiceBranchRef,
   InvoiceColumnOptionsResponseDto,
@@ -77,6 +78,17 @@ export const invoicesFinanceApi = {
     return data.data;
   },
 
+  /** Gán hoặc bỏ phân loại cho nhiều hóa đơn */
+  bulkSetCategory: async (
+    ids: string[],
+    categoryId: string | null,
+  ): Promise<void> => {
+    await v2HttpClient.patch(`${V2_INVOICES_URL}/bulk-set-category`, {
+      ids,
+      categoryId,
+    });
+  },
+
   /** Xóa mềm hóa đơn nháp qua API V2 */
   remove: async (id: string): Promise<void> => {
     await v2HttpClient.delete(`${V2_INVOICES_URL}/${id}`);
@@ -103,23 +115,19 @@ export const invoicesFinanceApi = {
     return data;
   },
 
-  /** Cấn trừ hóa đơn với giao dịch ngân hàng / sổ quỹ */
-  linkVouchers: async (
-    id: string,
-    payload: { bankTransactionId: string; netOffAmount?: number }[],
-  ): Promise<{ message: string }> => {
-    const { data } = await v2HttpClient.post<{ message: string }>(
-      `${V1_BASE_URL}/${id}/net-off-vouchers`,
-      payload,
-    );
-    return data;
-  },
-
   /** Tải toàn bộ file đính kèm hóa đơn dưới dạng ZIP qua API V2 */
   downloadAttachmentsZip: async (id: string): Promise<Blob> => {
     const { data } = await v2HttpClient.get<Blob>(
       `${V2_INVOICES_URL}/${id}/attachments/zip`,
       { responseType: "blob" },
+    );
+    return data;
+  },
+
+  /** Số liệu chip tab tháng hiện tại theo khung `V2StatsResponse` (`GET /api/v2/invoices/stats`). */
+  getV2Stats: async (): Promise<V2StatsResponse> => {
+    const { data } = await v2HttpClient.get<V2StatsResponse>(
+      `${V2_INVOICES_URL}/stats`,
     );
     return data;
   },

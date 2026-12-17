@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "layer": "web",
+  "family": "reconciliation",
+  "entity": "Reconciliation",
+  "barrel": "src/v2/core/reconciliation/index.ts",
+  "localeNamespace": "reconciliation",
+  "exports": null
+}

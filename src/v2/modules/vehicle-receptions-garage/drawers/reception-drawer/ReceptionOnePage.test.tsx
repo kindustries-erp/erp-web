@@ -48,7 +48,8 @@ describe("ReceptionOnePage", () => {
     expect(screen.getByTestId("info")).toBeInTheDocument();
     expect(screen.getByTestId("checks-RECEPTION")).toBeInTheDocument();
     expect(screen.getByTestId("photos")).toBeInTheDocument();
-    expect(screen.getAllByRole("button")).toHaveLength(3);
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    expect(document.querySelectorAll("[data-section-key]").length).toBe(3);
   });
 
   it("không có phần kiểm tra lúc giao (nằm ở tab riêng của drawer)", () => {
@@ -62,6 +63,5 @@ describe("ReceptionOnePage", () => {
       />,
     );
     expect(screen.queryByTestId("checks-DELIVERY")).not.toBeInTheDocument();
-    expect(screen.getAllByRole("button")).toHaveLength(3);
   });
 });

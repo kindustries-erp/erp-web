@@ -34,6 +34,7 @@ beforeEach(() => {
       setSearch,
       classification: null,
       setClassification: vi.fn(),
+      isFetching: false,
       refetch,
     },
     tr: { canAdd: true, openAdd },
@@ -61,31 +62,48 @@ describe("GarageWorkshopProgressEmbedded", () => {
     expect(refetch).toHaveBeenCalledTimes(1);
   });
 
-  it("dropdown chia nhóm Tra cứu / Thao tác mở được Xuất Excel, Sơ đồ quy trình, Đồng bộ", () => {
+  it("dropdown chia nhóm Tra cứu / Thao tác mở được Xuất Excel, Sơ đồ quy trình và không có Đồng bộ hay Làm mới", () => {
     const onOpenExport = vi.fn();
-    const onOpenSync = vi.fn();
     const onOpenGuide = vi.fn();
     render(
       <GarageWorkshopProgressEmbedded
-        canSync
         onOpenExport={onOpenExport}
-        onOpenSync={onOpenSync}
         onOpenGuide={onOpenGuide}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Thao tác khác" }));
     expect(screen.getByText("Tra cứu")).toBeTruthy();
     expect(screen.getByText("Thao tác")).toBeTruthy();
+    expect(screen.queryByText("Đồng bộ")).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "Làm mới" })).toBeNull();
     fireEvent.click(screen.getByText("Xuất Excel"));
     expect(onOpenExport).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Thao tác khác" }));
     fireEvent.click(screen.getByText("Sơ đồ quy trình"));
     expect(onOpenGuide).toHaveBeenCalledTimes(1);
+  });
 
-    fireEvent.click(screen.getByRole("button", { name: "Thao tác khác" }));
-    fireEvent.click(screen.getByText("Đồng bộ"));
-    expect(onOpenSync).toHaveBeenCalledTimes(1);
+  it("nút Làm mới không có label, có animation quay và disabled khi đang tải", () => {
+    vi.mocked(useGarageWorkshopScreen).mockReturnValue({
+      vm: {
+        search: "51A",
+        setSearch,
+        classification: null,
+        setClassification: vi.fn(),
+        isFetching: true,
+        refetch,
+      },
+      tr: { canAdd: true, openAdd },
+      sc: {},
+      scope: "current",
+      setScope: vi.fn(),
+    } as never);
+    render(<GarageWorkshopProgressEmbedded />);
+    const refreshBtn = screen.getByRole("button", { name: "Làm mới" });
+    expect(refreshBtn).toBeDisabled();
+    expect(refreshBtn.textContent).toBe("");
+    expect(refreshBtn.querySelector("svg")).toHaveClass("animate-spin");
   });
 
   it("mobile: board nhận isDesktop=false", () => {

@@ -26,7 +26,12 @@ export const cashflowVouchersEn: typeof cashflowVouchersVi = {
     loadingSuggestions: "Looking for matching invoices...",
     score: "Score {{score}}",
     link: "Link",
-    pick: "Pick another invoice",
+    searchPlaceholder:
+      "Invoice no., series, partner, tax code, description, amount",
+    searchFields: "Search by: {{fields}}",
+    notFound: "No invoice found",
+    results: "Search results",
+    direction: { IN: "Purchase", OUT: "Sales" },
   },
   partner: {
     label: "Party",

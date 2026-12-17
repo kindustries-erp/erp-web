@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import { V2Combobox } from "./V2Combobox";
 
 const options = [
@@ -8,7 +8,8 @@ const options = [
 ];
 
 describe("V2Combobox onSearchChange", () => {
-  it("reports each typed query so the caller can search on the server", () => {
+  it("reports the typed query after the debounce so the caller searches once", () => {
+    vi.useFakeTimers();
     const onSearchChange = vi.fn();
     render(
       <V2Combobox
@@ -25,7 +26,11 @@ describe("V2Combobox onSearchChange", () => {
       target: { value: "1847" },
     });
 
-    expect(onSearchChange).toHaveBeenLastCalledWith("1847");
+    expect(onSearchChange).not.toHaveBeenCalled();
+
+    act(() => vi.advanceTimersByTime(300));
+    expect(onSearchChange.mock.calls).toEqual([["1847"]]);
+    vi.useRealTimers();
   });
 
   it("works without onSearchChange (backward compatible)", () => {

@@ -2,11 +2,17 @@ import * as React from "react";
 import { cn } from "@/v2/shared/utils/cn";
 import {
   formatV2TopNavLabel,
+  splitNavItemsByVersion,
   V2_TOP_NAV_ITEM_ACTIVE_CLASS,
   V2_TOP_NAV_ITEM_IDLE_CLASS,
   type V2NavItem,
 } from "@/v2/shared/types";
-import { V2Button, V2Text, V2Icon } from "@/v2/shared/components/atoms";
+import {
+  V2Button,
+  V2Divider,
+  V2Icon,
+  V2Text,
+} from "@/v2/shared/components/atoms";
 import { V2TopNavMegaMenuVariant } from "./V2TopNavMegaMenu.type";
 
 export function resolveMegaMenuGridVariant(
@@ -72,6 +78,48 @@ export function MegaMenuLeafItem({
   );
 }
 
+export function MegaMenuDirectGrid({
+  items,
+  gridClassName,
+  activeId,
+  onSelect,
+  onContextMenu,
+}: {
+  items: V2NavItem[];
+  gridClassName: string;
+  activeId?: string;
+  onSelect: (item: V2NavItem) => void;
+  onContextMenu?: (item: V2NavItem, e: React.MouseEvent) => void;
+}) {
+  const { v1Items, v2Items, hasBoth } = splitNavItemsByVersion(items);
+  const renderGrid = (list: V2NavItem[]) => (
+    <div className={gridClassName}>
+      {list.map((it) => (
+        <MegaMenuLeafItem
+          key={it.id}
+          item={it}
+          isActive={activeId === it.id}
+          onSelect={onSelect}
+          onContextMenu={onContextMenu}
+        />
+      ))}
+    </div>
+  );
+
+  if (!hasBoth) return renderGrid(items);
+
+  return (
+    <div className="space-y-2">
+      {renderGrid(v1Items)}
+      <V2Divider
+        orientation="horizontal"
+        data-testid="mega-menu-version-divider"
+      />
+      {renderGrid(v2Items)}
+    </div>
+  );
+}
+
 export function MegaMenuGroupCard({
   title,
   items,
@@ -85,6 +133,21 @@ export function MegaMenuGroupCard({
   onSelect: (item: V2NavItem) => void;
   onContextMenu?: (item: V2NavItem, e: React.MouseEvent) => void;
 }) {
+  const { v1Items, v2Items, hasBoth } = splitNavItemsByVersion(items);
+  const renderLeaves = (list: V2NavItem[]) => (
+    <div className="space-y-0.5">
+      {list.map((leaf) => (
+        <MegaMenuLeafItem
+          key={leaf.id}
+          item={leaf}
+          isActive={activeId === leaf.id}
+          onSelect={onSelect}
+          onContextMenu={onContextMenu}
+        />
+      ))}
+    </div>
+  );
+
   return (
     <div className="rounded-xl bg-[color:var(--background)] border border-[color:var(--item-border,var(--border))] p-2.5 space-y-0.5">
       {title && (
@@ -98,17 +161,18 @@ export function MegaMenuGroupCard({
           {formatV2TopNavLabel(title)}
         </V2Text>
       )}
-      <div className="space-y-0.5">
-        {items.map((leaf) => (
-          <MegaMenuLeafItem
-            key={leaf.id}
-            item={leaf}
-            isActive={activeId === leaf.id}
-            onSelect={onSelect}
-            onContextMenu={onContextMenu}
+      {hasBoth ? (
+        <div className="space-y-1.5">
+          {renderLeaves(v1Items)}
+          <V2Divider
+            orientation="horizontal"
+            data-testid="mega-menu-group-version-divider"
           />
-        ))}
-      </div>
+          {renderLeaves(v2Items)}
+        </div>
+      ) : (
+        renderLeaves(items)
+      )}
     </div>
   );
 }

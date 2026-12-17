@@ -320,6 +320,16 @@ export function ErpInvoiceDetailDrawer({ open, onClose, invoice }) {
 - Vạch kéo trên bottom sheet mobile dùng atom `V2GrabHandle`.
 - Khối bố cục dùng `V2Stack` (có `shrink-0` khi nằm trong vùng cuộn `flex-col`, vì `V2Stack` có `min-h-0`); vạch ngăn trong panel mobile dùng `V2Divider`.
 
+## Nút hành động ở footer (bắt buộc)
+
+- Hành động chính của drawer (Lưu, Hủy, Cấn trừ, Áp dụng…) truyền qua `actions` của `V2StandardDrawer`, không đặt nút trong thân. Nút của từng dòng và nút phụ trong khối (gỡ, chọn nhanh, tải file) giữ tại chỗ.
+- Drawer giữ state (form, phiếu nháp, lựa chọn) rồi truyền xuống panel của core qua props. Nhờ vậy đổi tab không mất dữ liệu. Mẫu: `CashflowManagementDrawer.hook.ts`, `CashflowReconciliationDrawer`.
+- Mobile không có nút sửa ở header: drawer có chế độ sửa phải đưa nút "Chỉnh sửa" xuống footer khi `isMobile`.
+
+## Tìm kiếm server trong `V2Combobox`
+
+- `onSearchChange` đã được trì hoãn 300ms trong component (`searchDebounceMs`, chuỗi rỗng báo ngay, đang chờ thì hiện đang tải). Nơi dùng không tự debounce thêm.
+
 ## DrawerSection (molecule) — đủ chuẩn
 
 - Thu gọn/mở rộng giống DrawerSection V1: nội dung luôn nằm trong DOM, animate `grid-template-rows` và `opacity` (300ms). Khi thu gọn: `aria-hidden` và `inert` để không focus/tương tác được.
@@ -351,7 +361,7 @@ Mỗi thanh điều hướng trong drawer chỉ dùng cho một việc:
 - Trạng thái mục: `item.status` (`V2SectionStatus`): `empty` số trong vòng nét đứt, `partial` vòng tiến độ màu warning theo `item.progress` (0–1, tỉ lệ ô bắt buộc đã điền), `complete` vòng success có ✓, `error` vòng danger "!" nảy và nhấp nháy viền (keyframe `v2-ring` dùng `--destructive`), chữ `text-destructive`. Màu lấy từ `v2Tone` (xem `erp-web-truth/references/ui-shell-and-theme.md` mục 4), không viết cứng. `item.hint` hiện trong tooltip và chữ ẩn (`<label>, <trạng thái>: <hint>, đang xem`). Không truyền `status` thì chỉ có số thứ tự. Thuộc tính để test: `data-section-nav-item=<key>`, `data-label`, `data-status`, nhãn `[data-section-nav-label]` (nhãn ngắn, không có khi mục bị thu gọn).
 - Phân tầng: shared chỉ vẽ trạng thái; luật tính trạng thái nằm ở core của họ (mẫu `garageVoucherSectionStates` trong `GarageCaseVoucherForm.status.ts`); module ghép dữ liệu riêng (QR, số tệp) vào luật đó (mẫu `useGarageCashflowSectionNav`).
 - Mục đang xem tính theo vị trí cuộn (không dùng IntersectionObserver); cuộn hết thì chọn mục cuối.
-- Bấm mục (KINDU-3240): `jump` khóa scroll-spy vào mục vừa bấm (`createV2SectionLock` trong `v2SectionNav.lock.ts`) để sự kiện cuộn trung gian của `scrollIntoView` mượt không kéo mục đang xem về mục cũ. Mở khóa khi `scrollend`, khi hết cuộn 120ms (chưa cuộn sau 300ms), chậm nhất 1,2s, hoặc khi người dùng tự lăn chuột/chạm/bấm phím ngoài thanh. Mở khóa không dò lại ngay; lần cuộn kế tiếp mới dò. Tiến độ cuộn vẫn cập nhật trong lúc khóa.
+- Bấm mục (KINDU-3240): `jump` khóa scroll-spy vào mục vừa bấm (`createV2SectionLock` trong `v2SectionNav.lock.ts`) để sự kiện cuộn trung gian của `scrollIntoView` mượt không kéo mục đang xem về mục cũ. Mở khóa khi `scrollend`, khi hết cuộn 120ms (chưa cuộn sau 300ms), chậm nhất 1,2s, hoặc khi người dùng tự lăn chuột/chạm/bấm phím ngoài thanh. Nếu trước khi cuộn đo được vùng cuộn còn phải đi (`v2SectionScrollDistance` > 2px, đã trừ phần chạm đáy) thì bỏ mốc chờ 300ms: cuộn mượt có thể bắt đầu muộn khi drawer bận vẽ, mở khóa sớm làm mục đang xem giật về mục giữa đường (KINDU-4982). Mở khóa không dò lại ngay; lần cuộn kế tiếp mới dò. Tiến độ cuộn vẫn cập nhật trong lúc khóa.
 - Pill trượt bằng `transform: translate3d` + width/height (220ms, `cubic-bezier(0.22,1,0.36,1)`), không đổi `left/top`; lần đặt đầu không có hiệu ứng (`data-ready`). Pill, nút mục và ô tổng kết bo `rounded-md` (8px) như nút và badge của app; số/✓ trong vòng giữ tròn.
 - Khoảng cách và viền (KINDU-3256): khung cuộn ngang có `px-px` để viền `ring-1` của pill ở mục đầu/cuối không bị `overflow` cắt. Nav dùng `-mt-1 sm:-mt-2 md:-mt-[10px]` kèm mốc dính `-top-*` bằng đúng lề đó (sticky `top-0` giữ nav ở mép padding nên lề âm mất tác dụng) và `-mb-1`: nút mục cách mép trên khung cuộn và cách nhóm đầu đều 12px, bằng `gap-3` của form. Các con số này bù padding `V2StandardDrawer` (12/16/18px); dùng nav ở khung có padding khác thì chỉnh lại.
 - Cuộn từ code: `revealV2Section(key, scope)` (helper của `v2-section-nav`) phát sự kiện mở nhóm rồi `scrollIntoView` ở frame sau; trả `false` khi không tìm thấy nhóm. Lưu bị chặn: tính nhóm lỗi đầu tiên, gọi reveal **sau** lần render có lỗi (mẫu `useGarageCashflowSectionNav.requestReveal`).
@@ -414,6 +424,7 @@ Drawer V2 ở `mode="view"` hiển thị **nhãn - giá trị** (từng dòng, k
 
 ## 3. Mở V2 drawer chồng lên drawer v1 (DrawerModal)
 
+- Popover, bottom sheet portal ra `<body>` nên lấy lớp của drawer chứa nó qua `useV2OverlayZIndex` (`@/v2/shared/context/V2DrawerLayerContext`); drawer truyền lớp thực tế, kể cả toàn màn hình. Overlay mới mở từ trong drawer phải dùng hook này, không đặt z-index cứng.
 - `V2StandardDrawer` nhận prop `baseZIndex`. Mặc định z-index tầng đầu là `V2_BASE_DRAWER_Z_INDEX` (50), đủ cho các trang V2.
 - Drawer v1 (`DrawerModal`) có overlay z = 400 + 50 mỗi tầng. Mở V2 drawer trong drawer v1 thì phải truyền `baseZIndex={V2_ABOVE_V1_DRAWER_Z_INDEX}` (600), nếu không drawer V2 sẽ nằm sau drawer v1.
 - Lưu ý: z 600 cao hơn `V2Popover` (450), nên popover/dropdown V2 mở từ bên trong drawer này sẽ bị che. Chưa đặt popover/dropdown trong drawer này cho đến khi đổi mức z.

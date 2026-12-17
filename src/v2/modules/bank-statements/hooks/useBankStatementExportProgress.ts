@@ -2,14 +2,26 @@ import {
   useExportJobProgress,
   type ExportJobProgressConfig,
 } from "@/v2/core/export-jobs";
-import { bankStatementExportApi } from "../api/bankStatementExportApi";
+import {
+  BANK_STATEMENT_EXPORT_STREAM_PATH,
+  bankStatementExportApi,
+  CASHFLOW_MANAGEMENT_EXPORT_STREAM_PATH,
+  cashflowManagementExportApi,
+  type BankStatementExportApi,
+} from "../api/bankStatementExportApi";
 import { useBankStatementExportProgressStore } from "../stores/useBankStatementExportProgressStore";
 
-const CONFIG: ExportJobProgressConfig = {
-  streamPath: "/api/v1/bank-transactions-core/export/excel/progress/stream",
+/** Nguồn xuất: V1 (`bank-transactions-core`) hoặc dòng tiền V2 (`cashflow-vouchers-management`). */
+export type BankStatementExportVariant = "legacy" | "cashflow";
+
+const buildConfig = (
+  streamPath: string,
+  api: BankStatementExportApi,
+): ExportJobProgressConfig => ({
+  streamPath,
   processId: "bank-statement-xlsx-export",
   useStore: useBankStatementExportProgressStore,
-  downloadFile: (jobId) => bankStatementExportApi.downloadBackgroundFile(jobId),
+  downloadFile: (jobId) => api.downloadBackgroundFile(jobId),
   defaultFileName: "sao_ke.xlsx",
   logLabel: "xuất sao kê",
   text: {
@@ -22,11 +34,24 @@ const CONFIG: ExportJobProgressConfig = {
       fallback: "Không có file nào đang sẵn sàng.",
     },
   },
+});
+
+/** Cấu hình dựng sẵn ở mức module để tham chiếu ổn định giữa các lần render. */
+const CONFIGS: Record<BankStatementExportVariant, ExportJobProgressConfig> = {
+  legacy: buildConfig(
+    BANK_STATEMENT_EXPORT_STREAM_PATH,
+    bankStatementExportApi,
+  ),
+  cashflow: buildConfig(
+    CASHFLOW_MANAGEMENT_EXPORT_STREAM_PATH,
+    cashflowManagementExportApi,
+  ),
 };
 
 /**
  * Nghe tiến độ xuất sao kê qua SSE và cung cấp tải file đã sẵn sàng.
- * Khi token đổi thì kết nối lại.
+ * Khi token đổi thì kết nối lại. Mặc định dùng nguồn V1.
  */
-export const useBankStatementExportProgress = () =>
-  useExportJobProgress(CONFIG);
+export const useBankStatementExportProgress = (
+  variant: BankStatementExportVariant = "legacy",
+) => useExportJobProgress(CONFIGS[variant]);

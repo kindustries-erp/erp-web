@@ -22,6 +22,11 @@ vi.mock("../api/casesApi", () => ({
     detail: vi.fn().mockResolvedValue(null),
   },
 }));
+vi.mock("../api/casesDashboardApi", () => ({
+  casesDashboardApi: {
+    stats: vi.fn().mockResolvedValue({}),
+  },
+}));
 const permission = vi.hoisted(() => ({
   allowed: true,
   /** Tài nguyên bị từ chối riêng, ví dụ `garage_workshop`. */
@@ -35,19 +40,28 @@ vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
     !permission.denied.includes(p.collection) &&
     !(p.action && permission.deniedActions.includes(p.action)),
 }));
+// Không mock thì truy vấn số liệu tab gọi HTTP thật, treo và khóa nút Làm mới.
+vi.mock("./useGarageCasesTabStats", () => ({
+  useGarageCasesTabStats: () => undefined,
+}));
 vi.mock("./GarageWorkshopProgressPage.embedded", () => ({
   GarageWorkshopProgressEmbedded: ({ branchId }: { branchId?: string }) => (
     <div data-testid="workshop-tab" data-branch={branchId ?? ""} />
   ),
 }));
-vi.mock("../drawers/GarageCaseSyncDrawer", () => ({
-  GarageCaseSyncDrawer: ({ onClose }: { onClose: () => void }) => (
-    <button data-testid="sync-drawer" onClick={onClose} />
-  ),
-}));
-vi.mock("../drawers/GarageCaseExportDrawer", () => ({
-  GarageCaseExportDrawer: ({ tableParams }: { tableParams: object }) => (
-    <button data-testid="export-drawer" value={JSON.stringify(tableParams)} />
+vi.mock("../drawers/GarageExportDrawer", () => ({
+  GarageExportDrawer: ({
+    defaultKind,
+    tableParams,
+  }: {
+    defaultKind?: string;
+    tableParams?: object;
+  }) => (
+    <button
+      data-testid="export-drawer"
+      data-kind={defaultKind ?? ""}
+      value={JSON.stringify(tableParams ?? {})}
+    />
   ),
 }));
 vi.mock("./CasesDashboardGaragePage", () => ({
@@ -56,8 +70,8 @@ vi.mock("./CasesDashboardGaragePage", () => ({
   ),
 }));
 
-vi.mock("../drawers/GarageCaseDetailDrawer", () => ({
-  GarageCaseDetailDrawer: ({
+vi.mock("../drawers/CasesGarageDetailDrawer", () => ({
+  CasesGarageDetailDrawer: ({
     caseId,
     onClose,
   }: {
@@ -108,14 +122,33 @@ describe("trang phiếu dịch vụ garage V2", () => {
       });
   });
 
-  it("mặc định mở Tổng quan và chưa tải danh sách phiếu", () => {
-    renderAt("/garage-cases-v2");
+  it("mặc định mở Tổng quan, có nút Làm mới (ẩn ở tab khác) và bấm Làm mới invalidate dashboard", async () => {
+    window.history.replaceState(null, "", "/cases-garage");
+    const qc = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const spy = vi.spyOn(qc, "invalidateQueries");
+    render(
+      <QueryClientProvider client={qc}>
+        <GarageCasesPage />
+      </QueryClientProvider>,
+    );
     expect(screen.getByTestId("dashboard").dataset.embedded).toBe("true");
     expect(casesApi.list).not.toHaveBeenCalled();
+
+    const reloadBtn = screen.getByTestId("cases-garage-overview-reload");
+    expect(reloadBtn).toHaveAttribute("aria-label", "Làm mới");
+    expect(reloadBtn.textContent).toBe("");
+    await waitFor(() => expect(reloadBtn).not.toBeDisabled());
+    fireEvent.click(reloadBtn);
+    expect(spy).toHaveBeenCalledWith({ queryKey: ["cases-dashboard-garage"] });
+
+    fireEvent.click(screen.getByText("Phiếu dịch vụ"));
+    expect(screen.queryByTestId("cases-garage-overview-reload")).toBeNull();
   });
 
   it("?tab=workshop mở Tiến độ xưởng nhúng và truyền chi nhánh của shell", () => {
-    window.history.replaceState(null, "", "/garage-cases-v2?tab=workshop");
+    window.history.replaceState(null, "", "/cases-garage?tab=workshop");
     render(
       <QueryClientProvider client={new QueryClient()}>
         <GarageCasesPage branchId="B1" />
@@ -127,13 +160,13 @@ describe("trang phiếu dịch vụ garage V2", () => {
 
   it("thiếu quyền garage_workshop thì không có tab Tiến độ xưởng", () => {
     permission.denied = ["garage_workshop"];
-    renderAt("/garage-cases-v2");
+    renderAt("/cases-garage");
     expect(screen.queryByText("Tiến độ xưởng")).toBeNull();
     expect(screen.getByText("Phiếu dịch vụ")).toBeTruthy();
   });
 
   it("có quyền thì chip Tiến độ xưởng nằm sau Phiếu dịch vụ", () => {
-    renderAt("/garage-cases-v2");
+    renderAt("/cases-garage");
     const labels = ["Tổng quan", "Phiếu dịch vụ", "Tiến độ xưởng"].map((l) =>
       screen.getByText(l),
     );
@@ -145,7 +178,7 @@ describe("trang phiếu dịch vụ garage V2", () => {
 
   it("?tab=cases tải danh sách theo query trên URL, kèm khóa tổng của cột", async () => {
     renderAt(
-      "/garage-cases-v2?tab=cases&cases.page=2&cases.q=PDV&cases.sort=-caseDate",
+      "/cases-garage?tab=cases&cases.page=2&cases.q=PDV&cases.sort=-caseDate",
     );
     await waitFor(() => expect(casesApi.list).toHaveBeenCalled());
     const params = vi.mocked(casesApi.list).mock.calls[0][0]!;
@@ -159,8 +192,8 @@ describe("trang phiếu dịch vụ garage V2", () => {
         "outstandingAmount",
         "costProgress",
         "remainingPayable",
-        "customerReceivableAmount",
-        "insurerReceivableAmount",
+        "customerOutstandingAmount",
+        "insurerOutstandingAmount",
       ].sort(),
     );
     expect(screen.queryByTestId("dashboard")).toBeNull();
@@ -173,7 +206,7 @@ describe("trang phiếu dịch vụ garage V2", () => {
 
   it("chọn nhiều phiếu đẩy tổng hợp subtotal lên store", async () => {
     useV2SelectionSummaryStore.setState({ owner: null, payload: null });
-    renderAt("/garage-cases-v2?tab=cases");
+    renderAt("/cases-garage?tab=cases");
     await screen.findByText("PDV2611-0001");
     const checkboxes = screen.getAllByRole("checkbox");
     expect(checkboxes.length).toBeGreaterThanOrEqual(2);
@@ -186,7 +219,7 @@ describe("trang phiếu dịch vụ garage V2", () => {
   });
 
   it("bấm số chứng từ ghi ?open= và giữ tab", async () => {
-    renderAt("/garage-cases-v2?tab=cases");
+    renderAt("/cases-garage?tab=cases");
     const item = caseItem();
     await screen.findAllByText(item.caseCode);
     // Danh mục phân loại tải xong thì cột được dựng lại, nên lấy lại nút ở mỗi lần thử.
@@ -200,7 +233,7 @@ describe("trang phiếu dịch vụ garage V2", () => {
 
   it("?open= mở drawer, đóng thì bỏ tham số", () => {
     renderAt(
-      "/garage-cases-v2?tab=overview&open=13761f5c-c721-47c7-8194-dc8f782a80b4&openMode=edit",
+      "/cases-garage?tab=overview&open=13761f5c-c721-47c7-8194-dc8f782a80b4&openMode=edit",
     );
     const drawer = screen.getByTestId("case-drawer") as HTMLButtonElement;
     expect(drawer.value).toBe("13761f5c-c721-47c7-8194-dc8f782a80b4");
@@ -210,7 +243,7 @@ describe("trang phiếu dịch vụ garage V2", () => {
   });
 
   it("?cases.status= lọc theo nhóm trạng thái", async () => {
-    renderAt("/garage-cases-v2?tab=cases&cases.status=completed");
+    renderAt("/cases-garage?tab=cases&cases.status=completed");
     await waitFor(() => expect(casesApi.list).toHaveBeenCalled());
     expect(vi.mocked(casesApi.list).mock.calls[0][0]!.column_filters).toBe(
       '{"statusTab":["completed"]}',
@@ -221,26 +254,18 @@ describe("trang phiếu dịch vụ garage V2", () => {
     const Guide = ({ onClose }: { onClose: () => void }) => (
       <button data-testid="guide" onClick={onClose} />
     );
-    renderAt("/garage-cases-v2", Guide);
+    renderAt("/cases-garage", Guide);
     expect(screen.queryByTestId("guide")).toBeNull();
     fireEvent.click(
-      screen.getByRole("button", { name: /^(Thao tác khác|More actions)$/ }),
+      screen.getByRole("button", { name: /^(Thao tác|Actions)$/ }),
     );
     fireEvent.click(screen.getByText(/Sơ đồ quy trình|Workflow guide/));
     fireEvent.click(screen.getByTestId("guide"));
     expect(screen.queryByTestId("guide")).toBeNull();
   });
 
-  it("nút Đồng bộ ở tab Tổng quan mở drawer đồng bộ; thiếu quyền thì ẩn nút Đồng bộ", () => {
-    const first = renderAt("/garage-cases-v2");
-    expect(screen.queryByTestId("sync-drawer")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /^(Đồng bộ|Sync)$/ }));
-    fireEvent.click(screen.getByTestId("sync-drawer"));
-    expect(screen.queryByTestId("sync-drawer")).toBeNull();
-    first.unmount();
-
-    permission.deniedActions = ["create"];
-    renderAt("/garage-cases-v2");
+  it("tab Tổng quan hiển thị nút Thao tác và không còn nút Đồng bộ", () => {
+    renderAt("/cases-garage");
     expect(
       screen.queryByRole("button", { name: /^(Đồng bộ|Sync)$/ }),
     ).toBeNull();
@@ -251,7 +276,7 @@ describe("trang phiếu dịch vụ garage V2", () => {
 
   it("Xuất Excel trên ?tab=cases nằm trong dropdown nút hành động và nhận đúng bộ lọc", async () => {
     renderAt(
-      "/garage-cases-v2?tab=cases&cases.q=PDV&cases.sort=-caseDate&cases.status=completed",
+      "/cases-garage?tab=cases&cases.q=PDV&cases.sort=-caseDate&cases.status=completed",
     );
     await screen.findAllByText(caseItem().caseCode);
     expect(

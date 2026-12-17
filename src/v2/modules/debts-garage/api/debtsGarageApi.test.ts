@@ -150,10 +150,9 @@ describe("debtsGarageApi", () => {
   it("analytics theo cách gộp; mốc thời gian trả summary", async () => {
     http.get.mockResolvedValueOnce({ data: { summary: {} } });
     await api.analytics("party");
-    expect(http.get).toHaveBeenLastCalledWith(
-      `${DEBTS_GARAGE_BASE}/analytics`,
-      { params: { groupBy: "party" } },
-    );
+    expect(http.get).toHaveBeenLastCalledWith(`${DEBTS_GARAGE_BASE}/overview`, {
+      params: { groupBy: "party" },
+    });
 
     const summary = { horizon: "overdue31To60" };
     http.get.mockResolvedValueOnce({
@@ -161,7 +160,7 @@ describe("debtsGarageApi", () => {
     });
     const r = await api.horizonCases("overdue31To60", query, "vehicle");
     expect(http.get.mock.calls[1][0]).toBe(
-      `${DEBTS_GARAGE_BASE}/analytics/time-horizons/overdue31To60/cases`,
+      `${DEBTS_GARAGE_BASE}/overview/time-horizons/overdue31To60/cases`,
     );
     expect(r.summary).toBe(summary);
     expect(r.total).toBe(7);

@@ -1,4 +1,4 @@
-// E2E Công nợ garage V2 (/garage-cashflow-v2, trước là /garage-debts-v2), plan garage-debts-v2 mục 4.1.3.
+// E2E Công nợ garage V2 (/cashflow-garage, trước là /garage-debts-v2), plan garage-debts-v2 mục 4.1.3.
 // A. Tải trang: tab Tổng quan, thẻ KPI và mốc thời gian.
 // B. Tab Phải thu: mặc định "Còn nợ" (scope=outstanding); chọn "Tất cả" → scope=all, nhiều dòng hơn hoặc bằng.
 // C. Bấm biển số mở drawer xe: thẻ thu/trả/chênh lệch, bảng phiếu.
@@ -10,6 +10,7 @@
 // Chạy: bun run e2e:garage-debts-v2
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
+import { focusTableSearch } from "./v2-table-helpers.mjs";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
 
 const API = resolveApiUrl();
@@ -23,8 +24,8 @@ if (!PASSWORD) {
 }
 const SHOTS = new URL("./.artifacts/", import.meta.url).pathname;
 mkdirSync(SHOTS, { recursive: true });
-const BASE = "/api/v2/debts-garage";
-const VOUCHERS = "/api/v2/cashflow-vouchers-garage";
+const BASE = "/api/v2/cashflow-garage/debts";
+const VOUCHERS = "/api/v2/cashflow-garage/vouchers";
 const AMOUNT = 1000;
 const results = [];
 const check = (step, pass, detail = "") => {
@@ -138,7 +139,7 @@ const listResponse = (page, pred = () => true) =>
     { timeout: 20000 },
   );
 const openPage = async (page) => {
-  await page.goto(`${WEB}/garage-cashflow-v2?tab=overview`, {
+  await page.goto(`${WEB}/cashflow-garage?tab=overview`, {
     waitUntil: "domcontentloaded",
   });
   await page.getByTestId("debts-overview-tab").waitFor();
@@ -158,8 +159,13 @@ const openVehicleDrawer = async (page) => {
   const mobileSearch = page.getByTestId("v2-table-mobile-search-filter-btn");
   if (await mobileSearch.isVisible().catch(() => false)) {
     await mobileSearch.click();
+    // Placeholder ô tìm kiếm khác nhau theo bảng: lấy ô trong mục "Tìm kiếm" của sheet.
     await page
-      .getByPlaceholder("Tìm kiếm...")
+      .locator("section")
+      .filter({
+        has: page.getByRole("heading", { name: "Tìm kiếm", exact: true }),
+      })
+      .locator("input")
       .last()
       .fill(target.group.groupKey);
     await Promise.all([
@@ -169,7 +175,7 @@ const openVehicleDrawer = async (page) => {
   } else {
     await Promise.all([
       listResponse(page, searched),
-      page.getByPlaceholder("Tìm kiếm...").first().fill(target.group.groupKey),
+      focusTableSearch(page).then((box) => box.fill(target.group.groupKey)),
     ]);
   }
   // Biển số là text thường; mở drawer bằng icon "Xem chi tiết" trong đúng dòng (desktop) hoặc thẻ (mobile).
@@ -199,7 +205,7 @@ try {
   // A. Tổng quan.
   await step("A2 trang mở tab Tổng quan, có thẻ KPI và mốc", page, async () => {
     const analytics = page.waitForResponse(
-      (r) => new URL(r.url()).pathname === `${BASE}/analytics`,
+      (r) => new URL(r.url()).pathname === `${BASE}/overview`,
     );
     await openPage(page);
     const res = await analytics;
@@ -219,7 +225,7 @@ try {
     await page.getByRole("tab", { name: "Phải thu" }).click();
     const res = await first;
     const url = new URL(res.url());
-    const toggle = page.getByRole("button", { name: "Hiển thị" }).first();
+    const toggle = page.getByRole("button", { name: "Xem theo" }).first();
     check(
       "B1 Phải thu mặc định Còn nợ",
       url.searchParams.get("scope") === "outstanding" &&

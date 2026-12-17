@@ -1,5 +1,6 @@
 export * from "./GarageWorkshopBoard";
 export * from "./GarageWorkshopCard";
+export * from "./GarageWorkshopReceptionCard";
 export * from "./GarageWorkshopClock";
 export * from "./GarageWorkshopDrawer";
 export * from "./GarageWorkshopLogForm";

@@ -5,7 +5,7 @@ import {
 
 export const garageCaseConfigFormLocale: V2ModuleLocale = {
   vi: {
-    classification: "Phân loại phiếu (ERP)",
+    classification: "Phân loại",
     classificationPlaceholder: "Chọn phân loại",
     reportsHint:
       "Loại phiếu này khỏi báo cáo lãi lỗ, checkpoint và doanh thu garage",
@@ -14,11 +14,11 @@ export const garageCaseConfigFormLocale: V2ModuleLocale = {
     selectPlaceholder: "Chọn giá trị",
     selectParentFirst: "Chọn thuộc tính cha trước",
     inactive: "Thuộc tính đã tắt, chỉ xem",
-    notes: "Ghi chú ERP",
-    notesPlaceholder: "Ghi chú nội bộ trên ERP",
+    notes: "Ghi chú",
+    notesPlaceholder: "Ghi chú nội bộ",
   },
   en: {
-    classification: "Case classification (ERP)",
+    classification: "Classification",
     classificationPlaceholder: "Select a classification",
     reportsHint:
       "Leave this case out of the garage P&L, checkpoint and revenue reports",
@@ -28,8 +28,8 @@ export const garageCaseConfigFormLocale: V2ModuleLocale = {
     selectPlaceholder: "Select a value",
     selectParentFirst: "Select the parent attribute first",
     inactive: "Inactive attribute, read only",
-    notes: "ERP notes",
-    notesPlaceholder: "Internal ERP notes",
+    notes: "Notes",
+    notesPlaceholder: "Internal notes",
   },
 };
 

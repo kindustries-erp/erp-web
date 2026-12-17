@@ -1,9 +1,13 @@
+import {
+  GARAGE_WORKSHOP_BOARD_QUERY_KEY,
+  GARAGE_WORKSHOP_QUERY_ROOT,
+} from "@/v2/core/cases-garage";
 import type { CaseWorkshopBoardParams } from "../../domain/caseWorkshop.type";
 
 /** Khóa React Query của trang tiến độ xưởng; mọi khóa bắt đầu bằng `cases-garage-workshop`. */
 export const caseWorkshopKeys = {
-  all: ["cases-garage-workshop"] as const,
-  boards: () => [...caseWorkshopKeys.all, "board"] as const,
+  all: GARAGE_WORKSHOP_QUERY_ROOT,
+  boards: () => GARAGE_WORKSHOP_BOARD_QUERY_KEY,
   board: (params: CaseWorkshopBoardParams, branchId?: string) =>
     [...caseWorkshopKeys.boards(), branchId ?? null, params] as const,
   timeline: (caseId: string, branchId?: string) =>

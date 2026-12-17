@@ -14,6 +14,7 @@ export * from "./components/garage-workshop";
 export * from "./components/garage-cases-kanban";
 export * from "./components/garage-case-status-badge";
 export * from "./components/garage-case-status-select";
+export * from "./components/garage-case-completion-note";
 export * from "./components/garage-case-drawer";
 export * from "./components/garage-case-quote";
 export * from "./components/garage-case-financials";

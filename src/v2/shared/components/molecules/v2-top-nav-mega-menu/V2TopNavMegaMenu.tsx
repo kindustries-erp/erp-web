@@ -13,7 +13,7 @@ import {
   type V2TopNavMegaMenuProps,
 } from "./V2TopNavMegaMenu.type";
 import {
-  MegaMenuLeafItem,
+  MegaMenuDirectGrid,
   MegaMenuGroupCard,
   getFirstMegaMenuLeaf,
   resolveMegaMenuGridVariant,
@@ -138,17 +138,13 @@ export const V2TopNavMegaMenu: React.FC<V2TopNavMegaMenuProps> = ({
           ) : (
             <div className="space-y-3">
               {directItems.length > 0 && (
-                <div className={directGridClass}>
-                  {directItems.map((it) => (
-                    <MegaMenuLeafItem
-                      key={it.id}
-                      item={it}
-                      isActive={activeId === it.id}
-                      onSelect={handleSelect}
-                      onContextMenu={onItemContextMenu}
-                    />
-                  ))}
-                </div>
+                <MegaMenuDirectGrid
+                  items={directItems}
+                  gridClassName={directGridClass}
+                  activeId={activeId}
+                  onSelect={handleSelect}
+                  onContextMenu={onItemContextMenu}
+                />
               )}
               {groupItems.length > 0 && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">

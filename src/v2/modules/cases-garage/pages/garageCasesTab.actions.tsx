@@ -1,9 +1,10 @@
 import {
+  ArrowDownCircle,
+  ArrowUpCircle,
   Columns3,
   FileSpreadsheet,
   Network,
   Plus,
-  RefreshCw,
 } from "lucide-react";
 import type { V2DropdownGroup } from "@/v2/shared/components";
 import type { V2TableToolbarConfig } from "@/v2/shared/components/organisms/v2-standard-table";
@@ -13,10 +14,8 @@ type Translate = (key: string, fallback?: string) => string;
 export interface BuildGarageCasesToolbarCreateInput {
   t: Translate;
   canCreate: boolean;
-  canSync: boolean;
   onCreate: () => void;
   onOpenExport: () => void;
-  onOpenSync: () => void;
   onOpenGuide?: () => void;
 }
 
@@ -24,15 +23,13 @@ const ICON = "h-4 w-4";
 
 /**
  * Nút hành động chính + menu dropdown chia nhóm trên toolbar tab Phiếu dịch vụ:
- * nhóm "Tra cứu" (Xuất Excel, Sơ đồ quy trình) và nhóm "Thao tác" (Thêm phiếu dịch vụ, Đồng bộ).
+ * nhóm "Tra cứu" (Xuất Excel, Sơ đồ quy trình) và nhóm "Thao tác" (Thêm phiếu dịch vụ).
  */
 export function buildGarageCasesToolbarCreate({
   t,
   canCreate,
-  canSync,
   onCreate,
   onOpenExport,
-  onOpenSync,
   onOpenGuide,
 }: BuildGarageCasesToolbarCreateInput): V2TableToolbarConfig["create"] {
   const createLabel = t("v2.garageCasesPage.create.add", "Thêm phiếu dịch vụ");
@@ -60,7 +57,7 @@ export function buildGarageCasesToolbarCreate({
     },
     {
       groupLabel: t("v2.garageCasesPage.actions.groupOperate", "Thao tác"),
-      hidden: !canCreate && !canSync,
+      hidden: !canCreate,
       items: [
         {
           key: "create",
@@ -68,13 +65,6 @@ export function buildGarageCasesToolbarCreate({
           icon: <Plus className={ICON} />,
           hidden: !canCreate,
           onClick: onCreate,
-        },
-        {
-          key: "sync",
-          label: t("v2.garageCaseSync.button", "Đồng bộ"),
-          icon: <RefreshCw className={ICON} />,
-          hidden: !canSync,
-          onClick: onOpenSync,
         },
       ],
     },
@@ -102,6 +92,49 @@ export interface BuildGarageCasesBulkActionsInput {
   t: Translate;
   selectedCount: number;
   onCompare: () => void;
+  /** Tạo một phiếu thu/chi cấn trừ cho mọi phiếu đã chọn; không truyền thì ẩn nhóm Thu chi. */
+  voucher?: {
+    canCreate: boolean;
+    onCreate: (type: "RECEIPT" | "PAYMENT") => void;
+  };
+}
+
+/** Nhóm "Thu chi": tạo phiếu thu / phiếu chi từ các phiếu DV đã chọn. */
+function buildVoucherGroup(
+  t: Translate,
+  selectedCount: number,
+  voucher: NonNullable<BuildGarageCasesBulkActionsInput["voucher"]>,
+): V2DropdownGroup {
+  const k = (key: string, fallback: string) =>
+    t(`v2.garageCasesPage.bulkVoucher.${key}`, fallback);
+  const disabledReason = !voucher.canCreate
+    ? k("noPermission", "Bạn không có quyền tạo phiếu thu chi")
+    : selectedCount === 0
+      ? k("needSelection", "Chọn ít nhất một phiếu dịch vụ")
+      : undefined;
+  const count = (label: string) =>
+    label.replace("{{count}}", String(selectedCount));
+  return {
+    groupLabel: k("group", "Thu chi"),
+    items: [
+      {
+        key: "bulk-receipt",
+        label: count(k("receipt", "Tạo phiếu thu ({{count}} phiếu)")),
+        icon: <ArrowDownCircle className={ICON} />,
+        disabled: !!disabledReason,
+        disabledReason,
+        onClick: () => voucher.onCreate("RECEIPT"),
+      },
+      {
+        key: "bulk-payment",
+        label: count(k("payment", "Tạo phiếu chi ({{count}} phiếu)")),
+        icon: <ArrowUpCircle className={ICON} />,
+        disabled: !!disabledReason,
+        disabledReason,
+        onClick: () => voucher.onCreate("PAYMENT"),
+      },
+    ],
+  };
 }
 
 /** Menu thao tác hàng loạt khi chọn nhiều phiếu ở tab Phiếu dịch vụ. */
@@ -109,6 +142,7 @@ export function buildGarageCasesBulkActions({
   t,
   selectedCount,
   onCompare,
+  voucher,
 }: BuildGarageCasesBulkActionsInput): V2DropdownGroup[] {
   const tooFew = selectedCount < MIN_COMPARE_CASES;
   const tooMany = selectedCount > MAX_COMPARE_CASES;
@@ -135,5 +169,6 @@ export function buildGarageCasesBulkActions({
         },
       ],
     },
+    ...(voucher ? [buildVoucherGroup(t, selectedCount, voucher)] : []),
   ];
 }

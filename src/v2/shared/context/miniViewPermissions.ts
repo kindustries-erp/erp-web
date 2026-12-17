@@ -21,6 +21,12 @@ export function getMiniViewPermissionRequirement(
   docType: MiniViewDocType,
   action: V2ErpAction = V2ErpAction.READ,
 ): V2PermissionRequirement | undefined {
+  if (docType === "cashflow_management") {
+    return [
+      { collection: V2ErpResource.BANK_STATEMENTS, action },
+      { collection: V2ErpResource.CASH_STATEMENTS, action },
+    ];
+  }
   const collection = MINI_VIEW_RESOURCE_MAP[docType];
   if (!collection) return undefined;
   return { collection, action };

@@ -2,6 +2,10 @@ import type * as React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  caseDetail,
+  caseLine,
+} from "@/v2/core/cases-garage/components/garage-case-quote/mocks/garageQuote.fixture";
 import { casesApi } from "../api/casesApi";
 import { useGarageCaseCreate } from "./useGarageCaseCreate";
 
@@ -12,7 +16,12 @@ let prefill: { data?: object; isLoading: boolean; error: unknown } = {
 };
 
 vi.mock("../api/casesApi", () => ({
-  casesApi: { create: vi.fn(), updateConfig: vi.fn() },
+  casesApi: {
+    create: vi.fn(),
+    updateConfig: vi.fn(),
+    detail: vi.fn(),
+    plateSuggest: vi.fn(),
+  },
 }));
 vi.mock("@/v2/modules/vehicle-receptions-garage", () => ({
   useReceptionCaseDraftQuery: () => prefill,
@@ -28,11 +37,15 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
   </QueryClientProvider>
 );
 
-const setup = (fromReception: string | null) => {
+const setup = (
+  fromReception: string | null,
+  cloneFrom: string | null = null,
+) => {
   const onCreated = vi.fn();
-  const hook = renderHook(() => useGarageCaseCreate(fromReception, onCreated), {
-    wrapper,
-  });
+  const hook = renderHook(
+    () => useGarageCaseCreate(fromReception, onCreated, cloneFrom, "b1"),
+    { wrapper },
+  );
   return { ...hook, onCreated };
 };
 
@@ -40,6 +53,7 @@ describe("useGarageCaseCreate", () => {
   beforeEach(() => {
     vi.mocked(casesApi.create).mockReset();
     vi.mocked(casesApi.updateConfig).mockReset();
+    vi.mocked(casesApi.detail).mockReset();
     createFromReception.mockReset();
     prefill = { isLoading: false, error: null };
   });
@@ -180,6 +194,7 @@ describe("useGarageCaseCreate", () => {
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith("c2"));
     expect(createFromReception).toHaveBeenCalledWith({
       receptionId: "r1",
+      branchId: "b1",
       payload: expect.objectContaining({
         licensePlate: "30K-999.99",
         customerPhone: "84909123456",
@@ -205,5 +220,73 @@ describe("useGarageCaseCreate", () => {
     const { result, onCreated } = setup("r1");
     await act(async () => result.current.save());
     expect(onCreated).not.toHaveBeenCalled();
+  });
+
+  it("nhân bản: điền sẵn từ phiếu gốc (kèm phân loại), Lưu gọi POST /cases-garage thành phiếu mới", async () => {
+    vi.mocked(casesApi.detail).mockResolvedValue(
+      caseDetail({
+        id: "c0",
+        caseCode: "RO-0",
+        origin: "NATIVE",
+        customerPhone: "84909123456",
+        categoryId: "cat-1",
+        receivedAt: "2026-12-01T01:44:00.000Z",
+        services: [caseLine({ id: "l1", lineNumber: 1 })],
+      }),
+    );
+    vi.mocked(casesApi.create).mockResolvedValue({
+      message: "ok",
+      data: { id: "c3", caseCode: "RO-3" },
+    } as never);
+    const { result, onCreated } = setup(null, "c0");
+    await waitFor(() => expect(result.current.form).toBeDefined());
+    expect(casesApi.detail).toHaveBeenCalledWith("c0");
+    expect(result.current.cloneCode).toBe("RO-0");
+    expect(result.current.categoryId).toBe("cat-1");
+    expect(result.current.dirty).toBe(false);
+    const { header, lines } = result.current.form!.draft;
+    expect(header.licensePlate).toBe("51A-123.45");
+    expect(header.receivedAt).toBe("");
+    expect(lines.map((l) => l.lineId)).toEqual([null]);
+
+    await act(async () => result.current.save());
+    await waitFor(() => expect(onCreated).toHaveBeenCalledWith("c3"));
+    const payload = vi.mocked(casesApi.create).mock.calls[0][0];
+    expect(payload.services).toHaveLength(1);
+    expect(payload).not.toHaveProperty("receivedAt");
+    // Mã do server cấp số kế tiếp, không mang mã gốc hay hậu tố Copy; phân loại gửi kèm để chọn tiền tố.
+    expect(payload).not.toHaveProperty("caseCode");
+    expect(payload.categoryId).toBe("cat-1");
+    expect(casesApi.updateConfig).toHaveBeenCalledWith("c3", {
+      categoryId: "cat-1",
+    });
+  });
+
+  it("chọn biển số đã làm: tải phiếu cũ, điền khách và xe, giữ hạng mục đang nhập", async () => {
+    vi.mocked(casesApi.detail).mockResolvedValue(
+      caseDetail({
+        id: "old",
+        customerId: "g1",
+        customerCode: "KHG-0001",
+        customerName: "Công ty An",
+        customerPhone: "84912345678",
+        licensePlate: "51L-906.83",
+      }),
+    );
+    const { result } = setup(null);
+    const lines = result.current.form?.draft.lines;
+    await act(async () => {
+      await result.current.form?.plateLookup?.pick({
+        caseId: "old",
+      } as never);
+    });
+    expect(casesApi.detail).toHaveBeenCalledWith("old");
+    expect(result.current.form?.draft.header).toMatchObject({
+      customerId: "g1",
+      customerName: "Công ty An",
+      customerPhone: "912345678",
+      licensePlate: "51L-906.83",
+    });
+    expect(result.current.form?.draft.lines).toEqual(lines);
   });
 });

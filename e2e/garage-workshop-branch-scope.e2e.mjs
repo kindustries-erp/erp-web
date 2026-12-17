@@ -1,4 +1,4 @@
-// E2E trang Tiến độ xưởng `/garage-cases-v2?tab=workshop` theo chi nhánh ERP và bộ lọc Phân loại (Garage V2 không còn
+// E2E trang Tiến độ xưởng `/cases-garage?tab=workshop` theo chi nhánh ERP và bộ lọc Phân loại (Garage V2 không còn
 // chi nhánh KGara): ô phạm vi "Tất cả chi nhánh" thì thấy mọi xe và không gửi `x-erp-branch-id`; chọn chi nhánh thì gửi
 // đúng id và xe không thuộc chi nhánh đó không hiện; không gọi `external-links`, không còn câu "KGara";
 // lọc "Xe OJ" ẩn xe chưa phân loại, hiện xe sau khi đặt phân loại OJ.
@@ -111,7 +111,7 @@ async function openPage(branchId) {
     null,
     { timeout: 30000 },
   );
-  await page.goto(`${WEB}/garage-cases-v2?tab=workshop`, {
+  await page.goto(`${WEB}/cases-garage?tab=workshop`, {
     waitUntil: "domcontentloaded",
   });
   // Tab nhúng trong Hoạt động garage: không có heading riêng, chờ khung tab.

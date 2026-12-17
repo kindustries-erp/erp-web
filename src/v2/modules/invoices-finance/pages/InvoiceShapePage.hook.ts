@@ -14,6 +14,7 @@ import {
   isInvoiceView,
   type InvoiceDetailMode,
   type InvoiceDetailTabKey,
+  type InvoiceDirection,
   type InvoiceView,
   type TaxTab,
 } from "@/v2/core/invoices";
@@ -64,9 +65,13 @@ export const useInvoiceShapePage = () => {
     toInvoiceView(saved),
   );
   const [selected, setSelected] = React.useState<string[]>([]);
+  /** Chiều hóa đơn của các dòng đang chọn, quyết định tài khoản gợi ý khi gán phân loại */
+  const [selectedDirection, setSelectedDirection] =
+    React.useState<InvoiceDirection>("IN");
   const [resetCount, setResetCount] = React.useState(0);
   const [detailMode, setDetailMode] = React.useState<InvoiceDetailMode>("view");
   const [detailTab, setDetailTab] = React.useState<InvoiceDetailTabKey>("info");
+  const [compareIds, setCompareIds] = React.useState<string[] | null>(null);
 
   const overlay = useV2OverlayState();
   const { branchOptions, branchMap } = useInvoiceBranchesQuery();
@@ -103,7 +108,6 @@ export const useInvoiceShapePage = () => {
   ) => {
     setDetailMode(mode);
     setDetailTab(tab);
-    drawerSlots.setDrawer({ id, mode, tab });
     if (detailId && detailId !== id) {
       overlay.close(`${DETAIL_PREFIX}${detailId}`);
     }
@@ -117,6 +121,8 @@ export const useInvoiceShapePage = () => {
     setView,
     selected,
     setSelected,
+    selectedDirection,
+    setSelectedDirection,
     resetCount,
     overlay,
     detailId,
@@ -131,6 +137,9 @@ export const useInvoiceShapePage = () => {
     detailMode,
     detailTab,
     invoice: detail.data,
+    compareIds,
+    openCompare: setCompareIds,
+    closeCompare: () => setCompareIds(null),
     ...actions,
   };
 };

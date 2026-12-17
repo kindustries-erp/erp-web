@@ -9,7 +9,7 @@ import { toGarageCustomerListParams } from "./garageCustomersApi";
 export const GARAGE_CUSTOMER_CASES_BASE =
   "/api/v2/cases-garage/by-garage-customer";
 export const GARAGE_CUSTOMER_RECEPTIONS_BASE =
-  "/api/v2/vehicle-receptions-garage";
+  "/api/v2/cases-garage/receptions";
 
 /** Bỏ khóa rỗng để query string gọn và backend dùng mặc định. */
 const compact = <T extends object>(params: T): Partial<T> =>

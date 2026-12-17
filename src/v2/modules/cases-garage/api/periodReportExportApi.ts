@@ -3,7 +3,7 @@ import type { PeriodReportExportPayload } from "../domain/periodReport.type";
 
 import { branchHeaders } from "./garageRequest";
 
-const ROOT = "/api/v2/cases-dashboard-garage/export/period";
+const ROOT = "/api/v2/cases-garage/export/period";
 
 const jobApi = createExportJobApi<PeriodReportExportPayload>(
   `${ROOT}/background`,

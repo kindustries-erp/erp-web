@@ -3,6 +3,7 @@ import {
   findV2ScrollParent,
   pickV2ActiveSection,
   revealV2Section,
+  v2SectionScrollDistance,
   v2SectionSelector,
   V2_SECTION_REVEAL_EVENT,
 } from "./v2SectionNav.helper";
@@ -74,12 +75,14 @@ export function useV2SectionNav(
 
   const jump = React.useCallback(
     (key: string) => {
-      const scope =
-        scrollRootRef?.current ??
-        findV2ScrollParent(navRef.current) ??
-        document;
+      const root = scrollRootRef?.current ?? findV2ScrollParent(navRef.current);
+      const scope = root ?? document;
+      const target = scope.querySelector(v2SectionSelector(key));
+      // Đo trước khi cuộn: còn phải cuộn thì khóa tới khi cuộn dừng, không mở theo mốc chờ ban đầu.
+      const expectScroll =
+        !!target && v2SectionScrollDistance(target, root) > 2;
       if (!revealV2Section(key, scope)) return;
-      lockRef.current?.lock(key);
+      lockRef.current?.lock(key, expectScroll);
       setActive(key);
     },
     [scrollRootRef],

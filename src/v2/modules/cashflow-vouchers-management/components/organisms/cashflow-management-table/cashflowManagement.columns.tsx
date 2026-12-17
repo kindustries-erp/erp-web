@@ -15,12 +15,17 @@ import {
   CASHFLOW_CLASSIFICATION_VALUES,
   CASHFLOW_PURPOSE_VALUES,
 } from "@/v2/core/cashflow-vouchers";
-import type { CashflowManagementRow } from "../../../api/dtos/cashflowManagement.dto";
+import { describeSuggestedAccounting } from "@/v2/core/posting-rules";
+import type {
+  CashflowManagementRow,
+  CashflowSourceType,
+} from "../../../api/dtos/cashflowManagement.dto";
 import { buildCashflowInvoiceColumns } from "./cashflowManagement.invoiceColumns";
 
 type Translate = (key: string, fallback?: string) => string;
 
 export interface CashflowManagementColumnOptions {
+  sourceType?: CashflowSourceType;
   openDetail: (id: string) => void;
   branchOptions: V2FilterOption[];
 }
@@ -37,13 +42,50 @@ const text = (value: string | null) => (
 /** Cột bảng sao kê / sổ quỹ. STT do bảng tự render. Khóa cột trùng khóa lọc/sắp của API. */
 export const buildCashflowManagementColumns = (
   t: Translate,
-  { openDetail, branchOptions }: CashflowManagementColumnOptions,
+  {
+    sourceType = "BANK",
+    openDetail,
+    branchOptions,
+  }: CashflowManagementColumnOptions,
 ): V2Column<CashflowManagementRow>[] => {
   const options = (prefix: string, values: readonly string[]) =>
     values.map((v) => ({ value: v, label: t(attr(`${prefix}.${v}`), v) }));
   const branchCode = new Map(
     branchOptions.map((b) => [b.value, b.label.split(" — ")[0]]),
   );
+
+  const accountColumns: V2Column<CashflowManagementRow>[] =
+    sourceType === "BANK"
+      ? [
+          {
+            key: "bankCode",
+            ...headerFilter(t(k("bankCode"))),
+            size: 120,
+            mobileSlot: "hidden",
+            cell: (row) => text(row.bankCode),
+          },
+          {
+            key: "accountNumber",
+            ...headerFilter(t(k("accountNumber"))),
+            size: 160,
+            mobileSlot: "hidden",
+            cell: (row) =>
+              row.accountNumber ? (
+                <V2TableText text={row.accountNumber} enableCopy />
+              ) : (
+                text(null)
+              ),
+          },
+        ]
+      : [
+          {
+            key: "accountName",
+            ...headerFilter(t(k("cashBook"))),
+            size: 180,
+            mobileSlot: "hidden",
+            cell: (row) => text(row.accountName),
+          },
+        ];
 
   return [
     {
@@ -55,17 +97,11 @@ export const buildCashflowManagementColumns = (
         <V2TableDateCell date={row.transDate} timeFallback={row.transactedAt} />
       ),
     },
-    {
-      key: "accountName",
-      label: t(k("account")),
-      size: 180,
-      mobileSlot: "hidden",
-      cell: (row) => text(row.accountName),
-    },
+    ...accountColumns,
     {
       key: "referenceNumber",
       ...headerFilter(t(k("referenceNumber"))),
-      size: 150,
+      size: 160,
       mobileSlot: "title",
       cell: (row) => (
         <V2TableText
@@ -122,6 +158,20 @@ export const buildCashflowManagementColumns = (
       mobileSlot: "hidden",
       cell: (row) =>
         text(row.cashflowPurpose && t(attr(`purpose.${row.cashflowPurpose}`))),
+    },
+    {
+      key: "accounting",
+      label: t(k("accounting")),
+      size: 220,
+      mobileSlot: "hidden",
+      cell: (row) =>
+        text(
+          describeSuggestedAccounting(
+            row.suggestedAccounting,
+            row.creditAmount > 0 ? "IN" : "OUT",
+            t,
+          ),
+        ),
     },
     ...buildCashflowInvoiceColumns(t),
     {

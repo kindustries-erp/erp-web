@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ReceptionStatus } from "@/v2/core/vehicle-receptions";
 import { receptionDetail } from "@/v2/core/vehicle-receptions/test/vehicleReception.fixtures";
@@ -21,6 +21,16 @@ describe("ReceptionInfoView", () => {
     expect(screen.getByText("1/2")).toBeInTheDocument();
     expect(screen.getByTestId("reception-status-DRAFT")).toBeInTheDocument();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  });
+
+  it("đã gắn phiếu dịch vụ: bấm số phiếu thì đóng phiếu tiếp nhận và mở phiếu dịch vụ", () => {
+    window.history.replaceState(null, "", "/cases-garage?reception=r1");
+    renderView({ caseId: "k1", caseCode: "VV-1" });
+    expect(screen.getByText("Phiếu dịch vụ")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "VV-1" }));
+    const params = new URLSearchParams(window.location.search);
+    expect(params.get("open")).toBe("k1");
+    expect(params.has("reception")).toBe(false);
   });
 
   it("lý do hủy chỉ hiện khi phiếu bị hủy", () => {

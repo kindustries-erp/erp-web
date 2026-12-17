@@ -5,6 +5,8 @@ export const garageCaseSyncLocale = {
     title: "Đồng bộ sổ báo giá",
     description:
       "Đồng bộ phiếu dịch vụ và doanh thu chi phí từ hệ thống Garage về ERP, cho mọi chi nhánh.",
+    stoppedNotice:
+      "KGara đã ngừng hoạt động. Chỉ đồng bộ khi KGara được bật lại. Phần đã sửa trên ERP (tiền, dòng, thông tin phiếu) được giữ nguyên, chỉ phần chưa sửa nhận giá trị mới từ KGara.",
     chunkNotice:
       "Khoảng ngày được chia theo từng tháng và đồng bộ lần lượt, tháng gần nhất trước. Tháng nào lỗi chỉ tháng đó cần chạy lại, các tháng khác vẫn hoàn tất.",
     conditions: "Điều kiện đồng bộ",
@@ -36,6 +38,8 @@ export const garageCaseSyncLocale = {
     title: "Sync quotation book",
     description:
       "Sync service cases with their revenue and cost from the garage system into ERP, for all branches.",
+    stoppedNotice:
+      "KGara has been shut down. Only sync if KGara is turned back on. Anything edited in ERP (amounts, lines, case details) is kept; only unedited fields take the new KGara values.",
     chunkNotice:
       "The date range is split by month and synced one month at a time, latest first. Only a failed month needs to be run again; the others stay complete.",
     conditions: "Sync conditions",

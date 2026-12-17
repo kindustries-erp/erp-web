@@ -1,4 +1,4 @@
-// E2E in báo giá trong drawer phiếu dịch vụ Garage V2 (/garage-cases-v2). Chỉ đọc, không ghi DB.
+// E2E in báo giá trong drawer phiếu dịch vụ Garage V2 (/cases-garage). Chỉ đọc, không ghi DB.
 // A. Chân drawer có nút "In báo giá" (menu thả xuống) với 2 mục.
 // B. "Báo giá sửa chữa" → khung in có tiêu đề, số phiếu, nhóm dịch vụ/phụ tùng, số tiền bằng chữ.
 // C. "Lợi nhuận dự kiến" → khung in có tiêu đề, số phiếu, "Lãi tạm tính".
@@ -49,7 +49,7 @@ try {
     { timeout: 30000 },
   );
   await page.goto(
-    `${WEB}/garage-cases-v2?tab=cases&open=${encodeURIComponent(CASE_CODE)}`,
+    `${WEB}/cases-garage?tab=cases&open=${encodeURIComponent(CASE_CODE)}`,
     { waitUntil: "domcontentloaded" },
   );
   await page.evaluate(() => {

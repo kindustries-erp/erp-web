@@ -59,6 +59,8 @@ export enum V2ErpAction {
   CREATE = "create",
   UPDATE = "update",
   DELETE = "delete",
+  APPROVE = "approve",
+  REJECT = "reject",
   MANAGE = "manage",
   PURGE = "purge",
 }

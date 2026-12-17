@@ -9,7 +9,6 @@ import type { CashGeneralDraft } from "../components/organisms/cash-general-info
 import {
   buildHistoryItems,
   isDraftDirty,
-  postingErrorMessage,
   stepMessage,
   toAccountOptions,
   toDraft,
@@ -132,15 +131,10 @@ export function useCashTransactionDetailDrawer(
     );
   };
 
-  /** Lưu: kiểm tra hạch toán trước; bỏ hạch toán thì xin xác nhận trước khi gửi */
+  /** Lưu: gỡ bút toán thì xin xác nhận trước khi gửi */
   const submit = () => {
     if (!tx || !draft) return;
-    const built = posting.buildRequest(isPosted);
-    if (built.error) {
-      fail(postingErrorMessage(built.error, t));
-      return;
-    }
-    const request = built.request ?? { mode: "SKIP" as const };
+    const request = posting.buildRequest(isPosted);
     if (request.mode === "UNPOST") {
       setConfirmUnpost(true);
       return;
@@ -162,7 +156,7 @@ export function useCashTransactionDetailDrawer(
     setActiveTab,
     draft,
     updateDraft,
-    posting: postingViewOf(tx, posting.form),
+    posting: postingViewOf(tx, posting.keepEntry),
     postingActions: posting,
     accounts: toAccountOptions(accountsQuery.data ?? []),
     branchOptions: branches.data ?? [],

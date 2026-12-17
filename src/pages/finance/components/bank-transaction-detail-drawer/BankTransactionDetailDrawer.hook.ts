@@ -234,42 +234,13 @@ export function useBankTransactionDetailDrawer(
           cashflowPurpose: cashflowClassification ? cashflowPurpose : null,
         });
       }
-      if (!accountingEnabled)
-        return isPosted
-          ? bankStatementApi.unpostTransaction(transactionId)
-          : undefined;
-      if (!postingState.postingDate)
-        throw new Error("Vui lòng chọn ngày hạch toán.");
-      const norm = postingState.lines
-        .map((l) => ({
-          accountId: l.accountId,
-          debit: Number(l.debit || 0),
-          credit: Number(l.credit || 0),
-          description: l.description || postingState.description || "",
-        }))
-        .filter((l) => l.debit > 0 || l.credit > 0 || l.accountId);
-      if (norm.length === 0)
-        throw new Error("Vui lòng nhập ít nhất 1 dòng hạch toán.");
-      if (norm.some((l) => !l.accountId))
-        throw new Error(
-          "Vui lòng chọn tài khoản cho tất cả các dòng hạch toán.",
-        );
-      if (!postingState.isBalanced)
-        throw new Error(
-          "Hạch toán không cân bằng. Vui lòng kiểm tra lại tổng Nợ và Có.",
-        );
-      return bankStatementApi.postTransaction(transactionId, {
-        postingDate: postingState.postingDate,
-        description: postingState.description,
-        lines: norm,
-      });
+      // Sổ cũ không nhận bút toán mới: chỉ còn gỡ bút toán đã ghi
+      return !accountingEnabled && isPosted
+        ? bankStatementApi.unpostTransaction(transactionId)
+        : undefined;
     },
     onSuccess: async () => {
-      toast.success(
-        accountingEnabled
-          ? "Đã lưu hạch toán giao dịch."
-          : "Đã lưu thông tin giao dịch.",
-      );
+      toast.success("Đã lưu thông tin giao dịch.");
       setEditMode(false);
       setFormError(null);
       await Promise.all([

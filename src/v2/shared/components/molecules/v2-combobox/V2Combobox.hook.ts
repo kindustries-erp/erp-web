@@ -13,6 +13,7 @@ interface UseV2ComboboxParams {
   loading?: boolean;
   emptyLabel?: string;
   loadingText?: string;
+  defaultOpen?: boolean;
 }
 
 export function useV2Combobox({
@@ -25,8 +26,9 @@ export function useV2Combobox({
   loading,
   emptyLabel,
   loadingText,
+  defaultOpen = false,
 }: UseV2ComboboxParams) {
-  const [open, setOpenState] = useState(false);
+  const [open, setOpenState] = useState(defaultOpen);
   const [query, setQueryState] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
 

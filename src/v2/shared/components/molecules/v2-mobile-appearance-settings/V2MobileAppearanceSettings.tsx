@@ -3,10 +3,10 @@ import {
   V2Button,
   V2Text,
   V2Icon,
-  V2LanguageSwitcher,
   Palette,
   Globe,
-} from "@/v2/shared/components";
+} from "@/v2/shared/components/atoms";
+import { V2LanguageSwitcher } from "../v2-language-switcher";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
 import type { V2MobileAppearanceSettingsProps } from "./V2MobileAppearanceSettings.type";

@@ -26,6 +26,8 @@ export interface V2BankNetOffSelectionModalProps {
   /** Hóa đơn đang cấn trừ: dùng để lấy gợi ý khớp */
   invoiceId?: string;
   existingTxnIds?: string[];
+  /** Số còn phải cấn của hóa đơn */
+  maxTotal?: number;
   onSelect: (items: { id: string; amount: number }[]) => void;
 }
 
@@ -43,6 +45,7 @@ export function V2BankNetOffSelectionModal({
   side,
   invoiceId,
   existingTxnIds = [],
+  maxTotal,
   onSelect,
 }: V2BankNetOffSelectionModalProps) {
   const { t } = useV2Translation();
@@ -51,6 +54,7 @@ export function V2BankNetOffSelectionModal({
     side,
     invoiceId,
     existingTxnIds,
+    maxTotal,
     onSelect,
     onClose,
   });

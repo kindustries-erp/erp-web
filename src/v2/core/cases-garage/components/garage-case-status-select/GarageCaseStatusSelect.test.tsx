@@ -6,7 +6,7 @@ const open = () =>
   fireEvent.click(screen.getByRole("combobox", { name: "Trạng thái phiếu" }));
 
 describe("GarageCaseStatusSelect", () => {
-  it("xe ERP đang Tiếp nhận: chỉ hiện trạng thái chuyển được, chọn Báo giá thì gửi ngay", () => {
+  it("xe ERP đang Tiếp nhận: khóa trạng thái không chuyển được, chọn Báo giá thì gửi ngay", () => {
     const onChange = vi.fn();
     render(
       <GarageCaseStatusSelect
@@ -16,8 +16,9 @@ describe("GarageCaseStatusSelect", () => {
       />,
     );
     open();
-    expect(screen.queryByRole("option", { name: "Hoàn thành" })).toBeNull();
-    fireEvent.click(screen.getByRole("option", { name: "Báo giá" }));
+    const completed = screen.getByRole("option", { name: /Hoàn thành/ });
+    expect(completed).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(screen.getByRole("option", { name: /Báo giá/ }));
     expect(onChange).toHaveBeenCalledWith("QUOTED");
   });
 
@@ -31,13 +32,13 @@ describe("GarageCaseStatusSelect", () => {
       />,
     );
     open();
-    fireEvent.click(screen.getByRole("option", { name: "Hủy" }));
+    fireEvent.click(screen.getByRole("option", { name: /Hủy/ }));
     expect(onChange).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Hủy phiếu" }));
     expect(onChange).toHaveBeenCalledWith("CANCELLED");
   });
 
-  it("xe KGara đổi tự do sang mọi trạng thái", () => {
+  it("xe KGara áp dụng cùng bảng chuyển trạng thái như xe ERP", () => {
     render(
       <GarageCaseStatusSelect
         status="COMPLETED"
@@ -46,6 +47,12 @@ describe("GarageCaseStatusSelect", () => {
       />,
     );
     open();
-    expect(screen.getAllByRole("option")).toHaveLength(5);
+    expect(screen.getByRole("option", { name: /Báo giá/ })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    expect(
+      screen.getByRole("option", { name: /Đang làm/ }),
+    ).not.toHaveAttribute("aria-disabled", "true");
   });
 });

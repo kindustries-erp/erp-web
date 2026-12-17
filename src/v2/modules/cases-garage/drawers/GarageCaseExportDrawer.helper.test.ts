@@ -79,9 +79,9 @@ describe("GarageCaseExportDrawer.helper", () => {
     expect(caseStatusGroupOf({})).toBeUndefined();
   });
 
-  it("mặc định 41 cột; cột đã lưu bỏ khóa lạ, dữ liệu hỏng thì về mặc định", () => {
-    expect(CASE_EXPORT_DEFAULT_COLUMNS).toHaveLength(41);
-    expect(CASE_EXPORT_ALL_COLUMNS).toHaveLength(50);
+  it("mặc định 45 cột; cột đã lưu bỏ khóa lạ, dữ liệu hỏng thì về mặc định", () => {
+    expect(CASE_EXPORT_DEFAULT_COLUMNS).toHaveLength(45);
+    expect(CASE_EXPORT_ALL_COLUMNS).toHaveLength(54);
     expect(loadCaseExportColumns()).toEqual(CASE_EXPORT_DEFAULT_COLUMNS);
     window.localStorage.setItem(
       CASE_EXPORT_COLUMNS_STORAGE_KEY,

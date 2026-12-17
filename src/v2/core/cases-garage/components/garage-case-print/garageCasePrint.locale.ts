@@ -10,6 +10,8 @@ export const garageCasePrintLocale: V2ModuleLocale = {
       trigger: "In báo giá",
       repairQuote: "Báo giá sửa chữa",
       expectedProfit: "Lợi nhuận dự kiến",
+      repairQuoteExcel: "Xuất Excel báo giá",
+      excelFailed: "Không xuất được file Excel báo giá",
     },
     company: { address: "Địa chỉ", phone: "Hotline" },
     common: {
@@ -61,6 +63,7 @@ export const garageCasePrintLocale: V2ModuleLocale = {
       signDirector: "GIÁM ĐỐC DỊCH VỤ",
       signCustomer: "KHÁCH HÀNG",
       signNote: "(Ký, họ tên)",
+      completionNote: "Ghi chú",
     },
     profit: {
       title: "LỢI NHUẬN DỰ KIẾN",
@@ -116,6 +119,8 @@ export const garageCasePrintLocale: V2ModuleLocale = {
       trigger: "Print quote",
       repairQuote: "Repair quotation",
       expectedProfit: "Expected profit",
+      repairQuoteExcel: "Export quote to Excel",
+      excelFailed: "Could not export the quote to Excel",
     },
     company: { address: "Address", phone: "Hotline" },
     common: {
@@ -167,6 +172,7 @@ export const garageCasePrintLocale: V2ModuleLocale = {
       signDirector: "SERVICE DIRECTOR",
       signCustomer: "CUSTOMER",
       signNote: "(Sign, full name)",
+      completionNote: "Note",
     },
     profit: {
       title: "EXPECTED PROFIT",

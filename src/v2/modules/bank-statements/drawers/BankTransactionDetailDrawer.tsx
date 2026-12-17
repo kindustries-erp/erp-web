@@ -62,10 +62,7 @@ export function BankTransactionDetailDrawer(
       posting={state.posting}
       editMode={editing}
       accounts={state.accounts}
-      onToggleAccounting={state.postingActions.setAccountingEnabled}
-      onPostingDateChange={state.postingActions.setPostingDate}
-      onDescriptionChange={state.postingActions.setDescription}
-      onLinesChange={state.postingActions.setLines}
+      onKeepEntryChange={state.postingActions.setKeepEntry}
       t={t}
     />
   ) : null;

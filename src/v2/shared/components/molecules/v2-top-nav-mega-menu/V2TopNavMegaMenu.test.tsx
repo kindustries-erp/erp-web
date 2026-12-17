@@ -101,5 +101,60 @@ describe("V2TopNavMegaMenu", () => {
       "rounded-md",
     );
     expect(menu.className).toContain("shadow-[0_16px_32px");
+    expect(
+      screen.queryByTestId("mega-menu-version-divider"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("renders horizontal divider between V1 and V2 items in direct grid and group cards", () => {
+    render(
+      <V2TopNavMegaMenu
+        section={{
+          id: "sec-sales",
+          label: "Bán hàng",
+          items: [
+            {
+              id: "erp-customers",
+              label: "Khách hàng",
+              icon: Users,
+              href: "/erp-customers",
+            },
+            {
+              id: "customers-v2",
+              label: "Khách hàng (v2)",
+              icon: Users,
+              href: "/customers-v2",
+              isV2: true,
+            },
+            {
+              id: "sub-access",
+              label: "Quản lý truy cập",
+              icon: Shield,
+              href: "/erp-users",
+              children: [
+                {
+                  id: "activity-log",
+                  label: "Nhật ký hoạt động",
+                  icon: Boxes,
+                  href: "/activity-log",
+                },
+                {
+                  id: "audit-logs-v2",
+                  label: "Nhật ký hoạt động (v2)",
+                  icon: Boxes,
+                  href: "/audit-logs-v2",
+                  isV2: true,
+                },
+              ],
+            },
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByTestId("mega-menu-version-divider")).toBeInTheDocument();
+    expect(
+      screen.getByTestId("mega-menu-group-version-divider"),
+    ).toBeInTheDocument();
   });
 });

@@ -1,17 +1,14 @@
 import type * as React from "react";
 import {
+  GARAGE_CASE_GENERAL_HEADER_KEYS,
   GarageCaseEntryView,
   GarageCaseHistoryView,
-  GarageQuoteCostStructure,
-  GarageQuoteDocument,
   type GarageCaseDetail,
   type GarageCaseEntryForm,
   type GarageCaseEntryRevertTarget,
   type GarageCaseDocumentRef,
   type GarageCaseDrawerPanels,
-  type GarageCasePerformanceProps,
 } from "@/v2/core/cases-garage";
-import { DrawerSection } from "@/v2/shared/components";
 import type { DrawerAuditItem } from "@/v2/shared/components/molecules/v2-drawer-audit-timeline";
 import {
   GarageCaseCustomerPanel,
@@ -22,32 +19,32 @@ import { GarageCaseFinancialsPanel } from "../components/garage-case-financials-
 interface PanelsInput {
   caseId: string;
   record?: GarageCaseDetail;
-  performance: GarageCasePerformanceProps;
   history?: DrawerAuditItem[];
   historyFailed: boolean;
   onOpenDocument: (document: GarageCaseDocumentRef) => void;
   onSelectCase: (caseId: string, intent: GarageCaseOpenIntent) => void;
-  QuoteLetterhead?: React.ComponentType;
   /** Bản nháp nhập liệu khi đang sửa. */
   entryForm?: GarageCaseEntryForm;
   onRevert?: (target: GarageCaseEntryRevertTarget) => void;
-  /** Tiêu đề section bọc phiếu báo giá. */
-  quoteTitle: string;
+  /** Phần phụ đặt vào lưới tab Chi tiết: `top` cạnh hàng đầu, `bottom` cạnh hàng dưới hạng mục, `footer` hàng cuối. */
+  entryAside?: {
+    top?: React.ReactNode;
+    bottom?: React.ReactNode;
+    footer?: React.ReactNode;
+  };
 }
 
-/** Nội dung của từng tab và chế độ xem trong drawer phiếu dịch vụ. */
+/** Nội dung của từng tab trong drawer phiếu dịch vụ. */
 export function buildGarageCaseDrawerPanels({
   caseId,
   record,
-  performance,
   history,
   historyFailed,
   onOpenDocument,
   onSelectCase,
-  QuoteLetterhead,
   entryForm,
   onRevert,
-  quoteTitle,
+  entryAside,
 }: PanelsInput): GarageCaseDrawerPanels {
   return {
     entry: record ? (
@@ -55,17 +52,11 @@ export function buildGarageCaseDrawerPanels({
         record={record}
         form={entryForm}
         onRevert={onRevert}
+        excludeHeaderKeys={GARAGE_CASE_GENERAL_HEADER_KEYS}
+        topAside={entryAside?.top}
+        bottomAside={entryAside?.bottom}
+        footer={entryAside?.footer}
       />
-    ) : null,
-    quote: record ? (
-      <DrawerSection collapsible title={quoteTitle}>
-        <GarageQuoteDocument
-          record={record}
-          letterhead={QuoteLetterhead ? <QuoteLetterhead /> : null}
-        >
-          <GarageQuoteCostStructure {...performance} />
-        </GarageQuoteDocument>
-      </DrawerSection>
     ) : null,
     financials: (
       <GarageCaseFinancialsPanel

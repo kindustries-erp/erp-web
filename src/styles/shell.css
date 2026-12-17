@@ -634,3 +634,118 @@
     padding-right: 12px;
   }
 }
+
+/* ── Workspace Blueprint Reveal (sau khi đăng nhập thành công) ── */
+@keyframes v2-reveal-navbar {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes v2-reveal-sidebar {
+  from {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes v2-reveal-content {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(24px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes v2-reveal-item-x {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes v2-reveal-item-y {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+[data-workspace-reveal="true"] [data-testid="v2-top-nav-bar"] {
+  animation: v2-reveal-navbar 760ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+}
+
+[data-workspace-reveal="true"] [data-testid="v2-top-nav-bar"] > * {
+  animation: v2-reveal-item-y 560ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+[data-workspace-reveal="true"] [data-testid="v2-top-nav-bar"] > *:nth-child(2) {
+  animation-delay: 180ms;
+}
+[data-workspace-reveal="true"] [data-testid="v2-top-nav-bar"] > *:nth-child(3) {
+  animation-delay: 240ms;
+}
+
+[data-workspace-reveal="true"] [data-testid="v2-sidebar"] {
+  animation: v2-reveal-sidebar 800ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+}
+
+[data-workspace-reveal="true"] [data-testid="v2-sidebar"] nav > * {
+  animation: v2-reveal-item-x 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+[data-workspace-reveal="true"] [data-testid="v2-sidebar"] nav > *:nth-child(1) {
+  animation-delay: 140ms;
+}
+[data-workspace-reveal="true"] [data-testid="v2-sidebar"] nav > *:nth-child(2) {
+  animation-delay: 195ms;
+}
+[data-workspace-reveal="true"] [data-testid="v2-sidebar"] nav > *:nth-child(3) {
+  animation-delay: 250ms;
+}
+[data-workspace-reveal="true"] [data-testid="v2-sidebar"] nav > *:nth-child(4) {
+  animation-delay: 305ms;
+}
+[data-workspace-reveal="true"] [data-testid="v2-sidebar"] nav > *:nth-child(5) {
+  animation-delay: 360ms;
+}
+[data-workspace-reveal="true"]
+  [data-testid="v2-sidebar"]
+  nav
+  > *:nth-child(n + 6) {
+  animation-delay: 415ms;
+}
+
+[data-workspace-reveal="true"] .app-content {
+  animation: v2-reveal-content 960ms cubic-bezier(0.16, 1, 0.3, 1) 160ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-workspace-reveal="true"] [data-testid="v2-top-nav-bar"],
+  [data-workspace-reveal="true"] [data-testid="v2-top-nav-bar"] > *,
+  [data-workspace-reveal="true"] [data-testid="v2-sidebar"],
+  [data-workspace-reveal="true"] [data-testid="v2-sidebar"] nav > *,
+  [data-workspace-reveal="true"] .app-content {
+    animation: none !important;
+  }
+}

@@ -29,6 +29,10 @@ export const getTaxStatusOptions = (t: InvoiceTranslateFn) => [
 export const getPostingOptions = (t: InvoiceTranslateFn) => [
   { value: "POSTED", label: t("v2.invoices.status.posted", "Đã hạch toán") },
   {
+    value: "PENDING",
+    label: t("v2.invoices.status.pendingPosting", "Chờ duyệt"),
+  },
+  {
     value: "UNPOSTED",
     label: t("v2.invoices.status.unposted", "Chưa hạch toán"),
   },
@@ -74,11 +78,16 @@ export const TaxStatusBadgeCell = (
 
 export const PostingBadgeCell = (row: InvoiceRow, t: InvoiceTranslateFn) => {
   const isPosted = row.posting === "POSTED" || row.postingStatus === "POSTED";
+  const isPending = !isPosted && row.postingStatus === "PENDING";
   return (
-    <V2Badge variant={isPosted ? "success" : "warning"}>
+    <V2Badge
+      variant={isPosted ? "success" : isPending ? "secondary" : "warning"}
+    >
       {isPosted
         ? t("v2.invoices.status.posted", "Đã hạch toán")
-        : t("v2.invoices.status.unposted", "Chưa hạch toán")}
+        : isPending
+          ? t("v2.invoices.status.pendingPosting", "Chờ duyệt")
+          : t("v2.invoices.status.unposted", "Chưa hạch toán")}
     </V2Badge>
   );
 };

@@ -7,11 +7,11 @@ import {
 
 describe("useGarageCaseOpenParam", () => {
   beforeEach(() =>
-    window.history.replaceState(null, "", "/garage-cases-v2?tab=cases"),
+    window.history.replaceState(null, "", "/cases-garage?tab=cases"),
   );
 
   it("đọc phiếu đang mở từ URL; openTab lạ thì về chi tiết", () => {
-    window.history.replaceState(null, "", "/garage-cases-v2?open=c1&openTab=x");
+    window.history.replaceState(null, "", "/cases-garage?open=c1&openTab=x");
     const { result } = renderHook(() => useGarageCaseOpenParam());
     expect(result.current.openId).toBe("c1");
     expect(result.current.openTab).toBe(GarageCaseDrawerTab.DETAIL);
@@ -55,6 +55,23 @@ describe("useGarageCaseOpenParam", () => {
     expect(window.location.search).toBe("?tab=cases&open=new");
     expect(result.current.fromReception).toBeNull();
 
+    act(() => result.current.close());
+    expect(window.location.search).toBe("?tab=cases");
+  });
+
+  it("openClone mở form tạo kèm cloneFrom; mở phiếu khác hoặc đóng thì bỏ cloneFrom", () => {
+    const { result } = renderHook(() => useGarageCaseOpenParam());
+    act(() => result.current.openClone("c7"));
+    expect(window.location.search).toBe("?tab=cases&open=new&cloneFrom=c7");
+    expect(result.current.creating).toBe(true);
+    expect(result.current.cloneFrom).toBe("c7");
+    expect(result.current.fromReception).toBeNull();
+
+    act(() => result.current.open("c9"));
+    expect(window.location.search).toBe("?tab=cases&open=c9");
+    expect(result.current.cloneFrom).toBeNull();
+
+    act(() => result.current.openClone("c7"));
     act(() => result.current.close());
     expect(window.location.search).toBe("?tab=cases");
   });

@@ -416,6 +416,7 @@ export const garageEn = {
       customer: "Customer",
       customerCode: "Customer Code",
       customerName: "Customer Name",
+      caseSubject: "Case payer",
       insurance: "BH",
       vatInvoice: "VAT",
       hasInvoiceTooltip: "Has VAT Invoice issued",
@@ -1329,6 +1330,10 @@ export const garageEn = {
       "Over-collected {{amount}} ({{count}} cases), not netted against the outstanding receivable",
     overPaidNote:
       "Over-paid {{amount}} ({{count}} cases), not netted against the outstanding payable",
+    detailDrawer: {
+      unpaidReceivableCases: "Cases with outstanding receivables",
+      unpaidPayableCases: "Cases with outstanding payables",
+    },
   },
   payables: {
     title: "Supplier Payables",
@@ -2495,11 +2500,11 @@ export const garageEn = {
             b1: "Garage Hub: erp-api/src/kgara-api-core/hub/ (garage-hub.service.ts and the handlers folder).",
             b2: "Expected receipt: erp-api/src/kgara-api-core/services/garage-case-forecast.service.ts.",
             b3: "Payment voucher rules: erp-api/src/kgara-api-core/helpers/garage-cashflow-payment-rules.ts; cash ledger classification: helpers/garage-ledger-classifier.ts.",
-            b4: "Sync schedule: erp-api/src/kgara-api-core/kgara-sync.scheduler.ts. Module knowledge: erp-api/.agents/skills/modules/garage-cashflow/SKILL.md.",
+            b4: "KGara sync (manual only, no automatic schedule): erp-api/src/kgara-api-core/services/kgara-bulk-sync.service.ts. Module knowledge: erp-api/.agents/skills/modules/garage-cashflow/SKILL.md.",
             b1ex: "To learn which handler runs when a case changes status, start at garage-hub.service.ts.",
             b2ex: "To change how the expected receipt amount or due date is computed, start reading this file.",
             b3ex: "To add a payment content that must not reduce payables, check the rules in this file first.",
-            b4ex: "To change sync times edit the schedule in the scheduler; SKILL.md records the module's settled rules.",
+            b4ex: "To pull fresh KGara data, press the Sync button on the page and pick a date range; SKILL.md records the module's settled rules.",
           },
           moduleExample: {
             activity:

@@ -98,11 +98,29 @@ export function createV2ViewActions(ctx: V2ViewActionsContext) {
     if (view) setDialog({ mode: "edit", view });
   };
 
-  const submitDialog = (input: V2ViewSubmitInput) => {
-    if (!dialog) return;
+  const createView = (input: V2ViewSubmitInput) => {
     const visibility = buildViewVisibility(orderedKeys, input.visibleKeys);
     const order = [...orderedKeys];
+    const view = buildNewView(baseKey, {
+      name: input.name,
+      visibility,
+      order,
+      filterKey: input.filterKey ?? filterGroup?.activeKey,
+    });
+    setState((s) => ({
+      ...s,
+      customViews: [...s.customViews, view],
+      activeKey: view.key,
+    }));
+    prefs?.applyView(view);
+    if (baseKey !== pageKey) viewModes?.onSelect(baseKey);
+  };
+
+  const submitDialog = (input: V2ViewSubmitInput) => {
+    if (!dialog) return;
     if (dialog.mode === "edit") {
+      const visibility = buildViewVisibility(orderedKeys, input.visibleKeys);
+      const order = [...orderedKeys];
       const edited = buildEditedView(dialog.view, {
         name: input.name,
         visibility,
@@ -117,19 +135,7 @@ export function createV2ViewActions(ctx: V2ViewActionsContext) {
       }));
       if (activeKey === edited.key) prefs?.applyView(edited);
     } else {
-      const view = buildNewView(baseKey, {
-        name: input.name,
-        visibility,
-        order,
-        filterKey: input.filterKey ?? filterGroup?.activeKey,
-      });
-      setState((s) => ({
-        ...s,
-        customViews: [...s.customViews, view],
-        activeKey: view.key,
-      }));
-      prefs?.applyView(view);
-      if (baseKey !== pageKey) viewModes?.onSelect(baseKey);
+      createView(input);
     }
     setDialog(null);
   };
@@ -151,5 +157,5 @@ export function createV2ViewActions(ctx: V2ViewActionsContext) {
     }
   };
 
-  return { selectView, openEdit, submitDialog, confirmDelete };
+  return { selectView, openEdit, createView, submitDialog, confirmDelete };
 }

@@ -1,0 +1,100 @@
+import * as React from "react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  chartAccountLabel,
+  useChartAccountOptionsQuery,
+} from "@/v2/core/chart-of-accounts";
+import { useDrawerCancelEdit } from "@/v2/shared/components";
+import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useSaveJournalEntryMutation } from "../api/mutations/useJournalEntryMutations";
+import { journalEntriesV2Api } from "../api/journalEntriesApi";
+import { journalEntriesKeys } from "../api/queries/journalEntriesKeys";
+import {
+  emptyJournalForm,
+  isJournalFormDirty,
+  toJournalForm,
+  toJournalPayload,
+  validateJournalForm,
+  type JournalEntry,
+  type JournalEntryFormValue,
+  type JournalFormError,
+} from "../domain/journalEntry";
+
+export interface JournalEntryDrawerProps {
+  open: boolean;
+  entryId: string;
+  canUpdate: boolean;
+  canApprove: boolean;
+  canReject: boolean;
+  canDelete: boolean;
+  onApprove: (entry: JournalEntry) => void;
+  onReject: (entry: JournalEntry) => void;
+  onCancelEntry: (entry: JournalEntry) => void;
+  onRemove: (entry: JournalEntry) => void;
+  onClose: () => void;
+}
+
+export function useJournalEntryDrawer(props: JournalEntryDrawerProps) {
+  const { t } = useV2Translation();
+  const [mode, setMode] = React.useState<"view" | "edit">("view");
+  const [form, setFormState] = React.useState(emptyJournalForm);
+  const [initial, setInitial] = React.useState(form);
+  const [error, setError] = React.useState<JournalFormError | null>(null);
+  const detail = useQuery({
+    queryKey: journalEntriesKeys.detail(props.entryId),
+    queryFn: () => journalEntriesV2Api.get(props.entryId),
+    enabled: props.open,
+  });
+  const accounts = useChartAccountOptionsQuery(props.open);
+
+  React.useEffect(() => {
+    if (!detail.data) return;
+    const loaded = toJournalForm(detail.data);
+    setFormState(loaded);
+    setInitial(loaded);
+  }, [detail.data]);
+
+  const save = useSaveJournalEntryMutation(t, () => setMode("view"));
+  const dirty = isJournalFormDirty(form, initial);
+  const reset = React.useCallback(() => {
+    setFormState(initial);
+    setError(null);
+  }, [initial]);
+  const cancel = useDrawerCancelEdit({
+    creating: false,
+    dirty,
+    onClose: props.onClose,
+    onReset: reset,
+    onBackToView: () => setMode("view"),
+  });
+
+  return {
+    t,
+    mode,
+    setMode,
+    viewing: mode === "view",
+    entry: detail.data,
+    loading: detail.isFetching,
+    saving: save.isPending,
+    dirty,
+    form,
+    setForm: (patch: Partial<JournalEntryFormValue>) =>
+      setFormState((current) => ({ ...current, ...patch })),
+    accounts: (accounts.data ?? []).map((a) => ({
+      value: a.id,
+      label: chartAccountLabel(a.accountCode, a.accountName),
+    })),
+    error,
+    submit: () => {
+      const invalid = validateJournalForm(form);
+      setError(invalid);
+      if (!invalid && detail.data) {
+        save.mutate({
+          id: props.entryId,
+          payload: toJournalPayload(form, detail.data),
+        });
+      }
+    },
+    ...cancel,
+  };
+}

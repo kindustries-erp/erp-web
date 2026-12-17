@@ -1,4 +1,5 @@
 import {
+  GarageCaseCompletionNoteModal,
   GarageWorkshopAddVehicleModal,
   GarageWorkshopDrawer,
 } from "@/v2/core/cases-garage";
@@ -50,6 +51,7 @@ export function GarageWorkshopDialogs({
           selected ? (status) => sc.request(selected, status) : undefined
         }
       />
+      <GarageCaseCompletionNoteModal {...sc.completionPrompt} />
       <GarageWorkshopCancelConfirm
         target={sc.cancelTarget}
         onConfirm={sc.confirmCancel}

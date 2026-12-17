@@ -52,6 +52,17 @@ describe("V2FilterOptionsList", () => {
     expect(props.onChange).toHaveBeenLastCalledWith(["a", "b"]);
   });
 
+  it("toggles checkbox when clicking label text (including select-all)", () => {
+    const props = renderList({ selected: ["a"] });
+    fireEvent.click(screen.getByText("Option B"));
+    expect(props.onChange).toHaveBeenCalledTimes(1);
+    expect(props.onChange).toHaveBeenLastCalledWith(["a", "b"]);
+
+    fireEvent.click(screen.getByText("(Chọn tất cả đang hiển thị)"));
+    expect(props.onChange).toHaveBeenCalledTimes(2);
+    expect(props.onChange).toHaveBeenLastCalledWith(["a", "b"]);
+  });
+
   it("switches to select-all-matching while a keyword is typed", () => {
     const props = renderList({ search: "opt" });
     fireEvent.click(

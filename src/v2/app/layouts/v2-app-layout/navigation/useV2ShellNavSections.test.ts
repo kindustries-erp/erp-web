@@ -75,7 +75,7 @@ describe("useV2ShellNavSections", () => {
     expect(ids).not.toContain("suppliers-v2");
     expect(ids).not.toContain("invoices-v2");
     expect(ids).not.toContain("audit-logs-v2");
-    expect(ids).not.toContain("garage-cases-v2");
+    expect(ids).not.toContain("cases-garage");
     expect(ids).not.toContain("opex");
     expect(ids).not.toContain("email-inbox");
   });
@@ -93,7 +93,7 @@ describe("useV2ShellNavSections", () => {
 
     // Tiến độ xưởng đã gộp vào garage-cases-v2 (tab), không còn mục đứng riêng
     expect(ids).not.toContain("garage-workshop-progress");
-    expect(ids).not.toContain("garage-cases-v2");
+    expect(ids).not.toContain("cases-garage");
 
     mockAuthState.effectivePermissions = [
       { collection: V2ErpResource.GARAGE, actions: [V2ErpAction.READ] },
@@ -102,7 +102,7 @@ describe("useV2ShellNavSections", () => {
     const withGarageIds = withGarage.current.flatMap((s) =>
       flattenIds(s.items),
     );
-    expect(withGarageIds).toContain("garage-cases-v2");
+    expect(withGarageIds).toContain("cases-garage");
   });
 
   it("shows adminOnly items for admin-*@liouni.com when resource permission is granted", () => {
@@ -112,7 +112,7 @@ describe("useV2ShellNavSections", () => {
     ];
     const { result } = renderHook(() => useV2ShellNavSections());
     const ids = result.current.flatMap((s) => flattenIds(s.items));
-    expect(ids).toContain("garage-cases-v2");
+    expect(ids).toContain("cases-garage");
   });
 
   it("builds sub-access-control and sub-general-settings groups with filtered children", () => {
@@ -159,5 +159,55 @@ describe("useV2ShellNavSections", () => {
     expect(withManage.current.flatMap((s) => flattenIds(s.items))).toContain(
       "users-management",
     );
+  });
+
+  it("marks V2 garage pages with isV2 while keeping V1 garage pages unmarked", () => {
+    mockAuthState.employee = { email: "admin@liouni.com" };
+    mockAuthState.effectivePermissions = [{ collection: "*", actions: ["*"] }];
+    const { result } = renderHook(() => useV2ShellNavSections());
+    const garage = result.current.find((s) => s.id === "sec-garage");
+    const v1Ids = garage?.items.filter((i) => !i.isV2).map((i) => i.id);
+    const v2Ids = garage?.items.filter((i) => i.isV2).map((i) => i.id);
+
+    expect(v1Ids).toEqual([
+      "garage-cases",
+      "garage-cashflow",
+      "garage-debts",
+      "garage-opex",
+    ]);
+    expect(v2Ids).toEqual([
+      "cases-garage",
+      "garage-customer-profiles",
+      "garage-customer-care",
+      "cashflow-garage",
+      "garage-opex-v2",
+      "garage-procurement",
+      "garage-stock-vouchers",
+      "garage-stock-balances",
+      "garage-items",
+    ]);
+  });
+
+  it("shows garage-customer-profiles to non-admin users with garage_customers:read only", () => {
+    mockAuthState.effectivePermissions = [
+      {
+        collection: V2ErpResource.GARAGE_CUSTOMERS,
+        actions: [V2ErpAction.READ],
+      },
+    ];
+    const { result } = renderHook(() => useV2ShellNavSections());
+    const ids = result.current.flatMap((s) => flattenIds(s.items));
+    expect(ids).toContain("garage-customer-profiles");
+    expect(ids).not.toContain("garage-customer-care");
+
+    mockAuthState.effectivePermissions = [
+      { collection: V2ErpResource.GARAGE, actions: [V2ErpAction.READ] },
+    ];
+    const { result: withoutPermission } = renderHook(() =>
+      useV2ShellNavSections(),
+    );
+    expect(
+      withoutPermission.current.flatMap((s) => flattenIds(s.items)),
+    ).not.toContain("garage-customer-profiles");
   });
 });

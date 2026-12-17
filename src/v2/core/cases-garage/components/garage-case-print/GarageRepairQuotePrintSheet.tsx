@@ -99,6 +99,7 @@ export const GarageRepairQuotePrintSheet = React.forwardRef<
       <GarageRepairQuotePrintFooter
         totals={model.totals}
         advisorName={party.advisorName}
+        completionNote={record.completionNote}
       />
     </div>
   );

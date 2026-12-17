@@ -15,7 +15,7 @@ import { DrawerDesktopColumns } from "../desktop-columns";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
 import { useStandardDrawer } from "../hooks/V2StandardDrawer.hook";
-import { V2DrawerLayerProvider } from "../utils/v2DrawerLayerContext";
+import { V2DrawerLayerProvider } from "@/v2/shared/context/V2DrawerLayerContext";
 import type { V2StandardDrawerProps } from "../V2StandardDrawer.type";
 
 export const V2StandardDrawerDesktop: React.FC<V2StandardDrawerProps> = (
@@ -47,7 +47,7 @@ export const V2StandardDrawerDesktop: React.FC<V2StandardDrawerProps> = (
   const effectiveZIndex = h.isFullscreen ? Math.max(660, h.zIndex) : h.zIndex;
 
   return (
-    <V2DrawerLayerProvider zIndex={h.zIndex}>
+    <V2DrawerLayerProvider zIndex={effectiveZIndex}>
       <V2DrawerSheet
         open={props.open}
         modal={props.modal}

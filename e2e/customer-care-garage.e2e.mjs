@@ -343,7 +343,7 @@ try {
   const newReception = await api(
     token,
     "POST",
-    "/api/v2/vehicle-receptions-garage",
+    "/api/v2/cases-garage/receptions",
     {
       bodyType: "SEDAN_4D",
       customerName: "E2E Zalo tiếp nhận",
@@ -361,7 +361,7 @@ try {
   const received = await api(
     token,
     "POST",
-    `/api/v2/vehicle-receptions-garage/${receptionId}/receive`,
+    `/api/v2/cases-garage/receptions/${receptionId}/receive`,
   );
   check(
     "Nhận xe: 201/200",
@@ -426,7 +426,7 @@ try {
     await api(
       token,
       "POST",
-      `/api/v2/vehicle-receptions-garage/${receptionId}/cancel`,
+      `/api/v2/cases-garage/receptions/${receptionId}/cancel`,
       { reason: "E2E dọn dữ liệu" },
     ).catch(() => {});
   }
@@ -434,7 +434,7 @@ try {
     await api(
       token,
       "DELETE",
-      `/api/v2/garage-customers/${receptionCustomerId}`,
+      `/api/v2/customers-garage/${receptionCustomerId}`,
     ).catch(() => {});
   }
   await browser.close();

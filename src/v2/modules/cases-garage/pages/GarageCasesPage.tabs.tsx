@@ -37,9 +37,7 @@ export function buildGarageCasesTabs({
   canReadWorkshop,
   branchId,
   stats,
-  canSync,
   onOpenExport,
-  onOpenSync,
   onOpenGuide,
 }: GarageCasesTabsInput): V2ModuleTab<GarageCaseListItem>[] {
   const vehiclesSuffix = t(
@@ -138,9 +136,7 @@ export function buildGarageCasesTabs({
               content: (
                 <GarageWorkshopProgressEmbedded
                   branchId={branchId}
-                  canSync={canSync}
                   onOpenExport={onOpenExport}
-                  onOpenSync={onOpenSync}
                   onOpenGuide={onOpenGuide}
                 />
               ),

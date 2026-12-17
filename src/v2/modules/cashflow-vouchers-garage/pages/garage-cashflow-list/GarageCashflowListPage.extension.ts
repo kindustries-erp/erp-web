@@ -18,6 +18,7 @@ export interface GarageCashflowExtension {
     section: React.ReactNode;
     tooltipRows: V2TabTooltipRow[];
     sharedParams: readonly string[];
+    onRefresh?: () => void;
   };
 }
 

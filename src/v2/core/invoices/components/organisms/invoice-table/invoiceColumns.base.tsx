@@ -6,6 +6,7 @@ import {
   type V2Column,
 } from "@/v2/shared/components";
 import { ColumnValueType, TableColumnAlign } from "@/v2/shared/types/v2-table";
+import { describeSuggestedAccounting } from "@/v2/core/posting-rules";
 import {
   resolveInvoiceBranchLabels,
   type InvoiceDirection,
@@ -35,22 +36,22 @@ export const getBaseInvoiceColumns = (
 
   return [
     {
-      key: "invoiceNo",
-      ...headerFilter(t("v2.invoices.columns.invoiceNo", "Số / Ký hiệu HĐ"), {
-        showBlankOption: true,
-      }),
-      size: 210,
-      mobileSlot: "title",
-      cell: (row) => (
-        <V2InvoiceNoCell invoice={row} onOpen={() => onOpen(row.id)} />
-      ),
-    },
-    {
       key: "invoiceDate",
       ...headerFilter.date(t("v2.invoices.columns.invoiceDate", "Ngày lập")),
       size: 120,
       mobileSlot: "meta",
       cell: (row) => <V2TableDateCell date={row.invoiceDate} />,
+    },
+    {
+      key: "invoiceNo",
+      ...headerFilter(t("v2.invoices.columns.invoiceNo", "Số / Ký hiệu HĐ"), {
+        showBlankOption: true,
+      }),
+      size: 170,
+      mobileSlot: "title",
+      cell: (row) => (
+        <V2InvoiceNoCell invoice={row} onOpen={() => onOpen(row.id)} />
+      ),
     },
     {
       key: "partner",
@@ -76,6 +77,34 @@ export const getBaseInvoiceColumns = (
               "—"}
           </V2Text>
         </div>
+      ),
+    },
+    {
+      key: "category",
+      ...headerFilter(t("v2.invoices.columns.category", "Phân loại"), {
+        showBlankOption: true,
+      }),
+      size: 200,
+      mobileSlot: "meta",
+      cell: (row) => (
+        <V2Text as="span" variant="body-sm" truncate>
+          {row.categoryName || "—"}
+        </V2Text>
+      ),
+    },
+    {
+      key: "accounting",
+      label: t("v2.invoices.columns.accounting", "Tài khoản"),
+      size: 220,
+      mobileSlot: "hidden",
+      cell: (row) => (
+        <V2Text as="span" variant="body-sm" truncate>
+          {describeSuggestedAccounting(
+            row.suggestedAccounting,
+            row.direction,
+            t,
+          )}
+        </V2Text>
       ),
     },
     {

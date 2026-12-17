@@ -1,7 +1,7 @@
 export const opexGarageVi = {
   page: {
     title: "Chi phí vận hành Garage",
-    subtitle: "Bảng kê chi phí theo kỳ, đồng bộ từ V1 để kiểm thử",
+    subtitle: "Bảng kê chi phí theo kỳ",
   },
   tabs: {
     all: "Tất cả",
@@ -33,7 +33,7 @@ export const opexGarageVi = {
     sectionRecurrence: "Lặp tháng",
     costGroup: "Nhóm chi phí",
     v1Notice:
-      "Dòng đồng bộ từ V1. Người dùng vẫn nhập ở V1, nên lần V1 sửa tiếp theo sẽ ghi đè thay đổi ở đây.",
+      "Dòng chép từ V1 trước đây, nay không còn đồng bộ. Sửa ở V1 hay ở đây không ảnh hưởng nhau.",
     readOnlyNotice:
       "Dòng ghi nhận từ phiếu chi, chỉ sửa được tại Thu chi garage.",
     required: "Vui lòng nhập đủ kỳ, loại chi phí, nội dung và số tiền",

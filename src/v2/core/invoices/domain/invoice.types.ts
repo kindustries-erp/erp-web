@@ -1,12 +1,13 @@
+import type { SuggestedAccounting } from "@/v2/core/posting-rules";
 import type { V2PaginationMeta } from "@/v2/shared/types/v2-pagination";
 import type { V2SummaryMetric } from "@/v2/shared/types/v2-table";
 
 export type InvoiceDirection = "IN" | "OUT";
 export type TaxTab = "all" | "new" | "replacement" | "adjustment";
-export type PostingStatus = "POSTED" | "UNPOSTED";
+export type PostingStatus = "POSTED" | "PENDING" | "UNPOSTED";
 export type InvoiceView = "overview" | "audit" | "tax";
 export type InvoiceDetailMode = "view" | "edit";
-export type InvoiceDetailTabKey = "info" | "partner" | "documents";
+export type InvoiceDetailTabKey = "info" | "partner" | "documents" | "netoff";
 
 export interface InvoiceBranchRef {
   id: string;
@@ -23,6 +24,10 @@ export interface InvoiceAttachmentRef {
 
 export interface InvoiceRow {
   id: string;
+  categoryId?: string | null;
+  categoryCode?: string | null;
+  categoryName?: string | null;
+  suggestedAccounting?: SuggestedAccounting | null;
   direction: InvoiceDirection;
   invoiceNo: string;
   serialNo: string;
@@ -89,6 +94,10 @@ export type FakeInvoice = InvoiceRow;
 /** Một dòng hóa đơn từ API `/api/v2/invoices`; số tiền API có thể trả dạng chuỗi decimal */
 export interface InvoiceDto {
   id: string;
+  categoryId?: string | null;
+  categoryCode?: string | null;
+  categoryName?: string | null;
+  suggestedAccounting?: SuggestedAccounting | null;
   direction?: InvoiceDirection | null;
   status?: string | null;
   invoiceNo?: string | null;
@@ -181,6 +190,8 @@ export interface InvoiceDashboardPartnersDto {
 }
 
 export interface UpdateInvoicePayload {
+  /** `null` = bỏ phân loại */
+  categoryId?: string | null;
   branchIds?: string[];
   notes?: string | null;
 }

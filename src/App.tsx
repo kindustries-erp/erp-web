@@ -28,6 +28,7 @@ import {
 import { useEnvStore } from "@/core/store/useEnvStore";
 import { GlobalErpDocumentOpener } from "@/core/components/GlobalErpDocumentOpener";
 import { V2LoginPage } from "@/v2/modules/auth/pages/login/V2LoginPage";
+import { V2WorkspaceRevealOverlay } from "@/v2/modules/auth";
 import { NotFound } from "@/pages/NotFound";
 import { AdminOnlyRoute } from "@/v2/app/router/guards/admin-only-route";
 import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
@@ -99,28 +100,24 @@ const GarageCasesV2Page = lazy(() =>
   Promise.all([
     import("@/v2/modules/cases-garage"),
     import("@/v2/modules/garage-workflow"),
-    import("@/v2/app/composition/GarageQuoteCompanyLetterhead"),
     import("@/v2/app/composition/GarageCasePrintCompanyHeader"),
     import("@/v2/app/composition/GarageCaseInvoicePicker"),
     import("@/v2/app/composition/GarageCaseSourceDocumentViewer"),
-  ]).then(
-    ([cases, workflow, company, printHeader, invoicePicker, sourceViewer]) => ({
-      default: function GarageCasesWithBranch() {
-        // Tab Tiến độ xưởng lọc theo chi nhánh đang chọn ở shell; trang V2 không import store của shell.
-        const branchId = useAppStore((s) => s.currentBranchId);
-        return (
-          <cases.GarageCasesPage
-            WorkflowGuide={workflow.GarageWorkflowDrawer}
-            QuoteLetterhead={company.GarageQuoteCompanyLetterhead}
-            PrintHeader={printHeader.GarageCasePrintCompanyHeader}
-            InvoicePicker={invoicePicker.GarageCaseInvoicePicker}
-            SourceDocumentViewer={sourceViewer.GarageCaseSourceDocumentViewer}
-            branchId={branchId || undefined}
-          />
-        );
-      },
-    }),
-  ),
+  ]).then(([cases, workflow, printHeader, invoicePicker, sourceViewer]) => ({
+    default: function GarageCasesWithBranch() {
+      // Tab Tiến độ xưởng lọc theo chi nhánh đang chọn ở shell; trang V2 không import store của shell.
+      const branchId = useAppStore((s) => s.currentBranchId);
+      return (
+        <cases.GarageCasesPage
+          WorkflowGuide={workflow.GarageWorkflowDrawer}
+          PrintHeader={printHeader.GarageCasePrintCompanyHeader}
+          InvoicePicker={invoicePicker.GarageCaseInvoicePicker}
+          SourceDocumentViewer={sourceViewer.GarageCaseSourceDocumentViewer}
+          branchId={branchId || undefined}
+        />
+      );
+    },
+  })),
 );
 
 const VehicleCheckSettingsV2Page = lazy(() =>
@@ -337,8 +334,18 @@ const GeneralJournalPage = lazy(() =>
     default: m.GeneralJournalPage,
   })),
 );
+const PostingRulesPage = lazy(() =>
+  import("@/v2/modules/posting-rules-finance").then((m) => ({
+    default: m.PostingRulesPage,
+  })),
+);
+const JournalEntriesPage = lazy(() =>
+  import("@/v2/modules/journal-entries-finance").then((m) => ({
+    default: m.JournalEntriesPage,
+  })),
+);
 const ChartOfAccountsPage = lazy(() =>
-  import("@/pages/finance/ChartOfAccountsPage").then((m) => ({
+  import("@/v2/modules/chart-of-accounts-management").then((m) => ({
     default: m.ChartOfAccountsPage,
   })),
 );
@@ -478,6 +485,8 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "cash-statement": () => <BankStatementPage initialTab="cash" />,
   "journal-entry": GeneralJournalPage,
   "settings-accounts": ChartOfAccountsPage,
+  "posting-rules-finance": PostingRulesPage,
+  "journal-entries-finance": JournalEntriesPage,
   "settings-bank": ThietLapNganHang,
   "settings-cash-fund": ThietLapQuy,
   "settings-branch": SettingsBranch,
@@ -509,21 +518,20 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "purchasing-report-dashboard": PurchasingReportDashboardPage,
   "customers-v2": () => adminOnly(<BusinessPartnersCustomersV2Page />),
   "suppliers-v2": () => adminOnly(<BusinessPartnersSuppliersV2Page />),
-  "invoices-v2": () => adminOnly(<InvoicesV2Page />),
+  "invoices-v2": () => adminOnly(<InvoicesV2Page />, GARAGE_V2_TEST_EMAILS),
   "audit-logs-v2": () => adminOnly(<AuditLogsV2Page />),
   "admin-dashboard-v2": () => adminOnly(<AdminDashboardV2Page />),
   "cashflow-management-v2": () =>
     adminOnly(<CashflowManagementV2Page />, GARAGE_V2_TEST_EMAILS),
-  "garage-cases-v2": () =>
-    adminOnly(<GarageCasesV2Page />, GARAGE_V2_TEST_EMAILS),
+  "cases-garage": () => adminOnly(<GarageCasesV2Page />, GARAGE_V2_TEST_EMAILS),
   "garage-opex-v2": () =>
     adminOnly(<OpexGarageV2Page />, GARAGE_V2_TEST_EMAILS),
-  "garage-cashflow-v2": () =>
+  "cashflow-garage": () =>
     adminOnly(<GarageCashflowV2Page />, GARAGE_V2_TEST_EMAILS),
   "vehicle-check-settings": () =>
     adminOnly(<VehicleCheckSettingsV2Page />, GARAGE_V2_TEST_EMAILS),
-  "garage-customer-profiles": () =>
-    adminOnly(<GarageCustomersV2Page />, GARAGE_V2_TEST_EMAILS),
+  // Mở theo quyền garage_customers:read; trang tự chặn bằng V2PermissionGate
+  "garage-customer-profiles": GarageCustomersV2Page,
   "garage-customer-care": () =>
     adminOnly(<CustomerCareGarageV2Page />, GARAGE_V2_TEST_EMAILS),
 };
@@ -594,6 +602,8 @@ export default function App() {
     employee,
     profile,
     switchingSession,
+    loginRevealPending,
+    clearLoginRevealPending,
   } = useAuthStore();
   const contentRef = useRef<HTMLDivElement | null>(null);
   const openTabsKey = openTabs.map((t) => t.instanceId).join("|");
@@ -901,51 +911,58 @@ export default function App() {
     >
       <TooltipProvider>
         <V2MiniViewRegistryProvider registry={fullMiniViewRegistry}>
-          <V2ShellLayout>
-            <div
-              ref={contentRef}
-              onScroll={keepContentXLocked}
-              className="app-content !pt-0 flex-1 h-full overflow-x-hidden overflow-y-auto"
-            >
-              <>
-                {(() => {
-                  const activeTab = openTabs.find(
-                    (tab) => tab.instanceId === currentInstanceId,
-                  );
-                  if (!activeTab) {
-                    return (
-                      <ShellFallbackView
-                        profileLoaded={!!employee}
-                        loader={PAGE_FALLBACK}
-                      />
+          <div
+            className="contents"
+            data-workspace-reveal={loginRevealPending ? "true" : undefined}
+          >
+            <V2ShellLayout>
+              <div
+                ref={contentRef}
+                onScroll={keepContentXLocked}
+                className="app-content !pt-0 flex-1 h-full overflow-x-hidden overflow-y-auto"
+              >
+                <>
+                  {(() => {
+                    const activeTab = openTabs.find(
+                      (tab) => tab.instanceId === currentInstanceId,
                     );
-                  }
-                  const Component = PAGE_COMPONENTS[activeTab.pageKey];
-                  if (!Component) {
-                    return <NotFound key={activeTab.instanceId} />;
-                  }
-                  return (
-                    <div key={activeTab.instanceId} className="block h-full">
-                      <V2DrawerHostTabProvider
-                        instanceId={activeTab.instanceId}
-                        pageKey={activeTab.pageKey}
-                        isActive
-                      >
-                        <Suspense fallback={PAGE_FALLBACK}>
-                          <Component
-                            instanceIndex={
-                              activeTab.instanceId ? activeTab.instanceIndex : 0
-                            }
-                          />
-                        </Suspense>
-                      </V2DrawerHostTabProvider>
-                    </div>
-                  );
-                })()}
-                <SerialGenerationProgress />
-              </>
-            </div>
-          </V2ShellLayout>
+                    if (!activeTab) {
+                      return (
+                        <ShellFallbackView
+                          profileLoaded={!!employee}
+                          loader={PAGE_FALLBACK}
+                        />
+                      );
+                    }
+                    const Component = PAGE_COMPONENTS[activeTab.pageKey];
+                    if (!Component) {
+                      return <NotFound key={activeTab.instanceId} />;
+                    }
+                    return (
+                      <div key={activeTab.instanceId} className="block h-full">
+                        <V2DrawerHostTabProvider
+                          instanceId={activeTab.instanceId}
+                          pageKey={activeTab.pageKey}
+                          isActive
+                        >
+                          <Suspense fallback={PAGE_FALLBACK}>
+                            <Component
+                              instanceIndex={
+                                activeTab.instanceId
+                                  ? activeTab.instanceIndex
+                                  : 0
+                              }
+                            />
+                          </Suspense>
+                        </V2DrawerHostTabProvider>
+                      </div>
+                    );
+                  })()}
+                  <SerialGenerationProgress />
+                </>
+              </div>
+            </V2ShellLayout>
+          </div>
           <SlidePanel />
           <TopProgressBar />
           <V2Toaster />
@@ -956,6 +973,9 @@ export default function App() {
           <V2GlobalDocumentHost />
           <V2MiniViewHost />
           <V2DrawerFloatingDock />
+          {loginRevealPending && (
+            <V2WorkspaceRevealOverlay onComplete={clearLoginRevealPending} />
+          )}
         </V2MiniViewRegistryProvider>
       </TooltipProvider>
     </V2NavigationActionProvider>

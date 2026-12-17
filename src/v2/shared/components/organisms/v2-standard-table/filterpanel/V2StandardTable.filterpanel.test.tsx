@@ -13,7 +13,7 @@ const withPanel = (
   extra: Partial<V2TableToolbarConfig> = {},
 ): V2TableToolbarConfig => ({ filterPanel, ...extra });
 
-const panel = () => screen.queryByRole("dialog", { name: "Bộ lọc" });
+const panel = () => screen.queryByRole("dialog", { name: /Cài đặt bảng/i });
 
 describe("V2StandardTable filter panel", () => {
   beforeEach(() => {
@@ -112,7 +112,9 @@ describe("V2StandardTable filter panel", () => {
     );
     expect(within(p).getByText("Đang lọc (1)")).toBeInTheDocument();
 
-    fireEvent.click(within(p).getByRole("button", { name: "Gỡ bộ lọc: Mã" }));
+    fireEvent.click(
+      within(p).getAllByRole("button", { name: "Gỡ bộ lọc: Mã" })[0],
+    );
     await waitFor(() =>
       expect(within(p).queryByText("Đang lọc (1)")).toBeNull(),
     );
@@ -167,12 +169,11 @@ describe("V2StandardTable filter drawer", () => {
   beforeEach(() => mockViewport(false));
   afterEach(() => vi.restoreAllMocks());
 
-  it("có tab Bộ lọc đã lưu; chưa có preset thì hiện gợi ý tạo ở thanh công cụ", () => {
+  it("có section Bộ lọc đã lưu ngay trong tab Bộ lọc; chưa có preset thì hiện gợi ý tạo", () => {
     renderTable(V2StandardTableDesktop, {
       toolbar: withPanel({ defaultOpen: true }),
     });
     const p = panel() as HTMLElement;
-    fireEvent.click(within(p).getByRole("tab", { name: /Bộ lọc đã lưu/ }));
     expect(
       within(p).getByText(
         "Chưa có bộ lọc đã lưu. Bấm 'Tạo bộ lọc mới' để lưu điều kiện lọc hiện tại.",
@@ -188,5 +189,75 @@ describe("V2StandardTable filter drawer", () => {
     expect(
       within(p).getByRole("button", { name: "Xóa tất cả bộ lọc" }),
     ).toBeDisabled();
+  });
+
+  it("chỉ có 2 tab Bộ lọc và Chế độ xem; tạo bộ lọc mới chặn lưu khi chưa có điều kiện", () => {
+    renderTable(V2StandardTableDesktop, {
+      toolbar: withPanel(
+        { defaultOpen: true },
+        {
+          tableSettings: true,
+          viewModes: {
+            items: [
+              {
+                key: "overview",
+                label: "Tổng quan",
+                columns: { order: [], visibility: {} },
+              },
+            ],
+            activeKey: "overview",
+            onSelect: vi.fn(),
+          },
+        },
+      ),
+    });
+    const p = panel() as HTMLElement;
+    expect(within(p).getAllByRole("tab")).toHaveLength(2);
+    expect(within(p).getByRole("tab", { name: /Bộ lọc/ })).toBeInTheDocument();
+    expect(
+      within(p).getByRole("tab", { name: "Chế độ xem" }),
+    ).toBeInTheDocument();
+    fireEvent.click(within(p).getByRole("button", { name: "Tạo bộ lọc mới" }));
+    expect(
+      within(p).getByText("Chọn ít nhất một điều kiện lọc bên dưới rồi lưu"),
+    ).toBeInTheDocument();
+    fireEvent.change(within(p).getByPlaceholderText("Nhập tên bộ lọc"), {
+      target: { value: "Bộ lọc test" },
+    });
+    fireEvent.click(within(p).getByRole("button", { name: "Lưu bộ lọc" }));
+    expect(
+      within(p).getByText("Thêm ít nhất một điều kiện lọc để lưu"),
+    ).toBeInTheDocument();
+  });
+
+  it("tạo chế độ xem mới từ tab Chế độ xem lưu thành công và đặt active", () => {
+    renderTable(V2StandardTableDesktop, {
+      toolbar: withPanel(
+        { defaultOpen: true },
+        {
+          tableSettings: true,
+          viewModes: {
+            items: [
+              {
+                key: "overview",
+                label: "Tổng quan",
+                columns: { order: [], visibility: {} },
+              },
+            ],
+            activeKey: "overview",
+            onSelect: vi.fn(),
+          },
+        },
+      ),
+    });
+    const p = panel() as HTMLElement;
+    fireEvent.click(within(p).getByRole("tab", { name: "Chế độ xem" }));
+    fireEvent.click(within(p).getByRole("button", { name: "Lưu chế độ xem" }));
+    fireEvent.change(within(p).getByPlaceholderText("Nhập tên chế độ xem"), {
+      target: { value: "View riêng" },
+    });
+    fireEvent.click(within(p).getByRole("button", { name: "Lưu chế độ xem" }));
+    expect(within(p).queryByPlaceholderText("Nhập tên chế độ xem")).toBeNull();
+    expect(screen.getAllByText("View riêng").length).toBeGreaterThan(0);
   });
 });

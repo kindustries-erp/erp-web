@@ -130,11 +130,13 @@ describe("BankTransactionDetailDrawer (V2)", () => {
     expect(screen.getByText("Mục đích dòng tiền")).toBeTruthy();
   });
 
-  it("chuyển sang sub-tab Hạch toán kế toán hiển thị vùng soạn bút toán", async () => {
+  it("chuyển sang sub-tab Hạch toán kế toán hiển thị bút toán sổ cũ", async () => {
     renderDrawer();
     await screen.findByText("BIDV");
     fireEvent.click(screen.getByText("Hạch toán kế toán"));
-    expect(await screen.findByText(/Chưa hạch toán/)).toBeTruthy();
+    expect(
+      await screen.findByText("Chưa có bút toán trên sổ cũ."),
+    ).toBeTruthy();
   });
 
   it("chuyển sang chế độ sửa và lưu ghi chú gửi PATCH đúng trường", async () => {

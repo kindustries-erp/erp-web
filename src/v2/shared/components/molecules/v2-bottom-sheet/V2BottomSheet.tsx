@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle } from "@/v2/shared/ui/sheet";
 import { V2Button, V2Text } from "@/v2/shared/components/atoms";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useV2OverlayZIndex } from "@/v2/shared/context/V2DrawerLayerContext";
 import { cn } from "@/v2/shared/utils/cn";
 import type { V2BottomSheetProps } from "./V2BottomSheet.type";
 
@@ -25,6 +26,7 @@ export const V2BottomSheet: React.FC<V2BottomSheetProps> = ({
   closeAriaLabel,
 }) => {
   const { t } = useV2Translation();
+  const zIndex = useV2OverlayZIndex(450);
   const effectiveCloseAriaLabel =
     closeAriaLabel ?? t("v2.common.close", "Đóng");
 
@@ -33,6 +35,8 @@ export const V2BottomSheet: React.FC<V2BottomSheetProps> = ({
       <SheetContent
         side="bottom"
         hideCloseButton
+        style={zIndex ? { zIndex } : undefined}
+        overlayStyle={zIndex ? { zIndex } : undefined}
         data-testid="v2-bottom-sheet-content"
         className={cn(
           "w-full max-w-none rounded-t-2xl rounded-b-none border-b-0 p-0 flex flex-col overflow-hidden select-none",
