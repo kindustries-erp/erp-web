@@ -138,3 +138,27 @@ describe("buildGarageCaseRowActions", () => {
     );
   });
 });
+
+describe("buildGarageCaseRowActions: đối chiếu thu chi", () => {
+  it("chỉ có mục khi được truyền onReconcile", () => {
+    const onReconcile = vi.fn();
+    const item = caseItem();
+    const base = {
+      t: fallback,
+      canUpdate: true,
+      onOpenDetail: vi.fn(),
+      onOpenEdit: vi.fn(),
+      onOpenFinancials: vi.fn(),
+    };
+    const label = "Đối chiếu thu chi (Excel)";
+    const without = buildGarageCaseRowActions(base)(item).flatMap(
+      (g) => g.items,
+    );
+    expect(without.some((a) => a.label === label)).toBe(false);
+    const withIt = buildGarageCaseRowActions({ ...base, onReconcile })(
+      item,
+    ).flatMap((g) => g.items);
+    withIt.find((a) => a.label === label)?.onClick?.();
+    expect(onReconcile).toHaveBeenCalledWith(item);
+  });
+});

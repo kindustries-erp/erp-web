@@ -90,6 +90,7 @@ function GarageCasesContent({
     activeTab,
     onReload: refreshOverview,
     isReloading: isOverviewReloading,
+    branchId,
   });
   const {
     tab: casesTab,
@@ -102,6 +103,10 @@ function GarageCasesContent({
   } = useGarageCasesListTab({
     onOpenExport: header.openExport,
     onOpenGuide: header.openGuide,
+    onOpenReconcile: header.openReconcile
+      ? (item) =>
+          header.openReconcile?.({ caseId: item.id, caseCode: item.caseCode })
+      : undefined,
   });
   tableParamsRef.current = getTableParams;
   const receptionsTab = useVehicleReceptionsTab({
@@ -155,6 +160,7 @@ function GarageCasesContent({
                 onClone={
                   canCreate ? () => openClone(slotCase.caseId) : undefined
                 }
+                onReconcile={header.openReconcile}
               />
             </LineItemSearchFieldProvider>
           ))}
@@ -195,6 +201,7 @@ function GarageCasesContent({
             onModeChange={bulkVoucher.setVoucherState}
             canUpdate={bulkVoucher.canUpdate}
           />
+          {header.reconcileOverlay}
         </>
       }
       tabs={tabs}

@@ -49,6 +49,7 @@ export const garageCasesLocale: V2ModuleLocale = {
     caseDrawer: {
       title: "Sổ báo giá",
       clone: "Nhân bản",
+      reconcilePayments: "Đối chiếu thu chi",
       tabs: {
         detail: "Chi tiết",
         customer: "Chi tiết theo khách hàng",
@@ -147,6 +148,7 @@ export const garageCasesLocale: V2ModuleLocale = {
       edit: "Chỉnh sửa",
       classify: "Phân loại",
       reconcile: "Đối soát",
+      reconcilePayments: "Đối chiếu thu chi (Excel)",
       clone: "Nhân bản",
       noCreatePermission: "Bạn không có quyền tạo phiếu garage",
       noUpdatePermission: "Bạn không có quyền sửa phiếu garage",
@@ -575,6 +577,7 @@ export const garageCasesLocale: V2ModuleLocale = {
     caseDrawer: {
       title: "Quotation",
       clone: "Duplicate",
+      reconcilePayments: "Reconcile payments",
       tabs: {
         detail: "Details",
         customer: "By customer",
@@ -673,6 +676,7 @@ export const garageCasesLocale: V2ModuleLocale = {
       edit: "Edit",
       classify: "Classify",
       reconcile: "Reconcile",
+      reconcilePayments: "Reconcile payments (Excel)",
       clone: "Duplicate",
       noCreatePermission: "You do not have permission to create garage cases",
       noUpdatePermission: "You are not allowed to edit garage cases",

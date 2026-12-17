@@ -96,6 +96,7 @@ export function buildGarageCaseDrawerActions(
   linkedDocsCount?: number,
   onClone?: () => void,
   createConfig?: GarageCaseDrawerCreateActionsConfig,
+  onReconcile?: () => void,
 ): DrawerAction[] | undefined {
   const linked =
     !createConfig?.createMode && onOpenLinkedDocs
@@ -132,6 +133,17 @@ export function buildGarageCaseDrawerActions(
       variant: "outline",
       align: "left",
       onClick: onClone,
+    });
+  }
+  if (onReconcile) {
+    actions.push({
+      label: t(
+        "v2.garageCases.caseDrawer.reconcilePayments",
+        "Đối chiếu thu chi",
+      ),
+      variant: "outline",
+      align: "left",
+      onClick: onReconcile,
     });
   }
   if (isMobile && edit?.onStart) {

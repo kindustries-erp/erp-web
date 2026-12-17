@@ -3,7 +3,7 @@ import type { ReconciliationFileStepProps } from "../../molecules/reconciliation
 
 export interface ReconciliationPanelProps extends Pick<
   ReconciliationFileStepProps,
-  "accounts" | "defaultAccountId" | "defaultFrom" | "defaultTo"
+  "accounts" | "defaultAccountId" | "defaultFrom" | "defaultTo" | "hideRange"
 > {
   /** Từ `useReconciliationPanel`; nút áp dụng do người gọi đặt (`state.setConfirming(true)`). */
   state: ReconciliationPanelState;

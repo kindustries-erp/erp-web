@@ -93,6 +93,8 @@ export interface GarageCaseDrawerProps {
   onOpenLinkedDocs?: () => void;
   /** Nhân bản phiếu: mở form tạo phiếu điền sẵn (module quyết định theo quyền tạo). */
   onClone?: () => void;
+  /** Mở đối chiếu thu chi bằng file Excel của phiếu (module quyết định theo quyền). */
+  onReconcile?: () => void;
   linkedDocsCount?: number;
   miniView?: V2StandardDrawerProps["miniView"];
   /** Chế độ tạo mới: luôn ở EDIT, 2 cột không tab, không hiện badge trạng thái. */

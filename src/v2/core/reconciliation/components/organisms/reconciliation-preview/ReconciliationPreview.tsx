@@ -5,12 +5,13 @@ import {
   V2StandardTable,
   V2Text,
 } from "@/v2/shared/components";
-import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import "../../../reconciliation.locale";
 import {
   countConflicts,
   defaultSelection,
+  keepSelectable,
 } from "../../../domain/rules/reconciliationChange.rule";
+import { useReconciliationText } from "../../../hooks/useReconciliationText";
 import { buildChangeColumns } from "./ReconciliationPreview.columns";
 import type { ReconciliationPreviewProps } from "./ReconciliationPreview.type";
 
@@ -24,10 +25,10 @@ export const ReconciliationPreview: React.FC<ReconciliationPreviewProps> = ({
   onConfirmingChange,
   onApply,
 }) => {
-  const { t } = useV2Translation();
+  const text = useReconciliationText();
   const k = (key: string, v?: Record<string, unknown>) =>
-    t(`v2.reconciliation.preview.${key}`, v);
-  const columns = React.useMemo(() => buildChangeColumns(t), [t]);
+    text(`preview.${key}`, v);
+  const columns = React.useMemo(() => buildChangeColumns(text), [text]);
   const conflicts = countConflicts(preview.changes, selected);
 
   return (
@@ -90,7 +91,9 @@ export const ReconciliationPreview: React.FC<ReconciliationPreviewProps> = ({
             getRowKey={(row) => row.id}
             enableRowSelection
             selectedKeys={selected}
-            onSelectionChange={onSelectionChange}
+            onSelectionChange={(ids) =>
+              onSelectionChange(keepSelectable(preview.changes, ids))
+            }
             initialQuery={{ pageSize: 20 }}
           />
         </>

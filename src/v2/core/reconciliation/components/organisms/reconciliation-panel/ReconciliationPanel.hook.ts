@@ -9,6 +9,7 @@ import type {
   ReconciliationDiff,
 } from "../../../domain/types/reconciliation.types";
 import { defaultSelection } from "../../../domain/rules/reconciliationChange.rule";
+import { scopedReconciliationText } from "../../../domain/rules/reconciliationText.rule";
 
 /**
  * State và thao tác đối chiếu. Người gọi giữ hook để đặt nút "Áp dụng" ở footer drawer.
@@ -38,8 +39,7 @@ export function useReconciliationPanel(
   }, []);
   const scope = port.queryKey.join("|");
   React.useEffect(() => reset, [scope, reset]);
-  const k = (key: string, v?: Record<string, unknown>) =>
-    t(`v2.reconciliation.${key}`, v);
+  const k = scopedReconciliationText(t, port.textScope);
   const fail = (key: string) => (error: unknown) =>
     showToast({
       title: extractV2ApiError(error, k(key)),
@@ -107,6 +107,8 @@ export function useReconciliationPanel(
     );
 
   return {
+    /** Phạm vi chữ của module, để panel đặt vào context. */
+    textScope: port.textScope,
     tab,
     setTab,
     selected,

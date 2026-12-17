@@ -4,6 +4,7 @@ import {
   changeValue,
   countConflicts,
   defaultSelection,
+  keepSelectable,
 } from "./reconciliationChange.rule";
 
 const change = (over: Partial<ReconciliationChange>): ReconciliationChange => ({
@@ -41,5 +42,17 @@ describe("reconciliationChange", () => {
     expect(
       changeValue({ ...field, before: null }, "before", String),
     ).toBeNull();
+  });
+
+  it("mục chỉ để xem: không chọn sẵn, bỏ khỏi danh sách chọn; tạo mới dùng nhãn", () => {
+    const changes = [
+      change({ id: "c", kind: "CREATE", afterLabel: "Thu 200.000" }),
+      change({ id: "m", kind: "MISMATCH", selectable: false }),
+    ];
+    expect(defaultSelection(changes)).toEqual(["c"]);
+    expect(keepSelectable(changes, ["c", "m", "x"])).toEqual(["c"]);
+    expect(changeValue(changes[0], "after", (v) => `${v}đ`)).toBe(
+      "Thu 200.000",
+    );
   });
 });

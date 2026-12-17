@@ -43,12 +43,16 @@ export const reconciliationEn = {
     current: "Current",
     after: "From file",
     conflict: "Conflict",
+    readOnly: "View only",
     empty: "(empty)",
     kinds: {
       LINK_ADD: "Add netting",
       LINK_CHANGE: "Change amount",
       LINK_REMOVE: "Remove netting",
       FIELD: "Edit detail",
+      CREATE: "Create voucher",
+      MISMATCH: "Differs from system",
+      MISSING: "In system, removed from file",
     },
     fields: {
       partnerId: "Partner",

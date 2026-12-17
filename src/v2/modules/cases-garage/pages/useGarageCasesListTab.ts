@@ -49,6 +49,8 @@ const toast = (title: string, variant: "success" | "destructive") =>
 export interface GarageCasesListTabInput {
   onOpenExport: () => void;
   onOpenGuide?: () => void;
+  /** Mở đối chiếu thu chi bằng Excel cho một phiếu; bỏ trống khi không có quyền. */
+  onOpenReconcile?: (item: GarageCaseListItem) => void;
 }
 
 export interface GarageCasesListTab {
@@ -69,6 +71,7 @@ export interface GarageCasesListTab {
 export function useGarageCasesListTab({
   onOpenExport,
   onOpenGuide,
+  onOpenReconcile,
 }: GarageCasesListTabInput): GarageCasesListTab {
   const { t, locale } = useV2Translation();
   const canUpdate = useV2HasPermission({
@@ -191,11 +194,12 @@ export function useGarageCasesListTab({
           open(item.id, { tab: GarageCaseDrawerTab.FINANCIALS }),
         canCreate,
         onClone: (item) => openClone(item.id),
+        onReconcile: onOpenReconcile,
         onPrint: (item, kind) => {
           void printRow(item, kind);
         },
       }),
-    [t, canUpdate, canCreate, open, openClone, printRow],
+    [t, canUpdate, canCreate, open, openClone, printRow, onOpenReconcile],
   );
 
   const handleRowDoubleClick = React.useCallback(

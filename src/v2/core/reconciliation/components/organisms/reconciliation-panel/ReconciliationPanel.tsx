@@ -1,8 +1,11 @@
 import type * as React from "react";
 import { V2TabBar } from "@/v2/shared/components";
 import { V2TabBarVariant } from "@/v2/shared/components/molecules/v2-tab-bar";
-import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import "../../../reconciliation.locale";
+import {
+  ReconciliationTextScope,
+  useReconciliationText,
+} from "../../../hooks/useReconciliationText";
 import { ReconciliationFileStep } from "../../molecules/reconciliation-file-step";
 import { ReconciliationHistory } from "../reconciliation-history";
 import { ReconciliationPreview } from "../reconciliation-preview";
@@ -13,8 +16,19 @@ export const ReconciliationPanel: React.FC<ReconciliationPanelProps> = ({
   state,
   canUpdate,
   ...fileStep
+}) => (
+  <ReconciliationTextScope.Provider value={state.textScope}>
+    <PanelBody state={state} canUpdate={canUpdate} {...fileStep} />
+  </ReconciliationTextScope.Provider>
+);
+ReconciliationPanel.displayName = "ReconciliationPanel";
+
+const PanelBody: React.FC<ReconciliationPanelProps> = ({
+  state,
+  canUpdate,
+  ...fileStep
 }) => {
-  const { t } = useV2Translation();
+  const text = useReconciliationText();
   const { tab, setTab } = state;
 
   return (
@@ -25,7 +39,7 @@ export const ReconciliationPanel: React.FC<ReconciliationPanelProps> = ({
         onTabChange={setTab}
         tabs={["file", "history"].map((key) => ({
           key,
-          label: t(`v2.reconciliation.tabs.${key}`),
+          label: text(`tabs.${key}`),
         }))}
       />
       {tab === "file" ? (
@@ -67,4 +81,3 @@ export const ReconciliationPanel: React.FC<ReconciliationPanelProps> = ({
     </div>
   );
 };
-ReconciliationPanel.displayName = "ReconciliationPanel";

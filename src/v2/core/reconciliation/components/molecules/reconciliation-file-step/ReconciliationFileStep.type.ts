@@ -6,7 +6,10 @@ export interface ReconciliationAccountOption {
 }
 
 export interface ReconciliationFileStepProps {
-  accounts: ReconciliationAccountOption[];
+  /** Bỏ trống hoặc rỗng: không có ô chọn tài khoản (vd. đối chiếu theo kỳ của PDV). */
+  accounts?: ReconciliationAccountOption[];
+  /** Ẩn khoảng ngày (phạm vi đã cố định, vd. một PDV); nút tải luôn bấm được. */
+  hideRange?: boolean;
   defaultAccountId?: string | null;
   /** Khoảng ngày mặc định, `yyyy-MM-dd`. */
   defaultFrom: string;
