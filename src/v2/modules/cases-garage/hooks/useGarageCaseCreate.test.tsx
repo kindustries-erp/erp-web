@@ -254,6 +254,9 @@ describe("useGarageCaseCreate", () => {
     const payload = vi.mocked(casesApi.create).mock.calls[0][0];
     expect(payload.services).toHaveLength(1);
     expect(payload).not.toHaveProperty("receivedAt");
+    // Mã do server cấp số kế tiếp, không mang mã gốc hay hậu tố Copy; phân loại gửi kèm để chọn tiền tố.
+    expect(payload).not.toHaveProperty("caseCode");
+    expect(payload.categoryId).toBe("cat-1");
     expect(casesApi.updateConfig).toHaveBeenCalledWith("c3", {
       categoryId: "cat-1",
     });

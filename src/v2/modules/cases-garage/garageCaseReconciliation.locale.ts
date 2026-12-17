@@ -11,7 +11,7 @@ export const garageCaseReconciliationLocale = {
     titleCase: "Đối chiếu thu chi {{code}}",
     export: {
       range: "Kỳ phiếu dịch vụ",
-      hint: "File gồm sheet Đối chiếu (phiếu thu chi đang có, điền khoản mới vào dòng trống, điền Mã dòng tiền để gắn sao kê) và sheet Hóa đơn (điền hóa đơn cần gắn vào PDV). Ô có (*) là bắt buộc, hàng 2 là ví dụ. Điền xong thì tải lên lại.",
+      hint: 'Sheet Đối chiếu: mỗi PDV có một dòng in đậm nền xám với đủ cột như "Chi tiết trong kỳ" của báo cáo garage (chỉ để xem), ngay dưới là các phiếu thu chi của PDV đó. Ghi phiếu mới vào dòng trống dưới PDV, điền Mã dòng tiền để gắn sao kê. Sheet Hóa đơn: điền hóa đơn cần gắn vào PDV. Ô có (*) là bắt buộc, hàng 2 là ví dụ. Điền xong thì tải lên lại.',
     },
     preview: {
       empty: "File không có khoản thu chi hay chứng từ mới nào so với hệ thống",
@@ -63,7 +63,7 @@ export const garageCaseReconciliationLocale = {
     titleCase: "Reconcile payments of {{code}}",
     export: {
       range: "Service case period",
-      hint: "The file has a Reconcile sheet (current vouchers; add new ones on blank rows, fill the cashflow code to link a bank statement) and an Invoices sheet (invoices to link to a case). Cells marked (*) are required and row 2 is an example. Upload it back when done.",
+      hint: "Reconcile sheet: each service case has a bold grey row with the same columns as the garage report's period detail (view only), followed by that case's vouchers. Add new vouchers on the blank rows under the case and fill the cashflow code to link a bank statement. Invoices sheet: invoices to link to a case. Cells marked (*) are required and row 2 is an example. Upload it back when done.",
     },
     preview: {
       empty: "The file has no new receipts, payments or documents",

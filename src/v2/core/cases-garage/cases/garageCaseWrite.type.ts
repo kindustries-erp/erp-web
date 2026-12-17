@@ -103,8 +103,10 @@ export interface GarageCaseLineChange {
 
 /** Body tạo phiếu nhập tay (`POST /cases-garage` hoặc tạo từ phiếu tiếp nhận): đầu phiếu kèm hạng mục. */
 export interface GarageCaseCreatePayload extends GarageCaseHeaderPayload {
-  /** Số chứng từ tự nhập; bỏ trống thì hệ thống tự sinh (`VV-YYMM-NNNN`). */
+  /** Số chứng từ tự nhập; bỏ trống thì hệ thống tự sinh `GR-PDVYYMM-XXXX` (xe ngoài OJ: `OJ-PDVYYMM-XXXX`). */
   caseCode?: string;
+  /** Phân loại ERP: server dựa vào đây để cấp mã `OJ-PDV...` cho xe ngoài. */
+  categoryId?: string;
   services?: GarageCaseLinePayload[];
 }
 
