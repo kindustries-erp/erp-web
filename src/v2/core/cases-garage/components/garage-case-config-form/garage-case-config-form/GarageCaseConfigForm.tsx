@@ -17,6 +17,8 @@ export interface GarageCaseConfigFormProps {
   draft: GarageCaseConfigDraft;
   onChange: (draft: GarageCaseConfigDraft) => void;
   disabled?: boolean;
+  /** Mở sẵn dropdown phân loại khi vừa bật edit từ click ở chế độ xem. */
+  defaultOpenCategory?: boolean;
 }
 
 /** Sửa phân loại, hai cờ loại trừ và thuộc tính tùy chỉnh của phiếu. */
@@ -27,6 +29,7 @@ export function GarageCaseConfigForm({
   draft,
   onChange,
   disabled,
+  defaultOpenCategory,
 }: GarageCaseConfigFormProps) {
   const { t } = useV2Translation();
   const patch = (change: Partial<GarageCaseConfigDraft>) =>
@@ -48,6 +51,7 @@ export function GarageCaseConfigForm({
           baselineId={baseline.categoryId}
           onChange={(categoryId) => patch({ categoryId })}
           disabled={disabled}
+          defaultOpen={defaultOpenCategory}
         />
         <GarageCaseFlagField
           label={t(

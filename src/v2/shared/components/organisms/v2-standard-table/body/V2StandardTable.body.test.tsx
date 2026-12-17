@@ -198,4 +198,82 @@ describe("V2TableBodyRows", () => {
       vi.useRealTimers();
     }
   });
+
+  it("does not re-render unaffected rows when a single row selection changes", () => {
+    const renderCounts = new Map<string, number>();
+    const trackedColumns: ColumnDef<Row>[] = [
+      {
+        id: "code",
+        cell: ({ row }) => {
+          const id = row.original.id;
+          renderCounts.set(id, (renderCounts.get(id) ?? 0) + 1);
+          return <span>{row.original.code}</span>;
+        },
+      },
+    ];
+    const trackedColumnsByKey = new Map<string, V2Column<Row>>([
+      ["code", { key: "code", label: "Mã", cell: (r) => r.code }],
+    ]);
+    const items: Row[] = [
+      { id: "1", code: "HD-001" },
+      { id: "2", code: "HD-002" },
+      { id: "3", code: "HD-003" },
+    ];
+    const stableContextMenu = vi.fn();
+
+    render(
+      <TableHarness data={items} columns={trackedColumns}>
+        {(table) => (
+          <V2TableBodyRows
+            table={table}
+            layoutKey="layout"
+            columnsByKey={trackedColumnsByKey}
+            colSpan={2}
+            loading={false}
+            emptyLabel="Không có dữ liệu"
+            loadingLabel="Đang tải dữ liệu..."
+            menuRowKey={null}
+            onRowContextMenu={stableContextMenu}
+            selectOnRowClick
+          />
+        )}
+      </TableHarness>,
+    );
+
+    expect(renderCounts.get("1")).toBe(1);
+    expect(renderCounts.get("2")).toBe(1);
+    expect(renderCounts.get("3")).toBe(1);
+
+    fireEvent.click(screen.getByText("HD-001"));
+
+    expect(renderCounts.get("1")).toBe(1);
+    expect(renderCounts.get("2")).toBe(1);
+    expect(renderCounts.get("3")).toBe(1);
+    expect(screen.getByText("HD-001").closest("tr")).toHaveAttribute(
+      "data-state",
+      "selected",
+    );
+  });
+
+  it("chỉ hiện AppTooltip cho cell khi nội dung bị ellipsis", () => {
+    renderBody([{ id: "1", code: "HD-001" }]);
+    const cell = screen.getByText("HD-001").closest("td")!;
+    Object.defineProperty(cell, "scrollWidth", {
+      value: 80,
+      configurable: true,
+    });
+    Object.defineProperty(cell, "clientWidth", {
+      value: 80,
+      configurable: true,
+    });
+    fireEvent.focus(cell);
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+
+    Object.defineProperty(cell, "scrollWidth", {
+      value: 160,
+      configurable: true,
+    });
+    fireEvent.focus(cell);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("HD-001");
+  });
 });

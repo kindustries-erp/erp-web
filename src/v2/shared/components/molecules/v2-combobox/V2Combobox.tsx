@@ -1,6 +1,8 @@
 import * as React from "react";
 import { ChevronDown, Search, X } from "lucide-react";
 import {
+  AppTooltip,
+  useEllipsisTooltip,
   V2Button,
   V2Icon,
   V2Input,
@@ -14,6 +16,7 @@ import { cn } from "@/v2/shared/utils/cn";
 import { V2_FIELD_SIZE_CLASS } from "@/v2/shared/utils/v2FieldSize";
 import { V2_DRAWER_FOCUS_RING_CLASS } from "@/v2/shared/utils/v2FocusRing";
 import { useV2Combobox } from "./V2Combobox.hook";
+import { useV2ComboboxSearch } from "./V2Combobox.search.hook";
 import { V2ComboboxList } from "./V2ComboboxList";
 import { V2ComboboxSheet } from "./V2ComboboxSheet";
 import type { V2ComboboxProps } from "./V2Combobox.type";
@@ -26,6 +29,7 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
   searchable = true,
   searchPlaceholder,
   onSearchChange,
+  searchDebounceMs,
   clientFilter = true,
   loading = false,
   clearable = false,
@@ -36,12 +40,16 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
   onScrollBottom,
   fallbackLabel,
   portalContainer,
+  defaultOpen = false,
+  popoverAlign = "start",
 }) => {
   const { t } = useV2Translation();
   const { isMobile } = useViewport();
   const hint = placeholder ?? t("v2.form.selectPlaceholder", "Chọn...");
   const searchHint =
     searchPlaceholder ?? t("v2.form.searchPlaceholder", "Tìm kiếm...");
+
+  const search = useV2ComboboxSearch(onSearchChange, searchDebounceMs);
 
   const c = useV2Combobox({
     options,
@@ -50,9 +58,10 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
     clientFilter,
     onValueChange,
     onScrollBottom,
-    loading,
+    loading: loading || search.pending,
     emptyLabel: emptyLabel ?? t("v2.form.noResults", "Không có kết quả"),
     loadingText: t("v2.form.searching", "Đang tìm..."),
+    defaultOpen,
   });
   const containerRef = React.useRef<HTMLDivElement>(null);
 
@@ -67,10 +76,11 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
   const displayLabel =
     c.selected?.label ?? (value && fallbackLabel ? fallbackLabel : hint);
   const isPlaceholder = !c.selected && !(value && fallbackLabel);
+  const ellipsis = useEllipsisTooltip<HTMLElement>();
 
   const handleQueryChange = (next: string) => {
     c.setQuery(next);
-    onSearchChange?.(next);
+    search.report(next);
   };
 
   const trigger = (
@@ -96,14 +106,21 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
           {c.selected.icon}
         </span>
       )}
-      <V2Text
-        as="span"
-        truncate
-        color={isPlaceholder ? "muted" : "default"}
-        className="min-w-0 flex-1 text-left"
+      <AppTooltip
+        content={ellipsis.truncatedText ?? displayLabel}
+        open={ellipsis.open}
+        onOpenChange={ellipsis.onOpenChange}
       >
-        {displayLabel}
-      </V2Text>
+        <V2Text
+          ref={ellipsis.targetRef}
+          as="span"
+          truncate
+          color={isPlaceholder ? "muted" : "default"}
+          className="min-w-0 flex-1 text-left"
+        >
+          {displayLabel}
+        </V2Text>
+      </AppTooltip>
     </V2Button>
   );
 
@@ -157,7 +174,7 @@ export const V2Combobox: React.FC<V2ComboboxProps> = ({
           }
           open={c.open}
           onOpenChange={c.setOpen}
-          align="start"
+          align={popoverAlign}
           arrow={false}
           glass={false}
           hideCloseButton

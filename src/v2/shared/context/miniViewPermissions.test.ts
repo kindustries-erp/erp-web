@@ -25,6 +25,10 @@ describe("miniViewPermissions", () => {
       collection: V2ErpResource.GARAGE_CASHFLOW,
       action: V2ErpAction.READ,
     });
+    expect(getMiniViewPermissionRequirement("cashflow_management")).toEqual([
+      { collection: V2ErpResource.BANK_STATEMENTS, action: V2ErpAction.READ },
+      { collection: V2ErpResource.CASH_STATEMENTS, action: V2ErpAction.READ },
+    ]);
     expect(getMiniViewPermissionRequirement("procurement_request")).toEqual({
       collection: V2ErpResource.GARAGE_PROCUREMENT_REQUESTS,
       action: V2ErpAction.READ,

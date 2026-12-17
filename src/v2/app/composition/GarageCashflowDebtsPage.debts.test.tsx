@@ -72,7 +72,7 @@ const summary = (total: number) => ({
 describe("Công nợ trong Tài chính Garage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    window.history.replaceState(null, "", "/garage-cashflow-v2?tab=overview");
+    window.history.replaceState(null, "", "/cashflow-garage?tab=overview");
     api.analytics.mockResolvedValue(debtsAnalyticsFixture);
     api.options.mockResolvedValue({ items: [], total: 0, next: null });
     api.list.mockImplementation((direction: string) =>
@@ -125,7 +125,7 @@ describe("Công nợ trong Tài chính Garage", () => {
     );
   });
 
-  it("tab Phải trả: gọi PAYABLE, có cột Nhà cung cấp và Hoa hồng", async () => {
+  it("tab Phải trả: gọi PAYABLE, có cột Phải trả NCC và Phải trả HH", async () => {
     renderPage();
     fireEvent.click(
       screen.getByRole("tab", { name: new RegExp("^\\s*Phải trả") }),
@@ -137,9 +137,9 @@ describe("Công nợ trong Tài chính Garage", () => {
         scope: "outstanding",
       }),
     );
-    expect(screen.getAllByText("Nhà cung cấp").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Hoa hồng").length).toBeGreaterThan(0);
-    expect(screen.queryByText("Bảo hiểm")).toBeNull();
+    expect(screen.getAllByText("Phải trả NCC").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Phải trả HH").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Phải thu BH")).toBeNull();
   });
 
   it("bấm biển số ở tab Phải thu mở drawer xe", async () => {

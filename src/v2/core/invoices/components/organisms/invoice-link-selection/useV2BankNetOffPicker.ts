@@ -26,6 +26,8 @@ export interface UseV2BankNetOffPickerOptions {
   invoiceId?: string;
   /** Giao dịch đã cấn trừ với hóa đơn: hiện nhãn và không cho chọn lại */
   existingTxnIds: string[];
+  /** Số còn phải cấn của hóa đơn: tổng các dòng chọn không vượt quá. Không truyền thì không chặn */
+  maxTotal?: number;
   onSelect: (items: { id: string; amount: number }[]) => void;
   onClose: () => void;
 }
@@ -45,6 +47,7 @@ export function useV2BankNetOffPicker({
   side,
   invoiceId,
   existingTxnIds,
+  maxTotal = Number.POSITIVE_INFINITY,
   onSelect,
   onClose,
 }: UseV2BankNetOffPickerOptions) {
@@ -106,6 +109,7 @@ export function useV2BankNetOffPicker({
         keys,
         (id) => byId.get(id),
         isLinked,
+        maxTotal,
       ),
     );
   };
@@ -114,10 +118,9 @@ export function useV2BankNetOffPicker({
     setSelected((current) => {
       const row = current[id];
       if (!row) return current;
-      return {
-        ...current,
-        [id]: { ...row, amount: clampAmount(value, remainingOf(row.txn)) },
-      };
+      const others = sumSelected(current) - row.amount;
+      const max = Math.min(remainingOf(row.txn), maxTotal - others);
+      return { ...current, [id]: { ...row, amount: clampAmount(value, max) } };
     });
   };
 

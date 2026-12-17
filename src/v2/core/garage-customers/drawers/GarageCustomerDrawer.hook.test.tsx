@@ -7,7 +7,10 @@ import { V2ErpResource } from "@/v2/shared/types";
 import "../garageCustomersPage.locale";
 import type { GarageCustomerApi } from "../api/garageCustomerApi.type";
 import { createGarageCustomerKeys } from "../api/garageCustomerKeys";
-import type { GarageCustomerRecord } from "../domain/garageCustomer";
+import {
+  GarageCustomerType,
+  type GarageCustomerRecord,
+} from "../domain/garageCustomer";
 import { GarageCustomerFormError } from "../domain/garageCustomerRules";
 import type { GarageCustomerModuleConfig } from "../garage-customers.config.type";
 import { useGarageCustomerDrawer } from "./GarageCustomerDrawer.hook";
@@ -21,6 +24,8 @@ const record: GarageCustomerRecord = {
   email: null,
   address: null,
   birthDate: null,
+  customerType: GarageCustomerType.INDIVIDUAL,
+  identityNumber: null,
   taxCode: null,
   notes: null,
   createdAt: null,

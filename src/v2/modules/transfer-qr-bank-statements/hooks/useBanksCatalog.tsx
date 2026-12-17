@@ -1,7 +1,6 @@
 import React, { useMemo, useState, useCallback } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { V2Image } from "@/v2/shared/components/atoms";
-import { useDebounce } from "@/shared/hooks/useDebounce";
 import {
   VIETQR_BANKS,
   type VietQrBank,
@@ -30,7 +29,6 @@ const STATIC_FALLBACK_BANKS: readonly UnifiedBank[] = VIETQR_BANKS.map((b) => ({
 
 export function useBanksCatalog() {
   const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search, 300);
 
   const {
     data,
@@ -40,12 +38,12 @@ export function useBanksCatalog() {
     fetchNextPage,
     error,
   } = useInfiniteQuery({
-    queryKey: ["banks-catalog-infinite", debouncedSearch],
+    queryKey: ["banks-catalog-infinite", search],
     queryFn: ({ pageParam = 1 }) =>
       banksCatalogApi.getBanks({
         page: pageParam,
         pageSize: 20,
-        search: debouncedSearch || undefined,
+        search: search || undefined,
       }),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => lastPage?.pagination?.next ?? undefined,
@@ -65,8 +63,8 @@ export function useBanksCatalog() {
         logoUrl: resolveBankLogoUrl(item.code, item.logoUrl),
       }));
     }
-    if (debouncedSearch) {
-      const q = debouncedSearch.toLowerCase();
+    if (search) {
+      const q = search.toLowerCase();
       return STATIC_FALLBACK_BANKS.filter(
         (b) =>
           b.code.toLowerCase().includes(q) ||
@@ -76,7 +74,7 @@ export function useBanksCatalog() {
       );
     }
     return STATIC_FALLBACK_BANKS;
-  }, [data, debouncedSearch]);
+  }, [data, search]);
 
   const bankOptions: BankComboboxOption[] = useMemo(
     () =>

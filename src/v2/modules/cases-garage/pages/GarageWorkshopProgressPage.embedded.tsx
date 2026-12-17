@@ -14,17 +14,13 @@ import { useGarageWorkshopScreen } from "./GarageWorkshopProgressPage.screen";
 export interface GarageWorkshopProgressEmbeddedProps {
   /** Chi nhánh ERP đang chọn (header `x-erp-branch-id`); bỏ trống là mọi chi nhánh. */
   branchId?: string;
-  canSync?: boolean;
   onOpenExport?: () => void;
-  onOpenSync?: () => void;
   onOpenGuide?: () => void;
 }
 
 export function GarageWorkshopProgressEmbedded({
   branchId,
-  canSync,
   onOpenExport,
-  onOpenSync,
   onOpenGuide,
 }: GarageWorkshopProgressEmbeddedProps) {
   const { isMobile } = useViewport();
@@ -53,9 +49,7 @@ export function GarageWorkshopProgressEmbedded({
       />
       <GarageWorkshopActions
         screen={screen}
-        canSync={canSync}
         onOpenExport={onOpenExport}
-        onOpenSync={onOpenSync}
         onOpenGuide={onOpenGuide}
       />
     </V2Stack>

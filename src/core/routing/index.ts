@@ -25,6 +25,16 @@ export const ROUTES: RouteConfig[] = [
   { key: "settings-cash-fund", label: "Quỹ tiền mặt", group: "settings" },
   { key: "settings-bank", label: "Tài khoản ngân hàng", group: "settings" },
   { key: "settings-accounts", label: "Hệ thống tài khoản", group: "settings" },
+  {
+    key: "posting-rules-finance",
+    label: "Quy tắc hạch toán",
+    group: "settings",
+  },
+  {
+    key: "journal-entries-finance",
+    label: "Nhật ký chung (v2)",
+    group: "reports",
+  },
   { key: "receivables", label: "Phải thu", group: "debt" },
   { key: "payables", label: "Phải trả", group: "debt" },
   { key: "ledger", label: "Sổ cái", group: "reports" },

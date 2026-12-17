@@ -1,4 +1,4 @@
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import type { CaseWorkshopBoardItem } from "../domain/caseWorkshop.type";
@@ -25,6 +25,23 @@ describe("useWorkshopStatusChange", () => {
     act(() => result.current.confirmCancel());
     expect(move).toHaveBeenLastCalledWith(item, "CANCELLED");
     expect(result.current.cancelTarget).toBeNull();
+  });
+
+  it("Hoàn thành hỏi ghi chú: Quay lại thì không gọi; Hoàn thành gửi kèm ghi chú", async () => {
+    const move = vi.fn();
+    const { result } = renderHook(() => useWorkshopStatusChange(move));
+    act(() => result.current.request(item, "COMPLETED"));
+    expect(result.current.completionPrompt.open).toBe(true);
+    act(() => result.current.completionPrompt.onCancel());
+    await waitFor(() =>
+      expect(result.current.completionPrompt.open).toBe(false),
+    );
+    expect(move).not.toHaveBeenCalled();
+    act(() => result.current.request(item, "COMPLETED"));
+    act(() => result.current.completionPrompt.onConfirm("Thay má phanh"));
+    await waitFor(() =>
+      expect(move).toHaveBeenCalledWith(item, "COMPLETED", "Thay má phanh"),
+    );
   });
 
   it("kéo sai bảng chuyển báo toast, không gọi đổi trạng thái", () => {

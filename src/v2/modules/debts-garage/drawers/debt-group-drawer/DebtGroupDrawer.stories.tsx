@@ -19,9 +19,14 @@ const meta: Meta<typeof DebtGroupDrawer> = {
     withSeededQueries((client) => {
       for (const direction of directions) {
         client.setQueryData(
-          debtsGarageKeys.cases(direction, GROUP_KEY, debtGroupInitialQuery(), {
-            groupBy: "vehicle",
-          }),
+          debtsGarageKeys.cases(
+            direction,
+            GROUP_KEY,
+            debtGroupInitialQuery(direction),
+            {
+              groupBy: "vehicle",
+            },
+          ),
           storyCasesResult(direction),
         );
       }

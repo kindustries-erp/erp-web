@@ -82,6 +82,11 @@ export interface BuildGarageCaseTraceabilityInput {
   settlements: GarageCaseSettlement[];
   /** Hóa đơn đang hiệu lực */
   linkedInvoices: GarageCaseLinkedInvoice[];
+  /**
+   * Id hóa đơn đã gỡ khi đang sửa (chưa lưu). Hóa đơn backend tự tìm thấy (ví dụ theo số đơn
+   * trên hóa đơn) không có dòng liên kết nên vẫn hiện; chỉ hóa đơn trong danh sách này bị ẩn.
+   */
+  removedInvoiceIds?: string[];
   t: TranslateFn;
   /** 1 = chỉ liên kết trực tiếp; bỏ trống = giữ mọi chặng backend trả về */
   maxDepth?: number;

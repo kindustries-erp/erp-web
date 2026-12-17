@@ -430,4 +430,8 @@ export const erpInvoicesEn = {
   xmlStatusCreate: "Will create new invoice",
   importNoteAutoDetail:
     "Invoice {{invoiceNo}} (series: {{serial}}) - {{amount}}",
+  legacyPostingNotice:
+    "The old ledger takes no new entries. New entries are in General Journal (v2).",
+  disableAccounting: "Unpost",
+  keepAccounting: "Keep entry",
 };

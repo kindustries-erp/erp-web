@@ -37,7 +37,7 @@ Lõi dùng chung khác: `src/v2/core/export-jobs` có `useExportJobHistory` (pol
 - Rule phía client khớp API: `resolveCostGroup` (COGS → COMMISSION → FINANCIAL gồm `TAI_CHINH`/`LAI_VAY` → OPEX); `selectableCategoryKeys` bỏ `HOA_HONG_SALE`/`HOA_HONG_DV` (tự tính); `validateOpexAmounts` (tối đa 2 số lẻ, OJ cùng dấu và |OJ| ≤ |số tiền|). Ô tiền bỏ dấu phẩy và khoảng trắng người dùng gõ.
 - Payload: OJ trống → `"0"`, ghi chú trống → `null`, không lặp thì các trường lặp `null`, không chọn chi nhánh thì không gửi `branchIds`.
 - Bảng: tab Tất cả, Chi phí vận hành, Giá vốn, Hoa hồng, Chi phí tài chính (gửi `costGroup`); cột kỳ lọc theo ngày (`periodStart`), cột chi nhánh lọc theo danh sách `/api/v2/branches`; dòng tổng `amount`, `ojAmount` lấy từ `summaries` của API.
-- Drawer: dòng `isReadOnly` (sinh từ phiếu chi) hiện cảnh báo khóa và tắt sửa/xóa; dòng `KGARA_V1` hiện cảnh báo "lần V1 sửa tiếp theo sẽ ghi đè". Nhân đôi bỏ lặp tháng và loại hoa hồng tự tính.
+- Drawer: dòng `isReadOnly` (sinh từ phiếu chi) hiện cảnh báo khóa và tắt sửa/xóa; dòng `KGARA_V1` hiện ghi chú "chép từ V1 trước đây, nay không còn đồng bộ" (từ 2026-12-16). Nhân đôi bỏ lặp tháng và loại hoa hồng tự tính.
 - Sửa dòng có lặp mà giữ nguyên kỳ: mở `OpexRecurringConfirmModal` chọn "Chỉ kỳ này" / "Kỳ này và các kỳ sau" rồi gọi `apply-recurring`; còn lại gọi `PATCH`.
 - Xóa qua `V2ConfirmModal` (xóa mềm).
 - Xuất Excel: chế độ theo kỳ (`periodFrom`, `periodTo`, `costGroup` của tab) hoặc theo bộ lọc hiện tại (query bảng bỏ `page`, `pageSize`, `summary_keys`).

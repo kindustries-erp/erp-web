@@ -33,9 +33,62 @@ const record = caseDetail({
 });
 
 describe("GarageCaseEntryView", () => {
-  it("hiện ba section: thông tin phiếu và báo giá cùng hàng, rồi hạng mục", () => {
+  it("topAside nằm ở hàng đầu, bottomAside nằm ở hàng dưới sau báo giá", () => {
+    render(
+      <GarageCaseEntryView
+        record={record}
+        topAside={<div data-testid="top-aside" />}
+        bottomAside={<div data-testid="bottom-aside" />}
+        footer={<div data-testid="footer" />}
+      />,
+    );
+    const root = screen.getByTestId("garage-case-entry-view");
+    const section = (key: string) =>
+      root.querySelector(`[data-section-key="${key}"]`) as HTMLElement;
+    expect(root.lastElementChild?.contains(screen.getByTestId("footer"))).toBe(
+      true,
+    );
+    const topRow = section("customer").parentElement!;
+    const bottomRow = section("insurance").parentElement!;
+    expect(topRow.contains(screen.getByTestId("top-aside"))).toBe(true);
+    expect(bottomRow.contains(screen.getByTestId("bottom-aside"))).toBe(true);
+    expect(section("quote").parentElement).toBe(bottomRow);
+    expect(
+      section("quote").compareDocumentPosition(
+        screen.getByTestId("bottom-aside"),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("ghép khách hàng + xe cùng hàng trên hạng mục, và bảo hiểm + báo giá cùng hàng dưới hạng mục", () => {
     render(<GarageCaseEntryView record={record} />);
-    expect(screen.getByText("Thông tin phiếu")).toBeTruthy();
+    const root = screen.getByTestId("garage-case-entry-view");
+    const section = (key: string) =>
+      root.querySelector(`[data-section-key="${key}"]`) as HTMLElement;
+    const customerSec = section("customer");
+    const headerSec = section("header");
+    const linesSec = section("lines");
+    const insuranceSec = section("insurance");
+    const quoteSec = section("quote");
+
+    expect(customerSec.parentElement).toBe(headerSec.parentElement);
+    expect(customerSec.parentElement?.className).toContain("xl:flex-row");
+    expect(insuranceSec.parentElement).toBe(quoteSec.parentElement);
+    expect(insuranceSec.parentElement?.className).toContain("xl:flex-row");
+
+    const topLevel = Array.from(root.children);
+    expect(topLevel.indexOf(customerSec.parentElement!)).toBeLessThan(
+      topLevel.indexOf(linesSec),
+    );
+    expect(topLevel.indexOf(linesSec)).toBeLessThan(
+      topLevel.indexOf(insuranceSec.parentElement!),
+    );
+    expect(section("invoice")).toBeNull();
+    expect(section("summary")).toBeNull();
+
+    expect(screen.getByText("Thông tin khách hàng")).toBeTruthy();
+    expect(screen.getByText("Thông tin xe")).toBeTruthy();
+    expect(screen.getByText("Xuất hóa đơn & Bảo hiểm")).toBeTruthy();
     expect(screen.getByText("Thông tin báo giá")).toBeTruthy();
     expect(screen.getByTestId("garage-case-entry-quote")).toBeTruthy();
     expect(screen.getByText("Hạng mục")).toBeTruthy();

@@ -28,6 +28,7 @@ export function V2KanbanBoard<T = any>({
   onCardDrop,
   className,
   isDragDisabled = false,
+  isItemDragDisabled,
   emptyLaneMessage,
   headerRight,
 }: V2KanbanBoardProps<T>) {
@@ -128,6 +129,7 @@ export function V2KanbanBoard<T = any>({
               getItemId={getItemId}
               renderCard={renderCard}
               isDragDisabled={isDragDisabled}
+              isItemDragDisabled={isItemDragDisabled}
               emptyMessage={emptyLaneMessage}
             />
           ))}

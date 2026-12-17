@@ -1,4 +1,5 @@
-import { V2Input, V2NumberInput } from "@/v2/shared/components/atoms";
+import { V2Input } from "@/v2/shared/components/atoms";
+import { V2MoneyInput } from "@/v2/shared/components/molecules/v2-money-input";
 import { V2Combobox } from "@/v2/shared/components/molecules/v2-combobox";
 import { DrawerField } from "@/v2/shared/components/molecules/v2-drawer-field";
 import { DrawerSection } from "@/v2/shared/components/molecules/v2-drawer-section";
@@ -70,7 +71,7 @@ export function GarageItemFormSections(props: FormProps) {
         </DrawerField>
         {text("itemGroup", "Nhóm")}
         <DrawerField label={label("unitPrice", "Đơn giá")}>
-          <V2NumberInput
+          <V2MoneyInput
             aria-label={label("unitPrice", "Đơn giá")}
             className={V2_FIELD_SIZE_CLASS}
             min={0}

@@ -6,8 +6,8 @@ import {
   type ReceptionFormValue,
 } from "@/v2/core/vehicle-receptions";
 import {
-  V2Button,
   V2DrawerRowList,
+  V2LinkedDocument,
   type DrawerRowConfig,
 } from "@/v2/shared/components";
 import { formatDateTimeParts } from "@/v2/shared/components/atoms/v2-table-date-cell";
@@ -39,7 +39,7 @@ const useLabels = () => {
 export const ReceptionGeneralSection: React.FC<{ detail: ReceptionDetail }> = ({
   detail,
 }) => {
-  const { f, s } = useLabels();
+  const { t, f, s } = useLabels();
   const openCase = useOpenGarageCase();
   const rows: DrawerRowConfig[] = [
     {
@@ -49,17 +49,14 @@ export const ReceptionGeneralSection: React.FC<{ detail: ReceptionDetail }> = ({
     },
     {
       key: "caseCode",
-      label: f("caseCode"),
+      label: t("v2.receptionsGarage.link.case"),
       value:
         detail.caseId && detail.caseCode ? (
-          <V2Button
-            type="button"
-            variant="link"
-            className="h-auto p-0"
-            onClick={() => openCase(detail.caseId as string)}
-          >
-            {detail.caseCode}
-          </V2Button>
+          <V2LinkedDocument
+            code={detail.caseCode}
+            onOpen={() => openCase(detail.caseId as string)}
+            data-testid="reception-case-link"
+          />
         ) : (
           or(detail.caseCode)
         ),

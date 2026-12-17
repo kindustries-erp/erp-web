@@ -106,6 +106,14 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "nav.items.catalogAccounts",
     group: "accounting",
   },
+  "posting-rules-finance": {
+    labelKey: "nav.items.postingRules",
+    group: "accounting",
+  },
+  "journal-entries-finance": {
+    labelKey: "nav.items.journalV2",
+    group: "accounting",
+  },
   "erp-activity-logs": {
     labelKey: "nav.items.activitylog",
     group: "settings",
@@ -227,7 +235,7 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "breadcrumb.garageCases",
     group: "garage",
   },
-  "garage-cases-v2": {
+  "cases-garage": {
     labelKey: "breadcrumb.garageCases",
     group: "garage",
   },
@@ -267,7 +275,7 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "nav.items.cashflowManagementV2",
     group: "accounting",
   },
-  "garage-cashflow-v2": {
+  "cashflow-garage": {
     labelKey: "breadcrumb.garageCashflow",
     group: "garage",
   },
@@ -397,6 +405,14 @@ export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
     ["breadcrumb.accounting"],
     ["nav.items.catalogAccounts"],
   ],
+  "posting-rules-finance": [
+    ["breadcrumb.accounting"],
+    ["nav.items.postingRules"],
+  ],
+  "journal-entries-finance": [
+    ["breadcrumb.accounting"],
+    ["nav.items.journalV2"],
+  ],
   "bank-statement": [
     ["breadcrumb.accounting"],
     ["nav.items.cashflow"],
@@ -432,7 +448,7 @@ export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
   ],
   "garage-dashboard": [["breadcrumb.garage"], ["breadcrumb.garageDashboard"]],
   "garage-cases": [["breadcrumb.garage"], ["breadcrumb.garageCases"]],
-  "garage-cases-v2": [["breadcrumb.garage"], ["breadcrumb.garageCases"]],
+  "cases-garage": [["breadcrumb.garage"], ["breadcrumb.garageCases"]],
   "garage-opex": [["breadcrumb.garage"], ["breadcrumb.garageOpex"]],
   "garage-opex-v2": [["breadcrumb.garage"], ["breadcrumb.garageOpex"]],
   "garage-cashflow": [["breadcrumb.garage"], ["breadcrumb.garageCashflow"]],
@@ -447,7 +463,7 @@ export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
     ["breadcrumb.garage"],
     ["breadcrumb.garageCustomerCare"],
   ],
-  "garage-cashflow-v2": [["breadcrumb.garage"], ["breadcrumb.garageCashflow"]],
+  "cashflow-garage": [["breadcrumb.garage"], ["breadcrumb.garageCashflow"]],
 };
 
 export const DUPLICATABLE_PAGES = new Set<PageKey>([

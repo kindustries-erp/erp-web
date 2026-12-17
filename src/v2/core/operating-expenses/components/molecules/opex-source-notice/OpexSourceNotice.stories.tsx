@@ -8,8 +8,7 @@ const meta: Meta<typeof OpexSourceNotice> = {
   tags: ["autodocs"],
   args: {
     tone: OpexNoticeTone.INFO,
-    children:
-      "Dòng đồng bộ từ V1. Lần V1 sửa tiếp theo sẽ ghi đè thay đổi ở đây.",
+    children: "Dòng chép từ V1 trước đây, nay không còn đồng bộ.",
   },
 };
 

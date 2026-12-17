@@ -13,7 +13,7 @@ description: Module Frontend V2 Chăm sóc khách garage qua Zalo OA (customer-c
   - Organisms (mỗi component một thư mục, có stories): `CareSettingsPanel` (ghép `CareConnectionCard` + các `CareCampaignCard`), `CareCampaignCard` (+ `CareCampaignCard.hook.ts`), `CareSettingsForm`, `CareParamMapEditor`, `CareTestSendModal`, `CareSendNowModal`, `CareFeedbackHandlingModal`, `CareOptOutCreateModal` (ô `V2PhoneInput` +84), `CareOptOutRevokeModal`, `CareReportPanel` (`V2DrawerRowList`), cột bảng trong `care-tables/`.
   - `test/`: `customerCare.fixtures.ts` và `CareStoryProvider` (QueryClient nạp sẵn dữ liệu, không gọi API) dùng chung cho stories và test.
 - **Module** `src/v2/modules/customer-care-garage/`:
-  - `customerCareGarage.config.ts`: `permissionCollection`, `tableIds`, `caseUrl` (mở phiếu dịch vụ `/garage-cases-v2?open=<id>`), `CUSTOMER_CARE_TABS` = settings, messages, feedbacks, optOuts, report.
+  - `customerCareGarage.config.ts`: `permissionCollection`, `tableIds`, `caseUrl` (mở phiếu dịch vụ `/cases-garage?open=<id>`), `CUSTOMER_CARE_TABS` = settings, messages, feedbacks, optOuts, report.
   - `pages/CustomerCareGaragePage` (`V2ModulePage`) + `.hook.ts` (tab qua `?tab=`, mở đánh giá qua `?open=`), `.tabs.tsx` (định nghĩa tab bảng), `.actions.tsx` (`buildCareRowActions`: xử lý đánh giá, gửi ngay, thu hồi opt-out).
 
 ## 2. Routing, PageKey và điều hướng

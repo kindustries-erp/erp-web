@@ -5,6 +5,7 @@ import type { GarageCaseListItem } from "../../cases";
 import {
   GarageCaseColumnKey as Key,
   type GarageCaseColumnContext,
+  type GarageCasePaymentScope,
 } from "./GarageCaseColumns.type";
 import { GarageCaseAmountNote } from "./garage-case-amount-note";
 import { GarageCaseAmountText } from "./garage-case-amount-text";
@@ -16,9 +17,13 @@ const PAYABLE_TINT = "bg-warning-bg";
 const balanceTone = (value: number | null) =>
   value === 0 ? "positive" : "pending";
 
-/** Phải thu, đã thu, còn thu và phải trả, còn trả. Số dư do API tính, web không tự trừ. */
+/**
+ * Phải thu KH/BH, tổng phải thu, còn thu, tổng phải trả, còn trả. Ô tiến độ: còn lại, đã thu kèm %, tổng;
+ * bấm mở popup phiếu thu chi. Số dư do API tính, web không tự trừ.
+ */
 export function buildGarageCaseProgressColumns({
   t,
+  renderPaymentDetails,
 }: GarageCaseColumnContext): V2Column<GarageCaseListItem>[] {
   const column = (
     key: Key,
@@ -39,17 +44,47 @@ export function buildGarageCaseProgressColumns({
     cell,
     ...over,
   });
-  const split = (
+  const details = (row: GarageCaseListItem, scope: GarageCasePaymentScope) =>
+    renderPaymentDetails?.(row, scope);
+  const party = (
     key: Key.CUSTOMER_RECEIVABLE | Key.INSURER_RECEIVABLE,
     fallback: string,
+    pick: (
+      row: GarageCaseListItem,
+    ) => [number | null, number, number | null, GarageCasePaymentScope],
   ) =>
-    column(key, fallback, RECEIVABLE_TINT, (row) => (
-      <GarageCaseAmountText value={row[key]} hideZero />
-    ));
+    column(
+      key,
+      fallback,
+      RECEIVABLE_TINT,
+      (row) => {
+        const [total, paid, balance, scope] = pick(row);
+        return (
+          <GarageCaseProgressCell
+            kind="receivable"
+            total={total || null}
+            paid={paid}
+            balance={total ? balance : null}
+            details={paid > 0 ? details(row, scope) : undefined}
+          />
+        );
+      },
+      { size: 170 },
+    );
 
   return [
-    split(Key.CUSTOMER_RECEIVABLE, "Phải thu KH"),
-    split(Key.INSURER_RECEIVABLE, "Phải thu BH"),
+    party(Key.CUSTOMER_RECEIVABLE, "Phải thu KH", (row) => [
+      row.customerReceivableAmount,
+      row.customerPaidAmount ?? 0,
+      row.customerOutstandingAmount ?? null,
+      "customer",
+    ]),
+    party(Key.INSURER_RECEIVABLE, "Phải thu BH", (row) => [
+      row.insurerReceivableAmount,
+      row.insurerPaidAmount ?? 0,
+      row.insurerOutstandingAmount ?? null,
+      "insurer",
+    ]),
     column(
       Key.RECEIVABLE_PROGRESS,
       "Tổng phải thu",
@@ -65,6 +100,7 @@ export function buildGarageCaseProgressColumns({
             total={row.totalAmountWithTax}
             paid={row.paidAmount ?? 0}
             balance={row.outstandingAmount}
+            details={row.paidAmount ? details(row, "receivable") : undefined}
           />
         </GarageCaseAmountNote>
       ),
@@ -86,6 +122,7 @@ export function buildGarageCaseProgressColumns({
           total={row.payableAmount}
           paid={row.paidOutAmount}
           balance={row.remainingPayable}
+          details={row.paidOutAmount ? details(row, "payable") : undefined}
         />
       ),
       {

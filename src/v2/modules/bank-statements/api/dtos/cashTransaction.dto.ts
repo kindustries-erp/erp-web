@@ -92,14 +92,3 @@ export interface CashTransactionUpdateDto {
   cashflowClassification?: CashflowClassification | null;
   cashflowPurpose?: CashflowPurpose | null;
 }
-
-export interface CashTransactionPostRequestDto {
-  postingDate: string;
-  description?: string;
-  lines: {
-    accountId: string;
-    debit: number;
-    credit: number;
-    description?: string;
-  }[];
-}

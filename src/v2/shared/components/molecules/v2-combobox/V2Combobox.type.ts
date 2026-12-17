@@ -30,6 +30,8 @@ export interface V2ComboboxProps {
   searchPlaceholder?: string;
   /** Gọi mỗi khi người dùng gõ, để module tìm trên server và thay `options` */
   onSearchChange?: (query: string) => void;
+  /** Độ trễ trước khi gọi `onSearchChange` (mặc định 300ms; 0 là gọi ngay) */
+  searchDebounceMs?: number;
   /** Lọc lại `options` ở client theo từ khóa đang gõ (mặc định true). Đặt false khi đã tìm đa trường trên server. */
   clientFilter?: boolean;
   /** Đang tải kết quả tìm kiếm: hiện spinner và thông báo "Đang tìm..." */
@@ -46,4 +48,8 @@ export interface V2ComboboxProps {
   portalContainer?: HTMLElement | null;
   /** Nhãn hiển thị dự phòng khi `value` chưa có trong mảng `options` ban đầu */
   fallbackLabel?: string;
+  /** Mở sẵn danh sách ngay khi mount (vd: click-to-edit từ chế độ xem). */
+  defaultOpen?: boolean;
+  /** Căn lề popover trên desktop (mặc định "start"). */
+  popoverAlign?: "start" | "center" | "end";
 }

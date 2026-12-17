@@ -1,4 +1,4 @@
-// E2E bộ chọn "Xem theo" trang công nợ garage V2 (/garage-cashflow-v2, trước là /garage-debts-v2), plan garage-debts-v2 Story 2, mục 4.1.1.
+// E2E bộ chọn "Xem theo" trang công nợ garage V2 (/cashflow-garage, trước là /garage-debts-v2), plan garage-debts-v2 Story 2, mục 4.1.1.
 // G1. Mặc định Xem theo Xe, URL không có groupBy.
 // G2. Tổng quan: chọn Khách hàng → analytics gọi groupBy=customer, URL ghi groupBy=customer; tải lại vẫn giữ.
 // G3. Phải thu và Phải trả: đổi Xe → Khách hàng → Đối tượng, mỗi lần bảng tải lại trang 1 đúng groupBy;
@@ -23,7 +23,7 @@ if (!PASSWORD) {
 }
 const SHOTS = new URL("./.artifacts/", import.meta.url).pathname;
 mkdirSync(SHOTS, { recursive: true });
-const BASE = "/api/v2/debts-garage";
+const BASE = "/api/v2/cashflow-garage/debts";
 const LABELS = { vehicle: "Xe", customer: "Khách hàng", party: "Đối tượng" };
 const results = [];
 const check = (name, pass, detail = "") => {
@@ -79,7 +79,7 @@ const body = async (res) => {
 };
 const openPage = async (page, search = "") => {
   await page.goto(
-    `${WEB}/garage-cashflow-v2?tab=overview${search ? "&" + search.slice(1) : ""}`,
+    `${WEB}/cashflow-garage?tab=overview${search ? "&" + search.slice(1) : ""}`,
     {
       waitUntil: "domcontentloaded",
     },
@@ -129,7 +129,7 @@ try {
   await step("G2 Tổng quan theo khách hàng", page, async () => {
     const analytics = response(
       page,
-      "/analytics",
+      "/overview",
       (q) => q.get("groupBy") === "customer",
     );
     await pickGroupBy(page, "customer");
@@ -142,7 +142,7 @@ try {
     await shot(page, "G2-overview-customer");
     const again = response(
       page,
-      "/analytics",
+      "/overview",
       (q) => q.get("groupBy") === "customer",
     );
     await page.reload({ waitUntil: "domcontentloaded" });
@@ -301,7 +301,7 @@ try {
     const box = await selectButton(m).boundingBox();
     const analytics = response(
       m,
-      "/analytics",
+      "/overview",
       (q) => q.get("groupBy") === "party",
     );
     await pickGroupBy(m, "party");

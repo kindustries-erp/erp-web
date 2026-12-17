@@ -24,7 +24,7 @@ const option: GarageCashflowCaseOption = {
   insurerReceivable: 4000,
 };
 
-const preset = { option: placeholder, amount: 1000 };
+const preset = [{ option: placeholder, amount: 1000 }];
 
 describe("useGarageCashflowCaseSplits", () => {
   it("chọn phiếu DV thì dòng chia nhận đủ số công nợ của option", () => {

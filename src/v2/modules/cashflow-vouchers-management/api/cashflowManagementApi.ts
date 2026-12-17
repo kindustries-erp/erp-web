@@ -1,5 +1,6 @@
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
+import type { V2StatsResponse } from "@/v2/shared/types/v2-stats";
 import {
   TableSortState,
   type V2FetchOptionsParams,
@@ -16,6 +17,7 @@ import type {
   CashflowManagementListResultDto,
   CashflowManagementRow,
   CashflowManagementUpdatePayload,
+  CashflowManualCreatePayload,
   CashflowSourceType,
 } from "./dtos/cashflowManagement.dto";
 
@@ -86,6 +88,13 @@ export const cashflowManagementApi = {
     (await v2HttpClient.get<CashflowManagementDetail>(url(id))).data,
   update: async (id: string, payload: CashflowManagementUpdatePayload) =>
     (await v2HttpClient.patch<CashflowManagementRow>(url(id), payload)).data,
+  createManual: async (payload: CashflowManualCreatePayload) =>
+    (
+      await v2HttpClient.post<CashflowManagementRow>(
+        `${CASHFLOW_MANAGEMENT_BASE}/manual`,
+        payload,
+      )
+    ).data,
   bankAccounts: async () =>
     (
       await v2HttpClient.get<CashflowBankAccount[]>(
@@ -98,4 +107,10 @@ export const cashflowManagementApi = {
         `${CASHFLOW_MANAGEMENT_BASE}/cash-books`,
       )
     ).data ?? [],
+  stats: async () =>
+    (
+      await v2HttpClient.get<V2StatsResponse>(
+        `${CASHFLOW_MANAGEMENT_BASE}/stats`,
+      )
+    ).data,
 };

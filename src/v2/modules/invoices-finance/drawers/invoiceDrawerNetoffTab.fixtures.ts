@@ -1,0 +1,77 @@
+import type { InvoiceDrawerNetoffTabProps } from "./InvoiceDrawerNetoffTab";
+
+const noop = (): undefined => undefined;
+
+/** State giả của tab cấn trừ cho test và story. */
+export function netoffTabFixture({
+  hiddenAmount = 0,
+}: { hiddenAmount?: number } = {}): InvoiceDrawerNetoffTabProps {
+  return {
+    canUpdate: true,
+    netoff: {
+      detail: {
+        error: null,
+        data: {
+          source: {
+            id: "inv-1",
+            code: "HD-1",
+            direction: "OUT",
+            amount: 1000000,
+            used: 0,
+            remaining: 1000000,
+            blockedReason: null,
+            journalPosted: false,
+          },
+          items: [],
+          hiddenAmount,
+        },
+      },
+      draft: {
+        lines: [],
+        summary: {
+          total: 0,
+          remainingAfter: 1000000,
+          lineErrors: {},
+          overSource: false,
+          valid: false,
+        },
+        confirming: false,
+        setConfirming: noop,
+        add: noop,
+        setAmount: noop,
+        fill: noop,
+        clear: noop,
+        remove: noop,
+        submit: async () => {},
+      },
+      open: true,
+      candidates: [
+        {
+          targetId: "v2",
+          code: "BNK-2",
+          issueDate: "2026-01-04",
+          partnerName: "Công ty A",
+          remaining: 400000,
+          reasons: ["PARTNER"],
+        },
+      ],
+      loadingCandidates: false,
+      search: "",
+      setSearch: noop,
+      busy: false,
+      changeAmount: async () => true,
+      reverse: noop,
+    } as unknown as InvoiceDrawerNetoffTabProps["netoff"],
+    links: {
+      linked: [],
+      error: null,
+      suggestions: [],
+      loading: false,
+      search: "",
+      setSearch: noop,
+      busy: false,
+      link: noop,
+      unlink: noop,
+    },
+  };
+}

@@ -34,14 +34,8 @@ describe("cashTransactionApi", () => {
     expect(patch).toHaveBeenCalledWith(`${BASE}/t1`, { note: "mới" });
   });
 
-  it("đăng bút toán và hủy hạch toán", async () => {
+  it("hủy hạch toán", async () => {
     post.mockResolvedValue({ data: { id: "t1" } });
-    const payload = {
-      postingDate: "2026-10-27",
-      lines: [{ accountId: "1111", debit: 100, credit: 0 }],
-    };
-    await cashTransactionApi.postTransaction("t1", payload);
-    expect(post).toHaveBeenLastCalledWith(`${BASE}/t1/post`, payload);
     await cashTransactionApi.unpostTransaction("t1");
     expect(post).toHaveBeenLastCalledWith(`${BASE}/t1/unpost`);
   });

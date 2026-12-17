@@ -19,7 +19,9 @@ describe("V2TableText", () => {
 
   it("renders the text without optional controls by default", () => {
     render(<V2TableText text="HD-001" />);
-    expect(screen.getByText("HD-001")).toBeInTheDocument();
+    const el = screen.getByText("HD-001");
+    expect(el).toBeInTheDocument();
+    expect(el).not.toHaveClass("flex-1");
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
@@ -41,10 +43,19 @@ describe("V2TableText", () => {
     const onRowClick = vi.fn();
     render(
       <div onClick={onRowClick}>
-        <V2TableText text="HD-001" onTextClick={onTextClick} />
+        <V2TableText
+          text="HD-001"
+          onTextClick={onTextClick}
+          textClassName="group-hover/text:text-success"
+        />
       </div>,
     );
-    fireEvent.click(screen.getByRole("button", { name: "HD-001" }));
+    const btn = screen.getByRole("button", { name: "HD-001" });
+    expect(btn).toHaveClass("group-hover/text:text-success");
+    expect(screen.getByText("HD-001")).toHaveClass(
+      "group-hover/text:underline",
+    );
+    fireEvent.click(btn);
     expect(onTextClick).toHaveBeenCalledTimes(1);
     expect(onRowClick).not.toHaveBeenCalled();
   });

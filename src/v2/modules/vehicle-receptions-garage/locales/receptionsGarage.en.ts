@@ -38,6 +38,10 @@ export const receptionsGarageEn: typeof receptionsGarageVi = {
     workflowGuide: "Workflow guide",
     checkSettings: "Vehicle reception settings",
   },
+  link: {
+    case: "Service order",
+    loadFailed: "Could not load the reception form",
+  },
   drawer: {
     createTitle: "New reception form",
     sectionGeneral: "Reception details",
@@ -48,6 +52,7 @@ export const receptionsGarageEn: typeof receptionsGarageVi = {
     sectionVehicleCustomer: "Vehicle and customer",
     sectionChecks: "Inspection at reception",
     sectionPhotos: "Vehicle photos",
+    navAria: "Reception progress",
     navInfo: "Details",
     navChecks: "Checks {{done}}/{{total}}",
     navProblems: "NG {{count}}",

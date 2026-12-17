@@ -45,19 +45,13 @@ export function ProcurementInvoicePicker({
   const { t } = useV2Translation();
   const queryClient = useQueryClient();
   const [search, setSearch] = React.useState("");
-  const [debounced, setDebounced] = React.useState("");
   const [noSupplierMatch, setNoSupplierMatch] = React.useState(false);
 
-  React.useEffect(() => {
-    const timer = window.setTimeout(() => setDebounced(search), 300);
-    return () => window.clearTimeout(timer);
-  }, [search]);
-
   const invoices = useInfiniteQuery({
-    queryKey: ["v2-procurement", "purchase-invoice-options", debounced],
+    queryKey: ["v2-procurement", "purchase-invoice-options", search],
     queryFn: ({ pageParam }) =>
       listPurchaseInvoicePage({
-        search: debounced,
+        search,
         page: pageParam,
         pageSize: PAGE_SIZE,
       }),

@@ -16,6 +16,8 @@ export function V2LinkSelectionModal({
   children,
   footerActions,
   size = "2xl",
+  className,
+  overlayClassName,
 }: V2LinkSelectionModalProps) {
   const { t } = useV2Translation();
   return (
@@ -25,6 +27,8 @@ export function V2LinkSelectionModal({
       title={title}
       description={description}
       size={size}
+      className={className}
+      overlayClassName={overlayClassName}
       footer={
         <div className="flex w-full items-center justify-end gap-2">
           <V2Button type="button" variant="secondary" onClick={onClose}>

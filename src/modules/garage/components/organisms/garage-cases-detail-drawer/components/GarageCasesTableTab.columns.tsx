@@ -87,7 +87,7 @@ export function createGarageCasesColumns({
           ? "Nhà cung cấp / Đối tác"
           : "Phân loại"
         : isPayable
-          ? "Nhà cung cấp / Đối tác"
+          ? t("cases.columns.caseSubject", "Đối tượng của phiếu")
           : "Đối tượng chịu nợ",
       size: 150,
       align: TableColumnAlign.LEFT,

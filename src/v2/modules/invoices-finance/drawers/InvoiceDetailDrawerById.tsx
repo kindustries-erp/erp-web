@@ -1,15 +1,14 @@
-import { V2StandardDrawer } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import type { V2FilterOption } from "@/v2/shared/types/v2-table";
 import {
-  InvoiceShapeDetailDrawer,
   type InvoiceBranchRef,
   type InvoiceDetailMode,
   type InvoiceDetailTabKey,
   type UpdateInvoicePayload,
 } from "@/v2/core/invoices";
 import { useInvoiceDetailQuery } from "../api/queries/useInvoiceDetailQuery";
+import { InvoiceDrawerWithNetoff } from "./InvoiceDrawerWithNetoff";
 
 export interface InvoiceDetailDrawerByIdProps {
   invoiceId: string;
@@ -42,34 +41,12 @@ export function InvoiceDetailDrawerById({
 }: InvoiceDetailDrawerByIdProps) {
   const { t } = useV2Translation();
   const detail = useInvoiceDetailQuery(invoiceId);
-
-  if (detail.data) {
-    return (
-      <InvoiceShapeDetailDrawer
-        key={detail.data.id}
-        invoice={detail.data}
-        open={open}
-        onClose={onClose}
-        initialTab={initialTab}
-        mode={mode}
-        branchOptions={branchOptions}
-        branchMap={branchMap}
-        canEdit={canEdit}
-        saving={saving}
-        onSave={onSave}
-      />
-    );
-  }
-
   const failed = detail.error || (!detail.isPending && !detail.data);
+
   return (
-    <V2StandardDrawer
-      id={`invoice:${invoiceId}`}
-      open={open}
-      mode="view"
-      onClose={onClose}
-      title={t("v2.financeInvoiceSync.detail.title")}
-      size="xl"
+    <InvoiceDrawerWithNetoff
+      invoiceId={invoiceId}
+      invoice={detail.data}
       loading={detail.isPending}
       error={
         failed
@@ -79,6 +56,15 @@ export function InvoiceDetailDrawerById({
             )
           : null
       }
+      open={open}
+      onClose={onClose}
+      initialTab={initialTab}
+      mode={mode}
+      branchOptions={branchOptions}
+      branchMap={branchMap}
+      canEdit={canEdit}
+      saving={saving}
+      onSave={onSave}
     />
   );
 }

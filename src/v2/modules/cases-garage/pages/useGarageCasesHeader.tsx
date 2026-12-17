@@ -1,29 +1,38 @@
 import "../garageCaseExport.locale";
-import "../garageCaseSync.locale";
+import "../garageCaseReconciliation.locale";
 import * as React from "react";
-import { FileSpreadsheet, Network, RefreshCw } from "lucide-react";
+import { FileCheck2, FileSpreadsheet, Network, RefreshCw } from "lucide-react";
 import {
   V2Dropdown,
   V2SplitButton,
+  V2ToolbarIconButton,
   type V2DropdownGroup,
 } from "@/v2/shared/components";
-import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
+import { cn } from "@/v2/shared/utils/cn";
+import { useMinimumSpin } from "@/v2/shared/hooks/useMinimumSpin";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { GarageCaseExportDrawer } from "../drawers/GarageCaseExportDrawer";
-import { GarageCaseSyncDrawer } from "../drawers/GarageCaseSyncDrawer";
+import { GarageExportDrawer } from "../drawers/GarageExportDrawer";
+import type { GarageExportKind } from "../drawers/GarageExportDrawer.hook";
+import {
+  GarageCaseReconciliationDrawer,
+  type GarageCaseReconciliationTarget,
+} from "../drawers/GarageCaseReconciliationDrawer";
 import type { CaseListParams } from "../domain/caseQuery.type";
 
 export interface GarageCasesHeaderInput {
   /** Drawer hướng dẫn quy trình thuộc module khác nên tầng app ghép vào. */
   WorkflowGuide?: React.ComponentType<{ open: boolean; onClose: () => void }>;
   getTableParams: () => CaseListParams;
+  activeTab?: string;
+  onReload?: () => void;
+  isReloading?: boolean;
 }
 
 enum HeaderDrawer {
   GUIDE = "guide",
   EXPORT = "export",
-  SYNC = "sync",
 }
 
 const ICON = "h-4 w-4";
@@ -32,12 +41,13 @@ const ICON = "h-4 w-4";
 export function useGarageCasesHeader({
   WorkflowGuide,
   getTableParams,
+  activeTab = "overview",
+  onReload,
+  isReloading = false,
 }: GarageCasesHeaderInput) {
   const { t } = useV2Translation();
-  const canSync = useV2HasPermission({
-    collection: V2ErpResource.GARAGE,
-    action: V2ErpAction.CREATE,
-  });
+  const { spinning: reloadSpinning, trigger: triggerReloadSpin } =
+    useMinimumSpin(isReloading);
   const [drawer, setDrawer] = React.useState<HeaderDrawer | null>(null);
   const close = () => setDrawer(null);
   const openGuide = React.useCallback(() => setDrawer(HeaderDrawer.GUIDE), []);
@@ -45,10 +55,18 @@ export function useGarageCasesHeader({
     () => setDrawer(HeaderDrawer.EXPORT),
     [],
   );
-  const openSync = React.useCallback(() => setDrawer(HeaderDrawer.SYNC), []);
+  const canReconcile = useV2HasPermission({
+    collection: V2ErpResource.GARAGE_CASHFLOW,
+    action: V2ErpAction.READ,
+  });
+  const [reconcile, setReconcile] =
+    React.useState<GarageCaseReconciliationTarget | null>(null);
+  const openReconcile = React.useCallback(
+    (target: GarageCaseReconciliationTarget = {}) => setReconcile(target),
+    [],
+  );
   const guideText = t("v2.garageCasesPage.workflowGuide", "Sơ đồ quy trình");
   const exportText = t("v2.garageCaseExport.button", "Xuất Excel");
-  const syncText = t("v2.garageCaseSync.button", "Đồng bộ");
 
   const groups: V2DropdownGroup[] = [
     {
@@ -60,6 +78,16 @@ export function useGarageCasesHeader({
           icon: <FileSpreadsheet className={ICON} />,
           onClick: openExport,
         },
+        ...(canReconcile
+          ? [
+              {
+                key: "reconcile",
+                label: t("v2.garageCaseReconciliation.button"),
+                icon: <FileCheck2 className={ICON} />,
+                onClick: () => openReconcile(),
+              },
+            ]
+          : []),
         ...(WorkflowGuide
           ? [
               {
@@ -72,33 +100,37 @@ export function useGarageCasesHeader({
           : []),
       ],
     },
-    {
-      groupLabel: t("v2.garageCasesPage.actions.groupOperate", "Thao tác"),
-      hidden: !canSync,
-      items: [
-        {
-          key: "sync",
-          label: syncText,
-          icon: <RefreshCw className={ICON} />,
-          hidden: !canSync,
-          onClick: openSync,
-        },
-      ],
-    },
   ];
 
   const actions = (
-    <V2SplitButton
-      label={
-        canSync ? syncText : t("v2.garageCasesPage.actions.more", "Thao tác")
-      }
-      icon={canSync ? <RefreshCw className={ICON} /> : undefined}
-      onClick={canSync ? openSync : undefined}
-      renderMenu={(trigger) => (
-        <V2Dropdown groups={groups} trigger={trigger} align="end" />
-      )}
-    />
+    <div className="flex items-center gap-2">
+      {onReload ? (
+        <V2ToolbarIconButton
+          label={t("v2.table.refresh", "Làm mới")}
+          icon={
+            <RefreshCw className={cn(ICON, reloadSpinning && "animate-spin")} />
+          }
+          disabled={isReloading}
+          onClick={() => {
+            triggerReloadSpin();
+            onReload();
+          }}
+          data-testid="cases-garage-overview-reload"
+        />
+      ) : null}
+      <V2SplitButton
+        label={t("v2.garageCasesPage.actions.more", "Thao tác")}
+        renderMenu={(trigger) => (
+          <V2Dropdown groups={groups} trigger={trigger} align="end" />
+        )}
+      />
+    </div>
   );
+
+  const defaultExportKind: GarageExportKind =
+    activeTab === "overview" ? "period" : "cases";
+  const exportTableParams =
+    activeTab === "cases" ? getTableParams() : undefined;
 
   const overlays = (
     <>
@@ -106,23 +138,29 @@ export function useGarageCasesHeader({
         <WorkflowGuide open onClose={close} />
       ) : null}
       {drawer === HeaderDrawer.EXPORT ? (
-        <GarageCaseExportDrawer
+        <GarageExportDrawer
           onClose={close}
-          tableParams={getTableParams()}
+          defaultKind={defaultExportKind}
+          tableParams={exportTableParams}
         />
       ) : null}
-      {canSync && drawer === HeaderDrawer.SYNC ? (
-        <GarageCaseSyncDrawer onClose={close} />
-      ) : null}
     </>
+  );
+
+  // Render sau drawer phiếu dịch vụ để mở từ drawer phiếu vẫn nằm trên.
+  const reconcileOverlay = (
+    <GarageCaseReconciliationDrawer
+      target={reconcile}
+      onClose={() => setReconcile(null)}
+    />
   );
 
   return {
     actions,
     overlays,
-    canSync,
+    reconcileOverlay,
+    openReconcile: canReconcile ? openReconcile : undefined,
     openGuide: WorkflowGuide ? openGuide : undefined,
     openExport,
-    openSync,
   };
 }

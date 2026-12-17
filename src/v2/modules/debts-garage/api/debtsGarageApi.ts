@@ -1,10 +1,14 @@
 import type {
   DebtAnalytics,
   DebtDirection,
+  DebtGroupAllocation,
   DebtGroupApi,
+  DebtGroupBy,
   DebtListFilter,
+  DebtPartyKey,
 } from "@/v2/core/debts";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
+import type { V2OverviewResponse } from "@/v2/shared/types";
 import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
 import {
   TableSortState,
@@ -19,7 +23,7 @@ import type {
   DebtHorizonCasesDto,
 } from "./dtos/debtsGarage.dto";
 
-export const DEBTS_GARAGE_BASE = "/api/v2/debts-garage";
+export const DEBTS_GARAGE_BASE = "/api/v2/cashflow-garage/debts";
 const OPTIONS_PAGE_SIZE = 20;
 
 const isNotFound = (error: unknown) =>
@@ -132,15 +136,15 @@ export const debtsGarageApi: DebtGroupApi = {
       extra: data.extraData,
     };
   },
-  analytics: async (groupBy) =>
-    (
-      await v2HttpClient.get<DebtAnalytics>(`${DEBTS_GARAGE_BASE}/analytics`, {
-        params: { groupBy },
-      })
-    ).data,
+  analytics: async (groupBy) => {
+    const { data } = await v2HttpClient.get<
+      V2OverviewResponse<Record<string, unknown> & DebtAnalytics>
+    >(`${DEBTS_GARAGE_BASE}/overview`, { params: { groupBy } });
+    return data.sections ?? (data as unknown as DebtAnalytics);
+  },
   horizonCases: async (horizon, query, groupBy) => {
     const { data } = await v2HttpClient.get<DebtHorizonCasesDto>(
-      `${DEBTS_GARAGE_BASE}/analytics/time-horizons/${horizon}/cases`,
+      `${DEBTS_GARAGE_BASE}/overview/time-horizons/${horizon}/cases`,
       { params: toDebtHorizonParams(query, groupBy) },
     );
     return {
@@ -149,4 +153,18 @@ export const debtsGarageApi: DebtGroupApi = {
       summary: data.extraData.summary,
     };
   },
+};
+
+/** Phiếu thu/chi đã phân bổ vào khoản nợ của một nhóm và một bên (popup ô theo bên). */
+export const fetchDebtGroupAllocations = async (
+  direction: DebtDirection,
+  groupBy: DebtGroupBy,
+  groupKey: string,
+  party: DebtPartyKey,
+): Promise<DebtGroupAllocation[]> => {
+  const { data } = await v2HttpClient.get<DebtGroupAllocation[]>(
+    `${debtPath(direction)}/allocations`,
+    { params: { groupBy, groupKey, party } },
+  );
+  return Array.isArray(data) ? data : [];
 };

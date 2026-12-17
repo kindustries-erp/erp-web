@@ -1,4 +1,4 @@
-// E2E Thu chi garage V2 (/garage-cashflow-v2), plan garage-cashflow-v2 mục 4.1.3.
+// E2E Thu chi garage V2 (/cashflow-garage), plan garage-cashflow-v2 mục 4.1.3.
 // A. Mở trang: tab Tổng quan (KPI), tab Phiếu thu chi (một bảng gồm cả dự thu/dự chi, cột Số tiền có dấu,
 //    summary signedAmount), không còn tab Dự thu chi; lọc cột Loại = Dự thu chỉ trả phiếu EXPECTED RECEIPT.
 // B. Tạo phiếu thu gắn phiếu DV qua drawer → công nợ V2 giảm đúng số tiền → tab "Trừ công nợ" có phân bổ.
@@ -23,6 +23,7 @@
 // Chạy: bun run e2e:garage-cashflow-v2
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
+import { focusTableSearch } from "./v2-table-helpers.mjs";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
 
 const API = resolveApiUrl();
@@ -36,9 +37,9 @@ if (!PASSWORD) {
 }
 const SHOTS = new URL("./.artifacts/", import.meta.url).pathname;
 mkdirSync(SHOTS, { recursive: true });
-const BASE = "/api/v2/cashflow-vouchers-garage";
-const LEDGER = "/api/v2/debts-garage/ledger";
-const PAGE_URL = `${WEB}/garage-cashflow-v2`;
+const BASE = "/api/v2/cashflow-garage/vouchers";
+const LEDGER = "/api/v2/cashflow-garage/debts/ledger";
+const PAGE_URL = `${WEB}/cashflow-garage`;
 const AMOUNT = 1234;
 const results = [];
 const check = (step, pass, detail = "") => {
@@ -172,7 +173,7 @@ const listResponse = (page, pred = () => true) =>
     { timeout: 20000 },
   );
 const searchList = async (page, text) => {
-  const box = page.getByPlaceholder("Tìm kiếm...").first();
+  const box = await focusTableSearch(page);
   if ((await box.inputValue()) !== text) {
     const wait = listResponse(
       page,
@@ -252,7 +253,7 @@ try {
     firstList = listResponse(page).catch(() => null);
     // Trang tải dashboard ngay lúc mở để hiện số liệu chip, nên bắt phản hồi trước khi goto.
     const dash = page.waitForResponse((r) =>
-      new URL(r.url()).pathname.endsWith(`${BASE}/dashboard`),
+      new URL(r.url()).pathname.endsWith("/api/v2/cashflow-garage/overview"),
     );
     await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
     await page.getByRole("tab", { name: /^\s*Tổng quan/ }).waitFor();
@@ -1268,7 +1269,7 @@ try {
     );
 
     await step(
-      "G3 lưu phiếu chi: API trả QR, V1 cùng id có QR, danh bạ tăng lượt",
+      "G3 lưu phiếu chi: API trả QR, V1 không có phiếu (không mirror), danh bạ tăng lượt",
       page,
       async () => {
         const drawer = page.getByTestId("garage-cashflow-drawer");
@@ -1303,12 +1304,12 @@ try {
           (p) => p.id === partner.id,
         );
         check(
-          "G3 lưu phiếu chi: API trả QR, V1 cùng id có QR, danh bạ tăng lượt",
+          "G3 lưu phiếu chi: API trả QR, V1 không có phiếu (không mirror), danh bạ tăng lượt",
           res.ok() &&
             payment?.voucherType === "PAYMENT" &&
             payment?.qrAccountNumber === partner.accountNumber &&
             payment?.qrBankBin === partner.bankBin &&
-            legacy?.qrAccountNumber === partner.accountNumber &&
+            !legacy &&
             again?.useCount === partner.useCount + 1,
           `${res.status()} ${payment?.voucherCode} qr=${payment?.qrAccountNumber} v1=${v1.status}/${legacy?.qrAccountNumber} lượt=${partner.useCount}→${again?.useCount}`,
         );

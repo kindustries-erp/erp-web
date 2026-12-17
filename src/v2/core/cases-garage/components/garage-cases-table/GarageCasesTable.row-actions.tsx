@@ -1,6 +1,9 @@
 import {
   Columns3,
+  Copy,
   Eye,
+  FileCheck2,
+  FileSpreadsheet,
   Network,
   Pencil,
   PictureInPicture2,
@@ -28,6 +31,12 @@ export interface GarageCaseRowActionContext {
   onOpenEdit: (item: GarageCaseListItem) => void;
   /** Mở tab Tài chính để đối soát. */
   onOpenFinancials: (item: GarageCaseListItem) => void;
+  /** Nhân bản: mở form tạo phiếu điền sẵn từ dòng. Bỏ trống thì không có mục này. */
+  onClone?: (item: GarageCaseListItem) => void;
+  /** Đối chiếu thu chi của phiếu bằng file Excel. Bỏ trống thì không có mục này. */
+  onReconcile?: (item: GarageCaseListItem) => void;
+  /** Có quyền tạo phiếu (khóa mục Nhân bản khi không có). */
+  canCreate?: boolean;
   /** In báo giá sửa chữa hoặc lợi nhuận dự kiến trực tiếp từ dòng. */
   onPrint?: (item: GarageCaseListItem, kind: GarageCasePrintKind) => void;
   /** Hành động so sánh hàng loạt khi đang chọn >= 2 dòng trên bảng. */
@@ -137,6 +146,34 @@ export const buildGarageCaseRowActions =
             icon: <Scale className={ICON} />,
             onClick: () => ctx.onOpenFinancials(item),
           },
+          ...(ctx.onReconcile
+            ? [
+                {
+                  label: t(
+                    "v2.garageCases.rowActions.reconcilePayments",
+                    "Đối chiếu thu chi (Excel)",
+                  ),
+                  icon: <FileCheck2 className={ICON} />,
+                  onClick: () => ctx.onReconcile!(item),
+                },
+              ]
+            : []),
+          ...(ctx.onClone
+            ? [
+                {
+                  label: t("v2.garageCases.rowActions.clone", "Nhân bản"),
+                  icon: <Copy className={ICON} />,
+                  onClick: () => ctx.onClone!(item),
+                  disabled: !ctx.canCreate,
+                  disabledReason: ctx.canCreate
+                    ? undefined
+                    : t(
+                        "v2.garageCases.rowActions.noCreatePermission",
+                        "Bạn không có quyền tạo phiếu garage",
+                      ),
+                },
+              ]
+            : []),
         ],
       },
       ...(ctx.onPrint
@@ -161,6 +198,15 @@ export const buildGarageCaseRowActions =
                   icon: <Printer className={ICON} />,
                   onClick: () =>
                     ctx.onPrint!(item, GarageCasePrintKind.EXPECTED_PROFIT),
+                },
+                {
+                  label: t(
+                    "v2.garageCasePrint.menu.repairQuoteExcel",
+                    "Xuất Excel báo giá",
+                  ),
+                  icon: <FileSpreadsheet className={ICON} />,
+                  onClick: () =>
+                    ctx.onPrint!(item, GarageCasePrintKind.REPAIR_QUOTE_EXCEL),
                 },
               ],
             },

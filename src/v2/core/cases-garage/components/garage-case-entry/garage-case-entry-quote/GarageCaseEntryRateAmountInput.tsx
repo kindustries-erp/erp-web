@@ -1,4 +1,4 @@
-import { V2NumberInput, V2Stack } from "@/v2/shared/components";
+import { V2MoneyInput, V2NumberInput, V2Stack } from "@/v2/shared/components";
 
 export interface GarageCaseEntryRateAmountInputProps {
   /** Nhãn của dòng; ô % mang nhãn `<label> (%)`. */
@@ -20,7 +20,7 @@ export function GarageCaseEntryRateAmountInput({
   onAmountChange,
 }: GarageCaseEntryRateAmountInputProps) {
   return (
-    <V2Stack gap="xs" className="w-full flex-row">
+    <V2Stack gap="xs" className="w-full flex-row items-start">
       <V2NumberInput
         className="w-20 shrink-0"
         aria-label={`${label} (%)`}
@@ -32,8 +32,8 @@ export function GarageCaseEntryRateAmountInput({
         min={0}
         max={100}
       />
-      <V2NumberInput
-        className="min-w-0 flex-1"
+      <V2MoneyInput
+        wrapperClassName="flex-1"
         aria-label={label}
         aria-invalid={error || undefined}
         value={amount}

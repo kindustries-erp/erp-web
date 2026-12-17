@@ -22,6 +22,7 @@ export interface CasesDashboardCasesListProps {
   onPrevious: () => void;
   onNext: () => void;
   onClose: () => void;
+  onCaseOpen?: (caseId: string) => void;
 }
 
 /** Danh sách XE (drill-down) của một giai đoạn, mỗi xe một dòng, có phân trang trước/sau. */
@@ -33,6 +34,7 @@ export function CasesDashboardCasesList({
   onPrevious,
   onNext,
   onClose,
+  onCaseOpen,
 }: CasesDashboardCasesListProps) {
   const { t } = useV2Translation();
   const c = (key: string, fallback: string) =>
@@ -75,7 +77,19 @@ export function CasesDashboardCasesList({
               <TableRow key={row.key}>
                 <TableCell>{row.licensePlate}</TableCell>
                 <TableCell className="text-right">{row.caseCount}</TableCell>
-                <TableCell>{row.caseCodes}</TableCell>
+                <TableCell>
+                  {onCaseOpen && row.primaryCaseId ? (
+                    <button
+                      type="button"
+                      onClick={() => onCaseOpen(row.primaryCaseId!)}
+                      className="text-left font-medium underline-offset-2 hover:underline"
+                    >
+                      {row.caseCodes}
+                    </button>
+                  ) : (
+                    row.caseCodes
+                  )}
+                </TableCell>
                 <TableCell>
                   {row.customerName}
                   <GarageVoucherNameText

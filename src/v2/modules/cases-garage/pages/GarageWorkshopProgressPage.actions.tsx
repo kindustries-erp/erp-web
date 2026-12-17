@@ -6,14 +6,14 @@ import {
   V2ToolbarIconButton,
   type V2DropdownGroup,
 } from "@/v2/shared/components";
+import { cn } from "@/v2/shared/utils/cn";
+import { useMinimumSpin } from "@/v2/shared/hooks/useMinimumSpin";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { GarageWorkshopScreen } from "./GarageWorkshopProgressPage.screen";
 
 export interface GarageWorkshopActionsProps {
   screen: GarageWorkshopScreen;
-  canSync?: boolean;
   onOpenExport?: () => void;
-  onOpenSync?: () => void;
   onOpenGuide?: () => void;
 }
 
@@ -23,19 +23,20 @@ const ICON = "h-4 w-4";
 /** Nút Làm mới và nút hành động chính + dropdown chia nhóm (Tra cứu / Thao tác) của tab Tiến độ xưởng. */
 export function GarageWorkshopActions({
   screen,
-  canSync = false,
   onOpenExport,
-  onOpenSync,
   onOpenGuide,
 }: GarageWorkshopActionsProps) {
   const { t } = useV2Translation();
   const { vm, tr } = screen;
+  const { spinning: refreshSpinning, trigger: triggerRefreshSpin } =
+    useMinimumSpin(Boolean(vm.isFetching));
   const addLabel = t(k("addVehicle"), "Thêm xe vào bảng");
   const refreshLabel = t(k("refresh"), "Làm mới");
 
   const groups: V2DropdownGroup[] = [
     {
       groupLabel: t("v2.garageCasesPage.actions.groupLookup", "Tra cứu"),
+      hidden: !onOpenExport && !onOpenGuide,
       items: [
         ...(onOpenExport
           ? [
@@ -57,17 +58,11 @@ export function GarageWorkshopActions({
               },
             ]
           : []),
-        {
-          key: "refresh",
-          label: refreshLabel,
-          icon: <RefreshCw className={ICON} />,
-          onClick: vm.refetch,
-        },
       ],
     },
     {
       groupLabel: t("v2.garageCasesPage.actions.groupOperate", "Thao tác"),
-      hidden: !tr.canAdd && !(canSync && onOpenSync),
+      hidden: !tr.canAdd,
       items: [
         {
           key: "add-vehicle",
@@ -76,17 +71,6 @@ export function GarageWorkshopActions({
           hidden: !tr.canAdd,
           onClick: tr.openAdd,
         },
-        ...(onOpenSync
-          ? [
-              {
-                key: "sync",
-                label: t("v2.garageCaseSync.button", "Đồng bộ"),
-                icon: <RefreshCw className={ICON} />,
-                hidden: !canSync,
-                onClick: onOpenSync,
-              },
-            ]
-          : []),
       ],
     },
   ];
@@ -95,8 +79,14 @@ export function GarageWorkshopActions({
     <V2Stack className="flex-row items-center gap-2">
       <V2ToolbarIconButton
         label={refreshLabel}
-        icon={<RefreshCw className={ICON} />}
-        onClick={vm.refetch}
+        icon={
+          <RefreshCw className={cn(ICON, refreshSpinning && "animate-spin")} />
+        }
+        disabled={vm.isFetching}
+        onClick={() => {
+          triggerRefreshSpin();
+          vm.refetch();
+        }}
       />
       <V2SplitButton
         label={

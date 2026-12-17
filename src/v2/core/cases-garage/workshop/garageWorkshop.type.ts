@@ -109,3 +109,31 @@ export type WorkshopTrackSubmit =
       customerName?: string;
       status: WorkshopCaseStatus;
     };
+
+/** Trạng thái phiếu tiếp nhận có mặt trên bảng xưởng. */
+export enum WorkshopReceptionStatus {
+  DRAFT = "DRAFT",
+  RECEIVED = "RECEIVED",
+}
+
+/**
+ * Phiếu tiếp nhận chưa gắn phiếu dịch vụ: thẻ ở cột Tiếp nhận của board (không kéo được, bấm mở drawer phiếu tiếp nhận).
+ * Khớp `WorkshopReceptionItem` của `GET workshop/board`.
+ */
+export interface WorkshopReceptionView {
+  id: string;
+  receptionNo: string;
+  status: `${WorkshopReceptionStatus}`;
+  licensePlate: string;
+  customerName: string;
+  vehicleBrandName: string | null;
+  vehicleModelName: string | null;
+  customerRequest: string | null;
+  receivedAt: string | null;
+  createdAt: string;
+}
+
+/** Một thẻ trên board: xe (phiếu dịch vụ) hoặc phiếu tiếp nhận đang chờ báo giá. */
+export type WorkshopBoardEntry<C extends WorkshopCaseView> =
+  | { kind: "case"; item: C }
+  | { kind: "reception"; item: WorkshopReceptionView };

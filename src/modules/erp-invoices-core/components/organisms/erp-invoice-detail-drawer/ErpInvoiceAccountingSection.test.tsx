@@ -127,37 +127,30 @@ describe("ErpInvoiceAccountingSection Component", () => {
     expect(screen.getByText("✓ ĐÃ HẠCH TOÁN")).toBeDefined();
   });
 
-  it("shows branch warning in editMode when no branch is selected", () => {
+  it("không cho soạn bút toán mới khi chưa ghi sổ", () => {
     render(
       <ErpInvoiceAccountingSection
-        detailInvoice={{ id: "inv-1" } as any}
+        detailInvoice={{ id: "inv-1", postingStatus: "UNPOSTED" } as any}
         editMode={true}
-        postingState={{ reset: vi.fn() }}
-        form={{ branchIds: [] } as any}
+        form={{ branchIds: ["branch-1"] } as any}
       />,
     );
 
-    expect(
-      screen.getByText(
-        "Vui lòng chọn chi nhánh ở cột bên phải trước khi nhập hạch toán kế toán.",
-      ),
-    ).toBeDefined();
+    expect(screen.queryByRole("button", { name: /hạch toán/i })).toBeNull();
   });
 
-  it("allows toggling accountingEnabled in editMode with branch selected", () => {
+  it("bút toán đã ghi thì cho chọn gỡ", () => {
     const fieldSet = vi.fn();
     render(
       <ErpInvoiceAccountingSection
-        detailInvoice={{ id: "inv-1" } as any}
+        detailInvoice={{ id: "inv-1", postingStatus: "POSTED" } as any}
         editMode={true}
-        postingState={{ reset: vi.fn() }}
-        form={{ branchIds: ["branch-1"], accountingEnabled: false } as any}
+        form={{ accountingEnabled: true } as any}
         fieldSet={fieldSet}
       />,
     );
 
-    const toggleBtn = screen.getByText("Bật hạch toán");
-    fireEvent.click(toggleBtn);
-    expect(fieldSet).toHaveBeenCalledWith("accountingEnabled", true);
+    fireEvent.click(screen.getByText("Hủy hạch toán"));
+    expect(fieldSet).toHaveBeenCalledWith("accountingEnabled", false);
   });
 });

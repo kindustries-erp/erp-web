@@ -2,17 +2,19 @@ import { useState } from "react";
 import type { V2ExportMode } from "@/v2/shared/components/molecules/v2-export-condition-section";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
-import { isDateRangeInvalid } from "@/v2/shared/utils/exportPeriod";
-import { bankStatementExportApi } from "../api/bankStatementExportApi";
 import type {
   BankStatementExportAccount,
   BankStatementFilterSummaryInput,
 } from "../api/dtos/bankStatementExport.dto";
-import { useBankStatementExportProgress } from "../hooks/useBankStatementExportProgress";
+import {
+  useBankStatementExportProgress,
+  type BankStatementExportVariant,
+} from "../hooks/useBankStatementExportProgress";
 import { useBankStatementExportForm } from "./BankStatementExportDrawer.form.hook";
 import { useBankStatementExportHistory } from "./BankStatementExportDrawer.history.hook";
 import { useBankStatementExportAutoDownload } from "./BankStatementExportDrawer.autoDownload.hook";
-import { buildExportPayload } from "./BankStatementExportDrawer.helper";
+import { resolveBankStatementExportSource } from "./BankStatementExportDrawer.source";
+import { getExportPeriodError } from "./BankStatementExportDrawer.validate";
 
 export interface UseBankStatementExportDrawerOptions {
   open: boolean;
@@ -20,6 +22,8 @@ export interface UseBankStatementExportDrawerOptions {
   accounts: BankStatementExportAccount[];
   buildBaseQuery: () => Record<string, unknown>;
   currentFilterSummary?: BankStatementFilterSummaryInput;
+  /** Nguồn xuất: `legacy` (V1, mặc định) hoặc `cashflow` (dòng tiền V2). */
+  variant?: BankStatementExportVariant;
 }
 
 const notify = (variant: "success" | "destructive", title: string) =>
@@ -31,10 +35,11 @@ export function useBankStatementExportDrawer({
   accounts,
   buildBaseQuery,
   currentFilterSummary,
+  variant = "legacy",
 }: UseBankStatementExportDrawerOptions) {
   const { t } = useV2Translation();
   const form = useBankStatementExportForm(type, accounts, currentFilterSummary);
-  const { downloadReadyFile } = useBankStatementExportProgress();
+  const { downloadReadyFile } = useBankStatementExportProgress(variant);
 
   const [exportMode, setExportMode] = useState<V2ExportMode>("by-period");
   const [page, setPage] = useState(1);
@@ -47,6 +52,7 @@ export function useBankStatementExportDrawer({
     open,
     page,
     pageSize,
+    variant,
   });
 
   const handleDownload = async (jobId: string, fileName?: string) => {
@@ -88,33 +94,22 @@ export function useBankStatementExportDrawer({
   };
 
   const handleStartExport = async () => {
-    if (exportMode === "by-period") {
-      if (!form.dateFrom || !form.dateTo) {
-        notify(
-          "destructive",
-          t(
-            "v2.exportExcel.form.missingDateRange",
-            "Vui lòng chọn đầy đủ ngày bắt đầu và ngày kết thúc.",
-          ),
-        );
-        return;
-      }
-      if (isDateRangeInvalid(form.dateFrom, form.dateTo)) {
-        notify(
-          "destructive",
-          t(
-            "v2.exportExcel.form.invalidDateRange",
-            "Từ ngày phải nhỏ hơn hoặc bằng Đến ngày.",
-          ),
-        );
-        return;
-      }
+    const periodError = getExportPeriodError(
+      exportMode,
+      form.dateFrom,
+      form.dateTo,
+      t,
+    );
+    if (periodError) {
+      notify("destructive", periodError);
+      return;
     }
 
     try {
       setStarting(true);
-      const result = await bankStatementExportApi.startBackgroundExport(
-        buildExportPayload({
+      const source = resolveBankStatementExportSource(variant);
+      const result = await source.api.startBackgroundExport(
+        source.buildPayload({
           type,
           exportMode,
           baseQuery: buildBaseQuery(),

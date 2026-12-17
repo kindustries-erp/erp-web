@@ -69,4 +69,26 @@ describe("V2LoginCard", () => {
     render(<V2LoginCard />);
     expect(screen.getByRole("alert")).toHaveTextContent("Invalid credentials");
   });
+
+  it("shows top auth scan beam while keeping card intact when loading is true", () => {
+    vi.spyOn(loginFormHook, "useV2LoginForm").mockReturnValue({
+      email: "admin@liouni.com",
+      setEmail: vi.fn(),
+      password: "pass",
+      setPassword: vi.fn(),
+      showPassword: false,
+      toggleShowPassword: vi.fn(),
+      errors: {},
+      setErrors: vi.fn(),
+      loading: true,
+      handleSubmit: vi.fn(),
+      handleDevQuickFill: vi.fn(),
+      hasDevPassword: true,
+    });
+
+    render(<V2LoginCard />);
+    expect(screen.getByTestId("v2-login-card")).toBeInTheDocument();
+    expect(screen.getByTestId("v2-login-auth-beam")).toBeInTheDocument();
+    expect(screen.getByText("v2.auth.submitting")).toBeInTheDocument();
+  });
 });

@@ -561,7 +561,23 @@ export function useNavItems(): NavSearchItem[] {
           icon: <FileText className="w-4 h-4" />,
         });
       }
+      if (canReadJournalEntries) {
+        items.push({
+          key: "journal-entries-finance",
+          label: t("nav.items.journalV2"),
+          section: accountingSection,
+          keywords: ["nhat ky chung", "cho duyet", "journal"],
+          icon: <FileText className="w-4 h-4" />,
+        });
+      }
       if (canReadAccountingConfigs) {
+        items.push({
+          key: "posting-rules-finance",
+          label: t("nav.items.postingRules"),
+          section: accountingSection,
+          keywords: ["quy tac hach toan", "posting rules"],
+          icon: <Layers className="w-4 h-4" />,
+        });
         items.push({
           key: "settings-accounts",
           label: t("nav.items.catalogAccounts"),

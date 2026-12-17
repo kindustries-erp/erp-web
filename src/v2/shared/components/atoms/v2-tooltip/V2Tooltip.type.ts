@@ -24,4 +24,8 @@ export interface V2TooltipProps {
   asChild?: boolean;
   /** Kích hoạt tooltip khi trigger nhận focus (mặc định: true). Đặt false nếu chỉ muốn hover */
   triggerOnFocus?: boolean;
+  /** Trạng thái mở có kiểm soát (tùy chọn) */
+  open?: boolean;
+  /** Callback khi trạng thái mở thay đổi (tùy chọn) */
+  onOpenChange?: (open: boolean) => void;
 }

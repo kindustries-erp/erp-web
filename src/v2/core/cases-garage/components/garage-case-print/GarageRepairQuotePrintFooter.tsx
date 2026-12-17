@@ -9,12 +9,15 @@ import "./garageCasePrint.locale";
 export interface GarageRepairQuotePrintFooterProps {
   totals: GarageRepairQuotePrintModel["totals"];
   advisorName: string;
+  /** Ghi chú sửa chữa khi hoàn thành; trống thì không in khung. */
+  completionNote?: string | null;
 }
 
-/** Cuối báo giá: ghi chú bảo hành, tổng tiền, số tiền bằng chữ và ba ô chữ ký. */
+/** Cuối báo giá: ghi chú bảo hành, ghi chú sửa chữa, tổng tiền, số tiền bằng chữ và ba ô chữ ký. */
 export function GarageRepairQuotePrintFooter({
   totals,
   advisorName,
+  completionNote,
 }: GarageRepairQuotePrintFooterProps) {
   const { t, locale } = useV2Translation();
   const q = (key: string, fallback: string) =>
@@ -27,6 +30,7 @@ export function GarageRepairQuotePrintFooter({
     [q("paid", "Đã TT"), totals.paid],
     [q("remaining", "Còn phải TT"), totals.remaining, true],
   ];
+  const note = completionNote?.trim();
   const signers = [
     q("signAdvisor", "CỐ VẤN DỊCH VỤ"),
     q("signDirector", "GIÁM ĐỐC DỊCH VỤ"),
@@ -35,12 +39,25 @@ export function GarageRepairQuotePrintFooter({
   return (
     <>
       <div className="mt-2 flex items-start justify-between gap-4">
-        <p className="w-1/2 rounded border border-black p-1.5 italic">
-          {q(
-            "note",
-            "Báo giá có giá trị trong 7 ngày từ thời điểm báo giá. Bảo hành 1 năm hoặc 20.000 km theo tiêu chuẩn của điều kiện bảo hành.",
-          )}
-        </p>
+        <div className="flex w-1/2 flex-col gap-1">
+          <p className="rounded border border-black p-1.5 italic">
+            {q(
+              "note",
+              "Báo giá có giá trị trong 7 ngày từ thời điểm báo giá. Bảo hành 1 năm hoặc 20.000 km theo tiêu chuẩn của điều kiện bảo hành.",
+            )}
+          </p>
+          {note ? (
+            <p
+              data-testid="print-quote-completion-note"
+              className="whitespace-pre-line rounded border border-black p-1.5"
+            >
+              <span className="font-bold">
+                {q("completionNote", "Ghi chú")}:
+              </span>{" "}
+              {note}
+            </p>
+          ) : null}
+        </div>
         <dl className="w-5/12" data-testid="print-quote-totals">
           {rows.map(([label, value, bold]) => (
             <div

@@ -25,7 +25,7 @@ export interface DebtGroupCasesDto {
   extraData: DebtGroupCasesExtra;
 }
 
-/** `GET api/v2/debts-garage/analytics/time-horizons/:horizon/cases` */
+/** `GET api/v2/cashflow-garage/debts/overview/time-horizons/:horizon/cases` */
 export interface DebtHorizonCasesDto {
   items: DebtHorizonCaseRow[];
   pagination: V2PaginationMeta;

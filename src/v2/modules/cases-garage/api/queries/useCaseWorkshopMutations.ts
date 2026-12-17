@@ -10,9 +10,8 @@ import type {
 } from "../../domain/caseWorkshop.type";
 import { caseProgressApi } from "../caseProgressApi";
 import { caseWorkshopApi } from "../caseWorkshopApi";
-import { caseProgressKeys } from "./caseProgressKeys";
 import { caseWorkshopKeys } from "./caseWorkshopKeys";
-import { casesDashboardKeys } from "./casesDashboardKeys";
+import { invalidateCaseData } from "./invalidateCaseData";
 
 type Snapshot = [readonly unknown[], CaseWorkshopBoardResponse | undefined][];
 
@@ -59,15 +58,15 @@ export function useCaseWorkshopMutations(
   createBranchId: string | undefined = branchId,
 ) {
   const client = useQueryClient();
-  const refresh = () => {
-    void client.invalidateQueries({ queryKey: caseWorkshopKeys.all });
-    void client.invalidateQueries({ queryKey: caseProgressKeys.all });
-    void client.invalidateQueries({ queryKey: casesDashboardKeys.all });
-  };
+  const refresh = () => void invalidateCaseData(client);
 
   const moveStatus = useMutation({
-    mutationFn: (v: { id: string; status: CaseProgressStatus }) =>
-      caseProgressApi.updateStatus(v.id, v.status, branchId),
+    mutationFn: (v: {
+      id: string;
+      status: CaseProgressStatus;
+      completionNote?: string | null;
+    }) =>
+      caseProgressApi.updateStatus(v.id, v.status, branchId, v.completionNote),
     onMutate: (v) => moveOnBoards(client, v.id, v.status),
     onError: (_e, _v, snapshot) =>
       snapshot?.forEach(([key, data]) => client.setQueryData(key, data)),

@@ -1,4 +1,4 @@
-import { V2Input, V2NumberInput } from "@/v2/shared/components";
+import { V2Input, V2MoneyInput, V2NumberInput } from "@/v2/shared/components";
 import {
   GarageCaseQuoteFieldKind,
   type GarageCaseQuoteField,
@@ -28,6 +28,16 @@ export function GarageCaseEntryQuoteInput({
         value={typeof value === "string" ? value : ""}
         error={error}
         onChange={(event) => onChange(event.target.value)}
+      />
+    );
+  }
+  if (field.kind === GarageCaseQuoteFieldKind.MONEY) {
+    return (
+      <V2MoneyInput
+        aria-label={label}
+        aria-invalid={error || undefined}
+        value={typeof value === "number" ? value : null}
+        onValueChange={onChange}
       />
     );
   }

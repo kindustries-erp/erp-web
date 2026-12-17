@@ -1,8 +1,5 @@
 import { useCallback } from "react";
-import {
-  GarageCaseDetailView,
-  GarageCaseDrawerSection,
-} from "@/v2/core/cases-garage";
+import { GarageCaseDrawerSection } from "@/v2/core/cases-garage";
 import { GarageCaseOpenIntent } from "../components/garage-case-customer-panel";
 import type { useGarageCaseDrawerView } from "./useGarageCaseDrawerView";
 import {
@@ -19,18 +16,17 @@ export function useGarageCaseSelection(
   view: ReturnType<typeof useGarageCaseDrawerView>,
 ) {
   const { open } = useGarageCaseOpenParam();
-  const { setSection, setDetailView } = view;
+  const { setSection } = view;
 
   return useCallback(
     (caseId: string, intent: GarageCaseOpenIntent) => {
       const financials = intent === GarageCaseOpenIntent.FINANCIALS;
       const edit = intent === GarageCaseOpenIntent.EDIT;
       if (caseId === currentId && !edit) {
-        setSection(GarageCaseDrawerSection.DETAIL);
-        setDetailView(
+        setSection(
           financials
-            ? GarageCaseDetailView.FINANCIALS
-            : GarageCaseDetailView.QUOTE,
+            ? GarageCaseDrawerSection.FINANCIALS
+            : GarageCaseDrawerSection.DETAIL,
         );
         return;
       }
@@ -39,6 +35,6 @@ export function useGarageCaseSelection(
         edit,
       });
     },
-    [currentId, open, setSection, setDetailView],
+    [currentId, open, setSection],
   );
 }

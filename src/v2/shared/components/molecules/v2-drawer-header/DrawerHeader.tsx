@@ -49,7 +49,7 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
       <div
         className={cn(
           "flex items-center gap-2 min-w-0",
-          headerNav ? "shrink-0 max-w-[180px]" : "flex-1",
+          headerNav ? "shrink-0 max-w-[38vw] lg:max-w-[420px]" : "flex-1",
         )}
       >
         {icon && (
@@ -58,7 +58,13 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
           </div>
         )}
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 flex-wrap min-w-0">
+          <div
+            data-testid="v2-drawer-header-title-row"
+            className={cn(
+              "flex items-center gap-2 min-w-0",
+              headerNav ? "flex-nowrap" : "flex-wrap",
+            )}
+          >
             <V2Text
               as={typeof title === "string" ? "span" : "div"}
               variant="drawer-title"
@@ -66,7 +72,7 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
             >
               {title}
             </V2Text>
-            {titleExtra}
+            {titleExtra && <div className="shrink-0">{titleExtra}</div>}
           </div>
           {subtitle && (
             <V2Text

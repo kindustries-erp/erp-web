@@ -7,10 +7,9 @@ export const LazyGarageCaseGlobalDrawer = React.lazy(() =>
   Promise.all([
     import("@/v2/modules/cases-garage"),
     import("@/v2/modules/items-garage"),
-    import("@/v2/app/composition/GarageQuoteCompanyLetterhead"),
     import("@/v2/app/composition/GarageCaseInvoicePicker"),
     import("@/v2/app/composition/GarageCaseSourceDocumentViewer"),
-  ]).then(([cases, items, company, invoicePicker, sourceViewer]) => ({
+  ]).then(([cases, items, invoicePicker, sourceViewer]) => ({
     default: function GlobalGarageCaseDrawer({
       recordId,
       tabKey,
@@ -22,7 +21,7 @@ export const LazyGarageCaseGlobalDrawer = React.lazy(() =>
     }) {
       return (
         <LineItemSearchFieldProvider value={items.GarageItemSearchField}>
-          <cases.GarageCaseDetailDrawer
+          <cases.CasesGarageDetailDrawer
             caseId={recordId}
             openTab={
               tabKey === "financials"
@@ -31,7 +30,6 @@ export const LazyGarageCaseGlobalDrawer = React.lazy(() =>
             }
             defaultLinkedDocsOpen={tabKey === "linkedDocs"}
             onClose={onClose}
-            QuoteLetterhead={company.GarageQuoteCompanyLetterhead}
             InvoicePicker={invoicePicker.GarageCaseInvoicePicker}
             SourceDocumentViewer={sourceViewer.GarageCaseSourceDocumentViewer}
           />
@@ -158,6 +156,30 @@ export const LazyProcurementOrderGlobalDrawer = React.lazy(() =>
           invoicePicker
           itemCodeRequired
           requestPickerCollection={V2ErpResource.GARAGE_PROCUREMENT_REQUESTS}
+        />
+      );
+    },
+  })),
+);
+
+export const LazyCashflowManagementGlobalDrawer = React.lazy(() =>
+  import("@/v2/modules/cashflow-vouchers-management").then((m) => ({
+    default: function GlobalCashflowManagementDrawer({
+      recordId,
+      tabKey,
+      onClose,
+    }: {
+      recordId: string;
+      tabKey?: string;
+      onClose: () => void;
+    }) {
+      const initialTab =
+        tabKey === "netoff" || tabKey === "history" ? tabKey : "detail";
+      return (
+        <m.CashflowManagementDrawer
+          recordId={recordId}
+          initialTab={initialTab}
+          onClose={onClose}
         />
       );
     },

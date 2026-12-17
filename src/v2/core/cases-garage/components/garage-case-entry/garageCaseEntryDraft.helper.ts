@@ -13,6 +13,7 @@ import {
   type GarageCaseHeaderDraft,
   type GarageCaseHeaderKey,
 } from "./garageCaseEntryHeader.helper";
+import { buildGarageCaseInvoicePatch } from "./garageCaseEntryInvoice.helper";
 import {
   activeGarageCaseLines,
   buildGarageCaseLinePayload,
@@ -58,6 +59,18 @@ export function createGarageCaseEntryDraft(
   };
 }
 
+/** Body `quote`: field báo giá đã đổi và lựa chọn xuất hóa đơn; không đổi gì thì `undefined`. */
+function buildQuote(
+  record: GarageCaseDetail | undefined,
+  draft: GarageCaseEntryDraft,
+) {
+  const quote = {
+    ...buildGarageCaseQuotePayload(record, draft.quote),
+    ...buildGarageCaseInvoicePatch(record, draft),
+  };
+  return Object.keys(quote).length ? quote : undefined;
+}
+
 /** Những gì cần gửi khi lưu; `config` là phần cấu hình ERP ở cột phải (nếu có đổi). */
 export function buildGarageCaseEntrySavePlan(
   record: GarageCaseDetail,
@@ -67,7 +80,7 @@ export function buildGarageCaseEntrySavePlan(
   return {
     header: buildGarageCaseHeaderPayload(record, draft.header),
     ...buildGarageCaseLinesPlan(record.services, draft.lines),
-    quote: buildGarageCaseQuotePayload(record, draft.quote),
+    quote: buildQuote(record, draft),
     config: config && Object.keys(config).length ? config : undefined,
   };
 }
@@ -105,7 +118,7 @@ export function buildGarageCaseCreatePayload(
   const payload: GarageCaseCreatePayload = buildGarageCaseCreateHeader(
     draft.header,
   );
-  const quote = buildGarageCaseQuotePayload(undefined, draft.quote);
+  const quote = buildQuote(undefined, draft);
   if (quote) payload.quote = quote;
   const lines = draft.lines.filter((line) => !isBlankGarageCaseLine(line));
   if (lines.length)
@@ -115,16 +128,13 @@ export function buildGarageCaseCreatePayload(
   return payload;
 }
 
-/** `record` cho biết nguồn phiếu (SĐT bắt buộc với phiếu nhập ở ERP; báo giá phiếu KGara chỉ xem nên bỏ qua). */
+/** `record` cho biết nguồn phiếu (SĐT bắt buộc với phiếu nhập ở ERP; báo giá luôn được kiểm tra). */
 export function validateGarageCaseEntryDraft(
   draft: GarageCaseEntryDraft,
   record?: Pick<GarageCaseDetail, "origin">,
 ): GarageCaseEntryErrors | null {
   const header = validateGarageCaseHeaderDraft(draft.header, record);
-  const quote =
-    record?.origin === "KGARA_SYNC"
-      ? []
-      : validateGarageCaseQuoteDraft(draft.quote);
+  const quote = validateGarageCaseQuoteDraft(draft.quote);
   const lines = validateGarageCaseLineDrafts(draft.lines);
   return header.length || quote.length || lines.length
     ? { header, quote, lines }

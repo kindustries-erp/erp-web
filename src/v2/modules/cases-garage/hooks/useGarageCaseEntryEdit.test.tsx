@@ -72,6 +72,28 @@ describe("useGarageCaseEntryEdit", () => {
     expect(result.current.onRevert).toBeUndefined();
   });
 
+  it("nhập thuế suất vào phiếu chưa có thuế thì tự bật Xuất hóa đơn", () => {
+    const untaxed = caseDetail({
+      services: [caseLine({ id: "a", taxRate: null })],
+    });
+    const { result } = renderHook(() =>
+      useGarageCaseEntryEdit({
+        caseId: "case-1",
+        record: untaxed,
+        onStart: vi.fn(),
+      }),
+    );
+    const entry = () => result.current.entry!;
+    expect(entry().draft.quote.wantsInvoice).toBe(false);
+    act(() =>
+      entry().onLinesChange(
+        entry().draft.lines.map((l) => ({ ...l, taxRate: 8 })),
+      ),
+    );
+    expect(entry().draft.lines[0].taxRate).toBe(8);
+    expect(entry().draft.quote.wantsInvoice).toBe(true);
+  });
+
   it("sửa đầu phiếu và thêm dòng thì dirty; Lưu gửi plan rồi thoát sửa", async () => {
     const { result } = setup();
     act(() =>

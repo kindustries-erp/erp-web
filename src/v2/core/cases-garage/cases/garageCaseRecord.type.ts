@@ -67,10 +67,13 @@ export interface GarageCaseRecord extends GarageCaseOverrideInfo {
   customerCode: string | null;
   customerName: string | null;
   voucherCustomerName: string | null;
+  customerIdentityNumber?: string | null;
   customerSourceName: string | null;
   customerSourceCode: string | null;
   payerCode: string | null;
   payerName: string | null;
+  insurerTaxCode?: string | null;
+  insurerAddress?: string | null;
   status: GarageCaseStatus;
   kgaraStatusCode: number | null;
   statusName: string | null;
@@ -93,6 +96,8 @@ export interface GarageCaseRecord extends GarageCaseOverrideInfo {
   excludeFromReports: boolean;
   excludeFromDebt: boolean;
   internalNotes: string | null;
+  /** Ghi chú sửa chữa nhập khi hoàn thành; in ở báo giá và nhắc lại khi tạo phiếu mới cùng biển. */
+  completionNote?: string | null;
   requestDescription: string | null;
   diagnosis: string | null;
   advisorCode: string | null;

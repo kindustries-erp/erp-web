@@ -21,6 +21,11 @@ describe("V2SearchInput", () => {
     expect(onChange).toHaveBeenCalledWith("hd");
   });
 
+  it("applies inputClassName to the input", () => {
+    render(<V2SearchInput onChange={vi.fn()} inputClassName="h-11" />);
+    expect(box()).toHaveClass("h-11");
+  });
+
   it("commits immediately on Enter", () => {
     const onChange = vi.fn();
     render(<V2SearchInput onChange={onChange} />);

@@ -13,6 +13,8 @@ export interface CashflowInvoiceLinkItem {
 export interface CashflowInvoiceLinksProps {
   invoices: CashflowInvoiceLinkItem[];
   canUpdate: boolean;
+  /** Hiện badge Link/Cấn trừ; tắt khi danh sách chỉ còn một loại. */
+  showKind?: boolean;
   /** Đang gỡ một liên kết. */
   unlinking?: boolean;
   onUnlink: (invoiceId: string) => void;

@@ -2,6 +2,7 @@ import type {
   WorkshopCandidateView,
   WorkshopCaseView,
   WorkshopLogView,
+  WorkshopReceptionView,
   WorkshopWorkerOption,
 } from "./garageWorkshop.type";
 
@@ -26,6 +27,22 @@ export const workshopCaseFixture = (
   totalElapsedMinutes: 240,
   stageWorkerName: "Thợ sơn",
   lastNote: "Chờ sơn lót khô",
+  ...over,
+});
+
+export const workshopReceptionFixture = (
+  over: Partial<WorkshopReceptionView> = {},
+): WorkshopReceptionView => ({
+  id: "r1",
+  receptionNo: "TN-20261124-001",
+  status: "RECEIVED",
+  licensePlate: "51A-999.99",
+  customerName: "Trần Văn B",
+  vehicleBrandName: "Toyota",
+  vehicleModelName: "Vios",
+  customerRequest: "Kiểm tra phanh",
+  receivedAt: "2026-11-24T07:00:00.000Z",
+  createdAt: "2026-11-24T06:30:00.000Z",
   ...over,
 });
 

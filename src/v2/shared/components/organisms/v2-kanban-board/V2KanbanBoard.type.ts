@@ -29,6 +29,8 @@ export interface V2KanbanBoardProps<T = any> {
   onCardDrop?: (event: V2KanbanDropEvent<T>) => void;
   className?: string;
   isDragDisabled?: boolean;
+  /** Khóa kéo riêng từng thẻ (thẻ vẫn bấm được); `isDragDisabled` khóa cả board. */
+  isItemDragDisabled?: (item: T) => boolean;
   emptyLaneMessage?: string;
   headerRight?: React.ReactNode;
 }
@@ -38,6 +40,7 @@ export interface V2KanbanLaneProps<T = any> {
   getItemId: (item: T) => string;
   renderCard: (item: T, laneId: string, isOverlay?: boolean) => React.ReactNode;
   isDragDisabled?: boolean;
+  isItemDragDisabled?: (item: T) => boolean;
   emptyMessage?: string;
 }
 

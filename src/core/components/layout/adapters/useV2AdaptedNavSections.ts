@@ -160,6 +160,7 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     canReadGarageItems ||
     canReadGarageCashflow ||
     canReadGarageDebts ||
+    canReadGarageCustomers ||
     canReadGarageOpex;
 
   // Vinfast
@@ -465,10 +466,10 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
       }
       if (canReadGarageCases && isAdminEmail) {
         items.push({
-          id: "garage-cases-v2",
+          id: "cases-garage",
           label: t("nav.items.garageCasesV2", "Hoạt động garage (v2)"),
           icon: Car,
-          href: "/garage-cases-v2",
+          href: "/cases-garage",
         });
       }
       if (canReadGarageCashflow) {
@@ -481,10 +482,10 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
       }
       if (canReadGarageCashflow && isAdminEmail) {
         items.push({
-          id: "garage-cashflow-v2",
+          id: "cashflow-garage",
           label: t("nav.items.garageCashflowV2", "Tài chính garage (v2)"),
           icon: Wallet,
-          href: "/garage-cashflow-v2",
+          href: "/cashflow-garage",
         });
       }
       if (canReadGarageDebts) {
@@ -495,7 +496,7 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           href: "/garage-debts",
         });
       }
-      if (canReadGarageCustomers && isAdminEmail) {
+      if (canReadGarageCustomers) {
         items.push({
           id: "garage-customer-profiles",
           label: t("nav.items.garageCustomerProfiles", "Khách hàng garage"),
@@ -643,7 +644,21 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           href: "/journal-entry",
         });
       }
+      if (canReadJournalEntries) {
+        items.push({
+          id: "journal-entries-finance",
+          label: t("nav.items.journalV2", "Nhật ký chung (v2)"),
+          icon: FileText,
+          href: "/journal-entries-finance",
+        });
+      }
       if (canReadAccountingConfigs) {
+        items.push({
+          id: "posting-rules-finance",
+          label: t("nav.items.postingRules", "Quy tắc hạch toán"),
+          icon: Layers,
+          href: "/posting-rules-finance",
+        });
         items.push({
           id: "settings-accounts",
           label: t("nav.items.accounts", "Hệ thống tài khoản"),

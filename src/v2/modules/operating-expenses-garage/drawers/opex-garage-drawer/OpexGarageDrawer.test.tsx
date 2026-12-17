@@ -54,7 +54,7 @@ describe("OpexGarageDrawer", () => {
     api.listBranches.mockResolvedValue([]);
   });
 
-  it("xem dòng từ V1: có cảnh báo ghi đè, bấm Chỉnh sửa chuyển chế độ", async () => {
+  it("xem dòng từ V1: có ghi chú nguồn, bấm Chỉnh sửa chuyển chế độ", async () => {
     const row = opexRow({ source: OpexSource.KGARA_V1 });
     const { onModeChange } = renderDrawer({
       mode: OpexDrawerMode.VIEW,

@@ -54,6 +54,15 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       groupLookup: "Tra cứu",
       groupOperate: "Thao tác",
     },
+    bulkVoucher: {
+      group: "Thu chi",
+      receipt: "Tạo phiếu thu ({{count}} phiếu)",
+      payment: "Tạo phiếu chi ({{count}} phiếu)",
+      needSelection: "Chọn ít nhất một phiếu dịch vụ",
+      noPermission: "Bạn không có quyền tạo phiếu thu chi",
+      skipped: "Bỏ qua phiếu đã hết nợ: {{codes}}",
+      none: "Các phiếu đã chọn đều đã hết nợ",
+    },
     create: {
       title: "Phiếu dịch vụ mới",
       hint: "Nhập biển số, khách hàng và hạng mục rồi bấm Lưu",
@@ -64,6 +73,9 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       created: "Đã tạo phiếu dịch vụ {{code}}",
       failed: "Không tạo được phiếu dịch vụ",
       draftFailed: "Không lấy được dữ liệu phiếu tiếp nhận",
+      fromClone: "Nhân bản từ phiếu {{code}}",
+      cloneFailed: "Không tải được phiếu dịch vụ cần nhân bản",
+      previousFailed: "Không tải được phiếu cũ của biển số này",
     },
     toast: {
       statusChanged: "Đã chuyển phiếu sang {{status}}",
@@ -134,6 +146,15 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       groupLookup: "Lookup",
       groupOperate: "Actions",
     },
+    bulkVoucher: {
+      group: "Cash",
+      receipt: "Create receipt ({{count}} cases)",
+      payment: "Create payment ({{count}} cases)",
+      needSelection: "Select at least one service case",
+      noPermission: "You are not allowed to create cash vouchers",
+      skipped: "Skipped fully settled cases: {{codes}}",
+      none: "All selected cases are fully settled",
+    },
     create: {
       title: "New service case",
       hint: "Enter the plate, customer and lines, then Save",
@@ -144,6 +165,9 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       created: "Service case {{code}} created",
       failed: "Could not create the service case",
       draftFailed: "Could not load the reception data",
+      fromClone: "Duplicated from case {{code}}",
+      cloneFailed: "Could not load the case to duplicate",
+      previousFailed: "Could not load the previous case for this plate",
     },
     toast: {
       statusChanged: "Case moved to {{status}}",

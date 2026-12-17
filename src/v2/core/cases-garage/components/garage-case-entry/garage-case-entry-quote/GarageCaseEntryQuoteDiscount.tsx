@@ -29,13 +29,19 @@ export function GarageCaseEntryQuoteDiscount({
   error,
   onChange,
 }: GarageCaseEntryQuoteDiscountProps) {
-  const rate =
+  const storedRate =
     typeof values.discountRate === "number" ? values.discountRate : null;
   const amount = garageCaseQuoteDiscountAmount(values, preTaxAmount);
+  const displayRate =
+    storedRate !== null
+      ? storedRate
+      : amount !== null && preTaxAmount > 0
+        ? Math.round((amount / preTaxAmount) * 10000) / 100
+        : null;
 
   if (!editable) {
     const parts = [
-      rate ? `${rate.toLocaleString("vi-VN")}%` : null,
+      displayRate ? `${displayRate.toLocaleString("vi-VN")}%` : null,
       amount !== null ? formatFullCurrency(amount) : null,
     ].filter(Boolean);
     return (
@@ -47,7 +53,7 @@ export function GarageCaseEntryQuoteDiscount({
   return (
     <GarageCaseEntryRateAmountInput
       label={label}
-      rate={rate}
+      rate={displayRate}
       amount={amount}
       error={error}
       onRateChange={(value) => onChange("discountRate", value)}

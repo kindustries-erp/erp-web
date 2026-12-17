@@ -6,8 +6,11 @@ export const V2_SECTION_LOCK_START_MS = 300;
 export const V2_SECTION_LOCK_MAX_MS = 1200;
 
 export interface V2SectionLock {
-  /** Khóa mục đang xem vào `key` trong lúc cuộn mượt tới nhóm. */
-  lock: (key: string) => void;
+  /**
+   * Khóa mục đang xem vào `key` trong lúc cuộn mượt tới nhóm. `expectScroll`: vùng cuộn còn phải cuộn
+   * tới nhóm, nên không mở khóa theo mốc chờ ban đầu (cuộn mượt có thể bắt đầu muộn khi trang bận vẽ).
+   */
+  lock: (key: string, expectScroll?: boolean) => void;
   /** Mục đang khóa, null khi không khóa. */
   current: () => string | null;
   /** Gọi ở mỗi sự kiện cuộn: đẩy lùi mốc "cuộn đã dừng". */
@@ -48,10 +51,10 @@ export function createV2SectionLock(
   );
 
   return {
-    lock(next) {
+    lock(next, expectScroll = false) {
       release();
       key = next;
-      idle = setTimeout(release, V2_SECTION_LOCK_START_MS);
+      if (!expectScroll) idle = setTimeout(release, V2_SECTION_LOCK_START_MS);
       max = setTimeout(release, V2_SECTION_LOCK_MAX_MS);
     },
     current: () => key,

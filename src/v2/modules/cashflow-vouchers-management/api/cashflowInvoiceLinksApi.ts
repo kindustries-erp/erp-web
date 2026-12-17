@@ -12,11 +12,11 @@ const url = (voucherId: string, tail: string) =>
 
 /** Link hóa đơn chỉ để tra cứu: không cấn trừ công nợ, không sinh bút toán. */
 export const cashflowInvoiceLinksApi = {
-  suggestions: async (voucherId: string) => {
+  suggestions: async (voucherId: string, search = "") => {
     const { data } = await v2HttpClient.get<{
       items: CashflowInvoiceSuggestion[];
     }>(url(voucherId, "invoice-suggestions"), {
-      params: { limit: SUGGESTION_LIMIT },
+      params: { limit: SUGGESTION_LIMIT, ...(search ? { search } : {}) },
     });
     return data.items ?? [];
   },

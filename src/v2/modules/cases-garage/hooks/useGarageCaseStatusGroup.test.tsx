@@ -15,7 +15,7 @@ describe("useGarageCaseStatusGroup", () => {
     window.history.replaceState(
       null,
       "",
-      "/garage-cases-v2?tab=cases&cases.page=3&cases.q=an",
+      "/cases-garage?tab=cases&cases.page=3&cases.q=an",
     ),
   );
 

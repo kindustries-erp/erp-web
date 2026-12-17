@@ -37,15 +37,23 @@ export interface InvoiceShapeOverlaysState {
     payload: UpdateInvoicePayload,
     targetId?: string,
   ) => Promise<void>;
-  netOffTarget: InvoiceRow | null;
-  setNetOffTarget: (row: InvoiceRow | null) => void;
-  handleSelectNetOff: (
-    items: { id: string; amount: number }[],
-  ) => Promise<void>;
   deleteTarget: InvoiceRow | null;
   setDeleteTarget: (row: InvoiceRow | null) => void;
   deletingInvoice: boolean;
   handleConfirmDelete: () => Promise<void>;
+  bulkCategory: { ids: string[]; direction: "IN" | "OUT" } | null;
+  setBulkCategory: (target: null) => void;
+  savingCategory: boolean;
+  handleBulkCategory: (categoryId: string | null) => Promise<void>;
+  setSelected: (ids: string[]) => void;
+  compareIds?: string[] | null;
+  openCompare?: (ids: string[]) => void;
+  closeCompare?: () => void;
+  openDetail?: (
+    id: string,
+    mode?: InvoiceDetailMode,
+    tab?: InvoiceDetailTabKey,
+  ) => void;
 }
 
 export interface InvoiceShapeOverlaysProps {

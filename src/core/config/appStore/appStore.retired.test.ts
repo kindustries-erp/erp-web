@@ -39,28 +39,28 @@ describe("appStore: bỏ tab của page đã gỡ khi khôi phục", () => {
           instanceIndex: 1,
         },
         {
-          instanceId: "garage-cases-v2",
-          pageKey: "garage-cases-v2",
+          instanceId: "cases-garage",
+          pageKey: "cases-garage",
           instanceIndex: 1,
-          url: "/garage-cases-v2?tab=workshop",
+          url: "/cases-garage?tab=workshop",
         },
       ],
-      "garage-cases-v2",
+      "cases-garage",
     );
 
     await useAppStore.persist.rehydrate();
 
     const keys = useAppStore.getState().openTabs.map((t) => t.pageKey);
-    expect(keys).toEqual(["garage-cases-v2"]);
-    expect(useAppStore.getState().currentInstanceId).toBe("garage-cases-v2");
+    expect(keys).toEqual(["cases-garage"]);
+    expect(useAppStore.getState().currentInstanceId).toBe("cases-garage");
   });
 
   it("tab đang mở là tab đã gỡ thì chuyển sang tab còn lại", async () => {
     persistSnapshot(
       [
         {
-          instanceId: "garage-cashflow-v2",
-          pageKey: "garage-cashflow-v2",
+          instanceId: "cashflow-garage",
+          pageKey: "cashflow-garage",
           instanceIndex: 1,
         },
         {
@@ -74,7 +74,7 @@ describe("appStore: bỏ tab của page đã gỡ khi khôi phục", () => {
 
     await useAppStore.persist.rehydrate();
 
-    expect(useAppStore.getState().currentInstanceId).toBe("garage-cashflow-v2");
-    expect(useAppStore.getState().currentPage).toBe("garage-cashflow-v2");
+    expect(useAppStore.getState().currentInstanceId).toBe("cashflow-garage");
+    expect(useAppStore.getState().currentPage).toBe("cashflow-garage");
   });
 });

@@ -1,70 +1,44 @@
+import { DrawerSection, V2Switch } from "@/v2/shared/components";
 import {
-  DrawerField,
-  DrawerSection,
-  V2DatePicker,
-  V2Input,
-  V2Switch,
-} from "@/v2/shared/components";
-import { V2PostingLinesEditor } from "@/v2/shared/components/organisms/v2-posting-lines-editor";
+  V2AlertBanner,
+  V2AlertBannerTone,
+} from "@/v2/shared/components/molecules/v2-alert-banner";
+import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { PostingSummary } from "../../molecules/posting-summary";
 import type { CashPostingSectionProps } from "./CashPostingSection.type";
 
-/** Tab Hạch toán: xem tóm tắt bút toán đã ghi sổ, hoặc bật/tắt và soạn bút toán khi sửa */
+const openGeneralJournal = () => {
+  window.history.pushState(null, "", "/journal-entries-finance");
+  window.dispatchEvent(new PopStateEvent("popstate"));
+};
+
+/** Tab Hạch toán: bút toán sổ cũ chỉ để xem và gỡ; bút toán mới nằm ở Nhật ký chung (v2) */
 export function CashPostingSection(props: CashPostingSectionProps) {
   const { t, posting, editMode } = props;
-  const accountOptions = props.accounts;
   const accountLabel = (id: string) =>
-    accountOptions.find((a) => a.value === id)?.label ?? id;
+    props.accounts.find((a) => a.value === id)?.label ?? id;
 
   return (
     <DrawerSection title={t("v2.bankStatements.cashDetail.posting.title")}>
-      {editMode ? (
-        <div className="space-y-3">
+      <div className="space-y-3">
+        <V2AlertBanner tone={V2AlertBannerTone.WARNING}>
+          {t("v2.bankStatements.cashDetail.posting.legacyNotice")}
+        </V2AlertBanner>
+        <V2Button
+          variant="link"
+          size="sm"
+          className="h-auto px-0"
+          onClick={openGeneralJournal}
+        >
+          {t("v2.bankStatements.cashDetail.posting.openJournal")}
+        </V2Button>
+        {editMode && posting.isPosted && (
           <V2Switch
-            checked={posting.accountingEnabled}
-            onCheckedChange={props.onToggleAccounting}
-            label={
-              posting.accountingEnabled
-                ? t("v2.bankStatements.cashDetail.posting.toggleOff")
-                : t("v2.bankStatements.cashDetail.posting.toggleOn")
-            }
+            checked={posting.keepEntry}
+            onCheckedChange={props.onKeepEntryChange}
+            label={t("v2.bankStatements.cashDetail.posting.keepEntry")}
           />
-          <div
-            className={
-              posting.accountingEnabled
-                ? "space-y-3"
-                : "pointer-events-none space-y-3 opacity-50"
-            }
-          >
-            <div className="grid gap-3 sm:grid-cols-2">
-              <DrawerField
-                label={t("v2.bankStatements.cashDetail.posting.date")}
-              >
-                <V2DatePicker
-                  value={posting.postingDate || null}
-                  onValueChange={(value) =>
-                    props.onPostingDateChange(value ?? "")
-                  }
-                />
-              </DrawerField>
-              <DrawerField
-                label={t("v2.bankStatements.cashDetail.posting.description")}
-              >
-                <V2Input
-                  value={posting.description}
-                  onChange={(e) => props.onDescriptionChange(e.target.value)}
-                />
-              </DrawerField>
-            </div>
-            <V2PostingLinesEditor
-              lines={posting.lines}
-              accounts={accountOptions}
-              onChange={props.onLinesChange}
-              autoBalance
-            />
-          </div>
-        </div>
-      ) : (
+        )}
         <PostingSummary
           summary={posting.summary}
           isPosted={posting.isPosted}
@@ -72,7 +46,7 @@ export function CashPostingSection(props: CashPostingSectionProps) {
           accountLabel={accountLabel}
           t={t}
         />
-      )}
+      </div>
     </DrawerSection>
   );
 }

@@ -226,7 +226,7 @@ const columns = useMemo<V2Column<Order>[]>(() => [
 
 ## 11. Cấu trúc thư mục (cập nhật, mỗi component một folder)
 - Gốc: `V2StandardTable.tsx` (switcher), `V2StandardTable.type.ts`, `index.ts`, stories và test tổng.
-- Component con, mỗi folder có `index.ts`: `desktop/`, `mobile/`, `header/`, `body/`, `grid/`, `toolbar/` (gồm cluster), `filterpanel/`, `summary/`, `skeleton/` (hai component một file).
+- Component con, mỗi folder có `index.ts`: `desktop/`, `mobile/`, `header/`, `body/` (`V2StandardTable.body.tsx` + `V2StandardTable.row.tsx`), `grid/`, `toolbar/` (gồm cluster), `filterpanel/`, `summary/`, `skeleton/` (hai component một file).
 - `hooks/`: hook state/cấu hình bảng. `utils/`: logic thuần (filter, sort, query, preferences). `mocks/`: dữ liệu demo và fixture test (không import từ production). `playground/`: story Playground và helper.
 - Test co-located cạnh component; `mocks/V2StandardTable.table-harness.tsx` bọc bảng TanStack thật để test body/summary/skeleton. Fixture riêng cho chế độ xem: `mocks/V2StandardTable.views.fixture.ts` (`renderViews`).
 
@@ -271,7 +271,7 @@ const columns = useMemo<V2Column<Order>[]>(() => [
 
 ## 15. Chọn dòng và tổng các dòng đã chọn (`selectionSummary`)
 
-- Bật chọn dòng: `enableRowSelection` + `selectedKeys` / `onSelectionChange` (controlled, khuyến nghị khi cần reset theo filter) hoặc để bảng tự giữ state.
+- Bật chọn dòng: `enableRowSelection` + `selectedKeys` / `onSelectionChange` (controlled, khuyến nghị khi cần reset theo filter) hoặc để bảng tự giữ state. Hỗ trợ **Shift+Click** chọn/bỏ chọn dải liên tục trên trang hiện tại (cả checkbox lẫn `selectOnRowClick`). `V2TableRow` dùng custom `React.memo` comparator (`areV2TableRowPropsEqual`) và `V2StandardTableMobileCard` dùng `React.memo` để tránh re-render các dòng không đổi trạng thái chọn. Khi bảng bật `enableRowSelection` và `selectedCount > 0`, context menu chuột phải tự động có nhóm **Thao tác hàng loạt** kèm mục **Bỏ chọn hàng loạt** (và ghép thêm `toolbar.bulkActions` nếu có).
 - Desktop: chip "Đã chọn N · <chỉ số chính>" hiện ở status bar dưới cùng của app (footer, trước cụm tiện ích), không nằm trong bảng. Bảng đẩy tổng qua store `useV2SelectionSummaryStore` (`shared/stores/`) bằng `useV2PublishSelectionSummary`; `V2RightPanel` truyền `V2SelectionSummaryFooter` vào slot `selectionSlot` của `V2StatusBar`. Bảng ở tab ẩn (keepAlive) không đẩy tổng, nhờ `useV2TabPanelIsActive`.
 - Mobile (không có status bar): chip hiện trên thanh phân trang của bảng.
 - Chip hiện khi: có dòng được chọn, bảng có cột `summary` (trừ `label`), và `selectionSummary` không tắt.

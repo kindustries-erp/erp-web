@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { UseGarageCashflowExtension } from "./GarageCashflowListPage.extension";
@@ -34,6 +34,7 @@ vi.mock("./overview/GarageCashflowOverviewTab", () => ({
 
 import { GarageCashflowListPage } from "./GarageCashflowListPage";
 
+const overviewRefresh = vi.hoisted(() => vi.fn());
 const useExtension: UseGarageCashflowExtension = ({ activeKey }) => ({
   tabs: [
     {
@@ -45,6 +46,12 @@ const useExtension: UseGarageCashflowExtension = ({ activeKey }) => ({
   ],
   actions: activeKey === "receivable" ? <button>Xem theo (nợ)</button> : null,
   overlays: <div data-testid="debts-overlay" />,
+  overview: {
+    section: <div data-testid="debts-overview" />,
+    tooltipRows: [],
+    sharedParams: [],
+    onRefresh: overviewRefresh,
+  },
 });
 
 const renderAt = (url: string, withExtension = true) => {
@@ -76,33 +83,33 @@ describe("GarageCashflowListPage – tab công nợ gắn thêm", () => {
   });
 
   it("mặc định mở Phiếu thu chi và có nút tạo phiếu, không có nút công nợ", () => {
-    renderAt("/garage-cashflow-v2");
+    renderAt("/cashflow-garage");
     expect(screen.getByTestId("garage-cashflow-create")).toBeInTheDocument();
     expect(screen.queryByText("Xem theo (nợ)")).toBeNull();
     expect(screen.getByTestId("debts-overlay")).toBeInTheDocument();
   });
 
   it("?tab=receivable mở tab công nợ: nút công nợ thay nút tạo phiếu", () => {
-    renderAt("/garage-cashflow-v2?tab=receivable");
+    renderAt("/cashflow-garage?tab=receivable");
     expect(screen.getByTestId("debts-tab")).toBeInTheDocument();
     expect(screen.getByText("Xem theo (nợ)")).toBeInTheDocument();
     expect(screen.queryByTestId("garage-cashflow-create")).toBeNull();
   });
 
   it("bấm chip công nợ ghi ?tab= lên URL để rời trang quay lại vẫn giữ", () => {
-    renderAt("/garage-cashflow-v2");
+    renderAt("/cashflow-garage");
     fireEvent.click(screen.getByText("Phải thu"));
     expect(window.location.search).toContain("tab=receivable");
   });
 
   it("không có phần mở rộng thì không có chip công nợ; ?tab lạ về mặc định", () => {
-    renderAt("/garage-cashflow-v2?tab=receivable", false);
+    renderAt("/cashflow-garage?tab=receivable", false);
     expect(screen.queryByText("Phải thu")).toBeNull();
     expect(screen.getByTestId("garage-cashflow-create")).toBeInTheDocument();
   });
 
   it("?tab=vouchers hiển thị nút View Mode dropdown và xếp tab Phiếu thu chi cuối cùng", () => {
-    renderAt("/garage-cashflow-v2?tab=vouchers");
+    renderAt("/cashflow-garage?tab=vouchers");
     const btn = screen.getByRole("button", { name: /Chế độ xem/i });
     expect(btn).toBeInTheDocument();
     expect(btn).toHaveTextContent("Tổng quan");
@@ -113,5 +120,30 @@ describe("GarageCashflowListPage – tab công nợ gắn thêm", () => {
       expect.stringContaining("Phải thu"),
       expect.stringContaining("Phiếu thu chi"),
     ]);
+  });
+
+  it("?tab=overview hiện nút Làm mới (ẩn ở tab vouchers) và bấm Làm mới gọi invalidate + extension.overview.onRefresh", async () => {
+    overviewRefresh.mockReset();
+    window.history.replaceState(null, "", "/cashflow-garage?tab=overview");
+    const qc = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const spy = vi.spyOn(qc, "invalidateQueries");
+    render(
+      <QueryClientProvider client={qc}>
+        <GarageCashflowListPage useExtension={useExtension} />
+      </QueryClientProvider>,
+    );
+
+    const reloadBtn = screen.getByTestId("cashflow-garage-overview-reload");
+    await waitFor(() => expect(reloadBtn).not.toBeDisabled());
+    fireEvent.click(reloadBtn);
+    expect(spy).toHaveBeenCalledWith({
+      queryKey: ["v2", "cashflow-vouchers-garage"],
+    });
+    expect(overviewRefresh).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByText("Phiếu thu chi"));
+    expect(screen.queryByTestId("cashflow-garage-overview-reload")).toBeNull();
   });
 });

@@ -1,10 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { V2TabBar } from "@/v2/shared/components/molecules/v2-tab-bar";
-import { V2TabBarVariant } from "@/v2/shared/components/molecules/v2-tab-bar/V2TabBar.type";
 import { V2StandardTable } from "@/v2/shared/components/organisms/v2-standard-table";
 import { DrawerSection } from "@/v2/shared/components/molecules/v2-drawer-section";
-import { V2SearchInput } from "@/v2/shared/components/molecules/v2-search-input";
 import {
   filterGarageCases,
   calculateFunnelStatusCounts,
@@ -16,6 +13,7 @@ import { GarageCasesTableTitleExtra } from "./GarageCasesTableTab.titleExtra";
 import { GarageVehicleCasesExpanded } from "./GarageVehicleCasesExpanded";
 import { buildGarageCaseFilterTabs } from "./GarageCasesTableTab.subtabs";
 import { createGarageCasesColumns } from "./GarageCasesTableTab.columns";
+import { GarageCasesTableToolbar } from "./GarageCasesTableToolbar";
 import type {
   GarageCasesTableTabProps,
   GarageCaseDetailRow,
@@ -31,6 +29,8 @@ export const GarageCasesTableTab: React.FC<GarageCasesTableTabProps> = ({
   initialCategoryFilter,
   vehicleTotal,
   fillHeight = false,
+  debtType = "receivables",
+  onDebtTypeChange,
 }) => {
   const { t } = useTranslation(["garage", "debts", "common"]);
   const isFunnelMode = Boolean(
@@ -43,6 +43,7 @@ export const GarageCasesTableTab: React.FC<GarageCasesTableTabProps> = ({
     isFunnelMode,
   });
   const [search, setSearch] = useState("");
+  const isPayable = !showProfitMetrics && debtType === "payables";
 
   const funnelStatusCounts = useMemo(
     () => calculateFunnelStatusCounts(cases),
@@ -53,12 +54,12 @@ export const GarageCasesTableTab: React.FC<GarageCasesTableTabProps> = ({
     () =>
       filterGarageCases(cases, {
         showProfitMetrics,
-        isPayable: false,
+        isPayable,
         categoryFilter,
         search,
         isFunnelStatusFilter: isFunnelMode,
       }),
-    [cases, showProfitMetrics, categoryFilter, search, isFunnelMode],
+    [cases, showProfitMetrics, isPayable, categoryFilter, search, isFunnelMode],
   );
 
   // Checkpoint: mỗi hàng một XE (gom các lệnh đã lọc); công nợ giữ nguyên hàng theo phiếu.
@@ -71,12 +72,12 @@ export const GarageCasesTableTab: React.FC<GarageCasesTableTabProps> = ({
   const columns = useMemo(
     () =>
       createGarageCasesColumns({
-        isPayable: false,
+        isPayable,
         onOpenCaseDetail,
         showProfitMetrics,
         t,
       }),
-    [onOpenCaseDetail, showProfitMetrics, t],
+    [isPayable, onOpenCaseDetail, showProfitMetrics, t],
   );
 
   const filterTabs = useMemo(
@@ -84,6 +85,7 @@ export const GarageCasesTableTab: React.FC<GarageCasesTableTabProps> = ({
       buildGarageCaseFilterTabs({
         isFunnelMode,
         showProfitMetrics,
+        isPayable,
         cases,
         t,
         funnelCounts,
@@ -92,6 +94,7 @@ export const GarageCasesTableTab: React.FC<GarageCasesTableTabProps> = ({
     [
       isFunnelMode,
       showProfitMetrics,
+      isPayable,
       cases,
       t,
       funnelCounts,
@@ -101,10 +104,15 @@ export const GarageCasesTableTab: React.FC<GarageCasesTableTabProps> = ({
 
   const sectionTitle = showProfitMetrics
     ? t("cases.title.periodCases", "Danh sách vụ việc dịch vụ trong kỳ")
-    : t(
-        "debts.detailDrawer.unpaidReceivableCases",
-        "Danh sách phiếu còn phải thu",
-      );
+    : isPayable
+      ? t(
+          "debts.detailDrawer.unpaidPayableCases",
+          "Danh sách phiếu còn phải chi",
+        )
+      : t(
+          "debts.detailDrawer.unpaidReceivableCases",
+          "Danh sách phiếu còn phải thu",
+        );
 
   return (
     <div
@@ -114,32 +122,16 @@ export const GarageCasesTableTab: React.FC<GarageCasesTableTabProps> = ({
           : "flex flex-col gap-3"
       }
     >
-      <div
-        className={
-          fillHeight
-            ? "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-1 shrink-0"
-            : "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-1"
-        }
-      >
-        <div className="flex items-center overflow-x-auto scrollbar-none min-w-0">
-          <V2TabBar
-            variant={V2TabBarVariant.UNDERLINE}
-            tabs={filterTabs}
-            activeTabKey={categoryFilter}
-            onTabChange={setCategoryFilter}
-          />
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <V2SearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder={t("common.search", "Tìm số phiếu, xe...")}
-            debounceMs={150}
-            className="w-48 sm:w-64"
-          />
-        </div>
-      </div>
+      <GarageCasesTableToolbar
+        filterTabs={filterTabs}
+        categoryFilter={categoryFilter}
+        onCategoryChange={setCategoryFilter}
+        search={search}
+        onSearchChange={setSearch}
+        debtType={showProfitMetrics ? undefined : debtType}
+        onDebtTypeChange={onDebtTypeChange}
+        fillHeight={fillHeight}
+      />
 
       <DrawerSection
         title={sectionTitle}

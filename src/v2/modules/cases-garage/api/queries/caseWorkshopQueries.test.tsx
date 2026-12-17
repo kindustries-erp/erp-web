@@ -115,6 +115,7 @@ describe("hook trang tiến độ xưởng", () => {
       "c1",
       "COMPLETED",
       "KG1",
+      undefined,
     );
     act(() => reject(new Error("400")));
     await waitFor(() =>

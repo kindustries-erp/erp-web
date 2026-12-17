@@ -118,10 +118,6 @@ export function useBankTransactionDrawerTabs(
                   isPosted={isPosted}
                   accountingEnabled={accountingEnabled}
                   onToggleAccounting={onToggleAccounting}
-                  postingState={postingState}
-                  defaultPostingDate={defaultPostingDate}
-                  baseDescription={baseDescription}
-                  unpostMutation={unpostMutation}
                 />
               </div>
             )}

@@ -1,12 +1,12 @@
-// E2E nhập liệu phiếu dịch vụ trong drawer Garage V2 (/garage-cases-v2), plan garage-case-drawer-entry (KINDU-2763).
-// A. Chi tiết báo giá có hai nút Nhập liệu / Xem phiếu; Xem phiếu hiện phiếu báo giá.
+// E2E nhập liệu phiếu dịch vụ trong drawer Garage V2 (/cases-garage), plan garage-case-drawer-entry (KINDU-2763).
+// A. Chi tiết báo giá mở thẳng phần nhập liệu.
 // B. Chỉnh sửa: đổi Chẩn đoán (trong "Thông tin khác"), số lượng dòng 1, "Thêm dòng" rồi đổi Loại sang DV;
 //    gõ tên hàng thì khung gợi ý phủ trên bảng (B0); Lưu gửi PATCH + PUT + POST, API khớp.
 // C. Chế độ xem: badge "Đã sửa ở ERP"; "Về giá trị KGara" theo field và theo dòng trả về giá trị KGara.
-// D. Báo giá phiếu NATIVE (KINDU-3750): phiếu KGara gửi `quote` thì 400; phiếu NATIVE tạo qua API (1 dòng
-//    1.000.000 thuế 10%), nhập section "Thông tin báo giá" (ngang hàng, hẹp hơn Thông tin phiếu theo tỉ lệ 3:2) trên UI (xe bảo hiểm, BH trả 500.000, chiết khấu 10%,
-//    HH môi giới, tên lái xe), Lưu gửi PATCH quote; server tính tổng 990.000, VAT 90.000, KH trả 490.000;
-//    Xem phiếu hiện đúng số. `finally` xóa mềm phiếu NATIVE.
+// D. Báo giá phiếu NATIVE (KINDU-3750): phiếu KGara gửi `quote` được sửa đè (c20f989c) rồi về KGara; phiếu NATIVE tạo qua API (1 dòng
+//    1.000.000 thuế 10%), nhập trên UI (xe bảo hiểm, chiết khấu 10% và BH trả trước thuế 500.000 ở bảng tổng, HH môi giới ở "Thông tin báo giá"
+//    bên phải "Xuất hóa đơn & bảo hiểm", tên lái xe ở Thông tin khách hàng), Lưu gửi PATCH quote kèm wantsInvoice; server tính tổng 990.000, VAT 90.000, BH trả 550.000, KH trả 440.000;
+//    drawer hiện đúng số. `finally` xóa mềm phiếu NATIVE.
 // Chỉ chạy trên DB dev/test/staging, không chạy production. `finally` về KGara mọi field/dòng và xóa dòng đã thêm.
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin), E2E_CASE_ID.
 // Chạy: bun run e2e:garage-cases-v2-entry
@@ -167,21 +167,15 @@ const openMoreInfo = async () => {
 };
 
 try {
-  // ---------- A. Hai chế độ ----------
-  await step("A hai nút Nhập liệu / Xem phiếu", page, async () => {
-    await page.goto(`${WEB}/garage-cases-v2?tab=cases&open=${caseId}`, {
+  // ---------- A. Mở drawer ----------
+  await step("A mở phần nhập liệu", page, async () => {
+    await page.goto(`${WEB}/cases-garage?tab=cases&open=${caseId}`, {
       waitUntil: "domcontentloaded",
     });
     await page
       .getByTestId("garage-case-entry-view")
       .waitFor({ timeout: 40000 });
-    check("A2 mặc định mở Nhập liệu", true);
-    await page.getByText("Xem phiếu", { exact: true }).first().click();
-    await page.getByTestId("garage-quote-document").waitFor();
-    check("A3 Xem phiếu hiện phiếu báo giá", true);
-    await page.getByText("Nhập liệu", { exact: true }).first().click();
-    await page.getByTestId("garage-case-entry-view").waitFor();
-    check("A4 quay lại Nhập liệu", true);
+    check("A2 mở phiếu vào thẳng phần nhập liệu", true);
   });
 
   // ---------- B. Sửa và lưu ----------
@@ -313,10 +307,17 @@ try {
 
   // ---------- D. Báo giá phiếu NATIVE ----------
   await step("D báo giá phiếu NATIVE", page, async () => {
+    // Từ c20f989c phiếu KGara được sửa đè báo giá; về KGara ngay để không ảnh hưởng bước dọn.
     const sync = await api("PATCH", `/api/v2/cases-garage/${caseId}`, {
-      quote: { driverName: "x" },
+      quote: { driverName: `${TAG} lái KGara` },
     });
-    check("D0 phiếu KGara gửi quote thì 400", sync.status === 400, sync.status);
+    const overridden = await detailOf(caseId);
+    check(
+      "D0 phiếu KGara gửi quote được sửa đè (2xx, có field sửa đè)",
+      sync.status < 300 && (overridden?.overriddenFields ?? []).length > 0,
+      `${sync.status} ${(overridden?.overriddenFields ?? []).join(",")}`,
+    );
+    await api("POST", `/api/v2/cases-garage/${caseId}/revert`, {});
 
     const created = await api("POST", "/api/v2/cases-garage", {
       licensePlate: `${TAG}-NQ`,
@@ -336,7 +337,7 @@ try {
     check("D1 tạo phiếu NATIVE qua API", Boolean(nativeId), created.status);
     if (!nativeId) return;
 
-    await page.goto(`${WEB}/garage-cases-v2?tab=cases&open=${nativeId}`, {
+    await page.goto(`${WEB}/cases-garage?tab=cases&open=${nativeId}`, {
       waitUntil: "domcontentloaded",
     });
     await page
@@ -346,45 +347,46 @@ try {
       .getByRole("button", { name: "Chuyển sang chế độ chỉnh sửa" })
       .first()
       .click();
-    // "Thông tin báo giá" ngang hàng "Thông tin phiếu", chia 3:2 (viewport 1600 ≥ xl).
+    // "Thông tin báo giá" nằm bên phải "Xuất hóa đơn & bảo hiểm", cùng hàng (viewport 1600 ≥ xl).
     const layout = await page.evaluate(() => {
-      const box = (el) =>
-        el
-          ?.closest('.rounded-xl[class*="border-border/50"]')
-          ?.getBoundingClientRect();
-      const q = box(
-        document.querySelector("[data-testid=garage-case-entry-quote]"),
-      );
-      const h = box(document.querySelector("[aria-label='Biển số xe']"));
-      return q && h
+      const box = (id) => {
+        const el = document.querySelector(`[data-testid=${id}]`);
+        return (
+          el?.closest('.rounded-xl[class*="border-border/50"]') ?? el
+        )?.getBoundingClientRect();
+      };
+      const q = box("garage-case-entry-quote");
+      const inv = box("garage-case-entry-invoice");
+      return q && inv
         ? {
             qLeft: q.left,
-            hRight: h.right,
-            dTop: Math.abs(q.top - h.top),
-            qW: q.width,
-            hW: h.width,
-            dH: Math.abs(q.height - h.height),
+            invRight: inv.right,
+            dTop: Math.abs(q.top - inv.top),
           }
         : null;
     });
     check(
-      "D1b Thông tin báo giá bên phải, ngang hàng, cao bằng, hẹp hơn Thông tin phiếu (3:2)",
-      layout &&
-        layout.qLeft >= layout.hRight - 1 &&
-        layout.dTop <= 4 &&
-        layout.dH <= 2 &&
-        Math.abs(layout.hW / layout.qW - 1.5) <= 0.1,
+      "D1b Thông tin báo giá bên phải, cùng hàng Xuất hóa đơn & bảo hiểm",
+      layout && layout.qLeft >= layout.invRight - 1 && layout.dTop <= 4,
       JSON.stringify(layout),
     );
     await page.getByRole("switch", { name: "Xe bảo hiểm" }).first().click();
-    await typeNumber("Bảo hiểm trả (sau thuế)", 500000);
-    await typeNumber("Chiết khấu (%)", 10);
+    // Chiết khấu và phần BH trả nằm trong bảng tổng dưới Hạng mục (ô "Chiết khấu (%)" phía trên là áp dụng cho từng dòng).
+    const summary = page.getByTestId("garage-case-entry-summary-table");
+    const typeIn = async (loc, value) => {
+      await loc.click();
+      await page.keyboard.press("ControlOrMeta+A");
+      await page.keyboard.type(String(value));
+    };
+    await typeIn(
+      summary.locator('[aria-label="Chiết khấu (%)"]:visible').first(),
+      10,
+    );
+    await typeIn(
+      summary.locator('[aria-label="Bảo hiểm trả"]:visible').first(),
+      500000,
+    );
     await typeNumber("Hoa hồng MG", 50000);
-    // Thông tin khách và xe của báo giá nằm trong nhóm thu gọn "Thông tin khác" của section báo giá.
-    await page
-      .getByTestId("garage-case-entry-quote")
-      .getByRole("button", { name: /^Thông tin khác/ })
-      .click();
     await field("Tên lái xe").fill(`${TAG} lái`);
     await shot(page, "D-quote-layout");
     const writes = [];
@@ -424,24 +426,21 @@ try {
         Number(q.totalPayableAmount) === 990000,
       `${q.preTaxAmount} / ${q.goodsTotalAmount} / ${q.totalPayableAmount}`,
     );
+    // Ô "Bảo hiểm trả" của bảng tổng là số trước thuế: 500.000 + thuế 10% = 550.000; KH trả 990.000 − 550.000.
     check(
-      "D5 API: VAT 90.000, BH trả 500.000, KH trả 490.000",
+      "D5 API: VAT 90.000, BH trả 550.000, KH trả 440.000",
       Number(saved.vatAmount) === 90000 &&
-        Number(saved.insurerReceivableAmount) === 500000 &&
-        Number(saved.customerReceivableAmount) === 490000,
+        Number(saved.insurerReceivableAmount) === 550000 &&
+        Number(saved.customerReceivableAmount) === 440000,
       `${saved.vatAmount} / ${saved.insurerReceivableAmount} / ${saved.customerReceivableAmount}`,
     );
 
-    await page.getByText("Xem phiếu", { exact: true }).first().click();
-    const doc = page.getByTestId("garage-quote-document");
-    await doc.waitFor();
-    const text = await doc.innerText();
+    const text = await page.getByRole("dialog").first().innerText();
     check(
-      "D6 Xem phiếu hiện tổng 990.000, BH trả 500.000, KH trả 490.000",
-      ["990.000", "500.000", "490.000"].every((n) => text.includes(n)),
+      "D6 drawer hiện tổng 990.000, BH trả 550.000, KH trả 440.000",
+      ["990.000", "550.000", "440.000"].every((n) => text.includes(n)),
       text.replace(/\s+/g, " ").slice(0, 160),
     );
-    await page.getByText("Nhập liệu", { exact: true }).first().click();
   });
 } finally {
   if (nativeId) {

@@ -3,7 +3,10 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "@/v2/core/invoices/locales/invoices.locale";
 import type { InvoiceRow } from "@/v2/core/invoices/domain/invoice.types";
-import { InvoiceShapeDetailDrawer } from "./InvoiceShapeDetailDrawer";
+import {
+  InvoiceShapeDetailDrawer,
+  type InvoiceShapeDetailDrawerProps,
+} from "./InvoiceShapeDetailDrawer";
 
 vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
   useV2HasPermission: () => true,
@@ -34,6 +37,22 @@ const sampleInvoice: InvoiceRow = {
   lookupCode: "LOOK123",
   lookupUrl: "https://meinvoice.vn/tra-cuu",
 };
+
+function renderDrawer(props: Partial<InvoiceShapeDetailDrawerProps>) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <InvoiceShapeDetailDrawer
+        invoice={sampleInvoice}
+        open
+        onClose={vi.fn()}
+        {...props}
+      />
+    </QueryClientProvider>,
+  );
+}
 
 describe("InvoiceShapeDetailDrawer", () => {
   it("renders view info, lookup details and switches to Đối tượng tab", () => {
@@ -108,5 +127,52 @@ describe("InvoiceShapeDetailDrawer", () => {
       branchIds: ["b1"],
       notes: "Ghi chú mới",
     });
+  });
+
+  it("nút header chuyển xem sang sửa rồi quay về chế độ xem", () => {
+    renderDrawer({ canEdit: true, onSave: vi.fn() });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /chế độ chỉnh sửa|edit mode/i }),
+    );
+    expect(
+      screen.getByPlaceholderText("Nhập ghi chú nội bộ..."),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Quay lại chế độ xem|back to view/i }),
+    );
+    expect(screen.queryByRole("textbox")).toBeNull();
+  });
+
+  it("tab cấn trừ chỉ hiện nút của cấn trừ, không hiện Lưu", () => {
+    renderDrawer({
+      mode: "edit",
+      initialTab: "netoff",
+      onSave: vi.fn(),
+      netoffTab: {
+        content: <p>nội dung cấn trừ</p>,
+        actions: [{ label: "Cấn trừ ngay", onClick: vi.fn() }],
+      },
+    });
+
+    expect(screen.getByText("nội dung cấn trừ")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Cấn trừ ngay" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Lưu thay đổi" })).toBeNull();
+  });
+
+  it("còn phiếu cấn chưa gửi thì footer không có nút Đóng bỏ qua xác nhận", () => {
+    renderDrawer({
+      initialTab: "netoff",
+      netoffTab: { content: <p>nội dung cấn trừ</p>, dirty: true },
+    });
+    expect(screen.queryByText("Đóng")).toBeNull();
+  });
+
+  it("tab cấn trừ bị ẩn thì mở tab Thông tin thay vì để trống", () => {
+    renderDrawer({ initialTab: "netoff" });
+    expect(screen.getByText("Phổ Quang")).toBeInTheDocument();
   });
 });

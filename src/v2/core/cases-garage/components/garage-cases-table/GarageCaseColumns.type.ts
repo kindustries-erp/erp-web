@@ -1,3 +1,4 @@
+import type * as React from "react";
 import type {
   GarageCaseCategoryOption,
   GarageCaseConfigPayload,
@@ -10,6 +11,7 @@ export enum GarageCaseColumnKey {
   COMPLETED_AT = "completedAt",
   CASE_CODE = "caseCode",
   LICENSE_PLATE = "licensePlate",
+  VEHICLE_INFO = "vehicleInfo",
   CUSTOMER = "customer",
   STATUS_NAME = "statusName",
   CLASSIFICATION = "classification",
@@ -28,8 +30,9 @@ export enum GarageCaseColumnKey {
   COST = "cost",
   PROFIT = "profit",
   MARGIN = "margin",
-  CUSTOMER_RECEIVABLE = "customerReceivableAmount",
-  INSURER_RECEIVABLE = "insurerReceivableAmount",
+  /** Ô Phải thu KH/BH: khóa lọc, sắp xếp, dòng tổng theo số còn thu của bên. */
+  CUSTOMER_RECEIVABLE = "customerOutstandingAmount",
+  INSURER_RECEIVABLE = "insurerOutstandingAmount",
   RECEIVABLE_PROGRESS = "totalAmountWithTax",
   OUTSTANDING = "outstandingAmount",
   PAYABLE_PROGRESS = "costProgress",
@@ -46,6 +49,13 @@ export enum GarageCaseExclusionFilter {
   NORMAL = "NORMAL",
 }
 
+/** Phần tiền của một ô để mở popup phiếu thu chi. */
+export type GarageCasePaymentScope =
+  | "customer"
+  | "insurer"
+  | "receivable"
+  | "payable";
+
 export type GarageCaseTranslate = (key: string, fallback: string) => string;
 
 /** Module bơm dữ liệu và thao tác vào cột; core không gọi API. */
@@ -58,6 +68,11 @@ export interface GarageCaseColumnContext {
   /** Phiếu đang chờ lưu cấu hình. */
   isSaving?: (id: string) => boolean;
   onOpenDetail: (item: GarageCaseListItem) => void;
+  /** Nội dung popup phiếu thu chi của ô tiền (module gọi API); không có thì ô không bấm được. */
+  renderPaymentDetails?: (
+    item: GarageCaseListItem,
+    scope: GarageCasePaymentScope,
+  ) => React.ReactNode;
   /** Mở drawer ở tab Tài chính. */
   onOpenFinancials: (item: GarageCaseListItem) => void;
   onChangeConfig: (

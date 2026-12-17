@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { CasesDashboardPeriodReportButton } from "./CasesDashboardPeriodReportButton";
 
-vi.mock("../drawers/GaragePeriodReportDrawer", () => ({
-  GaragePeriodReportDrawer: ({ onClose }: { onClose: () => void }) => (
+vi.mock("../drawers/GarageExportDrawer", () => ({
+  GarageExportDrawer: ({ onClose }: { onClose: () => void }) => (
     <button type="button" data-testid="period-report-drawer" onClick={onClose}>
       close
     </button>

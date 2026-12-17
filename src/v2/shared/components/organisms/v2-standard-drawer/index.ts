@@ -6,4 +6,4 @@ export * from "./hooks/V2StandardDrawer.hook";
 export * from "./hooks/useDrawerCancelEdit";
 export * from "./confirm-modal";
 export * from "./utils/v2DrawerStack";
-export * from "./utils/v2DrawerLayerContext";
+export * from "@/v2/shared/context/V2DrawerLayerContext";

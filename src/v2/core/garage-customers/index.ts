@@ -7,6 +7,7 @@ export * from "./api/garageCustomersApi";
 export * from "./domain/garageCustomer";
 export * from "./domain/garageCustomerRules";
 export * from "./hooks/useCustomerPhoneSearch";
+export * from "./hooks/useCustomerNameSearch";
 export * from "./components/molecules/customer-phone-field";
 
 // Trang hồ sơ khách garage: bảng, drawer, chứng từ của khách

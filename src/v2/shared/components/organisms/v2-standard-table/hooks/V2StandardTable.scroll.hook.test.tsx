@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useV2TableScroll } from "./V2StandardTable.scroll.hook";
 
-const Harness = ({ rows = 10 }: { rows?: number }) => {
+const Harness = ({ rows = 10, page = 1 }: { rows?: number; page?: number }) => {
   const { scrollRef, isScrolledTop, isScrolledBottom } = useV2TableScroll(
     rows,
     false,
+    page,
   );
   return (
     <div
@@ -55,5 +56,17 @@ describe("useV2TableScroll", () => {
     fireEvent.scroll(el);
     expect(el).toHaveAttribute("data-top", "true");
     expect(el).toHaveAttribute("data-bottom", "false");
+  });
+
+  it("resets scrollTop to 0 when page changes", () => {
+    const { rerender } = render(<Harness page={1} />);
+    const el = screen.getByTestId("scroller");
+    Object.defineProperty(el, "scrollTop", {
+      value: 400,
+      writable: true,
+      configurable: true,
+    });
+    rerender(<Harness page={2} />);
+    expect(el.scrollTop).toBe(0);
   });
 });

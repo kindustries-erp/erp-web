@@ -11,11 +11,7 @@ vi.mock("./useGarageCaseOpenParam", () => ({
 
 const view = {
   section: "customer" as never,
-  detailView: "quote" as never,
-  quoteMode: "entry" as never,
   setSection: vi.fn(),
-  setDetailView: vi.fn(),
-  setQuoteMode: vi.fn(),
 };
 const select = () =>
   renderHook(() => useGarageCaseSelection("case-1", view)).result.current;
@@ -25,8 +21,7 @@ describe("useGarageCaseSelection", () => {
 
   it("chọn phiếu đang mở thì chuyển tab tại chỗ", () => {
     select()("case-1", GarageCaseOpenIntent.FINANCIALS);
-    expect(view.setSection).toHaveBeenCalledWith("detail");
-    expect(view.setDetailView).toHaveBeenCalledWith("financials");
+    expect(view.setSection).toHaveBeenCalledWith("financials");
     expect(open).not.toHaveBeenCalled();
   });
 

@@ -48,14 +48,6 @@ export async function createJournalEntryApi(
   return data.data;
 }
 
-export async function postJournalEntryApi(id: string): Promise<JournalEntry> {
-  const { data } = await axiosInstance.post<{
-    message: string;
-    data: JournalEntry;
-  }>(`/api/v1/journal-entries/${id}/post`, {});
-  return data.data;
-}
-
 export async function getJournalEntryAccountsApi(
   search?: string,
 ): Promise<JournalEntryAccount[]> {

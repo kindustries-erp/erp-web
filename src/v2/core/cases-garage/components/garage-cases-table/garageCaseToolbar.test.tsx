@@ -51,6 +51,31 @@ describe("nhóm trạng thái phiếu", () => {
 });
 
 describe("buildGarageCaseRowActions", () => {
+  it("Nhân bản: có onClone thì thêm mục, không có quyền tạo thì khóa kèm lý do", () => {
+    const onClone = vi.fn();
+    const item = caseItem();
+    const build = (canCreate: boolean) =>
+      buildGarageCaseRowActions({
+        t: fallback,
+        canUpdate: true,
+        canCreate,
+        onClone,
+        onOpenDetail: vi.fn(),
+        onOpenEdit: vi.fn(),
+        onOpenFinancials: vi.fn(),
+      })(item)
+        .flatMap((group) => group.items)
+        .find((a) => a.label === "Nhân bản");
+    const clone = build(true);
+    expect(clone?.disabled).toBe(false);
+    clone?.onClick();
+    expect(onClone).toHaveBeenCalledWith(item);
+    expect(build(false)).toMatchObject({
+      disabled: true,
+      disabledReason: "Bạn không có quyền tạo phiếu garage",
+    });
+  });
+
   it("đủ năm thao tác, mỗi thao tác gọi đúng hàm", () => {
     const { handlers, item, actions } = setup(true);
     expect(actions.map((a) => a.label)).toEqual([
@@ -78,7 +103,7 @@ describe("buildGarageCaseRowActions", () => {
     expect(actions[2].disabledReason).toContain("không có quyền");
   });
 
-  it("có onPrint thì thêm nhóm In báo giá với 2 lựa chọn in", () => {
+  it("có onPrint thì thêm nhóm In báo giá với 2 lựa chọn in và xuất Excel", () => {
     const onPrint = vi.fn();
     const item = caseItem();
     const groups = buildGarageCaseRowActions({
@@ -93,6 +118,7 @@ describe("buildGarageCaseRowActions", () => {
     expect(printGroup?.items.map((i) => i.label)).toEqual([
       "Báo giá sửa chữa",
       "Lợi nhuận dự kiến",
+      "Xuất Excel báo giá",
     ]);
     printGroup?.items.forEach((action) => action.onClick());
     expect(onPrint).toHaveBeenNthCalledWith(
@@ -105,5 +131,34 @@ describe("buildGarageCaseRowActions", () => {
       item,
       GarageCasePrintKind.EXPECTED_PROFIT,
     );
+    expect(onPrint).toHaveBeenNthCalledWith(
+      3,
+      item,
+      GarageCasePrintKind.REPAIR_QUOTE_EXCEL,
+    );
+  });
+});
+
+describe("buildGarageCaseRowActions: đối chiếu thu chi", () => {
+  it("chỉ có mục khi được truyền onReconcile", () => {
+    const onReconcile = vi.fn();
+    const item = caseItem();
+    const base = {
+      t: fallback,
+      canUpdate: true,
+      onOpenDetail: vi.fn(),
+      onOpenEdit: vi.fn(),
+      onOpenFinancials: vi.fn(),
+    };
+    const label = "Đối chiếu thu chi (Excel)";
+    const without = buildGarageCaseRowActions(base)(item).flatMap(
+      (g) => g.items,
+    );
+    expect(without.some((a) => a.label === label)).toBe(false);
+    const withIt = buildGarageCaseRowActions({ ...base, onReconcile })(
+      item,
+    ).flatMap((g) => g.items);
+    withIt.find((a) => a.label === label)?.onClick?.();
+    expect(onReconcile).toHaveBeenCalledWith(item);
   });
 });

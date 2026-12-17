@@ -79,10 +79,7 @@ export const ErpInvoicePartnerTab = React.memo(function ErpInvoicePartnerTab(
             form={props.form}
             editMode={props.editMode}
             fieldSet={props.fieldSet}
-            direction={props.direction}
-            postingState={props.postingState}
             pendingUnpost={props.pendingUnpost}
-            onUnpost={props.onUnpost}
           />
         </div>
       )}

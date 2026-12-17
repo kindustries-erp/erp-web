@@ -373,6 +373,6 @@ export const GUIDE_DETAILS: Record<string, WorkflowCanvasText> = {
   ),
   "workflow.guide.dev.codeRefs.b4ex": txt(
     "workflow.guide.dev.codeRefs.b4ex",
-    "Đổi giờ đồng bộ: sửa lịch trong scheduler; SKILL.md ghi các quy tắc đã chốt của module.",
+    "Cần dữ liệu mới từ KGara: bấm nút Đồng bộ trên trang và chọn khoảng ngày; SKILL.md ghi các quy tắc đã chốt của module.",
   ),
 };

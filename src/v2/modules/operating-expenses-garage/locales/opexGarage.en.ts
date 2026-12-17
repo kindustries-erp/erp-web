@@ -3,7 +3,7 @@ import type { opexGarageVi } from "./opexGarage.vi";
 export const opexGarageEn: typeof opexGarageVi = {
   page: {
     title: "Garage operating expenses",
-    subtitle: "Expenses by period, synced from V1 for testing",
+    subtitle: "Expenses by period",
   },
   tabs: {
     all: "All",
@@ -34,7 +34,7 @@ export const opexGarageEn: typeof opexGarageVi = {
     sectionRecurrence: "Monthly repeat",
     costGroup: "Cost group",
     v1Notice:
-      "Synced from V1. Users still enter data in V1, so the next V1 edit will overwrite changes made here.",
+      "Copied from V1 earlier and no longer synced. Edits in V1 or here do not affect each other.",
     readOnlyNotice:
       "Recorded from a payment voucher; it can only be edited in Garage cashflow.",
     required: "Please fill in period, category, description and amount",

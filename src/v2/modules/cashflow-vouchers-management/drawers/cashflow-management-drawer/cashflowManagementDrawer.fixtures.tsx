@@ -23,6 +23,8 @@ export const cashflowDetailFixture: CashflowManagementDetail = {
   bankAccountId: "a1",
   cashBookId: null,
   accountName: "TCB 1903",
+  bankCode: "TCB",
+  accountNumber: "1903",
   branchId: "b1",
   branchIds: ["b1"],
   partnerId: "p1",
@@ -55,6 +57,25 @@ export const seededCashflowClient = () => {
     cashflowDetailFixture,
   );
   client.setQueryData(keys.suggestions(cashflowDetailFixture.id), []);
+  client.setQueryData(keys.netoff(cashflowDetailFixture.id), {
+    source: {
+      id: "v1",
+      code: "BK-1",
+      direction: "OUT",
+      amount: 250000,
+      used: 0,
+      remaining: 250000,
+      blockedReason: null,
+      journalPosted: false,
+    },
+    items: [],
+  });
+  client.setQueryData(keys.netoffSuggestions(cashflowDetailFixture.id, ""), []);
+  client.setQueryData(keys.netoffPartner(cashflowDetailFixture.id), {
+    overview: null,
+    proposal: [],
+  });
+  client.setQueryData(keys.netoffHistory(cashflowDetailFixture.id), []);
   client.setQueryData(keys.accounts("BANK"), [
     { value: "a1", label: "TCB 1903 · CTY" },
   ]);

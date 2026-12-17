@@ -6,10 +6,15 @@ import {
   ReceptionStatusBadge,
 } from "@/v2/core/vehicle-receptions";
 import {
+  V2SectionNav,
+  V2SectionNavVariant,
+} from "@/v2/shared/components/molecules/v2-section-nav";
+import {
   V2DrawerMode,
   V2DrawerSize,
   V2StandardDrawer,
 } from "@/v2/shared/components/organisms/v2-standard-drawer";
+import { useViewport } from "@/v2/shared/hooks/useViewport";
 import {
   ReceptionPrintFrame,
   ReceptionQuickPrint,
@@ -25,6 +30,7 @@ import { ReceptionConfirm, ReceptionDrawerTab } from "./ReceptionDrawer.type";
 import { ReceptionOnePage } from "./ReceptionOnePage";
 import { useReceptionPhotos } from "./ReceptionPhotos.hook";
 import { useReceptionPrint } from "./ReceptionPrint.hook";
+import { useReceptionSectionNav } from "./ReceptionSectionNav.hook";
 
 /** Drawer phiếu tiếp nhận, mở theo `?reception=<id|new>` trên URL của trang garage. */
 export const ReceptionDrawer: React.FC = () => {
@@ -50,6 +56,9 @@ export const ReceptionDrawer: React.FC = () => {
   const [tab, setTab] = React.useState<string>(ReceptionDrawerTab.RECEPTION);
   React.useEffect(() => setTab(ReceptionDrawerTab.RECEPTION), [detail?.id]);
   const onDelivery = hasDelivery && tab === ReceptionDrawerTab.DELIVERY;
+  const { isMobile } = useViewport();
+  const sectionNav = useReceptionSectionNav(ctl, entryChecks, photoCtl);
+  const showNav = !onDelivery && (ctl.isNew || !!detail);
 
   /** Nhập một trang: lưu header (tạo mới kèm checklist + ảnh), rồi lưu checklist phiếu nháp. */
   const saveEntry = async () => {
@@ -102,8 +111,22 @@ export const ReceptionDrawer: React.FC = () => {
         onCancelEdit={ctl.formMode && !ctl.isNew ? ctl.cancelEdit : undefined}
         actions={footer.buttons}
         actionDropdownItems={footer.menu.length ? footer.menu : undefined}
+        headerNav={
+          showNav && !isMobile ? (
+            <V2SectionNav
+              variant={V2SectionNavVariant.HEADER}
+              items={sectionNav.items}
+              ariaLabel={sectionNav.ariaLabel}
+              scrollRootRef={sectionNav.scrollRootRef}
+            />
+          ) : undefined
+        }
       >
-        <div data-testid="reception-drawer" className="flex flex-col gap-3">
+        <div
+          ref={sectionNav.anchorRef}
+          data-testid="reception-drawer"
+          className="flex flex-col gap-3"
+        >
           {onDelivery && (
             <ReceptionChecksTab
               checks={delChecks}
@@ -118,6 +141,7 @@ export const ReceptionDrawer: React.FC = () => {
               photos={photoCtl}
               angles={ctl.angles}
               status={status}
+              bodyNav={isMobile ? sectionNav : undefined}
             />
           )}
         </div>

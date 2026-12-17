@@ -57,7 +57,7 @@ export function getProcurementLineColumns(
       id: "index",
       headerKey: "v2.table.indexHeader",
       defaultHeader: "#",
-      layout: { width: 40, align: "center" },
+      layout: { width: 36, align: "center" },
       renderCell: ({ index }) => (
         <V2Text className="font-mono text-muted-fg text-xs text-center">
           {index + 1}
@@ -68,7 +68,7 @@ export function getProcurementLineColumns(
       id: "lineType",
       headerKey: "v2.procurement.lines.type",
       defaultHeader: "Loại",
-      layout: { width: 112, align: "left" },
+      layout: { width: 96, align: "left" },
       renderCell: ({ viewing, typeOptions, line, onPatch, t }) =>
         viewing ? (
           <V2Text className="text-xs">
@@ -94,7 +94,7 @@ export function getProcurementLineColumns(
       id: "itemCode",
       headerKey: "v2.procurement.lines.code",
       defaultHeader: "Mã",
-      layout: { width: 112, align: "left" },
+      layout: { width: 104, align: "left" },
       renderCell: ({ viewing, line, onPatch, t }) =>
         viewing ? (
           <V2Text className="font-mono text-xs">{line.itemCode || "—"}</V2Text>
@@ -118,7 +118,7 @@ export function getProcurementLineColumns(
       id: "itemName",
       headerKey: "v2.procurement.lines.name",
       defaultHeader: "Tên",
-      layout: { grow: true, minWidth: 180, align: "left", wrap: true },
+      layout: { grow: true, minWidth: 160, align: "left", wrap: true },
       renderCell: ({ viewing, line, onPatch, t }) =>
         viewing ? (
           <V2Text className="font-medium text-xs">
@@ -143,7 +143,7 @@ export function getProcurementLineColumns(
       id: "qty",
       headerKey: "v2.procurement.lines.qty",
       defaultHeader: "Số lượng",
-      layout: { width: 96, align: "right" },
+      layout: { width: 80, align: "right" },
       renderCell: ({ viewing, line, onPatch, t }) =>
         viewing ? (
           <V2Text className="tabular-nums font-semibold text-xs text-right">
@@ -158,7 +158,7 @@ export function getProcurementLineColumns(
             sizeVariant="xs"
             aria-label={t("v2.procurement.lines.qty", "Số lượng")}
             className={cn(
-              "w-20 text-right tabular-nums font-semibold ml-auto",
+              "w-full text-right tabular-nums font-semibold",
               V2_DRAWER_FOCUS_RING_CLASS,
             )}
             decimals={3}
@@ -172,7 +172,7 @@ export function getProcurementLineColumns(
       id: "price",
       headerKey: "",
       defaultHeader: priceLabel,
-      layout: { width: 128, align: "right" },
+      layout: { width: 108, align: "right" },
       renderCell: ({ viewing, line, priceLabel: rowPriceLabel, onPatch }) =>
         viewing ? (
           <V2Text className="tabular-nums text-xs text-right">
@@ -187,7 +187,7 @@ export function getProcurementLineColumns(
             sizeVariant="xs"
             aria-label={rowPriceLabel}
             className={cn(
-              "w-28 text-right tabular-nums ml-auto",
+              "w-full text-right tabular-nums",
               V2_DRAWER_FOCUS_RING_CLASS,
             )}
             decimals={3}
@@ -203,7 +203,7 @@ export function getProcurementLineColumns(
       id: "amount",
       headerKey: "v2.procurement.lines.amount",
       defaultHeader: "Thành tiền",
-      layout: { width: 150, align: "right" },
+      layout: { width: 116, align: "right" },
       renderCell: ({ line }) => (
         <V2Text className="text-right font-semibold text-primary tabular-nums text-xs whitespace-nowrap">
           {fmtAmount(procurementLineAmount(line))}
@@ -214,7 +214,7 @@ export function getProcurementLineColumns(
       id: "actions",
       headerKey: "",
       defaultHeader: "",
-      layout: { width: 40, align: "center" },
+      layout: { width: 36, align: "center" },
       hideWhenViewing: true,
       renderCell: ({ canRemove, onRemove, t }) => (
         <V2Button

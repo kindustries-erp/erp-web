@@ -4,7 +4,7 @@ import { FileSpreadsheet } from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { GaragePeriodReportDrawer } from "../drawers/GaragePeriodReportDrawer";
+import { GarageExportDrawer } from "../drawers/GarageExportDrawer";
 
 /** Nút "Xuất báo cáo kỳ" của tab Tổng quan; mobile chỉ còn icon, tên nằm ở `aria-label`. */
 export function CasesDashboardPeriodReportButton() {
@@ -26,7 +26,12 @@ export function CasesDashboardPeriodReportButton() {
           {text}
         </V2Text>
       </V2Button>
-      {open && <GaragePeriodReportDrawer onClose={() => setOpen(false)} />}
+      {open && (
+        <GarageExportDrawer
+          defaultKind="period"
+          onClose={() => setOpen(false)}
+        />
+      )}
     </>
   );
 }

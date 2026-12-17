@@ -5,6 +5,8 @@ import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import { cashflowInvoiceLinksApi } from "../cashflowInvoiceLinksApi";
 import { cashflowManagementApi as api } from "../cashflowManagementApi";
 import type {
+  CashflowBankAccount,
+  CashflowCashBook,
   CashflowManagementListFilter,
   CashflowManagementRow,
   CashflowSourceType,
@@ -47,10 +49,11 @@ export const useCashflowManagementDetailQuery = (id: string | null) =>
 export const useCashflowInvoiceSuggestionsQuery = (
   id: string | null,
   enabled = true,
+  search = "",
 ) =>
   useQuery({
-    queryKey: keys.suggestions(id ?? ""),
-    queryFn: () => cashflowInvoiceLinksApi.suggestions(id as string),
+    queryKey: keys.suggestions(id ?? "", search),
+    queryFn: () => cashflowInvoiceLinksApi.suggestions(id as string, search),
     enabled: !!id && enabled,
   });
 
@@ -68,4 +71,26 @@ export const useCashflowAccountOptionsQuery = (
           }))
         : (await api.cashBooks()).map((b) => ({ value: b.id, label: b.name })),
     staleTime: 5 * 60_000,
+  });
+
+/** Tài khoản NH hoặc sổ quỹ ở dạng đầy đủ (mã ngân hàng, chi nhánh, lần upload cuối). */
+export const useCashflowAccountRowsQuery = (
+  sourceType: CashflowSourceType,
+  enabled = true,
+) =>
+  useQuery({
+    queryKey: keys.accountRows(sourceType),
+    queryFn: async (): Promise<(CashflowBankAccount | CashflowCashBook)[]> =>
+      sourceType === "BANK" ? api.bankAccounts() : api.cashBooks(),
+    enabled,
+    staleTime: 60_000,
+  });
+
+/** Thống kê tổng hợp theo nguồn & từng tài khoản (`V2StatsResponse`) hiển thị trên chip tab. */
+export const useCashflowTabStatsQuery = (enabled = true) =>
+  useQuery({
+    queryKey: keys.stats(),
+    queryFn: () => api.stats(),
+    enabled,
+    staleTime: 60_000,
   });

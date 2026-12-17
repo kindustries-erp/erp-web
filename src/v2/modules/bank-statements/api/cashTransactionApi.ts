@@ -1,7 +1,6 @@
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import type {
   CashTransactionDto,
-  CashTransactionPostRequestDto,
   CashTransactionUpdateDto,
 } from "./dtos/cashTransaction.dto";
 import type { TraceabilityGraphData } from "@/v2/shared/components/organisms/v2-document-traceability/types/traceability.type";
@@ -46,17 +45,6 @@ export const cashTransactionApi = {
   ): Promise<CashTransactionDto> => {
     const { data } = await v2HttpClient.patch<CashTransactionDto>(
       `${BASE}/transactions/${id}`,
-      payload,
-    );
-    return data;
-  },
-
-  postTransaction: async (
-    id: string,
-    payload: CashTransactionPostRequestDto,
-  ): Promise<CashTransactionDto> => {
-    const { data } = await v2HttpClient.post<CashTransactionDto>(
-      `${BASE}/transactions/${id}/post`,
       payload,
     );
     return data;

@@ -8,7 +8,7 @@ import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import { useDebtGroupCasesQuery } from "../../api";
 import type { GarageCashflowDrawerState } from "@/v2/modules/cashflow-vouchers-garage";
 import type { SelectedDebtGroup } from "../../types/debtsGarage.types";
-import { DEBT_CASE_SUMMARY_KEYS } from "./DebtGroupCasesTable";
+import { debtCaseSummaryKeys } from "./DebtGroupCasesTable";
 import {
   voucherDrawerStateFromCase,
   type DebtVoucherType,
@@ -17,13 +17,15 @@ import {
 export type DebtGroupDrawerTab = DebtDirection | "related";
 
 /** Query đầu tiên của bảng phiếu trong drawer (story nạp cache theo khóa này). */
-export const debtGroupInitialQuery = (): V2TableQuery => ({
+export const debtGroupInitialQuery = (
+  direction: DebtDirection = "RECEIVABLE",
+): V2TableQuery => ({
   ...createInitialQuery({ pageSize: 50 }),
-  summaryKeys: DEBT_CASE_SUMMARY_KEYS,
+  summaryKeys: debtCaseSummaryKeys(direction),
 });
 const initialQueries = (): Record<DebtDirection, V2TableQuery> => ({
-  RECEIVABLE: debtGroupInitialQuery(),
-  PAYABLE: debtGroupInitialQuery(),
+  RECEIVABLE: debtGroupInitialQuery("RECEIVABLE"),
+  PAYABLE: debtGroupInitialQuery("PAYABLE"),
 });
 
 /**
@@ -82,6 +84,7 @@ export function useDebtGroupDrawer(
   const pay = payable.data?.extra?.group;
   return {
     t,
+    group,
     tab,
     setTab,
     openVoucher,
