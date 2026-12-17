@@ -3,6 +3,7 @@ import * as Popover from "@radix-ui/react-popover";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { cn } from "@/shared/utils";
+import { normalizeSearchText } from "@/v2/shared/utils/v2SearchNormalize";
 
 export interface MultiSelectOption {
   value: string;
@@ -37,14 +38,13 @@ export function MultiSelect({
 
   const selected = options.filter((o) => value.includes(o.value));
 
-  const filtered = query.trim()
-    ? options.filter((o) => {
-        const q = query.toLowerCase();
-        return (
-          o.label.toLowerCase().includes(q) ||
-          (o.description ?? "").toLowerCase().includes(q)
-        );
-      })
+  const q = normalizeSearchText(query);
+  const filtered = q
+    ? options.filter(
+        (o) =>
+          normalizeSearchText(o.label).includes(q) ||
+          normalizeSearchText(o.description ?? "").includes(q),
+      )
     : options;
 
   useEffect(() => {

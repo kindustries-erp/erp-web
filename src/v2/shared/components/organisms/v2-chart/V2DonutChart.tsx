@@ -18,6 +18,9 @@ registerV2Chart();
 export const V2DonutChart: React.FC<V2DonutChartProps> = ({
   labels,
   values,
+  colors: customColors,
+  showLegendValues = false,
+  onSliceClick,
   formatValue = defaultFormat,
   ariaLabel,
   loading,
@@ -31,19 +34,34 @@ export const V2DonutChart: React.FC<V2DonutChartProps> = ({
     [labels, values, t],
   );
   const colors = React.useMemo(
-    () => folded.values.map((_, i) => getV2SeriesColor(i, theme.mode)),
-    [folded.values, theme.mode],
+    () =>
+      folded.values.map(
+        (_, i) => customColors?.[i] ?? getV2SeriesColor(i, theme.mode),
+      ),
+    [folded.values, customColors, theme.mode],
+  );
+  const total = React.useMemo(
+    () => folded.values.reduce((sum, v) => sum + v, 0),
+    [folded.values],
   );
 
   return (
     <V2ChartFrame
       labels={folded.labels}
       series={[{ key: "value", label: ariaLabel, data: folded.values }]}
-      legend={folded.labels.map((label, i) => ({
-        key: `${label}-${i}`,
-        label,
-        color: colors[i] as string,
-      }))}
+      legend={folded.labels.map((label, i) => {
+        const val = folded.values[i] ?? 0;
+        const pct = total > 0 ? ((val / total) * 100).toFixed(1) : "0.0";
+        return {
+          key: `${label}-${i}`,
+          label,
+          color: colors[i] as string,
+          valueText: showLegendValues
+            ? `${formatValue(val)} (${pct}%)`
+            : undefined,
+          onClick: onSliceClick ? () => onSliceClick(i) : undefined,
+        };
+      })}
       formatValue={formatValue}
       ariaLabel={ariaLabel}
       loading={loading}
@@ -52,7 +70,7 @@ export const V2DonutChart: React.FC<V2DonutChartProps> = ({
     >
       <Doughnut
         data={buildDonutData(folded.labels, folded.values, colors, theme)}
-        options={buildDonutOptions(theme, formatValue)}
+        options={buildDonutOptions(theme, formatValue, onSliceClick)}
       />
     </V2ChartFrame>
   );

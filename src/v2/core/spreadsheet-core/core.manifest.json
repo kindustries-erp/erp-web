@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "layer": "web",
+  "family": "spreadsheet-core",
+  "entity": "SpreadsheetSheet",
+  "barrel": "src/v2/core/spreadsheet-core/index.ts",
+  "localeNamespace": "spreadsheet",
+  "description": "Họ bảng tính kiểu Excel: engine công thức + DAG evaluator, parser số, xlsx client, cùng UI (lưới, toolbar, thanh fx, command bar, sheet tabs) và hook trạng thái/nháp/clipboard dùng chung.",
+  "exports": {
+    "types": "spreadsheet.types",
+    "stateHook": "useSpreadsheetState",
+    "clipboardHook": "useSpreadsheetClipboard",
+    "draftHook": "useSpreadsheetDraft",
+    "grid": "SpreadsheetGrid",
+    "toolbar": "SpreadsheetToolbar",
+    "formulaBar": "FormulaBar",
+    "commandBar": "SpreadsheetCommandBar",
+    "sheetTabs": "SheetTabsBar"
+  }
+}

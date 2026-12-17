@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { BankStatementExportHistoryItem } from "../api/dtos/bankStatementExport.dto";
 import {
   buildExportPayload,
+  buildExportPayloadV2,
   buildFilterSummary,
   toHistoryViewItem,
   type BankStatementExportHistoryLabels,
@@ -167,5 +168,56 @@ describe("BANK_STATEMENT_EXPORT_DEFAULT_COLUMNS", () => {
         "businessPartner",
       ]),
     );
+  });
+});
+
+describe("buildExportPayloadV2 (dòng tiền V2)", () => {
+  it("theo kỳ: gửi date_from/date_to ngày trần, không giờ, tài khoản và loại giao dịch", () => {
+    expect(
+      buildExportPayloadV2({
+        ...basePayload,
+        exportMode: "by-period",
+        accountId: "acc-1",
+        transactionType: "IN",
+      }),
+    ).toEqual({
+      sourceType: "BANK",
+      date_from: "2026-03-01",
+      date_to: "2026-03-31",
+      selected_columns: ["stt", "cashflowClassification"],
+      bankAccountId: "acc-1",
+      transactionType: "IN",
+    });
+  });
+
+  it("theo kỳ với sổ quỹ: dùng cashBookId", () => {
+    const payload = buildExportPayloadV2({
+      ...basePayload,
+      type: "cash",
+      exportMode: "by-period",
+      accountId: "cb-1",
+    });
+    expect(payload).toMatchObject({ sourceType: "CASH", cashBookId: "cb-1" });
+    expect(payload.bankAccountId).toBeUndefined();
+    expect(payload.startDate).toBeUndefined();
+  });
+
+  it("theo filter hiện tại: giữ tham số bảng V2, bỏ phân trang", () => {
+    const payload = buildExportPayloadV2({
+      ...basePayload,
+      exportMode: "by-current-filter",
+      baseQuery: {
+        page: 2,
+        pageSize: 50,
+        column_filters: '{"partnerName":["A"]}',
+        bankAccountId: "acc-9",
+      },
+    });
+    expect(payload).toEqual({
+      column_filters: '{"partnerName":["A"]}',
+      bankAccountId: "acc-9",
+      sourceType: "BANK",
+      selected_columns: ["stt", "cashflowClassification"],
+    });
   });
 });

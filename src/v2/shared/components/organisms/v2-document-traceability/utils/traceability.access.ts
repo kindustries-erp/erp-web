@@ -18,12 +18,18 @@ export function canOpenTraceNode(
   return true;
 }
 
-/** Gỡ liên kết chỉ với chứng từ nối trực tiếp (cấp 1), không phải node gốc, khi đang sửa */
+/** Gỡ liên kết chỉ với chứng từ nối trực tiếp (cấp 1), không phải node gốc, khi đang sửa và node không khóa gỡ */
 export function canUnlinkTraceNode(
   node: TraceabilityNode,
   allowEdit: boolean,
 ): boolean {
-  return allowEdit && !node.isCurrent && !node.restricted && node.depth === 1;
+  return (
+    allowEdit &&
+    !node.isCurrent &&
+    !node.restricted &&
+    !node.unlinkLocked &&
+    node.depth === 1
+  );
 }
 
 /** Tách chứng từ liên kết thành nhóm trực tiếp (cấp 1) và gián tiếp (cấp 2 trở lên), bỏ node gốc */

@@ -1,10 +1,19 @@
 import { useMemo } from "react";
-import { ClipboardList, Calculator, Warehouse } from "lucide-react";
+import {
+  ClipboardList,
+  Calculator,
+  FileSpreadsheet,
+  Contact,
+  Warehouse,
+  MessageSquareText,
+} from "lucide-react";
 import { useAppStore, STATIC_TABS } from "@/core/config/appStore";
 import type { PageKey } from "@/shared/types";
+import { pageToUrl } from "@/shared/utils/pageUrl";
 import { useT } from "@/core/i18n";
 import {
   type V2TabEntry,
+  type V2TabItemData,
   LayoutDashboard,
   Boxes,
   Users,
@@ -48,11 +57,14 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "erp-finished-goods": PackageCheck,
   "garage-dashboard": LayoutDashboard,
   "garage-cases": Car,
-  "garage-cases-v2": Car,
+  "cases-garage": Car,
   "garage-procurement": ClipboardList,
   "garage-stock-vouchers": Package,
   "garage-stock-balances": Warehouse,
+  "garage-items": Boxes,
   "garage-opex": ReceiptText,
+  "garage-opex-v2": ReceiptText,
+  "cashflow-garage": Wallet,
   "garage-cashflow": Wallet,
   "garage-customers": Users,
   "garage-partners": Users,
@@ -60,10 +72,14 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "invoice-debts": ReceiptText,
   "vinfast-parts-stock": Package,
   cashflow: Wallet,
+  "cashflow-management-v2": Wallet,
   loans: Calculator,
+  "spreadsheet-personal": FileSpreadsheet,
   "erp-invoices": ReceiptText,
   "journal-entry": FileText,
   "settings-accounts": Layers,
+  "posting-rules-finance": Layers,
+  "journal-entries-finance": FileText,
   "employees-management": UserSquare2,
   "file-attachments": Paperclip,
   "email-inbox": Mail,
@@ -76,6 +92,9 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "settings-cash-fund": Banknote,
   "sys-tags": Settings,
   "custom-fields": Sliders,
+  "vehicle-check-settings": ClipboardList,
+  "garage-customer-profiles": Contact,
+  "garage-customer-care": MessageSquareText,
   "customers-v2": Users,
   "suppliers-v2": Building2,
   "invoices-v2": ReceiptText,
@@ -88,8 +107,18 @@ export function useV2AdaptedTabs(): {
   activeTabId: string;
   handleTabSelect: (instanceId: string) => void;
   handleTabClose: (instanceId: string) => void;
+  handleTabPinToggle: (instanceId: string) => void;
+  handleTabOpenExternal: (instanceId: string) => void;
+  handleTabsReorder: (newTabs: V2TabItemData[]) => void;
 } {
-  const { openTabs, currentInstanceId, navigate, closeTab } = useAppStore();
+  const {
+    openTabs,
+    currentInstanceId,
+    navigate,
+    closeTab,
+    togglePinTab,
+    setTabOrder,
+  } = useAppStore();
   const t = useT();
 
   const tabLabel = (key: PageKey): string => {
@@ -120,7 +149,7 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.erpProduction", "Lệnh sản xuất");
       case "erp-finished-goods":
         return t("nav.items.erpFinishedGoods", "Thành phẩm");
-      case "garage-cases-v2":
+      case "cases-garage":
         return t("nav.items.garageCasesV2", "Hoạt động garage (v2)");
       case "garage-dashboard":
       case "garage-cases":
@@ -131,18 +160,28 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.garageStockVouchers", "Chứng từ kho Garage");
       case "garage-stock-balances":
         return t("nav.items.garageStockBalances", "Tồn kho Garage");
+      case "garage-items":
+        return t("nav.items.garageItems", "Danh mục hàng Garage");
       case "garage-cashflow":
         return t("nav.items.garageCashflow", "Thu chi garage");
       case "garage-debts":
         return t("nav.items.garageDebts", "Công nợ garage");
+      case "cashflow-garage":
+        return t("nav.items.garageCashflowV2", "Tài chính garage (v2)");
       case "garage-opex":
         return t("nav.items.garageOpex", "Chi phí vận hành Garage");
+      case "garage-opex-v2":
+        return t("nav.items.garageOpexV2", "Chi phí vận hành Garage (v2)");
       case "vinfast-parts-stock":
         return t("nav.items.vinfastPartsGroup", "Phụ tùng Vinfast");
+      case "cashflow-management-v2":
+        return t("nav.items.cashflowManagementV2", "Sao kê & sổ quỹ (v2)");
       case "cashflow":
         return t("nav.items.cashflow", "Dòng tiền");
       case "loans":
         return t("nav.items.loans", "Khoản vay & Lãi suất");
+      case "spreadsheet-personal":
+        return t("nav.items.spreadsheetPersonal", "Bảng tính cá nhân");
       case "erp-invoices":
         return t("nav.items.invoices", "Hóa đơn");
       case "invoice-debts":
@@ -151,6 +190,10 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.opex", "Chi phí vận hành");
       case "journal-entry":
         return t("nav.items.journal", "Nhật ký chung");
+      case "posting-rules-finance":
+        return t("nav.items.postingRules", "Quy tắc hạch toán");
+      case "journal-entries-finance":
+        return t("nav.items.journalV2", "Nhật ký chung (v2)");
       case "settings-accounts":
         return t("nav.items.accounts", "Hệ thống tài khoản");
       case "employees-management":
@@ -176,6 +219,12 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.sysTags", "Tags");
       case "custom-fields":
         return t("nav.items.customFields", "Trường tùy chỉnh");
+      case "vehicle-check-settings":
+        return t("nav.items.vehicleCheckSettings", "Cấu hình tiếp nhận xe");
+      case "garage-customer-profiles":
+        return t("nav.items.garageCustomerProfiles", "Khách hàng garage");
+      case "garage-customer-care":
+        return t("nav.items.garageCustomerCare", "Chăm sóc khách Zalo");
       case "customers-v2":
         return t("nav.items.customersV2", "Khách hàng (v2)");
       case "suppliers-v2":
@@ -192,6 +241,7 @@ export function useV2AdaptedTabs(): {
   };
 
   const tabs: V2TabEntry[] = useMemo(() => {
+    const canCloseAny = openTabs.length > 1;
     return openTabs.map((tab) => {
       const isStatic = Boolean(STATIC_TABS[tab.pageKey]);
       const baseLabel = tabLabel(tab.pageKey);
@@ -202,7 +252,8 @@ export function useV2AdaptedTabs(): {
         id: tab.instanceId,
         label,
         icon: Icon,
-        isClosable: !isStatic,
+        isPinned: Boolean(tab.pinned),
+        isClosable: canCloseAny && !isStatic && !tab.pinned,
       };
     });
   }, [openTabs, t]);
@@ -218,10 +269,28 @@ export function useV2AdaptedTabs(): {
     closeTab(instanceId);
   };
 
+  const handleTabPinToggle = (instanceId: string) => {
+    togglePinTab(instanceId);
+  };
+
+  const handleTabOpenExternal = (instanceId: string) => {
+    const target = openTabs.find((t) => t.instanceId === instanceId);
+    if (target) {
+      window.open(pageToUrl(target.pageKey), "_blank");
+    }
+  };
+
+  const handleTabsReorder = (newTabs: V2TabItemData[]) => {
+    setTabOrder(newTabs.map((t) => (t.id ?? t.key) || "").filter(Boolean));
+  };
+
   return {
     tabs,
     activeTabId: currentInstanceId,
     handleTabSelect,
     handleTabClose,
+    handleTabPinToggle,
+    handleTabOpenExternal,
+    handleTabsReorder,
   };
 }

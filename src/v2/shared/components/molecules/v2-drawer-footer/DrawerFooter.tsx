@@ -24,6 +24,7 @@ function ActionButton({ action }: { action: DrawerAction }) {
       isLoading={action.loading}
       disabled={action.disabled}
       onClick={action.onClick}
+      className="h-7 px-2.5 py-0"
     >
       <V2Text as="span" variant="body-sm" className="leading-none text-inherit">
         {action.label}
@@ -66,10 +67,10 @@ export const DrawerFooter: React.FC<DrawerFooterProps> = ({
   return (
     <div
       style={{
-        paddingBottom: "max(0.75rem, env(safe-area-inset-bottom, 0.75rem))",
+        paddingBottom: "max(0.375rem, env(safe-area-inset-bottom, 0.375rem))",
       }}
       className={cn(
-        "flex items-center justify-between px-3 sm:px-4 md:px-[18px] py-2.5",
+        "flex items-center justify-between px-3 sm:px-4 md:px-[18px] min-h-[44px] py-1.5",
         "border-t border-border/50 dark:border-white/[0.06] shrink-0 gap-2 flex-wrap sm:flex-nowrap transition-shadow duration-200",
         GLASS_BAR_CLASS,
         isScrolledBottom
@@ -91,7 +92,7 @@ export const DrawerFooter: React.FC<DrawerFooterProps> = ({
                 rightIcon={
                   <ChevronDown className="w-3.5 h-3.5 text-muted-fg" />
                 }
-                className="h-auto px-3 py-1.5 rounded-lg text-xs font-medium border border-border/70 dark:border-white/[0.08] bg-surface/80 dark:bg-[#1d2129] hover:bg-surface-hover dark:hover:bg-[#252b34] text-foreground dark:text-zinc-200 dark:hover:text-white shadow-xs cursor-pointer select-none transition-colors"
+                className="h-7 px-2.5 py-0 rounded-md text-xs font-medium border border-border/70 dark:border-white/[0.08] bg-surface/80 dark:bg-[#1d2129] hover:bg-surface-hover dark:hover:bg-[#252b34] text-foreground dark:text-zinc-200 dark:hover:text-white shadow-xs cursor-pointer select-none transition-colors"
               >
                 <V2Text
                   as="span"

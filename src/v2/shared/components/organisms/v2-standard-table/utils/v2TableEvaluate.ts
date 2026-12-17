@@ -4,6 +4,8 @@ import {
   TextFilterOperator,
 } from "@/v2/shared/types/v2-table";
 import type { V2DateRange, V2OperatorFilter } from "@/v2/shared/types/v2-table";
+import { parseFlexibleNumber } from "@/v2/shared/utils/v2NumberParse";
+import { normalizeSearchText } from "@/v2/shared/utils/v2SearchNormalize";
 
 export const toText = (value: unknown): string =>
   value === null || value === undefined ? "" : String(value);
@@ -12,14 +14,15 @@ export const evaluateText = (
   value: unknown,
   filter: V2OperatorFilter,
 ): boolean => {
-  const text = toText(value).toLowerCase();
+  const rawText = toText(value);
   if (filter.operator === TextFilterOperator.IS_EMPTY)
-    return text.trim() === "";
+    return rawText.trim() === "";
   if (filter.operator === TextFilterOperator.IS_NOT_EMPTY) {
-    return text.trim() !== "";
+    return rawText.trim() !== "";
   }
-  const needle = filter.value.trim().toLowerCase();
+  const needle = normalizeSearchText(filter.value);
   if (needle === "") return true;
+  const text = normalizeSearchText(rawText);
   switch (filter.operator) {
     case TextFilterOperator.CONTAINS:
       return text.includes(needle);
@@ -38,13 +41,7 @@ export const evaluateText = (
   }
 };
 
-const toNumber = (value: unknown): number | null => {
-  if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  const text = toText(value).trim();
-  if (text === "") return null;
-  const parsed = Number(text);
-  return Number.isFinite(parsed) ? parsed : null;
-};
+const toNumber = (value: unknown): number | null => parseFlexibleNumber(value);
 
 export const evaluateNumber = (
   value: unknown,

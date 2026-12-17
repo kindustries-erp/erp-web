@@ -24,43 +24,39 @@ export function GarageRequestOverlays({
 }: GarageRequestOverlaysProps) {
   return (
     <>
-      {state.drawer && (
-        <React.Fragment
-          key={`pr-${state.drawer.id ?? "new"}-${state.drawer.mode}`}
-        >
-          {garageProcurementRequestsDisplay.renderDrawer({
-            open: true,
-            documentId: state.drawer.id,
-            mode: state.drawer.mode,
-            canUpdate: state.canUpdate,
-            onClose: state.closeDrawer,
-            queryKey: garageProcurementRequestsConfig.queryKey,
-            api: garageProcurementRequestsConfig.api,
-            fromRequestId: state.drawer.fromRequestId ?? null,
-            approval: state.approval.gate,
-            approvalConfigPath:
-              garageProcurementRequestsConfig.approvalConfigPath,
-            requestApi: garageProcurementRequestsConfig.requestApi,
-            onTransition: (action, row) => {
-              const target = resolveDrawerTarget<ProcurementRequestRow>(
-                row,
-                state.drawer?.id ?? null,
-              );
-              if (target) state.start(target, action);
-            },
-            onSaved: state.openSaved,
-            canCreateOrder: state.canCreate,
-            onOrderFromRequest: (row) => {
-              const target = resolveDrawerTarget<ProcurementRequestRow>(
-                row,
-                state.drawer?.id ?? null,
-              );
-              if (target) {
-                state.orderFromRequest(target);
-              }
-            },
-          })}
-        </React.Fragment>
+      {state.renderDrawers((slotDrawer, slot) =>
+        garageProcurementRequestsDisplay.renderDrawer({
+          open: true,
+          documentId: slotDrawer.id,
+          mode: slotDrawer.mode,
+          canUpdate: state.canUpdate,
+          onClose: slot.close,
+          queryKey: garageProcurementRequestsConfig.queryKey,
+          api: garageProcurementRequestsConfig.api,
+          fromRequestId: slotDrawer.fromRequestId ?? null,
+          approval: state.approval.gate,
+          approvalConfigPath:
+            garageProcurementRequestsConfig.approvalConfigPath,
+          requestApi: garageProcurementRequestsConfig.requestApi,
+          onTransition: (action, row) => {
+            const target = resolveDrawerTarget<ProcurementRequestRow>(
+              row,
+              slotDrawer.id,
+            );
+            if (target) state.start(target, action);
+          },
+          onSaved: (id) => slot.update({ id, mode: "view" }),
+          canCreateOrder: state.canCreate,
+          onOrderFromRequest: (row) => {
+            const target = resolveDrawerTarget<ProcurementRequestRow>(
+              row,
+              slotDrawer.id,
+            );
+            if (target) {
+              state.orderFromRequest(target);
+            }
+          },
+        }),
       )}
       <ProcurementListModals
         config={garageProcurementRequestsConfig}

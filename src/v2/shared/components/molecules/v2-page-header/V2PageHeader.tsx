@@ -42,7 +42,7 @@ export const V2PageHeader: React.FC<V2PageHeaderProps> = ({
     >
       <div
         className={cn(
-          "min-w-0 items-center gap-2.5 sm:gap-3 order-1",
+          "v2-page-header-main min-w-0 items-center gap-2.5 sm:gap-3 order-1",
           pageTabs && pageTabs.length > 1 ? "hidden sm:flex" : "flex",
         )}
       >

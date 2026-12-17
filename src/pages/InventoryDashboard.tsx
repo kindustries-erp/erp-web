@@ -7,6 +7,7 @@ import { ChartSkeleton } from "@/shared/components/Skeleton";
 import { BarChart } from "@/shared/components/charts/BarChart";
 import { DonutChart, DonutLegend } from "@/shared/components/charts/DonutChart";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
+import { isAdminEmail as checkAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import { ComingSoon } from "@/pages/ComingSoon";
 import { useT } from "@/core/i18n";
 import { useFilterPanel } from "@/shared/hooks/useFilterPanel";
@@ -21,7 +22,7 @@ import { DrawerModal } from "@/shared/components/DrawerModal";
 export function InventoryDashboard() {
   const t = useT();
   const { employee } = useAuthStore();
-  const isAdminEmail = employee?.email === "admin@liouni.com";
+  const isAdminEmail = checkAdminEmail(employee?.email);
   const queryClient = useQueryClient();
   const [alertDrawer, setAlertDrawer] = useState<
     "low_stock" | "zero_stock" | null

@@ -4,6 +4,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { garageApi } from "../api/garageApi";
 import type { SettlementSubmissionItem } from "../components/GarageCaseSettlementDrawerModal";
 import type { ErpInvoice } from "@/modules/erp-invoices-core/api/erpInvoicesCoreApi";
+import {
+  applyPaidAdjustment,
+  readPayableAdjustment,
+} from "../utils/garageCasePayable";
 
 export interface PendingAddedSettlement extends SettlementSubmissionItem {
   tempId: string;
@@ -435,9 +439,16 @@ export function useGarageCaseEditForm(caseId?: string) {
         ? totalCollected - targetRevenue
         : 0;
 
-      const totalPaid = directPaymentOnSystem + directPaymentOffSystem;
-      const remainingPayable = Math.max(0, targetCost - totalPaid);
-      const realizedCashProfit = totalCollected - totalPaid;
+      // Cùng công thức API: hoa hồng đã trả không nằm trong cấn trừ, HH chung không vào phải trả
+      const adjustment = readPayableAdjustment(serverSummary);
+      const totalPaid = applyPaidAdjustment(
+        directPaymentOnSystem + directPaymentOffSystem,
+        adjustment,
+      );
+      const payableCost = Number(serverSummary.payableCost ?? targetCost);
+      const remainingPayable = Math.max(0, payableCost - totalPaid);
+      const realizedCashProfit =
+        totalCollected - totalPaid - (adjustment.supplierExcess || 0);
 
       const kgaraPaid = Number(
         serverSummary.reconciliation?.kgaraPaidAmount || 0,

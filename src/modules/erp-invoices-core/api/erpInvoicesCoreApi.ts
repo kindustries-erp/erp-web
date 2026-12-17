@@ -1055,37 +1055,9 @@ export const erpInvoicesCoreApi = {
     return data;
   },
 
-  postInvoice: async (
-    id: string,
-    payload: {
-      postingDate: string;
-      documentDate?: string;
-      description?: string;
-      lines: {
-        accountId: string;
-        debit: number;
-        credit: number;
-        description?: string;
-      }[];
-    },
-  ): Promise<ErpInvoice> => {
-    const { data } = await axiosInstance.post<ErpInvoice>(
-      `${BASE}/${id}/post`,
-      payload,
-    );
-    return data;
-  },
-
   unpostInvoice: async (id: string): Promise<ErpInvoice> => {
     const { data } = await axiosInstance.post<ErpInvoice>(
       `${BASE}/${id}/unpost`,
-    );
-    return data;
-  },
-
-  autoPostStandard: async (id: string): Promise<ErpInvoice> => {
-    const { data } = await axiosInstance.post<ErpInvoice>(
-      `${BASE}/${id}/auto-post-standard`,
     );
     return data;
   },

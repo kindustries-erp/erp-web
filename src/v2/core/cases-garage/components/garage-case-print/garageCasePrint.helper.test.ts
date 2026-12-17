@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+import {
+  buildGarageExpectedProfitPrint,
+  buildGarageRepairQuotePrint,
+  formatPrintNumberOrBlank,
+} from "./garageCasePrint.helper";
+import { printCase } from "./mocks/garageCasePrint.fixture";
+
+describe("buildGarageRepairQuotePrint", () => {
+  it("tách dịch vụ và phụ tùng, cộng từng nhóm", () => {
+    const model = buildGarageRepairQuotePrint(printCase());
+    expect(model.services.rows).toHaveLength(2);
+    expect(model.services.amount).toBe(700_000);
+    expect(model.parts.rows).toHaveLength(3);
+    expect(model.parts.amount).toBe(5_182_000);
+    expect(model.parts.rows[0].amount).toBe(2_112_000);
+  });
+
+  it("còn phải TT = tổng cộng trừ đã TT", () => {
+    const { totals } = buildGarageRepairQuotePrint(printCase());
+    expect(totals).toMatchObject({
+      subtotal: 5_882_000,
+      discount: 0,
+      vat: 0,
+      total: 5_882_000,
+      paid: 0,
+      remaining: 5_882_000,
+    });
+    const paid = buildGarageRepairQuotePrint(
+      printCase({ paidAmount: 882_000 }),
+    ).totals;
+    expect(paid.remaining).toBe(5_000_000);
+  });
+
+  it("phiếu nhập tay (không quoteDetail) tự cộng từ dòng và để trống địa chỉ", () => {
+    const model = buildGarageRepairQuotePrint(
+      printCase({ quoteDetail: null, totalAmountWithTax: null, vatAmount: 10 }),
+    );
+    expect(model.totals.subtotal).toBe(5_882_000);
+    expect(model.totals.total).toBe(5_882_010);
+    expect(model.party.address).toBe("");
+    expect(model.party.phone).toBe("+84 912 345 678");
+  });
+
+  it("lấy tên khách trên phiếu, SĐT 84 hiển thị +84", () => {
+    const { party } = buildGarageRepairQuotePrint(printCase());
+    expect(party.customerName).toBe("Công ty ABC");
+    expect(party.phone).toBe("+84 912 345 678");
+  });
+});
+
+describe("buildGarageExpectedProfitPrint", () => {
+  it("giá vốn đơn vị = tổng giá vốn / số lượng; trống khi chưa có", () => {
+    const { parts } = buildGarageExpectedProfitPrint(printCase());
+    expect(parts.rows[0].unitCost).toBeCloseTo(190_000);
+    expect(parts.rows[0].totalCost).toBe(1_254_000);
+    expect(parts.rows[1].unitCost).toBeNull();
+    expect(parts.rows[2].totalCost).toBeNull();
+  });
+
+  it("lãi tạm tính = sau chiết khấu - hoa hồng - tổng giá vốn; có thuế cộng VAT", () => {
+    const { totals } = buildGarageExpectedProfitPrint(
+      printCase({ vatAmount: 100_000 }),
+    );
+    expect(totals.costs).toEqual({
+      partsInCase: 1_254_000,
+      partsOutside: 100_000,
+      outsource: 50_000,
+    });
+    expect(totals.totalCost).toBe(1_404_000);
+    expect(totals.profit).toBe(5_882_000 - 35_000 - 1_404_000);
+    expect(totals.profitWithTax).toBe(totals.profit + 100_000);
+  });
+
+  it("giá trị null tính là 0", () => {
+    const { totals } = buildGarageExpectedProfitPrint(
+      printCase({ quoteDetail: null, customerReceivableAmount: null }),
+    );
+    expect(totals.deductible).toBe(0);
+    expect(totals.customerPay).toBe(0);
+    expect(totals.afterPenalty).toBe(totals.afterDiscount);
+  });
+});
+
+describe("formatPrintNumberOrBlank", () => {
+  it("0 và null để trống", () => {
+    expect(formatPrintNumberOrBlank(0)).toBe("");
+    expect(formatPrintNumberOrBlank(null)).toBe("");
+    expect(formatPrintNumberOrBlank(1500)).toBe("1.500");
+  });
+});

@@ -26,6 +26,17 @@ describe("createExportJobApi", () => {
     expect(result.jobId).toBe("j1");
   });
 
+  it("gửi header phạm vi khi được truyền", async () => {
+    post.mockResolvedValue({ data: { jobId: "j1", message: "ok" } });
+    const config = { headers: { "x-erp-branch-id": "b1" } };
+    await api.startBackgroundExport({ a: 1 }, config);
+    expect(post).toHaveBeenCalledWith(
+      "/api/x/export/excel/background",
+      { a: 1 },
+      config,
+    );
+  });
+
   it("lists history with paging params", async () => {
     get.mockResolvedValue({ data: { items: [] } });
     await api.listBackgroundHistory(2, 5);

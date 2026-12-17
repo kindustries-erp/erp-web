@@ -12,17 +12,30 @@ const options = [
 ];
 
 describe("V2Combobox helpers", () => {
-  it("removes Vietnamese diacritics", () => {
+  it("removes Vietnamese diacritics and normalizes underscores", () => {
     expect(normalizeSearchText("Đối Tác Hóa Đơn")).toBe("doi tac hoa don");
+    expect(normalizeSearchText("112026QĐNV-GANSG-04_-_Mai_Bui_H")).toBe(
+      "112026qdnv-gansg-04 - mai bui h",
+    );
   });
 
-  it("filters ignoring case and diacritics", () => {
+  it("filters ignoring case, diacritics, and underscores", () => {
+    const withUnderscore = [
+      ...options,
+      { value: "4", label: "112026QĐNV-GANSG-04_-_Mai_Bui_H" },
+    ];
     expect(
       filterV2ComboboxOptions(options, "HOA DON").map((o) => o.value),
     ).toEqual(["1", "2"]);
     expect(
       filterV2ComboboxOptions(options, "doi tac").map((o) => o.value),
     ).toEqual(["3"]);
+    expect(
+      filterV2ComboboxOptions(withUnderscore, "mai bui").map((o) => o.value),
+    ).toEqual(["4"]);
+    expect(
+      filterV2ComboboxOptions(withUnderscore, "MAI_BÙI").map((o) => o.value),
+    ).toEqual(["4"]);
   });
 
   it("also matches the description", () => {

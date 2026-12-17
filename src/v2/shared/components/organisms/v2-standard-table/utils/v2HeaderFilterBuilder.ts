@@ -1,3 +1,4 @@
+import type { V2QuickOperatorPreset } from "@/v2/shared/components/molecules/v2-column-header-filter";
 import { ColumnValueType } from "@/v2/shared/types/v2-table";
 import type { V2FilterOption } from "@/v2/shared/types/v2-table";
 import {
@@ -9,6 +10,7 @@ import type { V2Column } from "../V2StandardTable.type";
 export interface V2HeaderFilterOptions {
   showBlankOption?: boolean;
   formatOptionLabel?: (value: string) => string;
+  quickPresets?: V2QuickOperatorPreset[];
 }
 
 export type V2HeaderFilterResult = Pick<V2Column<unknown>, "label" | "filter">;

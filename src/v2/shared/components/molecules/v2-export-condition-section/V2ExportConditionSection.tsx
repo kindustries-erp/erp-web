@@ -8,7 +8,6 @@ import {
   type V2RadioCardOption,
 } from "@/v2/shared/components/molecules/v2-radio-card-group";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { cn } from "@/v2/shared/utils/cn";
 import { isDateRangeInvalid } from "@/v2/shared/utils/exportPeriod";
 import { V2ExportFilterSummary } from "./V2ExportFilterSummary";
 import { V2ExportPeriodFields } from "./V2ExportPeriodFields";
@@ -24,8 +23,11 @@ import type {
 export const V2ExportConditionSection: React.FC<
   V2ExportConditionSectionProps
 > = ({
+  topContent,
   exportMode,
   onExportModeChange,
+  showModeSelector = true,
+  allowCurrentFilter = true,
   periodType,
   onPeriodTypeChange,
   period,
@@ -75,29 +77,36 @@ export const V2ExportConditionSection: React.FC<
     },
   ];
 
+  const visibleModeOptions = allowCurrentFilter
+    ? modeOptions
+    : modeOptions.filter((opt) => opt.value === "by-period");
+
   return (
     <DrawerSection
       title={t("v2.exportExcel.condition.title", "Điều kiện xuất dữ liệu")}
       collapsible
       defaultCollapsed={false}
-      className={cn("border-transparent dark:border-transparent", className)}
+      className={className}
     >
       <div className="space-y-4">
-        <div className="space-y-1.5">
-          <V2Text variant="label">
-            {t("v2.exportExcel.condition.modeLabel", "Chế độ xuất dữ liệu")}
-          </V2Text>
-          <V2RadioCardGroup
-            name="v2-export-mode"
-            ariaLabel={t(
-              "v2.exportExcel.condition.modeLabel",
-              "Chế độ xuất dữ liệu",
-            )}
-            options={modeOptions}
-            value={exportMode}
-            onValueChange={onExportModeChange}
-          />
-        </div>
+        {topContent}
+        {showModeSelector && (
+          <div className="space-y-1.5">
+            <V2Text variant="label">
+              {t("v2.exportExcel.condition.modeLabel", "Chế độ xuất dữ liệu")}
+            </V2Text>
+            <V2RadioCardGroup
+              name="v2-export-mode"
+              ariaLabel={t(
+                "v2.exportExcel.condition.modeLabel",
+                "Chế độ xuất dữ liệu",
+              )}
+              options={visibleModeOptions}
+              value={exportMode}
+              onValueChange={onExportModeChange}
+            />
+          </div>
+        )}
 
         {exportMode === "by-period" ? (
           <V2ExportPeriodFields

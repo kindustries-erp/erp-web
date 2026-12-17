@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import { V2Combobox } from "./V2Combobox";
 
 const options = [
@@ -8,7 +8,8 @@ const options = [
 ];
 
 describe("V2Combobox onSearchChange", () => {
-  it("reports each typed query so the caller can search on the server", () => {
+  it("reports the typed query after the debounce so the caller searches once", () => {
+    vi.useFakeTimers();
     const onSearchChange = vi.fn();
     render(
       <V2Combobox
@@ -25,7 +26,11 @@ describe("V2Combobox onSearchChange", () => {
       target: { value: "1847" },
     });
 
-    expect(onSearchChange).toHaveBeenLastCalledWith("1847");
+    expect(onSearchChange).not.toHaveBeenCalled();
+
+    act(() => vi.advanceTimersByTime(300));
+    expect(onSearchChange.mock.calls).toEqual([["1847"]]);
+    vi.useRealTimers();
   });
 
   it("works without onSearchChange (backward compatible)", () => {
@@ -45,5 +50,23 @@ describe("V2Combobox onSearchChange", () => {
     expect(screen.getByRole("listbox")).toHaveAttribute("aria-busy", "true");
     expect(screen.getByText("Đang tìm...")).toBeInTheDocument();
     expect(screen.queryByText("Không có kết quả")).toBeNull();
+  });
+
+  it("keeps server-matched options when clientFilter is false", () => {
+    render(
+      <V2Combobox
+        options={[{ value: "1", label: "GR-PDV2611-0040" }]}
+        value={null}
+        onValueChange={vi.fn()}
+        onSearchChange={vi.fn()}
+        clientFilter={false}
+        searchPlaceholder="Tìm phiếu DV"
+      />,
+    );
+    fireEvent.click(screen.getByRole("combobox"));
+    fireEvent.change(screen.getByPlaceholderText("Tìm phiếu DV"), {
+      target: { value: "3850000" },
+    });
+    expect(screen.getByText("GR-PDV2611-0040")).toBeInTheDocument();
   });
 });

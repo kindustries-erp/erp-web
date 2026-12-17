@@ -19,4 +19,6 @@ export interface V2NumberInputProps extends Omit<
   allowNegative?: boolean;
   /** Locale dùng để hiển thị dấu phân cách nghìn khi không gõ (mặc định `vi-VN`) */
   locale?: string;
+  /** Trạng thái chỉ xem / chưa kích hoạt (readOnly, không focus ring, không cursor) */
+  inactive?: boolean;
 }

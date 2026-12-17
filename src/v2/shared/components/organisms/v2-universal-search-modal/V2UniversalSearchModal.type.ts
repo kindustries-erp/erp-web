@@ -1,6 +1,8 @@
 import type React from "react";
 import type { V2BaseProps } from "@/v2/shared/types";
 
+export type V2SearchSection = "open-tab" | "menu";
+
 export interface V2SearchItem {
   id: string;
   title: string;
@@ -8,6 +10,24 @@ export interface V2SearchItem {
   group?: string;
   keywords?: string[];
   icon?: React.ReactNode;
+  /** Nhóm hiển thị: tab đang mở hoặc mục menu */
+  section?: V2SearchSection;
+  /** Định danh instance của tab (ví dụ "erp-invoices-in__2") */
+  instanceId?: string;
+  /** Tab đang được xem */
+  isActive?: boolean;
+  /** Tab đã ghim */
+  isPinned?: boolean;
+}
+
+/** Tab đang mở đưa vào Ctrl+K; cần pageKey để ẩn mục menu trùng trang */
+export interface V2OpenTabItem extends V2SearchItem {
+  pageKey: string;
+  instanceId: string;
+  isActive: boolean;
+  isPinned: boolean;
+  /** Mốc thời gian tab được dùng lần cuối (ms); thiếu thì coi như 0 */
+  lastActiveAt?: number;
 }
 
 export interface V2UniversalSearchModalProps extends Omit<

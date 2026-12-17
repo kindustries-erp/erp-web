@@ -7,9 +7,11 @@ import { placeBranchAfter } from "../../../../procurement.branch";
 export function ProcurementRequestHeaderView({
   form,
   branchOptional = false,
+  hideBranch = false,
 }: {
   form: ProcurementRequestFormValue;
   branchOptional?: boolean;
+  hideBranch?: boolean;
 }) {
   const { t } = useV2Translation();
   const rows: DrawerRowConfig[] = placeBranchAfter(
@@ -46,5 +48,9 @@ export function ProcurementRequestHeaderView({
     "neededDate",
     branchOptional,
   );
-  return <V2DrawerRowList rows={rows} />;
+  return (
+    <V2DrawerRowList
+      rows={rows.filter((row) => !(hideBranch && row.key === "branch"))}
+    />
+  );
 }

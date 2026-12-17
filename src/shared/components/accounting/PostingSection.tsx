@@ -66,7 +66,7 @@ export function PostingSection({
   // Fetch Chart of Accounts (global, no branch required)
   const { data: chartOfAccounts, isLoading: isLoadingCoA } = useQuery({
     queryKey: ["chart-of-accounts"],
-    queryFn: () => accountingApi.getChartOfAccounts(),
+    queryFn: () => accountingApi.getChartOfAccountOptions(),
   });
 
   // Fetch Journal Entry if posted
@@ -77,10 +77,7 @@ export function PostingSection({
   });
 
   const accountOptions = useMemo(() => {
-    const list = Array.isArray(chartOfAccounts)
-      ? chartOfAccounts
-      : chartOfAccounts?.items || [];
-    return list.map((a: any) => ({
+    return (chartOfAccounts ?? []).map((a) => ({
       value: a.id,
       label: `${a.accountCode} - ${a.accountName}`,
     }));

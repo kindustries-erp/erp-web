@@ -33,6 +33,8 @@ export interface V2PageLayoutProps extends Omit<
   hideTabs?: boolean;
   /** Ẩn toàn bộ header (dùng cho view lồng nhau) */
   hideHeader?: boolean;
+  /** Class bổ sung cho vùng nội dung (mặc định `flex-1 flex-col pb-4`), ví dụ `gap-1.5 pb-0` */
+  contentClassName?: string;
   /** Nội dung chính của trang */
   children: React.ReactNode;
 }

@@ -127,9 +127,33 @@ describe("buildGarageCaseTraceabilityGraph", () => {
       }),
       settlements: [],
       linkedInvoices: [],
+      removedInvoiceIds: ["inv-1"],
       t,
     });
     expect(g.nodes.map((n) => n.id)).toEqual(["case-1"]);
+  });
+
+  it("giữ hóa đơn backend tự tìm thấy (không có dòng liên kết) khi chưa gỡ", () => {
+    const g = buildGarageCaseTraceabilityGraph({
+      caseInfo,
+      serverGraph: serverGraph({
+        nodes: [node("case-1", "GARAGE_CASE", 0), node("inv-2", "INVOICE")],
+        edges: [
+          {
+            id: "a",
+            source: "case-1",
+            target: "inv-2",
+            relationType: "INVOICED_FROM",
+            isTransitive: false,
+          },
+        ],
+      }),
+      settlements: [],
+      linkedInvoices: [],
+      t,
+    });
+    expect(g.nodes.map((n) => n.id)).toEqual(["case-1", "inv-2"]);
+    expect(g.edges).toHaveLength(1);
   });
 
   it("giữ node chặng sau còn nối với root", () => {
@@ -187,5 +211,36 @@ describe("buildGarageCaseTraceabilityGraph", () => {
       ["bt-1", "case-1", "manual-tmp"].sort(),
     );
     expect(g.summary.totalNetOffAmount).toBe(300);
+  });
+
+  it("ưu tiên receiptNumber/voucherCode cho dòng tiền ngoài và giữ trống khi chưa có số phiếu", () => {
+    const g = buildGarageCaseTraceabilityGraph({
+      caseInfo,
+      serverGraph: null,
+      settlements: [
+        {
+          id: "s-numbered",
+          amount: 150,
+          settlement_type: "RECEIPT",
+          receiptNumber: "PT-2612-0001",
+        },
+        {
+          id: "s-empty",
+          amount: 50,
+          settlement_type: "PAYMENT",
+        },
+      ],
+      linkedInvoices: [],
+      t,
+    });
+
+    const numbered = g.nodes.find((n) => n.id === "manual-s-numbered");
+    const empty = g.nodes.find((n) => n.id === "manual-s-empty");
+    expect(numbered?.docNo).toBe("PT-2612-0001");
+    expect(empty?.docNo).toBe("");
+    expect(empty?.metadata).toMatchObject({
+      isOffSystem: true,
+      settlementType: "PAYMENT",
+    });
   });
 });

@@ -6,16 +6,25 @@ export type TooltipProviderProps = React.ComponentPropsWithoutRef<
   typeof TooltipPrimitive.Provider
 >;
 
+const TooltipProviderContext = React.createContext(false);
+
+const useHasTooltipProvider = () => React.useContext(TooltipProviderContext);
+
 const TooltipProvider: React.FC<TooltipProviderProps> = ({
   delayDuration = 200,
   skipDelayDuration = 300,
+  children,
   ...props
 }) => (
-  <TooltipPrimitive.Provider
-    delayDuration={delayDuration}
-    skipDelayDuration={skipDelayDuration}
-    {...props}
-  />
+  <TooltipProviderContext.Provider value={true}>
+    <TooltipPrimitive.Provider
+      delayDuration={delayDuration}
+      skipDelayDuration={skipDelayDuration}
+      {...props}
+    >
+      {children}
+    </TooltipPrimitive.Provider>
+  </TooltipProviderContext.Provider>
 );
 TooltipProvider.displayName = TooltipPrimitive.Provider.displayName;
 
@@ -51,8 +60,8 @@ const TooltipContent = React.forwardRef<
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 overflow-hidden rounded-md px-2.5 py-1.5 text-xs font-medium text-white/95",
-          "bg-[var(--tooltip-bg,#0f172a)] border border-white/10 shadow-md",
+          "z-50 max-w-[min(360px,calc(100vw-24px))] overflow-hidden whitespace-normal break-words [overflow-wrap:anywhere] rounded-md px-3 py-2 text-[length:calc(13px*var(--app-font-scale,1))] leading-[calc(20px*var(--app-font-scale,1))] font-medium text-[var(--tooltip-fg,#0f172a)]",
+          "bg-[var(--tooltip-bg,#ffffff)] border border-[color:var(--tooltip-border,rgba(15,23,42,0.12))] shadow-[var(--tooltip-shadow,0_8px_24px_-4px_rgba(15,23,42,0.12),0_2px_6px_-1px_rgba(15,23,42,0.06))]",
           "animate-in fade-in-0 zoom-in-95",
           "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
           "data-[side=bottom]:slide-in-from-top-1.5 data-[side=top]:slide-in-from-bottom-1.5",
@@ -72,7 +81,7 @@ const TooltipArrow = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <TooltipPrimitive.Arrow
     ref={ref}
-    className={cn("fill-[var(--tooltip-bg,#0f172a)]", className)}
+    className={cn("fill-[var(--tooltip-bg,#ffffff)]", className)}
     {...props}
   />
 ));
@@ -83,6 +92,7 @@ export {
   TooltipTrigger,
   TooltipContent,
   TooltipProvider,
+  useHasTooltipProvider,
   TooltipPortal,
   TooltipArrow,
 };

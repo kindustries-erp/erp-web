@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   PackageCheck,
   RotateCcw,
@@ -17,28 +17,19 @@ import {
   salesOrdersCoreApi,
   type ErpSalesOrder,
 } from "@/modules/sales-orders-core/api/salesOrdersCoreApi";
-import { basicMastersApi } from "@/modules/basic-masters/api/basicMastersApi";
-import { useBasicMasterInfinite } from "@/modules/basic-masters/hooks/useBasicMasterInfinite";
 import { useHasPermission } from "@/shared/hooks/useHasPermission";
 import { ErpResource, ErpAction } from "@/modules/system/types/rbac";
 import { Forbidden } from "@/pages/Forbidden";
-import { updateEntityTags } from "@/modules/tags/api/tagsApi";
 import { useT } from "@/core/i18n";
 import { useUIStore } from "@/core/config/uiStore";
 import { DeliveryConfirmModal } from "@/modules/sales-orders-core/components/DeliveryConfirmModal";
 import { useSalesOrdersList } from "@/modules/sales-orders-core/hooks/useSalesOrdersList";
 import { useSalesOrderColumns } from "@/modules/sales-orders-core/hooks/useSalesOrderColumns";
-
+import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 import {
-  SoFormDrawer,
-  type SoForm,
-  type SoLineForm,
-  buildForm,
-  emptyForm,
-  emptyLine,
-  toPayload,
-  calcAmount,
-} from "@/modules/sales-orders-core/components/SoFormDrawer";
+  ErpSalesOrderListSlotDrawer,
+  type SoDrawerSlotTarget,
+} from "@/modules/sales-orders-core/components/ErpSalesOrderListSlotDrawer";
 
 export function ErpSalesOrdersPage() {
   const t = useT();
@@ -60,73 +51,21 @@ export function ErpSalesOrdersPage() {
 
   const list = useSalesOrdersList();
 
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [drawerLoading, setDrawerLoading] = useState(false);
-  const [editing, setEditing] = useState<ErpSalesOrder | null>(null);
-  const [viewOnly, setViewOnly] = useState(true);
-
-  const [form, setForm] = useState<SoForm>(emptyForm);
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const { setDrawer: setSoDrawer, renderSlots: renderSoDrawers } =
+    useV2DockedDrawerSlots<SoDrawerSlotTarget>((target) =>
+      target.id ? `v1-so:${target.id}` : null,
+    );
 
   const [deleteTarget, setDeleteTarget] = useState<ErpSalesOrder | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [cancelTarget, setCancelTarget] = useState<ErpSalesOrder | null>(null);
   const [canceling, setCanceling] = useState(false);
-  const [pendingTagIds, setPendingTagIds] = useState<string[]>([]);
   const [deliveryConfirmItem, setDeliveryConfirmItem] = useState<{
     id: string;
     serialIds: string[];
   } | null>(null);
 
   const [xlsxExportingId, setXlsxExportingId] = useState<string | null>(null);
-
-  const [customerSearch, setCustomerSearch] = useState("");
-  const [itemSearch, setItemSearch] = useState("");
-
-  const {
-    data: customersData,
-    fetchNextPage: fetchNextCustomers,
-    isFetchingNextPage: loadingCustomers,
-  } = useBasicMasterInfinite({
-    search: customerSearch,
-    limit: 50,
-    entities: "customers",
-  });
-
-  const {
-    data: itemsData,
-    fetchNextPage: fetchNextItems,
-    isFetchingNextPage: loadingItems,
-  } = useBasicMasterInfinite({
-    search: itemSearch,
-    limit: 50,
-    entities: "inventoryItems",
-    inventoryItemAttributes: viewOnly ? "" : "CAN_BE_SOLD",
-  });
-
-  const customerOptions = useMemo(() => {
-    return (
-      customersData?.pages.flatMap((p) =>
-        (p.items.customers || []).map((c) => ({
-          value: c.id,
-          label: `${c.code} — ${c.displayName || c.name}`,
-        })),
-      ) || []
-    );
-  }, [customersData]);
-
-  const itemOptions = useMemo(() => {
-    return (
-      itemsData?.pages.flatMap((p) =>
-        (p.items.inventoryItems || []).map((i) => ({
-          value: i.id,
-          label: `${i.sku} — ${i.itemName}`,
-          original: i,
-        })),
-      ) || []
-    );
-  }, [itemsData]);
 
   const [error, setError] = useState<string | null>(null);
 
@@ -137,6 +76,17 @@ export function ErpSalesOrdersPage() {
     window.addEventListener("refresh_erp_data", handleRefresh);
     return () => window.removeEventListener("refresh_erp_data", handleRefresh);
   }, [list]);
+
+  const openCreate = useCallback(() => {
+    setSoDrawer({ id: null, mode: "edit" });
+  }, [setSoDrawer]);
+
+  const openView = useCallback(
+    (item: ErpSalesOrder, mode: "view" | "edit" = "view") => {
+      setSoDrawer({ id: item.id, item, mode });
+    },
+    [setSoDrawer],
+  );
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -161,169 +111,7 @@ export function ErpSalesOrdersPage() {
     return () => {
       window.removeEventListener("open_erp_document", handleOpenDoc);
     };
-  }, []);
-
-  function resetForm() {
-    setForm(emptyForm());
-    setEditing(null);
-    setViewOnly(false);
-    setSaveError(null);
-  }
-
-  function closeDrawer() {
-    setDrawerOpen(false);
-    resetForm();
-    setPendingTagIds([]);
-  }
-
-  async function openCreate() {
-    resetForm();
-    try {
-      const nextNo = await salesOrdersCoreApi.nextNo();
-      setForm((prev) => ({ ...prev, soNo: nextNo }));
-    } catch {
-      // ignore
-    }
-    setDrawerOpen(true);
-  }
-
-  async function openView(item: ErpSalesOrder, mode: "view" | "edit" = "view") {
-    setViewOnly(mode === "view");
-    setSaveError(null);
-    setEditing(item);
-    setForm(buildForm(item));
-    setDrawerLoading(true);
-    setDrawerOpen(true);
-    try {
-      const detail = await salesOrdersCoreApi.get(item.id);
-      const customerName = detail.customerName || item.customerName;
-
-      const mergedDetail = { ...detail, customerName };
-      setEditing(mergedDetail);
-      setForm(buildForm(mergedDetail));
-
-      if (!customerName && detail.customerId) {
-        basicMastersApi
-          .list({
-            search: detail.customerId || undefined,
-            entities: "customers",
-          })
-          .then((res) => {
-            const c = res.items.customers?.find(
-              (x: any) => x.id === detail.customerId,
-            );
-            if (c) {
-              const name = `${c.code} — ${c.displayName || c.name}`;
-              setEditing((prev) =>
-                prev?.id === detail.id ? { ...prev, customerName: name } : prev,
-              );
-            }
-          });
-      }
-    } catch (e) {
-      setError(
-        e instanceof Error ? e.message : "Không thể tải chi tiết sales order",
-      );
-    } finally {
-      setDrawerLoading(false);
-    }
-  }
-
-  function updateLine(index: number, patch: Partial<SoLineForm>) {
-    setForm((prev) => ({
-      ...prev,
-      lines: prev.lines.map((line, i) => {
-        if (i !== index) return line;
-        const next = { ...line, ...patch };
-        return {
-          ...next,
-          amount: calcAmount(next.qtyOrdered, next.unitPrice),
-        };
-      }),
-    }));
-  }
-
-  function addLine() {
-    setForm((prev) => ({ ...prev, lines: [...prev.lines, emptyLine()] }));
-  }
-
-  function removeLine(index: number) {
-    setForm((prev) => ({
-      ...prev,
-      lines:
-        prev.lines.length === 1
-          ? [emptyLine()]
-          : prev.lines.filter((_, i) => i !== index),
-    }));
-  }
-
-  async function handleSave(overrideStatus?: string) {
-    if (viewOnly) {
-      closeDrawer();
-      return;
-    }
-
-    if (!form.soNo.trim()) {
-      setSaveError("Số đơn bán hàng là bắt buộc");
-      return;
-    }
-
-    if (!form.customerId) {
-      setSaveError("Khách hàng là bắt buộc");
-      return;
-    }
-
-    if (
-      !form.lines.length ||
-      form.lines.some((line) => !line.qtyOrdered.trim())
-    ) {
-      setSaveError("Mỗi dòng phải có số lượng đặt hợp lệ");
-      return;
-    }
-
-    setSaving(true);
-    setSaveError(null);
-    try {
-      const payload = {
-        ...toPayload(form),
-        status: overrideStatus || form.status,
-      };
-
-      if (payload.status === "DRAFT") {
-        payload.lines = payload.lines?.map((l) => ({
-          ...l,
-          serialIds: undefined,
-        }));
-      }
-
-      if (editing) {
-        await salesOrdersCoreApi.update(editing.id, payload);
-      } else {
-        const created = await salesOrdersCoreApi.create(payload);
-        // Option B: apply pending tags after create
-        if (pendingTagIds.length > 0 && created?.id) {
-          try {
-            await updateEntityTags(
-              "erp_sales_order",
-              created.id,
-              pendingTagIds,
-            );
-          } catch {
-            // tags are non-critical
-          }
-        }
-      }
-      closeDrawer();
-      if (!editing && list.page !== 1) list.setPage(1);
-      else await list.loadOrders();
-    } catch (e: any) {
-      setSaveError(
-        e?.response?.data?.message || e?.message || "Không thể lưu sales order",
-      );
-    } finally {
-      setSaving(false);
-    }
-  }
+  }, [openView]);
 
   async function handleReserve(item: ErpSalesOrder) {
     setError(null);
@@ -632,40 +420,17 @@ export function ErpSalesOrdersPage() {
         danger
       />
 
-      <SoFormDrawer
-        open={drawerOpen}
-        onClose={closeDrawer}
-        mode={viewOnly ? "view" : editing ? "edit" : "create"}
-        editing={editing}
-        form={form}
-        setForm={setForm}
-        drawerLoading={drawerLoading}
-        saving={saving}
-        saveError={saveError}
-        handleSave={handleSave}
-        onRefresh={list.loadOrders}
-        customerOptions={customerOptions}
-        setCustomerSearch={setCustomerSearch}
-        fetchNextCustomers={fetchNextCustomers}
-        loadingCustomers={loadingCustomers}
-        itemOptions={itemOptions}
-        setItemSearch={setItemSearch}
-        fetchNextItems={fetchNextItems}
-        loadingItems={loadingItems}
-        addLine={addLine}
-        removeLine={removeLine}
-        updateLine={updateLine}
-        pendingTagIds={pendingTagIds}
-        onPendingTagsChange={setPendingTagIds}
-        onToggleEdit={
-          viewOnly &&
-          canUpdate &&
-          editing &&
-          !["CANCELLED"].includes(editing.status || "DRAFT")
-            ? () => setViewOnly(false)
-            : undefined
-        }
-      />
+      {renderSoDrawers((slotTarget, slot) => (
+        <ErpSalesOrderListSlotDrawer
+          target={slotTarget}
+          canUpdate={canUpdate}
+          onClose={slot.close}
+          onSaved={async (created) => {
+            if (created && list.page !== 1) list.setPage(1);
+            else await list.loadOrders();
+          }}
+        />
+      ))}
 
       <DeliveryConfirmModal
         open={!!deliveryConfirmItem}

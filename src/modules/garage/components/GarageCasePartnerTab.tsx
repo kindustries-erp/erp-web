@@ -34,9 +34,8 @@ export interface GarageCasePartnerActionOptions {
     | "customer_details"
     | "partner_details"
     | "financials"
-    | "linked_docs"
     | "sync_history";
-  subTabKey?: "details" | "financials" | "linked_docs" | "partner";
+  subTabKey?: "details" | "financials" | "partner";
   editMode?: boolean;
 }
 
@@ -67,7 +66,7 @@ export function GarageCasePartnerTab({
     queryKey: ["garage-cases-by-customer", branchId, customerCode],
     queryFn: () => {
       if (!customerCode) return Promise.resolve([]);
-      return garageApi.getCasesByCustomer(branchId || "", customerCode);
+      return garageApi.getCasesByCustomer(customerCode);
     },
     enabled: !!customerCode,
   });

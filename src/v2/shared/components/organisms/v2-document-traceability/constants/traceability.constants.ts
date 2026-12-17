@@ -97,7 +97,7 @@ export const DOC_TYPE_META: Record<
     badgeCls: "bg-muted text-foreground border-border   ",
   },
   GARAGE_CASE: {
-    label: "RO / QTO",
+    label: "PDV",
     fullTitleKey: "v2.traceability.docType.garageCase",
     badgeCls: "bg-muted text-muted-fg border-border   ",
   },

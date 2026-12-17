@@ -60,7 +60,7 @@ export function ProcurementListPage<T extends { id: string }>({
 }: ProcurementListPageProps<T>) {
   const { t } = useV2Translation();
   const state = useProcurementList(config);
-  const { drawer } = state;
+  const { renderDrawers } = state;
   const columns = React.useMemo(
     () => display.buildColumns(t, state.openView),
     [display, state.openView, t],
@@ -113,50 +113,51 @@ export function ProcurementListPage<T extends { id: string }>({
       }
       overlays={
         <>
-          {drawer && (
-            <React.Fragment key={`${drawer.id ?? "new"}-${drawer.mode}`}>
-              {display.renderDrawer({
-                open: true,
-                documentId: drawer.id,
-                mode: drawer.mode,
-                canUpdate: state.canUpdate,
-                onClose: state.closeDrawer,
-                queryKey: config.queryKey,
-                api: config.api,
-                fromRequestId: drawer.fromRequestId ?? null,
-                approval: state.approval.gate,
-                approvalConfigPath: config.approvalConfigPath,
-                directConfirm: Boolean(config.directConfirmWhenApprovalOff),
-                requestApi: config.requestApi,
-                onTransition: (action, row) => {
-                  const target = resolveDrawerTarget<T>(row, drawer.id);
-                  if (target) state.start(target, action);
-                },
-                onSaved: state.openSaved,
-                receive:
-                  config.receiveHref && config.canReceive && state.canReceive
-                    ? {
-                        canReceive: (order) =>
-                          config.canReceive?.(order as unknown as T) ?? false,
-                        onReceive: (row) => {
-                          const target = resolveDrawerTarget<T>(row, drawer.id);
-                          if (target) state.receive(target);
-                        },
-                      }
-                    : undefined,
-                receiptHistory: config.loadReceipts
+          {renderDrawers((slotDrawer, slot) =>
+            display.renderDrawer({
+              open: true,
+              documentId: slotDrawer.id,
+              mode: slotDrawer.mode,
+              canUpdate: state.canUpdate,
+              onClose: slot.close,
+              queryKey: config.queryKey,
+              api: config.api,
+              fromRequestId: slotDrawer.fromRequestId ?? null,
+              approval: state.approval.gate,
+              approvalConfigPath: config.approvalConfigPath,
+              directConfirm: Boolean(config.directConfirmWhenApprovalOff),
+              requestApi: config.requestApi,
+              onTransition: (action, row) => {
+                const target = resolveDrawerTarget<T>(row, slotDrawer.id);
+                if (target) state.start(target, action);
+              },
+              onSaved: (id) => slot.update({ id, mode: "view" }),
+              receive:
+                config.receiveHref && config.canReceive && state.canReceive
                   ? {
-                      load: config.loadReceipts,
-                      onOpen: state.openReceipt,
+                      canReceive: (order) =>
+                        config.canReceive?.(order as unknown as T) ?? false,
+                      onReceive: (row) => {
+                        const target = resolveDrawerTarget<T>(
+                          row,
+                          slotDrawer.id,
+                        );
+                        if (target) state.receive(target);
+                      },
                     }
                   : undefined,
-                canCreateOrder: state.canCreate && Boolean(config.poHref),
-                onOrderFromRequest: (row) => {
-                  const target = resolveDrawerTarget<T>(row, drawer.id);
-                  if (target) state.orderFromRequest(target);
-                },
-              })}
-            </React.Fragment>
+              receiptHistory: config.loadReceipts
+                ? {
+                    load: config.loadReceipts,
+                    onOpen: state.openReceipt,
+                  }
+                : undefined,
+              canCreateOrder: state.canCreate && Boolean(config.poHref),
+              onOrderFromRequest: (row) => {
+                const target = resolveDrawerTarget<T>(row, slotDrawer.id);
+                if (target) state.orderFromRequest(target);
+              },
+            }),
           )}
           <ProcurementListModals config={config} state={state} />
         </>

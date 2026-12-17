@@ -36,7 +36,7 @@ Module Hóa đơn Điện tử quản lý tập trung toàn bộ hóa đơn đ�
   - Frontend kết nối thời gian thực qua Server-Sent Events (`useInvoiceSyncProgress`) để hiển thị Notification banner tiến trình đồng bộ GDT, cảnh báo mật khẩu/captcha hoặc tỷ lệ thành công.
 - **Drawer Đồng bộ hóa đơn (lai V1/V2)**:
   - Container V1 `InvoiceImportSyncDrawer` giữ hook, SSE, store; không import organism anh em. Modal XML, chi tiết HĐ và bảng kết quả XML đi qua slot do `ErpInvoicesTabSyncDrawers` cung cấp (xem mục 3.8).
-  - Giao diện là `InvoiceSyncDrawer` v2 (`src/v2/modules/finance-invoice/drawers/`), bố cục giống drawer Xuất Excel Garage: cột trái là tiến độ/kết quả hoặc luồng file XML; cột phải là **một** section "Điều kiện đồng bộ" gồm: pill Nguồn (Từ hệ thống / Tải file lên), pill Chiều (Mua vào / Bán ra), dòng trạng thái tài khoản Cổng Thuế (`InvoiceSyncCredentialRow`), pill kỳ `V2PeriodPicker` (Tuần / Tháng / Quý / Tùy chỉnh), dòng ước tính và nút "Bắt đầu đồng bộ" full width.
+  - Giao diện là `InvoiceSyncDrawer` v2 (`src/v2/core/invoices/drawers/`), bố cục giống drawer Xuất Excel Garage: cột trái là tiến độ/kết quả hoặc luồng file XML; cột phải là **một** section "Điều kiện đồng bộ" gồm: pill Nguồn (Từ hệ thống / Tải file lên), pill Chiều (Mua vào / Bán ra), dòng trạng thái tài khoản Cổng Thuế (`InvoiceSyncCredentialRow`), pill kỳ `V2PeriodPicker` (Tuần / Tháng / Quý / Tùy chỉnh), dòng ước tính và nút "Bắt đầu đồng bộ" full width.
   - Nút "Tải lại XML" nằm ở footer (`invoiceSyncDrawer.actions.ts`, căn trái), không nằm trong section. Dùng `bulkDownloadXml({direction})`, không nhận kỳ.
   - Kỳ chọn qua `useInvoiceSyncPeriod` (`unit`: week | month | quarter | custom). Chỉ ở "Tùy chỉnh" mới sửa được hai ô ngày; không giới hạn độ dài khoảng ngày, API tự chia cửa sổ.
   - Ước tính số lượt quét dùng cửa sổ 9 ngày (`GDT_QUERY_WINDOW_DAYS`, mặc định API 9).
@@ -358,7 +358,7 @@ export interface ErpInvoice {
 - `get(id)`: Lấy chi tiết 1 hóa đơn kèm items, cấn trừ, files.
 - `create(payload)` / `update(id, payload)`: Tạo mới hoặc cập nhật hóa đơn.
 - `remove(id)` / `cancel(id)`: Xóa mềm hoặc hủy hóa đơn.
-- `postInvoice(id, payload)` / `unpostInvoice(id)`: Hạch toán hoặc hủy hạch toán sổ cái.
+- `unpostInvoice(id)`: Gỡ bút toán sổ cũ. Không còn hàm hạch toán; drawer và màn hàng loạt V1 chỉ xem và gỡ.
 - `bulkSetBranch(ids, branchId)`: Gán chi nhánh hàng loạt.
 - `bulkSetNotes(ids, notes)`: Cập nhật ghi chú hàng loạt.
 - `linkVouchers(id, payload)` / `unlinkVoucher(id, voucherId)`: Gán/Hủy cấn trừ sao kê.
@@ -432,44 +432,32 @@ bun run lint:check
 
 ---
 
-## 7. Trang V2 Hóa đơn (tạm dừng, giữ code)
+## 7. Chuẩn Hóa V2 Hóa Đơn Điện Tử (`src/v2/core/invoices/` + `src/v2/modules/invoices-finance/`)
 
-**Trạng thái hiện tại**: erp-invoice dùng **V1** (`ErpInvoicesPage`, `SpreadsheetPageTemplate`). Route `/v2/invoices` và đăng ký page V2 đã gỡ khỏi `v2RouteConfig.ts` và `v2PageRegistry.tsx` nên /v2/invoices hiện không có trang. Code module V2 vẫn giữ tại `src/v2/modules/finance-invoice/` để làm tiếp khi có thời gian; không có file nào bị xóa.
+**Trạng thái hiện tại**: Mã nguồn V2 được chuẩn hóa theo kiến trúc React V2 4 tầng và đồng bộ tên module khớp với BE (`invoices-finance`):
+- **Core Family (`src/v2/core/invoices/`)**: Chứa domain types/rules (`domain/invoice.types.ts`, `invoiceLookup.rule.ts`, `invoiceShape.logic.ts`, `invoiceDashboard.logic.ts`), i18n song ngữ `v2.invoices.*` (`locales/invoices.{vi,en,locale}.ts`), Molecule `V2InvoiceNoCell` (`Eye` mở chi tiết + 2 dòng Số HĐ / Ký hiệu kèm tooltip HĐ liên quan + copy riêng từng giá trị), cấu hình cột (`invoiceColumns.base.tsx`, `invoiceColumns.audit.tsx`, `invoiceColumns.helper.tsx`, `invoiceShape.columns.tsx`), Context Menu 3 nhóm (`invoiceRowActions.tsx`: `Tra cứu`, `Thao tác`, `Cấu hình`), `InvoiceShapeDashboard`, `InvoiceShapeDetailDrawer` (3 tab `Thông tin`, `Đối tượng`, `Tài liệu`, thông tin tra cứu NCC và mode `edit` chi nhánh `branchIds` + ghi chú), `InvoiceSyncDrawer`, `InvoiceDetailDrawerById` và nhóm modal ghép chứng từ `invoice-link-selection/` (`api/linkSources/`).
+- **Business Module (`src/v2/modules/invoices-finance/`)**: Đổi tên từ `src/v2/modules/finance-invoice/` thành `src/v2/modules/invoices-finance/` khớp BE; gồm `api/financeInvoiceV2Api.ts` (`invoicesFinanceApi` + alias `financeInvoiceV2Api`), query adapters, hooks (`useInvoiceBranchesQuery`, `useInvoiceMutations`, `useInvoiceShapeQuery`, `useInvoiceDetailQuery`, `useInvoiceColumnOptions`), `InvoiceShapePage` (`InvoicesFinancePage`), `InvoiceShapePage.tabs.tsx`, `InvoiceShapeOverlays.tsx`, `useInvoicePageActions.ts`. Các file composition & legacy (`src/App.tsx`, `v2PageRegistry.tsx`, `v2/app/composition/*`, `src/modules/erp-invoices-core/*`) import qua `@/v2/modules/invoices-finance` và `@/v2/core/invoices`.
 
-### 7.1. Phạm vi đã làm sẵn trên V2 (chưa đăng ký route)
-- **Tab**: Tổng quan (`InvoiceShapeDashboard`), Hóa đơn mua vào (`IN`), Hóa đơn bán ra (`OUT`).
-- **Drawer chi tiết** (`InvoiceShapeDetailDrawer`): chỉ đọc, mở qua `?overlay=invoice:<id>`, dữ liệu từ `useInvoiceDetailQuery`.
-- **Chưa có** (đợt sau): sửa, hạch toán, bulk, net-off, đồng bộ/import, xuất Excel/PDF, tab Tài chính và Chứng từ liên kết, tải PDF gốc.
+### 7.1. Modal chọn chứng từ ghép nối trên V2
+- `src/v2/shared/components/molecules/v2-link-selection-modal/`: khung `V2LinkSelectionModal` (bọc `V2Modal`, footer Hủy; tách sạch import locale khỏi `core/invoices`).
+- `src/v2/core/invoices/components/organisms/invoice-link-selection/`: `V2LinkPickerModal`, `useV2LinkPicker`, `V2PurchaseOrderSelectionModal`, `V2SalesOrderSelectionModal`, `V2BankNetOffSelectionModal` (sao kê / sổ quỹ / gợi ý khớp qua `useV2BankNetOffPicker`), `V2InvoiceSelectionModal` (garage đợt 2 qua `api/linkSources/invoiceLinkApi.ts`).
 
-### 7.1b. Modal chọn chứng từ ghép nối trên V2 (Đợt 2)
-- `src/v2/shared/components/molecules/v2-link-selection-modal/`: khung `V2LinkSelectionModal` (bọc `V2Modal`, footer Hủy).
-- `src/v2/modules/finance-invoice/components/organisms/invoice-link-selection/`: `V2LinkPickerModal` (bảng một dòng, nút "Chọn" trong ô), hook `useV2LinkPicker`, `V2PurchaseOrderSelectionModal`, `V2SalesOrderSelectionModal`. PO/SO: chọn là xong.
-- Tab cấn trừ: một nhóm ba nút loại trừ nhau Sao kê | Sổ quỹ | Gợi ý khớp (`NetOffView`); lựa chọn giữ khi đổi tab. Modal cỡ `2xl` (`V2LinkSelectionModal` mặc định).
-- Sao kê / Sổ quỹ (`V2BankNetOffSelectionModal`, hook `useV2BankNetOffPicker`, helper `bankNetOff.helper.ts`, cột `bankNetOff.columns.tsx`): chọn nhiều dòng, số tiền cấn trừ từng dòng kẹp trong phần còn lại, xác nhận một lần → `onSelect([{id, amount}])`. Đổi nguồn Sao kê/Sổ quỹ (`sourceType` BANK/CASH) giữ lựa chọn; nút "Gợi ý khớp" lấy `POST /api/v1/erp-invoices/smart-net-off-suggestions` (`useV2NetOffSuggestions`) và chỉ hiện các gợi ý, kèm nhãn mức khớp. Phân trang/tìm kiếm dùng bảng server của V2 (không có thanh riêng).
-- Chưa có: giao dịch ngoài sổ (nhập tay, danh mục), panel phải/công nợ của drawer, Garage.
-- API chỉ đọc: `api/linkSources/` (`purchaseOrderLinkApi`, `salesOrderLinkApi`) qua `v2HttpClient`.
-- Chưa có: Garage, giao dịch ngoài sổ. Drawer hóa đơn V1 vẫn dùng modal V1 cho đến khi nối (Task 3.1).
+### 7.2. Dữ liệu, Chi nhánh & API V2
+- **Client**: `src/v2/modules/invoices-finance/api/financeInvoiceV2Api.ts` (`v2HttpClient`, không import từ `@/modules`).
+- **Endpoints V2 đang dùng**: `GET /api/v2/invoices` (list), `GET /api/v2/invoices/column-options` (`ColumnOptionsInvoiceQueryDto`), `GET/PATCH/DELETE /api/v2/invoices/:id` (chi tiết, cập nhật `branchIds`/`notes`, xóa hóa đơn nháp), và **`GET /api/v2/branches`** (`listBranches` + `useInvoiceBranchesQuery`) thay hoàn toàn danh sách mẫu `BRANCHES` trước đây cho cột Chi nhánh, filter `branchIds` và select box trong Detail Drawer.
+- **Endpoints V1 còn lại**: `GET /api/v1/erp-invoices/stats`, `/dashboard/stats`, `/dashboard/partners`, tải XML/PDF gốc qua `getLegacyDownloadUrl` & `downloadAttachmentsZip`.
+- **Cấn trừ hóa đơn V2**: đi qua `/api/v2/netoff-flow-finance` (`api/invoiceNetoffApi.ts`): cấn bằng `POST allocations` + `Idempotency-Key`; drawer có tab "Cấn trừ" (`InvoiceDrawerWithNetoff` truyền `netoffContent` vào core, danh sách `InvoiceNetoffList`, bỏ cấn có xác nhận, ẩn khi API trả 403). Modal chọn dòng tiền nhận `maxTotal` = số còn phải cấn; chọn lại dòng đã cấn là cộng thêm. Cần quyền sửa sao kê/sổ quỹ và xem hóa đơn. Danh sách giao dịch và gợi ý trong modal vẫn đọc API V1.
+- **Tham số list (`invoiceQueryAdapter.ts`)**: hỗ trợ `direction`, `sort=-key,key`, `date_ranges`, `column_operators`, `column_filters` (bao gồm `branchIds`), `column_search`, `summary_keys`.
+- **Dữ liệu mẫu (`api/sampleMode.ts`, `isInvoiceSampleMode`)**: chỉ dùng khi `MODE=test` hoặc thiếu `VITE_API_BASE_URL`. Lỗi API thật không tự fallback dữ liệu mẫu.
 
-### 7.2. Dữ liệu và API
-- Client: `api/financeInvoiceV2Api.ts` qua `v2HttpClient`. List và column-options gọi `/api/v2/invoices` (và `/api/v2/invoices/column-options`); các endpoint còn lại vẫn `/api/v1/erp-invoices`. Module V2 **không import code V1** (kiểm tra bằng grep `from "@/modules` trong `src/v2/modules/finance-invoice`).
-- Endpoint dùng: `GET /api/v2/invoices` (list), `GET /api/v2/invoices/column-options`, `GET /api/v1/erp-invoices/:id` (chi tiết, bọc `data`), `GET /api/v1/erp-invoices/stats?direction` (KPI tháng), `GET /api/v1/erp-invoices/dashboard/stats` (cashTrend cashIn/cashOut/vatIn/vatOut), `GET /api/v1/erp-invoices/dashboard/partners`.
-- Tham số list (`api/adapters/invoiceQueryAdapter.ts`): `direction`, `sort=-key,key` (không còn `sort_by`/`sort_order`), `date_from`/`date_to` dạng `YYYY-MM-DD`, `column_filters`, `column_search`. Column-options gửi chiều hóa đơn trong `filters` (không có param `direction`), trang kế đọc từ `next`.
-- DTO: `api/dtos/invoice.dto.ts`. Số tiền API v2 là `number`; list gửi `summary_keys` (`invoiceQueryAdapter.ts`) và nhận `summaries[key] = { total, pageSubtotal, cumulative } | null` (`invoice.dto.ts`). `toInvoiceSummary` (`invoiceRowAdapter.ts`) giữ nguyên key API trả về, không điền 0 cho key thiếu. Sample mode (`invoiceShape.logic.ts`) tính cùng shape theo `summaryKeys`. Có `netOffAmount` và `remainingAmount` từ server.
-- Cột V2: `invoiceNo`, `invoiceDate`, `partner`, `preVatAmount`, `vatAmount`, `totalAmount`, `taxInvoiceStatus`, `posting`, `branchId` (overview); thêm `vatRate` (KCT/KTT khi -1/-2), `discountAmount`, `netOffAmount`, `remainingAmount`, `note` (audit); OUT thêm `settlementOrder`, `licensePlate`.
-- **Trạng thái tích hợp**: bảng V2 chưa được gắn vào trang `/invoices` (V1 vẫn chạy). Lọc chi nhánh còn dùng danh sách mẫu `BRANCHES` nên chưa lọc đúng với dữ liệu thật.
-- Dashboard: `domain/rules/invoiceDashboard.logic.ts` (thuần, có test) dựng KPI (VAT = tổng - trước thuế; VAT ròng = VAT đầu ra - VAT đầu vào), chuỗi biểu đồ và cơ cấu đối tác top 5 theo số bán ra.
-- Dữ liệu mẫu (`api/sampleMode.ts`, `isInvoiceSampleMode`) chỉ dùng khi `MODE=test` hoặc thiếu `VITE_API_BASE_URL`. **Lỗi API thật không được thay bằng dữ liệu mẫu.**
-
-### 7.3. Bảng và preference
-- Table IDs: `erp-invoices-table-IN` / `erp-invoices-table-OUT`. Preference qua `v2ColumnPreferencesStorage` / `v2ViewPresetStorage` (store riêng `useV2TablePreferencesStore`). Cấu hình V1 chỉ được **chép một lần** sang V2 (`migrateV1TablePreferences`, bỏ alias `_2`/`__n`); sau đó không đồng bộ ngược. Sort và filter cột không nằm trong preference V2.
-- Header filter động: `createInvoiceFetchOptions` (`api/queries/useInvoiceColumnOptions.ts`) gọi `financeInvoiceV2Api.getColumnOptions`.
-- Cầu nối query V1⇄V2 (`erp-invoices-tab/hooks/useInvoiceV2Bridge.ts`) và cột V2 cho V1 (`useInvoiceV2Columns.tsx`) hiện không còn được V1 dùng; giữ file để tham khảo khi làm tiếp.
-- Thử nghiệm gắn bảng V2 vào tab V1 đã làm rồi gỡ bỏ (chưa commit, không còn trong code). Việc gắn lại cần QC trên trình duyệt trước khi commit.
+### 7.3. Bảng, Context Menu & Preference
+- **Cột Chi nhánh & Column Options**: `invoiceShape.columns.tsx` truyền tùy chọn chi nhánh thật từ `useInvoiceBranchesQuery()` (`/api/v2/branches`), hỗ trợ `(Trống)` (`__BLANK__`) và lọc đa chi nhánh trên `branchIds`.
+- **Cột Số hóa đơn (`V2InvoiceNoCell`)**: Nút `Eye` mở Drawer chi tiết, dòng 1 hiển thị Số HĐ + badge tooltip HĐ liên quan (thay thế/điều chỉnh) + nút copy Số HĐ, dòng 2 hiển thị Ký hiệu + nút copy Ký hiệu độc lập.
+- **Context Menu 3 nhóm (`buildInvoiceRowActions`)**: Nhóm `Tra cứu` (`Chi tiết`, `Đối chiếu chứng từ`, `Tra cứu NCC`, `Tải XML`, `Tải PDF gốc`/`Tải tệp đính kèm`), Nhóm `Thao tác` (`Sửa`, `Ghép sao kê`), Nhóm `Cấu hình` (`Xóa` với xác nhận xóa nháp).
+- **Table IDs**: `erp-invoices-table-IN` / `erp-invoices-table-OUT`, lưu preference qua `v2ColumnPreferencesStorage` / `v2ViewPresetStorage`.
 
 ### 7.4. Kiểm thử
-- Unit: `invoiceRowAdapter.test.ts`, `financeInvoiceV2Api.test.ts` (khóa đường dẫn API), `invoiceDashboard.logic.test.ts`, `useInvoiceV2Bridge.test.ts`.
-- Integration: `tests/integration/ErpInvoiceV2ModulePage.test.tsx` (dữ liệu mẫu).
-- Chưa kiểm tay trên trình duyệt với dữ liệu thật.
+- Unit & Integration tests (`vitest`) nằm co-located trong `src/v2/core/invoices/**` và `src/v2/modules/invoices-finance/**` (`V2InvoiceNoCell.test.tsx`, `invoiceLookup.rule.test.ts`, `invoiceRowActions.test.tsx`, `invoiceShape.columns.test.tsx`, `InvoiceShapeDetailDrawer.test.tsx`, `financeInvoiceV2Api.test.ts`, `ErpInvoiceV2ModulePage.test.tsx`, v.v.) cùng CI checks `bun run check:ci`.
 
 ---
 
@@ -496,3 +484,10 @@ bun run lint:check
 - Kiểu dùng chung: `src/v2/shared/types/v2-pagination.ts` (`V2PaginationMeta`, `V2PaginatedResponse`, `V2PaginatedResponseWithSummaries`).
 - Bảng V2 vẫn nhận `V2FetchOptionsResult` (`items`, `total`, `next`). API client dùng `toFetchOptionsResult` (`src/v2/shared/utils/v2FetchOptionsAdapter.ts`) để đổi; `V2StandardTable` không đổi.
 - Lớp API client V1 đổi wire sang kiểu phẳng cũ bằng `fromPaginatedWire` / `fromColumnOptionsWire` (`src/shared/types/pagination.ts`), nên màn hình V1 không đổi.
+
+## Hóa đơn V2 (`src/v2/modules/invoices-finance`): cấn trừ, liên kết, tìm kiếm
+
+- Drawer `InvoiceShapeDetailDrawer` (core/invoices) cỡ `MD`, tab điều khiển được; header có nút Chỉnh sửa và nút quay về chế độ xem (`onToggleEdit`/`onCancelEdit`), mobile đưa Chỉnh sửa xuống footer. Footer theo tab: tab cấn trừ chỉ có Đóng và Cấn trừ.
+- Tab "Cấn trừ & liên kết" do module cấp qua `netoffTab` (`drawers/InvoiceDrawerWithNetoff.tsx`): `NetoffPanel perspective="target"` của `core/netoff` + `InvoiceVoucherLinks`. Hook `useInvoiceNetoff` (giữ `Idempotency-Key` khi gửi lại) và `useInvoiceVoucherLinks`. Không có quyền xem dòng tiền (403) thì ẩn tab.
+- Menu dòng "Cấn trừ" mở drawer ngay tab này. Trang V2 không còn dùng `V2BankNetOffSelectionModal`; modal đó vẫn còn vì drawer hóa đơn V1 dùng.
+- Hai tab danh sách có `toolbar.search` (server). `INVOICE_SEARCH_COLUMNS` phía API: cột ngày phải bọc `to_char`, không thì `lower(date)` làm mọi từ khóa lỗi 500.

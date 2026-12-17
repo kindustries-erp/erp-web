@@ -19,6 +19,7 @@ import type { V2DropdownGroup } from "@/v2/shared/components/molecules/v2-dropdo
 import { V2SplitButton } from "@/v2/shared/components/molecules/v2-split-button";
 import { V2TableFilterChip } from "@/v2/shared/components/molecules/v2-table-filter-chip";
 import { V2TableSelectionChip } from "@/v2/shared/components/molecules/v2-table-selection-chip";
+import { useMinimumSpin } from "@/v2/shared/hooks/useMinimumSpin";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2TableToolbarConfig } from "../V2StandardTable.type";
 
@@ -57,6 +58,8 @@ export const V2StandardTableMobileToolbar: React.FC<
   onOpenSheet,
 }) => {
   const { t } = useV2Translation();
+  const { spinning: refreshSpinning, trigger: triggerRefreshSpin } =
+    useMinimumSpin(Boolean(loading));
   const filterGroup = config?.filterGroup;
   const activeGroup = filterGroup?.items.find(
     (item) => item.key === filterGroup.activeKey,
@@ -140,11 +143,14 @@ export const V2StandardTableMobileToolbar: React.FC<
             <V2Icon
               icon={RefreshCw}
               size={16}
-              className={loading ? "animate-spin" : undefined}
+              className={refreshSpinning ? "animate-spin" : undefined}
             />
           }
           disabled={loading}
-          onClick={config.onRefresh}
+          onClick={() => {
+            triggerRefreshSpin();
+            config.onRefresh?.();
+          }}
         />
       )}
       {config?.create && (

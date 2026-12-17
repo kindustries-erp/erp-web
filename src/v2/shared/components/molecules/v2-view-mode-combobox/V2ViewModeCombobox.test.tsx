@@ -96,19 +96,17 @@ describe("V2ViewModeCombobox", () => {
     expect(screen.getByText("4")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("option", { name: /Mới/ }));
     expect(onChange).toHaveBeenCalledWith("new");
-    expect(
-      screen.queryByRole("listbox", { name: "Bộ lọc dữ liệu" }),
-    ).toBeNull();
+    expect(screen.queryByRole("listbox", { name: "Bộ lọc" })).toBeNull();
   });
 
   it("chỉ có filter group thì không hiện mục Chế độ xem", () => {
     render(
       <V2ViewModeCombobox filterGroup={{ ...filterGroup, activeKey: "new" }} />,
     );
-    expect(
-      screen.getByRole("button", { name: "Bộ lọc dữ liệu" }),
-    ).toHaveTextContent("Mới");
-    fireEvent.click(screen.getByRole("button", { name: "Bộ lọc dữ liệu" }));
+    expect(screen.getByRole("button", { name: "Bộ lọc" })).toHaveTextContent(
+      "Mới",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Bộ lọc" }));
     expect(screen.queryByRole("option", { name: /Tổng quan/ })).toBeNull();
     expect(screen.getByRole("option", { name: /Tất cả/ })).toBeInTheDocument();
   });

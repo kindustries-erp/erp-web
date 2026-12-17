@@ -66,6 +66,12 @@ export function useV2FilterPresets({
   applyQuery,
   editorSource,
 }: UseV2FilterPresetsOptions) {
+  const [dialog, setDialog] = React.useState<
+    { mode: "create" } | { mode: "edit"; preset: V2FilterPreset } | null
+  >(null);
+  const [pendingDeleteKey, setPendingDeleteKey] = React.useState<string | null>(
+    null,
+  );
   const currentQuery = React.useMemo(() => toPresetQuery(query), [query]);
   const activeGroupKey = filterGroup?.activeKey;
   const activeKey = findMatchingPreset(
@@ -145,6 +151,20 @@ export function useV2FilterPresets({
     defaultGroupKey: activeGroupKey ?? V2_FILTER_GROUP_ALL_KEY,
     editorSource,
     canCreate: presets.length < V2_FILTER_PRESETS_MAX,
+    dialog,
+    openCreate: () => setDialog({ mode: "create" }),
+    openEdit: (key: string) => {
+      const preset = presets.find((item) => item.key === key);
+      if (preset) setDialog({ mode: "edit", preset });
+    },
+    closeDialog: () => setDialog(null),
+    pendingDeleteKey,
+    requestDelete: (key: string) => setPendingDeleteKey(key),
+    cancelDelete: () => setPendingDeleteKey(null),
+    confirmDelete: () => {
+      if (pendingDeleteKey !== null) remove(pendingDeleteKey);
+      setPendingDeleteKey(null);
+    },
     isNameTaken,
     select,
     clearActive,

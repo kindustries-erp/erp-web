@@ -68,12 +68,35 @@ export const sumProcurementLines = (
 /** Mã lỗi dòng đầu tiên gặp phải, hoặc null nếu hợp lệ. */
 export type ProcurementLinesError = "empty" | "itemName" | "itemCode" | "qty";
 
-/** Mã hàng bắt buộc khi `itemCodeRequired` (đơn mua Garage). */
+/**
+ * Dòng trắng: chưa nhập mã, tên, mô tả, đơn giá và số lượng còn mặc định.
+ * Khi dòng hàng tùy chọn (PR Garage), dòng trắng bị bỏ qua lúc kiểm và lúc gửi.
+ */
+export const isBlankProcurementLine = (
+  line: ProcurementLineFormValue,
+): boolean =>
+  !line.itemCode.trim() &&
+  !line.itemName.trim() &&
+  !line.description.trim() &&
+  !line.price.trim() &&
+  ["", "1"].includes(line.qty.trim());
+
+/** Bỏ dòng trắng (dùng khi dòng hàng tùy chọn). */
+export const withoutBlankProcurementLines = (
+  lines: ProcurementLineFormValue[],
+): ProcurementLineFormValue[] =>
+  lines.filter((l) => !isBlankProcurementLine(l));
+
+/**
+ * Mã hàng bắt buộc khi `itemCodeRequired` (đơn mua Garage).
+ * `allowEmpty` (PR Garage): không có dòng nào vẫn hợp lệ.
+ */
 export const validateProcurementLines = (
   lines: ProcurementLineFormValue[],
   itemCodeRequired = false,
+  allowEmpty = false,
 ): ProcurementLinesError | null => {
-  if (lines.length === 0) return "empty";
+  if (lines.length === 0) return allowEmpty ? null : "empty";
   if (lines.some((l) => !l.itemName.trim())) return "itemName";
   if (itemCodeRequired && lines.some((l) => !l.itemCode.trim()))
     return "itemCode";

@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cashTransactionApi } from "../cashTransactionApi";
 import type {
   CashTransactionDto,
-  CashTransactionPostRequestDto,
   CashTransactionUpdateDto,
 } from "../dtos/cashTransaction.dto";
 import { cashTransactionKeys } from "../queries/cashTransactionKeys";
@@ -12,11 +11,8 @@ export interface SaveCashTransactionInput {
   transactionId: string;
   /** Null khi không có thay đổi thông tin (không gọi PATCH) */
   infoPatch: CashTransactionUpdateDto | null;
-  /** Hạch toán: bật thì POST, tắt khi đã ghi sổ thì UNPOST, tắt khi chưa ghi thì bỏ qua */
-  accounting:
-    | { mode: "POST"; payload: CashTransactionPostRequestDto }
-    | { mode: "UNPOST" }
-    | { mode: "SKIP" };
+  /** Sổ cũ chỉ còn gỡ bút toán đã ghi */
+  accounting: { mode: "UNPOST" } | { mode: "SKIP" };
 }
 
 /** Thông điệp gốc từ API (nếu có); UI tự dịch theo bước lỗi */
@@ -27,7 +23,7 @@ const serverMessage = (error: unknown): string | undefined =>
   undefined;
 
 /**
- * Lưu thông tin rồi hạch toán. Hai bước không nguyên tử: nếu bước sau lỗi thì bước trước đã lưu,
+ * Lưu thông tin rồi gỡ bút toán cũ nếu được yêu cầu. Hai bước không nguyên tử: nếu bước sau lỗi thì bước trước đã lưu,
  * nên lỗi mang theo `step` và luôn làm mới giao dịch để UI hiển thị đúng trạng thái thực.
  */
 export function useSaveCashTransactionMutation() {
@@ -53,12 +49,7 @@ export function useSaveCashTransactionMutation() {
 
       if (accounting.mode === "SKIP") return undefined;
       try {
-        if (accounting.mode === "UNPOST")
-          return await cashTransactionApi.unpostTransaction(transactionId);
-        return await cashTransactionApi.postTransaction(
-          transactionId,
-          accounting.payload,
-        );
+        return await cashTransactionApi.unpostTransaction(transactionId);
       } catch (error) {
         throw new CashTransactionSaveError(
           accounting.mode,

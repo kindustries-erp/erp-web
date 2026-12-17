@@ -12,6 +12,12 @@ describe("buildWorkflowFileName", () => {
       "garage-workflow-end-user-20260105",
     );
   });
+
+  it("có phiên bản thì thêm hậu tố bản", () => {
+    expect(
+      buildWorkflowFileName("dev", new Date(2026, 11, 1), "2026-10-19"),
+    ).toBe("garage-workflow-dev-ban-2026-10-19-20261201");
+  });
 });
 
 describe("unionBounds", () => {

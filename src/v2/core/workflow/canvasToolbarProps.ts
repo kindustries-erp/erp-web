@@ -23,6 +23,7 @@ export function buildToolbarLabels(t: Translate): WorkflowCanvasToolbarLabels {
     completed: t("workflow.legend.completed", "Kết thúc (mã 3)"),
     cancelled: t("workflow.legend.cancelled", "Hủy (mã 9)"),
     canvasLabel: t("workflow.toolbar.canvasLabel", "Sơ đồ:"),
+    versionLabel: t("workflow.toolbar.versionLabel", "Phiên bản:"),
     flowsLabel: t("workflow.toolbar.flowsLabel", "Luồng tự động:"),
     flowAll: t("workflow.toolbar.flowAll", "Tất cả luồng"),
     flowAllHint: t(
@@ -45,4 +46,22 @@ export function buildToolbarFlows(
     title: t(flow.title.key, flow.title.fallback),
     description: t(flow.description.key, flow.description.fallback),
   }));
+}
+
+/** Chữ của phần phiên bản: hậu tố bản hiện hành, dải báo bản cũ, nút quay về. */
+export interface WorkflowVersionLabels {
+  current: string;
+  oldNotice: string;
+  backToCurrent: string;
+}
+
+export function buildVersionLabels(t: Translate): WorkflowVersionLabels {
+  return {
+    current: t("workflow.version.current", "hiện hành"),
+    oldNotice: t(
+      "workflow.version.oldNotice",
+      "Đang xem bản cũ. Quy tắc trong bản này có thể đã thay đổi:",
+    ),
+    backToCurrent: t("workflow.version.backToCurrent", "Về bản hiện hành"),
+  };
 }

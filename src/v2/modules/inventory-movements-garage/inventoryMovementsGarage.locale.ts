@@ -12,6 +12,15 @@ registerV2ModuleLocale("garageStockVouchers", {
       issue: "Xuất kho",
       adjustment: "Điều chỉnh",
     },
+    stats: {
+      summary: "Tổng hợp",
+      count: "Số phiếu",
+      byStatus: "Theo trạng thái",
+      byType: "Theo loại",
+      value: "Giá trị (không gồm phiếu hủy)",
+      amount: "Tổng giá trị",
+      status: { DRAFT: "Nháp", POSTED: "Đã ghi sổ", CANCELLED: "Đã hủy" },
+    },
   },
   en: {
     title: "Garage Stock Vouchers",
@@ -22,6 +31,15 @@ registerV2ModuleLocale("garageStockVouchers", {
       otherReceipt: "Other receipt",
       issue: "Issue",
       adjustment: "Adjustment",
+    },
+    stats: {
+      summary: "Summary",
+      count: "Vouchers",
+      byStatus: "By status",
+      byType: "By type",
+      value: "Value (excluding cancelled)",
+      amount: "Total value",
+      status: { DRAFT: "Draft", POSTED: "Posted", CANCELLED: "Cancelled" },
     },
   },
 });

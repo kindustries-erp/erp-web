@@ -1,7 +1,13 @@
 import * as React from "react";
 import { Users } from "lucide-react";
-import { V2Button, V2ConfirmModal, V2ModulePage } from "@/v2/shared/components";
+import {
+  V2Button,
+  V2ConfirmModal,
+  V2ModulePage,
+  V2PermissionGate,
+} from "@/v2/shared/components";
 import type { V2ModuleTab } from "@/v2/shared/components";
+import { V2ErpAction } from "@/v2/shared/types";
 import {
   useBusinessPartnersQuery,
   BusinessPartnerDrawer,
@@ -16,7 +22,7 @@ import { useBusinessPartnersCustomersPage } from "./BusinessPartnersCustomersPag
 import "../businessPartnersCustomers.locale";
 
 /** Màn Khách hàng: bố cục và nối lõi; dữ liệu và thao tác lấy từ hook của lõi */
-export function BusinessPartnersCustomersPage() {
+function BusinessPartnersCustomersContent() {
   const state = useBusinessPartnersCustomersPage();
   const { t } = state;
 
@@ -91,17 +97,16 @@ export function BusinessPartnersCustomersPage() {
       }
       overlays={
         <>
-          {state.drawer && (
+          {state.renderDrawers((slotDrawer, slot) => (
             <BusinessPartnerDrawer
-              key={`${state.drawer.id ?? "new"}-${state.drawer.mode}`}
               config={businessPartnersCustomersConfig}
               open
-              recordId={state.drawer.id}
-              mode={state.drawer.mode}
+              recordId={slotDrawer.id}
+              mode={slotDrawer.mode}
               canUpdate={state.canUpdate}
-              onClose={() => state.setDrawer(null)}
+              onClose={slot.close}
             />
-          )}
+          ))}
           <V2ConfirmModal
             open={Boolean(state.deleteTarget)}
             title={t(
@@ -125,5 +130,18 @@ export function BusinessPartnersCustomersPage() {
         </>
       }
     />
+  );
+}
+
+export function BusinessPartnersCustomersPage() {
+  return (
+    <V2PermissionGate
+      permission={{
+        collection: businessPartnersCustomersConfig.permissionCollection,
+        action: V2ErpAction.READ,
+      }}
+    >
+      <BusinessPartnersCustomersContent />
+    </V2PermissionGate>
   );
 }

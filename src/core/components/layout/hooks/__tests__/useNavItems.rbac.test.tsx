@@ -8,10 +8,13 @@ vi.mock("@/shared/hooks/useHasPermission", () => ({
   useHasPermission: vi.fn(),
 }));
 
+const mockAuthState = vi.hoisted(() => ({
+  employee: { email: "garage@greenwayauto.vn" },
+  impersonation: null as { active: boolean } | null,
+}));
+
 vi.mock("@/modules/auth/domain/authStore", () => ({
-  useAuthStore: () => ({
-    employee: { email: "garage@greenwayauto.vn" },
-  }),
+  useAuthStore: () => mockAuthState,
 }));
 
 vi.mock("@/core/i18n", () => ({
@@ -21,6 +24,7 @@ vi.mock("@/core/i18n", () => ({
 describe("useNavItems RBAC Guard", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockAuthState.impersonation = null;
   });
 
   it("excludes dashboard and attachments when user lacks permissions", () => {
@@ -137,7 +141,7 @@ describe("useNavItems RBAC Guard", () => {
     expect(keys).not.toContain("journal-entry");
   });
 
-  it("excludes journal-entry, settings-accounts, and loans when user lacks permissions", () => {
+  it("excludes journal-entry and settings-accounts when user lacks permissions, but includes personal loans", () => {
     vi.mocked(useHasPermission).mockImplementation((resource) => {
       return resource === ErpResource.INVOICES;
     });
@@ -148,17 +152,16 @@ describe("useNavItems RBAC Guard", () => {
     expect(keys).toContain("erp-invoices");
     expect(keys).not.toContain("journal-entry");
     expect(keys).not.toContain("settings-accounts");
-    expect(keys).not.toContain("loans");
+    expect(keys).toContain("loans");
   });
 
-  it("includes loans in search items only when user has LOANS permission", () => {
-    vi.mocked(useHasPermission).mockImplementation((resource) => {
-      return resource === ErpResource.LOANS;
-    });
+  it("hides personal loans in search items when impersonating", () => {
+    mockAuthState.impersonation = { active: true };
+    vi.mocked(useHasPermission).mockReturnValue(true);
 
     const { result } = renderHook(() => useNavItems());
     const keys = result.current.map((item) => item.key);
 
-    expect(keys).toContain("loans");
+    expect(keys).not.toContain("loans");
   });
 });

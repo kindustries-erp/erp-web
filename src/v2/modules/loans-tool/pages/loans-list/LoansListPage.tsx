@@ -6,6 +6,7 @@ import {
   V2ConfirmModal,
   V2ModulePage,
   V2ModulePageTabVariant,
+  V2PersonalScopeGate,
 } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { LoanDetailDrawer } from "../../drawers/loan-detail-drawer";
@@ -16,7 +17,7 @@ import { useLoansListPage } from "./LoansListPage.hook";
 import { buildLoansTabs } from "./LoansListPage.tabs";
 import type { LoansListPageProps } from "./LoansListPage.type";
 
-export const LoansListPage: React.FC<LoansListPageProps> = ({ className }) => {
+const LoansListContent: React.FC<LoansListPageProps> = ({ className }) => {
   const { t } = useV2Translation();
   const state = useLoansListPage();
   const tabs = React.useMemo(() => buildLoansTabs(t, state), [state, t]);
@@ -118,4 +119,10 @@ export const LoansListPage: React.FC<LoansListPageProps> = ({ className }) => {
     />
   );
 };
+
+export const LoansListPage: React.FC<LoansListPageProps> = (props) => (
+  <V2PersonalScopeGate>
+    <LoansListContent {...props} />
+  </V2PersonalScopeGate>
+);
 LoansListPage.displayName = "LoansListPage";

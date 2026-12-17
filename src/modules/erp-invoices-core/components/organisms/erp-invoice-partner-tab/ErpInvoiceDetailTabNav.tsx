@@ -93,7 +93,7 @@ export const ErpInvoiceDetailTabNav = React.memo(
         {/* Bên trái: 3 sub pill tabs (Chi tiết hóa đơn | Hạch toán kế toán | Chứng từ liên kết) */}
         <div className="flex items-center overflow-x-auto scrollbar-none max-w-full pb-1 -mb-1">
           <V2TabBar
-            variant={V2TabBarVariant.SUB}
+            variant={V2TabBarVariant.UNDERLINE}
             activeTabKey={subTab}
             onTabChange={(val) =>
               onSubTabChange?.(val as InvoiceDetailSubTabKey)

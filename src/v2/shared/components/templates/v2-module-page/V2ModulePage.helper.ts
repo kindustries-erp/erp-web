@@ -1,5 +1,7 @@
 import { V2PageHeaderVariant } from "@/v2/shared/components/molecules/v2-page-header";
 import type { V2TabBarVariant } from "@/v2/shared/components/molecules/v2-tab-bar";
+import type { V2Column } from "@/v2/shared/components/organisms/v2-standard-table";
+import type { V2SummaryMetric } from "@/v2/shared/types/v2-table";
 import {
   V2_MODULE_PAGE_TAB_TO_BAR_VARIANT,
   V2ModulePageTabVariant,
@@ -23,7 +25,7 @@ const PRESET_CONFIG: Record<
   [V2ModulePageVariant.DEFAULT]: {
     headerVariant: V2PageHeaderVariant.FLAT,
     tabVariant: V2ModulePageTabVariant.PAGE,
-    containerClass: "px-2 sm:px-5 pt-1.5 sm:pt-[18px] pb-2 gap-2 sm:gap-4",
+    containerClass: "px-2 sm:px-5 pt-2 sm:pt-3 pb-2 sm:pb-3 gap-2 sm:gap-3",
   },
   [V2ModulePageVariant.CARD]: {
     headerVariant: V2PageHeaderVariant.CARD,
@@ -51,4 +53,32 @@ export function resolveV2ModulePageAppearance(params: {
     barTabVariant: V2_MODULE_PAGE_TAB_TO_BAR_VARIANT[resolvedTab],
     containerClass,
   };
+}
+
+/** Cột số cần tổng từ API: mọi cột có `summary` trừ nhãn "Tổng cộng". */
+export const getV2SummaryKeys = <T>(columns: V2Column<T>[]): string[] =>
+  columns
+    .filter((column) => column.summary && column.summary.variant !== "label")
+    .map((column) => column.key);
+
+/** Gắn số tổng của API (chế độ `server`) vào cột; `null` là API không tính được. */
+export function applyV2ColumnSummaries<T>(
+  columns: V2Column<T>[],
+  summaries: Record<string, V2SummaryMetric | null> | undefined,
+): V2Column<T>[] {
+  if (!summaries) return columns;
+  return columns.map((column) => {
+    if (!column.summary || summaries[column.key] === undefined) return column;
+    const metric = summaries[column.key];
+    return {
+      ...column,
+      summary: {
+        ...column.summary,
+        // Không tính được: tổng và lũy kế hiện "—", subtotal trang để bảng tự cộng
+        total: metric?.total ?? null,
+        pageSubtotal: metric?.pageSubtotal,
+        cumulative: metric ? metric.cumulative : null,
+      },
+    };
+  });
 }

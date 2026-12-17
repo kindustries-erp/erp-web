@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useFileAttachmentSettingsQuery } from "../api/queries/useFileAttachmentSettingsQuery";
 import { useUpdateFileAttachmentSettingsMutation } from "../api/mutations/useFileAttachmentMutations";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -19,8 +20,8 @@ export function useRetentionSettings(
   onClose: () => void,
 ) {
   const canUpdate = useV2HasPermission({
-    collection: "attachments",
-    action: "update",
+    collection: V2ErpResource.ATTACHMENTS,
+    action: V2ErpAction.UPDATE,
   });
   const query = useFileAttachmentSettingsQuery();
   const mutation = useUpdateFileAttachmentSettingsMutation();

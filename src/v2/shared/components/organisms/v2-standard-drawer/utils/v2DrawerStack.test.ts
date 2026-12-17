@@ -4,6 +4,7 @@ import {
   useV2DrawerStack,
   registerDrawer,
   unregisterDrawer,
+  bringDrawerToFront,
   resetDrawerStack,
   getActiveStackSnapshot,
   V2_DESKTOP_STACK_OFFSET_PX,
@@ -130,5 +131,21 @@ describe("v2DrawerStack Module", () => {
       useV2DrawerStack("default-base", true),
     );
     expect(withoutBase.current.zIndex).toBe(V2_BASE_DRAWER_Z_INDEX);
+  });
+
+  it("brings an underlying drawer to front when bringDrawerToFront is called", () => {
+    const { result: d1 } = renderHook(() => useV2DrawerStack("d1", true));
+    const { result: d2 } = renderHook(() => useV2DrawerStack("d2", true));
+
+    expect(d2.current.isTopmost).toBe(true);
+    expect(d1.current.isTopmost).toBe(false);
+
+    act(() => {
+      bringDrawerToFront("d1");
+    });
+
+    expect(d1.current.isTopmost).toBe(true);
+    expect(d2.current.isTopmost).toBe(false);
+    expect(d1.current.zIndex).toBeGreaterThan(d2.current.zIndex);
   });
 });

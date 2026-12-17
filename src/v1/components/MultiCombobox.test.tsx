@@ -78,4 +78,29 @@ describe("MultiCombobox - trigger một dòng", () => {
       expect(screen.getAllByText("Công nợ phải thu").length).toBeGreaterThan(0);
     });
   });
+
+  it("lọc mục theo tiếng Việt không dấu, hoa/thường và dấu gạch dưới (_)", () => {
+    render(
+      <MultiCombobox
+        options={[
+          ...options,
+          { value: "d", label: "112026QĐNV-GANSG-04_-_Mai_Bui_H" },
+        ]}
+        value={[]}
+        onChange={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button"));
+    const input = screen.getByPlaceholderText("Tìm kiếm...");
+
+    fireEvent.change(input, { target: { value: "CONG NO" } });
+    expect(screen.getByText("Công nợ phải thu")).toBeInTheDocument();
+    expect(screen.queryByText("Báo cáo")).toBeNull();
+
+    fireEvent.change(input, { target: { value: "mai bui" } });
+    expect(
+      screen.getByText("112026QĐNV-GANSG-04_-_Mai_Bui_H"),
+    ).toBeInTheDocument();
+  });
 });

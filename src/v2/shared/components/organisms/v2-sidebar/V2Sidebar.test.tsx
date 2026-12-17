@@ -61,7 +61,7 @@ describe("V2Sidebar Organism", () => {
 
     const aside = screen.getByTestId("v2-sidebar");
     expect(aside).toHaveClass("w-[210px]");
-    expect(aside).toHaveClass("rounded-2xl");
+    expect(aside).toHaveClass("rounded-[var(--sidebar-outer-radius,1rem)]");
 
     expect(screen.getByText("TỔNG QUAN")).toBeInTheDocument();
     expect(screen.getByText("BÁN HÀNG")).toBeInTheDocument();
@@ -87,8 +87,13 @@ describe("V2Sidebar Organism", () => {
 
     expect(aside).toHaveClass("w-[58px]");
     expect(aside).toHaveAttribute("data-collapsed", "true");
-    expect(screen.queryByTestId("v2-sidebar-logo")).not.toBeInTheDocument();
-    expect(screen.getByTestId("v2-sidebar-toggle-btn")).toBeInTheDocument();
+    expect(screen.getByTestId("v2-sidebar-logo")).toBeInTheDocument();
+    const collapsedToggle = screen.getByTestId("v2-sidebar-toggle-btn");
+    expect(collapsedToggle).toBeInTheDocument();
+    expect(collapsedToggle).toHaveClass(
+      "right-[var(--sidebar-floating-toggle-right,-1rem)]",
+      "rounded-full",
+    );
   });
 
   it("updates header and bottom labels when locale changes", () => {
@@ -155,6 +160,24 @@ describe("V2Sidebar Organism", () => {
     fireEvent.click(screen.getByText("Quản lý người dùng"));
     expect(handleNavigate).toHaveBeenCalledWith(
       expect.objectContaining({ id: "erp-users" }),
+    );
+  });
+
+  it("gọi onItemContextMenu khi chuột phải vào nav item", () => {
+    const handleContextMenu = vi.fn();
+
+    render(
+      <V2Sidebar
+        sections={mockSections}
+        activeId="dashboard"
+        onItemContextMenu={handleContextMenu}
+      />,
+    );
+
+    fireEvent.contextMenu(screen.getByText("Khách hàng"));
+    expect(handleContextMenu).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "customers", label: "Khách hàng" }),
+      expect.any(Object),
     );
   });
 });

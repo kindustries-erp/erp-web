@@ -18,7 +18,7 @@ describe("V2TableSelectionChip", () => {
     expect(onClear).toHaveBeenCalledTimes(1);
   });
 
-  it("bọc trigger bằng renderMenu", () => {
+  it("bọc trigger bằng renderMenu và không gắn AppTooltip lên trigger dropdown", () => {
     render(
       <V2TableSelectionChip
         count={3}
@@ -27,5 +27,9 @@ describe("V2TableSelectionChip", () => {
       />,
     );
     expect(screen.getByTestId("menu")).toHaveTextContent("(3)");
+    const triggerBtn = screen.getByRole("button", {
+      name: /Thao tác|selectionActions/i,
+    });
+    expect(triggerBtn.closest("[data-state]")).toBeNull();
   });
 });

@@ -1,3 +1,6 @@
+import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
+import { getDateTimePartsInTimezone } from "@/v2/shared/utils/v2TimezoneHelper";
+
 const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 export interface V2DateParts {
@@ -9,6 +12,7 @@ const pad = (value: number): string => String(value).padStart(2, "0");
 
 export const formatDateTimeParts = (
   value: string | number | Date | null | undefined,
+  timeZone?: string,
 ): V2DateParts | null => {
   if (value === null || value === undefined || value === "") return null;
   if (typeof value === "string") {
@@ -17,10 +21,12 @@ export const formatDateTimeParts = (
   }
   const parsed = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(parsed.getTime())) return null;
-  const date = `${pad(parsed.getDate())}/${pad(parsed.getMonth() + 1)}/${parsed.getFullYear()}`;
-  const hasTime =
-    parsed.getHours() > 0 || parsed.getMinutes() > 0 || parsed.getSeconds() > 0;
+
+  const activeTimezone = timeZone ?? useV2UiSettingsStore.getState().timezone;
+  const parts = getDateTimePartsInTimezone(parsed, activeTimezone);
+  const date = `${pad(parts.day)}/${pad(parts.month)}/${parts.year}`;
+  const hasTime = parts.hour > 0 || parts.minute > 0 || parts.second > 0;
   return hasTime
-    ? { date, time: `${pad(parsed.getHours())}:${pad(parsed.getMinutes())}` }
+    ? { date, time: `${pad(parts.hour)}:${pad(parts.minute)}` }
     : { date };
 };

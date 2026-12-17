@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 import { useV2TablePreferencesStore } from "@/v2/shared/preferences/useV2TablePreferencesStore";
 import { applyV2SystemView } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -12,7 +13,11 @@ import { buildAuditColumns } from "../components/organisms/audit-table";
 export function useAuditListController(config: AuditModuleConfig) {
   const { t } = useV2Translation();
   const { tableId, viewVisibility } = config;
-  const [selected, setSelected] = React.useState<AuditLogRow | null>(null);
+  const {
+    drawer: selected,
+    setDrawer: setSelected,
+    renderSlots: renderDrawers,
+  } = useV2DockedDrawerSlots<AuditLogRow>((row) => `${tableId}:${row.id}`);
   const rowsRef = React.useRef(new Map<string, AuditLogRow>());
   const [view, setView] = React.useState(
     () =>
@@ -72,6 +77,7 @@ export function useAuditListController(config: AuditModuleConfig) {
     tableKey,
     columns,
     selected,
+    renderDrawers,
     closeDrawer: () => setSelected(null),
     remember,
     view,

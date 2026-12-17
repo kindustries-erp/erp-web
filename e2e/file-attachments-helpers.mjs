@@ -33,11 +33,11 @@ export function makeChecker() {
   return { state, check };
 }
 
-export async function apiLogin() {
+export async function apiLogin(email = ADMIN) {
   const res = await fetch(`${API}/api/v2/auth-sessions/login`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ email: ADMIN, password: PASSWORD }),
+    body: JSON.stringify({ email, password: PASSWORD }),
   });
   if (!res.ok) throw new Error(`API login ${res.status}`);
   return (await res.json()).data.accessToken;
@@ -71,7 +71,7 @@ export async function uploadViaApi(call, invoiceId, name) {
   return r.body?.data?.[0];
 }
 
-export async function openBrowser() {
+export async function openBrowser({ email = ADMIN } = {}) {
   const browser = await chromium.launch({
     executablePath: CHROME,
     headless: true,
@@ -80,7 +80,7 @@ export async function openBrowser() {
     viewport: { width: 1440, height: 900 },
   });
   await page.goto(WEB, { waitUntil: "domcontentloaded" });
-  await page.fill("input[type=email]", ADMIN);
+  await page.fill("input[type=email]", email);
   await page.fill("input[type=password]", PASSWORD);
   await page.click("button[type=submit]");
   await page.waitForFunction(

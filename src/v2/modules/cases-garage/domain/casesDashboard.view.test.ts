@@ -87,6 +87,11 @@ describe("casesDashboard.view", () => {
       vehicles: 5,
       cases: 6,
       amount: 500,
+      quotation: { vehicles: 1, amount: 10 },
+      inProgress: { vehicles: 2, amount: 20 },
+      completed: { vehicles: 3, amount: 30 },
+      cancelled: { vehicles: 0, amount: 0 },
+      conversionRate: 75,
     });
   });
 });
@@ -119,16 +124,20 @@ describe("toVehicleRows", () => {
     expect(rows).toEqual([
       {
         key: "51B75695",
+        primaryCaseId: null,
         licensePlate: "51B-756.95",
         customerName: "Công ty A",
+        voucherCustomerName: null,
         caseCount: 2,
         caseCodes: "GN-1, GN-2",
         amount: 1500,
       },
       {
         key: "id-9",
+        primaryCaseId: null,
         licensePlate: "—",
         customerName: "—",
+        voucherCustomerName: null,
         caseCount: 1,
         caseCodes: "GN-3",
         amount: 0,

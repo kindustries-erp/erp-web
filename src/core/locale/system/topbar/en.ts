@@ -3,6 +3,7 @@ export const topbarEn = {
   settings: "Settings / Change password",
   userMenu: {
     profile: "User Profile",
+    companyProfile: "Company Profile",
   },
   notifications: {
     title: "Notifications",

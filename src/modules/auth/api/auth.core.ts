@@ -96,7 +96,11 @@ export async function impersonateApi(
 ): Promise<CoreLoginResponse> {
   const { data } = await axiosInstance.post<
     AuthSessionsEnvelope<CoreLoginResponse>
-  >(`${AUTH_SESSIONS_PATH}/impersonate`, { targetUserId });
+  >(
+    `${AUTH_SESSIONS_PATH}/impersonate`,
+    { targetUserId },
+    { _silentSuccess: true },
+  );
   return data.data;
 }
 

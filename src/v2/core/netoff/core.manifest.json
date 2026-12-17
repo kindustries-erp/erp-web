@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "layer": "web",
+  "family": "netoff",
+  "entity": "Netoff",
+  "barrel": "src/v2/core/netoff/index.ts",
+  "localeNamespace": "netoff",
+  "exports": null
+}

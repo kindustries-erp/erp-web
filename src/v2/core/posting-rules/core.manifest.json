@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "layer": "web",
+  "family": "posting-rules",
+  "entity": "PostingRule",
+  "barrel": "src/v2/core/posting-rules/index.ts",
+  "localeNamespace": "postingRules",
+  "exports": {
+    "recordType": "PostingRule",
+    "formValueType": "PostingRuleFormValue",
+    "keysFactory": "postingRulesKeys",
+    "query": "usePostingRulesQuery",
+    "drawer": "PostingRuleDrawer",
+    "viewVisibility": null,
+    "nextCode": false
+  }
+}

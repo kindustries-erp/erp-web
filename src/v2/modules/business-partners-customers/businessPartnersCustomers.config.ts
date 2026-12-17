@@ -1,3 +1,4 @@
+import { V2ErpResource } from "@/v2/shared/types";
 import {
   createBusinessPartnerKeys,
   businessPartnerViewVisibility,
@@ -11,7 +12,7 @@ export const businessPartnersCustomersConfig: BusinessPartnerModuleConfig = {
   keys: createBusinessPartnerKeys(["v2-business-partners-customers"]),
   tableId: "business-partners-customers-table",
   partnerType: "CUSTOMER",
-  permissionCollection: "business_partners",
+  permissionCollection: V2ErpResource.BUSINESS_PARTNERS,
   requiredFields: ["name"],
   viewVisibility: businessPartnerViewVisibility,
 };

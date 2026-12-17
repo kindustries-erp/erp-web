@@ -2,7 +2,11 @@ import * as React from "react";
 import { Eye, PanelRightOpen } from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2CopyButton } from "@/v2/shared/components/atoms/v2-copy-button";
-import { V2Tooltip } from "@/v2/shared/components/atoms/v2-tooltip";
+import { V2Text } from "@/v2/shared/components/atoms/v2-text";
+import {
+  AppTooltip,
+  useEllipsisTooltip,
+} from "@/v2/shared/components/atoms/v2-tooltip";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
 
@@ -19,6 +23,8 @@ export interface V2TableTextProps {
   /** Dữ liệu liên kết: hiện icon ngăn kéo để mở bản ghi liên quan */
   onDrawerClick?: (event: React.MouseEvent) => void;
   className?: string;
+  /** Class màu/kiểu áp dụng trực tiếp lên chữ hiển thị (kể cả khi `onTextClick` render link). */
+  textClassName?: string;
 }
 
 const ICON_BUTTON =
@@ -32,8 +38,10 @@ export const V2TableText = React.memo(function V2TableText({
   onDetailClick,
   onDrawerClick,
   className,
+  textClassName,
 }: V2TableTextProps) {
   const { t } = useV2Translation();
+  const ellipsis = useEllipsisTooltip<HTMLElement>();
 
   const iconButton = (
     label: string,
@@ -44,6 +52,7 @@ export const V2TableText = React.memo(function V2TableText({
       variant="ghost"
       size="icon-xs"
       aria-label={label}
+      title={label}
       className={ICON_BUTTON}
       onClick={(event) => {
         event.stopPropagation();
@@ -61,23 +70,53 @@ export const V2TableText = React.memo(function V2TableText({
         className,
       )}
     >
-      <V2Tooltip content={text} side="bottom" disabled={!tooltip}>
+      <AppTooltip
+        content={text}
+        side="bottom"
+        disabled={!tooltip}
+        open={ellipsis.open}
+        onOpenChange={ellipsis.onOpenChange}
+      >
         {onTextClick ? (
           <V2Button
             variant="link"
             size="xs"
-            className="h-auto min-w-0 flex-1 justify-start truncate p-0 text-left"
+            data-ellipsis-tooltip="true"
+            className={cn(
+              "h-auto min-w-0 justify-start overflow-hidden px-0 py-0.5 text-left font-medium no-underline hover:no-underline",
+              textClassName,
+            )}
             onClick={(event) => {
               event.stopPropagation();
               onTextClick(event);
             }}
           >
-            {text}
+            <V2Text
+              ref={ellipsis.targetRef}
+              as="span"
+              color="inherit"
+              truncate
+              className="min-w-0 text-[length:inherit] leading-[inherit] decoration-[1.5px] underline-offset-2 group-hover/text:underline hover:underline"
+            >
+              {text}
+            </V2Text>
           </V2Button>
         ) : (
-          <span className="min-w-0 flex-1 truncate">{text}</span>
+          <V2Text
+            ref={ellipsis.targetRef}
+            as="span"
+            color="inherit"
+            truncate
+            data-ellipsis-tooltip="true"
+            className={cn(
+              "min-w-0 text-[length:inherit] leading-[inherit]",
+              textClassName,
+            )}
+          >
+            {text}
+          </V2Text>
         )}
-      </V2Tooltip>
+      </AppTooltip>
       {onDetailClick &&
         iconButton(
           t("v2.table.viewDetail", "Xem chi tiết"),

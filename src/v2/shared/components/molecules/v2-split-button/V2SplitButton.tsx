@@ -12,7 +12,9 @@ export const V2SplitButton: React.FC<V2SplitButtonProps> = ({
   renderMenu,
   disabled,
   className,
+  testId,
 }) => {
+  const menuTestId = testId ? `${testId}-menu` : undefined;
   const { t } = useV2Translation();
   const moreLabel = t("v2.table.moreActions", "Thao tác khác");
 
@@ -23,6 +25,7 @@ export const V2SplitButton: React.FC<V2SplitButtonProps> = ({
         onClick={onClick}
         disabled={disabled}
         leftIcon={icon}
+        data-testid={testId}
         className={cn("shrink-0", className)}
       >
         {label}
@@ -38,6 +41,7 @@ export const V2SplitButton: React.FC<V2SplitButtonProps> = ({
             size="sm"
             disabled={disabled}
             leftIcon={icon}
+            data-testid={menuTestId}
             rightIcon={<ChevronDown className="h-4 w-4 opacity-70" />}
             className={cn("shrink-0", className)}
           >
@@ -55,6 +59,7 @@ export const V2SplitButton: React.FC<V2SplitButtonProps> = ({
         onClick={onClick}
         disabled={disabled}
         leftIcon={icon}
+        data-testid={testId}
         className="rounded-r-none border-r-0"
       >
         {label}
@@ -66,6 +71,7 @@ export const V2SplitButton: React.FC<V2SplitButtonProps> = ({
           disabled={disabled}
           aria-label={moreLabel}
           title={moreLabel}
+          data-testid={menuTestId}
           className="w-8 rounded-l-none border-l-0 px-0"
         >
           <ChevronDown className="h-4 w-4" />

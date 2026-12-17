@@ -33,7 +33,7 @@ describe("v2Navigation", () => {
         "v2.nav.sections.manufacturing": "MANUFACTURING",
         "v2.nav.sections.garage": "GARAGE",
         "v2.nav.sections.accounting": "ACCOUNTING & CASHFLOW",
-        "v2.nav.sections.tools": "TOOLS",
+        "v2.nav.sections.personal": "PERSONAL",
         "v2.nav.sections.settings": "SETTINGS",
         "v2.nav.items.dashboard": "Dashboard",
         "v2.nav.items.erpSalesOrders": "Sales Orders",
@@ -59,6 +59,7 @@ describe("v2Navigation", () => {
       "garage-stock-vouchers",
       "garage-stock-balances",
       "garage-procurement",
+      "garage-items",
     ]);
     expect(inventory?.items.some((item) => item.id.startsWith("garage-"))).toBe(
       false,

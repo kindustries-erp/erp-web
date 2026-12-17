@@ -1,7 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { FileSpreadsheet, Landmark, Link2, Users } from "lucide-react";
-import { DrawerSection } from "@/shared/components/DrawerModal";
+import { FileSpreadsheet, Landmark, Users } from "lucide-react";
 import {
   V2TabBar,
   V2TabBarVariant,
@@ -24,9 +23,7 @@ export const GarageCaseDetailsTab = React.memo(function GarageCaseDetailsTab(
     grossProfit,
     onSelectCase,
     financialsBadgeCount,
-    linkedDocsBadgeCount,
     financialsSlot,
-    linkedDocsSlot,
   } = props;
 
   const { activeViewMode, handleViewModeChange, partnerCasesCount, branchId } =
@@ -50,16 +47,6 @@ export const GarageCaseDetailsTab = React.memo(function GarageCaseDetailsTab(
             : undefined,
         alwaysShowIcon: true,
       },
-      {
-        key: "linked_docs",
-        label: t("cases.drawer.subTabLinkedDocs", "Chứng từ liên kết"),
-        icon: Link2,
-        badgeCount:
-          linkedDocsBadgeCount && linkedDocsBadgeCount > 0
-            ? linkedDocsBadgeCount
-            : undefined,
-        alwaysShowIcon: true,
-      },
     ];
 
     if (activeViewMode === "partner") {
@@ -73,13 +60,7 @@ export const GarageCaseDetailsTab = React.memo(function GarageCaseDetailsTab(
     }
 
     return tabs;
-  }, [
-    t,
-    financialsBadgeCount,
-    linkedDocsBadgeCount,
-    partnerCasesCount,
-    activeViewMode,
-  ]);
+  }, [t, financialsBadgeCount, partnerCasesCount, activeViewMode]);
 
   if (!selectedCase) {
     return null;
@@ -91,7 +72,7 @@ export const GarageCaseDetailsTab = React.memo(function GarageCaseDetailsTab(
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-0.5 w-full">
         <div className="flex items-center overflow-x-auto scrollbar-none max-w-full pb-1 -mb-1 shrink-0">
           <V2TabBar
-            variant={V2TabBarVariant.SUB}
+            variant={V2TabBarVariant.UNDERLINE}
             activeTabKey={activeViewMode}
             onTabChange={(key) =>
               handleViewModeChange(key as GarageCaseDetailViewMode)
@@ -126,41 +107,7 @@ export const GarageCaseDetailsTab = React.memo(function GarageCaseDetailsTab(
         </div>
       )}
 
-      {/* ─── 4. SUB-TAB 3: CHỨNG TỪ LIÊN KẾT ─── */}
-      {activeViewMode === "linked_docs" && (
-        <div className="flex-1 min-h-0 flex flex-col space-y-4">
-          {linkedDocsSlot ? (
-            <DrawerSection
-              title={
-                <span className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-                  <Link2 className="w-3.5 h-3.5 text-primary" />
-                  {t("cases.drawer.subTabLinkedDocs", "Chứng từ liên kết")}
-                  {linkedDocsBadgeCount && linkedDocsBadgeCount > 0 ? (
-                    <span className="text-xs font-normal text-muted-foreground ml-1">
-                      ({linkedDocsBadgeCount})
-                    </span>
-                  ) : null}
-                </span>
-              }
-              collapsible
-              defaultCollapsed={false}
-              fitViewportHeight
-              bodyClassName="flex-1 min-h-0 flex flex-col"
-            >
-              {linkedDocsSlot}
-            </DrawerSection>
-          ) : (
-            <div className="p-8 text-center text-xs text-muted-foreground">
-              {t(
-                "cases.drawer.noLinkedDocsContent",
-                "Chưa có chứng từ liên kết.",
-              )}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* ─── 5. LEGACY FALLBACK: SUB-TAB CHI TIẾT THEO ĐỐI TƯỢNG ─── */}
+      {/* ─── 4. LEGACY FALLBACK: SUB-TAB CHI TIẾT THEO ĐỐI TƯỢNG ─── */}
       {activeViewMode === "partner" && (
         <GarageCasePartnerTab
           customerCode={selectedCase.khachHangCode}

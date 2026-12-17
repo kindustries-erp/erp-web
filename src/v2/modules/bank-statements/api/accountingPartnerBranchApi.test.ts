@@ -14,18 +14,16 @@ import { partnerStatsApi } from "./partnerStatsApi";
 describe("accountingLookupApi", () => {
   beforeEach(() => get.mockReset());
 
-  it("chuẩn hóa danh sách TK về mảng khi API trả mảng hoặc { items }", async () => {
-    get.mockResolvedValueOnce({
-      data: [{ id: "a", accountCode: "1111", accountName: "Quỹ" }],
-    });
-    expect(await accountingLookupApi.listChartOfAccounts()).toHaveLength(1);
-
-    get.mockResolvedValueOnce({
+  it("lấy đủ danh sách TK từ API tài khoản V2", async () => {
+    get.mockResolvedValue({
       data: {
         items: [{ id: "b", accountCode: "131", accountName: "Phải thu" }],
       },
     });
     expect((await accountingLookupApi.listChartOfAccounts())[0].id).toBe("b");
+    expect(get).toHaveBeenCalledWith(
+      "/api/v2/chart-of-accounts-management/options",
+    );
   });
 
   it("đọc bút toán theo id", async () => {

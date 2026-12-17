@@ -5,6 +5,12 @@ import {
   extractPhaiThuKhachHang,
   extractPhaiThuBaoHiem,
 } from "../../../utils/garageCasesTable";
+import {
+  getCasePaidCost,
+  getCasePayableAmount,
+  getCaseRemainingPayable,
+} from "../../../utils/garageCasePayable";
+import { SupplierExcessNote } from "../../molecules/supplier-excess-note";
 import { GarageCaseProgressCell } from "../../molecules/garage-case-progress-cell";
 import type { ColumnContext } from "./GarageCasesTable.type";
 
@@ -118,14 +124,12 @@ export function buildProgressColumns(
       headerClassName: PAYABLE_HEADER_BG,
       className: cn("text-right", PAYABLE_CELL_BG),
       cell: (item: any) => {
-        const cost = Number(item.chiPhi ?? item.rawData?.ChiPhi ?? 0);
-        const paidCost = Number(item.tienDaChi ?? item.rawData?.TienDaChi ?? 0);
         return (
           <GarageCaseProgressCell
             type="payable"
-            total={cost}
-            paid={paidCost}
-            balance={Math.max(0, cost - paidCost)}
+            total={getCasePayableAmount(item)}
+            paid={getCasePaidCost(item)}
+            balance={getCaseRemainingPayable(item)}
           />
         );
       },
@@ -145,19 +149,20 @@ export function buildProgressColumns(
       headerClassName: PAYABLE_HEADER_BG,
       className: cn("text-right tabular-nums font-semibold", PAYABLE_CELL_BG),
       cell: (item: any) => {
-        const cost = Number(item.chiPhi ?? item.rawData?.ChiPhi ?? 0);
-        const paidCost = Number(item.tienDaChi ?? item.rawData?.TienDaChi ?? 0);
-        const balCost = Math.max(0, cost - paidCost);
+        const balCost = getCaseRemainingPayable(item);
         return (
-          <span
-            className={
-              balCost === 0
-                ? "text-emerald-600 dark:text-emerald-400"
-                : "text-amber-600 dark:text-amber-400"
-            }
-          >
-            {money(balCost)}
-          </span>
+          <>
+            <span
+              className={
+                balCost === 0
+                  ? "text-emerald-600 dark:text-emerald-400"
+                  : "text-amber-600 dark:text-amber-400"
+              }
+            >
+              {money(balCost)}
+            </span>
+            <SupplierExcessNote amount={item.chiVuotNcc} />
+          </>
         );
       },
     },

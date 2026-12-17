@@ -73,6 +73,24 @@ describe("parseKeywords / matchesKeywords", () => {
   it("matches everything when there are no keywords", () => {
     expect(matchesKeywords("anything", [])).toBe(true);
   });
+
+  it("matches ignoring Vietnamese diacritics, case, and underscores", () => {
+    const kws = parseKeywords("mai bui;HOA DON");
+    expect(matchesKeywords("112026QĐNV-GANSG-04_-_Mai_Bui_H", kws)).toBe(true);
+    expect(matchesKeywords("Hóa_đơn_bán_lẻ", kws)).toBe(true);
+    expect(matchesKeywords("MAI_BUI_2026", parseKeywords("Mai Bùi"))).toBe(
+      true,
+    );
+  });
+
+  it("matches numeric values across plain, thousand-separated, and dot/comma decimals", () => {
+    expect(matchesKeywords(1250000, parseKeywords("1.250.000"))).toBe(true);
+    expect(matchesKeywords(1250000, parseKeywords("1,250,000"))).toBe(true);
+    expect(matchesKeywords(1250000, parseKeywords("1.250"))).toBe(true);
+    expect(matchesKeywords(1250.5, parseKeywords("1.250,5"))).toBe(true);
+    expect(matchesKeywords(1250.5, parseKeywords("1250,5"))).toBe(true);
+    expect(matchesKeywords(1250000, parseKeywords('"1.250"'))).toBe(false);
+  });
 });
 
 describe("filterClientItems", () => {

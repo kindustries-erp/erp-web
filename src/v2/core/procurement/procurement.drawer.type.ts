@@ -1,3 +1,5 @@
+import type { V2OwnerFilesApi } from "@/v2/shared/files";
+import type { V2ErpResource } from "@/v2/shared/types";
 import type { ProcurementActionKey } from "./procurement.rules";
 import type { ApprovalGate } from "./approval/approval.gate";
 import type {
@@ -20,6 +22,14 @@ export interface ProcurementReceiptHistoryRow {
 export interface ProcurementReceiptHistory {
   load: (orderId: string) => Promise<ProcurementReceiptHistoryRow[]>;
   onOpen: (receiptId: string) => void;
+}
+
+/** Tệp đính kèm của chứng từ, do module cấp (core không biết đường dẫn API). */
+export interface ProcurementDrawerAttachments {
+  api: (documentId: string) => V2OwnerFilesApi;
+  maxFiles: number;
+  /** Loại tài liệu chọn được khi tạo mới (phần tử đầu là mặc định); khớp policy phía API */
+  categories?: string[];
 }
 
 /** Props chung của drawer chứng từ procurement. `documentId` null nghĩa là tạo mới. */
@@ -64,6 +74,16 @@ export interface ProcurementDrawerProps {
    * và đặt dưới các trường chính. Mặc định false giữ hành vi luồng thường.
    */
   branchOptional?: boolean;
+  /** PR: bắt buộc Nội dung và Ngày cần hàng (không trước ngày đề nghị). */
+  headerRequired?: boolean;
+  /** PR: ẩn ô Chi nhánh; giá trị đang lưu trên chứng từ giữ nguyên. */
+  hideBranch?: boolean;
+  /** PR: dòng hàng không bắt buộc (Garage). Mặc định false: phải có ít nhất 1 dòng. */
+  linesOptional?: boolean;
+  /** PR: nhóm "Tệp đính kèm" trong drawer. Thiếu thì không hiện nhóm. */
+  attachments?: ProcurementDrawerAttachments;
+  /** PR: gửi duyệt phải có ít nhất 1 tệp (Garage). */
+  attachmentsRequired?: boolean;
   /** Mã hàng bắt buộc cho mọi dòng đơn mua (Garage). PR và ERP giữ mã tùy chọn. */
   itemCodeRequired?: boolean;
   /** Số hóa đơn là combobox hóa đơn mua vào (Garage); thiếu quyền đọc hóa đơn thì dùng ô text */
@@ -72,7 +92,7 @@ export interface ProcurementDrawerProps {
    * Bật ô chọn đề nghị mua (chỉ khi tạo mới). Giá trị là mã quyền collection cần có quyền `read`
    * để xem danh sách đề nghị; thiếu thì ô bị ẩn. PR không bắt buộc.
    */
-  requestPickerCollection?: string;
+  requestPickerCollection?: V2ErpResource;
   /**
    * PO: nút "Nhập kho" trong drawer (chế độ xem). Trạng thái bật/mờ tính trên chi tiết đơn.
    * Thiếu thì không hiện nút.

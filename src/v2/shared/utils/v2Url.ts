@@ -8,6 +8,14 @@ export const readV2SearchParams = (): URLSearchParams =>
     typeof window === "undefined" ? "" : window.location.search,
   );
 
+/** `:` `,` `;` hợp lệ trong query string, để nguyên cho URL dễ đọc */
+const toReadableQuery = (params: URLSearchParams): string =>
+  params
+    .toString()
+    .replace(/%3A/g, ":")
+    .replace(/%2C/g, ",")
+    .replace(/%3B/g, ";");
+
 /** Sửa query string hiện tại, giữ nguyên đường dẫn và hash. Không làm gì nếu kết quả không đổi */
 export const updateV2SearchParams = (
   mutate: (params: URLSearchParams) => void,
@@ -16,7 +24,7 @@ export const updateV2SearchParams = (
   if (typeof window === "undefined") return;
   const params = readV2SearchParams();
   mutate(params);
-  const text = params.toString();
+  const text = toReadableQuery(params);
   const nextSearch = text ? `?${text}` : "";
   if (nextSearch === window.location.search) return;
   const url = `${window.location.pathname}${nextSearch}${window.location.hash}`;

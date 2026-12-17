@@ -1,3 +1,4 @@
+import type { V2StatsResponse } from "@/v2/shared/types";
 import type {
   V2FetchOptionsParams,
   V2FetchOptionsResult,
@@ -19,6 +20,8 @@ import type {
  * đúng hợp đồng này (endpoint riêng), core chỉ gọi qua interface.
  */
 export interface InventoryMovementsApi {
+  getVoucherStats: () => Promise<V2StatsResponse>;
+  getBalanceStats: () => Promise<V2StatsResponse>;
   listVouchers: (
     query: V2TableQuery,
     type?: StockVoucherTypeCode,

@@ -1,8 +1,10 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { render, screen, fireEvent, within } from "@testing-library/react";
+import { render, screen, fireEvent, within, act } from "@testing-library/react";
 import { Wrench } from "lucide-react";
 import { useV2LocaleStore } from "@/v2/shared/stores/useV2LocaleStore";
 import { useV2MobileNavStore } from "@/v2/shared/stores/useV2MobileNavStore";
+import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
+import { V2BottomNavVariant } from "@/v2/shared/components";
 import { V2AppLayout } from "./V2AppLayout";
 
 vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
@@ -76,6 +78,12 @@ describe("V2AppLayout Switcher", () => {
             icon: Wrench,
             href: "/garage",
           },
+          ...Array.from({ length: 6 }, (_, i) => ({
+            id: `garage-extra-${i + 1}`,
+            label: `Mục phụ ${i + 1}`,
+            icon: Wrench,
+            href: `/garage-extra-${i + 1}`,
+          })),
         ],
       },
     ];
@@ -210,18 +218,25 @@ describe("V2AppLayout Switcher", () => {
     expect(screen.getByText("Giao diện")).toBeInTheDocument();
     expect(screen.getByText("Ngôn ngữ")).toBeInTheDocument();
 
-    // Thử click chuyển theme sang Dark
-    const darkBtn = screen.getByText("Tối");
+    // Thử click chuyển theme sang Dark Classic
+    const darkBtn = screen.getByText("Dark Classic");
     fireEvent.click(darkBtn);
     expect(handleThemeChange).toHaveBeenCalledWith("classic-dark");
+
+    // Thử click chuyển theme sang Light Shell & Dark Shell
+    fireEvent.click(screen.getByText("Light Shell"));
+    expect(handleThemeChange).toHaveBeenCalledWith("shell-light");
+
+    fireEvent.click(screen.getByText("Dark Shell"));
+    expect(handleThemeChange).toHaveBeenCalledWith("shell-dark");
 
     // Thử click chuyển theme sang Midnight
     const midnightBtn = screen.getByText("Midnight");
     fireEvent.click(midnightBtn);
     expect(handleThemeChange).toHaveBeenCalledWith("midnight");
 
-    // Thử click chuyển theme sang Sáng
-    const lightBtn = screen.getByText("Sáng");
+    // Thử click chuyển theme sang Light Classic
+    const lightBtn = screen.getByText("Light Classic");
     fireEvent.click(lightBtn);
     expect(handleThemeChange).toHaveBeenCalledWith("classic-light");
   });
@@ -307,6 +322,16 @@ describe("V2AppLayout Switcher", () => {
           },
         ],
       },
+      {
+        id: "sec-extra",
+        label: "KHÁC",
+        items: Array.from({ length: 5 }, (_, i) => ({
+          id: `extra-${i + 1}`,
+          label: `Phân hệ phụ ${i + 1}`,
+          icon: Wrench,
+          href: `/extra-${i + 1}`,
+        })),
+      },
     ];
 
     render(
@@ -352,5 +377,239 @@ describe("V2AppLayout Switcher", () => {
     expect(screen.getByTestId("v2-app-layout-mobile")).toBeInTheDocument();
     expect(screen.queryByTestId("v2-bottom-nav")).not.toBeInTheDocument();
     expect(screen.getByText("Public Content")).toBeInTheDocument();
+  });
+
+  it("ẩn V2BottomNav và dùng pb-4 trên Mobile khi user chỉ có <= 1 menu item hợp lệ", () => {
+    Object.defineProperty(window, "innerWidth", {
+      writable: true,
+      configurable: true,
+      value: 390,
+    });
+
+    const singleSection = [
+      {
+        id: "only-one",
+        label: "Chính",
+        items: [
+          { id: "dashboard", label: "Tổng quan", icon: Wrench, href: "/" },
+        ],
+      },
+    ];
+
+    render(
+      <V2AppLayout sections={singleSection}>
+        <div>Single Page</div>
+      </V2AppLayout>,
+    );
+
+    expect(screen.queryByTestId("v2-bottom-nav")).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("bottom-nav-hero-button"),
+    ).not.toBeInTheDocument();
+    const main = screen.getByRole("main");
+    expect(main.className).toContain("pb-4");
+  });
+
+  it("render đủ 6 menu items không có middle action button khi user có <= 6 items", () => {
+    Object.defineProperty(window, "innerWidth", {
+      writable: true,
+      configurable: true,
+      value: 390,
+    });
+
+    const sixItems = Array.from({ length: 6 }, (_, i) => ({
+      id: `mod-${i + 1}`,
+      label: `Mục ${i + 1}`,
+      icon: Wrench,
+      href: `/mod-${i + 1}`,
+    }));
+
+    render(
+      <V2AppLayout
+        sections={[{ id: "six", label: "Nghiệp vụ", items: sixItems }]}
+        bottomNavVariant={V2BottomNavVariant.HERO_CENTER}
+      >
+        <div>Six Pages</div>
+      </V2AppLayout>,
+    );
+
+    const bottomNav = screen.getByTestId("v2-bottom-nav");
+    expect(bottomNav.querySelectorAll("button")).toHaveLength(6);
+    expect(
+      screen.queryByTestId("bottom-nav-hero-button"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("mobile 390px: breadcrumb 3 cấp chỉ hiển thị item cuối với truncate và ẩn các cấp cha", () => {
+    Object.defineProperty(window, "innerWidth", {
+      writable: true,
+      configurable: true,
+      value: 390,
+    });
+
+    const nestedSections = [
+      {
+        id: "sec-settings",
+        label: "HỆ THỐNG",
+        items: [
+          {
+            id: "sub-access-control",
+            label: "Quản lý truy cập",
+            icon: Wrench,
+            href: "/users-management",
+            children: [
+              {
+                id: "permission",
+                label: "Phân quyền & Vai trò",
+                icon: Wrench,
+                href: "/permission",
+              },
+            ],
+          },
+        ],
+      },
+    ];
+
+    render(
+      <V2AppLayout sections={nestedSections} activeNavId="permission">
+        <div>Permission Content</div>
+      </V2AppLayout>,
+    );
+
+    expect(screen.getByTestId("v2-app-layout-mobile")).toBeInTheDocument();
+
+    const sectionEl = screen.getByText("Hệ thống");
+    expect(sectionEl.closest("div")).toHaveClass("hidden", "sm:inline-flex");
+
+    const groupEl = screen.getByText("Quản lý truy cập");
+    expect(groupEl.closest("div")).toHaveClass("hidden", "sm:inline-flex");
+
+    const leafEl = screen.getByText("Phân quyền & Vai trò");
+    expect(leafEl).toHaveAttribute("aria-current", "page");
+    expect(leafEl.closest("div")).toHaveClass("min-w-0", "truncate");
+    expect(leafEl.closest("div")).not.toHaveClass("hidden");
+  });
+
+  it("desktop 1280px với modern-light render V2TopNavBar và ẩn V2Sidebar", () => {
+    Object.defineProperty(window, "innerWidth", {
+      writable: true,
+      configurable: true,
+      value: 1280,
+    });
+    const sections = [
+      {
+        id: "sec-sales",
+        label: "Bán hàng",
+        items: [
+          {
+            id: "orders",
+            label: "Đơn bán hàng",
+            icon: Wrench,
+            href: "/orders",
+          },
+          {
+            id: "customers",
+            label: "Khách hàng",
+            icon: Wrench,
+            href: "/customers",
+          },
+        ],
+      },
+    ];
+    render(
+      <V2AppLayout
+        currentTheme="modern-light"
+        sections={sections}
+        activeNavId="orders"
+        tabs={[{ id: "orders", label: "Đơn bán hàng" }]}
+        activeTabId="orders"
+      >
+        <div>Modern Content</div>
+      </V2AppLayout>,
+    );
+
+    expect(screen.getByTestId("v2-top-nav-bar")).toBeInTheDocument();
+    expect(screen.queryByTestId("v2-sidebar")).not.toBeInTheDocument();
+
+    const desktopShell = screen.getByTestId("v2-app-layout-desktop");
+    expect(desktopShell.className).toContain("p-0");
+    expect(desktopShell.className).toContain("gap-0");
+
+    const rightPanel = screen.getByTestId("v2-right-panel");
+    expect(rightPanel.className).toContain("rounded-none");
+    expect(rightPanel.className).toContain("border-0");
+    const mainEl = rightPanel.querySelector("main")!;
+    expect(mainEl.className).not.toContain("pb-1.5");
+    const tabBar = screen.getByTestId("v2-tab-bar");
+    const statusBar = screen.getByTestId("v2-status-bar");
+    expect(
+      mainEl.compareDocumentPosition(tabBar) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      tabBar.compareDocumentPosition(statusBar) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    act(() => {
+      useV2UiSettingsStore.setState({ showTabBar: false });
+    });
+    expect(screen.queryByTestId("v2-tab-bar")).not.toBeInTheDocument();
+
+    act(() => {
+      useV2UiSettingsStore.setState({ showTabBar: true });
+    });
+
+    fireEvent.click(screen.getByTestId("top-nav-trigger-sec-sales"));
+    expect(screen.getByTestId("v2-top-nav-mega-menu")).toBeInTheDocument();
+  });
+
+  it("mobile 390px với modern-dark hiển thị nút mở V2TopNavMobileDrawer đạt touch target", () => {
+    Object.defineProperty(window, "innerWidth", {
+      writable: true,
+      configurable: true,
+      value: 390,
+    });
+    const sections = [
+      {
+        id: "sec-sales",
+        label: "Bán hàng",
+        items: [
+          {
+            id: "orders",
+            label: "Đơn bán hàng",
+            icon: Wrench,
+            href: "/orders",
+          },
+          {
+            id: "customers",
+            label: "Khách hàng",
+            icon: Wrench,
+            href: "/customers",
+          },
+        ],
+      },
+    ];
+    render(
+      <V2AppLayout
+        currentTheme="modern-dark"
+        sections={sections}
+        activeNavId="orders"
+      >
+        <div>Mobile Modern Content</div>
+      </V2AppLayout>,
+    );
+
+    const trigger = screen.getByTestId("mobile-top-nav-trigger-btn");
+    expect(trigger).toBeInTheDocument();
+    expect(trigger.className).toContain("min-h-[44px]");
+    expect(trigger.className).toContain("min-w-[44px]");
+
+    const mobileMain = screen
+      .getByTestId("v2-app-layout-mobile")
+      .querySelector("main")!;
+    expect(mobileMain.className).toContain("pb-16");
+
+    fireEvent.click(trigger);
+    expect(screen.getByTestId("v2-top-nav-mobile-drawer")).toBeInTheDocument();
   });
 });

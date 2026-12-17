@@ -1,11 +1,8 @@
 import { useMemo } from "react";
 import type { V2Column } from "@/v2/shared/components";
 import type { ErpInvoice } from "@/modules/erp-invoices-core/api/erpInvoicesCoreApi";
-import {
-  buildInvoiceColumns,
-  type InvoiceView,
-} from "@/v2/modules/finance-invoice/components/organisms/invoice-shape-table/invoiceShape.columns";
-import type { FakeInvoice } from "@/v2/modules/finance-invoice/domain/entities/invoiceShape.data";
+import { buildInvoiceColumns, type InvoiceView } from "@/v2/core/invoices";
+import type { FakeInvoice } from "@/v2/core/invoices";
 
 export interface UseInvoiceV2ColumnsProps {
   direction: "IN" | "OUT";

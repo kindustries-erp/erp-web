@@ -16,7 +16,7 @@ export interface V2PublicToolDef {
   id: string;
   path: string;
   aliasPaths?: string[];
-  sectionId: "tools";
+  sectionId: "utilities";
   labelKey: string;
   fallback: string;
   icon: LucideIcon;
@@ -33,7 +33,7 @@ export const PUBLIC_TOOLS: V2PublicToolDef[] = [
     id: "loans",
     path: PUBLIC_LOANS_TOOL_PATH,
     aliasPaths: [LOANS_TOOL_PATH, "/tools/loans", "/loans", "/public/loans"],
-    sectionId: "tools",
+    sectionId: "utilities",
     labelKey: "v2.nav.items.loans",
     fallback: "Khoản vay & Dòng tiền",
     icon: Calculator,

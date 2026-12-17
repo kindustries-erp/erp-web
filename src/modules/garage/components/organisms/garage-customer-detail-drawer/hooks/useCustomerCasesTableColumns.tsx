@@ -7,6 +7,7 @@ import { KgaraCaseStatusBadge } from "@/modules/garage/components/KgaraCaseStatu
 import { CustomerCaseAmountCell } from "../components/CustomerCaseAmountCell";
 import { createCustomerCasesAgingColumns } from "./CustomerCasesTable.agingColumns";
 import { Car } from "lucide-react";
+import { SupplierExcessNote } from "../../../molecules/supplier-excess-note";
 
 export interface UseCustomerCasesTableColumnsProps {
   headerFilter: any;
@@ -158,14 +159,17 @@ export function useCustomerCasesTableColumns({
         minSize: 115,
         enableResizing: true,
         cell: (row: any) => (
-          <CustomerCaseAmountCell
-            amount={
-              isPayables
-                ? Number(row.tienConPhaiChi) || 0
-                : Number(row.tienConPhaiThanhToan) || 0
-            }
-            variant="balance"
-          />
+          <>
+            <CustomerCaseAmountCell
+              amount={
+                isPayables
+                  ? Number(row.tienConPhaiChi) || 0
+                  : Number(row.tienConPhaiThanhToan) || 0
+              }
+              variant="balance"
+            />
+            {isPayables && <SupplierExcessNote amount={row.chiVuotNcc} />}
+          </>
         ),
       },
     ];

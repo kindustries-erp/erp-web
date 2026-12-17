@@ -3,7 +3,7 @@ import { cva } from "class-variance-authority";
 import { cn } from "@/v2/shared/utils/cn";
 import type { V2StackProps } from "./V2Stack.type";
 
-export const v2StackVariants = cva("flex flex-col min-h-0", {
+export const v2StackVariants = cva("flex flex-col min-h-0 min-w-0", {
   variants: {
     gap: {
       none: "",

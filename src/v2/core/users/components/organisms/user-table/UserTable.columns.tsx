@@ -22,11 +22,6 @@ export const buildUserColumns = (
     enableResizing: true,
     mobileSlot: "title",
     filter: { valueType: ColumnValueType.TEXT },
-    summary: {
-      variant: "count",
-      accessor: () => 1,
-      metricTitle: t("v2.users.summary.count", "Số tài khoản"),
-    },
     cell: (row) => (
       <V2TableText
         text={row.email}

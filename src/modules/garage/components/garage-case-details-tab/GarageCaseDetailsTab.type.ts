@@ -1,9 +1,6 @@
 import React from "react";
 
-export type GarageCaseDetailSubTabKey =
-  | "details"
-  | "financials"
-  | "linked_docs";
+export type GarageCaseDetailSubTabKey = "details" | "financials";
 export type GarageCaseDetailViewMode = GarageCaseDetailSubTabKey | "partner";
 
 export interface GarageCasePartnerActionOptions {
@@ -30,7 +27,5 @@ export interface GarageCaseDetailsTabProps {
     options?: GarageCasePartnerActionOptions,
   ) => void;
   financialsBadgeCount?: number;
-  linkedDocsBadgeCount?: number;
   financialsSlot?: React.ReactNode;
-  linkedDocsSlot?: React.ReactNode;
 }

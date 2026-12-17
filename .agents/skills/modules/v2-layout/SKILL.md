@@ -13,7 +13,7 @@ Kiến trúc Layout V2 (`src/v2/app/layouts/` và `src/v2/shared/components/`) l
   - **Cột Trái (Sidebar)**: Chiều rộng `210px` (thu gọn `58px`), hiển thị Logo thương hiệu, tên app, các phân hệ điều hướng in hoa, và avatar user ở chân trang. Tích hợp **thanh cuộn tinh tế (slim scrollbar 6px)** bo tròn mềm mại khi mở rộng (tự động ẩn khi thu gọn), các mục menu được làm nổi bật với **highlight active pill background** (`bg-[color:var(--sidebar-active-bg)]`) chuẩn xác 1:1 theo V1.
   - **Cột Phải (Right Panel)**: Card co giãn linh hoạt (`flex-1 min-w-0`), sử dụng màu nền canvas `bg-background text-foreground` (`#f9fbfc` ở Classic / `#f4f6f8` ở Default) giúp các thẻ nội dung con (`bg-card`) nổi khối rõ rệt (Visual Depth & Layering). Bố cục **Absolute Overlay Scroll**: ôm trọn **Topbar (36px, Frosted Glass `bg-background/80 backdrop-blur-md` không viền divider, padding `px-4 sm:px-6`)** cố định ở đỉnh, **Vùng nội dung nghiệp vụ (`main`)** cuộn toàn dải trượt lướt mờ ảo ngầm phía sau Header/Footer (`pt-9 pb-9 px-4 sm:px-6`), và **Thanh TabBar đa nhiệm (36px, Frosted Glass `bg-background/80 backdrop-blur-md` không viền divider, padding `px-4 sm:px-6`)** cố định ở đáy, hòa quyện hoàn toàn vào nền canvas không để lại vạch kẻ ngăn cách thô cứng như V1.
 - **Cơ chế Dual-Run Song Song Tuyệt Đối & Điều Hướng**: 
-  - `V2ShellLayout` (Shell gốc) đóng vai trò khung chính toàn app, truyền `sections` (qua `useV2AdaptedNavSections()`) hiển thị Sidebar hoàn chỉnh và thanh TabBar đa nhiệm.
+  - `V2ShellLayout` (Shell gốc) đóng vai trò khung chính toàn app, truyền `sections` (qua `useV2AdaptedNavSections()`) hiển thị Sidebar hoàn chỉnh và thanh TabBar đa nhiệm. Shell chỉ ghép các phần, dưới 180 dòng: `adapters/useV2ShellBreadcrumbs.ts` (breadcrumb và `PAGE_KEY_NAV_ALIASES`), `hooks/useV2ShellBranding.ts` (logo, tên app, chi nhánh), `hooks/useV2ShellContextMenus.ts` (menu chuột phải sidebar/tab), `hooks/useV2ShellSearchModal.ts` (Ctrl+K), `hooks/useV2ShellNotifications.ts` (inbox 30 giây), `hooks/useV2ShellUserMenuNode.tsx` (menu người dùng), `components/V2ShellNotificationNode.tsx` (chuông), `helpers/v2ShellIdentity.helper.ts` (tên và chữ cái đầu hiển thị). Mỗi phần có test co-located.
   - Phân vùng `/v2/*` truyền `hideSidebar={true}` và `hideBottomNav={true}`, loại bỏ sidemenu riêng biệt để nội dung trang mở rộng toàn màn hình (full width).
   - Hỗ trợ prop `hideSidebar` trên `V2AppLayoutProps` và `V2AdminLayoutProps`. Kế thừa trực tiếp `useAuthStore` của V1 mà không gây bất kỳ tác dụng phụ nào tới hệ thống V1 đang vận hành.
 - **Platform Split Tự Động (`useViewport`)**: Tự động chuyển đổi giao diện dựa trên kích thước màn hình mà không bị giật lag layout:
@@ -204,6 +204,9 @@ export interface V2RightPanelProps {
   activeTabId?: string;
   onTabSelect?: (id: string) => void;
   onTabClose?: (id: string) => void;
+  hideTopbarUtilities?: boolean;
+  tabBarPosition?: V2TabBarPosition; // V2TabBarPosition.TOP (mặc định) | V2TabBarPosition.BOTTOM (Modern theme)
+  variant?: V2RightPanelVariant; // V2RightPanelVariant.FLOATING (mặc định) | V2RightPanelVariant.SEAMLESS (1 khối liền mạch)
   children?: ReactNode;
   className?: string;
 }
@@ -262,10 +265,11 @@ export interface V2HeaderProps extends V2BaseProps<HTMLElement> {
 - **Mobile Topbar**: Tích hợp `userMenuNode` (mở V2UserMenu / Bottom Sheet đầy đủ tính năng: hồ sơ, cài đặt, theme, ngôn ngữ, đăng xuất) và `notificationNode`. Kích hoạt `onBranchClick` khi click tên/avatar công ty để mở `CompanyProfileDrawer`.
 - **Cài đặt Giao diện & Ngôn ngữ Nhanh (Catalog Modal)**: Tích hợp card Quick Settings ngay đầu modal danh mục cho phép đổi nhanh Sáng / Tối / Midnight và công tắc Ngôn ngữ thông qua props `currentTheme` và `onThemeChange`.
 - **Main Spacing**: Giảm padding lồng ghép từ 36px xuống `px-2 py-2.5 pb-20 sm:px-4 sm:py-4`, tương thích mượt mà với `PageLayout` (`px-2 sm:px-5`).
-- **Thanh Điều Hướng 6 Items Chuẩn**:
-  - Cố định hiển thị **đúng 6 menu items** phân bổ đều (`grid grid-flow-col auto-cols-fr h-16`), vừa vặn hoàn hảo trên mọi kích thước màn hình điện thoại mà không cần cuộn ngang.
-  - **5 Items đầu**: Là các lối tắt (Quick Actions) do người dùng chọn và tùy chỉnh (hoặc tự động chọn 5 mục hữu ích nhất theo quyền).
-  - **Item thứ 6**: Cố định là **"Tất cả"** (`id: "catalog"`, icon `LayoutGrid`) mở Modal/Drawer danh mục toàn bộ hệ thống.
+- **Thanh Điều Hướng Thích Nghi Theo Quyền (`useV2MobileNav` & `V2BottomNav`)**:
+  - `<= 1` menu item hợp lệ: ẩn hoàn toàn `V2BottomNav` và `V2MobileCatalogDrawer`; `<main>` chuyển padding đáy về `pb-4`.
+  - `2..6` menu items hợp lệ: render toàn bộ `2..6` item trên 1 hàng phẳng đều nhau, không hiện middle action button (`centerHeroItem={undefined}`), không mở `V2MobileCatalogDrawer` (kể cả khi truyền `bottomNavVariant={V2BottomNavVariant.HERO_CENTER}`).
+  - `> 6` menu items hợp lệ: hiển thị tối đa **6 lối tắt** (`MAX_PINNED_MOBILE_NAV = 6`) do user chọn/mặc định kèm nút giữa **"Tất cả"** (`id: "catalog"`) để mở `V2MobileCatalogDrawer`.
+  - `bottomNavVariant` dùng enum chuẩn `V2BottomNavVariant` (`V2BottomNavVariant.FLOATING`, `V2BottomNavVariant.HERO_CENTER`) thay cho chuỗi cứng.
 - **Store Quản Lý Lối Tắt Cá Nhân Hóa (`useV2MobileNavStore`)**:
   - Lưu trữ 5 mục ghim vào LocalStorage qua `persist` với key `v2_mobile_nav_pinned`.
   - Hỗ trợ `setPinnedIds`, `togglePinnedId` (tối đa 5), `resetToDefault`.
@@ -440,8 +444,27 @@ cd erp/erp-web && bun run storybook
 - Toàn bộ layout V1 cũ (`src/core/components/layout/sidebar/*`, `Topbar.tsx`, `TabBar.tsx`, `UniversalSearchModal.tsx`) đã được loại bỏ hoàn toàn khỏi mã nguồn.
 - Hook cập nhật tiêu đề trang động và favicon canvas từ `companyProfile` được bảo toàn và đặt tại `src/core/components/layout/hooks/useFaviconEffect.ts`, được mount trực tiếp vào `V2ShellLayout`.
 - Cơ chế phân quyền RBAC trên menu điều hướng được kiểm soát chặt chẽ tại `useV2AdaptedNavSections.ts` và đồng bộ vào `useNavItems.tsx` (Ctrl+K search). Các mục đặc thù như `journal-entry` (`JOURNAL_ENTRIES:READ`), `settings-accounts` (`ACCOUNTING_CONFIGS:READ`), `loans` (`LOANS:READ`) và section `sec-tools` tự động ẩn khi không có quyền.
+- Ctrl+K có nhóm **Tab đang mở** trên đầu, rồi nhóm **Menu**. Luồng: `V2ShellLayout` gọi `useV2ShellSearchItems(tabs, activeTabId)` (`core/components/layout/adapters/`), bên trong gọi `useV2OpenTabSearchItems` và `useV2NavItems()`, gộp bằng `mergeOpenTabsFirst` (`v2/shared/components/organisms/v2-universal-search-modal/V2UniversalSearchModal.helper.ts`). Tab được xếp theo ghim, rồi tab đang xem, rồi `lastActiveAt` giảm dần. Mục menu có `id` trùng `pageKey` của tab đang mở bị ẩn. `onSelect` gọi `handleTabSelect(instanceId)` nếu `section === "open-tab"`, ngược lại `navigate(id)`.
+- `appStore.navigate` ghi `lastActiveAt` (ms) cho tab đang rời và tab đích; trường này là tuỳ chọn để dữ liệu tab cũ vẫn đọc được. Hàng kết quả và tiêu đề nhóm: `V2UniversalSearchResultRow.tsx`, `V2UniversalSearchGroupHeader.tsx`, dùng chung cho desktop và mobile. Nhãn trạng thái: `v2.universalSearch.badgeActive` / `badgeOpen` / `badgePinned`; tiêu đề nhóm: `v2.universalSearch.groupOpenTabs` / `groupMenu`.
+
+### 7.5. Cài Đặt Giao Diện Toàn Ứng Dụng (`V2UserMenu` → `V2UserSettingsDrawer`) & Footer `V2StatusBarUtilities`
+- Phím tắt tab (status bar): `Alt+T` mở/đóng popover **Tab đang mở**, `Alt+Shift+T` bật/tắt thanh tab. Hằng số và nhãn ở `v2/shared/constants/v2TabShortcuts.ts` (`V2_TAB_SHORTCUTS`, `formatV2ShortcutLabel`, `isV2MacPlatform`); khớp phím thuần ở `v2/shared/utils/matchV2TabShortcut.ts` (theo `e.code`, bỏ qua Ctrl/Cmd, phím lặp, ô nhập liệu); hook `v2/shared/hooks/useV2TabShortcuts.ts`. Popover nhận `open`/`onOpenChange` tùy chọn. Gợi ý phím hiển thị ở tooltip nút `N tabs`, nút Ẩn/Hiện thanh tab trong popover và mục Thanh tab của drawer Cài đặt, dùng atom `V2Kbd`.
+- `V2UserMenu` (`V2UserMenu.desktop.tsx` & `V2UserMenu.mobile.tsx`) cung cấp mục **Cài đặt** (`data-testid="v2-user-menu-settings-trigger"`), kích hoạt prop `onOpenSettings` được `V2ShellLayout` gắn với `<V2UserSettingsDrawer />` (2-column drawer với 4 `DrawerSection` bên trái: Cỡ chữ dùng `V2Slider`, Màu sắc giao diện Light/Dark, Múi giờ hiển thị `system` hoặc IANA timezone, và Trạng thái tải; bên phải là `SettingsLivePreviewPanel`).
+- Store toàn cục `useV2UiSettingsStore` (`src/v2/shared/stores/useV2UiSettingsStore.ts`, persist `v2_ui_settings`) đồng bộ 2 chiều với `/api/v2/user-preferences` qua `v2ServerPreferences.ts` và `authStore.applyUserPreferences`.
+- `v2FontScaleHelper.ts` đặt CSS variable `--app-font-scale` (`xs` 11px .. `6xl` 20px) và `data-v2-font-size` trên `documentElement`; `FontSizeSettingsSection` dùng atom `V2Slider` (`src/v2/shared/components/atoms/v2-slider/`, hỗ trợ kéo/vuốt `touch-none`, phím mũi tên, nút `+/-` và mốc chạm nhanh $\ge 44\text{px}$ trên mobile).
+- `v2TimezoneHelper.ts` (`src/v2/shared/utils/v2TimezoneHelper.ts`) cung cấp `resolveEffectiveTimezone`, `getV2TimezoneOptions`, `getDateTimePartsInTimezone`, `getZonedWallClockDate`, và `formatV2FooterDateTime(date, locale, timezone)` cho `V2StatusBarUtilities` (đặt cụm ngày tháng năm + `HH:mm:ss` + `GMT+offset` ngoài cùng bên phải), đồng thời nối múi giờ cho `v2TableDate.ts` (timestamp), `V2DatePicker` presets và `V2DateTimePicker`.
+- `loadingVariant` (7 biến thể `V2LoadingVariant`) áp dụng thống nhất cho `AppPageFallback` (`src/App.tsx`), `V2PageFallback`, và `DrawerStateGuard`; `topProgressBarEnabled` điều khiển hiển thị `TopProgressBar`.
+- `V2PageIcon` dùng kích thước `h-10 w-10 sm:h-11 sm:w-11 [&>svg]:!h-5 [&>svg]:!w-5 sm:[&>svg]:!h-6 sm:[&>svg]:!w-6` (44×44px trên desktop, SVG 24×24px / 1.5rem); `PageHeader` (V1/`V2PageLayout`) không ghi đè size hay âm margin để đồng bộ kích thước và căn lề.
+- Toàn bộ lề ngang của trang/tab (`V2PageLayout` `px-2 sm:px-5 pt-2`, `V2ModulePage` `px-2 sm:px-5`, `TabBarAppView` `px-3 sm:px-4`) giữ nguyên cho các theme Sidebar; riêng theme `*-modern` giữ `V2TopNavBar` `px-4 sm:px-6` (logo `-ml-2 px-2`) thẳng cột với `V2StatusBar` và dịch `.theme-modern .app-content` (`translateX(-4px)`) + `.theme-modern .v2-page-header-main` (`translateX(-6px)`) ở `@media (min-width: 640px)`. Đồng thời `.app-content` dùng `padding-bottom: 0 !important;` và `V2ShellLayout` bỏ `pb-1.5` để desktop sát đáy `0px` còn Mobile giữ nguyên `pb-16` (`64px`) phía trên `V2BottomNav`.
+- `V2StatusBarUtilities` (kết hợp `V2StatusBarThemeLangControls`) bọc các nút `N tabs`, Theme và Ngôn ngữ trong `AppTooltip` (`triggerOnFocus={false}`):
+  - Click `N tabs` mở `V2StatusBarTabsPopover` (`V2Popover`, `w-[340px] max-w-[calc(100vw-24px)]`, `hideCloseButton`, `side="top"`, `align="end"`) liệt kê `tabs`, chuyển tab, ghim/bỏ ghim (`onTabPinToggle`), mở liên kết mới (`onTabOpenExternal`), đóng tab (`onTabClose`) và nút **Toggle Tab Bar** (`showTabBar`).
+  - Click nút Theme hoặc Ngôn ngữ mở `V2Popover` (`side="top"`, `align="end"`, `glass`, `hideCloseButton`) chứa `V2UserMenuDesktopSubPanel` (`standalone`, `subMenu="appearance"` / `"language"`), đồng bộ cả `useAppStore.setLocale` lẫn `useV2LocaleStore.setLocale`.
+  - Khi tắt Tab Bar ở Sidebar themes, `V2RightPanel` giữ `V2QuickSearch` trong `statusActions` và đưa `topbarActions` (Bell) sang `endActions` (render ở `status-bar-bell-actions` ngoài cùng bên phải sau `V2StatusBarClock`, kèm thu gọn `.v2-notif-dot` để không che chuông).
+- Trong các theme `*-modern` (`V2TopNavBar.tsx`, cao `44px`), `notificationNode` (nút chuông thông báo) được đặt bên phải cụm user avatar & name (`resolvedUserMenuNode`).
 
 ---
+
+- **Tuân thủ Kiểm tra (2026-12)**: Mọi thay đổi ở Layout V2 đã bổ sung cặp theme `modern-light` / `modern-dark` (`src/styles/themes/modern.css`, `v2-theme.css`) kèm chế độ Top-Nav hợp nhất 1 khối liền mạch trên Desktop (`p-0 gap-0`, `V2TopNavBarVariant.SEAMLESS`, `V2RightPanelVariant.SEAMLESS`, `V2TopNavMegaMenu` phẳng gọn `min-h-[34px] gap-y-0.5`, `V2NavItem` + `formatV2TopNavLabel` tại `src/v2/shared/types/v2-nav.type.ts`), `V2PopoverSide` / `V2PopoverAlign` dùng chung tại `src/v2/shared/types/v2-popover.type.ts` cho `V2UserMenu` / `Popover` / `V2Dropdown` / `V2Tooltip`, `V2ThemeGroup` chia nhóm `Light` / `Dark` kiểu VS Code (`Midnight` ở cuối), chuyển `V2TabBar` (`V2TabBarVariant.APP`) xuống đáy (`tabBarPosition={V2TabBarPosition.BOTTOM}`) ngay trên `V2StatusBar`, ẩn `V2BranchBadge` góc phải `V2TopNavBar`, dùng `V2TopNavMegaMenuVariant` (`AUTO` / `COMPACT` 2 cột / `WIDE` 3 cột) cỡ chữ `14px` và tối ưu Mobile-First (`>= 44px` touch target, safe-area insets).
 
 ## 8. Quy Chuẩn Kiểm Thử & Quality Gate
 

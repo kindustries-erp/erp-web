@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { InvoiceSyncDrawer } from "@/v2/modules/finance-invoice/drawers/InvoiceSyncDrawer";
+import { InvoiceSyncDrawer } from "@/v2/core/invoices";
 import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
 import { InvoiceGdtSyncResult } from "./InvoiceGdtSyncResult";
 import { InvoiceXmlSyncPanel } from "./InvoiceXmlSyncPanel";

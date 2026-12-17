@@ -74,13 +74,9 @@ export function AuditLogsPage() {
       )}
       icon={<ScrollText className="h-4 w-4" />}
       tabs={tabs}
-      overlays={
-        <AuditLogDrawer
-          open={Boolean(state.selected)}
-          row={state.selected}
-          onClose={state.closeDrawer}
-        />
-      }
+      overlays={state.renderDrawers((slotRow, slot) => (
+        <AuditLogDrawer open row={slotRow} onClose={slot.close} />
+      ))}
     />
   );
 }

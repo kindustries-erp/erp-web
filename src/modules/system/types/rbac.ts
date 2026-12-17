@@ -47,13 +47,19 @@ export enum ErpResource {
   EMAIL_INGEST = "email_ingest",
   JOURNAL_ENTRIES = "journal_entries",
   GARAGE = "garage",
+  /** Trang tiến độ xưởng: xem (`read`), ghi công đoạn/nhật ký (`update`). */
+  GARAGE_WORKSHOP = "garage_workshop",
   GARAGE_DEBTS = "garage_debts",
   GARAGE_CASHFLOW = "garage_cashflow",
   GARAGE_GOODS_RECEIPTS = "garage_goods_receipts",
   GARAGE_STOCK_VOUCHERS = "garage_stock_vouchers",
   GARAGE_STOCK_LEDGER = "garage_stock_ledger",
+  /** Danh mục mã hàng/dịch vụ garage (đơn giá dùng để điền sẵn dòng báo giá). */
+  GARAGE_ITEMS = "garage_items",
   GARAGE_PROCUREMENT_ORDERS = "garage_procurement_orders",
   GARAGE_PROCUREMENT_REQUESTS = "garage_procurement_requests",
+  GARAGE_VEHICLE_RECEPTIONS = "garage_vehicle_receptions",
+  GARAGE_VEHICLE_CHECK_TEMPLATES = "garage_vehicle_check_templates",
   ACCOUNTING_CONFIGS = "accounting_configs",
   INVOICES = "invoices",
   INVOICE_DEBTS = "invoice_debts",
@@ -245,6 +251,11 @@ export const RBAC_COLLECTIONS: CollectionDef[] = [
     group: "Garage & Xưởng dịch vụ",
   },
   {
+    collection: "garage_workshop",
+    label: "Tiến độ xưởng Garage",
+    group: "Garage & Xưởng dịch vụ",
+  },
+  {
     collection: "garage_debts",
     label: "Công nợ Garage",
     group: "Garage & Xưởng dịch vụ",
@@ -277,6 +288,16 @@ export const RBAC_COLLECTIONS: CollectionDef[] = [
   {
     collection: "garage_procurement_orders",
     label: "Đơn mua hàng Garage",
+    group: "Garage & Xưởng dịch vụ",
+  },
+  {
+    collection: "garage_vehicle_receptions",
+    label: "Phiếu tiếp nhận và bàn giao xe",
+    group: "Garage & Xưởng dịch vụ",
+  },
+  {
+    collection: "garage_vehicle_check_templates",
+    label: "Cấu hình phiếu tiếp nhận xe",
     group: "Garage & Xưởng dịch vụ",
   },
 ];
@@ -344,11 +365,14 @@ export const PERMISSION_RESOURCE_GROUPS: PermissionResourceGroup[] = [
     defaultLabel: "Garage & Xưởng dịch vụ",
     resources: [
       ErpResource.GARAGE,
+      ErpResource.GARAGE_WORKSHOP,
       ErpResource.GARAGE_DEBTS,
       ErpResource.GARAGE_CASHFLOW,
       ErpResource.GARAGE_GOODS_RECEIPTS,
       ErpResource.GARAGE_PROCUREMENT_REQUESTS,
       ErpResource.GARAGE_PROCUREMENT_ORDERS,
+      ErpResource.GARAGE_VEHICLE_RECEPTIONS,
+      ErpResource.GARAGE_VEHICLE_CHECK_TEMPLATES,
     ],
   },
   {
@@ -385,11 +409,5 @@ export const PERMISSION_RESOURCE_GROUPS: PermissionResourceGroup[] = [
       ErpResource.SYS_TAGS,
       ErpResource.ATTACHMENTS,
     ],
-  },
-  {
-    groupKey: "tools",
-    labelKey: "rbac.groups.tools",
-    defaultLabel: "Công cụ & Tiện ích",
-    resources: [ErpResource.LOANS],
   },
 ];

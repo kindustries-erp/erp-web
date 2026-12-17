@@ -1,9 +1,11 @@
 import * as React from "react";
 import { Eye, Pencil, Trash2 } from "lucide-react";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 import { useV2TablePreferencesStore } from "@/v2/shared/preferences/useV2TablePreferencesStore";
 import { applyV2SystemView } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -11,27 +13,31 @@ import { useRemoveRoleMutation } from "../api/mutations/useRoleMutations";
 import { buildRolesColumns } from "../components/organisms/role-table/RoleTable.columns";
 import { rolesViewVisibility } from "../components/organisms/role-table/RoleTable.views";
 import type { Role } from "../domain/entities/role";
+import { useRoleUserActions } from "../hooks/useRoleUserActions";
 
 const TABLE_ID = "permission-table";
 
 export function useRolesPage() {
   const { t } = useV2Translation();
   const canCreate = useV2HasPermission({
-    collection: "admin_users",
-    action: "create",
+    collection: V2ErpResource.ADMIN_USERS,
+    action: V2ErpAction.CREATE,
   });
   const canUpdate = useV2HasPermission({
-    collection: "admin_users",
-    action: "update",
+    collection: V2ErpResource.ADMIN_USERS,
+    action: V2ErpAction.UPDATE,
   });
   const canDelete = useV2HasPermission({
-    collection: "admin_users",
-    action: "delete",
+    collection: V2ErpResource.ADMIN_USERS,
+    action: V2ErpAction.DELETE,
   });
-  const [drawer, setDrawer] = React.useState<{
-    id: string | null;
-    mode: "view" | "edit";
-  } | null>(null);
+  const {
+    drawer,
+    setDrawer,
+    renderSlots: renderDrawers,
+  } = useV2DockedDrawerSlots<{ id: string | null; mode: "view" | "edit" }>(
+    (target) => (target.id ? `${TABLE_ID}:${target.id}` : null),
+  );
   const [deleteTarget, setDeleteTarget] = React.useState<Role | null>(null);
   const [view, setView] = React.useState(
     () =>
@@ -66,9 +72,27 @@ export function useRolesPage() {
     [],
   );
 
+  const userActions = useRoleUserActions(t);
+
   const columns = React.useMemo(
-    () => buildRolesColumns(t, (id) => open(id, "view")),
-    [t, open],
+    () =>
+      buildRolesColumns(t, (id) => open(id, "view"), {
+        canImpersonate: userActions.canImpersonate,
+        onViewUser: userActions.canViewUser
+          ? userActions.openUserDetail
+          : undefined,
+        onImpersonateUser: userActions.canImpersonate
+          ? userActions.requestImpersonate
+          : undefined,
+      }),
+    [
+      t,
+      open,
+      userActions.canImpersonate,
+      userActions.canViewUser,
+      userActions.openUserDetail,
+      userActions.requestImpersonate,
+    ],
   );
 
   const rowActions = React.useCallback(
@@ -138,6 +162,7 @@ export function useRolesPage() {
     canDelete,
     drawer,
     setDrawer,
+    renderDrawers,
     open,
     deleteTarget,
     setDeleteTarget,
@@ -145,6 +170,7 @@ export function useRolesPage() {
     view,
     selectView,
     onListError,
+    userActions,
   };
 }
 

@@ -25,7 +25,7 @@ import { DatePicker } from "@/shared/components/DatePicker";
 import { useHasPermission } from "@/shared/hooks/useHasPermission";
 import { ErpResource, ErpAction } from "@/modules/system/types/rbac";
 import { useReactToPrint } from "react-to-print";
-import { useCompanyProfile } from "@/core/api/companyProfileApi";
+import { useV2CompanyProfile } from "@/v2/modules/company-profile-management";
 import { useUIStore } from "@/core/config/uiStore";
 import { ImportExcelModal } from "@/shared/components/ImportExcelModal";
 import { GoodsIssuePrintTemplate } from "@/shared/components/print-templates/GoodsIssuePrintTemplate";
@@ -111,7 +111,7 @@ export function GiFormDrawer({ drawer }: GiFormDrawerProps) {
     contentRef: printRef,
     documentTitle: `PhieuXuatKho_${editing?.issueNo || "New"}`,
   });
-  const { data: companyProfile } = useCompanyProfile();
+  const { data: companyProfile } = useV2CompanyProfile();
 
   // ── Client-side filter / sort / pagination ───────────────────────────────
 

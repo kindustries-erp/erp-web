@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React from "react";
 import { useReactFlow, useStore } from "@xyflow/react";
 import {
   Eye,
@@ -14,10 +14,15 @@ import {
 import { V2Button } from "@/v2/shared/components";
 import { cn } from "@/v2/shared/utils/cn";
 
-import { ToolbarSelect, type WorkflowCanvasOption } from "./ToolbarSelect";
+import type { WorkflowCanvasOption } from "./ToolbarSelect";
 import { WorkflowCanvasLegend } from "./WorkflowCanvasLegend";
+import {
+  WorkflowToolbarSelects,
+  type WorkflowToolbarFlow,
+} from "./WorkflowToolbarSelects";
 
 export type { WorkflowCanvasOption } from "./ToolbarSelect";
+export type { WorkflowToolbarFlow } from "./WorkflowToolbarSelects";
 
 export interface WorkflowCanvasToolbarLabels {
   zoomIn: string;
@@ -34,22 +39,12 @@ export interface WorkflowCanvasToolbarLabels {
   completed: string;
   cancelled: string;
   canvasLabel: string;
+  versionLabel: string;
   flowsLabel: string;
   flowAll: string;
   flowAllHint: string;
   clearSelection: string;
 }
-
-/** Luồng tự động hiển thị trong dropdown (đã dịch). */
-export interface WorkflowToolbarFlow {
-  id: string;
-  letter: string;
-  color: string;
-  title: string;
-  description: string;
-}
-
-const FLOW_ALL = "all";
 
 interface WorkflowCanvasToolbarProps {
   isFullscreen: boolean;
@@ -62,6 +57,10 @@ interface WorkflowCanvasToolbarProps {
   canvasOptions: WorkflowCanvasOption[];
   activeCanvasId: string;
   onSelectCanvas: (canvasId: string) => void;
+  /** Phiên bản sơ đồ (ô chọn chỉ hiện khi có từ 2 bản). */
+  versionOptions?: WorkflowCanvasOption[];
+  activeVersionId?: string;
+  onSelectVersion?: (versionId: string) => void;
   flows?: WorkflowToolbarFlow[];
   /** Luồng đang làm nổi; `null` khi xem tất cả hoặc đang chọn một thẻ. */
   activeFlow: string | null;
@@ -78,7 +77,7 @@ const TEXT_BUTTON = "h-11 gap-1.5 sm:h-7";
 
 /**
  * Thanh công cụ một hàng nằm trên khung canvas (không đè lên sơ đồ):
- * dropdown Sơ đồ, dropdown Luồng tự động, zoom (− % +), "Vừa khung", "Toàn màn hình",
+ * dropdown Sơ đồ, Phiên bản, Luồng tự động, zoom (− % +), "Vừa khung", "Toàn màn hình",
  * luồng đọc, bỏ chọn thẻ và chú giải.
  */
 export function WorkflowCanvasToolbar({
@@ -91,6 +90,9 @@ export function WorkflowCanvasToolbar({
   canvasOptions,
   activeCanvasId,
   onSelectCanvas,
+  versionOptions,
+  activeVersionId,
+  onSelectVersion,
   flows,
   activeFlow,
   onSelectFlow,
@@ -105,53 +107,22 @@ export function WorkflowCanvasToolbar({
     : labels.enterFullscreen;
   const readLabel = showReadEdges ? labels.hideRead : labels.showRead;
 
-  const flowOptions = useMemo<WorkflowCanvasOption[]>(
-    () => [
-      {
-        value: FLOW_ALL,
-        label: labels.flowAll,
-        description: labels.flowAllHint,
-      },
-      ...(flows ?? []).map((flow) => ({
-        value: flow.id,
-        label: `${flow.letter}. ${flow.title}`,
-        description: flow.description,
-      })),
-    ],
-    [flows, labels.flowAll, labels.flowAllHint],
-  );
-
   return (
     <div className="border-b border-slate-200 bg-white px-3 py-2 text-xs text-slate-700">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="font-semibold text-slate-800">
-          {labels.canvasLabel}
-        </span>
-        <ToolbarSelect
-          options={canvasOptions}
-          value={activeCanvasId}
-          onChange={onSelectCanvas}
-          label={labels.canvasLabel}
+        <WorkflowToolbarSelects
+          labels={labels}
+          canvasOptions={canvasOptions}
+          activeCanvasId={activeCanvasId}
+          onSelectCanvas={onSelectCanvas}
+          versionOptions={versionOptions}
+          activeVersionId={activeVersionId}
+          onSelectVersion={onSelectVersion}
+          flows={flows}
+          activeFlow={activeFlow}
+          onSelectFlow={onSelectFlow}
           portalContainer={portalContainer}
-          className="w-36"
         />
-        {flows && flows.length > 0 && (
-          <>
-            <span className="ml-1 font-semibold text-slate-800">
-              {labels.flowsLabel}
-            </span>
-            <ToolbarSelect
-              options={flowOptions}
-              value={activeFlow ?? FLOW_ALL}
-              onChange={(value) =>
-                onSelectFlow(value === FLOW_ALL ? null : value)
-              }
-              label={labels.flowsLabel}
-              portalContainer={portalContainer}
-              className="w-48"
-            />
-          </>
-        )}
         <span className="mx-1 h-5 border-l border-slate-200" />
         <V2Button
           variant="outline"

@@ -73,6 +73,11 @@ describe("GarageOpexDrawer Component", () => {
     expect(preset?.group).toBe("COGS");
   });
 
+  it("CHI_NGOAI_PHIEU_DV (Chi ngoài phiếu dịch vụ) thuộc nhóm COGS", () => {
+    const preset = CATEGORY_PRESETS.find((p) => p.key === "CHI_NGOAI_PHIEU_DV");
+    expect(preset?.group).toBe("COGS");
+  });
+
   it("HHBH thuộc nhóm COMMISSION (Hoa hồng)", () => {
     const preset = CATEGORY_PRESETS.find((p) => p.key === "HHBH");
     expect(preset?.group).toBe("COMMISSION");

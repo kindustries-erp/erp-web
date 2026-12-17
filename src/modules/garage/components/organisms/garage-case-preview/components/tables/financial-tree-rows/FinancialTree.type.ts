@@ -31,6 +31,7 @@ export interface FinancialTreeItem {
   note?: string;
   invoiceNo?: string;
   isPending?: boolean; // Draft chưa lưu DB (Chờ lưu)
+  isNote?: boolean; // Dòng giải thích số, không phải chứng từ nên không gỡ được
 
   // Nguồn để gỡ/xóa
   sourceId?: string; // ID hóa đơn hoặc settlement để gỡ

@@ -35,6 +35,10 @@ registerV2ModuleLocale("inventoryMovements", {
     balance: {
       itemCode: "Mã hàng",
       itemName: "Tên hàng",
+      itemType: "Loại hàng",
+      itemGroup: "Nhóm sản phẩm",
+      branchId: "Chi nhánh",
+      noBranch: "(Không chi nhánh)",
       unit: "ĐVT",
       qtyReceived: "Nhập",
       qtyIssued: "Xuất",
@@ -51,6 +55,12 @@ registerV2ModuleLocale("inventoryMovements", {
         negative: "Tồn âm",
       },
       totals: "{{count}} mã hàng, {{qty}} tồn, giá trị {{value}}",
+      stats: {
+        group: "Tồn kho",
+        totalQty: "Tổng tồn kho",
+        totalValue: "Tổng giá trị tồn",
+        unit: "sản phẩm",
+      },
     },
     ledger: {
       title: "Thẻ kho",
@@ -95,6 +105,10 @@ registerV2ModuleLocale("inventoryMovements", {
     balance: {
       itemCode: "Item code",
       itemName: "Item name",
+      itemType: "Item type",
+      itemGroup: "Product group",
+      branchId: "Branch",
+      noBranch: "(No branch)",
       unit: "Unit",
       qtyReceived: "Received",
       qtyIssued: "Issued",
@@ -111,6 +125,12 @@ registerV2ModuleLocale("inventoryMovements", {
         negative: "Negative",
       },
       totals: "{{count}} items, {{qty}} on hand, value {{value}}",
+      stats: {
+        group: "Stock",
+        totalQty: "Total on hand",
+        totalValue: "Total stock value",
+        unit: "items",
+      },
     },
     ledger: {
       title: "Stock card",

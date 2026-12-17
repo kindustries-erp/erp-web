@@ -7,6 +7,16 @@ export interface EmployeeBranch {
   name: string;
 }
 
+/** Ngân hàng rút gọn kèm tài khoản nhận lương */
+export interface EmployeeBank {
+  id: string;
+  code: string;
+  shortName: string;
+  name: string;
+  bin: string;
+  logoUrl?: string | null;
+}
+
 /** Tài khoản đăng nhập đang liên kết với nhân viên (chỉ đọc, liên kết đi qua users-management) */
 export interface EmployeeLinkedUser {
   id: string;
@@ -32,16 +42,30 @@ export interface EmployeeRecord {
   startDate?: string | null;
   leaveDate?: string | null;
   jobTitle?: string | null;
+  /** Mã phòng ban (danh mục cố định của API) */
   department?: string | null;
-  branchId?: string | null;
-  branch?: EmployeeBranch | null;
+  /** Tên phòng ban; mã cũ ngoài danh mục giữ nguyên */
+  departmentLabel?: string | null;
+  /** Mã hình thức làm việc: APPRENTICE / PROBATION / OFFICIAL */
+  employmentType?: string | null;
+  employmentTypeLabel?: string | null;
+  /** Các chi nhánh làm việc (một người làm được nhiều nơi) */
+  branchIds?: string[];
+  /** Chi nhánh (chưa xóa) theo thứ tự `branchIds` */
+  branches?: EmployeeBranch[];
   nationalIdMasked?: string | null;
+  /** Tài khoản nhận lương (mỗi người một tài khoản) */
+  bankId?: string | null;
+  bank?: EmployeeBank | null;
+  bankAccountNumber?: string | null;
+  bankAccountName?: string | null;
+  bankBranch?: string | null;
   linkedUser?: EmployeeLinkedUser | null;
   createdAt: string;
   updatedAt: string;
 }
 
-/** Giá trị form: mọi trường là chuỗi, ngày dạng `yyyy-MM-dd` (giờ VN), rỗng nghĩa là chưa nhập */
+/** Giá trị form: chuỗi (trừ `branchIds`), ngày dạng `yyyy-MM-dd` (giờ VN), rỗng nghĩa là chưa nhập */
 export interface EmployeeFormValue {
   employeeCode: string;
   fullName: string;
@@ -55,8 +79,13 @@ export interface EmployeeFormValue {
   leaveDate: string;
   jobTitle: string;
   department: string;
-  branchId: string;
+  employmentType: string;
+  branchIds: string[];
   nationalId: string;
+  bankId: string;
+  bankAccountNumber: string;
+  bankAccountName: string;
+  bankBranch: string;
 }
 
 export const emptyEmployeeForm = (): EmployeeFormValue => ({
@@ -72,6 +101,11 @@ export const emptyEmployeeForm = (): EmployeeFormValue => ({
   leaveDate: "",
   jobTitle: "",
   department: "",
-  branchId: "",
+  employmentType: "",
+  branchIds: [],
   nationalId: "",
+  bankId: "",
+  bankAccountNumber: "",
+  bankAccountName: "",
+  bankBranch: "",
 });

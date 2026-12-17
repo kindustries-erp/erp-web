@@ -42,7 +42,9 @@ describe("V2ImpersonationBanner Molecule", () => {
     );
 
     render(<V2ImpersonationBanner />);
-    expect(screen.getByTestId("v2-impersonation-banner")).toBeDefined();
+    const banner = screen.getByTestId("v2-impersonation-banner");
+    expect(banner).toBeDefined();
+    expect(banner.className).toContain("h-6");
     expect(screen.getByText("Nguyễn Văn Test")).toBeDefined();
     expect(screen.getByText(/admin@liouni.com/)).toBeDefined();
     expect(screen.getByTestId("stop-impersonation-button")).toBeDefined();

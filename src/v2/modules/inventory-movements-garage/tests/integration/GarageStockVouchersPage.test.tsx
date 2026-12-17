@@ -11,6 +11,7 @@ import { GarageStockVouchersPage } from "../../pages/GarageStockVouchersPage";
 
 const stockApi = vi.hoisted(() => ({
   listVouchers: vi.fn(),
+  getVoucherStats: vi.fn(),
   voucherOptions: vi.fn(),
   getVoucher: vi.fn(),
   listBalances: vi.fn(),
@@ -65,6 +66,11 @@ describe("GarageStockVouchersPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     window.history.replaceState(null, "", "/garage-stock-vouchers");
+    stockApi.getVoucherStats.mockResolvedValue({
+      total: 0,
+      groups: {},
+      metrics: {},
+    });
     stockApi.listVouchers.mockResolvedValue({
       items: [
         row({}),
@@ -107,15 +113,17 @@ describe("GarageStockVouchersPage", () => {
   });
 
   it("gắn số phiếu theo loại vào tab; Tất cả là tổng, loại 0 hiện số 0", async () => {
-    stockApi.listVouchers.mockResolvedValue({
-      items: [row({})],
-      total: 1,
-      typeCounts: {
-        PURCHASE_RECEIPT: 5,
-        ISSUE: 3,
-        OTHER_RECEIPT: 0,
-        ADJUSTMENT: 0,
+    stockApi.getVoucherStats.mockResolvedValue({
+      total: 8,
+      groups: {
+        type: {
+          PURCHASE_RECEIPT: 5,
+          ISSUE: 3,
+          OTHER_RECEIPT: 0,
+          ADJUSTMENT: 0,
+        },
       },
+      metrics: {},
     });
     renderPage();
     const tabsWithBadge = (n: string) =>

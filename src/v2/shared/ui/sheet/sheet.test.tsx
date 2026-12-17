@@ -17,7 +17,7 @@ function TestSheetWrapper({
   hideCloseButton = false,
   onOpenChange,
 }: {
-  side?: "top" | "bottom" | "left" | "right";
+  side?: "top" | "bottom" | "left" | "right" | "floating" | "fullscreen";
   hideCloseButton?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
@@ -97,5 +97,18 @@ describe("V2 Sheet Primitive", () => {
   it("renders with side=bottom correctly", () => {
     render(<TestSheetWrapper side="bottom" />);
     expect(screen.getByText("Tiêu đề Sheet Test")).toBeInTheDocument();
+  });
+
+  it("renders side=floating with CSS variable sizing tokens and data-v2-drawer-floating", () => {
+    render(<TestSheetWrapper side="floating" />);
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveAttribute("data-v2-drawer-floating");
+    expect(dialog).toHaveClass(
+      "top-[var(--v2-drawer-top,10px)]",
+      "right-[var(--v2-drawer-right,16px)]",
+      "bottom-[var(--v2-drawer-bottom,16px)]",
+      "rounded-[var(--v2-drawer-radius,16px)]",
+      "h-[calc(100dvh-var(--v2-drawer-top,10px)-var(--v2-drawer-bottom,16px))]",
+    );
   });
 });

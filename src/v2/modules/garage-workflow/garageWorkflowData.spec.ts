@@ -5,6 +5,7 @@ import {
   GARAGE_WORKFLOW_CANVASES,
   GARAGE_WORKFLOW_CANVAS_ORDER,
 } from "./garageWorkflowData";
+import { GARAGE_WORKFLOW_VERSIONS } from "./garageWorkflowVersions";
 import {
   WORKFLOW_CARD_MIN_HEIGHT,
   WORKFLOW_NODE_WIDTH,
@@ -14,6 +15,13 @@ import {
 
 const canvases = GARAGE_WORKFLOW_CANVAS_ORDER.map(
   (id) => GARAGE_WORKFLOW_CANVASES[id],
+);
+
+/** Sơ đồ của mọi phiên bản: kiểm bố cục chung cho cả bản cũ lẫn bản mới. */
+const versionedCanvases = GARAGE_WORKFLOW_VERSIONS.flatMap((version) =>
+  GARAGE_WORKFLOW_CANVAS_ORDER.map(
+    (id) => [`${version.id}/${id}`, version.canvases[id]] as const,
+  ),
 );
 
 /** Chiều cao xấp xỉ của thẻ: tiêu đề + mỗi badge một dòng. */
@@ -38,7 +46,7 @@ describe("garageWorkflowData", () => {
     canvases.forEach((canvas) => expect(canvas.id).toBeDefined());
   });
 
-  it.each(canvases.map((canvas) => [canvas.id, canvas] as const))(
+  it.each(versionedCanvases)(
     "canvas %s: id lane, cột, node không trùng và edge trỏ tới node có thật",
     (_id, canvas: WorkflowCanvasDefinition) => {
       const nodeIds = canvas.nodes.map((node) => node.id);
@@ -54,7 +62,7 @@ describe("garageWorkflowData", () => {
     },
   );
 
-  it.each(canvases.map((canvas) => [canvas.id, canvas] as const))(
+  it.each(versionedCanvases)(
     "canvas %s: mọi text có key thuộc namespace workflow",
     (_id, canvas: WorkflowCanvasDefinition) => {
       const texts = [
@@ -72,7 +80,7 @@ describe("garageWorkflowData", () => {
     },
   );
 
-  it.each(canvases.map((canvas) => [canvas.id, canvas] as const))(
+  it.each(versionedCanvases)(
     "canvas %s: node nằm trong ít nhất một lane hoặc cột và không chồng lên node khác",
     (_id, canvas: WorkflowCanvasDefinition) => {
       const boxes = canvas.nodes.map((node) => ({

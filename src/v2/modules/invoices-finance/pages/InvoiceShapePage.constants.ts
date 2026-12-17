@@ -1,0 +1,44 @@
+import type { V2FilterGroupItem } from "@/v2/shared/components";
+import type { InvoiceDirection } from "@/v2/core/invoices";
+
+type Translate = (key: string, fallback?: string) => string;
+
+/** Nhóm lọc loại hóa đơn thuế (nằm trong popover chế độ xem) */
+export const getTaxTabs = (t: Translate): V2FilterGroupItem[] => [
+  { key: "all", label: t("v2.invoices.taxTabs.all", "Tất cả") },
+  { key: "new", label: t("v2.invoices.taxTabs.new", "Mới") },
+  {
+    key: "replacement",
+    label: t("v2.invoices.taxTabs.replacement", "Thay thế"),
+  },
+  {
+    key: "adjustment",
+    label: t("v2.invoices.taxTabs.adjustment", "Điều chỉnh"),
+  },
+];
+
+export const TAX_TABS: V2FilterGroupItem[] = getTaxTabs(
+  (_k, fallback) => fallback ?? _k,
+);
+
+export const getViewModes = (t: Translate) => [
+  {
+    key: "overview",
+    label: t("v2.invoices.views.overview", "Tổng quan"),
+    isSystem: true,
+  },
+  {
+    key: "audit",
+    label: t("v2.invoices.views.audit", "Kiểm toán / Đối soát"),
+    isSystem: true,
+  },
+  {
+    key: "tax",
+    label: t("v2.invoices.views.tax", "Thuế & Kê khai"),
+    isSystem: true,
+  },
+];
+
+/** Bảng danh sách theo chiều hóa đơn; giữ nguyên tableId chuẩn của ERP để tái sử dụng preference */
+export const invoiceTableId = (direction: InvoiceDirection) =>
+  `erp-invoices-table-${direction}`;

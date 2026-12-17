@@ -30,6 +30,11 @@ export interface GarageCashflowDrawerProps {
   initialMode?: V2DrawerMode | "view" | "edit" | "create";
   initialData?: InitialCashflowData;
   onSuccess?: () => void;
+  tabKey?: "vouchers" | "forecast";
+  onPrint?: (
+    voucher: GarageCashflowVoucher,
+    options?: { qrCodeDataUrl?: string | null; qrBankHint?: string | null },
+  ) => void;
 }
 
 export interface DrawerSectionProps {
@@ -41,3 +46,8 @@ export interface DrawerSectionProps {
   >;
   initialData?: InitialCashflowData;
 }
+
+/** Dữ liệu form; `autoPartnerName` là tên đối tác do hệ thống tự điền, không gửi lên API. */
+export type CashflowFormData = Partial<CreateGarageCashflowVoucherDto> & {
+  autoPartnerName?: string;
+};

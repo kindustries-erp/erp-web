@@ -1,3 +1,4 @@
+import { V2ErpResource } from "@/v2/shared/types";
 import { createUserKeys, userViewVisibility } from "@/v2/core/users";
 import type { UserModuleConfig } from "@/v2/core/users";
 import { usersManagementApi } from "./api/usersManagementApi";
@@ -7,7 +8,7 @@ export const usersManagementConfig: UserModuleConfig = {
   api: usersManagementApi,
   keys: createUserKeys(["v2-users-management"]),
   tableId: "erp-users-management-table",
-  permissionCollection: "admin_users",
+  permissionCollection: V2ErpResource.ADMIN_USERS,
   requiredFields: [],
   viewVisibility: userViewVisibility,
 };

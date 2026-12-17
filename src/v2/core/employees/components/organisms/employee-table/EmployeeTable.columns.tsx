@@ -9,12 +9,20 @@ type Translate = (key: string, fallback?: string) => string;
 export interface EmployeeColumnOptions {
   openDetail: (id: string) => void;
   branchOptions: { value: string; label: string }[];
+  /** Danh mục cố định (mã → nhãn) cho cột và bộ lọc phòng ban, hình thức */
+  departmentOptions?: { value: string; label: string }[];
+  employmentTypeOptions?: { value: string; label: string }[];
 }
 
 /** Cột STT do V2StandardTable tự render (`__index`), không khai báo ở đây */
 export const buildEmployeeColumns = (
   t: Translate,
-  { openDetail, branchOptions }: EmployeeColumnOptions,
+  {
+    openDetail,
+    branchOptions,
+    departmentOptions = [],
+    employmentTypeOptions = [],
+  }: EmployeeColumnOptions,
 ): V2Column<EmployeeRecord>[] => [
   {
     key: "employeeCode",
@@ -60,20 +68,49 @@ export const buildEmployeeColumns = (
     size: 170,
     enableResizing: true,
     mobileSlot: "meta",
-    filter: { valueType: ColumnValueType.TEXT, showBlankOption: true },
-    cell: (row) => <V2Text truncate>{row.department || "—"}</V2Text>,
+    filter: {
+      valueType: ColumnValueType.STATUS,
+      filterOptions: departmentOptions,
+      showBlankOption: true,
+    },
+    cell: (row) => (
+      <V2Text truncate>{row.departmentLabel || row.department || "—"}</V2Text>
+    ),
   },
   {
-    key: "branchId",
+    key: "employmentType",
+    label: t("v2.employees.columns.employmentType", "Hình thức"),
+    size: 130,
+    enableResizing: true,
+    mobileSlot: "hidden",
+    filter: {
+      valueType: ColumnValueType.STATUS,
+      filterOptions: employmentTypeOptions,
+      showBlankOption: true,
+    },
+    cell: (row) => (
+      <V2Text truncate>
+        {row.employmentTypeLabel || row.employmentType || "—"}
+      </V2Text>
+    ),
+  },
+  {
+    // Nhân viên làm được nhiều chi nhánh: lọc ra người làm ở bất kỳ chi nhánh được chọn
+    key: "branchIds",
     label: t("v2.employees.columns.branch", "Chi nhánh"),
-    size: 170,
+    size: 200,
     enableResizing: true,
     mobileSlot: "meta",
     filter: {
       valueType: ColumnValueType.STATUS,
       filterOptions: branchOptions,
+      showBlankOption: true,
     },
-    cell: (row) => <V2Text truncate>{row.branch?.name || "—"}</V2Text>,
+    cell: (row) => (
+      <V2Text truncate>
+        {row.branches?.map((b) => b.name).join(", ") || "—"}
+      </V2Text>
+    ),
   },
   {
     key: "phone",
@@ -92,6 +129,23 @@ export const buildEmployeeColumns = (
     mobileSlot: "hidden",
     filter: { valueType: ColumnValueType.TEXT, showBlankOption: true },
     cell: (row) => <V2Text truncate>{row.email || "—"}</V2Text>,
+  },
+  {
+    // Tài khoản nhận lương: ẩn ở view tổng quan, có trong "Tất cả cột"
+    key: "bankId",
+    label: t("v2.employees.columns.bank", "Ngân hàng"),
+    size: 140,
+    enableResizing: true,
+    mobileSlot: "hidden",
+    cell: (row) => <V2Text truncate>{row.bank?.shortName || "—"}</V2Text>,
+  },
+  {
+    key: "bankAccountNumber",
+    label: t("v2.employees.columns.bankAccountNumber", "Số tài khoản"),
+    size: 160,
+    enableResizing: true,
+    mobileSlot: "hidden",
+    cell: (row) => <V2Text truncate>{row.bankAccountNumber || "—"}</V2Text>,
   },
   {
     key: "birthDate",

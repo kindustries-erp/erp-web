@@ -11,6 +11,8 @@ import {
   subMonths,
 } from "date-fns";
 import type { Matcher } from "react-day-picker";
+import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
+import { getZonedWallClockDate } from "@/v2/shared/utils/v2TimezoneHelper";
 import type { V2DateRangePreset } from "./V2DatePicker.type";
 
 const ISO_FORMAT = "yyyy-MM-dd";
@@ -46,7 +48,10 @@ type Translate = (key: string, fallback?: string) => string;
 /** Các mốc chọn nhanh thường dùng: hôm nay, tháng này, tháng trước, quý này, năm nay */
 export const buildV2DatePresets = (
   t: Translate,
-  today: Date = new Date(),
+  today: Date = getZonedWallClockDate(
+    new Date(),
+    useV2UiSettingsStore.getState().timezone,
+  ),
 ): V2DateRangePreset[] => {
   const range = (from: Date, to: Date) => () => ({
     from: toIsoDate(from),

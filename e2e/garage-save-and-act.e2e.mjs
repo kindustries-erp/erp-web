@@ -4,12 +4,14 @@
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
+import { attachPrFile, PR_PNG_FILE } from "./pr-attachment.mjs";
 
 const API = resolveApiUrl();
 const WEB = resolveWebUrl();
 const PASSWORD = process.env.E2E_PASSWORD;
 const TAO_EMAIL = process.env.E2E_TAO_EMAIL ?? "ai-test-tao@example.com";
-const ADMIN_ACCOUNT_EMAIL = process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
+const ADMIN_ACCOUNT_EMAIL =
+  process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
 const CHROME = process.env.E2E_CHROME_PATH ?? "/usr/bin/google-chrome";
 if (!PASSWORD) {
   console.error(
@@ -152,6 +154,8 @@ const openCreatePr = async () => {
   return dialog;
 };
 const fillPrLine = async (dialog, title) => {
+  // PR garage mới không có sẵn dòng hàng (dòng tùy chọn).
+  await dialog.getByRole("button", { name: "Thêm dòng" }).click();
   await dialog
     .getByRole("textbox", { name: "Tên", exact: true })
     .fill(`Vật tư ${title}`);
@@ -165,7 +169,7 @@ const fillPrLine = async (dialog, title) => {
 /** Ô "Nội dung" (tiêu đề PR): textarea đứng ngay sau nhãn. */
 const fillTitle = async (dialog, value) => {
   const box = dialog
-    .locator("label", { hasText: /^Nội dung$/ })
+    .locator("label", { hasText: /^Nội dung\s*\*?$/ })
     .locator("xpath=following::*[self::input or self::textarea][1]");
   await box.fill(value);
   check(`Điền Nội dung "${value}"`, (await box.inputValue()) === value);
@@ -182,7 +186,9 @@ const pickApproverAndConfirm = async () => {
     await page.getByRole("option").allInnerTexts(),
   );
   await page
-    .getByRole("option", { name: new RegExp(ADMIN_ACCOUNT_EMAIL.split("@")[0]) })
+    .getByRole("option", {
+      name: new RegExp(ADMIN_ACCOUNT_EMAIL.split("@")[0]),
+    })
     .first()
     .click();
   await modal.getByRole("button", { name: "Gửi duyệt", exact: true }).click();
@@ -212,7 +218,10 @@ await step(
     const dialog = await openCreatePr();
     await fillPrLine(dialog, prTitle);
     await fillTitle(dialog, prTitle);
-    await dialog.getByRole("button", { name: "Gửi duyệt", exact: true }).click();
+    await dialog.locator("input[type=file]").setInputFiles(PR_PNG_FILE);
+    await dialog
+      .getByRole("button", { name: "Gửi duyệt", exact: true })
+      .click();
     await pickApproverAndConfirm();
     const items = await poll(
       () => listByTitle(tao, `Vật tư ${prTitle}`),
@@ -250,6 +259,7 @@ await step("J3 PR Lưu nháp → mở sửa → Gửi duyệt cùng PR", async (
   const dialog = await openCreatePr();
   await fillPrLine(dialog, draftTitle);
   await fillTitle(dialog, draftTitle);
+  await dialog.locator("input[type=file]").setInputFiles(PR_PNG_FILE);
   await dialog.getByRole("button", { name: "Lưu nháp", exact: true }).click();
   const found = await poll(
     () => listByTitle(tao, draftTitle),
@@ -296,6 +306,7 @@ await step(
   async () => {
     const created = await api(tao, "POST", "/procurement-requests-garage", {
       requestDate: TODAY,
+      neededDate: TODAY,
       title: `${TAG} PR cho PO`,
       lines: [
         {
@@ -308,6 +319,7 @@ await step(
       ],
     });
     kPr = created.data;
+    await attachPrFile(API, tao, kPr.id);
     await api(tao, "POST", `/procurement-requests-garage/${kPr.id}/submit`, {
       approverId: duyet.user.id,
     });

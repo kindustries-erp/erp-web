@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { V2ErpResource } from "@/v2/shared/types";
 import { buildProcurementRowActions } from "./procurementRowActions.builder";
 import type { ProcurementListConfig } from "./procurementListConfig.type";
 
@@ -11,7 +12,7 @@ interface Row {
 const config: ProcurementListConfig<Row> = {
   api: {} as ProcurementListConfig<Row>["api"],
   queryKey: "test",
-  permissionCollection: "po",
+  permissionCollection: V2ErpResource.PURCHASE_ORDERS,
   availableActions: () => [],
   isEditable: () => false,
   rowLabel: (row) => row.id,

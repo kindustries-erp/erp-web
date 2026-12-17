@@ -57,6 +57,8 @@ export interface V2TableToolbarConfig {
   filterGroup?: V2FilterGroup;
   /** Chế độ xem hệ thống. Tạo/sửa/xóa tùy chỉnh do bảng tự xử lý và lưu lại */
   viewModes?: {
+    /** Tiêu đề nhóm chế độ xem; bỏ trống thì dùng `v2.table.viewModeSection` */
+    title?: string;
     items: V2ViewModeItem[];
     activeKey: string;
     onSelect: (key: string) => void;
@@ -72,6 +74,8 @@ export interface V2TableToolbarConfig {
   search?: { placeholder?: string };
   /** Mặc định true; bỏ qua trên mobile */
   enableFullscreen?: boolean;
+  /** Bật mục "Cài đặt bảng" trong dropdown action menu (`create.actions`) và đưa tùy chỉnh cột vào drawer */
+  tableSettings?: boolean;
   create?: {
     label: string;
     icon?: ReactNode;

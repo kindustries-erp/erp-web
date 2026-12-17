@@ -25,9 +25,14 @@ export function buildReceivablesTreeItems(
     caseData?.tienCoThue ?? rawData?.TongTienThanhToan ?? khAmount + bhAmount,
   );
 
+  // HH chung nằm trong tổng phiếu nhưng tạm chưa thuộc khách hàng hay bảo hiểm
+  const unassignedAmount = Number(caseData?.phaiThuChuaPhanBen) || 0;
   let subTitle: string | undefined;
-  if (bhAmount > 0) {
+  if (bhAmount > 0 || unassignedAmount > 0) {
     subTitle = `${t("cases.quotePreview.fin.payerKH", "KH")}: ${formatNumber(khAmount)} ₫ • ${t("cases.quotePreview.fin.payerBH", "BH")}: ${formatNumber(bhAmount)} ₫`;
+  }
+  if (unassignedAmount > 0) {
+    subTitle += ` • ${t("cases.quotePreview.fin.unassignedGeneral", "HH chung chưa phân bên")}: ${formatNumber(unassignedAmount)} ₫`;
   }
 
   const receiptSettlements = activeSettlements.filter((s: any) => {

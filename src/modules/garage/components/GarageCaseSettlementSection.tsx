@@ -26,6 +26,8 @@ import { cn } from "@/shared/utils";
 import { Tooltip } from "@/core/components/ui/Tooltip";
 import type { ErpInvoice } from "@/modules/erp-invoices-core/api/erpInvoicesCoreApi";
 import { useTranslation } from "react-i18next";
+import { readPayableAdjustment } from "../utils/garageCasePayable";
+import { CasePayableNotes } from "./molecules/case-payable-notes";
 
 export interface GarageCaseSettlementSectionProps {
   caseId: string;
@@ -295,13 +297,14 @@ export function GarageCaseSettlementSection({
         : 0;
 
   // 2. Chỉ số Công nợ Phải Chi (Chi phí / Nhà cung cấp)
-  const targetCost = Number(summary?.targetCost || 0);
+  // Phải trả không gồm HH chung; API bản cũ chưa có `payableCost` thì dùng chi phí
+  const payableCost = Number(summary?.payableCost ?? summary?.targetCost ?? 0);
   const totalPaid = Number(breakdown?.payments?.totalPaid || 0);
   const remainingPayable = Number(breakdown?.payments?.remainingPayable || 0);
 
   const paymentPercent =
-    targetCost > 0
-      ? Math.min(Math.round((totalPaid / targetCost) * 100), 999)
+    payableCost > 0
+      ? Math.min(Math.round((totalPaid / payableCost) * 100), 999)
       : totalPaid > 0
         ? 100
         : 0;
@@ -468,14 +471,14 @@ export function GarageCaseSettlementSection({
               <span
                 className={cn(
                   "px-2 py-0.5 rounded text-[10px] font-mono font-bold border",
-                  totalPaid >= targetCost && targetCost > 0
+                  totalPaid >= payableCost && payableCost > 0
                     ? "bg-slate-50 text-emerald-700 border-emerald-300 dark:bg-slate-800 dark:text-emerald-300 dark:border-emerald-800"
                     : totalPaid > 0
                       ? "bg-slate-50 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
                       : "bg-slate-50 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700",
                 )}
               >
-                {totalPaid >= targetCost && targetCost > 0
+                {totalPaid >= payableCost && payableCost > 0
                   ? `✓ ĐÃ CHI ĐỦ (${paymentPercent}%)`
                   : totalPaid > 0
                     ? `ĐÃ CHI (${paymentPercent}%)`
@@ -494,7 +497,7 @@ export function GarageCaseSettlementSection({
                     {money(totalPaid)}
                   </span>
                   <span className="text-xs text-slate-400 font-mono ml-1">
-                    / {money(targetCost)}
+                    / {money(payableCost)}
                   </span>
                 </div>
               </div>
@@ -517,6 +520,8 @@ export function GarageCaseSettlementSection({
                 {money(remainingPayable)}
               </span>
             </div>
+
+            <CasePayableNotes adjustment={readPayableAdjustment(summary)} />
           </div>
         </div>
       </div>

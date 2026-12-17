@@ -2,6 +2,7 @@ export type PageKey =
   | "opex"
   | "dashboard"
   | "loans"
+  | "spreadsheet-personal"
   | "cashflow"
   | "cashflow-vouchers"
   | "cash-fund"
@@ -11,6 +12,8 @@ export type PageKey =
   | "settings-cash-fund"
   | "settings-bank"
   | "settings-accounts"
+  | "posting-rules-finance"
+  | "journal-entries-finance"
   | "receivables"
   | "payables"
   | "invoice-debts"
@@ -65,14 +68,21 @@ export type PageKey =
   | "cash-statement"
   | "garage-dashboard"
   | "garage-cases"
-  | "garage-cases-v2"
+  | "cases-garage"
   | "garage-stock-vouchers"
   | "garage-stock-balances"
+  | "garage-items"
   | "garage-procurement"
   | "garage-opex"
+  | "garage-opex-v2"
+  | "vehicle-check-settings"
+  | "garage-customer-profiles"
+  | "garage-customer-care"
   | "garage-customers"
   | "garage-partners"
   | "garage-debts"
+  | "cashflow-garage"
+  | "cashflow-management-v2"
   | "garage-cashflow"
   | "erp-finished-goods"
   | "after-sales"
@@ -166,6 +176,9 @@ export interface TabInstance {
   customLabel?: string;
   url?: string;
   search?: string;
+  pinned?: boolean;
+  /** Mốc thời gian (ms) tab được dùng lần cuối; dữ liệu cũ có thể chưa có */
+  lastActiveAt?: number;
 }
 
 export * from "./customFields";

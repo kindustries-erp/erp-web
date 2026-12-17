@@ -1,30 +1,15 @@
 import { useCallback } from "react";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
+import {
+  hasV2Permission,
+  type V2PermissionRequirement,
+  type V2SinglePermissionRequirement,
+} from "@/v2/shared/utils/v2PermissionCheck";
 
-export interface V2PermissionRequirement {
-  collection: string;
-  /** Mặc định `read` */
-  action?: string;
-}
-
-interface PermissionLike {
-  collection: string;
-  actions: string[];
-}
-
-/** Không có `requirement` nghĩa là không đòi quyền: luôn được phép */
-export const hasV2Permission = (
-  permissions: PermissionLike[] = [],
-  requirement?: V2PermissionRequirement,
-): boolean => {
-  if (!requirement) return true;
-  if (!Array.isArray(permissions)) return false;
-  const action = requirement.action ?? "read";
-  return permissions.some(
-    (p) =>
-      (p.collection === requirement.collection || p.collection === "*") &&
-      (p.actions?.includes(action) || p.actions?.includes("*")),
-  );
+export {
+  hasV2Permission,
+  type V2PermissionRequirement,
+  type V2SinglePermissionRequirement,
 };
 
 export function useV2HasPermission(

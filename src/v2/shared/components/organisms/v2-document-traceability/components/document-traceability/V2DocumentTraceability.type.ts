@@ -17,4 +17,6 @@ export interface V2DocumentTraceabilityProps extends TraceabilityCanvasActions {
   allowedDocTypes?: TraceabilityNodeType[];
   /** Báo số chứng từ liên kết mỗi khi đồ thị đổi (dùng cho badge ở tab cha) */
   onLinkedCountChange?: (count: number) => void;
+  /** Z-index cho chế độ toàn màn hình (mặc định 55, hoặc lấy từ V2TraceabilityDrawer) */
+  fullscreenZIndex?: number;
 }

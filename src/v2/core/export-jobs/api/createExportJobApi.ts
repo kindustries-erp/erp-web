@@ -16,9 +16,15 @@ export function createExportJobApi<
   THistory extends ExportHistoryResponse = ExportHistoryResponse,
 >(basePath: string) {
   return {
-    startBackgroundExport: async (payload: TQuery): Promise<TStart> => {
+    /** `config.headers`: header phạm vi của job, ví dụ chi nhánh đang chọn. */
+    startBackgroundExport: async (
+      payload: TQuery,
+      config?: { headers?: Record<string, string> },
+    ): Promise<TStart> => {
       try {
-        const { data } = await v2HttpClient.post<TStart>(basePath, payload);
+        const { data } = await (config?.headers
+          ? v2HttpClient.post<TStart>(basePath, payload, config)
+          : v2HttpClient.post<TStart>(basePath, payload));
         return data;
       } catch (error) {
         throw new Error(extractV2ApiError(error, ""));

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { V2OwnerFilesApi } from "@/v2/shared/files";
 import { V2AttachmentsPanel } from "./V2AttachmentsPanel";
+import { V2AttachmentsVariant } from "./V2AttachmentsPanel.type";
 
 const api: V2OwnerFilesApi = {
   basePath: "/story/attachments",
@@ -58,3 +59,17 @@ type Story = StoryObj<typeof V2AttachmentsPanel>;
 
 export const Editable: Story = {};
 export const ReadOnly: Story = { args: { canEdit: false } };
+export const PreviewWorkspace: Story = {
+  args: { variant: V2AttachmentsVariant.PREVIEW },
+  decorators: [
+    (Story) => (
+      <div className="w-[860px]">
+        <Story />
+      </div>
+    ),
+  ],
+};
+/** Owner giới hạn 3 tệp (phiếu thu chi garage): còn chỗ thì hiện ô tải lên kèm gợi ý. */
+export const MaxThreeFiles: Story = { args: { maxFiles: 3 } };
+/** Đủ số tệp: ẩn ô tải lên. */
+export const MaxFilesReached: Story = { args: { maxFiles: 1 } };

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useDrawerCancelEdit } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -141,6 +142,19 @@ export function useBusinessPartnerDrawer(props: BusinessPartnerDrawerProps) {
     save.mutate({ id: partnerId, partnerType, form });
   }, [form, partnerId, partnerType, save, t]);
 
+  const dirty = isBusinessPartnerFormDirty(form, initial);
+  const resetEdit = React.useCallback(() => {
+    setForm(initial);
+    setNameError("");
+  }, [initial]);
+  const cancel = useDrawerCancelEdit({
+    creating,
+    dirty,
+    onClose: props.onClose,
+    onReset: resetEdit,
+    onBackToView: () => setMode("view"),
+  });
+
   return {
     mode,
     setMode,
@@ -151,7 +165,8 @@ export function useBusinessPartnerDrawer(props: BusinessPartnerDrawerProps) {
     creating,
     viewing: mode === "view" && !creating,
     codeEditable: canEditBusinessPartnerCode(creating),
-    dirty: isBusinessPartnerFormDirty(form, initial),
+    dirty,
+    ...cancel,
     loading: detail.isFetching,
     saving: save.isPending,
     submit,

@@ -1,7 +1,7 @@
 import {
   resolveLinkTargetDocType,
   type TraceabilityNodeType,
-} from "@/v2/shared/components/organisms/v2-document-traceability";
+} from "@/v2/shared/components";
 
 export type InvoiceAddLinkAction =
   | "OPEN_NETOFF"

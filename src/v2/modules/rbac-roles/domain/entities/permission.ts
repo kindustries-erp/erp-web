@@ -73,6 +73,10 @@ export const FALLBACK_RESOURCES: ResourceItem[] = [
   { resource: "bom", label: "Định mức sản xuất (BOM)" },
   { resource: "production", label: "Lệnh sản xuất" },
   { resource: "garage", label: "Garage dịch vụ" },
+  {
+    resource: "garage_workshop",
+    label: "Tiến độ xưởng Garage (công đoạn, nhật ký, người làm)",
+  },
   { resource: "garage_debts", label: "Công nợ Garage" },
   { resource: "garage_cashflow", label: "Thu chi xưởng Garage" },
   { resource: "garage_goods_receipts", label: "Nhập kho Garage" },
@@ -87,6 +91,14 @@ export const FALLBACK_RESOURCES: ResourceItem[] = [
     resource: "garage_procurement_orders",
     label: "Đơn mua hàng Garage",
     actions: ["approve", "reject"],
+  },
+  {
+    resource: "garage_vehicle_receptions",
+    label: "Phiếu tiếp nhận và bàn giao xe",
+  },
+  {
+    resource: "garage_vehicle_check_templates",
+    label: "Cấu hình phiếu tiếp nhận xe",
   },
   {
     resource: "procurement_requests",
@@ -111,5 +123,4 @@ export const FALLBACK_RESOURCES: ResourceItem[] = [
   { resource: "email_ingest", label: "Hộp thư hệ thống" },
   { resource: "sys_tags", label: "Thẻ hệ thống" },
   { resource: "attachments", label: "Tệp đính kèm" },
-  { resource: "loans", label: "Khoản vay & Lãi suất" },
 ];

@@ -4,6 +4,7 @@ import { V2AppLayout } from "@/v2/app/layouts/v2-app-layout";
 import {
   V2Button,
   V2Text,
+  formatBreadcrumbLabel,
   type V2SidebarNavItem,
   type V2SidebarSectionData,
   type V2BreadcrumbItem,
@@ -24,8 +25,8 @@ export const V2PublicToolView: React.FC<V2PublicToolViewProps> = ({
   const guestSections: V2SidebarSectionData[] = React.useMemo(
     () => [
       {
-        id: "tools",
-        label: t("v2.nav.sections.tools", "CÔNG CỤ"),
+        id: "utilities",
+        label: t("v2.nav.sections.utilities", "TIỆN ÍCH"),
         items: PUBLIC_TOOLS.map((pt) => ({
           id: pt.id,
           label: t(pt.labelKey, pt.fallback),
@@ -39,7 +40,11 @@ export const V2PublicToolView: React.FC<V2PublicToolViewProps> = ({
 
   const breadcrumbs: V2BreadcrumbItem[] = React.useMemo(
     () => [
-      { label: t("v2.nav.sections.tools", "CÔNG CỤ") },
+      {
+        label: formatBreadcrumbLabel(
+          t("v2.nav.sections.utilities", "TIỆN ÍCH"),
+        ),
+      },
       { label: t(tool.labelKey, tool.fallback) },
     ],
     [t, tool],

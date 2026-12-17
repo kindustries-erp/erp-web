@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import type { V2PopoverSide } from "@/v2/shared/types";
 import { V2TabItem } from "../v2-tab-item";
 import type { V2TabItemData } from "./V2TabBar.type";
 
@@ -9,6 +10,8 @@ export interface SortableTabItemProps {
   isActive: boolean;
   onSelect: (key: string) => void;
   onClose?: (key: string) => void;
+  onContextMenu?: (key: string, event: React.MouseEvent) => void;
+  tooltipSide?: V2PopoverSide | `${V2PopoverSide}`;
 }
 
 export const SortableTabItem: React.FC<SortableTabItemProps> = ({
@@ -16,6 +19,8 @@ export const SortableTabItem: React.FC<SortableTabItemProps> = ({
   isActive,
   onSelect,
   onClose,
+  onContextMenu,
+  tooltipSide,
 }) => {
   const tabKey = (tab.id ?? tab.key) || "";
   const {
@@ -28,7 +33,9 @@ export const SortableTabItem: React.FC<SortableTabItemProps> = ({
   } = useSortable({ id: tabKey });
 
   const style: React.CSSProperties = {
-    transform: CSS.Translate.toString(transform),
+    transform: transform
+      ? CSS.Translate.toString({ ...transform, y: 0 })
+      : undefined,
     transition,
   };
 
@@ -38,7 +45,7 @@ export const SortableTabItem: React.FC<SortableTabItemProps> = ({
       style={style}
       {...attributes}
       {...listeners}
-      className="shrink-0 touch-none"
+      className="flex items-center shrink-0 touch-none"
     >
       <V2TabItem
         id={tabKey}
@@ -46,9 +53,12 @@ export const SortableTabItem: React.FC<SortableTabItemProps> = ({
         icon={tab.icon as any}
         isActive={isActive}
         isClosable={tab.isClosable ?? true}
+        isPinned={tab.isPinned ?? false}
         isDragging={isDragging}
+        tooltipSide={tooltipSide}
         onClick={() => onSelect(tabKey)}
         onClose={() => onClose?.(tabKey)}
+        onContextMenu={(e) => onContextMenu?.(tabKey, e)}
       />
     </div>
   );

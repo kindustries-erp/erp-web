@@ -3,6 +3,7 @@ export const topbarVi = {
   settings: "Cài đặt / Đổi mật khẩu",
   userMenu: {
     profile: "Hồ sơ cá nhân",
+    companyProfile: "Hồ sơ công ty",
   },
   notifications: {
     title: "Thông báo",

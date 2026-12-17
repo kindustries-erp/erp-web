@@ -69,6 +69,36 @@ describe("V2StandardDrawer Organism - Desktop layout", () => {
     expect(handleToggleEdit).toHaveBeenCalledTimes(1);
   });
 
+  it("prompts cancel-edit confirmation when back-to-view button is clicked with confirmOnCancelEdit=true", () => {
+    const handleCancelEdit = vi.fn();
+    const handleClose = vi.fn();
+    render(
+      <V2StandardDrawer
+        open={true}
+        onClose={handleClose}
+        mode="edit"
+        onCancelEdit={handleCancelEdit}
+        confirmOnCancelEdit={true}
+        title="Sửa Chi Tiết"
+      >
+        <p>Thân drawer</p>
+      </V2StandardDrawer>,
+    );
+
+    const backBtn = screen.getByRole("button", {
+      name: "Quay lại chế độ xem",
+    });
+    fireEvent.click(backBtn);
+    expect(screen.getByText("Xác nhận hủy chỉnh sửa")).toBeInTheDocument();
+    expect(handleCancelEdit).not.toHaveBeenCalled();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Quay lại chế độ xem" }),
+    );
+    expect(handleCancelEdit).toHaveBeenCalledTimes(1);
+    expect(handleClose).not.toHaveBeenCalled();
+  });
+
   it("collapses and expands the right panel with smooth animation classes when chevron toggle is clicked", () => {
     render(
       <V2StandardDrawer

@@ -11,6 +11,43 @@ const ALIGN_CLASS: Record<NonNullable<V2DrawerLinesColumn["align"]>, string> = {
   right: "text-right",
 };
 
+interface V2DrawerLinesRowProps<R> {
+  row: R;
+  index: number;
+  columns: V2DrawerLinesColumn[];
+  renderCell: V2DrawerLinesTableProps<R>["renderCell"];
+}
+
+function V2DrawerLinesRowInner<R>({
+  row,
+  index,
+  columns,
+  renderCell,
+}: V2DrawerLinesRowProps<R>) {
+  return (
+    <tr className="border-b border-border hover:bg-muted/30">
+      {columns.map((col) => (
+        <td
+          key={col.id}
+          className={cn(
+            "px-1.5 py-1 align-middle",
+            col.wrap
+              ? "whitespace-normal break-words"
+              : "whitespace-nowrap truncate",
+            ALIGN_CLASS[col.align ?? "left"],
+          )}
+        >
+          {renderCell(col, row, index)}
+        </td>
+      ))}
+    </tr>
+  );
+}
+
+const V2DrawerLinesRow = React.memo(
+  V2DrawerLinesRowInner,
+) as typeof V2DrawerLinesRowInner;
+
 /**
  * Bảng dòng chứng từ dùng trong drawer, theo chuẩn V2 (table-fixed + colgroup).
  * Một vùng cuộn duy nhất: header dính đỉnh, chân bảng dính đáy, không xuống dòng ở header và các ô số.
@@ -23,6 +60,7 @@ export function V2DrawerLinesTable<R>({
   renderCell,
   footerCells,
   footerLabel,
+  footerOffsetCols = 0,
   emptyLabel,
   maxHeight = "60vh",
 }: V2DrawerLinesTableProps<R>) {
@@ -51,7 +89,13 @@ export function V2DrawerLinesTable<R>({
           {columns.map((col) => (
             <col
               key={col.id}
-              style={col.grow ? undefined : { width: col.width ?? 100 }}
+              style={
+                col.grow
+                  ? col.maxWidth
+                    ? { maxWidth: col.maxWidth }
+                    : undefined
+                  : { width: col.width ?? 100 }
+              }
             />
           ))}
         </colgroup>
@@ -62,7 +106,7 @@ export function V2DrawerLinesTable<R>({
                 key={col.id}
                 title={col.headerTitle ?? undefined}
                 className={cn(
-                  "whitespace-nowrap truncate px-2 py-1.5 text-[11px] font-semibold text-muted-fg",
+                  "whitespace-nowrap truncate px-1.5 py-1 text-[11px] font-semibold text-muted-fg",
                   ALIGN_CLASS[col.align ?? "left"],
                 )}
               >
@@ -83,35 +127,27 @@ export function V2DrawerLinesTable<R>({
             </tr>
           ) : (
             rows.map((row, index) => (
-              <tr
+              <V2DrawerLinesRow
                 key={getRowKey(row, index)}
-                className="border-b border-border hover:bg-muted/30"
-              >
-                {columns.map((col) => (
-                  <td
-                    key={col.id}
-                    className={cn(
-                      "px-2 py-1.5 align-middle",
-                      col.wrap
-                        ? "whitespace-normal break-words"
-                        : "whitespace-nowrap truncate",
-                      ALIGN_CLASS[col.align ?? "left"],
-                    )}
-                  >
-                    {renderCell(col, row, index)}
-                  </td>
-                ))}
-              </tr>
+                row={row}
+                index={index}
+                columns={columns}
+                renderCell={renderCell}
+              />
             ))
           )}
         </tbody>
         {hasFooter && rows.length > 0 && (
           <tfoot className="sticky bottom-0 z-10 border-t border-border bg-muted/95 font-semibold">
             <tr>
-              {labelSpan > 0 && (
+              {labelSpan > 0 &&
+                Array.from({
+                  length: Math.min(footerOffsetCols, labelSpan),
+                }).map((_, idx) => <td key={idx} className="px-1.5 py-1" />)}
+              {labelSpan > footerOffsetCols && (
                 <td
-                  colSpan={labelSpan}
-                  className="whitespace-nowrap px-2 py-1.5 text-right"
+                  colSpan={labelSpan - footerOffsetCols}
+                  className="whitespace-nowrap px-1.5 py-1 text-right"
                 >
                   {footerLabel}
                 </td>
@@ -120,7 +156,7 @@ export function V2DrawerLinesTable<R>({
                 <td
                   key={col.id}
                   className={cn(
-                    "whitespace-nowrap px-2 py-1.5 tabular-nums",
+                    "whitespace-nowrap px-1.5 py-1 tabular-nums",
                     ALIGN_CLASS[col.align ?? "left"],
                   )}
                 >

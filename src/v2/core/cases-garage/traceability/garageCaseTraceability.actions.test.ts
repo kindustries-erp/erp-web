@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  findGarageInvoiceLinkId,
+  garageLinkedInvoiceIds,
+  lockGarageNonInvoiceUnlinks,
   resolveGarageAddLink,
   resolveGarageUnlink,
 } from "./garageCaseTraceability.actions";
@@ -44,5 +47,40 @@ describe("resolveGarageUnlink", () => {
   it("trả null cho node không gỡ được", () => {
     expect(resolveGarageUnlink(n("p", "PURCHASE_ORDER"), [], [])).toBeNull();
     expect(resolveGarageUnlink(n("x", "INVOICE"), [], [])).toBeNull();
+  });
+});
+
+describe("garageLinkedInvoiceIds", () => {
+  it("lấy id hóa đơn đã gắn, bỏ dòng thiếu", () => {
+    expect(
+      garageLinkedInvoiceIds([
+        { id: "l1", invoiceId: "a" },
+        { id: "l2", invoiceId: null },
+      ]),
+    ).toEqual(["a"]);
+  });
+});
+
+describe("findGarageInvoiceLinkId", () => {
+  const rows = [{ id: "l1", invoiceId: "i1" }];
+  it("node hóa đơn đang gắn ra id liên kết; node khác hoặc chưa gắn thì null", () => {
+    expect(findGarageInvoiceLinkId(n("i1", "INVOICE"), rows)).toBe("l1");
+    expect(findGarageInvoiceLinkId(n("i9", "INVOICE"), rows)).toBeNull();
+    expect(findGarageInvoiceLinkId(n("i1", "BANK_TXN"), rows)).toBeNull();
+  });
+});
+
+describe("lockGarageNonInvoiceUnlinks", () => {
+  it("chỉ hóa đơn gỡ được; node khác bị khóa gỡ, không đổi gì khác", () => {
+    const graph = {
+      nodes: [n("i1", "INVOICE"), n("b1", "BANK_TXN")],
+      edges: [],
+    } as never;
+    const locked = lockGarageNonInvoiceUnlinks(graph);
+    expect(locked.nodes).toEqual([
+      { id: "i1", docType: "INVOICE" },
+      { id: "b1", docType: "BANK_TXN", unlinkLocked: true },
+    ]);
+    expect(locked.edges).toBe((graph as { edges: [] }).edges);
   });
 });

@@ -2,9 +2,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/shared/utils";
 import { useT } from "@/core/i18n";
-import { X, ChevronDown } from "lucide-react";
+import { X, ChevronDown, Minus, PictureInPicture2 } from "lucide-react";
 import { Button } from "@/shared/components/ui/Button";
 import { ConfirmModal } from "./ConfirmModal";
+import { useV2DrawerSlot } from "@/v2/shared/context/V2DrawerSlotContext";
+import {
+  useV2MiniViewStore,
+  type MiniViewDrawerConfig,
+} from "@/v2/shared/stores/useV2MiniViewStore";
+import { V2DrawerResizeHandle } from "@/v2/shared/components/atoms/v2-drawer-resize-handle";
+import { useDrawerResize } from "@/v2/shared/components/organisms/v2-standard-drawer/hooks/useDrawerResize";
+import { useDrawerDockSync } from "@/v2/shared/components/organisms/v2-standard-drawer/hooks/useDrawerDockSync";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -24,6 +32,7 @@ export interface DrawerAction {
 export const DEFAULT_STACK_OFFSET = -2;
 
 let drawerStackSeq = 0;
+let v1PinFrontSeq = 0;
 const drawerStackOrder = new Map<number, number>();
 
 export interface DrawerModalProps {
@@ -64,6 +73,20 @@ export interface DrawerModalProps {
   /** Custom z-index (default: 400) */
   zIndex?: number;
 
+  /** Định danh ổn định để nhớ độ rộng kéo giãn trong phiên */
+  drawerId?: string;
+  /** Bật nút thu nhỏ vào góc dưới phải (mặc định true) */
+  enableMinimize?: boolean;
+  /** Bật nút ghim không khóa trang nền (mặc định true) */
+  enablePin?: boolean;
+  /** Bật kéo mép trái đổi chiều rộng (mặc định true) */
+  enableResize?: boolean;
+  /** Callback khi user bấm phóng to từ nút nổi thu nhỏ */
+  onRestoreMaximize?: () => void;
+  /** Bật nút chuyển sang Mini View (chỉ view, không gọi API nặng) */
+  enableMiniView?: boolean;
+  miniView?: MiniViewDrawerConfig;
+
   children: React.ReactNode;
 }
 
@@ -83,6 +106,7 @@ function Btn({ action }: { action: DrawerAction }) {
       size="sm"
       disabled={action.disabled || action.loading}
       onClick={action.onClick}
+      className="h-7 px-2.5 py-1 text-xs rounded-md"
     >
       {action.loading ? (
         <>
@@ -122,12 +146,21 @@ export function DrawerModal({
   noAnimation = false,
   stackOffset,
   zIndex = 400,
+  drawerId,
+  enableMinimize = false,
+  enableResize = true,
+  onRestoreMaximize,
+  enableMiniView,
+  miniView,
   children,
 }: DrawerModalProps) {
   const t = useT();
   const [visible, setVisible] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [isPinned, setIsPinned] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
+  const [pinFrontBoost, setPinFrontBoost] = useState(0);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [isScrolledTop, setIsScrolledTop] = useState(false);
   const [isScrolledBottom, setIsScrolledBottom] = useState(false);
@@ -216,48 +249,113 @@ export function DrawerModal({
     else onClose();
   }, [confirmOnClose, onClose]);
 
-  // Close on Escape. Bỏ qua khi drawer V2 đang mở chồng lên (Esc đóng drawer V2 trước)
+  const isFullscreenPanel = Boolean(
+    panelClassName?.includes("fullscreen-drawer"),
+  );
+  const resize = useDrawerResize({
+    drawerId,
+    enabled: enableResize && open && !isMinimized,
+    isFullscreen: isFullscreenPanel,
+  });
+
+  const slotKey = useV2DrawerSlot();
+  const dockEntryId = slotKey
+    ? `v1:${slotKey}::${instanceId}`
+    : `v1:${drawerId ?? "drawer"}:${instanceId}`;
+
+  useDrawerDockSync({
+    id: dockEntryId,
+    open,
+    title: typeof title === "string" ? title : "Ngăn kéo",
+    subtitle: typeof subtitle === "string" ? subtitle : undefined,
+    source: "v1",
+    isMinimized,
+    isPinned,
+    isFullscreen: isFullscreenPanel,
+    customWidthPx: resize.widthPx,
+    restore: (maximize) => {
+      setIsMinimized(false);
+      if (maximize) onRestoreMaximize?.();
+    },
+    close: requestClose,
+    togglePin: () => setIsPinned((prev) => !prev),
+  });
+
+  // Close on Escape. Bỏ qua khi drawer đang ghim/thu nhỏ hoặc có drawer V2 đang mở chồng lên
   useEffect(() => {
-    if (!open) return;
+    if (!open || isMinimized || isPinned) return;
     const handler = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (document.querySelector("[data-v2-standard-drawer]")) return;
+      if (
+        document.querySelector(
+          "[data-v2-standard-drawer]:not([data-v2-drawer-minimized='true'])",
+        )
+      ) {
+        return;
+      }
       requestClose();
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [open, requestClose]);
+  }, [open, isMinimized, isPinned, requestClose]);
 
   // Don't render portal when not mounted (no DOM footprint when closed)
   if (!mounted) return null;
 
   return createPortal(
     <div
-      className={cn("slide-panel-overlay", visible && "open")}
+      className={cn(
+        "slide-panel-overlay",
+        visible && "open",
+        isPinned && "pinned",
+        isMinimized && "!hidden",
+      )}
       style={{
-        zIndex: effectiveZIndex,
+        zIndex: effectiveZIndex + (isPinned ? pinFrontBoost : 0),
       }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) requestClose();
+        if (e.target === e.currentTarget && !isPinned) requestClose();
       }}
     >
       <div
+        onPointerDown={() => {
+          if (isPinned) {
+            v1PinFrontSeq += 1;
+            setPinFrontBoost(v1PinFrontSeq);
+          }
+        }}
         className={cn(
           "slide-panel min-h-0 min-[1024px]:min-w-[380px] flex flex-col",
           panelClassName,
         )}
-        style={
-          open &&
-          computedStackOffset !== 0 &&
-          !panelClassName?.includes("fullscreen-drawer")
+        style={{
+          ...(open && computedStackOffset !== 0 && !isFullscreenPanel
             ? { transform: `translateX(${computedStackOffset}%)` }
-            : undefined
-        }
+            : {}),
+          ...(!isFullscreenPanel && resize.widthPx !== null
+            ? {
+                width: `${resize.widthPx}px`,
+                maxWidth: "calc(100vw - 48px)",
+              }
+            : {}),
+          ...(resize.isResizing ? { transition: "none" } : {}),
+        }}
       >
+        {enableResize && !isFullscreenPanel && (
+          <V2DrawerResizeHandle
+            isResizing={resize.isResizing}
+            onPointerDown={resize.handlePointerDown}
+            onDoubleClick={resize.handleDoubleClick}
+            ariaLabel={t(
+              "v2.drawer.resizeHandle",
+              "Kéo để đổi chiều rộng (nhấp đúp để đặt lại)",
+            )}
+          />
+        )}
         {/* ── Fixed Header at Top of Panel ── */}
         <div
           className={cn(
-            "z-40 px-3 sm:px-4 py-2 sm:py-2.5 border-b border-border/80 table-header-glass flex items-center gap-2 sm:gap-2.5 flex-shrink-0 transition-shadow duration-200",
+            "z-40 px-3 sm:px-4 min-h-[44px] py-1.5 border-b border-border/80 table-header-glass flex items-center gap-2 sm:gap-2.5 flex-shrink-0 transition-shadow duration-200",
             isScrolledTop
               ? "shadow-[0_4px_16px_-4px_rgba(15,23,42,0.08),0_2px_4px_-2px_rgba(15,23,42,0.04)]"
               : "shadow-none",
@@ -291,14 +389,61 @@ export function DrawerModal({
             )}
           </div>
           {headerExtra}
+          {enableMinimize && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => setIsMinimized(true)}
+              aria-label={t("v2.drawer.minimize", "Thu nhỏ vào góc dưới phải")}
+              title={t("v2.drawer.minimize", "Thu nhỏ vào góc dưới phải")}
+              className="text-[color:var(--faint)] hover:text-foreground h-7 w-7 sm:h-6 sm:w-6 p-0 flex items-center justify-center"
+            >
+              <Minus className="w-3.5 h-3.5" />
+            </Button>
+          )}
+          {(enableMiniView ?? Boolean(miniView)) && !confirmOnClose && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => {
+                useV2MiniViewStore.getState().openMiniView({
+                  docType: miniView?.docType ?? "generic",
+                  recordId: miniView?.recordId ?? (drawerId || "drawer"),
+                  title:
+                    miniView?.title ??
+                    (typeof title === "string" ? title : "Chứng từ"),
+                  subtitle:
+                    miniView?.subtitle ??
+                    (typeof subtitle === "string" ? subtitle : undefined),
+                  statusLabel: miniView?.statusLabel,
+                  isPinned: miniView?.isPinned ?? false,
+                  snapshot: miniView?.snapshot,
+                  tabs: miniView?.tabs,
+                  extraProps: miniView?.extraProps,
+                  renderStats: miniView?.renderStats,
+                  renderPopover: miniView?.renderPopover,
+                  statsLayout: miniView?.statsLayout,
+                  onOpenFull: miniView?.onOpenFull,
+                });
+                onClose();
+              }}
+              aria-label={t("v2.miniView.openFromDrawer", "Thu sang Mini View")}
+              title={t("v2.miniView.openFromDrawer", "Thu sang Mini View")}
+              className="text-[color:var(--faint)] hover:text-foreground h-7 w-7 sm:h-6 sm:w-6 p-0 flex items-center justify-center"
+            >
+              <PictureInPicture2 className="w-3.5 h-3.5" />
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="icon-sm"
             onClick={requestClose}
             aria-label={t("common.close", "Đóng")}
-            className="text-[color:var(--faint)] h-8 w-8 sm:h-7 sm:w-7 min-w-[32px] min-h-[32px] sm:min-w-0 sm:min-h-0 p-0 flex items-center justify-center"
+            className="text-[color:var(--faint)] h-7 w-7 sm:h-6 sm:w-6 min-w-[28px] min-h-[28px] sm:min-w-0 sm:min-h-0 p-0 flex items-center justify-center"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5" />
           </Button>
         </div>
 
@@ -321,7 +466,7 @@ export function DrawerModal({
         {(footerLeft || (actions && actions.length > 0)) && (
           <div
             className={cn(
-              "z-20 mt-auto px-3 sm:px-5 py-2.5 sm:py-3 border-t border-border/80 table-footer-glass flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 flex-shrink-0 transition-shadow duration-200",
+              "z-20 mt-auto px-3 sm:px-5 min-h-[44px] py-1.5 border-t border-border/80 table-footer-glass flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 flex-shrink-0 transition-shadow duration-200",
               isScrolledBottom
                 ? "shadow-[0_-4px_16px_-4px_rgba(15,23,42,0.08),0_-2px_4px_-2px_rgba(15,23,42,0.04)]"
                 : "shadow-none",
@@ -331,7 +476,7 @@ export function DrawerModal({
                 ? "var(--drawer-footer-scrolled-bg, rgba(246, 248, 252, 0.90))"
                 : "var(--drawer-footer-bg, rgba(246, 248, 252, 0.75))",
               paddingBottom:
-                "max(0.75rem, env(safe-area-inset-bottom, 0.75rem))",
+                "max(0.375rem, env(safe-area-inset-bottom, 0.375rem))",
             }}
           >
             {/* Left-aligned actions or custom footerLeft */}

@@ -67,7 +67,7 @@ export const TabBarPillViewDesktop: React.FC<TabBarPillViewProps> = ({
           t("v2.tabBar.headerAriaLabel", "Drawer Top Navigation Tabs")
         }
         className={cn(
-          "flex items-center justify-between px-3 sm:px-4 md:px-[18px] py-1.5",
+          "flex items-center justify-between px-3 sm:px-4 md:px-[18px] min-h-[44px] py-1.5",
           "border-b border-border/70 dark:border-white/[0.06] shrink-0 w-full gap-2",
           GLASS_BAR_CLASS,
           className,
@@ -75,7 +75,7 @@ export const TabBarPillViewDesktop: React.FC<TabBarPillViewProps> = ({
       >
         <div
           ref={headerContainerRef}
-          className="relative flex items-center gap-1.5 overflow-x-auto touch-pan-x scrollbar-none flex-1 min-w-0 py-0.5"
+          className="relative flex items-center gap-1.5 overflow-x-auto touch-pan-x scrollbar-none flex-1 min-w-0"
         >
           <div
             ref={headerIndicatorRef}
@@ -133,8 +133,7 @@ export const TabBarPillViewDesktop: React.FC<TabBarPillViewProps> = ({
       <div
         ref={subContainerRef}
         className={cn(
-          "relative flex items-center gap-1 p-[3px] rounded-lg border border-slate-200 dark:border-white/[0.09] shadow-[inset_0_1px_1px_rgba(15,23,42,.04)] dark:shadow-none overflow-x-auto overflow-y-hidden touch-pan-x scrollbar-none h-8 max-w-full",
-          GLASS_BAR_CLASS,
+          "relative flex items-center gap-1 p-[3px] rounded-lg border border-border bg-muted shadow-[inset_0_1px_1px_rgba(15,23,42,.04)] dark:shadow-none overflow-x-auto overflow-y-hidden touch-pan-x scrollbar-none h-8 max-w-full",
           stretch && "w-full",
         )}
       >
@@ -143,7 +142,7 @@ export const TabBarPillViewDesktop: React.FC<TabBarPillViewProps> = ({
           role="presentation"
           aria-hidden="true"
           data-tabs-indicator
-          className="pointer-events-none absolute rounded-md bg-white dark:bg-[#2a3445] border border-slate-200/80 dark:border-teal-400/35 shadow-[0_1px_2px_rgba(15,23,42,.06),0_2px_6px_-2px_rgba(15,23,42,.12)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.06)] will-change-[left,width] transition-all duration-180 ease-out z-0"
+          className="pointer-events-none absolute rounded-md bg-surface dark:bg-surface-hover border border-border dark:border-primary/25 shadow-[0_1px_2px_rgba(15,23,42,.06),0_2px_6px_-2px_rgba(15,23,42,.12)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.06)] will-change-[left,width] transition-all duration-180 ease-out z-0"
           style={{ width: 0, opacity: 0 }}
         />
         {renderPillItems(V2TabBarVariant.SUB)}

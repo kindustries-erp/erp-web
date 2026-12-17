@@ -29,3 +29,11 @@ export const WithStatusActions: Story = {
 export const WithoutEnvIndicator: Story = {
   args: { ...Default.args, showEnvIndicator: false },
 };
+
+export const WithUtilities: Story = {
+  args: {
+    breadcrumbs: [{ label: "Kế toán" }, { label: "Chi phí vận hành" }],
+    showEnvIndicator: false,
+    openTabCount: 4,
+  },
+};

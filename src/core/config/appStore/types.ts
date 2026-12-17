@@ -1,20 +1,28 @@
 import { PageKey, TabInstance } from "@/shared/types";
 
 export type AppTheme =
+  | "system"
   | "shell"
+  | "shell-light"
+  | "shell-dark"
   | "classic"
   | "classic-light"
   | "classic-dark"
-  | "orcaq"
-  | "midnight";
+  | "midnight"
+  | "modern-light"
+  | "modern-dark";
 
 export enum AppThemeEnum {
+  SYSTEM = "system",
   CLASSIC = "classic",
   CLASSIC_LIGHT = "classic-light",
   CLASSIC_DARK = "classic-dark",
   SHELL = "shell",
-  ORCAQ = "orcaq",
+  SHELL_LIGHT = "shell-light",
+  SHELL_DARK = "shell-dark",
   MIDNIGHT = "midnight",
+  MODERN_LIGHT = "modern-light",
+  MODERN_DARK = "modern-dark",
 }
 
 export interface AppState {
@@ -45,7 +53,10 @@ export interface AppState {
   closeOtherTabs: (idOrKey: string) => void;
   closeAllTabs: () => void;
   closeTabsToRight: (idOrKey: string) => void;
+  togglePinTab: (idOrKey: string) => void;
+  setTabOrder: (instanceIds: string[]) => void;
   reorderTabs: (sourceId: string, targetId: string) => void;
+  resetTabsToDefault: (page: PageKey, updateHistory?: boolean) => void;
   toggleSidebar: () => void;
   setMobileSidebarOpen: (open: boolean) => void;
   setCompanyProfileOpen: (open: boolean) => void;

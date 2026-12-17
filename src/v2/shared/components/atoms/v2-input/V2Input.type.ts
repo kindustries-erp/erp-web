@@ -27,4 +27,6 @@ export interface V2InputProps extends Omit<
   containerClassName?: string;
   /** ClassName bổ sung cho phần tử input bên trong */
   inputClassName?: string;
+  /** Trạng thái chỉ xem / chưa kích hoạt (readOnly, không focus ring, không cursor) */
+  inactive?: boolean;
 }

@@ -4,27 +4,20 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AmortizationMethod, LoanStatus } from "@/v2/core/loans";
 
-const { listMock, removeMock, purgeMock } = vi.hoisted(() => ({
+const { listMock, removeMock, purgeMock, authState } = vi.hoisted(() => ({
   listMock: vi.fn(),
   removeMock: vi.fn(),
   purgeMock: vi.fn(),
+  authState: {
+    effectivePermissions: [] as unknown[],
+    accessToken: "token",
+    impersonation: null as { active: boolean } | null,
+  },
 }));
 
 vi.mock("@/modules/auth/domain/authStore", () => ({
-  useAuthStore: (
-    selector?: (s: { effectivePermissions: unknown[] }) => unknown,
-  ) => {
-    const state = {
-      effectivePermissions: [
-        {
-          collection: "loans",
-          actions: ["read", "create", "update", "delete", "purge"],
-        },
-      ],
-      accessToken: "token",
-    };
-    return selector ? selector(state) : state;
-  },
+  useAuthStore: (selector?: (s: typeof authState) => unknown) =>
+    selector ? selector(authState) : authState,
 }));
 
 vi.mock("@/v2/shared/hooks/useViewport", () => ({
@@ -59,6 +52,8 @@ describe("LoansListPage", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    authState.effectivePermissions = [];
+    authState.impersonation = null;
     window.history.replaceState(null, "", "/loans-tool");
     queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
@@ -211,5 +206,13 @@ describe("LoansListPage", () => {
     await waitFor(() => {
       expect(purgeMock).toHaveBeenCalledWith("loan-1");
     });
+  });
+
+  it("chặn truy cập và không gọi API khi đang ở phiên đăng nhập hộ", () => {
+    authState.impersonation = { active: true };
+    renderPage();
+
+    expect(screen.getByTestId("v2-forbidden-state")).toBeInTheDocument();
+    expect(listMock).not.toHaveBeenCalled();
   });
 });

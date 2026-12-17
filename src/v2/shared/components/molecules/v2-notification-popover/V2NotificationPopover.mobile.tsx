@@ -102,7 +102,7 @@ export const V2NotificationPopoverMobile: React.FC<
         bodyClassName="p-0 flex flex-col min-h-0"
         maxHeightClass="h-[100dvh] max-h-[100dvh]"
       >
-        <div className="overflow-y-auto p-2.5 custom-scrollbar flex-1 min-h-0">
+        <div className="overflow-y-auto p-2 custom-scrollbar flex-1 min-h-0">
           {notifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-8 text-center">
               <div className="w-12 h-12 rounded-full bg-accent/60 flex items-center justify-center mb-3">

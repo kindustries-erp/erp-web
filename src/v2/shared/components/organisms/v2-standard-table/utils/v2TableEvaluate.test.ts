@@ -29,6 +29,26 @@ describe("evaluateText", () => {
   it("does not filter when the operand is empty", () => {
     expect(run(TextFilterOperator.CONTAINS, "  ", "HD-01")).toBe(true);
   });
+
+  it("matches ignoring Vietnamese diacritics, case, and underscores", () => {
+    expect(run(TextFilterOperator.CONTAINS, "mai bui", "04_-_Mai_Bui_H")).toBe(
+      true,
+    );
+    expect(run(TextFilterOperator.STARTS_WITH, "hoa don", "Hóa_đơn_01")).toBe(
+      true,
+    );
+    expect(run(TextFilterOperator.EQUALS, "MAI_BUI", "Mai Bùi")).toBe(true);
+  });
+
+  it("matches ignoring Vietnamese diacritics, case, and underscores", () => {
+    expect(run(TextFilterOperator.CONTAINS, "mai bui", "04_-_Mai_Bui_H")).toBe(
+      true,
+    );
+    expect(run(TextFilterOperator.STARTS_WITH, "hoa don", "Hóa_đơn_01")).toBe(
+      true,
+    );
+    expect(run(TextFilterOperator.EQUALS, "MAI_BUI", "Mai Bùi")).toBe(true);
+  });
 });
 
 describe("evaluateNumber", () => {
@@ -55,6 +75,24 @@ describe("evaluateNumber", () => {
   it("rejects non numeric cells only when a filter is set", () => {
     expect(run(NumberFilterOperator.EQUALS, "5", null)).toBe(false);
     expect(run(NumberFilterOperator.EQUALS, "", null)).toBe(true);
+  });
+
+  it("evaluates formatted thousand separators and dot/comma decimals", () => {
+    expect(run(NumberFilterOperator.EQUALS, "1.000.000", 1000000)).toBe(true);
+    expect(run(NumberFilterOperator.EQUALS, "1,000,000", "1.000.000")).toBe(
+      true,
+    );
+    expect(run(NumberFilterOperator.EQUALS, "10,5", 10.5)).toBe(true);
+    expect(run(NumberFilterOperator.GREATER_THAN, "500.000", 600000)).toBe(
+      true,
+    );
+    expect(
+      evaluateNumber(1500000.5, {
+        operator: NumberFilterOperator.BETWEEN,
+        value: "1.000.000,5",
+        valueTo: "2,000,000.5",
+      }),
+    ).toBe(true);
   });
 });
 

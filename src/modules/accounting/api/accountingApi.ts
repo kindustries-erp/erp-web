@@ -40,16 +40,6 @@ export interface UpdateJournalEntryLinePayload {
   description?: string;
 }
 
-export interface UpdateJournalEntryPayload {
-  entryNo?: string;
-  date?: string;
-  documentDate?: string;
-  description?: string;
-  subjectName?: string;
-  branchId?: string;
-  lines?: UpdateJournalEntryLinePayload[];
-}
-
 export const accountingApi = {
   getJournalEntries: async (params: any) => {
     const cleanParams = Object.fromEntries(
@@ -104,17 +94,6 @@ export const accountingApi = {
     return res.data.data;
   },
 
-  updateJournalEntry: async (
-    id: string,
-    payload: UpdateJournalEntryPayload,
-  ) => {
-    const res = await axiosInstance.patch(
-      `/api/v1/accounting-core/journal-entries/${id}`,
-      payload,
-    );
-    return res.data.data;
-  },
-
   getChartOfAccounts: async (params?: any) => {
     const cleanParams = params
       ? Object.fromEntries(
@@ -129,6 +108,17 @@ export const accountingApi = {
       { params: cleanParams },
     );
     return res.data;
+  },
+
+  /** Toàn bộ tài khoản (không phân trang) cho ô chọn, từ API V2 */
+  getChartOfAccountOptions: async (
+    isActive?: boolean,
+  ): Promise<ChartOfAccountItem[]> => {
+    const res = await axiosInstance.get<{ items: ChartOfAccountItem[] }>(
+      "/api/v2/chart-of-accounts-management/options",
+      { params: isActive === undefined ? undefined : { isActive } },
+    );
+    return res.data.items;
   },
 
   getColumnOptions: async (

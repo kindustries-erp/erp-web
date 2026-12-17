@@ -1,9 +1,15 @@
 import * as React from "react";
-import { Plus, UserRound } from "lucide-react";
-import { V2Button, V2ConfirmModal, V2ModulePage } from "@/v2/shared/components";
+import { UserRound } from "lucide-react";
+import {
+  V2ConfirmModal,
+  V2ModulePage,
+  V2PermissionGate,
+} from "@/v2/shared/components";
 import type { V2ModuleTab } from "@/v2/shared/components";
 import {
   EmployeeDrawer,
+  EmployeeImportDrawer,
+  employeeStatusConfirmMessage,
   isEmployeeInactive,
   useEmployeesQuery,
 } from "@/v2/core/employees";
@@ -13,11 +19,12 @@ import {
   v2ViewPresetStorage,
 } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { employeesManagementConfig } from "../employeesManagement.config";
+import { EmployeesManagementActions } from "./EmployeesManagementActions";
 import { useEmployeesManagementPage } from "./EmployeesManagementPage.hook";
 import "../employeesManagement.locale";
 
 /** Màn Quản lý nhân viên: bố cục và nối lõi; dữ liệu và thao tác lấy từ hook của lõi */
-export function EmployeesManagementPage() {
+function EmployeesManagementContent() {
   const state = useEmployeesManagementPage();
   const { t } = state;
   const activating = state.statusTarget
@@ -83,30 +90,28 @@ export function EmployeesManagementPage() {
       )}
       icon={<UserRound className="h-4 w-4" />}
       tabs={tabs}
-      actions={
-        state.canCreate ? (
-          <V2Button
-            size="sm"
-            leftIcon={<Plus className="h-4 w-4" />}
-            onClick={() => state.open(null, "edit")}
-          >
-            {t("v2.employeesManagement.create", "Thêm nhân viên")}
-          </V2Button>
-        ) : undefined
-      }
+      actions={<EmployeesManagementActions state={state} />}
       overlays={
         <>
-          {state.drawer && (
-            <EmployeeDrawer
-              key={`${state.drawer.id ?? "new"}-${state.drawer.mode}`}
-              config={employeesManagementConfig}
+          {state.importOpen && (
+            <EmployeeImportDrawer
               open
-              recordId={state.drawer.id}
-              mode={state.drawer.mode}
-              canUpdate={state.canUpdate}
-              onClose={() => state.setDrawer(null)}
+              api={employeesManagementConfig.api}
+              keys={employeesManagementConfig.keys}
+              t={t}
+              onClose={() => state.setImportOpen(false)}
             />
           )}
+          {state.renderDrawers((slotDrawer, slot) => (
+            <EmployeeDrawer
+              config={employeesManagementConfig}
+              open
+              recordId={slotDrawer.id}
+              mode={slotDrawer.mode}
+              canUpdate={state.canUpdate}
+              onClose={slot.close}
+            />
+          ))}
           <V2ConfirmModal
             open={Boolean(state.statusTarget)}
             title={
@@ -115,15 +120,13 @@ export function EmployeesManagementPage() {
                 : t("v2.employees.actions.deactivate", "Chuyển sang nghỉ việc")
             }
             message={
-              activating
-                ? t(
-                    "v2.employees.status.confirmActivate",
-                    "Chuyển nhân viên này sang đang làm?",
+              state.statusTarget
+                ? employeeStatusConfirmMessage(
+                    t,
+                    state.statusTarget,
+                    activating,
                   )
-                : t(
-                    "v2.employees.status.confirmDeactivate",
-                    "Chuyển nhân viên này sang nghỉ việc?",
-                  )
+                : ""
             }
             confirmLabel={t("v2.employees.actions.confirm", "Xác nhận")}
             cancelLabel={t("v2.common.cancel", "Hủy")}
@@ -160,5 +163,17 @@ export function EmployeesManagementPage() {
         </>
       }
     />
+  );
+}
+
+const EMPLOYEES_READ_PERM = {
+  collection: employeesManagementConfig.permissionCollection,
+};
+
+export function EmployeesManagementPage() {
+  return (
+    <V2PermissionGate permission={EMPLOYEES_READ_PERM}>
+      <EmployeesManagementContent />
+    </V2PermissionGate>
   );
 }

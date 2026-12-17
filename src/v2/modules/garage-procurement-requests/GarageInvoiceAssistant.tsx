@@ -1,10 +1,13 @@
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useAuthStore } from "@/modules/auth/domain/authStore";
+import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import {
   AiInvoiceAssistant,
   type AiCreateRequestResult,
   createAiInvoiceApi,
 } from "@/v2/core/ai-hub";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { garageProcurementRequestsConfig } from "./garageProcurementRequests.config";
 
@@ -20,19 +23,21 @@ export interface GarageInvoiceAssistantProps {
 
 /**
  * Trợ lý AI đọc hóa đơn cho trang đề nghị mua garage.
- * Chỉ hiện khi người dùng có quyền dùng trợ lý và quyền tạo đề nghị mua.
+ * Chỉ hiện cho tài khoản quản trị (`admin@`, `admin-*@liouni.com`) có quyền dùng trợ lý
+ * và quyền tạo đề nghị mua.
  */
 export function GarageInvoiceAssistant({
   onCreated,
 }: GarageInvoiceAssistantProps) {
   const queryClient = useQueryClient();
+  const email = useAuthStore((s) => s.employee?.email || s.profile?.email);
   const canUseAi = useV2HasPermission({
-    collection: "ai_hub_garage",
-    action: "create",
+    collection: V2ErpResource.AI_HUB_GARAGE,
+    action: V2ErpAction.CREATE,
   });
   const canCreateRequest = useV2HasPermission({
     collection: garageProcurementRequestsConfig.permissionCollection,
-    action: "create",
+    action: V2ErpAction.CREATE,
   });
 
   const handleCreated = React.useCallback(
@@ -45,7 +50,7 @@ export function GarageInvoiceAssistant({
     [onCreated, queryClient],
   );
 
-  if (!canUseAi || !canCreateRequest) return null;
+  if (!isAdminEmail(email) || !canUseAi || !canCreateRequest) return null;
   return (
     <AiInvoiceAssistant
       api={garageInvoiceAssistantApi}

@@ -4,7 +4,8 @@ import {
   type VisibilityState,
   type ColumnSizingState,
 } from "@tanstack/react-table";
-import { updateUserPreferencesApi } from "@/core/api/appConfigApi";
+import axiosInstance from "@/core/api/axiosInstance";
+import { ErpApiEndpoint } from "@/shared/constants/apiEndpoints";
 
 export interface TableViewPreset {
   key: string;
@@ -54,7 +55,22 @@ function debouncedSyncToBackend(tableId: string, pref: TablePreference) {
     const toSend = { ...pendingTableSync };
     pendingTableSync = {};
     try {
-      await updateUserPreferencesApi({ tableConfigs: toSend });
+      await Promise.all(
+        Object.entries(toSend).map(([id, entry]) =>
+          axiosInstance.patch(
+            `${ErpApiEndpoint.TABLE_PREFERENCES_V2}/${encodeURIComponent(id)}`,
+            {
+              columns: {
+                order: entry.columnOrder,
+                visibility: entry.columnVisibility,
+                sizing: entry.columnSizing,
+              },
+              views: entry.views,
+            },
+            { _silentSuccess: true, _silentError: true },
+          ),
+        ),
+      );
     } catch {
       // Non-blocking sync error
     }

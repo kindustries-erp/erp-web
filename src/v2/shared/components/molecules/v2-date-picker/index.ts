@@ -1,3 +1,4 @@
+export * from "./V2Calendar";
 export * from "./V2DatePicker";
 export * from "./V2DateRangePicker";
 export * from "./V2DatePicker.type";

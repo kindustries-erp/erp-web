@@ -18,12 +18,17 @@ export const QuoteCostSummarySection: React.FC<QuoteCostSummarySectionProps> = (
   } = useQuoteCostSummarySection(props);
 
   const canPerform = props.canPerformPayment ?? props.canEditFinancial ?? true;
+  const payableAmount = Math.max(
+    0,
+    props.totalCostAmount - (props.payableAdjustment?.generalCommission || 0),
+  );
 
   return (
     <div className={`space-y-3 ${props.className || ""}`}>
       {/* ─── BẢNG CHI PHÍ VỤ VIỆC DẠNG CÂY 1 DÒNG TỔNG THEO HÌNH 2 ─── */}
       <QuoteCostTable
         totalCostAmount={props.totalCostAmount}
+        payableAdjustment={props.payableAdjustment}
         totalPaid={totalPaid}
         remainingAmount={remainingAmount}
         activeLinkedInvoices={props.activeLinkedInvoices}
@@ -48,7 +53,7 @@ export const QuoteCostSummarySection: React.FC<QuoteCostSummarySectionProps> = (
             "cases.financials.totalCostTitle",
             "Tổng chi phí vụ việc",
           )}
-          lineAmount={props.totalCostAmount}
+          lineAmount={payableAmount}
           lineType="DV"
           payer="GARAGE"
           direction="COST"

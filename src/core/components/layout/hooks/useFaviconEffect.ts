@@ -1,13 +1,13 @@
 import { useEffect } from "react";
-import type { CompanyProfile } from "@/core/api/companyProfileApi";
+import type { V2CompanyProfile } from "@/v2/modules/company-profile-management";
 
 export function useFaviconEffect(
-  companyProfile: CompanyProfile | null | undefined,
+  companyProfile: V2CompanyProfile | null | undefined,
   appName: string,
 ) {
   useEffect(() => {
-    if (companyProfile?.company_name) {
-      document.title = companyProfile.company_name;
+    if (companyProfile?.companyName) {
+      document.title = companyProfile.companyName;
     } else {
       document.title = appName;
     }

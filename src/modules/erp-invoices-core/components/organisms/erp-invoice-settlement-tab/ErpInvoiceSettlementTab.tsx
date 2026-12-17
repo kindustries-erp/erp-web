@@ -58,7 +58,7 @@ export function ErpInvoiceSettlementTab(props?: ErpInvoiceSettlementTabProps) {
         {/* Bên trái: Sub-Tabs 1. Sao kê / 2. Sổ quỹ */}
         <div className="flex items-center gap-2">
           <V2TabBar
-            variant={V2TabBarVariant.SUB}
+            variant={V2TabBarVariant.UNDERLINE}
             activeTabKey={ctx.activeSubTab}
             onTabChange={(val: string) =>
               ctx.setActiveSubTab(val as SettlementSubTabKey)

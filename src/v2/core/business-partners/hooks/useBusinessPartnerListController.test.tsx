@@ -2,6 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { V2ErpResource } from "@/v2/shared/types";
 import { createBusinessPartnerKeys } from "../api/queries/businessPartnerKeys";
 import type { BusinessPartnerApi } from "../api/businessPartnerApi.type";
 import type { BusinessPartnerModuleConfig } from "../businessPartners.config.type";
@@ -22,7 +23,7 @@ const mockConfig: BusinessPartnerModuleConfig = {
   keys: createBusinessPartnerKeys(["v2-test-bp-list"]),
   tableId: "business-partners-customers-table",
   partnerType: "CUSTOMER",
-  permissionCollection: "business_partners",
+  permissionCollection: V2ErpResource.BUSINESS_PARTNERS,
   requiredFields: ["name"],
   viewVisibility: {
     overview: { code: true, name: true, phone: true },

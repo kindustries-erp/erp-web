@@ -134,4 +134,24 @@ describe("V2UniversalSearchModal Organism", () => {
     );
     expect(handleClose).toHaveBeenCalled();
   });
+
+  it("dùng popup theme token và text-foreground cho item active thay vì sidebar token", () => {
+    render(
+      <V2UniversalSearchModal
+        open={true}
+        onClose={vi.fn()}
+        onSelect={vi.fn()}
+        items={mockItems}
+      />,
+    );
+    const activeTitle = screen.getByText("Tổng quan");
+    const activeRow = activeTitle.closest("[data-selected='true']");
+
+    expect(activeRow).not.toBeNull();
+    expect(activeRow?.className).toContain("--popup-bg-hover");
+    expect(activeRow?.className).toContain("text-foreground");
+    expect(activeRow?.className).not.toContain("--sidebar-active");
+    expect(activeTitle.className).toContain("text-foreground");
+    expect(activeTitle.className).not.toContain("--sidebar-active-fg");
+  });
 });

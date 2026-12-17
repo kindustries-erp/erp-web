@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { GarageCashflowDrawer } from "./GarageCashflowDrawer";
+import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { useHasPermission } from "@/shared/hooks/useHasPermission";
 import { garageCashflowApi } from "../../../api/garageCashflowApi";
 import { ErpResource, ErpAction } from "@/modules/system/types/rbac";
@@ -18,11 +19,32 @@ vi.mock("../../../api/garageCashflowApi", () => ({
   garageCashflowApi: { checkDuplicates: vi.fn() },
 }));
 
-vi.mock("../../../hooks/useGarageCashflowList", () => ({
-  useGarageCashflowList: () => ({
+vi.mock("../garage-cashflow-table/GarageCashflowTable.mutations", () => ({
+  useGarageCashflowMutations: () => ({
     createMutation: { mutate: mockCreateMutate, isPending: false },
     updateMutation: { mutate: mockUpdateMutate, isPending: false },
   }),
+}));
+
+vi.mock("./GarageCashflowDrawerPaymentQrSection", () => ({
+  GarageCashflowDrawerPaymentQrSection: ({ onPrint, voucher }: any) => (
+    <div data-testid="mock-payment-qr-section">
+      THÔNG TIN THANH TOÁN & MÃ QR
+      {onPrint && voucher && (
+        <button
+          type="button"
+          onClick={() =>
+            onPrint(voucher, {
+              qrCodeDataUrl: "mock-url",
+              qrBankHint: "BIDV - 123",
+            })
+          }
+        >
+          In phiếu QR
+        </button>
+      )}
+    </div>
+  ),
 }));
 
 // Mock sub-comboboxes
@@ -35,22 +57,6 @@ vi.mock("../erp-bank-transaction-combobox", () => ({
 }));
 vi.mock("../erp-cash-voucher-combobox", () => ({
   ErpCashVoucherCombobox: () => <div data-testid="mock-cash-combobox" />,
-}));
-vi.mock("../../molecules/payment-method-combobox", () => ({
-  PaymentMethodCombobox: () => <div data-testid="mock-pm-combobox" />,
-  PAYMENT_METHOD_OPTIONS: [
-    { label: "Tiền mặt", value: "Tiền mặt" },
-    { label: "Chuyển khoản", value: "Chuyển khoản" },
-    { label: "Thẻ tín dụng", value: "Thẻ tín dụng" },
-    { label: "Khác", value: "Khác" },
-  ],
-}));
-vi.mock("../../molecules/payment-content-combobox", () => ({
-  PaymentContentCombobox: () => <div data-testid="mock-pc-combobox" />,
-  PAYMENT_CONTENT_OPTIONS: [
-    { label: "1. KH thanh toán", value: "1. KH thanh toán" },
-    { label: "5. HH Bán hàng", value: "5. HH Bán hàng" },
-  ],
 }));
 vi.mock("@/modules/auth/domain/authStore", () => ({
   useAuthStore: (selector: any) =>
@@ -282,6 +288,7 @@ describe("GarageCashflowDrawer Organism", () => {
       licensePlate: "3UR-3168658",
       note: "CIF:26985202",
       paymentMethod: "Chuyển khoản",
+      paymentContent: "2. Tất toán",
       caseId: "704a0916-3e78-4f93-be03-98461447c409",
       createdAt: "2026-10-12T10:10:00.966Z",
       updatedAt: "2026-10-12T10:10:00.966Z",
@@ -321,7 +328,7 @@ describe("GarageCashflowDrawer Organism", () => {
       licensePlate: "3UR-3168658",
       note: "CIF:26985202",
       paymentMethod: "Chuyển khoản",
-      paymentContent: undefined,
+      paymentContent: "2. Tất toán",
       paymentStatus: "PAID",
       caseId: "704a0916-3e78-4f93-be03-98461447c409",
       referenceNumber: undefined,
@@ -332,6 +339,30 @@ describe("GarageCashflowDrawer Organism", () => {
     expect(calledArg.data.case).toBeUndefined();
     expect(calledArg.data.rawData).toBeUndefined();
     expect(calledArg.data.id).toBeUndefined();
+  });
+
+  it("blocks saving a collected receipt without method and content", () => {
+    vi.mocked(useHasPermission).mockReturnValue(true);
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <GarageCashflowDrawer
+          open={true}
+          onClose={vi.fn()}
+          voucher={sampleVoucher}
+          initialMode="edit"
+        />
+      </QueryClientProvider>,
+    );
+
+    fireEvent.click(screen.getByText("Lưu"));
+    expect(mockUpdateMutate).not.toHaveBeenCalled();
+    expect(useV2ToastStore.getState().toasts).toContainEqual(
+      expect.objectContaining({
+        title: "Phiếu đã thu/chi phải có phương thức thanh toán.",
+        variant: "destructive",
+      }),
+    );
   });
 
   describe("duplicate warning", () => {
@@ -361,6 +392,8 @@ describe("GarageCashflowDrawer Organism", () => {
         voucherType: "RECEIPT",
         transDate: "2026-10-12",
         amount,
+        paymentMethod: "Tiền mặt",
+        paymentContent: "2. Tất toán",
       };
       return render(
         <QueryClientProvider client={queryClient}>
@@ -558,6 +591,48 @@ describe("GarageCashflowDrawer Organism", () => {
 
       expect(screen.getByText("Trạng thái")).toBeInTheDocument();
       expect(screen.getByText("Đã chi")).toBeInTheDocument();
+    });
+
+    it("renders payment QR section when tabKey is forecast", () => {
+      vi.mocked(useHasPermission).mockReturnValue(true);
+
+      render(
+        <QueryClientProvider client={queryClient}>
+          <GarageCashflowDrawer
+            open={true}
+            onClose={vi.fn()}
+            voucher={sampleVoucher}
+            initialMode="view"
+            tabKey="forecast"
+          />
+        </QueryClientProvider>,
+      );
+
+      expect(
+        screen.getByText("THÔNG TIN THANH TOÁN & MÃ QR"),
+      ).toBeInTheDocument();
+    });
+
+    it("renders print button and calls onPrint when clicked", () => {
+      vi.mocked(useHasPermission).mockReturnValue(true);
+      const mockPrint = vi.fn();
+
+      render(
+        <QueryClientProvider client={queryClient}>
+          <GarageCashflowDrawer
+            open={true}
+            onClose={vi.fn()}
+            voucher={sampleVoucher}
+            initialMode="view"
+            onPrint={mockPrint}
+          />
+        </QueryClientProvider>,
+      );
+
+      const printButton = screen.getByRole("button", { name: /^In phiếu$/i });
+      expect(printButton).toBeInTheDocument();
+      fireEvent.click(printButton);
+      expect(mockPrint).toHaveBeenCalledWith(sampleVoucher);
     });
   });
 });

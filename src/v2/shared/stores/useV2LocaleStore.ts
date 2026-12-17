@@ -6,8 +6,8 @@ import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 export type V2Locale = "vi" | "en";
 
 export const V2_LOCALE_STORAGE_KEY = "v2_locale";
-/** User preference chung trên server; ngôn ngữ nằm ở đây, cấu hình bảng thì không */
-export const V2_USER_PREFERENCES_PATH = "/api/v1/app/preferences";
+/** User preference chung trên server V2; ngôn ngữ nằm ở đây */
+export const V2_USER_PREFERENCES_PATH = "/api/v2/user-preferences";
 /** Key localStorage của store V1, chỉ đọc để seed ngôn ngữ lần đầu */
 export const V1_APP_STORAGE_KEY = "erp-app";
 

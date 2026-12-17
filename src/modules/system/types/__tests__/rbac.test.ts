@@ -36,12 +36,11 @@ describe("RBAC Configuration & Resource Collections", () => {
     expect(garageGroup?.resources).toContain(ErpResource.GARAGE_GOODS_RECEIPTS);
   });
 
-  it("contains tools group in PERMISSION_RESOURCE_GROUPS with ErpResource.LOANS", () => {
+  it("does not contain tools group in PERMISSION_RESOURCE_GROUPS", () => {
     const toolsGroup = PERMISSION_RESOURCE_GROUPS.find(
       (g) => g.groupKey === "tools",
     );
-    expect(toolsGroup).toBeDefined();
-    expect(toolsGroup?.resources).toContain(ErpResource.LOANS);
+    expect(toolsGroup).toBeUndefined();
   });
 
   it("ensures all collections have collection, label, and group defined", () => {

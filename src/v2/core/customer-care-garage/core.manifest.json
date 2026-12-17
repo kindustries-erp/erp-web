@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "layer": "web",
+  "family": "customer-care-garage",
+  "entity": "CareMessage",
+  "barrel": "src/v2/core/customer-care-garage/index.ts",
+  "localeNamespace": "customerCareGarage",
+  "exports": {
+    "apiType": "CustomerCareApi",
+    "keysFactory": "customerCareKeys",
+    "recordType": "CareMessageRow",
+    "query": "useCareMessagesQuery",
+    "nextCode": false
+  }
+}

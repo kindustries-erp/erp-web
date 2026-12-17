@@ -8,6 +8,7 @@ import {
   DialogClose,
   DialogTitle,
 } from "@/v2/shared/ui/dialog";
+import { useV2OverlayZIndex } from "@/v2/shared/context/V2DrawerLayerContext";
 import { cn } from "@/v2/shared/utils/cn";
 import { V2PopoverProps } from "./V2Popover.type";
 
@@ -24,6 +25,7 @@ export const V2PopoverMobile: React.FC<V2PopoverProps> = ({
   triggerClassName,
 }) => {
   const triggerNode = trigger ?? children;
+  const zIndex = useV2OverlayZIndex(50);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -32,6 +34,8 @@ export const V2PopoverMobile: React.FC<V2PopoverProps> = ({
       </DialogTrigger>
       <DialogContent
         hideCloseButton={true}
+        style={zIndex ? { zIndex } : undefined}
+        overlayStyle={zIndex ? { zIndex } : undefined}
         className={cn(
           "fixed top-auto translate-x-0 translate-y-0",
           "rounded-b-none rounded-t-2xl max-h-[85vh]",

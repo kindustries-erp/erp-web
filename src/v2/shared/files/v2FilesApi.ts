@@ -20,6 +20,7 @@ export interface V2OwnerFilesApi {
     attachmentId: string,
     inline?: boolean,
   ) => Promise<V2FileDownloadUrl>;
+  downloadBlob?: (attachmentId: string) => Promise<Blob>;
 }
 
 /** Client cho controller file theo owner, ví dụ `/api/v2/invoices/:id/attachments` */
@@ -57,6 +58,13 @@ export function createV2OwnerFilesApi(basePath: string): V2OwnerFilesApi {
         { params: inline ? { inline: true } : undefined },
       );
       return data.data;
+    },
+    downloadBlob: async (attachmentId) => {
+      const { data } = await v2HttpClient.get<Blob>(
+        `${basePath}/${attachmentId}/content`,
+        { responseType: "blob" },
+      );
+      return data;
     },
   };
 }

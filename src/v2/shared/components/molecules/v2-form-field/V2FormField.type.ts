@@ -1,4 +1,5 @@
 import type * as React from "react";
+import type { V2RadioCardLayout } from "../v2-radio-card-group/V2RadioCardGroup.type";
 
 export enum V2FormFieldType {
   TEXT = "text",
@@ -86,6 +87,8 @@ export interface V2FormFieldProps<V = any> {
   placeholder?: string;
   /** Danh sách lựa chọn cho select, multi-select, radio */
   options?: V2FieldOption[];
+  /** Cách xếp lựa chọn của radio (mặc định thẻ dọc) */
+  optionsLayout?: V2RadioCardLayout;
   /** Số chữ số thập phân cho V2NumberInput (mặc định: 0) */
   decimals?: number;
   /** Giá trị nhỏ nhất (số) */

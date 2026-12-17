@@ -9,7 +9,7 @@ import {
   inputCls,
   selectCls,
 } from "@/shared/components/DrawerModal";
-import { useCompanyProfile } from "@/core/api/companyProfileApi";
+import { useV2CompanyProfile } from "@/v2/modules/company-profile-management";
 import { extractApiError } from "@/shared/utils/apiError";
 import {
   createSinvoiceApi,
@@ -108,7 +108,7 @@ export function SinvoiceDraftModal({
   title = "Tạo hóa đơn điện tử nháp Viettel v2.49",
   subtitle = "Chỉ lưu nháp nội bộ theo surface Viettel v2.49, không ký và không phát hành",
 }: SinvoiceDraftModalProps) {
-  const { data: companyProfile } = useCompanyProfile();
+  const { data: companyProfile } = useV2CompanyProfile();
   const [form, setForm] = useState<CreateArSalesInvoiceWithViettelDto>(() => ({
     ...emptySalesInvoiceForm(),
     ...initialForm,

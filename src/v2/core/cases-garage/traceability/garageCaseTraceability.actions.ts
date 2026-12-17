@@ -1,5 +1,6 @@
 import {
   resolveLinkTargetDocType,
+  type TraceabilityGraphData,
   type TraceabilityNode,
   type TraceabilityNodeType,
   type TraceabilityStageKey,
@@ -10,6 +11,7 @@ import type {
   GarageCaseSettlement,
   GarageUnlinkTarget,
 } from "./garageCaseTraceability.type";
+import type { GarageCaseLinkedInvoiceDetail } from "../cases/garageCaseFinancial.type";
 
 /** Chọn hành động khi bấm "thêm liên kết": mặc định (không rõ loại) là thêm khoản thu/chi */
 export function resolveGarageAddLink(
@@ -52,4 +54,38 @@ export function resolveGarageUnlink(
     return id ? { kind: "SETTLEMENT", id } : null;
   }
   return null;
+}
+
+type LinkedInvoiceRow = Pick<GarageCaseLinkedInvoiceDetail, "id" | "invoiceId">;
+
+/** Id hóa đơn đã gắn vào phiếu (bỏ dòng thiếu id hóa đơn). */
+export const garageLinkedInvoiceIds = (
+  invoices: LinkedInvoiceRow[],
+): string[] =>
+  invoices
+    .map((row) => row.invoiceId)
+    .filter((id): id is string => Boolean(id));
+
+/** Id liên kết (dòng `kgara_case_linked_invoice`) ứng với node hóa đơn trên sơ đồ; null nếu không phải. */
+export function findGarageInvoiceLinkId(
+  node: Pick<TraceabilityNode, "id" | "docType">,
+  invoices: LinkedInvoiceRow[],
+): string | null {
+  if (node.docType !== "INVOICE") return null;
+  return invoices.find((row) => row.invoiceId === node.id)?.id ?? null;
+}
+
+/**
+ * Trên phiếu dịch vụ chỉ gỡ được hóa đơn liên kết; khoản thu chi gỡ qua phiếu thu chi garage
+ * nên khóa nút gỡ của mọi node khác (vẫn mở xem được).
+ */
+export function lockGarageNonInvoiceUnlinks(
+  graph: TraceabilityGraphData,
+): TraceabilityGraphData {
+  return {
+    ...graph,
+    nodes: graph.nodes.map((node) =>
+      node.docType === "INVOICE" ? node : { ...node, unlinkLocked: true },
+    ),
+  };
 }

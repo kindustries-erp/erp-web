@@ -5,36 +5,41 @@ import {
   V2Dropdown,
   V2ModulePage,
   V2ModulePageTabVariant,
+  V2PermissionGate,
   V2SplitButton,
 } from "@/v2/shared/components";
 import type { V2ModuleTab } from "@/v2/shared/components";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { LineItemCodeFieldProvider } from "@/v2/shared/context/LineItemCodeFieldContext";
 import { GarageItemCodeField } from "@/v2/modules/items-garage";
 import { GoodsReceiptDrawer } from "@/v2/core/goods-receipts";
 import {
   StockVoucherDetailDrawer,
-  useStockVoucherTypeCountsQuery,
+  useStockVoucherStatsQuery,
 } from "@/v2/core/inventory-movements";
 import type { StockVoucherRow } from "@/v2/core/inventory-movements";
 import { useProcurementWorkflowMenu } from "@/v2/core/procurement";
+import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
 import { garageGoodsReceiptsConfig } from "../purchase-receipts/garageGoodsReceipts.config";
 import { inventoryMovementsGarageConfig as config } from "../inventoryMovementsGarage.config";
 import { useGarageStockVouchersPage } from "./GarageStockVouchersPage.hook";
 import { buildGarageVoucherTabs } from "./GarageStockVouchersPage.tabs";
 import "../inventoryMovementsGarage.locale";
 
-export function GarageStockVouchersPage() {
+function GarageStockVouchersContent() {
   const state = useGarageStockVouchersPage();
   const { t, receipt } = state;
   const workflow = useProcurementWorkflowMenu("dev");
-  const typeCounts = useStockVoucherTypeCountsQuery({
+  const voucherStats = useStockVoucherStatsQuery({
     api: config.api,
     keys: config.keys,
   });
 
+  const refreshStats = useV2InvalidateQueries(config.keys.counts("vouchers"));
+
   const tabs = React.useMemo<V2ModuleTab<StockVoucherRow>[]>(
-    () => buildGarageVoucherTabs(state, typeCounts),
-    [state, typeCounts],
+    () => buildGarageVoucherTabs(state, voucherStats),
+    [state, voucherStats],
   );
 
   return (
@@ -46,6 +51,7 @@ export function GarageStockVouchersPage() {
       )}
       icon={<Boxes className="h-4 w-4" />}
       tabs={tabs}
+      onRefresh={refreshStats}
       tabVariant={V2ModulePageTabVariant.STATUS_CHIP}
       tabBarClassName="pb-0"
       actions={
@@ -71,26 +77,25 @@ export function GarageStockVouchersPage() {
       overlays={
         <LineItemCodeFieldProvider value={GarageItemCodeField}>
           {workflow.drawer}
-          {receipt.drawer && (
+          {receipt.renderDrawers((slotReceipt, slot) => (
             <GoodsReceiptDrawer
-              key={`${receipt.drawer.id ?? "new"}-${receipt.drawer.mode}`}
               config={garageGoodsReceiptsConfig}
               open
-              recordId={receipt.drawer.id}
-              mode={receipt.drawer.mode}
-              prefill={receipt.drawer.prefill}
+              recordId={slotReceipt.id}
+              mode={slotReceipt.mode}
+              prefill={slotReceipt.prefill}
               canUpdate={receipt.canUpdate}
-              onClose={() => receipt.setDrawer(null)}
+              onClose={slot.close}
             />
-          )}
-          {state.detail && (
+          ))}
+          {state.renderDetailDrawers((slotDetail, slot) => (
             <StockVoucherDetailDrawer
               config={config}
-              type={state.detail.type}
-              id={state.detail.id}
-              onClose={state.closeDetail}
+              type={slotDetail.type}
+              id={slotDetail.id}
+              onClose={slot.close}
             />
-          )}
+          ))}
           <V2ConfirmModal
             open={Boolean(receipt.deleteTarget)}
             title={t("v2.goodsReceipts.delete.title", "Xác nhận xóa")}
@@ -113,5 +118,18 @@ export function GarageStockVouchersPage() {
         </LineItemCodeFieldProvider>
       }
     />
+  );
+}
+
+export function GarageStockVouchersPage() {
+  return (
+    <V2PermissionGate
+      permission={{
+        collection: V2ErpResource.GARAGE_STOCK_VOUCHERS,
+        action: V2ErpAction.READ,
+      }}
+    >
+      <GarageStockVouchersContent />
+    </V2PermissionGate>
   );
 }

@@ -1,4 +1,9 @@
 import React from "react";
+import { normalizeSearchText } from "@/v2/shared/utils/v2SearchNormalize";
+import {
+  matchesNumberKeyword,
+  parseFlexibleNumber,
+} from "@/v2/shared/utils/v2NumberParse";
 import {
   TableColumnHeaderFilter,
   type TableColumnHeaderFilterProps,
@@ -665,8 +670,9 @@ export function evaluateTextFilter(
   }
   if (!search) return true;
 
-  const v = (val || "").toLowerCase();
-  const s = (search || "").toLowerCase();
+  const v = normalizeSearchText(val || "");
+  const s = normalizeSearchText(search || "");
+  if (!s) return true;
 
   switch (operator) {
     case TextFilterOperator.CONTAINS:
@@ -686,6 +692,18 @@ export function evaluateTextFilter(
   }
 }
 
+const parseV1FilterNumber = (val: unknown): number | null => {
+  const direct = parseFlexibleNumber(val);
+  if (direct !== null) return direct;
+  if (typeof val === "string") {
+    const stripped = val.replace(/[^0-9.,+-]+/g, "");
+    if (stripped) {
+      return parseFlexibleNumber(stripped);
+    }
+  }
+  return null;
+};
+
 /**
  * Evaluate single number filter against an operator
  */
@@ -695,28 +713,31 @@ export function evaluateNumberFilter(
   operator: NumberFilterOperator | string = NumberFilterOperator.EQUALS,
   targetVal2?: string | number,
 ): boolean {
-  const num =
-    typeof rawVal === "number"
-      ? rawVal
-      : Number(String(rawVal).replace(/[^0-9.-]+/g, ""));
-  if (Number.isNaN(num)) return false;
+  const num = parseV1FilterNumber(rawVal);
+  if (num === null) return false;
 
   if (operator === NumberFilterOperator.BETWEEN) {
-    const min = Number(targetVal);
-    const max = Number(targetVal2);
-    const hasMin =
-      !Number.isNaN(min) && targetVal !== "" && targetVal !== undefined;
-    const hasMax =
-      !Number.isNaN(max) && targetVal2 !== "" && targetVal2 !== undefined;
+    const min =
+      targetVal !== "" && targetVal !== undefined && targetVal !== null
+        ? parseFlexibleNumber(targetVal)
+        : null;
+    const max =
+      targetVal2 !== "" && targetVal2 !== undefined && targetVal2 !== null
+        ? parseFlexibleNumber(targetVal2)
+        : null;
+    const hasMin = min !== null;
+    const hasMax = max !== null;
     if (hasMin && hasMax) return num >= min && num <= max;
     if (hasMin) return num >= min;
     if (hasMax) return num <= max;
     return true;
   }
 
-  const target = Number(targetVal);
-  if (Number.isNaN(target) || targetVal === "" || targetVal === undefined)
+  if (targetVal === "" || targetVal === undefined || targetVal === null) {
     return true;
+  }
+  const target = parseFlexibleNumber(targetVal);
+  if (target === null) return true;
 
   switch (operator) {
     case NumberFilterOperator.EQUALS:
@@ -769,11 +790,13 @@ export function filterClientItems<T extends Record<string, any>>(
             rawVal !== undefined && rawVal !== null ? String(rawVal) : "";
 
           if (selected.includes("__ALL_MATCHING__")) {
-            const searchPart = selected[1]
-              ? String(selected[1]).toLowerCase().trim()
-              : "";
+            const rawSearch = selected[1] ? String(selected[1]) : "";
+            const searchPart = normalizeSearchText(rawSearch);
             if (!searchPart) return true;
-            return strVal.toLowerCase().includes(searchPart);
+            return (
+              normalizeSearchText(strVal).includes(searchPart) ||
+              matchesNumberKeyword(rawVal, rawSearch)
+            );
           }
           if (selected.includes("__BLANK__") && (!strVal || strVal === "")) {
             return true;
@@ -836,9 +859,9 @@ export function filterClientItems<T extends Record<string, any>>(
           const rawVal = options?.customExtractors?.[colKey]
             ? options.customExtractors[colKey](item)
             : item[colKey];
-          const strVal =
+          const strNorm =
             rawVal !== undefined && rawVal !== null
-              ? String(rawVal).toLowerCase()
+              ? normalizeSearchText(String(rawVal))
               : "";
           return keywords.some((kw) => {
             let isExact = false;
@@ -847,11 +870,15 @@ export function filterClientItems<T extends Record<string, any>>(
               isExact = true;
               cleanKw = kw.slice(1, -1);
             }
-            const kwLower = cleanKw.toLowerCase();
-            if (isExact) {
-              return strVal === kwLower;
+            const kwNorm = normalizeSearchText(cleanKw);
+            if (!kwNorm) return false;
+            if (matchesNumberKeyword(rawVal, cleanKw, isExact)) {
+              return true;
             }
-            return strVal.includes(kwLower);
+            if (isExact) {
+              return strNorm === kwNorm;
+            }
+            return strNorm.includes(kwNorm);
           });
         });
       }

@@ -10,8 +10,6 @@ vi.mock("../api/erpInvoicesCoreApi", () => ({
     update: vi.fn().mockResolvedValue({ id: "999", invoiceNo: "INV-999" }),
     remove: vi.fn(),
     syncDetail: vi.fn().mockResolvedValue({ items: [] }),
-    autoPostStandard: vi.fn().mockResolvedValue({ posted: true }),
-    postInvoice: vi.fn().mockResolvedValue({ posted: true }),
   },
 }));
 

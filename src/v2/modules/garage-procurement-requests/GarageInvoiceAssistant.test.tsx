@@ -5,6 +5,11 @@ import type { AiInvoiceAssistantProps } from "@/v2/core/ai-hub";
 import { GarageInvoiceAssistant } from "./GarageInvoiceAssistant";
 
 const permissions = new Set<string>();
+let email = "admin-1@liouni.com";
+vi.mock("@/modules/auth/domain/authStore", () => ({
+  useAuthStore: (select: (s: unknown) => unknown) =>
+    select({ employee: { email } }),
+}));
 vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
   useV2HasPermission: (req: { collection: string; action?: string }) =>
     permissions.has(`${req.collection}:${req.action}`),
@@ -36,6 +41,7 @@ describe("GarageInvoiceAssistant", () => {
 
   beforeEach(() => {
     permissions.clear();
+    email = "admin-1@liouni.com";
     captured = null;
     onCreated.mockReset();
   });
@@ -52,6 +58,14 @@ describe("GarageInvoiceAssistant", () => {
     mount();
     expect(screen.getByTestId("assistant")).toBeDefined();
     expect(captured?.api).toEqual({ base: "/api/v2/ai-hub-garage" });
+  });
+
+  it("đủ quyền nhưng không phải tài khoản admin: ẩn", () => {
+    email = "ke-toan@liouni.com";
+    permissions.add("garage_procurement_requests:create");
+    permissions.add("ai_hub_garage:create");
+    mount();
+    expect(screen.queryByTestId("assistant")).toBeNull();
   });
 
   it("tạo xong: làm mới danh sách đề nghị và mở phiếu mới", () => {

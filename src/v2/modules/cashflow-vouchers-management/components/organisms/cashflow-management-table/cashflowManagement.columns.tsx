@@ -1,0 +1,191 @@
+import {
+  V2TableDateCell,
+  V2TableText,
+  V2Text,
+  type V2Column,
+} from "@/v2/shared/components";
+import { headerFilter } from "@/v2/shared/components/organisms/v2-standard-table/utils/v2HeaderFilterBuilder";
+import {
+  TableColumnAlign,
+  type V2FilterOption,
+} from "@/v2/shared/types/v2-table";
+import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
+import {
+  buildCashflowAmountColumns,
+  CASHFLOW_CLASSIFICATION_VALUES,
+  CASHFLOW_PURPOSE_VALUES,
+} from "@/v2/core/cashflow-vouchers";
+import { describeSuggestedAccounting } from "@/v2/core/posting-rules";
+import type {
+  CashflowManagementRow,
+  CashflowSourceType,
+} from "../../../api/dtos/cashflowManagement.dto";
+import { buildCashflowInvoiceColumns } from "./cashflowManagement.invoiceColumns";
+
+type Translate = (key: string, fallback?: string) => string;
+
+export interface CashflowManagementColumnOptions {
+  sourceType?: CashflowSourceType;
+  openDetail: (id: string) => void;
+  branchOptions: V2FilterOption[];
+}
+
+const k = (key: string) => `v2.cashflowManagement.columns.${key}`;
+const attr = (key: string) => `v2.cashflowVouchers.${key}`;
+
+const text = (value: string | null) => (
+  <V2Text as="span" truncate>
+    {value || "—"}
+  </V2Text>
+);
+
+/** Cột bảng sao kê / sổ quỹ. STT do bảng tự render. Khóa cột trùng khóa lọc/sắp của API. */
+export const buildCashflowManagementColumns = (
+  t: Translate,
+  {
+    sourceType = "BANK",
+    openDetail,
+    branchOptions,
+  }: CashflowManagementColumnOptions,
+): V2Column<CashflowManagementRow>[] => {
+  const options = (prefix: string, values: readonly string[]) =>
+    values.map((v) => ({ value: v, label: t(attr(`${prefix}.${v}`), v) }));
+  const branchCode = new Map(
+    branchOptions.map((b) => [b.value, b.label.split(" — ")[0]]),
+  );
+
+  const accountColumns: V2Column<CashflowManagementRow>[] =
+    sourceType === "BANK"
+      ? [
+          {
+            key: "bankCode",
+            ...headerFilter(t(k("bankCode"))),
+            size: 120,
+            mobileSlot: "hidden",
+            cell: (row) => text(row.bankCode),
+          },
+          {
+            key: "accountNumber",
+            ...headerFilter(t(k("accountNumber"))),
+            size: 160,
+            mobileSlot: "hidden",
+            cell: (row) =>
+              row.accountNumber ? (
+                <V2TableText text={row.accountNumber} enableCopy />
+              ) : (
+                text(null)
+              ),
+          },
+        ]
+      : [
+          {
+            key: "accountName",
+            ...headerFilter(t(k("cashBook"))),
+            size: 180,
+            mobileSlot: "hidden",
+            cell: (row) => text(row.accountName),
+          },
+        ];
+
+  return [
+    {
+      key: "transDate",
+      ...headerFilter.date(t(k("transDate"))),
+      size: 120,
+      mobileSlot: "subtitle",
+      cell: (row) => (
+        <V2TableDateCell date={row.transDate} timeFallback={row.transactedAt} />
+      ),
+    },
+    ...accountColumns,
+    {
+      key: "referenceNumber",
+      ...headerFilter(t(k("referenceNumber"))),
+      size: 160,
+      mobileSlot: "title",
+      cell: (row) => (
+        <V2TableText
+          text={row.referenceNumber || row.voucherCode}
+          enableCopy
+          onDetailClick={() => openDetail(row.id)}
+        />
+      ),
+    },
+    {
+      key: "description",
+      ...headerFilter(t(k("description"))),
+      size: 280,
+      cell: (row) => text(row.description),
+    },
+    ...buildCashflowAmountColumns<CashflowManagementRow>(t),
+    {
+      key: "balance",
+      ...headerFilter.amount(t(k("balance"))),
+      size: 140,
+      align: TableColumnAlign.RIGHT,
+      mobileSlot: "hidden",
+      cell: (row) =>
+        text(row.balance === null ? null : formatAmount(row.balance)),
+    },
+    {
+      key: "partnerName",
+      ...headerFilter(t(k("partner"))),
+      size: 180,
+      cell: (row) =>
+        text(row.partnerMasterName || row.partnerName || row.correspondentName),
+    },
+    {
+      key: "cashflowClassification",
+      ...headerFilter.select(
+        t(k("classification")),
+        options("classification", CASHFLOW_CLASSIFICATION_VALUES),
+      ),
+      size: 150,
+      mobileSlot: "hidden",
+      cell: (row) =>
+        text(
+          row.cashflowClassification &&
+            t(attr(`classification.${row.cashflowClassification}`)),
+        ),
+    },
+    {
+      key: "cashflowPurpose",
+      ...headerFilter.select(
+        t(k("purpose")),
+        options("purpose", CASHFLOW_PURPOSE_VALUES),
+      ),
+      size: 170,
+      mobileSlot: "hidden",
+      cell: (row) =>
+        text(row.cashflowPurpose && t(attr(`purpose.${row.cashflowPurpose}`))),
+    },
+    {
+      key: "accounting",
+      label: t(k("accounting")),
+      size: 220,
+      mobileSlot: "hidden",
+      cell: (row) =>
+        text(
+          describeSuggestedAccounting(
+            row.suggestedAccounting,
+            row.creditAmount > 0 ? "IN" : "OUT",
+            t,
+          ),
+        ),
+    },
+    ...buildCashflowInvoiceColumns(t),
+    {
+      key: "branchIds",
+      label: t(k("branches")),
+      size: 140,
+      mobileSlot: "hidden",
+      cell: (row) =>
+        text(
+          row.branchIds
+            .map((id) => branchCode.get(id))
+            .filter(Boolean)
+            .join(", "),
+        ),
+    },
+  ];
+};

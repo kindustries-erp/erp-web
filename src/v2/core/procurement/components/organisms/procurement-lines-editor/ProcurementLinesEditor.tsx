@@ -36,6 +36,10 @@ export interface ProcurementLinesEditorProps {
   itemCodeRequired?: boolean;
   /** Thêm cột Đã nhận / Còn lại (đơn đã phát hành, chỉ xem) để theo dõi nhập nhiều đợt */
   showReceived?: boolean;
+  /** Khóa mục lục của drawer (`DrawerSection.sectionKey`) */
+  sectionKey?: string;
+  /** Dòng hàng tùy chọn: xóa được cả dòng cuối */
+  allowEmpty?: boolean;
 }
 
 /** Bảng dòng chứng từ PR/PO chuẩn V2: dùng V2DrawerLinesTable (table-fixed, cuộn, header không xuống dòng). */
@@ -50,6 +54,8 @@ export function ProcurementLinesEditor({
   lockLines = false,
   itemCodeRequired = false,
   showReceived = false,
+  sectionKey,
+  allowEmpty = false,
 }: ProcurementLinesEditorProps) {
   const { t } = useV2Translation();
   const patch = (key: string, ch: Partial<ProcurementLineFormValue>) =>
@@ -108,7 +114,7 @@ export function ProcurementLinesEditor({
       index,
       viewing,
       priceLabel,
-      canRemove: lines.length > 1,
+      canRemove: allowEmpty || lines.length > 1,
       typeOptions,
       onPatch: (ch) => patch(line.key, ch),
       onRemove: () => onChange(lines.filter((l) => l.key !== line.key)),
@@ -121,6 +127,7 @@ export function ProcurementLinesEditor({
     <DrawerSection
       title={title ?? t("v2.procurement.sections.lines", "Dòng hàng")}
       count={lines.length}
+      sectionKey={sectionKey}
       titleExtra={
         canEditLines && (
           <V2Button

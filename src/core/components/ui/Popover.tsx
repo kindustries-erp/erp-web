@@ -1,13 +1,14 @@
 import * as RadixPopover from "@radix-ui/react-popover";
 import { cn } from "@/shared/utils";
+import { V2PopoverSide, V2PopoverAlign } from "@/v2/shared/types";
 
 interface PopoverProps {
   children: React.ReactNode;
   content: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  side?: "top" | "right" | "bottom" | "left";
-  align?: "start" | "center" | "end";
+  side?: V2PopoverSide | `${V2PopoverSide}`;
+  align?: V2PopoverAlign | `${V2PopoverAlign}`;
   sideOffset?: number;
   className?: string;
   glass?: boolean;
@@ -18,8 +19,8 @@ export function Popover({
   content,
   open,
   onOpenChange,
-  side = "bottom",
-  align = "end",
+  side = V2PopoverSide.BOTTOM,
+  align = V2PopoverAlign.END,
   sideOffset = 8,
   className,
   glass,

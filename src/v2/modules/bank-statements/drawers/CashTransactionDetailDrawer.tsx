@@ -57,10 +57,7 @@ export function CashTransactionDetailDrawer(
       posting={state.posting}
       editMode={editing}
       accounts={state.accounts}
-      onToggleAccounting={state.postingActions.setAccountingEnabled}
-      onPostingDateChange={state.postingActions.setPostingDate}
-      onDescriptionChange={state.postingActions.setDescription}
-      onLinesChange={state.postingActions.setLines}
+      onKeepEntryChange={state.postingActions.setKeepEntry}
       t={t}
     />
   );
@@ -73,6 +70,7 @@ export function CashTransactionDetailDrawer(
         onClose={props.onClose}
         mode={state.mode}
         onToggleEdit={tx && !editing ? () => state.setMode("edit") : undefined}
+        onCancelEdit={tx && editing ? state.cancelEdit : undefined}
         title={t("v2.bankStatements.cashDetail.title")}
         subtitle={tx?.referenceNumber || undefined}
         layout="2-columns"

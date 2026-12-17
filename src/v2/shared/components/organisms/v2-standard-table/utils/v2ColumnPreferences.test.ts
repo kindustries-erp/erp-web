@@ -3,6 +3,7 @@ import {
   createEmptyPreferences,
   localStorageColumnPreferences as storage,
   parsePreferences,
+  reorderColumnKeys,
   resolveColumnOrder,
 } from "./v2ColumnPreferences";
 
@@ -43,6 +44,29 @@ describe("resolveColumnOrder", () => {
 
   it("returns the default order when nothing is saved", () => {
     expect(resolveColumnOrder([], ["a", "b"])).toEqual(["a", "b"]);
+  });
+});
+
+describe("reorderColumnKeys", () => {
+  it("moves active column to over column position while preserving hidden columns", () => {
+    expect(reorderColumnKeys(["a", "hidden", "b", "c"], "a", "c")).toEqual([
+      "hidden",
+      "b",
+      "c",
+      "a",
+    ]);
+    expect(reorderColumnKeys(["a", "b", "c"], "c", "a")).toEqual([
+      "c",
+      "a",
+      "b",
+    ]);
+  });
+
+  it("returns same array reference when keys are missing or identical", () => {
+    const keys = ["a", "b", "c"];
+    expect(reorderColumnKeys(keys, "a", "a")).toBe(keys);
+    expect(reorderColumnKeys(keys, "x", "b")).toBe(keys);
+    expect(reorderColumnKeys(keys, "a", "y")).toBe(keys);
   });
 });
 

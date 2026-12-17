@@ -25,12 +25,8 @@ export function PageHeader({
         className,
       )}
     >
-      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-        {icon && (
-          <V2PageIcon className="w-7 h-7 sm:w-9 sm:h-9 -ml-1 sm:-ml-[6px] md:-ml-[10px] [&>svg]:h-3.5 [&>svg]:w-3.5 sm:[&>svg]:h-4 sm:[&>svg]:w-4">
-            {icon}
-          </V2PageIcon>
-        )}
+      <div className="v2-page-header-main flex items-center gap-2 sm:gap-3 min-w-0">
+        {icon && <V2PageIcon>{icon}</V2PageIcon>}
         <div className="min-w-0">
           <V2Text
             as="h1"

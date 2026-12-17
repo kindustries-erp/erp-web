@@ -16,7 +16,7 @@ export * from "./api/mutations/useUserMutations";
 // Components
 export * from "./components/molecules/user-status-badge";
 export * from "./components/organisms/user-form";
-export * from "./components/organisms/user-reset-password";
+export * from "./components/organisms/user-security";
 export {
   buildUserColumns,
   USER_VIEW_VISIBILITY,

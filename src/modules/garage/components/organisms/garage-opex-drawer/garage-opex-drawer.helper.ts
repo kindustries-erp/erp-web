@@ -9,7 +9,8 @@ export function getGroupByCatKey(catKey: string): CostGroupType {
   if (
     catKey === "HOA_HONG_TRUC_TIEP" ||
     catKey === "CHI_PHI_TRUC_TIEP_KHAC" ||
-    catKey === "VAT_TU_TIEU_HAO"
+    catKey === "VAT_TU_TIEU_HAO" ||
+    catKey === "CHI_NGOAI_PHIEU_DV"
   ) {
     return "COGS";
   }

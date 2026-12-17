@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import * as viewportHook from "@/v2/shared/hooks/useViewport";
+import { V2TabBarVariant } from "@/v2/shared/components/molecules/v2-tab-bar";
 import { V2StandardDrawer } from "../V2StandardDrawer";
 import { resetDrawerStack } from "../utils/v2DrawerStack";
 
@@ -139,10 +140,34 @@ describe("V2StandardDrawer Organism - Desktop content", () => {
     );
 
     expect(screen.getByRole("tab", { name: /Chi tiết$/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Chi tiết$/i })).toHaveAttribute(
+      "id",
+      "underline-tab-detail",
+    );
     expect(screen.getByText("20")).toBeInTheDocument();
     expect(screen.getByText("Xem trước HĐ")).toBeInTheDocument();
     expect(
       screen.getByRole("tab", { name: /Thông tin chung/i }),
     ).toBeInTheDocument();
+  });
+
+  it("supports overriding subTabVariant prop on V2StandardDrawer", () => {
+    render(
+      <V2StandardDrawer
+        open={true}
+        onClose={vi.fn()}
+        title="Drawer with Sub Pill Override"
+        subTabVariant={V2TabBarVariant.SUB}
+        leftTabs={[
+          { key: "detail", label: "Chi tiết" },
+          { key: "target", label: "Phân bổ" },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole("tab", { name: /Chi tiết$/i })).toHaveAttribute(
+      "id",
+      "sub-tab-detail",
+    );
   });
 });

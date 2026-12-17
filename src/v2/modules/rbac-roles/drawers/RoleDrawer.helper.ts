@@ -148,3 +148,33 @@ export function buildRoleHistoryItems(
   }
   return items;
 }
+
+/** So sánh 2 ma trận phân quyền (bỏ qua khóa falsy). */
+export function arePermissionMapsEqual(
+  a: PermissionMap,
+  b: PermissionMap,
+): boolean {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const res of keys) {
+    const actsA = a[res] ?? {};
+    const actsB = b[res] ?? {};
+    const actKeys = new Set([...Object.keys(actsA), ...Object.keys(actsB)]);
+    for (const act of actKeys) {
+      if (
+        Boolean(actsA[act as PermissionAction]) !==
+        Boolean(actsB[act as PermissionAction])
+      ) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/** So sánh 2 danh sách userId không phụ thuộc thứ tự. */
+export function areUserIdListsEqual(a: string[], b: string[]): boolean {
+  if (a.length !== b.length) return false;
+  const setA = new Set(a);
+  if (setA.size !== new Set(b).size) return false;
+  return b.every((id) => setA.has(id));
+}

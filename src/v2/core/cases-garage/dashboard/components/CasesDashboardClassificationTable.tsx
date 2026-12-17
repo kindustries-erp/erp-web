@@ -1,55 +1,62 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/v2/shared/ui";
+import * as React from "react";
+import { Layers } from "lucide-react";
+import { V2Text } from "@/v2/shared/components/atoms";
+import { V2StandardTable } from "@/v2/shared/components/organisms/v2-standard-table";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { formatAmount, formatNumber } from "@/v2/shared/utils/v2TableFormat";
-import type { CasesDashboardClassRowView } from "../casesDashboard.type";
+import type {
+  CasesDashboardClassKey,
+  CasesDashboardClassRowView,
+} from "../casesDashboard.type";
+import { buildClassificationColumns } from "./casesDashboardClassification.columns";
 
 export interface CasesDashboardClassificationTableProps {
   rows: CasesDashboardClassRowView[];
+  onRowClick?: (key: CasesDashboardClassKey) => void;
 }
 
-/** Bảng theo phân loại: xe, lệnh và tiền. Một xe ở nhiều phân loại được đếm ở mỗi phân loại. */
+/** Bảng Chi tiết Phễu Chuyển Đổi theo 4 Phân Loại ERP chuẩn V2StandardTable. */
 export function CasesDashboardClassificationTable({
   rows,
+  onRowClick,
 }: CasesDashboardClassificationTableProps) {
   const { t } = useV2Translation();
-  const col = (key: string, fallback: string) =>
-    t(`v2.garageCasesDashboard.classification.columns.${key}`, fallback);
+  const columns = React.useMemo(() => buildClassificationColumns(t), [t]);
 
   return (
-    <Table data-testid="cases-dashboard-classification">
-      <TableHeader>
-        <TableRow>
-          <TableHead>{col("classification", "Phân loại")}</TableHead>
-          <TableHead className="text-right">{col("vehicles", "Xe")}</TableHead>
-          <TableHead className="text-right">{col("cases", "Lệnh")}</TableHead>
-          <TableHead className="text-right">{col("amount", "Tiền")}</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {rows.map((row) => (
-          <TableRow key={row.key}>
-            <TableCell>
-              {t(`v2.garageCasesDashboard.classification.${row.key}`, row.key)}
-            </TableCell>
-            <TableCell className="text-right">
-              {formatNumber(row.vehicles)}
-            </TableCell>
-            <TableCell className="text-right">
-              {formatNumber(row.cases)}
-            </TableCell>
-            <TableCell className="text-right">
-              {formatAmount(row.amount)}
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <V2Text
+          as="span"
+          variant="caption"
+          weight="bold"
+          className="flex items-center gap-1.5 uppercase tracking-wider"
+        >
+          <Layers className="h-3.5 w-3.5 text-primary" />
+          {t(
+            "v2.casesDashboardGarage.funnel.tableTitle",
+            "Chi tiết Phễu Chuyển Đổi theo 4 Phân Loại ERP",
+          )}
+        </V2Text>
+        <V2Text variant="caption" color="muted">
+          {t(
+            "v2.casesDashboardGarage.funnel.tableLegend",
+            "Phân loại chuẩn: Sửa chữa chung · Ký gửi / Nội bộ · OJ Ngoài · Khác",
+          )}
+        </V2Text>
+      </div>
+      <div data-testid="cases-dashboard-classification">
+        <V2StandardTable
+          tableId="cases-dashboard-classification"
+          mode="client"
+          columns={columns}
+          items={rows}
+          getRowKey={(row) => row.key}
+          hideToolbar
+          hidePagination
+          enableColumnVisibility={false}
+          onRowClick={onRowClick ? (row) => onRowClick(row.key) : undefined}
+        />
+      </div>
+    </div>
   );
 }

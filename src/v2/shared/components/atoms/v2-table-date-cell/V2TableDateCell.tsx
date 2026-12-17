@@ -4,14 +4,19 @@ import { formatDateTimeParts } from "./v2TableDate";
 
 export interface V2TableDateCellProps {
   date: string | number | Date | null | undefined;
+  /** Nếu `date` chỉ có ngày (YYYY-MM-DD), lấy giờ:phút từ giá trị này cho dòng phụ. */
+  timeFallback?: string | number | Date | null | undefined;
+  timeZone?: string;
   className?: string;
 }
 
 export const V2TableDateCell = React.memo(function V2TableDateCell({
   date,
+  timeFallback,
+  timeZone,
   className,
 }: V2TableDateCellProps) {
-  const parts = formatDateTimeParts(date);
+  const parts = formatDateTimeParts(date, timeZone);
 
   if (!parts) {
     return (
@@ -21,6 +26,12 @@ export const V2TableDateCell = React.memo(function V2TableDateCell({
     );
   }
 
+  const time =
+    parts.time ??
+    (timeFallback
+      ? formatDateTimeParts(timeFallback, timeZone)?.time
+      : undefined);
+
   return (
     <div
       className={cn(
@@ -29,9 +40,7 @@ export const V2TableDateCell = React.memo(function V2TableDateCell({
       )}
     >
       <span className="text-xs text-foreground">{parts.date}</span>
-      {parts.time && (
-        <span className="text-[10px] text-muted-fg">{parts.time}</span>
-      )}
+      {time && <span className="text-[10px] text-muted-fg">{time}</span>}
     </div>
   );
 });

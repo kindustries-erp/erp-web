@@ -91,6 +91,13 @@ export const CATEGORY_PRESETS: CategoryPreset[] = [
     defaultName: "Vật tư tiêu hao (Tính vào Giá vốn)",
     badge: "Giá vốn",
   },
+  {
+    key: "CHI_NGOAI_PHIEU_DV",
+    group: "COGS",
+    labelKey: "categories.CHI_NGOAI_PHIEU_DV",
+    defaultName: "Chi ngoài phiếu dịch vụ",
+    badge: "Giá vốn",
+  },
 
   // 3. Nhóm Hoa hồng (Commission)
   {

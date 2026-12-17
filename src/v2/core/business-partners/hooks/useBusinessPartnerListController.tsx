@@ -1,9 +1,11 @@
 import * as React from "react";
 import { Eye, Pencil, Trash2 } from "lucide-react";
+import { V2ErpAction } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 import { useV2TablePreferencesStore } from "@/v2/shared/preferences/useV2TablePreferencesStore";
 import { applyV2SystemView } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -29,19 +31,29 @@ export function useBusinessPartnerListController(
 
   const canCreate = useV2HasPermission({
     collection: permissionCollection,
-    action: "create",
+    action: V2ErpAction.CREATE,
   });
   const canUpdate = useV2HasPermission({
     collection: permissionCollection,
-    action: "update",
+    action: V2ErpAction.UPDATE,
   });
   const canDelete = useV2HasPermission({
     collection: permissionCollection,
-    action: "delete",
+    action: V2ErpAction.DELETE,
   });
 
-  const [drawer, setDrawer] =
-    React.useState<BusinessPartnerDrawerTarget | null>(null);
+  const getDrawerIdentity = React.useCallback(
+    (target: BusinessPartnerDrawerTarget) =>
+      target.id ? `${tableId}:${target.id}` : null,
+    [tableId],
+  );
+  const {
+    drawer,
+    setDrawer,
+    closeSlot,
+    updateSlot,
+    renderSlots: renderDrawers,
+  } = useV2DockedDrawerSlots<BusinessPartnerDrawerTarget>(getDrawerIdentity);
   const [deleteTarget, setDeleteTarget] =
     React.useState<BusinessPartner | null>(null);
   const [view, setView] = React.useState(
@@ -140,6 +152,9 @@ export function useBusinessPartnerListController(
     canDelete,
     drawer,
     setDrawer,
+    renderDrawers,
+    closeSlot,
+    updateSlot,
     open,
     deleteTarget,
     setDeleteTarget,

@@ -1,0 +1,55 @@
+---
+name: cashflow-vouchers-management
+description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/modules/cashflow-vouchers-management, route /cashflow-management-v2 chỉ admin, API /api/v2/cashflow-vouchers-management và /api/v2/cashflow-links-flow-finance): 2 tab Sao kê ngân hàng / Sổ quỹ, cột hóa đơn đã link và lọc đã/chưa link, drawer xem và sửa nhãn (ghi chú, đối tác, chi nhánh, phân loại, mục đích), gắn / gợi ý / gỡ hóa đơn chỉ để tra cứu, nhập tay giao dịch, import file sao kê (hoàn tác lô), xuất Excel (tái dùng BankStatementExportDrawer variant cashflow), cấn trừ hóa đơn trong drawer (core/netoff) và đối chiếu bằng file Excel (core/reconciliation). Đọc trước khi sửa trang sao kê/sổ quỹ V2.
+---
+
+# Sao kê & sổ quỹ V2 - Frontend (`erp-web`)
+
+## 1. Phạm vi
+
+- Trang chạy song song V1 (`/cashflow`, giữ nguyên). Chỉ admin; `ai-test-admin` khi chạy dev. Menu mục KẾ TOÁN "Sao kê & sổ quỹ (v2)".
+- Chưa có (đợt sau): hạch toán, tab Tổng quan, danh mục tài khoản/sổ quỹ, link từ phía hóa đơn, gắn phiếu garage, sửa category.
+- Không gọi API `bank-transactions-core`.
+
+## 2. Cấu trúc
+
+- Lõi `src/v2/core/cashflow-vouchers`: `CashflowInvoiceLinks`, `CashflowInvoiceSuggestions`, giá trị và nhãn phân loại/mục đích (`cashflowAttributes`, `cashflowAttributeLabels`; `bank-statements` re-export từ đây).
+- Module: `api/` (client, DTO, query, mutation; `cashflowImportApi.ts` cho import và hoàn tác lô), `components/organisms/cashflow-management-table/`, `components/molecules/cashflow-management-actions/` (nút đầu trang), `components/molecules/cashflow-import-result/`, `pages/cashflow-management-list/`, `drawers/cashflow-management-drawer/` (xem, sửa nhãn), `drawers/cashflow-manual-drawer/` (nhập tay), `drawers/cashflow-import-drawer/`, `drawers/cashflow-export-drawer/`, locale `v2.cashflowManagement.*` (`manual`, `import`, `export`).
+- Xuất Excel dùng lại `v2/modules/bank-statements` (`BankStatementExportDrawer variant="cashflow"`, `cashflowManagementExportApi`, `buildExportPayloadV2`); `v2/core/export-jobs` giữ nguyên.
+- Tùy chọn chi nhánh dùng chung: `src/v2/shared/api/v2BranchOptionsApi.ts`.
+
+## 3. Hành vi cần nhớ
+
+- Tab theo quyền `BANK_STATEMENTS` / `CASH_STATEMENTS`; sửa và link cần quyền UPDATE theo nguồn của dòng.
+- Cột Số tiền: một cột có dấu `signedAmount` (`buildCashflowAmountColumns` của lõi, dùng chung với phiếu thu chi garage), tổng là Thu − Chi; không còn cột Thu / Chi riêng.
+- URL: `?tab=bank|cash`, `?bankAccount=`, `?cashBook=`, `?open=<id>`.
+- `partnerName` của API là tên đối ứng chép từ sao kê; đối tác đã chọn là `partnerMasterName`. Lọc/sắp cột Đối tác (khóa `partnerName`) theo tên đang hiện: danh mục, rồi `partnerName`, rồi `correspondentName`. Đổi tài khoản/sổ quỹ khi đang ở trang 2 trở đi thì bảng dựng lại ở trang 1.
+- Form chỉ gửi trường đã đổi. Đối tượng lấy từ hóa đơn (chưa có trong danh mục) phải tạo trước vì API chỉ nhận `partnerId`.
+- Nút đầu trang theo tab đang xem (`?tab=`): Xuất Excel (quyền đọc của tab), Import sao kê và Tạo giao dịch chỉ hiện khi có `CREATE` của nguồn đó (`BANK_STATEMENTS`/`CASH_STATEMENTS`). Tài khoản/sổ quỹ đang lọc là giá trị mặc định của ba drawer.
+- Nhập tay: cặp phân loại/mục đích phải chọn cùng nhau; giờ nhập theo VN (gửi `+07:00`); chỉ gửi trường có giá trị. API không có xóa dòng nhập tay, nên dòng thử trên DB dev phải xóa mềm bằng SQL.
+- Import: không gửi `sourceType` trong multipart (API trả 400). Template mẫu chỉ cho Sổ quỹ (cột STT, Ngày giao dịch, Thu, Chi, Số dư, Số CT, Diễn giải, Tên đối ứng) vì khớp `parseCashXlsx`; sao kê ngân hàng phải là file gốc BIDV/TCB. Kết quả hiện tạo/cập nhật/bỏ qua và nút Hoàn tác lô qua `V2ConfirmModal`; lô đã gắn HĐ/cấn trừ/phiếu garage hoặc còn bút toán chờ duyệt/đã ghi sổ bị API từ chối và hiện thông điệp backend.
+- Xuất Excel: "Theo kỳ" gửi `date_from`/`date_to` ngày trần; "Theo filter hiện tại" dùng truy vấn bảng do `onQueryChange` của `buildCashflowManagementTabs` lưu vào ref (`toCashflowManagementListParams`, bỏ phân trang). Cùng tham số thì API trả file cũ đã tạo (`reused`), nên số liệu mới thêm có thể chưa có trong file.
+- Drawer cỡ `MD`, một cột, bật toàn màn hình (`enableFullscreen`), ba tab chính (`.tabs.tsx`): "Chi tiết sao kê" / "Chi tiết sổ quỹ" (`.summary.tsx`), "Cấn trừ & liên kết" (`.panels.tsx`), "Lịch sử". Không có `INVOICES:READ` thì tab giữa tên "Liên kết" và không có tab Lịch sử. Không có nút hành động chính trong thân drawer.
+- Thanh bước `V2SectionNav` riêng từng tab (`.steps.ts`): tab chi tiết có Thông tin, Đối tượng; tab giữa có Cấn trừ, Liên kết; Lịch sử không có; còn dưới hai bước thì ẩn. Bấm bước chỉ cuộn trong tab.
+- Nút ở footer (`actions`, dựng trong `.actions.ts`): tab chi tiết đang sửa là Hủy / Lưu, đang xem trên mobile là Chỉnh sửa (header mobile không có nút này); tab giữa là Gắn đối tượng và Cấn trừ. Nút của từng dòng vẫn tại dòng.
+- State sửa nhãn (`.labels.hook.ts`), phiếu nháp và đối tượng đang chọn (`.netoff.hook.ts`) giữ ở drawer (`.hook.ts`), nên đổi tab không mất dữ liệu và không hỏi. Chỉ hỏi khi bấm Hủy hoặc đóng drawer (phiếu nháp cấn trừ cũng tính là chưa lưu).
+- Bảng có cột "Cấn trừ" (`netoffStatus`: NONE/PARTIAL/FULL) và "Chưa cấn" (`unnettedAmount`), lọc và sắp phía server.
+- Hai mục tách nhau, mỗi mục có `V2InfoHint` (mục nhãn cũng có): "Cấn trừ công nợ hóa đơn" (trừ nợ thật) và "Liên kết tra cứu (không trừ nợ)". Người có `INVOICES:READ` chỉ thấy dòng `LINK` ở mục liên kết kèm số hóa đơn đã cấn; người không có quyền đó thấy cả hai loại kèm badge, không có ô tìm và nút gắn.
+- Cả hai mục tìm hóa đơn bằng `V2SearchInput` (server, debounce 300ms, không còn modal chọn hóa đơn). Placeholder liệt kê trường tìm; mobile lặp lại thành dòng chữ vì placeholder bị cắt. Muốn chữ 16px trên mobile phải dùng `text-[16px]` (`text-base` của token chỉ 13px).
+- Phân loại / Mục đích chỉ phục vụ báo cáo; nhập sao kê không tự phân loại.
+- "Đã link" gồm link V2 (`LINK`) và cấn trừ V1 (`NET_OFF`, chỉ đọc). Link không trừ công nợ, không sinh bút toán.
+
+## Cấn trừ và đối chiếu (API `/api/v2/netoff-flow-finance`)
+
+- Mục "Cấn trừ hóa đơn" trong drawer (cần `INVOICES:READ`): `NetoffPanel` của `core/netoff`; module chỉ nối API (`cashflowNetoffApi`, `useCashflowNetoff`). Cấn trừ trừ công nợ thật, khác mục liên kết. Drawer hóa đơn dùng cùng panel với `perspective="target"` (hóa đơn chọn dòng tiền); thêm chữ đổi nghĩa thì khai ở `netoffText.hook.ts`.
+- Cấn theo đối tượng: dòng chưa có đối tượng thì chọn ngay trong tab (`.partner.tsx`, `BusinessPartnerPicker`, lưu qua sửa nhãn). Có đối tượng thì `NetoffPanel` nhận `partner` (thẻ công nợ, "Phân bổ tự động" đổ đề xuất của server vào phiếu nháp, "Để trên đối tượng" kèm link `/invoice-debts`, cảnh báo HĐ khác đối tượng). Tab Lịch sử dùng `NetoffHistoryList`.
+- Nút "Đối chiếu" trên trang: `CashflowReconciliationDrawer` + `ReconciliationPanel` của `core/reconciliation`; core nhận `ReconciliationPort`, không biết URL. Drawer gọi `useReconciliationPanel(port, open)` và truyền `state` cho panel; nút "Áp dụng N thay đổi" ở footer.
+- `core/reconciliation` dùng chung với đối chiếu thu chi PDV (skill `garage-cases`): thêm loại `CREATE`/`MISMATCH`/`MISSING`, `selectable: false` là mục chỉ xem, `textScope` của port thay chữ chung theo module, `hideRange`/`accounts` rỗng ẩn ô ngày và ô tài khoản ở bước tải file.
+- Hộp xác nhận mở trên drawer phải đặt cả `className` và `overlayClassName`, lớp nội dung cao hơn lớp phủ; chỉ đặt lớp phủ thì nút không bấm được (jsdom không bắt được).
+- Tải file trả blob: lỗi cũng là blob, `readBlobError` đổi lại JSON để hiện thông báo server.
+
+## 4. Kiểm tra
+
+- Unit: `bunx vitest run src/v2/modules/cashflow-vouchers-management src/v2/core/cashflow-vouchers`
+- E2E: `bun run e2e:cashflow-netoff-v2` (cấn trừ, đối chiếu, hoàn tác, 390px; CÓ GHI DB và R2)
+- E2E: `bun run e2e:cashflow-management-v2` (xem, sửa nhãn, link) và `bun run e2e:cashflow-management-write-v2` (CÓ GHI DB: nhập tay BANK/CASH, import rồi hoàn tác lô, xuất Excel hai chế độ, mobile 390×844; 13/13 PASS ngày 2026-12-12 trên `erp_demo`). Xem skill `erp-e2e-playwright`.

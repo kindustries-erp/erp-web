@@ -66,6 +66,7 @@ export function V2FormGrid<
               readOnly={field.readOnly}
               placeholder={field.placeholder}
               options={field.options}
+              optionsLayout={field.optionsLayout}
               copyable={field.copyable}
               uppercase={field.uppercase}
               decimals={field.decimals}

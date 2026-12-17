@@ -25,6 +25,8 @@ export interface GarageCaseDetailRow {
   namSanXuat?: number | null;
   khachHangName: string;
   khachHangCode?: string | null;
+  /** Tên khách in trên phiếu KGara (có thể khác tên danh mục). */
+  tenKhachHang?: string | null;
   payerType: "KH" | "BH";
   partnerType: "insurance" | "enterprise" | "individual";
   debtorName: string;
@@ -59,9 +61,13 @@ export interface FunnelStageCounts {
   cancelled: number;
 }
 
+export type GarageDebtType = "receivables" | "payables";
+
 export interface GarageCasesTableTabProps {
   cases: GarageCaseDetailRow[];
-  initialDebtType?: "receivables" | "payables";
+  /** Chiều công nợ đang xem; bỏ qua ở drawer doanh thu (`showProfitMetrics`). */
+  debtType?: GarageDebtType;
+  onDebtTypeChange?: (value: GarageDebtType) => void;
   onOpenCaseDetail?: (caseCode: string) => void;
   showProfitMetrics?: boolean;
   filterMode?: "partner" | "classification";
@@ -71,4 +77,6 @@ export interface GarageCasesTableTabProps {
   initialCategoryFilter?: string;
   /** Tổng số xe theo API (checkpoint); lớn hơn số đã tải thì báo bị cắt. */
   vehicleTotal?: number;
+  /** Giới hạn chiều cao vừa khít drawer và chỉ cuộn phần thân bảng. */
+  fillHeight?: boolean;
 }

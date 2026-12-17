@@ -9,4 +9,6 @@ export interface V2SplitButtonProps {
   renderMenu?: (trigger: React.ReactElement) => React.ReactNode;
   disabled?: boolean;
   className?: string;
+  /** `data-testid` của nút chính; nút mở menu nhận `<testId>-menu`. */
+  testId?: string;
 }

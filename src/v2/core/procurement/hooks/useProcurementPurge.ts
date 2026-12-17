@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { V2ErpAction } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import {
@@ -19,7 +20,7 @@ export function useProcurementPurge<T extends { id: string }>(
   const queryClient = useQueryClient();
   const hasPurgePermission = useV2HasPermission({
     collection: config.permissionCollection,
-    action: "purge",
+    action: V2ErpAction.PURGE,
   });
   const [purgeTarget, setPurgeTarget] = React.useState<T | null>(null);
 

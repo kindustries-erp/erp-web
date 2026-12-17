@@ -25,12 +25,29 @@ interface MatrixTableProps {
   setPermMap: React.Dispatch<React.SetStateAction<PermissionMap>>;
   resources: ResourceItem[];
   isView: boolean;
+  searchQuery?: string;
+  onClearSearch?: () => void;
   t: (key: string, fallback?: string) => string;
 }
 
 export function RolePermissionsMatrixTable(props: MatrixTableProps) {
-  const { permMap, setPermMap, resources, isView, t } = props;
-  const h = useRolePermissionsMatrix(permMap, setPermMap, resources, isView, t);
+  const {
+    permMap,
+    setPermMap,
+    resources,
+    isView,
+    searchQuery = "",
+    onClearSearch,
+    t,
+  } = props;
+  const h = useRolePermissionsMatrix(
+    permMap,
+    setPermMap,
+    resources,
+    isView,
+    t,
+    searchQuery,
+  );
   const allFull = h.isAllFull();
   const anyChecked = h.isAnyChecked();
 
@@ -92,61 +109,91 @@ export function RolePermissionsMatrixTable(props: MatrixTableProps) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {h.groupedResources.map((grp, grpIdx) => {
-              const grpFull = h.isGroupFull(grp.items);
-              return (
-                <React.Fragment key={grp.groupKey}>
-                  <TableRow className="hover:bg-transparent border-none">
-                    <TableCell
-                      colSpan={isView ? 7 : 8}
-                      className={`w-full pb-1.5 px-3 bg-transparent ${grpIdx === 0 ? "pt-2" : "pt-5"}`}
-                    >
-                      <V2GroupHeader
-                        title={grp.label}
-                        count={grp.items.length}
-                        variant="badge"
-                        action={
-                          !isView ? (
-                            <V2Button
-                              type="button"
-                              variant="ghost"
-                              size="xs"
-                              onClick={() => h.toggleGroup(grp.items, !grpFull)}
-                              className="h-6 px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                            >
-                              {grpFull
-                                ? t(
-                                    "v2.rbacRoles.matrix.deselectGroup",
-                                    "Bỏ chọn nhóm",
-                                  )
-                                : t(
-                                    "v2.rbacRoles.matrix.selectGroup",
-                                    "Chọn nhóm",
-                                  )}
-                            </V2Button>
-                          ) : undefined
-                        }
+            {h.groupedResources.length === 0 ? (
+              <TableRow className="hover:bg-transparent border-none">
+                <TableCell
+                  colSpan={isView ? 7 : 8}
+                  className="py-10 px-4 text-center"
+                >
+                  <div className="flex flex-col items-center gap-2">
+                    <V2Text variant="body-sm" color="muted">
+                      {t(
+                        "v2.rbacRoles.matrix.noSearchResults",
+                        "Không tìm thấy quyền phù hợp",
+                      )}
+                    </V2Text>
+                    {onClearSearch && searchQuery && (
+                      <V2Button
+                        type="button"
+                        size="xs"
+                        variant="outline"
+                        onClick={onClearSearch}
+                      >
+                        {t("v2.rbacRoles.matrix.clearSearch", "Xóa tìm kiếm")}
+                      </V2Button>
+                    )}
+                  </div>
+                </TableCell>
+              </TableRow>
+            ) : (
+              h.groupedResources.map((grp, grpIdx) => {
+                const grpFull = h.isGroupFull(grp.items);
+                return (
+                  <React.Fragment key={grp.groupKey}>
+                    <TableRow className="hover:bg-transparent border-none">
+                      <TableCell
+                        colSpan={isView ? 7 : 8}
+                        className={`w-full pb-1.5 px-3 bg-transparent ${grpIdx === 0 ? "pt-2" : "pt-5"}`}
+                      >
+                        <V2GroupHeader
+                          title={grp.label}
+                          count={grp.items.length}
+                          variant="badge"
+                          action={
+                            !isView ? (
+                              <V2Button
+                                type="button"
+                                variant="ghost"
+                                size="xs"
+                                onClick={() =>
+                                  h.toggleGroup(grp.items, !grpFull)
+                                }
+                                className="h-6 px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                              >
+                                {grpFull
+                                  ? t(
+                                      "v2.rbacRoles.matrix.deselectGroup",
+                                      "Bỏ chọn nhóm",
+                                    )
+                                  : t(
+                                      "v2.rbacRoles.matrix.selectGroup",
+                                      "Chọn nhóm",
+                                    )}
+                              </V2Button>
+                            ) : undefined
+                          }
+                        />
+                      </TableCell>
+                    </TableRow>
+                    {grp.items.map((item) => (
+                      <RolePermissionsMatrixRow
+                        key={item.resource}
+                        item={item}
+                        actions={h.actionsOf(item.resource)}
+                        isView={isView}
+                        permMap={permMap}
+                        isRowFull={h.isRowFull(item.resource)}
+                        anyRowChecked={h
+                          .actionsOf(item.resource)
+                          .some((a) => Boolean(permMap[item.resource]?.[a]))}
+                        onToggle={h.toggle}
+                        onToggleRow={h.toggleRow}
                       />
-                    </TableCell>
-                  </TableRow>
-                  {grp.items.map((item) => (
-                    <RolePermissionsMatrixRow
-                      key={item.resource}
-                      item={item}
-                      actions={h.actionsOf(item.resource)}
-                      isView={isView}
-                      permMap={permMap}
-                      isRowFull={h.isRowFull(item.resource)}
-                      anyRowChecked={h
-                        .actionsOf(item.resource)
-                        .some((a) => Boolean(permMap[item.resource]?.[a]))}
-                      onToggle={h.toggle}
-                      onToggleRow={h.toggleRow}
-                    />
-                  ))}
-                </React.Fragment>
-              );
-            })}
+                    ))}
+                  </React.Fragment>
+                );
+              })
+            )}
           </TableBody>
           <RolePermissionsMatrixFooter
             isView={isView}

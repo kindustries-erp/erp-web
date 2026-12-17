@@ -10,7 +10,8 @@ import {
   FileSpreadsheet,
 } from "lucide-react";
 import { SpreadsheetPageTemplate } from "@/shared/components/SpreadsheetPageTemplate";
-import { PurchaseOrderDrawer } from "./PurchaseOrderDrawer";
+import { isAdminEmail as checkAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
+import { PurchaseOrderListSlotDrawer } from "./PurchaseOrderListSlotDrawer";
 import { PurchaseOrderExportDrawer } from "./PurchaseOrderExportDrawer";
 import { ConnectionGraphDrawer } from "./ConnectionGraphDrawer";
 import { usePurchaseColumns } from "@/modules/operational/components/list/columns/purchaseColumns";
@@ -53,9 +54,8 @@ export function PurchaseOrderListPage() {
   const isAdmin = useHasPermission(ErpResource.SUPER_ADMIN, ErpAction.ALL);
 
   const { employee } = useAuthStore();
-  const isAdminEmail = employee?.email === "admin@liouni.com";
+  const isAdminEmail = checkAdminEmail(employee?.email);
 
-  const [pendingTagIds, setPendingTagIds] = useState<string[]>([]);
   const [isExportOpen, setIsExportOpen] = useState(false);
 
   // GR drawer — reuses the same form as ErpWarehousePage
@@ -67,16 +67,10 @@ export function PurchaseOrderListPage() {
 
   const {
     listData,
-    formOpen,
-    formLoading,
-    viewOnly,
-    editingRow,
-    poReceipts,
+    renderDrawers,
     pageError,
     openDetail,
     handleCreateNew,
-    handleCloseForm,
-    handleToggleEdit,
     handleFormSaved,
     confirmDeleteDocument,
     confirmCancelDocument,
@@ -324,27 +318,16 @@ export function PurchaseOrderListPage() {
         },
       ]}
     >
-      <PurchaseOrderDrawer
-        open={formOpen}
-        loading={formLoading}
-        editing={editingRow}
-        viewOnly={viewOnly}
-        activeTabKey={pageState.activeDrawerTab}
-        onTabChange={pageState.setActiveDrawerTab}
-        poReceipts={poReceipts}
-        onClose={() => {
-          handleCloseForm();
-          setPendingTagIds([]);
-        }}
-        onSaved={handleFormSaved}
-        onToggleEdit={canUpdatePo ? handleToggleEdit : undefined}
-        onExportExcel={
-          editingRow ? () => handleExportExcel(editingRow) : undefined
-        }
-        isAdminEmail={isAdminEmail}
-        pendingTagIds={pendingTagIds}
-        onPendingTagsChange={setPendingTagIds}
-      />
+      {renderDrawers((slotTarget, slot) => (
+        <PurchaseOrderListSlotDrawer
+          target={slotTarget}
+          canUpdatePo={canUpdatePo}
+          isAdminEmail={isAdminEmail}
+          onClose={slot.close}
+          onSaved={handleFormSaved}
+          onExportExcel={handleExportExcel}
+        />
+      ))}
 
       <GrFormDrawer drawer={grDrawer} />
 

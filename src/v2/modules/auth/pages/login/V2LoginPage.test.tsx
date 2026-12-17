@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { V2LoginPage } from "./V2LoginPage";
 import * as viewportHook from "@/v2/shared/hooks/useViewport";
+import * as loginThemeHook from "../../domain/hooks/useV2LoginSystemTheme";
 
 vi.mock("./V2LoginPage.desktop", () => ({
   V2LoginPageDesktop: () => <div data-testid="desktop-view">Desktop View</div>,
@@ -21,7 +22,12 @@ describe("V2LoginPage Switcher", () => {
       height: 800,
     });
 
+    const themeSpy = vi
+      .spyOn(loginThemeHook, "useV2LoginSystemTheme")
+      .mockImplementation(() => {});
+
     render(<V2LoginPage />);
+    expect(themeSpy).toHaveBeenCalled();
     expect(screen.getByTestId("desktop-view")).toBeInTheDocument();
     expect(screen.queryByTestId("mobile-view")).not.toBeInTheDocument();
   });

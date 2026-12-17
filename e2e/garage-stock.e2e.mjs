@@ -32,6 +32,13 @@ const check = (step, pass, detail = "") => {
 const shot = (page, name) => page.screenshot({ path: `${SHOTS}${name}.png` });
 const visible = (page, text, scope = page) =>
   scope.getByText(text, { exact: true }).first().isVisible().catch(() => false);
+// Chip tab gộp nhãn, số đếm và % trong một khối chữ ("Tất cả (724) 100%"): khớp theo đầu nhãn
+const tabVisible = (page, label) =>
+  page
+    .getByText(new RegExp(`^\\s*${label}\\s*\\(`))
+    .first()
+    .isVisible()
+    .catch(() => false);
 
 async function login(page) {
   await page.goto(WEB, { waitUntil: "domcontentloaded" });
@@ -81,9 +88,9 @@ try {
   const balances = await openPage(page, "/v2/garage-stock-balances", "Tồn kho Garage");
   if (balances === "ok") {
     for (const label of ["Tất cả", "Còn hàng", "Hết hàng", "Tồn âm"]) {
-      check(`tồn kho: tab "${label}" hiển thị`, await visible(page, label));
+      check(`tồn kho: tab "${label}" hiển thị`, await tabVisible(page, label));
     }
-    for (const col of ["Nhập", "Xuất", "Điều chỉnh", "Tồn kho"]) {
+    for (const col of ["Loại hàng", "Nhóm sản phẩm", "Nhập", "Xuất", "Điều chỉnh", "Tồn kho"]) {
       check(`tồn kho: cột "${col}" trong tiêu đề bảng`, await visible(page, col, page.locator("thead")));
     }
     await shot(page, "stock-balances-light");
@@ -91,6 +98,13 @@ try {
       "tồn kho: API balances có summaries và extraData.tabCounts",
       balancesBody?.summaries?.qtyReceived && typeof balancesBody?.extraData?.tabCounts === "object",
       balancesBody ? Object.keys(balancesBody).join(",") : "không bắt được response",
+    );
+    check(
+      "tồn kho: dòng lấy từ danh mục items_garage (có itemType, tabCounts.ALL = tổng)",
+      balancesBody?.items?.[0] &&
+        "itemType" in balancesBody.items[0] &&
+        balancesBody.extraData?.tabCounts?.ALL === balancesBody.pagination?.total,
+      balancesBody ? `ALL=${balancesBody.extraData?.tabCounts?.ALL}` : "không bắt được response",
     );
     const detailBtn = page.getByRole("button", { name: "Xem chi tiết" }).first();
     if (await detailBtn.isVisible().catch(() => false)) {
@@ -121,7 +135,7 @@ try {
   const vouchers = await openPage(page, "/v2/garage-stock-vouchers", "Chứng từ kho Garage");
   if (vouchers === "ok") {
     for (const label of ["Tất cả", "Nhập mua hàng", "Nhập khác", "Xuất kho", "Điều chỉnh"]) {
-      check(`chứng từ: tab "${label}" hiển thị`, await visible(page, label));
+      check(`chứng từ: tab "${label}" hiển thị`, await tabVisible(page, label));
     }
     for (const col of ["Số phiếu", "Loại phiếu", "Trạng thái"]) {
       check(`chứng từ: cột "${col}" trong tiêu đề bảng`, await visible(page, col, page.locator("thead")));

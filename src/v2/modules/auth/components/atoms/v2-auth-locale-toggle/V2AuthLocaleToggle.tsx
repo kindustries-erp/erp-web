@@ -1,6 +1,8 @@
 import * as React from "react";
-import { Globe } from "lucide-react";
+import { V2Button, V2Icon, V2Text } from "@/v2/shared/components";
+import { Globe } from "@/v2/shared/components/atoms/v2-icon/icons";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { cn } from "@/v2/shared/utils/cn";
 
 export interface V2AuthLocaleToggleProps {
   className?: string;
@@ -21,16 +23,28 @@ export const V2AuthLocaleToggle: React.FC<V2AuthLocaleToggleProps> = ({
       : t("v2.auth.switchLanguageVi");
 
   return (
-    <button
+    <V2Button
       type="button"
+      variant="outline"
+      size="sm"
       onClick={handleToggle}
       title={title}
       aria-label={title}
-      className={`inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`}
+      leftIcon={<V2Icon icon={Globe} size={14} />}
+      className={cn(
+        "h-8 rounded-lg border-border bg-surface/90 px-2.5 text-muted-foreground shadow-sm hover:bg-surface-hover hover:text-foreground",
+        className,
+      )}
     >
-      <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-      <span>{locale === "vi" ? "VI" : "EN"}</span>
-    </button>
+      <V2Text
+        as="span"
+        variant="caption"
+        weight="semibold"
+        className="text-current"
+      >
+        {locale === "vi" ? "VI" : "EN"}
+      </V2Text>
+    </V2Button>
   );
 };
 

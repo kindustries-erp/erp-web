@@ -1,4 +1,5 @@
 import { ShoppingCart } from "lucide-react";
+import { V2ErpResource } from "@/v2/shared/types";
 import {
   availableProcurementActions,
   buildProcurementOrderColumns,
@@ -32,7 +33,8 @@ export const garageProcurementOrdersConfig: ProcurementListConfig<ProcurementOrd
     api: garageProcurementOrdersApi,
     queryKey: "v2-garage-procurement-orders",
     approvalConfigPath: "/api/v2/approval-config/garage-procurement-orders",
-    permissionCollection: "garage_procurement_orders",
+    permissionCollection: V2ErpResource.GARAGE_PROCUREMENT_ORDERS,
+    miniViewDocType: "procurement_order",
     availableActions: (row) =>
       availableProcurementActions(PROCUREMENT_ORDER_FROM, row.status),
     isEditable: (row) => row.status === "DRAFT",
@@ -41,7 +43,7 @@ export const garageProcurementOrdersConfig: ProcurementListConfig<ProcurementOrd
     directConfirmWhenApprovalOff: true,
     rowLabel: (row) => row.orderNo,
     receiveHref: "/garage-stock-vouchers",
-    receivePermissionCollection: "garage_goods_receipts",
+    receivePermissionCollection: V2ErpResource.GARAGE_GOODS_RECEIPTS,
     canReceive: (row) =>
       row.status === "ISSUED" && row.fulfillmentStatus !== "FULL",
     loadReceipts: listGarageOrderReceipts,
@@ -100,7 +102,7 @@ export const garageProcurementOrdersDisplay: ProcurementPageDisplay<ProcurementO
         branchOptional
         invoicePicker
         itemCodeRequired
-        requestPickerCollection="garage_procurement_requests"
+        requestPickerCollection={V2ErpResource.GARAGE_PROCUREMENT_REQUESTS}
       />
     ),
   };

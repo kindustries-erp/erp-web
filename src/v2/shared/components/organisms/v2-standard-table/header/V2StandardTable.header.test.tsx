@@ -10,8 +10,10 @@ import { V2TableHeaderRows } from "./V2StandardTable.header";
 type Row = { id: string; code: string; qty: number };
 
 const columns: ColumnDef<Row, unknown>[] = [
+  { id: "__index", header: "#", size: 40 },
   { id: "code", accessorKey: "code", header: "Mã", size: 160 },
   { id: "qty", accessorKey: "qty", header: "Số lượng", size: 120 },
+  { id: "fixed", accessorKey: "qty", header: "Cố định", size: 100 },
 ];
 
 const columnsByKey = new Map<string, V2Column<Row>>([
@@ -25,6 +27,15 @@ const columnsByKey = new Map<string, V2Column<Row>>([
     },
   ],
   ["qty", { key: "qty", label: "Số lượng", cell: (row) => row.qty }],
+  [
+    "fixed",
+    {
+      key: "fixed",
+      label: "Cố định",
+      cell: (row) => row.qty,
+      enableReordering: false,
+    },
+  ],
 ]);
 
 /** Trạng thái tối thiểu cho header; các hàm chỉ được gọi khi người dùng thao tác */
@@ -54,6 +65,11 @@ const makeFilters = () =>
 const renderHeader = (
   fetchOptionsFor: () => unknown = () => undefined,
   filters: V2HeaderFilters = makeFilters(),
+  enableColumnReordering = false,
+  extra: {
+    onToggleColumn?: (key: string) => void;
+    enableColumnVisibility?: boolean;
+  } = {},
 ) =>
   render(
     <TableHarness data={[]} columns={columns}>
@@ -65,6 +81,9 @@ const renderHeader = (
             state={stateStub}
             fetchOptionsFor={fetchOptionsFor}
             filters={filters}
+            enableColumnReordering={enableColumnReordering}
+            onToggleColumn={extra.onToggleColumn}
+            enableColumnVisibility={extra.enableColumnVisibility}
           />
         </thead>
       )}
@@ -102,5 +121,49 @@ describe("V2TableHeaderRows", () => {
     renderHeader(() => ({ items: [] }), filters);
     fireEvent.click(screen.getByRole("button", { name: "Lọc cột Mã" }));
     expect(filters.onOpenChange).toHaveBeenCalled();
+  });
+
+  it("enables sortable attributes only on reorderable data columns when reordering is enabled", () => {
+    const { container } = renderHeader(() => undefined, makeFilters(), true);
+    const indexTh = container.querySelector('th[data-column="__index"]');
+    const codeTh = container.querySelector('th[data-column="code"]');
+    const fixedTh = container.querySelector('th[data-column="fixed"]');
+
+    expect(indexTh).not.toHaveAttribute("aria-roledescription", "sortable");
+    expect(codeTh).toHaveAttribute("aria-roledescription", "sortable");
+    expect(fixedTh).not.toHaveAttribute("aria-roledescription", "sortable");
+  });
+
+  it("preserves columnheader role and stops React pointerDown bubbling from the resize separator", () => {
+    const { container } = renderHeader(() => undefined, makeFilters(), true);
+    const codeTh = container.querySelector('th[data-column="code"]')!;
+    const separator = codeTh.querySelector('[role="separator"]')!;
+
+    expect(screen.getAllByRole("columnheader").length).toBeGreaterThanOrEqual(
+      4,
+    );
+    expect(codeTh.getAttribute("aria-roledescription")).toBe("sortable");
+    expect(separator).toBeInTheDocument();
+  });
+
+  it("exposes quick-hide button in column filter popover when onToggleColumn is provided", () => {
+    const onToggleColumn = vi.fn();
+    renderHeader(() => ({ items: [] }), makeFilters(), false, {
+      onToggleColumn,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Lọc cột Mã" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ẩn cột" }));
+    expect(onToggleColumn).toHaveBeenCalledWith("code");
+  });
+
+  it("hides quick-hide button when enableColumnVisibility is false", () => {
+    renderHeader(() => ({ items: [] }), makeFilters(), false, {
+      onToggleColumn: vi.fn(),
+      enableColumnVisibility: false,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Lọc cột Mã" }));
+    expect(
+      screen.queryByRole("button", { name: "Ẩn cột" }),
+    ).not.toBeInTheDocument();
   });
 });

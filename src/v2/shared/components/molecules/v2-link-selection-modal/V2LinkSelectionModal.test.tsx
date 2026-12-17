@@ -2,7 +2,6 @@ import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { V2LinkSelectionModal } from "./V2LinkSelectionModal";
-import "@/v2/modules/finance-invoice/components/organisms/invoice-link-selection/invoice-link-selection.locale";
 
 describe("V2LinkSelectionModal", () => {
   it("renders the title and its children when open", () => {
@@ -38,5 +37,20 @@ describe("V2LinkSelectionModal", () => {
       </V2LinkSelectionModal>,
     );
     expect(screen.getByText("Xác nhận")).toBeInTheDocument();
+  });
+
+  it("passes the stacking classes to the dialog content", () => {
+    render(
+      <V2LinkSelectionModal
+        open
+        onClose={vi.fn()}
+        title="T"
+        className="z-[75]"
+        overlayClassName="z-[74]"
+      >
+        <p>x</p>
+      </V2LinkSelectionModal>,
+    );
+    expect(screen.getByRole("dialog")).toHaveClass("z-[75]");
   });
 });

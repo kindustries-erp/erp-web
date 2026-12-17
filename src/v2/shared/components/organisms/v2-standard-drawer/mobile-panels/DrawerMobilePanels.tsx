@@ -22,12 +22,14 @@ export const DrawerMobilePanels: React.FC<DrawerMobilePanelsProps> = ({
   mainContent,
   hasRelated,
 }) => {
+  const subTabVariant = props.subTabVariant ?? V2TabBarVariant.UNDERLINE;
+
   return (
     <V2Stack gap="sm">
       <V2Stack gap="xs">
         {props.leftTabs && props.leftTabs.length > 0 && (
           <V2TabBar
-            variant={V2TabBarVariant.SUB}
+            variant={subTabVariant}
             tabs={props.leftTabs}
             activeTabKey={h.activeLeftTabKey}
             onTabChange={h.handleLeftTabChange}
@@ -47,7 +49,7 @@ export const DrawerMobilePanels: React.FC<DrawerMobilePanelsProps> = ({
           <V2Divider orientation="horizontal" className="bg-border/50" />
           {props.rightTabs && props.rightTabs.length > 0 && (
             <V2TabBar
-              variant={V2TabBarVariant.SUB}
+              variant={subTabVariant}
               tabs={props.rightTabs}
               activeTabKey={h.activeRightTabKey}
               onTabChange={h.handleRightTabChange}

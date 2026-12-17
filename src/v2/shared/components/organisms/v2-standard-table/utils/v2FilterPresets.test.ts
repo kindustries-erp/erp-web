@@ -24,7 +24,14 @@ describe("v2FilterPresets", () => {
 
     expect(preset.q).toBe("PO");
     expect(preset.sort).toBe("-poNumber");
-    expect(preset.cf).toBe(JSON.stringify({ status: ["pending"] }));
+    expect(preset.cf).toBe("status:pending");
+    // Bộ lọc đã lưu dạng JSON cũ vẫn được coi là cùng điều kiện
+    expect(
+      isSameConditions(
+        { ...preset, cf: JSON.stringify({ status: ["pending"] }) },
+        preset,
+      ),
+    ).toBe(true);
     expect(preset).not.toHaveProperty("page");
     expect(preset).not.toHaveProperty("size");
   });

@@ -13,10 +13,12 @@ export const V2Sidebar: React.FC<V2SidebarProps> = ({
   items,
   activeId,
   onNavigate,
+  onItemContextMenu,
   user,
   collapsed,
   onToggleCollapse,
   appName,
+  logoUrl,
   onClickLogo,
   onUserClick,
   onNotificationClick,
@@ -41,7 +43,7 @@ export const V2Sidebar: React.FC<V2SidebarProps> = ({
       data-testid="v2-sidebar"
       data-collapsed={isCollapsed ? "true" : undefined}
       className={cn(
-        "v2-sidebar relative flex flex-col h-full rounded-2xl border border-border dark:border-[color:var(--sidebar-border,rgba(255,255,255,0.06))] shadow-[0_8px_24px_rgba(15,23,42,0.08),0_2px_8px_rgba(15,23,42,0.05)] dark:shadow-[0_16px_36px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.05)] bg-[color:var(--sidebar-bg,hsl(var(--card)))] dark:bg-[color:var(--sidebar-bg,#16181e)] text-card-foreground transition-all duration-200 ease-in-out select-none flex-shrink-0",
+        "v2-sidebar relative flex flex-col h-full rounded-[var(--sidebar-outer-radius,1rem)] border border-[color:var(--sidebar-outer-border,var(--sidebar-border,var(--border)))] [box-shadow:var(--sidebar-outer-shadow,0_8px_24px_rgba(15,23,42,0.08),0_2px_8px_rgba(15,23,42,0.05))] bg-[color:var(--sidebar-bg,hsl(var(--card)))] text-foreground transition-all duration-200 ease-in-out select-none flex-shrink-0",
         isCollapsed ? "w-[58px]" : "w-[210px]",
         className,
       )}
@@ -51,6 +53,7 @@ export const V2Sidebar: React.FC<V2SidebarProps> = ({
         isCollapsed={isCollapsed}
         onToggle={toggleCollapse}
         appName={appName}
+        logoUrl={logoUrl}
         onClickLogo={onClickLogo}
       />
 
@@ -80,6 +83,7 @@ export const V2Sidebar: React.FC<V2SidebarProps> = ({
                     activeId={activeId}
                     isCollapsed={isCollapsed}
                     onNavigate={onNavigate}
+                    onItemContextMenu={onItemContextMenu}
                   />
                 );
               }
@@ -93,6 +97,7 @@ export const V2Sidebar: React.FC<V2SidebarProps> = ({
                   badgeCount={item.badgeCount}
                   isCollapsed={isCollapsed}
                   onClick={() => onNavigate?.(item)}
+                  onContextMenu={(e) => onItemContextMenu?.(item, e)}
                 />
               );
             })}

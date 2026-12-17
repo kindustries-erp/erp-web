@@ -5,15 +5,18 @@ import {
   GarageStockVouchersPage,
 } from "@/v2/modules/inventory-movements-garage"; // v2-module:inventory-movements-garage:imports
 import { GarageProcurementRequestsPage } from "@/v2/modules/garage-procurement-requests";
-import { InvoiceShapePage } from "@/v2/modules/finance-invoice";
+import { InvoiceShapePage } from "@/v2/modules/invoices-finance";
 import { BusinessPartnersCustomersPage } from "@/v2/modules/business-partners-customers"; // v2-module:business-partners-customers:imports
 import { BusinessPartnersSuppliersPage } from "@/v2/modules/business-partners-suppliers"; // v2-module:business-partners-suppliers:imports
 import { RolesPage } from "@/v2/modules/rbac-roles"; // v2-module:rbac-roles:imports
 import { LoansListPage } from "@/v2/modules/loans-tool";
+import { SpreadsheetWorkspacePage } from "@/v2/modules/spreadsheet-personal";
 import { UsersManagementPage } from "@/v2/modules/users-management"; // v2-module:users-management:imports
 import { EmployeesManagementPage } from "@/v2/modules/employees-management"; // v2-module:employees-management:imports
 import { AuditLogsGuarded } from "@/v2/modules/audit-logs"; // v2-module:audit-logs:imports
 import { FileAttachmentsPage } from "@/v2/modules/file-attachments-management"; // v2-module:file-attachments-management:imports
+import { FileAttachmentOwnerViewer } from "@/v2/app/composition/FileAttachmentOwnerViewer";
+import { GarageItemsPage } from "@/v2/modules/items-garage"; // v2-module:items-garage:imports
 // plop:v2-page-imports
 import { V2AdminDashboardPage } from "@/v2/modules/admin-dashboard";
 
@@ -42,10 +45,15 @@ export const V2_PAGE_REGISTRY: Record<string, () => ReactNode> = {
   // v2-module:users-management:pages
   [V2AdminRouteId.AUDIT_LOGS]: () => <AuditLogsGuarded />,
   // v2-module:audit-logs:pages
-  "file-attachments-management": () => <FileAttachmentsPage />,
+  "file-attachments-management": () => (
+    <FileAttachmentsPage OwnerDocumentViewer={FileAttachmentOwnerViewer} />
+  ),
   // v2-module:file-attachments-management:pages
+  "garage-items": () => <GarageItemsPage />,
+  // v2-module:items-garage:pages
   // plop:v2-pages
   loans: () => <LoansListPage />,
+  "spreadsheet-personal": () => <SpreadsheetWorkspacePage />,
   [V2AdminRouteId.DASHBOARD]: () => <V2AdminDashboardPage />,
   [V2AdminRouteId.USERS]: () => <UsersManagementPage />,
   invoices: () => <InvoiceShapePage />,

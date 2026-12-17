@@ -5,21 +5,34 @@ import {
 } from "@/v2/shared/components";
 import { EmployeeStatusBadge } from "../../molecules/employee-status-badge";
 import type { EmployeeFormProps } from "./EmployeeForm.type";
-import { viewDate } from "./EmployeeForm.helpers";
+import { branchLabels, choiceLabel, viewDate } from "./EmployeeForm.helpers";
 
 /** Chế độ xem công việc: hiển thị nhãn - giá trị, không render ô nhập. */
 export function EmployeeWorkView({
   form,
   branchOptions,
-  branchFallbackLabel,
+  branchFallbackOptions,
+  departmentOptions = [],
+  employmentTypeOptions = [],
+  departmentLabel,
+  employmentTypeLabel,
   t,
 }: Pick<
   EmployeeFormProps,
-  "form" | "branchOptions" | "branchFallbackLabel" | "t"
+  | "form"
+  | "branchOptions"
+  | "branchFallbackOptions"
+  | "departmentOptions"
+  | "employmentTypeOptions"
+  | "departmentLabel"
+  | "employmentTypeLabel"
+  | "t"
 >) {
-  const branchLabel =
-    branchOptions.find((o) => o.value === form.branchId)?.label ??
-    branchFallbackLabel;
+  const branchLabel = branchLabels(
+    form.branchIds,
+    branchOptions,
+    branchFallbackOptions,
+  );
   const rows: DrawerRowConfig[] = [
     {
       key: "jobTitle",
@@ -29,7 +42,20 @@ export function EmployeeWorkView({
     {
       key: "department",
       label: t("v2.employees.columns.department", "Phòng ban"),
-      value: form.department || "—",
+      value: form.department
+        ? choiceLabel(departmentOptions, form.department, departmentLabel)
+        : "—",
+    },
+    {
+      key: "employmentType",
+      label: t("v2.employees.columns.employmentType", "Hình thức"),
+      value: form.employmentType
+        ? choiceLabel(
+            employmentTypeOptions,
+            form.employmentType,
+            employmentTypeLabel,
+          )
+        : "—",
     },
     {
       key: "branch",

@@ -33,6 +33,7 @@ const check = (step, pass, detail = "") => {
 };
 
 let token = "";
+let TWO_BRANCHES = [];
 async function api(method, path, body) {
   const r = await fetch(`${API}${path}`, {
     method,
@@ -69,6 +70,12 @@ page.on("response", (res) => {
 });
 const shot = (name) =>
   page.screenshot({ path: `${SHOTS}employees-${name}.png` });
+/** Chọn một mục trong combobox theo nhãn; bấm lại ô để đóng (Escape sẽ đóng cả drawer) */
+async function pick(dlg, label, optionName) {
+  await dlg.getByLabel(label, { exact: true }).click();
+  await page.getByRole("option", { name: optionName, exact: true }).click();
+}
+
 async function step(name, fn) {
   try {
     await fn();
@@ -168,7 +175,27 @@ try {
     await field(dlg, "Mã").fill(CODE);
     await field(dlg, "CCCD").fill(NATIONAL_ID);
     await field(dlg, "Chức danh").fill("Kỹ thuật viên");
-    await field(dlg, "Phòng ban").fill("Xưởng");
+    // Phòng ban, hình thức chọn từ danh mục cố định; chức danh vẫn gõ tự do
+    await pick(dlg, "Phòng ban", "Xưởng Đồng – Sơn");
+    await pick(dlg, "Hình thức", "Thử việc");
+    // Nhân viên làm nhiều nơi: chọn 2 chi nhánh trong ô chọn nhiều
+    const branchRes = await api("GET", "/api/v2/branches?page=1&pageSize=5");
+    TWO_BRANCHES = (branchRes.data.items ?? []).slice(0, 2);
+    await dlg.getByLabel("Chi nhánh", { exact: true }).click();
+    for (const b of TWO_BRANCHES) {
+      await page
+        .getByRole("option", { name: new RegExp(`${b.code} · ${b.name}`) })
+        .click();
+    }
+    // Đóng danh sách bằng cách bấm lại ô chọn (Escape sẽ đóng cả drawer)
+    await dlg.getByLabel("Chi nhánh", { exact: true }).click();
+    // Tài khoản nhận lương: chọn ngân hàng, nhập số; chủ tài khoản tự gợi ý từ họ tên
+    await dlg.getByLabel("Ngân hàng", { exact: true }).click();
+    await page
+      .getByRole("option", { name: /VCB · Vietcombank/ })
+      .first()
+      .click();
+    await field(dlg, "Số tài khoản").fill("0071 000 123456");
     await dlg.getByRole("button", { name: "Lưu", exact: true }).click();
     await dlg.waitFor({ state: "hidden", timeout: 15000 });
     check(
@@ -182,6 +209,31 @@ try {
         emp.nationalIdMasked?.endsWith(NATIONAL_ID.slice(-4)) &&
         !JSON.stringify(emp).includes(NATIONAL_ID),
     );
+    check(
+      "B5 lưu được 2 chi nhánh (branchIds)",
+      TWO_BRANCHES.length === 2 &&
+        emp?.branchIds?.length === 2 &&
+        TWO_BRANCHES.every((b) => emp.branchIds.includes(b.id)),
+      JSON.stringify(emp?.branches?.map((b) => b.code)),
+    );
+    check(
+      "B5b lưu mã phòng ban, hình thức; chức danh là chữ tự do",
+      emp?.department === "BODY_PAINT" &&
+        emp?.employmentType === "PROBATION" &&
+        emp?.jobTitle === "Kỹ thuật viên",
+      JSON.stringify({ d: emp?.department, e: emp?.employmentType }),
+    );
+    check(
+      "B6 lưu tài khoản ngân hàng: VCB, số chuẩn hóa, chủ TK tự điền HOA không dấu",
+      emp?.bank?.code === "VCB" &&
+        emp?.bankAccountNumber === "0071000123456" &&
+        emp?.bankAccountName === NAME.toUpperCase(),
+      JSON.stringify({
+        bank: emp?.bank?.code,
+        number: emp?.bankAccountNumber,
+        name: emp?.bankAccountName,
+      }),
+    );
   });
 
   await step("C. tìm, xem chi tiết, bảng chỉ hiện CCCD che", async () => {
@@ -189,11 +241,16 @@ try {
     const row = page.locator("table tbody tr", { hasText: CODE });
     await row.first().waitFor({ timeout: 15000 });
     check("C1 tìm thấy dòng theo mã", (await row.count()) === 1);
+    const rowText = await row.first().textContent();
+    check(
+      "C1b dòng hiện cả 2 chi nhánh",
+      TWO_BRANCHES.every((b) => rowText.includes(b.name)),
+    );
     check(
       "C2 dòng hiện họ tên, chức danh, phòng ban",
       (await row.first().textContent()).includes(NAME) &&
         (await row.first().textContent()).includes("Kỹ thuật viên") &&
-        (await row.first().textContent()).includes("Xưởng"),
+        (await row.first().textContent()).includes("Xưởng Đồng – Sơn"),
     );
     await rowActions(row.first(), "Xem chi tiết");
     const dlg = page.locator('[role="dialog"]');
@@ -230,13 +287,13 @@ try {
       await field(dlg, "Mã").isDisabled(),
     );
     await field(dlg, "Chức danh").fill("");
-    await field(dlg, "Phòng ban").fill("Kho");
+    await pick(dlg, "Phòng ban", "Kho – Phụ tùng");
     await dlg.getByRole("button", { name: "Lưu", exact: true }).click();
     await dlg.waitFor({ state: "hidden", timeout: 15000 });
     const emp = await findEmployee();
     check(
       "D3 chức danh được xóa (null), phòng ban đổi",
-      emp && emp.jobTitle == null && emp.department === "Kho",
+      emp && emp.jobTitle == null && emp.department === "WAREHOUSE",
     );
     check(
       "D4 CCCD giữ nguyên sau khi sửa",

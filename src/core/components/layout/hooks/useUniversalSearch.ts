@@ -1,15 +1,9 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
+import { normalizeSearchText } from "@/v2/shared/utils/v2SearchNormalize";
 import type { NavSearchItem } from "./useNavItems";
 import type { PageKey } from "@/shared/types";
 
-export function normalizeSearchText(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d")
-    .replace(/Đ/g, "D")
-    .toLowerCase();
-}
+export { normalizeSearchText };
 
 export function useUniversalSearch(
   allItems: NavSearchItem[],

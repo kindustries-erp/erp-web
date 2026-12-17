@@ -9,6 +9,7 @@
     "api": "createExportJobApi",
     "hook": "useExportJobProgress",
     "store": "createExportProgressStore",
-    "helpers": "saveBlob"
+    "helpers": "saveBlob",
+    "historyHook": "useExportJobHistory"
   }
 }

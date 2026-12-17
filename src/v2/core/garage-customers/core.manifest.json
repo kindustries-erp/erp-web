@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "layer": "web",
+  "family": "garage-customers",
+  "entity": "GarageCustomer",
+  "barrel": "src/v2/core/garage-customers/index.ts",
+  "localeNamespace": "garageCustomers",
+  "exports": {
+    "configType": "GarageCustomerModuleConfig",
+    "apiType": "GarageCustomerApi",
+    "keysFactory": "createGarageCustomerKeys",
+    "recordType": "GarageCustomerRecord",
+    "formValueType": "GarageCustomerFormValue",
+    "listController": "useGarageCustomerListController",
+    "query": "useGarageCustomersQuery",
+    "drawer": "GarageCustomerDrawer",
+    "viewVisibility": "garageCustomerViewVisibility",
+    "nextCode": false
+  }
+}

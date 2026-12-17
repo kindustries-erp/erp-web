@@ -3,6 +3,7 @@ import { TrendingUp } from "lucide-react";
 import { DrawerSection, DrawerRow } from "@/shared/components/DrawerModal";
 import { money } from "@/shared/utils/format";
 import { useTranslation } from "react-i18next";
+import { buildCaseCommissionRows } from "./garageCaseCommissionRows";
 
 export interface GarageCaseBusinessPerformanceSectionProps {
   caseData: any;
@@ -39,6 +40,8 @@ export function GarageCaseBusinessPerformanceSection({
       : revenueAmount > 0
         ? Number(((grossProfitAmount / revenueAmount) * 100).toFixed(1))
         : 0;
+
+  const commissionRows = buildCaseCommissionRows(caseData, grossProfit);
 
   if (revenueAmount === 0 && totalCostAmount === 0 && !grossProfit) {
     return null;
@@ -83,23 +86,14 @@ export function GarageCaseBusinessPerformanceSection({
           value={money(Number(grossProfit.ChiPhiGiaCongNgoai))}
         />
       )}
-      {Number(grossProfit?.ChiPhiHoaHongGDV || 0) > 0 && (
+      {commissionRows.map((row) => (
         <DrawerRow
-          label={t(
-            "cases.drawer.commissionSurveyor",
-            "↳ Hoa hồng Giám định viên",
-          )}
+          key={row.key}
+          label={t(row.key, row.fallback)}
           cls="text-xs text-slate-500 pl-2"
-          value={money(Number(grossProfit.ChiPhiHoaHongGDV))}
+          value={money(row.amount)}
         />
-      )}
-      {Number(grossProfit?.ChiPhiHoaHongMG || 0) > 0 && (
-        <DrawerRow
-          label={t("cases.drawer.commissionBroker", "↳ Hoa hồng Môi giới")}
-          cls="text-xs text-slate-500 pl-2"
-          value={money(Number(grossProfit.ChiPhiHoaHongMG))}
-        />
-      )}
+      ))}
       <DrawerRow
         label={t("cases.drawer.grossProfit", "Lợi nhuận gộp")}
         cls="text-slate-900 dark:text-slate-100 font-bold"

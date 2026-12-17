@@ -1,7 +1,17 @@
 import * as React from "react";
 import { FileText, Link2 } from "lucide-react";
 import { V2StandardDrawer } from "@/v2/shared/components";
-import type { V2TabItemData } from "@/v2/shared/components/organisms/v2-standard-drawer";
+import {
+  V2DrawerLayout,
+  V2DrawerSize,
+  type V2TabItemData,
+} from "@/v2/shared/components/organisms/v2-standard-drawer";
+import {
+  findV2ScrollParent,
+  V2SectionNav,
+  V2SectionNavVariant,
+} from "@/v2/shared/components/molecules/v2-section-nav";
+import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { ProcurementDrawerProps } from "../../../procurement.drawer.type";
 import { ProcurementDiscardModal } from "../../ProcurementDiscardModal";
@@ -11,14 +21,17 @@ import {
   useProcurementRequestDrawer,
   type ProcurementDrawerTabKey,
 } from "./ProcurementRequestDrawer.hook";
-import { ProcurementRequestMainSections } from "./ProcurementRequestMainSections";
-import { ProcurementRequestHeaderSection } from "./sections/ProcurementRequestHeaderSection";
-import { ProcurementRequestSummarySection } from "./sections/ProcurementRequestSummarySection";
-import { ProcurementAuditSection } from "../procurement-audit-section";
+import {
+  ProcurementRequestDrawerBody,
+  ProcurementRequestDrawerSide,
+} from "./ProcurementRequestDrawer.body";
 import { ProcurementRequestRelatedTab } from "./tabs/ProcurementRequestRelatedTab";
 import { useProcurementDrawerActions } from "./ProcurementRequestDrawer.biz.hook";
 
-/** Drawer đề nghị mua chuẩn V2: 3 top navigation tabs, 2 cột và thao tác duyệt trực tiếp. */
+/**
+ * Drawer đề nghị mua chuẩn V2: tab Chi tiết 2 cột (phải: Tổng quan, nhật ký duyệt), mục lục
+ * tiến độ trên header (mobile: dính đầu thân), tab Chứng từ liên kết 1 cột khi xem.
+ */
 export function ProcurementRequestDrawer(props: ProcurementDrawerProps) {
   const { t } = useV2Translation();
   const state = useProcurementRequestDrawer(props);
@@ -63,24 +76,27 @@ export function ProcurementRequestDrawer(props: ProcurementDrawerProps) {
   const isGeneral = state.tab === "general";
   const detail = state.detail;
   const onOrderFromRequest = props.onOrderFromRequest;
-  const leftPanel = isGeneral ? (
-    <ProcurementRequestMainSections
-      form={state.form}
-      errors={state.errors}
-      linesViewing={state.linesViewing}
-      setField={state.setField}
-    />
-  ) : (
-    <ProcurementRequestRelatedTab
-      detail={detail}
-      canCreateOrder={props.canCreateOrder}
-      onOrderFromRequest={
-        detail && onOrderFromRequest
-          ? () => onOrderFromRequest(detail)
-          : undefined
-      }
-    />
+  const { isMobile } = useViewport();
+  const bodyRef = state.nav.bodyRef;
+  // Vùng cuộn của thân drawer, đọc khi cần (lúc mục lục mount, thân đã có trong DOM).
+  const scrollRootRef = React.useMemo(
+    () => ({
+      get current() {
+        return findV2ScrollParent(bodyRef.current);
+      },
+    }),
+    [bodyRef],
   );
+  const headerNav =
+    // Mục lục gắn listener cuộn lúc mount: chỉ hiện khi thân đã render, không hiện lúc đang tải.
+    isGeneral && !isMobile && !state.loading ? (
+      <V2SectionNav
+        variant={V2SectionNavVariant.HEADER}
+        items={state.nav.items}
+        ariaLabel={t("v2.procurement.sectionNav.label", "Mục lục")}
+        scrollRootRef={scrollRootRef}
+      />
+    ) : undefined;
 
   return (
     <>
@@ -94,16 +110,31 @@ export function ProcurementRequestDrawer(props: ProcurementDrawerProps) {
             ? () => state.setMode("edit")
             : undefined
         }
+        onCancelEdit={
+          !state.creating && !state.viewing ? state.cancelEdit : undefined
+        }
         confirmOnClose={state.dirty && !state.viewing}
         title={title}
+        miniView={
+          props.documentId
+            ? {
+                docType: "procurement_request",
+                recordId: props.documentId,
+                title: state.detail?.requestNo || title,
+              }
+            : undefined
+        }
         titleExtra={
           state.detail ? (
             <ProcurementStatusBadge value={state.status} t={t} />
           ) : undefined
         }
         subtitle={state.detail?.requestNo}
-        layout={isGeneral ? "2-columns" : "1-column"}
-        size="xl"
+        layout={
+          isGeneral ? V2DrawerLayout.TWO_COLUMNS : V2DrawerLayout.ONE_COLUMN
+        }
+        size={V2DrawerSize.XL}
+        headerNav={headerNav}
         loading={state.loading}
         tabs={tabs.length ? tabs : undefined}
         activeTabKey={state.tab}
@@ -116,31 +147,34 @@ export function ProcurementRequestDrawer(props: ProcurementDrawerProps) {
           "v2.procurement.actions.more",
           "Thao tác",
         )}
-        leftPanel={leftPanel}
+        leftPanel={
+          <div
+            ref={bodyRef}
+            className="flex flex-col gap-3"
+            data-testid="procurement-request-drawer-body"
+          >
+            {isGeneral ? (
+              <ProcurementRequestDrawerBody
+                props={props}
+                state={state}
+                inlineNav={isMobile}
+              />
+            ) : (
+              <ProcurementRequestRelatedTab
+                detail={detail}
+                canCreateOrder={props.canCreateOrder}
+                onOrderFromRequest={
+                  detail && onOrderFromRequest
+                    ? () => onOrderFromRequest(detail)
+                    : undefined
+                }
+              />
+            )}
+          </div>
+        }
         rightPanel={
           isGeneral ? (
-            <div className="space-y-3">
-              <ProcurementRequestHeaderSection
-                form={state.form}
-                errors={state.errors}
-                headerViewing={state.headerViewing}
-                branchLocked={state.branchLocked}
-                branchOptional={state.branchOptional}
-                branchLink={state.branchLink}
-                setField={state.setField}
-              />
-              <ProcurementRequestSummarySection
-                form={state.form}
-                detail={state.detail}
-              />
-              {!state.creating && props.documentId && (
-                <ProcurementAuditSection
-                  documentId={props.documentId}
-                  api={props.api}
-                  queryKey={props.queryKey}
-                />
-              )}
-            </div>
+            <ProcurementRequestDrawerSide props={props} state={state} />
           ) : undefined
         }
       />

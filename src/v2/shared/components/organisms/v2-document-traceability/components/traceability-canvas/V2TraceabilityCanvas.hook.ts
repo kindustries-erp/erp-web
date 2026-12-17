@@ -4,7 +4,6 @@ import {
   reconnectEdge,
   useEdgesState,
   useNodesState,
-  useReactFlow,
   type Connection,
   type Node,
 } from "@xyflow/react";
@@ -20,76 +19,106 @@ import {
   applySelectionToLayout,
   computeBaseTraceabilityLayout,
 } from "../../utils/traceability.layout";
+import {
+  buildBranchGroups,
+  getDefaultCollapsedGroupIds,
+} from "../../utils/traceability.groups";
+import {
+  useCanvasAutoFit,
+  useStableCanvasActions,
+} from "./V2TraceabilityCanvas.actions.hook";
 
-/**
- * Bọc các callback của cha bằng hàm có tham chiếu ổn định: layout không tính lại
- * khi cha render lại với callback mới, chỉ đổi khi cha thêm/bớt một hành động.
- */
-export function useStableCanvasActions(
-  actions: TraceabilityCanvasActions,
-): TraceabilityCanvasActions {
-  const latest = useRef(actions);
-  useEffect(() => {
-    latest.current = actions;
-  });
-
-  const hasAddLink = Boolean(actions.onAddLink);
-  const hasUnlink = Boolean(actions.onUnlinkNode);
-  const hasOpen = Boolean(actions.onOpenDocument);
-  const hasEditManual = Boolean(actions.onEditManualSettlement);
-
-  return useMemo(
-    () => ({
-      onAddLink: hasAddLink
-        ? (...args) => latest.current.onAddLink?.(...args)
-        : undefined,
-      onUnlinkNode: hasUnlink
-        ? (node) => latest.current.onUnlinkNode?.(node)
-        : undefined,
-      onOpenDocument: hasOpen
-        ? (node) => latest.current.onOpenDocument?.(node)
-        : undefined,
-      onEditManualSettlement: hasEditManual
-        ? (node) => latest.current.onEditManualSettlement?.(node)
-        : undefined,
-    }),
-    [hasAddLink, hasUnlink, hasOpen, hasEditManual],
-  );
-}
+export { useStableCanvasActions };
 
 export interface UseTraceabilityCanvasOptions {
   graph: TraceabilityGraphData;
   direction: TraceabilityLayoutDirection;
   allowEdit: boolean;
   isFullscreen: boolean;
+  minimalist?: boolean;
   actions: TraceabilityCanvasActions;
 }
 
-/** Trạng thái canvas: layout, chọn node, căn lại khung nhìn và nối lại cạnh */
+const toggleSetItem = (prev: Set<string>, id: string): Set<string> => {
+  const next = new Set(prev);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  return next;
+};
+
+/** Trạng thái canvas: expand/collapse chi tiết & nhóm nhánh, tự tính lại layout và căn khung nhìn */
 export function useTraceabilityCanvas({
   graph,
   direction,
   allowEdit,
   isFullscreen,
+  minimalist = false,
   actions,
 }: UseTraceabilityCanvasOptions) {
   const stableActions = useStableCanvasActions(actions);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
-  const { fitView } = useReactFlow();
+  const [expandedNodeIds, setExpandedNodeIds] = useState<Set<string>>(
+    () => new Set(),
+  );
+  const [collapsedGroupIds, setCollapsedGroupIds] = useState<Set<string>>(() =>
+    minimalist
+      ? new Set()
+      : getDefaultCollapsedGroupIds(buildBranchGroups(graph)),
+  );
+  const prevRootRef = useRef<string>(graph.rootId);
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  // 1. Tầng hình học (Base Layout): chỉ tính toán tọa độ khi đồ thị, hướng hoặc quyền sửa thay đổi
+  // Reset expand/collapse khi đổi sang chứng từ gốc khác
+  useEffect(() => {
+    if (prevRootRef.current === graph.rootId) return;
+    prevRootRef.current = graph.rootId;
+    setSelectedNodeId(null);
+    setExpandedNodeIds(new Set());
+    setCollapsedGroupIds(
+      minimalist
+        ? new Set()
+        : getDefaultCollapsedGroupIds(buildBranchGroups(graph)),
+    );
+  }, [graph, minimalist]);
+
+  const toggleNodeExpand = useCallback(
+    (nodeId: string) =>
+      setExpandedNodeIds((prev) => toggleSetItem(prev, nodeId)),
+    [],
+  );
+
+  const toggleGroupCollapse = useCallback(
+    (groupId: string) =>
+      setCollapsedGroupIds((prev) => toggleSetItem(prev, groupId)),
+    [],
+  );
+
   const baseLayout = useMemo(
     () =>
       computeBaseTraceabilityLayout({
         graph,
         direction,
         allowEdit,
+        expandedNodeIds,
+        collapsedGroupIds,
+        onToggleExpand: toggleNodeExpand,
+        onToggleGroup: toggleGroupCollapse,
         actions: stableActions,
+        minimalist,
       }),
-    [graph, direction, allowEdit, stableActions],
+    [
+      graph,
+      direction,
+      allowEdit,
+      expandedNodeIds,
+      collapsedGroupIds,
+      toggleNodeExpand,
+      toggleGroupCollapse,
+      stableActions,
+      minimalist,
+    ],
   );
 
-  // 2. Tầng chọn (Selection State): cập nhật cờ selected/animated tức thì trong O(N) mà không tính lại Barycenter
   const layout = useMemo(
     () => applySelectionToLayout(baseLayout, graph, selectedNodeId),
     [baseLayout, graph, selectedNodeId],
@@ -97,46 +126,25 @@ export function useTraceabilityCanvas({
 
   const [nodes, setNodes, onNodesChange] = useNodesState(layout.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(layout.edges);
-  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setNodes(layout.nodes);
     setEdges(layout.edges);
   }, [layout, setNodes, setEdges]);
 
-  // Căn khung nhìn khi đổi đồ thị, hướng bố cục, chuyển toàn màn hình hoặc container resize
-  useEffect(() => {
-    const timer = setTimeout(
-      () => fitView({ duration: 350, padding: 0.2 }),
-      60,
-    );
-    return () => clearTimeout(timer);
-  }, [graph.rootId, direction, isFullscreen, fitView]);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    let timer: ReturnType<typeof setTimeout>;
-    const observer = new ResizeObserver((entries) => {
-      const entry = entries[0];
-      if (
-        entry &&
-        entry.contentRect.width > 50 &&
-        entry.contentRect.height > 50
-      ) {
-        clearTimeout(timer);
-        timer = setTimeout(() => fitView({ duration: 250, padding: 0.2 }), 100);
-      }
-    });
-    observer.observe(el);
-    return () => {
-      clearTimeout(timer);
-      observer.disconnect();
-    };
-  }, [fitView]);
+  useCanvasAutoFit(
+    containerRef,
+    graph.rootId,
+    direction,
+    isFullscreen,
+    expandedNodeIds,
+    collapsedGroupIds,
+  );
 
   const onNodeClick = useCallback((_event: React.MouseEvent, node: Node) => {
-    if (node.type === "stageGroupNode") return;
+    if (node.type === "stageGroupNode" || node.type === "branchGroupNode") {
+      return;
+    }
     setSelectedNodeId((prev) => (prev === node.id ? null : node.id));
   }, []);
 

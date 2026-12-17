@@ -9,6 +9,8 @@ import { countDistinctVehicles } from "./GarageCasesTableTab.helper";
 export interface BuildFilterTabsOptions {
   isFunnelMode: boolean;
   showProfitMetrics?: boolean;
+  /** Drawer công nợ: đếm theo phải trả thay vì phải thu. */
+  isPayable?: boolean;
   cases: GarageCaseDetailRow[];
   t: TFunction;
   funnelCounts?: FunnelStageCounts;
@@ -18,6 +20,7 @@ export interface BuildFilterTabsOptions {
 export function buildGarageCaseFilterTabs({
   isFunnelMode,
   showProfitMetrics,
+  isPayable = false,
   cases,
   t,
   funnelCounts,
@@ -92,7 +95,9 @@ export function buildGarageCaseFilterTabs({
     ];
   }
 
-  const debtCases = cases.filter((c) => c.remaining > 0);
+  const debtCases = cases.filter((c) =>
+    isPayable ? c.remainingCost > 0 : c.remaining > 0,
+  );
   return [
     {
       key: "all",

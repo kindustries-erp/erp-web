@@ -227,16 +227,80 @@ describe("file-attachments URL", () => {
   });
 });
 
-describe("garage-cases-v2 (dashboard V2)", () => {
-  it("pageToPath không tab mặc định ?tab=dashboard", () => {
-    expect(pageToPath("garage-cases-v2")).toBe(
-      "/garage-cases-v2?tab=dashboard",
+describe("cases-garage (tab overview | receptions | cases | workshop)", () => {
+  it("pageToPath không tab mặc định ?tab=overview", () => {
+    expect(pageToPath("cases-garage")).toBe("/cases-garage?tab=overview");
+  });
+
+  it("không có tab hoặc tab lạ (kể cả dashboard cũ) thì về overview", () => {
+    expect(pathToPage("/cases-garage", "")?.tab).toBe("overview");
+    expect(pathToPage("/cases-garage", "?tab=dashboard")?.tab).toBe("overview");
+  });
+
+  it("giữ tab=cases", () => {
+    const parsed = pathToPage("/cases-garage", "?tab=cases&open=c1");
+    expect(parsed?.page).toBe("cases-garage");
+    expect(parsed?.tab).toBe("cases");
+  });
+
+  it("giữ tab=receptions và tab=workshop (không bị ép về overview)", () => {
+    expect(pathToPage("/cases-garage", "?tab=receptions")?.tab).toBe(
+      "receptions",
+    );
+    expect(pathToPage("/cases-garage", "?tab=workshop")?.tab).toBe("workshop");
+  });
+});
+
+describe("cashflow-garage tab", () => {
+  it("tab của chính trang thu chi không bị ép", () => {
+    expect(pathToPage("/cashflow-garage", "?tab=payable")?.tab).toBe("payable");
+  });
+});
+
+describe("garage-cashflow và garage-debts URL tab parsing", () => {
+  it("giữ nguyên tab hợp lệ của garage-cashflow gồm dashboard, vouchers, forecast", () => {
+    expect(pathToPage("/garage-cashflow", "?tab=vouchers")?.tab).toBe(
+      "vouchers",
+    );
+    expect(pathToPage("/garage-cashflow", "?tab=forecast")?.tab).toBe(
+      "forecast",
+    );
+    expect(pathToPage("/garage-cashflow", "?tab=dashboard")?.tab).toBe(
+      "dashboard",
+    );
+    expect(pathToPage("/garage-cashflow", "")?.tab).toBe("dashboard");
+    expect(pathToPage("/garage-cashflow", "?tab=invalid")?.tab).toBe(
+      "dashboard",
     );
   });
 
-  it("/garage-cases-v2 phân tích ra page garage-cases-v2 và tab dashboard", () => {
-    const parsed = pathToPage("/garage-cases-v2", "");
-    expect(parsed?.page).toBe("garage-cases-v2");
-    expect(parsed?.tab).toBe("dashboard");
+  it("giữ nguyên tab hợp lệ của garage-debts gồm overview, receivables, payables, customers", () => {
+    expect(pathToPage("/garage-debts", "?tab=receivables")?.tab).toBe(
+      "receivables",
+    );
+    expect(pathToPage("/garage-debts", "?tab=payables")?.tab).toBe("payables");
+    expect(pathToPage("/garage-debts", "?tab=customers")?.tab).toBe(
+      "customers",
+    );
+    expect(pathToPage("/garage-debts", "")?.tab).toBe("overview");
+    expect(pathToPage("/garage-debts", "?tab=cashflow")?.tab).toBe("overview");
+  });
+});
+
+describe("URL bảng tính cá nhân (spreadsheet-personal)", () => {
+  it("pageToPath sinh /spreadsheet-personal", () => {
+    expect(pageToPath("spreadsheet-personal")).toBe("/spreadsheet-personal");
+  });
+
+  it("slug mới và slug cũ đều về PageKey spreadsheet-personal", () => {
+    expect(pathToPage("/spreadsheet-personal", "")?.page).toBe(
+      "spreadsheet-personal",
+    );
+    expect(pathToPage("/personal-spreadsheets", "?id=wb-1")?.page).toBe(
+      "spreadsheet-personal",
+    );
+    expect(pathToPage("/tools/spreadsheets", "")?.page).toBe(
+      "spreadsheet-personal",
+    );
   });
 });

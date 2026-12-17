@@ -7,8 +7,14 @@ import {
   readDocumentDependencies,
 } from "@/v2/shared/utils/v2ApiError";
 
-export const V2_API_BASE_URL: string =
-  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:10000";
+import { resolveApiBaseUrl } from "./resolveApiBaseUrl";
+
+export const V2_API_BASE_URL: string = resolveApiBaseUrl(
+  import.meta.env,
+  "http://localhost:10000",
+  typeof window !== "undefined" ? window.location.hostname : undefined,
+  typeof window !== "undefined" ? window.location.protocol : undefined,
+);
 
 const MAX_RETRIES = 2;
 const RETRY_DELAY_MS = 1000;

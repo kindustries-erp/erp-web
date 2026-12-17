@@ -4,8 +4,6 @@ import { V2Combobox, V2ReadValue } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { GoodsReceiptSourceOrderLoader } from "../../../goodsReceipts.config.type";
 
-const SEARCH_DEBOUNCE_MS = 300;
-
 /**
  * Chọn đơn mua nguồn của phiếu nhập (combobox có tìm kiếm trên server).
  * `locked` hoặc `viewing` thì chỉ hiện số đơn. `onPick(null)` khi bỏ chọn.
@@ -29,21 +27,12 @@ export function GoodsReceiptOrderPicker({
 }) {
   const { t } = useV2Translation();
   const [search, setSearch] = React.useState("");
-  const [debounced, setDebounced] = React.useState("");
-
-  React.useEffect(() => {
-    const timer = window.setTimeout(
-      () => setDebounced(search),
-      SEARCH_DEBOUNCE_MS,
-    );
-    return () => window.clearTimeout(timer);
-  }, [search]);
 
   const readOnly = viewing || locked;
   const options = useQuery({
-    queryKey: ["v2-goods-receipts", "source-order-options", debounced],
+    queryKey: ["v2-goods-receipts", "source-order-options", search],
     queryFn: async () =>
-      (await sourceOrder.search(debounced.trim())).map((order) => ({
+      (await sourceOrder.search(search.trim())).map((order) => ({
         value: order.id,
         label: order.orderNo,
         description:

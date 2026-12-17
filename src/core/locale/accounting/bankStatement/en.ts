@@ -178,6 +178,9 @@ export const bankStatementEn = {
   statusPosted: "Posted",
   statusUnposted: "Unposted",
   tabAccounting: "Accounting",
+  legacyPostingNotice:
+    "The old ledger takes no new entries. New entries are in General Journal (v2).",
+  keepPostingBtn: "Keep entry",
   tabAccountingTitle: "Accounting & Posting",
   tabTraceability: "Linked Documents",
   linkedDocsTraceability: "Linked Documents Network & Net-Off",

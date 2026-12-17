@@ -67,6 +67,29 @@ export const WithSummary = () => {
   );
 };
 
+/** Chọn dòng: chip "Đã chọn N · …" ở cuối bảng, bấm mở popover tổng các dòng đã chọn */
+export const WithRowSelectionSummary = () => {
+  const { columns, rowActions } = useDemoActions();
+  const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
+  return (
+    <div className="flex h-full flex-col gap-2">
+      <V2StandardTable<MockOrder>
+        tableId="story-orders-selection-summary"
+        className="min-h-0 flex-1"
+        mode="client"
+        columns={withAmountSummary(columns)}
+        items={MOCK_ORDERS}
+        getRowKey={(row) => row.id}
+        rowActions={rowActions}
+        getRowClassName={orderRowClassName}
+        enableRowSelection
+        selectedKeys={selectedKeys}
+        onSelectionChange={setSelectedKeys}
+      />
+    </div>
+  );
+};
+
 export const WithSummaryServer = () => {
   const { columns, rowActions } = useDemoActions();
   const initialQuery = useMemo(() => createInitialQuery(), []);

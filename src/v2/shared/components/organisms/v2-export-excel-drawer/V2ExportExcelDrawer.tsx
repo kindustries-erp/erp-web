@@ -14,6 +14,7 @@ export const V2ExportExcelDrawer: React.FC<V2ExportExcelDrawerProps> = ({
   title,
   subtitle,
   icon,
+  showColumnSelector = true,
   columnGroups,
   selectedColumns,
   defaultColumns,
@@ -35,14 +36,21 @@ export const V2ExportExcelDrawer: React.FC<V2ExportExcelDrawerProps> = ({
     size="lg"
     leftPanel={
       <div className="space-y-4">
-        <DrawerSection title={columnsTitle} collapsible defaultCollapsed>
-          <V2ColumnSelector
-            groups={columnGroups}
-            selectedKeys={selectedColumns}
-            defaultKeys={defaultColumns}
-            onChange={onColumnsChange}
-          />
-        </DrawerSection>
+        {showColumnSelector &&
+        columnGroups &&
+        selectedColumns &&
+        defaultColumns &&
+        onColumnsChange &&
+        columnsTitle ? (
+          <DrawerSection title={columnsTitle} collapsible defaultCollapsed>
+            <V2ColumnSelector
+              groups={columnGroups}
+              selectedKeys={selectedColumns}
+              defaultKeys={defaultColumns}
+              onChange={onColumnsChange}
+            />
+          </DrawerSection>
+        ) : null}
         <DrawerSection
           title={historyTitle}
           titleExtra={historyExtra}

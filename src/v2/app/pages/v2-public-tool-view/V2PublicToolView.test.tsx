@@ -12,7 +12,7 @@ const DummyToolComponent: React.FC = () => (
 const mockTool: V2PublicToolDef = {
   id: "tools-loans",
   path: "/loans-tool",
-  sectionId: "tools",
+  sectionId: "utilities",
   labelKey: "v2.nav.items.loans",
   fallback: "Khoản vay & Dòng tiền",
   icon: Calculator,
@@ -45,9 +45,9 @@ describe("V2PublicToolView Component", () => {
     expect(loginBtn).toBeInTheDocument();
   });
 
-  it("render breadcrumbs chứa nhóm CÔNG CỤ và tên công cụ", () => {
+  it("render breadcrumbs chứa nhóm TIỆN ÍCH và tên tiện ích", () => {
     render(<V2PublicToolView tool={mockTool} isLoggedIn={false} />);
-    expect(screen.getAllByText(/công cụ/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/tiện ích/i).length).toBeGreaterThan(0);
   });
 
   it("không hiển thị Bottom Nav trên Mobile khi chưa đăng nhập", () => {

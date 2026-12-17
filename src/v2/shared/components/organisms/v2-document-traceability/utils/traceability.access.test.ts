@@ -56,6 +56,10 @@ describe("canUnlinkTraceNode", () => {
     expect(canUnlinkTraceNode(node({ restricted: true }), true)).toBe(false);
     expect(canUnlinkTraceNode(node({ depth: 2 }), true)).toBe(false);
   });
+
+  it("blocks unlinking a node the screen marks as locked", () => {
+    expect(canUnlinkTraceNode(node({ unlinkLocked: true }), true)).toBe(false);
+  });
 });
 
 describe("splitLinkedNodes", () => {

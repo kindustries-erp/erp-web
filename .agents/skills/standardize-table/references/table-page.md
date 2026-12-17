@@ -46,6 +46,11 @@ Format: `Array<[i18nKey, pageKey?]>` — nếu có `pageKey` thì breadcrumb đ�
 
 **Cách 2 — Dynamic** (breadcrumb động theo state / record): Dùng `setCustomBreadcrumbs` trong `useEffect` (kèm cleanup khi unmount).
 
+### Tab chip có số liệu (V2)
+
+- Chữ trong chip dùng `leading-4`, không dùng `leading-none` hay `leading-tight` (chữ bị mờ hoặc cắt dấu). Giảm chiều cao chip bằng padding và margin, không bằng line-height.
+- Tooltip của chip đặt `!animate-none` để chữ giữ nét; mỗi nhóm số liệu có tiêu đề và đường phân cách.
+
 ### 2.2. TabBar — Đăng ký PageKey và Label
 
 1. **Thêm `PageKey`**: trong `src/shared/types/index.ts`.

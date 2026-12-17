@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import * as React from "react";
 import { V2UserMenu } from "./V2UserMenu";
+import { V2PopoverAlign, V2PopoverSide } from "./V2UserMenu.type";
 
 const meta: Meta<typeof V2UserMenu> = {
   title: "Components/Molecules/V2UserMenu",
@@ -26,6 +27,18 @@ export const Default: Story = {
         </div>
         <span>Admin User</span>
       </button>
+    ),
+  },
+};
+
+export const TopNavBottomEnd: Story = {
+  args: {
+    side: V2PopoverSide.BOTTOM,
+    align: V2PopoverAlign.END,
+    children: (
+      <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold cursor-pointer">
+        AD
+      </div>
     ),
   },
 };

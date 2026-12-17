@@ -31,8 +31,12 @@ export const V2ModalDesktop: React.FC<V2ModalProps> = ({
   size = "md",
   hideCloseButton = false,
   hideOverlay = false,
+  modal = true,
+  disableInteractOutsideClose = false,
+  style,
   closeAriaLabel,
   className,
+  overlayClassName,
   bodyClassName,
   headerClassName,
   footerClassName,
@@ -40,11 +44,19 @@ export const V2ModalDesktop: React.FC<V2ModalProps> = ({
   const hasHeader = Boolean(title || description);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} modal={modal} onOpenChange={onOpenChange}>
       <DialogContent
         hideCloseButton={hideCloseButton}
         hideOverlay={hideOverlay}
+        overlayClassName={overlayClassName}
         closeAriaLabel={closeAriaLabel}
+        style={style}
+        onInteractOutside={
+          disableInteractOutsideClose ? (e) => e.preventDefault() : undefined
+        }
+        onPointerDownOutside={
+          disableInteractOutsideClose ? (e) => e.preventDefault() : undefined
+        }
         className={cn(
           FLOATING_SURFACE_CLASS,
           "max-h-[85vh] flex flex-col p-0 overflow-hidden",

@@ -55,12 +55,19 @@ registerV2ModuleLocale("rbacRoles", {
       reload: "Tải lại dữ liệu",
       wildcardNote:
         "Vai trò toàn quyền (*:*): mọi tài nguyên đã được cấp, không chỉnh từng ô tại đây.",
+      searchPlaceholder: "Tìm kiếm quyền, tài nguyên hoặc nhóm...",
+      noSearchResults: "Không tìm thấy quyền phù hợp",
+      clearSearch: "Xóa tìm kiếm",
     },
     users: {
       empty: "Chưa có người dùng nào được gán",
       placeholder: "Chọn người dùng...",
       searchPlaceholder: "Tìm theo email hoặc tên...",
       emptyFound: "Không tìm thấy người dùng nào",
+      countUnit: "người dùng",
+      popoverTitle: "Người dùng được gán",
+      popoverSearchPlaceholder: "Lọc theo tên hoặc email...",
+      popoverEmpty: "Không có người dùng phù hợp",
     },
     groups: {
       sales: "Bán hàng",
@@ -71,7 +78,6 @@ registerV2ModuleLocale("rbacRoles", {
       vinfast: "VinFast & Xe cộ",
       accounting: "Kế toán & Dòng tiền",
       system: "Quản trị & Hệ thống",
-      tools: "Công cụ & Tiện ích",
       other: "Tài nguyên khác",
     },
     form: {
@@ -148,12 +154,19 @@ registerV2ModuleLocale("rbacRoles", {
       reload: "Reload Data",
       wildcardNote:
         "Full-access role (*:*): all resources are granted; individual cells cannot be edited here.",
+      searchPlaceholder: "Search permissions, resources, or groups...",
+      noSearchResults: "No matching permissions found",
+      clearSearch: "Clear search",
     },
     users: {
       empty: "No users assigned",
       placeholder: "Select users...",
       searchPlaceholder: "Search by email or name...",
       emptyFound: "No users found",
+      countUnit: "users",
+      popoverTitle: "Assigned users",
+      popoverSearchPlaceholder: "Filter by name or email...",
+      popoverEmpty: "No matching users",
     },
     groups: {
       sales: "Sales",
@@ -164,7 +177,6 @@ registerV2ModuleLocale("rbacRoles", {
       vinfast: "VinFast & Vehicles",
       accounting: "Accounting & Cashflow",
       system: "System Administration",
-      tools: "Tools & Utilities",
       other: "Other Resources",
     },
     form: {

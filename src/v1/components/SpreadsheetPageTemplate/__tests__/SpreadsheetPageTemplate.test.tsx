@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import * as useViewportModule from "@/v2/shared/hooks/useViewport";
 import { SpreadsheetPageTemplate } from "../SpreadsheetPageTemplate";
 import type { SpreadsheetPageTemplateProps } from "../types";
 
@@ -26,10 +27,12 @@ window.ResizeObserver = class ResizeObserver {
 vi.mock("@/shared/components/TableActionGroup", () => ({
   TableActionGroup: (props: {
     createLabel?: string;
+    extraActions?: React.ReactNode;
     children?: React.ReactNode;
   }) => (
     <div data-testid="mock-table-action-group">
       <span data-testid="mock-create-label">{props.createLabel}</span>
+      <div data-testid="mock-extra-actions">{props.extraActions}</div>
       <div data-testid="mock-children">{props.children}</div>
     </div>
   ),
@@ -122,5 +125,40 @@ describe("SpreadsheetPageTemplate", () => {
     const rows = container.querySelectorAll("tbody tr");
     expect(rows[0]?.className).toContain("bg-amber-50/80");
     expect(rows[1]?.className).not.toContain("bg-amber-50/80");
+  });
+
+  it("renders searchbox with expanded responsive width and placeholder tooltip", () => {
+    vi.spyOn(useViewportModule, "useViewport").mockReturnValue({
+      width: 1280,
+      height: 800,
+      isMobile: false,
+      isTablet: false,
+      isDesktop: true,
+    });
+    const placeholder = "Tìm theo mã chứng từ, tên khách hàng, số hóa đơn...";
+    render(
+      <SpreadsheetPageTemplate
+        {...defaultProps}
+        filterConfig={{ search: { placeholder } }}
+        filter={
+          {
+            state: {
+              search: "",
+              dateFrom: "",
+              dateTo: "",
+              custom: {},
+            },
+            inputs: { search: "" },
+            setSearchInput: vi.fn(),
+          } as any
+        }
+      />,
+    );
+
+    const input = screen.getByRole("textbox", { name: placeholder });
+    expect(input.parentElement?.className).toContain("sm:w-56");
+    expect(input.parentElement?.className).toContain("lg:w-72");
+    fireEvent.focus(input);
+    expect(screen.getByRole("tooltip")).toHaveTextContent(placeholder);
   });
 });

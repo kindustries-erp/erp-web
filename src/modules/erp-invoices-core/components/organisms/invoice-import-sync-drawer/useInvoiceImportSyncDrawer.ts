@@ -8,7 +8,7 @@ import {
 import { usePortalSync } from "@/modules/erp-invoices-core/hooks/usePortalSync";
 import { useInvoiceSyncDrawerProgress } from "./useInvoiceSyncDrawerProgress";
 import { useBulkDownloadXmlMutation } from "@/modules/erp-invoices-core/hooks/useBulkDownloadXmlMutation";
-import { useInvoiceSyncPeriod } from "@/v2/modules/finance-invoice/drawers/InvoiceSyncDrawer.period.hook";
+import { useInvoiceSyncPeriod } from "@/v2/core/invoices";
 import { useHasPermission } from "@/shared/hooks/useHasPermission";
 import { extractApiError } from "@/shared/utils/apiError";
 import { ErpResource, ErpAction } from "@/modules/system/types/rbac";

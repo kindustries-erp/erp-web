@@ -15,8 +15,8 @@ vi.mock("../../../api/cashTransactionApi", () => ({
     getTraceabilityGraph: vi.fn(),
   },
 }));
-vi.mock("@/v2/modules/finance-invoice/api/financeInvoiceV2Api", () => ({
-  financeInvoiceV2Api: { list: vi.fn().mockResolvedValue({ items: [] }) },
+vi.mock("@/v2/core/invoices", () => ({
+  invoiceCoreApi: { list: vi.fn().mockResolvedValue({ items: [] }) },
 }));
 
 // Sơ đồ thật cần canvas; ở đây chỉ kiểm tra các tay cầm được nối đúng

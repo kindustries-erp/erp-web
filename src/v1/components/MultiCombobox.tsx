@@ -3,6 +3,7 @@ import * as Popover from "@radix-ui/react-popover";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { cn } from "@/shared/utils";
+import { normalizeSearchText } from "@/v2/shared/utils/v2SearchNormalize";
 
 import { ComboboxOption, parseComboboxOptionDisplay } from "./Combobox";
 
@@ -51,15 +52,15 @@ export function MultiCombobox({
   // Tooltip chỉ hiện khi có từ hai mục và popover đang đóng
   const tooltipEnabled = !open && selectedOptions.length > 1;
 
-  const filtered = query.trim()
+  const q = normalizeSearchText(query);
+  const filtered = q
     ? options.filter((o) => {
         const { label, code } = parseComboboxOptionDisplay(o);
-        const q = query.toLowerCase();
         return (
-          label.toLowerCase().includes(q) ||
-          (code && code.toLowerCase().includes(q)) ||
-          (o.searchText && o.searchText.toLowerCase().includes(q)) ||
-          (o.value && o.value.toLowerCase().includes(q))
+          normalizeSearchText(label).includes(q) ||
+          (code && normalizeSearchText(code).includes(q)) ||
+          (o.searchText && normalizeSearchText(o.searchText).includes(q)) ||
+          (o.value && normalizeSearchText(o.value).includes(q))
         );
       })
     : options;

@@ -17,6 +17,7 @@ export const QuoteCostTable: React.FC<QuoteCostTableProps> = ({
   onPaymentClick,
   onRemoveInvoice,
   onRemoveSettlement,
+  payableAdjustment,
   className,
 }) => {
   const { t } = useTranslation(["garage", "common"]);
@@ -27,8 +28,15 @@ export const QuoteCostTable: React.FC<QuoteCostTableProps> = ({
       activeSettlements,
       activeLinkedInvoices,
       t,
+      payableAdjustment,
     );
-  }, [totalCostAmount, activeSettlements, activeLinkedInvoices, t]);
+  }, [
+    totalCostAmount,
+    activeSettlements,
+    activeLinkedInvoices,
+    t,
+    payableAdjustment,
+  ]);
 
   const parentItem = treeItems[0];
   const childItems = treeItems.slice(1);

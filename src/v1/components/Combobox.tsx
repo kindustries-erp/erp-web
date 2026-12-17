@@ -4,6 +4,7 @@ import { Check, ChevronDown, Search, X } from "lucide-react";
 import { cn } from "@/shared/utils";
 import { Tooltip } from "@/core/components/ui/Tooltip";
 import { useT } from "@/core/i18n";
+import { normalizeSearchText } from "@/v2/shared/utils/v2SearchNormalize";
 
 export interface ComboboxOption {
   value: string;
@@ -116,16 +117,16 @@ export function Combobox({
     [selected],
   );
 
-  const filtered = query.trim()
+  const q = normalizeSearchText(query);
+  const filtered = q
     ? normalizedOptions.filter((o) => {
         const { label, code } = parseComboboxOptionDisplay(o);
-        const q = query.toLowerCase();
         return (
-          label.toLowerCase().includes(q) ||
-          (code && code.toLowerCase().includes(q)) ||
-          (o.searchText && o.searchText.toLowerCase().includes(q)) ||
-          (o.subLabel && o.subLabel.toLowerCase().includes(q)) ||
-          (o.value && o.value.toLowerCase().includes(q))
+          normalizeSearchText(label).includes(q) ||
+          (code && normalizeSearchText(code).includes(q)) ||
+          (o.searchText && normalizeSearchText(o.searchText).includes(q)) ||
+          (o.subLabel && normalizeSearchText(o.subLabel).includes(q)) ||
+          (o.value && normalizeSearchText(o.value).includes(q))
         );
       })
     : normalizedOptions;

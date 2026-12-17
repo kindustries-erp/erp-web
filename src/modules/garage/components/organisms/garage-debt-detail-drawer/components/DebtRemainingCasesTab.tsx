@@ -79,7 +79,7 @@ export const DebtRemainingCasesTab: React.FC<DebtRemainingCasesTabProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-1">
         <div className="flex items-center overflow-x-auto scrollbar-none min-w-0">
           <V2TabBar
-            variant={V2TabBarVariant.SUB}
+            variant={V2TabBarVariant.UNDERLINE}
             tabs={filterTabs}
             activeTabKey={partnerFilter}
             onTabChange={(key) => setPartnerFilter(key as PartnerDebtCategory)}

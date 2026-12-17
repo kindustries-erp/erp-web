@@ -39,6 +39,7 @@ export function DrawerDocumentTraceability(
         graphData={graphData}
         editMode={Boolean(editMode ?? allowEdit)}
         allowedDocTypes={allowedDocTypes}
+        fullscreenZIndex={420}
         onAddLink={onAddLink}
         onUnlinkNode={
           onUnlinkNode

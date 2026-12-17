@@ -16,7 +16,7 @@ Chỉ dùng trong repo `erp/erp-web`. Skill này chỉ giữ ngữ cảnh ngắn
 ## 2. Lane và trạng thái
 
 - Lane giao hàng chính: branch `erp-master`. Repo `erp/erp-web` đang ở `erp-master`.
-- UI phải tiêu thụ đúng API contract thật. Trước khi viết hoặc sửa hook/API client, đối chiếu DTO với code API hoặc với module skill tương ứng.
+- UI phải tiêu thụ đúng API contract thật. Trước khi viết hoặc sửa hook/API client, đối chiếu DTO với code API hoặc với module skill tương ứng. Thứ tự giao hàng `DB -> API -> UI -> QC`: schema và field phải qua Gate 0 phía API (skill `erp-gate-0-precheck` của `erp-api`) trước khi UI dựa vào.
 - Không suy đoán từ note cũ. Trước khi sửa status, đối chiếu code + build/test + git state.
 
 ## 3. Trách nhiệm của tầng web
@@ -27,8 +27,8 @@ Chỉ dùng trong repo `erp/erp-web`. Skill này chỉ giữ ngữ cảnh ngắn
 
 ## 4. Cấu trúc V1 và V2
 
-- `src/` chứa V1 (`src/core`, `src/modules`, `src/shared`).
-- `src/v1/` (`@/v1/*`) chứa mã nguồn V1 cũ đã được di chuyển có hệ thống khi V2 hoàn thành:
+- V1 gồm hai phần: mã V1 còn nằm tại chỗ (`src/core`, `src/modules`, `src/shared`, `src/pages`) và mã V1 đã được di chuyển sang `src/v1/`. Với phần đã di chuyển, đường dẫn cũ chỉ còn là facade re-export mỏng; nên đọc `src/v1/` để thấy mã thật, và kiểm file thực tế trước khi giả định một đường dẫn là facade hay mã thật.
+- `src/v1/` (`@/v1/*`) chứa mã nguồn V1 cũ đã được di chuyển có hệ thống khi V2 hoàn thành (hiện có `components/`, `modules/`, `pages/`):
   - `src/v1/pages/`: các trang V1 cũ (Users, Employees, Positions, Permissions, ActivityLog, Customers, Suppliers, Partners, EInvoice, WorkflowCanvas, CashflowVouchers, CashFlow, BankDeposit, CashFund, Login).
   - `src/v1/components/`: các shared components V1 cũ (DataTable, StandardTable, SpreadsheetPageTemplate, SortTh, TablePagination, StandardFormDrawer, DrawerModal, drawer/, SlidePanel, Combobox, DatePicker, EmptyState, ConfirmModal, Toast, DrawerDocumentTraceability...). Tại `src/shared/components/*` duy trì hệ thống Facade Re-export mỏng trỏ về `@/v1/components/*` để bảo vệ 100% tính tương thích ngược.
   - `src/v1/modules/`: các domain modules V1 cũ (users, hr-employees, hr, system-rbac, system-audit). Tại `src/modules/*` duy trì Facade Re-export trỏ về `@/v1/modules/*`.
@@ -38,7 +38,7 @@ Chỉ dùng trong repo `erp/erp-web`. Skill này chỉ giữ ngữ cảnh ngắn
 - Key i18n trong V2 phải có prefix `v2.`.
 - **URL chính không có `v2`**: URL chính thức của mọi trang luôn là `/<slug>` (ví dụ `/file-attachments`, `/employees-management`), không bao giờ `/v2/...` hay `/v3/...`.
   - **Module dùng chung component giữa `/*` và `/v2/*`**: Xóa bỏ URL `/v2/*` tương ứng trong cấu hình route; `App.tsx` tự động redirect các URL `/v2/*` cũ về URL chính `/<slug>`.
-  - **Module có 2 component khác biệt giữa V1 và V2** (ví dụ: `customers`, `suppliers`, `invoices`, `audit-logs`, `admin-dashboard`): Hiển thị trực tiếp trong **Sidebar Menu Gốc** (`V2ShellLayout`), nhãn có hậu tố ` (v2)` (ví dụ: *Khách hàng (v2)*, *Nhà cung cấp (v2)*), URL dạng `/<slug>-v2` trong root shell, và **chỉ hiển thị/cho phép duy nhất tài khoản `admin@liouni.com` truy cập**. Người dùng khác bị chặn bởi guard và trả về `NotFound`.
+  - **Module có 2 component khác biệt giữa V1 và V2** (ví dụ: `customers`, `suppliers`, `invoices`, `audit-logs`, `admin-dashboard`): Hiển thị trực tiếp trong **Sidebar Menu Gốc** (`V2ShellLayout`), nhãn có hậu tố ` (v2)` (ví dụ: *Khách hàng (v2)*, *Nhà cung cấp (v2)*), URL dạng `/<slug>-v2` trong root shell, và **chỉ hiển thị/cho phép tài khoản `admin@liouni.com` và `admin-*@liouni.com` truy cập**. Người dùng khác bị chặn bởi guard và trả về `NotFound`.
   - **Phân vùng `/v2/*` không có sidemenu**: Loại bỏ hoàn toàn `V2Sidebar` và bottom nav khi truy cập `/v2/*`. Nội dung trang mở rộng toàn màn hình (full width).
   - Khi một module V2 sẵn sàng thay thế hoàn toàn V1, nối vào shell chính: thêm PageKey `<slug>` (`shared/types`, `shared/utils/pageUrl.ts`, `core/config/appStore/constants.ts`, nav/sidebar, `V2ShellLayout` breadcrumb), đăng ký component V2 trong `App.tsx` (map PageKey → trang V2), và giữ slug cũ của V1 làm `LEGACY_SLUGS` trỏ về PageKey mới. Mẫu: `employees-management`, `file-attachments`.
 - Migrate V1 → V2 chỉ làm khi user ra lệnh (rolling migration). Chi tiết: skill `erp-ui-structure`.
@@ -52,7 +52,7 @@ Chỉ dùng trong repo `erp/erp-web`. Skill này chỉ giữ ngữ cảnh ngắn
   - `build` = `tsc` + `vite build`
   - `test` = `vitest --run` (chỉ chạy test trong V2: `src/v2/**/*.{test,spec}.{ts,tsx}`)
   - `test:v2` = `vitest --run` (alias chỉ chạy V2)
-  - `test:all` = `vitest --run --include 'src/**/*.{test,spec}.{ts,tsx}'` (chạy toàn bộ khi audit thủ công)
+  - `test:all` = `VITEST_ALL=1 vitest --run` (`vitest.config.ts` đổi include sang `src/**/*.{test,spec}.{ts,tsx}`; chạy toàn bộ khi audit thủ công)
   - `e2e:*` = chạy các luồng E2E Playwright trong `e2e/*.e2e.mjs`
   - `lint` / `lint:check` / `check:style`
 - Storybook: `build-storybook`.

@@ -3,6 +3,7 @@ import { CheckSquare, ChevronDown, X } from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { AppTooltip } from "@/v2/shared/components/atoms/v2-tooltip";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { V2PopoverSide } from "@/v2/shared/types";
 import { cn } from "@/v2/shared/utils/cn";
 import type { V2TableSelectionChipProps } from "./V2TableSelectionChip.type";
 
@@ -38,13 +39,25 @@ export const V2TableSelectionChip: React.FC<V2TableSelectionChipProps> = ({
         className,
       )}
     >
-      <AppTooltip content={actionsLabel}>
+      {renderMenu ? (
         <div className="h-full inline-flex items-stretch">
-          {renderMenu ? renderMenu(trigger) : trigger}
+          {renderMenu(trigger)}
         </div>
-      </AppTooltip>
+      ) : (
+        <AppTooltip
+          content={actionsLabel}
+          side={V2PopoverSide.BOTTOM}
+          triggerOnFocus={false}
+        >
+          <div className="h-full inline-flex items-stretch">{trigger}</div>
+        </AppTooltip>
+      )}
       <span className="w-px self-stretch bg-border/60" aria-hidden />
-      <AppTooltip content={deselectLabel}>
+      <AppTooltip
+        content={deselectLabel}
+        side={V2PopoverSide.BOTTOM}
+        triggerOnFocus={false}
+      >
         <V2Button
           type="button"
           variant="ghost"

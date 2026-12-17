@@ -1,3 +1,4 @@
+import type { V2ErpResource } from "@/v2/shared/types";
 import type { PurchaseOrderFormField } from "./domain/purchaseOrder";
 import type { PurchaseOrderApi } from "./api/purchaseOrderApi.type";
 import type { PurchaseOrderKeys } from "./api/purchaseOrderKeys";
@@ -9,7 +10,7 @@ export interface PurchaseOrderModuleConfig {
   /** Id bảng để lưu cấu hình cột của người dùng */
   tableId: string;
   /** Tên collection để kiểm tra quyền (create/update/delete) */
-  permissionCollection: string;
+  permissionCollection: V2ErpResource;
   /** Trường bắt buộc, theo thứ tự hiển thị trên form */
   requiredFields: readonly PurchaseOrderFormField[];
   /** Cột hiển thị theo từng chế độ xem hệ thống */

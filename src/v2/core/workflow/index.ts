@@ -16,3 +16,13 @@ export {
   type V2WorkflowDrawerProps,
 } from "./V2WorkflowDrawer";
 export { estimateCardHeight } from "./canvasEdges";
+export {
+  extendGuideContent,
+  extendWorkflowCanvas,
+  formatVersionDate,
+  resolveWorkflowVersion,
+  type WorkflowCanvasPatch,
+  type WorkflowGuidePatch,
+  type WorkflowVersion,
+  type WorkflowVersionList,
+} from "./workflowVersions";

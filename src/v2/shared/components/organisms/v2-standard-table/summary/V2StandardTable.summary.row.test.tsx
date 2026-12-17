@@ -82,7 +82,11 @@ describe("V2TableSummary", () => {
     );
     container
       .querySelectorAll("tfoot td")
-      .forEach((cell) => expect(cell).toHaveClass("backdrop-blur-[16px]"));
+      .forEach((cell) =>
+        expect(cell).toHaveClass(
+          "backdrop-blur-[var(--table-glass-blur,16px)]",
+        ),
+      );
   });
 
   it("renders label cell when column has summary.variant === 'label'", () => {

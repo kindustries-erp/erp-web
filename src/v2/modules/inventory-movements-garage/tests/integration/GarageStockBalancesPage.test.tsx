@@ -14,6 +14,7 @@ const api = vi.hoisted(() => ({
   voucherOptions: vi.fn(),
   getVoucher: vi.fn(),
   listBalances: vi.fn(),
+  getBalanceStats: vi.fn(),
   balanceOptions: vi.fn(),
   listTransactions: vi.fn(),
 }));
@@ -45,6 +46,11 @@ describe("GarageStockBalancesPage", () => {
         inventoryValue: { total: 500, pageSubtotal: 500, cumulative: 500 },
       },
       extraData: { tabCounts: {} },
+    });
+    api.getBalanceStats.mockResolvedValue({
+      total: 1,
+      groups: { stockState: { ALL: 1 } },
+      metrics: { qtyOnHand: 5, inventoryValue: 500 },
     });
     api.listTransactions.mockResolvedValue({ items: [], total: 0 });
   });
@@ -81,12 +87,13 @@ describe("GarageStockBalancesPage", () => {
   });
 
   it("gắn số đếm vào từng tab, số 0 vẫn hiện trên thẻ KPI", async () => {
-    api.listBalances.mockResolvedValue({
-      items: [],
-      total: 0,
-      extraData: {
-        tabCounts: { ALL: 6, IN_STOCK: 4, OUT_OF_STOCK: 2, NEGATIVE: 0 },
+    api.listBalances.mockResolvedValue({ items: [], total: 0 });
+    api.getBalanceStats.mockResolvedValue({
+      total: 6,
+      groups: {
+        stockState: { ALL: 6, IN_STOCK: 4, OUT_OF_STOCK: 2, NEGATIVE: 0 },
       },
+      metrics: {},
     });
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },

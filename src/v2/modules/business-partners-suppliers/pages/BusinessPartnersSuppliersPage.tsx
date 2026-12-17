@@ -1,7 +1,13 @@
 import * as React from "react";
 import { Building2, Plus } from "lucide-react";
-import { V2Button, V2ConfirmModal, V2ModulePage } from "@/v2/shared/components";
+import {
+  V2Button,
+  V2ConfirmModal,
+  V2ModulePage,
+  V2PermissionGate,
+} from "@/v2/shared/components";
 import type { V2ModuleTab } from "@/v2/shared/components";
+import { V2ErpAction } from "@/v2/shared/types";
 import {
   useBusinessPartnersQuery,
   BusinessPartnerDrawer,
@@ -17,7 +23,7 @@ import { useBusinessPartnersSuppliersPage } from "./BusinessPartnersSuppliersPag
 import "../businessPartnersSuppliers.locale";
 
 /** Màn Nhà cung cấp: bố cục và nối lõi; dữ liệu và thao tác lấy từ hook của lõi */
-export function BusinessPartnersSuppliersPage() {
+function BusinessPartnersSuppliersContent() {
   const state = useBusinessPartnersSuppliersPage();
   const { t } = state;
   const [syncOpen, setSyncOpen] = React.useState(false);
@@ -118,17 +124,16 @@ export function BusinessPartnersSuppliersPage() {
             onOpenChange={setSyncOpen}
             t={t}
           />
-          {state.drawer && (
+          {state.renderDrawers((slotDrawer, slot) => (
             <BusinessPartnerDrawer
-              key={`${state.drawer.id ?? "new"}-${state.drawer.mode}`}
               config={businessPartnersSuppliersConfig}
               open
-              recordId={state.drawer.id}
-              mode={state.drawer.mode}
+              recordId={slotDrawer.id}
+              mode={slotDrawer.mode}
               canUpdate={state.canUpdate}
-              onClose={() => state.setDrawer(null)}
+              onClose={slot.close}
             />
-          )}
+          ))}
           <V2ConfirmModal
             open={Boolean(state.deleteTarget)}
             title={t(
@@ -152,5 +157,18 @@ export function BusinessPartnersSuppliersPage() {
         </>
       }
     />
+  );
+}
+
+export function BusinessPartnersSuppliersPage() {
+  return (
+    <V2PermissionGate
+      permission={{
+        collection: businessPartnersSuppliersConfig.permissionCollection,
+        action: V2ErpAction.READ,
+      }}
+    >
+      <BusinessPartnersSuppliersContent />
+    </V2PermissionGate>
   );
 }

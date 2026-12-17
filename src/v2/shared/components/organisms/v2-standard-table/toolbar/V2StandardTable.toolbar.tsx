@@ -28,6 +28,8 @@ interface V2TableToolbarProps {
   onToggleFullscreen?: () => void;
   /** Trạng thái ô tìm kiếm; chỉ hiện khi `config.search` được bật */
   search?: V2TableToolbarClusterProps["search"];
+  /** Mở drawer cài đặt bảng từ dropdown action menu */
+  onOpenTableSettings?: () => void;
 }
 
 export const V2TableToolbar: React.FC<V2TableToolbarProps> = ({
@@ -44,6 +46,7 @@ export const V2TableToolbar: React.FC<V2TableToolbarProps> = ({
   isFullscreen,
   onToggleFullscreen,
   search,
+  onOpenTableSettings,
 }) => {
   const { t } = useV2Translation();
 
@@ -60,6 +63,7 @@ export const V2TableToolbar: React.FC<V2TableToolbarProps> = ({
       isFullscreen,
       onToggleFullscreen,
       search: config.search ? search : undefined,
+      onOpenTableSettings,
     };
     const cluster = <V2TableToolbarCluster {...clusterProps} />;
     if (portalTarget) {

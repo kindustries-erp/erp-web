@@ -127,6 +127,8 @@ export interface GaragePnlReportResponse {
   revenue: number;
   cogs: number;
   cogsDirect?: number;
+  /** HH chung KGara đã nằm trong giá vốn, tách ra để hiện thành dòng riêng. */
+  cogsGeneralCommission?: number;
   cogsAdjustment?: {
     total: number;
     ojTotal?: number;
@@ -198,6 +200,7 @@ export interface GaragePnlReportResponse {
     revenueRatio: number;
     cogs: number;
     cogsDirect: number;
+    cogsGeneralCommission?: number;
     cogsAdjustmentTotal: number;
     grossProfit: number;
     grossMarginRate: number;

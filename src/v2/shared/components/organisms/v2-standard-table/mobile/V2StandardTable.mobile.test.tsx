@@ -126,6 +126,19 @@ describe("V2StandardTableMobile", () => {
     expect(onSelectionChange).toHaveBeenLastCalledWith([]);
   });
 
+  it("toggles card selection on card click when selectOnRowClick is enabled", () => {
+    const onSelectionChange = vi.fn();
+    render({
+      enableRowSelection: true,
+      selectOnRowClick: true,
+      onSelectionChange,
+    });
+    fireEvent.click(screen.getByText("HD-002"));
+    expect(onSelectionChange).toHaveBeenLastCalledWith(["r2"]);
+    fireEvent.click(screen.getAllByRole("checkbox", { name: "Chọn dòng" })[1]);
+    expect(onSelectionChange).toHaveBeenLastCalledWith([]);
+  });
+
   it("runs row actions from the card menu", () => {
     const run = vi.fn();
     render({

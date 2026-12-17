@@ -462,7 +462,7 @@ export function ColumnFilterCard({
                 <div className="grid grid-cols-2 gap-1.5">
                   <Input
                     type="text"
-                    inputMode="numeric"
+                    inputMode="decimal"
                     placeholder="Từ..."
                     className="h-7 text-xs bg-muted/30 border-border/50"
                     value={pendingNumFrom}
@@ -478,7 +478,7 @@ export function ColumnFilterCard({
                   />
                   <Input
                     type="text"
-                    inputMode="numeric"
+                    inputMode="decimal"
                     placeholder="Đến..."
                     className="h-7 text-xs bg-muted/30 border-border/50"
                     value={pendingNumTo}
@@ -497,7 +497,7 @@ export function ColumnFilterCard({
                 <div className="relative flex items-center">
                   <Input
                     type="text"
-                    inputMode="numeric"
+                    inputMode="decimal"
                     placeholder="Nhập giá trị..."
                     className="h-7 text-xs pr-7 bg-muted/30 border-border/50"
                     value={pendingSearch}

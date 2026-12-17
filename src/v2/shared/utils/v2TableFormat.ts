@@ -3,6 +3,7 @@ import {
   V2_COMPOSITE_SEPARATOR,
   V2_PAGE_SIZE_OPTIONS,
 } from "@/v2/shared/types/v2-table";
+import { parseFlexibleNumber } from "./v2NumberParse";
 
 const LARGE_SCREEN_HEIGHT = 900;
 const DEFAULT_LOCALE = "vi-VN";
@@ -46,11 +47,8 @@ export const formatAmount = (
   locale: string = DEFAULT_LOCALE,
 ): string => `${formatNumber(value, locale)} đ`;
 
-const toFiniteNumber = (value: string): number | null => {
-  if (value.trim() === "") return null;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : null;
-};
+const toFiniteNumber = (value: string): number | null =>
+  parseFlexibleNumber(value);
 
 export const formatNumberOptionLabel = (value: string): string => {
   const parsed = toFiniteNumber(value);

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "layer": "web",
+  "family": "items-garage",
+  "entity": "GarageItem",
+  "barrel": "src/v2/core/items-garage/index.ts",
+  "localeNamespace": "itemsGarage",
+  "exports": {
+    "recordType": "GarageItem",
+    "formValueType": "GarageItemFormValue",
+    "keysFactory": "garageItemsKeys",
+    "query": "useGarageItemsQuery",
+    "drawer": "GarageItemDrawer",
+    "viewVisibility": "garageItemsViewVisibility",
+    "nextCode": false
+  }
+}

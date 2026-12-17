@@ -8,6 +8,7 @@ import type {
   V2FilterOption,
   V2TableSort,
 } from "@/v2/shared/types/v2-table";
+import { parseFlexibleNumber } from "@/v2/shared/utils/v2NumberParse";
 import { toText } from "./v2TableEvaluate";
 import {
   matchesKeywords,
@@ -23,9 +24,9 @@ const compareValues = (
   const textA = toText(a);
   const textB = toText(b);
   if (valueType === ColumnValueType.NUMBER) {
-    const numA = Number(textA);
-    const numB = Number(textB);
-    if (Number.isFinite(numA) && Number.isFinite(numB)) return numA - numB;
+    const numA = parseFlexibleNumber(a);
+    const numB = parseFlexibleNumber(b);
+    if (numA !== null && numB !== null) return numA - numB;
   }
   if (valueType === ColumnValueType.DATE) {
     return textA < textB ? -1 : textA > textB ? 1 : 0;

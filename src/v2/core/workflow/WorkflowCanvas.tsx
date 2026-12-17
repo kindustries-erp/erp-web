@@ -18,6 +18,10 @@ import {
   WorkflowLaneNode,
 } from "./WorkflowChromeNodes";
 import { useCanvasFullscreen } from "./useCanvasFullscreen";
+import {
+  WorkflowVersionBanner,
+  type WorkflowVersionBannerProps,
+} from "./WorkflowVersionBanner";
 import { type WorkflowCanvasDefinition } from "./workflowTypes";
 
 const NODE_TYPES = {
@@ -46,6 +50,12 @@ interface WorkflowCanvasProps {
   captureRef?: (element: HTMLDivElement | null) => void;
   /** Bật khi đang xuất PNG/PDF: hiện khối tiêu đề và mô tả phía trên sơ đồ. */
   exportMode?: boolean;
+  /** Ô chọn phiên bản trên toolbar (chỉ hiện khi có từ 2 bản). */
+  versionOptions?: WorkflowCanvasOption[];
+  activeVersionId?: string;
+  onSelectVersion?: (versionId: string) => void;
+  /** Có khi đang xem bản cũ: dải báo dưới toolbar. */
+  versionBanner?: WorkflowVersionBannerProps;
 }
 
 export function WorkflowCanvas(props: WorkflowCanvasProps) {
@@ -65,6 +75,10 @@ function CanvasFrame({
   captureRef,
   exportMode = false,
   t,
+  versionOptions,
+  activeVersionId,
+  onSelectVersion,
+  versionBanner,
 }: WorkflowCanvasProps) {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const { isFullscreen, toggle } = useCanvasFullscreen(frameRef);
@@ -105,6 +119,9 @@ function CanvasFrame({
         canvasOptions={canvasOptions}
         activeCanvasId={canvas.id}
         onSelectCanvas={onSelectCanvas}
+        versionOptions={versionOptions}
+        activeVersionId={activeVersionId}
+        onSelectVersion={onSelectVersion}
         flows={toolbarFlows}
         activeFlow={focus?.kind === "flow" ? focus.id : null}
         onSelectFlow={(flowId) =>
@@ -114,6 +131,9 @@ function CanvasFrame({
         onClearSelection={() => updateFocus(null)}
         portalContainer={isFullscreen ? frameElement : null}
       />
+      {versionBanner && !exportMode && (
+        <WorkflowVersionBanner {...versionBanner} />
+      )}
       <div className="min-h-0 flex-1">
         <ReactFlow
           nodes={nodes}

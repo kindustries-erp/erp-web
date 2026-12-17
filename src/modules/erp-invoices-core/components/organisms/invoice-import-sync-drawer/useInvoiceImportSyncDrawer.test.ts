@@ -40,12 +40,9 @@ vi.mock("./useInvoiceSyncDrawerProgress", () => ({
   }),
 }));
 
-vi.mock(
-  "@/v2/modules/finance-invoice/drawers/InvoiceSyncDrawer.period.hook",
-  () => ({
-    useInvoiceSyncPeriod: () => ({ reset: vi.fn(), dateFrom: "", dateTo: "" }),
-  }),
-);
+vi.mock("@/v2/core/invoices", () => ({
+  useInvoiceSyncPeriod: () => ({ reset: vi.fn(), dateFrom: "", dateTo: "" }),
+}));
 
 vi.mock("@/shared/hooks/useHasPermission", () => ({
   useHasPermission: () => canEdit.value,

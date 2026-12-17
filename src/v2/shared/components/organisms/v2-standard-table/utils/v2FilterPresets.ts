@@ -3,6 +3,7 @@ import {
   parseV2TableQuery,
   writeV2TableQuery,
 } from "@/v2/shared/utils/v2TableUrl";
+import { getDefaultPageSize } from "@/v2/shared/utils/v2TableFormat";
 import type {
   V2FilterPreset,
   V2FilterPresetQuery,
@@ -41,16 +42,37 @@ export const fromPresetQuery = (
   return parseV2TableQuery(params);
 };
 
+/** Ghi lại snapshot theo định dạng hiện tại để so sánh */
+const normalizePresetQuery = (
+  presetQuery: V2FilterPresetQuery,
+): V2FilterPresetQuery =>
+  toPresetQuery({
+    page: 1,
+    pageSize: getDefaultPageSize(),
+    sorts: [],
+    search: "",
+    columnFilters: {},
+    columnSearch: {},
+    columnOperators: {},
+    dateRanges: {},
+    ...fromPresetQuery(presetQuery),
+  });
+
 /** Có ít nhất một điều kiện lọc (không tính sắp xếp) */
 export const hasConditions = (presetQuery: V2FilterPresetQuery): boolean =>
   CONDITION_FIELDS.some((field) => Boolean(presetQuery[field]));
 
-/** Hai snapshot có cùng điều kiện và sắp xếp hay không */
+/** Hai snapshot có cùng điều kiện và sắp xếp hay không (bộ lọc đã lưu dạng JSON cũ vẫn khớp) */
 export const isSameConditions = (
   a: V2FilterPresetQuery,
   b: V2FilterPresetQuery,
-): boolean =>
-  QUERY_FIELDS.every((field) => (a[field] ?? "") === (b[field] ?? ""));
+): boolean => {
+  const left = normalizePresetQuery(a);
+  const right = normalizePresetQuery(b);
+  return QUERY_FIELDS.every(
+    (field) => (left[field] ?? "") === (right[field] ?? ""),
+  );
+};
 
 /**
  * Bộ lọc tùy chỉnh đang khớp với điều kiện hiện tại của bảng (cùng nhóm, cùng điều kiện).

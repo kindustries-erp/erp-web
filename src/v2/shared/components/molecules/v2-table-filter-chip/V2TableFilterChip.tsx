@@ -3,6 +3,7 @@ import { Filter, X } from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { AppTooltip } from "@/v2/shared/components/atoms/v2-tooltip";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { V2PopoverSide } from "@/v2/shared/types";
 import { cn } from "@/v2/shared/utils/cn";
 import type { V2TableFilterChipProps } from "./V2TableFilterChip.type";
 
@@ -54,11 +55,15 @@ export const V2TableFilterChip: React.FC<V2TableFilterChipProps> = ({
         className,
       )}
     >
-      <AppTooltip content={triggerLabel} disabled={!onToggleFilter}>
+      <AppTooltip
+        content={triggerLabel}
+        side={V2PopoverSide.BOTTOM}
+        disabled={!onToggleFilter}
+      >
         {infoTrigger}
       </AppTooltip>
       <span className="w-px self-stretch bg-border/60" aria-hidden />
-      <AppTooltip content={clearLabel}>
+      <AppTooltip content={clearLabel} side={V2PopoverSide.BOTTOM}>
         <V2Button
           type="button"
           variant="ghost"

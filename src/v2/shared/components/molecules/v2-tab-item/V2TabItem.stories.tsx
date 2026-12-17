@@ -46,5 +46,6 @@ export const NonClosablePinnedTab: Story = {
     icon: Package,
     isActive: false,
     isClosable: false,
+    isPinned: true,
   },
 };

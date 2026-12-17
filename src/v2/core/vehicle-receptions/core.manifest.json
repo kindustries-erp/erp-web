@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "layer": "web",
+  "family": "vehicle-receptions",
+  "entity": "VehicleReception",
+  "barrel": "src/v2/core/vehicle-receptions/index.ts",
+  "localeNamespace": "vehicleReceptions",
+  "exports": {
+    "types": "vehicleReception.types",
+    "statusRules": "receptionStatus.rule",
+    "checklistRules": "receptionChecklist.rule",
+    "photoRules": "receptionPhotos.rule",
+    "templateFormRules": "checkTemplateForm.rule",
+    "keys": "vehicleReceptionKeys"
+  }
+}

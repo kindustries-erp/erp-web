@@ -10,6 +10,22 @@ import {
   TextFilterOperator,
 } from "@/shared/components/DataTable/types";
 import { fmtQty } from "@/shared/utils/format";
+import {
+  matchesNumberKeyword,
+  parseFlexibleNumber,
+} from "@/v2/shared/utils/v2NumberParse";
+
+const INLINE_NUMERIC_OPS: ReadonlyArray<
+  [string, (num: number, target: number) => boolean]
+> = [
+  [">=", (num, target) => num >= target],
+  ["<=", (num, target) => num <= target],
+  ["!=", (num, target) => num !== target],
+  ["<>", (num, target) => num !== target],
+  [">", (num, target) => num > target],
+  ["<", (num, target) => num < target],
+  ["=", (num, target) => num === target],
+];
 
 export interface UseVoucherClientFilterProps<T> {
   tableId: string;
@@ -42,53 +58,35 @@ export function matchNumericFilter(
     return keywords.some((kw) => matchNumericFilter(rawVal, kw, operator));
   }
 
+  const directNum = parseFlexibleNumber(rawVal);
   const num =
-    typeof rawVal === "number"
-      ? rawVal
-      : Number(String(rawVal).replace(/[^0-9.-]+/g, ""));
+    directNum !== null
+      ? directNum
+      : typeof rawVal === "string"
+        ? parseFlexibleNumber(rawVal.replace(/[^0-9.,+-]+/g, ""))
+        : null;
 
-  if (Number.isNaN(num)) {
+  if (num === null) {
     return String(rawVal).toLowerCase().includes(cleanSearch.toLowerCase());
   }
 
   // Check inline comparison operators
-  if (cleanSearch.startsWith(">=")) {
-    const target = Number(cleanSearch.slice(2).trim().replace(/,/g, "."));
-    return !Number.isNaN(target) ? num >= target : true;
-  }
-  if (cleanSearch.startsWith("<=")) {
-    const target = Number(cleanSearch.slice(2).trim().replace(/,/g, "."));
-    return !Number.isNaN(target) ? num <= target : true;
-  }
-  if (cleanSearch.startsWith(">")) {
-    const target = Number(cleanSearch.slice(1).trim().replace(/,/g, "."));
-    return !Number.isNaN(target) ? num > target : true;
-  }
-  if (cleanSearch.startsWith("<")) {
-    const target = Number(cleanSearch.slice(1).trim().replace(/,/g, "."));
-    return !Number.isNaN(target) ? num < target : true;
-  }
-  if (cleanSearch.startsWith("!=") || cleanSearch.startsWith("<>")) {
-    const target = Number(
-      cleanSearch
-        .replace(/^(!=|<>)/, "")
-        .trim()
-        .replace(/,/g, "."),
-    );
-    return !Number.isNaN(target) ? num !== target : true;
-  }
-  if (cleanSearch.startsWith("=")) {
-    const target = Number(cleanSearch.slice(1).trim().replace(/,/g, "."));
-    return !Number.isNaN(target) ? num === target : true;
+  for (const [prefix, comparator] of INLINE_NUMERIC_OPS) {
+    if (cleanSearch.startsWith(prefix)) {
+      const target = parseFlexibleNumber(cleanSearch.slice(prefix.length));
+      return target !== null ? comparator(num, target) : true;
+    }
   }
 
-  // Check range "A..B" or "A - B"
+  // Check range "A..B"
   if (cleanSearch.includes("..")) {
     const [minStr, maxStr] = cleanSearch.split("..");
-    const min = Number(minStr.trim().replace(/,/g, "."));
-    const max = Number(maxStr.trim().replace(/,/g, "."));
-    const hasMin = !Number.isNaN(min) && minStr.trim() !== "";
-    const hasMax = !Number.isNaN(max) && maxStr.trim() !== "";
+    const min =
+      minStr.trim() !== "" ? parseFlexibleNumber(minStr.trim()) : null;
+    const max =
+      maxStr.trim() !== "" ? parseFlexibleNumber(maxStr.trim()) : null;
+    const hasMin = min !== null;
+    const hasMax = max !== null;
     if (hasMin && hasMax) return num >= min && num <= max;
     if (hasMin) return num >= min;
     if (hasMax) return num <= max;
@@ -100,14 +98,12 @@ export function matchNumericFilter(
     return evaluateNumberFilter(num, cleanSearch, operator);
   }
 
-  // Default behavior when user types plain number/text:
-  // 1. Exact numeric equality (e.g. typing "250" matches 250.000)
-  const targetNum = Number(cleanSearch.replace(/,/g, "."));
-  if (!Number.isNaN(targetNum) && num === targetNum) {
+  // Default behavior when user types plain number/text (plain / thousand / decimal)
+  if (matchesNumberKeyword(num, cleanSearch)) {
     return true;
   }
 
-  // 2. Substring matching on raw string or formatted number (e.g. typing "25" matches "250,00")
+  // Substring matching on raw string or formatted number
   const strVal = String(rawVal).toLowerCase();
   const formattedVal = fmtQty(num).toLowerCase();
   const kwLower = cleanSearch.toLowerCase();

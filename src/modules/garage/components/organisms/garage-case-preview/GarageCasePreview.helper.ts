@@ -171,7 +171,7 @@ export const calculateProfitSummary = (
       0,
   );
 
-  const commissionGeneral = Number(rawData?.TienHoaHong || 0);
+  const commissionGeneral = Number(rawData?.TienFeedback || 0);
   const commissionGdv = Number(rawData?.TienHoaHongBaoHiem || 0);
   const gdvName = rawData?.GiamDinhVienName || null;
   const commissionMg = Number(

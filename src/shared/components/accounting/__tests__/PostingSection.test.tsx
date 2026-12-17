@@ -8,7 +8,7 @@ import { accountingApi } from "@/modules/accounting/api/accountingApi";
 
 vi.mock("@/modules/accounting/api/accountingApi", () => ({
   accountingApi: {
-    getChartOfAccounts: vi.fn(),
+    getChartOfAccountOptions: vi.fn(),
     getJournalEntryById: vi.fn(),
   },
 }));
@@ -92,16 +92,14 @@ describe("PostingSection", () => {
   });
 
   it("renders a compact summary column for posted entries", async () => {
-    (accountingApi.getChartOfAccounts as any).mockResolvedValue({
-      items: [
-        { id: "acc-1121", accountCode: "1121", accountName: "Tiền Việt Nam" },
-        {
-          id: "acc-131",
-          accountCode: "131",
-          accountName: "Phải thu của khách hàng",
-        },
-      ],
-    });
+    (accountingApi.getChartOfAccountOptions as any).mockResolvedValue([
+      { id: "acc-1121", accountCode: "1121", accountName: "Tiền Việt Nam" },
+      {
+        id: "acc-131",
+        accountCode: "131",
+        accountName: "Phải thu của khách hàng",
+      },
+    ]);
     (accountingApi.getJournalEntryById as any).mockResolvedValue({
       id: "je-1",
       entryDate: "2026-06-30T00:00:00.000Z",

@@ -1,12 +1,11 @@
 import * as React from "react";
-import { PERMISSION_RESOURCE_GROUPS } from "@/modules/system/types/rbac";
 import {
   supportedActionsOf,
-  type GroupedResource,
   type PermissionAction,
   type PermissionMap,
   type ResourceItem,
 } from "../../../domain/entities/permission";
+import { buildFilteredResourceGroups } from "./RolePermissionsMatrix.helper";
 
 /** Gán `value` cho các action của một resource (bỏ qua action không hỗ trợ). */
 function withActions(
@@ -27,41 +26,12 @@ export function useRolePermissionsMatrix(
   resources: ResourceItem[],
   isView: boolean,
   t: (key: string, fallback?: string) => string,
+  searchQuery: string = "",
 ) {
-  const groupedResources = React.useMemo<GroupedResource[]>(() => {
-    const groups: GroupedResource[] = [];
-    const matchedKeys = new Set<string>();
-
-    for (const group of PERMISSION_RESOURCE_GROUPS) {
-      const groupItems: ResourceItem[] = [];
-      for (const resKey of group.resources) {
-        const found = resources.find((r) => r.resource === resKey);
-        if (found) {
-          groupItems.push(found);
-          matchedKeys.add(resKey);
-        }
-      }
-      if (groupItems.length > 0) {
-        groups.push({
-          groupKey: group.groupKey,
-          label: t(group.labelKey, group.defaultLabel),
-          items: groupItems,
-        });
-      }
-    }
-
-    const remainingItems = resources.filter(
-      (r) => !matchedKeys.has(r.resource),
-    );
-    if (remainingItems.length > 0) {
-      groups.push({
-        groupKey: "other",
-        label: t("v2.rbacRoles.groups.other", "Tài nguyên khác"),
-        items: remainingItems,
-      });
-    }
-    return groups;
-  }, [resources, t]);
+  const groupedResources = React.useMemo(
+    () => buildFilteredResourceGroups(resources, searchQuery, t),
+    [resources, searchQuery, t],
+  );
 
   const actionsOf = (resource: string): PermissionAction[] => {
     const item = resources.find((r) => r.resource === resource);

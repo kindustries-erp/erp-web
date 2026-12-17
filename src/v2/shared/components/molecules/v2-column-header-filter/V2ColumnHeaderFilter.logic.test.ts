@@ -6,7 +6,12 @@ import {
   NumberFilterOperator,
   TextFilterOperator,
 } from "@/v2/shared/types/v2-table";
-import { getDatePreset, toISODate } from "./V2ColumnHeaderFilter.date";
+import {
+  V2DatePreset,
+  getDatePreset,
+  getMatchingDatePreset,
+  toISODate,
+} from "./V2ColumnHeaderFilter.date";
 import { useDebouncedValue } from "./V2ColumnHeaderFilter.field";
 import {
   buildOperatorFilter,
@@ -72,22 +77,43 @@ describe("date presets", () => {
   });
 
   it("computes each preset relative to today", () => {
-    expect(getDatePreset("today", now)).toEqual({
+    expect(getDatePreset(V2DatePreset.TODAY, now)).toEqual({
       from: "2026-03-15",
       to: "2026-03-15",
     });
-    expect(getDatePreset("last7", now)).toEqual({
+    expect(getDatePreset(V2DatePreset.YESTERDAY, now)).toEqual({
+      from: "2026-03-14",
+      to: "2026-03-14",
+    });
+    expect(getDatePreset(V2DatePreset.LAST_7, now)).toEqual({
       from: "2026-03-09",
       to: "2026-03-15",
     });
-    expect(getDatePreset("last30", now)).toEqual({
+    expect(getDatePreset(V2DatePreset.LAST_30, now)).toEqual({
       from: "2026-02-14",
       to: "2026-03-15",
     });
-    expect(getDatePreset("thisMonth", now)).toEqual({
+    expect(getDatePreset(V2DatePreset.THIS_MONTH, now)).toEqual({
       from: "2026-03-01",
       to: "2026-03-15",
     });
+    expect(getDatePreset(V2DatePreset.LAST_MONTH, now)).toEqual({
+      from: "2026-02-01",
+      to: "2026-02-28",
+    });
+  });
+
+  it("matches an applied date range back to its preset", () => {
+    expect(
+      getMatchingDatePreset({ from: "2026-03-15", to: "2026-03-15" }, now),
+    ).toBe(V2DatePreset.TODAY);
+    expect(
+      getMatchingDatePreset({ from: "2026-02-01", to: "2026-02-28" }, now),
+    ).toBe(V2DatePreset.LAST_MONTH);
+    expect(
+      getMatchingDatePreset({ from: "2026-01-01", to: "2026-01-31" }, now),
+    ).toBeNull();
+    expect(getMatchingDatePreset(undefined, now)).toBeNull();
   });
 });
 

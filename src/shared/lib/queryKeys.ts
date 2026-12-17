@@ -88,7 +88,6 @@ export enum ErpQueryKey {
   SYS_TAGS = "sys-tags",
   CUSTOM_FIELDS_CATEGORIES = "module-config-categories",
   AUDIT_LOGS = "audit-logs",
-  COMPANY_PROFILE = "company-profile",
   APP_CONFIG = "app-config",
 }
 

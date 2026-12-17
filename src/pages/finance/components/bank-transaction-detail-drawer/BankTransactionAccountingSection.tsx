@@ -2,7 +2,6 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { BookOpen } from "lucide-react";
 import { DrawerSection } from "@/shared/components/DrawerModal";
-import { PostingSection } from "@/shared/components/accounting/PostingSection";
 import { PostedAccountingSummary } from "@/shared/components/accounting/PostedAccountingSummary";
 import type { BankTransactionAccountingSectionProps } from "./BankTransactionDetailDrawer.type";
 
@@ -13,10 +12,6 @@ export const BankTransactionAccountingSection = React.memo(
     isPosted,
     accountingEnabled,
     onToggleAccounting,
-    postingState,
-    defaultPostingDate,
-    baseDescription,
-    unpostMutation,
   }: BankTransactionAccountingSectionProps) {
     const { t } = useTranslation();
 
@@ -36,61 +31,34 @@ export const BankTransactionAccountingSection = React.memo(
           collapsible={true}
           defaultCollapsed={false}
         >
-          {editMode ? (
-            <div className="py-2 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-foreground">
-                  {t("bankStatement.postingConfig", {
-                    defaultValue: "Định khoản nghiệp vụ kế toán",
-                  })}
-                </span>
-                <button
-                  type="button"
-                  onClick={onToggleAccounting}
-                  className={`px-3 py-[5px] rounded-lg text-xs font-medium border transition-colors ${
-                    accountingEnabled
-                      ? "border-primary text-primary bg-transparent hover:bg-primary hover:text-primary-foreground"
-                      : "border-amber-500 text-amber-700 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300"
-                  }`}
-                >
-                  {accountingEnabled
-                    ? t("bankStatement.cancelPostingBtn", {
-                        defaultValue: "Hủy hạch toán",
-                      })
-                    : t("bankStatement.enablePostingBtn", {
-                        defaultValue: "Bật hạch toán",
-                      })}
-                </button>
-              </div>
-              <div
-                className={
-                  !accountingEnabled
-                    ? "opacity-40 grayscale pointer-events-none"
-                    : ""
-                }
+          <div className="py-1 space-y-2">
+            <p className="text-xs text-muted-foreground">
+              {t("bankStatement.legacyPostingNotice", {
+                defaultValue:
+                  "Sổ cũ không nhận bút toán mới. Bút toán mới nằm ở Nhật ký chung (v2).",
+              })}
+            </p>
+            {editMode && isPosted && (
+              <button
+                type="button"
+                onClick={onToggleAccounting}
+                className="px-3 py-[5px] rounded-lg text-xs font-medium border border-border transition-colors hover:bg-muted"
               >
-                <PostingSection
-                  postingState={postingState}
-                  editMode={true}
-                  isPosted={isPosted}
-                  journalEntryId={transaction?.journalEntryId}
-                  defaultDate={defaultPostingDate}
-                  defaultDescription={baseDescription}
-                  autoBalanceOnAddLine
-                  onUnpost={() => unpostMutation.mutate()}
-                  unposting={unpostMutation.isPending}
-                />
-              </div>
-            </div>
-          ) : (
-            <div className="py-1">
-              <PostedAccountingSummary
-                isPosted={isPosted}
-                journalEntryId={transaction?.journalEntryId}
-                postingDate={transaction?.postingDate}
-              />
-            </div>
-          )}
+                {accountingEnabled
+                  ? t("bankStatement.cancelPostingBtn", {
+                      defaultValue: "Hủy hạch toán",
+                    })
+                  : t("bankStatement.keepPostingBtn", {
+                      defaultValue: "Giữ bút toán",
+                    })}
+              </button>
+            )}
+            <PostedAccountingSummary
+              isPosted={isPosted}
+              journalEntryId={transaction?.journalEntryId}
+              postingDate={transaction?.postingDate}
+            />
+          </div>
         </DrawerSection>
       </div>
     );

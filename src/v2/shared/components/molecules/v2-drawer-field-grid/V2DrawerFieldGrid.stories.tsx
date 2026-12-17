@@ -37,3 +37,21 @@ export const WithError = () => (
     columns={1}
   />
 );
+
+export const LabelLeft = () => (
+  <div className="w-80">
+    <V2DrawerFieldGrid
+      labelPosition="left"
+      fields={[
+        { key: "discount", label: "Chiết khấu", render: () => <span>0</span> },
+        {
+          key: "penalty",
+          label: "CP chế tài",
+          error: "Số không âm",
+          render: () => <span>-1</span>,
+        },
+        fields[1],
+      ]}
+    />
+  </div>
+);

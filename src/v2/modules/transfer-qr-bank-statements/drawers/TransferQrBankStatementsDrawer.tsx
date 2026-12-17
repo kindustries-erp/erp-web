@@ -1,5 +1,9 @@
 import * as React from "react";
-import { useCompanyProfile } from "@/core/api/companyProfileApi";
+import {
+  resolveCompanyLogoUrl,
+  useV2CompanyProfile,
+} from "@/v2/modules/company-profile-management";
+import { V2_API_BASE_URL } from "@/v2/shared/api/v2HttpClient";
 import { TransferQrDrawer } from "@/v2/core/transfer-qr-core";
 import {
   toTransferQrAccountOptions,
@@ -19,7 +23,7 @@ export function TransferQrBankStatementsDrawer({
   onClose,
   accounts,
 }: TransferQrBankStatementsDrawerProps) {
-  const { data: companyProfile } = useCompanyProfile();
+  const { data: companyProfile } = useV2CompanyProfile();
   const { bankOptions, onScrollBottom, onSearchChange, loading } =
     useBanksCatalog();
 
@@ -31,9 +35,9 @@ export function TransferQrBankStatementsDrawer({
   const companyInfo = React.useMemo(() => {
     if (!companyProfile) return undefined;
     return {
-      companyName: companyProfile.company_name || undefined,
-      taxCode: companyProfile.tax_code ?? undefined,
-      logo: companyProfile.logo ?? undefined,
+      companyName: companyProfile.companyName || undefined,
+      taxCode: companyProfile.taxCode ?? undefined,
+      logo: resolveCompanyLogoUrl(companyProfile.logo, V2_API_BASE_URL),
     };
   }, [companyProfile]);
 

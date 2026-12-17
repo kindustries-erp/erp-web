@@ -16,6 +16,7 @@ export function QuoteDocumentCostSummary({
   const outsourceCost = costBreakdown?.outsourceCost ?? 0;
   const commissionCost = costBreakdown?.commissionCost ?? 0;
   const discountCost = costBreakdown?.discountCost ?? 0;
+  const generalCommissionCost = costBreakdown?.generalCommissionCost ?? 0;
   const finalTotalCost = costBreakdown?.totalCost ?? totalCost;
 
   if (finalTotalCost <= 0 && partCost <= 0) {
@@ -78,6 +79,22 @@ export function QuoteDocumentCostSummary({
           </div>
         </div>
       </div>
+      {generalCommissionCost > 0 && (
+        <div
+          data-testid="cost-summary-general-commission"
+          className="mt-2 flex items-center justify-between rounded border border-dashed border-slate-300 dark:border-slate-700 px-2 py-1.5"
+        >
+          <span className="text-[10px] uppercase font-medium text-slate-500">
+            {t(
+              "cases.quotePreview.generalCommissionCost",
+              "HH chung (đã gồm trong tổng chi phí)",
+            )}
+          </span>
+          <span className="font-semibold tabular-nums text-slate-700 dark:text-slate-300">
+            {formatNumber(generalCommissionCost)}
+          </span>
+        </div>
+      )}
       {discountCost > 0 && (
         <div
           data-testid="cost-summary-discount"
