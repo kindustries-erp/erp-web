@@ -81,4 +81,35 @@ describe("GarageCaseEntryCustomer", () => {
       expect.objectContaining({ requestDescription: "Thay má phanh" }),
     );
   });
+
+  it("form tạo phiếu: ghi chú lần trước hiện sau Yêu cầu của khách, bấm mã phiếu mở phiếu cũ", () => {
+    const onOpenCase = vi.fn();
+    const { container } = render(
+      <GarageCaseEntryCustomer
+        record={sample}
+        plateLookup={{
+          suggest: vi.fn(),
+          pick: vi.fn(),
+          previousNote: {
+            note: "Má phanh trước còn mỏng",
+            caseId: "c0",
+            caseCode: "VV-1",
+            completedAt: null,
+          },
+          onOpenCase,
+        }}
+      />,
+    );
+    const text = container.textContent ?? "";
+    expect(text.indexOf("Kiểm tra phanh trước")).toBeLessThan(
+      text.indexOf("Má phanh trước còn mỏng"),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Mở phiếu VV-1" }));
+    expect(onOpenCase).toHaveBeenCalledWith("c0");
+  });
+
+  it("không có ghi chú lần trước thì không có khung nhắc", () => {
+    render(<GarageCaseEntryCustomer record={sample} />);
+    expect(screen.queryByTestId("garage-case-previous-note")).toBeNull();
+  });
 });

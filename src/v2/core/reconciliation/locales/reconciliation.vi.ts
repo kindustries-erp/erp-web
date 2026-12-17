@@ -43,12 +43,16 @@ export const reconciliationVi = {
     current: "Hiện tại",
     after: "Theo file",
     conflict: "Xung đột",
+    readOnly: "Chỉ xem",
     empty: "(trống)",
     kinds: {
       LINK_ADD: "Thêm cấn trừ",
       LINK_CHANGE: "Đổi số cấn",
       LINK_REMOVE: "Gỡ cấn trừ",
       FIELD: "Sửa thông tin",
+      CREATE: "Tạo phiếu",
+      MISMATCH: "Lệch với hệ thống",
+      MISSING: "Có trên hệ thống, file đã xóa",
     },
     fields: {
       partnerId: "Đối tác",

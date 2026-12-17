@@ -120,3 +120,23 @@ describe("buildGarageCaseDrawerPrintItems", () => {
     ).toBeUndefined();
   });
 });
+
+describe("buildGarageCaseDrawerActions: đối chiếu thu chi", () => {
+  it("có nút khi được truyền onReconcile, đang sửa thì không", () => {
+    const onReconcile = vi.fn();
+    const args = [undefined, undefined, 0, undefined, undefined] as const;
+    const actions =
+      buildGarageCaseDrawerActions(t, edit, false, ...args, onReconcile) ?? [];
+    actions.find((a) => a.label === "Đối chiếu thu chi")?.onClick?.();
+    expect(onReconcile).toHaveBeenCalled();
+    const editing =
+      buildGarageCaseDrawerActions(
+        t,
+        { ...edit, editing: true },
+        false,
+        ...args,
+        onReconcile,
+      ) ?? [];
+    expect(editing.some((a) => a.label === "Đối chiếu thu chi")).toBe(false);
+  });
+});

@@ -2,6 +2,7 @@ import {
   Columns3,
   Copy,
   Eye,
+  FileCheck2,
   FileSpreadsheet,
   Network,
   Pencil,
@@ -32,6 +33,8 @@ export interface GarageCaseRowActionContext {
   onOpenFinancials: (item: GarageCaseListItem) => void;
   /** Nhân bản: mở form tạo phiếu điền sẵn từ dòng. Bỏ trống thì không có mục này. */
   onClone?: (item: GarageCaseListItem) => void;
+  /** Đối chiếu thu chi của phiếu bằng file Excel. Bỏ trống thì không có mục này. */
+  onReconcile?: (item: GarageCaseListItem) => void;
   /** Có quyền tạo phiếu (khóa mục Nhân bản khi không có). */
   canCreate?: boolean;
   /** In báo giá sửa chữa hoặc lợi nhuận dự kiến trực tiếp từ dòng. */
@@ -143,6 +146,18 @@ export const buildGarageCaseRowActions =
             icon: <Scale className={ICON} />,
             onClick: () => ctx.onOpenFinancials(item),
           },
+          ...(ctx.onReconcile
+            ? [
+                {
+                  label: t(
+                    "v2.garageCases.rowActions.reconcilePayments",
+                    "Đối chiếu thu chi (Excel)",
+                  ),
+                  icon: <FileCheck2 className={ICON} />,
+                  onClick: () => ctx.onReconcile!(item),
+                },
+              ]
+            : []),
           ...(ctx.onClone
             ? [
                 {

@@ -6,8 +6,8 @@ import {
   V2StandardTable,
   V2Text,
 } from "@/v2/shared/components";
-import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import "../../../reconciliation.locale";
+import { useReconciliationText } from "../../../hooks/useReconciliationText";
 import type {
   ReconciliationBatch,
   ReconciliationRevertResult,
@@ -19,10 +19,8 @@ import type { ReconciliationHistoryProps } from "./ReconciliationHistory.type";
 export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = (
   props,
 ) => {
-  const { t } = useV2Translation();
-  const k = (key: string, v?: Record<string, unknown>) =>
-    t(`v2.reconciliation.${key}`, v);
-  const columns = React.useMemo(() => buildHistoryColumns(t), [t]);
+  const k = useReconciliationText();
+  const columns = React.useMemo(() => buildHistoryColumns(k), [k]);
   const [target, setTarget] = React.useState<{
     batch: ReconciliationBatch;
     result: ReconciliationRevertResult;

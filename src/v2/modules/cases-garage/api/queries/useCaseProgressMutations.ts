@@ -56,8 +56,12 @@ export function useCaseProgressMutations(branchId?: string) {
   const refresh = () => void invalidateCaseData(client);
 
   const updateStatus = useMutation({
-    mutationFn: (v: { id: string; status: CaseProgressStatus }) =>
-      caseProgressApi.updateStatus(v.id, v.status, branchId),
+    mutationFn: (v: {
+      id: string;
+      status: CaseProgressStatus;
+      completionNote?: string | null;
+    }) =>
+      caseProgressApi.updateStatus(v.id, v.status, branchId, v.completionNote),
     onMutate: (v) => patchCachedItem(client, v.id, { status: v.status }),
     onError: (_e, _v, snapshot) => rollback(client, snapshot),
     onSettled: refresh,

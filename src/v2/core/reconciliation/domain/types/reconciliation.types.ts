@@ -2,7 +2,13 @@ export type ReconciliationChangeKind =
   | "LINK_ADD"
   | "LINK_CHANGE"
   | "LINK_REMOVE"
-  | "FIELD";
+  | "FIELD"
+  /** Tạo thực thể mới theo dòng file (vd. phiếu thu chi). */
+  | "CREATE"
+  /** Thực thể có sẵn nhưng file ghi khác: chỉ để xem. */
+  | "MISMATCH"
+  /** Thực thể có sẵn nhưng file đã xóa dòng: chỉ để xem. */
+  | "MISSING";
 
 export interface ReconciliationChange {
   id: string;
@@ -18,6 +24,8 @@ export interface ReconciliationChange {
   currentLabel: string | null;
   /** Hệ thống đã đổi đúng ô này sau khi tải file. */
   conflict: boolean;
+  /** `false`: chỉ để xem, không chọn để áp được. Mặc định chọn được. */
+  selectable?: boolean;
 }
 
 export interface ReconciliationRowError {
@@ -42,8 +50,8 @@ export interface ReconciliationBatch {
   id: string;
   kind: ReconciliationBatchKind;
   status: ReconciliationBatchStatus;
-  dateFrom: string;
-  dateTo: string;
+  dateFrom: string | null;
+  dateTo: string | null;
   fileName: string | null;
   changeCount: number;
   actorName: string | null;
@@ -70,6 +78,11 @@ export interface ReconciliationExportInput {
 export interface ReconciliationPort {
   /** Gốc cache react-query của lịch sử. */
   queryKey: readonly unknown[];
+  /**
+   * Phạm vi chữ riêng của module (vd. `v2.garageCaseReconciliation`): key nào có ở đó thì
+   * thay chữ chung `v2.reconciliation.*`.
+   */
+  textScope?: string;
   exportFile: (input: ReconciliationExportInput) => Promise<void>;
   preview: (file: File) => Promise<ReconciliationDiff>;
   apply: (batchId: string, changeIds: string[]) => Promise<{ applied: number }>;

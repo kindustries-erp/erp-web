@@ -1,7 +1,6 @@
 import {
   GarageCaseAttributes,
   GarageCaseConfigForm,
-  GarageCaseNotesField,
   GarageCaseGeneralInfo,
   GarageCasePerformance,
   GarageCaseStatusBadge,
@@ -19,6 +18,10 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useCaseConfigOptionsQuery } from "../../api/queries/useCaseConfigOptionsQuery";
 import type { GarageCaseConfigFormState } from "../../hooks/useGarageCaseConfigEdit";
+import {
+  GarageCaseCompletionNoteField,
+  GarageCaseInternalNoteField,
+} from "./GarageCaseSidePanelNotes";
 
 export type GarageCaseQuickFocus = "classification";
 
@@ -128,16 +131,10 @@ export function GarageCaseSidePanel({
           headerEdit={!financialsOnly ? headerEdit : undefined}
           statusSlot={<GarageCaseStatusBadge status={record.statusName} />}
           notesField={
-            form ? (
-              <GarageCaseNotesField
-                inline
-                value={form.draft.internalNotes}
-                disabled={form.saving}
-                onChange={(internalNotes) =>
-                  form.onChange({ ...form.draft, internalNotes })
-                }
-              />
-            ) : undefined
+            form ? <GarageCaseInternalNoteField form={form} /> : undefined
+          }
+          completionNoteField={
+            form ? <GarageCaseCompletionNoteField form={form} /> : undefined
           }
         />
       )}

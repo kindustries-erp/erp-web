@@ -24,6 +24,8 @@ export interface GarageCaseConfigDraft {
   excludeFromReports: boolean;
   excludeFromDebt: boolean;
   internalNotes: string;
+  /** Ghi chú sửa chữa in ở báo giá; thiếu là chưa nạp (không gửi). */
+  completionNote?: string;
   /** Khóa là id định nghĩa; chuỗi rỗng là xóa. */
   attributes: GarageCaseCustomAttributes;
 }
@@ -39,6 +41,7 @@ export function createGarageCaseConfigDraft(
     excludeFromReports: record.excludeFromReports,
     excludeFromDebt: record.excludeFromDebt,
     internalNotes: record.internalNotes ?? "",
+    completionNote: record.completionNote ?? "",
     attributes: { ...record.customAttributes },
   };
 }
@@ -119,6 +122,10 @@ export function buildGarageCaseConfigPayload(
   const notes = draft.internalNotes.trim();
   if (notes !== baseline.internalNotes.trim()) {
     payload.internalNotes = notes || null;
+  }
+  const completionNote = (draft.completionNote ?? "").trim();
+  if (completionNote !== (baseline.completionNote ?? "").trim()) {
+    payload.completionNote = completionNote || null;
   }
   const attributes = changedAttributes(
     options.attributeDefs,

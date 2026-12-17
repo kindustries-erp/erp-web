@@ -102,6 +102,7 @@ export function useGarageWorkshopProgress(branchId?: string) {
   const moveStatus = (
     item: CaseWorkshopBoardItem,
     status: WorkshopCaseStatus,
+    completionNote?: string | null,
   ) => {
     const p = item.licensePlate || item.caseCode;
     if (!canMoveStatus) {
@@ -115,7 +116,7 @@ export function useGarageWorkshopProgress(branchId?: string) {
       return;
     }
     const label = t(`v2.garageCases.workshop.status.${status}`, status);
-    m.moveStatus.mutateAsync({ id: item.id, status }).then(
+    m.moveStatus.mutateAsync({ id: item.id, status, completionNote }).then(
       () =>
         toast(
           t("v2.garageCases.workshop.toast.moved", {

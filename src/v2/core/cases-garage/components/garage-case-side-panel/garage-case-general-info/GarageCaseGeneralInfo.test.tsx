@@ -23,6 +23,39 @@ describe("GarageCaseGeneralInfo", () => {
     expect(screen.queryByRole("combobox")).toBeNull();
   });
 
+  it("ghi chú sửa chữa: xem thì hiện ngay dưới Ghi chú; sửa thì dùng ô truyền vào; form tạo (chỉ có ô ghi chú nội bộ) thì ẩn", () => {
+    const record = caseItem({
+      internalNotes: "Nội bộ",
+      completionNote: "Lần sau thay má phanh",
+    });
+    const { container, rerender } = render(
+      <GarageCaseGeneralInfo record={record} />,
+    );
+    const text = container.textContent ?? "";
+    expect(text).toContain("Ghi chú sửa chữa");
+    expect(text).toContain("Lần sau thay má phanh");
+    expect(text.indexOf("Nội bộ")).toBeLessThan(
+      text.indexOf("Ghi chú sửa chữa"),
+    );
+    rerender(
+      <GarageCaseGeneralInfo
+        record={record}
+        editing
+        notesField={<textarea aria-label="notes" />}
+        completionNoteField={<textarea aria-label="completion" />}
+      />,
+    );
+    expect(screen.getByLabelText("completion")).toBeTruthy();
+    rerender(
+      <GarageCaseGeneralInfo
+        record={record}
+        editing
+        notesField={<textarea aria-label="notes" />}
+      />,
+    );
+    expect(container).not.toHaveTextContent("Ghi chú sửa chữa");
+  });
+
   it("receptionSlot: dòng Phiếu tiếp nhận nằm giữa Số chứng từ và Trạng thái; không truyền thì không có dòng", () => {
     const { container, rerender } = render(
       <GarageCaseGeneralInfo record={caseItem()} receptionSlot="TN-1" />,

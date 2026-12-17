@@ -63,6 +63,7 @@ export const garageCasePrintLocale: V2ModuleLocale = {
       signDirector: "GIÁM ĐỐC DỊCH VỤ",
       signCustomer: "KHÁCH HÀNG",
       signNote: "(Ký, họ tên)",
+      completionNote: "Ghi chú",
     },
     profit: {
       title: "LỢI NHUẬN DỰ KIẾN",
@@ -171,6 +172,7 @@ export const garageCasePrintLocale: V2ModuleLocale = {
       signDirector: "SERVICE DIRECTOR",
       signCustomer: "CUSTOMER",
       signNote: "(Sign, full name)",
+      completionNote: "Note",
     },
     profit: {
       title: "EXPECTED PROFIT",

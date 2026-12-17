@@ -61,8 +61,12 @@ export function useCaseWorkshopMutations(
   const refresh = () => void invalidateCaseData(client);
 
   const moveStatus = useMutation({
-    mutationFn: (v: { id: string; status: CaseProgressStatus }) =>
-      caseProgressApi.updateStatus(v.id, v.status, branchId),
+    mutationFn: (v: {
+      id: string;
+      status: CaseProgressStatus;
+      completionNote?: string | null;
+    }) =>
+      caseProgressApi.updateStatus(v.id, v.status, branchId, v.completionNote),
     onMutate: (v) => moveOnBoards(client, v.id, v.status),
     onError: (_e, _v, snapshot) =>
       snapshot?.forEach(([key, data]) => client.setQueryData(key, data)),

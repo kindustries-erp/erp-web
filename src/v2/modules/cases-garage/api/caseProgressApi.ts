@@ -49,15 +49,19 @@ export const caseProgressApi = {
     return items;
   },
 
-  /** Đổi trạng thái vụ việc (cột Kanban). Xe sync: ghi đè ở v2, không ghi ngược KGara. */
+  /**
+   * Đổi trạng thái vụ việc (cột Kanban). Xe sync: ghi đè ở v2, không ghi ngược KGara.
+   * `completionNote` chỉ có tác dụng khi chuyển sang COMPLETED; không gửi là giữ ghi chú cũ.
+   */
   updateStatus: async (
     id: string,
     status: CaseProgressStatus,
     branchId?: string,
+    completionNote?: string | null,
   ): Promise<CaseMutationResult> => {
     const { data } = await v2HttpClient.patch<CaseMutationResult>(
       `${BASE}/${id}/status`,
-      { status },
+      completionNote === undefined ? { status } : { status, completionNote },
       branchHeaders(branchId),
     );
     return data;

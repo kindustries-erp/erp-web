@@ -5,15 +5,14 @@ import {
   changeValue,
   type ReconciliationValueSlot,
 } from "../../../domain/rules/reconciliationChange.rule";
+import type { ReconciliationTranslate } from "../../../domain/rules/reconciliationText.rule";
 import type { ReconciliationChange } from "../../../domain/types/reconciliation.types";
 
 /** Cột bảng khác biệt: trước → hiện tại → theo file. */
-type Translate = (key: string) => string;
-
 export function buildChangeColumns(
-  t: Translate,
+  text: ReconciliationTranslate,
 ): V2Column<ReconciliationChange>[] {
-  const k = (key: string) => t(`v2.reconciliation.change.${key}`);
+  const k = (key: string) => text(`change.${key}`);
   const value = (
     slot: ReconciliationValueSlot,
   ): V2Column<ReconciliationChange> => ({
@@ -44,6 +43,11 @@ export function buildChangeColumns(
           {row.conflict && (
             <V2Badge size="xs" variant="destructive">
               {k("conflict")}
+            </V2Badge>
+          )}
+          {row.selectable === false && (
+            <V2Badge size="xs" variant="secondary">
+              {k("readOnly")}
             </V2Badge>
           )}
         </div>

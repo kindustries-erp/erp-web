@@ -1,13 +1,12 @@
 import { V2Badge } from "@/v2/shared/components";
 import type { V2Column } from "@/v2/shared/components/organisms/v2-standard-table/V2StandardTable.type";
+import type { ReconciliationTranslate } from "../../../domain/rules/reconciliationText.rule";
 import type { ReconciliationBatch } from "../../../domain/types/reconciliation.types";
 
-type Translate = (key: string) => string;
-
 export function buildHistoryColumns(
-  t: Translate,
+  text: ReconciliationTranslate,
 ): V2Column<ReconciliationBatch>[] {
-  const k = (key: string) => t(`v2.reconciliation.history.${key}`);
+  const k = (key: string) => text(`history.${key}`);
   return [
     {
       key: "createdAt",
@@ -38,7 +37,10 @@ export function buildHistoryColumns(
       key: "dateFrom",
       label: k("range"),
       size: 190,
-      cell: (row) => `${row.dateFrom} → ${row.dateTo}`,
+      cell: (row) =>
+        row.dateFrom || row.dateTo
+          ? `${row.dateFrom ?? ""} → ${row.dateTo ?? ""}`
+          : "—",
     },
     {
       key: "changeCount",

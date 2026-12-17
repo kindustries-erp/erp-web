@@ -1,6 +1,7 @@
 import "../garageCaseExport.locale";
+import "../garageCaseReconciliation.locale";
 import * as React from "react";
-import { FileSpreadsheet, Network, RefreshCw } from "lucide-react";
+import { FileCheck2, FileSpreadsheet, Network, RefreshCw } from "lucide-react";
 import {
   V2Dropdown,
   V2SplitButton,
@@ -9,9 +10,15 @@ import {
 } from "@/v2/shared/components";
 import { cn } from "@/v2/shared/utils/cn";
 import { useMinimumSpin } from "@/v2/shared/hooks/useMinimumSpin";
+import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { GarageExportDrawer } from "../drawers/GarageExportDrawer";
 import type { GarageExportKind } from "../drawers/GarageExportDrawer.hook";
+import {
+  GarageCaseReconciliationDrawer,
+  type GarageCaseReconciliationTarget,
+} from "../drawers/GarageCaseReconciliationDrawer";
 import type { CaseListParams } from "../domain/caseQuery.type";
 
 export interface GarageCasesHeaderInput {
@@ -48,6 +55,16 @@ export function useGarageCasesHeader({
     () => setDrawer(HeaderDrawer.EXPORT),
     [],
   );
+  const canReconcile = useV2HasPermission({
+    collection: V2ErpResource.GARAGE_CASHFLOW,
+    action: V2ErpAction.READ,
+  });
+  const [reconcile, setReconcile] =
+    React.useState<GarageCaseReconciliationTarget | null>(null);
+  const openReconcile = React.useCallback(
+    (target: GarageCaseReconciliationTarget = {}) => setReconcile(target),
+    [],
+  );
   const guideText = t("v2.garageCasesPage.workflowGuide", "Sơ đồ quy trình");
   const exportText = t("v2.garageCaseExport.button", "Xuất Excel");
 
@@ -61,6 +78,16 @@ export function useGarageCasesHeader({
           icon: <FileSpreadsheet className={ICON} />,
           onClick: openExport,
         },
+        ...(canReconcile
+          ? [
+              {
+                key: "reconcile",
+                label: t("v2.garageCaseReconciliation.button"),
+                icon: <FileCheck2 className={ICON} />,
+                onClick: () => openReconcile(),
+              },
+            ]
+          : []),
         ...(WorkflowGuide
           ? [
               {
@@ -120,9 +147,19 @@ export function useGarageCasesHeader({
     </>
   );
 
+  // Render sau drawer phiếu dịch vụ để mở từ drawer phiếu vẫn nằm trên.
+  const reconcileOverlay = (
+    <GarageCaseReconciliationDrawer
+      target={reconcile}
+      onClose={() => setReconcile(null)}
+    />
+  );
+
   return {
     actions,
     overlays,
+    reconcileOverlay,
+    openReconcile: canReconcile ? openReconcile : undefined,
     openGuide: WorkflowGuide ? openGuide : undefined,
     openExport,
   };

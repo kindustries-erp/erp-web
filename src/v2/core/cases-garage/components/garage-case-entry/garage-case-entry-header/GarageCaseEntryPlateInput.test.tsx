@@ -22,7 +22,11 @@ function Harness({
   lookup,
   initial = "",
 }: {
-  lookup: { suggest: ReturnType<typeof vi.fn>; pick: ReturnType<typeof vi.fn> };
+  lookup: {
+    suggest: ReturnType<typeof vi.fn>;
+    pick: ReturnType<typeof vi.fn>;
+    [key: string]: unknown;
+  };
   initial?: string;
 }) {
   const [value, setValue] = React.useState(initial);
@@ -59,6 +63,23 @@ describe("GarageCaseEntryPlateInput", () => {
     fireEvent.click(option);
     expect(lookup.suggest).toHaveBeenCalledWith("51l906");
     expect(lookup.pick).toHaveBeenCalledWith(suggestion);
+  });
+
+  it("đang có ghi chú lần trước thì gõ lại biển số gọi clearPreviousNote", () => {
+    const lookup = {
+      suggest: vi.fn().mockResolvedValue([]),
+      pick: vi.fn(),
+      previousNote: {
+        note: "Lần sau thay má phanh",
+        caseId: "c0",
+        caseCode: "GN-PDV-0010",
+        completedAt: null,
+      },
+      clearPreviousNote: vi.fn(),
+    };
+    render(<Harness lookup={lookup} />);
+    fireEvent.change(input(), { target: { value: "51l9" } });
+    expect(lookup.clearPreviousNote).toHaveBeenCalledTimes(1);
   });
 
   it("không gọi API khi chưa gõ hoặc dưới 2 ký tự chữ/số", async () => {

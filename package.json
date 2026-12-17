@@ -84,10 +84,13 @@
     "e2e:garage-debts-v2-groupby": "node e2e/garage-debts-v2-groupby.e2e.mjs",
     "e2e:cashflow-management-v2": "node e2e/cashflow-management-v2.e2e.mjs",
     "e2e:cashflow-netoff-v2": "node e2e/cashflow-netoff-v2.e2e.mjs",
+    "e2e:garage-case-reconciliation": "node e2e/garage-case-reconciliation.e2e.mjs",
     "e2e:garage-cashflow-v2": "node e2e/garage-cashflow-v2.e2e.mjs",
     "e2e:shell-relogin-breadcrumb": "bun e2e/shell-relogin-breadcrumb.e2e.mjs",
     "e2e:garage-cashflow-splits": "node e2e/garage-cashflow-splits.e2e.mjs",
     "e2e:garage-cases-bulk-voucher": "node e2e/garage-cases-bulk-voucher.e2e.mjs",
+    "e2e:garage-case-print-logo": "node e2e/garage-case-print-logo.e2e.mjs",
+    "e2e:garage-case-completion-note": "node e2e/garage-case-completion-note.e2e.mjs",
     "e2e:posting-flow-finance": "node e2e/posting-flow-finance.e2e.mjs",
     "e2e:classification-accounts-v2": "node e2e/classification-accounts-v2.e2e.mjs",
     "e2e:spreadsheet-personal": "node e2e/spreadsheet-personal.e2e.mjs"

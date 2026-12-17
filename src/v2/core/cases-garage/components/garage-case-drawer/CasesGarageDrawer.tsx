@@ -110,6 +110,7 @@ export function CasesGarageDrawer(props: CasesGarageDrawerProps) {
               saveDisabled: props.saveDisabled,
             }
           : undefined,
+        caseRecord && !createMode ? props.onReconcile : undefined,
       )}
       actionDropdownItems={buildGarageCaseDrawerPrintItems(
         t,

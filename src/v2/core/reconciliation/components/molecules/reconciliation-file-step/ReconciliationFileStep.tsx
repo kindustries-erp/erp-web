@@ -7,18 +7,27 @@ import {
   V2FileUpload,
   V2Text,
 } from "@/v2/shared/components";
-import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import "../../../reconciliation.locale";
+import { useReconciliationText } from "../../../hooks/useReconciliationText";
 import type { ReconciliationFileStepProps } from "./ReconciliationFileStep.type";
 
 const MAX_SIZE_BYTES = 10 * 1024 * 1024;
+
+/** Lưới theo số ô chọn (tài khoản, khoảng ngày) đứng trước nút tải. */
+const GRID_BY_FIELDS = [
+  "grid grid-cols-1 gap-2 md:grid-cols-[auto]",
+  "grid grid-cols-1 gap-2 md:grid-cols-[1fr_auto]",
+  "grid grid-cols-1 gap-2 md:grid-cols-[1fr_1fr_auto]",
+];
 
 /** Bước tải file (tài khoản + khoảng ngày) và upload file đã sửa. */
 export const ReconciliationFileStep: React.FC<ReconciliationFileStepProps> = (
   props,
 ) => {
-  const { t } = useV2Translation();
-  const k = (key: string) => t(`v2.reconciliation.${key}`);
+  const k = useReconciliationText();
+  const hasAccounts = !!props.accounts?.length;
+  const fields = Number(hasAccounts) + Number(!props.hideRange);
+  const grid = GRID_BY_FIELDS[fields];
   const [accountId, setAccountId] = React.useState(
     props.defaultAccountId ?? null,
   );
@@ -32,30 +41,37 @@ export const ReconciliationFileStep: React.FC<ReconciliationFileStepProps> = (
       <section className="flex flex-col gap-2">
         <V2Text weight="medium">{k("export.title")}</V2Text>
         <V2Text color="muted">{k("export.hint")}</V2Text>
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-[1fr_1fr_auto]">
-          <V2Combobox
-            aria-label={k("export.account")}
-            placeholder={`${k("export.account")}: ${k("export.allAccounts")}`}
-            options={props.accounts}
-            value={accountId}
-            onValueChange={setAccountId}
-            clearable
-          />
-          <V2DateRangePicker
-            aria-label={k("export.range")}
-            value={range}
-            onValueChange={setRange}
-          />
+        <div className={grid}>
+          {hasAccounts && (
+            <V2Combobox
+              aria-label={k("export.account")}
+              placeholder={`${k("export.account")}: ${k("export.allAccounts")}`}
+              options={props.accounts!}
+              value={accountId}
+              onValueChange={setAccountId}
+              clearable
+            />
+          )}
+          {!props.hideRange && (
+            <V2DateRangePicker
+              aria-label={k("export.range")}
+              value={range}
+              onValueChange={setRange}
+            />
+          )}
           <V2Button
             variant="outline"
             className="min-h-11 md:min-h-9"
             isLoading={props.exporting}
-            disabled={!range.from || !range.to || props.exporting}
+            disabled={
+              (!props.hideRange && (!range.from || !range.to)) ||
+              props.exporting
+            }
             onClick={() =>
               props.onExport({
                 accountId,
-                dateFrom: range.from!,
-                dateTo: range.to!,
+                dateFrom: range.from ?? "",
+                dateTo: range.to ?? "",
               })
             }
           >

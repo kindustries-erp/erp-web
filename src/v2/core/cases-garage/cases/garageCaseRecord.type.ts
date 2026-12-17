@@ -96,6 +96,8 @@ export interface GarageCaseRecord extends GarageCaseOverrideInfo {
   excludeFromReports: boolean;
   excludeFromDebt: boolean;
   internalNotes: string | null;
+  /** Ghi chú sửa chữa nhập khi hoàn thành; in ở báo giá và nhắc lại khi tạo phiếu mới cùng biển. */
+  completionNote?: string | null;
   requestDescription: string | null;
   diagnosis: string | null;
   advisorCode: string | null;

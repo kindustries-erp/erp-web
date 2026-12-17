@@ -5,10 +5,12 @@ import { DrawerSection } from "@/v2/shared/components/molecules/v2-drawer-sectio
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { GarageCaseListItem } from "../../../cases";
 import type { GarageCaseHeaderKey } from "../../garage-case-entry/garageCaseEntryHeader.helper";
+import { withEditLayout } from "./GarageCaseGeneralInfo.dates";
 import {
   buildGarageCaseGeneralRows,
   type GarageCaseGeneralHeaderEdit,
 } from "./GarageCaseGeneralInfo.rows";
+import "../../garage-case-completion-note/garageCaseCompletionNote.locale";
 
 /** Các field đã hiển thị trong Thông tin chung: ẩn khỏi section Thông tin xe trên drawer chi tiết để không trùng. */
 export const GARAGE_CASE_GENERAL_HEADER_KEYS: ReadonlySet<GarageCaseHeaderKey> =
@@ -27,6 +29,7 @@ export function GarageCaseGeneralInfo({
   record,
   editing = false,
   notesField,
+  completionNoteField,
   caseCodeField,
   statusSlot,
   receptionSlot,
@@ -40,6 +43,8 @@ export function GarageCaseGeneralInfo({
   editing?: boolean;
   /** Chế độ sửa: ô ghi chú thay cho dòng ghi chú chỉ xem. */
   notesField?: React.ReactNode;
+  /** Chế độ sửa: ô ghi chú sửa chữa (in ở báo giá) thay cho dòng chỉ xem. */
+  completionNoteField?: React.ReactNode;
   /** Chế độ tạo mới: ô nhập Số chứng từ thay cho text chỉ xem. */
   caseCodeField?: React.ReactNode;
   /** Ô đổi trạng thái thay cho text chỉ xem ở dòng Trạng thái. */
@@ -71,19 +76,33 @@ export function GarageCaseGeneralInfo({
     notesField,
     caseCodeField,
   ).flatMap((row) =>
-    row.key === "caseCode" && receptionSlot
+    // Form tạo phiếu chỉ có ô ghi chú nội bộ: chưa hoàn thành nên không hiện dòng ghi chú sửa chữa.
+    row.key === "internalNotes" && (completionNoteField || !notesField)
       ? [
           row,
-          {
-            key: "reception",
-            label: t(
-              "v2.garageCaseSidePanel.general.reception",
-              "Phiếu tiếp nhận",
-            ),
-            value: receptionSlot,
-          },
+          withEditLayout(
+            {
+              key: "completionNote",
+              label: t("v2.garageCaseCompletionNote.label", "Ghi chú sửa chữa"),
+              value: completionNoteField ?? (record.completionNote || "—"),
+              multiline: 3,
+            },
+            Boolean(completionNoteField),
+          ),
         ]
-      : [row],
+      : row.key === "caseCode" && receptionSlot
+        ? [
+            row,
+            {
+              key: "reception",
+              label: t(
+                "v2.garageCaseSidePanel.general.reception",
+                "Phiếu tiếp nhận",
+              ),
+              value: receptionSlot,
+            },
+          ]
+        : [row],
   );
   return (
     <DrawerSection

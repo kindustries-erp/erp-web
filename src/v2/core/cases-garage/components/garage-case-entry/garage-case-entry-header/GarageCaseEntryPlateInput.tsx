@@ -23,7 +23,8 @@ export interface GarageCaseEntryPlateInputProps {
 
 /**
  * Ô biển số ở form tạo phiếu: gõ thì gợi ý biển đã từng làm (mỗi biển một phiếu gần nhất);
- * chọn thì tầng module tải phiếu cũ và điền khách, xe.
+ * chọn thì tầng module tải phiếu cũ và điền khách, xe (kèm ghi chú sửa chữa lần trước, hiện ở section
+ * khách hàng); gõ lại biển số thì bỏ ghi chú đó.
  */
 export function GarageCaseEntryPlateInput({
   value,
@@ -83,6 +84,7 @@ export function GarageCaseEntryPlateInput({
       value={value}
       onChange={(text) => {
         setTyped(true);
+        if (lookup.previousNote) lookup.clearPreviousNote?.();
         onChange(text);
       }}
       options={options}
