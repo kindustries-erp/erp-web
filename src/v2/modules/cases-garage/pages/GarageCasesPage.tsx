@@ -6,6 +6,7 @@ import type {
   GarageInvoicePickerProps,
   GarageSourceDocumentViewerProps,
 } from "@/v2/core/cases-garage";
+import { GarageCashflowDrawer } from "@/v2/modules/cashflow-vouchers-garage";
 import { GarageItemSearchField } from "@/v2/modules/items-garage";
 import {
   ReceptionDrawer,
@@ -97,6 +98,7 @@ function GarageCasesContent({
     compareIds,
     openCompare,
     closeCompare,
+    bulkVoucher,
   } = useGarageCasesListTab({
     onOpenExport: header.openExport,
     onOpenGuide: header.openGuide,
@@ -186,6 +188,12 @@ function GarageCasesContent({
             onOpenDetail={(id) => {
               open(id);
             }}
+          />
+          <GarageCashflowDrawer
+            state={bulkVoucher.voucherState}
+            onClose={bulkVoucher.closeVoucher}
+            onModeChange={bulkVoucher.setVoucherState}
+            canUpdate={bulkVoucher.canUpdate}
           />
         </>
       }

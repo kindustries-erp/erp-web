@@ -110,7 +110,7 @@ describe("GarageCaseEntryInsurance", () => {
     );
     expect(screen.queryByTestId("garage-case-insurance-split-tax")).toBeNull();
     expect(
-      screen.getByText("Tổng, BH trả và khách trả lấy theo KGara"),
+      screen.getByText("Tổng, BH trả và khách trả lấy theo số liệu đã lưu"),
     ).toBeTruthy();
   });
 });

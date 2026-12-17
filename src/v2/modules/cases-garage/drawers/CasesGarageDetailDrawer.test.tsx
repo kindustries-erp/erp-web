@@ -244,26 +244,45 @@ describe("GarageCaseDetailDrawer", () => {
     expect(box).not.toHaveTextContent(/Đồng bộ dữ liệu KGara/);
   });
 
-  it("tab Chi tiết không có cột phải: Thông tin chung ở hàng đầu, thuộc tính và hiệu quả ở hàng dưới hạng mục", async () => {
+  it("tab Chi tiết dùng 2-column với cột phải gồm Thông tin chung, Thuộc tính mặc định, Hiệu quả kinh doanh và thu gọn/mở rộng được", async () => {
     vi.mocked(casesApi.detail).mockResolvedValue({
       ...caseItem({ dataWarnings: ["COST_MISSING"] }),
       customAttributes: { area: "south" },
       quoteDetail: null,
     });
     renderDrawer();
-    const side = await screen.findByTestId("garage-case-entry-view");
-    expect(screen.queryByTestId("drawer-desktop-right-panel")).toBeNull();
-    await waitFor(() => expect(side).toHaveTextContent("Miền Nam"));
-    await waitFor(() => expect(side).toHaveTextContent("44.4%"));
-    expect(side).toHaveTextContent(/Thiếu chi phí hàng|Missing goods cost/);
-    expect(side).toHaveTextContent("Sửa chữa chung");
-    expect(within(side).queryByRole("textbox")).toBeNull();
-    const text = side.textContent ?? "";
-    const general = text.search(/Thông tin chung|General information/);
-    const lines = text.search(/Hạng mục|Line items/);
-    expect(general).toBeGreaterThan(-1);
-    expect(general).toBeLessThan(lines);
-    expect(text.indexOf("Miền Nam")).toBeGreaterThan(lines);
+    const left = await screen.findByTestId("garage-case-entry-view");
+    const right = await screen.findByTestId("drawer-desktop-right-panel");
+    await waitFor(() => expect(right).toHaveTextContent("Miền Nam"));
+    await waitFor(() => expect(right).toHaveTextContent("44.4%"));
+    expect(right).toHaveTextContent(/Thông tin chung|General information/);
+    expect(right).toHaveTextContent(/Thuộc tính mặc định|Default attributes/);
+    expect(right).toHaveTextContent(/Hiệu quả kinh doanh|Business performance/);
+    expect(right).toHaveTextContent(/Thiếu chi phí hàng|Missing goods cost/);
+    expect(right).toHaveTextContent("Sửa chữa chung");
+    expect(within(right).queryByRole("textbox")).toBeNull();
+
+    expect(left).not.toHaveTextContent(/Thông tin chung|General information/);
+    expect(left).not.toHaveTextContent(
+      /Thuộc tính mặc định|Default attributes/,
+    );
+    expect(left).toHaveTextContent(
+      /Tổng kết & cơ cấu chi phí|Quote summary & cost structure/,
+    );
+
+    expect(right).toHaveAttribute("aria-hidden", "false");
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Thu gọn cột thông tin phải|Collapse right panel/i,
+      }),
+    );
+    expect(right).toHaveAttribute("aria-hidden", "true");
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Mở rộng cột thông tin phải|Expand right panel/i,
+      }),
+    );
+    expect(right).toHaveAttribute("aria-hidden", "false");
   });
 
   it("cột phải ở chế độ Tài chính bỏ khối thuộc tính", async () => {

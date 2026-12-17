@@ -22,8 +22,18 @@ import type { GarageCaseConfigFormState } from "../../hooks/useGarageCaseConfigE
 
 export type GarageCaseQuickFocus = "classification";
 
-/** Phần của cột phải: `top` (cảnh báo, Thông tin chung), `bottom` (thuộc tính), `footer` (hiệu quả, tổng kết). */
-export type GarageCaseSidePanelPart = "top" | "bottom" | "footer";
+/**
+ * Phần của cột phải:
+ * - `detail-right`: cột phải 2-column tab Chi tiết (cảnh báo, Thông tin chung, Thuộc tính mặc định, Hiệu quả kinh doanh).
+ * - `summary`: chỉ section Tổng kết & cơ cấu chi phí (đặt ở cuối cột trái).
+ * - `top` / `bottom` / `footer`: giữ tương thích phân mảnh theo vùng.
+ */
+export type GarageCaseSidePanelPart =
+  | "top"
+  | "bottom"
+  | "footer"
+  | "detail-right"
+  | "summary";
 
 export interface GarageCaseSidePanelProps {
   record: GarageCaseDetail;
@@ -94,9 +104,10 @@ export function GarageCaseSidePanel({
     collection: V2ErpResource.GARAGE_VEHICLE_RECEPTIONS,
     action: V2ErpAction.READ,
   });
-  const showTop = !part || part === "top";
-  const showBottom = !part || part === "bottom";
-  const showFooter = !part || part === "footer";
+  const showTop = !part || part === "top" || part === "detail-right";
+  const showBottom = !part || part === "bottom" || part === "detail-right";
+  const showPerformance = !part || part === "footer" || part === "detail-right";
+  const showSummary = !part || part === "footer" || part === "summary";
   return (
     <>
       {showTop && <GarageCaseWarningsSection codes={record.dataWarnings} />}
@@ -140,8 +151,8 @@ export function GarageCaseSidePanel({
           defaultOpenCategory={focusField === "classification"}
         />
       )}
-      {showFooter && <GarageCasePerformance {...performance} />}
-      {showFooter && (
+      {showPerformance && <GarageCasePerformance {...performance} />}
+      {showSummary && (
         <DrawerSection
           collapsible
           title={t(
@@ -150,7 +161,10 @@ export function GarageCaseSidePanel({
           )}
         >
           <V2Stack gap="sm">
-            <GarageQuoteSummary record={record} wide={part === "footer"} />
+            <GarageQuoteSummary
+              record={record}
+              wide={part === "footer" || part === "summary"}
+            />
             <GarageQuoteCostStructure {...performance} />
           </V2Stack>
         </DrawerSection>

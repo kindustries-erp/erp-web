@@ -198,13 +198,12 @@ export function CasesGarageDetailDrawer({
           onSelectCase: guard.selectCase,
           entryForm: entry,
           onRevert: onRevert && ((target) => void onRevert(target)),
-          // Tab Chi tiết không dùng cột phải: bảng hạng mục trải hết chiều ngang.
+          // Tab Chi tiết dùng cột phải 2-column có thể thu gọn/mở rộng; chỉ giữ Tổng kết ở footer cột trái.
           entryAside: {
-            top: sidePanel(false, "top"),
-            bottom: sidePanel(false, "bottom"),
-            footer: sidePanel(false, "footer"),
+            footer: sidePanel(false, "summary"),
           },
         })}
+        rightPanel={sidePanel(false, "detail-right")}
         financialsRightPanel={sidePanel(true)}
       />
       <GarageCasePrintFrame printer={printer} PrintHeader={PrintHeader} />

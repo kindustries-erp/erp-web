@@ -24,7 +24,10 @@ export enum GarageEntryLineColumn {
 }
 
 const C = GarageEntryLineColumn;
-const LAYOUT: Record<GarageEntryLineColumn, V2DrawerLinesLayout> = {
+export const GARAGE_ENTRY_LINE_LAYOUT: Record<
+  GarageEntryLineColumn,
+  V2DrawerLinesLayout
+> = {
   [C.INDEX]: { width: 36, align: "right" },
   [C.TYPE]: { width: 56, align: "center" },
   [C.CODE]: { width: 120 },
@@ -57,15 +60,32 @@ const FALLBACK: Record<GarageEntryLineColumn, string> = {
   [C.ACTIONS]: "",
 };
 
+const TAX_COLUMNS = new Set<GarageEntryLineColumn>([
+  C.TAX_RATE,
+  C.TAX_AMOUNT,
+  C.AFTER_TAX_AMOUNT,
+]);
+
+export function getGarageEntryVisibleColumns(
+  showTax = true,
+): GarageEntryLineColumn[] {
+  return Object.values(GarageEntryLineColumn).filter(
+    (id) => showTax || !TAX_COLUMNS.has(id),
+  );
+}
+
 export function buildGarageEntryLineColumns(
   t: Translate,
+  showTax = true,
 ): V2DrawerLinesColumn[] {
-  return Object.values(GarageEntryLineColumn).map((id) => ({
+  return getGarageEntryVisibleColumns(showTax).map((id) => ({
     id,
     header:
       id === C.INDEX || id === C.ACTIONS
         ? FALLBACK[id]
-        : t(`v2.garageCaseEntry.columns.${id}`, FALLBACK[id]),
-    ...LAYOUT[id],
+        : id === C.AMOUNT && !showTax
+          ? t("v2.garageCaseEntry.columns.amountNoTax", "Thành tiền")
+          : t(`v2.garageCaseEntry.columns.${id}`, FALLBACK[id]),
+    ...GARAGE_ENTRY_LINE_LAYOUT[id],
   }));
 }

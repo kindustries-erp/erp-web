@@ -129,7 +129,7 @@ try {
   await step("G2 Tổng quan theo khách hàng", page, async () => {
     const analytics = response(
       page,
-      "/analytics",
+      "/overview",
       (q) => q.get("groupBy") === "customer",
     );
     await pickGroupBy(page, "customer");
@@ -142,7 +142,7 @@ try {
     await shot(page, "G2-overview-customer");
     const again = response(
       page,
-      "/analytics",
+      "/overview",
       (q) => q.get("groupBy") === "customer",
     );
     await page.reload({ waitUntil: "domcontentloaded" });
@@ -301,7 +301,7 @@ try {
     const box = await selectButton(m).boundingBox();
     const analytics = response(
       m,
-      "/analytics",
+      "/overview",
       (q) => q.get("groupBy") === "party",
     );
     await pickGroupBy(m, "party");

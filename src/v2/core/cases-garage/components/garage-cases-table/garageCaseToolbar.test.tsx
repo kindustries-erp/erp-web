@@ -103,7 +103,7 @@ describe("buildGarageCaseRowActions", () => {
     expect(actions[2].disabledReason).toContain("không có quyền");
   });
 
-  it("có onPrint thì thêm nhóm In báo giá với 2 lựa chọn in", () => {
+  it("có onPrint thì thêm nhóm In báo giá với 2 lựa chọn in và xuất Excel", () => {
     const onPrint = vi.fn();
     const item = caseItem();
     const groups = buildGarageCaseRowActions({
@@ -118,6 +118,7 @@ describe("buildGarageCaseRowActions", () => {
     expect(printGroup?.items.map((i) => i.label)).toEqual([
       "Báo giá sửa chữa",
       "Lợi nhuận dự kiến",
+      "Xuất Excel báo giá",
     ]);
     printGroup?.items.forEach((action) => action.onClick());
     expect(onPrint).toHaveBeenNthCalledWith(
@@ -129,6 +130,11 @@ describe("buildGarageCaseRowActions", () => {
       2,
       item,
       GarageCasePrintKind.EXPECTED_PROFIT,
+    );
+    expect(onPrint).toHaveBeenNthCalledWith(
+      3,
+      item,
+      GarageCasePrintKind.REPAIR_QUOTE_EXCEL,
     );
   });
 });

@@ -101,7 +101,7 @@ try {
       const title = page.getByText("Tổng 1 dòng đã chọn");
       await title.waitFor();
       const hasBalance = await page
-        .getByText("Còn nợ", { exact: true })
+        .getByText("Tổng phải thu", { exact: true })
         .first()
         .isVisible();
       check("S3 bấm chip: popover liệt kê tổng dòng đã chọn", hasBalance);

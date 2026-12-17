@@ -1,4 +1,4 @@
-import { V2Stack, V2Switch, V2Text } from "@/v2/shared/components";
+import { V2InfoHint, V2Stack, V2Switch, V2Text } from "@/v2/shared/components";
 import { Checkbox } from "@/v2/shared/ui/checkbox";
 import {
   applyGarageCaseQuoteChange,
@@ -11,6 +11,8 @@ export interface GarageCaseEntryInvoiceControlsProps {
   quoteValues: GarageCaseQuoteDraft;
   onQuoteChange?: (draft: GarageCaseQuoteDraft) => void;
   t: (key: string, fallback?: string) => string;
+  /** Thu gọn mô tả thành icon `V2InfoHint` khi đặt trên thanh header bảng. */
+  compact?: boolean;
 }
 
 /** Thanh bật/tắt gộp: "Xuất hóa đơn" và "Xe bảo hiểm" (bật bảo hiểm tự động bật xuất hóa đơn). */
@@ -20,6 +22,7 @@ export function GarageCaseEntryInvoiceControls({
   quoteValues,
   onQuoteChange,
   t,
+  compact = false,
 }: GarageCaseEntryInvoiceControlsProps) {
   const invoiceLabel = t("v2.garageCaseEntry.wantsInvoice", "Xuất hóa đơn");
   const insuranceLabel = t(
@@ -33,6 +36,20 @@ export function GarageCaseEntryInvoiceControls({
       applyGarageCaseQuoteChange(quoteValues, "wantsInvoice", next),
     );
   };
+
+  const invoiceHint = insuranceLocked
+    ? t(
+        "v2.garageCaseEntry.wantsInvoiceInsuranceRequiredHint",
+        "Bắt buộc xuất hóa đơn khi kích hoạt xe bảo hiểm",
+      )
+    : t(
+        "v2.garageCaseEntry.wantsInvoiceHint",
+        "Tự bật khi có hạng mục nhập thuế suất",
+      );
+  const insuranceHint = t(
+    "v2.garageCaseEntry.insuranceSection.toggleHint",
+    "Bật nếu phiếu có bảo hiểm thanh toán (miễn thường, giảm trừ & BH trả)",
+  );
 
   return (
     <V2Stack gap="sm" className="flex-row flex-wrap items-center gap-x-6">
@@ -57,17 +74,13 @@ export function GarageCaseEntryInvoiceControls({
           >
             {invoiceLabel}
           </V2Text>
-          <V2Text variant="caption" color="muted">
-            {insuranceLocked
-              ? t(
-                  "v2.garageCaseEntry.wantsInvoiceInsuranceRequiredHint",
-                  "Bắt buộc xuất hóa đơn khi kích hoạt xe bảo hiểm",
-                )
-              : t(
-                  "v2.garageCaseEntry.wantsInvoiceHint",
-                  "Tự bật khi có hạng mục nhập thuế suất",
-                )}
-          </V2Text>
+          {compact ? (
+            <V2InfoHint ariaLabel={invoiceLabel} content={invoiceHint} />
+          ) : (
+            <V2Text variant="caption" color="muted">
+              {invoiceHint}
+            </V2Text>
+          )}
         </V2Stack>
       ) : (
         <V2Stack gap="sm" className="flex-row items-center">
@@ -107,12 +120,13 @@ export function GarageCaseEntryInvoiceControls({
               : t("v2.garageCaseEntry.quote.no", "Không")}
           </V2Text>
         )}
-        <V2Text variant="caption" color="muted">
-          {t(
-            "v2.garageCaseEntry.insuranceSection.toggleHint",
-            "Bật nếu phiếu có bảo hiểm thanh toán (miễn thường, giảm trừ & BH trả)",
-          )}
-        </V2Text>
+        {compact ? (
+          <V2InfoHint ariaLabel={insuranceLabel} content={insuranceHint} />
+        ) : (
+          <V2Text variant="caption" color="muted">
+            {insuranceHint}
+          </V2Text>
+        )}
       </V2Stack>
     </V2Stack>
   );

@@ -2,6 +2,7 @@ import {
   Columns3,
   Copy,
   Eye,
+  FileSpreadsheet,
   Network,
   Pencil,
   PictureInPicture2,
@@ -182,6 +183,15 @@ export const buildGarageCaseRowActions =
                   icon: <Printer className={ICON} />,
                   onClick: () =>
                     ctx.onPrint!(item, GarageCasePrintKind.EXPECTED_PROFIT),
+                },
+                {
+                  label: t(
+                    "v2.garageCasePrint.menu.repairQuoteExcel",
+                    "Xuất Excel báo giá",
+                  ),
+                  icon: <FileSpreadsheet className={ICON} />,
+                  onClick: () =>
+                    ctx.onPrint!(item, GarageCasePrintKind.REPAIR_QUOTE_EXCEL),
                 },
               ],
             },

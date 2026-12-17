@@ -35,6 +35,10 @@ import {
   buildGarageCasesToolbarCreate,
   MAX_COMPARE_CASES,
 } from "./garageCasesTab.actions";
+import {
+  useGarageCasesBulkVoucher,
+  type GarageCasesBulkVoucher,
+} from "./useGarageCasesBulkVoucher";
 
 export const GARAGE_CASES_TABLE_ID = "v2-garage-cases-table";
 const OPTIONS_PAGE_SIZE = 20;
@@ -57,6 +61,8 @@ export interface GarageCasesListTab {
   compareIds: string[] | null;
   openCompare: (ids: string[]) => void;
   closeCompare: () => void;
+  /** Tạo phiếu thu/chi từ các phiếu đang chọn (drawer thu chi do trang gắn). */
+  bulkVoucher: GarageCasesBulkVoucher;
 }
 
 /** Cấu hình tab Phiếu dịch vụ: cột, chế độ xem, dữ liệu và thao tác trên dòng. */
@@ -90,6 +96,12 @@ export function useGarageCasesListTab({
   const tableParams = React.useRef<CaseListParams>({});
   const getTableParams = React.useCallback(() => tableParams.current, []);
   const { printer: rowPrinter, printRow } = useGarageCaseRowPrint();
+  const bulkVoucher = useGarageCasesBulkVoucher();
+  const {
+    rememberRows,
+    openVoucher,
+    canCreate: canCreateVoucher,
+  } = bulkVoucher;
 
   const { save, isSaving } = useCaseConfigMutation({
     onSuccess: () =>
@@ -236,6 +248,10 @@ export function useGarageCasesListTab({
         selectedCount: selectedKeys.length,
         onCompare: () =>
           setCompareIds(selectedKeys.slice(0, MAX_COMPARE_CASES)),
+        voucher: {
+          canCreate: canCreateVoucher,
+          onCreate: (type) => openVoucher(type, selectedKeys),
+        },
       }),
       create: buildGarageCasesToolbarCreate({
         t,
@@ -251,6 +267,8 @@ export function useGarageCasesListTab({
       statusGroup,
       setStatusGroup,
       selectedKeys,
+      canCreateVoucher,
+      openVoucher,
       canCreate,
       openNew,
       onOpenExport,
@@ -291,7 +309,9 @@ export function useGarageCasesListTab({
         React.useEffect(() => {
           tableParams.current = params;
         }, [params]);
-        return useCasesListQuery(query, onListError, statusGroup);
+        const data = useCasesListQuery(query, onListError, statusGroup);
+        React.useEffect(() => rememberRows(data.items), [data.items]);
+        return data;
       },
     }),
     [
@@ -306,6 +326,7 @@ export function useGarageCasesListTab({
       selectedKeys,
       toolbar,
       onListError,
+      rememberRows,
     ],
   );
 
@@ -316,5 +337,6 @@ export function useGarageCasesListTab({
     compareIds,
     openCompare,
     closeCompare,
+    bulkVoucher,
   };
 }

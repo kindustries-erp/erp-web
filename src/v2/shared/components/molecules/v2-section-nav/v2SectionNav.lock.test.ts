@@ -74,3 +74,37 @@ describe("createV2SectionLock", () => {
     expect(spy).toHaveBeenCalledTimes(4);
   });
 });
+
+describe("createV2SectionLock: còn phải cuộn (expectScroll)", () => {
+  let root: HTMLDivElement;
+  beforeEach(() => {
+    vi.useFakeTimers();
+    root = document.createElement("div");
+    document.body.appendChild(root);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    root.remove();
+  });
+
+  it("cuộn mượt bắt đầu muộn: không mở khóa ở mốc chờ ban đầu", () => {
+    const lock = createV2SectionLock(root, null);
+    lock.lock("note", true);
+    vi.advanceTimersByTime(V2_SECTION_LOCK_START_MS + 300);
+    expect(lock.current()).toBe("note");
+    lock.onScroll();
+    vi.advanceTimersByTime(V2_SECTION_LOCK_IDLE_MS);
+    expect(lock.current()).toBeNull();
+    lock.dispose();
+  });
+
+  it("không có cuộn nào vẫn mở khóa ở mốc tối đa", () => {
+    const lock = createV2SectionLock(root, null);
+    lock.lock("note", true);
+    vi.advanceTimersByTime(V2_SECTION_LOCK_MAX_MS - 1);
+    expect(lock.current()).toBe("note");
+    vi.advanceTimersByTime(1);
+    expect(lock.current()).toBeNull();
+    lock.dispose();
+  });
+});

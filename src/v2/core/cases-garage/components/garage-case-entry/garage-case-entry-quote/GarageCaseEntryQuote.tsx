@@ -21,15 +21,13 @@ import { GarageCaseEntryQuoteDiscount } from "./GarageCaseEntryQuoteDiscount";
 import { GarageCaseEntryQuoteInput } from "./GarageCaseEntryQuoteInput";
 import { GarageCaseEntryQuoteRateInput } from "./GarageCaseEntryQuoteRateInput";
 
-/** Các field bảo hiểm đã tách sang section riêng `Bảo hiểm & Giảm trừ`. */
+/** Các field bảo hiểm đã tách sang section/bảng trên (giữ `assessorName` và `insurerCommissionAmount` ở Thông tin báo giá). */
 export const GARAGE_CASE_INSURANCE_QUOTE_KEYS: ReadonlySet<GarageCaseQuoteKey> =
   new Set([
     "isInsuranceVehicle",
     "insurerReceivableAmount",
     "deductibleAmount",
     "penaltyAmount",
-    "insurerCommissionAmount",
-    "assessorName",
   ]);
 
 export interface GarageCaseEntryQuoteProps {
