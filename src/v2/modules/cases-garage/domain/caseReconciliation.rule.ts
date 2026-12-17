@@ -1,5 +1,8 @@
 import type { ReconciliationChange } from "@/v2/core/reconciliation";
-import type { GarageReconApiChange } from "./caseReconciliation.type";
+import type {
+  GarageReconApiChange,
+  GarageReconLinkTarget,
+} from "./caseReconciliation.type";
 
 const money = (formatMoney: (value: number) => string, raw: string | null) =>
   raw === null || raw === "" ? null : formatMoney(Number(raw));
@@ -16,10 +19,32 @@ export function createSummary(
   return [head, f.method, f.content].filter(Boolean).join(" · ");
 }
 
-/** Đổi thay đổi của API garage sang dạng chung của core đối chiếu. */
+/** Gắn chứng từ: "Sao kê NH-001 · PT-01" hoặc "Hóa đơn 1C26TAA 123". */
+export function linkSummary(
+  change: GarageReconApiChange,
+  targetLabel: (target: GarageReconLinkTarget) => string,
+): string {
+  const head = [change.target ? targetLabel(change.target) : null, change.after]
+    .filter(Boolean)
+    .join(" ");
+  return [head, change.voucherCode].filter(Boolean).join(" · ");
+}
+
+function linkCodeOf(
+  change: GarageReconApiChange,
+  formatMoney: (value: number) => string,
+  targetLabel: (target: GarageReconLinkTarget) => string,
+): string | null {
+  if (change.kind === "CREATE") return createSummary(change, formatMoney);
+  if (change.kind === "LINK_ADD") return linkSummary(change, targetLabel);
+  return change.voucherCode;
+}
+
+/** Đổi thay đổi của API garage sang dạng chung của core đối chiếu. CREATE và LINK_ADD chọn được. */
 export function toReconciliationChange(
   change: GarageReconApiChange,
   formatMoney: (value: number) => string,
+  targetLabel: (target: GarageReconLinkTarget) => string = (t) => t,
 ): ReconciliationChange {
   const isAmount = change.field === "amount";
   const label = (raw: string | null) =>
@@ -28,10 +53,7 @@ export function toReconciliationChange(
     id: change.id,
     kind: change.kind,
     entityCode: change.caseCode,
-    linkCode:
-      change.kind === "CREATE"
-        ? createSummary(change, formatMoney)
-        : change.voucherCode,
+    linkCode: linkCodeOf(change, formatMoney, targetLabel),
     field: change.field,
     before: change.before,
     after: change.after,
@@ -40,6 +62,6 @@ export function toReconciliationChange(
     afterLabel: label(change.after),
     currentLabel: label(change.current),
     conflict: change.conflict,
-    selectable: change.kind === "CREATE",
+    selectable: change.kind === "CREATE" || change.kind === "LINK_ADD",
   };
 }

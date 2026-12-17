@@ -31,12 +31,18 @@ const renderDrawer = (target: { caseId?: string; caseCode?: string } | null) =>
     </QueryClientProvider>,
   );
 
-const change = (id: string, kind: "CREATE" | "MISMATCH") => ({
+const change = (id: string, kind: "CREATE" | "MISMATCH" | "LINK_ADD") => ({
   id,
   kind,
   entityCode: "GR-PDV-1",
-  linkCode: kind === "CREATE" ? "Thu 100.000 · Tiền mặt" : "PT-1",
-  field: kind === "CREATE" ? null : "amount",
+  linkCode:
+    kind === "CREATE"
+      ? "Thu 100.000 · Tiền mặt"
+      : kind === "LINK_ADD"
+        ? "Hóa đơn 1C26TAA 123"
+        : "PT-1",
+  field:
+    kind === "MISMATCH" ? "amount" : kind === "LINK_ADD" ? "invoice" : null,
   before: null,
   after: "100000.00",
   current: null,
@@ -44,7 +50,7 @@ const change = (id: string, kind: "CREATE" | "MISMATCH") => ({
   afterLabel: "100.000",
   currentLabel: null,
   conflict: false,
-  selectable: kind === "CREATE",
+  selectable: kind !== "MISMATCH",
 });
 
 describe("GarageCaseReconciliationDrawer", () => {
@@ -65,7 +71,7 @@ describe("GarageCaseReconciliationDrawer", () => {
     expect(screen.queryByText("Kỳ phiếu dịch vụ")).toBeNull();
   });
 
-  it("xem trước: chỉ phiếu tạo mới được chọn, nút Tạo N phiếu mở xác nhận", async () => {
+  it("xem trước: tạo phiếu và gắn chứng từ được chọn, dòng lệch chỉ xem, nút Áp dụng N dòng mở xác nhận", async () => {
     port.history.mockResolvedValue({
       items: [],
       pagination: { page: 1, totalPages: 0, total: 0 },
@@ -73,19 +79,28 @@ describe("GarageCaseReconciliationDrawer", () => {
     port.preview.mockResolvedValue({
       batchId: "b1",
       errors: [],
-      changes: [change("a", "CREATE"), change("b", "MISMATCH")],
+      changes: [
+        change("a", "CREATE"),
+        change("b", "MISMATCH"),
+        change("c", "LINK_ADD"),
+      ],
     });
     renderDrawer({});
     const input = document.querySelector('input[type="file"]')!;
     fireEvent.change(input, {
       target: { files: [new File(["x"], "doi-chieu.xlsx")] },
     });
-    const apply = () => screen.queryByRole("button", { name: /Tạo 1 phiếu/ });
+    const apply = () =>
+      screen.queryByRole("button", { name: /Áp dụng 2 dòng/ });
     await waitFor(() => expect(apply()).toBeEnabled());
     expect(screen.getAllByText("Chỉ xem").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Gắn chứng từ").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Hóa đơn 1C26TAA 123").length).toBeGreaterThan(
+      0,
+    );
     fireEvent.click(apply()!);
     expect(
-      screen.getAllByText("Tạo phiếu thu chi từ file đối chiếu").length,
+      screen.getAllByText("Áp dụng file đối chiếu").length,
     ).toBeGreaterThan(0);
     expect(port.apply).not.toHaveBeenCalled();
   });

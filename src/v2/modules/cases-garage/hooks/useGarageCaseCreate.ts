@@ -2,16 +2,12 @@ import * as React from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   applyGarageCaseLinesChange,
-  buildGarageCaseConfigPayload,
-  buildGarageCaseCreatePayload,
   createNewGarageCaseLineDraft,
   GarageCaseEntrySaveStep,
   validateGarageCaseEntryDraft,
   type GarageCaseConfigDraft,
   type GarageCaseConfigOptions,
-  type GarageCaseConfigPayload,
   type GarageCaseCreatePayload,
-  type GarageCaseDetail,
   type GarageCaseEntryDraft,
   type GarageCaseEntryErrors,
   type GarageCaseEntryForm,
@@ -24,6 +20,11 @@ import { casesApi } from "../api/casesApi";
 import { casesKeys } from "../api/queries/casesKeys";
 import { invalidateCaseData } from "../api/queries/invalidateCaseData";
 import { GARAGE_CASE_ENTRY_FAILED_KEYS } from "./garageCaseEntrySave.config";
+import {
+  buildCreateConfigPayload,
+  buildCreatePayload,
+  EMPTY_CONFIG,
+} from "./garageCaseCreatePayload.helper";
 import { useGarageCaseCreateSource } from "./useGarageCaseCreateSource";
 import { useGarageCasePlateLookup } from "./useGarageCasePlateLookup";
 
@@ -32,48 +33,10 @@ const toast = (title: string, variant: "success" | "destructive") =>
 
 /** Phiếu phải là phiếu ERP (SĐT bắt buộc), không phải phiếu đồng bộ KGara. */
 const NATIVE = { origin: "NATIVE" } as const;
-const NATIVE_RECORD = {
-  origin: "NATIVE",
-  accountKey: null,
-  classification: null,
-} as unknown as GarageCaseDetail;
-const EMPTY_CONFIG: GarageCaseConfigDraft = {
-  categoryId: null,
-  excludeFromReports: false,
-  excludeFromDebt: false,
-  internalNotes: "",
-  attributes: {},
-};
-
-function buildCreateConfigPayload(
-  config: GarageCaseConfigDraft,
-  options: GarageCaseConfigOptions | undefined,
-): GarageCaseConfigPayload {
-  if (options) {
-    return buildGarageCaseConfigPayload(
-      NATIVE_RECORD,
-      EMPTY_CONFIG,
-      config,
-      options,
-    );
-  }
-  const payload: GarageCaseConfigPayload = {};
-  if (config.categoryId !== null) payload.categoryId = config.categoryId;
-  if (config.excludeFromReports) payload.excludeFromReports = true;
-  if (config.excludeFromDebt) payload.excludeFromDebt = true;
-  if (config.internalNotes.trim()) {
-    payload.internalNotes = config.internalNotes.trim();
-  }
-  if (Object.keys(config.attributes).length > 0) {
-    payload.customAttributes = config.attributes;
-  }
-  return payload;
-}
-
 interface Session {
   /** Nguồn điền sẵn của bản nháp (chuỗi rỗng: phiếu độc lập); đổi thì dựng lại bản nháp. */
   key: string;
-  /** Số chứng từ tự nhập; rỗng thì backend tự sinh (`VV-YYMM-NNNN`). */
+  /** Số chứng từ tự nhập; rỗng thì backend tự sinh (`GR-PDVYYMM-XXXX`, xe ngoài `OJ-PDVYYMM-XXXX`). */
   caseCode: string;
   draft: GarageCaseEntryDraft;
   errors: GarageCaseEntryErrors | null;
@@ -156,11 +119,7 @@ export function useGarageCaseCreate(
       );
       return;
     }
-    const basePayload = buildGarageCaseCreatePayload(active.draft);
-    const trimmedCode = active.caseCode.trim();
-    const payload: GarageCaseCreatePayload = trimmedCode
-      ? { ...basePayload, caseCode: trimmedCode }
-      : basePayload;
+    const payload = buildCreatePayload(active);
     try {
       let caseId: string | null;
       let caseCode: string | null | undefined;

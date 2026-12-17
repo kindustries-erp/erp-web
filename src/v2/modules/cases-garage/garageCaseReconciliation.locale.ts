@@ -11,22 +11,30 @@ export const garageCaseReconciliationLocale = {
     titleCase: "Đối chiếu thu chi {{code}}",
     export: {
       range: "Kỳ phiếu dịch vụ",
-      hint: "File liệt kê phiếu dịch vụ và phiếu thu chi đang có. Điền thêm khoản thu, chi vào các dòng trống rồi tải lên lại.",
+      hint: 'Sheet Đối chiếu: mỗi PDV có một dòng in đậm nền xám với đủ cột như "Chi tiết trong kỳ" của báo cáo garage (chỉ để xem), ngay dưới là các phiếu thu chi của PDV đó. Ghi phiếu mới vào dòng trống dưới PDV, điền Mã dòng tiền để gắn sao kê. Sheet Hóa đơn: điền hóa đơn cần gắn vào PDV. Ô có (*) là bắt buộc, hàng 2 là ví dụ. Điền xong thì tải lên lại.',
     },
     preview: {
-      empty: "File không có khoản thu chi mới nào so với hệ thống",
-      apply: "Tạo {{count}} phiếu",
-      confirmTitle: "Tạo phiếu thu chi từ file đối chiếu",
+      empty: "File không có khoản thu chi hay chứng từ mới nào so với hệ thống",
+      apply: "Áp dụng {{count}} dòng",
+      confirmTitle: "Áp dụng file đối chiếu",
       confirmMessage:
-        "Tạo {{count}} phiếu thu chi theo file. Phiếu thu sẽ giảm công nợ của phiếu dịch vụ ngay.",
+        "Tạo phiếu thu chi và gắn sao kê, hóa đơn theo {{count}} dòng đã chọn. Phiếu thu sẽ giảm công nợ của phiếu dịch vụ ngay.",
       conflictWarning:
         "Trong đó {{count}} phiếu dịch vụ đã có thay đổi thu chi sau khi tải file, có thể tạo trùng.",
-      applied: "Đã tạo {{count}} phiếu thu chi",
+      applied: "Đã áp dụng {{count}} dòng",
     },
     change: {
       voucher: "Mã PDV",
-      target: "Phiếu / cột",
+      target: "Phiếu / chứng từ / cột",
+      kinds: {
+        LINK_ADD: "Gắn chứng từ",
+      },
+      targets: {
+        MANAGEMENT: "Sao kê",
+        INVOICE: "Hóa đơn",
+      },
       fields: {
+        invoice: "Hóa đơn",
         type: "Loại",
         date: "Ngày",
         payer: "Bên trả",
@@ -41,10 +49,12 @@ export const garageCaseReconciliationLocale = {
     },
     revert: {
       title: "Hoàn tác lô đối chiếu",
-      message: "Hủy {{count}} phiếu thu chi đã tạo từ lô này.",
+      message:
+        "Hủy phiếu thu chi và gỡ sao kê, hóa đơn đã gắn từ lô này ({{count}} dòng).",
       skipped:
-        "{{count}} phiếu đã bị sửa sau đó, giữ nguyên để xử lý tay: {{codes}}",
-      nothing: "Mọi phiếu đã bị sửa hoặc hủy, không còn gì để hoàn tác.",
+        "{{count}} dòng đã bị sửa hoặc gỡ sau đó, giữ nguyên để xử lý tay: {{codes}}",
+      nothing:
+        "Mọi phiếu và liên kết đã bị sửa, hủy hoặc gỡ; không còn gì để hoàn tác.",
     },
   },
   en: {
@@ -53,22 +63,30 @@ export const garageCaseReconciliationLocale = {
     titleCase: "Reconcile payments of {{code}}",
     export: {
       range: "Service case period",
-      hint: "The file lists the service cases with their current vouchers. Add receipts and payments on the blank rows, then upload it back.",
+      hint: "Reconcile sheet: each service case has a bold grey row with the same columns as the garage report's period detail (view only), followed by that case's vouchers. Add new vouchers on the blank rows under the case and fill the cashflow code to link a bank statement. Invoices sheet: invoices to link to a case. Cells marked (*) are required and row 2 is an example. Upload it back when done.",
     },
     preview: {
-      empty: "The file has no new receipts or payments",
-      apply: "Create {{count}} vouchers",
-      confirmTitle: "Create vouchers from the reconciliation file",
+      empty: "The file has no new receipts, payments or documents",
+      apply: "Apply {{count}} rows",
+      confirmTitle: "Apply the reconciliation file",
       confirmMessage:
-        "Create {{count}} vouchers from the file. Receipts reduce the service case debt right away.",
+        "Create vouchers and link statements and invoices for the {{count}} selected rows. Receipts reduce the service case debt right away.",
       conflictWarning:
         "{{count}} service cases changed after the file was downloaded; vouchers may be duplicated.",
-      applied: "Created {{count}} vouchers",
+      applied: "Applied {{count}} rows",
     },
     change: {
       voucher: "Case code",
-      target: "Voucher / column",
+      target: "Voucher / document / column",
+      kinds: {
+        LINK_ADD: "Link document",
+      },
+      targets: {
+        MANAGEMENT: "Statement",
+        INVOICE: "Invoice",
+      },
       fields: {
+        invoice: "Invoice",
         type: "Type",
         date: "Date",
         payer: "Payer",
@@ -83,10 +101,12 @@ export const garageCaseReconciliationLocale = {
     },
     revert: {
       title: "Revert reconciliation batch",
-      message: "Cancel {{count}} vouchers created by this batch.",
+      message:
+        "Cancel the vouchers and unlink the statements and invoices this batch added ({{count}} rows).",
       skipped:
-        "{{count}} vouchers were edited later and are kept for manual handling: {{codes}}",
-      nothing: "Every voucher was edited or cancelled, nothing to revert.",
+        "{{count}} rows were edited or unlinked later and are kept for manual handling: {{codes}}",
+      nothing:
+        "Every voucher and link was edited, cancelled or removed; nothing to revert.",
     },
   },
 };

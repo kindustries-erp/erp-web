@@ -2,9 +2,11 @@
 // A. Tìm qua API một PDV còn phải thu > 5.000, ưu tiên PDV khác chi nhánh shell đang chọn
 //    (đối chiếu không lọc chi nhánh nên vẫn phải mở và tải file được).
 // B. Mở drawer PDV, bấm "Đối chiếu thu chi" ở chân drawer: drawer đối chiếu riêng PDV, không có ô khoảng ngày.
-// C. Tải file, điền 1 phiếu thu 1.000 vào dòng trống, upload: bảng khác biệt có "Tạo phiếu", nút "Tạo 1 phiếu"
-//    ở footer, chưa ghi DB. Xác nhận: tạo phiếu, công nợ PDV giảm 1.000.
-// D. Tab Lịch sử: hoàn tác lô, công nợ trở lại.
+// C. Tải file (tiêu đề (*), hàng 2 ví dụ VD, sheet Hóa đơn), điền 1 phiếu thu 1.000 vào dòng trống và
+//    1 hóa đơn smoke (tạo qua API) vào sheet Hóa đơn, upload: bảng khác biệt có "Tạo phiếu" và "Gắn chứng từ"
+//    (Hóa đơn ...), nút "Áp dụng 2 dòng" ở footer, chưa ghi DB. Xác nhận: tạo phiếu, công nợ giảm 1.000, gắn hóa đơn.
+// D. Tab Lịch sử: hoàn tác lô, công nợ trở lại, hóa đơn gỡ khỏi PDV.
+// KINDU-5023: hóa đơn E2E xóa mềm ở `finally`.
 // E. Menu "Thao tác" đầu trang có "Đối chiếu thu chi" mở drawer theo kỳ (có ô khoảng ngày).
 // GHI DB và R2: chỉ chạy trên DB dev/test (`erp_demo`). `finally` hủy phiếu còn sót.
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin).
@@ -163,6 +165,29 @@ const caseCode = unwrap(
 let before = 0;
 let applied = false;
 let voucherIds = [];
+const headerOf = (ws) =>
+  (ws.getRow(1).values ?? []).map((h) =>
+    typeof h === "string" ? h.replace(/\s*\(\*\)$/, "") : h,
+  );
+const linkedInvoiceIds = async () => {
+  const d = unwrap(
+    await api("GET", `/api/v2/cases-garage/${caseId}/linked-invoices`),
+  );
+  const list = Array.isArray(d) ? d : (d?.items ?? []);
+  return list.map((x) => x.invoiceId ?? x.invoice?.id ?? x.id);
+};
+const SERIAL = "E2E26";
+const INVOICE_NO = String(Date.now() % 10_000_000);
+const invoice = unwrap(
+  await api("POST", "/api/v2/invoices", {
+    invoiceNo: INVOICE_NO,
+    serialNo: SERIAL,
+    invoiceDate: new Date().toISOString().slice(0, 10),
+    direction: "OUT",
+  }),
+);
+const invoiceId = invoice?.id ?? null;
+check("A2 tạo hóa đơn E2E", Boolean(invoiceId));
 
 try {
   await step("B1 mở đối chiếu từ drawer PDV", page, async () => {
@@ -178,7 +203,7 @@ try {
     check("B1 mở đối chiếu từ drawer PDV, không có ô kỳ", range === 0);
   });
 
-  await step("C1 tải file, điền 1 phiếu thu", page, async () => {
+  await step("C1 tải file, điền 1 phiếu thu và 1 hóa đơn", page, async () => {
     const download = page.waitForEvent("download", { timeout: 60000 });
     await page.getByRole("button", { name: "Tải file Excel" }).click();
     const path = `${SHOTS}gcrecon.xlsx`;
@@ -186,11 +211,23 @@ try {
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.readFile(path);
     const ws = wb.getWorksheet("Đối chiếu");
-    const headers = ws.getRow(1).values;
+    const headers = headerOf(ws);
     const col = (name) => headers.indexOf(name);
+    const marked = ws.getRow(1).getCell(col("Loại")).value === "Loại (*)";
+    const example = ws.getRow(2).getCell(col("Khóa dòng")).value === "VD";
+    // Dòng PDV (Khóa dòng CASE:) mang cột "Chi tiết trong kỳ", in đậm; dòng phiếu nằm ngay dưới.
+    const isCaseRow = (r) =>
+      String(r.getCell(col("Khóa dòng")).value ?? "").startsWith("CASE:");
+    const caseRow = ws.getRow(3);
+    const pnlRow =
+      isCaseRow(caseRow) &&
+      caseRow.getCell(col("Mã PDV")).value === caseCode &&
+      col("Tổng Doanh thu") > 0 &&
+      col("Hóa đơn đã gắn") > 0 &&
+      caseRow.getCell(col("Mã PDV")).font?.bold === true;
     let blank = 0;
     ws.eachRow((r, n) => {
-      if (n === 1 || blank) return;
+      if (n <= 2 || blank || isCaseRow(r)) return;
       const filled = ["Mã phiếu", "Loại", "Số tiền"].some(
         (h) => r.getCell(col(h)).value,
       );
@@ -205,11 +242,27 @@ try {
     row.getCell(col("Phương thức")).value = "Tiền mặt";
     row.getCell(col("Nội dung")).value = "1. KH thanh toán";
     row.getCell(col("Ghi chú")).value = "[E2E] đối chiếu PDV";
+    const inv = wb.getWorksheet("Hóa đơn");
+    const ih = inv ? headerOf(inv) : [];
+    if (inv) {
+      let free = 3;
+      while (inv.getRow(free).getCell(ih.indexOf("Mã PDV")).value) free++;
+      const r = inv.getRow(free);
+      r.getCell(ih.indexOf("Mã PDV")).value = caseCode;
+      r.getCell(ih.indexOf("Chiều")).value = "Ra";
+      r.getCell(ih.indexOf("Ký hiệu")).value = SERIAL;
+      r.getCell(ih.indexOf("Số HĐ")).value = INVOICE_NO;
+    }
     await wb.xlsx.writeFile(`${SHOTS}gcrecon-sua.xlsx`);
     check(
-      "C1 file có dòng trống của PDV, ô Loại có dropdown",
-      blank > 1 && typeList === "list",
-      `blank=${blank} type=${typeList}`,
+      "C1 file: tiêu đề (*), hàng 2 ví dụ, hàng 3 dòng PDV theo Chi tiết trong kỳ, dòng trống của PDV, ô Loại có dropdown, có sheet Hóa đơn",
+      marked &&
+        example &&
+        pnlRow &&
+        blank > 3 &&
+        typeList === "list" &&
+        Boolean(inv),
+      `marked=${marked} example=${example} pnl=${pnlRow} blank=${blank} type=${typeList} inv=${Boolean(inv)}`,
     );
   });
 
@@ -220,21 +273,23 @@ try {
       .locator("input[type=file]")
       .setInputFiles(`${SHOTS}gcrecon-sua.xlsx`);
     const res = await wait;
-    const apply = page.getByRole("button", { name: "Tạo 1 phiếu" });
+    const apply = page.getByRole("button", { name: "Áp dụng 2 dòng" });
     await apply.waitFor();
     await page.getByText("Tạo phiếu").first().waitFor();
+    await page.getByText("Gắn chứng từ").first().waitFor();
+    await page.getByText(`Hóa đơn ${SERIAL} ${INVOICE_NO}`).first().waitFor();
     const now = await balance(caseId);
     await shot(page, "preview");
     check(
-      "C2 upload, xem khác biệt, nút ở footer, chưa ghi",
+      "C2 upload: tạo phiếu + gắn hóa đơn, nút ở footer, chưa ghi",
       res.ok() && (await inFooter(page, apply)) && now === before,
       `${res.status()} before=${before} now=${now}`,
     );
   });
 
-  await step("C3 xác nhận rồi tạo phiếu", page, async () => {
-    await page.getByRole("button", { name: "Tạo 1 phiếu" }).click();
-    await page.getByText("Tạo phiếu thu chi từ file đối chiếu").waitFor();
+  await step("C3 xác nhận rồi áp dụng", page, async () => {
+    await page.getByRole("button", { name: "Áp dụng 2 dòng" }).click();
+    await page.getByText("Áp dụng file đối chiếu").first().waitFor();
     const wait = posted(page, "/apply");
     await page.getByRole("button", { name: /^Xác nhận$/ }).click();
     const res = await wait;
@@ -242,10 +297,11 @@ try {
     voucherIds = body.data?.voucherIds ?? body.voucherIds ?? [];
     applied = res.ok();
     const after = await balance(caseId);
+    const linked = (await linkedInvoiceIds()).includes(invoiceId);
     check(
-      "C3 xác nhận rồi tạo phiếu, công nợ giảm 1.000",
-      res.ok() && before - after === 1000,
-      `${res.status()} before=${before} after=${after}`,
+      "C3 xác nhận: tạo phiếu, công nợ giảm 1.000, gắn hóa đơn",
+      res.ok() && before - after === 1000 && linked,
+      `${res.status()} before=${before} after=${after} linked=${linked}`,
     );
   });
 
@@ -268,10 +324,11 @@ try {
     const res = await wait;
     if (res.ok()) applied = false;
     const after = await balance(caseId);
+    const unlinked = !(await linkedInvoiceIds()).includes(invoiceId);
     check(
-      "D1 lịch sử và hoàn tác, công nợ trở lại",
-      res.ok() && after === before,
-      `${res.status()} before=${before} after=${after}`,
+      "D1 lịch sử và hoàn tác: công nợ trở lại, gỡ hóa đơn",
+      res.ok() && after === before && unlinked,
+      `${res.status()} before=${before} after=${after} unlinked=${unlinked}`,
     );
   });
 
@@ -295,6 +352,26 @@ try {
       );
       console.log(`CLEANUP hủy phiếu ${id} -> ${r.status}`);
     }
+  }
+  if (invoiceId) {
+    if ((await linkedInvoiceIds()).includes(invoiceId)) {
+      const d = unwrap(
+        await api("GET", `/api/v2/cases-garage/${caseId}/linked-invoices`),
+      );
+      const list = Array.isArray(d) ? d : (d?.items ?? []);
+      const link = list.find(
+        (x) => (x.invoiceId ?? x.invoice?.id) === invoiceId,
+      );
+      if (link) {
+        const r = await api(
+          "DELETE",
+          `/api/v2/cases-garage/${caseId}/linked-invoices/${link.id}`,
+        );
+        console.log(`CLEANUP gỡ hóa đơn E2E -> ${r.status}`);
+      }
+    }
+    const r = await api("DELETE", `/api/v2/invoices/${invoiceId}`);
+    console.log(`CLEANUP xóa mềm hóa đơn E2E -> ${r.status}`);
   }
   await browser.close();
 }

@@ -2,7 +2,7 @@
 // A. Tạo phiếu gốc NATIVE qua API (2 hạng mục, chẩn đoán, ngày tiếp nhận).
 // B. Mở drawer chi tiết phiếu gốc, bấm "Nhân bản" ở chân drawer: URL có cloneFrom, drawer "Phiếu dịch vụ mới"
 //    ghi "Nhân bản từ phiếu <mã>", biển số và chẩn đoán điền sẵn, đủ 2 dòng.
-// C. Bấm Lưu: POST /cases-garage tạo phiếu mới (mã khác), API khớp khách, xe, chẩn đoán, 2 hạng mục,
+// C. Bấm Lưu: POST /cases-garage tạo phiếu mới (mã GR-PDVYYMM-XXXX kế tiếp, không Copy), API khớp khách, xe, chẩn đoán, 2 hạng mục,
 //    không chép ngày tiếp nhận.
 // D. Menu chuột phải trên dòng của bảng có "Nhân bản" và mở cùng form điền sẵn (đóng, không lưu).
 // `finally` xóa mềm phiếu gốc và phiếu nhân bản. Chỉ chạy trên DB dev/test/staging.
@@ -225,6 +225,18 @@ try {
       "C2 phiếu mới có mã khác phiếu gốc",
       clone?.caseCode && clone.caseCode !== sourceCode,
       clone?.caseCode,
+    );
+    // KINDU-5060: mã GR-PDVYYMM-XXXX, số kế tiếp, không hậu tố Copy.
+    const seq = (code) => /^GR-PDV(\d{4})-(\d{4})$/.exec(code ?? "") ?? null;
+    const [src, cl] = [seq(sourceCode), seq(clone?.caseCode)];
+    check(
+      "C2b mã nhân bản đúng chuẩn GR-PDVYYMM-XXXX, số lớn hơn phiếu gốc, không có Copy",
+      !!src &&
+        !!cl &&
+        src[1] === cl[1] &&
+        Number(cl[2]) > Number(src[2]) &&
+        !/copy/i.test(clone?.caseCode ?? ""),
+      `${sourceCode} → ${clone?.caseCode}`,
     );
     check(
       "C3 khách, xe, chẩn đoán khớp phiếu gốc",
