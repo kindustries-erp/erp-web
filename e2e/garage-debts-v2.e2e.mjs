@@ -10,6 +10,7 @@
 // Chạy: bun run e2e:garage-debts-v2
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
+import { focusTableSearch } from "./v2-table-helpers.mjs";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
 
 const API = resolveApiUrl();
@@ -158,8 +159,13 @@ const openVehicleDrawer = async (page) => {
   const mobileSearch = page.getByTestId("v2-table-mobile-search-filter-btn");
   if (await mobileSearch.isVisible().catch(() => false)) {
     await mobileSearch.click();
+    // Placeholder ô tìm kiếm khác nhau theo bảng: lấy ô trong mục "Tìm kiếm" của sheet.
     await page
-      .getByPlaceholder("Tìm kiếm...")
+      .locator("section")
+      .filter({
+        has: page.getByRole("heading", { name: "Tìm kiếm", exact: true }),
+      })
+      .locator("input")
       .last()
       .fill(target.group.groupKey);
     await Promise.all([
@@ -169,7 +175,7 @@ const openVehicleDrawer = async (page) => {
   } else {
     await Promise.all([
       listResponse(page, searched),
-      page.getByPlaceholder("Tìm kiếm...").first().fill(target.group.groupKey),
+      focusTableSearch(page).then((box) => box.fill(target.group.groupKey)),
     ]);
   }
   // Biển số là text thường; mở drawer bằng icon "Xem chi tiết" trong đúng dòng (desktop) hoặc thẻ (mobile).
@@ -199,7 +205,7 @@ try {
   // A. Tổng quan.
   await step("A2 trang mở tab Tổng quan, có thẻ KPI và mốc", page, async () => {
     const analytics = page.waitForResponse(
-      (r) => new URL(r.url()).pathname === `${BASE}/analytics`,
+      (r) => new URL(r.url()).pathname === `${BASE}/overview`,
     );
     await openPage(page);
     const res = await analytics;
@@ -219,7 +225,7 @@ try {
     await page.getByRole("tab", { name: "Phải thu" }).click();
     const res = await first;
     const url = new URL(res.url());
-    const toggle = page.getByRole("button", { name: "Hiển thị" }).first();
+    const toggle = page.getByRole("button", { name: "Xem theo" }).first();
     check(
       "B1 Phải thu mặc định Còn nợ",
       url.searchParams.get("scope") === "outstanding" &&

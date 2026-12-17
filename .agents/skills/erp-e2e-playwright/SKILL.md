@@ -92,6 +92,8 @@ Phạm vi: kiểm tra luồng thật trên trình duyệt với API đang chạy
 
 ## 6. Bài học đã gặp
 
+- **Ô tìm kiếm bảng V2** (từ `ff7d4d82`, 2026-12-11): ô tìm ở desktop mở bằng Ctrl/Cmd+F và placeholder khác nhau theo bảng. Dùng `focusTableSearch(page)` trong `e2e/v2-table-helpers.mjs` (nhấn Control+F, trả ô đang focus) thay cho `getByPlaceholder("Tìm kiếm...")`. Sheet tìm kiếm mobile: lấy ô trong `section` có heading "Tìm kiếm".
+- **Bước phụ thuộc dữ liệu**: nhóm G/H của `garage-cashflow-v2` chỉ chạy khi danh bạ đối tượng có dữ liệu, nên trên V2 trống chúng bị bỏ qua. Trước khi báo PASS trên DB trống, chạy lại trên DB có dữ liệu thật (KINDU-4982: H15 chỉ lộ lỗi sau migrate). `garage-payment-progress` tự tạo phiếu thu 1.000đ khi chưa có phiếu thu một phần, hủy ở cuối.
 - `V2TableText` mở chi tiết bằng nút xem, bấm vào chữ không mở. Tab ẩn vẫn nằm trong DOM: chọn ô tìm kiếm và dòng bảng bằng `:visible`.
 - `DRAFT` không khớp nhãn "Nháp": nhớ nhãn tiếng Việt.
 - Drawer PO thiếu `directConfirm` ở một nơi render thì nút "Cập nhật" không hiện. Mọi nơi render `ProcurementOrderDrawer` phải truyền prop này.

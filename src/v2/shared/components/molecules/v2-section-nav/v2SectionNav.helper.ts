@@ -38,6 +38,25 @@ export function revealV2Section(
 }
 
 /**
+ * Số px vùng cuộn còn phải đi để đưa nhóm `target` lên mép trên (như `scrollIntoView` block start),
+ * đã trừ phần không cuộn được nữa (chạm đầu hoặc đáy). `root` null là cuộn cả trang.
+ */
+export function v2SectionScrollDistance(
+  target: Element,
+  root: HTMLElement | null,
+): number {
+  const scroller = root ?? document.scrollingElement;
+  if (!scroller) return 0;
+  const top = root ? root.getBoundingClientRect().top : 0;
+  const delta = target.getBoundingClientRect().top - top;
+  const room =
+    delta > 0
+      ? scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop
+      : scroller.scrollTop;
+  return Math.max(0, Math.min(Math.abs(delta), room));
+}
+
+/**
  * Chọn mục đang xem: nhóm cuối cùng có mép trên đã qua vạch `line`
  * (mép dưới thanh mục lục). Chưa nhóm nào qua vạch thì lấy nhóm đầu.
  */
