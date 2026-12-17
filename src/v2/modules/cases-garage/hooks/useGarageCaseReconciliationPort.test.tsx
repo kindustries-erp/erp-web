@@ -34,7 +34,7 @@ describe("useGarageCaseReconciliationPort", () => {
   it("một PDV: export theo caseId, lịch sử lọc PDV, có textScope", async () => {
     api.exportFile.mockResolvedValue({ blob: new Blob(), fileName: "a.xlsx" });
     const { result } = renderHook(
-      () => useGarageCaseReconciliationPort({ caseId: "c1", branchId: "b1" }),
+      () => useGarageCaseReconciliationPort({ caseId: "c1" }),
       { wrapper },
     );
     expect(result.current.textScope).toBe(GARAGE_RECON_TEXT_SCOPE);
@@ -43,9 +43,9 @@ describe("useGarageCaseReconciliationPort", () => {
       dateFrom: "",
       dateTo: "",
     });
-    expect(api.exportFile).toHaveBeenCalledWith({ caseId: "c1" }, "b1");
+    expect(api.exportFile).toHaveBeenCalledWith({ caseId: "c1" });
     await result.current.history(1);
-    expect(api.history).toHaveBeenCalledWith(1, "c1", "b1");
+    expect(api.history).toHaveBeenCalledWith(1, "c1");
   });
 
   it("theo kỳ: export gửi ngày; preview đổi thay đổi sang dạng core", async () => {
@@ -79,10 +79,10 @@ describe("useGarageCaseReconciliationPort", () => {
       dateFrom: "2026-12-01",
       dateTo: "2026-12-31",
     });
-    expect(api.exportFile).toHaveBeenCalledWith(
-      { dateFrom: "2026-12-01", dateTo: "2026-12-31" },
-      undefined,
-    );
+    expect(api.exportFile).toHaveBeenCalledWith({
+      dateFrom: "2026-12-01",
+      dateTo: "2026-12-31",
+    });
     const diff = await result.current.preview(new File(["x"], "f.xlsx"));
     expect(diff.changes[0]).toMatchObject({
       entityCode: "GR-PDV-9",

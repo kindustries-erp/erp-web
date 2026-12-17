@@ -9,8 +9,6 @@ import type {
   GarageReconScope,
 } from "../domain/caseReconciliation.type";
 
-import { branchHeaders } from "./garageRequest";
-
 export const CASE_RECONCILIATION_BASE =
   "/api/v2/cashflow-garage/reconciliation";
 const HISTORY_LIMIT = 20;
@@ -37,16 +35,12 @@ export function fileNameOf(header: unknown, fallback: string): string {
   return plain?.[1] ?? fallback;
 }
 
-const blobGet = async (url: string, branchId?: string) => {
-  const res = await v2HttpClient
-    .get<Blob>(url, { responseType: "blob", ...branchHeaders(branchId) })
-    .catch(readBlobError);
-  return res;
-};
+const blobGet = (url: string) =>
+  v2HttpClient.get<Blob>(url, { responseType: "blob" }).catch(readBlobError);
 
-/** Đối chiếu thu chi phiếu dịch vụ bằng file Excel. */
+/** Đối chiếu thu chi phiếu dịch vụ bằng file Excel. Không gửi chi nhánh: garage coi chi nhánh là field tùy chọn. */
 export const caseReconciliationApi = {
-  exportFile: async (scope: GarageReconScope, branchId?: string) => {
+  exportFile: async (scope: GarageReconScope) => {
     const body =
       "dateFrom" in scope
         ? { dateFrom: scope.dateFrom, dateTo: scope.dateTo }
@@ -54,7 +48,6 @@ export const caseReconciliationApi = {
     const res = await v2HttpClient
       .post<Blob>(`${CASE_RECONCILIATION_BASE}/export`, body, {
         responseType: "blob",
-        ...branchHeaders(branchId),
       })
       .catch(readBlobError);
     return {
@@ -65,54 +58,40 @@ export const caseReconciliationApi = {
       ),
     };
   },
-  preview: async (file: File, branchId?: string) => {
+  preview: async (file: File) => {
     const form = new FormData();
     form.append("file", file, file.name);
     const { data } = await v2HttpClient.post<GarageReconApiDiff>(
       `${CASE_RECONCILIATION_BASE}/preview`,
       form,
       // v2HttpClient mặc định JSON: thiếu header này axios biến FormData thành JSON.
-      {
-        headers: {
-          "Content-Type": "multipart/form-data",
-          ...branchHeaders(branchId).headers,
-        },
-      },
+      { headers: { "Content-Type": "multipart/form-data" } },
     );
     return data;
   },
-  apply: async (batchId: string, changeIds: string[], branchId?: string) =>
+  apply: async (batchId: string, changeIds: string[]) =>
     (
       await v2HttpClient.post<{ applied: number }>(
         `${CASE_RECONCILIATION_BASE}/${batchId}/apply`,
         { changeIds },
-        branchHeaders(branchId),
       )
     ).data,
-  history: async (page: number, caseId?: string, branchId?: string) =>
+  history: async (page: number, caseId?: string) =>
     (
       await v2HttpClient.get<ReconciliationHistoryPage>(
         `${CASE_RECONCILIATION_BASE}/history`,
-        {
-          params: { page, limit: HISTORY_LIMIT, caseId },
-          ...branchHeaders(branchId),
-        },
+        { params: { page, limit: HISTORY_LIMIT, caseId } },
       )
     ).data,
-  downloadFile: async (batchId: string, branchId?: string) =>
-    (await blobGet(`${CASE_RECONCILIATION_BASE}/${batchId}/file`, branchId))
-      .data,
-  revert: async (batchId: string, dryRun: boolean, branchId?: string) =>
+  downloadFile: async (batchId: string) =>
+    (await blobGet(`${CASE_RECONCILIATION_BASE}/${batchId}/file`)).data,
+  revert: async (batchId: string, dryRun: boolean) =>
     (
       await v2HttpClient.post<{
         batchId: string;
         revertable: GarageReconApiChange[];
         skipped: GarageReconApiChange[];
-      }>(
-        `${CASE_RECONCILIATION_BASE}/${batchId}/revert`,
-        { dryRun },
-        branchHeaders(branchId),
-      )
+      }>(`${CASE_RECONCILIATION_BASE}/${batchId}/revert`, { dryRun })
     ).data,
 };
 

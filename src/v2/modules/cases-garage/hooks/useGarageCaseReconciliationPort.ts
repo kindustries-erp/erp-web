@@ -18,45 +18,37 @@ export const GARAGE_RECON_TEXT_SCOPE = "v2.garageCaseReconciliation";
 export interface GarageCaseReconciliationScope {
   /** Có: đối chiếu riêng một phiếu dịch vụ (mở từ drawer/dòng bảng). */
   caseId?: string;
-  /** Chi nhánh đang chọn; bỏ trống thì backend dùng phạm vi của người dùng. */
-  branchId?: string;
 }
 
 const mapAll = (changes: GarageReconApiChange[]): ReconciliationChange[] =>
   changes.map((c) => toReconciliationChange(c, formatAmount));
 
-/** Nối core đối chiếu với API đối chiếu thu chi phiếu dịch vụ. */
+/** Nối core đối chiếu với API đối chiếu thu chi phiếu dịch vụ (không theo chi nhánh). */
 export function useGarageCaseReconciliationPort({
   caseId,
-  branchId,
 }: GarageCaseReconciliationScope): ReconciliationPort {
   const client = useQueryClient();
   return React.useMemo(
     () => ({
-      queryKey: [
-        ...casesKeys.all,
-        "reconciliation",
-        caseId ?? null,
-        branchId ?? null,
-      ],
+      queryKey: [...casesKeys.all, "reconciliation", caseId ?? null],
       textScope: GARAGE_RECON_TEXT_SCOPE,
       exportFile: async ({ dateFrom, dateTo }) => {
         const scope = caseId ? { caseId } : { dateFrom, dateTo };
-        const { blob, fileName } = await api.exportFile(scope, branchId);
+        const { blob, fileName } = await api.exportFile(scope);
         saveBlob(blob, fileName);
       },
       preview: async (file) => {
-        const diff = await api.preview(file, branchId);
+        const diff = await api.preview(file);
         return { ...diff, changes: mapAll(diff.changes) };
       },
-      apply: (batchId, changeIds) => api.apply(batchId, changeIds, branchId),
-      history: (page) => api.history(page, caseId, branchId),
+      apply: (batchId, changeIds) => api.apply(batchId, changeIds),
+      history: (page) => api.history(page, caseId),
       downloadFile: async (batch) => {
-        const blob = await api.downloadFile(batch.id, branchId);
+        const blob = await api.downloadFile(batch.id);
         saveBlob(blob, batch.fileName ?? "doi-chieu-pdv.xlsx");
       },
       revert: async (batchId, dryRun) => {
-        const result = await api.revert(batchId, dryRun, branchId);
+        const result = await api.revert(batchId, dryRun);
         return {
           revertable: mapAll(result.revertable),
           skipped: mapAll(result.skipped),
@@ -64,6 +56,6 @@ export function useGarageCaseReconciliationPort({
       },
       onDataChanged: () => void invalidateCaseData(client),
     }),
-    [client, caseId, branchId],
+    [client, caseId],
   );
 }

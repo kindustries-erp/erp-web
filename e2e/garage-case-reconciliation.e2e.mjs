@@ -1,5 +1,6 @@
 // E2E đối chiếu thu chi phiếu dịch vụ bằng file Excel (/cases-garage), KINDU-4995.
-// A. Tìm qua API một PDV còn phải thu > 5.000.
+// A. Tìm qua API một PDV còn phải thu > 5.000, ưu tiên PDV khác chi nhánh shell đang chọn
+//    (đối chiếu không lọc chi nhánh nên vẫn phải mở và tải file được).
 // B. Mở drawer PDV, bấm "Đối chiếu thu chi" ở chân drawer: drawer đối chiếu riêng PDV, không có ô khoảng ngày.
 // C. Tải file, điền 1 phiếu thu 1.000 vào dòng trống, upload: bảng khác biệt có "Tạo phiếu", nút "Tạo 1 phiếu"
 //    ở footer, chưa ghi DB. Xác nhận: tạo phiếu, công nợ PDV giảm 1.000.
@@ -71,14 +72,12 @@ const login = await fetch(`${API}/api/v2/auth-sessions/login`, {
 });
 const token = (await login.json()).data?.accessToken;
 check("A0 đăng nhập API", Boolean(token));
-let branchId = "";
-const api = async (method, path, body, { noBranch = false } = {}) => {
+const api = async (method, path, body) => {
   const res = await fetch(`${API}${path}`, {
     method,
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
-      ...(branchId && !noBranch ? { "x-erp-branch-id": branchId } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -93,9 +92,6 @@ const balance = async (caseId) => {
       await api(
         "GET",
         `${LEDGER}?caseId=${caseId}&direction=RECEIVABLE&pageSize=100`,
-        undefined,
-        // Sổ nợ lọc theo chi nhánh của khoản nợ; đọc theo PDV thì bỏ chi nhánh.
-        { noBranch: true },
       ),
     )?.items ?? [];
   return rows.reduce((s, r) => s + Number(r.balanceAmount), 0);
@@ -123,8 +119,18 @@ await page.waitForFunction(
   { timeout: 30000 },
 );
 await page.waitForTimeout(1500);
-// PDV còn phải thu > 5.000 (sổ nợ, không lọc chi nhánh), rồi đặt chi nhánh shell của trình duyệt test
-// theo chi nhánh của PDV (store zustand `erp-app` trong localStorage) để file đối chiếu có PDV này.
+// Đối chiếu không theo chi nhánh: ưu tiên PDV KHÁC chi nhánh shell đang chọn (store zustand `erp-app`)
+// để bắt lỗi cũ "Không có phiếu dịch vụ nào trong phạm vi" khi shell đang chọn chi nhánh khác.
+const shellBranch = await page.evaluate(() => {
+  try {
+    return (
+      JSON.parse(localStorage.getItem("erp-app") ?? "{}").state
+        ?.currentBranchId ?? ""
+    );
+  } catch {
+    return "";
+  }
+});
 const ledger = unwrap(
   await api(
     "GET",
@@ -135,19 +141,16 @@ let debt = null;
 for (const d of ledger?.items ?? []) {
   if (!d.caseId || Number(d.balanceAmount) <= 5000) continue;
   const record = unwrap(await api("GET", `/api/v2/cases-garage/${d.caseId}`));
-  if (record?.branchId) {
-    debt = { caseId: d.caseId, branchId: record.branchId };
+  const candidate = { caseId: d.caseId, branchId: record?.branchId ?? null };
+  debt ??= candidate;
+  if (!shellBranch || candidate.branchId !== shellBranch) {
+    debt = candidate;
     break;
   }
 }
-if (debt) {
-  branchId = debt.branchId;
-  await page.evaluate((id) => {
-    const stored = JSON.parse(localStorage.getItem("erp-app") ?? "{}");
-    stored.state = { ...(stored.state ?? {}), currentBranchId: id };
-    localStorage.setItem("erp-app", JSON.stringify(stored));
-  }, branchId);
-}
+console.log(
+  `INFO shell=${shellBranch || "(không chọn)"} PDV=${debt?.branchId ?? "(trống)"}`,
+);
 check("A1 có PDV còn phải thu để thử", Boolean(debt));
 if (!debt) {
   await browser.close();

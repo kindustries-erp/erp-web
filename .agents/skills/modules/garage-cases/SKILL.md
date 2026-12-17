@@ -404,8 +404,9 @@ Cùng cơ chế với "Xuất Excel hóa đơn": tạo job nền → tiến đ�
 
 ## Đối chiếu thu chi phiếu dịch vụ bằng Excel (2026-12-17, KINDU-4995)
 
-- **Nút mở**: menu "Thao tác" đầu trang (theo kỳ, chi nhánh shell), mục "Đối chiếu thu chi (Excel)" trong menu dòng (`onReconcile` của `buildGarageCaseRowActions`) và nút "Đối chiếu thu chi" ở chân drawer PDV (`onReconcile` của `CasesGarageDrawer`, tham số cuối của `buildGarageCaseDrawerActions`). Hai chỗ sau mở cho riêng một PDV. Nút chỉ hiện khi có `garage_cashflow:read`; tạo phiếu cần `garage_cashflow:create`.
+- **Nút mở**: menu "Thao tác" đầu trang (theo kỳ, mọi PDV), mục "Đối chiếu thu chi (Excel)" trong menu dòng (`onReconcile` của `buildGarageCaseRowActions`) và nút "Đối chiếu thu chi" ở chân drawer PDV (`onReconcile` của `CasesGarageDrawer`, tham số cuối của `buildGarageCaseDrawerActions`). Hai chỗ sau mở cho riêng một PDV. Nút chỉ hiện khi có `garage_cashflow:read`; tạo phiếu cần `garage_cashflow:create`.
 - **Ghép core**: `GarageCaseReconciliationDrawer` (module) = `V2StandardDrawer` + `ReconciliationPanel` của `core/reconciliation`; nút "Tạo N phiếu" ở footer mở hộp xác nhận. Một PDV thì `hideRange` (không chọn khoảng ngày). Drawer render sau drawer PDV (`header.reconcileOverlay`) để nằm trên.
+- **Không theo chi nhánh**: port và API client không gửi `x-erp-branch-id`; chi nhánh shell không ảnh hưởng file đối chiếu (KINDU-5018).
 - **Port**: `hooks/useGarageCaseReconciliationPort.ts` nối API `api/caseReconciliationApi.ts` (`/api/v2/cashflow-garage/reconciliation`: export, preview, history?caseId, :id/file, :id/apply, :id/revert). `domain/caseReconciliation.rule.ts` đổi thay đổi API sang dạng core: `entityCode` = mã PDV, `linkCode` = mã phiếu hoặc tóm tắt phiếu sẽ tạo ("Thu 200.000 · Tiền mặt · Tất toán"), chỉ `CREATE` chọn được; `MISMATCH`/`MISSING` là "Chỉ xem".
 - **Chữ**: `garageCaseReconciliation.locale.ts`, `textScope = "v2.garageCaseReconciliation"`; key nào có ở đây thay chữ chung `v2.reconciliation.*`.
 - **Kiểm tra**: `bunx vitest --run src/v2/modules/cases-garage src/v2/core/reconciliation`.

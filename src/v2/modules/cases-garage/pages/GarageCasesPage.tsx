@@ -90,7 +90,6 @@ function GarageCasesContent({
     activeTab,
     onReload: refreshOverview,
     isReloading: isOverviewReloading,
-    branchId,
   });
   const {
     tab: casesTab,

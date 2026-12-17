@@ -13,14 +13,13 @@ import {
 } from "../hooks/useGarageCaseReconciliationPort";
 
 export interface GarageCaseReconciliationTarget {
-  /** Có: đối chiếu riêng một phiếu dịch vụ. Không: theo kỳ của chi nhánh. */
+  /** Có: đối chiếu riêng một phiếu dịch vụ. Không: mọi PDV trong kỳ. */
   caseId?: string;
   caseCode?: string;
 }
 
 export interface GarageCaseReconciliationDrawerProps {
   target: GarageCaseReconciliationTarget | null;
-  branchId?: string;
   onClose: () => void;
 }
 
@@ -31,13 +30,12 @@ const toDay = (date: Date) =>
 /** Đối chiếu thu chi phiếu dịch vụ bằng file Excel: tải file, điền, tải lên, tạo phiếu. */
 export function GarageCaseReconciliationDrawer({
   target,
-  branchId,
   onClose,
 }: GarageCaseReconciliationDrawerProps) {
   const { t } = useV2Translation();
   const open = target !== null;
   const caseId = target?.caseId;
-  const port = useGarageCaseReconciliationPort({ caseId, branchId });
+  const port = useGarageCaseReconciliationPort({ caseId });
   const state = useReconciliationPanel(port, open);
   const canUpdate = useV2HasPermission({
     collection: V2ErpResource.GARAGE_CASHFLOW,

@@ -28,8 +28,6 @@ export interface GarageCasesHeaderInput {
   activeTab?: string;
   onReload?: () => void;
   isReloading?: boolean;
-  /** Chi nhánh đang chọn ở shell: phạm vi của file đối chiếu thu chi. */
-  branchId?: string;
 }
 
 enum HeaderDrawer {
@@ -46,7 +44,6 @@ export function useGarageCasesHeader({
   activeTab = "overview",
   onReload,
   isReloading = false,
-  branchId,
 }: GarageCasesHeaderInput) {
   const { t } = useV2Translation();
   const { spinning: reloadSpinning, trigger: triggerReloadSpin } =
@@ -154,7 +151,6 @@ export function useGarageCasesHeader({
   const reconcileOverlay = (
     <GarageCaseReconciliationDrawer
       target={reconcile}
-      branchId={branchId}
       onClose={() => setReconcile(null)}
     />
   );

@@ -11,7 +11,6 @@ vi.mock("@/v2/shared/api/v2HttpClient", () => ({
 }));
 
 const http = vi.mocked(v2HttpClient);
-const BRANCH = { "x-erp-branch-id": "b1" };
 
 beforeEach(() => {
   http.get.mockReset().mockResolvedValue({ data: { items: [] } } as never);
@@ -25,15 +24,15 @@ beforeEach(() => {
 });
 
 describe("caseReconciliationApi", () => {
-  it("export theo kỳ: gửi ngày, đọc tên file từ header", async () => {
-    const out = await api.exportFile(
-      { dateFrom: "2026-12-01", dateTo: "2026-12-31" },
-      "b1",
-    );
+  it("export theo kỳ: gửi ngày, không gửi chi nhánh, đọc tên file từ header", async () => {
+    const out = await api.exportFile({
+      dateFrom: "2026-12-01",
+      dateTo: "2026-12-31",
+    });
     expect(http.post).toHaveBeenCalledWith(
       `${BASE}/export`,
       { dateFrom: "2026-12-01", dateTo: "2026-12-31" },
-      { responseType: "blob", headers: BRANCH },
+      { responseType: "blob" },
     );
     expect(out.fileName).toBe("doi-chieu-pdv-2026-12.xlsx");
   });
@@ -48,10 +47,9 @@ describe("caseReconciliationApi", () => {
   });
 
   it("lịch sử lọc theo PDV", async () => {
-    await api.history(2, "c1", "b1");
+    await api.history(2, "c1");
     expect(http.get).toHaveBeenCalledWith(`${BASE}/history`, {
       params: { page: 2, limit: 20, caseId: "c1" },
-      headers: BRANCH,
     });
   });
 
@@ -60,11 +58,9 @@ describe("caseReconciliationApi", () => {
     await expect(api.apply("batch", ["a", "b"])).resolves.toEqual({
       applied: 2,
     });
-    expect(http.post).toHaveBeenCalledWith(
-      `${BASE}/batch/apply`,
-      { changeIds: ["a", "b"] },
-      {},
-    );
+    expect(http.post).toHaveBeenCalledWith(`${BASE}/batch/apply`, {
+      changeIds: ["a", "b"],
+    });
   });
 
   it("fileNameOf: filename thường và mặc định", () => {
