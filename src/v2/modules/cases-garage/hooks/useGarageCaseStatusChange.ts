@@ -13,26 +13,36 @@ import { caseProgressApi } from "../api/caseProgressApi";
 import { caseProgressKeys } from "../api/queries/caseProgressKeys";
 import { caseWorkshopKeys } from "../api/queries/caseWorkshopKeys";
 import { invalidateCaseData } from "../api/queries/invalidateCaseData";
+import { useGarageCaseCompletionPrompt } from "./useGarageCaseCompletionPrompt";
 
 const toast = (title: string, variant: "success" | "destructive") =>
   useV2ToastStore.getState().showToast({ title, variant });
 
 /**
  * Đổi trạng thái phiếu ở drawer chi tiết (`PATCH :id/status`, quyền `garage:update`), cùng luật chuyển với
- * Tiến độ xưởng. Không quyền hoặc chưa tải phiếu thì trả `undefined` (drawer chỉ hiện badge).
+ * Tiến độ xưởng. Không quyền hoặc chưa tải phiếu thì `statusChange` là `undefined` (drawer chỉ hiện badge).
+ * Chọn Hoàn thành thì hỏi ghi chú sửa chữa trước; drawer render modal bằng `completionPrompt`.
  */
-export function useGarageCaseStatusChange(
-  record?: GarageCaseDetail,
-): GarageCaseDrawerStatusChange | undefined {
+export function useGarageCaseStatusChange(record?: GarageCaseDetail): {
+  statusChange: GarageCaseDrawerStatusChange | undefined;
+  completionPrompt: ReturnType<
+    typeof useGarageCaseCompletionPrompt
+  >["modalProps"];
+} {
   const { t } = useV2Translation();
   const canUpdate = useV2HasPermission({
     collection: V2ErpResource.GARAGE,
     action: V2ErpAction.UPDATE,
   });
   const client = useQueryClient();
+  const prompt = useGarageCaseCompletionPrompt();
   const change = useMutation({
-    mutationFn: (v: { id: string; status: GarageCaseStatus }) =>
-      caseProgressApi.updateStatus(v.id, v.status),
+    mutationFn: (v: {
+      id: string;
+      status: GarageCaseStatus;
+      completionNote?: string | null;
+    }) =>
+      caseProgressApi.updateStatus(v.id, v.status, undefined, v.completionNote),
     onSuccess: (_data, v) =>
       toast(
         t("v2.garageCasesPage.toast.statusChanged", {
@@ -60,12 +70,30 @@ export function useGarageCaseStatusChange(
       ]),
   });
 
-  if (!canUpdate || !record) return undefined;
+  const onChange = async (status: GarageCaseStatus) => {
+    if (!record) return;
+    if (status !== "COMPLETED") {
+      change.mutate({ id: record.id, status });
+      return;
+    }
+    const answer = await prompt.ask(
+      record.licensePlate || record.caseCode || "",
+      record.completionNote,
+    );
+    if (answer) change.mutate({ id: record.id, status, ...answer });
+  };
+
   return {
-    status: record.status,
-    origin: record.origin,
-    saving: change.isPending,
-    onChange: (status) => change.mutate({ id: record.id, status }),
+    statusChange:
+      canUpdate && record
+        ? {
+            status: record.status,
+            origin: record.origin,
+            saving: change.isPending,
+            onChange: (status) => void onChange(status),
+          }
+        : undefined,
+    completionPrompt: prompt.modalProps,
   };
 }
 

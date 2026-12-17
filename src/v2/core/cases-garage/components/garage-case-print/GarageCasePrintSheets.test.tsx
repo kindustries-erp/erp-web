@@ -26,6 +26,25 @@ describe("GarageRepairQuotePrintSheet", () => {
   });
 });
 
+describe("GarageRepairQuotePrintSheet ghi chú sửa chữa", () => {
+  it("có ghi chú thì in khung Ghi chú dưới ghi chú bảo hành; không có thì bỏ", () => {
+    const { rerender } = render(
+      <GarageRepairQuotePrintSheet
+        record={{ ...printCase(), completionNote: "Lần sau thay má phanh" }}
+      />,
+    );
+    expect(screen.getByTestId("print-quote-completion-note").textContent).toBe(
+      "Ghi chú: Lần sau thay má phanh",
+    );
+    rerender(
+      <GarageRepairQuotePrintSheet
+        record={{ ...printCase(), completionNote: "  " }}
+      />,
+    );
+    expect(screen.queryByTestId("print-quote-completion-note")).toBeNull();
+  });
+});
+
 describe("GarageExpectedProfitPrintSheet", () => {
   it("hiện số phiếu, yêu cầu sửa chữa, cột giá vốn và lãi tạm tính", () => {
     const { container } = render(

@@ -48,6 +48,8 @@ export interface GarageCaseConfigPayload {
   /** Phiếu OJ luôn theo hóa đơn đầu ra, giá trị gửi bị bỏ qua. */
   excludeFromDebt?: boolean;
   internalNotes?: string | null;
+  /** Ghi chú sửa chữa in ở báo giá; rỗng hoặc null là xóa. */
+  completionNote?: string | null;
   /** Khóa là id hoặc mã định nghĩa; giá trị rỗng là xóa. */
   customAttributes?: Record<string, unknown>;
 }

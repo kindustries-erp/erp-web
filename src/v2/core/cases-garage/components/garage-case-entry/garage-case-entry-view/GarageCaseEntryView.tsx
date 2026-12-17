@@ -145,6 +145,7 @@ export function GarageCaseEntryView({
             onHeaderChange={form?.onHeaderChange}
             onQuoteChange={form?.onQuoteChange}
             onRevertHeader={onRevert && ((key) => onRevert({ fields: [key] }))}
+            plateLookup={form?.plateLookup}
           />
         </DrawerSection>
         <DrawerSection

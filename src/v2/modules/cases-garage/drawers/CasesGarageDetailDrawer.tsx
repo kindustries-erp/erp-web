@@ -1,6 +1,7 @@
 import * as React from "react";
 import {
   CasesGarageDrawer,
+  GarageCaseCompletionNoteModal,
   GarageCaseDrawerSection,
   type GarageInvoicePickerProps,
   type GarageSourceDocumentViewerProps,
@@ -86,7 +87,9 @@ export function CasesGarageDetailDrawer({
     },
   });
   const sync = useGarageCaseKgaraSync(caseId, detail.data);
-  const statusChange = useGarageCaseStatusChange(detail.data);
+  const { statusChange, completionPrompt } = useGarageCaseStatusChange(
+    detail.data,
+  );
   const guard = useGarageCaseGuardedSelection({
     currentId: caseId,
     editing: edit.editing,
@@ -207,6 +210,7 @@ export function CasesGarageDetailDrawer({
         financialsRightPanel={sidePanel(true)}
       />
       <GarageCasePrintFrame printer={printer} PrintHeader={PrintHeader} />
+      <GarageCaseCompletionNoteModal {...completionPrompt} />
       <V2TraceabilityDrawer
         open={linkedDocsOpen}
         onClose={() => setLinkedDocsOpen(false)}

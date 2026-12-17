@@ -122,7 +122,7 @@ export function useGarageCaseCreate(
 
   const update = (patch: Partial<Omit<Session, "key">>) =>
     setSession((s) => s && { ...s, ...patch, dirty: true });
-  const plateLookup = useGarageCasePlateLookup(setSession);
+  const plateLookup = useGarageCasePlateLookup(setSession, active?.key);
 
   const saving = createMutation.isPending || fromReceptionMutation.isPending;
 

@@ -9,7 +9,8 @@ import {
 } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatV2Phone } from "@/v2/shared/utils/v2Phone";
-import type { GarageCaseDetail } from "../../../cases";
+import type { GarageCaseDetail, GarageCasePlateLookup } from "../../../cases";
+import { GarageCasePreviousNoteHint } from "../../garage-case-completion-note/GarageCasePreviousNoteHint";
 import {
   createGarageCaseHeaderDraft,
   GARAGE_CASE_HEADER_FIELDS,
@@ -76,6 +77,8 @@ export interface GarageCaseEntryCustomerProps {
   onHeaderChange?: (draft: GarageCaseHeaderDraft) => void;
   onQuoteChange?: (draft: GarageCaseQuoteDraft) => void;
   onRevertHeader?: (key: GarageCaseHeaderKey) => void;
+  /** Form tạo phiếu: ghi chú sửa chữa lần trước của biển vừa chọn, hiện dưới Yêu cầu của khách. */
+  plateLookup?: GarageCasePlateLookup;
 }
 
 /** Gom toàn bộ field khách hàng (từ Thông tin phiếu, Thông tin báo giá, Thông tin chung) vào 1 section. */
@@ -88,6 +91,7 @@ export function GarageCaseEntryCustomer({
   onHeaderChange,
   onQuoteChange,
   onRevertHeader,
+  plateLookup,
 }: GarageCaseEntryCustomerProps) {
   const { t } = useV2Translation();
   const headerValues = headerDraft ?? createGarageCaseHeaderDraft(record);
@@ -224,5 +228,16 @@ export function GarageCaseEntryCustomer({
     (item): item is V2DrawerFieldItem => Boolean(item),
   );
 
-  return <V2DrawerFieldGrid columns={3} fields={orderedFields} />;
+  const previousNote = plateLookup?.previousNote;
+  return (
+    <>
+      <V2DrawerFieldGrid columns={3} fields={orderedFields} />
+      {previousNote && (
+        <GarageCasePreviousNoteHint
+          note={previousNote}
+          onOpenCase={plateLookup?.onOpenCase}
+        />
+      )}
+    </>
+  );
 }

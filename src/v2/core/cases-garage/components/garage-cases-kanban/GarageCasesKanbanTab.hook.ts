@@ -13,6 +13,7 @@ import {
 
 export interface GarageKanbanActionsParams {
   editable: boolean;
+  /** Resolve `false` khi người dùng hủy giữa chừng (ví dụ đóng modal ghi chú): không báo toast. */
   onMoveStatus?: (
     item: GarageVehicleKanbanItem,
     status: GarageCaseStatus,
@@ -48,7 +49,7 @@ export function useGarageKanbanActions({
     ) => {
       const plate = plateOf(item);
       try {
-        await action();
+        if ((await action()) === false) return;
         toast.success(t(okKey, { defaultValue: plate, plate, ...extra }));
       } catch (e) {
         toast.error(

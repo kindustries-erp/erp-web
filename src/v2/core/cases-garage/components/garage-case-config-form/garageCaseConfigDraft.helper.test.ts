@@ -46,6 +46,17 @@ describe("buildGarageCaseConfigPayload", () => {
     });
   });
 
+  it("ghi chú sửa chữa: đổi thì gửi bản đã cắt khoảng trắng, xóa trắng gửi null", () => {
+    expect(diff({ completionNote: " Thay lọc gió " })).toEqual({
+      completionNote: "Thay lọc gió",
+    });
+    const record = caseDetail({ completionNote: "cũ" });
+    expect(diff({ completionNote: "cũ " }, record)).toEqual({});
+    expect(diff({ completionNote: "" }, record)).toEqual({
+      completionNote: null,
+    });
+  });
+
   it("đổi phân loại gửi categoryId; bỏ phân loại gửi cả hai null", () => {
     expect(diff({ categoryId: "c4" })).toEqual({ categoryId: "c4" });
     expect(diff({ categoryId: null })).toEqual({

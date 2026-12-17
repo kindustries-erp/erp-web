@@ -85,7 +85,12 @@ describe("hook tiến độ xe cases-garage", () => {
         client.getQueryData<CaseProgressListResponse>(KEY)?.items[0].status,
       ).toBe("INTAKE"),
     );
-    expect(api.updateStatus).toHaveBeenCalledWith("c1", "INTAKE", undefined);
+    expect(api.updateStatus).toHaveBeenCalledWith(
+      "c1",
+      "INTAKE",
+      undefined,
+      undefined,
+    );
     release();
     await waitFor(() =>
       expect(result.current.updateStatus.isSuccess).toBe(true),
@@ -164,7 +169,12 @@ describe("hook tiến độ xe cases-garage", () => {
         .mutateAsync({ id: "c1", status: "INTAKE" })
         .catch(() => undefined);
     });
-    expect(api.updateStatus).toHaveBeenCalledWith("c1", "INTAKE", "ext-1");
+    expect(api.updateStatus).toHaveBeenCalledWith(
+      "c1",
+      "INTAKE",
+      "ext-1",
+      undefined,
+    );
     expect(
       client.getQueryData<CaseProgressItem[]>(KEY_ALL)?.map((i) => i.status),
     ).toEqual(["QUOTED", "QUOTED"]);

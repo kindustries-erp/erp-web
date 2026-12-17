@@ -8,6 +8,9 @@ export interface GarageCaseNotesFieldProps {
   disabled?: boolean;
   /** Render dạng ô nhập đặt trực tiếp trong `DrawerRow` (không bọc `DrawerField` nhãn trên). */
   inline?: boolean;
+  /** Nhãn và placeholder khác cho ô ghi chú khác (mặc định là ghi chú nội bộ). */
+  label?: string;
+  placeholder?: string;
 }
 
 /** Ghi chú của phiếu ở chế độ sửa. */
@@ -16,9 +19,11 @@ export function GarageCaseNotesField({
   onChange,
   disabled,
   inline = false,
+  label: labelProp,
+  placeholder,
 }: GarageCaseNotesFieldProps) {
   const { t } = useV2Translation();
-  const label = t("v2.garageCaseConfigForm.notes", "Ghi chú");
+  const label = labelProp ?? t("v2.garageCaseConfigForm.notes", "Ghi chú");
   const textarea = (
     <V2Textarea
       aria-label={label}
@@ -26,10 +31,10 @@ export function GarageCaseNotesField({
       value={value}
       disabled={disabled}
       onChange={(event) => onChange(event.target.value)}
-      placeholder={t(
-        "v2.garageCaseConfigForm.notesPlaceholder",
-        "Ghi chú nội bộ",
-      )}
+      placeholder={
+        placeholder ??
+        t("v2.garageCaseConfigForm.notesPlaceholder", "Ghi chú nội bộ")
+      }
     />
   );
   if (inline) return textarea;
