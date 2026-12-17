@@ -71,4 +71,59 @@ describe("caseReconciliation.rule", () => {
     expect(change.afterLabel).toBeNull();
     expect(change.selectable).toBe(false);
   });
+
+  const label = (t: string) => (t === "INVOICE" ? "Hóa đơn" : "Sao kê");
+
+  it("LINK_ADD sao kê chọn được, linkCode gồm đích, mã dòng tiền và mã phiếu", () => {
+    const change = toReconciliationChange(
+      {
+        ...base,
+        kind: "LINK_ADD",
+        target: "MANAGEMENT",
+        entityId: "case-1:v1",
+        field: "managementCode",
+        after: "NH-001",
+        fields: null,
+        voucherCode: "PT-01",
+      },
+      fmt,
+      label,
+    );
+    expect(change.selectable).toBe(true);
+    expect(change.linkCode).toBe("Sao kê NH-001 · PT-01");
+  });
+
+  it("LINK_ADD hóa đơn chọn được; dòng hóa đơn MISSING chỉ xem", () => {
+    const add = toReconciliationChange(
+      {
+        ...base,
+        kind: "LINK_ADD",
+        target: "INVOICE",
+        entityId: "inv-1",
+        field: "invoice",
+        after: "1C26TAA 123",
+        fields: null,
+      },
+      fmt,
+      label,
+    );
+    expect(add).toMatchObject({
+      selectable: true,
+      linkCode: "Hóa đơn 1C26TAA 123",
+    });
+    const missing = toReconciliationChange(
+      {
+        ...base,
+        kind: "MISSING",
+        target: "INVOICE",
+        entityId: "inv-0",
+        field: "invoice",
+        before: "1C26TAA 99",
+        fields: null,
+      },
+      fmt,
+      label,
+    );
+    expect(missing).toMatchObject({ selectable: false, linkCode: null });
+  });
 });
