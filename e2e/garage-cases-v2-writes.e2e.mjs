@@ -1,7 +1,7 @@
 // E2E ghi của Hoạt động garage V2 (/cases-garage), plan cases-garage-v2-batch-2 mục 4.1.
 // A. Tab Tài chính: tạo phiếu thu V2 từ phiếu dịch vụ (điền sẵn), kiểm API, hủy phiếu ở `finally`.
-// B. Tab Chứng từ liên kết: gắn một hóa đơn qua hộp chọn, mở chứng từ gốc, gỡ liên kết qua hộp xác nhận.
-// C. Tab Khách hàng: cột Tuổi nợ có bộ lọc. D. Tab Tổng quan: xuất Excel báo cáo kỳ, tải file.
+// B. Nút Chứng từ liên kết (chân drawer): hộp chọn hóa đơn mở trên cùng; nếu V2 có hóa đơn thì gắn, mở gốc, gỡ.
+// C. Tab Khách hàng: cột Tuổi nợ có bộ lọc. D. Tổng quan, menu Thao tác > Xuất Excel: xuất báo cáo kỳ, tải file.
 // E. Mobile 390x844: nút tạo phiếu và hộp tạo phiếu dùng được, hủy không ghi.
 // Chỉ chạy trên DB dev/test/staging, không chạy production. Dữ liệu ghi được hoàn nguyên ở `finally`.
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin), E2E_CASE_ID.
@@ -163,6 +163,39 @@ const invoiceNode = (invoiceNo) =>
     .locator(".react-flow__node-traceabilityNode")
     .filter({ has: page.getByText(invoiceNo || "@@", { exact: true }) })
     .first();
+// Drawer phiếu đang mở (tiêu đề có mã phiếu); khoanh vùng để không trúng nút cùng tên ở chỗ khác.
+const caseDrawer = (p) =>
+  p.getByRole("dialog").filter({ hasText: caseRow.caseCode }).first();
+// Bật chế độ sửa và chờ vào hẳn (nút "Lưu thay đổi" hiện).
+const startEdit = async (p) => {
+  const drawer = caseDrawer(p);
+  await drawer
+    .getByRole("button", { name: "Chuyển sang chế độ chỉnh sửa" })
+    .first()
+    .click();
+  await drawer
+    .getByRole("button", { name: "Lưu thay đổi" })
+    .waitFor({ timeout: 15000 });
+};
+// Chứng từ liên kết là nút ở chân drawer phiếu, mở drawer riêng chứa canvas.
+const openLinkedDocs = async (p) => {
+  await caseDrawer(p)
+    .getByRole("button", { name: /^Chứng từ liên kết/ })
+    .click();
+  const drawer = p
+    .getByRole("dialog")
+    .filter({ hasText: "Chứng từ liên kết:" })
+    .last();
+  await drawer.waitFor();
+  await drawer.locator(".react-flow__node").first().waitFor({ timeout: 30000 });
+  return drawer;
+};
+// Hộp phải nằm trên cùng: điểm giữa đầu hộp thuộc chính hộp (không bị drawer khác che).
+const isOnTop = (loc) =>
+  loc.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + 20));
+  });
 const clickTab = (p, name) =>
   p
     .getByRole("tab", { name: new RegExp(`^${name}`) })
@@ -187,9 +220,7 @@ try {
       .filter({ hasText: "Tạo phiếu thu chi" })
       .last();
     await modal.waitFor();
-    const partner = modal.getByPlaceholder(
-      "Bỏ trống thì lấy tên khách của phiếu",
-    );
+    const partner = modal.locator('input[aria-label="Đối tượng"]');
     check(
       "A3 ô đối tượng điền sẵn tên khách",
       (await partner.inputValue()).length > 0,
@@ -203,7 +234,7 @@ try {
     const saved = page.waitForResponse(
       (r) =>
         r.request().method() === "POST" &&
-        /\/api\/v2\/cashflow-vouchers-garage$/.test(r.url()),
+        /\/api\/v2\/cashflow-garage\/vouchers$/.test(r.url()),
     );
     await modal.getByRole("button", { name: "Lưu phiếu" }).click();
     const res = await saved;
@@ -255,29 +286,41 @@ try {
     async () => {
       const before = await linkedOf(caseId);
       await openCase(page);
-      await page.getByRole("button", { name: "Chỉnh sửa" }).first().click();
-      await clickTab(page, "Chứng từ liên kết");
-      await page
-        .locator(".react-flow__node")
-        .first()
-        .waitFor({ timeout: 30000 });
-      const addButtons = page.getByRole("button", {
-        name: /Thêm liên kết|Ghép nối chứng từ/,
-      });
-      const count = await addButtons.count();
-      let opened = false;
-      for (let i = 0; i < count && !opened; i++) {
-        await addButtons.nth(i).click();
-        opened = await page
-          .getByRole("dialog")
-          .filter({ hasText: "Chọn hóa đơn" })
-          .first()
-          .waitFor({ timeout: 3000 })
-          .then(() => true)
-          .catch(() => false);
-      }
-      check("B1 nút thêm liên kết mở hộp chọn hóa đơn", opened, `${count} nút`);
+      await startEdit(page);
+      const linked = await openLinkedDocs(page);
+      await linked.getByRole("button", { name: "Ghép nối chứng từ" }).click();
+      const pickerBox = page
+        .getByRole("dialog")
+        .filter({ hasText: "Chọn hóa đơn" })
+        .first();
+      const opened = await pickerBox
+        .waitFor({ timeout: 5000 })
+        .then(() => true)
+        .catch(() => false);
+      check("B1 nút Ghép nối chứng từ mở hộp chọn hóa đơn", opened);
       if (!opened) return;
+      await page.waitForTimeout(600);
+      check(
+        "B1b hộp chọn hóa đơn nằm trên drawer Chứng từ liên kết",
+        await isOnTop(pickerBox),
+      );
+      // Hóa đơn V2 có thể còn trống (chưa migrate): khi đó không gắn/gỡ được, bỏ qua phần sau.
+      await Promise.race([
+        pickerBox
+          .getByRole("button", { name: "Chọn", exact: true })
+          .first()
+          .waitFor({ timeout: 20000 }),
+        pickerBox.getByText("Không có hóa đơn").waitFor({ timeout: 20000 }),
+      ]).catch(() => {});
+      if (
+        (await pickerBox
+          .getByRole("button", { name: "Chọn", exact: true })
+          .count()) === 0
+      ) {
+        console.log("SKIP  B2-B8: V2 chưa có hóa đơn để gắn");
+        await pickerBox.getByRole("button", { name: "Hủy" }).click();
+        return;
+      }
       const picker = page
         .getByRole("dialog")
         .filter({ hasText: "Chọn hóa đơn" })
@@ -327,7 +370,7 @@ try {
       check("B4 sơ đồ hiện node hóa đơn vừa gắn", true, invoiceNo);
 
       await node.scrollIntoViewIfNeeded();
-      await node.getByTitle("Mở chi tiết chứng từ").first().click();
+      await node.getByLabel("Mở chi tiết chứng từ").first().click();
       await page.waitForTimeout(800);
       await shot(page, "B-summary");
       const openSource = page.getByRole("button", { name: "Mở chứng từ gốc" });
@@ -347,11 +390,12 @@ try {
       await page.waitForTimeout(800);
 
       await openCase(page);
-      await clickTab(page, "Chứng từ liên kết");
+      await startEdit(page);
+      await openLinkedDocs(page);
       const node2 = invoiceNode(invoiceNo);
       await node2.waitFor({ timeout: 20000 });
       await node2.scrollIntoViewIfNeeded();
-      await node2.getByTitle("Gỡ liên kết chứng từ này").click();
+      await node2.getByLabel("Gỡ liên kết chứng từ này").click();
       const confirm = page
         .getByRole("button", { name: "Gỡ liên kết", exact: true })
         .last();
@@ -397,29 +441,25 @@ try {
     await page.goto(`${WEB}/cases-garage?tab=overview`, {
       waitUntil: "domcontentloaded",
     });
-    await page.getByRole("button", { name: "Xuất báo cáo kỳ" }).click();
+    // Xuất báo cáo kỳ nằm trong menu "Thao tác" của trang.
+    await page.getByRole("button", { name: "Thao tác" }).click();
+    await page.getByText("Xuất Excel", { exact: true }).first().click();
     const drawer = page
       .getByRole("dialog")
-      .filter({ hasText: "Xuất Excel báo cáo kỳ" })
+      .filter({ hasText: "Xuất Excel báo cáo Garage" })
       .last();
     await drawer.waitFor();
-    check("D1 mở drawer báo cáo kỳ", true);
+    check("D1 mở drawer xuất Excel báo cáo Garage", true);
+    // Hai loại báo cáo; mặc định "Báo cáo theo kỳ" với nội dung chọn sẵn.
+    const kinds = ["Báo cáo theo kỳ", "Bảng kê phiếu dịch vụ"];
+    let kindSeen = 0;
+    for (const k of kinds)
+      if ((await drawer.getByText(k, { exact: true }).count()) > 0) kindSeen++;
+    check("D2 có hai loại báo cáo", kindSeen === 2, `${kindSeen}/2`);
     check(
-      "D2 không có lựa chọn chế độ xuất",
-      (await drawer.getByRole("radio").count()) === 0,
+      "D3 nội dung báo cáo kỳ chọn sẵn mục tổng quan",
+      (await drawer.getByText("Báo cáo (tổng quan)").count()) > 0,
     );
-    const sections = [
-      "Báo cáo (tổng quan)",
-      "Báo cáo lợi nhuận",
-      "Công nợ phải thu",
-      "Công nợ phải trả",
-      "Nợ quá hạn cần chú ý",
-      "Thu chi trong kỳ",
-    ];
-    let seen = 0;
-    for (const s of sections)
-      if ((await drawer.getByText(s, { exact: true }).count()) > 0) seen++;
-    check("D3 đủ 6 mục báo cáo", seen === 6, `${seen}/6`);
     const started = page.waitForResponse(
       (r) =>
         r.request().method() === "POST" &&

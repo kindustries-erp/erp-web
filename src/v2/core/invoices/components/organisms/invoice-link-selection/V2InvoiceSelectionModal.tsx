@@ -21,6 +21,10 @@ export interface V2InvoiceSelectionModalProps {
   onSelect: (invoice: InvoiceLinkDto) => void;
   /** Hóa đơn đã liên kết: hiện nhãn và không cho chọn lại */
   existingInvoiceIds?: string[];
+  /** Lớp z-index khi mở chồng lên drawer (ví dụ drawer Chứng từ liên kết): class cho nội dung modal */
+  className?: string;
+  /** Class z-index cho lớp phủ nền, đi cùng `className` */
+  overlayClassName?: string;
 }
 
 /** Modal chọn một hóa đơn (đầu ra hoặc đầu vào) để ghép nối vào chứng từ khác */
@@ -29,6 +33,8 @@ export function V2InvoiceSelectionModal({
   onClose,
   onSelect,
   existingInvoiceIds = [],
+  className,
+  overlayClassName,
 }: V2InvoiceSelectionModalProps) {
   const { t } = useV2Translation();
   const picker = useV2LinkPicker<InvoiceLinkDto>({
@@ -106,6 +112,8 @@ export function V2InvoiceSelectionModal({
       tableId="v2-link-invoices"
       columns={columns}
       picker={picker}
+      className={className}
+      overlayClassName={overlayClassName}
     />
   );
 }

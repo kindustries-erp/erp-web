@@ -100,4 +100,29 @@ describe("gửi wantsInvoice khi lưu", () => {
       buildGarageCaseEntrySavePlan(record, turn(draft, true)).quote,
     ).toEqual({ wantsInvoice: true });
   });
+
+  it("bật xe bảo hiểm trên phiếu ERP chưa lưu lựa chọn: gửi wantsInvoice true để server tính thuế phần chia", () => {
+    const record = recordOf("NATIVE", 8);
+    const draft = createGarageCaseEntryDraft(record);
+    const insured = {
+      ...draft,
+      quote: { ...draft.quote, isInsuranceVehicle: true },
+    };
+    expect(buildGarageCaseEntrySavePlan(record, insured).quote).toMatchObject({
+      isInsuranceVehicle: true,
+      wantsInvoice: true,
+    });
+  });
+
+  it("phiếu KGara bật xe bảo hiểm: không tự gửi wantsInvoice", () => {
+    const record = recordOf("KGARA_SYNC", 8);
+    const draft = createGarageCaseEntryDraft(record);
+    const insured = {
+      ...draft,
+      quote: { ...draft.quote, isInsuranceVehicle: true },
+    };
+    expect(
+      buildGarageCaseEntrySavePlan(record, insured).quote?.wantsInvoice,
+    ).toBeUndefined();
+  });
 });

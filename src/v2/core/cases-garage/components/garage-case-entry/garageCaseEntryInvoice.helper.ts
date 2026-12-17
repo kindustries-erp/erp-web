@@ -114,7 +114,8 @@ export function applyGarageCaseLinesChange(
 
 /**
  * Phần `wantsInvoice` cần gửi. Đã lưu lựa chọn thì chỉ gửi khi đổi. Chưa lưu: gửi khi khác giá trị lúc mở form hoặc
- * khác giá trị sẽ suy ra từ các dòng mới. Phiếu KGara chỉ xét vế sau, vì gửi `quote` sẽ khóa báo giá khỏi đồng bộ.
+ * khác giá trị sẽ suy ra từ các dòng mới, và gửi khi phiếu ERP bật xe bảo hiểm. Phiếu KGara chỉ xét vế khác dòng,
+ * vì gửi `quote` sẽ khóa báo giá khỏi đồng bộ.
  */
 export function buildGarageCaseInvoicePatch(
   record: GarageCaseDetail | undefined,
@@ -129,5 +130,12 @@ export function buildGarageCaseInvoicePatch(
       ? wantsInvoice !== stored
       : wantsInvoice !== derived ||
         (record?.origin !== "KGARA_SYNC" && wantsInvoice !== before);
-  return changed ? { wantsInvoice } : {};
+  // Xe bảo hiểm: server chỉ tính thuế phần chia BH/khách khi `wantsInvoice` đã lưu là true (không tự suy từ dòng),
+  // trong khi UI khóa "Xuất hóa đơn" ở trạng thái bật. Phiếu ERP chưa lưu lựa chọn thì gửi rõ để số sau khi lưu khớp lúc nhập.
+  const insuranceNeedsFlag =
+    stored === null &&
+    wantsInvoice &&
+    Boolean(draft.quote.isInsuranceVehicle) &&
+    record?.origin !== "KGARA_SYNC";
+  return changed || insuranceNeedsFlag ? { wantsInvoice } : {};
 }
