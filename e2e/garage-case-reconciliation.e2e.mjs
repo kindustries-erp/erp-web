@@ -215,9 +215,19 @@ try {
     const col = (name) => headers.indexOf(name);
     const marked = ws.getRow(1).getCell(col("Loại")).value === "Loại (*)";
     const example = ws.getRow(2).getCell(col("Khóa dòng")).value === "VD";
+    // Dòng PDV (Khóa dòng CASE:) mang cột "Chi tiết trong kỳ", in đậm; dòng phiếu nằm ngay dưới.
+    const isCaseRow = (r) =>
+      String(r.getCell(col("Khóa dòng")).value ?? "").startsWith("CASE:");
+    const caseRow = ws.getRow(3);
+    const pnlRow =
+      isCaseRow(caseRow) &&
+      caseRow.getCell(col("Mã PDV")).value === caseCode &&
+      col("Tổng Doanh thu") > 0 &&
+      col("Hóa đơn đã gắn") > 0 &&
+      caseRow.getCell(col("Mã PDV")).font?.bold === true;
     let blank = 0;
     ws.eachRow((r, n) => {
-      if (n <= 2 || blank) return;
+      if (n <= 2 || blank || isCaseRow(r)) return;
       const filled = ["Mã phiếu", "Loại", "Số tiền"].some(
         (h) => r.getCell(col(h)).value,
       );
@@ -245,9 +255,14 @@ try {
     }
     await wb.xlsx.writeFile(`${SHOTS}gcrecon-sua.xlsx`);
     check(
-      "C1 file: tiêu đề (*), hàng 2 ví dụ, dòng trống của PDV, ô Loại có dropdown, có sheet Hóa đơn",
-      marked && example && blank > 2 && typeList === "list" && Boolean(inv),
-      `marked=${marked} example=${example} blank=${blank} type=${typeList} inv=${Boolean(inv)}`,
+      "C1 file: tiêu đề (*), hàng 2 ví dụ, hàng 3 dòng PDV theo Chi tiết trong kỳ, dòng trống của PDV, ô Loại có dropdown, có sheet Hóa đơn",
+      marked &&
+        example &&
+        pnlRow &&
+        blank > 3 &&
+        typeList === "list" &&
+        Boolean(inv),
+      `marked=${marked} example=${example} pnl=${pnlRow} blank=${blank} type=${typeList} inv=${Boolean(inv)}`,
     );
   });
 

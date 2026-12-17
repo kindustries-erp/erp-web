@@ -1,5 +1,8 @@
 import { Play, V2Button, V2Text } from "@/v2/shared/components/atoms";
-import { V2AlertBanner } from "@/v2/shared/components/molecules/v2-alert-banner";
+import {
+  V2AlertBanner,
+  V2AlertBannerTone,
+} from "@/v2/shared/components/molecules/v2-alert-banner";
 import { DrawerSection } from "@/v2/shared/components/molecules/v2-drawer-section";
 import { V2PeriodPicker } from "@/v2/shared/components/organisms/v2-period-picker";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -36,6 +39,12 @@ export function GarageCaseSyncConditions({
             "Đồng bộ phiếu dịch vụ và doanh thu chi phí từ hệ thống Garage về ERP, cho mọi chi nhánh.",
           )}
         </V2Text>
+        <V2AlertBanner tone={V2AlertBannerTone.WARNING}>
+          {t(
+            "v2.garageCaseSync.stoppedNotice",
+            "KGara đã ngừng hoạt động. Chỉ đồng bộ khi KGara được bật lại. Phần đã sửa trên ERP (tiền, dòng, thông tin phiếu) được giữ nguyên, chỉ phần chưa sửa nhận giá trị mới từ KGara.",
+          )}
+        </V2AlertBanner>
         <V2AlertBanner>
           {t(
             "v2.garageCaseSync.chunkNotice",

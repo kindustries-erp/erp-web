@@ -53,6 +53,15 @@ describe("GarageCaseSyncDrawer", () => {
     vi.mocked(caseSyncApi.status).mockResolvedValue(state());
   });
 
+  it("báo KGara đã ngừng, phần sửa trên ERP được giữ, nút đồng bộ vẫn dùng được", async () => {
+    renderDrawer();
+    await waitFor(() => expect(caseSyncApi.status).toHaveBeenCalled());
+    expect(
+      screen.getByText(/KGara đã ngừng hoạt động|KGara has been shut down/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: START })).toBeEnabled();
+  });
+
   it("bắt đầu đồng bộ sổ báo giá với 6 tháng gần nhất và khóa nút khi đang chạy", async () => {
     vi.mocked(caseSyncApi.startAll).mockResolvedValue(
       state({ status: "running", totalChunks: 6 }),
