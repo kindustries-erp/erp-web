@@ -36,6 +36,12 @@ export const netoffVi = {
   confirmTitle: "Xác nhận cấn trừ",
   confirmMessage:
     "Cấn {{total}} vào {{count}} hóa đơn. Công nợ hóa đơn sẽ giảm tương ứng.",
+  preview: {
+    loading: "Đang kiểm tra số dư…",
+    error: "Không kiểm tra được số dư. Đóng hộp này rồi thử lại.",
+    cashflow: "Dòng tiền",
+    invoice: "Hóa đơn",
+  },
   partner: {
     title: "Công nợ đối tượng",
     openTotal: "Còn phải cấn",

@@ -5,19 +5,12 @@ import { useV2DebouncedValue } from "@/v2/shared/hooks/useV2DebouncedValue";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
-import {
-  cashflowNetoffApi as api,
-  type CashflowNetoffCommand,
-} from "../../api/cashflowNetoffApi";
+import { cashflowNetoffApi as api } from "../../api/cashflowNetoffApi";
 import { cashflowManagementKeys as keys } from "../../api/queries/cashflowManagementKeys";
 import {
   useCashflowNetoffDetailQuery,
   useCashflowNetoffPartnerQuery,
 } from "../../api/queries/useCashflowNetoffQueries";
-
-const newKey = () =>
-  globalThis.crypto?.randomUUID?.() ??
-  `netoff-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
 /** Dữ liệu và thao tác cấn trừ của một dòng tiền. */
 export function useCashflowNetoff(
@@ -33,8 +26,6 @@ export function useCashflowNetoff(
   const search = typed.sourceId === sourceId ? typed.value : "";
   const setSearch = (value: string) => setTyped({ sourceId, value });
   const term = useV2DebouncedValue(search.trim(), 300);
-  // Gửi lại đúng lệnh vừa lỗi thì giữ khóa cũ, để server không ghi hai lần.
-  const attempt = React.useRef<{ body: string; key: string } | null>(null);
 
   const detail = useCashflowNetoffDetailQuery(sourceId, enabled);
   const partner = useCashflowNetoffPartnerQuery(sourceId, enabled && active);
@@ -45,19 +36,7 @@ export function useCashflowNetoff(
   });
 
   const onSettled = () => void qc.invalidateQueries({ queryKey: keys.all });
-  const allocate = useMutation({
-    mutationFn: (command: CashflowNetoffCommand) => {
-      const body = JSON.stringify(command);
-      if (attempt.current?.body !== body) {
-        attempt.current = { body, key: newKey() };
-      }
-      return api.allocate(command, attempt.current.key);
-    },
-    onSuccess: () => {
-      attempt.current = null;
-    },
-    onSettled,
-  });
+  const allocate = useMutation({ mutationFn: api.allocate, onSettled });
   const reverse = useMutation({ mutationFn: api.reverse, onSettled });
 
   const run = React.useCallback(
@@ -88,6 +67,7 @@ export function useCashflowNetoff(
     search,
     setSearch,
     busy: allocate.isPending || reverse.isPending,
+    preview: (lines: NetoffLineInput[]) => api.preview({ sourceId, lines }),
     allocate: (lines: NetoffLineInput[]) =>
       run(() => allocate.mutateAsync({ sourceId, lines }), "allocated"),
     changeAmount: (item: NetoffAllocationItem, amount: number) =>

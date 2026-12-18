@@ -37,6 +37,13 @@ export function netoffTabFixture({
         },
         confirming: false,
         setConfirming: noop,
+        review: {
+          loading: false,
+          error: null,
+          balances: [],
+          issues: [],
+          ready: false,
+        },
         add: noop,
         setAmount: noop,
         fill: noop,

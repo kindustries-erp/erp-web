@@ -6,6 +6,7 @@ import {
   type V2DrawerLinesColumn,
 } from "@/v2/shared/components/organisms/v2-drawer-lines-table";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { formatAmount, formatNumber } from "@/v2/shared/utils/v2TableFormat";
 import type {
   V2FlowBalancesColumn,
@@ -13,6 +14,8 @@ import type {
 } from "./V2FlowBalances.type";
 
 const NUMBER_COLUMNS = ["total", "used", "adding", "remaining"] as const;
+/** Màn hẹp: số quyết định đứng trước, phần còn lại cuộn ngang để xem. */
+const MOBILE_NUMBER_COLUMNS = ["adding", "remaining", "total", "used"] as const;
 
 /** Bảng số dư của các chứng từ bị lệnh flow tác động: tổng, đã dùng, lần này, còn lại. Rỗng thì không hiện gì. */
 export const V2FlowBalances: React.FC<V2FlowBalancesProps> = ({
@@ -23,6 +26,7 @@ export const V2FlowBalances: React.FC<V2FlowBalancesProps> = ({
   maxHeight = "40vh",
 }) => {
   const { t } = useV2Translation();
+  const { isMobile } = useViewport();
   if (balances.length === 0) return null;
 
   const label = (id: V2FlowBalancesColumn): string =>
@@ -34,14 +38,14 @@ export const V2FlowBalances: React.FC<V2FlowBalancesProps> = ({
       id: "document",
       header: label("document"),
       grow: true,
-      minWidth: 140,
+      minWidth: isMobile ? 110 : 140,
       wrap: true,
     },
-    ...NUMBER_COLUMNS.map((id) => ({
+    ...(isMobile ? MOBILE_NUMBER_COLUMNS : NUMBER_COLUMNS).map((id) => ({
       id,
       header: label(id),
       headerTitle: label(id),
-      width: 120,
+      width: isMobile ? 110 : 120,
       align: "right" as const,
     })),
   ];

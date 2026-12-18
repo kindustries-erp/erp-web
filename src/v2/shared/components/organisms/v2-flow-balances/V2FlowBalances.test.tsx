@@ -1,7 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FlowBalance } from "@/v2/shared/api/flowResult";
 import { useV2LocaleStore } from "@/v2/shared/stores/useV2LocaleStore";
+import * as viewportHook from "@/v2/shared/hooks/useViewport";
 import { V2FlowBalances } from "./V2FlowBalances";
 
 const balance = (patch: Partial<FlowBalance> = {}): FlowBalance => ({
@@ -19,6 +20,8 @@ const cells = (row: number) =>
 
 describe("V2FlowBalances", () => {
   beforeEach(() => useV2LocaleStore.setState({ locale: "vi" }));
+
+  afterEach(() => vi.restoreAllMocks());
 
   it("không có số dư thì không hiện gì", () => {
     const { container } = render(<V2FlowBalances balances={[]} />);
@@ -69,6 +72,21 @@ describe("V2FlowBalances", () => {
     );
     expect(cells(1)[0]).toBe("Chưa có mãHóa đơn");
     expect(cells(2)[0]).toBe("SK-1");
+  });
+
+  it("màn hẹp đưa Lần này và Còn lại lên trước", () => {
+    vi.spyOn(viewportHook, "useViewport").mockReturnValue({
+      width: 390,
+      height: 844,
+      isMobile: true,
+      isTablet: false,
+      isDesktop: false,
+    });
+    render(<V2FlowBalances balances={[balance()]} />);
+    expect(
+      screen.getAllByRole("columnheader").map((th) => th.textContent),
+    ).toEqual(["Chứng từ", "Lần này", "Còn lại", "Tổng", "Đã dùng"]);
+    expect(cells(1)[2]).toBe("500 đ");
   });
 
   it("có bản tiếng Anh", () => {

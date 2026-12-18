@@ -16,6 +16,7 @@ vi.mock("../api/invoiceNetoffApi", () => ({
   invoiceNetoffApi: {
     detail: vi.fn(),
     suggestions: vi.fn(),
+    preview: vi.fn(),
     allocate: vi.fn(),
     reverse: vi.fn(),
   },
@@ -29,6 +30,14 @@ vi.mock("../api/invoiceVoucherLinkApi", () => ({
   },
 }));
 
+const flowResult = {
+  operation: "netoff.apply",
+  dryRun: false,
+  replayed: false,
+  data: null,
+  balances: [],
+  issues: [],
+};
 const netoffApi = vi.mocked(invoiceNetoffApi);
 const linkApi = vi.mocked(invoiceVoucherLinkApi);
 const { netoff } = netoffTabFixture();
@@ -74,7 +83,8 @@ describe("InvoiceDrawerWithNetoff", () => {
     vi.resetAllMocks();
     netoffApi.detail.mockResolvedValue(netoff.detail.data!);
     netoffApi.suggestions.mockResolvedValue(netoff.candidates);
-    netoffApi.allocate.mockResolvedValue(undefined);
+    netoffApi.preview.mockResolvedValue({ ...flowResult, dryRun: true });
+    netoffApi.allocate.mockResolvedValue(flowResult);
     linkApi.linked.mockResolvedValue([]);
     linkApi.suggestions.mockResolvedValue([
       {
@@ -89,7 +99,7 @@ describe("InvoiceDrawerWithNetoff", () => {
     linkApi.link.mockResolvedValue(undefined);
   });
 
-  it("chọn dòng tiền, cấn ở footer kèm khóa chống gửi trùng", async () => {
+  it("chọn dòng tiền, chạy thử rồi cấn ở footer", async () => {
     renderDrawer();
     await userEvent.click(
       await screen.findByRole("button", { name: /(Chọn|Select) BNK-2/ }),
@@ -97,15 +107,20 @@ describe("InvoiceDrawerWithNetoff", () => {
     await userEvent.click(
       screen.getByRole("button", { name: /^(Cấn trừ|Net off)$/ }),
     );
-    const buttons = await screen.findAllByRole("button", {
-      name: /^(Cấn trừ|Net off)$/,
+    const last = () =>
+      screen
+        .getAllByRole("button", { name: /^(Cấn trừ|Net off)$/ })
+        .slice(-1)[0];
+    await waitFor(() => {
+      expect(netoffApi.preview).toHaveBeenCalled();
+      expect(last()).toBeEnabled();
     });
-    await userEvent.click(buttons[buttons.length - 1]);
+    await userEvent.click(last());
 
     await waitFor(() =>
       expect(netoffApi.allocate).toHaveBeenCalledWith(
         { invoiceId: "inv-1", lines: [{ targetId: "v2", amount: 400000 }] },
-        expect.any(String),
+        expect.anything(),
       ),
     );
   });

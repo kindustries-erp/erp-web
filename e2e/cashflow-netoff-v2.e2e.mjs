@@ -158,7 +158,9 @@ const posted = (page, suffix) => {
   const wait = page.waitForResponse(
     (r) =>
       r.request().method() === "POST" &&
-      new URL(r.url()).pathname.endsWith(suffix),
+      new URL(r.url()).pathname.endsWith(suffix) &&
+      // Hộp xác nhận gọi chạy thử trước; chỉ chờ lệnh ghi thật.
+      !/"dryRun":true/.test(r.request().postData() ?? ""),
     { timeout: 30000 },
   );
   // Bước bấm nút hỏng trước thì promise này không ai chờ; đừng làm sập cả script.
@@ -317,7 +319,7 @@ async function partnerScenario(taxCode, small) {
       await api(
         "POST",
         `${NETOFF}/allocations/${item.id}/reverse`,
-        { reason: "[E2E] dọn" },
+        { note: "[E2E] dọn" },
         { "Idempotency-Key": randomUUID() },
       );
     }
@@ -833,7 +835,7 @@ try {
     await api(
       "POST",
       `${NETOFF}/allocations/${item.id}/reverse`,
-      { reason: "[E2E] dọn" },
+      { note: "[E2E] dọn" },
       { "Idempotency-Key": randomUUID() },
     );
   }
