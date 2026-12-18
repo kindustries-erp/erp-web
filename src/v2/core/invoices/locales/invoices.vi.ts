@@ -96,6 +96,17 @@ export const invoicesVi = {
     redownload: "Tải lại PDF gốc",
     upload: "Tải lên PDF tải từ cổng NCC",
     uploading: "Đang tải lên...",
+    attempts: "Đã thử tự động {{count}} lần, gần nhất {{at}}",
+    failKind: {
+      retryable: "Sẽ tự thử lại",
+      retryableHint: "Lỗi tạm từ cổng NCC, hệ thống tự tải lại sau.",
+      manual: "Cần tải tay",
+      manualHint:
+        "Cổng NCC không cho tải tự động. Mở cổng tra cứu, tải PDF rồi tải lên bên dưới.",
+      not_found: "Cổng không có HĐ",
+      not_foundHint:
+        "Cổng NCC báo không có hóa đơn với mã tra cứu này. Kiểm lại mã hoặc liên hệ người bán.",
+    },
     uploadHint: "PDF, tối đa 10 MB",
     downloaded: "Đã tải PDF gốc",
     downloadFailed: "Không tải được PDF gốc",

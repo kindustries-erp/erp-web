@@ -303,6 +303,17 @@ try {
     const lr = await lookupResp.catch(() => null);
     await dialog(page).getByText("PDF gốc", { exact: true }).first().waitFor();
     const docText = await dialog(page).innerText();
+    const lookupBody = lr ? await lr.json().catch(() => ({})) : {};
+    const kindLabel = {
+      retryable: "Sẽ tự thử lại",
+      manual: "Cần tải tay",
+      not_found: "Cổng không có HĐ",
+    }[lookupBody.pdfFailKind];
+    check(
+      "F1b mục PDF gốc hiện loại lỗi theo pdfFailKind của lookup-info",
+      Boolean(kindLabel) && docText.includes(kindLabel),
+      `pdfFailKind=${lookupBody.pdfFailKind ?? "null"}`,
+    );
     check(
       "F1 tab Tài liệu có mục PDF gốc: trạng thái lỗi, nút tải và tải lên",
       lr?.status() === 200 &&

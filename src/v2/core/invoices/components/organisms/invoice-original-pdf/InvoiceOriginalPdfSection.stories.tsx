@@ -38,6 +38,48 @@ export const Failed: Story = {
   },
 };
 
+export const FailedManual: Story = {
+  args: {
+    state: {
+      pdfSource: "failed",
+      pdfError: "Cổng BKAV dùng reCAPTCHA, không tải tự động được",
+      pdfFailKind: "manual",
+      pdfAttempts: 1,
+      pdfAttemptedAt: "2026-12-18T03:40:00.000Z",
+    },
+    lookup: {
+      providerCode: "BKAV",
+      providerName: "BKAV eHoadon",
+      msttcgp: "0101360697",
+      lookupCode: "M1-26-PVPP0-00000023279",
+      lookupUrl: "https://van.ehoadon.vn/TCHD",
+      hints: [],
+    },
+  },
+};
+
+export const FailedRetryable: Story = {
+  args: {
+    state: {
+      pdfSource: "failed",
+      pdfError: "Tra cứu trên cổng HILO thất bại (HTTP 502)",
+      pdfFailKind: "retryable",
+      pdfAttempts: 2,
+      pdfAttemptedAt: "2026-12-18T09:40:00.000Z",
+    },
+  },
+};
+
+export const FailedNotFound: Story = {
+  args: {
+    state: {
+      pdfSource: "failed",
+      pdfError: "Không tìm thấy hóa đơn trên cổng HILO với mã tra cứu: X",
+      pdfFailKind: "not_found",
+    },
+  },
+};
+
 export const ProviderOriginal: Story = {
   args: {
     state: { pdfSource: "provider_original", pdfFileKey: "invoices/pdf/1.pdf" },

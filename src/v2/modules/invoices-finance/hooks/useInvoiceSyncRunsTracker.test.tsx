@@ -4,6 +4,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { fetchEventSource } = vi.hoisted(() => ({ fetchEventSource: vi.fn() }));
+const auth = vi.hoisted(() => ({ token: "tok" }));
 const api = vi.hoisted(() => ({
   listRuns: vi.fn(),
   getRun: vi.fn(),
@@ -13,7 +14,7 @@ const api = vi.hoisted(() => ({
 vi.mock("@microsoft/fetch-event-source", () => ({ fetchEventSource }));
 vi.mock("@/modules/auth/domain/authStore", () => ({
   useAuthStore: (sel: (s: { accessToken: string }) => unknown) =>
-    sel({ accessToken: "tok" }),
+    sel({ accessToken: auth.token }),
 }));
 vi.mock("@/v2/shared/api/v2HttpClient", () => ({
   V2_API_BASE_URL: "http://test",
@@ -78,6 +79,7 @@ const runs = () => useInvoiceSyncRunsStore.getState().runs;
 describe("useInvoiceSyncRunsTracker", () => {
   beforeEach(() => {
     useInvoiceSyncRunsStore.getState().clear();
+    auth.token = "tok";
     Object.values(api).forEach((fn) => fn.mockReset());
     fetchEventSource.mockReset().mockReturnValue(new Promise(() => {}));
     api.listRuns.mockResolvedValue({ items: [], pagination: {} });
@@ -156,5 +158,21 @@ describe("useInvoiceSyncRunsTracker", () => {
     setup();
     await waitFor(() => expect(runs().r1.status).toBe("done"));
     expect(api.getRun).toHaveBeenCalledWith("r1");
+  });
+
+  it("đổi token thì kết nối SSE mới và tải bù lượt đang chạy (F3)", async () => {
+    const { hook, invalidate } = setup();
+    await act(async () => handlers().onopen({ ok: true, status: 200 }));
+    invalidate.mockClear();
+
+    auth.token = "tok-2";
+    hook.rerender();
+    expect(fetchEventSource).toHaveBeenCalledTimes(2);
+    const second = fetchEventSource.mock.calls[1][1];
+    expect(second.headers).toEqual({ Authorization: "Bearer tok-2" });
+    await act(async () => second.onopen({ ok: true, status: 200 }));
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: ["einvoice-sync-runs", "running"],
+    });
   });
 });

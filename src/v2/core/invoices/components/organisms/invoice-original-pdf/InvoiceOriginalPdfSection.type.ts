@@ -8,10 +8,18 @@ export interface InvoiceOriginalPdfLookup {
   hints: { label: string; value: string }[];
 }
 
+/** Loại lỗi tải PDF gốc: tự thử lại, cần tải tay, cổng không có hóa đơn. */
+export type InvoicePdfFailKind = "retryable" | "manual" | "not_found";
+
 export interface InvoiceOriginalPdfState {
   pdfSource?: string | null;
   pdfError?: string | null;
   pdfFileKey?: string | null;
+  pdfFailKind?: InvoicePdfFailKind | null;
+  /** Số lần tải tự động đã thử. */
+  pdfAttempts?: number;
+  /** ISO time lần thử gần nhất. */
+  pdfAttemptedAt?: string | null;
 }
 
 export interface InvoiceOriginalPdfSectionProps {

@@ -117,3 +117,5 @@ Phạm vi: kiểm tra luồng thật trên trình duyệt với API đang chạy
 - **Ô dòng hàng của drawer đơn mua**: ô mã và tên dùng placeholder "Mã..." và "Tên hàng...", lấy bằng `getByPlaceholder`, không dùng `getByRole("textbox", { name: "Mã", exact: true })`.
 - **Đăng nhập API trong script**: dùng `POST /api/v2/auth-sessions/login` và đọc `data.accessToken`; `/api/v1/auth/login` đã ngừng (410), token rỗng sẽ làm mọi lệnh gọi API trả 401 và các bước đọc dữ liệu lỗi dây chuyền.
 
+
+- Module `invoices-original-pdf-in` (2026-12-18): thêm F1b, nhãn loại lỗi trong mục PDF gốc phải khớp `pdfFailKind` của `lookup-info` ("Sẽ tự thử lại" / "Cần tải tay" / "Cổng không có HĐ"). Phần khóa nút khi kỳ "Tùy chỉnh" thiếu ngày không kiểm bằng E2E vì UI không tạo được trạng thái đó (kỳ giữ ngày cũ, ô ngày không xóa được), chỉ có vitest. D1 phụ thuộc Cổng Thuế: GDT trả 504 chậm hơn 30 s thì D1 FAIL "không có request", chạy lại. 24/24 PASS ngày 2026-12-18 trên `erp_demo` (API demo 10992 cron tắt, `vite` dev 5992).

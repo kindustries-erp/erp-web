@@ -97,6 +97,18 @@ export const invoicesEn = {
     redownload: "Download original PDF again",
     upload: "Upload the PDF from the provider portal",
     uploading: "Uploading...",
+    attempts: "Auto-tried {{count}} times, last at {{at}}",
+    failKind: {
+      retryable: "Will retry",
+      retryableHint:
+        "Temporary error from the provider portal; the system will retry later.",
+      manual: "Manual download needed",
+      manualHint:
+        "The provider portal blocks automatic download. Open the lookup portal, download the PDF and upload it below.",
+      not_found: "Not on portal",
+      not_foundHint:
+        "The provider portal has no invoice for this lookup code. Check the code or contact the seller.",
+    },
     uploadHint: "PDF, up to 10 MB",
     downloaded: "Original PDF downloaded",
     downloadFailed: "Could not download the original PDF",

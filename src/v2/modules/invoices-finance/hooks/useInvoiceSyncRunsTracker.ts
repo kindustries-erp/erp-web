@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { fetchEventSource } from "@microsoft/fetch-event-source";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
@@ -29,6 +29,8 @@ export function useInvoiceSyncRunsTracker(enabled = true) {
   const token = useAuthStore((s) => s.accessToken);
   const queryClient = useQueryClient();
   const active = enabled && Boolean(token);
+  // Giữ qua các lần effect chạy lại (đổi token): kết nối mới sau lần mở đầu luôn tải bù.
+  const openedRef = useRef(false);
 
   const running = useQuery({
     queryKey: SYNC_RUNS_RUNNING_QUERY_KEY,
@@ -57,7 +59,6 @@ export function useInvoiceSyncRunsTracker(enabled = true) {
   useEffect(() => {
     if (!active) return;
     const controller = new AbortController();
-    let opened = false;
     const refetchRunning = () =>
       void queryClient.invalidateQueries({
         queryKey: SYNC_RUNS_RUNNING_QUERY_KEY,
@@ -70,9 +71,9 @@ export function useInvoiceSyncRunsTracker(enabled = true) {
       async onopen(res) {
         if (!res.ok) throw new Error(`SSE đồng bộ hóa đơn: ${res.status}`);
         store().setConnected(true);
-        // Kết nối lại: bù các dòng đã lỡ trong lúc mất kết nối.
-        if (opened) refetchRunning();
-        opened = true;
+        // Kết nối lại (mất mạng hay đổi token): bù các dòng đã lỡ trong lúc mất kết nối.
+        if (openedRef.current) refetchRunning();
+        openedRef.current = true;
       },
       onmessage(ev) {
         if (!ev.data) return;
