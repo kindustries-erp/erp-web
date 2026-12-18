@@ -1,5 +1,7 @@
 import React, { useMemo } from "react";
 
+import { V2Text } from "@/v2/shared/components";
+
 import { ToolbarSelect, type WorkflowCanvasOption } from "./ToolbarSelect";
 
 /** Luồng tự động hiển thị trong dropdown (đã dịch). */
@@ -35,7 +37,6 @@ export interface WorkflowToolbarSelectsProps {
 }
 
 const FLOW_ALL = "all";
-const LABEL = "font-semibold text-slate-800";
 
 /** Các ô chọn đầu toolbar: Sơ đồ, Phiên bản, Luồng tự động. */
 export function WorkflowToolbarSelects({
@@ -74,7 +75,9 @@ export function WorkflowToolbarSelects({
 
   return (
     <>
-      <span className={LABEL}>{labels.canvasLabel}</span>
+      <V2Text as="span" variant="body-sm" weight="semibold">
+        {labels.canvasLabel}
+      </V2Text>
       <ToolbarSelect
         options={canvasOptions}
         value={activeCanvasId}
@@ -85,7 +88,14 @@ export function WorkflowToolbarSelects({
       />
       {showVersions && (
         <>
-          <span className={`ml-1 ${LABEL}`}>{labels.versionLabel}</span>
+          <V2Text
+            as="span"
+            variant="body-sm"
+            weight="semibold"
+            className="ml-1"
+          >
+            {labels.versionLabel}
+          </V2Text>
           <ToolbarSelect
             options={versionOptions}
             value={activeVersionId}
@@ -98,7 +108,14 @@ export function WorkflowToolbarSelects({
       )}
       {flows && flows.length > 0 && (
         <>
-          <span className={`ml-1 ${LABEL}`}>{labels.flowsLabel}</span>
+          <V2Text
+            as="span"
+            variant="body-sm"
+            weight="semibold"
+            className="ml-1"
+          >
+            {labels.flowsLabel}
+          </V2Text>
           <ToolbarSelect
             options={flowOptions}
             value={activeFlow ?? FLOW_ALL}

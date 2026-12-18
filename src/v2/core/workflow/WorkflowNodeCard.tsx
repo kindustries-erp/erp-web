@@ -9,26 +9,7 @@ import {
   type WorkflowCanvasTone,
 } from "./workflowTypes";
 
-import { tonePalette, TONE_BASE, type TonePalette } from "./workflowPalette";
-
-/** Bảng màu nhạt của từng lane, lấy từ bảng màu chart dashboard. */
-export const TONE_HEX = Object.fromEntries(
-  Object.entries(TONE_BASE).map(([name, hex]) => [name, tonePalette(hex)]),
-) as Record<WorkflowCanvasTone, TonePalette>;
-
-/** Vạch màu bên trái thẻ, theo loại thẻ. */
-const KIND_ACCENT: Record<WorkflowCanvasNodeKind, string> = {
-  state: "#64748b",
-  module: "#1e3a5f",
-  "hub-action": "#4c3f7a",
-  voucher: "#115e59",
-  report: "#7c5a14",
-};
-
-const STATUS_BORDER: Record<number, string> = {
-  3: "#15803d",
-  9: "#b91c1c",
-};
+import { useWorkflowThemeContext } from "./useWorkflowTheme";
 
 export const HANDLE_SIDES = ["top", "right", "bottom", "left"] as const;
 export type HandleSide = (typeof HANDLE_SIDES)[number];
@@ -91,9 +72,11 @@ const HIDDEN_HANDLE = {
 } as const;
 
 export function WorkflowCardNode({ data }: NodeProps<WorkflowCardNode>) {
-  const statusBorder =
-    data.statusCode !== undefined ? STATUS_BORDER[data.statusCode] : undefined;
-  const accent = data.tone ? TONE_BASE[data.tone] : KIND_ACCENT[data.kind];
+  const { card, step, tones, kindAccent, statusBorder } =
+    useWorkflowThemeContext();
+  const statusColor =
+    data.statusCode !== undefined ? statusBorder[data.statusCode] : undefined;
+  const accent = data.tone ? tones[data.tone].accent : kindAccent[data.kind];
 
   return (
     <div
@@ -104,15 +87,15 @@ export function WorkflowCardNode({ data }: NodeProps<WorkflowCardNode>) {
         boxSizing: "border-box",
         padding: "8px 10px 8px 12px",
         borderRadius: 6,
-        border: statusBorder
-          ? `2px solid ${statusBorder}`
-          : "1px solid #cbd5e1",
+        border: statusColor
+          ? `2px solid ${statusColor}`
+          : `1px solid ${card.border}`,
         borderLeft: `4px solid ${accent}`,
-        backgroundColor: "#ffffff",
-        color: "#0f172a",
+        backgroundColor: card.background,
+        color: card.text,
         boxShadow: data.selected
-          ? `0 0 0 3px ${accent}66, 0 3px 8px rgba(15,23,42,0.22)`
-          : "0 1px 2px rgba(15,23,42,0.08)",
+          ? `0 0 0 3px ${accent}66, ${card.selectedShadow}`
+          : card.shadow,
         opacity: data.dimmed ? 0.3 : 1,
         cursor: "pointer",
         transition: "opacity 150ms ease, box-shadow 150ms ease",
@@ -143,14 +126,14 @@ export function WorkflowCardNode({ data }: NodeProps<WorkflowCardNode>) {
             width: 24,
             height: 24,
             borderRadius: "50%",
-            backgroundColor: "#0f172a",
-            color: "#ffffff",
+            backgroundColor: step.background,
+            color: step.text,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             fontSize: 12,
             fontWeight: 700,
-            border: "2px solid #ffffff",
+            border: `2px solid ${step.ring}`,
           }}
         >
           {data.step}
@@ -188,7 +171,7 @@ export function WorkflowCardNode({ data }: NodeProps<WorkflowCardNode>) {
             listStyle: "none",
             fontSize: 11,
             lineHeight: 1.35,
-            color: "#475569",
+            color: card.muted,
           }}
         >
           {data.badges.map((badge) => (

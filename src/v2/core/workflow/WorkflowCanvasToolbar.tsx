@@ -11,7 +11,7 @@ import {
   X,
 } from "lucide-react";
 
-import { V2Button } from "@/v2/shared/components";
+import { V2Button, V2Text } from "@/v2/shared/components";
 import { cn } from "@/v2/shared/utils/cn";
 
 import type { WorkflowCanvasOption } from "./ToolbarSelect";
@@ -108,7 +108,7 @@ export function WorkflowCanvasToolbar({
   const readLabel = showReadEdges ? labels.hideRead : labels.showRead;
 
   return (
-    <div className="border-b border-slate-200 bg-white px-3 py-2 text-xs text-slate-700">
+    <div className="border-b border-border bg-card px-3 py-2 text-xs text-foreground">
       <div className="flex flex-wrap items-center gap-1.5">
         <WorkflowToolbarSelects
           labels={labels}
@@ -123,7 +123,7 @@ export function WorkflowCanvasToolbar({
           onSelectFlow={onSelectFlow}
           portalContainer={portalContainer}
         />
-        <span className="mx-1 h-5 border-l border-slate-200" />
+        <span className="mx-1 h-5 border-l border-border" />
         <V2Button
           variant="outline"
           size="icon-sm"
@@ -134,9 +134,14 @@ export function WorkflowCanvasToolbar({
         >
           <Minus className="h-3.5 w-3.5" />
         </V2Button>
-        <span className="w-12 text-center font-semibold tabular-nums">
+        <V2Text
+          as="span"
+          variant="body-sm"
+          weight="semibold"
+          className="w-12 text-center tabular-nums"
+        >
           {zoomPercent}%
-        </span>
+        </V2Text>
         <V2Button
           variant="outline"
           size="icon-sm"
@@ -196,7 +201,7 @@ export function WorkflowCanvasToolbar({
             size="sm"
             className={cn(
               TEXT_BUTTON,
-              "border-slate-700 bg-accent font-semibold",
+              "border-foreground bg-accent font-semibold",
             )}
             leftIcon={<X className="h-3.5 w-3.5" />}
             onClick={onClearSelection}

@@ -18,6 +18,7 @@ import {
   WorkflowLaneNode,
 } from "./WorkflowChromeNodes";
 import { useCanvasFullscreen } from "./useCanvasFullscreen";
+import { useWorkflowTheme, WorkflowThemeContext } from "./useWorkflowTheme";
 import {
   WorkflowVersionBanner,
   type WorkflowVersionBannerProps,
@@ -82,8 +83,9 @@ function CanvasFrame({
 }: WorkflowCanvasProps) {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const { isFullscreen, toggle } = useCanvasFullscreen(frameRef);
+  const theme = useWorkflowTheme(exportMode);
   const { focus, updateFocus, nodes, edges, handleNodeClick, handlePaneClick } =
-    useWorkflowGraph({ canvas, t, showRead, exportMode });
+    useWorkflowGraph({ canvas, t, showRead, exportMode, theme });
 
   const [frameElement, setFrameElement] = useState<HTMLDivElement | null>(null);
   const setFrame = useCallback(
@@ -105,8 +107,8 @@ function CanvasFrame({
       ref={setFrame}
       className={
         isFullscreen
-          ? "flex h-screen w-screen flex-col overflow-hidden bg-white"
-          : "flex h-[72vh] min-h-[520px] w-full flex-col overflow-hidden rounded-md border bg-white"
+          ? "flex h-screen w-screen flex-col overflow-hidden bg-card text-foreground"
+          : "flex h-[72vh] min-h-[520px] w-full flex-col overflow-hidden rounded-md border border-border bg-card text-foreground"
       }
     >
       <WorkflowCanvasToolbar
@@ -135,26 +137,30 @@ function CanvasFrame({
         <WorkflowVersionBanner {...versionBanner} />
       )}
       <div className="min-h-0 flex-1">
-        <ReactFlow
-          nodes={nodes}
-          edges={edges}
-          nodeTypes={NODE_TYPES}
-          edgeTypes={EDGE_TYPES}
-          fitView
-          fitViewOptions={{ padding: 0.05 }}
-          minZoom={0.1}
-          maxZoom={1.5}
-          nodesDraggable={false}
-          nodesConnectable={false}
-          elementsSelectable={false}
-          elevateEdgesOnSelect={false}
-          onNodeClick={handleNodeClick}
-          onPaneClick={handlePaneClick}
-          proOptions={{ hideAttribution: true }}
-        >
-          <Background gap={24} size={1} color="#e2e8f0" />
-          <FitOnResize canvasId={canvas.id} />
-        </ReactFlow>
+        <WorkflowThemeContext.Provider value={theme}>
+          <ReactFlow
+            nodes={nodes}
+            edges={edges}
+            nodeTypes={NODE_TYPES}
+            edgeTypes={EDGE_TYPES}
+            fitView
+            fitViewOptions={{ padding: 0.05 }}
+            minZoom={0.1}
+            maxZoom={1.5}
+            nodesDraggable={false}
+            nodesConnectable={false}
+            elementsSelectable={false}
+            elevateEdgesOnSelect={false}
+            onNodeClick={handleNodeClick}
+            onPaneClick={handlePaneClick}
+            colorMode={theme.mode}
+            style={{ backgroundColor: theme.canvas.background }}
+            proOptions={{ hideAttribution: true }}
+          >
+            <Background gap={24} size={1} color={theme.canvas.dots} />
+            <FitOnResize canvasId={canvas.id} />
+          </ReactFlow>
+        </WorkflowThemeContext.Provider>
       </div>
     </div>
   );

@@ -15,6 +15,7 @@ import {
   type FocusResult,
   type WorkflowFocus,
 } from "./workflowFocus";
+import { resolveFlowColor, type WorkflowTheme } from "./workflowTheme";
 import {
   WORKFLOW_CARD_MIN_HEIGHT,
   WORKFLOW_NODE_WIDTH,
@@ -118,6 +119,7 @@ export interface BuildCanvasEdgesInput {
   visibleEdges: WorkflowCanvasEdge[];
   focus: WorkflowFocus;
   focusResult: FocusResult;
+  theme: WorkflowTheme;
 }
 
 /** Màu, nhãn số (A1, B2...), độ mờ và animation theo trạng thái làm nổi bật. */
@@ -128,6 +130,7 @@ export function buildCanvasEdges({
   visibleEdges,
   focus,
   focusResult,
+  theme,
 }: BuildCanvasEdgesInput): Edge[] {
   const { routes, labelPoints } = routing;
   const flowById = new Map((canvas.flows ?? []).map((flow) => [flow.id, flow]));
@@ -141,7 +144,8 @@ export function buildCanvasEdges({
         : edge.flows?.[0];
     const flow = shownFlowId ? flowById.get(shownFlowId) : undefined;
     const stepNumber = shownFlowId ? edge.steps?.[shownFlowId] : undefined;
-    const color = read ? undefined : flow?.color;
+    const color =
+      read || !flow ? undefined : resolveFlowColor(flow.color, theme);
 
     return {
       id: edge.id,
@@ -152,7 +156,7 @@ export function buildCanvasEdges({
       animated: focusResult.animatedEdges.has(edge.id),
       markerEnd: {
         type: MarkerType.ArrowClosed,
-        color: read ? "#94a3b8" : (color ?? "#334155"),
+        color: read ? theme.edge.read : (color ?? theme.edge.stroke),
         width: 16,
         height: 16,
       },
