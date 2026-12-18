@@ -9,7 +9,7 @@ import type {
   InvoiceFileType,
   InvoiceSyncDirection,
 } from "../../api/dtos/invoiceSync.dto";
-import { invoiceSyncApi } from "../../api/invoiceSyncApi";
+import { invoiceFileExportApi } from "../../api/invoiceFileExportApi";
 import {
   buildZipFileName,
   pickFileTypes,
@@ -39,8 +39,8 @@ export function useInvoiceFileExportDrawer(
   const download = useMutation({
     mutationFn: () =>
       scope === "selected"
-        ? invoiceSyncApi.downloadSelectedFiles(selectedIds, types)
-        : invoiceSyncApi.downloadRangeFiles(
+        ? invoiceFileExportApi.downloadSelectedFiles(selectedIds, types)
+        : invoiceFileExportApi.downloadRangeFiles(
             { direction, date_from: period.dateFrom, date_to: period.dateTo },
             types,
           ),

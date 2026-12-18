@@ -17,17 +17,13 @@ const api = vi.hoisted(() => ({
   startOriginalPdfSync: vi.fn(),
   getPortalConfig: vi.fn(),
   getCaptcha: vi.fn(),
+  getRun: vi.fn(),
+  getRunLines: vi.fn(),
 }));
-const { fetchEventSource } = vi.hoisted(() => ({ fetchEventSource: vi.fn() }));
 
-vi.mock("../../api/invoiceSyncApi", () => ({
-  invoiceSyncApi: api,
-  INVOICE_SYNC_STREAM_PATH: "/api/v1/erp-invoices/portal/progress",
-}));
-vi.mock("@microsoft/fetch-event-source", () => ({ fetchEventSource }));
-vi.mock("@/modules/auth/domain/authStore", () => ({
-  useAuthStore: (sel: (s: { accessToken: string }) => unknown) =>
-    sel({ accessToken: "tok" }),
+vi.mock("../../api/einvoiceSyncFinanceApi", () => ({
+  einvoiceSyncFinanceApi: api,
+  RUN_LINES_PAGE_SIZE: 1000,
 }));
 vi.mock("@/v2/shared/hooks/useV2Translation", () => ({
   useV2Translation: () => ({
@@ -42,6 +38,9 @@ vi.mock("@/v2/shared/hooks/useV2Translation", () => ({
   }),
 }));
 
+import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import type { InvoiceSyncEventDto } from "../../api/dtos/invoiceSync.dto";
+import { useInvoiceSyncRunsStore } from "../../hooks/useInvoiceSyncRunsStore";
 import { InvoiceSyncDrawerV2 } from "./InvoiceSyncDrawerV2";
 
 const UUID =
@@ -54,27 +53,38 @@ function renderDrawer() {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
+  const onClose = vi.fn();
   render(
     <InvoiceSyncDrawerV2
       open
-      onClose={vi.fn()}
+      onClose={onClose}
       initialDirection="IN"
       canEdit
       onOpenLogin={vi.fn()}
     />,
     { wrapper },
   );
+  return { onClose };
 }
 
+/** Sự kiện SSE do tracker của trang đẩy vào store. */
 const emit = (data: unknown) =>
   act(() =>
-    fetchEventSource.mock.calls[0][1].onmessage({ data: JSON.stringify(data) }),
+    useInvoiceSyncRunsStore.getState().applyEvent(data as InvoiceSyncEventDto),
   );
+
+const conflict = (runId: string) => ({
+  response: {
+    status: 409,
+    data: { code: "INVOICE_SYNC_RUNNING", message: "Đang có lượt", runId },
+  },
+});
 
 describe("InvoiceSyncDrawerV2", () => {
   beforeEach(() => {
     Object.values(api).forEach((fn) => fn.mockReset());
-    fetchEventSource.mockReset().mockReturnValue(new Promise(() => {}));
+    useInvoiceSyncRunsStore.getState().clear();
+    useV2ToastStore.setState({ toasts: [] });
     api.getPortalConfig.mockResolvedValue({
       hasToken: true,
       hasCookies: true,
@@ -184,5 +194,91 @@ describe("InvoiceSyncDrawerV2", () => {
     expect(files).toEqual([xml]);
     expect(runId).toMatch(UUID);
     expect(await screen.findByText("Tổng file XML")).toBeInTheDocument();
+  });
+
+  it("mở drawer khi đang có lượt cron cùng chiều: hiện log, dòng báo và khóa nút", async () => {
+    emit({
+      processId: "p",
+      type: "sync",
+      runId: "cron-1",
+      seq: 1,
+      kind: "gdt-range",
+      direction: "IN",
+      trigger: "cron",
+      at: "2026-12-18T07:05:00.000Z",
+      total: 4,
+      current: 1,
+      completed: false,
+      message: "Đang tải trang 2",
+    });
+    renderDrawer();
+    expect(await screen.findByText("Đang tải trang 2")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Lượt đang chạy từ .* · Tự động \(cron\)/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Đang xử lý/ })).toBeDisabled();
+  });
+
+  it("409 kèm runId thì nối vào lượt đang chạy thay vì báo lỗi", async () => {
+    api.syncPortal.mockRejectedValue(conflict("busy-1"));
+    api.getRun.mockResolvedValue({
+      id: "busy-1",
+      kind: "gdt-range",
+      direction: "IN",
+      trigger: "manual",
+      status: "running",
+      current: 1,
+      total: 3,
+      lastMessage: null,
+      currentItem: null,
+      lastSeq: 1,
+      startedBy: "u2",
+      startedByName: "Kế toán A",
+      startedAt: "2026-12-18T07:00:00.000Z",
+      finishedAt: null,
+      heartbeatAt: "2026-12-18T07:00:00.000Z",
+    });
+    api.getRunLines.mockResolvedValue({
+      items: [
+        {
+          seq: 1,
+          stage: "list",
+          level: "info",
+          message: "Lượt của người khác",
+          currentItem: null,
+          invoiceId: null,
+          current: 1,
+          total: 3,
+          createdAt: "2026-12-18T07:00:00.000Z",
+        },
+      ],
+    });
+    renderDrawer();
+    const start = await screen.findByRole("button", {
+      name: /Bắt đầu đồng bộ/,
+    });
+    await waitFor(() => expect(start).not.toBeDisabled());
+    fireEvent.click(start);
+    expect(await screen.findByText("Lượt của người khác")).toBeInTheDocument();
+    expect(screen.getByText(/· Kế toán A/)).toBeInTheDocument();
+    expect(screen.queryByText("Đang có lượt")).toBeNull();
+    expect(api.getRun).toHaveBeenCalledWith("busy-1");
+  });
+
+  it("đóng khi lượt còn chạy: không hỏi xác nhận, báo đồng bộ chạy nền", async () => {
+    api.syncPortal.mockReturnValue(new Promise(() => {}));
+    const { onClose } = renderDrawer();
+    const start = await screen.findByRole("button", {
+      name: /Bắt đầu đồng bộ/,
+    });
+    await waitFor(() => expect(start).not.toBeDisabled());
+    fireEvent.click(start);
+    await waitFor(() => expect(api.syncPortal).toHaveBeenCalled());
+    const closeButtons = screen.getAllByRole("button", { name: "Đóng" });
+    fireEvent.click(closeButtons[closeButtons.length - 1]);
+    expect(onClose).toHaveBeenCalled();
+    expect(useV2ToastStore.getState().toasts[0]?.title).toBe(
+      "Đồng bộ vẫn chạy nền",
+    );
   });
 });

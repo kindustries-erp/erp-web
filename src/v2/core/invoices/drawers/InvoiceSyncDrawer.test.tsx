@@ -126,4 +126,12 @@ describe("InvoiceSyncDrawer (V2)", () => {
 
     expect(screen.getByText("Đã lấy 3 hóa đơn mới")).toBeTruthy();
   });
+
+  it("hiện dòng báo lượt đang chạy ở cả nguồn GDT và XML", () => {
+    const notice = <p>Lượt đang chạy từ 14:05</p>;
+    const { rerender } = render(<Harness runNotice={notice} />);
+    expect(screen.getByText("Lượt đang chạy từ 14:05")).toBeInTheDocument();
+    rerender(<Harness runNotice={notice} method="XML" />);
+    expect(screen.getByText("Lượt đang chạy từ 14:05")).toBeInTheDocument();
+  });
 });

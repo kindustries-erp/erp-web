@@ -22,13 +22,13 @@ describe("invoiceOriginalPdfApi", () => {
 
     await invoiceOriginalPdfApi.getLookupInfo("a/b");
     expect(get).toHaveBeenCalledWith(
-      "/api/v1/erp-invoices/original-pdf/a%2Fb/lookup-info",
+      "/api/v2/einvoice-sync-finance/original-pdf/invoices/a%2Fb/lookup-info",
     );
 
     const res = await invoiceOriginalPdfApi.download("inv-1");
     expect(res.success).toBe(true);
     expect(post.mock.calls[0][0]).toBe(
-      "/api/v1/erp-invoices/original-pdf/inv-1/download",
+      "/api/v2/einvoice-sync-finance/original-pdf/invoices/inv-1/download",
     );
 
     const file = new File(["%PDF"], "a.pdf", { type: "application/pdf" });
@@ -38,7 +38,9 @@ describe("invoiceOriginalPdfApi", () => {
       FormData,
       { headers: Record<string, string> },
     ];
-    expect(url).toBe("/api/v1/erp-invoices/original-pdf/inv-1/manual-upload");
+    expect(url).toBe(
+      "/api/v2/einvoice-sync-finance/original-pdf/invoices/inv-1/manual-upload",
+    );
     expect(body.get("file")).toBe(file);
     expect(config.headers["Content-Type"]).toBe("multipart/form-data");
   });

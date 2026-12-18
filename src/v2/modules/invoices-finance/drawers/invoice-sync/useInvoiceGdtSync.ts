@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import type {
   InvoiceSyncDirection,
   PortalSyncResultDto,
@@ -16,11 +15,13 @@ interface Input {
   direction: InvoiceSyncDirection;
   dateFrom: string;
   dateTo: string;
+  /** Lỗi khi gửi: 409 kèm `runId` thì nối vào lượt đang chạy, còn lại ghi vào terminal. */
+  onStartError: (error: unknown, fallback: string) => void;
 }
 
 /**
  * Đồng bộ Cổng Thuế và tải lại XML. Lấy `runId` từ stream TRƯỚC khi gửi request
- * để terminal nhận đủ dòng đầu; request lỗi thì ghi dòng lỗi vào terminal.
+ * để terminal nhận đủ dòng đầu; request lỗi thì giao cho `onStartError`.
  */
 export function useInvoiceGdtSync({
   stream,
@@ -28,13 +29,14 @@ export function useInvoiceGdtSync({
   direction,
   dateFrom,
   dateTo,
+  onStartError,
 }: Input) {
   const { t } = useV2Translation();
   const { syncPortal, bulkDownloadXml } = mutations;
   const [result, setResult] = useState<PortalSyncResultDto | null>(null);
 
   const handleSync = () => {
-    const runId = stream.start();
+    const runId = stream.start("gdt-range");
     setResult(null);
     syncPortal.mutate(
       { direction, dateFrom, dateTo, runId },
@@ -42,13 +44,11 @@ export function useInvoiceGdtSync({
         // Lượt chạy nền trả ngay số 0 kèm `note`: số liệu thật nằm ở dòng tổng kết của terminal.
         onSuccess: (res) => setResult(res.note ? null : res),
         onError: (error) =>
-          stream.fail(
-            extractV2ApiError(
-              error,
-              t(
-                "v2.invoicesSync.gdt.requestFailed",
-                "Không gửi được yêu cầu đồng bộ",
-              ),
+          onStartError(
+            error,
+            t(
+              "v2.invoicesSync.gdt.requestFailed",
+              "Không gửi được yêu cầu đồng bộ",
             ),
           ),
       },
@@ -56,7 +56,7 @@ export function useInvoiceGdtSync({
   };
 
   const handleBulkXml = () => {
-    const runId = stream.start();
+    const runId = stream.start("xml-refetch");
     bulkDownloadXml.mutate(
       { direction, runId },
       {
@@ -65,11 +65,9 @@ export function useInvoiceGdtSync({
           if (!res.count) stream.complete(runId);
         },
         onError: (error) =>
-          stream.fail(
-            extractV2ApiError(
-              error,
-              t("v2.invoicesSync.gdt.bulkXmlFailed", "Không tải lại được XML"),
-            ),
+          onStartError(
+            error,
+            t("v2.invoicesSync.gdt.bulkXmlFailed", "Không tải lại được XML"),
           ),
       },
     );

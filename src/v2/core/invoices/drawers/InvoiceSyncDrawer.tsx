@@ -35,20 +35,25 @@ export const InvoiceSyncDrawer: React.FC<InvoiceSyncDrawerProps> = ({
   progress,
   gdtResult,
   xmlPanel,
+  runNotice,
   actions,
 }) => {
   const { t } = useV2Translation();
   const isXml = method === "XML";
 
   const leftPanel = isXml ? (
-    <DrawerSection
-      title={t("v2.financeInvoiceSync.xml.title", "Tải file XML")}
-      fillHeight
-    >
-      {xmlPanel}
-    </DrawerSection>
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
+      {runNotice}
+      <DrawerSection
+        title={t("v2.financeInvoiceSync.xml.title", "Tải file XML")}
+        fillHeight
+      >
+        {xmlPanel}
+      </DrawerSection>
+    </div>
   ) : (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
+      {runNotice}
       <DrawerSection
         title={t("v2.financeInvoiceSync.progress.title", "Tiến độ")}
         fillHeight

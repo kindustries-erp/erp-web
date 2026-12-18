@@ -53,7 +53,7 @@ export function useInvoiceXmlImport({ stream, mutations, direction }: Input) {
 
   const handleImport = () => {
     if (files.length === 0) return;
-    const runId = stream.start();
+    const runId = stream.start("xml-import");
     importXml.mutate(
       { direction, files, runId },
       {

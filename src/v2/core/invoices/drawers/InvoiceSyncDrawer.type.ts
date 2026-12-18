@@ -45,6 +45,8 @@ export interface InvoiceSyncDrawerProps {
   gdtResult?: ReactNode;
   /** Luồng tải file XML (component V1, truyền qua slot) */
   xmlPanel?: ReactNode;
+  /** Dòng báo lượt đang chạy (giờ bắt đầu, người chạy), hiện trên cột trái */
+  runNotice?: ReactNode;
 
   actions: DrawerAction[];
 }

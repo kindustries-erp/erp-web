@@ -26,9 +26,23 @@ export interface InvoiceHeaderActionsProps {
   selectedCount: number;
   onBulkCategory: () => void;
   onOpen: (overlay: InvoiceHeaderOverlay) => void;
+  /** Có lượt đồng bộ đang chạy (kể cả chạy nền, cron): icon xoay kèm chấm báo */
+  syncRunning?: boolean;
 }
 
 const icon = "h-4 w-4";
+
+const RunningSyncIcon: React.FC<{ label: string }> = ({ label }) => (
+  <span
+    className="relative inline-flex"
+    title={label}
+    data-testid="invoices-sync-running"
+  >
+    <RefreshCw className={`${icon} animate-spin`} />
+    <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-success animate-pulse" />
+    <span className="sr-only">{label}</span>
+  </span>
+);
 
 /**
  * Nút chia đôi của trang hóa đơn: nút chính "Đồng bộ"; menu nhóm "Tra cứu" (Xuất Excel, Xuất PDF)
@@ -41,6 +55,7 @@ export const InvoiceHeaderActions: React.FC<InvoiceHeaderActionsProps> = ({
   selectedCount,
   onBulkCategory,
   onOpen,
+  syncRunning = false,
 }) => {
   const k = (key: string, fallback: string) =>
     t(`v2.invoicesSync.header.${key}`, fallback);
@@ -92,7 +107,18 @@ export const InvoiceHeaderActions: React.FC<InvoiceHeaderActionsProps> = ({
       <V2SplitButton
         testId={canUpdate ? "invoices-sync" : "invoices-actions"}
         label={canUpdate ? k("sync", "Đồng bộ") : k("more", "Thêm thao tác")}
-        icon={canUpdate ? <RefreshCw className={icon} /> : undefined}
+        icon={
+          !canUpdate ? undefined : syncRunning ? (
+            <RunningSyncIcon
+              label={t(
+                "v2.invoicesSync.runs.indicator",
+                "Đang có lượt đồng bộ chạy",
+              )}
+            />
+          ) : (
+            <RefreshCw className={icon} />
+          )
+        }
         onClick={canUpdate ? () => onOpen("sync") : undefined}
         className="min-h-[44px] sm:min-h-0"
         renderMenu={(trigger) => (

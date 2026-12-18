@@ -1,9 +1,12 @@
-import { readBlobErrorMessage } from "@/v2/core/export-jobs";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import type {
+  EinvoiceSyncRunDto,
+  EinvoiceSyncRunLineListDto,
+  EinvoiceSyncRunListDto,
+  EinvoiceSyncRunsQuery,
+} from "./dtos/einvoiceSyncRun.dto";
+import type {
   BulkXmlResultDto,
-  InvoiceFileRangeQuery,
-  InvoiceFileType,
   InvoiceSyncDirection,
   OriginalPdfSyncRequest,
   OriginalPdfSyncStartDto,
@@ -16,33 +19,23 @@ import type {
   XmlImportResultDto,
 } from "./dtos/invoiceSync.dto";
 
-/** Route V1; backend ủy quyền sang V2 `einvoice-sync-finance` (ghi finance_* rồi mirror V1). */
-export const INVOICE_SYNC_BASE = "/api/v1/erp-invoices";
-export const INVOICE_SYNC_STREAM_PATH = `${INVOICE_SYNC_BASE}/portal/progress`;
+/** Route V2 của module API `einvoice-sync-finance`. */
+export const EINVOICE_SYNC_BASE = "/api/v2/einvoice-sync-finance";
+export const EINVOICE_SYNC_STREAM_PATH = `${EINVOICE_SYNC_BASE}/runs/stream`;
+
+/** Số dòng log tối đa mỗi lần đọc (`runs/:id/lines`). */
+export const RUN_LINES_PAGE_SIZE = 1000;
 
 const LONG_TIMEOUT = 10 * 60 * 1000;
 const MULTIPART = { "Content-Type": "multipart/form-data" };
 
-/** Lỗi blob: message của server, rỗng thì UI tự dùng chuỗi đã dịch. */
-async function postBlob(path: string, body: unknown) {
-  try {
-    const { data } = await v2HttpClient.post<Blob>(path, body, {
-      responseType: "blob",
-      timeout: LONG_TIMEOUT,
-    });
-    return data;
-  } catch (error) {
-    throw new Error(await readBlobErrorMessage(error));
-  }
-}
-
-export const invoiceSyncApi = {
+export const einvoiceSyncFinanceApi = {
   /** Đồng bộ khoảng ngày từ Cổng; phần tải chi tiết chạy nền, theo dõi qua SSE `runId`. */
-  syncPortal: async ({ direction, ...rest }: PortalSyncRequest) =>
+  syncPortal: async (body: PortalSyncRequest) =>
     (
       await v2HttpClient.post<PortalSyncResultDto>(
-        `${INVOICE_SYNC_BASE}/portal/sync`,
-        { ...rest, type: direction === "IN" ? "purchase" : "sold" },
+        `${EINVOICE_SYNC_BASE}/portal/sync`,
+        body,
         { timeout: LONG_TIMEOUT },
       )
     ).data,
@@ -51,7 +44,7 @@ export const invoiceSyncApi = {
   bulkDownloadXml: async (direction: InvoiceSyncDirection, runId: string) =>
     (
       await v2HttpClient.post<BulkXmlResultDto>(
-        `${INVOICE_SYNC_BASE}/portal/bulk-download-xml`,
+        `${EINVOICE_SYNC_BASE}/portal/xml-refetch`,
         { direction, runId },
       )
     ).data,
@@ -59,13 +52,13 @@ export const invoiceSyncApi = {
   getPortalConfig: async () =>
     (
       await v2HttpClient.get<PortalConfigDto>(
-        `${INVOICE_SYNC_BASE}/portal/token`,
+        `${EINVOICE_SYNC_BASE}/portal/config`,
       )
     ).data,
 
   getCaptcha: async (): Promise<PortalCaptchaDto> => {
     const { data } = await v2HttpClient.get<PortalCaptchaDto>(
-      `${INVOICE_SYNC_BASE}/portal/captcha`,
+      `${EINVOICE_SYNC_BASE}/portal/captcha`,
     );
     return { content: data.content, key: data.key };
   },
@@ -73,15 +66,16 @@ export const invoiceSyncApi = {
   login: async (body: PortalLoginRequest) =>
     (
       await v2HttpClient.post<PortalLoginResultDto>(
-        `${INVOICE_SYNC_BASE}/portal/login`,
+        `${EINVOICE_SYNC_BASE}/portal/login`,
         body,
       )
     ).data,
 
+  /** Lượt tải PDF gốc theo chiều và kỳ; trả ngay `runId`, tiến độ qua SSE. */
   startOriginalPdfSync: async (body: OriginalPdfSyncRequest) =>
     (
       await v2HttpClient.post<OriginalPdfSyncStartDto>(
-        `${INVOICE_SYNC_BASE}/original-pdf/sync-advanced`,
+        `${EINVOICE_SYNC_BASE}/original-pdf/runs`,
         body,
       )
     ).data,
@@ -95,22 +89,35 @@ export const invoiceSyncApi = {
     const form = new FormData();
     for (const file of files) form.append("files", file, file.name);
     form.append("runId", runId);
-    const side = direction === "IN" ? "buyer" : "seller";
     const { data } = await v2HttpClient.post<XmlImportResultDto>(
-      `${INVOICE_SYNC_BASE}/bulk-import-xml/${side}`,
+      `${EINVOICE_SYNC_BASE}/xml-import/${direction}`,
       form,
       { headers: MULTIPART, timeout: LONG_TIMEOUT },
     );
     return data;
   },
 
-  /** ZIP file PDF/XML của các hóa đơn đang chọn. */
-  downloadSelectedFiles: (ids: string[], types: InvoiceFileType[]) =>
-    postBlob(`${INVOICE_SYNC_BASE}/bulk-download-selected`, { ids, types }),
+  listRuns: async (params: EinvoiceSyncRunsQuery = {}) =>
+    (
+      await v2HttpClient.get<EinvoiceSyncRunListDto>(
+        `${EINVOICE_SYNC_BASE}/runs`,
+        { params },
+      )
+    ).data,
 
-  /** ZIP file PDF/XML theo khoảng ngày và chiều. */
-  downloadRangeFiles: (
-    query: InvoiceFileRangeQuery,
-    types: InvoiceFileType[],
-  ) => postBlob(`${INVOICE_SYNC_BASE}/bulk-download-files`, { query, types }),
+  getRun: async (id: string) =>
+    (
+      await v2HttpClient.get<EinvoiceSyncRunDto>(
+        `${EINVOICE_SYNC_BASE}/runs/${encodeURIComponent(id)}`,
+      )
+    ).data,
+
+  /** Log của lượt sau `afterSeq` (theo thứ tự `seq`). */
+  getRunLines: async (id: string, afterSeq = 0) =>
+    (
+      await v2HttpClient.get<EinvoiceSyncRunLineListDto>(
+        `${EINVOICE_SYNC_BASE}/runs/${encodeURIComponent(id)}/lines`,
+        { params: { afterSeq, pageSize: RUN_LINES_PAGE_SIZE } },
+      )
+    ).data,
 };

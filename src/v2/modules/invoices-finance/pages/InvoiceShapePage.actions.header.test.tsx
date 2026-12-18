@@ -61,4 +61,19 @@ describe("InvoiceHeaderActions", () => {
     fireEvent.click(screen.getByRole("button", { name: "Phân loại (3)" }));
     expect(onBulkCategory).toHaveBeenCalled();
   });
+
+  it("có lượt đồng bộ đang chạy thì nút Đồng bộ có chấm báo, vẫn bấm mở drawer được", () => {
+    const { onOpen } = setup({ syncRunning: true });
+    expect(screen.getByTestId("invoices-sync-running")).toHaveAttribute(
+      "title",
+      "Đang có lượt đồng bộ chạy",
+    );
+    fireEvent.click(screen.getByTestId("invoices-sync"));
+    expect(onOpen).toHaveBeenCalledWith("sync");
+  });
+
+  it("không có lượt chạy thì không có chấm báo", () => {
+    setup();
+    expect(screen.queryByTestId("invoices-sync-running")).toBeNull();
+  });
 });

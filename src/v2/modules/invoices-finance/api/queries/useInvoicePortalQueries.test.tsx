@@ -7,7 +7,7 @@ const api = vi.hoisted(() => ({
   getPortalConfig: vi.fn(),
   getCaptcha: vi.fn(),
 }));
-vi.mock("../invoiceSyncApi", () => ({ invoiceSyncApi: api }));
+vi.mock("../einvoiceSyncFinanceApi", () => ({ einvoiceSyncFinanceApi: api }));
 
 import {
   useInvoicePortalCaptchaQuery,

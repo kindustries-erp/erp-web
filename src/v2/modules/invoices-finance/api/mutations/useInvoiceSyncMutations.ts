@@ -5,7 +5,7 @@ import type {
   PortalLoginRequest,
   PortalSyncRequest,
 } from "../dtos/invoiceSync.dto";
-import { invoiceSyncApi } from "../invoiceSyncApi";
+import { einvoiceSyncFinanceApi } from "../einvoiceSyncFinanceApi";
 import { INVOICE_PORTAL_CONFIG_QUERY_KEY } from "../queries/useInvoicePortalQueries";
 import { invalidateInvoiceLists } from "./invalidateInvoiceLists";
 
@@ -28,7 +28,8 @@ export function useInvoiceSyncMutations() {
     });
 
   const syncPortal = useMutation({
-    mutationFn: (vars: PortalSyncRequest) => invoiceSyncApi.syncPortal(vars),
+    mutationFn: (vars: PortalSyncRequest) =>
+      einvoiceSyncFinanceApi.syncPortal(vars),
     onSuccess: refreshLists,
   });
 
@@ -39,24 +40,25 @@ export function useInvoiceSyncMutations() {
     }: {
       direction: InvoiceSyncDirection;
       runId: string;
-    }) => invoiceSyncApi.bulkDownloadXml(direction, runId),
+    }) => einvoiceSyncFinanceApi.bulkDownloadXml(direction, runId),
     onSuccess: refreshLists,
   });
 
   const importXml = useMutation({
     mutationFn: ({ direction, files, runId }: ImportXmlVars) =>
-      invoiceSyncApi.importXml(direction, files, runId),
+      einvoiceSyncFinanceApi.importXml(direction, files, runId),
     onSuccess: refreshLists,
   });
 
   const login = useMutation({
-    mutationFn: (body: PortalLoginRequest) => invoiceSyncApi.login(body),
+    mutationFn: (body: PortalLoginRequest) =>
+      einvoiceSyncFinanceApi.login(body),
     onSuccess: refreshPortal,
   });
 
   const startOriginalPdfSync = useMutation({
     mutationFn: (body: OriginalPdfSyncRequest) =>
-      invoiceSyncApi.startOriginalPdfSync(body),
+      einvoiceSyncFinanceApi.startOriginalPdfSync(body),
   });
 
   return {

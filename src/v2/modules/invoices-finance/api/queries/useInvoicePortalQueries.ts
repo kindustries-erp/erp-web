@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { invoiceSyncApi } from "../invoiceSyncApi";
+import { einvoiceSyncFinanceApi } from "../einvoiceSyncFinanceApi";
 
 export const INVOICE_PORTAL_CONFIG_QUERY_KEY = ["invoice-portal", "config"];
 
@@ -7,7 +7,7 @@ export const INVOICE_PORTAL_CONFIG_QUERY_KEY = ["invoice-portal", "config"];
 export function useInvoicePortalConfigQuery(enabled = true) {
   return useQuery({
     queryKey: INVOICE_PORTAL_CONFIG_QUERY_KEY,
-    queryFn: invoiceSyncApi.getPortalConfig,
+    queryFn: einvoiceSyncFinanceApi.getPortalConfig,
     enabled,
     staleTime: 30_000,
   });
@@ -17,7 +17,7 @@ export function useInvoicePortalConfigQuery(enabled = true) {
 export function useInvoicePortalCaptchaQuery(enabled: boolean) {
   return useQuery({
     queryKey: ["invoice-portal", "captcha"],
-    queryFn: invoiceSyncApi.getCaptcha,
+    queryFn: einvoiceSyncFinanceApi.getCaptcha,
     enabled,
     staleTime: 0,
     gcTime: 0,

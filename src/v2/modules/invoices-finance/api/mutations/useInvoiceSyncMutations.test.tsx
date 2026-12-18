@@ -13,7 +13,7 @@ const api = vi.hoisted(() => ({
   getCaptcha: vi.fn(),
 }));
 
-vi.mock("../invoiceSyncApi", () => ({ invoiceSyncApi: api }));
+vi.mock("../einvoiceSyncFinanceApi", () => ({ einvoiceSyncFinanceApi: api }));
 
 import { useInvoiceSyncMutations } from "./useInvoiceSyncMutations";
 
