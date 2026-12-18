@@ -14,6 +14,8 @@ export interface InvoiceSyncProgressView {
   progress: number;
   currentItem?: string;
   logs: V2SyncProgressEntry[];
+  /** Bật terminal của `V2SyncProgress` (lọc, sao chép, gom theo hóa đơn). V1 bỏ trống */
+  terminal?: boolean;
 }
 
 /**

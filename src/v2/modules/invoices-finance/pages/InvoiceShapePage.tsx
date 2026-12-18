@@ -5,12 +5,14 @@ import {
   V2ModulePageTabVariant,
   V2PermissionGate,
 } from "@/v2/shared/components";
-import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import type { InvoiceRow } from "@/v2/core/invoices";
 import { InvoiceShapeOverlays } from "../components/organisms/invoice-shape-overlays";
+import { InvoiceHeaderActions } from "./InvoiceShapePage.actions.header";
+import { InvoiceHeaderOverlays } from "./InvoiceShapePage.header.overlays";
+import { useInvoiceHeaderOverlays } from "./useInvoiceHeaderOverlays";
 import { useInvoiceShapePage } from "./InvoiceShapePage.hook";
 import { buildInvoiceTabs } from "./InvoiceShapePage.tabs";
 import {
@@ -25,6 +27,7 @@ const InvoiceShapeContent: React.FC<{ syncUrl?: boolean }> = ({
   const state = useInvoiceShapePage();
   const tabStats = useInvoiceTabStats();
   const refreshStats = useV2InvalidateQueries(INVOICE_TAB_STATS_QUERY_KEY);
+  const header = useInvoiceHeaderOverlays();
 
   return (
     <V2ModulePage<InvoiceRow>
@@ -39,24 +42,35 @@ const InvoiceShapeContent: React.FC<{ syncUrl?: boolean }> = ({
       tabVariant={V2ModulePageTabVariant.STATUS_CHIP}
       tabBarClassName="pb-0"
       syncUrl={syncUrl}
-      onTabChange={() => state.setSelected([])}
+      onTabChange={(key) => {
+        state.setSelected([]);
+        header.onTabChange(key);
+      }}
       actions={
-        state.canUpdate && state.selected.length > 0 ? (
-          <V2Button
-            size="sm"
-            onClick={() =>
-              state.setBulkCategory({
-                ids: state.selected,
-                direction: state.selectedDirection,
-              })
-            }
-          >
-            {t("v2.invoices.bulkCategory.action", "Phân loại")} (
-            {state.selected.length})
-          </V2Button>
-        ) : undefined
+        <InvoiceHeaderActions
+          t={t}
+          canUpdate={state.canUpdate}
+          selectedCount={state.selected.length}
+          onBulkCategory={() =>
+            state.setBulkCategory({
+              ids: state.selected,
+              direction: state.selectedDirection,
+            })
+          }
+          onOpen={header.open}
+        />
       }
-      overlays={<InvoiceShapeOverlays state={state} />}
+      overlays={
+        <>
+          <InvoiceShapeOverlays state={state} />
+          <InvoiceHeaderOverlays
+            header={header}
+            canUpdate={state.canUpdate}
+            selectedIds={state.selected}
+            selectedDirection={state.selectedDirection}
+          />
+        </>
+      }
     />
   );
 };

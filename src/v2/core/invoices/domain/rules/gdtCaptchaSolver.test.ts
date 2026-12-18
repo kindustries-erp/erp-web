@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { solveGdtSvgCaptcha } from "../gdtCaptchaSolver";
+import { solveGdtSvgCaptcha } from "./gdtCaptchaSolver";
 
 describe("gdtCaptchaSolver", () => {
   it("should return empty string for empty input", () => {
