@@ -19,6 +19,7 @@ import {
 } from "@/v2/shared/components/molecules/v2-section-nav";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import "../../garageCashflow.locale";
+import { GarageVoucherBalancesModal } from "../../components/garage-voucher-balances";
 import { GarageCashflowDrawerBody } from "./GarageCashflowDrawer.body";
 import { useGarageCashflowDrawer } from "./GarageCashflowDrawer.hook";
 import { garageCashflowViewNavItems } from "./GarageCashflowDrawer.viewNav";
@@ -152,6 +153,10 @@ const GarageCashflowDrawerInner: React.FC<GarageCashflowDrawerProps> = (
         saving={ctl.saving}
         onSaveAnyway={() => void ctl.saveAnyway()}
         onBack={ctl.closeDuplicates}
+      />
+      <GarageVoucherBalancesModal
+        result={ctl.savedBalances}
+        onClose={props.onClose}
       />
       <V2ConfirmModal
         open={ctl.showDiscardConfirm}

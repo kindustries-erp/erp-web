@@ -3,7 +3,7 @@ import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import { caseVouchersApi } from "./caseVouchersApi";
 
 vi.mock("@/v2/shared/api/v2HttpClient", () => ({
-  v2HttpClient: { get: vi.fn(), post: vi.fn() },
+  v2HttpClient: { get: vi.fn(), request: vi.fn() },
 }));
 
 const http = vi.mocked(v2HttpClient);
@@ -11,7 +11,9 @@ const BASE = "/api/v2/cashflow-garage/vouchers";
 
 beforeEach(() => {
   http.get.mockReset().mockResolvedValue({ data: { items: [] } } as never);
-  http.post.mockReset().mockResolvedValue({ data: { id: "v1" } } as never);
+  http.request
+    .mockReset()
+    .mockResolvedValue({ data: { data: { id: "v1" }, balances: [] } } as never);
 });
 
 describe("caseVouchersApi", () => {
@@ -25,7 +27,7 @@ describe("caseVouchersApi", () => {
     });
   });
 
-  it("tạo: POST gốc, trả dòng phiếu", async () => {
+  it("tạo: POST gốc kèm khóa chống ghi trùng, trả FlowResult", async () => {
     const payload = {
       voucherType: "RECEIPT" as const,
       amount: 100,
@@ -33,8 +35,11 @@ describe("caseVouchersApi", () => {
       caseId: "c1",
     };
     await expect(caseVouchersApi.create(payload)).resolves.toEqual({
-      id: "v1",
+      data: { id: "v1" },
+      balances: [],
     });
-    expect(http.post).toHaveBeenCalledWith(BASE, payload, {});
+    const [config] = http.request.mock.calls[0];
+    expect(config).toMatchObject({ method: "POST", url: BASE, data: payload });
+    expect(config.headers?.["Idempotency-Key"]).toBeTruthy();
   });
 });

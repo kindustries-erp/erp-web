@@ -25,6 +25,7 @@ vi.mock("../../api/garageCashflowCaseLookupApi", () => ({
   garageCashflowCaseLookupApi: { search: vi.fn().mockResolvedValue([]) },
 }));
 
+import { flowOf } from "../../test/flowOf";
 import { GarageCashflowDrawer } from "./GarageCashflowDrawer";
 import { GarageCashflowDrawerMode } from "./GarageCashflowDrawer.type";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
@@ -112,7 +113,7 @@ describe("GarageCashflowDrawer", () => {
       sameCase: { items: [], total: 0 },
       samePlate: { items: [], total: 0 },
     });
-    api.create.mockResolvedValue({ ...row, voucherCode: "PT-010" });
+    api.create.mockResolvedValue(flowOf({ ...row, voucherCode: "PT-010" }));
     renderDrawer(GarageCashflowDrawerMode.CREATE);
     fireEvent.change(screen.getByPlaceholderText("Nhập số tiền"), {
       target: { value: "300000" },
@@ -150,7 +151,7 @@ describe("GarageCashflowDrawer", () => {
       sameCase: none,
       samePlate: none,
     });
-    api.update.mockResolvedValue(payment);
+    api.update.mockResolvedValue(flowOf(payment));
     renderDrawer(GarageCashflowDrawerMode.EDIT, "v1");
     const input = await screen.findByTestId("cashflow-qr-account-number");
     await waitFor(() => expect(input).toHaveValue("111"));

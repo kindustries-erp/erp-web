@@ -30,6 +30,7 @@ vi.mock("../../api/garageCashflowCaseLookupApi", () => ({
   garageCashflowCaseLookupApi: { search: vi.fn().mockResolvedValue([]) },
 }));
 
+import { flowOf } from "../../test/flowOf";
 import { GarageCashflowDrawer } from "./GarageCashflowDrawer";
 import { GarageCashflowDrawerMode as Mode } from "./GarageCashflowDrawer.type";
 
@@ -96,7 +97,7 @@ describe("GarageCashflowDrawer: một form có mục lục, QR là một nhóm",
       sameCase: none,
       samePlate: none,
     });
-    api.update.mockResolvedValue(payment);
+    api.update.mockResolvedValue(flowOf(payment));
   });
 
   it("sửa: không có tab; mục lục đủ nhóm; sửa số TK trong cùng form và lưu gửi đủ qr*", async () => {

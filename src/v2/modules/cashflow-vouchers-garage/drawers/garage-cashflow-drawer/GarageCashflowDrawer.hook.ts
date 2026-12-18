@@ -16,6 +16,10 @@ import {
   useGarageCashflowMutations,
   uploadGarageCashflowPendingFiles,
 } from "../../api";
+import {
+  changedVoucherBalances,
+  type GarageVoucherBalancesResult,
+} from "../../components/garage-voucher-balances";
 import { useGarageCashflowForm } from "./GarageCashflowDrawer.form.hook";
 import { useGarageCashflowSectionNav } from "./GarageCashflowDrawer.nav.hook";
 import {
@@ -63,6 +67,9 @@ export function useGarageCashflowDrawer({
     allocated: number;
     remaining: number;
   } | null>(null);
+  // Phiếu đã lưu và làm đổi công nợ: hiện số dư trước, đóng hộp số dư mới đóng drawer.
+  const [savedBalances, setSavedBalances] =
+    React.useState<GarageVoucherBalancesResult | null>(null);
   // Tệp chọn khi tạo phiếu: tải lên sau khi phiếu đã có id.
   const [pendingFiles, setPendingFiles] = React.useState<File[]>([]);
   const nav = useGarageCashflowSectionNav(t, form, id, pendingFiles.length);
@@ -82,21 +89,26 @@ export function useGarageCashflowDrawer({
   /** Lưu thật (sau kiểm lỗi, sau cảnh báo trùng). */
   const persist = async () => {
     try {
-      if (mode === Mode.EDIT && record) {
-        const saved = await update.mutateAsync({
-          id: record.id,
-          payload: form.updatePayload(),
-        });
+      const editing = mode === Mode.EDIT && record;
+      const { data: saved, balances } = editing
+        ? await update.mutateAsync({
+            id: record.id,
+            payload: form.updatePayload(),
+          })
+        : await create.mutateAsync(form.createPayload());
+      if (editing) {
         toast("updated", saved.voucherCode);
       } else {
-        const saved = await create.mutateAsync(form.createPayload());
         const ok = await uploadGarageCashflowPendingFiles(
           saved.id,
           pendingFiles,
         );
         toast(ok ? "created" : "uploadFailed", saved.voucherCode, !ok);
       }
-      onClose();
+      const changed = changedVoucherBalances(balances);
+      if (changed.length)
+        setSavedBalances({ voucherCode: saved.voucherCode, balances: changed });
+      else onClose();
     } catch (error) {
       const message = extractV2ApiError(
         error,
@@ -185,6 +197,7 @@ export function useGarageCashflowDrawer({
     nav,
     save,
     submitError,
+    savedBalances,
     allocations,
     loading: !!id && detail.isLoading,
     loadError: !!id && detail.isError,

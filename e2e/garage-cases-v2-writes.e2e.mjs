@@ -9,6 +9,10 @@
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
+import {
+  closeVoucherBalances,
+  flowHeaders,
+} from "./garage-voucher-helpers.mjs";
 
 const API = resolveApiUrl();
 const WEB = resolveWebUrl();
@@ -57,7 +61,7 @@ const headers = () => ({
 const api = async (method, path, body) => {
   const res = await fetch(`${API}${path}`, {
     method,
-    headers: headers(),
+    headers: { ...headers(), ...flowHeaders(method) },
     body: body ? JSON.stringify(body) : undefined,
   });
   const text = await res.text();
@@ -240,12 +244,13 @@ try {
     const res = await saved;
     check("A4 POST phiếu thu trả 2xx", res.ok(), res.status());
     const body = await res.json().catch(() => ({}));
-    if (body?.id) createdVoucherIds.push(body.id);
+    if (body?.data?.id) createdVoucherIds.push(body.data.id);
     await page
       .getByText(/Đã tạo phiếu/)
       .first()
       .waitFor({ timeout: 10000 });
     check("A5 toast đã tạo phiếu", true);
+    await closeVoucherBalances(page);
     const after = await poll(
       () => vouchersOf(caseId),
       (v) => v.length === before.length + 1,
