@@ -72,7 +72,7 @@ export function useJournalActionMutation(t: Translate, onDone: () => void) {
   });
 }
 
-/** Kết quả theo từng dòng do nơi gọi hiển thị */
+/** Kết quả và lỗi theo từng bút toán do nơi gọi hiển thị */
 export function useApproveJournalMutation(t: Translate) {
   const refresh = useRefresh();
   return useMutation({
