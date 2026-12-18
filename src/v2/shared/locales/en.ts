@@ -752,6 +752,23 @@ export const v2En: V2Dictionary = {
         },
       },
     },
+    flowResult: {
+      issues: {
+        error: "Errors to fix: {{count}}",
+        warning: "Warnings: {{count}}",
+        row: "Row {{row}}",
+      },
+      balances: {
+        title: "Balances after this action",
+        document: "Document",
+        total: "Total",
+        used: "Used",
+        adding: "This time",
+        remaining: "Remaining",
+        over: "Over by {{amount}}",
+        noCode: "No code yet",
+      },
+    },
     statusBar: {
       openTabsTooltip: "Manage open tabs",
       shortcutLabel: "Shortcut",

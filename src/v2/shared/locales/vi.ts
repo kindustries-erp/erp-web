@@ -751,6 +751,23 @@ export const v2Vi = {
         },
       },
     },
+    flowResult: {
+      issues: {
+        error: "{{count}} lỗi cần xử lý",
+        warning: "{{count}} cảnh báo",
+        row: "Dòng {{row}}",
+      },
+      balances: {
+        title: "Số dư sau lệnh",
+        document: "Chứng từ",
+        total: "Tổng",
+        used: "Đã dùng",
+        adding: "Lần này",
+        remaining: "Còn lại",
+        over: "Vượt {{amount}}",
+        noCode: "Chưa có mã",
+      },
+    },
     statusBar: {
       openTabsTooltip: "Quản lý danh sách tab đang mở",
       shortcutLabel: "Phím tắt",
