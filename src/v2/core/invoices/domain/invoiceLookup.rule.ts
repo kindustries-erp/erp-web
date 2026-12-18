@@ -1,6 +1,5 @@
 import type {
   InvoiceBranchRef,
-  InvoiceDirection,
   InvoiceRow,
   InvoiceView,
 } from "./invoice.types";
