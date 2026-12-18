@@ -10,7 +10,10 @@ import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
 import { caseReconciliationApi as api } from "../api/caseReconciliationApi";
 import { casesKeys } from "../api/queries/casesKeys";
 import { invalidateCaseData } from "../api/queries/invalidateCaseData";
-import { toReconciliationChange } from "../domain/caseReconciliation.rule";
+import {
+  toReconciliationChange,
+  toReconciliationReview,
+} from "../domain/caseReconciliation.rule";
 import type {
   GarageReconApiChange,
   GarageReconLinkTarget,
@@ -49,7 +52,11 @@ export function useGarageCaseReconciliationPort({
       },
       preview: async (file) => {
         const diff = await api.preview(file);
-        return { ...diff, changes: mapAll(diff.changes, label) };
+        return {
+          ...diff,
+          changes: mapAll(diff.changes, label),
+          review: diff.review ? toReconciliationReview(diff.review) : undefined,
+        };
       },
       apply: (batchId, changeIds) => api.apply(batchId, changeIds),
       history: (page) => api.history(page, caseId),

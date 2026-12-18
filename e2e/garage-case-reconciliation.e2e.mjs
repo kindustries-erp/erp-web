@@ -5,7 +5,10 @@
 // C. Tải file (dòng 1 SUM, dòng 3 nhãn VÙNG ĐIỀN / CHỈ XEM, tiêu đề (*) ở dòng 4, dòng 5 ví dụ VD,
 //    dòng PDV từ dòng 6, dòng phiếu cấp 2 dưới PDV, sheet Hóa đơn), điền 1 phiếu thu 1.000 vào dòng trống và
 //    1 hóa đơn smoke (tạo qua API) vào sheet Hóa đơn, upload: bảng khác biệt có "Tạo phiếu" và "Gắn chứng từ"
-//    (Hóa đơn ...), nút "Áp dụng 2 dòng" ở footer, chưa ghi DB. Xác nhận: tạo phiếu, công nợ giảm 1.000, gắn hóa đơn.
+//    (Hóa đơn ...), chưa ghi DB. KINDU-5149: thêm 1 phiếu ở vùng trống cuối có Mã dòng tiền không tồn tại;
+//    upload xong drawer xem trước tự mở: dải tổng, nhóm PDV mở sẵn, dòng cảnh báo chưa chọn, bấm dòng thì cột phải
+//    có gợi ý, tab Lỗi rỗng; đóng rồi mở lại bằng "Xem trước và áp dụng"; "Áp dụng 2 dòng" ở footer drawer xem trước.
+//    Xác nhận: tạo 1 phiếu (dòng cảnh báo không áp), công nợ giảm 1.000, gắn hóa đơn.
 // D. Tab Lịch sử: hoàn tác lô, công nợ trở lại, hóa đơn gỡ khỏi PDV.
 // KINDU-5023: hóa đơn E2E xóa mềm ở `finally`.
 // E. Tab Tổng quan: menu cạnh nút chính "Xuất Excel" có "Đối chiếu thu chi" mở drawer theo kỳ (có ô khoảng ngày).
@@ -63,6 +66,11 @@ const posted = (page, suffix) => {
   wait.catch(() => {});
   return wait;
 };
+const WARN_CODE = "E2E-KHONG-CO-404";
+const REVIEW_DIALOG = (page) =>
+  page
+    .getByRole("dialog")
+    .filter({ has: page.getByTestId("reconciliation-review-drawer") });
 const inFooter = async (page, locator) => {
   const box = await locator.boundingBox();
   return (
@@ -256,6 +264,17 @@ try {
     row.getCell(col("Phương thức")).value = "Tiền mặt";
     row.getCell(col("Nội dung")).value = "1. KH thanh toán";
     row.getCell(col("Ghi chú")).value = "[E2E] đối chiếu PDV";
+    // Phiếu thêm ở vùng trống cuối file: Mã dòng tiền không tồn tại thành cảnh báo, mặc định không chọn.
+    const extra = ws.getRow(ws.rowCount + 2);
+    extra.getCell(col("Mã PDV")).value = caseCode;
+    extra.getCell(col("Loại")).value = "Thu";
+    extra.getCell(col("Ngày")).value = new Date();
+    extra.getCell(col("Bên trả")).value = "KH";
+    extra.getCell(col("Số tiền")).value = 500;
+    extra.getCell(col("Phương thức")).value = "Tiền mặt";
+    extra.getCell(col("Mã dòng tiền")).value = WARN_CODE;
+    extra.getCell(col("Nội dung")).value = "1. KH thanh toán";
+    extra.getCell(col("Ghi chú")).value = "[E2E] Mã dòng tiền sai";
     const inv = wb.getWorksheet("Hóa đơn");
     const ih = inv ? headerOf(inv) : [];
     if (inv) {
@@ -282,29 +301,137 @@ try {
     );
   });
 
-  await step("C2 upload, xem khác biệt, chưa ghi", page, async () => {
+  await step("C2 upload, drawer xem trước tự mở, chưa ghi", page, async () => {
     before = await balance(caseId);
     const wait = posted(page, "/reconciliation/preview");
     await page
       .locator("input[type=file]")
       .setInputFiles(`${SHOTS}gcrecon-sua.xlsx`);
     const res = await wait;
-    const apply = page.getByRole("button", { name: "Áp dụng 2 dòng" });
+    const dialog = REVIEW_DIALOG(page);
+    await dialog.getByText("Xem trước file đối chiếu").first().waitFor();
+    const summary = await dialog
+      .getByTestId("reconciliation-review-summary")
+      .isVisible();
+    const rows = dialog.getByTestId(`reconciliation-review-rows-${caseId}`);
+    await rows.waitFor();
+    await rows.getByText("Tạo mới").first().waitFor();
+    await rows.getByText("Gắn chứng từ").first().waitFor();
+    const warnRow = rows.locator("tr", { hasText: WARN_CODE }).first();
+    await warnRow.waitFor();
+    const warnBadge = await warnRow.getByText("Cảnh báo").first().isVisible();
+    const warnBox = warnRow.getByRole("checkbox").first();
+    const warnChecked =
+      (await warnBox.count()) > 0 ? await warnBox.isChecked() : null;
+    const apply = dialog.getByRole("button", { name: "Áp dụng 2 dòng" });
     await apply.waitFor();
-    await page.getByText("Tạo phiếu").first().waitFor();
-    await page.getByText("Gắn chứng từ").first().waitFor();
-    await page.getByText(`Hóa đơn ${SERIAL} ${INVOICE_NO}`).first().waitFor();
+    const footer = await inFooter(page, apply);
     const now = await balance(caseId);
-    await shot(page, "preview");
+    await shot(page, "review");
     check(
-      "C2 upload: tạo phiếu + gắn hóa đơn, nút ở footer, chưa ghi",
-      res.ok() && (await inFooter(page, apply)) && now === before,
-      `${res.status()} before=${before} now=${now}`,
+      "C2 upload: drawer xem trước tự mở, dải tổng, nhóm PDV mở sẵn, dòng cảnh báo chưa chọn, nút áp ở footer, chưa ghi",
+      res.ok() &&
+        summary &&
+        warnBadge &&
+        warnChecked === false &&
+        footer &&
+        now === before,
+      `${res.status()} summary=${summary} badge=${warnBadge} checked=${warnChecked} footer=${footer} before=${before} now=${now}`,
     );
   });
 
+  await step("C2b chi tiết dòng, tab Lỗi, đóng rồi mở lại", page, async () => {
+    const dialog = REVIEW_DIALOG(page);
+    const rows = dialog.getByTestId(`reconciliation-review-rows-${caseId}`);
+    await rows
+      .locator("tr", { hasText: WARN_CODE })
+      .first()
+      .getByText(WARN_CODE)
+      .first()
+      .click();
+    const detail = dialog.getByTestId("reconciliation-review-row-detail");
+    await detail.waitFor();
+    const hint = await detail
+      .getByText(/Gợi ý:.*Sổ dòng tiền/)
+      .first()
+      .isVisible();
+    await dialog.getByRole("tab", { name: /^Lỗi/ }).first().click();
+    const empty = await dialog
+      .getByText("Không có dòng nào")
+      .first()
+      .isVisible();
+    await dialog
+      .getByRole("tab", { name: /^Tất cả/ })
+      .first()
+      .click();
+    await dialog
+      .getByRole("button", { name: "Đóng", exact: true })
+      .last()
+      .click();
+    await page.getByTestId("reconciliation-review-entry").waitFor();
+    const closed = await page
+      .getByTestId("reconciliation-review-drawer")
+      .waitFor({ state: "hidden", timeout: 10000 })
+      .then(
+        () => true,
+        () => false,
+      );
+    await page
+      .getByRole("button", { name: /Xem trước và áp dụng/ })
+      .first()
+      .click();
+    await REVIEW_DIALOG(page)
+      .getByText("Xem trước file đối chiếu")
+      .first()
+      .waitFor();
+    check(
+      "C2b bấm dòng cảnh báo: cột phải có gợi ý; tab Lỗi rỗng; đóng rồi mở lại được",
+      hint && empty && closed,
+      `hint=${hint} empty=${empty} closed=${closed}`,
+    );
+  });
+
+  await step("C2c drawer xem trước trên mobile 390px", page, async () => {
+    // Tab riêng mở từ đầu ở 390px (đổi viewport giữa chừng làm drawer đổi bố cục và đóng).
+    const mobile = await context.newPage();
+    mobile.setDefaultTimeout(25000);
+    try {
+      await mobile.setViewportSize({ width: 390, height: 844 });
+      await mobile.goto(`${WEB}/cases-garage?tab=cases&open=${caseId}`, {
+        waitUntil: "domcontentloaded",
+      });
+      await mobile
+        .getByRole("button", { name: "Đối chiếu thu chi", exact: true })
+        .click();
+      await mobile.getByText(`Đối chiếu thu chi ${caseCode}`).first().waitFor();
+      const wait = posted(mobile, "/reconciliation/preview");
+      await mobile
+        .locator("input[type=file]")
+        .setInputFiles(`${SHOTS}gcrecon-sua.xlsx`);
+      const res = await wait;
+      const dialog = REVIEW_DIALOG(mobile);
+      await dialog.getByText("Xem trước file đối chiếu").first().waitFor();
+      const apply = dialog.getByRole("button", { name: "Áp dụng 2 dòng" });
+      await apply.waitFor();
+      const warn = await dialog.getByText(WARN_CODE).first().isVisible();
+      const fits = await mobile.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+      );
+      await shot(mobile, "review-mobile");
+      check(
+        "C2c mobile 390px: drawer xem trước tự mở, thấy dòng cảnh báo, có nút áp dụng, trang không tràn ngang",
+        res.ok() && warn && fits,
+        `${res.status()} warn=${warn} fits=${fits}`,
+      );
+    } finally {
+      await mobile.close();
+    }
+  });
+
   await step("C3 xác nhận rồi áp dụng", page, async () => {
-    await page.getByRole("button", { name: "Áp dụng 2 dòng" }).click();
+    await REVIEW_DIALOG(page)
+      .getByRole("button", { name: "Áp dụng 2 dòng" })
+      .click();
     await page.getByText("Áp dụng file đối chiếu").first().waitFor();
     const wait = posted(page, "/apply");
     await page.getByRole("button", { name: /^Xác nhận$/ }).click();
@@ -315,8 +442,8 @@ try {
     const after = await balance(caseId);
     const linked = (await linkedInvoiceIds()).includes(invoiceId);
     check(
-      "C3 xác nhận: tạo phiếu, công nợ giảm 1.000, gắn hóa đơn",
-      res.ok() && before - after === 1000 && linked,
+      "C3 xác nhận: tạo 1 phiếu (dòng cảnh báo không áp), công nợ giảm 1.000, gắn hóa đơn",
+      res.ok() && before - after === 1000 && linked && voucherIds.length === 1,
       `${res.status()} before=${before} after=${after} linked=${linked}`,
     );
   });

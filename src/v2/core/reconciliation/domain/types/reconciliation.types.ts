@@ -1,3 +1,5 @@
+import type { ReconciliationReview } from "./reconciliationReview.types";
+
 export type ReconciliationChangeKind =
   | "LINK_ADD"
   | "LINK_CHANGE"
@@ -26,6 +28,8 @@ export interface ReconciliationChange {
   conflict: boolean;
   /** `false`: chỉ để xem, không chọn để áp được. Mặc định chọn được. */
   selectable?: boolean;
+  /** Áp được nhưng có cảnh báo: mặc định không chọn, kế toán tự quyết. */
+  warning?: string | null;
 }
 
 export interface ReconciliationRowError {
@@ -37,6 +41,10 @@ export interface ReconciliationDiff {
   batchId: string;
   changes: ReconciliationChange[];
   errors: ReconciliationRowError[];
+  /** Toàn bộ dòng file cho drawer xem trước (module nào có thì truyền). */
+  review?: ReconciliationReview;
+  /** Tên file đã tải lên, hiện ở phụ đề drawer xem trước. */
+  fileName?: string;
 }
 
 export type ReconciliationBatchKind = "EXPORT" | "UPLOAD" | "REVERT";

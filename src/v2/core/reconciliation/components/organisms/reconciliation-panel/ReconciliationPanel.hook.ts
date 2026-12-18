@@ -27,6 +27,8 @@ export function useReconciliationPanel(
   const [tab, setTab] = React.useState("file");
   const [selected, setSelected] = React.useState<string[]>([]);
   const [confirming, setConfirming] = React.useState(false);
+  // Drawer xem trước toàn bộ file (module trả `review`): tự mở sau upload, đóng rồi mở lại được.
+  const [reviewOpen, setReviewOpen] = React.useState(false);
   // Tăng mỗi lần đóng hoặc đổi nguồn: upload trả về muộn của lượt cũ thì bỏ.
   const session = React.useRef(0);
   const reset = React.useCallback(() => {
@@ -34,6 +36,7 @@ export function useReconciliationPanel(
     setPreview(null);
     setSelected([]);
     setConfirming(false);
+    setReviewOpen(false);
     setTab("file");
     setPage(1);
   }, []);
@@ -70,11 +73,12 @@ export function useReconciliationPanel(
       setPreview(null);
       return session.current;
     },
-    onSuccess: (data, _file, started) => {
+    onSuccess: (data, file, started) => {
       void client.invalidateQueries({ queryKey: port.queryKey });
       if (started !== session.current) return;
-      setPreview(data);
+      setPreview({ ...data, fileName: data.fileName ?? file.name });
       setSelected(defaultSelection(data.changes));
+      setReviewOpen(!!data.review);
     },
     onError: fail("upload.error"),
   });
@@ -83,12 +87,14 @@ export function useReconciliationPanel(
     onSuccess: ({ applied }) => {
       done(k("preview.applied", { count: applied }));
       setPreview(null);
+      setReviewOpen(false);
       refresh();
     },
     // 409: số liệu đã đổi, bản xem trước không còn dùng được.
     onError: (error) => {
       fail("preview.applyError")(error);
       setPreview(null);
+      setReviewOpen(false);
     },
   });
   const reverting = useMutation({
@@ -115,8 +121,17 @@ export function useReconciliationPanel(
     setSelected,
     confirming,
     setConfirming,
-    /** Đang xem trước và còn mục để áp. */
-    canApply: tab === "file" && !!preview?.changes.length,
+    /**
+     * Đang xem trước và còn mục để áp. Có `review` thì nút áp dụng nằm trong drawer xem trước,
+     * người gọi không đặt nút ở footer (module có `review` phải truyền `reviewView` cho panel).
+     */
+    canApply: tab === "file" && !!preview?.changes.length && !preview.review,
+    reviewOpen: reviewOpen && !!preview?.review,
+    openReview: () => setReviewOpen(true),
+    closeReview: () => {
+      setReviewOpen(false);
+      setConfirming(false);
+    },
     /** Đóng drawer: bỏ bản xem trước đang dở và về trang lịch sử đầu. */
     reset,
     preview,

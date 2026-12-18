@@ -9,6 +9,8 @@ import {
 import { ReconciliationFileStep } from "../../molecules/reconciliation-file-step";
 import { ReconciliationHistory } from "../reconciliation-history";
 import { ReconciliationPreview } from "../reconciliation-preview";
+import { ReconciliationReviewDrawer } from "../reconciliation-review-drawer";
+import { ReconciliationReviewEntry } from "./ReconciliationReviewEntry";
 import type { ReconciliationPanelProps } from "./ReconciliationPanel.type";
 
 /** Đối chiếu bằng file: tải → sửa → upload → xác nhận; lịch sử và hoàn tác ở tab thứ hai. */
@@ -26,6 +28,7 @@ ReconciliationPanel.displayName = "ReconciliationPanel";
 const PanelBody: React.FC<ReconciliationPanelProps> = ({
   state,
   canUpdate,
+  reviewView,
   ...fileStep
 }) => {
   const text = useReconciliationText();
@@ -53,17 +56,42 @@ const PanelBody: React.FC<ReconciliationPanelProps> = ({
             onUpload={(file) => state.uploading.mutate(file)}
             onReject={state.reject}
           />
-          {state.preview && (
-            <ReconciliationPreview
-              key={state.preview.batchId}
-              preview={state.preview}
-              applying={state.applying.isPending}
-              selected={state.selected}
-              onSelectionChange={state.setSelected}
-              confirming={state.confirming}
-              onConfirmingChange={state.setConfirming}
-              onApply={state.apply}
-            />
+          {state.preview?.review && reviewView ? (
+            <>
+              <ReconciliationReviewEntry
+                review={state.preview.review}
+                onOpen={state.openReview}
+              />
+              <ReconciliationReviewDrawer
+                key={state.preview.batchId}
+                open={state.reviewOpen}
+                onClose={state.closeReview}
+                review={state.preview.review}
+                changes={state.preview.changes}
+                fileName={state.preview.fileName}
+                view={reviewView}
+                selected={state.selected}
+                onSelectionChange={state.setSelected}
+                canApply={canUpdate && state.preview.changes.length > 0}
+                applying={state.applying.isPending}
+                confirming={state.confirming}
+                onConfirmingChange={state.setConfirming}
+                onApply={state.apply}
+              />
+            </>
+          ) : (
+            state.preview && (
+              <ReconciliationPreview
+                key={state.preview.batchId}
+                preview={state.preview}
+                applying={state.applying.isPending}
+                selected={state.selected}
+                onSelectionChange={state.setSelected}
+                confirming={state.confirming}
+                onConfirmingChange={state.setConfirming}
+                onApply={state.apply}
+              />
+            )
           )}
         </>
       ) : (

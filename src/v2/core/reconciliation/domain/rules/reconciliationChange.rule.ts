@@ -3,9 +3,11 @@ import type { ReconciliationChange } from "../types/reconciliation.types";
 export const isSelectable = (change: ReconciliationChange): boolean =>
   change.selectable !== false;
 
-/** Mặc định chọn mọi thay đổi chọn được và không xung đột. */
+/** Mặc định chọn mọi thay đổi chọn được, không xung đột và không có cảnh báo. */
 export const defaultSelection = (changes: ReconciliationChange[]): string[] =>
-  changes.filter((c) => isSelectable(c) && !c.conflict).map((c) => c.id);
+  changes
+    .filter((c) => isSelectable(c) && !c.conflict && !c.warning)
+    .map((c) => c.id);
 
 /** Bỏ các mục chỉ để xem khỏi danh sách chọn. */
 export const keepSelectable = (
@@ -23,6 +25,11 @@ export const countConflicts = (
   selected: string[],
 ): number =>
   changes.filter((c) => c.conflict && selected.includes(c.id)).length;
+
+export const countWarnings = (
+  changes: ReconciliationChange[],
+  selected: string[],
+): number => changes.filter((c) => c.warning && selected.includes(c.id)).length;
 
 export type ReconciliationValueSlot = "before" | "current" | "after";
 

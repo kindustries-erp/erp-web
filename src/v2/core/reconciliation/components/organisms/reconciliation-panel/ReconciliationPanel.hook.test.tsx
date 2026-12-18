@@ -43,7 +43,7 @@ describe("useReconciliationPanel", () => {
     const { result } = setup(port);
     act(() => result.current.setPage(2));
     await act(() => result.current.uploading.mutateAsync(file));
-    expect(result.current.preview).toEqual(diff);
+    expect(result.current.preview).toEqual({ ...diff, fileName: "a.xlsx" });
 
     act(() => result.current.reset());
     expect(result.current.preview).toBeNull();

@@ -45,6 +45,7 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 - Cấn theo đối tượng: dòng chưa có đối tượng thì chọn ngay trong tab (`.partner.tsx`, `BusinessPartnerPicker`, lưu qua sửa nhãn). Có đối tượng thì `NetoffPanel` nhận `partner` (thẻ công nợ, "Phân bổ tự động" đổ đề xuất của server vào phiếu nháp, "Để trên đối tượng" kèm link `/invoice-debts`, cảnh báo HĐ khác đối tượng). Tab Lịch sử dùng `NetoffHistoryList`.
 - Nút "Đối chiếu" trên trang: `CashflowReconciliationDrawer` + `ReconciliationPanel` của `core/reconciliation`; core nhận `ReconciliationPort`, không biết URL. Drawer gọi `useReconciliationPanel(port, open)` và truyền `state` cho panel; nút "Áp dụng N thay đổi" ở footer.
 - `core/reconciliation` dùng chung với đối chiếu thu chi PDV (skill `garage-cases`): thêm loại `CREATE`/`MISMATCH`/`MISSING`, `selectable: false` là mục chỉ xem, `textScope` của port thay chữ chung theo module, `hideRange`/`accounts` rỗng ẩn ô ngày và ô tài khoản ở bước tải file.
+- KINDU-5149 (2026-12-18): core thêm drawer xem trước `ReconciliationReviewDrawer` (khi `preview.review` có và panel nhận `reviewView`) và `ReconciliationChange.warning` (mặc định không chọn). Đối chiếu sao kê không trả `review`, không truyền `reviewView`: vẫn dùng bảng khác biệt và nút áp dụng ở footer như cũ.
 - Hộp xác nhận mở trên drawer phải đặt cả `className` và `overlayClassName`, lớp nội dung cao hơn lớp phủ; chỉ đặt lớp phủ thì nút không bấm được (jsdom không bắt được).
 - Tải file trả blob: lỗi cũng là blob, `readBlobError` đổi lại JSON để hiện thông báo server.
 
