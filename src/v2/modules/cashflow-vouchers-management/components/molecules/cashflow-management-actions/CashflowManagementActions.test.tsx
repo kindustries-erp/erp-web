@@ -10,18 +10,18 @@ const setup = (canCreate: boolean) => {
 };
 
 describe("CashflowManagementActions", () => {
-  it("có quyền tạo thì gom đủ hành động vào dropdown menu và gọi đúng callback", () => {
+  it("có quyền tạo: nút chính mở ngay Tạo giao dịch, menu không lặp lại", () => {
     const h = setup(true);
-    const trigger = screen.getByRole("button", { name: "Thao tác" });
-    fireEvent.click(trigger);
-    fireEvent.click(screen.getByText("Tạo giao dịch"));
+    fireEvent.click(screen.getByRole("button", { name: "Tạo giao dịch" }));
     expect(h.onManual).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(trigger);
+    const menu = screen.getByTestId("cashflow-actions-menu");
+    fireEvent.click(menu);
+    expect(screen.getAllByText("Tạo giao dịch")).toHaveLength(1);
     fireEvent.click(screen.getByText("Import sao kê"));
     expect(h.onImport).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(trigger);
+    fireEvent.click(menu);
     fireEvent.click(screen.getByText("Xuất Excel"));
     expect(h.onExport).toHaveBeenCalledTimes(1);
   });

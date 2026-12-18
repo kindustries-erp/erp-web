@@ -1,8 +1,8 @@
 import * as React from "react";
-import { ChevronDown, Download, FileCheck2, Plus, Upload } from "lucide-react";
+import { Download, FileCheck2, Plus, Upload } from "lucide-react";
 import {
-  V2Button,
   V2Dropdown,
+  V2SplitButton,
   type V2DropdownGroup,
 } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -17,7 +17,7 @@ export interface CashflowManagementActionsProps {
   onReconcile?: () => void;
 }
 
-/** Dropdown thao tác đầu trang: tạo giao dịch, import sao kê, đối chiếu, xuất Excel (theo quyền). */
+/** Nút chính Tạo giao dịch, kèm menu import sao kê, đối chiếu, xuất Excel. Không có quyền tạo thì chỉ còn menu. */
 export const CashflowManagementActions: React.FC<
   CashflowManagementActionsProps
 > = ({ canCreate, onManual, onImport, onExport, onReconcile }) => {
@@ -29,12 +29,6 @@ export const CashflowManagementActions: React.FC<
           {
             groupLabel: t("v2.cashflowManagement.rowActions.actionsGroup"),
             items: [
-              {
-                key: "manual",
-                label: t("v2.cashflowManagement.manual.create"),
-                icon: <Plus className="h-4 w-4" />,
-                onClick: onManual,
-              },
               {
                 key: "import",
                 label: t("v2.cashflowManagement.import.create"),
@@ -69,15 +63,18 @@ export const CashflowManagementActions: React.FC<
   ];
 
   return (
-    <V2Dropdown
-      align="end"
-      groups={groups}
-      trigger={
-        <V2Button size="sm" variant={canCreate ? "default" : "outline"}>
-          {t("v2.cashflowManagement.rowActions.actionsGroup")}
-          <ChevronDown aria-hidden className="h-4 w-4" />
-        </V2Button>
-      }
+    <V2SplitButton
+      testId="cashflow-actions"
+      label={t(
+        canCreate
+          ? "v2.cashflowManagement.manual.create"
+          : "v2.cashflowManagement.rowActions.actionsGroup",
+      )}
+      icon={canCreate ? <Plus className="h-4 w-4" /> : undefined}
+      onClick={canCreate ? onManual : undefined}
+      renderMenu={(trigger) => (
+        <V2Dropdown align="end" groups={groups} trigger={trigger} />
+      )}
     />
   );
 };

@@ -1,127 +1,132 @@
-import { X } from "lucide-react";
+import * as React from "react";
 import {
-  DrawerField,
-  DrawerSection,
-  V2Button,
-  V2Combobox,
-  V2FileUpload,
-  V2Text,
-} from "@/v2/shared/components";
-import { V2StandardDrawer } from "@/v2/shared/components/organisms/v2-standard-drawer";
+  V2StandardDrawer,
+  type DrawerAction,
+} from "@/v2/shared/components/organisms/v2-standard-drawer";
+import { useV2PermissionChecker } from "@/v2/shared/hooks/useV2HasPermission";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { CashflowImportResult } from "../../components/molecules/cashflow-import-result";
-import {
-  CASHFLOW_IMPORT_ACCEPT,
-  CASHFLOW_IMPORT_MAX_SIZE_BYTES,
-  downloadCashflowImportTemplate,
-} from "./CashflowImportDrawer.helper";
+import { CashflowImportAccount } from "./CashflowImportDrawer.account";
+import { CashflowImportForm } from "./CashflowImportDrawer.form";
+import { CashflowImportHistoryTab } from "./CashflowImportDrawer.history";
 import {
   useCashflowImportDrawer,
   type CashflowImportDrawerProps,
 } from "./CashflowImportDrawer.hook";
-import { CASHFLOW_IMPORT_MAX_FILES } from "../../api/cashflowImportApi";
+import {
+  CashflowImportFileDrawer,
+  type CashflowImportFileTarget,
+} from "./CashflowImportFileDrawer";
 
-/** Drawer import file sao kê (CSV/XLS/XLSX) cho tab Sao kê NH hoặc Sổ quỹ. */
+const RESOURCE = {
+  BANK: V2ErpResource.BANK_STATEMENTS,
+  CASH: V2ErpResource.CASH_STATEMENTS,
+} as const;
+
+/** Drawer import sao kê NH hoặc sổ quỹ: tab Import (chọn tệp, kiểm tra, ghi) và tab Lịch sử. */
 export function CashflowImportDrawer(props: CashflowImportDrawerProps) {
-  const { sourceType } = props;
+  const { sourceType, open, onClose } = props;
   const state = useCashflowImportDrawer(props);
-  const k = (key: string) => state.t(`v2.cashflowManagement.import.${key}`);
-  const options = state.accounts.map((a) => ({
-    value: a.id,
-    label:
-      "accountNumber" in a
-        ? `${a.bankCode} ${a.accountNumber} · ${a.accountName}`
-        : a.name,
-  }));
+  const can = useV2PermissionChecker();
+  const canRollback = can({
+    collection: RESOURCE[sourceType],
+    action: V2ErpAction.DELETE,
+  });
+  const [tab, setTab] = React.useState("import");
+  const [viewing, setViewing] = React.useState<CashflowImportFileTarget | null>(
+    null,
+  );
+  React.useEffect(() => {
+    if (open) setTab("import");
+    else setViewing(null);
+  }, [open]);
+
+  const k = (key: string, options?: Record<string, unknown>) =>
+    state.t(`v2.cashflowManagement.import.${key}`, options);
+  const busy = state.checking || state.importing;
+  const { preview } = state;
+
+  const checkAction: DrawerAction = {
+    label: k(state.checking ? "checking" : preview ? "recheck" : "check"),
+    onClick: () => void state.check(),
+    loading: state.checking,
+    disabled: !state.canCheck || busy,
+    ...(preview ? { variant: "outline" } : { primary: true }),
+  };
+  const importAction: DrawerAction = {
+    label: state.importing
+      ? k("importing")
+      : k("submitCount", { count: state.importCount }),
+    onClick: () => void state.submit(),
+    primary: true,
+    loading: state.importing,
+    disabled: !state.canSubmit || busy,
+  };
+  const cancelAction: DrawerAction = {
+    label: state.t("v2.common.cancel", "Hủy"),
+    onClick: onClose,
+    variant: "outline",
+    disabled: state.importing,
+  };
+  const actions =
+    state.result || tab === "history"
+      ? []
+      : [cancelAction, checkAction, ...(preview ? [importAction] : [])];
 
   return (
-    <V2StandardDrawer
-      id="cashflow-import"
-      open={props.open}
-      onClose={props.onClose}
-      mode="edit"
-      title={k(`title.${sourceType}`)}
-      layout="1-column"
-      size="sm"
-      loading={state.loading}
-      confirmOnClose={state.dirty && !state.result}
-      actions={
-        state.result
-          ? []
-          : [
-              {
-                label: state.t("v2.common.cancel", "Hủy"),
-                onClick: props.onClose,
-                variant: "outline",
-                disabled: state.importing,
-              },
-              {
-                label: state.importing ? k("importing") : k("submit"),
-                onClick: () => void state.submit(),
-                primary: true,
-                loading: state.importing,
-                disabled: !state.canSubmit || state.importing,
-              },
-            ]
-      }
-    >
-      {state.result ? (
-        <CashflowImportResult
-          result={state.result}
-          rolling={state.rolling}
-          onRollback={() => void state.rollback()}
-          onClose={props.onClose}
+    <>
+      <V2StandardDrawer
+        id="cashflow-import"
+        open={open}
+        onClose={onClose}
+        mode="edit"
+        title={k(`title.${sourceType}`)}
+        layout="1-column"
+        size="lg"
+        loading={state.loading}
+        confirmOnClose={state.dirty && !state.result}
+        tabs={[
+          { key: "import", label: k("tabs.import") },
+          { key: "history", label: k("tabs.history") },
+        ]}
+        activeTabKey={tab}
+        onTabChange={setTab}
+        actions={actions}
+      >
+        <CashflowImportAccount
+          state={state}
+          sourceType={sourceType}
+          disabled={busy || state.rolling}
         />
-      ) : (
-        <DrawerSection title={k(`title.${sourceType}`)}>
-          <DrawerField label={k(`account.${sourceType}`)} required>
-            <V2Combobox
-              options={options}
-              value={state.accountId}
-              onValueChange={state.setAccountId}
-            />
-          </DrawerField>
-          <DrawerField label={k("files")} required>
-            <V2FileUpload
-              accept={CASHFLOW_IMPORT_ACCEPT}
-              maxSizeBytes={CASHFLOW_IMPORT_MAX_SIZE_BYTES}
-              maxFiles={CASHFLOW_IMPORT_MAX_FILES}
-              title={k("uploadTitle")}
-              hint={k("hint")}
-              onFilesSelected={(accepted) => state.addFiles(accepted)}
-            />
-            <ul className="mt-2 flex flex-col gap-1">
-              {state.files.map((file, index) => (
-                <li
-                  key={`${file.name}-${file.size}`}
-                  className="flex items-center justify-between rounded border border-border px-2 py-1 text-sm"
-                >
-                  <V2Text truncate>{file.name}</V2Text>
-                  <V2Button
-                    variant="ghost"
-                    size="sm"
-                    aria-label={`${k("remove")} ${file.name}`}
-                    onClick={() => state.removeFile(index)}
-                  >
-                    <X aria-hidden className="h-4 w-4" />
-                  </V2Button>
-                </li>
-              ))}
-            </ul>
-            {state.showTemplate && (
-              <div className="mt-2 text-right">
-                <V2Button
-                  variant="link"
-                  onClick={() =>
-                    void downloadCashflowImportTemplate(sourceType)
-                  }
-                >
-                  {k("template")}
-                </V2Button>
-              </div>
-            )}
-          </DrawerField>
-        </DrawerSection>
-      )}
-    </V2StandardDrawer>
+        {tab === "history" ? (
+          <CashflowImportHistoryTab
+            key={state.accountId}
+            sourceType={sourceType}
+            accountId={state.accountId}
+            canRollback={canRollback}
+            onOpenFile={setViewing}
+            onRolledBack={state.forgetBatch}
+          />
+        ) : state.result ? (
+          <CashflowImportResult
+            result={state.result}
+            rolling={state.rolling}
+            canRollback={canRollback}
+            onRollback={() => void state.rollback()}
+            onClose={onClose}
+          />
+        ) : (
+          <CashflowImportForm
+            state={state}
+            sourceType={sourceType}
+            onOpenFile={setViewing}
+          />
+        )}
+      </V2StandardDrawer>
+      <CashflowImportFileDrawer
+        target={viewing}
+        onClose={() => setViewing(null)}
+      />
+    </>
   );
 }

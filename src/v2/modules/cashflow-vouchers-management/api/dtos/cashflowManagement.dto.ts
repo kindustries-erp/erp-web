@@ -116,12 +116,18 @@ export interface CashflowBankAccount {
   accountNumber: string;
   accountName: string;
   branchId?: string | null;
+  /** Lần import gần nhất chưa hoàn tác; `null` là chưa import. */
+  lastUploadDate?: string | null;
+  /** Giao dịch mới nhất đã import. */
+  lastStatementDate?: string | null;
 }
 
 export interface CashflowCashBook {
   id: string;
   name: string;
   branchId?: string | null;
+  lastUploadDate?: string | null;
+  lastStatementDate?: string | null;
 }
 
 export interface CashflowInvoiceSuggestion {
@@ -174,6 +180,8 @@ export interface CashflowImportInput {
   bankAccountId?: string;
   cashBookId?: string;
   branchId?: string;
+  /** Khóa các dòng (từ kết quả kiểm tra) không ghi. */
+  skipKeys?: string[];
 }
 
 export interface CashflowImportResult {
@@ -182,6 +190,8 @@ export interface CashflowImportResult {
   updatedCount: number;
   skippedCount: number;
   importBatchId: string | null;
+  /** `false`: đã ghi dữ liệu nhưng không lưu được file gốc. */
+  filesStored?: boolean;
 }
 
 export interface CashflowRollbackResult {

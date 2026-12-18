@@ -28,5 +28,14 @@ export const cashflowManagementKeys = {
     [...ROOT, "accounts", sourceType] as const,
   accountRows: (sourceType: CashflowSourceType) =>
     [...ROOT, "account-rows", sourceType] as const,
+  importBatches: (
+    sourceType: CashflowSourceType,
+    accountId: string,
+    page: number,
+    pageSize: number,
+  ) =>
+    [...ROOT, "import-batches", sourceType, accountId, page, pageSize] as const,
+  statementGaps: (sourceType: CashflowSourceType, accountId: string) =>
+    [...ROOT, "statement-gaps", sourceType, accountId] as const,
   stats: () => [...ROOT, "stats"] as const,
 };
