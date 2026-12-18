@@ -448,7 +448,7 @@ bun run lint:check
 - **Endpoints V1 còn lại**: `GET /api/v1/erp-invoices/stats`, `/dashboard/stats`, `/dashboard/partners`, tải XML/PDF gốc qua `getLegacyDownloadUrl` & `downloadAttachmentsZip`.
 - **Cấn trừ hóa đơn V2**: đi qua `/api/v2/netoff-flow-finance` (`api/invoiceNetoffApi.ts`): cấn bằng `POST allocations` + `Idempotency-Key`; drawer có tab "Cấn trừ" (`InvoiceDrawerWithNetoff` truyền `netoffContent` vào core, danh sách `InvoiceNetoffList`, bỏ cấn có xác nhận, ẩn khi API trả 403). Modal chọn dòng tiền nhận `maxTotal` = số còn phải cấn; chọn lại dòng đã cấn là cộng thêm. Cần quyền sửa sao kê/sổ quỹ và xem hóa đơn. Danh sách giao dịch và gợi ý trong modal vẫn đọc API V1.
 - **Tham số list (`invoiceQueryAdapter.ts`)**: hỗ trợ `direction`, `sort=-key,key`, `date_ranges`, `column_operators`, `column_filters` (bao gồm `branchIds`), `column_search`, `summary_keys`.
-- **Dữ liệu mẫu (`api/sampleMode.ts`, `isInvoiceSampleMode`)**: chỉ dùng khi `MODE=test` hoặc thiếu `VITE_API_BASE_URL`. Lỗi API thật không tự fallback dữ liệu mẫu.
+- **Dữ liệu mẫu (`api/sampleMode.ts`, `isInvoiceSampleMode`)**: chỉ dùng khi `MODE=test` hoặc chạy Storybook (`.storybook/main.ts` đặt `VITE_STORYBOOK`). `VITE_API_BASE_URL` rỗng là bản deploy gọi API cùng địa chỉ, không phải chế độ mẫu. Lỗi API thật không tự fallback dữ liệu mẫu.
 
 ### 7.3. Bảng, Context Menu & Preference
 - **Cột Chi nhánh & Column Options**: `invoiceShape.columns.tsx` truyền tùy chọn chi nhánh thật từ `useInvoiceBranchesQuery()` (`/api/v2/branches`), hỗ trợ `(Trống)` (`__BLANK__`) và lọc đa chi nhánh trên `branchIds`.
