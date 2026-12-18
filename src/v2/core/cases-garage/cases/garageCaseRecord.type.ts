@@ -116,4 +116,6 @@ export interface GarageCaseRecord extends GarageCaseOverrideInfo {
 export interface GarageCaseRecordMutationResult {
   message: string;
   data: GarageCaseRecord;
+  /** Tạo phiếu: `true` khi API dùng lại phiếu Tiếp nhận cùng biển số (chuyển sang Báo giá) thay vì tạo mới. */
+  promoted?: boolean;
 }

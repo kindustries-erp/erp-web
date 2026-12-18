@@ -24,15 +24,20 @@ export function useWorkshopUrlFilters() {
   };
 }
 
-/** Phạm vi chi nhánh: mặc định "current", chỉ ghi URL khi chọn "all". */
+/**
+ * Phạm vi chi nhánh: mặc định "all" vì xưởng tạm thời chưa chia chi nhánh (phiếu tạo ở tab Phiếu dịch vụ
+ * có thể không mang chi nhánh, lọc theo chi nhánh đang chọn sẽ ẩn mất). Chỉ ghi URL khi chọn "current".
+ */
 export function useWorkshopUrlScope(): [
   GarageWorkshopBranchScope,
   (next: GarageWorkshopBranchScope) => void,
 ] {
   const [raw, setRaw] = useV2UrlParam(WORKSHOP_SCOPE_PARAM);
-  const scope: GarageWorkshopBranchScope = raw === "all" ? "all" : "current";
+  const scope: GarageWorkshopBranchScope =
+    raw === "current" ? "current" : "all";
   const setScope = React.useCallback(
-    (next: GarageWorkshopBranchScope) => setRaw(next === "all" ? "all" : null),
+    (next: GarageWorkshopBranchScope) =>
+      setRaw(next === "current" ? "current" : null),
     [setRaw],
   );
   return [scope, setScope];

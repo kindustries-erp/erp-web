@@ -123,6 +123,7 @@ export function useGarageCaseCreate(
     try {
       let caseId: string | null;
       let caseCode: string | null | undefined;
+      let promoted = false;
       if (fromReception) {
         const reception = await fromReceptionMutation.mutateAsync({
           receptionId: fromReception,
@@ -135,14 +136,22 @@ export function useGarageCaseCreate(
         const result = await createMutation.mutateAsync(payload);
         caseId = result.data.id;
         caseCode = result.data.caseCode;
+        promoted = result.promoted === true;
       }
       if (caseId) await saveConfig(caseId, active.config);
       await invalidateCaseData(qc);
+      // Xe đang ở Tiếp nhận trên bảng xưởng: API ghi lên phiếu đó (giữ mã) thay vì tạo phiếu thứ hai.
       toast(
-        t("v2.garageCasesPage.create.created", {
-          defaultValue: "Đã tạo phiếu dịch vụ {{code}}",
-          code: caseCode ?? "",
-        }),
+        promoted
+          ? t("v2.garageCasesPage.create.promoted", {
+              defaultValue:
+                "Đã chuyển phiếu {{code}} từ Tiếp nhận sang Báo giá",
+              code: caseCode ?? "",
+            })
+          : t("v2.garageCasesPage.create.created", {
+              defaultValue: "Đã tạo phiếu dịch vụ {{code}}",
+              code: caseCode ?? "",
+            }),
         "success",
       );
       if (caseId) onCreated(caseId);
