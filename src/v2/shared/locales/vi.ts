@@ -552,6 +552,15 @@ export const v2Vi = {
       rejectCount: "Vượt quá số tệp cho phép",
       emptyTitle: "Chưa có dữ liệu",
     },
+    syncProgress: {
+      filterLabel: "Lọc nhật ký",
+      filterAll: "Tất cả ({{count}})",
+      filterIssues: "Cảnh báo & lỗi ({{count}})",
+      copy: "Sao chép nhật ký",
+      pauseScroll: "Tạm dừng tự cuộn",
+      resumeScroll: "Tự cuộn theo dòng mới",
+      paused: "Đã tạm dừng",
+    },
     kanban: { emptyLane: "Chưa có mục nào" },
     table: v2ViTable,
     auth: {

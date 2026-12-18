@@ -27,6 +27,8 @@ export function useReconciliationPanel(
   const [tab, setTab] = React.useState("file");
   const [selected, setSelected] = React.useState<string[]>([]);
   const [confirming, setConfirming] = React.useState(false);
+  // Drawer xem trước toàn bộ file (module trả `review`): tự mở sau upload, đóng rồi mở lại được.
+  const [reviewOpen, setReviewOpen] = React.useState(false);
   // Tăng mỗi lần đóng hoặc đổi nguồn: upload trả về muộn của lượt cũ thì bỏ.
   const session = React.useRef(0);
   const reset = React.useCallback(() => {
@@ -34,6 +36,7 @@ export function useReconciliationPanel(
     setPreview(null);
     setSelected([]);
     setConfirming(false);
+    setReviewOpen(false);
     setTab("file");
     setPage(1);
   }, []);
@@ -70,11 +73,12 @@ export function useReconciliationPanel(
       setPreview(null);
       return session.current;
     },
-    onSuccess: (data, _file, started) => {
+    onSuccess: (data, file, started) => {
       void client.invalidateQueries({ queryKey: port.queryKey });
       if (started !== session.current) return;
-      setPreview(data);
+      setPreview({ ...data, fileName: data.fileName ?? file.name });
       setSelected(defaultSelection(data.changes));
+      setReviewOpen(!!data.review);
     },
     onError: fail("upload.error"),
   });
@@ -83,12 +87,14 @@ export function useReconciliationPanel(
     onSuccess: ({ applied }) => {
       done(k("preview.applied", { count: applied }));
       setPreview(null);
+      setReviewOpen(false);
       refresh();
     },
     // 409: số liệu đã đổi, bản xem trước không còn dùng được.
     onError: (error) => {
       fail("preview.applyError")(error);
       setPreview(null);
+      setReviewOpen(false);
     },
   });
   const reverting = useMutation({
@@ -100,12 +106,14 @@ export function useReconciliationPanel(
     onError: fail("revert.error"),
   });
 
-  const settle = (promise: Promise<unknown>) =>
-    promise.then(
-      () => true,
-      () => false,
-    );
-
+  const discarding = useMutation({
+    mutationFn: (batch: ReconciliationBatch) => port.discard!(batch.id),
+    onSuccess: () => {
+      done(k("history.discardDone"));
+      void client.invalidateQueries({ queryKey: port.queryKey });
+    },
+    onError: fail("history.discardError"),
+  });
   return {
     /** Phạm vi chữ của module, để panel đặt vào context. */
     textScope: port.textScope,
@@ -115,8 +123,17 @@ export function useReconciliationPanel(
     setSelected,
     confirming,
     setConfirming,
-    /** Đang xem trước và còn mục để áp. */
-    canApply: tab === "file" && !!preview?.changes.length,
+    /**
+     * Đang xem trước và còn mục để áp. Có `review` thì nút áp dụng nằm trong drawer xem trước,
+     * người gọi không đặt nút ở footer (module có `review` phải truyền `reviewView` cho panel).
+     */
+    canApply: tab === "file" && !!preview?.changes.length && !preview.review,
+    reviewOpen: reviewOpen && !!preview?.review,
+    openReview: () => setReviewOpen(true),
+    closeReview: () => {
+      setReviewOpen(false);
+      setConfirming(false);
+    },
     /** Đóng drawer: bỏ bản xem trước đang dở và về trang lịch sử đầu. */
     reset,
     preview,
@@ -125,6 +142,7 @@ export function useReconciliationPanel(
     uploading,
     applying,
     reverting,
+    discarding,
     setPage,
     reject: () =>
       showToast({ title: k("upload.rejected"), variant: "destructive" }),
@@ -138,8 +156,22 @@ export function useReconciliationPanel(
       }),
     download: (batch: ReconciliationBatch) =>
       void port.downloadFile(batch).catch(fail("history.downloadError")),
+    /** Thao tác tùy module: không có trong port thì panel ẩn. */
+    discard: port.discard
+      ? (batch: ReconciliationBatch) => settle(discarding.mutateAsync(batch))
+      : undefined,
+    downloadResult: port.downloadResult
+      ? (batch: ReconciliationBatch) =>
+          void port.downloadResult!(batch).catch(fail("history.downloadError"))
+      : undefined,
   };
 }
+
+const settle = (promise: Promise<unknown>) =>
+  promise.then(
+    () => true,
+    () => false,
+  );
 
 export type ReconciliationPanelState = ReturnType<
   typeof useReconciliationPanel

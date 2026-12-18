@@ -58,6 +58,7 @@ export const InvoiceSyncDrawer: React.FC<InvoiceSyncDrawerProps> = ({
           progress={progress.progress}
           currentItem={progress.currentItem}
           logs={progress.logs}
+          terminal={progress.terminal}
           fillHeight
           labels={{
             empty: t(

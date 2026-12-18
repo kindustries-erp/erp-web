@@ -1,8 +1,9 @@
 import * as React from "react";
-import { ChevronLeft, ChevronRight, Download, Undo2 } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   V2Button,
   V2ConfirmModal,
+  V2InfoHint,
   V2StandardTable,
   V2Text,
 } from "@/v2/shared/components";
@@ -12,10 +13,11 @@ import type {
   ReconciliationBatch,
   ReconciliationRevertResult,
 } from "../../../domain/types/reconciliation.types";
+import { buildHistoryActions } from "./ReconciliationHistory.actions";
 import { buildHistoryColumns } from "./ReconciliationHistory.columns";
 import type { ReconciliationHistoryProps } from "./ReconciliationHistory.type";
 
-/** Lịch sử các lô: tải lại file, hoàn tác lô upload đã áp (xem trước rồi xác nhận). */
+/** Lịch sử các lô: tải lại file, file kết quả, bỏ lô chờ, hoàn tác lô upload đã áp (xem trước rồi xác nhận). */
 export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = (
   props,
 ) => {
@@ -25,6 +27,8 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = (
     batch: ReconciliationBatch;
     result: ReconciliationRevertResult;
   } | null>(null);
+  const [discardTarget, setDiscardTarget] =
+    React.useState<ReconciliationBatch | null>(null);
   const page = props.data?.pagination.page ?? 1;
   const totalPages = props.data?.pagination.totalPages ?? 1;
 
@@ -37,6 +41,16 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = (
 
   return (
     <section className="flex flex-col gap-2">
+      <div className="flex items-center gap-1">
+        <V2Text variant="body-sm" color="muted">
+          {k("history.statusHintTitle")}
+        </V2Text>
+        <V2InfoHint
+          content={k("history.statusHint")}
+          ariaLabel={k("history.statusHintTitle")}
+          title={k("history.statusHintTitle")}
+        />
+      </div>
       <V2StandardTable
         tableId="reconciliation-history"
         columns={columns}
@@ -44,30 +58,12 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = (
         loading={props.loading}
         getRowKey={(row) => row.id}
         emptyLabel={k("history.empty")}
-        rowActions={(row) => [
-          {
-            items: [
-              {
-                label: k("history.download"),
-                icon: <Download aria-hidden className="h-4 w-4" />,
-                onClick: () => props.onDownload(row),
-                disabled: !row.fileName,
-              },
-              ...(props.canRevert &&
-              row.kind === "UPLOAD" &&
-              row.status === "APPLIED"
-                ? [
-                    {
-                      label: k("history.revert"),
-                      icon: <Undo2 aria-hidden className="h-4 w-4" />,
-                      onClick: () => void askRevert(row),
-                      variant: "danger" as const,
-                    },
-                  ]
-                : []),
-            ],
-          },
-        ]}
+        rowActions={(row) =>
+          buildHistoryActions(row, props, k, {
+            discard: setDiscardTarget,
+            revert: (b) => void askRevert(b),
+          })
+        }
       />
       {totalPages > 1 && (
         <div className="flex items-center justify-end gap-2">
@@ -119,6 +115,21 @@ export const ReconciliationHistory: React.FC<ReconciliationHistoryProps> = (
         onCancel={() => setTarget(null)}
         onConfirm={async () => {
           if (target && (await props.onRevert(target.batch))) setTarget(null);
+        }}
+      />
+      <V2ConfirmModal
+        open={Boolean(discardTarget)}
+        variant="danger"
+        className="z-[1201]"
+        overlayClassName="z-[1200]"
+        title={k("history.discardTitle")}
+        confirmLabel={k("history.discard")}
+        isLoading={props.discarding}
+        message={k("history.discardMessage")}
+        onCancel={() => setDiscardTarget(null)}
+        onConfirm={async () => {
+          if (discardTarget && (await props.onDiscard?.(discardTarget)))
+            setDiscardTarget(null);
         }}
       />
     </section>

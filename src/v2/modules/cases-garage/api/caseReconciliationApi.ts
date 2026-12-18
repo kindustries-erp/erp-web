@@ -85,6 +85,25 @@ export const caseReconciliationApi = {
     ).data,
   downloadFile: async (batchId: string) =>
     (await blobGet(`${CASE_RECONCILIATION_BASE}/${batchId}/file`)).data,
+  /** File kết quả sau khi áp: file upload kèm cột "Kết quả" từng dòng. */
+  downloadResult: async (batchId: string) => {
+    const res = await blobGet(
+      `${CASE_RECONCILIATION_BASE}/${batchId}/file?variant=result`,
+    );
+    return {
+      blob: res.data,
+      fileName: fileNameOf(
+        res.headers?.["content-disposition"],
+        "doi-chieu-pdv-ket-qua.xlsx",
+      ),
+    };
+  },
+  discard: async (batchId: string) =>
+    (
+      await v2HttpClient.post<{ batchId: string; status: string }>(
+        `${CASE_RECONCILIATION_BASE}/${batchId}/discard`,
+      )
+    ).data,
   revert: async (batchId: string, dryRun: boolean) =>
     (
       await v2HttpClient.post<{

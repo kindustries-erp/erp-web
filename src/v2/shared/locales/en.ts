@@ -554,6 +554,15 @@ export const v2En: V2Dictionary = {
       rejectCount: "Too many files",
       emptyTitle: "No data yet",
     },
+    syncProgress: {
+      filterLabel: "Filter log",
+      filterAll: "All ({{count}})",
+      filterIssues: "Warnings & errors ({{count}})",
+      copy: "Copy log",
+      pauseScroll: "Pause auto-scroll",
+      resumeScroll: "Follow new lines",
+      paused: "Paused",
+    },
     kanban: { emptyLane: "No items yet" },
     table: v2EnTable,
     auth: {

@@ -1,3 +1,4 @@
+import "../garageCaseReconciliation.locale";
 import * as React from "react";
 import {
   ReconciliationPanel,
@@ -7,6 +8,7 @@ import { V2StandardDrawer } from "@/v2/shared/components";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
+import { buildGarageReconReviewView } from "../domain/garageReconReview.columns";
 import {
   GARAGE_RECON_TEXT_SCOPE,
   useGarageCaseReconciliationPort,
@@ -47,6 +49,10 @@ export function GarageCaseReconciliationDrawer({
     onClose();
   };
   const scope = GARAGE_RECON_TEXT_SCOPE;
+  const reviewView = React.useMemo(
+    () => buildGarageReconReviewView(t, scope),
+    [t, scope],
+  );
 
   return (
     <V2StandardDrawer
@@ -80,6 +86,7 @@ export function GarageCaseReconciliationDrawer({
         state={state}
         canUpdate={canUpdate}
         hideRange={Boolean(caseId)}
+        reviewView={reviewView}
         defaultFrom={toDay(new Date(today.getFullYear(), today.getMonth(), 1))}
         defaultTo={toDay(today)}
       />

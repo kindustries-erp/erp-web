@@ -11,7 +11,7 @@ export const garageCaseReconciliationLocale = {
     titleCase: "Đối chiếu thu chi {{code}}",
     export: {
       range: "Kỳ phiếu dịch vụ",
-      hint: 'Sheet Đối chiếu: mỗi PDV có một dòng in đậm nền xám với đủ cột như "Chi tiết trong kỳ" của báo cáo garage (chỉ để xem), ngay dưới là các phiếu thu chi của PDV đó. Ghi phiếu mới vào dòng trống dưới PDV, điền Mã dòng tiền để gắn sao kê. Sheet Hóa đơn: điền hóa đơn cần gắn vào PDV. Ô có (*) là bắt buộc, hàng 2 là ví dụ. Điền xong thì tải lên lại.',
+      hint: 'Sheet Đối chiếu: các cột đầu (nền hổ phách, "VÙNG ĐIỀN") là phần kế toán nhập phiếu thu chi; các cột sau ("CHỈ XEM") là thông tin PDV như "Chi tiết trong kỳ" của báo cáo garage, hệ thống không đọc. Mỗi PDV có một dòng in đậm, các phiếu đã có và 1 dòng trống dưới PDV để ghi phiếu mới. Cần thêm phiếu thì chèn dòng ngay dưới PDV và điền Mã PDV. Bấm nút 1/2 ở lề trái để thu gọn hoặc mở các dòng phiếu. Sheet Hóa đơn: điền hóa đơn cần gắn vào PDV. Ô có (*) là bắt buộc, dòng VD là ví dụ. Điền xong thì tải lên lại.',
     },
     preview: {
       empty: "File không có khoản thu chi hay chứng từ mới nào so với hệ thống",
@@ -47,6 +47,38 @@ export const garageCaseReconciliationLocale = {
         note: "Ghi chú",
       },
     },
+    review: {
+      summary: { groups: "PDV" },
+      group: {
+        code: "Mã PDV",
+        title: "Biển số",
+        subtitle: "Khách hàng",
+        amount: "Còn phải thu",
+        unresolved: "Chưa xác định PDV",
+      },
+      confirmMessage:
+        "Tạo phiếu thu chi và gắn sao kê, hóa đơn theo {{count}} dòng đã chọn ({{changes}} thay đổi). Phiếu thu giảm công nợ phiếu dịch vụ ngay.",
+      sheets: { RECON: "Đối chiếu", INVOICE: "Hóa đơn" },
+      cells: {
+        caseCode: "Mã PDV",
+        voucherCode: "Mã phiếu",
+        type: "Loại",
+        date: "Ngày",
+        payer: "Bên trả",
+        partner: "Đối tượng",
+        amount: "Số tiền",
+        method: "Phương thức",
+        managementCode: "Mã dòng tiền",
+        content: "Nội dung",
+        status: "Trạng thái phiếu",
+        note: "Ghi chú",
+        invoice: "Hóa đơn",
+        direction: "Chiều",
+        serialNo: "Ký hiệu",
+        invoiceNo: "Số HĐ",
+        sellerTaxCode: "MST người bán",
+      },
+    },
     revert: {
       title: "Hoàn tác lô đối chiếu",
       message:
@@ -63,7 +95,7 @@ export const garageCaseReconciliationLocale = {
     titleCase: "Reconcile payments of {{code}}",
     export: {
       range: "Service case period",
-      hint: "Reconcile sheet: each service case has a bold grey row with the same columns as the garage report's period detail (view only), followed by that case's vouchers. Add new vouchers on the blank rows under the case and fill the cashflow code to link a bank statement. Invoices sheet: invoices to link to a case. Cells marked (*) are required and row 2 is an example. Upload it back when done.",
+      hint: 'Reconcile sheet: the first columns (amber, "FILL IN") are where accounting enters vouchers; the columns after them ("VIEW ONLY") show the service case like the garage report\'s period detail and are not read. Each case has a bold row, its existing vouchers and 1 blank row under the case for a new voucher. To add more, insert a row right under the case and fill the case code. Use the 1/2 buttons on the left margin to collapse or expand voucher rows. Invoices sheet: invoices to link to a case. Cells marked (*) are required and the VD row is an example. Upload it back when done.',
     },
     preview: {
       empty: "The file has no new receipts, payments or documents",
@@ -97,6 +129,38 @@ export const garageCaseReconciliationLocale = {
         content: "Content",
         status: "Status",
         note: "Note",
+      },
+    },
+    review: {
+      summary: { groups: "Cases" },
+      group: {
+        code: "Case code",
+        title: "Plate",
+        subtitle: "Customer",
+        amount: "Outstanding",
+        unresolved: "Unknown case",
+      },
+      confirmMessage:
+        "Create vouchers and link statements and invoices for the {{count}} selected rows ({{changes}} changes). Receipts reduce the case debt right away.",
+      sheets: { RECON: "Reconcile", INVOICE: "Invoices" },
+      cells: {
+        caseCode: "Case code",
+        voucherCode: "Voucher",
+        type: "Type",
+        date: "Date",
+        payer: "Payer",
+        partner: "Party",
+        amount: "Amount",
+        method: "Method",
+        managementCode: "Cashflow code",
+        content: "Content",
+        status: "Voucher status",
+        note: "Note",
+        invoice: "Invoice",
+        direction: "Direction",
+        serialNo: "Serial",
+        invoiceNo: "Invoice no.",
+        sellerTaxCode: "Seller tax code",
       },
     },
     revert: {

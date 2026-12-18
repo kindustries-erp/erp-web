@@ -106,6 +106,7 @@ function GarageCasesContent({
       ? (item) =>
           header.openReconcile?.({ caseId: item.id, caseCode: item.caseCode })
       : undefined,
+    onOpenReconcilePeriod: header.openReconcilePeriod,
   });
   tableParamsRef.current = getTableParams;
   const receptionsTab = useVehicleReceptionsTab({

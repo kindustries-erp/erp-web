@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ReconciliationPort } from "../../../domain/types/reconciliation.types";
+import { REVIEW_MOCK } from "../reconciliation-review-drawer/ReconciliationReviewDrawer.mock";
 import { ReconciliationPanel } from "./ReconciliationPanel";
 import { useReconciliationPanel } from "./ReconciliationPanel.hook";
 
@@ -20,7 +21,7 @@ const change = {
   conflict: false,
 };
 
-function setup(canUpdate = true) {
+function setup(canUpdate = true, withReview = false) {
   const port: ReconciliationPort = {
     queryKey: ["test"],
     exportFile: vi.fn(async () => undefined),
@@ -28,6 +29,7 @@ function setup(canUpdate = true) {
       batchId: "b1",
       changes: [change],
       errors: [{ rowNumber: 4, message: "Sai cột khóa" }],
+      ...(withReview ? { review: REVIEW_MOCK } : {}),
     })),
     apply: vi.fn(async () => ({ applied: 1 })),
     history: vi.fn(async () => ({
@@ -49,6 +51,7 @@ function setup(canUpdate = true) {
           accounts={[]}
           defaultFrom="2026-01-01"
           defaultTo="2026-01-31"
+          reviewView={withReview ? { rowColumns: [] } : undefined}
         />
         {state.canApply && (
           <button type="button" onClick={() => state.setConfirming(true)}>
@@ -81,6 +84,25 @@ describe("ReconciliationPanel", () => {
     fireEvent.click(buttons[buttons.length - 1]);
     await waitFor(() => expect(port.apply).toHaveBeenCalledWith("b1", ["c1"]));
     await waitFor(() => expect(port.onDataChanged).toHaveBeenCalled());
+  });
+
+  it("có review: tự mở drawer xem trước, footer không có nút áp; đóng rồi mở lại được", async () => {
+    const { view } = setup(true, true);
+    const input = view.container.querySelector('input[type="file"]')!;
+    fireEvent.change(input, {
+      target: { files: [new File(["x"], "doi-chieu.xlsx")] },
+    });
+    await screen.findByText("Xem trước file đối chiếu");
+    expect(screen.getByText("doi-chieu.xlsx · 4 dòng")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^footer/ })).toBeNull();
+    fireEvent.click(screen.getAllByRole("button", { name: "Đóng" })[0]);
+    await waitFor(() =>
+      expect(screen.queryByText("Xem trước file đối chiếu")).toBeNull(),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: /Xem trước và áp dụng/ }),
+    );
+    await screen.findByText("Xem trước file đối chiếu");
   });
 
   it("không có quyền sửa thì không có ô upload", () => {

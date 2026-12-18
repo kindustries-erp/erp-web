@@ -13,28 +13,28 @@ describe("invoiceLookup.rule", () => {
     ["b2", { id: "b2", code: "BT", name: "Bình Thạnh" }],
   ]);
 
-  it("shows lookup action only for IN invoices without PDF", () => {
+  it("shows lookup action for IN and OUT invoices without PDF", () => {
     expect(
-      shouldShowInvoiceLookupAction("IN", {
+      shouldShowInvoiceLookupAction({
         pdfFileKey: null,
         attachmentCount: 0,
         pdfSource: null,
       }),
     ).toBe(true);
     expect(
-      shouldShowInvoiceLookupAction("IN", {
+      shouldShowInvoiceLookupAction({
         pdfFileKey: "k.pdf",
         attachmentCount: 0,
         pdfSource: null,
       }),
     ).toBe(false);
     expect(
-      shouldShowInvoiceLookupAction("OUT", {
+      shouldShowInvoiceLookupAction({
         pdfFileKey: null,
         attachmentCount: 0,
-        pdfSource: null,
+        pdfSource: "failed",
       }),
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it("resolves branches from API branches array first, then branchMap", () => {

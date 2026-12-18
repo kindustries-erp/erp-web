@@ -256,22 +256,20 @@ describe("trang phiếu dịch vụ garage V2", () => {
     );
     renderAt("/cases-garage", Guide);
     expect(screen.queryByTestId("guide")).toBeNull();
-    fireEvent.click(
-      screen.getByRole("button", { name: /^(Thao tác|Actions)$/ }),
-    );
+    fireEvent.click(screen.getByTestId("cases-garage-overview-actions-menu"));
     fireEvent.click(screen.getByText(/Sơ đồ quy trình|Workflow guide/));
     fireEvent.click(screen.getByTestId("guide"));
     expect(screen.queryByTestId("guide")).toBeNull();
   });
 
-  it("tab Tổng quan hiển thị nút Thao tác và không còn nút Đồng bộ", () => {
+  it("tab Tổng quan có nút chính Xuất Excel và không còn nút Đồng bộ", () => {
     renderAt("/cases-garage");
     expect(
       screen.queryByRole("button", { name: /^(Đồng bộ|Sync)$/ }),
     ).toBeNull();
     expect(
-      screen.getByRole("button", { name: /^(Thao tác|Actions)$/ }),
-    ).toBeTruthy();
+      screen.getByTestId("cases-garage-overview-actions").textContent,
+    ).toMatch(/Xuất Excel|Export Excel/);
   });
 
   it("Xuất Excel trên ?tab=cases nằm trong dropdown nút hành động và nhận đúng bộ lọc", async () => {
