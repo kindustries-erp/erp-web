@@ -12,7 +12,7 @@
     "@radix-ui/react-presence": "1.1.5"
   },
   "scripts": {
-    "dev": "NODE_OPTIONS=\"--max-old-space-size=384\" vite",
+    "dev": "NODE_OPTIONS=\"--max-old-space-size=2048 $NODE_OPTIONS\" vite",
     "dev:safe": "bash bin/dev-guard.sh --default-port 5173 -- bun run dev",
     "build": "NODE_OPTIONS=\"--max-old-space-size=3072\" tsc && NODE_OPTIONS=\"--max-old-space-size=3072\" vite build",
     "preview": "vite preview",
