@@ -9,6 +9,7 @@ import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { isForbiddenError } from "@/v2/shared/utils/v2ApiError";
 import { InvoiceDrawerNetoffTab } from "./InvoiceDrawerNetoffTab";
 import { InvoiceOriginalPdfPanel } from "./original-pdf/InvoiceOriginalPdfPanel";
+import { useInvoiceDrawerItems } from "./useInvoiceDrawerItems";
 import { useInvoiceNetoff } from "./useInvoiceNetoff";
 import { useInvoiceVoucherLinks } from "./useInvoiceVoucherLinks";
 
@@ -17,7 +18,10 @@ import { useInvoiceVoucherLinks } from "./useInvoiceVoucherLinks";
  * và mục PDF gốc ở tab Tài liệu.
  */
 export function InvoiceDrawerWithNetoff(
-  props: Omit<InvoiceShapeDetailDrawerProps, "netoffTab" | "onTabChange">,
+  props: Omit<
+    InvoiceShapeDetailDrawerProps,
+    "netoffTab" | "onTabChange" | "itemsState"
+  >,
 ) {
   const { t } = useV2Translation();
   const initialTab = props.initialTab ?? "info";
@@ -41,11 +45,13 @@ export function InvoiceDrawerWithNetoff(
   const netoff = useInvoiceNetoff(targetId, canUpdate, active);
   const links = useInvoiceVoucherLinks(targetId, canUpdate, active);
   const lines = netoff.draft.lines.length;
+  const itemsState = useInvoiceDrawerItems(props.invoice);
 
   return (
     <InvoiceShapeDetailDrawer
       {...props}
       onTabChange={setTab}
+      itemsState={itemsState}
       originalPdfSection={
         props.invoice ? (
           <InvoiceOriginalPdfPanel

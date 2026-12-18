@@ -81,6 +81,57 @@ describe("toInvoiceRow", () => {
   });
 });
 
+describe("toInvoiceRow items", () => {
+  const base = { id: "1", invoiceNo: "1" };
+
+  it("giữ thứ tự API trả và đổi chuỗi decimal sang số", () => {
+    const { items } = toInvoiceRow(
+      {
+        ...base,
+        items: [
+          {
+            id: "i1",
+            lineNo: 1,
+            itemCode: "PT-1",
+            description: "Bìa nhựa",
+            unit: "CÁI",
+            quantity: "2.0000",
+            unitPrice: "63546.5000",
+            preVatAmount: "127093.00",
+            vatRate: "0.0800",
+          },
+          { id: "i2" },
+        ],
+      },
+      "IN",
+    );
+    expect(items?.[0]).toEqual({
+      id: "i1",
+      lineNo: 1,
+      itemCode: "PT-1",
+      description: "Bìa nhựa",
+      unit: "CÁI",
+      quantity: 2,
+      unitPrice: 63546.5,
+      preVatAmount: 127093,
+      discountAmount: 0,
+      vatRate: 0.08,
+    });
+    expect(items?.[1]).toMatchObject({
+      id: "i2",
+      quantity: null,
+      unitPrice: null,
+      vatRate: null,
+      preVatAmount: 0,
+    });
+  });
+
+  it("phân biệt chưa tải (undefined) với không có dòng ([])", () => {
+    expect(toInvoiceRow(base, "IN").items).toBeUndefined();
+    expect(toInvoiceRow({ ...base, items: [] }, "IN").items).toEqual([]);
+  });
+});
+
 describe("toInvoiceSummary", () => {
   it("keeps the metric and null values returned for each summary key", () => {
     const summary = toInvoiceSummary({

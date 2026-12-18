@@ -4,6 +4,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "@/v2/core/invoices/locales/invoices.locale";
 import type { InvoiceRow } from "@/v2/core/invoices/domain/invoice.types";
 import {
+  mockLine,
+  mockNoteLine,
+} from "../components/organisms/invoice-items-section/InvoiceItemsSection.mock";
+import {
   InvoiceShapeDetailDrawer,
   type InvoiceShapeDetailDrawerProps,
 } from "./InvoiceShapeDetailDrawer";
@@ -169,6 +173,17 @@ describe("InvoiceShapeDetailDrawer", () => {
       netoffTab: { content: <p>nội dung cấn trừ</p>, dirty: true },
     });
     expect(screen.queryByText("Đóng")).toBeNull();
+  });
+
+  it("tab Dòng hàng đứng sau Thông tin, kèm số dòng và nội dung", () => {
+    renderDrawer({
+      initialTab: "items",
+      invoice: { ...sampleInvoice, items: [mockLine(), mockNoteLine] },
+    });
+    const names = screen.getAllByRole("tab").map((tab) => tab.textContent);
+    expect(names[0]).toContain("Thông tin");
+    expect(names[1]).toMatch(/Dòng hàng.*2/);
+    expect(screen.getByText("Bìa nhựa 12 ngăn")).toBeInTheDocument();
   });
 
   it("tab cấn trừ bị ẩn thì mở tab Thông tin thay vì để trống", () => {

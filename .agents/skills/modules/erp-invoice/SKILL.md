@@ -490,6 +490,10 @@ bun run lint:check
 - Drawer `InvoiceShapeDetailDrawer` (core/invoices) cỡ `MD`, tab điều khiển được; header có nút Chỉnh sửa và nút quay về chế độ xem (`onToggleEdit`/`onCancelEdit`), mobile đưa Chỉnh sửa xuống footer. Footer theo tab: tab cấn trừ chỉ có Đóng và Cấn trừ.
 - Tab "Cấn trừ & liên kết" do module cấp qua `netoffTab` (`drawers/InvoiceDrawerWithNetoff.tsx`): `NetoffPanel perspective="target"` của `core/netoff` + `InvoiceVoucherLinks`. Hook `useInvoiceNetoff` (giữ `Idempotency-Key` khi gửi lại) và `useInvoiceVoucherLinks`. Không có quyền xem dòng tiền (403) thì ẩn tab.
 - Menu dòng "Cấn trừ" mở drawer ngay tab này. Trang V2 không còn dùng `V2BankNetOffSelectionModal`; modal đó vẫn còn vì drawer hóa đơn V1 dùng.
+- Tab "Dòng hàng" (key `items`, chỉ xem, ngay sau "Thông tin", nhãn kèm số dòng): core `organisms/invoice-items-section/InvoiceItemsSection` dùng `V2DrawerLinesTable` (một vùng cuộn, header dính, không phân trang). `InvoiceRow.items`: `undefined` là chưa tải, `[]` là không có dòng. Dòng từ danh sách không kèm `items`, nên `drawers/useInvoiceDrawerItems.ts` tải chi tiết khi drawer mở và truyền riêng qua prop `itemsState` (không ghép vào `invoice`, tránh reset form đang sửa). Overlay và mini view nhận `tabKey="items"`.
+  - Phần "Tổng hóa đơn" lấy từ đầu hóa đơn, không cộng các dòng: nhiều dòng có thuế suất nhưng tiền thuế lưu 0. Vì vậy cũng không hiện tiền thuế theo dòng.
+  - Cột Chiết khấu chỉ hiện khi có dòng chiết khấu khác 0. Dòng ghi chú (số lượng, đơn giá, thành tiền đều 0) hiện `—`. `vatRate` lưu `0.08` hoặc `8`, quy về phần trăm bằng `toVatPercent` (`invoiceItems.rule.ts`).
+  - E2E: `bun run e2e:invoice-items`.
 - Hai tab danh sách có `toolbar.search` (server). `INVOICE_SEARCH_COLUMNS` phía API: cột ngày phải bọc `to_char`, không thì `lower(date)` làm mọi từ khóa lỗi 500.
 
 ## Hóa đơn V2: nút "Đồng bộ" + dropdown (2026-12-18, Plane module `invoices-v2-actions`)

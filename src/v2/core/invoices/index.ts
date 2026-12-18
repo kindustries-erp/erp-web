@@ -20,3 +20,4 @@ export * from "./drawers/InvoiceAttachmentsTab";
 import "./locales/invoices.locale";
 import "./locales/financeInvoiceSync.locale";
 export * from "./components/organisms/invoice-original-pdf";
+export * from "./components/organisms/invoice-items-section";

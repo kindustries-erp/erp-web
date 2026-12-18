@@ -7,7 +7,12 @@ export type TaxTab = "all" | "new" | "replacement" | "adjustment";
 export type PostingStatus = "POSTED" | "PENDING" | "UNPOSTED";
 export type InvoiceView = "overview" | "audit" | "tax";
 export type InvoiceDetailMode = "view" | "edit";
-export type InvoiceDetailTabKey = "info" | "partner" | "documents" | "netoff";
+export type InvoiceDetailTabKey =
+  | "info"
+  | "items"
+  | "partner"
+  | "documents"
+  | "netoff";
 
 export interface InvoiceBranchRef {
   id: string;
@@ -20,6 +25,21 @@ export interface InvoiceAttachmentRef {
   fileName?: string;
   fileKey?: string;
   mimeType?: string;
+}
+
+/** Một dòng hàng trên hóa đơn, đã ép kiểu số. `vatRate` dạng thập phân (0.08) hoặc phần trăm (8). */
+export interface InvoiceLineItem {
+  id: string;
+  lineNo: number | null;
+  itemCode: string | null;
+  description: string;
+  unit: string | null;
+  quantity: number | null;
+  unitPrice: number | null;
+  /** Tiền trước thuế của dòng */
+  preVatAmount: number;
+  discountAmount: number;
+  vatRate: number | null;
 }
 
 export interface InvoiceRow {
@@ -77,6 +97,8 @@ export interface InvoiceRow {
   notes?: string;
   attachments?: InvoiceAttachmentRef[];
   attachmentCount?: number;
+  /** Chỉ có ở API chi tiết: `undefined` = chưa tải, `[]` = hóa đơn không có dòng hàng */
+  items?: InvoiceLineItem[];
   pdfFileKey?: string | null;
   xmlFileKey?: string | null;
   originalPdfStatus?: string | null;
@@ -90,6 +112,19 @@ export interface InvoiceRow {
 
 /** Alias tương thích cho các module V1 bridge / test hiện có. */
 export type FakeInvoice = InvoiceRow;
+
+export interface InvoiceItemDto {
+  id: string;
+  lineNo?: number | null;
+  itemCode?: string | null;
+  description?: string | null;
+  unit?: string | null;
+  quantity?: number | string | null;
+  unitPrice?: number | string | null;
+  preVatAmount?: number | string | null;
+  discountAmount?: number | string | null;
+  vatRate?: number | string | null;
+}
 
 /** Một dòng hóa đơn từ API `/api/v2/invoices`; số tiền API có thể trả dạng chuỗi decimal */
 export interface InvoiceDto {
@@ -141,6 +176,7 @@ export interface InvoiceDto {
   postingStatus?: string | null;
   notes?: string | null;
   description?: string | null;
+  items?: InvoiceItemDto[] | null;
 }
 
 export type InvoiceSummariesDto = Record<string, V2SummaryMetric | null>;

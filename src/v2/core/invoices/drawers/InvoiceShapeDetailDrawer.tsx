@@ -15,7 +15,9 @@ import type {
   InvoiceRow,
   UpdateInvoicePayload,
 } from "../domain/invoice.types";
+import type { InvoiceItemsState } from "../components/organisms/invoice-items-section";
 import { buildInvoiceDrawerActions } from "./InvoiceShapeDetailDrawer.actions";
+import { EMPTY_INVOICE } from "./InvoiceShapeDetailDrawer.data";
 import { useInvoiceShapeDetailDrawer } from "./InvoiceShapeDetailDrawer.hook";
 import { useInvoiceDrawerTabs } from "./InvoiceShapeDetailDrawer.tabs";
 
@@ -46,29 +48,12 @@ export interface InvoiceShapeDetailDrawerProps {
   netoffTab?: InvoiceDrawerNetoffTab;
   /** Mục PDF gốc ở tab Tài liệu (module cấp dữ liệu và hành động). */
   originalPdfSection?: React.ReactNode;
+  /** Dòng hàng tải riêng khi `invoice` lấy từ danh sách; bỏ trống thì dùng `invoice.items`. */
+  itemsState?: InvoiceItemsState;
   onTabChange?: (tab: string) => void;
 }
 
-const EMPTY_INVOICE: InvoiceRow = {
-  id: "",
-  direction: "IN",
-  invoiceNo: "",
-  serialNo: "",
-  invoiceDate: "",
-  partner: "",
-  taxCode: "",
-  taxTab: "new",
-  branchId: "",
-  preVat: 0,
-  vat: 0,
-  total: 0,
-  paid: 0,
-  posting: "UNPOSTED",
-  note: "",
-  status: "ISSUED",
-};
-
-/** Drawer chi tiết & chỉnh sửa nhanh hóa đơn V2: Thông tin, Đối tượng, Tài liệu */
+/** Drawer chi tiết & chỉnh sửa nhanh hóa đơn V2: Thông tin, Dòng hàng, Đối tượng, Tài liệu */
 export const InvoiceShapeDetailDrawer: React.FC<
   InvoiceShapeDetailDrawerProps
 > = ({
@@ -87,6 +72,7 @@ export const InvoiceShapeDetailDrawer: React.FC<
   onSave,
   netoffTab,
   originalPdfSection,
+  itemsState,
   onTabChange,
 }) => {
   const { t } = useV2Translation();
@@ -106,6 +92,7 @@ export const InvoiceShapeDetailDrawer: React.FC<
     branchMap,
     netoffContent: netoffTab?.content,
     originalPdfSection,
+    itemsState,
   });
   const tabs = invoice ? builtTabs : [];
   // Tab Cấn trừ bị ẩn (không có quyền) thì quay về Thông tin, không để trống.

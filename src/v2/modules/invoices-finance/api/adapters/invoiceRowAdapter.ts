@@ -1,8 +1,29 @@
 import type { FakeInvoice, InvoiceDirection } from "@/v2/core/invoices";
-import type { InvoiceDto, InvoiceSummariesDto } from "@/v2/core/invoices";
+import type {
+  InvoiceDto,
+  InvoiceItemDto,
+  InvoiceLineItem,
+  InvoiceSummariesDto,
+} from "@/v2/core/invoices";
 import { resolveBranchIds } from "@/v2/shared/utils/branchIds";
 
 const toAmount = (value?: number | string | null) => Number(value ?? 0) || 0;
+
+const toNullableNumber = (value?: number | string | null) =>
+  value == null ? null : Number(value);
+
+const toInvoiceLineItem = (item: InvoiceItemDto): InvoiceLineItem => ({
+  id: item.id,
+  lineNo: item.lineNo ?? null,
+  itemCode: item.itemCode ?? null,
+  description: item.description ?? "",
+  unit: item.unit ?? null,
+  quantity: toNullableNumber(item.quantity),
+  unitPrice: toNullableNumber(item.unitPrice),
+  preVatAmount: toAmount(item.preVatAmount),
+  discountAmount: toAmount(item.discountAmount),
+  vatRate: toNullableNumber(item.vatRate),
+});
 
 /** Chuyển một dòng API sang shape cột V2 (`FakeInvoice`) */
 export function toInvoiceRow(
@@ -72,6 +93,7 @@ export function toInvoiceRow(
     pdfFileKey: inv.pdfFileKey ?? null,
     xmlFileKey: inv.xmlFileKey ?? null,
     attachmentCount: inv.attachmentCount ?? 0,
+    items: inv.items?.map(toInvoiceLineItem),
   };
 }
 

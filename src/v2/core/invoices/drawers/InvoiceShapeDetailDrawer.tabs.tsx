@@ -2,6 +2,10 @@ import * as React from "react";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2FilterOption } from "@/v2/shared/types/v2-table";
 import type { InvoiceBranchRef, InvoiceRow } from "../domain/invoice.types";
+import {
+  InvoiceItemsSection,
+  type InvoiceItemsState,
+} from "../components/organisms/invoice-items-section";
 import { InvoiceAttachmentsTab } from "./InvoiceAttachmentsTab";
 import { InvoiceDetailInfoView } from "./InvoiceDetailInfoView";
 import { InvoiceEditForm } from "./InvoiceEditForm";
@@ -15,6 +19,7 @@ interface InvoiceDrawerTabsInput {
   branchMap?: ReadonlyMap<string, InvoiceBranchRef>;
   netoffContent?: React.ReactNode;
   originalPdfSection?: React.ReactNode;
+  itemsState?: InvoiceItemsState;
 }
 
 /** Các tab của drawer hóa đơn; tab cấn trừ chỉ có khi module cấp nội dung. */
@@ -25,8 +30,10 @@ export function useInvoiceDrawerTabs({
   branchMap,
   netoffContent,
   originalPdfSection,
+  itemsState,
 }: InvoiceDrawerTabsInput) {
   const { t } = useV2Translation();
+  const lines: InvoiceItemsState = itemsState ?? { items: invoice.items };
 
   return [
     {
@@ -48,6 +55,12 @@ export function useInvoiceDrawerTabs({
         ) : (
           <InvoiceDetailInfoView invoice={invoice} branchMap={branchMap} />
         ),
+    },
+    {
+      key: "items",
+      label: t("v2.invoices.detail.tabItems", "Dòng hàng"),
+      badgeCount: lines.items?.length || undefined,
+      content: <InvoiceItemsSection invoice={invoice} state={lines} />,
     },
     {
       key: "partner",

@@ -52,7 +52,9 @@ export const LazyInvoiceGlobalDrawer = React.lazy(() =>
     }) {
       const canEdit = useCanUpdateMiniViewDoc("invoice");
       const initialTab =
-        tabKey === "partner" || tabKey === "documents" ? tabKey : "info";
+        tabKey === "items" || tabKey === "partner" || tabKey === "documents"
+          ? tabKey
+          : "info";
       return (
         <m.InvoiceDetailDrawerById
           invoiceId={recordId}
