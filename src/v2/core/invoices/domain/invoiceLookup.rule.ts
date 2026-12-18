@@ -12,11 +12,10 @@ export function isInvoiceView(value: string): value is InvoiceView {
 }
 
 /**
- * Hiện hành động "Thông tin tra cứu" cho hóa đơn mua vào chưa có PDF,
- * để kế toán mở thông tin cổng nhà cung cấp tải PDF gốc.
+ * Hiện hành động "Thông tin tra cứu" cho hóa đơn chưa có PDF (mua vào và bán ra),
+ * mở tab Tài liệu có mục PDF gốc để tải lại, tải lên tay hoặc mở cổng tra cứu.
  */
 export function shouldShowInvoiceLookupAction(
-  direction: InvoiceDirection,
   row: Pick<InvoiceRow, "pdfFileKey" | "attachmentCount" | "pdfSource">,
 ): boolean {
   const hasPdf =
@@ -24,7 +23,7 @@ export function shouldShowInvoiceLookupAction(
     row.pdfSource === "provider_original" ||
     row.pdfSource === "manual_upload" ||
     (row.attachmentCount ?? 0) > 0;
-  return direction === "IN" && !hasPdf;
+  return !hasPdf;
 }
 
 /** Giải quyết danh sách chi nhánh hiển thị từ `row.branches` (API) hoặc tra cứu qua `branchMap`. */
