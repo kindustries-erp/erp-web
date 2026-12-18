@@ -6,6 +6,7 @@
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin).
 // Chạy: bun run e2e:cashflow-management-v2
 import { chromium } from "playwright-core";
+import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
 
@@ -52,12 +53,13 @@ const login = await fetch(`${API}/api/v2/auth-sessions/login`, {
 });
 const token = (await login.json()).data?.accessToken;
 check("A0 đăng nhập API", Boolean(token));
-const api = async (method, path, body) => {
+const api = async (method, path, body, headers = {}) => {
   const res = await fetch(`${API}${path}`, {
     method,
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
+      ...headers,
     },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -300,6 +302,8 @@ try {
       await api(
         "DELETE",
         `${LINKS}/vouchers/${target.id}/invoice-links/${invoice.invoiceId}`,
+        undefined,
+        { "Idempotency-Key": randomUUID() },
       );
     }
   }

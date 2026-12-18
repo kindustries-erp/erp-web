@@ -1,4 +1,5 @@
 import type { SuggestedAccounting } from "@/v2/core/posting-rules";
+import type { DocumentRef } from "@/v2/shared/api/flowResult";
 import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
 import type { V2SummaryMetric } from "@/v2/shared/types/v2-table";
 
@@ -146,9 +147,16 @@ export interface CashflowInvoiceSuggestion {
   dayGap: number | null;
 }
 
+/** Một cặp dòng tiền (`source`) và hóa đơn (`target`). */
+export interface CashflowLinkedPair {
+  source: DocumentRef;
+  target: DocumentRef;
+}
+
 export interface CashflowLinkResult {
-  linkedCount: number;
-  skippedCount: number;
+  linked: CashflowLinkedPair[];
+  /** Cặp đã liên kết từ trước nên server bỏ qua. */
+  skipped: CashflowLinkedPair[];
 }
 
 /** Nhập tay một giao dịch. BANK cần `bankAccountId`, CASH cần `cashBookId`; chỉ một chiều. */

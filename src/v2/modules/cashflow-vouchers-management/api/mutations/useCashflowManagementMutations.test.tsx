@@ -34,7 +34,7 @@ const keysOf = (spy: ReturnType<typeof setup>["spy"]) =>
 
 describe("useCashflowManagementMutations", () => {
   it("link hóa đơn xong thì làm mới cache của module", async () => {
-    links.link.mockResolvedValueOnce({ linkedCount: 1, skippedCount: 0 });
+    links.link.mockResolvedValueOnce({ linked: [], skipped: [] });
     const { result, spy } = setup();
     await act(() =>
       result.current.link.mutateAsync({

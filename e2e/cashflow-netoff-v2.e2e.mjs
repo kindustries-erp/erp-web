@@ -844,6 +844,8 @@ try {
     await api(
       "DELETE",
       `/api/v2/cashflow-links-flow-finance/vouchers/${target.id}/invoice-links/${invoice.invoiceId}`,
+      undefined,
+      { "Idempotency-Key": randomUUID() },
     );
   }
   const end = await netoff(target.id);
