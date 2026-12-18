@@ -44,6 +44,8 @@ export interface InvoiceShapeDetailDrawerProps {
   onSave?: (payload: UpdateInvoicePayload) => Promise<void>;
   /** Không truyền thì không có tab Cấn trừ & liên kết. */
   netoffTab?: InvoiceDrawerNetoffTab;
+  /** Mục PDF gốc ở tab Tài liệu (module cấp dữ liệu và hành động). */
+  originalPdfSection?: React.ReactNode;
   onTabChange?: (tab: string) => void;
 }
 
@@ -84,6 +86,7 @@ export const InvoiceShapeDetailDrawer: React.FC<
   saving = false,
   onSave,
   netoffTab,
+  originalPdfSection,
   onTabChange,
 }) => {
   const { t } = useV2Translation();
@@ -102,6 +105,7 @@ export const InvoiceShapeDetailDrawer: React.FC<
     branchOptions,
     branchMap,
     netoffContent: netoffTab?.content,
+    originalPdfSection,
   });
   const tabs = invoice ? builtTabs : [];
   // Tab Cấn trừ bị ẩn (không có quyền) thì quay về Thông tin, không để trống.

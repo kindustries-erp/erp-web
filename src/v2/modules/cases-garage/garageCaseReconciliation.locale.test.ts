@@ -14,13 +14,17 @@ describe("garageCaseReconciliationLocale", () => {
     );
   });
 
-  it("hướng dẫn tải file mô tả dòng PDV theo Chi tiết trong kỳ và dòng phiếu bên dưới", () => {
+  it("hướng dẫn tải file mô tả vùng điền, vùng chỉ xem và dòng phiếu dưới PDV", () => {
     expect(garageCaseReconciliationLocale.vi.export.hint).toContain(
       "Chi tiết trong kỳ",
     );
     expect(garageCaseReconciliationLocale.vi.export.hint).toContain(
       "dòng trống dưới PDV",
     );
+    expect(garageCaseReconciliationLocale.vi.export.hint).toContain(
+      "VÙNG ĐIỀN",
+    );
+    expect(garageCaseReconciliationLocale.vi.export.hint).toContain("CHỈ XEM");
     expect(garageCaseReconciliationLocale.en.export.hint).toContain(
       "period detail",
     );

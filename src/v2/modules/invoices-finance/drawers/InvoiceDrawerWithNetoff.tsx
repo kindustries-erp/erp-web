@@ -8,10 +8,14 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { isForbiddenError } from "@/v2/shared/utils/v2ApiError";
 import { InvoiceDrawerNetoffTab } from "./InvoiceDrawerNetoffTab";
+import { InvoiceOriginalPdfPanel } from "./original-pdf/InvoiceOriginalPdfPanel";
 import { useInvoiceNetoff } from "./useInvoiceNetoff";
 import { useInvoiceVoucherLinks } from "./useInvoiceVoucherLinks";
 
-/** Drawer hóa đơn kèm tab Cấn trừ & liên kết; không có quyền xem dòng tiền thì ẩn tab. */
+/**
+ * Drawer hóa đơn kèm tab Cấn trừ & liên kết (không có quyền xem dòng tiền thì ẩn tab)
+ * và mục PDF gốc ở tab Tài liệu.
+ */
 export function InvoiceDrawerWithNetoff(
   props: Omit<InvoiceShapeDetailDrawerProps, "netoffTab" | "onTabChange">,
 ) {
@@ -29,6 +33,10 @@ export function InvoiceDrawerWithNetoff(
     action: V2ErpAction.UPDATE,
   });
   const canUpdate = canBank || canCash;
+  const canEditInvoice = useV2HasPermission({
+    collection: V2ErpResource.INVOICES,
+    action: V2ErpAction.UPDATE,
+  });
   const active = Boolean(props.invoice) && tab === "netoff";
   const netoff = useInvoiceNetoff(targetId, canUpdate, active);
   const links = useInvoiceVoucherLinks(targetId, canUpdate, active);
@@ -38,6 +46,15 @@ export function InvoiceDrawerWithNetoff(
     <InvoiceShapeDetailDrawer
       {...props}
       onTabChange={setTab}
+      originalPdfSection={
+        props.invoice ? (
+          <InvoiceOriginalPdfPanel
+            invoice={props.invoice}
+            active={tab === "documents"}
+            canEdit={canEditInvoice}
+          />
+        ) : undefined
+      }
       netoffTab={
         isForbiddenError(netoff.detail.error)
           ? undefined

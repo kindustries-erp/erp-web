@@ -12,7 +12,7 @@
     "@radix-ui/react-presence": "1.1.5"
   },
   "scripts": {
-    "dev": "NODE_OPTIONS=\"--max-old-space-size=384\" vite",
+    "dev": "NODE_OPTIONS=\"--max-old-space-size=2048 $NODE_OPTIONS\" vite",
     "dev:safe": "bash bin/dev-guard.sh --default-port 5173 -- bun run dev",
     "build": "NODE_OPTIONS=\"--max-old-space-size=3072\" tsc && NODE_OPTIONS=\"--max-old-space-size=3072\" vite build",
     "preview": "vite preview",
@@ -39,6 +39,7 @@
     "e2e:operating-expenses-garage": "node e2e/operating-expenses-garage.e2e.mjs",
     "e2e:garage-v1-no-branch": "node e2e/garage-v1-no-branch.e2e.mjs",
     "e2e:invoice-traceability": "node e2e/invoice-traceability.e2e.mjs",
+    "e2e:invoices-v2-header-actions": "node e2e/invoices-v2-header-actions.e2e.mjs",
     "e2e:garage-stock": "node e2e/garage-stock.e2e.mjs",
     "e2e:users-management": "node e2e/users-management.e2e.mjs",
     "e2e:audit-logs": "node e2e/audit-logs.e2e.mjs",

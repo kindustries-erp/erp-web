@@ -14,6 +14,7 @@ interface InvoiceDrawerTabsInput {
   branchOptions: V2FilterOption[];
   branchMap?: ReadonlyMap<string, InvoiceBranchRef>;
   netoffContent?: React.ReactNode;
+  originalPdfSection?: React.ReactNode;
 }
 
 /** Các tab của drawer hóa đơn; tab cấn trừ chỉ có khi module cấp nội dung. */
@@ -23,6 +24,7 @@ export function useInvoiceDrawerTabs({
   branchOptions,
   branchMap,
   netoffContent,
+  originalPdfSection,
 }: InvoiceDrawerTabsInput) {
   const { t } = useV2Translation();
 
@@ -56,7 +58,12 @@ export function useInvoiceDrawerTabs({
       key: "documents",
       label: t("v2.invoices.detail.tabDocuments", "Tài liệu"),
       badgeCount: state.attachmentCount,
-      content: <InvoiceAttachmentsTab api={state.api} />,
+      content: (
+        <InvoiceAttachmentsTab
+          api={state.api}
+          originalPdfSection={originalPdfSection}
+        />
+      ),
     },
     ...(netoffContent
       ? [

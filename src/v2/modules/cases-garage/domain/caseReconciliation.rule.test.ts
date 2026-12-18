@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   createSummary,
+  GARAGE_RECON_UNRESOLVED_GROUP,
   toReconciliationChange,
+  toReconciliationReview,
 } from "./caseReconciliation.rule";
 import type { GarageReconApiChange } from "./caseReconciliation.type";
 
@@ -125,5 +127,82 @@ describe("caseReconciliation.rule", () => {
       label,
     );
     expect(missing).toMatchObject({ selectable: false, linkCode: null });
+  });
+
+  it("CREATE có cảnh báo: mang câu cảnh báo, không ghi xung đột", () => {
+    const change = toReconciliationChange(
+      {
+        ...base,
+        conflict: true,
+        warning: { message: "Mã dòng tiền sai", hint: "Kiểm tra mã" },
+      },
+      fmt,
+    );
+    expect(change).toMatchObject({
+      warning: "Mã dòng tiền sai",
+      conflict: false,
+      selectable: true,
+    });
+    expect(toReconciliationChange(base, fmt).warning).toBeNull();
+  });
+
+  it("review: nhóm theo PDV, nhóm chưa xác định PDV, đếm nhóm", () => {
+    const row = {
+      id: "RECON:6",
+      sheet: "RECON" as const,
+      rowNumber: 6,
+      status: "CREATE" as const,
+      changeIds: ["create:6"],
+      cells: { amount: 100 },
+      current: null,
+      messages: [],
+    };
+    const review = toReconciliationReview({
+      groups: [
+        {
+          caseId: "c1",
+          caseCode: "GR-PDV-001",
+          plate: "51A-1",
+          customer: "Khách A",
+          outstanding: 500,
+          counts: { error: 0, warning: 0, change: 1 },
+          rows: [row],
+        },
+        {
+          caseId: null,
+          caseCode: "",
+          plate: "",
+          customer: "",
+          outstanding: null,
+          counts: { error: 1, warning: 0, change: 0 },
+          rows: [],
+        },
+      ],
+      counts: {
+        cases: 1,
+        rows: 2,
+        error: 1,
+        warning: 0,
+        create: 1,
+        link: 0,
+        mismatch: 0,
+        missing: 0,
+        unchanged: 0,
+      },
+    });
+    expect(review.counts.groups).toBe(1);
+    expect(review.groups[0]).toMatchObject({
+      key: "c1",
+      code: "GR-PDV-001",
+      title: "51A-1",
+      subtitle: "Khách A",
+      amount: 500,
+      unresolved: false,
+      rows: [row],
+    });
+    expect(review.groups[1]).toMatchObject({
+      key: GARAGE_RECON_UNRESOLVED_GROUP,
+      unresolved: true,
+    });
   });
 });

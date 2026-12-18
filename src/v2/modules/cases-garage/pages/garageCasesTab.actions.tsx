@@ -2,6 +2,7 @@ import {
   ArrowDownCircle,
   ArrowUpCircle,
   Columns3,
+  FileCheck2,
   FileSpreadsheet,
   Network,
   Plus,
@@ -17,13 +18,15 @@ export interface BuildGarageCasesToolbarCreateInput {
   onCreate: () => void;
   onOpenExport: () => void;
   onOpenGuide?: () => void;
+  /** Mở đối chiếu thu chi theo kỳ; bỏ trống khi không có quyền. */
+  onOpenReconcile?: () => void;
 }
 
 const ICON = "h-4 w-4";
 
 /**
  * Nút hành động chính + menu dropdown chia nhóm trên toolbar tab Phiếu dịch vụ:
- * nhóm "Tra cứu" (Xuất Excel, Sơ đồ quy trình) và nhóm "Thao tác" (Thêm phiếu dịch vụ).
+ * nhóm "Tra cứu" (Xuất Excel, Đối chiếu thu chi, Sơ đồ quy trình) và nhóm "Thao tác" (Thêm phiếu dịch vụ).
  */
 export function buildGarageCasesToolbarCreate({
   t,
@@ -31,6 +34,7 @@ export function buildGarageCasesToolbarCreate({
   onCreate,
   onOpenExport,
   onOpenGuide,
+  onOpenReconcile,
 }: BuildGarageCasesToolbarCreateInput): V2TableToolbarConfig["create"] {
   const createLabel = t("v2.garageCasesPage.create.add", "Thêm phiếu dịch vụ");
   const actions: V2DropdownGroup[] = [
@@ -43,6 +47,19 @@ export function buildGarageCasesToolbarCreate({
           icon: <FileSpreadsheet className={ICON} />,
           onClick: onOpenExport,
         },
+        ...(onOpenReconcile
+          ? [
+              {
+                key: "reconcile",
+                label: t(
+                  "v2.garageCaseReconciliation.button",
+                  "Đối chiếu thu chi",
+                ),
+                icon: <FileCheck2 className={ICON} />,
+                onClick: onOpenReconcile,
+              },
+            ]
+          : []),
         ...(onOpenGuide
           ? [
               {

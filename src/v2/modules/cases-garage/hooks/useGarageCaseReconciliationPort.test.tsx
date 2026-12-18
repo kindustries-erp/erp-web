@@ -15,10 +15,13 @@ vi.mock("../api/caseReconciliationApi", () => ({
     apply: vi.fn(),
     history: vi.fn(),
     downloadFile: vi.fn(),
+    downloadResult: vi.fn(),
+    discard: vi.fn(),
     revert: vi.fn(),
   },
 }));
 vi.mock("@/v2/core/export-jobs", () => ({ saveBlob: vi.fn() }));
+import { saveBlob } from "@/v2/core/export-jobs";
 
 const api = vi.mocked(caseReconciliationApi);
 
@@ -88,5 +91,31 @@ describe("useGarageCaseReconciliationPort", () => {
       entityCode: "GR-PDV-9",
       selectable: true,
     });
+  });
+
+  it("bỏ lô và tải file kết quả qua API riêng của lô", async () => {
+    api.downloadResult.mockResolvedValue({
+      blob: new Blob(["r"]),
+      fileName: "a-ket-qua.xlsx",
+    });
+    api.discard.mockResolvedValue({ batchId: "b1", status: "DISCARDED" });
+    const { result } = renderHook(() => useGarageCaseReconciliationPort({}), {
+      wrapper,
+    });
+    await result.current.discard!("b1");
+    expect(api.discard).toHaveBeenCalledWith("b1");
+    await result.current.downloadResult!({
+      id: "b1",
+      kind: "UPLOAD",
+      status: "APPLIED",
+      dateFrom: null,
+      dateTo: null,
+      fileName: "a.xlsx",
+      changeCount: 1,
+      actorName: null,
+      createdAt: "2026-12-18T00:00:00Z",
+    });
+    expect(api.downloadResult).toHaveBeenCalledWith("b1");
+    expect(saveBlob).toHaveBeenCalledWith(expect.any(Blob), "a-ket-qua.xlsx");
   });
 });
