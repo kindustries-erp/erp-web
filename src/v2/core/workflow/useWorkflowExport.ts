@@ -136,6 +136,27 @@ function captureGuidePage(page: HTMLElement): Promise<string> {
   });
 }
 
+/**
+ * Đặt ảnh PNG vào trang PDF hiện tại, nén không mất chất lượng. Không truyền mức nén thì jsPDF
+ * nhúng điểm ảnh thô và file nặng hơn 100 MB.
+ */
+export function addPngToPdf(
+  pdf: Pick<jsPDF, "addImage">,
+  dataUrl: string,
+  box: WorkflowBounds,
+): void {
+  pdf.addImage(
+    dataUrl,
+    "PNG",
+    box.x,
+    box.y,
+    box.width,
+    box.height,
+    undefined,
+    "FAST",
+  );
+}
+
 export function useWorkflowExport() {
   const [exporting, setExporting] = useState(false);
 
@@ -160,25 +181,11 @@ export function useWorkflowExport() {
           unit: "mm",
           format: "a3",
         });
-        pdf.addImage(
-          dataUrl,
-          "PNG",
-          fitted.x,
-          fitted.y,
-          fitted.width,
-          fitted.height,
-        );
+        addPngToPdf(pdf, dataUrl, fitted);
         for (const page of guidePages) {
           const pageImage = await captureGuidePage(page);
           pdf.addPage("a4", "portrait");
-          pdf.addImage(
-            pageImage,
-            "PNG",
-            0,
-            0,
-            GUIDE_PAGE_MM.width,
-            GUIDE_PAGE_MM.height,
-          );
+          addPngToPdf(pdf, pageImage, { x: 0, y: 0, ...GUIDE_PAGE_MM });
         }
         pdf.save(`${fileBaseName}.pdf`);
       } finally {
