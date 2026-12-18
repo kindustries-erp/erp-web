@@ -64,6 +64,11 @@ export function useGarageCaseReconciliationPort({
         const blob = await api.downloadFile(batch.id);
         saveBlob(blob, batch.fileName ?? "doi-chieu-pdv.xlsx");
       },
+      downloadResult: async (batch) => {
+        const { blob, fileName } = await api.downloadResult(batch.id);
+        saveBlob(blob, fileName);
+      },
+      discard: (batchId) => api.discard(batchId),
       revert: async (batchId, dryRun) => {
         const result = await api.revert(batchId, dryRun);
         return {

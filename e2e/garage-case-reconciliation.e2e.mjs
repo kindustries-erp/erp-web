@@ -9,7 +9,8 @@
 //    upload xong drawer xem trước tự mở: dải tổng, nhóm PDV mở sẵn, dòng cảnh báo chưa chọn, bấm dòng thì cột phải
 //    có gợi ý, tab Lỗi rỗng; đóng rồi mở lại bằng "Xem trước và áp dụng"; "Áp dụng 2 dòng" ở footer drawer xem trước.
 //    Xác nhận: tạo 1 phiếu (dòng cảnh báo không áp), công nợ giảm 1.000, gắn hóa đơn.
-// D. Tab Lịch sử: hoàn tác lô, công nợ trở lại, hóa đơn gỡ khỏi PDV.
+// D. Tab Lịch sử: lô chờ cũ hiện "Đã bỏ" (C2d upload lại), lô áp hiện "2/3", tải file kết quả; hoàn tác lô,
+//    công nợ trở lại, hóa đơn gỡ khỏi PDV; upload lại rồi bỏ lô chưa áp từ lịch sử (KINDU-5162).
 // KINDU-5023: hóa đơn E2E xóa mềm ở `finally`.
 // E. Tab Tổng quan: menu cạnh nút chính "Xuất Excel" có "Đối chiếu thu chi" mở drawer theo kỳ (có ô khoảng ngày).
 // E2. Tab Phiếu dịch vụ: menu toolbar có "Đối chiếu thu chi" mở drawer theo kỳ.
@@ -428,6 +429,30 @@ try {
     }
   });
 
+  await step(
+    "C2d upload lại trên desktop (lô của tab mobile thành Đã bỏ)",
+    page,
+    async () => {
+      // Mỗi lần upload cùng file xuất thì lô chờ trước bị bỏ; lô áp được là lô mới nhất.
+      await REVIEW_DIALOG(page)
+        .getByRole("button", { name: "Đóng", exact: true })
+        .last()
+        .click();
+      await page
+        .getByTestId("reconciliation-review-drawer")
+        .waitFor({ state: "hidden", timeout: 10000 });
+      const wait = posted(page, "/reconciliation/preview");
+      await page
+        .locator("input[type=file]")
+        .setInputFiles(`${SHOTS}gcrecon-sua.xlsx`);
+      const res = await wait;
+      await REVIEW_DIALOG(page)
+        .getByRole("button", { name: "Áp dụng 2 dòng" })
+        .waitFor();
+      check("C2d upload lại: drawer xem trước mở lại", res.ok(), res.status());
+    },
+  );
+
   await step("C3 xác nhận rồi áp dụng", page, async () => {
     await REVIEW_DIALOG(page)
       .getByRole("button", { name: "Áp dụng 2 dòng" })
@@ -448,14 +473,41 @@ try {
     );
   });
 
+  await step(
+    "D0 lịch sử: Đã bỏ, đã áp 2/3, tải file kết quả",
+    page,
+    async () => {
+      await page
+        .getByRole("tab", { name: "Lịch sử", exact: true })
+        .last()
+        .click();
+      const row = page.locator("tbody tr", { hasText: "Đã áp dụng" }).first();
+      await row.waitFor();
+      const discarded = await page
+        .locator("tbody tr", { hasText: "Đã bỏ" })
+        .count();
+      const ratio = await row.getByText("2/3").first().isVisible();
+      const hint = await page
+        .getByText("Ý nghĩa trạng thái")
+        .first()
+        .isVisible();
+      await shot(page, "history");
+      await row.getByRole("button").last().click();
+      const download = page.waitForEvent("download", { timeout: 60000 });
+      await page.getByText("Tải file kết quả", { exact: true }).last().click();
+      const file = await download;
+      const name = file.suggestedFilename();
+      check(
+        "D0 lịch sử: lô chờ cũ hiện Đã bỏ, lô áp hiện 2/3, có gợi ý trạng thái, tải được file kết quả",
+        discarded >= 2 && ratio && hint && /ket-qua\.xlsx$/.test(name),
+        `discarded=${discarded} ratio=${ratio} hint=${hint} file=${name}`,
+      );
+    },
+  );
+
   await step("D1 lịch sử và hoàn tác", page, async () => {
-    await page
-      .getByRole("tab", { name: "Lịch sử", exact: true })
-      .last()
-      .click();
     const row = page.locator("tbody tr", { hasText: "Đã áp dụng" }).first();
     await row.waitFor();
-    await shot(page, "history");
     await row.getByRole("button").last().click();
     await page.getByText("Hoàn tác", { exact: true }).last().click();
     await page.getByText("Hoàn tác lô đối chiếu").waitFor();
@@ -472,6 +524,57 @@ try {
       "D1 lịch sử và hoàn tác: công nợ trở lại, gỡ hóa đơn",
       res.ok() && after === before && unlinked,
       `${res.status()} before=${before} after=${after} unlinked=${unlinked}`,
+    );
+  });
+
+  await step("D2 bỏ lô chưa áp dụng từ lịch sử", page, async () => {
+    await page
+      .getByRole("tab", { name: "Đối chiếu", exact: true })
+      .last()
+      .click();
+    const up = posted(page, "/reconciliation/preview");
+    await page
+      .locator("input[type=file]")
+      .setInputFiles(`${SHOTS}gcrecon-sua.xlsx`);
+    await up;
+    await REVIEW_DIALOG(page)
+      .getByRole("button", { name: "Đóng", exact: true })
+      .last()
+      .click();
+    await page
+      .getByTestId("reconciliation-review-drawer")
+      .waitFor({ state: "hidden", timeout: 10000 });
+    await page
+      .getByRole("tab", { name: "Lịch sử", exact: true })
+      .last()
+      .click();
+    const row = page.locator("tbody tr", { hasText: "Chưa áp dụng" }).first();
+    await row.waitFor();
+    await row.getByRole("button").last().click();
+    await page.getByText("Bỏ lô", { exact: true }).last().click();
+    await page.getByText("Bỏ lô đối chiếu chưa áp dụng").waitFor();
+    const wait = posted(page, "/discard");
+    await page
+      .getByRole("button", { name: "Bỏ lô", exact: true })
+      .last()
+      .click();
+    const res = await wait;
+    // Chờ lịch sử tải lại sau khi bỏ lô.
+    const gone = await page
+      .locator("tbody tr", { hasText: "Chưa áp dụng" })
+      .first()
+      .waitFor({ state: "detached", timeout: 15000 })
+      .then(
+        () => true,
+        () => false,
+      );
+    const pending = gone
+      ? 0
+      : await page.locator("tbody tr", { hasText: "Chưa áp dụng" }).count();
+    check(
+      "D2 bỏ lô: hỏi xác nhận, gọi discard, không còn lô Chưa áp dụng",
+      res.ok() && pending === 0,
+      `${res.status()} pending=${pending}`,
     );
   });
 

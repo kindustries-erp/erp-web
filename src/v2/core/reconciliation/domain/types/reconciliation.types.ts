@@ -52,7 +52,9 @@ export type ReconciliationBatchStatus =
   | "EXPORTED"
   | "PREVIEWED"
   | "APPLIED"
-  | "REVERTED";
+  | "REVERTED"
+  /** Lô upload chưa áp đã bị bỏ (tay hoặc khi có lô khác cùng file được upload/áp). */
+  | "DISCARDED";
 
 export interface ReconciliationBatch {
   id: string;
@@ -62,6 +64,10 @@ export interface ReconciliationBatch {
   dateTo: string | null;
   fileName: string | null;
   changeCount: number;
+  /** Số thay đổi đã áp (module nào có thì trả). */
+  appliedCount?: number;
+  /** Tải được file kết quả sau khi áp. */
+  hasResultFile?: boolean;
   actorName: string | null;
   createdAt: string;
 }
@@ -96,6 +102,10 @@ export interface ReconciliationPort {
   apply: (batchId: string, changeIds: string[]) => Promise<{ applied: number }>;
   history: (page: number) => Promise<ReconciliationHistoryPage>;
   downloadFile: (batch: ReconciliationBatch) => Promise<void>;
+  /** Tải file kết quả (file upload kèm cột kết quả từng dòng); không có thì ẩn thao tác. */
+  downloadResult?: (batch: ReconciliationBatch) => Promise<void>;
+  /** Bỏ lô upload chưa áp; không có thì ẩn thao tác. */
+  discard?: (batchId: string) => Promise<unknown>;
   revert: (
     batchId: string,
     dryRun: boolean,

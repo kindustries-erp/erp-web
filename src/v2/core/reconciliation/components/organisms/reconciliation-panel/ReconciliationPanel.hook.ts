@@ -106,12 +106,14 @@ export function useReconciliationPanel(
     onError: fail("revert.error"),
   });
 
-  const settle = (promise: Promise<unknown>) =>
-    promise.then(
-      () => true,
-      () => false,
-    );
-
+  const discarding = useMutation({
+    mutationFn: (batch: ReconciliationBatch) => port.discard!(batch.id),
+    onSuccess: () => {
+      done(k("history.discardDone"));
+      void client.invalidateQueries({ queryKey: port.queryKey });
+    },
+    onError: fail("history.discardError"),
+  });
   return {
     /** Phạm vi chữ của module, để panel đặt vào context. */
     textScope: port.textScope,
@@ -140,6 +142,7 @@ export function useReconciliationPanel(
     uploading,
     applying,
     reverting,
+    discarding,
     setPage,
     reject: () =>
       showToast({ title: k("upload.rejected"), variant: "destructive" }),
@@ -153,8 +156,22 @@ export function useReconciliationPanel(
       }),
     download: (batch: ReconciliationBatch) =>
       void port.downloadFile(batch).catch(fail("history.downloadError")),
+    /** Thao tác tùy module: không có trong port thì panel ẩn. */
+    discard: port.discard
+      ? (batch: ReconciliationBatch) => settle(discarding.mutateAsync(batch))
+      : undefined,
+    downloadResult: port.downloadResult
+      ? (batch: ReconciliationBatch) =>
+          void port.downloadResult!(batch).catch(fail("history.downloadError"))
+      : undefined,
   };
 }
+
+const settle = (promise: Promise<unknown>) =>
+  promise.then(
+    () => true,
+    () => false,
+  );
 
 export type ReconciliationPanelState = ReturnType<
   typeof useReconciliationPanel

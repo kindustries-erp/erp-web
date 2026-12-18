@@ -104,6 +104,9 @@ const PanelBody: React.FC<ReconciliationPanelProps> = ({
           onDownload={state.download}
           onPreviewRevert={state.previewRevert}
           onRevert={state.revert}
+          onDiscard={state.discard}
+          discarding={state.discarding.isPending}
+          onDownloadResult={state.downloadResult}
         />
       )}
     </div>

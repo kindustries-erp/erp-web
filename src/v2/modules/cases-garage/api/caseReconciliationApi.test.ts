@@ -63,6 +63,28 @@ describe("caseReconciliationApi", () => {
     });
   });
 
+  it("file kết quả: GET variant=result, đọc tên file; bỏ lô: POST discard", async () => {
+    http.get.mockResolvedValueOnce({
+      data: new Blob(["r"]),
+      headers: {
+        "content-disposition": 'attachment; filename="a-ket-qua.xlsx"',
+      },
+    } as never);
+    const out = await api.downloadResult("b1");
+    expect(http.get).toHaveBeenCalledWith(`${BASE}/b1/file?variant=result`, {
+      responseType: "blob",
+    });
+    expect(out.fileName).toBe("a-ket-qua.xlsx");
+    http.post.mockResolvedValueOnce({
+      data: { batchId: "b1", status: "DISCARDED" },
+    } as never);
+    await expect(api.discard("b1")).resolves.toEqual({
+      batchId: "b1",
+      status: "DISCARDED",
+    });
+    expect(http.post).toHaveBeenCalledWith(`${BASE}/b1/discard`);
+  });
+
   it("fileNameOf: filename thường và mặc định", () => {
     expect(fileNameOf('attachment; filename="a.xlsx"', "x")).toBe("a.xlsx");
     expect(fileNameOf(undefined, "x.xlsx")).toBe("x.xlsx");
