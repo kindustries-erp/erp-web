@@ -376,20 +376,16 @@ try {
 
       await node.scrollIntoViewIfNeeded();
       await node.getByLabel("Mở chi tiết chứng từ").first().click();
-      await page.waitForTimeout(800);
-      await shot(page, "B-summary");
-      const openSource = page.getByRole("button", { name: "Mở chứng từ gốc" });
-      await openSource.waitFor({ timeout: 15000 });
-      check("B5 hộp tóm tắt có nút Mở chứng từ gốc", true);
-      await openSource.click();
+      // Chứng từ có bản gốc thì mở thẳng drawer gốc, không qua hộp tóm tắt.
       const drawerHit = await page
         .getByRole("dialog")
-        .filter({ hasText: invoiceNo || "Hóa đơn" })
+        .filter({ hasText: invoiceNo })
+        .filter({ hasText: "Cấn trừ & liên kết" })
         .last()
         .waitFor({ timeout: 20000 })
         .then(() => true)
         .catch(() => false);
-      check("B6 mở drawer hóa đơn gốc", drawerHit);
+      check("B5 bấm nút hóa đơn mở thẳng drawer hóa đơn gốc", drawerHit);
       await shot(page, "B-source");
       for (let i = 0; i < 3; i++) await page.keyboard.press("Escape");
       await page.waitForTimeout(800);
