@@ -156,7 +156,7 @@ const GarageCashflowDrawerInner: React.FC<GarageCashflowDrawerProps> = (
       />
       <GarageVoucherBalancesModal
         result={ctl.savedBalances}
-        onClose={props.onClose}
+        onClose={ctl.closeBalances}
       />
       <V2ConfirmModal
         open={ctl.showDiscardConfirm}

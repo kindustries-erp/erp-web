@@ -113,6 +113,10 @@ describe("GarageCashflowDrawer: tạo phiếu", () => {
       await userEvent.click(within(dialog).getByText("Đóng"));
     }
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    // Trang phiếu dịch vụ giữ drawer mount sau khi đóng: hộp số dư không được ở lại.
+    await waitFor(() =>
+      expect(screen.queryByTestId("garage-voucher-balances")).toBeNull(),
+    );
   });
 
   it("mở từ menu Tạo phiếu chi: nháp là phiếu chi", () => {

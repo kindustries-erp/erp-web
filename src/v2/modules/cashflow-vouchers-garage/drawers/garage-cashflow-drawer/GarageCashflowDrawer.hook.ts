@@ -198,6 +198,11 @@ export function useGarageCashflowDrawer({
     save,
     submitError,
     savedBalances,
+    /** Có trang giữ drawer luôn mount, nên phải tự xóa số dư thì hộp mới đóng. */
+    closeBalances: () => {
+      setSavedBalances(null);
+      onClose();
+    },
     allocations,
     loading: !!id && detail.isLoading,
     loadError: !!id && detail.isError,
