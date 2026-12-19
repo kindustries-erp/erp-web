@@ -19,7 +19,7 @@ function findFirstPermittedItemId(
 ): string | null {
   for (const item of items) {
     if (item.adminOnly && !isAdminEmail) continue;
-    if (item.personalOnly) continue;
+    if (item.personalOnly || item.landing) continue;
     if (item.children) {
       const childId = findFirstPermittedItemId(
         item.children,
@@ -52,4 +52,19 @@ export function resolveFirstPermittedPage(
     if (found) return found as PageKey;
   }
   return "dashboard";
+}
+
+/**
+ * Trang đích khi đăng nhập, mở `/` hoặc bấm logo: `"home"` nếu người dùng có ít nhất một trang
+ * được phép, ngược lại `"dashboard"` (nghĩa là không có trang nào, hoặc chưa tải được quyền).
+ */
+export function resolveLandingPage(
+  permissions: PermissionEntryLike[] = [],
+  userEmail?: string | null,
+  sections: V2ShellSectionDef[] = V2_SHELL_SECTIONS,
+): PageKey {
+  return resolveFirstPermittedPage(permissions, userEmail, sections) ===
+    "dashboard"
+    ? "dashboard"
+    : "home";
 }

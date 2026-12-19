@@ -24,6 +24,8 @@ export const V2ContextMenu: React.FC<V2ContextMenuProps> = ({
   placement = V2ContextMenuPlacement.AUTO,
   minWidth = 204,
   className,
+  portalContainer,
+  autoFocus = false,
   ...props
 }) => {
   const menuRef = React.useRef<HTMLDivElement>(null);
@@ -58,6 +60,13 @@ export const V2ContextMenu: React.FC<V2ContextMenuProps> = ({
       });
     };
   }, [position, onClose]);
+
+  React.useEffect(() => {
+    if (!position || !autoFocus) return;
+    menuRef.current
+      ?.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)')
+      ?.focus();
+  }, [position, autoFocus]);
 
   const visibleGroups = React.useMemo(
     () => groups.filter((group) => group.items.length > 0),
@@ -141,7 +150,7 @@ export const V2ContextMenu: React.FC<V2ContextMenuProps> = ({
         </React.Fragment>
       ))}
     </div>,
-    document.body,
+    portalContainer ?? document.body,
   );
 };
 

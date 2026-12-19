@@ -56,6 +56,7 @@ export const v2Vi = {
         // v2-module:users-management:locale-vi
         fileAttachments: "Quản lý tài liệu",
         // v2-module:file-attachments-management:locale-vi
+        home: "Trang chủ",
         adminDashboardV2: "Tổng quan Quản trị (v2)",
         salesReportDashboard: "Báo cáo bán hàng",
         customersV2: "Khách hàng (v2)",

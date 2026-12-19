@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import {
+  Home,
   ClipboardList,
   Calculator,
   FileSpreadsheet,
@@ -41,6 +42,7 @@ import {
 } from "@/v2/shared/components";
 
 const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
+  home: Home,
   dashboard: LayoutDashboard,
   opex: Target,
   "erp-sales-orders": Boxes,
@@ -123,6 +125,8 @@ export function useV2AdaptedTabs(): {
 
   const tabLabel = (key: PageKey): string => {
     switch (key) {
+      case "home":
+        return t("nav.items.home", "Trang chủ");
       case "dashboard":
         return t("nav.items.dashboard", "Tổng quan");
       case "erp-sales-orders":

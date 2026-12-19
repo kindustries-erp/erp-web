@@ -286,6 +286,7 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
 };
 
 export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
+  home: [["nav.items.home"]],
   dashboard: [["breadcrumb.dashboard"]],
   opex: [["nav.items.accounting"], ["budget:pageTitle"]],
 

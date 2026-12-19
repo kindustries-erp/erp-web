@@ -56,6 +56,7 @@ export const v2En: V2Dictionary = {
         // v2-module:users-management:locale-en
         fileAttachments: "File management",
         // v2-module:file-attachments-management:locale-en
+        home: "Home",
         adminDashboardV2: "Admin Dashboard (v2)",
         salesReportDashboard: "Sales Reports",
         customersV2: "Customers (v2)",

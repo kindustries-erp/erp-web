@@ -1,15 +1,28 @@
-import React, { useCallback, useRef, useState } from "react";
-import { Background, ReactFlow, ReactFlowProvider } from "@xyflow/react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
+import {
+  Background,
+  ReactFlow,
+  ReactFlowProvider,
+  type CoordinateExtent,
+  type NodeMouseHandler,
+} from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 
+import { cn } from "@/v2/shared/utils/cn";
+
+import { canvasBounds } from "./canvasBounds";
 import { buildToolbarFlows, buildToolbarLabels } from "./canvasToolbarProps";
-import { FitOnResize } from "./WorkflowCanvasFit";
-import { useWorkflowGraph } from "./useWorkflowGraph";
-import { WorkflowEdge } from "./WorkflowEdge";
 import {
-  WorkflowCanvasToolbar,
-  type WorkflowCanvasOption,
-} from "./WorkflowCanvasToolbar";
+  FitOnResize,
+  FitWidthOnResize,
+  useFitWidth,
+} from "./WorkflowCanvasFit";
+import { useRevealFocusedCard } from "./useRevealFocusedCard";
+import { useWorkflowGraph } from "./useWorkflowGraph";
+import type { WorkflowBounds } from "./useWorkflowExport";
+import { WorkflowEdge } from "./WorkflowEdge";
+import type { WorkflowCanvasProps } from "./WorkflowCanvas.type";
+import { WorkflowCanvasToolbar } from "./WorkflowCanvasToolbar";
 import { WorkflowCardNode } from "./WorkflowNodeCard";
 import {
   WorkflowColumnNode,
@@ -19,11 +32,7 @@ import {
 } from "./WorkflowChromeNodes";
 import { useCanvasFullscreen } from "./useCanvasFullscreen";
 import { useWorkflowTheme, WorkflowThemeContext } from "./useWorkflowTheme";
-import {
-  WorkflowVersionBanner,
-  type WorkflowVersionBannerProps,
-} from "./WorkflowVersionBanner";
-import { type WorkflowCanvasDefinition } from "./workflowTypes";
+import { WorkflowVersionBanner } from "./WorkflowVersionBanner";
 
 const NODE_TYPES = {
   "workflow-card": WorkflowCardNode,
@@ -37,27 +46,18 @@ const EDGE_TYPES = {
   "workflow-edge": WorkflowEdge,
 };
 
-interface WorkflowCanvasProps {
-  canvas: WorkflowCanvasDefinition;
-  /** Các sơ đồ có thể chọn trong dropdown trên toolbar, và callback khi đổi sơ đồ. */
-  canvasOptions: WorkflowCanvasOption[];
-  /** Hàm dịch của host (namespace/prefix do host quyết định): nhận key và chuỗi mặc định. */
-  t: (key: string, fallback: string) => string;
-  onSelectCanvas: (canvasId: string) => void;
-  /** Hiện lớp chỉ đọc (thẻ, cột, mũi tên đọc). */
-  showRead: boolean;
-  onToggleRead: () => void;
-  /** Callback ref: drawer nhận DOM của khung canvas để chụp PNG/PDF. */
-  captureRef?: (element: HTMLDivElement | null) => void;
-  /** Bật khi đang xuất PNG/PDF: hiện khối tiêu đề và mô tả phía trên sơ đồ. */
-  exportMode?: boolean;
-  /** Ô chọn phiên bản trên toolbar (chỉ hiện khi có từ 2 bản). */
-  versionOptions?: WorkflowCanvasOption[];
-  activeVersionId?: string;
-  onSelectVersion?: (versionId: string) => void;
-  /** Có khi đang xem bản cũ: dải báo dưới toolbar. */
-  versionBanner?: WorkflowVersionBannerProps;
-}
+/** Không cho kéo sơ đồ ra khỏi vùng có nội dung. */
+const toExtent = ({
+  x,
+  y,
+  width,
+  height,
+}: WorkflowBounds): CoordinateExtent => [
+  [x, y],
+  [x + width, y + height],
+];
+
+const noop = () => undefined;
 
 export function WorkflowCanvas(props: WorkflowCanvasProps) {
   return (
@@ -71,8 +71,12 @@ function CanvasFrame({
   canvas,
   canvasOptions,
   onSelectCanvas,
-  showRead,
-  onToggleRead,
+  showRead = false,
+  onToggleRead = noop,
+  cardActions,
+  onCardContextMenu,
+  toolbarActions,
+  fit = "frame",
   captureRef,
   exportMode = false,
   t,
@@ -85,7 +89,22 @@ function CanvasFrame({
   const { isFullscreen, toggle } = useCanvasFullscreen(frameRef);
   const theme = useWorkflowTheme(exportMode);
   const { focus, updateFocus, nodes, edges, handleNodeClick, handlePaneClick } =
-    useWorkflowGraph({ canvas, t, showRead, exportMode, theme });
+    useWorkflowGraph({
+      canvas,
+      t,
+      showRead,
+      exportMode,
+      theme,
+      cardActions,
+    });
+  const revealFocusedCard = useRevealFocusedCard();
+  const isWidthFit = fit === "width";
+  const bounds = useMemo(
+    () => canvasBounds(canvas, { showRead }),
+    [canvas, showRead],
+  );
+
+  const fitWidth = useFitWidth(bounds);
 
   const [frameElement, setFrameElement] = useState<HTMLDivElement | null>(null);
   const setFrame = useCallback(
@@ -96,6 +115,18 @@ function CanvasFrame({
     },
     [captureRef],
   );
+
+  const handleContextMenu: NodeMouseHandler = (event, node) => {
+    if (!onCardContextMenu || node.type !== "workflow-card") return;
+    event.preventDefault();
+    updateFocus({ kind: "node", id: node.id });
+    onCardContextMenu({
+      cardId: node.id,
+      x: event.clientX,
+      y: event.clientY,
+      container: isFullscreen ? frameElement : null,
+    });
+  };
 
   const hasReadLayer = canvas.edges.some((edge) => edge.kind === "read");
 
@@ -108,7 +139,10 @@ function CanvasFrame({
       className={
         isFullscreen
           ? "flex h-screen w-screen flex-col overflow-hidden bg-card text-foreground"
-          : "flex h-[72vh] min-h-[520px] w-full flex-col overflow-hidden rounded-md border border-border bg-card text-foreground"
+          : cn(
+              "flex w-full flex-col overflow-hidden rounded-md border border-border bg-card text-foreground",
+              isWidthFit ? "h-full min-h-0" : "h-[72vh] min-h-[520px]",
+            )
       }
     >
       <WorkflowCanvasToolbar
@@ -121,6 +155,7 @@ function CanvasFrame({
         canvasOptions={canvasOptions}
         activeCanvasId={canvas.id}
         onSelectCanvas={onSelectCanvas}
+        showLegend={!cardActions}
         versionOptions={versionOptions}
         activeVersionId={activeVersionId}
         onSelectVersion={onSelectVersion}
@@ -132,19 +167,28 @@ function CanvasFrame({
         hasSelectedNode={focus?.kind === "node"}
         onClearSelection={() => updateFocus(null)}
         portalContainer={isFullscreen ? frameElement : null}
+        actions={toolbarActions?.(focus?.kind === "node" ? focus.id : null)}
+        onFit={isWidthFit ? fitWidth : undefined}
       />
       {versionBanner && !exportMode && (
         <WorkflowVersionBanner {...versionBanner} />
       )}
-      <div className="min-h-0 flex-1">
+      <div
+        className="min-h-0 flex-1"
+        onFocus={cardActions ? revealFocusedCard : undefined}
+      >
         <WorkflowThemeContext.Provider value={theme}>
           <ReactFlow
             nodes={nodes}
             edges={edges}
             nodeTypes={NODE_TYPES}
             edgeTypes={EDGE_TYPES}
-            fitView
+            fitView={!isWidthFit}
             fitViewOptions={{ padding: 0.05 }}
+            panOnScroll={isWidthFit}
+            translateExtent={isWidthFit ? toExtent(bounds) : undefined}
+            nodesFocusable={!cardActions}
+            edgesFocusable={!cardActions}
             minZoom={0.1}
             maxZoom={1.5}
             nodesDraggable={false}
@@ -153,12 +197,17 @@ function CanvasFrame({
             elevateEdgesOnSelect={false}
             onNodeClick={handleNodeClick}
             onPaneClick={handlePaneClick}
+            onNodeContextMenu={handleContextMenu}
             colorMode={theme.mode}
             style={{ backgroundColor: theme.canvas.background }}
             proOptions={{ hideAttribution: true }}
           >
             <Background gap={24} size={1} color={theme.canvas.dots} />
-            <FitOnResize canvasId={canvas.id} />
+            {isWidthFit ? (
+              <FitWidthOnResize bounds={bounds} />
+            ) : (
+              <FitOnResize canvasId={canvas.id} />
+            )}
           </ReactFlow>
         </WorkflowThemeContext.Provider>
       </div>

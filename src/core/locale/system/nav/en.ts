@@ -25,6 +25,7 @@ export const navEn = {
     settings: "SYSTEM",
   },
   items: {
+    home: "Home",
     dashboard: "Dashboard",
     cashflowDashboard: "Cashflow Dashboard",
     cashflow: "Cash Flow",

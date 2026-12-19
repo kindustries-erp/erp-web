@@ -42,7 +42,7 @@ import { PageKey } from "@/shared/types";
 import { AppProviders } from "@/v2/app/providers";
 import { resolvePublicTool } from "@/v2/app/router/publicTools.config";
 import { resolvePublicDeckKey } from "@/v2/app/router/publicDecks.config";
-import { resolveFirstPermittedPage } from "@/v2/app/layouts/v2-app-layout/navigation/defaultPermittedPage";
+import { resolveLandingPage } from "@/v2/app/layouts/v2-app-layout/navigation/defaultPermittedPage";
 import { V2NavigationActionProvider } from "@/v2/shared/context/V2NavigationActionContext";
 
 type PageLoader = () => Promise<unknown>;
@@ -422,6 +422,13 @@ const GaragePartners = lazy(() =>
     default: m.GaragePartners,
   })),
 );
+const loadErpHome = () =>
+  import("@/v2/app/composition/ErpHome").then((m) => ({
+    default: m.ErpHome,
+  }));
+const ErpHome = lazy(loadErpHome);
+const openPageFromHome = (pageId: string) =>
+  useAppStore.getState().navigate(pageId as PageKey);
 const FinishedGoodsPage = lazy(() =>
   import("@/pages/manufacturing/FinishedGoodsPage").then((m) => ({
     default: m.FinishedGoodsPage,
@@ -444,6 +451,7 @@ const InvoiceDebtsPage = lazy(() =>
 );
 
 const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
+  home: () => <ErpHome onNavigate={openPageFromHome} />,
   opex: OpexPage,
   loans: LoansListPage,
   "spreadsheet-personal": SpreadsheetPersonalPage,
@@ -537,6 +545,7 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
 };
 
 const PAGE_PRELOADERS: Partial<Record<PageKey, PageLoader>> = {
+  home: loadErpHome,
   "inventory-dashboard": loadInventoryDashboard,
   purchasing: loadMuaHang,
   "erp-inventory-stock": loadInventoryStockPage,
@@ -555,7 +564,7 @@ const PAGE_PRELOADERS: Partial<Record<PageKey, PageLoader>> = {
 };
 
 const HIGH_PRIORITY_PAGES: PageKey[] = [
-  "dashboard",
+  "home",
   "purchasing",
   "erp-inventory-vouchers",
   "erp-sales-orders",
@@ -659,7 +668,7 @@ export default function App() {
             ? useAuthStore.getState()
             : undefined;
         const fallbackPage = authState
-          ? resolveFirstPermittedPage(
+          ? resolveLandingPage(
               authState.effectivePermissions ?? [],
               authState.employee?.email ?? authState.profile?.email,
             )
@@ -754,7 +763,7 @@ export default function App() {
             ? useAuthStore.getState()
             : undefined;
         const firstPage = authState
-          ? resolveFirstPermittedPage(
+          ? resolveLandingPage(
               authState.effectivePermissions ?? [],
               authState.employee?.email ?? authState.profile?.email,
             )
@@ -804,7 +813,7 @@ export default function App() {
       syncFromUrl(activeTab.pageKey, undefined, activeTab.instanceIndex);
       return;
     }
-    const firstPage = resolveFirstPermittedPage(
+    const firstPage = resolveLandingPage(
       effectivePermissions,
       employee?.email ?? profile?.email,
     );
@@ -902,7 +911,7 @@ export default function App() {
   return (
     <V2NavigationActionProvider
       onGoHome={() => {
-        const defaultPage = resolveFirstPermittedPage(
+        const defaultPage = resolveLandingPage(
           effectivePermissions ?? [],
           employee?.email ?? profile?.email,
         );

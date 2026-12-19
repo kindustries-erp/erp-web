@@ -1,12 +1,27 @@
 import { jsPDF } from "jspdf";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   addPngToPdf,
   buildWorkflowFileName,
+  captureGuidePage,
   fitImageToPage,
   unionBounds,
 } from "./useWorkflowExport";
+
+vi.mock("html-to-image", () => ({
+  toPng: vi.fn().mockResolvedValue("data:image/png;base64,"),
+}));
+
+describe("captureGuidePage", () => {
+  it("trang đã bị gỡ khỏi màn hình thì báo lỗi, không lưu trang trắng", async () => {
+    const page = document.createElement("div");
+    await expect(captureGuidePage(page)).rejects.toThrow();
+    document.body.appendChild(page);
+    await expect(captureGuidePage(page)).resolves.toContain("data:image/png");
+    page.remove();
+  });
+});
 
 describe("buildWorkflowFileName", () => {
   it("ghép id canvas và ngày YYYYMMDD với số 0 đệm", () => {
@@ -19,6 +34,17 @@ describe("buildWorkflowFileName", () => {
     expect(
       buildWorkflowFileName("dev", new Date(2026, 11, 1), "2026-10-19"),
     ).toBe("garage-workflow-dev-ban-2026-10-19-20261201");
+  });
+
+  it("sơ đồ khác truyền tiền tố riêng", () => {
+    expect(
+      buildWorkflowFileName(
+        "cashflow",
+        new Date(2026, 0, 5),
+        undefined,
+        "erp-workflow",
+      ),
+    ).toBe("erp-workflow-cashflow-20260105");
   });
 });
 

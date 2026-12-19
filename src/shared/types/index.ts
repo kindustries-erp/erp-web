@@ -99,7 +99,8 @@ export type PageKey =
   | "suppliers-v2"
   | "invoices-v2"
   | "audit-logs-v2"
-  | "admin-dashboard-v2";
+  | "admin-dashboard-v2"
+  | "home";
 export type TxSource = "cash-fund" | "bank-deposit";
 
 export interface Transaction {

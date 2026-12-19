@@ -115,6 +115,19 @@ describe("useV2ShellNavSections", () => {
     expect(ids).toContain("cases-garage");
   });
 
+  it("đặt Trang chủ đầu menu khi có trang được phép, kể cả khi đăng nhập hộ", () => {
+    mockAuthState.effectivePermissions = [
+      { collection: V2ErpResource.GARAGE, actions: [V2ErpAction.READ] },
+    ];
+    mockAuthState.impersonation = { active: true };
+    const { result } = renderHook(() => useV2ShellNavSections());
+    expect(result.current[0].items[0]).toMatchObject({
+      id: "home",
+      label: "Trang chủ",
+      href: "/home",
+    });
+  });
+
   it("builds sub-access-control and sub-general-settings groups with filtered children", () => {
     mockAuthState.effectivePermissions = [
       { collection: V2ErpResource.ADMIN_USERS, actions: [V2ErpAction.READ] },

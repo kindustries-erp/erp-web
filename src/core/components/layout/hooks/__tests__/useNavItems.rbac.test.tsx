@@ -11,6 +11,7 @@ vi.mock("@/shared/hooks/useHasPermission", () => ({
 const mockAuthState = vi.hoisted(() => ({
   employee: { email: "garage@greenwayauto.vn" },
   impersonation: null as { active: boolean } | null,
+  effectivePermissions: [] as { collection: string; actions: string[] }[],
 }));
 
 vi.mock("@/modules/auth/domain/authStore", () => ({
@@ -25,6 +26,19 @@ describe("useNavItems RBAC Guard", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockAuthState.impersonation = null;
+    mockAuthState.effectivePermissions = [];
+  });
+
+  it("Trang chủ theo cùng quy tắc với menu", () => {
+    vi.mocked(useHasPermission).mockReturnValue(false);
+    const keys = () =>
+      renderHook(() => useNavItems()).result.current.map((item) => item.key);
+    expect(keys()).not.toContain("home");
+
+    mockAuthState.effectivePermissions = [
+      { collection: ErpResource.GARAGE, actions: ["read"] },
+    ];
+    expect(keys()[0]).toBe("home");
   });
 
   it("excludes dashboard and attachments when user lacks permissions", () => {

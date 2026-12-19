@@ -29,12 +29,13 @@ export function buildWorkflowFileName(
   canvasId: string,
   date: Date,
   versionId?: string,
+  prefix = "garage-workflow",
 ): string {
   const yyyy = date.getFullYear();
   const mm = String(date.getMonth() + 1).padStart(2, "0");
   const dd = String(date.getDate()).padStart(2, "0");
   const version = versionId ? `-ban-${versionId}` : "";
-  return `garage-workflow-${canvasId}${version}-${yyyy}${mm}${dd}`;
+  return `${prefix}-${canvasId}${version}-${yyyy}${mm}${dd}`;
 }
 
 /** Khung bao của các hình chữ nhật, cộng padding. */
@@ -128,12 +129,17 @@ async function captureGraph(
   });
 }
 
-/** Chụp một trang hướng dẫn (phần tử A4 dựng sẵn) thành ảnh. */
-function captureGuidePage(page: HTMLElement): Promise<string> {
-  return toPng(page, {
+/**
+ * Chụp một trang hướng dẫn (phần tử A4 dựng sẵn) thành ảnh. Người dùng rời trang giữa chừng thì
+ * phần tử đã bị gỡ và ảnh ra trắng, nên báo lỗi thay vì lưu file hỏng.
+ */
+export async function captureGuidePage(page: HTMLElement): Promise<string> {
+  const image = await toPng(page, {
     pixelRatio: EXPORT_PIXEL_RATIO,
     backgroundColor: EXPORT_BACKGROUND,
   });
+  if (!page.isConnected) throw new Error("Guide page was removed");
+  return image;
 }
 
 /**
@@ -155,6 +161,14 @@ export function addPngToPdf(
     undefined,
     "FAST",
   );
+}
+
+async function addGuidePages(pdf: jsPDF, pages: HTMLElement[]) {
+  for (const page of pages) {
+    const pageImage = await captureGuidePage(page);
+    pdf.addPage("a4", "portrait");
+    addPngToPdf(pdf, pageImage, { x: 0, y: 0, ...GUIDE_PAGE_MM });
+  }
 }
 
 export function useWorkflowExport() {
@@ -182,11 +196,7 @@ export function useWorkflowExport() {
           format: "a3",
         });
         addPngToPdf(pdf, dataUrl, fitted);
-        for (const page of guidePages) {
-          const pageImage = await captureGuidePage(page);
-          pdf.addPage("a4", "portrait");
-          addPngToPdf(pdf, pageImage, { x: 0, y: 0, ...GUIDE_PAGE_MM });
-        }
+        await addGuidePages(pdf, guidePages);
         pdf.save(`${fileBaseName}.pdf`);
       } finally {
         setExporting(false);
@@ -211,5 +221,22 @@ export function useWorkflowExport() {
     [run],
   );
 
-  return { exporting, exportPng, exportPdf };
+  /** PDF chỉ gồm các trang hướng dẫn A4, không có sơ đồ. */
+  const exportGuidePdf = useCallback(
+    async (pages: HTMLElement[], fileBaseName: string) => {
+      setExporting(true);
+      try {
+        const pdf = new jsPDF({ unit: "mm", format: "a4" });
+        await addGuidePages(pdf, pages);
+        // jsPDF luôn tạo sẵn một trang trắng ở đầu.
+        pdf.deletePage(1);
+        pdf.save(`${fileBaseName}.pdf`);
+      } finally {
+        setExporting(false);
+      }
+    },
+    [],
+  );
+
+  return { exporting, exportPng, exportPdf, exportGuidePdf };
 }

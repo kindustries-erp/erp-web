@@ -25,6 +25,7 @@ export const navVi = {
     settings: "HỆ THỐNG",
   },
   items: {
+    home: "Trang chủ",
     dashboard: "Tổng quan",
     cashflowDashboard: "Tổng quan dòng tiền",
     cashflow: "Dòng tiền",

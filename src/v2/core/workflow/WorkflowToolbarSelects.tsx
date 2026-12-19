@@ -23,9 +23,10 @@ export interface WorkflowToolbarSelectLabels {
 
 export interface WorkflowToolbarSelectsProps {
   labels: WorkflowToolbarSelectLabels;
-  canvasOptions: WorkflowCanvasOption[];
+  /** Ô chọn sơ đồ; bỏ trống thì ẩn. */
+  canvasOptions?: WorkflowCanvasOption[];
   activeCanvasId: string;
-  onSelectCanvas: (canvasId: string) => void;
+  onSelectCanvas?: (canvasId: string) => void;
   /** Phiên bản sơ đồ; chỉ hiện ô chọn khi có từ 2 bản. */
   versionOptions?: WorkflowCanvasOption[];
   activeVersionId?: string;
@@ -75,17 +76,21 @@ export function WorkflowToolbarSelects({
 
   return (
     <>
-      <V2Text as="span" variant="body-sm" weight="semibold">
-        {labels.canvasLabel}
-      </V2Text>
-      <ToolbarSelect
-        options={canvasOptions}
-        value={activeCanvasId}
-        onChange={onSelectCanvas}
-        label={labels.canvasLabel}
-        portalContainer={portalContainer}
-        className="w-36"
-      />
+      {canvasOptions && onSelectCanvas && (
+        <>
+          <V2Text as="span" variant="body-sm" weight="semibold">
+            {labels.canvasLabel}
+          </V2Text>
+          <ToolbarSelect
+            options={canvasOptions}
+            value={activeCanvasId}
+            onChange={onSelectCanvas}
+            label={labels.canvasLabel}
+            portalContainer={portalContainer}
+            className="w-36"
+          />
+        </>
+      )}
       {showVersions && (
         <>
           <V2Text

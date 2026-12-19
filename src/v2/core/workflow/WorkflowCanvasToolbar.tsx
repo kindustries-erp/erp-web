@@ -1,4 +1,4 @@
-import React from "react";
+import type { ReactNode } from "react";
 import { useReactFlow, useStore } from "@xyflow/react";
 import {
   Eye,
@@ -54,9 +54,11 @@ interface WorkflowCanvasToolbarProps {
   hasReadEdges: boolean;
   labels: WorkflowCanvasToolbarLabels;
   /** Danh sách sơ đồ để chọn (End user, Dev) và sơ đồ đang xem. */
-  canvasOptions: WorkflowCanvasOption[];
+  canvasOptions?: WorkflowCanvasOption[];
   activeCanvasId: string;
-  onSelectCanvas: (canvasId: string) => void;
+  onSelectCanvas?: (canvasId: string) => void;
+  /** Chú giải ký hiệu; tắt ở sơ đồ điều hướng vì không dùng các ký hiệu đó. */
+  showLegend?: boolean;
   /** Phiên bản sơ đồ (ô chọn chỉ hiện khi có từ 2 bản). */
   versionOptions?: WorkflowCanvasOption[];
   activeVersionId?: string;
@@ -70,6 +72,10 @@ interface WorkflowCanvasToolbarProps {
   onClearSelection: () => void;
   /** Khung fullscreen của canvas, dùng làm nơi portal danh sách của ô chọn. */
   portalContainer?: HTMLElement | null;
+  /** Nút riêng của host, nằm sát phải. */
+  actions?: ReactNode;
+  /** Thay cách làm của nút "Vừa khung"; mặc định co cả sơ đồ vào khung. */
+  onFit?: () => void;
 }
 
 const ICON_BUTTON = "h-11 w-11 sm:h-7 sm:w-7";
@@ -90,6 +96,7 @@ export function WorkflowCanvasToolbar({
   canvasOptions,
   activeCanvasId,
   onSelectCanvas,
+  showLegend = true,
   versionOptions,
   activeVersionId,
   onSelectVersion,
@@ -99,6 +106,8 @@ export function WorkflowCanvasToolbar({
   hasSelectedNode,
   onClearSelection,
   portalContainer,
+  actions,
+  onFit,
 }: WorkflowCanvasToolbarProps) {
   const { zoomIn, zoomOut, fitView } = useReactFlow();
   const zoomPercent = useStore((state) => Math.round(state.transform[2] * 100));
@@ -157,7 +166,9 @@ export function WorkflowCanvasToolbar({
           size="sm"
           className={TEXT_BUTTON}
           leftIcon={<ScanSearch className="h-3.5 w-3.5" />}
-          onClick={() => void fitView({ padding: 0.05, duration: 200 })}
+          onClick={
+            onFit ?? (() => void fitView({ padding: 0.05, duration: 200 }))
+          }
         >
           {labels.fit}
         </V2Button>
@@ -210,7 +221,10 @@ export function WorkflowCanvasToolbar({
           </V2Button>
         )}
 
-        <WorkflowCanvasLegend labels={labels} />
+        {showLegend && <WorkflowCanvasLegend labels={labels} />}
+        {actions && (
+          <div className="ml-auto flex items-center gap-1.5">{actions}</div>
+        )}
       </div>
     </div>
   );

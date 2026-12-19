@@ -38,7 +38,7 @@ export function WorkflowLaneNode({
       <div
         style={{
           flex: isLeft
-            ? `0 0 ${LANE_HEADER_LEFT}px`
+            ? `0 0 ${data.headerWidth ?? LANE_HEADER_LEFT}px`
             : `0 0 ${LANE_HEADER_TOP}px`,
           backgroundColor: tone.header,
           color: tone.text,
