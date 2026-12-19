@@ -70,15 +70,19 @@ describe("InvoiceShape page (parity smoke test)", () => {
     expect(window.location.search).toContain("tab=in");
   });
 
-  it("opens the detail drawer with its info and Đối tượng tab", async () => {
+  it("opens the detail drawer with its info and partner tab", async () => {
     renderPage();
     fireEvent.click(screen.getByText("Hóa đơn mua vào"));
     fireEvent.click(await screen.findByText("1001"));
-    expect(await screen.findByText("Hóa đơn C26TGA-1001")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Thông tin nội bộ: 1001"),
+    ).toBeInTheDocument();
     expect(window.location.search).toContain("overlay=");
     expect(screen.getByText("Thông tin chung")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Hạch toán" })).toBeNull();
-    expect(screen.getByRole("tab", { name: "Đối tượng" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: "Chi tiết theo Nhà cung cấp" }),
+    ).toBeInTheDocument();
   });
 
   it("ignores non-detail overlay keys in the URL and still opens the detail drawer", async () => {
@@ -88,7 +92,9 @@ describe("InvoiceShape page (parity smoke test)", () => {
       "/v2/invoices?tab=in&overlay=invoice%3AIN-1,posting",
     );
     renderPage();
-    expect(await screen.findByText("Hóa đơn C26TGA-1001")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Thông tin nội bộ: 1001"),
+    ).toBeInTheDocument();
   });
 
   it("restores an open drawer from the URL", async () => {
@@ -98,7 +104,9 @@ describe("InvoiceShape page (parity smoke test)", () => {
       "/v2/invoices?tab=in&overlay=invoice%3AIN-3",
     );
     renderPage();
-    expect(await screen.findByText("Hóa đơn C26TGA-1003")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Thông tin nội bộ: 1003"),
+    ).toBeInTheDocument();
   });
 
   it("renders V2ForbiddenState (403) when user lacks INVOICES:READ permission", () => {

@@ -3,7 +3,7 @@
 // (AdminOnlyRoute.devTestEmails), nên chạy với `bun run dev`, không dùng bản build/preview.
 // Luồng: mở menu -> đồng bộ Cổng Thuế 1 ngày, xem terminal -> nhập lại 1 XML thật (bỏ qua vì đã có)
 // -> mở drawer Đăng nhập Cổng Thuế -> tải PDF gốc NCC 1 ngày (terminal SSE, không kẹt "đang chạy")
-// -> Xuất PDF -> Xuất Excel chạy nền -> mục PDF gốc trong tab Tài liệu của drawer chi tiết
+// -> Xuất PDF -> Xuất Excel chạy nền -> mục PDF gốc ở cột phải của drawer chi tiết
 // -> theo dõi lượt chạy nền: đóng drawer, chấm trên header, mở lại, tải lại trang, bảng tự làm mới,
 // lượt xong rồi tải lại trang vẫn thấy log lượt cuối.
 // Mọi route đồng bộ gọi API V2 `api/v2/einvoice-sync-finance/*`.
@@ -278,16 +278,11 @@ try {
   await page.screenshot({ path: `${SHOTS}/invoices-v2-export.png` });
   await closeDialog(page);
 
-  // --- F. Mục PDF gốc trong tab Tài liệu (HĐ đã tải lỗi, chỉ xem, không gọi cổng NCC) ---
+  // --- F. Mục PDF gốc ở cột phải (HĐ đã tải lỗi, chỉ xem, không gọi cổng NCC) ---
   const failedInv = await findFailedPdfInvoice();
   if (!failedInv) {
     console.log("INFO F bỏ qua: không thấy HĐ mua vào nào tải PDF lỗi");
   } else {
-    await page.goto(
-      `${WEB}/invoices-v2?overlay=${encodeURIComponent(`invoice:${failedInv.id}`)}`,
-      { waitUntil: "domcontentloaded" },
-    );
-    await dialog(page).waitFor({ timeout: 30000 });
     const lookupResp = page.waitForResponse(
       (r) =>
         r
@@ -297,9 +292,11 @@ try {
           ),
       { timeout: 30000 },
     );
-    await dialog(page)
-      .getByRole("tab", { name: /Tài liệu/ })
-      .click();
+    await page.goto(
+      `${WEB}/invoices-v2?overlay=${encodeURIComponent(`invoice:${failedInv.id}`)}`,
+      { waitUntil: "domcontentloaded" },
+    );
+    await dialog(page).waitFor({ timeout: 30000 });
     const lr = await lookupResp.catch(() => null);
     await dialog(page).getByText("PDF gốc", { exact: true }).first().waitFor();
     const docText = await dialog(page).innerText();
@@ -315,7 +312,7 @@ try {
       `pdfFailKind=${lookupBody.pdfFailKind ?? "null"}`,
     );
     check(
-      "F1 tab Tài liệu có mục PDF gốc: trạng thái lỗi, nút tải và tải lên",
+      "F1 cột phải có mục PDF gốc: trạng thái lỗi, nút tải và tải lên",
       lr?.status() === 200 &&
         /Tải lỗi/.test(docText) &&
         (await dialog(page)

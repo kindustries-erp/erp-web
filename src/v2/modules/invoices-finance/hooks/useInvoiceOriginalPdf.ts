@@ -14,7 +14,7 @@ export const invoiceOriginalPdfLookupKey = (id: string) => [
 const K = "v2.invoices.originalPdf";
 
 /**
- * PDF gốc một hóa đơn: đọc thông tin tra cứu khi `enabled` (tab Tài liệu đang mở), tải lại và
+ * PDF gốc một hóa đơn: đọc thông tin tra cứu khi `enabled` (tab Chi tiết đang mở), tải lại và
  * tải lên tay. Xong thì làm mới bảng, chi tiết và tra cứu (đều dưới `finance-invoices`).
  */
 export function useInvoiceOriginalPdf(invoiceId: string, enabled: boolean) {

@@ -52,4 +52,31 @@ describe("buildInvoiceColumns", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Phổ Quang")).toBeInTheDocument();
   });
+
+  const column = (key: string) =>
+    buildInvoiceColumns("overview", vi.fn()).find((c) => c.key === key)!;
+
+  it("đọc ngang khớp: tiền hàng − chiết khấu (số như XML) = tiền trước thuế", () => {
+    const row = { ...sampleRow, preVat: 10_000, discountAmount: 2_000 };
+    const read = (key: string) => Number(column(key).accessor?.(row));
+    expect(read("grossAmount")).toBe(12_000);
+    expect(read("discountAmount")).toBe(2_000);
+    expect(read("grossAmount") - read("discountAmount")).toBe(
+      read("preVatAmount"),
+    );
+  });
+
+  it("hóa đơn bị thay thế gạch ngang và tính 0 khi cộng", () => {
+    const row = { ...sampleRow, taxInvoiceStatus: 4 };
+    const total = column("totalAmount");
+    render(<>{total.cell?.(row, 0)}</>);
+    expect(screen.getByText(/1\.100/)).toHaveClass("line-through");
+    expect(total.summary?.accessor?.(row)).toBe(0);
+    expect(total.summary?.accessor?.(sampleRow)).toBe(1100);
+  });
+
+  it("cột trạng thái lọc được hóa đơn đã hủy", () => {
+    const options = column("taxInvoiceStatus").filter?.filterOptions;
+    expect(options).toContainEqual({ value: "6", label: "Đã hủy" });
+  });
 });

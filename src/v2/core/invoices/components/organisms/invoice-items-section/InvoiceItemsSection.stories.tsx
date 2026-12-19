@@ -27,6 +27,21 @@ export const WithDiscount: Story = {
   },
 };
 
+export const ComputedAmounts: Story = {
+  args: {
+    state: {
+      items: [
+        mockLine({ computedFields: ["vatAmount", "totalAmount"] }),
+        mockLine({
+          id: "ck",
+          description: "Chiết khấu thương mại",
+          lineKind: "DISCOUNT",
+        }),
+      ],
+    },
+  },
+};
+
 export const Empty: Story = { args: { state: { items: [] } } };
 
 export const Loading: Story = { args: { state: { loading: true } } };

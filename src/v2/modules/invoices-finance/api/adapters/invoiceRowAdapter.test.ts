@@ -116,6 +116,11 @@ describe("toInvoiceRow items", () => {
       preVatAmount: 127093,
       discountAmount: 0,
       vatRate: 0.08,
+      vatRateLabel: null,
+      vatAmount: 0,
+      totalAmount: 0,
+      lineKind: null,
+      computedFields: [],
     });
     expect(items?.[1]).toMatchObject({
       id: "i2",
@@ -129,6 +134,45 @@ describe("toInvoiceRow items", () => {
   it("phân biệt chưa tải (undefined) với không có dòng ([])", () => {
     expect(toInvoiceRow(base, "IN").items).toBeUndefined();
     expect(toInvoiceRow({ ...base, items: [] }, "IN").items).toEqual([]);
+  });
+});
+
+describe("toInvoiceRow: quan hệ và số tiền", () => {
+  const dto = {
+    id: "1",
+    preVatAmount: "100.00",
+    discountAmount: "20.00",
+    totalAmount: "108.00",
+  };
+
+  it("đọc dòng tự tính, quan hệ và số còn lại sau điều chỉnh", () => {
+    const row = toInvoiceRow(
+      {
+        ...dto,
+        taxInvoiceStatus: 5,
+        grossAmount: 120,
+        isCounted: true,
+        adjustedTotalAmount: "90.00",
+        relations: [{ role: "ADJUSTED_BY", id: "2", invoiceNo: "1830" }],
+        items: [{ id: "i1", vatAmount: "8.00", computedFields: ["vatAmount"] }],
+      },
+      "OUT",
+    );
+    expect(row).toMatchObject({ grossAmount: 120, adjustedTotalAmount: 90 });
+    expect(row.relations?.[0].invoiceNo).toBe("1830");
+    expect(row.items?.[0]).toMatchObject({
+      vatAmount: 8,
+      computedFields: ["vatAmount"],
+    });
+  });
+
+  it("API cũ chưa trả trường mới thì tự suy, không hỏng dòng", () => {
+    expect(toInvoiceRow({ ...dto, taxInvoiceStatus: 4 }, "OUT")).toMatchObject({
+      grossAmount: 120,
+      isCounted: false,
+      relations: [],
+      adjustedTotalAmount: null,
+    });
   });
 });
 

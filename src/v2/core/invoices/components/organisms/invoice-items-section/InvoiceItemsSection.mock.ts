@@ -35,6 +35,10 @@ export const mockLine = (
   preVatAmount: 127093,
   discountAmount: 0,
   vatRate: 0.08,
+  vatAmount: 10167,
+  totalAmount: 137260,
+  lineKind: "GOODS",
+  computedFields: [],
   ...patch,
 });
 
@@ -47,4 +51,7 @@ export const mockNoteLine = mockLine({
   unitPrice: 0,
   preVatAmount: 0,
   vatRate: 0,
+  vatAmount: 0,
+  totalAmount: 0,
+  lineKind: "NOTE",
 });

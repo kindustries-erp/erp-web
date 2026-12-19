@@ -12,7 +12,37 @@ export type InvoiceDetailTabKey =
   | "items"
   | "partner"
   | "documents"
-  | "netoff";
+  | "netoff"
+  | "accounting"
+  | "history";
+
+/** Ô tiền của dòng hàng do hệ thống tính vì hóa đơn gốc không ghi. */
+export type InvoiceComputedField = "unitPrice" | "vatAmount" | "totalAmount";
+
+export type InvoiceLineKind =
+  | "GOODS"
+  | "PROMOTION"
+  | "DISCOUNT"
+  | "NOTE"
+  | "TRANSPORT";
+
+/** REPLACES/ADJUSTS: hóa đơn này thay thế/điều chỉnh HĐ kia; *_BY là chiều ngược lại. */
+export type InvoiceRelationRole =
+  | "REPLACES"
+  | "ADJUSTS"
+  | "REPLACED_BY"
+  | "ADJUSTED_BY";
+
+export interface InvoiceRelation {
+  role: InvoiceRelationRole;
+  /** Không có `id` = hóa đơn kia chưa có trong hệ thống */
+  id?: string;
+  invoiceNo: string;
+  serialNo?: string | null;
+  invoiceDate?: string | null;
+  totalAmount?: number | null;
+  taxInvoiceStatus?: number | null;
+}
 
 export interface InvoiceBranchRef {
   id: string;
@@ -40,6 +70,12 @@ export interface InvoiceLineItem {
   preVatAmount: number;
   discountAmount: number;
   vatRate: number | null;
+  /** Nhãn thuế suất gốc khi không phải số (KCT, KKKNT...) */
+  vatRateLabel?: string | null;
+  vatAmount: number;
+  totalAmount: number;
+  lineKind?: InvoiceLineKind | null;
+  computedFields: InvoiceComputedField[];
 }
 
 export interface InvoiceRow {
@@ -86,6 +122,13 @@ export interface InvoiceRow {
   vatAmount?: number;
   totalAmount?: number;
   discountAmount?: number;
+  /** Tiền hàng trước chiết khấu = trước thuế + chiết khấu */
+  grossAmount?: number;
+  /** `false` = bị thay thế hoặc bị hủy, không cộng vào tổng */
+  isCounted?: boolean;
+  relations?: InvoiceRelation[];
+  /** Tổng tiền sau các lần điều chỉnh; chỉ có khi hóa đơn đã bị điều chỉnh */
+  adjustedTotalAmount?: number | null;
   /** Thuế suất: 0, 5, 8, 10, hoặc -1 (KCT), -2 (KTT) */
   vatRate?: number | null;
   netOffAmount?: number;
@@ -108,6 +151,8 @@ export interface InvoiceRow {
   providerCode?: string | null;
   lookupUrl?: string | null;
   lookupCode?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
 }
 
 /** Alias tương thích cho các module V1 bridge / test hiện có. */
@@ -124,6 +169,11 @@ export interface InvoiceItemDto {
   preVatAmount?: number | string | null;
   discountAmount?: number | string | null;
   vatRate?: number | string | null;
+  vatRateLabel?: string | null;
+  vatAmount?: number | string | null;
+  totalAmount?: number | string | null;
+  lineKind?: InvoiceLineKind | null;
+  computedFields?: InvoiceComputedField[] | null;
 }
 
 /** Một dòng hóa đơn từ API `/api/v2/invoices`; số tiền API có thể trả dạng chuỗi decimal */
@@ -161,6 +211,10 @@ export interface InvoiceDto {
   totalAmount?: number | string | null;
   vatRate?: number | string | null;
   discountAmount?: number | string | null;
+  grossAmount?: number | string | null;
+  isCounted?: boolean | null;
+  relations?: InvoiceRelation[] | null;
+  adjustedTotalAmount?: number | string | null;
   netOffAmount?: number | string | null;
   remainingAmount?: number | string | null;
   settlementOrder?: string | null;
@@ -177,6 +231,14 @@ export interface InvoiceDto {
   notes?: string | null;
   description?: string | null;
   items?: InvoiceItemDto[] | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+
+/** Hóa đơn bị thay thế/hủy không được cộng vào dòng tổng */
+export interface InvoiceExcludedSummary {
+  count: number;
+  totalAmount: number;
 }
 
 export type InvoiceSummariesDto = Record<string, V2SummaryMetric | null>;
@@ -185,6 +247,7 @@ export interface InvoiceListResponseDto {
   items: InvoiceDto[];
   pagination: V2PaginationMeta;
   summaries: InvoiceSummariesDto;
+  extraData?: { excludedInvoices?: InvoiceExcludedSummary | null } | null;
 }
 
 export type InvoiceColumnOptionDto = string | { value: string; label: string };

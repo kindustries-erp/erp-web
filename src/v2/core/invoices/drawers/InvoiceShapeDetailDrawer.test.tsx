@@ -59,7 +59,7 @@ function renderDrawer(props: Partial<InvoiceShapeDetailDrawerProps>) {
 }
 
 describe("InvoiceShapeDetailDrawer", () => {
-  it("renders view info, lookup details and switches to Đối tượng tab", () => {
+  it("renders view info, lookup details and switches to the partner tab", () => {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
@@ -78,8 +78,10 @@ describe("InvoiceShapeDetailDrawer", () => {
     expect(screen.getByText("Phổ Quang")).toBeInTheDocument();
     expect(screen.getByText("LOOK123")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("tab", { name: "Đối tượng" }));
-    expect(screen.getByText("Công ty Bán")).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("tab", { name: "Chi tiết theo Nhà cung cấp" }),
+    );
+    expect(screen.getAllByText("Công ty Bán").length).toBeGreaterThan(0);
     expect(screen.getByText("Công ty Mua")).toBeInTheDocument();
   });
 
@@ -100,7 +102,9 @@ describe("InvoiceShapeDetailDrawer", () => {
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.queryByRole("combobox")).toBeNull();
 
-    fireEvent.click(screen.getByRole("tab", { name: "Đối tượng" }));
+    fireEvent.click(
+      screen.getByRole("tab", { name: "Chi tiết theo Nhà cung cấp" }),
+    );
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.queryByRole("combobox")).toBeNull();
   });
@@ -175,19 +179,57 @@ describe("InvoiceShapeDetailDrawer", () => {
     expect(screen.queryByText("Đóng")).toBeNull();
   });
 
-  it("tab Dòng hàng đứng sau Thông tin, kèm số dòng và nội dung", () => {
+  it("tab con Chi tiết hóa đơn có bảng kê, số dòng và nút đổi sang tài liệu", () => {
+    const onTabChange = vi.fn();
     renderDrawer({
       initialTab: "items",
       invoice: { ...sampleInvoice, items: [mockLine(), mockNoteLine] },
+      onTabChange,
     });
-    const names = screen.getAllByRole("tab").map((tab) => tab.textContent);
-    expect(names[0]).toContain("Thông tin");
-    expect(names[1]).toMatch(/Dòng hàng.*2/);
+    expect(
+      screen.getByRole("tab", { name: /Chi tiết hóa đơn.*2/ }),
+    ).toHaveAttribute("aria-selected", "true");
     expect(screen.getByText("Bìa nhựa 12 ngăn")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: /Tài liệu & PDF/ }));
+    expect(onTabChange).toHaveBeenCalledWith("documents");
+    expect(screen.queryByText("Bìa nhựa 12 ngăn")).toBeNull();
   });
 
-  it("tab cấn trừ bị ẩn thì mở tab Thông tin thay vì để trống", () => {
+  it("panel của module quyết định tab Hạch toán, Chứng từ liên kết, Lịch sử", () => {
+    const { unmount } = renderDrawer({});
+    expect(screen.queryByRole("tab", { name: "Hạch toán" })).toBeNull();
+    expect(screen.queryByRole("tab", { name: /Lịch sử/ })).toBeNull();
+    unmount();
+
+    renderDrawer({
+      panels: {
+        accounting: <p>bút toán</p>,
+        traceability: <p>sơ đồ</p>,
+        partnerInvoices: <p>hóa đơn cùng đối tác</p>,
+        history: <p>nhật ký</p>,
+        historyCount: 3,
+      },
+    });
+    fireEvent.click(screen.getByRole("tab", { name: "Hạch toán" }));
+    expect(screen.getByText("bút toán")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Chứng từ liên kết" }));
+    expect(screen.getByText("sơ đồ")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: /Lịch sử.*3/ }));
+    expect(screen.getByText("nhật ký")).toBeInTheDocument();
+    expect(screen.queryByText("Thông tin chung")).toBeNull();
+    fireEvent.click(screen.getByRole("tab", { name: /theo Nhà cung cấp/ }));
+    expect(screen.getByText("hóa đơn cùng đối tác")).toBeInTheDocument();
+    // Về tab Chi tiết thì mở lại tab con đang xem dở.
+    fireEvent.click(screen.getByRole("tab", { name: "Chi tiết" }));
+    expect(screen.getByText("sơ đồ")).toBeInTheDocument();
+  });
+
+  it("tab cấn trừ bị ẩn thì mở Chi tiết hóa đơn thay vì để trống", () => {
     renderDrawer({ initialTab: "netoff" });
     expect(screen.getByText("Phổ Quang")).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: /Chi tiết hóa đơn/ }),
+    ).toHaveAttribute("aria-selected", "true");
   });
 });

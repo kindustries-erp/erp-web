@@ -12,8 +12,8 @@ import {
   defaultInvoiceT,
   formatInvoiceVatRate,
   getPdfSourceOptions,
-  invoiceMoneyCell,
 } from "./invoiceColumns.helper";
+import { getSettlementInvoiceColumns } from "./invoiceColumns.money";
 import type { BuildInvoiceColumnsOptions } from "./invoiceShape.columns";
 
 export const getAuditInvoiceColumns = (
@@ -38,20 +38,6 @@ export const getAuditInvoiceColumns = (
           {formatInvoiceVatRate(row.vatRate, t)}
         </V2Text>
       ),
-    },
-    {
-      key: "discountAmount",
-      ...headerFilter.amount(
-        t("v2.invoices.columns.discountAmount", "Chiết khấu"),
-      ),
-      size: 140,
-      align: TableColumnAlign.RIGHT,
-      mobileSlot: "hidden",
-      cell: (row) => invoiceMoneyCell(row.discountAmount),
-      summary: {
-        variant: "amount",
-        metricTitle: t("v2.invoices.columns.discountAmount", "Chiết khấu"),
-      },
     },
     ...(direction === "OUT"
       ? [
@@ -81,42 +67,7 @@ export const getAuditInvoiceColumns = (
           },
         ]
       : []),
-    {
-      key: "netOffAmount",
-      ...headerFilter.amount(
-        t("v2.invoices.columns.netOffAmount", "Đã cấn trừ"),
-      ),
-      size: 150,
-      align: TableColumnAlign.RIGHT,
-      mobileSlot: "meta",
-      accessor: (r) => r.netOffAmount ?? r.paid,
-      cell: (row) => invoiceMoneyCell(row.netOffAmount ?? row.paid),
-      summary: {
-        variant: "amount",
-        metricTitle: t("v2.invoices.columns.netOffAmount", "Đã cấn trừ"),
-      },
-    },
-    {
-      key: "remainingAmount",
-      ...headerFilter.amount(
-        t("v2.invoices.columns.remainingAmount", "Còn lại"),
-      ),
-      size: 150,
-      align: TableColumnAlign.RIGHT,
-      mobileSlot: "meta",
-      accessor: (r) =>
-        r.remainingAmount ??
-        (r.totalAmount ?? r.total) - (r.netOffAmount ?? r.paid),
-      cell: (row) =>
-        invoiceMoneyCell(
-          row.remainingAmount ??
-            (row.totalAmount ?? row.total) - (row.netOffAmount ?? row.paid),
-        ),
-      summary: {
-        variant: "amount",
-        metricTitle: t("v2.invoices.columns.remainingAmount", "Còn lại"),
-      },
-    },
+    ...getSettlementInvoiceColumns(t),
     {
       key: "pdfSource",
       ...headerFilter.select(

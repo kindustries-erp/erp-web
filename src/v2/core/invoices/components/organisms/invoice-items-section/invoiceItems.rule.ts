@@ -7,10 +7,6 @@ export const isInvoiceNoteLine = (item: InvoiceLineItem): boolean =>
   !item.preVatAmount &&
   !item.discountAmount;
 
-/** Chỉ hiện cột Chiết khấu khi có ít nhất một dòng được chiết khấu. */
-export const hasInvoiceLineDiscount = (items: InvoiceLineItem[]): boolean =>
-  items.some((item) => item.discountAmount !== 0);
-
 /** Thuế suất lưu dạng 0.08 (Cổng) hoặc 8 (XML): quy về phần trăm. -1 (KCT), -2 (KTT) giữ nguyên. */
 export const toVatPercent = (rate: number | null): number | null =>
   rate !== null && rate > 0 && rate < 1

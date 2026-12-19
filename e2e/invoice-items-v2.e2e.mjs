@@ -1,4 +1,4 @@
-// E2E tab "Dòng hàng" trong drawer hóa đơn V2 (/invoices-v2), chỉ đọc: số dòng, thứ tự, tổng,
+// E2E bảng kê dòng hàng (tab con "Chi tiết hóa đơn") trong drawer hóa đơn V2 (/invoices-v2), chỉ đọc: số dòng, thứ tự, tổng,
 // cuộn có header dính, trạng thái trống, mobile, tiếng Anh.
 // HĐ mẫu mặc định nằm trên erp_demo; DB khác thì đặt E2E_INVOICE_ID, E2E_INVOICE_LARGE_ID, E2E_INVOICE_EMPTY_ID.
 // Chạy: bun run e2e:invoice-items
@@ -33,10 +33,10 @@ const squash = (text) => (text ?? "").replace(/\s+/g, " ").trim();
 
 const { browser, page } = await openBrowser({ email: ADMIN });
 const drawer = () => page.locator('[role="dialog"]').last();
-const table = (name = "Dòng hàng") =>
+const table = (name = "Bảng kê chi tiết hàng hóa & dịch vụ") =>
   drawer().getByRole("table", { name, exact: true });
 
-async function openItemsTab(id, tabName = /Dòng hàng/) {
+async function openItemsTab(id, tabName = /Chi tiết hóa đơn/) {
   await page.goto(
     `${WEB}/invoices-v2?overlay=${encodeURIComponent(`invoice:${id}`)}`,
     { waitUntil: "domcontentloaded" },
@@ -114,7 +114,7 @@ try {
   await table().waitFor({ timeout: 30000 });
   const rows = await table().locator("tbody tr").count();
   check("B1 hiện đủ mọi dòng", rows === large.items.length, `${rows} dòng`);
-  const desk = await measureAfterScroll("Dòng hàng");
+  const desk = await measureAfterScroll("Bảng kê chi tiết hàng hóa & dịch vụ");
   check(
     "B2 cuộn tới dòng cuối, header vẫn dính đỉnh",
     desk.scrolled && desk.headGap <= 2 && desk.lastVisible,
@@ -133,7 +133,7 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await openItemsTab(LARGE);
   await table().waitFor({ timeout: 30000 });
-  const mob = await measureAfterScroll("Dòng hàng");
+  const mob = await measureAfterScroll("Bảng kê chi tiết hàng hóa & dịch vụ");
   check(
     "D1 mobile: bảng cuộn ngang trong khung, drawer không vỡ",
     mob.overflowX > 0 && mob.frameInside && mob.pageOverflow <= 0,
@@ -158,7 +158,7 @@ try {
   const body = await (await detail).json();
   const opened = body.data ?? body;
   await drawer()
-    .getByRole("tab", { name: /Dòng hàng/ })
+    .getByRole("tab", { name: /Chi tiết hóa đơn/ })
     .first()
     .click();
   await table().waitFor({ timeout: 30000 });
@@ -184,21 +184,25 @@ try {
   await page.keyboard.press("Escape");
   await listRow.locator("td").nth(3).click();
   await drawer()
-    .getByRole("tab", { name: /Line items/ })
+    .getByRole("tab", { name: /Invoice lines|Invoice details/ })
     .first()
     .click();
-  await table("Line items").waitFor({ timeout: 30000 });
-  const heads = (await table("Line items").locator("thead").innerText())
+  await table("Goods and services details").waitFor({ timeout: 30000 });
+  const heads = (
+    await table("Goods and services details").locator("thead").innerText()
+  )
     .split(/\s*[\t\n]\s*/)
     .filter(Boolean);
   check(
     "F1 tiếng Anh: tiêu đề cột không còn tiếng Việt",
-    heads.includes("Item") && !/[À-ỹ]/.test(heads.join("")),
+    heads.includes("Description") && !/[À-ỹ]/.test(heads.join("")),
     heads.join(" | "),
   );
   check(
-    "F2 tiếng Anh: có phần Invoice totals",
-    await drawer().getByText("Invoice totals").first().isVisible(),
+    "F2 tiếng Anh: dòng tổng là Total",
+    /\bTotal\b/.test(
+      await table("Goods and services details").locator("tfoot").innerText(),
+    ),
   );
   await page.screenshot({ path: `${SHOTS}invoice-items-en.png` });
 } catch (e) {

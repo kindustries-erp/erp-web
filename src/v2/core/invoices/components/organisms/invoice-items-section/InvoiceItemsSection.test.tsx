@@ -24,11 +24,7 @@ describe("InvoiceItemsSection", () => {
     expect(cells(note)).toEqual([
       "1",
       "SỬA XE 51H21959 QT GR-PDV2612-0024",
-      "—",
-      "—",
-      "—",
-      "—",
-      "—",
+      ...Array<string>(8).fill("—"),
     ]);
     expect(cells(line)).toEqual([
       "2",
@@ -36,28 +32,75 @@ describe("InvoiceItemsSection", () => {
       "CÁI",
       "2",
       "63.546,5",
-      "127.093",
+      "0",
       "8%",
+      "10.167",
+      "127.093",
+      "137.260",
     ]);
   });
 
-  it("phần tổng lấy từ đầu hóa đơn, không cộng từ dòng", () => {
-    renderSection({ items: [mockLine()] });
-    expect(screen.getByText(/^140\.377/)).toBeInTheDocument();
-    expect(screen.getByText(/^151\.607/)).toBeInTheDocument();
+  it("Tổng cộng lấy từ đầu hóa đơn; dòng lệch tổng thì có ghi chú", () => {
+    const { unmount } = renderSection({ items: [mockLine()] });
+    const rows = screen.getAllByRole("row");
+    expect(cells(rows[rows.length - 1])).toEqual([
+      "",
+      "Tổng cộng",
+      "0",
+      "",
+      "11.230",
+      "140.377",
+      "151.607",
+    ]);
+    expect(screen.getByTestId("invoice-items-mismatch")).toHaveTextContent(
+      "-14.347",
+    );
+    unmount();
+    renderSection({ items: [mockLine({ totalAmount: 151607 })] });
+    expect(screen.queryByTestId("invoice-items-mismatch")).toBeNull();
   });
 
-  it("cột Chiết khấu chỉ có khi có dòng chiết khấu", () => {
-    const { unmount } = renderSection({ items: [mockLine()] });
-    expect(
-      screen.queryByRole("columnheader", { name: "Chiết khấu" }),
-    ).toBeNull();
-    unmount();
-    renderSection({ items: [mockLine({ discountAmount: 5000 })] });
-    expect(
-      screen.getByRole("columnheader", { name: "Chiết khấu" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("5.000")).toBeInTheDocument();
+  it("cột chiết khấu giữ số dương như XML, riêng dòng loại chiết khấu là số âm", () => {
+    renderSection(
+      {
+        items: [
+          mockLine({ discountAmount: 5000 }),
+          mockLine({
+            id: "ck",
+            lineKind: "DISCOUNT",
+            preVatAmount: 200,
+            vatAmount: 16,
+            totalAmount: 216,
+          }),
+        ],
+      },
+      { ...mockInvoice, discountAmount: 5200 },
+    );
+    for (const text of ["5.000", "-200", "-16", "-216", "5.200"]) {
+      expect(screen.getByText(text)).toBeInTheDocument();
+    }
+  });
+
+  it("chỉ ô tự tính có cảnh báo, dưới bảng có chú thích số ô", () => {
+    renderSection({
+      items: [
+        mockLine(),
+        mockLine({ id: "i2", computedFields: ["vatAmount", "totalAmount"] }),
+      ],
+    });
+    expect(screen.getAllByTestId("invoice-computed-vatAmount")).toHaveLength(1);
+    expect(screen.getAllByTestId("invoice-computed-totalAmount")).toHaveLength(
+      1,
+    );
+    expect(screen.queryByTestId("invoice-computed-unitPrice")).toBeNull();
+    expect(screen.getByTestId("invoice-items-computed-note")).toHaveTextContent(
+      "2 ô",
+    );
+  });
+
+  it("thuế suất chữ giữ nhãn gốc", () => {
+    renderSection({ items: [mockLine({ vatRate: 0, vatRateLabel: "KKKNT" })] });
+    expect(screen.getByText("KKKNT")).toBeInTheDocument();
   });
 
   it("không có dòng thì báo trống", () => {

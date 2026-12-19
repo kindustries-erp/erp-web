@@ -1,4 +1,8 @@
-import type { FakeInvoice, InvoiceDirection } from "@/v2/core/invoices";
+import {
+  isCountedTaxStatus,
+  type FakeInvoice,
+  type InvoiceDirection,
+} from "@/v2/core/invoices";
 import type {
   InvoiceDto,
   InvoiceItemDto,
@@ -23,6 +27,11 @@ const toInvoiceLineItem = (item: InvoiceItemDto): InvoiceLineItem => ({
   preVatAmount: toAmount(item.preVatAmount),
   discountAmount: toAmount(item.discountAmount),
   vatRate: toNullableNumber(item.vatRate),
+  vatRateLabel: item.vatRateLabel ?? null,
+  vatAmount: toAmount(item.vatAmount),
+  totalAmount: toAmount(item.totalAmount),
+  lineKind: item.lineKind ?? null,
+  computedFields: item.computedFields ?? [],
 });
 
 /** Chuyển một dòng API sang shape cột V2 (`FakeInvoice`) */
@@ -81,6 +90,12 @@ export function toInvoiceRow(
     totalAmount,
     vatRate: inv.vatRate == null ? null : Number(inv.vatRate),
     discountAmount: toAmount(inv.discountAmount),
+    grossAmount: toAmount(
+      inv.grossAmount ?? preVatAmount + toAmount(inv.discountAmount),
+    ),
+    isCounted: inv.isCounted ?? isCountedTaxStatus(inv.taxInvoiceStatus),
+    relations: inv.relations ?? [],
+    adjustedTotalAmount: toNullableNumber(inv.adjustedTotalAmount),
     netOffAmount,
     remainingAmount: toAmount(inv.remainingAmount),
     settlementOrder: inv.settlementOrder ?? null,
@@ -94,6 +109,8 @@ export function toInvoiceRow(
     xmlFileKey: inv.xmlFileKey ?? null,
     attachmentCount: inv.attachmentCount ?? 0,
     items: inv.items?.map(toInvoiceLineItem),
+    createdAt: inv.createdAt ?? null,
+    updatedAt: inv.updatedAt ?? null,
   };
 }
 

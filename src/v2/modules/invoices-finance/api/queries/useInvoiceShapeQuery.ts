@@ -2,7 +2,12 @@ import * as React from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import type { V2ModuleListData } from "@/v2/shared/components";
-import type { FakeInvoice, InvoiceDirection, TaxTab } from "@/v2/core/invoices";
+import type {
+  FakeInvoice,
+  InvoiceDirection,
+  InvoiceExcludedSummary,
+  TaxTab,
+} from "@/v2/core/invoices";
 import { INVOICE_ROWS, queryInvoices } from "@/v2/core/invoices";
 import { v2InvoiceQueryToParams } from "../adapters/invoiceQueryAdapter";
 import { financeInvoiceV2Api } from "../financeInvoiceV2Api";
@@ -11,12 +16,17 @@ import { toInvoiceRow, toInvoiceSummary } from "../adapters/invoiceRowAdapter";
 
 const useSampleMode = isInvoiceSampleMode;
 
+export interface InvoiceListData extends V2ModuleListData<FakeInvoice> {
+  /** Hóa đơn bị thay thế/hủy trong kết quả lọc, không nằm trong dòng tổng */
+  excluded?: InvoiceExcludedSummary;
+}
+
 export function useInvoiceList(
   direction: InvoiceDirection,
   taxTab: TaxTab,
   query: V2TableQuery,
   onError?: (error: unknown) => void,
-): V2ModuleListData<FakeInvoice> {
+): InvoiceListData {
   const sampleMode = useSampleMode();
   const params = React.useMemo(
     () => v2InvoiceQueryToParams(direction, taxTab, query),
@@ -27,13 +37,17 @@ export function useInvoiceList(
     queryKey: ["finance-invoices", direction, taxTab, query, sampleMode],
     queryFn: async () => {
       if (sampleMode) {
-        return queryInvoices(INVOICE_ROWS[direction], query, taxTab);
+        return {
+          ...queryInvoices(INVOICE_ROWS[direction], query, taxTab),
+          excluded: undefined,
+        };
       }
       const res = await financeInvoiceV2Api.list(params);
       return {
         items: res.items.map((inv) => toInvoiceRow(inv, direction)),
         total: res.pagination.total,
         summaries: toInvoiceSummary(res.summaries),
+        excluded: res.extraData?.excludedInvoices ?? undefined,
       };
     },
     placeholderData: keepPreviousData,
@@ -50,5 +64,6 @@ export function useInvoiceList(
     loading: result.isFetching,
     refetch: () => void result.refetch(),
     summaries: result.data?.summaries,
+    excluded: result.data?.excluded,
   };
 }
