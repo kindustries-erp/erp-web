@@ -451,6 +451,7 @@ bun run lint:check
 - **Dữ liệu mẫu (`api/sampleMode.ts`, `isInvoiceSampleMode`)**: chỉ dùng khi `MODE=test` hoặc chạy Storybook (`.storybook/main.ts` đặt `VITE_STORYBOOK`). `VITE_API_BASE_URL` rỗng là bản deploy gọi API cùng địa chỉ, không phải chế độ mẫu. Lỗi API thật không tự fallback dữ liệu mẫu.
 
 ### 7.3. Bảng, Context Menu & Preference
+- **Sơ đồ chứng từ liên kết V2** (KINDU-5339): `InvoiceTraceabilityPanel` mở chứng từ bằng `openV2TraceDocument`; API đọc bảng V2, không có đơn mua, đơn bán, phiếu kho. Cấn trừ và liên kết làm mới sơ đồ qua `invalidateInvoiceCash`.
 - **Cột Chi nhánh & Column Options**: `invoiceShape.columns.tsx` truyền tùy chọn chi nhánh thật từ `useInvoiceBranchesQuery()` (`/api/v2/branches`), hỗ trợ `(Trống)` (`__BLANK__`) và lọc đa chi nhánh trên `branchIds`.
 - **Cột Số hóa đơn (`V2InvoiceNoCell`)**: Nút `Eye` mở Drawer chi tiết, dòng 1 hiển thị Số HĐ + badge tooltip HĐ liên quan (thay thế/điều chỉnh) + nút copy Số HĐ, dòng 2 hiển thị Ký hiệu + nút copy Ký hiệu độc lập.
 - **Context Menu 3 nhóm (`buildInvoiceRowActions`)**: Nhóm `Tra cứu` (`Chi tiết`, `Đối chiếu chứng từ`, `Tra cứu NCC`, `Tải XML`, `Tải PDF gốc`/`Tải tệp đính kèm`), Nhóm `Thao tác` (`Sửa`, `Ghép sao kê`), Nhóm `Cấu hình` (`Xóa` với xác nhận xóa nháp).

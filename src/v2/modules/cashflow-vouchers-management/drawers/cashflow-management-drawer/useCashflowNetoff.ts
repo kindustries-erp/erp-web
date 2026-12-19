@@ -6,6 +6,7 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { cashflowNetoffApi as api } from "../../api/cashflowNetoffApi";
+import { invalidateCashflow } from "../../api/mutations/invalidateCashflow";
 import { cashflowManagementKeys as keys } from "../../api/queries/cashflowManagementKeys";
 import {
   useCashflowNetoffDetailQuery,
@@ -35,7 +36,7 @@ export function useCashflowNetoff(
     enabled: enabled && active && canUpdate,
   });
 
-  const onSettled = () => void qc.invalidateQueries({ queryKey: keys.all });
+  const onSettled = () => invalidateCashflow(qc);
   const allocate = useMutation({ mutationFn: api.allocate, onSettled });
   const reverse = useMutation({ mutationFn: api.reverse, onSettled });
 

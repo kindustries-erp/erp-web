@@ -4,8 +4,7 @@ import {
   TraceabilityCanvasVariant,
   TraceabilityLayoutDirection,
   V2TraceabilityCanvas,
-  openErpDocument,
-  type TraceabilityNode,
+  openV2TraceDocument,
 } from "@/v2/shared/components/organisms/v2-document-traceability";
 import { V2Text } from "@/v2/shared/components/atoms";
 import { useV2GlobalDocumentDrawerStore } from "@/v2/shared/stores/useV2GlobalDocumentDrawerStore";
@@ -48,26 +47,6 @@ export const useTraceabilityMiniAdapter: MiniViewAdapterHook = (entry) => {
       extraProps: { sourceType },
     });
   }, [entry, sourceType]);
-
-  const handleOpenNode = React.useCallback((node: TraceabilityNode) => {
-    const openGlobal =
-      useV2GlobalDocumentDrawerStore.getState().openGlobalDocument;
-    if (node.docType === "GARAGE_CASE") {
-      openGlobal({
-        docType: "garage_case",
-        recordId: node.id,
-      });
-      return;
-    }
-    if (node.docType === "INVOICE") {
-      openGlobal({
-        docType: "invoice",
-        recordId: node.id,
-      });
-      return;
-    }
-    openErpDocument(node.docType, node.id);
-  }, []);
 
   const nodeCount = graph?.nodes.length ?? 0;
 
@@ -116,7 +95,7 @@ export const useTraceabilityMiniAdapter: MiniViewAdapterHook = (entry) => {
                   : TraceabilityLayoutDirection.HORIZONTAL,
               )
             }
-            onOpenDocument={handleOpenNode}
+            onOpenDocument={openV2TraceDocument}
           />
         </div>
       );

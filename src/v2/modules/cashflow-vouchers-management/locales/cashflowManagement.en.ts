@@ -38,6 +38,8 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     tabCash: "Cash book details",
     tabNetoff: "Netoff & links",
     tabLinks: "Links",
+    tabDocuments: "Linked documents",
+    graphTitle: "Linked document graph",
     tabHistory: "History",
     labelsHint:
       "Classification and purpose are used for cash flow reports. They do not change debts or journal entries.",

@@ -175,7 +175,9 @@ export const LazyCashflowManagementGlobalDrawer = React.lazy(() =>
       onClose: () => void;
     }) {
       const initialTab =
-        tabKey === "netoff" || tabKey === "history" ? tabKey : "detail";
+        tabKey === "netoff" || tabKey === "documents" || tabKey === "history"
+          ? tabKey
+          : "detail";
       return (
         <m.CashflowManagementDrawer
           recordId={recordId}

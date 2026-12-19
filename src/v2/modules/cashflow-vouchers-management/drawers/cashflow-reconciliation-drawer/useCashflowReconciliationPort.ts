@@ -4,6 +4,7 @@ import { saveBlob } from "@/v2/core/export-jobs";
 import type { ReconciliationPort } from "@/v2/core/reconciliation";
 import { cashflowReconciliationApi as api } from "../../api/cashflowReconciliationApi";
 import type { CashflowSourceType } from "../../api/dtos/cashflowManagement.dto";
+import { invalidateCashflow } from "../../api/mutations/invalidateCashflow";
 import { cashflowManagementKeys } from "../../api/queries/cashflowManagementKeys";
 
 /** Nối cổng dữ liệu của core đối chiếu với API dòng tiền theo nguồn đang xem. */
@@ -28,10 +29,7 @@ export function useCashflowReconciliationPort(
         saveBlob(await api.downloadFile(batch), batch.fileName!);
       },
       revert: api.revert,
-      onDataChanged: () =>
-        void client.invalidateQueries({
-          queryKey: cashflowManagementKeys.all,
-        }),
+      onDataChanged: () => invalidateCashflow(client),
     }),
     [client, sourceType],
   );

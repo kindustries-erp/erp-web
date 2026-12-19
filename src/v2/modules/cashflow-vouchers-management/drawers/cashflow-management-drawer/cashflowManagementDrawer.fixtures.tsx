@@ -1,5 +1,6 @@
 import type * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { v2TraceabilityKeys } from "@/v2/shared/utils/v2TraceabilityKeys";
 import type { CashflowManagementDetail } from "../../api/dtos/cashflowManagement.dto";
 import { cashflowManagementKeys as keys } from "../../api/queries/cashflowManagementKeys";
 
@@ -82,6 +83,54 @@ export const seededCashflowClient = () => {
   client.setQueryData(keys.accounts("CASH"), [
     { value: "c1", label: "Quỹ văn phòng" },
   ]);
+  client.setQueryData(v2TraceabilityKeys.graph(cashflowDetailFixture.id), {
+    rootId: "v1",
+    rootType: "BANK_TXN",
+    nodes: [
+      {
+        id: "v1",
+        docType: "BANK_TXN",
+        docNo: "FT123",
+        title: "Ủy nhiệm chi (TCB - 1903)",
+        date: "2026-11-30",
+        amount: 250000,
+        isCurrent: true,
+        depth: 0,
+        hasPermission: true,
+        restricted: false,
+      },
+      {
+        id: "i1",
+        docType: "INVOICE",
+        docNo: "2148",
+        title: "Hóa đơn mua",
+        date: "2026-11-28",
+        amount: 250000,
+        isCurrent: false,
+        depth: 1,
+        hasPermission: true,
+        restricted: false,
+      },
+    ],
+    edges: [
+      {
+        id: "e-inv-i1-txn-v1",
+        source: "i1",
+        target: "v1",
+        relationType: "NET_OFF",
+        label: "Cấn trừ: 250.000 ₫",
+        amount: 250000,
+        isTransitive: false,
+      },
+    ],
+    summary: {
+      totalAmount: 250000,
+      totalNetOffAmount: 250000,
+      matchRatio: 100,
+      directCount: 1,
+      transitiveCount: 0,
+    },
+  });
   client.setQueryData(["branches-options"], cashflowBranchFixture);
   return client;
 };
