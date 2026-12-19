@@ -22,6 +22,10 @@ registerV2ModuleLocale("goodsReceipts", {
       fullyReceived: "Đơn mua đã nhận đủ hàng",
       noLines: "Đơn mua không còn dòng hàng nào để nhập",
     },
+    orderProgress: {
+      full: "Đơn mua đã nhận đủ hàng",
+      remaining: "Đơn mua còn {{count}} dòng chưa nhận đủ",
+    },
     views: { overview: "Tổng quan", all: "Tất cả cột" },
     actions: {
       view: "Xem chi tiết",
@@ -109,6 +113,10 @@ registerV2ModuleLocale("goodsReceipts", {
       notIssued: "Goods can only be received after the order is issued",
       fullyReceived: "This purchase order is already fully received",
       noLines: "This purchase order has no lines left to receive",
+    },
+    orderProgress: {
+      full: "The purchase order is fully received",
+      remaining: "Purchase order lines still to receive: {{count}}",
     },
     views: { overview: "Overview", all: "All columns" },
     actions: {

@@ -1,4 +1,4 @@
-// Dùng chung cho E2E ghi phiếu thu chi garage V2.
+// Dùng chung cho E2E gọi lệnh ghi flow của garage V2 (phiếu thu chi, phiếu nhập kho).
 import { randomUUID } from "node:crypto";
 
 /** Header của lệnh ghi flow: mỗi lần gửi một khóa chống ghi trùng mới. Lệnh đọc thì không cần. */
