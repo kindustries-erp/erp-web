@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { InvoiceFileExportDrawer } from "./InvoiceFileExportDrawer";
 
-/** Drawer chỉ gọi API khi bấm "Tải file ZIP". */
+/** Phần đếm trước cần API nên ở đây báo lỗi; các trạng thái của nó xem `InvoiceFileExportPreview`. */
 const meta: Meta<typeof InvoiceFileExportDrawer> = {
   title: "Modules/InvoicesFinance/InvoiceFileExportDrawer",
   component: InvoiceFileExportDrawer,

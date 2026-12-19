@@ -7,6 +7,8 @@ import type {
   InvoiceDto,
   InvoiceItemDto,
   InvoiceLineItem,
+  InvoicePartnerItem,
+  InvoicePartnerItemDto,
   InvoicePartnerLine,
   InvoicePartnerLineDto,
   InvoiceSummariesDto,
@@ -46,6 +48,17 @@ export const toInvoicePartnerLine = (
   serialNo: line.serialNo ?? "",
   invoiceDate: line.invoiceDate ?? "",
   isCounted: line.isCounted,
+});
+
+/** Một mặt hàng của bảng kê gom theo mặt hàng */
+export const toInvoicePartnerItem = (
+  item: InvoicePartnerItemDto,
+): InvoicePartnerItem => ({
+  ...item,
+  itemCode: item.itemCode ?? null,
+  description: item.description ?? null,
+  unit: item.unit ?? null,
+  averageUnitPrice: item.averageUnitPrice ?? null,
 });
 
 /** Chuyển một dòng API sang shape cột V2 (`FakeInvoice`) */

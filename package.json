@@ -70,6 +70,7 @@
     "e2e:invoice-items": "node e2e/invoice-items-v2.e2e.mjs",
     "e2e:invoice-drawer": "node e2e/invoice-drawer-v2.e2e.mjs",
     "e2e:invoice-partner-lines": "node e2e/invoice-partner-lines-v2.e2e.mjs",
+    "e2e:invoice-partner-insights": "node e2e/invoice-partner-insights-v2.e2e.mjs",
     "e2e:invoice-pdf-source": "node e2e/invoice-pdf-source-filter.e2e.mjs",
     "e2e:garage-items": "node e2e/garage-items.e2e.mjs",
     "e2e:chart-of-accounts": "node e2e/chart-of-accounts.e2e.mjs",

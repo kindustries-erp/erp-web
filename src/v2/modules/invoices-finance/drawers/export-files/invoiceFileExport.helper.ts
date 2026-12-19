@@ -1,4 +1,5 @@
 import type {
+  InvoiceFilesZipRequest,
   InvoiceFileType,
   InvoiceSyncDirection,
 } from "../../api/dtos/invoiceSync.dto";
@@ -27,3 +28,26 @@ export function buildZipFileName(input: {
       : `${input.dateFrom}_${input.dateTo}`;
   return `hoa_don_${dir}_${part}.zip`;
 }
+
+/** Body của route ZIP; `null` khi chưa đủ điều kiện (chưa chọn loại file, dòng hoặc kỳ). */
+export function buildZipRequest(input: {
+  direction: InvoiceSyncDirection;
+  scope: InvoiceFileScope;
+  ids: string[];
+  types: InvoiceFileType[];
+  dateFrom: string;
+  dateTo: string;
+}): InvoiceFilesZipRequest | null {
+  const { direction, scope, ids, types, dateFrom, dateTo } = input;
+  if (!types.length) return null;
+  if (scope === "selected") return ids.length ? { types, ids } : null;
+  return dateFrom && dateTo
+    ? { types, direction, date_from: dateFrom, date_to: dateTo }
+    : null;
+}
+
+/** Dung lượng làm tròn để đọc nhanh, tối thiểu 0,1 MB */
+export const toMegabytes = (bytes: number): string =>
+  Math.max(bytes / 1024 / 1024, 0.1).toLocaleString("vi-VN", {
+    maximumFractionDigits: 1,
+  });

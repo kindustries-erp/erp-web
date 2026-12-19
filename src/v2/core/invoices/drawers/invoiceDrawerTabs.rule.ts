@@ -9,6 +9,7 @@ const TAB_KEYS: readonly InvoiceDetailTabKey[] = [
   "items",
   "partner",
   "partnerLines",
+  "partnerDebt",
   "documents",
   "netoff",
   "accounting",
@@ -21,7 +22,7 @@ export const toInvoiceDetailTabKey = (
 ): InvoiceDetailTabKey => TAB_KEYS.find((item) => item === key) ?? "info";
 
 export const mainTabOf = (tab: InvoiceDetailTabKey): InvoiceDrawerMainTab => {
-  if (tab === "partnerLines") return "partner";
+  if (tab === "partnerLines" || tab === "partnerDebt") return "partner";
   return tab === "partner" || tab === "history" ? tab : "detail";
 };
 

@@ -12,6 +12,7 @@ export type InvoiceDetailTabKey =
   | "items"
   | "partner"
   | "partnerLines"
+  | "partnerDebt"
   | "documents"
   | "netoff"
   | "accounting"

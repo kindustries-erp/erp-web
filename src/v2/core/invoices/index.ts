@@ -1,5 +1,6 @@
 export * from "./traceability/invoiceTraceability.actions";
 export * from "./domain/invoice.types";
+export * from "./domain/invoicePartnerInsights.types";
 export * from "./domain/invoiceLookup.rule";
 export * from "./domain/entities/invoiceShape.data";
 export * from "./domain/rules/invoiceAmount.rule";
@@ -31,3 +32,4 @@ import "./locales/financeInvoiceSync.locale";
 export * from "./components/organisms/invoice-original-pdf";
 export * from "./components/organisms/invoice-items-section";
 export * from "./components/organisms/invoice-partner-lines";
+export * from "./components/organisms/invoice-partner-debt";

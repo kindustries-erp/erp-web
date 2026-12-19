@@ -95,6 +95,7 @@ export function useInvoiceDrawerTabs({
           onTabChange={onTabChange}
           invoices={panels.partnerInvoices}
           lines={panels.partnerLines}
+          debt={panels.partnerDebt}
         />
       ),
     },

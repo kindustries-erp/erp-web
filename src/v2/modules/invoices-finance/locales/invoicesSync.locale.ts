@@ -145,6 +145,14 @@ export const invoicesSyncLocale = {
       close: "Đóng",
       success: "Đã tải file ZIP",
       failed: "Không tải được file",
+      counting: "Đang đếm hóa đơn...",
+      previewFailed: "Không đếm được số hóa đơn",
+      summary: "{{count}} hóa đơn, {{withFiles}} có file ({{files}} file)",
+      size: "Dung lượng tối đa khoảng {{size}} MB",
+      overLimit:
+        "Có {{count}} hóa đơn, tối đa {{limit}} hóa đơn mỗi lần tải. Vui lòng chọn kỳ ngắn hơn.",
+      noFiles: "Không có hóa đơn nào có file thuộc loại đã chọn",
+      report: "File thiếu hoặc lỗi được ghi trong _FILE_LOI.txt của gói ZIP",
     },
     runs: {
       notice: "Lượt đang chạy từ {{time}} · {{who}}",
@@ -300,6 +308,15 @@ export const invoicesSyncLocale = {
       close: "Close",
       success: "ZIP file downloaded",
       failed: "Could not download the files",
+      counting: "Counting invoices...",
+      previewFailed: "Could not count the invoices",
+      summary: "{{count}} invoices, {{withFiles}} with files ({{files}} files)",
+      size: "Up to about {{size}} MB",
+      overLimit:
+        "{{count}} invoices found, the limit is {{limit}} per download. Choose a shorter period.",
+      noFiles: "No invoice has a file of the selected type",
+      report:
+        "Missing or unreadable files are listed in _FILE_LOI.txt inside the ZIP",
     },
     runs: {
       notice: "Run in progress since {{time}} · {{who}}",

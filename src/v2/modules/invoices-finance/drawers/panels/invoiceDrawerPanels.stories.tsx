@@ -3,7 +3,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { InvoicePartnerLine, InvoiceRow } from "@/v2/core/invoices";
 import { InvoiceAccountingPanel } from "./InvoiceAccountingPanel";
 import { InvoiceHistoryPanel } from "./InvoiceHistoryPanel";
-import { partnerLinesQueryKey } from "../../api/queries/useInvoiceDrawerQueries";
+import {
+  partnerDebtQueryKey,
+  partnerLinesQueryKey,
+} from "../../api/queries/useInvoiceDrawerQueries";
+import { InvoicePartnerDebtPanel } from "./InvoicePartnerDebtPanel";
 import { InvoicePartnerInvoicesPanel } from "./InvoicePartnerInvoicesPanel";
 import { InvoicePartnerLinesPanel } from "./InvoicePartnerLinesPanel";
 import { partnerLinesInitialQuery } from "./InvoicePartnerLinesPanel.hook";
@@ -102,6 +106,37 @@ const seeded = () => {
       },
     },
   );
+  client.setQueryData(partnerDebtQueryKey(PARTNER), {
+    asOf: "2026-12-20",
+    totals: {
+      invoiceCount: 2,
+      invoiced: 2_160_000,
+      collected: 1_080_000,
+      remaining: 1_080_000,
+      collectionRate: 50,
+    },
+    aging: {
+      aging0_30: 1_080_000,
+      aging31_60: 0,
+      aging61_90: 0,
+      agingOver90: 0,
+    },
+    notes: {
+      unmatchedReduction: { count: 0, amount: 0 },
+      overCollected: { count: 0, amount: 0 },
+      inactiveInvoices: { count: 1, amount: 500_000 },
+      offsetImbalance: 0,
+    },
+    months: [
+      {
+        month: "2026-12",
+        invoiced: 2_160_000,
+        collected: 1_080_000,
+        balance: 1_080_000,
+        collectionRate: 50,
+      },
+    ],
+  });
   return client;
 };
 
@@ -130,6 +165,14 @@ export const PartnerInvoices: Story = {
 };
 export const PartnerLines: Story = {
   render: () => <InvoicePartnerLinesPanel invoice={PARTNER} />,
+};
+export const PartnerDebt: Story = {
+  render: () => <InvoicePartnerDebtPanel invoice={PARTNER} />,
+};
+export const PartnerDebtNoTaxCode: Story = {
+  render: () => (
+    <InvoicePartnerDebtPanel invoice={{ taxCode: "", direction: "IN" }} />
+  ),
 };
 export const HistoryLoadFailed: Story = {
   render: () => (

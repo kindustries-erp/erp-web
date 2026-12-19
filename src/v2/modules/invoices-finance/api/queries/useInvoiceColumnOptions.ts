@@ -67,3 +67,11 @@ export const createPartnerLineFetchOptions =
     toFetchOptionsResult(
       await invoiceDrawerApi.partnerLineOptions(scope, params),
     );
+
+/** Giá trị lọc cột của bảng kê gom theo mặt hàng. */
+export const createPartnerItemFetchOptions =
+  (scope: InvoicePartnerScope): V2FetchOptions =>
+  async (params) =>
+    toFetchOptionsResult(
+      await invoiceDrawerApi.partnerItemOptions(scope, params),
+    );
