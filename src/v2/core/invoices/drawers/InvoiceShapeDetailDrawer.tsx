@@ -58,7 +58,11 @@ export const InvoiceShapeDetailDrawer: React.FC<
     (subTabOf(state.tab) === "accounting" && !panels?.accounting) ||
     (subTabOf(state.tab) === "linked" && !panels?.traceability && !netoffTab) ||
     (state.tab === "history" && !panels?.history);
-  const activeTab = hidden ? "info" : state.tab;
+  const visibleTab = hidden ? "info" : state.tab;
+  const activeTab =
+    visibleTab === "partnerLines" && !panels?.partnerLines
+      ? "partner"
+      : visibleTab;
   const changeTab = (next: InvoiceDetailTabKey) => {
     state.setTab(next);
     onTabChange?.(next);

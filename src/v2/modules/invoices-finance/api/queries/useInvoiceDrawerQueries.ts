@@ -1,7 +1,14 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { InvoiceDirection } from "@/v2/core/invoices";
-import { toInvoiceRow } from "../adapters/invoiceRowAdapter";
-import { invoiceDrawerApi } from "../invoiceDrawerApi";
+import type { V2TableQuery } from "@/v2/shared/types/v2-table";
+import {
+  toInvoicePartnerLine,
+  toInvoiceRow,
+} from "../adapters/invoiceRowAdapter";
+import {
+  invoiceDrawerApi,
+  type InvoicePartnerScope,
+} from "../invoiceDrawerApi";
 
 /** Đều dưới `finance-invoices` để lưu, đồng bộ hay tải tệp xong thì làm mới cùng lúc. */
 const key = (name: string, ...parts: unknown[]) => [
@@ -49,5 +56,31 @@ export const usePartnerInvoicesQuery = (
       };
     },
     enabled: Boolean(taxCode),
+    placeholderData: keepPreviousData,
+  });
+
+/** Khóa cache của bảng kê dòng hàng (story nạp dữ liệu theo khóa này). */
+export const partnerLinesQueryKey = (
+  scope: InvoicePartnerScope,
+  query: V2TableQuery,
+) => key("partner-lines", scope.taxCode, scope.direction, query);
+
+/** Bảng kê dòng hàng của mọi hóa đơn cùng đối tác, cùng chiều. */
+export const usePartnerLinesQuery = (
+  scope: InvoicePartnerScope,
+  query: V2TableQuery,
+) =>
+  useQuery({
+    queryKey: partnerLinesQueryKey(scope, query),
+    queryFn: async () => {
+      const res = await invoiceDrawerApi.partnerLines(scope, query);
+      return {
+        items: res.items.map(toInvoicePartnerLine),
+        total: res.pagination.total,
+        summaries: res.summaries,
+        notes: res.extraData,
+      };
+    },
+    enabled: Boolean(scope.taxCode),
     placeholderData: keepPreviousData,
   });

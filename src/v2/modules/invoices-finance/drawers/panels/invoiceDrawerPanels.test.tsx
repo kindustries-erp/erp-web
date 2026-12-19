@@ -8,10 +8,15 @@ import type { JournalEntry } from "@/v2/core/journal-entries";
 import { invoiceDrawerApi } from "../../api/invoiceDrawerApi";
 import { InvoiceAccountingPanel } from "./InvoiceAccountingPanel";
 import { InvoicePartnerInvoicesPanel } from "./InvoicePartnerInvoicesPanel";
+import { InvoicePartnerLinesPanel } from "./InvoicePartnerLinesPanel";
 import { openInvoiceDocument } from "./openInvoiceDocument";
 
 vi.mock("../../api/invoiceDrawerApi", () => ({
-  invoiceDrawerApi: { journalEntry: vi.fn(), partnerInvoices: vi.fn() },
+  invoiceDrawerApi: {
+    journalEntry: vi.fn(),
+    partnerInvoices: vi.fn(),
+    partnerLines: vi.fn(),
+  },
 }));
 vi.mock("./openInvoiceDocument", () => ({ openInvoiceDocument: vi.fn() }));
 
@@ -99,5 +104,68 @@ describe("InvoicePartnerInvoicesPanel", () => {
     );
     expect(screen.getByText(/không có mã số thuế/)).toBeInTheDocument();
     await waitFor(() => expect(api.partnerInvoices).not.toHaveBeenCalled());
+  });
+});
+
+describe("InvoicePartnerLinesPanel", () => {
+  it("tải theo MST và chiều, hiện dòng hàng, tổng từ server và ghi chú", async () => {
+    api.partnerLines.mockResolvedValue({
+      items: [
+        {
+          id: "l1",
+          invoiceId: "i2",
+          invoiceNo: "1474",
+          description: "Lốp xe",
+          isCounted: true,
+          quantity: 2,
+          preVatAmount: 1000,
+          totalAmount: 1080,
+        },
+      ],
+      pagination: { page: 1, pageSize: 50, total: 120, totalPages: 3 },
+      summaries: {
+        totalAmount: {
+          total: 999999,
+          pageSubtotal: 987654,
+          cumulative: 987654,
+        },
+      },
+      extraData: {
+        excludedLines: { count: 3, invoiceCount: 1, totalAmount: 500 },
+        unmatchedInvoices: 0,
+      },
+    } as unknown as Awaited<ReturnType<typeof invoiceDrawerApi.partnerLines>>);
+    renderPanel(
+      <InvoicePartnerLinesPanel
+        invoice={{ taxCode: "0101", direction: "IN" }}
+      />,
+    );
+    expect(await screen.findByText("Lốp xe")).toBeInTheDocument();
+    expect(screen.getByText(/987\.654/)).toBeInTheDocument();
+    expect(screen.getByText(/3 dòng của 1 HĐ/)).toBeInTheDocument();
+    expect(api.partnerLines).toHaveBeenCalledWith(
+      { taxCode: "0101", direction: "IN" },
+      expect.objectContaining({
+        page: 1,
+        pageSize: 50,
+        summaryKeys: [
+          "quantity",
+          "discountAmount",
+          "preVatAmount",
+          "vatAmount",
+          "totalAmount",
+        ],
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "1474" }));
+    expect(openInvoiceDocument).toHaveBeenCalledWith("i2");
+  });
+
+  it("không có mã số thuế thì báo rõ, không gọi API", () => {
+    renderPanel(
+      <InvoicePartnerLinesPanel invoice={{ taxCode: "", direction: "OUT" }} />,
+    );
+    expect(screen.getByText(/không có mã số thuế/)).toBeInTheDocument();
+    expect(api.partnerLines).not.toHaveBeenCalled();
   });
 });

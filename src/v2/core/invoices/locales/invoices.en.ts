@@ -158,6 +158,7 @@ export const invoicesEn = {
   items: {
     title: "Goods and services details",
     name: "Description",
+    itemCode: "Item code",
     unit: "Unit",
     quantity: "Qty",
     quantityFull: "Quantity",
@@ -240,6 +241,7 @@ export const invoicesEn = {
     title: "Linked document map",
   },
   partnerInvoices: {
+    tabsLabel: "Partner data",
     titleIn: "Invoices from this supplier",
     titleOut: "Invoices to this customer",
     empty: "No invoices",
@@ -247,6 +249,16 @@ export const invoicesEn = {
     loading: "Loading invoices...",
     loadFailed: "Could not load invoices",
     current: "Viewing",
+  },
+  partnerLines: {
+    title: "Goods & services",
+    search: "Search invoice no., item code, description...",
+    empty: "No line items",
+    loadFailed: "Could not load goods and services",
+    excluded:
+      "Totals exclude {{count}} lines from {{invoices}} replaced/cancelled invoices: {{amount}}",
+    unmatched:
+      "{{count}} invoices have line totals that differ from the header",
   },
   history: {
     title: "History & review",

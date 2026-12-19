@@ -225,6 +225,34 @@ describe("InvoiceShapeDetailDrawer", () => {
     expect(screen.getByText("sơ đồ")).toBeInTheDocument();
   });
 
+  it("tab đối tác có hai tab con; khóa partnerLines mở thẳng bảng kê", () => {
+    const onTabChange = vi.fn();
+    const { unmount } = renderDrawer({
+      initialTab: "partnerLines",
+      onTabChange,
+      panels: {
+        partnerInvoices: <p>ds hóa đơn</p>,
+        partnerLines: <p>ds dòng</p>,
+      },
+    });
+    expect(screen.getByText("ds dòng")).toBeInTheDocument();
+    expect(screen.queryByText("ds hóa đơn")).toBeNull();
+    fireEvent.click(
+      screen.getByRole("tab", { name: "Hóa đơn cùng nhà cung cấp" }),
+    );
+    expect(screen.getByText("ds hóa đơn")).toBeInTheDocument();
+    expect(onTabChange).toHaveBeenLastCalledWith("partner");
+    unmount();
+
+    // Module không cấp bảng kê thì về danh sách hóa đơn, không để trống.
+    renderDrawer({
+      initialTab: "partnerLines",
+      panels: { partnerInvoices: <p>ds hóa đơn</p> },
+    });
+    expect(screen.getByText("ds hóa đơn")).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Bảng kê HHDV" })).toBeNull();
+  });
+
   it("tab cấn trừ bị ẩn thì mở Chi tiết hóa đơn thay vì để trống", () => {
     renderDrawer({ initialTab: "netoff" });
     expect(screen.getByText("Phổ Quang")).toBeInTheDocument();

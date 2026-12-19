@@ -5,7 +5,7 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { InvoiceDetailTabKey, InvoiceRow } from "../domain/invoice.types";
 import { InvoiceDetailPane } from "./InvoiceDetailPane";
 import { InvoiceDrawerSidePanel } from "./InvoiceDrawerSidePanel";
-import { InvoicePartnerInfoView } from "./InvoicePartnerInfoView";
+import { InvoicePartnerPane } from "./InvoicePartnerPane";
 import type { InvoiceDrawerState } from "./InvoiceShapeDetailDrawer.hook";
 import type { InvoiceShapeDetailDrawerProps } from "./InvoiceShapeDetailDrawer.type";
 
@@ -89,10 +89,13 @@ export function useInvoiceDrawerTabs({
       icon: Users,
       hideRightPanel: true,
       content: (
-        <div className="flex flex-col gap-4">
-          <InvoicePartnerInfoView invoice={invoice} />
-          {panels.partnerInvoices}
-        </div>
+        <InvoicePartnerPane
+          invoice={invoice}
+          tab={tab}
+          onTabChange={onTabChange}
+          invoices={panels.partnerInvoices}
+          lines={panels.partnerLines}
+        />
       ),
     },
     ...(panels.history

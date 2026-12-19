@@ -7,6 +7,8 @@ import type {
   InvoiceDto,
   InvoiceItemDto,
   InvoiceLineItem,
+  InvoicePartnerLine,
+  InvoicePartnerLineDto,
   InvoiceSummariesDto,
 } from "@/v2/core/invoices";
 import { resolveBranchIds } from "@/v2/shared/utils/branchIds";
@@ -32,6 +34,18 @@ const toInvoiceLineItem = (item: InvoiceItemDto): InvoiceLineItem => ({
   totalAmount: toAmount(item.totalAmount),
   lineKind: item.lineKind ?? null,
   computedFields: item.computedFields ?? [],
+});
+
+/** Một dòng của bảng kê dòng hàng theo đối tác */
+export const toInvoicePartnerLine = (
+  line: InvoicePartnerLineDto,
+): InvoicePartnerLine => ({
+  ...toInvoiceLineItem(line),
+  invoiceId: line.invoiceId,
+  invoiceNo: line.invoiceNo ?? "",
+  serialNo: line.serialNo ?? "",
+  invoiceDate: line.invoiceDate ?? "",
+  isCounted: line.isCounted,
 });
 
 /** Chuyển một dòng API sang shape cột V2 (`FakeInvoice`) */

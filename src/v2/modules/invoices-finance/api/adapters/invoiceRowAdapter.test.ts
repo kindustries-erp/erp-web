@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { toInvoiceRow, toInvoiceSummary } from "./invoiceRowAdapter";
+import {
+  toInvoicePartnerLine,
+  toInvoiceRow,
+  toInvoiceSummary,
+} from "./invoiceRowAdapter";
 
 describe("toInvoiceRow", () => {
   it("uses the seller for IN invoices and the buyer for OUT invoices", () => {
@@ -195,5 +199,31 @@ describe("toInvoiceSummary", () => {
 
   it("returns an empty object when summaries are missing", () => {
     expect(toInvoiceSummary(undefined)).toEqual({});
+  });
+});
+
+describe("toInvoicePartnerLine", () => {
+  it("giữ dấu tiền API trả và thông tin hóa đơn của dòng", () => {
+    expect(
+      toInvoicePartnerLine({
+        id: "l1",
+        invoiceId: "i1",
+        invoiceNo: "1474",
+        isCounted: false,
+        lineKind: "DISCOUNT",
+        preVatAmount: -100,
+        totalAmount: -108,
+      }),
+    ).toMatchObject({
+      id: "l1",
+      invoiceId: "i1",
+      invoiceNo: "1474",
+      serialNo: "",
+      isCounted: false,
+      preVatAmount: -100,
+      totalAmount: -108,
+      unitPrice: null,
+      computedFields: [],
+    });
   });
 });

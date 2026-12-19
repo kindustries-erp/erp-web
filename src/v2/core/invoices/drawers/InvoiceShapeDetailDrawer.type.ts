@@ -29,6 +29,8 @@ export interface InvoiceDrawerPanels {
   traceability?: React.ReactNode;
   /** Danh sách hóa đơn cùng đối tác */
   partnerInvoices?: React.ReactNode;
+  /** Bảng kê dòng hàng của các hóa đơn cùng đối tác */
+  partnerLines?: React.ReactNode;
   history?: React.ReactNode;
   historyCount?: number;
 }

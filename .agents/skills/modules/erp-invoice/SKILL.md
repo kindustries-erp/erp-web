@@ -500,14 +500,20 @@ bun run lint:check
 
 **Drawer** (`core/invoices/drawers/InvoiceShapeDetailDrawer`, XL, `TWO_COLUMNS`):
 - Tab chính: Chi tiết | Chi tiết theo Nhà cung cấp/Khách hàng | Lịch sử & Kiểm duyệt. Tab con của Chi tiết: Chi tiết hóa đơn | Hạch toán | Chứng từ liên kết.
-- Trạng thái chỉ có một key `InvoiceDetailTabKey` (`info`, `items`, `documents`, `accounting`, `netoff`, `partner`, `history`); vị trí suy ra ở `invoiceDrawerTabs.rule.ts`. Link cũ giữ nguyên key, chuỗi từ URL hoặc mini view qua `toInvoiceDetailTabKey`.
-- Core không gọi API: module truyền `panels` (`accounting`, `traceability`, `partnerInvoices`, `history`, `historyCount`), `netoffTab`, `menuItems`, `originalPdfSection`, `onOpenInvoice`. Thiếu panel thì tab tương ứng ẩn; tab đang chọn bị ẩn thì về Chi tiết hóa đơn.
+- Trạng thái chỉ có một key `InvoiceDetailTabKey` (`info`, `items`, `documents`, `accounting`, `netoff`, `partner`, `partnerLines`, `history`); vị trí suy ra ở `invoiceDrawerTabs.rule.ts`. Link cũ giữ nguyên key, chuỗi từ URL hoặc mini view qua `toInvoiceDetailTabKey`.
+- Core không gọi API: module truyền `panels` (`accounting`, `traceability`, `partnerInvoices`, `partnerLines`, `history`, `historyCount`), `netoffTab`, `menuItems`, `originalPdfSection`, `onOpenInvoice`. Thiếu panel thì tab tương ứng ẩn; tab đang chọn bị ẩn thì về Chi tiết hóa đơn.
 - Module ghép ở `drawers/InvoiceDrawerWithNetoff.tsx` + `drawers/panels/*`, API ở `api/invoiceDrawerApi.ts`, query key dưới `finance-invoices` để `invalidateInvoiceLists` làm mới cùng lúc. 403 cấn trừ chỉ ẩn phần cấn trừ, sơ đồ chứng từ vẫn còn.
 - Lịch sử = nhật ký `audit-logs/INVOICE/:id/timeline` + mốc suy từ dữ liệu (tạo, cập nhật, duyệt hạch toán), gộp ở `invoiceHistory.helper.ts`.
 
 **Số tiền dòng hàng:** web chỉ hiển thị `computedFields` của API (ô có ⚠ kèm công thức, `InvoiceComputedAmount`), không tự tính. Dòng `lineKind = DISCOUNT` hiện số âm (`toSignedLineAmounts`). Tổng cộng lấy từ đầu hóa đơn; cộng dòng lệch thì có ghi chú (`invoiceLinesDifference`).
 
 **Bảng hóa đơn** (`invoiceColumns.money.tsx`): Tiền hàng − Chiết khấu = Trước thuế; Trước thuế + Thuế = Tổng tiền; dấu (−), (+) ghi ở tên cột. Cột Chiết khấu (bảng và dòng hàng) giữ đúng số của XML và DB nên lọc, sắp xếp theo số nhìn thấy. Trạng thái 4 và 6 gạch ngang, `summary.accessor` trả 0, phần đã loại hiện ở đầu bảng (`extraData.excludedInvoices` → `InvoiceExcludedNote`, qua `note` của `V2ModuleListData`). "Còn …" dưới Tổng tiền là giá trị sau điều chỉnh, chỉ để xem, không cộng.
+
+**Bảng kê HHDV theo đối tác** (2026-12-19, KINDU-5317): tab con `partnerLines` trong tab theo đối tác, ghép ở `drawers/InvoicePartnerPane.tsx` của core.
+- Cột và ghi chú ở core `organisms/invoice-partner-lines/`; bảng, query và gợi ý bộ lọc ở module `drawers/panels/InvoicePartnerLinesPanel(.hook)`. API `GET /api/v2/invoices/lines` và `/lines/column-options`, luôn gửi `direction` + `partner_tax_code`. HĐ không có MST đối tác thì báo rõ, không gọi API.
+- Lọc, sắp xếp, phân trang và tổng đều ở server, theo đúng số đang hiển thị. Dòng của HĐ bị thay thế/hủy gạch ngang, không vào tổng; phần đã loại và số HĐ lệch tổng ở `extraData` → `InvoicePartnerLinesNotes`.
+- Dòng chiết khấu cũ do API nhận ra và trả `lineKind = DISCOUNT`; web không tự đoán theo diễn giải.
+- Chưa làm: tổng hợp theo mặt hàng, xuất Excel, "Biến động & Phân tích".
 
 ## Hóa đơn V2: nút "Đồng bộ" + dropdown (2026-12-18, Plane module `invoices-v2-actions`)
 

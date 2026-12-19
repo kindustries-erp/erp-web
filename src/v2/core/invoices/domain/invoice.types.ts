@@ -11,6 +11,7 @@ export type InvoiceDetailTabKey =
   | "info"
   | "items"
   | "partner"
+  | "partnerLines"
   | "documents"
   | "netoff"
   | "accounting"
@@ -76,6 +77,16 @@ export interface InvoiceLineItem {
   totalAmount: number;
   lineKind?: InvoiceLineKind | null;
   computedFields: InvoiceComputedField[];
+}
+
+/** Dòng hàng trong bảng kê của nhiều hóa đơn; tiền của dòng chiết khấu là số âm. */
+export interface InvoicePartnerLine extends InvoiceLineItem {
+  invoiceId: string;
+  invoiceNo: string;
+  serialNo: string;
+  invoiceDate: string;
+  /** `false` = hóa đơn bị thay thế hoặc đã hủy, không cộng vào tổng */
+  isCounted: boolean;
 }
 
 export interface InvoiceRow {
@@ -176,6 +187,15 @@ export interface InvoiceItemDto {
   computedFields?: InvoiceComputedField[] | null;
 }
 
+/** Một dòng của `GET /api/v2/invoices/lines` */
+export interface InvoicePartnerLineDto extends InvoiceItemDto {
+  invoiceId: string;
+  invoiceNo?: string | null;
+  serialNo?: string | null;
+  invoiceDate?: string | null;
+  isCounted: boolean;
+}
+
 /** Một dòng hóa đơn từ API `/api/v2/invoices`; số tiền API có thể trả dạng chuỗi decimal */
 export interface InvoiceDto {
   id: string;
@@ -248,6 +268,20 @@ export interface InvoiceListResponseDto {
   pagination: V2PaginationMeta;
   summaries: InvoiceSummariesDto;
   extraData?: { excludedInvoices?: InvoiceExcludedSummary | null } | null;
+}
+
+/** Phần không nằm trong dòng tổng của bảng kê dòng hàng */
+export interface InvoiceLinesNotes {
+  excludedLines: InvoiceExcludedSummary & { invoiceCount: number };
+  /** Số hóa đơn có tổng các dòng lệch đầu hóa đơn */
+  unmatchedInvoices: number;
+}
+
+export interface InvoicePartnerLinesResponseDto {
+  items: InvoicePartnerLineDto[];
+  pagination: V2PaginationMeta;
+  summaries: InvoiceSummariesDto;
+  extraData: InvoiceLinesNotes;
 }
 
 export type InvoiceColumnOptionDto = string | { value: string; label: string };

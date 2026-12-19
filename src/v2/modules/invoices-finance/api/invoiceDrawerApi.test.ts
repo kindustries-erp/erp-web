@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
+import { TableSortState } from "@/v2/shared/types/v2-table";
 import { invoiceDrawerApi } from "./invoiceDrawerApi";
 
 vi.mock("@/v2/shared/api/v2HttpClient", () => ({
@@ -37,6 +38,56 @@ describe("invoiceDrawerApi", () => {
         sort: "-invoiceDate",
       },
     });
+  });
+
+  it("bảng kê dòng hàng và gợi ý lọc luôn kèm MST và chiều", async () => {
+    http.get.mockResolvedValue({ data: { items: [] } });
+    const scope = { taxCode: "0101", direction: "OUT" } as const;
+    await invoiceDrawerApi.partnerLines(scope, {
+      page: 1,
+      pageSize: 50,
+      sorts: [{ columnKey: "totalAmount", direction: TableSortState.DESC }],
+      columnFilters: { unit: ["Cái"] },
+      columnSearch: {},
+      columnOperators: {},
+      dateRanges: {},
+      search: " lốp ",
+      summaryKeys: ["totalAmount"],
+    });
+    await invoiceDrawerApi.partnerLineOptions(scope, {
+      columnKey: "unit",
+      search: "",
+      pageParam: 2,
+      filtersStr: '{"itemCode":["A1"]}',
+    });
+    expect(http.get.mock.calls).toEqual([
+      [
+        "/api/v2/invoices/lines",
+        {
+          params: expect.objectContaining({
+            partner_tax_code: "0101",
+            direction: "OUT",
+            pageSize: 50,
+            search: "lốp",
+            sort: "-totalAmount",
+            column_filters: '{"unit":["Cái"]}',
+            summary_keys: "totalAmount",
+          }),
+        },
+      ],
+      [
+        "/api/v2/invoices/lines/column-options",
+        {
+          params: expect.objectContaining({
+            partner_tax_code: "0101",
+            direction: "OUT",
+            column: "unit",
+            page: 2,
+            filters: '{"itemCode":["A1"]}',
+          }),
+        },
+      ],
+    ]);
   });
 
   it("đồng bộ một hóa đơn trả cảnh báo", async () => {

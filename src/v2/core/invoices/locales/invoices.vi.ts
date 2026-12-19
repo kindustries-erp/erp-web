@@ -156,6 +156,7 @@ export const invoicesVi = {
   items: {
     title: "Bảng kê chi tiết hàng hóa & dịch vụ",
     name: "Diễn giải",
+    itemCode: "Mã hàng",
     unit: "ĐVT",
     quantity: "SL",
     quantityFull: "Số lượng",
@@ -234,6 +235,7 @@ export const invoicesVi = {
     title: "Sơ đồ chứng từ liên kết",
   },
   partnerInvoices: {
+    tabsLabel: "Dữ liệu theo đối tác",
     titleIn: "Hóa đơn cùng nhà cung cấp",
     titleOut: "Hóa đơn cùng khách hàng",
     empty: "Không có hóa đơn nào",
@@ -241,6 +243,15 @@ export const invoicesVi = {
     loading: "Đang tải danh sách hóa đơn...",
     loadFailed: "Không tải được danh sách hóa đơn",
     current: "Đang xem",
+  },
+  partnerLines: {
+    title: "Bảng kê HHDV",
+    search: "Tìm số HĐ, mã hàng, diễn giải...",
+    empty: "Không có dòng hàng nào",
+    loadFailed: "Không tải được bảng kê hàng hóa, dịch vụ",
+    excluded:
+      "Tổng đã loại {{count}} dòng của {{invoices}} HĐ bị thay thế/hủy: {{amount}}",
+    unmatched: "{{count}} HĐ có tổng các dòng lệch đầu hóa đơn",
   },
   history: {
     title: "Lịch sử & Kiểm duyệt",

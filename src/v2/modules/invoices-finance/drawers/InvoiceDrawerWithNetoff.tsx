@@ -14,6 +14,7 @@ import { InvoiceDrawerNetoffTab } from "./InvoiceDrawerNetoffTab";
 import { InvoiceAccountingPanel } from "./panels/InvoiceAccountingPanel";
 import { InvoiceHistoryPanel } from "./panels/InvoiceHistoryPanel";
 import { InvoicePartnerInvoicesPanel } from "./panels/InvoicePartnerInvoicesPanel";
+import { InvoicePartnerLinesPanel } from "./panels/InvoicePartnerLinesPanel";
 import { InvoiceTraceabilityPanel } from "./panels/InvoiceTraceabilityPanel";
 import { openInvoiceDocument } from "./panels/openInvoiceDocument";
 import { useInvoiceDrawerMenu } from "./panels/useInvoiceDrawerMenu";
@@ -83,6 +84,12 @@ export function InvoiceDrawerWithNetoff(
                 ),
                 partnerInvoices: (
                   <InvoicePartnerInvoicesPanel
+                    key={invoice.id}
+                    invoice={invoice}
+                  />
+                ),
+                partnerLines: (
+                  <InvoicePartnerLinesPanel
                     key={invoice.id}
                     invoice={invoice}
                   />

@@ -1,10 +1,17 @@
 import type {
+  InvoiceColumnOptionsResponseDto,
   InvoiceDirection,
   InvoiceListResponseDto,
+  InvoicePartnerLinesResponseDto,
 } from "@/v2/core/invoices";
 import type { JournalEntry } from "@/v2/core/journal-entries";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import type { TraceabilityGraphData } from "@/v2/shared/components/organisms/v2-document-traceability";
+import type {
+  V2FetchOptionsParams,
+  V2TableQuery,
+} from "@/v2/shared/types/v2-table";
+import { toTableParams } from "./adapters/invoiceQueryAdapter";
 import type {
   InvoiceAuditEntryDto,
   InvoiceSyncDetailDto,
@@ -19,12 +26,20 @@ const SYNC_TIMEOUT = 2 * 60 * 1000;
 const url = (id: string, path: string) =>
   `${BASE}/${encodeURIComponent(id)}/${path}`;
 
-export interface PartnerInvoicesParams {
+export interface InvoicePartnerScope {
   taxCode: string;
   direction: InvoiceDirection;
+}
+
+export interface PartnerInvoicesParams extends InvoicePartnerScope {
   page: number;
   pageSize: number;
 }
+
+const toScopeParams = (scope: InvoicePartnerScope) => ({
+  partner_tax_code: scope.taxCode,
+  direction: scope.direction,
+});
 
 /** Dữ liệu riêng của drawer hóa đơn: bút toán, chứng từ liên kết, nhật ký, đồng bộ một hóa đơn. */
 export const invoiceDrawerApi = {
@@ -55,13 +70,44 @@ export const invoiceDrawerApi = {
   ): Promise<InvoiceListResponseDto> => {
     const { data } = await v2HttpClient.get<InvoiceListResponseDto>(BASE, {
       params: {
-        partner_tax_code: params.taxCode,
-        direction: params.direction,
+        ...toScopeParams(params),
         page: params.page,
         pageSize: params.pageSize,
         sort: "-invoiceDate",
       },
     });
+    return data;
+  },
+
+  /** Dòng hàng của mọi hóa đơn cùng đối tác, cùng chiều */
+  partnerLines: async (
+    scope: InvoicePartnerScope,
+    query: V2TableQuery,
+  ): Promise<InvoicePartnerLinesResponseDto> => {
+    const { data } = await v2HttpClient.get<InvoicePartnerLinesResponseDto>(
+      `${BASE}/lines`,
+      { params: { ...toTableParams(query), ...toScopeParams(scope) } },
+    );
+    return data;
+  },
+
+  partnerLineOptions: async (
+    scope: InvoicePartnerScope,
+    options: V2FetchOptionsParams,
+  ): Promise<InvoiceColumnOptionsResponseDto> => {
+    const { data } = await v2HttpClient.get<InvoiceColumnOptionsResponseDto>(
+      `${BASE}/lines/column-options`,
+      {
+        params: {
+          ...toScopeParams(scope),
+          column: options.columnKey,
+          search: options.search || undefined,
+          page: options.pageParam,
+          pageSize: 20,
+          filters: options.filtersStr,
+        },
+      },
+    );
     return data;
   },
 

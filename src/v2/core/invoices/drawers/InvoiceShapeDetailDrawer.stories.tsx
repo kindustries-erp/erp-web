@@ -74,6 +74,7 @@ export const WithModulePanels: Story = {
       accounting: <p>Bút toán do module cấp</p>,
       traceability: <p>Sơ đồ chứng từ do module cấp</p>,
       partnerInvoices: <p>Hóa đơn cùng đối tác do module cấp</p>,
+      partnerLines: <p>Bảng kê dòng hàng do module cấp</p>,
       history: <p>Lịch sử do module cấp</p>,
       historyCount: 3,
     },

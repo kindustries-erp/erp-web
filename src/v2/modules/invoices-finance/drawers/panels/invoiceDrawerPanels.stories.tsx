@@ -1,9 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { InvoiceRow } from "@/v2/core/invoices";
+import type { InvoicePartnerLine, InvoiceRow } from "@/v2/core/invoices";
 import { InvoiceAccountingPanel } from "./InvoiceAccountingPanel";
 import { InvoiceHistoryPanel } from "./InvoiceHistoryPanel";
+import { partnerLinesQueryKey } from "../../api/queries/useInvoiceDrawerQueries";
 import { InvoicePartnerInvoicesPanel } from "./InvoicePartnerInvoicesPanel";
+import { InvoicePartnerLinesPanel } from "./InvoicePartnerLinesPanel";
+import { partnerLinesInitialQuery } from "./InvoicePartnerLinesPanel.hook";
 
 const row = (id: string, over: Partial<InvoiceRow> = {}) =>
   ({
@@ -18,6 +21,33 @@ const row = (id: string, over: Partial<InvoiceRow> = {}) =>
     totalAmount: 1_080_000,
     ...over,
   }) as unknown as InvoiceRow;
+
+const line = (
+  id: string,
+  over: Partial<InvoicePartnerLine> = {},
+): InvoicePartnerLine => ({
+  id,
+  invoiceId: "1474",
+  invoiceNo: "1474",
+  serialNo: "C26TAA",
+  invoiceDate: "2026-12-01",
+  isCounted: true,
+  lineNo: 1,
+  itemCode: "LOP-19",
+  description: "Lốp xe 225/55R19",
+  unit: "Cái",
+  quantity: 2,
+  unitPrice: 500_000,
+  discountAmount: 0,
+  preVatAmount: 1_000_000,
+  vatRate: 0.08,
+  vatAmount: 80_000,
+  totalAmount: 1_080_000,
+  computedFields: [],
+  ...over,
+});
+
+const PARTNER = { taxCode: "0101243150", direction: "IN" } as const;
 
 /** Nạp sẵn dữ liệu để không gọi API. */
 const seeded = () => {
@@ -39,6 +69,38 @@ const seeded = () => {
   client.setQueryData(
     ["finance-invoices", "partner", "0101243150", "IN", 1, 20],
     { items: [row("1474"), row("1739", { taxInvoiceStatus: 4 })], total: 2 },
+  );
+  client.setQueryData(
+    partnerLinesQueryKey(PARTNER, {
+      ...partnerLinesInitialQuery(),
+      summaryKeys: [
+        "quantity",
+        "discountAmount",
+        "preVatAmount",
+        "vatAmount",
+        "totalAmount",
+      ],
+    }),
+    {
+      items: [
+        line("l1", { computedFields: ["vatAmount", "totalAmount"] }),
+        line("l2", {
+          lineKind: "DISCOUNT",
+          itemCode: null,
+          description: "Chiết khấu thương mại",
+          preVatAmount: -100_000,
+          vatAmount: -8_000,
+          totalAmount: -108_000,
+        }),
+        line("l3", { invoiceNo: "1739", isCounted: false }),
+      ],
+      total: 3,
+      summaries: {},
+      notes: {
+        excludedLines: { count: 1, invoiceCount: 1, totalAmount: 1_080_000 },
+        unmatchedInvoices: 1,
+      },
+    },
   );
   return client;
 };
@@ -65,6 +127,9 @@ export const AccountingEmpty: Story = {
 };
 export const PartnerInvoices: Story = {
   render: () => <InvoicePartnerInvoicesPanel invoice={row("1474")} />,
+};
+export const PartnerLines: Story = {
+  render: () => <InvoicePartnerLinesPanel invoice={PARTNER} />,
 };
 export const HistoryLoadFailed: Story = {
   render: () => (
