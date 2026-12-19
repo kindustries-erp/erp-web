@@ -40,6 +40,10 @@ export function useCashflowManagementMutations() {
       api.createManual(payload),
     onSuccess: invalidate,
   });
+  // Chỉ đọc: không làm mới cache.
+  const previewImport = useMutation({
+    mutationFn: (input: CashflowImportInput) => importApi.previewImport(input),
+  });
   const importStatement = useMutation({
     mutationFn: (input: CashflowImportInput) =>
       importApi.importStatement(input),
@@ -55,6 +59,7 @@ export function useCashflowManagementMutations() {
     link,
     unlink,
     createManual,
+    previewImport,
     importStatement,
     rollbackBatch,
   };

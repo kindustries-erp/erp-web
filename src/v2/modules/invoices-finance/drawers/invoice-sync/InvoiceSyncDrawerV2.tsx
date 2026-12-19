@@ -1,6 +1,6 @@
 import * as React from "react";
 import { InvoiceSyncDrawer } from "@/v2/core/invoices";
-import { V2DrawerRowList } from "@/v2/shared/components";
+import { V2DrawerRowList, V2Text } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { InvoiceSyncDirection } from "../../api/dtos/invoiceSync.dto";
 import { useInvoiceSyncDrawerV2 } from "./InvoiceSyncDrawerV2.hook";
@@ -20,8 +20,8 @@ export interface InvoiceSyncDrawerV2Props {
 }
 
 /**
- * Drawer đồng bộ hóa đơn của invoices-v2: dùng drawer trình bày của core,
- * nối API route V1 (backend chạy V2) và terminal SSE theo `runId`.
+ * Drawer đồng bộ hóa đơn của invoices-v2: dùng drawer trình bày của core, gọi route V2
+ * `einvoice-sync-finance` và hiện terminal của lượt đang theo dõi (kể cả lượt chạy nền).
  */
 export const InvoiceSyncDrawerV2: React.FC<InvoiceSyncDrawerV2Props> = ({
   open,
@@ -44,8 +44,15 @@ export const InvoiceSyncDrawerV2: React.FC<InvoiceSyncDrawerV2Props> = ({
   return (
     <InvoiceSyncDrawer
       open={open}
-      onClose={onClose}
+      onClose={s.handleClose}
       confirmOnClose={s.confirmOnClose}
+      runNotice={
+        s.runNotice ? (
+          <V2Text variant="body-sm" color="muted">
+            {s.runNotice}
+          </V2Text>
+        ) : undefined
+      }
       direction={s.direction}
       onDirectionChange={s.setDirection}
       method={s.method}

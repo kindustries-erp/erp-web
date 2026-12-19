@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const netoff = vi.hoisted(() => ({
   detail: vi.fn(),
   suggestions: vi.fn(),
+  preview: vi.fn(),
   allocate: vi.fn(),
   reverse: vi.fn(),
   partner: vi.fn(),
@@ -21,6 +22,15 @@ import { CashflowDrawerNetoff } from "./CashflowManagementDrawer.netoff";
 import { useCashflowDrawerNetoff } from "./CashflowManagementDrawer.netoff.hook";
 import { cashflowDetailFixture } from "./cashflowManagementDrawer.fixtures";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+
+const flowResult = {
+  operation: "netoff.apply",
+  dryRun: false,
+  replayed: false,
+  data: null,
+  balances: [],
+  issues: [],
+};
 
 const record = (partnerId: string | null): CashflowManagementDetail => ({
   ...cashflowDetailFixture,
@@ -76,6 +86,15 @@ const renderNetoff = (canUpdate: boolean, partnerId: string | null = "p1") =>
     </QueryClientProvider>,
   );
 
+/** Nút gửi trong hộp xác nhận, mở được sau khi server chạy thử xong. */
+const confirm = async () => {
+  const last = () =>
+    screen.getAllByRole("button", { name: /^(Cấn trừ|Net off)$/ }).slice(-1)[0];
+  await screen.findByRole("dialog");
+  await waitFor(() => expect(last()).toBeEnabled());
+  await userEvent.click(last());
+};
+
 const submit = async () => {
   await userEvent.click(
     await screen.findByRole("button", { name: /(Chọn|Select) HD-1/ }),
@@ -83,10 +102,7 @@ const submit = async () => {
   await userEvent.click(
     screen.getByRole("button", { name: /^(Cấn trừ|Net off)$/ }),
   );
-  const buttons = screen.getAllByRole("button", {
-    name: /^(Cấn trừ|Net off)$/,
-  });
-  await userEvent.click(buttons[buttons.length - 1]);
+  await confirm();
 };
 
 describe("CashflowDrawerNetoff", () => {
@@ -105,6 +121,7 @@ describe("CashflowDrawerNetoff", () => {
       },
       items: [],
     });
+    netoff.preview.mockResolvedValue({ ...flowResult, dryRun: true });
     netoff.partner.mockResolvedValue({ overview: null, proposal: [] });
     netoff.suggestions.mockResolvedValue([
       {
@@ -118,9 +135,9 @@ describe("CashflowDrawerNetoff", () => {
     ]);
   });
 
-  it("gửi số cấn kèm Idempotency-Key; gửi lại sau lỗi giữ nguyên khóa", async () => {
+  it("chạy thử trước khi gửi; server từ chối thì giữ phiếu nháp để gửi lại", async () => {
     netoff.allocate.mockRejectedValueOnce(new Error("Vượt số còn lại"));
-    netoff.allocate.mockResolvedValueOnce(undefined);
+    netoff.allocate.mockResolvedValueOnce(flowResult);
     const toast = vi.spyOn(useV2ToastStore.getState(), "showToast");
     renderNetoff(true);
 
@@ -133,18 +150,18 @@ describe("CashflowDrawerNetoff", () => {
     await userEvent.click(
       screen.getByRole("button", { name: /^(Cấn trừ|Net off)$/ }),
     );
-    const buttons = screen.getAllByRole("button", {
-      name: /^(Cấn trừ|Net off)$/,
-    });
-    await userEvent.click(buttons[buttons.length - 1]);
+    await confirm();
 
     await waitFor(() => expect(netoff.allocate).toHaveBeenCalledTimes(2));
-    const [first, second] = netoff.allocate.mock.calls;
-    expect(first[0]).toEqual({
+    const command = {
       sourceId: "v1",
       lines: [{ targetId: "i1", amount: 70 }],
-    });
-    expect(second[1]).toBe(first[1]);
+    };
+    expect(netoff.preview).toHaveBeenCalledWith(command);
+    expect(netoff.allocate.mock.calls.map(([sent]) => sent)).toEqual([
+      command,
+      command,
+    ]);
   });
 
   it("không có quyền sửa thì không tải gợi ý", async () => {
@@ -173,7 +190,7 @@ describe("CashflowDrawerNetoff", () => {
         },
       ],
     });
-    netoff.allocate.mockResolvedValue(undefined);
+    netoff.allocate.mockResolvedValue(flowResult);
     renderNetoff(true);
 
     await userEvent.click(
@@ -185,10 +202,7 @@ describe("CashflowDrawerNetoff", () => {
     await userEvent.click(
       screen.getByRole("button", { name: /^(Cấn trừ|Net off)$/ }),
     );
-    const buttons = screen.getAllByRole("button", {
-      name: /^(Cấn trừ|Net off)$/,
-    });
-    await userEvent.click(buttons[buttons.length - 1]);
+    await confirm();
     await waitFor(() => expect(netoff.allocate).toHaveBeenCalled());
     expect(netoff.allocate.mock.calls[0][0]).toEqual({
       sourceId: "v1",

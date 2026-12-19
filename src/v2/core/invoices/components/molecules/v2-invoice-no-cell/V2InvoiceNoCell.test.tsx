@@ -44,4 +44,46 @@ describe("V2InvoiceNoCell", () => {
     );
     expect(screen.getByText("—")).toBeInTheDocument();
   });
+
+  it("hiện tối đa 2 hóa đơn liên quan, bấm để mở hóa đơn kia", () => {
+    const onOpen = vi.fn();
+    const onOpenRelated = vi.fn();
+    render(
+      <V2InvoiceNoCell
+        invoice={{
+          id: "inv-3",
+          invoiceNo: "1474",
+          serialNo: "C26T",
+          taxInvoiceStatus: 5,
+          relations: ["1830", "1831", "1832"].map((invoiceNo) => ({
+            role: "ADJUSTED_BY" as const,
+            id: `id-${invoiceNo}`,
+            invoiceNo,
+          })),
+        }}
+        onOpen={onOpen}
+        onOpenRelated={onOpenRelated}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "1830" }));
+    expect(onOpenRelated).toHaveBeenCalledWith("id-1830");
+    expect(onOpen).not.toHaveBeenCalled();
+    expect(screen.queryByText("1832")).toBeNull();
+    expect(screen.getByText("+1")).toBeInTheDocument();
+  });
+
+  it("hóa đơn điều chỉnh chưa có liên kết thì cảnh báo chưa rõ hóa đơn gốc", () => {
+    render(
+      <V2InvoiceNoCell
+        invoice={{
+          id: "inv-4",
+          invoiceNo: "9",
+          serialNo: "C26T",
+          taxInvoiceStatus: 3,
+        }}
+        onOpen={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("Chưa rõ HĐ gốc")).toBeInTheDocument();
+  });
 });

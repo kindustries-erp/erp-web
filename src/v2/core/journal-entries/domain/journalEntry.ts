@@ -70,15 +70,17 @@ export interface SyncResult {
   stale: number;
   skippedRejected: number;
   missingRules: number;
-  errors: { sourceId: string; message: string }[];
 }
 
 export interface ApproveResult {
   id: string;
   ok: boolean;
-  entryNo?: string;
-  message?: string;
+  /** Số chứng từ được cấp; null khi không duyệt được, lý do nằm trong `issues`. */
+  entryNo: string | null;
 }
+
+/** Mã lỗi duyệt được phép bỏ qua bằng `acceptStale`. */
+export const SOURCE_CHANGED_ISSUE = "SOURCE_CHANGED";
 
 export type JournalFormError = "lines" | "account" | "side" | "balance";
 

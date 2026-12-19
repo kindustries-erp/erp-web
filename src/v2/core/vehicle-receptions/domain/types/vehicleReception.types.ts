@@ -62,6 +62,8 @@ export interface ReceptionListItem {
   caseId: string | null;
   /** Số RO (`cases_garage.case_code`) */
   caseCode: string | null;
+  /** Trạng thái phiếu dịch vụ đang gắn; `INTAKE` thì vẫn tạo phiếu dịch vụ được từ phiếu tiếp nhận. */
+  caseStatus?: string | null;
   status: ReceptionStatus;
   bodyType: VehicleBodyType;
   /** Khách garage (`garage_customers`); null với phiếu cũ. */

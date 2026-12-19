@@ -4,6 +4,7 @@ import type { V2ModuleTab } from "@/v2/shared/components";
 import { buildV2CompareBulkActions } from "@/v2/shared/components/organisms/v2-standard-table/utils/v2CompareBulkAction";
 import type { V2StatsResponse } from "@/v2/shared/types/v2-stats";
 import {
+  InvoiceExcludedNote,
   InvoiceShapeDashboard,
   buildInvoiceColumns,
   buildInvoiceRowActions,
@@ -114,7 +115,15 @@ const buildListTab = (
     kind: "list",
     resetKey: String(resetCount),
     initialQuery: { pageSize: 20 },
-    useData: (query) => useInvoiceList(direction, taxTab, query),
+    useData: (query) => {
+      const { excluded, ...data } = useInvoiceList(direction, taxTab, query);
+      return {
+        ...data,
+        note: excluded?.count ? (
+          <InvoiceExcludedNote excluded={excluded} />
+        ) : undefined,
+      };
+    },
     table: {
       tableId: invoiceTableId(direction),
       columns,

@@ -67,4 +67,59 @@ describe("InvoiceOriginalPdfSection", () => {
     fireEvent.change(input, { target: { files: [file] } });
     expect(onUpload).toHaveBeenCalledWith(file);
   });
+
+  it("lỗi cần tải tay: hiện loại lỗi, số lần thử và đưa ô tải lên lên trước", () => {
+    const { container } = render(
+      <InvoiceOriginalPdfSection
+        state={{
+          pdfSource: "failed",
+          pdfError: "reCAPTCHA",
+          pdfFailKind: "manual",
+          pdfAttempts: 2,
+          pdfAttemptedAt: "2026-12-18T03:40:00.000Z",
+        }}
+        lookup={lookup}
+        canEdit
+      />,
+    );
+    expect(screen.getByText("Cần tải tay")).toBeInTheDocument();
+    expect(screen.getByText(/Đã thử tự động 2 lần/)).toBeInTheDocument();
+    expect(container.querySelector("[data-manual-first]")?.className).toContain(
+      "flex-col-reverse",
+    );
+  });
+
+  it("lỗi tạm: badge sẽ tự thử lại, giữ thứ tự nút như cũ", () => {
+    const { container } = render(
+      <InvoiceOriginalPdfSection
+        state={{
+          pdfSource: "failed",
+          pdfError: "HTTP 502",
+          pdfFailKind: "retryable",
+        }}
+        canEdit
+      />,
+    );
+    expect(screen.getByText("Sẽ tự thử lại")).toBeInTheDocument();
+    expect(container.querySelector("[data-manual-first]")).toBeNull();
+  });
+
+  it("cổng không có HĐ: badge riêng; đã có PDF thì không hiện loại lỗi", () => {
+    const { rerender } = render(
+      <InvoiceOriginalPdfSection
+        state={{ pdfSource: "failed", pdfError: "x", pdfFailKind: "not_found" }}
+      />,
+    );
+    expect(screen.getByText("Cổng không có HĐ")).toBeInTheDocument();
+    rerender(
+      <InvoiceOriginalPdfSection
+        state={{
+          pdfSource: "provider_original",
+          pdfFileKey: "k",
+          pdfFailKind: null,
+        }}
+      />,
+    );
+    expect(screen.queryByText("Cổng không có HĐ")).toBeNull();
+  });
 });

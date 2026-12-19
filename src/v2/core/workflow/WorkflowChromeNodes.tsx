@@ -3,12 +3,12 @@ import { type NodeProps } from "@xyflow/react";
 
 import { LANE_HEADER_LEFT, LANE_HEADER_TOP } from "./canvasHeaderRects";
 import { WORKFLOW_ICONS } from "./workflowIcons";
-import {
-  TONE_HEX,
-  type WorkflowColumnNode as ColumnNodeType,
-  type WorkflowCornerNode as CornerNodeType,
-  type WorkflowHeadingNode as HeadingNodeType,
-  type WorkflowLaneNode as LaneNodeType,
+import { useWorkflowThemeContext } from "./useWorkflowTheme";
+import type {
+  WorkflowColumnNode as ColumnNodeType,
+  WorkflowCornerNode as CornerNodeType,
+  WorkflowHeadingNode as HeadingNodeType,
+  WorkflowLaneNode as LaneNodeType,
 } from "./WorkflowNodeCard";
 
 export function WorkflowLaneNode({
@@ -16,7 +16,7 @@ export function WorkflowLaneNode({
   width,
   height,
 }: NodeProps<LaneNodeType>) {
-  const tone = TONE_HEX[data.tone];
+  const tone = useWorkflowThemeContext().tones[data.tone];
   const isLeft = data.headerSide === "left";
   const Icon = data.icon ? WORKFLOW_ICONS[data.icon] : undefined;
 
@@ -38,7 +38,7 @@ export function WorkflowLaneNode({
       <div
         style={{
           flex: isLeft
-            ? `0 0 ${LANE_HEADER_LEFT}px`
+            ? `0 0 ${data.headerWidth ?? LANE_HEADER_LEFT}px`
             : `0 0 ${LANE_HEADER_TOP}px`,
           backgroundColor: tone.header,
           color: tone.text,
@@ -68,14 +68,15 @@ export function WorkflowColumnNode({
   width,
   height,
 }: NodeProps<ColumnNodeType>) {
+  const { header } = useWorkflowThemeContext();
   return (
     <div
       style={{
         width,
         height,
         boxSizing: "border-box",
-        borderLeft: "1px dashed #94a3b8",
-        borderRight: "1px dashed #94a3b8",
+        borderLeft: `1px dashed ${header.guide}`,
+        borderRight: `1px dashed ${header.guide}`,
         pointerEvents: "none",
       }}
     >
@@ -84,11 +85,11 @@ export function WorkflowColumnNode({
           textAlign: "center",
           fontSize: 12,
           fontWeight: 700,
-          color: "#334155",
+          color: header.text,
           padding: "12px 6px",
-          border: "1px solid #cbd5e1",
-          borderBottom: "2px solid #475569",
-          backgroundColor: "#f1f5f9",
+          border: `1px solid ${header.border}`,
+          borderBottom: `2px solid ${header.borderStrong}`,
+          backgroundColor: header.background,
           textTransform: "uppercase",
           letterSpacing: 0.3,
         }}
@@ -105,15 +106,16 @@ export function WorkflowCornerNode({
   width,
   height,
 }: NodeProps<CornerNodeType>) {
+  const { header } = useWorkflowThemeContext();
   return (
     <div
       style={{
         width,
         height,
         boxSizing: "border-box",
-        border: "1px solid #cbd5e1",
-        backgroundColor: "#f1f5f9",
-        color: "#334155",
+        border: `1px solid ${header.border}`,
+        backgroundColor: header.background,
+        color: header.text,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -134,6 +136,7 @@ export function WorkflowHeadingNode({
   data,
   width,
 }: NodeProps<HeadingNodeType>) {
+  const { heading } = useWorkflowThemeContext();
   return (
     <div
       style={{
@@ -141,7 +144,7 @@ export function WorkflowHeadingNode({
         boxSizing: "border-box",
         padding: "0 0 12px",
         pointerEvents: "none",
-        color: "#0f172a",
+        color: heading.text,
       }}
     >
       <div style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.2 }}>
@@ -151,7 +154,7 @@ export function WorkflowHeadingNode({
         style={{
           marginTop: 6,
           fontSize: 15,
-          color: "#475569",
+          color: heading.muted,
           lineHeight: 1.4,
         }}
       >

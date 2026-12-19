@@ -106,6 +106,7 @@ src/v2/modules/inventory-movements-garage/
 - Phiếu đã nhập kho (POSTED): chỉ còn "Hoàn nhập", mở `V2ConfirmModal`. Nút mờ kèm lý do khi `reversible === false`. Không còn "Hủy phiếu" cho phiếu đã nhập.
 - Code: `core/goods-receipts/drawers/GoodsReceiptDrawer.actions.ts` (dựng nút, có test), `GoodsReceiptDrawer.hook.ts`, `api/mutations/useGoodsReceiptMutations.ts` (`saveAndPost`, `cancel` đổi thông báo thành Hoàn nhập).
 - Type `GoodsReceiptRecord` có `reversible` và `reverseBlockedReason`.
+- **Hợp đồng flow (2026-12-19)**: `saveAndPost`, `post`, `cancel` gửi qua `flowRequest` (tự có `Idempotency-Key`), trả `FlowResult<GoodsReceiptRecord>`; phiếu nằm ở `data`. Lỗi nghiệp vụ là 400 `{ message, issues }` mã `RECEIPT_RULE`, toast hiện `message`. `balances` là số đặt / đã nhận của từng dòng đơn mua; `core/goods-receipts/domain/goodsReceiptOrderProgress.ts` đổi thành câu tiến độ trong toast (`v2.goodsReceipts.orderProgress.*`). `create`, `update`, `remove` giữ response cũ.
 
 ## Hợp đồng phân trang chuẩn v2 (pagination)
 

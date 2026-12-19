@@ -20,6 +20,7 @@ Tra module cần sửa ở bảng dưới, rồi đọc `../../modules/<module>/
 | `customer-care-garage` | Module Frontend V2 Chăm sóc khách garage qua Zalo OA (customer-care-garage) trong erp-web, ghép lõi họ customer-care-garage (`src/v2/core/cu… |
 | `debts-garage` | Module tri thức Công nợ Garage V2 trong erp-web gồm lõi src/v2/core/debts (kiểu, rule tuổi nợ/mốc/gộp/phạm vi, KPI, mốc thời gian, top list,… |
 | `employees-core` | Module tri thức Nhân viên V2 trong erp-web gồm lõi src/v2/core/employees và thin module src/v2/modules/employees-management (route /v2/emplo… |
+| `erp-home` | Module tri thức Trang chủ ERP (/home) trong erp-web V2 gồm sơ đồ quy trình toàn hệ thống, bấm thẻ làm nổi, nút mở trang, menu chuột phải, dr… |
 | `erp-inventory-adjustments` | Module tri thức Quản lý Kiểm kê & Điều chỉnh Kho trong ERP |
 | `erp-inventory-items` | Module tri thức Danh mục Mặt hàng & Master Data Kho trong ERP |
 | `erp-inventory-stock` | Module tri thức Sổ Tồn kho Thực tế & Định giá Tồn kho trong ERP |

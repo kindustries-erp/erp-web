@@ -1,0 +1,61 @@
+import type { ErpHomeGuideMap } from "./erpHomeGuide.type";
+
+/** Phân hệ Quản trị và Cá nhân. */
+export const adminGuideEn = {
+  "employees-management": {
+    purpose: "Employee records, the basis for creating login accounts.",
+    steps: [
+      "Click “Add employee” and fill in the form.",
+      "For many people, import from Excel: download the template, fill it in, review the check result, then write the data.",
+      "When someone leaves, use “Mark as left”.",
+      "Create the login account on the user management page.",
+    ],
+    notes: [
+      "Marking someone as left locks their login account.",
+      "Deleting only hides the record from the list.",
+    ],
+  },
+  "file-attachments": {
+    purpose: "Find any file attached to a document in the ERP.",
+    steps: [
+      "Filter by file type, module or upload date.",
+      "Open a file to view or download it.",
+      "Use “View related document” to open the document that holds the file.",
+    ],
+    notes: [
+      "Deleted files are kept for the time set in the retention settings, then removed for good.",
+    ],
+  },
+  "admin-dashboard-v2": {
+    purpose: "Key figures of the whole company on one page. Admins only.",
+    steps: [
+      "Choose month, quarter or year.",
+      "Read the figures and compare them with the previous period.",
+      "Click “Refresh” for the latest data.",
+    ],
+    notes: ["This page is read-only. Check wrong figures in their own module."],
+  },
+  loans: {
+    purpose:
+      "Track loans: repayment schedule, remaining balance and upcoming payments.",
+    steps: [
+      "Click “Add Loan” and enter the amount, interest rate and term.",
+      "When a payment is due, record it; you can fill in the scheduled amount automatically.",
+      "Check the forecast to see how much the next periods need.",
+      "Use the simulation to try figures before you borrow.",
+    ],
+    notes: ["To repay everything early, use the full settlement action."],
+  },
+  "spreadsheet-personal": {
+    purpose:
+      "Each person's own spreadsheets, working like Excel inside the ERP.",
+    steps: [
+      "Open the “File” menu, then create a sheet or open a saved one.",
+      "If you already have a file, import it from Excel or CSV.",
+      "Save after editing; export to Excel to send it to others.",
+    ],
+    notes: [
+      "If the same sheet is open in two places, you are told when a newer version exists. Read the message before you overwrite.",
+    ],
+  },
+} satisfies ErpHomeGuideMap;

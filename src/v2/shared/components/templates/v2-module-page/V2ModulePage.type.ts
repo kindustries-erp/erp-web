@@ -66,6 +66,8 @@ export interface V2ModuleListData<T> {
    * Dùng cho hàng tổng khi bảng ở chế độ server.
    */
   summaries?: Record<string, V2SummaryMetric | null>;
+  /** Ghi chú theo kết quả đang lọc (ví dụ phần đã loại khỏi dòng tổng), hiện ở đầu bảng */
+  note?: React.ReactNode;
 }
 
 /**

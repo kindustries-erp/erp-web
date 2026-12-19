@@ -10,6 +10,7 @@ import {
 } from "@/v2/shared/components";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
+import { GarageVoucherBalancesModal } from "../../components/garage-voucher-balances";
 import { GarageCashflowPrintFrame } from "../../components/garage-cashflow-print";
 import { GarageCashflowDrawer } from "../../drawers/garage-cashflow-drawer";
 import { GarageCashflowExportDrawer } from "../../drawers/garage-cashflow-export-drawer";
@@ -150,6 +151,10 @@ const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
           )}
           {extension.overlays}
           <GarageCashflowPrintFrame printer={state.printer} />
+          <GarageVoucherBalancesModal
+            result={state.commands.balances}
+            onClose={state.commands.closeBalances}
+          />
           <V2ConfirmModal
             open={!!cancelTarget}
             title={t("v2.garageCashflow.cancel.title")}

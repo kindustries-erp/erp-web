@@ -1,6 +1,5 @@
 import "../../locales/invoicesSync.locale";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   useInvoiceSyncPeriod,
   type InvoiceSyncMethod,
@@ -10,14 +9,17 @@ import type {
   InvoiceSyncDirection,
   InvoiceSyncStage,
 } from "../../api/dtos/invoiceSync.dto";
-import { invalidateInvoiceLists } from "../../api/mutations/invalidateInvoiceLists";
 import { useInvoiceSyncMutations } from "../../api/mutations/useInvoiceSyncMutations";
 import { useInvoicePortalConfigQuery } from "../../api/queries/useInvoicePortalQueries";
-import { useInvoiceSyncStream } from "../../hooks/useInvoiceSyncStream";
+import { useAttachRunningSync } from "../../hooks/useAttachRunningSync";
+import { useInvoiceSyncRun } from "../../hooks/useInvoiceSyncRun";
 import { buildInvoiceSyncV2Actions } from "./invoiceSyncDrawerV2.actions";
 import { toSyncProgressModel } from "./invoiceSyncTerminal.helper";
 import { useInvoiceGdtSync } from "./useInvoiceGdtSync";
 import { useInvoiceXmlImport } from "./useInvoiceXmlImport";
+
+/** Lượt drawer đồng bộ theo dõi: Cổng Thuế, tải lại XML, nhập file. */
+const SYNC_DRAWER_KINDS = ["gdt-range", "xml-refetch", "xml-import"] as const;
 
 export interface UseInvoiceSyncDrawerV2Input {
   open: boolean;
@@ -26,9 +28,9 @@ export interface UseInvoiceSyncDrawerV2Input {
 }
 
 /**
- * Ghép state drawer đồng bộ V2: chiều, nguồn, kỳ, trạng thái Cổng, SSE terminal,
- * luồng Cổng Thuế và luồng nhập file. Lượt kết thúc (SSE) thì làm mới bảng lần nữa,
- * vì chi tiết/XML còn chạy nền sau khi request trả về.
+ * Ghép state drawer đồng bộ V2: chiều, nguồn, kỳ, trạng thái Cổng, terminal của lượt,
+ * luồng Cổng Thuế và luồng nhập file. Lượt sống ở store của trang: đóng drawer lượt vẫn
+ * chạy và vẫn được theo dõi, mở lại thấy đủ log; trang tự làm mới bảng khi lượt xong.
  */
 export function useInvoiceSyncDrawerV2({
   open,
@@ -36,12 +38,16 @@ export function useInvoiceSyncDrawerV2({
   initialDirection,
 }: UseInvoiceSyncDrawerV2Input) {
   const { t } = useV2Translation();
-  const queryClient = useQueryClient();
   const [direction, setDirection] = useState(initialDirection);
   const [method, setMethod] = useState<InvoiceSyncMethod>("GDT");
   const period = useInvoiceSyncPeriod();
   const portal = useInvoicePortalConfigQuery(open);
-  const stream = useInvoiceSyncStream(open);
+  const stream = useInvoiceSyncRun({
+    kinds: SYNC_DRAWER_KINDS,
+    direction,
+    open,
+  });
+  const attachSync = useAttachRunningSync(stream);
   const mutations = useInvoiceSyncMutations();
   const gdt = useInvoiceGdtSync({
     stream,
@@ -49,12 +55,12 @@ export function useInvoiceSyncDrawerV2({
     direction,
     dateFrom: period.dateFrom,
     dateTo: period.dateTo,
+    onStartError: attachSync.handleStartError,
   });
   const xml = useInvoiceXmlImport({ stream, mutations, direction });
 
-  // Mở lại drawer: về chiều của tab đang xem, tháng hiện tại, terminal trống
+  // Mở lại drawer: về chiều của tab đang xem, tháng hiện tại; terminal giữ lượt đang theo dõi
   const { reset: resetPeriod } = period;
-  const { reset: resetStream } = stream;
   const { reset: resetXml } = xml;
   const { clearResult } = gdt;
   useEffect(() => {
@@ -62,20 +68,9 @@ export function useInvoiceSyncDrawerV2({
     setDirection(initialDirection);
     setMethod("GDT");
     resetPeriod();
-    resetStream();
     resetXml();
     clearResult();
   }, [open]);
-
-  const status = stream.run.status;
-  const prevStatus = useRef(status);
-  useEffect(() => {
-    const finished = status === "done" || status === "error";
-    if (finished && prevStatus.current === "running") {
-      invalidateInvoiceLists(queryClient);
-    }
-    prevStatus.current = status;
-  }, [status, queryClient]);
 
   const stageLabel = useCallback(
     (stage: InvoiceSyncStage) => t(`v2.invoicesSync.stage.${stage}`, stage),
@@ -89,10 +84,13 @@ export function useInvoiceSyncDrawerV2({
   const config = portal.data;
   const noCredential = !config?.hasToken && !config?.hasPassword;
   const busy =
-    status === "running" ||
+    stream.running ||
     gdt.syncing ||
     gdt.bulkXmlLoading ||
     xml.step === "importing";
+
+  /** Đóng khi lượt còn chạy: không hỏi, chỉ báo lượt chạy nền. */
+  const handleClose = () => attachSync.closeInBackground(onClose);
 
   const actions = buildInvoiceSyncV2Actions({
     method,
@@ -116,7 +114,7 @@ export function useInvoiceSyncDrawerV2({
       importMore: t("v2.invoicesSync.xml.importMore", "Nhập thêm"),
     },
     handlers: {
-      onClose,
+      onClose: handleClose,
       onBulkXml: gdt.handleBulkXml,
       onClear: xml.reset,
       onImport: xml.handleImport,
@@ -139,6 +137,8 @@ export function useInvoiceSyncDrawerV2({
     gdt,
     xml,
     actions,
-    confirmOnClose: xml.files.length > 0 || busy,
+    runNotice: attachSync.notice,
+    handleClose,
+    confirmOnClose: xml.files.length > 0 && !busy,
   };
 }

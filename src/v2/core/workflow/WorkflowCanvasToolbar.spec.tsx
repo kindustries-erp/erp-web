@@ -51,6 +51,14 @@ const FLOWS = [
   },
 ];
 
+/** Có `onFit` thì nút "Vừa khung" dùng cách của khung (vừa chiều ngang). */
+it('nút "Vừa khung" gọi onFit khi được truyền', () => {
+  const onFit = vi.fn();
+  renderToolbar({ onFit });
+  fireEvent.click(screen.getByRole("button", { name: "Vừa khung" }));
+  expect(onFit).toHaveBeenCalledOnce();
+});
+
 function renderToolbar(
   overrides: Partial<React.ComponentProps<typeof WorkflowCanvasToolbar>> = {},
 ) {

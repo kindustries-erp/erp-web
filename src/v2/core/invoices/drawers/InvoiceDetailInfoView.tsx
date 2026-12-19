@@ -7,6 +7,7 @@ import {
   V2DrawerRowList,
   type DrawerRowConfig,
 } from "@/v2/shared/components";
+import { formatDateTimeParts } from "@/v2/shared/components/atoms/v2-table-date-cell";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import {
   formatInvoiceMoney,
@@ -17,34 +18,46 @@ import type { InvoiceBranchRef, InvoiceRow } from "../domain/invoice.types";
 interface Props {
   invoice: InvoiceRow;
   branchMap?: ReadonlyMap<string, InvoiceBranchRef>;
+  /** Mục hóa đơn gốc đã có thông tin tra cứu thì không lặp lại. */
+  hideLookup?: boolean;
 }
 
 /** View mode thông tin chung và thông tin tra cứu cổng NCC của hóa đơn (chỉ nhãn - giá trị) */
 export const InvoiceDetailInfoView: React.FC<Props> = ({
   invoice,
   branchMap,
+  hideLookup = false,
 }) => {
   const { t } = useV2Translation();
   const branch = resolveInvoiceBranchLabels(invoice, branchMap) || "—";
-  const hasLookup = Boolean(
-    invoice.providerCode || invoice.lookupCode || invoice.lookupUrl,
-  );
+  const hasLookup =
+    !hideLookup &&
+    Boolean(invoice.providerCode || invoice.lookupCode || invoice.lookupUrl);
 
   const generalRows: DrawerRowConfig[] = [
     {
       key: "invoiceNo",
       label: t("v2.invoices.columns.invoiceNoPrefix", "Số HĐ"),
-      value: `${invoice.serialNo ? `${invoice.serialNo}-` : ""}${invoice.invoiceNo}`,
-      copyable: true,
+      value: invoice.invoiceNo || "—",
+      copyable: Boolean(invoice.invoiceNo),
+    },
+    {
+      key: "serialNo",
+      label: t("v2.invoices.columns.serialNoPrefix", "Ký hiệu"),
+      value: invoice.serialNo || "—",
+      copyable: Boolean(invoice.serialNo),
     },
     {
       key: "invoiceDate",
       label: t("v2.invoices.columns.invoiceDate", "Ngày lập"),
-      value: invoice.invoiceDate || "—",
+      value: formatDateTimeParts(invoice.invoiceDate)?.date ?? "—",
     },
     {
       key: "partner",
-      label: t("v2.invoices.columns.partner", "Đối tác / MST"),
+      label:
+        invoice.direction === "OUT"
+          ? t("v2.invoices.detail.buyer", "Bên mua")
+          : t("v2.invoices.detail.seller", "Bên bán"),
       value: invoice.partner || "—",
     },
     {
@@ -59,26 +72,9 @@ export const InvoiceDetailInfoView: React.FC<Props> = ({
       value: branch,
     },
     {
-      key: "category",
-      label: t("v2.invoices.columns.category", "Phân loại"),
-      value: invoice.categoryName || "—",
-    },
-    {
-      key: "preVat",
-      label: t("v2.invoices.columns.preVatAmount", "Tiền trước thuế"),
-      value: formatInvoiceMoney(invoice.preVatAmount ?? invoice.preVat),
-    },
-    {
-      key: "vat",
-      label: t("v2.invoices.columns.vatAmount", "Tiền thuế"),
-      value: formatInvoiceMoney(invoice.vatAmount ?? invoice.vat),
-    },
-    {
       key: "total",
       label: t("v2.invoices.columns.totalAmount", "Tổng tiền"),
-      value: formatInvoiceMoney(
-        invoice.totalAmount ?? invoice.preVat + invoice.vat,
-      ),
+      value: formatInvoiceMoney(invoice.totalAmount ?? invoice.total),
     },
     {
       key: "note",
@@ -108,6 +104,19 @@ export const InvoiceDetailInfoView: React.FC<Props> = ({
         title={t("v2.invoices.detail.generalSection", "Thông tin chung")}
       >
         <V2DrawerRowList rows={generalRows} />
+      </DrawerSection>
+      <DrawerSection
+        title={t("v2.invoices.detail.defaultsSection", "Thuộc tính mặc định")}
+      >
+        <V2DrawerRowList
+          rows={[
+            {
+              key: "category",
+              label: t("v2.invoices.columns.category", "Phân loại"),
+              value: invoice.categoryName || "—",
+            },
+          ]}
+        />
         <ClassificationAccounts
           scope="INVOICE"
           direction={invoice.direction}

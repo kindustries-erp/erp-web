@@ -1,5 +1,5 @@
 // E2E Cấn trừ dòng tiền V2 (/cashflow-management-v2), plan netoff-flow-v2.
-// A. Drawer: cấn 2 hóa đơn vào 1 dòng thu, công nợ V1 thấy đúng. B. Gỡ cả hai, số về 0.
+// A. Drawer: cấn 2 hóa đơn vào 1 dòng thu, số còn phải cấn của hóa đơn giảm, sổ V1 đứng yên. B. Gỡ cả hai, số về 0.
 // C. Đối chiếu: tải file, kiểm dropdown, sửa, upload, xác nhận, áp. D. Lịch sử: hoàn tác.
 // E. Mobile 390x844: drawer cấn trừ và đối chiếu không tràn ngang.
 // F. Mục liên kết tra cứu: tìm theo số tiền và số HĐ, gắn, gỡ; icon giải thích.
@@ -105,6 +105,17 @@ check("A0 có dòng thu và 2 hóa đơn để thử", target, target?.voucherCo
 if (!target) process.exit(1);
 const tab = target.sourceType === "BANK" ? "bank" : "cash";
 const originalNote = target.note ?? "";
+/** Số còn phải cấn của hóa đơn theo V2. */
+const remainingOf = async (invoice) => {
+  const path = `${NETOFF}/targets/${invoice.invoiceId}/allocations`;
+  return (await api("GET", path)).data?.extraData?.remaining;
+};
+/** Sổ V1 đã đóng băng: cấn trừ V2 không được ghi sang dòng V1 cùng id. */
+const v1Transaction = async () => {
+  const path = `/api/v1/bank-transactions-core/transactions/${target.id}`;
+  return JSON.stringify(await api("GET", path));
+};
+const v1Before = await v1Transaction();
 
 // ---------- UI ----------
 const browser = await chromium.launch({
@@ -144,6 +155,20 @@ const footerSubmit = (page) =>
 /** Chuyển tab chính của drawer. */
 const openTab = (page, name) =>
   page.getByRole("tab", { name, exact: true }).click();
+/** "Đối chiếu" nằm trong menu của nút chính trên trang. */
+const openReconcile = async (page) => {
+  await page.getByTestId("cashflow-actions-menu").click();
+  await page
+    .getByRole("button", { name: "Đối chiếu", exact: true })
+    .last()
+    .click();
+};
+/** Chưa có đối tượng thì tab cấn trừ dẫn về tab Chi tiết (chế độ sửa) để chọn; trả về ô chọn. */
+const goPickPartner = async (page) => {
+  await openTab(page, NETOFF_TAB);
+  await page.getByRole("button", { name: "Chọn đối tác ở Chi tiết" }).click();
+  return page.getByRole("combobox", { name: "Chọn đối tượng..." }).first();
+};
 /** Ô tìm của mục cấn trừ (mở tab trước); mục này tải sau nên phải chờ rồi mới lấy ô đầu tiên. */
 const netoffSearch = async (page) => {
   await openTab(page, NETOFF_TAB);
@@ -158,7 +183,9 @@ const posted = (page, suffix) => {
   const wait = page.waitForResponse(
     (r) =>
       r.request().method() === "POST" &&
-      new URL(r.url()).pathname.endsWith(suffix),
+      new URL(r.url()).pathname.endsWith(suffix) &&
+      // Hộp xác nhận gọi chạy thử trước; chỉ chờ lệnh ghi thật.
+      !/"dryRun":true/.test(r.request().postData() ?? ""),
     { timeout: 30000 },
   );
   // Bước bấm nút hỏng trước thì promise này không ai chờ; đừng làm sập cả script.
@@ -186,8 +213,7 @@ async function partnerScenario(taxCode, small) {
   try {
     await step("G1 gắn đối tượng trong tab cấn trừ", page, async () => {
       await page.goto(url, { waitUntil: "domcontentloaded" });
-      await openTab(page, NETOFF_TAB);
-      await page.getByRole("combobox", { name: "Chọn đối tượng..." }).click();
+      await (await goPickPartner(page)).click();
       await page.getByPlaceholder("Tìm theo tên hoặc MST").fill(taxCode);
       await page
         .getByRole("option")
@@ -197,13 +223,11 @@ async function partnerScenario(taxCode, small) {
       const saved = page.waitForResponse(
         (r) => r.request().method() === "PATCH",
       );
-      const attach = page.getByRole("button", {
-        name: "Gắn đối tượng",
-        exact: true,
-      });
-      check("G0 nút Gắn đối tượng ở footer", await inFooter(page, attach));
-      await attach.click();
+      const save = page.getByRole("button", { name: "Lưu", exact: true });
+      check("G0 nút Lưu đối tượng ở footer", await inFooter(page, save));
+      await save.click();
       const res = await saved;
+      await openTab(page, NETOFF_TAB);
       await page.getByRole("region", { name: "Công nợ đối tượng" }).waitFor();
       const data = (await partnerData()).data;
       await shot(page, "partner");
@@ -317,7 +341,7 @@ async function partnerScenario(taxCode, small) {
       await api(
         "POST",
         `${NETOFF}/allocations/${item.id}/reverse`,
-        { reason: "[E2E] dọn" },
+        { note: "[E2E] dọn" },
         { "Idempotency-Key": randomUUID() },
       );
     }
@@ -407,13 +431,18 @@ try {
     await shot(page, "drawer");
   });
 
-  await step("A2 công nợ V1 thấy đúng", page, async () => {
-    const v1 = await api(
-      "GET",
-      `/api/v1/bank-transactions-core/transactions/${target.id}`,
+  await step("A2 hóa đơn giảm đúng, V1 đứng yên", page, async () => {
+    const left = [];
+    for (const [index, invoice] of invoices.entries()) {
+      const now = await remainingOf(invoice);
+      left.push(Math.round(invoice.remaining - now) === 1000 * (index + 1));
+    }
+    const v1 = await v1Transaction();
+    check(
+      "A2 hóa đơn giảm đúng, V1 đứng yên",
+      left.every(Boolean) && v1 === v1Before,
+      `giảm=${left} v1 đổi=${v1 !== v1Before}`,
     );
-    const total = Number(v1.data?.netOffAmount);
-    check("A2 công nợ V1 thấy đúng", total === 3000, `v1=${total}`);
   });
 
   await step("B1 gỡ cả hai phân bổ", page, async () => {
@@ -434,7 +463,7 @@ try {
     await page.goto(`${PAGE_URL}?tab=${tab}`, {
       waitUntil: "domcontentloaded",
     });
-    await page.getByRole("button", { name: "Đối chiếu", exact: true }).click();
+    await openReconcile(page);
     const download = page.waitForEvent("download", { timeout: 60000 });
     await page.getByRole("button", { name: "Tải file Excel" }).click();
     const path = `${SHOTS}doi-chieu.xlsx`;
@@ -753,15 +782,12 @@ try {
   });
   await step("E4 chọn đối tượng ở 390px", small, async () => {
     await small.goto(drawerUrl, { waitUntil: "domcontentloaded" });
-    await netoffSearch(small);
-    const box = small
-      .getByRole("combobox", { name: "Chọn đối tượng..." })
-      .first();
+    const box = await goPickPartner(small);
     await box.scrollIntoViewIfNeeded();
     await box.tap();
     await small.getByRole("option").first().tap();
     await small
-      .getByRole("button", { name: "Gắn đối tượng", exact: true })
+      .getByRole("button", { name: "Lưu", exact: true })
       .and(small.locator(":enabled"))
       .waitFor();
     check("E4 chọn đối tượng ở 390px", !(await overflowX(small)));
@@ -784,7 +810,7 @@ try {
     await small.goto(`${PAGE_URL}?tab=${tab}`, {
       waitUntil: "domcontentloaded",
     });
-    await small.getByRole("button", { name: "Đối chiếu", exact: true }).click();
+    await openReconcile(small);
     await small.getByRole("button", { name: "Tải file Excel" }).waitFor();
     const wait = posted(small, "/reconciliation/preview");
     await small
@@ -833,7 +859,7 @@ try {
     await api(
       "POST",
       `${NETOFF}/allocations/${item.id}/reverse`,
-      { reason: "[E2E] dọn" },
+      { note: "[E2E] dọn" },
       { "Idempotency-Key": randomUUID() },
     );
   }
@@ -842,6 +868,8 @@ try {
     await api(
       "DELETE",
       `/api/v2/cashflow-links-flow-finance/vouchers/${target.id}/invoice-links/${invoice.invoiceId}`,
+      undefined,
+      { "Idempotency-Key": randomUUID() },
     );
   }
   const end = await netoff(target.id);

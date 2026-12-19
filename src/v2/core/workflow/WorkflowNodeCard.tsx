@@ -9,26 +9,10 @@ import {
   type WorkflowCanvasTone,
 } from "./workflowTypes";
 
-import { tonePalette, TONE_BASE, type TonePalette } from "./workflowPalette";
-
-/** Bảng màu nhạt của từng lane, lấy từ bảng màu chart dashboard. */
-export const TONE_HEX = Object.fromEntries(
-  Object.entries(TONE_BASE).map(([name, hex]) => [name, tonePalette(hex)]),
-) as Record<WorkflowCanvasTone, TonePalette>;
-
-/** Vạch màu bên trái thẻ, theo loại thẻ. */
-const KIND_ACCENT: Record<WorkflowCanvasNodeKind, string> = {
-  state: "#64748b",
-  module: "#1e3a5f",
-  "hub-action": "#4c3f7a",
-  voucher: "#115e59",
-  report: "#7c5a14",
-};
-
-const STATUS_BORDER: Record<number, string> = {
-  3: "#15803d",
-  9: "#b91c1c",
-};
+import { useWorkflowThemeContext } from "./useWorkflowTheme";
+import { WorkflowCardControls } from "./WorkflowCardControls";
+import type { WorkflowCardAction as CardAction } from "./workflowCardAction.type";
+import { WorkflowCardStep } from "./WorkflowCardStep";
 
 export const HANDLE_SIDES = ["top", "right", "bottom", "left"] as const;
 export type HandleSide = (typeof HANDLE_SIDES)[number];
@@ -54,6 +38,9 @@ export interface WorkflowCardData extends Record<string, unknown> {
   dimmed?: boolean;
   /** Thẻ đang được chọn: có viền nhấn. */
   selected?: boolean;
+  minHeight?: number;
+  /** Nút mở trang hoặc ổ khóa; chỉ có `icon` khi đang xuất file. */
+  action?: CardAction;
 }
 
 export interface WorkflowLaneData extends Record<string, unknown> {
@@ -61,6 +48,7 @@ export interface WorkflowLaneData extends Record<string, unknown> {
   tone: WorkflowCanvasTone;
   headerSide: "top" | "left";
   icon?: WorkflowCanvasIconName;
+  headerWidth?: number;
 }
 
 export interface WorkflowColumnData extends Record<string, unknown> {
@@ -91,29 +79,34 @@ const HIDDEN_HANDLE = {
 } as const;
 
 export function WorkflowCardNode({ data }: NodeProps<WorkflowCardNode>) {
-  const statusBorder =
-    data.statusCode !== undefined ? STATUS_BORDER[data.statusCode] : undefined;
-  const accent = data.tone ? TONE_BASE[data.tone] : KIND_ACCENT[data.kind];
+  const { card, tones, kindAccent, statusBorder } = useWorkflowThemeContext();
+  const statusColor =
+    data.statusCode !== undefined ? statusBorder[data.statusCode] : undefined;
+  const { action } = data;
+  const Icon = action?.icon;
+  const opacity = data.dimmed ? 0.3 : action?.locked ? 0.5 : 1;
+  const accent = data.tone ? tones[data.tone].accent : kindAccent[data.kind];
 
   return (
     <div
       style={{
         position: "relative",
+        ...(action && { display: "flex", alignItems: "center" }),
         width: WORKFLOW_NODE_WIDTH,
-        minHeight: WORKFLOW_CARD_MIN_HEIGHT,
+        minHeight: data.minHeight ?? WORKFLOW_CARD_MIN_HEIGHT,
         boxSizing: "border-box",
         padding: "8px 10px 8px 12px",
         borderRadius: 6,
-        border: statusBorder
-          ? `2px solid ${statusBorder}`
-          : "1px solid #cbd5e1",
+        border: statusColor
+          ? `2px solid ${statusColor}`
+          : `1px solid ${card.border}`,
         borderLeft: `4px solid ${accent}`,
-        backgroundColor: "#ffffff",
-        color: "#0f172a",
+        backgroundColor: card.background,
+        color: card.text,
         boxShadow: data.selected
-          ? `0 0 0 3px ${accent}66, 0 3px 8px rgba(15,23,42,0.22)`
-          : "0 1px 2px rgba(15,23,42,0.08)",
-        opacity: data.dimmed ? 0.3 : 1,
+          ? `0 0 0 3px ${accent}66, ${card.selectedShadow}`
+          : card.shadow,
+        opacity,
         cursor: "pointer",
         transition: "opacity 150ms ease, box-shadow 150ms ease",
       }}
@@ -134,28 +127,7 @@ export function WorkflowCardNode({ data }: NodeProps<WorkflowCardNode>) {
           />
         </React.Fragment>
       ))}
-      {data.step !== undefined && (
-        <div
-          style={{
-            position: "absolute",
-            top: -12,
-            left: -12,
-            width: 24,
-            height: 24,
-            borderRadius: "50%",
-            backgroundColor: "#0f172a",
-            color: "#ffffff",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: 12,
-            fontWeight: 700,
-            border: "2px solid #ffffff",
-          }}
-        >
-          {data.step}
-        </div>
-      )}
+      {data.step !== undefined && <WorkflowCardStep value={data.step} />}
       {data.group && (
         <div
           style={{
@@ -172,12 +144,14 @@ export function WorkflowCardNode({ data }: NodeProps<WorkflowCardNode>) {
       )}
       <div
         style={{
-          fontSize: 13,
+          fontSize: action ? 15 : 13,
           fontWeight: 700,
           lineHeight: 1.3,
           overflowWrap: "anywhere",
+          ...(action && { display: "flex", gap: 8, paddingRight: 28 }),
         }}
       >
+        {Icon && <Icon size={18} className="mt-px shrink-0" />}
         {data.title}
       </div>
       {data.badges.length > 0 && (
@@ -188,13 +162,20 @@ export function WorkflowCardNode({ data }: NodeProps<WorkflowCardNode>) {
             listStyle: "none",
             fontSize: 11,
             lineHeight: 1.35,
-            color: "#475569",
+            color: card.muted,
           }}
         >
           {data.badges.map((badge) => (
             <li key={badge}>• {badge}</li>
           ))}
         </ul>
+      )}
+      {action && (action.locked || action.href) && (
+        <WorkflowCardControls
+          title={data.title}
+          action={action}
+          selected={data.selected}
+        />
       )}
     </div>
   );

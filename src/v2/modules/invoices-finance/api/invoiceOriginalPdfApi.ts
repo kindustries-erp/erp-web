@@ -4,10 +4,10 @@ import type {
   InvoiceOriginalPdfLookupDto,
   InvoiceOriginalPdfUploadDto,
 } from "./dtos/invoiceOriginalPdf.dto";
-import { INVOICE_SYNC_BASE } from "./invoiceSyncApi";
+import { EINVOICE_SYNC_BASE } from "./einvoiceSyncFinanceApi";
 
 const base = (id: string) =>
-  `${INVOICE_SYNC_BASE}/original-pdf/${encodeURIComponent(id)}`;
+  `${EINVOICE_SYNC_BASE}/original-pdf/invoices/${encodeURIComponent(id)}`;
 
 /** Tải cổng NCC có thể qua captcha: cho request một HĐ tối đa 2 phút. */
 const DOWNLOAD_TIMEOUT = 2 * 60 * 1000;

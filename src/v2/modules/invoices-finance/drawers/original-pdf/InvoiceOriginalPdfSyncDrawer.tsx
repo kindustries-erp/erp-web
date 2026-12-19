@@ -3,7 +3,6 @@ import { FileCheck2 } from "lucide-react";
 import {
   DrawerField,
   DrawerSection,
-  V2Input,
   V2PeriodPicker,
   V2StandardDrawer,
   V2SyncProgress,
@@ -24,19 +23,19 @@ export interface InvoiceOriginalPdfSyncDrawerProps {
 
 const K = "v2.invoicesSync.originalPdf";
 
-/** Tải PDF gốc NCC theo chiều và kỳ: điều kiện ở trên, terminal SSE từng hóa đơn ở dưới */
+/** Tải PDF gốc NCC theo chiều và kỳ: điều kiện ở trên, terminal của lượt (kể cả lượt chạy nền) ở dưới */
 export const InvoiceOriginalPdfSyncDrawer: React.FC<
   InvoiceOriginalPdfSyncDrawerProps
 > = ({ open, onClose, initialDirection }) => {
   const { t } = useV2Translation();
-  const s = useInvoiceOriginalPdfSyncDrawer(open, initialDirection);
+  const s = useInvoiceOriginalPdfSyncDrawer(open, initialDirection, onClose);
   const p = s.period;
 
   return (
     <V2StandardDrawer
       open={open}
       mode="view"
-      onClose={onClose}
+      onClose={s.handleClose}
       title={t(`${K}.title`, "Đồng bộ & tải PDF gốc nhà cung cấp")}
       icon={<FileCheck2 className="h-5 w-5" />}
       layout="1-column"
@@ -45,7 +44,7 @@ export const InvoiceOriginalPdfSyncDrawer: React.FC<
         {
           label: t(`${K}.close`, "Đóng"),
           variant: "outline",
-          onClick: onClose,
+          onClick: s.handleClose,
         },
         {
           label: s.starting
@@ -65,19 +64,11 @@ export const InvoiceOriginalPdfSyncDrawer: React.FC<
               "Tải PDF gốc có chữ ký số cho hóa đơn chưa có PDF trong kỳ. Hóa đơn bán ra do công ty phát hành qua S-Invoice lấy thẳng từ Viettel.",
             )}
           </V2Text>
-          <DrawerField
-            label={t(`${K}.taxCode`, "Mã số thuế công ty")}
-            required
-            error={s.error}
-          >
-            <V2Input
-              value={s.taxCode}
-              onChange={(e) => s.setTaxCode(e.target.value)}
-              placeholder={t(`${K}.taxCodePlaceholder`, "VD: 0101234567")}
-              disabled={s.running}
-              error={Boolean(s.error)}
-            />
-          </DrawerField>
+          {s.runNotice && (
+            <V2Text variant="body-sm" color="muted">
+              {s.runNotice}
+            </V2Text>
+          )}
           <DrawerField
             label={t("v2.financeInvoiceSync.direction.label", "Chiều hóa đơn")}
           >
@@ -104,6 +95,7 @@ export const InvoiceOriginalPdfSyncDrawer: React.FC<
           </DrawerField>
           <DrawerField
             label={t("v2.financeInvoiceSync.period.label", "Kỳ đồng bộ")}
+            error={s.error}
           >
             <V2PeriodPicker
               unit={p.unit}

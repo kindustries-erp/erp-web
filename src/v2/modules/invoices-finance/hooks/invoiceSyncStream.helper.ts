@@ -43,14 +43,28 @@ export function startSyncRun(runId: string): InvoiceSyncRunState {
   return { ...IDLE_SYNC_STATE, runId, status: "running" };
 }
 
-const appendLine = (
+const capLines = (lines: InvoiceSyncLine[]) =>
+  lines.length > MAX_SYNC_LINES
+    ? lines.slice(lines.length - MAX_SYNC_LINES)
+    : lines;
+
+/**
+ * Thêm dòng. Dòng có `seq` bỏ qua nếu đã có, và chèn đúng vị trí theo `seq`
+ * (log cũ đọc từ server có thể về sau dòng SSE). Dòng không `seq` nối cuối.
+ */
+export const appendLine = (
   lines: InvoiceSyncLine[],
   line: InvoiceSyncLine,
 ): InvoiceSyncLine[] => {
-  const next = [...lines, line];
-  return next.length > MAX_SYNC_LINES
-    ? next.slice(next.length - MAX_SYNC_LINES)
-    : next;
+  if (line.seq == null) return capLines([...lines, line]);
+  let at = lines.length;
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const seq = lines[i].seq;
+    if (seq === line.seq) return lines;
+    if (seq == null || seq > line.seq) at = i;
+    else break;
+  }
+  return capLines([...lines.slice(0, at), line, ...lines.slice(at)]);
 };
 
 /**
@@ -97,6 +111,7 @@ export function applySyncEvent(
       stage: event.stage,
       currentItem: event.currentItem,
       invoiceId: event.invoiceId,
+      seq: event.seq,
     }),
   };
 }

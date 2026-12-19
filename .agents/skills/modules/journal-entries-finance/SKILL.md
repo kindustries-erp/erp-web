@@ -9,5 +9,5 @@ description: Trang Nhật ký chung V2 (/journal-entries-finance) - duyệt, t�
 - Module `src/v2/modules/journal-entries-finance/`: trang, 3 tab (chờ duyệt, đã ghi sổ, tất cả), cổng quyền `journal_entries`.
 - PageKey và URL: `journal-entries-finance`. Trang cũ `/journal-entry` là sổ V1, không đổi.
 - Editor dòng không hiện chi nhánh; `toJournalPayload` giữ `branchId` theo id dòng gốc.
-- Kết quả duyệt trả theo từng dòng; "Duyệt dù lệch nguồn" gửi `acceptStale`.
+- Kết quả duyệt và tạo bút toán là `FlowResult`: lỗi từng chứng từ nằm trong `issues`, hiện bằng `V2FlowIssues`. "Duyệt dù lệch nguồn" chỉ gửi lại bút toán có mã `SOURCE_CHANGED` kèm `acceptStale`; không có thì ẩn nút.
 - Kiểm thử: `bunx vitest --run src/v2/core/journal-entries`.

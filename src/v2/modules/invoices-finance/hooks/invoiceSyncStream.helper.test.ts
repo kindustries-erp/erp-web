@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { InvoiceSyncEventDto } from "../api/dtos/invoiceSync.dto";
 import {
+  appendLine,
   applySyncEvent,
   createSyncRunId,
   failSyncRun,
@@ -130,5 +131,22 @@ describe("completeSyncRun", () => {
     expect(completeSyncRun(running, "r2")).toBe(running);
     const failed = failSyncRun(running, "lỗi");
     expect(completeSyncRun(failed, "r1")).toBe(failed);
+  });
+
+  it("appendLine: chèn theo seq, bỏ dòng trùng, dòng không seq nối cuối", () => {
+    const l = (seq?: number) => ({
+      at: 0,
+      message: String(seq),
+      level: "info" as const,
+      seq,
+    });
+    let lines = appendLine([], l(2));
+    lines = appendLine(lines, l(4));
+    lines = appendLine(lines, l(3));
+    const same = appendLine(lines, l(3));
+    expect(same).toBe(lines);
+    lines = appendLine(lines, l());
+    lines = appendLine(lines, l(1));
+    expect(lines.map((x) => x.seq)).toEqual([1, 2, 3, 4, undefined]);
   });
 });

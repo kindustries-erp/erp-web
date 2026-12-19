@@ -1,5 +1,6 @@
 import type { V2OverviewResponse, V2StatsResponse } from "@/v2/shared/types";
 import type { CashflowPartnerSuggestion } from "@/v2/core/cashflow-vouchers";
+import { flowRequest } from "@/v2/shared/api/flowResult";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
 import {
@@ -66,7 +67,10 @@ export const toGarageCashflowListParams = (
 
 const url = (id: string, tail = "") => `${GARAGE_CASHFLOW_BASE}/${id}${tail}`;
 
-/** Phiếu thu chi garage V2: đọc, ghi, đổi trạng thái, hủy. API trả thẳng dữ liệu (không bọc `data`). */
+/**
+ * Phiếu thu chi garage V2. Lệnh đọc trả thẳng dữ liệu (không bọc `data`). Lệnh ghi trả `FlowResult`:
+ * `data` là dòng phiếu, `balances` là số dư nợ các phiếu dịch vụ bị ảnh hưởng.
+ */
 export const garageCashflowApi = {
   list: async (query: V2TableQuery, filter: GarageCashflowListFilter) => {
     const { data } = await v2HttpClient.get<GarageCashflowListResultDto>(
@@ -146,14 +150,22 @@ export const garageCashflowApi = {
         { params: q },
       )
     ).data,
-  create: async (payload: GarageCashflowCreatePayload) =>
-    (await v2HttpClient.post<GarageCashflowRow>(GARAGE_CASHFLOW_BASE, payload))
-      .data,
-  update: async (id: string, payload: GarageCashflowUpdatePayload) =>
-    (await v2HttpClient.patch<GarageCashflowRow>(url(id), payload)).data,
-  changeStatus: async (id: string, status: "APPROVED" | "PAID") =>
-    (await v2HttpClient.post<GarageCashflowRow>(url(id, "/status"), { status }))
-      .data,
+  create: (payload: GarageCashflowCreatePayload) =>
+    flowRequest<GarageCashflowRow>({
+      url: GARAGE_CASHFLOW_BASE,
+      body: payload,
+    }),
+  update: (id: string, payload: GarageCashflowUpdatePayload) =>
+    flowRequest<GarageCashflowRow>({
+      url: url(id),
+      method: "PATCH",
+      body: payload,
+    }),
+  changeStatus: (id: string, status: "APPROVED" | "PAID") =>
+    flowRequest<GarageCashflowRow>({
+      url: url(id, "/status"),
+      body: { status },
+    }),
   /** Danh bạ đối tượng: tìm theo tên (không dấu) hoặc đầu số TK; rỗng thì trả đối tượng hay dùng. */
   partners: async (search: string, limit = PARTNER_LIMIT) =>
     (
@@ -162,6 +174,6 @@ export const garageCashflowApi = {
         { params: { search: search.trim() || undefined, limit } },
       )
     ).data ?? [],
-  cancel: async (id: string) =>
-    (await v2HttpClient.post<GarageCashflowRow>(url(id, "/cancel"))).data,
+  cancel: (id: string) =>
+    flowRequest<GarageCashflowRow>({ url: url(id, "/cancel") }),
 };

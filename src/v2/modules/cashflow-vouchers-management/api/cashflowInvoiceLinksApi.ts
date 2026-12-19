@@ -1,3 +1,4 @@
+import { flowRequest } from "@/v2/shared/api/flowResult";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import type {
   CashflowInvoiceSuggestion,
@@ -26,12 +27,15 @@ export const cashflowInvoiceLinksApi = {
     linkSource: "MANUAL" | "SUGGESTION",
   ) =>
     (
-      await v2HttpClient.post<CashflowLinkResult>(
-        url(voucherId, "invoice-links"),
-        { invoiceIds, linkSource },
-      )
+      await flowRequest<CashflowLinkResult>({
+        url: url(voucherId, "invoice-links"),
+        body: { invoiceIds, linkSource },
+      })
     ).data,
   unlink: async (voucherId: string, invoiceId: string) => {
-    await v2HttpClient.delete(url(voucherId, `invoice-links/${invoiceId}`));
+    await flowRequest({
+      url: url(voucherId, `invoice-links/${invoiceId}`),
+      method: "DELETE",
+    });
   },
 };

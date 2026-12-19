@@ -1,4 +1,5 @@
 import {
+  Home,
   Boxes,
   Users,
   FileText,
@@ -42,6 +43,8 @@ export interface V2ShellNavItemDef {
   adminOnly?: boolean;
   /** Mục cá nhân hóa: mở cho mọi user đăng nhập, ẩn khi đang đăng nhập hộ */
   personalOnly?: boolean;
+  /** Trang chủ: không cần quyền riêng, chỉ hiện khi người dùng có ít nhất một trang được phép */
+  landing?: boolean;
   /** Đánh dấu mục phiên bản V2 để chèn divider ngăn cách với V1 trong menu */
   isV2?: boolean;
   children?: V2ShellNavItemDef[];
@@ -68,6 +71,14 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
   {
     id: "sec-dashboard",
     items: [
+      {
+        id: "home",
+        labelKey: "v2.nav.items.home",
+        fallback: "Trang chủ",
+        icon: Home,
+        href: "/home",
+        landing: true,
+      },
       // Tạm thời tắt page Tổng quan (/dashboard), giữ Tổng quan Quản trị (v2)
       {
         id: "admin-dashboard-v2",

@@ -1,7 +1,5 @@
 import * as React from "react";
 import { V2Text } from "@/v2/shared/components";
-import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
-import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
 import {
   NetoffPerspectiveContext,
   useNetoffText,
@@ -11,6 +9,7 @@ import { NetoffCandidateList } from "../../molecules/netoff-candidate-list";
 import { NetoffDraftList } from "../../molecules/netoff-draft-list";
 import { NetoffPartnerSummary } from "../../molecules/netoff-partner-summary";
 import { NetoffSourceSummary } from "../../molecules/netoff-source-summary";
+import { NetoffConfirmModal } from "./NetoffPanel.confirm";
 import type { NetoffPanelProps } from "./NetoffPanel.type";
 
 /** Cấn trừ một dòng tiền: số dư, đã cấn, chọn chứng từ, nhập số và xác nhận. */
@@ -65,21 +64,7 @@ export const NetoffPanel: React.FC<NetoffPanelProps> = (props) => {
             />
           </>
         )}
-        <V2ConfirmModal
-          open={draft.confirming}
-          onOpenChange={draft.setConfirming}
-          title={k("confirmTitle")}
-          message={k("confirmMessage", {
-            total: formatAmount(draft.summary.total),
-            count: draft.lines.length,
-          })}
-          confirmLabel={k("submit")}
-          cancelLabel={k("cancel")}
-          className="z-[700]"
-          overlayClassName="z-[699]"
-          onConfirm={() => void draft.submit()}
-          onCancel={() => draft.setConfirming(false)}
-        />
+        <NetoffConfirmModal draft={draft} />
       </div>
     </NetoffPerspectiveContext.Provider>
   );

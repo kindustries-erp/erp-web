@@ -42,6 +42,7 @@ export function useCashflowDrawerNetoff({
   const draft = useNetoffDraft({
     sourceRemaining: source?.remaining ?? 0,
     resetKey: `${id}|${record?.partnerId ?? "none"}`,
+    onPreview: netoff.preview,
     onAllocate: netoff.allocate,
   });
   const direction: PartnerSelectionDirection =

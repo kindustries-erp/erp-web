@@ -67,3 +67,36 @@ export const NetoffTab: Story = {
     netoffTab: { content: <p>Nội dung cấn trừ do module cấp</p> },
   },
 };
+
+export const WithModulePanels: Story = {
+  args: {
+    panels: {
+      accounting: <p>Bút toán do module cấp</p>,
+      traceability: <p>Sơ đồ chứng từ do module cấp</p>,
+      partnerInvoices: <p>Hóa đơn cùng đối tác do module cấp</p>,
+      partnerLines: <p>Bảng kê dòng hàng do module cấp</p>,
+      history: <p>Lịch sử do module cấp</p>,
+      historyCount: 3,
+    },
+    menuItems: [{ key: "sync", label: "Đồng bộ từ GĐT" }],
+  },
+};
+
+export const AdjustedInvoice: Story = {
+  args: {
+    invoice: {
+      ...SAMPLE_INVOICE,
+      taxInvoiceStatus: 5,
+      adjustedTotalAmount: 1_000_000,
+      relations: [
+        {
+          role: "ADJUSTED_BY",
+          id: "inv-2",
+          invoiceNo: "1830",
+          totalAmount: -100_000,
+        },
+      ],
+    },
+    onOpenInvoice: () => undefined,
+  },
+};

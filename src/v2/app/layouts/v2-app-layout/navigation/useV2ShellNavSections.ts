@@ -10,6 +10,7 @@ import {
 } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
+import { resolveLandingPage } from "./defaultPermittedPage";
 import {
   V2_SHELL_SECTIONS,
   type V2ShellNavItemDef,
@@ -24,11 +25,13 @@ function buildShellNavItems(
   can: CanFn,
   isAdminEmail: boolean,
   isImpersonating: boolean,
+  hasLanding: boolean,
 ): V2SidebarItem[] {
   const result: V2SidebarItem[] = [];
   for (const def of defs) {
     if (def.adminOnly && !isAdminEmail) continue;
     if (def.personalOnly && isImpersonating) continue;
+    if (def.landing && !hasLanding) continue;
     if (def.children) {
       const children = buildShellNavItems(
         def.children,
@@ -36,6 +39,7 @@ function buildShellNavItems(
         can,
         isAdminEmail,
         isImpersonating,
+        hasLanding,
       );
       if (children.length === 0) continue;
       const isV2 = Boolean(def.isV2 || def.id.endsWith("-v2"));
@@ -71,7 +75,10 @@ export function useV2ShellNavSections(): V2SidebarSectionData[] {
   const can = useV2PermissionChecker();
   const employeeEmail = useAuthStore((s) => s.employee?.email);
   const isImpersonating = useAuthStore((s) => Boolean(s.impersonation?.active));
+  const permissions = useAuthStore((s) => s.effectivePermissions);
   const isAdmin = isAdminEmail(employeeEmail);
+  const hasLanding =
+    resolveLandingPage(permissions ?? [], employeeEmail) === "home";
 
   return useMemo(() => {
     return V2_SHELL_SECTIONS.filter(
@@ -80,8 +87,15 @@ export function useV2ShellNavSections(): V2SidebarSectionData[] {
       .map((sec) => ({
         id: sec.id,
         label: sec.labelKey ? t(sec.labelKey, sec.fallback) : undefined,
-        items: buildShellNavItems(sec.items, t, can, isAdmin, isImpersonating),
+        items: buildShellNavItems(
+          sec.items,
+          t,
+          can,
+          isAdmin,
+          isImpersonating,
+          hasLanding,
+        ),
       }))
       .filter((sec) => sec.items.length > 0);
-  }, [t, locale, can, isAdmin, isImpersonating]);
+  }, [t, locale, can, isAdmin, isImpersonating, hasLanding]);
 }

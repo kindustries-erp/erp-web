@@ -14,6 +14,8 @@ export interface InvoiceSyncLine {
   /** Hóa đơn của dòng, dạng `HĐ 1847 · C26MSP · CÔNG TY ABC`. */
   currentItem?: string;
   invoiceId?: string;
+  /** Số thứ tự dòng do server cấp; dòng phía client (lỗi request) không có. */
+  seq?: number;
 }
 
 export interface InvoiceSyncRunState {

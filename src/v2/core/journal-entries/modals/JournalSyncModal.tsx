@@ -17,7 +17,7 @@ export function JournalSyncModal({
   onClose: () => void;
 }) {
   const { t } = useV2Translation();
-  const [sourceType, setSourceType] = React.useState<SyncSource>("INVOICE");
+  const [scope, setScope] = React.useState<SyncSource>("INVOICE");
   const [range, setRange] = React.useState<{ from?: string; to?: string }>({});
   const sync = useSyncJournalMutation(t);
   const { reset } = sync;
@@ -28,7 +28,7 @@ export function JournalSyncModal({
 
   const submit = () => {
     if (!range.from || !range.to) return;
-    sync.mutate({ sourceType, dateFrom: range.from, dateTo: range.to });
+    sync.mutate({ scope, dateFrom: range.from, dateTo: range.to });
   };
 
   return (
@@ -59,13 +59,13 @@ export function JournalSyncModal({
           </V2Text>
           <V2Combobox
             searchable={false}
-            value={sourceType}
+            value={scope}
             options={SYNC_SOURCES.map((value) => ({
               value,
               label: t(`v2.journalEntries.sync.sources.${value}`, value),
             }))}
             onValueChange={(value) => {
-              if (value) setSourceType(value as SyncSource);
+              if (value) setScope(value as SyncSource);
               reset();
             }}
           />

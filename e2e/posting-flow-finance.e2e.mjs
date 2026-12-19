@@ -2,6 +2,7 @@
 // Có ghi DB (bút toán V2 từ 4 hóa đơn và 1 dòng tiền). Chỉ staging/dev.
 // Chạy: bun run e2e:posting-flow-finance
 // Id bút toán đã tạo ghi ra e2e/.artifacts/posting-flow-entries.json để dọn.
+import { randomUUID } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import {
   SHOTS,
@@ -22,6 +23,9 @@ const created = new Set();
 requireEnv();
 const { state, check } = makeChecker();
 const call = apiCall(await apiLogin());
+/** Lệnh ghi của flow: mỗi lần gửi một khóa chống ghi trùng mới. */
+const command = (path, body) =>
+  call("POST", `${FLOW}/${path}`, body, { "Idempotency-Key": randomUUID() });
 
 const entries = async () =>
   (await call("GET", `${JOURNAL}?page=1&pageSize=200`)).body.items ?? [];
@@ -37,18 +41,18 @@ const invoiceIds = (invoiceList.body.items ?? [])
 check("A1 có 4 hóa đơn chưa hạch toán", invoiceIds.length === 4);
 
 const syncBody = {
-  sourceType: "INVOICE",
+  scope: "INVOICE",
   dateFrom: "2000-01-01",
   dateTo: "2099-12-31",
   ids: invoiceIds,
 };
-const first = await call("POST", `${FLOW}/sync`, syncBody);
+const first = await command("sync", syncBody);
 check(
   "A2 sync tạo 4 bút toán",
   first.body.data?.created === 4,
   JSON.stringify(first.body),
 );
-const second = await call("POST", `${FLOW}/sync`, syncBody);
+const second = await command("sync", syncBody);
 check(
   "A3 sync lại không nhân đôi",
   second.body.data?.created === 0 && second.body.data?.unchanged === 4,
@@ -78,7 +82,7 @@ check(
   patched.body.data?.manuallyEdited === true,
   patched.status,
 );
-const approved = await call("POST", `${FLOW}/approve`, { ids: [apiEntry.id] });
+const approved = await command("approve", { ids: [apiEntry.id] });
 check(
   "B2 duyệt cấp số NKC",
   approved.body.data?.[0]?.entryNo?.startsWith("NKC-"),
@@ -88,16 +92,16 @@ const locked = await call("PATCH", `${JOURNAL}/${apiEntry.id}`, {
   description: "x",
 });
 check("B3 bút toán đã ghi sổ không sửa được", locked.status >= 400);
-const cancelled = await call("POST", `${FLOW}/cancel/${apiEntry.id}`, {
-  reason: stamp,
+const cancelled = await command(`cancel/${apiEntry.id}`, {
+  note: stamp,
 });
 check("B4 hủy bút toán đã ghi sổ", cancelled.status < 300, cancelled.status);
 
-const rejected = await call("POST", `${FLOW}/reject/${rejectEntry.id}`, {
-  reason: stamp,
+const rejected = await command(`reject/${rejectEntry.id}`, {
+  note: stamp,
 });
 check("C1 từ chối bút toán", rejected.status < 300, rejected.status);
-const third = await call("POST", `${FLOW}/sync`, {
+const third = await command("sync", {
   ...syncBody,
   ids: [rejectEntry.sourceId],
 });

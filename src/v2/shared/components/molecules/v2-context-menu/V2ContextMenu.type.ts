@@ -48,4 +48,8 @@ export interface V2ContextMenuProps extends Omit<
   placement?: V2ContextMenuPlacement;
   /** Chiều rộng tối thiểu ước lượng để clamp viewport */
   minWidth?: number;
+  /** Nơi vẽ menu; mặc định `document.body`. Dùng khung đang toàn màn hình khi menu mở từ bên trong nó. */
+  portalContainer?: HTMLElement | null;
+  /** Đưa focus vào mục đầu khi mở, để dùng được bằng bàn phím. */
+  autoFocus?: boolean;
 }

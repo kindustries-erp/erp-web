@@ -12,6 +12,10 @@ import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
 import { focusTableSearch } from "./v2-table-helpers.mjs";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
+import {
+  closeVoucherBalances,
+  flowHeaders,
+} from "./garage-voucher-helpers.mjs";
 
 const API = resolveApiUrl();
 const WEB = resolveWebUrl();
@@ -59,6 +63,7 @@ const api = async (method, path, body) => {
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
+      ...flowHeaders(method),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -274,6 +279,7 @@ try {
       const json = await res.json().catch(() => null);
       voucher = json?.data ?? json;
       if (voucher?.id) created.push(voucher.id);
+      await closeVoucherBalances(page);
       const detail = (await api("GET", `${BASE}/${voucher.id}`)).data;
       const rows = (detail?.caseSplits ?? []).map(
         (s) => `${s.caseId}:${Number(s.amount)}`,

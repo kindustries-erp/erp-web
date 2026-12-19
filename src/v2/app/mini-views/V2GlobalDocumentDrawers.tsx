@@ -40,7 +40,10 @@ export const LazyGarageCaseGlobalDrawer = React.lazy(() =>
 );
 
 export const LazyInvoiceGlobalDrawer = React.lazy(() =>
-  import("@/v2/modules/invoices-finance").then((m) => ({
+  Promise.all([
+    import("@/v2/modules/invoices-finance"),
+    import("@/v2/core/invoices"),
+  ]).then(([m, core]) => ({
     default: function GlobalInvoiceDrawer({
       recordId,
       tabKey,
@@ -51,13 +54,11 @@ export const LazyInvoiceGlobalDrawer = React.lazy(() =>
       onClose: () => void;
     }) {
       const canEdit = useCanUpdateMiniViewDoc("invoice");
-      const initialTab =
-        tabKey === "partner" || tabKey === "documents" ? tabKey : "info";
       return (
         <m.InvoiceDetailDrawerById
           invoiceId={recordId}
           open
-          initialTab={initialTab}
+          initialTab={core.toInvoiceDetailTabKey(tabKey)}
           canEdit={canEdit}
           onClose={onClose}
         />

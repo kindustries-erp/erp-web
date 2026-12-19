@@ -4,7 +4,7 @@ import { useInvoiceOriginalPdf } from "../../hooks/useInvoiceOriginalPdf";
 
 export interface InvoiceOriginalPdfPanelProps {
   invoice: InvoiceRow;
-  /** Tab Tài liệu đang mở: mới đọc thông tin tra cứu (đọc XML trên R2). */
+  /** Tab Chi tiết đang mở: mới đọc thông tin tra cứu (đọc XML trên R2). */
   active: boolean;
   canEdit: boolean;
 }

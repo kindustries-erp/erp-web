@@ -8,6 +8,8 @@ import {
 import { buildCanvasEdges, buildCanvasRouting } from "./canvasEdges";
 import { buildCanvasNodes } from "./canvasNodes";
 import { computeFocus, type WorkflowFocus } from "./workflowFocus";
+import type { WorkflowCardActions } from "./workflowCardAction.type";
+import type { WorkflowTheme } from "./workflowTheme";
 import type { WorkflowCanvasDefinition } from "./workflowTypes";
 
 function sameHeights(
@@ -31,6 +33,9 @@ interface UseWorkflowGraphInput {
   t: (key: string, fallback: string) => string;
   showRead: boolean;
   exportMode: boolean;
+  theme: WorkflowTheme;
+  /** Nút mở trang hoặc ổ khóa trên từng thẻ. */
+  cardActions?: WorkflowCardActions;
 }
 
 /** Trạng thái và dữ liệu xyflow của một sơ đồ: làm nổi bật, node, mũi tên, định tuyến và xử lý click. */
@@ -39,6 +44,8 @@ export function useWorkflowGraph({
   t,
   showRead,
   exportMode,
+  theme,
+  cardActions,
 }: UseWorkflowGraphInput) {
   const { getNodes } = useReactFlow();
   const nodesInitialized = useNodesInitialized();
@@ -50,7 +57,10 @@ export function useWorkflowGraph({
     canvasId: canvas.id,
     focus: null,
   });
-  const focus = focusState.canvasId === canvas.id ? focusState.focus : null;
+  // Sơ đồ điều hướng xuất file luôn đủ mọi thẻ, không theo thẻ đang chọn trên màn hình.
+  const ignoreFocus = exportMode && Boolean(cardActions);
+  const focus =
+    focusState.canvasId === canvas.id && !ignoreFocus ? focusState.focus : null;
   const updateFocus = useCallback(
     (next: WorkflowFocus) =>
       setFocusState({ canvasId: canvas.id, focus: next }),
@@ -105,6 +115,7 @@ export function useWorkflowGraph({
         cardTexts,
         focusResult,
         focus,
+        cardActions,
       }),
     [
       canvas,
@@ -115,6 +126,7 @@ export function useWorkflowGraph({
       cardTexts,
       focusResult,
       focus,
+      cardActions,
     ],
   );
 
@@ -160,8 +172,9 @@ export function useWorkflowGraph({
         visibleEdges,
         focus,
         focusResult,
+        theme,
       }),
-    [canvas, routing, visibleEdges, focus, focusResult, t],
+    [canvas, routing, visibleEdges, focus, focusResult, t, theme],
   );
 
   const handleNodeClick = useCallback<NodeMouseHandler>(
