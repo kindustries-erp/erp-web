@@ -26,6 +26,8 @@ export const homeLocale = {
     stepPrefix: "Bước {{step}}",
     pagesCount: "{{unlocked}}/{{total}} trang",
     clearFilter: "Xem tất cả",
+    recentLabel: "Đang mở gần đây:",
+    viewWorkflow: "Xem quy trình",
     corner: "Phân hệ \\ Giai đoạn",
     columns: {
       setup: "Danh mục & thiết lập",
@@ -103,6 +105,8 @@ export const homeLocale = {
     stepPrefix: "Step {{step}}",
     pagesCount: "{{unlocked}}/{{total}} pages",
     clearFilter: "Show all",
+    recentLabel: "Recent:",
+    viewWorkflow: "View workflow",
     corner: "Module \\ Stage",
     columns: {
       setup: "Master data & setup",

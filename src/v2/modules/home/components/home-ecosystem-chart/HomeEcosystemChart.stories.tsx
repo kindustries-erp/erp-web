@@ -51,6 +51,7 @@ const meta: Meta<typeof HomeEcosystemChart> = {
   tags: ["autodocs"],
   args: {
     lanes: LANES,
+    actions: {},
     activeLaneId: null,
     onSelectLane: () => undefined,
   },
@@ -60,13 +61,3 @@ export default meta;
 type Story = StoryObj<typeof HomeEcosystemChart>;
 
 export const Default: Story = {};
-
-export const FlowHighlighted: Story = {
-  args: {
-    highlightedLaneIds: new Set([
-      "sec-purchasing",
-      "sec-inventory",
-      "sec-accounting",
-    ]),
-  },
-};

@@ -79,7 +79,9 @@ describe("HomePage", () => {
     expect(
       screen.getByText("Bản đồ phân hệ & liên kết nghiệp vụ"),
     ).toBeInTheDocument();
-    expect(screen.getByText("Hoạt động garage (v2)")).toBeInTheDocument();
+    expect(
+      screen.getAllByText("Hoạt động garage (v2)").length,
+    ).toBeGreaterThanOrEqual(1);
 
     // Bấm vào nút phân hệ trên sơ đồ để xem quy trình từng bước
     fireEvent.click(screen.getByTestId("ecosystem-node-sec-garage"));

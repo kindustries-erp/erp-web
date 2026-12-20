@@ -46,31 +46,35 @@ export const HomeFlowStepper: React.FC<HomeFlowStepperProps> = ({
           icon={<Workflow className="h-3.5 w-3.5" />}
         />
       )}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[repeat(auto-fit,minmax(220px,1fr))]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]">
         {stages.map((stage, index) => (
           <div key={stage.id} className="flex min-w-0 flex-col gap-3">
-            <div className="flex items-center gap-2">
-              <V2Badge
-                variant="secondary"
-                className="h-6 shrink-0 rounded-full px-2.5 text-[11px] font-bold"
-              >
-                {t("v2.home.stepPrefix", { step: stage.stepNumber })}
-              </V2Badge>
-              <V2Text
-                as="h3"
-                variant="caption"
-                weight="semibold"
-                className="truncate text-foreground"
-              >
-                {stage.title}
-              </V2Text>
-              <V2Divider orientation="horizontal" className="hidden lg:block" />
-              {index < stages.length - 1 && (
-                <ChevronRight
-                  className="hidden h-3.5 w-3.5 shrink-0 text-muted-foreground/60 lg:block"
-                  aria-hidden="true"
-                />
-              )}
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <V2Badge
+                    variant="secondary"
+                    className="h-6 shrink-0 rounded-full px-2.5 text-[11px] font-bold"
+                  >
+                    {t("v2.home.stepPrefix", { step: stage.stepNumber })}
+                  </V2Badge>
+                  <V2Text
+                    as="h3"
+                    variant="caption"
+                    weight="semibold"
+                    className="text-foreground"
+                  >
+                    {stage.title}
+                  </V2Text>
+                </div>
+                {index < stages.length - 1 && (
+                  <ChevronRight
+                    className="hidden h-4 w-4 shrink-0 text-muted-foreground/60 lg:block"
+                    aria-hidden="true"
+                  />
+                )}
+              </div>
+              <V2Divider orientation="horizontal" />
             </div>
             <div className="flex flex-col gap-2.5">
               {stage.cards.map((card) => (

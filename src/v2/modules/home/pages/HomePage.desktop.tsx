@@ -1,16 +1,20 @@
 import * as React from "react";
+import { useAppStore } from "@/core/config/appStore";
 import { V2ContextMenu } from "@/v2/shared/components/molecules/v2-context-menu";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { HomeEcosystemChart } from "../components/home-ecosystem-chart";
 import { HomeFlowStepper } from "../components/home-flow-stepper";
 import { HomeGuideDrawer } from "../components/home-guide-drawer";
 import { HomeLaneList } from "../components/home-lane-list";
+import {
+  HomeRecentStrip,
+  type HomeRecentItem,
+} from "../components/home-recent-strip";
 import { HomeToolbar } from "../components/home-toolbar";
 import {
   buildHomeLaneGroups,
   buildHomeStageColumns,
   buildHomeViewCards,
-  getFlowLaneIds,
 } from "../data/homeWorkflowView";
 import { useHomeCardMenu } from "../hooks/useHomeCardMenu";
 import { useHomeCards } from "../hooks/useHomeCards";
@@ -19,7 +23,7 @@ import { useHomeGuide } from "../hooks/useHomeGuide";
 import type { HomePageProps } from "./HomePage.type";
 
 export const HomePageDesktop: React.FC<HomePageProps> = (props) => {
-  const { sections } = props;
+  const { sections, onNavigate } = props;
   const { t } = useV2Translation();
   const { cards, actions } = useHomeCards(props);
   const guide = useHomeGuide(props, cards);
@@ -28,6 +32,7 @@ export const HomePageDesktop: React.FC<HomePageProps> = (props) => {
     guide.openGuide,
   );
   const pdf = useHomeExport(guide.guides);
+  const openTabs = useAppStore((s) => s.openTabs);
 
   const [search, setSearch] = React.useState("");
   const [activeFlowId, setActiveFlowId] = React.useState<string | null>(null);
@@ -36,10 +41,6 @@ export const HomePageDesktop: React.FC<HomePageProps> = (props) => {
   const viewCards = React.useMemo(
     () => buildHomeViewCards(cards, t, guide.guides),
     [cards, t, guide.guides],
-  );
-  const activeFlowLaneIds = React.useMemo(
-    () => (activeFlowId ? getFlowLaneIds(activeFlowId) : null),
-    [activeFlowId],
   );
   const allLanes = React.useMemo(
     () => buildHomeLaneGroups(sections, viewCards, "", t),
@@ -63,6 +64,21 @@ export const HomePageDesktop: React.FC<HomePageProps> = (props) => {
     [allLanes, activeLaneId],
   );
 
+  const recentItems = React.useMemo<HomeRecentItem[]>(() => {
+    const labelByTargetId = new Map(
+      viewCards.map((c) => [c.target.id, c.label]),
+    );
+    return [...openTabs]
+      .filter((tab) => tab.pageKey !== "home" && tab.pageKey !== "dashboard")
+      .sort((a, b) => (b.lastActiveAt ?? 0) - (a.lastActiveAt ?? 0))
+      .slice(0, 5)
+      .map((tab) => ({
+        id: tab.instanceId,
+        label: labelByTargetId.get(tab.pageKey) ?? tab.pageKey,
+        onOpen: () => onNavigate(tab.pageKey),
+      }));
+  }, [openTabs, viewCards, onNavigate]);
+
   const handleCardContextMenu = React.useCallback(
     (cardId: string, event: React.MouseEvent<HTMLElement>) => {
       openMenu({
@@ -76,9 +92,10 @@ export const HomePageDesktop: React.FC<HomePageProps> = (props) => {
   );
 
   const showStepper = Boolean(activeFlowId || activeLaneId);
+  const showHub = !showStepper && search.trim() === "";
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-5">
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
       <HomeToolbar
         search={search}
         onSearchChange={setSearch}
@@ -94,12 +111,16 @@ export const HomePageDesktop: React.FC<HomePageProps> = (props) => {
         onDownloadPdf={() => void pdf.downloadPdf()}
       />
 
+      {!showStepper && search.trim() === "" && (
+        <HomeRecentStrip items={recentItems} />
+      )}
+
       <div className="min-h-0 flex-1 space-y-6 overflow-y-auto pr-1">
-        {search.trim() === "" && (
+        {showHub && (
           <HomeEcosystemChart
             lanes={allLanes}
+            actions={actions}
             activeLaneId={activeLaneId}
-            highlightedLaneIds={activeFlowLaneIds}
             onSelectLane={(laneId) => {
               setActiveLaneId(laneId);
               if (laneId) setActiveFlowId(null);
