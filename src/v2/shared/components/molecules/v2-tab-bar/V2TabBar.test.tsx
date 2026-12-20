@@ -390,4 +390,39 @@ describe("V2TabBar Molecule", () => {
     );
     expect(screen.getAllByTestId("tab-bar-stats-info")).toHaveLength(1);
   });
+
+  it("renders new active tab immediately in sortable HEADER mode without gap-1.5 asymmetry", () => {
+    const initialTabs: V2TabItemData[] = [
+      { id: "home", label: "Trang chủ", isPinned: true },
+    ];
+    const nextTabs: V2TabItemData[] = [
+      { id: "home", label: "Trang chủ", isPinned: true },
+      { id: "orders", label: "Đơn hàng", isClosable: true },
+    ];
+
+    const { rerender } = render(
+      <V2TabBar
+        variant={V2TabBarVariant.HEADER}
+        compact
+        tabs={initialTabs}
+        activeTabId="home"
+        onTabsReorder={vi.fn()}
+      />,
+    );
+
+    rerender(
+      <V2TabBar
+        variant={V2TabBarVariant.HEADER}
+        compact
+        tabs={nextTabs}
+        activeTabId="orders"
+        onTabsReorder={vi.fn()}
+      />,
+    );
+
+    const newTab = screen.getByTestId("v2-tab-item-orders");
+    expect(newTab).toHaveAttribute("aria-selected", "true");
+    expect(newTab).toHaveAttribute("data-active", "true");
+    expect(newTab).toHaveClass("gap-0", "justify-center");
+  });
 });

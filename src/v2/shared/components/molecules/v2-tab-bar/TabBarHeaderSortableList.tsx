@@ -49,10 +49,13 @@ export const TabBarHeaderSortableList: React.FC<
   tooltipSide,
 }) => {
   const [items, setItems] = React.useState<V2TabItemData[]>(initialTabs);
+  const [prevInitialTabs, setPrevInitialTabs] =
+    React.useState<V2TabItemData[]>(initialTabs);
 
-  React.useEffect(() => {
+  if (prevInitialTabs !== initialTabs) {
+    setPrevInitialTabs(initialTabs);
     setItems(initialTabs);
-  }, [initialTabs]);
+  }
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),

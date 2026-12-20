@@ -154,4 +154,43 @@ describe("V2UniversalSearchModal Organism", () => {
     expect(activeTitle.className).toContain("text-foreground");
     expect(activeTitle.className).not.toContain("--sidebar-active-fg");
   });
+
+  it("hiển thị kết quả Calculator khi nhập biểu thức và sao chép khi nhấn Enter", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, {
+      clipboard: { writeText },
+    });
+
+    const handleSelect = vi.fn();
+    const handleClose = vi.fn();
+    render(
+      <V2UniversalSearchModal
+        open={true}
+        onClose={handleClose}
+        onSelect={handleSelect}
+        items={mockItems}
+      />,
+    );
+
+    const input = screen.getByPlaceholderText("Tìm kiếm menu, tác vụ...");
+    fireEvent.change(input, { target: { value: "150000 * 1.1" } });
+
+    expect(screen.getByTestId("search-group-calculator")).toBeInTheDocument();
+    expect(screen.getByTestId("search-calculator-result")).toHaveTextContent(
+      "= 165.000",
+    );
+    expect(screen.getByTestId("search-calculator-copy")).toHaveTextContent(
+      "Sao chép",
+    );
+
+    await act(async () => {
+      fireEvent.keyDown(input, { key: "Enter" });
+    });
+    expect(writeText).toHaveBeenCalledWith("165000");
+    expect(screen.getByTestId("search-calculator-copy")).toHaveTextContent(
+      "Đã sao chép",
+    );
+    expect(handleSelect).not.toHaveBeenCalled();
+    expect(handleClose).not.toHaveBeenCalled();
+  });
 });

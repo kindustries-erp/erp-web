@@ -58,14 +58,16 @@ function renderPillIcon(params: {
 
   if (isHeaderOrSub) {
     const showAlways = tab.alwaysShowIcon || isPinned;
+    const activeMargin =
+      variant === V2TabBarVariant.HEADER ? "mr-1.5" : "mr-0.5";
     const iconCls = cn(
       "shrink-0 transition-all duration-150 ease-out",
       showAlways
         ? isPinned
           ? "w-3.5 h-3.5 opacity-100 mr-0"
-          : "w-3.5 h-3.5 opacity-100 mr-0.5"
+          : cn("w-3.5 h-3.5 opacity-100", activeMargin)
         : isActive
-          ? "w-3.5 h-3.5 opacity-100 mr-0.5"
+          ? cn("w-3.5 h-3.5 opacity-100", activeMargin)
           : "w-0 h-0 opacity-0 overflow-hidden mr-0",
       colorCls,
     );
@@ -140,7 +142,7 @@ export const TabBarPillItem: React.FC<TabBarPillItemProps> = ({
       type="button"
       role="tab"
       variant={isSub ? "pill-tab" : "ghost"}
-      size={isSub ? "pill-sm" : undefined}
+      size={isSub ? "pill-sm" : "xs"}
       disabled={tab.disabled}
       aria-selected={isActive}
       aria-label={
@@ -157,9 +159,9 @@ export const TabBarPillItem: React.FC<TabBarPillItemProps> = ({
         onContextMenu ? (e) => onContextMenu(tabKey, e) : undefined
       }
       className={cn(
-        "group whitespace-nowrap transition-all duration-150 cursor-pointer select-none flex items-center",
-        isSub && stretch ? "min-w-0 flex-1 justify-center" : "shrink-0",
-        isSub ? "gap-1" : "gap-1.5",
+        "group whitespace-nowrap transition-all duration-150 cursor-pointer select-none inline-flex items-center justify-center leading-none",
+        isSub && stretch ? "min-w-0 flex-1" : "shrink-0",
+        isHeader ? "gap-0" : isSub ? "gap-1" : "gap-1.5",
         getPillContainerCls({ variant, isActive, compact, isPinned }),
         tab.disabled && "opacity-50 cursor-not-allowed hover:bg-transparent",
       )}
@@ -189,7 +191,8 @@ export const TabBarPillItem: React.FC<TabBarPillItemProps> = ({
         <span
           aria-hidden="true"
           className={cn(
-            "w-1.5 h-1.5 rounded-full inline-block ml-0.5",
+            "w-1.5 h-1.5 rounded-full inline-block",
+            isHeader ? "ml-1.5" : "ml-0.5",
             PILL_DOT_COLORS[tab.dotColor || "emerald"] || "bg-emerald-500",
           )}
         />
@@ -199,14 +202,16 @@ export const TabBarPillItem: React.FC<TabBarPillItemProps> = ({
           size={V2BadgeSize.XS}
           className={cn(
             "justify-center rounded-full leading-none shrink-0 font-mono transition-colors border-0 min-w-[16px] h-4 text-[10px]",
-            isSub ? "px-1.5 ml-1" : "px-1",
+            isSub ? "px-1.5 ml-1" : isHeader ? "px-1 ml-1.5" : "px-1",
             getPillBadgeCls(variant, isActive),
           )}
         >
           {tab.badgeCount > 99 ? "99+" : tab.badgeCount}
         </V2Badge>
       )}
-      {isHeader && <TabBarStatsInfo tab={tab} isActive={isActive} />}
+      {isHeader && (
+        <TabBarStatsInfo tab={tab} isActive={isActive} className="ml-1" />
+      )}
       {canClose && (
         <span
           role="button"
@@ -222,7 +227,7 @@ export const TabBarPillItem: React.FC<TabBarPillItemProps> = ({
           className={cn(
             "h-4 p-0 rounded-md transition-all duration-150 ease-out inline-flex items-center justify-center shrink-0",
             "w-0 ml-0 opacity-0 overflow-hidden scale-75 pointer-events-none",
-            "group-hover:w-4 group-hover:ml-0.5 group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto",
+            "group-hover:w-4 group-hover:ml-1.5 group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto",
             isActive ? "hover:bg-white/20" : "hover:bg-muted",
           )}
         >
