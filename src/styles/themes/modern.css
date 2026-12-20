@@ -105,8 +105,8 @@
   --status-bar-fg: #1f1f1f;
   --status-bar-muted: #5f6368;
 
-  --tab-pill-active-bg: #1f1f1f;
-  --tab-pill-active-fg: #ffffff;
+  --tab-pill-active-bg: var(--primary);
+  --tab-pill-active-fg: var(--primary-fg);
   --tab-pill-active-border: transparent;
   --tab-pill-active-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
   --tab-pill-inactive-fg: #5f6368;
@@ -223,10 +223,10 @@
   --status-bar-fg: #e3e3e3;
   --status-bar-muted: #9aa0a6;
 
-  --tab-pill-active-bg: rgba(255, 255, 255, 0.14);
-  --tab-pill-active-fg: #ffffff;
-  --tab-pill-active-border: rgba(255, 255, 255, 0.2);
-  --tab-pill-active-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --tab-pill-active-bg: var(--primary);
+  --tab-pill-active-fg: var(--primary-fg);
+  --tab-pill-active-border: transparent;
+  --tab-pill-active-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   --tab-pill-inactive-fg: #9aa0a6;
   --tab-pill-hover-bg: rgba(255, 255, 255, 0.06);
   --tab-pill-hover-fg: #ffffff;

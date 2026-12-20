@@ -112,7 +112,7 @@ describe("GarageStockVouchersPage", () => {
     );
   });
 
-  it("gắn số phiếu theo loại vào tab; Tất cả là tổng, loại 0 hiện số 0", async () => {
+  it("gắn số phiếu theo loại vào tab có số > 0; Tất cả là tổng", async () => {
     stockApi.getVoucherStats.mockResolvedValue({
       total: 8,
       groups: {
@@ -129,12 +129,11 @@ describe("GarageStockVouchersPage", () => {
     const tabsWithBadge = (n: string) =>
       screen
         .getAllByRole("tab")
-        .filter((el) => within(el).queryByText(`(${n})`) !== null);
+        .filter((el) => within(el).queryByText(n) !== null);
     await waitFor(() => expect(tabsWithBadge("8")).toHaveLength(1));
     expect(tabsWithBadge("5")).toHaveLength(1);
     expect(tabsWithBadge("3")).toHaveLength(1);
-    // Số 0 hiện trên thẻ KPI (OTHER_RECEIPT, ADJUSTMENT)
-    expect(tabsWithBadge("0")).toHaveLength(2);
+    expect(tabsWithBadge("0")).toHaveLength(0);
   });
 
   it("mở phiếu nhập mua hàng bằng ?receipt= (drawer đầy đủ của core)", async () => {

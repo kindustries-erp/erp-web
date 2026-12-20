@@ -79,7 +79,7 @@ describe("LoansListPage Mobile", () => {
       </QueryClientProvider>,
     );
 
-  it("giữ Header thu gọn (ẩn description trên mobile) kèm nút + Thêm khoản vay mới và mở V2BottomSheet chọn tab", () => {
+  it("giữ Header thu gọn (ẩn description trên mobile) kèm nút + Thêm khoản vay mới và chuyển tab HEADER", () => {
     const { container } = renderPage();
 
     const header = container.querySelector("header");
@@ -93,9 +93,6 @@ describe("LoansListPage Mobile", () => {
     expect(
       screen.getByRole("button", { name: "Thêm khoản vay mới" }),
     ).toBeDefined();
-
-    fireEvent.click(screen.getByTestId("v2-tab-bar-mobile-trigger"));
-    expect(screen.getByText("Chuyển danh mục")).toBeDefined();
 
     fireEvent.click(screen.getByText("Dự Báo Dòng Tiền Tương Lai"));
     expect(screen.getByTestId("mock-projection")).toBeDefined();

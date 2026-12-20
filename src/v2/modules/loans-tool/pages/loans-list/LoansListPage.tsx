@@ -25,7 +25,7 @@ const LoansListContent: React.FC<LoansListPageProps> = ({ className }) => {
   return (
     <V2ModulePage<LoanItem>
       className={className}
-      tabVariant={V2ModulePageTabVariant.PILL}
+      tabVariant={V2ModulePageTabVariant.HEADER}
       title={t("v2.loans.page.title", "Quản Lý Khoản Vay & Dòng Tiền")}
       description={t(
         "v2.loans.page.subtitle",

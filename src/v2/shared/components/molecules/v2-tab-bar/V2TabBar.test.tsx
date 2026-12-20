@@ -87,12 +87,13 @@ describe("V2TabBar Molecule", () => {
     expect(handleChange).toHaveBeenCalledWith("attachments");
   });
 
-  it("renders variant='app' with closable tabs", () => {
+  it("renders variant='header' with closable tabs and compact mode", () => {
     const handleSelect = vi.fn();
     const handleClose = vi.fn();
     render(
       <V2TabBar
-        variant={V2TabBarVariant.APP}
+        variant={V2TabBarVariant.HEADER}
+        compact
         tabs={[
           { id: "app1", label: "Tab App 1", isClosable: true },
           { id: "app2", label: "Tab App 2", isClosable: false },
@@ -104,18 +105,23 @@ describe("V2TabBar Molecule", () => {
     );
 
     expect(screen.getByText("Tab App 1")).toBeInTheDocument();
-    expect(screen.getByTestId("v2-tab-bar")).toBeInTheDocument();
+    expect(screen.getByTestId("v2-tab-bar")).toHaveClass("h-9");
+    fireEvent.click(screen.getByLabelText("Đóng tab Tab App 1"));
+    expect(handleClose).toHaveBeenCalledWith("app1");
+    expect(
+      screen.queryByLabelText("Đóng tab Tab App 2"),
+    ).not.toBeInTheDocument();
 
     const tab2 = screen.getByText("Tab App 2");
     fireEvent.click(tab2);
     expect(handleSelect).toHaveBeenCalledWith("app2");
   });
 
-  it("gọi onTabContextMenu khi chuột phải vào tab ở variant='app'", () => {
+  it("gọi onTabContextMenu khi chuột phải vào tab ở variant='header'", () => {
     const handleContextMenu = vi.fn();
     render(
       <V2TabBar
-        variant={V2TabBarVariant.APP}
+        variant={V2TabBarVariant.HEADER}
         tabs={[
           { id: "dashboard", label: "Tổng quan", isClosable: false },
           { id: "orders", label: "Đơn mua hàng", isClosable: true },
@@ -132,11 +138,11 @@ describe("V2TabBar Molecule", () => {
     );
   });
 
-  it("renders variant='app' with only active tab showing icon", () => {
+  it("renders variant='header' with only active tab showing icon visibly", () => {
     const handleSelect = vi.fn();
     render(
       <V2TabBar
-        variant={V2TabBarVariant.APP}
+        variant={V2TabBarVariant.HEADER}
         tabs={[
           {
             id: "tab-a",
@@ -154,8 +160,10 @@ describe("V2TabBar Molecule", () => {
       />,
     );
 
-    expect(screen.getByTestId("icon-a")).toBeInTheDocument();
-    expect(screen.queryByTestId("icon-b")).not.toBeInTheDocument();
+    expect(screen.getByTestId("icon-a").parentElement).toHaveClass(
+      "opacity-100",
+    );
+    expect(screen.getByTestId("icon-b").parentElement).toHaveClass("opacity-0");
   });
 
   it("renders mobile view when viewport is mobile (< 768px)", () => {
@@ -205,7 +213,8 @@ describe("V2TabBar Molecule", () => {
     );
     const active = screen.getByRole("tab", { name: /Chi tiết/ });
     expect(active).toHaveAttribute("aria-selected", "true");
-    expect(active.className).toContain("border-primary");
+    expect(active.className).toContain("text-primary");
+    expect(active.parentElement?.className).toContain("border-primary");
     expect(screen.getByText("5")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", { name: "Tài chính" }));
     expect(handleChange).toHaveBeenCalledWith("tab2");
@@ -255,11 +264,11 @@ describe("V2TabBar Molecule", () => {
     });
   });
 
-  it("renders variant=V2TabBarVariant.PILL with primary active pill, border-b and disabled guard", () => {
+  it("renders variant=V2TabBarVariant.HEADER with sliding indicator, border-b and disabled guard", () => {
     const handleChange = vi.fn();
     render(
       <V2TabBar
-        variant={V2TabBarVariant.PILL}
+        variant={V2TabBarVariant.HEADER}
         tabs={mockTabs}
         activeTabKey="tab1"
         onTabChange={handleChange}
@@ -271,55 +280,16 @@ describe("V2TabBar Molecule", () => {
 
     const active = screen.getByRole("tab", { name: /Chi tiết/ });
     expect(active).toHaveAttribute("aria-selected", "true");
-    expect(active).toHaveClass("bg-primary", "text-primary-fg");
+    expect(active).toHaveClass("font-semibold");
     expect(screen.getByText("5")).toBeInTheDocument();
 
     const tab2 = screen.getByRole("tab", { name: "Tài chính" });
-    expect(tab2).toHaveClass("bg-transparent");
+    expect(tab2).toHaveClass("font-medium");
     fireEvent.click(tab2);
     expect(handleChange).toHaveBeenCalledWith("tab2");
 
     fireEvent.click(screen.getByRole("tab", { name: "Chứng từ" }));
     expect(handleChange).not.toHaveBeenCalledWith("tab3");
-  });
-
-  it("renders variant=V2TabBarVariant.PILL as bottom sheet trigger on mobile (< 768px)", () => {
-    const originalInnerWidth = window.innerWidth;
-    Object.defineProperty(window, "innerWidth", {
-      writable: true,
-      configurable: true,
-      value: 375,
-    });
-    act(() => {
-      window.dispatchEvent(new Event("resize"));
-    });
-
-    const handleChange = vi.fn();
-    render(
-      <V2TabBar
-        variant={V2TabBarVariant.PILL}
-        tabs={mockTabs}
-        activeTabKey="tab1"
-        onTabChange={handleChange}
-      />,
-    );
-
-    const trigger = screen.getByTestId("v2-tab-bar-mobile-trigger");
-    expect(trigger).toHaveTextContent("Chi tiết");
-    fireEvent.click(trigger);
-
-    expect(screen.getByTestId("v2-bottom-sheet-content")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: /Tài chính/ }));
-    expect(handleChange).toHaveBeenCalledWith("tab2");
-
-    Object.defineProperty(window, "innerWidth", {
-      writable: true,
-      configurable: true,
-      value: originalInnerWidth,
-    });
-    act(() => {
-      window.dispatchEvent(new Event("resize"));
-    });
   });
 
   it("renders variant=V2TabBarVariant.UNDERLINE with sliding indicator, extra and disabled guard", () => {
@@ -350,10 +320,10 @@ describe("V2TabBar Molecule", () => {
     expect(handleChange).not.toHaveBeenCalledWith("tab3");
   });
 
-  it("renders pinned tabs as icon-only with sr-only label in variant='app' even when inactive", () => {
+  it("renders pinned tabs as icon-only with sr-only label in variant='header' even when inactive", () => {
     render(
       <V2TabBar
-        variant={V2TabBarVariant.APP}
+        variant={V2TabBarVariant.HEADER}
         tooltipSide={V2PopoverSide.TOP}
         tabs={[
           {
@@ -378,5 +348,46 @@ describe("V2TabBar Molecule", () => {
     expect(screen.getByText("Tổng quan")).toHaveClass("sr-only");
     expect(screen.getByTestId("normal-icon")).toBeInTheDocument();
     expect(screen.getByTestId("v2-tab-bar-pinned-divider")).toBeInTheDocument();
+  });
+
+  it("renders TabBarStatsInfo (i) only for tabs with stats in PAGE and HEADER variants, without triggering tab change on click", () => {
+    const handleChange = vi.fn();
+    const tabsWithStats = [
+      {
+        id: "with-stats",
+        label: "Tất cả",
+        badgeCount: 12,
+        metrics: [{ label: "Tổng tiền", value: "120M ₫" }],
+      },
+      {
+        id: "plain-tab",
+        label: "Nháp",
+        badgeCount: 3,
+      },
+    ];
+
+    const { rerender } = render(
+      <V2TabBar
+        variant={V2TabBarVariant.PAGE}
+        tabs={tabsWithStats}
+        activeTabKey="with-stats"
+        onTabChange={handleChange}
+      />,
+    );
+
+    const infoButtons = screen.getAllByTestId("tab-bar-stats-info");
+    expect(infoButtons).toHaveLength(1);
+    fireEvent.click(infoButtons[0]);
+    expect(handleChange).not.toHaveBeenCalled();
+
+    rerender(
+      <V2TabBar
+        variant={V2TabBarVariant.HEADER}
+        tabs={tabsWithStats}
+        activeTabKey="with-stats"
+        onTabChange={handleChange}
+      />,
+    );
+    expect(screen.getAllByTestId("tab-bar-stats-info")).toHaveLength(1);
   });
 });

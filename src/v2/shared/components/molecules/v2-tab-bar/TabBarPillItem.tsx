@@ -2,12 +2,24 @@ import * as React from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/v2/shared/utils/cn";
 import {
+  AppTooltip,
   V2Button,
   V2Icon,
   V2Text,
   V2Badge,
   V2BadgeSize,
+  Pin,
+  X,
 } from "@/v2/shared/components/atoms";
+import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { V2PopoverSide } from "@/v2/shared/types";
+import { TabBarStatsInfo } from "./TabBarStatsInfo";
+import {
+  PILL_DOT_COLORS,
+  getPillBadgeCls,
+  getPillContainerCls,
+  getPillIconColorCls,
+} from "./TabBarPillItem.helper";
 import {
   V2TabBarVariant,
   type V2TabBarPillVariant,
@@ -19,178 +31,166 @@ interface TabBarPillItemProps {
   isActive: boolean;
   variant: V2TabBarPillVariant;
   onSelect: (key: string) => void;
+  onClose?: (key: string) => void;
+  onContextMenu?: (key: string, event: React.MouseEvent) => void;
+  compact?: boolean;
+  tooltipSide?: V2PopoverSide | `${V2PopoverSide}`;
   stretch?: boolean;
 }
 
-const DOT_COLORS: Record<string, string> = {
-  emerald: "bg-emerald-500",
-  amber: "bg-amber-500",
-  rose: "bg-rose-500",
-  primary: "bg-primary",
-};
+function renderPillIcon(params: {
+  tab: V2TabItemData;
+  variant: V2TabBarPillVariant;
+  isActive: boolean;
+  isPinned: boolean;
+}) {
+  const { tab, variant, isActive, isPinned } = params;
+  const effectiveIcon = tab.icon ?? (isPinned ? Pin : undefined);
+  if (!effectiveIcon) return null;
+
+  const isHeaderOrSub =
+    variant === V2TabBarVariant.SUB || variant === V2TabBarVariant.HEADER;
+  const colorCls = getPillIconColorCls({
+    variant,
+    isActive,
+    hasSlidingRule: isHeaderOrSub,
+  });
+
+  if (isHeaderOrSub) {
+    const showAlways = tab.alwaysShowIcon || isPinned;
+    const iconCls = cn(
+      "shrink-0 transition-all duration-150 ease-out",
+      showAlways
+        ? isPinned
+          ? "w-3.5 h-3.5 opacity-100 mr-0"
+          : "w-3.5 h-3.5 opacity-100 mr-0.5"
+        : isActive
+          ? "w-3.5 h-3.5 opacity-100 mr-0.5"
+          : "w-0 h-0 opacity-0 overflow-hidden mr-0",
+      colorCls,
+    );
+
+    if (React.isValidElement(effectiveIcon)) {
+      return (
+        <V2Text
+          as="span"
+          color="inherit"
+          className={cn(
+            "inline-flex items-center justify-center leading-none",
+            iconCls,
+          )}
+        >
+          {effectiveIcon}
+        </V2Text>
+      );
+    }
+    return (
+      <V2Icon
+        icon={effectiveIcon as LucideIcon}
+        size={14}
+        className={iconCls}
+      />
+    );
+  }
+
+  if (React.isValidElement(effectiveIcon)) {
+    return (
+      <V2Text
+        as="span"
+        color="inherit"
+        className={cn(
+          "inline-flex items-center justify-center leading-none shrink-0",
+          colorCls,
+        )}
+      >
+        {effectiveIcon}
+      </V2Text>
+    );
+  }
+  return (
+    <V2Icon
+      icon={effectiveIcon as LucideIcon}
+      size={14}
+      className={cn("shrink-0 h-3.5 w-3.5", colorCls)}
+    />
+  );
+}
 
 export const TabBarPillItem: React.FC<TabBarPillItemProps> = ({
   tab,
   isActive,
   variant,
   onSelect,
+  onClose,
+  onContextMenu,
+  compact = false,
+  tooltipSide = V2PopoverSide.TOP,
   stretch = false,
 }) => {
+  const { t } = useV2Translation();
   const tabKey = (tab.key ?? tab.id) || "";
   const isHeader = variant === V2TabBarVariant.HEADER;
   const isSub = variant === V2TabBarVariant.SUB;
-  const isBtnGroup = variant === V2TabBarVariant.BUTTON_GROUP;
+  const isPinned = isHeader && Boolean(tab.isPinned);
+  const canClose =
+    isHeader && Boolean(onClose) && tab.isClosable !== false && !isPinned;
 
-  const renderIcon = () => {
-    if (!tab.icon) return null;
-
-    if (isSub || isHeader) {
-      const showAlways = tab.alwaysShowIcon;
-      const colorCls = isActive
-        ? isHeader
-          ? "text-white dark:text-teal-300"
-          : "text-primary"
-        : isHeader
-          ? "text-muted-foreground group-hover:text-foreground dark:text-slate-400 dark:group-hover:text-slate-200"
-          : "text-muted-fg";
-
-      const iconCls = cn(
-        "shrink-0 transition-all duration-150 ease-out",
-        showAlways
-          ? "w-3.5 h-3.5 opacity-100 mr-0.5"
-          : isActive
-            ? "w-3.5 h-3.5 opacity-100 mr-0.5"
-            : "w-0 h-0 opacity-0 overflow-hidden mr-0",
-        colorCls,
-      );
-
-      if (React.isValidElement(tab.icon)) {
-        return (
-          <V2Text
-            as="span"
-            color="inherit"
-            className={cn(
-              "inline-flex items-center justify-center leading-none",
-              iconCls,
-            )}
-          >
-            {tab.icon}
-          </V2Text>
-        );
-      }
-      return (
-        <V2Icon icon={tab.icon as LucideIcon} size={14} className={iconCls} />
-      );
-    }
-
-    const colorCls = isBtnGroup
-      ? isActive
-        ? "text-primary-fg dark:text-teal-200"
-        : "text-slate-500 dark:text-slate-400"
-      : isActive
-        ? "text-slate-900 dark:text-teal-300"
-        : "text-slate-400 dark:text-slate-400";
-
-    if (React.isValidElement(tab.icon)) {
-      return (
-        <V2Text
-          as="span"
-          color="inherit"
-          className={cn(
-            "inline-flex items-center justify-center leading-none shrink-0",
-            colorCls,
-          )}
-        >
-          {tab.icon}
-        </V2Text>
-      );
-    }
-    return (
-      <V2Icon
-        icon={tab.icon as LucideIcon}
-        size={14}
-        className={cn("shrink-0 h-3.5 w-3.5", colorCls)}
-      />
-    );
-  };
-
-  const getContainerCls = () => {
-    if (isHeader) {
-      return isActive
-        ? "relative z-10 h-7 px-3 py-0 rounded-lg text-xs font-semibold text-white dark:text-teal-300 bg-transparent hover:bg-transparent hover:text-white dark:hover:text-teal-200 transition-colors duration-150"
-        : "relative z-10 h-7 px-3 py-0 rounded-lg text-xs font-medium text-muted-foreground dark:text-slate-400 hover:text-foreground dark:hover:text-slate-200 hover:bg-muted/60 dark:hover:bg-white/[0.04] transition-colors duration-150";
-    }
-    if (isBtnGroup) {
-      return isActive
-        ? "h-7 px-3 rounded-md text-xs font-semibold border bg-primary text-primary-fg border-primary shadow-xs dark:bg-teal-500/20 dark:border-teal-500/40 dark:text-teal-300 hover:bg-primary/90 hover:text-primary-fg"
-        : "h-7 px-3 rounded-md text-xs font-medium border border-transparent bg-transparent text-slate-700 dark:text-slate-400 hover:bg-transparent hover:text-foreground dark:hover:text-slate-200";
-    }
-    // isSub:
-    return isActive
-      ? "text-foreground font-semibold"
-      : "text-muted-fg font-medium hover:text-foreground";
-  };
-
-  const getBadgeCls = () => {
-    if (isHeader) {
-      return isActive
-        ? "bg-white text-slate-900 dark:bg-teal-500/30 dark:text-teal-200"
-        : "bg-muted text-muted-foreground border border-border/50 dark:border-white/[0.08]";
-    }
-    if (isBtnGroup) {
-      return isActive
-        ? "bg-primary-fg/20 text-primary-fg dark:bg-teal-500/30 dark:text-teal-200 font-bold"
-        : "bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 font-medium border border-slate-200/60 dark:border-white/[0.08]";
-    }
-    // isSub:
-    return isActive
-      ? "bg-teal-600 text-white font-bold dark:bg-teal-500/25 dark:text-teal-200"
-      : "bg-slate-300/60 text-slate-700 font-medium dark:bg-white/[0.08] dark:text-slate-300";
-  };
-
-  const buttonVariant = isSub ? "pill-tab" : "ghost";
-  const buttonSize = isSub ? "pill-sm" : undefined;
-
-  return (
+  const buttonNode = (
     <V2Button
       type="button"
       role="tab"
-      variant={buttonVariant}
-      size={buttonSize}
+      variant={isSub ? "pill-tab" : "ghost"}
+      size={isSub ? "pill-sm" : undefined}
       disabled={tab.disabled}
       aria-selected={isActive}
+      aria-label={
+        isPinned && typeof tab.label === "string" ? tab.label : undefined
+      }
       data-active={isActive ? "true" : "false"}
+      data-pinned={isPinned ? "true" : undefined}
       data-state={isActive ? "active" : "inactive"}
+      data-testid={isHeader ? `v2-tab-item-${tabKey}` : undefined}
       aria-controls={`${variant}-panel-${tabKey}`}
       id={`${variant}-tab-${tabKey}`}
       onClick={() => !tab.disabled && onSelect(tabKey)}
+      onContextMenu={
+        onContextMenu ? (e) => onContextMenu(tabKey, e) : undefined
+      }
       className={cn(
-        "whitespace-nowrap transition-all duration-150 cursor-pointer select-none flex items-center",
+        "group whitespace-nowrap transition-all duration-150 cursor-pointer select-none flex items-center",
         isSub && stretch ? "min-w-0 flex-1 justify-center" : "shrink-0",
         isSub ? "gap-1" : "gap-1.5",
-        getContainerCls(),
+        getPillContainerCls({ variant, isActive, compact, isPinned }),
         tab.disabled && "opacity-50 cursor-not-allowed hover:bg-transparent",
       )}
     >
-      {renderIcon()}
-      <V2Text
-        as="span"
-        variant={isSub ? "tab-pill" : "body-sm"}
-        color="inherit"
-        className={cn(
-          "leading-none text-inherit",
-          isSub ? "tracking-tight text-xs" : "text-xs",
-          isActive ? "font-semibold" : "font-medium",
-        )}
-      >
-        {tab.label}
-      </V2Text>
+      {renderPillIcon({ tab, variant, isActive, isPinned })}
+      {isPinned ? (
+        <span className="sr-only">{tab.label}</span>
+      ) : (
+        <V2Text
+          as="span"
+          variant={isSub ? "tab-pill" : "body-sm"}
+          color="inherit"
+          className={cn(
+            "leading-none text-inherit",
+            isSub
+              ? "tracking-tight text-xs"
+              : compact
+                ? "text-[11px] max-w-[130px] truncate"
+                : "text-xs",
+            isActive ? "font-semibold" : "font-medium",
+          )}
+        >
+          {tab.label}
+        </V2Text>
+      )}
       {tab.dot && (
         <span
           aria-hidden="true"
           className={cn(
             "w-1.5 h-1.5 rounded-full inline-block ml-0.5",
-            DOT_COLORS[tab.dotColor || "emerald"] || "bg-emerald-500",
+            PILL_DOT_COLORS[tab.dotColor || "emerald"] || "bg-emerald-500",
           )}
         />
       )}
@@ -198,18 +198,45 @@ export const TabBarPillItem: React.FC<TabBarPillItemProps> = ({
         <V2Badge
           size={V2BadgeSize.XS}
           className={cn(
-            "rounded-full leading-none shrink-0 font-mono transition-colors border-0",
-            isHeader
-              ? "min-w-[16px] h-4 px-1 text-[10px]"
-              : isSub
-                ? "min-w-[16px] h-4 px-1.5 text-[10px] ml-1"
-                : "min-w-[16px] h-4 px-1 text-[10px]",
-            getBadgeCls(),
+            "justify-center rounded-full leading-none shrink-0 font-mono transition-colors border-0 min-w-[16px] h-4 text-[10px]",
+            isSub ? "px-1.5 ml-1" : "px-1",
+            getPillBadgeCls(variant, isActive),
           )}
         >
           {tab.badgeCount > 99 ? "99+" : tab.badgeCount}
         </V2Badge>
       )}
+      {isHeader && <TabBarStatsInfo tab={tab} isActive={isActive} />}
+      {canClose && (
+        <span
+          role="button"
+          tabIndex={-1}
+          aria-label={t("v2.tabBar.closeTab", {
+            name: typeof tab.label === "string" ? tab.label : tabKey,
+            defaultValue: `Đóng tab ${typeof tab.label === "string" ? tab.label : tabKey}`,
+          })}
+          onClick={(e) => {
+            e.stopPropagation();
+            onClose?.(tabKey);
+          }}
+          className={cn(
+            "h-4 p-0 rounded-md transition-all duration-150 ease-out inline-flex items-center justify-center shrink-0",
+            "w-0 ml-0 opacity-0 overflow-hidden scale-75 pointer-events-none",
+            "group-hover:w-4 group-hover:ml-0.5 group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto",
+            isActive ? "hover:bg-white/20" : "hover:bg-muted",
+          )}
+        >
+          <V2Icon icon={X} size={12} aria-hidden="true" />
+        </span>
+      )}
     </V2Button>
+  );
+
+  return isPinned && tab.label ? (
+    <AppTooltip content={tab.label} side={tooltipSide}>
+      {buttonNode}
+    </AppTooltip>
+  ) : (
+    buttonNode
   );
 };

@@ -129,7 +129,7 @@
   --muted-fg: #949aa8;
   --faint: #606675;
   --primary: #14b8a6;
-  --primary-fg: #ffffff;
+  --primary-fg: #091916;
   --primary-accent: #2dd4bf;
 
   /* ── Semantic colors (Teal/Mint Positive) ── */
@@ -215,4 +215,13 @@
   --sidebar-active-fg: #2dd4bf;
   --main-panel-bg: #16191f;
   --main-panel-border: rgba(255, 255, 255, 0.06);
+
+  /* ── Tab Pill Tokens (Classic Dark - Match Primary) ── */
+  --tab-pill-active-bg: var(--primary);
+  --tab-pill-active-fg: var(--primary-fg);
+  --tab-pill-active-border: transparent;
+  --tab-pill-active-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  --tab-pill-inactive-fg: #949aa8;
+  --tab-pill-hover-bg: rgba(255, 255, 255, 0.06);
+  --tab-pill-hover-fg: #f4f5f7;
 }

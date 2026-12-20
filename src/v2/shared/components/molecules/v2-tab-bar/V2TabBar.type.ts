@@ -4,14 +4,12 @@ import type { V2BaseProps, V2PopoverSide } from "@/v2/shared/types";
 
 /** Biến thể thanh tab chuẩn V2 */
 export enum V2TabBarVariant {
-  APP = "app",
   HEADER = "header",
   SUB = "sub",
   /** Thanh sub-tab gạch chân trượt dùng trong Drawer để tách cấp với Header Pill */
   UNDERLINE = "underline",
   BUTTON_GROUP = "button-group",
   PAGE = "page",
-  PILL = "pill",
   /** Chip bo tròn có chấm màu theo `tone`, không có track bao quanh */
   STATUS_CHIP = "status-chip",
 }
@@ -89,9 +87,9 @@ export interface V2TabItemData {
   hideProgress?: boolean;
   /** Trạng thái vô hiệu hóa tab */
   disabled?: boolean;
-  /** Cho phép đóng tab (chỉ dùng cho V2TabBarVariant.APP) */
+  /** Cho phép đóng tab (chỉ dùng cho V2TabBarVariant.HEADER khi có onTabClose) */
   isClosable?: boolean;
-  /** Tab đang được ghim trên thanh tab bar (chỉ dùng cho V2TabBarVariant.APP) */
+  /** Tab đang được ghim trên thanh tab bar (chỉ dùng cho V2TabBarVariant.HEADER) */
   isPinned?: boolean;
   /** Nội dung panel tương ứng của tab */
   content?: React.ReactNode;
@@ -127,18 +125,24 @@ export interface V2TabBarProps extends Omit<
   onTabSelect?: (id: string) => void;
   /** Callback khi chọn tab (tương đương onTabSelect) */
   onTabChange?: (key: string) => void;
-  /** Callback khi đóng tab (V2TabBarVariant.APP) */
+  /** Callback khi đóng tab (V2TabBarVariant.HEADER) */
   onTabClose?: (id: string) => void;
-  /** Callback khi chuột phải vào tab (V2TabBarVariant.APP) */
+  /** Callback khi chuột phải vào tab (V2TabBarVariant.HEADER) */
   onTabContextMenu?: (id: string, event: React.MouseEvent) => void;
-  /** Callback khi người dùng kéo thả đổi thứ tự các tab (V2TabBarVariant.APP) */
+  /** Callback khi người dùng kéo thả đổi thứ tự các tab (V2TabBarVariant.HEADER) */
   onTabsReorder?: (newTabs: V2TabItemData[]) => void;
+  /** Thu gọn chiều cao thanh tab HEADER (h-9 / 36px, dùng cho App Shell V2RightPanel) */
+  compact?: boolean;
+  /** Bỏ nền kính mờ GLASS_BAR_CLASS (dùng trong V2ModulePage để hòa vào nền trang) */
+  transparent?: boolean;
   /** Biến thể giao diện của tab bar theo enum V2TabBarVariant */
   variant?: V2TabBarVariant;
   /** Cụm nút tiện ích hoặc actions hiển thị bên phải thanh tab */
   extra?: React.ReactNode;
   /** ClassName bổ sung cho container wrapper bên ngoài */
   containerClassName?: string;
+  /** ClassName bổ sung cho cụm danh sách tab bên trong (ví dụ translate-x trong V2ModulePage) */
+  listClassName?: string;
   /** Nhãn aria-label hỗ trợ accessibility */
   ariaLabel?: string;
   /** Chỉ với V2TabBarVariant.SUB: các tab chia đều toàn bộ chiều ngang */
@@ -151,7 +155,7 @@ export interface V2TabBarProps extends Omit<
   metricMode?: "stacked" | "inline" | "icon";
   /** Chiều rộng các tab card bằng nhau (mặc định true cho STATUS_CHIP) */
   equalWidth?: boolean;
-  /** Hướng hiển thị AppTooltip cho tab ghim trên APP variant (mặc định: "top") */
+  /** Hướng hiển thị AppTooltip cho tab ghim trên HEADER variant (mặc định: "top") */
   tooltipSide?: V2PopoverSide | `${V2PopoverSide}`;
 }
 
@@ -160,8 +164,15 @@ export interface TabBarPillViewProps {
   variant: V2TabBarPillVariant;
   activeKey: string;
   onSelect: (key: string) => void;
+  onTabClose?: (key: string) => void;
+  onTabContextMenu?: (key: string, event: React.MouseEvent) => void;
+  onTabsReorder?: (newTabs: V2TabItemData[]) => void;
+  compact?: boolean;
+  transparent?: boolean;
+  tooltipSide?: V2PopoverSide | `${V2PopoverSide}`;
   extra?: React.ReactNode;
   className?: string;
+  listClassName?: string;
   ariaLabel?: string;
   stretch?: boolean;
 }

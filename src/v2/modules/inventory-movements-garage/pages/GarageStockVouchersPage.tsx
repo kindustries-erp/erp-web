@@ -57,8 +57,7 @@ function GarageStockVouchersContent() {
       icon={<Boxes className="h-4 w-4" />}
       tabs={tabs}
       onRefresh={refreshStats}
-      tabVariant={V2ModulePageTabVariant.STATUS_CHIP}
-      tabBarClassName="pb-0"
+      tabVariant={V2ModulePageTabVariant.HEADER}
       actions={
         <V2SplitButton
           label={

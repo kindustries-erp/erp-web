@@ -206,8 +206,7 @@ function GarageCasesContent({
       }
       tabs={tabs}
       onRefresh={refreshStats}
-      tabVariant={V2ModulePageTabVariant.STATUS_CHIP}
-      tabBarClassName="pb-0"
+      tabVariant={V2ModulePageTabVariant.HEADER}
     />
   );
 }

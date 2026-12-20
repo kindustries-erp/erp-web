@@ -72,7 +72,9 @@ describe("GarageStockBalancesPage", () => {
     expect(tabs[1]).toHaveTextContent("Còn hàng");
     expect(tabs[2]).toHaveTextContent("Hết hàng");
     expect(tabs[3]).toHaveTextContent("Tồn âm");
-    expect(tabs[0]).toHaveTextContent("500 ₫");
+    expect(screen.getAllByTestId("tab-bar-stats-info").length).toBeGreaterThan(
+      0,
+    );
     expect(api.listBalances).toHaveBeenCalledWith(expect.anything(), "ALL");
     fireEvent.click(screen.getAllByRole("button", { name: "Xem chi tiết" })[0]);
     await waitFor(() =>
@@ -86,7 +88,7 @@ describe("GarageStockBalancesPage", () => {
     );
   });
 
-  it("gắn số đếm vào từng tab, số 0 vẫn hiện trên thẻ KPI", async () => {
+  it("gắn số đếm vào từng tab có số > 0, số 0 ẩn trên tab PAGE", async () => {
     api.listBalances.mockResolvedValue({ items: [], total: 0 });
     api.getBalanceStats.mockResolvedValue({
       total: 6,
@@ -108,10 +110,10 @@ describe("GarageStockBalancesPage", () => {
     const tab = (name: string) =>
       screen.getAllByRole("tab").find((el) => el.textContent?.includes(name))!;
     await waitFor(() =>
-      expect(within(tab("Tất cả")).getByText("(6)")).toBeTruthy(),
+      expect(within(tab("Tất cả")).getByText("6")).toBeTruthy(),
     );
-    expect(within(tab("Còn hàng")).getByText("(4)")).toBeTruthy();
-    expect(within(tab("Hết hàng")).getByText("(2)")).toBeTruthy();
-    expect(within(tab("Tồn âm")).getByText("(0)")).toBeTruthy();
+    expect(within(tab("Còn hàng")).getByText("4")).toBeTruthy();
+    expect(within(tab("Hết hàng")).getByText("2")).toBeTruthy();
+    expect(within(tab("Tồn âm")).queryByText("0")).toBeNull();
   });
 });
