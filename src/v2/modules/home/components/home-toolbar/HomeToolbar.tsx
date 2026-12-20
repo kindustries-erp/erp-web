@@ -84,6 +84,8 @@ export const HomeToolbar: React.FC<HomeToolbarProps> = ({
     <div className="flex flex-col gap-2">
       <V2TabBar
         variant={V2TabBarVariant.HEADER}
+        transparent
+        className="px-0 sm:px-0 md:px-0"
         tabs={tabs}
         activeTabKey={activeKey}
         onTabSelect={handleTabSelect}
