@@ -79,7 +79,7 @@ export const HomeEcosystemChart: React.FC<HomeEcosystemChartProps> = ({
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1.35fr_auto_1fr_auto_1fr] lg:items-stretch">
         {ECOSYSTEM_TIERS.map((tier, tierIdx) => (
           <React.Fragment key={tier.id}>
-            <div className="flex flex-col gap-2 rounded-xl bg-black/[0.035] p-3 dark:bg-white/[0.025]">
+            <div className="flex flex-col gap-2 rounded-xl bg-black/[0.018] p-3 dark:bg-white/[0.025]">
               <V2Text
                 as="h3"
                 variant="caption"
