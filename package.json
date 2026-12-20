@@ -29,6 +29,7 @@
     "e2e:garage-customers": "node e2e/garage-customers.e2e.mjs",
     "e2e:garage-stock-flow": "node e2e/garage-stock-flow.e2e.mjs",
     "e2e:garage-invoice-stock": "node e2e/garage-invoice-stock.e2e.mjs",
+    "e2e:garage-branch-flow": "node e2e/garage-branch-flow.e2e.mjs",
     "e2e:garage-stock-scenarios": "node e2e/garage-stock-scenarios.e2e.mjs",
     "e2e:garage-link-override": "node e2e/garage-link-override.e2e.mjs",
     "e2e:garage-save-and-act": "node e2e/garage-save-and-act.e2e.mjs",
