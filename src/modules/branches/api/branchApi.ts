@@ -75,3 +75,27 @@ export async function updateBranchApi(
 export async function deleteBranchApi(id: string): Promise<void> {
   await axiosInstance.delete(`/api/v2/branches/${id}`);
 }
+
+/** Chi nhánh garage điền sẵn cho chứng từ mới. */
+export interface GarageDefaultBranch {
+  id: string;
+  name: string;
+}
+
+const GARAGE_DEFAULT_URL = "/api/v2/branches/garage-default";
+
+export async function getGarageDefaultBranchApi(): Promise<GarageDefaultBranch> {
+  const { data } =
+    await axiosInstance.get<GarageDefaultBranch>(GARAGE_DEFAULT_URL);
+  return data;
+}
+
+export async function setGarageDefaultBranchApi(
+  branchId: string,
+): Promise<GarageDefaultBranch> {
+  const { data } = await axiosInstance.put<GarageDefaultBranch>(
+    GARAGE_DEFAULT_URL,
+    { branchId },
+  );
+  return data;
+}
