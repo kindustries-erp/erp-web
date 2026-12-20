@@ -42,6 +42,7 @@ export const InvoiceShapeDetailDrawer: React.FC<
   itemsState,
   onTabChange,
   onOpenInvoice,
+  matching,
 }) => {
   const { t } = useV2Translation();
   const { isMobile } = useViewport();
@@ -80,6 +81,7 @@ export const InvoiceShapeDetailDrawer: React.FC<
     originalPdfSection,
     itemsState,
     onOpenInvoice,
+    matching,
   });
   const tabs = invoice ? builtTabs : [];
   const dirty = state.dirty || !!netoffTab?.dirty;

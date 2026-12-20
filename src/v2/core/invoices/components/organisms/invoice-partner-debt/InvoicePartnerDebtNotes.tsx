@@ -2,6 +2,7 @@ import * as React from "react";
 import {
   V2AlertBanner,
   V2AlertBannerTone,
+  V2Button,
   V2Text,
 } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -18,7 +19,9 @@ const K = "v2.invoices.partnerDebt";
 export const InvoicePartnerDebtNotes: React.FC<{
   notes: InvoicePartnerDebt["notes"];
   direction: InvoiceDirection;
-}> = ({ notes, direction }) => {
+  /** Mở màn ghép hóa đơn điều chỉnh; bỏ trống khi không có quyền sửa */
+  onOpenMatching?: () => void;
+}> = ({ notes, direction, onOpenMatching }) => {
   const { t } = useV2Translation();
   const line = (key: string, text: string, note: InvoicePartnerDebtNote) =>
     note.count > 0
@@ -69,6 +72,17 @@ export const InvoicePartnerDebtNotes: React.FC<{
           {text}
         </V2Text>
       ))}
+      {onOpenMatching && notes.unmatchedReduction.count > 0 && (
+        <V2Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="mt-2 min-h-11 sm:min-h-0"
+          onClick={onOpenMatching}
+        >
+          {t("v2.invoices.adjustmentMatch.title", "Ghép hóa đơn điều chỉnh")}
+        </V2Button>
+      )}
     </V2AlertBanner>
   );
 };

@@ -149,20 +149,29 @@ describe("toInvoiceRow: quan hệ và số tiền", () => {
     totalAmount: "108.00",
   };
 
-  it("đọc dòng tự tính, quan hệ và số còn lại sau điều chỉnh", () => {
+  it("đọc dòng tự tính, quan hệ và giá trị sau điều chỉnh", () => {
     const row = toInvoiceRow(
       {
         ...dto,
         taxInvoiceStatus: 5,
         grossAmount: 120,
         isCounted: true,
-        adjustedTotalAmount: "90.00",
+        adjustmentAmount: "-18.00",
+        adjustmentCount: 1,
+        effectiveAmount: "90.00",
+        overpaidAmount: "0.00",
         relations: [{ role: "ADJUSTED_BY", id: "2", invoiceNo: "1830" }],
         items: [{ id: "i1", vatAmount: "8.00", computedFields: ["vatAmount"] }],
       },
       "OUT",
     );
-    expect(row).toMatchObject({ grossAmount: 120, adjustedTotalAmount: 90 });
+    expect(row).toMatchObject({
+      grossAmount: 120,
+      adjustmentAmount: -18,
+      adjustmentCount: 1,
+      effectiveAmount: 90,
+      overpaidAmount: 0,
+    });
     expect(row.relations?.[0].invoiceNo).toBe("1830");
     expect(row.items?.[0]).toMatchObject({
       vatAmount: 8,
@@ -175,7 +184,7 @@ describe("toInvoiceRow: quan hệ và số tiền", () => {
       grossAmount: 120,
       isCounted: false,
       relations: [],
-      adjustedTotalAmount: null,
+      effectiveAmount: undefined,
     });
   });
 });

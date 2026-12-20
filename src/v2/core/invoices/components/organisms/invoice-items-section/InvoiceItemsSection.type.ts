@@ -1,3 +1,4 @@
+import type { InvoiceAdjustedLines } from "../../../domain/invoiceAdjustment.types";
 import type {
   InvoiceLineItem,
   InvoiceRow,
@@ -9,6 +10,9 @@ export interface InvoiceItemsState {
   loading?: boolean;
   error?: string | null;
   onRetry?: () => void;
+  /** Dòng hàng sau các hóa đơn điều chỉnh đã ghép; không có điều chỉnh thì bỏ trống */
+  adjusted?: InvoiceAdjustedLines;
+  adjustedError?: string | null;
 }
 
 export interface InvoiceItemsSectionProps {

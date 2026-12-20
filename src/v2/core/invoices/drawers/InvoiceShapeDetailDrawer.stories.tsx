@@ -88,13 +88,14 @@ export const AdjustedInvoice: Story = {
     invoice: {
       ...SAMPLE_INVOICE,
       taxInvoiceStatus: 5,
-      adjustedTotalAmount: 1_000_000,
+      adjustmentAmount: -100_000,
       relations: [
         {
           role: "ADJUSTED_BY",
           id: "inv-2",
           invoiceNo: "1830",
           totalAmount: -100_000,
+          matchId: "m",
         },
       ],
     },

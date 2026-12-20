@@ -1,7 +1,11 @@
 import * as React from "react";
 import type { V2FilterOption } from "@/v2/shared/types/v2-table";
 import type { InvoiceBranchRef, InvoiceRow } from "../domain/invoice.types";
-import { InvoiceRelatedSection } from "../components/organisms/invoice-related-section";
+import { InvoiceAmountSection } from "../components/organisms/invoice-amount-section";
+import {
+  InvoiceRelatedSection,
+  type InvoiceMatchActions,
+} from "../components/organisms/invoice-related-section";
 import { InvoiceDetailInfoView } from "./InvoiceDetailInfoView";
 import { InvoiceEditForm } from "./InvoiceEditForm";
 import type { InvoiceDrawerState } from "./InvoiceShapeDetailDrawer.hook";
@@ -15,9 +19,10 @@ export interface InvoiceDrawerSidePanelProps {
   branchMap?: ReadonlyMap<string, InvoiceBranchRef>;
   originalPdfSection?: React.ReactNode;
   onOpenInvoice?: (id: string) => void;
+  matching?: InvoiceMatchActions;
 }
 
-/** Cột phải của drawer: hóa đơn gốc, hóa đơn liên quan, thông tin chung hoặc form sửa. */
+/** Cột phải của drawer: hóa đơn gốc, giá trị và công nợ, hóa đơn liên quan, thông tin chung hoặc form sửa. */
 export const InvoiceDrawerSidePanel: React.FC<InvoiceDrawerSidePanelProps> = ({
   invoice,
   state,
@@ -26,6 +31,7 @@ export const InvoiceDrawerSidePanel: React.FC<InvoiceDrawerSidePanelProps> = ({
   branchMap,
   originalPdfSection,
   onOpenInvoice,
+  matching,
 }) => (
   <div className="flex min-w-0 flex-col gap-4">
     {editing && (
@@ -42,7 +48,12 @@ export const InvoiceDrawerSidePanel: React.FC<InvoiceDrawerSidePanelProps> = ({
       />
     )}
     {originalPdfSection}
-    <InvoiceRelatedSection invoice={invoice} onOpenInvoice={onOpenInvoice} />
+    <InvoiceAmountSection invoice={invoice} />
+    <InvoiceRelatedSection
+      invoice={invoice}
+      onOpenInvoice={onOpenInvoice}
+      matching={matching}
+    />
     {!editing && (
       <InvoiceDetailInfoView
         invoice={invoice}

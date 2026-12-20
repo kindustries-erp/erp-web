@@ -2,6 +2,7 @@ import type {
   InvoiceLineItem,
   InvoiceRow,
 } from "../../../domain/invoice.types";
+import type { InvoiceAdjustedLines } from "../../../domain/invoiceAdjustment.types";
 
 /** Dữ liệu mẫu cho test và Storybook, không import từ code chạy thật. */
 export const mockInvoice: InvoiceRow = {
@@ -55,3 +56,35 @@ export const mockNoteLine = mockLine({
   totalAmount: 0,
   lineKind: "NOTE",
 });
+
+/** Giảm đơn giá: tiền giảm, số lượng giữ nguyên; kèm một dòng không khớp và phần không ghi dòng. */
+export const mockAdjustedLines: InvoiceAdjustedLines = {
+  lines: [
+    {
+      lineId: "i1",
+      adjustment: { quantity: 0, preVatAmount: -10_000, totalAmount: -10_800 },
+      effective: { quantity: 2, preVatAmount: 117_093, totalAmount: 126_460 },
+    },
+  ],
+  unmatched: [
+    {
+      id: "u1",
+      invoiceId: "adj",
+      invoiceNo: "1840",
+      description: "Phí vận chuyển",
+      unit: "LẦN",
+      quantity: -1,
+      preVatAmount: -5_000,
+      totalAmount: -5_400,
+    },
+  ],
+  adjustments: [
+    {
+      invoiceId: "adj",
+      invoiceNo: "1840",
+      invoiceDate: "2026-12-05",
+      totalAmount: -16_500,
+      unspecifiedAmount: -300,
+    },
+  ],
+};

@@ -40,6 +40,7 @@ describe("InvoiceHeaderActions", () => {
       ["Xuất PDF", "exportFiles"],
       ["Đăng nhập Cổng Thuế", "portalLogin"],
       ["Đồng bộ & tải PDF gốc NCC", "originalPdf"],
+      ["Ghép hóa đơn điều chỉnh", "matchAdjustments"],
     ]) {
       fireEvent.click(screen.getByTestId("invoices-sync-menu"));
       fireEvent.click(screen.getByText(label));
@@ -54,6 +55,7 @@ describe("InvoiceHeaderActions", () => {
     fireEvent.click(screen.getByTestId("invoices-actions-menu"));
     expect(screen.getByText("Xuất Excel")).toBeInTheDocument();
     expect(screen.queryByText("Đăng nhập Cổng Thuế")).toBeNull();
+    expect(screen.queryByText("Ghép hóa đơn điều chỉnh")).toBeNull();
   });
 
   it("có dòng đang chọn thì hiện Phân loại (n)", () => {

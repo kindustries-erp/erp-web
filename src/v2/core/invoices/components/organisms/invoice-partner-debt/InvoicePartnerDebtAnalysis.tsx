@@ -16,12 +16,14 @@ const K = "v2.invoices.partnerDebt";
 export interface InvoicePartnerDebtAnalysisProps {
   data: InvoicePartnerDebt;
   direction: InvoiceDirection;
+  /** Mở màn ghép hóa đơn điều chỉnh; bỏ trống khi không có quyền sửa */
+  onOpenMatching?: () => void;
 }
 
 /** Phân tích công nợ của một đối tác: thẻ tổng, ghi chú cần xem lại, tuổi nợ và biến động tháng. */
 export const InvoicePartnerDebtAnalysis: React.FC<
   InvoicePartnerDebtAnalysisProps
-> = ({ data, direction }) => {
+> = ({ data, direction, onOpenMatching }) => {
   const { t } = useV2Translation();
   const { totals } = data;
   const label = directionLabel(t, direction);
@@ -53,7 +55,11 @@ export const InvoicePartnerDebtAnalysis: React.FC<
           value={formatDebtRate(totals.collectionRate)}
         />
       </div>
-      <InvoicePartnerDebtNotes notes={data.notes} direction={direction} />
+      <InvoicePartnerDebtNotes
+        notes={data.notes}
+        direction={direction}
+        onOpenMatching={onOpenMatching}
+      />
       <DrawerSection
         title={t(`${K}.agingTitle`, "Tuổi nợ")}
         titleExtra={

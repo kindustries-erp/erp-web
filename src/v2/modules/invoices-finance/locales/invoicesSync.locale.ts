@@ -12,6 +12,7 @@ export const invoicesSyncLocale = {
       exportFiles: "Xuất PDF",
       portalLogin: "Đăng nhập Cổng Thuế",
       originalPdf: "Đồng bộ & tải PDF gốc NCC",
+      matchAdjustments: "Ghép hóa đơn điều chỉnh",
     },
     stage: {
       session: "Phiên",
@@ -174,6 +175,7 @@ export const invoicesSyncLocale = {
       exportFiles: "Export PDF",
       portalLogin: "Sign in to Tax Portal",
       originalPdf: "Sync & download supplier PDFs",
+      matchAdjustments: "Match adjustment invoices",
     },
     stage: {
       session: "Session",

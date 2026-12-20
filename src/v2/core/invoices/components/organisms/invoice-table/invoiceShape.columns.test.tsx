@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import "@/v2/core/invoices/locales/invoices.locale";
 import type { InvoiceRow } from "@/v2/core/invoices/domain/invoice.types";
 import { buildInvoiceColumns } from "./invoiceShape.columns";
@@ -73,6 +73,55 @@ describe("buildInvoiceColumns", () => {
     expect(screen.getByText(/1\.100/)).toHaveClass("line-through");
     expect(total.summary?.accessor?.(row)).toBe(0);
     expect(total.summary?.accessor?.(sampleRow)).toBe(1100);
+  });
+
+  it("đọc ngang khớp: tổng ± điều chỉnh = sau điều chỉnh; trừ đã thu ra còn lại", () => {
+    const row = {
+      ...sampleRow,
+      adjustmentAmount: -100,
+      effectiveAmount: 1000,
+      netOffAmount: 400,
+      remainingAmount: 600,
+      overpaidAmount: 0,
+    };
+    const read = (key: string) => Number(column(key).accessor?.(row));
+    expect(read("totalAmount") + read("adjustmentAmount")).toBe(
+      read("effectiveAmount"),
+    );
+    expect(read("effectiveAmount") - read("netOffAmount")).toBe(
+      read("remainingAmount"),
+    );
+  });
+
+  it("hóa đơn điều chỉnh đã ghép trỏ về HĐ gốc và không cộng lần hai", () => {
+    const onOpen = vi.fn();
+    const cols = buildInvoiceColumns("overview", onOpen);
+    const row = {
+      ...sampleRow,
+      total: -500,
+      taxInvoiceStatus: 3,
+      effectiveAmount: 0,
+      remainingAmount: 0,
+      relations: [
+        {
+          role: "ADJUSTS" as const,
+          id: "o",
+          invoiceNo: "1827",
+          matchId: "m",
+        },
+      ],
+    };
+    const of = (key: string) => cols.find((c) => c.key === key)!;
+    render(<>{of("adjustmentAmount").cell?.(row, 0)}</>);
+    fireEvent.click(screen.getByRole("button", { name: "→ HĐ 1827" }));
+    expect(onOpen).toHaveBeenCalledWith("o");
+    expect(of("effectiveAmount").summary?.accessor?.(row)).toBe(0);
+  });
+
+  it("chế độ đối soát không lặp cột công nợ", () => {
+    const keys = buildInvoiceColumns("audit", vi.fn()).map((c) => c.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(keys).toContain("overpaidAmount");
   });
 
   it("cột trạng thái lọc được hóa đơn đã hủy", () => {

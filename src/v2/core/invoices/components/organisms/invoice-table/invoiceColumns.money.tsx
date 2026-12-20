@@ -5,6 +5,8 @@ import {
   isCountedInvoice,
   resolveInvoiceGross,
 } from "../../../domain/rules/invoiceAmount.rule";
+import { resolveInvoiceDebt } from "../../../domain/rules/invoiceDebt.rule";
+import { InvoiceAdjustmentCell } from "../../molecules/invoice-adjustment-cell";
 import { InvoiceMoneyCell } from "../../molecules/invoice-money-cell";
 import type { InvoiceTranslateFn } from "./invoiceShape.columns";
 
@@ -14,7 +16,8 @@ interface MoneyColumnInput {
   size: number;
   mobileSlot: V2Column<InvoiceRow>["mobileSlot"];
   read: (row: InvoiceRow) => number;
-  remaining?: (row: InvoiceRow) => number | null | undefined;
+  alert?: boolean;
+  cell?: V2Column<InvoiceRow>["cell"];
 }
 
 /** Cột tiền: hóa đơn không còn giá trị vẫn hiện số (gạch ngang) nhưng không vào phép cộng. */
@@ -24,7 +27,8 @@ const moneyColumn = ({
   size,
   mobileSlot,
   read,
-  remaining,
+  alert,
+  cell,
 }: MoneyColumnInput): V2Column<InvoiceRow> => ({
   key,
   ...headerFilter.amount(label),
@@ -32,13 +36,15 @@ const moneyColumn = ({
   align: TableColumnAlign.RIGHT,
   mobileSlot,
   accessor: read,
-  cell: (row) => (
-    <InvoiceMoneyCell
-      value={read(row)}
-      counted={isCountedInvoice(row)}
-      remainingAfter={remaining?.(row)}
-    />
-  ),
+  cell:
+    cell ??
+    ((row) => (
+      <InvoiceMoneyCell
+        value={read(row)}
+        counted={isCountedInvoice(row)}
+        alert={alert}
+      />
+    )),
   summary: {
     variant: "amount",
     metricTitle: label,
@@ -87,29 +93,52 @@ export const getMoneyInvoiceColumns = (
     size: 160,
     mobileSlot: "meta",
     read: (row) => row.totalAmount ?? row.total,
-    remaining: (row) => row.adjustedTotalAmount,
   }),
 ];
 
-const readNetOff = (row: InvoiceRow) => row.netOffAmount ?? row.paid;
-
-/** Đã cấn trừ và còn lại, ở chế độ xem đối soát. */
-export const getSettlementInvoiceColumns = (
+/**
+ * Công nợ theo dõi trên hóa đơn gốc: Tổng tiền ± Điều chỉnh = Sau điều chỉnh; trừ Đã thu/chi ra Còn lại
+ * hoặc Thu/chi vượt. Hóa đơn điều chỉnh đã ghép có giá trị 0 nên không bị cộng hai lần.
+ */
+export const getDebtInvoiceColumns = (
   t: InvoiceTranslateFn,
+  onOpen?: (id: string) => void,
 ): V2Column<InvoiceRow>[] => [
   moneyColumn({
+    key: "adjustmentAmount",
+    label: t("v2.invoices.columns.adjustmentAmount", "(±) Điều chỉnh"),
+    size: 170,
+    mobileSlot: "meta",
+    read: (row) => resolveInvoiceDebt(row).adjustment,
+    cell: (row) => <InvoiceAdjustmentCell invoice={row} onOpen={onOpen} />,
+  }),
+  moneyColumn({
+    key: "effectiveAmount",
+    label: t("v2.invoices.columns.effectiveAmount", "Sau điều chỉnh"),
+    size: 160,
+    mobileSlot: "meta",
+    read: (row) => resolveInvoiceDebt(row).effective,
+  }),
+  moneyColumn({
     key: "netOffAmount",
-    label: t("v2.invoices.columns.netOffAmount", "Đã cấn trừ"),
+    label: t("v2.invoices.columns.netOffAmount", "Đã thu/chi"),
     size: 150,
     mobileSlot: "meta",
-    read: readNetOff,
+    read: (row) => resolveInvoiceDebt(row).paid,
   }),
   moneyColumn({
     key: "remainingAmount",
     label: t("v2.invoices.columns.remainingAmount", "Còn lại"),
     size: 150,
     mobileSlot: "meta",
-    read: (row) =>
-      row.remainingAmount ?? (row.totalAmount ?? row.total) - readNetOff(row),
+    read: (row) => resolveInvoiceDebt(row).remaining,
+  }),
+  moneyColumn({
+    key: "overpaidAmount",
+    label: t("v2.invoices.columns.overpaidAmount", "Thu/chi vượt"),
+    size: 150,
+    mobileSlot: "hidden",
+    read: (row) => resolveInvoiceDebt(row).overpaid,
+    alert: true,
   }),
 ];

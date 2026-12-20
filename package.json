@@ -68,6 +68,7 @@
     "build-storybook": "storybook build -o storybook-static",
     "e2e:invoice-attachments-v1": "bun e2e/invoice-attachments-v1.e2e.mjs",
     "e2e:invoice-items": "node e2e/invoice-items-v2.e2e.mjs",
+    "e2e:invoice-adjusted-value": "node e2e/invoice-adjusted-value-v2.e2e.mjs",
     "e2e:invoice-drawer": "node e2e/invoice-drawer-v2.e2e.mjs",
     "e2e:invoice-partner-lines": "node e2e/invoice-partner-lines-v2.e2e.mjs",
     "e2e:invoice-partner-insights": "node e2e/invoice-partner-insights-v2.e2e.mjs",

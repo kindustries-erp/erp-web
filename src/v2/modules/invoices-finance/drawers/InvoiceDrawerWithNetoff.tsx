@@ -9,25 +9,22 @@ import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { isForbiddenError } from "@/v2/shared/utils/v2ApiError";
+import { InvoiceMatchDrawer } from "./adjustment-match/InvoiceMatchDrawer";
 import { InvoiceExportExcelDrawer } from "./export-excel/InvoiceExportExcelDrawer";
 import { InvoiceDrawerNetoffTab } from "./InvoiceDrawerNetoffTab";
-import { InvoiceAccountingPanel } from "./panels/InvoiceAccountingPanel";
-import { InvoiceHistoryPanel } from "./panels/InvoiceHistoryPanel";
-import { InvoicePartnerDebtPanel } from "./panels/InvoicePartnerDebtPanel";
-import { InvoicePartnerInvoicesPanel } from "./panels/InvoicePartnerInvoicesPanel";
-import { InvoicePartnerLinesPanel } from "./panels/InvoicePartnerLinesPanel";
-import { InvoiceTraceabilityPanel } from "./panels/InvoiceTraceabilityPanel";
+import { buildInvoiceDrawerPanels } from "./panels/buildInvoiceDrawerPanels";
 import { openInvoiceDocument } from "./panels/openInvoiceDocument";
 import { useInvoiceDrawerMenu } from "./panels/useInvoiceDrawerMenu";
 import { useInvoiceHistory } from "./panels/useInvoiceHistory";
 import { InvoiceOriginalPdfPanel } from "./original-pdf/InvoiceOriginalPdfPanel";
 import { useInvoiceDrawerItems } from "./useInvoiceDrawerItems";
+import { useInvoiceMatching } from "./useInvoiceMatching";
 import { useInvoiceNetoff } from "./useInvoiceNetoff";
 import { useInvoiceVoucherLinks } from "./useInvoiceVoucherLinks";
 
 /**
  * Drawer hóa đơn ghép dữ liệu của module: bút toán, chứng từ liên kết, cấn trừ (không có quyền
- * xem dòng tiền thì ẩn phần cấn trừ), hóa đơn cùng đối tác, lịch sử và PDF gốc.
+ * xem dòng tiền thì ẩn phần cấn trừ), ghép hóa đơn điều chỉnh, hóa đơn cùng đối tác, lịch sử và PDF gốc.
  */
 export function InvoiceDrawerWithNetoff(
   props: Omit<
@@ -38,6 +35,7 @@ export function InvoiceDrawerWithNetoff(
     | "panels"
     | "menuItems"
     | "onOpenInvoice"
+    | "matching"
     | "originalPdfSection"
   >,
 ) {
@@ -66,6 +64,7 @@ export function InvoiceDrawerWithNetoff(
   const itemsState = useInvoiceDrawerItems(props.invoice);
   const { invoice } = props;
   const history = useInvoiceHistory(invoice);
+  const matching = useInvoiceMatching(invoice, canEditInvoice);
   const menu = useInvoiceDrawerMenu(invoice, canEditInvoice);
 
   return (
@@ -75,32 +74,11 @@ export function InvoiceDrawerWithNetoff(
         onTabChange={setTab}
         itemsState={itemsState}
         onOpenInvoice={openInvoiceDocument}
+        matching={matching.actions}
         menuItems={menu.items}
         panels={
           invoice
-            ? {
-                accounting: <InvoiceAccountingPanel invoiceId={invoice.id} />,
-                traceability: (
-                  <InvoiceTraceabilityPanel invoiceId={invoice.id} />
-                ),
-                partnerInvoices: (
-                  <InvoicePartnerInvoicesPanel
-                    key={invoice.id}
-                    invoice={invoice}
-                  />
-                ),
-                partnerLines: (
-                  <InvoicePartnerLinesPanel
-                    key={invoice.id}
-                    invoice={invoice}
-                  />
-                ),
-                partnerDebt: (
-                  <InvoicePartnerDebtPanel key={invoice.id} invoice={invoice} />
-                ),
-                history: <InvoiceHistoryPanel {...history} />,
-                historyCount: history.items.length,
-              }
+            ? buildInvoiceDrawerPanels(invoice, history, matching.openMatching)
             : undefined
         }
         originalPdfSection={
@@ -113,11 +91,12 @@ export function InvoiceDrawerWithNetoff(
           ) : undefined
         }
         netoffTab={
-          isForbiddenError(netoff.detail.error)
+          !invoice || isForbiddenError(netoff.detail.error)
             ? undefined
             : {
                 content: (
                   <InvoiceDrawerNetoffTab
+                    invoice={invoice}
                     netoff={netoff}
                     links={links}
                     canUpdate={canUpdate}
@@ -138,6 +117,13 @@ export function InvoiceDrawerWithNetoff(
               }
         }
       />
+      {matching.drawerOpen && invoice && (
+        <InvoiceMatchDrawer
+          onClose={matching.close}
+          scope={{ direction: invoice.direction, taxCode: invoice.taxCode }}
+          focusId={invoice.id}
+        />
+      )}
       {menu.exportOpen && invoice && (
         <InvoiceExportExcelDrawer
           onClose={menu.closeExport}

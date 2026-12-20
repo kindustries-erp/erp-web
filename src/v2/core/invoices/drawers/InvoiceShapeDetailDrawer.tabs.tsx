@@ -19,6 +19,7 @@ type InvoiceDrawerTabsInput = Pick<
   | "originalPdfSection"
   | "itemsState"
   | "onOpenInvoice"
+  | "matching"
 > &
   Required<Pick<InvoiceShapeDetailDrawerProps, "branchOptions">> & {
     invoice: InvoiceRow;
@@ -40,6 +41,7 @@ export function useInvoiceDrawerTabs({
   originalPdfSection,
   itemsState,
   onOpenInvoice,
+  matching,
 }: InvoiceDrawerTabsInput): V2TabItemData[] {
   const { t } = useV2Translation();
   const hasLinked = Boolean(panels.traceability || netoffTab);
@@ -77,6 +79,7 @@ export function useInvoiceDrawerTabs({
           branchMap={branchMap}
           originalPdfSection={originalPdfSection}
           onOpenInvoice={onOpenInvoice}
+          matching={matching}
         />
       ),
     },

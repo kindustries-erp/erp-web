@@ -508,7 +508,14 @@ bun run lint:check
 
 **Số tiền dòng hàng:** web chỉ hiển thị `computedFields` của API (ô có ⚠ kèm công thức, `InvoiceComputedAmount`), không tự tính. Dòng `lineKind = DISCOUNT` hiện số âm (`toSignedLineAmounts`). Tổng cộng lấy từ đầu hóa đơn; cộng dòng lệch thì có ghi chú (`invoiceLinesDifference`).
 
-**Bảng hóa đơn** (`invoiceColumns.money.tsx`): Tiền hàng − Chiết khấu = Trước thuế; Trước thuế + Thuế = Tổng tiền; dấu (−), (+) ghi ở tên cột. Cột Chiết khấu (bảng và dòng hàng) giữ đúng số của XML và DB nên lọc, sắp xếp theo số nhìn thấy. Trạng thái 4 và 6 gạch ngang, `summary.accessor` trả 0, phần đã loại hiện ở đầu bảng (`extraData.excludedInvoices` → `InvoiceExcludedNote`, qua `note` của `V2ModuleListData`). "Còn …" dưới Tổng tiền là giá trị sau điều chỉnh, chỉ để xem, không cộng.
+**Bảng hóa đơn** (`invoiceColumns.money.tsx`): Tiền hàng − Chiết khấu = Trước thuế; Trước thuế + Thuế = Tổng tiền; dấu (−), (+) ghi ở tên cột. Cột Chiết khấu (bảng và dòng hàng) giữ đúng số của XML và DB nên lọc, sắp xếp theo số nhìn thấy. Trạng thái 4 và 6 gạch ngang, `summary.accessor` trả 0, phần đã loại hiện ở đầu bảng (`extraData.excludedInvoices` → `InvoiceExcludedNote`, qua `note` của `V2ModuleListData`). Sau Tổng tiền là (±) Điều chỉnh, Sau điều chỉnh, Đã thu/chi, Còn lại, Thu/chi vượt (xem mục dưới).
+
+**Giá trị sau điều chỉnh** (2026-12-20, KINDU-5414): công nợ chỉ theo dõi ở HĐ gốc, công thức ở skill API `erp-invoice`. Web lấy số từ API, rule đọc ở `domain/rules/invoiceDebt.rule.ts`.
+- Bảng: `getDebtInvoiceColumns` nằm trong cột cơ sở nên có ở mọi view. HĐ điều chỉnh đã ghép hiện "→ HĐ <gốc>", chưa ghép hiện "Chưa ghép", HĐ thay thế hiện phần chênh (`invoice-adjustment-cell`).
+- Drawer HĐ gốc: khối "Giá trị & công nợ" (`invoice-amount-section`) và cột ± SL, SL sau ĐC, ± Tiền, Tiền sau ĐC trong bảng kê, chỉ tải `adjusted-lines` khi `adjustmentCount > 0`. Dòng không khớp liệt kê riêng ở `InvoiceAdjustedUnmatched`.
+- Ghép: drawer `drawers/adjustment-match/InvoiceMatchDrawer` mở từ menu nút "Đồng bộ", từ "Cần xem lại" ở tab công nợ và từ khối "Hóa đơn liên quan". `REFERENCE`, `UNIQUE` chọn sẵn; `SAME_AMOUNT` thì không. Luôn xem trước rồi mới ghép. Bỏ ghép bắt buộc lý do.
+- Tab Chứng từ liên kết: HĐ bị thay thế còn tiền có nút "Chuyển tiền sang HĐ …" (`drawers/cash-transfer/`), HĐ điều chỉnh đã ghép có nút mở HĐ gốc.
+- E2E: `bun run e2e:invoice-adjusted-value`.
 
 **Bảng kê HHDV theo đối tác** (2026-12-19, KINDU-5317): tab con `partnerLines` trong tab theo đối tác, ghép ở `drawers/InvoicePartnerPane.tsx` của core.
 - Cột và ghi chú ở core `organisms/invoice-partner-lines/`; bảng, query và gợi ý bộ lọc ở module `drawers/panels/InvoicePartnerLinesPanel(.hook)`. API `GET /api/v2/invoices/lines` và `/lines/column-options`, luôn gửi `direction` + `partner_tax_code`. HĐ không có MST đối tác thì báo rõ, không gọi API.

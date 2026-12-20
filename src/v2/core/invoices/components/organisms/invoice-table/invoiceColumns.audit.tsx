@@ -13,7 +13,6 @@ import {
   formatInvoiceVatRate,
   getPdfSourceOptions,
 } from "./invoiceColumns.helper";
-import { getSettlementInvoiceColumns } from "./invoiceColumns.money";
 import type { BuildInvoiceColumnsOptions } from "./invoiceShape.columns";
 
 export const getAuditInvoiceColumns = (
@@ -67,7 +66,6 @@ export const getAuditInvoiceColumns = (
           },
         ]
       : []),
-    ...getSettlementInvoiceColumns(t),
     {
       key: "pdfSource",
       ...headerFilter.select(

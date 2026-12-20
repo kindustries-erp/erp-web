@@ -18,14 +18,21 @@ const K = "v2.invoices.partnerDebt";
 /** Phân tích công nợ của mọi hóa đơn cùng đối tác, cùng chiều; số liệu tính ở server. */
 export const InvoicePartnerDebtPanel: React.FC<{
   invoice: Pick<InvoiceRow, "taxCode" | "direction">;
-}> = ({ invoice }) => {
+  onOpenMatching?: () => void;
+}> = ({ invoice, onOpenMatching }) => {
   const { t } = useV2Translation();
   const { taxCode, direction } = invoice;
   const { data, error } = usePartnerDebtQuery({ taxCode, direction });
   const title = t(`${K}.title`, "Phân tích công nợ");
   if (!taxCode) return <InvoicePartnerNoTaxCode title={title} />;
   if (data)
-    return <InvoicePartnerDebtAnalysis data={data} direction={direction} />;
+    return (
+      <InvoicePartnerDebtAnalysis
+        data={data}
+        direction={direction}
+        onOpenMatching={onOpenMatching}
+      />
+    );
   return (
     <DrawerSection title={title}>
       {error ? (
