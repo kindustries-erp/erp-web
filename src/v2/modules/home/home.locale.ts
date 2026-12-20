@@ -7,7 +7,7 @@ export const homeLocale = {
     allFlows: "Tất cả phân hệ",
     ecosystemTitle: "Bản đồ phân hệ & liên kết nghiệp vụ",
     ecosystemDesc:
-      "Rê chuột để xem liên kết giữa các phân hệ, bấm vào một phân hệ để xem quy trình chi tiết bên dưới.",
+      "Bấm vào thẻ phân hệ để xem quy trình từng bước, hoặc bấm lối tắt để mở nhanh trang.",
     tierOperations: "1. Vận hành & Kho",
     tierCore: "2. Điều phối Kho & Tài chính",
     tierPlatform: "3. Nền tảng & Quản trị",
@@ -86,7 +86,7 @@ export const homeLocale = {
     allFlows: "All modules",
     ecosystemTitle: "Module ecosystem & business links",
     ecosystemDesc:
-      "Hover to highlight related modules, or click a module to inspect its step-by-step workflow below.",
+      "Click a module card to view its step-by-step workflow, or click a shortcut chip to open a page.",
     tierOperations: "1. Operations & Inventory",
     tierCore: "2. Inventory & Finance Hub",
     tierPlatform: "3. Platform & Governance",

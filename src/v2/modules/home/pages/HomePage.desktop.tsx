@@ -16,6 +16,7 @@ import {
   buildHomeStageColumns,
   buildHomeViewCards,
 } from "../data/homeWorkflowView";
+import { flattenMenu } from "../data/resolveHomeCards";
 import { useHomeCardMenu } from "../hooks/useHomeCardMenu";
 import { useHomeCards } from "../hooks/useHomeCards";
 import { useHomeExport } from "../hooks/useHomeExport";
@@ -65,8 +66,11 @@ export const HomePageDesktop: React.FC<HomePageProps> = (props) => {
   );
 
   const recentItems = React.useMemo<HomeRecentItem[]>(() => {
-    const labelByTargetId = new Map(
-      viewCards.map((c) => [c.target.id, c.label]),
+    const labelByPageKey = new Map(
+      flattenMenu(sections.flatMap((s) => s.items)).map((item) => [
+        item.id,
+        t(item.labelKey, item.fallback),
+      ]),
     );
     return [...openTabs]
       .filter((tab) => tab.pageKey !== "home" && tab.pageKey !== "dashboard")
@@ -74,10 +78,10 @@ export const HomePageDesktop: React.FC<HomePageProps> = (props) => {
       .slice(0, 5)
       .map((tab) => ({
         id: tab.instanceId,
-        label: labelByTargetId.get(tab.pageKey) ?? tab.pageKey,
+        label: labelByPageKey.get(tab.pageKey) ?? tab.pageKey,
         onOpen: () => onNavigate(tab.pageKey),
       }));
-  }, [openTabs, viewCards, onNavigate]);
+  }, [openTabs, sections, t, onNavigate]);
 
   const handleCardContextMenu = React.useCallback(
     (cardId: string, event: React.MouseEvent<HTMLElement>) => {
@@ -136,14 +140,14 @@ export const HomePageDesktop: React.FC<HomePageProps> = (props) => {
             onViewGuide={(cardId) => void guide.openGuide(cardId)}
             onCardContextMenu={handleCardContextMenu}
           />
-        ) : (
+        ) : search.trim() !== "" ? (
           <HomeLaneList
             groups={filteredLanes}
             actions={actions}
             onViewGuide={(cardId) => void guide.openGuide(cardId)}
             onCardContextMenu={handleCardContextMenu}
           />
-        )}
+        ) : null}
       </div>
 
       <V2ContextMenu

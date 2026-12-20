@@ -50,6 +50,22 @@ export const ECOSYSTEM_TIERS: EcosystemTierDef[] = [
   },
 ];
 
+export const OPS_LANE_IDS = [
+  "sec-sales",
+  "sec-purchasing",
+  "sec-manufacturing",
+  "sec-garage",
+  "sec-vinfast",
+  "sec-inventory",
+];
+
+export const CORE_PLATFORM_LANE_IDS = [
+  "sec-accounting",
+  "sec-admin",
+  "sec-personal",
+  "sec-settings",
+];
+
 export const LANE_ICONS: Record<string, LucideIcon> = {
   "sec-sales": ShoppingBag,
   "sec-purchasing": ShoppingCart,

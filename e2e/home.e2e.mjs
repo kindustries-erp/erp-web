@@ -105,13 +105,17 @@ try {
   await waitHomeReady(staff.page);
   await staff.page.screenshot({ path: SHOTS + "home-desktop.png" });
 
-  // Thẻ khóa bấm không điều hướng khỏi /
+  // Thẻ khóa bấm không điều hướng khỏi / (search để hiện HomeLaneList)
+  const searchInput = staff.page.getByRole("textbox", { name: "Tìm trang" });
+  await searchInput.fill("bom");
   await staff.page.getByTestId("home-card-erp-bom").locator("button").first().click();
   check("A2 thẻ khóa mở hướng dẫn, không rời /", pathOf(staff.page) === "/");
   await staff.page.getByRole("button", { name: "Đóng" }).first().click().catch(() => {});
+  await searchInput.fill("");
 
   // Bấm phân hệ Garage trên sơ đồ để xem quy trình 5 bước
-  await staff.page.getByTestId("ecosystem-node-sec-garage").click();
+  await staff.page.getByTestId("ecosystem-node-sec-garage").locator("h3").click();
+  await staff.page.getByText("Bước 1").waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
   check(
     "A3 bấm phân hệ trên sơ đồ hiện quy trình từng bước",
     await staff.page.getByText("Bước 1").isVisible(),
@@ -134,6 +138,7 @@ try {
   await login(admin.page);
   await waitPath(admin.page, "/");
   await waitHomeReady(admin.page);
+  await admin.page.getByTestId("ecosystem-node-sec-garage").locator("h3").click();
   await admin.page.getByTestId("home-card-garage-cases").locator("a").click();
   await waitPath(admin.page, "/cases-garage");
   await admin.page.getByRole("button", { name: "Trang chủ" }).first().click();

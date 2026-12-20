@@ -1,13 +1,18 @@
 import * as React from "react";
-import { ArrowUpRight, ChevronRight, Network } from "lucide-react";
+import { ArrowUpRight, Network } from "lucide-react";
 import type { WorkflowCardActions } from "@/v2/core/workflow";
-import { V2Badge, V2Button, V2Progress, V2Text } from "@/v2/shared/components";
+import { V2Badge, V2Button, V2Text } from "@/v2/shared/components";
 import { V2OverviewCard } from "@/v2/shared/components/molecules/v2-overview-card";
 import { V2OverviewSectionHeader } from "@/v2/shared/components/molecules/v2-overview-section-header";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
 import type { HomeLaneGroup } from "../../data/homeWorkflowView";
-import { LANE_ICONS, TONE_COLOR } from "./homeEcosystemGraph.data";
+import {
+  CORE_PLATFORM_LANE_IDS,
+  LANE_ICONS,
+  OPS_LANE_IDS,
+  TONE_COLOR,
+} from "./homeEcosystemGraph.data";
 
 export interface HomeEcosystemChartProps {
   lanes: HomeLaneGroup[];
@@ -15,22 +20,6 @@ export interface HomeEcosystemChartProps {
   activeLaneId: string | null;
   onSelectLane: (laneId: string | null) => void;
 }
-
-const OPS_LANE_IDS = [
-  "sec-sales",
-  "sec-purchasing",
-  "sec-manufacturing",
-  "sec-garage",
-  "sec-vinfast",
-  "sec-inventory",
-];
-
-const CORE_PLATFORM_LANE_IDS = [
-  "sec-accounting",
-  "sec-admin",
-  "sec-personal",
-  "sec-settings",
-];
 
 export const HomeEcosystemChart: React.FC<HomeEcosystemChartProps> = ({
   lanes,
@@ -50,10 +39,6 @@ export const HomeEcosystemChart: React.FC<HomeEcosystemChartProps> = ({
     const Icon = LANE_ICONS[laneId] ?? Network;
     const color = TONE_COLOR[lane.tone];
     const hint = t(`v2.home.laneHints.${lane.id}`, "");
-    const ratio =
-      lane.totalCount > 0
-        ? Math.round((lane.unlockedCount / lane.totalCount) * 100)
-        : 0;
     const quickCards = lane.cards
       .filter((c) => !actions[c.id]?.locked)
       .slice(0, 3);
@@ -62,55 +47,61 @@ export const HomeEcosystemChart: React.FC<HomeEcosystemChartProps> = ({
       <V2OverviewCard
         key={lane.id}
         padding="sm"
+        role="button"
+        tabIndex={0}
+        data-testid={`ecosystem-node-${lane.id}`}
+        onClick={() => onSelectLane(lane.id)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onSelectLane(lane.id);
+          }
+        }}
         className={cn(
-          "flex flex-col justify-between gap-3 transition-all hover:border-border-hover",
+          "flex cursor-pointer flex-col justify-between gap-3 transition-all hover:border-border-hover hover:bg-surface-hover",
           activeLaneId === lane.id && "border-primary/50",
         )}
       >
-        <div className="space-y-2">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white shadow-2xs"
-                style={{ backgroundColor: color }}
-                aria-hidden="true"
-              >
-                <Icon className="h-4 w-4" />
-              </span>
-              <div className="min-w-0">
-                <V2Text
-                  as="h3"
-                  variant="body-sm"
-                  weight="bold"
-                  className="truncate text-foreground"
-                >
-                  {lane.title}
-                </V2Text>
-                {hint && (
-                  <V2Text
-                    as="p"
-                    variant="caption"
-                    color="muted"
-                    className="line-clamp-1 text-[11px]"
-                  >
-                    {hint}
-                  </V2Text>
-                )}
-              </div>
-            </div>
-            <V2Badge
-              variant="secondary"
-              className="h-5 shrink-0 px-1.5 text-[10px] font-normal tabular-nums text-muted-foreground"
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white shadow-2xs"
+              style={{ backgroundColor: color }}
+              aria-hidden="true"
             >
-              {lane.unlockedCount}/{lane.totalCount}
-            </V2Badge>
+              <Icon className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <V2Text
+                as="h3"
+                variant="body-sm"
+                weight="bold"
+                className="truncate text-foreground"
+              >
+                {lane.title}
+              </V2Text>
+              {hint && (
+                <V2Text
+                  as="p"
+                  variant="caption"
+                  color="muted"
+                  className="line-clamp-1 text-[11px]"
+                >
+                  {hint}
+                </V2Text>
+              )}
+            </div>
           </div>
-
-          <V2Progress value={ratio} className="h-1" />
+          <V2Badge
+            variant="secondary"
+            className="h-5 shrink-0 px-1.5 text-[10px] font-normal tabular-nums text-muted-foreground"
+          >
+            {lane.unlockedCount}/{lane.totalCount}
+          </V2Badge>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
-          <div className="flex flex-wrap items-center gap-1">
+        {quickCards.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
             {quickCards.map((card) => (
               <V2Button
                 key={card.id}
@@ -119,25 +110,16 @@ export const HomeEcosystemChart: React.FC<HomeEcosystemChartProps> = ({
                 size="xs"
                 className="h-6 rounded-md px-2 text-[11px] font-medium"
                 rightIcon={<ArrowUpRight className="h-2.5 w-2.5 opacity-60" />}
-                onClick={() => actions[card.id]?.onActivate?.()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  actions[card.id]?.onActivate?.();
+                }}
               >
                 {card.label}
               </V2Button>
             ))}
           </div>
-
-          <V2Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            data-testid={`ecosystem-node-${lane.id}`}
-            className="ml-auto h-6 px-2 text-[11px] text-muted-foreground hover:text-foreground"
-            rightIcon={<ChevronRight className="h-3 w-3" />}
-            onClick={() => onSelectLane(lane.id)}
-          >
-            {t("v2.home.viewWorkflow", "Xem quy trình")}
-          </V2Button>
-        </div>
+        )}
       </V2OverviewCard>
     );
   };
@@ -157,7 +139,7 @@ export const HomeEcosystemChart: React.FC<HomeEcosystemChartProps> = ({
         )}
         description={t(
           "v2.home.ecosystemDesc",
-          "Mở nhanh trang thường dùng hoặc bấm Xem quy trình để xem từng bước của phân hệ.",
+          "Bấm vào thẻ phân hệ để xem quy trình từng bước, hoặc bấm lối tắt để mở nhanh trang.",
         )}
         icon={<Network className="h-3.5 w-3.5" />}
       />
