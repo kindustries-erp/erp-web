@@ -127,3 +127,13 @@ src/v2/modules/inventory-movements-garage/
 - Chip đọc `GET inventory-movements-garage-ledger/stats` và `inventory-movements-garage-vouchers/stats` theo khung chung `V2StatsResponse` (`total`, `groups`, `metrics`; `@/v2/shared/types`). Trang tổng quan giữ endpoint riêng (`không có`).
 - Thêm số mới cho chip: bổ sung vào `stats` ở API, không gọi endpoint danh sách hay tổng quan chỉ để lấy số.
 - Nút Làm mới phải tải lại cả `stats`: truyền `onRefresh` cho `V2ModulePage` kèm `useV2InvalidateQueries(<khóa stats>)`.
+
+## Phiếu xuất kho: tạo, sửa nháp, ghi sổ, hủy (2026-12-20, KINDU-5459)
+
+- Core `@/v2/core/inventory-movements`: `domain/stockIssue.ts` (form, kiểm tra, quyền theo trạng thái, hợp đồng `StockIssueApi`), `useStockIssueMutations`, organism `stock-issue-form` (`StockIssueForm`, `StockIssueLinesTable`), `drawers/StockIssueDrawer` (+ `.hook.ts`, `.actions.ts`). Module khai báo `issue: { typeCode, api, permissionCollection }` trong config; `garageStockIssueConfig` là bản config chắc chắn có `issue`.
+- Trang `/garage-stock-vouchers`: dòng loại `ISSUE` mở `StockIssueDrawer` (các loại khác vẫn mở drawer chỉ đọc); menu của nút tạo có mục "Xuất kho" khi có quyền `garage_stock_issues:create`. Ô mã hàng lấy `GarageItemCodeField` qua `LineItemCodeFieldProvider`.
+- Drawer: chế độ xem dùng `V2DrawerRowList` và hiện cột Đơn giá, Thành tiền (giá vốn có sau khi ghi sổ); Hủy phiếu và Xóa nháp qua `V2ConfirmModal`. Ghi sổ, hủy cần `update`; xóa cần `delete`.
+- Phiếu có `sourceId` (sinh từ phiếu dịch vụ): hiện số phiếu dịch vụ, banner lý do chờ (`INSUFFICIENT_STOCK`, `ITEM_NOT_IN_CATALOG`), không cho sửa dòng, không có nút Hủy phiếu và Xóa nháp (API trả 400; hoàn kho làm ở phiếu dịch vụ), vẫn ghi sổ được.
+- `StockIssueDrawer` nhận `onChanged`, gọi sau mỗi lệnh ghi thành công; nơi mở drawer từ họ khác dùng nó để tải lại dữ liệu của mình. Số lượng nhập 3 số lẻ (khớp backend). Ngày phiếu đổi từ mốc UTC sang ngày theo giờ máy, không cắt chuỗi.
+- Chữ: `v2.inventoryMovements.issue.*` (VI và EN) trong `inventoryMovements.locale.ts`.
+- E2E: `bun run e2e:garage-stock-flow`.

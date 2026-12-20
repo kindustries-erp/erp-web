@@ -27,6 +27,7 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       placeholder:
         "Tìm số chứng từ, biển số, số khung, khách hàng, SĐT, số tiền…",
     },
+    stockIssue: { title: "Phiếu xuất kho", open: "Mở phiếu xuất kho" },
     drawer: {
       loadFailed: "Không tải được phiếu dịch vụ",
       graphFailed: "Không tải được sơ đồ chứng từ liên kết",
@@ -119,6 +120,7 @@ export const garageCasesPageLocale: V2ModuleLocale = {
     search: {
       placeholder: "Search case no., plate, VIN, customer, phone, amount…",
     },
+    stockIssue: { title: "Stock issue", open: "Open stock issue" },
     drawer: {
       loadFailed: "Could not load the service case",
       graphFailed: "Could not load the linked documents graph",

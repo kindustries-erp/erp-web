@@ -1,6 +1,8 @@
 import type { LucideIcon } from "lucide-react";
+import type { V2ErpResource } from "@/v2/shared/types";
 import type { InventoryMovementsApi } from "./api/inventoryMovementsApi.type";
 import type { InventoryMovementsKeys } from "./api/inventoryMovementsKeys";
+import type { StockIssueApi } from "./domain/stockIssue";
 import type { StockVoucherTypeCode } from "./domain/stockVoucher";
 
 /** Một loại chứng từ kho mà module khai báo (hiển thị ở cột Loại và thanh tab) */
@@ -15,6 +17,15 @@ export interface StockVoucherTypeConfig {
   icon?: LucideIcon;
 }
 
+/** Phần ghi của phiếu xuất kho: module khai báo thì loại phiếu này mở drawer tạo, sửa, ghi sổ, hủy */
+export interface StockIssueModuleConfig {
+  /** Mã loại phiếu xuất trong `voucherTypes` */
+  typeCode: StockVoucherTypeCode;
+  api: StockIssueApi;
+  /** Resource RBAC của phiếu xuất */
+  permissionCollection: V2ErpResource;
+}
+
 /** Cấu hình để một module ghép core: API riêng, khóa cache, bảng, quyền và danh sách loại phiếu */
 export interface InventoryMovementsModuleConfig {
   api: InventoryMovementsApi;
@@ -22,6 +33,7 @@ export interface InventoryMovementsModuleConfig {
   voucherTableId: string;
   balanceTableId: string;
   voucherTypes: readonly StockVoucherTypeConfig[];
+  issue?: StockIssueModuleConfig;
   /** Cột hiển thị theo từng chế độ xem hệ thống của bảng chứng từ */
   voucherViewVisibility: Record<string, Record<string, boolean>>;
   /** Cột hiển thị theo từng chế độ xem hệ thống của bảng tồn kho */

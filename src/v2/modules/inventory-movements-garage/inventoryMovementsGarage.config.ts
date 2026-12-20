@@ -11,12 +11,18 @@ import {
 } from "@/v2/core/inventory-movements";
 import type {
   InventoryMovementsModuleConfig,
+  StockIssueModuleConfig,
   StockVoucherTypeConfig,
 } from "@/v2/core/inventory-movements";
+import { V2ErpResource } from "@/v2/shared/types";
 import { garageStockApi } from "./api/garageStockApi";
+import { garageStockIssueApi } from "./api/garageStockIssueApi";
 
 /** Mã loại phiếu mua hàng: mở drawer đầy đủ của core goods-receipts, không phải drawer chỉ đọc */
 export const GARAGE_PURCHASE_RECEIPT_TYPE = "PURCHASE_RECEIPT";
+
+/** Mã loại phiếu xuất: mở drawer phiếu xuất của core (tạo, sửa nháp, ghi sổ, hủy) */
+export const GARAGE_ISSUE_TYPE = "ISSUE";
 
 export const garageVoucherTypes: readonly StockVoucherTypeConfig[] = [
   {
@@ -34,7 +40,7 @@ export const garageVoucherTypes: readonly StockVoucherTypeConfig[] = [
     icon: ArrowDownToLine,
   },
   {
-    code: "ISSUE",
+    code: GARAGE_ISSUE_TYPE,
     labelKey: "v2.garageStockVouchers.types.issue",
     labelFallback: "Xuất kho",
     direction: "OUT",
@@ -49,6 +55,12 @@ export const garageVoucherTypes: readonly StockVoucherTypeConfig[] = [
   },
 ];
 
+const garageStockIssue: StockIssueModuleConfig = {
+  typeCode: GARAGE_ISSUE_TYPE,
+  api: garageStockIssueApi,
+  permissionCollection: V2ErpResource.GARAGE_STOCK_ISSUES,
+};
+
 /** Cấu hình ghép core cho chứng từ kho và tồn kho Garage */
 export const inventoryMovementsGarageConfig: InventoryMovementsModuleConfig = {
   api: garageStockApi,
@@ -56,6 +68,13 @@ export const inventoryMovementsGarageConfig: InventoryMovementsModuleConfig = {
   voucherTableId: "inventory-movements-vouchers-garage-table",
   balanceTableId: "inventory-movements-balances-garage-table",
   voucherTypes: garageVoucherTypes,
+  issue: garageStockIssue,
   voucherViewVisibility: stockVoucherViewVisibility,
   balanceViewVisibility: stockBalanceViewVisibility,
+};
+
+/** Cấu hình cho drawer phiếu xuất kho (phần `issue` chắc chắn có) */
+export const garageStockIssueConfig = {
+  ...inventoryMovementsGarageConfig,
+  issue: garageStockIssue,
 };

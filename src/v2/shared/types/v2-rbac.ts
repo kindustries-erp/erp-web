@@ -21,6 +21,7 @@ export enum V2ErpResource {
   GARAGE_CASHFLOW = "garage_cashflow",
   GARAGE_GOODS_RECEIPTS = "garage_goods_receipts",
   GARAGE_STOCK_VOUCHERS = "garage_stock_vouchers",
+  GARAGE_STOCK_ISSUES = "garage_stock_issues",
   GARAGE_STOCK_LEDGER = "garage_stock_ledger",
   GARAGE_ITEMS = "garage_items",
   GARAGE_PROCUREMENT_ORDERS = "garage_procurement_orders",

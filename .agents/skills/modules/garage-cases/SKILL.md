@@ -416,3 +416,9 @@ Cùng cơ chế với "Xuất Excel hóa đơn": tạo job nền → tiến đ�
 - **Lịch sử đối chiếu** (2026-12-18, KINDU-5162): port thêm `discard` (`POST :id/discard`) và `downloadResult` (`GET :id/file?variant=result`, tên file từ `Content-Disposition`); lịch sử nhận `appliedCount`, `hasResultFile` từ API. Core hiện nhãn theo loại lô (Đã xuất file / Chưa áp dụng / Đã áp dụng / Đã bỏ / Đã hoàn tác), cột "Đã áp / thay đổi", thao tác "Tải file kết quả" và "Bỏ lô" (modal xác nhận).
 - **Chữ**: `garageCaseReconciliation.locale.ts`, `textScope = "v2.garageCaseReconciliation"`; key nào có ở đây thay chữ chung `v2.reconciliation.*`.
 - **Kiểm tra**: `bunx vitest --run src/v2/modules/cases-garage src/v2/core/reconciliation`.
+
+## Phiếu xuất kho liên kết (2026-12-20, KINDU-5459)
+
+- `GarageCaseDetail.stockIssue?` (`GarageCaseStockIssueRef`: `id`, `voucherNo`, `status`, `pendingReason`, `pendingItemCodes`) lấy từ `GET cases-garage/:id`; `null` khi chưa sinh phiếu xuất hoặc tính năng trừ kho chưa bật.
+- `GarageCaseStockIssuePanel` truyền `onChanged` cho `StockIssueDrawer`: lệnh trên phiếu xuất xong thì gọi `invalidateCaseData` để panel theo trạng thái mới.
+- `GarageCaseStockIssuePanel` (`modules/cases-garage/components/garage-case-stock-issue-panel`) nằm ở chân tab Chi tiết (ghép trong `GarageCaseDetailDrawer.panels.tsx`): số phiếu xuất, trạng thái, lý do chờ; bấm số phiếu mở `StockIssueDrawer` với `garageStockIssueConfig` của module `inventory-movements-garage`.
