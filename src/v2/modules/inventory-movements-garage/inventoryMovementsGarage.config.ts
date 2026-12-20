@@ -15,6 +15,10 @@ import type {
   StockVoucherTypeConfig,
 } from "@/v2/core/inventory-movements";
 import { V2ErpResource } from "@/v2/shared/types";
+import {
+  garageInvoiceItemLinkApi,
+  garageInvoiceStockApi,
+} from "./api/garageInvoiceStockApi";
 import { garageStockApi } from "./api/garageStockApi";
 import { garageStockIssueApi } from "./api/garageStockIssueApi";
 
@@ -78,3 +82,18 @@ export const garageStockIssueConfig = {
   ...inventoryMovementsGarageConfig,
   issue: garageStockIssue,
 };
+
+/** Cấu hình sổ kho hóa đơn Garage: cùng core, khác endpoint đọc sổ, khóa cache và bảng */
+export const garageInvoiceStockConfig: InventoryMovementsModuleConfig = {
+  ...inventoryMovementsGarageConfig,
+  api: garageInvoiceStockApi,
+  keys: createInventoryMovementsKeys(["v2-garage-invoice-stock"]),
+  balanceTableId: "inventory-movements-invoice-balances-garage-table",
+  issue: undefined,
+};
+
+/** Bảng và API ghép dòng hóa đơn với mã hàng */
+export const garageInvoiceItemLinks = {
+  api: garageInvoiceItemLinkApi,
+  tableId: "inventory-movements-invoice-links-garage-table",
+} as const;

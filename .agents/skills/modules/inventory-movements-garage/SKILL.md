@@ -137,3 +137,14 @@ src/v2/modules/inventory-movements-garage/
 - `StockIssueDrawer` nhận `onChanged`, gọi sau mỗi lệnh ghi thành công; nơi mở drawer từ họ khác dùng nó để tải lại dữ liệu của mình. Số lượng nhập 3 số lẻ (khớp backend). Ngày phiếu đổi từ mốc UTC sang ngày theo giờ máy, không cắt chuỗi.
 - Chữ: `v2.inventoryMovements.issue.*` (VI và EN) trong `inventoryMovements.locale.ts`.
 - E2E: `bun run e2e:garage-stock-flow`.
+
+## Kho hóa đơn và ghép dòng hóa đơn (2026-12-20, KINDU-5460)
+
+Trang `/garage-stock-balances` có thêm hai tab, chỉ hiện khi có quyền `garage_invoice_stock:read` (`V2ErpResource.GARAGE_INVOICE_STOCK`); thao tác ghi cần `update`.
+
+- **Tab "Kho hóa đơn"** (`invoice-stock`): danh mục xuất hóa đơn. Cột của bảng tồn chung, bỏ Điều chỉnh, đổi nhãn Tồn thành "Tồn hóa đơn", thêm "Tồn thật" và "Chênh lệch" (tồn hóa đơn trừ tồn thật) ngay sau; hai cột thêm không lọc, không tổng vì API tính sau truy vấn (`StockBalanceTable.invoiceColumns.tsx`). Thẻ kho mở bằng `StockLedgerDrawer` với `garageInvoiceStockConfig`.
+- **Tab "Ghép dòng hóa đơn"** (`invoice-links`): mặc định lọc trạng thái Chờ ghép + Thiếu tồn, phạm vi "Hóa đơn đã ghép" (`scope=garage`); đổi sang "Mọi hóa đơn" bằng nút chế độ xem để tìm hóa đơn chưa ghép dòng nào. Lọc trạng thái và loại hóa đơn dùng lựa chọn tĩnh (`invoiceItemLinkFilterOptions`), ngày hóa đơn thành `dateFrom`/`dateTo`. Bấm số hóa đơn hoặc mã hàng ghép mở `InvoiceItemLinkMatchModal`; menu dòng có Ghép mã hàng, Bỏ qua dòng, Đưa về chờ ghép (hai việc sau qua `V2ConfirmModal`). Nút "Quét lại" quét 31 ngày gần nhất, có xác nhận.
+- **Core** `core/inventory-movements`: `domain/invoiceStock.ts` (kiểu dòng, `InvoiceItemLinkApi`, `invoiceStockGap`, `recentDateRange`), `useInvoiceItemLinksQuery`, `useInvoiceItemLinkMutations` (làm mới mọi khóa của sổ kho hóa đơn), thư mục `components/organisms/invoice-item-link-table/` (cột, nhãn, modal ghép; ô mã hàng lấy từ `LineItemCodeFieldProvider`), locale `v2.inventoryMovements.invoiceStock.*` (VI/EN).
+- **Module**: `api/garageInvoiceStockApi.ts` (`garageInvoiceStockApi` dùng `createGarageLedgerReadApi` của `garageStockApi.ts` cho endpoint sổ kho hóa đơn; `garageInvoiceItemLinkApi`), `garageInvoiceStockConfig` và `garageInvoiceItemLinks` trong config, `pages/GarageInvoiceStockTabs.hook.tsx` (hai tab, trạng thái modal), `GarageInvoiceStockTabs.actions.tsx` (menu dòng), `GarageInvoiceStockOverlays.tsx` (thẻ kho, modal, xác nhận).
+- Mã trên dòng hóa đơn là mã phân loại của phân hệ hóa đơn, không phải mã hàng: lần đầu phải ghép tay, các hóa đơn sau tự ghép theo tên đã học. API và quy tắc: skill `inventory-movements-garage-invoice-ledger` của erp-api.
+- Test: vitest `src/v2/core/inventory-movements` + `src/v2/modules/inventory-movements-garage` (32 file / 123 test); E2E `bun run e2e:garage-invoice-stock`.

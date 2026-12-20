@@ -27,7 +27,10 @@ const receiptApi = vi.hoisted(() => ({
   nextCode: vi.fn(),
 }));
 
-vi.mock("../../api/garageStockApi", () => ({ garageStockApi: stockApi }));
+vi.mock("../../api/garageStockApi", () => ({
+  garageStockApi: stockApi,
+  createGarageLedgerReadApi: () => ({}),
+}));
 vi.mock("../../purchase-receipts/api/garageGoodsReceiptsApi", () => ({
   garageGoodsReceiptsV2Api: receiptApi,
 }));
