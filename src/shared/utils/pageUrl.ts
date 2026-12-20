@@ -99,6 +99,8 @@ export const ALL_PAGE_KEYS: PageKey[] = [
 const GARAGE_CASES_V2_TABS = ["overview", "receptions", "cases", "workshop"];
 
 const LEGACY_SLUGS: Record<string, PageKey> = {
+  // Trang chủ mặc định là "/" (giữ alias /home cũ để redirect về /)
+  home: "home",
   // URL cũ của bảng tính cá nhân (đổi tên module theo chuẩn `<gốc>-<biến thể>`)
   "personal-spreadsheets": "spreadsheet-personal",
   // Alias tiện ích cho các module V2
@@ -274,7 +276,7 @@ export function pageToPath(
   tab?: string,
   extraParams?: Record<string, string | number | boolean | undefined | null>,
 ): string {
-  let slug: string = page === "dashboard" ? "" : page;
+  let slug: string = page === "dashboard" || page === "home" ? "" : page;
   if (page === "permission" || page === "erp-permissions-core") {
     slug = "permission";
   } else if (page === "loans") {
@@ -331,7 +333,7 @@ export function pathToPage(
   let page: PageKey | undefined;
 
   if (slug === "") {
-    page = "dashboard";
+    page = "home";
   } else if (
     slug === "erp-invoices-out" ||
     slug === "erp-invoices-in" ||

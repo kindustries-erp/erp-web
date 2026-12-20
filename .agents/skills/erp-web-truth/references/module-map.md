@@ -20,7 +20,6 @@ Tra module cần sửa ở bảng dưới, rồi đọc `../../modules/<module>/
 | `customer-care-garage` | Module Frontend V2 Chăm sóc khách garage qua Zalo OA (customer-care-garage) trong erp-web, ghép lõi họ customer-care-garage (`src/v2/core/cu… |
 | `debts-garage` | Module tri thức Công nợ Garage V2 trong erp-web gồm lõi src/v2/core/debts (kiểu, rule tuổi nợ/mốc/gộp/phạm vi, KPI, mốc thời gian, top list,… |
 | `employees-core` | Module tri thức Nhân viên V2 trong erp-web gồm lõi src/v2/core/employees và thin module src/v2/modules/employees-management (route /v2/emplo… |
-| `erp-home` | Module tri thức Trang chủ ERP (/home) trong erp-web V2 gồm sơ đồ quy trình toàn hệ thống, bấm thẻ làm nổi, nút mở trang, menu chuột phải, dr… |
 | `erp-inventory-adjustments` | Module tri thức Quản lý Kiểm kê & Điều chỉnh Kho trong ERP |
 | `erp-inventory-items` | Module tri thức Danh mục Mặt hàng & Master Data Kho trong ERP |
 | `erp-inventory-stock` | Module tri thức Sổ Tồn kho Thực tế & Định giá Tồn kho trong ERP |
@@ -34,6 +33,7 @@ Tra module cần sửa ở bảng dưới, rồi đọc `../../modules/<module>/
 | `garage-customers` | Module Frontend V2 Khách hàng garage (garage-customers, PageKey garage-customer-profiles) và ô SĐT khách dùng trên phiếu tiếp nhận, phiếu dị… |
 | `garage-dashboard` | Module tri thức Dashboard, Báo cáo Hiệu quả Garage, Quản lý Chi phí vận hành (OPEX) & Báo cáo Lợi nhuận (P&L) trong erp-api (kgara-api-core)… |
 | `garage-procurement-requests` | Module tri thức Frontend V2 cho Quản lý Đề nghị Mua hàng Garage (Garage Procurement Requests) trong erp-web |
+| `home` | Module tri thức Trang chủ ERP (/) trong erp-web V2 gồm bản đồ phân hệ kiểu MISA AMIS nâng tầm (HomeEcosystemChart), quy trình 5 giai đoạn hò… |
 | `inventory-dashboard` | Module tri thức Dashboard Phân tích & Báo cáo Tồn kho Tổng quan trong ERP |
 | `inventory-movements-garage` | Module tri thức Frontend V2 cho Chứng từ kho Garage (danh sách gộp nhập mua hàng, nhập khác, xuất, điều chỉnh; thay trang Nhập kho Garage cũ… |
 | `items-garage` | Danh mục hàng Garage trong erp-web (trang /garage-items, core src/v2/core/items-garage gồm API, bảng, drawer xem/sửa) và gợi ý mã hàng cho b… |

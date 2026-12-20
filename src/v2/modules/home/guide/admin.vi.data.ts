@@ -1,0 +1,62 @@
+import type { HomeGuideMap } from "./homeGuide.type";
+
+/** Phân hệ Quản trị và Cá nhân. */
+export const adminGuideVi = {
+  "employees-management": {
+    purpose: "Hồ sơ nhân viên của công ty, là gốc để cấp tài khoản đăng nhập.",
+    steps: [
+      "Bấm “Thêm nhân viên” và điền thông tin.",
+      "Nhiều người thì dùng “Import Excel”: tải file mẫu, điền, xem kết quả kiểm tra rồi mới ghi.",
+      "Nhân viên nghỉ thì dùng “Chuyển sang nghỉ việc”.",
+      "Cấp tài khoản đăng nhập ở trang quản lý người dùng.",
+    ],
+    notes: [
+      "Chuyển sang nghỉ việc thì tài khoản đăng nhập của người đó bị khóa.",
+      "Xóa chỉ ẩn hồ sơ khỏi danh sách.",
+    ],
+  },
+  "file-attachments": {
+    purpose: "Nơi tìm lại mọi tệp đã đính kèm vào chứng từ trong ERP.",
+    steps: [
+      "Lọc theo loại tệp, phân hệ hoặc ngày tải lên.",
+      "Mở tệp để xem hoặc tải về.",
+      "Dùng “Xem chứng từ liên quan” để mở chứng từ chứa tệp.",
+    ],
+    notes: [
+      "Tệp đã xóa vẫn giữ lại một thời gian theo cài đặt lưu giữ, sau đó mới xóa vĩnh viễn.",
+    ],
+  },
+  "admin-dashboard-v2": {
+    purpose:
+      "Các chỉ số chính của toàn công ty trên một trang. Chỉ admin dùng được.",
+    steps: [
+      "Chọn xem theo tháng, quý hoặc năm.",
+      "Đọc các chỉ số và so với kỳ trước.",
+      "Bấm “Làm mới” để lấy số liệu mới nhất.",
+    ],
+    notes: ["Trang chỉ để xem. Số liệu sai thì kiểm tra ở phân hệ gốc."],
+  },
+  loans: {
+    purpose:
+      "Theo dõi các khoản vay: lịch trả, số còn nợ và dự báo tiền phải trả.",
+    steps: [
+      "Bấm “Thêm khoản vay”, nhập số tiền, lãi suất và thời hạn.",
+      "Tới kỳ thì ghi nhận thanh toán; có thể dùng “Điền theo lịch” để lấy đúng số phải trả.",
+      "Xem phần dự báo để biết các kỳ sắp tới cần bao nhiêu tiền.",
+      "Dùng phần mô phỏng để tính thử trước khi vay.",
+    ],
+    notes: ["Trả hết trước hạn thì dùng “Tất toán toàn bộ”."],
+  },
+  "spreadsheet-personal": {
+    purpose:
+      "Bảng tính riêng của từng người, làm việc như Excel ngay trong ERP.",
+    steps: [
+      "Mở menu “Tệp”, tạo bảng mới hoặc mở bảng trong danh sách đã lưu.",
+      "Có sẵn file thì nhập từ Excel hoặc CSV.",
+      "Lưu lại sau khi sửa; cần gửi người khác thì xuất Excel.",
+    ],
+    notes: [
+      "Mở cùng một bảng ở hai nơi thì hệ thống báo khi có bản mới hơn. Đọc kỹ trước khi ghi đè.",
+    ],
+  },
+} satisfies HomeGuideMap;

@@ -422,11 +422,11 @@ const GaragePartners = lazy(() =>
     default: m.GaragePartners,
   })),
 );
-const loadErpHome = () =>
-  import("@/v2/app/composition/ErpHome").then((m) => ({
-    default: m.ErpHome,
+const loadHome = () =>
+  import("@/v2/app/composition/Home").then((m) => ({
+    default: m.Home,
   }));
-const ErpHome = lazy(loadErpHome);
+const Home = lazy(loadHome);
 const openPageFromHome = (pageId: string) =>
   useAppStore.getState().navigate(pageId as PageKey);
 const FinishedGoodsPage = lazy(() =>
@@ -451,7 +451,7 @@ const InvoiceDebtsPage = lazy(() =>
 );
 
 const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
-  home: () => <ErpHome onNavigate={openPageFromHome} />,
+  home: () => <Home onNavigate={openPageFromHome} />,
   opex: OpexPage,
   loans: LoansListPage,
   "spreadsheet-personal": SpreadsheetPersonalPage,
@@ -545,7 +545,7 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
 };
 
 const PAGE_PRELOADERS: Partial<Record<PageKey, PageLoader>> = {
-  home: loadErpHome,
+  home: loadHome,
   "inventory-dashboard": loadInventoryDashboard,
   purchasing: loadMuaHang,
   "erp-inventory-stock": loadInventoryStockPage,
@@ -788,7 +788,7 @@ export default function App() {
     if (!isLoggedIn || !Array.isArray(effectivePermissions)) return;
     if (typeof window === "undefined") return;
     const path = window.location.pathname;
-    if (path !== "/" && path !== "" && path !== "/dashboard") {
+    if (path !== "/dashboard") {
       return;
     }
     const appState =
@@ -932,6 +932,22 @@ export default function App() {
               >
                 <>
                   {(() => {
+                    if (currentPage === "home") {
+                      const HomeComponent = PAGE_COMPONENTS.home;
+                      return HomeComponent ? (
+                        <div key="home" className="block h-full">
+                          <V2DrawerHostTabProvider
+                            instanceId="home"
+                            pageKey="home"
+                            isActive
+                          >
+                            <Suspense fallback={PAGE_FALLBACK}>
+                              <HomeComponent instanceIndex={1} />
+                            </Suspense>
+                          </V2DrawerHostTabProvider>
+                        </div>
+                      ) : null;
+                    }
                     const activeTab = openTabs.find(
                       (tab) => tab.instanceId === currentInstanceId,
                     );

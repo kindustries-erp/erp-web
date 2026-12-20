@@ -23,7 +23,7 @@ export const V2OverviewSectionHeader: React.FC<
     )}
   >
     <div className="flex flex-wrap items-center gap-2 shrink-0">
-      <h4 className="flex items-center gap-1.5 rounded-md border border-border/60 bg-surface px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-foreground shadow-2xs">
+      <h4 className="flex items-center gap-1.5 rounded-md border border-border/60 dark:border-white/[0.06] bg-surface px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-foreground shadow-2xs">
         {icon ? <span className="text-primary shrink-0">{icon}</span> : null}
         <span>{title}</span>
       </h4>

@@ -139,4 +139,15 @@ describe("appStore tab bar minimum 1 tab & resetTabsToDefault", () => {
       useAppStore.getState().openTabs.some((t) => t.pageKey === "dashboard"),
     ).toBe(false);
   });
+
+  it("Trang chủ (home) không được thêm vào openTabs khi navigate, syncFromUrl hoặc preloadTab", () => {
+    useAppStore.getState().navigate("garage-cases");
+    useAppStore.getState().navigate("home");
+    useAppStore.getState().syncFromUrl("home");
+    useAppStore.getState().preloadTab("home");
+    expect(useAppStore.getState().currentPage).toBe("home");
+    expect(
+      useAppStore.getState().openTabs.some((t) => t.pageKey === "home"),
+    ).toBe(false);
+  });
 });

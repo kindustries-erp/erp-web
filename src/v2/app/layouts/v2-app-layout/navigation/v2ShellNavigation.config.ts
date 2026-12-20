@@ -76,7 +76,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         labelKey: "v2.nav.items.home",
         fallback: "Trang chủ",
         icon: Home,
-        href: "/home",
+        href: "/",
         landing: true,
       },
       // Tạm thời tắt page Tổng quan (/dashboard), giữ Tổng quan Quản trị (v2)
