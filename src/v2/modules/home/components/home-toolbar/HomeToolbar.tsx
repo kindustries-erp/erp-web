@@ -14,9 +14,6 @@ export interface HomeToolbarProps {
   onSearchChange: (value: string) => void;
   activeFlowId: string | null;
   onSelectFlow: (flowId: string | null) => void;
-  activeLaneId: string | null;
-  activeLaneTitle: string | null;
-  onClearLane: () => void;
   pdfBusy: boolean;
   onDownloadPdf: () => void;
 }
@@ -34,17 +31,14 @@ export const HomeToolbar: React.FC<HomeToolbarProps> = ({
   onSearchChange,
   activeFlowId,
   onSelectFlow,
-  activeLaneId,
-  activeLaneTitle,
-  onClearLane,
   pdfBusy,
   onDownloadPdf,
 }) => {
   const { t } = useV2Translation();
   const activeFlow = HOME_FLOWS.find((f) => f.id === activeFlowId);
 
-  const tabs = React.useMemo<V2TabItemData[]>(() => {
-    const base: V2TabItemData[] = [
+  const tabs = React.useMemo<V2TabItemData[]>(
+    () => [
       {
         key: "all",
         label: t("v2.home.allFlows", "Tất cả phân hệ"),
@@ -55,28 +49,17 @@ export const HomeToolbar: React.FC<HomeToolbarProps> = ({
         dot: true,
         dotColor: FLOW_DOT_COLOR[flow.id] ?? "emerald",
       })),
-    ];
-    if (activeLaneId && activeLaneTitle) {
-      base.push({
-        key: `lane:${activeLaneId}`,
-        label: activeLaneTitle,
-      });
-    }
-    return base;
-  }, [t, activeLaneId, activeLaneTitle]);
+    ],
+    [t],
+  );
 
-  const activeKey = activeLaneId
-    ? `lane:${activeLaneId}`
-    : (activeFlowId ?? "all");
+  const activeKey = activeFlowId ?? "all";
 
   const handleTabSelect = (key: string) => {
     if (key === "all") {
       onSelectFlow(null);
-      onClearLane();
       return;
     }
-    if (key.startsWith("lane:")) return;
-    onClearLane();
     onSelectFlow(activeFlowId === key ? null : key);
   };
 

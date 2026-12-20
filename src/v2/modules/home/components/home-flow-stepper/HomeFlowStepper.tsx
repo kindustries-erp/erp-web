@@ -1,8 +1,9 @@
 import * as React from "react";
-import { ChevronRight, Workflow } from "lucide-react";
+import { ArrowLeft, ChevronRight, Workflow } from "lucide-react";
 import type { WorkflowCardActions } from "@/v2/core/workflow";
 import {
   V2Badge,
+  V2Button,
   V2Divider,
   V2EmptyState,
   V2Text,
@@ -21,6 +22,7 @@ export interface HomeFlowStepperProps {
     cardId: string,
     event: React.MouseEvent<HTMLElement>,
   ) => void;
+  onBack?: () => void;
 }
 
 export const HomeFlowStepper: React.FC<HomeFlowStepperProps> = ({
@@ -29,6 +31,7 @@ export const HomeFlowStepper: React.FC<HomeFlowStepperProps> = ({
   actions,
   onViewGuide,
   onCardContextMenu,
+  onBack,
 }) => {
   const { t } = useV2Translation();
 
@@ -40,11 +43,28 @@ export const HomeFlowStepper: React.FC<HomeFlowStepperProps> = ({
 
   return (
     <section className="space-y-4" aria-label={title ?? undefined}>
-      {title && (
-        <V2OverviewSectionHeader
-          title={title}
-          icon={<Workflow className="h-3.5 w-3.5" />}
-        />
+      {(title || onBack) && (
+        <div className="flex items-center justify-between gap-3">
+          {title ? (
+            <V2OverviewSectionHeader
+              title={title}
+              icon={<Workflow className="h-3.5 w-3.5" />}
+            />
+          ) : (
+            <span />
+          )}
+          {onBack && (
+            <V2Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              leftIcon={<ArrowLeft className="h-3.5 w-3.5" />}
+              onClick={onBack}
+            >
+              {t("v2.home.backToHub", "Quay lại bản đồ")}
+            </V2Button>
+          )}
+        </div>
       )}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]">
         {stages.map((stage, index) => (

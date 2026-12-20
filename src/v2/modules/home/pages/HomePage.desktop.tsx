@@ -3,6 +3,7 @@ import { useAppStore } from "@/core/config/appStore";
 import { V2ContextMenu } from "@/v2/shared/components/molecules/v2-context-menu";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { HomeEcosystemChart } from "../components/home-ecosystem-chart";
+import { LANE_TO_FLOW } from "../components/home-ecosystem-chart/homeEcosystemGraph.data";
 import { HomeFlowStepper } from "../components/home-flow-stepper";
 import { HomeGuideDrawer } from "../components/home-guide-drawer";
 import { HomeLaneList } from "../components/home-lane-list";
@@ -106,11 +107,8 @@ export const HomePageDesktop: React.FC<HomePageProps> = (props) => {
         activeFlowId={activeFlowId}
         onSelectFlow={(flowId) => {
           setActiveFlowId(flowId);
-          if (flowId) setActiveLaneId(null);
+          setActiveLaneId(null);
         }}
-        activeLaneId={activeLaneId}
-        activeLaneTitle={activeLaneTitle}
-        onClearLane={() => setActiveLaneId(null)}
         pdfBusy={pdf.busy}
         onDownloadPdf={() => void pdf.downloadPdf()}
       />
@@ -126,6 +124,12 @@ export const HomePageDesktop: React.FC<HomePageProps> = (props) => {
             actions={actions}
             activeLaneId={activeLaneId}
             onSelectLane={(laneId) => {
+              const mappedFlow = laneId ? LANE_TO_FLOW[laneId] : undefined;
+              if (mappedFlow) {
+                setActiveFlowId(mappedFlow);
+                setActiveLaneId(null);
+                return;
+              }
               setActiveLaneId(laneId);
               if (laneId) setActiveFlowId(null);
             }}
@@ -139,6 +143,10 @@ export const HomePageDesktop: React.FC<HomePageProps> = (props) => {
             actions={actions}
             onViewGuide={(cardId) => void guide.openGuide(cardId)}
             onCardContextMenu={handleCardContextMenu}
+            onBack={() => {
+              setActiveFlowId(null);
+              setActiveLaneId(null);
+            }}
           />
         ) : search.trim() !== "" ? (
           <HomeLaneList

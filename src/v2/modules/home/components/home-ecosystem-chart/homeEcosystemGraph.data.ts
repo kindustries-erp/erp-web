@@ -50,6 +50,14 @@ export const ECOSYSTEM_TIERS: EcosystemTierDef[] = [
   },
 ];
 
+export const LANE_TO_FLOW: Record<string, string> = {
+  "sec-sales": "sales",
+  "sec-purchasing": "purchasing",
+  "sec-manufacturing": "manufacturing",
+  "sec-garage": "garage",
+  "sec-accounting": "finance",
+};
+
 export const OPS_LANE_IDS = [
   "sec-sales",
   "sec-purchasing",

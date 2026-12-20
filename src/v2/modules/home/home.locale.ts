@@ -5,6 +5,7 @@ export const homeLocale = {
     title: "Trang chủ",
     desc: "Bản đồ phân hệ và quy trình làm việc toàn hệ thống. Chọn phân hệ trên sơ đồ để xem quy trình từng bước, hoặc bấm vào thẻ để mở trang.",
     allFlows: "Tất cả phân hệ",
+    backToHub: "Quay lại bản đồ",
     ecosystemTitle: "Bản đồ phân hệ & liên kết nghiệp vụ",
     ecosystemDesc:
       "Bấm vào thẻ phân hệ để xem quy trình từng bước, hoặc bấm lối tắt để mở nhanh trang.",
@@ -84,6 +85,7 @@ export const homeLocale = {
     title: "Home",
     desc: "Module map and end-to-end ERP workflows. Select a module on the map to view its step-by-step workflow, or click any card to open the page.",
     allFlows: "All modules",
+    backToHub: "Back to overview",
     ecosystemTitle: "Module ecosystem & business links",
     ecosystemDesc:
       "Click a module card to view its step-by-step workflow, or click a shortcut chip to open a page.",
