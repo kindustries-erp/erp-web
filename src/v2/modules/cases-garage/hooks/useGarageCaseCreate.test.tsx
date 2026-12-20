@@ -24,6 +24,10 @@ vi.mock("../api/casesApi", () => ({
     plateSuggest: vi.fn(),
   },
 }));
+const defaultBranch = { data: { id: "pq", name: "Phổ Quang" } };
+vi.mock("@/v2/shared/hooks/useV2GarageDefaultBranchQuery", () => ({
+  useV2GarageDefaultBranchQuery: () => defaultBranch,
+}));
 vi.mock("@/v2/modules/vehicle-receptions-garage", () => ({
   useReceptionCaseDraftQuery: () => prefill,
   useCreateCaseFromReceptionMutation: () => ({
@@ -309,5 +313,23 @@ describe("useGarageCaseCreate", () => {
       licensePlate: "51L-906.83",
     });
     expect(result.current.form?.draft.lines).toEqual(lines);
+  });
+
+  it("chi nhánh điền sẵn mặc định garage, không theo shell; đổi thì gửi chi nhánh đã chọn", async () => {
+    vi.mocked(casesApi.create).mockResolvedValue({
+      data: { id: "c9", caseCode: "GR-9" },
+    } as never);
+    const { result } = setup(null);
+    expect(result.current.branch).toEqual({ id: "pq", name: "Phổ Quang" });
+    fillRequired(result);
+    await act(async () => result.current.save());
+    expect(vi.mocked(casesApi.create).mock.lastCall?.[0]).toMatchObject({
+      branchId: "pq",
+    });
+    act(() => result.current.setBranch({ id: "lvl", name: "LVL" }));
+    await act(async () => result.current.save());
+    expect(vi.mocked(casesApi.create).mock.lastCall?.[0]).toMatchObject({
+      branchId: "lvl",
+    });
   });
 });

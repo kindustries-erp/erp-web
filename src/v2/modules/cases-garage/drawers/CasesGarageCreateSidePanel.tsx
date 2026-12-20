@@ -7,6 +7,7 @@ import {
   type GarageCaseHeaderDraft,
   type GarageCaseHeaderKey,
 } from "@/v2/core/cases-garage";
+import { ProcurementBranchPicker } from "@/v2/core/procurement";
 import { V2Input } from "@/v2/shared/components/atoms/v2-input";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useCaseConfigOptionsQuery } from "../api/queries/useCaseConfigOptionsQuery";
@@ -15,6 +16,9 @@ export interface CasesGarageCreateSidePanelProps {
   record: GarageCaseDetail;
   caseCode: string;
   onCaseCodeChange: (caseCode: string) => void;
+  /** Chi nhánh của phiếu, điền sẵn chi nhánh mặc định của garage */
+  branch: { id: string; name: string };
+  onBranchChange: (branch: { id: string; name: string }) => void;
   headerDraft: GarageCaseHeaderDraft;
   headerErrors?: readonly GarageCaseHeaderKey[];
   onHeaderChange: (draft: GarageCaseHeaderDraft) => void;
@@ -30,6 +34,8 @@ export function CasesGarageCreateSidePanel({
   record,
   caseCode,
   onCaseCodeChange,
+  branch,
+  onBranchChange,
   headerDraft,
   headerErrors,
   onHeaderChange,
@@ -62,6 +68,15 @@ export function CasesGarageCreateSidePanel({
                 "Tự sinh nếu để trống",
               )}
               onChange={(e) => onCaseCodeChange(e.target.value)}
+            />
+          }
+          branchField={
+            <ProcurementBranchPicker
+              value={branch.id}
+              label={branch.name}
+              viewing={false}
+              locked={saving}
+              onChange={(id, name) => onBranchChange({ id, name })}
             />
           }
           headerEdit={{

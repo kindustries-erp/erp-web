@@ -10,6 +10,7 @@ export type MiniViewDocType =
   | "cashflow_management"
   | "purchase_order"
   | "sales_order"
+  | "garage_stock_voucher"
   | "traceability_canvas"
   | "generic";
 

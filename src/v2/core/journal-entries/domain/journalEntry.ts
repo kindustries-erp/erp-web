@@ -12,6 +12,11 @@ export const JOURNAL_SOURCE_TYPES = [
   "INVOICE",
   "BANK",
   "CASH",
+  "STOCK_ISSUE",
+  "GOODS_RECEIPT",
+  "STOCK_RECEIPT",
+  "STOCK_ADJUSTMENT",
+  "SERVICE_CASE",
   "MANUAL",
 ] as const;
 export type JournalSourceType = (typeof JOURNAL_SOURCE_TYPES)[number];
@@ -19,14 +24,17 @@ export type JournalSourceType = (typeof JOURNAL_SOURCE_TYPES)[number];
 export const JOURNAL_ORIGINS = ["AUTO", "MANUAL"] as const;
 export type JournalOrigin = (typeof JOURNAL_ORIGINS)[number];
 
-export const SYNC_SOURCES = ["INVOICE", "CASHFLOW"] as const;
+export const SYNC_SOURCES = ["INVOICE", "CASHFLOW", "STOCK"] as const;
 export type SyncSource = (typeof SYNC_SOURCES)[number];
 
 export type JournalWarning =
   | "NO_RULE"
   | "FALLBACK_RULE"
   | "TEMP_ACCOUNT"
-  | "CHILD_ACCOUNT_MISSING";
+  | "CHILD_ACCOUNT_MISSING"
+  | "ITEM_ACCOUNT_MISSING"
+  | "PARENT_ACCOUNT"
+  | "BRANCH_MISMATCH";
 
 export interface JournalEntryLine {
   id: string;

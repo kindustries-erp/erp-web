@@ -89,6 +89,7 @@ export const toGarageGoodsReceiptPayload = (
     unitCost: Number(l.unitCost || 0),
     amount: Number(l.amount || 0),
     notes: l.notes.trim() || undefined,
+    hasInvoice: l.hasInvoice !== false,
     procurementOrderLineId: l.sourceLineId?.trim() || undefined,
   })),
 });

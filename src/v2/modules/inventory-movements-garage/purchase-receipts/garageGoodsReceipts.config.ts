@@ -18,4 +18,5 @@ export const garageGoodsReceiptsConfig: GoodsReceiptModuleConfig = {
   viewVisibility: goodsReceiptViewVisibility,
   // Lập phiếu nhập từ đơn mua garage đã phát hành (?fromOrder=<id>)
   sourceOrder: garageSourceOrderLoader,
+  lineInvoice: true,
 };

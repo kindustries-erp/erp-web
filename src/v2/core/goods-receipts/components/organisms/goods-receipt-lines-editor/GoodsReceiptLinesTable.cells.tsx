@@ -7,6 +7,7 @@ import {
 } from "@/v2/shared/components";
 import { GOODS_RECEIPT_DEFAULT_UNIT } from "@/v2/core/goods-receipts";
 import { LineItemCodeInput } from "@/v2/shared/context/LineItemCodeFieldContext";
+import { GoodsReceiptInvoiceCell } from "./GoodsReceiptInvoiceCell";
 import { cn } from "@/v2/shared/utils/cn";
 import { V2_DRAWER_FOCUS_RING_CLASS } from "@/v2/shared/utils/v2FocusRing";
 import type { LineColumnRenderContext } from "./GoodsReceiptLinesTable.type";
@@ -121,6 +122,10 @@ export const renderAmountCell = (ctx: LineColumnRenderContext) => (
   <V2Text className="text-right font-semibold text-primary tabular-nums text-xs">
     {formatMoney(ctx.line.amount)}
   </V2Text>
+);
+
+export const renderInvoiceCell = (ctx: LineColumnRenderContext) => (
+  <GoodsReceiptInvoiceCell {...ctx} />
 );
 
 export const renderRemoveCell = (ctx: LineColumnRenderContext) => (

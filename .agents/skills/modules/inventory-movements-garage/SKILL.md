@@ -148,3 +148,9 @@ Trang `/garage-stock-balances` có thêm hai tab, chỉ hiện khi có quyền `
 - **Module**: `api/garageInvoiceStockApi.ts` (`garageInvoiceStockApi` dùng `createGarageLedgerReadApi` của `garageStockApi.ts` cho endpoint sổ kho hóa đơn; `garageInvoiceItemLinkApi`), `garageInvoiceStockConfig` và `garageInvoiceItemLinks` trong config, `pages/GarageInvoiceStockTabs.hook.tsx` (hai tab, trạng thái modal), `GarageInvoiceStockTabs.actions.tsx` (menu dòng), `GarageInvoiceStockOverlays.tsx` (thẻ kho, modal, xác nhận).
 - Mã trên dòng hóa đơn là mã phân loại của phân hệ hóa đơn, không phải mã hàng: lần đầu phải ghép tay, các hóa đơn sau tự ghép theo tên đã học. API và quy tắc: skill `inventory-movements-garage-invoice-ledger` của erp-api.
 - Test: vitest `src/v2/core/inventory-movements` + `src/v2/modules/inventory-movements-garage` (32 file / 123 test); E2E `bun run e2e:garage-invoice-stock`.
+
+## Cột Hóa đơn và chi nhánh mặc định (2026-12-20, module Plane `garage-stock-accounting`, KINDU-5558..5561)
+
+- Dòng phiếu nhập có cột "Hóa đơn" (Có/Không, mặc định Có) khi config đặt `lineInvoice: true`: `GoodsReceiptInvoiceCell`, và hai nút áp cho mọi dòng `GoodsReceiptInvoiceBulk` (hiện khi trên một dòng). Gửi `hasInvoice` trong payload.
+- Form đơn mua garage điền sẵn chi nhánh mặc định qua `useV2GarageDefaultBranchQuery` và prop `defaultBranch` của core procurement; phiếu nhập lấy theo đơn mua. Đề nghị mua ẩn ô chi nhánh, server tự điền.
+- `docType` `garage_stock_voucher` mở chứng từ kho từ màn khác (mini view).

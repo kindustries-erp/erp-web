@@ -18,6 +18,7 @@ import {
   openBrowser,
   requireEnv,
 } from "./file-attachments-helpers.mjs";
+import { tidy } from "./garage-stock-helpers.mjs";
 
 requireEnv();
 const EMAIL = process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
@@ -73,8 +74,6 @@ const links = async () =>
   ).d?.items ?? [];
 const linkOf = async (lineNo) =>
   (await links()).find((l) => l.lineNo === lineNo) ?? null;
-const rescan = () =>
-  call("POST", `${LEDGER}/links/rescan`, { dateFrom: today, dateTo: today });
 
 let itemId = null;
 let invoiceId = null;
@@ -82,7 +81,7 @@ let invoiceId = null;
 const { browser, page } = await openBrowser({ email: EMAIL });
 const tab = (name) => page.getByRole("tab", { name: new RegExp(name) });
 const rowOf = (text) =>
-  page.locator("table tbody tr").filter({ hasText: text }).first();
+  page.locator("table tbody tr:visible").filter({ hasText: text }).first();
 /** Ô tìm kiếm của tab đang mở (tab khác vẫn giữ ô của mình nhưng ẩn); ô có thể nằm sau nút kính lúp */
 const search = async (text) => {
   const box = page.locator("input[placeholder^='Tìm kiếm']:visible");
@@ -146,6 +145,7 @@ try {
     "A2 dòng 2 của hóa đơn đã ghép hiện ở danh sách chờ",
     await seen(rowOf(LINE_2), 30000),
   );
+  await page.screenshot({ path: SHOTS + "gis-pending-list.png" });
   check(
     "A3 dòng 1 đã ghi sổ không nằm trong danh sách chờ",
     (await rowOf(LINE_1).count()) === 0,
@@ -253,11 +253,22 @@ try {
   await page.screenshot({ path: SHOTS + "gis-error.png" }).catch(() => {});
 } finally {
   await browser.close();
-  if (invoiceId) {
-    await call("DELETE", `/api/v2/invoices/${invoiceId}`);
-    await rescan();
-  }
-  if (itemId) await call("DELETE", `/api/v2/items-garage/${itemId}`);
+  await tidy({ call, check }, [
+    ...(invoiceId
+      ? [
+          ["hóa đơn", "DELETE", `/api/v2/invoices/${invoiceId}`],
+          [
+            "quét lại",
+            "POST",
+            `${LEDGER}/links/rescan`,
+            { dateFrom: today, dateTo: today },
+          ],
+        ]
+      : []),
+    ...(itemId
+      ? [["mã hàng", "DELETE", `/api/v2/items-garage/${itemId}`]]
+      : []),
+  ]);
 }
 console.log(state.failed ? `\n${state.failed} FAIL` : "\nTất cả PASS");
 process.exit(state.failed ? 1 : 0);

@@ -7,6 +7,7 @@ import {
   LazyCashflowGlobalDrawer,
   LazyCashflowManagementGlobalDrawer,
   LazyGarageCaseGlobalDrawer,
+  LazyGarageStockVoucherGlobalDrawer,
   LazyInvoiceGlobalDrawer,
   LazyProcurementOrderGlobalDrawer,
   LazyProcurementRequestGlobalDrawer,
@@ -78,6 +79,14 @@ const GlobalDocumentSlot: React.FC<{
       return (
         <LazyProcurementOrderGlobalDrawer
           recordId={doc.recordId}
+          onClose={onClose}
+        />
+      );
+    case "garage_stock_voucher":
+      return (
+        <LazyGarageStockVoucherGlobalDrawer
+          recordId={doc.recordId}
+          tabKey={doc.tabKey}
           onClose={onClose}
         />
       );

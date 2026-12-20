@@ -18,6 +18,7 @@ import {
   openBrowser,
   requireEnv,
 } from "./file-attachments-helpers.mjs";
+import { PART_GROUP, tidy } from "./garage-stock-helpers.mjs";
 
 requireEnv();
 const EMAIL = process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
@@ -89,6 +90,7 @@ try {
     itemName: `E2E phụ tùng ${tag}`,
     unit: "Cái",
     itemType: "PT",
+    itemGroup: PART_GROUP,
   });
   itemId = item.d?.id ?? null;
   const first = await receive(3);
@@ -167,6 +169,10 @@ try {
       5000,
     ),
   );
+  await link
+    .first()
+    .scrollIntoViewIfNeeded()
+    .catch(() => {});
   await page.screenshot({ path: SHOTS + "gsf-case-stock-issue.png" });
 
   await link.first().click();
@@ -205,6 +211,7 @@ try {
     .waitFor({ timeout: 40000 });
   const row = page.locator("tbody").getByText(issue.voucherNo, { exact: true });
   check("B2 phiếu xuất có trong danh sách chứng từ", await seen(row, 30000));
+  await page.screenshot({ path: SHOTS + "gsf-vouchers-list.png" });
   // Dòng mở bằng nút "Xem chi tiết" hiện khi rê chuột, không phải bấm vào số phiếu
   const tableRow = page
     .locator("tbody tr", { hasText: issue.voucherNo })
@@ -240,6 +247,18 @@ try {
   );
   await page.screenshot({ path: SHOTS + "gsf-issue-posted.png" });
   await page.keyboard.press("Escape");
+  // Ảnh minh họa tồn kho sau khi xuất (không tính vào kết quả kiểm tra)
+  await page.goto(`${WEB}/garage-stock-balances`, {
+    waitUntil: "domcontentloaded",
+  });
+  const balanceSearch = page
+    .locator("input[placeholder^='Tìm kiếm']:visible")
+    .first();
+  if (await seen(balanceSearch, 30000)) {
+    await balanceSearch.fill(ITEM);
+    await seen(page.locator("tbody").getByText(ITEM, { exact: true }), 15000);
+    await page.screenshot({ path: SHOTS + "gsf-balance-after-issue.png" });
+  }
 
   // ---------- C. Nút tạo Xuất kho ----------
   await page.goto(`${WEB}/garage-stock-vouchers`, {
@@ -278,12 +297,23 @@ try {
   await page.screenshot({ path: SHOTS + "gsf-error.png" }).catch(() => {});
 } finally {
   await browser.close();
-  if (caseId) await call("DELETE", `/api/v2/cases-garage/${caseId}`);
-  for (const id of receiptIds)
-    await call("POST", `${RECEIPTS}/${id}/cancel`, { reason: "dọn e2e" });
-  if (itemId) await call("DELETE", `/api/v2/items-garage/${itemId}`);
-  if (customerId)
-    await call("DELETE", `/api/v2/customers-garage/${customerId}`);
+  await tidy({ call, check }, [
+    ...(caseId
+      ? [["phiếu dịch vụ", "DELETE", `/api/v2/cases-garage/${caseId}`]]
+      : []),
+    ...receiptIds.map((id) => [
+      "phiếu nhập",
+      "POST",
+      `${RECEIPTS}/${id}/cancel`,
+      { note: "dọn e2e" },
+    ]),
+    ...(itemId
+      ? [["mã hàng", "DELETE", `/api/v2/items-garage/${itemId}`]]
+      : []),
+    ...(customerId
+      ? [["khách", "DELETE", `/api/v2/customers-garage/${customerId}`]]
+      : []),
+  ]);
 }
 console.log(state.failed ? `\n${state.failed} FAIL` : "\nTất cả PASS");
 process.exit(state.failed ? 1 : 0);

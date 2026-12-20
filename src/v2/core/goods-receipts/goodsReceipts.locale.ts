@@ -95,6 +95,11 @@ registerV2ModuleLocale("goodsReceipts", {
       amount: "Thành tiền",
       itemCodePlaceholder: "Mã SKU...",
       itemNamePlaceholder: "Tên phụ tùng...",
+      hasInvoice: "Hóa đơn",
+      invoiceYes: "Có",
+      invoiceNo: "Không",
+      allInvoiceYes: "Tất cả có hóa đơn",
+      allInvoiceNo: "Tất cả không hóa đơn",
     },
   },
   en: {
@@ -187,6 +192,11 @@ registerV2ModuleLocale("goodsReceipts", {
       amount: "Amount",
       itemCodePlaceholder: "SKU code...",
       itemNamePlaceholder: "Part name...",
+      hasInvoice: "Invoice",
+      invoiceYes: "Yes",
+      invoiceNo: "No",
+      allInvoiceYes: "All with invoice",
+      allInvoiceNo: "All without invoice",
     },
   },
 });
