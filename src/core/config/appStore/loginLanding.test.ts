@@ -33,12 +33,18 @@ const activePage = () => {
 };
 const login = () => useAuthStore.getState().loginAction("a@b.c", "x");
 
-/** Ghi lại tab đang active đúng vào lúc shell được bật. */
+/** Ghi lại trang và tab đang active đúng vào lúc shell được bật. */
 function watchShellEntry() {
-  const seen: { page?: string; loading: boolean; path: string }[] = [];
+  const seen: {
+    current: string;
+    page?: string;
+    loading: boolean;
+    path: string;
+  }[] = [];
   const stop = useAppStore.subscribe((s, prev) => {
     if (s.isLoggedIn && !prev.isLoggedIn) {
       seen.push({
+        current: s.currentPage,
         page: activePage(),
         loading: useAuthStore.getState().loading,
         path: window.location.pathname,
@@ -74,13 +80,13 @@ describe("đăng nhập chỉ vào shell khi đã biết trang đích", () => {
     expect(useAuthStore.getState().loading).toBe(false);
   });
 
-  it("tại / thì đã có tab đúng lúc shell bật", async () => {
+  it("tại / thì vào trang chủ đúng lúc shell bật, không tạo tab home", async () => {
     const { seen, stop } = watchShellEntry();
     await login();
     stop();
     expect(seen).toHaveLength(1);
-    expect(seen[0].page).toBeDefined();
-    expect(seen[0].path).not.toBe("/");
+    expect(seen[0]).toMatchObject({ current: "home", path: "/" });
+    expect(seen[0].page).toBeUndefined();
   });
 
   it("có ?redirect nội bộ thì vào đúng trang đó", async () => {
@@ -94,12 +100,12 @@ describe("đăng nhập chỉ vào shell khi đã biết trang đích", () => {
     });
   });
 
-  it("?redirect trỏ ra ngoài thì mở trang mặc định, không rời site", async () => {
+  it("?redirect trỏ ra ngoài thì mở trang chủ, không rời site", async () => {
     window.history.replaceState(null, "", "/login?redirect=//evil.example");
     await login();
-    expect(activePage()).toBeDefined();
+    expect(useAppStore.getState().currentPage).toBe("home");
     expect(window.location.host).not.toContain("evil");
-    expect(window.location.pathname).not.toBe("/login");
+    expect(window.location.pathname).toBe("/");
   });
 
   it("tải profile lỗi vẫn đăng nhập", async () => {
