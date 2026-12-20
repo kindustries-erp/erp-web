@@ -125,3 +125,5 @@ Phạm vi: kiểm tra luồng thật trên trình duyệt với API đang chạy
 
 
 - Module `invoices-original-pdf-in` (2026-12-18): thêm F1b, nhãn loại lỗi trong mục PDF gốc phải khớp `pdfFailKind` của `lookup-info` ("Sẽ tự thử lại" / "Cần tải tay" / "Cổng không có HĐ"). Phần khóa nút khi kỳ "Tùy chỉnh" thiếu ngày không kiểm bằng E2E vì UI không tạo được trạng thái đó (kỳ giữ ngày cũ, ô ngày không xóa được), chỉ có vitest. D1 phụ thuộc Cổng Thuế: GDT trả 504 chậm hơn 30 s thì D1 FAIL "không có request", chạy lại. 24/24 PASS ngày 2026-12-18 trên `erp_demo` (API demo 10992 cron tắt, `vite` dev 5992).
+
+- Script `account-dimensions.e2e.mjs` (11 kiểm tra, có ghi DB dev/demo, 2026-12-20): bật công tắc tách trên tài khoản tạm `E2ED*` ở `/settings-accounts`, nút "Sinh tài khoản con" (khi chi nhánh thật chưa có mã số thì kiểm thông báo 400), dòng con hiện chi nhánh và "Có hóa đơn" ở chế độ "Tất cả cột", drawer con khóa mã; tab `groups` của `/garage-items` tạo nhóm gắn tài khoản kho. Dọn qua API. Chạy: `bun run e2e:account-dimensions`. Bài học: mở drawer từ bảng phải bấm nút "Xem chi tiết" của dòng, bấm vào mã không mở.

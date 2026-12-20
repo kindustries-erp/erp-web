@@ -10,6 +10,7 @@ import type {
   JournalEntryFormValue,
 } from "../../../domain/journalEntry";
 import { JournalStatusBadge } from "../../organisms/journal-entry-table";
+import { JournalLineDimensions } from "./JournalLineDimensions";
 
 type Translate = (key: string, fallback?: string) => string;
 
@@ -19,6 +20,8 @@ interface Props {
   disabled: boolean;
   accounts: PostingAccountOption[];
   errorMessage: string;
+  /** Tên chi nhánh theo id, để hiện chiều hạch toán của từng dòng */
+  branchNames?: Map<string, string>;
   t: Translate;
   setForm: (patch: Partial<JournalEntryFormValue>) => void;
 }
@@ -92,6 +95,11 @@ export function JournalEntryFormSections(props: Props) {
         onChange={(lines) => setForm({ lines })}
         disabled={disabled}
         autoBalance
+      />
+      <JournalLineDimensions
+        lines={entry?.lines ?? []}
+        branchNames={props.branchNames}
+        t={t}
       />
       {props.errorMessage && (
         <V2Text as="p" className="text-destructive">

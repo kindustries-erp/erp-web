@@ -2,6 +2,7 @@ import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   chartAccountLabel,
+  useChartAccountBranchesQuery,
   useChartAccountOptionsQuery,
 } from "@/v2/core/chart-of-accounts";
 import { useDrawerCancelEdit } from "@/v2/shared/components";
@@ -46,6 +47,21 @@ export function useJournalEntryDrawer(props: JournalEntryDrawerProps) {
     enabled: props.open,
   });
   const accounts = useChartAccountOptionsQuery(props.open);
+  const branches = useChartAccountBranchesQuery(props.open);
+  const branchNames = React.useMemo(
+    () => new Map((branches.data ?? []).map((b) => [b.value, b.label])),
+    [branches.data],
+  );
+  // Tài khoản mẹ đã tách không hạch toán tay được; vẫn giữ nếu dòng đang trỏ tới
+  const accountOptions = React.useMemo(() => {
+    const used = new Set(initial.lines.map((line) => line.accountId));
+    return (accounts.data ?? [])
+      .filter((a) => a.isPostable !== false || used.has(a.id))
+      .map((a) => ({
+        value: a.id,
+        label: chartAccountLabel(a.accountCode, a.accountName),
+      }));
+  }, [accounts.data, initial]);
 
   React.useEffect(() => {
     if (!detail.data) return;
@@ -80,10 +96,8 @@ export function useJournalEntryDrawer(props: JournalEntryDrawerProps) {
     form,
     setForm: (patch: Partial<JournalEntryFormValue>) =>
       setFormState((current) => ({ ...current, ...patch })),
-    accounts: (accounts.data ?? []).map((a) => ({
-      value: a.id,
-      label: chartAccountLabel(a.accountCode, a.accountName),
-    })),
+    accounts: accountOptions,
+    branchNames,
     error,
     submit: () => {
       const invalid = validateJournalForm(form);

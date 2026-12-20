@@ -2,6 +2,12 @@ import "./itemsGarage.locale";
 
 export * from "./domain/garageItem";
 export * from "./domain/garageItemRules";
+export * from "./domain/garageItemGroup";
+export * from "./api/garageItemGroupsApi";
+export * from "./api/queries/useGarageItemGroupsQuery";
+export * from "./api/mutations/useGarageItemGroupMutations";
+export * from "./components/organisms/garage-item-group-table";
+export * from "./drawers/GarageItemGroupDrawer";
 export * from "./api/dtos/garageItem.dto";
 export * from "./api/garageItemsApi";
 export * from "./api/queries/garageItemsKeys";

@@ -33,6 +33,13 @@ registerV2ModuleLocale("journalEntries", {
       NO_RULE: "Chưa có quy tắc hạch toán, đang dùng tài khoản tạm",
       FALLBACK_RULE: "Đang dùng quy tắc mặc định",
       TEMP_ACCOUNT: "Còn tài khoản tạm, cần sửa trước khi duyệt",
+      CHILD_ACCOUNT_MISSING:
+        "Thiếu tài khoản con theo chi nhánh và hóa đơn, chưa duyệt được",
+    },
+    dimensions: {
+      title: "Chi nhánh và hóa đơn theo dòng",
+      noBranch: "Chưa có chi nhánh",
+      noInvoiceFlag: "Chưa rõ hóa đơn",
     },
     columns: {
       entryNo: "Số chứng từ",
@@ -129,6 +136,13 @@ registerV2ModuleLocale("journalEntries", {
       NO_RULE: "No posting rule, temporary account used",
       FALLBACK_RULE: "Default rule used",
       TEMP_ACCOUNT: "Temporary account left, fix it before approving",
+      CHILD_ACCOUNT_MISSING:
+        "Missing branch and invoice sub-account, cannot approve yet",
+    },
+    dimensions: {
+      title: "Branch and invoice per line",
+      noBranch: "No branch",
+      noInvoiceFlag: "Invoice status unknown",
     },
     columns: {
       entryNo: "Entry no.",

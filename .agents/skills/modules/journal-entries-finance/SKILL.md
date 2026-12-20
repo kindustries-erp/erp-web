@@ -11,3 +11,7 @@ description: Trang Nhật ký chung V2 (/journal-entries-finance) - duyệt, t�
 - Editor dòng không hiện chi nhánh; `toJournalPayload` giữ `branchId` theo id dòng gốc.
 - Kết quả duyệt và tạo bút toán là `FlowResult`: lỗi từng chứng từ nằm trong `issues`, hiện bằng `V2FlowIssues`. "Duyệt dù lệch nguồn" chỉ gửi lại bút toán có mã `SOURCE_CHANGED` kèm `acceptStale`; không có thì ẩn nút.
 - Kiểm thử: `bunx vitest --run src/v2/core/journal-entries`.
+
+## Chi nhánh và hóa đơn theo dòng (2026-12-20, KINDU-5375/5376)
+- Drawer bút toán có khối chỉ đọc `JournalLineDimensions` (tài khoản, chi nhánh, có hay không hóa đơn), ẩn khi không dòng nào mang chiều. Lưu giữ nguyên `branchId` và `invoiceFlag` của dòng gốc.
+- Cảnh báo `CHILD_ACCOUNT_MISSING` có nhãn VI/EN. Ô chọn tài khoản bỏ tài khoản `isPostable=false`, trừ tài khoản dòng đang trỏ tới.

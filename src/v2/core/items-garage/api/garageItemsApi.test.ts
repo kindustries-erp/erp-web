@@ -27,6 +27,9 @@ describe("toGarageItemPayload", () => {
       itemType: "DV",
       itemGroup: "dv-s",
       unitPrice: 150000,
+      inventoryAccountId: null,
+      revenueAccountId: null,
+      cogsAccountId: null,
     });
   });
 

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useDrawerCancelEdit } from "@/v2/shared/components";
+import { useGarageItemAccountLookups } from "./GarageItemAccounts.hook";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -32,6 +33,9 @@ const toForm = (data: GarageItem): GarageItemFormValue => ({
   itemType: data.itemType ?? "",
   itemGroup: data.itemGroup ?? "",
   unitPrice: data.unitPrice ?? null,
+  inventoryAccountId: data.inventoryAccountId ?? null,
+  revenueAccountId: data.revenueAccountId ?? null,
+  cogsAccountId: data.cogsAccountId ?? null,
 });
 
 export function useGarageItemDrawer(state: GarageItemDrawerState) {
@@ -78,6 +82,7 @@ export function useGarageItemDrawer(state: GarageItemDrawerState) {
   }, [detail.error, t]);
 
   const save = useSaveGarageItemMutation(t, state.onClose);
+  const lookups = useGarageItemAccountLookups(state.open, form, t);
 
   const setField = <K extends keyof GarageItemFormValue>(
     key: K,
@@ -118,6 +123,7 @@ export function useGarageItemDrawer(state: GarageItemDrawerState) {
   return {
     form,
     setField,
+    ...lookups,
     mode,
     setMode,
     creating,

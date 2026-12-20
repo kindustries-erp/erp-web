@@ -24,4 +24,43 @@ describe("ChartAccountFormSections", () => {
     });
     expect(setField).toHaveBeenCalledWith("accountCode", "642");
   });
+
+  it("bật công tắc tách trả isSplit = true", () => {
+    const setField = vi.fn();
+    render(
+      <ChartAccountFormSections
+        form={emptyChartAccountForm()}
+        parentOptions={[]}
+        errorField={null}
+        errorMessage=""
+        t={t}
+        setField={setField}
+      />,
+    );
+    fireEvent.click(screen.getByLabelText("Tách theo chi nhánh và hóa đơn"));
+    expect(setField).toHaveBeenCalledWith("isSplit", true);
+  });
+
+  it("tài khoản con: khóa mã và công tắc tách, vẫn sửa được tên", () => {
+    const setField = vi.fn();
+    render(
+      <ChartAccountFormSections
+        form={{ ...emptyChartAccountForm(), accountCode: "1561011" }}
+        parentOptions={[]}
+        errorField={null}
+        errorMessage=""
+        isChild
+        t={t}
+        setField={setField}
+      />,
+    );
+    expect(screen.getByLabelText("Số tài khoản")).toBeDisabled();
+    expect(
+      screen.getByLabelText("Tách theo chi nhánh và hóa đơn"),
+    ).toBeDisabled();
+    expect(screen.getByLabelText("Tên tài khoản")).not.toBeDisabled();
+    expect(
+      screen.getByText(/Tài khoản con do hệ thống sinh/),
+    ).toBeInTheDocument();
+  });
 });

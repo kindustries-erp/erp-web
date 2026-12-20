@@ -63,3 +63,6 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 - Unit: `bunx vitest run src/v2/modules/cashflow-vouchers-management src/v2/core/cashflow-vouchers`
 - E2E: `bun run e2e:cashflow-netoff-v2` (cấn trừ, đối chiếu, hoàn tác, 390px; CÓ GHI DB và R2)
 - E2E: `bun run e2e:cashflow-management-v2` (xem, sửa nhãn, link) và `bun run e2e:cashflow-management-write-v2` (CÓ GHI DB: nhập tay BANK/CASH, file mẫu, xem tệp, kiểm tra, import, kiểm tra lại ra trùng, lịch sử, hoàn tác lô, khoảng thiếu sao kê, xuất Excel hai chế độ, mobile 390×844; 25/25 PASS ngày 2026-12-18 trên `erp_demo`). Xem skill `erp-e2e-playwright`.
+
+## Có / Không hóa đơn (2026-12-20, KINDU-5375/5376)
+- `CashflowHasInvoiceField` (module, `components/molecules/cashflow-has-invoice-field`) dùng ở drawer sửa nhãn và drawer nhập tay; để trống là chưa xác định (`null`). Chế độ xem hiện dòng "Hóa đơn". Payload sửa nhãn chỉ gửi `hasInvoice` khi đổi.

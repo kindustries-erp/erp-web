@@ -37,6 +37,17 @@ describe("nhãn dòng tiền", () => {
     ).toEqual({ note: "mới", partnerId: null });
   });
 
+  it("cờ hóa đơn: chưa xác định là null, đổi thì gửi đúng giá trị", () => {
+    expect(initial.hasInvoice).toBeNull();
+    expect(
+      toCashflowLabelPayload(initial, { ...initial, hasInvoice: false }),
+    ).toEqual({ hasInvoice: false });
+    const withInvoice = { ...initial, hasInvoice: true };
+    expect(
+      toCashflowLabelPayload(withInvoice, { ...initial, hasInvoice: null }),
+    ).toEqual({ hasInvoice: null });
+  });
+
   it("đối tượng lấy từ hóa đơn thì không tạo được payload", () => {
     expect(
       toCashflowLabelPayload(initial, {
