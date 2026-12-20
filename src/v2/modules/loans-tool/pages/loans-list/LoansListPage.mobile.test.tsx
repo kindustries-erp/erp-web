@@ -79,24 +79,27 @@ describe("LoansListPage Mobile", () => {
       </QueryClientProvider>,
     );
 
-  it("giữ Header thu gọn (ẩn description trên mobile) kèm nút + Thêm khoản vay mới và chuyển tab HEADER", () => {
+  it("giữ Header thu gọn (ẩn description trên mobile), ẩn nút tạo ở tab Tính nhanh và hiện lại khi chuyển tab", () => {
     const { container } = renderPage();
 
     const header = container.querySelector("header");
     expect(header).toHaveClass("flex", "justify-between");
-    expect(screen.getByText("Quản Lý Khoản Vay & Dòng Tiền")).toBeDefined();
+    expect(screen.getByText("Tính & Quản Lý Khoản Vay")).toBeDefined();
     expect(
       screen.getByText(
-        "Theo dõi nghĩa vụ nợ, lập kế hoạch dòng tiền và mô phỏng tài chính.",
+        "Tính nhanh tiền trả hàng tháng, theo dõi lịch trả nợ và quản lý các khoản vay.",
       ),
     ).toHaveClass("hidden", "sm:block");
     expect(
-      screen.getByRole("button", { name: "Thêm khoản vay mới" }),
-    ).toBeDefined();
+      screen.queryByRole("button", { name: "Thêm khoản vay mới" }),
+    ).toBeNull();
 
-    fireEvent.click(screen.getByText("Dự Báo Dòng Tiền Tương Lai"));
+    fireEvent.click(screen.getByText("Lịch trả nợ"));
     expect(screen.getByTestId("mock-projection")).toBeDefined();
     expect(window.location.search).toContain("tab=projection");
+    expect(
+      screen.getByRole("button", { name: "Thêm khoản vay mới" }),
+    ).toBeDefined();
   });
 
   it("hiển thị V2StandardTableMobile ở tab Danh Sách Hợp Đồng trên mobile", async () => {

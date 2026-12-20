@@ -3,12 +3,13 @@ import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2Button, V2Icon, V2Stack, V2Text } from "@/v2/shared/components";
 import {
-  LoanKpiSummary,
+  LoanInstantSummary,
   LoanCashflowChart,
   PortfolioScheduleTable,
 } from "@/v2/core/loans";
 import type { LoanSimulatorPageProps } from "./LoanSimulatorPage.type";
 import { useLoanSimulatorPage } from "./LoanSimulatorPage.hook";
+import { LoanSimulatorSimpleCard } from "./components/LoanSimulatorSimpleCard";
 import { PortfolioLoanList } from "./components/PortfolioLoanList";
 import { LoanSimulatorActionsSheet } from "./components/LoanSimulatorActionsSheet";
 
@@ -57,21 +58,31 @@ export const LoanSimulatorPageMobile: React.FC<LoanSimulatorPageProps> = (
         />
       </V2Button>
 
-      <PortfolioLoanList
-        loans={loans}
-        onUpdateLoan={handleUpdateLoan}
-        onRemoveLoan={handleRemoveLoan}
-        onToggleLoan={handleToggleLoan}
-      />
+      {loans.length === 1 ? (
+        <LoanSimulatorSimpleCard loan={loans[0]} onUpdate={handleUpdateLoan} />
+      ) : (
+        <PortfolioLoanList
+          loans={loans}
+          onUpdateLoan={handleUpdateLoan}
+          onRemoveLoan={handleRemoveLoan}
+          onToggleLoan={handleToggleLoan}
+        />
+      )}
 
-      <LoanKpiSummary
-        firstMonthDue={portfolioResult.firstMonthPayment}
-        monthlyAverage={portfolioResult.averageMonthlyPayment}
-        totalInterest={portfolioResult.totalInterest}
-        totalObligation={portfolioResult.totalRepayment}
+      <LoanCashflowChart
+        schedule={portfolioResult.schedule}
+        height={220}
+        headerSlot={
+          <LoanInstantSummary
+            embedded
+            monthlyAverage={portfolioResult.averageMonthlyPayment}
+            firstMonthDue={portfolioResult.firstMonthPayment}
+            totalPrincipal={portfolioResult.totalPrincipal}
+            totalInterest={portfolioResult.totalInterest}
+            totalRepayment={portfolioResult.totalRepayment}
+          />
+        }
       />
-
-      <LoanCashflowChart schedule={portfolioResult.schedule} height={220} />
 
       <PortfolioScheduleTable schedule={portfolioResult.schedule} />
 

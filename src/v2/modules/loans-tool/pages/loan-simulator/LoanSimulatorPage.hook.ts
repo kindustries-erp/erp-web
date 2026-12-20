@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
 import {
   addMonths,
@@ -36,11 +36,19 @@ export function useLoanSimulatorPage(props: LoanSimulatorPageProps) {
       ),
     },
   ]);
+  const [debouncedLoans, setDebouncedLoans] =
+    useState<PortfolioLoanItem[]>(loans);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedLoans(loans), 120);
+    return () => clearTimeout(timer);
+  }, [loans]);
+
   const batchCreateMutation = useCreateBatchLoansMutation();
 
   const portfolioResult: PortfolioSimulationResult = useMemo(() => {
-    return generatePortfolioAmortizationSchedule(loans);
-  }, [loans]);
+    return generatePortfolioAmortizationSchedule(debouncedLoans);
+  }, [debouncedLoans]);
 
   const handleAddLoan = () => {
     const nextIdx = loans.length + 1;
@@ -61,7 +69,17 @@ export function useLoanSimulatorPage(props: LoanSimulatorPageProps) {
 
   const handleUpdateLoan = (id: string, patch: Partial<PortfolioLoanItem>) => {
     setLoans((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, ...patch } : item)),
+      prev.map((item) => {
+        if (item.id !== id) return item;
+        const nextPatch = { ...patch };
+        if (
+          patch.amortizationMethod === AmortizationMethod.OVERDRAFT &&
+          patch.tenorMonths === undefined
+        ) {
+          nextPatch.tenorMonths = 12;
+        }
+        return { ...item, ...nextPatch };
+      }),
     );
   };
 

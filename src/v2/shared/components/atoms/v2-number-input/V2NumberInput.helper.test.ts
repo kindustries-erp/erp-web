@@ -21,6 +21,9 @@ describe("V2NumberInput helpers", () => {
 
   it("keeps one decimal separator and limits decimals", () => {
     expect(sanitizeNumberText("1,234,567", dec)).toBe("1,23");
+    expect(sanitizeNumberText("8.5", dec)).toBe("8,5");
+    expect(sanitizeNumberText("8.", dec)).toBe("8,");
+    expect(parseNumberText("8.5", dec)).toBe(8.5);
   });
 
   it("keeps a leading minus only when negatives are allowed", () => {

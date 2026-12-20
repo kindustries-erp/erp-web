@@ -44,7 +44,10 @@ export function resolveDueAmounts(ctx: RecalculateDueContext): {
       iDue: round2(begBal * monthlyRate),
     };
   }
-  if (method === AmortizationMethod.BULLET) {
+  if (
+    method === AmortizationMethod.BULLET ||
+    method === AmortizationMethod.OVERDRAFT
+  ) {
     return {
       pDue: k === n ? begBal : 0,
       iDue: round2(begBal * monthlyRate),
