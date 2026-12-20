@@ -1,4 +1,5 @@
 import { normalizeSearchText } from "@/v2/shared/utils/v2SearchNormalize";
+import type { HomeCardGuide } from "../guide/homeGuide.type";
 import type { HomeMenuSection, HomeResolvedCard } from "../home.type";
 import { HOME_EDGES } from "./homeFlows.data";
 import { HOME_COLUMNS, HOME_LANES } from "./homeLayout.data";
@@ -7,6 +8,7 @@ export type HomeColumnId = (typeof HOME_COLUMNS)[number];
 
 export interface HomeViewCard extends HomeResolvedCard {
   label: string;
+  purpose?: string;
   column: HomeColumnId;
   stageLabel: string;
 }
@@ -33,6 +35,10 @@ const cardColumnMap = new Map<string, HomeColumnId>(
   HOME_LANES.flatMap((lane) => lane.cards.map((c) => [c.id, c.column])),
 );
 
+const cardLaneMap = new Map<string, string>(
+  HOME_LANES.flatMap((lane) => lane.cards.map((c) => [c.id, lane.id])),
+);
+
 export function getFlowCardIds(flowId: string): Set<string> {
   const ids = new Set<string>();
   for (const edge of HOME_EDGES) {
@@ -44,15 +50,27 @@ export function getFlowCardIds(flowId: string): Set<string> {
   return ids;
 }
 
+export function getFlowLaneIds(flowId: string): Set<string> {
+  const laneIds = new Set<string>();
+  for (const cardId of getFlowCardIds(flowId)) {
+    const laneId = cardLaneMap.get(cardId);
+    if (laneId) laneIds.add(laneId);
+  }
+  return laneIds;
+}
+
 export function buildHomeViewCards(
   cards: HomeResolvedCard[],
   t: TranslateFn,
+  guides: HomeCardGuide[] = [],
 ): HomeViewCard[] {
+  const guideById = new Map(guides.map((g) => [g.id, g]));
   return cards.map((card) => {
     const column = cardColumnMap.get(card.id) ?? "process";
     return {
       ...card,
       label: t(card.target.labelKey, card.target.fallback),
+      purpose: guideById.get(card.id)?.purpose,
       column,
       stageLabel: t(`v2.home.columns.${column}`, column),
     };

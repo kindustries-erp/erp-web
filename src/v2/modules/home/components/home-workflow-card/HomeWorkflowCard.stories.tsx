@@ -9,6 +9,7 @@ const SAMPLE_CARD: HomeViewCard = {
   column: "request",
   stageLabel: "Yêu cầu & chứng từ",
   label: "Đơn bán hàng",
+  purpose: "Tạo và theo dõi đơn đặt hàng từ khách hàng.",
   target: {
     id: "erp-sales-orders",
     labelKey: "v2.nav.items.salesOrders",

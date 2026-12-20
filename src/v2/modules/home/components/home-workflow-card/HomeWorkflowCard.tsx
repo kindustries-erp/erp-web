@@ -119,6 +119,16 @@ export const HomeWorkflowCard: React.FC<HomeWorkflowCardProps> = ({
             {card.stageLabel}
           </V2Badge>
         )}
+        {!locked && card.purpose && !showStageBadge && (
+          <V2Text
+            as="span"
+            variant="caption"
+            color="muted"
+            className="mt-0.5 line-clamp-1 text-[11px]"
+          >
+            {card.purpose}
+          </V2Text>
+        )}
         {locked && action?.lockedReason && !showStageBadge && (
           <V2Text
             as="span"

@@ -7,7 +7,6 @@ import {
   V2EmptyState,
   V2Text,
 } from "@/v2/shared/components";
-import { V2OverviewCard } from "@/v2/shared/components/molecules/v2-overview-card";
 import { V2OverviewSectionHeader } from "@/v2/shared/components/molecules/v2-overview-section-header";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { HomeStageColumn } from "../../data/homeWorkflowView";
@@ -40,58 +39,51 @@ export const HomeFlowStepper: React.FC<HomeFlowStepperProps> = ({
   }
 
   return (
-    <section className="space-y-3" aria-label={title ?? undefined}>
+    <section className="space-y-4" aria-label={title ?? undefined}>
       {title && (
         <V2OverviewSectionHeader
           title={title}
           icon={<Workflow className="h-3.5 w-3.5" />}
         />
       )}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-stretch">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[repeat(auto-fit,minmax(220px,1fr))]">
         {stages.map((stage, index) => (
-          <React.Fragment key={stage.id}>
-            <V2OverviewCard
-              padding="md"
-              className="flex min-w-0 flex-1 flex-col gap-3"
-            >
-              <div className="flex items-center gap-2">
-                <V2Badge
-                  variant="secondary"
-                  className="h-5 px-2 text-[11px] font-semibold"
-                >
-                  {t("v2.home.stepPrefix", { step: stage.stepNumber })}
-                </V2Badge>
-                <V2Text
-                  as="h3"
-                  variant="caption"
-                  weight="semibold"
-                  className="truncate"
-                >
-                  {stage.title}
-                </V2Text>
-              </div>
-              <V2Divider orientation="horizontal" />
-              <div className="flex flex-col gap-2">
-                {stage.cards.map((card) => (
-                  <HomeWorkflowCard
-                    key={card.id}
-                    card={card}
-                    action={actions[card.id]}
-                    onViewGuide={onViewGuide}
-                    onContextMenu={onCardContextMenu}
-                  />
-                ))}
-              </div>
-            </V2OverviewCard>
-            {index < stages.length - 1 && (
-              <div
-                className="hidden items-center justify-center text-muted-foreground/60 lg:flex"
-                aria-hidden="true"
+          <div key={stage.id} className="flex min-w-0 flex-col gap-3">
+            <div className="flex items-center gap-2">
+              <V2Badge
+                variant="secondary"
+                className="h-6 shrink-0 rounded-full px-2.5 text-[11px] font-bold"
               >
-                <ChevronRight className="h-4 w-4" />
-              </div>
-            )}
-          </React.Fragment>
+                {t("v2.home.stepPrefix", { step: stage.stepNumber })}
+              </V2Badge>
+              <V2Text
+                as="h3"
+                variant="caption"
+                weight="semibold"
+                className="truncate text-foreground"
+              >
+                {stage.title}
+              </V2Text>
+              <V2Divider orientation="horizontal" className="hidden lg:block" />
+              {index < stages.length - 1 && (
+                <ChevronRight
+                  className="hidden h-3.5 w-3.5 shrink-0 text-muted-foreground/60 lg:block"
+                  aria-hidden="true"
+                />
+              )}
+            </div>
+            <div className="flex flex-col gap-2.5">
+              {stage.cards.map((card) => (
+                <HomeWorkflowCard
+                  key={card.id}
+                  card={card}
+                  action={actions[card.id]}
+                  onViewGuide={onViewGuide}
+                  onContextMenu={onCardContextMenu}
+                />
+              ))}
+            </div>
+          </div>
         ))}
       </div>
     </section>

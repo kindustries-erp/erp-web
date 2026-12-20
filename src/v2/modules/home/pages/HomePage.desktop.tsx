@@ -10,6 +10,7 @@ import {
   buildHomeLaneGroups,
   buildHomeStageColumns,
   buildHomeViewCards,
+  getFlowLaneIds,
 } from "../data/homeWorkflowView";
 import { useHomeCardMenu } from "../hooks/useHomeCardMenu";
 import { useHomeCards } from "../hooks/useHomeCards";
@@ -33,8 +34,12 @@ export const HomePageDesktop: React.FC<HomePageProps> = (props) => {
   const [activeLaneId, setActiveLaneId] = React.useState<string | null>(null);
 
   const viewCards = React.useMemo(
-    () => buildHomeViewCards(cards, t),
-    [cards, t],
+    () => buildHomeViewCards(cards, t, guide.guides),
+    [cards, t, guide.guides],
+  );
+  const activeFlowLaneIds = React.useMemo(
+    () => (activeFlowId ? getFlowLaneIds(activeFlowId) : null),
+    [activeFlowId],
   );
   const allLanes = React.useMemo(
     () => buildHomeLaneGroups(sections, viewCards, "", t),
@@ -94,6 +99,7 @@ export const HomePageDesktop: React.FC<HomePageProps> = (props) => {
           <HomeEcosystemChart
             lanes={allLanes}
             activeLaneId={activeLaneId}
+            highlightedLaneIds={activeFlowLaneIds}
             onSelectLane={(laneId) => {
               setActiveLaneId(laneId);
               if (laneId) setActiveFlowId(null);

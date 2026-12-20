@@ -61,8 +61,12 @@ type Story = StoryObj<typeof HomeEcosystemChart>;
 
 export const Default: Story = {};
 
-export const SelectedLane: Story = {
+export const FlowHighlighted: Story = {
   args: {
-    activeLaneId: "sec-accounting",
+    highlightedLaneIds: new Set([
+      "sec-purchasing",
+      "sec-inventory",
+      "sec-accounting",
+    ]),
   },
 };

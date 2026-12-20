@@ -6,6 +6,7 @@ import {
   buildHomeStageColumns,
   buildHomeViewCards,
   getFlowCardIds,
+  getFlowLaneIds,
 } from "./homeWorkflowView";
 import { resolveHomeCards } from "./resolveHomeCards";
 
@@ -55,5 +56,13 @@ describe("homeWorkflowView", () => {
     expect(ids.has("erp-invoices")).toBe(true);
     expect(ids.has("journal-entry")).toBe(true);
     expect(ids.has("erp-bom")).toBe(false);
+  });
+
+  it("getFlowLaneIds lấy đúng các phân hệ tham gia luồng mua hàng", () => {
+    const lanes = getFlowLaneIds("purchasing");
+    expect(lanes.has("sec-purchasing")).toBe(true);
+    expect(lanes.has("sec-inventory")).toBe(true);
+    expect(lanes.has("sec-accounting")).toBe(true);
+    expect(lanes.has("sec-garage")).toBe(false);
   });
 });
