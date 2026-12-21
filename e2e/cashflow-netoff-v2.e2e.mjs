@@ -1,6 +1,7 @@
 // E2E Cấn trừ dòng tiền V2 (/cashflow-management), plan netoff-flow-v2.
 // A. Drawer: cấn 2 hóa đơn vào 1 dòng thu, số còn phải cấn của hóa đơn giảm, sổ V1 đứng yên. B. Gỡ cả hai, số về 0.
-// C. Đối chiếu: tải file, kiểm dropdown, sửa, upload, xác nhận, áp. D. Lịch sử: hoàn tác.
+// C. Đối chiếu: tải file, kiểm dropdown, sửa, upload, upload lại (lô trước Đã bỏ), xác nhận, áp.
+// D. Lịch sử: Đã bỏ, x/y, file kết quả, hoàn tác; số liệu đổi sau xem trước thì hiện lỗi FlowResult; bỏ lô.
 // E. Mobile 390x844: drawer cấn trừ và đối chiếu không tràn ngang.
 // F. Mục liên kết tra cứu: tìm theo số tiền và số HĐ, gắn, gỡ; icon giải thích.
 // H. Drawer 1 cột 3 tab: chọn được mọi combobox, kể cả khi toàn màn hình.
@@ -12,7 +13,7 @@
 // Chạy: bun run e2e:cashflow-netoff-v2
 import { chromium } from "playwright-core";
 import { createRequire } from "node:module";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, rmSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
 
@@ -48,6 +49,27 @@ const shot = (page, name) =>
   page
     .screenshot({ path: `${SHOTS}cashflow-netoff-v2-${name}.png` })
     .catch(() => {});
+// Ảnh cho HUONG-DAN-DOI-CHIEU-SO-QUY.md (skill erp-e2e-playwright, references/user-guide.md).
+const GUIDE = new URL("./.artifacts/doi-chieu-so-quy-guide/", import.meta.url)
+  .pathname;
+rmSync(GUIDE, { recursive: true, force: true });
+mkdirSync(GUIDE, { recursive: true });
+let guideNo = 0;
+const guide = async (page, name) => {
+  await page.evaluate(() => {
+    for (const tip of document.querySelectorAll("[role='tooltip']")) {
+      const box = tip.closest("[data-radix-popper-content-wrapper]");
+      if (box) box.style.visibility = "hidden";
+    }
+  });
+  await page.waitForTimeout(700);
+  guideNo += 1;
+  await page
+    .screenshot({
+      path: `${GUIDE}${String(guideNo).padStart(2, "0")}-${name}.png`,
+    })
+    .catch(() => {});
+};
 async function step(name, page, fn) {
   try {
     await fn();
@@ -178,6 +200,27 @@ const netoffSearch = async (page) => {
 const items = async (response) => {
   const body = await response.json();
   return (body.data ?? body).items ?? [];
+};
+const RECON = `${NETOFF}/reconciliation`;
+const batchStatus = async (id) =>
+  (await api("GET", `${RECON}/${id}`)).data?.status;
+/** Mở menu thao tác của dòng lịch sử đầu tiên có chữ `text`, bấm mục `item`. */
+const historyAction = async (page, text, item) => {
+  const row = page.locator("tbody tr", { hasText: text }).first();
+  await row.waitFor();
+  await row.getByRole("button").last().click();
+  await page.getByText(item, { exact: true }).last().click();
+  return row;
+};
+/** Upload file đã sửa trong tab Đối chiếu, trả batchId của lô mới. */
+const uploadEdited = async (page) => {
+  const wait = posted(page, "/reconciliation/preview");
+  await page
+    .locator("input[type=file]")
+    .setInputFiles(`${SHOTS}doi-chieu-sua.xlsx`);
+  const res = await wait;
+  const body = await res.json();
+  return { res, batchId: body.data?.batchId ?? body.batchId };
 };
 const posted = (page, suffix) => {
   const wait = page.waitForResponse(
@@ -396,6 +439,8 @@ const desktop = await browser.newContext({
 const page = await uiLogin(desktop);
 const drawerUrl = `${PAGE_URL}?tab=${tab}&open=${target.id}`;
 let batchId = null;
+// Lô do lần chạy này áp; `finally` hoàn tác nếu D1 không chạy tới.
+let appliedBatchId = null;
 
 try {
   await step("A1 cấn 2 hóa đơn trong drawer", page, async () => {
@@ -464,6 +509,8 @@ try {
       waitUntil: "domcontentloaded",
     });
     await openReconcile(page);
+    await page.getByRole("button", { name: "Tải file Excel" }).waitFor();
+    await guide(page, "tai-file");
     const download = page.waitForEvent("download", { timeout: 60000 });
     await page.getByRole("button", { name: "Tải file Excel" }).click();
     const path = `${SHOTS}doi-chieu.xlsx`;
@@ -519,6 +566,7 @@ try {
     await page.getByRole("button", { name: "Áp dụng 2 thay đổi" }).waitFor();
     const after = await netoff(target.id);
     await shot(page, "preview");
+    await guide(page, "xem-truoc");
     check(
       "C2 upload, xem khác biệt, chưa ghi",
       res.ok() && after.source.used === 0,
@@ -526,13 +574,29 @@ try {
     );
   });
 
+  await step("C2b upload lại: lô trước thành Đã bỏ", page, async () => {
+    const first = batchId;
+    const { res, batchId: next } = await uploadEdited(page);
+    batchId = next;
+    await page.getByRole("button", { name: "Áp dụng 2 thay đổi" }).waitFor();
+    const status = await batchStatus(first);
+    check(
+      "C2b upload lại: lô trước thành Đã bỏ",
+      res.ok() && next !== first && status === "DISCARDED",
+      `${res.status()} first=${status}`,
+    );
+  });
+
   await step("C3 xác nhận rồi áp", page, async () => {
     const apply = page.getByRole("button", { name: "Áp dụng 2 thay đổi" });
     check("C3 nút Áp dụng ở footer", await inFooter(page, apply));
     await apply.click();
+    await page.getByRole("button", { name: /^Xác nhận$/ }).waitFor();
+    await guide(page, "xac-nhan-ap");
     const wait = posted(page, "/apply");
     await page.getByRole("button", { name: /^Xác nhận$/ }).click();
     const res = await wait;
+    if (res.ok()) appliedBatchId = batchId;
     const after = await netoff(target.id);
     const note = (await api("GET", `${VOUCHERS}/${target.id}`)).data.note;
     check(
@@ -542,14 +606,55 @@ try {
     );
   });
 
-  await step("D1 lịch sử và hoàn tác", page, async () => {
+  await step("D0 lịch sử: Đã bỏ, 2/2, tải file kết quả", page, async () => {
     await page.getByRole("tab", { name: "Lịch sử" }).click();
+    const applied = page.locator("tbody tr", { hasText: "Đã áp dụng" }).first();
+    await applied.waitFor();
+    const counts = (await applied.innerText()).includes("2/2");
+    const discarded = await page
+      .locator("tbody tr", { hasText: "Đã bỏ" })
+      .first()
+      .isVisible();
+    await shot(page, "history-discarded");
+    await guide(page, "lich-su");
+    await applied.getByRole("button").last().click();
+    await page.getByText("Tải file kết quả", { exact: true }).last().waitFor();
+    await guide(page, "menu-file-ket-qua");
+    const download = page.waitForEvent("download", { timeout: 60000 });
+    await page.getByText("Tải file kết quả", { exact: true }).last().click();
+    const file = await download;
+    const path = `${SHOTS}doi-chieu-ket-qua.xlsx`;
+    await file.saveAs(path);
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.readFile(path);
+    const ws = wb.getWorksheet("Đối chiếu");
+    const headers = ws.getRow(1).values;
+    let label = "";
+    ws.eachRow((r) => {
+      if (
+        r.getCell(headers.indexOf("Mã dòng tiền")).value === target.voucherCode
+      ) {
+        label = String(r.getCell(headers.indexOf("Kết quả")).value ?? "");
+      }
+    });
+    check(
+      "D0 lịch sử: Đã bỏ, 2/2, tải file kết quả",
+      counts &&
+        discarded &&
+        /-ket-qua\.xlsx$/.test(file.suggestedFilename()) &&
+        label === "Đã áp dụng",
+      `counts=${counts} discarded=${discarded} file=${file.suggestedFilename()} label=${label}`,
+    );
+  });
+
+  await step("D1 lịch sử và hoàn tác", page, async () => {
     const applied = page.locator("tbody tr", { hasText: "Đã áp dụng" }).first();
     await applied.waitFor();
     await shot(page, "history");
     await applied.getByRole("button").last().click();
     await page.getByText("Hoàn tác", { exact: true }).last().click();
     await page.getByText("Hoàn tác lô đối chiếu").waitFor();
+    await guide(page, "hoan-tac");
     const wait = posted(page, "/revert");
     await page
       .getByRole("button", { name: "Hoàn tác", exact: true })
@@ -563,6 +668,63 @@ try {
       res.ok() && after.source.used === 0 && note === originalNote,
       `${res.status()} used=${after.source.used} note=${note}`,
     );
+  });
+
+  await step(
+    "D2 số liệu đổi sau xem trước: hiện lỗi, không ghi",
+    page,
+    async () => {
+      await page.getByRole("tab", { name: "Đối chiếu", exact: true }).click();
+      const uploaded = await uploadEdited(page);
+      batchId = uploaded.batchId;
+      const apply = page.getByRole("button", { name: "Áp dụng 2 thay đổi" });
+      await apply.waitFor();
+      await api("PATCH", `${VOUCHERS}/${target.id}`, {
+        note: "[E2E] đổi giữa chừng",
+      });
+      await apply.click();
+      const wait = posted(page, "/apply");
+      await page.getByRole("button", { name: /^Xác nhận$/ }).click();
+      const res = await wait;
+      const alert = page
+        .getByRole("alert")
+        .filter({ hasText: "đã đổi sau khi xem trước" });
+      await alert.first().waitFor();
+      await shot(page, "flow-issues");
+      await alert.first().scrollIntoViewIfNeeded();
+      await guide(page, "loi-so-lieu-doi");
+      const body = await res.json();
+      const after = await netoff(target.id);
+      await api("PATCH", `${VOUCHERS}/${target.id}`, { note: originalNote });
+      check(
+        "D2 số liệu đổi sau xem trước: hiện lỗi, không ghi",
+        res.status() === 400 &&
+          body.issues?.some((i) => i.code === "RECONCILIATION_STALE") &&
+          after.source.used === 0 &&
+          (await batchStatus(batchId)) === "PREVIEWED",
+        `${res.status()} used=${after.source.used}`,
+      );
+    },
+  );
+
+  await step("D3 bỏ lô chờ trong lịch sử", page, async () => {
+    await page.getByRole("tab", { name: "Lịch sử" }).click();
+    await historyAction(page, "Chưa áp dụng", "Bỏ lô");
+    await page.getByText("Bỏ lô đối chiếu chưa áp dụng").waitFor();
+    await guide(page, "bo-lo");
+    const wait = posted(page, "/discard");
+    await page
+      .getByRole("button", { name: "Bỏ lô", exact: true })
+      .last()
+      .click();
+    const res = await wait;
+    check(
+      "D3 bỏ lô chờ trong lịch sử",
+      res.ok() && (await batchStatus(batchId)) === "DISCARDED",
+      `${res.status()}`,
+    );
+    await page.waitForTimeout(800);
+    await guide(page, "lich-su-sau-bo-lo");
   });
 
   await step(
@@ -853,6 +1015,10 @@ try {
   if (!taxCode) console.log("SKIP  G — thiếu E2E_PARTNER_TAX_CODE");
   else await partnerScenario(taxCode, small);
 } finally {
+  // Lô đã áp mà bước hoàn tác hỏng: hoàn tác lô trước, rồi mới đảo phân bổ lẻ còn sót.
+  if (appliedBatchId && (await batchStatus(appliedBatchId)) === "APPLIED") {
+    await api("POST", `${RECON}/${appliedBatchId}/revert`, { dryRun: false });
+  }
   // Dọn phần sót: đảo mọi phân bổ còn lại trên dòng thử, trả ghi chú.
   const left = await netoff(target.id);
   for (const item of left?.items ?? []) {

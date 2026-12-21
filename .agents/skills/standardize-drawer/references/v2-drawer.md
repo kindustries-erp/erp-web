@@ -323,7 +323,7 @@ export function ErpInvoiceDetailDrawer({ open, onClose, invoice }) {
 ## Nút hành động ở footer (bắt buộc)
 
 - Hành động chính của drawer (Lưu, Hủy, Cấn trừ, Áp dụng…) truyền qua `actions` của `V2StandardDrawer`, không đặt nút trong thân. Nút của từng dòng và nút phụ trong khối (gỡ, chọn nhanh, tải file) giữ tại chỗ.
-- Drawer giữ state (form, phiếu nháp, lựa chọn) rồi truyền xuống panel của core qua props. Nhờ vậy đổi tab không mất dữ liệu. Mẫu: `CashflowManagementDrawer.hook.ts`, `CashflowReconciliationDrawer`.
+- Drawer giữ state (form, phiếu nháp, lựa chọn) rồi truyền xuống panel của core qua props. Nhờ vậy đổi tab không mất dữ liệu. Mẫu: `CashflowManagementDrawer.hook.ts`, `ReconciliationFinanceDrawer`.
 - Mobile không có nút sửa ở header: drawer có chế độ sửa phải đưa nút "Chỉnh sửa" xuống footer khi `isMobile`.
 
 ## Tìm kiếm server trong `V2Combobox`
