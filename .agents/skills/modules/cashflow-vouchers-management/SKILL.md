@@ -43,7 +43,7 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 - State sửa nhãn (`.labels.hook.ts`), phiếu nháp và đối tượng đang chọn (`.netoff.hook.ts`) giữ ở drawer (`.hook.ts`), nên đổi tab không mất dữ liệu và không hỏi. Chỉ hỏi khi bấm Hủy hoặc đóng drawer (phiếu nháp cấn trừ cũng tính là chưa lưu).
 - Bảng có cột "Cấn trừ" (`netoffStatus`: NONE/PARTIAL/FULL) và "Chưa cấn" (`unnettedAmount`), lọc và sắp phía server.
 - Hai mục tách nhau, mỗi mục có `V2InfoHint` (mục nhãn cũng có): "Cấn trừ công nợ hóa đơn" (trừ nợ thật) và "Liên kết tra cứu (không trừ nợ)". Người có `INVOICES:READ` chỉ thấy dòng `LINK` ở mục liên kết kèm số hóa đơn đã cấn; người không có quyền đó thấy cả hai loại kèm badge, không có ô tìm và nút gắn.
-- Cả hai mục tìm hóa đơn bằng `V2SearchInput` (server, debounce 300ms, không còn modal chọn hóa đơn). Placeholder liệt kê trường tìm; mobile lặp lại thành dòng chữ vì placeholder bị cắt. Muốn chữ 16px trên mobile phải dùng `text-[16px]` (`text-base` của token chỉ 13px).
+- Cả hai mục tìm hóa đơn bằng `V2SearchInput` (server, debounce 300ms, không còn modal chọn hóa đơn). Placeholder liệt kê trường tìm; mobile lặp lại thành dòng chữ vì placeholder bị cắt. Muốn chữ 16px trên mobile phải dùng `text-[16px]` (`text-base` của token chỉ 14px).
 - Phân loại / Mục đích chỉ phục vụ báo cáo; nhập sao kê không tự phân loại.
 - "Đã link" gồm link V2 (`LINK`) và cấn trừ V1 (`NET_OFF`, chỉ đọc). Link không trừ công nợ, không sinh bút toán.
 

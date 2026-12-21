@@ -666,44 +666,44 @@ export const v2En: V2Dictionary = {
         previewCaption: "Secondary caption • 1,250,000 VND",
         presets: {
           xs: {
-            label: "Extra Small (11px)",
+            label: "Extra Small (12px)",
             desc: "Maximum display density",
           },
           sm: {
-            label: "Small (12px)",
+            label: "Small (13px)",
             desc: "Compact view, maximizes table data density",
           },
           md: {
-            label: "Default (13px)",
+            label: "Default (14px)",
             desc: "Balanced standard system typography",
           },
           lg: {
-            label: "Large (14px)",
+            label: "Large (15px)",
             desc: "Clearer text for high-resolution displays",
           },
           xl: {
-            label: "Extra Large (15px)",
+            label: "Extra Large (16px)",
             desc: "Maximum readability across the application",
           },
           xxl: {
-            label: "2X Large (16px)",
+            label: "2X Large (17px)",
             desc: "Ideal for large and high-resolution displays",
           },
           xxxl: {
-            label: "3X Large (17px)",
+            label: "3X Large (18px)",
             desc: "Large text size for comfortable reading",
           },
           "4xl": {
-            label: "4X Large (18px)",
+            label: "4X Large (19px)",
             desc: "Enhanced scale for wide displays",
           },
           "5xl": {
-            label: "5X Large (19px)",
+            label: "5X Large (20px)",
             desc: "High-visibility display scale",
           },
           "6xl": {
-            label: "Maximum (20px)",
-            desc: "Largest font size (20px) for maximum readability",
+            label: "Maximum (21px)",
+            desc: "Largest font size (21px) for maximum readability",
           },
         },
       },

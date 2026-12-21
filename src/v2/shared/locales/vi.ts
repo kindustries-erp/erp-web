@@ -665,44 +665,44 @@ export const v2Vi = {
         previewCaption: "Chú thích phụ • 1.250.000 đ",
         presets: {
           xs: {
-            label: "Rất nhỏ (11px)",
+            label: "Rất nhỏ (12px)",
             desc: "Tối ưu mật độ hiển thị cao nhất",
           },
           sm: {
-            label: "Nhỏ (12px)",
+            label: "Nhỏ (13px)",
             desc: "Hiển thị gọn, tối đa mật độ dữ liệu bảng",
           },
           md: {
-            label: "Mặc định (13px)",
+            label: "Mặc định (14px)",
             desc: "Kích thước chuẩn cân đối của hệ thống",
           },
           lg: {
-            label: "Lớn (14px)",
+            label: "Lớn (15px)",
             desc: "Chữ rõ nét hơn cho màn hình độ phân giải cao",
           },
           xl: {
-            label: "Rất lớn (15px)",
+            label: "Rất lớn (16px)",
             desc: "Tăng khả năng đọc tối đa trên toàn ứng dụng",
           },
           xxl: {
-            label: "Cực lớn (16px)",
+            label: "Cực lớn (17px)",
             desc: "Phù hợp màn hình lớn và độ phân giải cao",
           },
           xxxl: {
-            label: "Tối đa (17px)",
+            label: "Tối đa (18px)",
             desc: "Cỡ chữ lớn giúp đọc dễ dàng",
           },
           "4xl": {
-            label: "Siêu lớn (18px)",
+            label: "Siêu lớn (19px)",
             desc: "Phóng to rõ nét cho màn hình rộng",
           },
           "5xl": {
-            label: "Phóng đại (19px)",
+            label: "Phóng đại (20px)",
             desc: "Tăng kích thước hiển thị tối đa",
           },
           "6xl": {
-            label: "Cực đại (20px)",
-            desc: "Cỡ chữ lớn nhất (20px) dễ đọc từ xa",
+            label: "Cực đại (21px)",
+            desc: "Cỡ chữ lớn nhất (21px) dễ đọc từ xa",
           },
         },
       },
