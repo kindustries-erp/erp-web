@@ -1,7 +1,6 @@
 import * as React from "react";
 import { V2DrawerLinesTable, V2Stack, V2Text } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { cn } from "@/v2/shared/utils/cn";
 import type { GarageCaseLine, GarageCaseOrigin } from "../../../cases";
 import { formatQuoteNumber } from "../../garage-case-quote";
 import {
@@ -22,7 +21,7 @@ import {
   buildGarageEntryLineColumns,
   GarageEntryLineColumn,
 } from "./GarageCaseEntryLines.columns";
-import { useGarageLinesKeyNav } from "./useGarageLinesKeyNav";
+import { moveGarageLineFocus } from "./garageCaseEntryLinesNav";
 import { useGarageLinesScrollSync } from "./useGarageLinesScrollSync";
 
 export interface GarageCaseEntryLinesProps {
@@ -54,8 +53,6 @@ export interface GarageCaseEntryLinesProps {
   testId?: string;
   /** Câu báo dòng sai; mặc định theo quy tắc hạng mục. */
   invalidMessage?: string;
-  /** Giãn hết chiều cao khung cha flex-col: chỉ bảng cuộn, BulkBar và bảng tổng hợp đứng yên bên dưới. */
-  fillHeight?: boolean;
 }
 
 /** Bảng hạng mục của phiếu: xem như KGara, hoặc nhập trực tiếp khi có bản nháp. */
@@ -74,7 +71,6 @@ export function GarageCaseEntryLines({
   title: titleProp,
   testId = "garage-case-entry-lines",
   invalidMessage,
-  fillHeight = false,
 }: GarageCaseEntryLinesProps) {
   const { t } = useV2Translation();
   const originals = React.useMemo(() => activeGarageCaseLines(lines), [lines]);
@@ -140,11 +136,38 @@ export function GarageCaseEntryLines({
     [byId, editing, replace],
   );
   const title = titleProp ?? t("v2.garageCaseEntry.linesTitle", "Hạng mục");
+  const container = React.useRef<HTMLDivElement>(null);
   const scroll = useGarageLinesScrollSync();
-  const { container, add, onKeyDown } = useGarageLinesKeyNav(
-    rows.length,
-    onAdd,
-  );
+  const focusNew = React.useRef(false);
+  const add = () => {
+    focusNew.current = true;
+    onAdd?.();
+  };
+
+  // Dòng vừa thêm: đưa con trỏ vào ô đầu tiên (Mã SP) để gõ tiếp, không cần chuột.
+  React.useEffect(() => {
+    if (!focusNew.current) return;
+    focusNew.current = false;
+    const lastRow = container.current?.querySelector("tbody tr:last-of-type");
+    lastRow?.querySelector<HTMLInputElement>("input")?.focus();
+  }, [rows.length]);
+
+  /** Mũi tên chuyển ô như bảng tính; Enter ở dòng cuối (khi không đang chọn gợi ý) thì thêm dòng mới. */
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (moveGarageLineFocus(event)) {
+      event.preventDefault();
+      return;
+    }
+    if (event.key !== "Enter" || event.defaultPrevented || !onAdd) return;
+    const target = event.target as HTMLElement;
+    if (target.tagName !== "INPUT") return;
+    const row = target.closest("tr");
+    const rowsInBody = container.current?.querySelectorAll("tbody tr");
+    if (!row || !rowsInBody || row !== rowsInBody[rowsInBody.length - 1])
+      return;
+    event.preventDefault();
+    add();
+  };
 
   const totalLabel = t("v2.garageCaseEntry.total", "Tổng cộng");
   const addLineButton =
@@ -154,14 +177,12 @@ export function GarageCaseEntryLines({
     <V2Stack
       ref={container}
       gap="xs"
-      className={cn(fillHeight && "min-h-0 flex-1 [&>*]:shrink-0")}
       data-testid={testId}
       onKeyDown={editing ? onKeyDown : undefined}
     >
       <div
         ref={scroll.linesWrapRef}
         onScrollCapture={scroll.onLinesScrollCapture}
-        className={cn(fillHeight && "flex min-h-0 !shrink flex-1 flex-col")}
       >
         <V2DrawerLinesTable<GarageCaseEntryLineDraft>
           ariaLabel={title}
@@ -170,7 +191,6 @@ export function GarageCaseEntryLines({
           getRowKey={(row) => row.key}
           renderCell={renderCell}
           maxHeight="none"
-          fillHeight={fillHeight}
           footerOffsetCols={addLineButton ? 1 : 0}
           footerLabel={
             addLineButton ? (

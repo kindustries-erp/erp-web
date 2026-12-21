@@ -63,7 +63,6 @@ export function V2DrawerLinesTable<R>({
   footerOffsetCols = 0,
   emptyLabel,
   maxHeight = "60vh",
-  fillHeight = false,
 }: V2DrawerLinesTableProps<R>) {
   const minTableWidth = columns.reduce(
     (sum, col) => sum + (col.grow ? (col.minWidth ?? 120) : (col.width ?? 100)),
@@ -78,11 +77,8 @@ export function V2DrawerLinesTable<R>({
 
   return (
     <div
-      className={cn(
-        "overflow-auto rounded border border-border bg-surface",
-        fillHeight && "flex-1 min-h-0",
-      )}
-      style={fillHeight ? undefined : { maxHeight }}
+      className="overflow-auto rounded border border-border bg-surface"
+      style={{ maxHeight }}
     >
       <table
         aria-label={ariaLabel}

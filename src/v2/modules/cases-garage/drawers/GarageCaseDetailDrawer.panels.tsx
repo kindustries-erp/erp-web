@@ -1,7 +1,6 @@
 import type * as React from "react";
 import {
   GARAGE_CASE_GENERAL_HEADER_KEYS,
-  GarageCaseEntryLayout,
   GarageCaseEntryView,
   GarageCaseHistoryView,
   type GarageCaseDetail,
@@ -38,8 +37,6 @@ interface PanelsInput {
     bottom?: React.ReactNode;
     footer?: React.ReactNode;
   };
-  /** `FIXED`: chỉ bảng Hạng mục cuộn; Phiếu xuất kho nằm ở cột phải nên không đặt ở cuối cột trái. */
-  entryLayout?: GarageCaseEntryLayout;
 }
 
 /** Nội dung của từng tab trong drawer phiếu dịch vụ. */
@@ -54,10 +51,7 @@ export function buildGarageCaseDrawerPanels({
   onRevert,
   entryAside,
   invoiceLines,
-  entryLayout = GarageCaseEntryLayout.FLOW,
 }: PanelsInput): GarageCaseDrawerPanels {
-  const stockIssueBelow =
-    record?.stockIssue && entryLayout !== GarageCaseEntryLayout.FIXED;
   return {
     entry: record ? (
       <GarageCaseEntryView
@@ -65,11 +59,10 @@ export function buildGarageCaseDrawerPanels({
         form={entryForm}
         onRevert={onRevert}
         excludeHeaderKeys={GARAGE_CASE_GENERAL_HEADER_KEYS}
-        layout={entryLayout}
         topAside={entryAside?.top}
         bottomAside={entryAside?.bottom}
         footer={
-          stockIssueBelow && record.stockIssue ? (
+          record.stockIssue ? (
             <>
               <GarageCaseStockIssuePanel issue={record.stockIssue} />
               {entryAside?.footer}

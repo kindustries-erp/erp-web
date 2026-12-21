@@ -13,8 +13,8 @@ import {
   GarageCasePrintFrame,
   useGarageCasePrint,
 } from "../components/garage-case-print";
+import { GarageCaseSidePanel } from "../components/garage-case-side-panel";
 import { useGarageCaseCreate } from "../hooks/useGarageCaseCreate";
-import { CasesGarageCreateSidePanel } from "./CasesGarageCreateSidePanel";
 import { buildGarageCaseEntryProgress } from "./GarageCaseDetailDrawer.helper";
 
 /**
@@ -24,6 +24,7 @@ const NEW_RECORD = {
   origin: "NATIVE",
   overriddenFields: [],
   services: [],
+  dataWarnings: [],
   accountKey: null,
   classification: null,
 } as unknown as GarageCaseDetail;
@@ -43,8 +44,8 @@ export interface CasesGarageCreateDrawerProps {
 }
 
 /**
- * Drawer tạo phiếu dịch vụ: dùng chung shell `CasesGarageDrawer` (XL) với drawer chi tiết;
- * không dùng cột phải, Thông tin chung và Thuộc tính nằm trong lưới nhập liệu.
+ * Drawer tạo phiếu dịch vụ: dùng chung shell `CasesGarageDrawer` (XL) và `GarageCaseSidePanel`
+ * ở cột phải (`rightPanel`) giống drawer xem/sửa chi tiết.
  */
 export function CasesGarageCreateDrawer({
   fromReception,
@@ -78,24 +79,26 @@ export function CasesGarageCreateDrawer({
           "v2.garageCasesPage.create.hint",
           "Nhập biển số, khách hàng và hạng mục rồi bấm Lưu",
         );
-  // Thông tin chung cạnh hàng đầu, Thuộc tính cạnh hàng dưới: bảng hạng mục trải hết chiều ngang.
-  const sidePanel = (part: "top" | "bottom") =>
-    c.form ? (
-      <CasesGarageCreateSidePanel
-        part={part}
-        record={NEW_RECORD}
-        caseCode={c.caseCode}
-        onCaseCodeChange={c.setCaseCode}
-        branch={c.branch}
-        onBranchChange={c.setBranch}
-        headerDraft={c.form.draft.header}
-        headerErrors={c.form.errors?.header}
-        onHeaderChange={c.form.onHeaderChange}
-        configDraft={c.config}
-        onConfigChange={c.setConfig}
-        saving={c.saving}
-      />
-    ) : null;
+  const sidePanel = c.form ? (
+    <GarageCaseSidePanel
+      record={NEW_RECORD}
+      createConfig={{
+        caseCode: c.caseCode,
+        onCaseCodeChange: c.setCaseCode,
+        branch: c.branch,
+        onBranchChange: c.setBranch,
+        configDraft: c.config,
+        onConfigChange: c.setConfig,
+        saving: c.saving,
+      }}
+      headerEdit={{
+        origin: "NATIVE",
+        draft: c.form.draft.header,
+        errors: c.form.errors?.header,
+        onChange: c.form.onHeaderChange,
+      }}
+    />
+  ) : null;
 
   return (
     <>
@@ -135,12 +138,11 @@ export function CasesGarageCreateDrawer({
                 record={NEW_RECORD}
                 form={c.form}
                 excludeHeaderKeys={GARAGE_CASE_GENERAL_HEADER_KEYS}
-                topAside={sidePanel("top")}
-                bottomAside={sidePanel("bottom")}
               />
             </div>
           ) : null,
         }}
+        rightPanel={sidePanel}
       />
       {quickItem.overlay}
       <GarageCasePrintFrame printer={printer} PrintHeader={PrintHeader} />

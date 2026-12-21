@@ -3,7 +3,6 @@ import {
   CasesGarageDrawer,
   GarageCaseCompletionNoteModal,
   GarageCaseDrawerSection,
-  GarageCaseEntryLayout,
   type GarageInvoicePickerProps,
   type GarageSourceDocumentViewerProps,
 } from "@/v2/core/cases-garage";
@@ -21,13 +20,13 @@ import {
 } from "../api/queries/useCaseDetailQueries";
 import {
   GarageCaseSidePanel,
+  type GarageCaseQuickFocus,
   type GarageCaseSidePanelPart,
 } from "../components/garage-case-side-panel";
 import { useGarageCaseEntryEdit } from "../hooks/useGarageCaseEntryEdit";
 import { useGarageCaseGuardedSelection } from "../hooks/useGarageCaseGuardedSelection";
 import { useGarageCaseInvoiceLines } from "../hooks/useGarageCaseInvoiceLines";
 import { useGarageCaseKgaraSync } from "../hooks/useGarageCaseKgaraSync";
-import { useGarageCaseQuickFocus } from "../hooks/useGarageCaseQuickFocus";
 import { useGarageCaseDocumentSelection } from "../hooks/useGarageCaseDocumentSelection";
 import { useGarageCaseDrawerHistory } from "../hooks/useGarageCaseDrawerHistory";
 import { useGarageCaseDrawerView } from "../hooks/useGarageCaseDrawerView";
@@ -119,7 +118,15 @@ export function CasesGarageDetailDrawer({
   const [linkedDocsOpen, setLinkedDocsOpen] = React.useState(
     defaultLinkedDocsOpen,
   );
-  const quickFocus = useGarageCaseQuickFocus(edit.editing, edit.onStart);
+  const [focusField, setFocusField] =
+    React.useState<GarageCaseQuickFocus | null>(null);
+  if (!edit.editing && focusField !== null) setFocusField(null);
+  const handleQuickEdit = edit.onStart
+    ? (field: GarageCaseQuickFocus) => {
+        setFocusField(field);
+        edit.onStart?.();
+      }
+    : undefined;
 
   const sidePanel = (
     financialsOnly: boolean,
@@ -140,8 +147,8 @@ export function CasesGarageDetailDrawer({
             onChange: entry.onHeaderChange,
           }
         }
-        onQuickEdit={quickFocus.onQuickEdit}
-        focusField={quickFocus.focusField}
+        onQuickEdit={handleQuickEdit}
+        focusField={focusField}
       />
     ) : null;
 
@@ -209,8 +216,10 @@ export function CasesGarageDetailDrawer({
           entryForm: entry,
           onRevert: onRevert && ((target) => void onRevert(target)),
           invoiceLines,
-          // Kiểu KGara: ô nhập đứng yên, chỉ bảng Hạng mục cuộn; Tổng kết và Phiếu xuất kho ở cột phải.
-          entryLayout: GarageCaseEntryLayout.FIXED,
+          // Tab Chi tiết dùng cột phải 2-column có thể thu gọn/mở rộng; chỉ giữ Tổng kết ở footer cột trái.
+          entryAside: {
+            footer: sidePanel(false, "summary"),
+          },
         })}
         rightPanel={sidePanel(false, "detail-right")}
         financialsRightPanel={sidePanel(true)}

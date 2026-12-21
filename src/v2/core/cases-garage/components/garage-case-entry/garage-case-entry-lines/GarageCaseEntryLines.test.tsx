@@ -38,21 +38,6 @@ describe("GarageCaseEntryLines", () => {
     expect(screen.queryByText("Thêm dòng")).toBeNull();
   });
 
-  it("fillHeight: khung và vùng cuộn của bảng giãn theo chiều cao cha", () => {
-    render(<GarageCaseEntryLines lines={lines} fillHeight />);
-    const root = screen.getByTestId("garage-case-entry-lines");
-    expect(root.className).toContain("flex-1");
-    const scroller = screen.getByRole("table").parentElement as HTMLElement;
-    expect(scroller.className).toContain("flex-1");
-    expect(scroller.className).toContain("min-h-0");
-  });
-
-  it("mặc định không giãn chiều cao", () => {
-    render(<GarageCaseEntryLines lines={lines} />);
-    const root = screen.getByTestId("garage-case-entry-lines");
-    expect(root.className).not.toContain("flex-1");
-  });
-
   it("dòng sửa đè có dấu và nút về KGara", () => {
     const onRevertLine = vi.fn();
     render(<GarageCaseEntryLines lines={lines} onRevertLine={onRevertLine} />);
