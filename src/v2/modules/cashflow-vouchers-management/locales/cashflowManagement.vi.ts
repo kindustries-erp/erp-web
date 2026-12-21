@@ -36,6 +36,8 @@ export const cashflowManagementVi = {
     tabCash: "Chi tiết sổ quỹ",
     tabNetoff: "Cấn trừ & liên kết",
     tabLinks: "Liên kết",
+    tabDocuments: "Chứng từ liên kết",
+    graphTitle: "Sơ đồ chứng từ liên kết",
     tabHistory: "Lịch sử",
     labelsHint:
       "Phân loại và mục đích dùng cho báo cáo dòng tiền, không ảnh hưởng công nợ và bút toán.",
@@ -91,6 +93,11 @@ export const cashflowManagementVi = {
     loadError: "Không tải được dữ liệu cấn trừ",
     loading: "Đang tải…",
   },
+  hasInvoice: {
+    YES: "Có hóa đơn",
+    NO: "Không hóa đơn",
+    unset: "Chưa xác định",
+  },
   columns: {
     transDate: "Ngày",
     account: "Tài khoản / sổ quỹ",
@@ -103,6 +110,7 @@ export const cashflowManagementVi = {
     partner: "Đối tác",
     classification: "Phân loại",
     purpose: "Mục đích",
+    hasInvoice: "Hóa đơn",
     invoice: "Hóa đơn",
     linkStatus: "Liên kết HĐ",
     netoffStatus: "Cấn trừ",

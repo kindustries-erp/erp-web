@@ -12,6 +12,7 @@ export type InvoiceDetailTabKey =
   | "items"
   | "partner"
   | "partnerLines"
+  | "partnerDebt"
   | "documents"
   | "netoff"
   | "accounting"
@@ -43,6 +44,8 @@ export interface InvoiceRelation {
   invoiceDate?: string | null;
   totalAmount?: number | null;
   taxInvoiceStatus?: number | null;
+  /** Id lần ghép điều chỉnh; không có = hóa đơn điều chỉnh này chưa được ghép */
+  matchId?: string;
 }
 
 export interface InvoiceBranchRef {
@@ -138,8 +141,13 @@ export interface InvoiceRow {
   /** `false` = bị thay thế hoặc bị hủy, không cộng vào tổng */
   isCounted?: boolean;
   relations?: InvoiceRelation[];
-  /** Tổng tiền sau các lần điều chỉnh; chỉ có khi hóa đơn đã bị điều chỉnh */
-  adjustedTotalAmount?: number | null;
+  /** Tổng có dấu của các hóa đơn điều chỉnh đã ghép vào hóa đơn này */
+  adjustmentAmount?: number;
+  adjustmentCount?: number;
+  /** Giá trị tính công nợ: tổng tiền + điều chỉnh; 0 nếu đã tính vào hóa đơn gốc hoặc hết hiệu lực */
+  effectiveAmount?: number;
+  /** Phần đã thu/chi vượt giá trị sau điều chỉnh */
+  overpaidAmount?: number;
   /** Thuế suất: 0, 5, 8, 10, hoặc -1 (KCT), -2 (KTT) */
   vatRate?: number | null;
   netOffAmount?: number;
@@ -234,7 +242,10 @@ export interface InvoiceDto {
   grossAmount?: number | string | null;
   isCounted?: boolean | null;
   relations?: InvoiceRelation[] | null;
-  adjustedTotalAmount?: number | string | null;
+  adjustmentAmount?: number | string | null;
+  adjustmentCount?: number | null;
+  effectiveAmount?: number | string | null;
+  overpaidAmount?: number | string | null;
   netOffAmount?: number | string | null;
   remainingAmount?: number | string | null;
   settlementOrder?: string | null;

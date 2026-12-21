@@ -31,6 +31,7 @@ export function GarageCaseGeneralInfo({
   notesField,
   completionNoteField,
   caseCodeField,
+  branchField,
   statusSlot,
   receptionSlot,
   compact = false,
@@ -47,6 +48,8 @@ export function GarageCaseGeneralInfo({
   completionNoteField?: React.ReactNode;
   /** Chế độ tạo mới: ô nhập Số chứng từ thay cho text chỉ xem. */
   caseCodeField?: React.ReactNode;
+  /** Chế độ tạo mới: ô chọn chi nhánh thay cho tên chi nhánh chỉ xem, ngay dưới Số chứng từ. */
+  branchField?: React.ReactNode;
   /** Ô đổi trạng thái thay cho text chỉ xem ở dòng Trạng thái. */
   statusSlot?: React.ReactNode;
   /** Phiếu tiếp nhận đã gắn, hiện ngay dưới Số chứng từ; nơi dùng ghép vào, bỏ trống thì không có dòng này. */
@@ -90,17 +93,29 @@ export function GarageCaseGeneralInfo({
             Boolean(completionNoteField),
           ),
         ]
-      : row.key === "caseCode" && receptionSlot
+      : row.key === "caseCode"
         ? [
             row,
-            {
-              key: "reception",
-              label: t(
-                "v2.garageCaseSidePanel.general.reception",
-                "Phiếu tiếp nhận",
-              ),
-              value: receptionSlot,
-            },
+            withEditLayout(
+              {
+                key: "branch",
+                label: t("v2.garageCaseSidePanel.general.branch", "Chi nhánh"),
+                value: branchField ?? (record.branchName || "—"),
+              },
+              Boolean(branchField),
+            ),
+            ...(receptionSlot
+              ? [
+                  {
+                    key: "reception",
+                    label: t(
+                      "v2.garageCaseSidePanel.general.reception",
+                      "Phiếu tiếp nhận",
+                    ),
+                    value: receptionSlot,
+                  },
+                ]
+              : []),
           ]
         : [row],
   );

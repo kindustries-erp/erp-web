@@ -12,4 +12,4 @@ type Story = StoryObj<typeof InvoiceMoneyCell>;
 
 export const Default: Story = {};
 export const NotCounted: Story = { args: { counted: false } };
-export const Adjusted: Story = { args: { remainingAfter: 9_853_020 } };
+export const Overpaid: Story = { args: { alert: true } };

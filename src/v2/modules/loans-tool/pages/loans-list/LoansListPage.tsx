@@ -25,11 +25,11 @@ const LoansListContent: React.FC<LoansListPageProps> = ({ className }) => {
   return (
     <V2ModulePage<LoanItem>
       className={className}
-      tabVariant={V2ModulePageTabVariant.PILL}
-      title={t("v2.loans.page.title", "Quản Lý Khoản Vay & Dòng Tiền")}
+      tabVariant={V2ModulePageTabVariant.HEADER}
+      title={t("v2.loans.page.title", "Tính & Quản Lý Khoản Vay")}
       description={t(
         "v2.loans.page.subtitle",
-        "Theo dõi nghĩa vụ nợ, lập kế hoạch dòng tiền và mô phỏng tài chính.",
+        "Tính nhanh tiền trả hàng tháng, theo dõi lịch trả nợ và quản lý các khoản vay.",
       )}
       icon={<Calculator className="h-4 w-4" />}
       tabs={tabs}
@@ -38,7 +38,7 @@ const LoansListContent: React.FC<LoansListPageProps> = ({ className }) => {
       onTabChange={state.setActiveTab}
       syncUrl={true}
       actions={
-        state.canCreate ? (
+        state.canCreate && state.activeTab !== LoansTabKey.SIMULATOR ? (
           <V2Button
             size="default"
             onClick={state.handleCreate}

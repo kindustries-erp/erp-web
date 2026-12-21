@@ -18,7 +18,7 @@ import { CashflowDrawerSummary } from "./CashflowManagementDrawer.summary";
 import { buildCashflowDrawerTabs } from "./CashflowManagementDrawer.tabs";
 import type { CashflowManagementDrawerProps } from "./CashflowManagementDrawer.type";
 
-/** Drawer một dòng sao kê / sổ quỹ: chi tiết, cấn trừ & liên kết, lịch sử theo tab chính. */
+/** Drawer một dòng sao kê / sổ quỹ: chi tiết, cấn trừ & liên kết, sơ đồ chứng từ, lịch sử theo tab chính. */
 export const CashflowManagementDrawer: React.FC<
   CashflowManagementDrawerProps
 > = ({ recordId, initialTab, initialMode, onClose }) => {

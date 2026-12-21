@@ -12,21 +12,27 @@ const post = vi.mocked(v2HttpClient.post);
 describe("invoiceFileExportApi", () => {
   beforeEach(() => post.mockReset());
 
-  it("tải ZIP: trả blob; lỗi blob đọc message của server", async () => {
+  it("đếm trước và tải ZIP đều qua route V2", async () => {
     const blob = new Blob(["zip"]);
+    const request = { types: ["pdf" as const], ids: ["a"] };
+    post.mockResolvedValueOnce({ data: { invoiceCount: 1 } } as never);
     post.mockResolvedValueOnce({ data: blob } as never);
-    expect(
-      await invoiceFileExportApi.downloadSelectedFiles(["a"], ["pdf"]),
-    ).toBe(blob);
-    expect(post.mock.calls[0][0]).toBe(
-      "/api/v1/erp-invoices/bulk-download-selected",
-    );
+    expect(await invoiceFileExportApi.preview(request)).toEqual({
+      invoiceCount: 1,
+    });
+    expect(await invoiceFileExportApi.download(request)).toBe(blob);
+    expect(post.mock.calls.map(([path, body]) => [path, body])).toEqual([
+      ["/api/v2/invoices/files/zip/preview", request],
+      ["/api/v2/invoices/files/zip", request],
+    ]);
+  });
 
+  it("lỗi dạng blob: đọc message của server", async () => {
     post.mockRejectedValueOnce({
       response: { data: new Blob([JSON.stringify({ message: "Hết file" })]) },
     });
     await expect(
-      invoiceFileExportApi.downloadRangeFiles({ direction: "IN" }, ["xml"]),
+      invoiceFileExportApi.download({ types: ["xml"], direction: "IN" }),
     ).rejects.toThrow("Hết file");
   });
 });

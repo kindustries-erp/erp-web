@@ -11,11 +11,11 @@ type Translate = (key: string, fallback: string) => string;
 const TEXT: Record<GarageCaseWarningCode, [string, string]> = {
   NO_DETAIL: [
     "Chưa có chi tiết",
-    "Chưa tải chi tiết từ KGara, tổng phải thu đang lấy từ đầu phiếu. Cần đồng bộ lại chi tiết.",
+    "Chưa tải chi tiết từ KGara, tổng phải thu đang lấy từ đầu phiếu. Kiểm tra và sửa trực tiếp trên phiếu.",
   ],
   HEADER_STALE: [
     "Chi tiết đã cũ",
-    "Tổng tiền đầu phiếu không khớp chi tiết đã tải. Cần đồng bộ lại chi tiết.",
+    "Tổng tiền đầu phiếu không khớp chi tiết đã tải. Kiểm tra và sửa trực tiếp trên phiếu.",
   ],
   SPLIT_MISMATCH: [
     "Lệch phần khách và bảo hiểm",

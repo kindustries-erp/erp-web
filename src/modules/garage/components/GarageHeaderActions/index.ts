@@ -1,4 +1,7 @@
-export { buildGarageHeaderActions } from "./buildGarageHeaderActions";
+export {
+  buildGarageHeaderActions,
+  buildGarageMainAction,
+} from "./buildGarageHeaderActions";
 export { GarageHeaderActionDrawers } from "./GarageHeaderActionDrawers";
 export {
   useGarageHeaderActions,

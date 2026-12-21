@@ -19,3 +19,9 @@ description: Trang Hệ thống tài khoản kế toán V2 (/settings-accounts) 
 ## Kiểm thử
 - `bunx vitest --run src/v2/core/chart-of-accounts src/v2/modules/chart-of-accounts-management`
 - `bun run e2e:chart-of-accounts` (tạo rồi xóa một tài khoản `E2E-COA-*`, chỉ staging/dev).
+
+## Tách theo chi nhánh và hóa đơn (2026-12-20, KINDU-5375/5376)
+- Form có công tắc "Tách theo chi nhánh và hóa đơn"; tài khoản con (`baseAccountId`) khóa mã, loại, mẹ và công tắc. Drawer xem có nút "Sinh tài khoản con" (modal xác nhận) khi công tắc đã lưu; API từ chối thì hiện nguyên văn lý do (ví dụ chi nhánh chưa có mã số).
+- Cột `branchId`, `invoiceFlag` chỉ hiện ở chế độ xem "Tất cả cột"; `splitState` hiện ở cả hai. Tên chi nhánh lấy từ `useChartAccountBranchesQuery` (khóa `branches-options`).
+- Ô mã số chi nhánh nằm ở form V1 `src/modules/branches/components/BranchFormDrawer.tsx` (`branchNo.helper.ts`; chỉ gửi `branchNo` khi đổi).
+- E2E: `bun run e2e:account-dimensions` (11 kiểm tra, ghi DB dev/demo, dữ liệu tạm tiền tố `E2ED`, tự dọn).

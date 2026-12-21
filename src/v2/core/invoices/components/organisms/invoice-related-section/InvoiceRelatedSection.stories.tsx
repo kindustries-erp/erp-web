@@ -5,7 +5,14 @@ import { InvoiceRelatedSection } from "./InvoiceRelatedSection";
 const meta: Meta<typeof InvoiceRelatedSection> = {
   title: "Core/Invoices/InvoiceRelatedSection",
   component: InvoiceRelatedSection,
-  args: { onOpenInvoice: () => undefined },
+  args: {
+    onOpenInvoice: () => undefined,
+    matching: {
+      onMatch: () => undefined,
+      onOpenMatching: () => undefined,
+      onUnmatch: () => undefined,
+    },
+  },
 };
 
 export default meta;
@@ -16,15 +23,25 @@ export const Adjusted: Story = {
     invoice: {
       ...mockInvoice,
       taxInvoiceStatus: 5,
-      adjustedTotalAmount: 100000,
       relations: [
         {
           role: "ADJUSTED_BY",
           id: "b",
           invoiceNo: "1830",
           totalAmount: -51607,
+          matchId: "m",
         },
       ],
+    },
+  },
+};
+export const WaitingMatch: Story = {
+  args: {
+    invoice: {
+      ...mockInvoice,
+      taxInvoiceStatus: 3,
+      total: -51607,
+      relations: [{ role: "ADJUSTS", id: "o", invoiceNo: "1827" }],
     },
   },
 };

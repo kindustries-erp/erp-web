@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { v2TraceabilityKeys } from "@/v2/shared/utils/v2TraceabilityKeys";
 import type { TraceabilityGraphData } from "../types/traceability.type";
 
 interface UseV2TraceabilityGraphQueryOptions {
@@ -15,9 +16,11 @@ export function useV2TraceabilityGraphQuery({
   enabled,
 }: UseV2TraceabilityGraphQueryOptions) {
   return useQuery<TraceabilityGraphData>({
-    queryKey: ["v2-traceability-graph", rootId],
+    queryKey: v2TraceabilityKeys.graph(rootId),
     queryFn: () => fetchGraph!(rootId),
     enabled: enabled && Boolean(rootId && fetchGraph),
     staleTime: 30_000,
+    // App tắt refetchOnMount; tab sơ đồ đóng lúc cấn trừ nên phải tải lại khi mở nếu cache đã cũ.
+    refetchOnMount: true,
   });
 }

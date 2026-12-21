@@ -75,6 +75,7 @@ export const WithModulePanels: Story = {
       traceability: <p>Sơ đồ chứng từ do module cấp</p>,
       partnerInvoices: <p>Hóa đơn cùng đối tác do module cấp</p>,
       partnerLines: <p>Bảng kê dòng hàng do module cấp</p>,
+      partnerDebt: <p>Phân tích công nợ do module cấp</p>,
       history: <p>Lịch sử do module cấp</p>,
       historyCount: 3,
     },
@@ -87,13 +88,14 @@ export const AdjustedInvoice: Story = {
     invoice: {
       ...SAMPLE_INVOICE,
       taxInvoiceStatus: 5,
-      adjustedTotalAmount: 1_000_000,
+      adjustmentAmount: -100_000,
       relations: [
         {
           role: "ADJUSTED_BY",
           id: "inv-2",
           invoiceNo: "1830",
           totalAmount: -100_000,
+          matchId: "m",
         },
       ],
     },

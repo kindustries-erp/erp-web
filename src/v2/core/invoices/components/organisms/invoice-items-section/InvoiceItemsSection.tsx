@@ -16,11 +16,13 @@ import {
 import type { InvoiceLineItem } from "../../../domain/invoice.types";
 import { INVOICE_ITEM_COLUMNS } from "./InvoiceItemsSection.columns";
 import type { InvoiceItemsSectionProps } from "./InvoiceItemsSection.type";
+import { buildAdjustedItemColumns } from "./InvoiceAdjustedItems.columns";
+import { InvoiceAdjustedUnmatched } from "./InvoiceAdjustedUnmatched";
 import { InvoiceItemsNotes } from "./InvoiceItemsNotes";
 import { formatInvoiceLineNumber } from "./invoiceItems.rule";
+import { formatSignedAmount } from "../../../domain/rules/invoiceDebt.rule";
 
 const K = "v2.invoices.items";
-const COLUMN_BY_ID = new Map(INVOICE_ITEM_COLUMNS.map((col) => [col.id, col]));
 
 /**
  * Bảng kê dòng hàng (chỉ xem). Dòng Tổng cộng lấy từ đầu hóa đơn, không cộng từ các dòng:
@@ -31,7 +33,7 @@ export const InvoiceItemsSection: React.FC<InvoiceItemsSectionProps> = ({
   state,
 }) => {
   const { t } = useV2Translation();
-  const { items, loading, error, onRetry } = state;
+  const { items, loading, error, onRetry, adjusted, adjustedError } = state;
   const title = t(`${K}.title`, "Bảng kê chi tiết hàng hóa & dịch vụ");
 
   if (!items) {
@@ -57,13 +59,23 @@ export const InvoiceItemsSection: React.FC<InvoiceItemsSectionProps> = ({
     );
   }
 
-  const columns: V2DrawerLinesColumn[] = INVOICE_ITEM_COLUMNS.map((col) => ({
+  const hasAdjustments = Boolean(adjusted?.adjustments.length);
+  const itemColumns = [
+    ...INVOICE_ITEM_COLUMNS,
+    ...(adjusted && hasAdjustments ? buildAdjustedItemColumns(adjusted) : []),
+  ];
+  const columnById = new Map(itemColumns.map((col) => [col.id, col]));
+  const columns: V2DrawerLinesColumn[] = itemColumns.map((col) => ({
     id: col.id,
     header: t(col.headerKey, col.fallback),
     headerTitle: col.titleKey ? t(col.titleKey, col.fallback) : undefined,
     ...col.layout,
   }));
   const invoiceTotal = invoice.totalAmount ?? invoice.total;
+  const adjustment = (adjusted?.adjustments ?? []).reduce(
+    (sum, item) => sum + item.totalAmount,
+    0,
+  );
   const difference = invoiceLinesDifference(items, invoiceTotal);
   const computedCount = countComputedFields(items);
 
@@ -75,7 +87,7 @@ export const InvoiceItemsSection: React.FC<InvoiceItemsSectionProps> = ({
         rows={items}
         getRowKey={(item) => item.id}
         renderCell={(column, item, index) =>
-          COLUMN_BY_ID.get(column.id)?.render(item, index, t) ?? null
+          columnById.get(column.id)?.render(item, index, t) ?? null
         }
         footerLabel={t(`${K}.total`, "Tổng cộng")}
         footerOffsetCols={1}
@@ -86,6 +98,10 @@ export const InvoiceItemsSection: React.FC<InvoiceItemsSectionProps> = ({
             invoice.preVatAmount ?? invoice.preVat,
           ),
           totalAmount: formatInvoiceLineNumber(invoiceTotal),
+          ...(hasAdjustments && {
+            adjustedAmount: formatSignedAmount(adjustment),
+            effectiveAmount: formatInvoiceLineNumber(invoiceTotal + adjustment),
+          }),
         }}
         emptyLabel={t(`${K}.empty`, "Hóa đơn chưa có dòng hàng")}
       />
@@ -93,6 +109,10 @@ export const InvoiceItemsSection: React.FC<InvoiceItemsSectionProps> = ({
         computedCount={computedCount}
         difference={difference}
       />
+      {adjusted && <InvoiceAdjustedUnmatched adjusted={adjusted} />}
+      {adjustedError && (
+        <V2AlertBanner className="mt-2">{adjustedError}</V2AlertBanner>
+      )}
     </DrawerSection>
   );
 };

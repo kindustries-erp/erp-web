@@ -56,6 +56,7 @@ export function generatePortfolioAmortizationSchedule(
       tenorMonths: loan.tenorMonths,
       amortizationMethod: loan.amortizationMethod,
       startDate: loan.startDate,
+      customMonthlyPayment: loan.customMonthlyPayment,
     });
     totalInterest += sim.totalInterestDue;
 

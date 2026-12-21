@@ -8,9 +8,10 @@ describe("InvoiceMoneyCell", () => {
     expect(screen.getByText(/1\.000/)).toHaveClass("line-through");
   });
 
-  it("hóa đơn bị điều chỉnh hiện giá trị còn lại, kể cả bằng 0", () => {
-    render(<InvoiceMoneyCell value={1000} remainingAfter={0} />);
-    expect(screen.getByText(/^1\.000/)).not.toHaveClass("line-through");
-    expect(screen.getByText(/^Còn 0/)).toBeInTheDocument();
+  it("chỉ làm nổi số cần chú ý khi khác 0", () => {
+    const { rerender } = render(<InvoiceMoneyCell value={1000} alert />);
+    expect(screen.getByText(/1\.000/)).toHaveClass("text-warning");
+    rerender(<InvoiceMoneyCell value={0} alert />);
+    expect(screen.getByText(/^0/)).not.toHaveClass("text-warning");
   });
 });

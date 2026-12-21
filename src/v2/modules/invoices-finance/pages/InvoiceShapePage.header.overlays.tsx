@@ -1,5 +1,6 @@
 import * as React from "react";
 import type { InvoiceDirection } from "@/v2/core/invoices";
+import { InvoiceMatchDrawer } from "../drawers/adjustment-match/InvoiceMatchDrawer";
 import { InvoiceExportExcelDrawer } from "../drawers/export-excel/InvoiceExportExcelDrawer";
 import { InvoiceFileExportDrawer } from "../drawers/export-files/InvoiceFileExportDrawer";
 import { InvoiceSyncDrawerV2 } from "../drawers/invoice-sync/InvoiceSyncDrawerV2";
@@ -14,7 +15,7 @@ export interface InvoiceHeaderOverlaysProps {
   selectedDirection: InvoiceDirection;
 }
 
-/** Drawer của nút hành động header: đồng bộ, đăng nhập Cổng, PDF gốc NCC, xuất Excel, xuất PDF/XML */
+/** Drawer của nút hành động header: đồng bộ, đăng nhập Cổng, PDF gốc NCC, ghép điều chỉnh, xuất Excel, xuất PDF/XML */
 export const InvoiceHeaderOverlays: React.FC<InvoiceHeaderOverlaysProps> = ({
   header,
   canUpdate,
@@ -42,6 +43,9 @@ export const InvoiceHeaderOverlays: React.FC<InvoiceHeaderOverlaysProps> = ({
             open={header.loginOpen}
             onClose={header.closeLogin}
           />
+          {active === "matchAdjustments" && (
+            <InvoiceMatchDrawer onClose={close} scope={{ direction }} />
+          )}
         </>
       )}
       {active === "exportExcel" && (

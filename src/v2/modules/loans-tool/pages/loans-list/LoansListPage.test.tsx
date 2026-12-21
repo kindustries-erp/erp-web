@@ -112,11 +112,12 @@ describe("LoansListPage", () => {
 
     const header = container.querySelector("header");
     expect(header).not.toHaveClass("bg-card", "rounded-2xl");
-    expect(
-      screen.getByRole("tab", { name: "Mô Phỏng & Tính Nhanh" }),
-    ).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByText("Dự Báo Dòng Tiền Tương Lai")).toBeDefined();
-    const listTab = screen.getByText("Danh Sách Hợp Đồng");
+    expect(screen.getByRole("tab", { name: "Tính nhanh" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByText("Lịch trả nợ")).toBeDefined();
+    const listTab = screen.getByText("Khoản vay của tôi");
     expect(listTab).toBeDefined();
 
     fireEvent.click(listTab);

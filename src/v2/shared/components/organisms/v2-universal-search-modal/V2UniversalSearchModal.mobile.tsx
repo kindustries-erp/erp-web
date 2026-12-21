@@ -10,7 +10,16 @@ import type { V2UniversalSearchViewProps } from "./V2UniversalSearchModal.type";
 
 export const V2UniversalSearchModalMobile: React.FC<
   V2UniversalSearchViewProps
-> = ({ open, onClose, query, setQuery, results, handleSelect, inputRef }) => {
+> = ({
+  open,
+  onClose,
+  query,
+  setQuery,
+  results,
+  handleSelect,
+  copiedCalculator,
+  inputRef,
+}) => {
   const { t } = useV2Translation();
 
   return (
@@ -101,6 +110,7 @@ export const V2UniversalSearchModalMobile: React.FC<
                   <V2UniversalSearchResultRow
                     item={item}
                     isSelected={false}
+                    copiedCalculator={copiedCalculator}
                     onSelect={handleSelect}
                     onHover={() => undefined}
                   />

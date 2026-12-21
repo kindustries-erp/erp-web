@@ -47,8 +47,7 @@ const InvoiceShapeContent: React.FC<{ syncUrl?: boolean }> = ({
       icon={<Receipt className="h-4 w-4" />}
       tabs={buildInvoiceTabs(state, tabStats)}
       onRefresh={refreshStats}
-      tabVariant={V2ModulePageTabVariant.STATUS_CHIP}
-      tabBarClassName="pb-0"
+      tabVariant={V2ModulePageTabVariant.HEADER}
       syncUrl={syncUrl}
       onTabChange={(key) => {
         state.setSelected([]);

@@ -72,6 +72,27 @@ export const useAppStore = create<AppState>()(
           return t;
         });
 
+        // Trang chủ không nằm trong thanh tab làm việc
+        if (page === "home") {
+          set({
+            currentPage: "home",
+            currentInstanceId: "home",
+            openTabs: newTabs,
+            forbidden: false,
+            mobileSidebarOpen: false,
+            customBreadcrumbs: null,
+          });
+          const targetPath = pageToPath("home");
+          const current =
+            typeof window !== "undefined"
+              ? window.location.pathname + window.location.search
+              : "";
+          if (current !== targetPath && typeof window !== "undefined") {
+            window.history.pushState(null, "", targetPath);
+          }
+          return;
+        }
+
         const existingTab = newTabs.find((t) => t.instanceId === instanceId);
 
         if (!existingTab) {
@@ -186,6 +207,15 @@ export const useAppStore = create<AppState>()(
 
       syncFromUrl: (page, tab, instanceIndex = 1) => {
         if (page === "dashboard") return;
+        if (page === "home") {
+          set({
+            currentPage: "home",
+            currentInstanceId: "home",
+            forbidden: false,
+            mobileSidebarOpen: false,
+          });
+          return;
+        }
         const { openTabs } = get();
         let targetIndex: 1 | 2 = instanceIndex;
         let instanceId = targetIndex === 2 ? `${page}__2` : page;
@@ -263,6 +293,7 @@ export const useAppStore = create<AppState>()(
       },
 
       preloadTab: (page) => {
+        if (page === "home") return;
         const { openTabs } = get();
         if (openTabs.some((t) => t.pageKey === page)) return;
         const newTabs = [...openTabs];
@@ -537,15 +568,20 @@ export const useAppStore = create<AppState>()(
       },
 
       resetTabsToDefault: (page, updateHistory = true) => {
-        const defaultTab: TabInstance = {
-          instanceId: page,
-          pageKey: page,
-          instanceIndex: 1,
-        };
+        const nextTabs: TabInstance[] =
+          page === "home"
+            ? []
+            : [
+                {
+                  instanceId: page,
+                  pageKey: page,
+                  instanceIndex: 1,
+                },
+              ];
         set({
           currentPage: page,
           currentInstanceId: page,
-          openTabs: [defaultTab],
+          openTabs: nextTabs,
           forbidden: false,
           mobileSidebarOpen: false,
           customBreadcrumbs: null,
@@ -681,7 +717,9 @@ export const useAppStore = create<AppState>()(
             state.currentPage = renamed.currentPage;
             const cleaned = renamed.tabs.filter(
               (t) =>
-                t.pageKey !== "dashboard" && !RETIRED_PAGE_KEYS.has(t.pageKey),
+                t.pageKey !== "dashboard" &&
+                t.pageKey !== "home" &&
+                !RETIRED_PAGE_KEYS.has(t.pageKey),
             );
             state.openTabs = [
               ...cleaned.filter((t) => t.pinned),

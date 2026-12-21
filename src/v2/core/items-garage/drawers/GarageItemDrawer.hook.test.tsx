@@ -13,6 +13,49 @@ const api = vi.hoisted(() => ({
 }));
 
 vi.mock("../api/garageItemsApi", () => ({ garageItemsV2Api: api }));
+vi.mock("../api/garageItemGroupsApi", () => ({
+  garageItemGroupsV2Api: {
+    list: vi.fn().mockResolvedValue([
+      {
+        id: "g1",
+        groupCode: "PT",
+        groupName: "Phụ tùng",
+        isActive: true,
+        inventoryAccountId: "a1561",
+        revenueAccountId: null,
+        cogsAccountId: null,
+      },
+    ]),
+  },
+}));
+vi.mock("@/v2/core/chart-of-accounts", () => ({
+  chartAccountLabel: (code: string, name: string) => `${code} — ${name}`,
+  useChartAccountOptionsQuery: () => ({
+    data: [
+      {
+        id: "a1561",
+        accountCode: "1561",
+        accountName: "Hàng hóa",
+        isActive: true,
+        baseAccountId: null,
+      },
+      {
+        id: "a1561011",
+        accountCode: "1561011",
+        accountName: "Hàng hóa PQ",
+        isActive: true,
+        baseAccountId: "a1561",
+      },
+      {
+        id: "a632",
+        accountCode: "632",
+        accountName: "Giá vốn",
+        isActive: true,
+        baseAccountId: null,
+      },
+    ],
+  }),
+}));
 
 const record: GarageItem = {
   id: "i1",
@@ -109,5 +152,28 @@ describe("useGarageItemDrawer", () => {
       "i1",
       expect.objectContaining({ unitPrice: 200000 }),
     );
+  });
+
+  it("tài khoản hiệu lực: ghi đè trên mã hàng trước, nhóm đang dùng sau", async () => {
+    api.get.mockResolvedValue({
+      ...record,
+      itemGroup: "PT",
+      cogsAccountId: "a632",
+    });
+    const { result } = setup("i1");
+    await waitFor(() =>
+      expect(result.current.effectiveAccountLabels).toEqual({
+        inventoryAccountId: "1561 — Hàng hóa (Theo nhóm)",
+        cogsAccountId: "632 — Giá vốn (Ghi đè)",
+      }),
+    );
+    expect(result.current.groupAccountLabels).toEqual({
+      inventoryAccountId: "Theo nhóm: 1561 — Hàng hóa",
+    });
+    // Tài khoản con theo chi nhánh và hóa đơn không nằm trong ô chọn
+    expect(result.current.accountOptions.map((o) => o.value)).toEqual([
+      "a1561",
+      "a632",
+    ]);
   });
 });

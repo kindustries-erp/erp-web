@@ -1,5 +1,5 @@
 import * as React from "react";
-import { InvoiceVoucherLinks } from "@/v2/core/invoices";
+import { InvoiceVoucherLinks, type InvoiceRow } from "@/v2/core/invoices";
 import { NetoffPanel } from "@/v2/core/netoff";
 import { V2Text } from "@/v2/shared/components";
 import { V2AlertBanner } from "@/v2/shared/components/molecules/v2-alert-banner";
@@ -8,10 +8,12 @@ import { V2InfoHint } from "@/v2/shared/components/molecules/v2-info-hint";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
+import { InvoiceNetoffRedirect } from "./cash-transfer/InvoiceNetoffRedirect";
 import type { InvoiceNetoffState } from "./useInvoiceNetoff";
 import type { InvoiceVoucherLinksState } from "./useInvoiceVoucherLinks";
 
 export interface InvoiceDrawerNetoffTabProps {
+  invoice: InvoiceRow;
   netoff: InvoiceNetoffState;
   links: InvoiceVoucherLinksState;
   canUpdate: boolean;
@@ -19,6 +21,7 @@ export interface InvoiceDrawerNetoffTabProps {
 
 /** Tab Cấn trừ & liên kết: cấn trừ công nợ thật ở trên, liên kết tra cứu ở dưới. */
 export const InvoiceDrawerNetoffTab: React.FC<InvoiceDrawerNetoffTabProps> = ({
+  invoice,
   netoff,
   links,
   canUpdate,
@@ -60,6 +63,11 @@ export const InvoiceDrawerNetoffTab: React.FC<InvoiceDrawerNetoffTabProps> = ({
                 })}
               </V2AlertBanner>
             )}
+            <InvoiceNetoffRedirect
+              invoice={invoice}
+              items={data.items}
+              canUpdate={canUpdate}
+            />
             <NetoffPanel
               perspective="target"
               draft={netoff.draft}

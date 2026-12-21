@@ -66,6 +66,15 @@ export const LOAN_PRESETS: LoanPresetItem[] = [
     lenderName: "Ngân hàng TMCP Quân Đội (MB Bank)",
   },
   {
+    id: "overdraft-12m",
+    name: "Vay thấu chi (Hạn mức 12 tháng)",
+    principalAmount: 300_000_000,
+    annualInterestRate: 10.5,
+    tenorMonths: 12,
+    amortizationMethod: AmortizationMethod.OVERDRAFT,
+    lenderName: "Ngân hàng TMCP Kỹ Thương (Techcombank)",
+  },
+  {
     id: "other-custom",
     name: "Khoản vay khác (Tùy chỉnh)",
     principalAmount: 200_000_000,
@@ -122,6 +131,13 @@ export function getLoanPresetOptions(
       label: t(
         "v2.loans.presets.projectGrace",
         "🏗️ Vay dự án BĐS (Ân hạn nợ gốc)",
+      ),
+    },
+    {
+      value: "overdraft-12m",
+      label: t(
+        "v2.loans.presets.overdraft",
+        "⚡ Vay thấu chi (Hạn mức ngắn hạn 12 tháng)",
       ),
     },
     {

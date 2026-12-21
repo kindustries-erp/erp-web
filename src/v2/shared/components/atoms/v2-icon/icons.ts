@@ -21,6 +21,7 @@ export {
   FileText,
   Building2,
   Camera,
+  Calculator,
   Layers,
   Car,
   Network,

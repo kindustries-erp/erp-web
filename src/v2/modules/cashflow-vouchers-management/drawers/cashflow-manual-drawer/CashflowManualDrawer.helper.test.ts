@@ -93,4 +93,16 @@ describe("isCashflowManualFormDirty", () => {
       true,
     );
   });
+
+  describe("cờ hóa đơn của giao dịch nhập tay", () => {
+    it("chưa chọn thì không gửi, chọn Không hóa đơn thì gửi false", () => {
+      expect(
+        toCashflowManualPayload(valid(), "CASH").hasInvoice,
+      ).toBeUndefined();
+      expect(
+        toCashflowManualPayload({ ...valid(), hasInvoice: false }, "CASH")
+          .hasInvoice,
+      ).toBe(false);
+    });
+  });
 });

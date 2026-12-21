@@ -18,7 +18,6 @@ export enum V2ModulePageVariant {
 export enum V2ModulePageTabVariant {
   HEADER = "header",
   PAGE = "page",
-  PILL = "pill",
   /** Segmented control: track xám, tab chọn là thẻ trắng trượt (V2TabBarVariant.SUB) */
   SEGMENTED = "segmented",
   /** Chip trạng thái có chấm màu (V2TabBarVariant.STATUS_CHIP) */
@@ -33,7 +32,6 @@ export const V2_MODULE_PAGE_HEADER_VARIANTS = [
 export const V2_MODULE_PAGE_TAB_VARIANTS = [
   V2ModulePageTabVariant.HEADER,
   V2ModulePageTabVariant.PAGE,
-  V2ModulePageTabVariant.PILL,
   V2ModulePageTabVariant.SEGMENTED,
   V2ModulePageTabVariant.STATUS_CHIP,
 ] as const;
@@ -44,7 +42,6 @@ export const V2_MODULE_PAGE_TAB_TO_BAR_VARIANT: Record<
 > = {
   [V2ModulePageTabVariant.HEADER]: V2TabBarVariant.HEADER,
   [V2ModulePageTabVariant.PAGE]: V2TabBarVariant.PAGE,
-  [V2ModulePageTabVariant.PILL]: V2TabBarVariant.PILL,
   [V2ModulePageTabVariant.SEGMENTED]: V2TabBarVariant.SUB,
   [V2ModulePageTabVariant.STATUS_CHIP]: V2TabBarVariant.STATUS_CHIP,
 };

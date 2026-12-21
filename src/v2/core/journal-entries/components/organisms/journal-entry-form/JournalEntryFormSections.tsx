@@ -1,6 +1,7 @@
 import { V2Input } from "@/v2/shared/components/atoms/v2-input";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2DatePicker } from "@/v2/shared/components/molecules/v2-date-picker";
+import { DrawerField } from "@/v2/shared/components/molecules/v2-drawer-field";
 import {
   V2PostingLinesEditor,
   type PostingAccountOption,
@@ -10,6 +11,8 @@ import type {
   JournalEntryFormValue,
 } from "../../../domain/journalEntry";
 import { JournalStatusBadge } from "../../organisms/journal-entry-table";
+import { JournalLineDimensions } from "./JournalLineDimensions";
+import { JournalSourceLink } from "./JournalSourceLink";
 
 type Translate = (key: string, fallback?: string) => string;
 
@@ -19,6 +22,8 @@ interface Props {
   disabled: boolean;
   accounts: PostingAccountOption[];
   errorMessage: string;
+  /** Tên chi nhánh theo id, để hiện chiều hạch toán của từng dòng */
+  branchNames?: Map<string, string>;
   t: Translate;
   setForm: (patch: Partial<JournalEntryFormValue>) => void;
 }
@@ -48,14 +53,13 @@ export function JournalEntryFormSections(props: Props) {
         <div className="flex flex-wrap items-center gap-2">
           <JournalStatusBadge status={entry.status} t={t} />
           <V2Text as="span">
-            {[entry.entryNo, entry.subjectName, entry.reference]
-              .filter(Boolean)
-              .join(" · ")}
+            {[entry.entryNo, entry.subjectName].filter(Boolean).join(" · ")}
           </V2Text>
+          <JournalSourceLink entry={entry} t={t} />
         </div>
       )}
       {notices.length > 0 && (
-        <ul className="space-y-1 rounded-md border border-amber-300 bg-amber-50 p-3 dark:border-amber-700 dark:bg-amber-950">
+        <ul className="space-y-1 rounded-md border border-warning bg-warning-bg p-3">
           {notices.map((notice) => (
             <li key={notice}>
               <V2Text as="span">{notice}</V2Text>
@@ -64,27 +68,26 @@ export function JournalEntryFormSections(props: Props) {
         </ul>
       )}
       <div className="grid gap-3 sm:grid-cols-[200px_1fr]">
-        <label className="space-y-1">
-          <V2Text as="span">
-            {t("v2.journalEntries.columns.entryDate", "Ngày hạch toán")}
-          </V2Text>
+        <DrawerField
+          label={t("v2.journalEntries.columns.entryDate", "Ngày hạch toán")}
+        >
           <V2DatePicker
             value={form.entryDate || null}
             onValueChange={(value) => setForm({ entryDate: value ?? "" })}
             disabled={disabled}
           />
-        </label>
-        <label className="space-y-1">
-          <V2Text as="span">
-            {t("v2.journalEntries.columns.description", "Diễn giải")}
-          </V2Text>
+        </DrawerField>
+        <DrawerField
+          label={t("v2.journalEntries.columns.description", "Diễn giải")}
+        >
           <V2Input
+            aria-label={t("v2.journalEntries.columns.description", "Diễn giải")}
             value={form.description}
             maxLength={1000}
             disabled={disabled}
             onChange={(event) => setForm({ description: event.target.value })}
           />
-        </label>
+        </DrawerField>
       </div>
       <V2PostingLinesEditor
         lines={form.lines}
@@ -92,6 +95,11 @@ export function JournalEntryFormSections(props: Props) {
         onChange={(lines) => setForm({ lines })}
         disabled={disabled}
         autoBalance
+      />
+      <JournalLineDimensions
+        lines={entry?.lines ?? []}
+        branchNames={props.branchNames}
+        t={t}
       />
       {props.errorMessage && (
         <V2Text as="p" className="text-destructive">

@@ -17,19 +17,19 @@ export const GUIDE_EXAMPLE_LABEL = txt("workflow.guide.exampleLabel", "Ví dụ"
 export const GUIDE_DETAILS: Record<string, WorkflowCanvasText> = {
   "workflow.guide.endUser.node.e1.explain": txt(
     "workflow.guide.endUser.node.e1.explain",
-    "Cố vấn dịch vụ tạo phiếu dịch vụ trên phần mềm KGara khi xe vào xưởng, ghi tình trạng xe và lập báo giá cho khách. Garage Hub chưa có phiếu này cho tới lần đồng bộ KGara kế tiếp.",
+    "Cố vấn dịch vụ tạo phiếu dịch vụ khi xe vào xưởng, ghi tình trạng xe và lập báo giá cho khách. KGara đã ngừng từ 12/2026 nên không còn phiếu mới đồng bộ từ KGara.",
   ),
   "workflow.guide.endUser.node.e1.example": txt(
     "workflow.guide.endUser.node.e1.example",
-    "Xe Vios 30A-123.45 vào xưởng lúc 8:30. Cố vấn tạo phiếu trên KGara và báo giá 4.500.000đ. Phiếu xuất hiện trong hệ thống sau mốc đồng bộ 09:15.",
+    "Xe Vios 30A-123.45 vào xưởng lúc 8:30. Cố vấn tạo phiếu trên ERP và báo giá 4.500.000đ.",
   ),
   "workflow.guide.endUser.node.e2.explain": txt(
     "workflow.guide.endUser.node.e2.explain",
-    "Thợ sửa xe, cố vấn cập nhật chi phí từng dòng (công, phụ tùng) và ghi chú ngay trên KGara. Mỗi lần đồng bộ, hệ thống cập nhật lại số liệu của phiếu.",
+    "Thợ sửa xe, cố vấn cập nhật chi phí từng dòng (công, phụ tùng) và ghi chú ngay trên phiếu.",
   ),
   "workflow.guide.endUser.node.e2.example": txt(
     "workflow.guide.endUser.node.e2.example",
-    "Thợ báo cần thay thêm má phanh 700.000đ, cố vấn thêm một dòng vào phiếu. Ở lần đồng bộ sau, tổng phiếu trong hệ thống là 5.200.000đ.",
+    "Thợ báo cần thay thêm má phanh 700.000đ, cố vấn thêm một dòng vào phiếu và tổng phiếu thành 5.200.000đ.",
   ),
   "workflow.guide.endUser.node.e3.explain": txt(
     "workflow.guide.endUser.node.e3.explain",
@@ -37,15 +37,15 @@ export const GUIDE_DETAILS: Record<string, WorkflowCanvasText> = {
   ),
   "workflow.guide.endUser.node.e3.example": txt(
     "workflow.guide.endUser.node.e3.example",
-    "Giao xe ngày 15/10, phiếu chuyển Kết thúc. Sau lần đồng bộ kế tiếp, hệ thống tự tạo Dự thu hạn 22/10. Nếu khách hủy sửa chữa, đặt phiếu Hủy: phiếu không vào doanh thu.",
+    "Giao xe ngày 15/10, phiếu chuyển Kết thúc. Hệ thống tự tạo Dự thu hạn 22/10. Nếu khách hủy sửa chữa, đặt phiếu Hủy: phiếu không vào doanh thu.",
   ),
   "workflow.guide.endUser.node.s1.explain": txt(
     "workflow.guide.endUser.node.s1.explain",
-    "Hệ thống tự kéo phiếu mới và phiếu thay đổi từ KGara theo các mốc cố định trong ngày. Có nút Đồng bộ tay khi cần số liệu mới ngay. Phiếu vắng mặt trên KGara hai lần liên tiếp bị xóa mềm.",
+    "KGara đã ngừng từ 12/2026: hệ thống không còn đồng bộ phiếu, không có lịch tự động và không có nút đồng bộ. Phiếu đã lấy về trước đây vẫn giữ nguyên.",
   ),
   "workflow.guide.endUser.node.s1.example": txt(
     "workflow.guide.endUser.node.s1.example",
-    "Cố vấn kết thúc phiếu lúc 15:40 và kế toán cần thu tiền ngay. Kế toán bấm Đồng bộ tay thay vì chờ mốc 16:15.",
+    "Cần sửa số liệu của một phiếu cũ: kế toán mở phiếu và sửa trực tiếp.",
   ),
   "workflow.guide.endUser.node.s2.explain": txt(
     "workflow.guide.endUser.node.s2.explain",
@@ -229,7 +229,7 @@ export const GUIDE_DETAILS: Record<string, WorkflowCanvasText> = {
   ),
   "workflow.guide.endUser.flowExample.forecast": txt(
     "workflow.guide.endUser.flowExample.forecast",
-    "Phiếu 5.200.000đ, cọc 2.000.000đ, Kết thúc lúc 15:40. Sau mốc đồng bộ 16:15, hệ thống tạo Dự thu 3.200.000đ hạn +7 ngày mà kế toán không phải làm gì.",
+    "Phiếu 5.200.000đ, cọc 2.000.000đ, Kết thúc lúc 15:40. Hệ thống tạo Dự thu 3.200.000đ hạn +7 ngày mà kế toán không phải làm gì.",
   ),
   "workflow.guide.endUser.flowExample.opex": txt(
     "workflow.guide.endUser.flowExample.opex",
@@ -269,7 +269,7 @@ export const GUIDE_DETAILS: Record<string, WorkflowCanvasText> = {
   ),
   "workflow.guide.endUser.rules.b6ex": txt(
     "workflow.guide.endUser.rules.b6ex",
-    "Kết thúc phiếu lúc 15:40 mà muốn thấy ngay: bấm Đồng bộ tay thay vì chờ mốc 16:15.",
+    "Kết thúc phiếu lúc 15:40 thì số liệu của phiếu cập nhật ngay trên ERP.",
   ),
   "workflow.guide.endUser.rules.b7ex": txt(
     "workflow.guide.endUser.rules.b7ex",
@@ -337,7 +337,7 @@ export const GUIDE_DETAILS: Record<string, WorkflowCanvasText> = {
   ),
   "workflow.guide.dev.mechanisms.b2ex": txt(
     "workflow.guide.dev.mechanisms.b2ex",
-    "Phiếu bị xóa trên KGara: sau 2 lần sync liền không thấy thì bị xóa mềm; nếu KGara khôi phục, lần sync sau tự hiện lại.",
+    "KGara đã ngừng nên không còn xóa mềm hay khôi phục phiếu theo KGara.",
   ),
   "workflow.guide.dev.mechanisms.b3ex": txt(
     "workflow.guide.dev.mechanisms.b3ex",
@@ -373,6 +373,6 @@ export const GUIDE_DETAILS: Record<string, WorkflowCanvasText> = {
   ),
   "workflow.guide.dev.codeRefs.b4ex": txt(
     "workflow.guide.dev.codeRefs.b4ex",
-    "Cần dữ liệu mới từ KGara: bấm nút Đồng bộ trên trang và chọn khoảng ngày; SKILL.md ghi các quy tắc đã chốt của module.",
+    "KGara đã ngừng, code đồng bộ còn giữ nhưng đã tắt; SKILL.md ghi các quy tắc đã chốt của module.",
   ),
 };

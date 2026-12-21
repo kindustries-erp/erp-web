@@ -60,13 +60,32 @@ export function useSlidingTabIndicator({
       ).forEach((el) => ro.observe(el));
     }
 
+    const mo =
+      typeof MutationObserver !== "undefined"
+        ? new MutationObserver(() => {
+            if (ro) {
+              Array.from(
+                container.querySelectorAll<HTMLElement>('[role="tab"]'),
+              ).forEach((el) => ro.observe(el));
+            }
+            updateIndicator();
+          })
+        : null;
+    mo?.observe(container, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["aria-selected", "data-active"],
+    });
+
     window.addEventListener("resize", updateIndicator);
 
     return () => {
       ro?.disconnect();
+      mo?.disconnect();
       window.removeEventListener("resize", updateIndicator);
     };
-  }, [enabled, containerRef, updateIndicator]);
+  }, [enabled, activeKey, containerRef, updateIndicator, ...extraDeps]);
 
   return { updateIndicator };
 }

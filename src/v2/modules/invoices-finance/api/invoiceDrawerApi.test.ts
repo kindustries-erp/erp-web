@@ -90,6 +90,39 @@ describe("invoiceDrawerApi", () => {
     ]);
   });
 
+  it("bảng kê theo mặt hàng và phân tích công nợ đọc đúng route, đúng phạm vi", async () => {
+    http.get.mockResolvedValue({ data: { items: [] } });
+    const scope = { taxCode: "0101", direction: "IN" } as const;
+    await invoiceDrawerApi.partnerItems(scope, {
+      page: 2,
+      pageSize: 50,
+      sorts: [],
+      columnFilters: {},
+      columnSearch: {},
+      columnOperators: {},
+      dateRanges: {},
+      search: "",
+    });
+    await invoiceDrawerApi.partnerItemOptions(scope, {
+      columnKey: "unit",
+      search: "",
+      pageParam: 1,
+    });
+    await invoiceDrawerApi.partnerDebt(scope);
+    const params = { partner_tax_code: "0101", direction: "IN" };
+    expect(http.get.mock.calls).toEqual([
+      [
+        "/api/v2/invoices/lines/items",
+        { params: expect.objectContaining({ ...params, page: 2 }) },
+      ],
+      [
+        "/api/v2/invoices/lines/items/column-options",
+        { params: expect.objectContaining({ ...params, column: "unit" }) },
+      ],
+      ["/api/v2/invoices/partner-debt-analytics", { params }],
+    ]);
+  });
+
   it("đồng bộ một hóa đơn trả cảnh báo", async () => {
     const result = { id: "i1", detailSynced: true, warnings: ["XML"] };
     http.post.mockResolvedValue({ data: { data: result } });

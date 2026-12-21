@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { InvoiceDirection } from "@/v2/core/invoices";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import {
+  toInvoicePartnerItem,
   toInvoicePartnerLine,
   toInvoiceRow,
 } from "../adapters/invoiceRowAdapter";
@@ -83,4 +84,39 @@ export const usePartnerLinesQuery = (
     },
     enabled: Boolean(scope.taxCode),
     placeholderData: keepPreviousData,
+  });
+
+export const partnerItemsQueryKey = (
+  scope: InvoicePartnerScope,
+  query: V2TableQuery,
+) => key("partner-items", scope.taxCode, scope.direction, query);
+
+/** Bảng kê gom theo mặt hàng, cùng phạm vi với bảng kê dòng hàng. */
+export const usePartnerItemsQuery = (
+  scope: InvoicePartnerScope,
+  query: V2TableQuery,
+) =>
+  useQuery({
+    queryKey: partnerItemsQueryKey(scope, query),
+    queryFn: async () => {
+      const res = await invoiceDrawerApi.partnerItems(scope, query);
+      return {
+        items: res.items.map(toInvoicePartnerItem),
+        total: res.pagination.total,
+        summaries: res.summaries,
+      };
+    },
+    enabled: Boolean(scope.taxCode),
+    placeholderData: keepPreviousData,
+  });
+
+export const partnerDebtQueryKey = (scope: InvoicePartnerScope) =>
+  key("partner-debt", scope.taxCode, scope.direction);
+
+/** Phân tích công nợ của đối tác theo chiều hóa đơn. */
+export const usePartnerDebtQuery = (scope: InvoicePartnerScope) =>
+  useQuery({
+    queryKey: partnerDebtQueryKey(scope),
+    queryFn: () => invoiceDrawerApi.partnerDebt(scope),
+    enabled: Boolean(scope.taxCode),
   });

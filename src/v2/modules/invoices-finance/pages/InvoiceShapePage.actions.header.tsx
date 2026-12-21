@@ -5,6 +5,7 @@ import {
   FileCheck2,
   FileText,
   KeyRound,
+  Link2,
   RefreshCw,
 } from "lucide-react";
 import { V2Button, V2Dropdown, V2SplitButton } from "@/v2/shared/components";
@@ -17,7 +18,8 @@ export type InvoiceHeaderOverlay =
   | "exportExcel"
   | "exportFiles"
   | "portalLogin"
-  | "originalPdf";
+  | "originalPdf"
+  | "matchAdjustments";
 
 export interface InvoiceHeaderActionsProps {
   t: Translate;
@@ -46,7 +48,7 @@ const RunningSyncIcon: React.FC<{ label: string }> = ({ label }) => (
 
 /**
  * Nút chia đôi của trang hóa đơn: nút chính "Đồng bộ"; menu nhóm "Tra cứu" (Xuất Excel, Xuất PDF)
- * và nhóm "Thao tác" (Đăng nhập Cổng Thuế, Đồng bộ & tải PDF gốc NCC) cần quyền sửa.
+ * và nhóm "Thao tác" (Đăng nhập Cổng Thuế, Đồng bộ & tải PDF gốc NCC, Ghép hóa đơn điều chỉnh) cần quyền sửa.
  * Không có quyền sửa thì nút chỉ mở menu "Thêm thao tác".
  */
 export const InvoiceHeaderActions: React.FC<InvoiceHeaderActionsProps> = ({
@@ -92,6 +94,12 @@ export const InvoiceHeaderActions: React.FC<InvoiceHeaderActionsProps> = ({
           label: k("originalPdf", "Đồng bộ & tải PDF gốc NCC"),
           icon: <FileCheck2 className={icon} />,
           onClick: () => onOpen("originalPdf"),
+        },
+        {
+          key: "match-adjustments",
+          label: k("matchAdjustments", "Ghép hóa đơn điều chỉnh"),
+          icon: <Link2 className={icon} />,
+          onClick: () => onOpen("matchAdjustments"),
         },
       ],
     },

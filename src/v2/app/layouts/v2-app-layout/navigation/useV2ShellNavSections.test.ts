@@ -124,7 +124,7 @@ describe("useV2ShellNavSections", () => {
     expect(result.current[0].items[0]).toMatchObject({
       id: "home",
       label: "Trang chủ",
-      href: "/home",
+      href: "/",
     });
   });
 

@@ -107,6 +107,8 @@ export interface GarageCaseCreatePayload extends GarageCaseHeaderPayload {
   caseCode?: string;
   /** Phân loại ERP: server dựa vào đây để cấp mã `OJ-PDV...` cho xe ngoài. */
   categoryId?: string;
+  /** Chi nhánh của phiếu; bỏ trống thì server lấy chi nhánh mặc định của garage. */
+  branchId?: string;
   services?: GarageCaseLinePayload[];
 }
 

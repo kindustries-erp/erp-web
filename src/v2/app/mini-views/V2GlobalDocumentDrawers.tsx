@@ -163,6 +163,43 @@ export const LazyProcurementOrderGlobalDrawer = React.lazy(() =>
   })),
 );
 
+/** Chứng từ kho garage, chỉ xem; `tabKey` là loại phiếu (`PURCHASE_RECEIPT`, `OTHER_RECEIPT`, `ISSUE`, `ADJUSTMENT`). */
+export const LazyGarageStockVoucherGlobalDrawer = React.lazy(() =>
+  Promise.all([
+    import("@/v2/core/goods-receipts"),
+    import("@/v2/core/inventory-movements"),
+    import("@/v2/modules/inventory-movements-garage"),
+  ]).then(([receipts, stock, garage]) => ({
+    default: function GlobalGarageStockVoucherDrawer({
+      recordId,
+      tabKey = "",
+      onClose,
+    }: {
+      recordId: string;
+      tabKey?: string;
+      onClose: () => void;
+    }) {
+      return tabKey === garage.GARAGE_PURCHASE_RECEIPT_TYPE ? (
+        <receipts.GoodsReceiptDrawer
+          config={garage.garageGoodsReceiptsConfig}
+          open
+          recordId={recordId}
+          mode="view"
+          canUpdate={false}
+          onClose={onClose}
+        />
+      ) : (
+        <stock.StockVoucherDetailDrawer
+          config={garage.inventoryMovementsGarageConfig}
+          type={tabKey}
+          id={recordId}
+          onClose={onClose}
+        />
+      );
+    },
+  })),
+);
+
 export const LazyCashflowManagementGlobalDrawer = React.lazy(() =>
   import("@/v2/modules/cashflow-vouchers-management").then((m) => ({
     default: function GlobalCashflowManagementDrawer({
@@ -175,7 +212,9 @@ export const LazyCashflowManagementGlobalDrawer = React.lazy(() =>
       onClose: () => void;
     }) {
       const initialTab =
-        tabKey === "netoff" || tabKey === "history" ? tabKey : "detail";
+        tabKey === "netoff" || tabKey === "documents" || tabKey === "history"
+          ? tabKey
+          : "detail";
       return (
         <m.CashflowManagementDrawer
           recordId={recordId}

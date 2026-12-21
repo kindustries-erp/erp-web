@@ -12,6 +12,7 @@ import type {
   UpdateInvoicePayload,
 } from "../domain/invoice.types";
 import type { InvoiceItemsState } from "../components/organisms/invoice-items-section";
+import type { InvoiceMatchActions } from "../components/organisms/invoice-related-section";
 
 /** Phần cấn trừ trong tab con Chứng từ liên kết, do module cấp. */
 export interface InvoiceDrawerNetoffTab {
@@ -31,6 +32,8 @@ export interface InvoiceDrawerPanels {
   partnerInvoices?: React.ReactNode;
   /** Bảng kê dòng hàng của các hóa đơn cùng đối tác */
   partnerLines?: React.ReactNode;
+  /** Phân tích công nợ với đối tác */
+  partnerDebt?: React.ReactNode;
   history?: React.ReactNode;
   historyCount?: number;
 }
@@ -61,4 +64,6 @@ export interface InvoiceShapeDetailDrawerProps {
   onTabChange?: (tab: InvoiceDetailTabKey) => void;
   /** Mở hóa đơn khác (hóa đơn gốc, hóa đơn điều chỉnh/thay thế) */
   onOpenInvoice?: (id: string) => void;
+  /** Ghép, bỏ ghép hóa đơn điều chỉnh; bỏ trống thì chỉ xem */
+  matching?: InvoiceMatchActions;
 }

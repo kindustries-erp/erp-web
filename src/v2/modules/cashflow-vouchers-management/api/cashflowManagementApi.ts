@@ -1,4 +1,5 @@
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
+import type { TraceabilityGraphData } from "@/v2/shared/components/organisms/v2-document-traceability";
 import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
 import type { V2StatsResponse } from "@/v2/shared/types/v2-stats";
 import {
@@ -86,6 +87,13 @@ export const cashflowManagementApi = {
   },
   get: async (id: string) =>
     (await v2HttpClient.get<CashflowManagementDetail>(url(id))).data,
+  /** Sơ đồ chứng từ liên kết, đọc dữ liệu V2. */
+  traceabilityGraph: async (id: string) =>
+    (
+      await v2HttpClient.get<TraceabilityGraphData>(
+        `${url(id)}/traceability-graph`,
+      )
+    ).data,
   update: async (id: string, payload: CashflowManagementUpdatePayload) =>
     (await v2HttpClient.patch<CashflowManagementRow>(url(id), payload)).data,
   createManual: async (payload: CashflowManualCreatePayload) =>

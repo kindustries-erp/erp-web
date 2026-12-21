@@ -12,6 +12,11 @@ export const JOURNAL_SOURCE_TYPES = [
   "INVOICE",
   "BANK",
   "CASH",
+  "STOCK_ISSUE",
+  "GOODS_RECEIPT",
+  "STOCK_RECEIPT",
+  "STOCK_ADJUSTMENT",
+  "SERVICE_CASE",
   "MANUAL",
 ] as const;
 export type JournalSourceType = (typeof JOURNAL_SOURCE_TYPES)[number];
@@ -19,10 +24,17 @@ export type JournalSourceType = (typeof JOURNAL_SOURCE_TYPES)[number];
 export const JOURNAL_ORIGINS = ["AUTO", "MANUAL"] as const;
 export type JournalOrigin = (typeof JOURNAL_ORIGINS)[number];
 
-export const SYNC_SOURCES = ["INVOICE", "CASHFLOW"] as const;
+export const SYNC_SOURCES = ["INVOICE", "CASHFLOW", "STOCK"] as const;
 export type SyncSource = (typeof SYNC_SOURCES)[number];
 
-export type JournalWarning = "NO_RULE" | "FALLBACK_RULE" | "TEMP_ACCOUNT";
+export type JournalWarning =
+  | "NO_RULE"
+  | "FALLBACK_RULE"
+  | "TEMP_ACCOUNT"
+  | "CHILD_ACCOUNT_MISSING"
+  | "ITEM_ACCOUNT_MISSING"
+  | "PARENT_ACCOUNT"
+  | "BRANCH_MISMATCH";
 
 export interface JournalEntryLine {
   id: string;
@@ -30,6 +42,8 @@ export interface JournalEntryLine {
   accountCode: string | null;
   accountName: string | null;
   branchId: string | null;
+  /** 1 có hóa đơn, 0 không hóa đơn; null khi dòng không mang chiều hóa đơn */
+  invoiceFlag?: number | null;
   debit: number;
   credit: number;
   description: string | null;
@@ -102,14 +116,12 @@ export const toJournalForm = (entry: JournalEntry): JournalEntryFormValue => ({
   })),
 });
 
-/** Editor không hiển thị chi nhánh, nên giữ lại chi nhánh theo id dòng gốc */
+/** Editor không sửa chi nhánh và cờ hóa đơn, nên giữ lại theo id dòng gốc */
 export const toJournalPayload = (
   form: JournalEntryFormValue,
   original: JournalEntry,
 ) => {
-  const branches = new Map(
-    (original.lines ?? []).map((line) => [line.id, line.branchId]),
-  );
+  const origin = new Map((original.lines ?? []).map((line) => [line.id, line]));
   return {
     entryDate: form.entryDate,
     description: form.description.trim(),
@@ -118,7 +130,8 @@ export const toJournalPayload = (
       debit: line.debit || 0,
       credit: line.credit || 0,
       description: line.description.trim() || undefined,
-      branchId: branches.get(line.id) ?? null,
+      branchId: origin.get(line.id)?.branchId ?? null,
+      invoiceFlag: origin.get(line.id)?.invoiceFlag ?? null,
     })),
   };
 };

@@ -5,13 +5,23 @@ export interface V2NumberFormatOptions {
 
 const DECIMAL_SEPARATOR = ",";
 
-/** Giữ lại ký tự hợp lệ: chữ số, một dấu thập phân (`,`) và dấu trừ ở đầu. Dấu `.` (phân cách nghìn) bị bỏ */
+/** Giữ lại ký tự hợp lệ: chữ số, một dấu thập phân (`,` hoặc `.` khi đang nhập) và dấu trừ ở đầu */
 export const sanitizeNumberText = (
   text: string,
   { decimals, allowNegative }: V2NumberFormatOptions,
 ): string => {
   const negative = allowNegative && text.trimStart().startsWith("-");
-  let body = text.replace(/[^0-9,]/g, "");
+  let normalized = text;
+  if (decimals > 0 && !text.includes(DECIMAL_SEPARATOR)) {
+    const dotMatches = text.match(/\./g);
+    if (dotMatches?.length === 1) {
+      const afterDot = text.split(".")[1]?.replace(/[^0-9]/g, "") ?? "";
+      if (afterDot.length <= decimals) {
+        normalized = text.replace(".", DECIMAL_SEPARATOR);
+      }
+    }
+  }
+  let body = normalized.replace(/[^0-9,]/g, "");
   if (decimals <= 0) {
     body = body.replace(/,/g, "");
   } else {

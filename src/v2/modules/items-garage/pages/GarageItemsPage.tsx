@@ -14,11 +14,16 @@ import {
   useGarageItemsQuery,
   type GarageItem,
 } from "@/v2/core/items-garage";
+import { GarageItemGroupOverlays } from "./GarageItemGroupOverlays";
 import { useGarageItemsPage } from "./GarageItemsPage.hook";
 
 export function GarageItemsPage() {
   const state = useGarageItemsPage();
-  const { t } = state;
+  const { t, groups } = state;
+  // Mở thẳng `?tab=groups` thì nút tạo phải khớp tab ngay từ đầu
+  const [activeTab, setActiveTab] = React.useState(
+    () => new URLSearchParams(window.location.search).get("tab") ?? "list",
+  );
 
   const tabs = React.useMemo<V2ModuleTab<GarageItem>[]>(
     () => [
@@ -59,6 +64,7 @@ export function GarageItemsPage() {
         },
         useData: (query) => useGarageItemsQuery(query, state.onListError),
       },
+      state.groups.tab,
     ],
     [state],
   );
@@ -72,11 +78,18 @@ export function GarageItemsPage() {
       )}
       icon={<Boxes className="h-4 w-4" />}
       tabs={tabs}
+      onTabChange={setActiveTab}
       actions={
         state.canCreate ? (
-          <V2Button size="sm" onClick={() => state.open(null, "edit")}>
-            {t("v2.itemsGarage.create", "Thêm mã hàng")}
-          </V2Button>
+          activeTab === "groups" ? (
+            <V2Button size="sm" onClick={groups.openCreate}>
+              {t("v2.itemsGarage.groups.create", "Thêm nhóm hàng")}
+            </V2Button>
+          ) : (
+            <V2Button size="sm" onClick={() => state.open(null, "edit")}>
+              {t("v2.itemsGarage.create", "Thêm mã hàng")}
+            </V2Button>
+          )
         ) : undefined
       }
       overlays={
@@ -90,6 +103,11 @@ export function GarageItemsPage() {
               onClose={() => state.setDrawer(null)}
             />
           )}
+          <GarageItemGroupOverlays
+            groups={groups}
+            canUpdate={state.canUpdate}
+            t={t}
+          />
           <V2ConfirmModal
             open={Boolean(state.deleteTarget)}
             title={t("v2.itemsGarage.delete.title", "Xác nhận xóa")}

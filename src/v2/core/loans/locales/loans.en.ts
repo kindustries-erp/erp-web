@@ -2,22 +2,22 @@ import { loansEnForm } from "./loans.en.form";
 
 export const loansEn = {
   ...loansEnForm,
-  title: "Loan Management & Cashflow",
+  title: "Loan Calculator & Manager",
   subtitle:
-    "Track debt obligations, cashflow projections and financial simulations.",
+    "Quickly estimate monthly payments, view repayment schedules and track your loans.",
   recordsCount: "loans",
   emptyList: "No loans found.",
   emptyPayments: "No payments have been recorded yet.",
   page: {
-    title: "Loan & Cashflow Management",
+    title: "Loan Calculator & Manager",
     subtitle:
-      "Track debt obligations, cashflow projections and financial simulations.",
+      "Quickly estimate monthly payments, view repayment schedules and track your loans.",
   },
   tabs: {
-    list: "Loan Contracts",
-    projection: "Future Cashflow Projection",
-    cashflow: "Future Cashflow Projection",
-    simulator: "Portfolio Simulator",
+    list: "My Loans",
+    projection: "Repayment Schedule",
+    cashflow: "Repayment Schedule",
+    simulator: "Quick Calculator",
   },
   action: {
     addLoan: "Add Loan",
@@ -63,17 +63,13 @@ export const loansEn = {
   },
   listLoadError: "Failed to load loans list",
   methods: {
-    AMORTIZED:
-      "Fixed Installment (Equal Principal + Interest) - Unsecured, Home, Auto",
-    EQUAL_PRINCIPAL:
-      "Declining Balance (Equal Principal, Reducing Interest) - Mortgage, Auto",
-    BULLET:
-      "Monthly Interest, Principal at Maturity - Working Capital, Business",
-    GRACE_PERIOD:
-      "Grace Period (Interest Only Initially, Deferred Principal) - RE Projects",
-    FLAT: "Flat Interest (Calculated on Initial Principal) - Consumer Finance",
-    MATURITY_LUMP_SUM:
-      "Lump Sum at Maturity (Principal + Interest at End) - Short-term",
+    AMORTIZED: "Equal Monthly Payment (Fixed Principal + Interest)",
+    EQUAL_PRINCIPAL: "Declining Balance (Fixed Principal, Reducing Interest)",
+    BULLET: "Interest Only Monthly, Principal at End",
+    GRACE_PERIOD: "Grace Period (Interest Only Initially)",
+    FLAT: "Flat Interest (Calculated on Initial Principal)",
+    OVERDRAFT: "Overdraft (12-month credit line, monthly interest)",
+    MATURITY_LUMP_SUM: "Lump Sum at Maturity (Principal + Interest at End)",
   },
   presets: {
     label: "Loan Presets (Quick select)",
@@ -85,6 +81,7 @@ export const loansEn = {
     personalUnsecured: "💳 Personal Unsecured Loan (Salary-based)",
     workingCapital: "🏭 Working Capital / Business Loan",
     projectGrace: "🏗️ Project Loan (Grace Period)",
+    overdraft: "⚡ Overdraft Line (12-month short term)",
     otherCustom: "✨ Other / Custom Loan",
   },
   status: {
@@ -160,14 +157,15 @@ export const loansEn = {
     cashflowTitle: "Loan Cashflow & Principal Balance",
   },
   cashflow: {
-    noData: "No active loans available for cashflow projection.",
-    totalObligation: "Total Future Repayment Obligation",
+    noData: "You have no active loans to display a repayment schedule.",
+    emptyCta: "Calculate & save a loan now",
+    totalObligation: "Total Remaining Repayment",
     totalPrincipal: "Total Remaining Principal",
     totalInterest: "Estimated Total Interest",
-    chartTitle: "Monthly Debt Service Pressure Chart",
+    chartTitle: "Monthly Payment Breakdown Chart",
     chartSubtitle:
-      "Compare monthly principal, interest and consolidated remaining principal",
-    chartAriaLabel: "Monthly debt service pressure chart",
+      "Compare monthly principal, interest and remaining loan balance over time",
+    chartAriaLabel: "Monthly payment breakdown chart",
     chartPrincipal: "Principal Due",
     chartInterest: "Interest Due",
     chartRemaining: "Remaining Balance",
@@ -182,25 +180,47 @@ export const loansEn = {
     scrollHint: "Scroll horizontally to view all {{count}} periods",
     scrollStart: "Start",
     scrollEnd: "End",
+    tooltipTotal: "Total due this period",
+    tooltipFormula:
+      "Formula: Total = Principal + Interest (Interest = Beginning balance × Rate/12)",
     tableTitle: "Monthly Cashflow Breakdown",
     tableSubtitle:
       "Consolidated monthly principal, interest and remaining balance",
   },
   simulator: {
-    title: "Multi-Source Loan Portfolio Simulator",
+    title: "Monthly Loan Calculator",
     subtitle:
-      "Input multiple bank loans, simulate cashflow pressure and consolidated balance.",
-    subtitleMobile: "Simulate multi-loan portfolio cashflow pressure",
-    parameters: "Loan Parameters",
-    saveToErp: "Save Portfolio to ERP",
-    loginToSave: "Log in to Save to ERP",
-    actionsTrigger: "Portfolio Actions",
-    actionsTitle: "Simulator Actions",
-    actionsSubtitle: "Manage loan portfolio and save to ERP",
-    defaultLoanName: "Loan 1 (Project)",
+      "Enter your loan amount, interest rate and term to see your estimated monthly payment.",
+    subtitleMobile: "Quickly calculate monthly loan payments",
+    parameters: "Loan Details",
+    simpleMode: "Simple mode",
+    compareMultiple: "Compare multiple loans",
+    advancedOptions: "Advanced options (Bank, start date, calculation method)",
+    hideAdvancedOptions: "Hide advanced options",
+    quickAmountLabel: "Quick amount:",
+    quickTenorLabel: "Quick term:",
+    saveToErp: "Save to Account",
+    loginToSave: "Log in to Save",
+    actionsTrigger: "Actions",
+    actionsTitle: "Calculator Actions",
+    actionsSubtitle: "Compare multiple loans, reset or save to your account",
+    defaultLoanName: "Planned Loan",
     defaultLenderName: "Vietcombank (VCB)",
     unknownLender: "Unspecified",
     newLoanPrefix: "Loan",
+    instantSummaryTitle: "Estimated Summary",
+    instantMonthlySentence: "Your estimated monthly payment is",
+    instantFirstMonthNote: "First month",
+    instantTotalInterestNote: "Total interest",
+    instantPrincipalRatio: "Principal",
+    instantInterestRatio: "Interest",
+    instantOfTotal: "of total",
+    customMonthlyToggle: "Enter custom monthly payment",
+    customMonthlyOff: "Switch back to loan term",
+    customMonthlyLabel: "Desired monthly payment (VND)",
+    customMonthlyTooLow:
+      "Must exceed first month interest ({{interest}}) to reduce principal.",
+    customMonthlyEstimatedMonths: "Estimated payoff in {{months}} months",
   },
   portfolio: {
     heading: "Loan Portfolio",

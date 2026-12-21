@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { InvoiceItemsSection } from "./InvoiceItemsSection";
 import {
+  mockAdjustedLines,
   mockInvoice,
   mockLine,
   mockNoteLine,
@@ -24,6 +25,15 @@ export const WithDiscount: Story = {
   args: {
     invoice: { ...mockInvoice, discountAmount: 5000 },
     state: { items: [mockLine({ discountAmount: 5000 })] },
+  },
+};
+
+export const Adjusted: Story = {
+  args: {
+    state: {
+      items: [mockLine(), mockLine({ id: "i2" })],
+      adjusted: mockAdjustedLines,
+    },
   },
 };
 

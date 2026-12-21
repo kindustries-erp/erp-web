@@ -1,6 +1,6 @@
 /**
- * DTO đồng bộ / nhập hóa đơn theo route V2 `/api/v2/einvoice-sync-finance/...`.
- * Riêng xuất ZIP (`InvoiceFileRangeQuery`) còn theo route V1, xem `invoiceFileExportApi`.
+ * DTO đồng bộ / nhập hóa đơn theo route V2 `/api/v2/einvoice-sync-finance/...`
+ * và tải ZIP file gốc theo route `/api/v2/invoices/files/zip`.
  */
 export type InvoiceSyncDirection = "IN" | "OUT";
 
@@ -155,10 +155,23 @@ export interface XmlImportPdfSkippedDto {
 
 export type InvoiceFileType = "pdf" | "xml";
 
-/** Bộ lọc của route V1 (`ErpInvoiceQuery`, snake_case). */
-export interface InvoiceFileRangeQuery {
+/** Body của route ZIP: theo `ids`, hoặc theo chiều và khoảng ngày (yyyy-MM-dd). */
+export interface InvoiceFilesZipRequest {
+  types: InvoiceFileType[];
+  ids?: string[];
+  direction?: InvoiceSyncDirection;
   date_from?: string;
   date_to?: string;
-  direction?: InvoiceSyncDirection;
-  search?: string;
+}
+
+export interface InvoiceFilesZipPreviewDto {
+  invoiceCount: number;
+  /** Số hóa đơn tối đa mỗi lần tải */
+  limit: number;
+  overLimit: boolean;
+  invoicesWithFiles: number;
+  fileCount: number;
+  /** Tổng dung lượng trong kho của các file đã biết cỡ; XML dạng gói .zip sẽ nhỏ hơn khi tải */
+  knownBytes: number;
+  unknownSizeCount: number;
 }

@@ -49,4 +49,57 @@ describe("useSlidingTabIndicator", () => {
       expect(style.width).toBe("164px");
     },
   );
+
+  it("cập nhật indicator ngay khi thêm tab mới và active ở lần đầu chọn page", () => {
+    function DynamicStrip({
+      tabs,
+      activeKey,
+    }: {
+      tabs: string[];
+      activeKey: string;
+    }) {
+      const containerRef = React.useRef<HTMLDivElement | null>(null);
+      const indicatorRef = React.useRef<HTMLDivElement>(null);
+      useSlidingTabIndicator({
+        containerRef,
+        indicatorRef,
+        activeKey,
+        extraDeps: [tabs],
+      });
+      return (
+        <div ref={containerRef}>
+          <div ref={indicatorRef} data-testid="indicator" />
+          {tabs.map((id, idx) => (
+            <button
+              key={id}
+              role="tab"
+              aria-selected={id === activeKey}
+              ref={(el) =>
+                layout(el, {
+                  offsetLeft: idx * 120,
+                  offsetTop: 0,
+                  offsetWidth: 110,
+                  offsetHeight: 24,
+                })
+              }
+            >
+              {id}
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    const { rerender } = render(
+      <DynamicStrip tabs={["home"]} activeKey="home" />,
+    );
+    expect(screen.getByTestId("indicator").style.width).toBe("110px");
+    expect(screen.getByTestId("indicator").style.opacity).toBe("1");
+
+    rerender(<DynamicStrip tabs={["home", "invoices"]} activeKey="invoices" />);
+    const { style } = screen.getByTestId("indicator");
+    expect(style.opacity).toBe("1");
+    expect(style.left).toBe("120px");
+    expect(style.width).toBe("110px");
+  });
 });

@@ -42,6 +42,7 @@ export interface LoanCashflowChartProps {
   schedule: LoanChartItem[];
   title?: string;
   subtitle?: string;
+  headerSlot?: React.ReactNode;
   className?: string;
   height?: number;
   onRecordPayment?: (

@@ -42,4 +42,11 @@ export interface ChartAccountPayloadDto {
   parentId: string | null;
   description: string;
   isActive: boolean;
+  isSplit: boolean;
+}
+
+/** `POST :id/generate-children`: số liệu nằm trong `extraData` */
+export interface ChartAccountGenerateResultDto {
+  items: ChartAccount[];
+  extraData?: { created?: number; skippedExisting?: number };
 }

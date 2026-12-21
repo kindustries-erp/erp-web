@@ -6,6 +6,9 @@ import React, {
   useRef,
 } from "react";
 import { normalizeSearchText } from "@/v2/shared/components/molecules/v2-combobox";
+import { useV2LocaleStore } from "@/v2/shared/stores/useV2LocaleStore";
+import { copyTextToClipboard } from "@/v2/shared/components/atoms/v2-copy-button/V2CopyButton.helper";
+import { evaluateCalculatorExpression } from "./V2UniversalSearchCalculator.util";
 import type { V2SearchItem } from "./V2UniversalSearchModal.type";
 
 interface UseV2UniversalSearchOptions {
@@ -23,7 +26,22 @@ export function useV2UniversalSearch({
 }: UseV2UniversalSearchOptions) {
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [copiedCalculator, setCopiedCalculator] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const locale = useV2LocaleStore((s) => s.locale);
+
+  const calculatorItem = useMemo<V2SearchItem | null>(() => {
+    const calc = evaluateCalculatorExpression(query, locale);
+    if (!calc) return null;
+    return {
+      id: "__calculator_result__",
+      title: `= ${calc.formattedValue}`,
+      section: "calculator",
+      calculatorValue: calc.rawValue,
+      calculatorExpression: calc.expression,
+    };
+  }, [query, locale]);
 
   const results = useMemo(() => {
     const raw = query.trim();
@@ -31,7 +49,7 @@ export function useV2UniversalSearch({
     const sq = normalizeSearchText(raw);
     const terms = sq.split(/\s+/).filter(Boolean);
 
-    return items.filter((item) => {
+    const filtered = items.filter((item) => {
       const titleNorm = normalizeSearchText(item.title);
       const categoryNorm = item.category
         ? normalizeSearchText(item.category)
@@ -44,11 +62,20 @@ export function useV2UniversalSearch({
       const searchableBlob = `${titleNorm} ${categoryNorm} ${groupNorm} ${keywordsNorm}`;
       return terms.every((term) => searchableBlob.includes(term));
     });
-  }, [query, items]);
+
+    return calculatorItem ? [calculatorItem, ...filtered] : filtered;
+  }, [query, items, calculatorItem]);
 
   useEffect(() => {
     setSelectedIndex(0);
+    setCopiedCalculator(false);
   }, [query]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (open) {
@@ -63,6 +90,18 @@ export function useV2UniversalSearch({
 
   const handleSelect = useCallback(
     (item: V2SearchItem) => {
+      if (item.section === "calculator" && item.calculatorValue !== undefined) {
+        void copyTextToClipboard(item.calculatorValue).then((copied) => {
+          if (!copied) return;
+          setCopiedCalculator(true);
+          if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+          copyTimerRef.current = setTimeout(
+            () => setCopiedCalculator(false),
+            1500,
+          );
+        });
+        return;
+      }
       onSelect(item);
       onClose();
     },
@@ -100,6 +139,7 @@ export function useV2UniversalSearch({
     setSelectedIndex,
     handleKeyDown,
     handleSelect,
+    copiedCalculator,
     inputRef,
   };
 }

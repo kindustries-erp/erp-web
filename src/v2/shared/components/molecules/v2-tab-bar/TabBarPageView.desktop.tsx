@@ -7,6 +7,7 @@ import {
 } from "@/v2/shared/components/atoms";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
+import { TabBarStatsInfo } from "./TabBarStatsInfo";
 import type { V2TabItemData } from "./V2TabBar.type";
 
 export interface TabBarPageViewProps {
@@ -41,35 +42,43 @@ export const TabBarPageViewDesktop: React.FC<TabBarPageViewProps> = ({
           const key = (tab.key ?? tab.id) || "";
           const active = key === activeKey;
           return (
-            <V2Button
+            <div
               key={key}
-              type="button"
-              role="tab"
-              variant="ghost"
-              disabled={tab.disabled}
-              aria-selected={active}
-              data-state={active ? "active" : "inactive"}
-              onClick={() => !tab.disabled && onSelect(key)}
               className={cn(
-                "h-auto shrink-0 gap-1.5 whitespace-nowrap rounded-none border-b-2 px-1 py-1 sm:py-1.5 text-xs font-medium shadow-none hover:bg-transparent sm:text-sm transition-colors",
-                active
-                  ? "border-primary text-primary hover:text-primary data-[state=active]:border-primary data-[state=active]:text-primary"
-                  : "border-transparent text-muted-fg hover:text-foreground",
+                "inline-flex shrink-0 items-center gap-0.5 border-b-2 transition-colors",
+                active ? "border-primary" : "border-transparent",
               )}
             >
-              {tab.label}
-              {tab.badgeCount !== undefined && tab.badgeCount > 0 && (
-                <V2Badge
-                  variant={
-                    active ? V2BadgeVariant.SECONDARY : V2BadgeVariant.OUTLINE
-                  }
-                  size={V2BadgeSize.XS}
-                  className="rounded-full px-1.5 py-0 font-mono text-[10px] leading-none shrink-0"
-                >
-                  {tab.badgeCount > 99 ? "99+" : tab.badgeCount}
-                </V2Badge>
-              )}
-            </V2Button>
+              <V2Button
+                type="button"
+                role="tab"
+                variant="ghost"
+                disabled={tab.disabled}
+                aria-selected={active}
+                data-state={active ? "active" : "inactive"}
+                onClick={() => !tab.disabled && onSelect(key)}
+                className={cn(
+                  "h-auto shrink-0 gap-1.5 whitespace-nowrap rounded-none px-1 py-1 sm:py-1.5 text-xs font-medium shadow-none hover:bg-transparent sm:text-sm transition-colors",
+                  active
+                    ? "text-primary hover:text-primary data-[state=active]:text-primary"
+                    : "text-muted-fg hover:text-foreground",
+                )}
+              >
+                {tab.label}
+                {tab.badgeCount !== undefined && tab.badgeCount > 0 && (
+                  <V2Badge
+                    variant={
+                      active ? V2BadgeVariant.SECONDARY : V2BadgeVariant.OUTLINE
+                    }
+                    size={V2BadgeSize.XS}
+                    className="rounded-full px-1.5 py-0 font-mono text-[10px] leading-none shrink-0"
+                  >
+                    {tab.badgeCount > 99 ? "99+" : tab.badgeCount}
+                  </V2Badge>
+                )}
+              </V2Button>
+              <TabBarStatsInfo tab={tab} />
+            </div>
           );
         })}
       </div>

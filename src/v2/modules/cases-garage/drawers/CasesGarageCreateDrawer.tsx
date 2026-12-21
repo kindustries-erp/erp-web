@@ -78,6 +78,8 @@ export function CasesGarageCreateDrawer({
         record={NEW_RECORD}
         caseCode={c.caseCode}
         onCaseCodeChange={c.setCaseCode}
+        branch={c.branch}
+        onBranchChange={c.setBranch}
         headerDraft={c.form.draft.header}
         headerErrors={c.form.errors?.header}
         onHeaderChange={c.form.onHeaderChange}

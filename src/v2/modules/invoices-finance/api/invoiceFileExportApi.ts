@@ -1,42 +1,37 @@
 import { readBlobErrorMessage } from "@/v2/core/export-jobs";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import type {
-  InvoiceFileRangeQuery,
-  InvoiceFileType,
+  InvoiceFilesZipPreviewDto,
+  InvoiceFilesZipRequest,
 } from "./dtos/invoiceSync.dto";
 
-/** Xuất ZIP file PDF/XML: backend còn ở route V1 (đọc `erp_invoices`), chưa có bản V2. */
-const INVOICE_FILE_EXPORT_BASE = "/api/v1/erp-invoices";
+const INVOICE_FILES_ZIP = "/api/v2/invoices/files/zip";
 const LONG_TIMEOUT = 10 * 60 * 1000;
 
-/** Lỗi blob: message của server, rỗng thì UI tự dùng chuỗi đã dịch. */
-async function postBlob(path: string, body: unknown) {
-  try {
-    const { data } = await v2HttpClient.post<Blob>(path, body, {
-      responseType: "blob",
-      timeout: LONG_TIMEOUT,
-    });
-    return data;
-  } catch (error) {
-    throw new Error(await readBlobErrorMessage(error));
-  }
-}
-
+/** ZIP file PDF/XML gốc của nhiều hóa đơn; server gửi theo luồng. */
 export const invoiceFileExportApi = {
-  /** ZIP file PDF/XML của các hóa đơn đang chọn. */
-  downloadSelectedFiles: (ids: string[], types: InvoiceFileType[]) =>
-    postBlob(`${INVOICE_FILE_EXPORT_BASE}/bulk-download-selected`, {
-      ids,
-      types,
-    }),
+  /** Đếm hóa đơn và file trước khi tải */
+  preview: async (
+    request: InvoiceFilesZipRequest,
+  ): Promise<InvoiceFilesZipPreviewDto> => {
+    const { data } = await v2HttpClient.post<InvoiceFilesZipPreviewDto>(
+      `${INVOICE_FILES_ZIP}/preview`,
+      request,
+    );
+    return data;
+  },
 
-  /** ZIP file PDF/XML theo khoảng ngày và chiều. */
-  downloadRangeFiles: (
-    query: InvoiceFileRangeQuery,
-    types: InvoiceFileType[],
-  ) =>
-    postBlob(`${INVOICE_FILE_EXPORT_BASE}/bulk-download-files`, {
-      query,
-      types,
-    }),
+  /** Lỗi dạng blob: ném message của server, rỗng thì UI tự dùng chuỗi đã dịch. */
+  download: async (request: InvoiceFilesZipRequest): Promise<Blob> => {
+    try {
+      const { data } = await v2HttpClient.post<Blob>(
+        INVOICE_FILES_ZIP,
+        request,
+        { responseType: "blob", timeout: LONG_TIMEOUT },
+      );
+      return data;
+    } catch (error) {
+      throw new Error(await readBlobErrorMessage(error));
+    }
+  },
 };

@@ -96,7 +96,8 @@ export const V2RightPanel: React.FC<V2RightPanelProps> = ({
 
   const tabBarNode = showVisibleTabBar ? (
     <V2TabBar
-      variant={V2TabBarVariant.APP}
+      variant={V2TabBarVariant.HEADER}
+      compact
       tabs={tabs!}
       activeTabId={activeTabId}
       onTabSelect={onTabSelect}

@@ -253,6 +253,27 @@ describe("InvoiceShapeDetailDrawer", () => {
     expect(screen.queryByRole("tab", { name: "Bảng kê HHDV" })).toBeNull();
   });
 
+  it("khóa partnerDebt mở thẳng phân tích công nợ; thiếu phần này thì về danh sách hóa đơn", () => {
+    const { unmount } = renderDrawer({
+      initialTab: "partnerDebt",
+      panels: {
+        partnerInvoices: <p>ds hóa đơn</p>,
+        partnerDebt: <p>phân tích</p>,
+      },
+    });
+    expect(screen.getByText("phân tích")).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: "Phân tích công nợ" }),
+    ).toHaveAttribute("aria-selected", "true");
+    unmount();
+
+    renderDrawer({
+      initialTab: "partnerDebt",
+      panels: { partnerInvoices: <p>ds hóa đơn</p> },
+    });
+    expect(screen.getByText("ds hóa đơn")).toBeInTheDocument();
+  });
+
   it("tab cấn trừ bị ẩn thì mở Chi tiết hóa đơn thay vì để trống", () => {
     renderDrawer({ initialTab: "netoff" });
     expect(screen.getByText("Phổ Quang")).toBeInTheDocument();

@@ -20,6 +20,7 @@ export const V2UniversalSearchModalDesktop: React.FC<
   setSelectedIndex,
   handleKeyDown,
   handleSelect,
+  copiedCalculator,
   inputRef,
 }) => {
   const { t } = useV2Translation();
@@ -96,6 +97,7 @@ export const V2UniversalSearchModalDesktop: React.FC<
                   <V2UniversalSearchResultRow
                     item={item}
                     isSelected={idx === selectedIndex}
+                    copiedCalculator={copiedCalculator}
                     onSelect={handleSelect}
                     onHover={() => setSelectedIndex(idx)}
                   />

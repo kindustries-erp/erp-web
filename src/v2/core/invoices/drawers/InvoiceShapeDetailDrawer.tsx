@@ -42,6 +42,7 @@ export const InvoiceShapeDetailDrawer: React.FC<
   itemsState,
   onTabChange,
   onOpenInvoice,
+  matching,
 }) => {
   const { t } = useV2Translation();
   const { isMobile } = useViewport();
@@ -60,7 +61,8 @@ export const InvoiceShapeDetailDrawer: React.FC<
     (state.tab === "history" && !panels?.history);
   const visibleTab = hidden ? "info" : state.tab;
   const activeTab =
-    visibleTab === "partnerLines" && !panels?.partnerLines
+    (visibleTab === "partnerLines" && !panels?.partnerLines) ||
+    (visibleTab === "partnerDebt" && !panels?.partnerDebt)
       ? "partner"
       : visibleTab;
   const changeTab = (next: InvoiceDetailTabKey) => {
@@ -79,6 +81,7 @@ export const InvoiceShapeDetailDrawer: React.FC<
     originalPdfSection,
     itemsState,
     onOpenInvoice,
+    matching,
   });
   const tabs = invoice ? builtTabs : [];
   const dirty = state.dirty || !!netoffTab?.dirty;

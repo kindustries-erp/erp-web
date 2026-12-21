@@ -20,6 +20,8 @@ export const V2ComboChart: React.FC<V2ComboChartProps> = ({
   stacked = false,
   formatValue = defaultFormat,
   secondaryFormatValue,
+  tooltipFormatValue,
+  tooltipFooter,
   minColumnWidth,
   ariaLabel,
   loading,
@@ -54,6 +56,8 @@ export const V2ComboChart: React.FC<V2ComboChartProps> = ({
         hasSecondary,
         secondaryFormatValue,
         onBarClick,
+        tooltipFormatValue,
+        tooltipFooter,
       ),
     [
       theme,
@@ -62,6 +66,8 @@ export const V2ComboChart: React.FC<V2ComboChartProps> = ({
       hasSecondary,
       secondaryFormatValue,
       onBarClick,
+      tooltipFormatValue,
+      tooltipFooter,
     ],
   );
 

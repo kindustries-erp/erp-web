@@ -16,8 +16,14 @@ export const TabBarPillViewMobile: React.FC<TabBarPillViewProps> = ({
   variant,
   activeKey,
   onSelect,
+  onTabClose,
+  onTabContextMenu,
+  compact = false,
+  transparent = false,
+  tooltipSide,
   extra,
   className,
+  listClassName,
   ariaLabel,
   stretch,
 }) => {
@@ -53,6 +59,12 @@ export const TabBarPillViewMobile: React.FC<TabBarPillViewProps> = ({
           variant={v}
           isActive={activeKey === tabKey}
           onSelect={onSelect}
+          onClose={v === V2TabBarVariant.HEADER ? onTabClose : undefined}
+          onContextMenu={
+            v === V2TabBarVariant.HEADER ? onTabContextMenu : undefined
+          }
+          compact={v === V2TabBarVariant.HEADER ? compact : false}
+          tooltipSide={tooltipSide}
           stretch={stretch}
         />
       );
@@ -62,28 +74,43 @@ export const TabBarPillViewMobile: React.FC<TabBarPillViewProps> = ({
     return (
       <div
         role="tablist"
+        data-testid="v2-tab-bar"
         aria-label={
           ariaLabel ||
           t("v2.tabBar.headerAriaLabel", "Drawer Top Navigation Tabs")
         }
         className={cn(
-          "relative flex items-center px-3 py-1.5 border-b border-border/70 dark:border-white/[0.06]",
-          GLASS_BAR_CLASS,
+          "relative flex items-center px-3 border-b border-border/70 dark:border-white/[0.06]",
+          compact
+            ? "h-9 min-h-[36px] py-1 bg-[color:var(--main-panel-bg,var(--background))] backdrop-blur-md"
+            : transparent
+              ? "py-1.5 bg-transparent"
+              : cn("py-1.5", GLASS_BAR_CLASS),
           "shrink-0 w-full overflow-hidden",
           className,
         )}
       >
         <div
           ref={headerContainerRef}
-          className="relative flex items-center gap-1.5 overflow-x-auto touch-pan-x scrollbar-none flex-1 min-w-0 py-0.5 pr-6 [-webkit-overflow-scrolling:touch]"
+          className={cn(
+            "relative flex items-center gap-1.5 overflow-x-auto touch-pan-x scrollbar-none flex-1 min-w-0 py-0.5 pr-6 [-webkit-overflow-scrolling:touch]",
+            listClassName,
+          )}
         >
           <div
             ref={headerIndicatorRef}
             role="presentation"
             aria-hidden="true"
             data-tabs-indicator
-            className="pointer-events-none absolute rounded-lg bg-slate-900 dark:bg-teal-500/15 dark:border dark:border-teal-500/35 dark:shadow-[0_2px_10px_rgba(20,184,166,0.18)] shadow-xs will-change-[left,width] transition-all duration-200 ease-out z-0"
-            style={{ width: 0, opacity: 0 }}
+            className="pointer-events-none absolute rounded-md border will-change-[left,width] transition-all duration-200 ease-out z-0"
+            style={{
+              width: 0,
+              opacity: 0,
+              backgroundColor: "var(--tab-pill-active-bg, #0f172a)",
+              borderColor: "var(--tab-pill-active-border, transparent)",
+              boxShadow:
+                "var(--tab-pill-active-shadow, 0 1px 2px rgba(15, 23, 42, 0.08))",
+            }}
           />
           {renderPillItems(V2TabBarVariant.HEADER)}
         </div>
@@ -100,6 +127,7 @@ export const TabBarPillViewMobile: React.FC<TabBarPillViewProps> = ({
     return (
       <div
         role="tablist"
+        data-testid="v2-tab-bar"
         aria-label={
           ariaLabel ||
           t("v2.tabBar.buttonGroupAriaLabel", "Nhóm nút chuyển đổi tab")

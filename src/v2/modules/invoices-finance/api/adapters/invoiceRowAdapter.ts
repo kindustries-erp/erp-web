@@ -7,6 +7,8 @@ import type {
   InvoiceDto,
   InvoiceItemDto,
   InvoiceLineItem,
+  InvoicePartnerItem,
+  InvoicePartnerItemDto,
   InvoicePartnerLine,
   InvoicePartnerLineDto,
   InvoiceSummariesDto,
@@ -14,6 +16,10 @@ import type {
 import { resolveBranchIds } from "@/v2/shared/utils/branchIds";
 
 const toAmount = (value?: number | string | null) => Number(value ?? 0) || 0;
+
+/** API cũ chưa trả trường thì để trống, màn hình tự suy theo `resolveInvoiceDebt`. */
+const toOptionalAmount = (value?: number | string | null) =>
+  value == null ? undefined : toAmount(value);
 
 const toNullableNumber = (value?: number | string | null) =>
   value == null ? null : Number(value);
@@ -46,6 +52,17 @@ export const toInvoicePartnerLine = (
   serialNo: line.serialNo ?? "",
   invoiceDate: line.invoiceDate ?? "",
   isCounted: line.isCounted,
+});
+
+/** Một mặt hàng của bảng kê gom theo mặt hàng */
+export const toInvoicePartnerItem = (
+  item: InvoicePartnerItemDto,
+): InvoicePartnerItem => ({
+  ...item,
+  itemCode: item.itemCode ?? null,
+  description: item.description ?? null,
+  unit: item.unit ?? null,
+  averageUnitPrice: item.averageUnitPrice ?? null,
 });
 
 /** Chuyển một dòng API sang shape cột V2 (`FakeInvoice`) */
@@ -109,9 +126,12 @@ export function toInvoiceRow(
     ),
     isCounted: inv.isCounted ?? isCountedTaxStatus(inv.taxInvoiceStatus),
     relations: inv.relations ?? [],
-    adjustedTotalAmount: toNullableNumber(inv.adjustedTotalAmount),
+    adjustmentAmount: toOptionalAmount(inv.adjustmentAmount),
+    adjustmentCount: inv.adjustmentCount ?? 0,
+    effectiveAmount: toOptionalAmount(inv.effectiveAmount),
+    overpaidAmount: toOptionalAmount(inv.overpaidAmount),
     netOffAmount,
-    remainingAmount: toAmount(inv.remainingAmount),
+    remainingAmount: toOptionalAmount(inv.remainingAmount),
     settlementOrder: inv.settlementOrder ?? null,
     licensePlate: inv.licensePlate ?? null,
     pdfSource: inv.pdfSource ?? null,

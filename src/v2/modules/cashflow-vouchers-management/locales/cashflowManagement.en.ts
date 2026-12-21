@@ -38,6 +38,8 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     tabCash: "Cash book details",
     tabNetoff: "Netoff & links",
     tabLinks: "Links",
+    tabDocuments: "Linked documents",
+    graphTitle: "Linked document graph",
     tabHistory: "History",
     labelsHint:
       "Classification and purpose are used for cash flow reports. They do not change debts or journal entries.",
@@ -93,6 +95,11 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     loadError: "Could not load net-off data",
     loading: "Loading…",
   },
+  hasInvoice: {
+    YES: "With invoice",
+    NO: "No invoice",
+    unset: "Not set",
+  },
   columns: {
     transDate: "Date",
     account: "Account / cash book",
@@ -105,6 +112,7 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     partner: "Partner",
     classification: "Classification",
     purpose: "Purpose",
+    hasInvoice: "Invoice",
     invoice: "Invoice",
     linkStatus: "Invoice link",
     netoffStatus: "Netoff",

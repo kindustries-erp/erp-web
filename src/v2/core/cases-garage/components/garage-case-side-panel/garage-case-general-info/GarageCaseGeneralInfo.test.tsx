@@ -56,6 +56,26 @@ describe("GarageCaseGeneralInfo", () => {
     expect(container).not.toHaveTextContent("Ghi chú sửa chữa");
   });
 
+  it("luôn có dòng Chi nhánh ngay dưới Số chứng từ: xem thì hiện tên, trống thì gạch ngang, form tạo thì dùng ô chọn", () => {
+    const { container, rerender } = render(
+      <GarageCaseGeneralInfo record={caseItem({ branchName: "Phổ Quang" })} />,
+    );
+    const text = container.textContent ?? "";
+    expect(text).toContain("Chi nhánhPhổ Quang");
+    expect(text.indexOf("Số chứng từ")).toBeLessThan(text.indexOf("Chi nhánh"));
+    expect(text.indexOf("Chi nhánh")).toBeLessThan(text.indexOf("Trạng thái"));
+    rerender(<GarageCaseGeneralInfo record={caseItem({ branchName: null })} />);
+    expect(container).toHaveTextContent("Chi nhánh—");
+    rerender(
+      <GarageCaseGeneralInfo
+        record={caseItem({ branchName: "Phổ Quang" })}
+        branchField={<p>o-chi-nhanh</p>}
+      />,
+    );
+    expect(container).toHaveTextContent("o-chi-nhanh");
+    expect(container).not.toHaveTextContent("Phổ Quang");
+  });
+
   it("receptionSlot: dòng Phiếu tiếp nhận nằm giữa Số chứng từ và Trạng thái; không truyền thì không có dòng", () => {
     const { container, rerender } = render(
       <GarageCaseGeneralInfo record={caseItem()} receptionSlot="TN-1" />,

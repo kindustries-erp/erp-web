@@ -3,12 +3,13 @@ import { Plus, RotateCcw } from "lucide-react";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2Button, V2Icon, V2Text } from "@/v2/shared/components";
 import {
-  LoanKpiSummary,
+  LoanInstantSummary,
   LoanCashflowChart,
   PortfolioScheduleTable,
 } from "@/v2/core/loans";
 import type { LoanSimulatorPageProps } from "./LoanSimulatorPage.type";
 import { useLoanSimulatorPage } from "./LoanSimulatorPage.hook";
+import { LoanSimulatorSimpleCard } from "./components/LoanSimulatorSimpleCard";
 import { PortfolioLoanList } from "./components/PortfolioLoanList";
 
 export const LoanSimulatorPageDesktop: React.FC<LoanSimulatorPageProps> = (
@@ -29,48 +30,49 @@ export const LoanSimulatorPageDesktop: React.FC<LoanSimulatorPageProps> = (
     handleSaveToErp,
   } = useLoanSimulatorPage(props);
 
+  const isSimpleMode = loans.length === 1;
   const activeCount = loans.filter((l) => l.enabled).length;
 
   return (
-    <div className={`w-full min-h-full space-y-6 ${props.className ?? ""}`}>
-      <div className="flex flex-wrap justify-between items-center gap-4 bg-card p-5 rounded-2xl border border-border shadow-xs">
-        <div className="min-w-0">
-          <V2Text variant="h2" className="text-xl font-bold">
-            {t(
-              "v2.loans.simulator.title",
-              "Mô Phỏng & Tính Toán Khoản Vay Đa Nguồn",
-            )}
-          </V2Text>
-          <V2Text variant="body" className="text-muted-foreground text-sm mt-1">
-            {t(
-              "v2.loans.simulator.subtitle",
-              "Nhập nhiều khoản vay ngân hàng, mô phỏng áp lực dòng tiền và dự báo dư nợ tổng hợp.",
-            )}{" "}
-            (
-            <V2Text as="span" weight="medium" className="text-foreground">
-              {activeCount}/{loans.length}
-            </V2Text>{" "}
-            {t("v2.loans.portfolio.activeText", "khoản đang bật")})
-          </V2Text>
-        </div>
+    <div className={`w-full min-h-full space-y-5 ${props.className ?? ""}`}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <V2Text variant="body-sm" color="muted" className="min-w-0">
+          {isSimpleMode
+            ? t(
+                "v2.loans.simulator.subtitle",
+                "Nhập số tiền, lãi suất và thời gian vay để biết ngay số tiền cần trả mỗi tháng.",
+              )
+            : `${t(
+                "v2.loans.portfolio.subtitle",
+                "Nhập nhiều khoản vay với lãi suất và kỳ hạn khác nhau để mô phỏng dòng tiền gộp.",
+              )} (${activeCount}/${loans.length} ${t("v2.loans.portfolio.activeText", "khoản đang bật")})`}
+        </V2Text>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <V2Button
             variant="outline"
+            size="sm"
             onClick={handleReset}
-            leftIcon={<V2Icon icon={RotateCcw} size={16} />}
+            leftIcon={<V2Icon icon={RotateCcw} size={15} />}
           >
             {t("v2.loans.action.reset", "Mặc định")}
           </V2Button>
           <V2Button
             variant="outline"
+            size="sm"
             onClick={handleAddLoan}
-            leftIcon={<V2Icon icon={Plus} size={16} />}
+            leftIcon={<V2Icon icon={Plus} size={15} />}
           >
-            {t("v2.loans.action.addLoan", "Thêm khoản vay")}
+            {isSimpleMode
+              ? t(
+                  "v2.loans.simulator.compareMultiple",
+                  "So sánh nhiều khoản vay",
+                )
+              : t("v2.loans.action.addLoan", "Thêm khoản vay")}
           </V2Button>
           <V2Button
             variant="primary"
+            size="sm"
             onClick={handleSaveToErp}
             isLoading={isSaving}
             disabled={isAuthenticated && !canCreate}
@@ -84,34 +86,49 @@ export const LoanSimulatorPageDesktop: React.FC<LoanSimulatorPageProps> = (
             }
           >
             {isAuthenticated
-              ? t(
-                  "v2.loans.simulator.saveToErp",
-                  "Lưu danh mục vào hệ thống ERP",
-                )
-              : t("v2.loans.simulator.loginToSave", "Đăng nhập để lưu vào ERP")}
+              ? t("v2.loans.simulator.saveToErp", "Lưu vào tài khoản")
+              : t("v2.loans.simulator.loginToSave", "Đăng nhập để lưu")}
           </V2Button>
         </div>
       </div>
 
-      <div className="space-y-6">
-        <PortfolioLoanList
-          loans={loans}
-          onUpdateLoan={handleUpdateLoan}
-          onRemoveLoan={handleRemoveLoan}
-          onToggleLoan={handleToggleLoan}
-        />
-
-        <LoanKpiSummary
-          firstMonthDue={portfolioResult.firstMonthPayment}
-          monthlyAverage={portfolioResult.averageMonthlyPayment}
-          totalInterest={portfolioResult.totalInterest}
-          totalObligation={portfolioResult.totalRepayment}
-        />
-
-        <LoanCashflowChart schedule={portfolioResult.schedule} height={320} />
-
-        <PortfolioScheduleTable schedule={portfolioResult.schedule} />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div className="lg:col-span-5 flex flex-col">
+          {isSimpleMode ? (
+            <LoanSimulatorSimpleCard
+              loan={loans[0]}
+              onUpdate={handleUpdateLoan}
+              className="h-full"
+            />
+          ) : (
+            <PortfolioLoanList
+              loans={loans}
+              onUpdateLoan={handleUpdateLoan}
+              onRemoveLoan={handleRemoveLoan}
+              onToggleLoan={handleToggleLoan}
+            />
+          )}
+        </div>
+        <div className="lg:col-span-7 flex flex-col">
+          <LoanCashflowChart
+            className="h-full flex flex-col justify-between"
+            schedule={portfolioResult.schedule}
+            height={280}
+            headerSlot={
+              <LoanInstantSummary
+                embedded
+                monthlyAverage={portfolioResult.averageMonthlyPayment}
+                firstMonthDue={portfolioResult.firstMonthPayment}
+                totalPrincipal={portfolioResult.totalPrincipal}
+                totalInterest={portfolioResult.totalInterest}
+                totalRepayment={portfolioResult.totalRepayment}
+              />
+            }
+          />
+        </div>
       </div>
+
+      <PortfolioScheduleTable schedule={portfolioResult.schedule} />
     </div>
   );
 };

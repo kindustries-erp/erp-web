@@ -29,7 +29,7 @@ const PRESET_CONFIG: Record<
   },
   [V2ModulePageVariant.CARD]: {
     headerVariant: V2PageHeaderVariant.CARD,
-    tabVariant: V2ModulePageTabVariant.PILL,
+    tabVariant: V2ModulePageTabVariant.HEADER,
     containerClass: "px-2 sm:px-6 pt-2 sm:pt-5 pb-3 gap-3 sm:gap-5",
   },
 };

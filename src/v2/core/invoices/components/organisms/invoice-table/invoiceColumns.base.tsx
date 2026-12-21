@@ -20,7 +20,10 @@ import {
   getPostingOptions,
   getTaxStatusOptions,
 } from "./invoiceColumns.helper";
-import { getMoneyInvoiceColumns } from "./invoiceColumns.money";
+import {
+  getDebtInvoiceColumns,
+  getMoneyInvoiceColumns,
+} from "./invoiceColumns.money";
 import type { BuildInvoiceColumnsOptions } from "./invoiceShape.columns";
 
 export const getBaseInvoiceColumns = (
@@ -112,6 +115,7 @@ export const getBaseInvoiceColumns = (
       ),
     },
     ...getMoneyInvoiceColumns(t),
+    ...getDebtInvoiceColumns(t, onOpen),
     {
       key: "taxInvoiceStatus",
       ...headerFilter.select(

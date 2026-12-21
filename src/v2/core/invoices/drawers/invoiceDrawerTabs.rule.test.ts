@@ -14,6 +14,7 @@ describe("invoiceDrawerTabs.rule", () => {
     ["accounting", "detail", "accounting"],
     ["partner", "partner", "lines"],
     ["partnerLines", "partner", "lines"],
+    ["partnerDebt", "partner", "lines"],
     ["history", "history", "lines"],
   ] as const)("khóa %s mở %s / %s", (key, main, sub) => {
     expect(mainTabOf(key)).toBe(main);

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
+import { Calculator } from "lucide-react";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { V2Text } from "@/v2/shared/components";
+import { V2Button, V2Icon, V2Text } from "@/v2/shared/components";
 import { LoanCashflowChart } from "@/v2/core/loans";
 import { ConsolidatedCashflowTable } from "./ConsolidatedCashflowTable";
 import { ConsolidatedCashflowKpis } from "./ConsolidatedCashflowKpis";
@@ -8,9 +9,10 @@ import { CashflowLoanFilterPanel } from "./CashflowLoanFilterPanel";
 import { useConsolidatedCashflow } from "./useConsolidatedCashflow";
 import { RecordPaymentModal } from "../../../drawers/record-payment-modal";
 
-export const ConsolidatedCashflowView: React.FC<{ className?: string }> = ({
-  className = "",
-}) => {
+export const ConsolidatedCashflowView: React.FC<{
+  className?: string;
+  onGoToSimulator?: () => void;
+}> = ({ className = "", onGoToSimulator }) => {
   const { t } = useV2Translation();
   const {
     isLoading,
@@ -63,13 +65,24 @@ export const ConsolidatedCashflowView: React.FC<{ className?: string }> = ({
 
   if (projections.length === 0 && allLoans.length === 0) {
     return (
-      <div className="rounded-2xl border border-border bg-card p-12 text-center text-muted-foreground">
-        <V2Text variant="body">
+      <div className="rounded-2xl border border-border bg-card p-10 text-center space-y-4">
+        <V2Text variant="body" color="muted">
           {t(
             "v2.loans.cashflow.noData",
-            "Không có khoản vay nào đang hoạt động để lập dòng tiền.",
+            "Bạn chưa có khoản vay nào đang hoạt động để xem lịch trả nợ.",
           )}
         </V2Text>
+        {onGoToSimulator && (
+          <div>
+            <V2Button
+              variant="primary"
+              onClick={onGoToSimulator}
+              leftIcon={<V2Icon icon={Calculator} size={16} />}
+            >
+              {t("v2.loans.cashflow.emptyCta", "Tính thử & lưu khoản vay ngay")}
+            </V2Button>
+          </div>
+        )}
       </div>
     );
   }

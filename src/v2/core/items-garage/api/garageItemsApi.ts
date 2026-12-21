@@ -51,6 +51,9 @@ export const toGarageItemPayload = (
   itemType: form.itemType || undefined,
   itemGroup: form.itemGroup.trim() || null,
   unitPrice: form.unitPrice,
+  inventoryAccountId: form.inventoryAccountId,
+  revenueAccountId: form.revenueAccountId,
+  cogsAccountId: form.cogsAccountId,
 });
 
 export const garageItemsV2Api = {

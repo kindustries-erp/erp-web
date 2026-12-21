@@ -55,42 +55,14 @@ export const toGarageVoucherListParams = (
   summary_keys: toSummaryKeysParam(query),
 });
 
-/** Client API chứng từ kho và tồn kho Garage, đúng hợp đồng `InventoryMovementsApi` của core */
-export const garageStockApi: InventoryMovementsApi = {
-  getVoucherStats: async () =>
-    (await v2HttpClient.get(`${VOUCHERS}/stats`)).data,
+/** Phần đọc sổ kho (số đếm, tồn, gợi ý cột, thẻ kho) của một sổ; sổ kho thật và sổ kho hóa đơn dùng chung */
+export const createGarageLedgerReadApi = (
+  LEDGER: string,
+): Pick<
+  InventoryMovementsApi,
+  "getBalanceStats" | "listBalances" | "balanceOptions" | "listTransactions"
+> => ({
   getBalanceStats: async () => (await v2HttpClient.get(`${LEDGER}/stats`)).data,
-  listVouchers: async (query, type) => {
-    const { data } = await v2HttpClient.get(VOUCHERS, {
-      params: toGarageVoucherListParams(query, type),
-    });
-    return {
-      items: data.items,
-      total: data.pagination.total,
-      summaries: data.summaries,
-      typeCounts: data.extraData?.typeCounts,
-    };
-  },
-  voucherOptions: async (
-    params: V2FetchOptionsParams,
-  ): Promise<V2FetchOptionsResult> => {
-    const { data } = await v2HttpClient.get(`${VOUCHERS}/column-options`, {
-      params: {
-        column: params.columnKey,
-        search: params.search,
-        page: params.pageParam,
-        pageSize: OPTIONS_PAGE_SIZE,
-        filters: params.filtersStr,
-      },
-    });
-    return toFetchOptionsResult(data);
-  },
-  getVoucher: async (type, id) => {
-    const base = DETAIL_BASE[type];
-    if (!base) throw new Error(`Loại phiếu không có chi tiết chỉ đọc: ${type}`);
-    const { data } = await v2HttpClient.get(`${base}/${id}`);
-    return data.data;
-  },
   listBalances: async (query, stockTab) => {
     const { data } = await v2HttpClient.get(`${LEDGER}/balances`, {
       params: {
@@ -143,4 +115,42 @@ export const garageStockApi: InventoryMovementsApi = {
     });
     return { items: data.items, total: data.pagination.total };
   },
+});
+
+/** Client API chứng từ kho và tồn kho Garage, đúng hợp đồng `InventoryMovementsApi` của core */
+export const garageStockApi: InventoryMovementsApi = {
+  getVoucherStats: async () =>
+    (await v2HttpClient.get(`${VOUCHERS}/stats`)).data,
+  listVouchers: async (query, type) => {
+    const { data } = await v2HttpClient.get(VOUCHERS, {
+      params: toGarageVoucherListParams(query, type),
+    });
+    return {
+      items: data.items,
+      total: data.pagination.total,
+      summaries: data.summaries,
+      typeCounts: data.extraData?.typeCounts,
+    };
+  },
+  voucherOptions: async (
+    params: V2FetchOptionsParams,
+  ): Promise<V2FetchOptionsResult> => {
+    const { data } = await v2HttpClient.get(`${VOUCHERS}/column-options`, {
+      params: {
+        column: params.columnKey,
+        search: params.search,
+        page: params.pageParam,
+        pageSize: OPTIONS_PAGE_SIZE,
+        filters: params.filtersStr,
+      },
+    });
+    return toFetchOptionsResult(data);
+  },
+  getVoucher: async (type, id) => {
+    const base = DETAIL_BASE[type];
+    if (!base) throw new Error(`Loại phiếu không có chi tiết chỉ đọc: ${type}`);
+    const { data } = await v2HttpClient.get(`${base}/${id}`);
+    return data.data;
+  },
+  ...createGarageLedgerReadApi(LEDGER),
 };

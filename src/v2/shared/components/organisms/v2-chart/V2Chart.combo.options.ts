@@ -85,6 +85,8 @@ export const buildComboOptions = (
   hasSecondary: boolean,
   secondaryFormat?: Format,
   onBarClick?: (periodIndex: number, datasetIndex: number, event: any) => void,
+  tooltipFormat?: Format,
+  tooltipFooter?: (periodIndex: number) => string[],
 ): ChartOptions<"bar" | "line"> => {
   const baseAxes = axes(theme, format, stacked, false);
   const scales: any = {
@@ -127,8 +129,9 @@ export const buildComboOptions = (
             if (!isSecondary && val <= 0) {
               return undefined;
             }
-            const valFormatted =
-              isSecondary && secondaryFormat
+            const valFormatted = tooltipFormat
+              ? tooltipFormat(val)
+              : isSecondary && secondaryFormat
                 ? secondaryFormat(val)
                 : format(val);
             const name =
@@ -137,6 +140,12 @@ export const buildComboOptions = (
               "";
             return `${name}: ${valFormatted}`;
           },
+          footer: tooltipFooter
+            ? (items: any[]) => {
+                const idx = items?.[0]?.dataIndex;
+                return typeof idx === "number" ? tooltipFooter(idx) : [];
+              }
+            : undefined,
         },
       },
     },

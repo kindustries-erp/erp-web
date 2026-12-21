@@ -27,6 +27,7 @@ import {
   showProcurementWarning,
 } from "../../../procurement.toast";
 import type { ProcurementDrawerProps } from "../../../procurement.drawer.type";
+import { useDefaultBranchSeed } from "../../../hooks/useDefaultBranchSeed";
 import { useProcurementOrderSave } from "./ProcurementOrderDrawer.save.hook";
 
 /**
@@ -145,6 +146,12 @@ export function useProcurementOrderDrawer(props: ProcurementDrawerProps) {
       setRequestLabel("");
     }
   }, [props.open, detail.data, creating, fromRequest.data]);
+  useDefaultBranchSeed(
+    props.open && creating,
+    props.defaultBranch,
+    setForm,
+    setInitial,
+  );
 
   const status = detail.data?.status ?? "DRAFT";
   // Chỉ sửa được khi đã tải xong và là nháp; trước khi tải, status mặc định không đáng tin

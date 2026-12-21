@@ -2,6 +2,7 @@ import type { GoodsReceiptLineColumn } from "./GoodsReceiptLinesTable.type";
 import {
   renderAmountCell,
   renderIndexCell,
+  renderInvoiceCell,
   renderItemCodeCell,
   renderItemNameCell,
   renderQtyCell,
@@ -60,6 +61,14 @@ export const GOODS_RECEIPT_LINES_COLUMNS: GoodsReceiptLineColumn[] = [
     defaultHeader: "Thành tiền",
     layout: { width: 116, align: "right" },
     renderCell: renderAmountCell,
+  },
+  {
+    id: "hasInvoice",
+    headerKey: "v2.goodsReceipts.lines.hasInvoice",
+    defaultHeader: "Hóa đơn",
+    layout: { width: 104, align: "center" },
+    invoiceOnly: true,
+    renderCell: renderInvoiceCell,
   },
   {
     id: "actions",

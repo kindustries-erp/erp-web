@@ -1,10 +1,11 @@
 import React, { useCallback } from "react";
-import { DownloadCloud } from "lucide-react";
+import { DownloadCloud, FileSpreadsheet } from "lucide-react";
 import { SpreadsheetPageTemplate } from "@/shared/components/SpreadsheetPageTemplate";
 import { ViewModeCombobox } from "@/shared/components/ViewModeCombobox";
 import { GarageCaseStandaloneDrawer } from "../GarageCaseStandaloneDrawer";
 import { GarageCaseSyncDrawer } from "../GarageCaseSyncDrawer";
 import { GarageWorkflowDrawer } from "@/v2/modules/garage-workflow";
+import { KGARA_SYNC_UI_ENABLED } from "@/v2/shared/constants";
 import { DEFAULT_GARAGE_SERVICE_COLUMN_VISIBILITY } from "../../utils/garageCaseServicesViewPresets";
 import { useGarageCaseServicesSectionLogic } from "./useGarageCaseServicesSectionLogic";
 import type {
@@ -85,9 +86,22 @@ export function GarageCaseServicesSection({
         loading={listHook.isLoading}
         isPending={listHook.isFetching}
         onRefresh={listHook.refetch}
-        createLabel={t("cases.actions.syncCases", "Đồng bộ")}
-        createIcon={<DownloadCloud className="w-4 h-4 mr-1.5" />}
-        onCreate={logic.canSyncGarage ? logic.handleDirectSync : undefined}
+        {...(KGARA_SYNC_UI_ENABLED
+          ? {
+              createLabel: t("cases.actions.syncCases", "Đồng bộ"),
+              createIcon: <DownloadCloud className="w-4 h-4 mr-1.5" />,
+              onCreate: logic.canSyncGarage
+                ? logic.handleDirectSync
+                : undefined,
+            }
+          : {
+              createLabel: t(
+                "services.actions.exportExcel",
+                "Xuất Excel chi tiết",
+              ),
+              createIcon: <FileSpreadsheet className="w-4 h-4 mr-1.5" />,
+              onCreate: logic.handleExportExcel,
+            })}
         createActions={logic.createActions}
         rowActions={logic.rowActions}
         customActionsNode={serviceTypeTabsNode}
@@ -113,12 +127,14 @@ export function GarageCaseServicesSection({
         onSuccess={logic.handleDrawerSuccess}
       />
 
-      <GarageCaseSyncDrawer
-        open={logic.syncDrawerOpen}
-        mode={logic.syncMode}
-        onClose={() => logic.setSyncDrawerOpen(false)}
-        onSuccess={logic.handleDrawerSuccess}
-      />
+      {KGARA_SYNC_UI_ENABLED && (
+        <GarageCaseSyncDrawer
+          open={logic.syncDrawerOpen}
+          mode={logic.syncMode}
+          onClose={() => logic.setSyncDrawerOpen(false)}
+          onSuccess={logic.handleDrawerSuccess}
+        />
+      )}
 
       <GarageWorkflowDrawer
         open={logic.workflowDrawerOpen}

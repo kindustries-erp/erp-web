@@ -2,6 +2,8 @@ import type {
   InvoiceColumnOptionsResponseDto,
   InvoiceDirection,
   InvoiceListResponseDto,
+  InvoicePartnerDebt,
+  InvoicePartnerItemsResponseDto,
   InvoicePartnerLinesResponseDto,
 } from "@/v2/core/invoices";
 import type { JournalEntry } from "@/v2/core/journal-entries";
@@ -36,10 +38,31 @@ export interface PartnerInvoicesParams extends InvoicePartnerScope {
   pageSize: number;
 }
 
-const toScopeParams = (scope: InvoicePartnerScope) => ({
+export const toScopeParams = (scope: InvoicePartnerScope) => ({
   partner_tax_code: scope.taxCode,
   direction: scope.direction,
 });
+
+const columnOptions = async (
+  path: string,
+  scope: InvoicePartnerScope,
+  options: V2FetchOptionsParams,
+): Promise<InvoiceColumnOptionsResponseDto> => {
+  const { data } = await v2HttpClient.get<InvoiceColumnOptionsResponseDto>(
+    path,
+    {
+      params: {
+        ...toScopeParams(scope),
+        column: options.columnKey,
+        search: options.search || undefined,
+        page: options.pageParam,
+        pageSize: 20,
+        filters: options.filtersStr,
+      },
+    },
+  );
+  return data;
+};
 
 /** Dữ liệu riêng của drawer hóa đơn: bút toán, chứng từ liên kết, nhật ký, đồng bộ một hóa đơn. */
 export const invoiceDrawerApi = {
@@ -91,22 +114,34 @@ export const invoiceDrawerApi = {
     return data;
   },
 
-  partnerLineOptions: async (
+  /** Cùng phạm vi với `partnerLines`, gom theo mã hàng, tên hàng và ĐVT */
+  partnerItems: async (
+    scope: InvoicePartnerScope,
+    query: V2TableQuery,
+  ): Promise<InvoicePartnerItemsResponseDto> => {
+    const { data } = await v2HttpClient.get<InvoicePartnerItemsResponseDto>(
+      `${BASE}/lines/items`,
+      { params: { ...toTableParams(query), ...toScopeParams(scope) } },
+    );
+    return data;
+  },
+
+  partnerLineOptions: (
     scope: InvoicePartnerScope,
     options: V2FetchOptionsParams,
-  ): Promise<InvoiceColumnOptionsResponseDto> => {
-    const { data } = await v2HttpClient.get<InvoiceColumnOptionsResponseDto>(
-      `${BASE}/lines/column-options`,
-      {
-        params: {
-          ...toScopeParams(scope),
-          column: options.columnKey,
-          search: options.search || undefined,
-          page: options.pageParam,
-          pageSize: 20,
-          filters: options.filtersStr,
-        },
-      },
+  ) => columnOptions(`${BASE}/lines/column-options`, scope, options),
+
+  partnerItemOptions: (
+    scope: InvoicePartnerScope,
+    options: V2FetchOptionsParams,
+  ) => columnOptions(`${BASE}/lines/items/column-options`, scope, options),
+
+  partnerDebt: async (
+    scope: InvoicePartnerScope,
+  ): Promise<InvoicePartnerDebt> => {
+    const { data } = await v2HttpClient.get<InvoicePartnerDebt>(
+      `${BASE}/partner-debt-analytics`,
+      { params: toScopeParams(scope) },
     );
     return data;
   },

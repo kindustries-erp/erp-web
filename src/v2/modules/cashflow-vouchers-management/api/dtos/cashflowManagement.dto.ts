@@ -52,6 +52,8 @@ export interface CashflowManagementRow {
   categoryId: string | null;
   cashflowClassification: string | null;
   cashflowPurpose: string | null;
+  /** Có hóa đơn hay không; null là chưa xác định */
+  hasInvoice?: boolean | null;
   suggestedAccounting?: SuggestedAccounting | null;
   paymentMethod: string | null;
   note: string | null;
@@ -109,6 +111,7 @@ export interface CashflowManagementUpdatePayload {
   branchIds?: string[];
   cashflowClassification?: string | null;
   cashflowPurpose?: string | null;
+  hasInvoice?: boolean | null;
 }
 
 export interface CashflowBankAccount {
@@ -180,6 +183,7 @@ export interface CashflowManualCreatePayload {
   /** Phải đi cặp với `cashflowPurpose` (cả hai hoặc không). */
   cashflowClassification?: string;
   cashflowPurpose?: string;
+  hasInvoice?: boolean;
 }
 
 export interface CashflowImportInput {

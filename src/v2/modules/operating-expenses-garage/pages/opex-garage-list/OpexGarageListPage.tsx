@@ -34,7 +34,7 @@ const OpexGarageListPageContent: React.FC<OpexGarageListPageProps> = ({
   return (
     <V2ModulePage<OperatingExpenseRecord>
       className={className}
-      tabVariant={V2ModulePageTabVariant.PILL}
+      tabVariant={V2ModulePageTabVariant.HEADER}
       title={t("v2.opexGarage.page.title")}
       description={t("v2.opexGarage.page.subtitle")}
       icon={<Receipt className="h-4 w-4" />}

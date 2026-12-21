@@ -89,8 +89,7 @@ const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
   return (
     <V2ModulePage<CashflowVoucherRecord>
       className={className}
-      tabVariant={V2ModulePageTabVariant.STATUS_CHIP}
-      tabBarClassName="pb-0"
+      tabVariant={V2ModulePageTabVariant.HEADER}
       defaultTab={GARAGE_CASHFLOW_DEFAULT_TAB}
       title={t("v2.garageCashflow.page.title")}
       description={t("v2.garageCashflow.page.subtitle")}

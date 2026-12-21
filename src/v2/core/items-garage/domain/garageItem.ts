@@ -1,3 +1,33 @@
+/** Ba tài khoản kế toán của hàng kho (khớp `GARAGE_ITEM_ACCOUNT_KEYS` của API) */
+export const GARAGE_ITEM_ACCOUNT_KEYS = [
+  "inventoryAccountId",
+  "revenueAccountId",
+  "cogsAccountId",
+] as const;
+export type GarageItemAccountKey = (typeof GARAGE_ITEM_ACCOUNT_KEYS)[number];
+
+/** `ITEM`: ghi đè trên mã hàng; `GROUP`: theo nhóm hàng */
+export enum GarageItemAccountSource {
+  ITEM = "ITEM",
+  GROUP = "GROUP",
+}
+
+export type GarageItemAccountValues = Record<
+  GarageItemAccountKey,
+  string | null
+>;
+
+/** Tài khoản hiệu lực: ghi đè trên mã hàng trước, nhóm hàng sau */
+export interface GarageItemEffectiveAccounts extends GarageItemAccountValues {
+  sources: Record<GarageItemAccountKey, GarageItemAccountSource | null>;
+}
+
+export const emptyGarageItemAccounts = (): GarageItemAccountValues => ({
+  inventoryAccountId: null,
+  revenueAccountId: null,
+  cogsAccountId: null,
+});
+
 export interface GarageItem {
   id: string;
   itemCode: string;
@@ -7,6 +37,11 @@ export interface GarageItem {
   itemGroup?: string | null;
   /** Đơn giá bán; `null` là chưa có giá */
   unitPrice?: number | null;
+  /** Tài khoản ghi đè trên mã hàng; `null` là lấy theo nhóm */
+  inventoryAccountId?: string | null;
+  revenueAccountId?: string | null;
+  cogsAccountId?: string | null;
+  effectiveAccounts?: GarageItemEffectiveAccounts | null;
   createdAt?: string | null;
   updatedAt?: string | null;
 }
@@ -24,7 +59,7 @@ export enum GarageItemType {
 
 export const GARAGE_ITEM_TYPES = Object.values(GarageItemType);
 
-export interface GarageItemFormValue {
+export interface GarageItemFormValue extends GarageItemAccountValues {
   itemCode: string;
   itemName: string;
   unit: string;
@@ -41,4 +76,5 @@ export const emptyGarageItemForm = (): GarageItemFormValue => ({
   itemType: "",
   itemGroup: "",
   unitPrice: null,
+  ...emptyGarageItemAccounts(),
 });

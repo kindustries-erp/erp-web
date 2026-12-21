@@ -1,0 +1,146 @@
+import {
+  DrawerSection,
+  V2AlertBanner,
+  V2AlertBannerTone,
+  V2DatePicker,
+  V2DrawerFieldGrid,
+  V2DrawerRowList,
+  V2Textarea,
+  V2TextField,
+  type DrawerRowConfig,
+  type V2DrawerFieldItem,
+} from "@/v2/shared/components";
+import type { StockIssueFormValue } from "../../../domain/stockIssue";
+import type { StockIssueFormProps } from "./StockIssueForm.type";
+import { StockIssueLinesTable } from "./StockIssueLinesTable";
+import "../../../inventoryMovements.locale";
+
+const K = "v2.inventoryMovements";
+
+const ERROR_FALLBACK: Record<string, string> = {
+  voucherDate: "Chọn ngày phiếu",
+  lines: "Phiếu cần ít nhất một dòng hàng",
+  itemCode: "Có dòng chưa nhập mã hàng",
+  itemName: "Có dòng chưa nhập tên hàng",
+  qty: "Số lượng phải lớn hơn 0",
+};
+
+const PENDING_FALLBACK: Record<string, string> = {
+  INSUFFICIENT_STOCK: "Chưa ghi sổ được vì thiếu tồn kho",
+  ITEM_NOT_IN_CATALOG: "Chưa ghi sổ được vì mã hàng chưa có trong danh mục",
+};
+
+/** Đầu phiếu và bảng dòng của phiếu xuất kho; dùng cho cả tạo, sửa nháp và xem */
+export function StockIssueForm(props: StockIssueFormProps) {
+  const { form, viewing, t, onChange, error, pendingReason } = props;
+  const set = <F extends keyof StockIssueFormValue>(
+    field: F,
+    value: StockIssueFormValue[F],
+  ) => onChange({ ...form, [field]: value });
+  const errorText = error
+    ? t(`${K}.issue.errors.${error}`, ERROR_FALLBACK[error])
+    : undefined;
+
+  const rows: DrawerRowConfig[] = [
+    {
+      key: "voucherNo",
+      label: t(`${K}.columns.voucherNo`, "Số phiếu"),
+      value: props.voucherNo || "—",
+      copyable: Boolean(props.voucherNo),
+    },
+    {
+      key: "voucherDate",
+      label: t(`${K}.columns.voucherDate`, "Ngày phiếu"),
+      value: form.voucherDate || "—",
+    },
+    {
+      key: "source",
+      label: t(`${K}.issue.source`, "Phiếu dịch vụ"),
+      value: props.sourceCode,
+      copyable: true,
+      hidden: !props.sourceCode,
+    },
+    {
+      key: "partnerName",
+      label: t(`${K}.columns.partnerName`, "Đối tác"),
+      value: form.partnerName || "—",
+    },
+    {
+      key: "remarks",
+      label: t(`${K}.columns.remarks`, "Ghi chú"),
+      value: form.remarks || "—",
+      multiline: true,
+    },
+  ];
+
+  const fields: V2DrawerFieldItem[] = [
+    {
+      key: "voucherDate",
+      label: t(`${K}.columns.voucherDate`, "Ngày phiếu"),
+      required: true,
+      error: error === "voucherDate" ? errorText : undefined,
+      render: () => (
+        <V2DatePicker
+          value={form.voucherDate || null}
+          onValueChange={(value) => set("voucherDate", value ?? "")}
+        />
+      ),
+    },
+    {
+      key: "partnerName",
+      label: t(`${K}.columns.partnerName`, "Đối tác"),
+      render: () => (
+        <V2TextField
+          viewing={false}
+          value={form.partnerName}
+          onChange={(value) => set("partnerName", value)}
+        />
+      ),
+    },
+    {
+      key: "remarks",
+      label: t(`${K}.columns.remarks`, "Ghi chú"),
+      className: "sm:col-span-2",
+      render: () => (
+        <V2Textarea
+          className="min-h-16"
+          aria-label={t(`${K}.columns.remarks`, "Ghi chú")}
+          value={form.remarks}
+          onChange={(e) => set("remarks", e.target.value)}
+        />
+      ),
+    },
+  ];
+
+  return (
+    <div className="space-y-4">
+      {pendingReason && (
+        <V2AlertBanner tone={V2AlertBannerTone.WARNING}>
+          {t(
+            `${K}.issue.pending.${pendingReason}`,
+            PENDING_FALLBACK[pendingReason] ?? pendingReason,
+          )}
+          {props.pendingItemCodes?.length
+            ? `: ${props.pendingItemCodes.join(", ")}`
+            : ""}
+        </V2AlertBanner>
+      )}
+      <DrawerSection title={t(`${K}.detail.general`, "Thông tin chung")}>
+        {viewing ? (
+          <V2DrawerRowList rows={rows} />
+        ) : (
+          <V2DrawerFieldGrid fields={fields} columns={2} />
+        )}
+      </DrawerSection>
+      {error && error !== "voucherDate" && (
+        <V2AlertBanner>{errorText}</V2AlertBanner>
+      )}
+      <StockIssueLinesTable
+        lines={form.lines}
+        viewing={viewing}
+        t={t}
+        onChangeLines={(lines) => set("lines", lines)}
+      />
+    </div>
+  );
+}
