@@ -27,3 +27,4 @@ export * from "./components/garage-case-entry";
 export * from "./components/garage-cases-table";
 export * from "./components/garage-case-print";
 export * from "./components/garage-case-compare";
+export * from "./components/garage-case-invoice-lines";

@@ -52,6 +52,7 @@ export const garageCasesLocale: V2ModuleLocale = {
       reconcilePayments: "Đối chiếu thu chi",
       tabs: {
         detail: "Chi tiết",
+        invoiceLines: "Xuất hóa đơn",
         customer: "Chi tiết theo khách hàng",
         history: "Lịch sử & đồng bộ",
       },
@@ -580,6 +581,7 @@ export const garageCasesLocale: V2ModuleLocale = {
       reconcilePayments: "Reconcile payments",
       tabs: {
         detail: "Details",
+        invoiceLines: "Invoice lines",
         customer: "By customer",
         history: "History & sync",
       },

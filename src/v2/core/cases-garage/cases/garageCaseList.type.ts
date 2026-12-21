@@ -1,6 +1,7 @@
 import type { V2PaginatedResponseWithSummaries } from "@/v2/shared/types/v2-pagination";
 import type { GarageCaseLine, GarageCaseRecord } from "./garageCaseRecord.type";
 import type { GarageCaseCustomAttributes } from "./garageCaseConfig.type";
+import type { GarageCaseInvoiceLinesSummary } from "./garageCaseInvoiceLines.type";
 import type { GarageCaseWarningCode } from "./garageCaseWarning.type";
 
 export interface GarageCaseListItem extends Omit<GarageCaseRecord, "services"> {
@@ -93,6 +94,10 @@ export interface GarageCaseDetail extends GarageCaseListItem {
   quoteDetail: GarageCaseQuoteDetail | null;
   /** Phiếu xuất kho sinh từ phiếu dịch vụ; không có khi chưa sinh hoặc tính năng trừ kho chưa bật */
   stockIssue?: GarageCaseStockIssueRef | null;
+  /** Bật "Xuất hóa đơn theo hạng mục riêng": phiếu có bộ dịch vụ xuất hóa đơn khác dịch vụ thực làm. */
+  separateInvoiceLines?: boolean;
+  /** Đối chiếu tổng dịch vụ xuất hóa đơn với tổng phiếu. */
+  invoiceLinesSummary?: GarageCaseInvoiceLinesSummary;
 }
 
 export interface GarageCaseSummaryMetric {

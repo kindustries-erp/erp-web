@@ -1,13 +1,19 @@
 import type * as React from "react";
 import type { V2StandardDrawerProps } from "@/v2/shared/components/organisms/v2-standard-drawer";
-import type { GarageCaseListItem, GarageCaseOrigin } from "../../cases";
+import type {
+  GarageCaseDetail,
+  GarageCaseListItem,
+  GarageCaseOrigin,
+} from "../../cases";
 import type { GarageCaseStatus } from "../../kanban/garageCaseKanban.type";
 import type { GarageCasePrintKind } from "../garage-case-print/garageCasePrint.type";
 
-/** Bốn tab chính của drawer phiếu dịch vụ. */
+/** Các tab chính của drawer phiếu dịch vụ. */
 export enum GarageCaseDrawerSection {
   DETAIL = "detail",
   FINANCIALS = "financials",
+  /** Dịch vụ xuất hóa đơn (hạng mục hóa đơn riêng); ít dùng nên tách khỏi Chi tiết. */
+  INVOICE_LINES = "invoice-lines",
   CUSTOMER = "customer",
   HISTORY = "history",
 }
@@ -23,6 +29,8 @@ export interface GarageCaseDrawerPanels {
   /** Đầu phiếu, thông tin báo giá và bảng hạng mục. */
   entry?: React.ReactNode;
   financials?: React.ReactNode;
+  /** Dịch vụ thực làm (chỉ xem) và dịch vụ xuất hóa đơn. Bỏ trống thì ẩn tab. */
+  invoiceLines?: React.ReactNode;
   customer?: React.ReactNode;
   history?: React.ReactNode;
 }
@@ -32,6 +40,8 @@ export interface GarageCaseDrawerEdit {
   /** Có thay đổi chưa lưu: mở khóa nút Lưu và bắt xác nhận khi đóng. */
   dirty: boolean;
   saving: boolean;
+  /** Khóa nút Lưu theo điều kiện riêng; bỏ trống là khóa khi chưa `dirty`. */
+  saveDisabled?: boolean;
   /** Bỏ trống khi không được sửa. */
   onStart?: () => void;
   onCancel: () => void;
@@ -78,8 +88,9 @@ export interface GarageCaseDrawerProps {
   edit?: GarageCaseDrawerEdit;
   open: boolean;
   onClose: () => void;
-  /** Bỏ trống khi phiếu chưa tải xong. */
-  caseRecord?: Pick<GarageCaseListItem, "caseCode" | "statusName">;
+  /** Bỏ trống khi phiếu chưa tải xong. `invoiceLinesSummary` để hiện badge hóa đơn lệch tổng. */
+  caseRecord?: Pick<GarageCaseListItem, "caseCode" | "statusName"> &
+    Partial<Pick<GarageCaseDetail, "invoiceLinesSummary">>;
   loading?: boolean;
   error?: string | null;
   section?: GarageCaseDrawerSection;

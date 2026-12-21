@@ -1,11 +1,5 @@
 import * as React from "react";
-import { Plus } from "lucide-react";
-import {
-  V2Button,
-  V2DrawerLinesTable,
-  V2Stack,
-  V2Text,
-} from "@/v2/shared/components";
+import { V2DrawerLinesTable, V2Stack, V2Text } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { GarageCaseLine } from "../../../cases";
 import { formatQuoteNumber } from "../../garage-case-quote";
@@ -18,6 +12,10 @@ import {
 import "../garageCaseEntry.locale";
 import { GarageCaseEntryBulkBar } from "./GarageCaseEntryBulkBar";
 import { GarageCaseEntryLineCell } from "./GarageCaseEntryLineCell";
+import {
+  GarageCaseEntryAddLine,
+  GarageCaseEntryLinesErrors,
+} from "./GarageCaseEntryLinesExtras";
 import {
   buildGarageEntryLineColumns,
   GarageEntryLineColumn,
@@ -44,6 +42,13 @@ export interface GarageCaseEntryLinesProps {
     scrollRef: React.RefObject<HTMLDivElement>;
     onScroll: React.UIEventHandler<HTMLDivElement>;
   }) => React.ReactNode;
+  /** Bấm xóa một dòng; bỏ trống thì xóa ngay (bảng hóa đơn riêng dùng để hỏi xác nhận). */
+  onRemoveLine?: (key: string, index: number) => void;
+  /** Nhãn bảng (aria); mặc định "Hạng mục". */
+  title?: string;
+  testId?: string;
+  /** Câu báo dòng sai; mặc định theo quy tắc hạng mục. */
+  invalidMessage?: string;
 }
 
 /** Bảng hạng mục của phiếu: xem như KGara, hoặc nhập trực tiếp khi có bản nháp. */
@@ -56,6 +61,10 @@ export function GarageCaseEntryLines({
   onRevertLine,
   showTax = true,
   renderSummary,
+  onRemoveLine,
+  title: titleProp,
+  testId = "garage-case-entry-lines",
+  invalidMessage,
 }: GarageCaseEntryLinesProps) {
   const { t } = useV2Translation();
   const originals = React.useMemo(() => activeGarageCaseLines(lines), [lines]);
@@ -82,6 +91,8 @@ export function GarageCaseEntryLines({
   onChangeRef.current = onChange;
   const onRevertLineRef = React.useRef(onRevertLine);
   onRevertLineRef.current = onRevertLine;
+  const onRemoveLineRef = React.useRef(onRemoveLine);
+  onRemoveLineRef.current = onRemoveLine;
 
   const replace = React.useCallback(
     (key: string, next?: GarageCaseEntryLineDraft) =>
@@ -102,7 +113,11 @@ export function GarageCaseEntryLines({
         original={row.lineId ? byId.get(row.lineId) : undefined}
         editing={editing}
         onChange={(next) => replace(row.key, next)}
-        onRemove={() => replace(row.key)}
+        onRemove={() =>
+          onRemoveLineRef.current
+            ? onRemoveLineRef.current(row.key, index)
+            : replace(row.key)
+        }
         onRevert={
           onRevertLineRef.current && row.lineId
             ? () => onRevertLineRef.current?.(row.lineId as string)
@@ -112,7 +127,7 @@ export function GarageCaseEntryLines({
     ),
     [byId, editing, replace],
   );
-  const title = t("v2.garageCaseEntry.linesTitle", "Hạng mục");
+  const title = titleProp ?? t("v2.garageCaseEntry.linesTitle", "Hạng mục");
   const container = React.useRef<HTMLDivElement>(null);
   const scroll = useGarageLinesScrollSync();
   const focusNew = React.useRef(false);
@@ -148,30 +163,13 @@ export function GarageCaseEntryLines({
 
   const totalLabel = t("v2.garageCaseEntry.total", "Tổng cộng");
   const addLineButton =
-    editing && onAdd ? (
-      <V2Stack gap="xs" className="flex-row items-center font-normal">
-        <V2Button
-          size="sm"
-          variant="outline"
-          leftIcon={<Plus className="size-3.5" />}
-          onClick={add}
-        >
-          {t("v2.garageCaseEntry.addLine", "Thêm dòng")}
-        </V2Button>
-        <V2Text variant="caption" className="text-muted-foreground">
-          {t(
-            "v2.garageCaseEntry.addLineHint",
-            "Gõ mã hoặc tên để tìm hàng; Enter ở dòng cuối để thêm dòng; phím mũi tên để chuyển ô",
-          )}
-        </V2Text>
-      </V2Stack>
-    ) : null;
+    editing && onAdd ? <GarageCaseEntryAddLine onAdd={add} /> : null;
 
   return (
     <V2Stack
       ref={container}
       gap="xs"
-      data-testid="garage-case-entry-lines"
+      data-testid={testId}
       onKeyDown={editing ? onKeyDown : undefined}
     >
       <div
@@ -211,18 +209,13 @@ export function GarageCaseEntryLines({
         />
       </div>
       {rows.length === 0 && addLineButton}
-      {editing && errors.length > 0 && (
-        <V2Text variant="caption" className="text-destructive">
-          {t(
-            "v2.garageCaseEntry.invalidLine",
-            "Cần mã hoặc tên; số không âm; thuế suất tối đa 100%",
-          )}{" "}
-          (
-          {errors
-            .map((key) => rows.findIndex((r) => r.key === key) + 1)
-            .join(", ")}
-          )
-        </V2Text>
+      {editing && (
+        <GarageCaseEntryLinesErrors
+          message={invalidMessage}
+          rowNumbers={errors.map(
+            (key) => rows.findIndex((r) => r.key === key) + 1,
+          )}
+        />
       )}
       {editing && rows.length > 0 && (
         <GarageCaseEntryBulkBar

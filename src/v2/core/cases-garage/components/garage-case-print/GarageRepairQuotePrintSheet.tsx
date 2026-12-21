@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import type { GarageCaseDetail } from "../../cases";
+import type { GarageCaseDetail, GarageCaseInvoiceLine } from "../../cases";
+import { buildGarageInvoiceQuotePrint } from "./garageCaseInvoicePrint.helper";
 import {
   buildGarageRepairQuotePrint,
   type GaragePrintParty,
@@ -14,6 +15,8 @@ export interface GarageRepairQuotePrintSheetProps {
   record: GarageCaseDetail;
   /** Đầu công ty do tầng app ghép vào vì dữ liệu thuộc module Hồ sơ công ty. */
   header?: React.ReactNode;
+  /** Có thì in theo dịch vụ xuất hóa đơn thay cho dịch vụ thực làm. */
+  invoiceLines?: readonly GarageCaseInvoiceLine[];
 }
 
 function InfoBox({ rows }: { rows: [string, string][] }) {
@@ -63,9 +66,11 @@ function QuoteInfo({ party }: { party: GaragePrintParty }) {
 export const GarageRepairQuotePrintSheet = React.forwardRef<
   HTMLDivElement,
   GarageRepairQuotePrintSheetProps
->(({ record, header }, ref) => {
+>(({ record, header, invoiceLines }, ref) => {
   const { t } = useV2Translation();
-  const model = buildGarageRepairQuotePrint(record);
+  const model = invoiceLines
+    ? buildGarageInvoiceQuotePrint(record, invoiceLines)
+    : buildGarageRepairQuotePrint(record);
   const { party } = model;
   const q = (key: string, fallback: string) =>
     t(`v2.garageCasePrint.quote.${key}`, fallback);

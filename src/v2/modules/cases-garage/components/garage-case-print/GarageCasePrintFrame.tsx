@@ -1,5 +1,7 @@
 import * as React from "react";
 import {
+  GarageCaseLineSetModal,
+  GarageCaseLineSetPurpose,
   GarageCasePrintKind,
   GarageExpectedProfitPrintSheet,
   GarageRepairQuotePrintSheet,
@@ -13,29 +15,48 @@ export interface GarageCasePrintFrameProps {
   PrintHeader?: React.ComponentType;
 }
 
-/** Khung ẩn chứa bản in đang chọn; `react-to-print` chép nội dung ra cửa sổ in. */
+/**
+ * Khung ẩn chứa bản in đang chọn; `react-to-print` chép nội dung ra cửa sổ in. Kèm hộp chọn bộ dòng
+ * (thực làm hay xuất hóa đơn) khi phiếu bật hạng mục hóa đơn riêng.
+ */
 export function GarageCasePrintFrame({
   printer,
   PrintHeader,
 }: GarageCasePrintFrameProps) {
-  const { record } = printer;
-  if (!record || !printer.kind) return null;
+  const { record, lineSetChoice } = printer;
+  const { choice } = lineSetChoice;
   const header = PrintHeader ? <PrintHeader /> : undefined;
   return (
-    <div style={{ display: "none" }} data-testid="garage-case-print-frame">
-      {printer.kind === GarageCasePrintKind.EXPECTED_PROFIT ? (
-        <GarageExpectedProfitPrintSheet
-          ref={printer.printRef}
-          record={record}
-          header={header}
-        />
-      ) : (
-        <GarageRepairQuotePrintSheet
-          ref={printer.printRef}
-          record={record}
-          header={header}
-        />
-      )}
-    </div>
+    <>
+      <GarageCaseLineSetModal
+        open={Boolean(choice)}
+        purpose={
+          choice?.kind === GarageCasePrintKind.REPAIR_QUOTE_EXCEL
+            ? GarageCaseLineSetPurpose.EXCEL
+            : GarageCaseLineSetPurpose.PRINT
+        }
+        loading={lineSetChoice.loading}
+        onChoose={lineSetChoice.choose}
+        onCancel={lineSetChoice.cancel}
+      />
+      {record && printer.kind ? (
+        <div style={{ display: "none" }} data-testid="garage-case-print-frame">
+          {printer.kind === GarageCasePrintKind.EXPECTED_PROFIT ? (
+            <GarageExpectedProfitPrintSheet
+              ref={printer.printRef}
+              record={record}
+              header={header}
+            />
+          ) : (
+            <GarageRepairQuotePrintSheet
+              ref={printer.printRef}
+              record={record}
+              header={header}
+              invoiceLines={printer.invoiceLines}
+            />
+          )}
+        </div>
+      ) : null}
+    </>
   );
 }
