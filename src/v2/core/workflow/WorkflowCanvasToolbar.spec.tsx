@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { ReactFlowProvider } from "@xyflow/react";
 
+import { WorkflowCanvasVariant } from "./WorkflowCanvas.type";
 import {
   WorkflowCanvasToolbar,
   type WorkflowCanvasToolbarLabels,
@@ -158,5 +159,30 @@ describe("WorkflowCanvasToolbar", () => {
 
     expect(screen.getByText("Phiên bản:")).toBeInTheDocument();
     expect(screen.getByText("Bản 19/10/2026")).toBeInTheDocument();
+  });
+
+  it("chế độ SEAMLESS bỏ khung nền đặc của toolbar để hòa vào trang", () => {
+    const { container } = render(
+      <ReactFlowProvider>
+        <WorkflowCanvasToolbar
+          isFullscreen={false}
+          onToggleFullscreen={vi.fn()}
+          showReadEdges={false}
+          onToggleReadEdges={vi.fn()}
+          hasReadEdges={false}
+          labels={LABELS}
+          activeCanvasId="end-user"
+          onSelectFlow={vi.fn()}
+          activeFlow={null}
+          hasSelectedNode={false}
+          onClearSelection={vi.fn()}
+          variant={WorkflowCanvasVariant.SEAMLESS}
+        />
+      </ReactFlowProvider>,
+    );
+    const bar = container.firstElementChild;
+    expect(bar?.className).toContain("bg-transparent");
+    expect(bar?.className).toContain("px-0");
+    expect(bar?.className).not.toContain("bg-card");
   });
 });

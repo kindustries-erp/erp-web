@@ -59,6 +59,10 @@ export const homeLocale = {
     },
     search: "Tìm trang",
     empty: "Không tìm thấy trang nào",
+    viewMode: {
+      canvas: "Sơ đồ Canvas",
+      hub: "Dạng bản đồ",
+    },
     openLabel: "Mở trang {{title}}",
     guide: {
       view: "Xem hướng dẫn",
@@ -139,6 +143,10 @@ export const homeLocale = {
     },
     search: "Find a page",
     empty: "No pages found",
+    viewMode: {
+      canvas: "Workflow Canvas",
+      hub: "Overview map",
+    },
     openLabel: "Open {{title}}",
     guide: {
       view: "View guide",

@@ -1,6 +1,6 @@
 import * as React from "react";
-import { BookOpen, Download } from "lucide-react";
-import { WorkflowCanvas } from "@/v2/core/workflow";
+import { BookOpen, Download, LayoutGrid } from "lucide-react";
+import { WorkflowCanvas, WorkflowCanvasVariant } from "@/v2/core/workflow";
 import { V2Button } from "@/v2/shared/components";
 import { V2ContextMenu } from "@/v2/shared/components/molecules/v2-context-menu";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -10,15 +10,17 @@ import { useHomeCardMenu } from "../hooks/useHomeCardMenu";
 import { useHomeCards } from "../hooks/useHomeCards";
 import { useHomeExport } from "../hooks/useHomeExport";
 import { useHomeGuide } from "../hooks/useHomeGuide";
-import type { HomePageProps } from "./HomePage.type";
+import type { HomePageDesktopCanvasProps } from "./HomePage.type";
 
-/** Bản trang chủ dùng WorkflowCanvas cũ (giữ lại không import để tham khảo). */
+/** Trang chủ Desktop chế độ WorkflowCanvas hòa trực tiếp vào page (`SEAMLESS`). */
 const TOOLBAR_BUTTON = "h-11 px-2 sm:h-7";
 const CHROME_PREFIX = "workflow.";
 const FLOWS_LABEL = "workflow.toolbar.flowsLabel";
 
-export const HomePageDesktopCanvas: React.FC<HomePageProps> = (props) => {
-  const { sections } = props;
+export const HomePageDesktopCanvas: React.FC<HomePageDesktopCanvasProps> = (
+  props,
+) => {
+  const { sections, onSwitchToHub } = props;
   const { t: translate } = useV2Translation();
   const { cards, actions } = useHomeCards(props);
   const canvas = React.useMemo(
@@ -31,7 +33,7 @@ export const HomePageDesktopCanvas: React.FC<HomePageProps> = (props) => {
     actions,
     guide.openGuide,
   );
-  const pdf = useHomeExport(guide.guides);
+  const pdf = useHomeExport(guide.guides, canvas);
 
   /** Chữ của khung sơ đồ (`workflow.*`) nằm ở `v2.workflowCanvas.*`; khóa còn lại đã có tiền tố v2. */
   const t = React.useCallback(
@@ -48,13 +50,16 @@ export const HomePageDesktopCanvas: React.FC<HomePageProps> = (props) => {
   );
 
   return (
-    <>
+    <div className="flex min-h-0 flex-1 flex-col">
       <WorkflowCanvas
         canvas={canvas}
         t={t}
         cardActions={actions}
         fit="width"
+        variant={WorkflowCanvasVariant.SEAMLESS}
         onCardContextMenu={openMenu}
+        captureRef={pdf.captureRef}
+        exportMode={pdf.exporting}
         toolbarActions={(selectedCardId) => (
           <>
             {selectedCardId && (
@@ -66,6 +71,17 @@ export const HomePageDesktopCanvas: React.FC<HomePageProps> = (props) => {
                 onClick={() => void guide.openGuide(selectedCardId)}
               >
                 {translate("v2.home.guide.view")}
+              </V2Button>
+            )}
+            {onSwitchToHub && (
+              <V2Button
+                variant="outline"
+                size="sm"
+                className={TOOLBAR_BUTTON}
+                leftIcon={<LayoutGrid className="h-3.5 w-3.5" />}
+                onClick={onSwitchToHub}
+              >
+                {translate("v2.home.viewMode.hub", "Dạng bản đồ")}
               </V2Button>
             )}
             <V2Button
@@ -99,6 +115,6 @@ export const HomePageDesktopCanvas: React.FC<HomePageProps> = (props) => {
         onSelectCard={guide.openGuide}
       />
       {pdf.guideLayer}
-    </>
+    </div>
   );
 };

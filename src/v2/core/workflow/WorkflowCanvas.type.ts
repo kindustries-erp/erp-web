@@ -5,6 +5,12 @@ import type { WorkflowCanvasOption } from "./ToolbarSelect";
 import type { WorkflowCanvasDefinition } from "./workflowTypes";
 import type { WorkflowVersionBannerProps } from "./WorkflowVersionBanner";
 
+/** Kiểu khung hiển thị sơ đồ: `FRAMED` có khung viền riêng (drawer), `SEAMLESS` hòa trực tiếp vào nền trang. */
+export enum WorkflowCanvasVariant {
+  FRAMED = "framed",
+  SEAMLESS = "seamless",
+}
+
 /** Chuột phải (hoặc phím Menu) trên một thẻ. */
 export interface WorkflowCardMenuEvent {
   cardId: string;
@@ -45,4 +51,6 @@ export interface WorkflowCanvasProps {
   onSelectVersion?: (versionId: string) => void;
   /** Có khi đang xem bản cũ: dải báo dưới toolbar. */
   versionBanner?: WorkflowVersionBannerProps;
+  /** Kiểu khung hiển thị theo enum WorkflowCanvasVariant (mặc định FRAMED). */
+  variant?: WorkflowCanvasVariant;
 }

@@ -31,6 +31,7 @@ const renderPage = (isAdmin = false) => {
 
 describe("HomePage", () => {
   beforeEach(() => {
+    window.localStorage.clear();
     viewport.isMobile = true;
     auth.effectivePermissions = [
       { collection: V2ErpResource.GARAGE, actions: [V2ErpAction.READ] },
@@ -91,5 +92,27 @@ describe("HomePage", () => {
     const link = screen.getByRole("link", { name: "Hoạt động garage" });
     fireEvent.click(link);
     expect(onNavigate).toHaveBeenCalledWith("cases-garage");
+  });
+
+  it("desktop: bấm Sơ đồ Canvas mở WorkflowCanvas hòa vào trang, bấm Dạng bản đồ quay lại Hub", () => {
+    viewport.isMobile = false;
+    renderPage(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Sơ đồ Canvas" }));
+    expect(
+      screen.getByRole("button", { name: "Vừa khung" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Dạng bản đồ" }),
+    ).toBeInTheDocument();
+    const layoutContent = document.querySelector(
+      '[data-v2-page-content="true"]',
+    );
+    expect(layoutContent?.className).toContain("pb-0");
+
+    fireEvent.click(screen.getByRole("button", { name: "Dạng bản đồ" }));
+    expect(
+      screen.getByText("Bản đồ phân hệ & liên kết nghiệp vụ"),
+    ).toBeInTheDocument();
   });
 });
