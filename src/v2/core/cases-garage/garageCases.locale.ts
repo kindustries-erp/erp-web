@@ -152,6 +152,8 @@ export const garageCasesLocale: V2ModuleLocale = {
       reconcilePayments: "Đối chiếu thu chi (Excel)",
       clone: "Nhân bản",
       noCreatePermission: "Bạn không có quyền tạo phiếu garage",
+      einvoiceGroup: "Hóa đơn điện tử",
+      createEinvoice: "Tạo hóa đơn nháp",
       noUpdatePermission: "Bạn không có quyền sửa phiếu garage",
     },
     traceability: {
@@ -710,6 +712,8 @@ export const garageCasesLocale: V2ModuleLocale = {
       reconcilePayments: "Reconcile payments (Excel)",
       clone: "Duplicate",
       noCreatePermission: "You do not have permission to create garage cases",
+      einvoiceGroup: "E-invoice",
+      createEinvoice: "Create draft e-invoice",
       noUpdatePermission: "You are not allowed to edit garage cases",
     },
     traceability: {

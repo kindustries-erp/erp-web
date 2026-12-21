@@ -67,6 +67,8 @@ export interface GarageCaseEntryViewProps {
   footer?: React.ReactNode;
   /** Khối ngay dưới bảng hạng mục (ví dụ Dịch vụ xuất hóa đơn), do tầng module ghép. */
   linesExtra?: React.ReactNode;
+  /** Khối cuối vùng Xuất hóa đơn & Bảo hiểm (ví dụ Hóa đơn nháp Viettel), do tầng module ghép. */
+  invoiceExtra?: React.ReactNode;
 }
 
 /** Cột phụ bên phải của một hàng (từ `xl`); drawer không dùng cột phải để bảng hạng mục trải hết chiều ngang. */
@@ -91,6 +93,7 @@ export function GarageCaseEntryView({
   bottomAside,
   footer,
   linesExtra,
+  invoiceExtra,
 }: GarageCaseEntryViewProps) {
   const { t } = useV2Translation();
   const headerExcludeKeys = React.useMemo(
@@ -218,6 +221,7 @@ export function GarageCaseEntryView({
             onHeaderChange={form?.onHeaderChange}
             onQuoteChange={form?.onQuoteChange}
           />
+          {invoiceExtra}
         </DrawerSection>
         <DrawerSection
           collapsible

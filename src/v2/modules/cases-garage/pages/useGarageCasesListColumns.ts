@@ -28,6 +28,8 @@ export interface GarageCasesListColumnsInput {
   canCreate: boolean;
   /** Mở đối chiếu thu chi bằng Excel cho một phiếu; bỏ trống khi không có quyền. */
   onOpenReconcile?: (item: GarageCaseListItem) => void;
+  /** Mở hóa đơn nháp Viettel của phiếu (menu dòng, chỉ phiếu kết thúc có xuất hóa đơn). */
+  onOpenEinvoice?: (item: GarageCaseListItem) => void;
 }
 
 const miniSubtitle = (item: GarageCaseListItem) =>
@@ -40,6 +42,7 @@ export function useGarageCasesListColumns({
   canUpdate,
   canCreate,
   onOpenReconcile,
+  onOpenEinvoice,
 }: GarageCasesListColumnsInput) {
   const { t, locale } = useV2Translation();
   const { open, openClone } = useGarageCaseOpenParam();
@@ -97,11 +100,21 @@ export function useGarageCasesListColumns({
         canCreate,
         onClone: (item) => openClone(item.id),
         onReconcile: onOpenReconcile,
+        onCreateEinvoice: onOpenEinvoice,
         onPrint: (item, kind) => {
           void printRow(item, kind);
         },
       }),
-    [t, canUpdate, canCreate, open, openClone, printRow, onOpenReconcile],
+    [
+      t,
+      canUpdate,
+      canCreate,
+      open,
+      openClone,
+      printRow,
+      onOpenReconcile,
+      onOpenEinvoice,
+    ],
   );
 
   const onRowClick = React.useCallback(

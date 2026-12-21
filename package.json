@@ -84,6 +84,7 @@
     "e2e:garage-items": "node e2e/garage-items.e2e.mjs",
     "e2e:chart-of-accounts": "node e2e/chart-of-accounts.e2e.mjs",
     "e2e:garage-cases-v2-status": "node e2e/garage-cases-v2-status.e2e.mjs",
+    "e2e:garage-case-einvoice": "node e2e/garage-case-einvoice.e2e.mjs",
     "e2e:garage-dashboard": "node e2e/garage-dashboard.e2e.mjs",
     "e2e:garage-kanban": "node e2e/garage-kanban.e2e.mjs",
     "e2e:garage-kgara-commission": "node e2e/garage-kgara-commission.e2e.mjs",

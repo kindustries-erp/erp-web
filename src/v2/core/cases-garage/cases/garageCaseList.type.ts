@@ -56,6 +56,8 @@ export interface GarageCaseListItem extends Omit<GarageCaseRecord, "services"> {
   linkedInvoiceNumbers: string[];
   /** Null khi không phải phiếu OJ. */
   ojHasInvoice: boolean | null;
+  /** Phiếu chọn "Xuất hóa đơn"; thiếu ở API cũ. */
+  wantsInvoice?: boolean;
 }
 
 /** Đầu phiếu báo giá từ KGara; null với phiếu nhập tay. */
