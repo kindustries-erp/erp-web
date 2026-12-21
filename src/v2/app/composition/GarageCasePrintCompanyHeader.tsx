@@ -7,6 +7,7 @@ import {
   useV2CompanyProfile,
 } from "@/v2/modules/company-profile-management";
 import { V2_API_BASE_URL } from "@/v2/shared/api/v2HttpClient";
+import { GARAGE_PRINT_COMPANY } from "./garagePrintCompany.config";
 
 /** Tải thử ảnh: `true` khi tải được, `false` khi lỗi. */
 export const probeImage = (src: string) =>
@@ -35,19 +36,14 @@ export function usePrintLogoUrl(primary: string | undefined) {
   return primary && loaded === true ? primary : fallbackLogo;
 }
 
-/** Đầu bản in A4 của phiếu dịch vụ lấy từ Hồ sơ công ty; hai module không import nhau nên ghép ở tầng app. */
+/**
+ * Đầu bản in A4 của phiếu dịch vụ; hai module không import nhau nên ghép ở tầng app. Tên, địa chỉ, hotline tạm cố
+ * định theo mẫu PDF (`GARAGE_PRINT_COMPANY`); logo lấy từ Hồ sơ công ty, chưa tải được thì dùng logo dự phòng.
+ */
 export function GarageCasePrintCompanyHeader() {
   const { data } = useV2CompanyProfile();
   const logoUrl = usePrintLogoUrl(
     resolveCompanyLogoUrl(data?.logo, V2_API_BASE_URL),
   );
-  if (!data) return null;
-  return (
-    <GaragePrintHeader
-      companyName={data.companyName}
-      address={data.address}
-      phone={data.mobiPhone}
-      logoUrl={logoUrl}
-    />
-  );
+  return <GaragePrintHeader {...GARAGE_PRINT_COMPANY} logoUrl={logoUrl} />;
 }

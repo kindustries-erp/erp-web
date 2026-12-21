@@ -120,7 +120,11 @@ export function CasesGarageCreateDrawer({
           onCancel: onClose,
           onSave: c.save,
         }}
-        print={c.form ? { onPrint: printer.print } : undefined}
+        print={
+          c.form
+            ? { onPrint: printer.print, insurance: printer.insurance }
+            : undefined
+        }
         entryProgress={
           c.form ? buildGarageCaseEntryProgress(NEW_RECORD, c.form) : undefined
         }

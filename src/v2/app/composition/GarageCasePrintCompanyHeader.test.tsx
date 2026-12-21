@@ -1,10 +1,26 @@
 import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, waitFor } from "@testing-library/react";
+import { render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import fallbackLogo from "@/data/image.png";
-import { usePrintLogoUrl } from "./GarageCasePrintCompanyHeader";
+import {
+  GarageCasePrintCompanyHeader,
+  usePrintLogoUrl,
+} from "./GarageCasePrintCompanyHeader";
+
+vi.mock("@/v2/modules/company-profile-management", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@/v2/modules/company-profile-management")
+  >()),
+  useV2CompanyProfile: () => ({
+    data: {
+      companyName: "Tên khác - Chi nhánh",
+      address: "1 đường A",
+      logo: null,
+    },
+  }),
+}));
 
 /** Giả lập `Image`: src chứa "ok" thì tải được, còn lại lỗi. */
 class FakeImage {
@@ -48,5 +64,28 @@ describe("usePrintLogoUrl", () => {
     });
     expect(result.current).toBe(fallbackLogo);
     await waitFor(() => expect(result.current).toBe("/files/logo-ok.png"));
+  });
+});
+
+describe("GarageCasePrintCompanyHeader", () => {
+  it("in tên, hai chi nhánh và hotline cố định theo mẫu, không lấy từ hồ sơ", () => {
+    render(<GarageCasePrintCompanyHeader />, { wrapper });
+    expect(
+      screen.getByText("CÔNG TY CỔ PHẨN GREENWAY AUTOMOTIVES"),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        "CN1: 66 Phổ Quang, Phường Tân Sơn Hòa, TP. Hồ Chí Minh",
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        "CN2: 554 Lê Văn Lương, Phường Tân Hưng, TP. Hồ Chí Minh",
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText("Hotline: 0853.64.65.66 & 0858.64.65.66"),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Tên khác/)).toBeNull();
   });
 });

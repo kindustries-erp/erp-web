@@ -4,6 +4,7 @@ import {
   buildGarageCaseDraftPreview,
   GarageCaseLineSet,
   GarageCasePrintKind,
+  isGarageInsurancePrint,
   type GarageCaseDetail,
   type GarageCaseEntryDraft,
   type GarageCaseInvoiceLine,
@@ -18,12 +19,14 @@ import { casesApi } from "../../api/casesApi";
 const TITLE_PREFIX: Record<GarageCasePrintKind, string> = {
   [GarageCasePrintKind.REPAIR_QUOTE]: "BaoGiaSuaChua",
   [GarageCasePrintKind.EXPECTED_PROFIT]: "LoiNhuanDuKien",
+  [GarageCasePrintKind.INSURANCE_SETTLEMENT]: "QuyetToanLenh",
   [GarageCasePrintKind.REPAIR_QUOTE_EXCEL]: "BaoGiaSuaChua",
 };
 
 /** Loại in có hai bộ dòng (thực làm, xuất hóa đơn) khi phiếu bật hạng mục hóa đơn riêng. */
 const LINE_SET_KINDS = new Set<GarageCasePrintKind>([
   GarageCasePrintKind.REPAIR_QUOTE,
+  GarageCasePrintKind.INSURANCE_SETTLEMENT,
   GarageCasePrintKind.REPAIR_QUOTE_EXCEL,
 ]);
 
@@ -42,6 +45,7 @@ export interface GarageCasePrintChoice {
  * `REPAIR_QUOTE_EXCEL` không in mà tải file Excel báo giá server dựng từ phiếu đã lưu (`saved`, hoặc `target`
  * khi phiếu vừa tải chưa kịp vào state). Phiếu bật "Xuất hóa đơn theo hạng mục riêng" thì báo giá (A4 và Excel)
  * phải chọn bộ dòng trước (`choice`); in theo dịch vụ xuất hóa đơn lấy dòng từ `GET :id/invoice-lines`.
+ * Quyết toán lệnh chỉ in được với phiếu xe bảo hiểm; phiếu khác báo lỗi, không in.
  */
 export function useGarageCasePrint(
   saved?: GarageCaseDetail,
@@ -115,7 +119,10 @@ export function useGarageCasePrint(
   printSheetRef.current = printSheet;
 
   /** In A4 theo dịch vụ xuất hóa đơn; chưa có dòng hoặc lệch tổng phiếu thì báo lỗi, không in. */
-  const printInvoiceLines = async (source: GarageCaseDetail) => {
+  const printInvoiceLines = async (
+    source: GarageCaseDetail,
+    next: GarageCasePrintKind,
+  ) => {
     const { items, summary } = await caseInvoiceLinesApi.list(source.id);
     if (items.length === 0)
       return showError(k("empty", "Phiếu chưa có dịch vụ xuất hóa đơn"));
@@ -123,7 +130,7 @@ export function useGarageCasePrint(
       return showError(
         k("mismatched", "Tổng dịch vụ xuất hóa đơn đang lệch tổng phiếu"),
       );
-    printSheetRef.current(GarageCasePrintKind.REPAIR_QUOTE, items);
+    printSheetRef.current(next, items);
   };
 
   const choose = async (lineSet: GarageCaseLineSet) => {
@@ -134,7 +141,7 @@ export function useGarageCasePrint(
       if (next === GarageCasePrintKind.REPAIR_QUOTE_EXCEL)
         await exportExcel(source, lineSet);
       else if (lineSet === GarageCaseLineSet.INVOICE)
-        await printInvoiceLines(source);
+        await printInvoiceLines(source, next);
       else printSheet(next);
     } catch (error) {
       showError(
@@ -152,6 +159,19 @@ export function useGarageCasePrint(
   const print = React.useCallback(
     (next: GarageCasePrintKind, target?: GarageCaseDetail) => {
       const source = target ?? saved;
+      const insuranceSource = target ?? record;
+      if (
+        next === GarageCasePrintKind.INSURANCE_SETTLEMENT &&
+        !(insuranceSource && isGarageInsurancePrint(insuranceSource))
+      ) {
+        showError(
+          t(
+            "v2.garageCasePrint.menu.notInsurance",
+            "Phiếu không phải xe bảo hiểm nên không in được Quyết toán lệnh",
+          ),
+        );
+        return;
+      }
       if (source?.separateInvoiceLines && LINE_SET_KINDS.has(next)) {
         setChoice({ kind: next, source });
         return;
@@ -162,7 +182,7 @@ export function useGarageCasePrint(
       }
       if (source?.id) void exportExcel(source);
     },
-    [saved, exportExcel],
+    [saved, record, exportExcel, t],
   );
 
   return {
@@ -170,6 +190,8 @@ export function useGarageCasePrint(
     kind,
     print,
     record,
+    /** Phiếu đang in là xe bảo hiểm: hiện mục Quyết toán lệnh. */
+    insurance: Boolean(record && isGarageInsurancePrint(record)),
     /** Dòng hóa đơn của lần in hiện tại (chỉ khi chọn in theo dịch vụ xuất hóa đơn). */
     invoiceLines: request?.invoiceLines,
     lineSetChoice: {
