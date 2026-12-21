@@ -24,7 +24,8 @@ import type { CaseListParams } from "../domain/caseQuery.type";
 export interface GarageCasesHeaderInput {
   /** Drawer hướng dẫn quy trình thuộc module khác nên tầng app ghép vào. */
   WorkflowGuide?: React.ComponentType<{ open: boolean; onClose: () => void }>;
-  getTableParams: () => CaseListParams;
+  /** Tham số bảng của tab danh sách đang mở; tab khác trả `undefined` (không có Xuất theo bộ lọc). */
+  getTableParams: () => CaseListParams | undefined;
   activeTab?: string;
   onReload?: () => void;
   isReloading?: boolean;
@@ -132,8 +133,7 @@ export function useGarageCasesHeader({
 
   const defaultExportKind: GarageExportKind =
     activeTab === "overview" ? "period" : "cases";
-  const exportTableParams =
-    activeTab === "cases" ? getTableParams() : undefined;
+  const exportTableParams = getTableParams();
 
   const overlays = (
     <>

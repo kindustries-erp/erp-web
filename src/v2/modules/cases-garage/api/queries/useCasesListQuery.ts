@@ -6,17 +6,19 @@ import type {
   GarageCaseListItem,
   GarageCaseStatusGroup,
 } from "@/v2/core/cases-garage";
+import type { GarageCaseSource } from "../../domain/caseQuery.type";
 import { casesApi } from "../casesApi";
 import { toCaseListParams } from "../caseListParams";
 import { casesKeys } from "./casesKeys";
 
-/** Dữ liệu tab Phiếu dịch vụ: dòng, tổng số và số liệu dòng tổng. */
+/** Dữ liệu tab danh sách phiếu (Phiếu dịch vụ, KGara CN2): dòng, tổng số và số liệu dòng tổng. */
 export function useCasesListQuery(
   query: V2TableQuery,
   onError?: (error: unknown) => void,
   statusGroup?: GarageCaseStatusGroup,
+  caseSource?: GarageCaseSource,
 ): V2ModuleListData<GarageCaseListItem> {
-  const params = toCaseListParams(query, statusGroup);
+  const params = toCaseListParams(query, statusGroup, caseSource);
   const result = useQuery({
     queryKey: casesKeys.list(params),
     queryFn: () => casesApi.list(params),

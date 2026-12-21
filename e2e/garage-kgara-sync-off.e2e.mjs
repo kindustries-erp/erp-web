@@ -1,4 +1,5 @@
 // E2E: KGara đã ngừng, không màn garage nào (V1 và V2) còn chỗ bấm đồng bộ; "Xuất Excel" vẫn tải được file.
+// Chạy trên API chưa đặt KGARA_SYNC_ACCOUNTS (TK2 bật thì tab KGara CN2 có nút, xem garage-kgara-cn2-tab).
 // Chỉ đọc. Ảnh: e2e/.artifacts/garage-kgara-sync-off/.
 // Cấu hình: E2E_WEB_URL, E2E_API_URL, E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL.
 // Chạy: bun run e2e:garage-kgara-sync-off
@@ -204,6 +205,15 @@ try {
     await noSync("Chi tiết phiếu V2");
     await shot("v2-chi-tiet");
     await noSyncInMenus("Chi tiết phiếu V2");
+  });
+
+  // KINDU-5733: tab KGara CN2 chỉ có nút đồng bộ khi API bật TK2; API dev khóa hết thì không có.
+  await step("Tab KGara CN2", async () => {
+    await open("/cases-garage?tab=kgara-cn2");
+    await rowsReady();
+    await noSync("Tab KGara CN2");
+    await noSyncInMenus("Tab KGara CN2");
+    await shot("v2-kgara-cn2");
   });
 
   check(

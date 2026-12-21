@@ -49,4 +49,19 @@ describe("useGarageCaseStatusGroup", () => {
       GarageCaseStatusGroup.QUOTATION,
     );
   });
+
+  it("tab KGara CN2 dùng khóa riêng, không đụng nhóm của tab Phiếu dịch vụ", () => {
+    window.history.replaceState(
+      null,
+      "",
+      "/cases-garage?tab=kgara-cn2&cases.status=completed",
+    );
+    const { result } = renderHook(() => useGarageCaseStatusGroup("kgara-cn2"));
+    expect(result.current.statusGroup).toBe(GarageCaseStatusGroup.ALL);
+    act(() => result.current.setStatusGroup("quotation"));
+    expect(window.location.search).toBe(
+      "?tab=kgara-cn2&cases.status=completed&kgara-cn2.status=quotation",
+    );
+    expect(result.current.statusGroup).toBe(GarageCaseStatusGroup.QUOTATION);
+  });
 });

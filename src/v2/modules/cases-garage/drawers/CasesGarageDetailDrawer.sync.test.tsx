@@ -43,7 +43,7 @@ vi.mock("../api/caseFinancialsApi", () => ({
   },
 }));
 vi.mock("../api/caseSyncApi", () => ({
-  caseSyncApi: { syncCase: vi.fn() },
+  caseSyncApi: { syncCase: vi.fn(), status: vi.fn() },
 }));
 
 const SYNC = /Đồng bộ chi tiết từ KGara|Sync details from KGara/;
@@ -122,5 +122,31 @@ describe("GarageCaseDetailDrawer: đồng bộ một phiếu", () => {
     await screen.findAllByText(/PDV/);
     expect(screen.queryByRole("button", { name: SYNC })).toBeNull();
     expect(caseSyncApi.syncCase).not.toHaveBeenCalled();
+  });
+
+  it("KGara TK1 ngừng nhưng phiếu TK2 (OJ) vẫn có nút khi API bật OJ", async () => {
+    kgara.uiEnabled = false;
+    vi.mocked(caseSyncApi.status).mockResolvedValue({
+      enabledAccounts: ["OJ"],
+    } as never);
+    vi.mocked(caseSyncApi.syncCase).mockResolvedValue({} as never);
+    renderDrawer({ accountKey: "OJ" });
+    const button = await syncButton();
+    await waitFor(() => expect(button).toBeEnabled());
+    fireEvent.click(button);
+    await waitFor(() =>
+      expect(caseSyncApi.syncCase).toHaveBeenCalledWith("case-1"),
+    );
+  });
+
+  it("API chưa bật OJ thì phiếu TK2 cũng không có nút", async () => {
+    kgara.uiEnabled = false;
+    vi.mocked(caseSyncApi.status).mockResolvedValue({
+      enabledAccounts: [],
+    } as never);
+    renderDrawer({ accountKey: "OJ" });
+    await screen.findAllByText(/PDV/);
+    await waitFor(() => expect(caseSyncApi.status).toHaveBeenCalled());
+    expect(screen.queryByRole("button", { name: SYNC })).toBeNull();
   });
 });

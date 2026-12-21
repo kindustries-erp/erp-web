@@ -1,8 +1,5 @@
 import * as React from "react";
 import {
-  buildGarageCaseColumns,
-  buildGarageCaseRowActions,
-  garageCaseStatusGroupItems,
   getGarageCaseRowClassName,
   useGarageCaseTableViews,
   type GarageCaseListItem,
@@ -11,72 +8,47 @@ import type { V2ModuleListTab } from "@/v2/shared/components/templates/v2-module
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
-import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
-import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
-import { casesApi } from "../api/casesApi";
-import { GarageCasePaymentDetails } from "../components/garage-case-payment-details";
 import { toCaseListParams } from "../api/caseListParams";
-import { useCaseConfigMutation } from "../api/queries/useCaseConfigMutation";
-import { useCaseConfigOptionsQuery } from "../api/queries/useCaseConfigOptionsQuery";
 import { useCasesListQuery } from "../api/queries/useCasesListQuery";
 import type { CaseListParams } from "../domain/caseQuery.type";
-import {
-  GarageCaseDrawerTab,
-  useGarageCaseOpenParam,
-} from "../hooks/useGarageCaseOpenParam";
-import {
-  GARAGE_CASES_TAB_KEY,
-  useGarageCaseStatusGroup,
-} from "../hooks/useGarageCaseStatusGroup";
-import { useGarageCaseRowPrint } from "../hooks/useGarageCaseRowPrint";
-import {
-  buildGarageCasesBulkActions,
-  buildGarageCasesToolbarCreate,
-  MAX_COMPARE_CASES,
-} from "./garageCasesTab.actions";
-import {
-  useGarageCasesBulkVoucher,
-  type GarageCasesBulkVoucher,
-} from "./useGarageCasesBulkVoucher";
-
-export const GARAGE_CASES_TABLE_ID = "v2-garage-cases-table";
-const OPTIONS_PAGE_SIZE = 20;
-
-const toast = (title: string, variant: "success" | "destructive") =>
-  useV2ToastStore.getState().showToast({ title, variant });
+import { useGarageCaseOpenParam } from "../hooks/useGarageCaseOpenParam";
+import { useGarageCaseStatusGroup } from "../hooks/useGarageCaseStatusGroup";
+import type { GarageCasesListTabConfig } from "./garageCasesListTab.config";
+import type { GarageCasesToolbarSync } from "./garageCasesTab.actions";
+import { buildGarageCasesListToolbar } from "./garageCasesTab.toolbar";
+import { useGarageCasesListColumns } from "./useGarageCasesListColumns";
+import type { GarageCasesListShared } from "./useGarageCasesListShared";
 
 export interface GarageCasesListTabInput {
+  config: GarageCasesListTabConfig;
+  shared: GarageCasesListShared;
   onOpenExport: () => void;
   onOpenGuide?: () => void;
   /** Mở đối chiếu thu chi bằng Excel cho một phiếu; bỏ trống khi không có quyền. */
   onOpenReconcile?: (item: GarageCaseListItem) => void;
   /** Mở đối chiếu theo kỳ từ menu toolbar; bỏ trống khi không có quyền. */
   onOpenReconcilePeriod?: () => void;
+  /** Nút chính đồng bộ KGara (tab KGara CN2 khi TK2 đang bật và có quyền). */
+  sync?: GarageCasesToolbarSync;
 }
 
 export interface GarageCasesListTab {
   tab: V2ModuleListTab<GarageCaseListItem>;
-  /** Tham số bảng đang gửi lên API; bảng chưa mở lần nào thì rỗng. */
+  /** Tham số bảng đang gửi lên API; bảng chưa mở lần nào thì chỉ có `caseSource`. */
   getTableParams: () => CaseListParams;
-  /** Bộ điều khiển in A4 từ context menu của dòng. */
-  rowPrinter: ReturnType<typeof useGarageCaseRowPrint>["printer"];
-  /** Danh sách ID phiếu đang mở trong drawer so sánh 3 cột (null khi đóng). */
-  compareIds: string[] | null;
-  openCompare: (ids: string[]) => void;
-  closeCompare: () => void;
-  /** Tạo phiếu thu/chi từ các phiếu đang chọn (drawer thu chi do trang gắn). */
-  bulkVoucher: GarageCasesBulkVoucher;
 }
 
-/** Cấu hình tab Phiếu dịch vụ: cột, chế độ xem, dữ liệu và thao tác trên dòng. */
+/** Một tab danh sách phiếu (Phiếu dịch vụ hoặc KGara CN2): cột, chế độ xem, dữ liệu và thao tác. */
 export function useGarageCasesListTab({
+  config,
+  shared,
   onOpenExport,
   onOpenGuide,
   onOpenReconcile,
   onOpenReconcilePeriod,
+  sync,
 }: GarageCasesListTabInput): GarageCasesListTab {
-  const { t, locale } = useV2Translation();
+  const { t } = useV2Translation();
   const canUpdate = useV2HasPermission({
     collection: V2ErpResource.GARAGE,
     action: V2ErpAction.UPDATE,
@@ -85,200 +57,64 @@ export function useGarageCasesListTab({
     collection: V2ErpResource.GARAGE,
     action: V2ErpAction.CREATE,
   });
-  const { open, openNew, openClone } = useGarageCaseOpenParam();
-  const categories = useCaseConfigOptionsQuery().data?.categories;
-  const views = useGarageCaseTableViews(GARAGE_CASES_TABLE_ID);
-  const { statusGroup, setStatusGroup } = useGarageCaseStatusGroup();
-  const [selectedKeys, setSelectedKeys] = React.useState<string[]>([]);
-  const [compareIds, setCompareIds] = React.useState<string[] | null>(null);
-  const openCompare = React.useCallback(
-    (ids: string[]) => setCompareIds(ids.slice(0, MAX_COMPARE_CASES)),
-    [],
+  const { openNew } = useGarageCaseOpenParam();
+  const views = useGarageCaseTableViews(config.tableId);
+  const { statusGroup, setStatusGroup } = useGarageCaseStatusGroup(
+    config.tabKey,
   );
-  const closeCompare = React.useCallback(() => setCompareIds(null), []);
+  const [selectedKeys, setSelectedKeys] = React.useState<string[]>([]);
   React.useEffect(() => {
     setSelectedKeys([]);
   }, [statusGroup]);
-  const tableParams = React.useRef<CaseListParams>({});
+  const { caseSource } = config;
+  const tableParams = React.useRef<CaseListParams>({ caseSource });
   const getTableParams = React.useCallback(() => tableParams.current, []);
-  const { printer: rowPrinter, printRow } = useGarageCaseRowPrint();
-  const bulkVoucher = useGarageCasesBulkVoucher();
+  const { openCompare, bulkVoucher, onListError } = shared;
   const {
     rememberRows,
     openVoucher,
     canCreate: canCreateVoucher,
   } = bulkVoucher;
-
-  const { save, isSaving } = useCaseConfigMutation({
-    onSuccess: () =>
-      toast(
-        t("v2.garageCasesPage.toast.configSaved", "Đã lưu cấu hình phiếu"),
-        "success",
-      ),
-    onError: (error) =>
-      toast(
-        extractV2ApiError(
-          error,
-          t(
-            "v2.garageCasesPage.toast.configFailed",
-            "Không lưu được cấu hình phiếu",
-          ),
-        ),
-        "destructive",
-      ),
-  });
-
-  const onListError = React.useCallback(
-    (error: unknown) =>
-      toast(
-        extractV2ApiError(
-          error,
-          t(
-            "v2.garageCasesPage.toast.loadFailed",
-            "Không tải được danh sách phiếu",
-          ),
-        ),
-        "destructive",
-      ),
-    [t],
-  );
-
-  const columns = React.useMemo(
-    () =>
-      buildGarageCaseColumns({
-        t,
-        locale,
-        categories: categories ?? [],
-        canUpdate,
-        isSaving,
-        onOpenDetail: (item) => open(item.id),
-        renderPaymentDetails: (item, scope) =>
-          React.createElement(GarageCasePaymentDetails, {
-            caseId: item.id,
-            scope,
-          }),
-        onOpenFinancials: (item) =>
-          open(item.id, { tab: GarageCaseDrawerTab.FINANCIALS }),
-        onChangeConfig: (item, payload) => save({ id: item.id, payload }),
-      }),
-    [t, locale, categories, canUpdate, isSaving, open, save],
-  );
-
-  const rowActions = React.useMemo(
-    () =>
-      buildGarageCaseRowActions({
-        t,
-        canUpdate,
-        onOpenDetail: (item) => open(item.id),
-        onOpenMiniView: (item) =>
-          useV2MiniViewStore.getState().openMiniView({
-            docType: "garage_case",
-            recordId: item.id,
-            title: item.caseCode,
-            subtitle: [item.licensePlate, item.customerName]
-              .filter(Boolean)
-              .join(" · "),
-            statusLabel: item.statusName ?? item.status,
-          }),
-        onOpenMiniCanvas: (item) =>
-          useV2MiniViewStore.getState().openMiniView({
-            docType: "traceability_canvas",
-            recordId: item.id,
-            title: `${t("v2.traceability.drawerTitle", "Chứng từ liên kết")}: ${item.caseCode}`,
-            subtitle: [item.licensePlate, item.customerName]
-              .filter(Boolean)
-              .join(" · "),
-            width: 520,
-            height: 380,
-            extraProps: { sourceType: "garage_case" },
-          }),
-        onOpenEdit: (item) => open(item.id, { edit: true }),
-        onOpenFinancials: (item) =>
-          open(item.id, { tab: GarageCaseDrawerTab.FINANCIALS }),
-        canCreate,
-        onClone: (item) => openClone(item.id),
-        onReconcile: onOpenReconcile,
-        onPrint: (item, kind) => {
-          void printRow(item, kind);
-        },
-      }),
-    [t, canUpdate, canCreate, open, openClone, printRow, onOpenReconcile],
-  );
-
-  const handleRowDoubleClick = React.useCallback(
-    (row: GarageCaseListItem) => open(row.id),
-    [open],
-  );
-
-  const fetchOptions = React.useCallback(
-    ({
-      columnKey,
-      search,
-      pageParam,
-      filtersStr,
-    }: {
-      columnKey: string;
-      search: string;
-      pageParam: number;
-      filtersStr?: string;
-    }) =>
-      casesApi.columnOptions({
-        column: columnKey,
-        search,
-        page: pageParam,
-        pageSize: OPTIONS_PAGE_SIZE,
-        filters: filtersStr,
-      }),
-    [],
-  );
+  const { columns, rowActions, onRowDoubleClick, fetchOptions } =
+    useGarageCasesListColumns({
+      caseSource,
+      shared,
+      canUpdate,
+      canCreate,
+      onOpenReconcile,
+    });
 
   const toolbar = React.useMemo(
-    () => ({
-      search: {
-        placeholder: t(
-          "v2.garageCasesPage.search.placeholder",
-          "Tìm số chứng từ, biển số, số khung, khách hàng, SĐT, số tiền…",
-        ),
-      },
-      filterPanel: {},
-      enableFullscreen: true,
-      tableSettings: true,
-      viewModes: views.viewModes,
-      filterGroup: {
-        title: t("v2.table.filterGroupTitle", "Bộ lọc"),
-        items: garageCaseStatusGroupItems(t),
-        activeKey: statusGroup,
-        onChange: setStatusGroup,
-      },
-      bulkActions: buildGarageCasesBulkActions({
+    () =>
+      buildGarageCasesListToolbar({
         t,
-        selectedCount: selectedKeys.length,
-        onCompare: () =>
-          setCompareIds(selectedKeys.slice(0, MAX_COMPARE_CASES)),
-        voucher: {
-          canCreate: canCreateVoucher,
-          onCreate: (type) => openVoucher(type, selectedKeys),
-        },
-      }),
-      create: buildGarageCasesToolbarCreate({
-        t,
-        canCreate,
-        onCreate: () => openNew(),
+        viewModes: views.viewModes,
+        statusGroup,
+        setStatusGroup,
+        selectedKeys,
+        openCompare,
+        voucher: { canCreate: canCreateVoucher, onCreate: openVoucher },
+        create: config.allowCreate
+          ? { canCreate, onCreate: () => openNew() }
+          : undefined,
+        sync,
         onOpenExport,
         onOpenGuide,
         onOpenReconcile: onOpenReconcilePeriod,
       }),
-    }),
     [
       t,
       views.viewModes,
       statusGroup,
       setStatusGroup,
       selectedKeys,
+      openCompare,
       canCreateVoucher,
       openVoucher,
+      config.allowCreate,
       canCreate,
       openNew,
+      sync,
       onOpenExport,
       onOpenGuide,
       onOpenReconcilePeriod,
@@ -287,17 +123,17 @@ export function useGarageCasesListTab({
 
   const tab: V2ModuleListTab<GarageCaseListItem> = React.useMemo(
     () => ({
-      key: GARAGE_CASES_TAB_KEY,
+      key: config.tabKey,
       resetKey: statusGroup,
-      label: t("v2.garageCasesPage.tabs.cases", "Phiếu dịch vụ"),
+      label: t(config.labelKey, config.labelFallback),
       kind: "list",
       table: {
-        tableId: GARAGE_CASES_TABLE_ID,
+        tableId: config.tableId,
         columns,
         getRowKey: (row) => row.id,
         getRowClassName: getGarageCaseRowClassName,
         rowActions,
-        onRowDoubleClick: handleRowDoubleClick,
+        onRowDoubleClick,
         mode: "server",
         fetchOptions,
         preferencesStorage: views.preferencesStorage,
@@ -312,23 +148,33 @@ export function useGarageCasesListTab({
       },
       useData: (query) => {
         const params = React.useMemo(
-          () => toCaseListParams(query, statusGroup),
+          () => toCaseListParams(query, statusGroup, caseSource),
           [query],
         );
         React.useEffect(() => {
           tableParams.current = params;
         }, [params]);
-        const data = useCasesListQuery(query, onListError, statusGroup);
+        const data = useCasesListQuery(
+          query,
+          onListError,
+          statusGroup,
+          caseSource,
+        );
         React.useEffect(() => rememberRows(data.items), [data.items]);
         return data;
       },
     }),
     [
+      config.tabKey,
+      config.labelKey,
+      config.labelFallback,
+      config.tableId,
+      caseSource,
       statusGroup,
       t,
       columns,
       rowActions,
-      handleRowDoubleClick,
+      onRowDoubleClick,
       fetchOptions,
       views.preferencesStorage,
       views.viewPresetStorage,
@@ -339,13 +185,5 @@ export function useGarageCasesListTab({
     ],
   );
 
-  return {
-    tab,
-    getTableParams,
-    rowPrinter,
-    compareIds,
-    openCompare,
-    closeCompare,
-    bulkVoucher,
-  };
+  return { tab, getTableParams };
 }
