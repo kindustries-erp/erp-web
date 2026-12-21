@@ -84,6 +84,11 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
     wantsInvoiceInsuranceRequiredHint:
       "Bắt buộc xuất hóa đơn khi kích hoạt xe bảo hiểm",
     moreInfo: "Thông tin khác",
+    advisor: {
+      placeholder: "Chọn cố vấn",
+      search: "Tìm theo tên hoặc mã nhân viên",
+      empty: "Không có nhân viên phù hợp",
+    },
     fields: {
       licensePlate: "Biển số xe",
       chassisNumber: "Số khung",
@@ -237,6 +242,11 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
     wantsInvoiceInsuranceRequiredHint:
       "Invoice is required when insurance vehicle is enabled",
     moreInfo: "More details",
+    advisor: {
+      placeholder: "Select advisor",
+      search: "Search by employee name or code",
+      empty: "No matching employees",
+    },
     fields: {
       licensePlate: "License plate",
       chassisNumber: "Chassis number",

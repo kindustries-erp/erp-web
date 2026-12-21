@@ -450,3 +450,11 @@ Cùng cơ chế với "Xuất Excel hóa đơn": tạo job nền → tiến đ�
 - Molecule dùng chung `V2CreatableField` (`shared/components/molecules/v2-creatable-field`): nút "+" rồi đến ô chọn. Không truyền `onCreate` thì ẩn nút "+".
 - `useGarageCaseCreate` ghép thay đổi trên nháp mới nhất (`updateDraft`). Vì vậy đổi báo giá và đầu phiếu trong cùng một lần bấm không đè nhau.
 - E2E: `e2e:garage-case-line-cost` (25 kiểm tra), `e2e:garage-cases-v2-entry` (31 kiểm tra).
+
+## Cố vấn dịch vụ mặc định và bản in Quyết toán lệnh (2026-12-21)
+- Ô "Cố vấn dịch vụ" (`GarageCaseHeaderFieldKind.ADVISOR`, `GarageCaseAdvisorInput`) là ô chọn nhân viên đang làm (`GET /api/v2/employees`, `caseAdvisorApi`, `useCaseAdvisorsQuery`). Chọn thì gán cả `advisorName` và `advisorCode` (`applyGarageCaseAdvisor`).
+- Phiếu mới: nguồn điền sẵn chưa có cố vấn thì lấy người đăng nhập (`useGarageCaseCurrentAdvisor`, `withGarageCaseDefaultAdvisor`). Tài khoản chưa gắn nhân viên thì không có mã, chỉ có tên.
+- Side panel (`GarageCaseSidePanel`, `CasesGarageCreateSidePanel`) dùng `GarageCaseAdvisorSelect` để sửa cố vấn.
+- Phiếu xe bảo hiểm có thêm mục in "Quyết toán lệnh" (`GarageCasePrintKind.INSURANCE_SETTLEMENT`, `GarageInsuranceSettlementPrintSheet`). Mục này có cả khi đang nhập (in từ bản nháp) và khi xem. Bảng tổng tách tiền khách trả và bảo hiểm trả (`garageInsuranceSettlementPrint.helper`).
+- Đầu bản in lấy tên, địa chỉ và hotline cố định theo mẫu (`garagePrintCompany.config.ts`); logo lấy từ hồ sơ công ty, không có thì dùng logo mặc định.
+- E2E: `e2e:garage-case-advisor`.

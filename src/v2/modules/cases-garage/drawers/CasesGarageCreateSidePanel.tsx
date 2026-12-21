@@ -11,6 +11,7 @@ import { ProcurementBranchPicker } from "@/v2/core/procurement";
 import { V2Input } from "@/v2/shared/components/atoms/v2-input";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useCaseConfigOptionsQuery } from "../api/queries/useCaseConfigOptionsQuery";
+import { GarageCaseAdvisorSelect } from "../components/garage-case-advisor-select";
 
 export interface CasesGarageCreateSidePanelProps {
   record: GarageCaseDetail;
@@ -84,6 +85,7 @@ export function CasesGarageCreateSidePanel({
             draft: headerDraft,
             errors: headerErrors,
             onChange: onHeaderChange,
+            advisorSelect: GarageCaseAdvisorSelect,
           }}
           notesField={
             <GarageCaseNotesField

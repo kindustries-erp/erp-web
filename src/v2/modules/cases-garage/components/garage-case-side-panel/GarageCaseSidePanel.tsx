@@ -17,6 +17,7 @@ import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useCaseConfigOptionsQuery } from "../../api/queries/useCaseConfigOptionsQuery";
+import { GarageCaseAdvisorSelect } from "../garage-case-advisor-select";
 import type { GarageCaseConfigFormState } from "../../hooks/useGarageCaseConfigEdit";
 import {
   GarageCaseCompletionNoteField,
@@ -128,7 +129,11 @@ export function GarageCaseSidePanel({
           }
           hideCustomer={!financialsOnly}
           hideVehicle={!financialsOnly}
-          headerEdit={!financialsOnly ? headerEdit : undefined}
+          headerEdit={
+            !financialsOnly && headerEdit
+              ? { ...headerEdit, advisorSelect: GarageCaseAdvisorSelect }
+              : undefined
+          }
           statusSlot={<GarageCaseStatusBadge status={record.statusName} />}
           notesField={
             form ? <GarageCaseInternalNoteField form={form} /> : undefined

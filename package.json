@@ -39,6 +39,7 @@
     "e2e:garage-cases-clone": "node e2e/garage-cases-clone.e2e.mjs",
     "e2e:garage-case-customer-name-suggest": "node e2e/garage-case-customer-name-suggest.e2e.mjs",
     "e2e:garage-case-plate-suggest": "node e2e/garage-case-plate-suggest.e2e.mjs",
+    "e2e:garage-case-advisor": "node e2e/garage-case-advisor.e2e.mjs",
     "e2e:garage-case-line-cost": "node e2e/garage-case-line-cost.e2e.mjs",
     "e2e:garage-cases-v2-print": "node e2e/garage-cases-v2-print.e2e.mjs",
     "e2e:vehicle-receptions-garage": "node e2e/vehicle-receptions-garage.e2e.mjs",
