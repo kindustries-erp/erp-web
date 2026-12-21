@@ -137,6 +137,13 @@ export function CasesGarageDrawer(props: CasesGarageDrawerProps) {
       onRightPanelCollapseChange={setCollapsed}
       size={V2DrawerSize.XL}
       layout={V2DrawerLayout.TWO_COLUMNS}
+      // Tab Chi tiết (desktop): thân drawer cố định, chỉ bảng Hạng mục và cột phải tự cuộn.
+      fillHeight={
+        !createMode &&
+        !loading &&
+        !isMobile &&
+        section === GarageCaseDrawerSection.DETAIL
+      }
       icon={props.icon}
       title={resolvedTitle}
       subtitle={props.subtitle}

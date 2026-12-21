@@ -47,6 +47,25 @@ describe("V2DrawerLinesTable", () => {
     expect(container.querySelector("thead")?.className).toContain("sticky");
   });
 
+  it("fillHeight: vùng cuộn giãn theo khung cha, bỏ maxHeight", () => {
+    const { container } = render(
+      <V2DrawerLinesTable
+        ariaLabel="demo"
+        columns={columns}
+        rows={rows}
+        getRowKey={(r) => r.id}
+        renderCell={() => "x"}
+        maxHeight="320px"
+        fillHeight
+      />,
+    );
+    const scroller = container.firstElementChild as HTMLElement;
+    expect(scroller.className).toContain("flex-1");
+    expect(scroller.className).toContain("min-h-0");
+    expect(scroller.className).toContain("overflow-auto");
+    expect(scroller.style.maxHeight).toBe("");
+  });
+
   it("ô nội dung dài được phép xuống dòng, ô số thì không", () => {
     render(
       <V2DrawerLinesTable

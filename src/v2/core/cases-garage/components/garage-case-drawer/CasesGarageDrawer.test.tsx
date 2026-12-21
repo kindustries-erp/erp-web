@@ -210,4 +210,18 @@ describe("GarageCaseDrawer", () => {
       ),
     ).toBe(true);
   });
+
+  it("tab Chi tiết bật fillHeight: nội dung tab giãn hết chiều cao; tab khác thì không", () => {
+    const { rerender } = render(<GarageCaseDrawer {...props()} />);
+    const body = screen.getByTestId("garage-case-drawer-detail-body");
+    expect(body.className).toContain("lg:flex-1");
+    expect(body.closest(".flex-1.min-h-0.flex.flex-col")).toBeTruthy();
+    rerender(
+      <GarageCaseDrawer
+        {...props({ section: GarageCaseDrawerSection.FINANCIALS })}
+      />,
+    );
+    const financials = screen.getByText("noi-dung-tai-chinh");
+    expect(financials.closest(".shrink-0")).toBeTruthy();
+  });
 });

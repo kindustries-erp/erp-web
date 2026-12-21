@@ -7,7 +7,10 @@ import {
   caseLine,
 } from "../../garage-case-quote/mocks/garageQuote.fixture";
 import { createGarageCaseEntryDraft } from "../garageCaseEntryDraft.helper";
-import { GarageCaseEntryView } from "./GarageCaseEntryView";
+import {
+  GarageCaseEntryLayout,
+  GarageCaseEntryView,
+} from "./GarageCaseEntryView";
 
 vi.mock("@/v2/core/garage-customers/api/garageCustomersApi", async (orig) => ({
   ...(await orig<object>()),
@@ -33,6 +36,48 @@ const record = caseDetail({
 });
 
 describe("GarageCaseEntryView", () => {
+  it("FIXED: Xuất HĐ & Báo giá lên trên bảng, bảng Hạng mục giãn và chỉ bảng cuộn", () => {
+    render(
+      <GarageCaseEntryView
+        record={record}
+        layout={GarageCaseEntryLayout.FIXED}
+        topAside={<div data-testid="top-aside" />}
+        footer={<div data-testid="footer" />}
+      />,
+    );
+    const root = screen.getByTestId("garage-case-entry-view");
+    const section = (key: string) =>
+      root.querySelector(`[data-section-key="${key}"]`) as HTMLElement;
+    const before = (a: string, b: string) =>
+      section(a).compareDocumentPosition(section(b)) &
+      Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(before("customer", "insurance")).toBeTruthy();
+    expect(before("quote", "lines")).toBeTruthy();
+    const top = root.firstElementChild as HTMLElement;
+    expect(top.className).toContain("lg:shrink-0");
+    expect(top.contains(section("insurance"))).toBe(true);
+    expect(root.className).toContain("lg:flex-1");
+    expect(section("lines").className).toContain("lg:flex-1");
+    expect(screen.getByTestId("garage-case-entry-lines").className).toContain(
+      "flex-1",
+    );
+    expect(root.lastElementChild?.contains(screen.getByTestId("footer"))).toBe(
+      true,
+    );
+  });
+
+  it("FLOW (mặc định): Hạng mục đứng trước Xuất HĐ & Báo giá", () => {
+    render(<GarageCaseEntryView record={record} />);
+    const root = screen.getByTestId("garage-case-entry-view");
+    const lines = root.querySelector('[data-section-key="lines"]')!;
+    const insurance = root.querySelector('[data-section-key="insurance"]')!;
+    expect(
+      lines.compareDocumentPosition(insurance) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(root.className).not.toContain("lg:flex-1");
+  });
+
   it("topAside nằm ở hàng đầu, bottomAside nằm ở hàng dưới sau báo giá", () => {
     render(
       <GarageCaseEntryView

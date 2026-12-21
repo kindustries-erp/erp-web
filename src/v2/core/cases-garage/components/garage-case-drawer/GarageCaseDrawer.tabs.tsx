@@ -29,6 +29,7 @@ export function buildGarageCaseDrawerTabs(
           <div
             ref={detailAnchorRef}
             data-testid="garage-case-drawer-detail-body"
+            className="lg:flex lg:min-h-0 lg:flex-1 lg:flex-col"
           >
             {detailContent}
           </div>

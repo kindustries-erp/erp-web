@@ -266,7 +266,11 @@ describe("GarageCaseDetailDrawer", () => {
     expect(left).not.toHaveTextContent(
       /Thuộc tính mặc định|Default attributes/,
     );
-    expect(left).toHaveTextContent(
+    // Bố cục cố định: Tổng kết nằm ở cột phải, cột trái chỉ còn ô nhập và bảng Hạng mục.
+    expect(left).not.toHaveTextContent(
+      /Tổng kết & cơ cấu chi phí|Quote summary & cost structure/,
+    );
+    expect(right).toHaveTextContent(
       /Tổng kết & cơ cấu chi phí|Quote summary & cost structure/,
     );
 

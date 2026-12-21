@@ -18,6 +18,7 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useCaseConfigOptionsQuery } from "../../api/queries/useCaseConfigOptionsQuery";
 import { GarageCaseAdvisorSelect } from "../garage-case-advisor-select";
+import { GarageCaseStockIssuePanel } from "../garage-case-stock-issue-panel";
 import type { GarageCaseConfigFormState } from "../../hooks/useGarageCaseConfigEdit";
 import {
   GarageCaseCompletionNoteField,
@@ -28,8 +29,9 @@ export type GarageCaseQuickFocus = "classification";
 
 /**
  * Phần của cột phải:
- * - `detail-right`: cột phải 2-column tab Chi tiết (cảnh báo, Thông tin chung, Thuộc tính mặc định, Hiệu quả kinh doanh).
- * - `summary`: chỉ section Tổng kết & cơ cấu chi phí (đặt ở cuối cột trái).
+ * - `detail-right`: cột phải 2-column tab Chi tiết (cảnh báo, Thông tin chung, Thuộc tính mặc định, Hiệu quả kinh doanh,
+ *   Tổng kết & cơ cấu chi phí, Phiếu xuất kho), cuộn riêng để bảng Hạng mục bên trái đứng yên.
+ * - `summary`: chỉ section Tổng kết & cơ cấu chi phí (bản rộng).
  * - `top` / `bottom` / `footer`: giữ tương thích phân mảnh theo vùng.
  */
 export type GarageCaseSidePanelPart =
@@ -111,7 +113,8 @@ export function GarageCaseSidePanel({
   const showTop = !part || part === "top" || part === "detail-right";
   const showBottom = !part || part === "bottom" || part === "detail-right";
   const showPerformance = !part || part === "footer" || part === "detail-right";
-  const showSummary = !part || part === "footer" || part === "summary";
+  const showSummary =
+    !part || part === "footer" || part === "summary" || part === "detail-right";
   return (
     <>
       {showTop && <GarageCaseWarningsSection codes={record.dataWarnings} />}
@@ -171,6 +174,9 @@ export function GarageCaseSidePanel({
           </V2Stack>
         </DrawerSection>
       )}
+      {part === "detail-right" && record.stockIssue ? (
+        <GarageCaseStockIssuePanel issue={record.stockIssue} />
+      ) : null}
     </>
   );
 }
