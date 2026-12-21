@@ -27,7 +27,7 @@ export const accountingGuideVi = {
       "Chưa có PDF gốc thì xem “Thông tin tra cứu” để lấy từ cổng của nhà cung cấp hóa đơn.",
     ],
   },
-  cashflow: {
+  "cashflow-management": {
     purpose:
       "Quản lý tiền ngân hàng và tiền mặt: nhập sao kê, phân loại giao dịch và ghép với hóa đơn.",
     steps: [

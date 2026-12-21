@@ -7,7 +7,7 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 
 ## 1. Phạm vi
 
-- Trang chạy song song V1 (`/cashflow`, giữ nguyên). Chỉ admin; `ai-test-admin` khi chạy dev. Menu mục KẾ TOÁN "Sao kê & sổ quỹ (v2)".
+- Trang `/cashflow-management` (trước là `/cashflow-management-v2`), ai có quyền đọc `bank_statements` hoặc `cash_statements` đều thấy; nút tạo/sửa theo quyền từng nguồn. Trang V1 cũ đổi thành `/cashflow-legacy`, chỉ `admin@` và `admin-*@liouni.com`. Menu mục KẾ TOÁN "Sao kê & sổ quỹ".
 - Chưa có (đợt sau): hạch toán, tab Tổng quan, danh mục tài khoản/sổ quỹ, link từ phía hóa đơn, gắn phiếu garage, sửa category.
 - Không gọi API `bank-transactions-core`.
 

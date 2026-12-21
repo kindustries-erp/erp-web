@@ -32,7 +32,7 @@ export const v2En: V2Dictionary = {
         erpBom: "BOM",
         erpProduction: "Production",
         erpInvoices: "Invoices",
-        cashflow: "Cash Flow",
+        cashflow: "Cash Flow (legacy)",
         loans: "Loans & Cashflow",
         spreadsheetPersonal: "Personal Spreadsheets",
         catalog: "General Settings",

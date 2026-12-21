@@ -588,12 +588,12 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     // 8. Kế toán
     if (showAccounting) {
       const items: V2SidebarItem[] = [];
-      if (showCashflow) {
+      if (showCashflow && isAdminEmail) {
         items.push({
-          id: "cashflow",
-          label: t("nav.items.cashflow", "Dòng tiền"),
+          id: "cashflow-legacy",
+          label: t("nav.items.cashflow", "Dòng tiền (legacy)"),
           icon: Wallet,
-          href: "/cashflow",
+          href: "/cashflow-legacy",
         });
       }
       if (showCashflow) {

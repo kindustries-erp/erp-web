@@ -28,7 +28,7 @@ export const navEn = {
     home: "Home",
     dashboard: "Dashboard",
     cashflowDashboard: "Cashflow Dashboard",
-    cashflow: "Cash Flow",
+    cashflow: "Cash Flow (legacy)",
     loans: "Loans & Cashflow",
     spreadsheetPersonal: "Personal Spreadsheets",
     cashflowOverview: "Overview",

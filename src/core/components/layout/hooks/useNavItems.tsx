@@ -462,9 +462,12 @@ export function useNavItems(): NavSearchItem[] {
 
     // 7. Accounting (Kế toán)
     const accountingSection = t("nav.sections.accounting");
-    if (canReadCashflow || canReadBankStatements || canReadCashStatements) {
+    if (
+      isAdminEmail &&
+      (canReadCashflow || canReadBankStatements || canReadCashStatements)
+    ) {
       items.push({
-        key: "cashflow",
+        key: "cashflow-legacy",
         label: t("nav.items.cashflow"),
         section: accountingSection,
         keywords: [

@@ -13,7 +13,11 @@ export interface RouteConfig {
 
 export const ROUTES: RouteConfig[] = [
   { key: "dashboard", label: "Bảng điều khiển", group: "dashboard" },
-  { key: "cashflow", label: "Tổng hợp dòng tiền", group: "cashflow" },
+  {
+    key: "cashflow-legacy",
+    label: "Tổng hợp dòng tiền (legacy)",
+    group: "cashflow",
+  },
   { key: "cashflow-vouchers", label: "Phiếu thu chi", group: "cashflow" },
   { key: "bank-statement", label: "Sao kê Ngân hàng", group: "cashflow" },
   { key: "cash-statement", label: "Sao kê Tiền mặt", group: "cashflow" },

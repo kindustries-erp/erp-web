@@ -3,7 +3,7 @@ export type PageKey =
   | "dashboard"
   | "loans"
   | "spreadsheet-personal"
-  | "cashflow"
+  | "cashflow-legacy"
   | "cashflow-vouchers"
   | "cash-fund"
   | "bank-deposit"

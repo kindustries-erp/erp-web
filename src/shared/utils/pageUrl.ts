@@ -15,7 +15,7 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "opex",
   "loans",
   "spreadsheet-personal",
-  "cashflow",
+  "cashflow-legacy",
   "purchasing",
   "erp-inventory-stock",
   "erp-inventory-tracking",
@@ -117,7 +117,7 @@ const LEGACY_SLUGS: Record<string, PageKey> = {
   attachments: "file-attachments",
   // slug module V2 (trước đây /v2/file-attachments) cũng về URL chính
   "file-attachments-management": "file-attachments",
-  "cashflow-dashboard": "cashflow",
+  "cashflow-dashboard": "cashflow-legacy",
   "mua-hang": "purchasing",
   kho: "erp-inventory-stock",
   "email-hop-thu": "email-inbox",

@@ -588,4 +588,22 @@ describe("useV2AdaptedNavSections - sao kê & sổ quỹ V2", () => {
     expect(find("user@example.com")?.href).toBe("/cashflow-management");
     expect(find("admin@liouni.com")?.href).toBe("/cashflow-management");
   });
+
+  it("Dòng tiền (legacy) chỉ admin thấy, trỏ /cashflow-legacy", () => {
+    const findLegacy = (email: string) => {
+      mockEmployeeEmail = email;
+      vi.mocked(useHasPermission).mockImplementation(
+        (resource) => resource === ErpResource.CASH_STATEMENTS,
+      );
+      const { result } = renderHook(() => useV2AdaptedNavSections());
+      return findNavChild(
+        result.current.flatMap((s) => s.items),
+        "cashflow-legacy",
+      );
+    };
+    expect(findLegacy("user@example.com")).toBeUndefined();
+    expect(findLegacy("admin-ketoan@liouni.com")?.href).toBe(
+      "/cashflow-legacy",
+    );
+  });
 });

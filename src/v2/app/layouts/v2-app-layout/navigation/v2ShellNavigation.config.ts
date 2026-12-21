@@ -495,11 +495,12 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
     fallback: "KẾ TOÁN",
     items: [
       {
-        id: "cashflow",
+        id: "cashflow-legacy",
         labelKey: "v2.nav.items.cashflow",
-        fallback: "Dòng tiền",
+        fallback: "Dòng tiền (legacy)",
         icon: Wallet,
-        href: "/cashflow",
+        href: "/cashflow-legacy",
+        adminOnly: true,
         permission: [
           {
             collection: V2ErpResource.BANK_STATEMENTS,

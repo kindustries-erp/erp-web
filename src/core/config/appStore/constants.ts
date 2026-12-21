@@ -215,7 +215,7 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     group: "accounting",
   },
   "email-inbox": { labelKey: "nav.items.emailInbox", group: "system" },
-  cashflow: {
+  "cashflow-legacy": {
     labelKey: "nav.items.cashflow",
     group: "accounting",
   },
@@ -425,7 +425,7 @@ export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
     ["bankStatement.cashTitle"],
   ],
   "email-inbox": [["nav.items.system"], ["nav.items.emailInbox"]],
-  cashflow: [["breadcrumb.accounting"], ["nav.items.cashflow"]],
+  "cashflow-legacy": [["breadcrumb.accounting"], ["nav.items.cashflow"]],
   "cashflow-management": [
     ["breadcrumb.accounting"],
     ["nav.items.cashflowManagement"],

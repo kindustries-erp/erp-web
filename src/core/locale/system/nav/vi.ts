@@ -28,7 +28,7 @@ export const navVi = {
     home: "Trang chủ",
     dashboard: "Tổng quan",
     cashflowDashboard: "Tổng quan dòng tiền",
-    cashflow: "Dòng tiền",
+    cashflow: "Dòng tiền (legacy)",
     loans: "Khoản vay & Dòng tiền",
     spreadsheetPersonal: "Bảng tính cá nhân",
     cashflowOverview: "Tổng hợp",

@@ -78,9 +78,9 @@ export const HOME_EDGES: WorkflowCanvasEdge[] = [
   edge("garage-cashflow", "garage-opex", "garage"),
   // invoice-debts đọc erp_invoices; cashflow-invoice-link; posting-flow-finance (hai adapter)
   edge("erp-invoices", "invoice-debts", "finance"),
-  edge("cashflow", "erp-invoices", "finance"),
+  edge("cashflow-management", "erp-invoices", "finance"),
   edge("erp-invoices", "journal-entry", "finance"),
-  edge("cashflow", "journal-entry", "finance"),
+  edge("cashflow-management", "journal-entry", "finance"),
   edge("posting-rules-finance", "journal-entry", "finance"),
   // vinfast_parts_ledger.invoice_id
   edge("erp-invoices", "vinfast-parts-stock", "finance"),

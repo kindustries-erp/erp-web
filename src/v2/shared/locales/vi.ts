@@ -31,7 +31,7 @@ export const v2Vi = {
         erpBom: "BOM",
         erpProduction: "Sản xuất",
         erpInvoices: "Hóa đơn",
-        cashflow: "Dòng tiền",
+        cashflow: "Dòng tiền (legacy)",
         loans: "Khoản vay & Dòng tiền",
         spreadsheetPersonal: "Bảng tính cá nhân",
         catalog: "Thiết lập chung",

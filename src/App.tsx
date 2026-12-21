@@ -456,7 +456,8 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   loans: LoansListPage,
   "spreadsheet-personal": SpreadsheetPersonalPage,
   "inventory-dashboard": InventoryDashboard,
-  cashflow: () => <BankStatementPage initialTab="dashboard" />,
+  "cashflow-legacy": () =>
+    adminOnly(<BankStatementPage initialTab="dashboard" />),
   purchasing: MuaHang,
   "erp-inventory-stock": InventoryStockPage,
   "erp-inventory-tracking": InventoryTrackingPage,
