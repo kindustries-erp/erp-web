@@ -11,6 +11,8 @@ import { TableColumnAlign } from "@/v2/shared/types/v2-table";
 import { cn } from "@/v2/shared/utils/cn";
 import type { V2Column } from "../V2StandardTable.type";
 
+const HOVER_TOOLTIP_DELAY_MS = 350;
+
 export const ALIGN_CLASS: Record<TableColumnAlign, string> = {
   [TableColumnAlign.LEFT]: "text-left",
   [TableColumnAlign.CENTER]: "text-center",
@@ -38,6 +40,18 @@ function V2TableDataCellInner<T>({
     ignoreNested: true,
   });
   const [tooltipMounted, setTooltipMounted] = React.useState(false);
+  const hoverTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
+
+  const clearHoverTimer = React.useCallback(() => {
+    if (hoverTimerRef.current !== null) {
+      clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+  }, []);
+
+  React.useEffect(() => clearHoverTimer, [clearHoverTimer]);
 
   const handleRevealTooltip = React.useCallback(() => {
     if (isUtilityCell || tooltipMounted) return;
@@ -47,12 +61,24 @@ function V2TableDataCellInner<T>({
     }
   }, [isUtilityCell, tooltipMounted, ellipsis]);
 
+  const handleMouseEnter = React.useCallback(() => {
+    if (isUtilityCell || tooltipMounted) return;
+    clearHoverTimer();
+    hoverTimerRef.current = setTimeout(() => {
+      hoverTimerRef.current = null;
+      handleRevealTooltip();
+    }, HOVER_TOOLTIP_DELAY_MS);
+  }, [isUtilityCell, tooltipMounted, clearHoverTimer, handleRevealTooltip]);
+
   const cellNode = (
     <TableCell
       ref={isUtilityCell ? undefined : ellipsis.targetRef}
       style={{ width: size }}
       onMouseEnter={
-        isUtilityCell || tooltipMounted ? undefined : handleRevealTooltip
+        isUtilityCell || tooltipMounted ? undefined : handleMouseEnter
+      }
+      onMouseLeave={
+        isUtilityCell || tooltipMounted ? undefined : clearHoverTimer
       }
       onFocus={
         isUtilityCell || tooltipMounted ? undefined : handleRevealTooltip

@@ -12,7 +12,7 @@ export interface V2TooltipProps {
   align?: V2PopoverAlign | `${V2PopoverAlign}`;
   /** Khoảng cách từ trigger đến panel tooltip (px) (mặc định: 6) */
   sideOffset?: number;
-  /** Độ trễ trước khi hiện (ms) (mặc định: 200) */
+  /** Độ trễ trước khi hiện (ms) (mặc định: 350) */
   delayDuration?: number;
   /** Vô hiệu hóa tooltip */
   disabled?: boolean;
