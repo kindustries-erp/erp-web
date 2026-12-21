@@ -2,14 +2,14 @@ import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { caseReconciliationApi } from "../api/caseReconciliationApi";
+import { reconciliationGarageApi } from "../api/reconciliationGarageApi";
 import {
   GARAGE_RECON_TEXT_SCOPE,
-  useGarageCaseReconciliationPort,
-} from "./useGarageCaseReconciliationPort";
+  useReconciliationGaragePort,
+} from "./useReconciliationGaragePort";
 
-vi.mock("../api/caseReconciliationApi", () => ({
-  caseReconciliationApi: {
+vi.mock("../api/reconciliationGarageApi", () => ({
+  reconciliationGarageApi: {
     exportFile: vi.fn(),
     preview: vi.fn(),
     apply: vi.fn(),
@@ -23,7 +23,7 @@ vi.mock("../api/caseReconciliationApi", () => ({
 vi.mock("@/v2/core/export-jobs", () => ({ saveBlob: vi.fn() }));
 import { saveBlob } from "@/v2/core/export-jobs";
 
-const api = vi.mocked(caseReconciliationApi);
+const api = vi.mocked(reconciliationGarageApi);
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
   <QueryClientProvider client={new QueryClient()}>
@@ -33,11 +33,11 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
 
 beforeEach(() => vi.clearAllMocks());
 
-describe("useGarageCaseReconciliationPort", () => {
+describe("useReconciliationGaragePort", () => {
   it("một PDV: export theo caseId, lịch sử lọc PDV, có textScope", async () => {
     api.exportFile.mockResolvedValue({ blob: new Blob(), fileName: "a.xlsx" });
     const { result } = renderHook(
-      () => useGarageCaseReconciliationPort({ caseId: "c1" }),
+      () => useReconciliationGaragePort({ caseId: "c1" }),
       { wrapper },
     );
     expect(result.current.textScope).toBe(GARAGE_RECON_TEXT_SCOPE);
@@ -74,7 +74,7 @@ describe("useGarageCaseReconciliationPort", () => {
         },
       ],
     });
-    const { result } = renderHook(() => useGarageCaseReconciliationPort({}), {
+    const { result } = renderHook(() => useReconciliationGaragePort({}), {
       wrapper,
     });
     await result.current.exportFile({
@@ -98,8 +98,10 @@ describe("useGarageCaseReconciliationPort", () => {
       blob: new Blob(["r"]),
       fileName: "a-ket-qua.xlsx",
     });
-    api.discard.mockResolvedValue({ batchId: "b1", status: "DISCARDED" });
-    const { result } = renderHook(() => useGarageCaseReconciliationPort({}), {
+    api.discard.mockResolvedValue({
+      data: { batchId: "b1", status: "DISCARDED" },
+    } as never);
+    const { result } = renderHook(() => useReconciliationGaragePort({}), {
       wrapper,
     });
     await result.current.discard!("b1");

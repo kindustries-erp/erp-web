@@ -9,9 +9,9 @@ import "../../cashflowManagement.locale";
 import type { CashflowSourceType } from "../../api/dtos/cashflowManagement.dto";
 import { useCashflowAccountRowsQuery } from "../../api/queries/useCashflowManagementQueries";
 import { toExportAccounts } from "../cashflow-export-drawer/CashflowExportDrawer.helper";
-import { useCashflowReconciliationPort } from "./useCashflowReconciliationPort";
+import { useReconciliationFinancePort } from "./useReconciliationFinancePort";
 
-export interface CashflowReconciliationDrawerProps {
+export interface ReconciliationFinanceDrawerProps {
   open: boolean;
   sourceType: CashflowSourceType;
   /** Tài khoản/sổ quỹ đang lọc ở bảng. */
@@ -25,11 +25,11 @@ const toDay = (date: Date) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
 /** Đối chiếu sao kê/sổ quỹ với số đang cấn bằng file Excel. */
-export const CashflowReconciliationDrawer: React.FC<
-  CashflowReconciliationDrawerProps
+export const ReconciliationFinanceDrawer: React.FC<
+  ReconciliationFinanceDrawerProps
 > = ({ open, sourceType, defaultAccountId, canUpdate, onClose }) => {
   const { t } = useV2Translation();
-  const port = useCashflowReconciliationPort(sourceType);
+  const port = useReconciliationFinancePort(sourceType);
   const state = useReconciliationPanel(port, open);
   const accounts = useCashflowAccountRowsQuery(sourceType, open);
   const options = React.useMemo(
@@ -85,4 +85,4 @@ export const CashflowReconciliationDrawer: React.FC<
     </V2StandardDrawer>
   );
 };
-CashflowReconciliationDrawer.displayName = "CashflowReconciliationDrawer";
+ReconciliationFinanceDrawer.displayName = "ReconciliationFinanceDrawer";

@@ -2,9 +2,9 @@ import { registerV2ModuleLocale } from "@/v2/shared/locales";
 
 /**
  * Chữ riêng của đối chiếu thu chi PDV. Key nào có ở đây thay chữ chung `v2.reconciliation.*`
- * (port đặt `textScope = "v2.garageCaseReconciliation"`).
+ * (port đặt `textScope = "v2.reconciliationGarage"`).
  */
-export const garageCaseReconciliationLocale = {
+export const reconciliationGarageLocale = {
   vi: {
     button: "Đối chiếu thu chi",
     title: "Đối chiếu thu chi phiếu dịch vụ",
@@ -175,7 +175,4 @@ export const garageCaseReconciliationLocale = {
   },
 };
 
-registerV2ModuleLocale(
-  "garageCaseReconciliation",
-  garageCaseReconciliationLocale,
-);
+registerV2ModuleLocale("reconciliationGarage", reconciliationGarageLocale);

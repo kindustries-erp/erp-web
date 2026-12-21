@@ -51,10 +51,7 @@ export function buildGarageCasesToolbarCreate({
           ? [
               {
                 key: "reconcile",
-                label: t(
-                  "v2.garageCaseReconciliation.button",
-                  "Đối chiếu thu chi",
-                ),
+                label: t("v2.reconciliationGarage.button", "Đối chiếu thu chi"),
                 icon: <FileCheck2 className={ICON} />,
                 onClick: onOpenReconcile,
               },

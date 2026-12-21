@@ -2,6 +2,7 @@ import type {
   ReconciliationHistoryPage,
   ReconciliationRevertResult,
 } from "@/v2/core/reconciliation";
+import { flowRequest } from "@/v2/shared/api/flowResult";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import type {
   GarageReconApiChange,
@@ -13,7 +14,7 @@ import { fileNameOf, readBlobError } from "./garageRequest";
 
 export { fileNameOf };
 
-export const CASE_RECONCILIATION_BASE =
+export const RECONCILIATION_GARAGE_BASE =
   "/api/v2/cashflow-garage/reconciliation";
 const HISTORY_LIMIT = 20;
 
@@ -21,14 +22,14 @@ const blobGet = (url: string) =>
   v2HttpClient.get<Blob>(url, { responseType: "blob" }).catch(readBlobError);
 
 /** Đối chiếu thu chi phiếu dịch vụ bằng file Excel. Không gửi chi nhánh: garage coi chi nhánh là field tùy chọn. */
-export const caseReconciliationApi = {
+export const reconciliationGarageApi = {
   exportFile: async (scope: GarageReconScope) => {
     const body =
       "dateFrom" in scope
         ? { dateFrom: scope.dateFrom, dateTo: scope.dateTo }
         : { caseIds: [scope.caseId] };
     const res = await v2HttpClient
-      .post<Blob>(`${CASE_RECONCILIATION_BASE}/export`, body, {
+      .post<Blob>(`${RECONCILIATION_GARAGE_BASE}/export`, body, {
         responseType: "blob",
       })
       .catch(readBlobError);
@@ -44,33 +45,32 @@ export const caseReconciliationApi = {
     const form = new FormData();
     form.append("file", file, file.name);
     const { data } = await v2HttpClient.post<GarageReconApiDiff>(
-      `${CASE_RECONCILIATION_BASE}/preview`,
+      `${RECONCILIATION_GARAGE_BASE}/preview`,
       form,
       // v2HttpClient mặc định JSON: thiếu header này axios biến FormData thành JSON.
       { headers: { "Content-Type": "multipart/form-data" } },
     );
     return data;
   },
-  apply: async (batchId: string, changeIds: string[]) =>
-    (
-      await v2HttpClient.post<{ applied: number }>(
-        `${CASE_RECONCILIATION_BASE}/${batchId}/apply`,
-        { changeIds },
-      )
-    ).data,
+  /** Lệnh ghi trả `FlowResult`; phiếu của PDV đổi sau xem trước thì 400 kèm `issues`. */
+  apply: (batchId: string, changeIds: string[]) =>
+    flowRequest<{ batchId: string; applied: number; voucherIds: string[] }>({
+      url: `${RECONCILIATION_GARAGE_BASE}/${batchId}/apply`,
+      body: { changeIds },
+    }),
   history: async (page: number, caseId?: string) =>
     (
       await v2HttpClient.get<ReconciliationHistoryPage>(
-        `${CASE_RECONCILIATION_BASE}/history`,
+        `${RECONCILIATION_GARAGE_BASE}/history`,
         { params: { page, limit: HISTORY_LIMIT, caseId } },
       )
     ).data,
   downloadFile: async (batchId: string) =>
-    (await blobGet(`${CASE_RECONCILIATION_BASE}/${batchId}/file`)).data,
+    (await blobGet(`${RECONCILIATION_GARAGE_BASE}/${batchId}/file`)).data,
   /** File kết quả sau khi áp: file upload kèm cột "Kết quả" từng dòng. */
   downloadResult: async (batchId: string) => {
     const res = await blobGet(
-      `${CASE_RECONCILIATION_BASE}/${batchId}/file?variant=result`,
+      `${RECONCILIATION_GARAGE_BASE}/${batchId}/file?variant=result`,
     );
     return {
       blob: res.data,
@@ -80,20 +80,19 @@ export const caseReconciliationApi = {
       ),
     };
   },
-  discard: async (batchId: string) =>
-    (
-      await v2HttpClient.post<{ batchId: string; status: string }>(
-        `${CASE_RECONCILIATION_BASE}/${batchId}/discard`,
-      )
-    ).data,
-  revert: async (batchId: string, dryRun: boolean) =>
-    (
-      await v2HttpClient.post<{
-        batchId: string;
-        revertable: GarageReconApiChange[];
-        skipped: GarageReconApiChange[];
-      }>(`${CASE_RECONCILIATION_BASE}/${batchId}/revert`, { dryRun })
-    ).data,
+  discard: (batchId: string) =>
+    flowRequest<{ batchId: string; status: "DISCARDED" }>({
+      url: `${RECONCILIATION_GARAGE_BASE}/${batchId}/discard`,
+    }),
+  revert: (batchId: string, dryRun: boolean) =>
+    flowRequest<{
+      batchId: string;
+      revertable: GarageReconApiChange[];
+      skipped: GarageReconApiChange[];
+    }>({
+      url: `${RECONCILIATION_GARAGE_BASE}/${batchId}/revert`,
+      body: { dryRun },
+    }),
 };
 
 export type { ReconciliationRevertResult };

@@ -1,8 +1,6 @@
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
-import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import type {
   ReconciliationBatch,
   ReconciliationPort,
@@ -10,6 +8,7 @@ import type {
 } from "../../../domain/types/reconciliation.types";
 import { defaultSelection } from "../../../domain/rules/reconciliationChange.rule";
 import { scopedReconciliationText } from "../../../domain/rules/reconciliationText.rule";
+import { useReconciliationFeedback } from "./ReconciliationPanel.feedback";
 
 /**
  * State và thao tác đối chiếu. Người gọi giữ hook để đặt nút "Áp dụng" ở footer drawer.
@@ -20,7 +19,6 @@ export function useReconciliationPanel(
   enabled = true,
 ) {
   const { t } = useV2Translation();
-  const showToast = useV2ToastStore((s) => s.showToast);
   const client = useQueryClient();
   const [page, setPage] = React.useState(1);
   const [preview, setPreview] = React.useState<ReconciliationDiff | null>(null);
@@ -29,6 +27,9 @@ export function useReconciliationPanel(
   const [confirming, setConfirming] = React.useState(false);
   // Drawer xem trước toàn bộ file (module trả `review`): tự mở sau upload, đóng rồi mở lại được.
   const [reviewOpen, setReviewOpen] = React.useState(false);
+  const k = scopedReconciliationText(t, port.textScope);
+  const { fail, done, ...feedback } = useReconciliationFeedback(k);
+  const clearFeedback = feedback.clear;
   // Tăng mỗi lần đóng hoặc đổi nguồn: upload trả về muộn của lượt cũ thì bỏ.
   const session = React.useRef(0);
   const reset = React.useCallback(() => {
@@ -39,16 +40,10 @@ export function useReconciliationPanel(
     setReviewOpen(false);
     setTab("file");
     setPage(1);
-  }, []);
+    clearFeedback();
+  }, [clearFeedback]);
   const scope = port.queryKey.join("|");
   React.useEffect(() => reset, [scope, reset]);
-  const k = scopedReconciliationText(t, port.textScope);
-  const fail = (key: string) => (error: unknown) =>
-    showToast({
-      title: extractV2ApiError(error, k(key)),
-      variant: "destructive",
-    });
-  const done = (title: string) => showToast({ title, variant: "success" });
   const refresh = () => {
     void client.invalidateQueries({ queryKey: port.queryKey });
     port.onDataChanged();
@@ -90,7 +85,7 @@ export function useReconciliationPanel(
       setReviewOpen(false);
       refresh();
     },
-    // 409: số liệu đã đổi, bản xem trước không còn dùng được.
+    // Số liệu đã đổi (issue `RECONCILIATION_STALE`): bản xem trước không còn dùng được.
     onError: (error) => {
       fail("preview.applyError")(error);
       setPreview(null);
@@ -117,6 +112,8 @@ export function useReconciliationPanel(
   return {
     /** Phạm vi chữ của module, để panel đặt vào context. */
     textScope: port.textScope,
+    /** Lỗi có mã của lệnh vừa bị từ chối. */
+    issues: feedback.issues,
     tab,
     setTab,
     selected,
@@ -144,8 +141,7 @@ export function useReconciliationPanel(
     reverting,
     discarding,
     setPage,
-    reject: () =>
-      showToast({ title: k("upload.rejected"), variant: "destructive" }),
+    reject: () => feedback.reject(k("upload.rejected")),
     apply: (ids: string[]) => settle(applying.mutateAsync(ids)),
     revert: (batch: ReconciliationBatch) =>
       settle(reverting.mutateAsync(batch)),

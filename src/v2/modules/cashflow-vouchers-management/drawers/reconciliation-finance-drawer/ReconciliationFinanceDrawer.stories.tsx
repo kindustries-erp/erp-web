@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { CashflowReconciliationDrawer } from "./CashflowReconciliationDrawer";
+import { ReconciliationFinanceDrawer } from "./ReconciliationFinanceDrawer";
 
-const meta: Meta<typeof CashflowReconciliationDrawer> = {
-  title: "V2/Modules/CashflowManagement/CashflowReconciliationDrawer",
-  component: CashflowReconciliationDrawer,
+const meta: Meta<typeof ReconciliationFinanceDrawer> = {
+  title: "V2/Modules/CashflowManagement/ReconciliationFinanceDrawer",
+  component: ReconciliationFinanceDrawer,
   decorators: [
     (Story) => (
       <QueryClientProvider client={new QueryClient()}>
@@ -22,6 +22,6 @@ const meta: Meta<typeof CashflowReconciliationDrawer> = {
 };
 export default meta;
 
-type Story = StoryObj<typeof CashflowReconciliationDrawer>;
+type Story = StoryObj<typeof ReconciliationFinanceDrawer>;
 
 export const Default: Story = {};

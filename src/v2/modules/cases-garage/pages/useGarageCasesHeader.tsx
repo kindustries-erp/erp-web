@@ -1,5 +1,5 @@
 import "../garageCaseExport.locale";
-import "../garageCaseReconciliation.locale";
+import "../reconciliationGarage.locale";
 import * as React from "react";
 import { FileCheck2, FileSpreadsheet, Network, RefreshCw } from "lucide-react";
 import {
@@ -16,9 +16,9 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { GarageExportDrawer } from "../drawers/GarageExportDrawer";
 import type { GarageExportKind } from "../drawers/GarageExportDrawer.hook";
 import {
-  GarageCaseReconciliationDrawer,
-  type GarageCaseReconciliationTarget,
-} from "../drawers/GarageCaseReconciliationDrawer";
+  ReconciliationGarageDrawer,
+  type ReconciliationGarageTarget,
+} from "../drawers/reconciliation-garage-drawer";
 import type { CaseListParams } from "../domain/caseQuery.type";
 
 export interface GarageCasesHeaderInput {
@@ -60,9 +60,9 @@ export function useGarageCasesHeader({
     action: V2ErpAction.READ,
   });
   const [reconcile, setReconcile] =
-    React.useState<GarageCaseReconciliationTarget | null>(null);
+    React.useState<ReconciliationGarageTarget | null>(null);
   const openReconcile = React.useCallback(
-    (target: GarageCaseReconciliationTarget = {}) => setReconcile(target),
+    (target: ReconciliationGarageTarget = {}) => setReconcile(target),
     [],
   );
   const openReconcilePeriod = React.useCallback(() => setReconcile({}), []);
@@ -74,7 +74,7 @@ export function useGarageCasesHeader({
       ? [
           {
             key: "reconcile",
-            label: t("v2.garageCaseReconciliation.button"),
+            label: t("v2.reconciliationGarage.button"),
             icon: <FileCheck2 className={ICON} />,
             onClick: openReconcilePeriod,
           },
@@ -152,7 +152,7 @@ export function useGarageCasesHeader({
 
   // Render sau drawer phiếu dịch vụ để mở từ drawer phiếu vẫn nằm trên.
   const reconcileOverlay = (
-    <GarageCaseReconciliationDrawer
+    <ReconciliationGarageDrawer
       target={reconcile}
       onClose={() => setReconcile(null)}
     />

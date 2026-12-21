@@ -1,4 +1,4 @@
-import "../garageCaseReconciliation.locale";
+import "../../reconciliationGarage.locale";
 import * as React from "react";
 import {
   ReconciliationPanel,
@@ -8,20 +8,20 @@ import { V2StandardDrawer } from "@/v2/shared/components";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
-import { buildGarageReconReviewView } from "../domain/garageReconReview.columns";
+import { buildGarageReconReviewView } from "../../domain/garageReconReview.columns";
 import {
   GARAGE_RECON_TEXT_SCOPE,
-  useGarageCaseReconciliationPort,
-} from "../hooks/useGarageCaseReconciliationPort";
+  useReconciliationGaragePort,
+} from "../../hooks/useReconciliationGaragePort";
 
-export interface GarageCaseReconciliationTarget {
+export interface ReconciliationGarageTarget {
   /** Có: đối chiếu riêng một phiếu dịch vụ. Không: mọi PDV trong kỳ. */
   caseId?: string;
   caseCode?: string;
 }
 
-export interface GarageCaseReconciliationDrawerProps {
-  target: GarageCaseReconciliationTarget | null;
+export interface ReconciliationGarageDrawerProps {
+  target: ReconciliationGarageTarget | null;
   onClose: () => void;
 }
 
@@ -30,14 +30,14 @@ const toDay = (date: Date) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
 /** Đối chiếu thu chi phiếu dịch vụ bằng file Excel: tải file, điền, tải lên, tạo phiếu. */
-export function GarageCaseReconciliationDrawer({
+export function ReconciliationGarageDrawer({
   target,
   onClose,
-}: GarageCaseReconciliationDrawerProps) {
+}: ReconciliationGarageDrawerProps) {
   const { t } = useV2Translation();
   const open = target !== null;
   const caseId = target?.caseId;
-  const port = useGarageCaseReconciliationPort({ caseId });
+  const port = useReconciliationGaragePort({ caseId });
   const state = useReconciliationPanel(port, open);
   const canUpdate = useV2HasPermission({
     collection: V2ErpResource.GARAGE_CASHFLOW,

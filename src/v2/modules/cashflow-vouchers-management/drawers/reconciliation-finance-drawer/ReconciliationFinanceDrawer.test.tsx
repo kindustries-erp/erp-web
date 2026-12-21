@@ -12,19 +12,19 @@ const port = vi.hoisted(() => ({
   revert: vi.fn(),
   onDataChanged: vi.fn(),
 }));
-vi.mock("./useCashflowReconciliationPort", () => ({
-  useCashflowReconciliationPort: () => port,
+vi.mock("./useReconciliationFinancePort", () => ({
+  useReconciliationFinancePort: () => port,
 }));
 vi.mock("../../api/queries/useCashflowManagementQueries", () => ({
   useCashflowAccountRowsQuery: () => ({ data: [] }),
 }));
 
-import { CashflowReconciliationDrawer } from "./CashflowReconciliationDrawer";
+import { ReconciliationFinanceDrawer } from "./ReconciliationFinanceDrawer";
 
 const renderDrawer = (open: boolean) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <CashflowReconciliationDrawer
+      <ReconciliationFinanceDrawer
         open={open}
         sourceType="BANK"
         defaultAccountId={null}
@@ -34,7 +34,7 @@ const renderDrawer = (open: boolean) =>
     </QueryClientProvider>,
   );
 
-describe("CashflowReconciliationDrawer", () => {
+describe("ReconciliationFinanceDrawer", () => {
   it("đang đóng thì không tải lịch sử", () => {
     renderDrawer(false);
     expect(port.history).not.toHaveBeenCalled();

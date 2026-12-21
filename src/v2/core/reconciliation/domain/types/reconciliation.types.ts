@@ -93,7 +93,7 @@ export interface ReconciliationPort {
   /** Gốc cache react-query của lịch sử. */
   queryKey: readonly unknown[];
   /**
-   * Phạm vi chữ riêng của module (vd. `v2.garageCaseReconciliation`): key nào có ở đó thì
+   * Phạm vi chữ riêng của module (vd. `v2.reconciliationGarage`): key nào có ở đó thì
    * thay chữ chung `v2.reconciliation.*`.
    */
   textScope?: string;

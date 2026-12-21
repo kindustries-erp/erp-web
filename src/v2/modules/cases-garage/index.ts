@@ -27,9 +27,9 @@ export * from "./api/queries/casesKeys";
 export * from "./hooks/useGarageCaseOpenParam";
 export * from "./hooks/useGarageCaseStatusGroup";
 export {
-  GarageCaseReconciliationDrawer,
-  type GarageCaseReconciliationTarget,
-} from "./drawers/GarageCaseReconciliationDrawer";
+  ReconciliationGarageDrawer,
+  type ReconciliationGarageTarget,
+} from "./drawers/reconciliation-garage-drawer";
 export {
   CasesGarageDetailDrawer,
   CasesGarageDetailDrawer as GarageCaseDetailDrawer,

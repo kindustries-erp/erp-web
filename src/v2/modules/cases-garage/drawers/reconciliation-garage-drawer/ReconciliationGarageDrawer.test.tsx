@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const port = vi.hoisted(() => ({
   queryKey: ["garage-recon-test"],
-  textScope: "v2.garageCaseReconciliation",
+  textScope: "v2.reconciliationGarage",
   exportFile: vi.fn(),
   preview: vi.fn(),
   apply: vi.fn(),
@@ -13,21 +13,21 @@ const port = vi.hoisted(() => ({
   revert: vi.fn(),
   onDataChanged: vi.fn(),
 }));
-vi.mock("../hooks/useGarageCaseReconciliationPort", () => ({
-  GARAGE_RECON_TEXT_SCOPE: "v2.garageCaseReconciliation",
-  useGarageCaseReconciliationPort: () => port,
+vi.mock("../../hooks/useReconciliationGaragePort", () => ({
+  GARAGE_RECON_TEXT_SCOPE: "v2.reconciliationGarage",
+  useReconciliationGaragePort: () => port,
 }));
 vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
   useV2HasPermission: () => true,
 }));
 
-import "../garageCaseReconciliation.locale";
-import { GarageCaseReconciliationDrawer } from "./GarageCaseReconciliationDrawer";
+import "../../reconciliationGarage.locale";
+import { ReconciliationGarageDrawer } from "./ReconciliationGarageDrawer";
 
 const renderDrawer = (target: { caseId?: string; caseCode?: string } | null) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <GarageCaseReconciliationDrawer target={target} onClose={vi.fn()} />
+      <ReconciliationGarageDrawer target={target} onClose={vi.fn()} />
     </QueryClientProvider>,
   );
 
@@ -53,7 +53,7 @@ const change = (id: string, kind: "CREATE" | "MISMATCH" | "LINK_ADD") => ({
   selectable: kind !== "MISMATCH",
 });
 
-describe("GarageCaseReconciliationDrawer", () => {
+describe("ReconciliationGarageDrawer", () => {
   it("đang đóng thì không tải lịch sử", () => {
     renderDrawer(null);
     expect(port.history).not.toHaveBeenCalled();

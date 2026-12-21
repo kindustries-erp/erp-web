@@ -9,8 +9,8 @@ vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
 vi.mock("../drawers/GarageExportDrawer", () => ({
   GarageExportDrawer: () => <div data-testid="export-drawer" />,
 }));
-vi.mock("../drawers/GarageCaseReconciliationDrawer", () => ({
-  GarageCaseReconciliationDrawer: () => null,
+vi.mock("../drawers/reconciliation-garage-drawer", () => ({
+  ReconciliationGarageDrawer: () => null,
 }));
 
 const Guide = () => null;
