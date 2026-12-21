@@ -439,3 +439,14 @@ Cùng cơ chế với "Xuất Excel hóa đơn": tạo job nền → tiến đ�
 - Badge đỏ ở tiêu đề drawer khi `invoiceLinesSummary.enabled && !matched` (`GarageCaseInvoiceWarningBadge`, render trong `CasesGarageDrawer`).
 - In A4 và Excel báo giá: phiếu bật chế độ thì `useGarageCasePrint` mở `GarageCaseLineSetModal` (qua `GarageCasePrintFrame`) để chọn bộ dòng; Excel gửi `lineSet=ACTUAL|INVOICE`, tên file lấy theo `Content-Disposition`; A4 theo hóa đơn tải `GET :id/invoice-lines` rồi dựng bằng `buildGarageInvoiceQuotePrint` (DV vào Nhân công - Dịch vụ, còn lại phụ tùng; đã thu và còn lại theo phiếu). Không có dòng hoặc lệch tổng thì báo lỗi, không in.
 - Code: core `components/garage-case-invoice-lines/`, `garage-case-print/garageCaseInvoicePrint.helper.ts`; module `api/caseInvoiceLinesApi.ts`, `hooks/useGarageCaseInvoiceLines.ts`, `components/garage-case-invoice-lines-panel/`.
+
+## Giá vốn dòng, Bên bảo hiểm và nút + tạo mới trong phiếu (2026-12-21)
+- Bảng Hạng mục có cột "Giá vốn" (`unitCost`, theo đơn vị; `showCost`). `garageCaseEntryLineCost.helper` đổi qua lại với `partsCost`: phiếu NATIVE lưu tổng vốn của dòng (`unitCost × SL`), phiếu KGARA_SYNC lưu theo đơn vị. Khi chỉ đổi số lượng thì vốn cũ được nhân theo tỉ lệ, không làm tròn lại.
+- Chọn mã hàng (`applyGarageItemPickToLine`): Đơn giá lấy từ giá bán, Giá vốn lấy từ giá mua. Chân drawer tạo phiếu có nút "Thêm mã hàng" (`extraActions` của `CasesGarageDrawer`).
+- Bảo hiểm nằm cuối section "Thông tin khách hàng" (`GarageCaseEntryInsurer`, `data-testid="garage-case-entry-insurer"`, truyền vào làm `children` của `GarageCaseEntryCustomer`). Thanh header bảng tổng không còn công tắc "Xe bảo hiểm" mà chỉ còn "Xuất hóa đơn".
+  - Bật "Xe bảo hiểm" thì hiện "Bên bảo hiểm" (`quote.insurerName`, bắt buộc: `validateGarageCaseQuoteDraft` báo `insurerName`).
+  - Ô Bên bảo hiểm (`GarageCaseInsurerSelect`) là nút "+" đặt trước dropdown khách loại `INSURER`. Chọn bên bảo hiểm thì điền `insurerTaxCode`/`insurerAddress` nếu hai ô này đang trống.
+- Ô Khách hàng (`GarageCaseEntryCustomerNameField`) là nút "+" đặt trước ô gợi ý tên. Tạo khách xong thì gắn khách vào phiếu qua `applyGarageCaseCustomer`. Ô bị khóa (phiếu KGara) thì không có nút "+".
+- Molecule dùng chung `V2CreatableField` (`shared/components/molecules/v2-creatable-field`): nút "+" rồi đến ô chọn. Không truyền `onCreate` thì ẩn nút "+".
+- `useGarageCaseCreate` ghép thay đổi trên nháp mới nhất (`updateDraft`). Vì vậy đổi báo giá và đầu phiếu trong cùng một lần bấm không đè nhau.
+- E2E: `e2e:garage-case-line-cost` (25 kiểm tra), `e2e:garage-cases-v2-entry` (31 kiểm tra).

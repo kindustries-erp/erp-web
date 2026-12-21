@@ -1,4 +1,8 @@
-import type { GarageCaseDetail, GarageCaseLine } from "../../cases";
+import type {
+  GarageCaseDetail,
+  GarageCaseLine,
+  GarageCaseOrigin,
+} from "../../cases";
 import type { GarageCaseEntryDraft } from "./garageCaseEntryDraft.helper";
 import {
   createGarageCaseHeaderDraft,
@@ -27,8 +31,9 @@ export const GARAGE_CASE_CLONE_CLEARED_KEYS: readonly GarageCaseHeaderKey[] = [
 function cloneLine(
   line: GarageCaseLine,
   index: number,
+  origin: GarageCaseOrigin,
 ): GarageCaseEntryLineDraft {
-  const draft = createGarageCaseLineDraft(line);
+  const draft = createGarageCaseLineDraft(line, origin);
   const base = { ...draft, key: `clone-${index}`, lineId: null };
   if (draft.quantity !== null && draft.unitPrice !== null) return base;
   const quantity = draft.quantity || 1;
@@ -54,6 +59,8 @@ export function createGarageCaseCloneDraft(
   return {
     header,
     quote: createGarageCaseQuoteDraft(record),
-    lines: activeGarageCaseLines(record.services).map(cloneLine),
+    lines: activeGarageCaseLines(record.services).map((line, i) =>
+      cloneLine(line, i, record.origin),
+    ),
   };
 }

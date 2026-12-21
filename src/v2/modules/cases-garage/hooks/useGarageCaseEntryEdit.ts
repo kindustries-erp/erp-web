@@ -47,7 +47,9 @@ const toast = (title: string, variant: "success" | "destructive") =>
   useV2ToastStore.getState().showToast({ title, variant });
 
 const linesOf = (record: GarageCaseDetail) =>
-  activeGarageCaseLines(record.services).map(createGarageCaseLineDraft);
+  activeGarageCaseLines(record.services).map((line) =>
+    createGarageCaseLineDraft(line, record.origin),
+  );
 
 /**
  * Một phiên sửa cho cả drawer: cấu hình ERP ở cột phải và nhập liệu (đầu phiếu, bảng hạng mục).

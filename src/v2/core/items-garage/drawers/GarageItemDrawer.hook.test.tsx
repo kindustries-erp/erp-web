@@ -140,6 +140,32 @@ describe("useGarageItemDrawer", () => {
     );
   });
 
+  it("tạo mới từ ô tìm: điền sẵn chữ đang gõ, lưu xong trả mã vừa tạo rồi đóng", async () => {
+    const created = { ...record, id: "i3", itemCode: "PT-NEW" };
+    api.create.mockResolvedValue(created);
+    const onClose = vi.fn();
+    const onCreated = vi.fn();
+    const { result } = renderHook(
+      () =>
+        useGarageItemDrawer({
+          open: true,
+          recordId: null,
+          mode: "edit",
+          canUpdate: false,
+          onClose,
+          initialForm: { itemCode: "PT-NEW" },
+          onCreated,
+        }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.form.itemCode).toBe("PT-NEW"));
+    expect(result.current.dirty).toBe(false);
+    act(() => result.current.setField("itemName", "Lọc gió"));
+    act(() => result.current.submit());
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(onCreated).toHaveBeenCalledWith(created);
+  });
+
   it("sửa bản ghi có sẵn: gọi update theo id", async () => {
     api.get.mockResolvedValue(record);
     api.update.mockResolvedValue(record);

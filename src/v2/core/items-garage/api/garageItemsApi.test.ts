@@ -9,7 +9,7 @@ vi.mock("@/v2/shared/api/v2HttpClient", () => ({
 }));
 
 describe("toGarageItemPayload", () => {
-  it("cắt khoảng trắng, gửi đơn giá dạng số", () => {
+  it("cắt khoảng trắng, gửi giá bán và giá mua dạng số", () => {
     expect(
       toGarageItemPayload({
         ...emptyGarageItemForm(),
@@ -19,6 +19,7 @@ describe("toGarageItemPayload", () => {
         itemType: "DV",
         itemGroup: " dv-s ",
         unitPrice: 150000,
+        purchasePrice: 90000,
       }),
     ).toEqual({
       itemCode: "DV-1",
@@ -27,6 +28,7 @@ describe("toGarageItemPayload", () => {
       itemType: "DV",
       itemGroup: "dv-s",
       unitPrice: 150000,
+      purchasePrice: 90000,
       inventoryAccountId: null,
       revenueAccountId: null,
       cogsAccountId: null,
@@ -39,7 +41,11 @@ describe("toGarageItemPayload", () => {
       itemCode: "PT-1",
       itemName: "Lọc dầu",
     });
-    expect(payload).toMatchObject({ itemGroup: null, unitPrice: null });
+    expect(payload).toMatchObject({
+      itemGroup: null,
+      unitPrice: null,
+      purchasePrice: null,
+    });
     expect(payload.unit).toBeUndefined();
     expect(payload.itemType).toBeUndefined();
   });

@@ -12,6 +12,8 @@ export interface GarageItemDto {
   itemGroup?: string | null;
   /** Đơn giá bán; `null` là chưa có giá */
   unitPrice?: number | null;
+  /** Giá mua (giá nhập); `null` là chưa có giá */
+  purchasePrice?: number | null;
   inventoryAccountId?: string | null;
   revenueAccountId?: string | null;
   cogsAccountId?: string | null;
@@ -55,6 +57,7 @@ export interface GarageItemPayloadDto {
   itemGroup: string | null;
   /** `null` là xóa giá */
   unitPrice: number | null;
+  purchasePrice: number | null;
   /** `null` là bỏ ghi đè, lấy theo nhóm */
   inventoryAccountId: string | null;
   revenueAccountId: string | null;

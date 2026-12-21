@@ -108,6 +108,33 @@ describe("GarageCaseEntryCustomer", () => {
     expect(onOpenCase).toHaveBeenCalledWith("c0");
   });
 
+  it("nhóm thêm (Bảo hiểm) hiện ngay dưới lưới, trước ghi chú lần trước", () => {
+    const { container } = render(
+      <GarageCaseEntryCustomer
+        record={sample}
+        plateLookup={{
+          suggest: vi.fn(),
+          pick: vi.fn(),
+          previousNote: {
+            note: "Ghi chú cũ",
+            caseId: "c0",
+            caseCode: "VV-1",
+            completedAt: null,
+          },
+        }}
+      >
+        <p>Nhóm bảo hiểm</p>
+      </GarageCaseEntryCustomer>,
+    );
+    const text = container.textContent ?? "";
+    expect(text.indexOf("Yêu cầu của khách")).toBeLessThan(
+      text.indexOf("Nhóm bảo hiểm"),
+    );
+    expect(text.indexOf("Nhóm bảo hiểm")).toBeLessThan(
+      text.indexOf("Ghi chú cũ"),
+    );
+  });
+
   it("không có ghi chú lần trước thì không có khung nhắc", () => {
     render(<GarageCaseEntryCustomer record={sample} />);
     expect(screen.queryByTestId("garage-case-previous-note")).toBeNull();

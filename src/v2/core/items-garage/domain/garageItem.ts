@@ -37,6 +37,8 @@ export interface GarageItem {
   itemGroup?: string | null;
   /** Đơn giá bán; `null` là chưa có giá */
   unitPrice?: number | null;
+  /** Giá mua (giá nhập), dùng làm giá vốn dòng báo giá; `null` là chưa có giá */
+  purchasePrice?: number | null;
   /** Tài khoản ghi đè trên mã hàng; `null` là lấy theo nhóm */
   inventoryAccountId?: string | null;
   revenueAccountId?: string | null;
@@ -65,8 +67,10 @@ export interface GarageItemFormValue extends GarageItemAccountValues {
   unit: string;
   itemType: string;
   itemGroup: string;
-  /** `null` là ô trống (chưa có giá) */
+  /** Giá bán; `null` là ô trống (chưa có giá) */
   unitPrice: number | null;
+  /** Giá mua; `null` là ô trống (chưa có giá) */
+  purchasePrice: number | null;
 }
 
 export const emptyGarageItemForm = (): GarageItemFormValue => ({
@@ -76,5 +80,6 @@ export const emptyGarageItemForm = (): GarageItemFormValue => ({
   itemType: "",
   itemGroup: "",
   unitPrice: null,
+  purchasePrice: null,
   ...emptyGarageItemAccounts(),
 });

@@ -33,13 +33,16 @@ describe("GarageItemFormSections", () => {
     expect(screen.getByLabelText("Loại")).toBeInTheDocument();
   });
 
-  it("chế độ sửa: nhập đơn giá thì cập nhật trường unitPrice dạng số", () => {
+  it.each([
+    ["Giá bán", "unitPrice"],
+    ["Giá mua", "purchasePrice"],
+  ])("chế độ sửa: nhập %s thì cập nhật trường %s dạng số", (label, key) => {
     const setField = vi.fn();
     renderSections({}, setField);
-    const price = screen.getByLabelText("Đơn giá");
+    const price = screen.getByLabelText(label);
     fireEvent.focus(price);
     fireEvent.change(price, { target: { value: "85000" } });
     fireEvent.blur(price);
-    expect(setField).toHaveBeenCalledWith("unitPrice", 85000);
+    expect(setField).toHaveBeenCalledWith(key, 85000);
   });
 });

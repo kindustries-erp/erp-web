@@ -92,6 +92,10 @@ export function useGarageCaseCreate(
 
   const update = (patch: Partial<Omit<Session, "key">>) =>
     setSession((s) => s && { ...s, ...patch, dirty: true });
+  // Ghép trên nháp mới nhất: nhiều thay đổi trong cùng một lần bấm (vd. chọn bên bảo hiểm đổi cả
+  // báo giá lẫn đầu phiếu) không đè nhau.
+  const updateDraft = (fn: (draft: Session["draft"]) => Session["draft"]) =>
+    setSession((s) => s && { ...s, draft: fn(s.draft), dirty: true });
   const plateLookup = useGarageCasePlateLookup(setSession, active?.key);
 
   const saving = createMutation.isPending || fromReceptionMutation.isPending;
@@ -177,23 +181,18 @@ export function useGarageCaseCreate(
     ? {
         draft: active.draft,
         errors: active.errors,
-        onHeaderChange: (header) =>
-          update({ draft: { ...active.draft, header } }),
-        onQuoteChange: (quote) => update({ draft: { ...active.draft, quote } }),
+        onHeaderChange: (header) => updateDraft((d) => ({ ...d, header })),
+        onQuoteChange: (quote) => updateDraft((d) => ({ ...d, quote })),
         onLinesChange: (lines) =>
-          update({ draft: applyGarageCaseLinesChange(active.draft, lines) }),
+          updateDraft((d) => applyGarageCaseLinesChange(d, lines)),
         plateLookup,
         onAddLine: (productTypeCode) => {
           seq.current += 1;
-          update({
-            draft: {
-              ...active.draft,
-              lines: [
-                ...active.draft.lines,
-                createNewGarageCaseLineDraft(seq.current, productTypeCode),
-              ],
-            },
-          });
+          const line = createNewGarageCaseLineDraft(
+            seq.current,
+            productTypeCode,
+          );
+          updateDraft((d) => ({ ...d, lines: [...d.lines, line] }));
         },
       }
     : undefined;

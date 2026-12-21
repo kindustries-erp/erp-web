@@ -75,6 +75,27 @@ describe("useGarageCaseCreate", () => {
     );
   });
 
+  it("đổi báo giá và đầu phiếu trong cùng một lần (chọn bên bảo hiểm) thì giữ cả hai", () => {
+    const { result } = setup(null);
+    const form = result.current.form!;
+    act(() => {
+      form.onQuoteChange({
+        ...form.draft.quote,
+        isInsuranceVehicle: true,
+        insurerName: "BHBViet",
+      });
+      form.onHeaderChange({
+        ...form.draft.header,
+        insurerTaxCode: "0323232234",
+      });
+    });
+    expect(result.current.form?.draft.quote).toMatchObject({
+      isInsuranceVehicle: true,
+      insurerName: "BHBViet",
+    });
+    expect(result.current.form?.draft.header.insurerTaxCode).toBe("0323232234");
+  });
+
   it("phiếu độc lập: Lưu gửi đầu phiếu kèm hạng mục rồi mở phiếu vừa tạo", async () => {
     vi.mocked(casesApi.create).mockResolvedValue({
       message: "ok",

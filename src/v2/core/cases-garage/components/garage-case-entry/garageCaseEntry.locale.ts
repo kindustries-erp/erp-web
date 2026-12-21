@@ -20,6 +20,11 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
     insuranceTitle: "Bảo hiểm & Giảm trừ",
     insuranceShort: "Bảo hiểm",
     quoteTitle: "Thông tin báo giá",
+    insurer: {
+      placeholder: "Chọn bên bảo hiểm",
+      empty: "Chưa có bên bảo hiểm phù hợp",
+      create: "Thêm bên bảo hiểm",
+    },
     insuranceSection: {
       toggleHint:
         "Bật nếu phiếu có bảo hiểm thanh toán (miễn thường, giảm trừ & BH trả)",
@@ -48,6 +53,7 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
     quote: {
       fields: {
         isInsuranceVehicle: "Xe bảo hiểm",
+        insurerName: "Bên bảo hiểm",
         customerAddress: "Địa chỉ",
         taxCode: "Mã số thuế",
         driverName: "Tên lái xe",
@@ -73,6 +79,7 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
       invalid: "Số không âm; chiết khấu tối đa 100%; số km là số nguyên",
     },
     wantsInvoice: "Xuất hóa đơn",
+    customerCreate: "Thêm khách hàng",
     wantsInvoiceHint: "Tự bật khi có hạng mục nhập thuế suất",
     wantsInvoiceInsuranceRequiredHint:
       "Bắt buộc xuất hóa đơn khi kích hoạt xe bảo hiểm",
@@ -105,6 +112,7 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
       unit: "ĐVT",
       quantity: "Số lượng",
       unitPrice: "Đơn giá",
+      unitCost: "Giá vốn",
       discountRate: "CK (%)",
       discount: "Chiết khấu",
       taxRate: "Thuế suất",
@@ -163,6 +171,11 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
     insuranceTitle: "Insurance & Deductions",
     insuranceShort: "Insurance",
     quoteTitle: "Quotation details",
+    insurer: {
+      placeholder: "Select insurer",
+      empty: "No matching insurer",
+      create: "Add insurer",
+    },
     insuranceSection: {
       toggleHint:
         "Enable when an insurer pays part of this case (deductible, penalty & insurer share)",
@@ -193,6 +206,7 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
     quote: {
       fields: {
         isInsuranceVehicle: "Insured vehicle",
+        insurerName: "Insurer",
         customerAddress: "Address",
         taxCode: "Tax code",
         driverName: "Driver name",
@@ -218,6 +232,7 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
       invalid: "No negatives; discount up to 100%; odometer must be whole km",
     },
     wantsInvoice: "Issue invoice",
+    customerCreate: "Add customer",
     wantsInvoiceHint: "Turns on when a line item has a tax rate",
     wantsInvoiceInsuranceRequiredHint:
       "Invoice is required when insurance vehicle is enabled",
@@ -250,6 +265,7 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
       unit: "Unit",
       quantity: "Qty",
       unitPrice: "Unit price",
+      unitCost: "Unit cost",
       discountRate: "Disc. (%)",
       discount: "Discount",
       taxRate: "Tax rate",

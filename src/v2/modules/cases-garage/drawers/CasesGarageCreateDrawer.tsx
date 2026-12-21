@@ -1,11 +1,13 @@
 import * as React from "react";
 import { ClipboardPlus } from "lucide-react";
 import {
+  addGarageItemToLines,
   CasesGarageDrawer,
   GARAGE_CASE_GENERAL_HEADER_KEYS,
   GarageCaseEntryView,
   type GarageCaseDetail,
 } from "@/v2/core/cases-garage";
+import { useGarageItemQuickCreate } from "@/v2/modules/items-garage";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import {
   GarageCasePrintFrame,
@@ -56,6 +58,12 @@ export function CasesGarageCreateDrawer({
   const c = useGarageCaseCreate(fromReception, onCreated, cloneFrom, branchId);
   const title = t("v2.garageCasesPage.create.title", "Phiếu dịch vụ mới");
   const printer = useGarageCasePrint(NEW_RECORD, c.form?.draft);
+  // Thêm mã hàng ngay trong phiếu: lưu xong thì điền mã vào dòng trống cuối (hoặc dòng mới).
+  const quickItem = useGarageItemQuickCreate((item) =>
+    c.form?.onLinesChange(
+      addGarageItemToLines(c.form.draft.lines, item, `item-${Date.now()}`),
+    ),
+  );
   const subtitle = c.receptionNo
     ? t("v2.garageCasesPage.create.fromReception", {
         defaultValue: "Từ phiếu tiếp nhận {{no}}",
@@ -104,6 +112,7 @@ export function CasesGarageCreateDrawer({
         saveLabel={t("v2.garageCasesPage.create.save", "Lưu")}
         cancelLabel={t("v2.garageCasesPage.create.cancel", "Hủy")}
         saveDisabled={!c.form}
+        extraActions={c.form && quickItem.action ? [quickItem.action] : []}
         edit={{
           editing: true,
           dirty: c.dirty,
@@ -129,6 +138,7 @@ export function CasesGarageCreateDrawer({
           ) : null,
         }}
       />
+      {quickItem.overlay}
       <GarageCasePrintFrame printer={printer} PrintHeader={PrintHeader} />
     </>
   );

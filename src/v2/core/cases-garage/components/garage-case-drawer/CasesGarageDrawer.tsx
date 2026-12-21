@@ -79,6 +79,26 @@ export function CasesGarageDrawer(props: CasesGarageDrawerProps) {
     if (editing) setCollapsed(false);
   }
 
+  const actions = buildGarageCaseDrawerActions(
+    t,
+    edit,
+    isMobile,
+    caseRecord && !createMode ? props.sync : undefined,
+    createMode ? undefined : props.onOpenLinkedDocs,
+    props.linkedDocsCount ?? props.badges?.documents,
+    caseRecord && !createMode ? props.onClone : undefined,
+    createMode
+      ? {
+          createMode: true,
+          saveLabel: props.saveLabel,
+          cancelLabel: props.cancelLabel,
+          saveDisabled: props.saveDisabled,
+        }
+      : undefined,
+    caseRecord && !createMode ? props.onReconcile : undefined,
+  );
+  const extra = editing && !loading ? (props.extraActions ?? []) : [];
+
   const createLeftPanel =
     createMode && !loading && props.panels.entry ? (
       <div ref={sectionNav.anchorRef} data-testid="case-garage-create-body">
@@ -95,24 +115,7 @@ export function CasesGarageDrawer(props: CasesGarageDrawerProps) {
       onToggleEdit={createMode || editing ? undefined : edit?.onStart}
       onCancelEdit={createMode || !editing ? undefined : edit?.onCancel}
       confirmOnClose={editing && Boolean(edit?.dirty)}
-      actions={buildGarageCaseDrawerActions(
-        t,
-        edit,
-        isMobile,
-        caseRecord && !createMode ? props.sync : undefined,
-        createMode ? undefined : props.onOpenLinkedDocs,
-        props.linkedDocsCount ?? props.badges?.documents,
-        caseRecord && !createMode ? props.onClone : undefined,
-        createMode
-          ? {
-              createMode: true,
-              saveLabel: props.saveLabel,
-              cancelLabel: props.cancelLabel,
-              saveDisabled: props.saveDisabled,
-            }
-          : undefined,
-        caseRecord && !createMode ? props.onReconcile : undefined,
-      )}
+      actions={extra.length ? [...extra, ...(actions ?? [])] : actions}
       actionDropdownItems={buildGarageCaseDrawerPrintItems(
         t,
         (createMode || caseRecord) && !loading ? props.print : undefined,

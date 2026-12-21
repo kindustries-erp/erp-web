@@ -51,6 +51,7 @@ export function createGarageInvoiceLinesState(
       taxRate: item.taxRate ?? null,
       lineDiscountAmount: item.lineDiscountAmount ?? null,
       laborHours: null,
+      unitCost: null,
     } satisfies GarageCaseEntryLineDraft;
   });
   return { drafts, sources };

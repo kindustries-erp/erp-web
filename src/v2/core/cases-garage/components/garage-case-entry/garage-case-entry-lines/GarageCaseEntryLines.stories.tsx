@@ -24,7 +24,7 @@ const lines = [
 
 function Demo({ editing }: { editing: boolean }) {
   const [drafts, setDrafts] = React.useState(() =>
-    lines.map(createGarageCaseLineDraft),
+    lines.map((line) => createGarageCaseLineDraft(line)),
   );
   const seq = React.useRef(0);
   return (

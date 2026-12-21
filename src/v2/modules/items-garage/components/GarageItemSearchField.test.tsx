@@ -6,6 +6,42 @@ import { LineItemSearchFieldKind } from "@/v2/shared/context/LineItemSearchField
 import { listGarageItemOptions } from "../api/garageItemOptions";
 import { GarageItemSearchField } from "./GarageItemSearchField";
 
+const perm = vi.hoisted(() => ({ canCreate: false }));
+vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
+  useV2HasPermission: () => perm.canCreate,
+}));
+vi.mock("@/v2/core/items-garage", () => ({
+  GarageItemDrawer: ({
+    initialForm,
+    onCreated,
+    onClose,
+  }: {
+    initialForm: Record<string, string>;
+    onCreated: (item: Record<string, unknown>) => void;
+    onClose: () => void;
+  }) => (
+    <button
+      type="button"
+      data-testid="item-drawer"
+      data-prefill={JSON.stringify(initialForm)}
+      onClick={() => {
+        onCreated({
+          id: "n1",
+          itemCode: "PT-MOI",
+          itemName: "Lọc gió",
+          unit: "Cái",
+          itemType: "PT",
+          unitPrice: 80000,
+          purchasePrice: 60000,
+        });
+        onClose();
+      }}
+    >
+      save-item
+    </button>
+  ),
+}));
+
 vi.mock("../api/garageItemOptions", () => ({
   listGarageItemOptions: vi.fn().mockResolvedValue([
     {
@@ -14,6 +50,7 @@ vi.mock("../api/garageItemOptions", () => ({
       unit: "Lần",
       itemType: "DV",
       unitPrice: 150000,
+      purchasePrice: 90000,
     },
   ]),
 }));
@@ -54,10 +91,13 @@ function Harness({
 }
 
 describe("GarageItemSearchField", () => {
-  beforeEach(() => vi.mocked(listGarageItemOptions).mockClear());
+  beforeEach(() => {
+    vi.mocked(listGarageItemOptions).mockClear();
+    perm.canCreate = false;
+  });
 
   it.each([LineItemSearchFieldKind.NAME, LineItemSearchFieldKind.CODE])(
-    "ô %s: gõ chữ thì tìm trên danh mục, chọn gợi ý trả đủ mã, tên, ĐVT, loại, đơn giá",
+    "ô %s: gõ chữ thì tìm trên danh mục, chọn gợi ý trả đủ mã, tên, ĐVT, loại, giá bán và giá vốn",
     async (field) => {
       const onPick = vi.fn();
       render(<Harness field={field} onPick={onPick} />);
@@ -75,6 +115,7 @@ describe("GarageItemSearchField", () => {
         unit: "Lần",
         itemType: "DV",
         unitPrice: 150000,
+        unitCost: 90000,
       });
     },
   );
@@ -102,5 +143,42 @@ describe("GarageItemSearchField", () => {
     await waitDebounce();
     expect(input).toHaveValue("Thay nhớt");
     expect(listGarageItemOptions).toHaveBeenCalledTimes(1);
+  });
+
+  it("không có quyền tạo mã hàng thì không có mục Thêm mã hàng mới", async () => {
+    render(<Harness field={LineItemSearchFieldKind.CODE} onPick={vi.fn()} />);
+    const input = screen.getByLabelText("Ô tìm");
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "nhớt" } });
+    await screen.findByText("DV-THAY-NHOT", {}, { timeout: 2000 });
+    expect(screen.queryByText(/Thêm mã hàng mới/)).toBeNull();
+  });
+
+  it("có quyền: chọn Thêm mã hàng mới mở drawer điền sẵn mã đang gõ, lưu xong điền mã vào dòng", async () => {
+    perm.canCreate = true;
+    const onPick = vi.fn();
+    render(<Harness field={LineItemSearchFieldKind.CODE} onPick={onPick} />);
+    const input = screen.getByLabelText("Ô tìm");
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "PT-MOI" } });
+    fireEvent.click(
+      await screen.findByText(/Thêm mã hàng mới/, {}, { timeout: 2000 }),
+    );
+    const drawer = screen.getByTestId("item-drawer");
+    expect(drawer).toHaveAttribute(
+      "data-prefill",
+      JSON.stringify({ itemCode: "PT-MOI" }),
+    );
+    fireEvent.click(drawer);
+    expect(onPick).toHaveBeenCalledWith({
+      itemCode: "PT-MOI",
+      itemName: "Lọc gió",
+      unit: "Cái",
+      itemType: "PT",
+      unitPrice: 80000,
+      unitCost: 60000,
+    });
+    expect(screen.queryByTestId("item-drawer")).toBeNull();
+    expect(input).toHaveValue("PT-MOI");
   });
 });

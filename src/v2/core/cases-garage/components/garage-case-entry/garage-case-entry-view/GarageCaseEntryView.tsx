@@ -22,6 +22,7 @@ import {
   GarageCaseEntryCustomer,
 } from "../garage-case-entry-customer";
 import { GarageCaseEntryHeader } from "../garage-case-entry-header";
+import { GarageCaseEntryInsurer } from "../garage-case-entry-insurer";
 import { GarageCaseEntryInvoice } from "../garage-case-entry-invoice";
 import { resolveGarageCaseWantsInvoice } from "../garageCaseEntryInvoice.helper";
 import {
@@ -133,7 +134,9 @@ export function GarageCaseEntryView({
             onQuoteChange={form?.onQuoteChange}
             onRevertHeader={onRevert && ((key) => onRevert({ fields: [key] }))}
             plateLookup={form?.plateLookup}
-          />
+          >
+            <GarageCaseEntryInsurer record={record} form={form} />
+          </GarageCaseEntryCustomer>
         </DrawerSection>
         <DrawerSection
           collapsible
@@ -173,6 +176,8 @@ export function GarageCaseEntryView({
           drafts={form?.draft.lines}
           errors={form?.errors?.lines}
           showTax={wantsInvoice}
+          showCost
+          origin={record.origin}
           onChange={form?.onLinesChange}
           onAdd={form?.onAddLine}
           onRevertLine={onRevert && ((lineId) => onRevert({ lineId }))}
@@ -184,6 +189,7 @@ export function GarageCaseEntryView({
               preTaxAmount={lineTotals.beforeTax}
               linesWithTax={lineTotals.withTax}
               showTax={wantsInvoice}
+              showCost
               onQuoteChange={form?.onQuoteChange}
               {...sync}
             />

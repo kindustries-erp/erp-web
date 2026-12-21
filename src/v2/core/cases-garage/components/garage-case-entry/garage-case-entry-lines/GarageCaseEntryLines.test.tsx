@@ -47,7 +47,7 @@ describe("GarageCaseEntryLines", () => {
   });
 
   it("chế độ sửa: đổi tên, đổi loại, xóa dòng, thêm dòng", () => {
-    const drafts = lines.map(createGarageCaseLineDraft);
+    const drafts = lines.map((line) => createGarageCaseLineDraft(line));
     const onChange = vi.fn();
     const onAdd = vi.fn();
     render(
@@ -77,7 +77,7 @@ describe("GarageCaseEntryLines", () => {
   });
 
   it("Enter ở dòng cuối thêm dòng; Enter ở dòng khác thì không", () => {
-    const drafts = lines.map(createGarageCaseLineDraft);
+    const drafts = lines.map((line) => createGarageCaseLineDraft(line));
     const onAdd = vi.fn();
     render(
       <GarageCaseEntryLines
@@ -114,8 +114,8 @@ describe("GarageCaseEntryLines", () => {
     );
   };
 
-  it("chọn hàng từ ô tìm (mã hoặc tên): điền mã, tên, ĐVT, loại và đơn giá theo danh mục", () => {
-    const drafts = lines.map(createGarageCaseLineDraft);
+  it("chọn hàng từ ô tìm (mã hoặc tên): điền mã, tên, ĐVT, loại, giá bán và giá vốn theo danh mục", () => {
+    const drafts = lines.map((line) => createGarageCaseLineDraft(line));
     const onChange = vi.fn();
     renderWithPick(
       {
@@ -124,6 +124,7 @@ describe("GarageCaseEntryLines", () => {
         unit: "Lần",
         itemType: "DV",
         unitPrice: 150000,
+        unitCost: 90000,
       },
       drafts,
       onChange,
@@ -137,15 +138,16 @@ describe("GarageCaseEntryLines", () => {
         unitName: "Lần",
         productTypeCode: "DV",
         unitPrice: 150000,
+        unitCost: 90000,
       },
       drafts[1],
     ]);
     expect(screen.getByText("pick-code-Mã SP 2")).toBeTruthy();
   });
 
-  it("mã chưa có đơn giá trong danh mục thì giữ đơn giá đang nhập", () => {
-    const drafts = lines.map(createGarageCaseLineDraft);
-    drafts[0] = { ...drafts[0], unitPrice: 99000 };
+  it("mã chưa có đơn giá trong danh mục thì giữ giá vốn và đơn giá bán đang nhập", () => {
+    const drafts = lines.map((line) => createGarageCaseLineDraft(line));
+    drafts[0] = { ...drafts[0], unitPrice: 99000, unitCost: 70000 };
     const onChange = vi.fn();
     renderWithPick(
       { itemCode: "PT-1", itemName: "Lọc dầu", itemType: "PT" },
@@ -154,11 +156,15 @@ describe("GarageCaseEntryLines", () => {
     );
     fireEvent.click(screen.getByText("pick-code-Mã SP 1"));
     const [first] = onChange.mock.lastCall?.[0] as GarageCaseEntryLineDraft[];
-    expect(first).toMatchObject({ productCode: "PT-1", unitPrice: 99000 });
+    expect(first).toMatchObject({
+      productCode: "PT-1",
+      unitPrice: 99000,
+      unitCost: 70000,
+    });
   });
 
   it("báo dòng sai theo số thứ tự", () => {
-    const drafts = lines.map(createGarageCaseLineDraft);
+    const drafts = lines.map((line) => createGarageCaseLineDraft(line));
     render(
       <GarageCaseEntryLines
         lines={lines}
@@ -181,7 +187,7 @@ describe("GarageCaseEntryLines", () => {
         taxRate: 10,
       }),
     ];
-    const drafts = taxedLines.map(createGarageCaseLineDraft);
+    const drafts = taxedLines.map((line) => createGarageCaseLineDraft(line));
     const onChange = vi.fn();
     render(
       <GarageCaseEntryLines
