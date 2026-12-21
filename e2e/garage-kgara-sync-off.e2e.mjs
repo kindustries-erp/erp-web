@@ -122,7 +122,7 @@ const step = async (screen, run) => {
 
 try {
   await step("Tổng quan", async () => {
-    await open("/garage-cases?tab=overview");
+    await open("/garage-cases-legacy?tab=overview");
     await noSync("Tổng quan");
     await noSyncInMenus("Tổng quan");
     await shot("tong-quan");
@@ -131,7 +131,7 @@ try {
   });
 
   await step("Hoạt động garage", async () => {
-    await open("/garage-cases?tab=overview");
+    await open("/garage-cases-legacy?tab=overview");
     await page.getByRole("tab", { name: "Hoạt động garage" }).last().click();
     await rowsReady();
     await page.waitForTimeout(2000);
@@ -143,7 +143,7 @@ try {
   });
 
   await step("Chi tiết phiếu", async () => {
-    await open("/garage-cases?tab=overview");
+    await open("/garage-cases-legacy?tab=overview");
     await page.getByRole("tab", { name: "Hoạt động garage" }).last().click();
     await rowsReady();
     await openFirstRow();
@@ -158,7 +158,7 @@ try {
   });
 
   await step("Bảng kê phụ tùng & công", async () => {
-    await open("/garage-cases?tab=overview");
+    await open("/garage-cases-legacy?tab=overview");
     await page.getByRole("tab", { name: "Bảng kê phụ tùng & công" }).click();
     await page.waitForTimeout(6000);
     await noSync("Bảng kê");
@@ -168,7 +168,7 @@ try {
   });
 
   await step("Công nợ, chi tiết khách", async () => {
-    await open("/garage-debts?tab=receivables");
+    await open("/garage-debts-legacy?tab=receivables");
     await rowsReady();
     await noSync("Phải thu");
     const cell = page.locator("table tbody tr:visible td:nth-child(3)").first();

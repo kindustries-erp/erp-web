@@ -1,4 +1,4 @@
-// E2E dashboard garage: đối chiếu số trên màn hình V1 (`/garage-cases?tab=dashboard`) với API,
+// E2E dashboard garage: đối chiếu số trên màn hình V1 (`/garage-cases-legacy?tab=dashboard`) với API,
 // kiểm guard V2 (`/cases-garage`, chỉ admin). Không ghi dữ liệu.
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin), E2E_TAO_EMAIL (tài khoản thường cho guard, mặc định ai-test-tao).
 // Chạy: bun run e2e:garage-dashboard
@@ -63,7 +63,7 @@ await page.waitForFunction(
 );
 
 // B. Trang V1 hiển thị KPI tháng.
-await page.goto(`${WEB}/garage-cases?tab=dashboard`, {
+await page.goto(`${WEB}/garage-cases-legacy?tab=dashboard`, {
   waitUntil: "domcontentloaded",
 });
 await page

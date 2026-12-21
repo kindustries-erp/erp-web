@@ -14,7 +14,7 @@ export const garageGuideEn = {
       "The citizen ID must have 12 digits. A tax code cannot be used on two profiles.",
     ],
   },
-  "garage-cases": {
+  "cases-garage": {
     purpose:
       "Track repair cases: quotes, work in progress, completion, revenue, cost and profit per case.",
     steps: [
@@ -34,7 +34,7 @@ export const garageGuideEn = {
       "The v2 page can create cases directly in the ERP and adds vehicle reception.",
     ],
   },
-  "garage-cashflow": {
+  "cashflow-garage": {
     purpose:
       "Records workshop receipts and payments, plus expected receipts and payments.",
     steps: [
@@ -54,7 +54,7 @@ export const garageGuideEn = {
       "The v2 page combines overview, vouchers, receivables and payables on one finance page.",
     ],
   },
-  "garage-debts": {
+  "garage-debts-legacy": {
     purpose:
       "See who owes the workshop and who the workshop owes: customers, insurers, suppliers, commissions.",
     steps: [

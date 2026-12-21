@@ -20,7 +20,7 @@ import { applyRenamedPageKeys } from "./renamedPageKeys";
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
-      currentPage: "garage-cases",
+      currentPage: "cases-garage",
       currentInstanceId: "",
       openTabs: [],
       forbidden: false,
@@ -685,7 +685,7 @@ export const useAppStore = create<AppState>()(
       logout: () => {
         set({
           isLoggedIn: false,
-          currentPage: "garage-cases",
+          currentPage: "cases-garage",
           currentInstanceId: "",
           openTabs: [],
         });

@@ -458,42 +458,42 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
       const items: V2SidebarItem[] = [];
       if (canReadGarageCases) {
         items.push({
-          id: "garage-cases",
-          label: t("nav.items.garageCases", "Hoạt động garage"),
+          id: "garage-cases-legacy",
+          label: t("nav.items.garageCasesLegacy", "Hoạt động garage (legacy)"),
           icon: Car,
-          href: "/garage-cases",
+          href: "/garage-cases-legacy",
         });
       }
-      if (canReadGarageCases && isAdminEmail) {
+      if (canReadGarageCases) {
         items.push({
           id: "cases-garage",
-          label: t("nav.items.garageCasesV2", "Hoạt động garage (v2)"),
+          label: t("nav.items.garageCases", "Hoạt động garage"),
           icon: Car,
           href: "/cases-garage",
         });
       }
       if (canReadGarageCashflow) {
         items.push({
-          id: "garage-cashflow",
-          label: t("nav.items.garageCashflow", "Thu chi garage"),
+          id: "garage-cashflow-legacy",
+          label: t("nav.items.garageCashflowLegacy", "Thu chi garage (legacy)"),
           icon: Wallet,
-          href: "/garage-cashflow",
+          href: "/garage-cashflow-legacy",
         });
       }
-      if (canReadGarageCashflow && isAdminEmail) {
+      if (canReadGarageCashflow) {
         items.push({
           id: "cashflow-garage",
-          label: t("nav.items.garageCashflowV2", "Tài chính garage (v2)"),
+          label: t("nav.items.garageCashflow", "Tài chính garage"),
           icon: Wallet,
           href: "/cashflow-garage",
         });
       }
       if (canReadGarageDebts) {
         items.push({
-          id: "garage-debts",
-          label: t("nav.items.garageDebts", "Công nợ garage"),
+          id: "garage-debts-legacy",
+          label: t("nav.items.garageDebtsLegacy", "Công nợ garage (legacy)"),
           icon: Users,
-          href: "/garage-debts",
+          href: "/garage-debts-legacy",
         });
       }
       if (canReadGarageCustomers) {
@@ -514,18 +514,21 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
       }
       if (canReadGarageOpex) {
         items.push({
+          id: "garage-opex-legacy",
+          label: t(
+            "nav.items.garageOpexLegacy",
+            "Chi phí vận hành Garage (legacy)",
+          ),
+          icon: Receipt,
+          href: "/garage-opex-legacy",
+        });
+      }
+      if (canReadGarageOpex) {
+        items.push({
           id: "garage-opex",
           label: t("nav.items.garageOpex", "Chi phí vận hành Garage"),
           icon: Receipt,
           href: "/garage-opex",
-        });
-      }
-      if (canReadGarageOpex && isAdminEmail) {
-        items.push({
-          id: "garage-opex-v2",
-          label: t("nav.items.garageOpexV2", "Chi phí vận hành Garage (v2)"),
-          icon: Receipt,
-          href: "/garage-opex-v2",
         });
       }
       if (canReadGarageProcurementRequests || canReadGaragePurchaseOrders) {

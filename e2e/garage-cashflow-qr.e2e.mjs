@@ -1,4 +1,4 @@
-// E2E thông tin thanh toán và mã QR của phiếu thu chi garage (`/garage-cashflow?tab=vouchers`, KINDU-2096).
+// E2E thông tin thanh toán và mã QR của phiếu thu chi garage (`/garage-cashflow-legacy?tab=vouchers`, KINDU-2096).
 // Luồng: phiếu chi tạo qua API -> mở drawer ở chế độ xem (ô QR bị khóa) -> Chỉnh sửa -> chọn ngân hàng,
 // nhập số TK, tên, nội dung -> Lưu -> API trả và lưu DB -> mở lại thấy giá trị đã lưu -> In phiếu có QR.
 // Chỉ chạy trên staging/dev. Env: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin), E2E_WEB_URL/E2E_API_URL.
@@ -101,7 +101,7 @@ const contentInput = () =>
   drawer().getByPlaceholder("Nội dung", { exact: true });
 
 async function openDrawer() {
-  await page.goto(`${WEB}/garage-cashflow?tab=vouchers`, {
+  await page.goto(`${WEB}/garage-cashflow-legacy?tab=vouchers`, {
     waitUntil: "domcontentloaded",
     timeout: 120000,
   });
@@ -244,7 +244,7 @@ try {
 
   // F. Tạo phiếu mới (không lưu): thu -> chi bỏ tài khoản công ty; số TK được chuẩn hóa, sai thì báo lỗi.
   await page.keyboard.press("Escape");
-  await page.goto(`${WEB}/garage-cashflow?tab=vouchers`, {
+  await page.goto(`${WEB}/garage-cashflow-legacy?tab=vouchers`, {
     waitUntil: "domcontentloaded",
     timeout: 120000,
   });

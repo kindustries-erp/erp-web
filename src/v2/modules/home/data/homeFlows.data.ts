@@ -66,16 +66,16 @@ export const HOME_EDGES: WorkflowCanvasEdge[] = [
     "manufacturing",
   ),
   // case-garage, cashflow-voucher-case-split-garage, debt-allocation-garage, case-invoice-link-garage
-  edge("garage-customer-profiles", "garage-cases", "garage"),
-  edge("garage-cases", "garage-cashflow", "garage"),
-  edge("garage-cashflow", "garage-debts", "garage"),
-  edge("garage-cases", "erp-invoices", "garage"),
+  edge("garage-customer-profiles", "cases-garage", "garage"),
+  edge("cases-garage", "cashflow-garage", "garage"),
+  edge("cashflow-garage", "garage-debts-legacy", "garage"),
+  edge("cases-garage", "erp-invoices", "garage"),
   // procurement-flow-garage: đơn mua → phiếu nhập → sổ kho Garage
   edge("garage-items", "garage-procurement", "garage"),
   edge("garage-procurement", "garage-stock-vouchers", "garage"),
   edge("garage-stock-vouchers", "garage-stock-balances", "garage"),
   // cashflow-garage ghi operating-expenses-garage khi lưu phiếu chi
-  edge("garage-cashflow", "garage-opex", "garage"),
+  edge("cashflow-garage", "garage-opex", "garage"),
   // invoice-debts đọc erp_invoices; cashflow-invoice-link; posting-flow-finance (hai adapter)
   edge("erp-invoices", "invoice-debts", "finance"),
   edge("cashflow-management", "erp-invoices", "finance"),

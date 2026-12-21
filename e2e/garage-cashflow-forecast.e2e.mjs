@@ -1,4 +1,4 @@
-// E2E tab Dự thu chi của phiếu thu chi garage (`/garage-cashflow?tab=forecast`, KINDU-2154).
+// E2E tab Dự thu chi của phiếu thu chi garage (`/garage-cashflow-legacy?tab=forecast`, KINDU-2154).
 // Luồng: phiếu chi PENDING tạo qua API -> mở drawer -> Chỉnh sửa -> mở danh sách ngân hàng và cuộn bằng
 // con lăn (danh sách nằm trong popover, drawer là Dialog modal) -> chọn ngân hàng, nhập số TK -> Lưu ->
 // KHÔNG tải lại trang, mở lại phiếu từ bảng: phải thấy thông tin vừa lưu (bảng dự thu chi được làm mới).
@@ -111,7 +111,7 @@ try {
     { timeout: 30000 },
   );
 
-  await page.goto(`${WEB}/garage-cashflow?tab=forecast`, {
+  await page.goto(`${WEB}/garage-cashflow-legacy?tab=forecast`, {
     waitUntil: "domcontentloaded",
     timeout: 120000,
   });

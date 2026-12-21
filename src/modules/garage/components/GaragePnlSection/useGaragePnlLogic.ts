@@ -126,7 +126,7 @@ export function useGaragePnlLogic() {
   };
 
   const handleGoToOpex = () => {
-    navigate("garage-opex");
+    navigate("garage-opex-legacy");
   };
 
   return {

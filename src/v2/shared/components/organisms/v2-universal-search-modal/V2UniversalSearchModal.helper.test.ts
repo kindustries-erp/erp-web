@@ -139,7 +139,7 @@ describe("flattenNavSectionsToSearchItems", () => {
         label: "GARAGE",
         items: [
           {
-            id: "garage-cases",
+            id: "garage-cases-legacy",
             label: "Hoạt động garage",
             icon: Boxes,
             href: "/garage-cases",
@@ -177,7 +177,7 @@ describe("flattenNavSectionsToSearchItems", () => {
     ]);
 
     expect(items.map((i) => i.id)).toEqual([
-      "garage-cases",
+      "garage-cases-legacy",
       "garage-stock-vouchers",
       "audit-logs-v2",
     ]);

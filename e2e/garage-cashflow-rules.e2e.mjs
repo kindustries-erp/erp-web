@@ -1,4 +1,4 @@
-// E2E luật phiếu thu chi garage trên UI, hai tab `/garage-cashflow?tab=vouchers|forecast`.
+// E2E luật phiếu thu chi garage trên UI, hai tab `/garage-cashflow-legacy?tab=vouchers|forecast`.
 // Kiểm: nội dung theo loại phiếu, "Chuyển khoản khác", chặn lưu khi thiếu field, thứ tự cột Ghi chú,
 // cột và bộ lọc quá hạn. Chỉ chạy trên staging/dev.
 // Env: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin), E2E_WEB_URL/E2E_API_URL.
@@ -87,7 +87,7 @@ const TITLE = "Tạo Phiếu Thu Chi Mới";
 const drawer = () => page.getByRole("dialog").filter({ hasText: TITLE });
 
 async function openTab(tab) {
-  await page.goto(`${WEB}/garage-cashflow?tab=${tab}`, {
+  await page.goto(`${WEB}/garage-cashflow-legacy?tab=${tab}`, {
     waitUntil: "domcontentloaded",
     timeout: 120000,
   });

@@ -55,9 +55,9 @@ describe("hướng dẫn trang chủ ERP", () => {
   });
 
   it("lưu ý của bản v2 chỉ hiện với admin", () => {
-    const extra = HOME_GUIDES.vi["garage-cases"].adminNotes![0];
-    expect(find("garage-cases").notes).not.toContain(extra);
-    expect(find("garage-cases", true).notes).toContain(extra);
+    const extra = HOME_GUIDES.vi["cases-garage"].adminNotes![0];
+    expect(find("cases-garage").notes).not.toContain(extra);
+    expect(find("cases-garage", true).notes).toContain(extra);
   });
 
   it("thẻ bị khóa vẫn có hướng dẫn", () => {

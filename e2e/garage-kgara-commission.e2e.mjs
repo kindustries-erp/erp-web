@@ -1,7 +1,7 @@
 // E2E hoa hồng KGara theo đơn trên UI V1 (garage-kgara-commission, task 4.3.1). CHỈ ĐỌC: không lưu phiếu nào.
-// A. Form phiếu chi `/garage-cashflow?tab=vouchers`: có 6.1, 6.2, 6.3 ngay sau "6. HH Xưởng"; chọn 6.1 mà chưa gắn
+// A. Form phiếu chi `/garage-cashflow-legacy?tab=vouchers`: có 6.1, 6.2, 6.3 ngay sau "6. HH Xưởng"; chọn 6.1 mà chưa gắn
 //    phiếu dịch vụ thì nhắc bắt buộc và nút Lưu bị chặn (không có request ghi).
-// B. Drawer phiếu dịch vụ `/garage-cases?tab=cases`: phiếu có HH chung hiện đủ 3 loại hoa hồng và đúng số.
+// B. Drawer phiếu dịch vụ `/garage-cases-legacy?tab=cases`: phiếu có HH chung hiện đủ 3 loại hoa hồng và đúng số.
 // Trang V2 (`/cases-garage`) chỉ admin chính mở được nên số V2 kiểm ở smoke API `garage-kgara-commission`.
 // Env: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin), E2E_WEB_URL/E2E_API_URL,
 //      E2E_COMMISSION_CASE (mặc định GR-PDV2610-0004). Chỉ chạy trên staging/dev.
@@ -112,7 +112,7 @@ try {
   );
 
   // A. Form phiếu chi.
-  await page.goto(`${WEB}/garage-cashflow?tab=vouchers`, {
+  await page.goto(`${WEB}/garage-cashflow-legacy?tab=vouchers`, {
     waitUntil: "domcontentloaded",
     timeout: 120000,
   });
@@ -165,7 +165,7 @@ try {
     (r) => r.method() === "GET" && /\/api\/v1\/greenway\/cases\?/.test(r.url()),
     { timeout: 120000 },
   );
-  await page.goto(`${WEB}/garage-cases?tab=cases`, {
+  await page.goto(`${WEB}/garage-cases-legacy?tab=cases`, {
     waitUntil: "domcontentloaded",
     timeout: 120000,
   });

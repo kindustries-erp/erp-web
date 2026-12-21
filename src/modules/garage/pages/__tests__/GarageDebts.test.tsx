@@ -169,7 +169,7 @@ describe("GarageDebts Page RBAC & Tabs", () => {
     vi.useFakeTimers();
     const updateSpy = vi.fn();
     useAppStore.setState({
-      currentInstanceId: "garage-debts",
+      currentInstanceId: "garage-debts-legacy",
       updateCurrentTabUrl: updateSpy,
     } as any);
 
@@ -181,7 +181,7 @@ describe("GarageDebts Page RBAC & Tabs", () => {
 
     expect(window.location.search).toContain("tab=overview");
     expect(updateSpy).toHaveBeenCalledWith(
-      "garage-debts",
+      "garage-debts-legacy",
       "/garage-debts?tab=overview",
     );
 
@@ -195,7 +195,7 @@ describe("GarageDebts Page RBAC & Tabs", () => {
       vi.advanceTimersByTime(300);
     });
     expect(updateSpy).toHaveBeenCalledWith(
-      "garage-debts",
+      "garage-debts-legacy",
       "/garage-debts?tab=receivables",
     );
 

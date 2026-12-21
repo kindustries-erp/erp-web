@@ -125,7 +125,7 @@ try {
   await staff.page.getByTestId("home-card-garage-cases").locator("a").click();
   check(
     "A4 bấm thẻ có quyền mở trang",
-    await waitPath(staff.page, "/garage-cases"),
+    await waitPath(staff.page, "/cases-garage"),
     pathOf(staff.page),
   );
 } finally {

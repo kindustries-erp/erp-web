@@ -52,13 +52,13 @@ describe("useNavItems RBAC Guard", () => {
 
     expect(keys).not.toContain("dashboard");
     expect(keys).not.toContain("file-attachments");
-    expect(keys).toContain("garage-cases");
-    expect(keys).toContain("garage-debts");
-    expect(keys).toContain("garage-opex");
-    expect(keys).not.toContain("garage-cashflow");
+    expect(keys).toContain("garage-cases-legacy");
+    expect(keys).toContain("garage-debts-legacy");
+    expect(keys).toContain("garage-opex-legacy");
+    expect(keys).not.toContain("garage-cashflow-legacy");
 
     const casesItem = result.current.find(
-      (item) => item.key === "garage-cases",
+      (item) => item.key === "garage-cases-legacy",
     );
     expect(casesItem?.group).toBeUndefined();
     expect(casesItem?.section).toBe("GARAGE");
@@ -73,9 +73,9 @@ describe("useNavItems RBAC Guard", () => {
     const { result } = renderHook(() => useNavItems());
     const keys = result.current.map((item) => item.key);
 
-    expect(keys).toContain("garage-cashflow");
+    expect(keys).toContain("garage-cashflow-legacy");
     const cashflowItem = result.current.find(
-      (item) => item.key === "garage-cashflow",
+      (item) => item.key === "garage-cashflow-legacy",
     );
     expect(cashflowItem?.keywords).toContain("thu chi xưởng");
     expect(cashflowItem?.keywords).toContain("dong tien xuong");
@@ -123,10 +123,10 @@ describe("useNavItems RBAC Guard", () => {
       .map((item) => item.key);
 
     expect(garageKeys).toEqual([
-      "garage-cases",
-      "garage-cashflow",
-      "garage-debts",
-      "garage-opex",
+      "garage-cases-legacy",
+      "garage-cashflow-legacy",
+      "garage-debts-legacy",
+      "garage-opex-legacy",
       "garage-procurement",
     ]);
   });
