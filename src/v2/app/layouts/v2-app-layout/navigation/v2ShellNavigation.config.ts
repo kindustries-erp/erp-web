@@ -512,12 +512,11 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         ],
       },
       {
-        id: "cashflow-management-v2",
-        labelKey: "v2.nav.items.cashflowManagementV2",
-        fallback: "Sao kê & sổ quỹ (v2)",
+        id: "cashflow-management",
+        labelKey: "v2.nav.items.cashflowManagement",
+        fallback: "Sao kê & sổ quỹ",
         icon: Wallet,
-        href: "/cashflow-management-v2",
-        adminOnly: true,
+        href: "/cashflow-management",
         permission: [
           {
             collection: V2ErpResource.BANK_STATEMENTS,

@@ -146,7 +146,7 @@ export const navEn = {
     garageCustomerProfiles: "Garage customers",
     garageCustomerCare: "Zalo customer care",
     garageCashflowV2: "Garage finance (v2)",
-    cashflowManagementV2: "Statements & cash books (v2)",
+    cashflowManagement: "Statements & cash books",
     garageCustomers: "Customers",
     garageSuppliers: "Suppliers",
   },

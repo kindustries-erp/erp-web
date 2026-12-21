@@ -580,12 +580,12 @@ describe("useV2AdaptedNavSections - sao kê & sổ quỹ V2", () => {
     const { result } = renderHook(() => useV2AdaptedNavSections());
     return findNavChild(
       result.current.flatMap((s) => s.items),
-      "cashflow-management-v2",
+      "cashflow-management",
     );
   };
 
-  it("chỉ admin thấy menu, trỏ đúng đường dẫn", () => {
-    expect(find("user@example.com")).toBeUndefined();
-    expect(find("admin@liouni.com")?.href).toBe("/cashflow-management-v2");
+  it("người có quyền xem sao kê/sổ quỹ đều thấy menu, trỏ đúng đường dẫn", () => {
+    expect(find("user@example.com")?.href).toBe("/cashflow-management");
+    expect(find("admin@liouni.com")?.href).toBe("/cashflow-management");
   });
 });

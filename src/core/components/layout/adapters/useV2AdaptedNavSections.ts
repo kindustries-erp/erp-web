@@ -596,12 +596,12 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           href: "/cashflow",
         });
       }
-      if (showCashflow && isAdminEmail) {
+      if (showCashflow) {
         items.push({
-          id: "cashflow-management-v2",
-          label: t("nav.items.cashflowManagementV2", "Sao kê & sổ quỹ (v2)"),
+          id: "cashflow-management",
+          label: t("nav.items.cashflowManagement", "Sao kê & sổ quỹ"),
           icon: Wallet,
-          href: "/cashflow-management-v2",
+          href: "/cashflow-management",
         });
       }
       if (canReadInvoices) {

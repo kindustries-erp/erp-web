@@ -1,4 +1,4 @@
-// E2E Sao kê & sổ quỹ V2 (/cashflow-management-v2), plan cashflow-management-ui-v2 mục 4.1.2.
+// E2E Sao kê & sổ quỹ V2 (/cashflow-management), plan cashflow-management-ui-v2 mục 4.1.2.
 // A. Mở trang: 2 tab, bảng có dòng. B. Lọc cột Liên kết HĐ = Chưa link gửi đúng bộ lọc.
 // C. Mở một dòng chưa link, gắn hóa đơn gợi ý → drawer và bảng hiện hóa đơn. D. Sửa ghi chú rồi trả lại.
 // C3. Tab Chứng từ liên kết hiện hóa đơn vừa gắn, bấm vào thì mở drawer hóa đơn V2.
@@ -24,7 +24,7 @@ const SHOTS = new URL("./.artifacts/", import.meta.url).pathname;
 mkdirSync(SHOTS, { recursive: true });
 const BASE = "/api/v2/cashflow-vouchers-management";
 const LINKS = "/api/v2/cashflow-links-flow-finance";
-const PAGE_URL = `${WEB}/cashflow-management-v2`;
+const PAGE_URL = `${WEB}/cashflow-management`;
 const NOTE = "[E2E] ghi chú thử";
 const results = [];
 const check = (step, pass, detail = "") => {

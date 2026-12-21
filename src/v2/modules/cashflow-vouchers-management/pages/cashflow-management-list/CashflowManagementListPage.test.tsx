@@ -49,7 +49,7 @@ const allow = (...collections: string[]) => {
 
 describe("CashflowManagementListPage", () => {
   beforeEach(() => {
-    window.history.replaceState({}, "", "/cashflow-management-v2");
+    window.history.replaceState({}, "", "/cashflow-management");
     api.list.mockReset().mockResolvedValue({ items: [], total: 0 });
     api.bankAccounts.mockResolvedValue([]);
     api.cashBooks.mockResolvedValue([]);
@@ -92,11 +92,7 @@ describe("CashflowManagementListPage", () => {
 
   it("tài khoản trên URL được đưa vào bộ lọc tab ngân hàng", async () => {
     allow("bank_statements", "cash_statements");
-    window.history.replaceState(
-      {},
-      "",
-      "/cashflow-management-v2?bankAccount=a1",
-    );
+    window.history.replaceState({}, "", "/cashflow-management?bankAccount=a1");
     renderPage();
     await waitFor(() => expect(api.list).toHaveBeenCalled());
     expect(api.list.mock.calls[0][1]).toEqual({
@@ -113,7 +109,7 @@ describe("CashflowManagementListPage", () => {
     window.history.replaceState(
       {},
       "",
-      "/cashflow-management-v2?bank.page=3&bank.q=coc",
+      "/cashflow-management?bank.page=3&bank.q=coc",
     );
     renderPage();
     await waitFor(() => expect(api.list).toHaveBeenCalled());

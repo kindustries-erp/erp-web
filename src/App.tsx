@@ -150,8 +150,8 @@ const GarageCashflowV2Page = lazy(() =>
   })),
 );
 
-/** Sao kê ngân hàng và sổ quỹ V2 (admin, chạy song song `/cashflow`). */
-const CashflowManagementV2Page = lazy(() =>
+/** Sao kê ngân hàng và sổ quỹ (`/cashflow-management`), phân quyền theo bank_statements / cash_statements. */
+const CashflowManagementPage = lazy(() =>
   import("@/v2/modules/cashflow-vouchers-management").then((m) => ({
     default: m.CashflowManagementListPage,
   })),
@@ -529,8 +529,7 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "invoices-v2": () => adminOnly(<InvoicesV2Page />, GARAGE_V2_TEST_EMAILS),
   "audit-logs-v2": () => adminOnly(<AuditLogsV2Page />),
   "admin-dashboard-v2": () => adminOnly(<AdminDashboardV2Page />),
-  "cashflow-management-v2": () =>
-    adminOnly(<CashflowManagementV2Page />, GARAGE_V2_TEST_EMAILS),
+  "cashflow-management": () => <CashflowManagementPage />,
   "cases-garage": () => adminOnly(<GarageCasesV2Page />, GARAGE_V2_TEST_EMAILS),
   "garage-opex-v2": () =>
     adminOnly(<OpexGarageV2Page />, GARAGE_V2_TEST_EMAILS),

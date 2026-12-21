@@ -82,7 +82,7 @@ export type PageKey =
   | "garage-partners"
   | "garage-debts"
   | "cashflow-garage"
-  | "cashflow-management-v2"
+  | "cashflow-management"
   | "garage-cashflow"
   | "erp-finished-goods"
   | "after-sales"
