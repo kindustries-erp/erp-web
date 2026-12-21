@@ -1,8 +1,9 @@
 import React, { useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { FileText, DownloadCloud } from "lucide-react";
+import { FileText } from "lucide-react";
 import { SpreadsheetPageTemplate } from "@/shared/components/SpreadsheetPageTemplate";
+import { buildGarageMainAction } from "../../GarageHeaderActions/buildGarageHeaderActions";
 import { buildGarageCasesColumns } from "./GarageCasesTable.columns";
 import { useGarageCasesTable } from "./GarageCasesTable.hook";
 import {
@@ -149,9 +150,14 @@ export function GarageCasesTable(props: GarageCasesTableProps) {
       activeFilterCount={activeFilterCount}
       onClearAllFilters={handleClearAllFilters}
       summaryRow={summaryRow}
-      createLabel={t("cases.actions.syncCases", "Đồng bộ")}
-      createIcon={<DownloadCloud className="w-4 h-4 mr-1.5" />}
-      onCreate={props.canSyncGarage ? props.onSyncCases : undefined}
+      {...buildGarageMainAction(
+        {
+          canSyncGarage: props.canSyncGarage,
+          onSync: props.onSyncCases,
+          onExportExcel: () => props.onExportExcel?.({}),
+        },
+        (key, def) => t(key, { defaultValue: def }) as string,
+      )}
       createActions={createActions}
       rowActions={rowActions}
       customActionsNode={<GarageCaseViewTabs props={props} t={t} />}

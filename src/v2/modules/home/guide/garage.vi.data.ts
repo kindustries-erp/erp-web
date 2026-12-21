@@ -15,7 +15,7 @@ export const garageGuideVi = {
     purpose:
       "Theo dõi phiếu dịch vụ sửa chữa: báo giá, đang sửa, hoàn tất, doanh thu, chi phí và lợi nhuận từng phiếu.",
     steps: [
-      "Phiếu lấy từ KGara, tự đồng bộ nhiều lần trong ngày. Cần ngay thì bấm đồng bộ và chọn khoảng ngày.",
+      "KGara đã ngừng, không còn đồng bộ. Phiếu đã lấy về trước đây vẫn xem và sửa được.",
       "Mở phiếu, kiểm tra thông tin chung và gán phân loại phiếu của ERP.",
       "Liên kết hóa đơn bán ra và mua vào với phiếu.",
       "Ghi phiếu thu, phiếu chi gắn với phiếu dịch vụ.",

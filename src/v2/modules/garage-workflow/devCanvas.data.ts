@@ -209,10 +209,7 @@ export const DEV_CANVAS: WorkflowCanvasDefinition = {
       Y.r0,
       "sync",
       "KgaraSyncScheduler",
-      [
-        "Cron 09:15 · 15:15 · 16:15 · 17:15 · 21:15",
-        "Heartbeat 30 giây, mỗi slot chạy một lần",
-      ],
+      ["Đã gỡ: không còn lịch chạy", "Đồng bộ KGara đã tắt từ 12/2026"],
     ),
     card(
       "kgaraApi",
@@ -222,7 +219,7 @@ export const DEV_CANVAS: WorkflowCanvasDefinition = {
       Y.r1,
       "kgara",
       "KGara API",
-      ["Phiếu dịch vụ, chi tiết, công nợ"],
+      ["Đã ngừng, không còn gọi"],
     ),
     card(
       "sy",

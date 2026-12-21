@@ -24,7 +24,11 @@ export interface GarageCaseSyncDrawerProps {
   onClose: () => void;
 }
 
-/** Đồng bộ sổ báo giá từ KGara cho mọi chi nhánh. Đóng drawer không dừng lượt đang chạy. */
+/**
+ * Đồng bộ sổ báo giá từ KGara cho mọi chi nhánh. Đóng drawer không dừng lượt đang chạy.
+ *
+ * @deprecated KGara đã ngừng (2026-12-20, KINDU-5634): giữ lại, không còn nút nào mở.
+ */
 export function GarageCaseSyncDrawer({ onClose }: GarageCaseSyncDrawerProps) {
   const { t } = useV2Translation();
   const period = useGarageCaseSyncPeriod();

@@ -18,7 +18,7 @@ export const garageGuideEn = {
     purpose:
       "Track repair cases: quotes, work in progress, completion, revenue, cost and profit per case.",
     steps: [
-      "Cases come from KGara and sync several times a day. If you need them now, sync and choose a date range.",
+      "KGara has been shut down and no longer syncs. Cases already imported can still be viewed and edited.",
       "Open a case, check the general information and set its ERP category.",
       "Link sales and purchase invoices to the case.",
       "Enter receipts and payments against the case.",

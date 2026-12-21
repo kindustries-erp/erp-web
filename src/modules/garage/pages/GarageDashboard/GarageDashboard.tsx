@@ -1,11 +1,14 @@
 import React from "react";
-import { DownloadCloud, LayoutDashboard } from "lucide-react";
+import { LayoutDashboard } from "lucide-react";
 import { DashboardTemplate } from "@/shared/components/DashboardTemplate";
 
 import { GarageStatsCards } from "../../components/GarageStatsCards";
 import { GarageConversionFunnelCard } from "../../components/GarageConversionFunnelCard";
 import { GaragePnlSection } from "../../components/GaragePnlSection";
-import { GarageHeaderActionDrawers } from "../../components/GarageHeaderActions";
+import {
+  buildGarageMainAction,
+  GarageHeaderActionDrawers,
+} from "../../components/GarageHeaderActions";
 import { useGarageStore } from "../../store/garageStore";
 
 import type { GarageDashboardProps } from "./types";
@@ -40,13 +43,14 @@ export function GarageDashboard(props: GarageDashboardProps = {}) {
       tabs={tabs}
       activeTab={activeTab}
       onTabChange={onTabChange}
-      onCreate={
-        headerActions.canSyncGarage
-          ? () => headerActions.openSync("cases")
-          : undefined
-      }
-      createLabel={t("cases.actions.syncCases", "Đồng bộ")}
-      createIcon={<DownloadCloud className="w-4 h-4 mr-1.5" />}
+      {...buildGarageMainAction(
+        {
+          canSyncGarage: headerActions.canSyncGarage,
+          onSync: () => headerActions.openSync("cases"),
+          onExportExcel: () => headerActions.openExport(),
+        },
+        (key, def) => t(key, { defaultValue: def }) as string,
+      )}
       createActions={headerActions.createActions}
     >
       <div className="flex flex-col gap-6 mb-8">

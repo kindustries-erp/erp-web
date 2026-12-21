@@ -12,6 +12,15 @@ import "../garageCasesPage.locale";
 
 const pending = () => new Promise<never>(() => undefined);
 
+// Mặc định KGara đã ngừng; bật lại trong test để giữ phần kiểm code đồng bộ còn giữ lại.
+const kgara = vi.hoisted(() => ({ uiEnabled: true }));
+vi.mock("@/v2/shared/constants", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/v2/shared/constants")>()),
+  get KGARA_SYNC_UI_ENABLED() {
+    return kgara.uiEnabled;
+  },
+}));
+
 vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
   useV2HasPermission: vi.fn(),
 }));
@@ -69,6 +78,7 @@ const syncButton = () => screen.findByRole("button", { name: SYNC });
 describe("GarageCaseDetailDrawer: đồng bộ một phiếu", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    kgara.uiEnabled = true;
     vi.mocked(useV2HasPermission).mockReturnValue(true);
     // Các khối khác không liên quan: để ở trạng thái đang tải.
     vi.mocked(casesApi.customerCases).mockImplementation(pending);
@@ -104,5 +114,13 @@ describe("GarageCaseDetailDrawer: đồng bộ một phiếu", () => {
     // Chờ phiếu hiện lên rồi mới kết luận không có nút.
     await screen.findAllByText(/PDV/);
     expect(screen.queryByRole("button", { name: SYNC })).toBeNull();
+  });
+
+  it("KGara đã ngừng: phiếu KGara cũng không có nút đồng bộ", async () => {
+    kgara.uiEnabled = false;
+    renderDrawer();
+    await screen.findAllByText(/PDV/);
+    expect(screen.queryByRole("button", { name: SYNC })).toBeNull();
+    expect(caseSyncApi.syncCase).not.toHaveBeenCalled();
   });
 });

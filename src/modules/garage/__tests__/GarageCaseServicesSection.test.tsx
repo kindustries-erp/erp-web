@@ -89,7 +89,7 @@ describe("GarageCaseServicesSection Component", () => {
     vi.clearAllMocks();
   });
 
-  it("renders SpreadsheetPageTemplate with title, columns, ViewModeCombobox dropdown and Sync action button", async () => {
+  it("renders SpreadsheetPageTemplate with title, columns, ViewModeCombobox dropdown and Export action button (KGara đã ngừng)", async () => {
     render(<GarageCaseServicesSection />, { wrapper: createWrapper() });
 
     // Verify title and description
@@ -98,7 +98,8 @@ describe("GarageCaseServicesSection Component", () => {
     // Verify ViewModeCombobox dropdown trigger button is present
     expect(screen.getByText("Tất cả cột")).toBeDefined();
 
-    // Verify primary action button 'Đồng bộ' is present
-    expect(screen.getByText("Đồng bộ")).toBeDefined();
+    // KGara đã ngừng: nút chính là Xuất Excel, không còn nút Đồng bộ
+    expect(screen.getByText("Xuất Excel chi tiết")).toBeDefined();
+    expect(screen.queryByText("Đồng bộ")).toBeNull();
   });
 });

@@ -68,11 +68,11 @@ export const garageCasesLocale: V2ModuleLocale = {
     warnings: {
       NO_DETAIL: {
         label: "Chưa có chi tiết",
-        hint: "Chưa tải chi tiết từ KGara, tổng phải thu đang lấy từ đầu phiếu. Cần đồng bộ lại chi tiết.",
+        hint: "Chưa tải chi tiết từ KGara, tổng phải thu đang lấy từ đầu phiếu. Kiểm tra và sửa trực tiếp trên phiếu.",
       },
       HEADER_STALE: {
         label: "Chi tiết đã cũ",
-        hint: "Tổng tiền đầu phiếu không khớp chi tiết đã tải. Cần đồng bộ lại chi tiết.",
+        hint: "Tổng tiền đầu phiếu không khớp chi tiết đã tải. Kiểm tra và sửa trực tiếp trên phiếu.",
       },
       SPLIT_MISMATCH: {
         label: "Lệch phần khách và bảo hiểm",
@@ -596,11 +596,11 @@ export const garageCasesLocale: V2ModuleLocale = {
     warnings: {
       NO_DETAIL: {
         label: "No details yet",
-        hint: "Details have not been loaded from KGara; the receivable comes from the case header. Sync the case details again.",
+        hint: "Details have not been loaded from KGara; the receivable comes from the case header. Check and correct the case directly.",
       },
       HEADER_STALE: {
         label: "Outdated details",
-        hint: "The header total does not match the loaded details. Sync the case details again.",
+        hint: "The header total does not match the loaded details. Check and correct the case directly.",
       },
       SPLIT_MISMATCH: {
         label: "Customer/insurer split mismatch",
