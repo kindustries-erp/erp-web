@@ -12,6 +12,7 @@ import {
   FLOATING_OVERLAY_CLASS,
   FLOATING_SURFACE_CLASS,
 } from "@/v2/shared/ui/floating-surface";
+import { useV2ModalFloatingToolBridge } from "./useV2ModalFloatingToolBridge";
 import type { V2ModalProps } from "./V2Modal.type";
 
 export const V2ModalMobile: React.FC<V2ModalProps> = ({
@@ -34,21 +35,43 @@ export const V2ModalMobile: React.FC<V2ModalProps> = ({
   footerClassName,
 }) => {
   const hasHeader = Boolean(title || description);
+  const {
+    effectiveModal,
+    effectiveHideOverlay,
+    renderManualBackdrop,
+    handleOutsideEvent,
+  } = useV2ModalFloatingToolBridge({
+    open,
+    modal,
+    hideOverlay,
+    disableInteractOutsideClose,
+  });
 
   return (
-    <Dialog open={open} modal={modal} onOpenChange={onOpenChange}>
+    <Dialog open={open} modal={effectiveModal} onOpenChange={onOpenChange}>
+      {renderManualBackdrop && (
+        <div
+          aria-hidden="true"
+          data-v2-modal-floating-backdrop
+          onClick={() => {
+            if (!disableInteractOutsideClose) onOpenChange(false);
+          }}
+          className={cn(
+            "fixed inset-0 z-50",
+            FLOATING_OVERLAY_CLASS,
+            overlayClassName,
+          )}
+        />
+      )}
       <DialogContent
         hideCloseButton={hideCloseButton}
-        hideOverlay={hideOverlay}
+        hideOverlay={effectiveHideOverlay}
         overlayClassName={cn(FLOATING_OVERLAY_CLASS, overlayClassName)}
         closeAriaLabel={closeAriaLabel}
         style={style}
-        onInteractOutside={
-          disableInteractOutsideClose ? (e) => e.preventDefault() : undefined
-        }
-        onPointerDownOutside={
-          disableInteractOutsideClose ? (e) => e.preventDefault() : undefined
-        }
+        onInteractOutside={handleOutsideEvent}
+        onPointerDownOutside={handleOutsideEvent}
+        onFocusOutside={handleOutsideEvent}
         className={cn(
           "fixed inset-x-0 bottom-0 top-auto left-0 translate-x-0 translate-y-0",
           "w-full max-w-none rounded-b-none rounded-t-2xl max-h-[90vh] flex flex-col p-0 overflow-hidden border-b-0",

@@ -22,6 +22,8 @@ export interface V2SearchItem {
   calculatorValue?: string;
   /** Biểu thức hiển thị khi section là calculator */
   calculatorExpression?: string;
+  /** Item chỉ mở máy tính nổi (từ khóa fx570 / máy tính) */
+  calculatorActionOnly?: boolean;
 }
 
 /** Tab đang mở đưa vào Ctrl+K; cần pageKey để ẩn mục menu trùng trang */
@@ -54,6 +56,7 @@ export interface V2UniversalSearchViewProps {
   setSelectedIndex: (idx: number) => void;
   handleKeyDown: (e: React.KeyboardEvent) => void;
   handleSelect: (item: V2SearchItem) => void;
+  onOpenFloatingCalculator?: (item?: V2SearchItem) => void;
   copiedCalculator?: boolean;
   inputRef: React.RefObject<HTMLInputElement>;
 }

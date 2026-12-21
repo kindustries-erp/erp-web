@@ -56,8 +56,8 @@ export const V2MiniViewHeader: React.FC<V2MiniViewHeaderProps> = ({
       aria-label={t("v2.miniView.dragHandle", "Kéo để di chuyển thẻ Mini View")}
       onPointerDown={onDragStart}
       className={cn(
-        "flex items-center justify-between gap-2 border-b border-border/70 px-3 py-2",
-        "cursor-grab active:cursor-grabbing select-none bg-muted/35 rounded-t-xl",
+        "flex items-center justify-between gap-2 border-b border-border px-3 py-2",
+        "cursor-grab active:cursor-grabbing select-none bg-muted rounded-t-xl",
       )}
     >
       <div className="flex items-center gap-1.5 min-w-0 flex-1">

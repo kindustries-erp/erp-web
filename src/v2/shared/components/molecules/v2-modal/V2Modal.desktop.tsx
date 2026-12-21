@@ -8,7 +8,11 @@ import {
   DialogFooter,
 } from "@/v2/shared/ui/dialog";
 import { cn } from "@/v2/shared/utils/cn";
-import { FLOATING_SURFACE_CLASS } from "@/v2/shared/ui/floating-surface";
+import {
+  FLOATING_OVERLAY_CLASS,
+  FLOATING_SURFACE_CLASS,
+} from "@/v2/shared/ui/floating-surface";
+import { useV2ModalFloatingToolBridge } from "./useV2ModalFloatingToolBridge";
 import type { V2ModalProps, V2ModalSize } from "./V2Modal.type";
 
 const SIZE_CLASSES: Record<V2ModalSize, string> = {
@@ -42,21 +46,43 @@ export const V2ModalDesktop: React.FC<V2ModalProps> = ({
   footerClassName,
 }) => {
   const hasHeader = Boolean(title || description);
+  const {
+    effectiveModal,
+    effectiveHideOverlay,
+    renderManualBackdrop,
+    handleOutsideEvent,
+  } = useV2ModalFloatingToolBridge({
+    open,
+    modal,
+    hideOverlay,
+    disableInteractOutsideClose,
+  });
 
   return (
-    <Dialog open={open} modal={modal} onOpenChange={onOpenChange}>
+    <Dialog open={open} modal={effectiveModal} onOpenChange={onOpenChange}>
+      {renderManualBackdrop && (
+        <div
+          aria-hidden="true"
+          data-v2-modal-floating-backdrop
+          onClick={() => {
+            if (!disableInteractOutsideClose) onOpenChange(false);
+          }}
+          className={cn(
+            "fixed inset-0 z-50",
+            FLOATING_OVERLAY_CLASS,
+            overlayClassName,
+          )}
+        />
+      )}
       <DialogContent
         hideCloseButton={hideCloseButton}
-        hideOverlay={hideOverlay}
+        hideOverlay={effectiveHideOverlay}
         overlayClassName={overlayClassName}
         closeAriaLabel={closeAriaLabel}
         style={style}
-        onInteractOutside={
-          disableInteractOutsideClose ? (e) => e.preventDefault() : undefined
-        }
-        onPointerDownOutside={
-          disableInteractOutsideClose ? (e) => e.preventDefault() : undefined
-        }
+        onInteractOutside={handleOutsideEvent}
+        onPointerDownOutside={handleOutsideEvent}
+        onFocusOutside={handleOutsideEvent}
         className={cn(
           FLOATING_SURFACE_CLASS,
           "max-h-[85vh] flex flex-col p-0 overflow-hidden",

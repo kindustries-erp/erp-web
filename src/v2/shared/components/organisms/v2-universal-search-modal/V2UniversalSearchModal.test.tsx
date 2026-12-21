@@ -2,6 +2,10 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import React from "react";
 import { useV2LocaleStore } from "@/v2/shared/stores/useV2LocaleStore";
+import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
+import { useV2FloatingCalculatorStore } from "@/v2/shared/stores/useV2FloatingCalculatorStore";
+import { FX570_MINI_VIEW_INSTANCE_ID } from "@/v2/shared/utils/fx570Launcher";
+import { V2Fx570CalculatorPanel } from "@/v2/shared/components/organisms/v2-fx570-calculator";
 import { V2UniversalSearchModal } from "./V2UniversalSearchModal";
 import type { V2SearchItem } from "./V2UniversalSearchModal.type";
 
@@ -192,5 +196,110 @@ describe("V2UniversalSearchModal Organism", () => {
     );
     expect(handleSelect).not.toHaveBeenCalled();
     expect(handleClose).not.toHaveBeenCalled();
+  });
+
+  it("mở máy tính fx-570ES nổi từ nút hoặc Ctrl+Enter và giữ nguyên biểu thức", () => {
+    useV2MiniViewStore.getState().resetMiniViews();
+    useV2FloatingCalculatorStore.getState().resetStore();
+
+    const handleClose = vi.fn();
+    render(
+      <V2UniversalSearchModal
+        open={true}
+        onClose={handleClose}
+        onSelect={vi.fn()}
+        items={mockItems}
+      />,
+    );
+
+    const input = screen.getByPlaceholderText("Tìm kiếm menu, tác vụ...");
+    fireEvent.change(input, { target: { value: "sin(30) + 1" } });
+
+    expect(screen.getByTestId("search-calculator-result")).toHaveTextContent(
+      "= 1,5",
+    );
+    fireEvent.click(screen.getByTestId("search-calculator-open-fx570"));
+
+    expect(handleClose).toHaveBeenCalledTimes(1);
+    expect(
+      useV2MiniViewStore.getState().entries[FX570_MINI_VIEW_INSTANCE_ID],
+    ).toBeDefined();
+    expect(useV2FloatingCalculatorStore.getState().expression).toBe(
+      "sin(30) + 1",
+    );
+  });
+
+  it("gợi ý mở máy tính fx-570ES khi tìm theo từ khóa fx570", () => {
+    useV2MiniViewStore.getState().resetMiniViews();
+    const handleClose = vi.fn();
+    render(
+      <V2UniversalSearchModal
+        open={true}
+        onClose={handleClose}
+        onSelect={vi.fn()}
+        items={mockItems}
+      />,
+    );
+
+    const input = screen.getByPlaceholderText("Tìm kiếm menu, tác vụ...");
+    fireEvent.change(input, { target: { value: "fx570" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+
+    expect(handleClose).toHaveBeenCalledTimes(1);
+    expect(
+      useV2MiniViewStore.getState().entries[FX570_MINI_VIEW_INSTANCE_ID]
+        ?.docType,
+    ).toBe("calculator");
+  });
+
+  it("không khóa pointer-events hay giật focus khi mở và nhập liệu trên fx-570ES từ Ctrl+K", () => {
+    vi.useFakeTimers();
+    useV2MiniViewStore.getState().resetMiniViews();
+    useV2FloatingCalculatorStore.getState().resetStore();
+
+    const Host = () => {
+      const [open, setOpen] = React.useState(true);
+      const hasCalc = Boolean(
+        useV2MiniViewStore((s) => s.entries[FX570_MINI_VIEW_INSTANCE_ID]),
+      );
+      return (
+        <>
+          <V2UniversalSearchModal
+            open={open}
+            onClose={() => setOpen(false)}
+            onSelect={vi.fn()}
+            items={mockItems}
+          />
+          {hasCalc && <V2Fx570CalculatorPanel />}
+        </>
+      );
+    };
+
+    render(<Host />);
+    expect(document.body.style.pointerEvents).not.toBe("none");
+
+    const searchInput = screen.getByPlaceholderText("Tìm kiếm menu, tác vụ...");
+    fireEvent.change(searchInput, { target: { value: "fx570" } });
+    fireEvent.keyDown(searchInput, { key: "Enter" });
+
+    act(() => {
+      vi.advanceTimersByTime(120);
+    });
+
+    const calcInput = screen.getByTestId(
+      "fx570-expression-input",
+    ) as HTMLTextAreaElement;
+    expect(document.activeElement).toBe(calcInput);
+    expect(document.body.style.pointerEvents).not.toBe("none");
+
+    fireEvent.pointerDown(calcInput);
+    fireEvent.focus(calcInput);
+    fireEvent.change(calcInput, {
+      target: { value: "1500000", selectionStart: 7 },
+    });
+    expect(document.activeElement).toBe(calcInput);
+    expect(calcInput.value).toBe("1.500.000");
+
+    vi.useRealTimers();
   });
 });

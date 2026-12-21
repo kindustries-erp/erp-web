@@ -26,3 +26,4 @@ export * from "./v2-permission-gate";
 export * from "./v2-personal-scope-gate";
 export * from "./v2-top-nav-bar";
 export * from "./v2-flow-balances";
+export * from "./v2-fx570-calculator";
