@@ -88,7 +88,6 @@
     "e2e:garage-workshop-progress": "node e2e/garage-workshop-progress.e2e.mjs",
     "e2e:garage-workshop-reception": "node e2e/garage-workshop-reception.e2e.mjs",
     "e2e:garage-workshop-branch-scope": "node e2e/garage-workshop-branch-scope.e2e.mjs",
-    "e2e:garage-cashflow-qr": "node e2e/garage-cashflow-qr.e2e.mjs",
     "e2e:garage-cashflow-forecast": "node e2e/garage-cashflow-forecast.e2e.mjs",
     "e2e:garage-cashflow-rules": "node e2e/garage-cashflow-rules.e2e.mjs",
     "e2e:garage-debts-v2": "node e2e/garage-debts-v2.e2e.mjs",
