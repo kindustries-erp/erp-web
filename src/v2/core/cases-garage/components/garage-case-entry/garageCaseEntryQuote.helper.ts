@@ -46,6 +46,7 @@ const WITH_RATE = { withRate: true };
  * ngoài phiếu. Thu gọn: thông tin khách, xe, người môi giới và gia công thuê ngoài (ít nhập).
  */
 export const GARAGE_CASE_QUOTE_FIELDS: readonly GarageCaseQuoteField[] = [
+  field("insurerName", TEXT, INSURANCE),
   field("insurerReceivableAmount", MONEY, INSURANCE),
   field("deductibleAmount", MONEY, INSURANCE),
   field("penaltyAmount", MONEY, INSURANCE),
@@ -222,12 +223,23 @@ export function buildGarageCaseQuotePayload(
     : undefined;
 }
 
-/** Khóa ô sai: chiết khấu % ngoài 0–100, số âm, km không nguyên. Ô bị ẩn (không phải xe BH) bỏ qua. */
+/** Xe bảo hiểm bắt buộc có tên bên bảo hiểm. */
+export const isGarageCaseInsurerNameMissing = (
+  draft: Pick<GarageCaseQuoteDraft, "isInsuranceVehicle" | "insurerName">,
+) =>
+  draft.isInsuranceVehicle &&
+  !(typeof draft.insurerName === "string" && draft.insurerName.trim());
+
+/**
+ * Khóa ô sai: chiết khấu % ngoài 0–100, số âm, km không nguyên, xe bảo hiểm thiếu Bên bảo hiểm.
+ * Ô bị ẩn (không phải xe BH) bỏ qua.
+ */
 export function validateGarageCaseQuoteDraft(
   draft: GarageCaseQuoteDraft,
 ): GarageCaseQuoteKey[] {
   const current = normalize(draft);
   return GARAGE_CASE_QUOTE_FIELDS.filter(({ key, kind }) => {
+    if (key === "insurerName") return isGarageCaseInsurerNameMissing(current);
     const value = current[key];
     if (typeof value !== "number") return false;
     if (value < 0) return true;

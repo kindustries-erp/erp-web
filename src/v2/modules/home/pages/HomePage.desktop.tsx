@@ -22,10 +22,10 @@ import { useHomeCardMenu } from "../hooks/useHomeCardMenu";
 import { useHomeCards } from "../hooks/useHomeCards";
 import { useHomeExport } from "../hooks/useHomeExport";
 import { useHomeGuide } from "../hooks/useHomeGuide";
-import type { HomePageProps } from "./HomePage.type";
+import type { HomePageDesktopProps } from "./HomePage.type";
 
-export const HomePageDesktop: React.FC<HomePageProps> = (props) => {
-  const { sections, onNavigate } = props;
+export const HomePageDesktop: React.FC<HomePageDesktopProps> = (props) => {
+  const { sections, onNavigate, onOpenCanvas } = props;
   const { t } = useV2Translation();
   const { cards, actions } = useHomeCards(props);
   const guide = useHomeGuide(props, cards);
@@ -111,8 +111,8 @@ export const HomePageDesktop: React.FC<HomePageProps> = (props) => {
         }}
         pdfBusy={pdf.busy}
         onDownloadPdf={() => void pdf.downloadPdf()}
+        onOpenCanvas={onOpenCanvas}
       />
-
       {!showStepper && search.trim() === "" && (
         <HomeRecentStrip items={recentItems} />
       )}

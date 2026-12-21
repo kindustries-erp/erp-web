@@ -40,9 +40,11 @@ export function buildCaseExportPayload({
       column_search,
       column_operators,
       date_ranges,
+      caseSource,
     } = tableParams;
     return {
       mode,
+      caseSource,
       search,
       sort,
       column_filters,
@@ -52,8 +54,10 @@ export function buildCaseExportPayload({
       selectedColumns,
     };
   }
+  // Theo kỳ vẫn giữ nhóm phiếu của tab đang mở (Phiếu dịch vụ hay KGara CN2).
   return {
     mode,
+    caseSource: tableParams.caseSource,
     date_from: period.dateFrom,
     date_to: period.dateTo,
     date_type: period.dateType,

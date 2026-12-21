@@ -10,6 +10,8 @@ export interface LineItemSearchPick {
   itemType?: string;
   /** Đơn giá bán theo danh mục; không có thì danh mục chưa có giá. */
   unitPrice?: number;
+  /** Giá vốn (giá mua) theo danh mục; không có thì danh mục chưa có giá. */
+  unitCost?: number;
 }
 
 export enum LineItemSearchFieldKind {

@@ -198,7 +198,7 @@ export function CasesGarageDetailDrawer({
             ? buildGarageCaseEntryProgress(detail.data, entry)
             : undefined
         }
-        print={{ onPrint: printer.print }}
+        print={{ onPrint: printer.print, insurance: printer.insurance }}
         onOpenLinkedDocs={() => setLinkedDocsOpen(true)}
         onClone={onClone}
         onReconcile={

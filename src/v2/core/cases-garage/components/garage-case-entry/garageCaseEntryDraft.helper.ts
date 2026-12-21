@@ -53,8 +53,8 @@ export function createGarageCaseEntryDraft(
   return {
     header: createGarageCaseHeaderDraft(record),
     quote: createGarageCaseQuoteDraft(record),
-    lines: activeGarageCaseLines(record.services).map(
-      createGarageCaseLineDraft,
+    lines: activeGarageCaseLines(record.services).map((line) =>
+      createGarageCaseLineDraft(line, record.origin),
     ),
   };
 }
@@ -79,7 +79,7 @@ export function buildGarageCaseEntrySavePlan(
 ): GarageCaseEntrySavePlan {
   return {
     header: buildGarageCaseHeaderPayload(record, draft.header),
-    ...buildGarageCaseLinesPlan(record.services, draft.lines),
+    ...buildGarageCaseLinesPlan(record.services, draft.lines, record.origin),
     quote: buildQuote(record, draft),
     config: config && Object.keys(config).length ? config : undefined,
   };

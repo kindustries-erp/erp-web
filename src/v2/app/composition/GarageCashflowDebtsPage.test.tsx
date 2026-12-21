@@ -29,7 +29,7 @@ vi.mock("@/v2/modules/debts-garage", () => ({
   }),
 }));
 vi.mock("@/v2/modules/cases-garage", () => ({
-  GarageCaseReconciliationDrawer: () => <span data-testid="recon-drawer" />,
+  ReconciliationGarageDrawer: () => <span data-testid="recon-drawer" />,
 }));
 vi.mock("@/v2/modules/cashflow-vouchers-garage", () => ({
   GarageCashflowListPage: ({

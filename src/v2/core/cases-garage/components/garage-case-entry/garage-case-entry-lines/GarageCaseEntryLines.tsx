@@ -1,10 +1,11 @@
 import * as React from "react";
 import { V2DrawerLinesTable, V2Stack, V2Text } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import type { GarageCaseLine } from "../../../cases";
+import type { GarageCaseLine, GarageCaseOrigin } from "../../../cases";
 import { formatQuoteNumber } from "../../garage-case-quote";
 import {
   activeGarageCaseLines,
+  applyGarageLinesDiscountPct,
   createGarageCaseLineDraft,
   sumGarageEntryLinesTotals,
   type GarageCaseEntryLineDraft,
@@ -37,6 +38,9 @@ export interface GarageCaseEntryLinesProps {
   onRevertLine?: (lineId: string) => void;
   /** Hiện cột thuế (theo trạng thái Xuất hóa đơn); mặc định true. */
   showTax?: boolean;
+  /** Hiện cột giá vốn (bảng hạng mục chính); `origin` quyết định cách đọc giá vốn đang lưu. */
+  showCost?: boolean;
+  origin?: GarageCaseOrigin;
   /** Bảng điều chỉnh trước thuế & phân bổ thanh toán đặt dưới BulkBar, đồng bộ cuộn ngang. */
   renderSummary?: (sync: {
     scrollRef: React.RefObject<HTMLDivElement>;
@@ -60,6 +64,8 @@ export function GarageCaseEntryLines({
   onAdd,
   onRevertLine,
   showTax = true,
+  showCost = false,
+  origin,
   renderSummary,
   onRemoveLine,
   title: titleProp,
@@ -74,16 +80,18 @@ export function GarageCaseEntryLines({
   );
   const editing = Boolean(drafts && onChange);
   const rows = React.useMemo(
-    () => drafts ?? originals.map(createGarageCaseLineDraft),
-    [drafts, originals],
+    () =>
+      drafts ??
+      originals.map((line) => createGarageCaseLineDraft(line, origin)),
+    [drafts, originals, origin],
   );
   const totals = React.useMemo(
     () => sumGarageEntryLinesTotals(lines, rows),
     [lines, rows],
   );
   const columns = React.useMemo(
-    () => buildGarageEntryLineColumns(t, showTax),
-    [t, showTax],
+    () => buildGarageEntryLineColumns(t, showTax, showCost),
+    [t, showTax, showCost],
   );
   const rowsRef = React.useRef(rows);
   rowsRef.current = rows;
@@ -224,16 +232,7 @@ export function GarageCaseEntryLines({
             onChange?.(rows.map((row) => ({ ...row, taxRate: rate })))
           }
           onApplyDiscountPct={(pct) =>
-            onChange?.(
-              rows.map((row) => {
-                const base = (row.quantity ?? 0) * (row.unitPrice ?? 0);
-                return {
-                  ...row,
-                  lineDiscountAmount:
-                    Math.round(((base * pct) / 100) * 100) / 100,
-                };
-              }),
-            )
+            onChange?.(applyGarageLinesDiscountPct(rows, pct))
           }
         />
       )}

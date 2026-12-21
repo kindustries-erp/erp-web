@@ -2,7 +2,10 @@ import { TableSortState } from "@/v2/shared/types/v2-table";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import { GarageCaseStatusGroup } from "@/v2/core/cases-garage";
 import { toSummaryKeysParam } from "@/v2/shared/utils/toSummaryKeysParam";
-import type { CaseListParams } from "../domain/caseQuery.type";
+import type {
+  CaseListParams,
+  GarageCaseSource,
+} from "../domain/caseQuery.type";
 
 const json = (record: object) =>
   Object.keys(record).length ? JSON.stringify(record) : undefined;
@@ -23,14 +26,19 @@ const columnFiltersWithGroup = (
     : { ...query.columnFilters, statusTab: [group] };
 };
 
-/** Query của bảng V2 → tham số `GET api/v2/cases-garage`. Khóa cột của bảng trùng khóa API. */
+/**
+ * Query của bảng V2 → tham số `GET api/v2/cases-garage`. Khóa cột của bảng trùng khóa API.
+ * `caseSource` là nhóm phiếu của tab (Phiếu dịch vụ hay KGara CN2).
+ */
 export const toCaseListParams = (
   query: V2TableQuery,
   statusGroup: GarageCaseStatusGroup = GarageCaseStatusGroup.ALL,
+  caseSource?: GarageCaseSource,
 ): CaseListParams => ({
   page: query.page,
   pageSize: query.pageSize,
   search: query.search?.trim() || undefined,
+  caseSource,
   sort:
     query.sorts
       .map(

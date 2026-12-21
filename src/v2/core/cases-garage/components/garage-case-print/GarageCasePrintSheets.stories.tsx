@@ -11,7 +11,7 @@ export default meta;
 const header = (
   <GaragePrintHeader
     companyName="Garage Demo"
-    address="12 Nguyễn Văn Linh, Quận 7"
+    address="CN1: 12 Nguyễn Văn Linh, Quận 7; CN2: 554 Lê Văn Lương, Phường Tân Hưng"
     phone="0900 000 000"
   />
 );

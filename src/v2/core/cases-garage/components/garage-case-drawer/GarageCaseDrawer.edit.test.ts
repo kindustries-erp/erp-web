@@ -88,6 +88,26 @@ describe("buildGarageCaseDrawerActions", () => {
 });
 
 describe("buildGarageCaseDrawerPrintItems", () => {
+  it("phiếu xe bảo hiểm có thêm Quyết toán lệnh, kể cả khi đang nhập", () => {
+    const print = { onPrint: vi.fn(), insurance: true };
+    const viewing = buildGarageCaseDrawerPrintItems(t, print, false) ?? [];
+    expect(viewing.map((item) => item.label)).toEqual([
+      "Báo giá sửa chữa",
+      "Quyết toán lệnh",
+      "Lợi nhuận dự kiến",
+      "Xuất Excel báo giá",
+    ]);
+    viewing[1].onClick?.();
+    expect(print.onPrint).toHaveBeenCalledWith(
+      GarageCasePrintKind.INSURANCE_SETTLEMENT,
+    );
+    const editing = buildGarageCaseDrawerPrintItems(t, print, true) ?? [];
+    expect(editing.map((item) => item.label)).toEqual([
+      "Báo giá sửa chữa",
+      "Quyết toán lệnh",
+    ]);
+  });
+
   it("đang xem có hai mục in và mục xuất Excel, bấm gọi đúng loại", () => {
     const print = { onPrint: vi.fn() };
     const items = buildGarageCaseDrawerPrintItems(t, print, false) ?? [];

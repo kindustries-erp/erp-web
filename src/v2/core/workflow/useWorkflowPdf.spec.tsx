@@ -70,17 +70,19 @@ describe("useWorkflowPdf", () => {
     view = render(<Host />);
   });
 
-  it("dựng trang hướng dẫn, xuất file rồi dọn lớp ẩn", async () => {
+  it("truyền payload vector tới exportGuidePdf và không dựng DOM ẩn", async () => {
     await click("guide");
-    const [pages, name] = api.exportGuidePdf.mock.calls[0];
-    expect(pages.length).toBeGreaterThan(0);
+    const [payload, name] = api.exportGuidePdf.mock.calls[0];
+    expect(payload.units.length).toBeGreaterThan(0);
+    expect(payload.headerTitle).toBe("Đơn mua hàng");
+    expect(payload.pageLabel).toBe("Trang");
     expect(name).toBe("mot-the");
     expect(screen.queryByText("Nội dung")).toBeNull();
   });
 
-  it("PDF sơ đồ kèm hướng dẫn; PNG thì không", async () => {
+  it("PDF sơ đồ kèm payload vector; PNG thì không", async () => {
     await click("pdf");
-    expect(api.exportPdf.mock.calls[0][3].length).toBeGreaterThan(0);
+    expect(api.exportPdf.mock.calls[0][3].units.length).toBeGreaterThan(0);
     await click("png");
     expect(api.exportPng).toHaveBeenCalledOnce();
   });
@@ -91,9 +93,8 @@ describe("useWorkflowPdf", () => {
     await waitFor(() => expect(onError).toHaveBeenCalledOnce());
   });
 
-  it("rời trang khi chưa dựng xong hướng dẫn thì báo lỗi, không treo", async () => {
+  it("rời trang khi chưa kịp bắt đầu xuất thì hủy qua AbortSignal và báo lỗi", async () => {
     fireEvent.click(screen.getByText("guide"));
-    await screen.findAllByText("Nội dung");
     view.unmount();
     await waitFor(() => expect(onError).toHaveBeenCalledOnce());
     expect(api.exportGuidePdf).not.toHaveBeenCalled();

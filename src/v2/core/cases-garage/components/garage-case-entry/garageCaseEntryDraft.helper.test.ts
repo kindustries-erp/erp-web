@@ -84,7 +84,7 @@ describe("buildGarageCaseHeaderPayload", () => {
 });
 
 describe("plan dòng", () => {
-  it("tách dòng xóa, dòng sửa (gửi đủ field, giữ giá vốn) và dòng mới nối cuối", () => {
+  it("tách dòng xóa, dòng sửa (gửi đủ field, giá vốn theo SL mới) và dòng mới nối cuối", () => {
     const draft = createGarageCaseEntryDraft(record);
     const added = { ...createNewGarageCaseLineDraft(1), productName: "Rửa xe" };
     const plan = buildGarageCaseEntrySavePlan(record, {
@@ -98,7 +98,8 @@ describe("plan dòng", () => {
         payload: expect.objectContaining({
           quantity: 3,
           unitPrice: 150_000,
-          partsCost: 100_000,
+          // Phiếu nhập ở ERP: partsCost là tổng vốn = đơn giá vốn 50.000 × SL 3
+          partsCost: 150_000,
           productCode: "PT001",
           lineNumber: 1,
           serviceAmount: undefined,

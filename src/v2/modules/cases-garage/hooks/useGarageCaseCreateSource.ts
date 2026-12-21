@@ -1,12 +1,15 @@
 import {
+  applyGarageCaseAdvisor,
   createGarageCaseCloneDraft,
   createNewGarageCaseEntryDraft,
+  withGarageCaseDefaultAdvisor,
   type GarageCaseEntryDraft,
 } from "@/v2/core/cases-garage";
 import { useReceptionCaseDraftQuery } from "@/v2/modules/vehicle-receptions-garage";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { useCaseDetailQuery } from "../api/queries/useCaseDetailQueries";
+import { useGarageCaseCurrentAdvisor } from "./useGarageCaseCurrentAdvisor";
 
 export interface GarageCaseCreateSourceParams {
   /** Phiếu tiếp nhận để điền sẵn và gắn khi lưu. */
@@ -30,10 +33,19 @@ export function useGarageCaseCreateSource({
   const query = fromReception ? reception : cloneId ? original : null;
   const ready = !query || !!query.data;
 
-  const buildDraft = (): GarageCaseEntryDraft =>
-    cloneId && original.data
-      ? createGarageCaseCloneDraft(original.data)
-      : createNewGarageCaseEntryDraft(reception.data ?? {});
+  const me = useGarageCaseCurrentAdvisor();
+
+  /** Cố vấn của phiếu mới là người đang đăng nhập; phiếu tiếp nhận đã có cố vấn thì giữ. */
+  const buildDraft = (): GarageCaseEntryDraft => {
+    if (!cloneId || !original.data)
+      return createNewGarageCaseEntryDraft(
+        withGarageCaseDefaultAdvisor(reception.data ?? {}, me),
+      );
+    const draft = createGarageCaseCloneDraft(original.data);
+    return me
+      ? { ...draft, header: applyGarageCaseAdvisor(draft.header, me) }
+      : draft;
+  };
 
   const errorFallback = cloneId
     ? t(

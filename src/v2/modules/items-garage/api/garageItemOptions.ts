@@ -8,6 +8,8 @@ export interface GarageItemOption {
   itemType?: string | null;
   /** Đơn giá bán theo danh mục; `null` là chưa có giá. */
   unitPrice?: number | null;
+  /** Giá mua theo danh mục (giá vốn); `null` là chưa có giá. */
+  purchasePrice?: number | null;
 }
 
 /** Gợi ý mã hàng garage theo mã hoặc tên (tìm trên server, tối đa 15 dòng). */

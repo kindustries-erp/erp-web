@@ -1,16 +1,12 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { flattenGuide } from "./guide/buildGuide";
-import type { GuideDocument, GuideUnit } from "./guide/guideTypes";
-import { WorkflowGuideDocument } from "./guide/WorkflowGuideDocument";
-import { useWorkflowExport, type WorkflowBounds } from "./useWorkflowExport";
+import type { GuideDocument } from "./guide/guideTypes";
+import {
+  useWorkflowExport,
+  type GuideVectorPayload,
+  type WorkflowBounds,
+} from "./useWorkflowExport";
 
 /** Chờ 2 frame để React vẽ lại canvas (có khối tiêu đề) và xyflow đo lại node. */
 function waitForPaint(): Promise<void> {
@@ -31,17 +27,13 @@ interface CanvasExportJob {
 }
 
 /**
- * Xuất sơ đồ và tài liệu hướng dẫn ra file. Nơi dùng phải render `guideLayer`
- * (các trang A4 dựng ngoài màn hình để chụp) và truyền `exporting` cho `exportMode` của sơ đồ.
+ * Xuất sơ đồ và tài liệu hướng dẫn ra file. Phần hướng dẫn được vẽ trực tiếp dạng vector
+ * bằng jsPDF (không qua HTML ẩn), giữ `guideLayer` để tương thích với các caller hiện có.
  */
 export function useWorkflowPdf(pageLabel: string) {
   const [exporting, setExporting] = useState(false);
-  const [pending, setPending] = useState<{
-    units: GuideUnit[];
-    headerTitle: string;
-  } | null>(null);
-  const resolver = useRef<((pages: HTMLElement[]) => void) | null>(null);
-  const rejecter = useRef<((reason: Error) => void) | null>(null);
+  const controllerRef = useRef<AbortController | null>(null);
+  const mountedRef = useRef(true);
   const {
     exporting: capturing,
     exportPng,
@@ -49,44 +41,51 @@ export function useWorkflowPdf(pageLabel: string) {
     exportGuidePdf,
   } = useWorkflowExport();
 
-  // Rời trang khi tài liệu chưa dựng xong thì các trang sẽ không bao giờ sẵn sàng.
-  useEffect(
-    () => () => rejecter.current?.(new Error("Export view was closed")),
-    [],
-  );
-
-  const handlePagesReady = useCallback((pages: HTMLElement[]) => {
-    resolver.current?.(pages);
-    resolver.current = null;
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      controllerRef.current?.abort();
+    };
   }, []);
 
-  const renderGuidePages = (
+  const toVectorPayload = (
     guide: GuideDocument | null | undefined,
     headerTitle?: string,
-  ) =>
-    new Promise<HTMLElement[]>((resolve, reject) => {
-      if (!guide) {
-        resolve([]);
-        return;
-      }
-      resolver.current = resolve;
-      rejecter.current = reject;
-      setPending({
-        units: flattenGuide(guide),
-        headerTitle: headerTitle ?? guide.title,
-      });
-    });
+  ): GuideVectorPayload | null =>
+    guide
+      ? {
+          units: flattenGuide(guide),
+          headerTitle: headerTitle ?? guide.title,
+          pageLabel,
+        }
+      : null;
 
-  const run = async (job: () => Promise<void>) => {
+  const run = async (
+    job: (signal: AbortSignal) => Promise<void>,
+    needsCanvasPaint: boolean,
+  ) => {
+    const controller = new AbortController();
+    controllerRef.current?.abort();
+    controllerRef.current = controller;
     setExporting(true);
     try {
-      await waitForPaint();
-      await job();
+      if (needsCanvasPaint) {
+        await waitForPaint();
+      } else {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+      if (!mountedRef.current || controller.signal.aborted) {
+        throw new DOMException("Export view was closed", "AbortError");
+      }
+      await job(controller.signal);
     } finally {
-      resolver.current = null;
-      rejecter.current = null;
-      setPending(null);
-      setExporting(false);
+      if (controllerRef.current === controller) {
+        controllerRef.current = null;
+      }
+      if (mountedRef.current) {
+        setExporting(false);
+      }
     }
   };
 
@@ -98,31 +97,28 @@ export function useWorkflowPdf(pageLabel: string) {
     guide,
     headerTitle,
   }: CanvasExportJob) =>
-    run(async () => {
+    run(async (signal) => {
       if (format === "png") {
         await exportPng(container, bounds, fileBaseName);
         return;
       }
-      const pages = await renderGuidePages(guide, headerTitle);
-      await exportPdf(container, bounds, fileBaseName, pages);
-    });
+      await exportPdf(
+        container,
+        bounds,
+        fileBaseName,
+        toVectorPayload(guide, headerTitle),
+        signal,
+      );
+    }, true);
 
   const exportGuide = (guide: GuideDocument, fileBaseName: string) =>
-    run(async () => {
-      await exportGuidePdf(await renderGuidePages(guide), fileBaseName);
-    });
+    run(async (signal) => {
+      const payload = toVectorPayload(guide);
+      if (!payload) return;
+      await exportGuidePdf(payload, fileBaseName, signal);
+    }, false);
 
-  const guideLayer: ReactNode =
-    pending &&
-    createPortal(
-      <WorkflowGuideDocument
-        units={pending.units}
-        headerTitle={pending.headerTitle}
-        pageLabel={pageLabel}
-        onPagesReady={handlePagesReady}
-      />,
-      document.body,
-    );
+  const guideLayer: ReactNode = null;
 
   return {
     /** Đang chụp sơ đồ hoặc dựng tài liệu. */

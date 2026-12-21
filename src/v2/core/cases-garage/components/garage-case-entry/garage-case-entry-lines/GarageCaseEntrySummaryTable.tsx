@@ -29,6 +29,8 @@ export interface GarageCaseEntrySummaryTableProps {
   preTaxAmount: number;
   linesWithTax: number;
   showTax?: boolean;
+  /** Bảng hạng mục có cột giá vốn (khớp `<colgroup>`). */
+  showCost?: boolean;
   onQuoteChange?: (draft: GarageCaseQuoteDraft) => void;
   scrollRef?: React.RefObject<HTMLDivElement>;
   onScroll?: React.UIEventHandler<HTMLDivElement>;
@@ -48,14 +50,15 @@ export function GarageCaseEntrySummaryTable({
   preTaxAmount,
   linesWithTax,
   showTax = true,
+  showCost = false,
   onQuoteChange,
   scrollRef,
   onScroll,
 }: GarageCaseEntrySummaryTableProps) {
   const { t } = useV2Translation();
   const cols = React.useMemo(
-    () => getGarageEntryVisibleColumns(showTax),
-    [showTax],
+    () => getGarageEntryVisibleColumns(showTax, showCost),
+    [showTax, showCost],
   );
   const minTableWidth = React.useMemo(() => getMinWidth(cols), [cols]);
   const editable = Boolean(quoteDraft && onQuoteChange);

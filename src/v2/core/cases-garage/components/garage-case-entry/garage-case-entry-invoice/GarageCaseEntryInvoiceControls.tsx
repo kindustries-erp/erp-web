@@ -1,4 +1,4 @@
-import { V2InfoHint, V2Stack, V2Switch, V2Text } from "@/v2/shared/components";
+import { V2InfoHint, V2Stack, V2Text } from "@/v2/shared/components";
 import { Checkbox } from "@/v2/shared/ui/checkbox";
 import {
   applyGarageCaseQuoteChange,
@@ -15,7 +15,9 @@ export interface GarageCaseEntryInvoiceControlsProps {
   compact?: boolean;
 }
 
-/** Thanh bật/tắt gộp: "Xuất hóa đơn" và "Xe bảo hiểm" (bật bảo hiểm tự động bật xuất hóa đơn). */
+/**
+ * Ô "Xuất hóa đơn" trên header bảng tổng. Xe bảo hiểm (bật ở Thông tin khách hàng) khóa ô này ở trạng thái bật.
+ */
 export function GarageCaseEntryInvoiceControls({
   editable,
   wantsInvoice,
@@ -25,10 +27,6 @@ export function GarageCaseEntryInvoiceControls({
   compact = false,
 }: GarageCaseEntryInvoiceControlsProps) {
   const invoiceLabel = t("v2.garageCaseEntry.wantsInvoice", "Xuất hóa đơn");
-  const insuranceLabel = t(
-    "v2.garageCaseEntry.quote.fields.isInsuranceVehicle",
-    "Xe bảo hiểm",
-  );
   const insuranceLocked = quoteValues.isInsuranceVehicle;
   const toggleInvoice = (next: boolean) => {
     if (insuranceLocked && !next) return;
@@ -46,11 +44,6 @@ export function GarageCaseEntryInvoiceControls({
         "v2.garageCaseEntry.wantsInvoiceHint",
         "Tự bật khi có hạng mục nhập thuế suất",
       );
-  const insuranceHint = t(
-    "v2.garageCaseEntry.insuranceSection.toggleHint",
-    "Bật nếu phiếu có bảo hiểm thanh toán (miễn thường, giảm trừ & BH trả)",
-  );
-
   return (
     <V2Stack gap="sm" className="flex-row flex-wrap items-center gap-x-6">
       {editable ? (
@@ -94,40 +87,6 @@ export function GarageCaseEntryInvoiceControls({
           </V2Text>
         </V2Stack>
       )}
-
-      <V2Stack gap="sm" className="flex-row flex-wrap items-center">
-        <V2Text variant="label" className="text-foreground">
-          {insuranceLabel}
-        </V2Text>
-        {editable ? (
-          <V2Switch
-            aria-label={insuranceLabel}
-            checked={quoteValues.isInsuranceVehicle}
-            onCheckedChange={(checked) =>
-              onQuoteChange?.(
-                applyGarageCaseQuoteChange(
-                  quoteValues,
-                  "isInsuranceVehicle",
-                  checked,
-                ),
-              )
-            }
-          />
-        ) : (
-          <V2Text variant="body" weight="medium">
-            {quoteValues.isInsuranceVehicle
-              ? t("v2.garageCaseEntry.quote.yes", "Có")
-              : t("v2.garageCaseEntry.quote.no", "Không")}
-          </V2Text>
-        )}
-        {compact ? (
-          <V2InfoHint ariaLabel={insuranceLabel} content={insuranceHint} />
-        ) : (
-          <V2Text variant="caption" color="muted">
-            {insuranceHint}
-          </V2Text>
-        )}
-      </V2Stack>
     </V2Stack>
   );
 }

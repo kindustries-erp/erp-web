@@ -1,4 +1,5 @@
 import type * as React from "react";
+import type { DrawerAction } from "@/v2/shared/components/molecules/v2-drawer-footer";
 import type { V2StandardDrawerProps } from "@/v2/shared/components/organisms/v2-standard-drawer";
 import type {
   GarageCaseDetail,
@@ -58,6 +59,8 @@ export interface GarageCaseDrawerSync {
 export interface GarageCaseDrawerPrint {
   /** Bấm một mục của menu In báo giá ở chân drawer. */
   onPrint: (kind: GarageCasePrintKind) => void;
+  /** Phiếu xe bảo hiểm: menu có thêm Quyết toán lệnh. */
+  insurance?: boolean;
 }
 
 /** Đổi trạng thái ở cạnh mã phiếu; bỏ trống (không quyền, chưa tải) thì chỉ hiện badge. */
@@ -117,6 +120,8 @@ export interface GarageCaseDrawerProps {
   saveLabel?: string;
   cancelLabel?: string;
   saveDisabled?: boolean;
+  /** Nút thêm ở chân drawer khi đang nhập hoặc sửa, đặt trước nút Hủy (module quyết định theo quyền). */
+  extraActions?: DrawerAction[];
 }
 
 export type CasesGarageDrawerProps = GarageCaseDrawerProps;

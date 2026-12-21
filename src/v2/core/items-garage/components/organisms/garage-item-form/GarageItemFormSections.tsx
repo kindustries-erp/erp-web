@@ -59,6 +59,20 @@ export function GarageItemFormSections(props: FormProps) {
     </DrawerField>
   );
 
+  const money = (key: "unitPrice" | "purchasePrice", fallback: string) => (
+    <DrawerField label={label(key, fallback)}>
+      <V2MoneyInput
+        aria-label={label(key, fallback)}
+        className={V2_FIELD_SIZE_CLASS}
+        min={0}
+        max={MAX_UNIT_PRICE}
+        decimals={2}
+        value={form[key]}
+        onValueChange={(v) => setField(key, v)}
+      />
+    </DrawerField>
+  );
+
   // Mã nhóm cũ không còn trong danh mục vẫn hiện để không mất giá trị đang lưu
   const groups = props.groups ?? [];
   const groupOptions =
@@ -98,17 +112,8 @@ export function GarageItemFormSections(props: FormProps) {
               onValueChange={(v) => setField("itemGroup", v ?? "")}
             />
           </DrawerField>
-          <DrawerField label={label("unitPrice", "Đơn giá")}>
-            <V2MoneyInput
-              aria-label={label("unitPrice", "Đơn giá")}
-              className={V2_FIELD_SIZE_CLASS}
-              min={0}
-              max={MAX_UNIT_PRICE}
-              decimals={2}
-              value={form.unitPrice}
-              onValueChange={(v) => setField("unitPrice", v)}
-            />
-          </DrawerField>
+          {money("purchasePrice", "Giá mua")}
+          {money("unitPrice", "Giá bán")}
         </div>
       </DrawerSection>
       <DrawerSection

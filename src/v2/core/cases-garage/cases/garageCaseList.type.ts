@@ -56,6 +56,8 @@ export interface GarageCaseQuoteDetail {
   odometerKm: number | null;
   previousOdometerKm: number | null;
   isInsuranceVehicle: boolean;
+  /** Tên bên bảo hiểm (xe bảo hiểm), nhập ở ERP. */
+  insurerName?: string | null;
   /** Nhãn "Có VAT". */
   hasVatInvoice: boolean;
   /** Khách muốn xuất hóa đơn; thiếu là chưa chọn (giao diện suy từ thuế suất các dòng). */

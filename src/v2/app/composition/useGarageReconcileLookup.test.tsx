@@ -7,7 +7,7 @@ vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
   useV2HasPermission: () => permission.value,
 }));
 vi.mock("@/v2/modules/cases-garage", () => ({
-  GarageCaseReconciliationDrawer: ({ target }: { target: unknown }) => (
+  ReconciliationGarageDrawer: ({ target }: { target: unknown }) => (
     <span data-testid="recon-drawer">{JSON.stringify(target)}</span>
   ),
 }));

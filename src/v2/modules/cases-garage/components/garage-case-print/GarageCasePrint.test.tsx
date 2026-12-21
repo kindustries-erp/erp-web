@@ -108,6 +108,7 @@ describe("GarageCasePrintFrame", () => {
     kind,
     print: vi.fn(),
     record: printCase(),
+    insurance: false,
     invoiceLines: undefined,
     lineSetChoice: {
       choice: null,
@@ -265,6 +266,7 @@ describe("GarageCasePrintFrame chọn bộ dòng", () => {
           kind: null,
           print: vi.fn(),
           record: printCase(),
+          insurance: false,
           invoiceLines: undefined,
           lineSetChoice: {
             choice: {
@@ -281,5 +283,33 @@ describe("GarageCasePrintFrame chọn bộ dòng", () => {
     expect(screen.getByTestId("garage-case-line-set-modal")).toBeTruthy();
     fireEvent.click(screen.getByText("Dịch vụ xuất hóa đơn"));
     expect(choose).toHaveBeenCalledWith(GarageCaseLineSet.INVOICE);
+  });
+});
+
+describe("useGarageCasePrint Quyết toán lệnh", () => {
+  beforeEach(() => {
+    handlePrint.mockClear();
+    showToast.mockClear();
+  });
+
+  it("phiếu không phải xe bảo hiểm thì báo lỗi, không in", () => {
+    const { result } = renderHook(() => useGarageCasePrint(printCase()));
+    expect(result.current.insurance).toBe(false);
+    act(() => result.current.print(GarageCasePrintKind.INSURANCE_SETTLEMENT));
+    expect(handlePrint).not.toHaveBeenCalled();
+    expect(showToast).toHaveBeenCalledTimes(1);
+  });
+
+  it("phiếu xe bảo hiểm thì in và khung in dựng mẫu Quyết toán lệnh", () => {
+    const saved = printCase();
+    saved.quoteDetail = { ...saved.quoteDetail!, isInsuranceVehicle: true };
+    const { result } = renderHook(() => useGarageCasePrint(saved));
+    expect(result.current.insurance).toBe(true);
+    act(() => result.current.print(GarageCasePrintKind.INSURANCE_SETTLEMENT));
+    expect(handlePrint).toHaveBeenCalledTimes(1);
+    render(<GarageCasePrintFrame printer={result.current} />);
+    expect(
+      screen.getByTestId("garage-insurance-settlement-print-sheet"),
+    ).toBeTruthy();
   });
 });

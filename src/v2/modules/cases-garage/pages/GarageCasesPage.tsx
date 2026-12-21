@@ -36,7 +36,13 @@ import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries
 import { casesDashboardKeys } from "../api/queries/casesDashboardKeys";
 import { useGarageCasesTabStats } from "./useGarageCasesTabStats";
 import { useGarageCasesHeader } from "./useGarageCasesHeader";
+import {
+  GARAGE_CASES_TAB_CONFIG,
+  GARAGE_KGARA_CN2_TAB_CONFIG,
+} from "./garageCasesListTab.config";
 import { useGarageCasesListTab } from "./useGarageCasesListTab";
+import { useGarageCasesListShared } from "./useGarageCasesListShared";
+import { useKgaraCn2SyncAction } from "./useKgaraCn2SyncAction";
 
 export interface GarageCasesPageProps {
   /** Drawer hướng dẫn quy trình thuộc module khác nên tầng app ghép vào. */
@@ -62,7 +68,9 @@ function GarageCasesContent({
   const searchParams = useV2SearchParams();
   const activeTab = searchParams.get("tab") ?? "overview";
   const showHeaderActions = activeTab === "overview";
-  const tableParamsRef = React.useRef<() => CaseListParams>(() => ({}));
+  const tableParamsRef = React.useRef<() => CaseListParams | undefined>(
+    () => undefined,
+  );
   const {
     openTab,
     openEdit,
@@ -91,24 +99,36 @@ function GarageCasesContent({
     onReload: refreshOverview,
     isReloading: isOverviewReloading,
   });
-  const {
-    tab: casesTab,
-    getTableParams,
-    rowPrinter,
-    compareIds,
-    openCompare,
-    closeCompare,
-    bulkVoucher,
-  } = useGarageCasesListTab({
+  const shared = useGarageCasesListShared();
+  const { rowPrinter, compareIds, openCompare, closeCompare, bulkVoucher } =
+    shared;
+  const listTabInput = {
+    shared,
     onOpenExport: header.openExport,
     onOpenGuide: header.openGuide,
     onOpenReconcile: header.openReconcile
-      ? (item) =>
+      ? (item: GarageCaseListItem) =>
           header.openReconcile?.({ caseId: item.id, caseCode: item.caseCode })
       : undefined,
     onOpenReconcilePeriod: header.openReconcilePeriod,
+  };
+  const casesList = useGarageCasesListTab({
+    ...listTabInput,
+    config: GARAGE_CASES_TAB_CONFIG,
   });
-  tableParamsRef.current = getTableParams;
+  const cn2Sync = useKgaraCn2SyncAction();
+  const cn2List = useGarageCasesListTab({
+    ...listTabInput,
+    config: GARAGE_KGARA_CN2_TAB_CONFIG,
+    sync: cn2Sync.sync,
+  });
+  // Xuất Excel theo bảng của tab danh sách đang mở; tab khác không có bộ lọc hiện tại.
+  tableParamsRef.current = () =>
+    activeTab === GARAGE_CASES_TAB_CONFIG.tabKey
+      ? casesList.getTableParams()
+      : activeTab === GARAGE_KGARA_CN2_TAB_CONFIG.tabKey
+        ? cn2List.getTableParams()
+        : undefined;
   const receptionsTab = useVehicleReceptionsTab({
     onOpenGuide: header.openGuide,
   });
@@ -128,7 +148,8 @@ function GarageCasesContent({
     receptionsTab: canReadReceptions
       ? (receptionsTab as unknown as V2ModuleTab<GarageCaseListItem>)
       : undefined,
-    casesTab,
+    casesTab: casesList.tab,
+    kgaraCn2Tab: cn2List.tab,
     canReadWorkshop,
     branchId,
     onOpenExport: header.openExport,
@@ -201,6 +222,7 @@ function GarageCasesContent({
             onModeChange={bulkVoucher.setVoucherState}
             canUpdate={bulkVoucher.canUpdate}
           />
+          {cn2Sync.overlay}
           {header.reconcileOverlay}
         </>
       }
@@ -211,7 +233,7 @@ function GarageCasesContent({
   );
 }
 
-/** Trang `/cases-garage?tab=overview|receptions|cases|workshop`. */
+/** Trang `/cases-garage?tab=overview|receptions|cases|kgara-cn2|workshop`. */
 export function GarageCasesPage(props: GarageCasesPageProps) {
   return (
     <V2PermissionGate

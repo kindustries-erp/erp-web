@@ -24,7 +24,8 @@ describe("GarageCaseEntrySummaryTable", () => {
 
     const wrap = screen.getByTestId("garage-case-entry-summary-table");
     const cols = wrap.querySelectorAll("colgroup col");
-    expect(cols).toHaveLength(Object.keys(GARAGE_ENTRY_LINE_LAYOUT).length);
+    // Mặc định không có cột giá vốn
+    expect(cols).toHaveLength(Object.keys(GARAGE_ENTRY_LINE_LAYOUT).length - 1);
     expect(wrap).toHaveTextContent("Sau chiết khấu (trước VAT)");
     expect(wrap).toHaveTextContent("-100.000");
     expect(wrap).toHaveTextContent("900.000");
@@ -32,7 +33,7 @@ describe("GarageCaseEntrySummaryTable", () => {
     expect(wrap).toHaveTextContent("972.000");
   });
 
-  it("bật Xuất hóa đơn và Xe bảo hiểm ngay trên thanh header của bảng", () => {
+  it("bật Xuất hóa đơn trên thanh header của bảng; Xe bảo hiểm đã chuyển lên Thông tin khách hàng", () => {
     const record = caseDetail({ origin: "NATIVE" });
     const draft = createGarageCaseQuoteDraft(record);
     draft.wantsInvoice = false;
@@ -53,13 +54,7 @@ describe("GarageCaseEntrySummaryTable", () => {
     expect(onQuoteChange).toHaveBeenCalledWith(
       expect.objectContaining({ wantsInvoice: true }),
     );
-    fireEvent.click(screen.getByRole("switch", { name: "Xe bảo hiểm" }));
-    expect(onQuoteChange).toHaveBeenCalledWith(
-      expect.objectContaining({
-        isInsuranceVehicle: true,
-        wantsInvoice: true,
-      }),
-    );
+    expect(screen.queryByRole("switch", { name: "Xe bảo hiểm" })).toBeNull();
   });
 
   it("hiện Miễn thường, Giảm trừ/Chế tài, Bảo hiểm trả và Khách hàng trả khi bật Xe bảo hiểm", () => {
@@ -161,7 +156,23 @@ describe("GarageCaseEntrySummaryTable", () => {
     const cols = screen
       .getByTestId("garage-case-entry-summary-table")
       .querySelectorAll("colgroup col");
-    expect(cols).toHaveLength(Object.keys(GARAGE_ENTRY_LINE_LAYOUT).length - 3);
+    expect(cols).toHaveLength(Object.keys(GARAGE_ENTRY_LINE_LAYOUT).length - 4);
+  });
+
+  it("showCost: thêm cột giá vốn để thẳng cột với bảng Hạng mục", () => {
+    const record = caseDetail({ origin: "NATIVE" });
+    render(
+      <GarageCaseEntrySummaryTable
+        record={record}
+        preTaxAmount={1_000_000}
+        linesWithTax={1_080_000}
+        showCost
+      />,
+    );
+    const cols = screen
+      .getByTestId("garage-case-entry-summary-table")
+      .querySelectorAll("colgroup col");
+    expect(cols).toHaveLength(Object.keys(GARAGE_ENTRY_LINE_LAYOUT).length);
   });
 
   it("phiếu KGARA_SYNC: sửa Miễn thường thì tự cập nhật Bảo hiểm trả", () => {

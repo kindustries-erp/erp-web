@@ -1,10 +1,26 @@
+/**
+ * Màu theme là `var(--x)`; Tailwind không tự thêm độ mờ cho dạng này nên class như
+ * `border-border/50`, `bg-primary/10` không sinh CSS, và `border` rơi về xám mặc định
+ * (#e5e7eb, thành viền trắng trên nền tối). `alpha` gói màu bằng `color-mix` để Tailwind
+ * điền `<alpha-value>` (không có độ mờ thì là 1, ra đúng màu gốc).
+ */
+const alpha = (color) =>
+  `color-mix(in srgb, ${color} calc(<alpha-value> * 100%), transparent)`;
+const withAlpha = (value) =>
+  typeof value === "string"
+    ? alpha(value)
+    : Object.fromEntries(
+        Object.entries(value).map(([key, v]) => [key, withAlpha(v)]),
+      );
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: ["class"],
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
-      colors: {
+      borderColor: { DEFAULT: "var(--border)" },
+      colors: withAlpha({
         /* V1 Core Tokens (Giữ nguyên 100%) */
         background: "var(--background)",
         surface: "var(--surface)",
@@ -96,7 +112,7 @@ export default {
           "var(--kanban-placeholder-bg, rgba(255, 255, 255, 0.02))",
         "kanban-placeholder-border":
           "var(--kanban-placeholder-border, var(--border))",
-      },
+      }),
       boxShadow: {
         "2xs": "0 1px 2px rgba(0, 0, 0, 0.05)",
         xs: "0 1px 3px rgba(0, 0, 0, 0.08)",

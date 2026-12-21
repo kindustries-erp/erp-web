@@ -6,16 +6,25 @@ import {
   FileSpreadsheet,
   Network,
   Plus,
+  RefreshCw,
 } from "lucide-react";
 import type { V2DropdownGroup } from "@/v2/shared/components";
 import type { V2TableToolbarConfig } from "@/v2/shared/components/organisms/v2-standard-table";
 
 type Translate = (key: string, fallback?: string) => string;
 
+/** Nút chính đồng bộ KGara của một tab (tab KGara CN2). */
+export interface GarageCasesToolbarSync {
+  label: string;
+  onClick: () => void;
+}
+
 export interface BuildGarageCasesToolbarCreateInput {
   t: Translate;
   canCreate: boolean;
   onCreate: () => void;
+  /** Có thì nút chính là đồng bộ, thay cho Thêm phiếu dịch vụ. */
+  sync?: GarageCasesToolbarSync;
   onOpenExport: () => void;
   onOpenGuide?: () => void;
   /** Mở đối chiếu thu chi theo kỳ; bỏ trống khi không có quyền. */
@@ -32,6 +41,7 @@ export function buildGarageCasesToolbarCreate({
   t,
   canCreate,
   onCreate,
+  sync,
   onOpenExport,
   onOpenGuide,
   onOpenReconcile,
@@ -51,10 +61,7 @@ export function buildGarageCasesToolbarCreate({
           ? [
               {
                 key: "reconcile",
-                label: t(
-                  "v2.garageCaseReconciliation.button",
-                  "Đối chiếu thu chi",
-                ),
+                label: t("v2.reconciliationGarage.button", "Đối chiếu thu chi"),
                 icon: <FileCheck2 className={ICON} />,
                 onClick: onOpenReconcile,
               },
@@ -86,6 +93,15 @@ export function buildGarageCasesToolbarCreate({
       ],
     },
   ];
+
+  if (sync) {
+    return {
+      label: sync.label,
+      icon: <RefreshCw className={ICON} />,
+      onClick: sync.onClick,
+      actions,
+    };
+  }
 
   if (!canCreate) {
     return {
