@@ -8,7 +8,7 @@ import type { V2StandardDrawerProps } from "./V2StandardDrawer.type";
 export const V2StandardDrawer: React.FC<V2StandardDrawerProps> = (props) => {
   const { isMobile } = useViewport();
   return (
-    <TooltipProvider delayDuration={200}>
+    <TooltipProvider delayDuration={350} skipDelayDuration={0}>
       {isMobile ? (
         <V2StandardDrawerMobile {...props} />
       ) : (

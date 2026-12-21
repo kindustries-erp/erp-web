@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { canReadMiniViewDoc } from "@/v2/shared/context/miniViewPermissions";
+import { canOpenMiniViewDoc } from "@/v2/shared/context/miniViewPermissions";
 import type { MiniViewDocType } from "./useV2MiniViewStore";
 import { useV2ToastStore } from "./useV2ToastStore";
 
@@ -30,7 +30,7 @@ export const useV2GlobalDocumentDrawerStore =
     openDocuments: [],
 
     openGlobalDocument: (input) => {
-      if (!canReadMiniViewDoc(input.docType)) {
+      if (!canOpenMiniViewDoc(input.docType, input.tabKey)) {
         useV2ToastStore.getState().showToast({
           variant: "destructive",
           title: "Không có quyền truy cập",

@@ -1,4 +1,4 @@
-// E2E ghi dữ liệu của Sao kê & sổ quỹ V2 (/cashflow-management-v2), plan cashflow-management-write-v2 mục 4.1.2.
+// E2E ghi dữ liệu của Sao kê & sổ quỹ V2 (/cashflow-management), plan cashflow-management-write-v2 mục 4.1.2.
 // A. Nhập tay BANK và CASH qua drawer: dòng hiện trong bảng và API. B. Import file mẫu sổ quỹ qua drawer:
 // file mẫu, xem tệp, kiểm tra (không ghi DB), import, kiểm tra lại ra trùng, lịch sử, hoàn tác lô. G. Sao kê hở: báo khoảng thiếu, bù thì hết, hoàn tác lô bù thì báo lại. C. Xuất Excel Theo kỳ và Theo filter hiện tại:
 // job hoàn tất, tải file, file có đúng dòng thử. D. Mobile 390x844: trang và ba drawer không tràn ngang.
@@ -23,7 +23,7 @@ if (!PASSWORD) {
 const ART = fileURLToPath(new URL("./.artifacts/", import.meta.url));
 mkdirSync(ART, { recursive: true });
 const BASE = "/api/v2/cashflow-vouchers-management";
-const PAGE_URL = `${WEB}/cashflow-management-v2`;
+const PAGE_URL = `${WEB}/cashflow-management`;
 const TAG = `[E2E-W ${Date.now()}]`;
 const results = [];
 const check = (step, pass, detail = "") => {

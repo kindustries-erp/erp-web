@@ -348,8 +348,8 @@ export function useNavItems(): NavSearchItem[] {
     const garageSection = t("nav.sections.garage", "GARAGE");
     if (canReadGarage) {
       items.push({
-        key: "garage-cases",
-        label: t("nav.items.garageCases", "Hoạt động garage"),
+        key: "garage-cases-legacy",
+        label: t("nav.items.garageCasesLegacy", "Hoạt động garage (legacy)"),
         section: garageSection,
         keywords: [
           "garage",
@@ -365,8 +365,8 @@ export function useNavItems(): NavSearchItem[] {
     }
     if (canReadGarageCashflow) {
       items.push({
-        key: "garage-cashflow",
-        label: t("nav.items.garageCashflow", "Thu chi garage"),
+        key: "garage-cashflow-legacy",
+        label: t("nav.items.garageCashflowLegacy", "Thu chi garage (legacy)"),
         section: garageSection,
         keywords: [
           "garage",
@@ -386,8 +386,8 @@ export function useNavItems(): NavSearchItem[] {
     }
     if (canReadGarage) {
       items.push({
-        key: "garage-debts",
-        label: t("nav.items.garageDebts", "Công nợ garage"),
+        key: "garage-debts-legacy",
+        label: t("nav.items.garageDebtsLegacy", "Công nợ garage (legacy)"),
         section: garageSection,
         keywords: [
           "garage",
@@ -402,8 +402,11 @@ export function useNavItems(): NavSearchItem[] {
         icon: <Users className="w-4 h-4" />,
       });
       items.push({
-        key: "garage-opex",
-        label: t("nav.items.garageOpex", "Chi phí vận hành Garage"),
+        key: "garage-opex-legacy",
+        label: t(
+          "nav.items.garageOpexLegacy",
+          "Chi phí vận hành Garage (legacy)",
+        ),
         section: garageSection,
         keywords: [
           "garage",
@@ -462,9 +465,12 @@ export function useNavItems(): NavSearchItem[] {
 
     // 7. Accounting (Kế toán)
     const accountingSection = t("nav.sections.accounting");
-    if (canReadCashflow || canReadBankStatements || canReadCashStatements) {
+    if (
+      isAdminEmail &&
+      (canReadCashflow || canReadBankStatements || canReadCashStatements)
+    ) {
       items.push({
-        key: "cashflow",
+        key: "cashflow-legacy",
         label: t("nav.items.cashflow"),
         section: accountingSection,
         keywords: [

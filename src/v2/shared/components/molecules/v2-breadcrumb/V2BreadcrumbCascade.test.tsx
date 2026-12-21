@@ -94,14 +94,14 @@ describe("V2BreadcrumbCascade", () => {
             ...leaf("garage"),
             icon: Wrench,
             children: [
-              leaf("garage-cases"),
+              leaf("garage-cases-legacy"),
               { ...leaf("cases-garage"), isV2: true },
             ],
           },
         ],
       },
       activeId: "garage",
-      currentId: "garage-cases",
+      currentId: "garage-cases-legacy",
       onNavigate: vi.fn(),
     };
     render(<V2BreadcrumbCascade menu={mixedMenu} onClose={vi.fn()} />);

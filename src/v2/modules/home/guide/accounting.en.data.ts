@@ -29,7 +29,7 @@ export const accountingGuideEn = {
       "If the original PDF is missing, the lookup information shows how to get it from the invoice provider's portal.",
     ],
   },
-  cashflow: {
+  "cashflow-management": {
     purpose:
       "Manage bank and cash money: import statements, classify transactions and match them with invoices.",
     steps: [

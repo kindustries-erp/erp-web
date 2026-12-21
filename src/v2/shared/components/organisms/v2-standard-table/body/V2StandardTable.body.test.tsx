@@ -276,4 +276,40 @@ describe("V2TableBodyRows", () => {
     fireEvent.focus(cell);
     expect(screen.getByRole("tooltip")).toHaveTextContent("HD-001");
   });
+
+  it("chỉ hiện tooltip khi hover đủ 350ms và hủy nếu rời chuột sớm", () => {
+    vi.useFakeTimers();
+    try {
+      renderBody([{ id: "1", code: "HD-001" }]);
+      const cell = screen.getByText("HD-001").closest("td")!;
+      Object.defineProperty(cell, "scrollWidth", {
+        value: 160,
+        configurable: true,
+      });
+      Object.defineProperty(cell, "clientWidth", {
+        value: 80,
+        configurable: true,
+      });
+
+      fireEvent.mouseEnter(cell);
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+
+      fireEvent.mouseLeave(cell);
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+
+      fireEvent.mouseEnter(cell);
+      act(() => {
+        vi.advanceTimersByTime(350);
+      });
+      expect(screen.getByRole("tooltip")).toHaveTextContent("HD-001");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

@@ -1,11 +1,10 @@
-// E2E hoa hồng KGara theo đơn trên UI V1 (garage-kgara-commission, task 4.3.1). CHỈ ĐỌC: không lưu phiếu nào.
-// A. Form phiếu chi `/garage-cashflow?tab=vouchers`: có 6.1, 6.2, 6.3 ngay sau "6. HH Xưởng"; chọn 6.1 mà chưa gắn
-//    phiếu dịch vụ thì nhắc bắt buộc và nút Lưu bị chặn (không có request ghi).
-// B. Drawer phiếu dịch vụ `/garage-cases?tab=cases`: phiếu có HH chung hiện đủ 3 loại hoa hồng và đúng số.
-// Trang V2 (`/cases-garage`) chỉ admin chính mở được nên số V2 kiểm ở smoke API `garage-kgara-commission`.
-// Env: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin), E2E_WEB_URL/E2E_API_URL,
-//      E2E_COMMISSION_CASE (mặc định GR-PDV2610-0004). Chỉ chạy trên staging/dev.
-// Chạy: bun run e2e:garage-kgara-commission
+// E2E hoa hồng KGara trên form phiếu chi V2 `/cashflow-garage?tab=vouchers`. CHỈ ĐỌC: không lưu phiếu nào.
+// A. Nội dung chi có 6.1, 6.2, 6.3 ngay sau "6. Hoa hồng xưởng"; chọn 6.1 mà chưa gắn phiếu dịch vụ thì
+//    nhắc bắt buộc và nút Lưu phiếu bị chặn (không có request ghi).
+// Số hoa hồng theo đơn (HH chung, môi giới, giám định viên) trong drawer phiếu dịch vụ V2 chưa hiển thị
+// ở drawer, nên kiểm ở smoke API `garage-kgara-commission` (trang V1 đã chuyển thành legacy chỉ xem).
+// Env: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin), E2E_WEB_URL/E2E_API_URL.
+// Chỉ chạy trên staging/dev. Chạy: bun run e2e:garage-kgara-commission
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright-core";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
@@ -14,7 +13,6 @@ const WEB = resolveWebUrl();
 const API = resolveApiUrl();
 const EMAIL = process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
 const PASSWORD = process.env.E2E_PASSWORD;
-const CASE = process.env.E2E_COMMISSION_CASE ?? "GR-PDV2610-0004";
 if (!PASSWORD) {
   console.error("Thiếu E2E_PASSWORD.");
   process.exit(2);
@@ -31,37 +29,6 @@ const check = (name, ok, detail = "") => {
   results.push(Boolean(ok));
   console.log(`${ok ? "PASS" : "FAIL"} ${name}${ok ? "" : ` :: ${detail}`}`);
 };
-const money = (n) => new Intl.NumberFormat("vi-VN").format(n);
-
-// Số kỳ vọng lấy từ API V1 (danh sách vụ việc), không ghi cứng.
-const loginRes = await fetch(`${API}/api/v2/auth-sessions/login`, {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ email: EMAIL, password: PASSWORD }),
-});
-const token = (await loginRes.json()).data?.accessToken;
-if (!token) {
-  console.error(`login API -> ${loginRes.status}`);
-  process.exit(1);
-}
-const listRes = await fetch(
-  `${API}/api/v1/greenway/cases?q=${encodeURIComponent(CASE)}&pageSize=5`,
-  { headers: { Authorization: `Bearer ${token}` } },
-);
-const listBody = await listRes.json();
-const caseRow = (listBody?.data ?? []).find((x) => x.soChungTu === CASE);
-const expected = caseRow?.kgaraCommissions;
-if (!expected) {
-  console.error(`Không tìm thấy ${CASE} trên API V1.`);
-  process.exit(1);
-}
-
-const summaryRes = await fetch(
-  `${API}/api/v1/greenway/cases/${caseRow.id}/financial-summary`,
-  { headers: { Authorization: `Bearer ${token}` } },
-);
-const summaryBody = await summaryRes.json();
-const payableCost = Number((summaryBody?.data ?? summaryBody)?.payableCost);
 
 const browser = await chromium.launch({
   executablePath: process.env.E2E_CHROME_PATH ?? "/usr/bin/google-chrome",
@@ -73,19 +40,18 @@ const writeUrls = [];
 page.on("request", (req) => {
   if (
     req.url().includes("/api/") &&
-    !["GET", "OPTIONS"].includes(req.method())
+    !["GET", "OPTIONS"].includes(req.method()) &&
+    !/\/auth-sessions\/|\/app\/preferences/.test(req.url())
   ) {
-    if (!/\/auth-sessions\/|\/app\/preferences/.test(req.url())) {
-      writes += 1;
-      writeUrls.push(`${req.method()} ${new URL(req.url()).pathname}`);
-    }
+    writes += 1;
+    writeUrls.push(`${req.method()} ${new URL(req.url()).pathname}`);
   }
 });
 
-const TITLE = "Tạo Phiếu Thu Chi Mới";
-const drawer = () => page.getByRole("dialog").filter({ hasText: TITLE });
+const drawer = () => page.getByTestId("garage-cashflow-drawer");
+/** Mở ô chọn trong drawer theo chữ đang hiện, trả về danh sách lựa chọn rồi chọn `pick`. */
 async function chooseFrom(trigger, pick) {
-  await drawer().getByText(trigger, { exact: true }).first().click();
+  await drawer().locator("button", { hasText: trigger }).first().click();
   const listbox = page.getByRole("listbox").last();
   await listbox.waitFor({ timeout: 10000 });
   const options = (await listbox.getByRole("option").allInnerTexts()).map((s) =>
@@ -94,7 +60,8 @@ async function chooseFrom(trigger, pick) {
   if (pick) {
     await listbox.getByRole("option", { name: pick, exact: true }).click();
   } else {
-    await drawer().getByText("Ngày giao dịch").first().click();
+    // Escape sẽ đóng cả drawer nên bấm ra ngoài popover.
+    await drawer().getByText("Loại phiếu", { exact: true }).click();
   }
   await listbox.waitFor({ state: "hidden", timeout: 10000 });
   return options;
@@ -111,41 +78,31 @@ try {
     { timeout: 60000 },
   );
 
-  // A. Form phiếu chi.
-  await page.goto(`${WEB}/garage-cashflow?tab=vouchers`, {
+  await page.goto(`${WEB}/cashflow-garage?tab=vouchers`, {
     waitUntil: "domcontentloaded",
     timeout: 120000,
   });
-  await page
-    .locator("table:visible tbody tr")
-    .first()
-    .waitFor({ timeout: 60000 });
-  await page.getByRole("button", { name: "Tạo phiếu mới" }).first().click();
+  await page.getByTestId("garage-cashflow-create").click({ timeout: 60000 });
   await drawer().waitFor({ timeout: 15000 });
-  await chooseFrom("Thu (RECEIPT)", "Chi (PAYMENT)");
-  const contents = await chooseFrom("Chọn hoặc nhập nội dung...");
-  const at = contents.indexOf("6. HH Xưởng");
+  await drawer().getByRole("radio", { name: "Chi", exact: true }).click();
+  const contents = await chooseFrom("Chọn nội dung");
+  const at = contents.indexOf("6. Hoa hồng xưởng");
   check(
-    "A1 nội dung chi có 6.1, 6.2, 6.3 ngay sau 6. HH Xưởng",
+    "A1 nội dung chi có 6.1, 6.2, 6.3 ngay sau 6. Hoa hồng xưởng",
     at >= 0 &&
-      contents[at + 1] === "6.1. HH môi giới" &&
-      contents[at + 2] === "6.2. HH giám định viên" &&
-      contents[at + 3] === "6.3. HH chung",
+      contents[at + 1] === "6.1. Hoa hồng môi giới" &&
+      contents[at + 2] === "6.2. Hoa hồng giám định viên" &&
+      contents[at + 3] === "6.3. Hoa hồng chung",
     contents.join("|"),
   );
-  await chooseFrom("Chọn hoặc nhập nội dung...", "6.1. HH môi giới");
-  check(
-    "A2 chọn 6.1: nhắc bắt buộc gắn phiếu dịch vụ",
-    await drawer()
-      .getByText("Nội dung này bắt buộc gắn phiếu dịch vụ.")
-      .first()
-      .isVisible(),
-  );
-  await chooseFrom("Chọn phương thức...", "Tiền mặt");
-  await drawer().getByPlaceholder("0", { exact: true }).first().fill("1000");
-  await page.screenshot({ path: `${ART}garage-kgara-commission-form.png` });
+  await chooseFrom("Chọn nội dung", "6.1. Hoa hồng môi giới");
+  await drawer().getByPlaceholder("Nhập số tiền").click();
+  await page.keyboard.type("1000");
   writes = 0;
-  await drawer().getByRole("button", { name: "Lưu", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Lưu phiếu", exact: true })
+    .last()
+    .click();
   const blocked = await page
     .getByText("bắt buộc gắn phiếu dịch vụ")
     .first()
@@ -153,99 +110,11 @@ try {
     .then(() => true)
     .catch(() => false);
   await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${ART}garage-kgara-commission-form.png` });
   check(
-    "A3 bấm Lưu khi chưa gắn phiếu dịch vụ: bị chặn, không gửi request ghi",
+    "A2 chọn 6.1 rồi bấm Lưu khi chưa gắn phiếu dịch vụ: nhắc bắt buộc, không gửi request ghi",
     blocked && writes === 0,
-    `báo=${blocked} ghi=${writes}`,
-  );
-  await page.keyboard.press("Escape");
-
-  // B. Drawer phiếu dịch vụ V1: tìm trang chứa phiếu bằng chính request danh sách của UI, rồi bấm "›" tới trang đó.
-  const firstList = page.waitForRequest(
-    (r) => r.method() === "GET" && /\/api\/v1\/greenway\/cases\?/.test(r.url()),
-    { timeout: 120000 },
-  );
-  await page.goto(`${WEB}/garage-cases?tab=cases`, {
-    waitUntil: "domcontentloaded",
-    timeout: 120000,
-  });
-  const listUrl = new URL((await firstList).url());
-  await page
-    .locator("table:visible tbody tr")
-    .first()
-    .waitFor({ timeout: 60000 });
-  let target = 0;
-  for (let n = 1; n <= 200 && !target; n += 1) {
-    listUrl.searchParams.set("page", String(n));
-    const r = await fetch(`${API}${listUrl.pathname}${listUrl.search}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    const rows = (await r.json())?.data ?? [];
-    if (!rows.length) break;
-    if (rows.some((x) => x.soChungTu === CASE)) target = n;
-  }
-  check(`B0 tìm được trang chứa ${CASE}`, target > 0, "không thấy");
-  for (let n = 1; n < target; n += 1) {
-    const next = page.waitForResponse(
-      (r) =>
-        /\/api\/v1\/greenway\/cases\?/.test(r.url()) &&
-        r.url().includes(`page=${n + 1}`),
-      { timeout: 60000 },
-    );
-    await page.getByRole("button", { name: "›", exact: true }).last().click();
-    await next;
-  }
-  const row = page.locator("tr", { hasText: CASE }).first();
-  await row.waitFor({ timeout: 30000 });
-  await row.getByText(CASE, { exact: false }).first().click();
-  await page.waitForTimeout(3000);
-  // Drawer V1 không mang role=dialog: đọc chữ cả trang (bảng phía sau không có cột hoa hồng).
-  await page
-    .getByText("Hiệu quả kinh doanh", { exact: false })
-    .first()
-    .waitFor({ timeout: 30000 });
-  const detail = await page.locator("body").innerText();
-  check(
-    `B1 drawer ${CASE}: khối hiệu quả có Hoa hồng chung ${money(expected.general)}`,
-    detail.includes("Hoa hồng chung") &&
-      detail.includes(money(expected.general)),
-  );
-  check(
-    `B1 drawer ${CASE}: lợi nhuận gộp ${money(caseRow.loiNhuan)}`,
-    detail.includes(money(caseRow.loiNhuan)),
-  );
-  await page
-    .getByText("Tài chính & Quyết toán", { exact: true })
-    .first()
-    .click();
-  await page.waitForTimeout(3000);
-  const finance = await page.locator("body").innerText();
-  await page.screenshot({ path: `${ART}garage-kgara-commission-case.png` });
-  for (const [label, key] of [
-    ["HH môi giới", "broker"],
-    ["HH giám định viên", "assessor"],
-    ["HH chung", "general"],
-  ]) {
-    if (Number(expected[key]) > 0) {
-      check(
-        `B2 tab Tài chính & Quyết toán có ${label}`,
-        finance.includes(label),
-        "không thấy nhãn",
-      );
-    }
-  }
-  const payableLine = finance.match(
-    /Tổng phải trả vụ việc[\s\S]{0,80}?([\d.]+)\s*₫/,
-  );
-  check(
-    `B3 Tổng phải trả vụ việc = phải trả của API (${money(payableCost)}, không gồm HH chung)`,
-    payableLine && payableLine[1] === money(payableCost),
-    payableLine?.[1] ?? "không đọc được",
-  );
-  check(
-    "B4 không có request ghi khi xem drawer",
-    writes === 0,
-    writeUrls.join(", "),
+    `báo=${blocked} ghi=${writes} ${writeUrls.join(", ")}`,
   );
 } catch (e) {
   check("Ngoại lệ", false, e?.message);

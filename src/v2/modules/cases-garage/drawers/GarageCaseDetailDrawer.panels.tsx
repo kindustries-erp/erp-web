@@ -16,6 +16,8 @@ import {
 } from "../components/garage-case-customer-panel";
 import { GarageCaseFinancialsPanel } from "../components/garage-case-financials-panel";
 import { GarageCaseStockIssuePanel } from "../components/garage-case-stock-issue-panel";
+import { GarageCaseInvoiceLinesTab } from "../components/garage-case-invoice-lines-panel";
+import type { GarageCaseInvoiceLinesState } from "../hooks/useGarageCaseInvoiceLines";
 
 interface PanelsInput {
   caseId: string;
@@ -27,6 +29,8 @@ interface PanelsInput {
   /** Bản nháp nhập liệu khi đang sửa. */
   entryForm?: GarageCaseEntryForm;
   onRevert?: (target: GarageCaseEntryRevertTarget) => void;
+  /** Trạng thái tab Xuất hóa đơn (giữ ở drawer để nút chân drawer lưu được). */
+  invoiceLines: GarageCaseInvoiceLinesState;
   /** Phần phụ đặt vào lưới tab Chi tiết: `top` cạnh hàng đầu, `bottom` cạnh hàng dưới hạng mục, `footer` hàng cuối. */
   entryAside?: {
     top?: React.ReactNode;
@@ -46,6 +50,7 @@ export function buildGarageCaseDrawerPanels({
   entryForm,
   onRevert,
   entryAside,
+  invoiceLines,
 }: PanelsInput): GarageCaseDrawerPanels {
   return {
     entry: record ? (
@@ -67,6 +72,9 @@ export function buildGarageCaseDrawerPanels({
           )
         }
       />
+    ) : null,
+    invoiceLines: record ? (
+      <GarageCaseInvoiceLinesTab record={record} lines={invoiceLines} />
     ) : null,
     financials: (
       <GarageCaseFinancialsPanel

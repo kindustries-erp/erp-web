@@ -33,6 +33,7 @@ export interface MiniViewResolvedData {
   title?: string;
   subtitle?: string;
   statusLabel?: string;
+  icon?: React.ReactNode;
   /** 3–5 thông số cốt lõi hiển thị trực tiếp trên thẻ Mini Card */
   summaryFields: MiniViewFieldItem[];
   /** Toàn bộ nhóm thông số cơ bản (chỉ view, không API tài chính/cấn trừ) hiện trong V2Popover */

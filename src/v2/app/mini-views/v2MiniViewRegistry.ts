@@ -8,6 +8,7 @@ import {
   useProcurementRequestMiniAdapter,
 } from "./adapters/useProcurementMiniAdapter";
 import { useTraceabilityMiniAdapter } from "./adapters/useTraceabilityMiniAdapter";
+import { useCalculatorMiniAdapter } from "./adapters/useCalculatorMiniAdapter";
 
 export const v2MiniViewRegistry: MiniViewAdapterRegistry = {
   garage_case: useGarageCaseMiniAdapter,
@@ -17,4 +18,5 @@ export const v2MiniViewRegistry: MiniViewAdapterRegistry = {
   procurement_request: useProcurementRequestMiniAdapter,
   procurement_order: useProcurementOrderMiniAdapter,
   traceability_canvas: useTraceabilityMiniAdapter,
+  calculator: useCalculatorMiniAdapter,
 };

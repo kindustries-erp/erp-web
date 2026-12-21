@@ -11,6 +11,7 @@ import {
 } from "@/v2/shared/components/molecules/v2-section-nav";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
+import { GarageCaseInvoiceWarningBadge } from "../garage-case-invoice-lines/GarageCaseInvoiceWarningBadge";
 import { GarageCaseStatusBadge } from "../garage-case-status-badge";
 import { GarageCaseStatusSelect } from "../garage-case-status-select";
 import { buildGarageCaseDrawerTabs } from "./GarageCaseDrawer.tabs";
@@ -139,7 +140,14 @@ export function CasesGarageDrawer(props: CasesGarageDrawerProps) {
       headerNav={headerNav}
       titleExtra={
         createMode ? undefined : (
-          <GarageCaseStatusBadge status={caseRecord?.statusName} />
+          <>
+            <GarageCaseStatusBadge status={caseRecord?.statusName} />
+            {loading ? null : (
+              <GarageCaseInvoiceWarningBadge
+                summary={caseRecord?.invoiceLinesSummary}
+              />
+            )}
+          </>
         )
       }
       miniView={createMode ? undefined : props.miniView}

@@ -140,3 +140,16 @@ describe("buildGarageCaseDrawerActions: đối chiếu thu chi", () => {
     expect(editing.some((a) => a.label === "Đối chiếu thu chi")).toBe(false);
   });
 });
+
+describe("buildGarageCaseDrawerActions saveDisabled", () => {
+  it("edit.saveDisabled ghi đè điều kiện mặc định theo dirty", () => {
+    const save = (saveDisabled?: boolean) =>
+      buildGarageCaseDrawerActions(
+        t,
+        { ...edit, editing: true, dirty: true, saveDisabled },
+        false,
+      )?.find((a) => a.primary);
+    expect(save(undefined)?.disabled).toBe(false);
+    expect(save(true)?.disabled).toBe(true);
+  });
+});

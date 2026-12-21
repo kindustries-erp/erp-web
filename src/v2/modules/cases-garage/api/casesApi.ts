@@ -9,6 +9,7 @@ import type {
   GarageCaseDetail,
   GarageCaseHeaderPayload,
   GarageCaseLinePayload,
+  GarageCaseLineSet,
   GarageCaseListResponse,
   GarageCasePlateSuggestion,
   GarageCaseRecordMutationResult,
@@ -18,7 +19,12 @@ import type {
   CaseListParams,
 } from "../domain/caseQuery.type";
 
-import { branchHeaders, compactParams } from "./garageRequest";
+import {
+  branchHeaders,
+  compactParams,
+  fileNameOf,
+  readBlobError,
+} from "./garageRequest";
 
 const BASE = "/api/v2/cases-garage";
 
@@ -67,13 +73,23 @@ export const casesApi = {
 
   detail: (id: string, branchId?: string) =>
     getData<GarageCaseDetail>(`${BASE}/${id}`, branchId),
-  /** File Excel "Báo giá sửa chữa" của phiếu đã lưu, server dựng cùng bố cục bản in A4. */
-  exportRepairQuote: async (id: string, branchId?: string): Promise<Blob> => {
-    const { data } = await v2HttpClient.get<Blob>(
-      `${BASE}/${id}/export/repair-quote`,
-      { responseType: "blob", ...branchHeaders(branchId) },
-    );
-    return data;
+  /**
+   * File Excel "Báo giá sửa chữa" của phiếu đã lưu, server dựng cùng bố cục bản in A4. Phiếu bật hạng mục
+   * hóa đơn riêng phải gửi `lineSet` (thiếu là 400). Tên file lấy theo `Content-Disposition`.
+   */
+  exportRepairQuote: async (
+    id: string,
+    options: { lineSet?: GarageCaseLineSet; branchId?: string } = {},
+  ): Promise<{ blob: Blob; fileName: string | null }> => {
+    const res = await v2HttpClient
+      .get<Blob>(`${BASE}/${id}/export/repair-quote`, {
+        responseType: "blob",
+        ...(options.lineSet ? { params: { lineSet: options.lineSet } } : {}),
+        ...branchHeaders(options.branchId),
+      })
+      .catch(readBlobError);
+    const header: unknown = res.headers?.["content-disposition"];
+    return { blob: res.data, fileName: header ? fileNameOf(header, "") : null };
   },
 
   /** Biển số đã từng làm (so khớp bỏ dấu), mỗi biển kèm phiếu gần nhất. */

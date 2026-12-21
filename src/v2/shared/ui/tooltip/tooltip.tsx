@@ -11,8 +11,8 @@ const TooltipProviderContext = React.createContext(false);
 const useHasTooltipProvider = () => React.useContext(TooltipProviderContext);
 
 const TooltipProvider: React.FC<TooltipProviderProps> = ({
-  delayDuration = 200,
-  skipDelayDuration = 300,
+  delayDuration = 350,
+  skipDelayDuration = 0,
   children,
   ...props
 }) => (

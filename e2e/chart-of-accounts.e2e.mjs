@@ -155,7 +155,7 @@ try {
   );
 
   // Ô chọn tài khoản ngoài trang danh mục: drawer sao kê, không lưu
-  await page.goto(`${WEB}/cashflow?tab=bank`, {
+  await page.goto(`${WEB}/cashflow-legacy?tab=bank`, {
     waitUntil: "domcontentloaded",
   });
   const transaction = page.locator("table tbody tr").first();

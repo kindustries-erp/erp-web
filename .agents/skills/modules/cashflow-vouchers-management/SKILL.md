@@ -1,13 +1,13 @@
 ---
 name: cashflow-vouchers-management
-description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/modules/cashflow-vouchers-management, route /cashflow-management-v2 chỉ admin, API /api/v2/cashflow-vouchers-management và /api/v2/cashflow-links-flow-finance): 2 tab Sao kê ngân hàng / Sổ quỹ, cột hóa đơn đã link và lọc đã/chưa link, drawer xem và sửa nhãn (ghi chú, đối tác, chi nhánh, phân loại, mục đích), gắn / gợi ý / gỡ hóa đơn chỉ để tra cứu, nhập tay giao dịch, import file sao kê (hoàn tác lô), xuất Excel (tái dùng BankStatementExportDrawer variant cashflow), cấn trừ hóa đơn trong drawer (core/netoff) và đối chiếu bằng file Excel (core/reconciliation). Đọc trước khi sửa trang sao kê/sổ quỹ V2.
+description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/modules/cashflow-vouchers-management, route /cashflow-management theo quyền bank_statements/cash_statements, API /api/v2/cashflow-vouchers-management và /api/v2/cashflow-links-flow-finance): 2 tab Sao kê ngân hàng / Sổ quỹ, cột hóa đơn đã link và lọc đã/chưa link, drawer xem và sửa nhãn (ghi chú, đối tác, chi nhánh, phân loại, mục đích), gắn / gợi ý / gỡ hóa đơn chỉ để tra cứu, nhập tay giao dịch, import file sao kê (hoàn tác lô), xuất Excel (tái dùng BankStatementExportDrawer variant cashflow), cấn trừ hóa đơn trong drawer (core/netoff) và đối chiếu bằng file Excel (core/reconciliation). Đọc trước khi sửa trang sao kê/sổ quỹ V2.
 ---
 
 # Sao kê & sổ quỹ V2 - Frontend (`erp-web`)
 
 ## 1. Phạm vi
 
-- Trang chạy song song V1 (`/cashflow`, giữ nguyên). Chỉ admin; `ai-test-admin` khi chạy dev. Menu mục KẾ TOÁN "Sao kê & sổ quỹ (v2)".
+- Trang `/cashflow-management` (trước là `/cashflow-management-v2`), ai có quyền đọc `bank_statements` hoặc `cash_statements` đều thấy; nút tạo/sửa theo quyền từng nguồn. Trang V1 cũ đổi thành `/cashflow-legacy`, chỉ `admin@` và `admin-*@liouni.com`. Menu mục KẾ TOÁN "Sao kê & sổ quỹ".
 - Chưa có (đợt sau): hạch toán, tab Tổng quan, danh mục tài khoản/sổ quỹ, link từ phía hóa đơn, gắn phiếu garage, sửa category.
 - Không gọi API `bank-transactions-core`.
 

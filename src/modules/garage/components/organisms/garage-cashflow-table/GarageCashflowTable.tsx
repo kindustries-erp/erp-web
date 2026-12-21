@@ -155,7 +155,7 @@ export const GarageCashflowTable: React.FC<GarageCashflowTableProps> = ({
   const pageTitle =
     tabKey === "forecast"
       ? t("garage.cashflow.forecastTitle", "Dự thu chi garage")
-      : t("nav.items.garageCashflow", "Thu chi garage");
+      : t("nav.items.garageCashflowLegacy", "Thu chi garage (legacy)");
 
   const pageDesc =
     tabKey === "forecast"

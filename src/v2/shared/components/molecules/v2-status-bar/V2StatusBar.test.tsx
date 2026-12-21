@@ -2,6 +2,8 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
 import { V2StatusBar } from "./V2StatusBar";
+import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
+import { FX570_MINI_VIEW_INSTANCE_ID } from "@/v2/shared/utils/fx570Launcher";
 
 describe("V2StatusBar Molecule", () => {
   it("renders with 28px height, breadcrumbs and branch badge", () => {
@@ -185,5 +187,28 @@ describe("V2StatusBar Molecule", () => {
 
     fireEvent.click(screen.getByText("Đơn bán hàng"));
     expect(onTabSelect).toHaveBeenCalledWith("orders");
+  });
+
+  it("toggles floating fx-570ES calculator from footer icon button", () => {
+    useV2MiniViewStore.getState().resetMiniViews();
+    render(<V2StatusBar openTabCount={2} />);
+
+    const calcBtn = screen.getByTestId("status-bar-calculator-btn");
+    fireEvent.click(calcBtn);
+    let entry =
+      useV2MiniViewStore.getState().entries[FX570_MINI_VIEW_INSTANCE_ID];
+    expect(entry).toBeDefined();
+    expect(entry?.docType).toBe("calculator");
+    expect(entry?.isMinimized).toBe(false);
+
+    // Click again minimizes it to floating dock
+    fireEvent.click(calcBtn);
+    entry = useV2MiniViewStore.getState().entries[FX570_MINI_VIEW_INSTANCE_ID];
+    expect(entry?.isMinimized).toBe(true);
+
+    // Click again restores it
+    fireEvent.click(calcBtn);
+    entry = useV2MiniViewStore.getState().entries[FX570_MINI_VIEW_INSTANCE_ID];
+    expect(entry?.isMinimized).toBe(false);
   });
 });

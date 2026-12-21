@@ -1,12 +1,13 @@
 import React from "react";
 import { cn } from "@/v2/shared/utils/cn";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { V2Text } from "@/v2/shared/components/atoms";
+import { V2Button, V2Text } from "@/v2/shared/components/atoms";
 import {
   V2Icon,
   Calculator,
   Check,
   Copy,
+  ExternalLink,
   Eye,
   Layers,
   Pin,
@@ -18,13 +19,21 @@ export interface V2UniversalSearchResultRowProps {
   isSelected: boolean;
   copiedCalculator?: boolean;
   onSelect: (item: V2SearchItem) => void;
+  onOpenFloatingCalculator?: (item: V2SearchItem) => void;
   onHover: () => void;
 }
 
 /** Một dòng kết quả trong Ctrl+K: icon, nhãn, trạng thái tab (nếu là tab đang mở) và danh mục */
 export const V2UniversalSearchResultRow: React.FC<
   V2UniversalSearchResultRowProps
-> = ({ item, isSelected, copiedCalculator = false, onSelect, onHover }) => {
+> = ({
+  item,
+  isSelected,
+  copiedCalculator = false,
+  onSelect,
+  onOpenFloatingCalculator,
+  onHover,
+}) => {
   const { t } = useV2Translation();
   const isOpenTab = item.section === "open-tab";
   const isCalculator = item.section === "calculator";
@@ -149,25 +158,56 @@ export const V2UniversalSearchResultRow: React.FC<
         </span>
       )}
 
-      {isCalculator && (
+      {isCalculator && item.calculatorActionOnly && (
         <span
-          data-testid="search-calculator-copy"
-          className={cn(
-            "inline-flex items-center gap-1 flex-shrink-0 text-[10px] uppercase tracking-wider font-semibold",
-            copiedCalculator ? "text-success" : "text-primary",
-          )}
+          data-testid="search-calculator-open-fx570"
+          className="inline-flex items-center gap-1 flex-shrink-0 text-[10px] uppercase tracking-wider font-semibold text-primary"
         >
-          <V2Icon
-            icon={copiedCalculator ? Check : Copy}
-            size={12}
-            aria-hidden="true"
-          />
+          <V2Icon icon={ExternalLink} size={12} aria-hidden="true" />
           <V2Text as="span" variant="caption" color="inherit">
-            {copiedCalculator
-              ? t("v2.universalSearch.calculatorCopied", "Đã sao chép")
-              : t("v2.universalSearch.calculatorCopy", "Sao chép")}
+            {t("v2.universalSearch.openFx570Btn", "Mở fx-570ES")}
           </V2Text>
         </span>
+      )}
+
+      {isCalculator && !item.calculatorActionOnly && (
+        <div className="inline-flex items-center gap-2 flex-shrink-0">
+          <span
+            data-testid="search-calculator-copy"
+            className={cn(
+              "inline-flex items-center gap-1 text-[10px] uppercase tracking-wider font-semibold",
+              copiedCalculator ? "text-success" : "text-primary",
+            )}
+          >
+            <V2Icon
+              icon={copiedCalculator ? Check : Copy}
+              size={12}
+              aria-hidden="true"
+            />
+            <V2Text as="span" variant="caption" color="inherit">
+              {copiedCalculator
+                ? t("v2.universalSearch.calculatorCopied", "Đã sao chép")
+                : t("v2.universalSearch.calculatorCopy", "Sao chép")}
+            </V2Text>
+          </span>
+
+          {onOpenFloatingCalculator && (
+            <V2Button
+              type="button"
+              variant="secondary"
+              size="xs"
+              data-testid="search-calculator-open-fx570"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenFloatingCalculator(item);
+              }}
+              className="h-6 px-2 text-[10px] font-semibold gap-1 border-0 shadow-none bg-primary/15 text-primary hover:bg-primary/25"
+            >
+              <V2Icon icon={ExternalLink} size={11} aria-hidden="true" />
+              {t("v2.universalSearch.openFx570Btn", "Mở fx-570ES")}
+            </V2Button>
+          )}
+        </div>
       )}
 
       {!isOpenTab && !isCalculator && item.category && (

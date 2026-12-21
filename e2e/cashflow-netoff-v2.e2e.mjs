@@ -1,4 +1,4 @@
-// E2E Cấn trừ dòng tiền V2 (/cashflow-management-v2), plan netoff-flow-v2.
+// E2E Cấn trừ dòng tiền V2 (/cashflow-management), plan netoff-flow-v2.
 // A. Drawer: cấn 2 hóa đơn vào 1 dòng thu, số còn phải cấn của hóa đơn giảm, sổ V1 đứng yên. B. Gỡ cả hai, số về 0.
 // C. Đối chiếu: tải file, kiểm dropdown, sửa, upload, xác nhận, áp. D. Lịch sử: hoàn tác.
 // E. Mobile 390x844: drawer cấn trừ và đối chiếu không tràn ngang.
@@ -34,7 +34,7 @@ const SHOTS = new URL("./.artifacts/", import.meta.url).pathname;
 mkdirSync(SHOTS, { recursive: true });
 const VOUCHERS = "/api/v2/cashflow-vouchers-management";
 const NETOFF = "/api/v2/netoff-flow-finance";
-const PAGE_URL = `${WEB}/cashflow-management-v2`;
+const PAGE_URL = `${WEB}/cashflow-management`;
 const SEARCH = "Số HĐ, ký hiệu, đối tác, MST, diễn giải, số tiền";
 const NETOFF_TAB = "Cấn trừ & liên kết";
 const results = [];

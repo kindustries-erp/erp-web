@@ -91,7 +91,7 @@ try {
   );
 
   // B. Trang Vụ việc
-  await page.goto(`${WEB}/garage-cases?tab=cases`, {
+  await page.goto(`${WEB}/garage-cases-legacy?tab=cases`, {
     waitUntil: "domcontentloaded",
   });
   await page.waitForSelector("table tbody tr", { timeout: 45000 });
@@ -113,7 +113,7 @@ try {
     .catch(() => {});
 
   // C. Trang Công nợ
-  await page.goto(`${WEB}/garage-debts`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${WEB}/garage-debts-legacy`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector("table tbody tr", { timeout: 45000 });
   await page.waitForTimeout(2500);
   const debtRows = await page.locator("table tbody tr").count();

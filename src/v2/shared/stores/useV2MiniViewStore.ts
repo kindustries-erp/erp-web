@@ -12,6 +12,7 @@ export type MiniViewDocType =
   | "sales_order"
   | "garage_stock_voucher"
   | "traceability_canvas"
+  | "calculator"
   | "generic";
 
 export interface MiniViewTabLink {
@@ -107,6 +108,8 @@ export const MINI_VIEW_MAX_HEIGHT = 640;
 const MINI_VIEW_MARGIN = 16;
 const TOP_NAV_CLEARANCE = 52;
 export const MINI_VIEW_UNPINNED_BASE_Z = 30;
+/** Công cụ nổi toàn cục (vd: máy tính fx-570ES) luôn nổi trên Drawer/Modal thường & TopNavBar */
+export const MINI_VIEW_FLOATING_TOOL_BASE_Z = 605;
 export const MINI_VIEW_PINNED_BASE_Z = 615;
 
 function resolveDefaultMinTop(): number {
@@ -169,6 +172,7 @@ function recomputeLayerZIndexes(
 ): Record<string, MiniViewEntry> {
   const next: Record<string, MiniViewEntry> = {};
   let unpinnedIdx = 0;
+  let floatingToolIdx = 0;
   let pinnedIdx = 0;
   for (const id of order) {
     const entry = entries[id];
@@ -179,6 +183,12 @@ function recomputeLayerZIndexes(
         zIndex: MINI_VIEW_PINNED_BASE_Z + Math.min(pinnedIdx, 18),
       };
       pinnedIdx += 1;
+    } else if (entry.docType === "calculator") {
+      next[id] = {
+        ...entry,
+        zIndex: MINI_VIEW_FLOATING_TOOL_BASE_Z + Math.min(floatingToolIdx, 9),
+      };
+      floatingToolIdx += 1;
     } else {
       next[id] = {
         ...entry,
@@ -288,7 +298,11 @@ export const useV2MiniViewStore = create<MiniViewStoreState>((set, get) => ({
         ...initialBounds,
         isPinned,
         isMinimized: false,
-        zIndex: isPinned ? MINI_VIEW_PINNED_BASE_Z : MINI_VIEW_UNPINNED_BASE_Z,
+        zIndex: isPinned
+          ? MINI_VIEW_PINNED_BASE_Z
+          : input.docType === "calculator"
+            ? MINI_VIEW_FLOATING_TOOL_BASE_Z
+            : MINI_VIEW_UNPINNED_BASE_Z,
         snapshot: input.snapshot,
         tabs: input.tabs,
         extraProps: input.extraProps,
@@ -379,6 +393,9 @@ export const useV2MiniViewStore = create<MiniViewStoreState>((set, get) => ({
     set((state) => {
       const entry = state.entries[instanceId];
       if (!entry) return state;
+      if (state.order[state.order.length - 1] === instanceId) {
+        return state;
+      }
       const nextOrder = [
         ...state.order.filter((id) => id !== instanceId),
         instanceId,

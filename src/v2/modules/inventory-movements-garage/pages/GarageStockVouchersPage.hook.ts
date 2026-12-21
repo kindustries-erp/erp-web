@@ -5,9 +5,13 @@ import { useStockVoucherListController } from "@/v2/core/inventory-movements";
 import type { StockVoucherRow } from "@/v2/core/inventory-movements";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
 import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
-import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
+import {
+  useV2HasPermission,
+  useV2PermissionChecker,
+} from "@/v2/shared/hooks/useV2HasPermission";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { garageGoodsReceiptsConfig } from "../purchase-receipts/garageGoodsReceipts.config";
+import { getVoucherDetailRequirement } from "../garageStockVoucherDetailPermission";
 import {
   GARAGE_ISSUE_TYPE,
   GARAGE_PURCHASE_RECEIPT_TYPE,
@@ -39,17 +43,32 @@ export function useGarageStockVouchersPage() {
     action: V2ErpAction.CREATE,
   });
   const { open: openReceipt } = receipt;
+  const hasPermission = useV2PermissionChecker();
+  /** Danh sách gộp chỉ cần quyền xem chứng từ; chi tiết từng loại cần đúng quyền của endpoint chi tiết */
+  const canOpenDetail = React.useCallback(
+    (type: string) => hasPermission(getVoucherDetailRequirement(type)),
+    [hasPermission],
+  );
 
   const onOpen = React.useCallback(
+    (row: StockVoucherRow) => {
+      if (row.type === GARAGE_PURCHASE_RECEIPT_TYPE) {
+        openReceipt(row.id, "view");
+        return;
+      }
+      if (canOpenDetail(row.type)) setDetail({ type: row.type, id: row.id });
+    },
+    [openReceipt, canOpenDetail, setDetail],
+  );
+  const canOpenRow = React.useCallback(
     (row: StockVoucherRow) =>
-      row.type === GARAGE_PURCHASE_RECEIPT_TYPE
-        ? openReceipt(row.id, "view")
-        : setDetail({ type: row.type, id: row.id }),
-    [openReceipt],
+      row.type === GARAGE_PURCHASE_RECEIPT_TYPE || canOpenDetail(row.type),
+    [canOpenDetail],
   );
   const list = useStockVoucherListController(
     inventoryMovementsGarageConfig,
     onOpen,
+    canOpenRow,
   );
 
   const rowActions = React.useCallback(
@@ -62,6 +81,7 @@ export function useGarageStockVouchersPage() {
           status: row.status,
         });
       }
+      if (!canOpenDetail(row.type)) return [];
       return [
         {
           groupLabel: list.t("v2.goodsReceipts.actionGroups.lookup", "Tra cứu"),
@@ -75,7 +95,7 @@ export function useGarageStockVouchersPage() {
         },
       ];
     },
-    [receipt, list, onOpen],
+    [receipt, list, onOpen, canOpenDetail],
   );
 
   return {

@@ -9,6 +9,7 @@ export const PREFERRED_DEFAULT_NAV_IDS = [
   "garage-cases",
   "garage-debts",
   // 2. Kế toán & Dòng tiền (luôn ưu tiên cốt lõi)
+  "cashflow-management",
   "cashflow",
   "erp-invoices",
   "invoices",

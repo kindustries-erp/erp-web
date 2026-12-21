@@ -23,7 +23,7 @@ export interface OpexGarageListPageProps {
   className?: string;
 }
 
-/** Trang `/garage-opex-v2`: bảng chi phí theo nhóm, drawer và hộp xóa. */
+/** Trang `/garage-opex`: bảng chi phí theo nhóm, drawer và hộp xóa. */
 const OpexGarageListPageContent: React.FC<OpexGarageListPageProps> = ({
   className,
 }) => {

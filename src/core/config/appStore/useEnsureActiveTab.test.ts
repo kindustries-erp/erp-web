@@ -64,9 +64,9 @@ describe("useEnsureActiveTab", () => {
     window.history.replaceState(null, "", "/users-management");
     act(() => {
       useAppStore.getState().login();
-      useAppStore.getState().resetTabsToDefault("garage-cases", false);
+      useAppStore.getState().resetTabsToDefault("garage-cases-legacy", false);
     });
     renderHook(() => useEnsureActiveTab());
-    expect(activePage()).toBe("garage-cases");
+    expect(activePage()).toBe("garage-cases-legacy");
   });
 });

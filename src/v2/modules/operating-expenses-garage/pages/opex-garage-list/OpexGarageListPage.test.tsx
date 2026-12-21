@@ -57,7 +57,7 @@ const renderPage = () =>
 describe("OpexGarageListPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    window.history.replaceState(null, "", "/garage-opex-v2");
+    window.history.replaceState(null, "", "/garage-opex");
     api.options.mockResolvedValue({ items: [], total: 0, next: null });
     api.listBranches.mockResolvedValue([
       { id: "b-pq", code: "PQ", name: "Phú Quốc" },

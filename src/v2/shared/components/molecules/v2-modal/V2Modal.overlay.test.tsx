@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { render } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import * as viewportHook from "@/v2/shared/hooks/useViewport";
+import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
+import { openFx570Calculator } from "@/v2/shared/utils/fx570Launcher";
 import { V2Modal } from "./V2Modal";
 
 const viewport = (isMobile: boolean) =>
@@ -14,6 +16,9 @@ const viewport = (isMobile: boolean) =>
 
 describe("V2Modal overlayClassName", () => {
   it.each([false, true])("gắn class vào lớp phủ (mobile=%s)", (isMobile) => {
+    act(() => {
+      useV2MiniViewStore.getState().resetMiniViews();
+    });
     viewport(isMobile);
     render(
       <V2Modal open onOpenChange={vi.fn()} title="T" overlayClassName="z-[699]">
@@ -21,5 +26,32 @@ describe("V2Modal overlayClassName", () => {
       </V2Modal>,
     );
     expect(document.querySelector(".z-\\[699\\]")).not.toBeNull();
+  });
+
+  it("nhả FocusScope khi fx-570ES đang mở để vẫn nhập liệu được trên máy tính mà không đóng modal", () => {
+    act(() => {
+      useV2MiniViewStore.getState().resetMiniViews();
+      openFx570Calculator("100");
+    });
+    viewport(false);
+    const onOpenChange = vi.fn();
+
+    render(
+      <>
+        <V2Modal open onOpenChange={onOpenChange} title="Modal">
+          <input aria-label="modal-input" />
+        </V2Modal>
+        <div data-testid="v2-mini-view-card-calculator:fx-570es">
+          <textarea data-testid="fx570-outside-input" />
+        </div>
+      </>,
+    );
+
+    expect(document.body.style.pointerEvents).not.toBe("none");
+    const calcInput = screen.getByTestId("fx570-outside-input");
+    fireEvent.pointerDown(calcInput);
+    calcInput.focus();
+    expect(document.activeElement).toBe(calcInput);
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 });

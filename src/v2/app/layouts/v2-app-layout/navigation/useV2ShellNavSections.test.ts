@@ -65,7 +65,7 @@ describe("useV2ShellNavSections", () => {
     const ids = result.current.flatMap((s) => flattenIds(s.items));
 
     expect(ids).not.toContain("dashboard");
-    expect(ids).toContain("garage-cases");
+    expect(ids).toContain("garage-cases-legacy");
     expect(ids).toContain("users-management");
     expect(ids).toContain("permission");
     expect(ids).toContain("erp-activity-logs");
@@ -75,7 +75,7 @@ describe("useV2ShellNavSections", () => {
     expect(ids).not.toContain("suppliers-v2");
     expect(ids).not.toContain("invoices-v2");
     expect(ids).not.toContain("audit-logs-v2");
-    expect(ids).not.toContain("cases-garage");
+    expect(ids).toContain("cases-garage");
     expect(ids).not.toContain("opex");
     expect(ids).not.toContain("email-inbox");
   });
@@ -183,17 +183,17 @@ describe("useV2ShellNavSections", () => {
     const v2Ids = garage?.items.filter((i) => i.isV2).map((i) => i.id);
 
     expect(v1Ids).toEqual([
-      "garage-cases",
-      "garage-cashflow",
-      "garage-debts",
-      "garage-opex",
+      "garage-cases-legacy",
+      "garage-cashflow-legacy",
+      "garage-debts-legacy",
+      "garage-opex-legacy",
     ]);
     expect(v2Ids).toEqual([
       "cases-garage",
       "garage-customer-profiles",
       "garage-customer-care",
       "cashflow-garage",
-      "garage-opex-v2",
+      "garage-opex",
       "garage-procurement",
       "garage-stock-vouchers",
       "garage-stock-balances",

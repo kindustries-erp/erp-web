@@ -48,7 +48,12 @@ sections.value = [
     id: "garage",
     label: "GARAGE",
     items: [
-      { id: "garage-cases", label: "Phiếu dịch vụ", icon: Users, href: "#" },
+      {
+        id: "garage-cases-legacy",
+        label: "Phiếu dịch vụ",
+        icon: Users,
+        href: "#",
+      },
     ],
   },
   {
@@ -95,8 +100,10 @@ describe("V2ShellLayout breadcrumb", () => {
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("breadcrumb-level-item-garage"));
-    fireEvent.click(screen.getByTestId("top-nav-mega-item-garage-cases"));
+    fireEvent.click(
+      screen.getByTestId("top-nav-mega-item-garage-cases-legacy"),
+    );
 
-    expect(useAppStore.getState().currentPage).toBe("garage-cases");
+    expect(useAppStore.getState().currentPage).toBe("garage-cases-legacy");
   });
 });

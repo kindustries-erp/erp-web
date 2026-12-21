@@ -112,7 +112,7 @@ const CashflowManagementListPageContent: React.FC<
   );
 };
 
-/** Trang `/cashflow-management-v2`: sao kê ngân hàng và sổ quỹ. Thiếu cả hai quyền thì hiện 403, không gọi API. */
+/** Trang `/cashflow-management`: sao kê ngân hàng và sổ quỹ. Thiếu cả hai quyền thì hiện 403, không gọi API. */
 export const CashflowManagementListPage: React.FC<
   CashflowManagementListPageProps
 > = (props) => (

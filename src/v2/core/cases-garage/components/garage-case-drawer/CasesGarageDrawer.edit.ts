@@ -118,7 +118,8 @@ export function buildGarageCaseDrawerActions(
         primary: true,
         loading: edit?.saving,
         disabled:
-          Boolean(edit?.saving) || (createConfig?.saveDisabled ?? !edit?.dirty),
+          Boolean(edit?.saving) ||
+          (createConfig?.saveDisabled ?? edit?.saveDisabled ?? !edit?.dirty),
         onClick: edit?.onSave ?? (() => {}),
       },
     ];

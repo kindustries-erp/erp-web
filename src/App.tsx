@@ -4,6 +4,7 @@ import { useAppStore } from "@/core/config/appStore";
 import { useEnsureActiveTab } from "@/core/config/appStore/useEnsureActiveTab";
 import { ShellFallbackView } from "@/core/config/appStore/ShellFallbackView";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
+import { LegacyReadOnlyProvider } from "@/shared/hooks/legacyReadOnly";
 import { V2ShellLayout } from "@/core/components/layout/V2ShellLayout";
 import { SlidePanel } from "@/shared/components/SlidePanel";
 import { SerialGenerationProgress } from "@/shared/components/SerialGenerationProgress";
@@ -150,8 +151,8 @@ const GarageCashflowV2Page = lazy(() =>
   })),
 );
 
-/** Sao kê ngân hàng và sổ quỹ V2 (admin, chạy song song `/cashflow`). */
-const CashflowManagementV2Page = lazy(() =>
+/** Sao kê ngân hàng và sổ quỹ (`/cashflow-management`), phân quyền theo bank_statements / cash_statements. */
+const CashflowManagementPage = lazy(() =>
   import("@/v2/modules/cashflow-vouchers-management").then((m) => ({
     default: m.CashflowManagementListPage,
   })),
@@ -164,6 +165,11 @@ const adminOnly = (page: React.ReactNode, devTestEmails?: string[]) => (
   <AdminOnlyRoute fallback={<NotFound />} devTestEmails={devTestEmails}>
     {page}
   </AdminOnlyRoute>
+);
+
+/** Trang legacy: ai có quyền đọc đều vào được, nhưng chỉ xem (mọi quyền ghi bị ép tắt). */
+const legacyView = (page: React.ReactNode) => (
+  <LegacyReadOnlyProvider>{page}</LegacyReadOnlyProvider>
 );
 
 const V2_REDIRECT_MAP: Record<string, string> = {
@@ -456,7 +462,8 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   loans: LoansListPage,
   "spreadsheet-personal": SpreadsheetPersonalPage,
   "inventory-dashboard": InventoryDashboard,
-  cashflow: () => <BankStatementPage initialTab="dashboard" />,
+  "cashflow-legacy": () =>
+    adminOnly(<BankStatementPage initialTab="dashboard" />),
   purchasing: MuaHang,
   "erp-inventory-stock": InventoryStockPage,
   "erp-inventory-tracking": InventoryTrackingPage,
@@ -500,17 +507,18 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "settings-branch": SettingsBranch,
   "custom-fields": CustomFieldsPage,
   "invoice-debts": InvoiceDebtsPage,
-  "garage-dashboard": () => <GarageCasesPage initialTab="overview" />,
-  "garage-cases": GarageCasesPage,
+  "garage-dashboard": () =>
+    legacyView(<GarageCasesPage initialTab="overview" />),
+  "garage-cases-legacy": () => legacyView(<GarageCasesPage />),
   "garage-stock-vouchers": GarageStockVouchersPage,
   "garage-stock-balances": GarageStockBalancesPage,
   "garage-items": GarageItemsPage,
   "garage-procurement": GarageProcurementRequestsPage,
-  "garage-opex": GarageOpex,
-  "garage-cashflow": GarageCashflowPage,
-  "garage-customers": GaragePartners,
-  "garage-partners": GaragePartners,
-  "garage-debts": GaragePartners,
+  "garage-opex-legacy": () => legacyView(<GarageOpex />),
+  "garage-cashflow-legacy": () => legacyView(<GarageCashflowPage />),
+  "garage-customers": () => legacyView(<GaragePartners />),
+  "garage-partners": () => legacyView(<GaragePartners />),
+  "garage-debts-legacy": () => legacyView(<GaragePartners />),
   "after-sales": AfterSalesPage,
   "vinfast-parts": VinfastPartsTrackingPage,
   "vinfast-parts-dashboard": () => (
@@ -529,13 +537,11 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "invoices-v2": () => adminOnly(<InvoicesV2Page />, GARAGE_V2_TEST_EMAILS),
   "audit-logs-v2": () => adminOnly(<AuditLogsV2Page />),
   "admin-dashboard-v2": () => adminOnly(<AdminDashboardV2Page />),
-  "cashflow-management-v2": () =>
-    adminOnly(<CashflowManagementV2Page />, GARAGE_V2_TEST_EMAILS),
-  "cases-garage": () => adminOnly(<GarageCasesV2Page />, GARAGE_V2_TEST_EMAILS),
-  "garage-opex-v2": () =>
-    adminOnly(<OpexGarageV2Page />, GARAGE_V2_TEST_EMAILS),
-  "cashflow-garage": () =>
-    adminOnly(<GarageCashflowV2Page />, GARAGE_V2_TEST_EMAILS),
+  "cashflow-management": () => <CashflowManagementPage />,
+  // Mở theo quyền resource garage; trang tự chặn bằng V2PermissionGate
+  "cases-garage": () => <GarageCasesV2Page />,
+  "garage-opex": () => <OpexGarageV2Page />,
+  "cashflow-garage": () => <GarageCashflowV2Page />,
   "vehicle-check-settings": () =>
     adminOnly(<VehicleCheckSettingsV2Page />, GARAGE_V2_TEST_EMAILS),
   // Mở theo quyền garage_customers:read; trang tự chặn bằng V2PermissionGate
@@ -554,9 +560,10 @@ const PAGE_PRELOADERS: Partial<Record<PageKey, PageLoader>> = {
   "erp-inventory-tracking-parts": () =>
     import("@/pages/inventory/InventoryTrackingPartsPage"),
   "erp-finished-goods": () => import("@/pages/manufacturing/FinishedGoodsPage"),
-  "garage-cashflow": () => import("@/modules/garage/pages/GarageCashflowPage"),
+  "garage-cashflow-legacy": () =>
+    import("@/modules/garage/pages/GarageCashflowPage"),
   "garage-partners": () => import("@/modules/garage/pages/GarageDebts"),
-  "garage-debts": () => import("@/modules/garage/pages/GarageDebts"),
+  "garage-debts-legacy": () => import("@/modules/garage/pages/GarageDebts"),
   "invoice-debts": () => import("@/pages/InvoiceDebtsPage"),
   "erp-inventory-vouchers": loadInventoryVouchersPage,
   "erp-sales-orders": loadErpSalesOrdersPage,
@@ -672,7 +679,7 @@ export default function App() {
               authState.effectivePermissions ?? [],
               authState.employee?.email ?? authState.profile?.email,
             )
-          : "garage-cases";
+          : "cases-garage";
         const target = isAdmin
           ? diffComponentRedirect
           : normalizedPath === "/v2/customers"
@@ -685,7 +692,7 @@ export default function App() {
                   ? "/erp-activity-logs"
                   : pageToPath(
                       fallbackPage === "dashboard"
-                        ? "garage-cases"
+                        ? "cases-garage"
                         : fallbackPage,
                     );
         window.history.replaceState(null, "", target + location.search);
