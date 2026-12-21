@@ -27,6 +27,7 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       placeholder:
         "Tìm số chứng từ, biển số, số khung, khách hàng, SĐT, số tiền…",
     },
+    stockIssue: { title: "Phiếu xuất kho", open: "Mở phiếu xuất kho" },
     drawer: {
       loadFailed: "Không tải được phiếu dịch vụ",
       graphFailed: "Không tải được sơ đồ chứng từ liên kết",
@@ -71,6 +72,7 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       save: "Lưu",
       cancel: "Hủy",
       created: "Đã tạo phiếu dịch vụ {{code}}",
+      promoted: "Đã chuyển phiếu {{code}} từ Tiếp nhận sang Báo giá",
       failed: "Không tạo được phiếu dịch vụ",
       draftFailed: "Không lấy được dữ liệu phiếu tiếp nhận",
       fromClone: "Nhân bản từ phiếu {{code}}",
@@ -118,6 +120,7 @@ export const garageCasesPageLocale: V2ModuleLocale = {
     search: {
       placeholder: "Search case no., plate, VIN, customer, phone, amount…",
     },
+    stockIssue: { title: "Stock issue", open: "Open stock issue" },
     drawer: {
       loadFailed: "Could not load the service case",
       graphFailed: "Could not load the linked documents graph",
@@ -163,6 +166,7 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       save: "Save",
       cancel: "Cancel",
       created: "Service case {{code}} created",
+      promoted: "Moved case {{code}} from Intake to Quoted",
       failed: "Could not create the service case",
       draftFailed: "Could not load the reception data",
       fromClone: "Duplicated from case {{code}}",

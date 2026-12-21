@@ -5,20 +5,25 @@ import { useStockVoucherListController } from "@/v2/core/inventory-movements";
 import type { StockVoucherRow } from "@/v2/core/inventory-movements";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
 import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
+import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
+import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { garageGoodsReceiptsConfig } from "../purchase-receipts/garageGoodsReceipts.config";
 import {
+  GARAGE_ISSUE_TYPE,
   GARAGE_PURCHASE_RECEIPT_TYPE,
   inventoryMovementsGarageConfig,
 } from "../inventoryMovementsGarage.config";
 
 export interface StockVoucherDetailTarget {
   type: string;
-  id: string;
+  /** `null` chỉ dùng cho phiếu xuất kho đang tạo mới */
+  id: string | null;
 }
 
 /**
  * Trạng thái trang Chứng từ kho Garage. Phiếu nhập mua hàng dùng bộ điều khiển đầy đủ của core
- * goods-receipts (drawer sửa, ghi sổ, hủy, xóa, `?fromOrder=`, `?receipt=`); ba loại còn lại chỉ xem.
+ * goods-receipts (drawer sửa, ghi sổ, hủy, xóa, `?fromOrder=`, `?receipt=`); phiếu xuất kho mở drawer
+ * tạo, sửa, ghi sổ, hủy của core inventory-movements; hai loại còn lại chỉ xem.
  */
 export function useGarageStockVouchersPage() {
   const receipt = useGoodsReceiptListController(garageGoodsReceiptsConfig);
@@ -26,9 +31,13 @@ export function useGarageStockVouchersPage() {
     drawer: detail,
     setDrawer: setDetail,
     renderSlots: renderDetailDrawers,
-  } = useV2DockedDrawerSlots<StockVoucherDetailTarget>(
-    (target) => `${target.type}:${target.id}`,
+  } = useV2DockedDrawerSlots<StockVoucherDetailTarget>((target) =>
+    target.id ? `${target.type}:${target.id}` : null,
   );
+  const canCreateIssue = useV2HasPermission({
+    collection: V2ErpResource.GARAGE_STOCK_ISSUES,
+    action: V2ErpAction.CREATE,
+  });
   const { open: openReceipt } = receipt;
 
   const onOpen = React.useCallback(
@@ -76,6 +85,8 @@ export function useGarageStockVouchersPage() {
     detail,
     renderDetailDrawers,
     closeDetail: () => setDetail(null),
+    canCreateIssue,
+    createIssue: () => setDetail({ type: GARAGE_ISSUE_TYPE, id: null }),
   };
 }
 

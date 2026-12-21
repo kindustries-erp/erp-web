@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { GarageCaseDetail } from "@/v2/core/cases-garage";
+import { KGARA_SYNC_UI_ENABLED } from "@/v2/shared/constants";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -11,7 +12,10 @@ import { invalidateCaseData } from "../api/queries/invalidateCaseData";
 const toast = (title: string, variant: "success" | "destructive") =>
   useV2ToastStore.getState().showToast({ title, variant });
 
-/** Tải lại một phiếu từ KGara. Không có quyền (API đòi `create`) thì trả `undefined`. */
+/**
+ * Tải lại một phiếu từ KGara. Không có quyền (API đòi `create`) thì trả `undefined`.
+ * @deprecated KGara đã ngừng (2026-12-20, KINDU-5634): `KGARA_SYNC_UI_ENABLED` tắt thì ẩn nút.
+ */
 export function useGarageCaseKgaraSync(
   caseId: string,
   record?: GarageCaseDetail,
@@ -47,7 +51,10 @@ export function useGarageCaseKgaraSync(
   return {
     // Mở phiếu khác trong lúc đang đồng bộ thì phiếu đó không hiện trạng thái chạy.
     syncing: sync.isPending && sync.variables === caseId,
-    available: record?.origin === "KGARA_SYNC" && Boolean(record.externalId),
+    available:
+      KGARA_SYNC_UI_ENABLED &&
+      record?.origin === "KGARA_SYNC" &&
+      Boolean(record.externalId),
     onSync: () => sync.mutate(caseId),
   };
 }

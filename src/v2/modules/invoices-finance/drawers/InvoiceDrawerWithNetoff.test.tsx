@@ -4,6 +4,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import "@/v2/core/invoices";
 import type { InvoiceRow } from "@/v2/core/invoices/domain/invoice.types";
+import type { TraceabilityGraphData } from "@/v2/shared/components/organisms/v2-document-traceability";
+import { invoiceDrawerApi } from "../api/invoiceDrawerApi";
 import { invoiceNetoffApi } from "../api/invoiceNetoffApi";
 import { invoiceVoucherLinkApi } from "../api/invoiceVoucherLinkApi";
 import { InvoiceDrawerWithNetoff } from "./InvoiceDrawerWithNetoff";
@@ -16,6 +18,7 @@ vi.mock("../api/invoiceNetoffApi", () => ({
   invoiceNetoffApi: {
     detail: vi.fn(),
     suggestions: vi.fn(),
+    preview: vi.fn(),
     allocate: vi.fn(),
     reverse: vi.fn(),
   },
@@ -29,6 +32,26 @@ vi.mock("../api/invoiceVoucherLinkApi", () => ({
   },
 }));
 
+const flowResult = {
+  operation: "netoff.apply",
+  dryRun: false,
+  replayed: false,
+  data: null,
+  balances: [],
+  issues: [],
+};
+
+vi.mock("../api/invoiceDrawerApi", () => ({
+  invoiceDrawerApi: {
+    journalEntry: vi.fn(),
+    traceability: vi.fn(),
+    timeline: vi.fn(),
+    partnerInvoices: vi.fn(),
+    syncDetail: vi.fn(),
+  },
+}));
+
+const drawerApi = vi.mocked(invoiceDrawerApi);
 const netoffApi = vi.mocked(invoiceNetoffApi);
 const linkApi = vi.mocked(invoiceVoucherLinkApi);
 const { netoff } = netoffTabFixture();
@@ -74,7 +97,16 @@ describe("InvoiceDrawerWithNetoff", () => {
     vi.resetAllMocks();
     netoffApi.detail.mockResolvedValue(netoff.detail.data!);
     netoffApi.suggestions.mockResolvedValue(netoff.candidates);
-    netoffApi.allocate.mockResolvedValue(undefined);
+    netoffApi.preview.mockResolvedValue({ ...flowResult, dryRun: true });
+    netoffApi.allocate.mockResolvedValue(flowResult);
+    drawerApi.journalEntry.mockResolvedValue(null);
+    drawerApi.traceability.mockResolvedValue({
+      rootId: "inv-1",
+      rootType: "INVOICE",
+      nodes: [],
+      edges: [],
+    } as unknown as TraceabilityGraphData);
+    drawerApi.timeline.mockResolvedValue([]);
     linkApi.linked.mockResolvedValue([]);
     linkApi.suggestions.mockResolvedValue([
       {
@@ -89,7 +121,7 @@ describe("InvoiceDrawerWithNetoff", () => {
     linkApi.link.mockResolvedValue(undefined);
   });
 
-  it("chọn dòng tiền, cấn ở footer kèm khóa chống gửi trùng", async () => {
+  it("chọn dòng tiền, chạy thử rồi cấn ở footer", async () => {
     renderDrawer();
     await userEvent.click(
       await screen.findByRole("button", { name: /(Chọn|Select) BNK-2/ }),
@@ -97,15 +129,20 @@ describe("InvoiceDrawerWithNetoff", () => {
     await userEvent.click(
       screen.getByRole("button", { name: /^(Cấn trừ|Net off)$/ }),
     );
-    const buttons = await screen.findAllByRole("button", {
-      name: /^(Cấn trừ|Net off)$/,
+    const last = () =>
+      screen
+        .getAllByRole("button", { name: /^(Cấn trừ|Net off)$/ })
+        .slice(-1)[0];
+    await waitFor(() => {
+      expect(netoffApi.preview).toHaveBeenCalled();
+      expect(last()).toBeEnabled();
     });
-    await userEvent.click(buttons[buttons.length - 1]);
+    await userEvent.click(last());
 
     await waitFor(() =>
       expect(netoffApi.allocate).toHaveBeenCalledWith(
         { invoiceId: "inv-1", lines: [{ targetId: "v2", amount: 400000 }] },
-        expect.any(String),
+        expect.anything(),
       ),
     );
   });
@@ -129,12 +166,30 @@ describe("InvoiceDrawerWithNetoff", () => {
     expect(screen.queryByText("Chưa gắn dòng tiền nào")).toBeNull();
   });
 
-  it("không có quyền xem dòng tiền thì ẩn tab cấn trừ", async () => {
+  it("không có quyền xem dòng tiền thì chỉ ẩn phần cấn trừ, giữ sơ đồ chứng từ", async () => {
     netoffApi.detail.mockRejectedValue({ response: { status: 403 } });
     renderDrawer();
+    await waitFor(() => expect(linkApi.linked).toHaveBeenCalled());
     await waitFor(() =>
-      expect(screen.queryByRole("tab", { name: /Cấn trừ/ })).toBeNull(),
+      expect(screen.queryByText("Chưa gắn dòng tiền nào")).toBeNull(),
     );
-    expect(screen.getByRole("tab", { selected: true })).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: "Chứng từ liên kết" }),
+    ).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText("Sơ đồ chứng từ liên kết")).toBeInTheDocument();
+  });
+
+  it("menu Thao tác đồng bộ lại hóa đơn từ Cổng thuế", async () => {
+    drawerApi.syncDetail.mockResolvedValue({
+      id: "inv-1",
+      detailSynced: true,
+      warnings: [],
+    });
+    renderDrawer();
+    await userEvent.click(screen.getByRole("button", { name: /Thao tác/ }));
+    await userEvent.click(await screen.findByText("Đồng bộ từ GĐT"));
+    await waitFor(() =>
+      expect(drawerApi.syncDetail).toHaveBeenCalledWith("inv-1"),
+    );
   });
 });

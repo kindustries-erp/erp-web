@@ -7,14 +7,12 @@ import type {
   CashflowManagementUpdatePayload,
   CashflowManualCreatePayload,
 } from "../dtos/cashflowManagement.dto";
-import { cashflowManagementKeys } from "../queries/cashflowManagementKeys";
+import { invalidateCashflow } from "./invalidateCashflow";
 
-/** Sửa nhãn, nhập tay, import, hoàn tác lô, link và gỡ link hóa đơn. Xong (kể cả lỗi một phần) thì làm mới list, detail và gợi ý. */
+/** Sửa nhãn, nhập tay, import, hoàn tác lô, link và gỡ link hóa đơn. Xong (kể cả lỗi một phần) thì làm mới list, detail, gợi ý và sơ đồ chứng từ. */
 export function useCashflowManagementMutations() {
   const qc = useQueryClient();
-  const invalidate = () => {
-    void qc.invalidateQueries({ queryKey: cashflowManagementKeys.all });
-  };
+  const invalidate = () => invalidateCashflow(qc);
 
   const update = useMutation({
     mutationFn: (v: { id: string; payload: CashflowManagementUpdatePayload }) =>
@@ -40,6 +38,10 @@ export function useCashflowManagementMutations() {
       api.createManual(payload),
     onSuccess: invalidate,
   });
+  // Chỉ đọc: không làm mới cache.
+  const previewImport = useMutation({
+    mutationFn: (input: CashflowImportInput) => importApi.previewImport(input),
+  });
   const importStatement = useMutation({
     mutationFn: (input: CashflowImportInput) =>
       importApi.importStatement(input),
@@ -55,6 +57,7 @@ export function useCashflowManagementMutations() {
     link,
     unlink,
     createManual,
+    previewImport,
     importStatement,
     rollbackBatch,
   };

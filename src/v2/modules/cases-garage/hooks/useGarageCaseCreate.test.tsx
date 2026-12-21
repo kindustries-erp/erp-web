@@ -6,6 +6,7 @@ import {
   caseDetail,
   caseLine,
 } from "@/v2/core/cases-garage/components/garage-case-quote/mocks/garageQuote.fixture";
+import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { casesApi } from "../api/casesApi";
 import { useGarageCaseCreate } from "./useGarageCaseCreate";
 
@@ -22,6 +23,10 @@ vi.mock("../api/casesApi", () => ({
     detail: vi.fn(),
     plateSuggest: vi.fn(),
   },
+}));
+const defaultBranch = { data: { id: "pq", name: "Phổ Quang" } };
+vi.mock("@/v2/shared/hooks/useV2GarageDefaultBranchQuery", () => ({
+  useV2GarageDefaultBranchQuery: () => defaultBranch,
 }));
 vi.mock("@/v2/modules/vehicle-receptions-garage", () => ({
   useReceptionCaseDraftQuery: () => prefill,
@@ -132,6 +137,26 @@ describe("useGarageCaseCreate", () => {
         customerName: "Anh An",
       }),
     );
+
+  it("xe đang ở Tiếp nhận trên bảng xưởng: báo đã chuyển phiếu sang Báo giá, mở đúng phiếu đó", async () => {
+    vi.mocked(casesApi.create).mockResolvedValue({
+      message: "ok",
+      data: { id: "c-intake", caseCode: "GR-PDV2612-0007" },
+      promoted: true,
+    } as never);
+    const original = useV2ToastStore.getState().showToast;
+    const showToast = vi.fn();
+    useV2ToastStore.setState({ showToast });
+    const { result, onCreated } = setup(null);
+    fillRequired(result);
+    await act(async () => result.current.save());
+    await waitFor(() => expect(onCreated).toHaveBeenCalledWith("c-intake"));
+    expect(showToast).toHaveBeenCalledWith({
+      title: expect.stringContaining("từ Tiếp nhận sang Báo giá"),
+      variant: "success",
+    });
+    useV2ToastStore.setState({ showToast: original });
+  });
 
   it("chọn Phân loại ERP: tạo xong lưu cấu hình theo id phiếu vừa tạo", async () => {
     vi.mocked(casesApi.create).mockResolvedValue({
@@ -288,5 +313,23 @@ describe("useGarageCaseCreate", () => {
       licensePlate: "51L-906.83",
     });
     expect(result.current.form?.draft.lines).toEqual(lines);
+  });
+
+  it("chi nhánh điền sẵn mặc định garage, không theo shell; đổi thì gửi chi nhánh đã chọn", async () => {
+    vi.mocked(casesApi.create).mockResolvedValue({
+      data: { id: "c9", caseCode: "GR-9" },
+    } as never);
+    const { result } = setup(null);
+    expect(result.current.branch).toEqual({ id: "pq", name: "Phổ Quang" });
+    fillRequired(result);
+    await act(async () => result.current.save());
+    expect(vi.mocked(casesApi.create).mock.lastCall?.[0]).toMatchObject({
+      branchId: "pq",
+    });
+    act(() => result.current.setBranch({ id: "lvl", name: "LVL" }));
+    await act(async () => result.current.save());
+    expect(vi.mocked(casesApi.create).mock.lastCall?.[0]).toMatchObject({
+      branchId: "lvl",
+    });
   });
 });

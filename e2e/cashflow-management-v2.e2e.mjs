@@ -1,11 +1,13 @@
 // E2E Sao kê & sổ quỹ V2 (/cashflow-management-v2), plan cashflow-management-ui-v2 mục 4.1.2.
 // A. Mở trang: 2 tab, bảng có dòng. B. Lọc cột Liên kết HĐ = Chưa link gửi đúng bộ lọc.
 // C. Mở một dòng chưa link, gắn hóa đơn gợi ý → drawer và bảng hiện hóa đơn. D. Sửa ghi chú rồi trả lại.
-// E. Gỡ link qua hộp xác nhận. F. Tab Sổ quỹ tải được. G. Mobile 390x844: trang và drawer không tràn ngang.
+// C3. Tab Chứng từ liên kết hiện hóa đơn vừa gắn, bấm vào thì mở drawer hóa đơn V2.
+// E. Gỡ link qua hộp xác nhận, hóa đơn biến mất khỏi sơ đồ. F. Tab Sổ quỹ tải được. G. Mobile 390x844: trang và drawer không tràn ngang.
 // CÓ GHI DB: chỉ chạy trên DB dev/test. Link và ghi chú thử được trả lại ở `finally`.
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin).
 // Chạy: bun run e2e:cashflow-management-v2
 import { chromium } from "playwright-core";
+import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
 
@@ -52,12 +54,13 @@ const login = await fetch(`${API}/api/v2/auth-sessions/login`, {
 });
 const token = (await login.json()).data?.accessToken;
 check("A0 đăng nhập API", Boolean(token));
-const api = async (method, path, body) => {
+const api = async (method, path, body, headers = {}) => {
   const res = await fetch(`${API}${path}`, {
     method,
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
+      ...headers,
     },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -141,6 +144,12 @@ const drawer = page.getByTestId("cashflow-management-drawer");
 /** Liên kết nằm ở tab thứ hai của drawer. */
 const openLinks = () =>
   page.getByRole("tab", { name: "Cấn trừ & liên kết", exact: true }).click();
+/** Tab sơ đồ: chỉ gọi API khi mở, nút gốc là chính dòng tiền. */
+const openGraph = () =>
+  page.getByRole("tab", { name: "Chứng từ liên kết", exact: true }).click();
+const graphCards = drawer.getByTestId("v2-trace-node-card");
+const invoiceName = suggestion.invoiceNo || suggestion.code;
+const invoiceCard = graphCards.filter({ hasText: invoiceName });
 const row = page
   .locator("tbody tr", { hasText: target.referenceNumber })
   .first();
@@ -183,14 +192,18 @@ try {
     await wait;
     await row.dblclick();
     await drawer.waitFor();
+    // Mở sơ đồ trước khi gắn để C3 kiểm được việc tải lại, không phải lần tải đầu.
+    await openGraph();
+    await graphCards.first().waitFor();
+    const shownBefore = await invoiceCard.count();
+    check("C0 sơ đồ chưa có hóa đơn", shownBefore === 0, shownBefore);
     await openLinks();
-    const name = suggestion.invoiceNo || suggestion.code;
     const posted = page.waitForResponse(
       (r) =>
         r.request().method() === "POST" && r.url().includes("/invoice-links"),
     );
     await drawer
-      .getByRole("button", { name: `Gắn ${name}`, exact: true })
+      .getByRole("button", { name: `Gắn ${invoiceName}`, exact: true })
       .first()
       .click();
     const res = await posted;
@@ -204,7 +217,34 @@ try {
     );
   });
 
+  await step("C3 sơ đồ hiện hóa đơn và mở drawer V2", page, async () => {
+    await openGraph();
+    await invoiceCard.first().waitFor();
+    await shot(page, "graph");
+    const opened = page.waitForResponse(
+      (r) =>
+        r.request().method() === "GET" &&
+        new URL(r.url()).pathname ===
+          `/api/v2/invoices/${suggestion.invoiceId}`,
+    );
+    await invoiceCard.first().getByLabel("Mở chi tiết chứng từ").click();
+    const res = await opened;
+    const dialogs = page.getByRole("dialog");
+    await dialogs.nth(1).waitFor();
+    await shot(page, "graph-invoice");
+    const text = await dialogs.last().innerText();
+    check(
+      "C3 sơ đồ hiện hóa đơn và mở drawer V2",
+      res.ok() && text.includes(invoiceName),
+      res.status(),
+    );
+  });
+
   await step("D1 sửa ghi chú", page, async () => {
+    await page.goto(`${PAGE_URL}?open=${target.id}`, {
+      waitUntil: "domcontentloaded",
+    });
+    await drawer.waitFor();
     await page
       .getByRole("button", { name: /chế độ chỉnh sửa/ })
       .last()
@@ -240,6 +280,8 @@ try {
   await step("E1 gỡ link qua hộp xác nhận", page, async () => {
     await row.dblclick();
     await drawer.waitFor();
+    await openGraph();
+    await invoiceCard.first().waitFor();
     await openLinks();
     await drawer.getByRole("button", { name: /^Gỡ liên kết/ }).click();
     const deleted = page.waitForResponse(
@@ -253,6 +295,10 @@ try {
       res.ok() && (await detail(target.id)).linkedInvoices.length === 0,
       res.status(),
     );
+    await openGraph();
+    await graphCards.first().waitFor();
+    await invoiceCard.first().waitFor({ state: "detached" });
+    check("E2 sơ đồ hết hóa đơn vừa gỡ", true);
   });
 
   await step("F1 tab Sổ quỹ", page, async () => {
@@ -284,8 +330,14 @@ try {
     });
     await m.getByTestId("cashflow-management-drawer").waitFor();
     await m.waitForTimeout(500);
-    const drawerOverflow = await overflowX(m);
+    let drawerOverflow = await overflowX(m);
     await shot(m, "mobile-drawer");
+    await m
+      .getByRole("tab", { name: "Chứng từ liên kết", exact: true })
+      .click();
+    await m.getByTestId("v2-trace-node-card").first().waitFor();
+    drawerOverflow ||= await overflowX(m);
+    await shot(m, "mobile-graph");
     check(
       "G1 mobile: trang và drawer",
       !pageOverflow && !drawerOverflow,
@@ -300,6 +352,8 @@ try {
       await api(
         "DELETE",
         `${LINKS}/vouchers/${target.id}/invoice-links/${invoice.invoiceId}`,
+        undefined,
+        { "Idempotency-Key": randomUUID() },
       );
     }
   }

@@ -1,3 +1,5 @@
+import { V2Text } from "@/v2/shared/components";
+
 import type { WorkflowCanvasToolbarLabels } from "./WorkflowCanvasToolbar";
 
 type LegendLabels = Pick<
@@ -13,32 +15,49 @@ type LegendLabels = Pick<
 /** Chú giải ký hiệu của sơ đồ (vòng số, loại mũi tên, viền hoàn tất/hủy). */
 export function WorkflowCanvasLegend({ labels }: { labels: LegendLabels }) {
   return (
-    <div className="ml-auto flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
+    <div className="ml-auto flex flex-wrap items-center gap-3">
       <span className="inline-flex items-center gap-1">
-        <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-slate-900 px-1 text-[10px] font-bold text-white">
+        <V2Text
+          as="span"
+          variant="caption"
+          weight="bold"
+          className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-foreground px-1 text-background"
+        >
           1
-        </span>
-        {labels.step}
+        </V2Text>
+        <V2Text as="span" variant="caption">
+          {labels.step}
+        </V2Text>
       </span>
       <span className="inline-flex items-center gap-1">
-        <span className="inline-block w-6 border-t-2 border-slate-700" />
-        {labels.solidArrow}
+        <span className="inline-block w-6 border-t-2 border-foreground" />
+        <V2Text as="span" variant="caption">
+          {labels.solidArrow}
+        </V2Text>
       </span>
       <span className="inline-flex items-center gap-1">
-        <span className="inline-block w-6 border-t-2 border-dashed border-slate-500" />
-        {labels.dashedArrow}
+        <span className="inline-block w-6 border-t-2 border-dashed border-muted-fg" />
+        <V2Text as="span" variant="caption">
+          {labels.dashedArrow}
+        </V2Text>
       </span>
       <span className="inline-flex items-center gap-1">
-        <span className="inline-block w-6 border-t border-dotted border-slate-400" />
-        {labels.readArrow}
+        <span className="inline-block w-6 border-t border-dotted border-faint" />
+        <V2Text as="span" variant="caption">
+          {labels.readArrow}
+        </V2Text>
       </span>
       <span className="inline-flex items-center gap-1">
-        <span className="inline-block h-3 w-4 rounded-sm border-2 border-green-700" />
-        {labels.completed}
+        <span className="inline-block h-3 w-4 rounded-sm border-2 border-success" />
+        <V2Text as="span" variant="caption">
+          {labels.completed}
+        </V2Text>
       </span>
       <span className="inline-flex items-center gap-1">
-        <span className="inline-block h-3 w-4 rounded-sm border-2 border-red-700" />
-        {labels.cancelled}
+        <span className="inline-block h-3 w-4 rounded-sm border-2 border-destructive" />
+        <V2Text as="span" variant="caption">
+          {labels.cancelled}
+        </V2Text>
       </span>
     </div>
   );

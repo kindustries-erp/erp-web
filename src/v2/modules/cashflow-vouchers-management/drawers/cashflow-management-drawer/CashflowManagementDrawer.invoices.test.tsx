@@ -69,7 +69,7 @@ describe("CashflowDrawerInvoices", () => {
   });
 
   it("gắn hóa đơn gợi ý với nguồn SUGGESTION", async () => {
-    links.link.mockResolvedValue({ linkedCount: 1, skippedCount: 0 });
+    links.link.mockResolvedValue({ linked: [], skipped: [] });
     renderInvoices(true);
     await userEvent.click(
       await screen.findByRole("button", { name: /(Gắn|Link) 12/ }),
@@ -101,7 +101,7 @@ describe("CashflowDrawerInvoices", () => {
   });
 
   it("gõ từ khóa thì tìm trên server và gắn với nguồn MANUAL", async () => {
-    links.link.mockResolvedValue({ linkedCount: 1, skippedCount: 0 });
+    links.link.mockResolvedValue({ linked: [], skipped: [] });
     renderInvoices(true);
     await userEvent.type(screen.getByRole("textbox"), "1500000{Enter}");
     await waitFor(() =>

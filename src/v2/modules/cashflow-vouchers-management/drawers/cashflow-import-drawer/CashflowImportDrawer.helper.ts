@@ -2,82 +2,47 @@ import { CASHFLOW_IMPORT_MAX_FILES } from "../../api/cashflowImportApi";
 import type {
   CashflowBankAccount,
   CashflowCashBook,
-  CashflowSourceType,
 } from "../../api/dtos/cashflowManagement.dto";
+import { formatImportDate } from "../../utils/cashflowImportDate";
 
-export const CASHFLOW_IMPORT_ACCEPT = [".csv", ".xls", ".xlsx"];
+type Account = CashflowBankAccount | CashflowCashBook;
+type Translate = (key: string, options?: Record<string, unknown>) => string;
+
+/** API chỉ nhận .xlsx và .csv (file .xls phải lưu lại dạng .xlsx). */
+export const CASHFLOW_IMPORT_ACCEPT = [".xlsx", ".csv"];
 export const CASHFLOW_IMPORT_MAX_SIZE_BYTES = 10 * 1024 * 1024;
 
-/**
- * Chỉ sổ quỹ có template mẫu. Sao kê ngân hàng phải là file gốc của ngân hàng (BIDV, TCB): parser
- * không đọc được template tự dựng.
- */
-export const hasImportTemplate = (sourceType: CashflowSourceType) =>
-  sourceType === "CASH";
-
-/** Gộp tệp mới vào danh sách: bỏ trùng tên + dung lượng, tối đa 5 tệp. */
+/** Gộp tệp mới vào danh sách, tối đa 5 tệp. Chọn lại tệp cùng tên (vừa sửa xong) thì thay tệp cũ. */
 export const mergeImportFiles = (current: File[], added: File[]): File[] => {
-  const seen = new Set(current.map((f) => `${f.name}:${f.size}`));
-  const merged = [...current];
-  for (const file of added) {
-    const key = `${file.name}:${file.size}`;
-    if (!seen.has(key)) {
-      seen.add(key);
-      merged.push(file);
-    }
-  }
-  return merged.slice(0, CASHFLOW_IMPORT_MAX_FILES);
+  const byName = new Map(current.map((f) => [f.name, f]));
+  for (const file of added) byName.set(file.name, file);
+  return [...byName.values()].slice(0, CASHFLOW_IMPORT_MAX_FILES);
 };
 
 /** Chi nhánh gán cho dòng import: chi nhánh của tài khoản/sổ quỹ, không có thì để API tự xử lý. */
 export const resolveImportBranchId = (
-  account?: Pick<CashflowBankAccount | CashflowCashBook, "branchId"> | null,
+  account?: Pick<Account, "branchId"> | null,
 ) => account?.branchId || undefined;
 
-/**
- * Cột template sổ quỹ khớp `parseCashXlsx`: dòng tiêu đề phải có "STT" và "Ngày giao dịch", Thu/Chi là hai cột
- * riêng. Không thêm cột "Số tham chiếu": parser nhận nhầm "chi" trong "tham chiếu" là cột Chi.
- */
-export const CASHFLOW_IMPORT_TEMPLATE_ROWS: (string | number)[][] = [
-  [
-    "STT",
-    "Ngày giao dịch",
-    "Thu",
-    "Chi",
-    "Số dư",
-    "Số CT",
-    "Diễn giải",
-    "Tên đối ứng",
-  ],
-  [
-    1,
-    "2026-12-10 14:30:00",
-    500000,
-    "",
-    "",
-    "PT001",
-    "Nhận thanh toán KH A",
-    "CONG TY TNHH A",
-  ],
-  [
-    2,
-    "2026-12-10 15:00:00",
-    "",
-    120000,
-    "",
-    "PC002",
-    "Chi văn phòng phẩm",
-    "CUA HANG B",
-  ],
-];
+export const accountLabel = (account: Account) =>
+  "accountNumber" in account
+    ? `${account.bankCode} ${account.accountNumber} · ${account.accountName}`
+    : account.name;
 
-/** Tải template mẫu; nạp `xlsx` khi cần để không tăng bundle trang. */
-export const downloadCashflowImportTemplate = async (
-  sourceType: CashflowSourceType,
-) => {
-  const XLSX = await import("xlsx");
-  const ws = XLSX.utils.aoa_to_sheet(CASHFLOW_IMPORT_TEMPLATE_ROWS);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Template");
-  XLSX.writeFile(wb, `Template_Import_${sourceType.toLowerCase()}.xlsx`);
+/** Lần import gần nhất và ngày giao dịch mới nhất đã có, để người dùng biết cần tải sao kê từ ngày nào. */
+export const lastUploadText = (account: Account, t: Translate): string =>
+  account.lastUploadDate
+    ? t("v2.cashflowManagement.import.lastUpload", {
+        upload: formatImportDate(account.lastUploadDate),
+        statement: formatImportDate(account.lastStatementDate),
+      })
+    : t("v2.cashflowManagement.import.never");
+
+/** Tên file mẫu tải về, kèm tài khoản để không nhầm khi có nhiều file. */
+export const templateFileName = (account: Account): string => {
+  const name =
+    "accountNumber" in account
+      ? `${account.bankCode}_${account.accountNumber}`
+      : account.name;
+  return `Mau_import_sao_ke_${name.replace(/[\\/:*?"<>|\s]+/g, "_")}.xlsx`;
 };

@@ -24,6 +24,8 @@ export interface CashflowManualForm {
   branchIds: string[];
   classification: string | null;
   purpose: string | null;
+  /** Có hóa đơn hay không; null là chưa xác định */
+  hasInvoice: boolean | null;
 }
 
 export type CashflowManualFieldError =
@@ -49,6 +51,7 @@ export const emptyCashflowManualForm = (
   branchIds: [],
   classification: null,
   purpose: null,
+  hasInvoice: null,
 });
 
 /** Trường lỗi đầu tiên, hoặc `null` nếu hợp lệ. Phân loại và mục đích phải đi cặp (như API). */
@@ -106,5 +109,6 @@ export const toCashflowManualPayload = (
     branchIds: form.branchIds.length ? form.branchIds : undefined,
     cashflowClassification: form.classification ?? undefined,
     cashflowPurpose: form.purpose ?? undefined,
+    hasInvoice: form.hasInvoice ?? undefined,
   };
 };

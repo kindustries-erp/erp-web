@@ -46,3 +46,11 @@ export const MissingCredential: Story = {
 export const XmlMode: Story = {
   args: { method: "XML" },
 };
+
+export const RunningInBackground: Story = {
+  args: {
+    syncing: true,
+    runNotice: "Lượt đang chạy từ 14:05 · Tự động (cron)",
+    progress: { status: "running", progress: 40, logs: [] },
+  },
+};

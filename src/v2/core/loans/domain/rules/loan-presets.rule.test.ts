@@ -43,13 +43,14 @@ describe("loan-presets.rule", () => {
     const mockT = (_key: string, fallback: string) => fallback;
     const options = getLoanPresetOptions(mockT);
 
-    expect(options.length).toBe(7);
+    expect(options.length).toBe(8);
     expect(options[0].value).toBe("mortgage-amortized");
     expect(options[1].value).toBe("mortgage-declining");
     expect(options[2].value).toBe("car-loan");
     expect(options[3].value).toBe("personal-unsecured");
     expect(options[4].value).toBe("working-capital");
     expect(options[5].value).toBe("project-grace");
-    expect(options[6].value).toBe("other-custom");
+    expect(options[6].value).toBe("overdraft-12m");
+    expect(options[7].value).toBe("other-custom");
   });
 });

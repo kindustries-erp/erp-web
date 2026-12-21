@@ -5,6 +5,7 @@ import {
   CASHFLOW_PURPOSES_BY_CLASSIFICATION,
   type CashflowClassification,
 } from "@/v2/core/cashflow-vouchers";
+import { CashflowHasInvoiceField } from "../../components/molecules/cashflow-has-invoice-field";
 import type { V2BranchOption } from "@/v2/shared/api/v2BranchOptionsApi";
 import {
   DrawerField,
@@ -90,6 +91,11 @@ export const CashflowManualLabelsSection: React.FC<
             clearable
           />
         </DrawerField>
+        <CashflowHasInvoiceField
+          value={form.hasInvoice}
+          onChange={(hasInvoice) => onChange({ hasInvoice })}
+          className="sm:col-span-2"
+        />
         <DrawerField
           label={t("v2.cashflowManagement.drawer.note")}
           className="sm:col-span-2"

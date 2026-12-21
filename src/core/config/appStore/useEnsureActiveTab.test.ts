@@ -46,7 +46,7 @@ describe("useEnsureActiveTab", () => {
   });
 
   it.each(["/", "/login", "/dashboard"])(
-    "ở %s thì đợi quyền rồi mở trang đầu tiên được phân quyền",
+    "ở %s thì đợi quyền rồi mở trang chủ (/) mà không thêm tab home",
     (path) => {
       window.history.replaceState(null, "", path);
       renderHook(() => useEnsureActiveTab());
@@ -54,9 +54,9 @@ describe("useEnsureActiveTab", () => {
       expect(activePage()).toBeUndefined();
 
       act(() => setPermissions(PERMISSIONS));
-      expect(activePage()).toBeDefined();
-      expect(activePage()).not.toBe("dashboard");
-      expect(window.location.pathname).not.toBe(path);
+      expect(useAppStore.getState().currentPage).toBe("home");
+      expect(activePage()).toBeUndefined();
+      expect(window.location.pathname).toBe("/");
     },
   );
 

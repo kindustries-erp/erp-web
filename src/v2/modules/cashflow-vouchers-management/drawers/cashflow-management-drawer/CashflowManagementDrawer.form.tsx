@@ -11,6 +11,7 @@ import { DrawerField } from "@/v2/shared/components/molecules/v2-drawer-field";
 import { V2MultiCombobox } from "@/v2/shared/components/molecules/v2-multi-combobox";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2BranchOption } from "@/v2/shared/api/v2BranchOptionsApi";
+import { CashflowHasInvoiceField } from "../../components/molecules/cashflow-has-invoice-field";
 import type { CashflowLabelDraft } from "./CashflowManagementDrawer.form.hook";
 
 export interface CashflowLabelFormProps {
@@ -82,6 +83,10 @@ export const CashflowLabelForm: React.FC<CashflowLabelFormProps> = ({
           clearable
         />
       </DrawerField>
+      <CashflowHasInvoiceField
+        value={draft.hasInvoice}
+        onChange={(hasInvoice) => onChange({ hasInvoice })}
+      />
       <DrawerField label={noteLabel}>
         <V2Textarea
           aria-label={noteLabel}

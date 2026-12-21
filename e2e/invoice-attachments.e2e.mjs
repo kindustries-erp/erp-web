@@ -1,4 +1,4 @@
-// E2E tab "Tài liệu" ở drawer hóa đơn V2: tải lên, xem trước/tải, xóa mềm qua modal xác nhận.
+// E2E mục "Tài liệu & PDF" ở drawer hóa đơn V2: tải lên, xem trước/tải, xóa mềm qua modal xác nhận.
 // Dùng tài khoản ai-test-tao (E2E_TAO_EMAIL, E2E_PASSWORD). Chỉ staging/dev, KHÔNG production.
 // Dọn dữ liệu: file test tự xóa cứng qua API (PURGE). Chạy: bun run e2e:invoice-attachments
 import {
@@ -14,9 +14,11 @@ import {
 
 requireEnv();
 const { state, check } = makeChecker();
-const call = apiCall(await apiLogin());
+// /invoices-v2 chỉ mở cho admin@liouni.com, admin-*@liouni.com và ai-test-admin khi web chạy `vite` dev.
+const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
+const call = apiCall(await apiLogin(ADMIN));
 const NAME = `e2e-att-${Date.now()}.pdf`;
-const { browser, page } = await openBrowser();
+const { browser, page } = await openBrowser({ email: ADMIN });
 const netCalls = [];
 page.on("response", (res) => {
   if (res.url().includes("/attachments"))
@@ -25,26 +27,27 @@ page.on("response", (res) => {
 let invoiceId = null;
 let fileId = null;
 try {
-  await page.goto(`${WEB}/v2/invoices`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${WEB}/invoices-v2`, { waitUntil: "domcontentloaded" });
   await page.getByText("Hóa đơn mua vào", { exact: true }).first().click();
   await page.locator("table tbody tr").first().waitFor({ timeout: 30000 });
   const firstRow = page.locator("table tbody tr").first();
   await firstRow.hover();
   await firstRow
     .locator("td")
-    .nth(2)
+    .nth(3)
     .locator("button, a, span")
     .first()
     .click();
   const dialog = page.locator('[role="dialog"]').first();
   await dialog.waitFor({ timeout: 10000 });
   check(
-    "A1 drawer có hai tab Thông tin và Tài liệu",
-    (await dialog.getByText("Thông tin", { exact: true }).count()) > 0 &&
-      (await dialog.getByText("Tài liệu", { exact: true }).count()) > 0,
+    "A1 drawer có tab Chi tiết và nút Tài liệu & PDF",
+    (await dialog.getByRole("tab", { name: "Chi tiết", exact: true }).count()) >
+      0 &&
+      (await dialog.getByRole("tab", { name: /Tài liệu & PDF/ }).count()) > 0,
   );
 
-  await dialog.getByText("Tài liệu", { exact: true }).first().click();
+  await dialog.getByRole("tab", { name: /Tài liệu & PDF/ }).click();
   await dialog
     .locator("input[type=file]")
     .first()
@@ -86,12 +89,14 @@ try {
   );
   await page.screenshot({ path: `${SHOTS}invoice-attachments-uploaded.png` });
 
-  await dialog.getByLabel("Xem trước").first().click();
+  // Thao tác đúng dòng của file thử: hóa đơn thật có thể đã có file khác.
+  const mine = dialog.locator("li", { hasText: NAME });
+  await mine.getByRole("button").first().click();
   await page.waitForTimeout(1500);
   const dl = netCalls.find((c) => c.u.includes("/download-url"));
   check("C1 xem trước gọi download-url 200", dl && dl.s === 200, dl?.s);
 
-  await dialog.getByLabel("Xóa").first().click();
+  await mine.getByRole("button", { name: "Xóa", exact: true }).click();
   const modal = page.locator('[role="dialog"], [role="alertdialog"]').last();
   check(
     "D1 xóa phải qua modal xác nhận (chưa gọi DELETE)",

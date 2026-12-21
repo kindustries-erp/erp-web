@@ -10,6 +10,15 @@ const api = vi.hoisted(() => ({
   create: vi.fn(),
   update: vi.fn(),
   accountOptions: vi.fn(),
+  generateChildren: vi.fn(),
+}));
+
+vi.mock("@/v2/shared/api/v2BranchOptionsApi", () => ({
+  v2BranchOptionsApi: {
+    listBranchOptions: vi
+      .fn()
+      .mockResolvedValue([{ value: "pq", label: "PQ — Phổ Quang" }]),
+  },
 }));
 
 vi.mock("../api/chartAccountsApi", () => ({ chartAccountsV2Api: api }));
@@ -96,5 +105,59 @@ describe("useChartAccountDrawer", () => {
         "Số tài khoản 642 đã tồn tại",
       ),
     );
+  });
+
+  it("tài khoản đã lưu bật tách thì sinh được tài khoản con", async () => {
+    api.get.mockResolvedValue({
+      id: "a1",
+      accountCode: "156",
+      accountName: "Hàng hóa",
+      accountType: "ASSET",
+      parentId: null,
+      isActive: true,
+      isSplit: true,
+    });
+    api.generateChildren.mockResolvedValue({
+      items: [],
+      created: 6,
+      skippedExisting: 0,
+    });
+    const { result } = render("a1");
+    await waitFor(() => expect(result.current.canGenerate).toBe(true));
+    expect(result.current.splitLabel).toBe("Đã bật tách");
+    act(() => result.current.setGenerateOpen(true));
+    act(() => result.current.confirmGenerate());
+    await waitFor(() => expect(result.current.generateOpen).toBe(false));
+    expect(api.generateChildren).toHaveBeenCalledWith("a1");
+  });
+
+  it("chưa lưu công tắc tách hoặc chưa bật thì không sinh được", async () => {
+    const { result } = render("a1");
+    await waitFor(() => expect(result.current.form.accountCode).toBe("6421"));
+    expect(result.current.canGenerate).toBe(false);
+    act(() => result.current.setField("isSplit", true));
+    expect(result.current.canGenerate).toBe(false);
+  });
+
+  it("tài khoản con: khóa sửa chiều, hiện chi nhánh và hóa đơn", async () => {
+    api.get.mockResolvedValue({
+      id: "a1",
+      accountCode: "1561011",
+      accountName: "Giá mua - PQ - Có HĐ",
+      accountType: "ASSET",
+      parentId: "p",
+      isActive: true,
+      baseAccountId: "p",
+      branchId: "pq",
+      invoiceFlag: 1,
+    });
+    const { result } = render("a1");
+    await waitFor(() =>
+      expect(result.current.branchLabel).toBe("PQ — Phổ Quang"),
+    );
+    expect(result.current.isChild).toBe(true);
+    expect(result.current.invoiceLabel).toBe("Có hóa đơn");
+    expect(result.current.splitLabel).toBe("Tài khoản con");
+    expect(result.current.canGenerate).toBe(false);
   });
 });

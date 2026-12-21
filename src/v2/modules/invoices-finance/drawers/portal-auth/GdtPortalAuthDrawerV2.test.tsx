@@ -14,7 +14,9 @@ const api = vi.hoisted(() => ({
 }));
 const showToast = vi.hoisted(() => vi.fn());
 
-vi.mock("../../api/invoiceSyncApi", () => ({ invoiceSyncApi: api }));
+vi.mock("../../api/einvoiceSyncFinanceApi", () => ({
+  einvoiceSyncFinanceApi: api,
+}));
 vi.mock("@/v2/shared/stores/useV2ToastStore", () => ({
   useV2ToastStore: (sel: (s: { showToast: typeof showToast }) => unknown) =>
     sel({ showToast }),

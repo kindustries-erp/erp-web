@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { addMonths } from "@/v2/core/loans";
+import { addMonths, AmortizationMethod } from "@/v2/core/loans";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { useCreateLoanMutation, useUpdateLoanMutation } from "../../api";
@@ -56,6 +56,12 @@ export function useLoanFormDrawer({
         if (!prev.firstPaymentDate || prev.firstPaymentDate < val) {
           next.firstPaymentDate = addMonths(val, 1);
         }
+      }
+      if (
+        field === "amortizationMethod" &&
+        val === AmortizationMethod.OVERDRAFT
+      ) {
+        next.tenorMonths = 12;
       }
       return next;
     });

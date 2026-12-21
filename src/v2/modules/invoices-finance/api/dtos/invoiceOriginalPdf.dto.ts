@@ -1,4 +1,7 @@
-import type { InvoiceOriginalPdfLookup } from "@/v2/core/invoices";
+import type {
+  InvoiceOriginalPdfLookup,
+  InvoicePdfFailKind,
+} from "@/v2/core/invoices";
 
 /** `GET original-pdf/:id/lookup-info` (V1 route, V2 xử lý). */
 export interface InvoiceOriginalPdfLookupDto extends InvoiceOriginalPdfLookup {
@@ -7,6 +10,9 @@ export interface InvoiceOriginalPdfLookupDto extends InvoiceOriginalPdfLookup {
   pdfSource: string | null;
   pdfFileKey: string | null;
   pdfError: string | null;
+  pdfFailKind: InvoicePdfFailKind | null;
+  pdfAttempts: number;
+  pdfAttemptedAt: string | null;
   hasXml: boolean;
 }
 
@@ -18,6 +24,7 @@ export interface InvoiceOriginalPdfDownloadDto {
   pdfSource: string | null;
   pdfFileKey: string | null;
   pdfError: string | null;
+  pdfFailKind: InvoicePdfFailKind | null;
 }
 
 export interface InvoiceOriginalPdfUploadDto {

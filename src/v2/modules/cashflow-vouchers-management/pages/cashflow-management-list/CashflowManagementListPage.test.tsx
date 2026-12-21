@@ -138,7 +138,7 @@ describe("CashflowManagementListPage", () => {
     });
   });
 
-  it("hiển thị số lượng giao dịch và thu/chi trên chip tab từ stats", async () => {
+  it("hiển thị số lượng giao dịch trên tab và nút xem thống kê (i) từ stats", async () => {
     allow("bank_statements", "cash_statements");
     api.stats.mockResolvedValue({
       total: 18,
@@ -161,6 +161,9 @@ describe("CashflowManagementListPage", () => {
     });
     renderPage();
     expect(await screen.findByText(/18/)).toBeInTheDocument();
-    expect(await screen.findByText(/500/)).toBeInTheDocument();
+    const infoBtns = await screen.findAllByTestId("tab-bar-stats-info");
+    expect(infoBtns.length).toBeGreaterThan(0);
+    await userEvent.hover(infoBtns[0]);
+    expect((await screen.findAllByText(/500/)).length).toBeGreaterThan(0);
   });
 });

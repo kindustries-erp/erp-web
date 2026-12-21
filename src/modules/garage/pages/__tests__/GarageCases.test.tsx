@@ -114,7 +114,7 @@ describe("GarageCases Page (L5)", () => {
     ).toBe("cases-list");
   });
 
-  it("Đồng bộ Lợi nhuận gộp mở drawer đồng bộ", () => {
+  it("KGara đã ngừng: không mở được drawer đồng bộ", () => {
     render(
       <QueryClientProvider client={queryClient}>
         <GarageCases />
@@ -122,7 +122,7 @@ describe("GarageCases Page (L5)", () => {
     );
     expect(screen.queryByTestId("sync-drawer")).toBeNull();
     fireEvent.click(screen.getByText("Sync Gross Profit"));
-    expect(screen.getByTestId("sync-drawer")).toBeDefined();
+    expect(screen.queryByTestId("sync-drawer")).toBeNull();
   });
 
   it("Xem sơ đồ quy trình mở GarageWorkflowDrawer", () => {

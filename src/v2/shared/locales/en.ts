@@ -56,6 +56,7 @@ export const v2En: V2Dictionary = {
         // v2-module:users-management:locale-en
         fileAttachments: "File management",
         // v2-module:file-attachments-management:locale-en
+        home: "Home",
         adminDashboardV2: "Admin Dashboard (v2)",
         salesReportDashboard: "Sales Reports",
         customersV2: "Customers (v2)",
@@ -190,6 +191,9 @@ export const v2En: V2Dictionary = {
       hintClose: "close",
       title: "Universal Search",
       escKey: "Esc",
+      groupCalculator: "Calculator",
+      calculatorCopy: "Copy",
+      calculatorCopied: "Copied",
       groupOpenTabs: "Open tabs",
       groupMenu: "Menu",
       badgeActive: "Viewing",
@@ -750,6 +754,23 @@ export const v2En: V2Dictionary = {
           violet: "Violet",
           slate: "Slate",
         },
+      },
+    },
+    flowResult: {
+      issues: {
+        error: "Errors to fix: {{count}}",
+        warning: "Warnings: {{count}}",
+        row: "Row {{row}}",
+      },
+      balances: {
+        title: "Balances after this action",
+        document: "Document",
+        total: "Total",
+        used: "Used",
+        adding: "This time",
+        remaining: "Remaining",
+        over: "Over by {{amount}}",
+        noCode: "No code yet",
       },
     },
     statusBar: {

@@ -16,6 +16,7 @@ import {
   originalPdfStatus,
   type InvoiceOriginalPdfStatus,
 } from "./invoiceOriginalPdf.rows";
+import { InvoiceOriginalPdfFailInfo } from "./InvoiceOriginalPdfFailInfo";
 import type { InvoiceOriginalPdfSectionProps } from "./InvoiceOriginalPdfSection.type";
 
 const K = "v2.invoices.originalPdf";
@@ -51,6 +52,8 @@ export const InvoiceOriginalPdfSection: React.FC<
   const badge = STATUS[status];
   const rows = buildOriginalPdfLookupRows(lookup, t);
   const busy = Boolean(downloading || uploading);
+  // Cổng NCC chặn tải tự động: đưa ô tải lên lên trước nút tải lại.
+  const manualFirst = status === "failed" && state.pdfFailKind === "manual";
 
   return (
     <DrawerSection title={t(`${K}.title`, "PDF gốc")}>
@@ -77,6 +80,7 @@ export const InvoiceOriginalPdfSection: React.FC<
             {state.pdfError}
           </V2Text>
         )}
+        {status === "failed" && <InvoiceOriginalPdfFailInfo state={state} />}
         {lookupLoading ? (
           <V2Text variant="body-sm" color="muted">
             {t(`${K}.lookupLoading`, "Đang đọc thông tin tra cứu...")}
@@ -85,7 +89,14 @@ export const InvoiceOriginalPdfSection: React.FC<
           rows.length > 0 && <V2DrawerRowList rows={rows} />
         )}
         {canEdit && (
-          <div className="flex flex-col gap-2">
+          <div
+            className={
+              manualFirst
+                ? "flex flex-col-reverse gap-2"
+                : "flex flex-col gap-2"
+            }
+            data-manual-first={manualFirst || undefined}
+          >
             <V2Button
               variant="outline"
               size="sm"

@@ -15,6 +15,7 @@ import {
   type GarageCaseOpenIntent,
 } from "../components/garage-case-customer-panel";
 import { GarageCaseFinancialsPanel } from "../components/garage-case-financials-panel";
+import { GarageCaseStockIssuePanel } from "../components/garage-case-stock-issue-panel";
 
 interface PanelsInput {
   caseId: string;
@@ -55,7 +56,16 @@ export function buildGarageCaseDrawerPanels({
         excludeHeaderKeys={GARAGE_CASE_GENERAL_HEADER_KEYS}
         topAside={entryAside?.top}
         bottomAside={entryAside?.bottom}
-        footer={entryAside?.footer}
+        footer={
+          record.stockIssue ? (
+            <>
+              <GarageCaseStockIssuePanel issue={record.stockIssue} />
+              {entryAside?.footer}
+            </>
+          ) : (
+            entryAside?.footer
+          )
+        }
       />
     ) : null,
     financials: (

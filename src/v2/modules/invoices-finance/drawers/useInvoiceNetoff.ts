@@ -11,10 +11,6 @@ import {
 } from "../api/invoiceNetoffApi";
 import { invalidateInvoiceCash } from "../api/mutations/invalidateInvoiceCash";
 
-const newKey = () =>
-  globalThis.crypto?.randomUUID?.() ??
-  `inv-netoff-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-
 /**
  * Dữ liệu, phiếu nháp và thao tác cấn trừ của một hóa đơn. Giữ ở drawer để nút nằm ở footer
  * và phiếu nháp không mất khi đổi tab.
@@ -30,8 +26,6 @@ export function useInvoiceNetoff(
   const qc = useQueryClient();
   const [search, setSearch] = React.useState("");
   const term = useV2DebouncedValue(search.trim(), 300);
-  // Gửi lại đúng lệnh vừa lỗi thì giữ khóa cũ, để server không ghi hai lần.
-  const attempt = React.useRef<{ body: string; key: string } | null>(null);
 
   const detail = useQuery({
     queryKey: ["invoices-finance", "netoff", invoiceId],
@@ -48,19 +42,7 @@ export function useInvoiceNetoff(
   });
 
   const onSettled = () => invalidateInvoiceCash(qc);
-  const allocate = useMutation({
-    mutationFn: (command: InvoiceNetoffCommand) => {
-      const body = JSON.stringify(command);
-      if (attempt.current?.body !== body) {
-        attempt.current = { body, key: newKey() };
-      }
-      return api.allocate(command, attempt.current.key);
-    },
-    onSuccess: () => {
-      attempt.current = null;
-    },
-    onSettled,
-  });
+  const allocate = useMutation({ mutationFn: api.allocate, onSettled });
   const reverse = useMutation({ mutationFn: api.reverse, onSettled });
 
   const run = async (
@@ -91,6 +73,7 @@ export function useInvoiceNetoff(
   const draft = useNetoffDraft({
     sourceRemaining: source?.remaining ?? 0,
     resetKey: invoiceId,
+    onPreview: (lines) => api.preview({ invoiceId, lines }),
     onAllocate: (lines) => send({ invoiceId, lines }),
   });
 

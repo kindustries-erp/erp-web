@@ -23,6 +23,7 @@ import { chromium } from "playwright-core";
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
+import { flowHeaders } from "./garage-voucher-helpers.mjs";
 
 // exceljs nằm ở repo API (web không phụ thuộc exceljs); chỉ E2E cần để sửa file.
 const ExcelJS = createRequire(
@@ -93,6 +94,7 @@ const api = async (method, path, body) => {
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
+      ...flowHeaders(method),
     },
     body: body ? JSON.stringify(body) : undefined,
   });

@@ -1,4 +1,6 @@
+import type { FlowResult } from "@/v2/shared/api/flowResult";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
+import { V2FlowIssues } from "@/v2/shared/components/molecules/v2-flow-issues";
 import type { SyncResult } from "../domain/journalEntry";
 
 type Translate = (key: string, fallback?: string) => string;
@@ -16,7 +18,7 @@ export function JournalSyncResult({
   result,
   t,
 }: {
-  result: SyncResult;
+  result: FlowResult<SyncResult>;
   t: Translate;
 }) {
   return (
@@ -30,22 +32,12 @@ export function JournalSyncResult({
               </V2Text>
             </dt>
             <dd>
-              <V2Text as="span">{result[key]}</V2Text>
+              <V2Text as="span">{result.data[key]}</V2Text>
             </dd>
           </div>
         ))}
       </dl>
-      {result.errors.length > 0 && (
-        <ul className="max-h-40 overflow-auto">
-          {result.errors.map((error) => (
-            <li key={error.sourceId}>
-              <V2Text as="span" className="text-destructive">
-                {error.message}
-              </V2Text>
-            </li>
-          ))}
-        </ul>
-      )}
+      <V2FlowIssues issues={result.issues} />
     </div>
   );
 }

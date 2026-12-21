@@ -11,12 +11,13 @@ import {
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { InvoiceSyncDirection } from "../../api/dtos/invoiceSync.dto";
 import type { InvoiceFileScope } from "./invoiceFileExport.helper";
+import { InvoiceFileExportPreview } from "./InvoiceFileExportPreview";
 import { useInvoiceFileExportDrawer } from "./InvoiceFileExportDrawer.hook";
 
 export interface InvoiceFileExportDrawerProps {
   onClose: () => void;
   direction: InvoiceSyncDirection;
-  /** Id hóa đơn đang chọn trên bảng (cùng id ở V1 nhờ mirror) */
+  /** Id hóa đơn đang chọn trên bảng */
   selectedIds: string[];
 }
 
@@ -113,6 +114,11 @@ export const InvoiceFileExportDrawer: React.FC<
               />
             </div>
           </DrawerField>
+          <InvoiceFileExportPreview
+            preview={s.preview}
+            loading={s.previewing}
+            error={s.previewError}
+          />
         </div>
       }
     />

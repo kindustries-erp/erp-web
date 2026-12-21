@@ -15,6 +15,7 @@ import {
   type FocusResult,
   type WorkflowFocus,
 } from "./workflowFocus";
+import { resolveFlowColor, type WorkflowTheme } from "./workflowTheme";
 import {
   WORKFLOW_CARD_MIN_HEIGHT,
   WORKFLOW_NODE_WIDTH,
@@ -29,7 +30,11 @@ const Z_EDGE = 30;
 type Translate = (key: string, fallback: string) => string;
 
 /** Ước lượng chiều cao thẻ theo số dòng tiêu đề và badge; dùng tạm trước khi đo được chiều cao thật. */
-export function estimateCardHeight(title: string, badges: string[]): number {
+export function estimateCardHeight(
+  title: string,
+  badges: string[],
+  minHeight = WORKFLOW_CARD_MIN_HEIGHT,
+): number {
   const titleLines = Math.max(1, Math.ceil(title.length / 24));
   const badgeLines = badges.reduce(
     (sum, badge) => sum + Math.max(1, Math.ceil(badge.length / 40)),
@@ -37,7 +42,7 @@ export function estimateCardHeight(title: string, badges: string[]): number {
   );
   const content =
     22 + titleLines * 18 + (badgeLines > 0 ? 8 + badgeLines * 15 : 0);
-  return Math.max(WORKFLOW_CARD_MIN_HEIGHT, content);
+  return Math.max(minHeight, content);
 }
 
 export interface CanvasRouting {
@@ -71,7 +76,8 @@ export function buildCanvasRouting({
     visibleNodes.map((node) => {
       const text = cardTexts.get(node.id)!;
       const height =
-        measuredHeights[node.id] ?? estimateCardHeight(text.title, text.badges);
+        measuredHeights[node.id] ??
+        estimateCardHeight(text.title, text.badges, canvas.cardMinHeight);
       return [
         node.id,
         { x: node.x, y: node.y, width: WORKFLOW_NODE_WIDTH, height },
@@ -118,6 +124,7 @@ export interface BuildCanvasEdgesInput {
   visibleEdges: WorkflowCanvasEdge[];
   focus: WorkflowFocus;
   focusResult: FocusResult;
+  theme: WorkflowTheme;
 }
 
 /** Màu, nhãn số (A1, B2...), độ mờ và animation theo trạng thái làm nổi bật. */
@@ -128,6 +135,7 @@ export function buildCanvasEdges({
   visibleEdges,
   focus,
   focusResult,
+  theme,
 }: BuildCanvasEdgesInput): Edge[] {
   const { routes, labelPoints } = routing;
   const flowById = new Map((canvas.flows ?? []).map((flow) => [flow.id, flow]));
@@ -141,7 +149,8 @@ export function buildCanvasEdges({
         : edge.flows?.[0];
     const flow = shownFlowId ? flowById.get(shownFlowId) : undefined;
     const stepNumber = shownFlowId ? edge.steps?.[shownFlowId] : undefined;
-    const color = read ? undefined : flow?.color;
+    const color =
+      read || !flow ? undefined : resolveFlowColor(flow.color, theme);
 
     return {
       id: edge.id,
@@ -152,7 +161,7 @@ export function buildCanvasEdges({
       animated: focusResult.animatedEdges.has(edge.id),
       markerEnd: {
         type: MarkerType.ArrowClosed,
-        color: read ? "#94a3b8" : (color ?? "#334155"),
+        color: read ? theme.edge.read : (color ?? theme.edge.stroke),
         width: 16,
         height: 16,
       },

@@ -363,6 +363,7 @@ export const garageApi = {
     return res.data;
   },
 
+  /** @deprecated KGara đã ngừng (2026-12-20, KINDU-5634): giữ lại, không còn nút nào mở. */
   startAllBranchesSync: async (payload: {
     scope: "all" | "cases" | "gross-profit" | "case-details";
     from?: string;
@@ -376,16 +377,19 @@ export const garageApi = {
     return res.data;
   },
 
+  /** @deprecated KGara đã ngừng (2026-12-20, KINDU-5634): giữ lại, không còn nút nào mở. */
   getAllBranchesSyncStatus: async () => {
     const res = await axiosInstance.get(`${BASE}/sync/all-branches/status`);
     return res.data;
   },
 
+  /** @deprecated KGara đã ngừng (2026-12-20, KINDU-5634): giữ lại, không còn nút nào mở. */
   syncBranches: async () => {
     const res = await axiosInstance.post(`${BASE}/sync/branches`);
     return res.data;
   },
 
+  /** @deprecated KGara đã ngừng (2026-12-20, KINDU-5634): giữ lại, không còn nút nào mở. */
   syncCases: async (branchId: string, from?: string, to?: string) => {
     const params = new URLSearchParams();
     if (from) params.append("from", from);
@@ -403,6 +407,7 @@ export const garageApi = {
     return res.data;
   },
 
+  /** @deprecated KGara đã ngừng (2026-12-20, KINDU-5634): giữ lại, không còn nút nào mở. */
   syncGrossProfit: async (branchId: string, from?: string, to?: string) => {
     const params = new URLSearchParams();
     if (from) params.append("from", from);
@@ -420,6 +425,7 @@ export const garageApi = {
     return res.data;
   },
 
+  /** @deprecated KGara đã ngừng (2026-12-20, KINDU-5634): giữ lại, không còn nút nào mở. */
   syncCaseDetail: async (branchId: string, caseId: string) => {
     const res = await axiosInstance.post(
       `${BASE}/sync/cases/${caseId}/detail`,
@@ -433,6 +439,7 @@ export const garageApi = {
     return res.data;
   },
 
+  /** @deprecated KGara đã ngừng (2026-12-20, KINDU-5634): giữ lại, không còn nút nào mở. */
   syncCaseDetails: async (
     branchId?: string,
     from?: string,

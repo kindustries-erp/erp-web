@@ -5,8 +5,10 @@ import { useT } from "@/core/i18n";
 import { useHasPermission } from "@/shared/hooks/useHasPermission";
 import { ErpResource, ErpAction } from "@/modules/system/types/rbac";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
+import { resolveLandingPage } from "@/v2/app/layouts/v2-app-layout/navigation";
 import { isAdminEmail as checkAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import {
+  Home,
   Boxes,
   Users,
   FileText,
@@ -43,7 +45,7 @@ export interface NavSearchItem {
 
 export function useNavItems(): NavSearchItem[] {
   const t = useT();
-  const { employee, impersonation } = useAuthStore();
+  const { employee, impersonation, effectivePermissions } = useAuthStore();
   const isAdminEmail = checkAdminEmail(employee?.email);
   const isImpersonating = Boolean(impersonation?.active);
 
@@ -55,6 +57,10 @@ export function useNavItems(): NavSearchItem[] {
     ErpResource.ATTACHMENTS,
     ErpAction.READ,
   );
+
+  // Cùng quy tắc với menu và trang đích sau đăng nhập.
+  const hasHome =
+    resolveLandingPage(effectivePermissions ?? [], employee?.email) === "home";
 
   const canReadSalesOrders = useHasPermission(
     ErpResource.SALES_ORDERS,
@@ -178,7 +184,7 @@ export function useNavItems(): NavSearchItem[] {
         key: "dashboard",
         label: t("nav.items.dashboard"),
         section: t("nav.items.dashboard"),
-        keywords: ["dashboard", "home", "trang chu", "tong quan"],
+        keywords: ["dashboard", "tong quan"],
         icon: <LayoutDashboard className="w-4 h-4" />,
       });
     }
@@ -752,9 +758,20 @@ export function useNavItems(): NavSearchItem[] {
       });
     }
 
+    if (hasHome) {
+      items.unshift({
+        key: "home",
+        label: t("nav.items.home", "Trang chủ"),
+        section: t("nav.items.home", "Trang chủ"),
+        keywords: ["home", "trang chu", "so do quy trinh"],
+        icon: <Home className="w-4 h-4" />,
+      });
+    }
+
     return items;
   }, [
     t,
+    hasHome,
     canReadDashboard,
     canReadAttachments,
     canReadSalesOrders,

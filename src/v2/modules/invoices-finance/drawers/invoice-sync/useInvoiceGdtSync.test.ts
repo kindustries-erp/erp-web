@@ -30,6 +30,7 @@ function setup(response: PortalSyncResultDto) {
     syncPortal: { mutate, isPending: false },
     bulkDownloadXml: { mutate: bulkMutate, isPending: false },
   } as unknown as InvoiceSyncMutations;
+  const onStartError = vi.fn();
   const hook = renderHook(() =>
     useInvoiceGdtSync({
       stream,
@@ -37,16 +38,17 @@ function setup(response: PortalSyncResultDto) {
       direction: "IN",
       dateFrom: "2026-12-17",
       dateTo: "2026-12-17",
+      onStartError,
     }),
   );
-  return { hook, mutate, bulkMutate, stream };
+  return { hook, mutate, bulkMutate, stream, onStartError };
 }
 
 describe("useInvoiceGdtSync", () => {
   it("gửi runId lấy từ stream trước khi gọi API", () => {
     const { hook, mutate, stream } = setup(base);
     act(() => hook.result.current.handleSync());
-    expect(stream.start).toHaveBeenCalled();
+    expect(stream.start).toHaveBeenCalledWith("gdt-range");
     expect(mutate.mock.calls[0][0]).toMatchObject({
       direction: "IN",
       runId: "run-1",
@@ -77,5 +79,16 @@ describe("useInvoiceGdtSync", () => {
     );
     act(() => hook.result.current.handleBulkXml());
     expect(stream.complete).not.toHaveBeenCalled();
+  });
+
+  it("gửi lỗi (vd 409 có lượt đang chạy) thì giao cho onStartError", () => {
+    const { hook, mutate, bulkMutate, onStartError } = setup(base);
+    const err = { response: { status: 409 } };
+    mutate.mockImplementation((_vars, opts) => opts.onError(err));
+    bulkMutate.mockImplementation((_vars, opts) => opts.onError(err));
+    act(() => hook.result.current.handleSync());
+    act(() => hook.result.current.handleBulkXml());
+    expect(onStartError).toHaveBeenCalledTimes(2);
+    expect(onStartError.mock.calls[0][0]).toBe(err);
   });
 });

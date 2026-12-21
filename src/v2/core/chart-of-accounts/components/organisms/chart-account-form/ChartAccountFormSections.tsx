@@ -1,4 +1,9 @@
-import { V2Input, V2Switch, V2Textarea } from "@/v2/shared/components/atoms";
+import {
+  V2Input,
+  V2Switch,
+  V2Text,
+  V2Textarea,
+} from "@/v2/shared/components/atoms";
 import { V2Combobox } from "@/v2/shared/components/molecules/v2-combobox";
 import { DrawerField } from "@/v2/shared/components/molecules/v2-drawer-field";
 import { DrawerSection } from "@/v2/shared/components/molecules/v2-drawer-section";
@@ -17,6 +22,8 @@ export interface ChartAccountFormSectionsProps {
   parentOptions: ChartAccountOption[];
   errorField: string | null;
   errorMessage: string;
+  /** Tài khoản con do hệ thống sinh: khóa mã, loại, tài khoản mẹ và công tắc tách */
+  isChild?: boolean;
   t: (key: string, fallback?: string) => string;
   setField: <K extends keyof ChartAccountFormValue>(
     key: K,
@@ -26,6 +33,7 @@ export interface ChartAccountFormSectionsProps {
 
 export function ChartAccountFormSections(props: ChartAccountFormSectionsProps) {
   const { form, t, setField } = props;
+  const isChild = Boolean(props.isChild);
   const label = (key: string, fallback: string) =>
     t(`v2.chartOfAccounts.columns.${key}`, fallback);
   const error = (key: string) =>
@@ -36,6 +44,7 @@ export function ChartAccountFormSections(props: ChartAccountFormSectionsProps) {
         aria-label={label(key, fallback)}
         value={form[key]}
         maxLength={key === "accountCode" ? 50 : 255}
+        disabled={key === "accountCode" && isChild}
         className={cn(
           V2_FIELD_SIZE_CLASS,
           key === "accountCode" && "font-mono",
@@ -64,6 +73,7 @@ export function ChartAccountFormSections(props: ChartAccountFormSectionsProps) {
             }))}
             value={form.accountType || null}
             searchable={false}
+            disabled={isChild}
             onValueChange={(v) => setField("accountType", v ?? "")}
           />
         </DrawerField>
@@ -79,7 +89,8 @@ export function ChartAccountFormSections(props: ChartAccountFormSectionsProps) {
               ),
             }))}
             value={form.parentId}
-            clearable
+            clearable={!isChild}
+            disabled={isChild}
             onValueChange={(v) => setField("parentId", v)}
           />
         </DrawerField>
@@ -101,6 +112,33 @@ export function ChartAccountFormSections(props: ChartAccountFormSectionsProps) {
             onCheckedChange={(checked) => setField("isActive", checked)}
           />
         </DrawerField>
+        <DrawerField
+          label={t(
+            "v2.chartOfAccounts.form.isSplit",
+            "Tách theo chi nhánh và hóa đơn",
+          )}
+        >
+          <V2Switch
+            aria-label={t(
+              "v2.chartOfAccounts.form.isSplit",
+              "Tách theo chi nhánh và hóa đơn",
+            )}
+            checked={form.isSplit}
+            disabled={isChild}
+            onCheckedChange={(checked) => setField("isSplit", checked)}
+          />
+        </DrawerField>
+        <V2Text as="p" className="text-xs text-muted-foreground sm:col-span-2">
+          {isChild
+            ? t(
+                "v2.chartOfAccounts.form.childLocked",
+                "Tài khoản con do hệ thống sinh: không sửa mã, loại và tài khoản mẹ",
+              )
+            : t(
+                "v2.chartOfAccounts.form.isSplitHint",
+                "Bật rồi bấm Sinh tài khoản con để tạo mã <gốc><chi nhánh><hóa đơn>",
+              )}
+        </V2Text>
       </div>
     </DrawerSection>
   );

@@ -44,6 +44,7 @@ vi.mock("../../api/garageCashflowCaseLookupApi", () => ({
 }));
 
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { flowOf } from "../../test/flowOf";
 import { GarageCashflowDrawer } from "./GarageCashflowDrawer";
 import { GarageCashflowDrawerMode as Mode } from "./GarageCashflowDrawer.type";
 
@@ -105,11 +106,13 @@ describe("GarageCashflowDrawer: đính kèm", () => {
   });
 
   it("tạo phiếu: tệp chờ được tải lên sau khi phiếu có id", async () => {
-    api.create.mockResolvedValue({
-      ...row,
-      id: "new-1",
-      voucherCode: "PT-020",
-    });
+    api.create.mockResolvedValue(
+      flowOf({
+        ...row,
+        id: "new-1",
+        voucherCode: "PT-020",
+      }),
+    );
     files.upload.mockResolvedValue(true);
     renderDrawer(Mode.CREATE);
     await pickFiles("a.pdf", "b.pdf");
@@ -124,11 +127,13 @@ describe("GarageCashflowDrawer: đính kèm", () => {
   });
 
   it("tải tệp lỗi: phiếu vẫn lưu, báo toast cảnh báo", async () => {
-    api.create.mockResolvedValue({
-      ...row,
-      id: "new-2",
-      voucherCode: "PT-021",
-    });
+    api.create.mockResolvedValue(
+      flowOf({
+        ...row,
+        id: "new-2",
+        voucherCode: "PT-021",
+      }),
+    );
     files.upload.mockResolvedValue(false);
     renderDrawer(Mode.CREATE);
     await pickFiles("a.pdf");

@@ -1,6 +1,6 @@
 /**
- * DTO đồng bộ / nhập / xuất file hóa đơn. Gọi route V1 `/api/v1/erp-invoices/...`
- * (backend ủy quyền sang V2 `einvoice-sync-finance`), không dùng type của module V1.
+ * DTO đồng bộ / nhập hóa đơn theo route V2 `/api/v2/einvoice-sync-finance/...`
+ * và tải ZIP file gốc theo route `/api/v2/invoices/files/zip`.
  */
 export type InvoiceSyncDirection = "IN" | "OUT";
 
@@ -18,7 +18,7 @@ export type InvoiceSyncStage =
 
 export type InvoiceSyncLevel = "info" | "success" | "warn" | "error";
 
-/** Sự kiện SSE `portal/progress` (kênh chung, lọc theo `runId`). */
+/** Sự kiện SSE `runs/stream` (kênh chung, lọc theo `runId`, bỏ trùng theo `seq`). */
 export interface InvoiceSyncEventDto {
   processId: string;
   type: string;
@@ -32,6 +32,13 @@ export interface InvoiceSyncEventDto {
   level?: InvoiceSyncLevel;
   invoiceId?: string;
   direction?: string;
+  /** Số thứ tự dòng trong lượt, tăng dần; trùng với `seq` của `runs/:id/lines`. */
+  seq?: number;
+  kind?: string;
+  trigger?: "manual" | "cron" | "hook";
+  startedBy?: string | null;
+  /** ISO time server phát sự kiện. */
+  at?: string;
 }
 
 export interface PortalSyncRequest {
@@ -88,10 +95,9 @@ export interface PortalLoginResultDto {
 }
 
 export interface OriginalPdfSyncRequest {
-  companyTaxCode: string;
-  syncType: "purchase" | "sold";
-  fromDate: string;
-  toDate: string;
+  direction: InvoiceSyncDirection;
+  dateFrom: string;
+  dateTo: string;
   /** Thử lại cả hóa đơn đã tải lỗi trước đó. */
   includeFailed: boolean;
   /** `runId` do client tạo để nghe SSE ngay từ dòng đầu. */
@@ -99,10 +105,9 @@ export interface OriginalPdfSyncRequest {
 }
 
 export interface OriginalPdfSyncStartDto {
-  syncId: string;
-  totalFound: number;
-  status: string;
   runId: string;
+  /** Số hóa đơn sẽ tải; 0 thì lượt kết thúc ngay. */
+  total: number;
 }
 
 export interface XmlImportItemDto {
@@ -150,10 +155,23 @@ export interface XmlImportPdfSkippedDto {
 
 export type InvoiceFileType = "pdf" | "xml";
 
-/** Bộ lọc của route V1 (`ErpInvoiceQuery`, snake_case). */
-export interface InvoiceFileRangeQuery {
+/** Body của route ZIP: theo `ids`, hoặc theo chiều và khoảng ngày (yyyy-MM-dd). */
+export interface InvoiceFilesZipRequest {
+  types: InvoiceFileType[];
+  ids?: string[];
+  direction?: InvoiceSyncDirection;
   date_from?: string;
   date_to?: string;
-  direction?: InvoiceSyncDirection;
-  search?: string;
+}
+
+export interface InvoiceFilesZipPreviewDto {
+  invoiceCount: number;
+  /** Số hóa đơn tối đa mỗi lần tải */
+  limit: number;
+  overLimit: boolean;
+  invoicesWithFiles: number;
+  fileCount: number;
+  /** Tổng dung lượng trong kho của các file đã biết cỡ; XML dạng gói .zip sẽ nhỏ hơn khi tải */
+  knownBytes: number;
+  unknownSizeCount: number;
 }

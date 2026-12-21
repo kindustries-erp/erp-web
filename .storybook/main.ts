@@ -29,6 +29,11 @@ const config: StorybookConfig = {
     return {
       ...viteConfig,
       plugins: filteredPlugins,
+      define: {
+        ...viteConfig.define,
+        // Bật dữ liệu mẫu cho story (xem invoices-finance/api/sampleMode.ts)
+        "import.meta.env.VITE_STORYBOOK": JSON.stringify("true"),
+      },
       resolve: {
         ...viteConfig.resolve,
         alias: {

@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { V2Button } from "@/v2/shared/components";
 
 import { NetoffPanel } from "./NetoffPanel";
 import { useNetoffDraft } from "./NetoffPanel.hook";
@@ -15,18 +17,64 @@ const source = {
   journalPosted: false,
 };
 
+const client = new QueryClient();
+
+const balance = (
+  type: string,
+  code: string,
+  total: number,
+  adding: number,
+) => ({
+  ref: { type, id: code, code },
+  total,
+  used: 0,
+  adding,
+  remaining: total - adding,
+});
+
 const Panel = (props: Omit<NetoffPanelProps, "draft">) => {
   const draft = useNetoffDraft({
     sourceRemaining: props.source.remaining,
     resetKey: props.source.id,
+    onPreview: async (lines) => {
+      const amount = lines.reduce((sum, line) => sum + line.amount, 0);
+      return {
+        operation: "netoff.apply",
+        dryRun: true,
+        replayed: false,
+        data: null,
+        balances: [
+          balance("CASHFLOW", "BNK-1", 5000000, amount),
+          balance("INVOICE", "C26T-12", 1500000, amount),
+        ],
+        issues: [],
+      };
+    },
     onAllocate: async () => true,
   });
-  return <NetoffPanel {...props} draft={draft} />;
+  return (
+    <div className="flex flex-col gap-3">
+      <NetoffPanel {...props} draft={draft} />
+      <V2Button
+        disabled={!draft.summary.valid}
+        onClick={() => draft.setConfirming(true)}
+      >
+        Cấn trừ
+      </V2Button>
+    </div>
+  );
 };
 
 const meta: Meta<typeof Panel> = {
   title: "V2/Core/Netoff/NetoffPanel",
   component: Panel,
+  decorators: [
+    (Story) => (
+      <QueryClientProvider client={client}>
+        <Story />
+      </QueryClientProvider>
+    ),
+  ],
   args: {
     source,
     items: [],

@@ -2,8 +2,8 @@ import * as React from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { V2PopoverSide } from "@/v2/shared/types";
-import { V2TabItem } from "../v2-tab-item";
-import type { V2TabItemData } from "./V2TabBar.type";
+import { TabBarPillItem } from "./TabBarPillItem";
+import { V2TabBarVariant, type V2TabItemData } from "./V2TabBar.type";
 
 export interface SortableTabItemProps {
   tab: V2TabItemData;
@@ -11,6 +11,7 @@ export interface SortableTabItemProps {
   onSelect: (key: string) => void;
   onClose?: (key: string) => void;
   onContextMenu?: (key: string, event: React.MouseEvent) => void;
+  compact?: boolean;
   tooltipSide?: V2PopoverSide | `${V2PopoverSide}`;
 }
 
@@ -20,6 +21,7 @@ export const SortableTabItem: React.FC<SortableTabItemProps> = ({
   onSelect,
   onClose,
   onContextMenu,
+  compact,
   tooltipSide,
 }) => {
   const tabKey = (tab.id ?? tab.key) || "";
@@ -37,6 +39,7 @@ export const SortableTabItem: React.FC<SortableTabItemProps> = ({
       ? CSS.Translate.toString({ ...transform, y: 0 })
       : undefined,
     transition,
+    opacity: isDragging ? 0.5 : undefined,
   };
 
   return (
@@ -45,20 +48,17 @@ export const SortableTabItem: React.FC<SortableTabItemProps> = ({
       style={style}
       {...attributes}
       {...listeners}
-      className="flex items-center shrink-0 touch-none"
+      className="z-10 flex items-center shrink-0 touch-none"
     >
-      <V2TabItem
-        id={tabKey}
-        label={typeof tab.label === "string" ? tab.label : String(tabKey)}
-        icon={tab.icon as any}
+      <TabBarPillItem
+        tab={tab}
+        variant={V2TabBarVariant.HEADER}
         isActive={isActive}
-        isClosable={tab.isClosable ?? true}
-        isPinned={tab.isPinned ?? false}
-        isDragging={isDragging}
+        onSelect={onSelect}
+        onClose={onClose}
+        onContextMenu={onContextMenu}
+        compact={compact}
         tooltipSide={tooltipSide}
-        onClick={() => onSelect(tabKey)}
-        onClose={() => onClose?.(tabKey)}
-        onContextMenu={(e) => onContextMenu?.(tabKey, e)}
       />
     </div>
   );

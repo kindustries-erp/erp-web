@@ -1,17 +1,19 @@
 import "../../locales/invoicesSync.locale";
-import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { saveBlob } from "@/v2/core/export-jobs";
 import { useInvoiceSyncPeriod } from "@/v2/core/invoices";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import type {
   InvoiceFileType,
   InvoiceSyncDirection,
 } from "../../api/dtos/invoiceSync.dto";
-import { invoiceSyncApi } from "../../api/invoiceSyncApi";
+import { invoiceFileExportApi } from "../../api/invoiceFileExportApi";
 import {
   buildZipFileName,
+  buildZipRequest,
   pickFileTypes,
   type InvoiceFileScope,
 } from "./invoiceFileExport.helper";
@@ -36,14 +38,34 @@ export function useInvoiceFileExportDrawer(
   });
   const types = pickFileTypes(flags);
 
+  const request = buildZipRequest({
+    direction,
+    scope,
+    ids: selectedIds,
+    types,
+    dateFrom: period.dateFrom,
+    dateTo: period.dateTo,
+  });
+
+  const preview = useQuery({
+    queryKey: ["invoices-finance", "files-zip-preview", request],
+    queryFn: () => invoiceFileExportApi.preview(request!),
+    enabled: Boolean(request),
+    retry: false,
+    gcTime: 0,
+  });
+
+  // Đóng drawer thì lượt tải vẫn chạy tiếp; xong không được đóng nhầm drawer vừa mở lại.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
   const download = useMutation({
-    mutationFn: () =>
-      scope === "selected"
-        ? invoiceSyncApi.downloadSelectedFiles(selectedIds, types)
-        : invoiceSyncApi.downloadRangeFiles(
-            { direction, date_from: period.dateFrom, date_to: period.dateTo },
-            types,
-          ),
+    mutationFn: () => invoiceFileExportApi.download(request!),
     onSuccess: (blob) => {
       saveBlob(
         blob,
@@ -59,7 +81,7 @@ export function useInvoiceFileExportDrawer(
         title: t(`${K}.success`, "Đã tải file ZIP"),
         variant: "success",
       });
-      onDone();
+      if (mounted.current) onDone();
     },
     onError: (error) =>
       showToast({
@@ -79,10 +101,21 @@ export function useInvoiceFileExportDrawer(
       setFlags((prev) => ({ ...prev, [type]: on })),
     typeError: types.length === 0,
     downloading: download.isPending,
+    preview: request ? preview.data : undefined,
+    previewing: preview.isFetching,
+    previewError: preview.error
+      ? extractV2ApiError(
+          preview.error,
+          t(`${K}.previewFailed`, "Không đếm được số hóa đơn"),
+        )
+      : null,
+    // Đếm trước bị lỗi vẫn cho tải: server kiểm lại giới hạn và báo lỗi rõ.
     canDownload:
-      types.length > 0 &&
-      (scope === "range" || selectedIds.length > 0) &&
-      !download.isPending,
+      Boolean(request) &&
+      !preview.isFetching &&
+      !download.isPending &&
+      (!preview.data ||
+        (!preview.data.overLimit && preview.data.fileCount > 0)),
     submit: () => download.mutate(),
   };
 }

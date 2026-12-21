@@ -9,6 +9,7 @@ import { useGarageCaseSyncDrawerLogic } from "./GarageCaseSyncDrawer.hook";
 import { GarageCaseSyncOptions } from "./GarageCaseSyncOptions";
 import { GarageBulkSyncProgress } from "./GarageBulkSyncProgress";
 
+/** @deprecated KGara đã ngừng (2026-12-20, KINDU-5634): giữ lại, không còn nút nào mở. */
 export function GarageCaseSyncDrawer(props: GarageCaseSyncDrawerProps) {
   const { open, onClose, mode = "all" } = props;
   const {

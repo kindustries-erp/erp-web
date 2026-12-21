@@ -120,6 +120,15 @@
   --orcaq-breadcrumb-bg: #12151e;
   --orcaq-breadcrumb-border: rgba(255, 255, 255, 0.06);
   --orcaq-accent: #a78bfa;
+
+  /* ── Tab Pill Tokens (Midnight - Match Primary) ── */
+  --tab-pill-active-bg: var(--primary);
+  --tab-pill-active-fg: var(--primary-fg);
+  --tab-pill-active-border: transparent;
+  --tab-pill-active-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  --tab-pill-inactive-fg: #9ba1b0;
+  --tab-pill-hover-bg: rgba(255, 255, 255, 0.04);
+  --tab-pill-hover-fg: #f4f5f7;
 }
 
 /* ── Midnight: border-radius 8px globally (except tab bar) ── */
@@ -171,28 +180,13 @@
   border-radius: 6px;
 }
 
-/* Tab bar: no border-radius */
+/* Tab bar (legacy V1): no border-radius */
 .theme-midnight .tab-bar-wrapper,
 .theme-midnight .tab-bar-inner,
 .theme-midnight .tab-bar-inner > div,
 .theme-midnight .tab-bar-inner > div[data-tab-page],
-.theme-midnight .tab-bar-inner .tab-item,
-.theme-midnight [role="tab"] {
+.theme-midnight .tab-bar-inner .tab-item {
   border-radius: 0 !important;
-}
-
-/* Pill tab bar (V2TabBar PILL): bo góc và tab active theo token primary, giống classic-dark */
-.theme-midnight [data-variant="pill"] [role="tab"] {
-  border-radius: 8px !important;
-}
-.theme-midnight [data-variant="pill"] [role="tab"][aria-selected="true"] {
-  background-color: color-mix(
-    in srgb,
-    var(--primary) 20%,
-    transparent
-  ) !important;
-  border-color: color-mix(in srgb, var(--primary) 40%, transparent) !important;
-  color: var(--primary-accent) !important;
 }
 
 /* ── Midnight: neutralize hardcoded skeleton/progress classes (too bright in dark) ── */

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { showExcelDates } from "./excelDateCells";
 import type {
   V2ExcelSheetData,
   V2FilePreviewFile,
@@ -102,9 +103,10 @@ export function useV2FilePreviewLoader(
 
         if (kind === "excel") {
           const XLSX = await import("xlsx");
-          const wb = XLSX.read(buffer, { type: "array" });
+          const wb = XLSX.read(buffer, { type: "array", cellNF: true });
           const sheets: V2ExcelSheetData[] = wb.SheetNames.map((name) => {
             const ws = wb.Sheets[name];
+            showExcelDates(ws, XLSX.SSF);
             const raw = XLSX.utils.sheet_to_json<unknown[]>(ws, {
               header: 1,
               defval: "",

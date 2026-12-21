@@ -49,6 +49,8 @@ export const InvoiceSyncConditions: React.FC<InvoiceSyncConditionsProps> = ({
 }) => {
   const { t } = useV2Translation();
   const isGdt = method === "GDT";
+  // Kỳ "Tùy chỉnh" chưa chọn đủ ngày thì API trả 400: khóa nút và nhắc chọn ngày.
+  const rangeMissing = !period.dateFrom || !period.dateTo;
 
   return (
     <DrawerSection
@@ -90,6 +92,15 @@ export const InvoiceSyncConditions: React.FC<InvoiceSyncConditionsProps> = ({
               />
             </div>
 
+            {rangeMissing && (
+              <V2Text variant="helper" className="text-warning">
+                {t(
+                  "v2.financeInvoiceSync.period.missing",
+                  "Chọn đủ Từ ngày và Đến ngày để bắt đầu đồng bộ.",
+                )}
+              </V2Text>
+            )}
+
             <V2Text variant="helper">
               {t("v2.financeInvoiceSync.gdt.estimate", {
                 defaultValue:
@@ -107,7 +118,7 @@ export const InvoiceSyncConditions: React.FC<InvoiceSyncConditionsProps> = ({
                 "v2.financeInvoiceSync.gdt.syncing",
                 "Đang xử lý...",
               )}
-              disabled={syncing || noCredential}
+              disabled={syncing || noCredential || rangeMissing}
               leftIcon={<Play className="h-4 w-4" />}
               onClick={onSync}
             >

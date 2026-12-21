@@ -1,0 +1,61 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { WorkflowCardAction } from "./WorkflowCardAction";
+import { widthFitZoom } from "./WorkflowCanvasFit";
+
+describe("WorkflowCardAction", () => {
+  it("là liên kết thật; bấm thường gọi onActivate và không tải lại trang", () => {
+    const onActivate = vi.fn();
+    render(
+      <WorkflowCardAction
+        title="Đơn bán hàng"
+        action={{ href: "/erp-sales-orders", onActivate }}
+      />,
+    );
+    const link = screen.getByRole("link", { name: "Đơn bán hàng" });
+    expect(link).toHaveAttribute("href", "/erp-sales-orders");
+    // fireEvent trả false khi sự kiện đã bị preventDefault.
+    expect(fireEvent.click(link)).toBe(false);
+    expect(onActivate).toHaveBeenCalledTimes(1);
+  });
+
+  it("Ctrl/Cmd + bấm để trình duyệt tự mở tab mới", () => {
+    const onActivate = vi.fn();
+    render(
+      <WorkflowCardAction title="Kho" action={{ href: "#", onActivate }} />,
+    );
+    const link = screen.getByRole("link");
+    expect(fireEvent.click(link, { ctrlKey: true })).toBe(true);
+    expect(fireEvent.click(link, { metaKey: true })).toBe(true);
+    expect(onActivate).not.toHaveBeenCalled();
+  });
+
+  it("thẻ khóa không phải liên kết và đọc được lý do", () => {
+    const onActivate = vi.fn();
+    render(
+      <WorkflowCardAction
+        title="Hóa đơn"
+        action={{
+          href: "/erp-invoices",
+          onActivate,
+          locked: true,
+          lockedReason: "Chưa có quyền",
+        }}
+      />,
+    );
+    expect(screen.queryByRole("link")).toBeNull();
+    fireEvent.click(
+      screen.getByRole("img", { name: "Hóa đơn. Chưa có quyền" }),
+    );
+    expect(onActivate).not.toHaveBeenCalled();
+  });
+});
+
+describe("widthFitZoom", () => {
+  it("vừa theo chiều ngang, giới hạn để chữ không quá nhỏ hoặc quá to", () => {
+    expect(widthFitZoom(1350, 1500)).toBe(0.9);
+    expect(widthFitZoom(600, 1500)).toBe(0.7);
+    expect(widthFitZoom(3000, 1500)).toBe(1.1);
+  });
+});

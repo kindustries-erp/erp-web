@@ -6,6 +6,7 @@ import type {
   NetoffPartnerOverview,
   NetoffSource,
 } from "@/v2/core/netoff";
+import { flowRequest } from "@/v2/shared/api/flowResult";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 
 export const CASHFLOW_NETOFF_BASE = "/api/v2/netoff-flow-finance";
@@ -51,6 +52,15 @@ export interface CashflowNetoffPartner {
 }
 
 const source = (id: string) => `${CASHFLOW_NETOFF_BASE}/sources/${id}`;
+
+const toBody = (command: CashflowNetoffCommand) => ({
+  lines: command.lines.map((line) => ({
+    ...line,
+    sourceId: command.sourceId,
+    targetType: "INVOICE",
+  })),
+  reversalIds: command.reversalIds,
+});
 
 /** Cấn trừ thật: trừ công nợ hóa đơn và sinh lại bút toán của dòng tiền. */
 export const cashflowNetoffApi = {
@@ -103,24 +113,19 @@ export const cashflowNetoffApi = {
         `${source(sourceId)}/history`,
       )
     ).data.items ?? [],
-  allocate: async (command: CashflowNetoffCommand, idempotencyKey: string) => {
-    await v2HttpClient.post(
-      `${CASHFLOW_NETOFF_BASE}/allocations`,
-      {
-        lines: command.lines.map((line) => ({
-          ...line,
-          sourceId: command.sourceId,
-          targetType: "INVOICE",
-        })),
-        reversalIds: command.reversalIds,
-      },
-      { headers: { "Idempotency-Key": idempotencyKey } },
-    );
-  },
-  reverse: async (allocationId: string) => {
-    await v2HttpClient.post(
-      `${CASHFLOW_NETOFF_BASE}/allocations/${allocationId}/reverse`,
-      {},
-    );
-  },
+  /** Chạy thử trên server: số dư sau lệnh và lỗi, không ghi gì. */
+  preview: (command: CashflowNetoffCommand) =>
+    flowRequest<unknown>({
+      url: `${CASHFLOW_NETOFF_BASE}/allocations`,
+      body: { ...toBody(command), dryRun: true },
+    }),
+  allocate: (command: CashflowNetoffCommand) =>
+    flowRequest<unknown>({
+      url: `${CASHFLOW_NETOFF_BASE}/allocations`,
+      body: toBody(command),
+    }),
+  reverse: (allocationId: string) =>
+    flowRequest<unknown>({
+      url: `${CASHFLOW_NETOFF_BASE}/allocations/${allocationId}/reverse`,
+    }),
 };

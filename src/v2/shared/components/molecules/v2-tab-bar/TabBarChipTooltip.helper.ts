@@ -32,15 +32,29 @@ function metricRow(metric: V2TabMetric): V2TabTooltipRow | null {
 }
 
 /**
- * Tooltip của chip: tiêu đề là tên tab kèm số phiếu; các dòng lấy từ `tooltipRows`, thiếu thì từ metric.
- * Chip không có số liệu trả về `null` và không gắn tooltip.
+ * Tooltip của chip: tiêu đề là tên tab kèm số phiếu; các dòng lấy từ `tooltipRows`,
+ * thiếu thì lấy từ `metrics`, hoặc fallback sang `subValue` nếu có.
+ * Tab không có số liệu trả về `null` và không gắn tooltip.
  */
 export function buildChipTooltip(tab: V2TabItemData): ChipTooltip | null {
-  const rows = tab.tooltipRows?.length
+  let rows = tab.tooltipRows?.length
     ? tab.tooltipRows
     : (tab.metrics ?? [])
         .map(metricRow)
         .filter((row): row is V2TabTooltipRow => row !== null);
+
+  if (
+    rows.length === 0 &&
+    (typeof tab.subValue === "string" || typeof tab.subValue === "number")
+  ) {
+    rows = [
+      {
+        label: tab.subLabel,
+        value: String(tab.subValue),
+      },
+    ];
+  }
+
   const hasBadge = tab.badgeCount !== undefined;
   if (!hasBadge && rows.length === 0) return null;
 

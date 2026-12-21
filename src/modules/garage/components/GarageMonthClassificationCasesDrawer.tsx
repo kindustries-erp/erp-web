@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { KGARA_SYNC_UI_ENABLED } from "@/v2/shared/constants";
 import { StandardFormDrawer } from "@/shared/components/StandardFormDrawer";
 import { DrawerSection, DrawerRow } from "@/shared/components/DrawerModal";
 import { DataTable, type DataTableColumn } from "@/shared/components/DataTable";
@@ -984,27 +985,34 @@ export function GarageMonthClassificationCasesDrawer({
                     },
                     quickAction: true,
                   },
-                  {
-                    label: t("cases.actions.syncDetails", "Đồng bộ từ KGara"),
-                    icon: <RefreshCw className="w-3.5 h-3.5" />,
-                    onClick: () => {
-                      const targetBranch =
-                        row.branchExternalId || effectiveBranchId;
-                      if (targetBranch && row.hdPhieuDichVuId) {
-                        syncCaseDetail({
-                          branchId: targetBranch,
-                          caseId: row.hdPhieuDichVuId,
-                        });
-                      } else {
-                        toast.error(
-                          t(
-                            "cases.missingBranch",
-                            "Không xác định được chi nhánh để đồng bộ",
+                  ...(KGARA_SYNC_UI_ENABLED
+                    ? [
+                        {
+                          label: t(
+                            "cases.actions.syncDetails",
+                            "Đồng bộ từ KGara",
                           ),
-                        );
-                      }
-                    },
-                  },
+                          icon: <RefreshCw className="w-3.5 h-3.5" />,
+                          onClick: () => {
+                            const targetBranch =
+                              row.branchExternalId || effectiveBranchId;
+                            if (targetBranch && row.hdPhieuDichVuId) {
+                              syncCaseDetail({
+                                branchId: targetBranch,
+                                caseId: row.hdPhieuDichVuId,
+                              });
+                            } else {
+                              toast.error(
+                                t(
+                                  "cases.missingBranch",
+                                  "Không xác định được chi nhánh để đồng bộ",
+                                ),
+                              );
+                            }
+                          },
+                        },
+                      ]
+                    : []),
                   {
                     label: t(
                       "cases.actions.netOffSettlement",

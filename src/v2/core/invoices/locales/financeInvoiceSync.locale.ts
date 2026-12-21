@@ -24,6 +24,7 @@ export const financeInvoiceSyncLocale = {
     },
     period: {
       label: "Kỳ đồng bộ",
+      missing: "Chọn đủ Từ ngày và Đến ngày để bắt đầu đồng bộ.",
     },
     credential: {
       configured: "Đã cấu hình tài khoản Cổng thuế",
@@ -74,6 +75,7 @@ export const financeInvoiceSyncLocale = {
     },
     period: {
       label: "Sync period",
+      missing: "Pick both From and To dates to start syncing.",
     },
     credential: {
       configured: "Tax portal account is configured",

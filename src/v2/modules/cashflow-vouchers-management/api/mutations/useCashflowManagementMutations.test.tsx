@@ -34,7 +34,7 @@ const keysOf = (spy: ReturnType<typeof setup>["spy"]) =>
 
 describe("useCashflowManagementMutations", () => {
   it("link hóa đơn xong thì làm mới cache của module", async () => {
-    links.link.mockResolvedValueOnce({ linkedCount: 1, skippedCount: 0 });
+    links.link.mockResolvedValueOnce({ linked: [], skipped: [] });
     const { result, spy } = setup();
     await act(() =>
       result.current.link.mutateAsync({
@@ -45,7 +45,10 @@ describe("useCashflowManagementMutations", () => {
     );
     expect(links.link).toHaveBeenCalledWith("v1", ["i1"], "MANUAL");
     await waitFor(() =>
-      expect(keysOf(spy)).toEqual([["v2", "cashflow-vouchers-management"]]),
+      expect(keysOf(spy)).toEqual([
+        ["v2", "cashflow-vouchers-management"],
+        ["v2-traceability-graph"],
+      ]),
     );
   });
 
@@ -57,7 +60,7 @@ describe("useCashflowManagementMutations", () => {
         result.current.unlink.mutateAsync({ id: "v1", invoiceId: "i1" }),
       ).rejects.toThrow("404");
     });
-    expect(keysOf(spy)).toHaveLength(1);
+    expect(keysOf(spy)).toHaveLength(2);
   });
 
   it("sửa nhãn lỗi thì không làm mới", async () => {
@@ -83,7 +86,7 @@ describe("useCashflowManagementMutations", () => {
         amount: 1000,
       }),
     );
-    await waitFor(() => expect(keysOf(ok.spy)).toHaveLength(1));
+    await waitFor(() => expect(keysOf(ok.spy)).toHaveLength(2));
 
     api.createManual.mockRejectedValueOnce(new Error("400"));
     const bad = setup();
@@ -114,6 +117,6 @@ describe("useCashflowManagementMutations", () => {
     );
     await act(() => result.current.rollbackBatch.mutateAsync("b1"));
     expect(importApi.rollbackBatch).toHaveBeenCalledWith("b1");
-    await waitFor(() => expect(keysOf(spy)).toHaveLength(2));
+    await waitFor(() => expect(keysOf(spy)).toHaveLength(4));
   });
 });

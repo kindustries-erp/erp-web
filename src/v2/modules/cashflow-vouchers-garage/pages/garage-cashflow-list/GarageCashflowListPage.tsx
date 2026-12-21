@@ -10,6 +10,7 @@ import {
 } from "@/v2/shared/components";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
+import { GarageVoucherBalancesModal } from "../../components/garage-voucher-balances";
 import { GarageCashflowPrintFrame } from "../../components/garage-cashflow-print";
 import { GarageCashflowDrawer } from "../../drawers/garage-cashflow-drawer";
 import { GarageCashflowExportDrawer } from "../../drawers/garage-cashflow-export-drawer";
@@ -88,8 +89,7 @@ const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
   return (
     <V2ModulePage<CashflowVoucherRecord>
       className={className}
-      tabVariant={V2ModulePageTabVariant.STATUS_CHIP}
-      tabBarClassName="pb-0"
+      tabVariant={V2ModulePageTabVariant.HEADER}
       defaultTab={GARAGE_CASHFLOW_DEFAULT_TAB}
       title={t("v2.garageCashflow.page.title")}
       description={t("v2.garageCashflow.page.subtitle")}
@@ -150,6 +150,10 @@ const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
           )}
           {extension.overlays}
           <GarageCashflowPrintFrame printer={state.printer} />
+          <GarageVoucherBalancesModal
+            result={state.commands.balances}
+            onClose={state.commands.closeBalances}
+          />
           <V2ConfirmModal
             open={!!cancelTarget}
             title={t("v2.garageCashflow.cancel.title")}

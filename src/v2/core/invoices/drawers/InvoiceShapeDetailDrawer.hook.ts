@@ -6,6 +6,7 @@ import type {
   InvoiceRow,
   UpdateInvoicePayload,
 } from "../domain/invoice.types";
+import { mainTabOf } from "./invoiceDrawerTabs.rule";
 
 const branchIdsOf = (invoice: InvoiceRow) =>
   invoice.branchIds ?? (invoice.branchId ? [invoice.branchId] : []);
@@ -24,7 +25,10 @@ export function useInvoiceShapeDetailDrawer(
   onSave?: (payload: UpdateInvoicePayload) => Promise<void>,
 ) {
   const [drawerMode, setDrawerMode] = React.useState<InvoiceDetailMode>(mode);
-  const [tab, setTab] = React.useState<string>(initialTab);
+  const [tab, setTab] = React.useState<InvoiceDetailTabKey>(initialTab);
+  /** Vị trí gần nhất trong tab Chi tiết, để quay lại đúng tab con. */
+  const [detailTab, setDetailTab] = React.useState<InvoiceDetailTabKey>("info");
+  const [sideCollapsed, setSideCollapsed] = React.useState(false);
   const [branchIds, setBranchIds] = React.useState(() => branchIdsOf(invoice));
   const [notes, setNotes] = React.useState(() => notesOf(invoice));
   const [categoryId, setCategoryId] = React.useState<string | null>(
@@ -37,6 +41,7 @@ export function useInvoiceShapeDetailDrawer(
 
   React.useEffect(() => {
     setTab(initialTab);
+    if (mainTabOf(initialTab) === "detail") setDetailTab(initialTab);
   }, [initialTab, invoice.id]);
 
   const reset = React.useCallback(() => {
@@ -63,6 +68,11 @@ export function useInvoiceShapeDetailDrawer(
       notes !== notesOf(invoice) ||
       !sameIds(branchIds, branchIdsOf(invoice)));
 
+  const changeTab = (next: InvoiceDetailTabKey) => {
+    setTab(next);
+    if (mainTabOf(next) === "detail") setDetailTab(next);
+  };
+
   const handleSave = async () => {
     if (!onSave) return;
     await onSave({
@@ -77,9 +87,14 @@ export function useInvoiceShapeDetailDrawer(
   return {
     drawerMode,
     tab,
-    setTab,
+    detailTab,
+    setTab: changeTab,
+    sideCollapsed,
+    setSideCollapsed,
     startEdit: () => {
-      setTab("info");
+      // Form sửa nằm ở cột phải của tab Chi tiết: mở lại cột nếu đang thu gọn.
+      changeTab("info");
+      setSideCollapsed(false);
       setDrawerMode("edit");
     },
     cancelEdit: () => {

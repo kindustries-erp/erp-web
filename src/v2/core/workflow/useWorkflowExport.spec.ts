@@ -1,10 +1,27 @@
-import { describe, expect, it } from "vitest";
+import { jsPDF } from "jspdf";
+import { describe, expect, it, vi } from "vitest";
 
 import {
+  addPngToPdf,
   buildWorkflowFileName,
+  captureGuidePage,
   fitImageToPage,
   unionBounds,
 } from "./useWorkflowExport";
+
+vi.mock("html-to-image", () => ({
+  toPng: vi.fn().mockResolvedValue("data:image/png;base64,"),
+}));
+
+describe("captureGuidePage", () => {
+  it("trang đã bị gỡ khỏi màn hình thì báo lỗi, không lưu trang trắng", async () => {
+    const page = document.createElement("div");
+    await expect(captureGuidePage(page)).rejects.toThrow();
+    document.body.appendChild(page);
+    await expect(captureGuidePage(page)).resolves.toContain("data:image/png");
+    page.remove();
+  });
+});
 
 describe("buildWorkflowFileName", () => {
   it("ghép id canvas và ngày YYYYMMDD với số 0 đệm", () => {
@@ -17,6 +34,17 @@ describe("buildWorkflowFileName", () => {
     expect(
       buildWorkflowFileName("dev", new Date(2026, 11, 1), "2026-10-19"),
     ).toBe("garage-workflow-dev-ban-2026-10-19-20261201");
+  });
+
+  it("sơ đồ khác truyền tiền tố riêng", () => {
+    expect(
+      buildWorkflowFileName(
+        "cashflow",
+        new Date(2026, 0, 5),
+        undefined,
+        "erp-workflow",
+      ),
+    ).toBe("erp-workflow-cashflow-20260105");
   });
 });
 
@@ -60,5 +88,23 @@ describe("fitImageToPage", () => {
     expect(fitted.height).toBeCloseTo(400);
     expect(fitted.width).toBeCloseTo(200);
     expect(fitted.x + fitted.width / 2).toBeCloseTo(148.5);
+  });
+});
+
+/** PNG trắng 400 × 400, RGB 8 bit: điểm ảnh thô là 480.000 byte. */
+const WHITE_PNG =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAAGQCAIAAAAP3aGbAAAD4klEQVR42u3UMQ0AAAzDsPIn3aLYMcmGkCMpwBORADAsAMMCDAvAsAAMCzAsAMMCMCzAsAAMC8CwAMMCMCwAwwIMC8CwAAwLMCwAwwIwLMCwAAwLwLAAwwIwLADDAgwLwLAAwwIwLADDAgwLwLAADAswLADDAjAswLAADAvAsADDAjAsAMMCDAvAsAAMCzAsAMMCMCzAsAAMC8CwAMMCMCwAwwIMC8CwAMMCMCwAwwIMC8CwAAwLMCwAwwIwLMCwAAwLwLAAwwIwLADDAgwLwLAADAswLADDAjAswLAADAvAsADDAjAsAMMCDAvAsADDAjAsAMMCDAvAsAAMCzAsAMMCMCzAsAAMC8CwAMMCMCwAwwIMC8CwAAwLMCwAwwIwLMCwAAwLwLAAwwIwLADDAgwLwLAAwwIwLADDAgwLwLAADAswLADDAjAswLAADAvAsADDAjAsAMMCDAvAsAAMCzAsAMMCMCzAsAAMC8CwAMMCMCwAwwIMC8CwAMMCMCwAwwIMC8CwAAwLMCwAwwIwLMCwAAwLwLAAwwIwLADDAgwLwLAADAswLADDAjAswLAADAvAsADDAjAsAMMCDAvAsADDAjAsAMMCDAvAsAAMCzAsAMMCMCzAsAAMC8CwAMMCMCwAwwIMC8CwAAwLMCwAwwIwLMCwAAwLwLAAwwIwLADDAgwLwLAAwwIwLADDAgwLwLAADAswLADDAjAswLAADAvAsADDAjAsAMMCDAvAsAAMCzAsAMMCMCzAsAAMC8CwAMMCMCwAwwIMC8CwAMMCMCwAwwIMC8CwAAwLMCwAwwIwLMCwAAwLwLAAwwIwLADDAgwLwLAADAswLADDAjAswLAADAvAsADDAjAswLAkAAwLwLAAwwIwLADDAgwLwLAADAswLADDAjAswLAADAvAsADDAjAsAMMCDAvAsAAMCzAsAMMCMCzAsAAMC8CwAMMCMCzAsAAMC8CwAMMCMCwAwwIMC8CwAAwLMCwAwwIwLMCwAAwLwLAAwwIwLADDAgwLwLAADAswLADDAjAswLAADAvAsADDAjAswLAADAvAsADDAjAsAMMCDAvAsAAMCzAsAMMCMCzAsAAMC8CwAMMCMCwAwwIMC8CwAAwLMCwAwwIwLMCwAAwLwLAAwwIwLMCwAAwLwLAAwwIwLADDAgwLwLAADAswLADDAjAswLAADAvAsADDAjAsAMMCDAvAsAAMCzAsAMMCMCzAsAAMC8CwAMMCMCzAsAAMC8CwAMMCMCwAwwIMC8CwAAwLMCwAwwIwLMCwAAwLwLAAwwIwLADDAgwLwLAADAswLADDAjAswLAALg18Pxp1Fba7DwAAAABJRU5ErkJggg==";
+
+describe("addPngToPdf", () => {
+  it("nén ảnh trong PDF thay vì nhúng điểm ảnh thô", () => {
+    const box = { x: 0, y: 0, width: 100, height: 100 };
+    const raw = new jsPDF({ unit: "mm", format: "a4" });
+    raw.addImage(WHITE_PNG, "PNG", box.x, box.y, box.width, box.height);
+    const compressed = new jsPDF({ unit: "mm", format: "a4" });
+    addPngToPdf(compressed, WHITE_PNG, box);
+
+    const sizeOf = (pdf: jsPDF) => pdf.output("arraybuffer").byteLength;
+    expect(sizeOf(raw)).toBeGreaterThan(400_000);
+    expect(sizeOf(compressed)).toBeLessThan(20_000);
   });
 });

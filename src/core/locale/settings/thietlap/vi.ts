@@ -167,4 +167,12 @@ export const thietlapVi = {
     debit: "Nợ",
     credit: "Có",
   },
+  garageDefaultBranch: {
+    label: "Chi nhánh mặc định của garage",
+    confirmTitle: "Đổi chi nhánh mặc định của garage",
+    confirmMessage:
+      "Đơn mua và phiếu dịch vụ tạo mới sẽ điền sẵn {branch}. Chứng từ đã lưu không đổi.",
+    saved: "Đã đổi chi nhánh mặc định của garage",
+    noPermission: "Cần quyền sửa Cấu hình kế toán để đổi",
+  },
 };

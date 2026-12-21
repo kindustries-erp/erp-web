@@ -41,6 +41,7 @@ describe("useInvoiceXmlImport", () => {
     act(() => hook.result.current.addFiles([file("a.xml")]));
     act(() => hook.result.current.handleImport());
     expect(mutate.mock.calls[0][0]).toMatchObject({ runId: "run-x" });
+    expect(stream.start).toHaveBeenCalledWith("xml-import");
     expect(stream.complete).toHaveBeenCalledWith("run-x");
     expect(hook.result.current.step).toBe("result");
   });

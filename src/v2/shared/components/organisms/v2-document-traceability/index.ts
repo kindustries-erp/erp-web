@@ -12,6 +12,7 @@ export * from "./utils/traceability.node-size";
 export * from "./utils/traceability.link";
 export * from "./utils/traceability.merge";
 export * from "./utils/traceability.openDocument";
+export * from "./utils/traceability.openV2Document";
 export * from "./utils/traceability.visual";
 export * from "./hooks/useV2Traceability";
 export * from "./hooks/useV2TraceabilityGraphQuery";

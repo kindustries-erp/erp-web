@@ -5,6 +5,7 @@ import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { useGarageItemGroupsTab } from "./GarageItemGroupsTab.hook";
 import { useV2TablePreferencesStore } from "@/v2/shared/preferences/useV2TablePreferencesStore";
 import { applyV2SystemView } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -101,6 +102,8 @@ export function useGarageItemsPage() {
 
   const remove = useRemoveGarageItemMutation(t, () => setDeleteTarget(null));
 
+  const groups = useGarageItemGroupsTab({ t, canUpdate, canDelete });
+
   const selectView = (key: string) => {
     setView(key);
     const visibility =
@@ -119,6 +122,7 @@ export function useGarageItemsPage() {
     rowActions,
     canCreate,
     canUpdate,
+    groups,
     drawer,
     setDrawer,
     open,

@@ -7,6 +7,8 @@ import type { CashflowImportResult as ImportResult } from "../../../api/dtos/cas
 export interface CashflowImportResultProps {
   result: ImportResult;
   rolling: boolean;
+  /** Có quyền xóa thì mới hiện nút hoàn tác (mặc định có). */
+  canRollback?: boolean;
   onRollback: () => void;
   onClose: () => void;
 }
@@ -15,6 +17,7 @@ export interface CashflowImportResultProps {
 export const CashflowImportResult: React.FC<CashflowImportResultProps> = ({
   result,
   rolling,
+  canRollback = true,
   onRollback,
   onClose,
 }) => {
@@ -44,7 +47,7 @@ export const CashflowImportResult: React.FC<CashflowImportResultProps> = ({
         ))}
       </dl>
       <div className="flex justify-end gap-2">
-        {result.importBatchId && (
+        {canRollback && result.importBatchId && result.count > 0 && (
           <V2Button
             variant="outline"
             disabled={rolling}

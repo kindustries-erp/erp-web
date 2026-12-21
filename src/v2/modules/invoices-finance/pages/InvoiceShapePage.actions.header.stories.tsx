@@ -32,3 +32,6 @@ export const WithSelection: Story = { args: { selectedCount: 3 } };
 
 /** Chỉ có quyền xem: chỉ còn nhóm Tra cứu */
 export const ReadOnly: Story = { args: { canUpdate: false } };
+
+/** Có lượt đồng bộ chạy nền: icon xoay kèm chấm báo */
+export const SyncRunning: Story = { args: { syncRunning: true } };

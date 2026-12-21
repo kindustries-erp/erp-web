@@ -6,11 +6,13 @@ import type {
 import type {
   ChartAccount,
   ChartAccountFormValue,
+  ChartAccountGenerateResult,
   ChartAccountOption,
 } from "../domain/chartAccount";
 import type {
   ChartAccountColumnOptionsDto,
   ChartAccountEnvelopeDto,
+  ChartAccountGenerateResultDto,
   ChartAccountListResultDto,
   ChartAccountOptionsDto,
   ChartAccountPayloadDto,
@@ -56,6 +58,7 @@ export const toChartAccountPayload = (
   parentId: form.parentId,
   description: form.description.trim(),
   isActive: form.isActive,
+  isSplit: form.isSplit,
 });
 
 export const chartAccountsV2Api = {
@@ -111,6 +114,21 @@ export const chartAccountsV2Api = {
       toChartAccountPayload(form),
     );
     return data.data;
+  },
+  /** Sinh tài khoản con `<gốc><XX><Y>` cho tài khoản đã bật tách */
+  generateChildren: async (
+    id: string,
+    branchIds?: string[],
+  ): Promise<ChartAccountGenerateResult> => {
+    const { data } = await v2HttpClient.post<ChartAccountGenerateResultDto>(
+      `${BASE}/${id}/generate-children`,
+      branchIds?.length ? { branchIds } : {},
+    );
+    return {
+      items: data.items ?? [],
+      created: data.extraData?.created ?? 0,
+      skippedExisting: data.extraData?.skippedExisting ?? 0,
+    };
   },
   remove: async (id: string) => {
     const { data } = await v2HttpClient.delete<ChartAccountEnvelopeDto>(

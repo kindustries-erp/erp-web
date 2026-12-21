@@ -73,3 +73,36 @@ export function useRemoveChartAccountMutation(
       showError(error, t("v2.chartOfAccounts.delete.error", "Không thể xóa")),
   });
 }
+
+/** Sinh tài khoản con theo chi nhánh và hóa đơn; báo số tạo mới và số đã có */
+export function useGenerateChildAccountsMutation(
+  t: Translate,
+  onDone: () => void,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => chartAccountsV2Api.generateChildren(id),
+    onSuccess: async (result) => {
+      await refreshChartAccounts(queryClient);
+      useV2ToastStore.getState().showToast({
+        variant: "success",
+        title: t(
+          "v2.chartOfAccounts.generate.success",
+          "Đã sinh tài khoản con",
+        ),
+        description: t(
+          "v2.chartOfAccounts.generate.successDetail",
+          "Tạo mới {{created}}, đã có sẵn {{skipped}}",
+        )
+          .replace("{{created}}", String(result.created))
+          .replace("{{skipped}}", String(result.skippedExisting)),
+      });
+      onDone();
+    },
+    onError: (error) =>
+      showError(
+        error,
+        t("v2.chartOfAccounts.generate.error", "Không thể sinh tài khoản con"),
+      ),
+  });
+}

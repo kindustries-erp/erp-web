@@ -1,3 +1,4 @@
+import type { FlowResult } from "@/v2/shared/api/flowResult";
 import type {
   V2FetchOptionsParams,
   V2FetchOptionsResult,
@@ -35,8 +36,9 @@ export interface GoodsReceiptApi {
   saveAndPost?: (
     id: string | null,
     form: GoodsReceiptFormValue,
-  ) => Promise<GoodsReceiptRecord>;
-  post: (id: string) => Promise<GoodsReceiptRecord>;
-  cancel: (id: string) => Promise<GoodsReceiptRecord>;
+  ) => Promise<FlowResult<GoodsReceiptRecord>>;
+  /** Ghi sổ và hoàn nhập là lệnh flow: `balances` là số đặt / đã nhận của từng dòng đơn mua nguồn */
+  post: (id: string) => Promise<FlowResult<GoodsReceiptRecord>>;
+  cancel: (id: string) => Promise<FlowResult<GoodsReceiptRecord>>;
   remove: (id: string) => Promise<GoodsReceiptRecord>;
 }

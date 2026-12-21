@@ -13,6 +13,7 @@ const MINI_VIEW_RESOURCE_MAP: Partial<Record<MiniViewDocType, V2ErpResource>> =
     cashflow_voucher: V2ErpResource.GARAGE_CASHFLOW,
     procurement_request: V2ErpResource.GARAGE_PROCUREMENT_REQUESTS,
     procurement_order: V2ErpResource.GARAGE_PROCUREMENT_ORDERS,
+    garage_stock_voucher: V2ErpResource.GARAGE_STOCK_VOUCHERS,
     purchase_order: V2ErpResource.PURCHASE_ORDERS,
     sales_order: V2ErpResource.SALES_ORDERS,
   };

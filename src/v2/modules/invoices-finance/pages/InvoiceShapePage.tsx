@@ -10,6 +10,11 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import type { InvoiceRow } from "@/v2/core/invoices";
 import { InvoiceShapeOverlays } from "../components/organisms/invoice-shape-overlays";
+import {
+  selectHasRunningSync,
+  useInvoiceSyncRunsStore,
+} from "../hooks/useInvoiceSyncRunsStore";
+import { useInvoiceSyncRunsTracker } from "../hooks/useInvoiceSyncRunsTracker";
 import { InvoiceHeaderActions } from "./InvoiceShapePage.actions.header";
 import { InvoiceHeaderOverlays } from "./InvoiceShapePage.header.overlays";
 import { useInvoiceHeaderOverlays } from "./useInvoiceHeaderOverlays";
@@ -28,6 +33,9 @@ const InvoiceShapeContent: React.FC<{ syncUrl?: boolean }> = ({
   const tabStats = useInvoiceTabStats();
   const refreshStats = useV2InvalidateQueries(INVOICE_TAB_STATS_QUERY_KEY);
   const header = useInvoiceHeaderOverlays();
+  // Theo dõi lượt đồng bộ suốt lúc trang mở: đóng drawer lượt vẫn được theo dõi, xong thì làm mới bảng
+  useInvoiceSyncRunsTracker();
+  const syncRunning = useInvoiceSyncRunsStore(selectHasRunningSync);
 
   return (
     <V2ModulePage<InvoiceRow>
@@ -39,8 +47,7 @@ const InvoiceShapeContent: React.FC<{ syncUrl?: boolean }> = ({
       icon={<Receipt className="h-4 w-4" />}
       tabs={buildInvoiceTabs(state, tabStats)}
       onRefresh={refreshStats}
-      tabVariant={V2ModulePageTabVariant.STATUS_CHIP}
-      tabBarClassName="pb-0"
+      tabVariant={V2ModulePageTabVariant.HEADER}
       syncUrl={syncUrl}
       onTabChange={(key) => {
         state.setSelected([]);
@@ -58,6 +65,7 @@ const InvoiceShapeContent: React.FC<{ syncUrl?: boolean }> = ({
             })
           }
           onOpen={header.open}
+          syncRunning={syncRunning}
         />
       }
       overlays={

@@ -79,6 +79,15 @@ export const garageCashflowEn: typeof garageCashflowVi = {
     voucherCodeAuto: "The code is generated on save",
     loadError: "Could not load the voucher",
   },
+  balances: {
+    title: "Debts after this voucher",
+    subtitle: "Voucher {{code}} changed the debts below",
+    document: "Service order",
+    total: "Total debt",
+    used: "Settled before",
+    adding: "This voucher",
+    remaining: "Outstanding",
+  },
   toast: {
     listError: "Could not load vouchers",
     created: "Voucher {{code}} created",

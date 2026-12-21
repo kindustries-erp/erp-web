@@ -1,8 +1,69 @@
-import type { FakeInvoice, InvoiceDirection } from "@/v2/core/invoices";
-import type { InvoiceDto, InvoiceSummariesDto } from "@/v2/core/invoices";
+import {
+  isCountedTaxStatus,
+  type FakeInvoice,
+  type InvoiceDirection,
+} from "@/v2/core/invoices";
+import type {
+  InvoiceDto,
+  InvoiceItemDto,
+  InvoiceLineItem,
+  InvoicePartnerItem,
+  InvoicePartnerItemDto,
+  InvoicePartnerLine,
+  InvoicePartnerLineDto,
+  InvoiceSummariesDto,
+} from "@/v2/core/invoices";
 import { resolveBranchIds } from "@/v2/shared/utils/branchIds";
 
 const toAmount = (value?: number | string | null) => Number(value ?? 0) || 0;
+
+/** API cũ chưa trả trường thì để trống, màn hình tự suy theo `resolveInvoiceDebt`. */
+const toOptionalAmount = (value?: number | string | null) =>
+  value == null ? undefined : toAmount(value);
+
+const toNullableNumber = (value?: number | string | null) =>
+  value == null ? null : Number(value);
+
+const toInvoiceLineItem = (item: InvoiceItemDto): InvoiceLineItem => ({
+  id: item.id,
+  lineNo: item.lineNo ?? null,
+  itemCode: item.itemCode ?? null,
+  description: item.description ?? "",
+  unit: item.unit ?? null,
+  quantity: toNullableNumber(item.quantity),
+  unitPrice: toNullableNumber(item.unitPrice),
+  preVatAmount: toAmount(item.preVatAmount),
+  discountAmount: toAmount(item.discountAmount),
+  vatRate: toNullableNumber(item.vatRate),
+  vatRateLabel: item.vatRateLabel ?? null,
+  vatAmount: toAmount(item.vatAmount),
+  totalAmount: toAmount(item.totalAmount),
+  lineKind: item.lineKind ?? null,
+  computedFields: item.computedFields ?? [],
+});
+
+/** Một dòng của bảng kê dòng hàng theo đối tác */
+export const toInvoicePartnerLine = (
+  line: InvoicePartnerLineDto,
+): InvoicePartnerLine => ({
+  ...toInvoiceLineItem(line),
+  invoiceId: line.invoiceId,
+  invoiceNo: line.invoiceNo ?? "",
+  serialNo: line.serialNo ?? "",
+  invoiceDate: line.invoiceDate ?? "",
+  isCounted: line.isCounted,
+});
+
+/** Một mặt hàng của bảng kê gom theo mặt hàng */
+export const toInvoicePartnerItem = (
+  item: InvoicePartnerItemDto,
+): InvoicePartnerItem => ({
+  ...item,
+  itemCode: item.itemCode ?? null,
+  description: item.description ?? null,
+  unit: item.unit ?? null,
+  averageUnitPrice: item.averageUnitPrice ?? null,
+});
 
 /** Chuyển một dòng API sang shape cột V2 (`FakeInvoice`) */
 export function toInvoiceRow(
@@ -60,8 +121,17 @@ export function toInvoiceRow(
     totalAmount,
     vatRate: inv.vatRate == null ? null : Number(inv.vatRate),
     discountAmount: toAmount(inv.discountAmount),
+    grossAmount: toAmount(
+      inv.grossAmount ?? preVatAmount + toAmount(inv.discountAmount),
+    ),
+    isCounted: inv.isCounted ?? isCountedTaxStatus(inv.taxInvoiceStatus),
+    relations: inv.relations ?? [],
+    adjustmentAmount: toOptionalAmount(inv.adjustmentAmount),
+    adjustmentCount: inv.adjustmentCount ?? 0,
+    effectiveAmount: toOptionalAmount(inv.effectiveAmount),
+    overpaidAmount: toOptionalAmount(inv.overpaidAmount),
     netOffAmount,
-    remainingAmount: toAmount(inv.remainingAmount),
+    remainingAmount: toOptionalAmount(inv.remainingAmount),
     settlementOrder: inv.settlementOrder ?? null,
     licensePlate: inv.licensePlate ?? null,
     pdfSource: inv.pdfSource ?? null,
@@ -72,6 +142,9 @@ export function toInvoiceRow(
     pdfFileKey: inv.pdfFileKey ?? null,
     xmlFileKey: inv.xmlFileKey ?? null,
     attachmentCount: inv.attachmentCount ?? 0,
+    items: inv.items?.map(toInvoiceLineItem),
+    createdAt: inv.createdAt ?? null,
+    updatedAt: inv.updatedAt ?? null,
   };
 }
 

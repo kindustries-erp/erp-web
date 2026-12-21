@@ -4,11 +4,12 @@ import { useHasPermission } from "@/shared/hooks/useHasPermission";
 import { ErpAction, ErpResource } from "@/modules/system/types/rbac";
 import type { GarageCasesTableQuery } from "../../export/garageExportScopes";
 import { buildGarageHeaderActions } from "./buildGarageHeaderActions";
+import { KGARA_SYNC_UI_ENABLED } from "@/v2/shared/constants";
 
 export type GarageSyncMode = "all" | "cases" | "gross-profit" | "case-details";
 
 /**
- * Trạng thái nút chính "Đồng bộ" + dropdown xuất file dùng chung cho 2 tab Garage:
+ * Trạng thái nút chính + dropdown xuất file dùng chung cho 2 tab Garage:
  * quyền đồng bộ, drawer đồng bộ, drawer xuất Excel và danh sách action của dropdown.
  */
 export function useGarageHeaderActions() {
@@ -21,7 +22,8 @@ export function useGarageHeaderActions() {
     ErpResource.GARAGE,
     ErpAction.UPDATE,
   );
-  const canSyncGarage = canCreateGarage || canUpdateGarage;
+  const canSyncGarage =
+    KGARA_SYNC_UI_ENABLED && (canCreateGarage || canUpdateGarage);
 
   const [syncDrawerOpen, setSyncDrawerOpen] = useState(false);
   const [syncMode, setSyncMode] = useState<GarageSyncMode>("all");

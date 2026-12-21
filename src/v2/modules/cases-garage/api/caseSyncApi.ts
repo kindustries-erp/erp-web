@@ -9,6 +9,7 @@ import { branchHeaders } from "./garageRequest";
 
 const BASE = "/api/v2/cases-garage";
 
+/** @deprecated KGara đã ngừng (2026-12-20, KINDU-5634): giữ lại, không còn nút nào mở. */
 export const caseSyncApi = {
   /** Chạy nền cho mọi chi nhánh; 409 khi đang có lượt khác. */
   startAll: async (payload: StartCaseSyncPayload): Promise<CaseSyncState> => {

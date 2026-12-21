@@ -75,6 +75,15 @@ export const garageCashflowVi = {
     voucherCodeAuto: "Hệ thống tự sinh mã khi lưu",
     loadError: "Không tải được phiếu",
   },
+  balances: {
+    title: "Công nợ sau khi ghi phiếu",
+    subtitle: "Phiếu {{code}} đã làm thay đổi các khoản nợ dưới đây",
+    document: "Phiếu dịch vụ",
+    total: "Tổng nợ",
+    used: "Đã trừ trước đó",
+    adding: "Phiếu này",
+    remaining: "Còn nợ",
+  },
   toast: {
     listError: "Không tải được danh sách phiếu thu chi",
     created: "Đã tạo phiếu {{code}}",

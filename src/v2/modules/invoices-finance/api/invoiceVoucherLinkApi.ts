@@ -1,4 +1,5 @@
 import type { InvoiceVoucherLinkItem } from "@/v2/core/invoices";
+import { flowRequest } from "@/v2/shared/api/flowResult";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 
 const LINKS_BASE = "/api/v2/cashflow-links-flow-finance";
@@ -20,14 +21,15 @@ export const invoiceVoucherLinkApi = {
       )
     ).data.items ?? [],
   link: async (invoiceId: string, voucherId: string) => {
-    await v2HttpClient.post(
-      `${LINKS_BASE}/invoices/${invoiceId}/voucher-links`,
-      { voucherIds: [voucherId] },
-    );
+    await flowRequest({
+      url: `${LINKS_BASE}/invoices/${invoiceId}/voucher-links`,
+      body: { voucherIds: [voucherId] },
+    });
   },
   unlink: async (invoiceId: string, voucherId: string) => {
-    await v2HttpClient.delete(
-      `${LINKS_BASE}/vouchers/${voucherId}/invoice-links/${invoiceId}`,
-    );
+    await flowRequest({
+      url: `${LINKS_BASE}/vouchers/${voucherId}/invoice-links/${invoiceId}`,
+      method: "DELETE",
+    });
   },
 };

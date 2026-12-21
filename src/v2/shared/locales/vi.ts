@@ -56,6 +56,7 @@ export const v2Vi = {
         // v2-module:users-management:locale-vi
         fileAttachments: "Quản lý tài liệu",
         // v2-module:file-attachments-management:locale-vi
+        home: "Trang chủ",
         adminDashboardV2: "Tổng quan Quản trị (v2)",
         salesReportDashboard: "Báo cáo bán hàng",
         customersV2: "Khách hàng (v2)",
@@ -190,6 +191,9 @@ export const v2Vi = {
       hintClose: "đóng",
       title: "Tìm kiếm toàn cục",
       escKey: "Esc",
+      groupCalculator: "Máy tính",
+      calculatorCopy: "Sao chép",
+      calculatorCopied: "Đã sao chép",
       groupOpenTabs: "Tab đang mở",
       groupMenu: "Menu",
       badgeActive: "Đang xem",
@@ -749,6 +753,23 @@ export const v2Vi = {
           violet: "Tím",
           slate: "Đen than",
         },
+      },
+    },
+    flowResult: {
+      issues: {
+        error: "{{count}} lỗi cần xử lý",
+        warning: "{{count}} cảnh báo",
+        row: "Dòng {{row}}",
+      },
+      balances: {
+        title: "Số dư sau lệnh",
+        document: "Chứng từ",
+        total: "Tổng",
+        used: "Đã dùng",
+        adding: "Lần này",
+        remaining: "Còn lại",
+        over: "Vượt {{amount}}",
+        noCode: "Chưa có mã",
       },
     },
     statusBar: {

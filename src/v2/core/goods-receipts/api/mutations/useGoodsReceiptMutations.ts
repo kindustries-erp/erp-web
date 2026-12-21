@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { FlowResult } from "@/v2/shared/api/flowResult";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import {
   extractV2ApiError,
@@ -8,10 +9,14 @@ import type {
   GoodsReceiptFormValue,
   GoodsReceiptRecord,
 } from "../../domain/goodsReceipt";
+import { describeOrderProgress } from "../../domain/goodsReceiptOrderProgress";
 import type { GoodsReceiptApi } from "../goodsReceiptApi.type";
 import type { GoodsReceiptKeys } from "../goodsReceiptKeys";
 
-type Translate = (key: string, fallback?: string) => string;
+type Translate = (
+  key: string,
+  fallback?: string | { defaultValue?: string; [k: string]: unknown },
+) => string;
 
 export interface SaveGoodsReceiptInput {
   id: string | null;
@@ -31,6 +36,7 @@ export interface UseGoodsReceiptMutationsParams {
 /**
  * Bốn thao tác ghi của phiếu nhập: lưu, ghi sổ, hủy, xóa mềm.
  * Thành công: làm mới toàn bộ khóa của họ phiếu, báo toast và gọi callback tương ứng.
+ * Ghi sổ và hoàn nhập kèm tiến độ nhận hàng của đơn mua nguồn trong toast.
  * Lỗi: báo toast (trừ lỗi "chứng từ đang được dùng" đã có thông báo riêng).
  */
 export function useGoodsReceiptMutations({
@@ -55,8 +61,12 @@ export function useGoodsReceiptMutations({
     });
   };
 
-  const notifySuccess = (title: string) =>
-    useV2ToastStore.getState().showToast({ variant: "success", title });
+  const notifySuccess = (title: string, result?: FlowResult<unknown>) =>
+    useV2ToastStore.getState().showToast({
+      variant: "success",
+      title,
+      description: result && describeOrderProgress(result.balances, t),
+    });
 
   const save = useMutation({
     mutationFn: ({ id, form }: SaveGoodsReceiptInput) =>
@@ -80,10 +90,11 @@ export function useGoodsReceiptMutations({
       if (!api.saveAndPost) throw new Error("saveAndPost chưa được hỗ trợ");
       return api.saveAndPost(id, form);
     },
-    onSuccess: async () => {
+    onSuccess: async (result) => {
       await refresh();
       notifySuccess(
         t("v2.goodsReceipts.actions.postSuccess", "Ghi sổ nhập kho thành công"),
+        result,
       );
       onPosted?.();
     },
@@ -95,11 +106,12 @@ export function useGoodsReceiptMutations({
   });
 
   const post = useMutation({
-    mutationFn: (id: string): Promise<GoodsReceiptRecord> => api.post(id),
-    onSuccess: async () => {
+    mutationFn: (id: string) => api.post(id),
+    onSuccess: async (result) => {
       await refresh();
       notifySuccess(
         t("v2.goodsReceipts.actions.postSuccess", "Ghi sổ nhập kho thành công"),
+        result,
       );
       onPosted?.();
     },
@@ -111,11 +123,12 @@ export function useGoodsReceiptMutations({
   });
 
   const cancel = useMutation({
-    mutationFn: (id: string): Promise<GoodsReceiptRecord> => api.cancel(id),
-    onSuccess: async () => {
+    mutationFn: (id: string) => api.cancel(id),
+    onSuccess: async (result) => {
       await refresh();
       notifySuccess(
         t("v2.goodsReceipts.actions.cancelSuccess", "Hoàn nhập thành công"),
+        result,
       );
       onCancelled?.();
     },

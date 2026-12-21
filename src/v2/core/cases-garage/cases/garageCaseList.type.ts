@@ -78,10 +78,21 @@ export interface GarageCaseQuoteDetail {
   outsourceLaborCost: number | null;
 }
 
+export interface GarageCaseStockIssueRef {
+  id: string;
+  voucherNo: string;
+  status: string;
+  /** `INSUFFICIENT_STOCK`, `ITEM_NOT_IN_CATALOG`; null khi phiếu không chờ */
+  pendingReason: string | null;
+  pendingItemCodes: string[];
+}
+
 export interface GarageCaseDetail extends GarageCaseListItem {
   services?: GarageCaseLine[];
   customAttributes: GarageCaseCustomAttributes;
   quoteDetail: GarageCaseQuoteDetail | null;
+  /** Phiếu xuất kho sinh từ phiếu dịch vụ; không có khi chưa sinh hoặc tính năng trừ kho chưa bật */
+  stockIssue?: GarageCaseStockIssueRef | null;
 }
 
 export interface GarageCaseSummaryMetric {

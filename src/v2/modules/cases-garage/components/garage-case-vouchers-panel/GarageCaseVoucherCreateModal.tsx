@@ -8,7 +8,12 @@ import {
   type GarageCaseVoucherContext,
   type GarageCaseVoucherErrors,
 } from "@/v2/core/cases-garage";
-import { GarageCashflowPartnerField } from "@/v2/modules/cashflow-vouchers-garage";
+import {
+  GarageCashflowPartnerField,
+  GarageVoucherBalancesModal,
+  changedVoucherBalances,
+  type GarageVoucherBalancesResult,
+} from "@/v2/modules/cashflow-vouchers-garage";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Modal } from "@/v2/shared/components/molecules/v2-modal";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -22,7 +27,7 @@ export interface GarageCaseVoucherCreateModalProps {
   onClose: () => void;
 }
 
-/** Tạo phiếu thu chi cho phiếu dịch vụ. Chỉ mount khi mở để mỗi lần mở có form mới điền sẵn. */
+/** Tạo phiếu thu chi cho phiếu dịch vụ, lưu xong hiện số dư nợ nếu có đổi. Chỉ mount khi mở để mỗi lần mở có form mới điền sẵn. */
 export function GarageCaseVoucherCreateModal({
   caseId,
   context,
@@ -35,13 +40,17 @@ export function GarageCaseVoucherCreateModal({
   const [errors, setErrors] = useState<GarageCaseVoucherErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
 
+  const [saved, setSaved] = useState<GarageVoucherBalancesResult | null>(null);
+
   const { create, isSaving } = useCreateCaseVoucherMutation(caseId, {
-    onCreated: (voucher) => {
+    onCreated: ({ voucherCode }, balances) => {
       useV2ToastStore.getState().showToast({
-        title: tr("success", { code: voucher.voucherCode }),
+        title: tr("success", { code: voucherCode }),
         variant: "success",
       });
-      onClose();
+      const changed = changedVoucherBalances(balances);
+      if (changed.length) setSaved({ voucherCode, balances: changed });
+      else onClose();
     },
     onError: (error) => setSubmitError(extractV2ApiError(error, tr("failed"))),
   });
@@ -53,6 +62,9 @@ export function GarageCaseVoucherCreateModal({
     setSubmitError(null);
     create(toGarageVoucherPayload(draft));
   };
+
+  if (saved)
+    return <GarageVoucherBalancesModal result={saved} onClose={onClose} />;
 
   return (
     <V2Modal

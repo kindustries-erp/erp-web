@@ -12,6 +12,24 @@ vi.mock("@/v2/shared/stores/useV2ToastStore", () => ({
   useV2ToastStore: { getState: () => ({ showToast }) },
 }));
 
+/** Kết quả lệnh flow: đơn mua có một dòng, còn `remaining` chưa nhận */
+const flowOf = (remaining: number) => ({
+  operation: "garage-receipt.test",
+  dryRun: false,
+  replayed: false,
+  data: { id: "r1" },
+  balances: [
+    {
+      ref: { type: "PO_LINE", id: "l1", code: "PO-1 - A" },
+      total: 5,
+      used: 0,
+      adding: 5 - remaining,
+      remaining,
+    },
+  ],
+  issues: [],
+});
+
 const makeApi = () =>
   ({
     list: vi.fn(),
@@ -20,15 +38,17 @@ const makeApi = () =>
     nextCode: vi.fn(),
     create: vi.fn().mockResolvedValue({ id: "new" }),
     update: vi.fn().mockResolvedValue({ id: "r1" }),
-    post: vi.fn().mockResolvedValue({ id: "r1" }),
-    cancel: vi.fn().mockResolvedValue({ id: "r1" }),
+    saveAndPost: vi.fn().mockResolvedValue(flowOf(0)),
+    post: vi.fn().mockResolvedValue(flowOf(2)),
+    cancel: vi.fn().mockResolvedValue(flowOf(5)),
     remove: vi.fn().mockResolvedValue({ id: "r1" }),
   }) as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 const asApi = (mock: Record<string, ReturnType<typeof vi.fn>>) =>
   mock as unknown as GoodsReceiptApi;
 
-const t = (_key: string, fallback?: string) => fallback ?? "";
+const t = (key: string, fallback?: string | object) =>
+  typeof fallback === "string" ? fallback : key;
 const keys = createGoodsReceiptKeys(["v2-test-goods-receipts"]);
 
 const makeWrapper = () => {
@@ -161,7 +181,67 @@ describe("useGoodsReceiptMutations", () => {
     });
 
     expect(api.post).toHaveBeenCalledWith("r1");
+    expect(showToast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        variant: "success",
+        description: "v2.goodsReceipts.orderProgress.remaining",
+      }),
+    );
     expect(onPosted).toHaveBeenCalled();
+  });
+
+  it("lưu và nhập kho: gọi saveAndPost, toast báo đơn đã nhận đủ", async () => {
+    const onPosted = vi.fn();
+    const { wrapper } = makeWrapper();
+    const form = emptyGoodsReceiptForm();
+    const { result } = renderHook(
+      () => useGoodsReceiptMutations({ api: asApi(api), keys, t, onPosted }),
+      { wrapper },
+    );
+
+    await act(async () => {
+      await result.current.saveAndPost.mutateAsync({ id: null, form });
+    });
+
+    expect(api.saveAndPost).toHaveBeenCalledWith(null, form);
+    expect(showToast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        description: "v2.goodsReceipts.orderProgress.full",
+      }),
+    );
+    expect(onPosted).toHaveBeenCalled();
+  });
+
+  it("ghi sổ bị chặn (400 issues): toast hiện câu lỗi của server", async () => {
+    api.post.mockRejectedValue({
+      response: {
+        status: 400,
+        data: {
+          message: "Nhận quá số đặt",
+          issues: [{ code: "RECEIPT_RULE", severity: "error" }],
+        },
+      },
+    });
+    const onPosted = vi.fn();
+    const { wrapper } = makeWrapper();
+    const { result } = renderHook(
+      () => useGoodsReceiptMutations({ api: asApi(api), keys, t, onPosted }),
+      { wrapper },
+    );
+
+    await act(async () => {
+      await result.current.post.mutateAsync("r1").catch(() => undefined);
+    });
+
+    await waitFor(() =>
+      expect(showToast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          variant: "destructive",
+          description: "Nhận quá số đặt",
+        }),
+      ),
+    );
+    expect(onPosted).not.toHaveBeenCalled();
   });
 
   it("xóa mềm thành công: gọi remove và onRemoved", async () => {

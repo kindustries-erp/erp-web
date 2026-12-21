@@ -304,3 +304,11 @@ describe("URL bảng tính cá nhân (spreadsheet-personal)", () => {
     );
   });
 });
+
+describe("URL trang chủ", () => {
+  it("home mặc định là / và /home cũ cũng về home", () => {
+    expect(pageToPath("home")).toBe("/");
+    expect(pathToPage("/", "")?.page).toBe("home");
+    expect(pathToPage("/home", "")?.page).toBe("home");
+  });
+});

@@ -1,4 +1,5 @@
 import * as React from "react";
+import type { FlowIssue } from "@/v2/shared/api/flowResult";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import {
@@ -6,7 +7,7 @@ import {
   useJournalActionMutation,
   type JournalAction,
 } from "../api/mutations/useJournalEntryMutations";
-import type { ApproveResult } from "../domain/journalEntry";
+import { SOURCE_CHANGED_ISSUE } from "../domain/journalEntry";
 
 export interface JournalActionTarget {
   action: JournalAction;
@@ -17,7 +18,7 @@ export interface JournalActionTarget {
 export function useJournalFlow(onDone: () => void) {
   const { t } = useV2Translation();
   const [approveIds, setApproveIds] = React.useState<string[] | null>(null);
-  const [failures, setFailures] = React.useState<ApproveResult[]>([]);
+  const [failures, setFailures] = React.useState<FlowIssue[]>([]);
   const [target, setTarget] = React.useState<JournalActionTarget | null>(null);
   const [reason, setReason] = React.useState("");
   const approve = useApproveJournalMutation(t);
@@ -30,9 +31,8 @@ export function useJournalFlow(onDone: () => void) {
     approve.mutate(
       { ids, acceptStale },
       {
-        onSuccess: (results) => {
-          const failed = results.filter((r) => !r.ok);
-          const done = results.length - failed.length;
+        onSuccess: ({ data, issues }) => {
+          const done = data.filter((r) => r.ok).length;
           if (done) {
             useV2ToastStore.getState().showToast({
               variant: "success",
@@ -40,11 +40,16 @@ export function useJournalFlow(onDone: () => void) {
             });
           }
           setApproveIds(null);
-          setFailures(failed);
+          setFailures(issues);
           onDone();
         },
       },
     );
+
+  /** Chỉ bút toán lệch nguồn mới duyệt lại được bằng `acceptStale`; lỗi khác phải sửa trước. */
+  const staleIds = failures.flatMap((f) =>
+    f.code === SOURCE_CHANGED_ISSUE && f.ref ? [f.ref.id] : [],
+  );
 
   return {
     t,
@@ -54,6 +59,7 @@ export function useJournalFlow(onDone: () => void) {
     runApprove,
     approving: approve.isPending,
     failures,
+    staleIds,
     closeFailures: () => setFailures([]),
     target,
     reason,

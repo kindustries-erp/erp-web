@@ -1,3 +1,4 @@
+import { flowRequest, type FlowResult } from "@/v2/shared/api/flowResult";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import { GOODS_RECEIPT_DEFAULT_UNIT } from "@/v2/core/goods-receipts";
 import type {
@@ -88,9 +89,24 @@ export const toGarageGoodsReceiptPayload = (
     unitCost: Number(l.unitCost || 0),
     amount: Number(l.amount || 0),
     notes: l.notes.trim() || undefined,
+    hasInvoice: l.hasInvoice !== false,
     procurementOrderLineId: l.sourceLineId?.trim() || undefined,
   })),
 });
+
+/** Gửi lệnh ghi sổ / hoàn nhập và đưa phiếu trong kết quả về dạng form của core */
+const receiptFlow = async (
+  url: string,
+  method: "POST" | "PATCH" = "POST",
+  body?: GarageGoodsReceiptPayloadDto,
+): Promise<FlowResult<GarageGoodsReceipt>> => {
+  const result = await flowRequest<GarageGoodsReceiptDto>({
+    url,
+    method,
+    body,
+  });
+  return { ...result, data: toGarageGoodsReceipt(result.data) };
+};
 
 export const garageGoodsReceiptsV2Api = {
   list: async (query: V2TableQuery) => {
@@ -150,31 +166,14 @@ export const garageGoodsReceiptsV2Api = {
     return data.data as GarageGoodsReceipt;
   },
   /** Một request, một transaction: lưu phiếu rồi nhập kho, lỗi thì không để phiếu nháp mồ côi */
-  saveAndPost: async (id: string | null, form: GarageGoodsReceiptFormValue) => {
-    const payload = toGarageGoodsReceiptPayload(form);
-    const { data } = id
-      ? await v2HttpClient.patch<GarageGoodsReceiptEnvelopeDto>(
-          `${BASE}/${id}/save-and-post`,
-          payload,
-        )
-      : await v2HttpClient.post<GarageGoodsReceiptEnvelopeDto>(
-          `${BASE}/save-and-post`,
-          payload,
-        );
-    return toGarageGoodsReceipt(data.data);
-  },
-  post: async (id: string) => {
-    const { data } = await v2HttpClient.post<GarageGoodsReceiptEnvelopeDto>(
-      `${BASE}/${id}/post`,
-    );
-    return data.data as GarageGoodsReceipt;
-  },
-  cancel: async (id: string) => {
-    const { data } = await v2HttpClient.post<GarageGoodsReceiptEnvelopeDto>(
-      `${BASE}/${id}/cancel`,
-    );
-    return data.data as GarageGoodsReceipt;
-  },
+  saveAndPost: (id: string | null, form: GarageGoodsReceiptFormValue) =>
+    receiptFlow(
+      id ? `${BASE}/${id}/save-and-post` : `${BASE}/save-and-post`,
+      id ? "PATCH" : "POST",
+      toGarageGoodsReceiptPayload(form),
+    ),
+  post: (id: string) => receiptFlow(`${BASE}/${id}/post`),
+  cancel: (id: string) => receiptFlow(`${BASE}/${id}/cancel`),
   remove: async (id: string) => {
     const { data } = await v2HttpClient.delete<GarageGoodsReceiptEnvelopeDto>(
       `${BASE}/${id}`,

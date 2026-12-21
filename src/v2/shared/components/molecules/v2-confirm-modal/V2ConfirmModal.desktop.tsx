@@ -68,6 +68,8 @@ export const V2ConfirmModalDesktop: React.FC<V2ConfirmModalProps> = ({
         hideCloseButton
         className={cn("max-w-[380px] p-6 text-left", className)}
         overlayClassName={overlayClassName}
+        // Esc chỉ đóng hộp xác nhận, không lan tới drawer bên dưới (drawer nghe Esc ở window).
+        onEscapeKeyDown={(event) => event.stopPropagation()}
       >
         <DialogHeader className="space-y-2 mb-2 text-left">
           <div className="flex items-center gap-2.5">

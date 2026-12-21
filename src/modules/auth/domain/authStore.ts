@@ -21,7 +21,7 @@ import type { PageKey } from "@/shared/types";
 import { useUIStore } from "@/core/config/uiStore";
 import { useUserPreferencesStore } from "@/shared/hooks/useUserPreferences";
 import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
-import { resolveFirstPermittedPage } from "@/v2/app/layouts/v2-app-layout/navigation/defaultPermittedPage";
+import { resolveLandingPage } from "@/v2/app/layouts/v2-app-layout/navigation/defaultPermittedPage";
 import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 
 // ── Compat types — giữ đủ shape để component cũ không TS-error ───────────────
@@ -230,7 +230,7 @@ export const useAuthStore = create<AuthState>()(
             if (full.preferences) {
               applyUserPreferences(full.preferences);
             }
-            firstPage = resolveFirstPermittedPage(perms, emp.email);
+            firstPage = resolveLandingPage(perms, emp.email);
           }
           applyLoginLanding(firstPage);
           set({ loading: false });
@@ -404,7 +404,7 @@ export const useAuthStore = create<AuthState>()(
           useUIStore.getState().resetShellState();
           await get().bootstrapAction();
           const restoredState = get();
-          const restoredDefaultPage = resolveFirstPermittedPage(
+          const restoredDefaultPage = resolveLandingPage(
             restoredState.effectivePermissions,
             restoredState.employee?.email ?? restoredState.profile?.email,
           );
@@ -461,7 +461,7 @@ export const useAuthStore = create<AuthState>()(
           useUIStore.getState().resetShellState();
           await get().bootstrapAction();
           const targetState = get();
-          const targetDefaultPage = resolveFirstPermittedPage(
+          const targetDefaultPage = resolveLandingPage(
             targetState.effectivePermissions,
             targetState.employee?.email ?? targetState.profile?.email,
           );

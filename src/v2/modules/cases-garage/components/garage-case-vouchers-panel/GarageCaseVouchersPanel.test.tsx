@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import "@/v2/core/cases-garage";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
@@ -130,13 +136,37 @@ describe("GarageCaseVouchersPanel", () => {
       }),
     );
 
-    callbacks.onCreated?.({ voucherCode: "PT-02" } as never);
+    callbacks.onCreated?.({ voucherCode: "PT-02" } as never, []);
     await waitFor(() =>
       expect(screen.queryByText("Tạo phiếu thu chi")).not.toBeInTheDocument(),
     );
     expect(useV2ToastStore.getState().toasts[0]?.title).toBe(
       "Đã tạo phiếu PT-02",
     );
+  });
+
+  it("phiếu làm đổi công nợ thì hiện số dư, đóng xong mới thoát", async () => {
+    render(<GarageCaseVouchersPanel caseId="c1" context={context} />);
+    fireEvent.click(screen.getByRole("button", { name: /Tạo phiếu thu\/chi/ }));
+    act(() =>
+      callbacks.onCreated?.({ voucherCode: "PT-03" } as never, [
+        {
+          ref: { type: "DEBT_GARAGE", id: "d1", code: "SC-1 - Anh Minh" },
+          total: 100,
+          used: 0,
+          adding: 40,
+          remaining: 60,
+        },
+      ]),
+    );
+    expect(
+      await screen.findByTestId("garage-voucher-balances"),
+    ).toHaveTextContent("SC-1 - Anh Minh");
+    fireEvent.click(screen.getByText("Đóng"));
+    await waitFor(() =>
+      expect(screen.queryByTestId("garage-voucher-balances")).toBeNull(),
+    );
+    expect(screen.queryByText("Tạo phiếu thu chi")).not.toBeInTheDocument();
   });
 
   it("API báo lỗi thì giữ form và hiện lỗi", async () => {

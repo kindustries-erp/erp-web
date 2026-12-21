@@ -20,12 +20,13 @@ describe("useWorkshopUrlFilters", () => {
     expect(second.result.current.classification).toBe("OJ");
   });
 
-  it("scope mặc định current, chỉ ghi URL khi chọn all", () => {
+  it("scope mặc định all (xưởng chưa chia chi nhánh), chỉ ghi URL khi chọn current", () => {
     const { result } = renderHook(() => useWorkshopUrlScope());
+    expect(result.current[0]).toBe("all");
+    act(() => result.current[1]("current"));
+    expect(window.location.search).toBe("?workshop.scope=current");
     expect(result.current[0]).toBe("current");
     act(() => result.current[1]("all"));
-    expect(window.location.search).toBe("?workshop.scope=all");
-    act(() => result.current[1]("current"));
     expect(window.location.search).toBe("");
   });
 });
