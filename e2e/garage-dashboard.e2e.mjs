@@ -174,14 +174,14 @@ await guardPage.waitForTimeout(5000);
 const v2Body = await guardPage.innerText("body");
 await guardPage.screenshot({ path: SHOTS + "garage-dashboard-v2-guard.png" });
 check(
-  "C1 non-admin: /cases-garage hiện 404",
-  /404/.test(v2Body) && !/XE THÁNG NÀY/.test(v2Body),
+  "C1 non-admin có quyền garage: /cases-garage mở được, không 404",
+  !/404/.test(v2Body),
 );
 const menuV2 = await guardPage
   .getByRole("link", { name: "Hoạt động garage (v2)", exact: true })
   .count();
 check(
-  "C2 non-admin: không có mục menu 'Hoạt động garage (v2)'",
+  "C2 menu không còn nhãn 'Hoạt động garage (v2)'",
   menuV2 === 0,
   `số mục: ${menuV2}`,
 );

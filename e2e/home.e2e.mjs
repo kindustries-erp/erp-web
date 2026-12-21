@@ -122,7 +122,7 @@ try {
   );
 
   // Bấm thẻ có quyền mở trang luôn
-  await staff.page.getByTestId("home-card-garage-cases").locator("a").click();
+  await staff.page.getByTestId("home-card-cases-garage").locator("a").click();
   check(
     "A4 bấm thẻ có quyền mở trang",
     await waitPath(staff.page, "/cases-garage"),
@@ -139,7 +139,7 @@ try {
   await waitPath(admin.page, "/");
   await waitHomeReady(admin.page);
   await admin.page.getByTestId("ecosystem-node-sec-garage").locator("h3").click();
-  await admin.page.getByTestId("home-card-garage-cases").locator("a").click();
+  await admin.page.getByTestId("home-card-cases-garage").locator("a").click();
   await waitPath(admin.page, "/cases-garage");
   await admin.page.getByRole("button", { name: "Trang chủ" }).first().click();
   check("B1 bấm Trang chủ từ trang con về /", await waitPath(admin.page, "/"), pathOf(admin.page));
