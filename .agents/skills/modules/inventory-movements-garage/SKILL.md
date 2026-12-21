@@ -154,3 +154,10 @@ Trang `/garage-stock-balances` có thêm hai tab, chỉ hiện khi có quyền `
 - Dòng phiếu nhập có cột "Hóa đơn" (Có/Không, mặc định Có) khi config đặt `lineInvoice: true`: `GoodsReceiptInvoiceCell`, và hai nút áp cho mọi dòng `GoodsReceiptInvoiceBulk` (hiện khi trên một dòng). Gửi `hasInvoice` trong payload.
 - Form đơn mua garage điền sẵn chi nhánh mặc định qua `useV2GarageDefaultBranchQuery` và prop `defaultBranch` của core procurement; phiếu nhập lấy theo đơn mua. Đề nghị mua ẩn ô chi nhánh, server tự điền.
 - `docType` `garage_stock_voucher` mở chứng từ kho từ màn khác (mini view).
+
+## Quyền mở chi tiết theo loại phiếu (2026-12-21, KINDU-5649)
+
+- Trang `/garage-stock-vouchers` chặn bằng `garage_stock_vouchers:read`, nhưng endpoint chi tiết của API tách resource theo loại: `OTHER_RECEIPT` cần `garage_stock_receipts:read`, `ISSUE` cần `garage_stock_issues:read`, `ADJUSTMENT` cần `garage_stock_adjustments:read`. `PURCHASE_RECEIPT` vẫn theo `garage_goods_receipts` của core goods-receipts.
+- Nguồn map duy nhất: `getGarageStockVoucherDetailRequirement` ở `@/v2/shared/utils/garageStockVoucherPermission`. Module bọc lại bằng `garageStockVoucherDetailPermission.ts`; hook `useGarageStockVouchersPage` dùng `useV2PermissionChecker` để không mở drawer và bỏ menu dòng khi thiếu quyền (dòng vẫn hiện trong danh sách).
+- Mini-view / drawer toàn cục: `canOpenMiniViewDoc(docType, tabKey)` trong `miniViewPermissions.ts`, dùng ở `useV2GlobalDocumentDrawerStore.openGlobalDocument`; `garage_stock_voucher` kiểm thêm quyền theo `tabKey`.
+- `V2ErpResource` đã có `GARAGE_STOCK_RECEIPTS` và `GARAGE_STOCK_ADJUSTMENTS` (khớp enum API). Web chưa có UI tạo/sửa hai loại này.
