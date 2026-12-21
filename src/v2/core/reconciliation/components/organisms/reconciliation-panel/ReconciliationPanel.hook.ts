@@ -42,6 +42,11 @@ export function useReconciliationPanel(
     setPage(1);
     clearFeedback();
   }, [clearFeedback]);
+  // Lỗi của lệnh vừa bị từ chối thuộc tab đã gửi lệnh; đổi tab thì xóa.
+  const changeTab = (next: string) => {
+    setTab(next);
+    clearFeedback();
+  };
   const scope = port.queryKey.join("|");
   React.useEffect(() => reset, [scope, reset]);
   const refresh = () => {
@@ -115,7 +120,7 @@ export function useReconciliationPanel(
     /** Lỗi có mã của lệnh vừa bị từ chối. */
     issues: feedback.issues,
     tab,
-    setTab,
+    setTab: changeTab,
     selected,
     setSelected,
     confirming,

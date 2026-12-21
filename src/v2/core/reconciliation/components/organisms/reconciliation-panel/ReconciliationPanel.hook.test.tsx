@@ -100,4 +100,38 @@ describe("useReconciliationPanel", () => {
     act(() => result.current.downloadResult!(batch));
     expect(port.downloadResult).toHaveBeenCalledWith(batch);
   });
+
+  it("lệnh bị từ chối thì giữ issues; đổi tab thì xóa", async () => {
+    const port = makePort("bank");
+    const issue = {
+      code: "RECONCILIATION_STALE",
+      severity: "error" as const,
+      message: "đã đổi sau khi xem trước",
+      ref: null,
+      rowNumber: 8,
+    };
+    port.discard = vi.fn(async () => {
+      throw { response: { status: 400, data: { issues: [issue] } } };
+    });
+    const { result } = setup(port);
+    act(() => result.current.setTab("history"));
+    await act(async () => {
+      await result.current.discard!({
+        id: "b1",
+        kind: "UPLOAD",
+        status: "PREVIEWED",
+        dateFrom: null,
+        dateTo: null,
+        fileName: "a.xlsx",
+        changeCount: 1,
+        actorName: null,
+        createdAt: "2026-12-21T00:00:00Z",
+      });
+    });
+    expect(result.current.issues).toEqual([issue]);
+
+    act(() => result.current.setTab("file"));
+    expect(result.current.tab).toBe("file");
+    expect(result.current.issues).toEqual([]);
+  });
 });

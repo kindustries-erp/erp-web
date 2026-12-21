@@ -974,11 +974,7 @@ try {
     });
     await openReconcile(small);
     await small.getByRole("button", { name: "Tải file Excel" }).waitFor();
-    const wait = posted(small, "/reconciliation/preview");
-    await small
-      .locator("input[type=file]")
-      .setInputFiles(`${SHOTS}doi-chieu-sua.xlsx`);
-    await wait;
+    const { batchId: mobileBatch } = await uploadEdited(small);
     const apply = small.getByRole("button", { name: /^Áp dụng/ });
     await apply.waitFor();
     await shot(small, "mobile-preview");
@@ -986,6 +982,8 @@ try {
       "E2 đối chiếu ở 390px",
       (await inFooter(small, apply)) && !(await overflowX(small)),
     );
+    // Không để lô "Chưa áp dụng" của bước này lại trong lịch sử.
+    await api("POST", `${RECON}/${mobileBatch}/discard`);
   });
   await step("E3 mục liên kết và icon giải thích ở 390px", small, async () => {
     await small.goto(drawerUrl, { waitUntil: "domcontentloaded" });
