@@ -31,6 +31,7 @@ export const TabBarPillViewDesktop: React.FC<TabBarPillViewProps> = ({
   stretch,
 }) => {
   const { t } = useV2Translation();
+  const [isDraggingTabs, setIsDraggingTabs] = React.useState(false);
   const subContainerRef = React.useRef<HTMLDivElement>(null);
   const subIndicatorRef = React.useRef<HTMLDivElement>(null);
   const headerContainerRef = React.useRef<HTMLDivElement>(null);
@@ -48,7 +49,7 @@ export const TabBarPillViewDesktop: React.FC<TabBarPillViewProps> = ({
     containerRef: headerContainerRef,
     indicatorRef: headerIndicatorRef,
     activeKey,
-    enabled: variant === V2TabBarVariant.HEADER,
+    enabled: variant === V2TabBarVariant.HEADER && !isDraggingTabs,
     extraDeps: [tabs],
   });
 
@@ -127,7 +128,10 @@ export const TabBarPillViewDesktop: React.FC<TabBarPillViewProps> = ({
             role="presentation"
             aria-hidden="true"
             data-tabs-indicator
-            className="pointer-events-none absolute rounded-md border will-change-[left,width] transition-all duration-200 ease-out z-0"
+            className={cn(
+              "pointer-events-none absolute rounded-md border will-change-[left,width] transition-all duration-200 ease-out z-0",
+              isDraggingTabs && "!opacity-0 transition-none",
+            )}
             style={{
               width: 0,
               opacity: 0,
@@ -147,6 +151,8 @@ export const TabBarPillViewDesktop: React.FC<TabBarPillViewProps> = ({
               onTabsReorder={onTabsReorder}
               compact={compact}
               tooltipSide={tooltipSide}
+              forceActiveBg={isDraggingTabs}
+              onDraggingChange={setIsDraggingTabs}
             />
           ) : (
             renderPillItems(V2TabBarVariant.HEADER)

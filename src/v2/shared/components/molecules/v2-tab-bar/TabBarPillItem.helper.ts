@@ -42,8 +42,9 @@ export function getPillContainerCls(params: {
   isActive: boolean;
   compact: boolean;
   isPinned: boolean;
+  forceActiveBg?: boolean;
 }): string {
-  const { variant, isActive, compact, isPinned } = params;
+  const { variant, isActive, compact, isPinned, forceActiveBg } = params;
 
   if (variant === V2TabBarVariant.HEADER) {
     const sizeCls = compact
@@ -54,8 +55,12 @@ export function getPillContainerCls(params: {
         ? "h-7 w-7 px-0 justify-center text-xs"
         : "h-7 px-3 py-0 text-xs";
 
+    const activeBgCls = forceActiveBg
+      ? "bg-[color:var(--tab-pill-active-bg,#0f172a)] border border-[color:var(--tab-pill-active-border,transparent)] shadow-[var(--tab-pill-active-shadow,0_1px_2px_rgba(15,23,42,0.08))] hover:bg-[color:var(--tab-pill-active-bg,#0f172a)] transition-none"
+      : "bg-transparent hover:bg-transparent transition-colors duration-150";
+
     return isActive
-      ? `relative z-10 ${sizeCls} rounded-md font-semibold text-[color:var(--tab-pill-active-fg,#ffffff)] bg-transparent hover:bg-transparent hover:text-[color:var(--tab-pill-active-fg,#ffffff)] transition-colors duration-150`
+      ? `relative z-10 ${sizeCls} rounded-md font-semibold text-[color:var(--tab-pill-active-fg,#ffffff)] ${activeBgCls} hover:text-[color:var(--tab-pill-active-fg,#ffffff)]`
       : `relative z-10 ${sizeCls} rounded-md font-medium text-[color:var(--tab-pill-inactive-fg,var(--muted-fg))] hover:text-[color:var(--tab-pill-hover-fg,var(--foreground))] hover:bg-[color:var(--tab-pill-hover-bg,var(--surface-hover))] transition-colors duration-150`;
   }
 

@@ -39,10 +39,27 @@ export function useSlidingTabIndicator({
     indicator.style.top = `${activeEl.offsetTop}px`;
   }, [enabled, containerRef, indicatorRef]);
 
+  const wasEnabledRef = React.useRef(enabled);
+
   React.useLayoutEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      wasEnabledRef.current = false;
+      return;
+    }
+    const indicator = indicatorRef.current;
+    const justReEnabled = !wasEnabledRef.current;
+    wasEnabledRef.current = true;
+
+    if (justReEnabled && indicator) {
+      indicator.style.transition = "none";
+      updateIndicator();
+      void indicator.offsetWidth;
+      indicator.style.transition = "";
+      return;
+    }
+
     updateIndicator();
-  }, [enabled, activeKey, updateIndicator, ...extraDeps]);
+  }, [enabled, activeKey, updateIndicator, indicatorRef, ...extraDeps]);
 
   React.useLayoutEffect(() => {
     if (!enabled) return;
