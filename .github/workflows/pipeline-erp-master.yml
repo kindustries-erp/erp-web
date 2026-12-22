@@ -1,10 +1,26 @@
 name: Pipeline Web — erp-master via Komodo
 
 on:
+  # Commit chỉ đổi tri thức agent hoặc markdown thì không build, không deploy
+  # (.dockerignore đã loại .agents/ và *.md khỏi image).
   push:
     branches: [erp-master]
+    paths:
+      - "**"
+      - "!.agents/**"
+      - "!.claude/**"
+      - "!.codex/**"
+      - "!.trae/**"
+      - "!**/*.md"
   pull_request:
     branches: [erp-master]
+    paths:
+      - "**"
+      - "!.agents/**"
+      - "!.claude/**"
+      - "!.codex/**"
+      - "!.trae/**"
+      - "!**/*.md"
   workflow_dispatch:
 
 env:
@@ -12,14 +28,20 @@ env:
   IMAGE_NAME: ghcr.io/kindustries-erp/erp-web-master
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
+# PR: run mới hủy cả run cũ cùng nhánh. Push: mỗi run một group (không chờ nhau ở cấp run);
+# job static/test/image có concurrency riêng nên push mới hủy các job đó của run cũ.
+# Deploy chỉ xếp hàng, không bao giờ bị hủy giữa chừng.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   static:
     name: Type, Lint & Format
     runs-on: ubuntu-latest
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-static
+      cancel-in-progress: ${{ github.event_name == 'push' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -55,9 +77,18 @@ jobs:
             ${{ runner.os }}-check-ci-${{ hashFiles('**/bun.lock', 'tsconfig.json') }}-
       - run: bun run check:ci
 
+  # Chi phí chính là dựng jsdom + import cho từng file (≈1460 file), không phải thời gian test;
+  # chia 4 shard chạy song song trên 4 runner.
   test:
-    name: Unit tests
+    name: Unit tests (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-test-${{ matrix.shard }}
+      cancel-in-progress: ${{ github.event_name == 'push' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -81,7 +112,8 @@ jobs:
             sleep 2
             bun install --frozen-lockfile
           )
-      - run: bun run test
+      # Gọi thẳng vitest: `bun run test --shard=…` làm rơi cờ --shard.
+      - run: bunx vitest --run --shard=${{ matrix.shard }}/4
 
   # Docker build (push) already runs `tsc && vite build`; only PRs need a standalone build check.
   build-check:
@@ -118,6 +150,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-image
+      cancel-in-progress: true
     permissions:
       contents: read
       packages: write
@@ -154,6 +189,9 @@ jobs:
     needs: [static, test, build-and-push]
     timeout-minutes: 20
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-deploy-${{ matrix.target.host }}
+      cancel-in-progress: false
     strategy:
       fail-fast: false
       matrix:
