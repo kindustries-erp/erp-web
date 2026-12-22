@@ -1,8 +1,6 @@
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
-import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import type {
   ReconciliationBatch,
   ReconciliationPort,
@@ -10,6 +8,7 @@ import type {
 } from "../../../domain/types/reconciliation.types";
 import { defaultSelection } from "../../../domain/rules/reconciliationChange.rule";
 import { scopedReconciliationText } from "../../../domain/rules/reconciliationText.rule";
+import { useReconciliationFeedback } from "./ReconciliationPanel.feedback";
 
 /**
  * State và thao tác đối chiếu. Người gọi giữ hook để đặt nút "Áp dụng" ở footer drawer.
@@ -20,13 +19,17 @@ export function useReconciliationPanel(
   enabled = true,
 ) {
   const { t } = useV2Translation();
-  const showToast = useV2ToastStore((s) => s.showToast);
   const client = useQueryClient();
   const [page, setPage] = React.useState(1);
   const [preview, setPreview] = React.useState<ReconciliationDiff | null>(null);
   const [tab, setTab] = React.useState("file");
   const [selected, setSelected] = React.useState<string[]>([]);
   const [confirming, setConfirming] = React.useState(false);
+  // Drawer xem trước toàn bộ file (module trả `review`): tự mở sau upload, đóng rồi mở lại được.
+  const [reviewOpen, setReviewOpen] = React.useState(false);
+  const k = scopedReconciliationText(t, port.textScope);
+  const { fail, done, ...feedback } = useReconciliationFeedback(k);
+  const clearFeedback = feedback.clear;
   // Tăng mỗi lần đóng hoặc đổi nguồn: upload trả về muộn của lượt cũ thì bỏ.
   const session = React.useRef(0);
   const reset = React.useCallback(() => {
@@ -34,18 +37,18 @@ export function useReconciliationPanel(
     setPreview(null);
     setSelected([]);
     setConfirming(false);
+    setReviewOpen(false);
     setTab("file");
     setPage(1);
-  }, []);
+    clearFeedback();
+  }, [clearFeedback]);
+  // Lỗi của lệnh vừa bị từ chối thuộc tab đã gửi lệnh; đổi tab thì xóa.
+  const changeTab = (next: string) => {
+    setTab(next);
+    clearFeedback();
+  };
   const scope = port.queryKey.join("|");
   React.useEffect(() => reset, [scope, reset]);
-  const k = scopedReconciliationText(t, port.textScope);
-  const fail = (key: string) => (error: unknown) =>
-    showToast({
-      title: extractV2ApiError(error, k(key)),
-      variant: "destructive",
-    });
-  const done = (title: string) => showToast({ title, variant: "success" });
   const refresh = () => {
     void client.invalidateQueries({ queryKey: port.queryKey });
     port.onDataChanged();
@@ -70,11 +73,12 @@ export function useReconciliationPanel(
       setPreview(null);
       return session.current;
     },
-    onSuccess: (data, _file, started) => {
+    onSuccess: (data, file, started) => {
       void client.invalidateQueries({ queryKey: port.queryKey });
       if (started !== session.current) return;
-      setPreview(data);
+      setPreview({ ...data, fileName: data.fileName ?? file.name });
       setSelected(defaultSelection(data.changes));
+      setReviewOpen(!!data.review);
     },
     onError: fail("upload.error"),
   });
@@ -83,12 +87,14 @@ export function useReconciliationPanel(
     onSuccess: ({ applied }) => {
       done(k("preview.applied", { count: applied }));
       setPreview(null);
+      setReviewOpen(false);
       refresh();
     },
-    // 409: số liệu đã đổi, bản xem trước không còn dùng được.
+    // Số liệu đã đổi (issue `RECONCILIATION_STALE`): bản xem trước không còn dùng được.
     onError: (error) => {
       fail("preview.applyError")(error);
       setPreview(null);
+      setReviewOpen(false);
     },
   });
   const reverting = useMutation({
@@ -100,23 +106,36 @@ export function useReconciliationPanel(
     onError: fail("revert.error"),
   });
 
-  const settle = (promise: Promise<unknown>) =>
-    promise.then(
-      () => true,
-      () => false,
-    );
-
+  const discarding = useMutation({
+    mutationFn: (batch: ReconciliationBatch) => port.discard!(batch.id),
+    onSuccess: () => {
+      done(k("history.discardDone"));
+      void client.invalidateQueries({ queryKey: port.queryKey });
+    },
+    onError: fail("history.discardError"),
+  });
   return {
     /** Phạm vi chữ của module, để panel đặt vào context. */
     textScope: port.textScope,
+    /** Lỗi có mã của lệnh vừa bị từ chối. */
+    issues: feedback.issues,
     tab,
-    setTab,
+    setTab: changeTab,
     selected,
     setSelected,
     confirming,
     setConfirming,
-    /** Đang xem trước và còn mục để áp. */
-    canApply: tab === "file" && !!preview?.changes.length,
+    /**
+     * Đang xem trước và còn mục để áp. Có `review` thì nút áp dụng nằm trong drawer xem trước,
+     * người gọi không đặt nút ở footer (module có `review` phải truyền `reviewView` cho panel).
+     */
+    canApply: tab === "file" && !!preview?.changes.length && !preview.review,
+    reviewOpen: reviewOpen && !!preview?.review,
+    openReview: () => setReviewOpen(true),
+    closeReview: () => {
+      setReviewOpen(false);
+      setConfirming(false);
+    },
     /** Đóng drawer: bỏ bản xem trước đang dở và về trang lịch sử đầu. */
     reset,
     preview,
@@ -125,9 +144,9 @@ export function useReconciliationPanel(
     uploading,
     applying,
     reverting,
+    discarding,
     setPage,
-    reject: () =>
-      showToast({ title: k("upload.rejected"), variant: "destructive" }),
+    reject: () => feedback.reject(k("upload.rejected")),
     apply: (ids: string[]) => settle(applying.mutateAsync(ids)),
     revert: (batch: ReconciliationBatch) =>
       settle(reverting.mutateAsync(batch)),
@@ -138,8 +157,22 @@ export function useReconciliationPanel(
       }),
     download: (batch: ReconciliationBatch) =>
       void port.downloadFile(batch).catch(fail("history.downloadError")),
+    /** Thao tác tùy module: không có trong port thì panel ẩn. */
+    discard: port.discard
+      ? (batch: ReconciliationBatch) => settle(discarding.mutateAsync(batch))
+      : undefined,
+    downloadResult: port.downloadResult
+      ? (batch: ReconciliationBatch) =>
+          void port.downloadResult!(batch).catch(fail("history.downloadError"))
+      : undefined,
   };
 }
+
+const settle = (promise: Promise<unknown>) =>
+  promise.then(
+    () => true,
+    () => false,
+  );
 
 export type ReconciliationPanelState = ReturnType<
   typeof useReconciliationPanel

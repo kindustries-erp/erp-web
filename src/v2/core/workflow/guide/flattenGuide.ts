@@ -148,16 +148,7 @@ export function flattenGuide(document: GuideDocument): GuideUnit[] {
     });
   });
 
-  const head: GuideUnit[] = [
-    {
-      id: "doc-title",
-      keepWithNext: false,
-      content: {
-        kind: "docTitle",
-        title: document.title,
-        subtitle: document.subtitle,
-      },
-    },
+  const tocUnits: GuideUnit[] = [
     {
       id: "toc-title",
       keepWithNext: true,
@@ -168,6 +159,19 @@ export function flattenGuide(document: GuideDocument): GuideUnit[] {
       keepWithNext: false,
       content,
     })),
+  ];
+
+  const head: GuideUnit[] = [
+    {
+      id: "doc-title",
+      keepWithNext: false,
+      content: {
+        kind: "docTitle",
+        title: document.title,
+        subtitle: document.subtitle,
+      },
+    },
+    ...(document.tocTitle ? tocUnits : []),
   ];
 
   return [...head, ...body];

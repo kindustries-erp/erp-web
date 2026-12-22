@@ -44,7 +44,8 @@ export const V2ColumnHeaderFilter: React.FC<V2ColumnHeaderFilterProps> = (
     selected.length > 0 ||
     search.trim() !== "" ||
     Boolean(operator) ||
-    Boolean(dateRange?.from || dateRange?.to);
+    Boolean(dateRange?.from || dateRange?.to) ||
+    Boolean(props.linkedSelected?.length);
   const isSortActive = sort !== TableSortState.NONE;
   const sortMeta = getSortMeta(props.valueType);
   const sortIcon =

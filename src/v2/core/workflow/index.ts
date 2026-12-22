@@ -2,10 +2,25 @@ import "./workflowCanvas.locale";
 
 export * from "./workflowTypes";
 export { WorkflowCanvas } from "./WorkflowCanvas";
+export { WorkflowCardAction as WorkflowCardOverlay } from "./WorkflowCardAction";
+export type {
+  WorkflowCardAction,
+  WorkflowCardActions,
+} from "./workflowCardAction.type";
+export {
+  WorkflowCanvasVariant,
+  type WorkflowCanvasProps,
+  type WorkflowCardMenuEvent,
+} from "./WorkflowCanvas.type";
+export { canvasBounds } from "./canvasBounds";
+export { buildWorkflowFileName } from "./useWorkflowExport";
+export { useWorkflowPdf } from "./useWorkflowPdf";
 export type { WorkflowCanvasOption } from "./WorkflowCanvasToolbar";
 export { WORKFLOW_BUSINESS_COLORS } from "./workflowPalette";
 export type {
   GuideContent,
+  GuideDocument,
+  GuideSection,
   GuideSource,
   GeneratedGuideSection,
   StaticGuideBlock,

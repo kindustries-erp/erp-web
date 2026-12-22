@@ -43,6 +43,14 @@ export interface StockVoucherLine {
 /** Chi tiết chứng từ kho (đầu phiếu và các dòng) */
 export interface StockVoucherDetail extends Omit<StockVoucherRow, "type"> {
   lines: StockVoucherLine[];
+  /** Chứng từ sinh ra phiếu (phiếu xuất theo phiếu dịch vụ); phiếu tạo tay để trống */
+  sourceType?: string | null;
+  sourceId?: string | null;
+  /** Mã chứng từ nguồn để hiển thị, ví dụ số phiếu dịch vụ */
+  sourceCode?: string | null;
+  /** Lý do phiếu sinh tự động còn ở nháp: `INSUFFICIENT_STOCK`, `ITEM_NOT_IN_CATALOG` */
+  pendingReason?: string | null;
+  pendingItemCodes?: string[];
 }
 
 export interface StockVoucherListResult {

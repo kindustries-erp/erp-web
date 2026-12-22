@@ -28,11 +28,13 @@ export function buildCreatePayload(active: {
   draft: GarageCaseEntryDraft;
   caseCode: string;
   config: GarageCaseConfigDraft;
+  branchId?: string;
 }): GarageCaseCreatePayload {
   const payload: GarageCaseCreatePayload = {
     ...buildGarageCaseCreatePayload(active.draft),
   };
   if (active.config.categoryId) payload.categoryId = active.config.categoryId;
+  if (active.branchId) payload.branchId = active.branchId;
   const code = active.caseCode.trim();
   if (code) payload.caseCode = code;
   return payload;

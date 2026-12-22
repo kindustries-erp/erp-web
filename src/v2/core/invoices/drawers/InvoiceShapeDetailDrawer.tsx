@@ -4,69 +4,21 @@ import {
   V2DrawerSize,
   V2StandardDrawer,
 } from "@/v2/shared/components";
-import type { DrawerAction } from "@/v2/shared/components/organisms/v2-standard-drawer";
+import { V2DrawerLayout } from "@/v2/shared/components/organisms/v2-standard-drawer";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import type { V2FilterOption } from "@/v2/shared/types/v2-table";
-import type {
-  InvoiceBranchRef,
-  InvoiceDetailMode,
-  InvoiceDetailTabKey,
-  InvoiceRow,
-  UpdateInvoicePayload,
-} from "../domain/invoice.types";
+import { InvoiceTaxStatusBadge } from "../components/molecules/invoice-tax-status-badge";
+import type { InvoiceDetailTabKey } from "../domain/invoice.types";
+import { mainTabOf, subTabOf } from "./invoiceDrawerTabs.rule";
 import { buildInvoiceDrawerActions } from "./InvoiceShapeDetailDrawer.actions";
+import { EMPTY_INVOICE } from "./InvoiceShapeDetailDrawer.data";
 import { useInvoiceShapeDetailDrawer } from "./InvoiceShapeDetailDrawer.hook";
 import { useInvoiceDrawerTabs } from "./InvoiceShapeDetailDrawer.tabs";
+import type { InvoiceShapeDetailDrawerProps } from "./InvoiceShapeDetailDrawer.type";
 
-/** Tab Cấn trừ & liên kết do module cấp. */
-export interface InvoiceDrawerNetoffTab {
-  content: React.ReactNode;
-  /** Nút ở footer khi đang mở tab này. */
-  actions?: DrawerAction[];
-  /** Còn phiếu nháp chưa cấn: đóng drawer phải hỏi. */
-  dirty?: boolean;
-}
+export type * from "./InvoiceShapeDetailDrawer.type";
 
-export interface InvoiceShapeDetailDrawerProps {
-  invoice?: InvoiceRow;
-  invoiceId?: string;
-  loading?: boolean;
-  error?: string | null;
-  open: boolean;
-  onClose: () => void;
-  initialTab?: InvoiceDetailTabKey;
-  mode?: InvoiceDetailMode;
-  branchOptions?: V2FilterOption[];
-  branchMap?: ReadonlyMap<string, InvoiceBranchRef>;
-  canEdit?: boolean;
-  saving?: boolean;
-  onSave?: (payload: UpdateInvoicePayload) => Promise<void>;
-  /** Không truyền thì không có tab Cấn trừ & liên kết. */
-  netoffTab?: InvoiceDrawerNetoffTab;
-  onTabChange?: (tab: string) => void;
-}
-
-const EMPTY_INVOICE: InvoiceRow = {
-  id: "",
-  direction: "IN",
-  invoiceNo: "",
-  serialNo: "",
-  invoiceDate: "",
-  partner: "",
-  taxCode: "",
-  taxTab: "new",
-  branchId: "",
-  preVat: 0,
-  vat: 0,
-  total: 0,
-  paid: 0,
-  posting: "UNPOSTED",
-  note: "",
-  status: "ISSUED",
-};
-
-/** Drawer chi tiết & chỉnh sửa nhanh hóa đơn V2: Thông tin, Đối tượng, Tài liệu */
+/** Drawer hóa đơn V2: hai cột, ba tab chính (Chi tiết, theo đối tác, Lịch sử) và tab con. */
 export const InvoiceShapeDetailDrawer: React.FC<
   InvoiceShapeDetailDrawerProps
 > = ({
@@ -84,7 +36,13 @@ export const InvoiceShapeDetailDrawer: React.FC<
   saving = false,
   onSave,
   netoffTab,
+  panels,
+  menuItems,
+  originalPdfSection,
+  itemsState,
   onTabChange,
+  onOpenInvoice,
+  matching,
 }) => {
   const { t } = useV2Translation();
   const { isMobile } = useViewport();
@@ -96,18 +54,36 @@ export const InvoiceShapeDetailDrawer: React.FC<
     initialTab,
     onSave,
   );
+  // Tab con hoặc tab chính bị ẩn (thiếu quyền, module không cấp) thì về Chi tiết hóa đơn.
+  const hidden =
+    (subTabOf(state.tab) === "accounting" && !panels?.accounting) ||
+    (subTabOf(state.tab) === "linked" && !panels?.traceability && !netoffTab) ||
+    (state.tab === "history" && !panels?.history);
+  const visibleTab = hidden ? "info" : state.tab;
+  const activeTab =
+    (visibleTab === "partnerLines" && !panels?.partnerLines) ||
+    (visibleTab === "partnerDebt" && !panels?.partnerDebt)
+      ? "partner"
+      : visibleTab;
+  const changeTab = (next: InvoiceDetailTabKey) => {
+    state.setTab(next);
+    onTabChange?.(next);
+  };
   const builtTabs = useInvoiceDrawerTabs({
     invoice: resolvedInvoice,
     state,
+    tab: activeTab,
+    onTabChange: changeTab,
     branchOptions,
     branchMap,
-    netoffContent: netoffTab?.content,
+    netoffTab,
+    panels,
+    originalPdfSection,
+    itemsState,
+    onOpenInvoice,
+    matching,
   });
   const tabs = invoice ? builtTabs : [];
-  // Tab Cấn trừ bị ẩn (không có quyền) thì quay về Thông tin, không để trống.
-  const activeTab = tabs.some((item) => item.key === state.tab)
-    ? state.tab
-    : "info";
   const dirty = state.dirty || !!netoffTab?.dirty;
   const editable =
     Boolean(invoice) && canEdit && !!onSave && invoice?.status !== "CANCELLED";
@@ -158,27 +134,40 @@ export const InvoiceShapeDetailDrawer: React.FC<
       }
       title={
         invoice
-          ? `${t("v2.invoices.detail.titlePrefix", "Hóa đơn")} ${number}`
+          ? `${t("v2.invoices.detail.titlePrefix", "Thông tin nội bộ")}: ${invoice.invoiceNo}`
           : t("v2.financeInvoiceSync.detail.title", "Chi tiết hóa đơn")
       }
       subtitle={invoice?.partner}
       titleExtra={
         invoice ? (
-          <V2Badge variant={state.isPosted ? "success" : "warning"}>
-            {state.isPosted
-              ? t("v2.invoices.status.posted", "Đã hạch toán")
-              : t("v2.invoices.status.unposted", "Chưa hạch toán")}
-          </V2Badge>
+          <span className="inline-flex items-center gap-1.5">
+            <InvoiceTaxStatusBadge invoice={invoice} />
+            <V2Badge variant={state.isPosted ? "success" : "warning"}>
+              {state.isPosted
+                ? t("v2.invoices.status.posted", "Đã hạch toán")
+                : t("v2.invoices.status.unposted", "Chưa hạch toán")}
+            </V2Badge>
+          </span>
         ) : undefined
       }
-      size={V2DrawerSize.MD}
+      size={V2DrawerSize.XL}
+      layout={V2DrawerLayout.TWO_COLUMNS}
+      collapsibleRightPanel
+      isRightPanelCollapsed={state.sideCollapsed}
+      onRightPanelCollapseChange={state.setSideCollapsed}
       tabs={tabs}
-      activeTabKey={activeTab}
+      activeTabKey={mainTabOf(activeTab)}
       onTabChange={(key) => {
-        state.setTab(key);
-        onTabChange?.(key);
+        changeTab(
+          key === "partner" || key === "history" ? key : state.detailTab,
+        );
       }}
       actions={actions}
+      actionDropdownItems={invoice ? menuItems : undefined}
+      actionDropdownTriggerLabel={t(
+        "v2.invoices.actionGroups.actions",
+        "Thao tác",
+      )}
     />
   );
 };

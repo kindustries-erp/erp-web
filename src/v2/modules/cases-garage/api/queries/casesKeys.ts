@@ -10,4 +10,6 @@ export const casesKeys = {
   detailResource: (id: string, resource: string) =>
     [...casesKeys.detail(id), resource] as const,
   configOptions: () => [...casesKeys.all, "config-options"] as const,
+  advisors: (search: string) =>
+    [...casesKeys.all, "advisors", search.trim()] as const,
 };

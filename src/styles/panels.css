@@ -309,7 +309,7 @@
 .partner-drawer-panel [data-radix-popper-content-wrapper] button,
 .partner-drawer-panel [role="combobox"],
 .partner-drawer-panel button {
-  font-size: calc(12px * var(--app-font-scale, 1));
+  font-size: calc(13px * var(--app-font-scale, 1));
 }
 .partner-drawer-panel input,
 .partner-drawer-panel textarea {
@@ -350,7 +350,7 @@
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 6px;
-  font-size: calc(11px * var(--app-font-scale, 1));
+  font-size: calc(12px * var(--app-font-scale, 1));
   font-weight: 700;
   color: var(--foreground);
 }
@@ -361,7 +361,7 @@
   color: var(--muted-fg);
   border-radius: 8px;
   padding: 4px 8px;
-  font-size: calc(11px * var(--app-font-scale, 1));
+  font-size: calc(12px * var(--app-font-scale, 1));
   font-weight: 600;
 }
 .partner-subitem-head button:hover,

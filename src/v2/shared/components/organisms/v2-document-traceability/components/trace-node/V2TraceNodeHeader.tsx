@@ -80,7 +80,7 @@ export function V2TraceNodeHeader(props: V2TraceNodeHeaderProps) {
           <V2Text
             as="span"
             className={cn(
-              "truncate font-mono text-[13px] font-bold",
+              "truncate font-mono text-base font-bold",
               displayDocNo
                 ? "text-foreground"
                 : "font-sans text-xs font-normal italic text-muted-fg",

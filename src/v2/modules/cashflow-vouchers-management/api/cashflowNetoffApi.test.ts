@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
+const http = vi.hoisted(() => ({ get: vi.fn(), request: vi.fn() }));
 vi.mock("@/v2/shared/api/v2HttpClient", () => ({ v2HttpClient: http }));
 
 import { cashflowNetoffApi } from "./cashflowNetoffApi";
@@ -50,5 +50,28 @@ describe("cashflowNetoffApi.partner", () => {
       overview: null,
       proposal: [],
     });
+  });
+});
+
+describe("cashflowNetoffApi lệnh ghi", () => {
+  it("chạy thử và ghi gửi cùng dòng; gỡ cũng có khóa chống ghi trùng", async () => {
+    http.request.mockReset();
+    http.request.mockResolvedValue({ data: { issues: [] } });
+    const command = {
+      sourceId: "v1",
+      lines: [{ targetId: "i1", amount: 5 }],
+    };
+    await cashflowNetoffApi.preview(command);
+    await cashflowNetoffApi.allocate(command);
+    await cashflowNetoffApi.reverse("a1");
+    const sent = http.request.mock.calls.map(([config]) => config);
+    const lines = [
+      { sourceId: "v1", targetType: "INVOICE", targetId: "i1", amount: 5 },
+    ];
+    expect(sent[0].data).toMatchObject({ lines, dryRun: true });
+    expect(sent[1].data).toMatchObject({ lines });
+    expect(sent[1].data).not.toHaveProperty("dryRun");
+    expect(sent[2].url).toMatch(/allocations\/a1\/reverse$/);
+    expect(sent.every((c) => c.headers["Idempotency-Key"])).toBe(true);
   });
 });

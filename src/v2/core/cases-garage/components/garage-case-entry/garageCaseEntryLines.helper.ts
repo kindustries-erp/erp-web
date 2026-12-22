@@ -2,7 +2,12 @@ import type {
   GarageCaseLine,
   GarageCaseLineChange,
   GarageCaseLinePayload,
+  GarageCaseOrigin,
 } from "../../cases";
+import {
+  garageLinePartsCost,
+  garageLineUnitCost,
+} from "./garageCaseEntryLineCost.helper";
 
 export const GARAGE_LINE_TYPE_PARTS = "PT";
 export const GARAGE_LINE_TYPE_SERVICE = "DV";
@@ -24,6 +29,8 @@ export interface GarageCaseEntryLineDraft {
   taxRate: number | null;
   lineDiscountAmount: number | null;
   laborHours: number | null;
+  /** Đơn giá vốn (một đơn vị); lưu thành `partsCost` theo nguồn phiếu. */
+  unitCost: number | null;
 }
 
 type TextKey =
@@ -38,7 +45,8 @@ type NumberKey =
   | "unitPrice"
   | "taxRate"
   | "lineDiscountAmount"
-  | "laborHours";
+  | "laborHours"
+  | "unitCost";
 
 const TEXT_KEYS: readonly TextKey[] = [
   "productTypeCode",
@@ -54,10 +62,11 @@ const NUMBER_KEYS: readonly NumberKey[] = [
   "taxRate",
   "lineDiscountAmount",
   "laborHours",
+  "unitCost",
 ];
 
 /**
- * Dòng mới chưa nhập gì (không mã, tên, diễn giải, ĐVT, kho, giá, chiết khấu, thuế, giờ công).
+ * Dòng mới chưa nhập gì (không mã, tên, diễn giải, ĐVT, kho, giá, giá vốn, chiết khấu, thuế, giờ công).
  * Số lượng mặc định 1 và loại mặc định không tính. Dòng trống không gửi lên và không báo lỗi.
  */
 export const isBlankGarageCaseLine = (draft: GarageCaseEntryLineDraft) =>
@@ -77,8 +86,10 @@ export const activeGarageCaseLines = (lines: GarageCaseLine[] = []) =>
     .filter((line) => !line.externalDeletedAt)
     .sort((a, b) => a.lineNumber - b.lineNumber);
 
+/** Nháp từ dòng đang lưu; `origin` quyết định cách đọc giá vốn (mặc định phiếu nhập ở ERP). */
 export function createGarageCaseLineDraft(
   line: GarageCaseLine,
+  origin?: GarageCaseOrigin,
 ): GarageCaseEntryLineDraft {
   return {
     key: line.id,
@@ -94,6 +105,7 @@ export function createGarageCaseLineDraft(
     taxRate: line.taxRate,
     lineDiscountAmount: line.lineDiscountAmount,
     laborHours: line.laborHours,
+    unitCost: garageLineUnitCost(line, origin),
   };
 }
 
@@ -114,6 +126,7 @@ export const createNewGarageCaseLineDraft = (
   taxRate: null,
   lineDiscountAmount: null,
   laborHours: null,
+  unitCost: null,
 });
 
 const n = (value: number | null | undefined) => value ?? 0;
@@ -145,7 +158,8 @@ export function sumGarageEntryLinesTotals(
 ) {
   const originals = activeGarageCaseLines(lines);
   const byId = new Map(originals.map((line) => [line.id, line]));
-  const rows = drafts ?? originals.map(createGarageCaseLineDraft);
+  const rows =
+    drafts ?? originals.map((line) => createGarageCaseLineDraft(line));
   let beforeTax = 0;
   let taxAmount = 0;
   let withTax = 0;
@@ -183,11 +197,12 @@ const isLineChanged = (
 const text = (value: string) => value.trim() || undefined;
 const num = (value: number | null | undefined) => value ?? undefined;
 
-/** Body đủ field của một dòng. Giữ giá vốn, phụ phí và (khi thiếu SL/đơn giá) tiền đang lưu. */
+/** Body đủ field của một dòng. Giá vốn theo nguồn phiếu; giữ phụ phí và (khi thiếu SL/đơn giá) tiền đang lưu. */
 export function buildGarageCaseLinePayload(
   draft: GarageCaseEntryLineDraft,
   lineNumber: number,
   original?: GarageCaseLine,
+  origin?: GarageCaseOrigin,
 ): GarageCaseLinePayload {
   const keepAmounts = draft.quantity === null || draft.unitPrice === null;
   return {
@@ -202,7 +217,7 @@ export function buildGarageCaseLinePayload(
     taxRate: num(draft.taxRate),
     lineDiscountAmount: num(draft.lineDiscountAmount),
     laborHours: num(draft.laborHours),
-    partsCost: num(original?.partsCost),
+    partsCost: garageLinePartsCost(draft, origin, original),
     surchargeAmount: num(original?.surchargeAmount),
     serviceAmount: keepAmounts ? num(original?.serviceAmount) : undefined,
     partsAmount: keepAmounts ? num(original?.partsAmount) : undefined,
@@ -214,6 +229,7 @@ export function buildGarageCaseLinePayload(
 export function buildGarageCaseLinesPlan(
   lines: GarageCaseLine[] | undefined,
   drafts: readonly GarageCaseEntryLineDraft[],
+  origin?: GarageCaseOrigin,
 ) {
   const originals = activeGarageCaseLines(lines);
   const byId = new Map(originals.map((line) => [line.id, line]));
@@ -222,10 +238,16 @@ export function buildGarageCaseLinesPlan(
   for (const draft of drafts) {
     const original = draft.lineId ? byId.get(draft.lineId) : undefined;
     if (!original) continue;
-    if (!isLineChanged(createGarageCaseLineDraft(original), draft)) continue;
+    if (!isLineChanged(createGarageCaseLineDraft(original, origin), draft))
+      continue;
     changedLines.push({
       lineId: original.id,
-      payload: buildGarageCaseLinePayload(draft, original.lineNumber, original),
+      payload: buildGarageCaseLinePayload(
+        draft,
+        original.lineNumber,
+        original,
+        origin,
+      ),
     });
   }
   const maxNumber = Math.max(0, ...originals.map((line) => line.lineNumber));
@@ -236,9 +258,21 @@ export function buildGarageCaseLinesPlan(
     changedLines,
     addedLines: drafts
       .filter((draft) => !draft.lineId && !isBlankGarageCaseLine(draft))
-      .map((draft, i) => buildGarageCaseLinePayload(draft, maxNumber + i + 1)),
+      .map((draft, i) =>
+        buildGarageCaseLinePayload(draft, maxNumber + i + 1, undefined, origin),
+      ),
   };
 }
+
+/** Áp chiết khấu % cho mọi dòng: tiền chiết khấu = SL × đơn giá × %. */
+export const applyGarageLinesDiscountPct = (
+  rows: readonly GarageCaseEntryLineDraft[],
+  pct: number,
+) =>
+  rows.map((row) => ({
+    ...row,
+    lineDiscountAmount: r2((n(row.quantity) * n(row.unitPrice) * pct) / 100),
+  }));
 
 /** Dòng sai: thiếu cả mã và tên, số âm, hoặc thuế suất trên 100 (bỏ qua dòng trống). Trả về khóa dòng. */
 export function validateGarageCaseLineDrafts(

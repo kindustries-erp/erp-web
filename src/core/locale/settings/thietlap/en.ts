@@ -167,4 +167,12 @@ export const thietlapEn = {
     debit: "Debit",
     credit: "Credit",
   },
+  garageDefaultBranch: {
+    label: "Garage default branch",
+    confirmTitle: "Change garage default branch",
+    confirmMessage:
+      "New purchase orders and service cases will be prefilled with {branch}. Saved documents stay unchanged.",
+    saved: "Garage default branch updated",
+    noPermission: "Requires permission to edit Accounting settings",
+  },
 };

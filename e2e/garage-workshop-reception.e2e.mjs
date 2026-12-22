@@ -6,6 +6,8 @@
 // E. UI: thẻ tiếp nhận biến mất, thẻ xe nằm ở cột Báo giá.
 // F. liên kết hai chiều: phiếu dịch vụ có dòng Phiếu tiếp nhận bấm mở phiếu tiếp nhận; phiếu tiếp nhận có dòng Phiếu dịch vụ bấm mở ngược lại.
 // G. Hạng mục: nhập thuế suất thì tự bật "Xuất hóa đơn"; Lưu thì API có quoteDetail.wantsInvoice; tắt tay thì lưu false dù còn thuế.
+// H. xe thêm bằng "Thêm xe mới" (workshop/track-new, INTAKE) rồi tạo phiếu dịch vụ (POST cases-garage) cùng biển số
+//    gõ khác kiểu: API trả `promoted`, dùng lại phiếu đó (cùng id, giữ mã, sang QUOTED), bảng chỉ một xe cùng biển.
 // Dữ liệu mang biển số E2ETN-*; `finally` xóa mềm phiếu dịch vụ, hủy/xóa phiếu tiếp nhận.
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL, E2E_ERP_BRANCH_ID, E2E_CHROME_PATH (tùy chọn).
 // Chạy: bun run e2e:garage-workshop-reception
@@ -93,6 +95,7 @@ const board = async () =>
 let RECEPTION = null;
 let CASE = null;
 let CASE_CODE = null;
+let CASE_H = null;
 
 const browser = await chromium.launch({
   executablePath: CHROME,
@@ -292,31 +295,107 @@ try {
     await btn("Lưu thay đổi").click();
     await invoice.waitFor({ state: "detached" });
   };
-  await btn("Chỉnh sửa").click();
-  await invoice.waitFor();
-  check("G1 chưa có thuế thì chưa bật", !(await invoice.isChecked()));
-  await btn("Thêm dòng").click();
-  const lines = page.getByTestId("garage-case-entry-lines");
-  await lines.getByLabel("Tên SP-DV").last().fill("E2E thay má phanh");
-  await lines.getByLabel("Đơn giá").last().fill("100000");
-  const tax = lines.locator("table").getByLabel("Thuế suất").last();
-  await tax.fill("8");
-  await tax.press("Tab");
-  check("G2 nhập thuế suất thì tự bật", await invoice.isChecked());
-  await invoice.scrollIntoViewIfNeeded();
-  await page.screenshot({ path: SHOTS + "case-wants-invoice.png" });
-  await save();
-  const on = await poll(wantsInvoice, (v) => v === true);
-  check("G3 Lưu: API trả wantsInvoice = true", on === true, on);
-  await btn("Chỉnh sửa").click();
-  await invoice.click();
-  await save();
-  const off = await poll(wantsInvoice, (v) => v === false);
-  check("G4 tắt tay: lưu false dù còn thuế", off === false, off);
+  // Lỗi ở G không chặn H (kiểm khác luồng): ghi FAIL rồi chạy tiếp.
+  try {
+    await btn("Chỉnh sửa").click();
+    await invoice.waitFor();
+    check("G1 chưa có thuế thì chưa bật", !(await invoice.isChecked()));
+    await btn("Thêm dòng").click();
+    const lines = page.getByTestId("garage-case-entry-lines");
+    await lines.getByLabel("Tên SP-DV").last().fill("E2E thay má phanh");
+    await lines.getByLabel("Đơn giá").last().fill("100000");
+    const tax = lines.locator("table").getByLabel("Thuế suất").last();
+    await tax.fill("8");
+    await tax.press("Tab");
+    check("G2 nhập thuế suất thì tự bật", await invoice.isChecked());
+    await invoice.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: SHOTS + "case-wants-invoice.png" });
+    await save();
+    const on = await poll(wantsInvoice, (v) => v === true);
+    check("G3 Lưu: API trả wantsInvoice = true", on === true, on);
+    await btn("Chỉnh sửa").click();
+    await invoice.click();
+    await save();
+    const off = await poll(wantsInvoice, (v) => v === false);
+    check("G4 tắt tay: lưu false dù còn thuế", off === false, off);
+  } catch (e) {
+    await page.screenshot({ path: SHOTS + "case-wants-invoice-fail.png" });
+    check("G lỗi", false, e?.message ?? e);
+  }
   await ctx.close();
+
+  // ── H. "Thêm xe mới" rồi tạo phiếu dịch vụ cùng biển số ────────────────
+  const plateH = `${PLATE}H`;
+  const tracked = await api("POST", "/workshop/track-new", {
+    licensePlate: plateH,
+    customerName: "E2E Tiếp nhận xưởng",
+  });
+  CASE_H = tracked.d?.caseId ?? null;
+  check(
+    "H1 Thêm xe mới: xe ở Tiếp nhận trên bảng",
+    tracked.status < 300 && tracked.d?.status === "INTAKE",
+    JSON.stringify({ status: tracked.status, caseStatus: tracked.d?.status }),
+  );
+  const direct = await fetch(`${API}/api/v2/cases-garage`, {
+    method: "POST",
+    headers: H,
+    body: JSON.stringify({
+      // Gõ thường và thêm gạch vẫn là một xe.
+      licensePlate: plateH.toLowerCase().replace("e2etn", "e2etn-"),
+      customerName: "E2E Tiếp nhận xưởng",
+      customerPhone: "84964468870",
+      requestDescription: "E2E báo giá trực tiếp",
+      services: [{ productName: "E2E thay dầu", quantity: 1, unitPrice: 1 }],
+    }),
+  });
+  const directBody = await direct.json().catch(() => null);
+  const directId = directBody?.data?.id ?? null;
+  check(
+    "H2 tạo phiếu dịch vụ cùng biển: dùng lại phiếu đó (promoted, cùng id, giữ mã)",
+    direct.status < 300 &&
+      directBody?.promoted === true &&
+      directId === CASE_H &&
+      directBody?.data?.caseCode === tracked.d?.caseCode,
+    JSON.stringify({
+      status: direct.status,
+      promoted: directBody?.promoted,
+      id: directId,
+      CASE_H,
+    }),
+  );
+  if (directId && directId !== CASE_H) {
+    await api("DELETE", `/${directId}`);
+  }
+  // Biển số lưu theo chữ gõ trên form: tìm theo phần số, so sau khi chuẩn hóa.
+  const norm = (v) =>
+    String(v ?? "")
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, "");
+  const bH = await poll(
+    async () =>
+      (
+        await api(
+          "GET",
+          `/workshop/board?pageSize=200&search=${plateH.replace("E2ETN-", "")}`,
+        )
+      ).d,
+    (b) => b?.items?.some((i) => i.id === CASE_H && i.status === "QUOTED"),
+  );
+  check(
+    "H3 phiếu sang Báo giá, có dòng hạng mục, bảng chỉ một xe cùng biển",
+    directBody?.data?.status === "QUOTED" &&
+      directBody?.data?.services?.length === 1 &&
+      (bH?.items ?? []).filter((i) => norm(i.licensePlate) === norm(plateH))
+        .length === 1,
+    JSON.stringify(bH?.items?.map((i) => [i.caseCode, i.status])),
+  );
 } catch (e) {
   check("Lỗi ngoài dự kiến", false, e?.message ?? e);
 } finally {
+  if (CASE_H) {
+    const del = await api("DELETE", `/${CASE_H}`);
+    check("Z0 dọn phiếu H", del.status < 300, del.status);
+  }
   if (CASE) {
     const del = await api("DELETE", `/${CASE}`);
     check("Z1 dọn phiếu dịch vụ", del.status < 300, del.status);

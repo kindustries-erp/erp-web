@@ -18,6 +18,7 @@ import { formatNumberOptionLabel } from "@/v2/shared/utils/v2TableFormat";
 import type { V2HeaderFilters } from "../hooks/V2StandardTable.filter.hook";
 import type { V2TableState } from "../hooks/V2StandardTable.state.hook";
 import type { V2Column } from "../V2StandardTable.type";
+import { linkedFilterKeys, linkedFilterProps } from "../utils/v2LinkedFilter";
 
 const UTILITY_COLUMN_IDS = new Set(["__expand", "__selection", "__index"]);
 
@@ -97,7 +98,7 @@ function V2TableHeaderCellInner<T>({
         onOperatorChange={(filter) => state.setColumnOperator(key, filter)}
         dateRange={query.dateRanges[key]}
         onDateRangeChange={(range) => state.setDateRange(key, range)}
-        onClear={() => state.clearColumn(key)}
+        onClear={() => state.clearColumn(key, ...linkedFilterKeys(column))}
         onHideColumn={onHideColumn}
         optionsState={filters.optionsFor(key)}
         onOpenChange={(open) =>
@@ -106,6 +107,7 @@ function V2TableHeaderCellInner<T>({
         onOptionsSearchChange={filters.onOptionsSearchChange}
         formatOptionLabel={formatOptionLabel}
         quickPresets={spec.quickPresets}
+        {...linkedFilterProps(spec, query, state.setColumnFilter)}
         align={column.align}
       />
     ) : (

@@ -1,6 +1,7 @@
 import { useAuthStore } from "@/modules/auth/domain/authStore";
 import type { MiniViewDocType } from "@/v2/shared/stores/useV2MiniViewStore";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
+import { getGarageStockVoucherDetailRequirement } from "@/v2/shared/utils/garageStockVoucherPermission";
 import {
   hasV2Permission,
   type V2PermissionRequirement,
@@ -13,6 +14,7 @@ const MINI_VIEW_RESOURCE_MAP: Partial<Record<MiniViewDocType, V2ErpResource>> =
     cashflow_voucher: V2ErpResource.GARAGE_CASHFLOW,
     procurement_request: V2ErpResource.GARAGE_PROCUREMENT_REQUESTS,
     procurement_order: V2ErpResource.GARAGE_PROCUREMENT_ORDERS,
+    garage_stock_voucher: V2ErpResource.GARAGE_STOCK_VOUCHERS,
     purchase_order: V2ErpResource.PURCHASE_ORDERS,
     sales_order: V2ErpResource.SALES_ORDERS,
   };
@@ -37,6 +39,23 @@ export function canReadMiniViewDoc(docType: MiniViewDocType): boolean {
   return hasV2Permission(
     permissions,
     getMiniViewPermissionRequirement(docType, V2ErpAction.READ),
+  );
+}
+
+/**
+ * Quyền mở drawer toàn cục: ngoài quyền theo loại chứng từ, chứng từ kho Garage còn cần quyền xem
+ * chi tiết của đúng loại phiếu (`tabKey`), vì API chi tiết tách resource theo loại.
+ */
+export function canOpenMiniViewDoc(
+  docType: MiniViewDocType,
+  tabKey?: string,
+): boolean {
+  if (!canReadMiniViewDoc(docType)) return false;
+  if (docType !== "garage_stock_voucher") return true;
+  const permissions = useAuthStore.getState().effectivePermissions ?? [];
+  return hasV2Permission(
+    permissions,
+    getGarageStockVoucherDetailRequirement(tabKey),
   );
 }
 

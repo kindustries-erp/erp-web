@@ -25,6 +25,7 @@ import {
 } from "../components/garage-case-side-panel";
 import { useGarageCaseEntryEdit } from "../hooks/useGarageCaseEntryEdit";
 import { useGarageCaseGuardedSelection } from "../hooks/useGarageCaseGuardedSelection";
+import { useGarageCaseInvoiceLines } from "../hooks/useGarageCaseInvoiceLines";
 import { useGarageCaseKgaraSync } from "../hooks/useGarageCaseKgaraSync";
 import { useGarageCaseDocumentSelection } from "../hooks/useGarageCaseDocumentSelection";
 import { useGarageCaseDrawerHistory } from "../hooks/useGarageCaseDrawerHistory";
@@ -36,6 +37,7 @@ import {
   buildGarageCaseEntryProgress,
   buildGarageCaseMiniView,
   buildGarageCaseTraceabilityMiniView,
+  invoiceLinesEdit,
 } from "./GarageCaseDetailDrawer.helper";
 import { buildGarageCaseDrawerPanels } from "./GarageCaseDetailDrawer.panels";
 import { GarageCaseDiscardConfirm } from "./GarageCaseDiscardConfirm";
@@ -89,6 +91,7 @@ export function CasesGarageDetailDrawer({
       view.setSection(GarageCaseDrawerSection.DETAIL);
     },
   });
+  const invoiceLines = useGarageCaseInvoiceLines(detail.data);
   const sync = useGarageCaseKgaraSync(caseId, detail.data);
   const { statusChange, completionPrompt } = useGarageCaseStatusChange(
     detail.data,
@@ -183,7 +186,11 @@ export function CasesGarageDetailDrawer({
         section={view.section}
         onSectionChange={view.setSection}
         badges={badges}
-        edit={edit}
+        edit={
+          view.section === GarageCaseDrawerSection.INVOICE_LINES
+            ? invoiceLinesEdit(edit, invoiceLines)
+            : edit
+        }
         sync={sync}
         statusChange={statusChange}
         entryProgress={
@@ -191,7 +198,7 @@ export function CasesGarageDetailDrawer({
             ? buildGarageCaseEntryProgress(detail.data, entry)
             : undefined
         }
-        print={{ onPrint: printer.print }}
+        print={{ onPrint: printer.print, insurance: printer.insurance }}
         onOpenLinkedDocs={() => setLinkedDocsOpen(true)}
         onClone={onClone}
         onReconcile={
@@ -208,6 +215,7 @@ export function CasesGarageDetailDrawer({
           onSelectCase: guard.selectCase,
           entryForm: entry,
           onRevert: onRevert && ((target) => void onRevert(target)),
+          invoiceLines,
           // Tab Chi tiết dùng cột phải 2-column có thể thu gọn/mở rộng; chỉ giữ Tổng kết ở footer cột trái.
           entryAside: {
             footer: sidePanel(false, "summary"),

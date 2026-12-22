@@ -1,6 +1,7 @@
 import type { V2PaginatedResponseWithSummaries } from "@/v2/shared/types/v2-pagination";
 import type { GarageCaseLine, GarageCaseRecord } from "./garageCaseRecord.type";
 import type { GarageCaseCustomAttributes } from "./garageCaseConfig.type";
+import type { GarageCaseInvoiceLinesSummary } from "./garageCaseInvoiceLines.type";
 import type { GarageCaseWarningCode } from "./garageCaseWarning.type";
 
 export interface GarageCaseListItem extends Omit<GarageCaseRecord, "services"> {
@@ -28,6 +29,18 @@ export interface GarageCaseListItem extends Omit<GarageCaseRecord, "services"> {
   agingDays: number | null;
   dataWarnings: GarageCaseWarningCode[];
   vatAmount: number | null;
+  /** Tiền phụ tùng / dịch vụ: tổng trước chiết khấu của dòng còn hiệu lực; null khi phiếu không có dòng. */
+  partsAmount?: number | null;
+  serviceAmount?: number | null;
+  /** Tách Tổng phải trả theo bút toán KGara: TK 1541, 1542, 1543, còn lại; null khi chưa có chi phí hoặc bút toán. */
+  payablePartsAmount?: number | null;
+  payableOutsourceAmount?: number | null;
+  payableCommissionAmount?: number | null;
+  payableOtherAmount?: number | null;
+  /** Chiết khấu phiếu (báo giá). */
+  discountAmount?: number | null;
+  /** Tiền chưa thuế sau chiết khấu = tổng phải thu − thuế GTGT. */
+  preTaxAmount?: number | null;
   customerReceivableAmount: number | null;
   insurerReceivableAmount: number | null;
   /** Đã thu theo bên: BH là payer BH (KGara) hoặc khoản phải thu bảo hiểm (sổ nợ V2); KH là phần còn lại. */
@@ -55,6 +68,8 @@ export interface GarageCaseQuoteDetail {
   odometerKm: number | null;
   previousOdometerKm: number | null;
   isInsuranceVehicle: boolean;
+  /** Tên bên bảo hiểm (xe bảo hiểm), nhập ở ERP. */
+  insurerName?: string | null;
   /** Nhãn "Có VAT". */
   hasVatInvoice: boolean;
   /** Khách muốn xuất hóa đơn; thiếu là chưa chọn (giao diện suy từ thuế suất các dòng). */
@@ -78,10 +93,25 @@ export interface GarageCaseQuoteDetail {
   outsourceLaborCost: number | null;
 }
 
+export interface GarageCaseStockIssueRef {
+  id: string;
+  voucherNo: string;
+  status: string;
+  /** `INSUFFICIENT_STOCK`, `ITEM_NOT_IN_CATALOG`; null khi phiếu không chờ */
+  pendingReason: string | null;
+  pendingItemCodes: string[];
+}
+
 export interface GarageCaseDetail extends GarageCaseListItem {
   services?: GarageCaseLine[];
   customAttributes: GarageCaseCustomAttributes;
   quoteDetail: GarageCaseQuoteDetail | null;
+  /** Phiếu xuất kho sinh từ phiếu dịch vụ; không có khi chưa sinh hoặc tính năng trừ kho chưa bật */
+  stockIssue?: GarageCaseStockIssueRef | null;
+  /** Bật "Xuất hóa đơn theo hạng mục riêng": phiếu có bộ dịch vụ xuất hóa đơn khác dịch vụ thực làm. */
+  separateInvoiceLines?: boolean;
+  /** Đối chiếu tổng dịch vụ xuất hóa đơn với tổng phiếu. */
+  invoiceLinesSummary?: GarageCaseInvoiceLinesSummary;
 }
 
 export interface GarageCaseSummaryMetric {

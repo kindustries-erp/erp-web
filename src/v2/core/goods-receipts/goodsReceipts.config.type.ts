@@ -46,4 +46,6 @@ export interface GoodsReceiptModuleConfig {
   viewVisibility: Record<string, Record<string, boolean>>;
   /** Có hay không hỗ trợ lập phiếu từ đơn mua (`?fromOrder=<id>`) */
   sourceOrder?: GoodsReceiptSourceOrderLoader;
+  /** Ghi nhận từng dòng hàng có hay không có hóa đơn mua (cột "Hóa đơn") */
+  lineInvoice?: boolean;
 }

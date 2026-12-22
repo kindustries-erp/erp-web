@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   buildGarageExpectedProfitPrint,
   buildGarageRepairQuotePrint,
+  formatPrintDomesticPhone,
   formatPrintNumberOrBlank,
+  formatQuotePrintNumber,
+  formatQuotePrintPercent,
 } from "./garageCasePrint.helper";
 import { printCase } from "./mocks/garageCasePrint.fixture";
 
@@ -87,5 +90,28 @@ describe("formatPrintNumberOrBlank", () => {
     expect(formatPrintNumberOrBlank(0)).toBe("");
     expect(formatPrintNumberOrBlank(null)).toBe("");
     expect(formatPrintNumberOrBlank(1500)).toBe("1.500");
+  });
+});
+
+describe("định dạng số và SĐT của mẫu Báo giá sửa chữa", () => {
+  it("số dùng phẩy ngăn nghìn, chấm thập phân; phần trăm có dấu %", () => {
+    expect(formatQuotePrintNumber(1_000_000)).toBe("1,000,000");
+    expect(formatQuotePrintNumber(1.3)).toBe("1.3");
+    expect(formatQuotePrintNumber(0)).toBe("0");
+    expect(formatQuotePrintNumber(null)).toBe("");
+    expect(formatQuotePrintPercent(0)).toBe("0%");
+    expect(formatQuotePrintPercent(8)).toBe("8%");
+    expect(formatQuotePrintPercent(null)).toBe("");
+  });
+
+  it("SĐT di động in kiểu trong nước; máy bàn in nguyên văn", () => {
+    expect(formatPrintDomesticPhone("84912345678")).toBe("0912 345 678");
+    expect(formatPrintDomesticPhone("+84 912 345 678")).toBe("0912 345 678");
+    expect(formatPrintDomesticPhone("0912345678")).toBe("0912 345 678");
+    expect(formatPrintDomesticPhone("028 3848 9647")).toBe("028 3848 9647");
+    expect(formatPrintDomesticPhone(null)).toBe("");
+    expect(buildGarageRepairQuotePrint(printCase()).party.domesticPhone).toBe(
+      "0912 345 678",
+    );
   });
 });

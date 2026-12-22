@@ -124,6 +124,7 @@ export function useGarageGrossProfitJournal(
   });
 }
 
+/** @deprecated KGara đã ngừng (2026-12-20, KINDU-5634): giữ lại, không còn nút nào mở. */
 export const useSyncGarageBranches = () => {
   const qc = useQueryClient();
   return useMutation({
@@ -142,6 +143,7 @@ export const useSyncGarageBranches = () => {
   });
 };
 
+/** @deprecated KGara đã ngừng (2026-12-20, KINDU-5634): giữ lại, không còn nút nào mở. */
 export const useSyncGarageCases = () => {
   const qc = useQueryClient();
   return useMutation({
@@ -164,6 +166,7 @@ export const useSyncGarageCases = () => {
   });
 };
 
+/** @deprecated KGara đã ngừng (2026-12-20, KINDU-5634): giữ lại, không còn nút nào mở. */
 export function useSyncGarageCaseDetail() {
   const queryClient = useQueryClient();
 
@@ -186,6 +189,7 @@ export function useSyncGarageCaseDetail() {
   });
 }
 
+/** @deprecated KGara đã ngừng (2026-12-20, KINDU-5634): giữ lại, không còn nút nào mở. */
 export const useSyncGarageGrossProfit = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -202,6 +206,7 @@ export const useSyncGarageGrossProfit = () => {
   });
 };
 
+/** @deprecated KGara đã ngừng (2026-12-20, KINDU-5634): giữ lại, không còn nút nào mở. */
 export const useSyncGarageCaseDetails = () => {
   const queryClient = useQueryClient();
   return useMutation({

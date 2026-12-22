@@ -92,11 +92,11 @@ export const buildInvoiceRowActions =
       },
     ];
 
-    if (shouldShowInvoiceLookupAction(direction, row)) {
+    if (shouldShowInvoiceLookupAction(row)) {
       lookupItems.push({
         label: t("v2.invoices.actions.lookupInfo", "Thông tin tra cứu"),
         icon: <Info className="h-3.5 w-3.5" />,
-        onClick: () => onOpenDetail(row, "view", "info"),
+        onClick: () => onOpenDetail(row, "view", "documents"),
       });
     }
     if (onCopyInvoiceNo && row.invoiceNo) {

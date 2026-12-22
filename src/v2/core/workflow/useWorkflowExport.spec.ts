@@ -1,10 +1,45 @@
-import { describe, expect, it } from "vitest";
+import { act, renderHook } from "@testing-library/react";
+import { jsPDF } from "jspdf";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  addPngToPdf,
   buildWorkflowFileName,
   fitImageToPage,
   unionBounds,
+  useWorkflowExport,
 } from "./useWorkflowExport";
+
+const saveMock = vi.fn();
+
+vi.mock("jspdf", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("jspdf")>();
+  class MockedJsPdf extends actual.jsPDF {
+    constructor(...args: ConstructorParameters<typeof actual.jsPDF>) {
+      super(...args);
+      this.save = saveMock.mockReturnValue(this);
+    }
+  }
+  return { ...actual, jsPDF: MockedJsPdf };
+});
+
+const toPngMock = vi.hoisted(() =>
+  vi.fn().mockImplementation(async () => WHITE_PNG),
+);
+
+vi.mock("html-to-image", () => ({
+  toPng: toPngMock,
+}));
+
+vi.mock("./guide/guidePdfFonts", () => ({
+  GUIDE_PDF_FONT: "DejaVuSans",
+  loadGuideFonts: vi.fn().mockResolvedValue({ regular: "r", bold: "b" }),
+  registerGuideFonts: vi.fn(),
+}));
+
+vi.mock("./guide/guidePdfVector", () => ({
+  renderGuideVectorPdf: vi.fn().mockReturnValue(2),
+}));
 
 describe("buildWorkflowFileName", () => {
   it("ghép id canvas và ngày YYYYMMDD với số 0 đệm", () => {
@@ -17,6 +52,17 @@ describe("buildWorkflowFileName", () => {
     expect(
       buildWorkflowFileName("dev", new Date(2026, 11, 1), "2026-10-19"),
     ).toBe("garage-workflow-dev-ban-2026-10-19-20261201");
+  });
+
+  it("sơ đồ khác truyền tiền tố riêng", () => {
+    expect(
+      buildWorkflowFileName(
+        "cashflow",
+        new Date(2026, 0, 5),
+        undefined,
+        "erp-workflow",
+      ),
+    ).toBe("erp-workflow-cashflow-20260105");
   });
 });
 
@@ -60,5 +106,67 @@ describe("fitImageToPage", () => {
     expect(fitted.height).toBeCloseTo(400);
     expect(fitted.width).toBeCloseTo(200);
     expect(fitted.x + fitted.width / 2).toBeCloseTo(148.5);
+  });
+});
+
+/** PNG trắng 400 × 400, RGB 8 bit: điểm ảnh thô là 480.000 byte. */
+const WHITE_PNG =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAAGQCAIAAAAP3aGbAAAD4klEQVR42u3UMQ0AAAzDsPIn3aLYMcmGkCMpwBORADAsAMMCDAvAsAAMCzAsAMMCMCzAsAAMC8CwAMMCMCwAwwIMC8CwAAwLMCwAwwIwLMCwAAwLwLAAwwIwLADDAgwLwLAAwwIwLADDAgwLwLAADAswLADDAjAswLAADAvAsADDAjAsAMMCDAvAsAAMCzAsAMMCMCzAsAAMC8CwAMMCMCwAwwIMC8CwAMMCMCwAwwIMC8CwAAwLMCwAwwIwLMCwAAwLwLAAwwIwLADDAgwLwLAADAswLADDAjAswLAADAvAsADDAjAsAMMCDAvAsADDAjAsAMMCDAvAsAAMCzAsAMMCMCzAsAAMC8CwAMMCMCwAwwIMC8CwAAwLMCwAwwIwLMCwAAwLwLAAwwIwLADDAgwLwLAAwwIwLADDAgwLwLAADAswLADDAjAswLAADAvAsADDAjAsAMMCDAvAsAAMCzAsAMMCMCzAsAAMC8CwAMMCMCwAwwIMC8CwAMMCMCwAwwIMC8CwAAwLMCwAwwIwLMCwAAwLwLAAwwIwLADDAgwLwLAADAswLADDAjAswLAADAvAsADDAjAsAMMCDAvAsADDAjAsAMMCDAvAsAAMCzAsAMMCMCzAsAAMC8CwAMMCMCwAwwIMC8CwAAwLMCwAwwIwLMCwAAwLwLAAwwIwLADDAgwLwLAAwwIwLADDAgwLwLAADAswLADDAjAswLAADAvAsADDAjAsAMMCDAvAsAAMCzAsAMMCMCzAsAAMC8CwAMMCMCwAwwIMC8CwAMMCMCwAwwIMC8CwAAwLMCwAwwIwLMCwAAwLwLAAwwIwLADDAgwLwLAADAswLADDAjAswLAADAvAsADDAjAswLAkAAwLwLAAwwIwLADDAgwLwLAADAswLADDAjAswLAADAvAsADDAjAsAMMCDAvAsAAMCzAsAMMCMCzAsAAMC8CwAMMCMCzAsAAMC8CwAMMCMCwAwwIMC8CwAAwLMCwAwwIwLMCwAAwLwLAAwwIwLADDAgwLwLAADAswLADDAjAswLAADAvAsADDAjAswLAADAvAsADDAjAsAMMCDAvAsAAMCzAsAMMCMCzAsAAMC8CwAMMCMCwAwwIMC8CwAAwLMCwAwwIwLMCwAAwLwLAAwwIwLMCwAAwLwLAAwwIwLADDAgwLwLAADAswLADDAjAswLAADAvAsADDAjAsAMMCDAvAsAAMCzAsAMMCMCzAsAAMC8CwAMMCMCzAsAAMC8CwAMMCMCwAwwIMC8CwAAwLMCwAwwIwLMCwAAwLwLAAwwIwLADDAgwLwLAADAswLADDAjAswLAALg18Pxp1Fba7DwAAAABJRU5ErkJggg==";
+
+describe("addPngToPdf", () => {
+  it("nén ảnh trong PDF thay vì nhúng điểm ảnh thô", () => {
+    const box = { x: 0, y: 0, width: 100, height: 100 };
+    const raw = new jsPDF({ unit: "mm", format: "a4" });
+    raw.addImage(WHITE_PNG, "PNG", box.x, box.y, box.width, box.height);
+    const compressed = new jsPDF({ unit: "mm", format: "a4" });
+    addPngToPdf(compressed, WHITE_PNG, box);
+
+    const sizeOf = (pdf: jsPDF) => pdf.output("arraybuffer").byteLength;
+    expect(sizeOf(raw)).toBeGreaterThan(400_000);
+    expect(sizeOf(compressed)).toBeLessThan(20_000);
+  });
+});
+
+describe("useWorkflowExport", () => {
+  beforeEach(() => {
+    toPngMock.mockClear();
+    saveMock.mockClear();
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
+      () => undefined,
+    );
+    if (!URL.createObjectURL) {
+      URL.createObjectURL = vi.fn(() => "blob:test");
+    }
+    if (!URL.revokeObjectURL) {
+      URL.revokeObjectURL = vi.fn();
+    }
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("chụp sơ đồ truyền skipFonts: true và dùng pixelRatio 1.5 cho PDF, 2 cho PNG", async () => {
+    const container = document.createElement("div");
+    const bounds = { x: 0, y: 0, width: 400, height: 300 };
+    const { result } = renderHook(() => useWorkflowExport());
+
+    await act(async () => {
+      await result.current.exportPng(container, bounds, "a");
+    });
+    expect(toPngMock).toHaveBeenCalledTimes(1);
+    expect(toPngMock.mock.calls[0][1]).toMatchObject({
+      skipFonts: true,
+      pixelRatio: 2,
+    });
+
+    await act(async () => {
+      await result.current.exportPdf(container, bounds, "b");
+    });
+    expect(toPngMock).toHaveBeenCalledTimes(2);
+    expect(toPngMock.mock.calls[1][1]).toMatchObject({
+      skipFonts: true,
+      pixelRatio: 1.5,
+    });
   });
 });

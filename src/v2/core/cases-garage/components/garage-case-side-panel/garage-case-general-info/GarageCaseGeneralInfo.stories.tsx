@@ -12,9 +12,11 @@ export default meta;
 
 type Story = StoryObj<typeof GarageCaseGeneralInfo>;
 
+/** Chi nhánh hiện ngay dưới Số chứng từ. */
 export const Default: Story = {
   args: {
     record: caseItem({
+      branchName: "Phổ Quang",
       voucherCustomerName: "Anh B",
       customerSourceName: "Khách vãng lai",
       customerSourceCode: "VL",

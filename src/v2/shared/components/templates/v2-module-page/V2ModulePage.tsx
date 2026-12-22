@@ -2,7 +2,10 @@ import * as React from "react";
 import { cn } from "@/v2/shared/utils/cn";
 import { V2Stack } from "@/v2/shared/components/atoms/v2-stack";
 import { V2PageHeader } from "@/v2/shared/components/molecules/v2-page-header";
-import { V2TabBar } from "@/v2/shared/components/molecules/v2-tab-bar";
+import {
+  V2TabBar,
+  V2TabBarVariant,
+} from "@/v2/shared/components/molecules/v2-tab-bar";
 import {
   V2PageTabsContext,
   V2TabPanel,
@@ -95,8 +98,11 @@ export function V2ModulePage<T>({
           }
           activeTabKey={pageTabs ? activePageTab : page.activeKey}
           onTabChange={pageTabs ? onPageTabSelect : page.handleTabChange}
+          transparent={appearance.barTabVariant === V2TabBarVariant.HEADER}
           className={cn(
             "shrink-0 -mt-0.5",
+            appearance.barTabVariant === V2TabBarVariant.HEADER &&
+              "px-0 sm:px-0 md:px-0",
             tabBarClassName,
             pageTabs && pageTabs.length > 1 && "hidden sm:flex",
             !pageTabs && tabs.length <= 1 && "hidden",

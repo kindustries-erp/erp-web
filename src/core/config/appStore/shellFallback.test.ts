@@ -4,7 +4,7 @@ import { resolveShellFallback } from "./shellFallback";
 const at = (
   pathname: string,
   profileLoaded: boolean,
-  firstPage: "dashboard" | "garage-cases" = "dashboard",
+  firstPage: "dashboard" | "garage-cases-legacy" = "dashboard",
 ) => resolveShellFallback({ pathname, search: "", profileLoaded, firstPage });
 
 describe("resolveShellFallback", () => {
@@ -12,7 +12,7 @@ describe("resolveShellFallback", () => {
     "%s: chờ quyền thì loader, không 404",
     (path) => {
       expect(at(path, false)).toBe("loading");
-      expect(at(path, true, "garage-cases")).toBe("loading");
+      expect(at(path, true, "garage-cases-legacy")).toBe("loading");
     },
   );
 
@@ -26,6 +26,6 @@ describe("resolveShellFallback", () => {
 
   it("URL lạ thì 404", () => {
     expect(at("/khong-ton-tai", false)).toBe("notfound");
-    expect(at("/khong-ton-tai", true, "garage-cases")).toBe("notfound");
+    expect(at("/khong-ton-tai", true, "garage-cases-legacy")).toBe("notfound");
   });
 });

@@ -4,7 +4,9 @@ import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 vi.mock("../garageCashflowApi", () => ({
-  garageCashflowApi: { cancel: vi.fn().mockResolvedValue({ id: "v1" }) },
+  garageCashflowApi: {
+    cancel: vi.fn().mockResolvedValue({ data: { id: "v1" } }),
+  },
 }));
 
 import { useGarageCashflowMutations } from "./useGarageCashflowMutations";

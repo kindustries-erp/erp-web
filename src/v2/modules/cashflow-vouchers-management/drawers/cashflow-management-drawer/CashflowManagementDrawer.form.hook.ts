@@ -17,6 +17,8 @@ export interface CashflowLabelDraft {
   branchIds: string[];
   classification: string | null;
   purpose: string | null;
+  /** Có hóa đơn hay không; null là chưa xác định */
+  hasInvoice: boolean | null;
 }
 
 export const toCashflowLabelDraft = (
@@ -28,6 +30,7 @@ export const toCashflowLabelDraft = (
   branchIds: record.branchIds,
   classification: record.cashflowClassification,
   purpose: record.cashflowPurpose,
+  hasInvoice: record.hasInvoice ?? null,
 });
 
 const sameIds = (a: string[], b: string[]) =>
@@ -56,6 +59,9 @@ export const toCashflowLabelPayload = (
   }
   if (draft.purpose !== initial.purpose) {
     payload.cashflowPurpose = draft.purpose;
+  }
+  if (draft.hasInvoice !== initial.hasInvoice) {
+    payload.hasInvoice = draft.hasInvoice;
   }
   return payload;
 };

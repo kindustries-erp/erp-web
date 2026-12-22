@@ -147,7 +147,7 @@ export const END_USER_CANVAS: WorkflowCanvasDefinition = {
       "module",
       0,
       0,
-      "Tạo phiếu trên KGara",
+      "Tạo phiếu dịch vụ",
       ["Tiếp nhận xe, lập báo giá"],
       { step: 1 },
     ),
@@ -170,7 +170,7 @@ export const END_USER_CANVAS: WorkflowCanvasDefinition = {
       0,
       1,
       "Đồng bộ KGara",
-      ["09:15 · 15:15 · 16:15 · 17:15 · 21:15", "Cũng có nút Đồng bộ tay"],
+      ["Đã ngừng từ 12/2026", "Phiếu cũ vẫn giữ nguyên"],
       { step: 2 },
     ),
     card("s2", "module", 1, 1, "Checkpoint xe đang làm", [

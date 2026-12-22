@@ -1,6 +1,7 @@
 import * as React from "react";
 import type { V2TabItemData } from "@/v2/shared/components/molecules/v2-tab-bar";
 import type { CashflowManagementDetail } from "../../api/dtos/cashflowManagement.dto";
+import { CashflowDrawerDocumentsPanel } from "./CashflowManagementDrawer.documents";
 import {
   CashflowDrawerHistoryPanel,
   CashflowDrawerLinksPanel,
@@ -22,7 +23,10 @@ export interface CashflowDrawerTabsInput {
   pane: (content: React.ReactNode) => React.ReactNode;
 }
 
-/** Ba tab chính: chi tiết, cấn trừ & liên kết, lịch sử (cần quyền xem hóa đơn). */
+/**
+ * Bốn tab chính: chi tiết, cấn trừ & liên kết, sơ đồ chứng từ, lịch sử (cần quyền xem hóa đơn).
+ * Sơ đồ luôn có vì API tự che chứng từ ngoài quyền.
+ */
 export function buildCashflowDrawerTabs({
   k,
   record,
@@ -56,6 +60,11 @@ export function buildCashflowDrawerTabs({
           />
         </>,
       ),
+    },
+    {
+      key: "documents",
+      label: k("tabDocuments"),
+      content: pane(<CashflowDrawerDocumentsPanel recordId={record.id} />),
     },
     ...(canReadInvoices
       ? [

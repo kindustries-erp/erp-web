@@ -5,6 +5,8 @@ export enum AmortizationMethod {
   FLAT = "FLAT",
   GRACE_PERIOD = "GRACE_PERIOD",
   MATURITY_LUMP_SUM = "MATURITY_LUMP_SUM",
+  OVERDRAFT = "OVERDRAFT",
+  CUSTOM_MONTHLY = "CUSTOM_MONTHLY",
 }
 
 export enum LoanStatus {
@@ -21,6 +23,7 @@ export interface LoanSimulationInput {
   amortizationMethod: AmortizationMethod;
   startDate: string;
   firstPaymentDate?: string;
+  customMonthlyPayment?: number;
 }
 
 export interface LoanSchedulePeriod {
@@ -76,6 +79,7 @@ export interface PortfolioLoanItem {
   amortizationMethod: AmortizationMethod;
   startDate: string;
   lenderName?: string;
+  customMonthlyPayment?: number;
 }
 
 export interface PortfolioMonthlyPeriod {

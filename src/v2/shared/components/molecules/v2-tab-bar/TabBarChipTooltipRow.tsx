@@ -4,7 +4,7 @@ import { cn } from "@/v2/shared/utils/cn";
 import type { V2TabTooltipRow, V2TabTooltipTone } from "./V2TabBar.type";
 
 const TEXT =
-  "text-[length:calc(13px*var(--app-font-scale,1))] leading-[calc(20px*var(--app-font-scale,1))]";
+  "text-[length:calc(14px*var(--app-font-scale,1))] leading-[calc(21px*var(--app-font-scale,1))]";
 
 /** Màu từng tone theo nền tooltip (sáng ở Light theme, tối ở Dark theme). */
 const TONE: Record<V2TabTooltipTone, { text: string; bar: string }> = {

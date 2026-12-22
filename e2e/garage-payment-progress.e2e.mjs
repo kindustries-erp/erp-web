@@ -10,6 +10,7 @@
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
+import { flowHeaders } from "./garage-voucher-helpers.mjs";
 
 const API = resolveApiUrl();
 const WEB = resolveWebUrl();
@@ -82,6 +83,7 @@ if (!item && !wanted) {
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
+        ...flowHeaders("POST"),
       },
       body: JSON.stringify({
         voucherType: "RECEIPT",
@@ -104,7 +106,7 @@ const cleanup = async () => {
   if (!createdVoucherId) return;
   const res = await fetch(`${API}${VOUCHERS}/${createdVoucherId}/cancel`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${token}` },
+    headers: { Authorization: `Bearer ${token}`, ...flowHeaders("POST") },
   });
   check(
     `Z hủy phiếu thu thử ${createdVoucherId.slice(0, 8)}`,

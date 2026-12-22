@@ -12,7 +12,7 @@ function persistSnapshot(openTabs: unknown[], currentInstanceId: string) {
         isLoggedIn: false,
         openTabs,
         currentInstanceId,
-        currentPage: "garage-cases",
+        currentPage: "garage-cases-legacy",
       },
       version: 0,
     }),

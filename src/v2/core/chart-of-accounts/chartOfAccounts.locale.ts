@@ -19,6 +19,25 @@ registerV2ModuleLocale("chartOfAccounts", {
       description: "Diễn giải",
       isActive: "Trạng thái",
       createdAt: "Ngày tạo",
+      branchId: "Chi nhánh",
+      invoiceFlag: "Hóa đơn",
+      splitState: "Tách chi nhánh",
+    },
+    invoice: { "1": "Có hóa đơn", "0": "Không hóa đơn" },
+    split: {
+      enabled: "Đã bật tách",
+      parent: "Đã tách",
+      child: "Tài khoản con",
+    },
+    generate: {
+      action: "Sinh tài khoản con",
+      title: "Sinh tài khoản con",
+      message:
+        "Hệ thống sinh tài khoản con cho mọi tài khoản lá bên dưới, theo từng chi nhánh có mã số và hai trạng thái có, không hóa đơn. Tài khoản đã có được giữ nguyên. Sau khi sinh, tài khoản lá gốc không hạch toán thẳng được nữa.",
+      confirm: "Sinh tài khoản",
+      success: "Đã sinh tài khoản con",
+      successDetail: "Tạo mới {{created}}, đã có sẵn {{skipped}}",
+      error: "Không thể sinh tài khoản con",
     },
     types: {
       ASSET: "Tài sản",
@@ -35,6 +54,11 @@ registerV2ModuleLocale("chartOfAccounts", {
       edit: "Sửa tài khoản",
       detail: "Chi tiết tài khoản",
       noParent: "Không có",
+      isSplit: "Tách theo chi nhánh và hóa đơn",
+      isSplitHint:
+        "Bật rồi bấm Sinh tài khoản con để tạo mã <gốc><chi nhánh><hóa đơn>",
+      childLocked:
+        "Tài khoản con do hệ thống sinh: không sửa mã, loại và tài khoản mẹ",
       required: "Trường này là bắt buộc",
       missingInfo: "Thiếu thông tin",
       saveSuccess: "Đã lưu thành công",
@@ -65,6 +89,25 @@ registerV2ModuleLocale("chartOfAccounts", {
       description: "Description",
       isActive: "Status",
       createdAt: "Created",
+      branchId: "Branch",
+      invoiceFlag: "Invoice",
+      splitState: "Branch split",
+    },
+    invoice: { "1": "With invoice", "0": "Without invoice" },
+    split: {
+      enabled: "Split enabled",
+      parent: "Split",
+      child: "Sub-account",
+    },
+    generate: {
+      action: "Generate sub-accounts",
+      title: "Generate sub-accounts",
+      message:
+        "Sub-accounts are generated for every leaf account below this one, for each branch that has a branch number, with and without invoice. Existing sub-accounts are kept. Afterwards the base leaf accounts can no longer be posted to directly.",
+      confirm: "Generate",
+      success: "Sub-accounts generated",
+      successDetail: "{{created}} created, {{skipped}} already existed",
+      error: "Unable to generate sub-accounts",
     },
     types: {
       ASSET: "Asset",
@@ -81,6 +124,11 @@ registerV2ModuleLocale("chartOfAccounts", {
       edit: "Edit account",
       detail: "Account details",
       noParent: "None",
+      isSplit: "Split by branch and invoice",
+      isSplitHint:
+        "Turn on, then use Generate sub-accounts to create <base><branch><invoice> codes",
+      childLocked:
+        "System-generated sub-account: code, type and parent cannot be edited",
       required: "This field is required",
       missingInfo: "Missing information",
       saveSuccess: "Saved successfully",

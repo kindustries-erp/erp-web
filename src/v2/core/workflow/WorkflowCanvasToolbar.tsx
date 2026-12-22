@@ -1,4 +1,4 @@
-import React from "react";
+import type { ReactNode } from "react";
 import { useReactFlow, useStore } from "@xyflow/react";
 import {
   Eye,
@@ -11,9 +11,10 @@ import {
   X,
 } from "lucide-react";
 
-import { V2Button } from "@/v2/shared/components";
+import { V2Button, V2Divider, V2Text } from "@/v2/shared/components";
 import { cn } from "@/v2/shared/utils/cn";
 
+import { WorkflowCanvasVariant } from "./WorkflowCanvas.type";
 import type { WorkflowCanvasOption } from "./ToolbarSelect";
 import { WorkflowCanvasLegend } from "./WorkflowCanvasLegend";
 import {
@@ -54,9 +55,11 @@ interface WorkflowCanvasToolbarProps {
   hasReadEdges: boolean;
   labels: WorkflowCanvasToolbarLabels;
   /** Danh sách sơ đồ để chọn (End user, Dev) và sơ đồ đang xem. */
-  canvasOptions: WorkflowCanvasOption[];
+  canvasOptions?: WorkflowCanvasOption[];
   activeCanvasId: string;
-  onSelectCanvas: (canvasId: string) => void;
+  onSelectCanvas?: (canvasId: string) => void;
+  /** Chú giải ký hiệu; tắt ở sơ đồ điều hướng vì không dùng các ký hiệu đó. */
+  showLegend?: boolean;
   /** Phiên bản sơ đồ (ô chọn chỉ hiện khi có từ 2 bản). */
   versionOptions?: WorkflowCanvasOption[];
   activeVersionId?: string;
@@ -70,6 +73,12 @@ interface WorkflowCanvasToolbarProps {
   onClearSelection: () => void;
   /** Khung fullscreen của canvas, dùng làm nơi portal danh sách của ô chọn. */
   portalContainer?: HTMLElement | null;
+  /** Nút riêng của host, nằm sát phải. */
+  actions?: ReactNode;
+  /** Thay cách làm của nút "Vừa khung"; mặc định co cả sơ đồ vào khung. */
+  onFit?: () => void;
+  /** Kiểu hiển thị thanh công cụ theo WorkflowCanvasVariant (SEAMLESS bỏ nền đặc và padding ngang). */
+  variant?: WorkflowCanvasVariant;
 }
 
 const ICON_BUTTON = "h-11 w-11 sm:h-7 sm:w-7";
@@ -90,6 +99,7 @@ export function WorkflowCanvasToolbar({
   canvasOptions,
   activeCanvasId,
   onSelectCanvas,
+  showLegend = true,
   versionOptions,
   activeVersionId,
   onSelectVersion,
@@ -99,6 +109,9 @@ export function WorkflowCanvasToolbar({
   hasSelectedNode,
   onClearSelection,
   portalContainer,
+  actions,
+  onFit,
+  variant = WorkflowCanvasVariant.FRAMED,
 }: WorkflowCanvasToolbarProps) {
   const { zoomIn, zoomOut, fitView } = useReactFlow();
   const zoomPercent = useStore((state) => Math.round(state.transform[2] * 100));
@@ -106,9 +119,18 @@ export function WorkflowCanvasToolbar({
     ? labels.exitFullscreen
     : labels.enterFullscreen;
   const readLabel = showReadEdges ? labels.hideRead : labels.showRead;
+  const isSeamless =
+    variant === WorkflowCanvasVariant.SEAMLESS && !isFullscreen;
 
   return (
-    <div className="border-b border-slate-200 bg-white px-3 py-2 text-xs text-slate-700">
+    <div
+      className={cn(
+        "text-xs text-foreground",
+        isSeamless
+          ? "border-b border-border bg-transparent px-0 pb-2 pt-0"
+          : "border-b border-border bg-card px-3 py-2",
+      )}
+    >
       <div className="flex flex-wrap items-center gap-1.5">
         <WorkflowToolbarSelects
           labels={labels}
@@ -123,7 +145,7 @@ export function WorkflowCanvasToolbar({
           onSelectFlow={onSelectFlow}
           portalContainer={portalContainer}
         />
-        <span className="mx-1 h-5 border-l border-slate-200" />
+        <V2Divider className="mx-1 h-5" />
         <V2Button
           variant="outline"
           size="icon-sm"
@@ -134,9 +156,14 @@ export function WorkflowCanvasToolbar({
         >
           <Minus className="h-3.5 w-3.5" />
         </V2Button>
-        <span className="w-12 text-center font-semibold tabular-nums">
+        <V2Text
+          as="span"
+          variant="body-sm"
+          weight="semibold"
+          className="w-12 text-center tabular-nums"
+        >
           {zoomPercent}%
-        </span>
+        </V2Text>
         <V2Button
           variant="outline"
           size="icon-sm"
@@ -152,7 +179,9 @@ export function WorkflowCanvasToolbar({
           size="sm"
           className={TEXT_BUTTON}
           leftIcon={<ScanSearch className="h-3.5 w-3.5" />}
-          onClick={() => void fitView({ padding: 0.05, duration: 200 })}
+          onClick={
+            onFit ?? (() => void fitView({ padding: 0.05, duration: 200 }))
+          }
         >
           {labels.fit}
         </V2Button>
@@ -196,7 +225,7 @@ export function WorkflowCanvasToolbar({
             size="sm"
             className={cn(
               TEXT_BUTTON,
-              "border-slate-700 bg-accent font-semibold",
+              "border-foreground bg-accent font-semibold",
             )}
             leftIcon={<X className="h-3.5 w-3.5" />}
             onClick={onClearSelection}
@@ -205,7 +234,10 @@ export function WorkflowCanvasToolbar({
           </V2Button>
         )}
 
-        <WorkflowCanvasLegend labels={labels} />
+        {showLegend && <WorkflowCanvasLegend labels={labels} />}
+        {actions && (
+          <div className="ml-auto flex items-center gap-1.5">{actions}</div>
+        )}
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ import {
   type GarageCashflowTabKeyType,
 } from "./GarageCashflowTab.type";
 
-const GARAGE_CASHFLOW_INSTANCE_ID = "garage-cashflow";
+const GARAGE_CASHFLOW_INSTANCE_ID = "garage-cashflow-legacy";
 
 function resolveValidCashflowTab(
   tabParam: string | null | undefined,

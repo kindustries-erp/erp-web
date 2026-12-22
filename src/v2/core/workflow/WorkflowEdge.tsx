@@ -7,16 +7,7 @@ import {
 } from "@xyflow/react";
 
 import type { RoutePoint } from "./edgeRouter";
-
-/** Màu cố định (hex) để PNG/PDF giống màn hình, không phụ thuộc theme. */
-export const EDGE_COLORS = {
-  stroke: "#334155",
-  labelBg: "#ffffff",
-  labelBorder: "#94a3b8",
-  labelText: "#0f172a",
-  mechanism: "#64748b",
-  read: "#94a3b8",
-} as const;
+import { useWorkflowThemeContext } from "./useWorkflowTheme";
 
 export interface WorkflowEdgeData extends Record<string, unknown> {
   /** Các điểm của đường đi đã tránh thẻ (tính sẵn ở canvas). */
@@ -111,6 +102,7 @@ export function WorkflowEdge({
   data,
   markerEnd,
 }: EdgeProps<WorkflowEdgeType>) {
+  const { edge: colors } = useWorkflowThemeContext();
   const points = data?.points ?? [];
   const labelPoint = data?.labelPoint;
   const hasLabel = Boolean(
@@ -127,9 +119,7 @@ export function WorkflowEdge({
         path={polylinePath(points)}
         markerEnd={markerEnd}
         style={{
-          stroke: data?.read
-            ? EDGE_COLORS.read
-            : (data?.color ?? EDGE_COLORS.stroke),
+          stroke: data?.read ? colors.read : (data?.color ?? colors.stroke),
           strokeWidth: data?.read ? 1.25 : 2.25,
           opacity: data?.dimmed ? 0.12 : 1,
           strokeLinejoin: "round",
@@ -154,16 +144,16 @@ export function WorkflowEdge({
               display: "flex",
               alignItems: "center",
               gap: 5,
-              backgroundColor: EDGE_COLORS.labelBg,
-              color: EDGE_COLORS.labelText,
-              border: `1px solid ${EDGE_COLORS.labelBorder}`,
+              backgroundColor: colors.labelBg,
+              color: colors.labelText,
+              border: `1px solid ${colors.labelBorder}`,
               borderRadius: 4,
               padding: "2px 6px 2px 3px",
               fontSize: 11,
               fontWeight: 600,
               whiteSpace: "nowrap",
               lineHeight: 1.3,
-              boxShadow: "0 1px 2px rgba(15,23,42,0.1)",
+              boxShadow: colors.labelShadow,
             }}
           >
             {(data?.step !== undefined || data?.stepLabel !== undefined) && (
@@ -176,8 +166,8 @@ export function WorkflowEdge({
                   height: 18,
                   padding: "0 4px",
                   borderRadius: 9,
-                  backgroundColor: data?.color ?? "#0f172a",
-                  color: "#ffffff",
+                  backgroundColor: data?.color ?? colors.badgeBg,
+                  color: colors.badgeText,
                   fontSize: 11,
                   fontWeight: 700,
                 }}
@@ -190,7 +180,7 @@ export function WorkflowEdge({
               {data?.mechanism && (
                 <span
                   style={{
-                    color: EDGE_COLORS.mechanism,
+                    color: colors.mechanism,
                     fontWeight: 500,
                     fontSize: 10,
                   }}

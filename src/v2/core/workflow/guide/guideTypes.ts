@@ -38,6 +38,7 @@ export interface GuideSection {
 export interface GuideDocument {
   title: string;
   subtitle: string;
+  /** Để trống thì tài liệu không có mục lục. */
   tocTitle: string;
   exampleLabel: string;
   sections: GuideSection[];

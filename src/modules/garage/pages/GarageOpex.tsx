@@ -30,6 +30,7 @@ import {
 import type { ActionDropdownItem } from "@/shared/components/ActionDropdown";
 import { cn } from "@/shared/utils";
 import { usePageViewPresets } from "@/shared/hooks/usePageViewPresets";
+import { useIsLegacyReadOnly } from "@/shared/hooks/legacyReadOnly";
 import {
   useUserPreferencesStore,
   type TableViewPreset,
@@ -92,6 +93,7 @@ const columnPresetsTableId = "garage-opex-column-views";
 const actualTableId = "garage-opex-table";
 
 export function GarageOpex() {
+  const readOnly = useIsLegacyReadOnly();
   const { t } = useTranslation("garage");
   const listHook = useGarageOpexList();
 
@@ -591,17 +593,20 @@ export function GarageOpex() {
         ];
       }
 
+      const viewGroup: ActionDropdownItem = {
+        groupLabel: t("opex.actions.groupTraCuu", "TRA CỨU"),
+        items: [
+          {
+            label: t("opex.actions.viewDetail", "Xem chi tiết"),
+            icon: <Eye className="w-4 h-4" />,
+            onClick: () => openDetail(row, "view"),
+          },
+        ],
+      };
+      if (readOnly) return [viewGroup];
+
       return [
-        {
-          groupLabel: t("opex.actions.groupTraCuu", "TRA CỨU"),
-          items: [
-            {
-              label: t("opex.actions.viewDetail", "Xem chi tiết"),
-              icon: <Eye className="w-4 h-4" />,
-              onClick: () => openDetail(row, "view"),
-            },
-          ],
-        },
+        viewGroup,
         {
           groupLabel: t("opex.actions.groupThaoTac", "THAO TÁC"),
           items: [
@@ -625,7 +630,7 @@ export function GarageOpex() {
         },
       ];
     },
-    [t],
+    [t, readOnly],
   );
 
   // Calculate Subtotals for Summary Row
@@ -690,7 +695,7 @@ export function GarageOpex() {
           listHook.setPage(1);
         }}
         onRefresh={() => listHook.refetch()}
-        onCreate={openCreate}
+        onCreate={readOnly ? undefined : openCreate}
         createLabel={t("opex.actions.addExpense", "Thêm chi phí")}
         createIcon={<Plus className="w-4 h-4 mr-1" />}
         createActions={createActions}

@@ -5,22 +5,25 @@ import {
   headerFilter,
   type V2Column,
 } from "@/v2/shared/components";
-import { ColumnValueType, TableColumnAlign } from "@/v2/shared/types/v2-table";
+import { ColumnValueType } from "@/v2/shared/types/v2-table";
 import { describeSuggestedAccounting } from "@/v2/core/posting-rules";
 import {
   resolveInvoiceBranchLabels,
   type InvoiceDirection,
   type InvoiceRow,
 } from "@/v2/core/invoices";
+import { InvoiceTaxStatusBadge } from "../../molecules/invoice-tax-status-badge";
 import { V2InvoiceNoCell } from "../../molecules/v2-invoice-no-cell";
 import {
   PostingBadgeCell,
-  TaxStatusBadgeCell,
   defaultInvoiceT,
   getPostingOptions,
   getTaxStatusOptions,
-  invoiceMoneyCell,
 } from "./invoiceColumns.helper";
+import {
+  getDebtInvoiceColumns,
+  getMoneyInvoiceColumns,
+} from "./invoiceColumns.money";
 import type { BuildInvoiceColumnsOptions } from "./invoiceShape.columns";
 
 export const getBaseInvoiceColumns = (
@@ -50,7 +53,11 @@ export const getBaseInvoiceColumns = (
       size: 170,
       mobileSlot: "title",
       cell: (row) => (
-        <V2InvoiceNoCell invoice={row} onOpen={() => onOpen(row.id)} />
+        <V2InvoiceNoCell
+          invoice={row}
+          onOpen={() => onOpen(row.id)}
+          onOpenRelated={onOpen}
+        />
       ),
     },
     {
@@ -107,47 +114,8 @@ export const getBaseInvoiceColumns = (
         </V2Text>
       ),
     },
-    {
-      key: "preVatAmount",
-      ...headerFilter.amount(
-        t("v2.invoices.columns.preVatAmount", "Tiền trước thuế"),
-      ),
-      size: 150,
-      align: TableColumnAlign.RIGHT,
-      mobileSlot: "hidden",
-      accessor: (r) => r.preVatAmount ?? r.preVat,
-      cell: (row) => invoiceMoneyCell(row.preVatAmount ?? row.preVat),
-      summary: {
-        variant: "amount",
-        metricTitle: t("v2.invoices.columns.preVatAmount", "Tiền trước thuế"),
-      },
-    },
-    {
-      key: "vatAmount",
-      ...headerFilter.amount(t("v2.invoices.columns.vatAmount", "Tiền thuế")),
-      size: 140,
-      align: TableColumnAlign.RIGHT,
-      mobileSlot: "hidden",
-      accessor: (r) => r.vatAmount ?? r.vat,
-      cell: (row) => invoiceMoneyCell(row.vatAmount ?? row.vat),
-      summary: {
-        variant: "amount",
-        metricTitle: t("v2.invoices.columns.vatAmount", "Tiền thuế"),
-      },
-    },
-    {
-      key: "totalAmount",
-      ...headerFilter.amount(t("v2.invoices.columns.totalAmount", "Tổng tiền")),
-      size: 160,
-      align: TableColumnAlign.RIGHT,
-      mobileSlot: "meta",
-      accessor: (r) => r.totalAmount ?? r.total,
-      cell: (row) => invoiceMoneyCell(row.totalAmount ?? row.total),
-      summary: {
-        variant: "amount",
-        metricTitle: t("v2.invoices.columns.totalAmount", "Tổng tiền"),
-      },
-    },
+    ...getMoneyInvoiceColumns(t),
+    ...getDebtInvoiceColumns(t, onOpen),
     {
       key: "taxInvoiceStatus",
       ...headerFilter.select(
@@ -156,7 +124,7 @@ export const getBaseInvoiceColumns = (
       ),
       size: 150,
       mobileSlot: "meta",
-      cell: (row) => TaxStatusBadgeCell(row, taxStatusOptions, t),
+      cell: (row) => <InvoiceTaxStatusBadge invoice={row} />,
     },
     {
       key: "posting",

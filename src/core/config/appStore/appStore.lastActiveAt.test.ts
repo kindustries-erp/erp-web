@@ -6,12 +6,12 @@ describe("appStore navigate lưu lastActiveAt", () => {
     vi.useRealTimers();
     window.history.replaceState(null, "", "/");
     useAppStore.setState({
-      currentPage: "garage-cases",
-      currentInstanceId: "garage-cases",
+      currentPage: "garage-cases-legacy",
+      currentInstanceId: "garage-cases-legacy",
       openTabs: [
         {
-          instanceId: "garage-cases",
-          pageKey: "garage-cases",
+          instanceId: "garage-cases-legacy",
+          pageKey: "garage-cases-legacy",
           instanceIndex: 1,
         },
       ],
@@ -48,7 +48,7 @@ describe("appStore navigate lưu lastActiveAt", () => {
   it("tab cũ chưa có lastActiveAt vẫn dùng được", () => {
     const legacy = useAppStore
       .getState()
-      .openTabs.find((t) => t.instanceId === "garage-cases");
+      .openTabs.find((t) => t.instanceId === "garage-cases-legacy");
     expect(legacy?.lastActiveAt).toBeUndefined();
 
     expect(() => useAppStore.getState().navigate("purchasing")).not.toThrow();

@@ -13,6 +13,7 @@ const line = (id: string, debit: number, credit: number) => ({
   accountCode: id,
   accountName: id,
   branchId: `branch-${id}`,
+  invoiceFlag: id === "1" ? 1 : null,
   debit,
   credit,
   description: null,
@@ -25,6 +26,11 @@ const entry = {
 } as JournalEntry;
 
 describe("journalEntry domain", () => {
+  it("giữ cờ hóa đơn của dòng gốc khi lưu", () => {
+    const payload = toJournalPayload(toJournalForm(entry), entry);
+    expect(payload.lines.map((l) => l.invoiceFlag)).toEqual([1, null]);
+  });
+
   it("giữ chi nhánh của dòng gốc khi lưu", () => {
     const payload = toJournalPayload(toJournalForm(entry), entry);
     expect(payload.lines.map((l) => l.branchId)).toEqual([

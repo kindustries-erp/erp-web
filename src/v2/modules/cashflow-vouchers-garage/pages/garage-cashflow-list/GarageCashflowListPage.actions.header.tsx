@@ -8,7 +8,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { V2Button, V2Dropdown, V2SplitButton } from "@/v2/shared/components";
-import type { V2DropdownGroup } from "@/v2/shared/components";
+import type { V2DropdownGroup, V2DropdownItem } from "@/v2/shared/components";
 import { cn } from "@/v2/shared/utils/cn";
 import { GarageCashflowTab } from "./garageCashflowList.config";
 
@@ -21,6 +21,8 @@ export interface GarageCashflowHeaderActionsProps {
   /** `expected`: phiếu dự thu/dự chi (status EXPECTED, chưa phát sinh tiền). */
   openCreate: (voucherType: "RECEIPT" | "PAYMENT", expected?: boolean) => void;
   openExport: () => void;
+  /** Mục tầng ghép gắn thêm vào nhóm Tra cứu (ví dụ Đối chiếu thu chi), hiện ở mọi tab thu chi. */
+  lookupItems?: V2DropdownItem[];
   onReload?: () => void;
   isReloading?: boolean;
 }
@@ -29,7 +31,7 @@ const icon = "h-4 w-4";
 
 /**
  * Nút chia đôi của trang thu chi: nút chính "Tạo phiếu thu"; menu có nhóm "Tạo phiếu" (thu, chi, dự thu,
- * dự chi) và nhóm "Tra cứu" (Xuất Excel, ẩn ở tab Tổng quan). Không có quyền tạo thì chỉ còn nút menu "Thao tác"; không còn mục nào thì ẩn.
+ * dự chi) và nhóm "Tra cứu" (Xuất Excel ẩn ở tab Tổng quan, cộng mục do tầng ghép gắn thêm). Không có quyền tạo thì chỉ còn nút menu "Thao tác"; không còn mục nào thì ẩn.
  */
 export const GarageCashflowHeaderActions: React.FC<
   GarageCashflowHeaderActionsProps
@@ -39,11 +41,26 @@ export const GarageCashflowHeaderActions: React.FC<
   canCreate,
   openCreate,
   openExport,
+  lookupItems = [],
   onReload,
   isReloading = false,
 }) => {
   const k = (key: string) => t(`v2.garageCashflow.actions.${key}`);
   const canExport = activeTab !== GarageCashflowTab.OVERVIEW;
+  const lookup: V2DropdownItem[] = [
+    ...(canExport
+      ? [
+          {
+            key: "export",
+            label: k("export"),
+            icon: <FileSpreadsheet className={icon} />,
+            onClick: openExport,
+          },
+        ]
+      : []),
+    ...lookupItems,
+  ];
+  const hasMenu = canCreate || lookup.length > 0;
   const groups: V2DropdownGroup[] = [
     {
       groupLabel: k("create"),
@@ -77,18 +94,11 @@ export const GarageCashflowHeaderActions: React.FC<
     },
     {
       groupLabel: k("groupLookup"),
-      hidden: !canExport,
-      items: [
-        {
-          key: "export",
-          label: k("export"),
-          icon: <FileSpreadsheet className={icon} />,
-          onClick: openExport,
-        },
-      ],
+      hidden: lookup.length === 0,
+      items: lookup,
     },
   ];
-  if (!onReload && !canCreate && !canExport) return null;
+  if (!onReload && !hasMenu) return null;
   return (
     <div className="flex items-center gap-2">
       {onReload ? (
@@ -108,7 +118,7 @@ export const GarageCashflowHeaderActions: React.FC<
           {t("v2.table.refresh")}
         </V2Button>
       ) : null}
-      {canCreate || canExport ? (
+      {hasMenu ? (
         <V2SplitButton
           testId={
             canCreate ? "garage-cashflow-create" : "garage-cashflow-actions"

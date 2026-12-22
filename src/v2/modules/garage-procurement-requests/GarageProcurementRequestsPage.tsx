@@ -133,7 +133,7 @@ function GarageProcurementRequestsContent({
       icon={currentIcon}
       tabs={tabs}
       onRefresh={refreshStats}
-      tabVariant={V2ModulePageTabVariant.STATUS_CHIP}
+      tabVariant={V2ModulePageTabVariant.HEADER}
       defaultTab={defaultTab}
       onTabChange={setActiveTab}
       syncUrl={true}

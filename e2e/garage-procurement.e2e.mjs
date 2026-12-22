@@ -11,6 +11,7 @@ import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
 import { attachPrFile } from "./pr-attachment.mjs";
+import { flowHeaders } from "./garage-voucher-helpers.mjs";
 
 const API = resolveApiUrl();
 const WEB = resolveWebUrl();
@@ -632,6 +633,7 @@ await step("E5 ghi sổ phiếu → PO nhận đủ và tự đóng", async () =
       headers: {
         Authorization: `Bearer ${tao.token}`,
         "Content-Type": "application/json",
+        ...flowHeaders("POST"),
       },
     },
   );
@@ -639,6 +641,14 @@ await step("E5 ghi sổ phiếu → PO nhận đủ và tự đóng", async () =
     "E5 ghi sổ phiếu nhập",
     post.status === 201 || post.status === 200,
     post.status,
+  );
+  const posted = await post.json();
+  check(
+    "E5 kết quả là FlowResult: phiếu POSTED, số dư đơn mua còn 0",
+    posted.data?.status === "POSTED" &&
+      posted.balances?.length === 2 &&
+      posted.balances.every((b) => b.remaining === 0),
+    JSON.stringify(posted.balances ?? posted).slice(0, 200),
   );
   const po = (
     await api(tao, "GET", `/procurement-orders-garage/${poIssued.id}`)
@@ -922,6 +932,7 @@ const postReceipt = (id) =>
     headers: {
       Authorization: `Bearer ${tao.token}`,
       "Content-Type": "application/json",
+      ...flowHeaders("POST"),
     },
   });
 const qtyInput = (n) =>

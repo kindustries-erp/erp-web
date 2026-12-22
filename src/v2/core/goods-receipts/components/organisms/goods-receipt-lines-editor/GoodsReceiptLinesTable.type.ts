@@ -25,5 +25,7 @@ export interface GoodsReceiptLineColumn {
   defaultHeader: string;
   layout: V2DrawerLinesLayout;
   hideWhenViewing?: boolean;
+  /** Chỉ hiện khi họ phiếu ghi nhận hóa đơn theo dòng */
+  invoiceOnly?: boolean;
   renderCell: (ctx: LineColumnRenderContext) => ReactNode;
 }

@@ -1,6 +1,10 @@
-import type { ReconciliationChange } from "@/v2/core/reconciliation";
+import type {
+  ReconciliationChange,
+  ReconciliationReview,
+} from "@/v2/core/reconciliation";
 import type {
   GarageReconApiChange,
+  GarageReconApiReview,
   GarageReconLinkTarget,
 } from "./caseReconciliation.type";
 
@@ -61,7 +65,32 @@ export function toReconciliationChange(
     beforeLabel: label(change.before),
     afterLabel: label(change.after),
     currentLabel: label(change.current),
-    conflict: change.conflict,
+    // Có cảnh báo thì badge ghi cảnh báo, không ghi "Xung đột"; vẫn mặc định không chọn.
+    conflict: change.warning ? false : change.conflict,
+    warning: change.warning?.message ?? null,
     selectable: change.kind === "CREATE" || change.kind === "LINK_ADD",
+  };
+}
+
+/** Khóa nhóm "Chưa xác định PDV". */
+export const GARAGE_RECON_UNRESOLVED_GROUP = "__unresolved";
+
+/** Đổi dữ liệu xem trước của API garage sang dạng chung: nhóm là PDV (biển số, khách, còn phải thu). */
+export function toReconciliationReview(
+  review: GarageReconApiReview,
+): ReconciliationReview {
+  const { cases, ...counts } = review.counts;
+  return {
+    counts: { ...counts, groups: cases },
+    groups: review.groups.map((g) => ({
+      key: g.caseId ?? GARAGE_RECON_UNRESOLVED_GROUP,
+      code: g.caseCode,
+      title: g.plate,
+      subtitle: g.customer,
+      amount: g.outstanding,
+      unresolved: g.caseId === null,
+      counts: g.counts,
+      rows: g.rows,
+    })),
   };
 }

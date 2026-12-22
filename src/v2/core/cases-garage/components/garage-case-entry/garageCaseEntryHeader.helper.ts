@@ -20,6 +20,8 @@ export enum GarageCaseHeaderFieldKind {
   PHONE = "phone",
   /** Không hiện ô nhập (id khách gắn theo SĐT). */
   HIDDEN = "hidden",
+  /** Cố vấn dịch vụ: chọn nhân viên, gán cả tên và mã (`advisorCode`). */
+  ADVISOR = "advisor",
 }
 
 export interface GarageCaseHeaderField {
@@ -37,7 +39,7 @@ const field = (
   primary = false,
 ): GarageCaseHeaderField => ({ key, kind, required, primary });
 
-const { TEXT, LONG_TEXT, YEAR, DATE_TIME, PHONE, HIDDEN } =
+const { TEXT, LONG_TEXT, YEAR, DATE_TIME, PHONE, HIDDEN, ADVISOR } =
   GarageCaseHeaderFieldKind;
 
 /**
@@ -62,7 +64,8 @@ export const GARAGE_CASE_HEADER_FIELDS: readonly GarageCaseHeaderField[] = [
   field("payerName"),
   field("insurerTaxCode"),
   field("insurerAddress"),
-  field("advisorName"),
+  field("advisorName", ADVISOR),
+  field("advisorCode", HIDDEN),
   field("receivedAt", DATE_TIME),
   field("startedAt", DATE_TIME),
   field("expectedCompletionAt", DATE_TIME),
@@ -85,6 +88,39 @@ export function createEmptyGarageCaseHeaderDraft(
       ];
     }),
   ) as GarageCaseHeaderDraft;
+}
+
+/** Cố vấn dịch vụ: mã nhân viên (có thể trống nếu tài khoản chưa gắn nhân viên) và tên. */
+export interface GarageCaseAdvisor {
+  code: string;
+  name: string;
+}
+
+/** Gán cố vấn vào bản nháp; `null` là bỏ chọn (xóa cả tên và mã). */
+export const applyGarageCaseAdvisor = (
+  draft: GarageCaseHeaderDraft,
+  advisor: GarageCaseAdvisor | null,
+): GarageCaseHeaderDraft => ({
+  ...draft,
+  advisorCode: advisor?.code ?? "",
+  advisorName: advisor?.name ?? "",
+});
+
+/** Cố vấn đang chọn trong bản nháp; chưa có tên thì `null`. */
+export const getGarageCaseAdvisor = (
+  draft: GarageCaseHeaderDraft,
+): GarageCaseAdvisor | null =>
+  draft.advisorName.trim()
+    ? { code: draft.advisorCode, name: draft.advisorName }
+    : null;
+
+/** Phiếu mới: nguồn điền sẵn chưa có cố vấn thì lấy người đang đăng nhập. */
+export function withGarageCaseDefaultAdvisor(
+  prefill: Partial<Record<GarageCaseHeaderKey, unknown>>,
+  advisor: GarageCaseAdvisor | null,
+): Partial<Record<GarageCaseHeaderKey, unknown>> {
+  if (!advisor || String(prefill.advisorName ?? "").trim()) return prefill;
+  return { ...prefill, advisorCode: advisor.code, advisorName: advisor.name };
 }
 
 /** Body tạo phiếu: mọi field có giá trị (bỏ ô trống). */

@@ -1,7 +1,7 @@
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
-import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2Textarea } from "@/v2/shared/components/atoms/v2-textarea";
 import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
+import { V2FlowIssues } from "@/v2/shared/components/molecules/v2-flow-issues";
 import { V2Modal } from "@/v2/shared/components/molecules/v2-modal";
 import type { useJournalFlow } from "./useJournalFlow";
 
@@ -16,7 +16,7 @@ export function JournalFlowDialogs({
 }: {
   flow: ReturnType<typeof useJournalFlow>;
 }) {
-  const { t, target, approveIds, failures } = flow;
+  const { t, target, approveIds, failures, staleIds } = flow;
   const cancelLabel = t("v2.common.cancel", "Hủy");
 
   return (
@@ -78,31 +78,22 @@ export function JournalFlowDialogs({
             <V2Button size="sm" variant="outline" onClick={flow.closeFailures}>
               {t("v2.common.close", "Đóng")}
             </V2Button>
-            <V2Button
-              size="sm"
-              disabled={flow.approving}
-              onClick={() =>
-                flow.runApprove(
-                  failures.map((f) => f.id),
-                  true,
-                )
-              }
-            >
-              {t(
-                "v2.journalEntries.approve.acceptStale",
-                "Duyệt dù lệch nguồn",
-              )}
-            </V2Button>
+            {staleIds.length > 0 && (
+              <V2Button
+                size="sm"
+                disabled={flow.approving}
+                onClick={() => flow.runApprove(staleIds, true)}
+              >
+                {t(
+                  "v2.journalEntries.approve.acceptStale",
+                  "Duyệt dù lệch nguồn",
+                )}
+              </V2Button>
+            )}
           </div>
         }
       >
-        <ul className="max-h-60 space-y-1 overflow-auto">
-          {failures.map((failure) => (
-            <li key={failure.id}>
-              <V2Text as="span">{failure.message}</V2Text>
-            </li>
-          ))}
-        </ul>
+        <V2FlowIssues issues={failures} />
       </V2Modal>
     </>
   );

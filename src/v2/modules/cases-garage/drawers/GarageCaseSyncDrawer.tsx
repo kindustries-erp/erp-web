@@ -22,11 +22,21 @@ const toast = (title: string, variant: "success" | "destructive") =>
 
 export interface GarageCaseSyncDrawerProps {
   onClose: () => void;
+  /** Chỉ đồng bộ các tài khoản KGara này (`["OJ"]` = Phiếu dịch vụ OJ); bỏ trống là mọi tài khoản đang bật. */
+  accountKeys?: string[];
 }
 
-/** Đồng bộ sổ báo giá từ KGara cho mọi chi nhánh. Đóng drawer không dừng lượt đang chạy. */
-export function GarageCaseSyncDrawer({ onClose }: GarageCaseSyncDrawerProps) {
+/**
+ * Đồng bộ sổ báo giá từ KGara. Đóng drawer không dừng lượt đang chạy.
+ * KGara đã ngừng (2026-12-20, KINDU-5634); từ KINDU-5733 tab Phiếu dịch vụ OJ mở drawer này với
+ * `accountKeys=["OJ"]` để đồng bộ riêng TK2.
+ */
+export function GarageCaseSyncDrawer({
+  onClose,
+  accountKeys,
+}: GarageCaseSyncDrawerProps) {
   const { t } = useV2Translation();
+  const accountScoped = Boolean(accountKeys?.length);
   const period = useGarageCaseSyncPeriod();
   const sync = useCaseBulkSync({
     enabled: true,
@@ -59,7 +69,11 @@ export function GarageCaseSyncDrawer({ onClose }: GarageCaseSyncDrawerProps) {
       open
       mode="view"
       onClose={onClose}
-      title={t("v2.garageCaseSync.title", "Đồng bộ sổ báo giá")}
+      title={
+        accountScoped
+          ? t("v2.garageCaseSync.oj.title", "Đồng bộ phiếu OJ từ KGara")
+          : t("v2.garageCaseSync.title", "Đồng bộ sổ báo giá")
+      }
       icon={<RefreshCw className="h-5 w-5" />}
       size="lg"
       layout="2-columns"
@@ -106,12 +120,27 @@ export function GarageCaseSyncDrawer({ onClose }: GarageCaseSyncDrawerProps) {
         <GarageCaseSyncConditions
           period={period}
           syncing={sync.starting || sync.running}
+          texts={
+            accountScoped
+              ? {
+                  description: t(
+                    "v2.garageCaseSync.oj.description",
+                    "Đồng bộ phiếu dịch vụ OJ (tài khoản KGara OJ) về ERP. Tài khoản KGara chính vẫn đang khóa.",
+                  ),
+                  notice: t(
+                    "v2.garageCaseSync.oj.notice",
+                    "Chỉ tài khoản KGara OJ được bật lại. Phần đã sửa trên ERP (tiền, dòng, thông tin phiếu) được giữ nguyên, chỉ phần chưa sửa nhận giá trị mới từ KGara.",
+                  ),
+                }
+              : undefined
+          }
           onStart={() =>
             sync.start({
               scope: "cases",
               from: period.dateFrom,
               to: period.dateTo,
               forceDetails: false,
+              ...(accountScoped ? { accountKeys } : {}),
             })
           }
         />

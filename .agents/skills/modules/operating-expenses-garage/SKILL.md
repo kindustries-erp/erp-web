@@ -6,9 +6,9 @@ description: Module tri thức Chi phí vận hành Garage V2 trong erp-web gồ
 # Chi phí vận hành Garage V2 - Frontend (`erp-web`)
 
 ## 1. Phạm vi
-- Route `/garage-opex-v2`, PageKey `garage-opex-v2`, nhãn "Chi phí vận hành Garage (v2)", nhóm menu `garage`. `App.tsx` bọc `adminOnly(..., GARAGE_V2_TEST_EMAILS)`: chỉ `admin@liouni.com`, và `ai-test-admin` khi chạy dev. Nav: `v2ShellNavigation.config.ts` (`adminOnly: true`, quyền `GARAGE` READ) và `useV2AdaptedNavSections.ts` (`canReadGarageOpex && isAdminEmail`); nhãn tab ở `useV2AdaptedTabs.ts`; breadcrumb dùng chung `breadcrumb.garageOpex`.
+- Route `/garage-opex` (trước là `/garage-opex-v2`), PageKey `garage-opex`, nhãn "Chi phí vận hành Garage", nhóm menu `garage`. Không còn `adminOnly`: ai có quyền `GARAGE` READ đều thấy. Nav: `v2ShellNavigation.config.ts` (`isV2: true`) và `useV2AdaptedNavSections.ts` (`canReadGarageOpex`); nhãn tab ở `useV2AdaptedTabs.ts`; breadcrumb dùng chung `breadcrumb.garageOpex`. V1 đổi thành `/garage-opex-legacy`, chỉ xem.
 - Quyền collection `V2ErpResource.GARAGE`: trang bọc `V2PermissionGate` (`read`; thiếu quyền thì hiện 403, không gọi API, test `OpexGarageListPage.gate.test.tsx`); `create` (nút thêm, nhân đôi), `update` (sửa, lặp tháng), `delete` (xóa).
-- Backend: skill `operating-expenses-garage` của erp-api. V1 `/garage-opex` giữ nguyên; giai đoạn này V2 chỉ để kiểm thử, dữ liệu chiếu từ V1.
+- Backend: skill `operating-expenses-garage` của erp-api. V1 `/garage-opex-legacy` chỉ xem; V2 là trang chính.
 
 ## 2. Cấu trúc
 

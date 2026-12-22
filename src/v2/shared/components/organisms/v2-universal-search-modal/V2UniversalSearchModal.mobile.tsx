@@ -10,14 +10,25 @@ import type { V2UniversalSearchViewProps } from "./V2UniversalSearchModal.type";
 
 export const V2UniversalSearchModalMobile: React.FC<
   V2UniversalSearchViewProps
-> = ({ open, onClose, query, setQuery, results, handleSelect, inputRef }) => {
+> = ({
+  open,
+  onClose,
+  query,
+  setQuery,
+  results,
+  handleSelect,
+  onOpenFloatingCalculator,
+  copiedCalculator,
+  inputRef,
+}) => {
   const { t } = useV2Translation();
 
   return (
-    <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
+    <Sheet open={open} modal={false} onOpenChange={(v) => !v && onClose()}>
       <SheetContent
         side="bottom"
         hideCloseButton
+        onCloseAutoFocus={(e) => e.preventDefault()}
         style={{
           background: "var(--popup-bg, var(--surface))",
           boxShadow: "var(--popup-shadow)",
@@ -101,7 +112,9 @@ export const V2UniversalSearchModalMobile: React.FC<
                   <V2UniversalSearchResultRow
                     item={item}
                     isSelected={false}
+                    copiedCalculator={copiedCalculator}
                     onSelect={handleSelect}
+                    onOpenFloatingCalculator={onOpenFloatingCalculator}
                     onHover={() => undefined}
                   />
                 </React.Fragment>

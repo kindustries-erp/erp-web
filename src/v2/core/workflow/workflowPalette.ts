@@ -1,13 +1,22 @@
-/** Trộn hex với trắng theo tỉ lệ `amount` (0 = giữ nguyên, 1 = trắng). Kết quả là hex cố định. */
-export function mixWithWhite(hex: string, amount: number): string {
+function toChannels(hex: string): number[] {
   const clean = hex.replace("#", "");
-  const channels = [0, 2, 4].map((offset) =>
+  return [0, 2, 4].map((offset) =>
     parseInt(clean.slice(offset, offset + 2), 16),
   );
-  const mixed = channels.map((value) =>
-    Math.round(value + (255 - value) * amount),
+}
+
+/** Trộn `from` với `to` theo tỉ lệ `amount` (0 = `from`, 1 = `to`). Kết quả là hex cố định. */
+export function mixHex(from: string, to: string, amount: number): string {
+  const target = toChannels(to);
+  const mixed = toChannels(from).map((value, index) =>
+    Math.round(value + (target[index] - value) * amount),
   );
   return `#${mixed.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** Trộn hex với trắng theo tỉ lệ `amount` (0 = giữ nguyên, 1 = trắng). */
+export function mixWithWhite(hex: string, amount: number): string {
+  return mixHex(hex, "#ffffff", amount);
 }
 
 export interface TonePalette {

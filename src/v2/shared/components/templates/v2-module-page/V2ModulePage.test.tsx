@@ -167,7 +167,7 @@ describe("V2ModulePage", () => {
 
   it("applies tabBarClassName to the tab bar", () => {
     renderPage({
-      tabVariant: V2ModulePageTabVariant.PILL,
+      tabVariant: V2ModulePageTabVariant.HEADER,
       tabBarClassName: "border-b-0 pb-0",
     });
     const tablist = screen
@@ -177,12 +177,13 @@ describe("V2ModulePage", () => {
     expect(tablist).toHaveClass("pb-0");
   });
 
-  it("renders V2ModulePageVariant.CARD with header card and pill tabs", () => {
+  it("renders V2ModulePageVariant.CARD with header card and HEADER tabs", () => {
     const { container } = renderPage({ variant: V2ModulePageVariant.CARD });
     const header = container.querySelector("header");
     expect(header).toHaveClass("bg-card", "rounded-2xl", "border");
     const activeTab = screen.getByRole("tab", { name: "Tổng quan" });
-    expect(activeTab).toHaveClass("bg-primary", "text-primary-fg");
+    expect(activeTab).toHaveAttribute("aria-selected", "true");
+    expect(activeTab).toHaveClass("font-semibold");
     expect(screen.getByRole("tablist")).toHaveClass("border-b");
   });
 
@@ -190,12 +191,12 @@ describe("V2ModulePage", () => {
     const { container } = renderPage({
       variant: V2ModulePageVariant.CARD,
       headerVariant: V2PageHeaderVariant.FLAT,
-      tabVariant: V2ModulePageTabVariant.PILL,
+      tabVariant: V2ModulePageTabVariant.HEADER,
     });
     const header = container.querySelector("header");
     expect(header).not.toHaveClass("bg-card");
     expect(screen.getByRole("tab", { name: "Tổng quan" })).toHaveClass(
-      "bg-primary",
+      "font-semibold",
     );
   });
 });

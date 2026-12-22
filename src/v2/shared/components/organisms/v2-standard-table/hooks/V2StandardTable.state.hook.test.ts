@@ -78,6 +78,15 @@ describe("useV2TableState", () => {
     expect(result.current.query.columnSearch).toEqual({});
   });
 
+  it("clearColumn also removes the linked filter keys passed in", () => {
+    const { result } = setup();
+    act(() => result.current.setColumnFilter("total", ["1"]));
+    act(() => result.current.setColumnFilter("receivableStatus", ["PAID"]));
+    act(() => result.current.setColumnFilter("b", ["y"]));
+    act(() => result.current.clearColumn("total", "receivableStatus"));
+    expect(result.current.query.columnFilters).toEqual({ b: ["y"] });
+  });
+
   it("resetAll clears filters, keeps sort and page size, returns to page 1", () => {
     const { result } = setup();
     act(() => result.current.setSort("a", TableSortState.ASC));

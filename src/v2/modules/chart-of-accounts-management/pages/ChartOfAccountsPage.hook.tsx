@@ -11,6 +11,7 @@ import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import {
   buildChartAccountsColumns,
   chartAccountsViewVisibility,
+  useChartAccountBranchesQuery,
   useRemoveChartAccountMutation,
   type ChartAccount,
 } from "@/v2/core/chart-of-accounts";
@@ -71,9 +72,10 @@ export function useChartOfAccountsPage() {
     (id: string | null, mode: "view" | "edit") => setDrawer({ id, mode }),
     [],
   );
+  const branches = useChartAccountBranchesQuery().data;
   const columns = React.useMemo(
-    () => buildChartAccountsColumns(t, (id) => open(id, "view")),
-    [t, open],
+    () => buildChartAccountsColumns(t, (id) => open(id, "view"), branches),
+    [t, open, branches],
   );
   const rowActions = React.useCallback(
     (row: ChartAccount): V2RowActionGroup[] => {

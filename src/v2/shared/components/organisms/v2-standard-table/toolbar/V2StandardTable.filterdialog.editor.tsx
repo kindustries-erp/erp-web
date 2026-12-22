@@ -12,6 +12,7 @@ import { V2TableFilterCards } from "../filterpanel/V2StandardTable.filtercards";
 import { V2TableFilterChips } from "../filterpanel/V2StandardTable.filterchips";
 import { useV2FilterCardsState } from "../filterpanel/V2StandardTable.filtercards.hook";
 import { buildActiveFilterChips } from "../utils/v2ActiveFilterChips";
+import { linkedFilterKeys } from "../utils/v2LinkedFilter";
 
 export interface V2FilterPresetEditorProps {
   source: V2FilterPresetEditorSource;
@@ -103,7 +104,12 @@ export const V2FilterPresetEditor: React.FC<V2FilterPresetEditorProps> = ({
         <V2TableFilterChips
           chips={chips}
           onReveal={reveal}
-          onRemove={table.clearColumn}
+          onRemove={(key) =>
+            table.clearColumn(
+              key,
+              ...linkedFilterKeys(source.columns.find((c) => c.key === key)),
+            )
+          }
         />
       )}
       {/* Grid: card không bị co theo chiều cao vùng cuộn, nên nội dung không bị cắt */}

@@ -19,10 +19,10 @@ import { formatQuoteNumber } from "../../garage-case-quote";
 import {
   computeGarageEntryLineAmount,
   GARAGE_LINE_TYPE_PARTS,
-  garageLineTypeOfItem,
   GARAGE_LINE_TYPE_SERVICE,
   type GarageCaseEntryLineDraft,
 } from "../garageCaseEntryLines.helper";
+import { applyGarageItemPickToLine } from "../garageCaseEntryLinePick.helper";
 import { GarageEntryLineColumn as C } from "./GarageCaseEntryLines.columns";
 import { GarageCaseEntryLineDiscountCell } from "./GarageCaseEntryLineDiscountCell";
 
@@ -38,11 +38,12 @@ export interface GarageCaseEntryLineCellProps {
   onRevert?: () => void;
 }
 
-type NumberField = "quantity" | "unitPrice" | "taxRate";
+type NumberField = "quantity" | "unitPrice" | "unitCost" | "taxRate";
 
 const NUMBER_FIELDS: Partial<Record<string, NumberField>> = {
   [C.QUANTITY]: "quantity",
   [C.UNIT_PRICE]: "unitPrice",
+  [C.UNIT_COST]: "unitCost",
   [C.TAX_RATE]: "taxRate",
 };
 
@@ -134,17 +135,9 @@ export function GarageCaseEntryLineCell({
     const isCode = column === C.CODE;
     const key = isCode ? "productCode" : "productName";
     if (!editing) return draft[key] || "—";
-    // Gõ mã hoặc tên đều tìm trong danh mục; chọn thì điền mã, tên, ĐVT, loại dòng
-    // và đơn giá theo danh mục (mã chưa có giá thì giữ đơn giá đang nhập).
+    // Gõ mã hoặc tên đều tìm trong danh mục; chọn thì điền theo danh mục (`applyGarageItemPickToLine`).
     const pick = (item: LineItemSearchPick) =>
-      onChange({
-        ...draft,
-        productCode: item.itemCode,
-        productName: item.itemName || draft.productName,
-        unitName: item.unit ?? draft.unitName,
-        productTypeCode: garageLineTypeOfItem(item.itemType),
-        unitPrice: item.unitPrice ?? draft.unitPrice,
-      });
+      onChange(applyGarageItemPickToLine(draft, item));
     return (
       <LineItemSearchInput
         ariaLabel={isCode ? label("code", "Mã SP") : label(column, column)}

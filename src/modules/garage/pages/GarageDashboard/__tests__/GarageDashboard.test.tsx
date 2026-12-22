@@ -125,7 +125,7 @@ describe("GarageDashboard Atomic Refactor", () => {
     expect(container).toBeTruthy();
   });
 
-  it("nút chính Đồng bộ + dropdown: Xuất Excel mở drawer xuất chung, mặc định Tổng hợp tất cả", async () => {
+  it("KGara đã ngừng: nút chính Xuất Excel mở drawer xuất chung, mặc định Tổng hợp tất cả", async () => {
     const user = userEvent.setup();
     render(
       <QueryClientProvider client={queryClient}>
@@ -138,14 +138,11 @@ describe("GarageDashboard Atomic Refactor", () => {
 
     // Checkpoint drawer cũng chứa một drawer xuất (đóng sẵn), nên có thể có nhiều phần tử
     expect(openStates().every((open) => open === "false")).toBe(true);
-    // Không còn nút "Xuất Excel" riêng ở header
-    expect(
-      screen.queryByRole("button", { name: /Xuất Excel|Export Excel/ }),
-    ).toBeNull();
+    expect(screen.queryByRole("button", { name: /Đồng bộ|Sync/ })).toBeNull();
 
-    await user.click(screen.getByRole("button", { name: /Đồng bộ|Sync/ }));
-    expect(screen.getByText("Báo cáo & Xuất file")).toBeDefined();
-    await user.click(screen.getByText("Xuất Excel"));
+    await user.click(
+      screen.getByRole("button", { name: /^(Xuất Excel|Export Excel)$/ }),
+    );
 
     const opened = screen
       .getAllByTestId("export-drawer")

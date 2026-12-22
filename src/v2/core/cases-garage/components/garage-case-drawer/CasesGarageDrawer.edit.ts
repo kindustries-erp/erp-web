@@ -45,8 +45,8 @@ const linkedDocsAction = (
 };
 
 /**
- * Mục menu In báo giá. Đang nhập (sửa hoặc tạo, chưa lưu) chỉ in được Báo giá sửa chữa từ bản nháp; Lợi nhuận
- * dự kiến và file Excel báo giá do server dựng từ phiếu đã lưu nên chỉ có khi xem.
+ * Mục menu In báo giá. Đang nhập (sửa hoặc tạo, chưa lưu) chỉ in được Báo giá sửa chữa (và Quyết toán lệnh với xe
+ * bảo hiểm) từ bản nháp; Lợi nhuận dự kiến và file Excel báo giá do server dựng từ phiếu đã lưu nên chỉ có khi xem.
  */
 export function buildGarageCaseDrawerPrintItems(
   t: Translate,
@@ -64,9 +64,23 @@ export function buildGarageCaseDrawerPrintItems(
     label: t("v2.garageCasePrint.menu.repairQuoteExcel", "Xuất Excel báo giá"),
     onClick: () => print.onPrint(GarageCasePrintKind.REPAIR_QUOTE_EXCEL),
   };
-  if (editing) return [quote];
+  const settlement: V2DropdownItem[] = print.insurance
+    ? [
+        {
+          key: GarageCasePrintKind.INSURANCE_SETTLEMENT,
+          label: t(
+            "v2.garageCasePrint.menu.insuranceSettlement",
+            "Quyết toán lệnh",
+          ),
+          onClick: () =>
+            print.onPrint(GarageCasePrintKind.INSURANCE_SETTLEMENT),
+        },
+      ]
+    : [];
+  if (editing) return [quote, ...settlement];
   return [
     quote,
+    ...settlement,
     {
       key: GarageCasePrintKind.EXPECTED_PROFIT,
       label: t("v2.garageCasePrint.menu.expectedProfit", "Lợi nhuận dự kiến"),
@@ -118,7 +132,8 @@ export function buildGarageCaseDrawerActions(
         primary: true,
         loading: edit?.saving,
         disabled:
-          Boolean(edit?.saving) || (createConfig?.saveDisabled ?? !edit?.dirty),
+          Boolean(edit?.saving) ||
+          (createConfig?.saveDisabled ?? edit?.saveDisabled ?? !edit?.dirty),
         onClick: edit?.onSave ?? (() => {}),
       },
     ];

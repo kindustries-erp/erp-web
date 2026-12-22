@@ -9,7 +9,13 @@ export const toChartAccountForm = (
   parentId: data.parentId ?? null,
   description: data.description ?? "",
   isActive: data.isActive,
+  isSplit: data.isSplit ?? false,
 });
+
+/** Tài khoản con do hệ thống sinh: mã, loại, tài khoản mẹ không sửa tay */
+export const isChildChartAccount = (
+  data?: { baseAccountId?: string | null } | null,
+): boolean => Boolean(data?.baseAccountId);
 
 /** Trả về trường bắt buộc đầu tiên còn trống, `null` là hợp lệ */
 export const validateChartAccountForm = (

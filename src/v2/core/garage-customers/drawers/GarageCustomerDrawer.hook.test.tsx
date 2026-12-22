@@ -109,6 +109,31 @@ describe("useGarageCustomerDrawer", () => {
     );
   });
 
+  it("tạo mới có initialForm thì điền sẵn và không tính là đã sửa", () => {
+    const { result } = renderHook(
+      () =>
+        useGarageCustomerDrawer({
+          open: true,
+          mode: "edit",
+          recordId: null,
+          canUpdate: true,
+          config,
+          onClose: vi.fn(),
+          initialForm: {
+            name: "Bảo Việt",
+            customerType: GarageCustomerType.INSURER,
+          },
+        }),
+      { wrapper },
+    );
+    expect(result.current.form).toMatchObject({
+      name: "Bảo Việt",
+      customerType: GarageCustomerType.INSURER,
+      phoneLocal: "",
+    });
+    expect(result.current.dirty).toBe(false);
+  });
+
   it("loads the record in view mode and shows the API message on 409", async () => {
     api.get.mockResolvedValue(record);
     api.update.mockRejectedValue({

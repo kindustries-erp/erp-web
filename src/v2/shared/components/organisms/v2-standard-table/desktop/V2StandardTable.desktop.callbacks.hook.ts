@@ -4,6 +4,7 @@ import type { V2ToggleRowOptions } from "../hooks/V2StandardTable.selection";
 
 interface UseV2DesktopRowCallbacksParams<T> {
   getRowKey: (row: T) => string;
+  onRowClick?: (row: T) => void;
   onRowDoubleClick?: (row: T) => void;
   rows: readonly T[];
   toggleKey: (
@@ -17,6 +18,7 @@ interface UseV2DesktopRowCallbacksParams<T> {
 /** Ổn định reference các callback dòng để React.memo của V2TableRow không bị vô hiệu hóa bởi inline props */
 export function useV2DesktopRowCallbacks<T>({
   getRowKey,
+  onRowClick,
   onRowDoubleClick,
   rows,
   toggleKey,
@@ -27,6 +29,14 @@ export function useV2DesktopRowCallbacks<T>({
   const stableGetRowKey = React.useCallback(
     (row: T) => getRowKeyRef.current(row),
     [],
+  );
+
+  const hasRowClick = Boolean(onRowClick);
+  const onRowClickRef = React.useRef(onRowClick);
+  onRowClickRef.current = onRowClick;
+  const stableOnRowClick = React.useMemo(
+    () => (hasRowClick ? (row: T) => onRowClickRef.current?.(row) : undefined),
+    [hasRowClick],
   );
 
   const hasRowDoubleClick = Boolean(onRowDoubleClick);
@@ -61,6 +71,7 @@ export function useV2DesktopRowCallbacks<T>({
 
   return {
     stableGetRowKey,
+    stableOnRowClick,
     stableOnRowDoubleClick,
     onToggleRowSelect,
     clearSelection,

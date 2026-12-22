@@ -1,3 +1,5 @@
+import type { ReconciliationReview } from "./reconciliationReview.types";
+
 export type ReconciliationChangeKind =
   | "LINK_ADD"
   | "LINK_CHANGE"
@@ -26,6 +28,8 @@ export interface ReconciliationChange {
   conflict: boolean;
   /** `false`: chỉ để xem, không chọn để áp được. Mặc định chọn được. */
   selectable?: boolean;
+  /** Áp được nhưng có cảnh báo: mặc định không chọn, kế toán tự quyết. */
+  warning?: string | null;
 }
 
 export interface ReconciliationRowError {
@@ -37,6 +41,10 @@ export interface ReconciliationDiff {
   batchId: string;
   changes: ReconciliationChange[];
   errors: ReconciliationRowError[];
+  /** Toàn bộ dòng file cho drawer xem trước (module nào có thì truyền). */
+  review?: ReconciliationReview;
+  /** Tên file đã tải lên, hiện ở phụ đề drawer xem trước. */
+  fileName?: string;
 }
 
 export type ReconciliationBatchKind = "EXPORT" | "UPLOAD" | "REVERT";
@@ -44,7 +52,9 @@ export type ReconciliationBatchStatus =
   | "EXPORTED"
   | "PREVIEWED"
   | "APPLIED"
-  | "REVERTED";
+  | "REVERTED"
+  /** Lô upload chưa áp đã bị bỏ (tay hoặc khi có lô khác cùng file được upload/áp). */
+  | "DISCARDED";
 
 export interface ReconciliationBatch {
   id: string;
@@ -54,6 +64,10 @@ export interface ReconciliationBatch {
   dateTo: string | null;
   fileName: string | null;
   changeCount: number;
+  /** Số thay đổi đã áp (module nào có thì trả). */
+  appliedCount?: number;
+  /** Tải được file kết quả sau khi áp. */
+  hasResultFile?: boolean;
   actorName: string | null;
   createdAt: string;
 }
@@ -79,7 +93,7 @@ export interface ReconciliationPort {
   /** Gốc cache react-query của lịch sử. */
   queryKey: readonly unknown[];
   /**
-   * Phạm vi chữ riêng của module (vd. `v2.garageCaseReconciliation`): key nào có ở đó thì
+   * Phạm vi chữ riêng của module (vd. `v2.reconciliationGarage`): key nào có ở đó thì
    * thay chữ chung `v2.reconciliation.*`.
    */
   textScope?: string;
@@ -88,6 +102,10 @@ export interface ReconciliationPort {
   apply: (batchId: string, changeIds: string[]) => Promise<{ applied: number }>;
   history: (page: number) => Promise<ReconciliationHistoryPage>;
   downloadFile: (batch: ReconciliationBatch) => Promise<void>;
+  /** Tải file kết quả (file upload kèm cột kết quả từng dòng); không có thì ẩn thao tác. */
+  downloadResult?: (batch: ReconciliationBatch) => Promise<void>;
+  /** Bỏ lô upload chưa áp; không có thì ẩn thao tác. */
+  discard?: (batchId: string) => Promise<unknown>;
   revert: (
     batchId: string,
     dryRun: boolean,

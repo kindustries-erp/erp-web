@@ -76,3 +76,44 @@ export const printCase = (
     }),
     ...overrides,
   });
+
+const job = (id: string, name: string, price: number) =>
+  caseLine({
+    id,
+    lineNumber: Number(id),
+    productCode: `DV${id}`,
+    productName: name,
+    productTypeCode: "DV",
+    unitName: "Công",
+    quantity: 1,
+    unitPrice: price,
+    amountBeforeTax: price,
+    lineDiscountRate: 0,
+    lineDiscountAmount: 0,
+    taxRate: 8,
+  });
+
+/** Phiếu theo tờ Quyết toán lệnh mẫu: 2.000.000, giảm 10%, miễn thường 500.000, thuế 8%. */
+export const settlementCase = () =>
+  caseDetail({
+    origin: "NATIVE",
+    caseCode: "GR-PDV2612-0031",
+    voucherCustomerName: "Hoàng Thị Thảo Sương",
+    advisorName: "Trần Xuân Sơn",
+    services: [
+      job("1", "Sơn cửa trước trái", 800_000),
+      job("2", "Sơn cửa sau trái", 800_000),
+      job("3", "Sơn càn sau trái", 400_000),
+      job("4", "Công tháo lắp", 0),
+    ],
+    quoteDetail: quoteDetail({
+      isInsuranceVehicle: true,
+      insurerName: "Bảo hiểm DBV",
+      insuranceSplitWithTax: true,
+      discountRate: 10,
+      discountAmount: null,
+      deductibleAmount: 500_000,
+      penaltyAmount: null,
+      preTaxAmount: 2_000_000,
+    }),
+  });

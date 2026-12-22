@@ -73,6 +73,14 @@ export const V2MiniViewFooter: React.FC<V2MiniViewFooterProps> = ({
     </AppTooltip>
   );
 
+  if (
+    data.hideQuickPopover &&
+    !onOpenFullDrawer &&
+    (!data.extraActions || data.extraActions.length === 0)
+  ) {
+    return null;
+  }
+
   return (
     <div className="flex items-center justify-between gap-1.5 border-t border-border/60 pt-2 mt-auto">
       {data.hideQuickPopover ? (

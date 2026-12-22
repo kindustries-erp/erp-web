@@ -1,4 +1,6 @@
 import * as React from "react";
+import { useQuery } from "@tanstack/react-query";
+import { hasFlowErrors, type FlowResult } from "@/v2/shared/api/flowResult";
 import {
   addNetoffDraftLine,
   summarizeNetoffDraft,
@@ -14,6 +16,8 @@ export interface NetoffDraftInput {
   sourceRemaining: number;
   /** Đổi khóa (dòng tiền hoặc đối tượng khác) thì bỏ phiếu nháp cũ. */
   resetKey: string;
+  /** Chạy thử lệnh trên server khi mở hộp xác nhận; không ghi gì. */
+  onPreview: (lines: NetoffLineInput[]) => Promise<FlowResult<unknown>>;
   /** Trả false nếu server từ chối (giữ phiếu nháp để sửa). */
   onAllocate: (lines: NetoffLineInput[]) => Promise<boolean>;
 }
@@ -25,6 +29,7 @@ export interface NetoffDraftInput {
 export function useNetoffDraft({
   sourceRemaining,
   resetKey,
+  onPreview,
   onAllocate,
 }: NetoffDraftInput) {
   const [state, setState] = React.useState<{
@@ -34,6 +39,31 @@ export function useNetoffDraft({
   const [confirming, setConfirming] = React.useState(false);
   const lines = state.key === resetKey ? state.lines : [];
   const summary = summarizeNetoffDraft(lines, sourceRemaining);
+  const payload: NetoffLineInput[] = lines.map((l) => ({
+    targetId: l.targetId,
+    amount: l.amount ?? 0,
+  }));
+  // Mỗi lần mở hộp xác nhận đều hỏi lại server: số dư có thể đã đổi do người khác.
+  const preview = useQuery({
+    queryKey: ["v2-netoff-preview", resetKey, payload],
+    queryFn: () => onPreview(payload),
+    enabled: confirming && summary.valid,
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+  const review = {
+    loading: preview.isFetching,
+    error: preview.isFetching ? null : preview.error,
+    balances: preview.data?.balances ?? [],
+    issues: preview.data?.issues ?? [],
+    /** Server đã chạy thử xong và không có lỗi chặn. */
+    ready:
+      preview.isSuccess &&
+      !preview.isFetching &&
+      !hasFlowErrors(preview.data.issues),
+  };
   const setLines = (next: (prev: NetoffDraftLine[]) => NetoffDraftLine[]) =>
     setState((prev) => ({
       key: resetKey,
@@ -45,6 +75,8 @@ export function useNetoffDraft({
     summary,
     confirming,
     setConfirming,
+    /** Kết quả chạy thử của phiếu nháp, dùng trong hộp xác nhận. */
+    review,
     add: (candidate: NetoffCandidate) =>
       setLines((prev) => addNetoffDraftLine(prev, candidate, sourceRemaining)),
     setAmount: (targetId: string, amount: number | null) =>
@@ -58,9 +90,7 @@ export function useNetoffDraft({
       setLines((prev) => prev.filter((l) => l.targetId !== targetId)),
     submit: async () => {
       setConfirming(false);
-      const done = await onAllocate(
-        lines.map((l) => ({ targetId: l.targetId, amount: l.amount ?? 0 })),
-      );
+      const done = await onAllocate(payload);
       if (done) setLines(() => []);
     },
   };

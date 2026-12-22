@@ -1,5 +1,6 @@
 export * from "./garageCaseEntryHeader.helper";
 export * from "./garageCaseEntryLines.helper";
+export * from "./garageCaseEntryLinePick.helper";
 export * from "./garageCaseEntryDraft.helper";
 export * from "./garageCaseEntryClone.helper";
 export * from "./garageCaseEntryPrevious.helper";

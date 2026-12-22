@@ -13,6 +13,7 @@ import { attributeDefs } from "@/v2/core/cases-garage/components/garage-case-sid
 import { casesApi } from "../api/casesApi";
 import "../garageCasesPage.locale";
 import { CasesGarageCreateDrawer } from "./CasesGarageCreateDrawer";
+import { stubV2HttpOffline } from "./mocks/stubV2HttpOffline";
 
 vi.mock("../api/casesApi", () => ({
   casesApi: {
@@ -50,6 +51,8 @@ const renderDrawer = (onCreated = vi.fn(), onClose = vi.fn()) => {
   };
 };
 
+stubV2HttpOffline();
+
 describe("CasesGarageCreateDrawer", () => {
   beforeEach(() => {
     vi.mocked(casesApi.create).mockReset();
@@ -60,23 +63,26 @@ describe("CasesGarageCreateDrawer", () => {
     });
   });
 
-  it("không có cột phải: Thông tin chung & Thuộc tính nằm trong lưới nhập liệu, không trùng ở Thông tin xe", async () => {
+  it("dùng chung cột phải với drawer chi tiết: Thông tin chung & Thuộc tính nằm ở rightPanel, không trùng ở Thông tin xe", async () => {
     renderDrawer();
     const body = await screen.findByTestId("case-garage-create-body");
+    const rightPanel = await screen.findByTestId("drawer-desktop-right-panel");
     expect(screen.getByTestId("case-garage-create-drawer")).toBeInTheDocument();
-    expect(screen.queryByTestId("drawer-desktop-right-panel")).toBeNull();
 
     expect(
-      await within(body).findByText("Thông tin chung"),
+      await within(rightPanel).findByText("Thông tin chung"),
     ).toBeInTheDocument();
     expect(
-      await within(body).findByText("Thuộc tính mặc định"),
+      await within(rightPanel).findByText("Thuộc tính mặc định"),
     ).toBeInTheDocument();
     expect(screen.getByText("Không tính vào báo cáo")).toBeInTheDocument();
     expect(screen.getByText("Không theo dõi công nợ")).toBeInTheDocument();
 
-    // Cố vấn dịch vụ chỉ có một ô (ở Thông tin chung), không lặp ở Thông tin xe.
-    expect(within(body).getAllByLabelText("Cố vấn dịch vụ")).toHaveLength(1);
+    // Cố vấn dịch vụ chỉ có một ô (ở Thông tin chung bên cột phải), không lặp ở Thông tin xe.
+    expect(within(body).queryByLabelText("Cố vấn dịch vụ")).toBeNull();
+    expect(within(rightPanel).getAllByLabelText("Cố vấn dịch vụ")).toHaveLength(
+      1,
+    );
   });
 
   it("nhập thông tin tối thiểu + ghi chú nội bộ và bấm Lưu gọi create + updateConfig", async () => {

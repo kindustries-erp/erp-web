@@ -7,7 +7,7 @@ describe("loan-format.rule - getAmortizationMethodOptions", () => {
     const mockT = (_key: string, fallback: string) => fallback;
     const options = getAmortizationMethodOptions(mockT);
 
-    expect(options.length).toBe(6);
+    expect(options.length).toBe(7);
 
     // AMORTIZED (Trả góp đều cố định) đứng đầu tiên
     expect(options[0].value).toBe(AmortizationMethod.AMORTIZED);
@@ -29,7 +29,8 @@ describe("loan-format.rule - getAmortizationMethodOptions", () => {
     // FLAT (Lãi phẳng) đứng thứ năm
     expect(options[4].value).toBe(AmortizationMethod.FLAT);
 
+    expect(options[5].value).toBe(AmortizationMethod.OVERDRAFT);
     // MATURITY_LUMP_SUM đứng cuối cùng
-    expect(options[5].value).toBe(AmortizationMethod.MATURITY_LUMP_SUM);
+    expect(options[6].value).toBe(AmortizationMethod.MATURITY_LUMP_SUM);
   });
 });

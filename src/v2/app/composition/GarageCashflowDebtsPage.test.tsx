@@ -28,6 +28,9 @@ vi.mock("@/v2/modules/debts-garage", () => ({
     overviewSection: <span data-testid="debt-overview-section" />,
   }),
 }));
+vi.mock("@/v2/modules/cases-garage", () => ({
+  ReconciliationGarageDrawer: () => <span data-testid="recon-drawer" />,
+}));
 vi.mock("@/v2/modules/cashflow-vouchers-garage", () => ({
   GarageCashflowListPage: ({
     useExtension,
@@ -44,6 +47,9 @@ vi.mock("@/v2/modules/cashflow-vouchers-garage", () => ({
           {ext.tabs.every((tab) => tab.tone && tab.icon) ? "yes" : "no"}
         </span>
         <button type="button" data-testid="refresh" onClick={ext.onRefresh} />
+        <span data-testid="lookup">
+          {(ext.lookupItems ?? []).map((i) => i.key).join(",")}
+        </span>
         {ext.overview?.section}
         {ext.actions}
         {ext.overlays}
@@ -66,6 +72,8 @@ describe("GarageCashflowDebtsPage", () => {
     expect(screen.getByTestId("styled").textContent).toBe("yes");
     expect(screen.getByTestId("debt-actions")).toBeInTheDocument();
     expect(screen.getByTestId("debt-overlays")).toBeInTheDocument();
+    expect(screen.getByTestId("lookup").textContent).toBe("reconcile");
+    expect(screen.getByTestId("recon-drawer")).toBeInTheDocument();
   });
 
   it("thiếu quyền đọc công nợ: không có tab, nút hay overlay công nợ", () => {
@@ -75,6 +83,7 @@ describe("GarageCashflowDebtsPage", () => {
     expect(screen.queryByTestId("debt-overview-section")).toBeNull();
     expect(screen.queryByTestId("debt-actions")).toBeNull();
     expect(screen.queryByTestId("debt-overlays")).toBeNull();
+    expect(screen.getByTestId("lookup").textContent).toBe("");
   });
 
   it("trả hàm làm mới số liệu công nợ cho nút Làm mới", () => {

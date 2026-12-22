@@ -304,7 +304,7 @@ import { FilterButton } from "@/shared/components/FilterPanel";
 
 ## 3. Row Click, View Detail, Row Hover Floating Action Menu & Right-Click Context Menu
 
-- **Tuyệt đối KHÔNG sử dụng `onRowClick`** để mở trang / ngăn kéo chi tiết (detail drawer).
+- **Bảng V1 (`DataTable` / `StandardTable`)**: Tuyệt đối KHÔNG sử dụng `onRowClick` để mở trang / ngăn kéo chi tiết (detail drawer). *(Với bảng V2 `V2StandardTable`, xem `references/v2-table.md`: được phép dùng `onRowClick` mở detail khi không bật `selectOnRowClick`, kèm guard chống mở nhầm khi bôi đen/copy text.)*
 - **Tuyệt đối LOẠI BỎ cột Action tĩnh**: KHÔNG định nghĩa cột `{ key: "actions", ... }` hoặc prop `actionsColumn` thủ công trong bảng. Toàn bộ thao tác theo dòng đã được thay thế 100% bằng **Floated Action Menu** và **Right-Click Context Menu**.
 - **Chỉ có 3 cách hợp lệ để mở Drawer chi tiết / chỉnh sửa một bản ghi**:
   1. Click vào biểu tượng icon detail nằm trong `<TableText>` (xem phần Mã Code/SKU bên dưới — mặc định mở chế độ Xem `view`).
@@ -964,7 +964,7 @@ Khi một bảng dữ liệu có nhiều góc nhìn tra cứu (như Hóa đơn �
 - [ ] Phân trang đã hỗ trợ `pageSizeOptions = [20, 50, 100, 200]` và khởi tạo `defaultPageSize` linh hoạt theo chiều cao màn hình (Screen Height `< 900px` -> `20`, `>= 900px` -> `50`) chưa?
 - [ ] Mặc định **100% BẢNG ĐÃ ƯU TIÊN SERVER-SIDE SORTING & FILTERING** (dùng `fetchOptions` gọi API `getColumnOptions` backend và TanStack Query) chưa? (Chỉ dùng client-side khi User chỉ định rõ ràng).
 - [ ] **React Query & ErpQueryKey Enum**: Đã dùng `useQuery` / `useAppQuery` kết hợp `ErpQueryKey` enum từ `@/shared/lib/queryKeys`, hưởng `staleTime: DEFAULT_STALE_TIME` (hằng số, không ghi cứng) và đưa tab param vào `queryKey` để hỗ trợ Zero-latency Tab Switching chưa?
-- [ ] TUYỆT ĐỐI không dùng `onRowClick` mở detail, chỉ mở từ `<TableText>` hoặc Floated Action Menu / Right-Click Context Menu (`rowActions`) chưa?
+- [ ] Với bảng V1: TUYỆT ĐỐI không dùng `onRowClick` mở detail, chỉ mở từ `<TableText>` hoặc Floated Action Menu / Right-Click Context Menu (`rowActions`) chưa? (Bảng V2 xem `references/v2-table.md`).
 - [ ] TUYỆT ĐỐI không định nghĩa cột action tĩnh thủ công `{ key: "actions" }` trong `columns`, đã truyền prop `rowActions` trên `<SpreadsheetPageTemplate>` hoặc `actions={rowActions}`, `enableRowHoverActions={true}`, `hideLegacyActionColumn={true}` trên `<StandardTable>` chưa?
 - [ ] Mảng `rowActions` đã có 2 actions đầu tiên là **Xem chi tiết** (`openDetail(id, "view")` — Icon `Eye` 👁️) và **Chỉnh sửa** (`openDetail(id, "edit")` — Icon `Pencil` ✏️) để map vào 2 nút Quick Actions trên Floated Bar chưa?
 - [ ] Bảng đã tự động kích hoạt **Right-Click Context Menu** (`TableRowContextMenu`) qua `rowActions` / `actions` và highlight dòng active chưa?

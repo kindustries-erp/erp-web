@@ -18,6 +18,7 @@ type HarnessProps = Partial<Omit<InvoiceSyncDrawerProps, "period">> & {
   onSync?: () => void;
   onMethodChange?: (method: "GDT" | "XML") => void;
   onDirectionChange?: (direction: "IN" | "OUT") => void;
+  periodOverride?: Partial<InvoiceSyncDrawerProps["period"]>;
 };
 
 /** Dựng drawer với state kỳ thật từ hook, giống cách container dùng */
@@ -25,9 +26,10 @@ function Harness({
   onSync = vi.fn(),
   onMethodChange = vi.fn(),
   onDirectionChange = vi.fn(),
+  periodOverride,
   ...overrides
 }: HarnessProps) {
-  const period = useInvoiceSyncPeriod();
+  const period = { ...useInvoiceSyncPeriod(), ...periodOverride };
   return (
     <InvoiceSyncDrawer
       open
@@ -114,6 +116,22 @@ describe("InvoiceSyncDrawer (V2)", () => {
     dateButtons.forEach((button) => expect(button.disabled).toBe(true));
   });
 
+  it("kỳ tùy chỉnh thiếu ngày: khóa nút đồng bộ và nhắc chọn đủ ngày (F4)", () => {
+    const onSync = vi.fn();
+    render(
+      <Harness
+        onSync={onSync}
+        periodOverride={{ unit: "custom", dateFrom: "", dateTo: "2026-12-18" }}
+      />,
+    );
+
+    const syncButton = screen.getByText("Bắt đầu đồng bộ").closest("button");
+    expect(syncButton?.disabled).toBe(true);
+    expect(screen.getByText(/Chọn đủ Từ ngày và Đến ngày/)).toBeTruthy();
+    fireEvent.click(syncButton!);
+    expect(onSync).not.toHaveBeenCalled();
+  });
+
   it("ẩn nút GDT và hiện slot XML khi nguồn là file XML", () => {
     render(<Harness method="XML" xmlPanel={<div>Vùng chọn file XML</div>} />);
 
@@ -125,5 +143,13 @@ describe("InvoiceSyncDrawer (V2)", () => {
     render(<Harness gdtResult={<div>Đã lấy 3 hóa đơn mới</div>} />);
 
     expect(screen.getByText("Đã lấy 3 hóa đơn mới")).toBeTruthy();
+  });
+
+  it("hiện dòng báo lượt đang chạy ở cả nguồn GDT và XML", () => {
+    const notice = <p>Lượt đang chạy từ 14:05</p>;
+    const { rerender } = render(<Harness runNotice={notice} />);
+    expect(screen.getByText("Lượt đang chạy từ 14:05")).toBeInTheDocument();
+    rerender(<Harness runNotice={notice} method="XML" />);
+    expect(screen.getByText("Lượt đang chạy từ 14:05")).toBeInTheDocument();
   });
 });

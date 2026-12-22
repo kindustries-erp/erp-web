@@ -33,4 +33,40 @@ describe("buildChartAccountsColumns", () => {
       columns.map((column) => column.key),
     );
   });
+
+  it("tài khoản con hiện chi nhánh, có hóa đơn và nhãn tài khoản con", () => {
+    const withBranches = buildChartAccountsColumns(t, vi.fn(), [
+      { value: "pq", label: "PQ — Phổ Quang" },
+    ]);
+    const child = {
+      ...row,
+      accountCode: "1561011",
+      baseAccountId: "leaf",
+      branchId: "pq",
+      invoiceFlag: 1,
+      isActive: true,
+    };
+    render(
+      <>
+        {["branchId", "invoiceFlag", "splitState"].map((key) => (
+          <div key={key}>
+            {withBranches.find((column) => column.key === key)!.cell(child, 0)}
+          </div>
+        ))}
+      </>,
+    );
+    expect(screen.getByText("PQ — Phổ Quang")).toBeInTheDocument();
+    expect(screen.getByText("Có hóa đơn")).toBeInTheDocument();
+    expect(screen.getByText("Tài khoản con")).toBeInTheDocument();
+  });
+
+  it("tài khoản lá đã có con hiện nhãn đã tách, tài khoản thường để trống", () => {
+    const { rerender } = render(<>{cell("splitState")}</>);
+    expect(screen.queryByText("Đã tách")).not.toBeInTheDocument();
+    const split = columns
+      .find((column) => column.key === "splitState")!
+      .cell({ ...row, isSplit: true, isPostable: false }, 0);
+    rerender(<>{split}</>);
+    expect(screen.getByText("Đã tách")).toBeInTheDocument();
+  });
 });

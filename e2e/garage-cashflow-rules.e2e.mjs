@@ -1,6 +1,6 @@
-// E2E luật phiếu thu chi garage trên UI, hai tab `/garage-cashflow?tab=vouchers|forecast`.
-// Kiểm: nội dung theo loại phiếu, "Chuyển khoản khác", chặn lưu khi thiếu field, thứ tự cột Ghi chú,
-// cột và bộ lọc quá hạn. Chỉ chạy trên staging/dev.
+// E2E luật phiếu thu chi garage trên UI V2 `/cashflow-garage?tab=vouchers`.
+// Kiểm: nội dung theo loại phiếu, "Chuyển khoản khác", chặn lưu khi thiếu phiếu dịch vụ và lý do,
+// cột và bộ lọc quá hạn (cột ẩn mặc định, bật qua "Tùy chỉnh cột"). Chỉ chạy trên staging/dev.
 // Env: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin), E2E_WEB_URL/E2E_API_URL.
 // Phiếu nền tạo qua API, không gắn phiếu dịch vụ; `finally` xóa phiếu đã tạo.
 import { mkdirSync } from "node:fs";
@@ -82,12 +82,10 @@ const headers = async () =>
   );
 const indexOfHeader = (list, name) =>
   list.findIndex((h) => h.startsWith(name.toLowerCase()));
-// Popover của ô chọn cũng mang role=dialog nên lọc drawer theo tiêu đề.
-const TITLE = "Tạo Phiếu Thu Chi Mới";
-const drawer = () => page.getByRole("dialog").filter({ hasText: TITLE });
+const drawer = () => page.getByTestId("garage-cashflow-drawer");
 
-async function openTab(tab) {
-  await page.goto(`${WEB}/garage-cashflow?tab=${tab}`, {
+async function openList() {
+  await page.goto(`${WEB}/cashflow-garage?tab=vouchers`, {
     waitUntil: "domcontentloaded",
     timeout: 120000,
   });
@@ -98,7 +96,7 @@ async function openTab(tab) {
 
 /** Mở ô chọn trong drawer theo chữ đang hiện, trả về danh sách lựa chọn rồi chọn `pick`. */
 async function chooseFrom(trigger, pick) {
-  await drawer().getByText(trigger, { exact: true }).first().click();
+  await drawer().locator("button", { hasText: trigger }).first().click();
   const listbox = page.getByRole("listbox").last();
   await listbox.waitFor({ timeout: 10000 });
   const options = (await listbox.getByRole("option").allInnerTexts()).map((s) =>
@@ -107,8 +105,8 @@ async function chooseFrom(trigger, pick) {
   if (pick) {
     await listbox.getByRole("option", { name: pick, exact: true }).click();
   } else {
-    // Popover của V2Combobox đóng khi bấm ra ngoài.
-    await drawer().getByText("Ngày giao dịch").first().click();
+    // Popover đóng khi bấm ra ngoài; Escape sẽ đóng cả drawer nên không dùng.
+    await drawer().getByText("Loại phiếu", { exact: true }).click();
   }
   await listbox.waitFor({ state: "hidden", timeout: 10000 });
   return options;
@@ -125,116 +123,106 @@ try {
     { timeout: 60000 },
   );
 
-  // A. Tab Thu chi: form theo loại phiếu.
-  await openTab("vouchers");
+  // A. Form theo loại phiếu.
+  await openList();
   const voucherHeaders = await headers();
   check(
-    "A1 tab Thu chi không có cột quá hạn",
+    "A1 mặc định không có cột quá hạn",
     indexOfHeader(voucherHeaders, "Quá hạn") === -1,
     voucherHeaders.join("|"),
   );
-  await page.getByRole("button", { name: "Tạo phiếu mới" }).first().click();
+  await page.getByTestId("garage-cashflow-create").click();
   await drawer().waitFor({ timeout: 15000 });
 
-  const receiptContents = await chooseFrom("Chọn hoặc nhập nội dung...");
+  const receiptContents = await chooseFrom("1. Khách hàng thanh toán");
   check(
     "A2 phiếu thu: chỉ nội dung thu",
-    receiptContents.includes("3. BH thanh toán") &&
+    receiptContents.includes("3. Bảo hiểm thanh toán") &&
       !receiptContents.includes("4. HHBH"),
     receiptContents.join("|"),
   );
-  const methods = await chooseFrom("Chọn phương thức...");
+  const methods = await chooseFrom("Chuyển khoản");
   check(
-    "A3 có phương thức Chuyển khoản khác",
+    "A3 có phương thức Chuyển khoản khác, mặc định Chuyển khoản",
     methods.includes("Chuyển khoản khác"),
     methods.join("|"),
   );
 
-  await drawer().getByPlaceholder("0", { exact: true }).first().fill("1000");
+  await drawer().getByPlaceholder("Nhập số tiền").click();
+  await page.keyboard.type("1000");
   writes = 0;
-  await drawer().getByRole("button", { name: "Lưu", exact: true }).click();
-  const toast = await page
-    .getByText("phải có phương thức thanh toán")
+  await page
+    .getByRole("button", { name: "Lưu phiếu", exact: true })
+    .last()
+    .click();
+  const blocked = await page
+    .getByText("ghi lý do vào Ghi chú")
     .first()
     .waitFor({ timeout: 8000 })
     .then(() => true)
     .catch(() => false);
-  check("A4 đã thu thiếu phương thức: chặn lưu", toast && writes === 0);
+  await page.waitForTimeout(1000);
+  check(
+    "A4 chưa gắn phiếu dịch vụ và chưa ghi lý do: chặn lưu, nhắc ghi lý do",
+    blocked && writes === 0,
+    `báo=${blocked} ghi=${writes}`,
+  );
 
-  await chooseFrom("Chọn hoặc nhập nội dung...", "3. BH thanh toán");
+  await drawer().getByRole("radio", { name: "Chi", exact: true }).click();
+  await page.waitForTimeout(500);
   check(
-    "A5 nhắc ghi lý do khi thiếu phiếu dịch vụ",
-    await drawer().getByText("hoặc ghi lý do vào Ghi chú").isVisible(),
+    "A5 đổi sang phiếu chi: bỏ nội dung sai loại",
+    (await drawer().getByText("1. Khách hàng thanh toán").count()) === 0,
   );
-  await chooseFrom("Thu (RECEIPT)", "Chi (PAYMENT)");
+  const paymentContents = await chooseFrom("Chọn nội dung");
   check(
-    "A6 đổi sang phiếu chi: bỏ nội dung sai loại",
-    (await drawer().getByText("3. BH thanh toán").count()) === 0,
-  );
-  const paymentContents = await chooseFrom("Chọn hoặc nhập nội dung...");
-  check(
-    "A7 phiếu chi: chỉ nội dung chi",
+    "A6 phiếu chi: chỉ nội dung chi",
     paymentContents.includes("9. Phụ tùng / vật tư") &&
-      !paymentContents.includes("3. BH thanh toán"),
+      !paymentContents.includes("3. Bảo hiểm thanh toán"),
     paymentContents.join("|"),
   );
   await page.screenshot({ path: `${ART}garage-cashflow-rules-drawer.png` });
 
-  // B. Tab Dự thu chi: cột và bộ lọc quá hạn.
-  await openTab("forecast");
-  const forecastHeaders = await headers();
-  const overdueAt = indexOfHeader(forecastHeaders, "Quá hạn");
+  // B. Cột và bộ lọc quá hạn (ẩn mặc định, bật qua menu cột).
+  await openList();
+  await page.getByRole("button", { name: "Tùy chỉnh cột" }).click();
+  await page.getByText("Quá hạn", { exact: true }).last().click();
+  await page.waitForTimeout(800);
+  await page.keyboard.press("Escape");
+  const shown = await headers();
+  const overdueAt = indexOfHeader(shown, "Quá hạn");
   check(
-    "B1 tab Dự thu chi có cột quá hạn sau ngày dự kiến",
-    overdueAt > 0 &&
-      overdueAt === indexOfHeader(forecastHeaders, "Ngày dự kiến") + 1,
-    forecastHeaders.join("|"),
+    "B1 bật cột Quá hạn qua Tùy chỉnh cột, đứng sau Số tiền",
+    overdueAt > 0 && overdueAt === indexOfHeader(shown, "Số tiền") + 1,
+    shown.join("|"),
   );
-  const noteAt = indexOfHeader(forecastHeaders, "Ghi chú");
-  if (noteAt >= 0) {
-    check(
-      "B2 Ghi chú nằm cạnh Nội dung TT",
-      noteAt === indexOfHeader(forecastHeaders, "Nội dung TT") + 1,
-      forecastHeaders.join("|"),
-    );
-  } else {
-    console.log("[info] view mặc định ẩn cột Ghi chú, thứ tự do vitest kiểm");
-  }
   await page.screenshot({ path: `${ART}garage-cashflow-rules-forecast.png` });
 
-  const filtered = page.waitForRequest(
+  const filtered = page.waitForResponse(
     (r) =>
-      r.url().includes(`${LIST_PATH}?`) &&
-      (new URL(r.url()).searchParams.get("column_filters") || "").includes(
-        "D90_PLUS",
-      ),
+      r.url().includes("/cashflow-garage/vouchers?") &&
+      decodeURIComponent(r.url()).includes("D90_PLUS"),
     { timeout: 40000 },
   );
-  // Tránh promise bị reject ngoài try khi một thao tác phía dưới lỗi.
   filtered.catch(() => null);
-  // Nút mở bộ lọc là cả phần tiêu đề cột.
-  await page
-    .locator("table:visible thead th")
-    .nth(overdueAt)
-    .locator("[aria-haspopup=dialog]")
-    .click();
+  await page.getByRole("button", { name: "Lọc cột Quá hạn" }).click();
   await page.getByText("Trên 90 ngày", { exact: true }).last().click();
   const apply = page.getByRole("button", { name: /^(Áp dụng|Lọc)$/ }).last();
   if (await apply.isVisible().catch(() => false)) await apply.click();
-  const request = await filtered;
-  const response = await request.response();
+  const response = await filtered;
   const body = await response.json();
-  const rows = body?.data?.data ?? body?.data ?? [];
-  const limit = dueDate; // phiếu nền quá hạn 100 ngày phải thuộc nhóm trên 90
+  const rows = body?.items ?? body?.data?.items ?? [];
   check(
-    "B3 lọc Trên 90 ngày: API 200, mọi dòng quá hạn trên 90 ngày",
+    "B2 lọc Trên 90 ngày: API 200, mọi dòng quá hạn trên 90 ngày",
     response.status() === 200 &&
       rows.length > 0 &&
       rows.every(
         (r) =>
-          (Date.now() - Date.parse(r.transDate.slice(0, 10))) / 86_400_000 > 90,
+          (Date.now() - Date.parse(String(r.transDate).slice(0, 10))) /
+            86_400_000 >
+          90,
       ),
-    `status=${response.status()} rows=${rows.length} mốc=${limit}`,
+    `status=${response.status()} rows=${rows.length} mốc=${dueDate}`,
   );
 } catch (e) {
   check("Ngoại lệ", false, e?.message);

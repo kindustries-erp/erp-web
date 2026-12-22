@@ -41,6 +41,19 @@ export interface V2QuickOperatorPreset {
   filter: V2OperatorFilter;
 }
 
+/**
+ * Ô chọn nhóm trong popover cột, ghi giá trị vào một khóa lọc khác cột (ví dụ cột "Tổng phải thu" lọc theo
+ * `receivableStatus`). Giá trị nằm ở `query.columnFilters[filterKey]`, chọn một giá trị mỗi lần; API phải
+ * hiểu khóa này (bảng chế độ client không tự lọc theo khóa phụ).
+ */
+export interface V2LinkedSelectFilter {
+  filterKey: string;
+  placeholder: string;
+  options: V2FilterOption[];
+  /** Chọn nhiều nhóm: tick là áp dụng ngay, menu vẫn mở. Mặc định chọn một và đóng popover. */
+  multiple?: boolean;
+}
+
 export interface V2ColumnHeaderFilterProps {
   columnKey: string;
   label: string;
@@ -67,6 +80,10 @@ export interface V2ColumnHeaderFilterProps {
   formatOptionLabel?: (value: string) => string;
   /** Nhóm lọc nhanh hiển thị dạng dropdown trong popover (chọn là áp dụng ngay). */
   quickPresets?: V2QuickOperatorPreset[];
+  /** Ô chọn nhóm ghi vào khóa lọc phụ (xem `V2LinkedSelectFilter`). */
+  linkedSelect?: V2LinkedSelectFilter;
+  linkedSelected?: string[];
+  onLinkedChange?: (values: string[]) => void;
   align?: TableColumnAlign;
   className?: string;
 }

@@ -20,3 +20,6 @@ export const WithTime = () => <V2TableDateCell date="2026-10-07T14:35:00" />;
 export const DateOnly = () => <V2TableDateCell date="2026-10-07" />;
 export const FromTimestamp = () => <V2TableDateCell date={1790000000000} />;
 export const Empty = () => <V2TableDateCell date={null} />;
+export const Inline = () => (
+  <V2TableDateCell date="2026-12-07T15:04:00" inline />
+);

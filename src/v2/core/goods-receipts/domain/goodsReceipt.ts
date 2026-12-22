@@ -17,6 +17,7 @@ export interface GoodsReceiptRecordLine {
   unitCost?: number | null;
   amount?: number | null;
   notes?: string | null;
+  hasInvoice?: boolean;
   sourceLineId?: string | null;
 }
 
@@ -145,6 +146,7 @@ export const toGoodsReceiptForm = (
       unitCost: String(l.unitCost ?? 0),
       amount: String(l.amount ?? 0),
       notes: l.notes ?? "",
+      hasInvoice: l.hasInvoice,
       sourceLineId: l.sourceLineId ?? "",
     })) || [],
 });

@@ -7,6 +7,8 @@ export interface V2TableDateCellProps {
   /** Nếu `date` chỉ có ngày (YYYY-MM-DD), lấy giờ:phút từ giá trị này cho dòng phụ. */
   timeFallback?: string | number | Date | null | undefined;
   timeZone?: string;
+  /** Ngày và giờ trên cùng một dòng (`07/12/2026 15:04`); mặc định giờ nằm dòng dưới. */
+  inline?: boolean;
   className?: string;
 }
 
@@ -14,6 +16,7 @@ export const V2TableDateCell = React.memo(function V2TableDateCell({
   date,
   timeFallback,
   timeZone,
+  inline = false,
   className,
 }: V2TableDateCellProps) {
   const parts = formatDateTimeParts(date, timeZone);
@@ -31,6 +34,20 @@ export const V2TableDateCell = React.memo(function V2TableDateCell({
     (timeFallback
       ? formatDateTimeParts(timeFallback, timeZone)?.time
       : undefined);
+
+  if (inline) {
+    return (
+      <span
+        className={cn(
+          "w-full whitespace-nowrap text-right text-xs tabular-nums text-foreground",
+          className,
+        )}
+      >
+        {parts.date}
+        {time && <span className="text-muted-fg"> {time}</span>}
+      </span>
+    );
+  }
 
   return (
     <div

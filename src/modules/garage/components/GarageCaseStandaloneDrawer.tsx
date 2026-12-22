@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { KGARA_SYNC_UI_ENABLED } from "@/v2/shared/constants";
 import { V2TraceabilityDrawer } from "@/v2/shared/components/organisms/v2-document-traceability";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -127,6 +128,7 @@ export function GarageCaseStandaloneDrawer(
 
   let footerLeft: React.ReactNode = linkedDocsButton;
   if (!editMode) {
+    // KGara đã ngừng: menu chỉ có đồng bộ nên ẩn cả nút "Thao tác".
     const dropdownItems: ActionDropdownItem[] = [
       {
         groupLabel: "ĐỒNG BỘ",
@@ -157,21 +159,23 @@ export function GarageCaseStandaloneDrawer(
 
     footerLeft = (
       <div className="flex items-center gap-2">
-        <ActionDropdown
-          align="start"
-          items={dropdownItems}
-          customTrigger={
-            <button
-              type="button"
-              className="flex items-center gap-1.5 h-7 px-2.5 py-1 rounded-md text-xs font-medium border border-[color:var(--border)] bg-white hover:bg-[color:var(--bg-muted)] text-[color:var(--fg)] shadow-sm transition-colors cursor-pointer"
-            >
-              <span className="font-semibold text-[color:var(--fg)]">
-                {t("common:actions", "Thao tác")}
-              </span>
-              <ChevronDown className="w-3.5 h-3.5 text-[color:var(--faint)]" />
-            </button>
-          }
-        />
+        {KGARA_SYNC_UI_ENABLED && (
+          <ActionDropdown
+            align="start"
+            items={dropdownItems}
+            customTrigger={
+              <button
+                type="button"
+                className="flex items-center gap-1.5 h-7 px-2.5 py-1 rounded-md text-xs font-medium border border-[color:var(--border)] bg-white hover:bg-[color:var(--bg-muted)] text-[color:var(--fg)] shadow-sm transition-colors cursor-pointer"
+              >
+                <span className="font-semibold text-[color:var(--fg)]">
+                  {t("common:actions", "Thao tác")}
+                </span>
+                <ChevronDown className="w-3.5 h-3.5 text-[color:var(--faint)]" />
+              </button>
+            }
+          />
+        )}
         {linkedDocsButton}
       </div>
     );

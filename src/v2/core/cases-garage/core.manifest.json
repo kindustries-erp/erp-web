@@ -32,6 +32,8 @@
     "caseConfigDraft": "createGarageCaseConfigDraft, buildGarageCaseConfigPayload, isDraftDebtRuleLocked",
     "caseEntryView": "GarageCaseEntryView, GarageCaseEntryHeader, GarageCaseEntryLines",
     "caseEntryDraft": "createGarageCaseEntryDraft, buildGarageCaseEntrySavePlan, validateGarageCaseEntryDraft",
+    "caseInvoiceLines": "GarageCaseInvoiceLinesSection, GarageCaseInvoiceWarningBadge, GarageCaseLineSetModal, createGarageInvoiceLinesState, buildGarageInvoiceLinesPayload, buildGarageInvoiceBalance, validateGarageInvoiceLineDrafts",
+    "caseInvoicePrint": "buildGarageInvoiceQuotePrint",
     "caseTableColumns": "buildGarageCaseColumns, getGarageCaseRowClassName",
     "caseWarnings": "GarageCaseWarningCell, GarageCaseWarningList, garageCaseWarningText",
     "caseTableStatusGroups": "GarageCaseStatusGroup, garageCaseStatusGroupItems",

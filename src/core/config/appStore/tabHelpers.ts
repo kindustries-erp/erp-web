@@ -13,7 +13,7 @@ export function getPathWithPreservedSearch(
   } else if (instanceIndex === 2) {
     currentSearch.set("_i", "2");
   }
-  if (pageKey !== "garage-cases") {
+  if (pageKey !== "garage-cases-legacy" && pageKey !== "cases-garage") {
     currentSearch.delete("tab");
     currentSearch.delete("caseId");
   }

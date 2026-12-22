@@ -12,6 +12,10 @@ import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
 import { focusTableSearch } from "./v2-table-helpers.mjs";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
+import {
+  closeVoucherBalances,
+  flowHeaders,
+} from "./garage-voucher-helpers.mjs";
 
 const API = resolveApiUrl();
 const WEB = resolveWebUrl();
@@ -68,6 +72,7 @@ const api = async (method, path, body) => {
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
+      ...flowHeaders(method),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -309,13 +314,15 @@ try {
     await voucherDrawer.getByRole("button", { name: "Lưu phiếu" }).click();
     const res = await saved;
     const body = await res.json().catch(() => ({}));
-    const id = body?.id ?? body?.data?.id;
+    const id = body?.data?.id;
     if (id) createdVoucherIds.push(id);
+    const balancesShown = await closeVoucherBalances(page);
     check(
       "D1 POST phiếu thu trả 2xx",
       res.ok(),
-      `${res.status()} ${body?.voucherCode ?? ""}`,
+      `${res.status()} ${body?.data?.voucherCode ?? ""}`,
     );
+    check("D1b hiện công nợ sau khi ghi phiếu", balancesShown);
     const after = await poll(
       caseBalance,
       (b) =>

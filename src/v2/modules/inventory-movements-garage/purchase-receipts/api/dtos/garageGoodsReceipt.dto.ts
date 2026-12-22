@@ -13,6 +13,8 @@ export interface GarageGoodsReceiptLineDto {
   unitCost?: number | null;
   amount?: number | null;
   notes?: string | null;
+  /** Hàng có hóa đơn mua; API mặc định true */
+  hasInvoice?: boolean;
   /** Id dòng đơn mua garage được nhận (API) */
   procurementOrderLineId?: string | null;
   createdAt?: string | null;

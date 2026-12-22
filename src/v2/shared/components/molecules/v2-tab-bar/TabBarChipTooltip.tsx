@@ -11,7 +11,7 @@ export const TabBarChipTooltip: React.FC<ChipTooltip> = ({ title, rows }) => (
         as="span"
         variant="tab-pill"
         color="inherit"
-        className="mb-1 border-b border-[color:var(--tooltip-border,var(--border))] pb-1.5 font-bold text-[length:calc(14px*var(--app-font-scale,1))] leading-[calc(20px*var(--app-font-scale,1))]"
+        className="mb-1 border-b border-[color:var(--tooltip-border,var(--border))] pb-1.5 font-bold text-[length:calc(15px*var(--app-font-scale,1))] leading-[calc(22px*var(--app-font-scale,1))]"
       >
         {title}
       </V2Text>

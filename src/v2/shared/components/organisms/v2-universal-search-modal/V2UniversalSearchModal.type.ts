@@ -1,7 +1,7 @@
 import type React from "react";
 import type { V2BaseProps } from "@/v2/shared/types";
 
-export type V2SearchSection = "open-tab" | "menu";
+export type V2SearchSection = "calculator" | "open-tab" | "menu";
 
 export interface V2SearchItem {
   id: string;
@@ -18,6 +18,12 @@ export interface V2SearchItem {
   isActive?: boolean;
   /** Tab đã ghim */
   isPinned?: boolean;
+  /** Giá trị số thô để copy khi section là calculator */
+  calculatorValue?: string;
+  /** Biểu thức hiển thị khi section là calculator */
+  calculatorExpression?: string;
+  /** Item chỉ mở máy tính nổi (từ khóa fx570 / máy tính) */
+  calculatorActionOnly?: boolean;
 }
 
 /** Tab đang mở đưa vào Ctrl+K; cần pageKey để ẩn mục menu trùng trang */
@@ -50,5 +56,7 @@ export interface V2UniversalSearchViewProps {
   setSelectedIndex: (idx: number) => void;
   handleKeyDown: (e: React.KeyboardEvent) => void;
   handleSelect: (item: V2SearchItem) => void;
+  onOpenFloatingCalculator?: (item?: V2SearchItem) => void;
+  copiedCalculator?: boolean;
   inputRef: React.RefObject<HTMLInputElement>;
 }

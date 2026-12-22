@@ -110,8 +110,8 @@ describe("V2AppContextMenu Organism", () => {
     useAppStore.setState({
       openTabs: [
         {
-          instanceId: "garage-cases",
-          pageKey: "garage-cases",
+          instanceId: "garage-cases-legacy",
+          pageKey: "garage-cases-legacy",
           instanceIndex: 1,
           pinned: true,
         },
@@ -129,11 +129,11 @@ describe("V2AppContextMenu Organism", () => {
       triggerV2ContextMenu(
         100,
         24,
-        "garage-cases",
+        "garage-cases-legacy",
         "Hoạt động garage",
         undefined,
         V2ContextMenuSource.TABBAR,
-        "garage-cases",
+        "garage-cases-legacy",
       );
     });
 

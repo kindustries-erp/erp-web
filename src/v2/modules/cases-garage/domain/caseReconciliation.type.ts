@@ -1,4 +1,9 @@
-import type { ReconciliationChangeKind } from "@/v2/core/reconciliation";
+import type {
+  ReconciliationChangeKind,
+  ReconciliationReviewCells,
+  ReconciliationReviewMessage,
+  ReconciliationReviewStatus,
+} from "@/v2/core/reconciliation";
 
 /** Ô điền của dòng phiếu trong file đối chiếu PDV (khóa cột của API). */
 export type GarageReconFieldKey =
@@ -40,12 +45,58 @@ export interface GarageReconApiChange {
   fields: Partial<Record<GarageReconFieldKey, string | null>> | null;
   caseCode: string;
   voucherCode: string | null;
+  /** Áp được nhưng kế toán phải tự quyết (vd. Mã dòng tiền sai: tạo phiếu không gắn sao kê). */
+  warning?: { message: string; hint: string } | null;
+}
+
+/** Sheet của file đối chiếu PDV. */
+export type GarageReconSheet = "RECON" | "INVOICE";
+
+export interface GarageReconApiReviewRow {
+  id: string;
+  sheet: GarageReconSheet;
+  rowNumber: number | null;
+  status: ReconciliationReviewStatus;
+  changeIds: string[];
+  cells: ReconciliationReviewCells;
+  current: ReconciliationReviewCells | null;
+  messages: ReconciliationReviewMessage[];
+}
+
+/** Toàn bộ dòng file nhóm theo PDV (`caseId` null: chưa xác định PDV). */
+export interface GarageReconApiReview {
+  groups: {
+    caseId: string | null;
+    caseCode: string;
+    plate: string;
+    customer: string;
+    outstanding: number | null;
+    counts: { error: number; warning: number; change: number };
+    rows: GarageReconApiReviewRow[];
+  }[];
+  counts: {
+    cases: number;
+    rows: number;
+    error: number;
+    warning: number;
+    create: number;
+    link: number;
+    mismatch: number;
+    missing: number;
+    unchanged: number;
+  };
 }
 
 export interface GarageReconApiDiff {
   batchId: string;
   changes: GarageReconApiChange[];
-  errors: { rowNumber: number; message: string }[];
+  errors: {
+    rowNumber: number;
+    message: string;
+    hint?: string | null;
+    sheet?: GarageReconSheet;
+  }[];
+  review?: GarageReconApiReview;
 }
 
 /** Phạm vi file: cả kỳ của chi nhánh, hoặc một PDV. */

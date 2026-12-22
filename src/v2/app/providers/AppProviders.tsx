@@ -34,7 +34,7 @@ export const AppProviders: React.FC<AppProvidersProps> = ({
 
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider delayDuration={200}>
+      <TooltipProvider delayDuration={350} skipDelayDuration={0}>
         {children}
         <V2Toaster />
         <V2DocumentDependencyModal />

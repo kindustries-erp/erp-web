@@ -25,6 +25,10 @@ import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
 import { focusTableSearch } from "./v2-table-helpers.mjs";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
+import {
+  closeVoucherBalances,
+  flowHeaders,
+} from "./garage-voucher-helpers.mjs";
 
 const API = resolveApiUrl();
 const WEB = resolveWebUrl();
@@ -75,6 +79,7 @@ const api = async (method, path, body) => {
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
+      ...flowHeaders(method),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -218,6 +223,7 @@ const saveDrawer = async (page) => {
       .click();
   const res = await saved;
   const body = await res.json().catch(() => null);
+  await closeVoucherBalances(page);
   return [res, body?.data ?? body];
 };
 /** Nút Đóng ở footer drawer (nút X chỉ có aria-label, không có chữ). */
@@ -384,6 +390,8 @@ try {
       voucher = await res.json().catch(() => null);
       voucher = voucher?.data ?? voucher;
       if (voucher?.id) created.push(voucher.id);
+      const balancesShown = await closeVoucherBalances(page);
+      check("B1b hiện công nợ sau khi tạo phiếu", balancesShown);
       check(
         "B1 tạo phiếu thu gắn phiếu DV qua drawer",
         res.ok() &&
@@ -516,6 +524,7 @@ try {
           .getByRole("button", { name: "Hủy phiếu", exact: true })
           .click();
         const res = await cancelled;
+        await closeVoucherBalances(page);
         const fresh = (await api("GET", `${BASE}/${voucher.id}`)).data;
         const alloc = (await api("GET", `${BASE}/${voucher.id}/allocations`))
           .data;

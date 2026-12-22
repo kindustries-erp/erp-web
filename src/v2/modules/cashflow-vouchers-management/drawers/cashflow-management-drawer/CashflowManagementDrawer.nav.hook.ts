@@ -1,6 +1,6 @@
 import * as React from "react";
 
-export type CashflowDrawerTab = "detail" | "netoff" | "history";
+export type CashflowDrawerTab = "detail" | "netoff" | "documents" | "history";
 
 /** Tab chính của drawer; đổi dòng thì về tab mặc định hoặc `initialTab`. */
 export function useCashflowDrawerNav(

@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
-import { resolveFirstPermittedPage } from "./defaultPermittedPage";
+import {
+  resolveFirstPermittedPage,
+  resolveLandingPage,
+} from "./defaultPermittedPage";
 
 describe("resolveFirstPermittedPage", () => {
   it("bỏ qua /dashboard đang tạm tắt và trả về admin-dashboard-v2 cho admin khi có quyền DASHBOARD:READ", () => {
@@ -33,7 +36,7 @@ describe("resolveFirstPermittedPage", () => {
       ],
       "quy.vn@greenwayauto.vn",
     );
-    expect(page).toBe("garage-cases");
+    expect(page).toBe("garage-cases-legacy");
   });
 
   it("bỏ qua mục adminOnly đối với tài khoản thường và chọn mục hợp lệ kế tiếp", () => {
@@ -63,5 +66,26 @@ describe("resolveFirstPermittedPage", () => {
   it("fallback về dashboard khi user không có bất kỳ quyền menu nào", () => {
     const page = resolveFirstPermittedPage([], "none@greenwayauto.vn");
     expect(page).toBe("dashboard");
+  });
+});
+
+describe("resolveLandingPage", () => {
+  it("về trang chủ khi có ít nhất một trang được phép", () => {
+    expect(
+      resolveLandingPage(
+        [{ collection: V2ErpResource.GARAGE, actions: [V2ErpAction.READ] }],
+        "staff@greenwayauto.vn",
+      ),
+    ).toBe("home");
+  });
+
+  it("trả dashboard khi không có trang nào: chưa có quyền, hoặc chỉ có quyền trang của admin", () => {
+    expect(resolveLandingPage([], "none@greenwayauto.vn")).toBe("dashboard");
+    expect(
+      resolveLandingPage(
+        [{ collection: V2ErpResource.DASHBOARD, actions: [V2ErpAction.READ] }],
+        "staff@greenwayauto.vn",
+      ),
+    ).toBe("dashboard");
   });
 });

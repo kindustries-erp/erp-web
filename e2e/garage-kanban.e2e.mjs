@@ -73,7 +73,7 @@ try {
     null,
     { timeout: 30000 },
   );
-  await page.goto(`${WEB}/garage-cases?tab=dashboard`, {
+  await page.goto(`${WEB}/garage-cases-legacy?tab=dashboard`, {
     waitUntil: "domcontentloaded",
   });
   const funnel = page.getByText("2. Báo Giá", { exact: true });

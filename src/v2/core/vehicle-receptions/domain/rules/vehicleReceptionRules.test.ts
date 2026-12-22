@@ -69,6 +69,28 @@ describe("receptionStatus.rule", () => {
     expect(
       canCreateCase({ status: ReceptionStatus.RECEIVED, caseId: "k1" }),
     ).toBe(false);
+    // RO đang gắn còn ở Tiếp nhận: form tạo RO ghi lên RO đó.
+    expect(
+      canCreateCase({
+        status: ReceptionStatus.DRAFT,
+        caseId: "k1",
+        caseStatus: "INTAKE",
+      }),
+    ).toBe(true);
+    expect(
+      canCreateCase({
+        status: ReceptionStatus.RECEIVED,
+        caseId: "k1",
+        caseStatus: "QUOTED",
+      }),
+    ).toBe(false);
+    expect(
+      canCreateCase({
+        status: ReceptionStatus.CANCELLED,
+        caseId: "k1",
+        caseStatus: "INTAKE",
+      }),
+    ).toBe(false);
     expect(
       canCreateCase({ status: ReceptionStatus.DELIVERED, caseId: null }),
     ).toBe(false);

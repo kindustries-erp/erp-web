@@ -97,7 +97,7 @@ export const V2TopNavBarNav: React.FC<V2TopNavBarNavProps> = ({
             <V2Text
               as="span"
               variant="body"
-              className="text-[13px] text-inherit font-inherit"
+              className="text-base text-inherit font-inherit"
             >
               {label}
             </V2Text>
@@ -130,7 +130,7 @@ export const V2TopNavBarNav: React.FC<V2TopNavBarNavProps> = ({
           <V2Text
             as="span"
             variant="body"
-            className="text-[13px] text-inherit font-inherit"
+            className="text-base text-inherit font-inherit"
           >
             {t("v2.topNav.more", "Thêm")}
           </V2Text>

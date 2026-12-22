@@ -38,6 +38,12 @@ export const netoffEn: typeof netoffVi = {
   confirmTitle: "Confirm net-off",
   confirmMessage:
     "Net off {{total}} against {{count}} invoices. Invoice debt decreases accordingly.",
+  preview: {
+    loading: "Checking balances…",
+    error: "Could not check balances. Close this dialog and try again.",
+    cashflow: "Cashflow",
+    invoice: "Invoice",
+  },
   partner: {
     title: "Partner balance",
     openTotal: "Left to net",

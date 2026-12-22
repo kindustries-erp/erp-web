@@ -70,6 +70,22 @@ describe("buildStockVoucherColumns", () => {
     expect(openDetail).toHaveBeenCalledWith(row);
   });
 
+  it("canOpenDetail trả false thì ẩn nút chi tiết, trả true thì vẫn bấm được", () => {
+    const openDetail = vi.fn();
+    const findCol = (canOpen: (r: StockVoucherRow) => boolean) =>
+      buildStockVoucherColumns(t, types, openDetail, canOpen).find(
+        (c) => c.key === "voucherNo",
+      );
+
+    const { unmount } = render(<>{findCol(() => false)?.cell?.(row, 0)}</>);
+    expect(screen.queryByRole("button", { name: "Xem chi tiết" })).toBeNull();
+    unmount();
+
+    render(<>{findCol(() => true)?.cell?.(row, 0)}</>);
+    fireEvent.click(screen.getByRole("button", { name: "Xem chi tiết" }));
+    expect(openDetail).toHaveBeenCalledWith(row);
+  });
+
   it("hiển thị badge loại và trạng thái, ô đối tác rỗng thành dấu gạch", () => {
     const cols = buildStockVoucherColumns(t, types, vi.fn());
     const byKey = (key: string) => cols.find((c) => c.key === key);

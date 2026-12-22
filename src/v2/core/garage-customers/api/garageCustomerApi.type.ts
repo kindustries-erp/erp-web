@@ -6,6 +6,7 @@ import type {
 import type {
   GarageCustomerFormValue,
   GarageCustomerRecord,
+  GarageCustomerType,
   GarageCustomerVehicle,
 } from "../domain/garageCustomer";
 
@@ -22,8 +23,12 @@ export interface GarageCustomerApi {
     form: GarageCustomerFormValue,
   ) => Promise<GarageCustomerRecord>;
   remove: (id: string) => Promise<void>;
-  /** Gợi ý theo phần SĐT (`912`, `0912`) hoặc tên. */
-  suggest: (q: string, limit?: number) => Promise<GarageCustomerRecord[]>;
+  /** Gợi ý theo phần SĐT (`912`, `0912`) hoặc tên; có `customerType` thì chỉ khách loại đó. */
+  suggest: (
+    q: string,
+    limit?: number,
+    customerType?: GarageCustomerType,
+  ) => Promise<GarageCustomerRecord[]>;
   /** Tra đúng SĐT (`84xxxxxxxxx`); không có trả `null`. */
   lookup: (phone: string) => Promise<GarageCustomerRecord | null>;
   vehicles: (id: string) => Promise<GarageCustomerVehicle[]>;

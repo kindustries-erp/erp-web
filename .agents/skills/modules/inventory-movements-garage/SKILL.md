@@ -106,6 +106,7 @@ src/v2/modules/inventory-movements-garage/
 - Phiếu đã nhập kho (POSTED): chỉ còn "Hoàn nhập", mở `V2ConfirmModal`. Nút mờ kèm lý do khi `reversible === false`. Không còn "Hủy phiếu" cho phiếu đã nhập.
 - Code: `core/goods-receipts/drawers/GoodsReceiptDrawer.actions.ts` (dựng nút, có test), `GoodsReceiptDrawer.hook.ts`, `api/mutations/useGoodsReceiptMutations.ts` (`saveAndPost`, `cancel` đổi thông báo thành Hoàn nhập).
 - Type `GoodsReceiptRecord` có `reversible` và `reverseBlockedReason`.
+- **Hợp đồng flow (2026-12-19)**: `saveAndPost`, `post`, `cancel` gửi qua `flowRequest` (tự có `Idempotency-Key`), trả `FlowResult<GoodsReceiptRecord>`; phiếu nằm ở `data`. Lỗi nghiệp vụ là 400 `{ message, issues }` mã `RECEIPT_RULE`, toast hiện `message`. `balances` là số đặt / đã nhận của từng dòng đơn mua; `core/goods-receipts/domain/goodsReceiptOrderProgress.ts` đổi thành câu tiến độ trong toast (`v2.goodsReceipts.orderProgress.*`). `create`, `update`, `remove` giữ response cũ.
 
 ## Hợp đồng phân trang chuẩn v2 (pagination)
 
@@ -126,3 +127,37 @@ src/v2/modules/inventory-movements-garage/
 - Chip đọc `GET inventory-movements-garage-ledger/stats` và `inventory-movements-garage-vouchers/stats` theo khung chung `V2StatsResponse` (`total`, `groups`, `metrics`; `@/v2/shared/types`). Trang tổng quan giữ endpoint riêng (`không có`).
 - Thêm số mới cho chip: bổ sung vào `stats` ở API, không gọi endpoint danh sách hay tổng quan chỉ để lấy số.
 - Nút Làm mới phải tải lại cả `stats`: truyền `onRefresh` cho `V2ModulePage` kèm `useV2InvalidateQueries(<khóa stats>)`.
+
+## Phiếu xuất kho: tạo, sửa nháp, ghi sổ, hủy (2026-12-20, KINDU-5459)
+
+- Core `@/v2/core/inventory-movements`: `domain/stockIssue.ts` (form, kiểm tra, quyền theo trạng thái, hợp đồng `StockIssueApi`), `useStockIssueMutations`, organism `stock-issue-form` (`StockIssueForm`, `StockIssueLinesTable`), `drawers/StockIssueDrawer` (+ `.hook.ts`, `.actions.ts`). Module khai báo `issue: { typeCode, api, permissionCollection }` trong config; `garageStockIssueConfig` là bản config chắc chắn có `issue`.
+- Trang `/garage-stock-vouchers`: dòng loại `ISSUE` mở `StockIssueDrawer` (các loại khác vẫn mở drawer chỉ đọc); menu của nút tạo có mục "Xuất kho" khi có quyền `garage_stock_issues:create`. Ô mã hàng lấy `GarageItemCodeField` qua `LineItemCodeFieldProvider`.
+- Drawer: chế độ xem dùng `V2DrawerRowList` và hiện cột Đơn giá, Thành tiền (giá vốn có sau khi ghi sổ); Hủy phiếu và Xóa nháp qua `V2ConfirmModal`. Ghi sổ, hủy cần `update`; xóa cần `delete`.
+- Phiếu có `sourceId` (sinh từ phiếu dịch vụ): hiện số phiếu dịch vụ, banner lý do chờ (`INSUFFICIENT_STOCK`, `ITEM_NOT_IN_CATALOG`), không cho sửa dòng, không có nút Hủy phiếu và Xóa nháp (API trả 400; hoàn kho làm ở phiếu dịch vụ), vẫn ghi sổ được.
+- `StockIssueDrawer` nhận `onChanged`, gọi sau mỗi lệnh ghi thành công; nơi mở drawer từ họ khác dùng nó để tải lại dữ liệu của mình. Số lượng nhập 3 số lẻ (khớp backend). Ngày phiếu đổi từ mốc UTC sang ngày theo giờ máy, không cắt chuỗi.
+- Chữ: `v2.inventoryMovements.issue.*` (VI và EN) trong `inventoryMovements.locale.ts`.
+- E2E: `bun run e2e:garage-stock-flow`.
+
+## Kho hóa đơn và ghép dòng hóa đơn (2026-12-20, KINDU-5460)
+
+Trang `/garage-stock-balances` có thêm hai tab, chỉ hiện khi có quyền `garage_invoice_stock:read` (`V2ErpResource.GARAGE_INVOICE_STOCK`); thao tác ghi cần `update`.
+
+- **Tab "Kho hóa đơn"** (`invoice-stock`): danh mục xuất hóa đơn. Cột của bảng tồn chung, bỏ Điều chỉnh, đổi nhãn Tồn thành "Tồn hóa đơn", thêm "Tồn thật" và "Chênh lệch" (tồn hóa đơn trừ tồn thật) ngay sau; hai cột thêm không lọc, không tổng vì API tính sau truy vấn (`StockBalanceTable.invoiceColumns.tsx`). Thẻ kho mở bằng `StockLedgerDrawer` với `garageInvoiceStockConfig`.
+- **Tab "Ghép dòng hóa đơn"** (`invoice-links`): mặc định lọc trạng thái Chờ ghép + Thiếu tồn, phạm vi "Hóa đơn đã ghép" (`scope=garage`); đổi sang "Mọi hóa đơn" bằng nút chế độ xem để tìm hóa đơn chưa ghép dòng nào. Lọc trạng thái và loại hóa đơn dùng lựa chọn tĩnh (`invoiceItemLinkFilterOptions`), ngày hóa đơn thành `dateFrom`/`dateTo`. Bấm số hóa đơn hoặc mã hàng ghép mở `InvoiceItemLinkMatchModal`; menu dòng có Ghép mã hàng, Bỏ qua dòng, Đưa về chờ ghép (hai việc sau qua `V2ConfirmModal`). Nút "Quét lại" quét 31 ngày gần nhất, có xác nhận.
+- **Core** `core/inventory-movements`: `domain/invoiceStock.ts` (kiểu dòng, `InvoiceItemLinkApi`, `invoiceStockGap`, `recentDateRange`), `useInvoiceItemLinksQuery`, `useInvoiceItemLinkMutations` (làm mới mọi khóa của sổ kho hóa đơn), thư mục `components/organisms/invoice-item-link-table/` (cột, nhãn, modal ghép; ô mã hàng lấy từ `LineItemCodeFieldProvider`), locale `v2.inventoryMovements.invoiceStock.*` (VI/EN).
+- **Module**: `api/garageInvoiceStockApi.ts` (`garageInvoiceStockApi` dùng `createGarageLedgerReadApi` của `garageStockApi.ts` cho endpoint sổ kho hóa đơn; `garageInvoiceItemLinkApi`), `garageInvoiceStockConfig` và `garageInvoiceItemLinks` trong config, `pages/GarageInvoiceStockTabs.hook.tsx` (hai tab, trạng thái modal), `GarageInvoiceStockTabs.actions.tsx` (menu dòng), `GarageInvoiceStockOverlays.tsx` (thẻ kho, modal, xác nhận).
+- Mã trên dòng hóa đơn là mã phân loại của phân hệ hóa đơn, không phải mã hàng: lần đầu phải ghép tay, các hóa đơn sau tự ghép theo tên đã học. API và quy tắc: skill `inventory-movements-garage-invoice-ledger` của erp-api.
+- Test: vitest `src/v2/core/inventory-movements` + `src/v2/modules/inventory-movements-garage` (32 file / 123 test); E2E `bun run e2e:garage-invoice-stock`.
+
+## Cột Hóa đơn và chi nhánh mặc định (2026-12-20, module Plane `garage-stock-accounting`, KINDU-5558..5561)
+
+- Dòng phiếu nhập có cột "Hóa đơn" (Có/Không, mặc định Có) khi config đặt `lineInvoice: true`: `GoodsReceiptInvoiceCell`, và hai nút áp cho mọi dòng `GoodsReceiptInvoiceBulk` (hiện khi trên một dòng). Gửi `hasInvoice` trong payload.
+- Form đơn mua garage điền sẵn chi nhánh mặc định qua `useV2GarageDefaultBranchQuery` và prop `defaultBranch` của core procurement; phiếu nhập lấy theo đơn mua. Đề nghị mua ẩn ô chi nhánh, server tự điền.
+- `docType` `garage_stock_voucher` mở chứng từ kho từ màn khác (mini view).
+
+## Quyền mở chi tiết theo loại phiếu (2026-12-21, KINDU-5649)
+
+- Trang `/garage-stock-vouchers` chặn bằng `garage_stock_vouchers:read`, nhưng endpoint chi tiết của API tách resource theo loại: `OTHER_RECEIPT` cần `garage_stock_receipts:read`, `ISSUE` cần `garage_stock_issues:read`, `ADJUSTMENT` cần `garage_stock_adjustments:read`. `PURCHASE_RECEIPT` vẫn theo `garage_goods_receipts` của core goods-receipts.
+- Nguồn map duy nhất: `getGarageStockVoucherDetailRequirement` ở `@/v2/shared/utils/garageStockVoucherPermission`. Module bọc lại bằng `garageStockVoucherDetailPermission.ts`; hook `useGarageStockVouchersPage` dùng `useV2PermissionChecker` để không mở drawer và bỏ menu dòng khi thiếu quyền (dòng vẫn hiện trong danh sách).
+- Mini-view / drawer toàn cục: `canOpenMiniViewDoc(docType, tabKey)` trong `miniViewPermissions.ts`, dùng ở `useV2GlobalDocumentDrawerStore.openGlobalDocument`; `garage_stock_voucher` kiểm thêm quyền theo `tabKey`.
+- `V2ErpResource` đã có `GARAGE_STOCK_RECEIPTS` và `GARAGE_STOCK_ADJUSTMENTS` (khớp enum API). Web chưa có UI tạo/sửa hai loại này.

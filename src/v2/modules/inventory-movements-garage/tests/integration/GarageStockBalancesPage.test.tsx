@@ -18,7 +18,22 @@ const api = vi.hoisted(() => ({
   balanceOptions: vi.fn(),
   listTransactions: vi.fn(),
 }));
-vi.mock("../../api/garageStockApi", () => ({ garageStockApi: api }));
+vi.mock("../../api/garageStockApi", () => ({
+  garageStockApi: api,
+  createGarageLedgerReadApi: () => ({}),
+}));
+const invoiceApi = vi.hoisted(() => ({
+  listBalances: vi.fn(),
+  listTransactions: vi.fn(),
+  balanceOptions: vi.fn(),
+  listLinks: vi.fn(),
+  setLink: vi.fn(),
+  rescan: vi.fn(),
+}));
+vi.mock("../../api/garageInvoiceStockApi", () => ({
+  garageInvoiceStockApi: invoiceApi,
+  garageInvoiceItemLinkApi: invoiceApi,
+}));
 vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
   useV2HasPermission: () => true,
 }));
@@ -72,7 +87,9 @@ describe("GarageStockBalancesPage", () => {
     expect(tabs[1]).toHaveTextContent("Còn hàng");
     expect(tabs[2]).toHaveTextContent("Hết hàng");
     expect(tabs[3]).toHaveTextContent("Tồn âm");
-    expect(tabs[0]).toHaveTextContent("500 ₫");
+    expect(screen.getAllByTestId("tab-bar-stats-info").length).toBeGreaterThan(
+      0,
+    );
     expect(api.listBalances).toHaveBeenCalledWith(expect.anything(), "ALL");
     fireEvent.click(screen.getAllByRole("button", { name: "Xem chi tiết" })[0]);
     await waitFor(() =>
@@ -86,7 +103,7 @@ describe("GarageStockBalancesPage", () => {
     );
   });
 
-  it("gắn số đếm vào từng tab, số 0 vẫn hiện trên thẻ KPI", async () => {
+  it("gắn số đếm vào từng tab có số > 0, số 0 ẩn trên tab PAGE", async () => {
     api.listBalances.mockResolvedValue({ items: [], total: 0 });
     api.getBalanceStats.mockResolvedValue({
       total: 6,
@@ -108,10 +125,50 @@ describe("GarageStockBalancesPage", () => {
     const tab = (name: string) =>
       screen.getAllByRole("tab").find((el) => el.textContent?.includes(name))!;
     await waitFor(() =>
-      expect(within(tab("Tất cả")).getByText("(6)")).toBeTruthy(),
+      expect(within(tab("Tất cả")).getByText("6")).toBeTruthy(),
     );
-    expect(within(tab("Còn hàng")).getByText("(4)")).toBeTruthy();
-    expect(within(tab("Hết hàng")).getByText("(2)")).toBeTruthy();
-    expect(within(tab("Tồn âm")).getByText("(0)")).toBeTruthy();
+    expect(within(tab("Còn hàng")).getByText("4")).toBeTruthy();
+    expect(within(tab("Hết hàng")).getByText("2")).toBeTruthy();
+    expect(within(tab("Tồn âm")).queryByText("0")).toBeNull();
+  });
+
+  it("có tab Kho hóa đơn và Ghép dòng hóa đơn; tab ghép mặc định lọc dòng chờ của hóa đơn đã ghép", async () => {
+    invoiceApi.listLinks.mockResolvedValue({
+      items: [
+        {
+          id: "line-1",
+          invoiceNo: "0001234",
+          invoiceDate: "2026-12-20",
+          direction: "IN",
+          description: "Má phanh trước",
+          unit: "Bộ",
+          qty: 4,
+          unitPrice: 250000,
+          status: "PENDING",
+          itemCode: null,
+        },
+      ],
+      total: 1,
+      statusCounts: { PENDING: 1 },
+    });
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <div className="h-[800px]">
+          <GarageStockBalancesPage />
+        </div>
+      </QueryClientProvider>,
+    );
+    const tab = (name: string) =>
+      screen.getAllByRole("tab").find((el) => el.textContent?.includes(name))!;
+    expect(tab("Kho hóa đơn")).toBeTruthy();
+    fireEvent.click(tab("Ghép dòng hóa đơn"));
+    expect(await screen.findByText("Má phanh trước")).toBeTruthy();
+    const [query, scope] = invoiceApi.listLinks.mock.calls[0];
+    expect(scope).toBe("garage");
+    expect(query.columnFilters.status).toEqual(["PENDING", "SHORT"]);
+    expect(screen.getByRole("button", { name: /Quét lại/ })).toBeTruthy();
   });
 });

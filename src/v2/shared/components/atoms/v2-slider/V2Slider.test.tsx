@@ -11,7 +11,7 @@ describe("V2Slider Atom", () => {
         max={6}
         step={1}
         aria-label="Cỡ chữ"
-        valueText="Mặc định (13px)"
+        valueText="Mặc định (14px)"
       />,
     );
 
@@ -19,7 +19,7 @@ describe("V2Slider Atom", () => {
     expect(slider).toHaveAttribute("aria-valuemin", "0");
     expect(slider).toHaveAttribute("aria-valuemax", "6");
     expect(slider).toHaveAttribute("aria-valuenow", "2");
-    expect(slider).toHaveAttribute("aria-valuetext", "Mặc định (13px)");
+    expect(slider).toHaveAttribute("aria-valuetext", "Mặc định (14px)");
     expect(slider.className).toContain("min-h-[44px]");
     expect(slider.className).toContain("touch-none");
   });

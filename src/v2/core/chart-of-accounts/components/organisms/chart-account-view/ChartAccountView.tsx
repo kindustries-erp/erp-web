@@ -6,6 +6,12 @@ export interface ChartAccountViewProps {
   form: ChartAccountFormValue;
   /** "mã — tên" của tài khoản mẹ; rỗng là không có */
   parentLabel: string;
+  /** Nhãn chi nhánh của tài khoản con; rỗng với tài khoản thường */
+  branchLabel?: string;
+  /** Nhãn có hay không hóa đơn của tài khoản con */
+  invoiceLabel?: string;
+  /** Nhãn trạng thái tách: đã bật tách, đã tách, tài khoản con */
+  splitLabel?: string;
   t: (key: string, fallback?: string) => string;
 }
 
@@ -51,6 +57,29 @@ export function ChartAccountView(props: ChartAccountViewProps) {
               props.parentLabel ||
               t("v2.chartOfAccounts.form.noParent", "Không có"),
           },
+          ...(props.splitLabel
+            ? [
+                {
+                  key: "splitState",
+                  label: label("splitState", "Tách chi nhánh"),
+                  value: props.splitLabel,
+                },
+              ]
+            : []),
+          ...(props.branchLabel || props.invoiceLabel
+            ? [
+                {
+                  key: "branchId",
+                  label: label("branchId", "Chi nhánh"),
+                  value: dash(props.branchLabel ?? ""),
+                },
+                {
+                  key: "invoiceFlag",
+                  label: label("invoiceFlag", "Hóa đơn"),
+                  value: dash(props.invoiceLabel ?? ""),
+                },
+              ]
+            : []),
           {
             key: "description",
             label: label("description", "Diễn giải"),

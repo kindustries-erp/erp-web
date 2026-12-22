@@ -1,4 +1,5 @@
 import type { SuggestedAccounting } from "@/v2/core/posting-rules";
+import type { DocumentRef } from "@/v2/shared/api/flowResult";
 import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
 import type { V2SummaryMetric } from "@/v2/shared/types/v2-table";
 
@@ -51,6 +52,8 @@ export interface CashflowManagementRow {
   categoryId: string | null;
   cashflowClassification: string | null;
   cashflowPurpose: string | null;
+  /** Có hóa đơn hay không; null là chưa xác định */
+  hasInvoice?: boolean | null;
   suggestedAccounting?: SuggestedAccounting | null;
   paymentMethod: string | null;
   note: string | null;
@@ -108,6 +111,7 @@ export interface CashflowManagementUpdatePayload {
   branchIds?: string[];
   cashflowClassification?: string | null;
   cashflowPurpose?: string | null;
+  hasInvoice?: boolean | null;
 }
 
 export interface CashflowBankAccount {
@@ -116,12 +120,18 @@ export interface CashflowBankAccount {
   accountNumber: string;
   accountName: string;
   branchId?: string | null;
+  /** Lần import gần nhất chưa hoàn tác; `null` là chưa import. */
+  lastUploadDate?: string | null;
+  /** Giao dịch mới nhất đã import. */
+  lastStatementDate?: string | null;
 }
 
 export interface CashflowCashBook {
   id: string;
   name: string;
   branchId?: string | null;
+  lastUploadDate?: string | null;
+  lastStatementDate?: string | null;
 }
 
 export interface CashflowInvoiceSuggestion {
@@ -140,9 +150,16 @@ export interface CashflowInvoiceSuggestion {
   dayGap: number | null;
 }
 
+/** Một cặp dòng tiền (`source`) và hóa đơn (`target`). */
+export interface CashflowLinkedPair {
+  source: DocumentRef;
+  target: DocumentRef;
+}
+
 export interface CashflowLinkResult {
-  linkedCount: number;
-  skippedCount: number;
+  linked: CashflowLinkedPair[];
+  /** Cặp đã liên kết từ trước nên server bỏ qua. */
+  skipped: CashflowLinkedPair[];
 }
 
 /** Nhập tay một giao dịch. BANK cần `bankAccountId`, CASH cần `cashBookId`; chỉ một chiều. */
@@ -166,6 +183,7 @@ export interface CashflowManualCreatePayload {
   /** Phải đi cặp với `cashflowPurpose` (cả hai hoặc không). */
   cashflowClassification?: string;
   cashflowPurpose?: string;
+  hasInvoice?: boolean;
 }
 
 export interface CashflowImportInput {
@@ -174,6 +192,8 @@ export interface CashflowImportInput {
   bankAccountId?: string;
   cashBookId?: string;
   branchId?: string;
+  /** Khóa các dòng (từ kết quả kiểm tra) không ghi. */
+  skipKeys?: string[];
 }
 
 export interface CashflowImportResult {
@@ -182,6 +202,8 @@ export interface CashflowImportResult {
   updatedCount: number;
   skippedCount: number;
   importBatchId: string | null;
+  /** `false`: đã ghi dữ liệu nhưng không lưu được file gốc. */
+  filesStored?: boolean;
 }
 
 export interface CashflowRollbackResult {

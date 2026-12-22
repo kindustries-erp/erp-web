@@ -1,3 +1,4 @@
+import { flowRequest } from "@/v2/shared/api/flowResult";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import type {
   V2FetchOptionsParams,
@@ -38,7 +39,7 @@ export const toJournalListParams = (
 });
 
 export interface SyncInput {
-  sourceType: SyncSource;
+  scope: SyncSource;
   dateFrom: string;
   dateTo: string;
 }
@@ -88,24 +89,19 @@ export const journalEntriesV2Api = {
   remove: async (id: string) => {
     await v2HttpClient.delete(`${BASE}/${id}`);
   },
-  sync: async (input: SyncInput) => {
-    const { data } = await v2HttpClient.post<{ data: SyncResult }>(
-      `${FLOW}/sync`,
-      input,
-    );
-    return data.data;
+  /** Chứng từ không dựng được nằm trong `issues` mức `warning`, các chứng từ khác vẫn được ghi. */
+  sync: (input: SyncInput) =>
+    flowRequest<SyncResult>({ url: `${FLOW}/sync`, body: input }),
+  /** Bút toán không duyệt được nằm trong `issues` mức `warning`, `ref.id` là id bút toán. */
+  approve: (ids: string[], acceptStale = false) =>
+    flowRequest<ApproveResult[]>({
+      url: `${FLOW}/approve`,
+      body: { ids, acceptStale },
+    }),
+  reject: async (id: string, note: string) => {
+    await flowRequest({ url: `${FLOW}/reject/${id}`, body: { note } });
   },
-  approve: async (ids: string[], acceptStale = false) => {
-    const { data } = await v2HttpClient.post<{ data: ApproveResult[] }>(
-      `${FLOW}/approve`,
-      { ids, acceptStale },
-    );
-    return data.data;
-  },
-  reject: async (id: string, reason: string) => {
-    await v2HttpClient.post(`${FLOW}/reject/${id}`, { reason });
-  },
-  cancel: async (id: string, reason: string) => {
-    await v2HttpClient.post(`${FLOW}/cancel/${id}`, { reason });
+  cancel: async (id: string, note: string) => {
+    await flowRequest({ url: `${FLOW}/cancel/${id}`, body: { note } });
   },
 };

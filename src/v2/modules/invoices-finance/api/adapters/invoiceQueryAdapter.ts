@@ -39,6 +39,22 @@ export function toSortParam(sorts: V2TableQuery["sorts"]): string | undefined {
     .join(",");
 }
 
+const toJsonParam = (value: object): string | undefined =>
+  Object.keys(value).length ? JSON.stringify(value) : undefined;
+
+/** Phần tham số chung của mọi bảng server: trang, tìm kiếm, sắp xếp, lọc cột và cột cần tổng */
+export const toTableParams = (query: V2TableQuery) => ({
+  page: query.page,
+  pageSize: query.pageSize,
+  search: query.search?.trim() || undefined,
+  sort: toSortParam(query.sorts),
+  column_search: toJsonParam(query.columnSearch),
+  column_filters: toJsonParam(query.columnFilters),
+  column_operators: toJsonParam(query.columnOperators),
+  date_ranges: toJsonParam(query.dateRanges),
+  summary_keys: toSummaryKeysParam(query),
+});
+
 export function v2InvoiceQueryToParams(
   direction: InvoiceDirection,
   taxTab: TaxTab,
@@ -60,25 +76,9 @@ export function v2InvoiceQueryToParams(
   const dateRange = query.dateRanges.invoiceDate;
 
   return {
+    ...toTableParams({ ...query, columnFilters }),
     direction,
-    page: query.page,
-    pageSize: query.pageSize,
-    search: query.search?.trim() || undefined,
-    sort: toSortParam(query.sorts),
-    column_search: Object.keys(query.columnSearch).length
-      ? JSON.stringify(query.columnSearch)
-      : undefined,
-    column_filters: Object.keys(columnFilters).length
-      ? JSON.stringify(columnFilters)
-      : undefined,
-    column_operators: Object.keys(query.columnOperators).length
-      ? JSON.stringify(query.columnOperators)
-      : undefined,
-    date_ranges: Object.keys(query.dateRanges).length
-      ? JSON.stringify(query.dateRanges)
-      : undefined,
     date_from: dateRange?.from || undefined,
     date_to: dateRange?.to || undefined,
-    summary_keys: toSummaryKeysParam(query),
   };
 }

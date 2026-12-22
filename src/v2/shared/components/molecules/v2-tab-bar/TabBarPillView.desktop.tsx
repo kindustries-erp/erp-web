@@ -1,7 +1,9 @@
 import * as React from "react";
 import { cn } from "@/v2/shared/utils/cn";
+import { V2Divider } from "@/v2/shared/components/atoms";
 import { GLASS_BAR_CLASS } from "@/v2/shared/ui/floating-surface";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { TabBarHeaderSortableList } from "./TabBarHeaderSortableList";
 import { TabBarPillItem } from "./TabBarPillItem";
 import { useSlidingTabIndicator } from "./useSlidingTabIndicator";
 import {
@@ -16,8 +18,15 @@ export const TabBarPillViewDesktop: React.FC<TabBarPillViewProps> = ({
   variant,
   activeKey,
   onSelect,
+  onTabClose,
+  onTabContextMenu,
+  onTabsReorder,
+  compact = false,
+  transparent = false,
+  tooltipSide,
   extra,
   className,
+  listClassName,
   ariaLabel,
   stretch,
 }) => {
@@ -43,18 +52,46 @@ export const TabBarPillViewDesktop: React.FC<TabBarPillViewProps> = ({
     extraDeps: [tabs],
   });
 
+  const lastPinnedIndex = React.useMemo(() => {
+    let idx = -1;
+    tabs.forEach((t, i) => {
+      if (t.isPinned) idx = i;
+    });
+    return idx;
+  }, [tabs]);
+  const hasUnpinned = React.useMemo(
+    () => tabs.some((t) => !t.isPinned),
+    [tabs],
+  );
+
   const renderPillItems = (v: V2TabBarPillVariant) =>
-    tabs.map((tab: V2TabItemData) => {
+    tabs.map((tab: V2TabItemData, index: number) => {
       const tabKey = (tab.key ?? tab.id) || "";
       return (
-        <TabBarPillItem
-          key={tabKey}
-          tab={tab}
-          variant={v}
-          isActive={activeKey === tabKey}
-          onSelect={onSelect}
-          stretch={stretch}
-        />
+        <React.Fragment key={tabKey}>
+          <TabBarPillItem
+            tab={tab}
+            variant={v}
+            isActive={activeKey === tabKey}
+            onSelect={onSelect}
+            onClose={v === V2TabBarVariant.HEADER ? onTabClose : undefined}
+            onContextMenu={
+              v === V2TabBarVariant.HEADER ? onTabContextMenu : undefined
+            }
+            compact={v === V2TabBarVariant.HEADER ? compact : false}
+            tooltipSide={tooltipSide}
+            stretch={stretch}
+          />
+          {v === V2TabBarVariant.HEADER &&
+            index === lastPinnedIndex &&
+            hasUnpinned && (
+              <V2Divider
+                orientation="vertical"
+                data-testid="v2-tab-bar-pinned-divider"
+                className="h-4 w-px min-w-[1px] bg-border mx-1 shrink-0"
+              />
+            )}
+        </React.Fragment>
       );
     });
 
@@ -62,30 +99,58 @@ export const TabBarPillViewDesktop: React.FC<TabBarPillViewProps> = ({
     return (
       <div
         role="tablist"
+        data-testid="v2-tab-bar"
         aria-label={
           ariaLabel ||
           t("v2.tabBar.headerAriaLabel", "Drawer Top Navigation Tabs")
         }
         className={cn(
-          "flex items-center justify-between px-3 sm:px-4 md:px-[18px] min-h-[44px] py-1.5",
+          "flex items-center justify-between px-3 sm:px-4 md:px-[18px]",
+          compact
+            ? "h-9 min-h-[36px] py-1 bg-[color:var(--main-panel-bg,var(--background))] backdrop-blur-md"
+            : transparent
+              ? "min-h-[44px] py-1.5 bg-transparent"
+              : cn("min-h-[44px] py-1.5", GLASS_BAR_CLASS),
           "border-b border-border/70 dark:border-white/[0.06] shrink-0 w-full gap-2",
-          GLASS_BAR_CLASS,
           className,
         )}
       >
         <div
           ref={headerContainerRef}
-          className="relative flex items-center gap-1.5 overflow-x-auto touch-pan-x scrollbar-none flex-1 min-w-0"
+          className={cn(
+            "relative flex items-center gap-1.5 overflow-x-auto touch-pan-x scrollbar-none flex-1 min-w-0",
+            listClassName,
+          )}
         >
           <div
             ref={headerIndicatorRef}
             role="presentation"
             aria-hidden="true"
             data-tabs-indicator
-            className="pointer-events-none absolute rounded-lg bg-slate-900 dark:bg-teal-500/15 dark:border dark:border-teal-500/35 dark:shadow-[0_2px_10px_rgba(20,184,166,0.18)] shadow-xs will-change-[left,width] transition-all duration-200 ease-out z-0"
-            style={{ width: 0, opacity: 0 }}
+            className="pointer-events-none absolute rounded-md border will-change-[left,width] transition-all duration-200 ease-out z-0"
+            style={{
+              width: 0,
+              opacity: 0,
+              backgroundColor: "var(--tab-pill-active-bg, #0f172a)",
+              borderColor: "var(--tab-pill-active-border, transparent)",
+              boxShadow:
+                "var(--tab-pill-active-shadow, 0 1px 2px rgba(15, 23, 42, 0.08))",
+            }}
           />
-          {renderPillItems(V2TabBarVariant.HEADER)}
+          {onTabsReorder ? (
+            <TabBarHeaderSortableList
+              tabs={tabs}
+              activeKey={activeKey}
+              onSelect={onSelect}
+              onTabClose={onTabClose}
+              onTabContextMenu={onTabContextMenu}
+              onTabsReorder={onTabsReorder}
+              compact={compact}
+              tooltipSide={tooltipSide}
+            />
+          ) : (
+            renderPillItems(V2TabBarVariant.HEADER)
+          )}
         </div>
         {extra && (
           <div className="flex items-center gap-2 shrink-0 ml-auto">
@@ -100,6 +165,7 @@ export const TabBarPillViewDesktop: React.FC<TabBarPillViewProps> = ({
     return (
       <div
         role="tablist"
+        data-testid="v2-tab-bar"
         aria-label={
           ariaLabel ||
           t("v2.tabBar.buttonGroupAriaLabel", "Nhóm nút chuyển đổi tab")

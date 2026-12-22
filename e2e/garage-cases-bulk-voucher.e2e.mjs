@@ -9,6 +9,10 @@
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
+import {
+  closeVoucherBalances,
+  flowHeaders,
+} from "./garage-voucher-helpers.mjs";
 
 const API = resolveApiUrl();
 const WEB = resolveWebUrl();
@@ -58,6 +62,7 @@ const api = async (method, path, body) => {
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
+      ...flowHeaders(method),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -223,6 +228,7 @@ try {
     const json = await res.json().catch(() => null);
     const voucher = json?.data ?? json;
     if (voucher?.id) created.push(voucher.id);
+    await closeVoucherBalances(page);
     await drawer.waitFor({ state: "hidden" }).catch(() => {});
     check(
       "B3 sửa số tiền rồi lưu, POST có caseSplits",
