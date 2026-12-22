@@ -2,6 +2,7 @@ import * as React from "react";
 import { ClipboardPlus } from "lucide-react";
 import {
   addGarageItemToLines,
+  garageCaseNewLineTaxRate,
   CasesGarageDrawer,
   GARAGE_CASE_GENERAL_HEADER_KEYS,
   GarageCaseEntryView,
@@ -62,7 +63,12 @@ export function CasesGarageCreateDrawer({
   // Thêm mã hàng ngay trong phiếu: lưu xong thì điền mã vào dòng trống cuối (hoặc dòng mới).
   const quickItem = useGarageItemQuickCreate((item) =>
     c.form?.onLinesChange(
-      addGarageItemToLines(c.form.draft.lines, item, `item-${Date.now()}`),
+      addGarageItemToLines(
+        c.form.draft.lines,
+        item,
+        `item-${Date.now()}`,
+        garageCaseNewLineTaxRate(c.form.draft, NEW_RECORD),
+      ),
     ),
   );
   const subtitle = c.receptionNo

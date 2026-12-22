@@ -168,6 +168,8 @@ describe("validateGarageCaseEntryDraft", () => {
       header: ["licensePlate", "manufactureYear"],
       quote: [],
       lines: ["a", "new-1"],
+      // Phiếu mẫu đang xuất hóa đơn: dòng mới chưa có thuế suất.
+      taxLines: ["new-1"],
     });
     expect(validateGarageCaseEntryDraft(draft)).toBeNull();
   });

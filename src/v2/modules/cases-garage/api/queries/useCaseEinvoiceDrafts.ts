@@ -35,7 +35,11 @@ export function useCaseEinvoiceDraftMutations(
 ) {
   const client = useQueryClient();
   const reload = () =>
-    client.invalidateQueries({ queryKey: caseEinvoiceDraftsKey(caseId) });
+    Promise.all([
+      client.invalidateQueries({ queryKey: caseEinvoiceDraftsKey(caseId) }),
+      // Cột HĐ Viettel ở danh sách phiếu.
+      client.invalidateQueries({ queryKey: casesKeys.lists() }),
+    ]);
 
   const create = useMutation({
     mutationFn: (role: GarageCaseEinvoiceRole) =>
@@ -61,16 +65,32 @@ export function useCaseEinvoiceDraftMutations(
     onError: (error) => onError?.(error),
     onSettled: reload,
   });
+  /** Lỗi do nơi gọi xử lý (hiện trong hộp thoại), không qua `onError` chung. */
+  const replace = useMutation({
+    mutationFn: (draftId: string) =>
+      caseEinvoiceDraftsApi.replace(caseId, draftId),
+    onSettled: reload,
+  });
 
   return {
     create: create.mutate,
     preview: preview.mutate,
     pdf: pdf.mutate,
     refresh: refresh.mutate,
+    replace: replace.mutate,
+    /** Thao tác đang chạy và đối tượng của nó, để chỉ nút vừa bấm hiện vòng quay. */
+    pending: {
+      create: create.isPending ? create.variables : undefined,
+      preview: preview.isPending ? preview.variables : undefined,
+      pdf: pdf.isPending ? pdf.variables : undefined,
+      refresh: refresh.isPending ? refresh.variables : undefined,
+      replace: replace.isPending ? replace.variables : undefined,
+    },
     isBusy:
       create.isPending ||
       preview.isPending ||
       pdf.isPending ||
-      refresh.isPending,
+      refresh.isPending ||
+      replace.isPending,
   };
 }

@@ -1,11 +1,13 @@
 import { useRef, useState } from "react";
-import { ExternalLink } from "lucide-react";
 import {
   GarageCaseEinvoiceRole,
   GarageCaseEinvoiceStatus,
+  formatGarageMoney,
+  garageCaseEinvoiceRoles,
   liveGarageCaseEinvoiceDraft,
+  type GarageCaseEinvoiceDraft,
 } from "@/v2/core/cases-garage";
-import { V2Button } from "@/v2/shared/components/atoms/v2-button";
+import { V2Skeleton } from "@/v2/shared/components/atoms/v2-skeleton";
 import { V2Stack } from "@/v2/shared/components/atoms/v2-stack";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
@@ -19,10 +21,12 @@ import {
   useCaseEinvoiceDraftsQuery,
 } from "../../api/queries/useCaseEinvoiceDrafts";
 import "../../garageCaseEinvoice.locale";
-import { GarageCaseEinvoiceRoleRow } from "./GarageCaseEinvoiceRoleRow";
+import { GarageCaseEinvoiceReplaceModal } from "./GarageCaseEinvoiceReplaceModal";
+import {
+  GarageCaseEinvoiceRoleRow,
+  type GarageCaseEinvoicePending,
+} from "./GarageCaseEinvoiceRoleRow";
 import { openPendingPdfTab, showEinvoicePdf } from "./garageCaseEinvoicePdf";
-
-const ROLES = [GarageCaseEinvoiceRole.CUSTOMER, GarageCaseEinvoiceRole.INSURER];
 
 export interface GarageCaseEinvoicePanelProps {
   caseId: string;
@@ -43,6 +47,9 @@ export function GarageCaseEinvoicePanel({
     action: V2ErpAction.UPDATE,
   });
   const [confirmRole, setConfirmRole] = useState<GarageCaseEinvoiceRole>();
+  /** Nháp đang thay; giữ nguyên khi danh sách tải lại để lỗi vẫn hiện trong hộp. */
+  const [replacing, setReplacing] = useState<GarageCaseEinvoiceDraft>();
+  const [replaceError, setReplaceError] = useState<string>();
   const pdfTab = useRef<Window | null>(null);
   const toast = useV2ToastStore.getState().showToast;
 
@@ -69,6 +76,24 @@ export function GarageCaseEinvoicePanel({
       });
     },
   });
+  const openReplace = (draft?: GarageCaseEinvoiceDraft) => {
+    setReplaceError(undefined);
+    setReplacing(draft);
+  };
+  const confirmReplace = (draft: GarageCaseEinvoiceDraft) => {
+    setReplaceError(undefined);
+    actions.replace(draft.id, {
+      onSuccess: ({ created }) => {
+        openReplace(undefined);
+        toast({
+          title: tr(created ? "replaced" : "existed"),
+          variant: created ? "success" : "default",
+        });
+      },
+      onError: (error) =>
+        setReplaceError(extractV2ApiError(error, tr("failed"))),
+    });
+  };
   const withPdfTab = (run: () => void) => {
     pdfTab.current = openPendingPdfTab();
     run();
@@ -82,57 +107,68 @@ export function GarageCaseEinvoicePanel({
     );
   const items = query.data?.items ?? [];
   const available = query.data?.extraData.availableRoles ?? [];
-  const roles = ROLES.filter(
-    (role) =>
-      available.includes(role) || items.some((d) => d.buyerRole === role),
-  );
+  const blockedReason = query.data?.extraData.blockedReason;
+  const roles = garageCaseEinvoiceRoles(query.data);
+  const proposalOf = (role?: GarageCaseEinvoiceRole) =>
+    query.data?.extraData.proposals?.find((p) => p.buyerRole === role);
+  const confirming = proposalOf(confirmRole);
+  const pendingOf = (
+    role: GarageCaseEinvoiceRole,
+    draftId?: string,
+  ): GarageCaseEinvoicePending | undefined => {
+    const { pending } = actions;
+    if (pending.create === role) return "create";
+    if (pending.preview === role) return "preview";
+    if (!draftId) return undefined;
+    if (pending.pdf === draftId) return "pdf";
+    return pending.refresh === draftId ? "refresh" : undefined;
+  };
 
   return (
-    <V2Stack gap="xs" data-testid="garage-case-einvoice-panel">
-      <div className="flex items-center justify-between gap-2">
-        {hideTitle ? <span /> : <V2Text variant="label">{tr("title")}</V2Text>}
-        {query.data?.extraData.portalUrl && (
-          <V2Button size="sm" variant="ghost" asChild>
-            <a
-              href={query.data.extraData.portalUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <ExternalLink className="h-4 w-4" />
-              {tr("portal")}
-            </a>
-          </V2Button>
-        )}
-      </div>
-      {query.isSuccess && roles.length === 0 && (
+    <V2Stack gap="sm" data-testid="garage-case-einvoice-panel">
+      {!hideTitle && <V2Text variant="label">{tr("title")}</V2Text>}
+      {query.isPending && (
+        <V2Skeleton className="h-48 w-full" data-testid="einvoice-loading" />
+      )}
+      {query.isSuccess && (blockedReason || roles.length === 0) && (
         <V2Text variant="caption" color="muted">
-          {tr("empty")}
+          {blockedReason ?? tr("empty")}
         </V2Text>
       )}
-      {roles.map((role) => (
-        <GarageCaseEinvoiceRoleRow
-          key={role}
-          role={role}
-          draft={liveGarageCaseEinvoiceDraft(items, role)}
-          lastFailed={items.find(
-            (d) =>
-              d.buyerRole === role &&
-              d.status === GarageCaseEinvoiceStatus.FAILED,
-          )}
-          canCreate={available.includes(role)}
-          canUpdate={canUpdate}
-          busy={actions.isBusy}
-          onPreview={() => withPdfTab(() => actions.preview(role))}
-          onCreate={() => setConfirmRole(role)}
-          onPdf={(draftId) => withPdfTab(() => actions.pdf(draftId))}
-          onRefresh={actions.refresh}
-        />
-      ))}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,28rem),1fr))] gap-3 empty:hidden">
+        {roles.map((role) => {
+          const draft = liveGarageCaseEinvoiceDraft(items, role);
+          return (
+            <GarageCaseEinvoiceRoleRow
+              key={role}
+              role={role}
+              draft={draft}
+              lastFailed={items.find(
+                (d) =>
+                  d.buyerRole === role &&
+                  d.status === GarageCaseEinvoiceStatus.FAILED,
+              )}
+              proposal={proposalOf(role)}
+              portalUrl={query.data?.extraData.portalUrl}
+              canCreate={available.includes(role)}
+              canUpdate={canUpdate}
+              busy={actions.isBusy}
+              pending={pendingOf(role, draft?.id)}
+              onPreview={() => withPdfTab(() => actions.preview(role))}
+              onCreate={() => setConfirmRole(role)}
+              onPdf={(draftId) => withPdfTab(() => actions.pdf(draftId))}
+              onRefresh={actions.refresh}
+              onReplace={openReplace}
+            />
+          );
+        })}
+      </div>
       <V2ConfirmModal
         open={Boolean(confirmRole)}
         title={tr("confirmTitle")}
         message={tr("confirmMessage", {
-          role: confirmRole ? tr(`role.${confirmRole}`).toLowerCase() : "",
+          buyer: confirming?.summary?.buyerName ?? "",
+          amount: formatGarageMoney(confirming?.summary?.totalAmountWithTax),
         })}
         confirmLabel={tr("confirm")}
         cancelLabel={tr("cancel")}
@@ -140,6 +176,16 @@ export function GarageCaseEinvoicePanel({
         onConfirm={() => confirmRole && actions.create(confirmRole)}
         onCancel={() => setConfirmRole(undefined)}
       />
+      {replacing && (
+        <GarageCaseEinvoiceReplaceModal
+          draft={replacing}
+          proposal={proposalOf(replacing.buyerRole)}
+          error={replaceError}
+          isLoading={actions.pending.replace === replacing.id}
+          onConfirm={() => confirmReplace(replacing)}
+          onClose={() => openReplace(undefined)}
+        />
+      )}
     </V2Stack>
   );
 }

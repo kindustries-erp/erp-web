@@ -33,6 +33,8 @@ export interface GarageCaseEntryLineCellProps {
   /** Dòng đang lưu (bỏ trống với dòng mới). */
   original?: GarageCaseLine;
   editing: boolean;
+  /** Tô đỏ ô thuế suất. */
+  taxInvalid?: boolean;
   onChange: (draft: GarageCaseEntryLineDraft) => void;
   onRemove: () => void;
   onRevert?: () => void;
@@ -54,6 +56,7 @@ export function GarageCaseEntryLineCell({
   index,
   original,
   editing,
+  taxInvalid = false,
   onChange,
   onRemove,
   onRevert,
@@ -96,9 +99,12 @@ export function GarageCaseEntryLineCell({
   }
   if (numberField) {
     if (!editing) return formatQuoteNumber(draft[numberField]);
+    const invalid = taxInvalid && numberField === "taxRate";
     return (
       <V2NumberInput
         aria-label={label(column, column)}
+        aria-invalid={invalid || undefined}
+        className={invalid ? "border-destructive" : undefined}
         sizeVariant="xs"
         min={0}
         max={numberField === "taxRate" ? 100 : undefined}

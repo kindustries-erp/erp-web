@@ -1,21 +1,13 @@
 import * as React from "react";
 import { DrawerSection, V2Stack } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import type { GarageCaseDetail, GarageCasePlateLookup } from "../../../cases";
-import type {
-  GarageCaseEntryDraft,
-  GarageCaseEntryErrors,
-} from "../garageCaseEntryDraft.helper";
-import type {
-  GarageCaseHeaderDraft,
-  GarageCaseHeaderKey,
-} from "../garageCaseEntryHeader.helper";
-import type { GarageCaseQuoteDraft } from "../garageCaseEntryQuote.helper";
+import type { GarageCaseDetail } from "../../../cases";
+import type { GarageCaseHeaderKey } from "../garageCaseEntryHeader.helper";
 import {
   activeGarageCaseLines,
   sumGarageEntryLinesTotals,
-  type GarageCaseEntryLineDraft,
 } from "../garageCaseEntryLines.helper";
+import { findGarageCaseTaxErrorLines } from "../garageCaseEntryTax.helper";
 import "../garageCaseEntry.locale";
 import {
   GARAGE_CASE_CUSTOMER_HEADER_KEYS,
@@ -30,19 +22,11 @@ import {
   GarageCaseEntrySummaryTable,
 } from "../garage-case-entry-lines";
 import { GarageCaseEntryQuote } from "../garage-case-entry-quote";
+import type { GarageCaseEntryForm } from "./GarageCaseEntryView.type";
 import { buildGarageCaseQuoteExcludeKeys } from "./garageCaseEntryView.helper";
+import { useGarageCaseInvoiceTax } from "./useGarageCaseInvoiceTax";
 
-/** Bản nháp đang sửa và các thao tác, do tầng module cấp. */
-export interface GarageCaseEntryForm {
-  draft: GarageCaseEntryDraft;
-  errors: GarageCaseEntryErrors | null;
-  onHeaderChange: (header: GarageCaseHeaderDraft) => void;
-  onQuoteChange: (quote: GarageCaseQuoteDraft) => void;
-  onLinesChange: (lines: GarageCaseEntryLineDraft[]) => void;
-  onAddLine: (productTypeCode?: string) => void;
-  /** Gợi ý biển số đã từng làm; chỉ form tạo phiếu cấp. */
-  plateLookup?: GarageCasePlateLookup;
-}
+export type { GarageCaseEntryForm } from "./GarageCaseEntryView.type";
 
 export interface GarageCaseEntryRevertTarget {
   lineId?: string;
@@ -85,7 +69,7 @@ const EntryAside = ({ children }: { children?: React.ReactNode }) =>
 /** Chế độ Nhập liệu: Hàng 1 (Khách + Xe + topAside), Hàng 2 (Hạng mục), Hàng 3 (Hóa đơn & BH + Báo giá + bottomAside), Cuối (footer). */
 export function GarageCaseEntryView({
   record,
-  form,
+  form: formProp,
   onRevert,
   quoteExtra,
   excludeHeaderKeys,
@@ -96,6 +80,7 @@ export function GarageCaseEntryView({
   invoiceExtra,
 }: GarageCaseEntryViewProps) {
   const { t } = useV2Translation();
+  const { form, modal: taxModal } = useGarageCaseInvoiceTax(record, formProp);
   const headerExcludeKeys = React.useMemo(
     () =>
       new Set<GarageCaseHeaderKey>([
@@ -118,6 +103,9 @@ export function GarageCaseEntryView({
     () => sumGarageEntryLinesTotals(record.services, form?.draft.lines),
     [record.services, form?.draft.lines],
   );
+  // Báo từ lần Lưu trước, dòng nào bổ sung thuế rồi thì hết đỏ.
+  const taxErrors =
+    form?.errors?.taxLines && findGarageCaseTaxErrorLines(form.draft, record);
   return (
     <V2Stack gap="sm" data-testid="garage-case-entry-view">
       <V2Stack gap="sm" className="xl:flex-row">
@@ -178,6 +166,7 @@ export function GarageCaseEntryView({
           lines={record.services}
           drafts={form?.draft.lines}
           errors={form?.errors?.lines}
+          taxErrors={taxErrors}
           showTax={wantsInvoice}
           showCost
           origin={record.origin}
@@ -242,6 +231,7 @@ export function GarageCaseEntryView({
         <EntryAside>{bottomAside}</EntryAside>
       </V2Stack>
       {footer ? <V2Stack gap="sm">{footer}</V2Stack> : null}
+      {taxModal}
     </V2Stack>
   );
 }

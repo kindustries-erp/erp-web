@@ -3,6 +3,7 @@ import { V2Modal } from "@/v2/shared/components/molecules/v2-modal";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import "../../garageCaseEinvoice.locale";
 import { GarageCaseEinvoicePanel } from "./GarageCaseEinvoicePanel";
+import { useEinvoiceModalSize } from "./useEinvoiceModalSize";
 
 /** Phiếu đang mở hộp hóa đơn nháp từ menu dòng. */
 export interface GarageCaseEinvoiceTarget {
@@ -22,6 +23,7 @@ export function GarageCaseEinvoiceModal({
   onClose,
 }: GarageCaseEinvoiceModalProps) {
   const { t } = useV2Translation();
+  const size = useEinvoiceModalSize(target.caseId);
   return (
     <V2Modal
       open
@@ -30,7 +32,7 @@ export function GarageCaseEinvoiceModal({
       description={[target.caseCode, target.licensePlate]
         .filter(Boolean)
         .join(" · ")}
-      size="md"
+      size={size}
       footer={
         <V2Button type="button" variant="outline" onClick={onClose}>
           {t("v2.garageCaseEinvoice.close")}

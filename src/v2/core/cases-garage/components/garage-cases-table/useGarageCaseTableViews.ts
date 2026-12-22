@@ -26,11 +26,11 @@ export function readGarageCaseBaseView(tableId: string): GarageCaseViewKey {
 }
 
 /**
- * Khóa cột mới nhất của bố cục bảng (2026-12: bốn cột tách Tổng phải trả). Cấu hình đã lưu chưa biết khóa
+ * Khóa cột mới nhất của bố cục bảng (2026-12: cột HĐ Viettel). Cấu hình đã lưu chưa biết khóa
  * này là cấu hình cũ: dùng lại cột của view một lần (giữ độ rộng); view tùy chỉnh không bị đụng. Đổi bố
  * cục mặc định lần sau thì trỏ sang khóa cột mới của lần đó.
  */
-export const GARAGE_CASE_COLUMNS_SCHEMA_KEY = GarageCaseColumnKey.PAYABLE_PARTS;
+export const GARAGE_CASE_COLUMNS_SCHEMA_KEY = GarageCaseColumnKey.EINVOICES;
 
 const isCurrentSchema = (saved: {
   order: string[];

@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  GarageCaseColumnKey,
   buildGarageCaseColumns,
   buildGarageCaseRowActions,
   type GarageCaseListItem,
@@ -49,6 +50,9 @@ export function useGarageCasesListColumns({
   const categories = useCaseConfigOptionsQuery().data?.categories;
   const { printRow, saveConfig, isSavingConfig } = shared;
 
+  /** Tab không xuất hóa đơn Viettel (phiếu OJ) thì bỏ luôn cột HĐ Viettel. */
+  const hasEinvoice = Boolean(onOpenEinvoice);
+
   const columns = React.useMemo(
     () =>
       buildGarageCaseColumns({
@@ -66,8 +70,19 @@ export function useGarageCasesListColumns({
         onOpenFinancials: (item) =>
           open(item.id, { tab: GarageCaseDrawerTab.FINANCIALS }),
         onChangeConfig: (item, payload) => saveConfig({ id: item.id, payload }),
-      }),
-    [t, locale, categories, canUpdate, isSavingConfig, open, saveConfig],
+      }).filter(
+        ({ key }) => hasEinvoice || key !== GarageCaseColumnKey.EINVOICES,
+      ),
+    [
+      t,
+      locale,
+      categories,
+      canUpdate,
+      isSavingConfig,
+      open,
+      saveConfig,
+      hasEinvoice,
+    ],
   );
 
   const rowActions = React.useMemo(

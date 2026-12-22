@@ -22,6 +22,7 @@ export function useInvoiceHeaderOverlays() {
   const isList = activeTab === "in" || activeTab === "out";
 
   return {
+    activeTab,
     active,
     open: (overlay: InvoiceHeaderOverlay) =>
       overlay === "portalLogin" ? setLoginOpen(true) : setActive(overlay),

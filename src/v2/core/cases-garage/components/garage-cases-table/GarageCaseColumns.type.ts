@@ -32,6 +32,8 @@ export enum GarageCaseColumnKey {
   PRE_TAX_AMOUNT = "preTaxAmount",
   VAT_AMOUNT = "vatAmount",
   INVOICE_NUMBERS = "invoiceNumbers",
+  /** Hóa đơn Viettel xuất từ ERP; cũng là bộ lọc đặc thù `einvoices` phía API. */
+  EINVOICES = "einvoices",
   VAT = "hasInvoice",
   REVENUE = "revenue",
   COST = "cost",
@@ -59,6 +61,13 @@ export enum GarageCaseExclusionFilter {
   EXCLUDE_REPORTS = "EXCLUDE_REPORTS",
   EXCLUDE_DEBT = "EXCLUDE_DEBT",
   NORMAL = "NORMAL",
+}
+
+/** Giá trị của bộ lọc đặc thù `einvoices` phía API. */
+export enum GarageCaseEinvoiceFilter {
+  CUSTOMER = "CUSTOMER",
+  INSURER = "INSURER",
+  NONE = "NONE",
 }
 
 /** Phần tiền của một ô để mở popup phiếu thu chi. */

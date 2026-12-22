@@ -42,6 +42,7 @@ const AMOUNT = [
 ];
 const PROFIT = [
   Key.INVOICE_NUMBERS,
+  Key.EINVOICES,
   Key.VAT,
   Key.REVENUE,
   Key.COST,
@@ -85,6 +86,7 @@ const VISIBLE: Partial<Record<GarageCaseViewKey, Key[]>> = {
     Key.CLASSIFICATION,
     ...AMOUNT,
     Key.RECEIVABLE_PROGRESS,
+    Key.EINVOICES,
     Key.VEHICLE_BRAND,
     Key.VOUCHER_CUSTOMER,
     Key.DATA_WARNINGS,

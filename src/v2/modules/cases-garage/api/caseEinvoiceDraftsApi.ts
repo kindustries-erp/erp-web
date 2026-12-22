@@ -67,4 +67,14 @@ export const caseEinvoiceDraftsApi = {
         branchHeaders(branchId),
       )
     ).data,
+
+  /** Thay nháp theo phiếu hiện tại; nháp cũ chưa xóa trên SInvoice thì 409. */
+  replace: async (caseId: string, draftId: string, branchId?: string) =>
+    (
+      await v2HttpClient.post<GarageCaseEinvoiceCreateResponse>(
+        `${BASE}/${caseId}/einvoice-drafts/${draftId}/replace`,
+        undefined,
+        branchHeaders(branchId),
+      )
+    ).data,
 };

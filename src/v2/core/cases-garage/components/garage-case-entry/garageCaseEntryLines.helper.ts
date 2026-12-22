@@ -66,13 +66,16 @@ const NUMBER_KEYS: readonly NumberKey[] = [
 ];
 
 /**
- * Dòng mới chưa nhập gì (không mã, tên, diễn giải, ĐVT, kho, giá, giá vốn, chiết khấu, thuế, giờ công).
- * Số lượng mặc định 1 và loại mặc định không tính. Dòng trống không gửi lên và không báo lỗi.
+ * Dòng mới chưa nhập gì (không mã, tên, diễn giải, ĐVT, kho, giá, giá vốn, chiết khấu, giờ công).
+ * Số lượng mặc định 1, loại mặc định và thuế suất (có thể được điền sẵn) không tính. Dòng trống không gửi lên
+ * và không báo lỗi.
  */
 export const isBlankGarageCaseLine = (draft: GarageCaseEntryLineDraft) =>
   !draft.lineId &&
   TEXT_KEYS.every((key) => key === "productTypeCode" || !draft[key].trim()) &&
-  NUMBER_KEYS.every((key) => key === "quantity" || draft[key] === null);
+  NUMBER_KEYS.every(
+    (key) => key === "quantity" || key === "taxRate" || draft[key] === null,
+  );
 
 /** Loại dòng theo loại hàng trong danh mục: DV là dịch vụ, còn lại là phụ tùng. */
 export const garageLineTypeOfItem = (itemType?: string | null) =>
@@ -112,6 +115,7 @@ export function createGarageCaseLineDraft(
 export const createNewGarageCaseLineDraft = (
   seq: number,
   productTypeCode = GARAGE_LINE_TYPE_PARTS,
+  taxRate: number | null = null,
 ): GarageCaseEntryLineDraft => ({
   key: `new-${seq}`,
   lineId: null,
@@ -123,7 +127,7 @@ export const createNewGarageCaseLineDraft = (
   warehouseCode: "",
   quantity: 1,
   unitPrice: null,
-  taxRate: null,
+  taxRate,
   lineDiscountAmount: null,
   laborHours: null,
   unitCost: null,
