@@ -13,6 +13,7 @@ import { attributeDefs } from "@/v2/core/cases-garage/components/garage-case-sid
 import { casesApi } from "../api/casesApi";
 import "../garageCasesPage.locale";
 import { CasesGarageCreateDrawer } from "./CasesGarageCreateDrawer";
+import { stubV2HttpOffline } from "./mocks/stubV2HttpOffline";
 
 vi.mock("../api/casesApi", () => ({
   casesApi: {
@@ -49,6 +50,8 @@ const renderDrawer = (onCreated = vi.fn(), onClose = vi.fn()) => {
     ),
   };
 };
+
+stubV2HttpOffline();
 
 describe("CasesGarageCreateDrawer", () => {
   beforeEach(() => {
