@@ -57,7 +57,7 @@ function buildListTab<R extends { id: string }>(
       mode: "server",
       fetchOptions: state.fetchOptions,
       rowActions: state.rowActions,
-      onRowDoubleClick: (row: R) => input.onOpen(row.id),
+      onRowClick: (row: R) => input.onOpen(row.id),
       preferencesStorage: v2ColumnPreferencesStorage,
       viewPresetStorage: v2ViewPresetStorage,
       emptyLabel: input.emptyLabel,

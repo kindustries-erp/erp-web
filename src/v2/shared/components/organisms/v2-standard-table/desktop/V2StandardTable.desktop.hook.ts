@@ -32,11 +32,13 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
     useV2TableController(props);
   const {
     stableGetRowKey,
+    stableOnRowClick,
     stableOnRowDoubleClick,
     onToggleRowSelect,
     clearSelection,
   } = useV2DesktopRowCallbacks({
     getRowKey,
+    onRowClick: props.onRowClick,
     onRowDoubleClick: props.onRowDoubleClick,
     rows: view.rows,
     toggleKey: selection.toggleKey,
@@ -200,6 +202,7 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
   return {
     columns,
     rowActions,
+    onRowClick: stableOnRowClick,
     onRowDoubleClick: stableOnRowDoubleClick,
     state,
     selection,

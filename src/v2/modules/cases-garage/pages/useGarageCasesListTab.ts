@@ -75,7 +75,7 @@ export function useGarageCasesListTab({
     openVoucher,
     canCreate: canCreateVoucher,
   } = bulkVoucher;
-  const { columns, rowActions, onRowDoubleClick, fetchOptions } =
+  const { columns, rowActions, onRowClick, fetchOptions } =
     useGarageCasesListColumns({
       caseSource,
       shared,
@@ -133,14 +133,13 @@ export function useGarageCasesListTab({
         getRowKey: (row) => row.id,
         getRowClassName: getGarageCaseRowClassName,
         rowActions,
-        onRowDoubleClick,
+        onRowClick,
         mode: "server",
         fetchOptions,
         preferencesStorage: views.preferencesStorage,
         viewPresetStorage: views.viewPresetStorage,
         emptyLabel: t("v2.garageCasesPage.empty", "Không có phiếu dịch vụ nào"),
         enableRowSelection: true,
-        selectOnRowClick: true,
         selectedKeys,
         onSelectionChange: setSelectedKeys,
         selectionSummary: { primaryKey: "totalAmountWithTax" },
@@ -174,7 +173,7 @@ export function useGarageCasesListTab({
       t,
       columns,
       rowActions,
-      onRowDoubleClick,
+      onRowClick,
       fetchOptions,
       views.preferencesStorage,
       views.viewPresetStorage,

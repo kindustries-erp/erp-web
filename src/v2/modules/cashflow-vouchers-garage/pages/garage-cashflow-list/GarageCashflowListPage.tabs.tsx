@@ -49,13 +49,11 @@ export function buildGarageCashflowTabs(
       mode: "server",
       fetchOptions: garageCashflowApi.options,
       rowActions: state.rowActions,
-      onRowDoubleClick: (row: CashflowVoucherRecord) =>
-        state.openDetail(row.id),
+      onRowClick: (row: CashflowVoucherRecord) => state.openDetail(row.id),
       preferencesStorage: v2ColumnPreferencesStorage,
       viewPresetStorage: v2ViewPresetStorage,
       emptyLabel: t("v2.cashflowVouchers.empty"),
       enableRowSelection: true,
-      selectOnRowClick: true,
       selectionSummary: { primaryKey: "signedAmount" },
       toolbar: {
         search: { placeholder: t("v2.garageCashflow.search.placeholder") },

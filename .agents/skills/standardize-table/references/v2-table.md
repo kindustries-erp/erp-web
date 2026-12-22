@@ -75,7 +75,7 @@ const columns = useMemo<V2Column<Order>[]>(() => [
   initialQuery={initialQuery}               // createInitialQuery() (chỉ đọc lúc mount)
   onQueryChange={setQuery}                  // page/pageSize/sorts/columnFilters/columnSearch/columnOperators/dateRanges
   rowActions={rowActions}                   // useCallback; nhóm TRA CỨU rồi THAO TÁC
-  onRowDoubleClick={openDetail}             // tùy chọn, chỉ bản desktop; bỏ qua khi double-click trúng button/a/input trong dòng
+  onRowClick={openDetail}                   // tùy chọn, chỉ bản desktop; bỏ qua khi bấm button/a/input/V2CopyButton hoặc kéo/đang bôi đen text (không dùng chung với selectOnRowClick)
   className="min-h-0 flex-1"
 />
 ```
@@ -155,7 +155,7 @@ const columns = useMemo<V2Column<Order>[]>(() => [
 - Hỗ trợ `"..."` (khớp chính xác) và `;` (OR) trong tìm kiếm.
 
 **Dữ liệu và trạng thái:**
-- Hai nút nhanh của hover pill = **mục đầu của hai nhóm đầu** (TRA CỨU → Xem chi tiết, THAO TÁC → Chỉnh sửa); chỉ có một nhóm thì lấy hai mục đầu của nhóm đó. Không dùng `onRowClick` để mở chi tiết.
+- Hai nút nhanh của hover pill = **mục đầu của hai nhóm đầu** (TRA CỨU → Xem chi tiết, THAO TÁC → Chỉnh sửa); chỉ có một nhóm thì lấy hai mục đầu của nhóm đó. Có thể dùng `onRowClick` trên `V2StandardTable` để mở chi tiết (chỉ khi không bật `selectOnRowClick`; `V2TableRow` tự chặn khi bấm nút/link/checkbox/copy hoặc đang bôi đen/kéo chọn text).
 - Không có sort mặc định ở UI (`sorts: []`). Đổi filter, sort, pageSize luôn về trang 1. `resetAll` xóa filter nhưng giữ sort và pageSize.
 - `activeFilterCount` đếm theo **cột**; nút "Xóa bộ lọc (N)" chỉ hiện khi N > 0.
 - Lưu cột qua adapter `V2ColumnPreferencesStorage { load, save, clear }`, mặc định `localStorageColumnPreferences` (khóa `erp_v2_table_prefs:<tableId>`, có try/catch). Resize dùng `columnResizeMode: "onEnd"`. Không ẩn cột cuối cùng còn hiển thị; cột `enableHiding: false` luôn hiện.

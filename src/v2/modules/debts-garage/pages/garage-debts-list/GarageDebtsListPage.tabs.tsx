@@ -39,7 +39,7 @@ export function buildGarageDebtsTabs(
         columns: state.columns[direction],
         rowActions: state.rowActions[direction],
         getRowKey: (row: DebtGroupRow) => row.groupKey,
-        onRowDoubleClick: (row: DebtGroupRow) =>
+        onRowClick: (row: DebtGroupRow) =>
           state.openGroup(direction, {
             ...row,
             label: debtGroupDisplayLabel(t, row),
@@ -66,7 +66,6 @@ export function buildGarageDebtsTabs(
           },
         },
         enableRowSelection: true,
-        selectOnRowClick: true,
         selectedKeys: state.selection.keysOf(direction),
         onSelectionChange: (keys: string[]) =>
           state.selection.setKeysOf(direction, keys),
