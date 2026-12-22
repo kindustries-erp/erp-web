@@ -28,10 +28,14 @@ export function addGarageItemToLines(
   lines: readonly GarageCaseEntryLineDraft[],
   item: LineItemSearchPick,
   key: string,
+  taxRate: number | null = null,
 ): GarageCaseEntryLineDraft[] {
   const last = lines[lines.length - 1];
   if (last && isBlankGarageCaseLine(last))
     return [...lines.slice(0, -1), applyGarageItemPickToLine(last, item)];
-  const fresh = { ...createNewGarageCaseLineDraft(0), key };
+  const fresh = {
+    ...createNewGarageCaseLineDraft(0, undefined, taxRate),
+    key,
+  };
   return [...lines, applyGarageItemPickToLine(fresh, item)];
 }

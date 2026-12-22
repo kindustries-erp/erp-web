@@ -3,6 +3,7 @@ import {
   GARAGE_CASE_GENERAL_HEADER_KEYS,
   GarageCaseEntryView,
   GarageCaseHistoryView,
+  isGarageCaseEinvoiceEligible,
   type GarageCaseDetail,
   type GarageCaseEntryForm,
   type GarageCaseEntryRevertTarget,
@@ -17,6 +18,7 @@ import {
 import { GarageCaseFinancialsPanel } from "../components/garage-case-financials-panel";
 import { GarageCaseStockIssuePanel } from "../components/garage-case-stock-issue-panel";
 import { GarageCaseInvoiceLinesTab } from "../components/garage-case-invoice-lines-panel";
+import { GarageCaseEinvoicePanel } from "../components/garage-case-einvoice-panel";
 import type { GarageCaseInvoiceLinesState } from "../hooks/useGarageCaseInvoiceLines";
 
 interface PanelsInput {
@@ -61,6 +63,11 @@ export function buildGarageCaseDrawerPanels({
         excludeHeaderKeys={GARAGE_CASE_GENERAL_HEADER_KEYS}
         topAside={entryAside?.top}
         bottomAside={entryAside?.bottom}
+        invoiceExtra={
+          isGarageCaseEinvoiceEligible(record) ? (
+            <GarageCaseEinvoicePanel caseId={caseId} />
+          ) : null
+        }
         footer={
           record.stockIssue ? (
             <>

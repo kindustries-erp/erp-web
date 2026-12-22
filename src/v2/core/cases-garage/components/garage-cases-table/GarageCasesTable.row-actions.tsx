@@ -15,6 +15,7 @@ import {
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
 import type { GarageCaseListItem } from "../../cases";
 import { GarageCasePrintKind } from "../garage-case-print/garageCasePrint.type";
+import { buildGarageCaseEinvoiceActionGroups } from "./GarageCasesTable.einvoice-action";
 import type { GarageCaseTranslate } from "./GarageCaseColumns.type";
 
 /** Module bơm thao tác mở drawer; core không giữ trạng thái và không gọi API. */
@@ -39,6 +40,8 @@ export interface GarageCaseRowActionContext {
   canCreate?: boolean;
   /** In báo giá sửa chữa hoặc lợi nhuận dự kiến trực tiếp từ dòng. */
   onPrint?: (item: GarageCaseListItem, kind: GarageCasePrintKind) => void;
+  /** Mở hóa đơn nháp Viettel của phiếu (chỉ hiện với phiếu kết thúc có xuất hóa đơn). */
+  onCreateEinvoice?: (item: GarageCaseListItem) => void;
   /** Hành động so sánh hàng loạt khi đang chọn >= 2 dòng trên bảng. */
   bulkCompare?: {
     count: number;
@@ -176,6 +179,12 @@ export const buildGarageCaseRowActions =
             : []),
         ],
       },
+      ...buildGarageCaseEinvoiceActionGroups(
+        t,
+        item,
+        canUpdate,
+        ctx.onCreateEinvoice,
+      ),
       ...(ctx.onPrint
         ? [
             {

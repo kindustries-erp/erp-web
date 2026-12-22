@@ -52,6 +52,7 @@ describe("chế độ xem của bảng phiếu dịch vụ", () => {
       "preTaxAmount",
       "vatAmount",
       "totalAmountWithTax",
+      "einvoices",
       "vehicleBrandName",
       "voucherCustomerName",
       "dataWarnings",
@@ -164,7 +165,7 @@ describe("cấu hình cột ban đầu và trạng thái view", () => {
 
   it("đã có cấu hình cột theo bố cục mới thì không ghi đè", () => {
     const saved = {
-      order: ["payablePartsAmount", "cost"],
+      order: ["einvoices", "cost"],
       visibility: { cost: false },
       sizing: {},
     };

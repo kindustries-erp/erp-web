@@ -81,8 +81,8 @@ const BusinessPartnersSuppliersV2Page = lazy(() =>
   })),
 );
 const InvoicesV2Page = lazy(() =>
-  import("@/v2/modules/invoices-finance").then((m) => ({
-    default: m.InvoiceShapePage,
+  import("@/v2/app/composition/InvoicesGaragePage").then((m) => ({
+    default: m.InvoicesGaragePage,
   })),
 );
 const AuditLogsV2Page = lazy(() =>

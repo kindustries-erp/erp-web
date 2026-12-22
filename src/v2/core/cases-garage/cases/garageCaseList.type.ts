@@ -1,6 +1,7 @@
 import type { V2PaginatedResponseWithSummaries } from "@/v2/shared/types/v2-pagination";
 import type { GarageCaseLine, GarageCaseRecord } from "./garageCaseRecord.type";
 import type { GarageCaseCustomAttributes } from "./garageCaseConfig.type";
+import type { GarageCaseExportedEinvoice } from "./garageCaseEinvoice.type";
 import type { GarageCaseInvoiceLinesSummary } from "./garageCaseInvoiceLines.type";
 import type { GarageCaseWarningCode } from "./garageCaseWarning.type";
 
@@ -56,6 +57,10 @@ export interface GarageCaseListItem extends Omit<GarageCaseRecord, "services"> {
   linkedInvoiceNumbers: string[];
   /** Null khi không phải phiếu OJ. */
   ojHasInvoice: boolean | null;
+  /** Phiếu chọn "Xuất hóa đơn"; thiếu ở API cũ. */
+  wantsInvoice?: boolean;
+  /** Hóa đơn Viettel đã xuất từ ERP (nháp hoặc đã phát hành); chỉ có ở danh sách. */
+  einvoices?: GarageCaseExportedEinvoice[];
 }
 
 /** Đầu phiếu báo giá từ KGara; null với phiếu nhập tay. */

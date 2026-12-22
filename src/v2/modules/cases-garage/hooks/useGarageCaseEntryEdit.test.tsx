@@ -3,6 +3,7 @@ import { act, renderHook } from "@testing-library/react";
 import {
   caseDetail,
   caseLine,
+  quoteDetail,
 } from "@/v2/core/cases-garage/components/garage-case-quote/mocks/garageQuote.fixture";
 import { GarageCaseEntrySaveStep } from "@/v2/core/cases-garage";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
@@ -147,6 +148,66 @@ describe("useGarageCaseEntryEdit", () => {
     await act(async () => result.current.onSave());
     expect(mocks.saveEntry).not.toHaveBeenCalled();
     expect(result.current.entry?.errors?.header).toEqual(["licensePlate"]);
+  });
+
+  describe("phiếu ERP đang xuất hóa đơn mà thiếu thuế suất", () => {
+    const setupUntaxed = () => {
+      const untaxed = caseDetail({
+        origin: "NATIVE",
+        customerPhone: "0912345678",
+        services: [caseLine({ id: "a", taxRate: null })],
+        quoteDetail: quoteDetail({ wantsInvoice: true }),
+      });
+      return renderHook(() =>
+        useGarageCaseEntryEdit({
+          caseId: "case-1",
+          record: untaxed,
+          onStart: vi.fn(),
+        }),
+      );
+    };
+
+    it("sửa báo giá thì chặn lưu; áp thuế cùng báo giá trong một lần thì lưu được, dòng mới lấy mức đó", async () => {
+      const { result } = setupUntaxed();
+      const entry = () => result.current.entry!;
+      act(() =>
+        entry().onQuoteChange({ ...entry().draft.quote, brokerName: "Bình" }),
+      );
+      await act(async () => result.current.onSave());
+      expect(mocks.saveEntry).not.toHaveBeenCalled();
+      expect(entry().errors?.taxLines).toEqual(["a"]);
+
+      act(() =>
+        entry().onQuoteAndLinesChange(
+          { ...entry().draft.quote, brokerName: "An" },
+          entry().draft.lines.map((l) => ({ ...l, taxRate: 8 })),
+        ),
+      );
+      act(() => entry().onAddLine());
+      expect(entry().draft.lines.map((l) => l.taxRate)).toEqual([8, 8]);
+      await act(async () => result.current.onSave());
+      expect(mocks.saveEntry).toHaveBeenCalledWith(
+        expect.objectContaining({
+          quote: { brokerName: "An" },
+          changedLines: [
+            expect.objectContaining({
+              payload: expect.objectContaining({ taxRate: 8 }),
+            }),
+          ],
+          addedLines: [],
+        }),
+      );
+    });
+
+    it("chỉ sửa đầu phiếu thì vẫn lưu được", async () => {
+      const { result } = setupUntaxed();
+      const entry = () => result.current.entry!;
+      act(() =>
+        entry().onHeaderChange({ ...entry().draft.header, diagnosis: "Kèn" }),
+      );
+      await act(async () => result.current.onSave());
+      expect(mocks.saveEntry).toHaveBeenCalled();
+    });
   });
 
   it("lỗi ở bước dòng: giữ phiên, bảng về dòng đang lưu", async () => {
