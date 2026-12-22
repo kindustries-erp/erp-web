@@ -78,14 +78,14 @@ jobs:
       - run: bun run check:ci
 
   # Chi phí chính là dựng jsdom + import cho từng file (≈1460 file), không phải thời gian test;
-  # chia 6 shard chạy song song trên 6 runner.
+  # chia 4 shard chạy song song trên 4 runner.
   test:
-    name: Unit tests (${{ matrix.shard }}/6)
+    name: Unit tests (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4]
     concurrency:
       group: ${{ github.workflow }}-${{ github.ref }}-test-${{ matrix.shard }}
       cancel-in-progress: ${{ github.event_name == 'push' }}
@@ -113,7 +113,7 @@ jobs:
             bun install --frozen-lockfile
           )
       # Gọi thẳng vitest: `bun run test --shard=…` làm rơi cờ --shard.
-      - run: bunx vitest --run --shard=${{ matrix.shard }}/6
+      - run: bunx vitest --run --shard=${{ matrix.shard }}/4
 
   # Docker build (push) already runs `tsc && vite build`; only PRs need a standalone build check.
   build-check:
