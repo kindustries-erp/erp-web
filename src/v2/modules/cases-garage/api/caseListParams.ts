@@ -28,7 +28,7 @@ const columnFiltersWithGroup = (
 
 /**
  * Query của bảng V2 → tham số `GET api/v2/cases-garage`. Khóa cột của bảng trùng khóa API.
- * `caseSource` là nhóm phiếu của tab (Phiếu dịch vụ hay KGara CN2).
+ * `caseSource` là nhóm phiếu của tab (Phiếu dịch vụ hay Phiếu dịch vụ OJ).
  */
 export const toCaseListParams = (
   query: V2TableQuery,

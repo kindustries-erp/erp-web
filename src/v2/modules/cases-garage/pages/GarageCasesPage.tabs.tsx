@@ -29,13 +29,13 @@ export type { GarageCasesTabsInput };
 
 /**
  * Các tab trang Hoạt động garage theo thứ tự xe đi qua xưởng: Tổng quan, Tiếp nhận xe,
- * Phiếu dịch vụ, KGara CN2 (phiếu đồng bộ từ TK2), Tiến độ xưởng. Chip có icon, chấm màu và số liệu như trang Tồn kho Garage.
+ * Phiếu dịch vụ, Phiếu dịch vụ OJ (phiếu đồng bộ từ TK2), Tiến độ xưởng. Chip có icon, chấm màu và số liệu như trang Tồn kho Garage.
  */
 export function buildGarageCasesTabs({
   t,
   receptionsTab,
   casesTab,
-  kgaraCn2Tab,
+  ojTab,
   canReadWorkshop,
   branchId,
   stats,
@@ -126,8 +126,8 @@ export function buildGarageCasesTabs({
         : undefined,
       monthGroup,
     ),
-    ...(kgaraCn2Tab
-      ? [{ ...kgaraCn2Tab, icon: DownloadCloud, tone: "neutral" as const }]
+    ...(ojTab
+      ? [{ ...ojTab, icon: DownloadCloud, tone: "neutral" as const }]
       : []),
     ...(canReadWorkshop
       ? [

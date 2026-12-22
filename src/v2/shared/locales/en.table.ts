@@ -52,6 +52,7 @@ export const v2EnTable: V2Dictionary["v2"]["table"] = {
   clearColumnFilter: "Clear filter on {{label}}",
   quickFilterPlaceholder: "Quick select...",
   quickFilterAll: "All",
+  linkedClearAll: "Clear all",
   filterCount: "Filter ({{count}})",
   clearAllFilters: "Clear filters ({{count}})",
   blank: "(Blank)",

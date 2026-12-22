@@ -10,7 +10,7 @@ export const garageCasesPageLocale: V2ModuleLocale = {
     tabs: {
       overview: "Tổng quan",
       cases: "Phiếu dịch vụ",
-      kgaraCn2: "KGara CN2",
+      oj: "Phiếu dịch vụ OJ",
       workshop: "Tiến độ xưởng",
       stats: {
         vehiclesSuffix: "xe",
@@ -105,7 +105,7 @@ export const garageCasesPageLocale: V2ModuleLocale = {
     tabs: {
       overview: "Overview",
       cases: "Service cases",
-      kgaraCn2: "KGara CN2",
+      oj: "OJ service orders",
       workshop: "Workshop progress",
       stats: {
         vehiclesSuffix: "vehicles",

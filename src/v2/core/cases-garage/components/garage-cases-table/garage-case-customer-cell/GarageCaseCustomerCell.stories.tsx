@@ -11,9 +11,7 @@ export default meta;
 
 type Story = StoryObj<typeof GarageCaseCustomerCell>;
 
-export const MainAccount: Story = { args: { item: caseItem() } };
-export const OtherAccountWithVoucherName: Story = {
-  args: {
-    item: caseItem({ accountKey: "OJ", voucherCustomerName: "Anh B" }),
-  },
+export const Default: Story = { args: { item: caseItem() } };
+export const Empty: Story = {
+  args: { item: caseItem({ customerName: null }) },
 };

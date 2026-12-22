@@ -18,6 +18,8 @@ export interface V2PaymentProgressCellProps {
   details?: React.ReactNode;
   /** Tiêu đề popup. */
   detailsTitle?: React.ReactNode;
+  /** Chỉ hiện số tổng (bỏ còn lại, đã thu và %); popup phiếu vẫn mở được. */
+  totalOnly?: boolean;
   className?: string;
 }
 

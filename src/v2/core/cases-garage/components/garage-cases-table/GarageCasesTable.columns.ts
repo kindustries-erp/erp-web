@@ -1,6 +1,7 @@
 import type { V2Column } from "@/v2/shared/components";
 import type { GarageCaseListItem } from "../../cases";
 import type { GarageCaseColumnContext } from "./GarageCaseColumns.type";
+import { buildGarageCaseAmountColumns } from "./GarageCasesTable.amount-columns";
 import { buildGarageCaseInfoColumns } from "./GarageCasesTable.info-columns";
 import { buildGarageCaseProfitColumns } from "./GarageCasesTable.profit-columns";
 import { buildGarageCaseProgressColumns } from "./GarageCasesTable.progress-columns";
@@ -15,6 +16,7 @@ export const buildGarageCaseColumns = (
   ...buildGarageCaseInfoColumns(ctx),
   ...buildGarageCaseVehicleColumns(ctx),
   ...buildGarageCaseRecordColumns(ctx),
+  ...buildGarageCaseAmountColumns(ctx),
   ...buildGarageCaseProfitColumns(ctx),
   ...buildGarageCaseProgressColumns(ctx),
   ...buildGarageCaseWarningColumns(ctx),

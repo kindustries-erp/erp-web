@@ -6,6 +6,7 @@ import { DrawerSection } from "@/v2/shared/components/molecules/v2-drawer-sectio
 import { V2FilterColumnSearch } from "@/v2/shared/components/molecules/v2-filter-column-search";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { buildActiveFilterChips } from "../../utils/v2ActiveFilterChips";
+import { linkedFilterKeys } from "../../utils/v2LinkedFilter";
 import { V2TableFilterCards } from "../V2StandardTable.filtercards";
 import { V2TableFilterChips } from "../V2StandardTable.filterchips";
 import { groupFilterColumns } from "./V2TableFilterDrawer.groups";
@@ -73,7 +74,12 @@ export function useFilterTabPanels<T>({
           <V2TableFilterChips
             chips={chips}
             onReveal={panel.reveal}
-            onRemove={state.clearColumn}
+            onRemove={(key) =>
+              state.clearColumn(
+                key,
+                ...linkedFilterKeys(columns.find((c) => c.key === key)),
+              )
+            }
           />
         </div>
       )}

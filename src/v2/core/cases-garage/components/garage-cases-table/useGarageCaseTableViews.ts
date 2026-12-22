@@ -12,6 +12,7 @@ import {
   garageCaseViewColumns,
   isGarageCaseViewKey,
 } from "./garageCaseViews.config";
+import { GarageCaseColumnKey } from "./GarageCaseColumns.type";
 
 /** View hệ thống đang dùng; đang ở view tùy chỉnh thì là view nền của nó. */
 export function readGarageCaseBaseView(tableId: string): GarageCaseViewKey {
@@ -24,14 +25,26 @@ export function readGarageCaseBaseView(tableId: string): GarageCaseViewKey {
   return isGarageCaseViewKey(key) ? key : GarageCaseViewKey.OVERVIEW;
 }
 
-/** Chưa lưu cấu hình cột thì dùng cột của view đang chọn thay vì hiện tất cả. */
+/**
+ * Khóa cột mới nhất của bố cục bảng (2026-12: bốn cột tách Tổng phải trả). Cấu hình đã lưu chưa biết khóa
+ * này là cấu hình cũ: dùng lại cột của view một lần (giữ độ rộng); view tùy chỉnh không bị đụng. Đổi bố
+ * cục mặc định lần sau thì trỏ sang khóa cột mới của lần đó.
+ */
+export const GARAGE_CASE_COLUMNS_SCHEMA_KEY = GarageCaseColumnKey.PAYABLE_PARTS;
+
+const isCurrentSchema = (saved: {
+  order: string[];
+  visibility: Record<string, boolean>;
+}) =>
+  saved.order.includes(GARAGE_CASE_COLUMNS_SCHEMA_KEY) ||
+  GARAGE_CASE_COLUMNS_SCHEMA_KEY in saved.visibility;
+
+/** Chưa lưu hoặc lưu theo bố cục cũ thì dùng cột của view đang chọn thay vì hiện tất cả. */
 export const garageCaseColumnStorage: V2ColumnPreferencesStorage = {
   ...v2ColumnPreferencesStorage,
   load: (tableId) => {
     const saved = v2ColumnPreferencesStorage.load(tableId);
-    if (saved && (saved.order.length || Object.keys(saved.visibility).length)) {
-      return saved;
-    }
+    if (saved && isCurrentSchema(saved)) return saved;
     return {
       sizing: saved?.sizing ?? {},
       ...garageCaseViewColumns(readGarageCaseBaseView(tableId)),
@@ -42,10 +55,11 @@ export const garageCaseColumnStorage: V2ColumnPreferencesStorage = {
 const LABELS: Record<GarageCaseViewKey, [string, string]> = {
   [GarageCaseViewKey.OVERVIEW]: ["overview", "Tổng quan"],
   [GarageCaseViewKey.AUDIT]: ["audit", "Đối soát"],
+  [GarageCaseViewKey.BUSINESS]: ["business", "Hiệu quả kinh doanh"],
   [GarageCaseViewKey.ALL_COLUMNS]: ["allColumns", "Tất cả cột"],
 };
 
-/** Ba chế độ xem hệ thống cho bảng phiếu dịch vụ; view tùy chỉnh do `V2StandardTable` quản lý. */
+/** Bốn chế độ xem hệ thống cho bảng phiếu dịch vụ; view tùy chỉnh do `V2StandardTable` quản lý. */
 export function useGarageCaseTableViews(tableId: string) {
   const { t } = useV2Translation();
   const [view, setView] = React.useState(() => readGarageCaseBaseView(tableId));

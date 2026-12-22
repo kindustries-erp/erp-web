@@ -83,12 +83,15 @@ const columns = useMemo<V2Column<Order>[]>(() => [
 - Bảng **không tự fetch**: consumer dùng `useQuery` với `queryKey` chứa `query` (và `placeholderData: keepPreviousData`).
 - `mode="client"`: truyền toàn bộ `items`, bảng tự lọc, sắp xếp, phân trang (`total` bị bỏ qua). Options header lấy từ chính dữ liệu.
 - `headerFilter.select(label, options)`: danh sách option tĩnh (enum), không gọi `fetchOptions`.
+- `linkedSelect` (2026-12-22, KINDU-5811) trong option thứ hai của `headerFilter.*`: `{ filterKey, placeholder, options }` thêm một ô chọn một giá trị ngay dưới phần sắp xếp của popover cột (`V2HeaderChoiceDropdown`, có "Tất cả"). Chọn thì ghi `columnFilters[filterKey] = [value]` (khóa phụ, khác khóa cột) và đóng popover; API tự diễn giải khóa đó (ví dụ `receivableStatus` của `cases-garage`). Nút lọc của cột sáng khi khóa phụ có giá trị, chip lọc của cột ghi kèm nhãn lựa chọn, và "Xóa lọc cột" / gỡ chip xóa luôn khóa phụ (`state.clearColumn(key, ...linkedFilterKeys(column))`, helper ở `utils/v2LinkedFilter.ts`). Chỉ có tác dụng ở `mode="server"`; bảng client không lọc theo khóa phụ.
+  - `linkedSelect.multiple: true` (2026-12-22, KINDU-5837): ô chọn thành danh sách có ô tick (`V2HeaderMultiChoiceDropdown`, file `V2ColumnHeaderFilter.linked.tsx`; mỗi dòng là atom `V2CheckboxRow`, bấm nhãn hay ô tick đều tick một lần). Tick hoặc bỏ tick gọi `onLinkedChange(values)` ngay, giữ thứ tự của `options`, menu và popover cột không đóng; có "Bỏ chọn tất cả" (`v2.table.linkedClearAll`). Nút mở menu hiện nhãn các nhóm đã chọn; chip lọc ghép nhãn bằng dấu phẩy (`linkedFilterLabel`). Không đặt `multiple` thì giữ kiểu chọn một và đóng popover.
 - Cột không có `filter` thì không có popover lọc/sắp xếp và không tham gia lọc client.
 - Đặt bảng trong `V2ModulePage` (title, tabs, actions) để trang có khung full-height và sticky header hoạt động. Bảng của tab `list` được khung dựng tự động từ `table` và `data`.
 
 ### Cụm nút toolbar (`toolbar`) và slot theo tab
 
 - Có slot header (`V2ModulePage`) thì toolbar luôn portal lên header: có `toolbar` thì là cụm đầy đủ; không có `toolbar` thì chỉ portal trạng thái chọn/lọc và nút "Tùy chỉnh cột" (cùng hàng với nút header). Fullscreen hoặc không có slot thì render inline dưới header.
+- Tooltip trong cụm toolbar (2026-12-22, KINDU-5857): nút có chữ chỉ mở tooltip khi chữ bị cắt "…", dùng `useEllipsisTooltip` (`atoms/v2-tooltip`). Trigger `V2ViewModeCombobox` (Chế độ xem / Bộ lọc, `max-w-56`) và từng dòng trong menu (`V2ViewModeOption`, tooltip bên phải, không mở khi focus) theo quy tắc này. Nút chỉ có icon (`V2ToolbarIconButton`, X của chip lọc/chọn, chip "(n)") giữ tooltip luôn hiện, vì đó là nhãn duy nhất. Muốn thêm nút có chữ vào toolbar thì gắn `ref={ellipsis.targetRef}`, `open`/`onOpenChange` của hook vào `AppTooltip`, nội dung `ellipsis.truncatedText ?? label`.
 
 ```tsx
 <V2ModulePage

@@ -82,9 +82,9 @@ describe("buildGarageCasesToolbarCreate", () => {
       canCreate: false,
       onCreate: vi.fn(),
       onOpenExport: vi.fn(),
-      sync: { label: "Đồng bộ KGara CN2", onClick: onSync },
+      sync: { label: "Đồng bộ phiếu OJ từ KGara", onClick: onSync },
     });
-    expect(create?.label).toBe("Đồng bộ KGara CN2");
+    expect(create?.label).toBe("Đồng bộ phiếu OJ từ KGara");
     create?.onClick?.();
     expect(onSync).toHaveBeenCalledTimes(1);
     expect(create?.actions?.[1].hidden).toBe(true);

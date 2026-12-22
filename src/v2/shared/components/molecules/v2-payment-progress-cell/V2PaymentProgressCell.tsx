@@ -36,6 +36,7 @@ export function V2PaymentProgressCell({
   formatMoney = formatAmount,
   details,
   detailsTitle,
+  totalOnly = false,
   className,
 }: V2PaymentProgressCellProps) {
   const { t } = useV2Translation();
@@ -63,38 +64,41 @@ export function V2PaymentProgressCell({
     `${t("v2.paymentProgress.total", "Tổng")} ${total === null ? "—" : formatMoney(total)}`,
   );
 
-  const body =
-    balance === null ? (
-      <>
+  const body = totalOnly ? (
+    <V2Text as="span" weight="semibold">
+      {total === null ? "—" : formatMoney(total)}
+    </V2Text>
+  ) : balance === null ? (
+    <>
+      <V2Stack className="flex-row items-center justify-end gap-1">
+        {muted(`${paidText}:`)}
+        <V2Text as="span" variant="caption" weight="semibold">
+          {formatMoney(paid)}
+        </V2Text>
+        {rate}
+      </V2Stack>
+      {totalLine}
+    </>
+  ) : (
+    <>
+      {balance <= 0 ? (
+        <V2Badge variant="success" size="xs">
+          {t("v2.paymentProgress.settled", "Đã đủ")}
+        </V2Badge>
+      ) : (
+        <V2Text as="span" weight="semibold">
+          {formatMoney(balance)}
+        </V2Text>
+      )}
+      {paid > 0 && (
         <V2Stack className="flex-row items-center justify-end gap-1">
-          {muted(`${paidText}:`)}
-          <V2Text as="span" variant="caption" weight="semibold">
-            {formatMoney(paid)}
-          </V2Text>
+          {muted(`${paidText} ${formatMoney(paid)}`)}
           {rate}
         </V2Stack>
-        {totalLine}
-      </>
-    ) : (
-      <>
-        {balance <= 0 ? (
-          <V2Badge variant="success" size="xs">
-            {t("v2.paymentProgress.settled", "Đã đủ")}
-          </V2Badge>
-        ) : (
-          <V2Text as="span" weight="semibold">
-            {formatMoney(balance)}
-          </V2Text>
-        )}
-        {paid > 0 && (
-          <V2Stack className="flex-row items-center justify-end gap-1">
-            {muted(`${paidText} ${formatMoney(paid)}`)}
-            {rate}
-          </V2Stack>
-        )}
-        {totalLine}
-      </>
-    );
+      )}
+      {totalLine}
+    </>
+  );
 
   const content = (
     <V2Stack

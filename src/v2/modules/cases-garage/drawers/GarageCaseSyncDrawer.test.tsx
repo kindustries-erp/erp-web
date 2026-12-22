@@ -113,14 +113,15 @@ describe("GarageCaseSyncDrawer", () => {
     );
   });
 
-  it("KGara CN2: tiêu đề, cảnh báo riêng và chỉ gửi accountKeys của TK2", async () => {
+  it("Phiếu dịch vụ OJ: tiêu đề, cảnh báo riêng và chỉ gửi accountKeys của TK2", async () => {
     vi.mocked(caseSyncApi.startAll).mockResolvedValue(
       state({ status: "running" }),
     );
     renderDrawer(["OJ"]);
     await waitFor(() => expect(caseSyncApi.status).toHaveBeenCalled());
     expect(
-      screen.getAllByText(/Đồng bộ KGara CN2|Sync KGara CN2/).length,
+      screen.getAllByText(/Đồng bộ phiếu OJ từ KGara|Sync OJ orders from KGara/)
+        .length,
     ).toBeGreaterThan(0);
     expect(
       screen.queryByText(/KGara đã ngừng hoạt động|KGara has been shut down/),

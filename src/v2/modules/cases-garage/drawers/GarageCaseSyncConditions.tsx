@@ -13,7 +13,7 @@ export interface GarageCaseSyncConditionsProps {
   period: GarageCaseSyncPeriodState;
   syncing: boolean;
   onStart: () => void;
-  /** Mô tả và cảnh báo riêng khi chỉ đồng bộ một tài khoản (KGara CN2); bỏ trống là mọi tài khoản. */
+  /** Mô tả và cảnh báo riêng khi chỉ đồng bộ một tài khoản (Phiếu dịch vụ OJ); bỏ trống là mọi tài khoản. */
   texts?: { description: string; notice: string };
 }
 
