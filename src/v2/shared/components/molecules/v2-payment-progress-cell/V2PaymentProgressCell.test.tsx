@@ -85,6 +85,24 @@ describe("V2PaymentProgressCell", () => {
   });
 });
 
+describe("V2PaymentProgressCell totalOnly", () => {
+  it("chỉ hiện số tổng; có details thì vẫn bấm mở popup", () => {
+    const { container } = render(
+      <V2PaymentProgressCell
+        total={1_000_000}
+        paid={400_000}
+        balance={600_000}
+        formatMoney={(v) => String(v)}
+        totalOnly
+        details={<span>phiếu</span>}
+      />,
+    );
+    expect(container).toHaveTextContent(/^1000000$/);
+    fireEvent.click(screen.getByRole("button"));
+    expect(screen.getByText("phiếu")).toBeInTheDocument();
+  });
+});
+
 describe("V2PaymentAllocationList", () => {
   it("liệt kê phiếu, cộng tổng; dòng có onOpen bấm được", () => {
     const onOpen = vi.fn();

@@ -18,14 +18,22 @@ import {
   v2ColumnPreferencesStorage,
   v2ViewPresetStorage,
 } from "@/v2/shared/preferences/v2TablePreferenceStorages";
+import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
-import { inventoryMovementsGarageConfig as config } from "../inventoryMovementsGarage.config";
+import {
+  inventoryMovementsGarageConfig as config,
+  garageInvoiceStockConfig,
+} from "../inventoryMovementsGarage.config";
 import "../inventoryMovementsGarage.locale";
 import {
   GARAGE_STOCK_BALANCE_TABS,
   buildGarageStockTabMetrics,
   buildGarageStockTabTooltipRows,
 } from "./GarageStockBalancesPage.tabs";
+import { GarageInvoiceStockOverlays } from "./GarageInvoiceStockOverlays";
+import { useGarageInvoiceStockTabs } from "./GarageInvoiceStockTabs.hook";
+
+const INVOICE_STOCK = V2ErpResource.GARAGE_INVOICE_STOCK;
 
 function GarageStockBalancesContent() {
   const state = useStockBalanceListController(config);
@@ -37,10 +45,22 @@ function GarageStockBalancesContent() {
   const counts = overview.tabCounts;
   const { totalQty, totalValue } = overview;
 
-  const refreshStats = useV2InvalidateQueries(config.keys.counts("balances"));
+  const refreshStats = useV2InvalidateQueries(
+    config.keys.counts("balances"),
+    garageInvoiceStockConfig.keys.all,
+  );
+  const canReadInvoiceStock = useV2HasPermission({
+    collection: INVOICE_STOCK,
+    action: V2ErpAction.READ,
+  });
+  const canUpdateInvoiceStock = useV2HasPermission({
+    collection: INVOICE_STOCK,
+    action: V2ErpAction.UPDATE,
+  });
+  const invoiceStock = useGarageInvoiceStockTabs(t, canUpdateInvoiceStock);
 
-  const tabs = React.useMemo<V2ModuleTab<StockBalanceRow>[]>(
-    () =>
+  const tabs = React.useMemo<V2ModuleTab<StockBalanceRow>[]>(() => {
+    const stockTabs: V2ModuleTab<StockBalanceRow>[] =
       GARAGE_STOCK_BALANCE_TABS.map(({ tab, key, label, icon, tone }) => ({
         key: tab,
         label: t(`v2.inventoryMovements.balance.tabs.${key}`, label),
@@ -99,9 +119,11 @@ function GarageStockBalancesContent() {
             tab,
             onError: state.onListError,
           }),
-      })),
-    [state, t, counts],
-  );
+      }));
+    return canReadInvoiceStock
+      ? [...stockTabs, ...invoiceStock.tabs]
+      : stockTabs;
+  }, [state, t, counts, canReadInvoiceStock, invoiceStock.tabs]);
 
   return (
     <V2ModulePage<StockBalanceRow>
@@ -113,18 +135,22 @@ function GarageStockBalancesContent() {
       icon={<Warehouse className="h-4 w-4" />}
       tabs={tabs}
       onRefresh={refreshStats}
-      tabVariant={V2ModulePageTabVariant.STATUS_CHIP}
-      tabBarClassName="pb-0"
+      tabVariant={V2ModulePageTabVariant.HEADER}
       overlays={
-        state.ledger && (
-          <StockLedgerDrawer
-            config={config}
-            itemCode={state.ledger.itemCode}
-            itemName={state.ledger.itemName}
-            itemInfo={state.ledger}
-            onClose={state.closeLedger}
-          />
-        )
+        <>
+          {state.ledger && (
+            <StockLedgerDrawer
+              config={config}
+              itemCode={state.ledger.itemCode}
+              itemName={state.ledger.itemName}
+              itemInfo={state.ledger}
+              onClose={state.closeLedger}
+            />
+          )}
+          {canReadInvoiceStock && (
+            <GarageInvoiceStockOverlays state={invoiceStock} />
+          )}
+        </>
       }
     />
   );

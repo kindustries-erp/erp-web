@@ -102,6 +102,19 @@ export const buildCashflowLabelRows = (
       value: attr("purpose", record.cashflowPurpose),
     },
     {
+      key: "hasInvoice",
+      label: t(k("columns.hasInvoice")),
+      value: t(
+        k(
+          record.hasInvoice === true
+            ? "hasInvoice.YES"
+            : record.hasInvoice === false
+              ? "hasInvoice.NO"
+              : "hasInvoice.unset",
+        ),
+      ),
+    },
+    {
       key: "note",
       label: t(k("drawer.note")),
       value: record.note || "—",

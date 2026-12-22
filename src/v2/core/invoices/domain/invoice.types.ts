@@ -7,7 +7,46 @@ export type TaxTab = "all" | "new" | "replacement" | "adjustment";
 export type PostingStatus = "POSTED" | "PENDING" | "UNPOSTED";
 export type InvoiceView = "overview" | "audit" | "tax";
 export type InvoiceDetailMode = "view" | "edit";
-export type InvoiceDetailTabKey = "info" | "partner" | "documents" | "netoff";
+export type InvoiceDetailTabKey =
+  | "info"
+  | "items"
+  | "partner"
+  | "partnerLines"
+  | "partnerDebt"
+  | "documents"
+  | "netoff"
+  | "accounting"
+  | "history";
+
+/** Ô tiền của dòng hàng do hệ thống tính vì hóa đơn gốc không ghi. */
+export type InvoiceComputedField = "unitPrice" | "vatAmount" | "totalAmount";
+
+export type InvoiceLineKind =
+  | "GOODS"
+  | "PROMOTION"
+  | "DISCOUNT"
+  | "NOTE"
+  | "TRANSPORT";
+
+/** REPLACES/ADJUSTS: hóa đơn này thay thế/điều chỉnh HĐ kia; *_BY là chiều ngược lại. */
+export type InvoiceRelationRole =
+  | "REPLACES"
+  | "ADJUSTS"
+  | "REPLACED_BY"
+  | "ADJUSTED_BY";
+
+export interface InvoiceRelation {
+  role: InvoiceRelationRole;
+  /** Không có `id` = hóa đơn kia chưa có trong hệ thống */
+  id?: string;
+  invoiceNo: string;
+  serialNo?: string | null;
+  invoiceDate?: string | null;
+  totalAmount?: number | null;
+  taxInvoiceStatus?: number | null;
+  /** Id lần ghép điều chỉnh; không có = hóa đơn điều chỉnh này chưa được ghép */
+  matchId?: string;
+}
 
 export interface InvoiceBranchRef {
   id: string;
@@ -20,6 +59,37 @@ export interface InvoiceAttachmentRef {
   fileName?: string;
   fileKey?: string;
   mimeType?: string;
+}
+
+/** Một dòng hàng trên hóa đơn, đã ép kiểu số. `vatRate` dạng thập phân (0.08) hoặc phần trăm (8). */
+export interface InvoiceLineItem {
+  id: string;
+  lineNo: number | null;
+  itemCode: string | null;
+  description: string;
+  unit: string | null;
+  quantity: number | null;
+  unitPrice: number | null;
+  /** Tiền trước thuế của dòng */
+  preVatAmount: number;
+  discountAmount: number;
+  vatRate: number | null;
+  /** Nhãn thuế suất gốc khi không phải số (KCT, KKKNT...) */
+  vatRateLabel?: string | null;
+  vatAmount: number;
+  totalAmount: number;
+  lineKind?: InvoiceLineKind | null;
+  computedFields: InvoiceComputedField[];
+}
+
+/** Dòng hàng trong bảng kê của nhiều hóa đơn; tiền của dòng chiết khấu là số âm. */
+export interface InvoicePartnerLine extends InvoiceLineItem {
+  invoiceId: string;
+  invoiceNo: string;
+  serialNo: string;
+  invoiceDate: string;
+  /** `false` = hóa đơn bị thay thế hoặc đã hủy, không cộng vào tổng */
+  isCounted: boolean;
 }
 
 export interface InvoiceRow {
@@ -66,6 +136,18 @@ export interface InvoiceRow {
   vatAmount?: number;
   totalAmount?: number;
   discountAmount?: number;
+  /** Tiền hàng trước chiết khấu = trước thuế + chiết khấu */
+  grossAmount?: number;
+  /** `false` = bị thay thế hoặc bị hủy, không cộng vào tổng */
+  isCounted?: boolean;
+  relations?: InvoiceRelation[];
+  /** Tổng có dấu của các hóa đơn điều chỉnh đã ghép vào hóa đơn này */
+  adjustmentAmount?: number;
+  adjustmentCount?: number;
+  /** Giá trị tính công nợ: tổng tiền + điều chỉnh; 0 nếu đã tính vào hóa đơn gốc hoặc hết hiệu lực */
+  effectiveAmount?: number;
+  /** Phần đã thu/chi vượt giá trị sau điều chỉnh */
+  overpaidAmount?: number;
   /** Thuế suất: 0, 5, 8, 10, hoặc -1 (KCT), -2 (KTT) */
   vatRate?: number | null;
   netOffAmount?: number;
@@ -77,6 +159,8 @@ export interface InvoiceRow {
   notes?: string;
   attachments?: InvoiceAttachmentRef[];
   attachmentCount?: number;
+  /** Chỉ có ở API chi tiết: `undefined` = chưa tải, `[]` = hóa đơn không có dòng hàng */
+  items?: InvoiceLineItem[];
   pdfFileKey?: string | null;
   xmlFileKey?: string | null;
   originalPdfStatus?: string | null;
@@ -86,10 +170,39 @@ export interface InvoiceRow {
   providerCode?: string | null;
   lookupUrl?: string | null;
   lookupCode?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
 }
 
 /** Alias tương thích cho các module V1 bridge / test hiện có. */
 export type FakeInvoice = InvoiceRow;
+
+export interface InvoiceItemDto {
+  id: string;
+  lineNo?: number | null;
+  itemCode?: string | null;
+  description?: string | null;
+  unit?: string | null;
+  quantity?: number | string | null;
+  unitPrice?: number | string | null;
+  preVatAmount?: number | string | null;
+  discountAmount?: number | string | null;
+  vatRate?: number | string | null;
+  vatRateLabel?: string | null;
+  vatAmount?: number | string | null;
+  totalAmount?: number | string | null;
+  lineKind?: InvoiceLineKind | null;
+  computedFields?: InvoiceComputedField[] | null;
+}
+
+/** Một dòng của `GET /api/v2/invoices/lines` */
+export interface InvoicePartnerLineDto extends InvoiceItemDto {
+  invoiceId: string;
+  invoiceNo?: string | null;
+  serialNo?: string | null;
+  invoiceDate?: string | null;
+  isCounted: boolean;
+}
 
 /** Một dòng hóa đơn từ API `/api/v2/invoices`; số tiền API có thể trả dạng chuỗi decimal */
 export interface InvoiceDto {
@@ -126,6 +239,13 @@ export interface InvoiceDto {
   totalAmount?: number | string | null;
   vatRate?: number | string | null;
   discountAmount?: number | string | null;
+  grossAmount?: number | string | null;
+  isCounted?: boolean | null;
+  relations?: InvoiceRelation[] | null;
+  adjustmentAmount?: number | string | null;
+  adjustmentCount?: number | null;
+  effectiveAmount?: number | string | null;
+  overpaidAmount?: number | string | null;
   netOffAmount?: number | string | null;
   remainingAmount?: number | string | null;
   settlementOrder?: string | null;
@@ -141,6 +261,15 @@ export interface InvoiceDto {
   postingStatus?: string | null;
   notes?: string | null;
   description?: string | null;
+  items?: InvoiceItemDto[] | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+
+/** Hóa đơn bị thay thế/hủy không được cộng vào dòng tổng */
+export interface InvoiceExcludedSummary {
+  count: number;
+  totalAmount: number;
 }
 
 export type InvoiceSummariesDto = Record<string, V2SummaryMetric | null>;
@@ -149,6 +278,21 @@ export interface InvoiceListResponseDto {
   items: InvoiceDto[];
   pagination: V2PaginationMeta;
   summaries: InvoiceSummariesDto;
+  extraData?: { excludedInvoices?: InvoiceExcludedSummary | null } | null;
+}
+
+/** Phần không nằm trong dòng tổng của bảng kê dòng hàng */
+export interface InvoiceLinesNotes {
+  excludedLines: InvoiceExcludedSummary & { invoiceCount: number };
+  /** Số hóa đơn có tổng các dòng lệch đầu hóa đơn */
+  unmatchedInvoices: number;
+}
+
+export interface InvoicePartnerLinesResponseDto {
+  items: InvoicePartnerLineDto[];
+  pagination: V2PaginationMeta;
+  summaries: InvoiceSummariesDto;
+  extraData: InvoiceLinesNotes;
 }
 
 export type InvoiceColumnOptionDto = string | { value: string; label: string };

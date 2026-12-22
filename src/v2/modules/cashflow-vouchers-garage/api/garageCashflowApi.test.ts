@@ -3,8 +3,7 @@ import { TableSortState, type V2TableQuery } from "@/v2/shared/types/v2-table";
 
 const http = vi.hoisted(() => ({
   get: vi.fn(),
-  post: vi.fn(),
-  patch: vi.fn(),
+  request: vi.fn(),
 }));
 vi.mock("@/v2/shared/api/v2HttpClient", () => ({ v2HttpClient: http }));
 
@@ -88,10 +87,10 @@ describe("garageCashflowApi", () => {
     });
   });
 
-  it("lệnh ghi đi đúng route", async () => {
-    http.post.mockResolvedValue({ data: { id: "v1" } });
-    http.patch.mockResolvedValue({ data: { id: "v1" } });
-    await api.create({
+  it("lệnh ghi đi đúng route, có khóa chống ghi trùng, trả FlowResult", async () => {
+    const result = { data: { id: "v1" }, balances: [], issues: [] };
+    http.request.mockResolvedValue({ data: result });
+    const created = await api.create({
       voucherType: "RECEIPT",
       amount: 1,
       transDate: "2026-11-20",
@@ -99,13 +98,16 @@ describe("garageCashflowApi", () => {
     await api.update("v1", { amount: 2 });
     await api.changeStatus("v1", "PAID");
     await api.cancel("v1");
-    expect(http.post.mock.calls.map((c) => c[0])).toEqual([
-      GARAGE_CASHFLOW_BASE,
-      `${GARAGE_CASHFLOW_BASE}/v1/status`,
-      `${GARAGE_CASHFLOW_BASE}/v1/cancel`,
+    expect(created).toEqual(result);
+    const sent = http.request.mock.calls.map(([config]) => config);
+    expect(sent.map((c) => `${c.method} ${c.url}`)).toEqual([
+      `POST ${GARAGE_CASHFLOW_BASE}`,
+      `PATCH ${GARAGE_CASHFLOW_BASE}/v1`,
+      `POST ${GARAGE_CASHFLOW_BASE}/v1/status`,
+      `POST ${GARAGE_CASHFLOW_BASE}/v1/cancel`,
     ]);
-    expect(http.post.mock.calls[1][1]).toEqual({ status: "PAID" });
-    expect(http.patch.mock.calls[0][0]).toBe(`${GARAGE_CASHFLOW_BASE}/v1`);
+    expect(sent[2].data).toEqual({ status: "PAID" });
+    expect(sent.every((c) => c.headers["Idempotency-Key"])).toBe(true);
   });
 
   it("gợi ý đối tượng: bỏ khoảng trắng, chuỗi rỗng không gửi search, kèm limit", async () => {

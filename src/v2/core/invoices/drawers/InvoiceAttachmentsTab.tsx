@@ -7,7 +7,9 @@ import { createV2OwnerFilesApi } from "@/v2/shared/files";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 
-/** Tab "Tài liệu": file đính kèm của hóa đơn qua `/api/v2/invoices/:id/attachments` */
+/**
+ * File đính kèm của hóa đơn qua `/api/v2/invoices/:id/attachments`.
+ */
 export const InvoiceAttachmentsTab: React.FC<{
   api: ReturnType<typeof createV2OwnerFilesApi>;
 }> = ({ api }) => {

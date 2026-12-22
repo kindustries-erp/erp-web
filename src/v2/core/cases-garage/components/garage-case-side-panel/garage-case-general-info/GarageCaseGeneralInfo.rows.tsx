@@ -5,14 +5,12 @@ import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import type { DrawerRowConfig } from "@/v2/shared/components/molecules/v2-drawer-field";
 import type { GarageCaseListItem } from "../../../cases";
 import { buildVehicleInfoRows } from "../../../vehicle";
-import {
-  GARAGE_CASE_HEADER_FIELDS,
-  isGarageCaseHeaderLocked,
-  type GarageCaseHeaderDraft,
-  type GarageCaseHeaderKey,
-} from "../../garage-case-entry/garageCaseEntryHeader.helper";
-import { GarageCaseEntryHeaderInput } from "../../garage-case-entry/garage-case-entry-header/GarageCaseEntryHeaderInput";
+import type { GarageCaseHeaderKey } from "../../garage-case-entry/garageCaseEntryHeader.helper";
 import { formatDocumentDate } from "../../garage-case-financials";
+import {
+  renderGarageCaseGeneralEditInput,
+  type GarageCaseGeneralHeaderEdit,
+} from "./GarageCaseGeneralInfo.edit";
 import {
   buildGarageCaseGeneralMilestoneRows,
   withCode,
@@ -24,14 +22,7 @@ type Translate = (key: string, fallback: string) => string;
 const K = "v2.garageCaseSidePanel.general.";
 const EMPTY = "—";
 
-export interface GarageCaseGeneralHeaderEdit {
-  origin: GarageCaseListItem["origin"];
-  draft: GarageCaseHeaderDraft;
-  errors?: readonly GarageCaseHeaderKey[];
-  onChange: (draft: GarageCaseHeaderDraft) => void;
-}
-
-const FIELD_BY_KEY = new Map(GARAGE_CASE_HEADER_FIELDS.map((f) => [f.key, f]));
+export type { GarageCaseGeneralHeaderEdit };
 
 export function buildGarageCaseGeneralRows(
   t: Translate,
@@ -71,27 +62,8 @@ export function buildGarageCaseGeneralRows(
       Boolean(editor),
     );
   };
-  const editInput = (
-    key: GarageCaseHeaderKey,
-    fallbackLabel: string,
-  ): React.ReactNode | undefined => {
-    if (!headerEdit) return undefined;
-    const field = FIELD_BY_KEY.get(key);
-    if (!field) return undefined;
-    return (
-      <GarageCaseEntryHeaderInput
-        field={field}
-        label={t(`v2.garageCaseEntry.fields.${key}`, fallbackLabel)}
-        value={headerEdit.draft[key]}
-        error={Boolean(headerEdit.errors?.includes(key))}
-        disabled={isGarageCaseHeaderLocked({ origin: headerEdit.origin }, key)}
-        popoverAlign="end"
-        onChange={(next) =>
-          headerEdit.onChange({ ...headerEdit.draft, [key]: next })
-        }
-      />
-    );
-  };
+  const editInput = (key: GarageCaseHeaderKey, fallbackLabel: string) =>
+    renderGarageCaseGeneralEditInput(t, headerEdit, key, fallbackLabel);
   const source = record.customerSourceName || record.customerSourceCode;
   const statusRow = withEditLayout(
     row("status", "Trạng thái", statusSlot ?? record.statusName),

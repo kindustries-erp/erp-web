@@ -6,6 +6,7 @@ import {
 } from "@/v2/shared/types/v2-table";
 import { formatCompositeFilterValue } from "@/v2/shared/utils/v2TableFormat";
 import type { V2FilterColumn } from "../filterpanel/V2StandardTable.filtercards";
+import { linkedFilterLabel } from "./v2LinkedFilter";
 
 export interface V2ActiveFilterChip {
   id: string;
@@ -30,7 +31,7 @@ const summarizeValues = (values: string[], t: Translate): string => {
   return t("v2.table.valuesCount", { count: values.length });
 };
 
-/** Mỗi cột đang lọc là một chip; gỡ chip = `state.clearColumn(columnKey)` */
+/** Mỗi cột đang lọc (kể cả khóa phụ `linkedSelect`) là một chip; gỡ chip = `state.clearColumn(columnKey, ...linkedFilterKeys(column))` */
 export function buildActiveFilterChips(
   query: V2TableQuery,
   columns: V2FilterColumn[],
@@ -41,6 +42,9 @@ export function buildActiveFilterChips(
     if (!valueType) return [];
     const { key } = column;
     const parts: string[] = [];
+
+    const linked = linkedFilterLabel(column, query);
+    if (linked) parts.push(linked);
 
     const values = query.columnFilters[key] ?? [];
     if (values.length > 0) parts.push(summarizeValues(values, t));

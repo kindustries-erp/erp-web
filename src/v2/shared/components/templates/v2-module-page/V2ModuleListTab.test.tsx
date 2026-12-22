@@ -102,4 +102,16 @@ describe("V2ModuleListTab", () => {
     render(<V2ModuleListTab tab={tab} />);
     expect(captured.props!.columns).toBe(tab.table.columns);
   });
+
+  it("hiện ghi chú của dữ liệu ở đầu bảng", () => {
+    const tab = makeTab();
+    const useData = () => ({
+      items: [],
+      total: 0,
+      loading: false,
+      note: "đã loại 2",
+    });
+    render(<V2ModuleListTab tab={{ ...tab, useData }} />);
+    expect(captured.props!.toolbarExtra).toBe("đã loại 2");
+  });
 });

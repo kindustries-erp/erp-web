@@ -1,14 +1,14 @@
 import * as React from "react";
+import { V2Button } from "@/v2/shared/components/atoms/v2-button";
+import { Calculator, V2Icon } from "@/v2/shared/components/atoms/v2-icon";
+import { AppTooltip } from "@/v2/shared/components/atoms/v2-tooltip";
+import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { V2PopoverSide } from "@/v2/shared/types/v2-popover.type";
 import { Input } from "@/v2/shared/ui";
 import { cn } from "@/v2/shared/utils/cn";
 import { getV2FieldStateClasses } from "@/v2/shared/utils/v2FieldState";
-import {
-  clampNumber,
-  formatNumberValue,
-  parseNumberText,
-  sanitizeNumberText,
-  toEditableText,
-} from "./V2NumberInput.helper";
+import { splitContainerLayoutClasses } from "./V2NumberInput.helper";
+import { useV2NumberInput } from "./V2NumberInput.hook";
 import type {
   V2NumberInputProps,
   V2NumberInputSize,
@@ -41,6 +41,8 @@ export const V2NumberInput = React.forwardRef<
       disabled,
       readOnly,
       tabIndex,
+      showCalculator = true,
+      calculatorLabel,
       className,
       onFocus,
       onBlur,
@@ -48,13 +50,42 @@ export const V2NumberInput = React.forwardRef<
     },
     ref,
   ) => {
-    const [focused, setFocused] = React.useState(false);
-    const [draft, setDraft] = React.useState("");
-    const options = { decimals, allowNegative };
-    const shown = focused ? draft : formatNumberValue(value, decimals, locale);
+    const { t } = useV2Translation();
     const resolvedSize = sizeVariant ?? size ?? "sm";
+    const canShowCalculator = Boolean(
+      showCalculator && !disabled && !inactive && !readOnly,
+    );
+    const { wrapperClass, inputClass } = React.useMemo(
+      () => splitContainerLayoutClasses(className),
+      [className],
+    );
+    const resolvedTargetLabel =
+      calculatorLabel ??
+      props["aria-label"] ??
+      (typeof props.placeholder === "string" ? props.placeholder : undefined);
 
-    return (
+    const {
+      shown,
+      isLinkedToCalculator,
+      handleOpenCalculator,
+      handleFocus,
+      handleChange,
+      handleBlur,
+    } = useV2NumberInput({
+      value,
+      onValueChange,
+      decimals,
+      min,
+      max,
+      allowNegative,
+      locale,
+      canShowCalculator,
+      calculatorLabel: resolvedTargetLabel,
+      onFocus,
+      onBlur,
+    });
+
+    const inputElement = (
       <Input
         {...props}
         ref={ref}
@@ -69,28 +100,53 @@ export const V2NumberInput = React.forwardRef<
           SIZE_STYLES[resolvedSize],
           "text-right tabular-nums",
           getV2FieldStateClasses({ disabled, inactive }),
-          className,
+          canShowCalculator ? inputClass : className,
+          canShowCalculator && (resolvedSize === "xs" ? "pl-6" : "pl-7"),
         )}
-        onFocus={(event) => {
-          setDraft(toEditableText(value));
-          setFocused(true);
-          onFocus?.(event);
-        }}
-        onChange={(event) => {
-          const clean = sanitizeNumberText(event.target.value, options);
-          setDraft(clean);
-          onValueChange(parseNumberText(clean, options));
-        }}
-        onBlur={(event) => {
-          setFocused(false);
-          const parsed = parseNumberText(draft, options);
-          if (parsed !== null) {
-            const clamped = clampNumber(parsed, min, max);
-            if (clamped !== parsed) onValueChange(clamped);
-          }
-          onBlur?.(event);
-        }}
+        onFocus={handleFocus}
+        onChange={handleChange}
+        onBlur={handleBlur}
       />
+    );
+
+    if (!canShowCalculator) {
+      return inputElement;
+    }
+
+    const openCalcTooltip = t(
+      "v2.fx570Calculator.openForField",
+      "Mở máy tính fx-570ES cho ô này",
+    );
+
+    return (
+      <div className={cn("relative flex w-full items-center", wrapperClass)}>
+        <AppTooltip
+          content={openCalcTooltip}
+          side={V2PopoverSide.TOP}
+          triggerOnFocus={false}
+        >
+          <V2Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            tabIndex={-1}
+            data-testid="v2-number-calc-btn"
+            aria-label={openCalcTooltip}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={handleOpenCalculator}
+            className={cn(
+              "absolute top-1/2 -translate-y-1/2 border-0 shadow-none p-0",
+              resolvedSize === "xs" ? "left-0.5 h-5 w-5" : "left-1 h-6 w-6",
+              isLinkedToCalculator
+                ? "text-primary bg-primary/15"
+                : "text-muted-fg/75 hover:text-primary hover:bg-primary/10",
+            )}
+          >
+            <V2Icon icon={Calculator} size={resolvedSize === "xs" ? 12 : 13} />
+          </V2Button>
+        </AppTooltip>
+        {inputElement}
+      </div>
     );
   },
 );

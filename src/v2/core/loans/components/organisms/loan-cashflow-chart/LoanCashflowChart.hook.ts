@@ -3,6 +3,7 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ChartTheme } from "@/v2/shared/hooks/useV2ChartTheme";
 import { V2_CHART_SERIES } from "@/v2/shared/utils/v2ChartPalette";
 import type { V2ComboSeries } from "@/v2/shared/components/organisms/v2-chart/V2Chart.type";
+import { formatVndCurrency } from "../../../domain/rules/loan-format.rule";
 import type {
   LoanCashflowChartProps,
   LoanChartItem,
@@ -29,6 +30,7 @@ export interface UseLoanCashflowChartResult {
     event: React.MouseEvent,
   ) => void;
   handleCloseMenu: () => void;
+  tooltipFooter: (periodIndex: number) => string[];
 }
 
 export function useLoanCashflowChart(
@@ -105,6 +107,24 @@ export function useLoanCashflowChart(
     setContextMenu(null);
   }, []);
 
+  const tooltipFooter = useCallback(
+    (periodIndex: number): string[] => {
+      const p = activeSchedule[periodIndex];
+      if (!p) return [];
+      const principal = Number(p.principalDue || 0);
+      const interest = Number(p.interestDue || 0);
+      const total = principal + interest;
+      return [
+        `${t("v2.loans.cashflow.tooltipTotal", "Tổng trả kỳ này")}: ${formatVndCurrency(total)}`,
+        t(
+          "v2.loans.cashflow.tooltipFormula",
+          "Công thức: Tổng trả = Gốc + Lãi (Lãi = Dư nợ đầu kỳ × Lãi suất/12)",
+        ),
+      ];
+    },
+    [activeSchedule, t],
+  );
+
   const minColWidth =
     viewResolution === "month" && schedule.length > 24 ? 36 : undefined;
 
@@ -118,5 +138,6 @@ export function useLoanCashflowChart(
     contextMenu,
     handleBarContextMenu,
     handleCloseMenu,
+    tooltipFooter,
   };
 }

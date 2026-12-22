@@ -1,8 +1,10 @@
 import type {
   GarageCaseDetail,
+  GarageCaseDrawerEdit,
   GarageCaseDrawerEntryProgress,
   GarageCaseEntryForm,
 } from "@/v2/core/cases-garage";
+import type { GarageCaseInvoiceLinesState } from "../hooks/useGarageCaseInvoiceLines";
 
 /** Tính trạng thái tiến độ các section trên `V2SectionNav` cho drawer chi tiết. */
 export function buildGarageCaseEntryProgress(
@@ -63,5 +65,24 @@ export function buildGarageCaseTraceabilityMiniView(
     width: 520,
     height: 380,
     extraProps: { sourceType: "garage_case" },
+  };
+}
+
+/**
+ * Chân drawer ở tab Xuất hóa đơn: Lưu/Hủy áp dụng cho dịch vụ xuất hóa đơn. Phiếu đang sửa ở tab Chi tiết
+ * thì bản nháp đó vẫn giữ (đóng drawer vẫn hỏi), Hủy khi bảng hóa đơn chưa đổi thì thoát sửa phiếu như cũ.
+ */
+export function invoiceLinesEdit(
+  entry: GarageCaseDrawerEdit,
+  { section }: GarageCaseInvoiceLinesState,
+): GarageCaseDrawerEdit {
+  return {
+    editing: entry.editing || section.dirty,
+    dirty: entry.dirty || section.dirty,
+    saving: section.saving,
+    saveDisabled: !section.dirty || section.saveBlocked,
+    onStart: entry.onStart,
+    onCancel: section.dirty ? section.onReset : entry.onCancel,
+    onSave: section.onSave,
   };
 }

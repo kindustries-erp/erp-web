@@ -9,10 +9,11 @@ import type {
 import { useCashflowManagementMutations } from "../../api/mutations/useCashflowManagementMutations";
 import { useCashflowAccountRowsQuery } from "../../api/queries/useCashflowManagementQueries";
 import {
-  hasImportTemplate,
-  mergeImportFiles,
-  resolveImportBranchId,
-} from "./CashflowImportDrawer.helper";
+  importableCount,
+  skipKeysOf,
+} from "../../components/organisms/cashflow-import-preview";
+import { resolveImportBranchId } from "./CashflowImportDrawer.helper";
+import { useCashflowImportDraft } from "./useCashflowImportDraft";
 
 export interface CashflowImportDrawerProps {
   open: boolean;
@@ -22,7 +23,7 @@ export interface CashflowImportDrawerProps {
   onClose: () => void;
 }
 
-/** Trạng thái drawer import: chọn tài khoản, tệp, gửi API, kết quả và hoàn tác lô. */
+/** Trạng thái drawer import: chọn tài khoản và tệp, kiểm tra (không ghi), import, kết quả, hoàn tác lô vừa nhập. */
 export function useCashflowImportDrawer({
   open,
   sourceType,
@@ -31,53 +32,81 @@ export function useCashflowImportDrawer({
 }: CashflowImportDrawerProps) {
   const { t } = useV2Translation();
   const showToast = useV2ToastStore((s) => s.showToast);
-  const { importStatement, rollbackBatch } = useCashflowManagementMutations();
+  const { previewImport, importStatement, rollbackBatch } =
+    useCashflowManagementMutations();
   const accounts = useCashflowAccountRowsQuery(sourceType, open);
-  const [accountId, setAccountId] = React.useState<string | null>(
+  const [accountId, setAccount] = React.useState<string | null>(
     defaultAccountId,
   );
-  const [files, setFiles] = React.useState<File[]>([]);
+  const draft = useCashflowImportDraft();
+  const { files, preview, included, clear, discardPreview } = draft;
   const [result, setResult] = React.useState<CashflowImportResult | null>(null);
-
   React.useEffect(() => {
     if (!open) return;
-    setAccountId(defaultAccountId);
-    setFiles([]);
+    clear();
+    setAccount(defaultAccountId);
     setResult(null);
-  }, [open, sourceType, defaultAccountId]);
+  }, [open, sourceType, defaultAccountId, clear]);
 
   const account = (accounts.data ?? []).find((a) => a.id === accountId);
-  const canSubmit = !!accountId && files.length > 0;
+  const canCheck = !!accountId && files.length > 0;
+  const importCount = preview ? importableCount(preview, included) : 0;
+  const canSubmit =
+    canCheck &&
+    !!preview &&
+    preview.summary.errorCount === 0 &&
+    importCount > 0;
 
-  const addFiles = React.useCallback(
-    (accepted: File[]) => setFiles((cur) => mergeImportFiles(cur, accepted)),
-    [],
-  );
-  const removeFile = React.useCallback(
-    (index: number) => setFiles((cur) => cur.filter((_, i) => i !== index)),
-    [],
-  );
+  const setAccountId = (next: string | null) => {
+    discardPreview();
+    // Kết quả đang hiện là của tài khoản cũ.
+    setResult(null);
+    setAccount(next);
+  };
+  const fail = (error: unknown, key: string) =>
+    showToast({
+      title: extractV2ApiError(error, t(`v2.cashflowManagement.import.${key}`)),
+      variant: "destructive",
+    });
+
+  const input = () => ({
+    files,
+    sourceType,
+    bankAccountId: sourceType === "BANK" ? (accountId ?? undefined) : undefined,
+    cashBookId: sourceType === "CASH" ? (accountId ?? undefined) : undefined,
+    branchId: resolveImportBranchId(account),
+  });
+
+  const check = async () => {
+    if (!canCheck) return;
+    const isCurrent = draft.beginCheck();
+    try {
+      const checked = await previewImport.mutateAsync(input());
+      if (isCurrent()) draft.setPreview(checked);
+    } catch (error) {
+      if (isCurrent()) fail(error, "checkError");
+    }
+  };
 
   const submit = async () => {
-    if (!canSubmit || !accountId) return;
+    if (!canSubmit || !preview) return;
     try {
       const done = await importStatement.mutateAsync({
-        files,
-        sourceType,
-        bankAccountId: sourceType === "BANK" ? accountId : undefined,
-        cashBookId: sourceType === "CASH" ? accountId : undefined,
-        branchId: resolveImportBranchId(account),
+        ...input(),
+        skipKeys: skipKeysOf(preview.rows, included),
       });
       setResult(done);
-      setFiles([]);
+      clear();
+      if (done.filesStored === false) {
+        showToast({
+          title: t("v2.cashflowManagement.import.filesNotStored"),
+          variant: "destructive",
+        });
+      }
     } catch (error) {
-      showToast({
-        title: extractV2ApiError(
-          error,
-          t("v2.cashflowManagement.import.error"),
-        ),
-        variant: "destructive",
-      });
+      // Dữ liệu có thể đã đổi từ lúc kiểm tra: buộc kiểm tra lại, giữ tệp.
+      discardPreview();
+      fail(error, "error");
     }
   };
 
@@ -92,15 +121,13 @@ export function useCashflowImportDrawer({
       });
       onClose();
     } catch (error) {
-      showToast({
-        title: extractV2ApiError(
-          error,
-          t("v2.cashflowManagement.import.rollbackError"),
-        ),
-        variant: "destructive",
-      });
+      fail(error, "rollbackError");
     }
   };
+
+  /** Lô vừa import bị hoàn tác ở tab Lịch sử: bỏ kết quả để không mời hoàn tác lần nữa. */
+  const forgetBatch = (batchId: string) =>
+    setResult((cur) => (cur?.importBatchId === batchId ? null : cur));
 
   return {
     t,
@@ -110,15 +137,22 @@ export function useCashflowImportDrawer({
     setAccountId,
     account,
     files,
-    addFiles,
-    removeFile,
+    addFiles: draft.addFiles,
+    removeFile: draft.removeFile,
+    preview,
+    included,
+    toggleInclude: draft.toggleInclude,
+    importCount,
+    canCheck,
+    check,
+    checking: previewImport.isPending,
     canSubmit,
     submit,
     importing: importStatement.isPending,
     rolling: rollbackBatch.isPending,
     result,
     rollback,
-    showTemplate: hasImportTemplate(sourceType),
+    forgetBatch,
     dirty: files.length > 0,
   };
 }

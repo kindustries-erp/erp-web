@@ -49,7 +49,7 @@ const allow = (...collections: string[]) => {
 
 describe("CashflowManagementListPage", () => {
   beforeEach(() => {
-    window.history.replaceState({}, "", "/cashflow-management-v2");
+    window.history.replaceState({}, "", "/cashflow-management");
     api.list.mockReset().mockResolvedValue({ items: [], total: 0 });
     api.bankAccounts.mockResolvedValue([]);
     api.cashBooks.mockResolvedValue([]);
@@ -92,11 +92,7 @@ describe("CashflowManagementListPage", () => {
 
   it("tài khoản trên URL được đưa vào bộ lọc tab ngân hàng", async () => {
     allow("bank_statements", "cash_statements");
-    window.history.replaceState(
-      {},
-      "",
-      "/cashflow-management-v2?bankAccount=a1",
-    );
+    window.history.replaceState({}, "", "/cashflow-management?bankAccount=a1");
     renderPage();
     await waitFor(() => expect(api.list).toHaveBeenCalled());
     expect(api.list.mock.calls[0][1]).toEqual({
@@ -113,7 +109,7 @@ describe("CashflowManagementListPage", () => {
     window.history.replaceState(
       {},
       "",
-      "/cashflow-management-v2?bank.page=3&bank.q=coc",
+      "/cashflow-management?bank.page=3&bank.q=coc",
     );
     renderPage();
     await waitFor(() => expect(api.list).toHaveBeenCalled());
@@ -138,7 +134,7 @@ describe("CashflowManagementListPage", () => {
     });
   });
 
-  it("hiển thị số lượng giao dịch và thu/chi trên chip tab từ stats", async () => {
+  it("hiển thị số lượng giao dịch trên tab và nút xem thống kê (i) từ stats", async () => {
     allow("bank_statements", "cash_statements");
     api.stats.mockResolvedValue({
       total: 18,
@@ -161,6 +157,9 @@ describe("CashflowManagementListPage", () => {
     });
     renderPage();
     expect(await screen.findByText(/18/)).toBeInTheDocument();
-    expect(await screen.findByText(/500/)).toBeInTheDocument();
+    const infoBtns = await screen.findAllByTestId("tab-bar-stats-info");
+    expect(infoBtns.length).toBeGreaterThan(0);
+    await userEvent.hover(infoBtns[0]);
+    expect((await screen.findAllByText(/500/)).length).toBeGreaterThan(0);
   });
 });

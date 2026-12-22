@@ -44,34 +44,40 @@ describe("LoanSimulatorPage Component", () => {
     );
   };
 
-  it("renders consolidated header actions without outer portfolio wrapper on desktop", () => {
+  it("renders simple mode by default with instant summary and quick chips on desktop", () => {
     renderWithProviders(<LoanSimulatorPage />);
 
     expect(
-      screen.getByText("Mô Phỏng & Tính Toán Khoản Vay Đa Nguồn"),
+      screen.getByText(
+        "Nhập số tiền, lãi suất và thời gian vay để biết ngay số tiền cần trả mỗi tháng.",
+      ),
     ).toBeDefined();
-    expect(screen.queryByText("Danh Mục Khoản Vay")).toBeNull();
+    expect(screen.getByTestId("loan-simulator-simple-card")).toBeDefined();
+    expect(screen.getByTestId("loan-instant-summary")).toBeDefined();
+    expect(screen.getByText("100 tr")).toBeDefined();
+    expect(screen.getByText("5 năm")).toBeDefined();
     expect(screen.getAllByText("Mặc định")).toHaveLength(1);
-    expect(screen.getAllByText("Thêm khoản vay")).toHaveLength(1);
-    expect(screen.getByText(/khoản đang bật/)).toBeDefined();
-    expect(screen.getByText("Số tiền vay (VND)")).toBeDefined();
-    expect(screen.getByText("Lãi suất (%/năm)")).toBeDefined();
-    expect(screen.getByText("Thời hạn (Số tháng)")).toBeDefined();
+    expect(screen.getAllByText("So sánh nhiều khoản vay")).toHaveLength(1);
+    expect(screen.getByText("Lịch Trả Nợ Danh Mục Theo Tháng")).toBeDefined();
+
+    fireEvent.click(
+      screen.getByText(
+        "Tùy chọn nâng cao (Ngân hàng, ngày trả, cách tính lãi)",
+      ),
+    );
     expect(screen.getByText("Phương thức trả nợ")).toBeDefined();
     expect(screen.getByText("Ngày giải ngân")).toBeDefined();
-    expect(screen.getByText("Ngân hàng / Đơn vị cho vay")).toBeDefined();
-    expect(screen.getByText("Lịch Trả Nợ Danh Mục Theo Tháng")).toBeDefined();
   });
 
-  it("adds a new loan to portfolio on add click and resets via top reset button", () => {
+  it("switches to portfolio mode on compare click and resets back to simple mode", () => {
     renderWithProviders(<LoanSimulatorPage />);
 
-    fireEvent.click(screen.getByText("Thêm khoản vay"));
+    fireEvent.click(screen.getByText("So sánh nhiều khoản vay"));
     expect(screen.getByDisplayValue("Khoản vay 2")).toBeDefined();
 
     fireEvent.click(screen.getByText("Mặc định"));
     expect(screen.queryByDisplayValue("Khoản vay 2")).toBeNull();
-    expect(screen.getByDisplayValue("Khoản vay 1 (Dự án)")).toBeDefined();
+    expect(screen.getByTestId("loan-simulator-simple-card")).toBeDefined();
   });
 
   it("expands monthly row to show constituent loan breakdown columns", () => {
@@ -89,7 +95,7 @@ describe("LoanSimulatorPage Component", () => {
   it("saves portfolio draft to sessionStorage when unauthenticated", () => {
     renderWithProviders(<LoanSimulatorPage />);
 
-    fireEvent.click(screen.getByText("Đăng nhập để lưu vào ERP"));
+    fireEvent.click(screen.getByText("Đăng nhập để lưu"));
 
     const savedDraft = sessionStorage.getItem(
       "loan_draft_simulation_portfolio",
@@ -104,10 +110,9 @@ describe("LoanSimulatorPage Component", () => {
     mockViewport.mockReturnValue({ isMobile: true });
     renderWithProviders(<LoanSimulatorPage />);
 
-    expect(
-      screen.queryByText("Mô Phỏng & Tính Toán Khoản Vay Đa Nguồn"),
-    ).toBeNull();
-    expect(screen.queryByText("Đăng nhập để lưu vào ERP")).toBeNull();
+    expect(screen.queryByText("Tính Tiền Vay Hàng Tháng")).toBeNull();
+    expect(screen.queryByText("Đăng nhập để lưu")).toBeNull();
+    expect(screen.getByTestId("loan-simulator-simple-card")).toBeDefined();
 
     fireEvent.click(
       screen.getByTestId("loan-simulator-mobile-actions-trigger"),

@@ -24,7 +24,7 @@ export interface InvoiceDetailDrawerByIdProps {
 }
 
 /**
- * Drawer chi tiết hóa đơn mở theo id (tab Thông tin và Tài liệu, gồm PDF đính kèm).
+ * Drawer chi tiết hóa đơn mở theo id (đủ tab, gồm PDF đính kèm).
  * Dùng khi module khác chỉ có id hóa đơn, hoặc nhiều slot hóa đơn mở song song.
  */
 export function InvoiceDetailDrawerById({

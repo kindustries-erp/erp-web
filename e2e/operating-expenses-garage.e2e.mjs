@@ -144,7 +144,7 @@ try {
   // A. Trang, dòng tổng, tab nhóm chi phí.
   await step("A1 mở trang và có dữ liệu", page, async () => {
     const first = listResponse(page);
-    await page.goto(`${WEB}/garage-opex-v2`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${WEB}/garage-opex`, { waitUntil: "domcontentloaded" });
     const body = await (await first).json();
     await page
       .getByRole("heading", { name: "Chi phí vận hành Garage" })
@@ -374,7 +374,7 @@ try {
   });
   const m = await uiLogin(mobile);
   await step("G1 mobile: trang và drawer tạo", m, async () => {
-    await m.goto(`${WEB}/garage-opex-v2`, { waitUntil: "domcontentloaded" });
+    await m.goto(`${WEB}/garage-opex`, { waitUntil: "domcontentloaded" });
     await m.getByRole("heading", { name: "Chi phí vận hành Garage" }).waitFor();
     await m.getByTestId("opex-garage-create").click();
     await m.getByTestId("opex-garage-drawer").waitFor();

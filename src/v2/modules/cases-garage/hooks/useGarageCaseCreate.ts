@@ -13,6 +13,7 @@ import {
   type GarageCaseEntryForm,
 } from "@/v2/core/cases-garage";
 import { useCreateCaseFromReceptionMutation } from "@/v2/modules/vehicle-receptions-garage";
+import { useV2GarageDefaultBranchQuery } from "@/v2/shared/hooks/useV2GarageDefaultBranchQuery";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -42,6 +43,8 @@ interface Session {
   errors: GarageCaseEntryErrors | null;
   /** Cấu hình & ghi chú ERP; lưu bằng `PATCH :id/config` ngay sau khi tạo. */
   config: GarageCaseConfigDraft;
+  /** Chi nhánh người dùng chọn; null là giữ chi nhánh mặc định của garage. */
+  branch: { id: string; name: string } | null;
   dirty: boolean;
 }
 
@@ -49,7 +52,8 @@ interface Session {
  * Form tạo phiếu dịch vụ. `fromReception` có thì điền sẵn từ phiếu tiếp nhận (`case-draft`)
  * và Lưu gọi `create-case` của phiếu đó (tạo và gắn trong một transaction);
  * `cloneFrom` có thì điền sẵn từ phiếu dịch vụ đó (nhân bản) và Lưu gọi `POST /cases-garage`;
- * `branchId` (chi nhánh đang chọn) gắn cho phiếu tạo từ phiếu tiếp nhận để xe hiện trên bảng xưởng;
+ * chi nhánh của phiếu điền sẵn chi nhánh mặc định của garage, không theo chi nhánh đang chọn trên shell;
+ * `branchId` (chi nhánh đang chọn) chỉ là header khi tạo từ phiếu tiếp nhận;
  * không có nguồn thì form trống và Lưu gọi `POST /cases-garage`.
  * Chưa ghi gì cho tới khi bấm Lưu. Lưu xong gọi `onCreated(caseId)`.
  */
@@ -63,6 +67,7 @@ export function useGarageCaseCreate(
   const qc = useQueryClient();
   const source = useGarageCaseCreateSource({ fromReception, cloneFrom });
   const { key } = source;
+  const defaultBranch = useV2GarageDefaultBranchQuery();
   const fromReceptionMutation = useCreateCaseFromReceptionMutation();
   const createMutation = useMutation({
     mutationFn: (payload: GarageCaseCreatePayload) => casesApi.create(payload),
@@ -78,13 +83,19 @@ export function useGarageCaseCreate(
       draft: source.buildDraft(),
       errors: null,
       config: { ...EMPTY_CONFIG, categoryId: source.categoryId },
+      branch: null,
       dirty: false,
     });
   }
   const active = session?.key === key ? session : null;
+  const branch = active?.branch ?? defaultBranch.data ?? { id: "", name: "" };
 
   const update = (patch: Partial<Omit<Session, "key">>) =>
     setSession((s) => s && { ...s, ...patch, dirty: true });
+  // Ghép trên nháp mới nhất: nhiều thay đổi trong cùng một lần bấm (vd. chọn bên bảo hiểm đổi cả
+  // báo giá lẫn đầu phiếu) không đè nhau.
+  const updateDraft = (fn: (draft: Session["draft"]) => Session["draft"]) =>
+    setSession((s) => s && { ...s, draft: fn(s.draft), dirty: true });
   const plateLookup = useGarageCasePlateLookup(setSession, active?.key);
 
   const saving = createMutation.isPending || fromReceptionMutation.isPending;
@@ -119,10 +130,11 @@ export function useGarageCaseCreate(
       );
       return;
     }
-    const payload = buildCreatePayload(active);
+    const payload = buildCreatePayload({ ...active, branchId: branch.id });
     try {
       let caseId: string | null;
       let caseCode: string | null | undefined;
+      let promoted = false;
       if (fromReception) {
         const reception = await fromReceptionMutation.mutateAsync({
           receptionId: fromReception,
@@ -135,14 +147,22 @@ export function useGarageCaseCreate(
         const result = await createMutation.mutateAsync(payload);
         caseId = result.data.id;
         caseCode = result.data.caseCode;
+        promoted = result.promoted === true;
       }
       if (caseId) await saveConfig(caseId, active.config);
       await invalidateCaseData(qc);
+      // Xe đang ở Tiếp nhận trên bảng xưởng: API ghi lên phiếu đó (giữ mã) thay vì tạo phiếu thứ hai.
       toast(
-        t("v2.garageCasesPage.create.created", {
-          defaultValue: "Đã tạo phiếu dịch vụ {{code}}",
-          code: caseCode ?? "",
-        }),
+        promoted
+          ? t("v2.garageCasesPage.create.promoted", {
+              defaultValue:
+                "Đã chuyển phiếu {{code}} từ Tiếp nhận sang Báo giá",
+              code: caseCode ?? "",
+            })
+          : t("v2.garageCasesPage.create.created", {
+              defaultValue: "Đã tạo phiếu dịch vụ {{code}}",
+              code: caseCode ?? "",
+            }),
         "success",
       );
       if (caseId) onCreated(caseId);
@@ -161,23 +181,18 @@ export function useGarageCaseCreate(
     ? {
         draft: active.draft,
         errors: active.errors,
-        onHeaderChange: (header) =>
-          update({ draft: { ...active.draft, header } }),
-        onQuoteChange: (quote) => update({ draft: { ...active.draft, quote } }),
+        onHeaderChange: (header) => updateDraft((d) => ({ ...d, header })),
+        onQuoteChange: (quote) => updateDraft((d) => ({ ...d, quote })),
         onLinesChange: (lines) =>
-          update({ draft: applyGarageCaseLinesChange(active.draft, lines) }),
+          updateDraft((d) => applyGarageCaseLinesChange(d, lines)),
         plateLookup,
         onAddLine: (productTypeCode) => {
           seq.current += 1;
-          update({
-            draft: {
-              ...active.draft,
-              lines: [
-                ...active.draft.lines,
-                createNewGarageCaseLineDraft(seq.current, productTypeCode),
-              ],
-            },
-          });
+          const line = createNewGarageCaseLineDraft(
+            seq.current,
+            productTypeCode,
+          );
+          updateDraft((d) => ({ ...d, lines: [...d.lines, line] }));
         },
       }
     : undefined;
@@ -193,6 +208,8 @@ export function useGarageCaseCreate(
     loadError: source.loadError,
     caseCode: active?.caseCode ?? "",
     setCaseCode: (caseCode: string) => update({ caseCode }),
+    branch,
+    setBranch: (next: { id: string; name: string }) => update({ branch: next }),
     config: active?.config ?? EMPTY_CONFIG,
     setConfig: (config: GarageCaseConfigDraft) => update({ config }),
     categoryId: active?.config.categoryId ?? null,

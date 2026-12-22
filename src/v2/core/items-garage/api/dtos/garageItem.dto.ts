@@ -1,4 +1,5 @@
 import type { V2SummaryMetric } from "@/v2/shared/types/v2-table";
+import type { GarageItemEffectiveAccounts } from "../../domain/garageItem";
 
 /** Hình dạng bản ghi và payload của `/api/v2/items-garage` (khớp backend, không phụ thuộc V1) */
 
@@ -11,6 +12,12 @@ export interface GarageItemDto {
   itemGroup?: string | null;
   /** Đơn giá bán; `null` là chưa có giá */
   unitPrice?: number | null;
+  /** Giá mua (giá nhập); `null` là chưa có giá */
+  purchasePrice?: number | null;
+  inventoryAccountId?: string | null;
+  revenueAccountId?: string | null;
+  cogsAccountId?: string | null;
+  effectiveAccounts?: GarageItemEffectiveAccounts | null;
   source?: string | null;
   isActive?: boolean;
   createdAt?: string | null;
@@ -50,4 +57,9 @@ export interface GarageItemPayloadDto {
   itemGroup: string | null;
   /** `null` là xóa giá */
   unitPrice: number | null;
+  purchasePrice: number | null;
+  /** `null` là bỏ ghi đè, lấy theo nhóm */
+  inventoryAccountId: string | null;
+  revenueAccountId: string | null;
+  cogsAccountId: string | null;
 }

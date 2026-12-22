@@ -11,6 +11,7 @@ import {
   Scale,
   Network,
 } from "lucide-react";
+import { KGARA_SYNC_UI_ENABLED } from "@/v2/shared/constants";
 import { useGarageCaseServicesList } from "../../hooks/useGarageCaseServicesList";
 import { useServiceColumns } from "./components/serviceColumns";
 import { useGarageCaseServicesSummary } from "./hooks/useGarageCaseServicesSummary";
@@ -119,7 +120,8 @@ export function useGarageCaseServicesSectionLogic() {
     ErpResource.GARAGE,
     ErpAction.UPDATE,
   );
-  const canSyncGarage = canCreateGarage || canUpdateGarage;
+  const canSyncGarage =
+    KGARA_SYNC_UI_ENABLED && (canCreateGarage || canUpdateGarage);
 
   const openWorkflow = useCallback(() => setWorkflowDrawerOpen(true), []);
   const closeWorkflow = useCallback(() => setWorkflowDrawerOpen(false), []);
@@ -217,12 +219,22 @@ export function useGarageCaseServicesSectionLogic() {
       {
         groupLabel: t("cases.actions.exportGroup", "Báo cáo & Xuất file"),
         items: [
-          {
-            label: t("services.actions.exportExcel", "Xuất Excel chi tiết"),
-            icon: <FileSpreadsheet className="w-4 h-4 text-emerald-600" />,
-            onClick: handleExportExcel,
-            disabled: exporting,
-          },
+          // KGara tắt thì "Xuất Excel chi tiết" là nút chính nên không lặp ở đây.
+          ...(KGARA_SYNC_UI_ENABLED
+            ? [
+                {
+                  label: t(
+                    "services.actions.exportExcel",
+                    "Xuất Excel chi tiết",
+                  ),
+                  icon: (
+                    <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+                  ),
+                  onClick: handleExportExcel,
+                  disabled: exporting,
+                },
+              ]
+            : []),
           {
             label: t("cases.actions.viewWorkflow", "Xem sơ đồ quy trình"),
             icon: <Network className="w-4 h-4 text-violet-600" />,
@@ -307,6 +319,7 @@ export function useGarageCaseServicesSectionLogic() {
     // Sync & Permissions
     canSyncGarage,
     handleDirectSync,
+    handleExportExcel,
     syncDrawerOpen,
     syncMode,
     setSyncDrawerOpen,

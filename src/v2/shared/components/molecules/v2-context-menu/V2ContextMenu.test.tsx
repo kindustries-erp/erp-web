@@ -5,6 +5,33 @@ import { V2ContextMenu } from "./V2ContextMenu";
 import { V2ContextMenuPlacement } from "./V2ContextMenu.type";
 
 describe("V2ContextMenu Molecule", () => {
+  it("vẽ trong portalContainer và đưa focus vào mục đầu dùng được", () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    render(
+      <V2ContextMenu
+        position={{ x: 10, y: 10 }}
+        groups={[
+          {
+            id: "g1",
+            items: [
+              { id: "a", label: "Bị khóa", disabled: true, onClick: vi.fn() },
+              { id: "b", label: "Xem hướng dẫn", onClick: vi.fn() },
+            ],
+          },
+        ]}
+        onClose={vi.fn()}
+        portalContainer={host}
+        autoFocus
+      />,
+    );
+    expect(host.querySelector('[role="menu"]')).not.toBeNull();
+    expect(
+      screen.getByRole("menuitem", { name: "Xem hướng dẫn" }),
+    ).toHaveFocus();
+    host.remove();
+  });
+
   it("returns null when position is null", () => {
     const { container } = render(
       <V2ContextMenu

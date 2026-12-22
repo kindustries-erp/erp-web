@@ -43,21 +43,28 @@ export async function apiLogin(email = ADMIN) {
   return (await res.json()).data.accessToken;
 }
 
-export const apiCall = (token) => async (method, path, body) => {
-  const res = await fetch(`${API}${path}`, {
-    method,
-    headers: {
-      authorization: `Bearer ${token}`,
-      ...(body && !(body instanceof FormData)
-        ? { "content-type": "application/json" }
-        : {}),
-    },
-    body:
-      body instanceof FormData ? body : body ? JSON.stringify(body) : undefined,
-  });
-  const text = await res.text();
-  return { status: res.status, body: text ? JSON.parse(text) : null };
-};
+export const apiCall =
+  (token) =>
+  async (method, path, body, headers = {}) => {
+    const res = await fetch(`${API}${path}`, {
+      method,
+      headers: {
+        authorization: `Bearer ${token}`,
+        ...(body && !(body instanceof FormData)
+          ? { "content-type": "application/json" }
+          : {}),
+        ...headers,
+      },
+      body:
+        body instanceof FormData
+          ? body
+          : body
+            ? JSON.stringify(body)
+            : undefined,
+    });
+    const text = await res.text();
+    return { status: res.status, body: text ? JSON.parse(text) : null };
+  };
 
 export async function uploadViaApi(call, invoiceId, name) {
   const form = new FormData();

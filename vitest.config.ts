@@ -29,6 +29,7 @@ const DEFAULT_INCLUDE = [
   "src/modules/garage/components/organisms/garage-opex-drawer/**/*.{test,spec}.{ts,tsx}",
   "src/modules/garage/hooks/useGarageCashflowPrint.test.ts",
   "src/modules/garage/components/organisms/garage-cashflow-list/**/*.{test,spec}.{ts,tsx}",
+  "src/shared/hooks/legacyReadOnly.test.tsx",
 ];
 
 // `VITEST_ALL=1` (script `test:all`): chạy mọi test trong `src` khi audit thủ công.

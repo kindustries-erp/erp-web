@@ -38,8 +38,32 @@ const Demo = ({ variant }: { variant: V2TabBarVariant }) => {
   );
 };
 
-export const App = () => <Demo variant={V2TabBarVariant.APP} />;
 export const Header = () => <Demo variant={V2TabBarVariant.HEADER} />;
+export const HeaderCompact = () => <Demo variant={V2TabBarVariant.HEADER} />;
+export const HeaderWithStats = () => {
+  const [active, setActive] = useState("all");
+  return (
+    <V2TabBar
+      variant={V2TabBarVariant.HEADER}
+      activeTabKey={active}
+      onTabChange={setActive}
+      tabs={[
+        {
+          key: "all",
+          label: "Tổng quan",
+          badgeCount: 12,
+          metrics: [{ label: "Tổng tiền", value: "120M ₫" }],
+        },
+        {
+          key: "pending",
+          label: "Chờ duyệt",
+          badgeCount: 3,
+          metrics: [{ label: "Chờ xử lý", value: "30M ₫" }],
+        },
+      ]}
+    />
+  );
+};
 export const Sub = () => <Demo variant={V2TabBarVariant.SUB} />;
 export const Underline = () => <Demo variant={V2TabBarVariant.UNDERLINE} />;
 export const SubStretch = () => {
@@ -60,7 +84,6 @@ export const ButtonGroup = () => (
   <Demo variant={V2TabBarVariant.BUTTON_GROUP} />
 );
 export const Page = () => <Demo variant={V2TabBarVariant.PAGE} />;
-export const Pill = () => <Demo variant={V2TabBarVariant.PILL} />;
 export const StatusChip = () => <Demo variant={V2TabBarVariant.STATUS_CHIP} />;
 export const PageManyTabs = () => {
   const [active, setActive] = useState("t0");

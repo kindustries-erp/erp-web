@@ -2,6 +2,7 @@ import {
   CalendarCheck,
   Car,
   ClipboardList,
+  DownloadCloud,
   Coins,
   LayoutGrid,
   Wallet,
@@ -28,12 +29,13 @@ export type { GarageCasesTabsInput };
 
 /**
  * Các tab trang Hoạt động garage theo thứ tự xe đi qua xưởng: Tổng quan, Tiếp nhận xe,
- * Phiếu dịch vụ, Tiến độ xưởng. Chip có icon, chấm màu và số liệu như trang Tồn kho Garage.
+ * Phiếu dịch vụ, Phiếu dịch vụ OJ (phiếu đồng bộ từ TK2), Tiến độ xưởng. Chip có icon, chấm màu và số liệu như trang Tồn kho Garage.
  */
 export function buildGarageCasesTabs({
   t,
   receptionsTab,
   casesTab,
+  ojTab,
   canReadWorkshop,
   branchId,
   stats,
@@ -124,6 +126,9 @@ export function buildGarageCasesTabs({
         : undefined,
       monthGroup,
     ),
+    ...(ojTab
+      ? [{ ...ojTab, icon: DownloadCloud, tone: "neutral" as const }]
+      : []),
     ...(canReadWorkshop
       ? [
           withChipStats(

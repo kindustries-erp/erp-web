@@ -1,6 +1,17 @@
 /** Tham số gửi lên `api/v2/cases-garage`. Các field JSON gửi dạng chuỗi. */
 import type { GarageCaseOrigin } from "@/v2/core/cases-garage";
 
+/**
+ * Nhóm phiếu theo tab (KINDU-5733): `KGARA_OJ` = phiếu đồng bộ từ TK2 KGara (mã GN-*),
+ * `REGULAR` = phiếu còn lại. Bỏ trống là mọi phiếu.
+ */
+export const GarageCaseSource = {
+  REGULAR: "REGULAR",
+  KGARA_OJ: "KGARA_OJ",
+} as const;
+export type GarageCaseSource =
+  (typeof GarageCaseSource)[keyof typeof GarageCaseSource];
+
 export interface CaseTableFilterParams {
   search?: string;
   /** `a,-b`. */
@@ -9,6 +20,7 @@ export interface CaseTableFilterParams {
   date_from?: string;
   date_to?: string;
   origin?: GarageCaseOrigin;
+  caseSource?: GarageCaseSource;
   column_filters?: string;
   column_search?: string;
   column_operators?: string;
@@ -30,6 +42,7 @@ export interface CaseColumnOptionsParams {
   pageSize?: number;
   /** JSON bộ lọc của các cột khác. */
   filters?: string;
+  caseSource?: GarageCaseSource;
 }
 
 export type CaseSyncScope = "all" | "cases" | "gross-profit" | "case-details";
@@ -40,10 +53,14 @@ export interface StartCaseSyncPayload {
   to?: string;
   includeDetails?: boolean;
   forceDetails?: boolean;
+  /** Chỉ đồng bộ các tài khoản KGara này (`["OJ"]` là TK2); bỏ trống là mọi tài khoản đang bật. */
+  accountKeys?: string[];
 }
 
 export interface CaseSyncState {
   status: "idle" | "running" | "completed" | "failed";
+  /** Tài khoản KGara đang được phép đồng bộ (`["OJ"]` khi chỉ bật TK2). */
+  enabledAccounts?: string[];
   scope: CaseSyncScope | null;
   startedAt: string | null;
   finishedAt: string | null;

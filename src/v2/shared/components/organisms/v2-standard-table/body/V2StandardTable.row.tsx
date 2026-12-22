@@ -16,6 +16,14 @@ import type { V2Column } from "../V2StandardTable.type";
 export const INTERACTIVE_SELECTOR =
   "button, a, input, select, textarea, label, [role='button'], [role='checkbox']";
 
+const ROW_DRAG_THRESHOLD_PX = 4;
+
+interface MouseDownInfo {
+  x: number;
+  y: number;
+  hadSelection: boolean;
+}
+
 export interface V2TableRowProps<T> {
   row: Row<T>;
   /** Đổi khi thứ tự/ẩn hiện cột thay đổi để row memo vẫn render lại đúng */
@@ -60,6 +68,7 @@ function V2TableRowInner<T>({
   const clickTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
+  const mouseDownInfoRef = React.useRef<MouseDownInfo | null>(null);
 
   const clearPendingClick = React.useCallback(() => {
     if (clickTimerRef.current !== null) {
@@ -78,22 +87,39 @@ function V2TableRowInner<T>({
     row.toggleSelected();
   };
 
-  const handleMouseDown = selectOnRowClick
-    ? (event: React.MouseEvent<HTMLTableRowElement>) => {
-        if (!event.shiftKey) return;
-        const target = event.target as HTMLElement;
-        if (!target.closest(INTERACTIVE_SELECTOR)) {
-          event.preventDefault();
+  const handleMouseDown =
+    selectOnRowClick || onRowClick
+      ? (event: React.MouseEvent<HTMLTableRowElement>) => {
+          mouseDownInfoRef.current = {
+            x: event.clientX,
+            y: event.clientY,
+            hadSelection: Boolean(window.getSelection()?.toString()),
+          };
+          if (selectOnRowClick && event.shiftKey) {
+            const target = event.target as HTMLElement;
+            if (!target.closest(INTERACTIVE_SELECTOR)) {
+              event.preventDefault();
+            }
+          }
         }
-      }
-    : undefined;
+      : undefined;
 
   const handleClick =
     selectOnRowClick || onRowClick
       ? (event: React.MouseEvent<HTMLTableRowElement>) => {
+          const downInfo = mouseDownInfoRef.current;
+          mouseDownInfoRef.current = null;
           const target = event.target as HTMLElement;
           if (target.closest(INTERACTIVE_SELECTOR)) return;
           if (window.getSelection()?.toString()) return;
+          if (downInfo?.hadSelection) return;
+          if (
+            downInfo &&
+            Math.hypot(event.clientX - downInfo.x, event.clientY - downInfo.y) >
+              ROW_DRAG_THRESHOLD_PX
+          ) {
+            return;
+          }
           if (!selectOnRowClick && onRowClick) {
             onRowClick(row.original);
             return;
@@ -208,6 +234,7 @@ function areV2TableRowPropsEqual<T>(
     prev.isMenuOpen === next.isMenuOpen &&
     prev.columnsByKey === next.columnsByKey &&
     prev.rowActions === next.rowActions &&
+    prev.onRowClick === next.onRowClick &&
     prev.onRowDoubleClick === next.onRowDoubleClick &&
     prev.selectOnRowClick === next.selectOnRowClick &&
     prev.onToggleRowSelect === next.onToggleRowSelect &&

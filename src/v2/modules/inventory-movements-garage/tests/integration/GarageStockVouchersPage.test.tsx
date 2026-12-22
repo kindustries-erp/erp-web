@@ -27,12 +27,18 @@ const receiptApi = vi.hoisted(() => ({
   nextCode: vi.fn(),
 }));
 
-vi.mock("../../api/garageStockApi", () => ({ garageStockApi: stockApi }));
+vi.mock("../../api/garageStockApi", () => ({
+  garageStockApi: stockApi,
+  createGarageLedgerReadApi: () => ({}),
+}));
 vi.mock("../../purchase-receipts/api/garageGoodsReceiptsApi", () => ({
   garageGoodsReceiptsV2Api: receiptApi,
 }));
+const deniedResources = vi.hoisted(() => new Set<string>());
 vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
   useV2HasPermission: () => true,
+  useV2PermissionChecker: () => (req?: { collection: string }) =>
+    !req || !deniedResources.has(req.collection),
 }));
 
 const row = (over: object) => ({
@@ -65,6 +71,7 @@ const renderPage = () => {
 describe("GarageStockVouchersPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    deniedResources.clear();
     window.history.replaceState(null, "", "/garage-stock-vouchers");
     stockApi.getVoucherStats.mockResolvedValue({
       total: 0,
@@ -112,7 +119,14 @@ describe("GarageStockVouchersPage", () => {
     );
   });
 
-  it("gắn số phiếu theo loại vào tab; Tất cả là tổng, loại 0 hiện số 0", async () => {
+  it("không mở chi tiết phiếu xuất khi thiếu quyền xem phiếu xuất", async () => {
+    deniedResources.add("garage_stock_issues");
+    renderPage();
+    fireEvent.click(await screen.findByText("PX-001"));
+    expect(stockApi.getVoucher).not.toHaveBeenCalled();
+  });
+
+  it("gắn số phiếu theo loại vào tab có số > 0; Tất cả là tổng", async () => {
     stockApi.getVoucherStats.mockResolvedValue({
       total: 8,
       groups: {
@@ -129,12 +143,11 @@ describe("GarageStockVouchersPage", () => {
     const tabsWithBadge = (n: string) =>
       screen
         .getAllByRole("tab")
-        .filter((el) => within(el).queryByText(`(${n})`) !== null);
+        .filter((el) => within(el).queryByText(n) !== null);
     await waitFor(() => expect(tabsWithBadge("8")).toHaveLength(1));
     expect(tabsWithBadge("5")).toHaveLength(1);
     expect(tabsWithBadge("3")).toHaveLength(1);
-    // Số 0 hiện trên thẻ KPI (OTHER_RECEIPT, ADJUSTMENT)
-    expect(tabsWithBadge("0")).toHaveLength(2);
+    expect(tabsWithBadge("0")).toHaveLength(0);
   });
 
   it("mở phiếu nhập mua hàng bằng ?receipt= (drawer đầy đủ của core)", async () => {

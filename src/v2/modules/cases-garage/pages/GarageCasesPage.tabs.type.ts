@@ -8,6 +8,8 @@ export interface GarageCasesTabsInput {
   /** Tab Tiếp nhận xe do module khác dựng; ép kiểu dòng vì khung không trộn dòng giữa các tab. */
   receptionsTab?: V2ModuleTab<GarageCaseListItem>;
   casesTab: V2ModuleTab<GarageCaseListItem>;
+  /** Tab phiếu đồng bộ từ TK2 KGara (mã GN-*), đặt ngay sau Phiếu dịch vụ. */
+  ojTab?: V2ModuleTab<GarageCaseListItem>;
   canReadWorkshop: boolean;
   /** Chi nhánh ERP đang chọn ở shell, truyền cho tab Tiến độ xưởng. */
   branchId?: string;

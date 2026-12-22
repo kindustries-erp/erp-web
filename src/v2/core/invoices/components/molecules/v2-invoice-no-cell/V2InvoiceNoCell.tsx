@@ -7,12 +7,21 @@ import {
   V2Tooltip,
 } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { isOriginalInvoiceUnknown } from "../../../domain/rules/invoiceRelation.rule";
+import {
+  InvoiceRelationLine,
+  InvoiceUnknownOriginal,
+} from "../invoice-relation-line";
 import type { V2InvoiceNoCellProps } from "./V2InvoiceNoCell.type";
 
-/** Ô Số / Ký hiệu hóa đơn V2: nút Eye mở chi tiết + 2 dòng Số HĐ & Ký hiệu kèm nút copy độc lập. */
+/** Số liên kết hiện trong ô; nhiều hơn thì xem trong drawer. */
+const MAX_RELATIONS = 2;
+
+/** Ô Số / Ký hiệu hóa đơn V2: nút Eye mở chi tiết, Số HĐ, Ký hiệu kèm nút copy, và hóa đơn liên quan. */
 export const V2InvoiceNoCell: React.FC<V2InvoiceNoCellProps> = ({
   invoice,
   onOpen,
+  onOpenRelated,
 }) => {
   const { t } = useV2Translation();
   const invoiceNo = invoice.invoiceNo?.trim() || "";
@@ -31,22 +40,11 @@ export const V2InvoiceNoCell: React.FC<V2InvoiceNoCellProps> = ({
     onOpen();
   };
 
-  let invoiceTooltip = invoiceNo
+  const invoiceTooltip = invoiceNo
     ? `${t("v2.invoices.columns.invoiceNoPrefix", "Số HĐ")}: ${invoiceNo}`
     : "—";
-  if (invoice.relatedInvoiceNo) {
-    const status = String(invoice.taxInvoiceStatus ?? "");
-    const prefix =
-      status === "3"
-        ? t("v2.invoices.columns.relatedAdj", "Điều chỉnh cho HĐ")
-        : status === "2"
-          ? t("v2.invoices.columns.relatedRep", "Thay thế cho HĐ")
-          : t("v2.invoices.columns.relatedOther", "Liên quan HĐ");
-    const relSerial = invoice.relatedSerialNo
-      ? ` - ${invoice.relatedSerialNo}`
-      : "";
-    invoiceTooltip += ` (${prefix}: ${invoice.relatedInvoiceNo}${relSerial})`;
-  }
+  const relations = invoice.relations ?? [];
+  const hiddenCount = relations.length - MAX_RELATIONS;
 
   const viewDetailLabel = t(
     "v2.invoices.columns.viewDetail",
@@ -109,6 +107,20 @@ export const V2InvoiceNoCell: React.FC<V2InvoiceNoCellProps> = ({
             className="h-4 w-4 shrink-0 p-0 opacity-0 transition-opacity group-hover/serial:opacity-100 focus-visible:opacity-100"
           />
         </div>
+      )}
+
+      {isOriginalInvoiceUnknown(invoice) && <InvoiceUnknownOriginal />}
+      {relations.slice(0, MAX_RELATIONS).map((relation) => (
+        <InvoiceRelationLine
+          key={`${relation.role}-${relation.id ?? relation.invoiceNo}`}
+          relation={relation}
+          onOpen={onOpenRelated}
+        />
+      ))}
+      {hiddenCount > 0 && (
+        <V2Text as="span" variant="caption" color="muted">
+          +{hiddenCount}
+        </V2Text>
       )}
     </div>
   );

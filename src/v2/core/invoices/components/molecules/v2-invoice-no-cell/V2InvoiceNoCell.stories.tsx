@@ -29,8 +29,18 @@ export const AdjustedInvoice: Story = {
       invoiceNo: "0001235",
       serialNo: "C26TGA",
       taxInvoiceStatus: 3,
-      relatedInvoiceNo: "0001200",
-      relatedSerialNo: "C26TGA",
+      relations: [{ role: "ADJUSTS", id: "inv-1", invoiceNo: "0001200" }],
+    },
+  },
+};
+
+export const UnknownOriginal: Story = {
+  args: {
+    invoice: {
+      id: "inv-4",
+      invoiceNo: "0001236",
+      serialNo: "C26TGA",
+      taxInvoiceStatus: 2,
     },
   },
 };

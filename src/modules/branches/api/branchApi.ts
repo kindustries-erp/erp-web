@@ -6,12 +6,16 @@ export interface Branch {
   code: string;
   name: string;
   is_active?: boolean;
+  /** Mã số 2 chữ số, phần XX trong mã tài khoản con; null là chưa đặt */
+  branchNo?: string | null;
 }
 
 export interface CreateBranchDto {
   code: string;
   name: string;
   is_active?: boolean;
+  /** Bỏ qua thì giữ nguyên; null là xóa mã số */
+  branchNo?: string | null;
 }
 
 export type UpdateBranchDto = Partial<CreateBranchDto>;
@@ -23,6 +27,7 @@ function normalizeBranch(item: any): Branch {
     name: item.name ?? item.branch_name ?? "",
     // API v2 trả isActive; giữ fallback is_active cho phản hồi cũ.
     is_active: (item.isActive ?? item.is_active) !== false,
+    branchNo: item.branchNo ?? null,
   };
 }
 
@@ -69,4 +74,28 @@ export async function updateBranchApi(
 
 export async function deleteBranchApi(id: string): Promise<void> {
   await axiosInstance.delete(`/api/v2/branches/${id}`);
+}
+
+/** Chi nhánh garage điền sẵn cho chứng từ mới. */
+export interface GarageDefaultBranch {
+  id: string;
+  name: string;
+}
+
+const GARAGE_DEFAULT_URL = "/api/v2/branches/garage-default";
+
+export async function getGarageDefaultBranchApi(): Promise<GarageDefaultBranch> {
+  const { data } =
+    await axiosInstance.get<GarageDefaultBranch>(GARAGE_DEFAULT_URL);
+  return data;
+}
+
+export async function setGarageDefaultBranchApi(
+  branchId: string,
+): Promise<GarageDefaultBranch> {
+  const { data } = await axiosInstance.put<GarageDefaultBranch>(
+    GARAGE_DEFAULT_URL,
+    { branchId },
+  );
+  return data;
 }

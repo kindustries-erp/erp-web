@@ -53,7 +53,7 @@ export function GarageWorkshopMobileList<C extends WorkshopCaseView>({
   return (
     <V2Stack gap="sm" data-testid="workshop-mobile-list">
       <V2TabBar
-        variant={V2TabBarVariant.PILL}
+        variant={V2TabBarVariant.HEADER}
         tabs={tabs}
         activeTabKey={status}
         onTabChange={(k) => setStatus(k as WorkshopCaseStatus)}

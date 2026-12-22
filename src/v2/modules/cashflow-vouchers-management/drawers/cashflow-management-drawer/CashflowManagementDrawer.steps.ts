@@ -43,7 +43,7 @@ export interface CashflowDrawerStepsInput {
   netoffSource?: NetoffSource;
 }
 
-/** Các bước của riêng tab đang mở; tab lịch sử không có. */
+/** Các bước của riêng tab đang mở; tab chứng từ và lịch sử không có. */
 export function buildCashflowDrawerSteps({
   t,
   record,
@@ -66,6 +66,7 @@ export function buildCashflowDrawerSteps({
       ["netoff", netoffState(netoffSource)],
       ["links", has(linked > 0)],
     ],
+    documents: [],
     history: [],
   };
   const entries = byTab[tab].filter(

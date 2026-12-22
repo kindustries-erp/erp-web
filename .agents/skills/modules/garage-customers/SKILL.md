@@ -25,6 +25,12 @@ Hợp đồng API: skill API `garage-customers` mục 0.
 - CCCD và MST duy nhất phía API; trùng thì API trả 409 kèm mã khách và drawer hiện toast lỗi đó.
 - Bảng: cột `customerType` (badge, lọc `headerFilter.select`) và cột `identityNumber`. View `overview` hiện Loại khách, view `all` hiện đủ cột.
 
+## 1b. Gợi ý theo loại khách và tạo khách từ phiếu (2026-12-21)
+
+- `garageCustomersApi.suggest(q, limit, customerType?)` và `useCustomerNameSearch(name, { customerType })`. Có `customerType` thì gọi API với `limit` 20 ngay cả khi chưa gõ gì, để dropdown liệt kê sẵn. Khóa cache `nameSuggest(q, customerType)`.
+- Drawer khách nhận `initialForm` (chỉ áp dụng khi tạo mới, mount lại mỗi lần mở) để điền sẵn tên, SĐT và loại khách.
+- Phiếu dịch vụ dùng `GarageCaseCustomerCreateDrawer` (`core/cases-garage/.../garage-case-customer-create`), mở từ nút "+" của ô Khách hàng và ô Bên bảo hiểm. Nút chỉ hiện khi có quyền `garage_customers:create`.
+
 ## 2. Route và quyền
 
 - PageKey `garage-customer-profiles`, URL `/garage-customer-profiles`, menu Garage. Mở theo quyền `garage_customers:read` (từ 2026-12-14, KINDU-4625), không chặn theo email admin: route trong `App.tsx` không bọc `adminOnly`, nav V2 không có `adminOnly`, nav adapter chỉ kiểm quyền. Trang tự chặn bằng `V2PermissionGate` (thiếu quyền thì 403); Thêm/Sửa/Xóa theo quyền create/update/delete.

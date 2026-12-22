@@ -1,6 +1,6 @@
 import type * as React from "react";
 import type { CashflowVoucherRecord } from "@/v2/core/cashflow-vouchers";
-import type { V2ModuleTab } from "@/v2/shared/components";
+import type { V2DropdownItem, V2ModuleTab } from "@/v2/shared/components";
 import type { V2TabTooltipRow } from "@/v2/shared/components/molecules/v2-tab-bar";
 import type { GarageCashflowDrawerState } from "../../drawers/garage-cashflow-drawer";
 
@@ -11,6 +11,8 @@ export interface GarageCashflowExtension {
   /** Nút header khi tab đang mở thuộc phần mở rộng; `null` thì không có nút. */
   actions: React.ReactNode;
   overlays: React.ReactNode;
+  /** Mục gắn vào nhóm Tra cứu của menu header trên các tab thu chi (Tổng quan, Phiếu thu chi). */
+  lookupItems?: V2DropdownItem[];
   /** Làm mới số liệu tab của phần mở rộng khi bấm Làm mới. */
   onRefresh?: () => void;
   /** Phần góp vào tab Tổng quan: khối nội dung, dòng tooltip và tham số URL cần giữ. */

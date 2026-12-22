@@ -4,7 +4,7 @@ import { V2_TONE_SOFT_CLASS, V2Tone } from "@/v2/shared/constants/v2Tone";
 import { cn } from "@/v2/shared/utils/cn";
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-md border font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ring-offset-background",
+  "inline-flex items-center justify-center rounded-md border font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ring-offset-background",
   {
     variants: {
       variant: {

@@ -192,6 +192,18 @@ export const buildGarageCaseRowActions =
                 },
                 {
                   label: t(
+                    "v2.garageCasePrint.menu.insuranceSettlement",
+                    "Quyết toán lệnh",
+                  ),
+                  icon: <Printer className={ICON} />,
+                  onClick: () =>
+                    ctx.onPrint!(
+                      item,
+                      GarageCasePrintKind.INSURANCE_SETTLEMENT,
+                    ),
+                },
+                {
+                  label: t(
                     "v2.garageCasePrint.menu.expectedProfit",
                     "Lợi nhuận dự kiến",
                   ),

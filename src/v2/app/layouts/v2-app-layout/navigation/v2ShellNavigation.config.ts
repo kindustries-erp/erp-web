@@ -1,4 +1,5 @@
 import {
+  Home,
   Boxes,
   Users,
   FileText,
@@ -42,6 +43,8 @@ export interface V2ShellNavItemDef {
   adminOnly?: boolean;
   /** Mục cá nhân hóa: mở cho mọi user đăng nhập, ẩn khi đang đăng nhập hộ */
   personalOnly?: boolean;
+  /** Trang chủ: không cần quyền riêng, chỉ hiện khi người dùng có ít nhất một trang được phép */
+  landing?: boolean;
   /** Đánh dấu mục phiên bản V2 để chèn divider ngăn cách với V1 trong menu */
   isV2?: boolean;
   children?: V2ShellNavItemDef[];
@@ -68,6 +71,14 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
   {
     id: "sec-dashboard",
     items: [
+      {
+        id: "home",
+        labelKey: "v2.nav.items.home",
+        fallback: "Trang chủ",
+        icon: Home,
+        href: "/",
+        landing: true,
+      },
       // Tạm thời tắt page Tổng quan (/dashboard), giữ Tổng quan Quản trị (v2)
       {
         id: "admin-dashboard-v2",
@@ -298,11 +309,11 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
     fallback: "GARAGE",
     items: [
       {
-        id: "garage-cases",
-        labelKey: "v2.nav.items.garageCases",
-        fallback: "Hoạt động garage",
+        id: "garage-cases-legacy",
+        labelKey: "v2.nav.items.garageCasesLegacy",
+        fallback: "Hoạt động garage (legacy)",
         icon: Car,
-        href: "/garage-cases",
+        href: "/garage-cases-legacy",
         permission: {
           collection: V2ErpResource.GARAGE,
           action: V2ErpAction.READ,
@@ -310,11 +321,10 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
       },
       {
         id: "cases-garage",
-        labelKey: "v2.nav.items.garageCasesV2",
-        fallback: "Hoạt động garage (v2)",
+        labelKey: "v2.nav.items.garageCases",
+        fallback: "Hoạt động garage",
         icon: Car,
         href: "/cases-garage",
-        adminOnly: true,
         isV2: true,
         permission: {
           collection: V2ErpResource.GARAGE,
@@ -322,22 +332,22 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         },
       },
       {
-        id: "garage-cashflow",
-        labelKey: "v2.nav.items.garageCashflow",
-        fallback: "Thu chi garage",
+        id: "garage-cashflow-legacy",
+        labelKey: "v2.nav.items.garageCashflowLegacy",
+        fallback: "Thu chi garage (legacy)",
         icon: Wallet,
-        href: "/garage-cashflow",
+        href: "/garage-cashflow-legacy",
         permission: {
           collection: V2ErpResource.GARAGE_CASHFLOW,
           action: V2ErpAction.READ,
         },
       },
       {
-        id: "garage-debts",
-        labelKey: "v2.nav.items.garageDebts",
-        fallback: "Công nợ garage",
+        id: "garage-debts-legacy",
+        labelKey: "v2.nav.items.garageDebtsLegacy",
+        fallback: "Công nợ garage (legacy)",
         icon: Users,
-        href: "/garage-debts",
+        href: "/garage-debts-legacy",
         permission: {
           collection: V2ErpResource.GARAGE_DEBTS,
           action: V2ErpAction.READ,
@@ -370,14 +380,24 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
       },
       {
         id: "cashflow-garage",
-        labelKey: "v2.nav.items.garageCashflowV2",
-        fallback: "Tài chính garage (v2)",
+        labelKey: "v2.nav.items.garageCashflow",
+        fallback: "Tài chính garage",
         icon: Wallet,
         href: "/cashflow-garage",
-        adminOnly: true,
         isV2: true,
         permission: {
           collection: V2ErpResource.GARAGE_CASHFLOW,
+          action: V2ErpAction.READ,
+        },
+      },
+      {
+        id: "garage-opex-legacy",
+        labelKey: "v2.nav.items.garageOpexLegacy",
+        fallback: "Chi phí vận hành Garage (legacy)",
+        icon: Receipt,
+        href: "/garage-opex-legacy",
+        permission: {
+          collection: V2ErpResource.GARAGE,
           action: V2ErpAction.READ,
         },
       },
@@ -387,18 +407,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         fallback: "Chi phí vận hành Garage",
         icon: Receipt,
         href: "/garage-opex",
-        permission: {
-          collection: V2ErpResource.GARAGE,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
-        id: "garage-opex-v2",
-        labelKey: "v2.nav.items.garageOpexV2",
-        fallback: "Chi phí vận hành Garage (v2)",
-        icon: Receipt,
-        href: "/garage-opex-v2",
-        adminOnly: true,
+        isV2: true,
         permission: {
           collection: V2ErpResource.GARAGE,
           action: V2ErpAction.READ,
@@ -484,11 +493,12 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
     fallback: "KẾ TOÁN",
     items: [
       {
-        id: "cashflow",
+        id: "cashflow-legacy",
         labelKey: "v2.nav.items.cashflow",
-        fallback: "Dòng tiền",
+        fallback: "Dòng tiền (legacy)",
         icon: Wallet,
-        href: "/cashflow",
+        href: "/cashflow-legacy",
+        adminOnly: true,
         permission: [
           {
             collection: V2ErpResource.BANK_STATEMENTS,
@@ -501,12 +511,11 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         ],
       },
       {
-        id: "cashflow-management-v2",
-        labelKey: "v2.nav.items.cashflowManagementV2",
-        fallback: "Sao kê & sổ quỹ (v2)",
+        id: "cashflow-management",
+        labelKey: "v2.nav.items.cashflowManagement",
+        fallback: "Sao kê & sổ quỹ",
         icon: Wallet,
-        href: "/cashflow-management-v2",
-        adminOnly: true,
+        href: "/cashflow-management",
         permission: [
           {
             collection: V2ErpResource.BANK_STATEMENTS,

@@ -11,6 +11,12 @@ interface BranchRowDto {
   name: string;
 }
 
+/** Chi nhánh điền sẵn trên form */
+export interface V2DefaultBranch {
+  id: string;
+  name: string;
+}
+
 /** Chi nhánh cho ô chọn: `GET /branches`, trả `{ items }` hoặc `{ data }` tùy bản API */
 export const v2BranchOptionsApi = {
   listBranchOptions: async (): Promise<V2BranchOption[]> => {
@@ -22,5 +28,12 @@ export const v2BranchOptionsApi = {
     });
     const rows = data.items ?? data.data ?? [];
     return rows.map((b) => ({ value: b.id, label: `${b.code} — ${b.name}` }));
+  },
+  /** Chi nhánh mặc định của chứng từ garage, do server quyết định */
+  garageDefault: async (): Promise<V2DefaultBranch> => {
+    const { data } = await v2HttpClient.get<V2DefaultBranch>(
+      "/api/v2/branches/garage-default",
+    );
+    return data;
   },
 };

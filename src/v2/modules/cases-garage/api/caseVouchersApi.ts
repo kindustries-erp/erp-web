@@ -1,3 +1,4 @@
+import { flowRequest } from "@/v2/shared/api/flowResult";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import type {
   CaseVoucherListResponse,
@@ -24,15 +25,7 @@ export const caseVouchersApi = {
     return data;
   },
 
-  create: async (
-    payload: CreateCaseVoucherPayload,
-    branchId?: string,
-  ): Promise<CaseVoucherRow> => {
-    const { data } = await v2HttpClient.post<CaseVoucherRow>(
-      BASE,
-      payload,
-      branchHeaders(branchId),
-    );
-    return data;
-  },
+  /** `data` là phiếu mới, `balances` là số dư nợ của phiếu dịch vụ sau khi ghi. */
+  create: (payload: CreateCaseVoucherPayload) =>
+    flowRequest<CaseVoucherRow>({ url: BASE, body: payload }),
 };

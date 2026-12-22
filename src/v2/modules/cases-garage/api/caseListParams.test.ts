@@ -61,4 +61,14 @@ describe("toCaseListParams", () => {
     );
     expect(params.column_filters).toBeUndefined();
   });
+
+  it("gửi caseSource của tab, bỏ trống thì không có khóa", () => {
+    const query = createInitialQuery({ pageSize: 20 });
+    expect(
+      toCaseListParams(query, GarageCaseStatusGroup.ALL, "KGARA_OJ").caseSource,
+    ).toBe("KGARA_OJ");
+    expect(
+      JSON.parse(JSON.stringify(toCaseListParams(query))),
+    ).not.toHaveProperty("caseSource");
+  });
 });

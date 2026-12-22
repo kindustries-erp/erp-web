@@ -14,9 +14,11 @@ export const V2UniversalSearchGroupHeader: React.FC<
   const { t } = useV2Translation();
 
   const label =
-    section === "open-tab"
-      ? t("v2.universalSearch.groupOpenTabs", "Tab đang mở")
-      : t("v2.universalSearch.groupMenu", "Menu");
+    section === "calculator"
+      ? t("v2.universalSearch.groupCalculator", "Máy tính")
+      : section === "open-tab"
+        ? t("v2.universalSearch.groupOpenTabs", "Tab đang mở")
+        : t("v2.universalSearch.groupMenu", "Menu");
 
   return (
     <div

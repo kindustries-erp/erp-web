@@ -9,7 +9,7 @@ import type { useV2ShellNavSections } from "@/v2/app/layouts/v2-app-layout/navig
 
 export const PAGE_KEY_NAV_ALIASES: Partial<Record<PageKey, string>> = {
   "erp-permissions-core": "permission",
-  "garage-dashboard": "garage-cases",
+  "garage-dashboard": "garage-cases-legacy",
 };
 
 /** Breadcrumb theo cây menu; bấm một cấp mở popover menu của cấp đó. */

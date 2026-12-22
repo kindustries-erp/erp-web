@@ -56,6 +56,39 @@ describe("buildGarageCasesToolbarCreate", () => {
     ]);
     expect(create?.actions?.[1].hidden).toBe(true);
   });
+
+  it("có Đối chiếu thu chi trong nhóm Tra cứu khi truyền onOpenReconcile", () => {
+    const onOpenReconcile = vi.fn();
+    const create = buildGarageCasesToolbarCreate({
+      t,
+      canCreate: true,
+      onCreate: vi.fn(),
+      onOpenExport: vi.fn(),
+      onOpenReconcile,
+    });
+    const lookup = create!.actions![0];
+    expect(lookup.items.map((i) => i.label)).toEqual([
+      "Xuất Excel",
+      "Đối chiếu thu chi",
+    ]);
+    lookup.items[1].onClick?.();
+    expect(onOpenReconcile).toHaveBeenCalledTimes(1);
+  });
+
+  it("có sync thì nút chính là đồng bộ, ẩn nhóm Thêm phiếu khi không cho tạo", () => {
+    const onSync = vi.fn();
+    const create = buildGarageCasesToolbarCreate({
+      t,
+      canCreate: false,
+      onCreate: vi.fn(),
+      onOpenExport: vi.fn(),
+      sync: { label: "Đồng bộ phiếu OJ từ KGara", onClick: onSync },
+    });
+    expect(create?.label).toBe("Đồng bộ phiếu OJ từ KGara");
+    create?.onClick?.();
+    expect(onSync).toHaveBeenCalledTimes(1);
+    expect(create?.actions?.[1].hidden).toBe(true);
+  });
 });
 
 describe("buildGarageCasesBulkActions", () => {

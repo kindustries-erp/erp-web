@@ -104,10 +104,10 @@ export const garageCustomersApi: GarageCustomerApi = {
   remove: async (id) => {
     await v2HttpClient.delete(`${GARAGE_CUSTOMERS_BASE}/${id}`);
   },
-  suggest: (q, limit = 8) =>
+  suggest: (q, limit = 8, customerType) =>
     one<GarageCustomerRecord[]>(
       v2HttpClient.get(`${GARAGE_CUSTOMERS_BASE}/suggest`, {
-        params: { q, limit },
+        params: customerType ? { q, limit, customerType } : { q, limit },
       }),
     ),
   lookup: (phone) =>

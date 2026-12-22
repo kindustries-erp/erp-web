@@ -58,6 +58,8 @@ Drawer V2 (`V2DrawerSheet`, `src/v2/shared/components/molecules/v2-drawer-sheet/
 
 Khi đổi token, kiểm tra cả light và dark.
 
+- **Độ mờ trên màu theme** (2026-12-21, KINDU-5759): màu trong `tailwind.config.js` là `var(--x)`, được bọc bằng `withAlpha` (`color-mix(in srgb, var(--x) calc(<alpha-value> * 100%), transparent)`), nên `border-border/50`, `bg-primary/10`, `border-destructive/30` có CSS thật. Trước đó Tailwind bỏ qua mọi class `/NN` trên màu theme (khoảng 2.200 chỗ) và `border` trần lấy xám mặc định `#e5e7eb`, thành viền trắng trên nền tối. `borderColor.DEFAULT` là `var(--border)`. Thêm màu theme mới thì khai trong `withAlpha({...})`, không khai ngoài.
+
 ## 5. Breadcrumb, đăng nhập và khôi phục tab (2026-12-05)
 
 - Bấm một cấp breadcrumb mở popover các mục **ngang hàng** với cấp đó (`V2BreadcrumbMenu`): phân hệ → mọi phân hệ được phép (phân hệ không nhãn góp thẳng trang của nó); nhóm → các mục cùng cấp trong phân hệ; trang hiện hành → các trang cùng cấp. Cấp đang đứng có mục con thì dùng hai cột `V2BreadcrumbCascade` (trái: cùng cấp; phải: mục con của mục đang rê, focus hoặc chọn); còn lại dùng `V2TopNavMegaMenu`. Popover tự focus mục đầu khi mở, nên cascade chỉ đổi cột phải khi focus đi giữa các mục cột trái.

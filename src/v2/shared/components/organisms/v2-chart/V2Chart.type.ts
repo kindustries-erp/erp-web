@@ -62,6 +62,10 @@ export interface V2ComboChartProps extends V2ChartBaseProps {
   series: V2ComboSeries[];
   stacked?: boolean;
   secondaryFormatValue?: (value: number) => string;
+  /** Định dạng số riêng cho tooltip (mặc định dùng `formatValue`) */
+  tooltipFormatValue?: (value: number) => string;
+  /** Dòng chân trang bổ sung trong tooltip (công thức tính, tổng cộng...) */
+  tooltipFooter?: (periodIndex: number) => string[];
   /** Chiều rộng tối thiểu cho mỗi cột (px) để kích hoạt cuộn ngang khi có nhiều kỳ */
   minColumnWidth?: number;
   onBarClick?: (periodIndex: number, datasetIndex: number, event: any) => void;

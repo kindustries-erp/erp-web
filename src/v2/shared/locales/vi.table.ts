@@ -50,6 +50,7 @@ export const v2ViTable = {
   clearColumnFilter: "Xóa lọc cột {{label}}",
   quickFilterPlaceholder: "Chọn nhanh nhóm...",
   quickFilterAll: "Tất cả",
+  linkedClearAll: "Bỏ chọn tất cả",
   filterCount: "Bộ lọc ({{count}})",
   clearAllFilters: "Xóa bộ lọc ({{count}})",
   blank: "(Trống)",

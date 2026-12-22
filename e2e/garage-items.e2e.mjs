@@ -35,9 +35,10 @@ try {
     .waitFor({ timeout: 15000 });
   await page.waitForTimeout(800);
   check(
-    "G2 chế độ xem hiện dòng Mã hàng và Đơn giá",
+    "G2 chế độ xem hiện dòng Mã hàng, Giá mua và Giá bán",
     (await drawer.getByText("Mã hàng", { exact: true }).count()) > 0 &&
-      (await drawer.getByText("Đơn giá", { exact: true }).count()) > 0,
+      (await drawer.getByText("Giá mua", { exact: true }).count()) > 0 &&
+      (await drawer.getByText("Giá bán", { exact: true }).count()) > 0,
   );
   const viewInputs =
     (await drawer.getByRole("textbox").count()) +

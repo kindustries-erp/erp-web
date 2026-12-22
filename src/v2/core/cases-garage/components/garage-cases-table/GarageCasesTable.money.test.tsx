@@ -9,6 +9,12 @@ import {
 import { resolveCaseProgress } from "./garage-case-progress-cell";
 import { formatMargin, marginBandClass } from "./garage-case-margin-badge";
 import { caseItem, columnContext } from "./mocks/garageCaseColumns.fixture";
+import {
+  PAYABLE_SOFT_TINT,
+  PAYABLE_TINT,
+  RECEIVABLE_SOFT_TINT,
+  RECEIVABLE_TINT,
+} from "./garageCaseTint";
 
 /** `toHaveTextContent` đổi khoảng trắng không ngắt thành khoảng trắng thường ở phần nhận được. */
 const money = (value: number) => formatGarageMoney(value)!.replace(/\s/g, " ");
@@ -28,17 +34,22 @@ const unfinished = caseItem({
 });
 
 describe("cột tài chính", () => {
-  it("dòng tổng gửi đúng 9 khóa API, trong giới hạn 10; VAT không có tổng", () => {
+  it("dòng tổng gửi đúng các khóa tổng của API; cột Có VAT không có tổng", () => {
     expect(
       columns
         .filter((c) => c.summary && c.summary.variant !== "label")
         .map((c) => c.key),
     ).toEqual([
+      "partsAmount",
+      "serviceAmount",
+      "discountAmount",
+      "preTaxAmount",
+      "vatAmount",
       "revenue",
       "cost",
       "profit",
-      "customerOutstandingAmount",
-      "insurerOutstandingAmount",
+      "customerReceivableAmount",
+      "insurerReceivableAmount",
       "totalAmountWithTax",
       "outstandingAmount",
       "costProgress",
@@ -73,17 +84,54 @@ describe("cột tài chính", () => {
     expect(container).toHaveTextContent(money(0));
   });
 
-  it("tổng phải thu: dòng chính còn thu, dòng phụ đã thu kèm %, dòng cuối tổng", () => {
+  it("tổng phải thu: chỉ hiện số tổng, không còn lại, đã thu hay %", () => {
     const { container } = render(
       <>{column(Key.RECEIVABLE_PROGRESS).cell(caseItem(), 0)}</>,
     );
-    expect(container).toHaveTextContent(money(600_000));
-    expect(container).toHaveTextContent(`Đã thu ${money(400_000)}`);
-    expect(container).toHaveTextContent("40%");
-    expect(container).toHaveTextContent(`Tổng ${money(1_000_000)}`);
+    expect(container).toHaveTextContent(new RegExp(`^${money(1_000_000)}$`));
+    expect(container).not.toHaveTextContent("Đã thu");
+    expect(container).not.toHaveTextContent("%");
   });
 
-  it("phải thu KH theo bên: còn lại, đã thu, tổng; có popup khi đã thu", () => {
+  it("tổng phải trả: chỉ hiện số tổng, không còn lại, đã trả hay %", () => {
+    const { container } = render(
+      <>{column(Key.PAYABLE_PROGRESS).cell(caseItem(), 0)}</>,
+    );
+    expect(container).toHaveTextContent(new RegExp(`^${money(450_000)}$`));
+    expect(container).not.toHaveTextContent("Đã trả");
+    expect(container).not.toHaveTextContent("%");
+  });
+
+  it("4 cột tách phải trả đứng ngay trước Tổng phải trả; hiện số API trả, null thì gạch ngang", () => {
+    const keys = columns.map((c) => c.key);
+    const at = keys.indexOf(Key.PAYABLE_PROGRESS);
+    expect(keys.slice(at - 4, at)).toEqual([
+      Key.PAYABLE_PARTS,
+      Key.PAYABLE_OUTSOURCE,
+      Key.PAYABLE_COMMISSION,
+      Key.PAYABLE_OTHER,
+    ]);
+    const row = caseItem({
+      payablePartsAmount: 300_000,
+      payableOutsourceAmount: 100_000,
+      payableCommissionAmount: 0,
+      payableOtherAmount: 50_000,
+    });
+    const text = (key: Key, item = row) =>
+      render(<>{column(key).cell(item, 0)}</>).container.textContent?.replace(
+        /\s/g,
+        " ",
+      );
+    expect(text(Key.PAYABLE_PARTS)).toBe(money(300_000));
+    expect(text(Key.PAYABLE_COMMISSION)).toBe(money(0));
+    expect(text(Key.PAYABLE_OTHER, caseItem())).toBe("—");
+    expect(column(Key.PAYABLE_PARTS).label).toBe("PT kho");
+    expect(column(Key.PAYABLE_PARTS).tooltip).toBe("Phụ tùng kho (1541)");
+    expect(column(Key.PAYABLE_PARTS).filter?.linkedSelect).toBeUndefined();
+    expect(column(Key.PAYABLE_PARTS).summary).toBeUndefined();
+  });
+
+  it("phải thu KH theo bên: chỉ số phải thu, lọc theo số phải thu; có popup khi đã thu", () => {
     const renderPaymentDetails = vi.fn(() => <span>phiếu</span>);
     const cols = buildGarageCaseColumns(
       columnContext({ renderPaymentDetails }),
@@ -96,7 +144,30 @@ describe("cột tài chính", () => {
     );
     expect(
       screen.getByRole("button", { name: "Phiếu thu chi" }),
-    ).toHaveTextContent(money(600_000));
+    ).toHaveTextContent(new RegExp(`^${money(1_000_000)}$`));
+    expect(kh.key).toBe("customerReceivableAmount");
+  });
+
+  it("Tổng phải thu, Tổng phải trả có ô chọn tình trạng thu/chi ghi vào khóa phụ của API", () => {
+    const receivable = column(Key.RECEIVABLE_PROGRESS).filter!.linkedSelect!;
+    expect(receivable.filterKey).toBe("receivableStatus");
+    expect(receivable.options.map((o) => [o.value, o.label])).toEqual([
+      ["UNPAID", "Chưa thu"],
+      ["PARTIAL", "Thu 1 phần"],
+      ["PAID", "Đã thu hết"],
+      ["OVER", "Thu dư"],
+    ]);
+    expect(receivable.multiple).toBe(true);
+    const payable = column(Key.PAYABLE_PROGRESS).filter!.linkedSelect!;
+    expect(payable.multiple).toBe(true);
+    expect(payable.filterKey).toBe("payableStatus");
+    expect(payable.options.map((o) => o.label)).toEqual([
+      "Chưa trả",
+      "Trả 1 phần",
+      "Đã trả hết",
+      "Trả dư",
+    ]);
+    expect(column(Key.OUTSTANDING).filter!.linkedSelect).toBeUndefined();
   });
 
   it("phải thu BH không có phần BH thì gạch ngang", () => {
@@ -138,6 +209,32 @@ describe("cột tài chính", () => {
       "opacity-50",
     );
     expect(getGarageCaseRowClassName({ status: "COMPLETED" })).toBeUndefined();
+  });
+});
+
+describe("nền nhóm thu chi", () => {
+  it("cột tổng nền đậm, các cột khác trong nhóm nền nhạt", () => {
+    const tint = (key: Key) => column(key).className;
+    expect(tint(Key.RECEIVABLE_PROGRESS)).toBe(RECEIVABLE_TINT);
+    expect(tint(Key.PAYABLE_PROGRESS)).toBe(PAYABLE_TINT);
+    for (const key of [
+      Key.CUSTOMER_RECEIVABLE,
+      Key.INSURER_RECEIVABLE,
+      Key.OUTSTANDING,
+      Key.OVER_COLLECTED,
+    ]) {
+      expect(tint(key)).toBe(RECEIVABLE_SOFT_TINT);
+    }
+    for (const key of [
+      Key.PAYABLE_PARTS,
+      Key.PAYABLE_OUTSOURCE,
+      Key.PAYABLE_COMMISSION,
+      Key.PAYABLE_OTHER,
+      Key.REMAINING_PAYABLE,
+      Key.OVER_PAID,
+    ]) {
+      expect(tint(key)).toBe(PAYABLE_SOFT_TINT);
+    }
   });
 });
 

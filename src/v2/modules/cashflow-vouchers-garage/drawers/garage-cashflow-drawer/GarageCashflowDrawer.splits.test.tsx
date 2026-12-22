@@ -26,6 +26,7 @@ vi.mock("../../api/garageCashflowCaseLookupApi", () => ({
   garageCashflowCaseLookupApi: { search },
 }));
 
+import { flowOf } from "../../test/flowOf";
 import { GarageCashflowDrawer } from "./GarageCashflowDrawer";
 import { GarageCashflowDrawerMode as Mode } from "./GarageCashflowDrawer.type";
 
@@ -131,8 +132,8 @@ describe("GarageCashflowDrawer: cấn trừ nhiều phiếu DV", () => {
       sameCase: none,
       samePlate: none,
     });
-    api.create.mockResolvedValue({ ...receipt, voucherCode: "PT-002" });
-    api.update.mockResolvedValue(receipt);
+    api.create.mockResolvedValue(flowOf({ ...receipt, voucherCode: "PT-002" }));
+    api.update.mockResolvedValue(flowOf(receipt));
   });
 
   it("tạo: chọn 2 phiếu DV, chia đều rồi theo doanh thu, lưu gửi caseSplits", async () => {

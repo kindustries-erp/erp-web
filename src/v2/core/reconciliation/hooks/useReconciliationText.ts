@@ -5,7 +5,7 @@ import {
   type ReconciliationTranslate,
 } from "../domain/rules/reconciliationText.rule";
 
-/** Phạm vi chữ của module đang dùng panel (vd. `v2.garageCaseReconciliation`). */
+/** Phạm vi chữ của module đang dùng panel (vd. `v2.reconciliationGarage`). */
 export const ReconciliationTextScope = React.createContext<string | undefined>(
   undefined,
 );

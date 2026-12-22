@@ -66,12 +66,19 @@ export function GarageItemDrawer(props: GarageItemDrawerState) {
         }
       >
         {state.viewing ? (
-          <GarageItemView form={state.form} t={t} />
+          <GarageItemView
+            form={state.form}
+            accountLabels={state.effectiveAccountLabels}
+            t={t}
+          />
         ) : (
           <GarageItemFormSections
             form={state.form}
             errorField={state.errorField}
             errorMessage={state.errorMessage}
+            groups={state.groupOptions}
+            accounts={state.accountOptions}
+            groupAccountLabels={state.groupAccountLabels}
             t={t}
             setField={state.setField}
           />

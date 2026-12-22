@@ -33,6 +33,27 @@ const textColumn = (
 });
 
 /** Cột STT do V2StandardTable tự render (`__index`), không khai báo ở đây */
+/** Cột giá (giá mua, giá bán): số canh phải, lọc theo số. */
+const priceColumn = (
+  t: Translate,
+  key: "unitPrice" | "purchasePrice",
+  fallback: string,
+  mobileSlot: "meta" | "hidden",
+): V2Column<GarageItem> => ({
+  key,
+  label: t(`v2.itemsGarage.columns.${key}`, fallback),
+  size: 130,
+  enableResizing: true,
+  align: TableColumnAlign.RIGHT,
+  mobileSlot,
+  filter: { valueType: ColumnValueType.NUMBER },
+  cell: (row) => (
+    <V2Text as="span" className="block text-right tabular-nums">
+      {formatGarageItemPrice(row[key])}
+    </V2Text>
+  ),
+});
+
 export const buildGarageItemsColumns = (
   t: Translate,
   openDetail: (id: string) => void,
@@ -56,20 +77,8 @@ export const buildGarageItemsColumns = (
   textColumn(t, "unit", "ĐVT", 90),
   textColumn(t, "itemType", "Loại", 90),
   textColumn(t, "itemGroup", "Nhóm", 120),
-  {
-    key: "unitPrice",
-    label: t("v2.itemsGarage.columns.unitPrice", "Đơn giá"),
-    size: 130,
-    enableResizing: true,
-    align: TableColumnAlign.RIGHT,
-    mobileSlot: "meta",
-    filter: { valueType: ColumnValueType.NUMBER },
-    cell: (row) => (
-      <V2Text as="span" className="block text-right tabular-nums">
-        {formatGarageItemPrice(row.unitPrice)}
-      </V2Text>
-    ),
-  },
+  priceColumn(t, "purchasePrice", "Giá mua", "hidden"),
+  priceColumn(t, "unitPrice", "Giá bán", "meta"),
   {
     key: "createdAt",
     label: t("v2.itemsGarage.columns.createdAt", "Ngày tạo"),

@@ -55,15 +55,20 @@ export const allowedActions = (status: ReceptionStatus): ReceptionAction[] => {
   }
 };
 
+/** Trạng thái phiếu dịch vụ còn ở bước Tiếp nhận (khớp `CaseStatus.INTAKE` của API). */
+const CASE_INTAKE = "INTAKE";
+
 /**
- * Tạo phiếu dịch vụ (RO) từ phiếu tiếp nhận: phiếu nháp hoặc đã nhận xe, chưa gắn RO (khớp API).
+ * Tạo phiếu dịch vụ (RO) từ phiếu tiếp nhận: phiếu nháp hoặc đã nhận xe (khớp API), và chưa gắn RO
+ * hoặc RO đang gắn còn ở Tiếp nhận (lưu form tạo RO sẽ ghi lên RO đó và chuyển sang Báo giá).
  * Mỗi lần xe vào là một phiếu tiếp nhận, một RO chỉ gắn một phiếu.
  */
 export const canCreateCase = (r: {
   status: ReceptionStatus;
   caseId: string | null;
+  caseStatus?: string | null;
 }) =>
-  !r.caseId &&
+  (!r.caseId || r.caseStatus === CASE_INTAKE) &&
   (r.status === ReceptionStatus.DRAFT || r.status === ReceptionStatus.RECEIVED);
 
 /** Nhãn mức nhiên liệu 0..4. */

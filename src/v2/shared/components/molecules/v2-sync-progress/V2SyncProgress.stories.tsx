@@ -67,3 +67,50 @@ export const Error: Story = {
     ],
   },
 };
+
+const terminalLogs: V2SyncProgressEntry[] = [
+  { at: now - 9000, message: "Phiên Cổng Thuế hợp lệ", tag: "Phiên" },
+  { at: now - 8000, message: "Lấy danh sách: 2 hóa đơn", tag: "DS" },
+  {
+    at: now - 7000,
+    message: "Thêm mới",
+    level: "success",
+    tag: "Lưu",
+    group: "1",
+    groupLabel: "HĐ 1847 · C26MSP",
+  },
+  {
+    at: now - 6000,
+    message: "Đã tải XML",
+    tag: "XML",
+    group: "1",
+    groupLabel: "HĐ 1847 · C26MSP",
+  },
+  {
+    at: now - 5000,
+    message: "Đã có, bỏ qua",
+    level: "warn",
+    tag: "Lưu",
+    group: "2",
+    groupLabel: "HĐ 1848 · C26MSP",
+  },
+  {
+    at: now - 4000,
+    message: "Không tải được XML: timeout",
+    level: "error",
+    tag: "XML",
+    group: "2",
+    groupLabel: "HĐ 1848 · C26MSP",
+  },
+  {
+    at: now,
+    message: "Hoàn tất: 1 mới, 1 đã có, 1 lỗi",
+    level: "warn",
+    tag: "Xong",
+  },
+];
+
+/** Chế độ terminal: toolbar lọc / sao chép / tự cuộn và gom dòng theo hóa đơn */
+export const Terminal: Story = {
+  args: { status: "running", progress: 60, logs: terminalLogs, terminal: true },
+};

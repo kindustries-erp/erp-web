@@ -53,6 +53,8 @@ export interface WorkflowCanvasLane extends WorkflowCanvasRect {
   icon?: WorkflowCanvasIconName;
   /** Ghi đè vị trí thanh tiêu đề; mặc định lane rất rộng thì tiêu đề bên trái, còn lại ở trên. */
   headerSide?: "top" | "left";
+  /** Chiều rộng thanh tiêu đề bên trái; mặc định 200. */
+  headerWidth?: number;
   /** "read": khung của lớp chỉ đọc, ẩn mặc định và hiện cùng nút bật luồng đọc. */
   layer?: "main" | "read";
 }
@@ -124,6 +126,8 @@ export interface WorkflowCanvasDefinition {
   corner?: WorkflowCanvasRect & { title: WorkflowCanvasText };
   /** Các luồng tự động (chỉ canvas dev): dùng cho chip làm nổi luồng và màu mũi tên. */
   flows?: WorkflowCanvasFlow[];
+  /** Chiều cao tối thiểu của thẻ; mặc định `WORKFLOW_CARD_MIN_HEIGHT`. */
+  cardMinHeight?: number;
   lanes: WorkflowCanvasLane[];
   columns: WorkflowCanvasColumn[];
   nodes: WorkflowCanvasNode[];

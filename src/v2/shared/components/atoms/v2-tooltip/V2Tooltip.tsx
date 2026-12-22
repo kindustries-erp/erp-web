@@ -16,7 +16,7 @@ export const V2Tooltip: React.FC<V2TooltipProps> = ({
   side = "top",
   align = "center",
   sideOffset = 6,
-  delayDuration = 200,
+  delayDuration = 350,
   disabled = false,
   arrow = true,
   className,
@@ -34,7 +34,11 @@ export const V2Tooltip: React.FC<V2TooltipProps> = ({
   }
 
   const root = (
-    <Tooltip open={open} onOpenChange={onOpenChange}>
+    <Tooltip
+      open={open}
+      onOpenChange={onOpenChange}
+      delayDuration={delayDuration}
+    >
       <TooltipTrigger
         asChild={asChild}
         onFocus={

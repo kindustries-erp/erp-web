@@ -14,6 +14,8 @@ export interface InvoiceSyncProgressView {
   progress: number;
   currentItem?: string;
   logs: V2SyncProgressEntry[];
+  /** Bật terminal của `V2SyncProgress` (lọc, sao chép, gom theo hóa đơn). V1 bỏ trống */
+  terminal?: boolean;
 }
 
 /**
@@ -43,6 +45,8 @@ export interface InvoiceSyncDrawerProps {
   gdtResult?: ReactNode;
   /** Luồng tải file XML (component V1, truyền qua slot) */
   xmlPanel?: ReactNode;
+  /** Dòng báo lượt đang chạy (giờ bắt đầu, người chạy), hiện trên cột trái */
+  runNotice?: ReactNode;
 
   actions: DrawerAction[];
 }

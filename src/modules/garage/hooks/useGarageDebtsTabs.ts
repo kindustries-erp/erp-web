@@ -10,7 +10,7 @@ import type { TabItem } from "@/shared/components/PageLayout";
 export { GarageDebtsTabKey };
 
 const GARAGE_DEBTS_INSTANCE_IDS = new Set([
-  "garage-debts",
+  "garage-debts-legacy",
   "garage-partners",
   "garage-customers",
 ]);
@@ -20,7 +20,7 @@ function getGarageDebtsInstanceId(): string {
   if (currentId && GARAGE_DEBTS_INSTANCE_IDS.has(currentId)) {
     return currentId;
   }
-  return "garage-debts";
+  return "garage-debts-legacy";
 }
 
 function resolveValidDebtsTab(

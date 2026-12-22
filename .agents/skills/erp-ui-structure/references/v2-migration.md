@@ -64,6 +64,8 @@ src/v2/modules/<module>/
 | Nhu cầu | Dùng | File |
 | :--- | :--- | :--- |
 | Gọi API (token, refresh 401, retry GET, mở modal 409) | `v2HttpClient` | `src/v2/shared/api/v2HttpClient.ts` |
+| Lệnh ghi của flow (cấn trừ, liên kết, hạch toán, phiếu garage, nhập hàng) | `flowRequest`, `readFlowIssues`, type `FlowResult` (tự sinh và giữ `Idempotency-Key`, không tự viết header) | `src/v2/shared/api/flowResult.ts` |
+| Hiện lỗi/cảnh báo và số dư của lệnh flow | `V2FlowIssues`, `V2FlowBalances` (i18n `v2.flowResult.*`) | `molecules/v2-flow-issues/`, `organisms/v2-flow-balances/` |
 | Thông báo lỗi từ server | `extractV2ApiError`, `isDocumentInUseError` | `src/v2/shared/utils/v2ApiError.ts` |
 | Toast | `useV2ToastStore` (+ `V2Toaster` đã mount ở `AppProviders`, hỗ trợ 4 variants glassmorphism adaptive Light/Dark theme) | `src/v2/shared/stores/useV2ToastStore.ts`, `molecules/v2-toaster/` |
 | Modal chứng từ phụ thuộc (409) | `useV2DocumentDependencyStore` (+ `V2DocumentDependencyModal` đã mount) | `src/v2/shared/stores/`, `molecules/v2-document-dependency-modal/` |

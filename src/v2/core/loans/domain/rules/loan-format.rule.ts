@@ -132,6 +132,13 @@ export function getAmortizationMethodOptions(
       ),
     },
     {
+      value: AmortizationMethod.OVERDRAFT,
+      label: t(
+        "v2.loans.methods.OVERDRAFT",
+        "Vay thấu chi (Hạn mức ngắn hạn 12 tháng, trả lãi hàng tháng)",
+      ),
+    },
+    {
       value: AmortizationMethod.MATURITY_LUMP_SUM,
       label: t(
         "v2.loans.methods.MATURITY_LUMP_SUM",

@@ -41,7 +41,7 @@ export function canvasHeaderRects(
           ? {
               x: lane.x,
               y: lane.y,
-              width: LANE_HEADER_LEFT,
+              width: lane.headerWidth ?? LANE_HEADER_LEFT,
               height: lane.height,
             }
           : {

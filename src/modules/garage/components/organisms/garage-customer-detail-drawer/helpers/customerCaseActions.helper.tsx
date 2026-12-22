@@ -1,4 +1,5 @@
 import React from "react";
+import { KGARA_SYNC_UI_ENABLED } from "@/v2/shared/constants";
 import type { ActionDropdownItem } from "@/shared/components/ActionDropdown";
 import {
   Eye,
@@ -125,7 +126,7 @@ export function buildCustomerCaseRowActions(
     {
       groupLabel: t("common:utility", "Tiện ích"),
       items: [
-        ...(callbacks.onSyncFromKgara && row.id
+        ...(KGARA_SYNC_UI_ENABLED && callbacks.onSyncFromKgara && row.id
           ? [
               {
                 label: t("customers.actions.syncKgara", "Đồng bộ lại từ KGara"),

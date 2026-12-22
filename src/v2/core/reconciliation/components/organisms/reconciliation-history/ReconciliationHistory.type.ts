@@ -16,4 +16,9 @@ export interface ReconciliationHistoryProps {
   ) => Promise<ReconciliationRevertResult | null>;
   onRevert: (batch: ReconciliationBatch) => Promise<boolean>;
   reverting: boolean;
+  /** Tải file kết quả; không truyền thì ẩn thao tác. */
+  onDownloadResult?: (batch: ReconciliationBatch) => void;
+  /** Bỏ lô chờ; không truyền thì ẩn thao tác. */
+  onDiscard?: (batch: ReconciliationBatch) => Promise<boolean>;
+  discarding?: boolean;
 }

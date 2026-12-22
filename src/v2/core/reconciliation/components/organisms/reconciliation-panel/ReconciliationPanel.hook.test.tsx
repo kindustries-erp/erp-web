@@ -43,7 +43,7 @@ describe("useReconciliationPanel", () => {
     const { result } = setup(port);
     act(() => result.current.setPage(2));
     await act(() => result.current.uploading.mutateAsync(file));
-    expect(result.current.preview).toEqual(diff);
+    expect(result.current.preview).toEqual({ ...diff, fileName: "a.xlsx" });
 
     act(() => result.current.reset());
     expect(result.current.preview).toBeNull();
@@ -71,5 +71,67 @@ describe("useReconciliationPanel", () => {
 
     await act(async () => finish(diff));
     expect(result.current.preview).toBeNull();
+  });
+
+  it("bỏ lô và file kết quả chỉ có khi port có; bỏ lô gọi port rồi trả true", async () => {
+    const plain = setup(makePort("bank"));
+    expect(plain.result.current.discard).toBeUndefined();
+    expect(plain.result.current.downloadResult).toBeUndefined();
+
+    const port = makePort("garage");
+    port.discard = vi.fn(async () => ({}));
+    port.downloadResult = vi.fn(async () => undefined);
+    const { result } = setup(port);
+    const batch = {
+      id: "b9",
+      kind: "UPLOAD" as const,
+      status: "PREVIEWED" as const,
+      dateFrom: null,
+      dateTo: null,
+      fileName: "a.xlsx",
+      changeCount: 1,
+      actorName: null,
+      createdAt: "2026-12-18T00:00:00Z",
+    };
+    await act(async () => {
+      expect(await result.current.discard!(batch)).toBe(true);
+    });
+    expect(port.discard).toHaveBeenCalledWith("b9");
+    act(() => result.current.downloadResult!(batch));
+    expect(port.downloadResult).toHaveBeenCalledWith(batch);
+  });
+
+  it("lệnh bị từ chối thì giữ issues; đổi tab thì xóa", async () => {
+    const port = makePort("bank");
+    const issue = {
+      code: "RECONCILIATION_STALE",
+      severity: "error" as const,
+      message: "đã đổi sau khi xem trước",
+      ref: null,
+      rowNumber: 8,
+    };
+    port.discard = vi.fn(async () => {
+      throw { response: { status: 400, data: { issues: [issue] } } };
+    });
+    const { result } = setup(port);
+    act(() => result.current.setTab("history"));
+    await act(async () => {
+      await result.current.discard!({
+        id: "b1",
+        kind: "UPLOAD",
+        status: "PREVIEWED",
+        dateFrom: null,
+        dateTo: null,
+        fileName: "a.xlsx",
+        changeCount: 1,
+        actorName: null,
+        createdAt: "2026-12-21T00:00:00Z",
+      });
+    });
+    expect(result.current.issues).toEqual([issue]);
+
+    act(() => result.current.setTab("file"));
+    expect(result.current.tab).toBe("file");
+    expect(result.current.issues).toEqual([]);
   });
 });

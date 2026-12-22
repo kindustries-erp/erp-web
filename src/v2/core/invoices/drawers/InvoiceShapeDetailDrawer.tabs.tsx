@@ -1,69 +1,116 @@
 import * as React from "react";
+import { FileText, History, Users } from "lucide-react";
+import type { V2TabItemData } from "@/v2/shared/components/molecules/v2-tab-bar";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import type { V2FilterOption } from "@/v2/shared/types/v2-table";
-import type { InvoiceBranchRef, InvoiceRow } from "../domain/invoice.types";
-import { InvoiceAttachmentsTab } from "./InvoiceAttachmentsTab";
-import { InvoiceDetailInfoView } from "./InvoiceDetailInfoView";
-import { InvoiceEditForm } from "./InvoiceEditForm";
-import { InvoicePartnerInfoView } from "./InvoicePartnerInfoView";
+import type { InvoiceDetailTabKey, InvoiceRow } from "../domain/invoice.types";
+import { InvoiceDetailPane } from "./InvoiceDetailPane";
+import { InvoiceDrawerSidePanel } from "./InvoiceDrawerSidePanel";
+import { InvoicePartnerPane } from "./InvoicePartnerPane";
 import type { InvoiceDrawerState } from "./InvoiceShapeDetailDrawer.hook";
+import type { InvoiceShapeDetailDrawerProps } from "./InvoiceShapeDetailDrawer.type";
 
-interface InvoiceDrawerTabsInput {
-  invoice: InvoiceRow;
-  state: InvoiceDrawerState;
-  branchOptions: V2FilterOption[];
-  branchMap?: ReadonlyMap<string, InvoiceBranchRef>;
-  netoffContent?: React.ReactNode;
-}
+const K = "v2.invoices.detail";
 
-/** Các tab của drawer hóa đơn; tab cấn trừ chỉ có khi module cấp nội dung. */
+type InvoiceDrawerTabsInput = Pick<
+  InvoiceShapeDetailDrawerProps,
+  | "branchMap"
+  | "netoffTab"
+  | "panels"
+  | "originalPdfSection"
+  | "itemsState"
+  | "onOpenInvoice"
+  | "matching"
+> &
+  Required<Pick<InvoiceShapeDetailDrawerProps, "branchOptions">> & {
+    invoice: InvoiceRow;
+    state: InvoiceDrawerState;
+    tab: InvoiceDetailTabKey;
+    onTabChange: (tab: InvoiceDetailTabKey) => void;
+  };
+
+/** Ba tab chính của drawer hóa đơn; cột phải chỉ có ở tab Chi tiết. */
 export function useInvoiceDrawerTabs({
   invoice,
   state,
+  tab,
+  onTabChange,
   branchOptions,
   branchMap,
-  netoffContent,
-}: InvoiceDrawerTabsInput) {
+  netoffTab,
+  panels = {},
+  originalPdfSection,
+  itemsState,
+  onOpenInvoice,
+  matching,
+}: InvoiceDrawerTabsInput): V2TabItemData[] {
   const { t } = useV2Translation();
+  const hasLinked = Boolean(panels.traceability || netoffTab);
 
   return [
     {
-      key: "info",
-      label: t("v2.invoices.detail.tabInfo", "Thông tin"),
-      content:
-        state.drawerMode === "edit" ? (
-          <InvoiceEditForm
-            categoryId={state.categoryId}
-            onCategoryIdChange={state.setCategoryId}
-            direction={invoice.direction}
-            branchIds={state.branchIds}
-            onBranchIdsChange={state.setBranchIds}
-            notes={state.notes}
-            onNotesChange={state.setNotes}
-            branchOptions={branchOptions}
-            isPosted={state.isPosted}
-          />
-        ) : (
-          <InvoiceDetailInfoView invoice={invoice} branchMap={branchMap} />
-        ),
+      key: "detail",
+      label: t(`${K}.tabDetail`, "Chi tiết"),
+      icon: FileText,
+      content: (
+        <InvoiceDetailPane
+          invoice={invoice}
+          tab={tab}
+          onTabChange={onTabChange}
+          lines={itemsState ?? { items: invoice.items }}
+          api={state.api}
+          attachmentCount={state.attachmentCount}
+          accounting={panels.accounting}
+          linked={
+            hasLinked ? (
+              <div className="flex flex-col gap-4">
+                {panels.traceability}
+                {netoffTab?.content}
+              </div>
+            ) : undefined
+          }
+        />
+      ),
+      rightPanel: (
+        <InvoiceDrawerSidePanel
+          invoice={invoice}
+          state={state}
+          editing={state.drawerMode === "edit" && tab !== "netoff"}
+          branchOptions={branchOptions}
+          branchMap={branchMap}
+          originalPdfSection={originalPdfSection}
+          onOpenInvoice={onOpenInvoice}
+          matching={matching}
+        />
+      ),
     },
     {
       key: "partner",
-      label: t("v2.invoices.detail.tabPartner", "Đối tượng"),
-      content: <InvoicePartnerInfoView invoice={invoice} />,
+      label:
+        invoice.direction === "OUT"
+          ? t(`${K}.tabByCustomer`, "Chi tiết theo Khách hàng")
+          : t(`${K}.tabBySupplier`, "Chi tiết theo Nhà cung cấp"),
+      icon: Users,
+      hideRightPanel: true,
+      content: (
+        <InvoicePartnerPane
+          invoice={invoice}
+          tab={tab}
+          onTabChange={onTabChange}
+          invoices={panels.partnerInvoices}
+          lines={panels.partnerLines}
+          debt={panels.partnerDebt}
+        />
+      ),
     },
-    {
-      key: "documents",
-      label: t("v2.invoices.detail.tabDocuments", "Tài liệu"),
-      badgeCount: state.attachmentCount,
-      content: <InvoiceAttachmentsTab api={state.api} />,
-    },
-    ...(netoffContent
+    ...(panels.history
       ? [
           {
-            key: "netoff",
-            label: t("v2.invoices.detail.tabNetoff", "Cấn trừ & liên kết"),
-            content: netoffContent,
+            key: "history",
+            label: t(`${K}.tabHistory`, "Lịch sử & Kiểm duyệt"),
+            icon: History,
+            badgeCount: panels.historyCount || undefined,
+            hideRightPanel: true,
+            content: panels.history,
           },
         ]
       : []),

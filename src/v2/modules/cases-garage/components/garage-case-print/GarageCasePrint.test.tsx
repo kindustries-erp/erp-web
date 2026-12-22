@@ -1,8 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, renderHook, screen } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from "@testing-library/react";
 import {
   createGarageCaseEntryDraft,
+  GarageCaseLineSet,
   GarageCasePrintKind,
+  type GarageCaseInvoiceLine,
 } from "@/v2/core/cases-garage";
 import { printCase } from "@/v2/core/cases-garage/components/garage-case-print/mocks/garageCasePrint.fixture";
 import { GarageCasePrintFrame } from "./GarageCasePrintFrame";
@@ -14,10 +22,21 @@ vi.mock("react-to-print", () => ({
 }));
 
 const exportRepairQuote = vi.hoisted(() =>
-  vi.fn(() => Promise.resolve(new Blob(["xlsx"]))),
+  vi.fn(
+    (): Promise<{ blob: Blob; fileName: string | null }> =>
+      Promise.resolve({ blob: new Blob(["xlsx"]), fileName: null }),
+  ),
 );
 vi.mock("../../api/casesApi", () => ({
   casesApi: { exportRepairQuote },
+}));
+const listInvoiceLines = vi.hoisted(() => vi.fn());
+vi.mock("../../api/caseInvoiceLinesApi", () => ({
+  caseInvoiceLinesApi: { list: listInvoiceLines },
+}));
+const showToast = vi.hoisted(() => vi.fn());
+vi.mock("@/v2/shared/stores/useV2ToastStore", () => ({
+  useV2ToastStore: { getState: () => ({ showToast }) },
 }));
 const saveBlob = vi.hoisted(() => vi.fn());
 vi.mock("@/v2/core/export-jobs", () => ({ saveBlob }));
@@ -54,7 +73,9 @@ describe("useGarageCasePrint xuất Excel", () => {
     );
     expect(handlePrint).not.toHaveBeenCalled();
     expect(result.current.kind).toBeNull();
-    expect(exportRepairQuote).toHaveBeenCalledWith(saved.id);
+    expect(exportRepairQuote).toHaveBeenCalledWith(saved.id, {
+      lineSet: undefined,
+    });
     expect(saveBlob).toHaveBeenCalledWith(
       expect.any(Blob),
       `BaoGiaSuaChua_${saved.caseCode}.xlsx`,
@@ -63,7 +84,9 @@ describe("useGarageCasePrint xuất Excel", () => {
     await act(async () =>
       result.current.print(GarageCasePrintKind.REPAIR_QUOTE_EXCEL, other),
     );
-    expect(exportRepairQuote).toHaveBeenLastCalledWith("case-khac");
+    expect(exportRepairQuote).toHaveBeenLastCalledWith("case-khac", {
+      lineSet: undefined,
+    });
   });
 });
 
@@ -85,6 +108,14 @@ describe("GarageCasePrintFrame", () => {
     kind,
     print: vi.fn(),
     record: printCase(),
+    insurance: false,
+    invoiceLines: undefined,
+    lineSetChoice: {
+      choice: null,
+      loading: false,
+      choose: vi.fn(),
+      cancel: vi.fn(),
+    },
   });
 
   it("chưa chọn loại thì không dựng gì", () => {
@@ -108,6 +139,177 @@ describe("GarageCasePrintFrame", () => {
     );
     expect(
       screen.getByTestId("garage-expected-profit-print-sheet"),
+    ).toBeTruthy();
+  });
+});
+
+const invoiceLine = (
+  patch: Partial<GarageCaseInvoiceLine> = {},
+): GarageCaseInvoiceLine => ({
+  id: "inv-1",
+  lineNumber: 1,
+  description: null,
+  productCode: "HD01",
+  productName: "Bảo dưỡng tổng quát",
+  productTypeCode: "DV",
+  unitName: "Lần",
+  quantity: 1,
+  unitPrice: 1_000_000,
+  lineDiscountAmount: null,
+  taxRate: 10,
+  amountBeforeTax: 1_000_000,
+  amountWithTax: 1_100_000,
+  sourceLineId: null,
+  ...patch,
+});
+
+describe("useGarageCasePrint khi phiếu bật hạng mục hóa đơn riêng", () => {
+  const separate = () => ({ ...printCase(), separateInvoiceLines: true });
+
+  beforeEach(() => {
+    handlePrint.mockClear();
+    exportRepairQuote.mockClear();
+    saveBlob.mockClear();
+    listInvoiceLines.mockReset();
+    showToast.mockClear();
+  });
+
+  it("báo giá A4 và Excel phải chọn bộ dòng trước; Lợi nhuận dự kiến in luôn", () => {
+    const saved = separate();
+    const { result } = renderHook(() => useGarageCasePrint(saved));
+    act(() => result.current.print(GarageCasePrintKind.REPAIR_QUOTE));
+    expect(handlePrint).not.toHaveBeenCalled();
+    expect(result.current.lineSetChoice.choice?.kind).toBe(
+      GarageCasePrintKind.REPAIR_QUOTE,
+    );
+    act(() => result.current.lineSetChoice.cancel());
+    expect(result.current.lineSetChoice.choice).toBeNull();
+    act(() => result.current.print(GarageCasePrintKind.REPAIR_QUOTE_EXCEL));
+    expect(exportRepairQuote).not.toHaveBeenCalled();
+    expect(result.current.lineSetChoice.choice?.kind).toBe(
+      GarageCasePrintKind.REPAIR_QUOTE_EXCEL,
+    );
+    act(() => result.current.print(GarageCasePrintKind.EXPECTED_PROFIT));
+    expect(handlePrint).toHaveBeenCalledTimes(1);
+  });
+
+  it("Excel gửi lineSet và ưu tiên tên file từ Content-Disposition", async () => {
+    exportRepairQuote.mockResolvedValueOnce({
+      blob: new Blob(["x"]),
+      fileName: "BaoGiaSuaChua_GR-1_HoaDon.xlsx",
+    });
+    const saved = separate();
+    const { result } = renderHook(() => useGarageCasePrint(saved));
+    act(() => result.current.print(GarageCasePrintKind.REPAIR_QUOTE_EXCEL));
+    await act(async () =>
+      result.current.lineSetChoice.choose(GarageCaseLineSet.INVOICE),
+    );
+    expect(exportRepairQuote).toHaveBeenCalledWith(saved.id, {
+      lineSet: GarageCaseLineSet.INVOICE,
+    });
+    expect(saveBlob).toHaveBeenCalledWith(
+      expect.any(Blob),
+      "BaoGiaSuaChua_GR-1_HoaDon.xlsx",
+    );
+    expect(result.current.lineSetChoice.choice).toBeNull();
+  });
+
+  it("in theo dịch vụ xuất hóa đơn: tải dòng rồi in kèm dòng", async () => {
+    const items = [invoiceLine()];
+    listInvoiceLines.mockResolvedValue({
+      items,
+      summary: { enabled: true, matched: true },
+    });
+    const saved = separate();
+    const { result } = renderHook(() => useGarageCasePrint(saved));
+    act(() => result.current.print(GarageCasePrintKind.REPAIR_QUOTE));
+    await act(async () =>
+      result.current.lineSetChoice.choose(GarageCaseLineSet.INVOICE),
+    );
+    expect(listInvoiceLines).toHaveBeenCalledWith(saved.id);
+    expect(handlePrint).toHaveBeenCalledTimes(1);
+    expect(result.current.invoiceLines).toEqual(items);
+    act(() => result.current.print(GarageCasePrintKind.REPAIR_QUOTE));
+    act(() => result.current.lineSetChoice.choose(GarageCaseLineSet.ACTUAL));
+    expect(handlePrint).toHaveBeenCalledTimes(2);
+    expect(result.current.invoiceLines).toBeUndefined();
+  });
+
+  it("chưa có dòng hoặc lệch tổng thì báo lỗi, không in", async () => {
+    listInvoiceLines.mockResolvedValueOnce({
+      items: [],
+      summary: { enabled: true, matched: false },
+    });
+    listInvoiceLines.mockResolvedValueOnce({
+      items: [invoiceLine()],
+      summary: { enabled: true, matched: false },
+    });
+    const { result } = renderHook(() => useGarageCasePrint(separate()));
+    for (let i = 0; i < 2; i += 1) {
+      act(() => result.current.print(GarageCasePrintKind.REPAIR_QUOTE));
+      await act(async () =>
+        result.current.lineSetChoice.choose(GarageCaseLineSet.INVOICE),
+      );
+    }
+    expect(handlePrint).not.toHaveBeenCalled();
+    expect(showToast).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("GarageCasePrintFrame chọn bộ dòng", () => {
+  it("có yêu cầu chọn thì hiện hộp chọn và gửi lựa chọn", () => {
+    const choose = vi.fn();
+    render(
+      <GarageCasePrintFrame
+        printer={{
+          printRef: { current: null },
+          kind: null,
+          print: vi.fn(),
+          record: printCase(),
+          insurance: false,
+          invoiceLines: undefined,
+          lineSetChoice: {
+            choice: {
+              kind: GarageCasePrintKind.REPAIR_QUOTE_EXCEL,
+              source: printCase(),
+            },
+            loading: false,
+            choose,
+            cancel: vi.fn(),
+          },
+        }}
+      />,
+    );
+    expect(screen.getByTestId("garage-case-line-set-modal")).toBeTruthy();
+    fireEvent.click(screen.getByText("Dịch vụ xuất hóa đơn"));
+    expect(choose).toHaveBeenCalledWith(GarageCaseLineSet.INVOICE);
+  });
+});
+
+describe("useGarageCasePrint Quyết toán lệnh", () => {
+  beforeEach(() => {
+    handlePrint.mockClear();
+    showToast.mockClear();
+  });
+
+  it("phiếu không phải xe bảo hiểm thì báo lỗi, không in", () => {
+    const { result } = renderHook(() => useGarageCasePrint(printCase()));
+    expect(result.current.insurance).toBe(false);
+    act(() => result.current.print(GarageCasePrintKind.INSURANCE_SETTLEMENT));
+    expect(handlePrint).not.toHaveBeenCalled();
+    expect(showToast).toHaveBeenCalledTimes(1);
+  });
+
+  it("phiếu xe bảo hiểm thì in và khung in dựng mẫu Quyết toán lệnh", () => {
+    const saved = printCase();
+    saved.quoteDetail = { ...saved.quoteDetail!, isInsuranceVehicle: true };
+    const { result } = renderHook(() => useGarageCasePrint(saved));
+    expect(result.current.insurance).toBe(true);
+    act(() => result.current.print(GarageCasePrintKind.INSURANCE_SETTLEMENT));
+    expect(handlePrint).toHaveBeenCalledTimes(1);
+    render(<GarageCasePrintFrame printer={result.current} />);
+    expect(
+      screen.getByTestId("garage-insurance-settlement-print-sheet"),
     ).toBeTruthy();
   });
 });

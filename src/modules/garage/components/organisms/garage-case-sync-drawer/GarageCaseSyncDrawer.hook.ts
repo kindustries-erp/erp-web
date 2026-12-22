@@ -23,6 +23,7 @@ export function getRecentMonthsRange(today: Date = new Date()): {
   };
 }
 
+/** @deprecated KGara đã ngừng (2026-12-20, KINDU-5634): giữ lại, không còn nút nào mở. */
 export function useGarageCaseSyncDrawerLogic(props: GarageCaseSyncDrawerProps) {
   const { open, onSuccess, mode = "all", title, description } = props;
   const { t } = useTranslation("garage");

@@ -30,8 +30,13 @@ export function useGarageCustomerDrawer(props: GarageCustomerDrawerProps) {
 
   const [mode, setMode] = React.useState(props.mode);
   const [tab, setTab] = React.useState<string>(GarageCustomerDrawerTab.INFO);
-  const [form, setForm] = React.useState(emptyGarageCustomerForm);
-  const [initial, setInitial] = React.useState(emptyGarageCustomerForm);
+  // Drawer tạo mới được mount lại mỗi lần mở, nên giá trị điền sẵn chỉ cần đọc lúc khởi tạo.
+  const startForm = (): GarageCustomerFormValue => ({
+    ...emptyGarageCustomerForm(),
+    ...(creating ? props.initialForm : undefined),
+  });
+  const [form, setForm] = React.useState(startForm);
+  const [initial, setInitial] = React.useState(startForm);
   const [errors, setErrors] = React.useState<GarageCustomerFormErrors>({});
 
   const detail = useQuery({

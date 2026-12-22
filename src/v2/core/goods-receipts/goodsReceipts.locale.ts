@@ -22,6 +22,10 @@ registerV2ModuleLocale("goodsReceipts", {
       fullyReceived: "Đơn mua đã nhận đủ hàng",
       noLines: "Đơn mua không còn dòng hàng nào để nhập",
     },
+    orderProgress: {
+      full: "Đơn mua đã nhận đủ hàng",
+      remaining: "Đơn mua còn {{count}} dòng chưa nhận đủ",
+    },
     views: { overview: "Tổng quan", all: "Tất cả cột" },
     actions: {
       view: "Xem chi tiết",
@@ -91,6 +95,11 @@ registerV2ModuleLocale("goodsReceipts", {
       amount: "Thành tiền",
       itemCodePlaceholder: "Mã SKU...",
       itemNamePlaceholder: "Tên phụ tùng...",
+      hasInvoice: "Hóa đơn",
+      invoiceYes: "Có",
+      invoiceNo: "Không",
+      allInvoiceYes: "Tất cả có hóa đơn",
+      allInvoiceNo: "Tất cả không hóa đơn",
     },
   },
   en: {
@@ -109,6 +118,10 @@ registerV2ModuleLocale("goodsReceipts", {
       notIssued: "Goods can only be received after the order is issued",
       fullyReceived: "This purchase order is already fully received",
       noLines: "This purchase order has no lines left to receive",
+    },
+    orderProgress: {
+      full: "The purchase order is fully received",
+      remaining: "Purchase order lines still to receive: {{count}}",
     },
     views: { overview: "Overview", all: "All columns" },
     actions: {
@@ -179,6 +192,11 @@ registerV2ModuleLocale("goodsReceipts", {
       amount: "Amount",
       itemCodePlaceholder: "SKU code...",
       itemNamePlaceholder: "Part name...",
+      hasInvoice: "Invoice",
+      invoiceYes: "Yes",
+      invoiceNo: "No",
+      allInvoiceYes: "All with invoice",
+      allInvoiceNo: "All without invoice",
     },
   },
 });

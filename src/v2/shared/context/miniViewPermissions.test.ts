@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import {
+  canOpenMiniViewDoc,
   canReadMiniViewDoc,
   canUpdateMiniViewDoc,
   getMiniViewPermissionRequirement,
@@ -66,5 +67,39 @@ describe("miniViewPermissions", () => {
     });
     expect(canReadMiniViewDoc("invoice")).toBe(true);
     expect(canUpdateMiniViewDoc("invoice")).toBe(true);
+  });
+
+  it("chứng từ kho Garage cần thêm quyền xem chi tiết đúng loại phiếu", () => {
+    useAuthStore.setState({
+      effectivePermissions: [
+        { collection: V2ErpResource.GARAGE_STOCK_VOUCHERS, actions: ["read"] },
+      ],
+    });
+    expect(canOpenMiniViewDoc("garage_stock_voucher", "ADJUSTMENT")).toBe(
+      false,
+    );
+    expect(canOpenMiniViewDoc("garage_stock_voucher", "OTHER_RECEIPT")).toBe(
+      false,
+    );
+    // Phiếu mua hàng dùng quyền của core goods-receipts, không thêm yêu cầu ở đây
+    expect(canOpenMiniViewDoc("garage_stock_voucher", "PURCHASE_RECEIPT")).toBe(
+      true,
+    );
+
+    useAuthStore.setState({
+      effectivePermissions: [
+        { collection: V2ErpResource.GARAGE_STOCK_VOUCHERS, actions: ["read"] },
+        {
+          collection: V2ErpResource.GARAGE_STOCK_ADJUSTMENTS,
+          actions: ["read"],
+        },
+      ],
+    });
+    expect(canOpenMiniViewDoc("garage_stock_voucher", "ADJUSTMENT")).toBe(true);
+    expect(canOpenMiniViewDoc("garage_stock_voucher", "OTHER_RECEIPT")).toBe(
+      false,
+    );
+    // Loại chứng từ khác không bị ảnh hưởng bởi tabKey
+    expect(canOpenMiniViewDoc("garage_case", "ADJUSTMENT")).toBe(false);
   });
 });

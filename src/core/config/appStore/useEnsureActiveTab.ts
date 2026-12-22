@@ -22,6 +22,7 @@ export function useEnsureActiveTab(): void {
   useLayoutEffect(() => {
     const app = useAppStore.getState();
     if (!app.isLoggedIn) return;
+    if (app.currentPage === "home") return;
     if (app.openTabs.some((t) => t.instanceId === app.currentInstanceId))
       return;
 

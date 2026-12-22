@@ -15,6 +15,7 @@ export const V2InfoHint: React.FC<V2InfoHintProps> = ({
   content,
   ariaLabel,
   title,
+  icon = AlertCircle,
   size = 14,
   className,
   "data-testid": testId = "v2-info-hint",
@@ -31,7 +32,7 @@ export const V2InfoHint: React.FC<V2InfoHintProps> = ({
         className,
       )}
     >
-      <V2Icon icon={AlertCircle} size={size} aria-hidden />
+      <V2Icon icon={icon} size={size} aria-hidden />
     </V2Button>
   );
 

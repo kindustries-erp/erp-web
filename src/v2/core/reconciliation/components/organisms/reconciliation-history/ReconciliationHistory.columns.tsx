@@ -2,6 +2,10 @@ import { V2Badge } from "@/v2/shared/components";
 import type { V2Column } from "@/v2/shared/components/organisms/v2-standard-table/V2StandardTable.type";
 import type { ReconciliationTranslate } from "../../../domain/rules/reconciliationText.rule";
 import type { ReconciliationBatch } from "../../../domain/types/reconciliation.types";
+import {
+  historyChangeText,
+  historyStatusKey,
+} from "../../../domain/rules/reconciliationHistory.rule";
 
 export function buildHistoryColumns(
   text: ReconciliationTranslate,
@@ -25,11 +29,12 @@ export function buildHistoryColumns(
     {
       key: "status",
       label: k("status"),
+      tooltip: k("statusHint"),
       size: 140,
       mobileSlot: "badge",
       cell: (row) => (
         <V2Badge size="xs" variant="outline">
-          {k(`statuses.${row.status}`)}
+          {k(`statusLabels.${historyStatusKey(row)}`)}
         </V2Badge>
       ),
     },
@@ -46,7 +51,7 @@ export function buildHistoryColumns(
       key: "changeCount",
       label: k("changes"),
       size: 110,
-      cell: (r) => r.changeCount,
+      cell: (r) => historyChangeText(r),
     },
     {
       key: "actorName",

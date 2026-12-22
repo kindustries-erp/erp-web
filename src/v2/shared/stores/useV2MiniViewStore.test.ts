@@ -122,4 +122,34 @@ describe("useV2MiniViewStore", () => {
     expect(entries[id2]?.x).toBe(40);
     expect(entries[id2]?.y).toBe(40);
   });
+
+  it("places calculator floating tool above standard drawers while keeping doc mini-views below 50, and skips bringToFront when already topmost", () => {
+    const store = useV2MiniViewStore.getState();
+    const docId = store.openMiniView({
+      docType: "invoice",
+      recordId: "inv-top",
+      title: "HD-TOP",
+    });
+    const calcId = store.openMiniView({
+      docType: "calculator",
+      recordId: "fx-570es",
+      title: "CASIO fx-570ES",
+    });
+
+    let entries = useV2MiniViewStore.getState().entries;
+    expect(entries[docId]!.zIndex).toBeGreaterThanOrEqual(30);
+    expect(entries[docId]!.zIndex).toBeLessThan(50);
+    expect(entries[calcId]!.zIndex).toBeGreaterThanOrEqual(605);
+    expect(entries[calcId]!.zIndex).toBeLessThan(615);
+
+    const prevTopSeq = useV2MiniViewStore.getState().topSeq;
+    const prevEntries = useV2MiniViewStore.getState().entries;
+    useV2MiniViewStore.getState().bringToFront(calcId);
+    expect(useV2MiniViewStore.getState().topSeq).toBe(prevTopSeq);
+    expect(useV2MiniViewStore.getState().entries).toBe(prevEntries);
+
+    useV2MiniViewStore.getState().togglePinMiniView(calcId);
+    entries = useV2MiniViewStore.getState().entries;
+    expect(entries[calcId]!.zIndex).toBeGreaterThanOrEqual(615);
+  });
 });

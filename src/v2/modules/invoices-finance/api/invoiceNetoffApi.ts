@@ -4,6 +4,7 @@ import type {
   NetoffLineInput,
   NetoffSource,
 } from "@/v2/core/netoff";
+import { flowRequest, type DocumentRef } from "@/v2/shared/api/flowResult";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 
 const NETOFF_BASE = "/api/v2/netoff-flow-finance";
@@ -11,8 +12,8 @@ const SUGGESTION_LIMIT = 20;
 
 interface AllocationDto {
   id: string;
-  sourceId: string;
-  code: string;
+  /** Dòng tiền đã cấn. */
+  source: DocumentRef;
   transDate: string | null;
   description: string;
   amount: number;
@@ -78,8 +79,8 @@ const toDetail = ({
   },
   items: items.map((item) => ({
     id: item.id,
-    targetId: item.sourceId,
-    code: item.code,
+    targetId: item.source.id,
+    code: item.source.code ?? "",
     issueDate: item.transDate?.slice(0, 10) ?? null,
     partnerName: item.description || null,
     totalAmount: item.amount,
@@ -89,6 +90,16 @@ const toDetail = ({
     readOnly: !item.canReverse,
   })),
   hiddenAmount: extraData.hiddenAmount,
+});
+
+const toBody = (command: InvoiceNetoffCommand) => ({
+  lines: command.lines.map((line) => ({
+    sourceId: line.targetId,
+    targetType: "INVOICE",
+    targetId: command.invoiceId,
+    amount: line.amount,
+  })),
+  reversalIds: command.reversalIds,
 });
 
 /** Cấn trừ của hóa đơn đi qua cùng orchestration với sao kê V2. */
@@ -120,25 +131,19 @@ export const invoiceNetoffApi = {
       reasons: item.reasons,
     }));
   },
-  allocate: async (command: InvoiceNetoffCommand, idempotencyKey: string) => {
-    await v2HttpClient.post(
-      `${NETOFF_BASE}/allocations`,
-      {
-        lines: command.lines.map((line) => ({
-          sourceId: line.targetId,
-          targetType: "INVOICE",
-          targetId: command.invoiceId,
-          amount: line.amount,
-        })),
-        reversalIds: command.reversalIds,
-      },
-      { headers: { "Idempotency-Key": idempotencyKey } },
-    );
-  },
-  reverse: async (allocationId: string) => {
-    await v2HttpClient.post(
-      `${NETOFF_BASE}/allocations/${allocationId}/reverse`,
-      {},
-    );
-  },
+  /** Chạy thử trên server: số dư sau lệnh và lỗi, không ghi gì. */
+  preview: (command: InvoiceNetoffCommand) =>
+    flowRequest<unknown>({
+      url: `${NETOFF_BASE}/allocations`,
+      body: { ...toBody(command), dryRun: true },
+    }),
+  allocate: (command: InvoiceNetoffCommand) =>
+    flowRequest<unknown>({
+      url: `${NETOFF_BASE}/allocations`,
+      body: toBody(command),
+    }),
+  reverse: (allocationId: string) =>
+    flowRequest<unknown>({
+      url: `${NETOFF_BASE}/allocations/${allocationId}/reverse`,
+    }),
 };

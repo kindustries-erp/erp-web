@@ -11,6 +11,7 @@ import {
 } from "@/v2/shared/components/molecules/v2-section-nav";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
+import { GarageCaseInvoiceWarningBadge } from "../garage-case-invoice-lines/GarageCaseInvoiceWarningBadge";
 import { GarageCaseStatusBadge } from "../garage-case-status-badge";
 import { GarageCaseStatusSelect } from "../garage-case-status-select";
 import { buildGarageCaseDrawerTabs } from "./GarageCaseDrawer.tabs";
@@ -78,6 +79,26 @@ export function CasesGarageDrawer(props: CasesGarageDrawerProps) {
     if (editing) setCollapsed(false);
   }
 
+  const actions = buildGarageCaseDrawerActions(
+    t,
+    edit,
+    isMobile,
+    caseRecord && !createMode ? props.sync : undefined,
+    createMode ? undefined : props.onOpenLinkedDocs,
+    props.linkedDocsCount ?? props.badges?.documents,
+    caseRecord && !createMode ? props.onClone : undefined,
+    createMode
+      ? {
+          createMode: true,
+          saveLabel: props.saveLabel,
+          cancelLabel: props.cancelLabel,
+          saveDisabled: props.saveDisabled,
+        }
+      : undefined,
+    caseRecord && !createMode ? props.onReconcile : undefined,
+  );
+  const extra = editing && !loading ? (props.extraActions ?? []) : [];
+
   const createLeftPanel =
     createMode && !loading && props.panels.entry ? (
       <div ref={sectionNav.anchorRef} data-testid="case-garage-create-body">
@@ -94,24 +115,7 @@ export function CasesGarageDrawer(props: CasesGarageDrawerProps) {
       onToggleEdit={createMode || editing ? undefined : edit?.onStart}
       onCancelEdit={createMode || !editing ? undefined : edit?.onCancel}
       confirmOnClose={editing && Boolean(edit?.dirty)}
-      actions={buildGarageCaseDrawerActions(
-        t,
-        edit,
-        isMobile,
-        caseRecord && !createMode ? props.sync : undefined,
-        createMode ? undefined : props.onOpenLinkedDocs,
-        props.linkedDocsCount ?? props.badges?.documents,
-        caseRecord && !createMode ? props.onClone : undefined,
-        createMode
-          ? {
-              createMode: true,
-              saveLabel: props.saveLabel,
-              cancelLabel: props.cancelLabel,
-              saveDisabled: props.saveDisabled,
-            }
-          : undefined,
-        caseRecord && !createMode ? props.onReconcile : undefined,
-      )}
+      actions={extra.length ? [...extra, ...(actions ?? [])] : actions}
       actionDropdownItems={buildGarageCaseDrawerPrintItems(
         t,
         (createMode || caseRecord) && !loading ? props.print : undefined,
@@ -139,7 +143,14 @@ export function CasesGarageDrawer(props: CasesGarageDrawerProps) {
       headerNav={headerNav}
       titleExtra={
         createMode ? undefined : (
-          <GarageCaseStatusBadge status={caseRecord?.statusName} />
+          <>
+            <GarageCaseStatusBadge status={caseRecord?.statusName} />
+            {loading ? null : (
+              <GarageCaseInvoiceWarningBadge
+                summary={caseRecord?.invoiceLinesSummary}
+              />
+            )}
+          </>
         )
       }
       miniView={createMode ? undefined : props.miniView}

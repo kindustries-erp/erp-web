@@ -13,7 +13,7 @@ import type {
   ProcurementRequestDetail,
   ProcurementRequestRow,
 } from "@/v2/core/procurement";
-import { ProcurementOrderDrawer } from "@/v2/core/procurement";
+import { GarageProcurementOrderDrawer } from "./components/GarageProcurementOrderDrawer";
 import { listGarageOrderReceipts } from "./api/garageOrderReceipts";
 
 /** Đơn mua hàng garage (lõi procurement-orders, API v2). */
@@ -96,13 +96,5 @@ export const garageProcurementOrdersDisplay: ProcurementPageDisplay<ProcurementO
     descriptionKey: "v2.garageProcurementOrders.description",
     icon: <ShoppingCart className="h-4 w-4" />,
     buildColumns: buildProcurementOrderColumns,
-    renderDrawer: (props) => (
-      <ProcurementOrderDrawer
-        {...props}
-        branchOptional
-        invoicePicker
-        itemCodeRequired
-        requestPickerCollection={V2ErpResource.GARAGE_PROCUREMENT_REQUESTS}
-      />
-    ),
+    renderDrawer: (props) => <GarageProcurementOrderDrawer {...props} />,
   };

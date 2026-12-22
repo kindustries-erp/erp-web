@@ -70,6 +70,7 @@ describe("LoanFormDrawer", () => {
 
     expect(rateLabel.closest(".grid")).toBe(tenorLabel.closest(".grid"));
     expect(rateLabel.closest(".grid")?.className).toContain("sm:grid-cols-2");
+    expect(screen.getByTestId("loan-form-live-preview")).toBeDefined();
   });
 
   it("gửi đầy đủ thông tin cập nhật lên API khi bấm Lưu", async () => {

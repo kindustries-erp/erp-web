@@ -3,7 +3,8 @@ import { render, screen, within } from "@testing-library/react";
 import { GaragePrintHeader } from "./GaragePrintHeader";
 import { GarageExpectedProfitPrintSheet } from "./GarageExpectedProfitPrintSheet";
 import { GarageRepairQuotePrintSheet } from "./GarageRepairQuotePrintSheet";
-import { printCase } from "./mocks/garageCasePrint.fixture";
+import { GarageInsuranceSettlementPrintSheet } from "./GarageInsuranceSettlementPrintSheet";
+import { printCase, settlementCase } from "./mocks/garageCasePrint.fixture";
 
 describe("GarageRepairQuotePrintSheet", () => {
   it("hiện số lệnh, hai nhóm hạng mục, dòng hàng và tổng cộng", () => {
@@ -20,9 +21,33 @@ describe("GarageRepairQuotePrintSheet", () => {
     expect(screen.getByText("Dầu nhớt")).toBeTruthy();
     expect(screen.getByText("Tổng Cộng NHÂN CÔNG - DỊCH VỤ")).toBeTruthy();
     const totals = within(screen.getByTestId("print-quote-totals"));
-    expect(totals.getAllByText("5.882.000")).toHaveLength(3);
+    expect(totals.getAllByText("5,882,000")).toHaveLength(3);
+    const lines = screen.getByTestId("print-quote-lines");
+    expect(lines).toHaveTextContent("6.6");
+    expect(lines).toHaveTextContent("2,112,000");
+    expect(lines).toHaveTextContent("0%");
     expect(container).toHaveTextContent("Năm triệu tám trăm tám mươi hai");
     expect(screen.getByText("Nguyễn Văn A")).toBeTruthy();
+  });
+});
+
+describe("GaragePrintHeader", () => {
+  it("địa chỉ nhiều chi nhánh (ngăn bằng ;) in mỗi chi nhánh một dòng, không thêm nhãn", () => {
+    render(
+      <GaragePrintHeader
+        companyName="Garage Demo"
+        address="CN1: 66 Phổ Quang; CN2: 554 Lê Văn Lương"
+        phone="0853.64.65.66"
+      />,
+    );
+    expect(screen.getByText("CN1: 66 Phổ Quang")).toBeTruthy();
+    expect(screen.getByText("CN2: 554 Lê Văn Lương")).toBeTruthy();
+    expect(screen.getByText("Hotline: 0853.64.65.66")).toBeTruthy();
+  });
+
+  it("một địa chỉ thì in kèm nhãn Địa chỉ", () => {
+    render(<GaragePrintHeader companyName="Garage Demo" address="12 NVL" />);
+    expect(screen.getByText("Địa chỉ: 12 NVL")).toBeTruthy();
   });
 });
 
@@ -61,5 +86,28 @@ describe("GarageExpectedProfitPrintSheet", () => {
     const totals = within(screen.getByTestId("print-profit-totals"));
     expect(totals.getByText("Lãi tạm tính")).toBeTruthy();
     expect(totals.getAllByText("4.443.000")).toHaveLength(2);
+  });
+});
+
+describe("GarageInsuranceSettlementPrintSheet", () => {
+  it("in tiêu đề, dòng Bảo hiểm, bảng hạng mục không có cột KHTT/BHTT và bảng chia", () => {
+    const { container } = render(
+      <GarageInsuranceSettlementPrintSheet record={settlementCase()} />,
+    );
+    expect(screen.getByText("QUYẾT TOÁN LỆNH")).toBeTruthy();
+    expect(container).toHaveTextContent("Bảo hiểm: Bảo hiểm DBV");
+    const lines = within(screen.getByTestId("print-settlement-lines"));
+    expect(lines.getByText("Đơn giá XHĐ")).toBeTruthy();
+    expect(lines.queryByText("KHTT")).toBeNull();
+    expect(lines.getByText("2.144.000")).toBeTruthy();
+    expect(lines.getByText("1.800.000")).toBeTruthy();
+    const adjust = within(screen.getByTestId("print-settlement-adjustments"));
+    expect(adjust.getByText("10,00%")).toBeTruthy();
+    expect(adjust.getByText("500.000")).toBeTruthy();
+    const split = within(screen.getByTestId("print-settlement-split"));
+    expect(split.getByText("540.000")).toBeTruthy();
+    expect(split.getByText("1.404.000")).toBeTruthy();
+    expect(split.getByText("1.944.000")).toBeTruthy();
+    expect(screen.getByText("Trần Xuân Sơn")).toBeTruthy();
   });
 });

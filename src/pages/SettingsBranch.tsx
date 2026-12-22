@@ -18,6 +18,7 @@ import {
   deleteBranchApi,
 } from "@/modules/branches/api/branchApi";
 import { BranchFormDrawer } from "@/modules/branches/components/BranchFormDrawer";
+import { GarageDefaultBranchField } from "@/modules/branches/components/GarageDefaultBranchField";
 import { ConfirmModal } from "@/shared/components/ConfirmModal";
 import toast from "react-hot-toast";
 
@@ -233,6 +234,7 @@ export function SettingsBranch() {
         }}
         activeFilterCount={tableState.activeFilterCount}
         onClearAllFilters={tableState.resetFilters}
+        extraActions={<GarageDefaultBranchField branches={branches} />}
         createActions={[
           {
             label: t("panel.createNew", "Tạo mới"),

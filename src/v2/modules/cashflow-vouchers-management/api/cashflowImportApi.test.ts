@@ -6,7 +6,7 @@ import {
 } from "./cashflowImportApi";
 
 vi.mock("@/v2/shared/api/v2HttpClient", () => ({
-  v2HttpClient: { post: vi.fn(), delete: vi.fn() },
+  v2HttpClient: { get: vi.fn(), post: vi.fn(), delete: vi.fn() },
 }));
 
 const file = (name: string) => new File(["x"], name, { type: "text/csv" });
@@ -24,6 +24,17 @@ describe("buildCashflowImportForm", () => {
     expect(form.get("bankAccountId")).toBe("acc1");
     expect(form.get("branchId")).toBe("br1");
     expect(form.has("cashBookId")).toBe(false);
+    expect(form.has("skipKeys")).toBe(false);
+  });
+
+  it("gửi khóa bỏ qua dạng chuỗi JSON", () => {
+    const form = buildCashflowImportForm({
+      files: [file("a.csv")],
+      sourceType: "CASH",
+      cashBookId: "cb",
+      skipKeys: ["REF_1", "REF_2"],
+    });
+    expect(form.get("skipKeys")).toBe('["REF_1","REF_2"]');
   });
 });
 
@@ -51,6 +62,45 @@ describe("cashflowImportApi", () => {
     expect(config).toEqual({
       headers: { "Content-Type": "multipart/form-data" },
     });
+  });
+
+  it("kiểm tra gọi /import/preview; file mẫu và lịch sử theo đúng loại tài khoản", async () => {
+    const base = "/api/v2/cashflow-vouchers-management/import";
+    vi.mocked(v2HttpClient.post).mockResolvedValue({ data: {} });
+    vi.mocked(v2HttpClient.get).mockResolvedValue({ data: {} });
+    await cashflowImportApi.previewImport({
+      files: [file("a.csv")],
+      sourceType: "BANK",
+      bankAccountId: "acc",
+    });
+    expect(vi.mocked(v2HttpClient.post).mock.calls[0][0]).toBe(
+      `${base}/preview`,
+    );
+    await cashflowImportApi.downloadTemplate({
+      sourceType: "BANK",
+      accountId: "acc",
+    });
+    expect(v2HttpClient.get).toHaveBeenLastCalledWith(`${base}/template`, {
+      params: { bankAccountId: "acc" },
+      responseType: "blob",
+    });
+    await cashflowImportApi.listBatches(
+      { sourceType: "CASH", accountId: "cb" },
+      2,
+      20,
+    );
+    expect(v2HttpClient.get).toHaveBeenLastCalledWith(`${base}/batches`, {
+      params: { cashBookId: "cb", page: 2, pageSize: 20 },
+    });
+    await cashflowImportApi.findGaps({ sourceType: "BANK", accountId: "acc" });
+    expect(v2HttpClient.get).toHaveBeenLastCalledWith(`${base}/gaps`, {
+      params: { bankAccountId: "acc" },
+    });
+    await cashflowImportApi.downloadBatchFile("lo", "f");
+    expect(v2HttpClient.get).toHaveBeenLastCalledWith(
+      `${base}/batches/lo/files/f`,
+      { responseType: "blob" },
+    );
   });
 
   it("rollback gọi DELETE batch/:id", async () => {

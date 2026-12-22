@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useDrawerCancelEdit } from "@/v2/shared/components";
+import { useGarageItemAccountLookups } from "./GarageItemAccounts.hook";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -23,6 +24,10 @@ export interface GarageItemDrawerState {
   mode: "view" | "edit";
   canUpdate: boolean;
   onClose: () => void;
+  /** Giá trị điền sẵn khi tạo mới (ví dụ chữ đang gõ ở ô tìm mã hàng). */
+  initialForm?: Partial<GarageItemFormValue>;
+  /** Tạo mới thành công: nhận mã hàng vừa tạo (trước khi đóng drawer). */
+  onCreated?: (item: GarageItem) => void;
 }
 
 const toForm = (data: GarageItem): GarageItemFormValue => ({
@@ -32,6 +37,10 @@ const toForm = (data: GarageItem): GarageItemFormValue => ({
   itemType: data.itemType ?? "",
   itemGroup: data.itemGroup ?? "",
   unitPrice: data.unitPrice ?? null,
+  purchasePrice: data.purchasePrice ?? null,
+  inventoryAccountId: data.inventoryAccountId ?? null,
+  revenueAccountId: data.revenueAccountId ?? null,
+  cogsAccountId: data.cogsAccountId ?? null,
 });
 
 export function useGarageItemDrawer(state: GarageItemDrawerState) {
@@ -43,6 +52,8 @@ export function useGarageItemDrawer(state: GarageItemDrawerState) {
     React.useState<GarageItemFormValue>(emptyGarageItemForm);
   const [errorField, setErrorField] = React.useState<string | null>(null);
   const creating = !state.recordId;
+  const prefill = React.useRef(state.initialForm);
+  prefill.current = state.initialForm;
   const detail = useQuery({
     queryKey: garageItemsKeys.detail(state.recordId ?? "new"),
     queryFn: () => garageItemsV2Api.get(state.recordId!),
@@ -58,7 +69,7 @@ export function useGarageItemDrawer(state: GarageItemDrawerState) {
       setForm(loaded);
       setInitial(loaded);
     } else if (!state.recordId) {
-      const fresh = emptyGarageItemForm();
+      const fresh = { ...emptyGarageItemForm(), ...prefill.current };
       setForm(fresh);
       setInitial(fresh);
     }
@@ -77,7 +88,11 @@ export function useGarageItemDrawer(state: GarageItemDrawerState) {
     });
   }, [detail.error, t]);
 
-  const save = useSaveGarageItemMutation(t, state.onClose);
+  const save = useSaveGarageItemMutation(t, (item) => {
+    if (creating) state.onCreated?.(item);
+    state.onClose();
+  });
+  const lookups = useGarageItemAccountLookups(state.open, form, t);
 
   const setField = <K extends keyof GarageItemFormValue>(
     key: K,
@@ -118,6 +133,7 @@ export function useGarageItemDrawer(state: GarageItemDrawerState) {
   return {
     form,
     setField,
+    ...lookups,
     mode,
     setMode,
     creating,

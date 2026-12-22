@@ -1,6 +1,4 @@
 import {
-  GarageCaseAttributes,
-  GarageCaseConfigForm,
   GarageCaseGeneralInfo,
   GarageCasePerformance,
   GarageCaseStatusBadge,
@@ -16,14 +14,21 @@ import { CaseReceptionLink } from "@/v2/modules/vehicle-receptions-garage";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
-import { useCaseConfigOptionsQuery } from "../../api/queries/useCaseConfigOptionsQuery";
+import { GarageCaseAdvisorSelect } from "../garage-case-advisor-select";
 import type { GarageCaseConfigFormState } from "../../hooks/useGarageCaseConfigEdit";
+import {
+  buildCreateGeneralFields,
+  ConnectedCaseAttributes,
+  type GarageCaseCreateSidePanelConfig,
+  type SidePanelConfigForm,
+} from "./GarageCaseSidePanelFields";
 import {
   GarageCaseCompletionNoteField,
   GarageCaseInternalNoteField,
 } from "./GarageCaseSidePanelNotes";
 
 export type GarageCaseQuickFocus = "classification";
+export type { GarageCaseCreateSidePanelConfig };
 
 /**
  * Phần của cột phải:
@@ -40,11 +45,13 @@ export type GarageCaseSidePanelPart =
 
 export interface GarageCaseSidePanelProps {
   record: GarageCaseDetail;
-  performance: GarageCasePerformanceProps;
+  performance?: GarageCasePerformanceProps;
   /** Chế độ Tài chính chỉ giữ thông tin chung và hiệu quả kinh doanh, bỏ thuộc tính. */
   financialsOnly?: boolean;
   /** Có giá trị khi đang sửa cấu hình. */
   form?: GarageCaseConfigFormState;
+  /** Chế độ tạo mới: nhập số chứng từ, chi nhánh, ghi chú nội bộ và thuộc tính mặc định. */
+  createConfig?: GarageCaseCreateSidePanelConfig;
   /** Sửa 9 field chung ngay trong Thông tin chung (chỉ ở tab Chi tiết khi edit). */
   headerEdit?: GarageCaseGeneralHeaderEdit;
   /** Click vào Phân loại ở view mode để tự bật edit & mở dropdown. */
@@ -55,48 +62,13 @@ export interface GarageCaseSidePanelProps {
   part?: GarageCaseSidePanelPart;
 }
 
-function ConnectedAttributes({
-  record,
-  form,
-  onClickClassification,
-  defaultOpenCategory,
-}: {
-  record: GarageCaseDetail;
-  form?: GarageCaseConfigFormState;
-  onClickClassification?: () => void;
-  defaultOpenCategory?: boolean;
-}) {
-  const options = useCaseConfigOptionsQuery();
-  if (form && options.data) {
-    return (
-      <GarageCaseConfigForm
-        record={record}
-        options={options.data}
-        baseline={form.baseline}
-        draft={form.draft}
-        onChange={form.onChange}
-        disabled={form.saving}
-        defaultOpenCategory={defaultOpenCategory}
-      />
-    );
-  }
-  return (
-    <GarageCaseAttributes
-      record={record}
-      options={options.data}
-      loading={options.isPending}
-      failed={Boolean(options.error)}
-      onClickClassification={onClickClassification}
-    />
-  );
-}
-
-/** Cột phải của drawer phiếu dịch vụ. */
+/** Cột phải của drawer phiếu dịch vụ (dùng chung cho tạo mới và xem/sửa chi tiết). */
 export function GarageCaseSidePanel({
   record,
   performance,
   financialsOnly,
   form,
+  createConfig,
   headerEdit,
   onQuickEdit,
   focusField,
@@ -109,29 +81,61 @@ export function GarageCaseSidePanel({
   });
   const showTop = !part || part === "top" || part === "detail-right";
   const showBottom = !part || part === "bottom" || part === "detail-right";
-  const showPerformance = !part || part === "footer" || part === "detail-right";
-  const showSummary = !part || part === "footer" || part === "summary";
+  const showPerformance =
+    Boolean(performance) &&
+    (!part || part === "footer" || part === "detail-right");
+  const showSummary =
+    Boolean(performance) && (!part || part === "footer" || part === "summary");
+  const attrForm: SidePanelConfigForm | undefined =
+    form ??
+    (createConfig
+      ? {
+          baseline: createConfig.configDraft,
+          draft: createConfig.configDraft,
+          onChange: createConfig.onConfigChange,
+          saving: Boolean(createConfig.saving),
+        }
+      : undefined);
+  const createFields = createConfig
+    ? buildCreateGeneralFields(createConfig, t)
+    : undefined;
   return (
     <>
-      {showTop && <GarageCaseWarningsSection codes={record.dataWarnings} />}
+      {showTop && record.dataWarnings?.length ? (
+        <GarageCaseWarningsSection codes={record.dataWarnings} />
+      ) : null}
       {showTop && (
         <GarageCaseGeneralInfo
           record={record}
-          editing={Boolean(form)}
+          editing={Boolean(form || createConfig)}
           receptionSlot={
-            canReadReceptions ? (
+            !createConfig && canReadReceptions ? (
               <CaseReceptionLink
                 caseId={record.id}
                 editing={Boolean(form || headerEdit)}
               />
             ) : undefined
           }
+          caseCodeField={createFields?.caseCodeField}
+          branchField={createFields?.branchField}
           hideCustomer={!financialsOnly}
           hideVehicle={!financialsOnly}
-          headerEdit={!financialsOnly ? headerEdit : undefined}
-          statusSlot={<GarageCaseStatusBadge status={record.statusName} />}
+          headerEdit={
+            !financialsOnly && headerEdit
+              ? { ...headerEdit, advisorSelect: GarageCaseAdvisorSelect }
+              : undefined
+          }
+          statusSlot={
+            createConfig ? undefined : (
+              <GarageCaseStatusBadge status={record.statusName} />
+            )
+          }
           notesField={
-            form ? <GarageCaseInternalNoteField form={form} /> : undefined
+            form ? (
+              <GarageCaseInternalNoteField form={form} />
+            ) : (
+              createFields?.notesField
+            )
           }
           completionNoteField={
             form ? <GarageCaseCompletionNoteField form={form} /> : undefined
@@ -139,17 +143,19 @@ export function GarageCaseSidePanel({
         />
       )}
       {showBottom && !financialsOnly && (
-        <ConnectedAttributes
+        <ConnectedCaseAttributes
           record={record}
-          form={form}
+          form={attrForm}
           onClickClassification={
             onQuickEdit ? () => onQuickEdit("classification") : undefined
           }
           defaultOpenCategory={focusField === "classification"}
         />
       )}
-      {showPerformance && <GarageCasePerformance {...performance} />}
-      {showSummary && (
+      {showPerformance && performance && (
+        <GarageCasePerformance {...performance} />
+      )}
+      {showSummary && performance && (
         <DrawerSection
           collapsible
           title={t(

@@ -169,6 +169,39 @@ describe("validateGarageCaseQuoteDraft", () => {
       "odometerKm",
     ]);
   });
+  it("xe bảo hiểm bắt buộc Bên bảo hiểm (chỉ khoảng trắng coi như trống)", () => {
+    const draft = {
+      ...createEmptyGarageCaseQuoteDraft(),
+      isInsuranceVehicle: true,
+      insurerName: "  ",
+    };
+    expect(validateGarageCaseQuoteDraft(draft)).toEqual(["insurerName"]);
+    expect(
+      validateGarageCaseQuoteDraft({ ...draft, insurerName: "Bảo Việt" }),
+    ).toEqual([]);
+    expect(
+      validateGarageCaseQuoteDraft({ ...draft, isInsuranceVehicle: false }),
+    ).toEqual([]);
+  });
+
+  it("payload gửi insurerName khi là xe bảo hiểm; tắt xe bảo hiểm thì không gửi tên", () => {
+    const on = {
+      ...createEmptyGarageCaseQuoteDraft(),
+      isInsuranceVehicle: true,
+      insurerName: " Bảo Việt ",
+    };
+    expect(buildGarageCaseQuotePayload(undefined, on)).toMatchObject({
+      isInsuranceVehicle: true,
+      insurerName: "Bảo Việt",
+    });
+    expect(
+      buildGarageCaseQuotePayload(undefined, {
+        ...on,
+        isInsuranceVehicle: false,
+      }),
+    ).toBeUndefined();
+  });
+
   it("tiền chiết khấu: có % thì suy ra từ thành tiền trước thuế, không thì lấy số nhập", () => {
     expect(
       garageCaseQuoteDiscountAmount(

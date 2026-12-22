@@ -30,3 +30,15 @@ Gợi ý mã hàng từ danh mục garage cho bảng dòng chứng từ. Ghi nh�
 - Module `src/v2/modules/items-garage/`: page `GarageItemsPage` (`V2ModulePage`) + `GarageItemsPage.hook.tsx`, các ô gợi ý mã (`GarageItemCodeField`, `GarageItemSearchField`, `listGarageItemOptions`), test tích hợp trang.
 - Route `/garage-items`, quyền `GARAGE_ITEMS` (create, update, delete). E2E: `bun run e2e:garage-items` (chỉ đọc).
 - Plane: KINDU-3971.
+
+## Nhóm hàng và tài khoản kế toán (2026-12-20, KINDU-5375/5376)
+- Trang `/garage-items` có tab `groups` (bảng client, `GarageItemGroupsTab.hook.tsx`); nút tạo đổi theo tab, kể cả khi mở thẳng `?tab=groups`. Drawer `GarageItemGroupDrawer` trong `core/items-garage`: có quyền sửa thì hiện `garage-item-group-form`, chỉ có quyền xem thì hiện `garage-item-group-view` (`V2DrawerRowList`, không có ô nhập).
+- Drawer mã hàng: ô Nhóm là combobox từ danh mục nhóm; mục "Tài khoản kế toán" có 3 ô ghi đè, để trống thì gợi ý tài khoản theo nhóm. Chế độ xem hiện tài khoản hiệu lực kèm nguồn.
+- Ô chọn tài khoản chỉ gồm tài khoản gốc đang dùng (`useGarageItemAccountOptions`). Query nhóm dùng khóa `garageItemsKeys.groups()` nên lưu nhóm làm mới cả danh sách mã hàng.
+
+## Giá mua, giá bán và thêm mã từ phiếu dịch vụ (2026-12-21)
+- API có thêm `purchasePrice` (cột `purchase_price`). Bảng và drawer hiện "Giá mua" rồi "Giá bán" (`unitPrice`, trước đây nhãn "Đơn giá"). Form dùng helper `money()` trong `GarageItemFormSections`.
+- `GarageItemDrawer.hook` nhận `initialForm` (điền sẵn khi tạo) và `onCreated(item)`; mutation `onSaved(item)` trả bản ghi vừa lưu.
+- Chọn mã ở dòng phiếu: `toGarageItemPick` (`modules/items-garage/components/garageItemPick.ts`) đưa giá bán vào Đơn giá và giá mua vào `unitCost` (cột Giá vốn của dòng). `LineItemSearchPick` có `unitCost`.
+- `GarageItemSearchField` có lựa chọn "+ Thêm mã hàng mới" (chỉ hiện khi có quyền `GARAGE_ITEMS:create`). Lựa chọn này mở drawer tạo mã, điền sẵn mã hoặc tên đang gõ, tạo xong điền vào dòng.
+- `useGarageItemQuickCreate(onCreated)` (`modules/items-garage/hooks`) trả `{action, overlay}` cho nút "Thêm mã hàng" ở chân drawer tạo phiếu. Mã vừa tạo vào dòng trống cuối hoặc thêm dòng mới (`addGarageItemToLines`).

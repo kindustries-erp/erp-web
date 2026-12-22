@@ -74,6 +74,8 @@ export interface ProcurementDrawerProps {
    * và đặt dưới các trường chính. Mặc định false giữ hành vi luồng thường.
    */
   branchOptional?: boolean;
+  /** Chi nhánh điền sẵn khi tạo mới, người dùng vẫn đổi được. Thiếu thì ô để trống. */
+  defaultBranch?: { id: string; name: string };
   /** PR: bắt buộc Nội dung và Ngày cần hàng (không trước ngày đề nghị). */
   headerRequired?: boolean;
   /** PR: ẩn ô Chi nhánh; giá trị đang lưu trên chứng từ giữ nguyên. */

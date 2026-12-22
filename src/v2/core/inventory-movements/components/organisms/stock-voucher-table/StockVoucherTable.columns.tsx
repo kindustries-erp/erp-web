@@ -16,6 +16,8 @@ export const buildStockVoucherColumns = (
   t: Translate,
   types: readonly StockVoucherTypeConfig[],
   openDetail: (row: StockVoucherRow) => void,
+  /** Trả `false` để ẩn nút xem chi tiết của dòng (thiếu quyền); mặc định luôn cho mở */
+  canOpenDetail?: (row: StockVoucherRow) => boolean,
 ): V2Column<StockVoucherRow>[] => [
   {
     key: "voucherNo",
@@ -28,7 +30,11 @@ export const buildStockVoucherColumns = (
       <V2TableText
         text={dash(row.voucherNo)}
         enableCopy
-        onDetailClick={() => openDetail(row)}
+        onDetailClick={
+          canOpenDetail && !canOpenDetail(row)
+            ? undefined
+            : () => openDetail(row)
+        }
       />
     ),
   },

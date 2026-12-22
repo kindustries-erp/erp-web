@@ -1,3 +1,4 @@
+import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
 import {
   DrawerConfirmCloseModal,
   V2StandardDrawer,
@@ -44,8 +45,22 @@ export function ChartAccountDrawer(props: ChartAccountDrawerState) {
                 {
                   label: t("v2.common.close", "Đóng"),
                   onClick: props.onClose,
-                  variant: "outline",
+                  variant: "outline" as const,
                 },
+                ...(state.canGenerate
+                  ? [
+                      {
+                        label: t(
+                          "v2.chartOfAccounts.generate.action",
+                          "Sinh tài khoản con",
+                        ),
+                        onClick: () => state.setGenerateOpen(true),
+                        primary: true,
+                        loading: state.generating,
+                        disabled: state.generating || state.loading,
+                      },
+                    ]
+                  : []),
               ]
             : [
                 {
@@ -68,6 +83,9 @@ export function ChartAccountDrawer(props: ChartAccountDrawerState) {
           <ChartAccountView
             form={state.form}
             parentLabel={state.parentLabel}
+            branchLabel={state.branchLabel}
+            invoiceLabel={state.invoiceLabel}
+            splitLabel={state.splitLabel}
             t={t}
           />
         ) : (
@@ -76,11 +94,29 @@ export function ChartAccountDrawer(props: ChartAccountDrawerState) {
             parentOptions={state.parentOptions}
             errorField={state.errorField}
             errorMessage={state.errorMessage}
+            isChild={state.isChild}
             t={t}
             setField={state.setField}
           />
         )}
       </V2StandardDrawer>
+      <V2ConfirmModal
+        open={state.generateOpen}
+        variant="warning"
+        title={t("v2.chartOfAccounts.generate.title", "Sinh tài khoản con")}
+        message={t(
+          "v2.chartOfAccounts.generate.message",
+          "Hệ thống sinh tài khoản con cho mọi tài khoản lá bên dưới, theo từng chi nhánh có mã số và hai trạng thái có, không hóa đơn. Tài khoản đã có được giữ nguyên. Sau khi sinh, tài khoản lá gốc không hạch toán thẳng được nữa.",
+        )}
+        confirmLabel={t(
+          "v2.chartOfAccounts.generate.confirm",
+          "Sinh tài khoản",
+        )}
+        cancelLabel={t("v2.common.cancel", "Hủy")}
+        isLoading={state.generating}
+        onConfirm={state.confirmGenerate}
+        onCancel={() => state.setGenerateOpen(false)}
+      />
       <DrawerConfirmCloseModal
         open={state.discardOpen}
         intent="cancelEdit"

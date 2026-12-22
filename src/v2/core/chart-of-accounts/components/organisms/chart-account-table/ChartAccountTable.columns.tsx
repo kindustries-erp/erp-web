@@ -8,6 +8,10 @@ import {
   type ChartAccount,
 } from "../../../domain/chartAccount";
 import { chartAccountLabel } from "../../../domain/chartAccountRules";
+import {
+  buildChartAccountDimensionColumns,
+  type ChartAccountBranchOption,
+} from "./ChartAccountTable.dimensionColumns";
 
 type Translate = (key: string, fallback?: string) => string;
 
@@ -21,6 +25,7 @@ const plain = (text: string) => (
 export const buildChartAccountsColumns = (
   t: Translate,
   openDetail: (id: string) => void,
+  branches: ChartAccountBranchOption[] = [],
 ): V2Column<ChartAccount>[] => {
   const label = (key: string, fallback: string) =>
     t(`v2.chartOfAccounts.columns.${key}`, fallback);
@@ -83,6 +88,7 @@ export const buildChartAccountsColumns = (
           row.parent ? chartAccountLabel(row.parent.code, row.parent.name) : "",
         ),
     },
+    ...buildChartAccountDimensionColumns(t, branches),
     {
       key: "description",
       label: label("description", "Diễn giải"),

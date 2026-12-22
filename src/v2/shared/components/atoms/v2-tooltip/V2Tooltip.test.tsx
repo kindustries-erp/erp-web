@@ -1,9 +1,21 @@
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  act,
+} from "@testing-library/react";
 import React from "react";
+import { TooltipProvider } from "@/v2/shared/ui/tooltip";
 import { V2Tooltip, AppTooltip } from "./V2Tooltip";
 import { findEllipsizedText } from "./useEllipsisTooltip";
 import * as useViewportModule from "@/v2/shared/hooks/useViewport";
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe("V2Tooltip Atom", () => {
   it("renders trigger element properly", () => {
@@ -111,6 +123,40 @@ describe("V2Tooltip Atom", () => {
       expect(contentEl?.className).toContain("break-words");
       expect(contentEl?.className).toContain("[overflow-wrap:anywhere]");
     });
+  });
+
+  it("respects per-tooltip delayDuration even inside TooltipProvider", () => {
+    vi.useFakeTimers();
+    vi.spyOn(useViewportModule, "useViewport").mockReturnValue({
+      width: 1280,
+      height: 800,
+      isMobile: false,
+      isTablet: false,
+      isDesktop: true,
+    });
+
+    render(
+      <TooltipProvider delayDuration={0} skipDelayDuration={0}>
+        <V2Tooltip content="Tooltip có delay riêng" delayDuration={350}>
+          <button type="button">Hover tôi</button>
+        </V2Tooltip>
+      </TooltipProvider>,
+    );
+
+    const trigger = screen.getByText("Hover tôi");
+    fireEvent.pointerMove(trigger);
+
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
+    expect(screen.getByRole("tooltip")).toHaveTextContent(
+      "Tooltip có delay riêng",
+    );
   });
 
   describe("findEllipsizedText", () => {

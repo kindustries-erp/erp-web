@@ -6,7 +6,7 @@ import {
   toChartAccountsListParams,
 } from "./chartAccountsApi";
 
-const http = vi.hoisted(() => ({ get: vi.fn() }));
+const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 vi.mock("@/v2/shared/api/v2HttpClient", () => ({ v2HttpClient: http }));
 
 const query: V2TableQuery = {
@@ -49,8 +49,37 @@ describe("chartAccountsApi", () => {
         parentId: null,
         description: "",
         isActive: true,
+        isSplit: true,
       }),
-    ).toMatchObject({ accountCode: "642", parentId: null, description: "" });
+    ).toMatchObject({
+      accountCode: "642",
+      parentId: null,
+      description: "",
+      isSplit: true,
+    });
+  });
+
+  it("sinh tài khoản con: đọc số tạo mới và số đã có từ extraData", async () => {
+    http.post.mockResolvedValue({
+      data: {
+        items: [{ id: "c1", accountCode: "1561011" }],
+        extraData: { created: 1, skippedExisting: 5 },
+      },
+    });
+    const result = await chartAccountsV2Api.generateChildren("a1");
+    expect(http.post).toHaveBeenCalledWith(
+      "/api/v2/chart-of-accounts-management/a1/generate-children",
+      {},
+    );
+    expect(result).toMatchObject({ created: 1, skippedExisting: 5 });
+    expect(result.items).toHaveLength(1);
+  });
+
+  it("sinh tài khoản con cho chi nhánh được chọn", async () => {
+    http.post.mockResolvedValue({ data: {} });
+    const result = await chartAccountsV2Api.generateChildren("a1", ["b1"]);
+    expect(http.post.mock.calls[0][1]).toEqual({ branchIds: ["b1"] });
+    expect(result).toEqual({ items: [], created: 0, skippedExisting: 0 });
   });
 
   it("đổi phân trang của column-options thành next", async () => {

@@ -52,6 +52,7 @@ export const garageCasesLocale: V2ModuleLocale = {
       reconcilePayments: "Đối chiếu thu chi",
       tabs: {
         detail: "Chi tiết",
+        invoiceLines: "Xuất hóa đơn",
         customer: "Chi tiết theo khách hàng",
         history: "Lịch sử & đồng bộ",
       },
@@ -68,11 +69,11 @@ export const garageCasesLocale: V2ModuleLocale = {
     warnings: {
       NO_DETAIL: {
         label: "Chưa có chi tiết",
-        hint: "Chưa tải chi tiết từ KGara, tổng phải thu đang lấy từ đầu phiếu. Cần đồng bộ lại chi tiết.",
+        hint: "Chưa tải chi tiết từ KGara, tổng phải thu đang lấy từ đầu phiếu. Kiểm tra và sửa trực tiếp trên phiếu.",
       },
       HEADER_STALE: {
         label: "Chi tiết đã cũ",
-        hint: "Tổng tiền đầu phiếu không khớp chi tiết đã tải. Cần đồng bộ lại chi tiết.",
+        hint: "Tổng tiền đầu phiếu không khớp chi tiết đã tải. Kiểm tra và sửa trực tiếp trên phiếu.",
       },
       SPLIT_MISMATCH: {
         label: "Lệch phần khách và bảo hiểm",
@@ -172,6 +173,25 @@ export const garageCasesLocale: V2ModuleLocale = {
       manualReceiptEdge: "Thu ngoài ERP",
       manualPaymentEdge: "Chi ngoài ERP",
     },
+    payableSplit: {
+      otherHint: "Bút toán tài khoản khác và chênh lệch so với sổ",
+    },
+    paymentStatus: {
+      receivableTitle: "Tình trạng thu",
+      payableTitle: "Tình trạng chi",
+      receivable: {
+        UNPAID: "Chưa thu",
+        PARTIAL: "Thu 1 phần",
+        PAID: "Đã thu hết",
+        OVER: "Thu dư",
+      },
+      payable: {
+        UNPAID: "Chưa trả",
+        PARTIAL: "Trả 1 phần",
+        PAID: "Đã trả hết",
+        OVER: "Trả dư",
+      },
+    },
     progress: {
       received: "Đã thu",
       paidOut: "Đã trả",
@@ -179,6 +199,8 @@ export const garageCasesLocale: V2ModuleLocale = {
       receiptsTitle: "Phiếu thu",
       paymentsTitle: "Phiếu chi",
       noVoucher: "Cấn trừ không có phiếu",
+      customerShort: "KH",
+      insurerShort: "BH",
     },
     invoice: {
       out: "HĐ bán ra",
@@ -192,6 +214,7 @@ export const garageCasesLocale: V2ModuleLocale = {
     views: {
       overview: "Tổng quan",
       audit: "Đối soát",
+      business: "Hiệu quả kinh doanh",
       allColumns: "Tất cả cột",
     },
     columns: {
@@ -201,9 +224,9 @@ export const garageCasesLocale: V2ModuleLocale = {
       caseDate: "Ngày tiếp nhận",
       completedAt: "Ngày kết thúc",
       caseCode: "Số chứng từ",
-      licensePlate: "Xe",
-      vehicleInfo: "Hãng / Dòng xe",
+      licensePlate: "Biển số xe",
       customer: "Khách hàng",
+      voucherCustomerName: "Tên in trên phiếu",
       statusName: "Trạng thái",
       classification: "Phân loại",
       exclusionRules: "Quy tắc loại trừ",
@@ -211,6 +234,11 @@ export const garageCasesLocale: V2ModuleLocale = {
       createdAt: "Ngày tạo",
       updatedAt: "Ngày cập nhật",
       hasInvoice: "Thuế GTGT",
+      partsAmount: "Tiền phụ tùng",
+      serviceAmount: "Tiền dịch vụ",
+      discountAmount: "Chiết khấu",
+      preTaxAmount: "Tiền chưa thuế",
+      vatAmount: "Tiền thuế GTGT",
       invoiceNumbers: "Số hóa đơn",
       revenue: "Doanh thu",
       cost: "Chi phí",
@@ -218,8 +246,10 @@ export const garageCasesLocale: V2ModuleLocale = {
       margin: "Biên LN",
       customerReceivableAmount: "Phải thu KH",
       insurerReceivableAmount: "Phải thu BH",
-      customerOutstandingAmount: "Phải thu KH",
-      insurerOutstandingAmount: "Phải thu BH",
+      payablePartsAmount: "PT kho",
+      payableOutsourceAmount: "Mua ngoài",
+      payableCommissionAmount: "Hoa hồng",
+      payableOtherAmount: "Chi phí khác",
       totalAmountWithTax: "Tổng phải thu",
       outstandingAmount: "Còn phải thu",
       costProgress: "Tổng phải trả",
@@ -580,6 +610,7 @@ export const garageCasesLocale: V2ModuleLocale = {
       reconcilePayments: "Reconcile payments",
       tabs: {
         detail: "Details",
+        invoiceLines: "Invoice lines",
         customer: "By customer",
         history: "History & sync",
       },
@@ -596,11 +627,11 @@ export const garageCasesLocale: V2ModuleLocale = {
     warnings: {
       NO_DETAIL: {
         label: "No details yet",
-        hint: "Details have not been loaded from KGara; the receivable comes from the case header. Sync the case details again.",
+        hint: "Details have not been loaded from KGara; the receivable comes from the case header. Check and correct the case directly.",
       },
       HEADER_STALE: {
         label: "Outdated details",
-        hint: "The header total does not match the loaded details. Sync the case details again.",
+        hint: "The header total does not match the loaded details. Check and correct the case directly.",
       },
       SPLIT_MISMATCH: {
         label: "Customer/insurer split mismatch",
@@ -700,6 +731,25 @@ export const garageCasesLocale: V2ModuleLocale = {
       manualReceiptEdge: "Off-ERP receipt",
       manualPaymentEdge: "Off-ERP payment",
     },
+    payableSplit: {
+      otherHint: "Entries on other accounts and the gap to the ledger",
+    },
+    paymentStatus: {
+      receivableTitle: "Collection status",
+      payableTitle: "Payment status",
+      receivable: {
+        UNPAID: "Not collected",
+        PARTIAL: "Partly collected",
+        PAID: "Fully collected",
+        OVER: "Over-collected",
+      },
+      payable: {
+        UNPAID: "Not paid",
+        PARTIAL: "Partly paid",
+        PAID: "Fully paid",
+        OVER: "Overpaid",
+      },
+    },
     progress: {
       received: "Received",
       paidOut: "Paid",
@@ -707,6 +757,8 @@ export const garageCasesLocale: V2ModuleLocale = {
       receiptsTitle: "Receipts",
       paymentsTitle: "Payments",
       noVoucher: "Settlement without voucher",
+      customerShort: "Cust.",
+      insurerShort: "Ins.",
     },
     invoice: {
       out: "sales invoices",
@@ -720,6 +772,7 @@ export const garageCasesLocale: V2ModuleLocale = {
     views: {
       overview: "Overview",
       audit: "Reconciliation",
+      business: "Business performance",
       allColumns: "All columns",
     },
     columns: {
@@ -729,9 +782,9 @@ export const garageCasesLocale: V2ModuleLocale = {
       caseDate: "Received date",
       completedAt: "Completed date",
       caseCode: "Case no.",
-      licensePlate: "Vehicle",
-      vehicleInfo: "Brand / Model",
+      licensePlate: "License plate",
       customer: "Customer",
+      voucherCustomerName: "Name on voucher",
       statusName: "Status",
       classification: "Classification",
       exclusionRules: "Exclusion rules",
@@ -739,6 +792,11 @@ export const garageCasesLocale: V2ModuleLocale = {
       createdAt: "Created",
       updatedAt: "Updated",
       hasInvoice: "VAT",
+      partsAmount: "Parts amount",
+      serviceAmount: "Service amount",
+      discountAmount: "Discount",
+      preTaxAmount: "Amount before tax",
+      vatAmount: "VAT amount",
       invoiceNumbers: "Invoice no.",
       revenue: "Revenue",
       cost: "Cost",
@@ -746,8 +804,10 @@ export const garageCasesLocale: V2ModuleLocale = {
       margin: "Margin",
       customerReceivableAmount: "Customer receivable",
       insurerReceivableAmount: "Insurer receivable",
-      customerOutstandingAmount: "Customer receivable",
-      insurerOutstandingAmount: "Insurer receivable",
+      payablePartsAmount: "Stock parts",
+      payableOutsourceAmount: "Outsourced",
+      payableCommissionAmount: "Commission",
+      payableOtherAmount: "Other cost",
       totalAmountWithTax: "Total receivable",
       outstandingAmount: "Outstanding",
       costProgress: "Total payable",

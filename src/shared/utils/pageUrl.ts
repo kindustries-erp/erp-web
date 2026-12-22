@@ -15,7 +15,7 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "opex",
   "loans",
   "spreadsheet-personal",
-  "cashflow",
+  "cashflow-legacy",
   "purchasing",
   "erp-inventory-stock",
   "erp-inventory-tracking",
@@ -60,16 +60,16 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "sys-tags",
   "file-attachments",
   "garage-dashboard",
-  "garage-cases",
+  "garage-cases-legacy",
   "garage-stock-vouchers",
   "garage-stock-balances",
   "garage-items",
   "garage-procurement",
-  "garage-opex",
+  "garage-opex-legacy",
   "garage-customers",
   "garage-partners",
-  "garage-debts",
-  "garage-cashflow",
+  "garage-debts-legacy",
+  "garage-cashflow-legacy",
   "after-sales",
   "purchasing-report-dashboard",
   "vinfast-parts",
@@ -85,10 +85,11 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "invoices-v2",
   "audit-logs-v2",
   "admin-dashboard-v2",
+  "home",
   "cases-garage",
-  "garage-opex-v2",
+  "garage-opex",
   "cashflow-garage",
-  "cashflow-management-v2",
+  "cashflow-management",
   "vehicle-check-settings",
   "garage-customer-profiles",
   "garage-customer-care",
@@ -98,6 +99,8 @@ export const ALL_PAGE_KEYS: PageKey[] = [
 const GARAGE_CASES_V2_TABS = ["overview", "receptions", "cases", "workshop"];
 
 const LEGACY_SLUGS: Record<string, PageKey> = {
+  // Trang chủ mặc định là "/" (giữ alias /home cũ để redirect về /)
+  home: "home",
   // URL cũ của bảng tính cá nhân (đổi tên module theo chuẩn `<gốc>-<biến thể>`)
   "personal-spreadsheets": "spreadsheet-personal",
   // Alias tiện ích cho các module V2
@@ -114,7 +117,7 @@ const LEGACY_SLUGS: Record<string, PageKey> = {
   attachments: "file-attachments",
   // slug module V2 (trước đây /v2/file-attachments) cũng về URL chính
   "file-attachments-management": "file-attachments",
-  "cashflow-dashboard": "cashflow",
+  "cashflow-dashboard": "cashflow-legacy",
   "mua-hang": "purchasing",
   kho: "erp-inventory-stock",
   "email-hop-thu": "email-inbox",
@@ -123,10 +126,10 @@ const LEGACY_SLUGS: Record<string, PageKey> = {
   "erp-invoices-out": "erp-invoices",
   "erp-invoices-draft": "erp-invoices",
   "invoice-dashboard": "erp-invoices",
-  "garage-dashboard": "garage-cases",
+  "garage-dashboard": "garage-cases-legacy",
   "garage-goods-receipts": "garage-stock-vouchers",
-  "garage-customers": "garage-debts",
-  "garage-partners": "garage-debts",
+  "garage-customers": "garage-debts-legacy",
+  "garage-partners": "garage-debts-legacy",
   journal: "journal-entry",
   "nhat-ky-chung": "journal-entry",
   "general-journal": "journal-entry",
@@ -273,7 +276,7 @@ export function pageToPath(
   tab?: string,
   extraParams?: Record<string, string | number | boolean | undefined | null>,
 ): string {
-  let slug: string = page === "dashboard" ? "" : page;
+  let slug: string = page === "dashboard" || page === "home" ? "" : page;
   if (page === "permission" || page === "erp-permissions-core") {
     slug = "permission";
   } else if (page === "loans") {
@@ -284,7 +287,7 @@ export function pageToPath(
 
   const effectiveTab =
     tab ||
-    (page === "erp-invoices" || page === "garage-cases"
+    (page === "erp-invoices" || page === "garage-cases-legacy"
       ? "dashboard"
       : page === "cases-garage"
         ? "overview"
@@ -330,7 +333,7 @@ export function pathToPage(
   let page: PageKey | undefined;
 
   if (slug === "") {
-    page = "dashboard";
+    page = "home";
   } else if (
     slug === "erp-invoices-out" ||
     slug === "erp-invoices-in" ||
@@ -340,9 +343,9 @@ export function pathToPage(
   ) {
     page = "erp-invoices";
   } else if (slug === "garage-dashboard") {
-    page = "garage-cases";
-  } else if (slug === "garage-cashflow") {
-    page = "garage-cashflow";
+    page = "garage-cases-legacy";
+  } else if (slug === "garage-cashflow-legacy") {
+    page = "garage-cashflow-legacy";
   } else if (
     slug === "loans-tool" ||
     slug === "tools/loans" ||
@@ -405,13 +408,16 @@ export function pathToPage(
     tab = "dashboard";
   } else if (slug === "cases-garage" || page === "cases-garage") {
     tab = GARAGE_CASES_V2_TABS.includes(tab ?? "") ? tab : "overview";
-  } else if (slug === "garage-cases" || page === "garage-cases") {
+  } else if (slug === "garage-cases-legacy" || page === "garage-cases-legacy") {
     if (tab === "cases") {
       tab = "cases";
     } else {
       tab = "dashboard";
     }
-  } else if (slug === "garage-cashflow" || page === "garage-cashflow") {
+  } else if (
+    slug === "garage-cashflow-legacy" ||
+    page === "garage-cashflow-legacy"
+  ) {
     if (
       tab === GarageCashflowTabKey.VOUCHERS ||
       tab === GarageCashflowTabKey.FORECAST
@@ -421,8 +427,8 @@ export function pathToPage(
       tab = GarageCashflowTabKey.DASHBOARD;
     }
   } else if (
-    slug === "garage-debts" ||
-    page === "garage-debts" ||
+    slug === "garage-debts-legacy" ||
+    page === "garage-debts-legacy" ||
     slug === "garage-partners" ||
     slug === "garage-customers"
   ) {

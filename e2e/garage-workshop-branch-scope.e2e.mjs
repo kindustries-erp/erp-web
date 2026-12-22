@@ -1,6 +1,6 @@
 // E2E trang Tiến độ xưởng `/cases-garage?tab=workshop` theo chi nhánh ERP và bộ lọc Phân loại (Garage V2 không còn
-// chi nhánh KGara): ô phạm vi "Tất cả chi nhánh" thì thấy mọi xe và không gửi `x-erp-branch-id`; chọn chi nhánh thì gửi
-// đúng id và xe không thuộc chi nhánh đó không hiện; không gọi `external-links`, không còn câu "KGara";
+// chi nhánh KGara): ô phạm vi mặc định "Tất cả chi nhánh" (xưởng tạm chưa chia chi nhánh) thì thấy mọi xe và không gửi
+// `x-erp-branch-id`; chọn "Chi nhánh đang chọn" thì gửi đúng id và xe không thuộc chi nhánh đó không hiện; không gọi `external-links`, không còn câu "KGara";
 // lọc "Xe OJ" ẩn xe chưa phân loại, hiện xe sau khi đặt phân loại OJ.
 // Dùng xe NATIVE `E2EB-*` không chi nhánh tạo qua API, đưa vào bảng; `finally` bỏ khỏi bảng và xóa mềm.
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL, E2E_ERP_BRANCH_IDS (bắt buộc, `<GR>,<GN>`).
@@ -125,18 +125,14 @@ const shot = (page, name) =>
   page.screenshot({ path: `${SHOTS}branch-scope-${name}.png` }).catch(() => {});
 
 try {
-  // ── B. Phạm vi "Tất cả chi nhánh" (shell luôn có chi nhánh, chọn phạm vi trên trang) ──
+  // ── B. Phạm vi mặc định "Tất cả chi nhánh" (xưởng tạm chưa chia chi nhánh) ──
   {
     const { ctx, page, net } = await openPage(BRANCHES[0]);
     const scope = page.getByRole("combobox", { name: "Phạm vi chi nhánh" });
     check(
-      "B0 ô phạm vi mặc định Chi nhánh đang chọn",
-      (await scope.innerText()).includes("Chi nhánh đang chọn"),
+      "B0 ô phạm vi mặc định Tất cả chi nhánh",
+      (await scope.innerText()).includes("Tất cả chi nhánh"),
     );
-    net.board.length = 0;
-    await scope.click();
-    await page.getByRole("option", { name: "Tất cả chi nhánh" }).click();
-    await page.waitForTimeout(2500);
     await card(page)
       .waitFor({ timeout: 30000 })
       .catch(() => {});
@@ -192,9 +188,13 @@ try {
     await ctx.close();
   }
 
-  // ── D. Chọn từng chi nhánh ERP ─────────────────────────────────────────
+  // ── D. Chọn "Chi nhánh đang chọn" với từng chi nhánh ERP ───────────────
   for (const [i, br] of BRANCHES.slice(0, 2).entries()) {
     const { ctx, page, net } = await openPage(br);
+    net.board.length = 0;
+    await page.getByRole("combobox", { name: "Phạm vi chi nhánh" }).click();
+    await page.getByRole("option", { name: "Chi nhánh đang chọn" }).click();
+    await page.waitForTimeout(2500);
     check(
       `D${i}a chi nhánh ${br.slice(0, 8)}: board gửi đúng x-erp-branch-id`,
       net.board.length > 0 && net.board.every((r) => r.branch === br),

@@ -7,8 +7,13 @@ import {
   V2NumberInput,
   V2Text,
 } from "@/v2/shared/components";
-import { AmortizationMethod, PortfolioLoanItem } from "@/v2/core/loans";
+import {
+  AmortizationMethod,
+  formatVndHelper,
+  PortfolioLoanItem,
+} from "@/v2/core/loans";
 import { getAmortizationMethodOptions } from "@/v2/core/loans/domain/rules/loan-format.rule";
+import { V2Badge } from "@/v2/shared/components";
 
 interface PortfolioLoanCardFieldsProps {
   loan: PortfolioLoanItem;
@@ -58,6 +63,14 @@ export const PortfolioLoanCardFields: React.FC<
           min={0}
           className={CONTROL_CLS}
         />
+        {loan.principalAmount > 0 && (
+          <V2Badge
+            variant="outline"
+            className="mt-1 font-mono text-[11px] font-normal text-muted-foreground"
+          >
+            {formatVndHelper(loan.principalAmount)}
+          </V2Badge>
+        )}
       </LoanField>
 
       <LoanField label={t("v2.loans.form.rate", "Lãi suất (%/năm)")}>

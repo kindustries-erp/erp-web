@@ -88,6 +88,7 @@ export function GoodsReceiptDrawer({
           lines={state.form.lines || []}
           viewing={state.viewing}
           t={t}
+          lineInvoice={config.lineInvoice}
           onChangeLines={handleLinesChange}
         />
       </V2StandardDrawer>

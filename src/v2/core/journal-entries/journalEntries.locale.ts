@@ -26,13 +26,32 @@ registerV2ModuleLocale("journalEntries", {
       INVOICE: "Hóa đơn",
       BANK: "Ngân hàng",
       CASH: "Sổ quỹ",
+      STOCK_ISSUE: "Phiếu xuất kho",
+      GOODS_RECEIPT: "Phiếu nhập hàng mua",
+      STOCK_RECEIPT: "Phiếu nhập khác",
+      STOCK_ADJUSTMENT: "Điều chỉnh kho",
+      SERVICE_CASE: "Phiếu dịch vụ",
       MANUAL: "Nhập tay",
     },
+    openSource: "Mở chứng từ nguồn",
     origins: { AUTO: "Tự động", MANUAL: "Thủ công" },
     warnings: {
       NO_RULE: "Chưa có quy tắc hạch toán, đang dùng tài khoản tạm",
       FALLBACK_RULE: "Đang dùng quy tắc mặc định",
       TEMP_ACCOUNT: "Còn tài khoản tạm, cần sửa trước khi duyệt",
+      CHILD_ACCOUNT_MISSING:
+        "Thiếu tài khoản con theo chi nhánh và hóa đơn, chưa duyệt được",
+      ITEM_ACCOUNT_MISSING:
+        "Có mã hàng chưa khai tài khoản; khai ở mã hàng hoặc nhóm hàng",
+      PARENT_ACCOUNT:
+        "Còn dòng ở tài khoản tổng hợp, chọn tài khoản chi tiết trước khi duyệt",
+      BRANCH_MISMATCH:
+        "Hóa đơn có hàng garage nhưng thuộc chi nhánh khác, kiểm tra lại chi nhánh",
+    },
+    dimensions: {
+      title: "Chi nhánh và hóa đơn theo dòng",
+      noBranch: "Chưa có chi nhánh",
+      noInvoiceFlag: "Chưa rõ hóa đơn",
     },
     columns: {
       entryNo: "Số chứng từ",
@@ -70,7 +89,11 @@ registerV2ModuleLocale("journalEntries", {
       run: "Tạo bút toán",
       source: "Nguồn chứng từ",
       range: "Khoảng ngày chứng từ",
-      sources: { INVOICE: "Hóa đơn", CASHFLOW: "Thu chi" },
+      sources: {
+        INVOICE: "Hóa đơn",
+        CASHFLOW: "Thu chi",
+        STOCK: "Kho và phiếu dịch vụ",
+      },
       counts: {
         created: "Tạo mới",
         updated: "Cập nhật",
@@ -122,13 +145,32 @@ registerV2ModuleLocale("journalEntries", {
       INVOICE: "Invoice",
       BANK: "Bank",
       CASH: "Cash book",
+      STOCK_ISSUE: "Stock issue",
+      GOODS_RECEIPT: "Purchase receipt",
+      STOCK_RECEIPT: "Other receipt",
+      STOCK_ADJUSTMENT: "Stock adjustment",
+      SERVICE_CASE: "Service order",
       MANUAL: "Manual",
     },
+    openSource: "Open source document",
     origins: { AUTO: "Automatic", MANUAL: "Manual" },
     warnings: {
       NO_RULE: "No posting rule, temporary account used",
       FALLBACK_RULE: "Default rule used",
       TEMP_ACCOUNT: "Temporary account left, fix it before approving",
+      CHILD_ACCOUNT_MISSING:
+        "Missing branch and invoice sub-account, cannot approve yet",
+      ITEM_ACCOUNT_MISSING:
+        "Some items have no account; set it on the item or its group",
+      PARENT_ACCOUNT:
+        "A line uses a summary account, pick a detail account before approving",
+      BRANCH_MISMATCH:
+        "The invoice has garage items but belongs to another branch, check it",
+    },
+    dimensions: {
+      title: "Branch and invoice per line",
+      noBranch: "No branch",
+      noInvoiceFlag: "Invoice status unknown",
     },
     columns: {
       entryNo: "Entry no.",
@@ -166,7 +208,11 @@ registerV2ModuleLocale("journalEntries", {
       run: "Create entries",
       source: "Source documents",
       range: "Document date range",
-      sources: { INVOICE: "Invoices", CASHFLOW: "Cash flow" },
+      sources: {
+        INVOICE: "Invoices",
+        CASHFLOW: "Cash flow",
+        STOCK: "Stock and service orders",
+      },
       counts: {
         created: "Created",
         updated: "Updated",

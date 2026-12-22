@@ -80,7 +80,7 @@ export const V2MiniViewCard: React.FC<V2MiniViewCardProps> = ({
         zIndex: effectiveEntry.zIndex,
       }}
       className={cn(
-        "fixed top-0 left-0 flex flex-col rounded-xl bg-card text-card-foreground",
+        "fixed top-0 left-0 flex flex-col rounded-xl bg-card text-card-foreground pointer-events-auto",
         "border shadow-lg",
         effectiveEntry.isPinned
           ? "border-primary/60 ring-1 ring-primary/25"
@@ -93,7 +93,7 @@ export const V2MiniViewCard: React.FC<V2MiniViewCardProps> = ({
         title={title}
         subtitle={subtitle}
         statusLabel={statusLabel}
-        icon={icon}
+        icon={resolved.icon ?? icon}
         isPinned={effectiveEntry.isPinned}
         onDragStart={startDrag}
         onTogglePin={() => togglePin(effectiveEntry.instanceId)}

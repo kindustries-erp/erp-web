@@ -1,12 +1,13 @@
-// E2E ghi dữ liệu của Sao kê & sổ quỹ V2 (/cashflow-management-v2), plan cashflow-management-write-v2 mục 4.1.2.
+// E2E ghi dữ liệu của Sao kê & sổ quỹ V2 (/cashflow-management), plan cashflow-management-write-v2 mục 4.1.2.
 // A. Nhập tay BANK và CASH qua drawer: dòng hiện trong bảng và API. B. Import file mẫu sổ quỹ qua drawer:
-// báo đếm tạo/cập nhật/bỏ qua, hoàn tác lô qua hộp xác nhận. C. Xuất Excel Theo kỳ và Theo filter hiện tại:
+// file mẫu, xem tệp, kiểm tra (không ghi DB), import, kiểm tra lại ra trùng, lịch sử, hoàn tác lô. G. Sao kê hở: báo khoảng thiếu, bù thì hết, hoàn tác lô bù thì báo lại. C. Xuất Excel Theo kỳ và Theo filter hiện tại:
 // job hoàn tất, tải file, file có đúng dòng thử. D. Mobile 390x844: trang và ba drawer không tràn ngang.
 // CÓ GHI DB: chỉ chạy trên DB dev/test (erp_demo). Dòng nhập tay và lô import thử được xóa mềm/hoàn tác ở `finally`.
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin), E2E_API_URL, E2E_WEB_URL.
 // Chạy: bun run e2e:cashflow-management-write-v2
 import { chromium } from "playwright-core";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import * as XLSX from "xlsx";
 import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
 
@@ -19,10 +20,10 @@ if (!PASSWORD) {
   console.error("Thiếu E2E_PASSWORD.");
   process.exit(2);
 }
-const ART = new URL("./.artifacts/", import.meta.url).pathname;
+const ART = fileURLToPath(new URL("./.artifacts/", import.meta.url));
 mkdirSync(ART, { recursive: true });
 const BASE = "/api/v2/cashflow-vouchers-management";
-const PAGE_URL = `${WEB}/cashflow-management-v2`;
+const PAGE_URL = `${WEB}/cashflow-management`;
 const TAG = `[E2E-W ${Date.now()}]`;
 const results = [];
 const check = (step, pass, detail = "") => {
@@ -83,6 +84,12 @@ check(
 if (!bank || !cash) process.exit(1);
 const bankLabel = `${bank.bankCode} ${bank.accountNumber}`;
 
+let bankWithHistory = bank;
+for (const b of bankAccounts) {
+  const r = await api("GET", `${BASE}/import/batches?bankAccountId=${b.id}`);
+  if (r.data?.items?.length) bankWithHistory = b;
+}
+
 // File import mẫu sổ quỹ: 2 dòng, mô tả gắn TAG để nhận ra và dọn.
 const importFile = `${ART}cashflow-write-import.xlsx`;
 const ws = XLSX.utils.aoa_to_sheet([
@@ -121,6 +128,34 @@ const wb = XLSX.utils.book_new();
 XLSX.utils.book_append_sheet(wb, ws, "Template");
 writeFileSync(importFile, XLSX.write(wb, { type: "buffer", bookType: "xlsx" }));
 
+// Sao kê hở: thiếu giao dịch ngày 04/12 (+20) giữa hai dòng có số dư.
+const writeSheet = (name, rows) => {
+  const path = `${ART}${name}.xlsx`;
+  const sheet = XLSX.utils.aoa_to_sheet([
+    ["STT", "Ngày giao dịch", "Thu", "Chi", "Số dư", "Số CT", "Diễn giải"],
+    ...rows.map(([date, amount, balance], i) => [
+      i + 1,
+      `${date} 08:00:00`,
+      amount,
+      "",
+      balance,
+      `E2EG${date.slice(-2)}${Date.now()}`,
+      `${TAG} hở ${date}`,
+    ]),
+  ]);
+  const book = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(book, sheet, "Template");
+  writeFileSync(path, XLSX.write(book, { type: "buffer", bookType: "xlsx" }));
+  return path;
+};
+const holedFile = writeSheet("cashflow-gap-holed", [
+  ["2026-12-03", 1000, 9001000],
+  ["2026-12-05", 300, 9001320],
+]);
+const patchFile = writeSheet("cashflow-gap-patch", [
+  ["2026-12-04", 20, 9001020],
+]);
+
 // ---------- UI ----------
 const browser = await chromium.launch({
   executablePath: CHROME,
@@ -144,9 +179,11 @@ const overflowX = (page) =>
   page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth + 1,
   );
-const pickCombobox = async (scope, label, optionText) => {
-  await scope.getByRole("combobox", { name: label }).first().click();
-  await scope.page().getByRole("option", { name: optionText }).first().click();
+// "Tạo giao dịch" là nút chính; các thao tác còn lại nằm trong menu bên cạnh.
+const openAction = async (target, label) => {
+  if (label !== "Tạo giao dịch")
+    await target.getByTestId("cashflow-actions-menu").click();
+  await target.getByRole("button", { name: label }).last().click();
 };
 
 const amountInput = (drawer) =>
@@ -188,6 +225,52 @@ const waitJob = async (jobId) => {
 
 const createdIds = [];
 let importBatchId = null;
+const gapBatchIds = [];
+const historyRow = (drawer, fileName) =>
+  drawer
+    .getByTestId("import-history")
+    .getByRole("row")
+    .filter({ hasText: fileName })
+    .first();
+const openRollback = async (row) => {
+  await row
+    .getByRole("button", { name: /Thao tác/ })
+    .last()
+    .click();
+  await page.getByText("Hoàn tác lô này", { exact: true }).last().click();
+  const confirm = page
+    .getByRole("dialog")
+    .filter({ hasText: "Hoàn tác lô import?" })
+    .last();
+  await confirm.waitFor();
+  return confirm;
+};
+const rollbackRow = async (row) => {
+  const confirm = await openRollback(row);
+  const del = page.waitForResponse(
+    (r) =>
+      r.request().method() === "DELETE" && r.url().includes(`${BASE}/batch/`),
+  );
+  await confirm.getByRole("button", { name: "Hoàn tác lô này" }).click();
+  return del;
+};
+// Chọn tệp, kiểm tra rồi import trong drawer đang mở; `beforeImport` chạy khi đã có kết quả kiểm tra.
+const importInDrawer = async (drawer, file, count, beforeImport) => {
+  await drawer.getByTestId("v2-file-input").setInputFiles(file);
+  await drawer.getByRole("button", { name: "Kiểm tra", exact: true }).click();
+  await drawer.getByTestId("import-preview").waitFor();
+  await beforeImport?.();
+  const posted = page.waitForResponse(
+    (r) =>
+      r.request().method() === "POST" &&
+      new URL(r.url()).pathname === `${BASE}/import`,
+  );
+  await drawer.getByRole("button", { name: `Import ${count} dòng` }).click();
+  const json = await (await posted).json();
+  const id = (json.data ?? json)?.importBatchId;
+  if (id) gapBatchIds.push(id);
+  await drawer.getByTestId("import-created").waitFor();
+};
 const desktop = await browser.newContext({
   viewport: { width: 1600, height: 1000 },
   acceptDownloads: true,
@@ -198,7 +281,7 @@ try {
   await step("A1 nhập tay BANK qua drawer", page, async () => {
     await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
     await page.getByRole("tab", { name: /Sao kê ngân hàng/ }).click();
-    await page.getByRole("button", { name: "Tạo giao dịch" }).click();
+    await openAction(page, "Tạo giao dịch");
     const drawer = page.getByRole("dialog").last();
     await drawer
       .getByRole("heading", { name: "Tạo giao dịch ngân hàng" })
@@ -241,7 +324,7 @@ try {
 
   await step("A2 nhập tay CASH qua drawer", page, async () => {
     await page.getByRole("tab", { name: /Sổ quỹ/ }).click();
-    await page.getByRole("button", { name: "Tạo giao dịch" }).click();
+    await openAction(page, "Tạo giao dịch");
     const drawer = page.getByRole("dialog").last();
     await drawer.getByRole("heading", { name: "Tạo phiếu sổ quỹ" }).waitFor();
     await drawer.locator("[role=combobox]").first().click();
@@ -270,19 +353,71 @@ try {
 
   await step("B1 import file mẫu sổ quỹ rồi hoàn tác lô", page, async () => {
     await page.getByRole("tab", { name: /Sổ quỹ/ }).click();
-    await page.getByRole("button", { name: "Import sao kê" }).click();
+    await openAction(page, "Import sao kê");
     const drawer = page.getByRole("dialog").last();
     await drawer.getByRole("heading", { name: "Import sổ quỹ" }).waitFor();
     await drawer.locator("[role=combobox]").first().click();
     await page.getByRole("option", { name: cash.name }).first().click();
+    const lastUpload = await drawer
+      .getByTestId("import-last-upload")
+      .textContent();
+    check(
+      "B0 hiện lần import gần nhất",
+      /Import lần cuối: \d{2}\/\d{2}\/\d{4}|Chưa import lần nào/.test(
+        lastUpload,
+      ),
+      lastUpload,
+    );
+    const downloading = page.waitForEvent("download");
+    await drawer.getByRole("button", { name: "Tải file mẫu" }).click();
+    const template = await downloading;
+    const book = XLSX.read(readFileSync(await template.path()), {
+      type: "buffer",
+    });
+    check(
+      "B0 tải file mẫu có sheet ví dụ và hướng dẫn",
+      book.SheetNames.length >= 3 &&
+        JSON.stringify(
+          XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], {
+            header: 1,
+          })[0],
+        ).includes("Tiền vào"),
+      `${template.suggestedFilename()} ${book.SheetNames.join(" | ")}`,
+    );
+
     await drawer.getByTestId("v2-file-input").setInputFiles(importFile);
     await drawer.getByText("cashflow-write-import.xlsx").waitFor();
+    await drawer
+      .getByRole("button", { name: "Xem tệp cashflow-write-import.xlsx" })
+      .click();
+    const viewer = page
+      .getByRole("dialog")
+      .filter({ hasText: "Nội dung tệp sao kê" })
+      .last();
+    await viewer.getByText(`${TAG} thu import`).first().waitFor();
+    await shot(page, "B0-file");
+    check("B0 xem được nội dung tệp trước khi import", true);
+    await viewer.getByRole("button", { name: "Đóng" }).last().click();
+    await viewer.waitFor({ state: "detached" });
+
+    await drawer.getByRole("button", { name: "Kiểm tra", exact: true }).click();
+    await drawer.getByTestId("import-preview").waitFor();
+    const fresh = await drawer.getByTestId("import-stat-NEW").textContent();
+    await shot(page, "B0-preview");
+    const beforeImport = (
+      await listBy(`sourceType=CASH&search=${encodeURIComponent(TAG)}`)
+    ).filter((r) => r.importBatchId);
+    check(
+      "B0 kiểm tra báo 2 dòng mới, chưa ghi DB",
+      /^2/.test(fresh) && beforeImport.length === 0,
+      `${fresh} db=${beforeImport.length}`,
+    );
     const posted = page.waitForResponse(
       (r) =>
         r.request().method() === "POST" &&
         new URL(r.url()).pathname === `${BASE}/import`,
     );
-    await drawer.getByRole("button", { name: "Import", exact: true }).click();
+    await drawer.getByRole("button", { name: "Import 2 dòng" }).click();
     const res = await posted;
     const json = await res.json();
     const out = json.data ?? json;
@@ -300,17 +435,39 @@ try {
       `count=${out?.count} ui=${created}`,
     );
 
-    await drawer.getByRole("button", { name: "Hoàn tác lô này" }).click();
-    const confirm = page
-      .getByRole("dialog")
-      .filter({ hasText: "Hoàn tác lô import?" });
-    await confirm.waitFor();
-    const del = page.waitForResponse(
-      (r) =>
-        r.request().method() === "DELETE" && r.url().includes(`${BASE}/batch/`),
+    // Mở lại, kiểm tra đúng tệp đó: mọi dòng đã có nên không import được nữa.
+    await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+    await page.getByRole("tab", { name: /Sổ quỹ/ }).click();
+    await openAction(page, "Import sao kê");
+    await drawer.getByRole("heading", { name: "Import sổ quỹ" }).waitFor();
+    await drawer.locator("[role=combobox]").first().click();
+    await page.getByRole("option", { name: cash.name }).first().click();
+    await drawer.getByTestId("v2-file-input").setInputFiles(importFile);
+    await drawer.getByRole("button", { name: "Kiểm tra", exact: true }).click();
+    await drawer.getByTestId("import-preview").waitFor();
+    const dup = await drawer.getByTestId("import-stat-DUPLICATE").textContent();
+    check(
+      "B3 import lại cùng tệp: 2 dòng trùng, nút Import bị khóa",
+      /^2/.test(dup) &&
+        (await drawer
+          .getByRole("button", { name: "Import 0 dòng" })
+          .isDisabled()),
+      dup,
     );
-    await confirm.getByRole("button", { name: "Hoàn tác lô này" }).click();
-    const delRes = await del;
+
+    await drawer.getByRole("tab", { name: "Lịch sử" }).click();
+    const latest = historyRow(drawer, "cashflow-write-import.xlsx");
+    await latest
+      .getByRole("button", { name: /cashflow-write-import.xlsx/ })
+      .click();
+    await viewer.getByText(`${TAG} thu import`).first().waitFor();
+    await shot(page, "B3-history-file");
+    check("B4 lịch sử có lô vừa nhập, mở được tệp gốc đã lưu", true);
+    await viewer.getByRole("button", { name: "Đóng" }).last().click();
+    await viewer.waitFor({ state: "detached" });
+    await shot(page, "B3-history");
+
+    const delRes = await rollbackRow(latest);
     const after = (
       await listBy(`sourceType=CASH&search=${encodeURIComponent(TAG)}`)
     ).filter((r) => r.importBatchId === importBatchId);
@@ -320,11 +477,64 @@ try {
       `${delRes.status()} còn=${after.length}`,
     );
     if (delRes.ok()) importBatchId = null;
+    await latest.getByText("Đã hoàn tác", { exact: true }).waitFor();
+    check("B5 lịch sử ghi lô đã hoàn tác", true);
+    await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+  });
+
+  await step("G1 hở sao kê, bù, hoàn tác lô bù", page, async () => {
+    const drawer = page.getByRole("dialog").last();
+    const openCashImport = async () => {
+      await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+      await page.getByRole("tab", { name: /Sổ quỹ/ }).click();
+      await openAction(page, "Import sao kê");
+      await drawer.getByRole("heading", { name: "Import sổ quỹ" }).waitFor();
+      const loaded = page.waitForResponse((r) =>
+        r.url().includes(`${BASE}/import/gaps`),
+      );
+      await drawer.locator("[role=combobox]").first().click();
+      await page.getByRole("option", { name: cash.name }).first().click();
+      await loaded;
+    };
+    const hole = drawer.getByText(/khoảng 03\/12\/2026 đến 05\/12\/2026/);
+    await openCashImport();
+    const before = await hole.count();
+    let warned = false;
+    await importInDrawer(drawer, holedFile, 2, async () => {
+      warned = await drawer
+        .getByTestId("import-preview")
+        .getByText(/khoảng 03\/12\/2026 đến 05\/12\/2026/)
+        .isVisible();
+      await shot(page, "G1-preview");
+    });
+    check("G1 kiểm tra file hở: báo khoảng sẽ thiếu", before === 0 && warned);
+    await openCashImport();
+    await hole.first().waitFor();
+    await shot(page, "G2-gap");
+    check("G2 mở lại drawer vẫn thấy khoảng thiếu", true);
+    await importInDrawer(drawer, patchFile, 1);
+    await hole.first().waitFor({ state: "detached" });
+    check("G3 import bù thì cảnh báo tự hết", true);
+    await openCashImport();
+    await drawer.getByRole("tab", { name: "Lịch sử" }).click();
+    const patchRow = historyRow(drawer, "cashflow-gap-patch");
+    const asking = await openRollback(patchRow);
+    await page.keyboard.press("Escape");
+    await asking.waitFor({ state: "detached" });
+    check(
+      "G4 Esc ở hộp xác nhận không đóng drawer",
+      await drawer.getByTestId("import-history").isVisible(),
+    );
+    const undone = await rollbackRow(patchRow);
+    await hole.first().waitFor();
+    await shot(page, "G4-history");
+    check("G4 hoàn tác lô bù thì cảnh báo hiện lại", undone.ok());
+    await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
   });
 
   await step("C1 xuất Excel Theo kỳ (BANK)", page, async () => {
     await page.getByRole("tab", { name: /Sao kê ngân hàng/ }).click();
-    await page.getByRole("button", { name: "Xuất Excel" }).click();
+    await openAction(page, "Xuất Excel");
     const drawer = page.getByRole("dialog").last();
     await drawer
       .getByRole("heading", { name: /Xuất Excel sao kê ngân hàng/ })
@@ -390,7 +600,7 @@ try {
     );
     await box.fill(TAG);
     await listed;
-    await page.getByRole("button", { name: "Xuất Excel" }).click();
+    await openAction(page, "Xuất Excel");
     const drawer = page.getByRole("dialog").last();
     await drawer
       .getByRole("heading", { name: /Xuất Excel sao kê ngân hàng/ })
@@ -437,14 +647,14 @@ try {
     const m = await uiLogin(mobile);
     try {
       await m.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
-      await m.getByRole("button", { name: "Xuất Excel" }).waitFor();
+      await m.getByTestId("cashflow-actions-menu").waitFor();
       const overflow = { page: await overflowX(m) };
       for (const [key, button, heading] of [
         ["manual", "Tạo giao dịch", "Tạo giao dịch ngân hàng"],
         ["import", "Import sao kê", "Import sao kê ngân hàng"],
         ["export", "Xuất Excel", /Xuất Excel sao kê ngân hàng/],
       ]) {
-        await m.getByRole("button", { name: button }).click();
+        await openAction(m, button);
         await m
           .getByRole("dialog")
           .last()
@@ -453,6 +663,26 @@ try {
         await m.waitForTimeout(400);
         overflow[key] = await overflowX(m);
         await shot(m, `D1-${key}`);
+        if (key === "import") {
+          const dialog = m.getByRole("dialog").last();
+          await dialog.locator("[role=combobox]").first().click();
+          await m
+            .getByRole("option", {
+              name: new RegExp(bankWithHistory.accountNumber),
+            })
+            .first()
+            .click();
+          await dialog.getByTestId("import-last-upload").waitFor();
+          await dialog.getByRole("tab", { name: "Lịch sử" }).click();
+          // Chờ có dữ liệu thật, không đo lúc còn khung tải.
+          await dialog
+            .getByTestId("import-history")
+            .getByText(/^(Đã ghi|Đã hoàn tác)$/)
+            .first()
+            .waitFor();
+          overflow.history = await overflowX(m);
+          await shot(m, "D1-history");
+        }
         await m.keyboard.press("Escape");
         await m.waitForTimeout(300);
       }
@@ -469,7 +699,8 @@ try {
   // Dọn: hoàn tác lô import nếu còn. Chưa có route xóa từng dòng nhập tay (V1 lẫn V2), nên các dòng
   // nhập tay mang TAG phải xóa mềm bằng SQL trên DB dev: `description LIKE '[E2E-W %'` ở cả
   // `cashflow_vouchers_management` và `erp_bank_transactions`.
-  if (importBatchId) await api("DELETE", `${BASE}/batch/${importBatchId}`);
+  for (const id of [importBatchId, ...gapBatchIds].filter(Boolean))
+    await api("DELETE", `${BASE}/batch/${id}`);
   const left = [
     ...(await listBy(`sourceType=BANK&search=${encodeURIComponent(TAG)}`)),
     ...(await listBy(`sourceType=CASH&search=${encodeURIComponent(TAG)}`)),

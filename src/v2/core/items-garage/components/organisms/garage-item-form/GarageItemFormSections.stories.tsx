@@ -52,6 +52,10 @@ export const Edit: Story = {
       itemType: "DV",
       itemGroup: "Bảo dưỡng",
       unitPrice: 150000,
+      purchasePrice: 90000,
+      inventoryAccountId: null,
+      revenueAccountId: null,
+      cogsAccountId: null,
     },
   },
 };

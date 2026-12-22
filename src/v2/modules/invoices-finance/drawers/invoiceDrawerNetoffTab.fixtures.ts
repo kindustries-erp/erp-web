@@ -7,6 +7,23 @@ export function netoffTabFixture({
   hiddenAmount = 0,
 }: { hiddenAmount?: number } = {}): InvoiceDrawerNetoffTabProps {
   return {
+    invoice: {
+      id: "inv-1",
+      direction: "OUT",
+      invoiceNo: "1",
+      serialNo: "HD",
+      invoiceDate: "2026-01-04",
+      partner: "Công ty A",
+      taxCode: "0101",
+      taxTab: "new",
+      branchId: "",
+      preVat: 1000000,
+      vat: 0,
+      total: 1000000,
+      paid: 0,
+      posting: "UNPOSTED",
+      note: "",
+    },
     canUpdate: true,
     netoff: {
       detail: {
@@ -37,6 +54,13 @@ export function netoffTabFixture({
         },
         confirming: false,
         setConfirming: noop,
+        review: {
+          loading: false,
+          error: null,
+          balances: [],
+          issues: [],
+          ready: false,
+        },
         add: noop,
         setAmount: noop,
         fill: noop,

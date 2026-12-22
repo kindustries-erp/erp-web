@@ -4,6 +4,7 @@ import { V2FilterCard } from "@/v2/shared/components/molecules/v2-filter-card";
 import type { V2HeaderFilters } from "../hooks/V2StandardTable.filter.hook";
 import type { V2TableState } from "../hooks/V2StandardTable.state.hook";
 import type { V2Column } from "../V2StandardTable.type";
+import { linkedFilterKeys, linkedFilterProps } from "../utils/v2LinkedFilter";
 
 /** Phần của cột dùng để dựng card lọc; không phụ thuộc kiểu dòng `T` nên dùng được cả trong dialog */
 export type V2FilterColumn = Pick<
@@ -76,10 +77,14 @@ export function V2TableFilterCards({
               onOperatorChange={(f) => state.setColumnOperator(key, f)}
               dateRange={query.dateRanges[key]}
               onDateRangeChange={(range) => state.setDateRange(key, range)}
-              onClear={() => state.clearColumn(key)}
+              onClear={() =>
+                state.clearColumn(key, ...linkedFilterKeys(column))
+              }
               optionsState={filters.optionsFor(key)}
               onOptionsSearchChange={filters.onOptionsSearchChange}
               formatOptionLabel={spec.formatOptionLabel}
+              quickPresets={spec.quickPresets}
+              {...linkedFilterProps(spec, query, state.setColumnFilter)}
               align={column.align}
               isActive={activeKeys.has(key)}
               onClose={() => onExpandedChange(key, false)}

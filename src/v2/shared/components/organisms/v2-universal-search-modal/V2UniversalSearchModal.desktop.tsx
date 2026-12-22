@@ -20,15 +20,18 @@ export const V2UniversalSearchModalDesktop: React.FC<
   setSelectedIndex,
   handleKeyDown,
   handleSelect,
+  onOpenFloatingCalculator,
+  copiedCalculator,
   inputRef,
 }) => {
   const { t } = useV2Translation();
 
   return (
-    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+    <Dialog open={open} modal={false} onOpenChange={(v) => !v && onClose()}>
       <DialogContent
         hideCloseButton
         hideOverlay
+        onCloseAutoFocus={(e) => e.preventDefault()}
         style={{
           background: "var(--popup-bg, var(--surface))",
           boxShadow: "var(--popup-shadow)",
@@ -96,7 +99,9 @@ export const V2UniversalSearchModalDesktop: React.FC<
                   <V2UniversalSearchResultRow
                     item={item}
                     isSelected={idx === selectedIndex}
+                    copiedCalculator={copiedCalculator}
                     onSelect={handleSelect}
+                    onOpenFloatingCalculator={onOpenFloatingCalculator}
                     onHover={() => setSelectedIndex(idx)}
                   />
                 </React.Fragment>

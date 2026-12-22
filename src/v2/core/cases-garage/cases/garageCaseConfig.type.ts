@@ -50,6 +50,8 @@ export interface GarageCaseConfigPayload {
   internalNotes?: string | null;
   /** Ghi chú sửa chữa in ở báo giá; rỗng hoặc null là xóa. */
   completionNote?: string | null;
+  /** Bật/tắt "Xuất hóa đơn theo hạng mục riêng"; tắt thì dòng hóa đơn giữ nguyên, chỉ không dùng. */
+  separateInvoiceLines?: boolean;
   /** Khóa là id hoặc mã định nghĩa; giá trị rỗng là xóa. */
   customAttributes?: Record<string, unknown>;
 }

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import {
   V2Badge,
@@ -22,17 +23,15 @@ import {
   type GarageCaseHeaderKey,
 } from "../garageCaseEntryHeader.helper";
 import {
-  applyGarageCaseQuoteChange,
   createGarageCaseQuoteDraft,
-  GARAGE_CASE_QUOTE_FIELDS,
   type GarageCaseQuoteDraft,
   type GarageCaseQuoteKey,
 } from "../garageCaseEntryQuote.helper";
 import "../garageCaseEntry.locale";
 import { GarageCaseEntryHeaderInput } from "../garage-case-entry-header/GarageCaseEntryHeaderInput";
-import { GarageCaseEntryNameInput } from "../garage-case-entry-header/GarageCaseEntryNameInput";
 import { GarageCaseEntryPhoneInput } from "../garage-case-entry-header/GarageCaseEntryPhoneInput";
-import { GarageCaseEntryQuoteInput } from "../garage-case-entry-quote/GarageCaseEntryQuoteInput";
+import { buildGarageCaseCustomerQuoteItems } from "./GarageCaseEntryCustomerQuoteItems";
+import { GarageCaseEntryCustomerNameField } from "./GarageCaseEntryCustomerNameField";
 
 export const GARAGE_CASE_CUSTOMER_HEADER_KEYS: ReadonlySet<GarageCaseHeaderKey> =
   new Set([
@@ -55,19 +54,9 @@ const HEADER_ORDER: readonly GarageCaseHeaderKey[] = [
   "payerName",
   "requestDescription",
 ];
-const QUOTE_ORDER: readonly GarageCaseQuoteKey[] = [
-  "customerAddress",
-  "taxCode",
-  "driverName",
-];
-
 const HEADER_FIELDS = HEADER_ORDER.map(
   (key) => GARAGE_CASE_HEADER_FIELDS.find((f) => f.key === key)!,
 );
-const QUOTE_FIELDS = QUOTE_ORDER.map(
-  (key) => GARAGE_CASE_QUOTE_FIELDS.find((f) => f.key === key)!,
-);
-
 export interface GarageCaseEntryCustomerProps {
   record: GarageCaseDetail;
   headerDraft?: GarageCaseHeaderDraft;
@@ -79,9 +68,13 @@ export interface GarageCaseEntryCustomerProps {
   onRevertHeader?: (key: GarageCaseHeaderKey) => void;
   /** Form tạo phiếu: ghi chú sửa chữa lần trước của biển vừa chọn, hiện dưới Yêu cầu của khách. */
   plateLookup?: GarageCasePlateLookup;
+  /** Nhóm thêm ngay dưới lưới thông tin khách (vd. Xe bảo hiểm / Bên bảo hiểm). */
+  children?: ReactNode;
 }
 
-/** Gom toàn bộ field khách hàng (từ Thông tin phiếu, Thông tin báo giá, Thông tin chung) vào 1 section. */
+/**
+ * Gom toàn bộ field khách hàng (từ Thông tin phiếu, Thông tin báo giá, Thông tin chung) vào 1 section.
+ */
 export function GarageCaseEntryCustomer({
   record,
   headerDraft,
@@ -92,6 +85,7 @@ export function GarageCaseEntryCustomer({
   onQuoteChange,
   onRevertHeader,
   plateLookup,
+  children,
 }: GarageCaseEntryCustomerProps) {
   const { t } = useV2Translation();
   const headerValues = headerDraft ?? createGarageCaseHeaderDraft(record);
@@ -130,7 +124,7 @@ export function GarageCaseEntryCustomer({
               onChange={onHeaderChange}
             />
           ) : field.key === "customerName" ? (
-            <GarageCaseEntryNameInput
+            <GarageCaseEntryCustomerNameField
               record={record}
               draft={headerDraft}
               label={label}
@@ -179,35 +173,12 @@ export function GarageCaseEntryCustomer({
     };
   });
 
-  const quoteItems: V2DrawerFieldItem[] = QUOTE_FIELDS.map((field) => {
-    const label = t(`v2.garageCaseEntry.quote.fields.${field.key}`, field.key);
-    const invalid = quoteErrors.includes(field.key);
-    const value = quoteValues[field.key];
-    return {
-      key: field.key,
-      label,
-      error: invalid
-        ? t("v2.garageCaseEntry.quote.invalid", "Giá trị không hợp lệ")
-        : undefined,
-      render: () =>
-        quoteDraft && onQuoteChange ? (
-          <GarageCaseEntryQuoteInput
-            field={field}
-            label={label}
-            value={value}
-            error={invalid}
-            onChange={(next) =>
-              onQuoteChange(
-                applyGarageCaseQuoteChange(quoteDraft, field.key, next),
-              )
-            }
-          />
-        ) : (
-          <V2Text variant="body" className="min-h-8 content-center">
-            {value || "—"}
-          </V2Text>
-        ),
-    };
+  const quoteItems = buildGarageCaseCustomerQuoteItems({
+    t,
+    values: quoteValues,
+    errors: quoteErrors,
+    draft: quoteDraft,
+    onChange: onQuoteChange,
   });
 
   const byKey = new Map<string, V2DrawerFieldItem>(
@@ -232,6 +203,7 @@ export function GarageCaseEntryCustomer({
   return (
     <>
       <V2DrawerFieldGrid columns={3} fields={orderedFields} />
+      {children}
       {previousNote && (
         <GarageCasePreviousNoteHint
           note={previousNote}

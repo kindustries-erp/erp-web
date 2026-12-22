@@ -19,6 +19,7 @@ describe("buildGarageItemsColumns", () => {
       "unit",
       "itemType",
       "itemGroup",
+      "purchasePrice",
       "unitPrice",
       "createdAt",
     ]);

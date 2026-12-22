@@ -37,3 +37,4 @@ export * from "./v2-user-avatar";
 export * from "./v2-camera-input";
 export * from "./v2-phone-input";
 export * from "./v2-drawer-resize-handle";
+export * from "./v2-checkbox-row";

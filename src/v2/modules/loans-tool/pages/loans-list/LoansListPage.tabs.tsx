@@ -23,7 +23,7 @@ export function buildLoansTabs(
   return [
     {
       key: LoansTabKey.SIMULATOR,
-      label: t("v2.loans.tabs.simulator", "Mô Phỏng & Tính Nhanh"),
+      label: t("v2.loans.tabs.simulator", "Tính nhanh"),
       icon: <V2Icon icon={Calculator} size={15} />,
       kind: "dashboard",
       content: (
@@ -36,18 +36,20 @@ export function buildLoansTabs(
     },
     {
       key: LoansTabKey.PROJECTION,
-      label: t("v2.loans.tabs.projection", "Dòng Tiền"),
+      label: t("v2.loans.tabs.projection", "Lịch trả nợ"),
       icon: <V2Icon icon={TrendingUp} size={15} />,
       kind: "dashboard",
       content: (
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-4">
-          <ConsolidatedCashflowView />
+          <ConsolidatedCashflowView
+            onGoToSimulator={() => state.setActiveTab(LoansTabKey.SIMULATOR)}
+          />
         </div>
       ),
     },
     {
       key: LoansTabKey.LIST,
-      label: t("v2.loans.tabs.list", "Danh Sách Hợp Đồng"),
+      label: t("v2.loans.tabs.list", "Khoản vay của tôi"),
       icon: <V2Icon icon={ListOrdered} size={15} />,
       kind: "list",
       resetKey: state.filterView.resetKey,

@@ -9,6 +9,7 @@ import type {
   WorkflowHeadingNode as HeadingNode,
   WorkflowLaneNode as LaneNode,
 } from "./WorkflowNodeCard";
+import type { WorkflowCardActions } from "./workflowCardAction.type";
 import {
   isNodeDimmed,
   type FocusResult,
@@ -36,6 +37,7 @@ export interface BuildCanvasNodesInput {
   cardTexts: CardTexts;
   focusResult: FocusResult;
   focus: WorkflowFocus;
+  cardActions?: WorkflowCardActions;
 }
 
 /** Dựng toàn bộ node xyflow: lane, cột, ô góc, tiêu đề (khi xuất file) và thẻ. */
@@ -48,6 +50,7 @@ export function buildCanvasNodes({
   cardTexts,
   focusResult,
   focus,
+  cardActions,
 }: BuildCanvasNodesInput): Node[] {
   const bounds = canvasBounds(canvas, { withHeading: true, showRead });
 
@@ -106,6 +109,7 @@ export function buildCanvasNodes({
         tone: lane.tone,
         icon: lane.icon,
         headerSide: resolveLaneHeaderSide(lane),
+        headerWidth: lane.headerWidth,
       },
       selectable: false,
       draggable: false,
@@ -144,6 +148,10 @@ export function buildCanvasNodes({
         group: node.group ? t(node.group.key, node.group.fallback) : undefined,
         dimmed: isNodeDimmed(focusResult, node.id),
         selected: focus?.kind === "node" && focus.id === node.id,
+        minHeight: canvas.cardMinHeight,
+        action: exportMode
+          ? cardActions?.[node.id] && { icon: cardActions[node.id].icon }
+          : cardActions?.[node.id],
       },
       selectable: false,
       draggable: false,

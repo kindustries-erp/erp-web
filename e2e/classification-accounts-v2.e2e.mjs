@@ -1,6 +1,7 @@
 // E2E phân loại V2 gắn tài khoản và chặn ghi sổ cũ.
 // Có ghi DB (1 quy tắc dòng tiền, 1 bút toán chờ duyệt, phân loại của 1 hóa đơn) và tự dọn. Chỉ staging/dev.
 // Chạy: E2E_TAO_EMAIL=ai-test-admin@example.com bun run e2e:classification-accounts-v2
+import { randomUUID } from "node:crypto";
 import {
   SHOTS,
   WEB,
@@ -106,12 +107,17 @@ let entryId = null;
 let browser = null;
 try {
   await setCategory(null);
-  await call("POST", "/api/v2/posting-flow-finance/sync", {
-    sourceType: "INVOICE",
-    dateFrom: "2000-01-01",
-    dateTo: "2099-12-31",
-    ids: [invoice.id],
-  });
+  await call(
+    "POST",
+    "/api/v2/posting-flow-finance/sync",
+    {
+      scope: "INVOICE",
+      dateFrom: "2000-01-01",
+      dateTo: "2099-12-31",
+      ids: [invoice.id],
+    },
+    { "Idempotency-Key": randomUUID() },
+  );
   const byDefault = await entryOf();
   entryId = byDefault?.id ?? null;
   check(
