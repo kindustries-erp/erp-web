@@ -68,6 +68,7 @@ Chỉ dùng trong repo `erp/erp-web`. Skill này chỉ giữ ngữ cảnh ngắn
   - Build check (chỉ PR): `bun run build`
   - Build & push image
   - Deploy qua Komodo
+- CI downstream (greenway/klotus): chỉ build image + deploy, cùng path filter.
 - Luồng chuẩn: test → commit → `git pull --rebase` → push. Chi tiết: skill `erp-git-workflow`.
 - Chỉ commit/push khi user yêu cầu, và chỉ trong đúng repo con (`erp-web`).
 
