@@ -4,32 +4,18 @@ import { caseItem } from "../mocks/garageCaseColumns.fixture";
 import { GarageCaseCustomerCell } from "./GarageCaseCustomerCell";
 
 describe("GarageCaseCustomerCell", () => {
-  it("ẩn badge MAIN, vẫn hiện tài khoản khác như OJ", () => {
-    const { rerender } = render(
-      <GarageCaseCustomerCell item={caseItem({ accountKey: "MAIN" })} />,
-    );
+  it("chỉ hiện tên khách: không mã, không tên trên phiếu, không badge tài khoản", () => {
+    const item = caseItem({ accountKey: "OJ", voucherCustomerName: "Anh B" });
+    const { container } = render(<GarageCaseCustomerCell item={item} />);
+    expect(screen.getByText(item.customerName!)).toBeInTheDocument();
+    expect(container).not.toHaveTextContent(item.customerCode!);
+    expect(container).not.toHaveTextContent("Anh B");
     expect(screen.queryByTestId("garage-case-account-badge")).toBeNull();
-    expect(screen.getByText("KH001")).toBeInTheDocument();
-
-    rerender(<GarageCaseCustomerCell item={caseItem({ accountKey: "OJ" })} />);
-    expect(screen.getByTestId("garage-case-account-badge")).toHaveTextContent(
-      "OJ",
-    );
   });
 
-  it("hiện tên trên phiếu khi khác; không có gì thì gạch ngang", () => {
-    const { rerender, container } = render(
-      <GarageCaseCustomerCell
-        item={caseItem({ voucherCustomerName: "Anh B" })}
-      />,
-    );
-    expect(screen.getByTestId("garage-voucher-name")).toHaveTextContent(
-      "Anh B",
-    );
-    rerender(
-      <GarageCaseCustomerCell
-        item={caseItem({ customerName: null, customerCode: " " })}
-      />,
+  it("không có tên thì gạch ngang", () => {
+    const { container } = render(
+      <GarageCaseCustomerCell item={caseItem({ customerName: " " })} />,
     );
     expect(container).toHaveTextContent(/^—$/);
   });

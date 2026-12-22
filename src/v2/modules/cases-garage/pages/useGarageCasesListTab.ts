@@ -28,7 +28,7 @@ export interface GarageCasesListTabInput {
   onOpenReconcile?: (item: GarageCaseListItem) => void;
   /** Mở đối chiếu theo kỳ từ menu toolbar; bỏ trống khi không có quyền. */
   onOpenReconcilePeriod?: () => void;
-  /** Nút chính đồng bộ KGara (tab KGara CN2 khi TK2 đang bật và có quyền). */
+  /** Nút chính đồng bộ KGara (tab Phiếu dịch vụ OJ khi TK2 đang bật và có quyền). */
   sync?: GarageCasesToolbarSync;
 }
 
@@ -38,7 +38,7 @@ export interface GarageCasesListTab {
   getTableParams: () => CaseListParams;
 }
 
-/** Một tab danh sách phiếu (Phiếu dịch vụ hoặc KGara CN2): cột, chế độ xem, dữ liệu và thao tác. */
+/** Một tab danh sách phiếu (Phiếu dịch vụ hoặc Phiếu dịch vụ OJ): cột, chế độ xem, dữ liệu và thao tác. */
 export function useGarageCasesListTab({
   config,
   shared,
@@ -75,7 +75,7 @@ export function useGarageCasesListTab({
     openVoucher,
     canCreate: canCreateVoucher,
   } = bulkVoucher;
-  const { columns, rowActions, onRowDoubleClick, fetchOptions } =
+  const { columns, rowActions, onRowClick, fetchOptions } =
     useGarageCasesListColumns({
       caseSource,
       shared,
@@ -133,14 +133,13 @@ export function useGarageCasesListTab({
         getRowKey: (row) => row.id,
         getRowClassName: getGarageCaseRowClassName,
         rowActions,
-        onRowDoubleClick,
+        onRowClick,
         mode: "server",
         fetchOptions,
         preferencesStorage: views.preferencesStorage,
         viewPresetStorage: views.viewPresetStorage,
         emptyLabel: t("v2.garageCasesPage.empty", "Không có phiếu dịch vụ nào"),
         enableRowSelection: true,
-        selectOnRowClick: true,
         selectedKeys,
         onSelectionChange: setSelectedKeys,
         selectionSummary: { primaryKey: "totalAmountWithTax" },
@@ -174,7 +173,7 @@ export function useGarageCasesListTab({
       t,
       columns,
       rowActions,
-      onRowDoubleClick,
+      onRowClick,
       fetchOptions,
       views.preferencesStorage,
       views.viewPresetStorage,

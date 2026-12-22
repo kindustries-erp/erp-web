@@ -11,7 +11,7 @@ import { casesApi } from "../casesApi";
 import { toCaseListParams } from "../caseListParams";
 import { casesKeys } from "./casesKeys";
 
-/** Dữ liệu tab danh sách phiếu (Phiếu dịch vụ, KGara CN2): dòng, tổng số và số liệu dòng tổng. */
+/** Dữ liệu tab danh sách phiếu (Phiếu dịch vụ, Phiếu dịch vụ OJ): dòng, tổng số và số liệu dòng tổng. */
 export function useCasesListQuery(
   query: V2TableQuery,
   onError?: (error: unknown) => void,

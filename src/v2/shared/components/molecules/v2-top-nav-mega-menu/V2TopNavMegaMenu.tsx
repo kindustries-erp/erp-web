@@ -89,7 +89,7 @@ export const V2TopNavMegaMenu: React.FC<V2TopNavMegaMenuProps> = ({
             <V2Text
               variant="body-sm"
               color="muted"
-              className="block text-[13px] leading-relaxed"
+              className="block text-base leading-relaxed"
             >
               {isOverflow
                 ? t("v2.topNav.overflowHint", "Các phân hệ khác trong hệ thống")
@@ -111,7 +111,7 @@ export const V2TopNavMegaMenu: React.FC<V2TopNavMegaMenuProps> = ({
               <V2Text
                 as="span"
                 variant="body-sm"
-                className="text-[13px] text-inherit font-medium"
+                className="text-base text-inherit font-medium"
               >
                 {t("v2.topNav.openSection", "Mở phân hệ")}
               </V2Text>

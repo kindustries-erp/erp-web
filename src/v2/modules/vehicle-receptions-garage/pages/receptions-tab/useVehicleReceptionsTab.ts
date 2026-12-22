@@ -111,7 +111,7 @@ export function useVehicleReceptionsTab(
       mode: "server",
       fetchOptions: vehicleReceptionsGarageApi.options,
       rowActions,
-      onRowDoubleClick: (row) => open(row.id),
+      onRowClick: (row) => open(row.id),
       preferencesStorage: v2ColumnPreferencesStorage,
       viewPresetStorage: v2ViewPresetStorage,
       emptyLabel: t("v2.vehicleReceptions.empty"),

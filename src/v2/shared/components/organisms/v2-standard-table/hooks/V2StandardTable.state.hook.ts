@@ -32,7 +32,8 @@ export interface V2TableState {
   ) => void;
   setDateRange: (columnKey: string, range: V2DateRange | null) => void;
   setSearch: (text: string) => void;
-  clearColumn: (columnKey: string) => void;
+  /** Gỡ mọi điều kiện của cột, kèm các khóa lọc phụ truyền thêm (`linkedFilterKeys`). */
+  clearColumn: (columnKey: string, ...linkedKeys: string[]) => void;
   resetAll: () => void;
   /** Thay toàn bộ điều kiện và sắp xếp bằng `next`, về trang 1, giữ pageSize */
   applyQuery: (next: Partial<V2TableQuery>) => void;
@@ -131,9 +132,12 @@ export const useV2TableState = ({
   );
 
   const clearColumn = useCallback(
-    (columnKey: string) =>
+    (columnKey: string, ...linkedKeys: string[]) =>
       patch((c) => ({
-        columnFilters: withValue(c.columnFilters, columnKey, null),
+        columnFilters: linkedKeys.reduce(
+          (acc, key) => withValue(acc, key, null),
+          withValue(c.columnFilters, columnKey, null),
+        ),
         columnSearch: withValue(c.columnSearch, columnKey, null),
         columnOperators: withValue(c.columnOperators, columnKey, null),
         dateRanges: withValue(c.dateRanges, columnKey, null),

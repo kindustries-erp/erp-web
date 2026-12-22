@@ -20,9 +20,9 @@ export interface BuildGarageCasesListToolbarInput {
     canCreate: boolean;
     onCreate: (type: "RECEIPT" | "PAYMENT", ids: string[]) => void;
   };
-  /** Tạo phiếu nhập tay; tab KGara CN2 không tạo phiếu (phiếu mới thuộc tab Phiếu dịch vụ). */
+  /** Tạo phiếu nhập tay; tab Phiếu dịch vụ OJ không tạo phiếu (phiếu mới thuộc tab Phiếu dịch vụ). */
   create?: { canCreate: boolean; onCreate: () => void };
-  /** Nút chính đồng bộ KGara của tab (chỉ tab KGara CN2, khi TK2 đang bật). */
+  /** Nút chính đồng bộ KGara của tab (chỉ tab Phiếu dịch vụ OJ, khi TK2 đang bật). */
   sync?: GarageCasesToolbarSync;
   onOpenExport: () => void;
   onOpenGuide?: () => void;

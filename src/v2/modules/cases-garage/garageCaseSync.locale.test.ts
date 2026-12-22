@@ -15,9 +15,9 @@ describe("garageCaseSyncLocale", () => {
     );
   });
 
-  it("có đủ chữ cho nút và drawer đồng bộ KGara CN2", () => {
+  it("có đủ chữ cho nút và drawer đồng bộ Phiếu dịch vụ OJ", () => {
     for (const lang of [garageCaseSyncLocale.vi, garageCaseSyncLocale.en]) {
-      expect(Object.keys(lang.cn2).sort()).toEqual([
+      expect(Object.keys(lang.oj).sort()).toEqual([
         "button",
         "description",
         "notice",
@@ -27,11 +27,11 @@ describe("garageCaseSyncLocale", () => {
   });
 });
 
-describe("garageCasesPageLocale: tab KGara CN2", () => {
+describe("garageCasesPageLocale: tab Phiếu dịch vụ OJ", () => {
   it("VI và EN đều có tên tab", () => {
     const tabs = (lang: unknown) =>
-      (lang as { tabs: Record<string, string> }).tabs.kgaraCn2;
-    expect(tabs(garageCasesPageLocale.vi)).toBe("KGara CN2");
-    expect(tabs(garageCasesPageLocale.en)).toBe("KGara CN2");
+      (lang as { tabs: Record<string, string> }).tabs.oj;
+    expect(tabs(garageCasesPageLocale.vi)).toBe("Phiếu dịch vụ OJ");
+    expect(tabs(garageCasesPageLocale.en)).toBe("OJ service orders");
   });
 });

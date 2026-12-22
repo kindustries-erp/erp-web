@@ -38,11 +38,11 @@ import { useGarageCasesTabStats } from "./useGarageCasesTabStats";
 import { useGarageCasesHeader } from "./useGarageCasesHeader";
 import {
   GARAGE_CASES_TAB_CONFIG,
-  GARAGE_KGARA_CN2_TAB_CONFIG,
+  GARAGE_OJ_TAB_CONFIG,
 } from "./garageCasesListTab.config";
 import { useGarageCasesListTab } from "./useGarageCasesListTab";
 import { useGarageCasesListShared } from "./useGarageCasesListShared";
-import { useKgaraCn2SyncAction } from "./useKgaraCn2SyncAction";
+import { useOjSyncAction } from "./useOjSyncAction";
 
 export interface GarageCasesPageProps {
   /** Drawer hướng dẫn quy trình thuộc module khác nên tầng app ghép vào. */
@@ -116,18 +116,18 @@ function GarageCasesContent({
     ...listTabInput,
     config: GARAGE_CASES_TAB_CONFIG,
   });
-  const cn2Sync = useKgaraCn2SyncAction();
-  const cn2List = useGarageCasesListTab({
+  const ojSync = useOjSyncAction();
+  const ojList = useGarageCasesListTab({
     ...listTabInput,
-    config: GARAGE_KGARA_CN2_TAB_CONFIG,
-    sync: cn2Sync.sync,
+    config: GARAGE_OJ_TAB_CONFIG,
+    sync: ojSync.sync,
   });
   // Xuất Excel theo bảng của tab danh sách đang mở; tab khác không có bộ lọc hiện tại.
   tableParamsRef.current = () =>
     activeTab === GARAGE_CASES_TAB_CONFIG.tabKey
       ? casesList.getTableParams()
-      : activeTab === GARAGE_KGARA_CN2_TAB_CONFIG.tabKey
-        ? cn2List.getTableParams()
+      : activeTab === GARAGE_OJ_TAB_CONFIG.tabKey
+        ? ojList.getTableParams()
         : undefined;
   const receptionsTab = useVehicleReceptionsTab({
     onOpenGuide: header.openGuide,
@@ -149,7 +149,7 @@ function GarageCasesContent({
       ? (receptionsTab as unknown as V2ModuleTab<GarageCaseListItem>)
       : undefined,
     casesTab: casesList.tab,
-    kgaraCn2Tab: cn2List.tab,
+    ojTab: ojList.tab,
     canReadWorkshop,
     branchId,
     onOpenExport: header.openExport,
@@ -222,7 +222,7 @@ function GarageCasesContent({
             onModeChange={bulkVoucher.setVoucherState}
             canUpdate={bulkVoucher.canUpdate}
           />
-          {cn2Sync.overlay}
+          {ojSync.overlay}
           {header.reconcileOverlay}
         </>
       }
@@ -233,7 +233,7 @@ function GarageCasesContent({
   );
 }
 
-/** Trang `/cases-garage?tab=overview|receptions|cases|kgara-cn2|workshop`. */
+/** Trang `/cases-garage?tab=overview|receptions|cases|oj|workshop`. */
 export function GarageCasesPage(props: GarageCasesPageProps) {
   return (
     <V2PermissionGate

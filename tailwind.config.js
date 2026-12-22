@@ -134,44 +134,44 @@ export default {
       },
       fontSize: {
         "3xs": [
-          "calc(9px * var(--app-font-scale, 1))",
-          { lineHeight: "calc(12px * var(--app-font-scale, 1))" },
+          "calc(10px * var(--app-font-scale, 1))",
+          { lineHeight: "calc(13px * var(--app-font-scale, 1))" },
         ],
         "2xs": [
-          "calc(10px * var(--app-font-scale, 1))",
-          { lineHeight: "calc(14px * var(--app-font-scale, 1))" },
-        ],
-        caption: [
           "calc(11px * var(--app-font-scale, 1))",
           { lineHeight: "calc(15px * var(--app-font-scale, 1))" },
         ],
-        xs: [
-          "calc(11px * var(--app-font-scale, 1))",
+        caption: [
+          "calc(12px * var(--app-font-scale, 1))",
           { lineHeight: "calc(16px * var(--app-font-scale, 1))" },
         ],
-        sm: [
+        xs: [
           "calc(12px * var(--app-font-scale, 1))",
-          { lineHeight: "calc(18px * var(--app-font-scale, 1))" },
+          { lineHeight: "calc(17px * var(--app-font-scale, 1))" },
+        ],
+        sm: [
+          "calc(13px * var(--app-font-scale, 1))",
+          { lineHeight: "calc(19px * var(--app-font-scale, 1))" },
         ],
         base: [
-          "calc(13px * var(--app-font-scale, 1))",
-          { lineHeight: "calc(20px * var(--app-font-scale, 1))" },
+          "calc(14px * var(--app-font-scale, 1))",
+          { lineHeight: "calc(21px * var(--app-font-scale, 1))" },
         ],
         md: [
-          "calc(14px * var(--app-font-scale, 1))",
-          { lineHeight: "calc(20px * var(--app-font-scale, 1))" },
+          "calc(15px * var(--app-font-scale, 1))",
+          { lineHeight: "calc(22px * var(--app-font-scale, 1))" },
         ],
         lg: [
-          "calc(16px * var(--app-font-scale, 1))",
-          { lineHeight: "calc(24px * var(--app-font-scale, 1))" },
+          "calc(17px * var(--app-font-scale, 1))",
+          { lineHeight: "calc(25px * var(--app-font-scale, 1))" },
         ],
         xl: [
-          "calc(18px * var(--app-font-scale, 1))",
-          { lineHeight: "calc(26px * var(--app-font-scale, 1))" },
+          "calc(19px * var(--app-font-scale, 1))",
+          { lineHeight: "calc(27px * var(--app-font-scale, 1))" },
         ],
         "2xl": [
-          "calc(20px * var(--app-font-scale, 1))",
-          { lineHeight: "calc(28px * var(--app-font-scale, 1))" },
+          "calc(21px * var(--app-font-scale, 1))",
+          { lineHeight: "calc(29px * var(--app-font-scale, 1))" },
         ],
       },
       keyframes: {

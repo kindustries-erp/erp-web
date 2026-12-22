@@ -1,13 +1,7 @@
-import {
-  headerFilter,
-  V2Stack,
-  V2TableDateCell,
-  V2Text,
-} from "@/v2/shared/components";
+import { headerFilter, V2TableDateCell, V2Text } from "@/v2/shared/components";
 import type { V2Column } from "@/v2/shared/components";
 import { TableColumnAlign } from "@/v2/shared/types/v2-table";
 import type { GarageCaseListItem } from "../../cases";
-import { formatVehicleBrand, formatVehicleModel } from "../../vehicle";
 import { GarageCaseStatusBadge } from "../garage-case-status-badge";
 import {
   GarageCaseColumnKey as Key,
@@ -33,18 +27,20 @@ export function buildGarageCaseInfoColumns(
     {
       key: Key.CASE_DATE,
       ...headerFilter.date(label(Key.CASE_DATE, "Ngày tiếp nhận")),
-      size: 130,
+      size: 160,
       align: TableColumnAlign.RIGHT,
       mobileSlot: "meta",
-      cell: (row) => <V2TableDateCell date={row.receivedAt ?? row.issuedAt} />,
+      cell: (row) => (
+        <V2TableDateCell date={row.receivedAt ?? row.issuedAt} inline />
+      ),
     },
     {
       key: Key.COMPLETED_AT,
       ...headerFilter.date(label(Key.COMPLETED_AT, "Ngày kết thúc")),
-      size: 130,
+      size: 160,
       align: TableColumnAlign.RIGHT,
       mobileSlot: "meta",
-      cell: (row) => <V2TableDateCell date={row.completedAt} />,
+      cell: (row) => <V2TableDateCell date={row.completedAt} inline />,
     },
     {
       key: Key.CASE_CODE,
@@ -60,49 +56,12 @@ export function buildGarageCaseInfoColumns(
     },
     {
       key: Key.LICENSE_PLATE,
-      ...headerFilter(label(Key.LICENSE_PLATE, "Xe"), {
+      ...headerFilter(label(Key.LICENSE_PLATE, "Biển số xe"), {
         showBlankOption: true,
       }),
       size: 145,
       mobileSlot: "subtitle",
       cell: (row) => <GarageCaseLicensePlateCell item={row} />,
-    },
-    {
-      key: Key.VEHICLE_INFO,
-      ...headerFilter(label(Key.VEHICLE_INFO, "Hãng / Dòng xe"), {
-        showBlankOption: true,
-      }),
-      size: 150,
-      mobileSlot: "hidden",
-      cell: (row) => {
-        const fields = {
-          hangXeCode: row.vehicleBrandCode,
-          hangXeName: row.vehicleBrandName,
-          dongXeCode: row.vehicleModelCode,
-          dongXeName: row.vehicleModelName,
-        };
-        const brand = formatVehicleBrand(fields) || "";
-        const model = formatVehicleModel(fields) || "";
-        if (!brand && !model) {
-          return (
-            <V2Text as="span" variant="caption" color="muted">
-              —
-            </V2Text>
-          );
-        }
-        return (
-          <V2Stack className="w-full min-w-0">
-            <V2Text as="span" variant="caption" weight="semibold" truncate>
-              {brand || "—"}
-            </V2Text>
-            {model && (
-              <V2Text as="span" variant="caption" color="muted" truncate>
-                {model}
-              </V2Text>
-            )}
-          </V2Stack>
-        );
-      },
     },
     {
       key: Key.CUSTOMER,
@@ -116,6 +75,28 @@ export function buildGarageCaseInfoColumns(
         label: t("v2.garageCases.cells.total", "Tổng cộng:"),
       },
       cell: (row) => <GarageCaseCustomerCell item={row} />,
+    },
+    {
+      key: Key.VOUCHER_CUSTOMER,
+      ...headerFilter(label(Key.VOUCHER_CUSTOMER, "Tên in trên phiếu"), {
+        showBlankOption: true,
+      }),
+      size: 200,
+      mobileSlot: "hidden",
+      cell: (row) => {
+        const name = row.voucherCustomerName?.trim();
+        return (
+          <V2Text
+            as="span"
+            variant="caption"
+            color={name ? undefined : "muted"}
+            truncate
+            title={name || undefined}
+          >
+            {name || "—"}
+          </V2Text>
+        );
+      },
     },
     {
       key: Key.STATUS_NAME,

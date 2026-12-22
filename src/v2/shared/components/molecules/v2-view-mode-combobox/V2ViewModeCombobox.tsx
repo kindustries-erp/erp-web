@@ -2,7 +2,10 @@ import * as React from "react";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
-import { V2Tooltip } from "@/v2/shared/components/atoms/v2-tooltip";
+import {
+  V2Tooltip,
+  useEllipsisTooltip,
+} from "@/v2/shared/components/atoms/v2-tooltip";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2PopoverSide } from "@/v2/shared/types";
 import { Popover, PopoverContent, PopoverTrigger } from "@/v2/shared/ui";
@@ -41,13 +44,21 @@ export const V2ViewModeCombobox: React.FC<V2ViewModeComboboxProps> = ({
     activePreset?.label,
   );
   const hasViews = items.length > 0;
+  // Tooltip chỉ mở khi tên view / bộ lọc bị cắt "…"; tên hiện đủ thì không lặp lại bằng tooltip.
+  const ellipsis = useEllipsisTooltip<HTMLButtonElement>();
   const showViewSection = hasViews || Boolean(onCreate);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <V2Tooltip content={label} side={V2PopoverSide.BOTTOM}>
+      <V2Tooltip
+        content={ellipsis.truncatedText ?? label}
+        side={V2PopoverSide.BOTTOM}
+        open={ellipsis.open}
+        onOpenChange={ellipsis.onOpenChange}
+      >
         <PopoverTrigger asChild>
           <V2Button
+            ref={ellipsis.targetRef}
             type="button"
             variant="outline"
             size="sm"

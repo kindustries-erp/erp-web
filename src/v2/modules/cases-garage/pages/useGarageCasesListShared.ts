@@ -14,7 +14,7 @@ const toast = (title: string, variant: "success" | "destructive") =>
   useV2ToastStore.getState().showToast({ title, variant });
 
 /**
- * Phần dùng chung của các tab danh sách phiếu (Phiếu dịch vụ, KGara CN2): in A4, so sánh,
+ * Phần dùng chung của các tab danh sách phiếu (Phiếu dịch vụ, Phiếu dịch vụ OJ): in A4, so sánh,
  * thu chi hàng loạt và lưu cấu hình dòng. Trang gắn một bộ overlay cho mọi tab.
  */
 export interface GarageCasesListShared {

@@ -86,7 +86,6 @@ export function buildCashflowManagementTabs({
           cashflowManagementApi.options(params, tab.sourceType),
         rowActions: rowActionsBySource[tab.sourceType],
         enableRowSelection: true,
-        selectOnRowClick: true,
         selectedKeys: selectedKeysBySource[tab.sourceType],
         onSelectionChange: (keys: string[]) =>
           onSelectionChange(tab.sourceType, keys),
@@ -118,7 +117,7 @@ export function buildCashflowManagementTabs({
             ];
           },
         },
-        onRowDoubleClick: (row: CashflowManagementRow) => openDetail(row.id),
+        onRowClick: (row: CashflowManagementRow) => openDetail(row.id),
         preferencesStorage: v2ColumnPreferencesStorage,
         viewPresetStorage: v2ViewPresetStorage,
         emptyLabel: t("v2.cashflowManagement.page.empty"),

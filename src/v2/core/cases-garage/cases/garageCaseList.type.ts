@@ -29,6 +29,18 @@ export interface GarageCaseListItem extends Omit<GarageCaseRecord, "services"> {
   agingDays: number | null;
   dataWarnings: GarageCaseWarningCode[];
   vatAmount: number | null;
+  /** Tiền phụ tùng / dịch vụ: tổng trước chiết khấu của dòng còn hiệu lực; null khi phiếu không có dòng. */
+  partsAmount?: number | null;
+  serviceAmount?: number | null;
+  /** Tách Tổng phải trả theo bút toán KGara: TK 1541, 1542, 1543, còn lại; null khi chưa có chi phí hoặc bút toán. */
+  payablePartsAmount?: number | null;
+  payableOutsourceAmount?: number | null;
+  payableCommissionAmount?: number | null;
+  payableOtherAmount?: number | null;
+  /** Chiết khấu phiếu (báo giá). */
+  discountAmount?: number | null;
+  /** Tiền chưa thuế sau chiết khấu = tổng phải thu − thuế GTGT. */
+  preTaxAmount?: number | null;
   customerReceivableAmount: number | null;
   insurerReceivableAmount: number | null;
   /** Đã thu theo bên: BH là payer BH (KGara) hoặc khoản phải thu bảo hiểm (sổ nợ V2); KH là phần còn lại. */

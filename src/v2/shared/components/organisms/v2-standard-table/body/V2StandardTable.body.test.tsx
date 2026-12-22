@@ -21,6 +21,7 @@ const renderBody = (
     loading?: boolean;
     expandedKeys?: Set<string>;
     renderExpandedRow?: (row: Row, index: number) => React.ReactNode;
+    onRowClick?: (row: Row) => void;
     onRowDoubleClick?: (row: Row) => void;
     selectOnRowClick?: boolean;
   } = {},
@@ -40,6 +41,7 @@ const renderBody = (
           onRowContextMenu={vi.fn()}
           expandedKeys={overrides.expandedKeys}
           renderExpandedRow={overrides.renderExpandedRow}
+          onRowClick={overrides.onRowClick}
           onRowDoubleClick={overrides.onRowDoubleClick}
           selectOnRowClick={overrides.selectOnRowClick}
         />
@@ -310,6 +312,43 @@ describe("V2TableBodyRows", () => {
       expect(screen.getByRole("tooltip")).toHaveTextContent("HD-001");
     } finally {
       vi.useRealTimers();
+    }
+  });
+
+  it("gọi onRowClick khi click bình thường và bỏ qua khi đang bôi đen, bỏ bôi đen hoặc kéo chuột", () => {
+    const onRowClick = vi.fn();
+    renderBody([{ id: "1", code: "HD-001" }], { onRowClick });
+    const cell = screen.getByText("HD-001");
+
+    // 1. Click bình thường -> mở drawer
+    fireEvent.mouseDown(cell, { clientX: 10, clientY: 10 });
+    fireEvent.click(cell, { clientX: 10, clientY: 10 });
+    expect(onRowClick).toHaveBeenCalledTimes(1);
+    expect(onRowClick).toHaveBeenLastCalledWith({ id: "1", code: "HD-001" });
+
+    // 2. Kéo chuột > 4px -> không mở drawer
+    fireEvent.mouseDown(cell, { clientX: 10, clientY: 10 });
+    fireEvent.click(cell, { clientX: 25, clientY: 10 });
+    expect(onRowClick).toHaveBeenCalledTimes(1);
+
+    // 3. Đang có text selection khi click -> không mở drawer
+    const getSelectionSpy = vi.spyOn(window, "getSelection").mockReturnValue({
+      toString: () => "HD-001",
+    } as unknown as Selection);
+    try {
+      fireEvent.mouseDown(cell, { clientX: 10, clientY: 10 });
+      fireEvent.click(cell, { clientX: 10, clientY: 10 });
+      expect(onRowClick).toHaveBeenCalledTimes(1);
+
+      // 4. Đang có selection lúc mouseDown, trình duyệt xóa selection trước khi click -> vẫn không mở drawer
+      fireEvent.mouseDown(cell, { clientX: 10, clientY: 10 });
+      getSelectionSpy.mockReturnValue({
+        toString: () => "",
+      } as unknown as Selection);
+      fireEvent.click(cell, { clientX: 10, clientY: 10 });
+      expect(onRowClick).toHaveBeenCalledTimes(1);
+    } finally {
+      getSelectionSpy.mockRestore();
     }
   });
 });

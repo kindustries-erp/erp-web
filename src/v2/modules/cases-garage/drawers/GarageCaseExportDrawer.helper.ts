@@ -54,7 +54,7 @@ export function buildCaseExportPayload({
       selectedColumns,
     };
   }
-  // Theo kỳ vẫn giữ nhóm phiếu của tab đang mở (Phiếu dịch vụ hay KGara CN2).
+  // Theo kỳ vẫn giữ nhóm phiếu của tab đang mở (Phiếu dịch vụ hay Phiếu dịch vụ OJ).
   return {
     mode,
     caseSource: tableParams.caseSource,

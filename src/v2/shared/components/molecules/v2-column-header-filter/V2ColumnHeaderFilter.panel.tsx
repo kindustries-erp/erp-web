@@ -13,6 +13,7 @@ import { useHeaderFilterDraft } from "./V2ColumnHeaderFilter.hook";
 import { V2OperatorFilterField } from "./V2ColumnHeaderFilter.operator";
 import { getOperatorGroup } from "./V2ColumnHeaderFilter.operators";
 import { V2FilterOptionsList } from "./V2ColumnHeaderFilter.options";
+import { V2LinkedSelectSection } from "./V2ColumnHeaderFilter.linked";
 import { V2QuickPresetDropdown } from "./V2ColumnHeaderFilter.quick";
 import { V2ColumnHeaderSortBar } from "./V2ColumnHeaderFilter.sort";
 import type { V2ColumnHeaderFilterPanelProps } from "./V2ColumnHeaderFilter.type";
@@ -65,6 +66,14 @@ export const V2ColumnHeaderFilterPanel: React.FC<
       }}
     >
       {sortSection}
+      {props.linkedSelect && (
+        <V2LinkedSelectSection
+          linked={props.linkedSelect}
+          selected={props.linkedSelected ?? []}
+          onChange={props.onLinkedChange}
+          onClose={onClose}
+        />
+      )}
       {props.quickPresets && props.quickPresets.length > 0 && (
         <V2QuickPresetDropdown
           presets={props.quickPresets}

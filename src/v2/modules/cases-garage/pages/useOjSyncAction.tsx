@@ -11,10 +11,10 @@ import { GarageCaseSyncDrawer } from "../drawers/GarageCaseSyncDrawer";
 import type { GarageCasesToolbarSync } from "./garageCasesTab.actions";
 
 /**
- * Nút "Đồng bộ KGara CN2" của tab KGara CN2 (KINDU-5733). Chỉ hiện khi có quyền tạo phiếu garage
+ * Nút "Đồng bộ phiếu OJ từ KGara" của tab Phiếu dịch vụ OJ (KINDU-5733). Chỉ hiện khi có quyền tạo phiếu garage
  * và API báo TK2 (`OJ`) đang bật trong `enabledAccounts`; API vẫn là nơi chặn thật (410).
  */
-export function useKgaraCn2SyncAction(): {
+export function useOjSyncAction(): {
   sync?: GarageCasesToolbarSync;
   overlay: React.ReactNode;
 } {
@@ -38,7 +38,10 @@ export function useKgaraCn2SyncAction(): {
     () =>
       available
         ? {
-            label: t("v2.garageCaseSync.cn2.button", "Đồng bộ KGara CN2"),
+            label: t(
+              "v2.garageCaseSync.oj.button",
+              "Đồng bộ phiếu OJ từ KGara",
+            ),
             onClick: () => setOpen(true),
           }
         : undefined,

@@ -14,7 +14,7 @@ const POLL_MS = 2000;
  * Lượt đồng bộ mọi chi nhánh: hỏi lại mỗi 2 giây khi đang chạy; chạy xong thì tải lại dữ liệu
  * phiếu và báo `onFinished` một lần.
  *
- * KGara đã ngừng (2026-12-20, KINDU-5634); từ KINDU-5733 dùng lại cho tab KGara CN2 (chỉ TK2).
+ * KGara đã ngừng (2026-12-20, KINDU-5634); từ KINDU-5733 dùng lại cho tab Phiếu dịch vụ OJ (chỉ TK2).
  */
 export function useCaseBulkSync(options: {
   enabled: boolean;

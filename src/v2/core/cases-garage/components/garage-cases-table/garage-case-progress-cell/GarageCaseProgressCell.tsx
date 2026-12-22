@@ -12,6 +12,8 @@ export interface GarageCaseProgressCellProps {
   balance: number | null;
   /** Nội dung popup phiếu thu chi. */
   details?: React.ReactNode;
+  /** Chỉ hiện số tổng (cột Phải thu KH/BH, Tổng phải thu). */
+  totalOnly?: boolean;
 }
 
 const money = (value: number) => formatGarageMoney(value) ?? "";
@@ -23,6 +25,7 @@ export function GarageCaseProgressCell({
   paid,
   balance,
   details,
+  totalOnly,
 }: GarageCaseProgressCellProps) {
   const { t } = useV2Translation();
   return (
@@ -37,6 +40,7 @@ export function GarageCaseProgressCell({
           : t("v2.garageCases.progress.paidOut", "Đã trả")
       }
       details={details}
+      totalOnly={totalOnly}
       detailsTitle={
         kind === "receivable"
           ? t("v2.garageCases.progress.receiptsTitle", "Phiếu thu")

@@ -104,7 +104,7 @@ export function useGarageCasesListColumns({
     [t, canUpdate, canCreate, open, openClone, printRow, onOpenReconcile],
   );
 
-  const onRowDoubleClick = React.useCallback(
+  const onRowClick = React.useCallback(
     (row: GarageCaseListItem) => open(row.id),
     [open],
   );
@@ -127,5 +127,5 @@ export function useGarageCasesListColumns({
     [caseSource],
   );
 
-  return { columns, rowActions, onRowDoubleClick, fetchOptions };
+  return { columns, rowActions, onRowClick, fetchOptions };
 }

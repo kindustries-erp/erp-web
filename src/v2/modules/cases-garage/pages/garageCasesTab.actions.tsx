@@ -13,7 +13,7 @@ import type { V2TableToolbarConfig } from "@/v2/shared/components/organisms/v2-s
 
 type Translate = (key: string, fallback?: string) => string;
 
-/** Nút chính đồng bộ KGara của một tab (tab KGara CN2). */
+/** Nút chính đồng bộ KGara của một tab (tab Phiếu dịch vụ OJ). */
 export interface GarageCasesToolbarSync {
   label: string;
   onClick: () => void;

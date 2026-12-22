@@ -7,8 +7,8 @@ import { useV2SearchParams } from "@/v2/shared/hooks/useV2SearchParams";
 import { updateV2SearchParams } from "@/v2/shared/utils/v2Url";
 
 export const GARAGE_CASES_TAB_KEY = "cases";
-/** Tab phiếu đồng bộ từ TK2 KGara (KINDU-5733), URL `?tab=kgara-cn2`, khóa bảng `kgara-cn2.*`. */
-export const GARAGE_KGARA_CN2_TAB_KEY = "kgara-cn2";
+/** Tab phiếu đồng bộ từ TK2 KGara (KINDU-5733), URL `?tab=oj`, khóa bảng `oj.*`. */
+export const GARAGE_OJ_TAB_KEY = "oj";
 
 /**
  * Nhóm trạng thái đang chọn của một tab danh sách phiếu, lưu ở `?<tab>.status=`.

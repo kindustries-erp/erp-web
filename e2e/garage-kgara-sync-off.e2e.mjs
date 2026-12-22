@@ -1,5 +1,6 @@
 // E2E: KGara đã ngừng, không màn garage nào (V1 và V2) còn chỗ bấm đồng bộ; "Xuất Excel" vẫn tải được file.
-// Chạy trên API chưa đặt KGARA_SYNC_ACCOUNTS (TK2 bật thì tab KGara CN2 có nút, xem garage-kgara-cn2-tab).
+// Chạy trên API chưa đặt KGARA_SYNC_ACCOUNTS. API bật TK2 (KGARA_SYNC_ACCOUNTS=OJ) thì bước tab Phiếu dịch vụ
+// OJ đổi sang kiểm có đúng nút đồng bộ OJ (chi tiết ở garage-cases-oj-tab).
 // Chỉ đọc. Ảnh: e2e/.artifacts/garage-kgara-sync-off/.
 // Cấu hình: E2E_WEB_URL, E2E_API_URL, E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL.
 // Chạy: bun run e2e:garage-kgara-sync-off
@@ -27,6 +28,14 @@ page.on("request", (r) => {
     /(greenway|cases-garage|kgara).*sync/i.test(url.pathname)
   )
     syncCalls.push(url.pathname);
+});
+
+// Tài khoản KGara API đang bật, đọc từ `sync/status` mà trang tự gọi.
+let enabledAccounts = [];
+page.on("response", async (res) => {
+  if (!/\/api\/v2\/cases-garage\/sync\/status/.test(res.url())) return;
+  const json = await res.json().catch(() => null);
+  enabledAccounts = (json?.data ?? json)?.enabledAccounts ?? enabledAccounts;
 });
 
 let shotNo = 0;
@@ -193,7 +202,8 @@ try {
     await noSyncInMenus("Garage V2");
     await shot("v2-danh-sach");
 
-    await page.getByRole("tab", { name: /^Phiếu dịch vụ/ }).click();
+    // Không khớp tab "Phiếu dịch vụ OJ".
+    await page.getByRole("tab", { name: /^Phiếu dịch vụ(?! OJ)/ }).click();
     await page.waitForTimeout(3000);
     await rowsReady();
     await page
@@ -207,13 +217,22 @@ try {
     await noSyncInMenus("Chi tiết phiếu V2");
   });
 
-  // KINDU-5733: tab KGara CN2 chỉ có nút đồng bộ khi API bật TK2; API dev khóa hết thì không có.
-  await step("Tab KGara CN2", async () => {
-    await open("/cases-garage?tab=kgara-cn2");
+  // KINDU-5733: tab Phiếu dịch vụ OJ chỉ có nút đồng bộ khi API bật TK2; API dev khóa hết thì không có.
+  await step("Tab Phiếu dịch vụ OJ", async () => {
+    await open("/cases-garage?tab=oj");
     await rowsReady();
-    await noSync("Tab KGara CN2");
-    await noSyncInMenus("Tab KGara CN2");
-    await shot("v2-kgara-cn2");
+    if (enabledAccounts.includes("OJ")) {
+      const found = await syncControls();
+      check(
+        "Tab Phiếu dịch vụ OJ (TK2 bật): chỉ có nút đồng bộ OJ",
+        found.length > 0 && found.every((t) => /phiếu OJ/i.test(t)),
+        found.join(" | "),
+      );
+    } else {
+      await noSync("Tab Phiếu dịch vụ OJ");
+      await noSyncInMenus("Tab Phiếu dịch vụ OJ");
+    }
+    await shot("v2-oj");
   });
 
   check(

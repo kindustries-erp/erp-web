@@ -109,7 +109,7 @@ export function CompactDateAmountRow({
   return (
     <div
       className={cn(
-        "flex items-center justify-between font-mono text-[13px]",
+        "flex items-center justify-between font-mono text-base",
         COMPACT_DIVIDER,
       )}
     >

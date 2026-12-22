@@ -51,3 +51,7 @@ export const WithDetails: Story = {
     ),
   },
 };
+
+export const TotalOnly: Story = {
+  args: { total: 3992000, paid: 2000000, balance: 1992000, totalOnly: true },
+};

@@ -101,15 +101,23 @@ describe("cột của danh sách phiếu dịch vụ", () => {
     }
   });
 
-  it("cột Xe hiển thị biển số và số khung; cột Hãng / Dòng xe hiển thị hãng và dòng xe", () => {
-    const item = caseItem();
-    const plateView = render(<>{column(Key.LICENSE_PLATE).cell(item, 0)}</>);
-    expect(plateView.container).toHaveTextContent(item.licensePlate!);
-    expect(plateView.container).toHaveTextContent("VIN001");
-    plateView.unmount();
+  it("biển số không kèm số khung; hãng xe, dòng xe là hai cột riêng; tên in trên phiếu là cột riêng", () => {
+    const item = caseItem({ voucherCustomerName: "Anh B" });
+    const plate = render(<>{column(Key.LICENSE_PLATE).cell(item, 0)}</>);
+    expect(plate.container).toHaveTextContent(item.licensePlate!);
+    expect(plate.container).not.toHaveTextContent("VIN001");
+    plate.unmount();
 
-    const infoView = render(<>{column(Key.VEHICLE_INFO).cell(item, 0)}</>);
-    expect(infoView.container).toHaveTextContent("Toyota");
-    expect(infoView.container).toHaveTextContent("VIOS");
+    const brand = render(<>{column(Key.VEHICLE_BRAND).cell(item, 0)}</>);
+    expect(brand.container).toHaveTextContent("Toyota");
+    expect(brand.container).not.toHaveTextContent("VIOS");
+    brand.unmount();
+
+    const model = render(<>{column(Key.VEHICLE_MODEL).cell(item, 0)}</>);
+    expect(model.container).toHaveTextContent("VIOS");
+    model.unmount();
+
+    const voucher = render(<>{column(Key.VOUCHER_CUSTOMER).cell(item, 0)}</>);
+    expect(voucher.container).toHaveTextContent("Anh B");
   });
 });

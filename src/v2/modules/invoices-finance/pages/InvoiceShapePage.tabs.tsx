@@ -133,7 +133,6 @@ const buildListTab = (
       preferencesStorage: v2ColumnPreferencesStorage,
       viewPresetStorage: v2ViewPresetStorage,
       enableRowSelection: true,
-      selectOnRowClick: true,
       selectedKeys: selected,
       onSelectionChange: (keys) => {
         setSelectedDirection(direction);
@@ -145,7 +144,7 @@ const buildListTab = (
         "Không tìm thấy hóa đơn nào phù hợp",
       ),
       rowActions,
-      onRowDoubleClick: (row) => openDetail(row.id, "view", "info"),
+      onRowClick: (row) => openDetail(row.id, "view", "info"),
       toolbar: {
         filterGroup: {
           title: t("v2.invoices.taxTabs.title", "Loại hóa đơn thuế"),
