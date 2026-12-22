@@ -74,6 +74,21 @@ describe("buildGarageCasesToolbarCreate", () => {
     lookup.items[1].onClick?.();
     expect(onOpenReconcile).toHaveBeenCalledTimes(1);
   });
+
+  it("có sync thì nút chính là đồng bộ, ẩn nhóm Thêm phiếu khi không cho tạo", () => {
+    const onSync = vi.fn();
+    const create = buildGarageCasesToolbarCreate({
+      t,
+      canCreate: false,
+      onCreate: vi.fn(),
+      onOpenExport: vi.fn(),
+      sync: { label: "Đồng bộ phiếu OJ từ KGara", onClick: onSync },
+    });
+    expect(create?.label).toBe("Đồng bộ phiếu OJ từ KGara");
+    create?.onClick?.();
+    expect(onSync).toHaveBeenCalledTimes(1);
+    expect(create?.actions?.[1].hidden).toBe(true);
+  });
 });
 
 describe("buildGarageCasesBulkActions", () => {

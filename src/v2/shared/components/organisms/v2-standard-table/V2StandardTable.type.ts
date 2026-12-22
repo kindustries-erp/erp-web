@@ -1,4 +1,7 @@
-import type { V2QuickOperatorPreset } from "@/v2/shared/components/molecules/v2-column-header-filter";
+import type {
+  V2LinkedSelectFilter,
+  V2QuickOperatorPreset,
+} from "@/v2/shared/components/molecules/v2-column-header-filter";
 import type { V2SelectionSummaryMetric } from "@/v2/shared/components/molecules/v2-selection-summary";
 import type { V2SubtotalVariant } from "@/v2/shared/components/molecules/v2-subtotal-summary-cell";
 import type { ReactNode } from "react";
@@ -34,6 +37,8 @@ export interface V2ColumnFilterSpec {
   formatOptionLabel?: (value: string) => string;
   filterOptions?: V2FilterOption[];
   quickPresets?: V2QuickOperatorPreset[];
+  /** Ô chọn nhóm ghi vào khóa lọc phụ (server mode). */
+  linkedSelect?: V2LinkedSelectFilter;
 }
 
 /** Ô tổng (subtotal + lũy kế + tổng toàn bộ) của một cột, hiện ở hàng tổng cuối bảng (desktop) */

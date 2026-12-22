@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { FileText, History, Users, Wallet } from "lucide-react";
+import { FileText, History, Receipt, Users, Wallet } from "lucide-react";
 import type { V2TabItemData } from "@/v2/shared/components/molecules/v2-tab-bar";
 import {
   GarageCaseDrawerSection,
@@ -19,7 +19,7 @@ export function buildGarageCaseDrawerTabs(
   detailAnchorRef?: React.RefObject<HTMLDivElement>,
 ): V2TabItemData[] {
   const detailContent = panels.entry;
-  return [
+  const tabs: V2TabItemData[] = [
     {
       key: GarageCaseDrawerSection.DETAIL,
       label: t("v2.garageCases.caseDrawer.tabs.detail", "Chi tiết"),
@@ -46,6 +46,12 @@ export function buildGarageCaseDrawerTabs(
       rightPanel: financialsRightPanel ?? rightPanel,
     },
     {
+      key: GarageCaseDrawerSection.INVOICE_LINES,
+      label: t("v2.garageCases.caseDrawer.tabs.invoiceLines", "Xuất hóa đơn"),
+      icon: Receipt,
+      content: panels.invoiceLines,
+    },
+    {
       key: GarageCaseDrawerSection.CUSTOMER,
       label: t(
         "v2.garageCases.caseDrawer.tabs.customer",
@@ -63,4 +69,7 @@ export function buildGarageCaseDrawerTabs(
       content: panels.history,
     },
   ];
+  return panels.invoiceLines
+    ? tabs
+    : tabs.filter((tab) => tab.key !== GarageCaseDrawerSection.INVOICE_LINES);
 }

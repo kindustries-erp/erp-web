@@ -2,7 +2,7 @@
 // API được giả lập trong trình duyệt nên không cần tài khoản, không đụng dữ liệu. Chỉ cần web đang chạy.
 // Chạy: E2E_WEB_URL=http://100.75.67.115:5171 bun run e2e:home
 import { chromium } from "playwright-core";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolveWebUrl } from "./e2e-ports.mjs";
 
@@ -105,12 +105,68 @@ try {
   await waitHomeReady(staff.page);
   await staff.page.screenshot({ path: SHOTS + "home-desktop.png" });
 
+  // Mở Sơ đồ Canvas hòa vào trang, chụp ảnh và quay lại Dạng bản đồ
+  await staff.page.getByRole("button", { name: "Sơ đồ Canvas" }).click();
+  await staff.page.locator(".react-flow").waitFor({ state: "visible" });
+  const seamlessCheck = await staff.page.evaluate(() => {
+    const flow = document.querySelector(".react-flow");
+    const frame = flow?.parentElement?.parentElement;
+    return {
+      hasFlow: Boolean(flow),
+      hasFrameBorder: frame?.className.includes("rounded-md") ?? true,
+    };
+  });
+  check(
+    "A1b mở Sơ đồ Canvas hòa vào trang (không đóng khung hộp)",
+    seamlessCheck.hasFlow && !seamlessCheck.hasFrameBorder,
+  );
+  await staff.page.screenshot({ path: SHOTS + "home-canvas-desktop.png" });
+
+  // Bấm Tải PDF từ Canvas: kiểm tra xuất PDF thành công, dung lượng gọn và thời gian nhanh
+  const tPdfStart = Date.now();
+  const [pdfDownload] = await Promise.all([
+    staff.page.waitForEvent("download", { timeout: 15000 }),
+    staff.page.getByRole("button", { name: "Tải PDF" }).click(),
+  ]);
+  const pdfPath = await pdfDownload.path();
+  const pdfElapsedMs = Date.now() - tPdfStart;
+  const pdfBytes = pdfPath ? readFileSync(pdfPath) : Buffer.alloc(0);
+  check(
+    "A1c tải PDF Canvas thành công (< 5s, hợp lệ %PDF-)",
+    pdfDownload.suggestedFilename().endsWith(".pdf") &&
+      pdfBytes.subarray(0, 5).toString() === "%PDF-" &&
+      pdfElapsedMs < 5000,
+    `${pdfElapsedMs}ms, ${(pdfBytes.length / 1024).toFixed(0)} KB`,
+  );
+
+  await staff.page.getByRole("button", { name: "Dạng bản đồ" }).click();
+  await waitHomeReady(staff.page);
+
+  // Bấm Tải PDF từ Hub (vector thuần, không chụp ảnh canvas)
+  const tHubPdfStart = Date.now();
+  const [hubDownload] = await Promise.all([
+    staff.page.waitForEvent("download", { timeout: 15000 }),
+    staff.page.getByRole("button", { name: "Tải PDF" }).click(),
+  ]);
+  const hubPath = await hubDownload.path();
+  const hubElapsedMs = Date.now() - tHubPdfStart;
+  const hubBytes = hubPath ? readFileSync(hubPath) : Buffer.alloc(0);
+  check(
+    "A1d tải PDF hướng dẫn ở Hub thành công (< 3s, gọn nhẹ)",
+    hubDownload.suggestedFilename().endsWith(".pdf") &&
+      hubBytes.subarray(0, 5).toString() === "%PDF-" &&
+      hubElapsedMs < 3000,
+    `${hubElapsedMs}ms, ${(hubBytes.length / 1024).toFixed(0)} KB`,
+  );
+
   // Thẻ khóa bấm không điều hướng khỏi / (search để hiện HomeLaneList)
   const searchInput = staff.page.getByRole("textbox", { name: "Tìm trang" });
   await searchInput.fill("bom");
   await staff.page.getByTestId("home-card-erp-bom").locator("button").first().click();
+  await staff.page.locator('[data-v2-sheet-overlay="true"]').waitFor({ state: "visible" });
   check("A2 thẻ khóa mở hướng dẫn, không rời /", pathOf(staff.page) === "/");
-  await staff.page.getByRole("button", { name: "Đóng" }).first().click().catch(() => {});
+  await staff.page.getByRole("dialog").getByRole("button", { name: /Close drawer|Đóng/i }).first().click();
+  await staff.page.locator('[data-v2-sheet-overlay="true"]').waitFor({ state: "hidden" });
   await searchInput.fill("");
 
   // Bấm phân hệ Garage trên sơ đồ để xem quy trình 5 bước
@@ -122,10 +178,10 @@ try {
   );
 
   // Bấm thẻ có quyền mở trang luôn
-  await staff.page.getByTestId("home-card-garage-cases").locator("a").click();
+  await staff.page.getByTestId("home-card-cases-garage").locator("a").click();
   check(
     "A4 bấm thẻ có quyền mở trang",
-    await waitPath(staff.page, "/garage-cases"),
+    await waitPath(staff.page, "/cases-garage"),
     pathOf(staff.page),
   );
 } finally {
@@ -139,7 +195,7 @@ try {
   await waitPath(admin.page, "/");
   await waitHomeReady(admin.page);
   await admin.page.getByTestId("ecosystem-node-sec-garage").locator("h3").click();
-  await admin.page.getByTestId("home-card-garage-cases").locator("a").click();
+  await admin.page.getByTestId("home-card-cases-garage").locator("a").click();
   await waitPath(admin.page, "/cases-garage");
   await admin.page.getByRole("button", { name: "Trang chủ" }).first().click();
   check("B1 bấm Trang chủ từ trang con về /", await waitPath(admin.page, "/"), pathOf(admin.page));

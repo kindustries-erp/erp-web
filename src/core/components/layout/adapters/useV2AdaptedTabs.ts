@@ -58,23 +58,23 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "erp-production": Factory,
   "erp-finished-goods": PackageCheck,
   "garage-dashboard": LayoutDashboard,
-  "garage-cases": Car,
+  "garage-cases-legacy": Car,
   "cases-garage": Car,
   "garage-procurement": ClipboardList,
   "garage-stock-vouchers": Package,
   "garage-stock-balances": Warehouse,
   "garage-items": Boxes,
+  "garage-opex-legacy": ReceiptText,
   "garage-opex": ReceiptText,
-  "garage-opex-v2": ReceiptText,
   "cashflow-garage": Wallet,
-  "garage-cashflow": Wallet,
+  "garage-cashflow-legacy": Wallet,
   "garage-customers": Users,
   "garage-partners": Users,
-  "garage-debts": Users,
+  "garage-debts-legacy": Users,
   "invoice-debts": ReceiptText,
   "vinfast-parts-stock": Package,
-  cashflow: Wallet,
-  "cashflow-management-v2": Wallet,
+  "cashflow-legacy": Wallet,
+  "cashflow-management": Wallet,
   loans: Calculator,
   "spreadsheet-personal": FileSpreadsheet,
   "erp-invoices": ReceiptText,
@@ -154,10 +154,10 @@ export function useV2AdaptedTabs(): {
       case "erp-finished-goods":
         return t("nav.items.erpFinishedGoods", "Thành phẩm");
       case "cases-garage":
-        return t("nav.items.garageCasesV2", "Hoạt động garage (v2)");
-      case "garage-dashboard":
-      case "garage-cases":
         return t("nav.items.garageCases", "Hoạt động garage");
+      case "garage-dashboard":
+      case "garage-cases-legacy":
+        return t("nav.items.garageCasesLegacy", "Hoạt động garage (legacy)");
       case "garage-procurement":
         return t("nav.items.garageProcurement", "Mua hàng Garage");
       case "garage-stock-vouchers":
@@ -166,22 +166,25 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.garageStockBalances", "Tồn kho Garage");
       case "garage-items":
         return t("nav.items.garageItems", "Danh mục hàng Garage");
-      case "garage-cashflow":
-        return t("nav.items.garageCashflow", "Thu chi garage");
-      case "garage-debts":
-        return t("nav.items.garageDebts", "Công nợ garage");
+      case "garage-cashflow-legacy":
+        return t("nav.items.garageCashflowLegacy", "Thu chi garage (legacy)");
+      case "garage-debts-legacy":
+        return t("nav.items.garageDebtsLegacy", "Công nợ garage (legacy)");
       case "cashflow-garage":
-        return t("nav.items.garageCashflowV2", "Tài chính garage (v2)");
+        return t("nav.items.garageCashflow", "Tài chính garage");
+      case "garage-opex-legacy":
+        return t(
+          "nav.items.garageOpexLegacy",
+          "Chi phí vận hành Garage (legacy)",
+        );
       case "garage-opex":
         return t("nav.items.garageOpex", "Chi phí vận hành Garage");
-      case "garage-opex-v2":
-        return t("nav.items.garageOpexV2", "Chi phí vận hành Garage (v2)");
       case "vinfast-parts-stock":
         return t("nav.items.vinfastPartsGroup", "Phụ tùng Vinfast");
-      case "cashflow-management-v2":
-        return t("nav.items.cashflowManagementV2", "Sao kê & sổ quỹ (v2)");
-      case "cashflow":
-        return t("nav.items.cashflow", "Dòng tiền");
+      case "cashflow-management":
+        return t("nav.items.cashflowManagement", "Sao kê & sổ quỹ");
+      case "cashflow-legacy":
+        return t("nav.items.cashflow", "Dòng tiền (legacy)");
       case "loans":
         return t("nav.items.loans", "Khoản vay & Lãi suất");
       case "spreadsheet-personal":

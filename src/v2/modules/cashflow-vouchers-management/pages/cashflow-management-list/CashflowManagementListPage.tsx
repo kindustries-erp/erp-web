@@ -12,7 +12,7 @@ import { CashflowExportDrawer } from "../../drawers/cashflow-export-drawer";
 import { CashflowImportDrawer } from "../../drawers/cashflow-import-drawer";
 import { CashflowManagementDrawer } from "../../drawers/cashflow-management-drawer";
 import { CashflowManualDrawer } from "../../drawers/cashflow-manual-drawer";
-import { CashflowReconciliationDrawer } from "../../drawers/cashflow-reconciliation-drawer";
+import { ReconciliationFinanceDrawer } from "../../drawers/reconciliation-finance-drawer";
 import type { CashflowManagementRow } from "../../api/dtos/cashflowManagement.dto";
 import { CASHFLOW_MANAGEMENT_PERMISSIONS } from "./cashflowManagementList.config";
 import { useCashflowManagementListPage } from "./CashflowManagementListPage.hook";
@@ -90,7 +90,7 @@ const CashflowManagementListPageContent: React.FC<
                 defaultAccountId={actions.accountId}
                 onClose={actions.close}
               />
-              <CashflowReconciliationDrawer
+              <ReconciliationFinanceDrawer
                 open={actions.panel === "reconcile"}
                 sourceType={actions.sourceType}
                 defaultAccountId={actions.accountId}
@@ -112,7 +112,7 @@ const CashflowManagementListPageContent: React.FC<
   );
 };
 
-/** Trang `/cashflow-management-v2`: sao kê ngân hàng và sổ quỹ. Thiếu cả hai quyền thì hiện 403, không gọi API. */
+/** Trang `/cashflow-management`: sao kê ngân hàng và sổ quỹ. Thiếu cả hai quyền thì hiện 403, không gọi API. */
 export const CashflowManagementListPage: React.FC<
   CashflowManagementListPageProps
 > = (props) => (

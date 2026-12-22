@@ -12,6 +12,7 @@ const meta: Meta<typeof HomeToolbar> = {
     onSelectFlow: () => undefined,
     pdfBusy: false,
     onDownloadPdf: () => undefined,
+    onOpenCanvas: () => undefined,
   },
 };
 

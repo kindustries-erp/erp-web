@@ -147,6 +147,7 @@ const original = {
 };
 const lineCount = activeLines(record).length;
 let nativeId = null;
+const testCustomerIds = [];
 const newQty = Number(original.quantity) + 1;
 const newName = `${TAG} công`;
 const field = (label) =>
@@ -305,6 +306,20 @@ try {
     );
   });
 
+  // Khách thử cho ô Bên bảo hiểm (D chọn từ dropdown, E kiểm lọc loại); dọn ở finally.
+  const mkCustomer = async (customerType) => {
+    const r = await api("POST", "/api/v2/customers-garage", {
+      name: `${TAG} BH ${customerType}`,
+      customerType,
+    });
+    const id = (r.data?.data ?? r.data)?.id ?? null;
+    if (id) testCustomerIds.push(id);
+    return id;
+  };
+  const insurerId = await mkCustomer("INSURER");
+  const companyId = await mkCustomer("COMPANY");
+  check("D00 tạo khách thử loại Bảo hiểm và Công ty", insurerId && companyId);
+
   // ---------- D. Báo giá phiếu NATIVE ----------
   await step("D báo giá phiếu NATIVE", page, async () => {
     // Từ c20f989c phiếu KGara được sửa đè báo giá; về KGara ngay để không ảnh hưởng bước dọn.
@@ -370,9 +385,54 @@ try {
       layout && layout.qLeft >= layout.invRight - 1 && layout.dTop <= 4,
       JSON.stringify(layout),
     );
-    await page.getByRole("switch", { name: "Xe bảo hiểm" }).first().click();
-    // Chiết khấu và phần BH trả nằm trong bảng tổng dưới Hạng mục (ô "Chiết khấu (%)" phía trên là áp dụng cho từng dòng).
+    // Xe bảo hiểm nằm cuối Thông tin khách hàng (không còn trên header bảng tổng); bật thì bắt buộc Bên bảo hiểm.
     const summary = page.getByTestId("garage-case-entry-summary-table");
+    check(
+      "D1c công tắc Xe bảo hiểm không còn trên header bảng tổng",
+      (await summary.getByRole("switch", { name: "Xe bảo hiểm" }).count()) ===
+        0,
+    );
+    const insurerBox = page.getByTestId("garage-case-entry-insurer").first();
+    const customerBox = await page.evaluate(() => {
+      const el = document.querySelector(
+        '[data-testid="garage-case-entry-insurer"]',
+      );
+      const section = el?.closest('.rounded-xl[class*="border-border/50"]');
+      return section?.textContent?.includes("Thông tin khách hàng") ?? false;
+    });
+    check(
+      "D1c2 nhóm Xe bảo hiểm nằm trong section Thông tin khách hàng",
+      customerBox,
+    );
+    await insurerBox.getByRole("switch", { name: "Xe bảo hiểm" }).click();
+    await field("Bên bảo hiểm").waitFor({ timeout: 10000 });
+    check(
+      "D1e bật Xe bảo hiểm thì có nút + Thêm bên bảo hiểm trước ô chọn",
+      await insurerBox
+        .getByRole("button", { name: "Thêm bên bảo hiểm" })
+        .isVisible(),
+    );
+    await button("Lưu thay đổi").click();
+    await page.waitForTimeout(800);
+    check(
+      "D1d bật Xe bảo hiểm mà trống Bên bảo hiểm thì báo Bắt buộc nhập, chưa lưu",
+      (await page.getByText("Bắt buộc nhập").first().isVisible()) &&
+        (await field("Bên bảo hiểm").isVisible()),
+    );
+    await field("Bên bảo hiểm").click();
+    await page.keyboard.type(`${TAG} BH`);
+    const insurerOption = page
+      .getByRole("option", { name: new RegExp(`${TAG} BH INSURER`) })
+      .first();
+    await insurerOption.waitFor({ timeout: 10000 });
+    check(
+      "D1f dropdown chỉ có khách loại Bảo hiểm",
+      (await page
+        .getByRole("option", { name: new RegExp(`${TAG} BH COMPANY`) })
+        .count()) === 0,
+    );
+    await insurerOption.click();
+    // Chiết khấu và phần BH trả nằm trong bảng tổng dưới Hạng mục (ô "Chiết khấu (%)" phía trên là áp dụng cho từng dòng).
     const typeIn = async (loc, value) => {
       await loc.click();
       await page.keyboard.press("ControlOrMeta+A");
@@ -410,11 +470,13 @@ try {
     check(
       "D3 API: lưu field nhập",
       q.isInsuranceVehicle === true &&
+        q.insurerName === `${TAG} BH INSURER` &&
         Number(q.discountRate) === 10 &&
         Number(q.brokerCommissionAmount) === 50000 &&
         q.driverName === `${TAG} lái`,
       JSON.stringify({
         ins: q.isInsuranceVehicle,
+        insurer: q.insurerName,
         rate: q.discountRate,
         broker: q.brokerCommissionAmount,
       }),
@@ -442,7 +504,42 @@ try {
       text.replace(/\s+/g, " ").slice(0, 160),
     );
   });
+
+  // ---------- E. Gợi ý Bên bảo hiểm chỉ lấy khách loại Bảo hiểm ----------
+  await step("E gợi ý bên bảo hiểm", page, async () => {
+    const q = encodeURIComponent(`${TAG} BH`);
+    const ids = async (type) => {
+      const r = await api(
+        "GET",
+        `/api/v2/customers-garage/suggest?q=${q}${type ? `&customerType=${type}` : ""}`,
+      );
+      return (r.data?.data ?? []).map((c) => c.id);
+    };
+    const insurers = await ids("INSURER");
+    const all = await ids();
+    check(
+      "E1 suggest customerType=INSURER chỉ trả khách Bảo hiểm",
+      insurers.includes(insurerId) && !insurers.includes(companyId),
+      JSON.stringify(insurers),
+    );
+    check(
+      "E2 suggest không lọc loại vẫn trả cả hai",
+      all.includes(insurerId) && all.includes(companyId),
+    );
+  });
 } finally {
+  for (const id of testCustomerIds)
+    await api("DELETE", `/api/v2/customers-garage/${id}`);
+  if (testCustomerIds.length) {
+    const left = await Promise.all(
+      testCustomerIds.map((id) => api("GET", `/api/v2/customers-garage/${id}`)),
+    );
+    check(
+      "Z1 xóa mềm khách thử",
+      left.every((r) => r.status === 404),
+      left.map((r) => r.status).join(","),
+    );
+  }
   if (nativeId) {
     await api("DELETE", `/api/v2/cases-garage/${nativeId}`);
     const gone = await api("GET", `/api/v2/cases-garage/${nativeId}`);

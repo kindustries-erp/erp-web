@@ -1,27 +1,45 @@
+import { act, renderHook } from "@testing-library/react";
 import { jsPDF } from "jspdf";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   addPngToPdf,
   buildWorkflowFileName,
-  captureGuidePage,
   fitImageToPage,
   unionBounds,
+  useWorkflowExport,
 } from "./useWorkflowExport";
 
+const saveMock = vi.fn();
+
+vi.mock("jspdf", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("jspdf")>();
+  class MockedJsPdf extends actual.jsPDF {
+    constructor(...args: ConstructorParameters<typeof actual.jsPDF>) {
+      super(...args);
+      this.save = saveMock.mockReturnValue(this);
+    }
+  }
+  return { ...actual, jsPDF: MockedJsPdf };
+});
+
+const toPngMock = vi.hoisted(() =>
+  vi.fn().mockImplementation(async () => WHITE_PNG),
+);
+
 vi.mock("html-to-image", () => ({
-  toPng: vi.fn().mockResolvedValue("data:image/png;base64,"),
+  toPng: toPngMock,
 }));
 
-describe("captureGuidePage", () => {
-  it("trang đã bị gỡ khỏi màn hình thì báo lỗi, không lưu trang trắng", async () => {
-    const page = document.createElement("div");
-    await expect(captureGuidePage(page)).rejects.toThrow();
-    document.body.appendChild(page);
-    await expect(captureGuidePage(page)).resolves.toContain("data:image/png");
-    page.remove();
-  });
-});
+vi.mock("./guide/guidePdfFonts", () => ({
+  GUIDE_PDF_FONT: "DejaVuSans",
+  loadGuideFonts: vi.fn().mockResolvedValue({ regular: "r", bold: "b" }),
+  registerGuideFonts: vi.fn(),
+}));
+
+vi.mock("./guide/guidePdfVector", () => ({
+  renderGuideVectorPdf: vi.fn().mockReturnValue(2),
+}));
 
 describe("buildWorkflowFileName", () => {
   it("ghép id canvas và ngày YYYYMMDD với số 0 đệm", () => {
@@ -106,5 +124,49 @@ describe("addPngToPdf", () => {
     const sizeOf = (pdf: jsPDF) => pdf.output("arraybuffer").byteLength;
     expect(sizeOf(raw)).toBeGreaterThan(400_000);
     expect(sizeOf(compressed)).toBeLessThan(20_000);
+  });
+});
+
+describe("useWorkflowExport", () => {
+  beforeEach(() => {
+    toPngMock.mockClear();
+    saveMock.mockClear();
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
+      () => undefined,
+    );
+    if (!URL.createObjectURL) {
+      URL.createObjectURL = vi.fn(() => "blob:test");
+    }
+    if (!URL.revokeObjectURL) {
+      URL.revokeObjectURL = vi.fn();
+    }
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("chụp sơ đồ truyền skipFonts: true và dùng pixelRatio 1.5 cho PDF, 2 cho PNG", async () => {
+    const container = document.createElement("div");
+    const bounds = { x: 0, y: 0, width: 400, height: 300 };
+    const { result } = renderHook(() => useWorkflowExport());
+
+    await act(async () => {
+      await result.current.exportPng(container, bounds, "a");
+    });
+    expect(toPngMock).toHaveBeenCalledTimes(1);
+    expect(toPngMock.mock.calls[0][1]).toMatchObject({
+      skipFonts: true,
+      pixelRatio: 2,
+    });
+
+    await act(async () => {
+      await result.current.exportPdf(container, bounds, "b");
+    });
+    expect(toPngMock).toHaveBeenCalledTimes(2);
+    expect(toPngMock.mock.calls[1][1]).toMatchObject({
+      skipFonts: true,
+      pixelRatio: 1.5,
+    });
   });
 });

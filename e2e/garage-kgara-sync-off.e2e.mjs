@@ -1,4 +1,6 @@
 // E2E: KGara đã ngừng, không màn garage nào (V1 và V2) còn chỗ bấm đồng bộ; "Xuất Excel" vẫn tải được file.
+// Chạy trên API chưa đặt KGARA_SYNC_ACCOUNTS. API bật TK2 (KGARA_SYNC_ACCOUNTS=OJ) thì bước tab Phiếu dịch vụ
+// OJ đổi sang kiểm có đúng nút đồng bộ OJ (chi tiết ở garage-cases-oj-tab).
 // Chỉ đọc. Ảnh: e2e/.artifacts/garage-kgara-sync-off/.
 // Cấu hình: E2E_WEB_URL, E2E_API_URL, E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL.
 // Chạy: bun run e2e:garage-kgara-sync-off
@@ -26,6 +28,14 @@ page.on("request", (r) => {
     /(greenway|cases-garage|kgara).*sync/i.test(url.pathname)
   )
     syncCalls.push(url.pathname);
+});
+
+// Tài khoản KGara API đang bật, đọc từ `sync/status` mà trang tự gọi.
+let enabledAccounts = [];
+page.on("response", async (res) => {
+  if (!/\/api\/v2\/cases-garage\/sync\/status/.test(res.url())) return;
+  const json = await res.json().catch(() => null);
+  enabledAccounts = (json?.data ?? json)?.enabledAccounts ?? enabledAccounts;
 });
 
 let shotNo = 0;
@@ -122,7 +132,7 @@ const step = async (screen, run) => {
 
 try {
   await step("Tổng quan", async () => {
-    await open("/garage-cases?tab=overview");
+    await open("/garage-cases-legacy?tab=overview");
     await noSync("Tổng quan");
     await noSyncInMenus("Tổng quan");
     await shot("tong-quan");
@@ -131,7 +141,7 @@ try {
   });
 
   await step("Hoạt động garage", async () => {
-    await open("/garage-cases?tab=overview");
+    await open("/garage-cases-legacy?tab=overview");
     await page.getByRole("tab", { name: "Hoạt động garage" }).last().click();
     await rowsReady();
     await page.waitForTimeout(2000);
@@ -143,7 +153,7 @@ try {
   });
 
   await step("Chi tiết phiếu", async () => {
-    await open("/garage-cases?tab=overview");
+    await open("/garage-cases-legacy?tab=overview");
     await page.getByRole("tab", { name: "Hoạt động garage" }).last().click();
     await rowsReady();
     await openFirstRow();
@@ -158,7 +168,7 @@ try {
   });
 
   await step("Bảng kê phụ tùng & công", async () => {
-    await open("/garage-cases?tab=overview");
+    await open("/garage-cases-legacy?tab=overview");
     await page.getByRole("tab", { name: "Bảng kê phụ tùng & công" }).click();
     await page.waitForTimeout(6000);
     await noSync("Bảng kê");
@@ -168,7 +178,7 @@ try {
   });
 
   await step("Công nợ, chi tiết khách", async () => {
-    await open("/garage-debts?tab=receivables");
+    await open("/garage-debts-legacy?tab=receivables");
     await rowsReady();
     await noSync("Phải thu");
     const cell = page.locator("table tbody tr:visible td:nth-child(3)").first();
@@ -192,7 +202,8 @@ try {
     await noSyncInMenus("Garage V2");
     await shot("v2-danh-sach");
 
-    await page.getByRole("tab", { name: /^Phiếu dịch vụ/ }).click();
+    // Không khớp tab "Phiếu dịch vụ OJ".
+    await page.getByRole("tab", { name: /^Phiếu dịch vụ(?! OJ)/ }).click();
     await page.waitForTimeout(3000);
     await rowsReady();
     await page
@@ -204,6 +215,24 @@ try {
     await noSync("Chi tiết phiếu V2");
     await shot("v2-chi-tiet");
     await noSyncInMenus("Chi tiết phiếu V2");
+  });
+
+  // KINDU-5733: tab Phiếu dịch vụ OJ chỉ có nút đồng bộ khi API bật TK2; API dev khóa hết thì không có.
+  await step("Tab Phiếu dịch vụ OJ", async () => {
+    await open("/cases-garage?tab=oj");
+    await rowsReady();
+    if (enabledAccounts.includes("OJ")) {
+      const found = await syncControls();
+      check(
+        "Tab Phiếu dịch vụ OJ (TK2 bật): chỉ có nút đồng bộ OJ",
+        found.length > 0 && found.every((t) => /phiếu OJ/i.test(t)),
+        found.join(" | "),
+      );
+    } else {
+      await noSync("Tab Phiếu dịch vụ OJ");
+      await noSyncInMenus("Tab Phiếu dịch vụ OJ");
+    }
+    await shot("v2-oj");
   });
 
   check(

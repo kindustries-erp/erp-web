@@ -13,6 +13,8 @@ export interface GarageCaseSyncConditionsProps {
   period: GarageCaseSyncPeriodState;
   syncing: boolean;
   onStart: () => void;
+  /** Mô tả và cảnh báo riêng khi chỉ đồng bộ một tài khoản (Phiếu dịch vụ OJ); bỏ trống là mọi tài khoản. */
+  texts?: { description: string; notice: string };
 }
 
 /** Cột phải của drawer đồng bộ: kỳ và nút bắt đầu. */
@@ -20,6 +22,7 @@ export function GarageCaseSyncConditions({
   period,
   syncing,
   onStart,
+  texts,
 }: GarageCaseSyncConditionsProps) {
   const { t } = useV2Translation();
   const invalid =
@@ -34,16 +37,18 @@ export function GarageCaseSyncConditions({
     >
       <div className="space-y-4">
         <V2Text variant="helper">
-          {t(
-            "v2.garageCaseSync.description",
-            "Đồng bộ phiếu dịch vụ và doanh thu chi phí từ hệ thống Garage về ERP, cho mọi chi nhánh.",
-          )}
+          {texts?.description ??
+            t(
+              "v2.garageCaseSync.description",
+              "Đồng bộ phiếu dịch vụ và doanh thu chi phí từ hệ thống Garage về ERP, cho mọi chi nhánh.",
+            )}
         </V2Text>
         <V2AlertBanner tone={V2AlertBannerTone.WARNING}>
-          {t(
-            "v2.garageCaseSync.stoppedNotice",
-            "KGara đã ngừng hoạt động. Chỉ đồng bộ khi KGara được bật lại. Phần đã sửa trên ERP (tiền, dòng, thông tin phiếu) được giữ nguyên, chỉ phần chưa sửa nhận giá trị mới từ KGara.",
-          )}
+          {texts?.notice ??
+            t(
+              "v2.garageCaseSync.stoppedNotice",
+              "KGara đã ngừng hoạt động. Chỉ đồng bộ khi KGara được bật lại. Phần đã sửa trên ERP (tiền, dòng, thông tin phiếu) được giữ nguyên, chỉ phần chưa sửa nhận giá trị mới từ KGara.",
+            )}
         </V2AlertBanner>
         <V2AlertBanner>
           {t(

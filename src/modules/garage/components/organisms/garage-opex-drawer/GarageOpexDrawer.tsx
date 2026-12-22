@@ -4,10 +4,12 @@ import { OpexRecurringConfirmModal } from "../../OpexRecurringConfirmModal";
 import type { GarageOpexDrawerProps } from "./garage-opex-drawer.type";
 import { useGarageOpexDrawer } from "./garage-opex-drawer.hook";
 import { GarageOpexDrawerForm } from "./GarageOpexDrawerForm";
+import { useIsLegacyReadOnly } from "@/shared/hooks/legacyReadOnly";
 
 export function GarageOpexDrawer(props: GarageOpexDrawerProps) {
   const { open, onClose, mode, setMode, isCreate = false, initialData } = props;
 
+  const legacyReadOnly = useIsLegacyReadOnly();
   const form = useGarageOpexDrawer(props);
   const {
     loading,
@@ -44,7 +46,7 @@ export function GarageOpexDrawer(props: GarageOpexDrawerProps) {
         mode={mode}
         onClose={onClose}
         onToggleEdit={
-          !isCreate && isView && !isReadOnlyRecord
+          !isCreate && isView && !isReadOnlyRecord && !legacyReadOnly
             ? () => setMode("edit")
             : undefined
         }

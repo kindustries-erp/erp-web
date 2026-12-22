@@ -6,6 +6,7 @@ import {
   caseDetail,
   caseLine,
 } from "@/v2/core/cases-garage/components/garage-case-quote/mocks/garageQuote.fixture";
+import { useAuthStore } from "@/modules/auth/domain/authStore";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { casesApi } from "../api/casesApi";
 import { useGarageCaseCreate } from "./useGarageCaseCreate";
@@ -73,6 +74,42 @@ describe("useGarageCaseCreate", () => {
     expect(result.current.form?.errors?.header).toEqual(
       expect.arrayContaining(["licensePlate", "customerPhone", "customerName"]),
     );
+  });
+
+  it("phiếu mới: Cố vấn dịch vụ mặc định là người đang đăng nhập", () => {
+    useAuthStore.setState({
+      employee: { full_name: "Trần Cố Vấn", employee_code: "NV001" },
+    } as never);
+    try {
+      const { result } = setup(null);
+      expect(result.current.form?.draft.header).toMatchObject({
+        advisorCode: "NV001",
+        advisorName: "Trần Cố Vấn",
+      });
+    } finally {
+      useAuthStore.setState({ employee: null } as never);
+    }
+  });
+
+  it("đổi báo giá và đầu phiếu trong cùng một lần (chọn bên bảo hiểm) thì giữ cả hai", () => {
+    const { result } = setup(null);
+    const form = result.current.form!;
+    act(() => {
+      form.onQuoteChange({
+        ...form.draft.quote,
+        isInsuranceVehicle: true,
+        insurerName: "BHBViet",
+      });
+      form.onHeaderChange({
+        ...form.draft.header,
+        insurerTaxCode: "0323232234",
+      });
+    });
+    expect(result.current.form?.draft.quote).toMatchObject({
+      isInsuranceVehicle: true,
+      insurerName: "BHBViet",
+    });
+    expect(result.current.form?.draft.header.insurerTaxCode).toBe("0323232234");
   });
 
   it("phiếu độc lập: Lưu gửi đầu phiếu kèm hạng mục rồi mở phiếu vừa tạo", async () => {

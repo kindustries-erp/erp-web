@@ -77,7 +77,7 @@ description: Tri thức frontend cho drawer xuất Excel sao kê ngân hàng / s
 - Drawer bank vẫn là V1; các nơi khác gọi `BankTransactionDetailDrawer` (garage, hóa đơn, sổ nhật ký, đối tác dòng tiền) chưa đổi.
 - Bảng kê đối tượng và biến động dùng chung dữ liệu bank và cash (V1 cũng vậy); chưa lọc theo nguồn tiền.
 - Biến động hiện bảng theo kỳ không có dòng tổng (tổng nằm ở các thẻ phía trên).
-- Chưa smoke test trên trình duyệt `/cashflow?tab=cash`.
+- Chưa smoke test trên trình duyệt `/cashflow-legacy?tab=cash`.
 
 ## Lõi `src/v2/core/export-jobs` (job xuất nền dùng chung)
 - API client (`createExportJobApi`), hook SSE (`useExportJobProgress`), store (`createExportProgressStore`), `saveBlob`, `readBlobErrorMessage` nằm ở lõi; `useBankStatementExportProgress` và `bankStatementExportApi` chỉ khai báo cấu hình (đường dẫn, `processId`, key i18n). Import qua barrel `@/v2/core/export-jobs`.

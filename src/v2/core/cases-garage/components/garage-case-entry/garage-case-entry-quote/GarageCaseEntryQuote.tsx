@@ -25,6 +25,7 @@ import { GarageCaseEntryQuoteRateInput } from "./GarageCaseEntryQuoteRateInput";
 export const GARAGE_CASE_INSURANCE_QUOTE_KEYS: ReadonlySet<GarageCaseQuoteKey> =
   new Set([
     "isInsuranceVehicle",
+    "insurerName",
     "insurerReceivableAmount",
     "deductibleAmount",
     "penaltyAmount",

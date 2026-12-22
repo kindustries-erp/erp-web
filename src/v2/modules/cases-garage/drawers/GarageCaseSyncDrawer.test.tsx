@@ -33,14 +33,14 @@ const state = (patch: Partial<CaseSyncState> = {}): CaseSyncState => ({
 
 const START = /^(Bắt đầu đồng bộ|Start sync)$/;
 
-const renderDrawer = () => {
+const renderDrawer = (accountKeys?: string[]) => {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   const invalidate = vi.spyOn(client, "invalidateQueries");
   render(
     <QueryClientProvider client={client}>
-      <GarageCaseSyncDrawer onClose={vi.fn()} />
+      <GarageCaseSyncDrawer onClose={vi.fn()} accountKeys={accountKeys} />
     </QueryClientProvider>,
   );
   return { invalidate };
@@ -110,6 +110,30 @@ describe("GarageCaseSyncDrawer", () => {
     await waitFor(() => expect(caseSyncApi.status).toHaveBeenCalledTimes(2));
     expect(useV2ToastStore.getState().toasts[0]?.title).toContain(
       "Đang có lượt đồng bộ",
+    );
+  });
+
+  it("Phiếu dịch vụ OJ: tiêu đề, cảnh báo riêng và chỉ gửi accountKeys của TK2", async () => {
+    vi.mocked(caseSyncApi.startAll).mockResolvedValue(
+      state({ status: "running" }),
+    );
+    renderDrawer(["OJ"]);
+    await waitFor(() => expect(caseSyncApi.status).toHaveBeenCalled());
+    expect(
+      screen.getAllByText(/Đồng bộ phiếu OJ từ KGara|Sync OJ orders from KGara/)
+        .length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.queryByText(/KGara đã ngừng hoạt động|KGara has been shut down/),
+    ).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: START }));
+    await waitFor(() =>
+      expect(caseSyncApi.startAll).toHaveBeenCalledWith({
+        scope: "cases",
+        ...recentMonthsRange(),
+        forceDetails: false,
+        accountKeys: ["OJ"],
+      }),
     );
   });
 });

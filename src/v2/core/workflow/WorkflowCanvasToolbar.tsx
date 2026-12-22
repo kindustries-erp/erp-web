@@ -11,9 +11,10 @@ import {
   X,
 } from "lucide-react";
 
-import { V2Button, V2Text } from "@/v2/shared/components";
+import { V2Button, V2Divider, V2Text } from "@/v2/shared/components";
 import { cn } from "@/v2/shared/utils/cn";
 
+import { WorkflowCanvasVariant } from "./WorkflowCanvas.type";
 import type { WorkflowCanvasOption } from "./ToolbarSelect";
 import { WorkflowCanvasLegend } from "./WorkflowCanvasLegend";
 import {
@@ -76,6 +77,8 @@ interface WorkflowCanvasToolbarProps {
   actions?: ReactNode;
   /** Thay cách làm của nút "Vừa khung"; mặc định co cả sơ đồ vào khung. */
   onFit?: () => void;
+  /** Kiểu hiển thị thanh công cụ theo WorkflowCanvasVariant (SEAMLESS bỏ nền đặc và padding ngang). */
+  variant?: WorkflowCanvasVariant;
 }
 
 const ICON_BUTTON = "h-11 w-11 sm:h-7 sm:w-7";
@@ -108,6 +111,7 @@ export function WorkflowCanvasToolbar({
   portalContainer,
   actions,
   onFit,
+  variant = WorkflowCanvasVariant.FRAMED,
 }: WorkflowCanvasToolbarProps) {
   const { zoomIn, zoomOut, fitView } = useReactFlow();
   const zoomPercent = useStore((state) => Math.round(state.transform[2] * 100));
@@ -115,9 +119,18 @@ export function WorkflowCanvasToolbar({
     ? labels.exitFullscreen
     : labels.enterFullscreen;
   const readLabel = showReadEdges ? labels.hideRead : labels.showRead;
+  const isSeamless =
+    variant === WorkflowCanvasVariant.SEAMLESS && !isFullscreen;
 
   return (
-    <div className="border-b border-border bg-card px-3 py-2 text-xs text-foreground">
+    <div
+      className={cn(
+        "text-xs text-foreground",
+        isSeamless
+          ? "border-b border-border bg-transparent px-0 pb-2 pt-0"
+          : "border-b border-border bg-card px-3 py-2",
+      )}
+    >
       <div className="flex flex-wrap items-center gap-1.5">
         <WorkflowToolbarSelects
           labels={labels}
@@ -132,7 +145,7 @@ export function WorkflowCanvasToolbar({
           onSelectFlow={onSelectFlow}
           portalContainer={portalContainer}
         />
-        <span className="mx-1 h-5 border-l border-border" />
+        <V2Divider className="mx-1 h-5" />
         <V2Button
           variant="outline"
           size="icon-sm"

@@ -8,3 +8,13 @@ export interface HomePageProps {
   /** Mở trang theo id mục menu. */
   onNavigate: (pageId: string) => void;
 }
+
+export interface HomePageDesktopProps extends HomePageProps {
+  /** Chuyển sang chế độ xem Sơ đồ Canvas hòa vào trang. */
+  onOpenCanvas?: () => void;
+}
+
+export interface HomePageDesktopCanvasProps extends HomePageProps {
+  /** Quay lại chế độ xem Bản đồ phân hệ. */
+  onSwitchToHub?: () => void;
+}

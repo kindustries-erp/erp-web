@@ -31,6 +31,7 @@ const renderPage = (isAdmin = false) => {
 
 describe("HomePage", () => {
   beforeEach(() => {
+    window.localStorage.clear();
     viewport.isMobile = true;
     auth.effectivePermissions = [
       { collection: V2ErpResource.GARAGE, actions: [V2ErpAction.READ] },
@@ -40,9 +41,9 @@ describe("HomePage", () => {
   it("mobile: bấm trang được phép thì điều hướng, trang khác bị khóa", () => {
     const onNavigate = renderPage();
     const link = screen.getByRole("link", { name: "Hoạt động garage" });
-    expect(link).toHaveAttribute("href", "/garage-cases");
+    expect(link).toHaveAttribute("href", "/cases-garage");
     fireEvent.click(link);
-    expect(onNavigate).toHaveBeenCalledWith("garage-cases");
+    expect(onNavigate).toHaveBeenCalledWith("cases-garage");
     expect(
       screen.getByRole("img", {
         name: "BOM. Bạn chưa có quyền mở trang này",
@@ -72,7 +73,7 @@ describe("HomePage", () => {
     expect(screen.getByRole("button", { name: "Mở trang" })).toBeDisabled();
   });
 
-  it("desktop: hiện sơ đồ phân hệ, bấm phân hệ lọc thành quy trình từng bước, admin thấy bản v2", () => {
+  it("desktop: hiện sơ đồ phân hệ, bấm phân hệ lọc thành quy trình từng bước, mọi người có quyền thấy bản v2", () => {
     viewport.isMobile = false;
     const onNavigate = renderPage(true);
 
@@ -80,7 +81,7 @@ describe("HomePage", () => {
       screen.getByText("Bản đồ phân hệ & liên kết nghiệp vụ"),
     ).toBeInTheDocument();
     expect(
-      screen.getAllByText("Hoạt động garage (v2)").length,
+      screen.getAllByText("Hoạt động garage").length,
     ).toBeGreaterThanOrEqual(1);
 
     // Bấm vào nút phân hệ trên sơ đồ để xem quy trình từng bước
@@ -88,8 +89,30 @@ describe("HomePage", () => {
     expect(screen.getByText("Bước 1")).toBeInTheDocument();
 
     // Bấm trực tiếp thẻ có quyền để mở trang
-    const link = screen.getByRole("link", { name: "Hoạt động garage (v2)" });
+    const link = screen.getByRole("link", { name: "Hoạt động garage" });
     fireEvent.click(link);
     expect(onNavigate).toHaveBeenCalledWith("cases-garage");
+  });
+
+  it("desktop: bấm Sơ đồ Canvas mở WorkflowCanvas hòa vào trang, bấm Dạng bản đồ quay lại Hub", () => {
+    viewport.isMobile = false;
+    renderPage(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Sơ đồ Canvas" }));
+    expect(
+      screen.getByRole("button", { name: "Vừa khung" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Dạng bản đồ" }),
+    ).toBeInTheDocument();
+    const layoutContent = document.querySelector(
+      '[data-v2-page-content="true"]',
+    );
+    expect(layoutContent?.className).toContain("pb-0");
+
+    fireEvent.click(screen.getByRole("button", { name: "Dạng bản đồ" }));
+    expect(
+      screen.getByText("Bản đồ phân hệ & liên kết nghiệp vụ"),
+    ).toBeInTheDocument();
   });
 });

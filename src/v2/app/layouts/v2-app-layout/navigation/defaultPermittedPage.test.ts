@@ -36,7 +36,7 @@ describe("resolveFirstPermittedPage", () => {
       ],
       "quy.vn@greenwayauto.vn",
     );
-    expect(page).toBe("garage-cases");
+    expect(page).toBe("garage-cases-legacy");
   });
 
   it("bỏ qua mục adminOnly đối với tài khoản thường và chọn mục hợp lệ kế tiếp", () => {

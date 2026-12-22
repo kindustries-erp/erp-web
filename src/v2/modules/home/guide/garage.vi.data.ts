@@ -11,7 +11,7 @@ export const garageGuideVi = {
     ],
     notes: ["CCCD phải đủ 12 số. Mã số thuế không được trùng với hồ sơ khác."],
   },
-  "garage-cases": {
+  "cases-garage": {
     purpose:
       "Theo dõi phiếu dịch vụ sửa chữa: báo giá, đang sửa, hoàn tất, doanh thu, chi phí và lợi nhuận từng phiếu.",
     steps: [
@@ -31,7 +31,7 @@ export const garageGuideVi = {
       "Bản v2 tạo được phiếu dịch vụ ngay trên ERP và có thêm phần tiếp nhận xe.",
     ],
   },
-  "garage-cashflow": {
+  "cashflow-garage": {
     purpose: "Ghi tiền thu, tiền chi của xưởng và các khoản dự thu, dự chi.",
     steps: [
       "Bấm “Tạo phiếu mới”, chọn phiếu thu hoặc phiếu chi.",
@@ -50,7 +50,7 @@ export const garageGuideVi = {
       "Bản v2 gộp thành một trang tài chính: tổng quan, phiếu thu chi, phải thu và phải trả.",
     ],
   },
-  "garage-debts": {
+  "garage-debts-legacy": {
     purpose:
       "Xem ai còn nợ xưởng và xưởng còn nợ ai: khách hàng, bảo hiểm, nhà cung cấp, hoa hồng.",
     steps: [

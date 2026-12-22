@@ -9,6 +9,14 @@ export const garageCaseSyncLocale = {
       "KGara đã ngừng hoạt động. Chỉ đồng bộ khi KGara được bật lại. Phần đã sửa trên ERP (tiền, dòng, thông tin phiếu) được giữ nguyên, chỉ phần chưa sửa nhận giá trị mới từ KGara.",
     chunkNotice:
       "Khoảng ngày được chia theo từng tháng và đồng bộ lần lượt, tháng gần nhất trước. Tháng nào lỗi chỉ tháng đó cần chạy lại, các tháng khác vẫn hoàn tất.",
+    oj: {
+      button: "Đồng bộ phiếu OJ từ KGara",
+      title: "Đồng bộ phiếu OJ từ KGara",
+      description:
+        "Đồng bộ phiếu dịch vụ OJ (tài khoản KGara OJ) về ERP. Tài khoản KGara chính vẫn đang khóa.",
+      notice:
+        "Chỉ tài khoản KGara OJ được bật lại. Phần đã sửa trên ERP (tiền, dòng, thông tin phiếu) được giữ nguyên, chỉ phần chưa sửa nhận giá trị mới từ KGara.",
+    },
     conditions: "Điều kiện đồng bộ",
     period: "Kỳ đồng bộ",
     start: "Bắt đầu đồng bộ",
@@ -42,6 +50,14 @@ export const garageCaseSyncLocale = {
       "KGara has been shut down. Only sync if KGara is turned back on. Anything edited in ERP (amounts, lines, case details) is kept; only unedited fields take the new KGara values.",
     chunkNotice:
       "The date range is split by month and synced one month at a time, latest first. Only a failed month needs to be run again; the others stay complete.",
+    oj: {
+      button: "Sync OJ orders from KGara",
+      title: "Sync OJ orders from KGara",
+      description:
+        "Sync OJ service orders (KGara OJ account) into ERP. The main KGara account stays locked.",
+      notice:
+        "Only the KGara OJ account is turned back on. Anything edited in ERP (amounts, lines, case details) is kept; only unedited fields take the new KGara values.",
+    },
     conditions: "Sync conditions",
     period: "Sync period",
     start: "Start sync",

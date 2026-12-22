@@ -215,7 +215,7 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     group: "accounting",
   },
   "email-inbox": { labelKey: "nav.items.emailInbox", group: "system" },
-  cashflow: {
+  "cashflow-legacy": {
     labelKey: "nav.items.cashflow",
     group: "accounting",
   },
@@ -231,7 +231,7 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "breadcrumb.garageDashboard",
     group: "garage",
   },
-  "garage-cases": {
+  "garage-cases-legacy": {
     labelKey: "breadcrumb.garageCases",
     group: "garage",
   },
@@ -239,15 +239,15 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "breadcrumb.garageCases",
     group: "garage",
   },
+  "garage-opex-legacy": {
+    labelKey: "breadcrumb.garageOpex",
+    group: "garage",
+  },
   "garage-opex": {
     labelKey: "breadcrumb.garageOpex",
     group: "garage",
   },
-  "garage-opex-v2": {
-    labelKey: "breadcrumb.garageOpex",
-    group: "garage",
-  },
-  "garage-cashflow": {
+  "garage-cashflow-legacy": {
     labelKey: "breadcrumb.garageCashflow",
     group: "garage",
   },
@@ -259,7 +259,7 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "breadcrumb.garageDebts",
     group: "garage",
   },
-  "garage-debts": {
+  "garage-debts-legacy": {
     labelKey: "breadcrumb.garageDebts",
     group: "garage",
   },
@@ -271,8 +271,8 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "breadcrumb.garageCustomerCare",
     group: "garage",
   },
-  "cashflow-management-v2": {
-    labelKey: "nav.items.cashflowManagementV2",
+  "cashflow-management": {
+    labelKey: "nav.items.cashflowManagement",
     group: "accounting",
   },
   "cashflow-garage": {
@@ -425,10 +425,10 @@ export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
     ["bankStatement.cashTitle"],
   ],
   "email-inbox": [["nav.items.system"], ["nav.items.emailInbox"]],
-  cashflow: [["breadcrumb.accounting"], ["nav.items.cashflow"]],
-  "cashflow-management-v2": [
+  "cashflow-legacy": [["breadcrumb.accounting"], ["nav.items.cashflow"]],
+  "cashflow-management": [
     ["breadcrumb.accounting"],
-    ["nav.items.cashflowManagementV2"],
+    ["nav.items.cashflowManagement"],
   ],
   loans: [["breadcrumb.tools"], ["nav.items.loans"]],
   "spreadsheet-personal": [
@@ -448,14 +448,17 @@ export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
     ["nav.items.vehicleCheckSettings"],
   ],
   "garage-dashboard": [["breadcrumb.garage"], ["breadcrumb.garageDashboard"]],
-  "garage-cases": [["breadcrumb.garage"], ["breadcrumb.garageCases"]],
+  "garage-cases-legacy": [["breadcrumb.garage"], ["breadcrumb.garageCases"]],
   "cases-garage": [["breadcrumb.garage"], ["breadcrumb.garageCases"]],
+  "garage-opex-legacy": [["breadcrumb.garage"], ["breadcrumb.garageOpex"]],
   "garage-opex": [["breadcrumb.garage"], ["breadcrumb.garageOpex"]],
-  "garage-opex-v2": [["breadcrumb.garage"], ["breadcrumb.garageOpex"]],
-  "garage-cashflow": [["breadcrumb.garage"], ["breadcrumb.garageCashflow"]],
+  "garage-cashflow-legacy": [
+    ["breadcrumb.garage"],
+    ["breadcrumb.garageCashflow"],
+  ],
   "garage-customers": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],
   "garage-partners": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],
-  "garage-debts": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],
+  "garage-debts-legacy": [["breadcrumb.garage"], ["breadcrumb.garageDebts"]],
   "garage-customer-profiles": [
     ["breadcrumb.garage"],
     ["breadcrumb.garageCustomerProfiles"],

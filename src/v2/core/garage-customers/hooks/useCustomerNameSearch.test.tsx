@@ -3,7 +3,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { GarageCustomerRecord } from "../domain/garageCustomer";
+import {
+  GarageCustomerType,
+  type GarageCustomerRecord,
+} from "../domain/garageCustomer";
 import { useCustomerNameSearch } from "./useCustomerNameSearch";
 
 const customer = {
@@ -40,6 +43,42 @@ describe("useCustomerNameSearch", () => {
     );
     await waitFor(() => expect(result.current.suggestions).toEqual([customer]));
     expect(api.suggest).toHaveBeenCalledWith("công");
+  });
+
+  it("có customerType thì gửi kèm loại khách khi gợi ý", async () => {
+    const api = { suggest: vi.fn().mockResolvedValue([customer]) };
+    const { result } = renderHook(
+      () =>
+        useCustomerNameSearch("bảo việt", {
+          api,
+          customerType: GarageCustomerType.INSURER,
+        }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.suggestions).toEqual([customer]));
+    expect(api.suggest).toHaveBeenCalledWith(
+      "bảo việt",
+      20,
+      GarageCustomerType.INSURER,
+    );
+  });
+
+  it("có customerType mà chưa gõ vẫn liệt kê khách loại đó", async () => {
+    const api = { suggest: vi.fn().mockResolvedValue([customer]) };
+    const { result } = renderHook(
+      () =>
+        useCustomerNameSearch("", {
+          api,
+          customerType: GarageCustomerType.INSURER,
+        }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.suggestions).toEqual([customer]));
+    expect(api.suggest).toHaveBeenCalledWith(
+      "",
+      20,
+      GarageCustomerType.INSURER,
+    );
   });
 
   it("enabled = false thì không gọi API", async () => {

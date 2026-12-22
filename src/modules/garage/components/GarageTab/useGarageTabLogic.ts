@@ -74,7 +74,9 @@ export function useGarageTabLogic({
         window.history.replaceState(null, "", newUrl);
 
         const currentInstanceId =
-          instanceIndex === 2 ? "garage-cases__2" : "garage-cases";
+          instanceIndex === 2
+            ? "garage-cases-legacy__2"
+            : "garage-cases-legacy";
         debounceUrlTimerRef.current = setTimeout(() => {
           useAppStore.getState().updateCurrentTabUrl(currentInstanceId, newUrl);
         }, 300);
@@ -124,7 +126,9 @@ export function useGarageTabLogic({
         const fullUrl = url.toString();
         window.history.replaceState(null, "", fullUrl);
         const currentInstanceId =
-          instanceIndex === 2 ? "garage-cases__2" : "garage-cases";
+          instanceIndex === 2
+            ? "garage-cases-legacy__2"
+            : "garage-cases-legacy";
         useAppStore.getState().updateCurrentTabUrl(currentInstanceId, fullUrl);
       }
     }

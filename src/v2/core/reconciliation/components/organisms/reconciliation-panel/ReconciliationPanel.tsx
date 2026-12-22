@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { V2TabBar } from "@/v2/shared/components";
+import { V2FlowIssues, V2TabBar } from "@/v2/shared/components";
 import { V2TabBarVariant } from "@/v2/shared/components/molecules/v2-tab-bar";
 import "../../../reconciliation.locale";
 import {
@@ -45,6 +45,7 @@ const PanelBody: React.FC<ReconciliationPanelProps> = ({
           label: text(`tabs.${key}`),
         }))}
       />
+      <V2FlowIssues issues={state.issues} />
       {tab === "file" ? (
         <>
           <ReconciliationFileStep

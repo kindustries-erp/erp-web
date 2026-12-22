@@ -15,6 +15,8 @@ import type { InventoryMovementsModuleConfig } from "../inventoryMovements.confi
 export function useStockVoucherListController(
   config: InventoryMovementsModuleConfig,
   onOpen: (row: StockVoucherRow) => void,
+  /** Trả `false` để ẩn nút xem chi tiết của dòng; không truyền thì dòng nào cũng mở được */
+  canOpenDetail?: (row: StockVoucherRow) => boolean,
 ) {
   const { t } = useV2Translation();
   const { voucherTableId: tableId, voucherViewVisibility: visibility } = config;
@@ -32,8 +34,9 @@ export function useStockVoucherListController(
   }, [tableId, visibility]);
 
   const columns = React.useMemo(
-    () => buildStockVoucherColumns(t, config.voucherTypes, onOpen),
-    [t, config.voucherTypes, onOpen],
+    () =>
+      buildStockVoucherColumns(t, config.voucherTypes, onOpen, canOpenDetail),
+    [t, config.voucherTypes, onOpen, canOpenDetail],
   );
 
   const onListError = React.useCallback(

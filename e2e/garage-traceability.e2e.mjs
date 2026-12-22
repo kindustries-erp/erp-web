@@ -111,7 +111,7 @@ for (const { code, id, g, pageNo } of cases) {
       `${manual.length} node`,
     );
 
-    await page.goto(`${WEB}/garage-cases?tab=cases`, {
+    await page.goto(`${WEB}/garage-cases-legacy?tab=cases`, {
       waitUntil: "domcontentloaded",
     });
     if (pageNo > 1) {

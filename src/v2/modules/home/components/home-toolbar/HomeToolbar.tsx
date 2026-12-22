@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Download } from "lucide-react";
+import { Download, Workflow } from "lucide-react";
 import { V2Button, V2SearchInput, V2Text } from "@/v2/shared/components";
 import {
   V2TabBar,
@@ -16,6 +16,7 @@ export interface HomeToolbarProps {
   onSelectFlow: (flowId: string | null) => void;
   pdfBusy: boolean;
   onDownloadPdf: () => void;
+  onOpenCanvas?: () => void;
 }
 
 const FLOW_DOT_COLOR: Record<string, V2TabItemData["dotColor"]> = {
@@ -33,6 +34,7 @@ export const HomeToolbar: React.FC<HomeToolbarProps> = ({
   onSelectFlow,
   pdfBusy,
   onDownloadPdf,
+  onOpenCanvas,
 }) => {
   const { t } = useV2Translation();
   const activeFlow = HOME_FLOWS.find((f) => f.id === activeFlowId);
@@ -84,6 +86,17 @@ export const HomeToolbar: React.FC<HomeToolbarProps> = ({
                 inputClassName="h-8 text-xs"
               />
             </div>
+            {onOpenCanvas && (
+              <V2Button
+                variant="outline"
+                size="sm"
+                className="h-8 shrink-0 px-3 text-xs"
+                leftIcon={<Workflow className="h-3.5 w-3.5" />}
+                onClick={onOpenCanvas}
+              >
+                {t("v2.home.viewMode.canvas", "Sơ đồ Canvas")}
+              </V2Button>
+            )}
             <V2Button
               variant="outline"
               size="sm"

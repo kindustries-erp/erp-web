@@ -10,10 +10,7 @@ import type {
   GarageCaseHeaderDraft,
   GarageCaseHeaderKey,
 } from "../garageCaseEntryHeader.helper";
-import type {
-  GarageCaseQuoteDraft,
-  GarageCaseQuoteKey,
-} from "../garageCaseEntryQuote.helper";
+import type { GarageCaseQuoteDraft } from "../garageCaseEntryQuote.helper";
 import {
   activeGarageCaseLines,
   sumGarageEntryLinesTotals,
@@ -22,23 +19,18 @@ import {
 import "../garageCaseEntry.locale";
 import {
   GARAGE_CASE_CUSTOMER_HEADER_KEYS,
-  GARAGE_CASE_CUSTOMER_QUOTE_KEYS,
   GarageCaseEntryCustomer,
 } from "../garage-case-entry-customer";
-import {
-  GARAGE_CASE_VEHICLE_QUOTE_KEYS,
-  GarageCaseEntryHeader,
-} from "../garage-case-entry-header";
+import { GarageCaseEntryHeader } from "../garage-case-entry-header";
+import { GarageCaseEntryInsurer } from "../garage-case-entry-insurer";
 import { GarageCaseEntryInvoice } from "../garage-case-entry-invoice";
 import { resolveGarageCaseWantsInvoice } from "../garageCaseEntryInvoice.helper";
 import {
   GarageCaseEntryLines,
   GarageCaseEntrySummaryTable,
 } from "../garage-case-entry-lines";
-import {
-  GARAGE_CASE_INSURANCE_QUOTE_KEYS,
-  GarageCaseEntryQuote,
-} from "../garage-case-entry-quote";
+import { GarageCaseEntryQuote } from "../garage-case-entry-quote";
+import { buildGarageCaseQuoteExcludeKeys } from "./garageCaseEntryView.helper";
 
 /** Bản nháp đang sửa và các thao tác, do tầng module cấp. */
 export interface GarageCaseEntryForm {
@@ -73,6 +65,8 @@ export interface GarageCaseEntryViewProps {
   bottomAside?: React.ReactNode;
   /** Phần cuối, trải hết chiều ngang (ví dụ Hiệu quả kinh doanh, Tổng kết), do tầng module ghép. */
   footer?: React.ReactNode;
+  /** Khối ngay dưới bảng hạng mục (ví dụ Dịch vụ xuất hóa đơn), do tầng module ghép. */
+  linesExtra?: React.ReactNode;
 }
 
 /** Cột phụ bên phải của một hàng (từ `xl`); drawer không dùng cột phải để bảng hạng mục trải hết chiều ngang. */
@@ -96,6 +90,7 @@ export function GarageCaseEntryView({
   topAside,
   bottomAside,
   footer,
+  linesExtra,
 }: GarageCaseEntryViewProps) {
   const { t } = useV2Translation();
   const headerExcludeKeys = React.useMemo(
@@ -110,14 +105,7 @@ export function GarageCaseEntryView({
     [excludeHeaderKeys],
   );
   const quoteExcludeKeys = React.useMemo(
-    () =>
-      new Set<GarageCaseQuoteKey>([
-        ...GARAGE_CASE_CUSTOMER_QUOTE_KEYS,
-        ...GARAGE_CASE_VEHICLE_QUOTE_KEYS,
-        ...GARAGE_CASE_INSURANCE_QUOTE_KEYS,
-        "discountRate",
-        "discountAmount",
-      ]),
+    () => buildGarageCaseQuoteExcludeKeys(),
     [],
   );
   const wantsInvoice = form
@@ -146,7 +134,9 @@ export function GarageCaseEntryView({
             onQuoteChange={form?.onQuoteChange}
             onRevertHeader={onRevert && ((key) => onRevert({ fields: [key] }))}
             plateLookup={form?.plateLookup}
-          />
+          >
+            <GarageCaseEntryInsurer record={record} form={form} />
+          </GarageCaseEntryCustomer>
         </DrawerSection>
         <DrawerSection
           collapsible
@@ -172,7 +162,11 @@ export function GarageCaseEntryView({
       <DrawerSection
         collapsible
         sectionKey="lines"
-        title={t("v2.garageCaseEntry.linesTitle", "Hạng mục")}
+        title={
+          record.separateInvoiceLines
+            ? t("v2.garageCaseInvoiceLines.actualTitle", "Dịch vụ thực làm")
+            : t("v2.garageCaseEntry.linesTitle", "Hạng mục")
+        }
         count={
           (form?.draft.lines ?? activeGarageCaseLines(record.services)).length
         }
@@ -182,6 +176,8 @@ export function GarageCaseEntryView({
           drafts={form?.draft.lines}
           errors={form?.errors?.lines}
           showTax={wantsInvoice}
+          showCost
+          origin={record.origin}
           onChange={form?.onLinesChange}
           onAdd={form?.onAddLine}
           onRevertLine={onRevert && ((lineId) => onRevert({ lineId }))}
@@ -193,12 +189,14 @@ export function GarageCaseEntryView({
               preTaxAmount={lineTotals.beforeTax}
               linesWithTax={lineTotals.withTax}
               showTax={wantsInvoice}
+              showCost
               onQuoteChange={form?.onQuoteChange}
               {...sync}
             />
           )}
         />
       </DrawerSection>
+      {linesExtra}
       <V2Stack gap="sm" className="xl:flex-row">
         <DrawerSection
           collapsible

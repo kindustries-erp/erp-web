@@ -7,9 +7,10 @@ export type {
   WorkflowCardAction,
   WorkflowCardActions,
 } from "./workflowCardAction.type";
-export type {
-  WorkflowCanvasProps,
-  WorkflowCardMenuEvent,
+export {
+  WorkflowCanvasVariant,
+  type WorkflowCanvasProps,
+  type WorkflowCardMenuEvent,
 } from "./WorkflowCanvas.type";
 export { canvasBounds } from "./canvasBounds";
 export { buildWorkflowFileName } from "./useWorkflowExport";

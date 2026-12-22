@@ -49,4 +49,19 @@ describe("useGarageCaseStatusGroup", () => {
       GarageCaseStatusGroup.QUOTATION,
     );
   });
+
+  it("tab Phiếu dịch vụ OJ dùng khóa riêng, không đụng nhóm của tab Phiếu dịch vụ", () => {
+    window.history.replaceState(
+      null,
+      "",
+      "/cases-garage?tab=oj&cases.status=completed",
+    );
+    const { result } = renderHook(() => useGarageCaseStatusGroup("oj"));
+    expect(result.current.statusGroup).toBe(GarageCaseStatusGroup.ALL);
+    act(() => result.current.setStatusGroup("quotation"));
+    expect(window.location.search).toBe(
+      "?tab=oj&cases.status=completed&oj.status=quotation",
+    );
+    expect(result.current.statusGroup).toBe(GarageCaseStatusGroup.QUOTATION);
+  });
 });

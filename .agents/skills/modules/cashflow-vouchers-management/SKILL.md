@@ -1,13 +1,13 @@
 ---
 name: cashflow-vouchers-management
-description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/modules/cashflow-vouchers-management, route /cashflow-management-v2 chỉ admin, API /api/v2/cashflow-vouchers-management và /api/v2/cashflow-links-flow-finance): 2 tab Sao kê ngân hàng / Sổ quỹ, cột hóa đơn đã link và lọc đã/chưa link, drawer xem và sửa nhãn (ghi chú, đối tác, chi nhánh, phân loại, mục đích), gắn / gợi ý / gỡ hóa đơn chỉ để tra cứu, nhập tay giao dịch, import file sao kê (hoàn tác lô), xuất Excel (tái dùng BankStatementExportDrawer variant cashflow), cấn trừ hóa đơn trong drawer (core/netoff) và đối chiếu bằng file Excel (core/reconciliation). Đọc trước khi sửa trang sao kê/sổ quỹ V2.
+description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/modules/cashflow-vouchers-management, route /cashflow-management theo quyền bank_statements/cash_statements, API /api/v2/cashflow-vouchers-management và /api/v2/cashflow-links-flow-finance): 2 tab Sao kê ngân hàng / Sổ quỹ, cột hóa đơn đã link và lọc đã/chưa link, drawer xem và sửa nhãn (ghi chú, đối tác, chi nhánh, phân loại, mục đích), gắn / gợi ý / gỡ hóa đơn chỉ để tra cứu, nhập tay giao dịch, import file sao kê (hoàn tác lô), xuất Excel (tái dùng BankStatementExportDrawer variant cashflow), cấn trừ hóa đơn trong drawer (core/netoff) và đối chiếu bằng file Excel (core/reconciliation). Đọc trước khi sửa trang sao kê/sổ quỹ V2.
 ---
 
 # Sao kê & sổ quỹ V2 - Frontend (`erp-web`)
 
 ## 1. Phạm vi
 
-- Trang chạy song song V1 (`/cashflow`, giữ nguyên). Chỉ admin; `ai-test-admin` khi chạy dev. Menu mục KẾ TOÁN "Sao kê & sổ quỹ (v2)".
+- Trang `/cashflow-management` (trước là `/cashflow-management-v2`), ai có quyền đọc `bank_statements` hoặc `cash_statements` đều thấy; nút tạo/sửa theo quyền từng nguồn. Trang V1 cũ đổi thành `/cashflow-legacy`, chỉ `admin@` và `admin-*@liouni.com`. Menu mục KẾ TOÁN "Sao kê & sổ quỹ".
 - Chưa có (đợt sau): hạch toán, tab Tổng quan, danh mục tài khoản/sổ quỹ, link từ phía hóa đơn, gắn phiếu garage, sửa category.
 - Không gọi API `bank-transactions-core`.
 
@@ -43,7 +43,7 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 - State sửa nhãn (`.labels.hook.ts`), phiếu nháp và đối tượng đang chọn (`.netoff.hook.ts`) giữ ở drawer (`.hook.ts`), nên đổi tab không mất dữ liệu và không hỏi. Chỉ hỏi khi bấm Hủy hoặc đóng drawer (phiếu nháp cấn trừ cũng tính là chưa lưu).
 - Bảng có cột "Cấn trừ" (`netoffStatus`: NONE/PARTIAL/FULL) và "Chưa cấn" (`unnettedAmount`), lọc và sắp phía server.
 - Hai mục tách nhau, mỗi mục có `V2InfoHint` (mục nhãn cũng có): "Cấn trừ công nợ hóa đơn" (trừ nợ thật) và "Liên kết tra cứu (không trừ nợ)". Người có `INVOICES:READ` chỉ thấy dòng `LINK` ở mục liên kết kèm số hóa đơn đã cấn; người không có quyền đó thấy cả hai loại kèm badge, không có ô tìm và nút gắn.
-- Cả hai mục tìm hóa đơn bằng `V2SearchInput` (server, debounce 300ms, không còn modal chọn hóa đơn). Placeholder liệt kê trường tìm; mobile lặp lại thành dòng chữ vì placeholder bị cắt. Muốn chữ 16px trên mobile phải dùng `text-[16px]` (`text-base` của token chỉ 13px).
+- Cả hai mục tìm hóa đơn bằng `V2SearchInput` (server, debounce 300ms, không còn modal chọn hóa đơn). Placeholder liệt kê trường tìm; mobile lặp lại thành dòng chữ vì placeholder bị cắt. Muốn chữ 16px trên mobile phải dùng `text-[16px]` (`text-base` của token chỉ 14px).
 - Phân loại / Mục đích chỉ phục vụ báo cáo; nhập sao kê không tự phân loại.
 - "Đã link" gồm link V2 (`LINK`) và cấn trừ V1 (`NET_OFF`, chỉ đọc). Link không trừ công nợ, không sinh bút toán.
 
@@ -51,10 +51,11 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 
 - Mục "Cấn trừ hóa đơn" trong drawer (cần `INVOICES:READ`): `NetoffPanel` của `core/netoff`; module chỉ nối API (`cashflowNetoffApi`, `useCashflowNetoff`). Cấn trừ trừ công nợ thật, khác mục liên kết. Drawer hóa đơn dùng cùng panel với `perspective="target"` (hóa đơn chọn dòng tiền); thêm chữ đổi nghĩa thì khai ở `netoffText.hook.ts`.
 - Cấn theo đối tượng: dòng chưa có đối tượng thì chọn ngay trong tab (`.partner.tsx`, `BusinessPartnerPicker`, lưu qua sửa nhãn). Có đối tượng thì `NetoffPanel` nhận `partner` (thẻ công nợ, "Phân bổ tự động" đổ đề xuất của server vào phiếu nháp, "Để trên đối tượng" kèm link `/invoice-debts`, cảnh báo HĐ khác đối tượng). Tab Lịch sử dùng `NetoffHistoryList`.
-- Nút "Đối chiếu" trên trang: `CashflowReconciliationDrawer` + `ReconciliationPanel` của `core/reconciliation`; core nhận `ReconciliationPort`, không biết URL. Drawer gọi `useReconciliationPanel(port, open)` và truyền `state` cho panel; nút "Áp dụng N thay đổi" ở footer.
+- Nút "Đối chiếu" trên trang: `ReconciliationFinanceDrawer` + `ReconciliationPanel` của `core/reconciliation`; core nhận `ReconciliationPort`, không biết URL. Drawer gọi `useReconciliationPanel(port, open)` và truyền `state` cho panel; nút "Áp dụng N thay đổi" ở footer.
 - `core/reconciliation` dùng chung với đối chiếu thu chi PDV (skill `garage-cases`): thêm loại `CREATE`/`MISMATCH`/`MISSING`, `selectable: false` là mục chỉ xem, `textScope` của port thay chữ chung theo module, `hideRange`/`accounts` rỗng ẩn ô ngày và ô tài khoản ở bước tải file.
 - KINDU-5149 (2026-12-18): core thêm drawer xem trước `ReconciliationReviewDrawer` (khi `preview.review` có và panel nhận `reviewView`) và `ReconciliationChange.warning` (mặc định không chọn). Đối chiếu sao kê không trả `review`, không truyền `reviewView`: vẫn dùng bảng khác biệt và nút áp dụng ở footer như cũ.
-- KINDU-5162 (2026-12-18): core lịch sử đổi nhãn theo loại lô (`historyStatusKey`: Đã xuất file, Chưa áp dụng, Đã áp dụng, Đã bỏ, Đã hoàn tác), cột "Đã áp / thay đổi" (sao kê không trả `appliedCount` nên chỉ hiện tổng), gợi ý "Ý nghĩa trạng thái". Port thêm tùy chọn `discard`, `downloadResult`; đối chiếu sao kê không truyền nên không có thao tác Bỏ lô hay Tải file kết quả.
+- KINDU-5162 (2026-12-18): core lịch sử đổi nhãn theo loại lô (`historyStatusKey`: Đã xuất file, Chưa áp dụng, Đã áp dụng, Đã bỏ, Đã hoàn tác), cột "Đã áp / thay đổi", gợi ý "Ý nghĩa trạng thái". Port thêm tùy chọn `discard`, `downloadResult` (sao kê có từ KINDU-5193, xem dưới).
+- KINDU-5193 (2026-12-21): đổi tên `reconciliationFinanceApi` (`RECONCILIATION_FINANCE_BASE`), thư mục `drawers/reconciliation-finance-drawer/` (`ReconciliationFinanceDrawer`, `useReconciliationFinancePort`). API sao kê đã trả `appliedCount`, `hasResultFile`: port truyền thêm `discard` (`POST :id/discard`) và `downloadResult` (`GET :id/file?variant=result`, tên `reconciliationResultFileName`), nên lịch sử sao kê có "Bỏ lô", "Tải file kết quả" và cột "x/y" như garage. Apply, discard, revert gọi qua `flowRequest` (`shared/api/flowResult.ts`, có `Idempotency-Key`) và nhận `FlowResult`; port trả `.data`. Lệnh bị từ chối (400 `{message, issues}`, vd. `RECONCILIATION_STALE`) thì panel hiện `V2FlowIssues` (hook `ReconciliationPanel.feedback.ts` của core), thành công hoặc đóng panel thì xóa. Hướng dẫn có hình: `e2e/.artifacts/doi-chieu-so-quy-guide/HUONG-DAN-DOI-CHIEU-SO-QUY.md` (chỉ ở máy chạy E2E).
 - Hộp xác nhận mở trên drawer phải đặt cả `className` và `overlayClassName`, lớp nội dung cao hơn lớp phủ; chỉ đặt lớp phủ thì nút không bấm được (jsdom không bắt được).
 - Tải file trả blob: lỗi cũng là blob, `readBlobError` đổi lại JSON để hiện thông báo server.
 

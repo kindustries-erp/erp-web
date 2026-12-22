@@ -1,8 +1,8 @@
 import * as React from "react";
 import { FileCheck2 } from "lucide-react";
 import {
-  GarageCaseReconciliationDrawer,
-  type GarageCaseReconciliationTarget,
+  ReconciliationGarageDrawer,
+  type ReconciliationGarageTarget,
 } from "@/v2/modules/cases-garage";
 import type { V2DropdownItem } from "@/v2/shared/components";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
@@ -25,9 +25,10 @@ export function useGarageReconcileLookup(): GarageReconcileLookup {
     collection: V2ErpResource.GARAGE_CASHFLOW,
     action: V2ErpAction.READ,
   });
-  const [target, setTarget] =
-    React.useState<GarageCaseReconciliationTarget | null>(null);
-  const label = t("v2.garageCaseReconciliation.button", "Đối chiếu thu chi");
+  const [target, setTarget] = React.useState<ReconciliationGarageTarget | null>(
+    null,
+  );
+  const label = t("v2.reconciliationGarage.button", "Đối chiếu thu chi");
   const lookupItems = React.useMemo<V2DropdownItem[]>(
     () =>
       canReconcile
@@ -45,7 +46,7 @@ export function useGarageReconcileLookup(): GarageReconcileLookup {
   const overlay = React.useMemo(
     () =>
       canReconcile ? (
-        <GarageCaseReconciliationDrawer
+        <ReconciliationGarageDrawer
           target={target}
           onClose={() => setTarget(null)}
         />

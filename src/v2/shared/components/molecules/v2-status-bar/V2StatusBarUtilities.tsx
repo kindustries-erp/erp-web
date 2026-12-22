@@ -4,6 +4,7 @@ import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
 import { formatV2FooterDateTime } from "@/v2/shared/utils/v2TimezoneHelper";
 import { V2Divider } from "@/v2/shared/components/atoms/v2-divider";
 import { useV2TabShortcuts } from "@/v2/shared/hooks/useV2TabShortcuts";
+import { V2StatusBarCalculatorButton } from "./V2StatusBarCalculatorButton";
 import { V2StatusBarClock } from "./V2StatusBarClock";
 import { V2StatusBarTabCountTrigger } from "./V2StatusBarTabCountTrigger";
 import { V2StatusBarTabsPopover } from "./V2StatusBarTabsPopover";
@@ -107,7 +108,12 @@ export const V2StatusBarUtilities: React.FC<V2StatusBarUtilitiesProps> = ({
         </>
       )}
 
-      {/* 2. Popover chọn Theme & Ngôn ngữ */}
+      {/* 2. Nút mở nhanh máy tính Casio fx-570ES */}
+      <V2StatusBarCalculatorButton />
+
+      <V2Divider orientation="vertical" className="h-3 bg-border/60" />
+
+      {/* 3. Popover chọn Theme & Ngôn ngữ */}
       <V2StatusBarThemeLangControls />
 
       <V2Divider orientation="vertical" className="h-3 bg-border/60" />

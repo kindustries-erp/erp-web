@@ -10,8 +10,17 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useV2SelectionSummaryStore } from "@/v2/shared/stores/useV2SelectionSummaryStore";
 import { caseItem } from "@/v2/core/cases-garage/components/garage-cases-table/mocks/garageCaseColumns.fixture";
 import { casesApi } from "../api/casesApi";
+import { caseSyncApi } from "../api/caseSyncApi";
 import { GarageCasesPage, type GarageCasesPageProps } from "./GarageCasesPage";
 import "../garageCasesPage.locale";
+
+vi.mock("../api/caseSyncApi", () => ({
+  caseSyncApi: {
+    status: vi.fn(),
+    startAll: vi.fn(),
+    syncCase: vi.fn(),
+  },
+}));
 
 vi.mock("../api/casesApi", () => ({
   casesApi: {
@@ -102,6 +111,9 @@ describe("trang phiếu dịch vụ garage V2", () => {
     permission.allowed = true;
     permission.denied = [];
     permission.deniedActions = [];
+    vi.mocked(caseSyncApi.status)
+      .mockReset()
+      .mockResolvedValue({ status: "idle", enabledAccounts: [] } as never);
     vi.mocked(casesApi.configOptions).mockResolvedValue({
       categories: [],
       attributeDefs: [],
@@ -192,8 +204,13 @@ describe("trang phiếu dịch vụ garage V2", () => {
         "outstandingAmount",
         "costProgress",
         "remainingPayable",
-        "customerOutstandingAmount",
-        "insurerOutstandingAmount",
+        "customerReceivableAmount",
+        "insurerReceivableAmount",
+        "partsAmount",
+        "serviceAmount",
+        "discountAmount",
+        "preTaxAmount",
+        "vatAmount",
       ].sort(),
     );
     expect(screen.queryByTestId("dashboard")).toBeNull();
@@ -201,6 +218,37 @@ describe("trang phiếu dịch vụ garage V2", () => {
       screen.getByPlaceholderText(
         "Tìm số chứng từ, biển số, số khung, khách hàng, SĐT, số tiền…",
       ),
+    ).toBeInTheDocument();
+  });
+
+  it("?tab=cases gửi caseSource=REGULAR (không lẫn phiếu Phiếu dịch vụ OJ)", async () => {
+    renderAt("/cases-garage?tab=cases");
+    await waitFor(() => expect(casesApi.list).toHaveBeenCalled());
+    expect(vi.mocked(casesApi.list).mock.calls[0][0]).toMatchObject({
+      caseSource: "REGULAR",
+    });
+  });
+
+  it("?tab=oj chỉ tải phiếu TK2, không có Thêm phiếu, chưa bật TK2 thì không có nút đồng bộ", async () => {
+    renderAt("/cases-garage?tab=oj&oj.q=GN");
+    await waitFor(() => expect(casesApi.list).toHaveBeenCalled());
+    expect(vi.mocked(casesApi.list).mock.calls[0][0]).toMatchObject({
+      caseSource: "KGARA_OJ",
+      search: "GN",
+    });
+    await waitFor(() => expect(caseSyncApi.status).toHaveBeenCalled());
+    expect(screen.queryByText("Thêm phiếu dịch vụ")).toBeNull();
+    expect(screen.queryByText("Đồng bộ phiếu OJ từ KGara")).toBeNull();
+  });
+
+  it("TK2 đang bật: tab Phiếu dịch vụ OJ có nút Đồng bộ phiếu OJ từ KGara", async () => {
+    vi.mocked(caseSyncApi.status).mockResolvedValue({
+      status: "idle",
+      enabledAccounts: ["OJ"],
+    } as never);
+    renderAt("/cases-garage?tab=oj");
+    expect(
+      await screen.findByText("Đồng bộ phiếu OJ từ KGara"),
     ).toBeInTheDocument();
   });
 

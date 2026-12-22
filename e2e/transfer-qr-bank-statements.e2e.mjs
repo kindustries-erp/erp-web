@@ -44,7 +44,7 @@ try {
   );
 
   step("open bank tab");
-  await page.goto(`${WEB}/cashflow?tab=bank`, {
+  await page.goto(`${WEB}/cashflow-legacy?tab=bank`, {
     waitUntil: "domcontentloaded",
     timeout: 120000,
   });

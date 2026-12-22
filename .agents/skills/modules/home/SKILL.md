@@ -8,12 +8,14 @@ description: Module tri thức Trang chủ ERP (/) trong erp-web V2 gồm bản 
 ## 1. Vai trò
 
 - PageKey `home`, URL mặc định `/` (giữ alias `/home` cũ tự chuẩn hóa về `/`). Đăng nhập và bấm nút Trang chủ đều về `/`.
-- Desktop: giao diện **hòa vào trang (`page-native`)** bên trong `V2PageLayout` (không khung ReactFlow):
-  - `HomeToolbar`: pill lọc luồng nghiệp vụ (`Tất cả phân hệ` + 5 luồng), ô tìm kiếm không dấu, nút tải PDF hướng dẫn.
-  - `HomeEcosystemChart`: sơ đồ phân hệ 3 tầng + đường nối SVG có hướng; rê chuột để sáng liên kết, bấm phân hệ để lọc quy trình từng bước bên dưới.
-  - `HomeFlowStepper`: hiển thị 5 giai đoạn nối bước (`Danh mục & thiết lập` → `Yêu cầu & chứng từ` → `Xử lý` → `Kết quả` → `Theo dõi & báo cáo`) khi đang chọn phân hệ hoặc luồng.
-  - `HomeLaneList`: danh sách các phân hệ xếp dọc khi xem tất cả.
-  - `HomeWorkflowCard`: bấm thẳng vào thẻ để mở trang, nút `?` và menu chuột phải mở `HomeGuideDrawer`.
+- Desktop: giao diện **hòa vào trang (`page-native`)** bên trong `V2PageLayout`, hỗ trợ chuyển đổi 2 chế độ qua `useHomeViewMode` (`HomeViewMode.HUB` mặc định ↔ `HomeViewMode.CANVAS`, lưu `localStorage`):
+  - **Bản đồ tổng quan (`HomePageDesktop`)**:
+    - `HomeToolbar`: pill lọc luồng nghiệp vụ (`Tất cả phân hệ` + 5 luồng), ô tìm kiếm không dấu, nút **Sơ đồ Canvas**, nút tải PDF hướng dẫn.
+    - `HomeEcosystemChart`: sơ đồ phân hệ + đường nối liên kết; bấm phân hệ để lọc quy trình từng bước bên dưới.
+    - `HomeFlowStepper`: hiển thị 5 giai đoạn nối bước (`Danh mục & thiết lập` → `Yêu cầu & chứng từ` → `Xử lý` → `Kết quả` → `Theo dõi & báo cáo`) khi đang chọn phân hệ hoặc luồng.
+    - `HomeLaneList`: danh sách các phân hệ xếp dọc khi tìm kiếm.
+    - `HomeWorkflowCard`: bấm thẳng vào thẻ để mở trang, nút `?` và menu chuột phải mở `HomeGuideDrawer`.
+  - **Sơ đồ Canvas (`HomePageDesktopCanvas`)**: dùng `WorkflowCanvas` với `WorkflowCanvasVariant.SEAMLESS` (bỏ viền hộp/nền đặc của khung và toolbar, nền ReactFlow trong suốt hòa trực tiếp vào bề mặt trang, `V2PageLayout` đặt `contentClassName="pb-0"`), giữ nguyên zoom/pan, vừa khung, toàn màn hình, chọn luồng làm nổi đường nối, chuột phải xem hướng dẫn, nút **Dạng bản đồ** quay lại Hub và **Tải PDF** xuất kèm ảnh sơ đồ (`exportCanvas`).
 - Mobile: cùng các thẻ, xếp danh sách theo phân hệ, có ô tìm và nút hướng dẫn cạnh mỗi dòng.
 - Không gọi API.
 
@@ -29,11 +31,11 @@ description: Module tri thức Trang chủ ERP (/) trong erp-web V2 gồm bản 
 | `guide/<phân hệ>.vi.data.ts`, `.en.data.ts` | Nội dung hướng dẫn theo id thẻ; gộp ở `homeGuide.data.ts` |
 | `guide/buildHomeGuide.ts` | Ghép hướng dẫn với tên trang, bước trước, bước sau, luồng |
 | `guide/homeGuideDocument.ts` | Đổi sang `GuideDocument` để xuất PDF |
-| `hooks/useHomeGuide.ts`, `useHomeCardMenu.ts`, `useHomeExport.ts` | Drawer đang mở, menu chuột phải, xuất PDF hướng dẫn |
+| `hooks/useHomeGuide.ts`, `useHomeCardMenu.ts`, `useHomeExport.ts`, `useHomeViewMode.ts` | Drawer đang mở, menu chuột phải, xuất PDF hướng dẫn/Canvas, lưu chế độ xem `HomeViewMode` |
 | `components/home-ecosystem-chart` | Sơ đồ phân hệ SVG + CSS hòa vào trang |
 | `components/home-toolbar`, `home-flow-stepper`, `home-lane-list`, `home-workflow-card` | Thanh điều khiển, quy trình từng bước, danh sách phân hệ, thẻ nghiệp vụ |
 | `components/home-guide-drawer` | Drawer hướng dẫn, dùng cho cả desktop và mobile |
-| `pages/HomePage(.desktop/.mobile).tsx` | Giao diện Desktop & Mobile |
+| `pages/HomePage(.desktop/.desktop.canvas/.mobile).tsx` | Giao diện Desktop (Hub & Canvas `SEAMLESS`) và Mobile |
 | `src/v2/app/composition/Home.tsx` | Ghép menu thật và người đăng nhập |
 
 ## 3. Quy tắc
@@ -44,6 +46,7 @@ description: Module tri thức Trang chủ ERP (/) trong erp-web V2 gồm bản 
 - Chỉ vẽ mũi tên / liên kết khi quan hệ có thật trong `erp-api`.
 - Hướng dẫn chỉ ghi điều đọc được từ màn hình thật; đủ VI và EN (`buildHomeGuide.spec.ts` kiểm tra).
 - Thẻ khóa vẫn xem được hướng dẫn.
+- Xuất PDF hướng dẫn dùng `jsPDF` vector (`guidePdfVector.ts` + font subset `DejaVuSans` tải lazy từ `/fonts/` trong `guidePdfFonts.ts`, không dựng DOM ẩn / không chụp 47 ảnh PNG); khi xuất kèm sơ đồ Canvas, `captureGraph` bật `skipFonts: true` và `pixelRatio: 1.5`.
 
 ## 4. Trang đích
 

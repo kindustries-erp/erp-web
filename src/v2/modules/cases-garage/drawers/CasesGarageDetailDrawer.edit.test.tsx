@@ -14,6 +14,7 @@ import { caseFinancialsApi } from "../api/caseFinancialsApi";
 import { GarageCaseDrawerTab } from "../hooks/useGarageCaseOpenParam";
 import { CasesGarageDetailDrawer as GarageCaseDetailDrawer } from "./CasesGarageDetailDrawer";
 import "../garageCasesPage.locale";
+import { stubV2HttpOffline } from "./mocks/stubV2HttpOffline";
 
 vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
   useV2HasPermission: vi.fn(),
@@ -80,6 +81,8 @@ const startEdit = async () => {
 };
 const toggleReports = () =>
   fireEvent.click(screen.getByRole("checkbox", { name: REPORTS }));
+
+stubV2HttpOffline();
 
 describe("GarageCaseDetailDrawer: chế độ sửa", () => {
   beforeEach(() => {

@@ -60,8 +60,14 @@ export function GarageItemView(props: GarageItemViewProps) {
               value: dash(form.itemGroup),
             },
             {
+              key: "purchasePrice",
+              label: label("purchasePrice", "Giá mua"),
+              value: formatGarageItemPrice(form.purchasePrice),
+              valueClassName: "tabular-nums",
+            },
+            {
               key: "unitPrice",
-              label: label("unitPrice", "Đơn giá"),
+              label: label("unitPrice", "Giá bán"),
               value: formatGarageItemPrice(form.unitPrice),
               valueClassName: "tabular-nums",
             },

@@ -9,17 +9,24 @@ import {
 } from "./GarageCaseColumns.type";
 import { GarageCaseAmountNote } from "./garage-case-amount-note";
 import { GarageCaseAmountText } from "./garage-case-amount-text";
+import { garageCasePaymentStatusFilter } from "./garageCasePaymentStatus.options";
+import { GarageCaseOutstandingCell } from "./garage-case-outstanding-cell";
 import { GarageCaseProgressCell } from "./garage-case-progress-cell";
-
-const RECEIVABLE_TINT = "bg-success-bg";
-const PAYABLE_TINT = "bg-warning-bg";
+import { buildGarageCasePayableSplitColumns } from "./GarageCasesTable.payable-columns";
+import {
+  PAYABLE_SOFT_TINT,
+  PAYABLE_TINT,
+  RECEIVABLE_SOFT_TINT,
+  RECEIVABLE_TINT,
+} from "./garageCaseTint";
 
 const balanceTone = (value: number | null) =>
   value === 0 ? "positive" : "pending";
 
 /**
- * Phải thu KH/BH, tổng phải thu, còn thu, tổng phải trả, còn trả. Ô tiến độ: còn lại, đã thu kèm %, tổng;
- * bấm mở popup phiếu thu chi. Số dư do API tính, web không tự trừ.
+ * Phải thu KH/BH, tổng phải thu, còn thu, 4 cột tách phải trả, tổng phải trả, còn trả. Ô phải thu và ô Tổng
+ * phải trả chỉ hiện số tổng. Bấm ô mở popup phiếu thu chi. Số dư do API tính, web không tự trừ. Cột tổng
+ * nền đậm, cột khác trong nhóm nền nhạt (`garageCaseTint`).
  */
 export function buildGarageCaseProgressColumns({
   t,
@@ -31,10 +38,12 @@ export function buildGarageCaseProgressColumns({
     tint: string,
     cell: V2Column<GarageCaseListItem>["cell"],
     over: Partial<V2Column<GarageCaseListItem>> = {},
+    status?: "receivable" | "payable",
   ): V2Column<GarageCaseListItem> => ({
     key,
     ...headerFilter.amount(t(`v2.garageCases.columns.${key}`, fallback), {
       showBlankOption: true,
+      linkedSelect: status && garageCasePaymentStatusFilter(t, status),
     }),
     size: 140,
     align: TableColumnAlign.RIGHT,
@@ -56,7 +65,7 @@ export function buildGarageCaseProgressColumns({
     column(
       key,
       fallback,
-      RECEIVABLE_TINT,
+      RECEIVABLE_SOFT_TINT,
       (row) => {
         const [total, paid, balance, scope] = pick(row);
         return (
@@ -66,6 +75,7 @@ export function buildGarageCaseProgressColumns({
             paid={paid}
             balance={total ? balance : null}
             details={paid > 0 ? details(row, scope) : undefined}
+            totalOnly
           />
         );
       },
@@ -101,17 +111,17 @@ export function buildGarageCaseProgressColumns({
             paid={row.paidAmount ?? 0}
             balance={row.outstandingAmount}
             details={row.paidAmount ? details(row, "receivable") : undefined}
+            totalOnly
           />
         </GarageCaseAmountNote>
       ),
       { size: 180, mobileSlot: "meta" },
+      "receivable",
     ),
-    column(Key.OUTSTANDING, "Còn phải thu", RECEIVABLE_TINT, (row) => (
-      <GarageCaseAmountText
-        value={row.outstandingAmount}
-        tone={balanceTone(row.outstandingAmount)}
-      />
+    column(Key.OUTSTANDING, "Còn phải thu", RECEIVABLE_SOFT_TINT, (row) => (
+      <GarageCaseOutstandingCell item={row} />
     )),
+    ...buildGarageCasePayableSplitColumns({ t }),
     column(
       Key.PAYABLE_PROGRESS,
       "Tổng phải trả",
@@ -123,6 +133,7 @@ export function buildGarageCaseProgressColumns({
           paid={row.paidOutAmount}
           balance={row.remainingPayable}
           details={row.paidOutAmount ? details(row, "payable") : undefined}
+          totalOnly
         />
       ),
       {
@@ -130,8 +141,9 @@ export function buildGarageCaseProgressColumns({
         // Record không có field `costProgress`: cộng theo số phải trả khi API chưa trả số tổng.
         summary: { variant: "amount", accessor: (row) => row.payableAmount },
       },
+      "payable",
     ),
-    column(Key.REMAINING_PAYABLE, "Còn phải trả", PAYABLE_TINT, (row) => (
+    column(Key.REMAINING_PAYABLE, "Còn phải trả", PAYABLE_SOFT_TINT, (row) => (
       <GarageCaseAmountNote
         noteKey="supplierExcessNote"
         noteFallback="Chi vượt NCC {{amount}}"

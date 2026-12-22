@@ -78,7 +78,7 @@ describe("GarageCashflowTab", () => {
     render(<GarageCashflowTab />);
     expect(window.location.search).toContain("tab=dashboard");
     expect(updateSpy).toHaveBeenCalledWith(
-      "garage-cashflow",
+      "garage-cashflow-legacy",
       "/garage-cashflow?tab=dashboard",
     );
 
@@ -89,7 +89,7 @@ describe("GarageCashflowTab", () => {
       vi.advanceTimersByTime(300);
     });
     expect(updateSpy).toHaveBeenCalledWith(
-      "garage-cashflow",
+      "garage-cashflow-legacy",
       "/garage-cashflow?tab=forecast",
     );
 

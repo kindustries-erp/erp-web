@@ -21,7 +21,10 @@ import { useRevealFocusedCard } from "./useRevealFocusedCard";
 import { useWorkflowGraph } from "./useWorkflowGraph";
 import type { WorkflowBounds } from "./useWorkflowExport";
 import { WorkflowEdge } from "./WorkflowEdge";
-import type { WorkflowCanvasProps } from "./WorkflowCanvas.type";
+import {
+  WorkflowCanvasVariant,
+  type WorkflowCanvasProps,
+} from "./WorkflowCanvas.type";
 import { WorkflowCanvasToolbar } from "./WorkflowCanvasToolbar";
 import { WorkflowCardNode } from "./WorkflowNodeCard";
 import {
@@ -84,10 +87,13 @@ function CanvasFrame({
   activeVersionId,
   onSelectVersion,
   versionBanner,
+  variant = WorkflowCanvasVariant.FRAMED,
 }: WorkflowCanvasProps) {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const { isFullscreen, toggle } = useCanvasFullscreen(frameRef);
   const theme = useWorkflowTheme(exportMode);
+  const isSeamless =
+    variant === WorkflowCanvasVariant.SEAMLESS && !isFullscreen && !exportMode;
   const { focus, updateFocus, nodes, edges, handleNodeClick, handlePaneClick } =
     useWorkflowGraph({
       canvas,
@@ -140,7 +146,10 @@ function CanvasFrame({
         isFullscreen
           ? "flex h-screen w-screen flex-col overflow-hidden bg-card text-foreground"
           : cn(
-              "flex w-full flex-col overflow-hidden rounded-md border border-border bg-card text-foreground",
+              "flex w-full flex-col overflow-hidden text-foreground",
+              isSeamless
+                ? "bg-transparent"
+                : "rounded-md border border-border bg-card",
               isWidthFit ? "h-full min-h-0" : "h-[72vh] min-h-[520px]",
             )
       }
@@ -169,6 +178,7 @@ function CanvasFrame({
         portalContainer={isFullscreen ? frameElement : null}
         actions={toolbarActions?.(focus?.kind === "node" ? focus.id : null)}
         onFit={isWidthFit ? fitWidth : undefined}
+        variant={variant}
       />
       {versionBanner && !exportMode && (
         <WorkflowVersionBanner {...versionBanner} />
@@ -199,10 +209,18 @@ function CanvasFrame({
             onPaneClick={handlePaneClick}
             onNodeContextMenu={handleContextMenu}
             colorMode={theme.mode}
-            style={{ backgroundColor: theme.canvas.background }}
+            style={{
+              backgroundColor: isSeamless
+                ? "transparent"
+                : theme.canvas.background,
+            }}
             proOptions={{ hideAttribution: true }}
           >
-            <Background gap={24} size={1} color={theme.canvas.dots} />
+            <Background
+              gap={24}
+              size={1}
+              color={isSeamless ? "transparent" : theme.canvas.dots}
+            />
             {isWidthFit ? (
               <FitWidthOnResize bounds={bounds} />
             ) : (

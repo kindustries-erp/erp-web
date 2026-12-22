@@ -21,7 +21,11 @@ export enum V2ErpResource {
   GARAGE_CASHFLOW = "garage_cashflow",
   GARAGE_GOODS_RECEIPTS = "garage_goods_receipts",
   GARAGE_STOCK_VOUCHERS = "garage_stock_vouchers",
+  /** Phiếu nhập khác (không qua đơn mua) */
+  GARAGE_STOCK_RECEIPTS = "garage_stock_receipts",
   GARAGE_STOCK_ISSUES = "garage_stock_issues",
+  /** Phiếu điều chỉnh kho */
+  GARAGE_STOCK_ADJUSTMENTS = "garage_stock_adjustments",
   GARAGE_STOCK_LEDGER = "garage_stock_ledger",
   GARAGE_INVOICE_STOCK = "garage_invoice_stock",
   GARAGE_ITEMS = "garage_items",

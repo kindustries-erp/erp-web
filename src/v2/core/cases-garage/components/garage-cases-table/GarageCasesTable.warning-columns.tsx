@@ -9,8 +9,9 @@ import {
 import { GarageCaseAmountText } from "./garage-case-amount-text";
 import { GarageCaseWarningCell } from "./garage-case-warning-cell";
 import { garageCaseWarningFilterOptions } from "./garageCaseWarning.config";
+import { PAYABLE_SOFT_TINT, RECEIVABLE_SOFT_TINT } from "./garageCaseTint";
 
-/** Cảnh báo dữ liệu và hai khoản dư (thu dư, chi dư) để nhìn thấy và lọc được. */
+/** Cảnh báo dữ liệu và hai khoản dư (thu dư, chi dư) để nhìn thấy và lọc được; khoản dư nền nhạt theo nhóm. */
 export function buildGarageCaseWarningColumns({
   t,
 }: GarageCaseColumnContext): V2Column<GarageCaseListItem>[] {
@@ -18,6 +19,7 @@ export function buildGarageCaseWarningColumns({
     key: Key.OVER_COLLECTED | Key.OVER_PAID,
     fallback: string,
     tone: "pending" | "negative",
+    tint: string,
   ): V2Column<GarageCaseListItem> => ({
     key,
     // Không có dòng tổng: API giới hạn số khóa tổng.
@@ -26,6 +28,7 @@ export function buildGarageCaseWarningColumns({
     }),
     size: 120,
     align: TableColumnAlign.RIGHT,
+    className: tint,
     mobileSlot: "hidden",
     cell: (row) => (
       <GarageCaseAmountText value={row[key]} tone={tone} hideZero />
@@ -43,7 +46,7 @@ export function buildGarageCaseWarningColumns({
       mobileSlot: "meta",
       cell: (row) => <GarageCaseWarningCell item={row} />,
     },
-    excess(Key.OVER_COLLECTED, "Thu dư", "pending"),
-    excess(Key.OVER_PAID, "Chi dư", "negative"),
+    excess(Key.OVER_COLLECTED, "Thu dư", "pending", RECEIVABLE_SOFT_TINT),
+    excess(Key.OVER_PAID, "Chi dư", "negative", PAYABLE_SOFT_TINT),
   ];
 }

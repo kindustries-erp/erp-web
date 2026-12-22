@@ -21,4 +21,8 @@ export interface V2NumberInputProps extends Omit<
   locale?: string;
   /** Trạng thái chỉ xem / chưa kích hoạt (readOnly, không focus ring, không cursor) */
   inactive?: boolean;
+  /** Hiện nút mở nhanh máy tính fx-570ES ở mép trái (mặc định `true`; tự ẩn khi disabled/inactive/readOnly) */
+  showCalculator?: boolean;
+  /** Nhãn hiển thị trên thanh đích của máy tính khi liên kết từ ô nhập này */
+  calculatorLabel?: string;
 }
