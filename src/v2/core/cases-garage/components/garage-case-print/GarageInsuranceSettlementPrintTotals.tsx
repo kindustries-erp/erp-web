@@ -27,12 +27,18 @@ function Cols({ widths }: { widths: number[] }) {
 export interface GarageInsuranceSettlementPrintTotalsProps {
   split: GarageInsuranceSettlementPrintModel["split"];
   advisorName: string;
+  /** Độ rộng 5 cột bảng chia; mặc định theo mẫu Quyết toán lệnh. */
+  widths?: number[];
+  /** Kiểu số của mẫu; tiền luôn làm tròn đồng. */
+  format?: (value: number) => string;
 }
 
-/** Dưới bảng hạng mục: bảng chia theo bên trả (rộng tới hết cột Tổng thành) và hai ô chữ ký. */
+/** Dưới bảng hạng mục: bảng chia theo bên trả và hai ô chữ ký (dùng chung Quyết toán lệnh, Báo giá bảo hiểm). */
 export function GarageInsuranceSettlementPrintTotals({
   split,
   advisorName,
+  widths = SETTLEMENT_SPLIT_WIDTHS,
+  format = formatPrintNumber,
 }: GarageInsuranceSettlementPrintTotalsProps) {
   const { t } = useV2Translation();
   const s = (key: string, fallback: string) =>
@@ -58,7 +64,7 @@ export function GarageInsuranceSettlementPrintTotals({
         className="mt-[10pt] table-fixed border-collapse"
         data-testid="print-settlement-split"
       >
-        <Cols widths={SETTLEMENT_SPLIT_WIDTHS} />
+        <Cols widths={widths} />
         <thead>
           <tr>
             <th className={SPLIT_CELL} />
@@ -80,7 +86,7 @@ export function GarageInsuranceSettlementPrintTotals({
               <td className={SPLIT_LABEL}>{label}</td>
               {parties.map((party, index) => (
                 <td key={index} className={SPLIT_CELL}>
-                  {formatPrintNumber(party[key])}
+                  {format(Math.round(party[key]))}
                 </td>
               ))}
             </tr>

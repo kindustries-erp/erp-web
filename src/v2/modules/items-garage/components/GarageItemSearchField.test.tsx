@@ -49,6 +49,7 @@ vi.mock("../api/garageItemOptions", () => ({
       itemName: "Thay nhớt",
       unit: "Lần",
       itemType: "DV",
+      isOutsourced: true,
       unitPrice: 150000,
       purchasePrice: 90000,
     },
@@ -97,7 +98,7 @@ describe("GarageItemSearchField", () => {
   });
 
   it.each([LineItemSearchFieldKind.NAME, LineItemSearchFieldKind.CODE])(
-    "ô %s: gõ chữ thì tìm trên danh mục, chọn gợi ý trả đủ mã, tên, ĐVT, loại, giá bán và giá vốn",
+    "ô %s: gõ chữ thì tìm trên danh mục, chọn gợi ý trả đủ mã, tên, ĐVT, loại, cờ GCN, giá bán và giá vốn",
     async (field) => {
       const onPick = vi.fn();
       render(<Harness field={field} onPick={onPick} />);
@@ -114,6 +115,7 @@ describe("GarageItemSearchField", () => {
         itemName: "Thay nhớt",
         unit: "Lần",
         itemType: "DV",
+        isOutsourced: true,
         unitPrice: 150000,
         unitCost: 90000,
       });
@@ -165,16 +167,14 @@ describe("GarageItemSearchField", () => {
       await screen.findByText(/Thêm mã hàng mới/, {}, { timeout: 2000 }),
     );
     const drawer = screen.getByTestId("item-drawer");
-    expect(drawer).toHaveAttribute(
-      "data-prefill",
-      JSON.stringify({ itemCode: "PT-MOI" }),
-    );
+    expect(drawer).toHaveAttribute("data-prefill", JSON.stringify({}));
     fireEvent.click(drawer);
     expect(onPick).toHaveBeenCalledWith({
       itemCode: "PT-MOI",
       itemName: "Lọc gió",
       unit: "Cái",
       itemType: "PT",
+      isOutsourced: false,
       unitPrice: 80000,
       unitCost: 60000,
     });

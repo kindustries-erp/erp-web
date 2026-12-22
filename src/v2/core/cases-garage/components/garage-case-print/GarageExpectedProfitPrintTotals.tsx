@@ -53,6 +53,15 @@ export function GarageExpectedProfitPrintTotals({
       value: totals.costs.partsInCase,
       indent: true,
     },
+    ...(totals.costs.servicesInCase
+      ? [
+          {
+            label: l("servicesInCase", "Chi phí dịch vụ trong phiếu"),
+            value: totals.costs.servicesInCase,
+            indent: true,
+          },
+        ]
+      : []),
     {
       label: l("partsOutside", "Chi phí phụ tùng ngoài phiếu"),
       value: totals.costs.partsOutside,

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createInitialQuery } from "@/v2/shared/components/organisms/v2-standard-table";
 import { TableSortState } from "@/v2/shared/types/v2-table";
 import { GarageCaseStatusGroup } from "@/v2/core/cases-garage";
+import { buildCaseDefaultFilter } from "../domain/caseDefaultFilter";
 import { toCaseListParams } from "./caseListParams";
 
 describe("toCaseListParams", () => {
@@ -60,6 +61,17 @@ describe("toCaseListParams", () => {
       GarageCaseStatusGroup.QUOTATION,
     );
     expect(params.column_filters).toBeUndefined();
+  });
+
+  it("điều kiện mặc định trừ Phiếu hủy không làm mất nhóm trạng thái", () => {
+    const params = toCaseListParams(
+      { ...createInitialQuery(), ...buildCaseDefaultFilter() },
+      GarageCaseStatusGroup.COMPLETED,
+    );
+    expect(params.column_filters).toBe('{"statusTab":["completed"]}');
+    expect(params.column_operators).toBe(
+      '{"statusName":{"operator":"not_equals","value":"Phiếu hủy"}}',
+    );
   });
 
   it("gửi caseSource của tab, bỏ trống thì không có khóa", () => {

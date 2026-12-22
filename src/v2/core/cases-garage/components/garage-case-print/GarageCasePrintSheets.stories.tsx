@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { GaragePrintHeader } from "./GaragePrintHeader";
 import { GarageExpectedProfitPrintSheet } from "./GarageExpectedProfitPrintSheet";
 import { GarageRepairQuotePrintSheet } from "./GarageRepairQuotePrintSheet";
-import { printCase } from "./mocks/garageCasePrint.fixture";
+import { insuranceQuoteCase, printCase } from "./mocks/garageCasePrint.fixture";
 
 const meta: Meta = { title: "Core/CasesGarage/GarageCasePrint" };
 
@@ -19,6 +19,15 @@ const header = (
 export const RepairQuote: StoryObj = {
   render: () => (
     <GarageRepairQuotePrintSheet record={printCase()} header={header} />
+  ),
+};
+
+export const InsuranceRepairQuote: StoryObj = {
+  render: () => (
+    <GarageRepairQuotePrintSheet
+      record={insuranceQuoteCase()}
+      header={header}
+    />
   ),
 };
 

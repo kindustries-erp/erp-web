@@ -46,7 +46,7 @@ export function GarageRepairQuotePrintFooter({
     <>
       <div className="mt-[11.1pt] flex items-start justify-between pl-[0.15pt] pr-[3.85pt]">
         <div
-          className={`${QUOTE_BOX} ${QUOTE_SMALL} flex min-h-[64.7pt] w-[396.1pt] flex-col justify-center pb-[1.3pt] leading-[9.8pt]`}
+          className={`${QUOTE_BOX} ${QUOTE_SMALL} flex min-h-[64.7pt] w-[396.1pt] flex-col justify-center pb-[1.3pt] pl-[2.2pt] leading-[9.8pt]`}
         >
           <p>
             {q(

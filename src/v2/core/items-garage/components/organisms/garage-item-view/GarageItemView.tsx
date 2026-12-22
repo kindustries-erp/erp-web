@@ -23,7 +23,15 @@ export function GarageItemView(props: GarageItemViewProps) {
   const label = (key: string, fallback: string) =>
     t(`v2.itemsGarage.columns.${key}`, fallback);
   const typeName = form.itemType
-    ? `${form.itemType} · ${t(`v2.itemsGarage.itemTypes.${form.itemType}`, form.itemType)}`
+    ? [
+        form.itemType,
+        t(`v2.itemsGarage.itemTypes.${form.itemType}`, form.itemType),
+        form.isOutsourced
+          ? t("v2.itemsGarage.outsourced", "Gia công ngoài (GCN)")
+          : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")
     : "—";
 
   return (

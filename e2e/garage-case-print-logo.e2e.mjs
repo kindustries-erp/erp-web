@@ -1,6 +1,6 @@
 // E2E In báo giá phiếu dịch vụ garage: logo ở đầu bản in phải hiện, không bị vỡ ảnh.
 // Logo trong Hồ sơ công ty lỗi hoặc trống thì phải dùng logo dự phòng (src/data/image.png).
-// B1: mở phiếu DV mới nhất, bấm "In báo giá" rồi chọn "Báo giá sửa chữa".
+// B1: mở phiếu DV mới nhất chưa hoàn thành (phiếu Hoàn thành không còn mục báo giá), bấm "In báo giá" rồi chọn "Báo giá sửa chữa".
 // B2: trong khung in của react-to-print (#printWindow), ảnh logo tải được (naturalWidth > 0).
 // Chỉ đọc, không ghi DB. Hộp thoại in bị chặn bằng window.print rỗng.
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin).
@@ -37,11 +37,13 @@ const login = await fetch(`${API}/api/v2/auth-sessions/login`, {
 const token = (await login.json()).data?.accessToken;
 check("B0 đăng nhập API", Boolean(token));
 const list = await (
-  await fetch(`${API}/api/v2/cases-garage?pageSize=1&sort=-issuedAt`, {
+  await fetch(`${API}/api/v2/cases-garage?pageSize=100&sort=-issuedAt`, {
     headers: { Authorization: `Bearer ${token}` },
   })
 ).json();
-const code = (list.data ?? list).items?.[0]?.caseCode;
+const code = (list.data ?? list).items?.find(
+  (c) => c.status !== "COMPLETED" && !c.separateInvoiceLines,
+)?.caseCode;
 check("B0b có phiếu DV để in", Boolean(code), code);
 if (!code) process.exit(1);
 

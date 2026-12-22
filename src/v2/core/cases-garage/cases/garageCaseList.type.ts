@@ -111,6 +111,8 @@ export interface GarageCaseDetail extends GarageCaseListItem {
   services?: GarageCaseLine[];
   customAttributes: GarageCaseCustomAttributes;
   quoteDetail: GarageCaseQuoteDetail | null;
+  /** Tiền gia công ngoài KGara không tìm được dòng tương ứng. */
+  unallocatedOutsourceCost?: number;
   /** Phiếu xuất kho sinh từ phiếu dịch vụ; không có khi chưa sinh hoặc tính năng trừ kho chưa bật */
   stockIssue?: GarageCaseStockIssueRef | null;
   /** Bật "Xuất hóa đơn theo hạng mục riêng": phiếu có bộ dịch vụ xuất hóa đơn khác dịch vụ thực làm. */

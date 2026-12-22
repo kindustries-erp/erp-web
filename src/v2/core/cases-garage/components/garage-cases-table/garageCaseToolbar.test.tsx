@@ -103,9 +103,29 @@ describe("buildGarageCaseRowActions", () => {
     expect(actions[2].disabledReason).toContain("không có quyền");
   });
 
-  it("có onPrint thì thêm nhóm In báo giá với 3 lựa chọn in và xuất Excel", () => {
+  it.each([
+    [
+      "QUOTED" as const,
+      [
+        ["Báo giá sửa chữa", GarageCasePrintKind.REPAIR_QUOTE],
+        ["Xuất Excel báo giá", GarageCasePrintKind.REPAIR_QUOTE_EXCEL],
+        ["Lợi nhuận dự kiến", GarageCasePrintKind.EXPECTED_PROFIT],
+      ],
+    ],
+    [
+      "COMPLETED" as const,
+      [
+        ["Quyết toán lệnh", GarageCasePrintKind.INSURANCE_SETTLEMENT],
+        [
+          "Xuất Excel quyết toán",
+          GarageCasePrintKind.INSURANCE_SETTLEMENT_EXCEL,
+        ],
+        ["Lợi nhuận dự kiến", GarageCasePrintKind.EXPECTED_PROFIT],
+      ],
+    ],
+  ])("nhóm In báo giá theo trạng thái %s", (status, expected) => {
     const onPrint = vi.fn();
-    const item = caseItem();
+    const item = { ...caseItem(), status };
     const groups = buildGarageCaseRowActions({
       t: fallback,
       canUpdate: true,
@@ -114,34 +134,13 @@ describe("buildGarageCaseRowActions", () => {
       onOpenFinancials: vi.fn(),
       onPrint,
     })(item);
-    const printGroup = groups.find((g) => g.groupLabel === "In báo giá");
-    expect(printGroup?.items.map((i) => i.label)).toEqual([
-      "Báo giá sửa chữa",
-      "Quyết toán lệnh",
-      "Lợi nhuận dự kiến",
-      "Xuất Excel báo giá",
-    ]);
-    printGroup?.items.forEach((action) => action.onClick());
-    expect(onPrint).toHaveBeenNthCalledWith(
-      1,
-      item,
-      GarageCasePrintKind.REPAIR_QUOTE,
-    );
-    expect(onPrint).toHaveBeenNthCalledWith(
-      2,
-      item,
-      GarageCasePrintKind.INSURANCE_SETTLEMENT,
-    );
-    expect(onPrint).toHaveBeenNthCalledWith(
-      3,
-      item,
-      GarageCasePrintKind.EXPECTED_PROFIT,
-    );
-    expect(onPrint).toHaveBeenNthCalledWith(
-      4,
-      item,
-      GarageCasePrintKind.REPAIR_QUOTE_EXCEL,
-    );
+    const items =
+      groups.find((g) => g.groupLabel === "In báo giá")?.items ?? [];
+    items.forEach((action) => action.onClick());
+    expect(
+      items.map((action, i) => [action.label, onPrint.mock.calls[i][1]]),
+    ).toEqual(expected);
+    expect(onPrint.mock.calls.every(([row]) => row === item)).toBe(true);
   });
 });
 

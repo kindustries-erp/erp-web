@@ -1,19 +1,23 @@
-// E2E in báo giá trong drawer phiếu dịch vụ Garage V2 (/cases-garage). Chỉ đọc, không ghi DB.
-// A. Chân drawer có nút "In báo giá" (menu thả xuống) với 2 mục.
-// B. "Báo giá sửa chữa" → khung in có tiêu đề, số phiếu, nhóm dịch vụ/phụ tùng, số tiền bằng chữ.
-// C. "Lợi nhuận dự kiến" → khung in có tiêu đề, số phiếu, "Lãi tạm tính".
-// Ghi đè window.print (và print của iframe react-to-print) để không mở hộp thoại; chụp ảnh bản in vào e2e/.artifacts.
-// Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin), E2E_CASE_CODE.
+// E2E menu In báo giá theo trạng thái phiếu dịch vụ Garage V2 (/cases-garage). Chỉ đọc, không ghi DB.
+// Tự chọn 4 phiếu qua API: chưa hoàn thành và Hoàn thành, mỗi loại một xe bảo hiểm và một xe không bảo hiểm.
+// A. Menu: chưa hoàn thành có Báo giá sửa chữa, Xuất Excel báo giá, Lợi nhuận dự kiến; Hoàn thành (xe
+//    bảo hiểm và xe thường) có Quyết toán lệnh, Xuất Excel quyết toán, Lợi nhuận dự kiến.
+// B. Báo giá xe không bảo hiểm: mẫu hai nhóm hạng mục, số tiền bằng chữ.
+// C. Báo giá xe bảo hiểm: có KHTT/BHTT, dịch vụ trên phụ tùng dưới, tổng BH trả khớp API; Excel cùng mẫu.
+// D. Quyết toán lệnh, Lợi nhuận dự kiến dựng được; Excel quyết toán tải từ menu cùng số với bản in.
+// Ghi đè window.print (và print của iframe react-to-print) để không mở hộp thoại; ảnh vào e2e/.artifacts.
+// Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin), E2E_CHROME_PATH.
 // Chạy: bun run e2e:garage-cases-v2-print
 import { chromium } from "playwright-core";
-import { mkdirSync } from "node:fs";
-import { resolveWebUrl } from "./e2e-ports.mjs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { resolveApiUrl, resolveWebUrl } from "./e2e-ports.mjs";
 
+const API = resolveApiUrl();
 const WEB = resolveWebUrl();
 const PASSWORD = process.env.E2E_PASSWORD;
 const EMAIL = process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
 const CHROME = process.env.E2E_CHROME_PATH ?? "/usr/bin/google-chrome";
-const CASE_CODE = process.env.E2E_CASE_CODE ?? "GN-PDV2611-0014";
 if (!PASSWORD) {
   console.error("Thiếu E2E_PASSWORD.");
   process.exit(2);
@@ -28,13 +32,58 @@ const check = (name, pass, detail = "") => {
   );
 };
 
+const login = await fetch(`${API}/api/v2/auth-sessions/login`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ email: EMAIL, password: PASSWORD }),
+});
+const headers = {
+  Authorization: `Bearer ${(await login.json()).data?.accessToken}`,
+};
+const get = async (path) => {
+  const body = await (await fetch(`${API}${path}`, { headers })).json();
+  return body.data ?? body;
+};
+
+/** Phiếu mới nhất theo (hoàn thành?, xe bảo hiểm?), có dòng hạng mục và không tách dòng hóa đơn. */
+const pages = await Promise.all(
+  [1, 2, 3, 4].map((page) =>
+    get(`/api/v2/cases-garage?page=${page}&pageSize=100&sort=-issuedAt`),
+  ),
+);
+const listed = pages.flatMap((r) => r.items ?? []);
+const pick = async (completed, insurance) => {
+  const candidates = listed.filter(
+    (c) =>
+      (c.status === "COMPLETED") === completed &&
+      c.status !== "CANCELLED" &&
+      c.insurerReceivableAmount > 0 === insurance,
+  );
+  for (const c of candidates.slice(0, 15)) {
+    const detail = await get(`/api/v2/cases-garage/${c.id}`);
+    if (
+      Boolean(detail.quoteDetail?.isInsuranceVehicle) === insurance &&
+      !detail.separateInvoiceLines &&
+      detail.services?.some((line) => !line.externalDeletedAt)
+    )
+      return detail;
+  }
+  return null;
+};
+const [openPlain, openInsured, donePlain, doneInsured] = await Promise.all([
+  pick(false, false),
+  pick(false, true),
+  pick(true, false),
+  pick(true, true),
+]);
+
 const browser = await chromium.launch({
   executablePath: CHROME,
   headless: true,
   args: ["--no-sandbox"],
 });
 const page = await (
-  await browser.newContext({ viewport: { width: 1600, height: 1000 } })
+  await browser.newContext({ viewport: { width: 1600, height: 1500 } })
 ).newPage();
 page.setDefaultTimeout(25000);
 
@@ -48,34 +97,68 @@ try {
     null,
     { timeout: 30000 },
   );
-  await page.goto(
-    `${WEB}/cases-garage?tab=cases&open=${encodeURIComponent(CASE_CODE)}`,
-    { waitUntil: "domcontentloaded" },
-  );
-  await page.evaluate(() => {
-    window.__printCalls = 0;
-    window.print = () => {
-      window.__printCalls += 1;
-    };
-    // react-to-print gọi print của iframe nó tạo: chặn lại để không treo headless.
-    new MutationObserver((records) => {
-      for (const r of records)
-        for (const n of r.addedNodes)
-          if (n instanceof HTMLIFrameElement)
-            n.addEventListener("load", () => {
-              if (n.contentWindow)
-                n.contentWindow.print = () => {
-                  window.__printCalls += 1;
-                };
-            });
-    }).observe(document.body, { childList: true, subtree: true });
-  });
-
   const trigger = page.getByRole("button", { name: /In báo giá/ });
-  await trigger.first().waitFor({ state: "visible", timeout: 40000 });
-  check("A1 chân drawer có nút In báo giá", true);
 
-  const printKind = async (label, testId) => {
+  const openCase = async (record) => {
+    await page.goto(
+      `${WEB}/cases-garage?tab=cases&open=${encodeURIComponent(record.caseCode)}`,
+      { waitUntil: "domcontentloaded" },
+    );
+    await page.evaluate(() => {
+      window.__printCalls = 0;
+      window.print = () => {
+        window.__printCalls += 1;
+      };
+      // react-to-print gọi print của iframe nó tạo: chặn lại để không treo headless.
+      new MutationObserver((records) => {
+        for (const r of records)
+          for (const n of r.addedNodes)
+            if (n instanceof HTMLIFrameElement)
+              n.addEventListener("load", () => {
+                if (n.contentWindow)
+                  n.contentWindow.print = () => {
+                    window.__printCalls += 1;
+                  };
+              });
+      }).observe(document.body, { childList: true, subtree: true });
+    });
+    await trigger.first().waitFor({ state: "visible", timeout: 40000 });
+  };
+
+  const LABELS = [
+    "Báo giá sửa chữa",
+    "Xuất Excel báo giá",
+    "Quyết toán lệnh",
+    "Xuất Excel quyết toán",
+    "Lợi nhuận dự kiến",
+  ];
+  const checkMenu = async (name, record, expected) => {
+    if (!record) return check(name, false, "không có phiếu phù hợp trên DB");
+    await openCase(record);
+    await trigger.first().click();
+    await page
+      .getByText("Lợi nhuận dự kiến", { exact: true })
+      .last()
+      .waitFor({ state: "visible" });
+    const shown = [];
+    for (const label of LABELS)
+      if (
+        await page
+          .getByText(label, { exact: true })
+          .locator("visible=true")
+          .count()
+      )
+        shown.push(label);
+    await page.screenshot({ path: `${SHOTS}gcv2p-${name.slice(0, 2)}.png` });
+    await trigger.first().click();
+    check(
+      name,
+      shown.join() === expected.join(),
+      `${record.caseCode}: ${shown}`,
+    );
+  };
+
+  const printKind = async (label, testId, shot) => {
     await trigger.first().click();
     const item = page.getByText(label, { exact: true }).last();
     await item.waitFor({ state: "visible" });
@@ -84,69 +167,173 @@ try {
     await sheet.waitFor({ state: "attached" });
     const text = await sheet.evaluate((el) => el.textContent ?? "");
     // Hiện khung ẩn để chụp ảnh bản in.
-    await page.evaluate((id) => {
-      const frame = document.querySelector(
-        '[data-testid="garage-case-print-frame"]',
-      );
-      if (frame) {
-        frame.style.display = "block";
-        frame.style.position = "fixed";
-        frame.style.inset = "0";
-        frame.style.zIndex = "99999";
-        frame.style.overflow = "auto";
-        frame.style.background = "#fff";
-        frame.style.width = "210mm";
-      }
-      return id;
-    }, testId);
+    const toggle = (show) =>
+      page.evaluate((visible) => {
+        const frame = document.querySelector(
+          '[data-testid="garage-case-print-frame"]',
+        );
+        if (!frame) return;
+        frame.style.cssText = visible
+          ? "display:block;position:fixed;inset:0;z-index:99999;overflow:auto;background:#fff;width:189.5mm"
+          : "display:none";
+      }, show);
+    await toggle(true);
     await page.waitForTimeout(500);
-    await sheet.screenshot({ path: `${SHOTS}gcv2p-${testId}.png` });
-    await page.evaluate(() => {
-      const frame = document.querySelector(
-        '[data-testid="garage-case-print-frame"]',
-      );
-      if (frame)
-        (frame.removeAttribute("style"), (frame.style.display = "none"));
-    });
+    await sheet.screenshot({ path: `${SHOTS}gcv2p-${shot}.png` });
+    await toggle(false);
     return text;
   };
 
-  const quote = await printKind(
-    "Báo giá sửa chữa",
-    "garage-repair-quote-print-sheet",
-  );
-  check(
-    "B1 bản in có tiêu đề BÁO GIÁ SỬA CHỮA",
-    /BÁO GIÁ SỬA CHỮA/i.test(quote),
-  );
-  check("B2 bản in có số phiếu", quote.includes(CASE_CODE));
-  check(
-    "B3 có nhóm NHÂN CÔNG - DỊCH VỤ và VẬT TƯ PHỤ TÙNG",
-    /NHÂN CÔNG - DỊCH VỤ/i.test(quote) && /VẬT TƯ PHỤ TÙNG/i.test(quote),
-  );
-  check(
-    "B4 có Còn phải TT và số tiền bằng chữ",
-    /Còn phải TT/i.test(quote) && /bằng chữ/i.test(quote),
-  );
-
-  const profit = await printKind(
+  const DONE = [
+    "Quyết toán lệnh",
+    "Xuất Excel quyết toán",
     "Lợi nhuận dự kiến",
-    "garage-expected-profit-print-sheet",
-  );
-  check(
-    "C1 bản in có tiêu đề LỢI NHUẬN DỰ KIẾN",
-    /LỢI NHUẬN DỰ KIẾN/i.test(profit),
-  );
-  check("C2 bản in có số phiếu", profit.includes(CASE_CODE));
-  check(
-    "C3 có Lãi tạm tính và ĐG VỐN",
-    /Lãi tạm tính/i.test(profit) && /ĐG VỐN/i.test(profit),
-  );
-  check(
-    "C4 đã gọi in",
-    (await page.evaluate(() => window.__printCalls)) >= 1,
-    await page.evaluate(() => window.__printCalls),
-  );
+  ];
+  const OPEN = ["Báo giá sửa chữa", "Xuất Excel báo giá", "Lợi nhuận dự kiến"];
+
+  await checkMenu("A1 chưa hoàn thành, xe thường", openPlain, OPEN);
+  if (openPlain) {
+    const text = await printKind(
+      "Báo giá sửa chữa",
+      "garage-repair-quote-print-sheet",
+      "quote-plain",
+    );
+    check(
+      "B1 mẫu xe thường: hai nhóm hạng mục và số tiền bằng chữ",
+      text.includes(openPlain.caseCode) &&
+        /NHÂN CÔNG - DỊCH VỤ/i.test(text) &&
+        /VẬT TƯ PHỤ TÙNG/i.test(text) &&
+        /bằng chữ/i.test(text) &&
+        !text.includes("BHTT"),
+    );
+  }
+
+  await checkMenu("A2 chưa hoàn thành, xe bảo hiểm", openInsured, OPEN);
+  if (openInsured) {
+    const text = await printKind(
+      "Báo giá sửa chữa",
+      "garage-repair-quote-print-sheet",
+      "quote-insurance",
+    );
+    const money = (v) => Math.round(v).toLocaleString("en-US");
+    check(
+      "C1 mẫu bảo hiểm có KHTT, BHTT và bảng chia",
+      ["BÁO GIÁ SỬA CHỮA", "KHTT", "BHTT", "BH thanh toán"].every((v) =>
+        text.includes(v),
+      ),
+    );
+    check(
+      "C2 BH trả và tổng cộng khớp số của phiếu",
+      text.includes(money(openInsured.insurerReceivableAmount)) &&
+        text.includes(money(openInsured.totalAmountWithTax)),
+      `${money(openInsured.insurerReceivableAmount)} / ${money(openInsured.totalAmountWithTax)}`,
+    );
+    const lines = openInsured.services
+      .filter((line) => !line.externalDeletedAt)
+      .sort((a, b) => a.lineNumber - b.lineNumber);
+    const isService = (line) => line.productTypeCode === "DV";
+    const expected = [
+      ...lines.filter(isService),
+      ...lines.filter((line) => !isService(line)),
+    ].map((line) => (line.productName ?? line.description ?? "").trim());
+    const printed = await page
+      .getByTestId("print-insurance-quote-lines")
+      .evaluate((table) =>
+        [...table.querySelectorAll("tbody tr")]
+          .filter((tr) => tr.children.length === 11)
+          .map((tr) => tr.children[1].textContent?.trim()),
+      );
+    check(
+      "C3 dịch vụ ở trên, phụ tùng ở dưới",
+      printed.join("|") === expected.join("|"),
+      `${lines.filter(isService).length} dịch vụ, ${lines.length} dòng`,
+    );
+    const xlsx = await fetch(
+      `${API}/api/v2/cases-garage/${openInsured.id}/export/repair-quote`,
+      { headers },
+    );
+    const file = `${SHOTS}gcv2p-quote-insurance.xlsx`;
+    writeFileSync(file, Buffer.from(await xlsx.arrayBuffer()));
+    const content = execFileSync("unzip", ["-p", file], {
+      encoding: "utf8",
+      maxBuffer: 1 << 26,
+    });
+    check(
+      "C4 file Excel cùng mẫu bảo hiểm",
+      xlsx.ok &&
+        ["KHTT", "BHTT", "BH thanh toán"].every((v) => content.includes(v)),
+      xlsx.status,
+    );
+  }
+
+  await checkMenu("A3 Hoàn thành, xe bảo hiểm", doneInsured, DONE);
+  if (doneInsured) {
+    const text = await printKind(
+      "Quyết toán lệnh",
+      "garage-insurance-settlement-print-sheet",
+      "settlement",
+    );
+    check(
+      "D1 bản in Quyết toán lệnh",
+      /QUYẾT TOÁN LỆNH/.test(text) && text.includes(doneInsured.caseCode),
+    );
+    await trigger.first().click();
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByText("Xuất Excel quyết toán", { exact: true }).last().click(),
+    ]);
+    const file = `${SHOTS}gcv2p-settlement.xlsx`;
+    await download.saveAs(file);
+    const content = execFileSync("unzip", ["-p", file], {
+      encoding: "utf8",
+      maxBuffer: 1 << 26,
+    });
+    // Số nguyên trong ô Excel so với số BH trả của phiếu.
+    const values = [...content.matchAll(/<v>([\d.]+)<\/v>/g)].map((m) =>
+      Math.round(Number(m[1])),
+    );
+    check(
+      "D1b Excel quyết toán tải từ menu, cùng mẫu và số BH trả",
+      download.suggestedFilename() ===
+        `QuyetToanLenh_${doneInsured.caseCode}.xlsx` &&
+        ["QUYẾT TOÁN LỆNH", "Đơn giá XHĐ", "Nội bộ khuyến mại"].every((v) =>
+          content.includes(v),
+        ) &&
+        values.includes(Math.round(doneInsured.insurerReceivableAmount)),
+      download.suggestedFilename(),
+    );
+  }
+
+  await checkMenu("A4 Hoàn thành, xe thường", donePlain, DONE);
+  if (donePlain) {
+    const settlement = await printKind(
+      "Quyết toán lệnh",
+      "garage-insurance-settlement-print-sheet",
+      "settlement-plain",
+    );
+    const res = await fetch(
+      `${API}/api/v2/cases-garage/${donePlain.id}/export/insurance-settlement`,
+      { headers },
+    );
+    check(
+      "D1c xe thường: Quyết toán lệnh có tổng của phiếu, Excel tải được",
+      settlement.includes(
+        Math.round(donePlain.totalAmountWithTax).toLocaleString("vi-VN"),
+      ) && res.ok,
+      `${donePlain.totalAmountWithTax} / ${res.status}`,
+    );
+    const text = await printKind(
+      "Lợi nhuận dự kiến",
+      "garage-expected-profit-print-sheet",
+      "profit",
+    );
+    check(
+      "D2 bản in Lợi nhuận dự kiến",
+      /LỢI NHUẬN DỰ KIẾN/i.test(text) && /Lãi tạm tính/i.test(text),
+    );
+    const calls = await page.evaluate(() => window.__printCalls);
+    check("D3 đã gọi in", calls >= 1, calls);
+  }
 } catch (err) {
   await page.screenshot({ path: `${SHOTS}gcv2p-error.png` }).catch(() => {});
   check("Lỗi chạy", false, err instanceof Error ? err.message : err);

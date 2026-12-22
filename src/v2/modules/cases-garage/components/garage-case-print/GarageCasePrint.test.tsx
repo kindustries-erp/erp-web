@@ -27,8 +27,11 @@ const exportRepairQuote = vi.hoisted(() =>
       Promise.resolve({ blob: new Blob(["xlsx"]), fileName: null }),
   ),
 );
+const exportInsuranceSettlement = vi.hoisted(() =>
+  vi.fn(() => Promise.resolve({ blob: new Blob(["xlsx"]), fileName: null })),
+);
 vi.mock("../../api/casesApi", () => ({
-  casesApi: { exportRepairQuote },
+  casesApi: { exportRepairQuote, exportInsuranceSettlement },
 }));
 const listInvoiceLines = vi.hoisted(() => vi.fn());
 vi.mock("../../api/caseInvoiceLinesApi", () => ({
@@ -108,7 +111,6 @@ describe("GarageCasePrintFrame", () => {
     kind,
     print: vi.fn(),
     record: printCase(),
-    insurance: false,
     invoiceLines: undefined,
     lineSetChoice: {
       choice: null,
@@ -266,7 +268,6 @@ describe("GarageCasePrintFrame chọn bộ dòng", () => {
           kind: null,
           print: vi.fn(),
           record: printCase(),
-          insurance: false,
           invoiceLines: undefined,
           lineSetChoice: {
             choice: {
@@ -290,26 +291,54 @@ describe("useGarageCasePrint Quyết toán lệnh", () => {
   beforeEach(() => {
     handlePrint.mockClear();
     showToast.mockClear();
+    saveBlob.mockClear();
+    exportInsuranceSettlement.mockClear();
   });
 
-  it("phiếu không phải xe bảo hiểm thì báo lỗi, không in", () => {
-    const { result } = renderHook(() => useGarageCasePrint(printCase()));
-    expect(result.current.insurance).toBe(false);
-    act(() => result.current.print(GarageCasePrintKind.INSURANCE_SETTLEMENT));
-    expect(handlePrint).not.toHaveBeenCalled();
-    expect(showToast).toHaveBeenCalledTimes(1);
-  });
-
-  it("phiếu xe bảo hiểm thì in và khung in dựng mẫu Quyết toán lệnh", () => {
+  it("Excel quyết toán: tải file, không mở hộp thoại in", async () => {
     const saved = printCase();
-    saved.quoteDetail = { ...saved.quoteDetail!, isInsuranceVehicle: true };
     const { result } = renderHook(() => useGarageCasePrint(saved));
-    expect(result.current.insurance).toBe(true);
-    act(() => result.current.print(GarageCasePrintKind.INSURANCE_SETTLEMENT));
-    expect(handlePrint).toHaveBeenCalledTimes(1);
-    render(<GarageCasePrintFrame printer={result.current} />);
-    expect(
-      screen.getByTestId("garage-insurance-settlement-print-sheet"),
-    ).toBeTruthy();
+    await act(async () =>
+      result.current.print(GarageCasePrintKind.INSURANCE_SETTLEMENT_EXCEL),
+    );
+    expect(handlePrint).not.toHaveBeenCalled();
+    expect(exportInsuranceSettlement).toHaveBeenCalledWith(saved.id, {
+      lineSet: undefined,
+    });
+    expect(saveBlob).toHaveBeenCalledWith(
+      expect.any(Blob),
+      `QuyetToanLenh_${saved.caseCode}.xlsx`,
+    );
   });
+
+  it("Excel quyết toán: phiếu có dòng hóa đơn riêng thì chọn bộ dòng trước", async () => {
+    const saved = { ...printCase(), separateInvoiceLines: true };
+    const { result } = renderHook(() => useGarageCasePrint(saved));
+    act(() =>
+      result.current.print(GarageCasePrintKind.INSURANCE_SETTLEMENT_EXCEL),
+    );
+    expect(exportInsuranceSettlement).not.toHaveBeenCalled();
+    await act(async () =>
+      result.current.lineSetChoice.choose(GarageCaseLineSet.INVOICE),
+    );
+    expect(exportInsuranceSettlement).toHaveBeenCalledWith(saved.id, {
+      lineSet: GarageCaseLineSet.INVOICE,
+    });
+  });
+
+  it.each([true, false])(
+    "in được với xe bảo hiểm = %s, khung in dựng mẫu Quyết toán lệnh",
+    (isInsuranceVehicle) => {
+      const saved = printCase();
+      saved.quoteDetail = { ...saved.quoteDetail!, isInsuranceVehicle };
+      const { result } = renderHook(() => useGarageCasePrint(saved));
+      act(() => result.current.print(GarageCasePrintKind.INSURANCE_SETTLEMENT));
+      expect(handlePrint).toHaveBeenCalledTimes(1);
+      expect(showToast).not.toHaveBeenCalled();
+      render(<GarageCasePrintFrame printer={result.current} />);
+      expect(
+        screen.getByTestId("garage-insurance-settlement-print-sheet"),
+      ).toBeTruthy();
+    },
+  );
 });

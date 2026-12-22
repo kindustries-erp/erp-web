@@ -40,4 +40,46 @@ describe("GarageCaseEntryLines - cột giá vốn", () => {
       drafts[1],
     ]);
   });
+
+  it("cột GCN: chỉ dòng DV có ô tick; đổi sang PT thì bỏ dấu", () => {
+    const service = caseLine({ id: "s", productTypeCode: "DV" });
+    const part = caseLine({ id: "p", lineNumber: 2, productTypeCode: "PT" });
+    const drafts = [service, part].map((l) => createGarageCaseLineDraft(l));
+    const onChange = vi.fn();
+    const props = { lines: [service, part], onChange, showCost: true };
+    const { rerender } = render(
+      <GarageCaseEntryLines {...props} drafts={drafts} />,
+    );
+    expect(screen.queryByLabelText("GCN 2")).toBeNull();
+    fireEvent.click(screen.getByLabelText("GCN 1"));
+    const ticked = [{ ...drafts[0], isOutsourced: true }, drafts[1]];
+    expect(onChange).toHaveBeenLastCalledWith(ticked);
+    rerender(<GarageCaseEntryLines {...props} drafts={ticked} />);
+    fireEvent.click(screen.getByLabelText("Loại 1"));
+    expect(onChange).toHaveBeenLastCalledWith([
+      { ...drafts[0], productTypeCode: "PT", isOutsourced: false },
+      drafts[1],
+    ]);
+  });
+
+  it("tiền gia công theo bút toán KGara chỉ xem, kể cả khi đang sửa", () => {
+    const line = caseLine({
+      id: "k",
+      productTypeCode: "DV",
+      partsCost: 0,
+      isOutsourced: true,
+      outsourceCost: 2_200_000,
+    });
+    render(
+      <GarageCaseEntryLines
+        lines={[line]}
+        drafts={[createGarageCaseLineDraft(line, "KGARA_SYNC")]}
+        onChange={vi.fn()}
+        origin="KGARA_SYNC"
+        showCost
+      />,
+    );
+    expect(screen.getByText("2.200.000")).toBeTruthy();
+    expect(screen.queryByLabelText("GCN 1")).toBeNull();
+  });
 });

@@ -10,6 +10,8 @@ export interface GarageItemDto {
   unit?: string | null;
   itemType?: string | null;
   itemGroup?: string | null;
+  /** Dịch vụ gia công ngoài (GCN) */
+  isOutsourced?: boolean;
   /** Đơn giá bán; `null` là chưa có giá */
   unitPrice?: number | null;
   /** Giá mua (giá nhập); `null` là chưa có giá */
@@ -49,12 +51,14 @@ export interface GarageItemEnvelopeDto {
 }
 
 export interface GarageItemPayloadDto {
-  itemCode: string;
+  /** Bỏ trống khi tạo mới thì server tự đặt mã theo loại hàng */
+  itemCode?: string;
   itemName: string;
   unit?: string;
   itemType?: string;
   /** `null` là xóa nhóm */
   itemGroup: string | null;
+  isOutsourced: boolean;
   /** `null` là xóa giá */
   unitPrice: number | null;
   purchasePrice: number | null;

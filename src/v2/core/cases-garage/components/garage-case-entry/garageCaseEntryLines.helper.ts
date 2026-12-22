@@ -31,6 +31,8 @@ export interface GarageCaseEntryLineDraft {
   laborHours: number | null;
   /** Đơn giá vốn (một đơn vị); lưu thành `partsCost` theo nguồn phiếu. */
   unitCost: number | null;
+  /** Dịch vụ gia công ngoài (GCN): giá vốn của dòng là tiền gia công. */
+  isOutsourced: boolean;
 }
 
 type TextKey =
@@ -77,6 +79,11 @@ export const isBlankGarageCaseLine = (draft: GarageCaseEntryLineDraft) =>
     (key) => key === "quantity" || key === "taxRate" || draft[key] === null,
   );
 
+/** Dòng dịch vụ (DV); chỉ dòng này mới đánh dấu gia công ngoài (GCN). */
+export const isGarageServiceDraft = (
+  draft: Pick<GarageCaseEntryLineDraft, "productTypeCode">,
+) => draft.productTypeCode === GARAGE_LINE_TYPE_SERVICE;
+
 /** Loại dòng theo loại hàng trong danh mục: DV là dịch vụ, còn lại là phụ tùng. */
 export const garageLineTypeOfItem = (itemType?: string | null) =>
   itemType?.toUpperCase() === GARAGE_LINE_TYPE_SERVICE
@@ -109,6 +116,7 @@ export function createGarageCaseLineDraft(
     lineDiscountAmount: line.lineDiscountAmount,
     laborHours: line.laborHours,
     unitCost: garageLineUnitCost(line, origin),
+    isOutsourced: line.isOutsourced ?? false,
   };
 }
 
@@ -131,6 +139,7 @@ export const createNewGarageCaseLineDraft = (
   lineDiscountAmount: null,
   laborHours: null,
   unitCost: null,
+  isOutsourced: false,
 });
 
 const n = (value: number | null | undefined) => value ?? 0;
@@ -196,7 +205,8 @@ const isLineChanged = (
   after: GarageCaseEntryLineDraft,
 ) =>
   TEXT_KEYS.some((key) => before[key].trim() !== after[key].trim()) ||
-  NUMBER_KEYS.some((key) => before[key] !== after[key]);
+  NUMBER_KEYS.some((key) => before[key] !== after[key]) ||
+  before.isOutsourced !== after.isOutsourced;
 
 const text = (value: string) => value.trim() || undefined;
 const num = (value: number | null | undefined) => value ?? undefined;
@@ -222,6 +232,7 @@ export function buildGarageCaseLinePayload(
     lineDiscountAmount: num(draft.lineDiscountAmount),
     laborHours: num(draft.laborHours),
     partsCost: garageLinePartsCost(draft, origin, original),
+    isOutsourced: isGarageServiceDraft(draft) && draft.isOutsourced,
     surchargeAmount: num(original?.surchargeAmount),
     serviceAmount: keepAmounts ? num(original?.serviceAmount) : undefined,
     partsAmount: keepAmounts ? num(original?.partsAmount) : undefined,

@@ -154,7 +154,7 @@ async function openRowMenu(caseCode, item) {
 
 try {
   // ---------- A. Menu dòng ----------
-  await page.goto(`${WEB}/cases-garage?tab=cases`, {
+  await page.goto(`${WEB}/cases-garage?tab=cases&cases.page=1`, {
     waitUntil: "domcontentloaded",
   });
   const openItem = await openRowMenu(open.caseCode, "Tạo hóa đơn nháp");
@@ -247,7 +247,7 @@ try {
       .route("https://vinvoice.viettel.vn/**", (r) =>
         r.fulfill({ contentType: "text/html", body: "SInvoice" }),
       );
-    await page.goto(`${WEB}/cases-garage?tab=cases`, {
+    await page.goto(`${WEB}/cases-garage?tab=cases&cases.page=1`, {
       waitUntil: "domcontentloaded",
     });
     const search = page

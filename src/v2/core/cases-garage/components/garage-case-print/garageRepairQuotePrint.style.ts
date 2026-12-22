@@ -17,7 +17,8 @@ export const QUOTE_COL_WIDTHS = [
   25.8, 59.1, 151.1, 36.2, 25.2, 55.1, 57.7, 35.1, 60.3, 31.4,
 ];
 const CELL_BOX = "h-[15.7pt] border-black py-[0.45pt] align-middle";
-export const QUOTE_CELL = `${CELL_BOX} border-[0.4pt] px-[0.2pt]`;
+/** `pl` chừa lề trái để chữ không sát vạch bảng. */
+export const QUOTE_CELL = `${CELL_BOX} border-[0.4pt] px-[0.2pt] pl-[1.5pt]`;
 export const QUOTE_CENTER = `${QUOTE_CELL} text-center`;
 export const QUOTE_NUM = `${QUOTE_CELL} pr-[3.3pt] text-right whitespace-nowrap`;
 export const QUOTE_HEAD = `${QUOTE_CELL} h-[18.8pt] text-center font-bold`;
@@ -43,3 +44,13 @@ export const QUOTE_HEADER_VARS = {
 export const SETTLEMENT_COL_WIDTHS = [22, 168, 32, 22, 32, 55, 58, 30, 60, 58];
 /** Bảng chia Nội bộ / Khách hàng / BH / Tổng thành: tổng 479pt, thẳng mép phải cột Tổng thành. */
 export const SETTLEMENT_SPLIT_WIDTHS = [69, 87, 101, 111, 111];
+
+/**
+ * Mẫu "Báo giá sửa chữa" của xe bảo hiểm: 11 cột, tổng 537pt. STT, Tên công việc, ĐVT, SL, %VAT, Đơn giá,
+ * Thành tiền, KHTT, BHTT, Giảm giá, Tổng thành.
+ */
+export const INSURANCE_QUOTE_COL_WIDTHS = [
+  20, 138, 28, 20, 30, 53, 55, 48, 52, 30, 63,
+];
+/** Bảng chia theo bên trả của báo giá bảo hiểm: rộng bằng bảng hạng mục (537pt). */
+export const INSURANCE_QUOTE_SPLIT_WIDTHS = [78, 100, 113, 123, 123];

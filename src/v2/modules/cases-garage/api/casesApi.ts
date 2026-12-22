@@ -63,6 +63,26 @@ const getData = async <T>(
   return data;
 };
 
+interface CaseExcelOptions {
+  lineSet?: GarageCaseLineSet;
+  branchId?: string;
+}
+
+const downloadCaseExcel = async (
+  url: string,
+  { lineSet, branchId }: CaseExcelOptions = {},
+): Promise<{ blob: Blob; fileName: string | null }> => {
+  const res = await v2HttpClient
+    .get<Blob>(url, {
+      responseType: "blob",
+      ...(lineSet ? { params: { lineSet } } : {}),
+      ...branchHeaders(branchId),
+    })
+    .catch(readBlobError);
+  const header: unknown = res.headers?.["content-disposition"];
+  return { blob: res.data, fileName: header ? fileNameOf(header, "") : null };
+};
+
 /** Tab Phiếu dịch vụ và drawer chi tiết. `branchId` là chi nhánh ERP, bỏ trống là mọi chi nhánh. */
 export const casesApi = {
   /** Tạo phiếu nhập tay (đầu phiếu và hạng mục); trả phiếu vừa tạo. */
@@ -77,20 +97,12 @@ export const casesApi = {
    * File Excel "Báo giá sửa chữa" của phiếu đã lưu, server dựng cùng bố cục bản in A4. Phiếu bật hạng mục
    * hóa đơn riêng phải gửi `lineSet` (thiếu là 400). Tên file lấy theo `Content-Disposition`.
    */
-  exportRepairQuote: async (
-    id: string,
-    options: { lineSet?: GarageCaseLineSet; branchId?: string } = {},
-  ): Promise<{ blob: Blob; fileName: string | null }> => {
-    const res = await v2HttpClient
-      .get<Blob>(`${BASE}/${id}/export/repair-quote`, {
-        responseType: "blob",
-        ...(options.lineSet ? { params: { lineSet: options.lineSet } } : {}),
-        ...branchHeaders(options.branchId),
-      })
-      .catch(readBlobError);
-    const header: unknown = res.headers?.["content-disposition"];
-    return { blob: res.data, fileName: header ? fileNameOf(header, "") : null };
-  },
+  exportRepairQuote: (id: string, options?: CaseExcelOptions) =>
+    downloadCaseExcel(`${BASE}/${id}/export/repair-quote`, options),
+
+  /** File Excel "Quyết toán lệnh", cùng quy tắc `lineSet`; phiếu không phải xe bảo hiểm là 400. */
+  exportInsuranceSettlement: (id: string, options?: CaseExcelOptions) =>
+    downloadCaseExcel(`${BASE}/${id}/export/insurance-settlement`, options),
 
   /** Biển số đã từng làm (so khớp bỏ dấu), mỗi biển kèm phiếu gần nhất. */
   plateSuggest: (q: string, limit = 8, branchId?: string) =>

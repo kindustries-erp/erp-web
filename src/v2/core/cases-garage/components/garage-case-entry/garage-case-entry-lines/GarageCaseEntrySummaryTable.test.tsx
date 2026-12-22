@@ -24,8 +24,8 @@ describe("GarageCaseEntrySummaryTable", () => {
 
     const wrap = screen.getByTestId("garage-case-entry-summary-table");
     const cols = wrap.querySelectorAll("colgroup col");
-    // Mặc định không có cột giá vốn
-    expect(cols).toHaveLength(Object.keys(GARAGE_ENTRY_LINE_LAYOUT).length - 1);
+    // Mặc định không có cột giá vốn và GCN
+    expect(cols).toHaveLength(Object.keys(GARAGE_ENTRY_LINE_LAYOUT).length - 2);
     expect(wrap).toHaveTextContent("Sau chiết khấu (trước VAT)");
     expect(wrap).toHaveTextContent("-100.000");
     expect(wrap).toHaveTextContent("900.000");
@@ -156,10 +156,10 @@ describe("GarageCaseEntrySummaryTable", () => {
     const cols = screen
       .getByTestId("garage-case-entry-summary-table")
       .querySelectorAll("colgroup col");
-    expect(cols).toHaveLength(Object.keys(GARAGE_ENTRY_LINE_LAYOUT).length - 4);
+    expect(cols).toHaveLength(Object.keys(GARAGE_ENTRY_LINE_LAYOUT).length - 5);
   });
 
-  it("showCost: thêm cột giá vốn để thẳng cột với bảng Hạng mục", () => {
+  it("showCost: thêm cột giá vốn và GCN để thẳng cột với bảng Hạng mục", () => {
     const record = caseDetail({ origin: "NATIVE" });
     render(
       <GarageCaseEntrySummaryTable

@@ -8,6 +8,8 @@ import {
   QUOTE_PAGE_CSS,
   QUOTE_SHEET,
 } from "./garageRepairQuotePrint.style";
+import { GarageInsuranceQuotePrintSheet } from "./GarageInsuranceQuotePrintSheet";
+import { isGarageInsurancePrint } from "./garageInsuranceSettlementPrint.helper";
 import { GarageRepairQuotePrintFooter } from "./GarageRepairQuotePrintFooter";
 import { GarageRepairQuotePrintHeading } from "./GarageRepairQuotePrintHeading";
 import { GarageRepairQuotePrintInfo } from "./GarageRepairQuotePrintInfo";
@@ -22,8 +24,8 @@ export interface GarageRepairQuotePrintSheetProps {
   invoiceLines?: readonly GarageCaseInvoiceLine[];
 }
 
-/** Bản in A4 "Báo giá sửa chữa" theo mẫu Excel Greenway. Dùng với `react-to-print`. */
-export const GarageRepairQuotePrintSheet = React.forwardRef<
+/** Mẫu cho khách tự trả: hai nhóm hạng mục, tổng tiền và số tiền bằng chữ. */
+const GarageCustomerQuotePrintSheet = React.forwardRef<
   HTMLDivElement,
   GarageRepairQuotePrintSheetProps
 >(({ record, header, invoiceLines }, ref) => {
@@ -62,4 +64,20 @@ export const GarageRepairQuotePrintSheet = React.forwardRef<
     </div>
   );
 });
+GarageCustomerQuotePrintSheet.displayName = "GarageCustomerQuotePrintSheet";
+
+/**
+ * Bản in A4 "Báo giá sửa chữa", dùng với `react-to-print`. Xe bảo hiểm in mẫu tách khách trả và bảo hiểm trả,
+ * xe khác in mẫu cho khách tự trả.
+ */
+export const GarageRepairQuotePrintSheet = React.forwardRef<
+  HTMLDivElement,
+  GarageRepairQuotePrintSheetProps
+>((props, ref) =>
+  isGarageInsurancePrint(props.record) ? (
+    <GarageInsuranceQuotePrintSheet ref={ref} {...props} />
+  ) : (
+    <GarageCustomerQuotePrintSheet ref={ref} {...props} />
+  ),
+);
 GarageRepairQuotePrintSheet.displayName = "GarageRepairQuotePrintSheet";

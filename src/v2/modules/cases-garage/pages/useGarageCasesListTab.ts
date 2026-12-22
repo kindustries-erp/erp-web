@@ -11,6 +11,7 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { toCaseListParams } from "../api/caseListParams";
 import { useCasesListQuery } from "../api/queries/useCasesListQuery";
 import type { CaseListParams } from "../domain/caseQuery.type";
+import { useGarageCaseDefaultFilter } from "../hooks/useGarageCaseDefaultFilter";
 import { useGarageCaseOpenParam } from "../hooks/useGarageCaseOpenParam";
 import { useGarageCaseStatusGroup } from "../hooks/useGarageCaseStatusGroup";
 import type { GarageCasesListTabConfig } from "./garageCasesListTab.config";
@@ -65,10 +66,15 @@ export function useGarageCasesListTab({
   const { statusGroup, setStatusGroup } = useGarageCaseStatusGroup(
     config.tabKey,
   );
+  const { initialQuery, rememberQuery, resetKey } = useGarageCaseDefaultFilter(
+    config.tabKey,
+    statusGroup,
+    config.hasDefaultFilter,
+  );
   const [selectedKeys, setSelectedKeys] = React.useState<string[]>([]);
   React.useEffect(() => {
     setSelectedKeys([]);
-  }, [statusGroup]);
+  }, [resetKey]);
   const { caseSource } = config;
   const tableParams = React.useRef<CaseListParams>({ caseSource });
   const getTableParams = React.useCallback(() => tableParams.current, []);
@@ -131,7 +137,8 @@ export function useGarageCasesListTab({
   const tab: V2ModuleListTab<GarageCaseListItem> = React.useMemo(
     () => ({
       key: config.tabKey,
-      resetKey: statusGroup,
+      resetKey,
+      initialQuery,
       label: t(config.labelKey, config.labelFallback),
       kind: "list",
       table: {
@@ -153,6 +160,7 @@ export function useGarageCasesListTab({
         toolbar,
       },
       useData: (query) => {
+        React.useEffect(() => rememberQuery(query), [query]);
         const params = React.useMemo(
           () => toCaseListParams(query, statusGroup, caseSource),
           [query],
@@ -177,6 +185,9 @@ export function useGarageCasesListTab({
       config.tableId,
       caseSource,
       statusGroup,
+      initialQuery,
+      rememberQuery,
+      resetKey,
       t,
       columns,
       rowActions,

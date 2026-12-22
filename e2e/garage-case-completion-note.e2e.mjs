@@ -3,7 +3,7 @@
 //    chuyển sang Đang sửa.
 // B. Drawer chi tiết: "Chuyển trạng thái" → "Hoàn thành" mở modal ghi chú. "Quay lại" không gửi PATCH;
 //    nhập ghi chú rồi "Hoàn thành" gửi PATCH status kèm `completionNote`, API lưu đúng.
-// C. In "Báo giá sửa chữa": khung in (#printWindow) có dòng "Ghi chú: <nội dung>".
+// C. Phiếu đã Hoàn thành: menu In báo giá không còn "Báo giá sửa chữa" và "Xuất Excel báo giá".
 // D. File Excel báo giá (GET export/repair-quote) có "Ghi chú: <nội dung>".
 // E. Drawer tạo phiếu mới: gõ biển số của phiếu thử, chọn gợi ý thì hiện khung "Ghi chú lần trước" dưới
 //    Yêu cầu của khách; bấm mã phiếu cũ mở drawer chi tiết chồng lên, form tạo vẫn giữ biển số. Không lưu.
@@ -167,20 +167,20 @@ try {
     `${saved.data?.status} | ${saved.data?.completionNote}`,
   );
 
-  // ---------- C. bản in PDF ----------
+  // ---------- C. menu In báo giá ----------
   await page.waitForTimeout(1200);
-  await page.getByRole("button", { name: "In báo giá" }).first().click();
-  await page.getByText("Báo giá sửa chữa", { exact: true }).last().click();
-  const printed = page
-    .frameLocator("#printWindow")
-    .locator("[data-testid=print-quote-completion-note]");
-  await printed.waitFor({ state: "attached" });
-  const printedText = (await printed.textContent()) ?? "";
-  check(
-    "C1 bản in có dòng Ghi chú",
-    printedText.includes(`Ghi chú: ${note}`),
-    printedText,
-  );
+  const printMenu = page.getByRole("button", { name: "In báo giá" }).first();
+  await printMenu.click();
+  await page
+    .getByText("Lợi nhuận dự kiến", { exact: true })
+    .last()
+    .waitFor({ state: "visible" });
+  const quoteItems = await page
+    .getByText(/^(Báo giá sửa chữa|Xuất Excel báo giá)$/)
+    .locator("visible=true")
+    .count();
+  check("C1 Hoàn thành thì ẩn các mục báo giá", quoteItems === 0, quoteItems);
+  await printMenu.click();
 
   // ---------- D. file Excel ----------
   const xlsx = await fetch(

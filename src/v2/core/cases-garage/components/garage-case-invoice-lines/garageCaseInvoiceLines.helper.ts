@@ -52,6 +52,7 @@ export function createGarageInvoiceLinesState(
       lineDiscountAmount: item.lineDiscountAmount ?? null,
       laborHours: null,
       unitCost: null,
+      isOutsourced: false,
     } satisfies GarageCaseEntryLineDraft;
   });
   return { drafts, sources };

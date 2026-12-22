@@ -27,6 +27,18 @@ describe("GarageItemView", () => {
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
   });
 
+  it("dịch vụ gia công ngoài ghi rõ ở dòng Loại", () => {
+    render(
+      <GarageItemView
+        form={{ ...emptyGarageItemForm(), itemType: "DV", isOutsourced: true }}
+        t={t}
+      />,
+    );
+    expect(
+      screen.getByText("DV · DV · Gia công ngoài (GCN)"),
+    ).toBeInTheDocument();
+  });
+
   it("trường trống và chưa có giá hiện gạch ngang", () => {
     render(
       <GarageItemView

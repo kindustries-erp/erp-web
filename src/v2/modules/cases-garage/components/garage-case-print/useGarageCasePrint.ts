@@ -4,7 +4,7 @@ import {
   buildGarageCaseDraftPreview,
   GarageCaseLineSet,
   GarageCasePrintKind,
-  isGarageInsurancePrint,
+  isGarageCasePrintExcel,
   type GarageCaseDetail,
   type GarageCaseEntryDraft,
   type GarageCaseInvoiceLine,
@@ -21,6 +21,7 @@ const TITLE_PREFIX: Record<GarageCasePrintKind, string> = {
   [GarageCasePrintKind.EXPECTED_PROFIT]: "LoiNhuanDuKien",
   [GarageCasePrintKind.INSURANCE_SETTLEMENT]: "QuyetToanLenh",
   [GarageCasePrintKind.REPAIR_QUOTE_EXCEL]: "BaoGiaSuaChua",
+  [GarageCasePrintKind.INSURANCE_SETTLEMENT_EXCEL]: "QuyetToanLenh",
 };
 
 /** Loại in có hai bộ dòng (thực làm, xuất hóa đơn) khi phiếu bật hạng mục hóa đơn riêng. */
@@ -28,6 +29,7 @@ const LINE_SET_KINDS = new Set<GarageCasePrintKind>([
   GarageCasePrintKind.REPAIR_QUOTE,
   GarageCasePrintKind.INSURANCE_SETTLEMENT,
   GarageCasePrintKind.REPAIR_QUOTE_EXCEL,
+  GarageCasePrintKind.INSURANCE_SETTLEMENT_EXCEL,
 ]);
 
 const showError = (title: string) =>
@@ -41,11 +43,10 @@ export interface GarageCasePrintChoice {
 
 /**
  * In báo giá của phiếu: chọn loại bản in rồi mở hộp thoại in đúng một lần mỗi lần bấm. Có bản nháp (đang tạo
- * hoặc sửa) thì in từ bản nháp, không cần lưu trước; `record` trả về là phiếu dùng để in. Loại
- * `REPAIR_QUOTE_EXCEL` không in mà tải file Excel báo giá server dựng từ phiếu đã lưu (`saved`, hoặc `target`
- * khi phiếu vừa tải chưa kịp vào state). Phiếu bật "Xuất hóa đơn theo hạng mục riêng" thì báo giá (A4 và Excel)
- * phải chọn bộ dòng trước (`choice`); in theo dịch vụ xuất hóa đơn lấy dòng từ `GET :id/invoice-lines`.
- * Quyết toán lệnh chỉ in được với phiếu xe bảo hiểm; phiếu khác báo lỗi, không in.
+ * hoặc sửa) thì in từ bản nháp, không cần lưu trước; `record` trả về là phiếu dùng để in. Hai
+ * loại Excel (báo giá, quyết toán) không in mà tải file server dựng từ phiếu đã lưu (`saved`, hoặc `target`
+ * khi phiếu vừa tải chưa kịp vào state). Phiếu bật "Xuất hóa đơn theo hạng mục riêng" thì báo giá và quyết toán
+ * (A4 và Excel) phải chọn bộ dòng trước (`choice`); in theo dịch vụ xuất hóa đơn lấy dòng từ `GET :id/invoice-lines`.
  */
 export function useGarageCasePrint(
   saved?: GarageCaseDetail,
@@ -82,15 +83,22 @@ export function useGarageCasePrint(
   }, [request, handlePrint]);
 
   const exportExcel = React.useCallback(
-    (source: GarageCaseDetail, lineSet?: GarageCaseLineSet) => {
+    (
+      next: GarageCasePrintKind,
+      source: GarageCaseDetail,
+      lineSet?: GarageCaseLineSet,
+    ) => {
       const suffix = lineSet === GarageCaseLineSet.INVOICE ? "_HoaDon" : "";
-      return casesApi
-        .exportRepairQuote(source.id, { lineSet })
+      const download =
+        next === GarageCasePrintKind.INSURANCE_SETTLEMENT_EXCEL
+          ? casesApi.exportInsuranceSettlement
+          : casesApi.exportRepairQuote;
+      return download(source.id, { lineSet })
         .then(({ blob, fileName }) =>
           saveBlob(
             blob,
             fileName ||
-              `BaoGiaSuaChua_${source.caseCode ?? source.id}${suffix}.xlsx`,
+              `${TITLE_PREFIX[next]}_${source.caseCode ?? source.id}${suffix}.xlsx`,
           ),
         )
         .catch((error: unknown) =>
@@ -99,7 +107,7 @@ export function useGarageCasePrint(
               error,
               t(
                 "v2.garageCasePrint.menu.excelFailed",
-                "Không xuất được file Excel báo giá",
+                "Không xuất được file Excel",
               ),
             ),
           ),
@@ -138,8 +146,8 @@ export function useGarageCasePrint(
     const { kind: next, source } = choice;
     setChoosing(true);
     try {
-      if (next === GarageCasePrintKind.REPAIR_QUOTE_EXCEL)
-        await exportExcel(source, lineSet);
+      if (isGarageCasePrintExcel(next))
+        await exportExcel(next, source, lineSet);
       else if (lineSet === GarageCaseLineSet.INVOICE)
         await printInvoiceLines(source, next);
       else printSheet(next);
@@ -159,30 +167,17 @@ export function useGarageCasePrint(
   const print = React.useCallback(
     (next: GarageCasePrintKind, target?: GarageCaseDetail) => {
       const source = target ?? saved;
-      const insuranceSource = target ?? record;
-      if (
-        next === GarageCasePrintKind.INSURANCE_SETTLEMENT &&
-        !(insuranceSource && isGarageInsurancePrint(insuranceSource))
-      ) {
-        showError(
-          t(
-            "v2.garageCasePrint.menu.notInsurance",
-            "Phiếu không phải xe bảo hiểm nên không in được Quyết toán lệnh",
-          ),
-        );
-        return;
-      }
       if (source?.separateInvoiceLines && LINE_SET_KINDS.has(next)) {
         setChoice({ kind: next, source });
         return;
       }
-      if (next !== GarageCasePrintKind.REPAIR_QUOTE_EXCEL) {
+      if (!isGarageCasePrintExcel(next)) {
         printSheetRef.current(next);
         return;
       }
-      if (source?.id) void exportExcel(source);
+      if (source?.id) void exportExcel(next, source);
     },
-    [saved, record, exportExcel, t],
+    [saved, exportExcel],
   );
 
   return {
@@ -190,8 +185,6 @@ export function useGarageCasePrint(
     kind,
     print,
     record,
-    /** Phiếu đang in là xe bảo hiểm: hiện mục Quyết toán lệnh. */
-    insurance: Boolean(record && isGarageInsurancePrint(record)),
     /** Dòng hóa đơn của lần in hiện tại (chỉ khi chọn in theo dịch vụ xuất hóa đơn). */
     invoiceLines: request?.invoiceLines,
     lineSetChoice: {

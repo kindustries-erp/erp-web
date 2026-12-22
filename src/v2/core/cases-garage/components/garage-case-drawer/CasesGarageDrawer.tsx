@@ -120,6 +120,7 @@ export function CasesGarageDrawer(props: CasesGarageDrawerProps) {
         t,
         (createMode || caseRecord) && !loading ? props.print : undefined,
         editing,
+        createMode ? undefined : caseRecord?.status,
       )}
       actionDropdownTriggerLabel={t(
         "v2.garageCasePrint.menu.trigger",
