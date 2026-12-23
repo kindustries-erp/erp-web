@@ -75,7 +75,7 @@ export const v2Vi = {
         garageDebtsLegacy: "Công nợ garage (legacy)",
         garageCustomerProfiles: "Khách hàng garage",
         garageCustomerCare: "Chăm sóc khách Zalo",
-        garageCashflow: "Tài chính garage",
+        garageCashflow: "Kế toán Garage",
         cashflowManagement: "Sao kê & sổ quỹ",
         garageOpexLegacy: "Chi phí vận hành Garage (legacy)",
         garageOpex: "Chi phí vận hành Garage",

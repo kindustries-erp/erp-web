@@ -14,7 +14,7 @@ export const garageIntentsEn = {
     question: "Collect from customers, pay for the workshop",
     keywords: ["receipt", "payment voucher", "garage debts"],
     steps: [
-      "Open “Garage finance”.",
+      "Open “Garage accounting”.",
       "Create a receipt or a payment and pick the related service ticket to settle its debt.",
       "Save the voucher. Customer and supplier debts update from it.",
     ],

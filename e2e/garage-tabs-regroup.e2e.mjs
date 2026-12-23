@@ -107,7 +107,7 @@ await step(
   "A1 chip: Tổng quan, Tiếp nhận xe, Phiếu dịch vụ, Tiến độ xưởng",
   async () => {
     await openPage("/cases-garage");
-    const names = ["Tổng quan", "Phiếu dịch vụ", "Tiến độ xưởng"];
+    const names = ["Phiếu dịch vụ", "Tiến độ xưởng", "Tổng quan"];
     const found = await Promise.all(names.map((n) => visible(chip(n))));
     check("A1 chip trang Hoạt động garage", found.every(Boolean), found.join());
   },
@@ -170,38 +170,58 @@ await step(
   },
 );
 
-// ---------- B. Tài chính Garage ----------
+// ---------- B. Kế toán Garage ----------
 await step("B1 chip thu chi và công nợ", async () => {
   await openPage("/cashflow-garage");
-  const names = ["Tổng quan", "Phiếu thu chi", "Phải thu", "Phải trả"];
+  const names = [
+    "Tổng quan",
+    "Thu chi",
+    "Công nợ phải thu",
+    "Công nợ phải trả",
+    "Chi phí vận hành",
+  ];
   const found = await Promise.all(names.map((n) => visible(chip(n))));
-  check("B1 4 chip", found.every(Boolean), found.join());
+  check("B1 5 chip", found.every(Boolean), found.join());
+  const order = await page.getByRole("tab").allInnerTexts();
+  const at = (name) => order.findIndex((text) => text.trim().startsWith(name));
   check(
-    "B1b mặc định mở Phiếu thu chi (có nút tạo phiếu)",
+    "B1a thứ tự: Tổng quan, Thu chi, công nợ, rồi Chi phí vận hành",
+    names.every((name, i) => i === 0 || at(name) > at(names[i - 1])),
+    order.map((text) => text.trim().split("\n")[0]).join(" | "),
+  );
+  check(
+    "B1c tiêu đề trang là Kế toán Garage",
+    await visible(page.getByRole("heading", { name: "Kế toán Garage" })),
+  );
+  check(
+    "B1b mặc định mở Thu chi (có nút tạo phiếu)",
     await visible(page.getByTestId("garage-cashflow-create")),
   );
 });
-await step("B2 tab Phải thu: nút công nợ thay nút tạo phiếu", async () => {
-  await chip("Phải thu").click();
-  await page.waitForTimeout(1500);
-  check(
-    "B2a URL tab=receivable",
-    params().get("tab") === "receivable",
-    search(),
-  );
-  check(
-    "B2b có nút Xem theo",
-    await visible(page.getByRole("button", { name: /^\s*Xem theo/ }).first()),
-  );
-  check(
-    "B2c có nút Xuất công nợ",
-    await visible(page.getByTestId("debts-garage-export")),
-  );
-  check(
-    "B2d không có nút tạo phiếu thu chi",
-    !(await visible(page.getByTestId("garage-cashflow-create"))),
-  );
-});
+await step(
+  "B2 tab Công nợ phải thu: nút công nợ thay nút tạo phiếu",
+  async () => {
+    await chip("Công nợ phải thu").click();
+    await page.waitForTimeout(1500);
+    check(
+      "B2a URL tab=receivable",
+      params().get("tab") === "receivable",
+      search(),
+    );
+    check(
+      "B2b có nút Xem theo",
+      await visible(page.getByRole("button", { name: /^\s*Xem theo/ }).first()),
+    );
+    check(
+      "B2c có nút Xuất công nợ",
+      await visible(page.getByTestId("debts-garage-export")),
+    );
+    check(
+      "B2d không có nút tạo phiếu thu chi",
+      !(await visible(page.getByTestId("garage-cashflow-create"))),
+    );
+  },
+);
 await step("B3 Xem theo Khách hàng: URL ghi groupBy", async () => {
   await page
     .getByRole("button", { name: /^\s*Xem theo/ })
@@ -310,10 +330,10 @@ await step(
 );
 
 await step(
-  "D2 Phiếu thu chi: badge số phiếu, dự thu, dự chi trong tooltip",
+  "D2 Thu chi: badge số phiếu, dự thu, dự chi trong tooltip",
   async () => {
-    const tip = await tooltipTexts(chip("Phiếu thu chi"));
-    const cnt = tip.match(/Phiếu thu chi \((\d+(?:\.\d{3})*) phiếu\)/);
+    const tip = await tooltipTexts(chip("Thu chi"));
+    const cnt = tip.match(/Thu chi \((\d+(?:\.\d{3})*) phiếu\)/);
     check("D2a tooltip có số phiếu", !!cnt, tip.slice(0, 160));
     const kpi = await page.getByTestId("garage-cashflow-overview").innerText();
     check(
@@ -330,28 +350,25 @@ await step(
   },
 );
 
-await step(
-  "D3 Phiếu thu chi: danh sách có phiếu dự thu sau backfill",
-  async () => {
-    await openPage("/cashflow-garage?tab=vouchers");
-    await visible(page.getByTestId("garage-cashflow-create"));
-    await page.waitForTimeout(1500);
-    const body = await page.getByRole("tabpanel").first().innerText();
-    check("D3 bảng Phiếu thu chi có dòng Dự thu", /Dự thu/.test(body));
-    await shot("D3-vouchers");
-  },
-);
+await step("D3 Thu chi: danh sách có phiếu dự thu sau backfill", async () => {
+  await openPage("/cashflow-garage?tab=vouchers");
+  await visible(page.getByTestId("garage-cashflow-create"));
+  await page.waitForTimeout(1500);
+  const body = await page.getByRole("tabpanel").first().innerText();
+  check("D3 bảng Thu chi có dòng Dự thu", /Dự thu/.test(body));
+  await shot("D3-vouchers");
+});
 
-await step("D4 Công nợ: chip Phải thu/Phải trả có tooltip đủ số", async () => {
+await step("D4 Công nợ: chip phải thu, phải trả có tooltip đủ số", async () => {
   await openPage("/cashflow-garage?tab=receivable");
   await visible(page.getByTestId("debts-garage-export"));
-  const tipR = await tooltipTexts(chip("Phải thu"));
+  const tipR = await tooltipTexts(chip("Công nợ phải thu"));
   check(
     "D4a Phải thu có Còn phải thu đủ số",
     new RegExp(`Còn phải thu:\\s*${FULL_MONEY} ₫`).test(tipR),
     tipR.slice(0, 160),
   );
-  const tipP = await tooltipTexts(chip("Phải trả"));
+  const tipP = await tooltipTexts(chip("Công nợ phải trả"));
   check(
     "D4b Phải trả có Còn phải trả đủ số",
     new RegExp(`Còn phải trả:\\s*${FULL_MONEY} ₫`).test(tipP),
@@ -460,6 +477,128 @@ for (const [path, modules] of REFRESH_PAGES) {
     );
   });
 }
+
+// ---------- G. Sắp lại tab ba trang Garage (KINDU-6044) ----------
+const tabNames = async () =>
+  (await page.getByRole("tab").locator("visible=true").allInnerTexts()).map(
+    (text) => text.trim().split("\n")[0],
+  );
+const inOrder = (names, wanted) => {
+  const at = wanted.map((name) => names.findIndex((n) => n.startsWith(name)));
+  return at.every((pos, i) => pos >= 0 && (i === 0 || pos > at[i - 1]));
+};
+await step("G1 Hoạt động Garage: chip theo đường đi của xe", async () => {
+  await openPage("/cases-garage");
+  await visible(chip("Phiếu dịch vụ"));
+  const names = await tabNames();
+  check(
+    "G1a thứ tự Tiếp nhận xe, Phiếu dịch vụ, Tiến độ xưởng, Tổng quan",
+    inOrder(names, [
+      "Tiếp nhận xe",
+      "Phiếu dịch vụ",
+      "Tiến độ xưởng",
+      "Tổng quan",
+    ]),
+    names.join(" | "),
+  );
+  check(
+    "G1b không còn chip Phiếu dịch vụ OJ",
+    !names.some((name) => /OJ/.test(name)),
+    names.join(" | "),
+  );
+  check(
+    "G1c URL chưa có tab thì vẫn mở Tổng quan",
+    (await chip("Tổng quan").getAttribute("aria-selected")) === "true",
+  );
+  await chip("Phiếu dịch vụ").click();
+  const source = page
+    .getByRole("tablist", { name: "Nguồn phiếu" })
+    .locator("visible=true")
+    .first();
+  await source.getByRole("tab", { name: "OJ" }).click();
+  await page.waitForTimeout(1500);
+  check(
+    "G1d chọn nguồn OJ: URL tab=oj, chip Phiếu dịch vụ vẫn sáng",
+    params().get("tab") === "oj" &&
+      (await chip("Phiếu dịch vụ").getAttribute("aria-selected")) === "true",
+    search(),
+  );
+  await shot("G1-cases-source-oj");
+});
+await step("G2 Mua hàng Garage: tab Tổng quan đứng đầu", async () => {
+  await openPage("/garage-procurement?tab=overview");
+  await visible(page.getByTestId("garage-procurement-overview"));
+  const names = await tabNames();
+  check(
+    "G2a thứ tự Tổng quan, Đề nghị mua hàng, Đơn mua hàng",
+    inOrder(names, ["Tổng quan", "Đề nghị mua hàng", "Đơn mua hàng"]),
+    names.join(" | "),
+  );
+  await page.waitForTimeout(1500);
+  const cards = await Promise.all(
+    ["pending", "receiving", "paying"].map((key) =>
+      page.getByTestId(`overview-${key}`).innerText(),
+    ),
+  );
+  check(
+    "G2b ba thẻ việc còn dở đều có số",
+    cards.every((text) => /\d/.test(text)),
+    cards.map((text) => text.replace(/\s+/g, " ").slice(0, 60)).join(" | "),
+  );
+  await shot("G2-procurement-overview");
+  await page.getByTestId("overview-receiving").getByRole("button").click();
+  await page.waitForTimeout(1000);
+  check(
+    "G2c nút trên thẻ mở tab Đơn mua hàng",
+    params().get("tab") === "orders",
+    search(),
+  );
+  await openPage("/garage-procurement");
+  await visible(chip("Đề nghị mua hàng"));
+  check(
+    "G2d URL chưa có tab thì vẫn mở Đề nghị mua hàng",
+    (await chip("Đề nghị mua hàng").getAttribute("aria-selected")) === "true",
+    search(),
+  );
+});
+await step("G3 Kế toán Garage: tab Chi phí vận hành", async () => {
+  await openPage("/cashflow-garage?tab=opex");
+  check(
+    "G3a tab Chi phí vận hành mở bảng chi phí, có nút Thêm chi phí và Xuất Excel",
+    (await visible(page.getByTestId("opex-garage-export"))) &&
+      (await chip("Chi phí vận hành").getAttribute("aria-selected")) === "true",
+  );
+  check(
+    "G3b không còn nút tạo phiếu thu chi ở tab này",
+    !(await visible(page.getByTestId("garage-cashflow-create"))),
+  );
+  await shot("G3-accounting-opex");
+  await chip("Thu chi").click();
+  await page.waitForTimeout(1000);
+  check(
+    "G3c sang Thu chi: nút của chi phí biến mất, nút tạo phiếu trở lại",
+    (await visible(page.getByTestId("garage-cashflow-create"))) &&
+      (await page.getByTestId("opex-garage-export").count()) === 0,
+  );
+});
+await step("G4 URL cũ /garage-opex chuyển về tab mới", async () => {
+  await openPage("/garage-opex");
+  await page.waitForURL(/cashflow-garage/, { timeout: 15000 });
+  await page.waitForTimeout(1000);
+  check(
+    "G4a /garage-opex chuyển sang /cashflow-garage?tab=opex",
+    new URL(page.url()).pathname === "/cashflow-garage" &&
+      params().get("tab") === "opex",
+    page.url(),
+  );
+  check(
+    "G4b menu Garage không còn mục Chi phí vận hành Garage riêng, có mục Kế toán Garage",
+    (await page
+      .getByText("Chi phí vận hành Garage", { exact: true })
+      .locator("visible=true")
+      .count()) === 0 && (await visible(menu("Kế toán Garage"))),
+  );
+});
 
 await browser.close();
 const failed = results.filter((r) => !r.pass);

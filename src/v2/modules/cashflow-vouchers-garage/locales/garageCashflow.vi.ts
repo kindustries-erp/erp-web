@@ -1,11 +1,13 @@
 export const garageCashflowVi = {
   page: {
-    title: "Tài chính Garage",
+    title: "Kế toán Garage",
     subtitle: "Lập phiếu, duyệt, trừ công nợ; theo dõi phải thu, phải trả",
   },
   tabs: {
     overview: "Tổng quan",
-    vouchers: "Phiếu thu chi",
+    vouchers: "Thu chi",
+    receivable: "Công nợ phải thu",
+    payable: "Công nợ phải trả",
     stats: {
       thisWeek: "Tuần này",
       periodGroup: "Trong kỳ",

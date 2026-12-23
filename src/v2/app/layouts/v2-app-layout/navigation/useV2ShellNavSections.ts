@@ -54,6 +54,7 @@ function buildShellNavItems(
       continue;
     }
     if (!can(def.permission)) continue;
+    if (def.hiddenWhen && can(def.hiddenWhen)) continue;
     const isV2 = Boolean(def.isV2 || def.id.endsWith("-v2"));
     result.push({
       id: def.id,

@@ -75,7 +75,7 @@ export const v2En: V2Dictionary = {
         garageDebtsLegacy: "Garage Debts (legacy)",
         garageCustomerProfiles: "Garage customers",
         garageCustomerCare: "Zalo customer care",
-        garageCashflow: "Garage finance",
+        garageCashflow: "Garage accounting",
         cashflowManagement: "Statements & cash books",
         garageOpexLegacy: "Garage Opex (legacy)",
         garageOpex: "Garage Opex",

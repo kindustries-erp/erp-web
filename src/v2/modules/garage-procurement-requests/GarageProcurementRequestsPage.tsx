@@ -21,6 +21,7 @@ import {
   useGarageProcurementListStates,
 } from "./GarageProcurementRequestsPage.hook";
 import { useGarageProcurementPageActions } from "./GarageProcurementRequestsPage.actions";
+import { garageProcurementHeading } from "./GarageProcurementRequestsPage.heading";
 import { buildGarageProcurementTabs } from "./GarageProcurementRequestsPage.tabs";
 import { GarageOrderOverlays } from "./GarageProcurementRequestsPage.orderOverlays";
 import { GarageRequestOverlays } from "./GarageProcurementRequestsPage.requestOverlays";
@@ -87,6 +88,7 @@ function GarageProcurementRequestsContent({
         onOpenOrder: ordersState.openView,
         requestStat: buildRequestChipStat(requestStats, t),
         orderStat: buildOrderChipStat(orderStats, t),
+        requestStats,
       }),
     [
       orderStats,
@@ -114,22 +116,7 @@ function GarageProcurementRequestsContent({
 
   return (
     <V2ModulePage<any>
-      title={
-        isOrders
-          ? t("v2.garageProcurementOrders.title", "Đơn mua hàng Garage")
-          : t("v2.garageProcurementRequests.title", "Đề nghị mua hàng Garage")
-      }
-      description={
-        isOrders
-          ? t(
-              "v2.garageProcurementOrders.description",
-              "Đơn mua phụ tùng cho garage, nhận hàng qua phiếu nhập kho",
-            )
-          : t(
-              "v2.garageProcurementRequests.description",
-              "Đề nghị mua phụ tùng, duyệt trước khi lập đơn mua",
-            )
-      }
+      {...garageProcurementHeading(t, activeTab)}
       icon={currentIcon}
       tabs={tabs}
       onRefresh={refreshStats}

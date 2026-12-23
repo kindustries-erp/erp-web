@@ -174,6 +174,26 @@ describe("useV2ShellNavSections", () => {
     );
   });
 
+  it("Chi phí vận hành Garage: ẩn với người mở được Kế toán Garage, còn lại vẫn có mục riêng", () => {
+    mockAuthState.employee = { email: "ai-test-tao@example.com" };
+    const garageIds = () => {
+      const { result } = renderHook(() => useV2ShellNavSections());
+      return flattenIds(
+        result.current.find((s) => s.id === "sec-garage")?.items ?? [],
+      );
+    };
+    mockAuthState.effectivePermissions = [
+      { collection: "garage", actions: ["read"] },
+    ];
+    expect(garageIds()).toContain("garage-opex");
+    mockAuthState.effectivePermissions = [
+      { collection: "garage", actions: ["read"] },
+      { collection: "garage_cashflow", actions: ["read"] },
+    ];
+    expect(garageIds()).toContain("cashflow-garage");
+    expect(garageIds()).not.toContain("garage-opex");
+  });
+
   it("marks V2 garage pages with isV2 while keeping V1 garage pages unmarked", () => {
     mockAuthState.employee = { email: "admin@liouni.com" };
     mockAuthState.effectivePermissions = [{ collection: "*", actions: ["*"] }];
@@ -193,7 +213,6 @@ describe("useV2ShellNavSections", () => {
       "garage-customer-profiles",
       "garage-customer-care",
       "cashflow-garage",
-      "garage-opex",
       "garage-procurement",
       "garage-stock-vouchers",
       "garage-stock-balances",

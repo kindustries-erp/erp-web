@@ -7,6 +7,11 @@ import {
 export const garageCasesPageLocale: V2ModuleLocale = {
   vi: {
     title: "Hoạt động garage",
+    source: {
+      label: "Nguồn phiếu",
+      regular: "Garage",
+      oj: "OJ",
+    },
     tabs: {
       overview: "Tổng quan",
       cases: "Phiếu dịch vụ",
@@ -102,6 +107,11 @@ export const garageCasesPageLocale: V2ModuleLocale = {
   },
   en: {
     title: "Garage activities",
+    source: {
+      label: "Case source",
+      regular: "Garage",
+      oj: "OJ",
+    },
     tabs: {
       overview: "Overview",
       cases: "Service cases",

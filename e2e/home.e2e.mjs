@@ -12,15 +12,19 @@ const SHOTS = fileURLToPath(new URL("./.artifacts/home/", import.meta.url));
 mkdirSync(SHOTS, { recursive: true });
 
 const ALL = [{ resource: "*", action: "*" }];
-const GARAGE = ["garage", "garage_cashflow", "garage_debts"].map((resource) => ({
-  resource,
-  action: "read",
-}));
+const GARAGE = ["garage", "garage_cashflow", "garage_debts"].map(
+  (resource) => ({
+    resource,
+    action: "read",
+  }),
+);
 
 const results = [];
 const check = (step, pass, detail = "") => {
   results.push(!!pass);
-  console.log(`${pass ? "PASS" : "FAIL"}  ${step}${detail ? ` — ${detail}` : ""}`);
+  console.log(
+    `${pass ? "PASS" : "FAIL"}  ${step}${detail ? ` — ${detail}` : ""}`,
+  );
 };
 
 const browser = await chromium.launch({
@@ -29,7 +33,13 @@ const browser = await chromium.launch({
   args: ["--no-sandbox"],
 });
 
-async function openAs({ email, permissions, width = 1366, height = 768, preferences }) {
+async function openAs({
+  email,
+  permissions,
+  width = 1366,
+  height = 768,
+  preferences,
+}) {
   const context = await browser.newContext({
     viewport: { width, height },
     hasTouch: width < 768,
@@ -98,10 +108,17 @@ const waitHomeReady = async (page) => {
 };
 
 // A. Nhân viên thường: đăng nhập vào /, bấm thẻ có quyền, thẻ khóa không điều hướng
-const staff = await openAs({ email: "staff@greenwayauto.vn", permissions: GARAGE });
+const staff = await openAs({
+  email: "staff@greenwayauto.vn",
+  permissions: GARAGE,
+});
 try {
   await login(staff.page);
-  check("A1 đăng nhập vào trang chủ /", await waitPath(staff.page, "/"), pathOf(staff.page));
+  check(
+    "A1 đăng nhập vào trang chủ /",
+    await waitPath(staff.page, "/"),
+    pathOf(staff.page),
+  );
   await waitHomeReady(staff.page);
   await staff.page.screenshot({ path: SHOTS + "home-desktop.png" });
 
@@ -162,19 +179,36 @@ try {
   // Thẻ khóa bấm không điều hướng khỏi / (search để hiện HomeLaneList)
   const searchInput = staff.page.getByRole("textbox", { name: "Tìm trang" });
   await searchInput.fill("bom");
-  await staff.page.getByTestId("home-card-erp-bom").locator("button").first().click();
-  await staff.page.locator('[data-v2-sheet-overlay="true"]').waitFor({ state: "visible" });
+  await staff.page
+    .getByTestId("home-card-erp-bom")
+    .locator("button")
+    .first()
+    .click();
+  await staff.page
+    .locator('[data-v2-sheet-overlay="true"]')
+    .waitFor({ state: "visible" });
   check("A2 thẻ khóa mở hướng dẫn, không rời /", pathOf(staff.page) === "/");
-  await staff.page.getByRole("dialog").getByRole("button", { name: /Close drawer|Đóng/i }).first().click();
-  await staff.page.locator('[data-v2-sheet-overlay="true"]').waitFor({ state: "hidden" });
+  await staff.page
+    .getByRole("dialog")
+    .getByRole("button", { name: /Close drawer|Đóng/i })
+    .first()
+    .click();
+  await staff.page
+    .locator('[data-v2-sheet-overlay="true"]')
+    .waitFor({ state: "hidden" });
   await searchInput.fill("");
 
   // Garage là đơn vị con có quy trình riêng: bấm trên sơ đồ mở trang quy trình của Garage
   const garageCase = staff.page.locator(
     '.react-flow__node[data-id="reception/cases-garage"]',
   );
-  await staff.page.getByTestId("ecosystem-node-sec-garage").locator("h3").click();
-  await garageCase.waitFor({ state: "visible", timeout: 10000 }).catch(() => {});
+  await staff.page
+    .getByTestId("ecosystem-node-sec-garage")
+    .locator("h3")
+    .click();
+  await garageCase
+    .waitFor({ state: "visible", timeout: 10000 })
+    .catch(() => {});
   check(
     "A3 bấm Garage trên sơ đồ mở quy trình con của Garage",
     (await garageCase.isVisible()) &&
@@ -199,7 +233,10 @@ try {
   await login(admin.page);
   await waitPath(admin.page, "/");
   await waitHomeReady(admin.page);
-  await admin.page.getByTestId("ecosystem-node-sec-garage").locator("h3").click();
+  await admin.page
+    .getByTestId("ecosystem-node-sec-garage")
+    .locator("h3")
+    .click();
   await admin.page
     .locator('.react-flow__node[data-id="reception/cases-garage"]')
     .locator("a")
@@ -207,7 +244,11 @@ try {
     .click();
   await waitPath(admin.page, "/cases-garage");
   await admin.page.getByRole("button", { name: "Trang chủ" }).first().click();
-  check("B1 bấm Trang chủ từ trang con về /", await waitPath(admin.page, "/"), pathOf(admin.page));
+  check(
+    "B1 bấm Trang chủ từ trang con về /",
+    await waitPath(admin.page, "/"),
+    pathOf(admin.page),
+  );
 } finally {
   await admin.close();
 }
@@ -217,7 +258,10 @@ const none = await openAs({ email: "none@greenwayauto.vn", permissions: [] });
 try {
   await login(none.page);
   await none.page.getByText("403").first().waitFor();
-  check("C1 user không có quyền thấy 403", await none.page.getByText("403").first().isVisible());
+  check(
+    "C1 user không có quyền thấy 403",
+    await none.page.getByText("403").first().isVisible(),
+  );
 } finally {
   await none.close();
 }

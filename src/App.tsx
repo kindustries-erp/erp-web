@@ -47,6 +47,7 @@ import { resolvePublicTool } from "@/v2/app/router/publicTools.config";
 import { resolvePublicDeckKey } from "@/v2/app/router/publicDecks.config";
 import { resolveLandingPage } from "@/v2/app/layouts/v2-app-layout/navigation/defaultPermittedPage";
 import { V2NavigationActionProvider } from "@/v2/shared/context/V2NavigationActionContext";
+import { redirectAppPath } from "@/core/config/appStore/redirectAppPath";
 
 type PageLoader = () => Promise<unknown>;
 
@@ -140,13 +141,16 @@ const CustomerCareGarageV2Page = lazy(() =>
   })),
 );
 
-const OpexGarageV2Page = lazy(() =>
-  import("@/v2/modules/operating-expenses-garage").then((m) => ({
-    default: m.OpexGarageListPage,
+/** URL cũ `/garage-opex`: chuyển sang tab Chi phí vận hành của Kế toán Garage (hoặc trang riêng khi thiếu quyền thu chi). */
+const GarageOpexRoute = lazy(() =>
+  import("@/v2/app/composition/GarageOpexRoute").then((m) => ({
+    default: m.GarageOpexRoute,
   })),
 );
+const redirectGarageOpex = (path: string) =>
+  redirectAppPath("garage-opex", path);
 
-/** Tài chính garage: hai module không import nhau nên ghép ở tầng app. */
+/** Kế toán Garage: hai module không import nhau nên ghép ở tầng app. */
 const GarageCashflowV2Page = lazy(() =>
   import("@/v2/app/composition/GarageCashflowDebtsPage").then((m) => ({
     default: m.GarageCashflowDebtsPage,
@@ -582,7 +586,7 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "cashflow-management": () => <CashflowManagementPage />,
   // Mở theo quyền resource garage; trang tự chặn bằng V2PermissionGate
   "cases-garage": () => <GarageCasesV2Page />,
-  "garage-opex": () => <OpexGarageV2Page />,
+  "garage-opex": () => <GarageOpexRoute redirect={redirectGarageOpex} />,
   "cashflow-garage": () => <GarageCashflowV2Page />,
   "vehicle-check-settings": () =>
     adminOnly(<VehicleCheckSettingsV2Page />, GARAGE_V2_TEST_EMAILS),

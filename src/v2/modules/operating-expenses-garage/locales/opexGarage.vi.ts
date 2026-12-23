@@ -5,6 +5,8 @@ export const opexGarageVi = {
   },
   tabs: {
     all: "Tất cả",
+    embedded: "Chi phí vận hành",
+    groupFilter: "Nhóm chi phí",
   },
   actions: {
     create: "Thêm chi phí",

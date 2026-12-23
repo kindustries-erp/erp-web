@@ -7,6 +7,8 @@ export const opexGarageEn: typeof opexGarageVi = {
   },
   tabs: {
     all: "All",
+    embedded: "Operating expenses",
+    groupFilter: "Cost group",
   },
   actions: {
     create: "Add expense",

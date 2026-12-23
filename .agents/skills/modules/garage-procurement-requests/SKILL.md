@@ -5,6 +5,13 @@ description: Module tri thức Frontend V2 cho Quản lý Đề nghị Mua hàng
 
 # 🎨 Module Tri Thức: Đề Nghị Mua Hàng Garage Frontend V2 (`garage-procurement-requests`)
 
+## 0. Cập nhật 2026-12-23 (KINDU-6044): tab Tổng quan
+
+- `/garage-procurement` có ba tab: `overview` (Tổng quan, đứng đầu), `requests`, `orders`. URL chưa có `tab` vẫn mở `requests`.
+- `GarageProcurementOverview.tsx`: ba thẻ `V2StatCard` kèm nút mở tab qua `useV2PageTabs().selectTab`: đề nghị chờ duyệt (`PENDING_APPROVAL`), đơn đã phát hành chưa nhận đủ hàng (`status=ISSUED`, `fulfillmentStatus` NONE/PARTIAL), đơn đã phát hành chưa thanh toán (`paymentStatus` UNPAID/PARTIAL).
+- Ba số đều đếm bằng `total` của API danh sách (`pageSize: 1`), không lấy từ `/stats`: `/stats` của đơn mua đếm nhận hàng và thanh toán trên mọi trạng thái (cả nháp, đã hủy), còn số chip đề nghị theo bộ lọc đang chọn. Đếm từ danh sách thì số trên thẻ khớp bảng mở ra sau đó.
+- Tiêu đề trang theo tab nằm ở `GarageProcurementRequestsPage.heading.ts`.
+
 ## 1. Ranh giới Module và Core
 
 - **Module** `src/v2/modules/garage-procurement-requests/` là lớp mỏng đặc thù của Garage:

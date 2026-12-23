@@ -1,4 +1,9 @@
-import { ClipboardList, ShoppingCart, type LucideIcon } from "lucide-react";
+import {
+  ClipboardList,
+  LayoutGrid,
+  ShoppingCart,
+  type LucideIcon,
+} from "lucide-react";
 import {
   useProcurementQuery,
   type ProcurementListConfig,
@@ -7,6 +12,11 @@ import {
   type ProcurementRequestRow,
 } from "@/v2/core/procurement";
 import type { V2ModuleTab } from "@/v2/shared/components";
+import type { GarageProcurementRequestStats } from "./api/garageProcurementStats";
+import {
+  GARAGE_PROCUREMENT_OVERVIEW_TAB,
+  GarageProcurementOverview,
+} from "./GarageProcurementOverview";
 import type { GarageProcurementChipStat } from "./GarageProcurementRequestsPage.chipStats";
 import {
   v2ColumnPreferencesStorage,
@@ -74,7 +84,7 @@ function buildListTab<R extends { id: string }>(
   };
 }
 
-/** Hai tab của trang Garage procurement: đề nghị mua hàng và đơn mua hàng. */
+/** Các tab của trang Mua hàng Garage: Tổng quan (việc còn dở), Đề nghị mua hàng, Đơn mua hàng. */
 export function buildGarageProcurementTabs(args: {
   t: T;
   requests: ProcurementListTabState<ProcurementRequestRow>;
@@ -85,9 +95,18 @@ export function buildGarageProcurementTabs(args: {
   onOpenOrder: (id: string) => void;
   requestStat?: GarageProcurementChipStat;
   orderStat?: GarageProcurementChipStat;
+  requestStats?: GarageProcurementRequestStats;
 }): V2ModuleTab<any>[] {
   const { t, requests, orders } = args;
   return [
+    {
+      key: GARAGE_PROCUREMENT_OVERVIEW_TAB,
+      label: t("v2.garageProcurementRequests.overview.tab", "Tổng quan"),
+      icon: LayoutGrid,
+      tone: "neutral",
+      kind: "dashboard",
+      content: <GarageProcurementOverview requestStats={args.requestStats} />,
+    },
     buildListTab<ProcurementRequestRow>({
       key: "requests",
       label: t("v2.garageProcurementRequests.tab", "Đề nghị mua hàng"),

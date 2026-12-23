@@ -27,7 +27,11 @@ Phạm vi: chỉ `erp-web`. Không đổi DB, không thêm API.
 - [x] 6.1.2 Skill `home`, `/sync-agents`
 - [x] 6.1.3 Final Gate (commit `80fe3e7f`, CI xanh)
 - [x] 5.1.1 Khảo sát tab ba trang Garage, trình bảng đề xuất (đã duyệt 2026-12-23)
-- [ ] 5.2.1 Sửa tab theo bảng đã duyệt
+- [x] 5.2.1 Sửa tab theo bảng đã duyệt (KINDU-6058, 2026-12-23)
+  - Hoạt động Garage: chip theo đường đi của xe; phiếu OJ thành bộ chọn nguồn trong tab Phiếu dịch vụ.
+  - Mua hàng Garage: thêm tab Tổng quan (ba số việc còn dở).
+  - Tài chính Garage đổi tên Kế toán Garage; Chi phí vận hành thành tab, URL cũ chuyển hướng, mục menu riêng ẩn với người mở được Kế toán Garage.
+  - Khác bảng đã duyệt: URL không có `tab` vẫn mở tab cũ (Tổng quan ở Hoạt động Garage, Đề nghị mua hàng ở Mua hàng Garage); người chỉ có quyền Garage mà không có quyền thu chi vẫn dùng trang riêng `/garage-opex`.
 
 ## Khác với plan
 
@@ -49,10 +53,10 @@ Yêu cầu: có lối vào thẳng; Garage, VinFast là tập con của nhiều 
 - [x] 3.1.2 Mobile: giữ danh sách theo phòng ban và đơn vị (không đổi cấu trúc)
 - [x] 4.1.1 `e2e:workflow` 29/29 (ảnh sáng và tối), `e2e:home` 10/10
 - [x] 4.1.2 Skill `home`, `v2-layout`
-- [ ] 4.1.3 Final Gate
+- [x] 4.1.3 Final Gate (commit `566243e2`, CI xanh)
 
 Ghi chú: chiều "Kế toán điều phối ngược về phân hệ" chưa vẽ vì `homeFlows.data.ts` chưa có liên kết nào đi ra từ trang Kế toán.
 
 ## Session Checkpoint
 
-- Active Task: `4.1.3` (KINDU-6059), sau đó `5.2.1` (KINDU-6044: sửa tab ba trang Garage theo bảng đã duyệt).
+- Active Task: `None`. KINDU-6043, KINDU-6059 và KINDU-6044 đã xong.

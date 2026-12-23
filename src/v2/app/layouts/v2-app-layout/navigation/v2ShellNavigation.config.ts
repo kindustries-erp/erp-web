@@ -43,6 +43,11 @@ export interface V2ShellNavItemDef {
   icon: V2SidebarItem["icon"];
   href: string;
   permission?: V2PermissionRequirement;
+  /**
+   * Ẩn mục khi người dùng có quyền này: trang đã là tab của một trang khác mà họ mở được.
+   * Người không có quyền đó vẫn thấy mục menu riêng.
+   */
+  hiddenWhen?: V2PermissionRequirement;
   adminOnly?: boolean;
   /** Mục cá nhân hóa: mở cho mọi user đăng nhập, ẩn khi đang đăng nhập hộ */
   personalOnly?: boolean;
@@ -407,7 +412,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
       {
         id: "cashflow-garage",
         labelKey: "v2.nav.items.garageCashflow",
-        fallback: "Tài chính garage",
+        fallback: "Kế toán Garage",
         icon: Wallet,
         href: "/cashflow-garage",
         isV2: true,
@@ -436,6 +441,11 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         isV2: true,
         permission: {
           collection: V2ErpResource.GARAGE,
+          action: V2ErpAction.READ,
+        },
+        // Đã là tab "Chi phí vận hành" của Kế toán Garage.
+        hiddenWhen: {
+          collection: V2ErpResource.GARAGE_CASHFLOW,
           action: V2ErpAction.READ,
         },
       },

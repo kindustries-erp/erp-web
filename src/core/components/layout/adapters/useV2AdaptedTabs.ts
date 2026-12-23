@@ -178,7 +178,7 @@ export function useV2AdaptedTabs(): {
       case "garage-debts-legacy":
         return t("nav.items.garageDebtsLegacy", "Công nợ garage (legacy)");
       case "cashflow-garage":
-        return t("nav.items.garageCashflow", "Tài chính garage");
+        return t("nav.items.garageCashflow", "Kế toán Garage");
       case "garage-opex-legacy":
         return t(
           "nav.items.garageOpexLegacy",

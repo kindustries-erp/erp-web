@@ -278,7 +278,8 @@ try {
     );
     check(
       "F5 B01 TT133 và đổi TT200",
-      (await page.locator("body").innerText()).match(/Mẫu B01-DN(?!N)/) !== null,
+      (await page.locator("body").innerText()).match(/Mẫu B01-DN(?!N)/) !==
+        null,
     );
   });
 
