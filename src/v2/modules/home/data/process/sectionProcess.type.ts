@@ -5,6 +5,8 @@ export interface SectionProcessCardDef {
   v2Id?: string;
   /** Tab mở sẵn (`?tab=`), lấy từ cấu hình tab của trang đích. */
   tab?: string;
+  /** Phòng ban phụ trách thẻ này (id trong `SectionProcessDef.departments`). */
+  department?: string;
 }
 
 /** `missing`: phần mềm chưa có chức năng cho bước này. */
@@ -21,8 +23,15 @@ export interface SectionProcessStepDef {
 export interface SectionProcessDef {
   /** Giá trị `?group=` trên URL. */
   group: string;
-  /** Id section của menu; tên phân hệ lấy từ menu. */
-  sectionId: string;
+  /** Id section của menu; tên phân hệ lấy từ menu. Đơn vị không có nhóm menu riêng thì bỏ trống. */
+  sectionId?: string;
+  /** Tên hiển thị thay cho tên nhóm menu (ví dụ tên đơn vị kèm chi nhánh). */
+  titleKey?: string;
+  /**
+   * Phòng ban của đơn vị, theo thứ tự hàng trên sơ đồ; tên ở
+   * `v2.home.company.org.departments.<id>`. Có thì mỗi phòng ban là một hàng.
+   */
+  departments?: string[];
   steps: SectionProcessStepDef[];
   /** Danh mục và thiết lập dùng chung, làm một lần. */
   setup: SectionProcessCardDef[];

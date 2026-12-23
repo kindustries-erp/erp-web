@@ -55,7 +55,8 @@ export function buildProcessEdges(
       if (backed) link(sourceNodeId(source.id), draft.id);
     }
   }
-  // Bước trước → bước sau: cùng trang thì nối một-một; thẻ mới của bước sau nhận từ mọi thẻ bước trước.
+  // Bước trước → bước sau: cùng trang thì nối một-một; không thì nhận từ thẻ cùng phòng ban
+  // của bước trước; bước trước không có phòng ban đó thì nhận từ mọi thẻ.
   for (let i = 1; i < stepCells.length; i += 1) {
     const previous = stepCells[i - 1];
     for (const draft of stepCells[i]) {
@@ -63,7 +64,12 @@ export function buildProcessEdges(
       const same = previous.filter(
         (p) => card && cards.get(p.id)?.target.id === card.target.id,
       );
-      for (const from of same.length ? same : previous) link(from.id, draft.id);
+      const peers = previous.filter(
+        (p) =>
+          card?.department && cards.get(p.id)?.department === card.department,
+      );
+      const from = same.length ? same : peers.length ? peers : previous;
+      for (const source of from) link(source.id, draft.id);
     }
   }
   return [...edges.values()];

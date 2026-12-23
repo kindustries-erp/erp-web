@@ -22,6 +22,8 @@ export interface SectionProcessCard {
   key: string;
   target: HomeMenuItem;
   tab?: string;
+  /** Phòng ban phụ trách, khi phân hệ chia hàng theo phòng ban. */
+  department?: string;
   lock?: HomeLockReason;
   /** Id thẻ trên Trang chủ có hướng dẫn cho trang này, nếu có. */
   guideId?: string;
@@ -43,6 +45,10 @@ export interface SectionProcessView {
   group: string;
   /** Section menu của phân hệ; không có khi người xem bị lọc hết mục. */
   section?: HomeMenuSection;
+  /** Tên hiển thị riêng của phân hệ, nếu khai báo. */
+  titleKey?: string;
+  /** Phòng ban chia hàng trên sơ đồ; rỗng thì chỉ có một hàng "Các bước". */
+  departments: string[];
   steps: SectionProcessStep[];
   setup: SectionProcessCard[];
   legacy: SectionProcessCard[];
@@ -77,6 +83,7 @@ export function buildSectionProcess(
         {
           key: card.tab ? `${card.id}:${card.tab}` : card.id,
           tab: card.tab,
+          department: card.department,
           guideId: guideIdOf(card),
           ...resolved,
         },
@@ -101,7 +108,11 @@ export function buildSectionProcess(
   const ownCards = [...steps.flatMap((s) => s.cards), ...setup, ...legacy];
   return {
     group: def.group,
-    section: sections.find((sec) => sec.id === def.sectionId),
+    section: def.sectionId
+      ? sections.find((sec) => sec.id === def.sectionId)
+      : undefined,
+    titleKey: def.titleKey,
+    departments: def.departments ?? [],
     steps,
     setup,
     legacy,

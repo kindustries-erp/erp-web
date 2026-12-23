@@ -4,6 +4,7 @@ import type {
   SectionProcessView,
 } from "./buildSectionProcess";
 import { companyTone, type CompanyGroupsView } from "./companyGroups";
+import { findOrgUnitBySection } from "./orgStructure.data";
 import {
   buildIntentFlows,
   buildProcessEdges,
@@ -19,6 +20,7 @@ import {
   processText,
   SOURCES_COLUMN,
   spreadAcross,
+  type ProcessLaneDraft,
   type ProcessNodeDraft,
 } from "./sectionProcessCanvas.layout";
 
@@ -99,8 +101,15 @@ export function buildSectionProcessCanvas(
       cards.set(id, card);
       return { id, kind: "module", tone: "slate", title: cardTitle(card) };
     });
-  const sourceDrafts = sources.map(
-    (source): ProcessNodeDraft => ({
+  // Nguồn tách hai nhóm: phòng ban công ty trước, đơn vị con (kèm chi nhánh) sau.
+  const unitOf = (source: ProcessSource) => findOrgUnitBySection(source.id);
+  const ordered = [
+    ...sources.filter((source) => !unitOf(source)),
+    ...sources.filter((source) => unitOf(source)),
+  ];
+  const sourceDrafts = ordered.map((source): ProcessNodeDraft => {
+    const unit = unitOf(source);
+    return {
       id: sourceNodeId(source.id),
       kind: "module",
       tone: companyTone(source.id),
@@ -108,28 +117,57 @@ export function buildSectionProcessCanvas(
         key: source.section.labelKey ?? source.id,
         fallback: source.section.fallback ?? source.id,
       },
-    }),
-  );
+      group: unit
+        ? {
+            key: `v2.home.company.org.units.${unit.id}.branch`,
+            fallback: unit.branchNo,
+          }
+        : {
+            key: "v2.home.company.org.regions.company",
+            fallback: "Công ty",
+          },
+    };
+  });
 
-  const columnCount = stepIds.length + 1;
+  // Phân hệ không nhận chứng từ từ nơi khác (đơn vị con) thì bỏ hẳn cột Nguồn.
+  const hasSources = sourceDrafts.length > 0;
+  const columnCount = stepIds.length + (hasSources ? 1 : 0);
+  // Có phòng ban thì mỗi phòng ban một hàng; thẻ nguồn và thẻ không ghi phòng ban vào hàng đầu.
+  const lanesOf = view.departments.length ? view.departments : [undefined];
+  const processLanes: ProcessLaneDraft[] = lanesOf.map((dept, index) => ({
+    id: dept ? `dept/${dept}` : "process",
+    title: dept
+      ? { key: `v2.home.company.org.departments.${dept}`, fallback: dept }
+      : processText("stepsTitle", "Các bước"),
+    tone,
+    cells: [
+      ...(hasSources ? [index === 0 ? sourceDrafts : []] : []),
+      ...stepCells.map((cell) =>
+        cell.filter((draft) => {
+          const owner = cards.get(draft.id)?.department;
+          const known = owner && view.departments.includes(owner);
+          return dept && known ? owner === dept : index === 0;
+        }),
+      ),
+    ],
+  }));
   const layout = layoutProcessCanvas(
     [
-      {
-        id: SOURCES_COLUMN,
-        title: processText("sourcesTitle", "Nguồn chứng từ"),
-      },
+      ...(hasSources
+        ? [
+            {
+              id: SOURCES_COLUMN,
+              title: processText("sourcesTitle", "Nguồn chứng từ"),
+            },
+          ]
+        : []),
       ...stepIds.map((id) => ({
         id,
         title: processText(`${group}.steps.${id}.title`, id),
       })),
     ],
     [
-      {
-        id: "process",
-        title: processText("stepsTitle", "Các bước"),
-        tone,
-        cells: [sourceDrafts, ...stepCells],
-      },
+      ...processLanes,
       {
         id: "setup",
         title: processText("setupTitle", "Thiết lập"),

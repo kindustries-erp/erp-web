@@ -322,6 +322,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
     id: "sec-garage",
     labelKey: "v2.nav.sections.garage",
     fallback: "GARAGE",
+    processGroup: "garage",
     items: [
       {
         id: "garage-cases-legacy",
@@ -488,6 +489,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
     id: "sec-vinfast",
     labelKey: "v2.nav.sections.vinfast",
     fallback: "VINFAST",
+    processGroup: "vinfast",
     items: [
       {
         id: "vinfast-parts-stock",

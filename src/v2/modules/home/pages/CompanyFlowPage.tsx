@@ -9,7 +9,7 @@ import { useCompanyFlowPage } from "./CompanyFlowPage.hook";
 import { CompanyFlowPageMobile } from "./CompanyFlowPage.mobile";
 import type { CompanyFlowPageProps } from "./CompanyFlowPage.type";
 
-/** Tầng 1 của trang quy trình: doanh nghiệp đi qua những phân hệ nào, chứng từ dồn về đâu. */
+/** Tầng 1 của trang quy trình: phòng ban công ty, các đơn vị con và nơi chứng từ dồn về. */
 export const CompanyFlowPage: React.FC<CompanyFlowPageProps> = (props) => {
   const { t } = useV2Translation();
   const { isMobile } = useViewport();
@@ -26,7 +26,7 @@ export const CompanyFlowPage: React.FC<CompanyFlowPageProps> = (props) => {
       {!state.hasAccess ? (
         <V2EmptyState title={t("v2.home.company.empty")} />
       ) : isMobile ? (
-        <CompanyFlowPageMobile rows={state.rows} actions={state.actions} />
+        <CompanyFlowPageMobile groups={state.groups} actions={state.actions} />
       ) : (
         <CompanyFlowPageDesktop canvas={state.canvas} actions={state.actions} />
       )}

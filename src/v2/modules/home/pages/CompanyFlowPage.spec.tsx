@@ -41,41 +41,56 @@ describe("CompanyFlowPage", () => {
     auth.effectivePermissions = ALL;
   });
 
-  it("mobile: liệt kê phân hệ theo dòng chảy, Kế toán mở trang quy trình chi tiết", () => {
+  it("mobile: mỗi phòng ban và đơn vị con là một nhóm, kế toán ở cuối", () => {
     const { onOpenProcess, onNavigate } = renderPage();
     expect(screen.getByText("Quy trình toàn công ty")).toBeInTheDocument();
-    const names = screen
-      .getAllByRole("listitem")
-      .map((li) => li.textContent ?? "");
-    const at = (name: string) => names.findIndex((n) => n.includes(name));
-    expect(at("Bán hàng")).toBeGreaterThanOrEqual(0);
-    expect(at("Kế toán")).toBeGreaterThan(at("Bán hàng"));
+    const groups = screen.getAllByRole("region").map((el) => el.ariaLabel);
+    expect(groups).toEqual([
+      "Kinh doanh",
+      "Mua hàng",
+      "Sản xuất, lắp ráp",
+      "Kho",
+      "Hành chính nhân sự",
+      "Garage · CN Phổ Quang",
+      "VinFast · CN Đào Trí",
+      "CN Lê Văn Lương",
+      "Kế toán và báo cáo",
+    ]);
 
-    const accounting = screen.getByRole("link", { name: "Kế toán" });
+    const accounting = screen.getByRole("link", { name: "Kế toán công ty" });
     expect(accounting).toHaveAttribute("href", "/workflow?group=accounting");
     fireEvent.click(accounting);
     expect(onOpenProcess).toHaveBeenCalledWith("accounting");
     expect(onNavigate).not.toHaveBeenCalled();
   });
 
-  it("mobile: phân hệ chưa có trang quy trình thì mở trang đầu tiên được phép", () => {
-    const { onNavigate } = renderPage();
-    const garage = screen.getByRole("link", { name: "Garage" });
+  it("mobile: sổ của đơn vị con mở quy trình con, thẻ phân hệ mở trang", () => {
+    const { onNavigate, onOpenProcess } = renderPage();
+    const garage = screen.getByRole("link", { name: "Hạch toán Garage" });
+    expect(garage).toHaveAttribute("href", "/workflow?group=garage");
     fireEvent.click(garage);
-    expect(onNavigate).toHaveBeenCalledTimes(1);
-    expect(garage.getAttribute("href")).toMatch(/^\//);
+    expect(onOpenProcess).toHaveBeenCalledWith("garage");
+    fireEvent.click(
+      screen.getByRole("link", { name: "Hạch toán Lê Văn Lương" }),
+    );
+    expect(onOpenProcess).toHaveBeenLastCalledWith("lvl");
+
+    fireEvent.click(screen.getByRole("link", { name: "Hoạt động garage" }));
+    expect(onNavigate).toHaveBeenCalledWith("cases-garage");
   });
 
-  it("chỉ có quyền garage: không thấy Bán hàng, Kế toán hiện nhưng khóa", () => {
+  it("chỉ có quyền garage: không thấy phòng ban công ty, kế toán công ty hiện nhưng khóa", () => {
     auth.effectivePermissions = [
       { collection: V2ErpResource.GARAGE, actions: [V2ErpAction.READ] },
     ];
     renderPage();
-    expect(screen.getByRole("link", { name: "Garage" })).toBeInTheDocument();
-    expect(screen.queryByText("Bán hàng")).toBeNull();
+    expect(
+      screen.getByRole("region", { name: "Garage · CN Phổ Quang" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Kinh doanh" })).toBeNull();
     expect(
       screen.getByRole("img", {
-        name: "Kế toán. Bạn chưa có quyền mở trang này",
+        name: "Kế toán công ty. Bạn chưa có quyền mở trang này",
       }),
     ).toBeInTheDocument();
   });

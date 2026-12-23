@@ -29,7 +29,7 @@ const build = (over: Partial<HomeViewer> = {}) => {
     who,
   );
   const sources = resolveProcessSources(
-    ACCOUNTING_PROCESS.sectionId,
+    ACCOUNTING_PROCESS.sectionId ?? "",
     resolveCompanyGroups(V2_SHELL_SECTIONS, who),
   );
   return {
@@ -173,5 +173,22 @@ describe("buildSectionProcessCanvas (Kế toán)", () => {
     expect(
       canvas.flows?.find((f) => f.id === "payment-request")?.nodes,
     ).toContain(sourceNodeId("sec-garage"));
+  });
+
+  it("cột Nguồn: phòng ban công ty xếp trước, đơn vị con ghi kèm chi nhánh", () => {
+    const sourceNodes = build().canvas.nodes.filter((n) =>
+      n.id.startsWith("source/"),
+    );
+    const groups = sourceNodes.map((n) => n.group?.key);
+    expect(groups).toContain("v2.home.company.org.regions.company");
+    const garage = sourceNodes.find((n) => n.id === "source/sec-garage");
+    expect(garage?.group?.key).toBe("v2.home.company.org.units.garage.branch");
+    const firstUnit = groups.findIndex((g) => g?.includes(".units."));
+    const lastCompany = groups.lastIndexOf(
+      "v2.home.company.org.regions.company",
+    );
+    expect(firstUnit).toBeGreaterThan(lastCompany);
+    const ys = sourceNodes.map((n) => n.y);
+    expect([...ys].sort((a, b) => a - b)).toEqual(ys);
   });
 });

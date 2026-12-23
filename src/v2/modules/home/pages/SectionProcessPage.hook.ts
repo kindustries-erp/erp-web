@@ -43,7 +43,7 @@ export function useSectionProcessPage(props: SectionProcessPageProps) {
 
   const model = useMemo(() => {
     if (!view || !def) return null;
-    const laneId = def.sectionId;
+    const laneId = def.sectionId ?? "";
     const all = [
       ...view.steps.flatMap((step) => step.cards),
       ...view.setup,
@@ -95,10 +95,11 @@ export function useSectionProcessPage(props: SectionProcessPageProps) {
     };
   }, [view, def, t, locale, onNavigate]);
 
-  const sectionTitle = formatV2TopNavLabel(
-    t(view?.section?.labelKey ?? "", view?.section?.fallback ?? ""),
-  );
-
+  const sectionTitle = view?.titleKey
+    ? t(view.titleKey)
+    : formatV2TopNavLabel(
+        t(view?.section?.labelKey ?? "", view?.section?.fallback ?? ""),
+      );
   return {
     view,
     viewer,

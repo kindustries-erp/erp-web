@@ -1,180 +1,134 @@
-import {
-  WORKFLOW_NODE_WIDTH,
-  type WorkflowCanvasDefinition,
-  type WorkflowCanvasEdge,
-  type WorkflowCanvasText,
-} from "@/v2/core/workflow";
-import type {
-  HomeMenuItem,
-  HomeMenuSection,
-  HomeViewer,
-} from "../../home.type";
+import type { WorkflowCanvasDefinition } from "@/v2/core/workflow";
+import type { HomeMenuSection, HomeViewer } from "../../home.type";
 import { HOME_FLOWS } from "../homeFlows.data";
 import {
-  ACCOUNTING_ID,
-  COMPANY_COLUMNS,
-  COMPANY_NODE_ID,
-  COMPANY_REPORTS_ID,
-  companyTone as tone,
-  resolveCompanyGroups,
-  SETTINGS_ID,
-  type CompanyColumnId,
-  type CompanyGroup,
-} from "./companyGroups";
+  buildMenuIndex,
+  flattenMenu,
+  resolveCardTarget,
+} from "../resolveHomeCards";
+import {
+  buildCompanyLanes,
+  COMPANY_ACCOUNTING_ID,
+  companyText as text,
+  menuTitle,
+  type CompanyFlowCard,
+  type CompanyFlowLane,
+} from "./companyFlow.lanes";
+import {
+  COMPANY_CARD_HEIGHT,
+  COMPANY_HEADER_WIDTH,
+  layoutCompanyFlow,
+} from "./companyFlow.layout";
+import { ORG_ACCOUNTING_SECTION } from "./orgStructure.data";
+import { findSectionProcess } from "./sectionProcesses.data";
 
 export {
-  COMPANY_NODE_ID,
-  COMPANY_REPORTS_ID,
-  deriveGroupLinks,
-  type CompanyGroup,
-} from "./companyGroups";
+  COMPANY_ACCOUNTING_ID,
+  companyCardId,
+  unitLedgerId,
+  type CompanyFlowCard,
+  type CompanyFlowLane,
+} from "./companyFlow.lanes";
+
+export const COMPANY_REPORTS_ID = "reports";
+/** Trang đại diện cho cột Hợp nhất và báo cáo. */
+const REPORT_PAGE_ID = "financial-statements-finance";
+/** Kế toán và Báo cáo dùng chung tông với phân hệ Kế toán trên Trang chủ. */
+const ACCOUNTING_TONE = "violet";
 
 export interface CompanyFlowView {
   canvas: WorkflowCanvasDefinition;
-  /** Theo thứ tự đọc từ trái sang phải, trên xuống dưới. */
-  groups: CompanyGroup[];
-  /** Trang báo cáo, nếu menu có và người xem mở được. */
-  reportPage?: HomeMenuItem;
+  /** Theo thứ tự đọc: phòng ban công ty, đơn vị con, rồi kế toán và báo cáo. */
+  lanes: CompanyFlowLane[];
+  /** Người xem mở được ít nhất một trang trên sơ đồ. */
+  hasAccess: boolean;
 }
 
-const COLUMN_WIDTH = 260;
-const HEADER_HEIGHT = 48;
-const CARD_HEIGHT = 64;
-const ROW_HEIGHT = CARD_HEIGHT + 44;
-const PAD_X = (COLUMN_WIDTH - WORKFLOW_NODE_WIDTH) / 2;
-const PAD_Y = (ROW_HEIGHT - CARD_HEIGHT) / 2;
-
-const text = (key: string, fallback: string): WorkflowCanvasText => ({
-  key: `v2.home.company.${key}`,
-  fallback,
-});
-
-/** Sơ đồ toàn công ty: Doanh nghiệp → các phân hệ vận hành → Kế toán → Báo cáo. */
+/**
+ * Sơ đồ toàn công ty: mỗi hàng là một phòng ban công ty hoặc một đơn vị con (gắn chi nhánh);
+ * chứng từ của phòng ban dồn về kế toán công ty, mỗi đơn vị con có sổ riêng, tất cả hợp nhất
+ * ở cột báo cáo. Hàng không mở được trang nào thì không vẽ; kế toán công ty luôn có mặt.
+ */
 export function buildCompanyFlow(
   sections: HomeMenuSection[],
   viewer: HomeViewer,
 ): CompanyFlowView {
-  const {
-    groups,
-    links: edges,
-    reportTarget,
-  } = resolveCompanyGroups(sections, viewer);
-  const downstream = groups.filter((g) => g.column === "downstream");
+  const menu = buildMenuIndex(sections);
+  const { drafts, lanes, edges, ledgers } = buildCompanyLanes(menu, viewer);
 
-  const operate = groups.filter((g) => g.column === "operate");
-  const rows = Math.max(operate.length, 2);
-  const middle = Math.floor((rows - 1) / 2);
-  const rowOf = new Map<string, number>(operate.map((g, i) => [g.id, i]));
-  const taken = new Set<number>();
-  for (const group of downstream) {
-    const sources = edges
-      .filter((e) => e.target === group.id && rowOf.has(e.source))
-      .map((e) => rowOf.get(e.source) as number);
-    let row = sources.length
-      ? Math.round(sources.reduce((a, b) => a + b, 0) / sources.length)
-      : 0;
-    while (taken.has(row)) row += 1;
-    taken.add(row);
-    rowOf.set(group.id, row);
-  }
-  rowOf.set(COMPANY_NODE_ID, middle);
-  rowOf.set(SETTINGS_ID, middle + 1);
-  rowOf.set(ACCOUNTING_ID, middle);
-  rowOf.set(COMPANY_REPORTS_ID, middle);
-
-  const columnIds = COMPANY_COLUMNS.filter(
-    (id) =>
-      (id !== "downstream" || downstream.length > 0) &&
-      (id !== "reports" || reportTarget),
+  const accountingSection = sections.find(
+    (sec) => sec.id === ORG_ACCOUNTING_SECTION,
   );
-  const totalRows = Math.max(...rowOf.values()) + 1;
-  const height = HEADER_HEIGHT + totalRows * ROW_HEIGHT;
-  const position = (column: CompanyColumnId, id: string) => ({
-    x: columnIds.indexOf(column) * COLUMN_WIDTH + PAD_X,
-    y: HEADER_HEIGHT + (rowOf.get(id) ?? 0) * ROW_HEIGHT + PAD_Y,
+  const accountingPage = flattenMenu(accountingSection?.items ?? []).find(
+    (item) => !resolveCardTarget(menu, { id: item.id }, viewer)?.lock,
+  );
+  const accounting: CompanyFlowCard = {
+    nodeId: COMPANY_ACCOUNTING_ID,
+    title: text("org.companyAccounting", "Kế toán công ty"),
+    target: accountingPage,
+    lock: accountingPage ? undefined : "permission",
+    processGroup: findSectionProcess("accounting")?.group,
+  };
+  const report = resolveCardTarget(menu, { id: REPORT_PAGE_ID }, viewer);
+  const reports: CompanyFlowCard | undefined = report && {
+    nodeId: COMPANY_REPORTS_ID,
+    title: menuTitle(report.target),
+    ...report,
+  };
+  if (reports)
+    for (const ledger of [accounting, ...ledgers])
+      edges.push({
+        id: `${ledger.nodeId}__${COMPANY_REPORTS_ID}`,
+        source: ledger.nodeId,
+        target: COMPANY_REPORTS_ID,
+        flows: ["finance"],
+      });
+  lanes.push({
+    id: "accounting",
+    region: "accounting",
+    title: text("org.regions.accounting", "Kế toán và báo cáo"),
+    cards: [accounting, ...ledgers, ...(reports ? [reports] : [])],
   });
-  const nodes: WorkflowCanvasDefinition["nodes"] = [
-    {
-      id: COMPANY_NODE_ID,
-      kind: "state",
-      tone: "slate",
-      title: text("node", "Doanh nghiệp"),
-      ...position("start", COMPANY_NODE_ID),
+
+  const layout = layoutCompanyFlow({
+    lanes: drafts,
+    accounting: {
+      id: accounting.nodeId,
+      kind: "module",
+      tone: ACCOUNTING_TONE,
+      title: accounting.title,
+      group: text("org.ownBooks", "Hạch toán riêng"),
     },
-    ...groups.map((group) => ({
-      id: group.id,
-      kind: "module" as const,
-      tone: tone(group.id),
-      title: {
-        key: group.section.labelKey ?? group.id,
-        fallback: group.section.fallback ?? group.id,
-      },
-      ...position(group.column, group.id),
-    })),
-  ];
-  const flowEdges: WorkflowCanvasEdge[] = [
-    // Mũi tên dẫn nhập (nét đứt): doanh nghiệp bước vào từng phân hệ vận hành.
-    ...groups
-      .filter((g) => g.column === "operate" || g.id === SETTINGS_ID)
-      .map((g) => ({
-        id: `${COMPANY_NODE_ID}__${g.id}`,
-        source: COMPANY_NODE_ID,
-        target: g.id,
-        dashed: true,
-        flows: [
-          ...new Set(
-            edges
-              .filter((e) => e.source === g.id)
-              .flatMap((e) => e.flows ?? []),
-          ),
-        ],
-      })),
-    ...edges,
-  ];
-  if (reportTarget) {
-    nodes.push({
-      id: COMPANY_REPORTS_ID,
+    reports: reports && {
+      id: reports.nodeId,
       kind: "report",
-      tone: tone(ACCOUNTING_ID),
-      title: {
-        key: reportTarget.target.labelKey,
-        fallback: reportTarget.target.fallback,
-      },
-      ...position("reports", COMPANY_REPORTS_ID),
-    });
-    // Cùng phân hệ Kế toán: bước Hạch toán ra bước Báo cáo (xem `ACCOUNTING_PROCESS`).
-    flowEdges.push({
-      id: `${ACCOUNTING_ID}__${COMPANY_REPORTS_ID}`,
-      source: ACCOUNTING_ID,
-      target: COMPANY_REPORTS_ID,
-      flows: ["finance"],
-    });
-  }
+      tone: ACCOUNTING_TONE,
+      title: reports.title,
+    },
+    columnTitle: (id) => text(`columns.${id}`, id),
+  });
 
   return {
-    groups,
-    reportPage:
-      reportTarget && !reportTarget.lock ? reportTarget.target : undefined,
+    lanes,
+    hasAccess: lanes.some((lane) =>
+      lane.cards.some((card) => card.target && !card.lock),
+    ),
     canvas: {
       id: "erp-company-flow",
       title: text("title", "Sơ đồ toàn công ty"),
-      description: text(
-        "desc",
-        "Doanh nghiệp đi qua các phân hệ vận hành, chứng từ dồn về Kế toán rồi ra báo cáo.",
-      ),
-      cardMinHeight: CARD_HEIGHT,
-      flows: HOME_FLOWS,
-      lanes: [],
-      columns: columnIds.map((id, index) => ({
-        id,
-        title: text(`columns.${id}`, id),
-        x: index * COLUMN_WIDTH,
+      description: text("desc", ""),
+      cardMinHeight: COMPANY_CARD_HEIGHT,
+      fitMinZoom: 0.6,
+      corner: {
+        x: 0,
         y: 0,
-        width: COLUMN_WIDTH,
-        height,
-      })),
-      nodes,
-      edges: flowEdges,
+        width: COMPANY_HEADER_WIDTH,
+        height: 48,
+        title: text("org.corner", "Phòng ban / Đơn vị"),
+      },
+      flows: HOME_FLOWS,
+      ...layout,
+      edges,
     },
   };
 }

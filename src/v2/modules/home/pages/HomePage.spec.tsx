@@ -118,7 +118,7 @@ describe("HomePage", () => {
     ).toBeInTheDocument();
   });
 
-  it("desktop: bấm Kế toán trên bản đồ mở trang quy trình, phân hệ khác vẫn lọc tại chỗ", () => {
+  it("desktop: phân hệ có trang quy trình thì bấm trên bản đồ mở trang đó, còn lại lọc tại chỗ", () => {
     viewport.isMobile = false;
     onOpenProcess.mockClear();
     renderPage(false, true);
@@ -127,7 +127,11 @@ describe("HomePage", () => {
     expect(screen.queryByText("Bước 1")).toBeNull();
 
     fireEvent.click(screen.getByTestId("ecosystem-node-sec-garage"));
-    expect(onOpenProcess).toHaveBeenCalledTimes(1);
+    expect(onOpenProcess).toHaveBeenLastCalledWith("garage");
+    expect(screen.queryByText("Bước 1")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("ecosystem-node-sec-sales"));
+    expect(onOpenProcess).toHaveBeenCalledTimes(2);
     expect(screen.getByText("Bước 1")).toBeInTheDocument();
   });
 });

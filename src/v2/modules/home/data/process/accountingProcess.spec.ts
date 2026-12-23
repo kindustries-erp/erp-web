@@ -109,7 +109,10 @@ describe("tra cứu quy trình", () => {
       (sec) => `${sec.id}:${sec.processGroup}`,
     );
     expect(fromMenu.sort()).toEqual(
-      SECTION_PROCESSES.map((p) => `${p.sectionId}:${p.group}`).sort(),
+      // Đơn vị không có nhóm menu riêng (Lê Văn Lương) chỉ vào được từ sơ đồ công ty.
+      SECTION_PROCESSES.filter((p) => p.sectionId)
+        .map((p) => `${p.sectionId}:${p.group}`)
+        .sort(),
     );
   });
 });

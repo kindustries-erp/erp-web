@@ -142,6 +142,15 @@ const pickIntent = async (page, query, question) => {
   await page.getByPlaceholder("Tìm việc muốn làm…").fill(query);
   await page.getByText(question, { exact: true }).last().click();
 };
+// API giả lập trả 503 nên lúc tải lại trang có thông báo lỗi; chờ chúng tắt rồi mới chụp.
+const waitToastsGone = (page) =>
+  page
+    .waitForFunction(
+      () => !document.body.innerText.includes("Thao tác thất bại"),
+      null,
+      { timeout: 20000 },
+    )
+    .catch(() => undefined);
 const STEP_NODES = [
   "documents/cashflow-management:bank",
   "classify/cashflow-management:bank",
@@ -154,7 +163,7 @@ const STEP_NODES = [
 const sectionLabel = (page) =>
   page
     .locator(
-      '[aria-label^="Mở quy trình"], [data-testid="top-nav-label-sec-accounting"]',
+      '[aria-label^="Mở quy trình"][aria-label*="TOÁN" i], [data-testid="top-nav-label-sec-accounting"]',
     )
     .first();
 
@@ -172,29 +181,72 @@ try {
   await page.goto(WEB + "/workflow", { waitUntil: "domcontentloaded" });
   await page.getByTestId("company-flow-canvas").waitFor();
   await node(page, "sec-accounting").waitFor();
-  const companyBox = await node(page, "company").boundingBox();
-  const garageBox = await node(page, "sec-garage").boundingBox();
+  const SALES = "dept/sales/erp-sales-orders";
+  const GARAGE_SERVICE = "unit-lane/garage/service";
+  const salesBox = await node(page, SALES).boundingBox();
+  const garageBox = await node(page, GARAGE_SERVICE).boundingBox();
+  const garageBooks = await node(page, "unit/garage").boundingBox();
   const accountingBox = await node(page, "sec-accounting").boundingBox();
   const reportsBox = await node(page, "reports").boundingBox();
   check(
-    "A0 sơ đồ toàn công ty chạy trái sang phải: Doanh nghiệp, phân hệ, Kế toán, Báo cáo",
-    companyBox &&
+    "A0 sơ đồ công ty: phòng ban ở trên, đơn vị con ở dưới, Kế toán rồi Báo cáo bên phải",
+    salesBox &&
       garageBox &&
+      garageBooks &&
       accountingBox &&
       reportsBox &&
-      companyBox.x < garageBox.x &&
-      garageBox.x < accountingBox.x &&
-      accountingBox.x < reportsBox.x,
+      salesBox.x < accountingBox.x &&
+      accountingBox.x < reportsBox.x &&
+      garageBox.y > salesBox.y &&
+      Math.abs(garageBooks.x - accountingBox.x) < 2 &&
+      Math.abs(garageBooks.y - garageBox.y) < 2,
   );
-  // API giả lập trả 503 nên lúc tải lại trang có thông báo lỗi; chờ chúng tắt rồi mới chụp.
-  await page
-    .waitForFunction(
-      () => !document.body.innerText.includes("Thao tác thất bại"),
-      null,
-      { timeout: 20000 },
-    )
-    .catch(() => undefined);
+  check(
+    "A0a đủ phòng Mua hàng của công ty, của Garage và ba đơn vị con",
+    (await node(page, "dept/purchasing/purchasing").count()) === 1 &&
+      (await node(page, "unit-lane/garage/purchasing").count()) === 1 &&
+      (await node(page, "unit/vinfast").count()) === 1 &&
+      (await node(page, "unit/lvl").count()) === 1 &&
+      (await node(page, "unit-lane/lvl/sales")
+        .getByText("Không xuất hóa đơn")
+        .count()) === 1,
+  );
+  await waitToastsGone(page);
   await page.screenshot({ path: SHOTS + "00-so-do-cong-ty.png" });
+  await node(page, "unit/garage").locator("a").first().click();
+  check(
+    "A0c bấm sổ Garage mở quy trình con của Garage, mỗi phòng ban một hàng",
+    (await waitUrl(page, (u) => u === "/workflow?group=garage")) &&
+      (await node(page, "reception/cases-garage")
+        .waitFor()
+        .then(() => true)) &&
+      (await node(page, "supply/garage-procurement:requests").count()) === 1 &&
+      (await page.getByText("Garage · CN Phổ Quang").count()) > 0,
+    urlOf(page),
+  );
+  const serviceBox = await node(page, "reception/cases-garage").boundingBox();
+  const financeBox = await node(page, "payment/cashflow-garage").boundingBox();
+  check(
+    "A0d quy trình Garage chạy trái sang phải, Kế toán đơn vị nằm hàng dưới Dịch vụ",
+    serviceBox &&
+      financeBox &&
+      financeBox.x > serviceBox.x &&
+      financeBox.y > serviceBox.y,
+  );
+  await waitToastsGone(page);
+  await page.screenshot({ path: SHOTS + "00b-quy-trinh-garage.png" });
+  await page.goto(WEB + "/workflow?group=lvl", {
+    waitUntil: "domcontentloaded",
+  });
+  check(
+    "A0e chi nhánh Lê Văn Lương có quy trình riêng: bán hàng và nhân sự",
+    (await node(page, "sales/erp-sales-orders")
+      .waitFor()
+      .then(() => true)) &&
+      (await node(page, "customers/employees-management").count()) === 1,
+  );
+  await page.goto(WEB + "/workflow", { waitUntil: "domcontentloaded" });
+  await node(page, "sec-accounting").waitFor();
   await node(page, "sec-accounting").locator("a").first().click();
   check(
     "A0b bấm thẻ Kế toán trên sơ đồ công ty mở quy trình Kế toán",
@@ -386,7 +438,7 @@ try {
   await page.getByTestId("mobile-catalog-search-input").waitFor();
   const entry = page
     .getByRole("button", { name: "Quy trình", exact: true })
-    .first();
+    .last();
   await entry.waitFor();
   await entry.scrollIntoViewIfNeeded();
   await page.waitForTimeout(700);
@@ -429,7 +481,8 @@ Trang Quy trình có hai tầng, đều đọc từ trái sang phải:
 
 | Tầng | Cho biết | Mở bằng cách |
 | --- | --- | --- |
-| Sơ đồ toàn công ty | Doanh nghiệp có những phân hệ nào, chứng từ của phân hệ nào dồn về Kế toán | Nút **Sơ đồ toàn công ty** trên trang Quy trình Kế toán |
+| Sơ đồ toàn công ty | Công ty có những phòng ban nào, mỗi phòng ban dùng phân hệ gì, có những đơn vị con nào và số liệu dồn về Kế toán ra sao | Nút **Sơ đồ toàn công ty** trên trang Quy trình |
+| Quy trình của đơn vị con | Một đơn vị (Garage, VinFast, chi nhánh Lê Văn Lương) làm việc qua những bước nào, phòng ban nào làm bước nào | Thẻ **Hạch toán …** của đơn vị ở cột Kế toán, hoặc bấm chữ **GARAGE**, **VINFAST** trên menu |
 | Quy trình Kế toán | Chứng từ từ đâu tới, đi qua 6 bước nào, mỗi bước làm ở trang nào | Bấm chữ **KẾ TOÁN** trên menu, hoặc thẻ **Kế toán** ở sơ đồ toàn công ty |
 
 Mỗi câu "Tôi muốn…" có một nhãn:
@@ -440,11 +493,17 @@ Mỗi câu "Tôi muốn…" có một nhãn:
 
 ## 1. Xem sơ đồ toàn công ty
 
-Bên trái là thẻ **Doanh nghiệp**. Từ đó rẽ ra các phân hệ vận hành (Bán hàng, Mua hàng, Garage…), tất cả dồn về **Kế toán**, cuối cùng là **Báo cáo**. Mũi tên nét liền là chứng từ thật sự chuyển giữa hai phân hệ; nét đứt chỉ là lối đi vào.
+Mỗi hàng là một phòng ban của công ty (Kinh doanh, Mua hàng, Sản xuất lắp ráp, Kho, Hành chính nhân sự) hoặc một đơn vị con. Đơn vị con vận hành như một công ty con gắn với một chi nhánh: **Garage** là chi nhánh Phổ Quang, **VinFast** là chi nhánh Đào Trí, **Lê Văn Lương** chỉ có bán hàng (không xuất hóa đơn) và nhân sự. Trong hàng của đơn vị con, chữ nhỏ trên mỗi thẻ là tên phòng ban của đơn vị đó.
 
-Bấm thẻ **Kế toán** để xem quy trình chi tiết. Bấm thẻ phân hệ khác thì mở trang chính của phân hệ đó. Thẻ mờ có ổ khóa là phân hệ bạn chưa có quyền.
+Cột **Kế toán** có thẻ **Kế toán công ty** (hạch toán riêng của công ty) và một thẻ **Hạch toán …** cho từng đơn vị con. Tất cả nối sang cột **Hợp nhất và báo cáo**. Mũi tên nét liền là chứng từ thật sự chuyển giữa hai trang; nét đứt là số liệu của đơn vị chuyển về sổ khi chưa có liên kết chứng từ.
+
+Bấm thẻ phân hệ để mở trang. Bấm **Kế toán công ty** để xem quy trình Kế toán, bấm **Hạch toán Garage** để xem quy trình con của Garage. Thẻ mờ có ổ khóa là trang bạn chưa có quyền.
 
 ![Sơ đồ toàn công ty](00-so-do-cong-ty.png)
+
+Quy trình con của Garage: mỗi hàng là một phòng ban của Garage (Dịch vụ, Mua hàng, Kho, Kế toán đơn vị, Chăm sóc khách), đọc từ trái sang phải từ lúc tiếp nhận xe tới lúc hóa đơn về kế toán công ty.
+
+![Quy trình con của Garage](00b-quy-trinh-garage.png)
 
 ## 2. Đọc quy trình Kế toán
 

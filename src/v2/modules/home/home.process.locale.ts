@@ -61,6 +61,58 @@ export const homeProcessVi = {
       },
     },
   },
+  garage: {
+    steps: {
+      reception: {
+        title: "Tiếp nhận xe",
+        desc: "Phòng Dịch vụ mở phiếu dịch vụ, ghi tình trạng xe và hạng mục cần làm.",
+      },
+      supply: {
+        title: "Mua và nhập hàng",
+        desc: "Phòng Mua hàng lập đề nghị, đơn mua; Kho nhập phụ tùng về.",
+      },
+      repair: {
+        title: "Sửa chữa, xuất vật tư",
+        desc: "Kho xuất phụ tùng cho phiếu dịch vụ và theo dõi tồn.",
+      },
+      payment: {
+        title: "Thu chi, công nợ",
+        desc: "Kế toán đơn vị thu tiền khách, chi tiền nhà cung cấp và ghi chi phí vận hành.",
+      },
+      care: {
+        title: "Chăm sóc khách",
+        desc: "Gửi tin cảm ơn, nhận đánh giá sau khi xe ra xưởng.",
+      },
+      handover: {
+        title: "Về kế toán công ty",
+        desc: "Hóa đơn của Garage vào sổ kế toán công ty theo chi nhánh Phổ Quang.",
+      },
+    },
+  },
+  vinfast: {
+    steps: {
+      parts: {
+        title: "Phụ tùng",
+        desc: "Theo dõi nhập, xuất, tồn phụ tùng VinFast theo hóa đơn.",
+      },
+      handover: {
+        title: "Về kế toán công ty",
+        desc: "Hóa đơn của VinFast vào sổ kế toán công ty theo chi nhánh Đào Trí.",
+      },
+    },
+  },
+  lvl: {
+    steps: {
+      customers: {
+        title: "Khách hàng, nhân sự",
+        desc: "Khai báo khách hàng và nhân sự của chi nhánh.",
+      },
+      sales: {
+        title: "Bán hàng",
+        desc: "Lập đơn bán hàng. Chi nhánh này không xuất hóa đơn.",
+      },
+    },
+  },
 };
 
 export const homeProcessEn: typeof homeProcessVi = {
@@ -122,6 +174,58 @@ export const homeProcessEn: typeof homeProcessVi = {
       closing: {
         title: "Period closing",
         desc: "Closing entries and locking the books at period end.",
+      },
+    },
+  },
+  garage: {
+    steps: {
+      reception: {
+        title: "Vehicle reception",
+        desc: "Service opens the service ticket and records the vehicle condition and work items.",
+      },
+      supply: {
+        title: "Buy and receive",
+        desc: "Purchasing raises requests and orders; Inventory receives the parts.",
+      },
+      repair: {
+        title: "Repair and issue",
+        desc: "Inventory issues parts to service tickets and tracks stock.",
+      },
+      payment: {
+        title: "Cash and debts",
+        desc: "Unit accounting collects from customers, pays suppliers and records operating expenses.",
+      },
+      care: {
+        title: "Customer care",
+        desc: "Send thank-you messages and collect ratings after the vehicle leaves.",
+      },
+      handover: {
+        title: "To company accounting",
+        desc: "Garage invoices enter the company books under the Pho Quang branch.",
+      },
+    },
+  },
+  vinfast: {
+    steps: {
+      parts: {
+        title: "Parts",
+        desc: "Track VinFast parts receipts, issues and stock by invoice.",
+      },
+      handover: {
+        title: "To company accounting",
+        desc: "VinFast invoices enter the company books under the Dao Tri branch.",
+      },
+    },
+  },
+  lvl: {
+    steps: {
+      customers: {
+        title: "Customers and staff",
+        desc: "Set up the branch's customers and staff.",
+      },
+      sales: {
+        title: "Sales",
+        desc: "Create sales orders. This branch does not issue invoices.",
       },
     },
   },

@@ -56,8 +56,9 @@ description: Module tri thức Trang chủ ERP (/) và trang quy trình hai tầ
 ## 5. Trang quy trình hai tầng (`/workflow`, `/workflow?group=<phân hệ>`)
 
 - PageKey `workflow`. Không gọi API. Cả hai tầng dùng `WorkflowCanvas` của `@/v2/core/workflow` (`fit="width"`, `SEAMLESS`) trên desktop; mobile là danh sách.
-- **Tầng 1, không có `group`** (`CompanyFlowPage`): sơ đồ toàn công ty chạy trái sang phải, cột `Bắt đầu | Vận hành | (nhóm nhận chứng từ, ví dụ Kho) | Kế toán | Báo cáo`. Mỗi nhóm menu người xem vào được là một thẻ; bỏ Trang chủ, Cá nhân, Quản trị. Mũi tên giữa hai nhóm chỉ vẽ khi `HOME_EDGES` có cạnh nối thẻ của nhóm này sang nhóm kia; mũi tên từ "Doanh nghiệp" là nét đứt. Nhóm có `processGroup` mở tầng 2, nhóm khác mở trang đầu tiên được phép.
-- **Tầng 2, có `group`** (`SectionProcessPage`): đợt này chỉ có `accounting`. Desktop: cột Nguồn chứng từ rồi các bước, hàng Các bước, Thiết lập, Bản cũ; ô chọn "Tôi muốn…" phía trên; khung các bước của câu đang chọn phía dưới; chuột phải vào thẻ để xem hướng dẫn. Mobile giữ danh sách (mục Tôi muốn…, các bước, Thiết lập, Bản cũ). Nhóm lạ hiện trạng thái trống; người không có trang nào trong nhóm thấy 403.
+- **Tầng 1, không có `group`** (`CompanyFlowPage`): sơ đồ toàn công ty theo cơ cấu tổ chức. Mỗi hàng là một phòng ban công ty (Kinh doanh, Mua hàng, Sản xuất lắp ráp, Kho, Hành chính nhân sự) hoặc một đơn vị con gắn chi nhánh (Garage · Phổ Quang `PQ01`, VinFast · Đào Trí `ĐT02`, Lê Văn Lương `LVL03`). Thẻ trong hàng phòng ban là phân hệ; thẻ trong hàng đơn vị con là trang đại diện của từng phòng ban trong đơn vị (chữ nhỏ trên thẻ ghi tên phòng ban). Cột Kế toán có thẻ "Kế toán công ty" (hạch toán riêng, mở `?group=accounting`) và một thẻ sổ cho mỗi đơn vị con (mở quy trình con của đơn vị); tất cả nối sang cột "Hợp nhất và báo cáo". Hàng không mở được trang nào thì không vẽ; Kế toán công ty luôn có mặt (khóa nếu thiếu quyền).
+- **Mũi tên tầng 1** suy từ `HOME_EDGES` theo từng phạm vi hạch toán (công ty, từng đơn vị): hai trang cùng có mặt thì nối thẻ với thẻ, trang đích thuộc Kế toán thì nối vào thẻ sổ của phạm vi đó. Phòng ban công ty không nối sang sổ đơn vị và ngược lại. Đơn vị chưa có liên kết thật, hoặc bộ phận ghi `note: "noInvoice"`, nối về sổ của mình bằng nét đứt.
+- **Tầng 2, có `group`** (`SectionProcessPage`): `accounting`, `garage`, `vinfast`, `lvl`. Desktop: cột Nguồn chứng từ (chỉ khi có nguồn) rồi các bước; ô chọn "Tôi muốn…" phía trên; khung các bước của câu đang chọn phía dưới; chuột phải vào thẻ để xem hướng dẫn. Phân hệ khai `departments` thì mỗi phòng ban là một hàng (thẻ đặt theo `department`), không thì một hàng "Các bước"; sau đó là hàng Thiết lập, Bản cũ. Cột Nguồn của Kế toán xếp phòng ban công ty trước, đơn vị con sau, chữ nhỏ trên thẻ ghi "Công ty" hoặc tên chi nhánh. Mobile giữ danh sách.
 - **Chọn câu "Tôi muốn…"**: mỗi câu có trang đích trên sơ đồ là một `WorkflowCanvasFlow` (id = id câu, `nodes` = thẻ đích). Chọn câu thì thẻ đích, thẻ nguồn của mũi tên dẫn tới và các mũi tên đó sáng, phần còn lại mờ. Câu `missing` không có luồng nhưng vẫn chọn được để đọc cách làm tạm. Câu đang chọn ghi vào `?intent=` bằng `replaceState`; Ctrl+K mở trang kèm `intent` nên câu được chọn sẵn.
 - Lối vào: bấm chữ tên nhóm trên sidebar hoặc top-nav (mũi tên bên cạnh mới mở/thu menu con), dòng "Quy trình" đầu nhóm trong danh mục mobile, ô phân hệ trên bản đồ Trang chủ, Ctrl+K, và nút "Sơ đồ toàn công ty" trên tầng 2. Phần shell: skill `v2-layout` mục 4.3a.
 
@@ -69,7 +70,10 @@ description: Module tri thức Trang chủ ERP (/) và trang quy trình hai tầ
 | `intents/homeIntents.def.ts` | Mỗi câu: `id`, `groups`, `status` (`available` / `partial` / `missing`), `targets` |
 | `intents/<phân hệ>.vi.data.ts`, `.en.data.ts` | Câu hỏi, từ khóa tìm, các bước, phần chưa làm được |
 | `intents/listHomeIntents.ts` | Câu theo phân hệ người xem vào được, cấp cho Ctrl+K |
-| `data/process/companyGroups.ts`, `companyFlow.ts` | Tầng 1: nhóm theo người xem, liên kết suy từ `HOME_EDGES`, toạ độ thẻ |
+| `data/process/orgStructure.data.ts` | Cơ cấu tổ chức: `ORG_DEPARTMENTS` (phòng ban công ty, nhóm menu, thẻ), `ORG_UNITS` (đơn vị con: `branchNo`, `processGroup`, phòng ban và trang đại diện) |
+| `data/process/companyFlow.ts`, `.lanes.ts`, `.edges.ts`, `.layout.ts` | Tầng 1: hàng và thẻ theo người xem, mũi tên theo phạm vi hạch toán, toạ độ. Id thẻ: `dept/<phòng ban>/<trang>`, `unit-lane/<đơn vị>/<phòng ban>`, `unit/<đơn vị>`, `sec-accounting`, `reports` |
+| `data/process/companyGroups.ts` | Liên kết giữa các nhóm menu, dùng cho cột Nguồn của tầng 2 |
+| `data/process/garage.process.data.ts`, `units.process.data.ts` | Quy trình con của Garage, VinFast, Lê Văn Lương |
 | `data/process/sectionProcessCanvas.ts`, `.layout.ts`, `.flows.ts` | Tầng 2: thẻ (`<bước>/<trang[:tab]>`, `source/<nhóm>`, `setup/…`, `legacy/…`), toạ độ, mũi tên, luồng theo câu |
 | `data/process/sectionProcessView.ts` | `toCardAction`, `toCanvasActions`: hành động bấm của thẻ |
 | `components/home-process-stepper`, `home-intent-list` | Các bước và danh sách "Tôi muốn…" (mobile) |
@@ -81,11 +85,15 @@ description: Module tri thức Trang chủ ERP (/) và trang quy trình hai tầ
 Quy tắc:
 
 - **Thêm, bỏ hoặc đổi mục menu của `sec-accounting` thì sửa `accounting.process.data.ts`**: mỗi mục phải nằm ở một bước, Thiết lập hoặc Bản cũ (`accountingProcess.spec.ts` chặn nếu thiếu). Đổi key tab của trang đích cũng phải sửa ở đây.
+- **Thêm chi nhánh hoặc đơn vị con mới**: thêm một mục vào `ORG_UNITS` (mã `branchNo`, phòng ban, trang đại diện), một `SectionProcessDef` cùng `group` vào `SECTION_PROCESSES` (có `titleKey`, `departments`), và khóa locale `v2.home.company.org.units.<id>` (`name`, `branch`, `lane`, `books`) cùng `v2.home.process.<group>.steps.*`. Đơn vị không có nhóm menu riêng thì bỏ `sectionId` (mẫu: `lvl`). `orgStructure.spec.ts` và `unitProcesses.spec.ts` chặn khi thiếu.
+- **Thêm phòng ban công ty hoặc nhóm menu vận hành mới**: xếp nhóm menu vào đúng một phòng ban trong `ORG_DEPARTMENTS` hoặc một đơn vị trong `ORG_UNITS`; nhóm ngoài dòng chảy thì thêm vào `ORG_OUTSIDE_SECTIONS`. Tên phòng ban ở `v2.home.company.org.departments.<id>`, dùng chung cho công ty và đơn vị con.
+- Thêm, bỏ mục menu của `sec-garage` thì sửa `garage.process.data.ts` (`unitProcesses.spec.ts` chặn nếu thiếu).
+- Garage và VinFast có `processGroup` trên menu, nên bấm tên nhóm trên menu hoặc ô phân hệ trên bản đồ Trang chủ sẽ mở trang quy trình của đơn vị thay vì lọc tại chỗ.
 - **Thêm phân hệ mới**: tạo `data/process/<phân hệ>.process.data.ts`, thêm vào `SECTION_PROCESSES`, đặt `processGroup` cho section trong `v2ShellNavigation.config.ts`, thêm khóa locale `v2.home.process.<phân hệ>.steps.*` đủ VI và EN. Không sửa component.
 - **Thêm câu "Tôi muốn…"**: thêm vào `homeIntents.def.ts` và cả hai file nội dung VI, EN. Câu `missing` không có `targets` và phải ghi cách làm tạm; câu `partial` ghi rõ phần chưa làm được. Nhãn nút, tên tab chép đúng chữ trên màn hình thật.
 - Bước chưa có chức năng đặt `status: "missing"`, không gắn thẻ mở trang giả. Trên sơ đồ bước này là một thẻ khóa ghi "Chưa hỗ trợ".
 - Không tự vẽ thêm mũi tên giữa các phân hệ: muốn có liên kết mới thì thêm cạnh vào `homeFlows.data.ts`, cả Trang chủ và hai tầng quy trình đều đọc từ đó.
-- Sơ đồ tầng 2 đặt `fitMinZoom: 0.6` và cột hẹp hơn Trang chủ để bảy cột hiện trọn trên màn hình 1366px. Thêm bước thì kiểm lại bằng ảnh chụp của `e2e:workflow`.
+- Sơ đồ tầng 1 và tầng 2 đặt `fitMinZoom: 0.6` và cột hẹp hơn Trang chủ để bảy cột hiện trọn trên màn hình 1366px. Thêm bước thì kiểm lại bằng ảnh chụp của `e2e:workflow`.
 - Hộp duyệt: thẻ `approvals` nằm ở bước Hạch toán; câu `approve-pending` là `available`, đích `approvals` (skill module `approvals-inbox`).
 - Lõi `core/workflow`: `activeFlowId` và `onActiveFlowChange` cho host giữ luồng đang làm nổi; `WorkflowCanvasFlow.nodes` cho thẻ luôn sáng theo luồng; `WorkflowCanvasDefinition.fitMinZoom` hạ mức phóng nhỏ nhất. Không truyền thì hành vi như cũ.
 - Mở trang kèm tab hoặc tham số dùng `openAppPath` (`src/core/config/appStore/openAppPath.ts`), vì `navigate` của app store không nhận tab.

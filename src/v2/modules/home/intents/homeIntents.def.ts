@@ -1,6 +1,8 @@
 import type { HomeIntentDef } from "./homeIntent.type";
 
 const ACCOUNTING = ["accounting"];
+const GARAGE = ["garage"];
+const BOTH = ["accounting", "garage"];
 const INVOICES = { id: "erp-invoices", v2Id: "invoices-v2" };
 const STATEMENTS = { id: "cashflow-management", tab: "bank" };
 const JOURNAL_PENDING = { id: "journal-entries-finance", tab: "pending" };
@@ -10,7 +12,7 @@ const GARAGE_REQUESTS = { id: "garage-procurement", tab: "requests" };
 export const HOME_INTENT_DEFS: readonly HomeIntentDef[] = [
   {
     id: "payment-request",
-    groups: ACCOUNTING,
+    groups: BOTH,
     status: "partial",
     targets: [GARAGE_REQUESTS],
   },
@@ -22,7 +24,7 @@ export const HOME_INTENT_DEFS: readonly HomeIntentDef[] = [
   },
   {
     id: "stock-in-out",
-    groups: ACCOUNTING,
+    groups: BOTH,
     status: "available",
     targets: [
       { id: "garage-stock-vouchers" },
@@ -83,4 +85,28 @@ export const HOME_INTENT_DEFS: readonly HomeIntentDef[] = [
   },
   { id: "opening-balance", groups: ACCOUNTING, status: "missing", targets: [] },
   { id: "close-period", groups: ACCOUNTING, status: "missing", targets: [] },
+  {
+    id: "garage-receive-car",
+    groups: GARAGE,
+    status: "available",
+    targets: [{ id: "cases-garage" }],
+  },
+  {
+    id: "garage-collect-payment",
+    groups: GARAGE,
+    status: "available",
+    targets: [{ id: "cashflow-garage" }],
+  },
+  {
+    id: "garage-check-stock",
+    groups: GARAGE,
+    status: "available",
+    targets: [{ id: "garage-stock-balances" }],
+  },
+  {
+    id: "garage-customer-care",
+    groups: GARAGE,
+    status: "available",
+    targets: [{ id: "garage-customer-care" }],
+  },
 ];

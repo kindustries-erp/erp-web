@@ -28,7 +28,7 @@ const actionsFor = (viewer: HomeViewer) => {
   const built = buildSectionProcessCanvas(
     view,
     resolveProcessSources(
-      ACCOUNTING_PROCESS.sectionId,
+      ACCOUNTING_PROCESS.sectionId ?? "",
       resolveCompanyGroups(V2_SHELL_SECTIONS, viewer),
     ),
   );

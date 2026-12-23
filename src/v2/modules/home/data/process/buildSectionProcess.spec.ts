@@ -65,7 +65,9 @@ describe("buildSectionProcess", () => {
   it("câu Tôi muốn: đủ theo nhóm, câu chưa hỗ trợ không có trang", () => {
     const view = build();
     expect(view.intents.map((i) => i.id)).toEqual(
-      HOME_INTENT_DEFS.map((i) => i.id),
+      HOME_INTENT_DEFS.filter((i) => i.groups.includes("accounting")).map(
+        (i) => i.id,
+      ),
     );
     const accrual = view.intents.find((i) => i.id === "accrual");
     expect(accrual?.status).toBe("missing");
