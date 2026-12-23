@@ -213,15 +213,35 @@ try {
       garageBox.y > salesBox.y &&
       garageBuyBox.y > buyBox.y,
   );
+  const hubBox = await page
+    .locator('.react-flow__node[data-id="lane-hub"]')
+    .boundingBox();
+  const garageRow = await page
+    .locator('.react-flow__node[data-id="lane-unit-lane/garage"]')
+    .boundingBox();
+  const opexBox = await node(page, "unit/garage/opex").boundingBox();
   check(
-    "A0g dải Kế toán ở dưới cùng: sổ đơn vị, kế toán công ty rồi báo cáo từ trái sang phải",
+    "A0g Kế toán là cột cuối: kế toán công ty ở hàng công ty, sổ Garage ở hàng Garage, thẳng cột",
     garageBooks &&
       accountingBox &&
       reportsBox &&
-      garageBooks.y > garageBox.y &&
-      near(accountingBox.y, reportsBox.y) &&
-      garageBooks.x < accountingBox.x &&
-      accountingBox.x < reportsBox.x,
+      buyBox &&
+      near(garageBooks.x, accountingBox.x) &&
+      near(reportsBox.x, accountingBox.x) &&
+      accountingBox.x > buyBox.x &&
+      accountingBox.y < garageBooks.y &&
+      near(garageBooks.y, garageBox.y),
+  );
+  check(
+    "A0k cột Kế toán cao trùm cả công ty lẫn đơn vị con; ô giao với hàng Garage có nhóm con của sổ",
+    hubBox &&
+      garageRow &&
+      opexBox &&
+      hubBox.y < accountingBox.y &&
+      hubBox.y + hubBox.height >= garageRow.y + garageRow.height &&
+      near(opexBox.x, garageBooks.x) &&
+      opexBox.y > garageBooks.y &&
+      opexBox.y + opexBox.height <= garageRow.y + garageRow.height,
   );
   const frameBox = await page
     .locator('.react-flow__node[data-id="lane-units"]')

@@ -57,6 +57,19 @@ Yêu cầu: có lối vào thẳng; Garage, VinFast là tập con của nhiều 
 
 Ghi chú: chiều "Kế toán điều phối ngược về phân hệ" chưa vẽ vì `homeFlows.data.ts` chưa có liên kết nào đi ra từ trang Kế toán.
 
+## Đợt 3: Kế toán thành cột bao toàn công ty (KINDU-6070)
+
+Yêu cầu: Kế toán là cột độc lập cuối cùng, trải hết công ty và các chi nhánh; ô giao giữa cột Kế toán và hàng chi nhánh là nhóm con của chi nhánh đó.
+
+- [x] 1.1.1 Bố cục: bỏ dải ngang, thêm cột Kế toán và ô sổ theo hàng (`companyFlow.layout.ts`)
+- [x] 1.1.2 Mũi tên: phân hệ sang ô sổ cùng hàng, sổ đơn vị về kế toán công ty
+- [x] 1.2.1 Nhóm con của sổ Garage (Thu chi, Công nợ, Chi phí vận hành) mở đúng tab của Kế toán Garage
+- [x] 1.3.1 `e2e:workflow` 30/30, `e2e:home` 10/10, skill `home`, Final Gate
+
+Ghi chú: cột Kế toán rộng một ô, nhóm con xếp dọc dưới thẻ sổ để sơ đồ vẫn vừa chiều ngang ở màn 1366. VinFast và Lê Văn Lương chưa có trang kế toán riêng nên ô giao chỉ có thẻ sổ.
+
+Việc nối tiếp ở plan khác: `[garage-payment-posting]` KINDU-6071 (mua hàng Garage: dùng ngay, lập phiếu chi từ đơn mua, hạch toán từng bước).
+
 ## Session Checkpoint
 
-- Active Task: `None`. KINDU-6043, KINDU-6059 và KINDU-6044 đã xong.
+- Active Task: `None` cho plan này. Việc đang mở: KINDU-6071, task 2.1.1 (Gate 0, trình plan chi tiết).

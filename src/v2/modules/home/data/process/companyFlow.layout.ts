@@ -14,13 +14,13 @@ const COLUMN_WIDTH = WORKFLOW_NODE_WIDTH + PAD_X * 2;
 const CELL_PAD = 26;
 const STACK_GAP = 40;
 const LANE_GAP = 16;
-/** Khoảng trống giữa hàng công ty, khung đơn vị con và dải Kế toán: chỗ cho mũi tên đi ngang. */
+/** Khoảng trống giữa hàng công ty và khung đơn vị con: chỗ cho mũi tên đi ngang. */
 const REGION_GAP = 56;
 /** Đơn vị con thụt vào trong khung chung để thấy nó nằm trong các phân hệ của công ty. */
 const UNIT_INDENT = 16;
 const FRAME_HEADER = 40;
-/** Dải Kế toán cần ít nhất ba ô: sổ đơn vị, kế toán công ty, báo cáo hợp nhất. */
-const MIN_SLOTS = 3;
+/** Khe giữa các cột phòng ban và cột Kế toán: chỗ cho mũi tên rẽ vào ô sổ. */
+const HUB_GAP = 24;
 const HUB_TONE: WorkflowCanvasTone = "violet";
 
 type Node = WorkflowCanvasDefinition["nodes"][number];
@@ -32,32 +32,41 @@ export interface CompanyRowDraft {
   title: WorkflowCanvasText;
   tone: WorkflowCanvasTone;
   cells: Record<string, CompanyNodeDraft[]>;
-  /** Thẻ sổ của đơn vị, đặt ở dải Kế toán. */
+  /** Thẻ ở ô giao với cột Kế toán: sổ của đơn vị, hoặc kế toán công ty ở hàng công ty. */
   ledger?: CompanyNodeDraft;
+  /** Thẻ xếp dưới thẻ sổ trong ô giao: nhóm con của sổ đơn vị, hoặc báo cáo hợp nhất. */
+  books?: CompanyNodeDraft[];
 }
 
 export interface CompanyLayoutInput {
   /** Cột phòng ban, dùng chung cho công ty và mọi đơn vị con. */
   columns: { id: string; title: WorkflowCanvasText }[];
-  company?: CompanyRowDraft;
+  /** Hàng công ty tổng luôn có: ít nhất mang thẻ kế toán công ty ở cột Kế toán. */
+  company: CompanyRowDraft;
   units: CompanyRowDraft[];
   unitsTitle: WorkflowCanvasText;
   hubTitle: WorkflowCanvasText;
-  accounting: CompanyNodeDraft;
-  /** Thẻ báo cáo hợp nhất; không có khi menu thiếu trang báo cáo. */
-  reports?: CompanyNodeDraft;
 }
 
 export const COMPANY_ROW_ID = "company";
 export const COMPANY_UNITS_FRAME_ID = "units";
 export const COMPANY_HUB_ID = "hub";
 
+const hubCards = (row: CompanyRowDraft): CompanyNodeDraft[] => [
+  ...(row.ledger ? [row.ledger] : []),
+  ...(row.books ?? []),
+];
 const stackHeight = (count: number) =>
   CELL_PAD * 2 +
   Math.max(1, count) * COMPANY_CARD_HEIGHT +
   (Math.max(1, count) - 1) * STACK_GAP;
 const rowHeight = (row: CompanyRowDraft) =>
-  stackHeight(Math.max(0, ...Object.values(row.cells).map((c) => c.length)));
+  stackHeight(
+    Math.max(
+      hubCards(row).length,
+      ...Object.values(row.cells).map((c) => c.length),
+    ),
+  );
 const slotX = (index: number) =>
   COMPANY_HEADER_WIDTH + index * COLUMN_WIDTH + PAD_X;
 const stackY = (top: number, index: number) =>
@@ -65,45 +74,51 @@ const stackY = (top: number, index: number) =>
 
 /**
  * Đặt tọa độ dạng ma trận: cột là phòng ban, hàng trên là công ty tổng, bên dưới là khung
- * chứa các đơn vị con (thụt vào), cuối cùng là dải Kế toán chạy hết chiều ngang.
+ * chứa các đơn vị con (thụt vào). Kế toán là cột cuối, cao bằng cả sơ đồ; ô giao của nó với
+ * mỗi hàng chứa sổ của hàng đó.
  */
 export function layoutCompanyFlow(
   input: CompanyLayoutInput,
 ): Pick<WorkflowCanvasDefinition, "lanes" | "columns" | "nodes"> {
   const { columns, company, units } = input;
-  const slots = Math.max(MIN_SLOTS, columns.length);
-  const width = COMPANY_HEADER_WIDTH + slots * COLUMN_WIDTH;
-  const lanes: WorkflowCanvasDefinition["lanes"] = [];
+  const hubX = COMPANY_HEADER_WIDTH + columns.length * COLUMN_WIDTH + HUB_GAP;
+  const hubWidth = COLUMN_WIDTH;
+  const width = hubX + hubWidth;
+  const rows: WorkflowCanvasDefinition["lanes"] = [];
   const nodes: Node[] = [];
-  const placeRow = (row: CompanyRowDraft, top: number) =>
+  const placeRow = (row: CompanyRowDraft, top: number) => {
     columns.forEach((column, index) =>
       (row.cells[column.id] ?? []).forEach((card, order) =>
         nodes.push({ ...card, x: slotX(index), y: stackY(top, order) }),
       ),
     );
+    // Ô giao với cột Kế toán: thẻ sổ ở trên, nhóm con của nó xếp ngay bên dưới.
+    hubCards(row).forEach((card, order) =>
+      nodes.push({ ...card, x: hubX + PAD_X, y: stackY(top, order) }),
+    );
+  };
 
   let y = COMPANY_HEADER_HEIGHT + LANE_GAP;
-  if (company) {
-    const height = rowHeight(company);
-    lanes.push({
-      id: COMPANY_ROW_ID,
-      title: company.title,
-      tone: company.tone,
-      headerSide: "left",
-      headerWidth: COMPANY_HEADER_WIDTH,
-      x: 0,
-      y,
-      width,
-      height,
-    });
-    placeRow(company, y);
-    y += height + REGION_GAP;
-  }
+  const companyHeight = rowHeight(company);
+  rows.push({
+    id: COMPANY_ROW_ID,
+    title: company.title,
+    tone: company.tone,
+    headerSide: "left",
+    headerWidth: COMPANY_HEADER_WIDTH,
+    x: 0,
+    y,
+    width,
+    height: companyHeight,
+  });
+  placeRow(company, y);
+  y += companyHeight;
 
   if (units.length > 0) {
+    y += REGION_GAP;
     const inner = units.reduce((sum, unit) => sum + rowHeight(unit), 0);
     const frameHeight = FRAME_HEADER + LANE_GAP * (units.length + 1) + inner;
-    lanes.push({
+    rows.push({
       id: COMPANY_UNITS_FRAME_ID,
       title: input.unitsTitle,
       tone: "slate",
@@ -117,7 +132,7 @@ export function layoutCompanyFlow(
     let top = y + FRAME_HEADER + LANE_GAP;
     for (const unit of units) {
       const height = rowHeight(unit);
-      lanes.push({
+      rows.push({
         id: unit.id,
         title: unit.title,
         tone: unit.tone,
@@ -131,39 +146,25 @@ export function layoutCompanyFlow(
       placeRow(unit, top);
       top += height + LANE_GAP;
     }
-    y += frameHeight + REGION_GAP;
+    y += frameHeight;
   }
-  const orgBottom = Math.max(y - REGION_GAP, COMPANY_HEADER_HEIGHT);
-
-  const ledgers = units.flatMap((unit) => unit.ledger ?? []);
-  const perRow = slots - 2;
-  const hubRows = Math.max(1, Math.ceil(ledgers.length / perRow));
-  const hubHeight = stackHeight(hubRows);
-  lanes.push({
-    id: COMPANY_HUB_ID,
-    title: input.hubTitle,
-    tone: HUB_TONE,
-    headerSide: "left",
-    headerWidth: COMPANY_HEADER_WIDTH,
-    x: 0,
-    y,
-    width,
-    height: hubHeight,
-  });
-  ledgers.forEach((ledger, index) =>
-    nodes.push({
-      ...ledger,
-      x: slotX(index % perRow),
-      y: stackY(y, Math.floor(index / perRow)),
-    }),
-  );
-  const centerY = y + (hubHeight - COMPANY_CARD_HEIGHT) / 2;
-  nodes.push({ ...input.accounting, x: slotX(slots - 2), y: centerY });
-  if (input.reports)
-    nodes.push({ ...input.reports, x: slotX(slots - 1), y: centerY });
 
   return {
-    lanes,
+    // Cột Kế toán vẽ trước để nằm dưới các hàng: ô giao mang cả màu hàng lẫn màu cột.
+    lanes: [
+      {
+        id: COMPANY_HUB_ID,
+        title: input.hubTitle,
+        tone: HUB_TONE,
+        headerSide: "top",
+        headerPassThrough: true,
+        x: hubX,
+        y: 0,
+        width: hubWidth,
+        height: y + LANE_GAP,
+      },
+      ...rows,
+    ],
     nodes,
     columns: columns.map((column, index) => ({
       id: column.id,
@@ -171,7 +172,7 @@ export function layoutCompanyFlow(
       x: COMPANY_HEADER_WIDTH + index * COLUMN_WIDTH,
       y: 0,
       width: COLUMN_WIDTH,
-      height: orgBottom,
+      height: y,
     })),
   };
 }

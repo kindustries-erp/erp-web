@@ -77,6 +77,12 @@ describe("CompanyFlowPage", () => {
 
     fireEvent.click(screen.getByRole("link", { name: "Hoạt động garage" }));
     expect(onNavigate).toHaveBeenCalledWith("cases-garage");
+
+    // Nhóm con của sổ Garage mở đúng tab của Kế toán Garage.
+    const opex = screen.getByRole("link", { name: "Chi phí vận hành" });
+    expect(opex.getAttribute("href")).toContain("tab=opex");
+    fireEvent.click(opex);
+    expect(onNavigate).toHaveBeenLastCalledWith("cashflow-garage", "opex");
   });
 
   it("chỉ có quyền garage: không thấy phòng ban công ty, kế toán công ty hiện nhưng khóa", () => {

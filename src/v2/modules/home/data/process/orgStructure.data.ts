@@ -23,13 +23,21 @@ export interface OrgUnitDepartmentDef {
   card: OrgCardDef;
   /**
    * Cột phòng ban công ty mà bộ phận này thuộc về trên sơ đồ (id trong `ORG_DEPARTMENTS`).
-   * Bỏ trống với bộ phận kế toán của đơn vị: trang của nó gộp vào thẻ sổ ở dải Kế toán.
+   * Bỏ trống với bộ phận kế toán của đơn vị: trang của nó gộp vào thẻ sổ ở cột Kế toán.
    */
   column?: string;
   /** Phân hệ tổng của công ty mà trang này là bản riêng của đơn vị (id thẻ trong cột đó). */
   parent?: string;
   /** Ghi chú ngắn trên thẻ, khóa `v2.home.company.org.notes.<note>`. */
   note?: string;
+}
+
+/** Một nhóm con trong sổ của đơn vị (thu chi, công nợ…); tên ở `v2.home.company.org.books.<id>`. */
+export interface OrgUnitBookDef {
+  id: string;
+  card: OrgCardDef;
+  /** Tab mở sẵn của trang đích (`?tab=`). */
+  tab?: string;
 }
 
 /**
@@ -46,6 +54,8 @@ export interface OrgUnitDef {
   /** Giá trị `?group=` của trang quy trình con. */
   processGroup: string;
   departments: OrgUnitDepartmentDef[];
+  /** Nhóm con của sổ đơn vị, hiện ở ô giao giữa hàng đơn vị và cột Kế toán. */
+  books?: OrgUnitBookDef[];
 }
 
 /** Nhóm menu của kế toán công ty: nhận chứng từ của mọi phòng ban và đơn vị. */
@@ -145,6 +155,11 @@ export const ORG_UNITS: readonly OrgUnitDef[] = [
         column: "sales",
         parent: "after-sales",
       },
+    ],
+    books: [
+      { id: "cashflow", card: { id: "cashflow-garage" }, tab: "vouchers" },
+      { id: "debts", card: { id: "cashflow-garage" }, tab: "receivable" },
+      { id: "opex", card: { id: "cashflow-garage" }, tab: "opex" },
     ],
   },
   {

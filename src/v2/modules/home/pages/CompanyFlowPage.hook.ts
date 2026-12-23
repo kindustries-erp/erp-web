@@ -3,6 +3,7 @@ import type { WorkflowCardActions } from "@/v2/core/workflow";
 import { useV2PermissionChecker } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { buildCompanyFlow } from "../data/process/companyFlow";
+import { cardHref } from "../data/process/sectionProcessView";
 import type { CompanyFlowPageProps } from "./CompanyFlowPage.type";
 
 export interface CompanyFlowRow {
@@ -68,8 +69,11 @@ export function useCompanyFlowPage({
               }
             : {
                 icon: page.icon,
-                href: page.href,
-                onActivate: () => onNavigate(page.id),
+                href: cardHref({ target: page, tab: card.tab }),
+                onActivate: () =>
+                  card.tab
+                    ? onNavigate(page.id, card.tab)
+                    : onNavigate(page.id),
                 openLabel: t("v2.home.openLabel", { title }),
               },
         ] as const;

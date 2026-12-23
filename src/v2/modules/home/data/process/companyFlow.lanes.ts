@@ -16,6 +16,8 @@ import { findSectionProcess } from "./sectionProcesses.data";
 
 export const COMPANY_ACCOUNTING_ID = ORG_ACCOUNTING_SECTION;
 export const unitLedgerId = (unitId: string) => `unit/${unitId}`;
+export const unitBookId = (unitId: string, bookId: string) =>
+  `unit/${unitId}/${bookId}`;
 export const companyCardId = (laneId: string, key: string) =>
   `${laneId}/${key}`;
 
@@ -30,6 +32,8 @@ export interface CompanyFlowCard {
   lock?: HomeLockReason;
   /** Có thì bấm thẻ mở trang quy trình chi tiết (tầng 2) thay vì trang đích. */
   processGroup?: string;
+  /** Tab mở sẵn của trang đích. */
+  tab?: string;
 }
 
 export interface CompanyFlowLane {
@@ -52,13 +56,15 @@ const text = companyText;
 export interface CompanyLanesResult {
   /** Cột phòng ban có ít nhất một thẻ của công ty hoặc của một đơn vị con. */
   columns: { id: string; title: WorkflowCanvasText }[];
-  /** Hàng công ty tổng; không có khi người xem không vào được phòng ban nào. */
-  company?: CompanyRowDraft;
+  /** Hàng công ty tổng; ô phòng ban trống khi người xem không vào được phòng ban nào. */
+  company: CompanyRowDraft;
   units: CompanyRowDraft[];
   lanes: CompanyFlowLane[];
   edges: WorkflowCanvasEdge[];
   /** Thẻ sổ của từng đơn vị con đang có mặt. */
   ledgers: CompanyFlowCard[];
+  /** Nhóm con của các sổ đơn vị (thu chi, công nợ…), theo thứ tự đơn vị. */
+  books: CompanyFlowCard[];
 }
 
 /**
@@ -104,6 +110,7 @@ export function buildCompanyLanes(
   }
 
   const ledgers: CompanyFlowCard[] = [];
+  const allBooks: CompanyFlowCard[] = [];
   const units: CompanyRowDraft[] = [];
   for (const unit of ORG_UNITS) {
     const laneId = `unit-lane/${unit.id}`;
@@ -155,11 +162,36 @@ export function buildCompanyLanes(
           dotted: true,
         });
     }
+    // Nhóm con của sổ: chỉ hiện nhóm người xem mở được, nối nét chấm từ thẻ sổ.
+    const unitBooks = (unit.books ?? []).flatMap((book) => {
+      const resolved = resolveCardTarget(menu, book.card, viewer);
+      if (!resolved || resolved.lock) return [];
+      const card: CompanyFlowCard = {
+        nodeId: unitBookId(unit.id, book.id),
+        title: text(`org.books.${book.id}`, book.id),
+        target: resolved.target,
+        tab: book.tab,
+      };
+      edges.push({
+        id: `${ledger.nodeId}__${card.nodeId}`,
+        source: ledger.nodeId,
+        target: card.nodeId,
+        dotted: true,
+      });
+      return [card];
+    });
+    allBooks.push(...unitBooks);
     units.push({
       id: laneId,
       title,
       tone: unit.tone,
       cells,
+      books: unitBooks.map((card) => ({
+        id: card.nodeId,
+        kind: "state",
+        tone: unit.tone,
+        title: card.title,
+      })),
       ledger: {
         id: ledger.nodeId,
         kind: "state",
@@ -203,18 +235,16 @@ export function buildCompanyLanes(
         title: text(`org.departments.${dept.id}`, dept.id),
       }),
     ),
-    company:
-      Object.keys(companyCells).length > 0
-        ? {
-            id: "company",
-            title: text("org.regions.companyRow", "Công ty (tổng)"),
-            tone: "slate",
-            cells: companyCells,
-          }
-        : undefined,
+    company: {
+      id: "company",
+      title: text("org.regions.companyRow", "Công ty (tổng)"),
+      tone: "slate",
+      cells: companyCells,
+    },
     units,
     lanes,
     edges,
     ledgers,
+    books: allBooks,
   };
 }

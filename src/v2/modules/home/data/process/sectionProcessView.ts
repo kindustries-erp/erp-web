@@ -12,7 +12,9 @@ type Translate = (
 ) => string;
 
 /** Đường dẫn của thẻ; có tab thì thay tham số `tab` sẵn có của mục menu. */
-export function cardHref(card: SectionProcessCard): string {
+export function cardHref(
+  card: Pick<SectionProcessCard, "tab" | "target">,
+): string {
   if (!card.tab) return card.target.href;
   const [path, search = ""] = card.target.href.split("?");
   const params = new URLSearchParams(search);

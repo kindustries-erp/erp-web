@@ -26,6 +26,7 @@ import { findSectionProcess } from "./sectionProcesses.data";
 export {
   COMPANY_ACCOUNTING_ID,
   companyCardId,
+  unitBookId,
   unitLedgerId,
   type CompanyFlowCard,
   type CompanyFlowLane,
@@ -47,19 +48,17 @@ export interface CompanyFlowView {
 
 /**
  * Sơ đồ toàn công ty dạng ma trận: cột là phòng ban, hàng trên là công ty tổng, bên dưới là
- * khung các đơn vị con (gắn chi nhánh) nằm thẳng cột với phân hệ tổng cùng phòng ban. Dải Kế
- * toán ở dưới cùng là trung tâm: sổ của từng đơn vị cộng vào kế toán công ty rồi ra báo cáo
- * hợp nhất. Phòng ban hoặc đơn vị không mở được trang nào thì không vẽ; kế toán luôn có mặt.
+ * khung các đơn vị con (gắn chi nhánh) nằm thẳng cột với phân hệ tổng cùng phòng ban. Kế toán
+ * là cột cuối bao cả công ty lẫn các đơn vị: ô giao với mỗi hàng là sổ của hàng đó, sổ đơn vị
+ * cộng vào kế toán công ty rồi ra báo cáo hợp nhất. Phòng ban hoặc đơn vị không mở được trang nào thì không vẽ; kế toán luôn có mặt.
  */
 export function buildCompanyFlow(
   sections: HomeMenuSection[],
   viewer: HomeViewer,
 ): CompanyFlowView {
   const menu = buildMenuIndex(sections);
-  const { columns, company, units, lanes, edges, ledgers } = buildCompanyLanes(
-    menu,
-    viewer,
-  );
+  const { columns, company, units, lanes, edges, ledgers, books } =
+    buildCompanyLanes(menu, viewer);
 
   const accountingSection = sections.find(
     (sec) => sec.id === ORG_ACCOUNTING_SECTION,
@@ -94,28 +93,32 @@ export function buildCompanyFlow(
     id: "accounting",
     region: "accounting",
     title: text("org.regions.accounting", "Kế toán và báo cáo"),
-    cards: [accounting, ...ledgers, ...(reports ? [reports] : [])],
+    cards: [accounting, ...ledgers, ...books, ...(reports ? [reports] : [])],
   });
 
   const layout = layoutCompanyFlow({
     columns,
-    company,
+    company: {
+      ...company,
+      ledger: {
+        id: accounting.nodeId,
+        kind: "module",
+        tone: ACCOUNTING_TONE,
+        title: accounting.title,
+        group: text("org.ownBooks", "Hạch toán riêng"),
+      },
+      books: reports && [
+        {
+          id: reports.nodeId,
+          kind: "report",
+          tone: ACCOUNTING_TONE,
+          title: reports.title,
+        },
+      ],
+    },
     units,
     unitsTitle: text("org.regions.unitsFrame", "Đơn vị con"),
     hubTitle: text("org.regions.hub", "Kế toán"),
-    accounting: {
-      id: accounting.nodeId,
-      kind: "module",
-      tone: ACCOUNTING_TONE,
-      title: accounting.title,
-      group: text("org.ownBooks", "Hạch toán riêng"),
-    },
-    reports: reports && {
-      id: reports.nodeId,
-      kind: "report",
-      tone: ACCOUNTING_TONE,
-      title: reports.title,
-    },
   });
 
   return {
