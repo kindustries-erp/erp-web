@@ -91,6 +91,7 @@ export const v2Vi = {
         financialStatementsV2: "Báo cáo tài chính (v2)",
         erpEmployees: "Nhân sự",
         attachments: "Tệp đính kèm",
+        approvals: "Chờ duyệt",
         emailInbox: "Hộp thư",
         users: "Quản lý người dùng",
         phanquyen: "Phân quyền & Vai trò",

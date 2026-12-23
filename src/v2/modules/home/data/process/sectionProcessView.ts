@@ -1,6 +1,10 @@
-import type { WorkflowCardAction } from "@/v2/core/workflow";
+import type {
+  WorkflowCardAction,
+  WorkflowCardActions,
+} from "@/v2/core/workflow";
 import type { HomeViewCard } from "../homeWorkflowView";
 import type { SectionProcessCard } from "./buildSectionProcess";
+import type { SectionProcessCanvas } from "./sectionProcessCanvas";
 
 type Translate = (
   key: string,
@@ -49,3 +53,39 @@ export const toCardAction = (
         openLabel: t("v2.home.openLabel", { title: cardLabel(card, t) }),
       }),
 });
+
+/**
+ * Hành động của mọi thẻ trên sơ đồ quy trình: thẻ trang mở trang kèm tab, thẻ nguồn mở
+ * trang đầu tiên của phân hệ nguồn, bước chưa có chức năng thì khóa kèm lý do.
+ */
+export function toCanvasActions(
+  built: Pick<SectionProcessCanvas, "cards" | "sources" | "missing">,
+  t: Translate,
+  onNavigate: (pageId: string, tab?: string) => void,
+): WorkflowCardActions {
+  const actions: WorkflowCardActions = {};
+  for (const [id, card] of built.cards)
+    actions[id] = toCardAction(card, t, onNavigate);
+  for (const [id, source] of built.sources) {
+    const page = source.firstPage;
+    actions[id] = page
+      ? {
+          icon: page.icon,
+          href: page.href,
+          onActivate: () => onNavigate(page.id),
+          openLabel: t("v2.home.openLabel", {
+            title: t(
+              source.section.labelKey ?? "",
+              source.section.fallback ?? source.id,
+            ),
+          }),
+        }
+      : { locked: true, lockedReason: t("v2.home.locked.permission") };
+  }
+  for (const id of built.missing)
+    actions[id] = {
+      locked: true,
+      lockedReason: t("v2.home.process.status.missing"),
+    };
+  return actions;
+}

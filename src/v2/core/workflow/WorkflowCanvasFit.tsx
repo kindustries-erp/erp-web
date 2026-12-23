@@ -10,11 +10,9 @@ const WIDTH_FIT_MAX_ZOOM = 1.1;
 export const widthFitZoom = (
   frameWidth: number,
   contentWidth: number,
+  minZoom = WIDTH_FIT_MIN_ZOOM,
 ): number =>
-  Math.min(
-    WIDTH_FIT_MAX_ZOOM,
-    Math.max(WIDTH_FIT_MIN_ZOOM, frameWidth / contentWidth),
-  );
+  Math.min(WIDTH_FIT_MAX_ZOOM, Math.max(minZoom, frameWidth / contentWidth));
 
 /** Fit lại toàn bộ sơ đồ khi khung đổi kích thước (vào/ra full screen, kéo drawer) hoặc đổi sơ đồ. */
 export function FitOnResize({ canvasId }: { canvasId: string }) {
@@ -32,21 +30,30 @@ export function FitOnResize({ canvasId }: { canvasId: string }) {
 }
 
 /** Đưa sơ đồ về vừa chiều ngang và đứng ở đầu; phần dưới xem bằng cách cuộn. */
-export function useFitWidth({ x, y, width }: WorkflowBounds): () => void {
+export function useFitWidth(
+  { x, y, width }: WorkflowBounds,
+  minZoom?: number,
+): () => void {
   const { setViewport } = useReactFlow();
   const frameWidth = useStore((state) => state.width);
 
   return useCallback(() => {
     if (!frameWidth) return;
-    const zoom = widthFitZoom(frameWidth, width);
+    const zoom = widthFitZoom(frameWidth, width, minZoom);
     const spare = Math.max(0, frameWidth - width * zoom);
     void setViewport({ x: spare / 2 - x * zoom, y: -y * zoom, zoom });
-  }, [frameWidth, setViewport, x, y, width]);
+  }, [frameWidth, setViewport, x, y, width, minZoom]);
 }
 
 /** Tự vừa chiều ngang khi mở sơ đồ và khi khung đổi chiều rộng. */
-export function FitWidthOnResize({ bounds }: { bounds: WorkflowBounds }) {
-  const fitWidth = useFitWidth(bounds);
+export function FitWidthOnResize({
+  bounds,
+  minZoom,
+}: {
+  bounds: WorkflowBounds;
+  minZoom?: number;
+}) {
+  const fitWidth = useFitWidth(bounds, minZoom);
 
   useEffect(() => {
     const frame = requestAnimationFrame(fitWidth);

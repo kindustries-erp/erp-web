@@ -10,6 +10,11 @@ import { V2_SHELL_SECTIONS } from "@/v2/app/layouts/v2-app-layout/navigation/v2S
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { SectionProcessPage } from "./SectionProcessPage";
 
+const viewport = vi.hoisted(() => ({ isMobile: true }));
+vi.mock("@/v2/shared/hooks/useViewport", () => ({
+  useViewport: () => viewport,
+}));
+
 const auth = vi.hoisted(() => ({
   effectivePermissions: [] as { collection: string; actions: string[] }[],
 }));
@@ -44,6 +49,7 @@ const renderPage = (
 describe("SectionProcessPage", () => {
   beforeEach(() => {
     auth.effectivePermissions = ALL;
+    viewport.isMobile = true;
   });
 
   it("hiện tên phân hệ, 6 bước, Thiết lập và Bản cũ", () => {
@@ -127,5 +133,55 @@ describe("SectionProcessPage", () => {
     auth.effectivePermissions = [];
     renderPage();
     expect(screen.getByTestId("v2-forbidden-state")).toBeInTheDocument();
+  });
+
+  describe("desktop", () => {
+    beforeEach(() => {
+      viewport.isMobile = false;
+    });
+
+    it("vẽ sơ đồ thay cho danh sách, có nút về sơ đồ toàn công ty", () => {
+      const onOpenCompany = vi.fn();
+      renderPage({ onOpenCompany });
+      expect(screen.getByTestId("process-canvas")).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Vừa khung" }),
+      ).toBeInTheDocument();
+      expect(screen.queryByTestId("process-step-posting")).toBeNull();
+      fireEvent.click(
+        screen.getByRole("button", { name: "Sơ đồ toàn công ty" }),
+      );
+      expect(onOpenCompany).toHaveBeenCalled();
+    });
+
+    it("intent trên URL chọn sẵn câu: sơ đồ nhận luồng, khung dưới hiện các bước và mở được trang", () => {
+      const { onNavigate } = renderPage({ intentId: "approve-pending" });
+      expect(screen.getByTestId("process-canvas")).toHaveAttribute(
+        "data-active-intent",
+        "approve-pending",
+      );
+      const detail = screen.getByTestId("process-intent-detail");
+      expect(within(detail).getByText("Có")).toBeInTheDocument();
+      fireEvent.click(
+        within(detail).getByRole("link", { name: "Mở Chờ duyệt" }),
+      );
+      expect(onNavigate).toHaveBeenCalledWith("approvals", undefined);
+    });
+
+    it("chọn câu ở ô chọn thì báo ra ngoài để ghi URL; câu chưa hỗ trợ vẫn hiện cách làm tạm", async () => {
+      const onIntentChange = vi.fn();
+      renderPage({ onIntentChange });
+      expect(screen.queryByTestId("process-intent-detail")).toBeNull();
+      fireEvent.click(screen.getByRole("combobox", { name: "Tôi muốn…" }));
+      fireEvent.click(
+        await screen.findByText("Trích trước doanh thu, chi phí"),
+      );
+      expect(onIntentChange).toHaveBeenCalledWith("accrual");
+      const detail = screen.getByTestId("process-intent-detail");
+      expect(within(detail).getByText("Chưa hỗ trợ")).toBeInTheDocument();
+      expect(
+        within(detail).getByText("Phần chưa làm được"),
+      ).toBeInTheDocument();
+    });
   });
 });

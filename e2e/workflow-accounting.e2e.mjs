@@ -1,5 +1,6 @@
-// E2E trang quy trình phân hệ Kế toán (/workflow?group=accounting): bấm tên nhóm trên menu, 6 bước,
-// thẻ mở đúng tab, Ctrl+K tìm câu "Tôi muốn…", bản đồ Trang chủ, người không có quyền, mobile.
+// E2E trang quy trình: sơ đồ toàn công ty (/workflow) và sơ đồ Kế toán (/workflow?group=accounting).
+// Bấm tên nhóm trên menu, 6 bước trái sang phải, thẻ mở đúng tab, chọn câu "Tôi muốn…" thì đường đi
+// sáng lên, Ctrl+K, bản đồ Trang chủ, người không có quyền, mobile (vẫn là danh sách).
 // API được giả lập trong trình duyệt nên không cần tài khoản, không đụng dữ liệu. Chỉ cần web đang chạy.
 // Chạy: E2E_WEB_URL=http://100.75.67.115:5173 bun run e2e:workflow
 import { chromium } from "playwright-core";
@@ -120,6 +121,35 @@ const waitUrl = (page, test) =>
     .catch(() => false);
 const waitProcessReady = (page) =>
   page.getByTestId("process-step-documents").waitFor();
+// Thẻ trên sơ đồ (desktop): id là `<bước>/<trang[:tab]>`, `source/<phân hệ>`, `setup/…`, `legacy/…`.
+const node = (page, id) => page.locator(`.react-flow__node[data-id="${id}"]`);
+const waitCanvasReady = async (page) => {
+  await page.getByTestId("process-canvas").waitFor();
+  await node(page, "netoff/invoice-debts").waitFor();
+};
+// Độ mờ của thẻ: 1 là sáng, 0.3 là bị làm mờ khi đang chọn một câu khác đường đi.
+const opacityOf = (page, id) =>
+  node(page, id).evaluate(
+    (el) =>
+      [...el.querySelectorAll("*")].find((child) =>
+        child.style.transition.includes("opacity"),
+      )?.style.opacity ?? "",
+  );
+const activeIntent = (page) =>
+  page.getByTestId("process-canvas").getAttribute("data-active-intent");
+const pickIntent = async (page, query, question) => {
+  await page.getByRole("combobox", { name: "Tôi muốn…" }).click();
+  await page.getByPlaceholder("Tìm việc muốn làm…").fill(query);
+  await page.getByText(question, { exact: true }).last().click();
+};
+const STEP_NODES = [
+  "documents/cashflow-management:bank",
+  "classify/cashflow-management:bank",
+  "netoff/invoice-debts",
+  "posting/journal-entries-finance:pending",
+  "reports/financial-statements-finance",
+  "closing/missing",
+];
 // Chữ tên nhóm Kế toán trên sidebar hoặc top-nav (tùy giao diện đang bật).
 const sectionLabel = (page) =>
   page
@@ -138,52 +168,122 @@ try {
   await login(page);
   await page.getByTestId("ecosystem-node-sec-accounting").waitFor();
 
+  // Tầng 1: sơ đồ toàn công ty
+  await page.goto(WEB + "/workflow", { waitUntil: "domcontentloaded" });
+  await page.getByTestId("company-flow-canvas").waitFor();
+  await node(page, "sec-accounting").waitFor();
+  const companyBox = await node(page, "company").boundingBox();
+  const garageBox = await node(page, "sec-garage").boundingBox();
+  const accountingBox = await node(page, "sec-accounting").boundingBox();
+  const reportsBox = await node(page, "reports").boundingBox();
+  check(
+    "A0 sơ đồ toàn công ty chạy trái sang phải: Doanh nghiệp, phân hệ, Kế toán, Báo cáo",
+    companyBox &&
+      garageBox &&
+      accountingBox &&
+      reportsBox &&
+      companyBox.x < garageBox.x &&
+      garageBox.x < accountingBox.x &&
+      accountingBox.x < reportsBox.x,
+  );
+  // API giả lập trả 503 nên lúc tải lại trang có thông báo lỗi; chờ chúng tắt rồi mới chụp.
+  await page
+    .waitForFunction(
+      () => !document.body.innerText.includes("Thao tác thất bại"),
+      null,
+      { timeout: 20000 },
+    )
+    .catch(() => undefined);
+  await page.screenshot({ path: SHOTS + "00-so-do-cong-ty.png" });
+  await node(page, "sec-accounting").locator("a").first().click();
+  check(
+    "A0b bấm thẻ Kế toán trên sơ đồ công ty mở quy trình Kế toán",
+    await waitUrl(page, (u) => u === PROCESS_URL),
+    urlOf(page),
+  );
+  await page.getByRole("button", { name: "Trang chủ" }).first().click();
+  await page.getByTestId("ecosystem-node-sec-accounting").waitFor();
+
   await sectionLabel(page).click();
   check(
     "A1 bấm tên nhóm KẾ TOÁN mở trang quy trình",
     await waitUrl(page, (u) => u === PROCESS_URL),
     urlOf(page),
   );
-  await waitProcessReady(page);
-  const visible = [];
-  for (const id of STEPS) {
-    if (await page.getByTestId(`process-step-${id}`).isVisible())
-      visible.push(id);
+  await waitCanvasReady(page);
+  const xs = [];
+  for (const id of STEP_NODES) {
+    xs.push((await node(page, id).boundingBox())?.x ?? -1);
   }
   check(
-    "A2 đủ 6 bước đúng thứ tự",
-    visible.join() === STEPS.join(),
-    visible.join(" → "),
+    "A2 đủ 6 bước, xếp từ trái sang phải",
+    xs.every((x, i) => x >= 0 && (i === 0 || x > xs[i - 1])),
+    xs.map((x) => Math.round(x)).join(" < "),
   );
-  const closing = page.getByTestId("process-step-closing");
+  const closing = node(page, "closing/missing");
   check(
     "A3 bước Khóa kỳ ghi Chưa hỗ trợ, không có nút mở trang",
     (await closing.getByText("Chưa hỗ trợ").first().isVisible()) &&
       (await closing.locator("a").count()) === 0,
   );
   check(
-    "A4 có khối Thiết lập và Bản cũ",
-    (await page.getByTestId("process-setup").isVisible()) &&
-      (await page.getByTestId("process-legacy").isVisible()),
+    "A4 có nguồn chứng từ, hàng Thiết lập và Bản cũ",
+    (await node(page, "source/sec-garage").count()) === 1 &&
+      (await node(page, "setup/settings-accounts").count()) === 1 &&
+      (await node(page, "legacy/journal-entry").count()) === 1,
   );
-  await page.screenshot({ path: SHOTS + "01-trang-quy-trinh.png" });
   check(
-    "A4b danh sách Tôi muốn thu gọn 6 câu, bấm Xem tất cả thì hiện hết",
-    (await page
-      .locator(
-        '[data-testid^="home-intent-"]:not([data-testid="home-intent-show-all"])',
-      )
-      .count()) === 6 &&
-      (await page
-        .getByTestId("home-intent-show-all")
-        .click()
-        .then(() => true)) &&
-      (await page.locator('[data-testid^="home-intent-"]').count()) === 14,
+    "A4a bước Hạch toán có thẻ Chờ duyệt",
+    (await node(page, "posting/approvals").count()) === 1,
   );
-  await page.getByTestId("process-setup").scrollIntoViewIfNeeded();
-  await page.screenshot({ path: SHOTS + "01b-thiet-lap-ban-cu.png" });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: SHOTS + "01-trang-quy-trinh.png" });
 
-  await page.getByTestId("process-step-posting").locator("a").first().click();
+  await pickIntent(page, "ghep tien", "Ghép tiền đã thu, đã chi với hóa đơn");
+  await page.getByTestId("process-intent-detail").waitFor();
+  check(
+    "A4b chọn câu Ghép tiền: URL ghi intent, thẻ trên đường đi sáng, thẻ khác mờ",
+    urlOf(page).includes("intent=match-payment") &&
+      (await activeIntent(page)) === "match-payment" &&
+      (await opacityOf(page, "classify/cashflow-management:bank")) === "1" &&
+      (await opacityOf(page, "netoff/invoice-debts")) === "0.3",
+    `${urlOf(page)} | sáng ${await opacityOf(page, "classify/cashflow-management:bank")} | mờ ${await opacityOf(page, "netoff/invoice-debts")}`,
+  );
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: SHOTS + "01b-chon-viec-sang-duong-di.png" });
+
+  await pickIntent(page, "trich truoc", "Trích trước doanh thu, chi phí");
+  const detail = page.getByTestId("process-intent-detail");
+  await detail.getByText("Chưa hỗ trợ").first().waitFor();
+  check(
+    "A4c câu chưa có chức năng: ghi Chưa hỗ trợ kèm cách làm tạm, không thẻ nào bị mờ",
+    (await detail.getByText("Phần chưa làm được").isVisible()) &&
+      (await opacityOf(page, "netoff/invoice-debts")) === "1",
+  );
+
+  await pickIntent(page, "duyet", "Duyệt các đề nghị và bút toán đang chờ");
+  await detail.getByRole("link", { name: "Mở Chờ duyệt" }).waitFor();
+  check(
+    "A4d câu Duyệt có nhãn Có, thẻ Chờ duyệt sáng",
+    (await detail.getByText("Có", { exact: true }).first().isVisible()) &&
+      (await opacityOf(page, "posting/approvals")) === "1" &&
+      (await opacityOf(page, "reports/financial-statements-finance")) === "0.3",
+    `nhãn ${await detail.getByText("Có", { exact: true }).count()} | sáng ${await opacityOf(page, "posting/approvals")} | mờ ${await opacityOf(page, "reports/financial-statements-finance")}`,
+  );
+  await page.screenshot({ path: SHOTS + "01c-duyet.png" });
+  await detail.getByRole("link", { name: "Mở Chờ duyệt" }).click();
+  check(
+    "A4e nút Mở Chờ duyệt đưa tới hộp duyệt",
+    await waitUrl(page, (u) => u.startsWith("/approvals")),
+    urlOf(page),
+  );
+  await page.goBack();
+  await waitCanvasReady(page);
+
+  await node(page, "posting/journal-entries-finance:pending")
+    .locator("a")
+    .first()
+    .click();
   check(
     "A5 thẻ Nhật ký chung mở tab Chờ duyệt",
     await waitUrl(
@@ -212,28 +312,27 @@ try {
     ),
     urlOf(page),
   );
-  const intent = page.getByTestId("home-intent-payment-request");
-  await intent.waitFor();
+  await waitCanvasReady(page);
+  await detail.waitFor();
   check(
-    "A7 câu được chọn tự bung, có nhãn Có một phần",
-    (await intent.locator('[aria-expanded="true"]').count()) === 1 &&
-      (await intent.getByText("Có một phần").first().isVisible()),
+    "A7 câu từ Ctrl+K được chọn sẵn: nhãn Có một phần, thẻ nguồn Garage sáng",
+    (await activeIntent(page)) === "payment-request" &&
+      (await detail.getByText("Có một phần").first().isVisible()) &&
+      (await opacityOf(page, "source/sec-garage")) === "1" &&
+      (await opacityOf(page, "netoff/invoice-debts")) === "0.3",
   );
-  await intent.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
   await page.screenshot({ path: SHOTS + "03-toi-muon.png" });
 
-  await page
-    .getByRole("textbox", { name: "Tìm việc muốn làm…" })
-    .fill("trich truoc");
-  const accrual = page.getByTestId("home-intent-accrual");
-  await accrual.waitFor();
-  await page
-    .getByTestId("home-intent-payment-request")
-    .waitFor({ state: "detached" });
+  await page.getByRole("button", { name: "Sơ đồ toàn công ty" }).click();
   check(
-    "A8 ô tìm trên trang lọc không dấu, câu chưa có chức năng ghi Chưa hỗ trợ",
-    (await accrual.getByText("Chưa hỗ trợ").first().isVisible()) &&
-      (await page.getByTestId("home-intent-payment-request").count()) === 0,
+    "A8 nút Sơ đồ toàn công ty quay về tầng 1",
+    (await waitUrl(page, (u) => u === "/workflow")) &&
+      (await page
+        .getByTestId("company-flow-canvas")
+        .waitFor()
+        .then(() => true)),
+    urlOf(page),
   );
 
   await page.getByRole("button", { name: "Trang chủ" }).first().click();
@@ -265,7 +364,8 @@ try {
   await page.getByText("403").first().waitFor();
   check(
     "B2 mở thẳng URL thì thấy 403, không có bước nào",
-    (await page.getByTestId("process-step-documents").count()) === 0,
+    (await page.getByTestId("process-canvas").count()) === 0 &&
+      (await page.getByTestId("process-step-documents").count()) === 0,
   );
 } finally {
   await staff.close();
@@ -317,19 +417,20 @@ try {
 await browser.close();
 
 // Hướng dẫn cho người dùng cuối; chỉ ghi ra khi mọi bước ở trên PASS, ảnh lấy từ chính lần chạy này.
-const GUIDE_MD = `# Hướng dẫn: trang Quy trình Kế toán và mục "Tôi muốn…"
+const GUIDE_MD = `# Hướng dẫn: sơ đồ Quy trình và mục "Tôi muốn…"
 
 Ảnh chụp ngày ${new Date().toLocaleDateString("vi-VN")} từ lần chạy kiểm thử tự động đã đạt, trên môi trường thử (dữ liệu giả lập).
 
-Ví dụ xuyên suốt: chị Lan (kế toán) cần mua văn phòng phẩm 2.000.000 đ và muốn sếp duyệt trước khi chi. Chị chưa biết phải vào menu nào.
+Ví dụ xuyên suốt: chị Lan (kế toán) mới nhận việc. Chị cần biết chứng từ đi qua những đâu, và hôm nay phải ghép tiền khách chuyển khoản với hóa đơn nhưng chưa biết vào menu nào.
 
 ## Giải thích trước khi bấm
 
-| Bạn muốn | Làm ở đâu |
-| --- | --- |
-| Xem thứ tự công việc kế toán trong tháng | Bấm chữ **KẾ TOÁN** trên menu |
-| Mở hoặc thu gọn các mục con của nhóm Kế toán | Bấm mũi tên bên phải chữ **KẾ TOÁN** |
-| Tìm một việc cụ thể ("đề nghị thanh toán", "trích trước"…) | Bấm **Ctrl+K** rồi gõ, có dấu hay không dấu đều được |
+Trang Quy trình có hai tầng, đều đọc từ trái sang phải:
+
+| Tầng | Cho biết | Mở bằng cách |
+| --- | --- | --- |
+| Sơ đồ toàn công ty | Doanh nghiệp có những phân hệ nào, chứng từ của phân hệ nào dồn về Kế toán | Nút **Sơ đồ toàn công ty** trên trang Quy trình Kế toán |
+| Quy trình Kế toán | Chứng từ từ đâu tới, đi qua 6 bước nào, mỗi bước làm ở trang nào | Bấm chữ **KẾ TOÁN** trên menu, hoặc thẻ **Kế toán** ở sơ đồ toàn công ty |
 
 Mỗi câu "Tôi muốn…" có một nhãn:
 
@@ -337,49 +438,55 @@ Mỗi câu "Tôi muốn…" có một nhãn:
 - **Có một phần**: làm được một phần, phần còn lại ghi trong khung "Phần chưa làm được".
 - **Chưa hỗ trợ**: phần mềm chưa có chức năng này, trang chỉ ghi cách làm tạm.
 
-## 1. Mở trang Quy trình
+## 1. Xem sơ đồ toàn công ty
 
-Bấm chữ **KẾ TOÁN** trên menu bên trái (hoặc trên thanh menu ngang nếu bạn dùng giao diện menu trên). Trang **Kế toán · Quy trình** mở ra, phía trên là mục **Tôi muốn…**, phía dưới là **Các bước**.
+Bên trái là thẻ **Doanh nghiệp**. Từ đó rẽ ra các phân hệ vận hành (Bán hàng, Mua hàng, Garage…), tất cả dồn về **Kế toán**, cuối cùng là **Báo cáo**. Mũi tên nét liền là chứng từ thật sự chuyển giữa hai phân hệ; nét đứt chỉ là lối đi vào.
 
-Bấm ô **Kế toán** trên bản đồ ở Trang chủ cũng mở đúng trang này.
+Bấm thẻ **Kế toán** để xem quy trình chi tiết. Bấm thẻ phân hệ khác thì mở trang chính của phân hệ đó. Thẻ mờ có ổ khóa là phân hệ bạn chưa có quyền.
 
-![Trang Quy trình Kế toán](01-trang-quy-trinh.png)
+![Sơ đồ toàn công ty](00-so-do-cong-ty.png)
 
-## 2. Đọc 6 bước và bấm thẻ để mở trang
+## 2. Đọc quy trình Kế toán
 
-Làm lần lượt từ Bước 1 tới Bước 6: Chứng từ, Phân loại, Cấn trừ, Hạch toán, Báo cáo, Khóa kỳ. Bấm một thẻ là mở đúng trang, đúng tab của bước đó. Ví dụ thẻ **Nhật ký chung (v2)** ở Bước 4 mở thẳng tab bút toán chờ duyệt.
+Cột đầu **Nguồn chứng từ** là các phân hệ đưa chứng từ sang. Sáu cột tiếp theo là sáu bước: Chứng từ, Phân loại, Cấn trừ, Hạch toán, Báo cáo, Khóa kỳ. Bấm nút mũi tên trên một thẻ là mở đúng trang, đúng tab của bước đó. Ví dụ thẻ **Nhật ký chung (v2)** ở bước Hạch toán mở thẳng tab bút toán chờ duyệt.
 
-- Biểu tượng quyển sách ở cuối thẻ mở hướng dẫn của trang đó.
-- Thẻ có hình ổ khóa là trang bạn chưa có quyền; vẫn xem được hướng dẫn.
-- Bước 6 **Khóa kỳ** ghi **Chưa hỗ trợ**: phần mềm chưa có chức năng khóa sổ, kết chuyển.
-- **Thiết lập** là các danh mục khai báo một lần. **Bản cũ** chỉ để tra cứu số liệu cũ, không nhập mới ở đó.
+- Bước **Khóa kỳ** ghi **Chưa hỗ trợ**: phần mềm chưa có chức năng khóa sổ, kết chuyển.
+- Hàng **Thiết lập** là các danh mục khai báo một lần. Hàng **Bản cũ** chỉ để tra cứu số liệu cũ, không nhập mới ở đó.
+- Bấm chuột phải vào thẻ để xem hướng dẫn của trang đó.
 
-![Bước 4 đến 6, Thiết lập và Bản cũ](01b-thiet-lap-ban-cu.png)
+![Quy trình Kế toán](01-trang-quy-trinh.png)
 
-## 3. Tìm việc muốn làm bằng Ctrl+K
+## 3. Chọn việc muốn làm để thấy đường đi
 
-Chị Lan bấm **Ctrl+K** ở bất kỳ trang nào, gõ \`de nghi thanh toan\`. Dưới nhóm **TÔI MUỐN…** hiện câu **Tạo đề nghị mua hàng, dịch vụ để sếp duyệt**. Bấm vào câu đó (hoặc nhấn Enter).
+Chị Lan bấm ô **Chọn việc bạn muốn làm để xem đường đi** phía trên sơ đồ, gõ \`ghep tien\` (không cần dấu) rồi chọn **Ghép tiền đã thu, đã chi với hóa đơn**.
+
+Các thẻ cần dùng và mũi tên dẫn tới chúng sáng lên, phần còn lại mờ đi. Khung bên dưới sơ đồ ghi các bước thao tác và có nút mở từng trang. Bấm dấu **x** trong ô chọn để bỏ chọn.
+
+![Chọn việc, đường đi sáng lên](01b-chon-viec-sang-duong-di.png)
+
+## 4. Tìm việc bằng Ctrl+K từ bất kỳ trang nào
+
+Bấm **Ctrl+K**, gõ \`de nghi thanh toan\`. Dưới nhóm **TÔI MUỐN…** hiện câu **Tạo đề nghị mua hàng, dịch vụ để sếp duyệt**. Bấm vào câu đó (hoặc nhấn Enter).
 
 ![Ctrl+K tìm câu Tôi muốn](02-ctrl-k.png)
 
-## 4. Làm theo các bước của câu đã chọn
+Trang Quy trình mở ra với câu đó đã chọn sẵn. Câu này có nhãn **Có một phần**: đề nghị mua của xưởng làm ở Mua hàng Garage (thẻ nguồn **Garage** sáng lên), còn khoản mua ngoài xưởng thì khung **Phần chưa làm được** ghi cách làm tạm.
 
-Trang Quy trình mở ra và bung sẵn câu vừa chọn. Câu này có nhãn **Có một phần**:
+![Câu đã chọn từ Ctrl+K](03-toi-muon.png)
 
-- Mua cho xưởng dịch vụ: làm theo 3 bước ghi trên màn hình, rồi bấm **Mở Mua hàng Garage**.
-- Khoản mua ngoài xưởng như văn phòng phẩm của chị Lan: phần mềm chưa có đề nghị thanh toán riêng. Khung **Phần chưa làm được** ghi cách làm tạm: xin duyệt ngoài phần mềm, chi xong thì ghi phiếu chi.
+## 5. Sếp muốn duyệt thì vào đâu
 
-Muốn xem các câu khác, gõ vào ô **Tìm việc muốn làm…** ngay trên trang, hoặc bấm **Xem tất cả 14 việc**.
+Chọn câu **Duyệt các đề nghị và bút toán đang chờ**. Thẻ **Chờ duyệt** ở bước Hạch toán sáng lên; bấm **Mở Chờ duyệt** để tới hộp gom mọi chứng từ đang chờ bạn. Xem thêm \`HUONG-DAN-HOP-DUYET.md\`.
 
-![Câu Tôi muốn đã bung](03-toi-muon.png)
+![Câu Duyệt, thẻ Chờ duyệt sáng lên](01c-duyet.png)
 
-## 5. Trên điện thoại
+## 6. Trên điện thoại
 
 Bấm nút tròn ở giữa thanh dưới để mở **Danh mục phân hệ**, kéo tới nhóm **KẾ TOÁN** và bấm dòng **Quy trình** ở đầu nhóm.
 
 ![Dòng Quy trình trong danh mục](04-mobile-danh-muc.png)
 
-Trang xếp các bước thành một cột, kéo xuống để xem lần lượt.
+Điện thoại không vẽ sơ đồ. Trang xếp mục **Tôi muốn…** và các bước thành một cột, kéo xuống để xem lần lượt.
 
 ![Trang Quy trình trên điện thoại](05-mobile-quy-trinh.png)
 
@@ -388,14 +495,15 @@ Trang xếp các bước thành một cột, kéo xuống để xem lần lượ
 | Bạn thấy | Nguyên nhân | Cách xử lý |
 | --- | --- | --- |
 | Trang báo **403** khi mở Quy trình Kế toán | Tài khoản không có quyền với trang nào của nhóm Kế toán | Nhờ quản trị cấp quyền |
-| Thẻ có ổ khóa, ghi "Bạn chưa có quyền mở trang này" | Thiếu quyền với riêng trang đó | Nhờ quản trị cấp quyền; vẫn đọc được hướng dẫn của thẻ |
-| Không thấy chữ KẾ TOÁN trên menu | Tài khoản không có trang kế toán nào | Như trên |
+| Thẻ mờ, có ổ khóa, ghi "Bạn chưa có quyền mở trang này" | Thiếu quyền với riêng trang đó | Nhờ quản trị cấp quyền |
+| Thẻ ghi **Chưa hỗ trợ** | Phần mềm chưa có chức năng cho bước đó | Làm theo cách tạm trong câu "Tôi muốn…" tương ứng |
+| Không thấy chữ KẾ TOÁN trên menu | Tài khoản không có trang kế toán nào | Nhờ quản trị cấp quyền |
 
 ## Lưu ý
 
-- Đợt này chỉ nhóm Kế toán có trang Quy trình. Các nhóm khác bấm tên nhóm vẫn mở, thu menu con như cũ.
-- Trang Quy trình không hiện số việc đang tồn ở từng bước.
-- Các việc chưa có trên phần mềm: trích trước doanh thu và chi phí, nhập số dư đầu kỳ, khóa sổ và kết chuyển cuối kỳ, đề nghị thanh toán cho khoản mua ngoài xưởng, một hộp duyệt chung cho sếp (hiện sếp duyệt trong từng danh sách).
+- Đợt này chỉ nhóm Kế toán có sơ đồ quy trình chi tiết. Trên sơ đồ toàn công ty, bấm phân hệ khác sẽ mở trang chính của phân hệ đó.
+- Sơ đồ không hiện số việc đang tồn ở từng bước. Số chứng từ chờ duyệt xem ở **Chờ duyệt**.
+- Các việc chưa có trên phần mềm: trích trước doanh thu và chi phí, nhập số dư đầu kỳ, khóa sổ và kết chuyển cuối kỳ, đề nghị thanh toán cho khoản mua ngoài xưởng.
 `;
 
 if (results.some((ok) => !ok)) {

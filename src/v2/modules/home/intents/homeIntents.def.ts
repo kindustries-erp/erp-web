@@ -17,8 +17,8 @@ export const HOME_INTENT_DEFS: readonly HomeIntentDef[] = [
   {
     id: "approve-pending",
     groups: ACCOUNTING,
-    status: "partial",
-    targets: [GARAGE_REQUESTS, JOURNAL_PENDING],
+    status: "available",
+    targets: [{ id: "approvals" }],
   },
   {
     id: "stock-in-out",

@@ -91,6 +91,7 @@ export const v2En: V2Dictionary = {
         financialStatementsV2: "Financial statements (v2)",
         erpEmployees: "HR & Employees",
         attachments: "File Attachments",
+        approvals: "Approvals",
         emailInbox: "Email Inbox",
         users: "User Management",
         phanquyen: "Roles & Permissions",

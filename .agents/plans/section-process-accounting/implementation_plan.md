@@ -258,7 +258,7 @@ Một trang có thể xuất hiện ở hai bước với tab khác nhau, nên s
   - **Files**: `[MODIFY]` `.agents/skills/modules/home/SKILL.md`, `.agents/skills/modules/v2-layout/SKILL.md`, `.agents/skills/erp-e2e-playwright/SKILL.md`
   - **DoD**: ghi quy tắc "thêm mục menu Kế toán thì sửa `accounting.process.data.ts`", cách thêm phân hệ mới, cách thêm câu "Tôi muốn…"; chạy `/sync-agents`; tìm note AFFiNE tương ứng, có thì cập nhật, không có thì ghi rõ trong báo cáo.
   - **Verification**: `bash .agents/scripts/validate-agent-system.sh`
-- [ ] **Task 4.2.2: Final Gate**
+- [x] **Task 4.2.2: Final Gate**
   - **Plane**: `[home] 4.2.2` | **Ngày**: 02/01 → 02/01
   - **DoD**: audit cấu trúc V2 PASS; commit trong `erp/erp-web` → `git pull --rebase github-industries erp-master` → push → CI xanh. Sync downstream chỉ khi anh yêu cầu.
   - **Verification**: script `audit-react-v2.sh` của skill `code-quality-audit`; CI GitHub xanh trên commit cuối.
@@ -273,7 +273,7 @@ Một trang có thể xuất hiện ở hai bước với tab khác nhau, nên s
 6. Tách sổ theo phân hệ; trang quy trình cho Garage, VinFast và các nhóm còn lại.
 
 ## ⏸️ Session Checkpoint
-- **Active Task**: `4.2.2 Final Gate` (KINDU-6017)
-- **Tiến độ chi tiết** (2026-12-23): Task 1.1.1 → 4.2.1 đã Done trên Plane. Kiểm tra lần cuối: `bun run type:check` PASS; vitest `src/v2/modules/home`, `src/v2/app`, các component shell đã sửa PASS; `VITEST_ALL=1` cho `src/core/components/layout` và `pageUrl.test.ts` PASS; `bun run e2e:workflow` 14/14, `bun run e2e:home` 10/10; eslint và prettier sạch trên file đã sửa trong `src/`.
-- **Phát sinh so với plan**: danh sách "Tôi muốn…" hiện trước 6 câu, có nút "Xem tất cả" (để 6 bước nằm trong màn hình đầu). Thêm `openAppPath`, `useV2ShellNavigate`, `listHomeIntents`. File hướng dẫn do `e2e:workflow` ghi ra `e2e/.artifacts/workflow-accounting/` (gitignore).
-- **Hành động tiếp theo khi Resume**: commit trong `erp/erp-web` → `git pull --rebase github-industries erp-master` → push → theo dõi CI; xong thì chuyển KINDU-6017 và Story KINDU-5999 sang Done.
+- **Active Task**: `None` (hoàn tất 2026-12-23)
+- **Tiến độ chi tiết**: 18/18 task Done, Story KINDU-5999 Done. Commit `d478a195` đã push `erp-master`, CI xanh (type/lint, 4 shard test, build, deploy). `bun run e2e:workflow` 14/14, `bun run e2e:home` 10/10.
+- **Phát sinh so với plan**: danh sách "Tôi muốn…" hiện trước 6 câu, có nút "Xem tất cả". Thêm `openAppPath`, `useV2ShellNavigate`, `listHomeIntents`. File hướng dẫn do `e2e:workflow` ghi ra `e2e/.artifacts/workflow-accounting/` (gitignore).
+- **Chưa làm**: sync downstream (chờ anh yêu cầu); các việc ở mục "Việc để sau".

@@ -36,6 +36,7 @@ export const ACCOUNTING_PROCESS: SectionProcessDef = {
       cards: [
         { id: "journal-entries-finance", tab: "pending" },
         { id: "opex" },
+        { id: "approvals" },
       ],
     },
     {

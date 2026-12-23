@@ -332,6 +332,20 @@ const FileAttachmentsPage = lazy(() =>
     ),
   })),
 );
+const ApprovalsInboxPage = lazy(() =>
+  import("@/v2/modules/approvals-inbox").then((m) => ({
+    default: function ApprovalsInboxWithBranch() {
+      // Trang V2 không import store của shell: chi nhánh và hàm điều hướng truyền từ đây.
+      const branchId = useAppStore((s) => s.currentBranchId);
+      return (
+        <m.ApprovalsInboxPage
+          branchId={branchId || undefined}
+          onOpenPath={openAppPath}
+        />
+      );
+    },
+  })),
+);
 const BankStatementPage = lazy(() =>
   import("@/pages/BankStatementPage").then((m) => ({
     default: m.BankStatementPage,
@@ -480,6 +494,8 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
     <SectionProcess
       onNavigate={openPageAtTab}
       onGoHome={() => openPageFromHome("home")}
+      onOpenProcess={openSectionProcess}
+      onOpenCompany={() => openAppPath(pageToPath("workflow"))}
     />
   ),
   opex: OpexPage,
@@ -520,6 +536,7 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "invoice-dashboard": () => <ErpInvoicesPage initialTab="overview" />,
   "sys-tags": SysTagsPage,
   "file-attachments": FileAttachmentsPage,
+  approvals: ApprovalsInboxPage,
   "bank-statement": () => <BankStatementPage initialTab="bank" />,
   "cash-statement": () => <BankStatementPage initialTab="cash" />,
   "journal-entry": GeneralJournalPage,

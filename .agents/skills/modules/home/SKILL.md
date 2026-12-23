@@ -1,6 +1,6 @@
 ---
 name: home
-description: Module tri thức Trang chủ ERP (/) trong erp-web V2 gồm bản đồ phân hệ kiểu MISA AMIS nâng tầm (HomeEcosystemChart), quy trình 5 giai đoạn hòa vào trang (HomeFlowStepper, HomeLaneList), tìm kiếm không dấu, bấm thẻ mở trang, menu chuột phải, drawer hướng dẫn 47 thẻ, tải PDF, thẻ khóa theo quyền, bản v2 cho admin, danh sách mobile cách chọn trang đích sau đăng nhập (resolveLandingPage), và trang quy trình theo phân hệ `/workflow?group=<phân hệ>` (SectionProcessPage, đợt 1 là Kế toán) kèm mục "Tôi muốn…" tìm được bằng Ctrl+K.
+description: Module tri thức Trang chủ ERP (/) và trang quy trình hai tầng (/workflow sơ đồ toàn công ty, /workflow?group= canvas quy trình phân hệ với câu "Tôi muốn…" làm nổi đường đi) trong erp-web V2 gồm bản đồ phân hệ kiểu MISA AMIS nâng tầm (HomeEcosystemChart), quy trình 5 giai đoạn hòa vào trang (HomeFlowStepper, HomeLaneList), tìm kiếm không dấu, bấm thẻ mở trang, menu chuột phải, drawer hướng dẫn 47 thẻ, tải PDF, thẻ khóa theo quyền, bản v2 cho admin, danh sách mobile cách chọn trang đích sau đăng nhập (resolveLandingPage), và trang quy trình theo phân hệ `/workflow?group=<phân hệ>` (SectionProcessPage, đợt 1 là Kế toán) kèm mục "Tôi muốn…" tìm được bằng Ctrl+K.
 ---
 
 # Trang chủ ERP (`src/v2/modules/home`)
@@ -53,11 +53,13 @@ description: Module tri thức Trang chủ ERP (/) trong erp-web V2 gồm bản 
 - `resolveLandingPage` (`navigation/defaultPermittedPage.ts`) trả `home` khi có ít nhất một trang được phép, ngược lại trả `"dashboard"`.
 - Người không có trang nào mở `/` cũng thấy 403 (`Home.tsx`).
 
-## 5. Trang quy trình theo phân hệ (`/workflow?group=<phân hệ>`)
+## 5. Trang quy trình hai tầng (`/workflow`, `/workflow?group=<phân hệ>`)
 
-- PageKey `workflow`. Tham số `group` chọn phân hệ, `intent` bung sẵn một câu "Tôi muốn…". Đợt 1 chỉ có `accounting` (KINDU-5999). Không gọi API.
-- Trang gồm: mục **Tôi muốn…** (hiện trước 6 câu, có nút xem tất cả và ô tìm không dấu), **Các bước**, **Thiết lập**, **Bản cũ**. Nhóm lạ hiện trạng thái trống có nút về Trang chủ; người không có trang nào trong nhóm thấy 403.
-- Lối vào: bấm chữ tên nhóm trên sidebar hoặc top-nav (mũi tên bên cạnh mới mở/thu menu con), dòng "Quy trình" đầu nhóm trong danh mục mobile, ô phân hệ trên bản đồ Trang chủ, và Ctrl+K. Nhóm chưa có quy trình giữ cách bấm cũ. Phần shell: skill `v2-layout` mục 4.3a.
+- PageKey `workflow`. Không gọi API. Cả hai tầng dùng `WorkflowCanvas` của `@/v2/core/workflow` (`fit="width"`, `SEAMLESS`) trên desktop; mobile là danh sách.
+- **Tầng 1, không có `group`** (`CompanyFlowPage`): sơ đồ toàn công ty chạy trái sang phải, cột `Bắt đầu | Vận hành | (nhóm nhận chứng từ, ví dụ Kho) | Kế toán | Báo cáo`. Mỗi nhóm menu người xem vào được là một thẻ; bỏ Trang chủ, Cá nhân, Quản trị. Mũi tên giữa hai nhóm chỉ vẽ khi `HOME_EDGES` có cạnh nối thẻ của nhóm này sang nhóm kia; mũi tên từ "Doanh nghiệp" là nét đứt. Nhóm có `processGroup` mở tầng 2, nhóm khác mở trang đầu tiên được phép.
+- **Tầng 2, có `group`** (`SectionProcessPage`): đợt này chỉ có `accounting`. Desktop: cột Nguồn chứng từ rồi các bước, hàng Các bước, Thiết lập, Bản cũ; ô chọn "Tôi muốn…" phía trên; khung các bước của câu đang chọn phía dưới; chuột phải vào thẻ để xem hướng dẫn. Mobile giữ danh sách (mục Tôi muốn…, các bước, Thiết lập, Bản cũ). Nhóm lạ hiện trạng thái trống; người không có trang nào trong nhóm thấy 403.
+- **Chọn câu "Tôi muốn…"**: mỗi câu có trang đích trên sơ đồ là một `WorkflowCanvasFlow` (id = id câu, `nodes` = thẻ đích). Chọn câu thì thẻ đích, thẻ nguồn của mũi tên dẫn tới và các mũi tên đó sáng, phần còn lại mờ. Câu `missing` không có luồng nhưng vẫn chọn được để đọc cách làm tạm. Câu đang chọn ghi vào `?intent=` bằng `replaceState`; Ctrl+K mở trang kèm `intent` nên câu được chọn sẵn.
+- Lối vào: bấm chữ tên nhóm trên sidebar hoặc top-nav (mũi tên bên cạnh mới mở/thu menu con), dòng "Quy trình" đầu nhóm trong danh mục mobile, ô phân hệ trên bản đồ Trang chủ, Ctrl+K, và nút "Sơ đồ toàn công ty" trên tầng 2. Phần shell: skill `v2-layout` mục 4.3a.
 
 | File | Việc |
 | :--- | :--- |
@@ -67,15 +69,25 @@ description: Module tri thức Trang chủ ERP (/) trong erp-web V2 gồm bản 
 | `intents/homeIntents.def.ts` | Mỗi câu: `id`, `groups`, `status` (`available` / `partial` / `missing`), `targets` |
 | `intents/<phân hệ>.vi.data.ts`, `.en.data.ts` | Câu hỏi, từ khóa tìm, các bước, phần chưa làm được |
 | `intents/listHomeIntents.ts` | Câu theo phân hệ người xem vào được, cấp cho Ctrl+K |
-| `components/home-process-stepper`, `home-intent-list` | Các bước và danh sách "Tôi muốn…" |
-| `pages/SectionProcessPage(.hook).tsx`, `src/v2/app/composition/SectionProcess.tsx` | Trang và chỗ ghép menu, người đăng nhập, URL |
+| `data/process/companyGroups.ts`, `companyFlow.ts` | Tầng 1: nhóm theo người xem, liên kết suy từ `HOME_EDGES`, toạ độ thẻ |
+| `data/process/sectionProcessCanvas.ts`, `.layout.ts`, `.flows.ts` | Tầng 2: thẻ (`<bước>/<trang[:tab]>`, `source/<nhóm>`, `setup/…`, `legacy/…`), toạ độ, mũi tên, luồng theo câu |
+| `data/process/sectionProcessView.ts` | `toCardAction`, `toCanvasActions`: hành động bấm của thẻ |
+| `components/home-process-stepper`, `home-intent-list` | Các bước và danh sách "Tôi muốn…" (mobile) |
+| `components/home-intent-picker`, `home-intent-detail` | Ô chọn câu (tìm không dấu) và nội dung một câu; `HomeIntentList` dùng lại `HomeIntentDetail` |
+| `hooks/useHomeCanvasT.ts` | Hàm dịch cho `WorkflowCanvas` (`workflow.*` → `v2.workflowCanvas.*`) |
+| `pages/CompanyFlowPage(.hook/.desktop/.mobile).tsx` | Trang tầng 1 |
+| `pages/SectionProcessPage(.hook/.desktop/.desktop.hook/.mobile).tsx`, `src/v2/app/composition/SectionProcess.tsx` | Trang tầng 2 và chỗ ghép menu, người đăng nhập, URL (`group`, `intent`) |
 
 Quy tắc:
 
 - **Thêm, bỏ hoặc đổi mục menu của `sec-accounting` thì sửa `accounting.process.data.ts`**: mỗi mục phải nằm ở một bước, Thiết lập hoặc Bản cũ (`accountingProcess.spec.ts` chặn nếu thiếu). Đổi key tab của trang đích cũng phải sửa ở đây.
 - **Thêm phân hệ mới**: tạo `data/process/<phân hệ>.process.data.ts`, thêm vào `SECTION_PROCESSES`, đặt `processGroup` cho section trong `v2ShellNavigation.config.ts`, thêm khóa locale `v2.home.process.<phân hệ>.steps.*` đủ VI và EN. Không sửa component.
 - **Thêm câu "Tôi muốn…"**: thêm vào `homeIntents.def.ts` và cả hai file nội dung VI, EN. Câu `missing` không có `targets` và phải ghi cách làm tạm; câu `partial` ghi rõ phần chưa làm được. Nhãn nút, tên tab chép đúng chữ trên màn hình thật.
-- Bước chưa có chức năng đặt `status: "missing"`, không gắn thẻ mở trang giả.
+- Bước chưa có chức năng đặt `status: "missing"`, không gắn thẻ mở trang giả. Trên sơ đồ bước này là một thẻ khóa ghi "Chưa hỗ trợ".
+- Không tự vẽ thêm mũi tên giữa các phân hệ: muốn có liên kết mới thì thêm cạnh vào `homeFlows.data.ts`, cả Trang chủ và hai tầng quy trình đều đọc từ đó.
+- Sơ đồ tầng 2 đặt `fitMinZoom: 0.6` và cột hẹp hơn Trang chủ để bảy cột hiện trọn trên màn hình 1366px. Thêm bước thì kiểm lại bằng ảnh chụp của `e2e:workflow`.
+- Hộp duyệt: thẻ `approvals` nằm ở bước Hạch toán; câu `approve-pending` là `available`, đích `approvals` (skill module `approvals-inbox`).
+- Lõi `core/workflow`: `activeFlowId` và `onActiveFlowChange` cho host giữ luồng đang làm nổi; `WorkflowCanvasFlow.nodes` cho thẻ luôn sáng theo luồng; `WorkflowCanvasDefinition.fitMinZoom` hạ mức phóng nhỏ nhất. Không truyền thì hành vi như cũ.
 - Mở trang kèm tab hoặc tham số dùng `openAppPath` (`src/core/config/appStore/openAppPath.ts`), vì `navigate` của app store không nhận tab.
 
 ## 6. Kiểm tra

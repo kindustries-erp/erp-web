@@ -19,7 +19,7 @@ function findFirstPermittedItemId(
 ): string | null {
   for (const item of items) {
     if (item.adminOnly && !isAdminEmail) continue;
-    if (item.personalOnly || item.landing) continue;
+    if (item.personalOnly || item.landing || item.inbox) continue;
     if (item.children) {
       const childId = findFirstPermittedItemId(
         item.children,

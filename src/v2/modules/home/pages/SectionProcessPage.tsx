@@ -1,32 +1,26 @@
 import * as React from "react";
-import { History, ListChecks, Settings2, Workflow } from "lucide-react";
-import {
-  V2Button,
-  V2EmptyState,
-  V2PageLayout,
-  V2SearchInput,
-} from "@/v2/shared/components";
+import { Network, Workflow } from "lucide-react";
+import { V2Button, V2EmptyState, V2PageLayout } from "@/v2/shared/components";
 import { V2ForbiddenState } from "@/v2/shared/components/molecules/v2-forbidden-state";
-import { V2OverviewSectionHeader } from "@/v2/shared/components/molecules/v2-overview-section-header";
+import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import "../home.locale";
 import { HomeGuideDrawer } from "../components/home-guide-drawer";
-import { HomeIntentList } from "../components/home-intent-list";
-import { HomeProcessStepper } from "../components/home-process-stepper";
-import { HomeWorkflowCard } from "../components/home-workflow-card";
-import type { HomeViewCard } from "../data/homeWorkflowView";
+import { SectionProcessPageDesktop } from "./SectionProcessPage.desktop";
 import { useSectionProcessPage } from "./SectionProcessPage.hook";
+import { SectionProcessPageMobile } from "./SectionProcessPage.mobile";
 import type { SectionProcessPageProps } from "./SectionProcessPage.type";
 
-/** Trang quy trình của một phân hệ: việc muốn làm, các bước, thiết lập và bản cũ. */
+/** Trang quy trình của một phân hệ: desktop là sơ đồ trái sang phải, điện thoại là danh sách. */
 export const SectionProcessPage: React.FC<SectionProcessPageProps> = (
   props,
 ) => {
   const { t } = useV2Translation();
+  const { isMobile } = useViewport();
   const state = useSectionProcessPage(props);
-  const { model, guide } = state;
+  const { model, guide, view } = state;
 
-  if (!state.known || !model) {
+  if (!state.known || !model || !view) {
     return (
       <V2PageLayout
         title={t("v2.home.process.menuEntry", "Quy trình")}
@@ -46,82 +40,49 @@ export const SectionProcessPage: React.FC<SectionProcessPageProps> = (
   }
   if (!state.hasAccess) return <V2ForbiddenState onGoHome={props.onGoHome} />;
 
-  const cardGroup = (
-    testId: string,
-    title: string,
-    description: string,
-    icon: React.ReactNode,
-    cards: HomeViewCard[],
-  ) =>
-    cards.length > 0 && (
-      <section className="space-y-3" aria-label={title} data-testid={testId}>
-        <V2OverviewSectionHeader
-          title={title}
-          description={description}
-          icon={icon}
-        />
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
-          {cards.map((card) => (
-            <HomeWorkflowCard
-              key={card.id}
-              card={card}
-              action={model.actions[card.id]}
-              onViewGuide={state.openGuide}
-            />
-          ))}
-        </div>
-      </section>
-    );
-
   return (
     <V2PageLayout
       title={state.title}
-      desc={t("v2.home.process.desc")}
+      desc={t(isMobile ? "v2.home.process.desc" : "v2.home.process.canvasDesc")}
       icon={<Workflow className="h-5 w-5" />}
+      contentClassName={isMobile ? undefined : "pb-0"}
+      actions={
+        props.onOpenCompany && (
+          <V2Button
+            type="button"
+            variant="outline"
+            size="sm"
+            leftIcon={<Network className="h-3.5 w-3.5" />}
+            onClick={props.onOpenCompany}
+          >
+            {t("v2.home.company.viewCompany")}
+          </V2Button>
+        )
+      }
     >
-      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto pb-6">
-        <section
-          className="space-y-3"
-          aria-label={t("v2.home.process.intentsTitle", "Tôi muốn…")}
-        >
-          <V2OverviewSectionHeader
-            title={t("v2.home.process.intentsTitle", "Tôi muốn…")}
-            icon={<ListChecks className="h-3.5 w-3.5" />}
-          />
-          <V2SearchInput
-            value={state.search}
-            onChange={state.setSearch}
-            placeholder={t("v2.home.process.searchPlaceholder")}
-            showTooltip={false}
-            debounceMs={150}
-          />
-          <HomeIntentList
-            intents={model.intents}
-            query={state.search}
-            initialIntentId={props.intentId}
-            previewCount={6}
-          />
-        </section>
-        <HomeProcessStepper
+      {isMobile ? (
+        <SectionProcessPageMobile
+          intents={model.intents}
+          intentId={props.intentId}
           steps={model.steps}
+          setup={model.setup}
+          legacy={model.legacy}
           actions={model.actions}
           onViewGuide={state.openGuide}
         />
-        {cardGroup(
-          "process-setup",
-          t("v2.home.process.setupTitle", "Thiết lập"),
-          t("v2.home.process.setupDesc"),
-          <Settings2 className="h-3.5 w-3.5" />,
-          model.setup,
-        )}
-        {cardGroup(
-          "process-legacy",
-          t("v2.home.process.legacyTitle", "Bản cũ"),
-          t("v2.home.process.legacyDesc"),
-          <History className="h-3.5 w-3.5" />,
-          model.legacy,
-        )}
-      </div>
+      ) : (
+        <SectionProcessPageDesktop
+          view={view}
+          viewer={state.viewer}
+          sections={props.sections}
+          intents={model.intents}
+          intentId={props.intentId}
+          onIntentChange={props.onIntentChange}
+          onNavigate={props.onNavigate}
+          onViewGuide={state.openGuide}
+          t={t}
+        />
+      )}
       <HomeGuideDrawer
         open={guide.open}
         guide={guide.guide}

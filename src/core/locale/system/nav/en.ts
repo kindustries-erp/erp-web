@@ -101,6 +101,7 @@ export const navEn = {
     system: "System",
     activitylog: "Activity Logs",
     attachments: "Attachments",
+    approvals: "Approvals",
     emailInbox: "Email inbox",
     sysTags: "Tags Management",
     users: "Users",

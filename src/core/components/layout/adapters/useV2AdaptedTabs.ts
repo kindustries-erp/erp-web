@@ -8,6 +8,7 @@ import {
   Warehouse,
   Workflow,
   MessageSquareText,
+  ClipboardCheck,
 } from "lucide-react";
 import { useAppStore, STATIC_TABS } from "@/core/config/appStore";
 import type { PageKey } from "@/shared/types";
@@ -87,6 +88,7 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "financial-statements-finance": FileText,
   "employees-management": UserSquare2,
   "file-attachments": Paperclip,
+  approvals: ClipboardCheck,
   "email-inbox": Mail,
   "users-management": Users,
   permission: Shield,
@@ -214,6 +216,8 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.erpEmployees", "Nhân sự");
       case "file-attachments":
         return t("nav.items.attachments", "Tệp đính kèm");
+      case "approvals":
+        return t("nav.items.approvals", "Chờ duyệt");
       case "email-inbox":
         return t("nav.items.emailInbox", "Hòm thư");
       case "users-management":

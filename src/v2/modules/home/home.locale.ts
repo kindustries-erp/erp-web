@@ -1,4 +1,5 @@
 import { registerV2ModuleLocale } from "@/v2/shared/locales";
+import { homeCompanyEn, homeCompanyVi } from "./home.company.locale";
 import { homeProcessEn, homeProcessVi } from "./home.process.locale";
 
 export const homeLocale = {
@@ -86,6 +87,7 @@ export const homeLocale = {
       page: "Trang",
     },
     process: homeProcessVi,
+    company: homeCompanyVi,
   },
   en: {
     title: "Home",
@@ -172,6 +174,7 @@ export const homeLocale = {
       page: "Page",
     },
     process: homeProcessEn,
+    company: homeCompanyEn,
   },
 };
 

@@ -146,6 +146,10 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "nav.items.attachments",
     group: "settings",
   },
+  approvals: {
+    labelKey: "nav.items.approvals",
+    group: "dashboard",
+  },
   "invoice-dashboard": {
     labelKey: "nav.items.invoiceDashboard",
     group: "accounting",

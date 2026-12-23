@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { WorkflowCardActions } from "@/v2/core/workflow";
 import { useV2PermissionChecker } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -24,7 +24,6 @@ export function useSectionProcessPage(props: SectionProcessPageProps) {
   const { group, sections, isAdmin, isImpersonating, onNavigate } = props;
   const { t, locale } = useV2Translation();
   const can = useV2PermissionChecker();
-  const [search, setSearch] = useState("");
   const def = findSectionProcess(group);
 
   const viewer = useMemo(
@@ -101,11 +100,11 @@ export function useSectionProcessPage(props: SectionProcessPageProps) {
   );
 
   return {
+    view,
+    viewer,
     known: Boolean(def),
     hasAccess: view?.hasAccess ?? false,
     title: t("v2.home.process.title", { section: sectionTitle }),
-    search,
-    setSearch,
     model,
     guide,
     openGuide: (cardKey: string) => {

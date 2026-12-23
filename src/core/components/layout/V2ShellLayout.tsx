@@ -16,6 +16,7 @@ import { useEnsureValidCurrentBranch } from "./hooks/useEnsureValidCurrentBranch
 import { useFaviconEffect } from "./hooks/useFaviconEffect";
 import { useV2ShellBranding } from "./hooks/useV2ShellBranding";
 import { useV2ShellContextMenus } from "./hooks/useV2ShellContextMenus";
+import { useV2ShellApprovals } from "./hooks/useV2ShellApprovals";
 import { useV2ShellNotifications } from "./hooks/useV2ShellNotifications";
 import { useV2ShellSearchModal } from "./hooks/useV2ShellSearchModal";
 import { useV2ShellUserMenuNode } from "./hooks/useV2ShellUserMenuNode";
@@ -54,7 +55,8 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
   const { notifications, unreadCount, handleNotificationClick } =
     useV2ShellNotifications();
 
-  const sections = useV2ShellNavSections();
+  const approvals = useV2ShellApprovals(useV2ShellNavSections(), navigate);
+  const sections = approvals.sections;
   const {
     tabs,
     activeTabId,
@@ -105,11 +107,14 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
   });
 
   const notificationNode = (
-    <V2ShellNotificationNode
-      notifications={notifications}
-      unreadCount={unreadCount}
-      onNotificationClick={handleNotificationClick}
-    />
+    <>
+      {approvals.node}
+      <V2ShellNotificationNode
+        notifications={notifications}
+        unreadCount={unreadCount}
+        onNotificationClick={handleNotificationClick}
+      />
+    </>
   );
 
   return (

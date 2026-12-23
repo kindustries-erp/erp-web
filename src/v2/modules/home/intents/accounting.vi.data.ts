@@ -16,11 +16,10 @@ export const accountingIntentsVi = {
     question: "Duyệt các đề nghị và bút toán đang chờ",
     keywords: ["sếp duyệt", "chờ duyệt", "phê duyệt", "duyệt ở đâu"],
     steps: [
-      "Đề nghị mua của xưởng: mở “Mua hàng Garage”, tab “Đề nghị mua hàng”, mở đề nghị đang “Chờ duyệt” rồi bấm “Duyệt” hoặc “Từ chối”.",
-      "Bút toán: mở “Nhật ký chung (v2)”, tab “Chờ duyệt”, bấm “Duyệt” từng bút toán, hoặc chọn nhiều dòng rồi bấm “Duyệt đã chọn”.",
+      "Bấm “Chờ duyệt” trên menu, hoặc bấm biểu tượng có số đếm cạnh chuông thông báo. Trang gom đề nghị mua, đơn mua và phiếu thu chi của Garage cùng bút toán đang chờ bạn.",
+      "Bấm một dòng để mở chứng từ ở trang gốc, xem nội dung rồi bấm “Duyệt”. Loại nào có nút “Từ chối” thì từ chối ngay tại đó.",
+      "Quay lại “Chờ duyệt”: chứng từ đã xử lý không còn trong danh sách.",
     ],
-    workaround:
-      "Chưa có một trang gom mọi thứ đang chờ bạn duyệt. Hiện phải vào từng danh sách như trên.",
   },
   "stock-in-out": {
     question: "Nhập kho, xuất kho",

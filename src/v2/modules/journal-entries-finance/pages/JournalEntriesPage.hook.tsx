@@ -6,6 +6,7 @@ import {
   type JournalEntry,
 } from "@/v2/core/journal-entries";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
+import { useV2UrlParam } from "@/v2/shared/hooks/useV2UrlParam";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
@@ -20,7 +21,8 @@ export function useJournalEntriesPage() {
   const canDelete = usePerm(V2ErpAction.DELETE);
   const canApprove = usePerm(V2ErpAction.APPROVE);
   const canReject = usePerm(V2ErpAction.REJECT);
-  const [detailId, setDetailId] = React.useState<string | null>(null);
+  // Bút toán đang mở nằm trên URL (`?open=<id>`): hộp duyệt và link chia sẻ mở thẳng được.
+  const [detailId, setDetailId] = useV2UrlParam("open");
   const [syncOpen, setSyncOpen] = React.useState(false);
   const [selected, setSelected] = React.useState<string[]>([]);
   const flow = useJournalFlow(() => {

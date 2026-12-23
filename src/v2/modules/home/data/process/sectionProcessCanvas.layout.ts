@@ -1,0 +1,109 @@
+import {
+  WORKFLOW_NODE_WIDTH,
+  type WorkflowCanvasDefinition,
+  type WorkflowCanvasText,
+  type WorkflowCanvasTone,
+} from "@/v2/core/workflow";
+import type { SectionProcessCard } from "./buildSectionProcess";
+
+export const PROCESS_HEADER_WIDTH = 100;
+const HEADER_HEIGHT = 48;
+/** Hẹp hơn Trang chủ (260) để bảy cột hiện trọn trên màn hình laptop. */
+const COLUMN_WIDTH = WORKFLOW_NODE_WIDTH + 16;
+/** Mức phóng nhỏ nhất khi vừa chiều ngang: 1366px kèm menu bên vẫn thấy đủ bảy cột. */
+export const PROCESS_FIT_MIN_ZOOM = 0.6;
+export const PROCESS_CARD_HEIGHT = 64;
+const ROW_HEIGHT = PROCESS_CARD_HEIGHT + 44;
+const LANE_GAP = 12;
+const PAD_X = (COLUMN_WIDTH - WORKFLOW_NODE_WIDTH) / 2;
+const PAD_Y = (ROW_HEIGHT - PROCESS_CARD_HEIGHT) / 2;
+
+export const SOURCES_COLUMN = "sources";
+
+export const processText = (
+  key: string,
+  fallback: string,
+): WorkflowCanvasText => ({ key: `v2.home.process.${key}`, fallback });
+
+export const cardTitle = (card: SectionProcessCard): WorkflowCanvasText => ({
+  key: card.target.labelKey,
+  fallback: card.target.fallback,
+});
+
+type Nodes = WorkflowCanvasDefinition["nodes"];
+type Node = Nodes[number];
+export type ProcessNodeDraft = Omit<Node, "x" | "y">;
+
+/** Một hàng ngang của sơ đồ; mỗi ô là danh sách thẻ xếp dọc trong một cột. */
+export interface ProcessLaneDraft {
+  id: string;
+  title: WorkflowCanvasText;
+  tone: WorkflowCanvasTone;
+  /** Theo chỉ số cột; cột không có thẻ thì bỏ trống. */
+  cells: ProcessNodeDraft[][];
+}
+
+/** Xếp thẻ tràn ngang qua các cột, mỗi cột một thẻ, hết cột thì xuống hàng. */
+export function spreadAcross(
+  drafts: ProcessNodeDraft[],
+  columnCount: number,
+): ProcessNodeDraft[][] {
+  const cells: ProcessNodeDraft[][] = Array.from(
+    { length: columnCount },
+    () => [],
+  );
+  drafts.forEach((draft, index) => cells[index % columnCount].push(draft));
+  return cells;
+}
+
+/** Đặt tọa độ cho lane, cột và thẻ: hàng cách nhau 108 như Trang chủ. */
+export function layoutProcessCanvas(
+  columnDefs: { id: string; title: WorkflowCanvasText }[],
+  laneDrafts: ProcessLaneDraft[],
+): Pick<WorkflowCanvasDefinition, "lanes" | "columns" | "nodes"> {
+  const width = PROCESS_HEADER_WIDTH + COLUMN_WIDTH * columnDefs.length;
+  const columnX = (index: number) =>
+    PROCESS_HEADER_WIDTH + COLUMN_WIDTH * index;
+  const lanes: WorkflowCanvasDefinition["lanes"] = [];
+  const nodes: Nodes = [];
+  let y = HEADER_HEIGHT + LANE_GAP;
+
+  for (const lane of laneDrafts) {
+    if (lane.cells.every((cell) => cell.length === 0)) continue;
+    const rows = Math.max(...lane.cells.map((cell) => cell.length), 1);
+    const height = rows * ROW_HEIGHT;
+    lanes.push({
+      id: lane.id,
+      title: lane.title,
+      tone: lane.tone,
+      headerSide: "left",
+      headerWidth: PROCESS_HEADER_WIDTH,
+      x: 0,
+      y,
+      width,
+      height,
+    });
+    lane.cells.forEach((cell, column) =>
+      cell.forEach((draft, row) =>
+        nodes.push({
+          ...draft,
+          x: columnX(column) + PAD_X,
+          y: y + row * ROW_HEIGHT + PAD_Y,
+        }),
+      ),
+    );
+    y += height + LANE_GAP;
+  }
+
+  return {
+    lanes,
+    nodes,
+    columns: columnDefs.map((column, index) => ({
+      ...column,
+      x: columnX(index),
+      y: 0,
+      width: COLUMN_WIDTH,
+      height: y - LANE_GAP,
+    })),
+  };
+}

@@ -101,6 +101,7 @@ export const navVi = {
     system: "Hệ thống",
     activitylog: "Nhật ký hoạt động",
     attachments: "Quản lý tài liệu",
+    approvals: "Chờ duyệt",
     emailInbox: "Hộp thư",
     sysTags: "Quản lý thẻ",
     users: "Quản lý người dùng",

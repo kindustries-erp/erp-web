@@ -10,16 +10,31 @@ vi.mock("@/modules/auth/domain/authStore", () => ({
   useAuthStore: (selector: (s: typeof auth) => unknown) => selector(auth),
 }));
 vi.mock("@/v2/modules/home", () => ({
+  CompanyFlowPage: () => <div>company-flow</div>,
   SectionProcessPage: (props: {
     group: string | null;
     intentId: string | null;
     isAdmin: boolean;
+    onIntentChange: (id: string | null) => void;
   }) => (
     <div>
       {`${props.group}|${props.intentId}|${props.isAdmin ? "admin" : "staff"}`}
+      <button type="button" onClick={() => props.onIntentChange("accrual")}>
+        pick
+      </button>
+      <button type="button" onClick={() => props.onIntentChange(null)}>
+        clear
+      </button>
     </div>
   ),
 }));
+
+const handlers = () => ({
+  onNavigate: vi.fn(),
+  onGoHome: vi.fn(),
+  onOpenProcess: vi.fn(),
+  onOpenCompany: vi.fn(),
+});
 
 const go = (url: string) => {
   window.history.pushState(null, "", url);
@@ -33,27 +48,42 @@ describe("SectionProcess", () => {
   });
 
   it("đọc group, intent trên URL và vai người đăng nhập", () => {
-    render(<SectionProcess onNavigate={vi.fn()} onGoHome={vi.fn()} />);
-    expect(screen.getByText("accounting|null|staff")).toBeInTheDocument();
+    render(<SectionProcess {...handlers()} />);
+    expect(screen.getByText(/accounting\|null\|staff/)).toBeInTheDocument();
   });
 
   it("URL đổi thì trang đổi theo", () => {
-    render(<SectionProcess onNavigate={vi.fn()} onGoHome={vi.fn()} />);
+    render(<SectionProcess {...handlers()} />);
     act(() => go("/workflow?group=accounting&intent=accrual"));
-    expect(screen.getByText("accounting|accrual|staff")).toBeInTheDocument();
+    expect(screen.getByText(/accounting\|accrual\|staff/)).toBeInTheDocument();
   });
 
   it("admin được nhận diện; chưa tải xong hồ sơ thì để trống", () => {
     auth.employee = { email: "admin@liouni.com" };
-    const { unmount } = render(
-      <SectionProcess onNavigate={vi.fn()} onGoHome={vi.fn()} />,
-    );
-    expect(screen.getByText("accounting|null|admin")).toBeInTheDocument();
+    const { unmount } = render(<SectionProcess {...handlers()} />);
+    expect(screen.getByText(/accounting\|null\|admin/)).toBeInTheDocument();
     unmount();
     auth.employee = null;
-    const { container } = render(
-      <SectionProcess onNavigate={vi.fn()} onGoHome={vi.fn()} />,
-    );
+    const { container } = render(<SectionProcess {...handlers()} />);
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it("không có group: hiện sơ đồ toàn công ty; có group thì sang quy trình phân hệ", () => {
+    window.history.replaceState(null, "", "/workflow");
+    render(<SectionProcess {...handlers()} />);
+    expect(screen.getByText("company-flow")).toBeInTheDocument();
+    act(() => go("/workflow?group=accounting"));
+    expect(screen.getByText(/accounting\|null\|staff/)).toBeInTheDocument();
+  });
+
+  it("đổi câu trên sơ đồ thì URL đổi theo, không thêm bước lịch sử", () => {
+    render(<SectionProcess {...handlers()} />);
+    const before = window.history.length;
+    act(() => screen.getByText("pick").click());
+    expect(window.location.search).toBe("?group=accounting&intent=accrual");
+    expect(screen.getByText(/accounting\|accrual\|staff/)).toBeInTheDocument();
+    act(() => screen.getByText("clear").click());
+    expect(window.location.search).toBe("?group=accounting");
+    expect(window.history.length).toBe(before);
   });
 });

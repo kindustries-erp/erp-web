@@ -111,8 +111,18 @@ export function useGarageProcurementListStates(
     openLinked: ordersState.openView,
   });
 
-  // Bấm thông báo mở đúng phiếu (?open=&action=) trên tab đề nghị
-  useProcurementDeepLink(garageProcurementRequestsConfig, requestsState);
+  // Bấm thông báo hoặc hộp duyệt mở đúng phiếu (?tab=&open=&action=): tab nào thì danh sách đó xử lý
+  const isOrdersLink = useV2SearchParams().get("tab") === "orders";
+  useProcurementDeepLink(
+    garageProcurementRequestsConfig,
+    requestsState,
+    !isOrdersLink,
+  );
+  useProcurementDeepLink(
+    garageProcurementOrdersConfig,
+    ordersState,
+    isOrdersLink,
+  );
 
   const orders = useProcurementListTabState<ProcurementOrderRow>({
     t,

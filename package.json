@@ -107,6 +107,7 @@
     "e2e:garage-cashflow-v2": "node e2e/garage-cashflow-v2.e2e.mjs",
     "e2e:home": "bun e2e/home.e2e.mjs",
     "e2e:workflow": "bun e2e/workflow-accounting.e2e.mjs",
+    "e2e:approvals": "bun e2e/approvals-inbox.e2e.mjs",
     "e2e:shell-relogin-breadcrumb": "bun e2e/shell-relogin-breadcrumb.e2e.mjs",
     "e2e:garage-cashflow-splits": "node e2e/garage-cashflow-splits.e2e.mjs",
     "e2e:garage-cases-bulk-voucher": "node e2e/garage-cases-bulk-voucher.e2e.mjs",

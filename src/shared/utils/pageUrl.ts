@@ -60,6 +60,7 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "employees-management",
   "sys-tags",
   "file-attachments",
+  "approvals",
   "garage-dashboard",
   "garage-cases-legacy",
   "garage-stock-vouchers",

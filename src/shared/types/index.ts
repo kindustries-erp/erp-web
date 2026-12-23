@@ -8,6 +8,7 @@ export type PageKey =
   | "cash-fund"
   | "bank-deposit"
   | "file-attachments"
+  | "approvals"
   | "email-inbox"
   | "settings-cash-fund"
   | "settings-bank"

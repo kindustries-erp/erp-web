@@ -16,11 +16,10 @@ export const accountingIntentsEn = {
     question: "Approve pending requests and journal entries",
     keywords: ["approve", "pending approval", "where to approve"],
     steps: [
-      "Workshop purchase requests: open “Garage Procurement”, the “Purchase Requests” tab, open a request that is “Pending approval” and click “Approve” or “Reject”.",
-      "Journal entries: open “General journal (v2)”, the “Pending” tab, click “Approve” on an entry, or select several rows and click “Approve selected”.",
+      "Click “Approvals” in the menu, or the counter icon next to the notification bell. The page lists Garage purchase requests, purchase orders and cash vouchers, plus journal entries waiting for you.",
+      "Click a row to open the document on its own page, review it and click “Approve”. Where a “Reject” button exists, reject it there.",
+      "Go back to “Approvals”: documents you have handled are no longer listed.",
     ],
-    workaround:
-      "There is no single page listing everything waiting for your approval yet. For now open each list as above.",
   },
   "stock-in-out": {
     question: "Receive or issue stock",
