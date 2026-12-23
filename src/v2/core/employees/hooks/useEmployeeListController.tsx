@@ -17,6 +17,7 @@ import { useEmployeeCatalogQuery } from "../api/queries/useEmployeeCatalogQuery"
 import { buildEmployeeColumns } from "../components/organisms/employee-table";
 import type { EmployeeRecord } from "../domain/employee";
 import { buildEmployeeRowActions } from "./employeeRowActions";
+import { useEmployeeBranchScope } from "./useEmployeeBranchScope";
 
 export interface EmployeeDrawerTarget {
   id: string | null;
@@ -74,6 +75,7 @@ export function useEmployeeListController(config: EmployeeModuleConfig) {
   }, [tableId, viewVisibility]);
 
   const branches = useEmployeeBranchOptionsQuery(api, keys);
+  const scope = useEmployeeBranchScope(branches.data);
   const { departmentOptions, employmentTypeOptions } = useEmployeeCatalogQuery(
     api,
     keys,
@@ -155,6 +157,7 @@ export function useEmployeeListController(config: EmployeeModuleConfig) {
 
   return {
     t,
+    ...scope,
     tableId,
     tableKey,
     columns,

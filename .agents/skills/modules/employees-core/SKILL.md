@@ -51,3 +51,11 @@ src/v2/modules/employees-management/    # thin module: api delegate, config, pag
 
 `bunx vitest run src/v2/core/employees src/v2/modules/employees-management src/v2/core/users`.
 E2E import: `bun run e2e:employees-import` (tự sinh file xlsx giả, cần `E2E_PASSWORD`; khi erp-api/.env không có `PORT` thì đặt `E2E_API_URL`, `E2E_WEB_URL`; máy Mac đặt `E2E_CHROME_PATH`).
+
+## Xem theo chi nhánh (`?branch=`, KINDU-6092)
+
+- `useEmployeeBranchScope` (gọi trong `useEmployeeListController`) đọc `?branch=` bằng `useV2UrlParam`; `resolveEmployeeBranchScope` nhận mã kèm số chi nhánh (`PQ01`), mã (`PQ`) hoặc id, không khớp thì không lọc. Controller trả `branchScope` và `clearBranchScope`.
+- `useEmployeesQuery({ branchId })` gửi `branchId` cho `GET /api/v2/employees` (API lọc `:branchId = ANY(branch_ids)`); khóa cache có thêm `branchId`.
+- Trang `employees-management`: đang xem theo chi nhánh thì mô tả trang ghi "Đang xem nhân sự chi nhánh X", có nút "Xem toàn công ty" (`data-testid="employees-branch-clear"`), tạo mới điền sẵn chi nhánh (`EmployeeDrawer.defaultBranchIds`).
+- Nhân viên là một bảng chung: nhập ở trang chi nhánh thì trang công ty thấy ngay và ngược lại. Nhân viên chưa gán chi nhánh chỉ hiện ở trang công ty.
+
