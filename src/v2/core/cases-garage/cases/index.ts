@@ -9,3 +9,4 @@ export * from "./garageCaseMoney.format";
 export * from "./garageCaseCostParts";
 export * from "./garageCasePlate.type";
 export * from "./garageCaseInvoiceLines.type";
+export * from "./garageCaseEinvoice.type";

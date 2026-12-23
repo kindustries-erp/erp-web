@@ -40,6 +40,10 @@ export interface GarageCaseLine extends GarageCaseOverrideInfo {
   isInsurance: boolean | null;
   insuranceApprovedAmount: number | null;
   totalCost: number | null;
+  /** Dịch vụ gia công ngoài (GCN): đánh dấu trên ERP hoặc có bút toán gia công của KGara. */
+  isOutsourced?: boolean;
+  /** Tiền gia công ngoài của dòng; `null` là không phải GCN hoặc chưa có tiền. */
+  outsourceCost?: number | null;
   costAllocationType: string | null;
   externalDeletedAt: string | null;
 }

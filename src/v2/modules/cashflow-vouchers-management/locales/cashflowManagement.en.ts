@@ -168,6 +168,7 @@ export const cashflowManagementEn: typeof cashflowManagementVi = {
     correspondentName: "Counterparty name",
     required: "This field is required",
     amountRule: "Amount must be greater than 0",
+    purposeDirection: "This purpose does not fit the selected direction",
     pairRule: "Select classification and purpose together",
     missingInfo: "Missing information",
     saved: "Transaction created",

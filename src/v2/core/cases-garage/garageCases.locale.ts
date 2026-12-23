@@ -152,6 +152,8 @@ export const garageCasesLocale: V2ModuleLocale = {
       reconcilePayments: "Đối chiếu thu chi (Excel)",
       clone: "Nhân bản",
       noCreatePermission: "Bạn không có quyền tạo phiếu garage",
+      einvoiceGroup: "Hóa đơn điện tử",
+      createEinvoice: "Tạo hóa đơn nháp",
       noUpdatePermission: "Bạn không có quyền sửa phiếu garage",
     },
     traceability: {
@@ -211,6 +213,14 @@ export const garageCasesLocale: V2ModuleLocale = {
       hasVat: "Có VAT",
       noVat: "Không VAT",
     },
+    einvoice: {
+      toCustomer: "Đã xuất cho khách hàng",
+      toInsurer: "Đã xuất cho bảo hiểm",
+      none: "Chưa xuất",
+      draft: "Nháp",
+      issued: "Đã phát hành",
+      open: "mở trên SInvoice",
+    },
     views: {
       overview: "Tổng quan",
       audit: "Đối soát",
@@ -240,6 +250,7 @@ export const garageCasesLocale: V2ModuleLocale = {
       preTaxAmount: "Tiền chưa thuế",
       vatAmount: "Tiền thuế GTGT",
       invoiceNumbers: "Số hóa đơn",
+      einvoices: "HĐ Viettel",
       revenue: "Doanh thu",
       cost: "Chi phí",
       profit: "Lợi nhuận",
@@ -710,6 +721,8 @@ export const garageCasesLocale: V2ModuleLocale = {
       reconcilePayments: "Reconcile payments (Excel)",
       clone: "Duplicate",
       noCreatePermission: "You do not have permission to create garage cases",
+      einvoiceGroup: "E-invoice",
+      createEinvoice: "Create draft e-invoice",
       noUpdatePermission: "You are not allowed to edit garage cases",
     },
     traceability: {
@@ -769,6 +782,14 @@ export const garageCasesLocale: V2ModuleLocale = {
       hasVat: "With VAT",
       noVat: "No VAT",
     },
+    einvoice: {
+      toCustomer: "Exported to customer",
+      toInsurer: "Exported to insurer",
+      none: "Not exported",
+      draft: "Draft",
+      issued: "Issued",
+      open: "open on SInvoice",
+    },
     views: {
       overview: "Overview",
       audit: "Reconciliation",
@@ -798,6 +819,7 @@ export const garageCasesLocale: V2ModuleLocale = {
       preTaxAmount: "Amount before tax",
       vatAmount: "VAT amount",
       invoiceNumbers: "Invoice no.",
+      einvoices: "Viettel e-invoice",
       revenue: "Revenue",
       cost: "Cost",
       profit: "Profit",

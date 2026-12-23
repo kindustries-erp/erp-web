@@ -16,6 +16,10 @@ export interface GarageCasesListTabConfig {
   labelFallback: string;
   /** Tab có nút Thêm phiếu dịch vụ (tab Phiếu dịch vụ OJ thì không). */
   allowCreate: boolean;
+  /** Menu dòng có "Tạo hóa đơn nháp" Viettel (tab Phiếu dịch vụ OJ thì không). */
+  allowEinvoice: boolean;
+  /** Mở tab thì lọc sẵn tháng này và trừ phiếu hủy (tab Phiếu dịch vụ OJ thì không). */
+  hasDefaultFilter: boolean;
 }
 
 export const GARAGE_CASES_TAB_CONFIG: GarageCasesListTabConfig = {
@@ -25,6 +29,8 @@ export const GARAGE_CASES_TAB_CONFIG: GarageCasesListTabConfig = {
   labelKey: "v2.garageCasesPage.tabs.cases",
   labelFallback: "Phiếu dịch vụ",
   allowCreate: true,
+  allowEinvoice: true,
+  hasDefaultFilter: true,
 };
 
 /** Tab phiếu đồng bộ từ TK2 KGara (account `OJ`, mã GN-*), KINDU-5733. */
@@ -35,4 +41,6 @@ export const GARAGE_OJ_TAB_CONFIG: GarageCasesListTabConfig = {
   labelKey: "v2.garageCasesPage.tabs.oj",
   labelFallback: "Phiếu dịch vụ OJ",
   allowCreate: false,
+  allowEinvoice: false,
+  hasDefaultFilter: false,
 };

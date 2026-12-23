@@ -2,7 +2,11 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { useAppStore } from "@/core/config/appStore";
-import { bankStatementApi } from "@/modules/bank-statements/api/bankStatementApi";
+import {
+  DEFAULT_FINANCE_BOOK_TYPE,
+  financeMastersApi,
+} from "@/modules/settings/api/financeMastersApi";
+import { moneyAccountOptions } from "@/modules/settings/utils/moneyAccountOptions";
 import { getChartOfAccountsApi } from "@/modules/accounting/api/catalogApi";
 import { getBranchOptionsApi } from "@/modules/branches/api/branchApi";
 import { useBanksCatalog } from "@/v2/modules/transfer-qr-bank-statements";
@@ -51,21 +55,10 @@ export function useBankAccountDrawer({
     loading: isBanksLoading,
   } = useBanksCatalog();
 
-  const accountOptions: V2ComboboxOption[] = useMemo(() => {
-    const list = Array.isArray(accounts)
-      ? accounts
-      : (accounts as any)?.items || [];
-    const b112 = list.filter((a: any) =>
-      (a.accountCode || a.account_code || "").startsWith("112"),
-    );
-    const others = list.filter(
-      (a: any) => !(a.accountCode || a.account_code || "").startsWith("112"),
-    );
-    return [...b112, ...others].map((a: any) => ({
-      value: a.id,
-      label: `${a.accountCode || a.account_code} - ${a.accountName || a.account_name}`,
-    }));
-  }, [accounts]);
+  const accountOptions: V2ComboboxOption[] = useMemo(
+    () => moneyAccountOptions(accounts, "112"),
+    [accounts],
+  );
 
   const bankComboboxOptions: V2ComboboxOption[] = useMemo(
     () =>
@@ -96,6 +89,7 @@ export function useBankAccountDrawer({
         accountName: bankAccount.accountName ?? "",
         currency: bankAccount.currency ?? "VND",
         isActive: bankAccount.isActive ?? true,
+        bookType: bankAccount.bookType ?? DEFAULT_FINANCE_BOOK_TYPE,
         openingBalance: bankAccount.openingBalance ?? 0,
         periodDate: bankAccount.periodDate ?? "",
       });
@@ -133,12 +127,13 @@ export function useBankAccountDrawer({
         accountName: form.accountName.trim(),
         currency: form.currency || "VND",
         isActive: form.isActive,
+        bookType: form.bookType,
         openingBalance: form.openingBalance || 0,
         periodDate: form.periodDate || undefined,
       };
       if (bankAccount)
-        return bankStatementApi.updateBankAccount(bankAccount.id, payload);
-      return bankStatementApi.createBankAccount(payload);
+        return financeMastersApi.updateBankAccount(bankAccount.id, payload);
+      return financeMastersApi.createBankAccount(payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["bank-accounts"] });

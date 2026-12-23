@@ -152,7 +152,7 @@ const openBulkMenu = async (label) => {
 };
 
 try {
-  await page.goto(`${WEB}/cases-garage?tab=cases`, {
+  await page.goto(`${WEB}/cases-garage?tab=cases&cases.page=1`, {
     waitUntil: "domcontentloaded",
   });
 

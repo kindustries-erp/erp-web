@@ -40,5 +40,9 @@ Gợi ý mã hàng từ danh mục garage cho bảng dòng chứng từ. Ghi nh�
 - API có thêm `purchasePrice` (cột `purchase_price`). Bảng và drawer hiện "Giá mua" rồi "Giá bán" (`unitPrice`, trước đây nhãn "Đơn giá"). Form dùng helper `money()` trong `GarageItemFormSections`.
 - `GarageItemDrawer.hook` nhận `initialForm` (điền sẵn khi tạo) và `onCreated(item)`; mutation `onSaved(item)` trả bản ghi vừa lưu.
 - Chọn mã ở dòng phiếu: `toGarageItemPick` (`modules/items-garage/components/garageItemPick.ts`) đưa giá bán vào Đơn giá và giá mua vào `unitCost` (cột Giá vốn của dòng). `LineItemSearchPick` có `unitCost`.
-- `GarageItemSearchField` có lựa chọn "+ Thêm mã hàng mới" (chỉ hiện khi có quyền `GARAGE_ITEMS:create`). Lựa chọn này mở drawer tạo mã, điền sẵn mã hoặc tên đang gõ, tạo xong điền vào dòng.
+- `GarageItemSearchField` có lựa chọn "+ Thêm mã hàng mới" (chỉ hiện khi có quyền `GARAGE_ITEMS:create`). Lựa chọn này mở drawer tạo mã, tạo xong điền vào dòng. Chữ gõ ở ô tên điền sẵn tên hàng; chữ gõ ở ô mã không điền vì mã do server tự đặt.
 - `useGarageItemQuickCreate(onCreated)` (`modules/items-garage/hooks`) trả `{action, overlay}` cho nút "Thêm mã hàng" ở chân drawer tạo phiếu. Mã vừa tạo vào dòng trống cuối hoặc thêm dòng mới (`addGarageItemToLines`).
+
+## Mã tự đặt và gia công ngoài (GCN) (2026-12-22)
+- Tạo mới: Loại đứng đầu và bắt buộc, không có ô Mã hàng vì server tự đặt mã theo loại khi lưu (`creating`). Sửa: có ô Mã hàng, mã và tên bắt buộc.
+- Loại DV có ô tick "Gia công ngoài (GCN)" (`isOutsourced`); đổi sang loại khác thì hook bỏ cờ. Bảng hiện `DV · GCN`.

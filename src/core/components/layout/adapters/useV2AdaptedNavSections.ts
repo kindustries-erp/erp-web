@@ -654,6 +654,12 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           icon: FileText,
           href: "/journal-entries-finance",
         });
+        items.push({
+          id: "financial-statements-finance",
+          label: t("nav.items.financialStatementsV2", "Báo cáo tài chính (v2)"),
+          icon: FileText,
+          href: "/financial-statements-finance",
+        });
       }
       if (canReadAccountingConfigs) {
         items.push({

@@ -64,7 +64,7 @@ Chỉ dùng trong repo `erp/erp-web`. Skill này chỉ giữ ngữ cảnh ngắn
 - **pre-push**: `bun run type:check`. Chỉ bypass bằng `SKIP_TESTS=1` hoặc `HUSKY_SKIP_TESTS=1` khi đã verify thủ công.
 - **CI `pipeline-erp-master.yml`** (trigger vào `erp-master`, bỏ qua commit chỉ sửa `.agents`/`*.md`):
   - Type, Lint & Format: `bun run check:ci`
-  - Unit tests: 6 shard `bunx vitest --run --shard=N/6` (`bun run test --shard` làm rơi cờ)
+  - Unit tests: 4 shard `bunx vitest --run --shard=N/4` (`bun run test --shard` làm rơi cờ); deploy không chờ test
   - Build check (chỉ PR): `bun run build`
   - Build & push image
   - Deploy qua Komodo

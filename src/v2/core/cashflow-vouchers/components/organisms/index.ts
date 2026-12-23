@@ -3,3 +3,4 @@ export * from "./cashflow-table";
 export * from "./cashflow-payment-qr";
 export * from "./cashflow-invoice-links";
 export * from "./cashflow-invoice-suggestions";
+export * from "./cashflow-b03-report";

@@ -85,10 +85,6 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
-vi.mock("./ErpInvoiceLinkedDocuments", () => ({
-  ErpInvoiceLinkedDocuments: () => <div data-testid="mock-linked-docs" />,
-}));
-
 vi.mock("@/modules/tags/components/EntityTagSelector", () => ({
   EntityTagSelector: () => <div data-testid="mock-tag-selector" />,
 }));

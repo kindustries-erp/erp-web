@@ -1,9 +1,9 @@
 import { toPartnerSelectionPayload } from "@/v2/core/business-partners";
 import {
-  isPurposeAllowed,
-  type CashflowClassification,
-  type CashflowPurpose,
+  classificationOf,
+  isPurposeAllowedForDirection,
 } from "@/v2/core/cashflow-vouchers";
+import type { CashflowInvoiceStatus } from "@/v2/core/cashflow-vouchers";
 import type {
   CashflowManualCreatePayload,
   CashflowSourceType,
@@ -22,17 +22,17 @@ export interface CashflowManualForm {
   partner: string | null;
   partnerLabel: string | null;
   branchIds: string[];
-  classification: string | null;
+  /** Mục đích B03; nhóm do server suy ra. */
   purpose: string | null;
-  /** Có hóa đơn hay không; null là chưa xác định */
-  hasInvoice: boolean | null;
+  /** Trạng thái hóa đơn; null là chưa khai. */
+  invoiceStatus: CashflowInvoiceStatus | null;
 }
 
 export type CashflowManualFieldError =
   | "accountId"
   | "transactedAt"
   | "amount"
-  | "classification";
+  | "purpose";
 
 export const emptyCashflowManualForm = (
   transactedAt = "",
@@ -49,32 +49,30 @@ export const emptyCashflowManualForm = (
   partner: null,
   partnerLabel: null,
   branchIds: [],
-  classification: null,
   purpose: null,
-  hasInvoice: null,
+  invoiceStatus: null,
 });
 
-/** Trường lỗi đầu tiên, hoặc `null` nếu hợp lệ. Phân loại và mục đích phải đi cặp (như API). */
+/** Trường lỗi đầu tiên, hoặc `null` nếu hợp lệ. Mục đích phải dùng được cho chiều thu/chi (như API). */
 export const validateCashflowManualForm = (
   form: CashflowManualForm,
 ): CashflowManualFieldError | null => {
   if (!form.accountId) return "accountId";
   if (!form.transactedAt) return "transactedAt";
   if (!form.amount || form.amount <= 0) return "amount";
-  if (!!form.classification !== !!form.purpose) return "classification";
+  if (!isPurposeAllowedForDirection(form.purpose, form.direction)) {
+    return "purpose";
+  }
   return null;
 };
 
-/** Đổi phân loại mà mục đích cũ không còn hợp lệ thì bỏ mục đích. */
+/** Đổi chiều thu/chi mà mục đích cũ không còn dùng được thì bỏ mục đích. */
 export const patchCashflowManualForm = (
   current: CashflowManualForm,
   patch: Partial<CashflowManualForm>,
 ): CashflowManualForm => {
   const next = { ...current, ...patch };
-  return isPurposeAllowed(
-    next.classification as CashflowClassification | null,
-    next.purpose as CashflowPurpose | null,
-  )
+  return isPurposeAllowedForDirection(next.purpose, next.direction)
     ? next
     : { ...next, purpose: null };
 };
@@ -107,8 +105,8 @@ export const toCashflowManualPayload = (
     partnerId:
       "partnerId" in picked ? (picked.partnerId ?? undefined) : undefined,
     branchIds: form.branchIds.length ? form.branchIds : undefined,
-    cashflowClassification: form.classification ?? undefined,
+    cashflowClassification: classificationOf(form.purpose) ?? undefined,
     cashflowPurpose: form.purpose ?? undefined,
-    hasInvoice: form.hasInvoice ?? undefined,
+    invoiceStatus: form.invoiceStatus ?? undefined,
   };
 };

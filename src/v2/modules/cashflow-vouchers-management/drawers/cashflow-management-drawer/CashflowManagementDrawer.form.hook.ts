@@ -1,8 +1,12 @@
 import { toPartnerSelectionPayload } from "@/v2/core/business-partners";
 import {
-  isPurposeAllowed,
-  type CashflowClassification,
-  type CashflowPurpose,
+  classificationOf,
+  isPurposeAllowedForDirection,
+  type CashflowDirection,
+} from "@/v2/core/cashflow-vouchers";
+import {
+  invoiceStatusOf,
+  type CashflowInvoiceStatus,
 } from "@/v2/core/cashflow-vouchers";
 import type {
   CashflowManagementDetail,
@@ -15,10 +19,11 @@ export interface CashflowLabelDraft {
   partner: string | null;
   partnerLabel: string | null;
   branchIds: string[];
+  /** Chỉ để hiển thị: luôn suy từ `purpose`. */
   classification: string | null;
   purpose: string | null;
-  /** Có hóa đơn hay không; null là chưa xác định */
-  hasInvoice: boolean | null;
+  /** Trạng thái hóa đơn; null là chưa khai. */
+  invoiceStatus: CashflowInvoiceStatus | null;
 }
 
 export const toCashflowLabelDraft = (
@@ -30,7 +35,7 @@ export const toCashflowLabelDraft = (
   branchIds: record.branchIds,
   classification: record.cashflowClassification,
   purpose: record.cashflowPurpose,
-  hasInvoice: record.hasInvoice ?? null,
+  invoiceStatus: invoiceStatusOf(record),
 });
 
 const sameIds = (a: string[], b: string[]) =>
@@ -54,27 +59,31 @@ export const toCashflowLabelPayload = (
   if (!sameIds(draft.branchIds, initial.branchIds)) {
     payload.branchIds = draft.branchIds;
   }
-  if (draft.classification !== initial.classification) {
-    payload.cashflowClassification = draft.classification;
-  }
   if (draft.purpose !== initial.purpose) {
     payload.cashflowPurpose = draft.purpose;
   }
-  if (draft.hasInvoice !== initial.hasInvoice) {
-    payload.hasInvoice = draft.hasInvoice;
+  if (draft.invoiceStatus !== initial.invoiceStatus) {
+    payload.invoiceStatus = draft.invoiceStatus;
   }
   return payload;
 };
 
-/** Đổi phân loại mà mục đích cũ không còn hợp lệ thì bỏ mục đích. */
+/**
+ * Nhóm luôn theo mục đích (B03). Mục đích không dùng được cho chiều thu/chi của dòng thì bỏ.
+ */
 export const applyCashflowLabelPatch = (
   draft: CashflowLabelDraft,
   patch: Partial<CashflowLabelDraft>,
+  direction?: CashflowDirection,
 ): CashflowLabelDraft => {
   const next = { ...draft, ...patch };
-  const allowed = isPurposeAllowed(
-    next.classification as CashflowClassification | null,
-    next.purpose as CashflowPurpose | null,
-  );
-  return allowed ? next : { ...next, purpose: null };
+  const purpose =
+    direction && !isPurposeAllowedForDirection(next.purpose, direction)
+      ? null
+      : next.purpose;
+  return {
+    ...next,
+    purpose,
+    classification: purpose ? classificationOf(purpose) : next.classification,
+  };
 };

@@ -7,3 +7,4 @@ export * from "./GarageExpectedProfitPrintSheet";
 export * from "./garageCaseInvoicePrint.helper";
 export * from "./garageInsuranceSettlementPrint.helper";
 export * from "./GarageInsuranceSettlementPrintSheet";
+export * from "./garageCasePrintMenu.helper";

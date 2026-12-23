@@ -35,6 +35,8 @@ export interface GarageItem {
   unit?: string | null;
   itemType?: string | null;
   itemGroup?: string | null;
+  /** Dịch vụ gia công ngoài (GCN); chỉ có ở loại DV */
+  isOutsourced?: boolean;
   /** Đơn giá bán; `null` là chưa có giá */
   unitPrice?: number | null;
   /** Giá mua (giá nhập), dùng làm giá vốn dòng báo giá; `null` là chưa có giá */
@@ -67,6 +69,8 @@ export interface GarageItemFormValue extends GarageItemAccountValues {
   unit: string;
   itemType: string;
   itemGroup: string;
+  /** Dịch vụ gia công ngoài (GCN); chỉ có nghĩa khi loại là DV */
+  isOutsourced: boolean;
   /** Giá bán; `null` là ô trống (chưa có giá) */
   unitPrice: number | null;
   /** Giá mua; `null` là ô trống (chưa có giá) */
@@ -79,6 +83,7 @@ export const emptyGarageItemForm = (): GarageItemFormValue => ({
   unit: "",
   itemType: "",
   itemGroup: "",
+  isOutsourced: false,
   unitPrice: null,
   purchasePrice: null,
   ...emptyGarageItemAccounts(),

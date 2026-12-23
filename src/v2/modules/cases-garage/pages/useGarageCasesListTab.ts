@@ -11,11 +11,13 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { toCaseListParams } from "../api/caseListParams";
 import { useCasesListQuery } from "../api/queries/useCasesListQuery";
 import type { CaseListParams } from "../domain/caseQuery.type";
+import { useGarageCaseDefaultFilter } from "../hooks/useGarageCaseDefaultFilter";
 import { useGarageCaseOpenParam } from "../hooks/useGarageCaseOpenParam";
 import { useGarageCaseStatusGroup } from "../hooks/useGarageCaseStatusGroup";
 import type { GarageCasesListTabConfig } from "./garageCasesListTab.config";
 import type { GarageCasesToolbarSync } from "./garageCasesTab.actions";
 import { buildGarageCasesListToolbar } from "./garageCasesTab.toolbar";
+import { useGarageCaseEinvoiceModal } from "./useGarageCaseEinvoiceModal";
 import { useGarageCasesListColumns } from "./useGarageCasesListColumns";
 import type { GarageCasesListShared } from "./useGarageCasesListShared";
 
@@ -36,6 +38,8 @@ export interface GarageCasesListTab {
   tab: V2ModuleListTab<GarageCaseListItem>;
   /** Tham số bảng đang gửi lên API; bảng chưa mở lần nào thì chỉ có `caseSource`. */
   getTableParams: () => CaseListParams;
+  /** Hộp hóa đơn nháp Viettel mở từ menu dòng (khi `config.allowEinvoice`). */
+  overlay: React.ReactNode;
 }
 
 /** Một tab danh sách phiếu (Phiếu dịch vụ hoặc Phiếu dịch vụ OJ): cột, chế độ xem, dữ liệu và thao tác. */
@@ -62,10 +66,15 @@ export function useGarageCasesListTab({
   const { statusGroup, setStatusGroup } = useGarageCaseStatusGroup(
     config.tabKey,
   );
+  const { initialQuery, rememberQuery, resetKey } = useGarageCaseDefaultFilter(
+    config.tabKey,
+    statusGroup,
+    config.hasDefaultFilter,
+  );
   const [selectedKeys, setSelectedKeys] = React.useState<string[]>([]);
   React.useEffect(() => {
     setSelectedKeys([]);
-  }, [statusGroup]);
+  }, [resetKey]);
   const { caseSource } = config;
   const tableParams = React.useRef<CaseListParams>({ caseSource });
   const getTableParams = React.useCallback(() => tableParams.current, []);
@@ -75,6 +84,7 @@ export function useGarageCasesListTab({
     openVoucher,
     canCreate: canCreateVoucher,
   } = bulkVoucher;
+  const einvoice = useGarageCaseEinvoiceModal();
   const { columns, rowActions, onRowClick, fetchOptions } =
     useGarageCasesListColumns({
       caseSource,
@@ -82,6 +92,9 @@ export function useGarageCasesListTab({
       canUpdate,
       canCreate,
       onOpenReconcile,
+      onOpenEinvoice: config.allowEinvoice
+        ? einvoice.onOpenEinvoice
+        : undefined,
     });
 
   const toolbar = React.useMemo(
@@ -124,7 +137,8 @@ export function useGarageCasesListTab({
   const tab: V2ModuleListTab<GarageCaseListItem> = React.useMemo(
     () => ({
       key: config.tabKey,
-      resetKey: statusGroup,
+      resetKey,
+      initialQuery,
       label: t(config.labelKey, config.labelFallback),
       kind: "list",
       table: {
@@ -146,6 +160,7 @@ export function useGarageCasesListTab({
         toolbar,
       },
       useData: (query) => {
+        React.useEffect(() => rememberQuery(query), [query]);
         const params = React.useMemo(
           () => toCaseListParams(query, statusGroup, caseSource),
           [query],
@@ -170,6 +185,9 @@ export function useGarageCasesListTab({
       config.tableId,
       caseSource,
       statusGroup,
+      initialQuery,
+      rememberQuery,
+      resetKey,
       t,
       columns,
       rowActions,
@@ -184,5 +202,5 @@ export function useGarageCasesListTab({
     ],
   );
 
-  return { tab, getTableParams };
+  return { tab, getTableParams, overlay: einvoice.overlay };
 }

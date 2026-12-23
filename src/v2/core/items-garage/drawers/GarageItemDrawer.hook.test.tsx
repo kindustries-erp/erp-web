@@ -115,21 +115,50 @@ describe("useGarageItemDrawer", () => {
     expect(result.current.dirty).toBe(false);
   });
 
-  it("tạo mới thiếu mã hàng: báo trường lỗi và không gọi API", () => {
+  it("tạo mới thiếu loại hàng: báo trường lỗi và không gọi API", () => {
     const { result } = setup(null, "edit");
     expect(result.current.creating).toBe(true);
     expect(result.current.viewing).toBe(false);
     act(() => result.current.setField("itemName", "Ốc"));
     expect(result.current.dirty).toBe(true);
     act(() => result.current.submit());
-    expect(result.current.errorField).toBe("itemCode");
+    expect(result.current.errorField).toBe("itemType");
     expect(api.create).not.toHaveBeenCalled();
+    act(() => result.current.setField("itemType", "PT"));
+    expect(result.current.errorField).toBeNull();
+  });
+
+  it("tạo dịch vụ GCN không nhập mã: gửi cờ GCN; đổi sang loại khác thì bỏ cờ", async () => {
+    api.create.mockResolvedValue({ ...record, id: "i4" });
+    const { result, onClose } = setup(null, "edit");
+    act(() => {
+      result.current.setField("itemType", "DV");
+      result.current.setField("itemName", "Phục hồi mâm");
+      result.current.setField("isOutsourced", true);
+    });
+    expect(result.current.form.isOutsourced).toBe(true);
+    act(() => result.current.setField("itemType", "PT"));
+    expect(result.current.form.isOutsourced).toBe(false);
+    act(() => {
+      result.current.setField("itemType", "DV");
+      result.current.setField("isOutsourced", true);
+    });
+    act(() => result.current.submit());
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(api.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        itemCode: "",
+        itemType: "DV",
+        isOutsourced: true,
+      }),
+    );
   });
 
   it("tạo mới hợp lệ: gọi create rồi đóng drawer", async () => {
     api.create.mockResolvedValue({ ...record, id: "i2" });
     const { result, onClose } = setup(null, "edit");
     act(() => {
+      result.current.setField("itemType", "VT");
       result.current.setField("itemCode", "VT-9");
       result.current.setField("itemName", "Ốc");
     });
@@ -160,7 +189,10 @@ describe("useGarageItemDrawer", () => {
     );
     await waitFor(() => expect(result.current.form.itemCode).toBe("PT-NEW"));
     expect(result.current.dirty).toBe(false);
-    act(() => result.current.setField("itemName", "Lọc gió"));
+    act(() => {
+      result.current.setField("itemType", "PT");
+      result.current.setField("itemName", "Lọc gió");
+    });
     act(() => result.current.submit());
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(onCreated).toHaveBeenCalledWith(created);

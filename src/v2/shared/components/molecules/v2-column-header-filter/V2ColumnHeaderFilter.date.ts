@@ -48,7 +48,7 @@ export const getDatePreset = (
     case V2DatePreset.THIS_MONTH:
       return {
         from: toISODate(new Date(now.getFullYear(), now.getMonth(), 1)),
-        to,
+        to: toISODate(new Date(now.getFullYear(), now.getMonth() + 1, 0)),
       };
     case V2DatePreset.LAST_MONTH:
       return {

@@ -5,6 +5,7 @@ import type {
 } from "@/v2/shared/types/v2-table";
 import { toSummaryKeysParam } from "@/v2/shared/utils/toSummaryKeysParam";
 import type { GarageItem, GarageItemFormValue } from "../domain/garageItem";
+import { canOutsourceGarageItem } from "../domain/garageItemRules";
 import type {
   GarageItemEnvelopeDto,
   GarageItemListResultDto,
@@ -45,11 +46,12 @@ export const toGarageItemsListParams = (query: V2TableQuery) => ({
 export const toGarageItemPayload = (
   form: GarageItemFormValue,
 ): GarageItemPayloadDto => ({
-  itemCode: form.itemCode.trim(),
+  itemCode: form.itemCode.trim() || undefined,
   itemName: form.itemName.trim(),
   unit: form.unit.trim() || undefined,
   itemType: form.itemType || undefined,
   itemGroup: form.itemGroup.trim() || null,
+  isOutsourced: canOutsourceGarageItem(form.itemType) && form.isOutsourced,
   unitPrice: form.unitPrice,
   purchasePrice: form.purchasePrice,
   inventoryAccountId: form.inventoryAccountId,

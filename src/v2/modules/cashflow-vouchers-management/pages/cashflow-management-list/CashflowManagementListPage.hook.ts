@@ -5,35 +5,29 @@ import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries
 import { useV2PermissionChecker } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2SearchParams } from "@/v2/shared/hooks/useV2SearchParams";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { updateV2SearchParams } from "@/v2/shared/utils/v2Url";
 import type { CashflowSourceType } from "../../api/dtos/cashflowManagement.dto";
 import { cashflowManagementKeys } from "../../api/queries/cashflowManagementKeys";
-import { useCashflowBranchOptionsQuery } from "../../api/queries/useCashflowBranchOptionsQuery";
 import { useCashflowTabStatsQuery } from "../../api/queries/useCashflowManagementQueries";
-import {
-  buildCashflowManagementColumns,
-  buildCashflowManagementRowActions,
-} from "../../components/organisms/cashflow-management-table";
 import {
   CASHFLOW_MANAGEMENT_TABS,
   type CashflowManagementTab,
 } from "./cashflowManagementList.config";
-import { buildCashflowManagementTabs } from "./CashflowManagementListPage.tabs";
+import {
+  buildCashflowB03Tab,
+  buildCashflowManagementTabs,
+} from "./CashflowManagementListPage.tabs";
+import {
+  CASHFLOW_CREATE_RESOURCE,
+  type CashflowManagementPanel,
+  useCashflowManagementTableConfig,
+} from "./useCashflowManagementTableConfig";
 import { useCashflowManagementDrawerState } from "./useCashflowManagementDrawerState";
 
-export type CashflowManagementPanel =
-  | "manual"
-  | "import"
-  | "export"
-  | "reconcile";
-
-const CREATE_RESOURCE = {
-  BANK: V2ErpResource.BANK_STATEMENTS,
-  CASH: V2ErpResource.CASH_STATEMENTS,
-} as const;
+export type { CashflowManagementPanel } from "./useCashflowManagementTableConfig";
+const CREATE_RESOURCE = CASHFLOW_CREATE_RESOURCE;
 
 /** Trạng thái trang: tab theo quyền, cột, tài khoản đang lọc (trên URL), dòng đang mở. */
 export function useCashflowManagementListPage() {
@@ -63,99 +57,8 @@ export function useCashflowManagementListPage() {
     },
     [],
   );
-  const branchOptions = useCashflowBranchOptionsQuery().data;
-
-  const columnsBySource = React.useMemo(
-    () => ({
-      BANK: buildCashflowManagementColumns(t, {
-        sourceType: "BANK",
-        openDetail,
-        branchOptions: branchOptions ?? [],
-      }),
-      CASH: buildCashflowManagementColumns(t, {
-        sourceType: "CASH",
-        openDetail,
-        branchOptions: branchOptions ?? [],
-      }),
-    }),
-    [branchOptions, openDetail, t],
-  );
-
-  const canReadInvoices = can({
-    collection: V2ErpResource.INVOICES,
-    action: V2ErpAction.READ,
-  });
-
-  const onCopyCode = React.useCallback(
-    (code: string) => {
-      void navigator.clipboard?.writeText(code);
-      showToast({
-        title: t(
-          "v2.cashflowManagement.rowActions.copiedCode",
-          "Đã sao chép mã giao dịch",
-        ),
-      });
-    },
-    [showToast, t],
-  );
-
-  const rowActionsBySource = React.useMemo(
-    () => ({
-      BANK: buildCashflowManagementRowActions({
-        t,
-        canUpdate: can({
-          collection: CREATE_RESOURCE.BANK,
-          action: V2ErpAction.UPDATE,
-        }),
-        canReadInvoices,
-        canReconcile: canReadInvoices,
-        onOpenDetail: (row, options) => openDetail(row.id, options),
-        onOpenMiniView: (row) =>
-          useV2MiniViewStore.getState().openMiniView({
-            docType: "cashflow_management",
-            recordId: row.id,
-            title: row.referenceNumber || row.voucherCode,
-            subtitle:
-              row.partnerMasterName ||
-              row.partnerName ||
-              row.correspondentName ||
-              undefined,
-          }),
-        onCopyCode,
-        onOpenExport: () => setPanel("export"),
-        onOpenReconcile: canReadInvoices
-          ? () => setPanel("reconcile")
-          : undefined,
-      }),
-      CASH: buildCashflowManagementRowActions({
-        t,
-        canUpdate: can({
-          collection: CREATE_RESOURCE.CASH,
-          action: V2ErpAction.UPDATE,
-        }),
-        canReadInvoices,
-        canReconcile: canReadInvoices,
-        onOpenDetail: (row, options) => openDetail(row.id, options),
-        onOpenMiniView: (row) =>
-          useV2MiniViewStore.getState().openMiniView({
-            docType: "cashflow_management",
-            recordId: row.id,
-            title: row.referenceNumber || row.voucherCode,
-            subtitle:
-              row.partnerMasterName ||
-              row.partnerName ||
-              row.correspondentName ||
-              undefined,
-          }),
-        onCopyCode,
-        onOpenExport: () => setPanel("export"),
-        onOpenReconcile: canReadInvoices
-          ? () => setPanel("reconcile")
-          : undefined,
-      }),
-    }),
-    [can, canReadInvoices, onCopyCode, openDetail, t],
-  );
+  const { columnsBySource, rowActionsBySource } =
+    useCashflowManagementTableConfig({ openDetail, openPanel: setPanel });
   const onListError = React.useCallback(
     (error: unknown) =>
       showToast({
@@ -187,7 +90,7 @@ export function useCashflowManagementListPage() {
   const tabStats = useCashflowTabStatsQuery(allowedTabs.length > 0);
   const refreshStats = useV2InvalidateQueries(cashflowManagementKeys.stats());
 
-  const tabs = buildCashflowManagementTabs({
+  const listTabs = buildCashflowManagementTabs({
     t,
     tabs: allowedTabs,
     columnsBySource,
@@ -203,6 +106,7 @@ export function useCashflowManagementListPage() {
     onQueryChange,
     stats: tabStats.data,
   });
+  const tabs = listTabs.length ? [...listTabs, buildCashflowB03Tab(t)] : [];
 
   const activeTab =
     tabs.find((tab) => tab.key === search.get("tab")) ?? tabs[0];

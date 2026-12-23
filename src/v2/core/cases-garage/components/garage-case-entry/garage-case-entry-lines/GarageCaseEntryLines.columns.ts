@@ -15,6 +15,7 @@ export enum GarageEntryLineColumn {
   QUANTITY = "quantity",
   UNIT_PRICE = "unitPrice",
   UNIT_COST = "unitCost",
+  OUTSOURCED = "outsourced",
   DISCOUNT_RATE = "discountRate",
   DISCOUNT = "discount",
   AMOUNT = "amount",
@@ -37,6 +38,7 @@ export const GARAGE_ENTRY_LINE_LAYOUT: Record<
   [C.QUANTITY]: { width: 76, align: "right" },
   [C.UNIT_PRICE]: { width: 132, align: "right" },
   [C.UNIT_COST]: { width: 132, align: "right" },
+  [C.OUTSOURCED]: { width: 88, align: "center" },
   [C.DISCOUNT_RATE]: { width: 72, align: "right" },
   [C.DISCOUNT]: { width: 112, align: "right" },
   [C.AMOUNT]: { width: 118, align: "right" },
@@ -54,6 +56,7 @@ const FALLBACK: Record<GarageEntryLineColumn, string> = {
   [C.QUANTITY]: "Số lượng",
   [C.UNIT_PRICE]: "Đơn giá",
   [C.UNIT_COST]: "Giá vốn",
+  [C.OUTSOURCED]: "GCN",
   [C.DISCOUNT_RATE]: "CK (%)",
   [C.DISCOUNT]: "Chiết khấu",
   [C.AMOUNT]: "Thành tiền trước thuế",
@@ -69,14 +72,20 @@ const TAX_COLUMNS = new Set<GarageEntryLineColumn>([
   C.AFTER_TAX_AMOUNT,
 ]);
 
-/** Cột hiện: bỏ nhóm thuế khi không xuất hóa đơn; cột giá vốn chỉ có ở bảng hạng mục chính. */
+/** Cột giá vốn và gia công ngoài (GCN). */
+const COST_COLUMNS = new Set<GarageEntryLineColumn>([
+  C.UNIT_COST,
+  C.OUTSOURCED,
+]);
+
+/** Cột hiện: bỏ nhóm thuế khi không xuất hóa đơn; cột giá vốn, GCN chỉ có ở bảng hạng mục chính. */
 export function getGarageEntryVisibleColumns(
   showTax = true,
   showCost = false,
 ): GarageEntryLineColumn[] {
   return Object.values(GarageEntryLineColumn).filter(
     (id) =>
-      (showTax || !TAX_COLUMNS.has(id)) && (showCost || id !== C.UNIT_COST),
+      (showTax || !TAX_COLUMNS.has(id)) && (showCost || !COST_COLUMNS.has(id)),
   );
 }
 

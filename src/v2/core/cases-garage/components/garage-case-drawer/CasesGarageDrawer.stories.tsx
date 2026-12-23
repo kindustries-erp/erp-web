@@ -26,7 +26,11 @@ function Demo({ loading, error, edit, sync }: DemoProps) {
       caseRecord={
         loading || error
           ? undefined
-          : { caseCode: "GR-PDV2611-0029", statusName: "Kết thúc" }
+          : {
+              caseCode: "GR-PDV2611-0029",
+              status: "QUOTED",
+              statusName: "Kết thúc",
+            }
       }
       section={section}
       onSectionChange={setSection}

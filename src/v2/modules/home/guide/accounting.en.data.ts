@@ -93,4 +93,17 @@ export const accountingGuideEn = {
       "Old entries stay on the General journal page in the menu, for viewing only.",
     ],
   },
+  "financial-statements-finance": {
+    purpose:
+      "View the trial balance, income statement (B02) and balance sheet (B01) by month, built from V2 journal entries.",
+    steps: [
+      "Choose the year and the book (financial or management); turn on “Include pending entries” to preview.",
+      "Trial balance tab: expand a split account to see each child account by branch.",
+      "Income statement and Balance sheet tabs: read the figures for each month and the whole year.",
+    ],
+    notes: [
+      "The form follows the accounting regime in the company profile (TT133 by default); the Regime box only changes it for viewing.",
+      "The branch follows the branch selected in the top bar.",
+    ],
+  },
 } satisfies HomeGuideMap;

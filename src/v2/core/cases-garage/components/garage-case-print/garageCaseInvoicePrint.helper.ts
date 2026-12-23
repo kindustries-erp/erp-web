@@ -36,11 +36,14 @@ function toGroup(lines: GarageCaseInvoiceLine[]): GaragePrintLineGroup {
         taxRate: line.taxRate,
         unitCost: null,
         totalCost: null,
+        isOutsourced: false,
+        outsourceCost: null,
       };
     }),
     amount: sum(lines, grossOf),
     afterDiscount: sum(lines, (line) => line.amountBeforeTax),
     totalCost: 0,
+    outsourceCost: 0,
   };
 }
 

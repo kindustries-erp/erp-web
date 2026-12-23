@@ -100,4 +100,12 @@ export const settingsVi = {
       branch: "Chi nhánh",
     },
   },
+  bookType: {
+    label: "Loại sổ",
+    FINANCIAL: "Sổ tài chính",
+    MANAGEMENT: "Sổ quản trị",
+    hint: "Sổ tài chính ghi vào TK con cờ 1, sổ quản trị ghi vào TK con cờ 0 của chi nhánh.",
+    accountHint:
+      "Chỉ chọn TK gốc; TK con theo chi nhánh và Loại sổ do hệ thống tự chọn.",
+  },
 };
