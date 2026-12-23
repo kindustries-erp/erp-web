@@ -4,7 +4,7 @@ import type { ProcurementOrderFormValue } from "./procurementOrder.form";
 export type ProcurementOrderSupplierPatch = Partial<
   Pick<
     ProcurementOrderFormValue,
-    "supplierId" | "supplierName" | "supplierInvoiceNo"
+    "supplierId" | "supplierName" | "supplierInvoiceNo" | "supplierInvoiceId"
   >
 >;
 
@@ -27,6 +27,7 @@ export const applyTypedSupplier = (
     supplierName: typedName,
     supplierId: null,
     supplierInvoiceNo: "",
+    ...(form.supplierInvoiceId ? { supplierInvoiceId: null } : {}),
   };
 };
 
@@ -34,8 +35,10 @@ export const applyTypedSupplier = (
 export const applyInvoiceSelection = (
   invoiceNo: string,
   sellerName: string,
+  invoiceId: string | null = null,
 ) => ({
   supplierInvoiceNo: invoiceNo,
+  supplierInvoiceId: invoiceId,
   supplierId: null,
   supplierName: sellerName,
 });
@@ -43,4 +46,5 @@ export const applyInvoiceSelection = (
 /** Bỏ hóa đơn: chỉ xóa số hóa đơn, giữ nguyên NCC đang có. */
 export const applyInvoiceCleared = (): ProcurementOrderSupplierPatch => ({
   supplierInvoiceNo: "",
+  supplierInvoiceId: null,
 });

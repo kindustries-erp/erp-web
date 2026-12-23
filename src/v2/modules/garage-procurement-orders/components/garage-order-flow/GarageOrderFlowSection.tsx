@@ -7,6 +7,7 @@ import {
 } from "@/v2/shared/components";
 import { formatVnd } from "./garageOrderFlow.helper";
 import { useGarageOrderFlowSection } from "./GarageOrderFlowSection.hook";
+import { GarageOrderInvoiceLink } from "./GarageOrderInvoiceLink";
 import { GarageOrderPaymentModal } from "./GarageOrderPaymentModal";
 import { GarageOrderPostingList } from "./GarageOrderPostingList";
 
@@ -63,6 +64,13 @@ export function GarageOrderFlowSection({
           {t(`${K}.pay`, "Lập phiếu chi")}
         </V2Button>
       </div>
+      <GarageOrderInvoiceLink
+        invoiceNo={order.supplierInvoiceNo}
+        linked={Boolean(order.supplierInvoiceId)}
+        canEdit={s.canLinkInvoice && !s.linkInvoice.isPending}
+        onChange={(invoiceId) => s.linkInvoice.mutate(invoiceId)}
+        t={t}
+      />
       <V2Text
         as="p"
         variant="body-sm"

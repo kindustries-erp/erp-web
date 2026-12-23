@@ -35,10 +35,19 @@ registerV2ModuleLocale("garageProcurementOrders", {
       postings: "Bút toán theo bước",
       postingsError: "Không tải được bút toán của đơn",
       noEntry: "Chưa phát sinh bút toán",
+      invoice: "Hóa đơn mua",
+      invoiceHint:
+        "Chọn hóa đơn mua vào để bút toán hóa đơn không ghi lại chi phí đã ghi lúc nhận hàng.",
+      invoiceLinkedHint:
+        "Đã gắn hóa đơn: bút toán hóa đơn chỉ ghi thuế và chuyển phần đã nhận hàng sang sổ có hóa đơn.",
+      invoiceLinked: "Đã gắn hóa đơn mua",
+      invoiceUnlinked: "Đã gỡ hóa đơn mua",
+      invoiceFailed: "Không gắn được hóa đơn mua",
       steps: {
         ORDER: "Đề nghị mua, đơn mua",
         RECEIPT: "Nhập kho",
         ACCEPTANCE: "Nhận hàng dùng ngay",
+        INVOICE: "Hóa đơn mua",
         PAYMENT: "Chi tiền",
       },
     },
@@ -76,10 +85,19 @@ registerV2ModuleLocale("garageProcurementOrders", {
       postings: "Journal entries by step",
       postingsError: "Could not load the order's journal entries",
       noEntry: "No journal entry yet",
+      invoice: "Purchase invoice",
+      invoiceHint:
+        "Pick the purchase invoice so its entry does not book again the expense recorded on receipt.",
+      invoiceLinkedHint:
+        "Invoice linked: its entry books the tax and moves the received part to the invoiced book.",
+      invoiceLinked: "Purchase invoice linked",
+      invoiceUnlinked: "Purchase invoice unlinked",
+      invoiceFailed: "Could not link the purchase invoice",
       steps: {
         ORDER: "Purchase request, purchase order",
         RECEIPT: "Goods receipt",
         ACCEPTANCE: "Direct-use receipt",
+        INVOICE: "Purchase invoice",
         PAYMENT: "Payment",
       },
     },

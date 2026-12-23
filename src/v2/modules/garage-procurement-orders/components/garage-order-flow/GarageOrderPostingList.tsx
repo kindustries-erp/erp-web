@@ -7,6 +7,7 @@ const K = "v2.garageProcurementOrders.flow";
 const STEP_FALLBACK: Record<GarageOrderPosting["step"], string> = {
   RECEIPT: "Nhập kho",
   ACCEPTANCE: "Nhận hàng dùng ngay",
+  INVOICE: "Hóa đơn mua",
   PAYMENT: "Chi tiền",
 };
 
@@ -23,7 +24,7 @@ export interface GarageOrderPostingListProps {
 
 /**
  * Bút toán theo từng bước của đơn mua. Đề nghị mua và đơn mua không sinh bút toán;
- * nhập kho, nhận hàng dùng ngay và chi tiền thì mỗi chứng từ một bút toán chờ kế toán duyệt.
+ * nhập kho, nhận hàng dùng ngay, hóa đơn mua và chi tiền thì mỗi chứng từ một bút toán chờ kế toán duyệt.
  */
 export function GarageOrderPostingList({
   rows,

@@ -28,7 +28,11 @@ export interface GarageOrderPayments {
   vouchers: GarageOrderPaymentVoucher[];
 }
 
-export type GarageOrderPostingStep = "RECEIPT" | "ACCEPTANCE" | "PAYMENT";
+export type GarageOrderPostingStep =
+  | "RECEIPT"
+  | "ACCEPTANCE"
+  | "INVOICE"
+  | "PAYMENT";
 
 /** Một bước đã thực hiện của đơn mua và bút toán của bước đó (null: chưa phát sinh). */
 export interface GarageOrderPosting {
@@ -84,6 +88,16 @@ export const garageOrderFlowApi = {
     items: GarageOrderAcceptItem[],
   ): Promise<void> => {
     await v2HttpClient.post(`${ORDERS_URL}/${orderId}/acceptances`, { items });
+  },
+
+  /** Gắn (hoặc gỡ, khi null) hóa đơn mua của đơn; làm được cả khi đơn đã phát hành hay đã đóng. */
+  setSupplierInvoice: async (
+    orderId: string,
+    supplierInvoiceId: string | null,
+  ): Promise<void> => {
+    await v2HttpClient.patch(`${ORDERS_URL}/${orderId}/supplier-invoice`, {
+      supplierInvoiceId,
+    });
   },
 
   /** Lập phiếu chi gắn đơn mua; phiếu đi tiếp qua bước duyệt phiếu chi sẵn có. */

@@ -40,6 +40,8 @@ export interface ProcurementOrderRow {
   branchName: string | null;
   paymentStatus: string;
   supplierInvoiceNo: string | null;
+  /** Hóa đơn mua vào gắn với đơn (chỉ đơn mua Garage trả về). */
+  supplierInvoiceId?: string | null;
   /** Id người tạo (API), dùng để nhận diện người tạo khi duyệt. */
   createdBy: string | null;
   /** Email người tạo (API), hiển thị ở cột và tóm tắt "Người tạo". */

@@ -6,7 +6,7 @@
 //   E2E_PASSWORD     (BẮT BUỘC; không hardcode)
 //   E2E_ADMIN_EMAIL  (mặc định ai-test-admin@example.com)
 //   E2E_CHROME_PATH  (mặc định /usr/bin/google-chrome)
-// Ghi DB: 1 đơn mua "E2E NCC dùng ngay UI", 1 lần xác nhận nhận hàng, 1 phiếu chi (hủy ở cuối). Không chạy trên DB production.
+// Ghi DB: 1 đơn mua "E2E NCC dùng ngay UI", 1 lần xác nhận nhận hàng, 1 phiếu chi (hủy ở cuối), 1 hóa đơn mua (gỡ và xóa ở cuối). Không chạy trên DB production.
 import { chromium } from "playwright-core";
 import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
@@ -64,6 +64,7 @@ async function call(method, path, body) {
 const today = new Date().toLocaleDateString("sv-SE");
 const browser = await chromium.launch({ executablePath: CHROME });
 let orderId = null;
+let invoiceId = null;
 try {
   const login = await fetch(`${V2}/auth-sessions/login`, {
     method: "POST",
@@ -92,7 +93,10 @@ try {
     await call("POST", `${ORDERS}/${order.id}/approve`, {});
   await call("POST", `${ORDERS}/${order.id}/issue`, {});
   detail = await call("GET", `${ORDERS}/${order.id}`);
-  check("P0 đơn mua có dòng Dùng ngay đã phát hành", detail.status === "ISSUED");
+  check(
+    "P0 đơn mua có dòng Dùng ngay đã phát hành",
+    detail.status === "ISSUED",
+  );
 
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
@@ -167,6 +171,46 @@ try {
       .catch(() => false),
   );
   await page.screenshot({ path: `${SHOTS}04-sau-phieu-chi.png` });
+
+  // Hóa đơn mua về sau: gắn vào đơn đã nhận hàng, bút toán hóa đơn tự vào chờ duyệt
+  const invoiceNo = `E2E${Date.now()}`.slice(-12);
+  const invoice = await call("POST", "/invoices", {
+    invoiceNo,
+    serialNo: "E2E",
+    invoiceDate: new Date().toISOString().slice(0, 10),
+    direction: "IN",
+    sellerName: "E2E NCC dùng ngay UI",
+    preVatAmount: 300000,
+    vatRate: 10,
+    vatAmount: 30000,
+    totalAmount: 330000,
+  });
+  invoiceId = invoice.id;
+  const link = page.getByTestId("order-invoice-link");
+  check("P9 mục Hóa đơn mua hiện trên đơn đã phát hành", await seen(link));
+  const combo = link.getByRole("combobox").first();
+  await combo.click();
+  await page.keyboard.type(invoiceNo);
+  const option = page.getByRole("option", { name: new RegExp(invoiceNo) });
+  check("P10 tìm thấy hóa đơn vừa tạo trong ô chọn", await seen(option));
+  await option.first().click();
+  check(
+    "P11 gắn xong: bước Hóa đơn mua có bút toán chờ duyệt",
+    await seen(
+      page
+        .getByTestId("order-postings")
+        .locator("li", { hasText: "Hóa đơn mua" })
+        .getByText("Chờ duyệt"),
+    ),
+  );
+  const linked = await call("GET", `${ORDERS}/${order.id}`);
+  check(
+    "P12 đơn lưu id hóa đơn và số hóa đơn NCC",
+    linked.supplierInvoiceId === invoiceId &&
+      linked.supplierInvoiceNo === invoiceNo,
+    `${linked.supplierInvoiceId} ${linked.supplierInvoiceNo}`,
+  );
+  await page.screenshot({ path: `${SHOTS}05-hoa-don-mua.png` });
 } catch (error) {
   check("E2E chạy hết kịch bản", false, error?.message ?? error);
 } finally {
@@ -178,6 +222,12 @@ try {
     await call("POST", `/cashflow-garage/vouchers/${voucher.id}/cancel`, {
       note: "E2E dọn",
     }).catch(() => {});
+  if (invoiceId) {
+    await call("PATCH", `${ORDERS}/${orderId}/supplier-invoice`, {
+      supplierInvoiceId: null,
+    }).catch(() => {});
+    await call("DELETE", `/invoices/${invoiceId}`).catch(() => {});
+  }
   await browser.close();
 }
 

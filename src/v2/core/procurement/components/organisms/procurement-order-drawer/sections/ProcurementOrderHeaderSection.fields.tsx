@@ -171,8 +171,12 @@ export function buildOrderEditFields(
           <ProcurementInvoicePicker
             value={form.supplierInvoiceNo}
             viewing={false}
-            onSelect={({ invoiceNo, sellerName }) => {
-              const patch = applyInvoiceSelection(invoiceNo, sellerName);
+            onSelect={({ invoiceId, invoiceNo, sellerName }) => {
+              const patch = applyInvoiceSelection(
+                invoiceNo,
+                sellerName,
+                invoiceId,
+              );
               Object.entries(patch).forEach(([k, val]) =>
                 setField(k as keyof ProcurementOrderFormValue, val as never),
               );

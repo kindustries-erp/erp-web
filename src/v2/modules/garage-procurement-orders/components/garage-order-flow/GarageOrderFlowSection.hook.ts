@@ -98,8 +98,37 @@ export function useGarageOrderFlowSection(order: ProcurementOrderDetail) {
       ),
   });
 
+  const linkInvoice = useMutation({
+    mutationFn: (invoiceId: string | null) =>
+      garageOrderFlowApi.setSupplierInvoice(order.id, invoiceId),
+    onSuccess: async (_, invoiceId) => {
+      showProcurementSuccess(
+        invoiceId
+          ? t(
+              "v2.garageProcurementOrders.flow.invoiceLinked",
+              "Đã gắn hóa đơn mua",
+            )
+          : t(
+              "v2.garageProcurementOrders.flow.invoiceUnlinked",
+              "Đã gỡ hóa đơn mua",
+            ),
+      );
+      await refresh();
+    },
+    onError: (error) =>
+      showProcurementError(
+        error,
+        t(
+          "v2.garageProcurementOrders.flow.invoiceFailed",
+          "Không gắn được hóa đơn mua",
+        ),
+      ),
+  });
+
   return {
     t,
+    canLinkInvoice: canAccept,
+    linkInvoice,
     payments,
     postings,
     remaining: payments.data?.remainingAmount ?? 0,
