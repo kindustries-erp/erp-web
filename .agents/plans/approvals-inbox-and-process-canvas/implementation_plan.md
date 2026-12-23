@@ -311,7 +311,7 @@ graph LR
   - **Files**: `[NEW]` `erp-api/.agents/skills/modules/approvals-inbox/SKILL.md`, `erp-web/.agents/skills/modules/approvals-inbox/SKILL.md`; `[MODIFY]` skill `approval-management` (api), `home`, `v2-layout`, `erp-e2e-playwright` (web)
   - **DoD**: ghi quy tắc "thêm loại chứng từ có duyệt thì thêm một `ApprovalInboxSource` và một dòng trong `approvalTargets.ts`"; `/sync-agents`; tìm note AFFiNE tương ứng, có thì cập nhật, không có thì ghi rõ.
   - **Verification**: `bash .agents/scripts/validate-agent-system.sh`
-- [ ] **Task 5.2.2: Final Gate**
+- [x] **Task 5.2.2: Final Gate**
   - **Plane**: `[approvals-inbox] 5.2.2` | **Ngày**: 16/01 → 16/01
   - **DoD**: audit `audit-react-v2.sh` không có dòng nào thuộc file của đợt này; `bun run type:check` hai repo. Commit và push `erp-api` trước, CI xanh, rồi `erp-web` (commit → `git pull --rebase github-industries erp-master` → push → CI xanh). Sync downstream chỉ khi anh yêu cầu.
   - **Verification**: CI GitHub xanh trên commit cuối của từng repo
@@ -326,7 +326,7 @@ graph LR
 
 ## ⏸️ Session Checkpoint
 - **Plane**: Story A KINDU-6018 (Task 6020–6033), Story B KINDU-6019 (Task 6034–6042); module `approvals-inbox`; cycle 04/01–08/01 và 12/01–16/01.
-- **Active Task**: `5.2.2` (Final Gate: commit, push, CI)
+- **Active Task**: `None` (xong 2026-12-23: erp-api `88725af2`, erp-web `e7d28cd5`, CI hai repo xanh; chưa sync downstream)
 - **Tiến độ chi tiết**: Phase 1 đến 5.2.1 xong ngày 2026-12-23. Web: vitest `src/v2/modules/home src/v2/app/composition src/v2/core/workflow src/v2/modules/approvals-inbox` 333 test PASS; `check:ci` hai repo sạch; `e2e:workflow` 20/20, `e2e:approvals` 17/17, `e2e:home` 10/10 trên API local (DB `erp_demo`). API: jest module 34 test, smoke `test:smoke:approvals-inbox` 49/49. Hướng dẫn sinh ở `e2e/.artifacts/approvals-inbox/` và `e2e/.artifacts/workflow-accounting/` (thư mục không commit).
 - **Khác với plan (Phase 2 đến 5)**:
   - Hàm dựng canvas tầng 2 tên `sectionProcessCanvas.ts` (dùng chung cho mọi phân hệ), không phải `accountingCanvas.ts`.
