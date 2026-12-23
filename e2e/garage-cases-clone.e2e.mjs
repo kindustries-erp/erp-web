@@ -263,7 +263,7 @@ try {
 
   // ---------- D. Menu dòng ----------
   await step("D nhân bản từ menu dòng", page, async () => {
-    await page.goto(`${WEB}/cases-garage?tab=cases`, {
+    await page.goto(`${WEB}/cases-garage?tab=cases&cases.page=1`, {
       waitUntil: "domcontentloaded",
     });
     const search = page

@@ -6,6 +6,7 @@ import {
   GarageExpectedProfitPrintSheet,
   GarageInsuranceSettlementPrintSheet,
   GarageRepairQuotePrintSheet,
+  isGarageCasePrintExcel,
 } from "@/v2/core/cases-garage";
 import type { useGarageCasePrint } from "./useGarageCasePrint";
 
@@ -32,7 +33,7 @@ export function GarageCasePrintFrame({
       <GarageCaseLineSetModal
         open={Boolean(choice)}
         purpose={
-          choice?.kind === GarageCasePrintKind.REPAIR_QUOTE_EXCEL
+          isGarageCasePrintExcel(choice?.kind)
             ? GarageCaseLineSetPurpose.EXCEL
             : GarageCaseLineSetPurpose.PRINT
         }

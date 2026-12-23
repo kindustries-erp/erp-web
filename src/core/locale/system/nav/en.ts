@@ -54,6 +54,7 @@ export const navEn = {
     catalogAccounts: "Chart of Accounts",
     postingRules: "Posting rules",
     journalV2: "General journal (v2)",
+    financialStatementsV2: "Financial statements (v2)",
     erpInventoryMasters: "Inventory Settings",
     erpInventoryUom: "Unit of Measure",
     erpInventoryItemTypes: "Item Types",

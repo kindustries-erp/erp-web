@@ -2,6 +2,7 @@ import { TableSortState } from "@/v2/shared/types/v2-table";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import { GarageCaseStatusGroup } from "@/v2/core/cases-garage";
 import { toSummaryKeysParam } from "@/v2/shared/utils/toSummaryKeysParam";
+import { isExcludeCancelledFilter } from "../domain/caseDefaultFilter";
 import type {
   CaseListParams,
   GarageCaseSource,
@@ -12,15 +13,19 @@ const json = (record: object) =>
 
 const STATUS_COLUMN = "statusName";
 
-/** Nhóm trạng thái đi kèm bộ lọc cột; người dùng đang lọc cột Trạng thái thì bỏ qua nhóm. */
+/**
+ * Nhóm trạng thái đi kèm bộ lọc cột; người dùng đang lọc cột Trạng thái thì bỏ qua nhóm.
+ * Điều kiện mặc định "trừ Phiếu hủy" không mâu thuẫn với nhóm nào nên vẫn gửi nhóm.
+ */
 const columnFiltersWithGroup = (
   query: V2TableQuery,
   group: GarageCaseStatusGroup,
 ) => {
+  const operator = query.columnOperators[STATUS_COLUMN];
   const filteringStatus =
     Boolean(query.columnFilters[STATUS_COLUMN]?.length) ||
     Boolean(query.columnSearch[STATUS_COLUMN]) ||
-    Boolean(query.columnOperators[STATUS_COLUMN]);
+    (Boolean(operator) && !isExcludeCancelledFilter(operator));
   return group === GarageCaseStatusGroup.ALL || filteringStatus
     ? query.columnFilters
     : { ...query.columnFilters, statusTab: [group] };

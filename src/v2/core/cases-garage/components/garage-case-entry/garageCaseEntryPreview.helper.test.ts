@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { GarageCaseDetail } from "../../cases";
-import { buildGarageRepairQuotePrint } from "../garage-case-print/garageCasePrint.helper";
+import {
+  buildGarageExpectedProfitPrint,
+  buildGarageRepairQuotePrint,
+} from "../garage-case-print/garageCasePrint.helper";
 import { createNewGarageCaseEntryDraft } from "./garageCaseEntryDraft.helper";
 import { createNewGarageCaseLineDraft } from "./garageCaseEntryLines.helper";
 import { buildGarageCaseDraftPreview } from "./garageCaseEntryPreview.helper";
@@ -68,5 +71,25 @@ describe("buildGarageCaseDraftPreview", () => {
       vat: 81_000,
       total: 891_000,
     });
+  });
+
+  it("Lợi nhuận dự kiến in từ nháp: lấy giá vốn, tiền GCN và chiết khấu đang nhập", () => {
+    const d = draft();
+    d.lines[0] = { ...d.lines[0], unitCost: 300_000, isOutsourced: true };
+    d.lines[1] = { ...d.lines[1], unitCost: 100_000 };
+    const record = {
+      ...NEW_RECORD,
+      quoteDetail: { goodsTotalAmount: 1, afterPenaltyAmount: 1 },
+    } as GarageCaseDetail;
+    const { services, totals } = buildGarageExpectedProfitPrint(
+      buildGarageCaseDraftPreview(record, d),
+    );
+    expect(services.rows[0].outsourceCost).toBe(300_000);
+    expect(totals.costs).toMatchObject({
+      partsInCase: 200_000,
+      outsource: 300_000,
+    });
+    expect(totals.afterDiscount).toBe(810_000);
+    expect(totals.profit).toBe(310_000);
   });
 });

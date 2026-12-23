@@ -114,6 +114,10 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "nav.items.journalV2",
     group: "accounting",
   },
+  "financial-statements-finance": {
+    labelKey: "nav.items.financialStatementsV2",
+    group: "accounting",
+  },
   "erp-activity-logs": {
     labelKey: "nav.items.activitylog",
     group: "settings",
@@ -413,6 +417,10 @@ export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
   "journal-entries-finance": [
     ["breadcrumb.accounting"],
     ["nav.items.journalV2"],
+  ],
+  "financial-statements-finance": [
+    ["breadcrumb.accounting"],
+    ["nav.items.financialStatementsV2"],
   ],
   "bank-statement": [
     ["breadcrumb.accounting"],

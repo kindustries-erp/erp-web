@@ -14,6 +14,7 @@ import {
   type GarageItemFormValue,
 } from "../domain/garageItem";
 import {
+  canOutsourceGarageItem,
   isGarageItemFormDirty,
   validateGarageItemForm,
 } from "../domain/garageItemRules";
@@ -36,6 +37,7 @@ const toForm = (data: GarageItem): GarageItemFormValue => ({
   unit: data.unit ?? "",
   itemType: data.itemType ?? "",
   itemGroup: data.itemGroup ?? "",
+  isOutsourced: data.isOutsourced ?? false,
   unitPrice: data.unitPrice ?? null,
   purchasePrice: data.purchasePrice ?? null,
   inventoryAccountId: data.inventoryAccountId ?? null,
@@ -97,10 +99,19 @@ export function useGarageItemDrawer(state: GarageItemDrawerState) {
   const setField = <K extends keyof GarageItemFormValue>(
     key: K,
     value: GarageItemFormValue[K],
-  ) => setForm((current) => ({ ...current, [key]: value }));
+  ) => {
+    setErrorField((field) => (field === key ? null : field));
+    setForm((current) => {
+      const next = { ...current, [key]: value };
+      // Đổi sang loại khác DV thì bỏ cờ gia công ngoài
+      return canOutsourceGarageItem(next.itemType)
+        ? next
+        : { ...next, isOutsourced: false };
+    });
+  };
 
   const submit = () => {
-    const missing = validateGarageItemForm(form);
+    const missing = validateGarageItemForm(form, creating);
     if (missing) {
       setErrorField(missing);
       useV2ToastStore.getState().showToast({

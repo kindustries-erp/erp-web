@@ -1,4 +1,8 @@
-import type { ErpBankAccount } from "@/modules/bank-statements/api/bankStatementApi";
+import {
+  DEFAULT_FINANCE_BOOK_TYPE,
+  type FinanceBankAccount,
+  type FinanceBookType,
+} from "@/modules/settings/api/financeMastersApi";
 
 export interface BankAccountFormState {
   selectedBranchId: string;
@@ -9,13 +13,14 @@ export interface BankAccountFormState {
   accountName: string;
   currency: string;
   isActive: boolean;
+  bookType: FinanceBookType;
   openingBalance: number;
   periodDate: string;
 }
 
 export interface UseBankAccountDrawerProps {
   open: boolean;
-  bankAccount: ErpBankAccount | null;
+  bankAccount: FinanceBankAccount | null;
   onSuccess: () => void;
   onClose: () => void;
 }
@@ -29,6 +34,7 @@ export const DEFAULT_BANK_ACCOUNT_STATE: BankAccountFormState = {
   accountName: "",
   currency: "VND",
   isActive: true,
+  bookType: DEFAULT_FINANCE_BOOK_TYPE,
   openingBalance: 0,
   periodDate: "",
 };

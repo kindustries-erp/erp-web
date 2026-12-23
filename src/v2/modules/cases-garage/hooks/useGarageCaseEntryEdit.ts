@@ -7,7 +7,9 @@ import {
   createGarageCaseLineDraft,
   createNewGarageCaseLineDraft,
   GarageCaseEntrySaveStep,
+  garageCaseNewLineTaxRate,
   isGarageCaseEntryPlanEmpty,
+  isGarageCaseEntryPlanPriced,
   validateGarageCaseEntryDraft,
   type GarageCaseDetail,
   type GarageCaseEntryDraft,
@@ -110,7 +112,11 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
 
   const save = async () => {
     if (!plan || !draft || !dirty || mutations.saving) return;
-    const errors = validateGarageCaseEntryDraft(draft, record);
+    const errors = validateGarageCaseEntryDraft(
+      draft,
+      record,
+      isGarageCaseEntryPlanPriced(plan),
+    );
     update({ errors });
     if (errors) {
       const firstError = errors.header.length
@@ -190,12 +196,20 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
             const next = applyGarageCaseLinesChange(draft, lines);
             update({ lines: next.lines, quote: next.quote });
           },
+          onQuoteAndLinesChange: (
+            quote: GarageCaseQuoteDraft,
+            lines: GarageCaseEntryLineDraft[],
+          ) => update({ quote, lines }),
           onAddLine: (productTypeCode?: string) => {
             seq.current += 1;
             update({
               lines: [
                 ...draft.lines,
-                createNewGarageCaseLineDraft(seq.current, productTypeCode),
+                createNewGarageCaseLineDraft(
+                  seq.current,
+                  productTypeCode,
+                  garageCaseNewLineTaxRate(draft, record),
+                ),
               ],
             });
           },

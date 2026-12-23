@@ -1,3 +1,11 @@
+/** Chế độ kế toán: chọn mẫu B01/B02/B03 (TT200 hoặc TT133). */
+export type V2AccountingRegime = "TT200" | "TT133";
+
+/** TT133 trước: là mặc định (khớp API `DEFAULT_ACCOUNTING_REGIME`). */
+export const V2_ACCOUNTING_REGIMES: V2AccountingRegime[] = ["TT133", "TT200"];
+
+export const V2_DEFAULT_ACCOUNTING_REGIME: V2AccountingRegime = "TT133";
+
 export interface V2CompanyProfile {
   id: string;
   companyName: string;
@@ -8,6 +16,7 @@ export interface V2CompanyProfile {
   email: string | null;
   note: string | null;
   logo: string | null;
+  accountingRegime?: V2AccountingRegime;
   extraData?: Record<string, unknown>;
   createdAt?: string | Date;
   updatedAt?: string | Date;
@@ -22,6 +31,7 @@ export interface V2UpdateCompanyProfilePayload {
   email?: string | null;
   note?: string | null;
   logo?: string | null;
+  accountingRegime?: V2AccountingRegime;
   extraData?: Record<string, unknown>;
 }
 

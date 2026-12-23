@@ -95,7 +95,7 @@ describe("date presets", () => {
     });
     expect(getDatePreset(V2DatePreset.THIS_MONTH, now)).toEqual({
       from: "2026-03-01",
-      to: "2026-03-15",
+      to: "2026-03-31",
     });
     expect(getDatePreset(V2DatePreset.LAST_MONTH, now)).toEqual({
       from: "2026-02-01",
@@ -110,6 +110,9 @@ describe("date presets", () => {
     expect(
       getMatchingDatePreset({ from: "2026-02-01", to: "2026-02-28" }, now),
     ).toBe(V2DatePreset.LAST_MONTH);
+    expect(
+      getMatchingDatePreset({ from: "2026-03-01", to: "2026-03-31" }, now),
+    ).toBe(V2DatePreset.THIS_MONTH);
     expect(
       getMatchingDatePreset({ from: "2026-01-01", to: "2026-01-31" }, now),
     ).toBeNull();

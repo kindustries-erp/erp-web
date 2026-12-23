@@ -35,7 +35,7 @@ const toast = (title: string, variant: "success" | "destructive") =>
 
 /**
  * Dịch vụ xuất hóa đơn của phiếu đang mở: tải, sửa nháp, sao chép từ dịch vụ thực làm. Công tắc chế độ chỉ
- * đổi bản nháp; bấm Lưu mới gửi `PUT invoice-lines` kèm cờ và cả bộ dòng trong một lần.
+ * đổi bản nháp, không tự điền dòng (chỉ nút "Sao chép từ dịch vụ thực làm" mới điền); bấm Lưu mới gửi `PUT invoice-lines` kèm cờ và cả bộ dòng trong một lần.
  * Xóa dòng, ghi đè khi sao chép và tắt chế độ khi còn dòng đều hỏi lại.
  */
 export function useGarageCaseInvoiceLines(record?: GarageCaseDetail) {
@@ -197,8 +197,6 @@ export function useGarageCaseInvoiceLines(record?: GarageCaseDetail) {
         if (!next && savedEnabled && storedCount > 0)
           setConfirm({ kind: "disable", count: storedCount });
         else setEnabled(next);
-        // Bật lần đầu (chưa có dòng nào): tự điền từ dịch vụ thực làm, vẫn chỉ lưu khi bấm Lưu.
-        if (next && storedCount === 0 && !hasLines) copy.mutate();
       },
       onChange: (drafts: GarageCaseEntryLineDraft[]) =>
         setCurrent({ ...current, drafts }),

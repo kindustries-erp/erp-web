@@ -59,8 +59,6 @@ export interface GarageCaseDrawerSync {
 export interface GarageCaseDrawerPrint {
   /** Bấm một mục của menu In báo giá ở chân drawer. */
   onPrint: (kind: GarageCasePrintKind) => void;
-  /** Phiếu xe bảo hiểm: menu có thêm Quyết toán lệnh. */
-  insurance?: boolean;
 }
 
 /** Đổi trạng thái ở cạnh mã phiếu; bỏ trống (không quyền, chưa tải) thì chỉ hiện badge. */
@@ -92,7 +90,7 @@ export interface GarageCaseDrawerProps {
   open: boolean;
   onClose: () => void;
   /** Bỏ trống khi phiếu chưa tải xong. `invoiceLinesSummary` để hiện badge hóa đơn lệch tổng. */
-  caseRecord?: Pick<GarageCaseListItem, "caseCode" | "statusName"> &
+  caseRecord?: Pick<GarageCaseListItem, "caseCode" | "status" | "statusName"> &
     Partial<Pick<GarageCaseDetail, "invoiceLinesSummary">>;
   loading?: boolean;
   error?: string | null;

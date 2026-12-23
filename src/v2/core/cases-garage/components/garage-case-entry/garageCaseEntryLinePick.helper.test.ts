@@ -28,6 +28,20 @@ describe("điền mã hàng vào dòng hạng mục", () => {
     });
   });
 
+  it("mã dịch vụ GCN thì tự đánh dấu; mã khác hoặc phụ tùng thì bỏ dấu", () => {
+    const service = { ...item, itemCode: "DV-1", itemType: "DV" };
+    const picked = applyGarageItemPickToLine(createNewGarageCaseLineDraft(0), {
+      ...service,
+      isOutsourced: true,
+    });
+    expect(picked.isOutsourced).toBe(true);
+    expect(applyGarageItemPickToLine(picked, service).isOutsourced).toBe(false);
+    expect(
+      applyGarageItemPickToLine(picked, { ...item, isOutsourced: true })
+        .isOutsourced,
+    ).toBe(false);
+  });
+
   it("danh mục thiếu giá thì giữ giá đang nhập", () => {
     const draft = {
       ...createNewGarageCaseLineDraft(0),

@@ -81,8 +81,8 @@ const BusinessPartnersSuppliersV2Page = lazy(() =>
   })),
 );
 const InvoicesV2Page = lazy(() =>
-  import("@/v2/modules/invoices-finance").then((m) => ({
-    default: m.InvoiceShapePage,
+  import("@/v2/app/composition/InvoicesGaragePage").then((m) => ({
+    default: m.InvoicesGaragePage,
   })),
 );
 const AuditLogsV2Page = lazy(() =>
@@ -345,6 +345,11 @@ const PostingRulesPage = lazy(() =>
     default: m.PostingRulesPage,
   })),
 );
+const FinancialStatementsPage = lazy(() =>
+  import("@/v2/modules/financial-statements-finance").then((m) => ({
+    default: m.FinancialStatementsPage,
+  })),
+);
 const JournalEntriesPage = lazy(() =>
   import("@/v2/modules/journal-entries-finance").then((m) => ({
     default: m.JournalEntriesPage,
@@ -502,6 +507,7 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "settings-accounts": ChartOfAccountsPage,
   "posting-rules-finance": PostingRulesPage,
   "journal-entries-finance": JournalEntriesPage,
+  "financial-statements-finance": FinancialStatementsPage,
   "settings-bank": ThietLapNganHang,
   "settings-cash-fund": ThietLapQuy,
   "settings-branch": SettingsBranch,

@@ -4,7 +4,11 @@ import { GaragePrintHeader } from "./GaragePrintHeader";
 import { GarageExpectedProfitPrintSheet } from "./GarageExpectedProfitPrintSheet";
 import { GarageRepairQuotePrintSheet } from "./GarageRepairQuotePrintSheet";
 import { GarageInsuranceSettlementPrintSheet } from "./GarageInsuranceSettlementPrintSheet";
-import { printCase, settlementCase } from "./mocks/garageCasePrint.fixture";
+import {
+  insuranceQuoteCase,
+  printCase,
+  settlementCase,
+} from "./mocks/garageCasePrint.fixture";
 
 describe("GarageRepairQuotePrintSheet", () => {
   it("hiện số lệnh, hai nhóm hạng mục, dòng hàng và tổng cộng", () => {
@@ -109,5 +113,34 @@ describe("GarageInsuranceSettlementPrintSheet", () => {
     expect(split.getByText("1.404.000")).toBeTruthy();
     expect(split.getByText("1.944.000")).toBeTruthy();
     expect(screen.getByText("Trần Xuân Sơn")).toBeTruthy();
+  });
+});
+
+describe("GarageRepairQuotePrintSheet xe bảo hiểm", () => {
+  it("in mẫu tách KHTT/BHTT, dịch vụ trên phụ tùng dưới và bảng chia theo bên trả", () => {
+    const { container } = render(
+      <GarageRepairQuotePrintSheet record={insuranceQuoteCase()} />,
+    );
+    expect(screen.getByText("BÁO GIÁ SỬA CHỮA")).toBeTruthy();
+    expect(container).toHaveTextContent(
+      "Bảo hiểm: Tổng Công ty Bảo Hiểm Bảo Việt",
+    );
+    expect(screen.queryByTestId("print-quote-lines")).toBeNull();
+    const lines = screen.getByTestId("print-insurance-quote-lines");
+    const text = lines.textContent ?? "";
+    expect(within(lines).getByText("KHTT")).toBeTruthy();
+    expect(within(lines).getByText("781,671")).toBeTruthy();
+    expect(text.indexOf("Sơn nắp cabo")).toBeLessThan(
+      text.indexOf("Đèn xi nhan trước trái"),
+    );
+    const adjust = within(
+      screen.getByTestId("print-insurance-quote-adjustments"),
+    );
+    expect(adjust.getByText("0.00%")).toBeTruthy();
+    expect(adjust.getByText("925,926")).toBeTruthy();
+    const split = within(screen.getByTestId("print-settlement-split"));
+    ["1,708,426", "489,326", "6,605,900", "8,451,000"].forEach((value) =>
+      expect(split.getByText(value)).toBeTruthy(),
+    );
   });
 });

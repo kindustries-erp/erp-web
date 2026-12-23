@@ -8,6 +8,8 @@ export interface LineItemSearchPick {
   unit?: string;
   /** Loại hàng theo danh mục (ví dụ garage: DV, PT, VT...). */
   itemType?: string;
+  /** Dịch vụ gia công ngoài (GCN) theo danh mục. */
+  isOutsourced?: boolean;
   /** Đơn giá bán theo danh mục; không có thì danh mục chưa có giá. */
   unitPrice?: number;
   /** Giá vốn (giá mua) theo danh mục; không có thì danh mục chưa có giá. */

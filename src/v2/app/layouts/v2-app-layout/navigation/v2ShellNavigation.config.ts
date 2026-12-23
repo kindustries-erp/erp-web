@@ -607,6 +607,17 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         },
       },
       {
+        id: "financial-statements-finance",
+        labelKey: "v2.nav.items.financialStatementsV2",
+        fallback: "Báo cáo tài chính (v2)",
+        icon: FileText,
+        href: "/financial-statements-finance",
+        permission: {
+          collection: V2ErpResource.JOURNAL_ENTRIES,
+          action: V2ErpAction.READ,
+        },
+      },
+      {
         id: "posting-rules-finance",
         labelKey: "v2.nav.items.postingRules",
         fallback: "Quy tắc hạch toán",

@@ -25,8 +25,8 @@ export const GARAGE_ITEM_CREATE_OPTION = "__garage-item-create__";
  * Ô mã hoặc tên hàng của bảng dòng, gợi ý từ danh mục garage (server tìm theo cả mã và tên).
  * Gõ tự do vẫn được; chọn gợi ý thì điền mã, tên, ĐVT, loại hàng, giá bán và giá mua (giá vốn) theo danh mục.
  * Chỉ tìm theo chữ người dùng gõ: giá trị do chọn gợi ý hoặc nạp dòng có sẵn không gọi API.
- * Có quyền tạo mã hàng thì cuối danh sách có mục "Thêm mã hàng mới": mở drawer tạo mã với chữ đang gõ,
- * lưu xong thì điền mã vừa tạo vào dòng.
+ * Có quyền tạo mã hàng thì cuối danh sách có mục "Thêm mã hàng mới": mở drawer tạo mã, lưu xong thì điền mã
+ * vừa tạo vào dòng. Chữ gõ ở ô tên điền sẵn tên hàng; chữ gõ ở ô mã không điền vì hệ thống tự đặt mã theo loại.
  */
 export function GarageItemSearchField({
   value,
@@ -83,7 +83,10 @@ export function GarageItemSearchField({
       ...found,
       {
         value: GARAGE_ITEM_CREATE_OPTION,
-        label: `${t("v2.itemsGarage.createFromSearch", "Thêm mã hàng mới")} "${term}"`,
+        label:
+          field === LineItemSearchFieldKind.CODE
+            ? t("v2.itemsGarage.createFromSearch", "Thêm mã hàng mới")
+            : `${t("v2.itemsGarage.createFromSearch", "Thêm mã hàng mới")} "${term}"`,
         icon: <Plus className="size-3.5" />,
       },
     ];
@@ -110,9 +113,7 @@ export function GarageItemSearchField({
           setTerm("");
           if (option.value === GARAGE_ITEM_CREATE_OPTION) {
             setPrefill(
-              field === LineItemSearchFieldKind.CODE
-                ? { itemCode: term }
-                : { itemName: term },
+              field === LineItemSearchFieldKind.CODE ? {} : { itemName: term },
             );
             return;
           }

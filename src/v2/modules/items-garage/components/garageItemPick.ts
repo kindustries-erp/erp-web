@@ -9,6 +9,7 @@ export const toGarageItemPick = (
   itemName: item.itemName,
   unit: item.unit ?? undefined,
   itemType: item.itemType ?? undefined,
+  isOutsourced: item.isOutsourced ?? false,
   unitPrice: item.unitPrice ?? undefined,
   unitCost: item.purchasePrice ?? undefined,
 });

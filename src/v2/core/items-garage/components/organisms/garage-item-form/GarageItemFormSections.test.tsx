@@ -9,6 +9,7 @@ import { GarageItemFormSections } from "./GarageItemFormSections";
 const renderSections = (
   form: Partial<GarageItemFormValue> = {},
   setField = vi.fn(),
+  creating = false,
 ) =>
   render(
     <GarageItemFormSections
@@ -18,6 +19,7 @@ const renderSections = (
         itemName: "Thay dầu",
         ...form,
       }}
+      creating={creating}
       errorField={null}
       errorMessage=""
       t={(_key, fallback) => fallback ?? ""}
@@ -31,6 +33,24 @@ describe("GarageItemFormSections", () => {
     expect(screen.getByLabelText("Mã hàng")).toHaveValue("DV-1");
     expect(screen.getByLabelText("Tên hàng")).toHaveValue("Thay dầu");
     expect(screen.getByLabelText("Loại")).toBeInTheDocument();
+  });
+
+  it("chỉ loại DV có ô Gia công ngoài (GCN), bấm thì bật cờ", () => {
+    const setField = vi.fn();
+    const { unmount } = renderSections({ itemType: "PT" });
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    unmount();
+    renderSections({ itemType: "DV" }, setField);
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "Gia công ngoài (GCN)" }),
+    );
+    expect(setField).toHaveBeenCalledExactlyOnceWith("isOutsourced", true);
+  });
+
+  it("tạo mới: không có ô Mã hàng vì hệ thống tự đặt mã", () => {
+    renderSections({ itemCode: "" }, vi.fn(), true);
+    expect(screen.queryByLabelText("Mã hàng")).toBeNull();
+    expect(screen.getByLabelText("Tên hàng")).toBeInTheDocument();
   });
 
   it.each([

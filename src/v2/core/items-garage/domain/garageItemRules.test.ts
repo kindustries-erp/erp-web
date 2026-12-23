@@ -13,6 +13,16 @@ describe("validateGarageItemForm", () => {
     );
   });
 
+  it("tạo mới: bắt buộc loại và tên, mã để trống được vì server tự đặt", () => {
+    const empty = emptyGarageItemForm();
+    expect(validateGarageItemForm(empty, true)).toBe("itemType");
+    const typed = { ...empty, itemType: "DV" };
+    expect(validateGarageItemForm(typed, true)).toBe("itemName");
+    expect(
+      validateGarageItemForm({ ...typed, itemName: "Sơn" }, true),
+    ).toBeNull();
+  });
+
   it("đủ mã và tên thì hợp lệ, đơn giá không bắt buộc", () => {
     const form = { ...emptyGarageItemForm(), itemCode: "x", itemName: "x" };
     expect(validateGarageItemForm(form)).toBeNull();

@@ -98,7 +98,7 @@ export function BranchFormDrawer({ open, onClose, branch, onSuccess }: Props) {
             />
           </DrawerField>
 
-          <DrawerField label="Mã số chi nhánh (2 chữ số)">
+          <DrawerField label="Mã số chi nhánh (2 chữ số)" required>
             <input
               type="text"
               inputMode="numeric"
@@ -111,8 +111,8 @@ export function BranchFormDrawer({ open, onClose, branch, onSuccess }: Props) {
               placeholder="VD: 01"
             />
             <p className="mt-1 text-xs text-muted-foreground">
-              Dùng để sinh mã tài khoản con theo chi nhánh. Không đổi được khi
-              đã có tài khoản con.
+              Bắt buộc. Dùng để sinh mã tài khoản con theo chi nhánh. Không đổi
+              được khi đã có tài khoản con.
             </p>
           </DrawerField>
 

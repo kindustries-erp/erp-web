@@ -56,6 +56,25 @@ describe("createGarageCaseCloneDraft", () => {
     expect(draft.lines[0]).toMatchObject({ quantity: 2, unitPrice: 75_000 });
   });
 
+  it("phiếu KGara: tiền gia công theo bút toán thành giá vốn của dòng mới", () => {
+    const { lines } = createGarageCaseCloneDraft(
+      caseDetail({
+        origin: "KGARA_SYNC",
+        services: [
+          caseLine({
+            productTypeCode: "DV",
+            quantity: 2,
+            partsCost: 0,
+            isOutsourced: true,
+            outsourceCost: 2_200_000,
+          }),
+        ],
+      }),
+      NOW,
+    );
+    expect(lines[0]).toMatchObject({ unitCost: 1_100_000, isOutsourced: true });
+  });
+
   it("payload tạo phiếu gửi đủ hạng mục, không gửi mốc tiến độ", () => {
     const payload = buildGarageCaseCreatePayload(
       createGarageCaseCloneDraft(record, NOW),

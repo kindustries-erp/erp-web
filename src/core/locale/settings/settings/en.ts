@@ -101,4 +101,12 @@ export const settingsEn = {
       branch: "Branch",
     },
   },
+  bookType: {
+    label: "Book type",
+    FINANCIAL: "Financial book",
+    MANAGEMENT: "Management book",
+    hint: "Financial books post to the branch sub-account with flag 1, management books to flag 0.",
+    accountHint:
+      "Pick the base account only; the branch and book sub-account is chosen automatically.",
+  },
 };

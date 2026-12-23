@@ -581,6 +581,19 @@ export function useNavItems(): NavSearchItem[] {
           keywords: ["nhat ky chung", "cho duyet", "journal"],
           icon: <FileText className="w-4 h-4" />,
         });
+        items.push({
+          key: "financial-statements-finance",
+          label: t("nav.items.financialStatementsV2"),
+          section: accountingSection,
+          keywords: [
+            "bao cao tai chinh",
+            "can doi",
+            "b01",
+            "b02",
+            "ket qua kinh doanh",
+          ],
+          icon: <FileText className="w-4 h-4" />,
+        });
       }
       if (canReadAccountingConfigs) {
         items.push({

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import type {
-  V2CompanyProfile,
-  V2UpdateCompanyProfilePayload,
-  V2UploadCompanyLogoResult,
+import {
+  V2_DEFAULT_ACCOUNTING_REGIME,
+  type V2CompanyProfile,
+  type V2UpdateCompanyProfilePayload,
+  type V2UploadCompanyLogoResult,
 } from "../../../domain/entities/company-profile.entity";
 import { CompanyProfileFieldKey } from "../../../domain/company-profile.enum";
 import {
@@ -26,6 +27,8 @@ function toFormValues(
     [CompanyProfileFieldKey.EMAIL]: profile?.email ?? "",
     [CompanyProfileFieldKey.NOTE]: profile?.note ?? "",
     [CompanyProfileFieldKey.LOGO]: profile?.logo ?? "",
+    [CompanyProfileFieldKey.ACCOUNTING_REGIME]:
+      profile?.accountingRegime ?? V2_DEFAULT_ACCOUNTING_REGIME,
   };
 }
 
@@ -112,6 +115,7 @@ export function useV2CompanyProfileDrawer({
         email: form.email.trim() || null,
         note: form.note.trim() || null,
         logo: form.logo.trim() || null,
+        accountingRegime: form.accountingRegime,
       });
       setEditing(false);
     } catch {

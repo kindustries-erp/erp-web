@@ -1,5 +1,4 @@
 import * as React from "react";
-import type { LucideIcon } from "lucide-react";
 import { cn } from "@/v2/shared/utils/cn";
 import {
   AppTooltip,
@@ -8,17 +7,16 @@ import {
   V2Text,
   V2Badge,
   V2BadgeSize,
-  Pin,
   X,
 } from "@/v2/shared/components/atoms";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2PopoverSide } from "@/v2/shared/types";
+import { TabBarPillIcon } from "./TabBarPillIcon";
 import { TabBarStatsInfo } from "./TabBarStatsInfo";
 import {
   PILL_DOT_COLORS,
   getPillBadgeCls,
   getPillContainerCls,
-  getPillIconColorCls,
 } from "./TabBarPillItem.helper";
 import {
   V2TabBarVariant,
@@ -36,86 +34,7 @@ interface TabBarPillItemProps {
   compact?: boolean;
   tooltipSide?: V2PopoverSide | `${V2PopoverSide}`;
   stretch?: boolean;
-}
-
-function renderPillIcon(params: {
-  tab: V2TabItemData;
-  variant: V2TabBarPillVariant;
-  isActive: boolean;
-  isPinned: boolean;
-}) {
-  const { tab, variant, isActive, isPinned } = params;
-  const effectiveIcon = tab.icon ?? (isPinned ? Pin : undefined);
-  if (!effectiveIcon) return null;
-
-  const isHeaderOrSub =
-    variant === V2TabBarVariant.SUB || variant === V2TabBarVariant.HEADER;
-  const colorCls = getPillIconColorCls({
-    variant,
-    isActive,
-    hasSlidingRule: isHeaderOrSub,
-  });
-
-  if (isHeaderOrSub) {
-    const showAlways = tab.alwaysShowIcon || isPinned;
-    const activeMargin =
-      variant === V2TabBarVariant.HEADER ? "mr-1.5" : "mr-0.5";
-    const iconCls = cn(
-      "shrink-0 transition-all duration-150 ease-out",
-      showAlways
-        ? isPinned
-          ? "w-3.5 h-3.5 opacity-100 mr-0"
-          : cn("w-3.5 h-3.5 opacity-100", activeMargin)
-        : isActive
-          ? cn("w-3.5 h-3.5 opacity-100", activeMargin)
-          : "w-0 h-0 opacity-0 overflow-hidden mr-0",
-      colorCls,
-    );
-
-    if (React.isValidElement(effectiveIcon)) {
-      return (
-        <V2Text
-          as="span"
-          color="inherit"
-          className={cn(
-            "inline-flex items-center justify-center leading-none",
-            iconCls,
-          )}
-        >
-          {effectiveIcon}
-        </V2Text>
-      );
-    }
-    return (
-      <V2Icon
-        icon={effectiveIcon as LucideIcon}
-        size={14}
-        className={iconCls}
-      />
-    );
-  }
-
-  if (React.isValidElement(effectiveIcon)) {
-    return (
-      <V2Text
-        as="span"
-        color="inherit"
-        className={cn(
-          "inline-flex items-center justify-center leading-none shrink-0",
-          colorCls,
-        )}
-      >
-        {effectiveIcon}
-      </V2Text>
-    );
-  }
-  return (
-    <V2Icon
-      icon={effectiveIcon as LucideIcon}
-      size={14}
-      className={cn("shrink-0 h-3.5 w-3.5", colorCls)}
-    />
-  );
+  forceActiveBg?: boolean;
 }
 
 export const TabBarPillItem: React.FC<TabBarPillItemProps> = ({
@@ -128,6 +47,7 @@ export const TabBarPillItem: React.FC<TabBarPillItemProps> = ({
   compact = false,
   tooltipSide = V2PopoverSide.TOP,
   stretch = false,
+  forceActiveBg = false,
 }) => {
   const { t } = useV2Translation();
   const tabKey = (tab.key ?? tab.id) || "";
@@ -159,14 +79,25 @@ export const TabBarPillItem: React.FC<TabBarPillItemProps> = ({
         onContextMenu ? (e) => onContextMenu(tabKey, e) : undefined
       }
       className={cn(
-        "group whitespace-nowrap transition-all duration-150 cursor-pointer select-none inline-flex items-center justify-center leading-none",
+        "group whitespace-nowrap transition-colors duration-150 cursor-pointer select-none inline-flex items-center justify-center leading-none",
         isSub && stretch ? "min-w-0 flex-1" : "shrink-0",
         isHeader ? "gap-0" : isSub ? "gap-1" : "gap-1.5",
-        getPillContainerCls({ variant, isActive, compact, isPinned }),
+        getPillContainerCls({
+          variant,
+          isActive,
+          compact,
+          isPinned,
+          forceActiveBg,
+        }),
         tab.disabled && "opacity-50 cursor-not-allowed hover:bg-transparent",
       )}
     >
-      {renderPillIcon({ tab, variant, isActive, isPinned })}
+      <TabBarPillIcon
+        tab={tab}
+        variant={variant}
+        isActive={isActive}
+        isPinned={isPinned}
+      />
       {isPinned ? (
         <span className="sr-only">{tab.label}</span>
       ) : (

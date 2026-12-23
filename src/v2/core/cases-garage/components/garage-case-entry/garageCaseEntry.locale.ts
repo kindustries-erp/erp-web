@@ -80,7 +80,17 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
     },
     wantsInvoice: "Xuất hóa đơn",
     customerCreate: "Thêm khách hàng",
-    wantsInvoiceHint: "Tự bật khi có hạng mục nhập thuế suất",
+    wantsInvoiceHint:
+      "Tự bật khi có hạng mục nhập thuế suất. Đã bật thì mọi hạng mục phải có thuế suất",
+    invoiceTax: {
+      title: "Nhập thuế suất để xuất hóa đơn",
+      message:
+        "Xuất hóa đơn thì mọi hạng mục phải có thuế suất. Mức này áp dụng cho tất cả hạng mục và các dòng thêm sau.",
+      rate: "Thuế suất (%)",
+      total: "Tổng phiếu có thuế",
+      lineError:
+        "Đang xuất hóa đơn nên hạng mục phải có thuế suất lớn hơn 0; xe bảo hiểm phải dùng chung một mức",
+    },
     wantsInvoiceInsuranceRequiredHint:
       "Bắt buộc xuất hóa đơn khi kích hoạt xe bảo hiểm",
     moreInfo: "Thông tin khác",
@@ -118,6 +128,7 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
       quantity: "Số lượng",
       unitPrice: "Đơn giá",
       unitCost: "Giá vốn",
+      outsourced: "GCN",
       discountRate: "CK (%)",
       discount: "Chiết khấu",
       taxRate: "Thuế suất",
@@ -238,7 +249,17 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
     },
     wantsInvoice: "Issue invoice",
     customerCreate: "Add customer",
-    wantsInvoiceHint: "Turns on when a line item has a tax rate",
+    wantsInvoiceHint:
+      "Turns on when a line item has a tax rate. When on, every line item needs a tax rate",
+    invoiceTax: {
+      title: "Enter the tax rate to issue the invoice",
+      message:
+        "Every line item needs a tax rate to issue an invoice. This rate applies to all line items and to lines added later.",
+      rate: "Tax rate (%)",
+      total: "Total with tax",
+      lineError:
+        "Issuing an invoice requires a tax rate above 0 on every line item; insurance vehicles must use a single rate",
+    },
     wantsInvoiceInsuranceRequiredHint:
       "Invoice is required when insurance vehicle is enabled",
     moreInfo: "More details",
@@ -276,6 +297,7 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
       quantity: "Qty",
       unitPrice: "Unit price",
       unitCost: "Unit cost",
+      outsourced: "Outsourced",
       discountRate: "Disc. (%)",
       discount: "Discount",
       taxRate: "Tax rate",

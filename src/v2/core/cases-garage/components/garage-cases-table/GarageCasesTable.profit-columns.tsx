@@ -4,14 +4,16 @@ import { TableColumnAlign } from "@/v2/shared/types/v2-table";
 import type { GarageCaseListItem } from "../../cases";
 import {
   GarageCaseColumnKey as Key,
+  GarageCaseEinvoiceFilter as EinvoiceFilter,
   type GarageCaseColumnContext,
 } from "./GarageCaseColumns.type";
 import { GarageCaseAmountText } from "./garage-case-amount-text";
+import { GarageCaseEinvoiceCell } from "./garage-case-einvoice-cell";
 import { GarageCaseIssuedInvoiceCell } from "./garage-case-issued-invoice-cell";
 import { GarageCaseMarginBadge } from "./garage-case-margin-badge";
 import { GarageCaseVatCell } from "./garage-case-vat-cell";
 
-/** Thuế GTGT, doanh thu, chi phí, lãi, biên lãi. Chỉ phiếu hoàn thành mới có doanh thu, chi phí, lãi. */
+/** Số hóa đơn, HĐ Viettel, thuế GTGT, doanh thu, chi phí, lãi, biên lãi. Chỉ phiếu hoàn thành mới có doanh thu, chi phí, lãi. */
 export function buildGarageCaseProfitColumns(
   ctx: GarageCaseColumnContext,
 ): V2Column<GarageCaseListItem>[] {
@@ -56,6 +58,29 @@ export function buildGarageCaseProfitColumns(
           onOpenFinancials={() => ctx.onOpenFinancials(row)}
         />
       ),
+    },
+    {
+      key: Key.EINVOICES,
+      ...headerFilter.select(label(Key.EINVOICES, "HĐ Viettel"), [
+        {
+          value: EinvoiceFilter.CUSTOMER,
+          label: t(
+            "v2.garageCases.einvoice.toCustomer",
+            "Đã xuất cho khách hàng",
+          ),
+        },
+        {
+          value: EinvoiceFilter.INSURER,
+          label: t("v2.garageCases.einvoice.toInsurer", "Đã xuất cho bảo hiểm"),
+        },
+        {
+          value: EinvoiceFilter.NONE,
+          label: t("v2.garageCases.einvoice.none", "Chưa xuất"),
+        },
+      ]),
+      size: 210,
+      mobileSlot: "hidden",
+      cell: (row) => <GarageCaseEinvoiceCell item={row} />,
     },
     {
       key: Key.VAT,

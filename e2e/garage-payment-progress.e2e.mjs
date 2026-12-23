@@ -178,7 +178,7 @@ try {
       .first();
 
   await step("B ô Phải thu KH ở Hoạt động garage", page, async () => {
-    await page.goto(`${WEB}/cases-garage?tab=cases`, {
+    await page.goto(`${WEB}/cases-garage?tab=cases&cases.page=1`, {
       waitUntil: "domcontentloaded",
     });
     const search = page.getByPlaceholder(/Tìm số chứng từ/).first();

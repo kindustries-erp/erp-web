@@ -31,6 +31,8 @@ export interface GarageCaseEntryLineDraft {
   laborHours: number | null;
   /** Đơn giá vốn (một đơn vị); lưu thành `partsCost` theo nguồn phiếu. */
   unitCost: number | null;
+  /** Dịch vụ gia công ngoài (GCN): giá vốn của dòng là tiền gia công. */
+  isOutsourced: boolean;
 }
 
 type TextKey =
@@ -66,13 +68,21 @@ const NUMBER_KEYS: readonly NumberKey[] = [
 ];
 
 /**
- * Dòng mới chưa nhập gì (không mã, tên, diễn giải, ĐVT, kho, giá, giá vốn, chiết khấu, thuế, giờ công).
- * Số lượng mặc định 1 và loại mặc định không tính. Dòng trống không gửi lên và không báo lỗi.
+ * Dòng mới chưa nhập gì (không mã, tên, diễn giải, ĐVT, kho, giá, giá vốn, chiết khấu, giờ công).
+ * Số lượng mặc định 1, loại mặc định và thuế suất (có thể được điền sẵn) không tính. Dòng trống không gửi lên
+ * và không báo lỗi.
  */
 export const isBlankGarageCaseLine = (draft: GarageCaseEntryLineDraft) =>
   !draft.lineId &&
   TEXT_KEYS.every((key) => key === "productTypeCode" || !draft[key].trim()) &&
-  NUMBER_KEYS.every((key) => key === "quantity" || draft[key] === null);
+  NUMBER_KEYS.every(
+    (key) => key === "quantity" || key === "taxRate" || draft[key] === null,
+  );
+
+/** Dòng dịch vụ (DV); chỉ dòng này mới đánh dấu gia công ngoài (GCN). */
+export const isGarageServiceDraft = (
+  draft: Pick<GarageCaseEntryLineDraft, "productTypeCode">,
+) => draft.productTypeCode === GARAGE_LINE_TYPE_SERVICE;
 
 /** Loại dòng theo loại hàng trong danh mục: DV là dịch vụ, còn lại là phụ tùng. */
 export const garageLineTypeOfItem = (itemType?: string | null) =>
@@ -106,12 +116,14 @@ export function createGarageCaseLineDraft(
     lineDiscountAmount: line.lineDiscountAmount,
     laborHours: line.laborHours,
     unitCost: garageLineUnitCost(line, origin),
+    isOutsourced: line.isOutsourced ?? false,
   };
 }
 
 export const createNewGarageCaseLineDraft = (
   seq: number,
   productTypeCode = GARAGE_LINE_TYPE_PARTS,
+  taxRate: number | null = null,
 ): GarageCaseEntryLineDraft => ({
   key: `new-${seq}`,
   lineId: null,
@@ -123,10 +135,11 @@ export const createNewGarageCaseLineDraft = (
   warehouseCode: "",
   quantity: 1,
   unitPrice: null,
-  taxRate: null,
+  taxRate,
   lineDiscountAmount: null,
   laborHours: null,
   unitCost: null,
+  isOutsourced: false,
 });
 
 const n = (value: number | null | undefined) => value ?? 0;
@@ -192,7 +205,8 @@ const isLineChanged = (
   after: GarageCaseEntryLineDraft,
 ) =>
   TEXT_KEYS.some((key) => before[key].trim() !== after[key].trim()) ||
-  NUMBER_KEYS.some((key) => before[key] !== after[key]);
+  NUMBER_KEYS.some((key) => before[key] !== after[key]) ||
+  before.isOutsourced !== after.isOutsourced;
 
 const text = (value: string) => value.trim() || undefined;
 const num = (value: number | null | undefined) => value ?? undefined;
@@ -218,6 +232,7 @@ export function buildGarageCaseLinePayload(
     lineDiscountAmount: num(draft.lineDiscountAmount),
     laborHours: num(draft.laborHours),
     partsCost: garageLinePartsCost(draft, origin, original),
+    isOutsourced: isGarageServiceDraft(draft) && draft.isOutsourced,
     surchargeAmount: num(original?.surchargeAmount),
     serviceAmount: keepAmounts ? num(original?.serviceAmount) : undefined,
     partsAmount: keepAmounts ? num(original?.partsAmount) : undefined,

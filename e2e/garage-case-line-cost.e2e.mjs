@@ -3,12 +3,12 @@
 //    giá bán 200.000, giá mua 120.000.
 // B. Mở phiếu, bật sửa: bảng có cột "Giá vốn". Ô Mã SP dòng 1 gõ `<TAG>-A` rồi chọn gợi ý: Giá vốn = 120.000 (giá mua),
 //    Đơn giá = 200.000 (giá bán).
-// C. "Thêm dòng", ô Mã SP dòng 2 gõ `<TAG>-B` (chưa có), chọn "Thêm mã hàng mới": drawer tạo mã điền sẵn mã đang gõ;
-//    nhập tên, giá mua 80.000, giá bán 110.000, Lưu: dòng 2 điền mã mới, Giá vốn 80.000, Đơn giá 110.000. Nhập SL 3.
+// C. "Thêm dòng", ô Mã SP dòng 2 gõ `<TAG>-B` (chưa có), chọn "Thêm mã hàng mới": drawer tạo mã không có
+//    ô mã (hệ thống tự đặt khi lưu); chọn loại PT, nhập tên, giá mua 80.000, giá bán 110.000, Lưu: dòng 2 điền mã mới, Giá vốn 80.000, Đơn giá 110.000. Nhập SL 3.
 // D. "Lưu thay đổi": API lưu partsCost là tổng vốn dòng (phiếu NATIVE): dòng 1 = 240.000, dòng 2 = 240.000.
 //    Chế độ xem hiện Giá vốn theo đơn vị (120.000 và 80.000).
-// E. API mã `<TAG>-B` có giá mua 80.000, giá bán 110.000; trang /garage-items có cột "Giá mua" và "Giá bán".
-// F. Drawer "Phiếu dịch vụ mới": nút "Thêm mã hàng" ở chân drawer mở drawer tạo mã; lưu `<TAG>-C` (giá mua 50.000,
+// E. API mã vừa tạo có giá mua 80.000, giá bán 110.000; trang /garage-items có cột "Giá mua" và "Giá bán".
+// F. Drawer "Phiếu dịch vụ mới": nút "Thêm mã hàng" ở chân drawer mở drawer tạo mã; lưu mã mới (giá mua 50.000,
 //    giá bán 90.000) thì dòng trống 1 nhận mã, Giá vốn 50.000, Đơn giá 90.000.
 // G. Cùng drawer tạo phiếu: bật "Xe bảo hiểm", chọn khách Bảo hiểm thử `<TAG> BH` trong dropdown "Bên bảo hiểm"
 //    thì ô hiện tên vừa chọn; bấm "+ Thêm bên bảo hiểm" tạo khách Bảo hiểm mới (tên, SĐT) thì ô tự chọn khách đó;
@@ -33,8 +33,10 @@ const SHOTS = new URL("./.artifacts/", import.meta.url).pathname;
 mkdirSync(SHOTS, { recursive: true });
 const TAG = `E2E${Date.now().toString(36).toUpperCase()}`;
 const CODE_A = `${TAG}-A`;
+// Chữ gõ để tìm (chưa có trong danh mục); mã thật do hệ thống tự đặt khi lưu.
 const CODE_B = `${TAG}-B`;
-const CODE_C = `${TAG}-C`;
+let codeB = null;
+let codeC = null;
 const results = [];
 const check = (name, pass, detail = "") => {
   results.push({ name, pass: !!pass });
@@ -123,6 +125,14 @@ const field = (label) =>
   page.locator(`[aria-label="${label}"]:visible`).first();
 const caseDrawer = () =>
   page.getByRole("dialog").filter({ hasText: caseCode }).first();
+// Loại hàng bắt buộc khi tạo mã mới.
+const pickItemType = async (itemDrawer, code) => {
+  await itemDrawer.locator('[aria-label="Loại"]').first().click();
+  await page
+    .getByRole("option", { name: new RegExp(`^${code}\\b`) })
+    .first()
+    .click();
+};
 // Gõ vào ô mã hàng của dòng và chờ danh sách gợi ý theo mã.
 const typeCode = async (n, code) => {
   const input = field(`Mã SP ${n}`);
@@ -217,15 +227,14 @@ try {
     await createOption.click();
     const itemDrawer = page
       .getByRole("dialog")
-      .filter({ has: page.locator('[aria-label="Mã hàng"]') })
+      .filter({ has: page.locator('[aria-label="Giá mua"]') })
       .last();
     await itemDrawer.waitFor({ timeout: 10000 });
-    const codeInput = itemDrawer.locator('[aria-label="Mã hàng"]').first();
     check(
-      "C1 drawer tạo mã điền sẵn mã đang gõ",
-      (await codeInput.inputValue()) === CODE_B,
-      await codeInput.inputValue(),
+      "C1 drawer tạo mã không có ô Mã hàng",
+      (await itemDrawer.locator('[aria-label="Mã hàng"]').count()) === 0,
     );
+    await pickItemType(itemDrawer, "PT");
     await itemDrawer
       .locator('[aria-label="Tên hàng"]')
       .first()
@@ -245,12 +254,18 @@ try {
         /\/api\/v2\/items-garage$/.test(r.url()),
     );
     await itemDrawer.getByRole("button", { name: "Lưu", exact: true }).click();
-    check("C2 POST mã hàng mới 2xx", (await createdRes).ok());
+    const resB = await createdRes;
+    codeB = (await resB.json()).data?.itemCode ?? null;
+    check(
+      "C2 POST mã hàng mới 2xx, mã tự đặt HH-xxxxxx",
+      resB.ok() && /^HH-\d{6}$/.test(codeB ?? ""),
+      codeB,
+    );
     await itemDrawer.waitFor({ state: "hidden", timeout: 10000 });
     await page.waitForTimeout(300);
     check(
       "C3 dòng 2 điền mã vừa tạo",
-      (await field("Mã SP 2").inputValue()) === CODE_B,
+      (await field("Mã SP 2").inputValue()) === codeB,
       await field("Mã SP 2").inputValue(),
     );
     const cost2 = digits(await field("Giá vốn 2").inputValue());
@@ -287,7 +302,7 @@ try {
       "D2 dòng 2 partsCost = 80.000 × SL 3, đơn giá 110.000",
       lines[1]?.partsCost === 240000 &&
         lines[1]?.unitPrice === 110000 &&
-        lines[1]?.productCode === CODE_B,
+        lines[1]?.productCode === codeB,
       `${lines[1]?.productCode} ${lines[1]?.partsCost} ${lines[1]?.unitPrice}`,
     );
     await caseDrawer()
@@ -305,7 +320,7 @@ try {
 
   // ---------- E. Danh mục: giá mua và giá bán ----------
   await step("E danh mục giá mua", page, async () => {
-    const itemB = await findItem(CODE_B);
+    const itemB = await findItem(codeB);
     check(
       "E1 API mã B: giá mua 80.000, giá bán 110.000",
       itemB?.purchasePrice === 80000 && itemB?.unitPrice === 110000,
@@ -342,11 +357,11 @@ try {
     await addItem.click();
     const itemDrawer = page
       .getByRole("dialog")
-      .filter({ has: page.locator('[aria-label="Mã hàng"]') })
+      .filter({ has: page.locator('[aria-label="Giá mua"]') })
       .last();
     await itemDrawer.waitFor({ timeout: 10000 });
+    await pickItemType(itemDrawer, "PT");
     for (const [label, value] of [
-      ["Mã hàng", CODE_C],
       ["Tên hàng", `${TAG} bugi`],
       ["Giá mua", "50000"],
       ["Giá bán", "90000"],
@@ -356,12 +371,18 @@ try {
       await input.pressSequentially(value);
     }
     await shot(page, "F-item-drawer");
+    const resC = page.waitForResponse(
+      (r) =>
+        r.request().method() === "POST" &&
+        /\/api\/v2\/items-garage$/.test(r.url()),
+    );
     await itemDrawer.getByRole("button", { name: "Lưu", exact: true }).click();
+    codeC = (await (await resC).json()).data?.itemCode ?? null;
     await itemDrawer.waitFor({ state: "hidden", timeout: 10000 });
     await page.waitForTimeout(300);
     check(
       "F1 dòng 1 nhận mã vừa tạo",
-      (await field("Mã SP 1").inputValue()) === CODE_C,
+      (await field("Mã SP 1").inputValue()) === codeC,
       await field("Mã SP 1").inputValue(),
     );
     const cost = digits(await field("Giá vốn 1").inputValue());
@@ -388,6 +409,13 @@ try {
     );
     const box = page.getByTestId("garage-case-entry-insurer").first();
     await box.getByRole("switch", { name: "Xe bảo hiểm" }).click();
+    // Xe bảo hiểm bắt buộc xuất hóa đơn nên phải nhập thuế suất trước.
+    const taxModal = page
+      .getByRole("dialog")
+      .filter({ has: page.getByTestId("garage-case-invoice-tax-modal") })
+      .last();
+    await taxModal.getByRole("button", { name: "8%", exact: true }).click();
+    await taxModal.getByRole("button", { name: "Áp dụng tất cả" }).click();
     const select = field("Bên bảo hiểm");
     await select.click();
     await page.keyboard.type(`${TAG} BH`);
@@ -454,7 +482,7 @@ try {
   if (caseId) await api("DELETE", `/api/v2/cases-garage/${caseId}`);
   for (const id of [insurerId, createdInsurerId])
     if (id) await api("DELETE", `/api/v2/customers-garage/${id}`);
-  for (const code of [CODE_A, CODE_B, CODE_C]) {
+  for (const code of [CODE_A, codeB, codeC].filter(Boolean)) {
     const item = await findItem(code).catch(() => null);
     if (item) await api("DELETE", `/api/v2/items-garage/${item.id}`);
   }
