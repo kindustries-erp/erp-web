@@ -41,7 +41,7 @@ describe("CompanyFlowPage", () => {
     auth.effectivePermissions = ALL;
   });
 
-  it("mobile: mỗi phòng ban và đơn vị con là một nhóm, kế toán ở cuối", () => {
+  it("mobile: mỗi phòng ban và đơn vị con là một nhóm, kế toán và ban giám đốc là phòng ban", () => {
     const { onOpenProcess, onNavigate } = renderPage();
     expect(screen.getByText("Quy trình toàn công ty")).toBeInTheDocument();
     const groups = screen.getAllByRole("region").map((el) => el.ariaLabel);
@@ -51,10 +51,11 @@ describe("CompanyFlowPage", () => {
       "Kho",
       "Sản xuất, lắp ráp",
       "Hành chính nhân sự",
+      "Kế toán",
+      "Ban giám đốc",
       "Garage · CN Phổ Quang",
       "VinFast · CN Đào Trí",
       "CN Lê Văn Lương",
-      "Kế toán và báo cáo",
     ]);
 
     const accounting = screen.getByRole("link", { name: "Kế toán công ty" });
@@ -75,14 +76,23 @@ describe("CompanyFlowPage", () => {
     );
     expect(onOpenProcess).toHaveBeenLastCalledWith("lvl");
 
+    // Sơ đồ công ty giữ mỗi trang một thẻ.
     fireEvent.click(screen.getByRole("link", { name: "Hoạt động garage" }));
-    expect(onNavigate).toHaveBeenCalledWith("cases-garage");
+    expect(onNavigate).toHaveBeenLastCalledWith("cases-garage");
 
-    // Nhóm con của sổ Garage mở đúng tab của Kế toán Garage.
-    const opex = screen.getByRole("link", { name: "Chi phí vận hành" });
-    expect(opex.getAttribute("href")).toContain("tab=opex");
-    fireEvent.click(opex);
-    expect(onNavigate).toHaveBeenLastCalledWith("cashflow-garage", "opex");
+    // Bấm tên nhóm mở quy trình chi tiết của phòng ban hoặc đơn vị; Ban giám đốc mở hộp duyệt.
+    const open = (name: string) =>
+      screen.getByRole("link", { name: `Xem quy trình ${name}` });
+    expect(open("Kế toán")).toHaveAttribute(
+      "href",
+      "/workflow?group=accounting",
+    );
+    fireEvent.click(open("Mua hàng"));
+    expect(onOpenProcess).toHaveBeenLastCalledWith("purchasing");
+    fireEvent.click(open("Garage · CN Phổ Quang"));
+    expect(onOpenProcess).toHaveBeenLastCalledWith("garage");
+    fireEvent.click(screen.getByRole("link", { name: "Mở trang Chờ duyệt" }));
+    expect(onNavigate).toHaveBeenLastCalledWith("approvals");
   });
 
   it("chỉ có quyền garage: không thấy phòng ban công ty, kế toán công ty hiện nhưng khóa", () => {

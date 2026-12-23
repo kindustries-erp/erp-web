@@ -125,7 +125,7 @@ const waitProcessReady = (page) =>
 const node = (page, id) => page.locator(`.react-flow__node[data-id="${id}"]`);
 const waitCanvasReady = async (page) => {
   await page.getByTestId("process-canvas").waitFor();
-  await node(page, "netoff/invoice-debts").waitFor();
+  await node(page, "netoff/invoice-debts:customers").waitFor();
 };
 // Độ mờ của thẻ: 1 là sáng, 0.3 là bị làm mờ khi đang chọn một câu khác đường đi.
 const opacityOf = (page, id) =>
@@ -154,9 +154,9 @@ const waitToastsGone = (page) =>
 const STEP_NODES = [
   "documents/cashflow-management:bank",
   "classify/cashflow-management:bank",
-  "netoff/invoice-debts",
+  "netoff/invoice-debts:customers",
   "posting/journal-entries-finance:pending",
-  "reports/financial-statements-finance",
+  "reports/financial-statements-finance:b02",
   "closing/missing",
 ];
 // Chữ tên nhóm Kế toán trên sidebar hoặc top-nav (tùy giao diện đang bật).
@@ -200,7 +200,10 @@ try {
   const garageBuyBox = await node(page, GARAGE_BUY).boundingBox();
   const garageBooks = await node(page, "unit/garage").boundingBox();
   const accountingBox = await node(page, "sec-accounting").boundingBox();
-  const reportsBox = await node(page, "reports").boundingBox();
+  const reportsBox = await node(
+    page,
+    "dept/accounting/financial-statements-finance",
+  ).boundingBox();
   check(
     "A0 ma trận: đơn vị con nằm dưới và thẳng cột với phân hệ tổng cùng phòng ban",
     salesBox &&
@@ -213,15 +216,12 @@ try {
       garageBox.y > salesBox.y &&
       garageBuyBox.y > buyBox.y,
   );
-  const hubBox = await page
-    .locator('.react-flow__node[data-id="lane-hub"]')
-    .boundingBox();
   const garageRow = await page
     .locator('.react-flow__node[data-id="lane-unit-lane/garage"]')
     .boundingBox();
-  const opexBox = await node(page, "unit/garage/opex").boundingBox();
+  const garageCash = await node(page, "unit-lane/garage/finance").boundingBox();
   check(
-    "A0g Kế toán là cột cuối: kế toán công ty ở hàng công ty, sổ Garage ở hàng Garage, thẳng cột",
+    "A0g Kế toán là một cột phòng ban: kế toán công ty ở hàng công ty, sổ Garage ở hàng Garage, thẳng cột",
     garageBooks &&
       accountingBox &&
       reportsBox &&
@@ -232,16 +232,50 @@ try {
       accountingBox.y < garageBooks.y &&
       near(garageBooks.y, garageBox.y),
   );
+  const columnHeads = await page
+    .locator('.react-flow__node[data-id^="column-"]')
+    .evaluateAll((els) => els.map((el) => el.getAttribute("data-id")));
   check(
-    "A0k cột Kế toán cao trùm cả công ty lẫn đơn vị con; ô giao với hàng Garage có nhóm con của sổ",
-    hubBox &&
+    "A0k không còn cột Kế toán đứng riêng: Kế toán và Ban giám đốc là hai cột cuối, Thu chi Garage nằm dưới sổ Garage",
+    (await page.locator('.react-flow__node[data-id="lane-hub"]').count()) ===
+      0 &&
+      columnHeads.slice(-2).join() === "column-accounting,column-management" &&
       garageRow &&
-      opexBox &&
-      hubBox.y < accountingBox.y &&
-      hubBox.y + hubBox.height >= garageRow.y + garageRow.height &&
-      near(opexBox.x, garageBooks.x) &&
-      opexBox.y > garageBooks.y &&
-      opexBox.y + opexBox.height <= garageRow.y + garageRow.height,
+      garageCash &&
+      near(garageCash.x, garageBooks.x) &&
+      garageCash.y > garageBooks.y &&
+      garageCash.y + garageCash.height <= garageRow.y + garageRow.height,
+    columnHeads.join(" "),
+  );
+  check(
+    "A0l mỗi trang một thẻ: hàng Garage không tách thẻ theo tab, cột Ban giám đốc có hộp Chờ duyệt",
+    (await page
+      .locator('.react-flow__node[data-id^="unit-lane/garage/"]')
+      .count()) === 8 &&
+      (await node(page, "dept/management/approvals").count()) === 1 &&
+      (await page
+        .locator(
+          '.react-flow__edge[data-id="approve/unit-lane/garage/purchasing"]',
+        )
+        .count()) === 1 &&
+      (await page
+        .locator('.react-flow__edge[data-id^="approve/dept/accounting"]')
+        .count()) === 0,
+    String(
+      await page
+        .locator('.react-flow__node[data-id^="unit-lane/garage/"]')
+        .count(),
+    ),
+  );
+  const lockedCard = node(page, "unit-lane/vinfast/production");
+  await lockedCard.click({ force: true });
+  await page.waitForTimeout(300);
+  check(
+    "A0m thẻ khóa không bấm được: không có liên kết, bấm không đổi URL và không làm mờ thẻ khác",
+    (await lockedCard.locator("a, button").count()) === 0 &&
+      urlOf(page) === "/workflow" &&
+      (await opacityOf(page, SALES)) === "1",
+    urlOf(page),
   );
   const frameBox = await page
     .locator('.react-flow__node[data-id="lane-units"]')
@@ -308,19 +342,93 @@ try {
   );
   await page.screenshot({ path: SHOTS + "00a-so-do-cong-ty-toi.png" });
   await setDark(false);
-  await node(page, "unit/garage").locator("a").first().click();
+  // Cuộn sơ đồ: tên cột dính mép trên, tên hàng dính mép trái, vẫn bấm được
+  // Thông báo lỗi 503 giả lập nằm đè giữa khung sẽ nuốt lệnh cuộn: chờ tắt và cuộn lệch tâm.
+  await waitToastsGone(page);
+  const flowBox = await page.locator(".react-flow").boundingBox();
+  await page.mouse.move(
+    flowBox.x + flowBox.width * 0.3,
+    flowBox.y + flowBox.height * 0.3,
+  );
   check(
-    "A0c bấm sổ Garage mở quy trình con của Garage, mỗi phòng ban một hàng",
-    (await waitUrl(page, (u) => u === "/workflow?group=garage")) &&
-      (await node(page, "reception/cases-garage")
+    "A0p chưa cuộn thì chưa có lớp tiêu đề cố định",
+    (await page.getByTestId("workflow-frozen-headers").count()) === 0,
+  );
+  await page.mouse.wheel(0, 500);
+  const frozenColumn = page.getByTestId("frozen-column-accounting");
+  await frozenColumn.waitFor();
+  const frozenColumnBox = await frozenColumn.boundingBox();
+  check(
+    "A0q cuộn xuống: tên cột Kế toán đứng yên ở mép trên khung sơ đồ",
+    near(frozenColumnBox.y, flowBox.y) &&
+      (await frozenColumn.innerText()).trim().toUpperCase() === "KẾ TOÁN",
+    `${frozenColumnBox.y} so với ${flowBox.y}`,
+  );
+  await page.mouse.wheel(500, 0);
+  const frozenLane = page.getByTestId("frozen-lane-unit-lane/garage");
+  await frozenLane.waitFor();
+  const frozenLaneBox = await frozenLane.boundingBox();
+  check(
+    "A0r cuộn ngang: tên hàng Garage đứng yên ở mép trái, ô góc che phần giao",
+    near(frozenLaneBox.x, flowBox.x) &&
+      (await page.getByTestId("frozen-corner").count()) === 1,
+    `${frozenLaneBox.x} so với ${flowBox.x}`,
+  );
+  await page.screenshot({ path: SHOTS + "00d-cuon-co-dinh-tieu-de.png" });
+  await page.mouse.wheel(-500, 0);
+  await frozenColumn.locator("a").click();
+  check(
+    "A0s bấm tên cột trên dải cố định vẫn mở quy trình chi tiết",
+    await waitUrl(page, (u) => u === PROCESS_URL),
+    urlOf(page),
+  );
+  await page.goto(WEB + "/workflow", { waitUntil: "domcontentloaded" });
+  await node(page, "sec-accounting").waitFor();
+
+  const header = (id) =>
+    page.locator(`.react-flow__node[data-id="${id}"] a`).first();
+  await header("column-purchasing").click();
+  check(
+    "A0n bấm tên cột Mua hàng mở quy trình chi tiết của phòng Mua hàng",
+    (await waitUrl(page, (u) => u === "/workflow?group=purchasing")) &&
+      (await node(page, "orders/purchasing")
         .waitFor()
         .then(() => true)) &&
+      (await node(page, "invoice/erp-invoices:in").count()) === 1,
+    urlOf(page),
+  );
+  await waitToastsGone(page);
+  await page.screenshot({ path: SHOTS + "00c-quy-trinh-mua-hang.png" });
+  await page.goto(WEB + "/workflow", { waitUntil: "domcontentloaded" });
+  await node(page, "sec-accounting").waitFor();
+  await header("column-accounting").click();
+  check(
+    "A0o bấm tên cột Kế toán mở quy trình Kế toán",
+    await waitUrl(page, (u) => u === PROCESS_URL),
+    urlOf(page),
+  );
+  await page.goto(WEB + "/workflow", { waitUntil: "domcontentloaded" });
+  await node(page, "sec-accounting").waitFor();
+  await header("lane-unit-lane/garage").click();
+  check(
+    "A0c bấm tên hàng Garage mở quy trình con của Garage, mỗi phòng ban một hàng, trang tách theo tab",
+    (await waitUrl(page, (u) => u === "/workflow?group=garage")) &&
+      (await node(page, "reception/cases-garage:receptions")
+        .waitFor()
+        .then(() => true)) &&
+      (await node(page, "reception/cases-garage:cases").count()) === 1 &&
       (await node(page, "supply/garage-procurement:requests").count()) === 1 &&
       (await page.getByText("Garage · CN Phổ Quang").count()) > 0,
     urlOf(page),
   );
-  const serviceBox = await node(page, "reception/cases-garage").boundingBox();
-  const financeBox = await node(page, "payment/cashflow-garage").boundingBox();
+  const serviceBox = await node(
+    page,
+    "reception/cases-garage:receptions",
+  ).boundingBox();
+  const financeBox = await node(
+    page,
+    "payment/cashflow-garage:vouchers",
+  ).boundingBox();
   check(
     "A0d quy trình Garage chạy trái sang phải, Kế toán đơn vị nằm hàng dưới Dịch vụ",
     serviceBox &&
@@ -393,8 +501,8 @@ try {
     urlOf(page).includes("intent=match-payment") &&
       (await activeIntent(page)) === "match-payment" &&
       (await opacityOf(page, "classify/cashflow-management:bank")) === "1" &&
-      (await opacityOf(page, "netoff/invoice-debts")) === "0.3",
-    `${urlOf(page)} | sáng ${await opacityOf(page, "classify/cashflow-management:bank")} | mờ ${await opacityOf(page, "netoff/invoice-debts")}`,
+      (await opacityOf(page, "netoff/invoice-debts:customers")) === "0.3",
+    `${urlOf(page)} | sáng ${await opacityOf(page, "classify/cashflow-management:bank")} | mờ ${await opacityOf(page, "netoff/invoice-debts:customers")}`,
   );
   await page.waitForTimeout(500);
   await page.screenshot({ path: SHOTS + "01b-chon-viec-sang-duong-di.png" });
@@ -405,7 +513,7 @@ try {
   check(
     "A4c câu chưa có chức năng: ghi Chưa hỗ trợ kèm cách làm tạm, không thẻ nào bị mờ",
     (await detail.getByText("Phần chưa làm được").isVisible()) &&
-      (await opacityOf(page, "netoff/invoice-debts")) === "1",
+      (await opacityOf(page, "netoff/invoice-debts:customers")) === "1",
   );
 
   await pickIntent(page, "duyet", "Duyệt các đề nghị và bút toán đang chờ");
@@ -414,8 +522,9 @@ try {
     "A4d câu Duyệt có nhãn Có, thẻ Chờ duyệt sáng",
     (await detail.getByText("Có", { exact: true }).first().isVisible()) &&
       (await opacityOf(page, "posting/approvals")) === "1" &&
-      (await opacityOf(page, "reports/financial-statements-finance")) === "0.3",
-    `nhãn ${await detail.getByText("Có", { exact: true }).count()} | sáng ${await opacityOf(page, "posting/approvals")} | mờ ${await opacityOf(page, "reports/financial-statements-finance")}`,
+      (await opacityOf(page, "reports/financial-statements-finance:b02")) ===
+        "0.3",
+    `nhãn ${await detail.getByText("Có", { exact: true }).count()} | sáng ${await opacityOf(page, "posting/approvals")} | mờ ${await opacityOf(page, "reports/financial-statements-finance:b02")}`,
   );
   await page.screenshot({ path: SHOTS + "01c-duyet.png" });
   await detail.getByRole("link", { name: "Mở Chờ duyệt" }).click();
@@ -466,7 +575,7 @@ try {
     (await activeIntent(page)) === "payment-request" &&
       (await detail.getByText("Có một phần").first().isVisible()) &&
       (await opacityOf(page, "source/sec-garage")) === "1" &&
-      (await opacityOf(page, "netoff/invoice-debts")) === "0.3",
+      (await opacityOf(page, "netoff/invoice-debts:customers")) === "0.3",
   );
   await page.waitForTimeout(500);
   await page.screenshot({ path: SHOTS + "03-toi-muon.png" });

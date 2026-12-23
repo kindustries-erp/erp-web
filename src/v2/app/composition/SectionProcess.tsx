@@ -5,8 +5,12 @@ import { CompanyFlowPage, SectionProcessPage } from "@/v2/modules/home";
 import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 
 export interface SectionProcessProps {
-  /** Mở trang theo id mục menu, kèm tab nếu có. */
-  onNavigate: (pageId: string, tab?: string) => void;
+  /** Mở trang theo id mục menu, kèm tab và tham số URL thêm (ví dụ `branch`) nếu có. */
+  onNavigate: (
+    pageId: string,
+    tab?: string,
+    query?: Record<string, string>,
+  ) => void;
   onGoHome: () => void;
   /** Mở trang quy trình của một phân hệ (`/workflow?group=`). */
   onOpenProcess: (group: string) => void;

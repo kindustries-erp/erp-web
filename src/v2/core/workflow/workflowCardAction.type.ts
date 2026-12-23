@@ -17,3 +17,16 @@ export interface WorkflowCardAction {
 
 /** Theo id thẻ. Thẻ không có trong đây thì không có nút. */
 export type WorkflowCardActions = Record<string, WorkflowCardAction>;
+
+/** Tên cột hoặc tên lane bấm được: mở trang chi tiết của cột/lane đó. */
+export interface WorkflowHeaderAction {
+  /** Đường dẫn của liên kết: dùng cho Ctrl+bấm, bấm chuột giữa, sao chép liên kết. */
+  href: string;
+  /** Gọi khi bấm thường; bấm kèm phím để trình duyệt tự xử lý `href`. */
+  onActivate?: () => void;
+  /** Nhãn cho trình đọc màn hình và khi rê chuột, ví dụ "Xem quy trình Kế toán". */
+  label?: string;
+}
+
+/** Theo id cột hoặc id lane. Không có trong đây thì tên là chữ thường, không bấm được. */
+export type WorkflowHeaderActions = Record<string, WorkflowHeaderAction>;

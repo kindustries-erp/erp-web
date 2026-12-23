@@ -96,23 +96,13 @@ describe("HomePage", () => {
     expect(onNavigate).toHaveBeenCalledWith("cases-garage");
   });
 
-  it("desktop: bấm Sơ đồ Canvas mở WorkflowCanvas hòa vào trang, bấm Dạng bản đồ quay lại Hub", () => {
+  it("desktop: nút Xem quy trình mở trang Quy trình, không còn sơ đồ tại chỗ", () => {
     viewport.isMobile = false;
-    renderPage(true);
+    const onNavigate = renderPage(true);
 
-    fireEvent.click(screen.getByRole("button", { name: "Sơ đồ Canvas" }));
-    expect(
-      screen.getByRole("button", { name: "Vừa khung" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Dạng bản đồ" }),
-    ).toBeInTheDocument();
-    const layoutContent = document.querySelector(
-      '[data-v2-page-content="true"]',
-    );
-    expect(layoutContent?.className).toContain("pb-0");
-
-    fireEvent.click(screen.getByRole("button", { name: "Dạng bản đồ" }));
+    expect(screen.queryByRole("button", { name: "Sơ đồ Canvas" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Xem quy trình" }));
+    expect(onNavigate).toHaveBeenLastCalledWith("workflow");
     expect(
       screen.getByText("Bản đồ phân hệ & liên kết nghiệp vụ"),
     ).toBeInTheDocument();

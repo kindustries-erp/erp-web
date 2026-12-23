@@ -100,6 +100,31 @@ Quy tắc:
 - Lõi `core/workflow`: `activeFlowId` và `onActiveFlowChange` cho host giữ luồng đang làm nổi; `WorkflowCanvasFlow.nodes` cho thẻ luôn sáng theo luồng; `WorkflowCanvasDefinition.fitMinZoom` hạ mức phóng nhỏ nhất. Không truyền thì hành vi như cũ. Thêm cho sơ đồ ma trận: `WorkflowCanvasEdge.dotted` (quan hệ cùng phân hệ, nét chấm, ưu tiên đi thẳng rồi mới ra cùng một phía chạy dọc khe cột), `WorkflowCanvasLane.headerPassThrough` (khung bao nhiều hàng con, tiêu đề không chặn mũi tên). Biến thể `SEAMLESS` không vẽ nền chấm, ô tiêu đề cột trong suốt (`toSeamlessTheme`), mép trái sơ đồ trùng mép trái nội dung trang (`canvasBounds({ flush })`, `useFitWidth(..., alignStart)`), nên dùng được ở cả giao diện sáng và tối.
 - Mở trang kèm tab hoặc tham số dùng `openAppPath` (`src/core/config/appStore/openAppPath.ts`), vì `navigate` của app store không nhận tab.
 
+### 5.x Sơ đồ công ty gọn, quy trình chi tiết theo phòng ban (KINDU-6087)
+
+- Sơ đồ công ty (tầng 1) giữ **mỗi trang một thẻ**. Kế toán và Ban giám đốc là hai cột phòng ban thường trong `ORG_DEPARTMENTS` (`ORG_ACCOUNTING_COLUMN`, `ORG_MANAGEMENT_COLUMN`), không còn cột Kế toán đứng riêng hay ô giao. Thẻ sổ ("Kế toán công ty", "Hạch toán <đơn vị>") đứng đầu ô Kế toán của mỗi hàng. Mỗi ô xếp tối đa `COMPANY_MAX_STACK` (6) thẻ; vượt thì chia cột con, hiện không ô nào vượt.
+- Muốn chi tiết thì **bấm tên cột hoặc tên hàng**: `WorkflowCanvas` nhận `headerActions` (khóa là id cột hoặc id lane, kiểu `WorkflowHeaderActions`), tên render bằng `WorkflowHeaderTitle` (liên kết thật, bấm kèm phím để trình duyệt xử lý `href`, tắt khi xuất file). `CompanyFlowPage.hook.ts` dựng từ `lane.headerId`, `lane.processGroup`, `lane.page`: cột phòng ban mở `/workflow?group=<id cột>`, hàng đơn vị mở `?group=garage|vinfast|lvl`, cột Ban giám đốc mở thẳng `/approvals`. Nhóm người xem không mở được trang nào thì tên là chữ thường. Bản điện thoại: tên nhóm là liên kết tới cùng đích.
+- Quy trình chi tiết của phòng ban công ty: `departments.process.data.ts` (`sales`, `purchasing`, `inventory`, `production`, `hr`), `group` trùng id cột, không gắn `sectionId` nên tên nhóm trên thanh bên và Trang chủ giữ hành vi cũ. `departmentProcesses.spec.ts` chặn khi một trang trong nhóm menu của phòng ban chưa có thẻ, thẻ trỏ mục menu không có, tab không có trong `PAGE_TABS`, hoặc thiếu chuỗi VI/EN.
+- Thẻ tách theo tab chỉ nằm ở tầng 2: quy trình Kế toán (Hóa đơn mua vào/bán ra, Sao kê ngân hàng/Sổ quỹ, Công nợ khách hàng/nhà cung cấp, ba báo cáo), Garage, VinFast. Danh mục tab ở `pageTabs.data.ts` (`PAGE_TABS`); thẻ tab mang tên tab, id thẻ `<bước>/<trang>:<tab>`. Câu "Tôi muốn…" trỏ cả trang (không nêu tab) thì sáng mọi thẻ tab của trang đó (`buildIntentFlows`).
+- Ban giám đốc **không duyệt hạch toán** (anh chốt 2026-12-23). `ORG_APPROVAL_SOURCES` chỉ còn Mua hàng Garage (đề nghị mua hàng, dịch vụ) và Thu chi Garage (phiếu chi), vẽ nét chấm `approve/<thẻ>` tới hộp Chờ duyệt của đơn vị. Không thêm Nhật ký chung hay Đơn mua hàng vào đây. Quyền duyệt thật trong phần mềm không đổi.
+- Tiêu đề cố định khi cuộn (đợt 4): mọi sơ đồ `fit="width"` có lớp `WorkflowFrozenHeaders` (lõi `core/workflow`, vị trí tính ở `frozenHeaders.ts`). Tên cột dính mép trên khi tiêu đề gốc cuộn khuất, tên hàng (lane có tiêu đề bên trái) dính mép trái, ô góc che phần giao; chưa cuộn thì không vẽ, tắt khi xuất file. Tên trên lớp này vẫn bấm được. Ô cố định lót `bg-background` vì bản hòa vào trang có nền tiêu đề trong suốt. Node gốc và lớp cố định dùng chung `WorkflowHeaderCells.tsx`.
+- Trang chủ, chế độ "Sơ đồ Canvas" (`HomePage.desktop.canvas.tsx`) dùng lại `useCompanyFlowPage` + `CompanyFlowPageDesktop`, tức đúng sơ đồ công ty của trang Quy trình, chỉ thêm nút "Dạng bản đồ". Không còn Xem hướng dẫn, menu chuột phải, Tải PDF ở chế độ này (vẫn có ở Bản đồ phân hệ). `data/homeCanvas.ts` không còn trang nào dùng, giữ lại vì `homeCanvas.spec.ts` đang canh `homeLayout.data.ts`.
+- Thẻ khóa (thiếu quyền, chưa hỗ trợ, `planned`) không bấm và không chọn được: không có liên kết hay nút, `aria-disabled`, `useWorkflowGraph` bỏ qua bấm.
+- Mỗi đơn vị con có thẻ ở mọi cột phòng ban (`orgStructure.spec.ts` chặn khi thiếu). `OrgUnitDepartmentDef.scope`:
+  - `own` (mặc định): trang riêng của đơn vị.
+  - `branch`: trang chung của công ty mở kèm `?branch=<branchNo>` (mã + số chi nhánh, ví dụ `PQ01`), nhãn "Theo chi nhánh". Thẻ mang `query`; `cardHref` và `onNavigate(pageId, tab, query)` (App `openPageAtTab`) ghép vào URL. Hiện có: Nhân sự cho Garage, VinFast, Lê Văn Lương.
+  - `planned`: chưa có bản theo đơn vị; thẻ khóa, lý do "Chưa tách theo đơn vị", không tính là trang mở được, không có mũi tên.
+- Rule hai chiều (anh chốt 2026-12-23): nhập ở đơn vị con thì công ty tổng hợp lại, nhập ở công ty có chọn đơn vị thì đơn vị cũng thấy. Với phân hệ dùng một bảng chung có chi nhánh, làm bằng lọc `?branch=` như Nhân sự. Lộ trình các phân hệ còn lại:
+
+| Phân hệ | Dữ liệu hiện tại | Việc cần để đạt rule hai chiều |
+| :--- | :--- | :--- |
+| Khách hàng, Nhà cung cấp | bảng chung | thêm lọc `?branch=` như Nhân sự, đổi `scope` sang `branch` |
+| Hóa đơn, Thu chi kế toán, Nhật ký | bảng chung, có chi nhánh | thêm lọc `?branch=` |
+| Đơn bán, Đơn mua, Kho, Sản xuất (công ty) | bảng chung, chưa lọc theo chi nhánh trên trang | thêm lọc `?branch=`, đổi các thẻ `planned` sang `branch` |
+| Mua hàng, Kho, Phiếu dịch vụ Garage | bảng riêng của Garage | API tổng hợp ở trang công ty |
+| Phụ tùng VinFast | bảng riêng | API tổng hợp ở trang công ty |
+
+
 ## 6. Kiểm tra
 
 - `bunx vitest run src/v2/modules/home src/v2/app/composition/Home.test.tsx`

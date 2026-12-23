@@ -28,7 +28,11 @@ export const CompanyFlowPage: React.FC<CompanyFlowPageProps> = (props) => {
       ) : isMobile ? (
         <CompanyFlowPageMobile groups={state.groups} actions={state.actions} />
       ) : (
-        <CompanyFlowPageDesktop canvas={state.canvas} actions={state.actions} />
+        <CompanyFlowPageDesktop
+          canvas={state.canvas}
+          actions={state.actions}
+          headerActions={state.headerActions}
+        />
       )}
     </V2PageLayout>
   );

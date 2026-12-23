@@ -460,10 +460,18 @@ const loadHome = () =>
 const Home = lazy(loadHome);
 const openPageFromHome = (pageId: string) =>
   useAppStore.getState().navigate(pageId as PageKey);
-const openPageAtTab = (pageId: string, tab?: string) =>
-  tab
-    ? openAppPath(pageToPath(pageId as PageKey, tab))
-    : openPageFromHome(pageId);
+const openPageAtTab = (
+  pageId: string,
+  tab?: string,
+  query?: Record<string, string>,
+) => {
+  if (!tab && !query) return openPageFromHome(pageId);
+  const [path, search = ""] = pageToPath(pageId as PageKey, tab).split("?");
+  const params = new URLSearchParams(search);
+  Object.entries(query ?? {}).forEach(([key, value]) => params.set(key, value));
+  const tail = params.toString();
+  return openAppPath(tail ? `${path}?${tail}` : path);
+};
 const loadSectionProcess = () =>
   import("@/v2/app/composition/SectionProcess").then((m) => ({
     default: m.SectionProcess,
@@ -492,7 +500,7 @@ const InvoiceDebtsPage = lazy(() =>
 
 const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   home: () => (
-    <Home onNavigate={openPageFromHome} onOpenProcess={openSectionProcess} />
+    <Home onNavigate={openPageAtTab} onOpenProcess={openSectionProcess} />
   ),
   workflow: () => (
     <SectionProcess

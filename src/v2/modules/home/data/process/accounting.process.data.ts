@@ -3,7 +3,8 @@ import type { SectionProcessDef } from "./sectionProcess.type";
 /**
  * Quy trình phân hệ Kế toán. Thêm hoặc bỏ mục trong `sec-accounting` của
  * `V2_SHELL_SECTIONS` thì sửa ở đây; `accountingProcess.spec.ts` báo lỗi khi lệch.
- * Một trang có thể nằm ở hai bước với tab hoặc mục đích khác nhau.
+ * Một trang có thể nằm ở hai bước với tab hoặc mục đích khác nhau. Trang nhiều tab tách
+ * thành mỗi tab một thẻ ở bước mà tab đó phục vụ (tab phải có trong `PAGE_TABS`).
  */
 export const ACCOUNTING_PROCESS: SectionProcessDef = {
   group: "accounting",
@@ -13,8 +14,10 @@ export const ACCOUNTING_PROCESS: SectionProcessDef = {
       id: "documents",
       status: "available",
       cards: [
-        { id: "erp-invoices", v2Id: "invoices-v2" },
+        { id: "erp-invoices", v2Id: "invoices-v2", tab: "in" },
+        { id: "erp-invoices", v2Id: "invoices-v2", tab: "out" },
         { id: "cashflow-management", tab: "bank" },
+        { id: "cashflow-management", tab: "cash" },
       ],
     },
     {
@@ -28,7 +31,10 @@ export const ACCOUNTING_PROCESS: SectionProcessDef = {
     {
       id: "netoff",
       status: "available",
-      cards: [{ id: "invoice-debts" }],
+      cards: [
+        { id: "invoice-debts", tab: "customers" },
+        { id: "invoice-debts", tab: "suppliers" },
+      ],
     },
     {
       id: "posting",
@@ -43,7 +49,9 @@ export const ACCOUNTING_PROCESS: SectionProcessDef = {
       id: "reports",
       status: "available",
       cards: [
-        { id: "financial-statements-finance" },
+        { id: "financial-statements-finance", tab: "trial-balance" },
+        { id: "financial-statements-finance", tab: "b02" },
+        { id: "financial-statements-finance", tab: "b01" },
         { id: "cashflow-management", tab: "b03" },
       ],
     },

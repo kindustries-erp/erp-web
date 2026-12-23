@@ -12,11 +12,8 @@ import { cn } from "@/v2/shared/utils/cn";
 
 import { canvasBounds } from "./canvasBounds";
 import { buildToolbarFlows, buildToolbarLabels } from "./canvasToolbarProps";
-import {
-  FitOnResize,
-  FitWidthOnResize,
-  useFitWidth,
-} from "./WorkflowCanvasFit";
+import { useFitWidth } from "./WorkflowCanvasFit";
+import { WorkflowViewportAids } from "./WorkflowViewportAids";
 import { useRevealFocusedCard } from "./useRevealFocusedCard";
 import { useWorkflowGraph } from "./useWorkflowGraph";
 import type { WorkflowBounds } from "./useWorkflowExport";
@@ -77,6 +74,7 @@ function CanvasFrame({
   showRead = false,
   onToggleRead = noop,
   cardActions,
+  headerActions,
   onCardContextMenu,
   toolbarActions,
   fit = "frame",
@@ -104,6 +102,7 @@ function CanvasFrame({
       exportMode,
       theme,
       cardActions,
+      headerActions,
       activeFlowId,
       onActiveFlowChange,
     });
@@ -223,15 +222,16 @@ function CanvasFrame({
             {!isSeamless && (
               <Background gap={24} size={1} color={theme.canvas.dots} />
             )}
-            {isWidthFit ? (
-              <FitWidthOnResize
-                bounds={bounds}
-                minZoom={canvas.fitMinZoom}
-                alignStart={isSeamless}
-              />
-            ) : (
-              <FitOnResize canvasId={canvas.id} />
-            )}
+            <WorkflowViewportAids
+              canvas={canvas}
+              t={t}
+              showRead={showRead}
+              headerActions={headerActions}
+              bounds={bounds}
+              widthFit={isWidthFit}
+              alignStart={isSeamless}
+              frozen={!exportMode}
+            />
           </ReactFlow>
         </WorkflowThemeContext.Provider>
       </div>

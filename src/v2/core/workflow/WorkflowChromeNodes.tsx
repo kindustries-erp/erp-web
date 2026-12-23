@@ -2,7 +2,11 @@ import React from "react";
 import { type NodeProps } from "@xyflow/react";
 
 import { LANE_HEADER_LEFT, LANE_HEADER_TOP } from "./canvasHeaderRects";
-import { WORKFLOW_ICONS } from "./workflowIcons";
+import {
+  ColumnHeaderCell,
+  CornerHeaderCell,
+  LaneHeaderBar,
+} from "./WorkflowHeaderCells";
 import { useWorkflowThemeContext } from "./useWorkflowTheme";
 import type {
   WorkflowColumnNode as ColumnNodeType,
@@ -18,7 +22,6 @@ export function WorkflowLaneNode({
 }: NodeProps<LaneNodeType>) {
   const tone = useWorkflowThemeContext().tones[data.tone];
   const isLeft = data.headerSide === "left";
-  const Icon = data.icon ? WORKFLOW_ICONS[data.icon] : undefined;
 
   return (
     <div
@@ -35,30 +38,17 @@ export function WorkflowLaneNode({
         pointerEvents: "none",
       }}
     >
-      <div
+      <LaneHeaderBar
+        title={data.title}
+        tone={data.tone}
+        icon={data.icon}
+        action={data.action}
         style={{
           flex: isLeft
             ? `0 0 ${data.headerWidth ?? LANE_HEADER_LEFT}px`
             : `0 0 ${LANE_HEADER_TOP}px`,
-          backgroundColor: tone.header,
-          color: tone.text,
-          borderLeft: `4px solid ${tone.accent}`,
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-          padding: "6px 10px",
-          fontSize: 13,
-          fontWeight: 700,
-          textTransform: "uppercase",
-          letterSpacing: 0.3,
-          lineHeight: 1.25,
         }}
-      >
-        {Icon && (
-          <Icon size={16} strokeWidth={2.25} style={{ flexShrink: 0 }} />
-        )}
-        <span>{data.title}</span>
-      </div>
+      />
     </div>
   );
 }
@@ -80,22 +70,7 @@ export function WorkflowColumnNode({
         pointerEvents: "none",
       }}
     >
-      <div
-        style={{
-          textAlign: "center",
-          fontSize: 12,
-          fontWeight: 700,
-          color: header.text,
-          padding: "12px 6px",
-          border: `1px solid ${header.border}`,
-          borderBottom: `2px solid ${header.borderStrong}`,
-          backgroundColor: header.background,
-          textTransform: "uppercase",
-          letterSpacing: 0.3,
-        }}
-      >
-        {data.title}
-      </div>
+      <ColumnHeaderCell title={data.title} action={data.action} />
     </div>
   );
 }
@@ -106,29 +81,7 @@ export function WorkflowCornerNode({
   width,
   height,
 }: NodeProps<CornerNodeType>) {
-  const { header } = useWorkflowThemeContext();
-  return (
-    <div
-      style={{
-        width,
-        height,
-        boxSizing: "border-box",
-        border: `1px solid ${header.border}`,
-        backgroundColor: header.background,
-        color: header.text,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 6,
-        fontSize: 12,
-        fontWeight: 700,
-        textAlign: "center",
-        pointerEvents: "none",
-      }}
-    >
-      {data.title}
-    </div>
-  );
+  return <CornerHeaderCell title={data.title} style={{ width, height }} />;
 }
 
 /** Khối tiêu đề + mô tả, chỉ hiện trong lúc xuất PNG/PDF. */

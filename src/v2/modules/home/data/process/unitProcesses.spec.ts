@@ -37,7 +37,10 @@ describe("quy trình con của đơn vị", () => {
       expect(def, unit.id).toBeTruthy();
       expect(def?.sectionId, unit.id).toBe(unit.sectionId);
       expect(def?.titleKey).toBe(`v2.home.company.org.units.${unit.id}.lane`);
-      for (const dept of unit.departments)
+      // Bản theo chi nhánh và phân hệ chưa tách chỉ có trên sơ đồ công ty, chưa vào quy trình con.
+      for (const dept of unit.departments.filter(
+        (d) => (!d.scope || d.scope === "own") && d.column !== "management",
+      ))
         expect(def?.departments, `${unit.id}:${dept.id}`).toContain(dept.id);
     }
   });
@@ -109,8 +112,10 @@ describe("quy trình con của đơn vị", () => {
       "supply/garage-stock-vouchers",
     ]);
     // Thu chi (Kế toán đơn vị): bước trước không có thẻ cùng phòng ban nên nhận từ mọi thẻ.
-    expect(into("payment/cashflow-garage")).toEqual([
+    expect(into("payment/cashflow-garage:vouchers")).toEqual([
+      "repair/cases-garage:workshop",
       "repair/garage-stock-balances",
+      "repair/garage-stock-balances:invoice-stock",
     ]);
   });
 

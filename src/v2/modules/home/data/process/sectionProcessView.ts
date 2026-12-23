@@ -4,6 +4,7 @@ import type {
 } from "@/v2/core/workflow";
 import type { HomeViewCard } from "../homeWorkflowView";
 import type { SectionProcessCard } from "./buildSectionProcess";
+import { findPageTabByKey, pageTabLabelKey } from "./pageTabs.data";
 import type { SectionProcessCanvas } from "./sectionProcessCanvas";
 
 type Translate = (
@@ -11,19 +12,28 @@ type Translate = (
   options?: string | Record<string, unknown>,
 ) => string;
 
-/** Đường dẫn của thẻ; có tab thì thay tham số `tab` sẵn có của mục menu. */
+/** Đường dẫn của thẻ; có tab thì thay tham số `tab` sẵn có của mục menu, `query` ghi thêm. */
 export function cardHref(
-  card: Pick<SectionProcessCard, "tab" | "target">,
+  card: Pick<SectionProcessCard, "tab" | "target"> & {
+    query?: Record<string, string>;
+  },
 ): string {
-  if (!card.tab) return card.target.href;
+  const extra = Object.entries(card.query ?? {});
+  if (!card.tab && extra.length === 0) return card.target.href;
   const [path, search = ""] = card.target.href.split("?");
   const params = new URLSearchParams(search);
-  params.set("tab", card.tab);
+  if (card.tab) params.set("tab", card.tab);
+  for (const [key, value] of extra) params.set(key, value);
   return `${path}?${params.toString()}`;
 }
 
-export const cardLabel = (card: SectionProcessCard, t: Translate): string =>
-  t(card.target.labelKey, card.target.fallback);
+/** Thẻ của một tab đã khai báo trong `PAGE_TABS` thì mang tên tab, không thì tên trang. */
+export const cardLabel = (card: SectionProcessCard, t: Translate): string => {
+  const tab = findPageTabByKey(card.target.id, card.tab);
+  return tab
+    ? t(pageTabLabelKey(tab), tab.fallback)
+    : t(card.target.labelKey, card.target.fallback);
+};
 
 /** Thẻ theo kiểu `HomeWorkflowCard` dùng; `id` là khóa thẻ (trang + tab). */
 export const toViewCard = (

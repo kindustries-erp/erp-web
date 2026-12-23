@@ -5,8 +5,12 @@ export interface CompanyFlowPageProps {
   sections: HomeMenuSection[];
   isAdmin: boolean;
   isImpersonating: boolean;
-  /** Mở trang theo id mục menu, kèm tab nếu có. */
-  onNavigate: (pageId: string, tab?: string) => void;
+  /** Mở trang theo id mục menu, kèm tab và tham số URL thêm (ví dụ `branch`) nếu có. */
+  onNavigate: (
+    pageId: string,
+    tab?: string,
+    query?: Record<string, string>,
+  ) => void;
   /** Mở trang quy trình chi tiết của một phân hệ (tầng 2). */
   onOpenProcess: (group: string) => void;
 }

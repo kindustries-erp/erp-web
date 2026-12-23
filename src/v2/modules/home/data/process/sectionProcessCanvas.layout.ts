@@ -5,6 +5,7 @@ import {
   type WorkflowCanvasTone,
 } from "@/v2/core/workflow";
 import type { SectionProcessCard } from "./buildSectionProcess";
+import { findPageTabByKey, pageTabLabelKey } from "./pageTabs.data";
 
 export const PROCESS_HEADER_WIDTH = 100;
 const HEADER_HEIGHT = 48;
@@ -25,10 +26,13 @@ export const processText = (
   fallback: string,
 ): WorkflowCanvasText => ({ key: `v2.home.process.${key}`, fallback });
 
-export const cardTitle = (card: SectionProcessCard): WorkflowCanvasText => ({
-  key: card.target.labelKey,
-  fallback: card.target.fallback,
-});
+/** Thẻ của một tab đã khai báo trong `PAGE_TABS` thì mang tên tab, không thì tên trang. */
+export const cardTitle = (card: SectionProcessCard): WorkflowCanvasText => {
+  const tab = findPageTabByKey(card.target.id, card.tab);
+  return tab
+    ? { key: pageTabLabelKey(tab), fallback: tab.fallback }
+    : { key: card.target.labelKey, fallback: card.target.fallback };
+};
 
 type Nodes = WorkflowCanvasDefinition["nodes"];
 type Node = Nodes[number];

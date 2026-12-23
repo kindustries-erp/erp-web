@@ -90,8 +90,15 @@ export function buildIntentFlows(
   const flows: WorkflowCanvasFlow[] = [];
   for (const intent of intents) {
     const keys = new Set(intent.targets.map((target) => target.key));
+    // Câu trỏ tới cả trang (không nêu tab) thì sáng mọi thẻ tab của trang đó.
+    const pages = new Set(
+      intent.targets.filter((t) => !t.tab).map((t) => defId(t)),
+    );
     const lit = new Set(
-      nodeIds.filter((id) => keys.has(cards.get(id)?.key ?? "")),
+      nodeIds.filter((id) => {
+        const card = cards.get(id);
+        return card && (keys.has(card.key) || pages.has(defId(card)));
+      }),
     );
     // Trang đích nằm ở phân hệ nguồn (ví dụ đề nghị mua của Garage): sáng thẻ nguồn đó.
     for (const target of intent.targets) {

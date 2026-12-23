@@ -8,7 +8,10 @@ import {
 import { buildCanvasEdges, buildCanvasRouting } from "./canvasEdges";
 import { buildCanvasNodes } from "./canvasNodes";
 import { computeFocus, type WorkflowFocus } from "./workflowFocus";
-import type { WorkflowCardActions } from "./workflowCardAction.type";
+import type {
+  WorkflowCardActions,
+  WorkflowHeaderActions,
+} from "./workflowCardAction.type";
 import type { WorkflowTheme } from "./workflowTheme";
 import type { WorkflowCanvasDefinition } from "./workflowTypes";
 
@@ -36,6 +39,7 @@ interface UseWorkflowGraphInput {
   theme: WorkflowTheme;
   /** Nút mở trang hoặc ổ khóa trên từng thẻ. */
   cardActions?: WorkflowCardActions;
+  headerActions?: WorkflowHeaderActions;
   /** Luồng đang làm nổi do host giữ; `undefined` thì sơ đồ tự giữ như cũ. */
   activeFlowId?: string | null;
   onActiveFlowChange?: (flowId: string | null) => void;
@@ -49,6 +53,7 @@ export function useWorkflowGraph({
   exportMode,
   theme,
   cardActions,
+  headerActions,
   activeFlowId,
   onActiveFlowChange,
 }: UseWorkflowGraphInput) {
@@ -143,6 +148,7 @@ export function useWorkflowGraph({
         focusResult,
         focus,
         cardActions,
+        headerActions,
       }),
     [
       canvas,
@@ -154,6 +160,7 @@ export function useWorkflowGraph({
       focusResult,
       focus,
       cardActions,
+      headerActions,
     ],
   );
 
@@ -207,11 +214,13 @@ export function useWorkflowGraph({
   const handleNodeClick = useCallback<NodeMouseHandler>(
     (_, node) => {
       if (node.type !== "workflow-card") return;
+      // Thẻ khóa không nhận bấm: không chọn, không làm sáng đường đi.
+      if (cardActions?.[node.id]?.locked) return;
       // Bấm lại đúng thẻ đang chọn thì bỏ chọn.
       const same = focus?.kind === "node" && focus.id === node.id;
       updateFocus(same ? null : { kind: "node", id: node.id });
     },
-    [focus, updateFocus],
+    [focus, updateFocus, cardActions],
   );
 
   const handlePaneClick = useCallback(() => updateFocus(null), [updateFocus]);

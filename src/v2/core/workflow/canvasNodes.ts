@@ -9,7 +9,10 @@ import type {
   WorkflowHeadingNode as HeadingNode,
   WorkflowLaneNode as LaneNode,
 } from "./WorkflowNodeCard";
-import type { WorkflowCardActions } from "./workflowCardAction.type";
+import type {
+  WorkflowCardActions,
+  WorkflowHeaderActions,
+} from "./workflowCardAction.type";
 import {
   isNodeDimmed,
   type FocusResult,
@@ -38,6 +41,7 @@ export interface BuildCanvasNodesInput {
   focusResult: FocusResult;
   focus: WorkflowFocus;
   cardActions?: WorkflowCardActions;
+  headerActions?: WorkflowHeaderActions;
 }
 
 /** Dựng toàn bộ node xyflow: lane, cột, ô góc, tiêu đề (khi xuất file) và thẻ. */
@@ -51,6 +55,7 @@ export function buildCanvasNodes({
   focusResult,
   focus,
   cardActions,
+  headerActions,
 }: BuildCanvasNodesInput): Node[] {
   const bounds = canvasBounds(canvas, { withHeading: true, showRead });
 
@@ -110,6 +115,7 @@ export function buildCanvasNodes({
         icon: lane.icon,
         headerSide: resolveLaneHeaderSide(lane),
         headerWidth: lane.headerWidth,
+        action: exportMode ? undefined : headerActions?.[lane.id],
       },
       selectable: false,
       draggable: false,
@@ -125,7 +131,10 @@ export function buildCanvasNodes({
       width: column.width,
       height: column.height,
       zIndex: Z_LANE,
-      data: { title: t(column.title.key, column.title.fallback) },
+      data: {
+        title: t(column.title.key, column.title.fallback),
+        action: exportMode ? undefined : headerActions?.[column.id],
+      },
       selectable: false,
       draggable: false,
       focusable: false,
