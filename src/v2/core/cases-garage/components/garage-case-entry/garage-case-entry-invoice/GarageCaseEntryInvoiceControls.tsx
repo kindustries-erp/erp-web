@@ -42,7 +42,7 @@ export function GarageCaseEntryInvoiceControls({
       )
     : t(
         "v2.garageCaseEntry.wantsInvoiceHint",
-        "Tự bật khi có hạng mục nhập thuế suất",
+        "Tự bật khi có hạng mục nhập thuế suất. Đã bật thì mọi hạng mục phải có thuế suất",
       );
   return (
     <V2Stack gap="sm" className="flex-row flex-wrap items-center gap-x-6">

@@ -85,6 +85,7 @@ export const v2Vi = {
         accounts: "Hệ thống tài khoản",
         postingRules: "Quy tắc hạch toán",
         journalV2: "Nhật ký chung (v2)",
+        financialStatementsV2: "Báo cáo tài chính (v2)",
         erpEmployees: "Nhân sự",
         attachments: "Tệp đính kèm",
         emailInbox: "Hộp thư",

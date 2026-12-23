@@ -6,6 +6,8 @@ export interface GarageItemOption {
   unit?: string | null;
   /** Loại hàng theo tiền tố mã: DV (dịch vụ), PT, VT, VF... */
   itemType?: string | null;
+  /** Dịch vụ gia công ngoài (GCN). */
+  isOutsourced?: boolean;
   /** Đơn giá bán theo danh mục; `null` là chưa có giá. */
   unitPrice?: number | null;
   /** Giá mua theo danh mục (giá vốn); `null` là chưa có giá. */

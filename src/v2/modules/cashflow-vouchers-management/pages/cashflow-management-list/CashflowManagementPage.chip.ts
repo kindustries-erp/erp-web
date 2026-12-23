@@ -116,6 +116,16 @@ export function buildCashflowTabChipStats(
         )
       : buildGroupRows(t(groupKey), cashIn, cashOut, t);
 
+  // Khoản trả trước / nhận trước còn chờ hóa đơn (đếm trên mọi nguồn trong phạm vi xem).
+  const pending = stats.groups.invoiceStatusCount?.PENDING ?? 0;
+  if (pending > 0) {
+    tooltipRows.push({
+      label: t("v2.cashflowVouchers.invoiceStatus.PENDING"),
+      value: `${pending} ${txSuffix}`,
+      tone: "warning",
+    });
+  }
+
   return {
     badgeCount: count,
     badgeCountSuffix: txSuffix,

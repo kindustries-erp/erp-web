@@ -1,6 +1,10 @@
 import { formatDateTimeParts } from "@/v2/shared/components/atoms/v2-table-date-cell";
 import { formatV2Phone } from "@/v2/shared/utils/v2Phone";
-import type { GarageCaseDetail, GarageCaseLine } from "../../cases";
+import type {
+  GarageCaseDetail,
+  GarageCaseLine,
+  GarageCaseOrigin,
+} from "../../cases";
 import { splitGarageQuoteLines } from "../garage-case-quote/garage-quote-lines-table";
 
 const num = (value: number | null | undefined) => value ?? 0;
@@ -44,10 +48,28 @@ const lineAmount = (line: GarageCaseLine) =>
 const lineAfterDiscount = (line: GarageCaseLine) =>
   lineAmount(line) - num(line.lineDiscountAmount);
 
-/** Giá vốn đơn vị: tổng giá vốn chia số lượng; thiếu thì dùng giá vốn đơn vị đang lưu. */
-export const unitCostOf = (line: GarageCaseLine): number | null => {
-  if (line.totalCost && line.quantity) return line.totalCost / line.quantity;
-  return line.partsCost || null;
+/**
+ * Tổng giá vốn của dòng, khớp `lineCost` ở API: `partsCost` của phiếu nhập ở ERP (NATIVE) là tổng vốn,
+ * của phiếu KGara là đơn giá vốn. Chưa có giá vốn thì `null`.
+ */
+export const totalCostOf = (
+  line: GarageCaseLine,
+  origin: GarageCaseOrigin,
+): number | null => {
+  if (line.totalCost) return line.totalCost;
+  if (!line.partsCost) return null;
+  return origin === "NATIVE"
+    ? line.partsCost
+    : line.partsCost * (line.quantity || 1);
+};
+
+/** Giá vốn đơn vị: tổng giá vốn chia số lượng. */
+export const unitCostOf = (
+  line: GarageCaseLine,
+  origin: GarageCaseOrigin,
+): number | null => {
+  const total = totalCostOf(line, origin);
+  return total === null ? null : total / (line.quantity || 1);
 };
 
 export interface GaragePrintLineRow {
@@ -64,6 +86,9 @@ export interface GaragePrintLineRow {
   taxRate: number | null;
   unitCost: number | null;
   totalCost: number | null;
+  isOutsourced: boolean;
+  /** Tiền gia công ngoài (GCN) của dòng. */
+  outsourceCost: number | null;
 }
 
 export interface GaragePrintLineGroup {
@@ -71,9 +96,13 @@ export interface GaragePrintLineGroup {
   amount: number;
   afterDiscount: number;
   totalCost: number;
+  outsourceCost: number;
 }
 
-function toGroup(lines: GarageCaseLine[]): GaragePrintLineGroup {
+function toGroup(
+  lines: GarageCaseLine[],
+  origin: GarageCaseOrigin,
+): GaragePrintLineGroup {
   return {
     rows: lines.map((line, index) => ({
       key: line.id,
@@ -87,12 +116,15 @@ function toGroup(lines: GarageCaseLine[]): GaragePrintLineGroup {
       discountRate: line.lineDiscountRate,
       afterDiscount: lineAfterDiscount(line),
       taxRate: line.taxRate,
-      unitCost: unitCostOf(line),
-      totalCost: line.totalCost || null,
+      unitCost: unitCostOf(line, origin),
+      totalCost: totalCostOf(line, origin),
+      isOutsourced: line.isOutsourced ?? false,
+      outsourceCost: line.outsourceCost || null,
     })),
     amount: sum(lines, lineAmount),
     afterDiscount: sum(lines, lineAfterDiscount),
-    totalCost: sum(lines, (line) => num(line.totalCost)),
+    totalCost: sum(lines, (line) => num(totalCostOf(line, origin))),
+    outsourceCost: sum(lines, (line) => num(line.outsourceCost)),
   };
 }
 
@@ -149,8 +181,8 @@ export function buildGarageRepairQuotePrint(record: GarageCaseDetail) {
   const { services, parts } = splitGarageQuoteLines(record.services);
   return {
     party: buildGaragePrintParty(record),
-    services: toGroup(services),
-    parts: toGroup(parts),
+    services: toGroup(services, record.origin),
+    parts: toGroup(parts, record.origin),
     totals: buildTotals(record, [...services, ...parts]),
   };
 }
@@ -158,6 +190,8 @@ export function buildGarageRepairQuotePrint(record: GarageCaseDetail) {
 /** Dữ liệu bản in Lợi nhuận dự kiến; giá trị trống tính là 0 khi cộng trừ. */
 export function buildGarageExpectedProfitPrint(record: GarageCaseDetail) {
   const { services, parts } = splitGarageQuoteLines(record.services);
+  const serviceGroup = toGroup(services, record.origin);
+  const partGroup = toGroup(parts, record.origin);
   const quote = record.quoteDetail;
   const totals = buildTotals(record, [...services, ...parts]);
   const afterDiscount =
@@ -169,19 +203,31 @@ export function buildGarageExpectedProfitPrint(record: GarageCaseDetail) {
     broker: num(quote?.brokerCommissionAmount),
   };
   const costs = {
-    partsInCase: sum(parts, (line) => num(line.totalCost)),
+    partsInCase: partGroup.totalCost,
+    /** Giá vốn dịch vụ không đánh dấu GCN (dòng GCN đã nằm ở `outsource`). */
+    servicesInCase: sum(services, (line) =>
+      line.isOutsourced ? 0 : num(totalCostOf(line, record.origin)),
+    ),
     partsOutside: num(quote?.externalPartsCost),
-    outsource: num(quote?.outsourceLaborCost),
+    outsource:
+      serviceGroup.outsourceCost +
+      partGroup.outsourceCost +
+      num(quote?.outsourceLaborCost) +
+      num(record.unallocatedOutsourceCost),
   };
-  const totalCost = costs.partsInCase + costs.partsOutside + costs.outsource;
+  const totalCost =
+    costs.partsInCase +
+    costs.servicesInCase +
+    costs.partsOutside +
+    costs.outsource;
   const profit =
     afterDiscount -
     (commissions.general + commissions.insurer + commissions.broker) -
     totalCost;
   return {
     party: buildGaragePrintParty(record),
-    services: toGroup(services),
-    parts: toGroup(parts),
+    services: serviceGroup,
+    parts: partGroup,
     totals: {
       amount: totals.subtotal,
       discount: totals.discount,

@@ -88,56 +88,42 @@ describe("buildGarageCaseDrawerActions", () => {
 });
 
 describe("buildGarageCaseDrawerPrintItems", () => {
-  it("phiếu xe bảo hiểm có thêm Quyết toán lệnh, kể cả khi đang nhập", () => {
-    const print = { onPrint: vi.fn(), insurance: true };
-    const viewing = buildGarageCaseDrawerPrintItems(t, print, false) ?? [];
-    expect(viewing.map((item) => item.label)).toEqual([
-      "Báo giá sửa chữa",
-      "Quyết toán lệnh",
-      "Lợi nhuận dự kiến",
-      "Xuất Excel báo giá",
-    ]);
-    viewing[1].onClick?.();
-    expect(print.onPrint).toHaveBeenCalledWith(
-      GarageCasePrintKind.INSURANCE_SETTLEMENT,
-    );
-    const editing = buildGarageCaseDrawerPrintItems(t, print, true) ?? [];
-    expect(editing.map((item) => item.label)).toEqual([
-      "Báo giá sửa chữa",
-      "Quyết toán lệnh",
-    ]);
-  });
+  const labels = (
+    ...args: Parameters<typeof buildGarageCaseDrawerPrintItems>
+  ) => buildGarageCaseDrawerPrintItems(...args)?.map((item) => item.label);
 
-  it("đang xem có hai mục in và mục xuất Excel, bấm gọi đúng loại", () => {
+  it("đang báo giá: có báo giá, Excel và lợi nhuận, chưa có Quyết toán lệnh", () => {
     const print = { onPrint: vi.fn() };
-    const items = buildGarageCaseDrawerPrintItems(t, print, false) ?? [];
+    const items =
+      buildGarageCaseDrawerPrintItems(t, print, false, "QUOTED") ?? [];
     expect(items.map((item) => item.label)).toEqual([
       "Báo giá sửa chữa",
-      "Lợi nhuận dự kiến",
       "Xuất Excel báo giá",
+      "Lợi nhuận dự kiến",
     ]);
     items.forEach((item) => item.onClick?.());
-    expect(print.onPrint).toHaveBeenNthCalledWith(
-      1,
+    expect(print.onPrint.mock.calls.map(([kind]) => kind)).toEqual([
       GarageCasePrintKind.REPAIR_QUOTE,
-    );
-    expect(print.onPrint).toHaveBeenNthCalledWith(
-      2,
-      GarageCasePrintKind.EXPECTED_PROFIT,
-    );
-    expect(print.onPrint).toHaveBeenNthCalledWith(
-      3,
       GarageCasePrintKind.REPAIR_QUOTE_EXCEL,
-    );
+      GarageCasePrintKind.EXPECTED_PROFIT,
+    ]);
   });
 
-  it("đang nhập chỉ có Báo giá sửa chữa (in từ bản nháp); không truyền print thì không có menu", () => {
-    const print = { onPrint: vi.fn() };
-    const items = buildGarageCaseDrawerPrintItems(t, print, true) ?? [];
-    expect(items.map((item) => item.label)).toEqual(["Báo giá sửa chữa"]);
-    expect(
-      buildGarageCaseDrawerPrintItems(t, undefined, false),
-    ).toBeUndefined();
+  it("Hoàn thành: mọi xe có Quyết toán lệnh và Excel quyết toán, không còn báo giá", () => {
+    expect(labels(t, { onPrint: vi.fn() }, false, "COMPLETED")).toEqual([
+      "Quyết toán lệnh",
+      "Xuất Excel quyết toán",
+      "Lợi nhuận dự kiến",
+    ]);
+  });
+
+  it("đang nhập chỉ có bản in từ bản nháp; không truyền print thì không có menu", () => {
+    const onPrint = vi.fn();
+    expect(labels(t, { onPrint }, true)).toEqual(["Báo giá sửa chữa"]);
+    expect(labels(t, { onPrint }, true, "COMPLETED")).toEqual([
+      "Quyết toán lệnh",
+    ]);
+    expect(labels(t, undefined, false, "QUOTED")).toBeUndefined();
   });
 });
 

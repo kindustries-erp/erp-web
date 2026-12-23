@@ -37,15 +37,18 @@ describe("nhãn dòng tiền", () => {
     ).toEqual({ note: "mới", partnerId: null });
   });
 
-  it("cờ hóa đơn: chưa xác định là null, đổi thì gửi đúng giá trị", () => {
-    expect(initial.hasInvoice).toBeNull();
+  it("trạng thái hóa đơn: dòng cũ suy từ hasInvoice, đổi thì gửi invoiceStatus", () => {
+    expect(initial.invoiceStatus).toBeNull();
     expect(
-      toCashflowLabelPayload(initial, { ...initial, hasInvoice: false }),
-    ).toEqual({ hasInvoice: false });
-    const withInvoice = { ...initial, hasInvoice: true };
+      toCashflowLabelDraft({ ...record, hasInvoice: true }).invoiceStatus,
+    ).toBe("HAS");
     expect(
-      toCashflowLabelPayload(withInvoice, { ...initial, hasInvoice: null }),
-    ).toEqual({ hasInvoice: null });
+      toCashflowLabelPayload(initial, { ...initial, invoiceStatus: "PENDING" }),
+    ).toEqual({ invoiceStatus: "PENDING" });
+    const withInvoice = { ...initial, invoiceStatus: "HAS" as const };
+    expect(
+      toCashflowLabelPayload(withInvoice, { ...initial, invoiceStatus: null }),
+    ).toEqual({ invoiceStatus: null });
   });
 
   it("đối tượng lấy từ hóa đơn thì không tạo được payload", () => {
@@ -57,14 +60,20 @@ describe("nhãn dòng tiền", () => {
     ).toBeNull();
   });
 
-  it("đổi phân loại mà mục đích cũ không hợp lệ thì bỏ mục đích", () => {
-    const next = applyCashflowLabelPatch(initial, {
-      classification: "FINANCING",
-    });
-    expect(next.purpose).toBeNull();
+  it("nhóm tự suy theo mục đích, chỉ gửi mục đích", () => {
+    const next = applyCashflowLabelPatch(initial, { purpose: "LOAN" });
+    expect(next.classification).toBe("FINANCING");
     expect(toCashflowLabelPayload(initial, next)).toEqual({
-      cashflowClassification: "FINANCING",
-      cashflowPurpose: null,
+      cashflowPurpose: "LOAN",
     });
+  });
+
+  it("mục đích sai chiều thì bỏ", () => {
+    const next = applyCashflowLabelPatch(
+      initial,
+      { purpose: "CUSTOMER_PAYMENT" },
+      "OUT",
+    );
+    expect(next.purpose).toBeNull();
   });
 });

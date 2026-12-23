@@ -208,7 +208,7 @@ describe("useGarageCaseInvoiceLines", () => {
     );
   });
 
-  it("bật chế độ khi chưa có dòng nào thì tự điền từ dịch vụ thực làm, chưa lưu", async () => {
+  it("bật chế độ khi chưa có dòng nào thì để bảng trống; bấm Sao chép mới điền từ dịch vụ thực làm", async () => {
     vi.mocked(caseInvoiceLinesApi.list).mockResolvedValue({
       items: [],
       summary: { ...summary, enabled: false, lineCount: 0, total: 0 },
@@ -232,6 +232,12 @@ describe("useGarageCaseInvoiceLines", () => {
       wrapper,
     });
     act(() => result.current.section.onToggle(true));
+    await waitFor(() => expect(result.current.section.loading).toBe(false));
+    expect(result.current.section.drafts).toHaveLength(0);
+    expect(result.current.section.saveBlocked).toBe(true);
+    expect(caseInvoiceLinesApi.draftFromActual).not.toHaveBeenCalled();
+
+    act(() => result.current.section.onCopyFromActual());
     await waitFor(() =>
       expect(result.current.section.drafts[0]?.productName).toBe("Công"),
     );

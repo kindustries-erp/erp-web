@@ -5,13 +5,13 @@ import { useT } from "@/core/i18n";
 import { useTableColumnState } from "@/shared/hooks/useTableColumnState";
 import { filterClientItems } from "@/shared/components/DataTable";
 import {
-  bankStatementApi,
-  type ErpCashBook,
-} from "@/modules/bank-statements/api/bankStatementApi";
+  financeMastersApi,
+  type FinanceCashBook,
+} from "@/modules/settings/api/financeMastersApi";
 import { getBranchesApi } from "@/modules/branches/api/branchApi";
 import toast from "react-hot-toast";
 
-export interface NormalizedCashBook extends ErpCashBook {
+export interface NormalizedCashBook extends FinanceCashBook {
   branchName?: string;
 }
 
@@ -20,8 +20,10 @@ export function useCashFundLogic() {
   const t = useT();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState<ErpCashBook | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<ErpCashBook | null>(null);
+  const [editingItem, setEditingItem] = useState<FinanceCashBook | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<FinanceCashBook | null>(
+    null,
+  );
   const [deleting, setDeleting] = useState(false);
 
   const [page, setPage] = useState(1);
@@ -44,7 +46,7 @@ export function useCashFundLogic() {
     refetch,
   } = useQuery({
     queryKey: ["cash-books"],
-    queryFn: () => bankStatementApi.getCashBooks(),
+    queryFn: () => financeMastersApi.getCashBooks(),
   });
 
   const { data: branches = [] } = useQuery({
@@ -97,7 +99,7 @@ export function useCashFundLogic() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      await bankStatementApi.deleteCashBook(deleteTarget.id);
+      await financeMastersApi.deleteCashBook(deleteTarget.id);
       refetch();
       toast.success(
         t("settings.deleteCashFundSuccess", "Xóa sổ quỹ thành công"),
@@ -115,7 +117,7 @@ export function useCashFundLogic() {
     setDrawerOpen(true);
   }, []);
 
-  const handleEdit = useCallback((item: ErpCashBook) => {
+  const handleEdit = useCallback((item: FinanceCashBook) => {
     setEditingItem(item);
     setDrawerOpen(true);
   }, []);

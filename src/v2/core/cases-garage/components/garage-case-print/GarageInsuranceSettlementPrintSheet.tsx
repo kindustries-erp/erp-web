@@ -21,7 +21,7 @@ export interface GarageInsuranceSettlementPrintSheetProps {
   invoiceLines?: readonly GarageCaseInvoiceLine[];
 }
 
-/** Bản in A4 "Quyết toán lệnh" của phiếu xe bảo hiểm (cùng đầu trang, font với Báo giá sửa chữa). */
+/** Bản in A4 "Quyết toán lệnh" của phiếu; xe thường thì phần bảo hiểm bằng 0 (cùng đầu trang, font với Báo giá sửa chữa). */
 export const GarageInsuranceSettlementPrintSheet = React.forwardRef<
   HTMLDivElement,
   GarageInsuranceSettlementPrintSheetProps

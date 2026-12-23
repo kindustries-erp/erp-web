@@ -35,6 +35,10 @@ export {
   CasesGarageDetailDrawer as GarageCaseDetailDrawer,
 } from "./drawers/CasesGarageDetailDrawer";
 export {
+  GarageCaseEinvoiceModal,
+  GarageCaseEinvoicePickModal,
+} from "./components/garage-case-einvoice-panel";
+export {
   useCaseDetailQuery,
   useCaseTraceabilityQuery,
 } from "./api/queries/useCaseDetailQueries";

@@ -3,18 +3,18 @@ import {
   Copy,
   Eye,
   FileCheck2,
-  FileSpreadsheet,
   Network,
   Pencil,
   PictureInPicture2,
-  Printer,
   Scale,
   SlidersHorizontal,
   Users,
 } from "lucide-react";
 import type { V2RowActionGroup } from "@/v2/shared/types/v2-table";
 import type { GarageCaseListItem } from "../../cases";
-import { GarageCasePrintKind } from "../garage-case-print/garageCasePrint.type";
+import type { GarageCasePrintKind } from "../garage-case-print/garageCasePrint.type";
+import { buildGarageCaseEinvoiceActionGroups } from "./GarageCasesTable.einvoice-action";
+import { buildGarageCasePrintActionGroups } from "./GarageCasesTable.print-action";
 import type { GarageCaseTranslate } from "./GarageCaseColumns.type";
 
 /** Module bơm thao tác mở drawer; core không giữ trạng thái và không gọi API. */
@@ -37,8 +37,10 @@ export interface GarageCaseRowActionContext {
   onReconcile?: (item: GarageCaseListItem) => void;
   /** Có quyền tạo phiếu (khóa mục Nhân bản khi không có). */
   canCreate?: boolean;
-  /** In báo giá sửa chữa hoặc lợi nhuận dự kiến trực tiếp từ dòng. */
+  /** In hoặc xuất chứng từ trực tiếp từ dòng; mục hiện theo trạng thái phiếu. */
   onPrint?: (item: GarageCaseListItem, kind: GarageCasePrintKind) => void;
+  /** Mở hóa đơn nháp Viettel của phiếu (chỉ hiện với phiếu kết thúc có xuất hóa đơn). */
+  onCreateEinvoice?: (item: GarageCaseListItem) => void;
   /** Hành động so sánh hàng loạt khi đang chọn >= 2 dòng trên bảng. */
   bulkCompare?: {
     count: number;
@@ -176,53 +178,12 @@ export const buildGarageCaseRowActions =
             : []),
         ],
       },
-      ...(ctx.onPrint
-        ? [
-            {
-              groupLabel: t("v2.garageCasePrint.menu.trigger", "In báo giá"),
-              items: [
-                {
-                  label: t(
-                    "v2.garageCasePrint.menu.repairQuote",
-                    "Báo giá sửa chữa",
-                  ),
-                  icon: <Printer className={ICON} />,
-                  onClick: () =>
-                    ctx.onPrint!(item, GarageCasePrintKind.REPAIR_QUOTE),
-                },
-                {
-                  label: t(
-                    "v2.garageCasePrint.menu.insuranceSettlement",
-                    "Quyết toán lệnh",
-                  ),
-                  icon: <Printer className={ICON} />,
-                  onClick: () =>
-                    ctx.onPrint!(
-                      item,
-                      GarageCasePrintKind.INSURANCE_SETTLEMENT,
-                    ),
-                },
-                {
-                  label: t(
-                    "v2.garageCasePrint.menu.expectedProfit",
-                    "Lợi nhuận dự kiến",
-                  ),
-                  icon: <Printer className={ICON} />,
-                  onClick: () =>
-                    ctx.onPrint!(item, GarageCasePrintKind.EXPECTED_PROFIT),
-                },
-                {
-                  label: t(
-                    "v2.garageCasePrint.menu.repairQuoteExcel",
-                    "Xuất Excel báo giá",
-                  ),
-                  icon: <FileSpreadsheet className={ICON} />,
-                  onClick: () =>
-                    ctx.onPrint!(item, GarageCasePrintKind.REPAIR_QUOTE_EXCEL),
-                },
-              ],
-            },
-          ]
-        : []),
+      ...buildGarageCaseEinvoiceActionGroups(
+        t,
+        item,
+        canUpdate,
+        ctx.onCreateEinvoice,
+      ),
+      ...buildGarageCasePrintActionGroups(t, item, ctx.onPrint),
     ];
   };

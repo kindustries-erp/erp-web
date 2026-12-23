@@ -108,6 +108,7 @@ export const HOME_LANES: HomeLaneDef[] = [
         column: "result",
         row: 1,
       },
+      { id: "financial-statements-finance", column: "report", row: 1 },
     ],
   },
   {

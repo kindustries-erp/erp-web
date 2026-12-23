@@ -32,7 +32,7 @@ export const Empty: Story = {
       branchIds: [],
       classification: null,
       purpose: null,
-      hasInvoice: null,
+      invoiceStatus: null,
     },
   },
 };

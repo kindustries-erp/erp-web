@@ -1,12 +1,20 @@
 import type * as React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render as rtlRender, screen } from "@testing-library/react";
+import {
+  fireEvent,
+  render as rtlRender,
+  screen,
+  within,
+} from "@testing-library/react";
 import {
   caseDetail,
   caseLine,
 } from "../../garage-case-quote/mocks/garageQuote.fixture";
-import { createGarageCaseEntryDraft } from "../garageCaseEntryDraft.helper";
+import {
+  createGarageCaseEntryDraft,
+  type GarageCaseEntryErrors,
+} from "../garageCaseEntryDraft.helper";
 import { GarageCaseEntryView } from "./GarageCaseEntryView";
 
 vi.mock("@/v2/core/garage-customers/api/garageCustomersApi", async (orig) => ({
@@ -115,6 +123,7 @@ describe("GarageCaseEntryView", () => {
       onHeaderChange: vi.fn(),
       onQuoteChange: vi.fn(),
       onLinesChange: vi.fn(),
+      onQuoteAndLinesChange: vi.fn(),
       onAddLine: vi.fn(),
     };
     render(<GarageCaseEntryView record={record} form={form} />);
@@ -127,5 +136,87 @@ describe("GarageCaseEntryView", () => {
     );
     fireEvent.click(screen.getByText("Thêm dòng"));
     expect(form.onAddLine).toHaveBeenCalled();
+  });
+
+  describe("bật Xuất hóa đơn phải nhập thuế suất", () => {
+    const setup = (origin: "NATIVE" | "KGARA_SYNC" = "NATIVE") => {
+      const source = caseDetail({
+        origin,
+        services: [
+          caseLine({ id: "a", taxRate: null }),
+          caseLine({ id: "b", lineNumber: 2, taxRate: 0 }),
+        ],
+      });
+      const draft = createGarageCaseEntryDraft(source);
+      const form = {
+        draft,
+        errors: null as GarageCaseEntryErrors | null,
+        onHeaderChange: vi.fn(),
+        onQuoteChange: vi.fn(),
+        onLinesChange: vi.fn(),
+        onQuoteAndLinesChange: vi.fn(),
+        onAddLine: vi.fn(),
+      };
+      return { source, form };
+    };
+    const modal = () => screen.queryByTestId("garage-case-invoice-tax-modal");
+    const apply = () =>
+      within(screen.getByRole("dialog")).getByRole<HTMLButtonElement>(
+        "button",
+        { name: "Áp dụng tất cả" },
+      );
+
+    it("hỏi thuế trước, để trống hoặc 0 thì không áp được; xác nhận ghi cả báo giá và mọi dòng", () => {
+      const { source, form } = setup();
+      render(<GarageCaseEntryView record={source} form={form} />);
+      fireEvent.click(screen.getByRole("checkbox", { name: "Xuất hóa đơn" }));
+      expect(modal()).toBeTruthy();
+      expect(form.onQuoteChange).not.toHaveBeenCalled();
+      expect(apply().disabled).toBe(true);
+      fireEvent.click(screen.getByRole("button", { name: "8%" }));
+      expect(apply().disabled).toBe(false);
+      fireEvent.click(apply());
+      const [quote, lines] = form.onQuoteAndLinesChange.mock.calls[0];
+      expect(quote.wantsInvoice).toBe(true);
+      expect(lines.map((l: { taxRate: number }) => l.taxRate)).toEqual([8, 8]);
+      expect(modal()).toBeNull();
+    });
+
+    it("Hủy thì không bật; bật Xe bảo hiểm cũng hỏi", () => {
+      const { source, form } = setup();
+      render(<GarageCaseEntryView record={source} form={form} />);
+      fireEvent.click(screen.getByRole("switch", { name: "Xe bảo hiểm" }));
+      expect(modal()).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: "Hủy" }));
+      expect(modal()).toBeNull();
+      expect(form.onQuoteChange).not.toHaveBeenCalled();
+      expect(form.onQuoteAndLinesChange).not.toHaveBeenCalled();
+    });
+
+    it("phiếu KGara bật ngay, không hỏi", () => {
+      const { source, form } = setup("KGARA_SYNC");
+      render(<GarageCaseEntryView record={source} form={form} />);
+      fireEvent.click(screen.getByRole("checkbox", { name: "Xuất hóa đơn" }));
+      expect(modal()).toBeNull();
+      expect(form.onQuoteChange).toHaveBeenCalledWith(
+        expect.objectContaining({ wantsInvoice: true }),
+      );
+    });
+
+    it("lưu bị chặn: tô đỏ ô thuế của dòng còn thiếu, nêu số dòng", () => {
+      const { source, form } = setup();
+      form.draft.quote.wantsInvoice = true;
+      form.draft.lines[0].taxRate = 8;
+      form.errors = { header: [], quote: [], lines: [], taxLines: ["a", "b"] };
+      const { container } = render(
+        <GarageCaseEntryView record={source} form={form} />,
+      );
+      expect(container.querySelectorAll('[aria-invalid="true"]')).toHaveLength(
+        1,
+      );
+      expect(
+        screen.getByText(/phải có thuế suất lớn hơn 0.*\(2\)/),
+      ).toBeTruthy();
+    });
   });
 });

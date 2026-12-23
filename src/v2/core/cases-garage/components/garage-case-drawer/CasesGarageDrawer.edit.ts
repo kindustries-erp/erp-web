@@ -1,6 +1,10 @@
 import type { DrawerAction } from "@/v2/shared/components/molecules/v2-drawer-footer";
 import type { V2DropdownItem } from "@/v2/shared/components/molecules/v2-dropdown";
-import { GarageCasePrintKind } from "../garage-case-print/garageCasePrint.type";
+import type { GarageCaseStatus } from "../../kanban/garageCaseKanban.type";
+import {
+  garageCasePrintKinds,
+  garageCasePrintLabel,
+} from "../garage-case-print/garageCasePrintMenu.helper";
 import type {
   GarageCaseDrawerEdit,
   GarageCaseDrawerPrint,
@@ -45,49 +49,25 @@ const linkedDocsAction = (
 };
 
 /**
- * Mục menu In báo giá. Đang nhập (sửa hoặc tạo, chưa lưu) chỉ in được Báo giá sửa chữa (và Quyết toán lệnh với xe
- * bảo hiểm) từ bản nháp; Lợi nhuận dự kiến và file Excel báo giá do server dựng từ phiếu đã lưu nên chỉ có khi xem.
+ * Mục menu In báo giá theo trạng thái phiếu (`garageCasePrintKinds`). Đang nhập (sửa hoặc tạo, chưa lưu) thì chỉ
+ * có bản in dựng được từ bản nháp. Không còn mục nào thì không có menu.
  */
 export function buildGarageCaseDrawerPrintItems(
   t: Translate,
   print: GarageCaseDrawerPrint | undefined,
   editing: boolean,
+  status?: GarageCaseStatus,
 ): V2DropdownItem[] | undefined {
   if (!print) return undefined;
-  const quote: V2DropdownItem = {
-    key: GarageCasePrintKind.REPAIR_QUOTE,
-    label: t("v2.garageCasePrint.menu.repairQuote", "Báo giá sửa chữa"),
-    onClick: () => print.onPrint(GarageCasePrintKind.REPAIR_QUOTE),
-  };
-  const excel: V2DropdownItem = {
-    key: GarageCasePrintKind.REPAIR_QUOTE_EXCEL,
-    label: t("v2.garageCasePrint.menu.repairQuoteExcel", "Xuất Excel báo giá"),
-    onClick: () => print.onPrint(GarageCasePrintKind.REPAIR_QUOTE_EXCEL),
-  };
-  const settlement: V2DropdownItem[] = print.insurance
-    ? [
-        {
-          key: GarageCasePrintKind.INSURANCE_SETTLEMENT,
-          label: t(
-            "v2.garageCasePrint.menu.insuranceSettlement",
-            "Quyết toán lệnh",
-          ),
-          onClick: () =>
-            print.onPrint(GarageCasePrintKind.INSURANCE_SETTLEMENT),
-        },
-      ]
-    : [];
-  if (editing) return [quote, ...settlement];
-  return [
-    quote,
-    ...settlement,
-    {
-      key: GarageCasePrintKind.EXPECTED_PROFIT,
-      label: t("v2.garageCasePrint.menu.expectedProfit", "Lợi nhuận dự kiến"),
-      onClick: () => print.onPrint(GarageCasePrintKind.EXPECTED_PROFIT),
-    },
-    excel,
-  ];
+  const items = garageCasePrintKinds({
+    status,
+    editing,
+  }).map((kind) => ({
+    key: kind,
+    label: garageCasePrintLabel(t, kind),
+    onClick: () => print.onPrint(kind),
+  }));
+  return items.length ? items : undefined;
 }
 
 export interface GarageCaseDrawerCreateActionsConfig {

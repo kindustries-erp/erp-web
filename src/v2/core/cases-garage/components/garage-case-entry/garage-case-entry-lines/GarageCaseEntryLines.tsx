@@ -31,6 +31,8 @@ export interface GarageCaseEntryLinesProps {
   drafts?: GarageCaseEntryLineDraft[];
   /** Khóa dòng sai sau lần bấm Lưu. */
   errors?: readonly string[];
+  /** Khóa dòng sai thuế suất khi xuất hóa đơn. */
+  taxErrors?: readonly string[];
   onChange?: (drafts: GarageCaseEntryLineDraft[]) => void;
   /** Thêm dòng trống (loại mặc định phụ tùng; chọn hàng từ danh mục thì tự đổi loại). */
   onAdd?: () => void;
@@ -55,11 +57,14 @@ export interface GarageCaseEntryLinesProps {
   invalidMessage?: string;
 }
 
+const NO_ERRORS: readonly string[] = [];
+
 /** Bảng hạng mục của phiếu: xem như KGara, hoặc nhập trực tiếp khi có bản nháp. */
 export function GarageCaseEntryLines({
   lines,
   drafts,
   errors = [],
+  taxErrors = NO_ERRORS,
   onChange,
   onAdd,
   onRevertLine,
@@ -120,6 +125,7 @@ export function GarageCaseEntryLines({
         index={index}
         original={row.lineId ? byId.get(row.lineId) : undefined}
         editing={editing}
+        taxInvalid={taxErrors.includes(row.key)}
         onChange={(next) => replace(row.key, next)}
         onRemove={() =>
           onRemoveLineRef.current
@@ -133,7 +139,7 @@ export function GarageCaseEntryLines({
         }
       />
     ),
-    [byId, editing, replace],
+    [byId, editing, replace, taxErrors],
   );
   const title = titleProp ?? t("v2.garageCaseEntry.linesTitle", "Hạng mục");
   const container = React.useRef<HTMLDivElement>(null);
@@ -169,6 +175,8 @@ export function GarageCaseEntryLines({
     add();
   };
 
+  const rowNumbersOf = (keys: readonly string[]) =>
+    keys.map((key) => rows.findIndex((r) => r.key === key) + 1);
   const totalLabel = t("v2.garageCaseEntry.total", "Tổng cộng");
   const addLineButton =
     editing && onAdd ? <GarageCaseEntryAddLine onAdd={add} /> : null;
@@ -218,12 +226,19 @@ export function GarageCaseEntryLines({
       </div>
       {rows.length === 0 && addLineButton}
       {editing && (
-        <GarageCaseEntryLinesErrors
-          message={invalidMessage}
-          rowNumbers={errors.map(
-            (key) => rows.findIndex((r) => r.key === key) + 1,
-          )}
-        />
+        <>
+          <GarageCaseEntryLinesErrors
+            message={invalidMessage}
+            rowNumbers={rowNumbersOf(errors)}
+          />
+          <GarageCaseEntryLinesErrors
+            message={t(
+              "v2.garageCaseEntry.invoiceTax.lineError",
+              "Đang xuất hóa đơn nên hạng mục phải có thuế suất lớn hơn 0; xe bảo hiểm phải dùng chung một mức",
+            )}
+            rowNumbers={rowNumbersOf(taxErrors)}
+          />
+        </>
       )}
       {editing && rows.length > 0 && (
         <GarageCaseEntryBulkBar

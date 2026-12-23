@@ -1,17 +1,13 @@
 import * as React from "react";
 import { BusinessPartnerPicker } from "@/v2/core/business-partners";
-import {
-  CASHFLOW_CLASSIFICATION_VALUES,
-  CASHFLOW_PURPOSES_BY_CLASSIFICATION,
-  type CashflowClassification,
-} from "@/v2/core/cashflow-vouchers";
+import { purposeOptionsFor } from "../../components/helpers/cashflowPurposeOptions";
 import { V2Textarea } from "@/v2/shared/components/atoms/v2-textarea";
 import { V2Combobox } from "@/v2/shared/components/molecules/v2-combobox";
 import { DrawerField } from "@/v2/shared/components/molecules/v2-drawer-field";
 import { V2MultiCombobox } from "@/v2/shared/components/molecules/v2-multi-combobox";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { V2BranchOption } from "@/v2/shared/api/v2BranchOptionsApi";
-import { CashflowHasInvoiceField } from "../../components/molecules/cashflow-has-invoice-field";
+import { CashflowInvoiceStatusField } from "@/v2/core/cashflow-vouchers";
 import type { CashflowLabelDraft } from "./CashflowManagementDrawer.form.hook";
 
 export interface CashflowLabelFormProps {
@@ -32,15 +28,11 @@ export const CashflowLabelForm: React.FC<CashflowLabelFormProps> = ({
   const { t } = useV2Translation();
   const column = (key: string) => t(`v2.cashflowManagement.columns.${key}`);
   const noteLabel = t("v2.cashflowManagement.drawer.note");
-  const option = (group: string) => (value: string) => ({
-    value,
-    label: t(`v2.cashflowVouchers.${group}.${value}`),
-  });
-  const purposes = draft.classification
-    ? CASHFLOW_PURPOSES_BY_CLASSIFICATION[
-        draft.classification as CashflowClassification
-      ]
-    : [];
+  const direction = voucherType === "RECEIPT" ? "IN" : "OUT";
+  const purposeOptions = purposeOptionsFor(direction, t);
+  const group = draft.classification
+    ? `${t("v2.cashflowVouchers.b03.group")}: ${t(`v2.cashflowVouchers.classification.${draft.classification}`)}`
+    : undefined;
 
   return (
     <div className="flex flex-col gap-3">
@@ -63,29 +55,18 @@ export const CashflowLabelForm: React.FC<CashflowLabelFormProps> = ({
           clearable
         />
       </DrawerField>
-      <DrawerField label={column("classification")}>
-        <V2Combobox
-          aria-label={column("classification")}
-          options={CASHFLOW_CLASSIFICATION_VALUES.map(option("classification"))}
-          value={draft.classification}
-          onValueChange={(classification) => onChange({ classification })}
-          searchable={false}
-          clearable
-        />
-      </DrawerField>
-      <DrawerField label={column("purpose")}>
+      <DrawerField label={column("purpose")} helperText={group}>
         <V2Combobox
           aria-label={column("purpose")}
-          options={purposes.map(option("purpose"))}
+          options={purposeOptions}
           value={draft.purpose}
           onValueChange={(purpose) => onChange({ purpose })}
-          disabled={!draft.classification}
           clearable
         />
       </DrawerField>
-      <CashflowHasInvoiceField
-        value={draft.hasInvoice}
-        onChange={(hasInvoice) => onChange({ hasInvoice })}
+      <CashflowInvoiceStatusField
+        value={draft.invoiceStatus}
+        onChange={(invoiceStatus) => onChange({ invoiceStatus })}
       />
       <DrawerField label={noteLabel}>
         <V2Textarea

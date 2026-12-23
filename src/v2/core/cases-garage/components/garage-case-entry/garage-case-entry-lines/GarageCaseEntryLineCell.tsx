@@ -13,6 +13,7 @@ import {
   LineItemSearchInput,
   type LineItemSearchPick,
 } from "@/v2/shared/context/LineItemSearchFieldContext";
+import { Checkbox } from "@/v2/shared/ui/checkbox";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { GarageCaseLine } from "../../../cases";
 import { formatQuoteNumber } from "../../garage-case-quote";
@@ -20,8 +21,10 @@ import {
   computeGarageEntryLineAmount,
   GARAGE_LINE_TYPE_PARTS,
   GARAGE_LINE_TYPE_SERVICE,
+  isGarageServiceDraft,
   type GarageCaseEntryLineDraft,
 } from "../garageCaseEntryLines.helper";
+import { garageLineLedgerOutsource } from "../garageCaseEntryLineCost.helper";
 import { applyGarageItemPickToLine } from "../garageCaseEntryLinePick.helper";
 import { GarageEntryLineColumn as C } from "./GarageCaseEntryLines.columns";
 import { GarageCaseEntryLineDiscountCell } from "./GarageCaseEntryLineDiscountCell";
@@ -33,6 +36,8 @@ export interface GarageCaseEntryLineCellProps {
   /** Dòng đang lưu (bỏ trống với dòng mới). */
   original?: GarageCaseLine;
   editing: boolean;
+  /** Tô đỏ ô thuế suất. */
+  taxInvalid?: boolean;
   onChange: (draft: GarageCaseEntryLineDraft) => void;
   onRemove: () => void;
   onRevert?: () => void;
@@ -54,6 +59,7 @@ export function GarageCaseEntryLineCell({
   index,
   original,
   editing,
+  taxInvalid = false,
   onChange,
   onRemove,
   onRevert,
@@ -96,9 +102,12 @@ export function GarageCaseEntryLineCell({
   }
   if (numberField) {
     if (!editing) return formatQuoteNumber(draft[numberField]);
+    const invalid = taxInvalid && numberField === "taxRate";
     return (
       <V2NumberInput
         aria-label={label(column, column)}
+        aria-invalid={invalid || undefined}
+        className={invalid ? "border-destructive" : undefined}
         sizeVariant="xs"
         min={0}
         max={numberField === "taxRate" ? 100 : undefined}
@@ -108,8 +117,27 @@ export function GarageCaseEntryLineCell({
       />
     );
   }
+  if (column === C.OUTSOURCED) {
+    const ledger = garageLineLedgerOutsource(original);
+    if (ledger) return formatQuoteNumber(ledger);
+    if (!isGarageServiceDraft(draft)) return null;
+    if (editing)
+      return (
+        <Checkbox
+          aria-label={label("outsourced", "GCN")}
+          checked={draft.isOutsourced}
+          onCheckedChange={(value) =>
+            onChange({ ...draft, isOutsourced: value === true })
+          }
+        />
+      );
+    if (!draft.isOutsourced) return null;
+    return original?.outsourceCost
+      ? formatQuoteNumber(original.outsourceCost)
+      : "✓";
+  }
   if (column === C.TYPE) {
-    const isService = draft.productTypeCode === GARAGE_LINE_TYPE_SERVICE;
+    const isService = isGarageServiceDraft(draft);
     const code = isService ? GARAGE_LINE_TYPE_SERVICE : GARAGE_LINE_TYPE_PARTS;
     const text = t(`v2.garageCaseEntry.lineTypes.${code}`, code);
     if (!editing) return text;
@@ -124,6 +152,7 @@ export function GarageCaseEntryLineCell({
             productTypeCode: isService
               ? GARAGE_LINE_TYPE_PARTS
               : GARAGE_LINE_TYPE_SERVICE,
+            isOutsourced: false,
           })
         }
       >

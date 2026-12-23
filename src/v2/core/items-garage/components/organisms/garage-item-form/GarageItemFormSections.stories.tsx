@@ -51,6 +51,7 @@ export const Edit: Story = {
       unit: "Lần",
       itemType: "DV",
       itemGroup: "Bảo dưỡng",
+      isOutsourced: true,
       unitPrice: 150000,
       purchasePrice: 90000,
       inventoryAccountId: null,

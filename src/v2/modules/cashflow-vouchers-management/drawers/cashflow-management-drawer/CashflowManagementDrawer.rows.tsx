@@ -1,7 +1,9 @@
 import { formatDateTimeParts, V2Text } from "@/v2/shared/components";
 import type { DrawerRowConfig } from "@/v2/shared/components/molecules/v2-drawer-field";
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
+import { b03CodeOf } from "@/v2/core/cashflow-vouchers";
 import type { CashflowManagementDetail } from "../../api/dtos/cashflowManagement.dto";
+import { invoiceStatusOf } from "@/v2/core/cashflow-vouchers";
 
 type Translate = (key: string, fallback?: string) => string;
 
@@ -99,19 +101,20 @@ export const buildCashflowLabelRows = (
     {
       key: "purpose",
       label: t(k("columns.purpose")),
-      value: attr("purpose", record.cashflowPurpose),
+      value: (() => {
+        const code = b03CodeOf(
+          record.cashflowPurpose,
+          record.signedAmount < 0 ? "OUT" : "IN",
+        );
+        const label = attr("purpose", record.cashflowPurpose);
+        return code ? `${label} (B03 ${code})` : label;
+      })(),
     },
     {
       key: "hasInvoice",
       label: t(k("columns.hasInvoice")),
       value: t(
-        k(
-          record.hasInvoice === true
-            ? "hasInvoice.YES"
-            : record.hasInvoice === false
-              ? "hasInvoice.NO"
-              : "hasInvoice.unset",
-        ),
+        `v2.cashflowVouchers.invoiceStatus.${invoiceStatusOf(record) ?? "unset"}`,
       ),
     },
     {

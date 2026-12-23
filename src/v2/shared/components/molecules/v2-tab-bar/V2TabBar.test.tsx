@@ -425,4 +425,67 @@ describe("V2TabBar Molecule", () => {
     expect(newTab).toHaveAttribute("data-active", "true");
     expect(newTab).toHaveClass("gap-0", "justify-center");
   });
+
+  it("renders pinned and unpinned tabs in separate sortable groups with divider between them", () => {
+    render(
+      <V2TabBar
+        variant={V2TabBarVariant.HEADER}
+        compact
+        tabs={[
+          { id: "home", label: "Trang chủ", isPinned: true },
+          { id: "orders", label: "Đơn hàng", isClosable: true },
+          { id: "invoices", label: "Hóa đơn", isClosable: true },
+        ]}
+        activeTabId="orders"
+        onTabsReorder={vi.fn()}
+      />,
+    );
+
+    const divider = screen.getByTestId("v2-tab-bar-pinned-divider");
+    const homeTab = screen.getByTestId("v2-tab-item-home");
+    const ordersTab = screen.getByTestId("v2-tab-item-orders");
+    const invoicesTab = screen.getByTestId("v2-tab-item-invoices");
+
+    expect(
+      homeTab.compareDocumentPosition(divider) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      divider.compareDocumentPosition(ordersTab) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      ordersTab.compareDocumentPosition(invoicesTab) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("hides sliding indicator and gives active tab its own pill background while dragging", async () => {
+    const { TabBarPillItem } = await import("./TabBarPillItem");
+    const { rerender } = render(
+      <TabBarPillItem
+        tab={{ id: "orders", label: "Đơn hàng" }}
+        variant={V2TabBarVariant.HEADER}
+        isActive
+        onSelect={vi.fn()}
+        forceActiveBg={false}
+      />,
+    );
+
+    const btn = screen.getByTestId("v2-tab-item-orders");
+    expect(btn).toHaveClass("bg-transparent");
+
+    rerender(
+      <TabBarPillItem
+        tab={{ id: "orders", label: "Đơn hàng" }}
+        variant={V2TabBarVariant.HEADER}
+        isActive
+        onSelect={vi.fn()}
+        forceActiveBg
+      />,
+    );
+
+    expect(btn).not.toHaveClass("bg-transparent");
+    expect(btn.className).toContain("var(--tab-pill-active-bg");
+  });
 });

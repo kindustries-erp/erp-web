@@ -28,6 +28,9 @@ const textColumn = (
   cell: (row) => (
     <V2Text as="span" className="block truncate">
       {value(row[key])}
+      {key === "itemType" && row.isOutsourced
+        ? ` · ${t("v2.itemsGarage.outsourcedShort", "GCN")}`
+        : null}
     </V2Text>
   ),
 });

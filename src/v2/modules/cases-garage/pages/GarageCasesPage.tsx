@@ -224,6 +224,7 @@ function GarageCasesContent({
           />
           {ojSync.overlay}
           {header.reconcileOverlay}
+          {casesList.overlay}
         </>
       }
       tabs={tabs}

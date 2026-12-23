@@ -66,4 +66,12 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 - E2E: `bun run e2e:cashflow-management-v2` (xem, sửa nhãn, link) và `bun run e2e:cashflow-management-write-v2` (CÓ GHI DB: nhập tay BANK/CASH, file mẫu, xem tệp, kiểm tra, import, kiểm tra lại ra trùng, lịch sử, hoàn tác lô, khoảng thiếu sao kê, xuất Excel hai chế độ, mobile 390×844; 25/25 PASS ngày 2026-12-18 trên `erp_demo`). Xem skill `erp-e2e-playwright`.
 
 ## Có / Không hóa đơn (2026-12-20, KINDU-5375/5376)
-- `CashflowHasInvoiceField` (module, `components/molecules/cashflow-has-invoice-field`) dùng ở drawer sửa nhãn và drawer nhập tay; để trống là chưa xác định (`null`). Chế độ xem hiện dòng "Hóa đơn". Payload sửa nhãn chỉ gửi `hasInvoice` khi đổi.
+- Thay bằng `CashflowInvoiceStatusField` từ 2026-12-22 (xem mục dưới).
+
+## Mục đích B03, trạng thái hóa đơn, báo cáo B03 (2026-12-22, KINDU-5930/5931)
+
+- `CashflowInvoiceStatusField` (từ 2026-12-23 nằm ở core `src/v2/core/cashflow-vouchers/components/molecules/cashflow-invoice-status-field`; hàm thuần `CASHFLOW_INVOICE_STATUSES`, `invoiceStatusOf` ở `domain/value-objects/cashflowInvoiceStatus.ts`; key `v2.cashflowVouchers.invoiceStatus.*`): Có HĐ / Không HĐ / Chưa có HĐ, để trống là chưa xác định; `invoiceStatusOf(record)` đọc `hasInvoice` cũ khi thiếu. Cột bảng `invoiceStatus` có lọc; chip danh sách cảnh báo khi còn dòng "Chưa có HĐ".
+- Drawer sửa nhãn và nhập tay chỉ chọn Mục đích (`purposeOptionsFor(direction, t)`, lọc theo chiều, mô tả "Mã B03 xx"); nhóm hiện ở helperText, không còn ô Nhóm. Mirror catalog ở `src/v2/core/cashflow-vouchers/domain/value-objects/cashflowAttributes.ts` phải khớp API.
+- Tab "Báo cáo B03": UI ở core `src/v2/core/cashflow-vouchers/components/organisms/cashflow-b03-report` (`CashflowB03Report` nhận `year`, `onYearChange`, `report`, `isLoading`, `isError`; bảng dựng trên `V2ReportMatrixTable`; type `CashflowB03ReportData`; key `v2.cashflowVouchers.b03.*`). Module giữ container `pages/cashflow-management-list/CashflowB03Tab` gọi `useCashflowB03Query` (GET `/reports/b03`), số âm trong ngoặc, 0 để trống; chi nhánh theo header.
+- Cài đặt TK ngân hàng / sổ quỹ (V1 `src/modules/settings`) đã chuyển sang API V2 qua `financeMastersApi`, có trường Loại sổ, combobox chỉ TK gốc 111x/112x. Bảng V1 `erp_bank_accounts` / `erp_cash_books` không còn được cập nhật từ trang cài đặt.
+- E2E: `bun run e2e:cashflow-b03` (chỉ đọc: tab B03 khớp API, drawer chỉ có Mục đích chiều thu đủ 13 mục, ô Hóa đơn 3 trạng thái, mobile 390×844). 9/9 PASS ngày 2026-12-22 trên `erp_demo`.

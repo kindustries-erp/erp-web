@@ -8,9 +8,11 @@ import {
   createGarageCaseHeaderDraft,
   type GarageCaseHeaderKey,
 } from "./garageCaseEntryHeader.helper";
+import { garageLineLedgerOutsource } from "./garageCaseEntryLineCost.helper";
 import {
   activeGarageCaseLines,
   createGarageCaseLineDraft,
+  isGarageServiceDraft,
   type GarageCaseEntryLineDraft,
 } from "./garageCaseEntryLines.helper";
 import { createGarageCaseQuoteDraft } from "./garageCaseEntryQuote.helper";
@@ -34,7 +36,17 @@ function cloneLine(
   origin: GarageCaseOrigin,
 ): GarageCaseEntryLineDraft {
   const draft = createGarageCaseLineDraft(line, origin);
-  const base = { ...draft, key: `clone-${index}`, lineId: null };
+  // Tiền gia công từ bút toán KGara chuyển thành giá vốn, vì phiếu mới không còn bút toán.
+  const ledger = garageLineLedgerOutsource(line);
+  const base = {
+    ...draft,
+    key: `clone-${index}`,
+    lineId: null,
+    unitCost: ledger
+      ? Math.round((ledger / (draft.quantity || 1)) * 100) / 100
+      : draft.unitCost,
+    isOutsourced: isGarageServiceDraft(draft) && draft.isOutsourced,
+  };
   if (draft.quantity !== null && draft.unitPrice !== null) return base;
   const quantity = draft.quantity || 1;
   const stored = (line.serviceAmount ?? 0) + (line.partsAmount ?? 0);

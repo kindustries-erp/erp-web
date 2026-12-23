@@ -5,6 +5,8 @@ export * from "./domain/rules/cashflowStatus.rule";
 export * from "./domain/rules/cashflowVoucherQr.rule";
 export * from "./domain/rules/cashflowPartner.rule";
 export * from "./domain/value-objects/cashflowAttributes";
+export * from "./domain/value-objects/cashflowInvoiceStatus";
+export * from "./domain/types/cashflowB03.types";
 export { cashflowAttributeLabels } from "./locales/cashflowAttributeLabels";
 export * from "./components/molecules";
 export * from "./components/organisms";

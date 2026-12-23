@@ -59,4 +59,29 @@ describe("buildCashflowTabChipStats", () => {
     );
     expect(cash.tooltipRows?.[3]?.tone).toBe("danger");
   });
+
+  it("có khoản chờ hóa đơn thì thêm dòng Chưa có HĐ vào tooltip", () => {
+    const stats = {
+      total: 3,
+      groups: {
+        sourceCount: { BANK: 3 },
+        invoiceStatusCount: { PENDING: 2, HAS: 1 },
+      },
+      metrics: {},
+    } as unknown as V2StatsResponse;
+    const rows = buildCashflowTabChipStats("BANK", stats, t).tooltipRows ?? [];
+    expect(rows[rows.length - 1]).toEqual({
+      label: "v2.cashflowVouchers.invoiceStatus.PENDING",
+      value: "2 v2.cashflowManagement.tabs.stats.txSuffix",
+      tone: "warning",
+    });
+    const none = buildCashflowTabChipStats(
+      "BANK",
+      { ...stats, groups: { sourceCount: { BANK: 3 } } } as V2StatsResponse,
+      t,
+    );
+    expect(
+      none.tooltipRows?.some((r) => String(r.label).includes("invoiceStatus")),
+    ).toBe(false);
+  });
 });

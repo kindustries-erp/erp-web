@@ -54,6 +54,8 @@ export interface CashflowManagementRow {
   cashflowPurpose: string | null;
   /** Có hóa đơn hay không; null là chưa xác định */
   hasInvoice?: boolean | null;
+  /** HAS / NONE / PENDING; null là chưa khai (thay dần `hasInvoice`). */
+  invoiceStatus?: "HAS" | "NONE" | "PENDING" | null;
   suggestedAccounting?: SuggestedAccounting | null;
   paymentMethod: string | null;
   note: string | null;
@@ -112,6 +114,7 @@ export interface CashflowManagementUpdatePayload {
   cashflowClassification?: string | null;
   cashflowPurpose?: string | null;
   hasInvoice?: boolean | null;
+  invoiceStatus?: "HAS" | "NONE" | "PENDING" | null;
 }
 
 export interface CashflowBankAccount {
@@ -180,10 +183,11 @@ export interface CashflowManualCreatePayload {
   partnerId?: string;
   branchIds?: string[];
   categoryId?: string;
-  /** Phải đi cặp với `cashflowPurpose` (cả hai hoặc không). */
+  /** Server tự suy từ `cashflowPurpose`; vẫn gửi cho API cũ. */
   cashflowClassification?: string;
   cashflowPurpose?: string;
   hasInvoice?: boolean;
+  invoiceStatus?: "HAS" | "NONE" | "PENDING";
 }
 
 export interface CashflowImportInput {

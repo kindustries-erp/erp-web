@@ -74,6 +74,7 @@ export function GarageItemDrawer(props: GarageItemDrawerState) {
         ) : (
           <GarageItemFormSections
             form={state.form}
+            creating={state.creating}
             errorField={state.errorField}
             errorMessage={state.errorMessage}
             groups={state.groupOptions}

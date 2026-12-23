@@ -67,12 +67,59 @@ describe("buildGarageExpectedProfitPrint", () => {
     );
     expect(totals.costs).toEqual({
       partsInCase: 1_254_000,
+      servicesInCase: 0,
       partsOutside: 100_000,
       outsource: 50_000,
     });
     expect(totals.totalCost).toBe(1_404_000);
     expect(totals.profit).toBe(5_882_000 - 35_000 - 1_404_000);
     expect(totals.profitWithTax).toBe(totals.profit + 100_000);
+  });
+
+  it("phiếu ERP: giá vốn dòng là tổng vốn; dòng GCN cộng vào chi phí gia công cùng ô đầu phiếu", () => {
+    const [gcn, plain, part] = printCase().services!;
+    const model = buildGarageExpectedProfitPrint(
+      printCase({
+        origin: "NATIVE",
+        services: [
+          {
+            ...gcn,
+            partsCost: 200_000,
+            isOutsourced: true,
+            outsourceCost: 200_000,
+          },
+          { ...plain, partsCost: 30_000 },
+          { ...part, quantity: 2, partsCost: 500_000, totalCost: null },
+        ],
+      }),
+    );
+    expect(model.services.outsourceCost).toBe(200_000);
+    expect(model.parts.rows[0]).toMatchObject({
+      unitCost: 250_000,
+      totalCost: 500_000,
+    });
+    expect(model.totals.costs).toEqual({
+      partsInCase: 500_000,
+      servicesInCase: 30_000,
+      partsOutside: 100_000,
+      outsource: 250_000,
+    });
+    expect(model.totals.totalCost).toBe(880_000);
+  });
+
+  it("phiếu KGara: cộng tiền gia công theo dòng và phần không khớp dòng nào", () => {
+    const lines = printCase().services!;
+    const { totals } = buildGarageExpectedProfitPrint(
+      printCase({
+        origin: "KGARA_SYNC",
+        services: [
+          { ...lines[0], isOutsourced: true, outsourceCost: 2_200_000 },
+          ...lines.slice(1),
+        ],
+        unallocatedOutsourceCost: 150_000,
+      }),
+    );
+    expect(totals.costs.outsource).toBe(2_400_000);
   });
 
   it("giá trị null tính là 0", () => {

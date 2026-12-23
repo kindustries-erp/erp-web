@@ -7,4 +7,5 @@ export enum CompanyProfileFieldKey {
   EMAIL = "email",
   NOTE = "note",
   LOGO = "logo",
+  ACCOUNTING_REGIME = "accountingRegime",
 }

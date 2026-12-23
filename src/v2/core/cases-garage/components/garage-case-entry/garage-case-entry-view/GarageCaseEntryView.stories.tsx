@@ -50,6 +50,10 @@ function Demo({ editing, native }: { editing: boolean; native?: boolean }) {
       setDraft((d) => ({ ...d, quote })),
     onLinesChange: (lines: typeof draft.lines) =>
       setDraft((d) => ({ ...d, lines })),
+    onQuoteAndLinesChange: (
+      quote: typeof draft.quote,
+      lines: typeof draft.lines,
+    ) => setDraft((d) => ({ ...d, quote, lines })),
     onAddLine: (type?: string) => {
       seq.current += 1;
       setDraft((d) => ({

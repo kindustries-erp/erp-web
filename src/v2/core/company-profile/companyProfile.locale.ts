@@ -14,6 +14,16 @@ registerV2ModuleLocale("companyProfile", {
     uploadingLogo: "Đang tải...",
     removeLogo: "Xóa logo",
     logoHint: "Hỗ trợ PNG, JPG, WEBP, SVG dung lượng tối đa 5MB.",
+    accountingSection: "Kế toán",
+    accountingRegime: "Chế độ kế toán",
+    regime: {
+      TT200: "Thông tư 200 (doanh nghiệp)",
+      TT133: "Thông tư 133 (doanh nghiệp nhỏ và vừa)",
+    },
+    regimeHint: {
+      TT200: "Mẫu B01-DN, B02-DN, B03-DN",
+      TT133: "Mặc định. Mẫu B01-DNN, B02-DNN, B03-DNN",
+    },
     generalSection: "Thông tin chung",
     contactSection: "Liên hệ",
     notesSection: "Ghi chú",
@@ -56,6 +66,16 @@ registerV2ModuleLocale("companyProfile", {
     uploadingLogo: "Uploading...",
     removeLogo: "Remove logo",
     logoHint: "Supports PNG, JPG, WEBP, SVG up to 5MB.",
+    accountingSection: "Accounting",
+    accountingRegime: "Accounting regime",
+    regime: {
+      TT200: "Circular 200 (enterprises)",
+      TT133: "Circular 133 (SMEs)",
+    },
+    regimeHint: {
+      TT200: "Forms B01-DN, B02-DN, B03-DN",
+      TT133: "Default. Forms B01-DNN, B02-DNN, B03-DNN",
+    },
     generalSection: "General Information",
     contactSection: "Contact",
     notesSection: "Notes",

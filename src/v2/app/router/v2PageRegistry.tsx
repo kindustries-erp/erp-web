@@ -5,7 +5,7 @@ import {
   GarageStockVouchersPage,
 } from "@/v2/modules/inventory-movements-garage"; // v2-module:inventory-movements-garage:imports
 import { GarageProcurementRequestsPage } from "@/v2/modules/garage-procurement-requests";
-import { InvoiceShapePage } from "@/v2/modules/invoices-finance";
+import { InvoicesGaragePage } from "@/v2/app/composition/InvoicesGaragePage";
 import { BusinessPartnersCustomersPage } from "@/v2/modules/business-partners-customers"; // v2-module:business-partners-customers:imports
 import { BusinessPartnersSuppliersPage } from "@/v2/modules/business-partners-suppliers"; // v2-module:business-partners-suppliers:imports
 import { RolesPage } from "@/v2/modules/rbac-roles"; // v2-module:rbac-roles:imports
@@ -56,5 +56,5 @@ export const V2_PAGE_REGISTRY: Record<string, () => ReactNode> = {
   "spreadsheet-personal": () => <SpreadsheetWorkspacePage />,
   [V2AdminRouteId.DASHBOARD]: () => <V2AdminDashboardPage />,
   [V2AdminRouteId.USERS]: () => <UsersManagementPage />,
-  invoices: () => <InvoiceShapePage />,
+  invoices: () => <InvoicesGaragePage />,
 };

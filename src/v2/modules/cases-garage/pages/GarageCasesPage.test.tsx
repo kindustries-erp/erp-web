@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -9,8 +10,10 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useV2SelectionSummaryStore } from "@/v2/shared/stores/useV2SelectionSummaryStore";
 import { caseItem } from "@/v2/core/cases-garage/components/garage-cases-table/mocks/garageCaseColumns.fixture";
+import { updateV2SearchParams } from "@/v2/shared/utils/v2Url";
 import { casesApi } from "../api/casesApi";
 import { caseSyncApi } from "../api/caseSyncApi";
+import { buildCaseDefaultFilter } from "../domain/caseDefaultFilter";
 import { GarageCasesPage, type GarageCasesPageProps } from "./GarageCasesPage";
 import "../garageCasesPage.locale";
 
@@ -227,6 +230,43 @@ describe("trang phiếu dịch vụ garage V2", () => {
     expect(vi.mocked(casesApi.list).mock.calls[0][0]).toMatchObject({
       caseSource: "REGULAR",
     });
+  });
+
+  it("?tab=cases mặc định lọc tháng này và trừ phiếu hủy; đổi nhóm trạng thái vẫn giữ", async () => {
+    renderAt("/cases-garage?tab=cases");
+    await waitFor(() => expect(casesApi.list).toHaveBeenCalled());
+    const { dateRanges, columnOperators } = buildCaseDefaultFilter();
+    const defaults = {
+      date_ranges: JSON.stringify(dateRanges),
+      column_operators: JSON.stringify(columnOperators),
+    };
+    expect(vi.mocked(casesApi.list).mock.calls[0][0]).toMatchObject(defaults);
+
+    act(() =>
+      updateV2SearchParams((search) => search.set("cases.status", "completed")),
+    );
+    await waitFor(() =>
+      expect(vi.mocked(casesApi.list).mock.lastCall![0]).toMatchObject({
+        ...defaults,
+        column_filters: '{"statusTab":["completed"]}',
+      }),
+    );
+  });
+
+  it("URL đã có query của bảng, hoặc tab OJ, thì không áp bộ lọc mặc định", async () => {
+    const { unmount } = renderAt("/cases-garage?tab=cases&cases.q=PDV");
+    await waitFor(() => expect(casesApi.list).toHaveBeenCalled());
+    unmount();
+    renderAt("/cases-garage?tab=oj");
+    await waitFor(() =>
+      expect(vi.mocked(casesApi.list).mock.lastCall![0]).toMatchObject({
+        caseSource: "KGARA_OJ",
+      }),
+    );
+    for (const [params] of vi.mocked(casesApi.list).mock.calls) {
+      expect(params!.date_ranges).toBeUndefined();
+      expect(params!.column_operators).toBeUndefined();
+    }
   });
 
   it("?tab=oj chỉ tải phiếu TK2, không có Thêm phiếu, chưa bật TK2 thì không có nút đồng bộ", async () => {
