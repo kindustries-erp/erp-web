@@ -87,6 +87,8 @@ function CanvasFrame({
   activeVersionId,
   onSelectVersion,
   versionBanner,
+  activeFlowId,
+  onActiveFlowChange,
   variant = WorkflowCanvasVariant.FRAMED,
 }: WorkflowCanvasProps) {
   const frameRef = useRef<HTMLDivElement | null>(null);
@@ -102,6 +104,8 @@ function CanvasFrame({
       exportMode,
       theme,
       cardActions,
+      activeFlowId,
+      onActiveFlowChange,
     });
   const revealFocusedCard = useRevealFocusedCard();
   const isWidthFit = fit === "width";
@@ -110,7 +114,7 @@ function CanvasFrame({
     [canvas, showRead],
   );
 
-  const fitWidth = useFitWidth(bounds);
+  const fitWidth = useFitWidth(bounds, canvas.fitMinZoom);
 
   const [frameElement, setFrameElement] = useState<HTMLDivElement | null>(null);
   const setFrame = useCallback(
@@ -222,7 +226,7 @@ function CanvasFrame({
               color={isSeamless ? "transparent" : theme.canvas.dots}
             />
             {isWidthFit ? (
-              <FitWidthOnResize bounds={bounds} />
+              <FitWidthOnResize bounds={bounds} minZoom={canvas.fitMinZoom} />
             ) : (
               <FitOnResize canvasId={canvas.id} />
             )}

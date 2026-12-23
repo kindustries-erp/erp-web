@@ -51,6 +51,13 @@ export interface WorkflowCanvasProps {
   onSelectVersion?: (versionId: string) => void;
   /** Có khi đang xem bản cũ: dải báo dưới toolbar. */
   versionBanner?: WorkflowVersionBannerProps;
+  /**
+   * Luồng đang làm nổi do host điều khiển (ví dụ chọn một việc ở ngoài sơ đồ). Bỏ trống
+   * (`undefined`) thì sơ đồ tự giữ; `null` là không làm nổi luồng nào.
+   */
+  activeFlowId?: string | null;
+  /** Gọi khi người dùng đổi luồng trên thanh công cụ, chọn thẻ hoặc bỏ chọn (`null`). */
+  onActiveFlowChange?: (flowId: string | null) => void;
   /** Kiểu khung hiển thị theo enum WorkflowCanvasVariant (mặc định FRAMED). */
   variant?: WorkflowCanvasVariant;
 }

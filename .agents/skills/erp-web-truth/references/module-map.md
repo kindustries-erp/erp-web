@@ -7,6 +7,7 @@ Tra module cần sửa ở bảng dưới, rồi đọc `../../modules/<module>/
 | :--- | :--- |
 | `ai-hub` | Tri thức AI Hub phía erp-web V2 (core/ai-hub, bộ component chat nổi dùng chung trong v2/shared, trợ lý AI đọc hóa đơn gắn vào trang garage-p… |
 | `app-store` | Module tri thức Quản lý App State, Multi-tab Navigation, Routing, Themes & Core Stores (useAppStore) trong erp-web (core/config/appStore) |
+| `approvals-inbox` | Module tri thức hộp "Chờ tôi duyệt" (/approvals) trong erp-web V2 - bảng gom chứng từ đang chờ người đăng nhập duyệt (đề nghị mua Garage, đơ… |
 | `audit-logs` | Module tri thức Nhật ký hoạt động V2 trong erp-web gồm lõi src/v2/core/audit và module src/v2/modules/audit-logs (route /v2/admin/audit-logs… |
 | `bank-statements` | Tri thức frontend cho drawer xuất Excel sao kê ngân hàng / sổ quỹ tiền mặt (bản V2 trong src/v2/modules/bank-statements) |
 | `bom-core` | Module tri thức Định mức vật tư (BOM - Bill of Materials) trong erp-web |
@@ -34,7 +35,7 @@ Tra module cần sửa ở bảng dưới, rồi đọc `../../modules/<module>/
 | `garage-customers` | Module Frontend V2 Khách hàng garage (garage-customers, PageKey garage-customer-profiles) và ô SĐT khách dùng trên phiếu tiếp nhận, phiếu dị… |
 | `garage-dashboard` | Module tri thức Dashboard, Báo cáo Hiệu quả Garage, Quản lý Chi phí vận hành (OPEX) & Báo cáo Lợi nhuận (P&L) trong erp-api (kgara-api-core)… |
 | `garage-procurement-requests` | Module tri thức Frontend V2 cho Quản lý Đề nghị Mua hàng Garage (Garage Procurement Requests) trong erp-web |
-| `home` | Module tri thức Trang chủ ERP (/) trong erp-web V2 gồm bản đồ phân hệ kiểu MISA AMIS nâng tầm (HomeEcosystemChart), quy trình 5 giai đoạn hò… |
+| `home` | Module tri thức Trang chủ ERP (/) và trang quy trình hai tầng (/workflow sơ đồ toàn công ty, /workflow?group= canvas quy trình phân hệ với c… |
 | `inventory-dashboard` | Module tri thức Dashboard Phân tích & Báo cáo Tồn kho Tổng quan trong ERP |
 | `inventory-movements-garage` | Module tri thức Frontend V2 cho Chứng từ kho Garage (danh sách gộp nhập mua hàng, nhập khác, xuất, điều chỉnh; thay trang Nhập kho Garage cũ… |
 | `items-garage` | Danh mục hàng Garage trong erp-web (trang /garage-items, core src/v2/core/items-garage gồm API, bảng, drawer xem/sửa) và gợi ý mã hàng cho b… |

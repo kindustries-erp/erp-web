@@ -36,6 +36,9 @@ interface UseWorkflowGraphInput {
   theme: WorkflowTheme;
   /** Nút mở trang hoặc ổ khóa trên từng thẻ. */
   cardActions?: WorkflowCardActions;
+  /** Luồng đang làm nổi do host giữ; `undefined` thì sơ đồ tự giữ như cũ. */
+  activeFlowId?: string | null;
+  onActiveFlowChange?: (flowId: string | null) => void;
 }
 
 /** Trạng thái và dữ liệu xyflow của một sơ đồ: làm nổi bật, node, mũi tên, định tuyến và xử lý click. */
@@ -46,6 +49,8 @@ export function useWorkflowGraph({
   exportMode,
   theme,
   cardActions,
+  activeFlowId,
+  onActiveFlowChange,
 }: UseWorkflowGraphInput) {
   const { getNodes } = useReactFlow();
   const nodesInitialized = useNodesInitialized();
@@ -59,12 +64,27 @@ export function useWorkflowGraph({
   });
   // Sơ đồ điều hướng xuất file luôn đủ mọi thẻ, không theo thẻ đang chọn trên màn hình.
   const ignoreFocus = exportMode && Boolean(cardActions);
-  const focus =
-    focusState.canvasId === canvas.id && !ignoreFocus ? focusState.focus : null;
+  // Host giữ luồng đang chọn: luồng theo prop, thẻ đang chọn vẫn do sơ đồ giữ.
+  const controlled = activeFlowId !== undefined;
+  const hostFlow = useMemo<WorkflowFocus>(
+    () =>
+      activeFlowId && canvas.flows?.some((flow) => flow.id === activeFlowId)
+        ? { kind: "flow", id: activeFlowId }
+        : null,
+    [activeFlowId, canvas.flows],
+  );
+  const ownFocus = focusState.canvasId === canvas.id ? focusState.focus : null;
+  const focus = ignoreFocus ? null : (hostFlow ?? ownFocus);
   const updateFocus = useCallback(
-    (next: WorkflowFocus) =>
-      setFocusState({ canvasId: canvas.id, focus: next }),
-    [canvas.id],
+    (next: WorkflowFocus) => {
+      const flowId = next?.kind === "flow" ? next.id : null;
+      if (controlled) onActiveFlowChange?.(flowId);
+      setFocusState({
+        canvasId: canvas.id,
+        focus: controlled && flowId ? null : next,
+      });
+    },
+    [canvas.id, controlled, onActiveFlowChange],
   );
 
   // Thẻ đang hiển thị (lớp đọc chỉ hiện khi bật).
@@ -84,8 +104,15 @@ export function useWorkflowGraph({
   }, [canvas, showRead, visibleNodes]);
 
   const focusResult = useMemo(
-    () => computeFocus(visibleEdges, focus),
-    [visibleEdges, focus],
+    () =>
+      computeFocus(
+        visibleEdges,
+        focus,
+        focus?.kind === "flow"
+          ? canvas.flows?.find((flow) => flow.id === focus.id)?.nodes
+          : undefined,
+      ),
+    [visibleEdges, focus, canvas.flows],
   );
 
   const cardTexts = useMemo(
@@ -181,16 +208,10 @@ export function useWorkflowGraph({
     (_, node) => {
       if (node.type !== "workflow-card") return;
       // Bấm lại đúng thẻ đang chọn thì bỏ chọn.
-      setFocusState((prev) => {
-        const current = prev.canvasId === canvas.id ? prev.focus : null;
-        const same = current?.kind === "node" && current.id === node.id;
-        return {
-          canvasId: canvas.id,
-          focus: same ? null : { kind: "node", id: node.id },
-        };
-      });
+      const same = focus?.kind === "node" && focus.id === node.id;
+      updateFocus(same ? null : { kind: "node", id: node.id });
     },
-    [canvas.id],
+    [focus, updateFocus],
   );
 
   const handlePaneClick = useCallback(() => updateFocus(null), [updateFocus]);

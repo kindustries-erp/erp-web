@@ -169,16 +169,21 @@ try {
   await staff.page.locator('[data-v2-sheet-overlay="true"]').waitFor({ state: "hidden" });
   await searchInput.fill("");
 
-  // Bấm phân hệ Garage trên sơ đồ để xem quy trình 5 bước
+  // Garage là đơn vị con có quy trình riêng: bấm trên sơ đồ mở trang quy trình của Garage
+  const garageCase = staff.page.locator(
+    '.react-flow__node[data-id="reception/cases-garage"]',
+  );
   await staff.page.getByTestId("ecosystem-node-sec-garage").locator("h3").click();
-  await staff.page.getByText("Bước 1").waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
+  await garageCase.waitFor({ state: "visible", timeout: 10000 }).catch(() => {});
   check(
-    "A3 bấm phân hệ trên sơ đồ hiện quy trình từng bước",
-    await staff.page.getByText("Bước 1").isVisible(),
+    "A3 bấm Garage trên sơ đồ mở quy trình con của Garage",
+    (await garageCase.isVisible()) &&
+      new URL(staff.page.url()).search === "?group=garage",
+    staff.page.url(),
   );
 
   // Bấm thẻ có quyền mở trang luôn
-  await staff.page.getByTestId("home-card-cases-garage").locator("a").click();
+  await garageCase.locator("a").first().click();
   check(
     "A4 bấm thẻ có quyền mở trang",
     await waitPath(staff.page, "/cases-garage"),
@@ -195,7 +200,11 @@ try {
   await waitPath(admin.page, "/");
   await waitHomeReady(admin.page);
   await admin.page.getByTestId("ecosystem-node-sec-garage").locator("h3").click();
-  await admin.page.getByTestId("home-card-cases-garage").locator("a").click();
+  await admin.page
+    .locator('.react-flow__node[data-id="reception/cases-garage"]')
+    .locator("a")
+    .first()
+    .click();
   await waitPath(admin.page, "/cases-garage");
   await admin.page.getByRole("button", { name: "Trang chủ" }).first().click();
   check("B1 bấm Trang chủ từ trang con về /", await waitPath(admin.page, "/"), pathOf(admin.page));

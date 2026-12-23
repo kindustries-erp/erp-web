@@ -1,9 +1,10 @@
 import * as React from "react";
-import { Shapes } from "lucide-react";
+import { Shapes, Workflow } from "lucide-react";
 import {
   type V2SidebarNavItem,
   type V2SidebarSectionData,
 } from "@/v2/shared/components";
+import { parseV2ProcessNavId } from "@/v2/shared/types/v2-nav.type";
 import { useV2PermissionChecker } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
@@ -17,6 +18,7 @@ import {
   filterSectionsByQuery,
   resolveDefault4Items,
   resolveBottomActiveId,
+  withProcessEntries,
 } from "./useV2MobileNav.helper";
 
 export interface UseV2MobileNavOptions {
@@ -53,8 +55,16 @@ export function useV2MobileNav({
   );
 
   const filteredSections = React.useMemo(
-    () => filterSectionsByQuery(effectiveSections, searchQuery),
-    [effectiveSections, searchQuery],
+    () =>
+      filterSectionsByQuery(
+        withProcessEntries(
+          effectiveSections,
+          t("v2.nav.items.workflow", "Quy trình"),
+          Workflow,
+        ),
+        searchQuery,
+      ),
+    [effectiveSections, searchQuery, t],
   );
 
   const default4Items = React.useMemo(
@@ -117,6 +127,8 @@ export function useV2MobileNav({
   };
 
   const handleToggleItem = (itemId: string) => {
+    // Dòng "Quy trình" không ghim được xuống thanh dưới.
+    if (parseV2ProcessNavId(itemId)) return;
     if (currentSelectedIds.includes(itemId)) {
       setPinnedIds(currentSelectedIds.filter((id) => id !== itemId));
       setLimitWarning(null);

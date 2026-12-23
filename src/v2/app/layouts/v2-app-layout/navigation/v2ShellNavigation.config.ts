@@ -28,10 +28,12 @@ import {
   Banknote,
   Contact,
   MessageSquareText,
+  ClipboardCheck,
 } from "lucide-react";
 import type { V2SidebarItem } from "@/v2/shared/components/organisms/v2-sidebar";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import type { V2PermissionRequirement } from "@/v2/shared/utils/v2PermissionCheck";
+import { APPROVAL_INBOX_PERMISSIONS } from "@/v2/modules/approvals-inbox/data/approvalPermissions";
 
 export interface V2ShellNavItemDef {
   id: string;
@@ -47,6 +49,8 @@ export interface V2ShellNavItemDef {
   landing?: boolean;
   /** Đánh dấu mục phiên bản V2 để chèn divider ngăn cách với V1 trong menu */
   isV2?: boolean;
+  /** Hộp việc cần xử lý: có trên menu nhưng không làm trang mặc định khi tìm trang đầu tiên được phép */
+  inbox?: boolean;
   children?: V2ShellNavItemDef[];
 }
 
@@ -55,6 +59,8 @@ export interface V2ShellSectionDef {
   labelKey?: string;
   fallback?: string;
   personalOnly?: boolean;
+  /** Phân hệ có trang quy trình: bấm tên nhóm mở `/workflow?group=<giá trị này>`. */
+  processGroup?: string;
   items: V2ShellNavItemDef[];
 }
 
@@ -78,6 +84,15 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         icon: Home,
         href: "/",
         landing: true,
+      },
+      {
+        id: "approvals",
+        labelKey: "v2.nav.items.approvals",
+        fallback: "Chờ duyệt",
+        icon: ClipboardCheck,
+        href: "/approvals",
+        inbox: true,
+        permission: APPROVAL_INBOX_PERMISSIONS,
       },
       // Tạm thời tắt page Tổng quan (/dashboard), giữ Tổng quan Quản trị (v2)
       {
@@ -307,6 +322,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
     id: "sec-garage",
     labelKey: "v2.nav.sections.garage",
     fallback: "GARAGE",
+    processGroup: "garage",
     items: [
       {
         id: "garage-cases-legacy",
@@ -473,6 +489,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
     id: "sec-vinfast",
     labelKey: "v2.nav.sections.vinfast",
     fallback: "VINFAST",
+    processGroup: "vinfast",
     items: [
       {
         id: "vinfast-parts-stock",
@@ -491,6 +508,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
     id: "sec-accounting",
     labelKey: "v2.nav.sections.accounting",
     fallback: "KẾ TOÁN",
+    processGroup: "accounting",
     items: [
       {
         id: "cashflow-legacy",

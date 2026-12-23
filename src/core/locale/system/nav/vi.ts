@@ -26,6 +26,7 @@ export const navVi = {
   },
   items: {
     home: "Trang chủ",
+    workflow: "Quy trình",
     dashboard: "Tổng quan",
     cashflowDashboard: "Tổng quan dòng tiền",
     cashflow: "Dòng tiền (legacy)",
@@ -100,6 +101,7 @@ export const navVi = {
     system: "Hệ thống",
     activitylog: "Nhật ký hoạt động",
     attachments: "Quản lý tài liệu",
+    approvals: "Chờ duyệt",
     emailInbox: "Hộp thư",
     sysTags: "Quản lý thẻ",
     users: "Quản lý người dùng",

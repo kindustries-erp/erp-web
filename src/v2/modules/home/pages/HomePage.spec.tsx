@@ -16,7 +16,8 @@ vi.mock("@/modules/auth/domain/authStore", () => ({
   useAuthStore: (selector: (s: typeof auth) => unknown) => selector(auth),
 }));
 
-const renderPage = (isAdmin = false) => {
+const onOpenProcess = vi.fn();
+const renderPage = (isAdmin = false, withProcess = false) => {
   const onNavigate = vi.fn();
   render(
     <HomePage
@@ -24,6 +25,7 @@ const renderPage = (isAdmin = false) => {
       isAdmin={isAdmin}
       isImpersonating={false}
       onNavigate={onNavigate}
+      onOpenProcess={withProcess ? onOpenProcess : undefined}
     />,
   );
   return onNavigate;
@@ -114,5 +116,22 @@ describe("HomePage", () => {
     expect(
       screen.getByText("Bản đồ phân hệ & liên kết nghiệp vụ"),
     ).toBeInTheDocument();
+  });
+
+  it("desktop: phân hệ có trang quy trình thì bấm trên bản đồ mở trang đó, còn lại lọc tại chỗ", () => {
+    viewport.isMobile = false;
+    onOpenProcess.mockClear();
+    renderPage(false, true);
+    fireEvent.click(screen.getByTestId("ecosystem-node-sec-accounting"));
+    expect(onOpenProcess).toHaveBeenCalledWith("accounting");
+    expect(screen.queryByText("Bước 1")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("ecosystem-node-sec-garage"));
+    expect(onOpenProcess).toHaveBeenLastCalledWith("garage");
+    expect(screen.queryByText("Bước 1")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("ecosystem-node-sec-sales"));
+    expect(onOpenProcess).toHaveBeenCalledTimes(2);
+    expect(screen.getByText("Bước 1")).toBeInTheDocument();
   });
 });

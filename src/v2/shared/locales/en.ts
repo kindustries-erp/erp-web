@@ -7,6 +7,8 @@ export const v2En: V2Dictionary = {
       preparing: "Preparing print preview…",
     },
     nav: {
+      openProcess: "Open the {{section}} workflow",
+      toggleSection: "Expand or collapse {{section}}",
       sections: {
         admin: "ADMIN",
         sales: "SALES",
@@ -57,6 +59,7 @@ export const v2En: V2Dictionary = {
         fileAttachments: "File management",
         // v2-module:file-attachments-management:locale-en
         home: "Home",
+        workflow: "Workflow",
         adminDashboardV2: "Admin Dashboard (v2)",
         salesReportDashboard: "Sales Reports",
         customersV2: "Customers (v2)",
@@ -88,6 +91,7 @@ export const v2En: V2Dictionary = {
         financialStatementsV2: "Financial statements (v2)",
         erpEmployees: "HR & Employees",
         attachments: "File Attachments",
+        approvals: "Approvals",
         emailInbox: "Email Inbox",
         users: "User Management",
         phanquyen: "Roles & Permissions",
@@ -193,6 +197,7 @@ export const v2En: V2Dictionary = {
       title: "Universal Search",
       escKey: "Esc",
       groupCalculator: "Calculator",
+      groupIntents: "I want to…",
       calculatorCopy: "Copy",
       calculatorCopied: "Copied",
       openFx570Title: "Open Casio fx-570ES scientific calculator",

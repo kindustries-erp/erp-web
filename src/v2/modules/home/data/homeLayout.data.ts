@@ -117,6 +117,7 @@ export const HOME_LANES: HomeLaneDef[] = [
     cards: [
       { id: "employees-management", column: "setup" },
       { id: "file-attachments", column: "request" },
+      { id: "approvals", column: "process" },
       { id: "admin-dashboard-v2", column: "report" },
     ],
   },

@@ -6,6 +6,7 @@ import { V2ContextMenu } from "@/v2/shared/components/molecules/v2-context-menu"
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { HomeGuideDrawer } from "../components/home-guide-drawer";
 import { buildHomeCanvas } from "../data/homeCanvas";
+import { useHomeCanvasT } from "../hooks/useHomeCanvasT";
 import { useHomeCardMenu } from "../hooks/useHomeCardMenu";
 import { useHomeCards } from "../hooks/useHomeCards";
 import { useHomeExport } from "../hooks/useHomeExport";
@@ -14,8 +15,6 @@ import type { HomePageDesktopCanvasProps } from "./HomePage.type";
 
 /** Trang chủ Desktop chế độ WorkflowCanvas hòa trực tiếp vào page (`SEAMLESS`). */
 const TOOLBAR_BUTTON = "h-11 px-2 sm:h-7";
-const CHROME_PREFIX = "workflow.";
-const FLOWS_LABEL = "workflow.toolbar.flowsLabel";
 
 export const HomePageDesktopCanvas: React.FC<HomePageDesktopCanvasProps> = (
   props,
@@ -35,19 +34,7 @@ export const HomePageDesktopCanvas: React.FC<HomePageDesktopCanvasProps> = (
   );
   const pdf = useHomeExport(guide.guides, canvas);
 
-  /** Chữ của khung sơ đồ (`workflow.*`) nằm ở `v2.workflowCanvas.*`; khóa còn lại đã có tiền tố v2. */
-  const t = React.useCallback(
-    (key: string, fallback: string) => {
-      if (key === FLOWS_LABEL) return translate("v2.home.flowsLabel");
-      return translate(
-        key.startsWith(CHROME_PREFIX)
-          ? `v2.workflowCanvas.${key.slice(CHROME_PREFIX.length)}`
-          : key,
-        fallback,
-      );
-    },
-    [translate],
-  );
+  const t = useHomeCanvasT();
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

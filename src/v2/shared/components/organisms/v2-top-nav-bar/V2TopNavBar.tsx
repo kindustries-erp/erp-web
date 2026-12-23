@@ -21,6 +21,7 @@ export const V2TopNavBar: React.FC<V2TopNavBarProps> = ({
   items,
   activeId,
   onNavigate,
+  onSectionOpen,
   onItemContextMenu,
   appName,
   logoUrl,
@@ -124,6 +125,7 @@ export const V2TopNavBar: React.FC<V2TopNavBarProps> = ({
           activeId={activeId}
           onSelectSection={setOpenSectionId}
           onNavigate={onNavigate}
+          onSectionOpen={onSectionOpen}
         />
       )}
 

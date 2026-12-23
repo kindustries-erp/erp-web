@@ -1,21 +1,22 @@
-import React, { useState, useCallback } from "react";
+import React, { useState } from "react";
 import { useAppStore, isTopNavTheme } from "@/core/config/appStore";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
 import { ErpCompanyProfileDrawer } from "@/v2/modules/company-profile-management";
 import { useT } from "@/core/i18n";
-import type { PageKey } from "@/shared/types";
 import { V2AppLayout } from "@/v2/app/layouts/v2-app-layout";
 import { V2UniversalSearchModal } from "@/v2/shared/components";
 import { useV2ShellNavSections } from "@/v2/app/layouts/v2-app-layout/navigation";
 import { useV2NavigationAction } from "@/v2/shared/context/V2NavigationActionContext";
 import { V2UserProfileDrawer, V2UserSettingsDrawer } from "@/v2/modules/auth";
 import { useV2AdaptedTabs } from "./adapters/useV2AdaptedTabs";
+import { useV2ShellNavigate } from "./adapters/useV2ShellNavigate";
 import { useV2ShellSearchItems } from "./adapters/useV2ShellSearchItems";
 import { useV2ShellBreadcrumbs } from "./adapters/useV2ShellBreadcrumbs";
 import { useEnsureValidCurrentBranch } from "./hooks/useEnsureValidCurrentBranch";
 import { useFaviconEffect } from "./hooks/useFaviconEffect";
 import { useV2ShellBranding } from "./hooks/useV2ShellBranding";
 import { useV2ShellContextMenus } from "./hooks/useV2ShellContextMenus";
+import { useV2ShellApprovals } from "./hooks/useV2ShellApprovals";
 import { useV2ShellNotifications } from "./hooks/useV2ShellNotifications";
 import { useV2ShellSearchModal } from "./hooks/useV2ShellSearchModal";
 import { useV2ShellUserMenuNode } from "./hooks/useV2ShellUserMenuNode";
@@ -54,7 +55,8 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
   const { notifications, unreadCount, handleNotificationClick } =
     useV2ShellNotifications();
 
-  const sections = useV2ShellNavSections();
+  const approvals = useV2ShellApprovals(useV2ShellNavSections(), navigate);
+  const sections = approvals.sections;
   const {
     tabs,
     activeTabId,
@@ -85,12 +87,7 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
     t("nav.bottom.userFallback", "Quản trị viên"),
   );
 
-  const handleNavigate = useCallback(
-    (item: { id: string }) => {
-      navigate(item.id as PageKey);
-    },
-    [navigate],
-  );
+  const { handleNavigate, handleSectionOpen } = useV2ShellNavigate(navigate);
 
   const breadcrumbs = useV2ShellBreadcrumbs(
     currentPage,
@@ -110,11 +107,14 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
   });
 
   const notificationNode = (
-    <V2ShellNotificationNode
-      notifications={notifications}
-      unreadCount={unreadCount}
-      onNotificationClick={handleNotificationClick}
-    />
+    <>
+      {approvals.node}
+      <V2ShellNotificationNode
+        notifications={notifications}
+        unreadCount={unreadCount}
+        onNotificationClick={handleNotificationClick}
+      />
+    </>
   );
 
   return (
@@ -125,6 +125,7 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
         tabs={tabs}
         activeTabId={activeTabId}
         onNavigate={handleNavigate}
+        onSectionOpen={handleSectionOpen}
         onSidebarItemContextMenu={handleSidebarItemContextMenu}
         onTabSelect={handleTabSelect}
         onTabClose={handleTabClose}

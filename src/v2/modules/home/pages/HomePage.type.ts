@@ -7,6 +7,8 @@ export interface HomePageProps {
   isImpersonating: boolean;
   /** Mở trang theo id mục menu. */
   onNavigate: (pageId: string) => void;
+  /** Mở trang quy trình của phân hệ (`group`); không truyền thì lọc tại chỗ như cũ. */
+  onOpenProcess?: (group: string) => void;
 }
 
 export interface HomePageDesktopProps extends HomePageProps {

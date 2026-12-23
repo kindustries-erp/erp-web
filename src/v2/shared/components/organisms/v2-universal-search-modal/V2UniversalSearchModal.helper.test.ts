@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { Boxes, Shield, Users } from "lucide-react";
 import {
+  appendIntentSearchItems,
   flattenNavSectionsToSearchItems,
   mergeOpenTabsFirst,
 } from "./V2UniversalSearchModal.helper";
@@ -188,5 +189,42 @@ describe("flattenNavSectionsToSearchItems", () => {
       category: "Hệ thống",
       group: "Quản lý truy cập",
     });
+  });
+});
+
+describe("appendIntentSearchItems", () => {
+  const intents = [
+    {
+      group: "accounting",
+      intentId: "payment-request",
+      question: "Tạo đề nghị mua hàng, dịch vụ để sếp duyệt",
+      keywords: ["đề nghị thanh toán"],
+      category: "Kế toán",
+    },
+  ];
+
+  it("xếp câu Tôi muốn sau menu, mang đủ thông tin để mở trang quy trình", () => {
+    const merged = appendIntentSearchItems(
+      mergeOpenTabsFirst([], menu),
+      intents,
+    );
+    expect(merged.map((i) => i.section)).toEqual([
+      "menu",
+      "menu",
+      "menu",
+      "intent",
+    ]);
+    expect(merged[3]).toMatchObject({
+      id: "intent:accounting:payment-request",
+      title: "Tạo đề nghị mua hàng, dịch vụ để sếp duyệt",
+      category: "Kế toán",
+      keywords: ["đề nghị thanh toán"],
+      processGroup: "accounting",
+      intentId: "payment-request",
+    });
+  });
+
+  it("không có câu nào thì giữ nguyên danh sách", () => {
+    expect(appendIntentSearchItems(menu, [])).toEqual(menu);
   });
 });

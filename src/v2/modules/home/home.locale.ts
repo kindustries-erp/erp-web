@@ -1,4 +1,6 @@
 import { registerV2ModuleLocale } from "@/v2/shared/locales";
+import { homeCompanyEn, homeCompanyVi } from "./home.company.locale";
+import { homeProcessEn, homeProcessVi } from "./home.process.locale";
 
 export const homeLocale = {
   vi: {
@@ -84,6 +86,8 @@ export const homeLocale = {
       toc: "Mục lục",
       page: "Trang",
     },
+    process: homeProcessVi,
+    company: homeCompanyVi,
   },
   en: {
     title: "Home",
@@ -169,6 +173,8 @@ export const homeLocale = {
       toc: "Contents",
       page: "Page",
     },
+    process: homeProcessEn,
+    company: homeCompanyEn,
   },
 };
 

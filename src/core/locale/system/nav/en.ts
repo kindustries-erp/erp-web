@@ -26,6 +26,7 @@ export const navEn = {
   },
   items: {
     home: "Home",
+    workflow: "Workflow",
     dashboard: "Dashboard",
     cashflowDashboard: "Cashflow Dashboard",
     cashflow: "Cash Flow (legacy)",
@@ -100,6 +101,7 @@ export const navEn = {
     system: "System",
     activitylog: "Activity Logs",
     attachments: "Attachments",
+    approvals: "Approvals",
     emailInbox: "Email inbox",
     sysTags: "Tags Management",
     users: "Users",

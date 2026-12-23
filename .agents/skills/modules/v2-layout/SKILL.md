@@ -232,6 +232,20 @@ export interface V2SidebarProps extends V2BaseProps<HTMLElement> {
 }
 ```
 
+### 4.3a. Tên nhóm mở trang quy trình (`processGroup`, `onSectionOpen`)
+
+- `V2ShellSectionDef.processGroup` (`v2ShellNavigation.config.ts`) đánh dấu nhóm có trang quy trình; `useV2ShellNavSections` chuyển sang `V2NavSectionData.processGroup`. Nhóm bị lọc hết mục thì không còn section, nên không có lối vào.
+- `V2AppLayout` nhận `onSectionOpen(section)` và truyền cho `V2Sidebar`, `V2TopNavBar`. Chỉ khi section có `processGroup` **và** có `onSectionOpen` thì chữ tên nhóm là nút mở trang quy trình, mũi tên là nút riêng mở/thu menu con (`V2SidebarSection.onLabelClick`, `V2TopNavBarSplitTrigger`). Thiếu một trong hai thì giữ hành vi cũ.
+- Mobile: `useV2MobileNav` chèn dòng "Quy trình" (id `workflow:<group>`, `buildV2ProcessNavId`) đầu nhóm trong danh mục; dòng này không ghim được xuống thanh dưới.
+- Shell: `useV2ShellNavigate` (`src/core/components/layout/adapters/`) xử lý `onNavigate` và `onSectionOpen`, mở `/workflow?group=…` bằng `openAppPath`.
+- Ctrl+K: `V2SearchSection` có thêm `intent`; `appendIntentSearchItems` xếp câu "Tôi muốn…" sau menu, `useV2ShellSearchModal` mở trang quy trình kèm `intent`. Nội dung và quy tắc dữ liệu: skill `home` mục 5.
+
+### 4.3b. Mục "Chờ duyệt" và số đếm (`inbox`, `useV2ShellApprovals`)
+
+- `V2ShellNavItemDef.inbox` đánh dấu mục là hộp việc cần làm: `defaultPermittedPage.ts` bỏ qua khi chọn trang mặc định sau đăng nhập. `permission` của mục nhận mảng quyền, có một quyền là hiện.
+- `useV2ShellApprovals(sections, navigate)` (`src/core/components/layout/hooks/`) gọi `/api/v2/approvals-inbox/count` khi người dùng có quyền, trả `sections` đã gắn `badgeCount` cho mục `approvals` và `node` là nút số đếm (`V2ShellApprovalsNode`, hiện tối đa `99+`) đặt cạnh chuông thông báo trong `V2ShellLayout`. API trả `types` rỗng thì ẩn cả mục menu lẫn nút.
+- Nội dung trang và quy tắc thêm loại chứng từ: skill module `approvals-inbox`.
+
 #### 🎯 Cơ chế Header Toggle Button & UserMenu Render Prop khi Collapsed:
 - **Đỉnh Sidebar (`V2SidebarHeader`)**:
   - Khi `isCollapsed = true`: Logo ERP được thay thế trực tiếp bằng nút toggle expand `<V2SidebarToggleBtn isCollapsed={true} />` (28x28px, icon `ChevronRight`, bo góc chuẩn) căn giữa hoàn hảo trong header 58px.

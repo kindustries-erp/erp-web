@@ -1,0 +1,149 @@
+import type { WorkflowCanvasTone } from "@/v2/core/workflow";
+
+/** Một thẻ trang; `id` là id mục menu (cùng quy tắc `v2Id` với `HomeCardDef`). */
+export interface OrgCardDef {
+  id: string;
+  v2Id?: string;
+}
+
+/** Phòng ban của công ty; tên ở `v2.home.company.org.departments.<id>`. */
+export interface OrgDepartmentDef {
+  id: string;
+  tone: WorkflowCanvasTone;
+  /** Các nhóm menu do phòng ban này phụ trách. */
+  sectionIds: string[];
+  /** Phân hệ của phòng ban, theo thứ tự làm việc từ trái sang phải. */
+  cards: OrgCardDef[];
+}
+
+/** Phòng ban bên trong một đơn vị con, hiện bằng một trang đại diện trên sơ đồ công ty. */
+export interface OrgUnitDepartmentDef {
+  /** Dùng chung bộ tên với phòng ban công ty (`departments.<id>`). */
+  id: string;
+  card: OrgCardDef;
+  /** Ghi chú ngắn trên thẻ, khóa `v2.home.company.org.notes.<note>`. */
+  note?: string;
+}
+
+/**
+ * Đơn vị con: vận hành như một công ty con gắn với một chi nhánh, có quy trình riêng và
+ * hạch toán riêng rồi cộng vào kế toán công ty. Tên ở `v2.home.company.org.units.<id>`.
+ */
+export interface OrgUnitDef {
+  id: string;
+  /** Mã số chi nhánh (`branch_no`) mà đơn vị đang mặc định dùng. */
+  branchNo: string;
+  tone: WorkflowCanvasTone;
+  /** Nhóm menu riêng của đơn vị, nếu có. */
+  sectionId?: string;
+  /** Giá trị `?group=` của trang quy trình con. */
+  processGroup: string;
+  departments: OrgUnitDepartmentDef[];
+}
+
+/** Nhóm menu của kế toán công ty: nhận chứng từ của mọi phòng ban và đơn vị. */
+export const ORG_ACCOUNTING_SECTION = "sec-accounting";
+
+/** Nhóm menu không thuộc dòng chảy nghiệp vụ nên không cần xếp vào phòng ban nào. */
+export const ORG_OUTSIDE_SECTIONS = [
+  "sec-dashboard",
+  "sec-admin",
+  "sec-personal",
+  "sec-settings",
+] as const;
+
+/** Phòng ban công ty theo mô hình doanh nghiệp lắp ráp, sản xuất. */
+export const ORG_DEPARTMENTS: readonly OrgDepartmentDef[] = [
+  {
+    id: "sales",
+    tone: "green",
+    sectionIds: ["sec-sales"],
+    cards: [
+      { id: "erp-customers", v2Id: "customers-v2" },
+      { id: "erp-sales-orders" },
+      { id: "after-sales" },
+    ],
+  },
+  {
+    id: "purchasing",
+    tone: "orange",
+    sectionIds: ["sec-purchasing"],
+    cards: [
+      { id: "erp-suppliers", v2Id: "suppliers-v2" },
+      { id: "purchasing" },
+    ],
+  },
+  {
+    id: "production",
+    tone: "gold",
+    sectionIds: ["sec-manufacturing"],
+    cards: [
+      { id: "erp-bom" },
+      { id: "erp-production" },
+      { id: "erp-finished-goods" },
+    ],
+  },
+  {
+    id: "inventory",
+    tone: "teal",
+    sectionIds: ["sec-inventory"],
+    cards: [
+      { id: "erp-inventory-vouchers" },
+      { id: "erp-inventory-stock" },
+      { id: "erp-inventory-tracking" },
+    ],
+  },
+  {
+    id: "hr",
+    tone: "slate",
+    sectionIds: [],
+    cards: [{ id: "employees-management" }],
+  },
+];
+
+/**
+ * Đơn vị con hiện có. Thêm chi nhánh mới thì thêm một mục ở đây và một file quy trình
+ * trong `SECTION_PROCESSES`; `orgStructure.spec.ts` báo lỗi khi thiếu.
+ */
+export const ORG_UNITS: readonly OrgUnitDef[] = [
+  {
+    id: "garage",
+    branchNo: "PQ01",
+    tone: "rose",
+    sectionId: "sec-garage",
+    processGroup: "garage",
+    departments: [
+      { id: "service", card: { id: "cases-garage" } },
+      { id: "purchasing", card: { id: "garage-procurement" } },
+      { id: "inventory", card: { id: "garage-stock-vouchers" } },
+      { id: "finance", card: { id: "cashflow-garage" } },
+      { id: "care", card: { id: "garage-customer-care" } },
+    ],
+  },
+  {
+    id: "vinfast",
+    branchNo: "ĐT02",
+    tone: "teal",
+    sectionId: "sec-vinfast",
+    processGroup: "vinfast",
+    departments: [{ id: "parts", card: { id: "vinfast-parts-stock" } }],
+  },
+  {
+    id: "lvl",
+    branchNo: "LVL03",
+    tone: "violet",
+    processGroup: "lvl",
+    departments: [
+      { id: "sales", card: { id: "erp-sales-orders" }, note: "noInvoice" },
+      { id: "hr", card: { id: "employees-management" } },
+    ],
+  },
+];
+
+export const findOrgUnit = (id: string): OrgUnitDef | undefined =>
+  ORG_UNITS.find((unit) => unit.id === id);
+
+export const findOrgUnitBySection = (
+  sectionId: string,
+): OrgUnitDef | undefined =>
+  ORG_UNITS.find((unit) => unit.sectionId === sectionId);

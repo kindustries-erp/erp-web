@@ -6,7 +6,9 @@ import {
   FileSpreadsheet,
   Contact,
   Warehouse,
+  Workflow,
   MessageSquareText,
+  ClipboardCheck,
 } from "lucide-react";
 import { useAppStore, STATIC_TABS } from "@/core/config/appStore";
 import type { PageKey } from "@/shared/types";
@@ -57,6 +59,7 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "erp-bom": Network,
   "erp-production": Factory,
   "erp-finished-goods": PackageCheck,
+  workflow: Workflow,
   "garage-dashboard": LayoutDashboard,
   "garage-cases-legacy": Car,
   "cases-garage": Car,
@@ -85,6 +88,7 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "financial-statements-finance": FileText,
   "employees-management": UserSquare2,
   "file-attachments": Paperclip,
+  approvals: ClipboardCheck,
   "email-inbox": Mail,
   "users-management": Users,
   permission: Shield,
@@ -128,6 +132,8 @@ export function useV2AdaptedTabs(): {
     switch (key) {
       case "home":
         return t("nav.items.home", "Trang chủ");
+      case "workflow":
+        return t("nav.items.workflow", "Quy trình");
       case "dashboard":
         return t("nav.items.dashboard", "Tổng quan");
       case "erp-sales-orders":
@@ -210,6 +216,8 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.erpEmployees", "Nhân sự");
       case "file-attachments":
         return t("nav.items.attachments", "Tệp đính kèm");
+      case "approvals":
+        return t("nav.items.approvals", "Chờ duyệt");
       case "email-inbox":
         return t("nav.items.emailInbox", "Hòm thư");
       case "users-management":

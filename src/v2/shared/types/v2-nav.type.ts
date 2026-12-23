@@ -42,8 +42,22 @@ export function splitNavItemsByVersion<
 export interface V2NavSectionData {
   id: string;
   label?: string;
+  /** Phân hệ có trang quy trình (`/workflow?group=`): bấm tên nhóm mở trang đó. */
+  processGroup?: string;
   items: V2NavItem[];
 }
+
+/** Tiền tố id của mục "Quy trình" chèn vào danh mục mobile (`workflow:<group>`). */
+export const V2_PROCESS_NAV_PREFIX = "workflow:";
+
+export const buildV2ProcessNavId = (group: string): string =>
+  `${V2_PROCESS_NAV_PREFIX}${group}`;
+
+/** Trả về `group` nếu id là mục "Quy trình", ngược lại `null`. */
+export const parseV2ProcessNavId = (id: string): string | null =>
+  id.startsWith(V2_PROCESS_NAV_PREFIX)
+    ? id.slice(V2_PROCESS_NAV_PREFIX.length) || null
+    : null;
 
 /** Token class trạng thái active/idle dùng chung cho Top-Nav & Mega-Menu */
 export const V2_TOP_NAV_ITEM_ACTIVE_CLASS =

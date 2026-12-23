@@ -30,14 +30,16 @@ const NO_FOCUS: FocusResult = {
  * Tính tập thẻ và mũi tên được làm nổi bật trên các mũi tên đang hiển thị:
  * - chọn luồng: mũi tên thuộc luồng và hai đầu của chúng;
  * - chọn thẻ: thẻ đó, các thẻ nối trực tiếp (hai chiều) và mọi mũi tên chạm thẻ đó.
+ * `flowNodes`: thẻ của luồng đang chọn, sáng cả khi không có mũi tên nào chạm tới.
  */
 export function computeFocus(
   edges: FocusEdge[],
   focus: WorkflowFocus,
+  flowNodes: readonly string[] = [],
 ): FocusResult {
   if (!focus) return NO_FOCUS;
 
-  const litNodes = new Set<string>();
+  const litNodes = new Set<string>(focus.kind === "flow" ? flowNodes : []);
   const litEdges = new Set<string>();
 
   if (focus.kind === "node") litNodes.add(focus.id);

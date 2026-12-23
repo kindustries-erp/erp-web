@@ -8,6 +8,7 @@ export type PageKey =
   | "cash-fund"
   | "bank-deposit"
   | "file-attachments"
+  | "approvals"
   | "email-inbox"
   | "settings-cash-fund"
   | "settings-bank"
@@ -101,7 +102,8 @@ export type PageKey =
   | "invoices-v2"
   | "audit-logs-v2"
   | "admin-dashboard-v2"
-  | "home";
+  | "home"
+  | "workflow";
 export type TxSource = "cash-fund" | "bank-deposit";
 
 export interface Transaction {

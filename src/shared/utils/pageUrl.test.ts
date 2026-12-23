@@ -310,6 +310,16 @@ describe("URL bảng tính cá nhân (spreadsheet-personal)", () => {
 });
 
 describe("URL trang chủ", () => {
+  it("trang quy trình phân hệ giữ group và intent trên URL", () => {
+    expect(pageToPath("workflow", undefined, { group: "accounting" })).toBe(
+      "/workflow?group=accounting",
+    );
+    const parsed = pathToPage("/workflow", "?group=accounting&intent=accrual");
+    expect(parsed?.page).toBe("workflow");
+    expect(parsed?.searchParams.get("group")).toBe("accounting");
+    expect(parsed?.searchParams.get("intent")).toBe("accrual");
+  });
+
   it("home mặc định là / và /home cũ cũng về home", () => {
     expect(pageToPath("home")).toBe("/");
     expect(pathToPage("/", "")?.page).toBe("home");

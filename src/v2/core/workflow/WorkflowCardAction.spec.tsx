@@ -58,4 +58,9 @@ describe("widthFitZoom", () => {
     expect(widthFitZoom(600, 1500)).toBe(0.7);
     expect(widthFitZoom(3000, 1500)).toBe(1.1);
   });
+
+  it("sơ đồ tự đặt mức nhỏ nhất thì thu được tới mức đó", () => {
+    expect(widthFitZoom(900, 1500, 0.6)).toBe(0.6);
+    expect(widthFitZoom(975, 1500, 0.6)).toBe(0.65);
+  });
 });

@@ -113,6 +113,8 @@ export interface WorkflowCanvasFlow {
   title: WorkflowCanvasText;
   /** Một câu mô tả luồng (kích hoạt → kết quả): tooltip trong dropdown và tài liệu hướng dẫn. */
   description: WorkflowCanvasText;
+  /** Thẻ luôn sáng khi chọn luồng này, kể cả khi không có mũi tên nào của luồng chạm tới. */
+  nodes?: string[];
 }
 
 export interface WorkflowCanvasDefinition {
@@ -128,6 +130,8 @@ export interface WorkflowCanvasDefinition {
   flows?: WorkflowCanvasFlow[];
   /** Chiều cao tối thiểu của thẻ; mặc định `WORKFLOW_CARD_MIN_HEIGHT`. */
   cardMinHeight?: number;
+  /** Mức phóng nhỏ nhất khi vừa theo chiều ngang; mặc định 0.7. Hạ xuống để sơ đồ ít cột hiện trọn một màn hình. */
+  fitMinZoom?: number;
   lanes: WorkflowCanvasLane[];
   columns: WorkflowCanvasColumn[];
   nodes: WorkflowCanvasNode[];
