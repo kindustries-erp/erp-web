@@ -1,6 +1,7 @@
 import type {
   GarageCaseDetail,
   GarageCaseLine,
+  GarageCaseOrigin,
   GarageCaseQuoteDetail,
 } from "../../cases";
 import type { GarageCaseEntryDraft } from "./garageCaseEntryDraft.helper";
@@ -9,9 +10,16 @@ import {
   GARAGE_CASE_HEADER_FIELDS,
 } from "./garageCaseEntryHeader.helper";
 import {
+  garageLineLedgerOutsource,
+  garageLinePartsCost,
+  garageLineUnitCost,
+  isGarageLineCostTotal,
+} from "./garageCaseEntryLineCost.helper";
+import {
   activeGarageCaseLines,
   computeGarageEntryLineAmount,
   isBlankGarageCaseLine,
+  isGarageServiceDraft,
   type GarageCaseEntryLineDraft,
 } from "./garageCaseEntryLines.helper";
 import {
@@ -26,8 +34,19 @@ function toPreviewLine(
   draft: GarageCaseEntryLineDraft,
   index: number,
   original: GarageCaseLine | undefined,
+  origin: GarageCaseOrigin,
 ): GarageCaseLine {
   const { beforeTax, withTax } = computeGarageEntryLineAmount(draft, original);
+  const costKept =
+    original !== undefined &&
+    draft.quantity === original.quantity &&
+    draft.unitCost === garageLineUnitCost(original, origin);
+  const partsCost = garageLinePartsCost(draft, origin, original) ?? null;
+  const cost = isGarageLineCostTotal(origin)
+    ? partsCost
+    : r2((partsCost ?? 0) * (draft.quantity || 1));
+  const ledger = garageLineLedgerOutsource(original);
+  const isOutsourced = isGarageServiceDraft(draft) && draft.isOutsourced;
   return {
     ...(original ?? ({} as GarageCaseLine)),
     id: draft.lineId ?? draft.key,
@@ -48,7 +67,11 @@ function toPreviewLine(
     // Bản in tính thành tiền trước chiết khấu dòng từ cột này.
     amountBeforeTax: r2(beforeTax + (draft.lineDiscountAmount ?? 0)),
     amountWithTax: withTax,
-    totalCost: original?.totalCost ?? null,
+    partsCost,
+    // Giá vốn đã đổi thì bỏ tổng vốn đang lưu, bản in tính lại từ đơn giá vốn.
+    totalCost: costKept ? original.totalCost : null,
+    isOutsourced: isOutsourced || ledger !== null,
+    outsourceCost: ledger ?? (isOutsourced ? cost || null : null),
   };
 }
 
@@ -78,6 +101,7 @@ export function buildGarageCaseDraftPreview(
         line,
         index,
         line.lineId ? byId.get(line.lineId) : undefined,
+        record.origin,
       ),
     );
 
@@ -107,6 +131,9 @@ export function buildGarageCaseDraftPreview(
     isInsuranceVehicle: draft.quote.isInsuranceVehicle,
     discountAmount: discount,
     preTaxAmount: preTax,
+    goodsTotalAmount: afterDiscount,
+    // Để trống: bản in tự trừ khấu trừ và chế tài đang nhập.
+    afterPenaltyAmount: null,
     totalPayableAmount: total,
   };
 

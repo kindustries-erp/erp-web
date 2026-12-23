@@ -166,6 +166,7 @@ export const cashflowManagementVi = {
     correspondentName: "Tên đối ứng",
     required: "Trường này là bắt buộc",
     amountRule: "Số tiền phải lớn hơn 0",
+    purposeDirection: "Mục đích này không dùng cho chiều thu/chi đã chọn",
     pairRule: "Phân loại và mục đích phải chọn cùng nhau",
     missingInfo: "Thiếu thông tin",
     saved: "Đã tạo giao dịch",

@@ -91,6 +91,8 @@ export interface GarageCaseLinePayload {
   serviceAmount?: number;
   partsAmount?: number;
   partsCost?: number;
+  /** Dịch vụ gia công ngoài (GCN); API chỉ lưu với dòng DV. */
+  isOutsourced?: boolean;
   lineDiscountAmount?: number;
   surchargeAmount?: number;
   warehouseCode?: string;

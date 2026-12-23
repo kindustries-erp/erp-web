@@ -18,6 +18,7 @@ describe("company-profile-form.rules", () => {
       email: "invalid-email",
       note: "",
       logo: "",
+      accountingRegime: "TT200" as const,
     });
     expect(errors[CompanyProfileFieldKey.COMPANY_NAME]).toBe(
       "v2.companyProfile.validation.companyNameRequired",
@@ -37,6 +38,7 @@ describe("company-profile-form.rules", () => {
       email: "info@greenwayauto.vn",
       note: "",
       logo: "",
+      accountingRegime: "TT200" as const,
     });
     expect(errors).toEqual({});
   });

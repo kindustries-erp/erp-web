@@ -42,7 +42,11 @@ describe("CasesGarageDrawer - nút thêm ở chân drawer", () => {
       <CasesGarageDrawer
         {...base({
           createMode: false,
-          caseRecord: { caseCode: "PDV-01", statusName: "Kết thúc" },
+          caseRecord: {
+            caseCode: "PDV-01",
+            status: "QUOTED",
+            statusName: "Kết thúc",
+          },
           edit: {
             editing: false,
             dirty: false,

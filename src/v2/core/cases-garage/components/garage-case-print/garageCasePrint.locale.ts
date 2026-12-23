@@ -11,10 +11,9 @@ export const garageCasePrintLocale: V2ModuleLocale = {
       repairQuote: "Báo giá sửa chữa",
       expectedProfit: "Lợi nhuận dự kiến",
       repairQuoteExcel: "Xuất Excel báo giá",
-      excelFailed: "Không xuất được file Excel báo giá",
+      excelFailed: "Không xuất được file Excel",
       insuranceSettlement: "Quyết toán lệnh",
-      notInsurance:
-        "Phiếu không phải xe bảo hiểm nên không in được Quyết toán lệnh",
+      insuranceSettlementExcel: "Xuất Excel quyết toán",
     },
     company: { address: "Địa chỉ", phone: "Hotline" },
     common: {
@@ -106,6 +105,14 @@ export const garageCasePrintLocale: V2ModuleLocale = {
       signAdvisor: "CỐ VẤN DỊCH VỤ",
       signNote: "(Ký và ghi rõ họ tên)",
     },
+    insuranceQuote: {
+      columns: {
+        customerPay: "KHTT",
+        insurerPay: "BHTT",
+        discountRate: "Giảm giá",
+        total: "Tổng thành (VNĐ)",
+      },
+    },
     profit: {
       title: "LỢI NHUẬN DỰ KIẾN",
       number: "Số",
@@ -143,6 +150,7 @@ export const garageCasePrintLocale: V2ModuleLocale = {
         insurerCommission: "Chi phí hoa hồng GĐV",
         brokerCommission: "Chi phí hoa hồng MG",
         partsInCase: "Chi phí phụ tùng trong phiếu",
+        servicesInCase: "Chi phí dịch vụ trong phiếu",
         partsOutside: "Chi phí phụ tùng ngoài phiếu",
         outsource: "Chi phí gia công thuê ngoài",
         totalCost: "Tổng Chi Phí giá vốn tạm tính",
@@ -161,10 +169,9 @@ export const garageCasePrintLocale: V2ModuleLocale = {
       repairQuote: "Repair quotation",
       expectedProfit: "Expected profit",
       repairQuoteExcel: "Export quote to Excel",
-      excelFailed: "Could not export the quote to Excel",
-      insuranceSettlement: "Insurance settlement",
-      notInsurance:
-        "This case is not an insurance vehicle, so the insurance settlement cannot be printed",
+      excelFailed: "Could not export the Excel file",
+      insuranceSettlement: "Settlement",
+      insuranceSettlementExcel: "Export settlement to Excel",
     },
     company: { address: "Address", phone: "Hotline" },
     common: {
@@ -256,6 +263,14 @@ export const garageCasePrintLocale: V2ModuleLocale = {
       signAdvisor: "SERVICE ADVISOR",
       signNote: "(Sign and write full name)",
     },
+    insuranceQuote: {
+      columns: {
+        customerPay: "Customer",
+        insurerPay: "Insurer",
+        discountRate: "Discount",
+        total: "Total (VND)",
+      },
+    },
     profit: {
       title: "EXPECTED PROFIT",
       number: "No.",
@@ -293,6 +308,7 @@ export const garageCasePrintLocale: V2ModuleLocale = {
         insurerCommission: "Assessor commission",
         brokerCommission: "Broker commission",
         partsInCase: "Parts cost in case",
+        servicesInCase: "Service cost in case",
         partsOutside: "Parts cost outside case",
         outsource: "Outsourced labor cost",
         totalCost: "Estimated total cost of goods",

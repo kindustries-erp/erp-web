@@ -117,3 +117,40 @@ export const settlementCase = () =>
       preTaxAmount: 2_000_000,
     }),
   });
+
+/**
+ * Phiếu theo tờ Báo giá sửa chữa mẫu của xe bảo hiểm (GR-PDV2612-0024): 7.825.000, miễn thường 925.926, giảm trừ
+ * 782.500, thuế 8%. Phụ tùng cố ý nhập đầu tiên để kiểm thứ tự in.
+ */
+export const insuranceQuoteCase = (
+  origin: GarageCaseDetail["origin"] = "NATIVE",
+) =>
+  caseDetail({
+    origin,
+    status: "QUOTED",
+    caseCode: "GR-PDV2612-0024",
+    totalAmountWithTax: 8_451_000,
+    vatAmount: 626_000,
+    insurerReceivableAmount: 6_605_900,
+    customerReceivableAmount: 1_845_100,
+    services: [
+      {
+        ...job("1", "Đèn xi nhan trước trái", 600_000),
+        productTypeCode: "PT",
+        unitName: "Cái",
+      },
+      job("2", "Sơn nắp cabo", 1_000_000),
+      job("3", "Sơn cản trước trái", 375_000),
+      job("4", "Các việc còn lại", 5_850_000),
+    ],
+    quoteDetail: quoteDetail({
+      isInsuranceVehicle: true,
+      insurerName: "Tổng Công ty Bảo Hiểm Bảo Việt",
+      insuranceSplitWithTax: true,
+      discountRate: null,
+      discountAmount: null,
+      deductibleAmount: 925_926,
+      penaltyAmount: 782_500,
+      preTaxAmount: 7_825_000,
+    }),
+  });

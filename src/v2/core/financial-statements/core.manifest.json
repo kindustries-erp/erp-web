@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "layer": "web",
+  "family": "financial-statements",
+  "entity": "StatementReport",
+  "barrel": "src/v2/core/financial-statements/index.ts",
+  "localeNamespace": "financialStatements",
+  "exports": {
+    "recordType": "StatementReport",
+    "formValueType": null,
+    "keysFactory": "financialStatementsKeys",
+    "query": "useStatementReportQuery",
+    "drawer": null,
+    "viewVisibility": null,
+    "nextCode": false
+  }
+}

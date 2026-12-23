@@ -1,4 +1,4 @@
-import { V2Input } from "@/v2/shared/components/atoms";
+import { V2CheckboxRow, V2Input } from "@/v2/shared/components/atoms";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2MoneyInput } from "@/v2/shared/components/molecules/v2-money-input";
 import { V2Combobox } from "@/v2/shared/components/molecules/v2-combobox";
@@ -11,6 +11,7 @@ import {
   type GarageItemAccountKey,
   type GarageItemFormValue,
 } from "../../../domain/garageItem";
+import { canOutsourceGarageItem } from "../../../domain/garageItemRules";
 import {
   GarageItemAccountFields,
   type GarageItemAccountOption,
@@ -21,6 +22,8 @@ const MAX_UNIT_PRICE = 999_999_999_999;
 
 interface FormProps {
   form: GarageItemFormValue;
+  /** Tạo mới: loại hàng bắt buộc, không có ô mã vì server tự đặt mã khi lưu */
+  creating?: boolean;
   errorField: string | null;
   errorMessage: string;
   /** Nhóm hàng đang dùng cho ô chọn nhóm */
@@ -39,7 +42,7 @@ type TextKey = "itemCode" | "itemName" | "unit";
 
 /** Chế độ sửa và tạo mới của drawer mã hàng; chế độ xem dùng `GarageItemView`. */
 export function GarageItemFormSections(props: FormProps) {
-  const { form, t, setField } = props;
+  const { form, t, setField, creating = false } = props;
   const label = (key: string, fallback: string) =>
     t(`v2.itemsGarage.columns.${key}`, fallback);
   const error = (key: string) =>
@@ -84,10 +87,11 @@ export function GarageItemFormSections(props: FormProps) {
     <>
       <DrawerSection title={t("v2.itemsGarage.form.identity", "Thông tin")}>
         <div className="grid gap-3 sm:grid-cols-2">
-          {text("itemCode", "Mã hàng", true)}
-          {text("itemName", "Tên hàng", true)}
-          {text("unit", "ĐVT")}
-          <DrawerField label={label("itemType", "Loại")}>
+          <DrawerField
+            label={label("itemType", "Loại")}
+            required={creating}
+            error={error("itemType")}
+          >
             <V2Combobox
               aria-label={label("itemType", "Loại")}
               className={V2_FIELD_SIZE_CLASS}
@@ -98,10 +102,25 @@ export function GarageItemFormSections(props: FormProps) {
               }))}
               value={form.itemType || null}
               searchable={false}
-              clearable
+              clearable={!creating}
               onValueChange={(v) => setField("itemType", v ?? "")}
             />
           </DrawerField>
+          {creating
+            ? text("itemName", "Tên hàng", true)
+            : text("itemCode", "Mã hàng", true)}
+          {canOutsourceGarageItem(form.itemType) && (
+            <V2CheckboxRow
+              className="px-0 text-sm hover:bg-transparent sm:col-span-2"
+              checked={form.isOutsourced}
+              ariaLabel={t("v2.itemsGarage.outsourced", "Gia công ngoài (GCN)")}
+              onToggle={() => setField("isOutsourced", !form.isOutsourced)}
+            >
+              {t("v2.itemsGarage.outsourced", "Gia công ngoài (GCN)")}
+            </V2CheckboxRow>
+          )}
+          {!creating && text("itemName", "Tên hàng", true)}
+          {text("unit", "ĐVT")}
           <DrawerField label={label("itemGroup", "Nhóm")}>
             <V2Combobox
               aria-label={label("itemGroup", "Nhóm")}

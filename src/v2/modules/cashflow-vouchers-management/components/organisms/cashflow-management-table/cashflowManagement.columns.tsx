@@ -20,6 +20,10 @@ import type {
   CashflowManagementRow,
   CashflowSourceType,
 } from "../../../api/dtos/cashflowManagement.dto";
+import {
+  CASHFLOW_INVOICE_STATUSES,
+  invoiceStatusOf,
+} from "@/v2/core/cashflow-vouchers";
 import { buildCashflowInvoiceColumns } from "./cashflowManagement.invoiceColumns";
 
 type Translate = (key: string, fallback?: string) => string;
@@ -158,6 +162,22 @@ export const buildCashflowManagementColumns = (
       mobileSlot: "hidden",
       cell: (row) =>
         text(row.cashflowPurpose && t(attr(`purpose.${row.cashflowPurpose}`))),
+    },
+    {
+      key: "invoiceStatus",
+      ...headerFilter.select(
+        t(k("hasInvoice")),
+        CASHFLOW_INVOICE_STATUSES.map((value) => ({
+          value,
+          label: t(`v2.cashflowVouchers.invoiceStatus.${value}`),
+        })),
+      ),
+      size: 120,
+      mobileSlot: "hidden",
+      cell: (row) => {
+        const status = invoiceStatusOf(row);
+        return text(status && t(`v2.cashflowVouchers.invoiceStatus.${status}`));
+      },
     },
     {
       key: "accounting",

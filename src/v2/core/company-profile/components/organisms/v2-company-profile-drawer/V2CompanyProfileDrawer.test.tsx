@@ -66,6 +66,7 @@ describe("V2CompanyProfileDrawer", () => {
     fireEvent.change(companyInput, { target: { value: "Greenway Auto" } });
     const shortInput = screen.getByDisplayValue("GREENWAY DEMO");
     fireEvent.change(shortInput, { target: { value: "GW-HCM" } });
+    fireEvent.click(screen.getByLabelText(/Thông tư 200/));
     fireEvent.click(screen.getByRole("button", { name: /Lưu thay đổi/i }));
 
     await waitFor(() => {
@@ -73,9 +74,26 @@ describe("V2CompanyProfileDrawer", () => {
         expect.objectContaining({
           companyName: "Greenway Auto",
           shortName: "GW-HCM",
+          accountingRegime: "TT200",
         }),
       );
     });
+  });
+
+  it("chế độ xem hiện chế độ kế toán, mặc định TT133 khi API chưa trả", () => {
+    render(
+      <V2CompanyProfileDrawer
+        open
+        onClose={vi.fn()}
+        profile={sampleProfile}
+        canEdit
+        onSave={vi.fn()}
+        onUploadLogo={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByText("Thông tư 133 (doanh nghiệp nhỏ và vừa)"),
+    ).toBeTruthy();
   });
 
   it("ẩn nút chỉnh sửa khi canEdit = false", () => {

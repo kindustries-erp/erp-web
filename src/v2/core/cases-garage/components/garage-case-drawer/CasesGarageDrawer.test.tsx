@@ -13,7 +13,7 @@ const props = (
 ): GarageCaseDrawerProps => ({
   open: true,
   onClose: vi.fn(),
-  caseRecord: { caseCode: "PDV-01", statusName: "Kết thúc" },
+  caseRecord: { caseCode: "PDV-01", status: "QUOTED", statusName: "Kết thúc" },
   section: GarageCaseDrawerSection.DETAIL,
   onSectionChange: vi.fn(),
   badges: { documents: 3, customerCases: 12 },

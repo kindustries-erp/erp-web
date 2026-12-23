@@ -91,4 +91,17 @@ export const accountingGuideVi = {
       "Bút toán cũ nằm ở trang Nhật ký chung trên menu, chỉ để xem.",
     ],
   },
+  "financial-statements-finance": {
+    purpose:
+      "Xem cân đối số phát sinh, kết quả kinh doanh (B02) và cân đối kế toán (B01) theo tháng, lấy từ bút toán V2.",
+    steps: [
+      "Chọn năm, sổ (tài chính hoặc quản trị); bật “Gồm bút toán chờ duyệt” nếu muốn xem trước.",
+      "Tab Cân đối phát sinh: mở TK đã tách để xem từng TK con theo chi nhánh.",
+      "Tab Kết quả kinh doanh và Cân đối kế toán: xem số từng tháng và cả năm.",
+    ],
+    notes: [
+      "Mẫu báo cáo theo chế độ kế toán trong Hồ sơ công ty (mặc định TT133); ô Chế độ chỉ đổi để xem tạm.",
+      "Chi nhánh lấy theo chi nhánh đang chọn ở thanh trên cùng.",
+    ],
+  },
 } satisfies HomeGuideMap;

@@ -1,11 +1,8 @@
 import * as React from "react";
 import { BusinessPartnerPicker } from "@/v2/core/business-partners";
-import {
-  CASHFLOW_CLASSIFICATION_VALUES,
-  CASHFLOW_PURPOSES_BY_CLASSIFICATION,
-  type CashflowClassification,
-} from "@/v2/core/cashflow-vouchers";
-import { CashflowHasInvoiceField } from "../../components/molecules/cashflow-has-invoice-field";
+import { classificationOf } from "@/v2/core/cashflow-vouchers";
+import { purposeOptionsFor } from "../../components/helpers/cashflowPurposeOptions";
+import { CashflowInvoiceStatusField } from "@/v2/core/cashflow-vouchers";
 import type { V2BranchOption } from "@/v2/shared/api/v2BranchOptionsApi";
 import {
   DrawerField,
@@ -27,22 +24,17 @@ export interface CashflowManualLabelsSectionProps {
   onChange: (patch: Partial<CashflowManualForm>) => void;
 }
 
-/** Mục nhãn quản lý của giao dịch nhập tay: đối tác, chi nhánh, phân loại, mục đích, ghi chú. */
+/** Mục nhãn quản lý của giao dịch nhập tay: đối tác, chi nhánh, mục đích (B03), hóa đơn, ghi chú. */
 export const CashflowManualLabelsSection: React.FC<
   CashflowManualLabelsSectionProps
 > = ({ form, branchOptions, errorField, onChange }) => {
   const { t } = useV2Translation();
   const m = (key: string) => t(`v2.cashflowManagement.manual.${key}`);
   const col = (key: string) => t(`v2.cashflowManagement.columns.${key}`);
-  const option = (group: string) => (value: string) => ({
-    value,
-    label: t(`v2.cashflowVouchers.${group}.${value}`),
-  });
-  const purposes = form.classification
-    ? CASHFLOW_PURPOSES_BY_CLASSIFICATION[
-        form.classification as CashflowClassification
-      ]
-    : [];
+  const group = classificationOf(form.purpose);
+  const groupHint = group
+    ? `${t("v2.cashflowVouchers.b03.group")}: ${t(`v2.cashflowVouchers.classification.${group}`)}`
+    : undefined;
 
   return (
     <DrawerSection title={m("labels")}>
@@ -67,33 +59,22 @@ export const CashflowManualLabelsSection: React.FC<
           />
         </DrawerField>
         <DrawerField
-          label={col("classification")}
-          error={errorField === "classification" ? m("pairRule") : undefined}
+          label={col("purpose")}
+          className="sm:col-span-2"
+          helperText={groupHint}
+          error={errorField === "purpose" ? m("purposeDirection") : undefined}
         >
           <V2Combobox
-            aria-label={col("classification")}
-            options={CASHFLOW_CLASSIFICATION_VALUES.map(
-              option("classification"),
-            )}
-            value={form.classification}
-            onValueChange={(classification) => onChange({ classification })}
-            searchable={false}
-            clearable
-          />
-        </DrawerField>
-        <DrawerField label={col("purpose")}>
-          <V2Combobox
             aria-label={col("purpose")}
-            options={purposes.map(option("purpose"))}
+            options={purposeOptionsFor(form.direction, t)}
             value={form.purpose}
             onValueChange={(purpose) => onChange({ purpose })}
-            disabled={!form.classification}
             clearable
           />
         </DrawerField>
-        <CashflowHasInvoiceField
-          value={form.hasInvoice}
-          onChange={(hasInvoice) => onChange({ hasInvoice })}
+        <CashflowInvoiceStatusField
+          value={form.invoiceStatus}
+          onChange={(invoiceStatus) => onChange({ invoiceStatus })}
           className="sm:col-span-2"
         />
         <DrawerField

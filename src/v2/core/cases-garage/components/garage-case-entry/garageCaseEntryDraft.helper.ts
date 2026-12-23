@@ -24,6 +24,7 @@ import {
   validateGarageCaseLineDrafts,
   type GarageCaseEntryLineDraft,
 } from "./garageCaseEntryLines.helper";
+import { findGarageCaseTaxErrorLines } from "./garageCaseEntryTax.helper";
 import {
   buildGarageCaseQuotePayload,
   createEmptyGarageCaseQuoteDraft,
@@ -45,6 +46,8 @@ export interface GarageCaseEntryErrors {
   quote: GarageCaseQuoteKey[];
   /** Khóa dòng sai. */
   lines: string[];
+  /** Khóa dòng sai thuế suất khi xuất hóa đơn; không có thì bỏ trống. */
+  taxLines?: string[];
 }
 
 export function createGarageCaseEntryDraft(
@@ -85,13 +88,15 @@ export function buildGarageCaseEntrySavePlan(
   };
 }
 
+/** Lần lưu này có đổi báo giá hoặc hạng mục. */
+export const isGarageCaseEntryPlanPriced = (plan: GarageCaseEntrySavePlan) =>
+  Boolean(plan.quote) ||
+  plan.removedLineIds.length > 0 ||
+  plan.changedLines.length > 0 ||
+  plan.addedLines.length > 0;
+
 export const isGarageCaseEntryPlanEmpty = (plan: GarageCaseEntrySavePlan) =>
-  !plan.header &&
-  !plan.quote &&
-  !plan.config &&
-  plan.removedLineIds.length === 0 &&
-  plan.changedLines.length === 0 &&
-  plan.addedLines.length === 0;
+  !plan.header && !plan.config && !isGarageCaseEntryPlanPriced(plan);
 
 /**
  * Bản nháp phiếu mới: đầu phiếu (có thể điền sẵn, ví dụ từ phiếu tiếp nhận) và một dòng trống để nhập ngay.
@@ -128,15 +133,20 @@ export function buildGarageCaseCreatePayload(
   return payload;
 }
 
-/** `record` cho biết nguồn phiếu (SĐT bắt buộc với phiếu nhập ở ERP; báo giá luôn được kiểm tra). */
+/**
+ * `record` cho biết nguồn phiếu (SĐT bắt buộc với phiếu nhập ở ERP; báo giá luôn được kiểm tra).
+ * `checkTax` tắt khi lần lưu không đụng báo giá hay hạng mục: phiếu cũ thiếu thuế vẫn sửa được ghi chú, đầu phiếu.
+ */
 export function validateGarageCaseEntryDraft(
   draft: GarageCaseEntryDraft,
   record?: Pick<GarageCaseDetail, "origin">,
+  checkTax = true,
 ): GarageCaseEntryErrors | null {
   const header = validateGarageCaseHeaderDraft(draft.header, record);
   const quote = validateGarageCaseQuoteDraft(draft.quote);
   const lines = validateGarageCaseLineDrafts(draft.lines);
-  return header.length || quote.length || lines.length
-    ? { header, quote, lines }
+  const taxLines = checkTax ? findGarageCaseTaxErrorLines(draft, record) : [];
+  return header.length || quote.length || lines.length || taxLines.length
+    ? { header, quote, lines, ...(taxLines.length ? { taxLines } : {}) }
     : null;
 }

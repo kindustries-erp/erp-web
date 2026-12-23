@@ -31,14 +31,18 @@ describe("validateCashflowManualForm", () => {
     expect(validateCashflowManualForm(valid())).toBeNull();
   });
 
-  it("phân loại và mục đích phải đi cặp", () => {
-    expect(
-      validateCashflowManualForm({ ...valid(), classification: "OPERATING" }),
-    ).toBe("classification");
+  it("mục đích phải đúng chiều thu/chi", () => {
     expect(
       validateCashflowManualForm({
         ...valid(),
-        classification: "OPERATING",
+        direction: "IN",
+        purpose: "SALARY",
+      }),
+    ).toBe("purpose");
+    expect(
+      validateCashflowManualForm({
+        ...valid(),
+        direction: "OUT",
         purpose: "RENT",
       }),
     ).toBeNull();
@@ -46,11 +50,14 @@ describe("validateCashflowManualForm", () => {
 });
 
 describe("patchCashflowManualForm", () => {
-  it("bỏ mục đích khi phân loại mới không chứa nó", () => {
-    const form = { ...valid(), classification: "OPERATING", purpose: "RENT" };
+  it("đổi chiều mà mục đích không còn dùng được thì bỏ mục đích", () => {
+    const form = { ...valid(), direction: "OUT" as const, purpose: "RENT" };
     expect(
-      patchCashflowManualForm(form, { classification: "INVESTING" }).purpose,
+      patchCashflowManualForm(form, { direction: "IN" }).purpose,
     ).toBeNull();
+    expect(patchCashflowManualForm(form, { purpose: "LOAN" }).purpose).toBe(
+      "LOAN",
+    );
   });
 });
 
@@ -94,15 +101,28 @@ describe("isCashflowManualFormDirty", () => {
     );
   });
 
-  describe("cờ hóa đơn của giao dịch nhập tay", () => {
-    it("chưa chọn thì không gửi, chọn Không hóa đơn thì gửi false", () => {
+  describe("hóa đơn và nhóm của giao dịch nhập tay", () => {
+    it("chưa chọn thì không gửi; Chưa có HĐ gửi PENDING", () => {
       expect(
-        toCashflowManualPayload(valid(), "CASH").hasInvoice,
+        toCashflowManualPayload(valid(), "CASH").invoiceStatus,
       ).toBeUndefined();
       expect(
-        toCashflowManualPayload({ ...valid(), hasInvoice: false }, "CASH")
-          .hasInvoice,
-      ).toBe(false);
+        toCashflowManualPayload(
+          { ...valid(), invoiceStatus: "PENDING" },
+          "CASH",
+        ).invoiceStatus,
+      ).toBe("PENDING");
+    });
+
+    it("nhóm gửi kèm theo mục đích", () => {
+      const payload = toCashflowManualPayload(
+        { ...valid(), direction: "OUT", purpose: "DIVIDEND_PAID" },
+        "BANK",
+      );
+      expect(payload.cashflowClassification).toBe("FINANCING");
+      expect(
+        toCashflowManualPayload(valid(), "BANK").cashflowClassification,
+      ).toBeUndefined();
     });
   });
 });

@@ -1,6 +1,10 @@
 import React from "react";
 import { useT } from "@/core/i18n";
-import type { ErpBankAccount } from "@/modules/bank-statements/api/bankStatementApi";
+import {
+  FINANCE_BOOK_TYPES,
+  type FinanceBankAccount,
+  type FinanceBookType,
+} from "@/modules/settings/api/financeMastersApi";
 import {
   V2StandardDrawer,
   V2DrawerSize,
@@ -24,7 +28,7 @@ const CURRENCY_OPTIONS = [
 interface Props {
   open: boolean;
   onClose: () => void;
-  bankAccount: ErpBankAccount | null;
+  bankAccount: FinanceBankAccount | null;
   onSuccess: () => void;
 }
 
@@ -72,7 +76,11 @@ export function BankAccountDrawer({
             />
           </DrawerField>
 
-          <DrawerField label="Tài khoản kế toán (112*) *" required>
+          <DrawerField
+            label="Tài khoản kế toán (112*) *"
+            required
+            helperText={t("settings.bookType.accountHint")}
+          >
             <V2Combobox
               options={d.accountOptions}
               value={d.form.accountingAccountId}
@@ -80,6 +88,22 @@ export function BankAccountDrawer({
                 d.setField("accountingAccountId", val || "")
               }
               placeholder="-- Chọn tài khoản kế toán --"
+            />
+          </DrawerField>
+
+          <DrawerField
+            label={t("settings.bookType.label")}
+            helperText={t("settings.bookType.hint")}
+          >
+            <V2Combobox
+              options={FINANCE_BOOK_TYPES.map((value) => ({
+                value,
+                label: t(`settings.bookType.${value}`),
+              }))}
+              value={d.form.bookType}
+              onValueChange={(val) =>
+                d.setField("bookType", (val || "FINANCIAL") as FinanceBookType)
+              }
             />
           </DrawerField>
 

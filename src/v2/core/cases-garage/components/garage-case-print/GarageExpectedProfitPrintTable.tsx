@@ -93,7 +93,10 @@ export function GarageExpectedProfitPrintTable({
                 </td>
               </>
             )}
-            <td className={PRINT_CELL} />
+            <td className={PRINT_NUM}>
+              {formatPrintNumberOrBlank(row.outsourceCost) ||
+                (row.isOutsourced ? "✓" : "")}
+            </td>
           </tr>
         ))}
         <tr className="font-bold">
@@ -110,7 +113,9 @@ export function GarageExpectedProfitPrintTable({
               </td>
             </>
           )}
-          <td className={PRINT_CELL} />
+          <td className={PRINT_NUM}>
+            {formatPrintNumberOrBlank(group.outsourceCost)}
+          </td>
         </tr>
       </tbody>
     </table>

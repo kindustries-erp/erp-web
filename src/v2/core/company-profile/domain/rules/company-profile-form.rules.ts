@@ -1,4 +1,5 @@
 import { CompanyProfileFieldKey } from "../company-profile.enum";
+import type { V2AccountingRegime } from "../entities/company-profile.entity";
 
 export const MAX_COMPANY_LOGO_BYTES = 5 * 1024 * 1024;
 export const ALLOWED_COMPANY_LOGO_TYPES = new Set([
@@ -18,6 +19,7 @@ export interface CompanyProfileFormValues {
   [CompanyProfileFieldKey.EMAIL]: string;
   [CompanyProfileFieldKey.NOTE]: string;
   [CompanyProfileFieldKey.LOGO]: string;
+  [CompanyProfileFieldKey.ACCOUNTING_REGIME]: V2AccountingRegime;
 }
 
 export type CompanyProfileFormErrors = Partial<

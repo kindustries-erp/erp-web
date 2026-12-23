@@ -11,9 +11,13 @@ import { DatePicker } from "@/shared/components/DatePicker";
 import { Checkbox } from "@/shared/components/ui/checkbox";
 import { Combobox } from "@/shared/components/Combobox";
 import {
-  bankStatementApi,
-  type ErpCashBook,
-} from "@/modules/bank-statements/api/bankStatementApi";
+  DEFAULT_FINANCE_BOOK_TYPE,
+  FINANCE_BOOK_TYPES,
+  financeMastersApi,
+  type FinanceBookType,
+  type FinanceCashBook,
+} from "@/modules/settings/api/financeMastersApi";
+import { moneyAccountOptions } from "@/modules/settings/utils/moneyAccountOptions";
 import { getChartOfAccountsApi } from "@/modules/accounting/api/catalogApi";
 import { getBranchOptionsApi } from "@/modules/branches/api/branchApi";
 import { useAppStore } from "@/core/config/appStore";
@@ -24,7 +28,7 @@ import toast from "react-hot-toast";
 interface Props {
   open: boolean;
   onClose: () => void;
-  cashBook: ErpCashBook | null;
+  cashBook: FinanceCashBook | null;
   onSuccess: () => void;
   mode?: "view" | "edit";
   onToggleEdit?: () => void;
@@ -54,6 +58,9 @@ export function CashFundDrawer({
   const [name, setName] = useState("");
   const [currency, setCurrency] = useState("VND");
   const [isActive, setIsActive] = useState(true);
+  const [bookType, setBookType] = useState<FinanceBookType>(
+    DEFAULT_FINANCE_BOOK_TYPE,
+  );
   const [openingBalance, setOpeningBalance] = useState<number>(0);
   const [periodDate, setPeriodDate] = useState("");
 
@@ -67,23 +74,10 @@ export function CashFundDrawer({
     queryFn: getChartOfAccountsApi,
   });
 
-  const accountOptions = useMemo(() => {
-    const list = Array.isArray(accounts)
-      ? accounts
-      : (accounts as any).items || [];
-    const cashAccounts = list.filter(
-      (a: any) =>
-        a.accountCode?.startsWith("111") || a.account_code?.startsWith("111"),
-    );
-    const otherAccounts = list.filter(
-      (a: any) =>
-        !a.accountCode?.startsWith("111") && !a.account_code?.startsWith("111"),
-    );
-    return [...cashAccounts, ...otherAccounts].map((a: any) => ({
-      value: a.id,
-      label: `${a.accountCode || a.account_code} - ${a.accountName || a.account_name}`,
-    }));
-  }, [accounts]);
+  const accountOptions = useMemo(
+    () => moneyAccountOptions(accounts, "111"),
+    [accounts],
+  );
 
   useEffect(() => {
     if (cashBook) {
@@ -92,6 +86,7 @@ export function CashFundDrawer({
       setName(cashBook.name ?? "");
       setCurrency(cashBook.currency ?? "VND");
       setIsActive(cashBook.isActive ?? true);
+      setBookType(cashBook.bookType ?? DEFAULT_FINANCE_BOOK_TYPE);
       setOpeningBalance(cashBook.openingBalance ?? 0);
       setPeriodDate(cashBook.periodDate ?? "");
     } else {
@@ -100,6 +95,7 @@ export function CashFundDrawer({
       setName("");
       setCurrency("VND");
       setIsActive(true);
+      setBookType(DEFAULT_FINANCE_BOOK_TYPE);
       setOpeningBalance(0);
       setPeriodDate("");
     }
@@ -119,14 +115,15 @@ export function CashFundDrawer({
         name: name.trim(),
         currency: currency || "VND",
         isActive,
+        bookType,
         openingBalance: openingBalance || 0,
         periodDate: periodDate || undefined,
       };
 
       if (cashBook) {
-        return bankStatementApi.updateCashBook(cashBook.id, payload);
+        return financeMastersApi.updateCashBook(cashBook.id, payload);
       }
-      return bankStatementApi.createCashBook(payload);
+      return financeMastersApi.createCashBook(payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["cash-books"] });
@@ -225,6 +222,23 @@ export function CashFundDrawer({
                   "-- Chọn tài khoản kế toán --",
                 )}
               />
+            </DrawerField>
+
+            <DrawerField label={t("settings.bookType.label")}>
+              <Combobox
+                options={FINANCE_BOOK_TYPES.map((value) => ({
+                  value,
+                  label: t(`settings.bookType.${value}`),
+                }))}
+                value={bookType}
+                onChange={(val) =>
+                  setBookType((val || "FINANCIAL") as FinanceBookType)
+                }
+                disabled={isReadOnly}
+              />
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t("settings.bookType.hint")}
+              </p>
             </DrawerField>
 
             <DrawerField

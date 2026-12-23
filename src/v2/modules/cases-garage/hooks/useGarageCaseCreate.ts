@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   applyGarageCaseLinesChange,
   createNewGarageCaseLineDraft,
+  garageCaseNewLineTaxRate,
   GarageCaseEntrySaveStep,
   validateGarageCaseEntryDraft,
   type GarageCaseConfigDraft,
@@ -185,14 +186,23 @@ export function useGarageCaseCreate(
         onQuoteChange: (quote) => updateDraft((d) => ({ ...d, quote })),
         onLinesChange: (lines) =>
           updateDraft((d) => applyGarageCaseLinesChange(d, lines)),
+        onQuoteAndLinesChange: (quote, lines) =>
+          updateDraft((d) => ({ ...d, quote, lines })),
         plateLookup,
         onAddLine: (productTypeCode) => {
           seq.current += 1;
-          const line = createNewGarageCaseLineDraft(
-            seq.current,
-            productTypeCode,
-          );
-          updateDraft((d) => ({ ...d, lines: [...d.lines, line] }));
+          const next = seq.current;
+          updateDraft((d) => ({
+            ...d,
+            lines: [
+              ...d.lines,
+              createNewGarageCaseLineDraft(
+                next,
+                productTypeCode,
+                garageCaseNewLineTaxRate(d, NATIVE),
+              ),
+            ],
+          }));
         },
       }
     : undefined;

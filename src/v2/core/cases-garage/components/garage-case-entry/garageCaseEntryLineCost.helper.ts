@@ -10,6 +10,15 @@ export const isGarageLineCostTotal = (origin?: GarageCaseOrigin) =>
 
 const r2 = (value: number) => Math.round(value * 100) / 100;
 
+/**
+ * Tiền gia công lấy từ bút toán KGara (dòng không có giá vốn riêng): chỉ xem, không sửa ở ERP.
+ * Trả về `null` khi tiền GCN là giá vốn của dòng hoặc dòng không phải GCN.
+ */
+export const garageLineLedgerOutsource = (
+  line?: Pick<GarageCaseLine, "partsCost" | "outsourceCost">,
+): number | null =>
+  line && !line.partsCost ? line.outsourceCost || null : null;
+
 /** Đơn giá vốn của dòng đang lưu; chưa có giá vốn thì `null`. */
 export function garageLineUnitCost(
   line: Pick<GarageCaseLine, "partsCost" | "quantity">,

@@ -14,8 +14,8 @@ export interface CreateBranchDto {
   code: string;
   name: string;
   is_active?: boolean;
-  /** Bỏ qua thì giữ nguyên; null là xóa mã số */
-  branchNo?: string | null;
+  /** Bắt buộc khi tạo (2 chữ số); khi sửa bỏ qua thì giữ nguyên */
+  branchNo?: string;
 }
 
 export type UpdateBranchDto = Partial<CreateBranchDto>;

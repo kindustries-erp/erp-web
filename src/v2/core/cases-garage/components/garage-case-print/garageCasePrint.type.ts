@@ -1,9 +1,11 @@
-/** Các bản in A4 và file Excel báo giá của phiếu dịch vụ, chọn ở menu In báo giá. */
+/** Các bản in A4 và file Excel của phiếu dịch vụ, chọn ở menu In báo giá. */
 export enum GarageCasePrintKind {
   REPAIR_QUOTE = "repairQuote",
   EXPECTED_PROFIT = "expectedProfit",
-  /** Quyết toán lệnh: chỉ phiếu xe bảo hiểm. */
+  /** Quyết toán lệnh: mọi phiếu Hoàn thành; xe thường thì phần bảo hiểm bằng 0. */
   INSURANCE_SETTLEMENT = "insuranceSettlement",
   /** Không in: tải file Excel Báo giá sửa chữa do server dựng (phiếu đã lưu). */
   REPAIR_QUOTE_EXCEL = "repairQuoteExcel",
+  /** Không in: tải file Excel Quyết toán lệnh do server dựng, cùng bố cục bản in. */
+  INSURANCE_SETTLEMENT_EXCEL = "insuranceSettlementExcel",
 }

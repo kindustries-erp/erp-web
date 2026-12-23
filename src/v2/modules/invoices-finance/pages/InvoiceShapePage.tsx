@@ -9,30 +9,51 @@ import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import type { InvoiceRow } from "@/v2/core/invoices";
+import type { V2ModuleTab } from "@/v2/shared/components";
 import { InvoiceShapeOverlays } from "../components/organisms/invoice-shape-overlays";
 import {
   selectHasRunningSync,
   useInvoiceSyncRunsStore,
 } from "../hooks/useInvoiceSyncRunsStore";
 import { useInvoiceSyncRunsTracker } from "../hooks/useInvoiceSyncRunsTracker";
+import {
+  EinvoiceDraftCreateButton,
+  EinvoiceDraftOverlays,
+  type GarageEinvoiceComponent,
+} from "./EinvoiceDrafts.overlays";
 import { InvoiceHeaderActions } from "./InvoiceShapePage.actions.header";
 import { InvoiceHeaderOverlays } from "./InvoiceShapePage.header.overlays";
 import { useInvoiceHeaderOverlays } from "./useInvoiceHeaderOverlays";
 import { useInvoiceShapePage } from "./InvoiceShapePage.hook";
 import { buildInvoiceTabs } from "./InvoiceShapePage.tabs";
 import {
+  EINVOICE_DRAFTS_TAB,
+  useEinvoiceDraftsTab,
+} from "./useEinvoiceDraftsTab";
+import {
   INVOICE_TAB_STATS_QUERY_KEY,
   useInvoiceTabStats,
 } from "./useInvoiceTabStats";
 
-const InvoiceShapeContent: React.FC<{ syncUrl?: boolean }> = ({
+export interface InvoicesFinancePageProps {
+  syncUrl?: boolean;
+  /** Hộp hóa đơn nháp của phiếu garage, thuộc module khác nên tầng app ghép vào. */
+  GarageEinvoice?: GarageEinvoiceComponent;
+}
+
+const InvoiceShapeContent: React.FC<InvoicesFinancePageProps> = ({
   syncUrl = true,
+  GarageEinvoice,
 }) => {
   const { t } = useV2Translation();
   const state = useInvoiceShapePage();
   const tabStats = useInvoiceTabStats();
   const refreshStats = useV2InvalidateQueries(INVOICE_TAB_STATS_QUERY_KEY);
   const header = useInvoiceHeaderOverlays();
+  const drafts = useEinvoiceDraftsTab({
+    hasGarage: Boolean(GarageEinvoice),
+    onOpenInvoice: (id) => state.openDetail(id, "view", "info"),
+  });
   // Theo dõi lượt đồng bộ suốt lúc trang mở: đóng drawer lượt vẫn được theo dõi, xong thì làm mới bảng
   useInvoiceSyncRunsTracker();
   const syncRunning = useInvoiceSyncRunsStore(selectHasRunningSync);
@@ -45,7 +66,11 @@ const InvoiceShapeContent: React.FC<{ syncUrl?: boolean }> = ({
         "Quản lý hóa đơn mua vào, bán ra và tổng quan thuế",
       )}
       icon={<Receipt className="h-4 w-4" />}
-      tabs={buildInvoiceTabs(state, tabStats)}
+      tabs={[
+        ...buildInvoiceTabs(state, tabStats),
+        // V2ModulePage chỉ nhận một kiểu dòng cho mọi tab
+        drafts.tab as unknown as V2ModuleTab<InvoiceRow>,
+      ]}
       onRefresh={refreshStats}
       tabVariant={V2ModulePageTabVariant.HEADER}
       syncUrl={syncUrl}
@@ -54,23 +79,32 @@ const InvoiceShapeContent: React.FC<{ syncUrl?: boolean }> = ({
         header.onTabChange(key);
       }}
       actions={
-        <InvoiceHeaderActions
-          t={t}
-          canUpdate={state.canUpdate}
-          selectedCount={state.selected.length}
-          onBulkCategory={() =>
-            state.setBulkCategory({
-              ids: state.selected,
-              direction: state.selectedDirection,
-            })
-          }
-          onOpen={header.open}
-          syncRunning={syncRunning}
-        />
+        <div className="flex items-center gap-2">
+          {header.activeTab === EINVOICE_DRAFTS_TAB && (
+            <EinvoiceDraftCreateButton drafts={drafts} />
+          )}
+          <InvoiceHeaderActions
+            t={t}
+            canUpdate={state.canUpdate}
+            selectedCount={state.selected.length}
+            onBulkCategory={() =>
+              state.setBulkCategory({
+                ids: state.selected,
+                direction: state.selectedDirection,
+              })
+            }
+            onOpen={header.open}
+            syncRunning={syncRunning}
+          />
+        </div>
       }
       overlays={
         <>
           <InvoiceShapeOverlays state={state} />
+          <EinvoiceDraftOverlays
+            drafts={drafts}
+            GarageEinvoice={GarageEinvoice}
+          />
           <InvoiceHeaderOverlays
             header={header}
             canUpdate={state.canUpdate}
@@ -87,7 +121,9 @@ const InvoiceShapeContent: React.FC<{ syncUrl?: boolean }> = ({
  * Trang hóa đơn điện tử trên V2: tổng quan, danh sách mua vào/bán ra,
  * menu ngữ cảnh 3 nhóm, chi nhánh từ `/api/v2/branches` và drawer chi tiết/chỉnh sửa.
  */
-export const InvoicesFinancePage: React.FC<{ syncUrl?: boolean }> = (props) => (
+export const InvoicesFinancePage: React.FC<InvoicesFinancePageProps> = (
+  props,
+) => (
   <V2PermissionGate
     permission={{
       collection: V2ErpResource.INVOICES,

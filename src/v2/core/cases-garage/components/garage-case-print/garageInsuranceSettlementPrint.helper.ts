@@ -11,13 +11,17 @@ const r2 = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 const sumBy = <T>(items: readonly T[], pick: (item: T) => number) =>
   r2(items.reduce((total, item) => total + pick(item), 0));
 
-/** Phiếu xe bảo hiểm in mẫu "Quyết toán lệnh" thay cho "Báo giá sửa chữa". */
+/** Phiếu xe bảo hiểm: báo giá in theo mẫu tách bên trả. */
 export const isGarageInsurancePrint = (record: GarageCaseDetail) =>
   Boolean(record.quoteDetail?.isInsuranceVehicle);
 
 export interface GarageSettlementPrintRow extends GaragePrintLineRow {
   /** Đơn giá XHĐ: tiền dòng sau giảm giá cả phiếu (chia theo tỷ lệ). */
   invoiceAmount: number;
+  /** KHTT: phần khách trả của dòng, trước thuế. */
+  customerAmount: number;
+  /** BHTT: phần bảo hiểm trả của dòng, trước thuế. */
+  insurerAmount: number;
 }
 
 export interface GarageSettlementPartyAmounts {
@@ -26,10 +30,83 @@ export interface GarageSettlementPartyAmounts {
   afterTax: number;
 }
 
+const NONE: GarageSettlementPartyAmounts = {
+  preTax: 0,
+  tax: 0,
+  afterTax: 0,
+};
+
 /**
- * Dữ liệu bản in Quyết toán lệnh. Tiền khách trả, bảo hiểm trả và thuế lấy theo cùng công thức với bảng
- * "Điều chỉnh & Phân bổ" của màn nhập (`computeGarageCaseEntrySummary`). Dòng Tổng cộng của bảng hạng mục
- * bằng Thành tiền cộng Tiền thuế như mẫu giấy; số phải thanh toán nằm ở bảng chia cuối.
+ * Chia tiền cả phiếu theo bên trả, luôn tính từ dòng thực làm. Phiếu ERP dùng chung công thức với bảng "Điều
+ * chỉnh & Phân bổ" của màn nhập. Phiếu KGara chỉ có số sau thuế của từng bên nên đổi về trước thuế theo thuế
+ * suất bình quân của phiếu. Xe thường: khách trả toàn bộ theo tổng và thuế đã lưu của phiếu, bảo hiểm bằng 0.
+ */
+function buildSettlementSplit(record: GarageCaseDetail) {
+  const { services, parts } = buildGarageRepairQuotePrint(record);
+  const lines = [...services.rows, ...parts.rows];
+  const lineTotal = sumBy(lines, (row) => row.afterDiscount);
+  const s = computeGarageCaseEntrySummary(
+    record,
+    createGarageCaseQuoteDraft(record),
+    lineTotal,
+    sumBy(lines, (row) => row.afterDiscount * (1 + (row.taxRate ?? 0) / 100)),
+  );
+  // KGara lưu tỷ lệ 0 khi giảm giá bằng số tiền: suy tỷ lệ từ số tiền để không in 0%.
+  const base = record.quoteDetail?.preTaxAmount || lineTotal;
+  const displayRate =
+    s.displayRate || (base > 0 ? r2((s.discount / base) * 100) : 0);
+  if (!isGarageInsurancePrint(record)) {
+    const afterTax = record.totalAmountWithTax ?? s.totalWithTax;
+    const vat = record.vatAmount ?? s.totalTax;
+    const total = { preTax: r2(afterTax - vat), tax: vat, afterTax };
+    return {
+      displayRate,
+      // Dòng khác đã khai thuế thì dòng không có thuế suất là 0%, không lấy mức bình quân.
+      ratePercent:
+        lines.some((row) => row.taxRate) || total.preTax <= 0
+          ? 0
+          : r2((afterTax / total.preTax - 1) * 100),
+      split: { internal: NONE, customer: total, insurer: NONE, total },
+    };
+  }
+  const tax = s.fromKgara ? (record.vatAmount ?? s.totalTax) : s.totalTax;
+  const preTax = s.fromKgara ? r2(s.totalWithTax - tax) : s.afterDiscount;
+  const ratio = preTax > 0 ? s.totalWithTax / preTax : 1;
+  const insurerPreTax = s.fromKgara
+    ? r2(s.insurerAfterTax / ratio)
+    : s.insurerPreTax;
+  const insurerTax = r2(s.insurerAfterTax - insurerPreTax);
+  return {
+    displayRate,
+    ratePercent: s.fromKgara ? r2((ratio - 1) * 100) : s.insurerRate,
+    split: {
+      internal: NONE,
+      customer: s.fromKgara
+        ? {
+            preTax: r2(preTax - insurerPreTax),
+            tax: r2(tax - insurerTax),
+            // Phần còn lại của phiếu: số khách trả KGara lưu có khi trống hoặc chỉ là phần còn nợ.
+            afterTax: r2(s.totalWithTax - s.insurerAfterTax),
+          }
+        : {
+            preTax: s.customerPreTax,
+            tax: s.customerTax,
+            afterTax: s.customerAfterTax,
+          },
+      insurer: {
+        preTax: insurerPreTax,
+        tax: insurerTax,
+        afterTax: s.insurerAfterTax,
+      },
+      total: { preTax, tax, afterTax: s.totalWithTax },
+    } satisfies Record<string, GarageSettlementPartyAmounts>,
+  };
+}
+
+/**
+ * Dữ liệu bản in Quyết toán lệnh (mọi xe) và Báo giá sửa chữa của xe bảo hiểm: dòng dịch vụ trước, phụ tùng sau, STT đánh
+ * liền. Dòng Tổng cộng của bảng hạng mục bằng Thành tiền cộng Tiền thuế như mẫu giấy; số phải thanh toán nằm ở
+ * bảng chia cuối. In theo dịch vụ xuất hóa đơn thì chỉ thay dòng; tiền chia theo bên trả vẫn lấy của cả phiếu.
  */
 export function buildGarageInsuranceSettlementPrint(
   record: GarageCaseDetail,
@@ -39,61 +116,44 @@ export function buildGarageInsuranceSettlementPrint(
     ? buildGarageInvoiceQuotePrint(record, invoiceLines)
     : buildGarageRepairQuotePrint(record);
   const lines = [...base.services.rows, ...base.parts.rows];
-  const preTax = sumBy(lines, (row) => row.afterDiscount);
-  const withTax = sumBy(
-    lines,
-    (row) => row.afterDiscount * (1 + (row.taxRate ?? 0) / 100),
-  );
-  const s = computeGarageCaseEntrySummary(
-    record,
-    createGarageCaseQuoteDraft(record),
-    preTax,
-    withTax,
-  );
-  const ratio = preTax > 0 ? s.afterDiscount / preTax : 1;
+  const amount = sumBy(lines, (row) => row.afterDiscount);
+  const { split, displayRate, ratePercent } = buildSettlementSplit(record);
+  const share = (value: number, partyPreTax: number, empty = 0) =>
+    amount > 0 ? r2((value * partyPreTax) / amount) : empty;
   const rows: GarageSettlementPrintRow[] = lines.map((row, index) => ({
     ...row,
     stt: index + 1,
-    taxRate: row.taxRate || s.insurerRate || null,
-    invoiceAmount: r2(row.afterDiscount * ratio),
+    taxRate: row.taxRate || ratePercent || null,
+    invoiceAmount: share(
+      row.afterDiscount,
+      split.total.preTax,
+      row.afterDiscount,
+    ),
+    customerAmount: share(row.afterDiscount, split.customer.preTax),
+    insurerAmount: share(row.afterDiscount, split.insurer.preTax),
   }));
   const quote = record.quoteDetail;
   return {
     party: {
       ...base.party,
-      insurerName: quote?.insurerName ?? record.payerName ?? "",
+      insurerName: isGarageInsurancePrint(record)
+        ? (quote?.insurerName ?? record.payerName ?? "")
+        : "",
     },
     rows,
     totals: {
-      amount: preTax,
-      tax: s.totalTax,
-      total: r2(preTax + s.totalTax),
-      invoiceTotal: s.afterDiscount,
+      amount,
+      tax: split.total.tax,
+      total: r2(amount + split.total.tax),
+      invoiceTotal: split.total.preTax,
     },
     adjustments: {
-      discountRate: s.displayRate ?? 0,
+      discountRate: displayRate,
       deductible: quote?.deductibleAmount ?? 0,
       penalty: quote?.penaltyAmount ?? 0,
       internalPromotion: 0,
     },
-    split: {
-      internal: { preTax: 0, tax: 0, afterTax: 0 },
-      customer: {
-        preTax: s.customerPreTax,
-        tax: s.customerTax,
-        afterTax: s.customerAfterTax,
-      },
-      insurer: {
-        preTax: s.insurerPreTax,
-        tax: s.insurerTax,
-        afterTax: s.insurerAfterTax,
-      },
-      total: {
-        preTax: s.afterDiscount,
-        tax: s.totalTax,
-        afterTax: s.totalWithTax,
-      },
-    } satisfies Record<string, GarageSettlementPartyAmounts>,
+    split,
   };
 }
 

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Landmark, Wallet } from "lucide-react";
+import { FileSpreadsheet, Landmark, Wallet } from "lucide-react";
 import type { V2Column, V2ModuleTab } from "@/v2/shared/components";
 import { buildV2CompareBulkActions } from "@/v2/shared/components/organisms/v2-standard-table/utils/v2CompareBulkAction";
 import type { V2StatsResponse } from "@/v2/shared/types/v2-stats";
@@ -12,6 +12,7 @@ import {
   v2ViewPresetStorage,
 } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { cashflowManagementApi } from "../../api/cashflowManagementApi";
+import { CashflowB03Tab } from "./CashflowB03Tab";
 import type {
   CashflowManagementRow,
   CashflowSourceType,
@@ -153,4 +154,18 @@ export function buildCashflowManagementTabs({
       },
     };
   });
+}
+
+/** Tab báo cáo B03 theo tháng, nằm sau các tab bảng (cùng quyền đọc dòng tiền). */
+export function buildCashflowB03Tab(
+  t: (key: string) => string,
+): V2ModuleTab<CashflowManagementRow> {
+  return {
+    key: "b03",
+    label: t("v2.cashflowVouchers.b03.tab"),
+    icon: FileSpreadsheet,
+    tone: "neutral",
+    kind: "dashboard",
+    content: <CashflowB03Tab />,
+  };
 }

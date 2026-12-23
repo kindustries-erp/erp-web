@@ -548,3 +548,12 @@ Plan: `.agents/plans/invoices-v2-header-actions/implementation_plan.md`. Toàn b
 - Core `InvoiceSyncConditions` khóa "Bắt đầu đồng bộ" khi kỳ "Tùy chỉnh" thiếu Từ/Đến ngày, hiện `v2.financeInvoiceSync.period.missing` (lớp chặn dự phòng: chuyển sang "Tùy chỉnh" vẫn giữ khoảng ngày của kỳ trước, ô ngày không có nút xóa). `useInvoiceSyncRunsTracker` giữ cờ đã mở bằng `useRef`, nên SSE nối lại vì đổi token cũng tải bù lượt đang chạy.
 - Test: `bunx vitest run src/v2/modules/invoices-finance src/v2/shared/components/molecules/v2-sync-progress`; E2E `bun run e2e:invoices-v2-header-actions` (xem skill `erp-e2e-playwright`).
 
+## Hóa đơn V2: tab "Hóa đơn nháp" (2026-12-22, KINDU-5891)
+
+Plan: `erp-api/.agents/plans/einvoice-drafts-finance/implementation_plan.md`. API: `api/v2/einvoice-drafts-finance` (skill API `einvoice-drafts-finance`). Khác tab `draft` của trang V1.
+
+- `/invoices-v2?tab=drafts`: `pages/useEinvoiceDraftsTab.tsx` (dữ liệu, bộ lọc trạng thái, hộp đang mở), `einvoiceDrafts.columns.tsx`, `einvoiceDrafts.row-actions.tsx`, `EinvoiceDrafts.overlays.tsx` (nút "Tạo hóa đơn nháp" và các hộp). Locale `v2.einvoiceDrafts.*`.
+- Form nhập tay: `components/organisms/einvoice-draft-form-modal`, tính và kiểm dữ liệu ở `domain/einvoiceDraftForm.helper.ts`. `documentId` sinh một lần khi mở form và giữ nguyên khi gửi lại, để API không tạo hai nháp.
+- Phần garage: module V2 không import nhau nên `src/v2/app/composition/InvoicesGaragePage.tsx` ghép `GarageCaseEinvoicePickModal` và hộp nháp của phiếu vào `InvoiceShapePage` qua prop `GarageEinvoice`. Route phải dùng `InvoicesGaragePage`, dùng thẳng `InvoiceShapePage` thì mất mục "Từ phiếu garage".
+- Mở PDF base64 ở tab mới: `src/v2/shared/utils/v2PdfTab.ts`.
+- Test: `bunx vitest --run src/v2/app/composition src/v2/modules/invoices-finance einvoice`; E2E `bun run e2e:invoice-drafts` (chặn POST tạo nháp ở trình duyệt, không tạo nháp thật).

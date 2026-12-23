@@ -27,12 +27,28 @@ describe("toGarageItemPayload", () => {
       unit: "Lần",
       itemType: "DV",
       itemGroup: "dv-s",
+      isOutsourced: false,
       unitPrice: 150000,
       purchasePrice: 90000,
       inventoryAccountId: null,
       revenueAccountId: null,
       cogsAccountId: null,
     });
+  });
+
+  it("mã trống thì không gửi; cờ GCN chỉ gửi với loại DV", () => {
+    const form = {
+      ...emptyGarageItemForm(),
+      itemName: "Sơn",
+      itemType: "DV",
+      isOutsourced: true,
+    };
+    const payload = toGarageItemPayload(form);
+    expect(payload.itemCode).toBeUndefined();
+    expect(payload.isOutsourced).toBe(true);
+    expect(toGarageItemPayload({ ...form, itemType: "PT" }).isOutsourced).toBe(
+      false,
+    );
   });
 
   it("nhóm và đơn giá trống thì gửi null để xóa giá trị đang lưu", () => {
