@@ -1,0 +1,99 @@
+import { flowRequest } from "@/v2/shared/api/flowResult";
+import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
+
+const ORDERS_URL = "/api/v2/procurement-orders-garage";
+const VOUCHERS_URL = "/api/v2/cashflow-garage/vouchers";
+
+/** Nội dung phiếu chi của đơn mua; không dùng nội dung tự ghi chi phí vận hành (API từ chối). */
+export const GARAGE_ORDER_PAYMENT_CONTENT = "9. Phụ tùng / vật tư";
+export const GARAGE_ORDER_PAYMENT_METHODS = ["Tiền mặt", "Chuyển khoản"];
+
+export interface GarageOrderPaymentVoucher {
+  id: string;
+  voucherCode: string;
+  transDate: string | null;
+  amount: number;
+  /** PENDING | APPROVED | PAID ... */
+  status: string;
+  paymentMethod: string | null;
+}
+
+/** Tổng đơn, đã chi, đang chờ chi và còn phải trả của một đơn mua. */
+export interface GarageOrderPayments {
+  orderId: string;
+  totalAmount: number;
+  paidAmount: number;
+  committedAmount: number;
+  remainingAmount: number;
+  vouchers: GarageOrderPaymentVoucher[];
+}
+
+export type GarageOrderPostingStep = "RECEIPT" | "ACCEPTANCE" | "PAYMENT";
+
+/** Một bước đã thực hiện của đơn mua và bút toán của bước đó (null: chưa phát sinh). */
+export interface GarageOrderPosting {
+  step: GarageOrderPostingStep;
+  documentId: string;
+  documentNo: string | null;
+  documentDate: string | null;
+  amount: number;
+  entry: {
+    id: string;
+    entryNo: string | null;
+    status: string;
+    totalAmount: number;
+  } | null;
+}
+
+export interface GarageOrderAcceptItem {
+  orderLineId: string;
+  qty: number;
+}
+
+export interface GarageOrderPaymentPayload {
+  procurementOrderId: string;
+  amount: number;
+  transDate: string;
+  paymentMethod: string;
+  note?: string;
+}
+
+const unwrap = <T>(body: T | { data: T }): T =>
+  body && typeof body === "object" && "data" in body
+    ? (body as { data: T }).data
+    : (body as T);
+
+export const garageOrderFlowApi = {
+  payments: async (orderId: string): Promise<GarageOrderPayments> => {
+    const { data } = await v2HttpClient.get<
+      GarageOrderPayments | { data: GarageOrderPayments }
+    >(`${ORDERS_URL}/${orderId}/payments`);
+    return unwrap(data);
+  },
+
+  postings: async (orderId: string): Promise<GarageOrderPosting[]> => {
+    const { data } = await v2HttpClient.get<
+      GarageOrderPosting[] | { data: GarageOrderPosting[] }
+    >(`${ORDERS_URL}/${orderId}/postings`);
+    return unwrap(data) ?? [];
+  },
+
+  /** Xác nhận đã nhận dòng dùng ngay hoặc dịch vụ: không qua kho, không sinh phiếu nhập. */
+  accept: async (
+    orderId: string,
+    items: GarageOrderAcceptItem[],
+  ): Promise<void> => {
+    await v2HttpClient.post(`${ORDERS_URL}/${orderId}/acceptances`, { items });
+  },
+
+  /** Lập phiếu chi gắn đơn mua; phiếu đi tiếp qua bước duyệt phiếu chi sẵn có. */
+  createPayment: (payload: GarageOrderPaymentPayload) =>
+    flowRequest<{ id: string }>({
+      url: VOUCHERS_URL,
+      body: {
+        voucherType: "PAYMENT",
+        paymentContent: GARAGE_ORDER_PAYMENT_CONTENT,
+        ...payload,
+      },
+    }),
+};

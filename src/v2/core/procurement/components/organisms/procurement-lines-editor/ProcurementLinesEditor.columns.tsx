@@ -13,8 +13,10 @@ import { cn } from "@/v2/shared/utils/cn";
 import { V2_DRAWER_FOCUS_RING_CLASS } from "@/v2/shared/utils/v2FocusRing";
 import { procurementLineNoteColumn } from "./ProcurementLinesEditor.columns.note";
 import {
+  defaultLineTypeOfItemCode,
   procurementLineAmount,
   toNumberOrNull,
+  toProcurementLineType,
   type ProcurementLineFormValue,
 } from "../../../form/procurementLine.form";
 
@@ -83,9 +85,7 @@ export function getProcurementLineColumns(
             searchable={false}
             className={V2_DRAWER_FOCUS_RING_CLASS}
             onValueChange={(v) =>
-              onPatch({
-                lineType: v === "SERVICE" ? "SERVICE" : "GOODS",
-              })
+              onPatch({ lineType: toProcurementLineType(v) })
             }
           />
         ),
@@ -105,11 +105,12 @@ export function getProcurementLineColumns(
             value={line.itemCode}
             placeholder={t("v2.procurement.lines.codePlaceholder", "Mã...")}
             onPick={({ itemCode, itemName }) =>
-              onPatch(
-                itemName && !line.itemName.trim()
-                  ? { itemCode, itemName }
-                  : { itemCode },
-              )
+              onPatch({
+                itemCode,
+                // Loại dòng đi theo tiền tố mã hàng; người dùng vẫn đổi lại được ở cột Loại
+                lineType: defaultLineTypeOfItemCode(itemCode),
+                ...(itemName && !line.itemName.trim() ? { itemName } : {}),
+              })
             }
           />
         ),

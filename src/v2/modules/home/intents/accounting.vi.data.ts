@@ -5,7 +5,7 @@ export const accountingIntentsVi = {
     question: "Tạo đề nghị mua hàng, dịch vụ để sếp duyệt",
     keywords: ["đề nghị thanh toán", "đề nghị mua", "xin duyệt chi", "DNTT"],
     steps: [
-      "Mua cho xưởng dịch vụ: mở “Mua hàng Garage”, tab “Đề nghị mua hàng”, bấm “Tạo đề nghị”.",
+      "Mua cho xưởng dịch vụ: mở “Mua hàng Garage”, tab “Đề nghị mua hàng, dịch vụ”, bấm “Tạo đề nghị”.",
       "Thêm dòng loại “Hàng hóa” hoặc “Dịch vụ” và đính kèm ít nhất một tệp (ví dụ báo giá).",
       "Bấm “Lưu nháp” nếu còn sửa, hoặc “Tạo mới” để lưu và gửi duyệt luôn.",
     ],

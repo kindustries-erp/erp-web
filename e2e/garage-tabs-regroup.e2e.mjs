@@ -530,8 +530,8 @@ await step("G2 Mua hàng Garage: tab Tổng quan đứng đầu", async () => {
   await visible(page.getByTestId("garage-procurement-overview"));
   const names = await tabNames();
   check(
-    "G2a thứ tự Tổng quan, Đề nghị mua hàng, Đơn mua hàng",
-    inOrder(names, ["Tổng quan", "Đề nghị mua hàng", "Đơn mua hàng"]),
+    "G2a thứ tự Tổng quan, Đề nghị mua hàng dịch vụ, Đơn mua hàng",
+    inOrder(names, ["Tổng quan", "Đề nghị mua hàng, dịch vụ", "Đơn mua hàng"]),
     names.join(" | "),
   );
   await page.waitForTimeout(1500);
@@ -554,10 +554,10 @@ await step("G2 Mua hàng Garage: tab Tổng quan đứng đầu", async () => {
     search(),
   );
   await openPage("/garage-procurement");
-  await visible(chip("Đề nghị mua hàng"));
+  await visible(chip("Đề nghị mua hàng, dịch vụ"));
   check(
-    "G2d URL chưa có tab thì vẫn mở Đề nghị mua hàng",
-    (await chip("Đề nghị mua hàng").getAttribute("aria-selected")) === "true",
+    "G2d URL chưa có tab thì vẫn mở Đề nghị mua hàng, dịch vụ",
+    (await chip("Đề nghị mua hàng, dịch vụ").getAttribute("aria-selected")) === "true",
     search(),
   );
 });

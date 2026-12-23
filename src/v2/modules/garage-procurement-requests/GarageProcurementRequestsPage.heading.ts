@@ -1,6 +1,6 @@
 type T = (key: string, fallback: string) => string;
 
-/** Tiêu đề và mô tả trang theo tab đang mở (Tổng quan, Đề nghị mua hàng, Đơn mua hàng). */
+/** Tiêu đề và mô tả trang theo tab đang mở (Tổng quan, Đề nghị mua hàng dịch vụ, Đơn mua hàng). */
 export function garageProcurementHeading(t: T, activeTab: string) {
   if (activeTab === "overview")
     return {
@@ -19,7 +19,10 @@ export function garageProcurementHeading(t: T, activeTab: string) {
       ),
     };
   return {
-    title: t("v2.garageProcurementRequests.title", "Đề nghị mua hàng Garage"),
+    title: t(
+      "v2.garageProcurementRequests.title",
+      "Đề nghị mua hàng, dịch vụ Garage",
+    ),
     description: t(
       "v2.garageProcurementRequests.description",
       "Đề nghị mua phụ tùng, duyệt trước khi lập đơn mua",

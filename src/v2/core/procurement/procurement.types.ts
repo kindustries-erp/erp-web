@@ -118,7 +118,7 @@ export interface ProcurementApprovalEvent {
 /** Dòng chi tiết dùng chung của PR và PO khi đọc một chứng từ. */
 export interface ProcurementDetailLine {
   id: string;
-  lineType: "GOODS" | "SERVICE";
+  lineType: "GOODS" | "SERVICE" | "EXPENSE";
   itemId?: string | null;
   itemCode?: string | null;
   itemName?: string | null;
@@ -170,7 +170,7 @@ export interface ProcurementListResponse<T> {
 export interface ProcurementPoDraftLine {
   requestLineId: string;
   lineNo: number;
-  lineType: "GOODS" | "SERVICE";
+  lineType: "GOODS" | "SERVICE" | "EXPENSE";
   itemId: string | null;
   itemCode: string | null;
   itemName: string | null;

@@ -96,7 +96,7 @@ export function GarageProcurementOverview({
             String(requestStats.awaitingMyApproval),
           )
         : undefined,
-      action: tr("openRequests", "Mở Đề nghị mua hàng"),
+      action: tr("openRequests", "Mở Đề nghị mua hàng, dịch vụ"),
     },
     {
       key: "receiving",

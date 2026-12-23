@@ -109,7 +109,7 @@ export function buildGarageProcurementTabs(args: {
     },
     buildListTab<ProcurementRequestRow>({
       key: "requests",
-      label: t("v2.garageProcurementRequests.tab", "Đề nghị mua hàng"),
+      label: t("v2.garageProcurementRequests.tab", "Đề nghị mua hàng, dịch vụ"),
       icon: ClipboardList,
       tone: "warning",
       stat: args.requestStat,

@@ -5,6 +5,8 @@ import {
   type ProcurementDrawerProps,
 } from "@/v2/core/procurement";
 
+import { GarageOrderFlowSection } from "./garage-order-flow/GarageOrderFlowSection";
+
 /** Drawer đơn mua garage: ghép cấu hình garage vào core và điền sẵn chi nhánh mặc định khi tạo mới. */
 export function GarageProcurementOrderDrawer(props: ProcurementDrawerProps) {
   const branch = useV2GarageDefaultBranchQuery(props.open && !props.documentId);
@@ -14,6 +16,7 @@ export function GarageProcurementOrderDrawer(props: ProcurementDrawerProps) {
       branchOptional
       invoicePicker
       itemCodeRequired
+      orderExtras={(order) => <GarageOrderFlowSection order={order} />}
       defaultBranch={branch.data}
       requestPickerCollection={V2ErpResource.GARAGE_PROCUREMENT_REQUESTS}
     />

@@ -48,7 +48,7 @@ export const v2Vi = {
         inventoryGroup: "Kho",
         garageStockVouchers: "Chứng từ kho Garage",
         garageStockBalances: "Tồn kho Garage",
-        garageProcurementRequests: "Đề nghị mua hàng Garage",
+        garageProcurementRequests: "Đề nghị mua hàng, dịch vụ Garage",
         garageProcurementOrders: "Đơn mua hàng Garage",
         // v2-module:inventory-movements-garage:locale-vi
         erpPermissionsCore: "Phân quyền & Vai trò",
@@ -397,7 +397,7 @@ export const v2Vi = {
       docTypes: {
         garage_case: "Phiếu dịch vụ",
         invoice: "Hóa đơn điện tử",
-        procurement_request: "Đề nghị mua hàng",
+        procurement_request: "Đề nghị mua hàng, dịch vụ",
         procurement_order: "Đơn mua hàng V2",
         cashflow_voucher: "Phiếu thu chi",
         cashflow_management: "Giao dịch dòng tiền",

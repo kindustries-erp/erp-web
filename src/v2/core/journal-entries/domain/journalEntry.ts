@@ -17,6 +17,8 @@ export const JOURNAL_SOURCE_TYPES = [
   "STOCK_RECEIPT",
   "STOCK_ADJUSTMENT",
   "SERVICE_CASE",
+  "PURCHASE_ACCEPTANCE",
+  "GARAGE_PAYMENT",
   "MANUAL",
 ] as const;
 export type JournalSourceType = (typeof JOURNAL_SOURCE_TYPES)[number];

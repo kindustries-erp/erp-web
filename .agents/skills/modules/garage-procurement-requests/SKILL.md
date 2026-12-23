@@ -251,3 +251,11 @@ src/v2/core/procurement/
 - Chip đọc `GET procurement-requests-garage/stats` và `procurement-orders-garage/stats` theo khung chung `V2StatsResponse` (`total`, `groups`, `metrics`; `@/v2/shared/types`). Trang tổng quan giữ endpoint riêng (`không có`).
 - Thêm số mới cho chip: bổ sung vào `stats` ở API, không gọi endpoint danh sách hay tổng quan chỉ để lấy số.
 - Nút Làm mới phải tải lại cả `stats`: truyền `onRefresh` cho `V2ModulePage` kèm `useV2InvalidateQueries(<khóa stats>)`.
+
+## Dòng dùng ngay, phiếu chi và bút toán theo bước trên đơn mua (2026-12-23, KINDU-6071)
+
+- Tên hiển thị: "Đề nghị mua hàng, dịch vụ" (tab, tiêu đề, thẻ tổng quan). Không có chứng từ "đề nghị thanh toán".
+- Cột Loại của dòng PR/PO có ba giá trị: Nhập kho (`GOODS`), Dịch vụ (`SERVICE`), Dùng ngay (`EXPENSE`). Chọn mã hàng thì loại tự theo tiền tố (`defaultLineTypeOfItemCode`: DV → dịch vụ; VT, CCDC, HC → dùng ngay; còn lại nhập kho), người dùng đổi lại được.
+- Lõi `ProcurementOrderDrawer` nhận `orderExtras(order)`: mục riêng của module ở cột phải khi đơn đã phát hành và đang xem. Garage truyền `GarageOrderFlowSection` (`modules/garage-procurement-orders/components/garage-order-flow/`): số còn phải trả, nút "Xác nhận đã nhận" (nhận hết dòng dùng ngay và dịch vụ còn lại, có modal xác nhận), nút "Lập phiếu chi" (modal số tiền, ngày, phương thức; trần là số còn phải trả), và danh sách bút toán theo bước ("Chưa phát sinh bút toán" khi chưa có). API ở `api/garageOrderFlowApi.ts`.
+- Drawer toàn cục của đơn mua dùng `GarageProcurementOrderDrawer` để có cùng mục này.
+- Nhật ký chung có hai nhãn nguồn mới: "Nhận hàng dùng ngay" (`PURCHASE_ACCEPTANCE`), "Phiếu chi đơn mua" (`GARAGE_PAYMENT`).
