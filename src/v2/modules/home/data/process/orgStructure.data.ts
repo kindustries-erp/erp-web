@@ -21,6 +21,13 @@ export interface OrgUnitDepartmentDef {
   /** Dùng chung bộ tên với phòng ban công ty (`departments.<id>`). */
   id: string;
   card: OrgCardDef;
+  /**
+   * Cột phòng ban công ty mà bộ phận này thuộc về trên sơ đồ (id trong `ORG_DEPARTMENTS`).
+   * Bỏ trống với bộ phận kế toán của đơn vị: trang của nó gộp vào thẻ sổ ở dải Kế toán.
+   */
+  column?: string;
+  /** Phân hệ tổng của công ty mà trang này là bản riêng của đơn vị (id thẻ trong cột đó). */
+  parent?: string;
   /** Ghi chú ngắn trên thẻ, khóa `v2.home.company.org.notes.<note>`. */
   note?: string;
 }
@@ -74,16 +81,6 @@ export const ORG_DEPARTMENTS: readonly OrgDepartmentDef[] = [
     ],
   },
   {
-    id: "production",
-    tone: "gold",
-    sectionIds: ["sec-manufacturing"],
-    cards: [
-      { id: "erp-bom" },
-      { id: "erp-production" },
-      { id: "erp-finished-goods" },
-    ],
-  },
-  {
     id: "inventory",
     tone: "teal",
     sectionIds: ["sec-inventory"],
@@ -91,6 +88,16 @@ export const ORG_DEPARTMENTS: readonly OrgDepartmentDef[] = [
       { id: "erp-inventory-vouchers" },
       { id: "erp-inventory-stock" },
       { id: "erp-inventory-tracking" },
+    ],
+  },
+  {
+    id: "production",
+    tone: "gold",
+    sectionIds: ["sec-manufacturing"],
+    cards: [
+      { id: "erp-bom" },
+      { id: "erp-production" },
+      { id: "erp-finished-goods" },
     ],
   },
   {
@@ -113,11 +120,31 @@ export const ORG_UNITS: readonly OrgUnitDef[] = [
     sectionId: "sec-garage",
     processGroup: "garage",
     departments: [
-      { id: "service", card: { id: "cases-garage" } },
-      { id: "purchasing", card: { id: "garage-procurement" } },
-      { id: "inventory", card: { id: "garage-stock-vouchers" } },
+      {
+        id: "service",
+        card: { id: "cases-garage" },
+        column: "sales",
+        parent: "erp-sales-orders",
+      },
+      {
+        id: "purchasing",
+        card: { id: "garage-procurement" },
+        column: "purchasing",
+        parent: "purchasing",
+      },
+      {
+        id: "inventory",
+        card: { id: "garage-stock-vouchers" },
+        column: "inventory",
+        parent: "erp-inventory-vouchers",
+      },
       { id: "finance", card: { id: "cashflow-garage" } },
-      { id: "care", card: { id: "garage-customer-care" } },
+      {
+        id: "care",
+        card: { id: "garage-customer-care" },
+        column: "sales",
+        parent: "after-sales",
+      },
     ],
   },
   {
@@ -126,7 +153,14 @@ export const ORG_UNITS: readonly OrgUnitDef[] = [
     tone: "teal",
     sectionId: "sec-vinfast",
     processGroup: "vinfast",
-    departments: [{ id: "parts", card: { id: "vinfast-parts-stock" } }],
+    departments: [
+      {
+        id: "parts",
+        card: { id: "vinfast-parts-stock" },
+        column: "inventory",
+        parent: "erp-inventory-stock",
+      },
+    ],
   },
   {
     id: "lvl",
@@ -134,8 +168,19 @@ export const ORG_UNITS: readonly OrgUnitDef[] = [
     tone: "violet",
     processGroup: "lvl",
     departments: [
-      { id: "sales", card: { id: "erp-sales-orders" }, note: "noInvoice" },
-      { id: "hr", card: { id: "employees-management" } },
+      {
+        id: "sales",
+        card: { id: "erp-sales-orders" },
+        column: "sales",
+        parent: "erp-sales-orders",
+        note: "noInvoice",
+      },
+      {
+        id: "hr",
+        card: { id: "employees-management" },
+        column: "hr",
+        parent: "employees-management",
+      },
     ],
   },
 ];

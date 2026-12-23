@@ -93,9 +93,9 @@ function CanvasFrame({
 }: WorkflowCanvasProps) {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const { isFullscreen, toggle } = useCanvasFullscreen(frameRef);
-  const theme = useWorkflowTheme(exportMode);
   const isSeamless =
     variant === WorkflowCanvasVariant.SEAMLESS && !isFullscreen && !exportMode;
+  const theme = useWorkflowTheme(exportMode, isSeamless);
   const { focus, updateFocus, nodes, edges, handleNodeClick, handlePaneClick } =
     useWorkflowGraph({
       canvas,
@@ -110,11 +110,11 @@ function CanvasFrame({
   const revealFocusedCard = useRevealFocusedCard();
   const isWidthFit = fit === "width";
   const bounds = useMemo(
-    () => canvasBounds(canvas, { showRead }),
-    [canvas, showRead],
+    () => canvasBounds(canvas, { showRead, flush: isSeamless }),
+    [canvas, showRead, isSeamless],
   );
 
-  const fitWidth = useFitWidth(bounds, canvas.fitMinZoom);
+  const fitWidth = useFitWidth(bounds, canvas.fitMinZoom, isSeamless);
 
   const [frameElement, setFrameElement] = useState<HTMLDivElement | null>(null);
   const setFrame = useCallback(
@@ -220,13 +220,15 @@ function CanvasFrame({
             }}
             proOptions={{ hideAttribution: true }}
           >
-            <Background
-              gap={24}
-              size={1}
-              color={isSeamless ? "transparent" : theme.canvas.dots}
-            />
+            {!isSeamless && (
+              <Background gap={24} size={1} color={theme.canvas.dots} />
+            )}
             {isWidthFit ? (
-              <FitWidthOnResize bounds={bounds} minZoom={canvas.fitMinZoom} />
+              <FitWidthOnResize
+                bounds={bounds}
+                minZoom={canvas.fitMinZoom}
+                alignStart={isSeamless}
+              />
             ) : (
               <FitOnResize canvasId={canvas.id} />
             )}

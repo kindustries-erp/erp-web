@@ -1,10 +1,10 @@
 /** Chuỗi của sơ đồ toàn công ty (khóa `v2.home.company.*`). */
 export const homeCompanyVi = {
   title: "Sơ đồ toàn công ty",
-  desc: "Phòng ban công ty và các đơn vị con vận hành riêng, chứng từ dồn về Kế toán rồi hợp nhất ra báo cáo.",
+  desc: "Cột là phòng ban, hàng là công ty tổng và các đơn vị con; chứng từ dồn về Kế toán rồi hợp nhất ra báo cáo.",
   pageTitle: "Quy trình toàn công ty",
   pageDesc:
-    "Mỗi hàng là một phòng ban hoặc một đơn vị con. Bấm thẻ để mở trang; bấm thẻ ở cột Kế toán để xem quy trình chi tiết.",
+    "Cột là phòng ban, hàng là công ty tổng và từng đơn vị con. Nét chấm nối phân hệ tổng với bản riêng của đơn vị. Bấm thẻ để mở trang; bấm thẻ ở dải Kế toán để xem quy trình chi tiết.",
   node: "Doanh nghiệp",
   openProcess: "Xem quy trình {{title}}",
   viewCompany: "Sơ đồ toàn công ty",
@@ -15,8 +15,11 @@ export const homeCompanyVi = {
     reports: "Hợp nhất và báo cáo",
   },
   org: {
-    corner: "Phòng ban / Đơn vị",
+    corner: "Đơn vị / Phòng ban",
     regions: {
+      companyRow: "Công ty (tổng)",
+      unitsFrame: "Đơn vị con",
+      hub: "Kế toán trung tâm",
       company: "Công ty",
       units: "Đơn vị con",
       accounting: "Kế toán và báo cáo",
@@ -62,10 +65,10 @@ export const homeCompanyVi = {
 
 export const homeCompanyEn: typeof homeCompanyVi = {
   title: "Company-wide flow",
-  desc: "Company departments and business units run on their own; documents flow into Accounting and are consolidated into reports.",
+  desc: "Columns are departments, rows are the parent company and its business units; documents flow into Accounting and are consolidated into reports.",
   pageTitle: "Company-wide workflow",
   pageDesc:
-    "Each row is a department or a business unit. Click a card to open the page; click a card in the Accounting column for the detailed workflow.",
+    "Columns are departments; rows are the parent company and each business unit. Dotted lines link a company module to the unit's own version. Click a card to open the page; click a card in the Accounting band for the detailed workflow.",
   node: "Business",
   openProcess: "View the {{title}} workflow",
   viewCompany: "Company-wide flow",
@@ -76,8 +79,11 @@ export const homeCompanyEn: typeof homeCompanyVi = {
     reports: "Consolidation and reports",
   },
   org: {
-    corner: "Department / Unit",
+    corner: "Unit / Department",
     regions: {
+      companyRow: "Company (parent)",
+      unitsFrame: "Business units",
+      hub: "Accounting hub",
       company: "Company",
       units: "Business units",
       accounting: "Accounting and reports",

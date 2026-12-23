@@ -96,4 +96,27 @@ describe("cơ cấu tổ chức khớp menu", () => {
       }
     }
   });
+
+  it("bộ phận của đơn vị con xếp vào một cột phòng ban có thật; phân hệ tổng thuộc đúng cột đó", () => {
+    for (const unit of ORG_UNITS) {
+      // Mỗi đơn vị có đúng một bộ phận kế toán (không có cột): trang của nó là thẻ sổ.
+      expect(
+        unit.departments.filter((d) => !d.column).length,
+        unit.id,
+      ).toBeLessThanOrEqual(1);
+      for (const dept of unit.departments) {
+        if (!dept.column) {
+          expect(dept.parent, `${unit.id}/${dept.id}`).toBeUndefined();
+          continue;
+        }
+        const column = ORG_DEPARTMENTS.find((d) => d.id === dept.column);
+        expect(column, `${unit.id}/${dept.id}`).toBeDefined();
+        if (dept.parent)
+          expect(
+            column!.cards.some((card) => card.id === dept.parent),
+            `${unit.id}/${dept.id} → ${dept.parent}`,
+          ).toBe(true);
+      }
+    }
+  });
 });

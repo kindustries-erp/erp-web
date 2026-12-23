@@ -1,5 +1,6 @@
 import {
   Home,
+  Workflow,
   Boxes,
   Users,
   FileText,
@@ -83,6 +84,15 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         fallback: "Trang chủ",
         icon: Home,
         href: "/",
+        landing: true,
+      },
+      // Sơ đồ quy trình toàn công ty: lối vào thẳng, không qua nhóm Kế toán.
+      {
+        id: "workflow",
+        labelKey: "v2.nav.items.workflow",
+        fallback: "Quy trình",
+        icon: Workflow,
+        href: "/workflow",
         landing: true,
       },
       {

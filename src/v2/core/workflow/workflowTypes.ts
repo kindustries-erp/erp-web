@@ -57,6 +57,8 @@ export interface WorkflowCanvasLane extends WorkflowCanvasRect {
   headerWidth?: number;
   /** "read": khung của lớp chỉ đọc, ẩn mặc định và hiện cùng nút bật luồng đọc. */
   layer?: "main" | "read";
+  /** Khung bao nhiều hàng con: thanh tiêu đề phía trên không chặn mũi tên đi xuyên qua. */
+  headerPassThrough?: boolean;
 }
 
 /** Cột giai đoạn của lưới end-user, vẽ từ đầu đến cuối canvas. */
@@ -102,6 +104,8 @@ export interface WorkflowCanvasEdge {
   /** Cơ chế gọi, ví dụ DI, cron, HTTP, ghi DB (chỉ canvas dev dùng). */
   mechanism?: string;
   dashed?: boolean;
+  /** Quan hệ "cùng phân hệ" (không phải chứng từ chuyển đi): nét chấm mảnh, không đầu mũi tên đậm. */
+  dotted?: boolean;
 }
 
 /** Một luồng tự động giữa các module: chữ cái, màu và tên hiển thị. */

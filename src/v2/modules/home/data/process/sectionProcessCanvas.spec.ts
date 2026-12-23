@@ -182,8 +182,11 @@ describe("buildSectionProcessCanvas (Kế toán)", () => {
     const groups = sourceNodes.map((n) => n.group?.key);
     expect(groups).toContain("v2.home.company.org.regions.company");
     const garage = sourceNodes.find((n) => n.id === "source/sec-garage");
-    expect(garage?.group?.key).toBe("v2.home.company.org.units.garage.branch");
-    const firstUnit = groups.findIndex((g) => g?.includes(".units."));
+    expect(garage?.title.key).toBe("v2.home.company.org.units.garage.lane");
+    expect(garage?.group).toBeUndefined();
+    const firstUnit = sourceNodes.findIndex((n) =>
+      n.title.key.includes(".units."),
+    );
     const lastCompany = groups.lastIndexOf(
       "v2.home.company.org.regions.company",
     );

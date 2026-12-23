@@ -177,42 +177,117 @@ try {
   await login(page);
   await page.getByTestId("ecosystem-node-sec-accounting").waitFor();
 
-  // Tầng 1: sơ đồ toàn công ty
-  await page.goto(WEB + "/workflow", { waitUntil: "domcontentloaded" });
+  // Tầng 1: sơ đồ toàn công ty, vào thẳng từ mục menu "Quy trình"
+  await page
+    .getByRole("button", { name: "Quy trình", exact: true })
+    .first()
+    .click();
+  check(
+    "A0f mục menu Quy trình mở thẳng sơ đồ toàn công ty",
+    await waitUrl(page, (u) => u === "/workflow"),
+    urlOf(page),
+  );
   await page.getByTestId("company-flow-canvas").waitFor();
   await node(page, "sec-accounting").waitFor();
   const SALES = "dept/sales/erp-sales-orders";
+  const BUY = "dept/purchasing/purchasing";
   const GARAGE_SERVICE = "unit-lane/garage/service";
+  const GARAGE_BUY = "unit-lane/garage/purchasing";
+  const near = (a, b) => Math.abs(a - b) < 2;
   const salesBox = await node(page, SALES).boundingBox();
+  const buyBox = await node(page, BUY).boundingBox();
   const garageBox = await node(page, GARAGE_SERVICE).boundingBox();
+  const garageBuyBox = await node(page, GARAGE_BUY).boundingBox();
   const garageBooks = await node(page, "unit/garage").boundingBox();
   const accountingBox = await node(page, "sec-accounting").boundingBox();
   const reportsBox = await node(page, "reports").boundingBox();
   check(
-    "A0 sơ đồ công ty: phòng ban ở trên, đơn vị con ở dưới, Kế toán rồi Báo cáo bên phải",
+    "A0 ma trận: đơn vị con nằm dưới và thẳng cột với phân hệ tổng cùng phòng ban",
     salesBox &&
+      buyBox &&
       garageBox &&
-      garageBooks &&
+      garageBuyBox &&
+      near(garageBox.x, salesBox.x) &&
+      near(garageBuyBox.x, buyBox.x) &&
+      buyBox.x > salesBox.x &&
+      garageBox.y > salesBox.y &&
+      garageBuyBox.y > buyBox.y,
+  );
+  check(
+    "A0g dải Kế toán ở dưới cùng: sổ đơn vị, kế toán công ty rồi báo cáo từ trái sang phải",
+    garageBooks &&
       accountingBox &&
       reportsBox &&
-      salesBox.x < accountingBox.x &&
-      accountingBox.x < reportsBox.x &&
-      garageBox.y > salesBox.y &&
-      Math.abs(garageBooks.x - accountingBox.x) < 2 &&
-      Math.abs(garageBooks.y - garageBox.y) < 2,
+      garageBooks.y > garageBox.y &&
+      near(accountingBox.y, reportsBox.y) &&
+      garageBooks.x < accountingBox.x &&
+      accountingBox.x < reportsBox.x,
+  );
+  const frameBox = await page
+    .locator('.react-flow__node[data-id="lane-units"]')
+    .boundingBox();
+  const garageLane = await page
+    .locator('.react-flow__node[data-id="lane-unit-lane/garage"]')
+    .boundingBox();
+  const companyLane = await page
+    .locator('.react-flow__node[data-id="lane-company"]')
+    .boundingBox();
+  const canvasBox = await page.getByTestId("company-flow-canvas").boundingBox();
+  check(
+    "A0h đơn vị con lồng trong khung chung; mép trái sơ đồ trùng mép trái nội dung trang",
+    frameBox &&
+      garageLane &&
+      companyLane &&
+      canvasBox &&
+      garageLane.x > frameBox.x &&
+      garageLane.y > frameBox.y &&
+      garageLane.y + garageLane.height < frameBox.y + frameBox.height &&
+      near(companyLane.x, canvasBox.x),
+    companyLane && canvasBox
+      ? `${Math.round(companyLane.x)} / ${Math.round(canvasBox.x)}`
+      : "",
   );
   check(
     "A0a đủ phòng Mua hàng của công ty, của Garage và ba đơn vị con",
-    (await node(page, "dept/purchasing/purchasing").count()) === 1 &&
-      (await node(page, "unit-lane/garage/purchasing").count()) === 1 &&
+    (await node(page, BUY).count()) === 1 &&
+      (await node(page, GARAGE_BUY).count()) === 1 &&
       (await node(page, "unit/vinfast").count()) === 1 &&
       (await node(page, "unit/lvl").count()) === 1 &&
       (await node(page, "unit-lane/lvl/sales")
         .getByText("Không xuất hóa đơn")
         .count()) === 1,
   );
+  check(
+    "A0i có mũi tên cùng phân hệ nối Đơn mua hàng với Mua hàng Garage",
+    (await page
+      .locator('.react-flow__edge[data-id="family/garage/purchasing"]')
+      .count()) === 1,
+  );
   await waitToastsGone(page);
   await page.screenshot({ path: SHOTS + "00-so-do-cong-ty.png" });
+  // Giao diện tối: bật đúng các class mà applyTheme đặt cho theme shell-dark.
+  const setDark = (on) =>
+    page.evaluate((dark) => {
+      const root = document.documentElement.classList;
+      root.toggle("dark", dark);
+      root.toggle("theme-shell-dark", dark);
+      root.toggle("theme-shell-light", !dark);
+    }, on);
+  await setDark(true);
+  await page.waitForTimeout(400);
+  const flowBackground = await page
+    .locator('[data-testid="company-flow-canvas"] .react-flow')
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  check(
+    "A0j giao diện tối: nền sơ đồ trong suốt, hòa vào nền trang",
+    flowBackground === "rgba(0, 0, 0, 0)" &&
+      (await page
+        .locator('[data-testid="company-flow-canvas"] .react-flow__background')
+        .count()) === 0,
+    flowBackground,
+  );
+  await page.screenshot({ path: SHOTS + "00a-so-do-cong-ty-toi.png" });
+  await setDark(false);
   await node(page, "unit/garage").locator("a").first().click();
   check(
     "A0c bấm sổ Garage mở quy trình con của Garage, mỗi phòng ban một hàng",
@@ -481,8 +556,8 @@ Trang Quy trình có hai tầng, đều đọc từ trái sang phải:
 
 | Tầng | Cho biết | Mở bằng cách |
 | --- | --- | --- |
-| Sơ đồ toàn công ty | Công ty có những phòng ban nào, mỗi phòng ban dùng phân hệ gì, có những đơn vị con nào và số liệu dồn về Kế toán ra sao | Nút **Sơ đồ toàn công ty** trên trang Quy trình |
-| Quy trình của đơn vị con | Một đơn vị (Garage, VinFast, chi nhánh Lê Văn Lương) làm việc qua những bước nào, phòng ban nào làm bước nào | Thẻ **Hạch toán …** của đơn vị ở cột Kế toán, hoặc bấm chữ **GARAGE**, **VINFAST** trên menu |
+| Sơ đồ toàn công ty | Công ty có những phòng ban nào, mỗi phòng ban dùng phân hệ gì, đơn vị con dùng riêng phần nào và số liệu dồn về Kế toán ra sao | Mục **Quy trình** trên menu, ngay dưới Trang chủ |
+| Quy trình của đơn vị con | Một đơn vị (Garage, VinFast, chi nhánh Lê Văn Lương) làm việc qua những bước nào, phòng ban nào làm bước nào | Thẻ **Hạch toán …** của đơn vị ở dải Kế toán, hoặc bấm chữ **GARAGE**, **VINFAST** trên menu |
 | Quy trình Kế toán | Chứng từ từ đâu tới, đi qua 6 bước nào, mỗi bước làm ở trang nào | Bấm chữ **KẾ TOÁN** trên menu, hoặc thẻ **Kế toán** ở sơ đồ toàn công ty |
 
 Mỗi câu "Tôi muốn…" có một nhãn:
@@ -493,13 +568,19 @@ Mỗi câu "Tôi muốn…" có một nhãn:
 
 ## 1. Xem sơ đồ toàn công ty
 
-Mỗi hàng là một phòng ban của công ty (Kinh doanh, Mua hàng, Sản xuất lắp ráp, Kho, Hành chính nhân sự) hoặc một đơn vị con. Đơn vị con vận hành như một công ty con gắn với một chi nhánh: **Garage** là chi nhánh Phổ Quang, **VinFast** là chi nhánh Đào Trí, **Lê Văn Lương** chỉ có bán hàng (không xuất hóa đơn) và nhân sự. Trong hàng của đơn vị con, chữ nhỏ trên mỗi thẻ là tên phòng ban của đơn vị đó.
+Sơ đồ là một bảng. **Cột** là phòng ban: Kinh doanh, Mua hàng, Kho, Sản xuất lắp ráp, Hành chính nhân sự. **Hàng trên cùng** là công ty tổng, mỗi ô liệt kê các phân hệ của phòng ban đó.
 
-Cột **Kế toán** có thẻ **Kế toán công ty** (hạch toán riêng của công ty) và một thẻ **Hạch toán …** cho từng đơn vị con. Tất cả nối sang cột **Hợp nhất và báo cáo**. Mũi tên nét liền là chứng từ thật sự chuyển giữa hai trang; nét đứt là số liệu của đơn vị chuyển về sổ khi chưa có liên kết chứng từ.
+Bên dưới là khung **Đơn vị con**. Mỗi đơn vị gắn với một chi nhánh và chỉ dùng riêng một phần các phân hệ của công ty: **Garage** (chi nhánh Phổ Quang) có dịch vụ, mua hàng, kho và chăm sóc khách; **VinFast** (chi nhánh Đào Trí) có phụ tùng; **Lê Văn Lương** chỉ có bán hàng (không xuất hóa đơn) và nhân sự. Thẻ của đơn vị nằm thẳng cột với phân hệ tổng cùng loại, nối bằng **nét chấm**. Ví dụ Đơn mua hàng của công ty nối xuống Mua hàng Garage.
+
+Dưới cùng là dải **Kế toán trung tâm**. Mỗi đơn vị có một thẻ **Hạch toán …** (sổ riêng). Sổ của các đơn vị cộng vào **Kế toán công ty**, rồi ra **Báo cáo tài chính**. Mũi tên nét liền là chứng từ thật sự chuyển giữa hai trang; nét đứt là số liệu của đơn vị chuyển về sổ khi chưa có liên kết chứng từ.
 
 Bấm thẻ phân hệ để mở trang. Bấm **Kế toán công ty** để xem quy trình Kế toán, bấm **Hạch toán Garage** để xem quy trình con của Garage. Thẻ mờ có ổ khóa là trang bạn chưa có quyền.
 
 ![Sơ đồ toàn công ty](00-so-do-cong-ty.png)
+
+Sơ đồ hòa vào nền trang ở cả giao diện sáng và tối:
+
+![Sơ đồ toàn công ty, giao diện tối](00a-so-do-cong-ty-toi.png)
 
 Quy trình con của Garage: mỗi hàng là một phòng ban của Garage (Dịch vụ, Mua hàng, Kho, Kế toán đơn vị, Chăm sóc khách), đọc từ trái sang phải từ lúc tiếp nhận xe tới lúc hóa đơn về kế toán công ty.
 

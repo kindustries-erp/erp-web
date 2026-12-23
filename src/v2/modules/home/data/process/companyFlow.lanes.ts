@@ -5,7 +5,7 @@ import type {
 import type { HomeLockReason, HomeMenuItem, HomeViewer } from "../../home.type";
 import { resolveCardTarget } from "../resolveHomeCards";
 import { deriveScopeEdges } from "./companyFlow.edges";
-import type { CompanyLaneDraft, CompanyRegion } from "./companyFlow.layout";
+import type { CompanyRowDraft } from "./companyFlow.layout";
 import {
   ORG_ACCOUNTING_SECTION,
   ORG_DEPARTMENTS,
@@ -34,7 +34,7 @@ export interface CompanyFlowCard {
 
 export interface CompanyFlowLane {
   id: string;
-  region: CompanyRegion | "accounting";
+  region: "company" | "units" | "accounting";
   title: WorkflowCanvasText;
   cards: CompanyFlowCard[];
 }
@@ -50,7 +50,11 @@ export const menuTitle = (item: HomeMenuItem): WorkflowCanvasText => ({
 const text = companyText;
 
 export interface CompanyLanesResult {
-  drafts: CompanyLaneDraft[];
+  /** Cột phòng ban có ít nhất một thẻ của công ty hoặc của một đơn vị con. */
+  columns: { id: string; title: WorkflowCanvasText }[];
+  /** Hàng công ty tổng; không có khi người xem không vào được phòng ban nào. */
+  company?: CompanyRowDraft;
+  units: CompanyRowDraft[];
   lanes: CompanyFlowLane[];
   edges: WorkflowCanvasEdge[];
   /** Thẻ sổ của từng đơn vị con đang có mặt. */
@@ -58,8 +62,9 @@ export interface CompanyLanesResult {
 }
 
 /**
- * Các hàng phòng ban công ty và đơn vị con mà người xem thấy, kèm mũi tên bên trong từng
- * phạm vi hạch toán. Hàng không mở được trang nào thì bỏ.
+ * Ma trận phòng ban × đơn vị mà người xem thấy, kèm mũi tên bên trong từng phạm vi hạch toán
+ * và quan hệ "cùng phân hệ" giữa trang của đơn vị với phân hệ tổng. Phòng ban hoặc đơn vị
+ * không mở được trang nào thì bỏ.
  */
 export function buildCompanyLanes(
   menu: Map<string, HomeMenuItem>,
@@ -71,41 +76,35 @@ export function buildCompanyLanes(
       ? { nodeId: companyCardId(laneId, key), defId: def.id, ...resolved }
       : undefined;
   };
-  const drafts: CompanyLaneDraft[] = [];
   const lanes: CompanyFlowLane[] = [];
   const edges: WorkflowCanvasEdge[] = [];
   const companyCards = new Map<string, string>();
   const companyLast: string[] = [];
+  const companyCells: CompanyRowDraft["cells"] = {};
 
   for (const dept of ORG_DEPARTMENTS) {
     const cards = dept.cards.flatMap(
       (def) => resolve(`dept/${dept.id}`, def.id, def) ?? [],
     );
     if (!cards.some((card) => !card.lock)) continue;
-    const title = text(`org.departments.${dept.id}`, dept.id);
     cards.forEach((card) => companyCards.set(card.defId, card.nodeId));
     companyLast.push(cards[cards.length - 1].nodeId);
     lanes.push({
       id: `dept/${dept.id}`,
       region: "company",
-      title,
+      title: text(`org.departments.${dept.id}`, dept.id),
       cards: cards.map((c) => ({ ...c, title: menuTitle(c.target) })),
     });
-    drafts.push({
-      id: `dept/${dept.id}`,
-      region: "company",
-      title,
+    companyCells[dept.id] = cards.map((c) => ({
+      id: c.nodeId,
+      kind: "module",
       tone: dept.tone,
-      cards: cards.map((c) => ({
-        id: c.nodeId,
-        kind: "module",
-        tone: dept.tone,
-        title: menuTitle(c.target),
-      })),
-    });
+      title: menuTitle(c.target),
+    }));
   }
 
   const ledgers: CompanyFlowCard[] = [];
+  const units: CompanyRowDraft[] = [];
   for (const unit of ORG_UNITS) {
     const laneId = `unit-lane/${unit.id}`;
     const cards = unit.departments.flatMap((dept) => {
@@ -115,10 +114,12 @@ export function buildCompanyLanes(
     const open = cards.find((card) => !card.lock);
     if (!open) continue;
     const title = text(`org.units.${unit.id}.lane`, unit.id);
+    // Trang của bộ phận kế toán đơn vị gộp vào thẻ sổ, không vẽ thành thẻ riêng.
+    const books = cards.find((card) => !card.dept.column && !card.lock);
     const ledger: CompanyFlowCard = {
       nodeId: unitLedgerId(unit.id),
       title: text(`org.units.${unit.id}.books`, unit.id),
-      target: open.target,
+      target: (books ?? open).target,
       processGroup: findSectionProcess(unit.processGroup)?.group,
     };
     ledgers.push(ledger);
@@ -128,21 +129,37 @@ export function buildCompanyLanes(
       title,
       cards: cards.map((c) => ({ ...c, title: menuTitle(c.target) })),
     });
-    drafts.push({
-      id: laneId,
-      region: "units",
-      title,
-      tone: unit.tone,
-      cards: cards.map((c) => ({
-        id: c.nodeId,
+    const placed = cards.filter((card) => card.dept.column);
+    const cells: CompanyRowDraft["cells"] = {};
+    for (const card of placed) {
+      (cells[card.dept.column!] ??= []).push({
+        id: card.nodeId,
         kind: "module",
         tone: unit.tone,
-        title: menuTitle(c.target),
-        group: text(`org.departments.${c.dept.id}`, c.dept.id),
-        badges: c.dept.note
-          ? [text(`org.notes.${c.dept.note}`, c.dept.note)]
+        title: menuTitle(card.target),
+        // Bộ phận trùng tên cột thì khỏi ghi lại; chỉ ghi khi đơn vị gọi khác (Dịch vụ, Phụ tùng…).
+        group:
+          card.dept.id === card.dept.column
+            ? undefined
+            : text(`org.departments.${card.dept.id}`, card.dept.id),
+        badges: card.dept.note
+          ? [text(`org.notes.${card.dept.note}`, card.dept.note)]
           : undefined,
-      })),
+      });
+      const parent = card.dept.parent && companyCards.get(card.dept.parent);
+      if (parent)
+        edges.push({
+          id: `family/${unit.id}/${card.dept.id}`,
+          source: parent,
+          target: card.nodeId,
+          dotted: true,
+        });
+    }
+    units.push({
+      id: laneId,
+      title,
+      tone: unit.tone,
+      cells,
       ledger: {
         id: ledger.nodeId,
         kind: "state",
@@ -153,9 +170,11 @@ export function buildCompanyLanes(
     });
     edges.push(
       ...deriveScopeEdges({
-        nodeOfCard: new Map(cards.map((c) => [c.defId, c.nodeId])),
+        nodeOfCard: new Map(
+          cards.map((c) => [c.defId, c.dept.column ? c.nodeId : ledger.nodeId]),
+        ),
         ledgerId: ledger.nodeId,
-        lastCards: cards.map((c) => c.nodeId),
+        lastCards: placed.map((c) => c.nodeId),
         alwaysPosts: true,
         noInvoiceCards: new Set(
           cards.filter((c) => c.dept.note === "noInvoice").map((c) => c.defId),
@@ -173,5 +192,29 @@ export function buildCompanyLanes(
     }),
   );
 
-  return { drafts, lanes, edges, ledgers };
+  const used = new Set([
+    ...Object.keys(companyCells),
+    ...units.flatMap((unit) => Object.keys(unit.cells)),
+  ]);
+  return {
+    columns: ORG_DEPARTMENTS.filter((dept) => used.has(dept.id)).map(
+      (dept) => ({
+        id: dept.id,
+        title: text(`org.departments.${dept.id}`, dept.id),
+      }),
+    ),
+    company:
+      Object.keys(companyCells).length > 0
+        ? {
+            id: "company",
+            title: text("org.regions.companyRow", "Công ty (tổng)"),
+            tone: "slate",
+            cells: companyCells,
+          }
+        : undefined,
+    units,
+    lanes,
+    edges,
+    ledgers,
+  };
 }

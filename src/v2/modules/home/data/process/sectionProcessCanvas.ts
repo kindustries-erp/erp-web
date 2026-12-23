@@ -113,15 +113,18 @@ export function buildSectionProcessCanvas(
       id: sourceNodeId(source.id),
       kind: "module",
       tone: companyTone(source.id),
-      title: {
-        key: source.section.labelKey ?? source.id,
-        fallback: source.section.fallback ?? source.id,
-      },
-      group: unit
+      // Đơn vị con ghi luôn chi nhánh trong tên ("Garage · CN Phổ Quang"); phòng ban ghi "Công ty".
+      title: unit
         ? {
-            key: `v2.home.company.org.units.${unit.id}.branch`,
-            fallback: unit.branchNo,
+            key: `v2.home.company.org.units.${unit.id}.lane`,
+            fallback: source.section.fallback ?? source.id,
           }
+        : {
+            key: source.section.labelKey ?? source.id,
+            fallback: source.section.fallback ?? source.id,
+          },
+      group: unit
+        ? undefined
         : {
             key: "v2.home.company.org.regions.company",
             fallback: "Công ty",

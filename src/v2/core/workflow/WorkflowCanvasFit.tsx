@@ -33,6 +33,8 @@ export function FitOnResize({ canvasId }: { canvasId: string }) {
 export function useFitWidth(
   { x, y, width }: WorkflowBounds,
   minZoom?: number,
+  /** Bản hòa vào trang: mép trái sơ đồ trùng mép trái nội dung trang thay vì canh giữa. */
+  alignStart = false,
 ): () => void {
   const { setViewport } = useReactFlow();
   const frameWidth = useStore((state) => state.width);
@@ -41,19 +43,22 @@ export function useFitWidth(
     if (!frameWidth) return;
     const zoom = widthFitZoom(frameWidth, width, minZoom);
     const spare = Math.max(0, frameWidth - width * zoom);
-    void setViewport({ x: spare / 2 - x * zoom, y: -y * zoom, zoom });
-  }, [frameWidth, setViewport, x, y, width, minZoom]);
+    const offset = alignStart ? 0 : spare / 2;
+    void setViewport({ x: offset - x * zoom, y: -y * zoom, zoom });
+  }, [frameWidth, setViewport, x, y, width, minZoom, alignStart]);
 }
 
 /** Tự vừa chiều ngang khi mở sơ đồ và khi khung đổi chiều rộng. */
 export function FitWidthOnResize({
   bounds,
   minZoom,
+  alignStart,
 }: {
   bounds: WorkflowBounds;
   minZoom?: number;
+  alignStart?: boolean;
 }) {
-  const fitWidth = useFitWidth(bounds, minZoom);
+  const fitWidth = useFitWidth(bounds, minZoom, alignStart);
 
   useEffect(() => {
     const frame = requestAnimationFrame(fitWidth);

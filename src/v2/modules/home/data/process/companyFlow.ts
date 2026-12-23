@@ -16,6 +16,7 @@ import {
 } from "./companyFlow.lanes";
 import {
   COMPANY_CARD_HEIGHT,
+  COMPANY_HEADER_HEIGHT,
   COMPANY_HEADER_WIDTH,
   layoutCompanyFlow,
 } from "./companyFlow.layout";
@@ -45,16 +46,20 @@ export interface CompanyFlowView {
 }
 
 /**
- * Sơ đồ toàn công ty: mỗi hàng là một phòng ban công ty hoặc một đơn vị con (gắn chi nhánh);
- * chứng từ của phòng ban dồn về kế toán công ty, mỗi đơn vị con có sổ riêng, tất cả hợp nhất
- * ở cột báo cáo. Hàng không mở được trang nào thì không vẽ; kế toán công ty luôn có mặt.
+ * Sơ đồ toàn công ty dạng ma trận: cột là phòng ban, hàng trên là công ty tổng, bên dưới là
+ * khung các đơn vị con (gắn chi nhánh) nằm thẳng cột với phân hệ tổng cùng phòng ban. Dải Kế
+ * toán ở dưới cùng là trung tâm: sổ của từng đơn vị cộng vào kế toán công ty rồi ra báo cáo
+ * hợp nhất. Phòng ban hoặc đơn vị không mở được trang nào thì không vẽ; kế toán luôn có mặt.
  */
 export function buildCompanyFlow(
   sections: HomeMenuSection[],
   viewer: HomeViewer,
 ): CompanyFlowView {
   const menu = buildMenuIndex(sections);
-  const { drafts, lanes, edges, ledgers } = buildCompanyLanes(menu, viewer);
+  const { columns, company, units, lanes, edges, ledgers } = buildCompanyLanes(
+    menu,
+    viewer,
+  );
 
   const accountingSection = sections.find(
     (sec) => sec.id === ORG_ACCOUNTING_SECTION,
@@ -75,14 +80,16 @@ export function buildCompanyFlow(
     title: menuTitle(report.target),
     ...report,
   };
-  if (reports)
-    for (const ledger of [accounting, ...ledgers])
-      edges.push({
-        id: `${ledger.nodeId}__${COMPANY_REPORTS_ID}`,
-        source: ledger.nodeId,
-        target: COMPANY_REPORTS_ID,
-        flows: ["finance"],
-      });
+  // Sổ của từng đơn vị con cộng vào kế toán công ty, rồi mới ra báo cáo hợp nhất.
+  const consolidate = (source: string, target: string) =>
+    edges.push({
+      id: `${source}__${target}`,
+      source,
+      target,
+      flows: ["finance"],
+    });
+  ledgers.forEach((ledger) => consolidate(ledger.nodeId, accounting.nodeId));
+  if (reports) consolidate(accounting.nodeId, COMPANY_REPORTS_ID);
   lanes.push({
     id: "accounting",
     region: "accounting",
@@ -91,7 +98,11 @@ export function buildCompanyFlow(
   });
 
   const layout = layoutCompanyFlow({
-    lanes: drafts,
+    columns,
+    company,
+    units,
+    unitsTitle: text("org.regions.unitsFrame", "Đơn vị con"),
+    hubTitle: text("org.regions.hub", "Kế toán"),
     accounting: {
       id: accounting.nodeId,
       kind: "module",
@@ -105,7 +116,6 @@ export function buildCompanyFlow(
       tone: ACCOUNTING_TONE,
       title: reports.title,
     },
-    columnTitle: (id) => text(`columns.${id}`, id),
   });
 
   return {
@@ -123,8 +133,8 @@ export function buildCompanyFlow(
         x: 0,
         y: 0,
         width: COMPANY_HEADER_WIDTH,
-        height: 48,
-        title: text("org.corner", "Phòng ban / Đơn vị"),
+        height: COMPANY_HEADER_HEIGHT,
+        title: text("org.corner", "Đơn vị / Phòng ban"),
       },
       flows: HOME_FLOWS,
       ...layout,

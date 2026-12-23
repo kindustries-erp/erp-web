@@ -25,8 +25,8 @@ Phạm vi: chỉ `erp-web`. Không đổi DB, không thêm API.
 - [x] 4.1.1 Cột Nguồn của Kế toán tách phòng ban công ty và đơn vị con
 - [x] 6.1.1 `e2e:workflow` 24/24, `e2e:home` 10/10; hướng dẫn `e2e/.artifacts/workflow-accounting/`
 - [x] 6.1.2 Skill `home`, `/sync-agents`
-- [ ] 6.1.3 Final Gate
-- [ ] 5.1.1 Khảo sát tab ba trang Garage, trình bảng đề xuất (dừng chờ duyệt)
+- [x] 6.1.3 Final Gate (commit `80fe3e7f`, CI xanh)
+- [x] 5.1.1 Khảo sát tab ba trang Garage, trình bảng đề xuất (đã duyệt 2026-12-23)
 - [ ] 5.2.1 Sửa tab theo bảng đã duyệt
 
 ## Khác với plan
@@ -36,6 +36,23 @@ Phạm vi: chỉ `erp-web`. Không đổi DB, không thêm API.
 - Quy trình Garage dựng từ menu `sec-garage`, chưa dùng lại dữ liệu của module `garage-workflow` (sơ đồ đó theo trạng thái chứng từ, khác mục đích).
 - Lê Văn Lương không có bước "về kế toán công ty" ở tầng 2 vì chưa xác định được trang nào ghi nhận doanh thu không hóa đơn.
 
+## Đợt 2: ma trận phòng ban × đơn vị, Kế toán trung tâm (KINDU-6059)
+
+Yêu cầu: có lối vào thẳng; Garage, VinFast là tập con của nhiều phân hệ chứ không ngang cấp phòng ban; sơ đồ căn theo tiêu đề trang và hòa nền ở cả giao diện tối; phân hệ tổng nối với bản riêng của đơn vị; Kế toán là trung tâm.
+
+- [x] 1.1.1 Mục menu "Quy trình" mở `/workflow`
+- [x] 2.1.1 `orgStructure.data.ts`: `column`, `parent` cho bộ phận của đơn vị
+- [x] 2.1.2 Bố cục ma trận, khung lồng đơn vị con (`companyFlow.layout.ts`, `.lanes.ts`)
+- [x] 2.1.3 Mũi tên "cùng phân hệ" (`dotted`)
+- [x] 2.2.1 Dải Kế toán trung tâm: sổ đơn vị → kế toán công ty → báo cáo
+- [x] 3.1.1 Lõi `core/workflow`: `SEAMLESS` trong suốt, căn mép trái, `headerPassThrough`, cặp cạnh chỉ định cho bộ định tuyến
+- [x] 3.1.2 Mobile: giữ danh sách theo phòng ban và đơn vị (không đổi cấu trúc)
+- [x] 4.1.1 `e2e:workflow` 29/29 (ảnh sáng và tối), `e2e:home` 10/10
+- [x] 4.1.2 Skill `home`, `v2-layout`
+- [ ] 4.1.3 Final Gate
+
+Ghi chú: chiều "Kế toán điều phối ngược về phân hệ" chưa vẽ vì `homeFlows.data.ts` chưa có liên kết nào đi ra từ trang Kế toán.
+
 ## Session Checkpoint
 
-- Active Task: `6.1.3`, sau đó `5.1.1`.
+- Active Task: `4.1.3` (KINDU-6059), sau đó `5.2.1` (KINDU-6044: sửa tab ba trang Garage theo bảng đã duyệt).

@@ -240,6 +240,8 @@ export interface V2SidebarProps extends V2BaseProps<HTMLElement> {
 - Shell: `useV2ShellNavigate` (`src/core/components/layout/adapters/`) xử lý `onNavigate` và `onSectionOpen`, mở `/workflow?group=…` bằng `openAppPath`.
 - Ctrl+K: `V2SearchSection` có thêm `intent`; `appendIntentSearchItems` xếp câu "Tôi muốn…" sau menu, `useV2ShellSearchModal` mở trang quy trình kèm `intent`. Nội dung và quy tắc dữ liệu: skill `home` mục 5.
 
+- Mục "Quy trình" (id `workflow`, `landing: true`) ở nhóm đầu, giữa Trang chủ và Chờ duyệt, mở thẳng `/workflow` (sơ đồ toàn công ty). Như Trang chủ, mục này chỉ hiện khi người dùng có ít nhất một trang được phép và không làm trang mặc định.
+
 ### 4.3b. Mục "Chờ duyệt" và số đếm (`inbox`, `useV2ShellApprovals`)
 
 - `V2ShellNavItemDef.inbox` đánh dấu mục là hộp việc cần làm: `defaultPermittedPage.ts` bỏ qua khi chọn trang mặc định sau đăng nhập. `permission` của mục nhận mảng quyền, có một quyền là hiện.

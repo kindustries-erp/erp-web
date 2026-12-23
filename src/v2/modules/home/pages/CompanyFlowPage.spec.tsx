@@ -48,8 +48,8 @@ describe("CompanyFlowPage", () => {
     expect(groups).toEqual([
       "Kinh doanh",
       "Mua hàng",
-      "Sản xuất, lắp ráp",
       "Kho",
+      "Sản xuất, lắp ráp",
       "Hành chính nhân sự",
       "Garage · CN Phổ Quang",
       "VinFast · CN Đào Trí",
