@@ -13,9 +13,9 @@ import { TableText } from "@/shared/components/DataTable/TableText";
 import { useTableColumnState } from "@/shared/hooks/useTableColumnState";
 import { Badge } from "@/shared/components/ui/badge";
 import {
-  bankStatementApi,
-  type ErpBankAccount,
-} from "@/modules/bank-statements/api/bankStatementApi";
+  financeMastersApi,
+  type FinanceBankAccount,
+} from "@/modules/settings/api/financeMastersApi";
 import { getBranchesApi } from "@/modules/branches/api/branchApi";
 import { BankAccountDrawer } from "@/modules/settings/components/BankAccountDrawer";
 import { ConfirmModal } from "@/shared/components/ConfirmModal";
@@ -26,9 +26,13 @@ export function ThietLapNganHang() {
   const { setCustomBreadcrumbs } = useAppStore();
   const t = useT();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState<ErpBankAccount | null>(null);
+  const [editingItem, setEditingItem] = useState<FinanceBankAccount | null>(
+    null,
+  );
 
-  const [deleteTarget, setDeleteTarget] = useState<ErpBankAccount | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<FinanceBankAccount | null>(
+    null,
+  );
   const [deleting, setDeleting] = useState(false);
 
   const [page, setPage] = useState(1);
@@ -51,7 +55,7 @@ export function ThietLapNganHang() {
     refetch,
   } = useQuery({
     queryKey: ["bank-accounts"],
-    queryFn: () => bankStatementApi.getBankAccounts(),
+    queryFn: () => financeMastersApi.getBankAccounts(),
   });
 
   const { data: branches = [] } = useQuery({
@@ -89,7 +93,7 @@ export function ThietLapNganHang() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      await bankStatementApi.deleteBankAccount(deleteTarget.id);
+      await financeMastersApi.deleteBankAccount(deleteTarget.id);
       refetch();
       toast.success("Xóa tài khoản thành công");
     } catch (e: any) {
@@ -114,192 +118,193 @@ export function ThietLapNganHang() {
     [tableState, normalizedAccounts],
   );
 
-  const columns: DataTableColumn<ErpBankAccount & { branchName?: string }>[] =
-    useMemo(() => {
-      return [
-        // 1. STT (40px, 1-based, căn giữa)
-        {
-          key: "index",
-          header: <span className="w-full block text-center">#</span>,
-          size: 40,
-          minSize: 40,
-          maxSize: 40,
-          enableResizing: false,
-          headerClassName: "text-center w-[40px] min-w-[40px]",
-          className:
-            "text-center w-[40px] min-w-[40px] font-mono text-xs text-muted-foreground",
-          cell: (_, idx) => (
-            <span className="w-full block text-center">{idx}</span>
-          ),
-        },
+  const columns: DataTableColumn<
+    FinanceBankAccount & { branchName?: string }
+  >[] = useMemo(() => {
+    return [
+      // 1. STT (40px, 1-based, căn giữa)
+      {
+        key: "index",
+        header: <span className="w-full block text-center">#</span>,
+        size: 40,
+        minSize: 40,
+        maxSize: 40,
+        enableResizing: false,
+        headerClassName: "text-center w-[40px] min-w-[40px]",
+        className:
+          "text-center w-[40px] min-w-[40px] font-mono text-xs text-muted-foreground",
+        cell: (_, idx) => (
+          <span className="w-full block text-center">{idx}</span>
+        ),
+      },
 
-        // 2. Mã NH
-        {
-          key: "bankCode",
-          header: headerFilter(
-            "bankCode",
-            t("thietlap.columns.bankCode", "Mã NH"),
-            {
-              showBlankOption: true,
-            },
-          ),
-          size: 110,
-          minSize: 90,
-          enableResizing: true,
-          cell: (a) => (
-            <TableText
-              text={a.bankCode || "—"}
-              tooltip={true}
-              enableCopy={true}
-              textClassName="font-mono text-xs font-semibold text-primary select-text"
-            />
-          ),
-        },
+      // 2. Mã NH
+      {
+        key: "bankCode",
+        header: headerFilter(
+          "bankCode",
+          t("thietlap.columns.bankCode", "Mã NH"),
+          {
+            showBlankOption: true,
+          },
+        ),
+        size: 110,
+        minSize: 90,
+        enableResizing: true,
+        cell: (a) => (
+          <TableText
+            text={a.bankCode || "—"}
+            tooltip={true}
+            enableCopy={true}
+            textClassName="font-mono text-xs font-semibold text-primary select-text"
+          />
+        ),
+      },
 
-        // 3. Tên ngân hàng
-        {
-          key: "bankName",
-          header: headerFilter(
-            "bankName",
-            t("thietlap.columns.bankName", "Tên ngân hàng"),
-            {
-              showBlankOption: true,
-            },
-          ),
-          size: 220,
-          minSize: 160,
-          enableResizing: true,
-          cell: (a) => (
-            <TableText
-              text={a.bankName || "—"}
-              tooltip={true}
-              enableCopy={true}
-              textClassName="truncate text-xs font-medium text-foreground select-text"
-            />
-          ),
-        },
+      // 3. Tên ngân hàng
+      {
+        key: "bankName",
+        header: headerFilter(
+          "bankName",
+          t("thietlap.columns.bankName", "Tên ngân hàng"),
+          {
+            showBlankOption: true,
+          },
+        ),
+        size: 220,
+        minSize: 160,
+        enableResizing: true,
+        cell: (a) => (
+          <TableText
+            text={a.bankName || "—"}
+            tooltip={true}
+            enableCopy={true}
+            textClassName="truncate text-xs font-medium text-foreground select-text"
+          />
+        ),
+      },
 
-        // 4. Số tài khoản
-        {
-          key: "accountNumber",
-          header: headerFilter(
-            "accountNumber",
-            t("thietlap.columns.accountNumber", "Số tài khoản"),
-            {
-              showBlankOption: true,
-            },
-          ),
-          size: 160,
-          minSize: 130,
-          enableResizing: true,
-          cell: (a) => (
-            <TableText
-              text={a.accountNumber || "—"}
-              tooltip={true}
-              enableCopy={true}
-              textClassName="font-mono text-xs font-semibold text-foreground select-text"
-            />
-          ),
-        },
+      // 4. Số tài khoản
+      {
+        key: "accountNumber",
+        header: headerFilter(
+          "accountNumber",
+          t("thietlap.columns.accountNumber", "Số tài khoản"),
+          {
+            showBlankOption: true,
+          },
+        ),
+        size: 160,
+        minSize: 130,
+        enableResizing: true,
+        cell: (a) => (
+          <TableText
+            text={a.accountNumber || "—"}
+            tooltip={true}
+            enableCopy={true}
+            textClassName="font-mono text-xs font-semibold text-foreground select-text"
+          />
+        ),
+      },
 
-        // 5. Tên tài khoản
-        {
-          key: "accountName",
-          header: headerFilter(
-            "accountName",
-            t("thietlap.columns.accountName", "Tên tài khoản"),
-            {
-              showBlankOption: true,
-            },
-          ),
-          size: 220,
-          minSize: 160,
-          enableResizing: true,
-          cell: (a) => (
-            <TableText
-              text={a.accountName || "—"}
-              tooltip={true}
-              enableCopy={true}
-              textClassName="truncate text-xs text-muted-foreground select-text"
-            />
-          ),
-        },
+      // 5. Tên tài khoản
+      {
+        key: "accountName",
+        header: headerFilter(
+          "accountName",
+          t("thietlap.columns.accountName", "Tên tài khoản"),
+          {
+            showBlankOption: true,
+          },
+        ),
+        size: 220,
+        minSize: 160,
+        enableResizing: true,
+        cell: (a) => (
+          <TableText
+            text={a.accountName || "—"}
+            tooltip={true}
+            enableCopy={true}
+            textClassName="truncate text-xs text-muted-foreground select-text"
+          />
+        ),
+      },
 
-        // 6. Chi nhánh
-        {
-          key: "branchName",
-          header: headerFilter(
-            "branchName",
-            t("thietlap.columns.branch", "Chi nhánh"),
-            {
-              showBlankOption: true,
-            },
-          ),
-          size: 180,
-          minSize: 140,
-          enableResizing: true,
-          cell: (a) => (
-            <TableText
-              text={a.branchName || "—"}
-              tooltip={true}
-              textClassName="truncate text-xs text-foreground select-text"
-            />
-          ),
-        },
+      // 6. Chi nhánh
+      {
+        key: "branchName",
+        header: headerFilter(
+          "branchName",
+          t("thietlap.columns.branch", "Chi nhánh"),
+          {
+            showBlankOption: true,
+          },
+        ),
+        size: 180,
+        minSize: 140,
+        enableResizing: true,
+        cell: (a) => (
+          <TableText
+            text={a.branchName || "—"}
+            tooltip={true}
+            textClassName="truncate text-xs text-foreground select-text"
+          />
+        ),
+      },
 
-        // 7. Số dư ban đầu
-        {
-          key: "openingBalance",
-          header: headerFilter.amount(
-            "openingBalance",
-            t("thietlap.columns.openingBalance", "Số dư ban đầu"),
-          ),
-          size: 150,
-          minSize: 120,
-          enableResizing: true,
-          className: "text-right",
-          cell: (a) => (
-            <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
-              {money(a.openingBalance || 0)}
-            </span>
-          ),
-        },
+      // 7. Số dư ban đầu
+      {
+        key: "openingBalance",
+        header: headerFilter.amount(
+          "openingBalance",
+          t("thietlap.columns.openingBalance", "Số dư ban đầu"),
+        ),
+        size: 150,
+        minSize: 120,
+        enableResizing: true,
+        className: "text-right",
+        cell: (a) => (
+          <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
+            {money(a.openingBalance || 0)}
+          </span>
+        ),
+      },
 
-        // 8. Trạng thái
-        {
-          key: "isActive",
-          header: headerFilter.client(
-            "isActive",
-            t("thietlap.columns.status", "Trạng thái"),
-            {
-              filterOptions: [
-                { label: "Hoạt động", value: "true" },
-                { label: "Ngưng hoạt động", value: "false" },
-              ],
-            },
-          ),
-          size: 130,
-          minSize: 110,
-          enableResizing: true,
-          className: "text-center",
-          cell: (a) => (
-            <Badge
-              variant="ghost"
-              className={`border min-h-[18px] h-[18px] py-0 px-2 text-[10px] leading-none ${
-                a.isActive
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/40 dark:bg-emerald-950/40 dark:text-emerald-300"
-                  : "border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
-              }`}
-            >
-              {a.isActive ? "Hoạt động" : "Ngưng"}
-            </Badge>
-          ),
-        },
-      ];
-    }, [headerFilter, t]);
+      // 8. Trạng thái
+      {
+        key: "isActive",
+        header: headerFilter.client(
+          "isActive",
+          t("thietlap.columns.status", "Trạng thái"),
+          {
+            filterOptions: [
+              { label: "Hoạt động", value: "true" },
+              { label: "Ngưng hoạt động", value: "false" },
+            ],
+          },
+        ),
+        size: 130,
+        minSize: 110,
+        enableResizing: true,
+        className: "text-center",
+        cell: (a) => (
+          <Badge
+            variant="ghost"
+            className={`border min-h-[18px] h-[18px] py-0 px-2 text-[10px] leading-none ${
+              a.isActive
+                ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/40 dark:bg-emerald-950/40 dark:text-emerald-300"
+                : "border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+            }`}
+          >
+            {a.isActive ? "Hoạt động" : "Ngưng"}
+          </Badge>
+        ),
+      },
+    ];
+  }, [headerFilter, t]);
 
   const rowActions = useCallback(
-    (a: ErpBankAccount) => [
+    (a: FinanceBankAccount) => [
       {
         groupLabel: t("common.actions", "Thao tác"),
         items: [

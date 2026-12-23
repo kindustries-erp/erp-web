@@ -1,6 +1,7 @@
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import type { TraceabilityGraphData } from "@/v2/shared/components/organisms/v2-document-traceability";
 import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
+import type { CashflowB03Report } from "./dtos/cashflowB03.dto";
 import type { V2StatsResponse } from "@/v2/shared/types/v2-stats";
 import {
   TableSortState,
@@ -115,6 +116,14 @@ export const cashflowManagementApi = {
         `${CASHFLOW_MANAGEMENT_BASE}/cash-books`,
       )
     ).data ?? [],
+  /** Báo cáo B03 theo tháng; trống chi nhánh thì theo chi nhánh đang chọn ở header. */
+  b03Report: async (year: number, branchId?: string | null) =>
+    (
+      await v2HttpClient.get<CashflowB03Report>(
+        `${CASHFLOW_MANAGEMENT_BASE}/reports/b03`,
+        { params: { year, branchId: branchId || undefined } },
+      )
+    ).data,
   stats: async () =>
     (
       await v2HttpClient.get<V2StatsResponse>(

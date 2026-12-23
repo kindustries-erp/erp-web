@@ -39,6 +39,11 @@ export const ROUTES: RouteConfig[] = [
     label: "Nhật ký chung (v2)",
     group: "reports",
   },
+  {
+    key: "financial-statements-finance",
+    label: "Báo cáo tài chính (v2)",
+    group: "reports",
+  },
   { key: "receivables", label: "Phải thu", group: "debt" },
   { key: "payables", label: "Phải trả", group: "debt" },
   { key: "ledger", label: "Sổ cái", group: "reports" },

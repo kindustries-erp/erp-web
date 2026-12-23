@@ -37,6 +37,6 @@ describe("cashflowOptions.helper", () => {
 
   it("mục đích chỉ gồm các mục thuộc phân loại đã chọn", () => {
     const values = buildPurposeOptions(echo, "FINANCING").map((o) => o.value);
-    expect(values).toEqual(["LOAN", "CAPITAL", "OTHER"]);
+    expect(values).toEqual(["CAPITAL", "LOAN", "DIVIDEND_PAID"]);
   });
 });
