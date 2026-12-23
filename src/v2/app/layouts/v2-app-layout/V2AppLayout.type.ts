@@ -23,6 +23,8 @@ export interface V2AppLayoutProps extends V2BaseProps {
   tabs?: V2TabEntry[];
   activeTabId?: string;
   onNavigate?: (item: V2SidebarNavItem) => void;
+  /** Bấm tên nhóm có `processGroup` (sidebar, top-nav): mở trang quy trình của nhóm. */
+  onSectionOpen?: (section: V2SidebarSectionData) => void;
   onSidebarItemContextMenu?: (
     item: V2SidebarNavItem,
     event: React.MouseEvent,

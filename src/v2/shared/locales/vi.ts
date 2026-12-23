@@ -6,6 +6,8 @@ export const v2Vi = {
       preparing: "Đang chuẩn bị bản in…",
     },
     nav: {
+      openProcess: "Mở quy trình {{section}}",
+      toggleSection: "Mở hoặc thu gọn {{section}}",
       sections: {
         admin: "QUẢN TRỊ",
         sales: "BÁN HÀNG",
@@ -57,6 +59,7 @@ export const v2Vi = {
         fileAttachments: "Quản lý tài liệu",
         // v2-module:file-attachments-management:locale-vi
         home: "Trang chủ",
+        workflow: "Quy trình",
         adminDashboardV2: "Tổng quan Quản trị (v2)",
         salesReportDashboard: "Báo cáo bán hàng",
         customersV2: "Khách hàng (v2)",
@@ -193,6 +196,7 @@ export const v2Vi = {
       title: "Tìm kiếm toàn cục",
       escKey: "Esc",
       groupCalculator: "Máy tính",
+      groupIntents: "Tôi muốn…",
       calculatorCopy: "Sao chép",
       calculatorCopied: "Đã sao chép",
       openFx570Title: "Mở máy tính khoa học Casio fx-570ES",

@@ -55,6 +55,8 @@ export interface V2ShellSectionDef {
   labelKey?: string;
   fallback?: string;
   personalOnly?: boolean;
+  /** Phân hệ có trang quy trình: bấm tên nhóm mở `/workflow?group=<giá trị này>`. */
+  processGroup?: string;
   items: V2ShellNavItemDef[];
 }
 
@@ -491,6 +493,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
     id: "sec-accounting",
     labelKey: "v2.nav.sections.accounting",
     fallback: "KẾ TOÁN",
+    processGroup: "accounting",
     items: [
       {
         id: "cashflow-legacy",

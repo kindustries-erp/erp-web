@@ -26,6 +26,7 @@ export const navEn = {
   },
   items: {
     home: "Home",
+    workflow: "Workflow",
     dashboard: "Dashboard",
     cashflowDashboard: "Cashflow Dashboard",
     cashflow: "Cash Flow (legacy)",

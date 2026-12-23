@@ -6,6 +6,7 @@ import {
   FileSpreadsheet,
   Contact,
   Warehouse,
+  Workflow,
   MessageSquareText,
 } from "lucide-react";
 import { useAppStore, STATIC_TABS } from "@/core/config/appStore";
@@ -57,6 +58,7 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "erp-bom": Network,
   "erp-production": Factory,
   "erp-finished-goods": PackageCheck,
+  workflow: Workflow,
   "garage-dashboard": LayoutDashboard,
   "garage-cases-legacy": Car,
   "cases-garage": Car,
@@ -128,6 +130,8 @@ export function useV2AdaptedTabs(): {
     switch (key) {
       case "home":
         return t("nav.items.home", "Trang chủ");
+      case "workflow":
+        return t("nav.items.workflow", "Quy trình");
       case "dashboard":
         return t("nav.items.dashboard", "Tổng quan");
       case "erp-sales-orders":

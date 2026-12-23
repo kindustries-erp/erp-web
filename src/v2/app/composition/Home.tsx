@@ -10,13 +10,15 @@ import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 
 export interface HomeProps {
   onNavigate: (pageId: string) => void;
+  /** Mở trang quy trình của một phân hệ. */
+  onOpenProcess?: (group: string) => void;
 }
 
 /**
  * Ghép trang chủ với menu của shell và người đang đăng nhập.
  * Người không có trang nào được phép thấy 403, giống khi vào bằng `/`.
  */
-export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
+export const Home: React.FC<HomeProps> = ({ onNavigate, onOpenProcess }) => {
   const isAdmin = useAuthStore((s) => isAdminEmail(s.employee?.email));
   const isImpersonating = useAuthStore((s) => Boolean(s.impersonation?.active));
   const isProfileLoaded = useAuthStore((s) => Boolean(s.employee));
@@ -35,6 +37,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
       isAdmin={isAdmin}
       isImpersonating={isImpersonating}
       onNavigate={onNavigate}
+      onOpenProcess={onOpenProcess}
     />
   );
 };

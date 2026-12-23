@@ -1,6 +1,8 @@
 import { Suspense, useEffect, useRef } from "react";
 import { lazyWithRetry as lazy } from "@/shared/utils/lazyWithRetry";
 import { useAppStore } from "@/core/config/appStore";
+import { openAppPath } from "@/core/config/appStore/openAppPath";
+import { openSectionProcess } from "@/core/components/layout/adapters/useV2ShellNavigate";
 import { useEnsureActiveTab } from "@/core/config/appStore/useEnsureActiveTab";
 import { ShellFallbackView } from "@/core/config/appStore/ShellFallbackView";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
@@ -440,6 +442,15 @@ const loadHome = () =>
 const Home = lazy(loadHome);
 const openPageFromHome = (pageId: string) =>
   useAppStore.getState().navigate(pageId as PageKey);
+const openPageAtTab = (pageId: string, tab?: string) =>
+  tab
+    ? openAppPath(pageToPath(pageId as PageKey, tab))
+    : openPageFromHome(pageId);
+const loadSectionProcess = () =>
+  import("@/v2/app/composition/SectionProcess").then((m) => ({
+    default: m.SectionProcess,
+  }));
+const SectionProcess = lazy(loadSectionProcess);
 const FinishedGoodsPage = lazy(() =>
   import("@/pages/manufacturing/FinishedGoodsPage").then((m) => ({
     default: m.FinishedGoodsPage,
@@ -462,7 +473,15 @@ const InvoiceDebtsPage = lazy(() =>
 );
 
 const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
-  home: () => <Home onNavigate={openPageFromHome} />,
+  home: () => (
+    <Home onNavigate={openPageFromHome} onOpenProcess={openSectionProcess} />
+  ),
+  workflow: () => (
+    <SectionProcess
+      onNavigate={openPageAtTab}
+      onGoHome={() => openPageFromHome("home")}
+    />
+  ),
   opex: OpexPage,
   loans: LoansListPage,
   "spreadsheet-personal": SpreadsheetPersonalPage,
@@ -558,6 +577,7 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
 
 const PAGE_PRELOADERS: Partial<Record<PageKey, PageLoader>> = {
   home: loadHome,
+  workflow: loadSectionProcess,
   "inventory-dashboard": loadInventoryDashboard,
   purchasing: loadMuaHang,
   "erp-inventory-stock": loadInventoryStockPage,

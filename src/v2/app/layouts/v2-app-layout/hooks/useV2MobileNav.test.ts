@@ -189,4 +189,50 @@ describe("useV2MobileNav hook", () => {
       "permission",
     );
   });
+
+  describe("nhóm có trang quy trình", () => {
+    const sections: V2SidebarSectionData[] = [
+      {
+        id: "sec-accounting",
+        label: "KẾ TOÁN",
+        processGroup: "accounting",
+        items: [
+          { id: "erp-invoices", label: "Hóa đơn", icon: Home, href: "/i" },
+          { id: "opex", label: "Chi phí", icon: Home, href: "/o" },
+        ],
+      },
+      {
+        id: "sec-sales",
+        label: "BÁN HÀNG",
+        items: [{ id: "orders", label: "Đơn bán", icon: Home, href: "/s" }],
+      },
+    ];
+
+    it("danh mục có dòng Quy trình đầu nhóm, nhóm khác không có", () => {
+      const { result } = renderHook(() => useV2MobileNav({ sections }));
+      const [accounting, sales] = result.current.filteredSections;
+      expect(accounting.items[0]).toMatchObject({
+        id: "workflow:accounting",
+        label: "Quy trình",
+        href: "/workflow?group=accounting",
+      });
+      expect(accounting.items.map((i) => i.id).slice(1)).toEqual([
+        "erp-invoices",
+        "opex",
+      ]);
+      expect(sales.items.map((i) => i.id)).toEqual(["orders"]);
+    });
+
+    it("dòng Quy trình không vào thanh dưới và không ghim được", () => {
+      const { result } = renderHook(() => useV2MobileNav({ sections }));
+      expect(
+        result.current.allAvailableItems.some((i) =>
+          i.id.startsWith("workflow:"),
+        ),
+      ).toBe(false);
+      const before = result.current.currentSelectedIds;
+      act(() => result.current.handleToggleItem("workflow:accounting"));
+      expect(result.current.currentSelectedIds).toEqual(before);
+    });
+  });
 });

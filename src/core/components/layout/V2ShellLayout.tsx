@@ -1,15 +1,15 @@
-import React, { useState, useCallback } from "react";
+import React, { useState } from "react";
 import { useAppStore, isTopNavTheme } from "@/core/config/appStore";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
 import { ErpCompanyProfileDrawer } from "@/v2/modules/company-profile-management";
 import { useT } from "@/core/i18n";
-import type { PageKey } from "@/shared/types";
 import { V2AppLayout } from "@/v2/app/layouts/v2-app-layout";
 import { V2UniversalSearchModal } from "@/v2/shared/components";
 import { useV2ShellNavSections } from "@/v2/app/layouts/v2-app-layout/navigation";
 import { useV2NavigationAction } from "@/v2/shared/context/V2NavigationActionContext";
 import { V2UserProfileDrawer, V2UserSettingsDrawer } from "@/v2/modules/auth";
 import { useV2AdaptedTabs } from "./adapters/useV2AdaptedTabs";
+import { useV2ShellNavigate } from "./adapters/useV2ShellNavigate";
 import { useV2ShellSearchItems } from "./adapters/useV2ShellSearchItems";
 import { useV2ShellBreadcrumbs } from "./adapters/useV2ShellBreadcrumbs";
 import { useEnsureValidCurrentBranch } from "./hooks/useEnsureValidCurrentBranch";
@@ -85,12 +85,7 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
     t("nav.bottom.userFallback", "Quản trị viên"),
   );
 
-  const handleNavigate = useCallback(
-    (item: { id: string }) => {
-      navigate(item.id as PageKey);
-    },
-    [navigate],
-  );
+  const { handleNavigate, handleSectionOpen } = useV2ShellNavigate(navigate);
 
   const breadcrumbs = useV2ShellBreadcrumbs(
     currentPage,
@@ -125,6 +120,7 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
         tabs={tabs}
         activeTabId={activeTabId}
         onNavigate={handleNavigate}
+        onSectionOpen={handleSectionOpen}
         onSidebarItemContextMenu={handleSidebarItemContextMenu}
         onTabSelect={handleTabSelect}
         onTabClose={handleTabClose}

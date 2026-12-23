@@ -223,4 +223,26 @@ describe("useV2ShellNavSections", () => {
       withoutPermission.current.flatMap((s) => flattenIds(s.items)),
     ).not.toContain("garage-customer-profiles");
   });
+
+  it("nhóm Kế toán mang processGroup; người không có trang nào trong nhóm thì không có lối vào", () => {
+    mockAuthState.effectivePermissions = [
+      { collection: V2ErpResource.INVOICES, actions: [V2ErpAction.READ] },
+    ];
+    const withAccess = renderHook(() => useV2ShellNavSections());
+    const accounting = withAccess.result.current.find(
+      (s) => s.id === "sec-accounting",
+    );
+    expect(accounting?.processGroup).toBe("accounting");
+    expect(
+      withAccess.result.current
+        .filter((s) => s.id !== "sec-accounting")
+        .every((s) => s.processGroup === undefined),
+    ).toBe(true);
+
+    mockAuthState.effectivePermissions = [];
+    const noAccess = renderHook(() => useV2ShellNavSections());
+    expect(
+      noAccess.result.current.some((s) => s.processGroup === "accounting"),
+    ).toBe(false);
+  });
 });

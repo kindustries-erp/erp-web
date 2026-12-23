@@ -7,7 +7,7 @@ export interface V2UniversalSearchGroupHeaderProps {
   section: V2SearchSection;
 }
 
-/** Tiêu đề nhóm trong danh sách Ctrl+K: "Tab đang mở" hoặc "Menu" */
+/** Tiêu đề nhóm trong danh sách Ctrl+K: "Tab đang mở", "Menu" hoặc "Tôi muốn…" */
 export const V2UniversalSearchGroupHeader: React.FC<
   V2UniversalSearchGroupHeaderProps
 > = ({ section }) => {
@@ -18,7 +18,9 @@ export const V2UniversalSearchGroupHeader: React.FC<
       ? t("v2.universalSearch.groupCalculator", "Máy tính")
       : section === "open-tab"
         ? t("v2.universalSearch.groupOpenTabs", "Tab đang mở")
-        : t("v2.universalSearch.groupMenu", "Menu");
+        : section === "intent"
+          ? t("v2.universalSearch.groupIntents", "Tôi muốn…")
+          : t("v2.universalSearch.groupMenu", "Menu");
 
   return (
     <div

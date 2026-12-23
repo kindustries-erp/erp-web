@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { V2SidebarSection } from "./V2SidebarSection";
 
@@ -25,5 +25,68 @@ describe("V2SidebarSection Molecule", () => {
     fireEvent.click(header);
     const body = screen.getByTestId("v2-sidebar-section-body");
     expect(body).toHaveStyle({ gridTemplateRows: "0fr" });
+  });
+
+  describe("có onLabelClick", () => {
+    const setup = () => {
+      const onLabelClick = vi.fn();
+      const onToggle = vi.fn();
+      render(
+        <V2SidebarSection
+          label="KẾ TOÁN"
+          onLabelClick={onLabelClick}
+          onToggle={onToggle}
+        >
+          <div>Hóa đơn</div>
+        </V2SidebarSection>,
+      );
+      return { onLabelClick, onToggle };
+    };
+
+    it("bấm tên nhóm mở trang quy trình, không thu gọn nhóm", () => {
+      const { onLabelClick, onToggle } = setup();
+      fireEvent.click(
+        screen.getByRole("button", { name: "Mở quy trình KẾ TOÁN" }),
+      );
+      expect(onLabelClick).toHaveBeenCalledTimes(1);
+      expect(onToggle).not.toHaveBeenCalled();
+      expect(screen.getByTestId("v2-sidebar-section-body")).toHaveStyle({
+        gridTemplateRows: "1fr",
+      });
+    });
+
+    it("bấm mũi tên thu gọn rồi mở lại nhóm, không mở trang", () => {
+      const { onLabelClick, onToggle } = setup();
+      const arrow = screen.getByRole("button", {
+        name: "Mở hoặc thu gọn KẾ TOÁN",
+      });
+      expect(arrow).toHaveAttribute("aria-expanded", "true");
+      fireEvent.click(arrow);
+      expect(arrow).toHaveAttribute("aria-expanded", "false");
+      expect(screen.getByTestId("v2-sidebar-section-body")).toHaveStyle({
+        gridTemplateRows: "0fr",
+      });
+      fireEvent.click(arrow);
+      expect(arrow).toHaveAttribute("aria-expanded", "true");
+      expect(onToggle).toHaveBeenCalledTimes(2);
+      expect(onLabelClick).not.toHaveBeenCalled();
+    });
+
+    it("hai nút đều nhận tiêu điểm bằng bàn phím", () => {
+      setup();
+      for (const button of screen.getAllByRole("button")) {
+        expect(button.tagName).toBe("BUTTON");
+        expect(button).not.toHaveAttribute("tabindex", "-1");
+      }
+    });
+
+    it("sidebar thu nhỏ thì ẩn cả dòng tiêu đề", () => {
+      render(
+        <V2SidebarSection label="Kho" isCollapsed onLabelClick={vi.fn()}>
+          <div>Tồn kho</div>
+        </V2SidebarSection>,
+      );
+      expect(screen.queryByRole("button", { name: /Kho/ })).toBeNull();
+    });
   });
 });

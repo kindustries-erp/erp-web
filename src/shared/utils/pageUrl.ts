@@ -87,6 +87,7 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "audit-logs-v2",
   "admin-dashboard-v2",
   "home",
+  "workflow",
   "cases-garage",
   "garage-opex",
   "cashflow-garage",

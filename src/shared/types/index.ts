@@ -101,7 +101,8 @@ export type PageKey =
   | "invoices-v2"
   | "audit-logs-v2"
   | "admin-dashboard-v2"
-  | "home";
+  | "home"
+  | "workflow";
 export type TxSource = "cash-fund" | "bank-deposit";
 
 export interface Transaction {

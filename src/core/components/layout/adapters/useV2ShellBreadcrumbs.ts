@@ -32,6 +32,10 @@ export function useV2ShellBreadcrumbs(
       return fromSections;
     }
 
+    if (currentPage === "workflow") {
+      return [{ label: t("nav.items.workflow", "Quy trình") }];
+    }
+
     return [
       { label: t("nav.items.dashboard", "Tổng quan") },
       { label: String(currentPage) },

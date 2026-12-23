@@ -1,6 +1,6 @@
 ---
 name: home
-description: Module tri thức Trang chủ ERP (/) trong erp-web V2 gồm bản đồ phân hệ kiểu MISA AMIS nâng tầm (HomeEcosystemChart), quy trình 5 giai đoạn hòa vào trang (HomeFlowStepper, HomeLaneList), tìm kiếm không dấu, bấm thẻ mở trang, menu chuột phải, drawer hướng dẫn 47 thẻ, tải PDF, thẻ khóa theo quyền, bản v2 cho admin, danh sách mobile và cách chọn trang đích sau đăng nhập (resolveLandingPage).
+description: Module tri thức Trang chủ ERP (/) trong erp-web V2 gồm bản đồ phân hệ kiểu MISA AMIS nâng tầm (HomeEcosystemChart), quy trình 5 giai đoạn hòa vào trang (HomeFlowStepper, HomeLaneList), tìm kiếm không dấu, bấm thẻ mở trang, menu chuột phải, drawer hướng dẫn 47 thẻ, tải PDF, thẻ khóa theo quyền, bản v2 cho admin, danh sách mobile cách chọn trang đích sau đăng nhập (resolveLandingPage), và trang quy trình theo phân hệ `/workflow?group=<phân hệ>` (SectionProcessPage, đợt 1 là Kế toán) kèm mục "Tôi muốn…" tìm được bằng Ctrl+K.
 ---
 
 # Trang chủ ERP (`src/v2/modules/home`)
@@ -53,8 +53,34 @@ description: Module tri thức Trang chủ ERP (/) trong erp-web V2 gồm bản 
 - `resolveLandingPage` (`navigation/defaultPermittedPage.ts`) trả `home` khi có ít nhất một trang được phép, ngược lại trả `"dashboard"`.
 - Người không có trang nào mở `/` cũng thấy 403 (`Home.tsx`).
 
-## 5. Kiểm tra
+## 5. Trang quy trình theo phân hệ (`/workflow?group=<phân hệ>`)
+
+- PageKey `workflow`. Tham số `group` chọn phân hệ, `intent` bung sẵn một câu "Tôi muốn…". Đợt 1 chỉ có `accounting` (KINDU-5999). Không gọi API.
+- Trang gồm: mục **Tôi muốn…** (hiện trước 6 câu, có nút xem tất cả và ô tìm không dấu), **Các bước**, **Thiết lập**, **Bản cũ**. Nhóm lạ hiện trạng thái trống có nút về Trang chủ; người không có trang nào trong nhóm thấy 403.
+- Lối vào: bấm chữ tên nhóm trên sidebar hoặc top-nav (mũi tên bên cạnh mới mở/thu menu con), dòng "Quy trình" đầu nhóm trong danh mục mobile, ô phân hệ trên bản đồ Trang chủ, và Ctrl+K. Nhóm chưa có quy trình giữ cách bấm cũ. Phần shell: skill `v2-layout` mục 4.3a.
+
+| File | Việc |
+| :--- | :--- |
+| `data/process/<phân hệ>.process.data.ts` | Bước, thẻ (`id` mục menu, `tab` tùy chọn), Thiết lập, Bản cũ |
+| `data/process/sectionProcesses.data.ts` | Danh sách phân hệ có trang quy trình (`findSectionProcess`) |
+| `data/process/buildSectionProcess.ts` | Dựng trang theo người xem: trang đích, tab, khóa quyền, câu hỏi |
+| `intents/homeIntents.def.ts` | Mỗi câu: `id`, `groups`, `status` (`available` / `partial` / `missing`), `targets` |
+| `intents/<phân hệ>.vi.data.ts`, `.en.data.ts` | Câu hỏi, từ khóa tìm, các bước, phần chưa làm được |
+| `intents/listHomeIntents.ts` | Câu theo phân hệ người xem vào được, cấp cho Ctrl+K |
+| `components/home-process-stepper`, `home-intent-list` | Các bước và danh sách "Tôi muốn…" |
+| `pages/SectionProcessPage(.hook).tsx`, `src/v2/app/composition/SectionProcess.tsx` | Trang và chỗ ghép menu, người đăng nhập, URL |
+
+Quy tắc:
+
+- **Thêm, bỏ hoặc đổi mục menu của `sec-accounting` thì sửa `accounting.process.data.ts`**: mỗi mục phải nằm ở một bước, Thiết lập hoặc Bản cũ (`accountingProcess.spec.ts` chặn nếu thiếu). Đổi key tab của trang đích cũng phải sửa ở đây.
+- **Thêm phân hệ mới**: tạo `data/process/<phân hệ>.process.data.ts`, thêm vào `SECTION_PROCESSES`, đặt `processGroup` cho section trong `v2ShellNavigation.config.ts`, thêm khóa locale `v2.home.process.<phân hệ>.steps.*` đủ VI và EN. Không sửa component.
+- **Thêm câu "Tôi muốn…"**: thêm vào `homeIntents.def.ts` và cả hai file nội dung VI, EN. Câu `missing` không có `targets` và phải ghi cách làm tạm; câu `partial` ghi rõ phần chưa làm được. Nhãn nút, tên tab chép đúng chữ trên màn hình thật.
+- Bước chưa có chức năng đặt `status: "missing"`, không gắn thẻ mở trang giả.
+- Mở trang kèm tab hoặc tham số dùng `openAppPath` (`src/core/config/appStore/openAppPath.ts`), vì `navigate` của app store không nhận tab.
+
+## 6. Kiểm tra
 
 - `bunx vitest run src/v2/modules/home src/v2/app/composition/Home.test.tsx`
 - `VITEST_ALL=1 bunx vitest run src/shared/utils/pageUrl.test.ts`
-- `bun run e2e:home`: API giả lập trong trình duyệt, không cần `E2E_PASSWORD`.
+- `bun run e2e:home`, `bun run e2e:workflow`: API giả lập trong trình duyệt, không cần `E2E_PASSWORD`.
+- `VITEST_ALL=1 bunx vitest run src/core/components/layout`: điều hướng shell và Ctrl+K.

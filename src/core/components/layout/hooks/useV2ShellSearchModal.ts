@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { PageKey } from "@/shared/types";
 import type { V2SearchItem } from "@/v2/shared/components";
+import { openSectionProcess } from "../adapters/useV2ShellNavigate";
 
 interface UseV2ShellSearchModalOptions {
   handleTabSelect: (instanceId: string) => void;
@@ -9,7 +10,8 @@ interface UseV2ShellSearchModalOptions {
 
 /**
  * Trạng thái modal Ctrl+K của shell. Chọn tab đang mở thì chuyển đúng instance,
- * chọn mục menu thì điều hướng theo pageKey; sau đó đóng modal.
+ * chọn mục menu thì điều hướng theo pageKey, chọn câu "Tôi muốn…" thì mở trang
+ * quy trình và bung đúng câu; sau đó đóng modal.
  */
 export function useV2ShellSearchModal({
   handleTabSelect,
@@ -30,7 +32,9 @@ export function useV2ShellSearchModal({
 
   const handleSelect = useCallback(
     (item: V2SearchItem) => {
-      if (item.section === "open-tab" && item.instanceId) {
+      if (item.section === "intent" && item.processGroup) {
+        openSectionProcess(item.processGroup, item.intentId);
+      } else if (item.section === "open-tab" && item.instanceId) {
         handleTabSelect(item.instanceId);
       } else {
         navigate(item.id as PageKey);

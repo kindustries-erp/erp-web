@@ -87,6 +87,7 @@ export function useV2ShellNavSections(): V2SidebarSectionData[] {
       .map((sec) => ({
         id: sec.id,
         label: sec.labelKey ? t(sec.labelKey, sec.fallback) : undefined,
+        ...(sec.processGroup ? { processGroup: sec.processGroup } : {}),
         items: buildShellNavItems(
           sec.items,
           t,
