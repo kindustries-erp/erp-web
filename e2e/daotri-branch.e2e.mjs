@@ -372,6 +372,10 @@ try {
     (await seen(debtDrawer.getByText("Còn lại").first())) &&
       (await seen(debtDrawer.getByText("Số / Ký hiệu HĐ"))),
   );
+  check(
+    "C6b drawer có sổ chi tiết công nợ 131/331",
+    await seen(debtDrawer.getByTestId("partner-debt-ledger")),
+  );
   await upage.screenshot({ path: `${SHOTS}04-daotri-cong-no-drawer.png` });
   await upage.keyboard.press("Escape");
   await upage.getByRole("tab", { name: "Phải trả" }).click();
@@ -379,6 +383,31 @@ try {
     "C7 tab Phải trả có cột Nhà cung cấp",
     await seen(upage.getByText("Nhà cung cấp").first()),
   );
+
+  check(
+    "C7b bảng có cột Phát sinh Có và Số dư sổ cái",
+    // Tab Phải thu đang ẩn có cùng tiêu đề cột nên chỉ xét phần tử đang hiển thị.
+    (await seen(upage.locator("text=Phát sinh Có >> visible=true"))) &&
+      (await seen(upage.locator("text=Số dư sổ cái >> visible=true"))),
+  );
+  // Lọc Y=0: request danh sách phải mang invoice_flag=0 (khoản 331 không hóa đơn).
+  const flagRequest = upage
+    .waitForRequest(
+      (req) =>
+        req.url().includes("/api/v2/invoice-debts-finance?") &&
+        req.url().includes("invoice_flag=0"),
+      { timeout: 15000 },
+    )
+    .then(() => true)
+    .catch(() => false);
+  await upage
+    .getByTestId("invoice-debts-flag-filter")
+    .getByRole("combobox")
+    .first()
+    .click();
+  await upage.getByText("Không hóa đơn (Y=0)", { exact: true }).last().click();
+  check("C7c chọn Không hóa đơn thì lọc dòng sổ cái Y=0", await flagRequest);
+  await upage.screenshot({ path: `${SHOTS}04b-daotri-cong-no-y0.png` });
 
   // Mục menu: mở nhóm con Sổ sách & Nhân sự của ĐÀO TRÍ thì thấy Công nợ.
   await upage.getByText("Sổ sách & Nhân sự", { exact: true }).first().click();

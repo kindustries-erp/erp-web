@@ -15,6 +15,14 @@ const row: InvoiceDebt = {
   balanceAmount: 120_000_000,
   maxAgingDays: 75,
   lastInvoiceDate: "2026-11-20",
+  partnerId: "p-1",
+  ledgerDebit: 2500,
+  ledgerCredit: 700,
+  ledgerBalance: 1800,
+  ledgerBalanceY1: 1500,
+  ledgerBalanceY0: 300,
+  pendingBalance: 1800,
+  differenceAmount: 300,
 };
 
 const analysis: InvoicePartnerDebt = {
@@ -103,7 +111,10 @@ const seededClient = () => {
 const meta: Meta<typeof PartnerDebtDrawer> = {
   title: "Modules/InvoiceDebts/PartnerDebtDrawer",
   component: PartnerDebtDrawer,
-  args: { target: { partnerType: "CUSTOMER", row }, onClose: () => undefined },
+  args: {
+    target: { partnerType: "CUSTOMER", row, invoiceFlag: "" },
+    onClose: () => undefined,
+  },
   decorators: [
     (Story) => (
       <QueryClientProvider client={seededClient()}>

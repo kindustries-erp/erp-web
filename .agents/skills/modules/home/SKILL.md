@@ -141,3 +141,8 @@ Quy tắc:
 - `VITEST_ALL=1 bunx vitest run src/shared/utils/pageUrl.test.ts`
 - `bun run e2e:home`, `bun run e2e:workflow`: API giả lập trong trình duyệt, không cần `E2E_PASSWORD`.
 - `VITEST_ALL=1 bunx vitest run src/core/components/layout`: điều hướng shell và Ctrl+K.
+
+## Thẻ Công nợ trên quy trình Đào Trí và Garage (2026-12-24, KINDU-6174)
+- `units.process.data.ts` (VinFast, bước `handover`) và `garage.process.data.ts` (bước `handover`) có hai thẻ Công nợ theo sổ cái: tab `receivable` và `payable`, phòng ban `finance`.
+- Thẻ trỏ mục menu theo chi nhánh: `DAO_TRI_DEBTS_ID` = `branch:ĐT02:invoice-debts-finance`, `GARAGE_DEBTS_ID` = `branch:PQ01:invoice-debts-finance` (khai ở `pageTabs.data.ts`, tab `ledgerReceivable`, `ledgerPayable`). `unitProcesses.spec.ts` chặn khi mã chi nhánh lệch menu.
+- `openPageAtTab` trong `App.tsx` hiểu id `branch:<mã>:<trang>`: mở trang gốc kèm `?branch=<mã>`. Trước đó bấm thẻ loại này bị đưa về trang chủ.

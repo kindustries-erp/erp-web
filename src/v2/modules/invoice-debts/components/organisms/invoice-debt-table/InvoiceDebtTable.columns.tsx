@@ -7,6 +7,7 @@ import { TableColumnAlign } from "@/v2/shared/types/v2-table";
 import { formatAmount, formatNumber } from "@/v2/shared/utils/v2TableFormat";
 import {
   debtPaidPercent,
+  UNASSIGNED_DEBT_KEY,
   type InvoiceDebt,
   type InvoiceDebtPartnerType,
 } from "../../../domain/entities/invoiceDebt";
@@ -18,8 +19,20 @@ const C = "v2.invoiceDebts.columns";
 const isoToVi = (value: string | null) =>
   value ? value.split("-").reverse().join("/") : "—";
 
+type AmountKey =
+  | "totalAmount"
+  | "paidAmount"
+  | "balanceAmount"
+  | "ledgerDebit"
+  | "ledgerCredit"
+  | "ledgerBalance"
+  | "ledgerBalanceY1"
+  | "ledgerBalanceY0"
+  | "pendingBalance"
+  | "differenceAmount";
+
 const amountColumn = (
-  key: "totalAmount" | "paidAmount" | "balanceAmount",
+  key: AmountKey,
   label: string,
   strong = false,
 ): V2Column<InvoiceDebt> => ({
@@ -28,7 +41,7 @@ const amountColumn = (
   size: 160,
   enableResizing: true,
   align: TableColumnAlign.RIGHT,
-  mobileSlot: key === "balanceAmount" ? "subtitle" : "meta",
+  mobileSlot: key === "ledgerBalance" ? "subtitle" : "meta",
   summary: { variant: "amount", metricTitle: label },
   cell: (row) => (
     <V2Text
@@ -65,10 +78,14 @@ export const buildInvoiceDebtsColumns = (
       summary: { variant: "label", label: t(`${C}.total`, "Tổng cộng:") },
       cell: (row) => (
         <V2TableText
-          text={row.partnerName ?? "—"}
+          text={
+            row.id === UNASSIGNED_DEBT_KEY
+              ? t(`${C}.unassigned`, "Chưa gắn đối tượng")
+              : (row.partnerName ?? "—")
+          }
           tooltip
-          onTextClick={row.taxCode ? () => openDetail(row) : undefined}
-          onDetailClick={row.taxCode ? () => openDetail(row) : undefined}
+          onTextClick={() => openDetail(row)}
+          onDetailClick={() => openDetail(row)}
         />
       ),
     },
@@ -94,9 +111,23 @@ export const buildInvoiceDebtsColumns = (
       },
       cell: (row) => formatNumber(row.invoiceCount),
     },
+    amountColumn("ledgerDebit", t(`${C}.ledgerDebit`, "Phát sinh Nợ")),
+    amountColumn("ledgerCredit", t(`${C}.ledgerCredit`, "Phát sinh Có")),
+    amountColumn(
+      "ledgerBalance",
+      t(`${C}.ledgerBalance`, "Số dư sổ cái"),
+      true,
+    ),
+    amountColumn("ledgerBalanceY1", t(`${C}.ledgerBalanceY1`, "Có hóa đơn")),
+    amountColumn("ledgerBalanceY0", t(`${C}.ledgerBalanceY0`, "Không hóa đơn")),
+    amountColumn("pendingBalance", t(`${C}.pendingBalance`, "Chờ duyệt")),
     amountColumn("totalAmount", t(`${C}.totalAmount`, "Tổng hóa đơn")),
     amountColumn("paidAmount", paidLabel),
-    amountColumn("balanceAmount", t(`${C}.balanceAmount`, "Còn lại"), true),
+    amountColumn(
+      "balanceAmount",
+      t(`${C}.balanceAmount`, "Còn lại theo hóa đơn"),
+    ),
+    amountColumn("differenceAmount", t(`${C}.differenceAmount`, "Chênh lệch")),
     {
       key: "progress",
       label: t(`${C}.progress`, "Tiến độ"),

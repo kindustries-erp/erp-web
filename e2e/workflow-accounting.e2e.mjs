@@ -500,6 +500,48 @@ try {
       .then(() => true)) &&
       (await node(page, "customers/employees-management").count()) === 1,
   );
+  // Thẻ Công nợ theo sổ cái 131/331 trên quy trình Đào Trí và Garage (KINDU-6174).
+  const DT_DEBTS = "handover/branch:ĐT02:invoice-debts-finance";
+  const PQ_DEBTS = "handover/branch:PQ01:invoice-debts-finance";
+  await page.goto(WEB + "/workflow?group=vinfast", {
+    waitUntil: "domcontentloaded",
+  });
+  check(
+    "A0e2 quy trình Đào Trí có thẻ Công nợ phải thu và phải trả",
+    (await node(page, `${DT_DEBTS}:receivable`)
+      .waitFor()
+      .then(() => true)
+      .catch(() => false)) &&
+      (await node(page, `${DT_DEBTS}:payable`).count()) === 1,
+  );
+  await node(page, `${DT_DEBTS}:payable`).locator("a").first().click();
+  check(
+    "A0e3 bấm thẻ Công nợ phải trả mở trang Công nợ của Đào Trí ở tab Phải trả",
+    (await waitUrl(
+      page,
+      (u) =>
+        u.startsWith("/invoice-debts-finance") &&
+        u.includes("tab=payable") &&
+        decodeURIComponent(u).includes("branch=ĐT02"),
+    )) &&
+      (await page
+        .getByRole("tab", { name: "Phải trả", selected: true })
+        .waitFor({ timeout: 15000 })
+        .then(() => true)
+        .catch(() => false)),
+    urlOf(page),
+  );
+  await page.goto(WEB + "/workflow?group=garage", {
+    waitUntil: "domcontentloaded",
+  });
+  check(
+    "A0e4 quy trình Garage có thẻ Công nợ phải thu và phải trả",
+    (await node(page, `${PQ_DEBTS}:receivable`)
+      .waitFor()
+      .then(() => true)
+      .catch(() => false)) &&
+      (await node(page, `${PQ_DEBTS}:payable`).count()) === 1,
+  );
   await page.goto(WEB + "/workflow", { waitUntil: "domcontentloaded" });
   await node(page, "sec-accounting").waitFor();
   await node(page, "sec-accounting").locator("a").first().click();

@@ -8,6 +8,7 @@ const api = vi.hoisted(() => ({
   options: vi.fn(),
   partnerDebt: vi.fn(),
   partnerInvoices: vi.fn(),
+  ledgerLines: vi.fn(),
 }));
 
 vi.mock("../../api/invoiceDebtsApi", () => ({ invoiceDebtsV2Api: api }));
@@ -52,10 +53,38 @@ describe("InvoiceDebtsPage", () => {
           balanceAmount: 1500,
           maxAgingDays: 12,
           lastInvoiceDate: "2026-09-29",
+          partnerId: "p-1",
+          ledgerDebit: 2500,
+          ledgerCredit: 700,
+          ledgerBalance: 1800,
+          ledgerBalanceY1: 1500,
+          ledgerBalanceY0: 300,
+          pendingBalance: 1800,
+          differenceAmount: 300,
         },
       ],
       pagination: pagination(1),
       summaries: {},
+    });
+    api.ledgerLines.mockResolvedValue({
+      items: [
+        {
+          id: "l1",
+          entryId: "e1",
+          entryNo: "BT-01",
+          entryDate: "2026-12-23",
+          status: "PENDING",
+          sourceType: "CASH",
+          sourceId: "s1",
+          description: "Thu tiền không hóa đơn",
+          accountCode: "131010",
+          invoiceFlag: 0,
+          debit: 0,
+          credit: 700,
+          branchId: null,
+        },
+      ],
+      pagination: pagination(1),
     });
     api.partnerDebt.mockResolvedValue({
       asOf: "2026-12-24",
@@ -88,7 +117,7 @@ describe("InvoiceDebtsPage", () => {
     renderPage();
     expect(await screen.findAllByText("Công ty Mẫu")).not.toHaveLength(0);
     await waitFor(() =>
-      expect(api.list).toHaveBeenCalledWith(expect.anything(), "CUSTOMER"),
+      expect(api.list).toHaveBeenCalledWith(expect.anything(), "CUSTOMER", ""),
     );
   });
 
@@ -97,6 +126,12 @@ describe("InvoiceDebtsPage", () => {
     fireEvent.click((await screen.findAllByText("Công ty Mẫu"))[0]);
     expect(await screen.findByTestId("partner-debt-drawer")).toBeTruthy();
     expect(await screen.findByText("C26T - 000123")).toBeTruthy();
+    expect(await screen.findByText("Thu tiền không hóa đơn")).toBeTruthy();
+    expect(api.ledgerLines).toHaveBeenCalledWith(
+      { partnerKey: "0101", partnerType: "CUSTOMER", invoiceFlag: "" },
+      1,
+      20,
+    );
     expect(api.partnerDebt).toHaveBeenCalledWith({
       taxCode: "0101",
       partnerType: "CUSTOMER",

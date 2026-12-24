@@ -3,6 +3,7 @@ import { lazyWithRetry as lazy } from "@/shared/utils/lazyWithRetry";
 import { useAppStore } from "@/core/config/appStore";
 import { openAppPath } from "@/core/config/appStore/openAppPath";
 import { openSectionProcess } from "@/core/components/layout/adapters/useV2ShellNavigate";
+import { parseV2BranchNavId } from "@/v2/shared/types/v2-nav.type";
 import { useEnsureActiveTab } from "@/core/config/appStore/useEnsureActiveTab";
 import { ShellFallbackView } from "@/core/config/appStore/ShellFallbackView";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
@@ -475,7 +476,11 @@ const openPageAtTab = (
   pageId: string,
   tab?: string,
   query?: Record<string, string>,
-) => {
+): void => {
+  // Mục menu theo chi nhánh (`branch:<mã>:<trang>`): mở trang gốc kèm chi nhánh của nhóm.
+  const scoped = parseV2BranchNavId(pageId);
+  if (scoped)
+    return openPageAtTab(scoped.page, tab, { branch: scoped.branch, ...query });
   if (!tab && !query) return openPageFromHome(pageId);
   const [path, search = ""] = pageToPath(pageId as PageKey, tab).split("?");
   const params = new URLSearchParams(search);

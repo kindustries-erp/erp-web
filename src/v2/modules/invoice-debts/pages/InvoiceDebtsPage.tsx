@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Scale } from "lucide-react";
+import { V2Combobox } from "@/v2/shared/components/molecules/v2-combobox";
 import { V2PermissionGate } from "@/v2/shared/components/organisms/v2-permission-gate";
 import { V2ModulePage } from "@/v2/shared/components/templates/v2-module-page";
 import type { V2ModuleTab } from "@/v2/shared/components/templates/v2-module-page/V2ModulePage.type";
@@ -31,12 +32,12 @@ function InvoiceDebtsContent() {
             : t(`${K}.tabs.payable`, "Phải trả"),
         kind: "list" as const,
         table: {
-          tableId: `erp-invoice-debts-v2-${key}`,
+          tableId: `erp-invoice-debts-ledger-v2-${key}`,
           columns: state.columns[partnerType],
           getRowKey: (row: InvoiceDebt) => row.id,
           mode: "server" as const,
           fetchOptions: (params) =>
-            invoiceDebtsV2Api.options(params, partnerType),
+            invoiceDebtsV2Api.options(params, partnerType, state.invoiceFlag),
           preferencesStorage: v2ColumnPreferencesStorage,
           viewPresetStorage: v2ViewPresetStorage,
           emptyLabel: t(`${K}.empty`, "Không có dữ liệu"),
@@ -49,9 +50,14 @@ function InvoiceDebtsContent() {
           },
         },
         useData: (query) =>
-          useInvoiceDebtsQuery(query, partnerType, state.onListError),
+          useInvoiceDebtsQuery(
+            query,
+            partnerType,
+            state.onListError,
+            state.invoiceFlag,
+          ),
       })),
-    [state.columns, state.onListError, t],
+    [state.columns, state.onListError, state.invoiceFlag, t],
   );
 
   return (
@@ -59,10 +65,37 @@ function InvoiceDebtsContent() {
       title={t(`${K}.title`, "Công nợ")}
       description={t(
         `${K}.description`,
-        "Công nợ phải thu, phải trả theo đối tác, tính từ hóa đơn",
+        "Công nợ phải thu, phải trả theo đối tác trên sổ cái 131/331, gồm cả khoản không hóa đơn; đối chiếu với hóa đơn",
       )}
       icon={<Scale className="h-4 w-4" />}
       tabs={tabs}
+      actions={
+        <div className="w-52" data-testid="invoice-debts-flag-filter">
+          <V2Combobox
+            searchable={false}
+            clearable={false}
+            value={state.invoiceFlag || "all"}
+            onValueChange={(value) =>
+              state.setInvoiceFlag(value === "1" || value === "0" ? value : "")
+            }
+            options={[
+              {
+                value: "all",
+                label: t(`${K}.flags.all`, "Tất cả (Y=1 và Y=0)"),
+              },
+              {
+                value: "1",
+                label: t(`${K}.flags.withInvoice`, "Có hóa đơn (Y=1)"),
+              },
+              {
+                value: "0",
+                label: t(`${K}.flags.noInvoice`, "Không hóa đơn (Y=0)"),
+              },
+            ]}
+            aria-label={t(`${K}.flags.label`, "Lọc theo hóa đơn")}
+          />
+        </div>
+      }
       overlays={
         <PartnerDebtDrawer target={state.drawer} onClose={state.closeDrawer} />
       }
