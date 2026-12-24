@@ -41,7 +41,7 @@ export function WorkflowViewportAids({
       )}
       <FitWidthOnResize
         bounds={bounds}
-        minZoom={canvas.fitMinZoom}
+        options={canvas}
         alignStart={alignStart}
       />
     </>

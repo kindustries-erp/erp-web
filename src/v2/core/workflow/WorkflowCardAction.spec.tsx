@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { WorkflowCardAction } from "./WorkflowCardAction";
-import { widthFitZoom } from "./WorkflowCanvasFit";
+import { wholeFitZoom, widthFitZoom } from "./WorkflowCanvasFit";
 
 describe("WorkflowCardAction", () => {
   it("là liên kết thật; bấm thường gọi onActivate và không tải lại trang", () => {
@@ -49,6 +49,18 @@ describe("WorkflowCardAction", () => {
       screen.getByRole("img", { name: "Hóa đơn. Chưa có quyền" }),
     );
     expect(onActivate).not.toHaveBeenCalled();
+  });
+});
+
+describe("wholeFitZoom", () => {
+  const frame = { width: 1800, height: 900 };
+  it("sơ đồ cao hơn khung thì thu nhỏ cho vừa chiều dọc", () => {
+    expect(wholeFitZoom(frame, { width: 1500, height: 1200 })).toBe(0.75);
+  });
+  it("không phóng quá cỡ gốc; chiều dọc chỉ thu tới 75%, chiều ngang tới mức tối thiểu", () => {
+    expect(wholeFitZoom(frame, { width: 900, height: 400 })).toBe(1);
+    expect(wholeFitZoom(frame, { width: 1500, height: 3000 }, 0.6)).toBe(0.75);
+    expect(wholeFitZoom(frame, { width: 3600, height: 3000 }, 0.6)).toBe(0.6);
   });
 });
 

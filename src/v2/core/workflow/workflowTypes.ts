@@ -136,6 +136,11 @@ export interface WorkflowCanvasDefinition {
   cardMinHeight?: number;
   /** Mức phóng nhỏ nhất khi vừa theo chiều ngang; mặc định 0.7. Hạ xuống để sơ đồ ít cột hiện trọn một màn hình. */
   fitMinZoom?: number;
+  /**
+   * Vừa cả chiều dọc: thu nhỏ (không dưới `fitMinZoom`, không quá cỡ gốc) để thấy trọn sơ đồ
+   * trong một màn hình thay vì chỉ vừa chiều ngang rồi cuộn.
+   */
+  fitWhole?: boolean;
   lanes: WorkflowCanvasLane[];
   columns: WorkflowCanvasColumn[];
   nodes: WorkflowCanvasNode[];

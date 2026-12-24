@@ -113,7 +113,7 @@ function CanvasFrame({
     [canvas, showRead, isSeamless],
   );
 
-  const fitWidth = useFitWidth(bounds, canvas.fitMinZoom, isSeamless);
+  const fitWidth = useFitWidth(bounds, canvas, isSeamless);
 
   const [frameElement, setFrameElement] = useState<HTMLDivElement | null>(null);
   const setFrame = useCallback(

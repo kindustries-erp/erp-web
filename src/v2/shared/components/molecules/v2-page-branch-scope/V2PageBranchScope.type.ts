@@ -12,5 +12,9 @@ export interface V2PageBranchScopeBannerProps {
   label: string;
   /** Không truyền thì không có nút bỏ khóa (người bị giới hạn chi nhánh theo quyền). */
   onClear?: () => void;
+  /** Người được cấp nhiều chi nhánh: các chi nhánh để đổi ngay trên dải báo. */
+  options?: { id: string; label: string }[];
+  activeId?: string;
+  onSelect?: (branchId: string) => void;
   className?: string;
 }

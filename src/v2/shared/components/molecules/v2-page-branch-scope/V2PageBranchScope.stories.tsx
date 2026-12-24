@@ -12,3 +12,14 @@ type Story = StoryObj<typeof V2PageBranchScopeBanner>;
 
 export const WithClear: Story = { args: { onClear: () => undefined } };
 export const LockedByPermission: Story = {};
+/** Quyền cấp nhiều chi nhánh: đổi chi nhánh tại chỗ, không có nút về toàn công ty. */
+export const MultiBranch: Story = {
+  args: {
+    activeId: "id-dt",
+    onSelect: () => undefined,
+    options: [
+      { id: "id-dt", label: "ĐT · Đào Trí" },
+      { id: "id-lvl", label: "LVL · Lê Văn Lương" },
+    ],
+  },
+};

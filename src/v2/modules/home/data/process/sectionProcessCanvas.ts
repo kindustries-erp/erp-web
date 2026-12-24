@@ -205,6 +205,7 @@ export function buildSectionProcessCanvas(
       description: processText("canvasDesc", ""),
       cardMinHeight: PROCESS_CARD_HEIGHT,
       fitMinZoom: PROCESS_FIT_MIN_ZOOM,
+      fitWhole: true,
       corner: {
         x: 0,
         y: 0,

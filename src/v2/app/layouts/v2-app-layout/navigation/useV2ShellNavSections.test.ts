@@ -215,17 +215,26 @@ describe("useV2ShellNavSections", () => {
     mockAuthState.effectivePermissions = [{ collection: "*", actions: ["*"] }];
     const { result } = renderHook(() => useV2ShellNavSections());
     const garage = result.current.find((s) => s.id === "sec-garage");
-    const v1Ids = garage?.items.filter((i) => !i.isV2).map((i) => i.id);
+    // Menu Garage gom theo nhóm con; trang nằm trong `children` của từng nhóm.
+    expect(garage?.items.map((i) => i.id)).toEqual([
+      "sub-garage-service",
+      "sub-garage-customers",
+      "sub-garage-accounting",
+      "sub-garage-supply",
+      "sub-garage-branch",
+    ]);
+    const pages = (garage?.items ?? []).flatMap((i) => i.children ?? []);
+    const v1Ids = pages.filter((i) => !i.isV2).map((i) => i.id);
     const isBranchItem = (id: string) => id.startsWith("branch:");
-    const v2Ids = garage?.items
+    const v2Ids = pages
       .filter((i) => i.isV2 && !isBranchItem(i.id))
       .map((i) => i.id);
 
     expect(v1Ids).toEqual([
       "garage-cases-legacy",
       "garage-cashflow-legacy",
-      "garage-debts-legacy",
       "garage-opex-legacy",
+      "garage-debts-legacy",
     ]);
     expect(v2Ids).toEqual([
       "cases-garage",
@@ -238,9 +247,7 @@ describe("useV2ShellNavSections", () => {
       "garage-items",
     ]);
     // Trang dùng chung bảng với kế toán tổng, mở kèm chi nhánh Phổ Quang.
-    expect(
-      garage?.items.filter((i) => isBranchItem(i.id)).map((i) => i.href),
-    ).toEqual([
+    expect(pages.filter((i) => isBranchItem(i.id)).map((i) => i.href)).toEqual([
       "/employees-management?branch=PQ01",
       "/invoices-v2?branch=PQ01",
       "/cashflow-management?branch=PQ01",
@@ -324,6 +331,7 @@ describe("useV2ShellNavSections", () => {
     const daoTri = result.current.find((s) => s.id === "sec-vinfast");
     expect(daoTri?.label).toBe("ĐÀO TRÍ");
     expect(flattenIds(daoTri?.items ?? [])).toEqual([
+      "sub-vinfast-branch",
       "branch:ĐT02:journal-entries-finance",
       "branch:ĐT02:financial-statements-finance",
     ]);

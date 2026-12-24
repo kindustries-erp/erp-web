@@ -5,10 +5,10 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { cn } from "@/v2/shared/utils/cn";
 import type { V2PageBranchScopeBannerProps } from "./V2PageBranchScope.type";
 
-/** Dải báo trang đang khóa một chi nhánh, kèm nút về toàn công ty. */
+/** Dải báo trang đang khóa một chi nhánh, kèm nút về toàn công ty hoặc nút đổi chi nhánh. */
 export const V2PageBranchScopeBanner: React.FC<
   V2PageBranchScopeBannerProps
-> = ({ label, onClear, className }) => {
+> = ({ label, onClear, options = [], activeId, onSelect, className }) => {
   const { t } = useV2Translation();
   return (
     <div
@@ -25,6 +25,27 @@ export const V2PageBranchScopeBanner: React.FC<
           ? t("v2.branchScope.viewing", { branch: label })
           : t("v2.branchScope.viewingOwn")}
       </V2Text>
+      {options.length > 1 && onSelect ? (
+        <div
+          role="group"
+          aria-label={t("v2.branchScope.switch")}
+          data-testid="v2-page-branch-scope-switch"
+          className="ml-auto flex shrink-0 items-center gap-1"
+        >
+          {options.map((option) => (
+            <V2Button
+              key={option.id}
+              type="button"
+              size="xs"
+              variant={option.id === activeId ? "secondary" : "ghost"}
+              aria-pressed={option.id === activeId}
+              onClick={() => onSelect(option.id)}
+            >
+              {option.label}
+            </V2Button>
+          ))}
+        </div>
+      ) : null}
       {onClear ? (
         <V2Button
           type="button"

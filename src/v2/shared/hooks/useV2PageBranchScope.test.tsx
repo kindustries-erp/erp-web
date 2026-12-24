@@ -1,6 +1,6 @@
 import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useV2PageBranchScope } from "./useV2PageBranchScope";
 
@@ -69,6 +69,25 @@ describe("useV2PageBranchScope", () => {
     );
     expect(result.current.scope?.id).toBe("id-dt");
     expect(result.current.locked).toBe(true);
+  });
+
+  it("quyền cấp hai chi nhánh: có danh sách để đổi, chọn thì ghi ?branch=", async () => {
+    auth.effectivePermissions = [
+      {
+        collection: "invoices",
+        actions: ["read"],
+        branchIds: ["id-dt", "id-pq"],
+      },
+    ];
+    window.history.replaceState(null, "", "/invoices-v2");
+    const { result } = renderHook(() => useV2PageBranchScope("invoices"), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.options).toHaveLength(2));
+    expect(result.current.scope?.id).toBe("id-dt");
+    act(() => result.current.select("id-pq"));
+    await waitFor(() => expect(result.current.scope?.id).toBe("id-pq"));
+    expect(window.location.search).toContain("branch=id-pq");
   });
 
   it("trang không khai tài nguyên thì không khóa", () => {

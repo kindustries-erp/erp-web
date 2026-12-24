@@ -130,6 +130,7 @@ Quy tắc:
 - Đơn vị `vinfast` trên sơ đồ công ty hiện tên "Đào Trí" (id `vinfast`, `?group=vinfast` và `data-id="unit-lane/vinfast/..."` giữ nguyên). Thêm thẻ `finance` ở cột Kế toán, `scope: "branch"`, mở `cashflow-management?branch=ĐT02`.
 - Mục menu theo chi nhánh (`branch:<mã>:<pageKey>`) không có thẻ riêng trên trang chủ: `homeCanvas.spec.ts` bỏ qua các mục này.
 - Nhóm GARAGE có thêm năm mục `branch:PQ01:<pageKey>` (KINDU-6105 đợt 2); `unitProcesses.spec.ts` và `useV2ShellNavSections.test.ts` bỏ qua id `branch:` khi kiểm thẻ và processGroup.
+- Canvas quy trình phân hệ (KINDU-6105 đợt 3): `fitWhole: true` trên định nghĩa sơ đồ, "Vừa khung" không phóng quá 100% và thu theo chiều dọc tối đa tới 75% (`wholeFitZoom` trong `core/workflow/WorkflowCanvasFit.tsx`); hàng cao 92px thay vì 108. Không hạ hàng dưới 92: thử 84 thì bộ dẫn mũi tên hết khe, đường nối rối. Sơ đồ toàn công ty giữ vừa chiều ngang như cũ.
 
 ## 6. Kiểm tra
 

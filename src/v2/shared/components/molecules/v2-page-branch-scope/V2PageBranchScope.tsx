@@ -16,7 +16,8 @@ export const V2PageBranchScope: React.FC<V2PageBranchScopeProps> = ({
   children,
 }) => {
   const queryClient = useQueryClient();
-  const { scope, pending, locked, clear } = useV2PageBranchScope(collection);
+  const { scope, pending, locked, options, select, clear } =
+    useV2PageBranchScope(collection);
   const applied = useV2PageBranchScopeStore((s) => s.branchId);
   const setBranchId = useV2PageBranchScopeStore((s) => s.setBranchId);
   const wantedId = scope?.id ?? null;
@@ -35,6 +36,9 @@ export const V2PageBranchScope: React.FC<V2PageBranchScopeProps> = ({
       <V2PageBranchScopeBanner
         label={scope.label}
         onClear={locked ? undefined : clear}
+        options={options}
+        activeId={scope.id}
+        onSelect={select}
       />
       <div className="min-h-0 flex-1">{children}</div>
     </div>

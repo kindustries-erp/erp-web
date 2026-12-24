@@ -69,6 +69,16 @@ async function openPage(path) {
  * vì vậy kiểm hợp đồng hai nửa: shell lưu URL đầy đủ vào openTabs, trang đọc lại state từ URL đó.
  */
 async function leaveAndReturn(returnPath) {
+  // Menu Garage gom theo nhóm con: mở nhóm "Mua hàng & Kho" trước nếu mục còn ẩn.
+  if (
+    !(await page
+      .getByText("Tồn kho Garage", { exact: true })
+      .first()
+      .isVisible()
+      .catch(() => false))
+  ) {
+    await menu("Mua hàng & Kho").click();
+  }
   await menu("Tồn kho Garage").click();
   await page.waitForURL(/garage-stock-balances/);
   await page.waitForTimeout(800);

@@ -14,8 +14,9 @@ const COLUMN_WIDTH = WORKFLOW_NODE_WIDTH + 16;
 /** Mức phóng nhỏ nhất khi vừa chiều ngang: 1366px kèm menu bên vẫn thấy đủ bảy cột. */
 export const PROCESS_FIT_MIN_ZOOM = 0.6;
 export const PROCESS_CARD_HEIGHT = 64;
-const ROW_HEIGHT = PROCESS_CARD_HEIGHT + 44;
-const LANE_GAP = 12;
+/** Hàng sát hơn Trang chủ (108). Không hạ dưới 92: bộ dẫn mũi tên cần khe giữa hai hàng thẻ. */
+const ROW_HEIGHT = PROCESS_CARD_HEIGHT + 28;
+const LANE_GAP = 8;
 const PAD_X = (COLUMN_WIDTH - WORKFLOW_NODE_WIDTH) / 2;
 const PAD_Y = (ROW_HEIGHT - PROCESS_CARD_HEIGHT) / 2;
 
@@ -60,7 +61,7 @@ export function spreadAcross(
   return cells;
 }
 
-/** Đặt tọa độ cho lane, cột và thẻ: hàng cách nhau 108 như Trang chủ. */
+/** Đặt tọa độ cho lane, cột và thẻ. */
 export function layoutProcessCanvas(
   columnDefs: { id: string; title: WorkflowCanvasText }[],
   laneDrafts: ProcessLaneDraft[],

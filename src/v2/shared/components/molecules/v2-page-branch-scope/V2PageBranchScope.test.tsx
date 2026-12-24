@@ -10,6 +10,8 @@ const hook = vi.hoisted(() => ({
     scope: null as { id: string; label: string } | null,
     pending: false,
     locked: false,
+    options: [] as { id: string; label: string }[],
+    select: vi.fn(),
     clear: vi.fn(),
   },
 }));
@@ -41,7 +43,14 @@ describe("V2PageBranchScope", () => {
   beforeEach(() => {
     useV2PageBranchScopeStore.setState({ branchId: null });
     seenAtMount.length = 0;
-    hook.value = { scope: null, pending: false, locked: false, clear: vi.fn() };
+    hook.value = {
+      scope: null,
+      pending: false,
+      locked: false,
+      options: [],
+      select: vi.fn(),
+      clear: vi.fn(),
+    };
   });
 
   it("không khóa chi nhánh thì hiện trang ngay, không có dải báo", () => {
@@ -87,5 +96,24 @@ describe("V2PageBranchScope", () => {
     renderGate();
     await screen.findByTestId("v2-page-branch-scope");
     expect(screen.queryByTestId("v2-page-branch-scope-clear")).toBeNull();
+  });
+
+  it("người được cấp nhiều chi nhánh đổi chi nhánh ngay trên dải báo", async () => {
+    hook.value = {
+      ...hook.value,
+      locked: true,
+      scope: { id: "id-dt", label: "ĐT · Đào Trí" },
+      options: [
+        { id: "id-dt", label: "ĐT · Đào Trí" },
+        { id: "id-lvl", label: "LVL · Lê Văn Lương" },
+      ],
+    };
+    renderGate();
+    await screen.findByTestId("v2-page-branch-scope-switch");
+    expect(
+      screen.getByRole("button", { name: "ĐT · Đào Trí" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "LVL · Lê Văn Lương" }));
+    expect(hook.value.select).toHaveBeenCalledWith("id-lvl");
   });
 });

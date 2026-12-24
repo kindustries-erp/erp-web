@@ -438,6 +438,21 @@ try {
   );
   await waitToastsGone(page);
   await page.screenshot({ path: SHOTS + "00b-quy-trinh-garage.png" });
+  // Màn hình rộng: sơ đồ không phóng to quá cỡ gốc, cuộn dọc tối đa nửa màn.
+  await page.setViewportSize({ width: 2560, height: 1270 });
+  await page.waitForTimeout(800);
+  const lowest = await page
+    .locator(".react-flow__node")
+    .evaluateAll((nodes) =>
+      Math.max(...nodes.map((n) => n.getBoundingClientRect().bottom)),
+    );
+  check(
+    "A0d2 màn hình rộng: quy trình Garage không dài quá một màn rưỡi",
+    lowest > 0 && lowest <= 1270 * 1.5,
+    `đáy thẻ thấp nhất ${Math.round(lowest)}px / 1270px`,
+  );
+  await page.screenshot({ path: SHOTS + "00e-quy-trinh-garage-man-rong.png" });
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto(WEB + "/workflow?group=lvl", {
     waitUntil: "domcontentloaded",
   });

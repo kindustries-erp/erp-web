@@ -17,6 +17,9 @@ export interface V2PageBranchScopeResult {
   pending: boolean;
   /** Người dùng bị giới hạn chi nhánh theo quyền: không bỏ khóa được. */
   locked: boolean;
+  /** Các chi nhánh người dùng được cấp, khi quyền cho nhiều hơn một: để đổi chi nhánh tại chỗ. */
+  options: V2PageBranchScope[];
+  select: (branchId: string) => void;
   clear: () => void;
 }
 
@@ -50,11 +53,23 @@ export function useV2PageBranchScope(
     return resolveV2PageBranchScope(list, id) ?? { id, label: "" };
   }, [collection, branches.data, param, allowed]);
 
+  const options = React.useMemo<V2PageBranchScope[]>(() => {
+    if (!collection || allowed.length < 2) return [];
+    const list = branches.data ?? [];
+    return allowed.flatMap((id) => resolveV2PageBranchScope(list, id) ?? []);
+  }, [collection, allowed, branches.data]);
+
   const clear = React.useCallback(() => setParam(null), [setParam]);
+  const select = React.useCallback(
+    (branchId: string) => setParam(branchId),
+    [setParam],
+  );
   return {
     scope,
     pending: wantsBranches && !!param && branches.isPending,
     locked: allowed.length > 0,
+    options,
+    select,
     clear,
   };
 }
