@@ -345,7 +345,6 @@ describe("useV2AdaptedNavSections - garage-procurement in sec-garage", () => {
       "garage-debts-legacy",
       "garage-customer-profiles",
       "garage-opex-legacy",
-      "garage-opex",
       "garage-procurement",
       "garage-stock-vouchers",
       "garage-stock-balances",
@@ -514,17 +513,18 @@ describe("useV2AdaptedNavSections - V2 items visibility for admin@liouni.com", (
     expect(garageCasesV2?.label).not.toContain("(v2)");
     expect(garageCasesV2?.href).toBe("/cases-garage");
 
-    const garageOpexV2 = findNavChild(allItems, "garage-opex");
-    expect(garageOpexV2).toBeDefined();
-    expect(garageOpexV2?.label).not.toContain("(v2)");
-    expect(garageOpexV2?.href).toBe("/garage-opex");
+    // Chi phí vận hành đã là tab của Kế toán Garage: người mở được trang đó không còn mục menu riêng.
+    expect(findNavChild(allItems, "garage-opex")).toBeUndefined();
+    expect(findNavChild(allItems, "cashflow-garage")?.label).toBe(
+      "Kế toán Garage",
+    );
 
     // Công nợ garage (v2) đã gộp vào Thu chi và Công nợ: không còn mục menu riêng.
     expect(findNavChild(allItems, "garage-debts-v2")).toBeUndefined();
 
     const garageCashflowV2 = findNavChild(allItems, "cashflow-garage");
     expect(garageCashflowV2).toBeDefined();
-    expect(garageCashflowV2?.label).toContain("Tài chính");
+    expect(garageCashflowV2?.label).toContain("Kế toán");
     expect(garageCashflowV2?.label).not.toContain("(v2)");
     expect(garageCashflowV2?.href).toBe("/cashflow-garage");
   });

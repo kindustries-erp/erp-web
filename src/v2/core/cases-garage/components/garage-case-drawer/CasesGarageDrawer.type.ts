@@ -98,8 +98,7 @@ export interface GarageCaseDrawerProps {
   onSectionChange?: (section: GarageCaseDrawerSection) => void;
   badges?: GarageCaseDrawerBadges;
   panels: GarageCaseDrawerPanels;
-  rightPanel?: React.ReactNode;
-  /** Cột phải riêng của chế độ Tài chính; bỏ trống dùng `rightPanel`. */
+  /** Cột phải của tab Tài chính; các tab khác và form tạo không có cột phải. */
   financialsRightPanel?: React.ReactNode;
   /** Mở drawer Chứng từ liên kết từ nút ở footer. */
   onOpenLinkedDocs?: () => void;

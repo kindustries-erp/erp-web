@@ -37,7 +37,10 @@ describe("quy trình con của đơn vị", () => {
       expect(def, unit.id).toBeTruthy();
       expect(def?.sectionId, unit.id).toBe(unit.sectionId);
       expect(def?.titleKey).toBe(`v2.home.company.org.units.${unit.id}.lane`);
-      for (const dept of unit.departments)
+      // Bản theo chi nhánh và phân hệ chưa tách chỉ có trên sơ đồ công ty, chưa vào quy trình con.
+      for (const dept of unit.departments.filter(
+        (d) => (!d.scope || d.scope === "own") && d.column !== "management",
+      ))
         expect(def?.departments, `${unit.id}:${dept.id}`).toContain(dept.id);
     }
   });
@@ -62,8 +65,10 @@ describe("quy trình con của đơn vị", () => {
         c.v2Id ? [c.id, c.v2Id] : [c.id],
       ),
     );
+    // Mục theo chi nhánh (`branch:<mã>:<trang>`) mở trang của kế toán tổng, không có thẻ riêng.
     for (const item of flattenMenu(section?.items ?? []))
-      expect(used.has(item.id), item.id).toBe(true);
+      if (!item.id.startsWith("branch:"))
+        expect(used.has(item.id), item.id).toBe(true);
   });
 
   it("tab của Mua hàng Garage khớp trang đích", () => {
@@ -74,22 +79,31 @@ describe("quy trình con của đơn vị", () => {
     expect(tabs).toEqual(["requests", "orders"]);
   });
 
-  it("sơ đồ Garage: mỗi phòng ban một hàng, thẻ nằm đúng hàng của phòng ban", () => {
+  it("sơ đồ Garage: cột là phòng ban, hàng là bước, thẻ nằm đúng ô", () => {
     const { canvas, cards } = canvasOf(GARAGE_PROCESS);
-    const lanes = canvas.lanes.filter((lane) => lane.id.startsWith("dept/"));
-    expect(lanes.map((lane) => lane.id)).toEqual(
+    expect(canvas.columns.map((c) => c.id)).toEqual(
       GARAGE_PROCESS.departments?.map((id) => `dept/${id}`),
     );
+    // Đơn vị con không nhận chứng từ từ phân hệ khác nên không có hàng Nguồn.
+    const lanes = canvas.lanes.filter((lane) => lane.id.startsWith("step/"));
+    expect(lanes.map((lane) => lane.id)).toEqual(
+      GARAGE_PROCESS.steps.map((step) => `step/${step.id}`),
+    );
+    expect(canvas.lanes.some((lane) => lane.id === "sources")).toBe(false);
     for (const node of canvas.nodes) {
       const card = cards.get(node.id);
       if (!card?.department) continue;
+      const column = canvas.columns.find(
+        (c) => node.x >= c.x && node.x < c.x + c.width,
+      );
+      expect(column?.id, node.id).toBe(`dept/${card.department}`);
       const lane = lanes.find((l) => node.y >= l.y && node.y < l.y + l.height);
-      expect(lane?.id, node.id).toBe(`dept/${card.department}`);
+      expect(lane?.id, node.id).toBe(`step/${node.id.split("/")[0]}`);
     }
-    // Đơn vị con không nhận chứng từ từ phân hệ khác nên không có cột Nguồn.
-    expect(canvas.columns.map((c) => c.id)).toEqual(
-      GARAGE_PROCESS.steps.map((step) => step.id),
-    );
+    // Bước sau luôn nằm dưới bước trước.
+    lanes.forEach((lane, i) => {
+      if (i > 0) expect(lane.y).toBeGreaterThan(lanes[i - 1].y);
+    });
     const ids = canvas.nodes.map((n) => n.id);
     expect(new Set(ids).size).toBe(ids.length);
     const edgeIds = canvas.edges.map((e) => e.id);
@@ -108,10 +122,33 @@ describe("quy trình con của đơn vị", () => {
     expect(into("repair/garage-stock-balances")).toEqual([
       "supply/garage-stock-vouchers",
     ]);
-    // Thu chi (Kế toán đơn vị): bước trước không có thẻ cùng phòng ban nên nhận từ mọi thẻ.
-    expect(into("payment/cashflow-garage")).toEqual([
-      "repair/garage-stock-balances",
+    // Kế toán đơn vị: bước trước không có ô cùng phòng ban nên nhận từ mọi ô, mỗi ô một mũi tên
+    // (thẻ cuối ô nguồn → thẻ đầu ô đích), không nối từng thẻ với từng thẻ.
+    expect(into("payment/cashflow-garage:vouchers")).toEqual([
+      "repair/cases-garage:workshop",
+      "repair/garage-stock-balances:invoice-stock",
     ]);
+    const paymentTargets = canvas.edges.filter((e) =>
+      e.target.startsWith("payment/"),
+    );
+    expect(paymentTargets).toHaveLength(2);
+    expect(
+      canvas.edges.filter((e) => e.target.startsWith("care/")),
+    ).toHaveLength(1);
+  });
+
+  it("mũi tên gom vẫn sáng khi câu Tôi muốn trỏ tới thẻ bất kỳ trong ô đích", () => {
+    const { canvas } = canvasOf(GARAGE_PROCESS);
+    for (const flow of canvas.flows ?? []) {
+      const lit = (flow.nodes ?? []).filter(
+        (id) => !id.startsWith("reception/"),
+      );
+      if (lit.length === 0) continue;
+      expect(
+        canvas.edges.some((e) => e.flows?.includes(flow.id)),
+        flow.id,
+      ).toBe(true);
+    }
   });
 
   it("Lê Văn Lương không có nhóm menu riêng nhưng vẫn dựng được sơ đồ", () => {
@@ -124,7 +161,7 @@ describe("quy trình con của đơn vị", () => {
     expect(view.section).toBeUndefined();
     expect(view.hasAccess).toBe(true);
     const { canvas } = canvasOf(LVL_PROCESS);
-    expect(canvas.lanes.map((l) => l.id)).toEqual(["dept/sales", "dept/hr"]);
+    expect(canvas.columns.map((c) => c.id)).toEqual(["dept/sales", "dept/hr"]);
   });
 
   it("Garage có các câu Tôi muốn, gồm cả đề nghị mua và nhập xuất kho", () => {

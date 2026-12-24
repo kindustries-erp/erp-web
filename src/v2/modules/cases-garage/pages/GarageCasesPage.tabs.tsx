@@ -2,7 +2,6 @@ import {
   CalendarCheck,
   Car,
   ClipboardList,
-  DownloadCloud,
   Coins,
   LayoutGrid,
   Wallet,
@@ -24,12 +23,15 @@ import {
 import type { GarageCasesTabsInput } from "./GarageCasesPage.tabs.type";
 
 export const GARAGE_WORKSHOP_TAB_KEY = "workshop";
+/** Tab mở khi URL chưa có `tab`: vẫn là Tổng quan dù chip nằm cuối thanh tab. */
+export const GARAGE_DEFAULT_TAB_KEY = "overview";
 
 export type { GarageCasesTabsInput };
 
 /**
- * Các tab trang Hoạt động garage theo thứ tự xe đi qua xưởng: Tổng quan, Tiếp nhận xe,
- * Phiếu dịch vụ, Phiếu dịch vụ OJ (phiếu đồng bộ từ TK2), Tiến độ xưởng. Chip có icon, chấm màu và số liệu như trang Tồn kho Garage.
+ * Các tab trang Hoạt động garage theo đường đi của xe: Tiếp nhận xe, Phiếu dịch vụ, Tiến độ xưởng,
+ * rồi Tổng quan. Phiếu OJ (đồng bộ từ TK2) vẫn là một tab riêng (`?tab=oj`) nhưng gộp chung chip
+ * với Phiếu dịch vụ; người dùng đổi qua lại bằng bộ chọn nguồn trên thanh công cụ của bảng.
  */
 export function buildGarageCasesTabs({
   t,
@@ -79,23 +81,24 @@ export function buildGarageCasesTabs({
       ]
     : undefined;
 
+  const overviewTab: V2ModuleTab<GarageCaseListItem> = {
+    key: "overview",
+    label: t("v2.garageCasesPage.tabs.overview", "Tổng quan"),
+    icon: LayoutGrid,
+    tone: "neutral",
+    kind: "dashboard",
+    metrics: overviewMetrics,
+    tooltipRows: overviewMetrics
+      ? groupedTooltip(monthGroup, overviewMetrics)
+      : undefined,
+    content: (
+      <V2Stack className="min-h-0 flex-1 overflow-y-auto">
+        <CasesDashboardGaragePage embedded />
+      </V2Stack>
+    ),
+  };
+
   return [
-    {
-      key: "overview",
-      label: t("v2.garageCasesPage.tabs.overview", "Tổng quan"),
-      icon: LayoutGrid,
-      tone: "neutral",
-      kind: "dashboard",
-      metrics: overviewMetrics,
-      tooltipRows: overviewMetrics
-        ? groupedTooltip(monthGroup, overviewMetrics)
-        : undefined,
-      content: (
-        <V2Stack className="min-h-0 flex-1 overflow-y-auto">
-          <CasesDashboardGaragePage embedded />
-        </V2Stack>
-      ),
-    },
     ...(receptionsTab
       ? [
           withChipStats(
@@ -126,9 +129,7 @@ export function buildGarageCasesTabs({
         : undefined,
       monthGroup,
     ),
-    ...(ojTab
-      ? [{ ...ojTab, icon: DownloadCloud, tone: "neutral" as const }]
-      : []),
+    ...(ojTab ? [{ ...ojTab, groupWith: casesTab.key }] : []),
     ...(canReadWorkshop
       ? [
           withChipStats(
@@ -166,5 +167,6 @@ export function buildGarageCasesTabs({
           ),
         ]
       : []),
+    overviewTab,
   ];
 }

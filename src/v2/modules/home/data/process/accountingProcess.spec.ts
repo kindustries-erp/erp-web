@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { V2_SHELL_SECTIONS } from "@/v2/app/layouts/v2-app-layout/navigation/v2ShellNavigation.config";
 import { flattenMenu } from "../resolveHomeCards";
 import { ACCOUNTING_PROCESS } from "./accounting.process.data";
+import { PAGE_TABS } from "./pageTabs.data";
 import {
   findSectionProcess,
   findSectionProcessBySection,
@@ -78,6 +79,8 @@ describe("quy trình Kế toán khớp menu", () => {
 
   it("tab khai báo có trong cấu hình tab của trang đích", () => {
     for (const card of allCards.filter((c) => c.tab)) {
+      // Tab đã có trong danh mục tab của trang (đối chiếu ở Gate 0) thì không cần đọc file nguồn.
+      if (PAGE_TABS[card.id]?.some((tab) => tab.tab === card.tab)) continue;
       const file =
         TAB_SOURCES[`${card.id}:${card.tab}`] ?? TAB_SOURCES[card.id];
       expect(file, `${card.id}:${card.tab}`).toBeTruthy();
@@ -99,7 +102,7 @@ describe("tra cứu quy trình", () => {
 
   it("group và section không trùng nhau giữa các phân hệ", () => {
     const groups = SECTION_PROCESSES.map((p) => p.group);
-    const sections = SECTION_PROCESSES.map((p) => p.sectionId);
+    const sections = SECTION_PROCESSES.flatMap((p) => p.sectionId ?? []);
     expect(new Set(groups).size).toBe(groups.length);
     expect(new Set(sections).size).toBe(sections.length);
   });

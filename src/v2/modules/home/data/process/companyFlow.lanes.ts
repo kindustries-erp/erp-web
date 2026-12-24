@@ -1,177 +1,100 @@
-import type {
-  WorkflowCanvasEdge,
-  WorkflowCanvasText,
-} from "@/v2/core/workflow";
-import type { HomeLockReason, HomeMenuItem, HomeViewer } from "../../home.type";
-import { resolveCardTarget } from "../resolveHomeCards";
-import { deriveScopeEdges } from "./companyFlow.edges";
-import type { CompanyLaneDraft, CompanyRegion } from "./companyFlow.layout";
+import type { WorkflowCanvasEdge } from "@/v2/core/workflow";
+import type { HomeMenuItem, HomeViewer } from "../../home.type";
 import {
-  ORG_ACCOUNTING_SECTION,
+  approvalKey,
+  companyCardId,
+  companyText as text,
+  expandPageCards,
+  toEdgeNodes,
+  toNodeDraft,
+  type CompanyFlowCard,
+  type CompanyFlowLane,
+} from "./companyFlow.cards";
+import type { CompanyEdgeNode } from "./companyFlow.edges";
+import type { CompanyRowDraft } from "./companyFlow.layout";
+import {
+  ORG_ACCOUNTING_COLUMN,
   ORG_DEPARTMENTS,
-  ORG_UNITS,
-  type OrgCardDef,
+  ORG_MANAGEMENT_COLUMN,
 } from "./orgStructure.data";
 import { findSectionProcess } from "./sectionProcesses.data";
 
-export const COMPANY_ACCOUNTING_ID = ORG_ACCOUNTING_SECTION;
-export const unitLedgerId = (unitId: string) => `unit/${unitId}`;
-export const companyCardId = (laneId: string, key: string) =>
-  `${laneId}/${key}`;
-
-/** Một thẻ của sơ đồ công ty, đã chọn trang đích theo quyền của người xem. */
-export interface CompanyFlowCard {
-  nodeId: string;
-  /** Id mục menu gốc của thẻ trang (khóa dùng trong `HOME_EDGES`). */
-  defId?: string;
-  title: WorkflowCanvasText;
-  /** Trang mở khi bấm; không có hoặc bị khóa thì thẻ khóa. */
-  target?: HomeMenuItem;
-  lock?: HomeLockReason;
-  /** Có thì bấm thẻ mở trang quy trình chi tiết (tầng 2) thay vì trang đích. */
-  processGroup?: string;
-}
-
-export interface CompanyFlowLane {
-  id: string;
-  region: CompanyRegion | "accounting";
-  title: WorkflowCanvasText;
-  cards: CompanyFlowCard[];
-}
-
-export const companyText = (
-  key: string,
-  fallback: string,
-): WorkflowCanvasText => ({ key: `v2.home.company.${key}`, fallback });
-export const menuTitle = (item: HomeMenuItem): WorkflowCanvasText => ({
-  key: item.labelKey,
-  fallback: item.fallback,
-});
-const text = companyText;
-
-export interface CompanyLanesResult {
-  drafts: CompanyLaneDraft[];
+export interface CompanyRowResult {
   lanes: CompanyFlowLane[];
+  cells: CompanyRowDraft["cells"];
   edges: WorkflowCanvasEdge[];
-  /** Thẻ sổ của từng đơn vị con đang có mặt. */
-  ledgers: CompanyFlowCard[];
+  /** Id mục menu → các thẻ của trang ở hàng công ty. */
+  nodesOfCard: Map<string, CompanyEdgeNode[]>;
+  /** Khóa `approvalKey` → id thẻ, để nối bước trình duyệt. */
+  approvalNodes: Map<string, string>;
 }
 
 /**
- * Các hàng phòng ban công ty và đơn vị con mà người xem thấy, kèm mũi tên bên trong từng
- * phạm vi hạch toán. Hàng không mở được trang nào thì bỏ.
+ * Hàng công ty tổng: mỗi phòng ban một ô, trang nhiều tab tách thành nhiều thẻ. Phòng ban
+ * không mở được trang nào thì bỏ; riêng cột Kế toán luôn có thẻ sổ `ledger` ở đầu ô.
  */
-export function buildCompanyLanes(
+export function buildCompanyRow(
   menu: Map<string, HomeMenuItem>,
   viewer: HomeViewer,
-): CompanyLanesResult {
-  const resolve = (laneId: string, key: string, def: OrgCardDef) => {
-    const resolved = resolveCardTarget(menu, def, viewer);
-    return resolved
-      ? { nodeId: companyCardId(laneId, key), defId: def.id, ...resolved }
-      : undefined;
+  ledger: CompanyFlowCard,
+): CompanyRowResult {
+  const result: CompanyRowResult = {
+    lanes: [],
+    cells: {},
+    edges: [],
+    nodesOfCard: new Map(),
+    approvalNodes: new Map(),
   };
-  const drafts: CompanyLaneDraft[] = [];
-  const lanes: CompanyFlowLane[] = [];
-  const edges: WorkflowCanvasEdge[] = [];
-  const companyCards = new Map<string, string>();
-  const companyLast: string[] = [];
-
   for (const dept of ORG_DEPARTMENTS) {
-    const cards = dept.cards.flatMap(
-      (def) => resolve(`dept/${dept.id}`, def.id, def) ?? [],
-    );
-    if (!cards.some((card) => !card.lock)) continue;
-    const title = text(`org.departments.${dept.id}`, dept.id);
-    cards.forEach((card) => companyCards.set(card.defId, card.nodeId));
-    companyLast.push(cards[cards.length - 1].nodeId);
-    lanes.push({
-      id: `dept/${dept.id}`,
-      region: "company",
-      title,
-      cards: cards.map((c) => ({ ...c, title: menuTitle(c.target) })),
-    });
-    drafts.push({
-      id: `dept/${dept.id}`,
-      region: "company",
-      title,
-      tone: dept.tone,
-      cards: cards.map((c) => ({
-        id: c.nodeId,
-        kind: "module",
-        tone: dept.tone,
-        title: menuTitle(c.target),
-      })),
-    });
-  }
-
-  const ledgers: CompanyFlowCard[] = [];
-  for (const unit of ORG_UNITS) {
-    const laneId = `unit-lane/${unit.id}`;
-    const cards = unit.departments.flatMap((dept) => {
-      const card = resolve(laneId, dept.id, dept.card);
-      return card ? [{ ...card, dept }] : [];
-    });
-    const open = cards.find((card) => !card.lock);
-    if (!open) continue;
-    const title = text(`org.units.${unit.id}.lane`, unit.id);
-    const ledger: CompanyFlowCard = {
-      nodeId: unitLedgerId(unit.id),
-      title: text(`org.units.${unit.id}.books`, unit.id),
-      target: open.target,
-      processGroup: findSectionProcess(unit.processGroup)?.group,
-    };
-    ledgers.push(ledger);
-    lanes.push({
+    const laneId = `dept/${dept.id}`;
+    const pages = dept.cards.map((def) => ({
+      def,
+      cards: expandPageCards(menu, viewer, companyCardId(laneId, def.id), def),
+    }));
+    const cards = pages.flatMap((page) => page.cards);
+    const open = cards.some((card) => !card.lock);
+    const isAccounting = dept.id === ORG_ACCOUNTING_COLUMN;
+    if (!open && !isAccounting) continue;
+    const shown: CompanyFlowCard[] = [
+      ...(isAccounting ? [ledger] : []),
+      ...(open ? cards : []),
+    ];
+    if (open)
+      for (const page of pages) {
+        if (page.cards.length === 0) continue;
+        // Trang đã có ở phòng ban trước (ví dụ báo cáo ở Kế toán) thì giữ thẻ đó làm đầu mối.
+        if (!result.nodesOfCard.has(page.def.id))
+          result.nodesOfCard.set(page.def.id, toEdgeNodes(page.cards));
+        for (const card of page.cards) {
+          const key = approvalKey(page.def.id, card.tabId);
+          if (!result.approvalNodes.has(key))
+            result.approvalNodes.set(key, card.nodeId);
+        }
+        if (!result.approvalNodes.has(page.def.id))
+          result.approvalNodes.set(page.def.id, page.cards[0].nodeId);
+      }
+    result.lanes.push({
       id: laneId,
-      region: "units",
-      title,
-      cards: cards.map((c) => ({ ...c, title: menuTitle(c.target) })),
-    });
-    drafts.push({
-      id: laneId,
-      region: "units",
-      title,
-      tone: unit.tone,
-      cards: cards.map((c) => ({
-        id: c.nodeId,
-        kind: "module",
-        tone: unit.tone,
-        title: menuTitle(c.target),
-        group: text(`org.departments.${c.dept.id}`, c.dept.id),
-        badges: c.dept.note
-          ? [text(`org.notes.${c.dept.note}`, c.dept.note)]
+      region: "company",
+      title: text(`org.departments.${dept.id}`, dept.id),
+      cards: shown,
+      headerId: dept.id,
+      processGroup: findSectionProcess(dept.id)?.group,
+      // Ban giám đốc không có quy trình chi tiết: tên cột mở thẳng hộp Chờ duyệt.
+      page:
+        dept.id === ORG_MANAGEMENT_COLUMN
+          ? cards.find((card) => !card.lock)?.target
           : undefined,
-      })),
-      ledger: {
-        id: ledger.nodeId,
-        kind: "state",
-        tone: unit.tone,
-        title: ledger.title,
-        group: text(`org.units.${unit.id}.branch`, unit.branchNo),
-      },
     });
-    edges.push(
-      ...deriveScopeEdges({
-        nodeOfCard: new Map(cards.map((c) => [c.defId, c.nodeId])),
-        ledgerId: ledger.nodeId,
-        lastCards: cards.map((c) => c.nodeId),
-        alwaysPosts: true,
-        noInvoiceCards: new Set(
-          cards.filter((c) => c.dept.note === "noInvoice").map((c) => c.defId),
-        ),
-      }),
+    result.cells[dept.id] = shown.map((card) =>
+      toNodeDraft(
+        card,
+        dept.tone,
+        card === ledger
+          ? { group: text("org.ownBooks", "Hạch toán riêng") }
+          : {},
+      ),
     );
   }
-
-  edges.push(
-    ...deriveScopeEdges({
-      nodeOfCard: companyCards,
-      ledgerId: COMPANY_ACCOUNTING_ID,
-      lastCards: companyLast,
-      alwaysPosts: false,
-    }),
-  );
-
-  return { drafts, lanes, edges, ledgers };
+  return result;
 }

@@ -62,10 +62,10 @@ export function ProcurementLinesEditor({
     onChange(lines.map((l) => (l.key === key ? { ...l, ...ch } : l)));
 
   const typeOptions = [
-    { value: "GOODS", label: t("v2.procurement.lines.goods", "Hàng hóa") },
+    { value: "GOODS", label: t("v2.procurement.lines.goods", "Nhập kho") },
     { value: "SERVICE", label: t("v2.procurement.lines.service", "Dịch vụ") },
+    { value: "EXPENSE", label: t("v2.procurement.lines.expense", "Dùng ngay") },
   ];
-
   const columns: ProcurementLineColumn[] = React.useMemo(
     () => getProcurementLineColumns(priceLabel),
     [priceLabel],

@@ -371,7 +371,7 @@ Hộp **Chờ tôi duyệt** gom bốn loại chứng từ đang chờ bạn:
 
 | Loại | Vào hộp khi | Duyệt ở đâu |
 | --- | --- | --- |
-| Đề nghị mua Garage | Đang "Chờ duyệt", gửi đích danh cho bạn hoặc không chỉ định ai | Mua hàng Garage, tab Đề nghị mua hàng |
+| Đề nghị mua Garage | Đang "Chờ duyệt", gửi đích danh cho bạn hoặc không chỉ định ai | Mua hàng Garage, tab Đề nghị mua hàng, dịch vụ |
 | Đơn mua Garage | Như trên. Thường trống vì công tắc duyệt đơn mua đang tắt, gửi là tự duyệt | Mua hàng Garage, tab Đơn mua hàng |
 | Bút toán | Đang chờ duyệt; ai có quyền duyệt bút toán cũng thấy cùng danh sách | Nhật ký chung (v2), tab Chờ duyệt |
 | Phiếu thu chi Garage | Đang ở trạng thái Chờ (phiếu "Dự chi" không tính) | Thu chi Garage |

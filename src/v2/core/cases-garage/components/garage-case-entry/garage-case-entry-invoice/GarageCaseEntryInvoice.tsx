@@ -141,15 +141,6 @@ export function GarageCaseEntryInvoice({
 
   return (
     <V2Stack gap="sm" data-testid="garage-case-entry-invoice">
-      {!wantsInvoice && !quoteValues.isInsuranceVehicle && (
-        <V2Text variant="caption" color="muted">
-          {t(
-            "v2.garageCaseEntry.invoiceSectionEmptyHint",
-            "Bật Xuất hóa đơn hoặc Xe bảo hiểm ở bảng trên để nhập thông tin xuất hóa đơn & bảo hiểm.",
-          )}
-        </V2Text>
-      )}
-
       {quoteValues.isInsuranceVehicle && (
         <GarageCaseEntryInsurance
           hideToggle

@@ -36,15 +36,19 @@ describe("applyTypedSupplier", () => {
 
 describe("applyInvoiceSelection / applyInvoiceCleared", () => {
   it("chọn hóa đơn đặt số hóa đơn và tên người bán, chờ tra mã NCC", () => {
-    expect(applyInvoiceSelection("HD-9", "NCC Lốp")).toEqual({
+    expect(applyInvoiceSelection("HD-9", "NCC Lốp", "inv-9")).toEqual({
       supplierInvoiceNo: "HD-9",
+      supplierInvoiceId: "inv-9",
       supplierId: null,
       supplierName: "NCC Lốp",
     });
   });
 
-  it("bỏ hóa đơn chỉ xóa số hóa đơn", () => {
-    expect(applyInvoiceCleared()).toEqual({ supplierInvoiceNo: "" });
+  it("bỏ hóa đơn xóa số và liên kết hóa đơn, giữ NCC", () => {
+    expect(applyInvoiceCleared()).toEqual({
+      supplierInvoiceNo: "",
+      supplierInvoiceId: null,
+    });
   });
 });
 

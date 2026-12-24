@@ -35,6 +35,8 @@ export interface V2DrawerLinesTableProps<R> {
   emptyLabel?: React.ReactNode;
   /** Chiều cao tối đa của vùng cuộn; header và chân bảng được dính khi cuộn */
   maxHeight?: string;
+  /** Giãn hết chiều cao của khung cha flex-col (bỏ qua `maxHeight`); chỉ bảng cuộn, header và chân bảng dính */
+  fillHeight?: boolean;
 }
 
 /** Kích thước và căn lề của một cột, dùng trong cấu hình cột của từng bảng dòng */

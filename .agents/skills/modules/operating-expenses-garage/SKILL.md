@@ -5,6 +5,12 @@ description: Module tri thức Chi phí vận hành Garage V2 trong erp-web gồ
 
 # Chi phí vận hành Garage V2 - Frontend (`erp-web`)
 
+## 0. Cập nhật 2026-12-23 (KINDU-6044): thành tab của Kế toán Garage
+
+- Chi phí vận hành là tab `opex` của `/cashflow-garage`. `useOpexGarageEmbeddedTab()` (export ở barrel module) trả `{ tab, actions, overlays }`: một tab bảng duy nhất, các nhóm chi phí thành `toolbar.filterGroup` ("Nhóm chi phí"); đổi nhóm thì `resetV2TableUrl("opex")` và bảng dựng lại (`resetKey`). Nút và drawer dùng chung với trang riêng qua `OpexGarageListPage.parts.tsx`.
+- URL cũ `/garage-opex` (`GarageOpexRoute` ở `v2/app/composition`): có quyền `GARAGE_CASHFLOW` READ thì chuyển sang `/cashflow-garage?tab=opex` bằng `redirectAppPath` (đổi URL và đóng tab cũ trên shell); không có thì vẫn hiện trang riêng `OpexGarageListPage`.
+- Menu: mục `garage-opex` có `hiddenWhen` = `GARAGE_CASHFLOW` READ nên chỉ người không mở được Kế toán Garage mới thấy mục riêng (cả `useV2ShellNavSections` lẫn `useV2AdaptedNavSections`).
+
 ## 1. Phạm vi
 - Route `/garage-opex` (trước là `/garage-opex-v2`), PageKey `garage-opex`, nhãn "Chi phí vận hành Garage", nhóm menu `garage`. Không còn `adminOnly`: ai có quyền `GARAGE` READ đều thấy. Nav: `v2ShellNavigation.config.ts` (`isV2: true`) và `useV2AdaptedNavSections.ts` (`canReadGarageOpex`); nhãn tab ở `useV2AdaptedTabs.ts`; breadcrumb dùng chung `breadcrumb.garageOpex`. V1 đổi thành `/garage-opex-legacy`, chỉ xem.
 - Quyền collection `V2ErpResource.GARAGE`: trang bọc `V2PermissionGate` (`read`; thiếu quyền thì hiện 403, không gọi API, test `OpexGarageListPage.gate.test.tsx`); `create` (nút thêm, nhân đôi), `update` (sửa, lặp tháng), `delete` (xóa).

@@ -103,3 +103,4 @@ export * from "./v2-overview-card";
 export * from "./v2-overview-section-header";
 export * from "./v2-flow-issues";
 export * from "./v2-creatable-field";
+export * from "./v2-page-branch-scope";

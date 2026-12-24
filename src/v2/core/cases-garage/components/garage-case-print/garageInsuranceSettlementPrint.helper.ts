@@ -1,5 +1,5 @@
 import type { GarageCaseDetail, GarageCaseInvoiceLine } from "../../cases";
-import { computeGarageCaseEntrySummary } from "../garage-case-entry/garage-case-entry-lines/garageCaseEntrySummaryTable.helper";
+import { computeGarageCaseEntrySummary } from "../garage-case-entry/garageCaseEntrySummary.helper";
 import { createGarageCaseQuoteDraft } from "../garage-case-entry/garageCaseEntryQuote.helper";
 import { buildGarageInvoiceQuotePrint } from "./garageCaseInvoicePrint.helper";
 import {

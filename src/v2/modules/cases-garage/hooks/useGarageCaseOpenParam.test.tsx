@@ -31,6 +31,13 @@ describe("useGarageCaseOpenParam", () => {
     expect(window.location.search).toBe("?tab=cases&open=c2&openMode=edit");
     expect(result.current.openEdit).toBe(true);
 
+    act(() => result.current.open("c2", { profit: true }));
+    expect(window.location.search).toBe("?tab=cases&open=c2&openMode=profit");
+    expect(result.current.openProfit).toBe(true);
+    expect(result.current.openEdit).toBe(false);
+    act(() => result.current.consumeEdit());
+    expect(window.location.search).toBe("?tab=cases&open=c2");
+
     act(() => result.current.open("c3"));
     expect(window.location.search).toBe("?tab=cases&open=c3");
 

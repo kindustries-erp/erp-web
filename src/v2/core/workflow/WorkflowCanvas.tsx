@@ -3,7 +3,6 @@ import {
   Background,
   ReactFlow,
   ReactFlowProvider,
-  type CoordinateExtent,
   type NodeMouseHandler,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
@@ -12,14 +11,10 @@ import { cn } from "@/v2/shared/utils/cn";
 
 import { canvasBounds } from "./canvasBounds";
 import { buildToolbarFlows, buildToolbarLabels } from "./canvasToolbarProps";
-import {
-  FitOnResize,
-  FitWidthOnResize,
-  useFitWidth,
-} from "./WorkflowCanvasFit";
+import { useFitWidth, usePanExtent } from "./WorkflowCanvasFit";
+import { WorkflowViewportAids } from "./WorkflowViewportAids";
 import { useRevealFocusedCard } from "./useRevealFocusedCard";
 import { useWorkflowGraph } from "./useWorkflowGraph";
-import type { WorkflowBounds } from "./useWorkflowExport";
 import { WorkflowEdge } from "./WorkflowEdge";
 import {
   WorkflowCanvasVariant,
@@ -49,17 +44,6 @@ const EDGE_TYPES = {
   "workflow-edge": WorkflowEdge,
 };
 
-/** Không cho kéo sơ đồ ra khỏi vùng có nội dung. */
-const toExtent = ({
-  x,
-  y,
-  width,
-  height,
-}: WorkflowBounds): CoordinateExtent => [
-  [x, y],
-  [x + width, y + height],
-];
-
 const noop = () => undefined;
 
 export function WorkflowCanvas(props: WorkflowCanvasProps) {
@@ -77,6 +61,7 @@ function CanvasFrame({
   showRead = false,
   onToggleRead = noop,
   cardActions,
+  headerActions,
   onCardContextMenu,
   toolbarActions,
   fit = "frame",
@@ -93,9 +78,9 @@ function CanvasFrame({
 }: WorkflowCanvasProps) {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const { isFullscreen, toggle } = useCanvasFullscreen(frameRef);
-  const theme = useWorkflowTheme(exportMode);
   const isSeamless =
     variant === WorkflowCanvasVariant.SEAMLESS && !isFullscreen && !exportMode;
+  const theme = useWorkflowTheme(exportMode, isSeamless);
   const { focus, updateFocus, nodes, edges, handleNodeClick, handlePaneClick } =
     useWorkflowGraph({
       canvas,
@@ -104,17 +89,19 @@ function CanvasFrame({
       exportMode,
       theme,
       cardActions,
+      headerActions,
       activeFlowId,
       onActiveFlowChange,
     });
   const revealFocusedCard = useRevealFocusedCard();
   const isWidthFit = fit === "width";
   const bounds = useMemo(
-    () => canvasBounds(canvas, { showRead }),
-    [canvas, showRead],
+    () => canvasBounds(canvas, { showRead, flush: isSeamless }),
+    [canvas, showRead, isSeamless],
   );
 
-  const fitWidth = useFitWidth(bounds, canvas.fitMinZoom);
+  const fitWidth = useFitWidth(bounds, canvas, isSeamless);
+  const extent = usePanExtent(bounds, isSeamless);
 
   const [frameElement, setFrameElement] = useState<HTMLDivElement | null>(null);
   const setFrame = useCallback(
@@ -200,7 +187,7 @@ function CanvasFrame({
             fitView={!isWidthFit}
             fitViewOptions={{ padding: 0.05 }}
             panOnScroll={isWidthFit}
-            translateExtent={isWidthFit ? toExtent(bounds) : undefined}
+            translateExtent={isWidthFit ? extent : undefined}
             nodesFocusable={!cardActions}
             edgesFocusable={!cardActions}
             minZoom={0.1}
@@ -220,16 +207,19 @@ function CanvasFrame({
             }}
             proOptions={{ hideAttribution: true }}
           >
-            <Background
-              gap={24}
-              size={1}
-              color={isSeamless ? "transparent" : theme.canvas.dots}
-            />
-            {isWidthFit ? (
-              <FitWidthOnResize bounds={bounds} minZoom={canvas.fitMinZoom} />
-            ) : (
-              <FitOnResize canvasId={canvas.id} />
+            {!isSeamless && (
+              <Background gap={24} size={1} color={theme.canvas.dots} />
             )}
+            <WorkflowViewportAids
+              canvas={canvas}
+              t={t}
+              showRead={showRead}
+              headerActions={headerActions}
+              bounds={bounds}
+              widthFit={isWidthFit}
+              alignStart={isSeamless}
+              frozen={!exportMode}
+            />
           </ReactFlow>
         </WorkflowThemeContext.Provider>
       </div>

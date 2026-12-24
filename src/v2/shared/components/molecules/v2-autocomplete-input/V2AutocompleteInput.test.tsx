@@ -34,6 +34,18 @@ describe("V2AutocompleteInput", () => {
     expect(input().className).not.toMatch(/\bh-10\b/);
   });
 
+  it("multiline: ô nhiều dòng, không nhận ký tự xuống dòng, vẫn chọn được gợi ý", () => {
+    render(<Harness multiline sizeVariant="xs" />);
+    expect(input().tagName).toBe("TEXTAREA");
+    fireEvent.change(input(), { target: { value: "Dầu\nnhớt" } });
+    expect(input()).toHaveValue("Dầu nhớt");
+    fireEvent.change(input(), { target: { value: "Dầu nhớt\n" } });
+    expect(input()).toHaveValue("Dầu nhớt");
+    fireEvent.change(input(), { target: { value: "binh" } });
+    fireEvent.click(screen.getByText("Trần Bình"));
+    expect(input()).toHaveValue("Trần Bình");
+  });
+
   it("gõ thì hiện gợi ý lọc không dấu; bấm gợi ý thì điền và đóng", () => {
     const onSelect = vi.fn();
     render(<Harness onSelect={onSelect} />);

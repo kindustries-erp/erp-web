@@ -9,7 +9,11 @@ import { V2ForbiddenState } from "@/v2/shared/components/molecules/v2-forbidden-
 import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 
 export interface HomeProps {
-  onNavigate: (pageId: string) => void;
+  onNavigate: (
+    pageId: string,
+    tab?: string,
+    query?: Record<string, string>,
+  ) => void;
   /** Mở trang quy trình của một phân hệ. */
   onOpenProcess?: (group: string) => void;
 }

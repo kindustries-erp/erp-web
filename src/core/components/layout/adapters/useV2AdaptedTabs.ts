@@ -178,7 +178,7 @@ export function useV2AdaptedTabs(): {
       case "garage-debts-legacy":
         return t("nav.items.garageDebtsLegacy", "Công nợ garage (legacy)");
       case "cashflow-garage":
-        return t("nav.items.garageCashflow", "Tài chính garage");
+        return t("nav.items.garageCashflow", "Kế toán Garage");
       case "garage-opex-legacy":
         return t(
           "nav.items.garageOpexLegacy",
@@ -210,6 +210,8 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.journalV2", "Nhật ký chung (v2)");
       case "financial-statements-finance":
         return t("nav.items.financialStatementsV2", "Báo cáo tài chính (v2)");
+      case "invoice-debts-finance":
+        return t("nav.items.partnerDebts", "Công nợ");
       case "settings-accounts":
         return t("nav.items.accounts", "Hệ thống tài khoản");
       case "employees-management":

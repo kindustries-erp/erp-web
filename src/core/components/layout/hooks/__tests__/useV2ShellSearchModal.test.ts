@@ -3,7 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useV2ShellSearchModal } from "../useV2ShellSearchModal";
 
 const openSectionProcess = vi.hoisted(() => vi.fn());
-vi.mock("../../adapters/useV2ShellNavigate", () => ({ openSectionProcess }));
+vi.mock("../../adapters/useV2ShellNavigate", () => ({
+  openSectionProcess,
+  openShellNavItem: (id: string, navigate: (page: string) => void) =>
+    navigate(id),
+}));
 
 describe("useV2ShellSearchModal", () => {
   const handleTabSelect = vi.fn();

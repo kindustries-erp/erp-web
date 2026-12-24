@@ -14,6 +14,8 @@ import { ProcurementReceiptsSection } from "../procurement-receipts-section";
 export function ProcurementOrderDrawer(props: ProcurementDrawerProps) {
   const { t } = useV2Translation();
   const state = useProcurementOrderDrawer(props);
+  const issued =
+    state.viewing && (state.status === "ISSUED" || state.status === "CLOSED");
   const title = state.creating
     ? t("v2.procurement.drawer.createOrder", "Tạo đơn mua hàng")
     : state.viewing
@@ -111,10 +113,7 @@ export function ProcurementOrderDrawer(props: ProcurementDrawerProps) {
             viewing={state.viewing}
             linesLocked={state.linesLocked}
             itemCodeRequired={state.itemCodeRequired}
-            showReceived={
-              state.viewing &&
-              (state.status === "ISSUED" || state.status === "CLOSED")
-            }
+            showReceived={issued}
             setField={state.setField}
           />
         }
@@ -137,15 +136,13 @@ export function ProcurementOrderDrawer(props: ProcurementDrawerProps) {
               form={state.form}
               detail={state.detail}
             />
-            {props.receiptHistory &&
-              props.documentId &&
-              state.viewing &&
-              (state.status === "ISSUED" || state.status === "CLOSED") && (
-                <ProcurementReceiptsSection
-                  orderId={props.documentId}
-                  history={props.receiptHistory}
-                />
-              )}
+            {state.detail && issued && props.orderExtras?.(state.detail)}
+            {props.receiptHistory && props.documentId && issued && (
+              <ProcurementReceiptsSection
+                orderId={props.documentId}
+                history={props.receiptHistory}
+              />
+            )}
             {!state.creating && props.documentId && (
               <ProcurementAuditSection
                 documentId={props.documentId}

@@ -75,7 +75,7 @@ describe("toCanvasActions", () => {
       locked: true,
       lockedReason: "v2.home.process.status.missing",
     });
-    const invoices = actions[stepNodeId("documents", "erp-invoices")];
+    const invoices = actions[stepNodeId("documents", "erp-invoices:in")];
     expect(invoices?.locked).toBe(true);
     expect(invoices?.lockedReason).toBe("v2.home.locked.permission");
   });

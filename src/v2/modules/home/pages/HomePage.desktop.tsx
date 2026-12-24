@@ -22,10 +22,13 @@ import { useHomeCards } from "../hooks/useHomeCards";
 import { useHomeExport } from "../hooks/useHomeExport";
 import { useHomeGuide } from "../hooks/useHomeGuide";
 import { useHomeLaneSelection } from "../hooks/useHomeLaneSelection";
-import type { HomePageDesktopProps } from "./HomePage.type";
+import type { HomePageProps } from "./HomePage.type";
 
-export const HomePageDesktop: React.FC<HomePageDesktopProps> = (props) => {
-  const { sections, onNavigate, onOpenCanvas } = props;
+/** Id mục menu của trang Quy trình: nút trên thanh công cụ dẫn sang đó thay cho sơ đồ tại chỗ. */
+const WORKFLOW_PAGE_ID = "workflow";
+
+export const HomePageDesktop: React.FC<HomePageProps> = (props) => {
+  const { sections, onNavigate } = props;
   const { t } = useV2Translation();
   const { cards, actions } = useHomeCards(props);
   const guide = useHomeGuide(props, cards);
@@ -108,7 +111,7 @@ export const HomePageDesktop: React.FC<HomePageDesktopProps> = (props) => {
         onSelectFlow={lane.selectFlow}
         pdfBusy={pdf.busy}
         onDownloadPdf={() => void pdf.downloadPdf()}
-        onOpenCanvas={onOpenCanvas}
+        onOpenWorkflow={() => onNavigate(WORKFLOW_PAGE_ID)}
       />
       {!showStepper && search.trim() === "" && (
         <HomeRecentStrip items={recentItems} />

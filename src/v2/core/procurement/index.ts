@@ -21,6 +21,7 @@ export * from "./form/procurementRequest.form";
 export * from "./procurement.toast";
 export * from "./components/organisms/procurement-lines-editor/ProcurementLinesEditor";
 export * from "./components/molecules/procurement-pickers/ProcurementPickers";
+export * from "./components/molecules/procurement-pickers/ProcurementInvoicePicker";
 export * from "./components/molecules/procurement-status-badge";
 export * from "./components/molecules/procurement-linked-doc-cell";
 export * from "./api/procurementLookups";

@@ -68,7 +68,7 @@ const pickFromPopover = (label: string) => {
 
 const metric = (v: number) => ({ total: v, pageSubtotal: v, cumulative: v });
 
-describe("Công nợ trong Tài chính Garage — Xem theo", () => {
+describe("Công nợ trong Kế toán Garage — Xem theo", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     window.history.replaceState(null, "", "/cashflow-garage?tab=overview");
@@ -110,7 +110,7 @@ describe("Công nợ trong Tài chính Garage — Xem theo", () => {
   it("chọn Đối tượng ở tab Phải thu qua popover: bảng tải lại từ trang 1 theo party", async () => {
     renderPage();
     fireEvent.click(
-      screen.getByRole("tab", { name: new RegExp("^\\s*Phải thu") }),
+      screen.getByRole("tab", { name: new RegExp("^\\s*Công nợ phải thu") }),
     );
     expect((await screen.findAllByText("30A12345")).length).toBeGreaterThan(0);
     // Panel Tổng quan còn mount nhưng ẩn; tab bảng không có nút "Xem theo" riêng.
@@ -130,7 +130,7 @@ describe("Công nợ trong Tài chính Garage — Xem theo", () => {
   it("đổi cách xem thì đóng drawer nhóm đang mở", async () => {
     renderPage();
     fireEvent.click(
-      screen.getByRole("tab", { name: new RegExp("^\\s*Phải thu") }),
+      screen.getByRole("tab", { name: new RegExp("^\\s*Công nợ phải thu") }),
     );
     fireEvent.click((await screen.findAllByText("30A12345"))[0]);
     expect(await screen.findByTestId("debt-group-drawer")).toBeInTheDocument();

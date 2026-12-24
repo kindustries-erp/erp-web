@@ -81,9 +81,9 @@ describe("buildSectionProcessCanvas (Kế toán)", () => {
         node.x + WORKFLOW_NODE_WIDTH <= col.x + col.width,
       );
     };
-    expect(inColumn(stepNodeId("netoff", "invoice-debts"), "netoff")).toBe(
-      true,
-    );
+    expect(
+      inColumn(stepNodeId("netoff", "invoice-debts:customers"), "netoff"),
+    ).toBe(true);
     expect(inColumn(sourceNodeId("sec-garage"), "sources")).toBe(true);
     canvas.nodes.forEach((a, i) => {
       const inLane = canvas.lanes.some(
@@ -132,9 +132,9 @@ describe("buildSectionProcessCanvas (Kế toán)", () => {
       expect((to?.x ?? 0) > (from?.x ?? 0), edge.id).toBe(true);
     }
     expect(ids).toContain(
-      `${sourceNodeId("sec-garage")}__${stepNodeId("documents", "erp-invoices")}`,
+      `${sourceNodeId("sec-garage")}__${stepNodeId("documents", "erp-invoices:in")}`,
     );
-    expect(ids).toContain("documents/erp-invoices__classify/erp-invoices");
+    expect(ids).toContain("documents/erp-invoices:in__classify/erp-invoices");
   });
 
   it("mỗi câu có trang đích là một luồng; thẻ đích và mũi tên dẫn tới thuộc luồng", () => {
@@ -145,13 +145,14 @@ describe("buildSectionProcessCanvas (Kế toán)", () => {
       expect.arrayContaining([
         "documents/cashflow-management:bank",
         "classify/cashflow-management:bank",
-        "documents/erp-invoices",
+        "documents/erp-invoices:in",
+        "documents/erp-invoices:out",
         "classify/erp-invoices",
       ]),
     );
     expect(
       canvas.edges.find(
-        (e) => e.id === "documents/erp-invoices__classify/erp-invoices",
+        (e) => e.id === "documents/erp-invoices:in__classify/erp-invoices",
       )?.flows,
     ).toContain("match-payment");
     expect(flow("add-account")?.nodes).toEqual(["setup/settings-accounts"]);
@@ -182,8 +183,11 @@ describe("buildSectionProcessCanvas (Kế toán)", () => {
     const groups = sourceNodes.map((n) => n.group?.key);
     expect(groups).toContain("v2.home.company.org.regions.company");
     const garage = sourceNodes.find((n) => n.id === "source/sec-garage");
-    expect(garage?.group?.key).toBe("v2.home.company.org.units.garage.branch");
-    const firstUnit = groups.findIndex((g) => g?.includes(".units."));
+    expect(garage?.title.key).toBe("v2.home.company.org.units.garage.lane");
+    expect(garage?.group).toBeUndefined();
+    const firstUnit = sourceNodes.findIndex((n) =>
+      n.title.key.includes(".units."),
+    );
     const lastCompany = groups.lastIndexOf(
       "v2.home.company.org.regions.company",
     );

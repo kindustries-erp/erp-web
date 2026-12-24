@@ -4,7 +4,10 @@ import {
   type V2SidebarNavItem,
   type V2SidebarSectionData,
 } from "@/v2/shared/components";
-import { parseV2ProcessNavId } from "@/v2/shared/types/v2-nav.type";
+import {
+  parseV2BranchNavId,
+  parseV2ProcessNavId,
+} from "@/v2/shared/types/v2-nav.type";
 import { useV2PermissionChecker } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
@@ -128,7 +131,7 @@ export function useV2MobileNav({
 
   const handleToggleItem = (itemId: string) => {
     // Dòng "Quy trình" không ghim được xuống thanh dưới.
-    if (parseV2ProcessNavId(itemId)) return;
+    if (parseV2ProcessNavId(itemId) || parseV2BranchNavId(itemId)) return;
     if (currentSelectedIds.includes(itemId)) {
       setPinnedIds(currentSelectedIds.filter((id) => id !== itemId));
       setLimitWarning(null);

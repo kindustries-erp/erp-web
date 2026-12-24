@@ -5,6 +5,7 @@ import { ReactFlowProvider } from "@xyflow/react";
 
 import { useWorkflowGraph } from "./useWorkflowGraph";
 import { useWorkflowTheme } from "./useWorkflowTheme";
+import type { WorkflowCardActions } from "./workflowCardAction.type";
 import type { WorkflowCanvasDefinition } from "./workflowTypes";
 
 const text = (fallback: string) => ({ key: fallback, fallback });
@@ -46,6 +47,7 @@ const click = (id: string) =>
 function setup(props: {
   activeFlowId?: string | null;
   onActiveFlowChange?: (id: string | null) => void;
+  cardActions?: WorkflowCardActions;
 }) {
   return renderHook(
     (p: typeof props) => {
@@ -75,6 +77,16 @@ describe("useWorkflowGraph: làm nổi luồng", () => {
     expect(result.current.focus).toEqual({ kind: "node", id: "b" });
     act(() => result.current.handleNodeClick(...click("b")));
     expect(result.current.focus).toBeNull();
+  });
+
+  it("thẻ khóa không nhận bấm: không chọn, thẻ khác vẫn chọn được", () => {
+    const { result } = setup({
+      cardActions: { b: { locked: true }, c: { href: "/c" } },
+    });
+    act(() => result.current.handleNodeClick(...click("b")));
+    expect(result.current.focus).toBeNull();
+    act(() => result.current.handleNodeClick(...click("c")));
+    expect(result.current.focus).toEqual({ kind: "node", id: "c" });
   });
 
   it("host truyền activeFlowId: luồng đó được làm nổi, đổi prop thì đổi theo", () => {

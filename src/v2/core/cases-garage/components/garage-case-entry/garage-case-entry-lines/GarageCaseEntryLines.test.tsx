@@ -227,4 +227,60 @@ describe("GarageCaseEntryLines", () => {
     expect(screen.getAllByText("90.000").length).toBeGreaterThan(0);
     expect(screen.getAllByText("990.000").length).toBeGreaterThan(0);
   });
+
+  it("bảng gọn: gộp chiết khấu %/đ một cột, không có giá vốn, GCN và các cột tiền thuế", () => {
+    const drafts = lines.map((line) => createGarageCaseLineDraft(line));
+    const onChange = vi.fn();
+    render(
+      <GarageCaseEntryLines
+        compact
+        lines={lines}
+        drafts={drafts}
+        onChange={onChange}
+      />,
+    );
+    const headers = screen
+      .getAllByRole("columnheader")
+      .map((el) => el.textContent?.trim());
+    expect(headers).toEqual([
+      "#",
+      "Loại",
+      "Mã SP",
+      "Tên SP-DV",
+      "ĐVT",
+      "SL",
+      "Đơn giá",
+      "Chiết khấu (% / đ)",
+      "Thuế %",
+      "Thành tiền",
+      "",
+    ]);
+    fireEvent.change(screen.getByLabelText("CK (%) 1"), {
+      target: { value: "10" },
+    });
+    expect(onChange).toHaveBeenLastCalledWith([
+      { ...drafts[0], lineDiscountAmount: 65_000 },
+      drafts[1],
+    ]);
+    expect(screen.getByLabelText("Chiết khấu 1")).toBeTruthy();
+  });
+
+  it("đổi dịch vụ GCN sang phụ tùng thì bỏ dấu GCN", () => {
+    const draft = {
+      ...createGarageCaseLineDraft(lines[1]),
+      isOutsourced: true,
+    };
+    const onChange = vi.fn();
+    render(
+      <GarageCaseEntryLines
+        lines={[lines[1]]}
+        drafts={[draft]}
+        onChange={onChange}
+      />,
+    );
+    fireEvent.click(screen.getByLabelText("Loại 1"));
+    expect(onChange).toHaveBeenLastCalledWith([
+      { ...draft, productTypeCode: "PT", isOutsourced: false },
+    ]);
+  });
 });

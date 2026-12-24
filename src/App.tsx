@@ -15,7 +15,13 @@ import { V2Toaster } from "@/v2/shared/components";
 import { V2PageFallback } from "@/v2/shared/components/atoms/v2-loading";
 import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
 import { TopProgressBar } from "@/shared/components/TopProgressBar";
-import { V2AppContextMenu, V2DrawerFloatingDock } from "@/v2/shared/components";
+import {
+  V2AppContextMenu,
+  V2DrawerFloatingDock,
+  V2PageBranchScope,
+} from "@/v2/shared/components";
+import { BranchScopedRoute } from "@/v2/app/router/guards/branch-scoped-route";
+import { V2_BRANCH_SCOPED_PAGES } from "@/v2/app/branch-scope/v2BranchScopedPages.config";
 import { V2DrawerHostTabProvider } from "@/v2/shared/context/V2DrawerHostTabContext";
 import { V2MiniViewRegistryProvider } from "@/v2/shared/context/V2MiniViewRegistryContext";
 import { V2MiniViewHost } from "@/v2/app/mini-views/V2MiniViewHost";
@@ -47,6 +53,7 @@ import { resolvePublicTool } from "@/v2/app/router/publicTools.config";
 import { resolvePublicDeckKey } from "@/v2/app/router/publicDecks.config";
 import { resolveLandingPage } from "@/v2/app/layouts/v2-app-layout/navigation/defaultPermittedPage";
 import { V2NavigationActionProvider } from "@/v2/shared/context/V2NavigationActionContext";
+import { redirectAppPath } from "@/core/config/appStore/redirectAppPath";
 
 type PageLoader = () => Promise<unknown>;
 
@@ -140,13 +147,16 @@ const CustomerCareGarageV2Page = lazy(() =>
   })),
 );
 
-const OpexGarageV2Page = lazy(() =>
-  import("@/v2/modules/operating-expenses-garage").then((m) => ({
-    default: m.OpexGarageListPage,
+/** URL cũ `/garage-opex`: chuyển sang tab Chi phí vận hành của Kế toán Garage (hoặc trang riêng khi thiếu quyền thu chi). */
+const GarageOpexRoute = lazy(() =>
+  import("@/v2/app/composition/GarageOpexRoute").then((m) => ({
+    default: m.GarageOpexRoute,
   })),
 );
+const redirectGarageOpex = (path: string) =>
+  redirectAppPath("garage-opex", path);
 
-/** Tài chính garage: hai module không import nhau nên ghép ở tầng app. */
+/** Kế toán Garage: hai module không import nhau nên ghép ở tầng app. */
 const GarageCashflowV2Page = lazy(() =>
   import("@/v2/app/composition/GarageCashflowDebtsPage").then((m) => ({
     default: m.GarageCashflowDebtsPage,
@@ -366,6 +376,11 @@ const FinancialStatementsPage = lazy(() =>
     default: m.FinancialStatementsPage,
   })),
 );
+const InvoiceDebtsFinancePage = lazy(() =>
+  import("@/v2/modules/invoice-debts/pages/InvoiceDebtsPage").then((m) => ({
+    default: m.InvoiceDebtsPage,
+  })),
+);
 const JournalEntriesPage = lazy(() =>
   import("@/v2/modules/journal-entries-finance").then((m) => ({
     default: m.JournalEntriesPage,
@@ -456,10 +471,18 @@ const loadHome = () =>
 const Home = lazy(loadHome);
 const openPageFromHome = (pageId: string) =>
   useAppStore.getState().navigate(pageId as PageKey);
-const openPageAtTab = (pageId: string, tab?: string) =>
-  tab
-    ? openAppPath(pageToPath(pageId as PageKey, tab))
-    : openPageFromHome(pageId);
+const openPageAtTab = (
+  pageId: string,
+  tab?: string,
+  query?: Record<string, string>,
+) => {
+  if (!tab && !query) return openPageFromHome(pageId);
+  const [path, search = ""] = pageToPath(pageId as PageKey, tab).split("?");
+  const params = new URLSearchParams(search);
+  Object.entries(query ?? {}).forEach(([key, value]) => params.set(key, value));
+  const tail = params.toString();
+  return openAppPath(tail ? `${path}?${tail}` : path);
+};
 const loadSectionProcess = () =>
   import("@/v2/app/composition/SectionProcess").then((m) => ({
     default: m.SectionProcess,
@@ -488,7 +511,7 @@ const InvoiceDebtsPage = lazy(() =>
 
 const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   home: () => (
-    <Home onNavigate={openPageFromHome} onOpenProcess={openSectionProcess} />
+    <Home onNavigate={openPageAtTab} onOpenProcess={openSectionProcess} />
   ),
   workflow: () => (
     <SectionProcess
@@ -544,6 +567,7 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "posting-rules-finance": PostingRulesPage,
   "journal-entries-finance": JournalEntriesPage,
   "financial-statements-finance": FinancialStatementsPage,
+  "invoice-debts-finance": InvoiceDebtsFinancePage,
   "settings-bank": ThietLapNganHang,
   "settings-cash-fund": ThietLapQuy,
   "settings-branch": SettingsBranch,
@@ -576,13 +600,20 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "purchasing-report-dashboard": PurchasingReportDashboardPage,
   "customers-v2": () => adminOnly(<BusinessPartnersCustomersV2Page />),
   "suppliers-v2": () => adminOnly(<BusinessPartnersSuppliersV2Page />),
-  "invoices-v2": () => adminOnly(<InvoicesV2Page />, GARAGE_V2_TEST_EMAILS),
+  // Bản toàn công ty còn giới hạn cho admin; mở từ nhóm đơn vị (khóa chi nhánh) thì theo quyền `invoices`.
+  "invoices-v2": () => (
+    <BranchScopedRoute
+      fallback={adminOnly(<InvoicesV2Page />, GARAGE_V2_TEST_EMAILS)}
+    >
+      <InvoicesV2Page />
+    </BranchScopedRoute>
+  ),
   "audit-logs-v2": () => adminOnly(<AuditLogsV2Page />),
   "admin-dashboard-v2": () => adminOnly(<AdminDashboardV2Page />),
   "cashflow-management": () => <CashflowManagementPage />,
   // Mở theo quyền resource garage; trang tự chặn bằng V2PermissionGate
   "cases-garage": () => <GarageCasesV2Page />,
-  "garage-opex": () => <OpexGarageV2Page />,
+  "garage-opex": () => <GarageOpexRoute redirect={redirectGarageOpex} />,
   "cashflow-garage": () => <GarageCashflowV2Page />,
   "vehicle-check-settings": () =>
     adminOnly(<VehicleCheckSettingsV2Page />, GARAGE_V2_TEST_EMAILS),
@@ -1020,15 +1051,19 @@ export default function App() {
                           pageKey={activeTab.pageKey}
                           isActive
                         >
-                          <Suspense fallback={PAGE_FALLBACK}>
-                            <Component
-                              instanceIndex={
-                                activeTab.instanceId
-                                  ? activeTab.instanceIndex
-                                  : 0
-                              }
-                            />
-                          </Suspense>
+                          <V2PageBranchScope
+                            {...V2_BRANCH_SCOPED_PAGES[activeTab.pageKey]}
+                          >
+                            <Suspense fallback={PAGE_FALLBACK}>
+                              <Component
+                                instanceIndex={
+                                  activeTab.instanceId
+                                    ? activeTab.instanceIndex
+                                    : 0
+                                }
+                              />
+                            </Suspense>
+                          </V2PageBranchScope>
                         </V2DrawerHostTabProvider>
                       </div>
                     );

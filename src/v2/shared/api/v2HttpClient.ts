@@ -1,6 +1,13 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
 import { refreshSession } from "@/v2/shared/api/authSessionsApi";
+import { useV2PageBranchScopeStore } from "@/v2/shared/stores/useV2PageBranchScopeStore";
+import {
+  isV2BranchScopedRequest,
+  V2_BRANCH_UNSCOPED,
+  V2_BRANCH_HEADER,
+  V2_BRANCH_STRICT_HEADER,
+} from "@/v2/shared/utils/v2PageBranchScope";
 import { useV2DocumentDependencyStore } from "@/v2/shared/stores/useV2DocumentDependencyStore";
 import {
   isDocumentInUseError,
@@ -75,6 +82,17 @@ const delay = (ms: number) =>
 v2HttpClient.interceptors.request.use((config) => {
   const { accessToken } = useAuthStore.getState();
   if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`;
+  // Trang đang khóa một chi nhánh: API dùng chung bảng lọc chặt theo chi nhánh đó.
+  const { branchId } = useV2PageBranchScopeStore.getState();
+  if (
+    branchId &&
+    !config.headers.has(V2_BRANCH_HEADER) &&
+    config.headers.get(V2_BRANCH_STRICT_HEADER) !== V2_BRANCH_UNSCOPED &&
+    isV2BranchScopedRequest(config.url)
+  ) {
+    config.headers.set(V2_BRANCH_HEADER, branchId);
+    config.headers.set(V2_BRANCH_STRICT_HEADER, "1");
+  }
   return config;
 });
 

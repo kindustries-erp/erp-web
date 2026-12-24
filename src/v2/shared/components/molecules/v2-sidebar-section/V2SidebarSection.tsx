@@ -27,7 +27,8 @@ export const V2SidebarSection: React.FC<V2SidebarSectionProps> = ({
   if (!label) {
     return (
       <div className={cn("sidebar-nav-section py-1", className)} {...props}>
-        {children}
+        {/* Cách đều như mục trong nhóm có tên, để nền mục đang chọn và mục đang rê không chạm nhau. */}
+        <div className="space-y-0.5">{children}</div>
       </div>
     );
   }

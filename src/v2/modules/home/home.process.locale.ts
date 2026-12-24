@@ -10,11 +10,14 @@ export const homeProcessVi = {
   stepsTitle: "Các bước",
   sourcesTitle: "Nguồn chứng từ",
   corner: "Hàng / Bước",
+  cornerByDepartment: "Bước / Phòng ban",
   canvasTitle: "Quy trình",
   flowsLabel: "Tôi muốn:",
   pickerPlaceholder: "Chọn việc bạn muốn làm để xem đường đi",
   canvasDesc:
     "Chứng từ đi từ trái sang phải. Chọn việc bạn muốn làm để thấy đường đi, bấm thẻ để mở trang.",
+  canvasDescByDepartment:
+    "Cột là phòng ban, hàng là bước; chứng từ đi từ trên xuống. Chọn việc bạn muốn làm để thấy đường đi, bấm thẻ để mở trang.",
   setupTitle: "Thiết lập",
   setupDesc: "Danh mục dùng chung, khai báo một lần trước khi làm.",
   legacyTitle: "Bản cũ",
@@ -97,7 +100,7 @@ export const homeProcessVi = {
       },
       handover: {
         title: "Về kế toán công ty",
-        desc: "Hóa đơn của VinFast vào sổ kế toán công ty theo chi nhánh Đào Trí.",
+        desc: "Hóa đơn, sao kê và bút toán nhập ở nhóm Đào Trí nằm chung bảng với kế toán công ty, gắn chi nhánh Đào Trí.",
       },
     },
   },
@@ -110,6 +113,102 @@ export const homeProcessVi = {
       sales: {
         title: "Bán hàng",
         desc: "Lập đơn bán hàng. Chi nhánh này không xuất hóa đơn.",
+      },
+    },
+  },
+  sales: {
+    steps: {
+      customers: {
+        title: "Khách hàng",
+        desc: "Khai báo khách hàng trước khi bán.",
+      },
+      orders: {
+        title: "Đơn bán hàng",
+        desc: "Lập và theo dõi đơn bán hàng.",
+      },
+      invoice: {
+        title: "Xuất hóa đơn",
+        desc: "Xuất hóa đơn bán ra cho đơn đã giao.",
+      },
+      afterSales: {
+        title: "Hậu mãi, bảo hành",
+        desc: "Tiếp nhận và xử lý bảo hành sau bán.",
+      },
+      report: {
+        title: "Báo cáo",
+        desc: "Xem doanh số và tình hình bán hàng.",
+      },
+    },
+  },
+  purchasing: {
+    steps: {
+      suppliers: {
+        title: "Nhà cung cấp",
+        desc: "Khai báo nhà cung cấp trước khi mua.",
+      },
+      orders: {
+        title: "Đơn mua hàng",
+        desc: "Lập và theo dõi đơn mua hàng.",
+      },
+      receipt: {
+        title: "Nhập kho",
+        desc: "Nhập kho hàng mua về.",
+      },
+      invoice: {
+        title: "Hóa đơn mua vào",
+        desc: "Ghi nhận hóa đơn của nhà cung cấp.",
+      },
+      report: {
+        title: "Báo cáo",
+        desc: "Xem tình hình mua hàng.",
+      },
+    },
+  },
+  inventory: {
+    steps: {
+      vouchers: {
+        title: "Chứng từ kho",
+        desc: "Lập phiếu nhập, xuất, điều chỉnh kho.",
+      },
+      stock: {
+        title: "Tồn kho",
+        desc: "Xem số lượng tồn theo mặt hàng.",
+      },
+      tracking: {
+        title: "Theo dõi hàng hóa",
+        desc: "Theo dõi theo serial, lô.",
+      },
+      report: {
+        title: "Tổng quan",
+        desc: "Xem tổng quan kho.",
+      },
+    },
+  },
+  production: {
+    steps: {
+      bom: {
+        title: "Định mức (BOM)",
+        desc: "Khai báo định mức vật tư của sản phẩm.",
+      },
+      produce: {
+        title: "Sản xuất",
+        desc: "Lập và theo dõi lệnh sản xuất, lắp ráp.",
+      },
+      finished: {
+        title: "Thành phẩm",
+        desc: "Theo dõi thành phẩm đã hoàn tất.",
+      },
+    },
+  },
+  hr: {
+    steps: {
+      staff: {
+        title: "Nhân sự",
+        desc: "Khai báo nhân viên, chức vụ, chi nhánh làm việc.",
+      },
+      files: {
+        title: "Hồ sơ đính kèm",
+        desc: "Lưu hồ sơ, tài liệu đính kèm.",
       },
     },
   },
@@ -126,11 +225,14 @@ export const homeProcessEn: typeof homeProcessVi = {
   stepsTitle: "Steps",
   sourcesTitle: "Document sources",
   corner: "Row / Step",
+  cornerByDepartment: "Step / Department",
   canvasTitle: "Workflow",
   flowsLabel: "I want to:",
   pickerPlaceholder: "Pick what you want to do to see the path",
   canvasDesc:
     "Documents move from left to right. Pick what you want to do to see the path, click a card to open the page.",
+  canvasDescByDepartment:
+    "Columns are departments, rows are steps; documents move from top to bottom. Pick what you want to do to see the path, click a card to open the page.",
   setupTitle: "Setup",
   setupDesc: "Shared master data, set once before you start.",
   legacyTitle: "Old versions",
@@ -213,7 +315,7 @@ export const homeProcessEn: typeof homeProcessVi = {
       },
       handover: {
         title: "To company accounting",
-        desc: "VinFast invoices enter the company books under the Dao Tri branch.",
+        desc: "Invoices, statements and journal entries entered in the Dao Tri group share the company tables, tagged with the Dao Tri branch.",
       },
     },
   },
@@ -226,6 +328,102 @@ export const homeProcessEn: typeof homeProcessVi = {
       sales: {
         title: "Sales",
         desc: "Create sales orders. This branch does not issue invoices.",
+      },
+    },
+  },
+  sales: {
+    steps: {
+      customers: {
+        title: "Customers",
+        desc: "Set up customers before selling.",
+      },
+      orders: {
+        title: "Sales orders",
+        desc: "Create and track sales orders.",
+      },
+      invoice: {
+        title: "Invoicing",
+        desc: "Issue sales invoices for delivered orders.",
+      },
+      afterSales: {
+        title: "After-sales, warranty",
+        desc: "Receive and handle warranty requests.",
+      },
+      report: {
+        title: "Reports",
+        desc: "Review revenue and sales activity.",
+      },
+    },
+  },
+  purchasing: {
+    steps: {
+      suppliers: {
+        title: "Suppliers",
+        desc: "Set up suppliers before buying.",
+      },
+      orders: {
+        title: "Purchase orders",
+        desc: "Create and track purchase orders.",
+      },
+      receipt: {
+        title: "Goods receipt",
+        desc: "Receive purchased goods into stock.",
+      },
+      invoice: {
+        title: "Purchase invoices",
+        desc: "Record supplier invoices.",
+      },
+      report: {
+        title: "Reports",
+        desc: "Review purchasing activity.",
+      },
+    },
+  },
+  inventory: {
+    steps: {
+      vouchers: {
+        title: "Stock vouchers",
+        desc: "Create receipts, issues and adjustments.",
+      },
+      stock: {
+        title: "Stock on hand",
+        desc: "See quantity on hand per item.",
+      },
+      tracking: {
+        title: "Goods tracking",
+        desc: "Track by serial and lot.",
+      },
+      report: {
+        title: "Overview",
+        desc: "See the warehouse overview.",
+      },
+    },
+  },
+  production: {
+    steps: {
+      bom: {
+        title: "Bill of materials",
+        desc: "Define the materials for each product.",
+      },
+      produce: {
+        title: "Production",
+        desc: "Create and track production and assembly orders.",
+      },
+      finished: {
+        title: "Finished goods",
+        desc: "Track completed finished goods.",
+      },
+    },
+  },
+  hr: {
+    steps: {
+      staff: {
+        title: "Staff",
+        desc: "Set up employees, positions and branches.",
+      },
+      files: {
+        title: "Attachments",
+        desc: "Store documents and attachments.",
       },
     },
   },

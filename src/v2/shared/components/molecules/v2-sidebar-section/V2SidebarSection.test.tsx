@@ -14,6 +14,21 @@ describe("V2SidebarSection Molecule", () => {
     expect(screen.getByText("Item 1")).toBeInTheDocument();
   });
 
+  it("nhóm không tên: các mục cách đều như nhóm có tên", () => {
+    render(
+      <V2SidebarSection>
+        <div>Trang chủ</div>
+        <div>Quy trình</div>
+      </V2SidebarSection>,
+    );
+    expect(screen.getByText("Trang chủ").parentElement).toHaveClass(
+      "space-y-0.5",
+    );
+    expect(screen.getByText("Quy trình").parentElement).toHaveClass(
+      "space-y-0.5",
+    );
+  });
+
   it("cho phép click thu gọn/mở rộng section", () => {
     render(
       <V2SidebarSection label="Mua hàng">

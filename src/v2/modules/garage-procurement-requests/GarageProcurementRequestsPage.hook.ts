@@ -31,8 +31,10 @@ export function resolveDrawerTarget<T>(
   return target as T | null;
 }
 
-const isTabKey = (value: string | null): value is "requests" | "orders" =>
-  value === "orders" || value === "requests";
+const isTabKey = (
+  value: string | null,
+): value is "overview" | "requests" | "orders" =>
+  value === "orders" || value === "requests" || value === "overview";
 
 /**
  * Tab đang mở: lấy từ `?tab=`, thiếu thì đặt về "requests" trên URL.

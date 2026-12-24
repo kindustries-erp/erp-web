@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 
-import type { WorkflowCardActions } from "./workflowCardAction.type";
+import type {
+  WorkflowCardActions,
+  WorkflowHeaderActions,
+} from "./workflowCardAction.type";
 import type { WorkflowCanvasOption } from "./ToolbarSelect";
 import type { WorkflowCanvasDefinition } from "./workflowTypes";
 import type { WorkflowVersionBannerProps } from "./WorkflowVersionBanner";
@@ -32,6 +35,8 @@ export interface WorkflowCanvasProps {
   onToggleRead?: () => void;
   /** Nút mở trang hoặc ổ khóa trên từng thẻ. Bấm thân thẻ luôn là làm nổi. */
   cardActions?: WorkflowCardActions;
+  /** Tên cột, tên lane bấm được (mở trang chi tiết); không áp dụng khi xuất file. */
+  headerActions?: WorkflowHeaderActions;
   /** Có thì chuột phải trên thẻ sẽ chọn thẻ và gọi hàm này thay cho menu của trình duyệt. */
   onCardContextMenu?: (event: WorkflowCardMenuEvent) => void;
   /** Nút riêng của host, nằm sát phải trên thanh công cụ; nhận id thẻ đang chọn. */

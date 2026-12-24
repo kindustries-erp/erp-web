@@ -143,4 +143,26 @@ describe("căn tâm cạnh thẻ", () => {
       expect(point.x === prev.x || point.y === prev.y).toBe(true);
     });
   });
+
+  it("nhận cặp cạnh chỉ định: hai thẻ thẳng cột bị chặn ở giữa thì ra cùng một phía, chạy dọc khe", () => {
+    const top: RouteRect = { x: 300, y: 20, width: 100, height: 60 };
+    const middle: RouteRect = { x: 300, y: 160, width: 100, height: 60 };
+    const bottom: RouteRect = { x: 300, y: 300, width: 100, height: 60 };
+    const [route] = routeEdges([middle], bounds, [
+      {
+        source: top,
+        target: bottom,
+        sides: [
+          ["bottom", "top"],
+          ["right", "right"],
+        ],
+      },
+    ]);
+    expect(crossesObstacle(route.points, middle)).toBe(false);
+    const first = route.points[0];
+    const last = route.points[route.points.length - 1];
+    // Ra cạnh phải của thẻ trên và vào cạnh phải của thẻ dưới.
+    expect(first.x).toBe(top.x + top.width);
+    expect(last.x).toBe(bottom.x + bottom.width);
+  });
 });

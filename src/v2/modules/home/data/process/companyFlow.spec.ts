@@ -7,11 +7,22 @@ import { HOME_EDGES } from "../homeFlows.data";
 import {
   buildCompanyFlow,
   COMPANY_ACCOUNTING_ID,
-  COMPANY_REPORTS_ID,
   companyCardId,
+  companyTabCardId,
   unitLedgerId,
 } from "./companyFlow";
-import { ORG_DEPARTMENTS, ORG_UNITS } from "./orgStructure.data";
+import {
+  COMPANY_MAX_STACK,
+  COMPANY_ROW_ID,
+  COMPANY_UNITS_FRAME_ID,
+} from "./companyFlow.layout";
+import {
+  ORG_ACCOUNTING_COLUMN,
+  ORG_DEPARTMENTS,
+  ORG_MANAGEMENT_COLUMN,
+  ORG_UNITS,
+} from "./orgStructure.data";
+import { PAGE_TABS } from "./pageTabs.data";
 
 const viewer = (over: Partial<HomeViewer> = {}): HomeViewer => ({
   isAdmin: false,
@@ -21,17 +32,20 @@ const viewer = (over: Partial<HomeViewer> = {}): HomeViewer => ({
 });
 const build = (over: Partial<HomeViewer> = {}) =>
   buildCompanyFlow(V2_SHELL_SECTIONS, viewer(over));
+const nodeOf = (view: ReturnType<typeof build>, nodeId: string) =>
+  view.canvas.nodes.find((n) => n.id === nodeId);
 const columnOf = (view: ReturnType<typeof build>, nodeId: string) => {
-  const node = view.canvas.nodes.find((n) => n.id === nodeId);
+  const node = nodeOf(view, nodeId);
   return view.canvas.columns.find(
     (c) => node && node.x >= c.x && node.x < c.x + c.width,
   )?.id;
 };
+/** Hàng trong cùng chứa thẻ (khung đơn vị con bao ngoài các hàng đơn vị nên lấy hàng thấp nhất). */
 const laneOf = (view: ReturnType<typeof build>, nodeId: string) => {
-  const node = view.canvas.nodes.find((n) => n.id === nodeId);
-  return view.canvas.lanes.find(
-    (l) => node && node.y >= l.y && node.y < l.y + l.height,
-  )?.id;
+  const node = nodeOf(view, nodeId);
+  return view.canvas.lanes
+    .filter((l) => node && node.y >= l.y && node.y < l.y + l.height)
+    .sort((x, y) => x.height - y.height)[0]?.id;
 };
 const garageOnly = () =>
   build({
@@ -40,66 +54,189 @@ const garageOnly = () =>
       [req].flat().some((r) => String(r.collection).startsWith("garage")),
   });
 
+const REPORT = companyCardId("dept/accounting", "financial-statements-finance");
+const INVOICES = companyCardId("dept/accounting", "erp-invoices");
+const GARAGE_CASES = companyCardId("unit-lane/garage", "service");
+const GARAGE_BUY = companyCardId("unit-lane/garage", "purchasing");
+const GARAGE_FINANCE = companyCardId("unit-lane/garage", "finance");
+
 describe("buildCompanyFlow", () => {
-  it("mỗi phòng ban công ty và mỗi đơn vị con là một hàng, công ty ở trên", () => {
+  it("ma trận: cột là phòng ban, Kế toán và Ban giám đốc cũng là cột thường; hàng là công ty rồi khung đơn vị con", () => {
     const view = build();
+    expect(view.canvas.columns.map((c) => c.id)).toEqual(
+      ORG_DEPARTMENTS.map((d) => d.id),
+    );
+    expect(view.canvas.columns.slice(-2).map((c) => c.id)).toEqual([
+      ORG_ACCOUNTING_COLUMN,
+      ORG_MANAGEMENT_COLUMN,
+    ]);
+    // Không còn cột Kế toán đứng riêng hay ô giao: chỉ có hàng công ty, khung và các hàng đơn vị.
     expect(view.canvas.lanes.map((l) => l.id)).toEqual([
-      ...ORG_DEPARTMENTS.map((d) => `dept/${d.id}`),
+      COMPANY_ROW_ID,
+      COMPANY_UNITS_FRAME_ID,
       ...ORG_UNITS.map((u) => `unit-lane/${u.id}`),
     ]);
-    const ys = view.canvas.lanes.map((l) => l.y);
-    expect([...ys].sort((a, b) => a - b)).toEqual(ys);
+    const lane = (id: string) => view.canvas.lanes.find((l) => l.id === id)!;
+    const frame = lane(COMPANY_UNITS_FRAME_ID);
+    expect(frame.headerPassThrough).toBe(true);
+    expect(frame.y).toBeGreaterThan(lane(COMPANY_ROW_ID).y);
+    // Hàng công ty và khung đơn vị con phủ hết mọi cột, kể cả Kế toán và Ban giám đốc.
+    const last = view.canvas.columns[view.canvas.columns.length - 1];
+    for (const id of [COMPANY_ROW_ID, COMPANY_UNITS_FRAME_ID])
+      expect(lane(id).x + lane(id).width, id).toBe(last.x + last.width);
+    // Các cột liền nhau, không chồng.
+    view.canvas.columns.slice(1).forEach((column, index) => {
+      const prev = view.canvas.columns[index];
+      expect(column.x, column.id).toBe(prev.x + prev.width);
+    });
+    // Đơn vị con nằm lọt trong khung chung và thụt vào so với hàng công ty.
+    for (const unit of ORG_UNITS) {
+      const row = lane(`unit-lane/${unit.id}`);
+      expect(row.x).toBeGreaterThan(frame.x);
+      expect(row.y).toBeGreaterThan(frame.y);
+      expect(row.y + row.height).toBeLessThan(frame.y + frame.height);
+      expect(row.x + row.width).toBeLessThanOrEqual(frame.x + frame.width);
+    }
     expect(view.lanes.map((l) => l.region)).toEqual([
       ...ORG_DEPARTMENTS.map(() => "company"),
       ...ORG_UNITS.map(() => "units"),
-      "accounting",
     ]);
   });
 
-  it("thẻ phân hệ nằm đúng hàng của phòng ban; thẻ đơn vị ghi tên phòng ban", () => {
+  it("thẻ của đơn vị nằm thẳng cột với phân hệ tổng cùng phòng ban và nối bằng nét chấm", () => {
     const view = build();
     const purchasing = companyCardId("dept/purchasing", "purchasing");
-    expect(laneOf(view, purchasing)).toBe("dept/purchasing");
-    expect(columnOf(view, purchasing)).toBe("org");
-    const garageBuy = companyCardId("unit-lane/garage", "purchasing");
-    expect(laneOf(view, garageBuy)).toBe("unit-lane/garage");
-    const node = view.canvas.nodes.find((n) => n.id === garageBuy);
-    expect(node?.group?.key).toBe("v2.home.company.org.departments.purchasing");
-    const lvlSales = view.canvas.nodes.find(
-      (n) => n.id === companyCardId("unit-lane/lvl", "sales"),
+    expect(laneOf(view, purchasing)).toBe(COMPANY_ROW_ID);
+    expect(columnOf(view, purchasing)).toBe("purchasing");
+    const garageRequests = GARAGE_BUY;
+    expect(laneOf(view, garageRequests)).toBe("unit-lane/garage");
+    expect(columnOf(view, garageRequests)).toBe("purchasing");
+
+    const family = view.canvas.edges.filter((e) => e.id.startsWith("family/"));
+    expect(family).toHaveLength(
+      ORG_UNITS.flatMap((u) => u.departments).filter(
+        (d) => d.parent && d.scope !== "planned",
+      ).length,
     );
-    expect(lvlSales?.badges?.[0].key).toBe(
-      "v2.home.company.org.notes.noInvoice",
+    for (const edge of family) {
+      expect(edge.source.startsWith("dept/"), edge.id).toBe(true);
+      expect(edge.target.startsWith("unit-lane/"), edge.id).toBe(true);
+      expect(columnOf(view, edge.target), edge.id).toBe(
+        columnOf(view, edge.source),
+      );
+      expect(edge.flows, edge.id).toBeUndefined();
+    }
+    expect(
+      family.some(
+        (e) => e.source === purchasing && e.target === garageRequests,
+      ),
+    ).toBe(true);
+
+    // Bộ phận gọi khác tên cột thì ghi tên riêng; trùng tên thì không lặp lại.
+    expect(nodeOf(view, GARAGE_CASES)?.group?.key).toBe(
+      "v2.home.company.org.departments.service",
     );
+    expect(nodeOf(view, garageRequests)?.group).toBeUndefined();
+    expect(
+      nodeOf(view, companyCardId("unit-lane/lvl", "sales"))?.badges?.[0].key,
+    ).toBe("v2.home.company.org.notes.noInvoice");
   });
 
-  it("cột Kế toán có sổ công ty và sổ từng đơn vị con, tất cả hợp nhất về báo cáo", () => {
+  it("sơ đồ công ty giữ mỗi trang một thẻ; chi tiết theo tab nằm ở quy trình con", () => {
     const view = build();
-    expect(view.canvas.columns.map((c) => c.id)).toEqual([
-      "org",
-      "accounting",
-      "reports",
-    ]);
-    const ledgers = [
-      COMPANY_ACCOUNTING_ID,
-      ...ORG_UNITS.map((u) => unitLedgerId(u.id)),
-    ];
-    for (const id of ledgers) {
-      expect(columnOf(view, id), id).toBe("accounting");
-      expect(
-        view.canvas.edges.some(
-          (e) => e.source === id && e.target === COMPANY_REPORTS_ID,
+    const cards = view.lanes.flatMap((l) => l.cards);
+    // Chỉ thẻ Báo cáo ở cột Ban giám đốc mở sẵn một tab (Kết quả kinh doanh).
+    const tabbed = cards.filter((c) => c.tabId);
+    expect(tabbed.map((c) => [c.nodeId, c.tab])).toEqual([
+      [
+        companyTabCardId(
+          companyCardId("dept/management", "financial-statements-finance"),
+          "b02",
         ),
+        "b02",
+      ],
+    ]);
+    for (const c of tabbed) {
+      expect(
+        PAGE_TABS[c.target!.id]?.find((t) => t.id === c.tabId)?.tab,
+        c.nodeId,
+      ).toBe(c.tab);
+      for (const locale of [homeLocale.vi, homeLocale.en])
+        expect(
+          (locale.company.tabs as Record<string, string>)[c.tabId!],
+          c.tabId,
+        ).toBeTruthy();
+    }
+    // Không ô nào vượt ngưỡng xếp chồng, nên mỗi cột chỉ rộng một cột con.
+    const widths = new Set(view.canvas.columns.map((c) => c.width));
+    expect(widths.size).toBe(1);
+    const stacks = new Map<string, number>();
+    for (const node of view.canvas.nodes) {
+      const key = `${laneOf(view, node.id)}@${node.x}`;
+      stacks.set(key, (stacks.get(key) ?? 0) + 1);
+    }
+    expect(Math.max(...stacks.values())).toBeLessThanOrEqual(COMPANY_MAX_STACK);
+  });
+
+  it("cột Kế toán: ô của mỗi hàng mở đầu bằng thẻ sổ; sổ đơn vị cộng vào kế toán công ty rồi ra báo cáo", () => {
+    const view = build();
+    const has = (source: string, target: string) =>
+      view.canvas.edges.some((e) => e.source === source && e.target === target);
+    expect(columnOf(view, COMPANY_ACCOUNTING_ID)).toBe(ORG_ACCOUNTING_COLUMN);
+    expect(laneOf(view, COMPANY_ACCOUNTING_ID)).toBe(COMPANY_ROW_ID);
+    for (const unit of ORG_UNITS) {
+      const ledger = unitLedgerId(unit.id);
+      expect(laneOf(view, ledger), ledger).toBe(`unit-lane/${unit.id}`);
+      expect(columnOf(view, ledger), ledger).toBe(ORG_ACCOUNTING_COLUMN);
+      expect(has(ledger, COMPANY_ACCOUNTING_ID), ledger).toBe(true);
+      expect(has(ledger, REPORT), ledger).toBe(false);
+    }
+    expect(columnOf(view, REPORT)).toBe(ORG_ACCOUNTING_COLUMN);
+    expect(has(COMPANY_ACCOUNTING_ID, REPORT)).toBe(true);
+    // Thu chi Garage nằm cùng ô Kế toán của hàng Garage, nối nét chấm từ thẻ sổ.
+    const garageLedger = unitLedgerId("garage");
+    for (const id of [GARAGE_FINANCE]) {
+      expect(laneOf(view, id), id).toBe("unit-lane/garage");
+      expect(columnOf(view, id), id).toBe(ORG_ACCOUNTING_COLUMN);
+      expect(
+        view.canvas.edges.find(
+          (e) => e.source === garageLedger && e.target === id,
+        )?.dotted,
         id,
       ).toBe(true);
     }
-    for (const unit of ORG_UNITS)
-      expect(laneOf(view, unitLedgerId(unit.id))).toBe(`unit-lane/${unit.id}`);
-    expect(columnOf(view, COMPANY_REPORTS_ID)).toBe("reports");
-    const accounting = view.canvas.nodes.find(
-      (n) => n.id === COMPANY_ACCOUNTING_ID,
+    expect(
+      view.lanes.flatMap((l) => l.cards).find((c) => c.nodeId === garageLedger)
+        ?.target?.id,
+    ).toBe("cashflow-garage");
+    expect(nodeOf(view, COMPANY_ACCOUNTING_ID)?.group?.key).toBe(
+      "v2.home.company.org.ownBooks",
     );
-    expect(accounting?.group?.key).toBe("v2.home.company.org.ownBooks");
+  });
+
+  it("cột Ban giám đốc: chỉ nhận đề nghị mua và phiếu chi, không duyệt hạch toán", () => {
+    const view = build();
+    const inbox = companyCardId("dept/management", "approvals");
+    const garageInbox = companyCardId("unit-lane/garage", "management");
+    expect(columnOf(view, inbox)).toBe(ORG_MANAGEMENT_COLUMN);
+    expect(columnOf(view, garageInbox)).toBe(ORG_MANAGEMENT_COLUMN);
+    const approve = view.canvas.edges.filter((e) =>
+      e.id.startsWith("approve/"),
+    );
+    expect(approve.every((e) => e.dotted)).toBe(true);
+    expect(approve.map((e) => [e.source, e.target])).toEqual([
+      [GARAGE_BUY, garageInbox],
+      [GARAGE_FINANCE, garageInbox],
+    ]);
+    // Nhật ký chung (hạch toán) không trình lên Ban giám đốc.
+    const journal = companyCardId("dept/accounting", "journal-entry");
+    expect(nodeOf(view, journal)).toBeDefined();
+    expect(approve.some((e) => e.source === journal)).toBe(false);
+    // Đơn vị chưa có hộp duyệt riêng: thẻ khóa "chưa tách theo đơn vị".
+    const cards = view.lanes.flatMap((l) => l.cards);
+    expect(
+      cards.find((c) => c.nodeId === "unit-lane/vinfast/management")?.planned,
+    ).toBe(true);
   });
 
   it("mũi tên nối thẻ có thật, không trùng; mũi tên nét liền đều có căn cứ trong HOME_EDGES", () => {
@@ -118,7 +255,14 @@ describe("buildCompanyFlow", () => {
       expect(ids.has(edge.source), edge.id).toBe(true);
       expect(ids.has(edge.target), edge.id).toBe(true);
       for (const flow of edge.flows ?? []) expect(flowIds.has(flow)).toBe(true);
-      if (edge.dashed || edge.target === COMPANY_REPORTS_ID) continue;
+      if (
+        edge.dashed ||
+        edge.dotted ||
+        edge.source === COMPANY_ACCOUNTING_ID ||
+        (edge.source.startsWith("unit/") &&
+          edge.target === COMPANY_ACCOUNTING_ID)
+      )
+        continue;
       const source = defOf.get(edge.source);
       const target = defOf.get(edge.target);
       const backed = HOME_EDGES.some(
@@ -134,19 +278,22 @@ describe("buildCompanyFlow", () => {
         companyCardId("dept/inventory", "erp-inventory-vouchers"),
       ),
     ).toBe(true);
+    // Kế toán là một phần của dòng công việc: đơn bán đi thẳng tới thẻ Hóa đơn.
+    expect(has(companyCardId("dept/sales", "erp-sales-orders"), INVOICES)).toBe(
+      true,
+    );
+    expect(has(GARAGE_CASES, unitLedgerId("garage"))).toBe(true);
     expect(
-      has(
-        companyCardId("dept/sales", "erp-sales-orders"),
-        COMPANY_ACCOUNTING_ID,
-      ),
+      has(GARAGE_BUY, companyCardId("unit-lane/garage", "inventory")),
     ).toBe(true);
-    expect(
-      has(companyCardId("unit-lane/garage", "service"), unitLedgerId("garage")),
-    ).toBe(true);
-    // Phòng ban công ty không nối thẳng sang sổ của đơn vị con và ngược lại.
+    // Chứng từ của phòng ban công ty không chạy sang đơn vị con (chỉ có quan hệ cùng phân hệ),
+    // và trang của đơn vị không hạch toán thẳng vào kế toán công ty mà qua sổ của đơn vị.
     expect(
       canvas.edges.some(
-        (e) => e.source.startsWith("dept/") && e.target.startsWith("unit"),
+        (e) =>
+          !e.dotted &&
+          e.source.startsWith("dept/") &&
+          e.target.startsWith("unit"),
       ),
     ).toBe(false);
     expect(
@@ -169,26 +316,45 @@ describe("buildCompanyFlow", () => {
     }
   });
 
-  it("thẻ không chồng nhau và nằm trong cột", () => {
-    const { canvas } = build();
+  it("thẻ không chồng nhau, nằm gọn trong một hàng và trong bề ngang sơ đồ", () => {
+    const view = build();
+    const { canvas } = view;
+    const height = canvas.cardMinHeight ?? 0;
+    const right = Math.max(...canvas.lanes.map((l) => l.x + l.width));
     canvas.nodes.forEach((a, i) => {
-      expect(
-        canvas.columns.some(
-          (c) => a.x >= c.x && a.x + WORKFLOW_NODE_WIDTH <= c.x + c.width,
-        ),
-        a.id,
-      ).toBe(true);
-      expect(a.y + (canvas.cardMinHeight ?? 0)).toBeLessThanOrEqual(
-        canvas.columns[0].height,
-      );
+      const lane = canvas.lanes.find((l) => l.id === laneOf(view, a.id));
+      expect(lane, a.id).toBeDefined();
+      expect(a.y + height, a.id).toBeLessThanOrEqual(lane!.y + lane!.height);
+      expect(a.x + WORKFLOW_NODE_WIDTH, a.id).toBeLessThanOrEqual(right);
       for (const b of canvas.nodes.slice(i + 1))
-        expect(a.x !== b.x || a.y !== b.y, `${a.id} chồng ${b.id}`).toBe(true);
+        expect(
+          Math.abs(a.x - b.x) >= WORKFLOW_NODE_WIDTH ||
+            Math.abs(a.y - b.y) >= height,
+          `${a.id} chồng ${b.id}`,
+        ).toBe(true);
     });
   });
 
   it("hàng không mở được trang nào thì không vẽ; kế toán công ty vẫn có mặt nhưng khóa", () => {
     const view = garageOnly();
-    expect(view.canvas.lanes.map((l) => l.id)).toEqual(["unit-lane/garage"]);
+    // Hàng công ty vẫn còn vì mang thẻ kế toán công ty, nhưng không có phân hệ tổng nào của nó.
+    expect(view.canvas.lanes.map((l) => l.id)).toEqual([
+      COMPANY_ROW_ID,
+      COMPANY_UNITS_FRAME_ID,
+      "unit-lane/garage",
+    ]);
+    // Hộp Chờ duyệt ai cũng vào được nên cột Ban giám đốc vẫn có; phòng ban khác thì không.
+    expect(
+      view.canvas.nodes
+        .filter((n) => n.id.startsWith("dept/"))
+        .every((n) => n.id.startsWith("dept/management/")),
+    ).toBe(true);
+    // Không có thẻ phân hệ tổng thì không có quan hệ cùng phân hệ để vẽ, trừ hộp duyệt.
+    expect(
+      view.canvas.edges
+        .filter((e) => e.id.startsWith("family/"))
+        .map((e) => e.id),
+    ).toEqual(["family/garage/management"]);
     const accounting = view.lanes
       .flatMap((l) => l.cards)
       .find((c) => c.nodeId === COMPANY_ACCOUNTING_ID);
@@ -212,16 +378,49 @@ describe("buildCompanyFlow", () => {
     expect(
       cards.find((c) => c.nodeId === COMPANY_ACCOUNTING_ID)?.processGroup,
     ).toBe("accounting");
-    expect(cards.find((c) => c.nodeId === COMPANY_REPORTS_ID)?.target?.id).toBe(
+    expect(cards.find((c) => c.nodeId === REPORT)?.target?.id).toBe(
       "financial-statements-finance",
     );
   });
 
-  it("tên cột có đủ tiếng Việt và tiếng Anh", () => {
-    for (const column of build().canvas.columns) {
-      const id = column.id as keyof typeof homeLocale.vi.company.columns;
-      expect(homeLocale.vi.company.columns[id]).toBeTruthy();
-      expect(homeLocale.en.company.columns[id]).toBeTruthy();
+  it("tên cột, hàng và khung có đủ tiếng Việt và tiếng Anh", () => {
+    const { canvas } = build();
+    const read = (locale: object, key: string) =>
+      key
+        .replace(/^v2\.home\./, "")
+        .split(".")
+        .reduce<unknown>(
+          (at, part) => (at as Record<string, unknown>)?.[part],
+          locale,
+        );
+    for (const item of [...canvas.columns, ...canvas.lanes, canvas.corner!]) {
+      expect(read(homeLocale.vi, item.title.key), item.title.key).toBeTruthy();
+      expect(read(homeLocale.en, item.title.key), item.title.key).toBeTruthy();
+    }
+  });
+
+  it("đơn vị con: thẻ Nhân sự mở theo chi nhánh, phân hệ chưa tách thì khóa và không có mũi tên", () => {
+    const view = build();
+    const cards = view.lanes.flatMap((l) => l.cards);
+    const hr = cards.find((c) => c.nodeId === "unit-lane/garage/hr");
+    expect(hr?.target?.id).toBe("employees-management");
+    expect(hr?.query).toEqual({ branch: "PQ01" });
+    expect(nodeOf(view, "unit-lane/garage/hr")?.badges?.[0].key).toBe(
+      "v2.home.company.org.notes.byBranch",
+    );
+    expect(columnOf(view, "unit-lane/garage/hr")).toBe("hr");
+    const planned = cards.filter((c) => c.planned);
+    expect(planned.map((c) => c.nodeId)).toContain(
+      "unit-lane/vinfast/production",
+    );
+    for (const card of planned) {
+      expect(card.query, card.nodeId).toBeUndefined();
+      expect(
+        view.canvas.edges.some(
+          (e) => e.source === card.nodeId || e.target === card.nodeId,
+        ),
+        card.nodeId,
+      ).toBe(false);
     }
   });
 });

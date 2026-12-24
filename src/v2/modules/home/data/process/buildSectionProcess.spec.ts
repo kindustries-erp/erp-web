@@ -36,11 +36,11 @@ describe("buildSectionProcess", () => {
   });
 
   it("admin tới bản v2, người thường tới bản đang dùng", () => {
-    expect(card(build(), "documents", "erp-invoices")?.target.id).toBe(
+    expect(card(build(), "documents", "erp-invoices:in")?.target.id).toBe(
       "erp-invoices",
     );
     expect(
-      card(build({ isAdmin: true }), "documents", "erp-invoices")?.target.id,
+      card(build({ isAdmin: true }), "documents", "erp-invoices:in")?.target.id,
     ).toBe("invoices-v2");
   });
 

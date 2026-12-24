@@ -10,6 +10,8 @@ export interface UseEmployeesQueryParams {
   api: EmployeeApi;
   keys: EmployeeKeys;
   query: V2TableQuery;
+  /** Chỉ nhân viên của chi nhánh này; bỏ trống là toàn công ty */
+  branchId?: string;
   onError?: (error: unknown) => void;
 }
 
@@ -30,11 +32,12 @@ export function useEmployeesQuery({
   api,
   keys,
   query,
+  branchId,
   onError,
 }: UseEmployeesQueryParams): V2ModuleListData<EmployeeRecord> {
   const result = useQuery({
-    queryKey: keys.list(query),
-    queryFn: () => api.list(query),
+    queryKey: [...keys.list(query), branchId ?? null],
+    queryFn: () => api.list(query, { branchId }),
     placeholderData: keepPreviousData,
     staleTime: 30_000,
   });

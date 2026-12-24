@@ -9,7 +9,11 @@ import {
   type V2ComboboxOption,
 } from "@/v2/shared/components";
 import { formatV2Phone } from "@/v2/shared/utils/v2Phone";
-import type { GarageCaseDetail } from "../../../cases";
+import type { GarageCaseDetail, GarageCasePlateLookup } from "../../../cases";
+import {
+  pastCustomerOption,
+  usePastCustomerSuggest,
+} from "./usePastCustomerSuggest";
 import {
   applyGarageCaseCustomer,
   type GarageCaseHeaderDraft,
@@ -24,10 +28,13 @@ export interface GarageCaseEntryNameInputProps {
   onChange: (draft: GarageCaseHeaderDraft) => void;
   /** Thay client API (test/story). */
   api?: Pick<GarageCustomerApi, "suggest">;
+  /** Có ở form tạo phiếu: gợi ý khách đã từng sửa chữa (mới nhất trước) rồi mới tới danh bạ khách. */
+  lookup?: GarageCasePlateLookup;
 }
 
 /**
- * Ô tên khách ở đầu phiếu: gõ thì gợi ý khách garage theo tên.
+ * Ô tên khách ở đầu phiếu: gõ thì gợi ý khách garage theo tên. Khi tạo phiếu, khách đã từng sửa chữa đứng trước;
+ * chọn thì điền khách và xe từ phiếu gần nhất.
  * Gõ tự do chỉ đổi tên (giữ khách đang gắn); chọn gợi ý thì gắn khách và điền SĐT, mã.
  */
 export function GarageCaseEntryNameInput({
@@ -38,6 +45,7 @@ export function GarageCaseEntryNameInput({
   disabled,
   onChange,
   api,
+  lookup,
 }: GarageCaseEntryNameInputProps) {
   // Chỉ gọi API sau khi người dùng gõ, không gọi với tên có sẵn khi mở phiếu.
   const [typed, setTyped] = React.useState(false);
@@ -46,17 +54,36 @@ export function GarageCaseEntryNameInput({
     enabled: typed && !disabled,
   });
 
-  const options = React.useMemo<V2ComboboxOption[]>(
-    () =>
-      search.suggestions.map((c) => ({
+  const past = usePastCustomerSuggest(
+    draft.customerName,
+    typed && !disabled ? lookup : undefined,
+  );
+
+  const options = React.useMemo<V2ComboboxOption[]>(() => {
+    // Chờ phiếu cũ rồi mới hiện danh bạ, để danh sách không nhảy thứ tự.
+    if (past.pending) return [];
+    const phones = new Set(past.items.map((s) => s.customerPhone));
+    const codes = new Set(past.items.map((s) => s.customerCode));
+    const directory = search.suggestions.filter(
+      (c) => !codes.has(c.code) && !(c.phone && phones.has(c.phone)),
+    );
+    return [
+      ...past.items.map(pastCustomerOption),
+      ...directory.map((c) => ({
         value: c.id,
         label: [c.name, formatV2Phone(c.phone)].filter(Boolean).join(" · "),
         description: c.code,
       })),
-    [search.suggestions],
-  );
+    ];
+  }, [past.pending, past.items, search.suggestions]);
 
   const pick = (option: V2ComboboxOption) => {
+    const previous = past.items.find((s) => s.caseId === option.value);
+    if (previous && lookup) {
+      setTyped(false);
+      lookup.pickCustomer(previous, draft.licensePlate);
+      return;
+    }
     const customer = search.suggestions.find((c) => c.id === option.value);
     if (!customer) return;
     setTyped(false);
@@ -75,7 +102,7 @@ export function GarageCaseEntryNameInput({
       options={options}
       filterOptions={false}
       onSelect={pick}
-      loading={search.suggesting}
+      loading={search.suggesting || past.loading}
       panelClassName="min-w-80"
       disabled={disabled}
       error={error}

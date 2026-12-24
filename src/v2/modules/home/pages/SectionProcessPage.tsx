@@ -11,7 +11,7 @@ import { useSectionProcessPage } from "./SectionProcessPage.hook";
 import { SectionProcessPageMobile } from "./SectionProcessPage.mobile";
 import type { SectionProcessPageProps } from "./SectionProcessPage.type";
 
-/** Trang quy trình của một phân hệ: desktop là sơ đồ trái sang phải, điện thoại là danh sách. */
+/** Trang quy trình của một phân hệ: desktop là sơ đồ (cột bước, hoặc cột phòng ban và hàng bước), điện thoại là danh sách. */
 export const SectionProcessPage: React.FC<SectionProcessPageProps> = (
   props,
 ) => {
@@ -43,7 +43,13 @@ export const SectionProcessPage: React.FC<SectionProcessPageProps> = (
   return (
     <V2PageLayout
       title={state.title}
-      desc={t(isMobile ? "v2.home.process.desc" : "v2.home.process.canvasDesc")}
+      desc={t(
+        isMobile
+          ? "v2.home.process.desc"
+          : view.departments.length
+            ? "v2.home.process.canvasDescByDepartment"
+            : "v2.home.process.canvasDesc",
+      )}
       icon={<Workflow className="h-5 w-5" />}
       contentClassName={isMobile ? undefined : "pb-0"}
       actions={

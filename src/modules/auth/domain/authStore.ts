@@ -29,6 +29,8 @@ import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 export interface EffectiveCollectionPermission {
   collection: string;
   actions: string[];
+  /** Chi nhánh mà quyền trên tài nguyên này bị giới hạn (conditions.branchIds); không có là toàn công ty. */
+  branchIds?: string[];
 }
 
 export interface UserProfile {
@@ -91,18 +93,30 @@ function mapCorePermissionsToEffective(
   if (!corePermissions) return [];
 
   const map = new Map<string, Set<string>>();
+  // Tài nguyên bị giới hạn chi nhánh khi MỌI dòng quyền của nó đều có `conditions.branchIds`.
+  const branches = new Map<string, Set<string> | null>();
   for (const p of corePermissions) {
     if (!map.has(p.resource)) {
       map.set(p.resource, new Set());
     }
     map.get(p.resource)!.add(p.action);
+    const raw = (p.conditions as { branchIds?: unknown } | null | undefined)
+      ?.branchIds;
+    const ids = Array.isArray(raw)
+      ? raw.filter((v): v is string => typeof v === "string" && !!v)
+      : [];
+    const known = branches.get(p.resource);
+    if (!ids.length || known === null) branches.set(p.resource, null);
+    else branches.set(p.resource, new Set([...(known ?? []), ...ids]));
   }
 
   const result: EffectiveCollectionPermission[] = [];
   map.forEach((actions, resource) => {
+    const scoped = branches.get(resource);
     result.push({
       collection: resource,
       actions: Array.from(actions),
+      ...(scoped?.size ? { branchIds: Array.from(scoped) } : {}),
     });
   });
   return result;

@@ -15,7 +15,7 @@ export const garageIntentsVi = {
     question: "Thu tiền khách, chi tiền của xưởng",
     keywords: ["phiếu thu", "phiếu chi", "công nợ garage", "thu tiền xe"],
     steps: [
-      "Mở “Tài chính garage”.",
+      "Mở “Kế toán Garage”.",
       "Tạo phiếu thu hoặc phiếu chi, chọn phiếu dịch vụ liên quan để cấn trừ công nợ.",
       "Lưu phiếu. Công nợ của khách và của nhà cung cấp cập nhật theo phiếu vừa ghi.",
     ],

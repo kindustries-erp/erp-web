@@ -138,11 +138,7 @@ export function GarageCaseEntryInsurer({
   }
 
   return (
-    <V2Stack
-      gap="sm"
-      className="mt-3 border-t border-border/60 pt-3"
-      data-testid="garage-case-entry-insurer"
-    >
+    <V2Stack gap="sm" data-testid="garage-case-entry-insurer">
       <V2DrawerFieldGrid columns={3} fields={fields} />
     </V2Stack>
   );

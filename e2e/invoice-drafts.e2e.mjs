@@ -106,7 +106,7 @@ try {
   await page.getByTestId("einvoice-draft-create").click();
   await page.getByText("Từ phiếu garage", { exact: true }).click();
   await page.getByTestId("einvoice-case-picker").waitFor({ timeout: 10000 });
-  await page.getByLabel("Chọn phiếu dịch vụ đã kết thúc").click();
+  await page.getByLabel("Chọn phiếu dịch vụ").click();
   const option = page.getByRole("option").first();
   await option.waitFor({ timeout: 20000 });
   await option.click();

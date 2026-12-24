@@ -6,6 +6,7 @@ import {
   findOrgUnit,
   findOrgUnitBySection,
   ORG_ACCOUNTING_SECTION,
+  ORG_ACCOUNTING_COLUMN,
   ORG_DEPARTMENTS,
   ORG_OUTSIDE_SECTIONS,
   ORG_UNITS,
@@ -70,8 +71,31 @@ describe("cơ cấu tổ chức khớp menu", () => {
     expect(findOrgUnitBySection("sec-garage")?.id).toBe("garage");
     const lvl = findOrgUnit("lvl");
     expect(lvl?.branchNo).toBe("LVL03");
-    expect(lvl?.departments.map((d) => d.id)).toEqual(["sales", "hr"]);
+    expect(lvl?.departments.map((d) => d.id)).toEqual([
+      "sales",
+      "purchasing",
+      "inventory",
+      "production",
+      "hr",
+      "management",
+    ]);
     expect(lvl?.departments[0].note).toBe("noInvoice");
+  });
+
+  it("đơn vị con nào cũng có thẻ ở mọi cột phòng ban; Nhân sự là bản theo chi nhánh", () => {
+    for (const unit of ORG_UNITS) {
+      const columns = new Set(unit.departments.map((d) => d.column));
+      // Cột Kế toán luôn có thẻ sổ của đơn vị nên không cần khai báo bộ phận.
+      for (const dept of ORG_DEPARTMENTS.filter(
+        (d) => d.id !== ORG_ACCOUNTING_COLUMN,
+      ))
+        expect(columns.has(dept.id), `${unit.id}:${dept.id}`).toBe(true);
+      const hr = unit.departments.find((d) => d.column === "hr");
+      expect([hr?.card.id, hr?.scope], unit.id).toEqual([
+        "employees-management",
+        "branch",
+      ]);
+    }
   });
 
   it("tên phòng ban, đơn vị và ghi chú có đủ tiếng Việt và tiếng Anh", () => {
@@ -93,6 +117,29 @@ describe("cơ cấu tổ chức khớp menu", () => {
         for (const dept of unit.departments)
           if (dept.note)
             expect(org.notes[dept.note as keyof typeof org.notes]).toBeTruthy();
+      }
+    }
+  });
+
+  it("bộ phận của đơn vị con xếp vào một cột phòng ban có thật; phân hệ tổng thuộc đúng cột đó", () => {
+    for (const unit of ORG_UNITS) {
+      // Mỗi đơn vị có đúng một bộ phận kế toán (không có cột): trang của nó là thẻ sổ.
+      expect(
+        unit.departments.filter((d) => !d.column).length,
+        unit.id,
+      ).toBeLessThanOrEqual(1);
+      for (const dept of unit.departments) {
+        if (!dept.column) {
+          expect(dept.parent, `${unit.id}/${dept.id}`).toBeUndefined();
+          continue;
+        }
+        const column = ORG_DEPARTMENTS.find((d) => d.id === dept.column);
+        expect(column, `${unit.id}/${dept.id}`).toBeDefined();
+        if (dept.parent)
+          expect(
+            column!.cards.some((card) => card.id === dept.parent),
+            `${unit.id}/${dept.id} → ${dept.parent}`,
+          ).toBe(true);
       }
     }
   });

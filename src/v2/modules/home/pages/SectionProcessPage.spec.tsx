@@ -1,5 +1,6 @@
 import {
   fireEvent,
+  cleanup,
   render,
   screen,
   waitFor,
@@ -86,12 +87,10 @@ describe("SectionProcessPage", () => {
     );
   });
 
-  it("thẻ B03 mở Sao kê & sổ quỹ ở tab b03", () => {
+  it("thẻ Báo cáo B03 mở Sao kê & sổ quỹ ở tab b03", () => {
     const { onNavigate } = renderPage();
     const step = screen.getByTestId("process-step-reports");
-    fireEvent.click(
-      within(step).getByRole("link", { name: "Sao kê & sổ quỹ" }),
-    );
+    fireEvent.click(within(step).getByRole("link", { name: "Báo cáo B03" }));
     expect(onNavigate).toHaveBeenCalledWith("cashflow-management", "b03");
   });
 
@@ -107,7 +106,7 @@ describe("SectionProcessPage", () => {
     const { onNavigate } = renderPage({ intentId: "payment-request" });
     const item = screen.getByTestId("home-intent-payment-request");
     fireEvent.click(
-      within(item).getByRole("link", { name: "Mở Mua hàng Garage" }),
+      within(item).getByRole("link", { name: "Mở Đề nghị mua hàng, dịch vụ" }),
     );
     expect(onNavigate).toHaveBeenCalledWith("garage-procurement", "requests");
   });
@@ -152,6 +151,14 @@ describe("SectionProcessPage", () => {
         screen.getByRole("button", { name: "Sơ đồ toàn công ty" }),
       );
       expect(onOpenCompany).toHaveBeenCalled();
+    });
+
+    it("mô tả theo bố cục: phân hệ chia phòng ban đọc từ trên xuống, còn lại trái sang phải", () => {
+      renderPage();
+      expect(screen.getByText(/Chứng từ đi từ trái sang phải/)).toBeVisible();
+      cleanup();
+      renderPage({ group: "garage" });
+      expect(screen.getByText(/Cột là phòng ban, hàng là bước/)).toBeVisible();
     });
 
     it("intent trên URL chọn sẵn câu: sơ đồ nhận luồng, khung dưới hiện các bước và mở được trang", () => {

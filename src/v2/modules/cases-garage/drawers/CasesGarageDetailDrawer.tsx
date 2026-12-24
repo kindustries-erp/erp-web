@@ -18,11 +18,7 @@ import {
   useCaseDetailQuery,
   useCaseGrossProfitQuery,
 } from "../api/queries/useCaseDetailQueries";
-import {
-  GarageCaseSidePanel,
-  type GarageCaseQuickFocus,
-  type GarageCaseSidePanelPart,
-} from "../components/garage-case-side-panel";
+import { GarageCaseFinancialsSidePanel } from "../components/garage-case-side-panel";
 import { useGarageCaseEntryEdit } from "../hooks/useGarageCaseEntryEdit";
 import { useGarageCaseGuardedSelection } from "../hooks/useGarageCaseGuardedSelection";
 import { useGarageCaseInvoiceLines } from "../hooks/useGarageCaseInvoiceLines";
@@ -30,6 +26,7 @@ import { useGarageCaseKgaraSync } from "../hooks/useGarageCaseKgaraSync";
 import { useGarageCaseDocumentSelection } from "../hooks/useGarageCaseDocumentSelection";
 import { useGarageCaseDrawerHistory } from "../hooks/useGarageCaseDrawerHistory";
 import { useGarageCaseDrawerView } from "../hooks/useGarageCaseDrawerView";
+import { useGarageCaseProfitPrint } from "../hooks/useGarageCaseProfitPrint";
 import { useGarageCaseSelection } from "../hooks/useGarageCaseSelection";
 import { useGarageCaseStatusChange } from "../hooks/useGarageCaseStatusChange";
 import type { GarageCaseDrawerTab } from "../hooks/useGarageCaseOpenParam";
@@ -48,6 +45,8 @@ export interface CasesGarageDetailDrawerProps {
   openTab: GarageCaseDrawerTab;
   /** `openMode=edit` trên URL: mở form sửa khi tải xong. */
   openEdit?: boolean;
+  /** `openMode=profit` trên URL: in Lợi nhuận dự kiến, thiếu giá vốn thì hiện modal nhập. */
+  openProfit?: boolean;
   /** Mở sẵn drawer sơ đồ chứng từ liên kết (vd: mở từ Mini Canvas). */
   defaultLinkedDocsOpen?: boolean;
   onClose: () => void;
@@ -69,6 +68,7 @@ export function CasesGarageDetailDrawer({
   caseId,
   openTab,
   openEdit,
+  openProfit,
   defaultLinkedDocsOpen = false,
   onClose,
   PrintHeader,
@@ -83,7 +83,7 @@ export function CasesGarageDetailDrawer({
   const detail = useCaseDetailQuery(caseId);
   const grossProfit = useCaseGrossProfitQuery(caseId);
   const selectCase = useGarageCaseSelection(caseId, view);
-  const { form, entry, onRevert, ...edit } = useGarageCaseEntryEdit({
+  const { form, entry, onRevert, save, ...edit } = useGarageCaseEntryEdit({
     caseId,
     record: detail.data,
     openEdit,
@@ -115,42 +115,26 @@ export function CasesGarageDetailDrawer({
   };
   // Đang sửa thì in từ bản nháp (chưa cần lưu).
   const printer = useGarageCasePrint(detail.data, entry?.draft);
+  const { onPrint, internalPrint } = useGarageCaseProfitPrint({
+    caseId,
+    record: detail.data,
+    draft: entry?.draft,
+    edit,
+    save,
+    print: printer.print,
+    openProfit,
+  });
   const [linkedDocsOpen, setLinkedDocsOpen] = React.useState(
     defaultLinkedDocsOpen,
   );
-  const [focusField, setFocusField] =
-    React.useState<GarageCaseQuickFocus | null>(null);
-  if (!edit.editing && focusField !== null) setFocusField(null);
-  const handleQuickEdit = edit.onStart
-    ? (field: GarageCaseQuickFocus) => {
-        setFocusField(field);
+  const [classificationOpen, setClassificationOpen] = React.useState(false);
+  if (!edit.editing && classificationOpen) setClassificationOpen(false);
+  const editClassification = edit.onStart
+    ? () => {
+        setClassificationOpen(true);
         edit.onStart?.();
       }
     : undefined;
-
-  const sidePanel = (
-    financialsOnly: boolean,
-    part?: GarageCaseSidePanelPart,
-  ) =>
-    detail.data ? (
-      <GarageCaseSidePanel
-        part={part}
-        record={detail.data}
-        performance={performance}
-        financialsOnly={financialsOnly}
-        form={form}
-        headerEdit={
-          entry && {
-            origin: detail.data.origin,
-            draft: entry.draft.header,
-            errors: entry.errors?.header,
-            onChange: entry.onHeaderChange,
-          }
-        }
-        onQuickEdit={handleQuickEdit}
-        focusField={focusField}
-      />
-    ) : null;
 
   return (
     <>
@@ -198,7 +182,7 @@ export function CasesGarageDetailDrawer({
             ? buildGarageCaseEntryProgress(detail.data, entry)
             : undefined
         }
-        print={{ onPrint: printer.print }}
+        print={{ onPrint }}
         onOpenLinkedDocs={() => setLinkedDocsOpen(true)}
         onClone={onClone}
         onReconcile={
@@ -216,13 +200,20 @@ export function CasesGarageDetailDrawer({
           entryForm: entry,
           onRevert: onRevert && ((target) => void onRevert(target)),
           invoiceLines,
-          // Tab Chi tiết dùng cột phải 2-column có thể thu gọn/mở rộng; chỉ giữ Tổng kết ở footer cột trái.
-          entryAside: {
-            footer: sidePanel(false, "summary"),
-          },
+          configForm: form,
+          onEditClassification: editClassification,
+          classificationOpen,
+          internalPrint,
+          performance,
         })}
-        rightPanel={sidePanel(false, "detail-right")}
-        financialsRightPanel={sidePanel(true)}
+        financialsRightPanel={
+          detail.data && (
+            <GarageCaseFinancialsSidePanel
+              record={detail.data}
+              performance={performance}
+            />
+          )
+        }
       />
       <GarageCasePrintFrame printer={printer} PrintHeader={PrintHeader} />
       <GarageCaseCompletionNoteModal {...completionPrompt} />

@@ -240,6 +240,8 @@ export interface V2SidebarProps extends V2BaseProps<HTMLElement> {
 - Shell: `useV2ShellNavigate` (`src/core/components/layout/adapters/`) xử lý `onNavigate` và `onSectionOpen`, mở `/workflow?group=…` bằng `openAppPath`.
 - Ctrl+K: `V2SearchSection` có thêm `intent`; `appendIntentSearchItems` xếp câu "Tôi muốn…" sau menu, `useV2ShellSearchModal` mở trang quy trình kèm `intent`. Nội dung và quy tắc dữ liệu: skill `home` mục 5.
 
+- Mục "Quy trình" (id `workflow`, `landing: true`) ở nhóm đầu, giữa Trang chủ và Chờ duyệt, mở thẳng `/workflow` (sơ đồ toàn công ty). Như Trang chủ, mục này chỉ hiện khi người dùng có ít nhất một trang được phép và không làm trang mặc định.
+
 ### 4.3b. Mục "Chờ duyệt" và số đếm (`inbox`, `useV2ShellApprovals`)
 
 - `V2ShellNavItemDef.inbox` đánh dấu mục là hộp việc cần làm: `defaultPermittedPage.ts` bỏ qua khi chọn trang mặc định sau đăng nhập. `permission` của mục nhận mảng quyền, có một quyền là hiện.
@@ -400,6 +402,13 @@ cd erp/erp-web && bun run storybook
 - Mẫu hoàn chỉnh dùng dữ liệu giả: `src/v2/modules/finance-invoice/` (story `Use Cases/Tài chính & Hóa đơn/Hóa đơn (V2 module page)`). Không có global searchbox: mọi cột có header filter và sort (lọc qua `filterClientItems`/`sortClientItems`, khai báo ở `INVOICE_FILTER_COLUMNS`). Nút "Đồng bộ" là `toolbar.create` (split button, menu nhóm Tra cứu / Thao tác / Cấu hình).
 - Use case mô phỏng erp-invoice: `src/v2/modules/finance-invoice/pages/ErpInvoiceV2ModulePage.stories.tsx` (story `Use Cases/Tài chính & Hóa đơn/Hóa đơn (V2 module page)`).
 - Thành phần V2 thêm cho form và dashboard: atom `V2Switch`, `V2Textarea`, `V2Skeleton`, `V2Progress`, `V2NumberInput`, `V2CopyButton`, `V2Sparkline`; molecule `V2Combobox`, `V2DatePicker`/`V2DateRangePicker`, `V2EmptyState`, `V2FileUpload`, `V2SearchInput`, `V2Panel`, `V2ChartFrame`; organism `V2BarChart`/`V2LineChart`/`V2DonutChart`, `V2FilePreviewPanel`.
+
+### 4.6a. Tab gộp `groupWith`, `selectTab` và mục menu `hiddenWhen` (KINDU-6044)
+
+- `V2ModuleTabBase.groupWith`: tab có `groupWith: "<key tab khác>"` vẫn mở được bằng `?tab=<key>` nhưng không có chip riêng; chip của tab kia sáng thay. `V2ModulePage.hook.ts` trả `barTabs` và `barActiveKey` cho thanh chip. Dùng khi hai bảng là hai nguồn của cùng một việc (ví dụ phiếu dịch vụ Garage và OJ).
+- `useV2PageTabs().selectTab(key)`: đổi tab từ bên trong nội dung tab (bộ chọn nguồn, nút trên thẻ tổng quan), đi cùng đường với bấm chip nên URL và bộ lọc đã cất được xử lý như nhau.
+- `V2ShellNavItemDef.hiddenWhen`: ẩn mục menu khi người dùng CÓ quyền nêu ra, dùng cho mục đã thành tab của trang khác (ví dụ `garage-opex`). Menu bản cũ (`useV2AdaptedNavSections`) phải áp cùng điều kiện.
+- `redirectAppPath(fromPage, path)` (`core/config/appStore`): chuyển một URL cũ sang trang mới và đóng tab cũ trên shell.
 
 ### 4.7. Chuẩn Hóa Pill Tab và Text Trong Sub-Drawers/Tabs: `V2TabBar variant="sub"` & `V2Text`
 - **Master Barrel Import**: Luôn import các thành phần V2 dùng chung trực tiếp từ `@/v2/shared/components`:

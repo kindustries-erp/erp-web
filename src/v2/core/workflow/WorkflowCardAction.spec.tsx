@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { WorkflowCardAction } from "./WorkflowCardAction";
-import { widthFitZoom } from "./WorkflowCanvasFit";
+import { panExtent, wholeFitZoom, widthFitZoom } from "./WorkflowCanvasFit";
 
 describe("WorkflowCardAction", () => {
   it("là liên kết thật; bấm thường gọi onActivate và không tải lại trang", () => {
@@ -52,6 +52,18 @@ describe("WorkflowCardAction", () => {
   });
 });
 
+describe("wholeFitZoom", () => {
+  const frame = { width: 1800, height: 900 };
+  it("sơ đồ cao hơn khung thì thu nhỏ cho vừa chiều dọc", () => {
+    expect(wholeFitZoom(frame, { width: 1500, height: 1200 })).toBe(0.75);
+  });
+  it("không phóng quá cỡ gốc; chiều dọc chỉ thu tới 75%, chiều ngang tới mức tối thiểu", () => {
+    expect(wholeFitZoom(frame, { width: 900, height: 400 })).toBe(1);
+    expect(wholeFitZoom(frame, { width: 1500, height: 3000 }, 0.6)).toBe(0.75);
+    expect(wholeFitZoom(frame, { width: 3600, height: 3000 }, 0.6)).toBe(0.6);
+  });
+});
+
 describe("widthFitZoom", () => {
   it("vừa theo chiều ngang, giới hạn để chữ không quá nhỏ hoặc quá to", () => {
     expect(widthFitZoom(1350, 1500)).toBe(0.9);
@@ -62,5 +74,29 @@ describe("widthFitZoom", () => {
   it("sơ đồ tự đặt mức nhỏ nhất thì thu được tới mức đó", () => {
     expect(widthFitZoom(900, 1500, 0.6)).toBe(0.6);
     expect(widthFitZoom(975, 1500, 0.6)).toBe(0.65);
+  });
+});
+
+describe("panExtent", () => {
+  const bounds = { x: -20, y: -10, width: 1000, height: 600 };
+  it("sơ đồ lớn hơn khung thì vùng kéo đúng bằng sơ đồ", () => {
+    expect(panExtent(bounds, { width: 800, height: 400 }, 1, true)).toEqual([
+      [-20, -10],
+      [980, 590],
+    ]);
+  });
+  it("sơ đồ nhỏ hơn khung thì nới tới mép khung, neo mép trái và mép trên", () => {
+    expect(panExtent(bounds, { width: 1500, height: 900 }, 0.75, true)).toEqual(
+      [
+        [-20, -10],
+        [1980, 1190],
+      ],
+    );
+  });
+  it("bản canh giữa chỉ nới chiều dọc", () => {
+    expect(panExtent(bounds, { width: 1500, height: 900 }, 1)).toEqual([
+      [-20, -10],
+      [980, 890],
+    ]);
   });
 });

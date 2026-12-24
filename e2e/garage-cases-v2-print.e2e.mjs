@@ -1,7 +1,7 @@
 // E2E menu In báo giá theo trạng thái phiếu dịch vụ Garage V2 (/cases-garage). Chỉ đọc, không ghi DB.
 // Tự chọn 4 phiếu qua API: chưa hoàn thành và Hoàn thành, mỗi loại một xe bảo hiểm và một xe không bảo hiểm.
 // A. Menu: chưa hoàn thành có Báo giá sửa chữa, Xuất Excel báo giá, Lợi nhuận dự kiến; Hoàn thành (xe
-//    bảo hiểm và xe thường) có Quyết toán lệnh, Xuất Excel quyết toán, Lợi nhuận dự kiến.
+//    bảo hiểm và xe thường) có thêm Quyết toán lệnh, Xuất Excel quyết toán.
 // B. Báo giá xe không bảo hiểm: mẫu hai nhóm hạng mục, số tiền bằng chữ.
 // C. Báo giá xe bảo hiểm: có KHTT/BHTT, dịch vụ trên phụ tùng dưới, tổng BH trả khớp API; Excel cùng mẫu.
 // D. Quyết toán lệnh, Lợi nhuận dự kiến dựng được; Excel quyết toán tải từ menu cùng số với bản in.
@@ -67,6 +67,22 @@ const pick = async (completed, insurance) => {
       detail.services?.some((line) => !line.externalDeletedAt)
     )
       return detail;
+  }
+  return null;
+};
+/** Đã đủ giá vốn: còn thiếu thì Lợi nhuận dự kiến mở modal nhập chứ không in. */
+const isCosted = (c) =>
+  c.services
+    .filter((line) => !line.externalDeletedAt)
+    .every((line) =>
+      line.productTypeCode === "DV"
+        ? !line.isOutsourced || line.outsourceCost !== null
+        : line.partsCost !== null,
+    );
+const pickCosted = async () => {
+  for (const c of listed.filter((c) => c.status === "COMPLETED").slice(0, 40)) {
+    const detail = await get(`/api/v2/cases-garage/${c.id}`);
+    if (detail.services?.length && isCosted(detail)) return detail;
   }
   return null;
 };
@@ -185,6 +201,8 @@ try {
   };
 
   const DONE = [
+    "Báo giá sửa chữa",
+    "Xuất Excel báo giá",
     "Quyết toán lệnh",
     "Xuất Excel quyết toán",
     "Lợi nhuận dự kiến",
@@ -322,6 +340,16 @@ try {
       ) && res.ok,
       `${donePlain.totalAmountWithTax} / ${res.status}`,
     );
+  }
+
+  const costed = await pickCosted();
+  check(
+    "D0 có phiếu đủ giá vốn để in lợi nhuận",
+    Boolean(costed),
+    costed?.caseCode,
+  );
+  if (costed) {
+    await openCase(costed);
     const text = await printKind(
       "Lợi nhuận dự kiến",
       "garage-expected-profit-print-sheet",

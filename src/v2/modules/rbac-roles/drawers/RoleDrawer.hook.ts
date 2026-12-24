@@ -26,6 +26,7 @@ import {
   type RolePermissionMeta,
 } from "./RoleDrawer.helper";
 import { fetchRoleDrawerData } from "./RoleDrawer.load";
+import { useRoleDrawerBranchScope } from "./RoleDrawer.branchScope.hook";
 
 export interface RoleDrawerProps {
   open: boolean;
@@ -58,6 +59,7 @@ export function useRoleDrawer(props: RoleDrawerProps) {
   const [errorField, setErrorField] = React.useState<string | null>(null);
   const [showDiscardConfirm, setShowDiscardConfirm] = React.useState(false);
 
+  const branchScope = useRoleDrawerBranchScope(props.open);
   const creating = !props.recordId;
   const viewing = mode === "view" && !creating;
 
@@ -76,12 +78,13 @@ export function useRoleDrawer(props: RoleDrawerProps) {
       setPermMap(data.permMap);
       setInitialPermMap(data.permMap);
       setPermMeta(data.permMeta);
+      branchScope.load(data.permMeta.conditions);
       setSelectedUserIds(data.userIds);
       setInitialUserIds(data.userIds);
     } finally {
       setLoading(false);
     }
-  }, [props.open, props.recordId]);
+  }, [props.open, props.recordId, branchScope.load]);
 
   React.useEffect(() => {
     loadData();
@@ -117,7 +120,7 @@ export function useRoleDrawer(props: RoleDrawerProps) {
         await Promise.all([
           rolesV2Api.savePermissions(
             roleId,
-            serializePermissionsMap(permMap, permMeta),
+            branchScope.apply(serializePermissionsMap(permMap, permMeta)),
           ),
           rolesV2Api.saveUsers(roleId, selectedUserIds),
         ]);
@@ -148,6 +151,7 @@ export function useRoleDrawer(props: RoleDrawerProps) {
     () =>
       isRoleFormDirty(form, initialForm) ||
       !arePermissionMapsEqual(permMap, initialPermMap) ||
+      branchScope.dirty ||
       !areUserIdListsEqual(selectedUserIds, initialUserIds),
     [
       form,
@@ -156,6 +160,7 @@ export function useRoleDrawer(props: RoleDrawerProps) {
       initialPermMap,
       selectedUserIds,
       initialUserIds,
+      branchScope.dirty,
     ],
   );
 
@@ -168,8 +173,9 @@ export function useRoleDrawer(props: RoleDrawerProps) {
     setForm(initialForm);
     setPermMap(initialPermMap);
     setSelectedUserIds(initialUserIds);
+    branchScope.reset();
     setErrorField(null);
-  }, [initialForm, initialPermMap, initialUserIds]);
+  }, [initialForm, initialPermMap, initialUserIds, branchScope.reset]);
 
   const cancelEdit = React.useCallback(() => {
     if (creating) {
@@ -205,6 +211,7 @@ export function useRoleDrawer(props: RoleDrawerProps) {
     permMap,
     setPermMap,
     isWildcard: permMeta.isWildcard,
+    branchScopeContext: branchScope.context,
     resources,
     selectedUserIds,
     setSelectedUserIds,

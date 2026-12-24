@@ -16,6 +16,7 @@ export type PageKey =
   | "posting-rules-finance"
   | "journal-entries-finance"
   | "financial-statements-finance"
+  | "invoice-debts-finance"
   | "receivables"
   | "payables"
   | "invoice-debts"

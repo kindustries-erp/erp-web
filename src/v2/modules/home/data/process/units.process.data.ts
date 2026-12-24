@@ -10,7 +10,10 @@ export const VINFAST_PROCESS: SectionProcessDef = {
     {
       id: "parts",
       status: "available",
-      cards: [{ id: "vinfast-parts-stock", department: "parts" }],
+      cards: [
+        { id: "vinfast-parts-stock", tab: "oto", department: "parts" },
+        { id: "vinfast-parts-stock", tab: "xemay", department: "parts" },
+      ],
     },
     {
       id: "handover",

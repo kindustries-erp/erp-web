@@ -16,14 +16,14 @@ const draft = (o: Partial<GarageCaseEinvoiceDraft>): GarageCaseEinvoiceDraft =>
   }) as GarageCaseEinvoiceDraft;
 
 describe("isGarageCaseEinvoiceEligible", () => {
-  it("chỉ phiếu kết thúc và muốn xuất hóa đơn", () => {
+  it("chỉ cần muốn xuất hóa đơn, trạng thái nào cũng được trừ đã hủy", () => {
     const quoteDetail = { wantsInvoice: true };
     expect(
       isGarageCaseEinvoiceEligible({ status: "COMPLETED", quoteDetail }),
     ).toBe(true);
     expect(
       isGarageCaseEinvoiceEligible({ status: "IN_PROGRESS", quoteDetail }),
-    ).toBe(false);
+    ).toBe(true);
     expect(
       isGarageCaseEinvoiceEligible({ status: "CANCELLED", quoteDetail }),
     ).toBe(false);

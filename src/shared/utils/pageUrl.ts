@@ -48,6 +48,7 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "posting-rules-finance",
   "journal-entries-finance",
   "financial-statements-finance",
+  "invoice-debts-finance",
   "email-inbox",
   "settings-bank",
   "settings-cash-fund",

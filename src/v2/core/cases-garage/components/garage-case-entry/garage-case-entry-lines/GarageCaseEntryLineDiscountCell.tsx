@@ -1,4 +1,4 @@
-import { V2NumberInput } from "@/v2/shared/components";
+import { V2NumberInput, V2Stack } from "@/v2/shared/components";
 import { formatQuoteNumber } from "../../garage-case-quote";
 
 export interface GarageCaseEntryLineDiscountCellProps {
@@ -38,6 +38,7 @@ export function GarageCaseEntryLineDiscountCell({
       <V2NumberInput
         aria-label={label}
         placeholder="%"
+        showCalculator={false}
         sizeVariant="xs"
         min={0}
         max={100}
@@ -64,5 +65,57 @@ export function GarageCaseEntryLineDiscountCell({
       value={amount}
       onValueChange={onChange}
     />
+  );
+}
+
+export interface GarageCaseEntryLineDiscountPairProps extends Omit<
+  GarageCaseEntryLineDiscountCellProps,
+  "mode" | "label"
+> {
+  rateLabel: string;
+  amountLabel: string;
+}
+
+/** Chiết khấu dòng trong bảng gọn: ô % và ô tiền nằm chung một cột; khi xem là một dòng `% · tiền`. */
+export function GarageCaseEntryLineDiscountPair({
+  rateLabel,
+  amountLabel,
+  ...props
+}: GarageCaseEntryLineDiscountPairProps) {
+  if (!props.editing) {
+    if (!props.amount) return "—";
+    return (
+      <>
+        <GarageCaseEntryLineDiscountCell
+          {...props}
+          mode="rate"
+          label={rateLabel}
+        />
+        {" · "}
+        <GarageCaseEntryLineDiscountCell
+          {...props}
+          mode="amount"
+          label={amountLabel}
+        />
+      </>
+    );
+  }
+  return (
+    <V2Stack gap="none" className="flex-row gap-1">
+      <div className="w-11 shrink-0">
+        <GarageCaseEntryLineDiscountCell
+          {...props}
+          mode="rate"
+          label={rateLabel}
+        />
+      </div>
+      <div className="min-w-0 flex-1">
+        <GarageCaseEntryLineDiscountCell
+          {...props}
+          mode="amount"
+          label={amountLabel}
+        />
+      </div>
+    </V2Stack>
   );
 }

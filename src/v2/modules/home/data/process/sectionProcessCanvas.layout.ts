@@ -5,17 +5,22 @@ import {
   type WorkflowCanvasTone,
 } from "@/v2/core/workflow";
 import type { SectionProcessCard } from "./buildSectionProcess";
+import { findPageTabByKey, pageTabLabelKey } from "./pageTabs.data";
 
 export const PROCESS_HEADER_WIDTH = 100;
+/** Đầu hàng khi hàng là bước: tên bước dài hơn tên phòng ban. */
+export const PROCESS_STEP_HEADER_WIDTH = 132;
+/** Cột phòng ban rộng hơn cột bước: mũi tên đi dọc cần khe giữa hai cột thẻ. */
+export const PROCESS_DEPARTMENT_COLUMN_WIDTH = WORKFLOW_NODE_WIDTH + 64;
 const HEADER_HEIGHT = 48;
 /** Hẹp hơn Trang chủ (260) để bảy cột hiện trọn trên màn hình laptop. */
 const COLUMN_WIDTH = WORKFLOW_NODE_WIDTH + 16;
 /** Mức phóng nhỏ nhất khi vừa chiều ngang: 1366px kèm menu bên vẫn thấy đủ bảy cột. */
 export const PROCESS_FIT_MIN_ZOOM = 0.6;
 export const PROCESS_CARD_HEIGHT = 64;
-const ROW_HEIGHT = PROCESS_CARD_HEIGHT + 44;
-const LANE_GAP = 12;
-const PAD_X = (COLUMN_WIDTH - WORKFLOW_NODE_WIDTH) / 2;
+/** Hàng sát hơn Trang chủ (108). Không hạ dưới 92: bộ dẫn mũi tên cần khe giữa hai hàng thẻ. */
+const ROW_HEIGHT = PROCESS_CARD_HEIGHT + 28;
+const LANE_GAP = 8;
 const PAD_Y = (ROW_HEIGHT - PROCESS_CARD_HEIGHT) / 2;
 
 export const SOURCES_COLUMN = "sources";
@@ -25,10 +30,13 @@ export const processText = (
   fallback: string,
 ): WorkflowCanvasText => ({ key: `v2.home.process.${key}`, fallback });
 
-export const cardTitle = (card: SectionProcessCard): WorkflowCanvasText => ({
-  key: card.target.labelKey,
-  fallback: card.target.fallback,
-});
+/** Thẻ của một tab đã khai báo trong `PAGE_TABS` thì mang tên tab, không thì tên trang. */
+export const cardTitle = (card: SectionProcessCard): WorkflowCanvasText => {
+  const tab = findPageTabByKey(card.target.id, card.tab);
+  return tab
+    ? { key: pageTabLabelKey(tab), fallback: tab.fallback }
+    : { key: card.target.labelKey, fallback: card.target.fallback };
+};
 
 type Nodes = WorkflowCanvasDefinition["nodes"];
 type Node = Nodes[number];
@@ -56,14 +64,16 @@ export function spreadAcross(
   return cells;
 }
 
-/** Đặt tọa độ cho lane, cột và thẻ: hàng cách nhau 108 như Trang chủ. */
+/** Đặt tọa độ cho lane, cột và thẻ. */
 export function layoutProcessCanvas(
   columnDefs: { id: string; title: WorkflowCanvasText }[],
   laneDrafts: ProcessLaneDraft[],
+  headerWidth = PROCESS_HEADER_WIDTH,
+  columnWidth = COLUMN_WIDTH,
 ): Pick<WorkflowCanvasDefinition, "lanes" | "columns" | "nodes"> {
-  const width = PROCESS_HEADER_WIDTH + COLUMN_WIDTH * columnDefs.length;
-  const columnX = (index: number) =>
-    PROCESS_HEADER_WIDTH + COLUMN_WIDTH * index;
+  const width = headerWidth + columnWidth * columnDefs.length;
+  const columnX = (index: number) => headerWidth + columnWidth * index;
+  const padX = (columnWidth - WORKFLOW_NODE_WIDTH) / 2;
   const lanes: WorkflowCanvasDefinition["lanes"] = [];
   const nodes: Nodes = [];
   let y = HEADER_HEIGHT + LANE_GAP;
@@ -77,7 +87,7 @@ export function layoutProcessCanvas(
       title: lane.title,
       tone: lane.tone,
       headerSide: "left",
-      headerWidth: PROCESS_HEADER_WIDTH,
+      headerWidth,
       x: 0,
       y,
       width,
@@ -87,7 +97,7 @@ export function layoutProcessCanvas(
       cell.forEach((draft, row) =>
         nodes.push({
           ...draft,
-          x: columnX(column) + PAD_X,
+          x: columnX(column) + padX,
           y: y + row * ROW_HEIGHT + PAD_Y,
         }),
       ),
@@ -102,7 +112,7 @@ export function layoutProcessCanvas(
       ...column,
       x: columnX(index),
       y: 0,
-      width: COLUMN_WIDTH,
+      width: columnWidth,
       height: y - LANE_GAP,
     })),
   };

@@ -1,5 +1,7 @@
 import * as React from "react";
+import { ArrowUpRight } from "lucide-react";
 import {
+  activateOnPlainClick,
   WorkflowCardOverlay,
   type WorkflowCardActions,
 } from "@/v2/core/workflow";
@@ -30,7 +32,19 @@ export const CompanyFlowPageMobile: React.FC<CompanyFlowPageMobileProps> = ({
           weight="semibold"
           className="mb-1.5 uppercase"
         >
-          {group.title}
+          {group.action ? (
+            <a
+              href={group.action.href}
+              aria-label={group.action.label}
+              onClick={(event) => activateOnPlainClick(event, group.action!)}
+              className="inline-flex items-center gap-1 underline-offset-4 hover:underline"
+            >
+              {group.title}
+              <ArrowUpRight aria-hidden className="h-3 w-3" />
+            </a>
+          ) : (
+            group.title
+          )}
         </V2Text>
         <ul className="list-none space-y-1.5 p-0">
           {group.rows.map((row) => {
@@ -39,9 +53,10 @@ export const CompanyFlowPageMobile: React.FC<CompanyFlowPageMobileProps> = ({
             return (
               <li
                 key={row.id}
+                aria-disabled={action?.locked || undefined}
                 className={cn(
                   "relative flex min-h-12 items-center gap-3 rounded-md border border-border bg-card py-2 pl-3 pr-8",
-                  action?.locked && "opacity-50",
+                  action?.locked && "cursor-not-allowed opacity-50",
                 )}
               >
                 {Icon && (

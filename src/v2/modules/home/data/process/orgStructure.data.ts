@@ -4,6 +4,11 @@ import type { WorkflowCanvasTone } from "@/v2/core/workflow";
 export interface OrgCardDef {
   id: string;
   v2Id?: string;
+  /**
+   * Mở trang ở một tab cụ thể: id tab trong `PAGE_TABS` của trang đích. Sơ đồ công ty giữ mỗi
+   * trang một thẻ; thẻ tách theo tab nằm ở quy trình chi tiết của phòng ban hoặc đơn vị.
+   */
+  tabs?: string[];
 }
 
 /** Phòng ban của công ty; tên ở `v2.home.company.org.departments.<id>`. */
@@ -21,9 +26,24 @@ export interface OrgUnitDepartmentDef {
   /** Dùng chung bộ tên với phòng ban công ty (`departments.<id>`). */
   id: string;
   card: OrgCardDef;
+  /**
+   * Cột phòng ban công ty mà bộ phận này thuộc về trên sơ đồ (id trong `ORG_DEPARTMENTS`).
+   * Bộ phận ở cột Kế toán đứng dưới thẻ sổ của đơn vị và hạch toán qua thẻ sổ đó.
+   */
+  column: string;
+  /** Phân hệ tổng của công ty mà trang này là bản riêng của đơn vị (id thẻ trong cột đó). */
+  parent?: string;
   /** Ghi chú ngắn trên thẻ, khóa `v2.home.company.org.notes.<note>`. */
   note?: string;
+  /**
+   * Cách đơn vị dùng phân hệ này. `own` (mặc định): trang riêng của đơn vị. `branch`: trang
+   * chung của công ty, mở kèm `?branch=<branchNo>` để chỉ thấy dữ liệu của chi nhánh; dữ liệu
+   * là một bảng nên nhập ở đâu bên kia cũng thấy. `planned`: chưa có bản theo đơn vị, thẻ khóa.
+   */
+  scope?: OrgUnitScope;
 }
+
+export type OrgUnitScope = "own" | "branch" | "planned";
 
 /**
  * Đơn vị con: vận hành như một công ty con gắn với một chi nhánh, có quy trình riêng và
@@ -43,6 +63,12 @@ export interface OrgUnitDef {
 
 /** Nhóm menu của kế toán công ty: nhận chứng từ của mọi phòng ban và đơn vị. */
 export const ORG_ACCOUNTING_SECTION = "sec-accounting";
+/** Cột Kế toán: một phòng ban như các phòng ban khác, mỗi hàng có thẻ sổ của hàng đó ở đầu ô. */
+export const ORG_ACCOUNTING_COLUMN = "accounting";
+/** Cột Ban giám đốc: nơi duyệt chứng từ và xem báo cáo để ra quyết định. */
+export const ORG_MANAGEMENT_COLUMN = "management";
+/** Trang hộp duyệt chung. */
+export const ORG_APPROVALS_CARD = "approvals";
 
 /** Nhóm menu không thuộc dòng chảy nghiệp vụ nên không cần xếp vào phòng ban nào. */
 export const ORG_OUTSIDE_SECTIONS = [
@@ -74,16 +100,6 @@ export const ORG_DEPARTMENTS: readonly OrgDepartmentDef[] = [
     ],
   },
   {
-    id: "production",
-    tone: "gold",
-    sectionIds: ["sec-manufacturing"],
-    cards: [
-      { id: "erp-bom" },
-      { id: "erp-production" },
-      { id: "erp-finished-goods" },
-    ],
-  },
-  {
     id: "inventory",
     tone: "teal",
     sectionIds: ["sec-inventory"],
@@ -94,11 +110,61 @@ export const ORG_DEPARTMENTS: readonly OrgDepartmentDef[] = [
     ],
   },
   {
+    id: "production",
+    tone: "gold",
+    sectionIds: ["sec-manufacturing"],
+    cards: [
+      { id: "erp-bom" },
+      { id: "erp-production" },
+      { id: "erp-finished-goods" },
+    ],
+  },
+  {
     id: "hr",
     tone: "slate",
     sectionIds: [],
     cards: [{ id: "employees-management" }],
   },
+  {
+    id: ORG_ACCOUNTING_COLUMN,
+    tone: "violet",
+    sectionIds: [ORG_ACCOUNTING_SECTION],
+    cards: [
+      {
+        id: "erp-invoices",
+        v2Id: "invoices-v2",
+      },
+      { id: "cashflow-management" },
+      { id: "invoice-debts" },
+      { id: "journal-entry", v2Id: "journal-entries-finance" },
+      {
+        id: "financial-statements-finance",
+      },
+    ],
+  },
+  {
+    id: ORG_MANAGEMENT_COLUMN,
+    tone: "slate",
+    sectionIds: [],
+    cards: [
+      { id: ORG_APPROVALS_CARD },
+      { id: "financial-statements-finance", tabs: ["b02"] },
+    ],
+  },
+];
+
+/**
+ * Bước trình Ban giám đốc duyệt trên sơ đồ: chỉ đề nghị mua hàng, dịch vụ và phiếu chi. Ban
+ * giám đốc không duyệt hạch toán (bút toán do kế toán duyệt), nên không có Nhật ký chung ở đây.
+ * `scope` là `company` hoặc id đơn vị con; `card` là trang chứa chứng từ cần duyệt.
+ */
+export const ORG_APPROVAL_SOURCES: readonly {
+  scope: string;
+  card: string;
+  tab?: string;
+}[] = [
+  { scope: "garage", card: "garage-procurement" },
+  { scope: "garage", card: "cashflow-garage" },
 ];
 
 /**
@@ -113,11 +179,62 @@ export const ORG_UNITS: readonly OrgUnitDef[] = [
     sectionId: "sec-garage",
     processGroup: "garage",
     departments: [
-      { id: "service", card: { id: "cases-garage" } },
-      { id: "purchasing", card: { id: "garage-procurement" } },
-      { id: "inventory", card: { id: "garage-stock-vouchers" } },
-      { id: "finance", card: { id: "cashflow-garage" } },
-      { id: "care", card: { id: "garage-customer-care" } },
+      {
+        id: "service",
+        card: {
+          id: "cases-garage",
+        },
+        column: "sales",
+        parent: "erp-sales-orders",
+      },
+      {
+        id: "purchasing",
+        card: {
+          id: "garage-procurement",
+        },
+        column: "purchasing",
+        parent: "purchasing",
+      },
+      {
+        id: "inventory",
+        card: { id: "garage-stock-vouchers" },
+        column: "inventory",
+        parent: "erp-inventory-vouchers",
+      },
+      {
+        id: "finance",
+        card: {
+          id: "cashflow-garage",
+        },
+        column: ORG_ACCOUNTING_COLUMN,
+      },
+      {
+        id: "care",
+        card: {
+          id: "garage-customer-care",
+        },
+        column: "sales",
+        parent: "after-sales",
+      },
+      {
+        id: "production",
+        card: { id: "erp-production" },
+        column: "production",
+        scope: "planned",
+      },
+      {
+        id: "hr",
+        card: { id: "employees-management" },
+        column: "hr",
+        parent: "employees-management",
+        scope: "branch",
+      },
+      {
+        id: ORG_MANAGEMENT_COLUMN,
+        card: { id: ORG_APPROVALS_CARD },
+        column: ORG_MANAGEMENT_COLUMN,
+        parent: ORG_APPROVALS_CARD,
+      },
     ],
   },
   {
@@ -126,7 +243,52 @@ export const ORG_UNITS: readonly OrgUnitDef[] = [
     tone: "teal",
     sectionId: "sec-vinfast",
     processGroup: "vinfast",
-    departments: [{ id: "parts", card: { id: "vinfast-parts-stock" } }],
+    departments: [
+      {
+        id: "sales",
+        card: { id: "erp-sales-orders" },
+        column: "sales",
+        scope: "planned",
+      },
+      {
+        id: "purchasing",
+        card: { id: "purchasing" },
+        column: "purchasing",
+        scope: "planned",
+      },
+      {
+        id: "parts",
+        card: { id: "vinfast-parts-stock" },
+        column: "inventory",
+        parent: "erp-inventory-stock",
+      },
+      {
+        id: "finance",
+        card: { id: "cashflow-management" },
+        column: ORG_ACCOUNTING_COLUMN,
+        parent: "cashflow-management",
+        scope: "branch",
+      },
+      {
+        id: "production",
+        card: { id: "erp-production" },
+        column: "production",
+        scope: "planned",
+      },
+      {
+        id: "hr",
+        card: { id: "employees-management" },
+        column: "hr",
+        parent: "employees-management",
+        scope: "branch",
+      },
+      {
+        id: ORG_MANAGEMENT_COLUMN,
+        card: { id: ORG_APPROVALS_CARD },
+        column: ORG_MANAGEMENT_COLUMN,
+        scope: "planned",
+      },
+    ],
   },
   {
     id: "lvl",
@@ -134,8 +296,44 @@ export const ORG_UNITS: readonly OrgUnitDef[] = [
     tone: "violet",
     processGroup: "lvl",
     departments: [
-      { id: "sales", card: { id: "erp-sales-orders" }, note: "noInvoice" },
-      { id: "hr", card: { id: "employees-management" } },
+      {
+        id: "sales",
+        card: { id: "erp-sales-orders" },
+        column: "sales",
+        parent: "erp-sales-orders",
+        note: "noInvoice",
+      },
+      {
+        id: "purchasing",
+        card: { id: "purchasing" },
+        column: "purchasing",
+        scope: "planned",
+      },
+      {
+        id: "inventory",
+        card: { id: "erp-inventory-vouchers" },
+        column: "inventory",
+        scope: "planned",
+      },
+      {
+        id: "production",
+        card: { id: "erp-production" },
+        column: "production",
+        scope: "planned",
+      },
+      {
+        id: "hr",
+        card: { id: "employees-management" },
+        column: "hr",
+        parent: "employees-management",
+        scope: "branch",
+      },
+      {
+        id: ORG_MANAGEMENT_COLUMN,
+        card: { id: ORG_APPROVALS_CARD },
+        column: ORG_MANAGEMENT_COLUMN,
+        scope: "planned",
+      },
     ],
   },
 ];

@@ -23,6 +23,8 @@ export interface ProcurementOrderFormValue {
   supplierName: string;
   remarks: string;
   supplierInvoiceNo: string;
+  /** Hóa đơn mua vào đã chọn; bỏ trống (undefined) ở luồng không có ô chọn hóa đơn. */
+  supplierInvoiceId?: string | null;
   /** PR nguồn; null khi đơn lập trực tiếp */
   requestId: string | null;
   lines: ProcurementLineFormValue[];
@@ -74,6 +76,7 @@ export const toOrderCreatePayload = (form: ProcurementOrderFormValue) => ({
   supplierId: form.supplierId ?? undefined,
   supplierName: form.supplierName.trim() || undefined,
   supplierInvoiceNo: form.supplierInvoiceNo.trim() || undefined,
+  supplierInvoiceId: form.supplierInvoiceId ?? undefined,
   requestId: form.requestId ?? undefined,
   remarks: form.remarks.trim() || undefined,
   lines: form.lines.map(toOrderLinePayload),
@@ -99,6 +102,9 @@ export const toOrderHeaderPayload = (
   supplierName: trimOrNull(form.supplierName),
   remarks: trimOrNull(form.remarks),
   supplierInvoiceNo: trimOrNull(form.supplierInvoiceNo),
+  ...(form.supplierInvoiceId !== undefined
+    ? { supplierInvoiceId: form.supplierInvoiceId }
+    : {}),
 });
 
 const dateOnly = (value: string | null | undefined): string =>
@@ -115,6 +121,7 @@ export const orderFormFromDetail = (
   supplierName: detail.supplierName ?? "",
   remarks: detail.remarks ?? "",
   supplierInvoiceNo: detail.supplierInvoiceNo ?? "",
+  supplierInvoiceId: detail.supplierInvoiceId,
   requestId: detail.requestId,
   lines: detail.lines.length
     ? detail.lines.map(procurementLineFromDetail)

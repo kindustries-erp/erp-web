@@ -2,6 +2,7 @@ import axios, { AxiosError, type AxiosAdapter } from "axios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
 import { useV2DocumentDependencyStore } from "@/v2/shared/stores/useV2DocumentDependencyStore";
+import { useV2PageBranchScopeStore } from "@/v2/shared/stores/useV2PageBranchScopeStore";
 import { v2HttpClient } from "./v2HttpClient";
 
 const reply = (
@@ -38,6 +39,27 @@ describe("v2HttpClient", () => {
     expect(adapter.mock.calls[0][0].headers.Authorization).toBe(
       "Bearer old-token",
     );
+  });
+
+  it("trang đang khóa chi nhánh: API dùng chung bảng nhận header, request cần đủ dữ liệu thì không", async () => {
+    useV2PageBranchScopeStore.setState({ branchId: "id-dt" });
+    const adapter = vi.fn((config) => reply(config, 200));
+    await v2HttpClient.get("/api/v2/branches", { adapter });
+    await v2HttpClient.get("/api/v2/branches", {
+      adapter,
+      headers: { "x-erp-branch-strict": "0" },
+    });
+    await v2HttpClient.get("/api/v2/notifications", { adapter });
+    useV2PageBranchScopeStore.setState({ branchId: null });
+
+    const [scoped, unscoped, other] = adapter.mock.calls.map(
+      ([config]) => config.headers,
+    );
+    expect(scoped.get("x-erp-branch-id")).toBe("id-dt");
+    expect(scoped.get("x-erp-branch-strict")).toBe("1");
+    expect(unscoped.has("x-erp-branch-id")).toBe(false);
+    expect(unscoped.get("x-erp-branch-strict")).toBe("0");
+    expect(other.has("x-erp-branch-id")).toBe(false);
   });
 
   it("refreshes once on 401 and retries the request with the new token", async () => {

@@ -87,6 +87,21 @@ try {
     .first();
   await drawer.waitFor({ timeout: 40000 });
   const field = (label) => drawer.locator(`[aria-label="${label}"]`).first();
+  // Ô ít nhập nằm trong drawer "Thông tin khác" mở đè lên phiếu.
+  const more = page.getByTestId("garage-case-entry-more");
+  const openMore = async () => {
+    await drawer.getByRole("button", { name: /^Thông tin khác(?!h)/ }).click();
+    await more.waitFor();
+  };
+  const closeMore = async () => {
+    await page
+      .getByRole("button", { name: "Xong", exact: true })
+      .last()
+      .click();
+    await more.waitFor({ state: "hidden" });
+  };
+  const moreValue = (label) =>
+    more.locator(`[aria-label="${label}"]`).first().inputValue();
 
   // B. gõ biển bỏ dấu → gợi ý
   const plate = field("Biển số xe");
@@ -121,7 +136,8 @@ try {
   await page.waitForTimeout(800);
   const plateVal = await plate.inputValue();
   const nameVal = await field("Khách hàng").inputValue();
-  const codeVal = await field("Mã khách hàng").inputValue();
+  await openMore();
+  const codeVal = await moreValue("Mã khách hàng");
   check(
     "C1 biển số theo phiếu cũ",
     plateVal === target.licensePlate.trim(),
@@ -137,10 +153,11 @@ try {
     codeVal === (prevRecord.customerCode ?? ""),
     codeVal,
   );
-  const km = await field("Số km").inputValue();
-  const prevKm = await field("Số km lần trước").inputValue();
+  const km = await moreValue("Số km");
+  const prevKm = await moreValue("Số km lần trước");
   check("C4 không chép số km", km === "" && prevKm === "", `${km}|${prevKm}`);
   await shot(page, "C-picked");
+  await closeMore();
 } catch (err) {
   await shot(page, "error");
   check("lỗi không mong đợi", false, err instanceof Error ? err.message : err);
