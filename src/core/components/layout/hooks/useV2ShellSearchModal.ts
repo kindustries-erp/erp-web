@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import type { PageKey } from "@/shared/types";
 import type { V2SearchItem } from "@/v2/shared/components";
-import { openSectionProcess } from "../adapters/useV2ShellNavigate";
+import {
+  openSectionProcess,
+  openShellNavItem,
+} from "../adapters/useV2ShellNavigate";
 
 interface UseV2ShellSearchModalOptions {
   handleTabSelect: (instanceId: string) => void;
@@ -37,7 +40,7 @@ export function useV2ShellSearchModal({
       } else if (item.section === "open-tab" && item.instanceId) {
         handleTabSelect(item.instanceId);
       } else {
-        navigate(item.id as PageKey);
+        openShellNavItem(item.id, navigate);
       }
       setOpen(false);
     },

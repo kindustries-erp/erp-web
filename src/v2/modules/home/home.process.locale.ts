@@ -97,7 +97,7 @@ export const homeProcessVi = {
       },
       handover: {
         title: "Về kế toán công ty",
-        desc: "Hóa đơn của VinFast vào sổ kế toán công ty theo chi nhánh Đào Trí.",
+        desc: "Hóa đơn, sao kê và bút toán nhập ở nhóm Đào Trí nằm chung bảng với kế toán công ty, gắn chi nhánh Đào Trí.",
       },
     },
   },
@@ -309,7 +309,7 @@ export const homeProcessEn: typeof homeProcessVi = {
       },
       handover: {
         title: "To company accounting",
-        desc: "VinFast invoices enter the company books under the Dao Tri branch.",
+        desc: "Invoices, statements and journal entries entered in the Dao Tri group share the company tables, tagged with the Dao Tri branch.",
       },
     },
   },

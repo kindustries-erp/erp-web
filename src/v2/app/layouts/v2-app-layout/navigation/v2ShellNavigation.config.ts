@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import type { V2SidebarItem } from "@/v2/shared/components/organisms/v2-sidebar";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
+import { buildV2BranchNavId } from "@/v2/shared/types/v2-nav.type";
 import type { V2PermissionRequirement } from "@/v2/shared/utils/v2PermissionCheck";
 import { APPROVAL_INBOX_PERMISSIONS } from "@/v2/modules/approvals-inbox/data/approvalPermissions";
 
@@ -53,6 +54,11 @@ export interface V2ShellNavItemDef {
   personalOnly?: boolean;
   /** Trang chủ: không cần quyền riêng, chỉ hiện khi người dùng có ít nhất một trang được phép */
   landing?: boolean;
+  /**
+   * Ẩn mục khi quyền của người dùng trên tài nguyên này bị giới hạn chi nhánh: họ dùng mục cùng
+   * trang trong nhóm đơn vị của mình (ví dụ nhóm Đào Trí), không vào bản toàn công ty.
+   */
+  hiddenWhenBranchRestricted?: V2ErpResource;
   /** Đánh dấu mục phiên bản V2 để chèn divider ngăn cách với V1 trong menu */
   isV2?: boolean;
   /** Hộp việc cần xử lý: có trên menu nhưng không làm trang mặc định khi tìm trang đầu tiên được phép */
@@ -78,6 +84,87 @@ const CUSTOM_FIELDS_PERMS: V2PermissionRequirement = [
   { collection: V2ErpResource.INVENTORY_ITEMS, action: V2ErpAction.READ },
   { collection: V2ErpResource.INVENTORY_VOUCHERS, action: V2ErpAction.READ },
 ];
+
+/** Mã kèm mã số chi nhánh Đào Trí (`code` + `branch_no`), cùng cách sơ đồ công ty gọi đơn vị. */
+export const DAO_TRI_BRANCH = "ĐT02";
+
+const read = (collection: V2ErpResource) => ({
+  collection,
+  action: V2ErpAction.READ,
+});
+
+/** Mã kèm mã số chi nhánh Phổ Quang, chi nhánh của nhóm Garage. */
+export const GARAGE_BRANCH = "PQ01";
+
+const branchItem =
+  (branch: string) =>
+  (
+    page: string,
+    labelKey: string,
+    fallback: string,
+    icon: V2SidebarItem["icon"],
+    permission: V2PermissionRequirement,
+  ): V2ShellNavItemDef => ({
+    id: buildV2BranchNavId(branch, page),
+    labelKey,
+    fallback,
+    icon,
+    href: `/${page}?branch=${branch}`,
+    isV2: true,
+    permission,
+  });
+
+/**
+ * Trang dùng chung bảng với kế toán tổng, mở kèm chi nhánh của nhóm: nhập ở đây thì kế toán tổng
+ * thấy, kế toán tổng nhập có gán chi nhánh đó thì ở đây cũng thấy.
+ * Công nợ chưa có ở đây: trang trên shell còn là bản V1, chưa gửi chi nhánh.
+ */
+const branchItems = (branch: string): V2ShellNavItemDef[] => {
+  const item = branchItem(branch);
+  return [
+    item(
+      "employees-management",
+      "v2.nav.items.erpEmployees",
+      "Nhân sự",
+      UserSquare2,
+      read(V2ErpResource.EMPLOYEES),
+    ),
+    item(
+      "invoices-v2",
+      "v2.nav.items.branchInvoices",
+      "Hóa đơn",
+      ReceiptText,
+      read(V2ErpResource.INVOICES),
+    ),
+    item(
+      "cashflow-management",
+      "v2.nav.items.cashflowManagement",
+      "Sao kê & sổ quỹ",
+      Wallet,
+      [
+        read(V2ErpResource.BANK_STATEMENTS),
+        read(V2ErpResource.CASH_STATEMENTS),
+      ],
+    ),
+    item(
+      "journal-entries-finance",
+      "v2.nav.items.branchJournal",
+      "Nhật ký chung",
+      FileText,
+      read(V2ErpResource.JOURNAL_ENTRIES),
+    ),
+    item(
+      "financial-statements-finance",
+      "v2.nav.items.branchFinancialStatements",
+      "Báo cáo tài chính",
+      FileText,
+      read(V2ErpResource.JOURNAL_ENTRIES),
+    ),
+  ];
+};
+
+const DAO_TRI_BRANCH_ITEMS = branchItems(DAO_TRI_BRANCH);
+const GARAGE_BRANCH_ITEMS = branchItems(GARAGE_BRANCH);
 
 export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
   {
@@ -503,12 +590,13 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
           action: V2ErpAction.READ,
         },
       },
+      ...GARAGE_BRANCH_ITEMS,
     ],
   },
   {
     id: "sec-vinfast",
     labelKey: "v2.nav.sections.vinfast",
-    fallback: "VINFAST",
+    fallback: "ĐÀO TRÍ",
     processGroup: "vinfast",
     items: [
       {
@@ -522,6 +610,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
           action: V2ErpAction.READ,
         },
       },
+      ...DAO_TRI_BRANCH_ITEMS,
     ],
   },
   {
@@ -550,6 +639,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
       },
       {
         id: "cashflow-management",
+        hiddenWhenBranchRestricted: V2ErpResource.BANK_STATEMENTS,
         labelKey: "v2.nav.items.cashflowManagement",
         fallback: "Sao kê & sổ quỹ",
         icon: Wallet,
@@ -567,6 +657,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
       },
       {
         id: "erp-invoices",
+        hiddenWhenBranchRestricted: V2ErpResource.INVOICES,
         labelKey: "v2.nav.items.erpInvoices",
         fallback: "Hóa đơn",
         icon: ReceiptText,
@@ -578,6 +669,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
       },
       {
         id: "invoices-v2",
+        hiddenWhenBranchRestricted: V2ErpResource.INVOICES,
         labelKey: "v2.nav.items.invoicesV2",
         fallback: "Hóa đơn điện tử (v2)",
         icon: ReceiptText,
@@ -590,6 +682,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
       },
       {
         id: "invoice-debts",
+        hiddenWhenBranchRestricted: V2ErpResource.INVOICE_DEBTS,
         labelKey: "v2.nav.items.debts",
         fallback: "Công nợ theo đối tượng",
         icon: Users,
@@ -613,6 +706,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
       },
       {
         id: "journal-entry",
+        hiddenWhenBranchRestricted: V2ErpResource.JOURNAL_ENTRIES,
         labelKey: "v2.nav.items.journal",
         fallback: "Nhật ký chung",
         icon: FileText,
@@ -635,6 +729,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
       },
       {
         id: "journal-entries-finance",
+        hiddenWhenBranchRestricted: V2ErpResource.JOURNAL_ENTRIES,
         labelKey: "v2.nav.items.journalV2",
         fallback: "Nhật ký chung (v2)",
         icon: FileText,
@@ -646,6 +741,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
       },
       {
         id: "financial-statements-finance",
+        hiddenWhenBranchRestricted: V2ErpResource.JOURNAL_ENTRIES,
         labelKey: "v2.nav.items.financialStatementsV2",
         fallback: "Báo cáo tài chính (v2)",
         icon: FileText,
@@ -675,6 +771,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
     items: [
       {
         id: "employees-management",
+        hiddenWhenBranchRestricted: V2ErpResource.EMPLOYEES,
         labelKey: "v2.nav.items.erpEmployees",
         fallback: "Nhân sự",
         icon: UserSquare2,

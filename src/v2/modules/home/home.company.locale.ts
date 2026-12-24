@@ -75,10 +75,10 @@ export const homeCompanyVi = {
         books: "Hạch toán Garage",
       },
       vinfast: {
-        name: "VinFast",
+        name: "Đào Trí",
         branch: "CN Đào Trí",
-        lane: "VinFast · CN Đào Trí",
-        books: "Hạch toán VinFast",
+        lane: "Đào Trí · VinFast",
+        books: "Hạch toán Đào Trí",
       },
       lvl: {
         name: "Lê Văn Lương",
@@ -171,10 +171,10 @@ export const homeCompanyEn: typeof homeCompanyVi = {
         books: "Garage books",
       },
       vinfast: {
-        name: "VinFast",
+        name: "Dao Tri",
         branch: "Dao Tri branch",
-        lane: "VinFast · Dao Tri branch",
-        books: "VinFast books",
+        lane: "Dao Tri · VinFast",
+        books: "Dao Tri books",
       },
       lvl: {
         name: "Le Van Luong",

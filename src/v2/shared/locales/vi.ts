@@ -5,6 +5,11 @@ export const v2Vi = {
     print: {
       preparing: "Đang chuẩn bị bản in…",
     },
+    branchScope: {
+      viewing: "Đang xem chi nhánh: {{branch}}",
+      viewingOwn: "Đang xem theo chi nhánh của bạn",
+      clear: "Xem toàn công ty",
+    },
     nav: {
       openProcess: "Mở quy trình {{section}}",
       toggleSection: "Mở hoặc thu gọn {{section}}",
@@ -15,7 +20,7 @@ export const v2Vi = {
         inventory: "KHO",
         manufacturing: "SẢN XUẤT / XƯỞNG",
         garage: "GARAGE",
-        vinfast: "VINFAST",
+        vinfast: "ĐÀO TRÍ",
         accounting: "KẾ TOÁN",
         personal: "CÁ NHÂN",
         utilities: "TIỆN ÍCH",
@@ -89,6 +94,9 @@ export const v2Vi = {
         postingRules: "Quy tắc hạch toán",
         journalV2: "Nhật ký chung (v2)",
         financialStatementsV2: "Báo cáo tài chính (v2)",
+        branchInvoices: "Hóa đơn",
+        branchJournal: "Nhật ký chung",
+        branchFinancialStatements: "Báo cáo tài chính",
         erpEmployees: "Nhân sự",
         attachments: "Tệp đính kèm",
         approvals: "Chờ duyệt",

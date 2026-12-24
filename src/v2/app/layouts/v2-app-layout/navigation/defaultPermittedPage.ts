@@ -3,6 +3,7 @@ import {
   type V2PermissionEntryLike,
 } from "@/v2/shared/utils/v2PermissionCheck";
 import type { PageKey } from "@/shared/types";
+import { parseV2BranchNavId } from "@/v2/shared/types/v2-nav.type";
 import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import {
   V2_SHELL_SECTIONS,
@@ -49,7 +50,8 @@ export function resolveFirstPermittedPage(
   for (const section of sections) {
     if (section.personalOnly) continue;
     const found = findFirstPermittedItemId(section.items, permissions, isAdmin);
-    if (found) return found as PageKey;
+    // Mục theo chi nhánh trỏ về trang gốc; trang tự khóa chi nhánh theo quyền.
+    if (found) return (parseV2BranchNavId(found)?.page ?? found) as PageKey;
   }
   return "dashboard";
 }

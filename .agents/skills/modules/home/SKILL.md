@@ -125,6 +125,12 @@ Quy tắc:
 | Phụ tùng VinFast | bảng riêng | API tổng hợp ở trang công ty |
 
 
+### 5.y Nhóm Đào Trí (KINDU-6105)
+
+- Đơn vị `vinfast` trên sơ đồ công ty hiện tên "Đào Trí" (id `vinfast`, `?group=vinfast` và `data-id="unit-lane/vinfast/..."` giữ nguyên). Thêm thẻ `finance` ở cột Kế toán, `scope: "branch"`, mở `cashflow-management?branch=ĐT02`.
+- Mục menu theo chi nhánh (`branch:<mã>:<pageKey>`) không có thẻ riêng trên trang chủ: `homeCanvas.spec.ts` bỏ qua các mục này.
+- Nhóm GARAGE có thêm năm mục `branch:PQ01:<pageKey>` (KINDU-6105 đợt 2); `unitProcesses.spec.ts` và `useV2ShellNavSections.test.ts` bỏ qua id `branch:` khi kiểm thẻ và processGroup.
+
 ## 6. Kiểm tra
 
 - `bunx vitest run src/v2/modules/home src/v2/app/composition/Home.test.tsx`

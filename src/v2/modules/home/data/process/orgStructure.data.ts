@@ -263,6 +263,13 @@ export const ORG_UNITS: readonly OrgUnitDef[] = [
         parent: "erp-inventory-stock",
       },
       {
+        id: "finance",
+        card: { id: "cashflow-management" },
+        column: ORG_ACCOUNTING_COLUMN,
+        parent: "cashflow-management",
+        scope: "branch",
+      },
+      {
         id: "production",
         card: { id: "erp-production" },
         column: "production",

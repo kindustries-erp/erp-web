@@ -42,6 +42,8 @@ registerV2ModuleLocale("rbacRoles", {
       users: "Người dùng",
     },
     matrix: {
+      branchScopeAll: "Toàn công ty",
+      branchScopeLabel: "Chi nhánh được phép",
       title: "Ma trận phân quyền & chức năng",
       resource: "Tài nguyên",
       all: "Tất cả",
@@ -141,6 +143,8 @@ registerV2ModuleLocale("rbacRoles", {
       users: "Users",
     },
     matrix: {
+      branchScopeAll: "Whole company",
+      branchScopeLabel: "Allowed branches",
       title: "Permissions Matrix",
       resource: "Resource",
       all: "All",

@@ -7,6 +7,8 @@ import { V2AppLayout } from "@/v2/app/layouts/v2-app-layout";
 import { V2UniversalSearchModal } from "@/v2/shared/components";
 import { useV2ShellNavSections } from "@/v2/app/layouts/v2-app-layout/navigation";
 import { useV2NavigationAction } from "@/v2/shared/context/V2NavigationActionContext";
+import type { PageKey } from "@/shared/types";
+import { useV2ActiveNavId } from "@/v2/shared/hooks/useV2ActiveNavId";
 import { V2UserProfileDrawer, V2UserSettingsDrawer } from "@/v2/modules/auth";
 import { useV2AdaptedTabs } from "./adapters/useV2AdaptedTabs";
 import { useV2ShellNavigate } from "./adapters/useV2ShellNavigate";
@@ -88,9 +90,10 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
   );
 
   const { handleNavigate, handleSectionOpen } = useV2ShellNavigate(navigate);
+  const activeNavId = useV2ActiveNavId(sections, currentPage);
 
   const breadcrumbs = useV2ShellBreadcrumbs(
-    currentPage,
+    activeNavId as PageKey,
     sections,
     handleNavigate,
   );
@@ -120,7 +123,7 @@ export function V2ShellLayout({ children }: V2ShellLayoutProps) {
   return (
     <>
       <V2AppLayout
-        activeNavId={currentPage}
+        activeNavId={activeNavId}
         sections={sections}
         tabs={tabs}
         activeTabId={activeTabId}

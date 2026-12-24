@@ -59,6 +59,52 @@ export const parseV2ProcessNavId = (id: string): string | null =>
     ? id.slice(V2_PROCESS_NAV_PREFIX.length) || null
     : null;
 
+/** Tiền tố id của mục menu mở một trang dùng chung kèm chi nhánh (`branch:<mã>:<pageKey>`). */
+export const V2_BRANCH_NAV_PREFIX = "branch:";
+
+export const buildV2BranchNavId = (branch: string, page: string): string =>
+  `${V2_BRANCH_NAV_PREFIX}${branch}:${page}`;
+
+/** Trả về chi nhánh và trang nếu id là mục menu theo chi nhánh, ngược lại `null`. */
+export const parseV2BranchNavId = (
+  id: string,
+): { branch: string; page: string } | null => {
+  if (!id.startsWith(V2_BRANCH_NAV_PREFIX)) return null;
+  const rest = id.slice(V2_BRANCH_NAV_PREFIX.length);
+  const cut = rest.indexOf(":");
+  if (cut <= 0 || cut === rest.length - 1) return null;
+  return { branch: rest.slice(0, cut), page: rest.slice(cut + 1) };
+};
+
+/**
+ * Mục menu đang chọn: mục theo chi nhánh khi URL có `?branch=` khớp, hoặc khi mục trang thường
+ * không có trên menu (người bị giới hạn chi nhánh chỉ thấy mục trong nhóm đơn vị).
+ */
+export function resolveV2ActiveNavId(
+  sections: readonly { items: readonly V2NavItem[] }[],
+  page: string,
+  branchParam: string | null,
+): string {
+  const ids: string[] = [];
+  const walk = (items: readonly V2NavItem[]) =>
+    items.forEach((item) => {
+      ids.push(item.id);
+      if (item.children) walk(item.children);
+    });
+  sections.forEach((section) => walk(section.items));
+  const scoped = ids.filter((id) => parseV2BranchNavId(id)?.page === page);
+  if (!scoped.length) return page;
+  const wanted = (branchParam ?? "").trim().toLocaleUpperCase("vi");
+  const match = wanted
+    ? scoped.find((id) => {
+        const branch = parseV2BranchNavId(id)!.branch.toLocaleUpperCase("vi");
+        return branch === wanted || branch.startsWith(wanted);
+      })
+    : undefined;
+  if (match) return match;
+  return ids.includes(page) ? page : scoped[0];
+}
+
 /** Token class trạng thái active/idle dùng chung cho Top-Nav & Mega-Menu */
 export const V2_TOP_NAV_ITEM_ACTIVE_CLASS =
   "bg-[color:var(--sidebar-active-bg,var(--surface-hover))] text-foreground font-semibold";

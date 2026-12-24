@@ -107,6 +107,7 @@
     "e2e:garage-cashflow-v2": "node e2e/garage-cashflow-v2.e2e.mjs",
     "e2e:home": "bun e2e/home.e2e.mjs",
     "e2e:employees-branch": "bun e2e/employees-branch.e2e.mjs",
+    "e2e:daotri-branch": "bun e2e/daotri-branch.e2e.mjs",
     "e2e:workflow": "bun e2e/workflow-accounting.e2e.mjs",
     "e2e:approvals": "bun e2e/approvals-inbox.e2e.mjs",
     "e2e:garage-order-payment": "bun e2e/garage-order-payment.e2e.mjs",

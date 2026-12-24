@@ -241,7 +241,7 @@ await step("B3 Xem theo Khách hàng: URL ghi groupBy", async () => {
 });
 await step("B4 phạm vi Tất cả nằm trên URL và gửi lên API", async () => {
   const req = page.waitForRequest(
-    (r) => /debts-garage/.test(r.url()) && /scope=all/.test(r.url()),
+    (r) => /cashflow-garage\/debts/.test(r.url()) && /scope=all/.test(r.url()),
     {
       timeout: 15000,
     },
@@ -283,8 +283,14 @@ async function updateGroupBy() {
 
 // ---------- D. Số liệu chip và tooltip (KINDU-3504) ----------
 /** Di chuột vào chip, đọc mọi tooltip đang hiện, rồi đưa chuột ra. */
+// Tooltip số liệu nằm ở icon (i) trong chip (TabBarStatsInfo), không còn ở cả chip.
+const statsInfo = (locator) =>
+  locator.getByTestId("tab-bar-stats-info").first();
 async function tooltipTexts(locator) {
-  await locator.hover();
+  const info = statsInfo(locator);
+  // Icon chỉ hiện sau khi stats của tab về.
+  await info.waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
+  await ((await info.count()) ? info : locator).hover();
   await page.waitForTimeout(700);
   const texts = await page.locator('[role="tooltip"]').allInnerTexts();
   await page.mouse.move(0, 0);
@@ -301,11 +307,9 @@ await step(
     await visible(page.getByTestId("garage-cashflow-overview"));
     await page.waitForTimeout(800);
     const kpi = await page.getByTestId("garage-cashflow-overview").innerText();
-    const chipText = await chip("Tổng quan").innerText();
     check(
-      "D1a chip Tổng quan có số tiền",
-      /₫/.test(chipText),
-      chipText.slice(0, 120),
+      "D1a chip Tổng quan có icon số liệu",
+      (await statsInfo(chip("Tổng quan")).count()) === 1,
     );
     const tip = await tooltipTexts(chip("Tổng quan"));
     const paid = tip.match(new RegExp(`Đã thu:\\s*(${FULL_MONEY}) ₫`));
@@ -351,11 +355,31 @@ await step(
 );
 
 await step("D3 Thu chi: danh sách có phiếu dự thu sau backfill", async () => {
+  // Trang đầu xếp theo ngày mới nhất nên có thể không có dòng Dự thu;
+  // hỏi lại đúng API danh sách của trang với status=EXPECTED.
+  const listReq = page.waitForRequest(
+    (r) =>
+      r.method() === "GET" &&
+      /\/api\/v2\/cashflow-garage\/vouchers$/.test(new URL(r.url()).pathname),
+    { timeout: 15000 },
+  );
   await openPage("/cashflow-garage?tab=vouchers");
   await visible(page.getByTestId("garage-cashflow-create"));
-  await page.waitForTimeout(1500);
-  const body = await page.getByRole("tabpanel").first().innerText();
-  check("D3 bảng Thu chi có dòng Dự thu", /Dự thu/.test(body));
+  const req = await listReq.catch(() => null);
+  let expected = "";
+  if (req) {
+    const url = new URL(req.url());
+    url.search = "?status=EXPECTED&page=1&pageSize=1";
+    const res = await page.request.get(url.toString(), {
+      headers: { authorization: (await req.allHeaders()).authorization ?? "" },
+    });
+    expected = res.ok() ? await res.text() : `HTTP ${res.status()}`;
+  }
+  check(
+    "D3 danh sách Thu chi có phiếu Dự thu (status=EXPECTED)",
+    /"status":"EXPECTED"/.test(expected),
+    expected.slice(0, 120),
+  );
   await shot("D3-vouchers");
 });
 
@@ -557,7 +581,8 @@ await step("G2 Mua hàng Garage: tab Tổng quan đứng đầu", async () => {
   await visible(chip("Đề nghị mua hàng, dịch vụ"));
   check(
     "G2d URL chưa có tab thì vẫn mở Đề nghị mua hàng, dịch vụ",
-    (await chip("Đề nghị mua hàng, dịch vụ").getAttribute("aria-selected")) === "true",
+    (await chip("Đề nghị mua hàng, dịch vụ").getAttribute("aria-selected")) ===
+      "true",
     search(),
   );
 });

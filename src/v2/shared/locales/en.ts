@@ -6,6 +6,11 @@ export const v2En: V2Dictionary = {
     print: {
       preparing: "Preparing print preview…",
     },
+    branchScope: {
+      viewing: "Viewing branch: {{branch}}",
+      viewingOwn: "Viewing your own branch",
+      clear: "Show whole company",
+    },
     nav: {
       openProcess: "Open the {{section}} workflow",
       toggleSection: "Expand or collapse {{section}}",
@@ -16,7 +21,7 @@ export const v2En: V2Dictionary = {
         inventory: "WAREHOUSE",
         manufacturing: "MANUFACTURING / WORKSHOP",
         garage: "GARAGE",
-        vinfast: "VINFAST",
+        vinfast: "DAO TRI",
         accounting: "ACCOUNTING",
         personal: "PERSONAL",
         utilities: "UTILITIES",
@@ -89,6 +94,9 @@ export const v2En: V2Dictionary = {
         postingRules: "Posting rules",
         journalV2: "General journal (v2)",
         financialStatementsV2: "Financial statements (v2)",
+        branchInvoices: "Invoices",
+        branchJournal: "General journal",
+        branchFinancialStatements: "Financial statements",
         erpEmployees: "HR & Employees",
         attachments: "File Attachments",
         approvals: "Approvals",

@@ -65,8 +65,10 @@ describe("quy trình con của đơn vị", () => {
         c.v2Id ? [c.id, c.v2Id] : [c.id],
       ),
     );
+    // Mục theo chi nhánh (`branch:<mã>:<trang>`) mở trang của kế toán tổng, không có thẻ riêng.
     for (const item of flattenMenu(section?.items ?? []))
-      expect(used.has(item.id), item.id).toBe(true);
+      if (!item.id.startsWith("branch:"))
+        expect(used.has(item.id), item.id).toBe(true);
   });
 
   it("tab của Mua hàng Garage khớp trang đích", () => {

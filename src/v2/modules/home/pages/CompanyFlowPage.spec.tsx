@@ -54,7 +54,7 @@ describe("CompanyFlowPage", () => {
       "Kế toán",
       "Ban giám đốc",
       "Garage · CN Phổ Quang",
-      "VinFast · CN Đào Trí",
+      "Đào Trí · VinFast",
       "CN Lê Văn Lương",
     ]);
 

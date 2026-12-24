@@ -15,7 +15,13 @@ import { V2Toaster } from "@/v2/shared/components";
 import { V2PageFallback } from "@/v2/shared/components/atoms/v2-loading";
 import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
 import { TopProgressBar } from "@/shared/components/TopProgressBar";
-import { V2AppContextMenu, V2DrawerFloatingDock } from "@/v2/shared/components";
+import {
+  V2AppContextMenu,
+  V2DrawerFloatingDock,
+  V2PageBranchScope,
+} from "@/v2/shared/components";
+import { BranchScopedRoute } from "@/v2/app/router/guards/branch-scoped-route";
+import { V2_BRANCH_SCOPED_PAGES } from "@/v2/app/branch-scope/v2BranchScopedPages.config";
 import { V2DrawerHostTabProvider } from "@/v2/shared/context/V2DrawerHostTabContext";
 import { V2MiniViewRegistryProvider } from "@/v2/shared/context/V2MiniViewRegistryContext";
 import { V2MiniViewHost } from "@/v2/app/mini-views/V2MiniViewHost";
@@ -588,7 +594,14 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "purchasing-report-dashboard": PurchasingReportDashboardPage,
   "customers-v2": () => adminOnly(<BusinessPartnersCustomersV2Page />),
   "suppliers-v2": () => adminOnly(<BusinessPartnersSuppliersV2Page />),
-  "invoices-v2": () => adminOnly(<InvoicesV2Page />, GARAGE_V2_TEST_EMAILS),
+  // Bản toàn công ty còn giới hạn cho admin; mở từ nhóm đơn vị (khóa chi nhánh) thì theo quyền `invoices`.
+  "invoices-v2": () => (
+    <BranchScopedRoute
+      fallback={adminOnly(<InvoicesV2Page />, GARAGE_V2_TEST_EMAILS)}
+    >
+      <InvoicesV2Page />
+    </BranchScopedRoute>
+  ),
   "audit-logs-v2": () => adminOnly(<AuditLogsV2Page />),
   "admin-dashboard-v2": () => adminOnly(<AdminDashboardV2Page />),
   "cashflow-management": () => <CashflowManagementPage />,
@@ -1032,15 +1045,19 @@ export default function App() {
                           pageKey={activeTab.pageKey}
                           isActive
                         >
-                          <Suspense fallback={PAGE_FALLBACK}>
-                            <Component
-                              instanceIndex={
-                                activeTab.instanceId
-                                  ? activeTab.instanceIndex
-                                  : 0
-                              }
-                            />
-                          </Suspense>
+                          <V2PageBranchScope
+                            {...V2_BRANCH_SCOPED_PAGES[activeTab.pageKey]}
+                          >
+                            <Suspense fallback={PAGE_FALLBACK}>
+                              <Component
+                                instanceIndex={
+                                  activeTab.instanceId
+                                    ? activeTab.instanceIndex
+                                    : 0
+                                }
+                              />
+                            </Suspense>
+                          </V2PageBranchScope>
                         </V2DrawerHostTabProvider>
                       </div>
                     );

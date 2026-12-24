@@ -58,4 +58,4 @@ E2E import: `bun run e2e:employees-import` (tự sinh file xlsx giả, cần `E2
 - `useEmployeesQuery({ branchId })` gửi `branchId` cho `GET /api/v2/employees` (API lọc `:branchId = ANY(branch_ids)`); khóa cache có thêm `branchId`.
 - Trang `employees-management`: đang xem theo chi nhánh thì mô tả trang ghi "Đang xem nhân sự chi nhánh X", có nút "Xem toàn công ty" (`data-testid="employees-branch-clear"`), tạo mới điền sẵn chi nhánh (`EmployeeDrawer.defaultBranchIds`).
 - Nhân viên là một bảng chung: nhập ở trang chi nhánh thì trang công ty thấy ngay và ngược lại. Nhân viên chưa gán chi nhánh chỉ hiện ở trang công ty.
-
+- 2026-12-24 (KINDU-6105): quy tắc đọc `?branch=` chuyển về `src/v2/shared/utils/v2PageBranchScope.ts` (`resolveV2PageBranchScope`); `employeeBranchScope.ts` chỉ còn là bí danh. Trang Nhân sự nằm trong `V2_BRANCH_SCOPED_PAGES` với `banner: false` (trang tự hiện nhãn chi nhánh), nên gợi ý lọc cột cũng theo chi nhánh.

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { pathToPage } from "@/shared/utils/pageUrl";
 import { V2_SHELL_SECTIONS } from "@/v2/app/layouts/v2-app-layout/navigation/v2ShellNavigation.config";
 import { WORKFLOW_NODE_WIDTH } from "@/v2/core/workflow";
+import { parseV2BranchNavId } from "@/v2/shared/types/v2-nav.type";
 import { homeLocale } from "../home.locale";
 import type { HomeViewer } from "../home.type";
 import { buildHomeCanvas, HOME_CARD_HEIGHT } from "./homeCanvas";
@@ -21,8 +22,9 @@ const LEGACY_REPLACED_BY_V2 = new Set([
   "garage-opex-legacy",
 ]);
 const menuItems = V2_SHELL_SECTIONS.flatMap((sec) => flattenMenu(sec.items));
+// Mục theo chi nhánh (nhóm Đào Trí) mở lại trang đã có thẻ, nên không có thẻ riêng.
 const activeMenuItems = menuItems.filter(
-  (item) => !LEGACY_REPLACED_BY_V2.has(item.id),
+  (item) => !LEGACY_REPLACED_BY_V2.has(item.id) && !parseV2BranchNavId(item.id),
 );
 const defs = HOME_LANES.flatMap((lane) => lane.cards);
 
@@ -37,7 +39,9 @@ describe("bố cục trang chủ khớp menu", () => {
   it("đường dẫn của mọi mục menu mở đúng trang", () => {
     for (const item of menuItems) {
       const url = new URL(item.href, "http://erp.local");
-      expect(pathToPage(url.pathname, url.search)?.page).toBe(item.id);
+      expect(pathToPage(url.pathname, url.search)?.page).toBe(
+        parseV2BranchNavId(item.id)?.page ?? item.id,
+      );
     }
   });
 
