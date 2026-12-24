@@ -74,23 +74,15 @@ function GarageCasesContent({
   const tableParamsRef = React.useRef<() => CaseListParams | undefined>(
     () => undefined,
   );
-  const {
-    openTab,
-    openEdit,
-    creating,
-    fromReception,
-    cloneFrom,
-    open,
-    openClone,
-    close,
-  } = useGarageCaseOpenParam();
+  const openParam = useGarageCaseOpenParam();
+  const { creating, open, openClone, close } = openParam;
   const canCreate = useV2HasPermission({
     collection: V2ErpResource.GARAGE,
     action: V2ErpAction.CREATE,
   });
   const openId = useGarageCaseOpenRecord();
   const { renderDetailDrawers, renderCreateDrawers } = useGarageCaseDrawerSlots(
-    { openId, openTab, openEdit, creating, fromReception, cloneFrom },
+    { ...openParam, openId },
   );
   const refreshOverview = useV2InvalidateQueries(casesDashboardKeys.all);
   const isOverviewReloading =
@@ -173,6 +165,7 @@ function GarageCasesContent({
                 caseId={slotCase.caseId}
                 openTab={slotCase.openTab}
                 openEdit={slotCase.openEdit}
+                openProfit={slotCase.openProfit}
                 onClose={() => {
                   slot.close();
                   if (openId === slotCase.caseId) close();

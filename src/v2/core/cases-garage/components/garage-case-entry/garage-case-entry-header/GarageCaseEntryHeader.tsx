@@ -56,6 +56,8 @@ export interface GarageCaseEntryHeaderProps {
   quoteErrors?: readonly GarageCaseQuoteKey[];
   /** Ẩn các field đã hiển thị ở Thông tin chung / Thông tin khách hàng. */
   excludeKeys?: ReadonlySet<GarageCaseHeaderKey>;
+  /** Chỉ hiện các field này (hàng đầu của phiếu); bỏ trống là hiện đủ. */
+  includeKeys?: ReadonlySet<string>;
   onChange?: (draft: GarageCaseHeaderDraft) => void;
   onQuoteChange?: (draft: GarageCaseQuoteDraft) => void;
   /** Về giá trị KGara của một field (chỉ khi xem); bỏ trống thì ẩn nút. */
@@ -106,6 +108,7 @@ export function GarageCaseEntryHeader({
   quoteDraft,
   quoteErrors = [],
   excludeKeys,
+  includeKeys,
   onChange,
   onQuoteChange,
   onRevert,
@@ -218,10 +221,16 @@ export function GarageCaseEntryHeader({
     };
   });
 
-  return (
-    <V2DrawerFieldGrid
-      columns={2}
-      fields={orderVehicleFields([...visibleFields.map(toItem), ...quoteItems])}
-    />
-  );
+  const items = orderVehicleFields([
+    ...visibleFields.map(toItem),
+    ...quoteItems,
+  ]);
+  if (includeKeys)
+    return (
+      <V2DrawerFieldGrid
+        columns={1}
+        fields={items.filter((item) => includeKeys.has(item.key))}
+      />
+    );
+  return <V2DrawerFieldGrid columns={2} fields={items} />;
 }

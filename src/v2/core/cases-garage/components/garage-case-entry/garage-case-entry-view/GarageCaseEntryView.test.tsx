@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   fireEvent,
@@ -41,93 +41,167 @@ const record = caseDetail({
 });
 
 describe("GarageCaseEntryView", () => {
-  it("topAside nằm ở hàng đầu, bottomAside nằm ở hàng dưới sau báo giá", () => {
+  const formOf = (source = record) => ({
+    draft: createGarageCaseEntryDraft(source),
+    errors: null as GarageCaseEntryErrors | null,
+    onHeaderChange: vi.fn(),
+    onQuoteChange: vi.fn(),
+    onLinesChange: vi.fn(),
+    onQuoteAndLinesChange: vi.fn(),
+    onAddLine: vi.fn(),
+  });
+  const root = () => screen.getByTestId("garage-case-entry-view");
+  const section = (key: string) =>
+    root().querySelector(`[data-section-key="${key}"]`) as HTMLElement;
+  const resize = (width: number, height: number) => {
+    window.innerWidth = width;
+    window.innerHeight = height;
+    fireEvent(window, new Event("resize"));
+  };
+  const size = { width: window.innerWidth, height: window.innerHeight };
+  afterEach(() => resize(size.width, size.height));
+
+  it("hàng đầu chỉ có biển số, SĐT, tên khách, bảo hiểm; ô khác nằm ở Thông tin khác", () => {
     render(
       <GarageCaseEntryView
         record={record}
-        topAside={<div data-testid="top-aside" />}
-        bottomAside={<div data-testid="bottom-aside" />}
-        footer={<div data-testid="footer" />}
+        moreExtra={<div data-testid="more-extra" />}
       />,
     );
-    const root = screen.getByTestId("garage-case-entry-view");
-    const section = (key: string) =>
-      root.querySelector(`[data-section-key="${key}"]`) as HTMLElement;
-    expect(root.lastElementChild?.contains(screen.getByTestId("footer"))).toBe(
-      true,
+    const top = within(section("customer"));
+    for (const label of ["Biển số xe", "Số điện thoại", "Xe bảo hiểm"])
+      expect(top.getByText(label)).toBeTruthy();
+    expect(screen.queryByText("Kèn yếu")).toBeNull();
+    fireEvent.click(top.getByRole("button", { name: /^Thông tin khác/ }));
+    const more = within(screen.getByTestId("garage-case-entry-more"));
+    expect(more.getByText("Kèn yếu")).toBeTruthy();
+    expect(more.getByText("Số khung")).toBeTruthy();
+    expect(more.queryByText("Biển số xe")).toBeNull();
+    expect(more.getByTestId("more-extra")).toBeTruthy();
+  });
+
+  it("Thông tin báo giá nằm ngang hàng Hạng mục, có tổng tiền; Xuất hóa đơn ngay dưới Hạng mục", () => {
+    render(<GarageCaseEntryView record={record} />);
+    const left = section("lines").parentElement!;
+    expect(section("insurance").parentElement).toBe(left);
+    expect(section("quote").parentElement?.parentElement).toBe(
+      left.parentElement,
     );
-    const topRow = section("customer").parentElement!;
-    const bottomRow = section("insurance").parentElement!;
-    expect(topRow.contains(screen.getByTestId("top-aside"))).toBe(true);
-    expect(bottomRow.contains(screen.getByTestId("bottom-aside"))).toBe(true);
-    expect(section("quote").parentElement).toBe(bottomRow);
+    expect(left.parentElement?.className).toContain("xl:flex-row");
     expect(
-      section("quote").compareDocumentPosition(
-        screen.getByTestId("bottom-aside"),
-      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+      within(section("quote")).getByTestId("garage-case-entry-totals"),
     ).toBeTruthy();
   });
 
-  it("ghép khách hàng + xe cùng hàng trên hạng mục, và bảo hiểm + báo giá cùng hàng dưới hạng mục", () => {
+  it("cửa sổ đủ rộng và cao thì cố định bố cục, còn lại cuộn cả trang", () => {
     render(<GarageCaseEntryView record={record} />);
-    const root = screen.getByTestId("garage-case-entry-view");
-    const section = (key: string) =>
-      root.querySelector(`[data-section-key="${key}"]`) as HTMLElement;
-    const customerSec = section("customer");
-    const headerSec = section("header");
-    const linesSec = section("lines");
-    const insuranceSec = section("insurance");
-    const quoteSec = section("quote");
+    resize(1440, 900);
+    expect(root().dataset.layout).toBe("fixed");
+    resize(1440, 700);
+    expect(root().dataset.layout).toBe("scroll");
+    resize(1024, 900);
+    expect(root().dataset.layout).toBe("scroll");
+  });
 
-    expect(customerSec.parentElement).toBe(headerSec.parentElement);
-    expect(customerSec.parentElement?.className).toContain("xl:flex-row");
-    expect(insuranceSec.parentElement).toBe(quoteSec.parentElement);
-    expect(insuranceSec.parentElement?.className).toContain("xl:flex-row");
+  it("màn chính không hiện giá vốn, GCN; nút Nội bộ mở modal để xem", () => {
+    render(<GarageCaseEntryView record={record} />);
+    expect(screen.queryByText("Giá vốn")).toBeNull();
+    expect(screen.queryByText("GCN")).toBeNull();
+    expect(screen.queryByText("Phụ tùng ngoài phiếu")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Nội bộ" }));
+    const modal = within(screen.getByTestId("garage-case-internal-modal"));
+    expect(modal.getByText("Giá vốn")).toBeTruthy();
+    expect(modal.getByText("GCN")).toBeTruthy();
+    expect(modal.getByText("Phụ tùng ngoài phiếu")).toBeTruthy();
+  });
 
-    const topLevel = Array.from(root.children);
-    expect(topLevel.indexOf(customerSec.parentElement!)).toBeLessThan(
-      topLevel.indexOf(linesSec),
+  it("xe thường vẫn có đủ hoa hồng KH, MG, GĐV, người môi giới và giám định viên", () => {
+    render(<GarageCaseEntryView record={record} form={formOf()} />);
+    const quote = within(section("quote"));
+    for (const label of [
+      "Hoa hồng KH",
+      "Hoa hồng MG",
+      "Hoa hồng GĐV",
+      "Người môi giới",
+      "Giám định viên",
+    ])
+      expect(quote.getByLabelText(label)).toBeTruthy();
+    expect(quote.queryByLabelText("Bảo hiểm trả")).toBeNull();
+  });
+
+  it("tick xuất hóa đơn vẫn thu gọn, bấm mới mở, có ô sai thì tự mở", () => {
+    const form = formOf();
+    form.draft.quote.wantsInvoice = false;
+    const invoiceExtra = <div data-testid="einvoice" />;
+    const { rerender } = render(
+      <GarageCaseEntryView
+        record={record}
+        form={form}
+        invoiceExtra={invoiceExtra}
+      />,
     );
-    expect(topLevel.indexOf(linesSec)).toBeLessThan(
-      topLevel.indexOf(insuranceSec.parentElement!),
+    expect(screen.queryByTestId("garage-case-entry-invoice")).toBeNull();
+    expect(screen.queryByTestId("einvoice")).toBeNull();
+    const quote = { ...form.draft.quote, wantsInvoice: true };
+    rerender(
+      <GarageCaseEntryView
+        record={record}
+        form={{ ...form, draft: { ...form.draft, quote } }}
+        invoiceExtra={invoiceExtra}
+      />,
     );
-    expect(section("invoice")).toBeNull();
-    expect(section("summary")).toBeNull();
+    expect(screen.getByTestId("einvoice")).toBeTruthy();
+    const toggle = () =>
+      within(section("insurance")).getByTestId("drawer-section-toggle-btn");
+    expect(toggle()).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(toggle());
+    expect(toggle()).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(toggle());
+    expect(toggle()).toHaveAttribute("aria-expanded", "false");
+    const withError = (key: "manufactureYear" | "customerIdentityNumber") =>
+      rerender(
+        <GarageCaseEntryView
+          record={record}
+          form={{
+            ...form,
+            draft: { ...form.draft, quote },
+            errors: { header: [key], quote: [], lines: [] },
+          }}
+          invoiceExtra={invoiceExtra}
+        />,
+      );
+    withError("manufactureYear");
+    expect(toggle()).toHaveAttribute("aria-expanded", "false");
+    withError("customerIdentityNumber");
+    expect(toggle()).toHaveAttribute("aria-expanded", "true");
+  });
 
-    expect(screen.getByText("Thông tin khách hàng")).toBeTruthy();
-    expect(screen.getByText("Thông tin xe")).toBeTruthy();
-    expect(screen.getByText("Xuất hóa đơn & Bảo hiểm")).toBeTruthy();
-    expect(screen.getByText("Thông tin báo giá")).toBeTruthy();
-    expect(screen.getByTestId("garage-case-entry-quote")).toBeTruthy();
-    expect(screen.getByText("Hạng mục")).toBeTruthy();
-    expect(screen.getByText("Kèn yếu")).toBeTruthy();
+  it("có ô sai trong Thông tin khác thì nút báo đỏ", () => {
+    const form = formOf();
+    form.errors = { header: ["manufactureYear"], quote: [], lines: [] };
+    render(<GarageCaseEntryView record={record} form={form} />);
+    expect(
+      screen.getByRole("button", { name: /Thông tin khác.*Có ô sai/ }),
+    ).toHaveAttribute("aria-invalid", "true");
   });
 
   it("về KGara theo field và theo dòng", () => {
     const onRevert = vi.fn();
     render(<GarageCaseEntryView record={record} onRevert={onRevert} />);
+    fireEvent.click(screen.getByRole("button", { name: "Về giá trị KGara 1" }));
+    expect(onRevert).toHaveBeenCalledWith({ lineId: "a" });
+    fireEvent.click(screen.getByRole("button", { name: /^Thông tin khác/ }));
     fireEvent.click(
       screen.getByRole("button", {
         name: "Về giá trị KGara: Yêu cầu của khách",
       }),
     );
     expect(onRevert).toHaveBeenCalledWith({ fields: ["requestDescription"] });
-    fireEvent.click(screen.getByRole("button", { name: "Về giá trị KGara 1" }));
-    expect(onRevert).toHaveBeenCalledWith({ lineId: "a" });
   });
 
   it("có form thì chuyển sang ô nhập, thêm dòng gọi onAddLine", () => {
-    const form = {
-      draft: createGarageCaseEntryDraft(record),
-      errors: null,
-      onHeaderChange: vi.fn(),
-      onQuoteChange: vi.fn(),
-      onLinesChange: vi.fn(),
-      onQuoteAndLinesChange: vi.fn(),
-      onAddLine: vi.fn(),
-    };
+    const form = formOf();
     render(<GarageCaseEntryView record={record} form={form} />);
-    expect(screen.getByLabelText("Yêu cầu của khách")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Hoa hồng MG"), {
       target: { value: "50000" },
     });

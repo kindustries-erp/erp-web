@@ -147,6 +147,22 @@ describe("GarageItemSearchField", () => {
     expect(listGarageItemOptions).toHaveBeenCalledTimes(1);
   });
 
+  it("gõ tiếp trong lúc đang tìm thì danh sách vẫn mở, không chớp", async () => {
+    perm.canCreate = true;
+    render(<Harness field={LineItemSearchFieldKind.NAME} onPick={vi.fn()} />);
+    const input = screen.getByLabelText("Ô tìm");
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "nhớt" } });
+    await screen.findByText("Thay nhớt", {}, { timeout: 2000 });
+    vi.mocked(listGarageItemOptions).mockReturnValueOnce(new Promise(() => {}));
+    fireEvent.change(input, { target: { value: "nhớt máy" } });
+    await waitDebounce();
+    expect(listGarageItemOptions).toHaveBeenLastCalledWith("nhớt máy");
+    expect(input).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("Thay nhớt")).toBeInTheDocument();
+    expect(screen.getByText(/Thêm mã hàng mới/)).toBeInTheDocument();
+  });
+
   it("không có quyền tạo mã hàng thì không có mục Thêm mã hàng mới", async () => {
     render(<Harness field={LineItemSearchFieldKind.CODE} onPick={vi.fn()} />);
     const input = screen.getByLabelText("Ô tìm");

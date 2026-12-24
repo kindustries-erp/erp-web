@@ -1,7 +1,8 @@
 import * as React from "react";
-import { DrawerSection, V2Stack } from "@/v2/shared/components";
+import { EyeOff } from "lucide-react";
+import { DrawerSection, V2Button } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import type { GarageCaseDetail } from "../../../cases";
+import { cn } from "@/v2/shared/utils/cn";
 import type { GarageCaseHeaderKey } from "../garageCaseEntryHeader.helper";
 import {
   activeGarageCaseLines,
@@ -9,85 +10,55 @@ import {
 } from "../garageCaseEntryLines.helper";
 import { findGarageCaseTaxErrorLines } from "../garageCaseEntryTax.helper";
 import "../garageCaseEntry.locale";
+import { GARAGE_CASE_CUSTOMER_HEADER_KEYS } from "../garage-case-entry-customer";
+import { GarageCaseInternalModal } from "../garage-case-entry-internal";
+import { GarageCaseEntryInvoiceSection } from "../garage-case-entry-invoice";
+import { GarageCaseEntryLines } from "../garage-case-entry-lines";
 import {
-  GARAGE_CASE_CUSTOMER_HEADER_KEYS,
-  GarageCaseEntryCustomer,
-} from "../garage-case-entry-customer";
-import { GarageCaseEntryHeader } from "../garage-case-entry-header";
-import { GarageCaseEntryInsurer } from "../garage-case-entry-insurer";
-import { GarageCaseEntryInvoice } from "../garage-case-entry-invoice";
-import { resolveGarageCaseWantsInvoice } from "../garageCaseEntryInvoice.helper";
-import {
-  GarageCaseEntryLines,
-  GarageCaseEntrySummaryTable,
-} from "../garage-case-entry-lines";
+  GarageCaseEntryMoreDrawer,
+  summarizeGarageCaseMore,
+} from "../garage-case-entry-more";
 import { GarageCaseEntryQuote } from "../garage-case-entry-quote";
-import type { GarageCaseEntryForm } from "./GarageCaseEntryView.type";
+import { GarageCaseEntryTopBar } from "../garage-case-entry-top-bar";
+import { GarageCaseEntryTotals } from "../garage-case-entry-totals";
+import { resolveGarageCaseWantsInvoice } from "../garageCaseEntryInvoice.helper";
+import type { GarageCaseEntryViewProps } from "./GarageCaseEntryView.type";
 import { buildGarageCaseQuoteExcludeKeys } from "./garageCaseEntryView.helper";
+import { useGarageCaseFixedLayout } from "./useGarageCaseFixedLayout";
 import { useGarageCaseInvoiceTax } from "./useGarageCaseInvoiceTax";
 
-export type { GarageCaseEntryForm } from "./GarageCaseEntryView.type";
+export type {
+  GarageCaseEntryForm,
+  GarageCaseEntryRevertTarget,
+  GarageCaseEntryViewProps,
+} from "./GarageCaseEntryView.type";
 
-export interface GarageCaseEntryRevertTarget {
-  lineId?: string;
-  fields?: string[];
-}
-
-export interface GarageCaseEntryViewProps {
-  record: GarageCaseDetail;
-  /** Có là đang sửa; bỏ trống là chỉ xem. */
-  form?: GarageCaseEntryForm;
-  /** Về giá trị KGara (chỉ khi xem); bỏ trống thì ẩn nút. */
-  onRevert?: (target: GarageCaseEntryRevertTarget) => void;
-  /** Ô thêm ở đầu cột Thông tin báo giá (ví dụ Phân loại ERP khi tạo phiếu), do tầng module ghép. */
-  quoteExtra?: React.ReactNode;
-  /** Ẩn các field đã hiển thị trong Thông tin chung (drawer chi tiết). */
-  excludeHeaderKeys?: ReadonlySet<GarageCaseHeaderKey>;
-  /** Cột phải của hàng đầu (ví dụ Thông tin chung), do tầng module ghép. */
-  topAside?: React.ReactNode;
-  /** Cột phải của hàng dưới bảng hạng mục (ví dụ Thuộc tính, hiệu quả), do tầng module ghép. */
-  bottomAside?: React.ReactNode;
-  /** Phần cuối, trải hết chiều ngang (ví dụ Hiệu quả kinh doanh, Tổng kết), do tầng module ghép. */
-  footer?: React.ReactNode;
-  /** Khối ngay dưới bảng hạng mục (ví dụ Dịch vụ xuất hóa đơn), do tầng module ghép. */
-  linesExtra?: React.ReactNode;
-  /** Khối cuối vùng Xuất hóa đơn & Bảo hiểm (ví dụ Hóa đơn nháp Viettel), do tầng module ghép. */
-  invoiceExtra?: React.ReactNode;
-}
-
-/** Cột phụ bên phải của một hàng (từ `xl`); drawer không dùng cột phải để bảng hạng mục trải hết chiều ngang. */
-const EntryAside = ({ children }: { children?: React.ReactNode }) =>
-  children ? (
-    <V2Stack
-      gap="sm"
-      className="min-w-0 xl:w-[22rem] xl:flex-none xl:[&>*:last-child]:flex-1"
-    >
-      {children}
-    </V2Stack>
-  ) : null;
-
-/** Chế độ Nhập liệu: Hàng 1 (Khách + Xe + topAside), Hàng 2 (Hạng mục), Hàng 3 (Hóa đơn & BH + Báo giá + bottomAside), Cuối (footer). */
+/**
+ * Phiếu dịch vụ trong một màn hình: hàng đầu (biển số, khách, bảo hiểm), bên trái là Hạng mục và Xuất hóa đơn, bên
+ * phải là Thông tin báo giá kèm tổng tiền. Ô ít nhập ở drawer "Thông tin khác", giá vốn ở modal "Nội bộ". Cửa sổ đủ
+ * lớn thì chỉ bảng và cột báo giá cuộn; còn lại cuộn cả trang.
+ */
 export function GarageCaseEntryView({
   record,
   form: formProp,
   onRevert,
+  notice,
   quoteExtra,
+  moreExtra,
   excludeHeaderKeys,
-  topAside,
-  bottomAside,
-  footer,
-  linesExtra,
   invoiceExtra,
+  internalPrint,
 }: GarageCaseEntryViewProps) {
   const { t } = useV2Translation();
+  const fixed = useGarageCaseFixedLayout();
   const { form, modal: taxModal } = useGarageCaseInvoiceTax(record, formProp);
-  const headerExcludeKeys = React.useMemo(
+  const [moreOpen, setMoreOpen] = React.useState(false);
+  const [internalOpen, setInternalOpen] = React.useState(false);
+  const vehicleExcludeKeys = React.useMemo(
     () =>
       new Set<GarageCaseHeaderKey>([
         ...GARAGE_CASE_CUSTOMER_HEADER_KEYS,
-        "customerIdentityNumber",
-        "insurerTaxCode",
-        "insurerAddress",
+        "licensePlate",
         ...(excludeHeaderKeys ?? []),
       ]),
     [excludeHeaderKeys],
@@ -96,142 +67,166 @@ export function GarageCaseEntryView({
     () => buildGarageCaseQuoteExcludeKeys(),
     [],
   );
+  const lines = form?.draft.lines;
   const wantsInvoice = form
     ? form.draft.quote.wantsInvoice
     : resolveGarageCaseWantsInvoice(record);
-  const lineTotals = React.useMemo(
-    () => sumGarageEntryLinesTotals(record.services, form?.draft.lines),
-    [record.services, form?.draft.lines],
+  const totals = React.useMemo(
+    () => sumGarageEntryLinesTotals(record.services, lines),
+    [record.services, lines],
   );
+  const amounts = {
+    preTaxAmount: totals.beforeTax,
+    linesWithTax: totals.withTax,
+  };
+  const more = summarizeGarageCaseMore(record, form?.draft, form?.errors);
   // Báo từ lần Lưu trước, dòng nào bổ sung thuế rồi thì hết đỏ.
   const taxErrors =
     form?.errors?.taxLines && findGarageCaseTaxErrorLines(form.draft, record);
+  const revertField =
+    onRevert && ((key: GarageCaseHeaderKey) => onRevert({ fields: [key] }));
+  const internalLabel = t("v2.garageCaseEntry.internal.button", "Nội bộ");
+
   return (
-    <V2Stack gap="sm" data-testid="garage-case-entry-view">
-      <V2Stack gap="sm" className="xl:flex-row">
-        <DrawerSection
-          collapsible
-          sectionKey="customer"
-          className="min-w-0 xl:flex-1"
-          title={t("v2.garageCaseEntry.customerTitle", "Thông tin khách hàng")}
-        >
-          <GarageCaseEntryCustomer
-            record={record}
-            headerDraft={form?.draft.header}
-            quoteDraft={form?.draft.quote}
-            headerErrors={form?.errors?.header}
-            quoteErrors={form?.errors?.quote}
-            onHeaderChange={form?.onHeaderChange}
-            onQuoteChange={form?.onQuoteChange}
-            onRevertHeader={onRevert && ((key) => onRevert({ fields: [key] }))}
-            plateLookup={form?.plateLookup}
-          >
-            <GarageCaseEntryInsurer record={record} form={form} />
-          </GarageCaseEntryCustomer>
-        </DrawerSection>
-        <DrawerSection
-          collapsible
-          sectionKey="header"
-          className="min-w-0 xl:w-[24rem] xl:flex-none"
-          title={t("v2.garageCaseEntry.headerTitle", "Thông tin xe")}
-        >
-          <GarageCaseEntryHeader
-            record={record}
-            draft={form?.draft.header}
-            errors={form?.errors?.header}
-            quoteDraft={form?.draft.quote}
-            quoteErrors={form?.errors?.quote}
-            excludeKeys={headerExcludeKeys}
-            onChange={form?.onHeaderChange}
-            onQuoteChange={form?.onQuoteChange}
-            onRevert={onRevert && ((key) => onRevert({ fields: [key] }))}
-            plateLookup={form?.plateLookup}
-          />
-        </DrawerSection>
-        <EntryAside>{topAside}</EntryAside>
-      </V2Stack>
-      <DrawerSection
-        collapsible
-        sectionKey="lines"
-        title={
-          record.separateInvoiceLines
-            ? t("v2.garageCaseInvoiceLines.actualTitle", "Dịch vụ thực làm")
-            : t("v2.garageCaseEntry.linesTitle", "Hạng mục")
-        }
-        count={
-          (form?.draft.lines ?? activeGarageCaseLines(record.services)).length
-        }
+    <div
+      className={cn("flex min-w-0 flex-col", fixed && "min-h-0 flex-1")}
+      data-testid="garage-case-entry-view"
+      data-layout={fixed ? "fixed" : "scroll"}
+    >
+      {notice}
+      <GarageCaseEntryTopBar
+        record={record}
+        form={form}
+        onRevertField={revertField}
+        onOpenMore={() => setMoreOpen(true)}
+        moreCount={more.count}
+        moreError={more.invalid}
+      />
+      <div
+        className={cn(
+          "flex min-w-0 flex-col gap-x-3 xl:flex-row",
+          fixed && "min-h-0 flex-1",
+        )}
       >
-        <GarageCaseEntryLines
-          lines={record.services}
-          drafts={form?.draft.lines}
-          errors={form?.errors?.lines}
-          taxErrors={taxErrors}
-          showTax={wantsInvoice}
-          showCost
-          origin={record.origin}
-          onChange={form?.onLinesChange}
-          onAdd={form?.onAddLine}
-          onRevertLine={onRevert && ((lineId) => onRevert({ lineId }))}
-          renderSummary={(sync) => (
-            <GarageCaseEntrySummaryTable
-              record={record}
-              quoteDraft={form?.draft.quote}
-              quoteErrors={form?.errors?.quote}
-              preTaxAmount={lineTotals.beforeTax}
-              linesWithTax={lineTotals.withTax}
-              showTax={wantsInvoice}
-              showCost
-              onQuoteChange={form?.onQuoteChange}
-              {...sync}
-            />
-          )}
-        />
-      </DrawerSection>
-      {linesExtra}
-      <V2Stack gap="sm" className="xl:flex-row">
-        <DrawerSection
-          collapsible
-          sectionKey="insurance"
-          className="min-w-0 xl:flex-1"
-          title={t(
-            "v2.garageCaseEntry.invoiceInsuranceSectionTitle",
-            "Xuất hóa đơn & Bảo hiểm",
+        <div
+          className={cn(
+            "flex min-w-0 flex-col xl:flex-1",
+            fixed && "min-h-0 overflow-y-auto scrollbar-thin",
           )}
         >
-          <GarageCaseEntryInvoice
+          <DrawerSection
+            collapsible
+            sectionKey="lines"
+            fillHeight={fixed}
+            // Mở phần xuất hóa đơn thì cột trái cuộn, bảng không bị ép còn một dòng.
+            className={
+              fixed
+                ? wantsInvoice
+                  ? "min-h-[26rem]"
+                  : "min-h-[18rem]"
+                : undefined
+            }
+            title={
+              record.separateInvoiceLines
+                ? t("v2.garageCaseInvoiceLines.actualTitle", "Dịch vụ thực làm")
+                : t("v2.garageCaseEntry.linesTitle", "Hạng mục")
+            }
+            count={(lines ?? activeGarageCaseLines(record.services)).length}
+            titleExtra={
+              <V2Button
+                type="button"
+                size="xs"
+                variant="outline"
+                leftIcon={<EyeOff className="size-3.5" />}
+                onClick={() => setInternalOpen(true)}
+              >
+                {internalLabel}
+              </V2Button>
+            }
+          >
+            <GarageCaseEntryLines
+              compact
+              fillHeight={fixed}
+              lines={record.services}
+              drafts={lines}
+              errors={form?.errors?.lines}
+              taxErrors={taxErrors}
+              showTax={wantsInvoice}
+              origin={record.origin}
+              onChange={form?.onLinesChange}
+              onAdd={form?.onAddLine}
+              onRevertLine={onRevert && ((lineId) => onRevert({ lineId }))}
+            />
+          </DrawerSection>
+          <GarageCaseEntryInvoiceSection
             record={record}
+            wantsInvoice={wantsInvoice}
             headerDraft={form?.draft.header}
             quoteDraft={form?.draft.quote}
             headerErrors={form?.errors?.header}
             quoteErrors={form?.errors?.quote}
-            preTaxAmount={lineTotals.beforeTax}
-            linesWithTax={lineTotals.withTax}
             onHeaderChange={form?.onHeaderChange}
             onQuoteChange={form?.onQuoteChange}
-          />
-          {invoiceExtra}
-        </DrawerSection>
-        <DrawerSection
-          collapsible
-          sectionKey="quote"
-          className="min-w-0 xl:w-[24rem] xl:flex-none"
-          title={t("v2.garageCaseEntry.quoteTitle", "Thông tin báo giá")}
+            {...amounts}
+          >
+            {invoiceExtra}
+          </GarageCaseEntryInvoiceSection>
+        </div>
+        <div
+          className={cn(
+            "min-w-0 xl:w-[22rem] xl:flex-none",
+            fixed && "min-h-0 overflow-y-auto scrollbar-thin",
+          )}
         >
-          {quoteExtra}
-          <GarageCaseEntryQuote
-            record={record}
-            draft={form?.draft.quote}
-            errors={form?.errors?.quote}
-            excludeKeys={quoteExcludeKeys}
-            preTaxAmount={lineTotals.beforeTax}
-            onChange={form?.onQuoteChange}
-          />
-        </DrawerSection>
-        <EntryAside>{bottomAside}</EntryAside>
-      </V2Stack>
-      {footer ? <V2Stack gap="sm">{footer}</V2Stack> : null}
+          <DrawerSection
+            collapsible
+            sectionKey="quote"
+            title={t("v2.garageCaseEntry.quoteTitle", "Thông tin báo giá")}
+          >
+            {quoteExtra}
+            <GarageCaseEntryQuote
+              record={record}
+              draft={form?.draft.quote}
+              errors={form?.errors?.quote}
+              excludeKeys={quoteExcludeKeys}
+              preTaxAmount={totals.beforeTax}
+              onChange={form?.onQuoteChange}
+            />
+            <GarageCaseEntryTotals
+              record={record}
+              draft={form?.draft.quote}
+              errors={form?.errors?.quote}
+              showTax={wantsInvoice}
+              onChange={form?.onQuoteChange}
+              {...amounts}
+            />
+          </DrawerSection>
+        </div>
+      </div>
       {taxModal}
-    </V2Stack>
+      {moreOpen && (
+        <GarageCaseEntryMoreDrawer
+          open
+          onClose={() => setMoreOpen(false)}
+          record={record}
+          form={form}
+          onRevertField={revertField}
+          excludeHeaderKeys={vehicleExcludeKeys}
+        >
+          {moreExtra}
+        </GarageCaseEntryMoreDrawer>
+      )}
+      {(internalOpen || internalPrint?.open) && (
+        <GarageCaseInternalModal
+          record={record}
+          form={form}
+          print={internalPrint?.open ? internalPrint : undefined}
+          onClose={() => {
+            setInternalOpen(false);
+            internalPrint?.onClose();
+          }}
+        />
+      )}
+    </div>
   );
 }

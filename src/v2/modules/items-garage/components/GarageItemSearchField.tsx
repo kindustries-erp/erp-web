@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import {
   GarageItemDrawer,
@@ -34,6 +34,7 @@ export function GarageItemSearchField({
   field,
   placeholder,
   className,
+  multiline,
   onTextChange,
   onPick,
 }: LineItemSearchFieldProps) {
@@ -58,13 +59,15 @@ export function GarageItemSearchField({
     enabled: term.length >= MIN_CHARS,
     staleTime: 30_000,
     retry: false,
+    // Đang tìm chữ mới thì giữ gợi ý cũ, tránh danh sách đóng rồi mở lại (chớp) theo từng phím gõ.
+    placeholderData: keepPreviousData,
   });
   const searching = term.length >= MIN_CHARS;
   const items = React.useMemo(
     () => (searching ? (query.data ?? []) : []),
     [query.data, searching],
   );
-  const showCreate = canCreate && searching && !query.isFetching;
+  const showCreate = canCreate && searching && !query.isPending;
   const options = React.useMemo(() => {
     const found = items.map((item) => ({
       value: item.itemCode,
@@ -97,6 +100,7 @@ export function GarageItemSearchField({
       <V2AutocompleteInput
         aria-label={ariaLabel}
         className={className}
+        multiline={multiline}
         sizeVariant="xs"
         panelClassName="w-[26rem] max-w-[80vw]"
         value={value}

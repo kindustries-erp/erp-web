@@ -40,7 +40,7 @@ describe("buildGarageCaseAttributeRows", () => {
 });
 
 describe("GarageCaseAttributes", () => {
-  it("hiện phân loại, cờ đang bật và thuộc tính; không có ô nhập hay nút sửa cờ", () => {
+  it("hiện cờ đang bật và thuộc tính; không có ô nhập hay nút sửa cờ", () => {
     const { container } = render(
       <GarageCaseAttributes
         record={caseDetail({
@@ -50,7 +50,7 @@ describe("GarageCaseAttributes", () => {
         options={options}
       />,
     );
-    expect(container).toHaveTextContent("Sửa chữa chung");
+    expect(container).not.toHaveTextContent("Sửa chữa chung");
     expect(container).toHaveTextContent(/công nợ|debt/i);
     expect(container).not.toHaveTextContent(
       /Không tính vào báo cáo|Excluded from reports/,
@@ -61,14 +61,11 @@ describe("GarageCaseAttributes", () => {
     expect(screen.queryByRole("checkbox")).toBeNull();
   });
 
-  it("tải cấu hình lỗi thì báo lỗi, phân loại vẫn lấy từ phiếu", () => {
+  it("tải cấu hình lỗi thì báo lỗi; không có cờ nào thì bỏ nhóm mặc định", () => {
     const { container } = render(
-      <GarageCaseAttributes
-        record={caseDetail({ categoryId: null, classification: "SUA_CHUA" })}
-        failed
-      />,
+      <GarageCaseAttributes record={caseDetail()} failed />,
     );
-    expect(container).toHaveTextContent("SUA_CHUA");
+    expect(container).not.toHaveTextContent(/Thuộc tính mặc định/);
     expect(container).toHaveTextContent(/Không tải được|Could not load/);
   });
 });

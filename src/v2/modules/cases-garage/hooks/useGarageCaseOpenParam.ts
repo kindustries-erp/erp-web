@@ -11,6 +11,8 @@ const OPEN = "open";
 const OPEN_TAB = "openTab";
 const OPEN_MODE = "openMode";
 const EDIT_MODE = "edit";
+/** Mở phiếu để in Lợi nhuận dự kiến khi còn thiếu giá vốn. */
+const PROFIT_MODE = "profit";
 /** `open=new`: form tạo phiếu; kèm `fromReception=<id>` khi điền sẵn từ phiếu tiếp nhận. */
 const NEW = "new";
 const FROM_RECEPTION = "fromReception";
@@ -21,6 +23,8 @@ export interface GarageCaseOpenOptions {
   tab?: GarageCaseDrawerTab;
   /** Mở ở chế độ sửa. */
   edit?: boolean;
+  /** Mở để in Lợi nhuận dự kiến: thiếu giá vốn thì hiện modal nhập. */
+  profit?: boolean;
 }
 
 /**
@@ -42,16 +46,18 @@ export function useGarageCaseOpenParam() {
       : GarageCaseDrawerTab.DETAIL;
 
   const openEdit = params.get(OPEN_MODE) === EDIT_MODE;
+  const openProfit = params.get(OPEN_MODE) === PROFIT_MODE;
 
   const open = React.useCallback(
-    (id: string, { tab, edit }: GarageCaseOpenOptions = {}) =>
+    (id: string, { tab, edit, profit }: GarageCaseOpenOptions = {}) =>
       updateV2SearchParams((search) => {
         search.set(OPEN, id);
         search.delete(FROM_RECEPTION);
         search.delete(CLONE_FROM);
         if (tab === GarageCaseDrawerTab.FINANCIALS) search.set(OPEN_TAB, tab);
         else search.delete(OPEN_TAB);
-        if (edit) search.set(OPEN_MODE, EDIT_MODE);
+        if (profit) search.set(OPEN_MODE, PROFIT_MODE);
+        else if (edit) search.set(OPEN_MODE, EDIT_MODE);
         else search.delete(OPEN_MODE);
       }, "push"),
     [],
@@ -96,7 +102,7 @@ export function useGarageCaseOpenParam() {
     [],
   );
 
-  /** `openMode=edit` chỉ dùng một lần: bỏ khỏi URL sau khi đã mở form. */
+  /** `openMode` chỉ dùng một lần: bỏ khỏi URL sau khi đã mở form. */
   const consumeEdit = React.useCallback(
     () => updateV2SearchParams((search) => search.delete(OPEN_MODE)),
     [],
@@ -106,6 +112,7 @@ export function useGarageCaseOpenParam() {
     openId,
     openTab,
     openEdit,
+    openProfit,
     creating,
     fromReception,
     cloneFrom,

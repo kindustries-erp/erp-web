@@ -227,9 +227,14 @@ try {
   await page.goto(`${WEB}/cases-garage?tab=cases&open=${done.id}`, {
     waitUntil: "domcontentloaded",
   });
-  await page
-    .getByTestId("garage-case-einvoice-panel")
-    .waitFor({ timeout: 40000 });
+  // Phần xuất hóa đơn luôn thu gọn khi mở phiếu: bấm mở mới thấy khối hóa đơn nháp.
+  const invoiceToggle = page
+    .locator('[data-section-key="insurance"]')
+    .getByTestId("drawer-section-toggle-btn")
+    .first();
+  await invoiceToggle.waitFor({ timeout: 40000 });
+  await invoiceToggle.click();
+  await page.getByTestId("garage-case-einvoice-panel").waitFor();
   check("B1 drawer phiếu Kết thúc có khối Hóa đơn nháp Viettel", true);
   await page.screenshot({ path: SHOTS + "einvoice-drawer.png" });
 

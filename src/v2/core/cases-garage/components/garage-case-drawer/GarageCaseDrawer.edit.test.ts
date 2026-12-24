@@ -117,11 +117,12 @@ describe("buildGarageCaseDrawerPrintItems", () => {
     ]);
   });
 
-  it("đang nhập chỉ có bản in từ bản nháp; không truyền print thì không có menu", () => {
+  it("đang nhập không có Excel; Lợi nhuận dự kiến chỉ có ở phiếu đã tạo; không truyền print thì không có menu", () => {
     const onPrint = vi.fn();
     expect(labels(t, { onPrint }, true)).toEqual(["Báo giá sửa chữa"]);
     expect(labels(t, { onPrint }, true, "COMPLETED")).toEqual([
       "Quyết toán lệnh",
+      "Lợi nhuận dự kiến",
     ]);
     expect(labels(t, undefined, false, "QUOTED")).toBeUndefined();
   });

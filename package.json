@@ -84,6 +84,7 @@
     "e2e:garage-items": "node e2e/garage-items.e2e.mjs",
     "e2e:chart-of-accounts": "node e2e/chart-of-accounts.e2e.mjs",
     "e2e:garage-cases-v2-status": "node e2e/garage-cases-v2-status.e2e.mjs",
+    "e2e:garage-case-one-screen": "node e2e/garage-case-one-screen.e2e.mjs",
     "e2e:garage-case-outsource": "node e2e/garage-case-outsource.e2e.mjs",
     "e2e:garage-case-einvoice": "node e2e/garage-case-einvoice.e2e.mjs",
     "e2e:invoice-drafts": "node e2e/invoice-drafts.e2e.mjs",

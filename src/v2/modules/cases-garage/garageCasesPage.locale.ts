@@ -83,7 +83,7 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       draftFailed: "Không lấy được dữ liệu phiếu tiếp nhận",
       fromClone: "Nhân bản từ phiếu {{code}}",
       cloneFailed: "Không tải được phiếu dịch vụ cần nhân bản",
-      previousFailed: "Không tải được phiếu cũ của biển số này",
+      previousFailed: "Không tải được phiếu cũ",
     },
     toast: {
       statusChanged: "Đã chuyển phiếu sang {{status}}",
@@ -101,6 +101,10 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       reverted: "Đã về giá trị KGara",
       revertFailed: "Không về được giá trị KGara",
       loadFailed: "Không tải được danh sách phiếu",
+      costMissing:
+        "Còn {{count}} hạng mục chưa có giá vốn. Cần người có quyền sửa phiếu nhập trước khi in.",
+      printReloadFailed:
+        "Đã lưu phiếu nhưng chưa tải lại được số mới, bấm in lại",
       caseSynced: "Đã đồng bộ phiếu từ KGara",
       caseSyncFailed: "Không đồng bộ được phiếu từ KGara",
     },
@@ -183,7 +187,7 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       draftFailed: "Could not load the reception data",
       fromClone: "Duplicated from case {{code}}",
       cloneFailed: "Could not load the case to duplicate",
-      previousFailed: "Could not load the previous case for this plate",
+      previousFailed: "Could not load the previous case",
     },
     toast: {
       statusChanged: "Case moved to {{status}}",
@@ -200,6 +204,10 @@ export const garageCasesPageLocale: V2ModuleLocale = {
       reverted: "Restored KGara values",
       revertFailed: "Could not restore KGara values",
       loadFailed: "Could not load service cases",
+      costMissing:
+        "{{count}} lines have no cost yet. Someone who can edit the case must enter them before printing.",
+      printReloadFailed:
+        "Case saved, but the new figures could not be loaded. Print again",
       caseSynced: "Case synced from KGara",
       caseSyncFailed: "Could not sync the case from KGara",
     },

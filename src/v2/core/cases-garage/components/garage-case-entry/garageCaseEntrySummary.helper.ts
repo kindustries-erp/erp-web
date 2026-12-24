@@ -1,9 +1,9 @@
-import type { GarageCaseDetail } from "../../../cases";
-import { computeGarageCaseInsuranceFigures } from "../garageCaseInsuranceSplit.helper";
+import type { GarageCaseDetail } from "../../cases";
+import { computeGarageCaseInsuranceFigures } from "./garageCaseInsuranceSplit.helper";
 import {
   garageCaseQuoteDiscountAmount,
   type GarageCaseQuoteDraft,
-} from "../garageCaseEntryQuote.helper";
+} from "./garageCaseEntryQuote.helper";
 
 const r2 = (v: number) => Math.round((v + Number.EPSILON) * 100) / 100;
 

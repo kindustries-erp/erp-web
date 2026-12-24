@@ -352,6 +352,45 @@ describe("useGarageCaseCreate", () => {
     expect(result.current.form?.draft.lines).toEqual(lines);
   });
 
+  it("chọn khách đã từng sửa chữa: đang nhập xe khác thì giữ biển số và không nhắc ghi chú xe cũ", async () => {
+    vi.mocked(casesApi.detail).mockResolvedValue(
+      caseDetail({
+        id: "old2",
+        customerName: "Công ty An",
+        customerPhone: "84912345678",
+        licensePlate: "51L-906.83",
+      }),
+    );
+    const { result } = setup(null);
+    const pick = (plate: string) =>
+      act(async () => {
+        const header = result.current.form!.draft.header;
+        result.current.form?.onHeaderChange?.({
+          ...header,
+          licensePlate: plate,
+        });
+        await result.current.form?.plateLookup?.pickCustomer(
+          {
+            caseId: "old2",
+            licensePlate: "51L-906.83",
+            lastCompletionNote: { note: "Thay má phanh" },
+          } as never,
+          plate,
+        );
+      });
+    await pick("60A-111.22");
+    expect(result.current.form?.draft.header).toMatchObject({
+      customerName: "Công ty An",
+      licensePlate: "60A-111.22",
+    });
+    expect(result.current.form?.plateLookup?.previousNote).toBeNull();
+    await pick("");
+    expect(result.current.form?.draft.header.licensePlate).toBe("51L-906.83");
+    expect(result.current.form?.plateLookup?.previousNote?.note).toBe(
+      "Thay má phanh",
+    );
+  });
+
   it("chi nhánh điền sẵn mặc định garage, không theo shell; đổi thì gửi chi nhánh đã chọn", async () => {
     vi.mocked(casesApi.create).mockResolvedValue({
       data: { id: "c9", caseCode: "GR-9" },

@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import {
   V2Badge,
@@ -11,7 +10,6 @@ import {
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatV2Phone } from "@/v2/shared/utils/v2Phone";
 import type { GarageCaseDetail, GarageCasePlateLookup } from "../../../cases";
-import { GarageCasePreviousNoteHint } from "../../garage-case-completion-note/GarageCasePreviousNoteHint";
 import {
   createGarageCaseHeaderDraft,
   GARAGE_CASE_HEADER_FIELDS,
@@ -66,10 +64,12 @@ export interface GarageCaseEntryCustomerProps {
   onHeaderChange?: (draft: GarageCaseHeaderDraft) => void;
   onQuoteChange?: (draft: GarageCaseQuoteDraft) => void;
   onRevertHeader?: (key: GarageCaseHeaderKey) => void;
-  /** Form tạo phiếu: ghi chú sửa chữa lần trước của biển vừa chọn, hiện dưới Yêu cầu của khách. */
-  plateLookup?: GarageCasePlateLookup;
-  /** Nhóm thêm ngay dưới lưới thông tin khách (vd. Xe bảo hiểm / Bên bảo hiểm). */
-  children?: ReactNode;
+  /** Chỉ hiện các field này (hàng đầu của phiếu), xếp hai cột; bỏ trống là hiện đủ. */
+  includeKeys?: ReadonlySet<string>;
+  /** Ẩn các field đã có ở hàng đầu. */
+  excludeKeys?: ReadonlySet<string>;
+  /** Gợi ý khách đã từng sửa chữa khi tạo phiếu. */
+  lookup?: GarageCasePlateLookup;
 }
 
 /**
@@ -84,8 +84,9 @@ export function GarageCaseEntryCustomer({
   onHeaderChange,
   onQuoteChange,
   onRevertHeader,
-  plateLookup,
-  children,
+  includeKeys,
+  excludeKeys,
+  lookup,
 }: GarageCaseEntryCustomerProps) {
   const { t } = useV2Translation();
   const headerValues = headerDraft ?? createGarageCaseHeaderDraft(record);
@@ -125,6 +126,7 @@ export function GarageCaseEntryCustomer({
             />
           ) : field.key === "customerName" ? (
             <GarageCaseEntryCustomerNameField
+              lookup={lookup}
               record={record}
               draft={headerDraft}
               label={label}
@@ -195,21 +197,13 @@ export function GarageCaseEntryCustomer({
     "payerName",
     "requestDescription",
   ];
-  const orderedFields = ORDERED_KEYS.map((key) => byKey.get(key)).filter(
-    (item): item is V2DrawerFieldItem => Boolean(item),
-  );
+  const orderedFields = ORDERED_KEYS.filter(
+    (key) => (!includeKeys || includeKeys.has(key)) && !excludeKeys?.has(key),
+  )
+    .map((key) => byKey.get(key))
+    .filter((item): item is V2DrawerFieldItem => Boolean(item));
 
-  const previousNote = plateLookup?.previousNote;
   return (
-    <>
-      <V2DrawerFieldGrid columns={3} fields={orderedFields} />
-      {children}
-      {previousNote && (
-        <GarageCasePreviousNoteHint
-          note={previousNote}
-          onOpenCase={plateLookup?.onOpenCase}
-        />
-      )}
-    </>
+    <V2DrawerFieldGrid columns={includeKeys ? 2 : 3} fields={orderedFields} />
   );
 }

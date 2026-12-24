@@ -169,7 +169,10 @@ try {
 
   // ---------- C. menu In báo giá ----------
   await page.waitForTimeout(1200);
-  const printMenu = page.getByRole("button", { name: "In báo giá" }).first();
+  // exact: "Thông tin báo giá" trên thanh tiến độ cũng chứa chuỗi "in báo giá".
+  const printMenu = page
+    .getByRole("button", { name: "In báo giá", exact: true })
+    .first();
   await printMenu.click();
   await page
     .getByText("Lợi nhuận dự kiến", { exact: true })
@@ -241,18 +244,18 @@ try {
     "E3 form tạo phiếu không có dòng Ghi chú sửa chữa",
     (await drawer.getByText("Ghi chú sửa chữa", { exact: true }).count()) === 0,
   );
-  const requestBox = await drawer
-    .locator('[aria-label="Yêu cầu của khách"]')
-    .first()
+  const topBox = await drawer
+    .getByTestId("garage-case-entry-top-bar")
     .boundingBox();
+  const plateBox = await plateInput.boundingBox();
   const hintBox = await hint.boundingBox();
   check(
-    "E4 khung nhắc nằm dưới Yêu cầu của khách, rộng như ô yêu cầu",
-    Boolean(requestBox && hintBox) &&
-      hintBox.y > requestBox.y + requestBox.height - 1 &&
-      hintBox.width >= requestBox.width * 0.9,
-    hintBox && requestBox
-      ? `khung ${Math.round(hintBox.width)}px / ô ${Math.round(requestBox.width)}px`
+    "E4 khung nhắc nằm dưới hàng Biển số, rộng hết hàng đầu",
+    Boolean(topBox && plateBox && hintBox) &&
+      hintBox.y > plateBox.y + plateBox.height - 1 &&
+      hintBox.width >= topBox.width * 0.9,
+    hintBox && topBox
+      ? `khung ${Math.round(hintBox.width)}px / hàng ${Math.round(topBox.width)}px`
       : "",
   );
   await shot(page, "E-hint");

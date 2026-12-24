@@ -82,6 +82,20 @@ const typeNumber = async (input, value) => {
   await page.keyboard.type(String(value));
   await input.press("Tab");
 };
+// Giá vốn và GCN nằm trong modal "Nội bộ", không có trên bảng hạng mục.
+const internal = page.getByTestId("garage-case-internal-modal");
+const openInternal = async () => {
+  await page
+    .getByRole("button", { name: "Nội bộ", exact: true })
+    .locator("visible=true")
+    .last()
+    .click();
+  await internal.waitFor();
+};
+const closeInternal = async () => {
+  await page.getByRole("button", { name: "Xong", exact: true }).last().click();
+  await internal.waitFor({ state: "hidden" });
+};
 let itemId = null;
 
 try {
@@ -154,7 +168,8 @@ try {
     /^DV-\d{6}$/.test(created?.itemCode ?? "") && created.isOutsourced === true,
     created?.itemCode,
   );
-  const tick2 = drawer.getByRole("checkbox", { name: "GCN 2", exact: true });
+  await openInternal();
+  const tick2 = internal.getByRole("checkbox", { name: "GCN 2", exact: true });
   await tick2.waitFor();
   check(
     "A6 dòng 2 nhận mã, tự tick GCN, Giá vốn 1.500.000",
@@ -164,21 +179,25 @@ try {
     `${await field("Mã SP 2").inputValue()} ${await field("Giá vốn 2").inputValue()}`,
   );
 
+  await closeInternal();
+
   // ---------- B. Dòng gõ tay ----------
   await addLine.click();
   await field("Tên SP-DV 3").fill("E2E Sơn cản sau");
   if ((await field("Loại 3").innerText()).trim() !== "DV")
     await field("Loại 3").click();
   await typeNumber(field("Đơn giá 3"), 800000);
-  await drawer.getByRole("checkbox", { name: "GCN 3", exact: true }).click();
+  await openInternal();
+  await internal.getByRole("checkbox", { name: "GCN 3", exact: true }).click();
   check(
     "B1 dòng phụ tùng không có ô GCN",
-    (await drawer
+    (await internal
       .getByRole("checkbox", { name: "GCN 1", exact: true })
       .count()) === 0,
   );
   await field("GCN 3").scrollIntoViewIfNeeded();
   await guideShot("tick-gcn-tren-hang-muc");
+  await closeInternal();
 
   // ---------- C. Lưu và xem lại ----------
   await drawer
@@ -200,22 +219,25 @@ try {
       "false:null,true:1500000,true:null",
     lines.map((l) => `${l.isOutsourced}:${l.outsourceCost}`).join(),
   );
-  const table = drawer.getByTestId("garage-case-entry-lines").first();
-  const cells = await table.evaluate((el) => {
+  await openInternal();
+  const cells = await internal.evaluate((el) => {
     const heads = [...el.querySelectorAll("thead th")].map((x) =>
       x.textContent.trim(),
     );
-    const at = heads.indexOf("GCN");
+    const [gcn, cost] = [heads.indexOf("GCN"), heads.indexOf("Tổng vốn")];
     return [...el.querySelectorAll("tbody tr")]
       .filter((tr) => tr.children.length === heads.length)
-      .map((tr) => tr.children[at]?.textContent.trim());
+      .map((tr) =>
+        [gcn, cost].map((at) => tr.children[at]?.textContent.trim()).join(":"),
+      );
   });
   check(
-    "C2 chế độ xem: cột GCN trống, 1.500.000, ✓",
-    cells.slice(0, 3).join("|") === "|1.500.000|✓",
+    "C2 modal Nội bộ khi xem: PT không GCN, hai dịch vụ có ✓ và tổng vốn",
+    cells.slice(0, 3).join("|") === ":1.200.000|✓:1.500.000|✓:—",
     cells.join("|"),
   );
   await guideShot("xem-cot-gcn");
+  await closeInternal();
 
   // ---------- D. Bản in Lợi nhuận dự kiến ----------
   await page.evaluate(() => {
@@ -234,6 +256,14 @@ try {
     .first()
     .click();
   await page.getByText("Lợi nhuận dự kiến", { exact: true }).last().click();
+  // Dòng 3 tick GCN mà chưa có tiền gia công: phải nhập ở modal rồi mới in.
+  await internal.waitFor();
+  check(
+    "D0 thiếu tiền gia công thì mở modal nhập, chưa in",
+    /Còn 1 hạng mục/.test(await internal.innerText()),
+  );
+  await typeNumber(field("Giá vốn 3"), 300000);
+  await page.getByRole("button", { name: "Lưu và in", exact: true }).click();
   const sheet = page.getByTestId("garage-expected-profit-print-sheet");
   await sheet.waitFor({ state: "attached" });
   const printed = await sheet.evaluate((el) => {
@@ -251,12 +281,12 @@ try {
   });
   check(
     "D1 cột GCN: tiền từng dòng và tổng",
-    printed.gcn.join("|") === "1.500.000|✓|1.500.000",
+    printed.gcn.join("|") === "1.500.000|300.000|1.800.000",
     printed.gcn.join("|"),
   );
   check(
-    "D2 Chi phí gia công thuê ngoài 1.500.000, phụ tùng 1.200.000",
-    printed.totals["Chi phí gia công thuê ngoài"] === "1.500.000" &&
+    "D2 Chi phí gia công thuê ngoài 1.800.000, phụ tùng 1.200.000",
+    printed.totals["Chi phí gia công thuê ngoài"] === "1.800.000" &&
       printed.totals["Chi phí phụ tùng trong phiếu"] === "1.200.000",
     JSON.stringify(printed.totals),
   );
@@ -267,7 +297,7 @@ try {
   check(
     "D3 Lãi tạm tính khớp lãi của hệ thống khi Kết thúc",
     digits(printed.totals["Lãi tạm tính"]) === profit &&
-      profit === 5300000 - 2700000,
+      profit === 5300000 - 3000000,
     `${printed.totals["Lãi tạm tính"]} / ${profit}`,
   );
   await page.evaluate(() => {

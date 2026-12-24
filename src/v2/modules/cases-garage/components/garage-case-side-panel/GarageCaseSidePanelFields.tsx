@@ -28,13 +28,9 @@ export type SidePanelConfigForm = Pick<
 export function ConnectedCaseAttributes({
   record,
   form,
-  onClickClassification,
-  defaultOpenCategory,
 }: {
   record: GarageCaseDetail;
   form?: SidePanelConfigForm;
-  onClickClassification?: () => void;
-  defaultOpenCategory?: boolean;
 }) {
   const options = useCaseConfigOptionsQuery();
   if (form && options.data) {
@@ -46,7 +42,6 @@ export function ConnectedCaseAttributes({
         draft={form.draft}
         onChange={form.onChange}
         disabled={form.saving}
-        defaultOpenCategory={defaultOpenCategory}
       />
     );
   }
@@ -56,7 +51,6 @@ export function ConnectedCaseAttributes({
       options={options.data}
       loading={options.isPending}
       failed={Boolean(options.error)}
-      onClickClassification={onClickClassification}
     />
   );
 }

@@ -70,6 +70,22 @@ const pick = async (completed, insurance) => {
   }
   return null;
 };
+/** Đã đủ giá vốn: còn thiếu thì Lợi nhuận dự kiến mở modal nhập chứ không in. */
+const isCosted = (c) =>
+  c.services
+    .filter((line) => !line.externalDeletedAt)
+    .every((line) =>
+      line.productTypeCode === "DV"
+        ? !line.isOutsourced || line.outsourceCost !== null
+        : line.partsCost !== null,
+    );
+const pickCosted = async () => {
+  for (const c of listed.filter((c) => c.status === "COMPLETED").slice(0, 40)) {
+    const detail = await get(`/api/v2/cases-garage/${c.id}`);
+    if (detail.services?.length && isCosted(detail)) return detail;
+  }
+  return null;
+};
 const [openPlain, openInsured, donePlain, doneInsured] = await Promise.all([
   pick(false, false),
   pick(false, true),
@@ -322,6 +338,16 @@ try {
       ) && res.ok,
       `${donePlain.totalAmountWithTax} / ${res.status}`,
     );
+  }
+
+  const costed = await pickCosted();
+  check(
+    "D0 có phiếu đủ giá vốn để in lợi nhuận",
+    Boolean(costed),
+    costed?.caseCode,
+  );
+  if (costed) {
+    await openCase(costed);
     const text = await printKind(
       "Lợi nhuận dự kiến",
       "garage-expected-profit-print-sheet",

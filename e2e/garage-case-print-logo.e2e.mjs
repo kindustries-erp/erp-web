@@ -75,7 +75,11 @@ try {
     `${WEB}/cases-garage?tab=cases&open=${encodeURIComponent(code)}`,
   );
 
-  await page.getByRole("button", { name: "In báo giá" }).first().click();
+  // exact: "Thông tin báo giá" trên thanh tiến độ cũng chứa chuỗi "in báo giá".
+  await page
+    .getByRole("button", { name: "In báo giá", exact: true })
+    .first()
+    .click();
   await page.getByText("Báo giá sửa chữa", { exact: true }).last().click();
   const frame = page.frameLocator("#printWindow");
   const logo = frame.locator("[data-testid=garage-print-header] img");
