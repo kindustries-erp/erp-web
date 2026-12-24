@@ -38,11 +38,46 @@ describe("GarageCaseEntryLines", () => {
     expect(screen.queryByText("Thêm dòng")).toBeNull();
   });
 
+  it("chế độ xem: nhóm Dịch vụ trước, Phụ tùng sau, số thứ tự liền mạch", () => {
+    const mixed = [
+      ...lines,
+      caseLine({ id: "c", lineNumber: 3, productName: "Lọc nhớt" }),
+      caseLine({
+        id: "d",
+        lineNumber: 4,
+        productName: "Công tháo",
+        productTypeCode: "DV",
+      }),
+    ];
+    render(<GarageCaseEntryLines lines={mixed} />);
+    const body = screen.getByRole("table").querySelector("tbody")!;
+    const texts = Array.from(body.rows).map((row) => row.textContent ?? "");
+    expect(texts).toHaveLength(6);
+    expect(texts[0]).toBe("Dịch vụ (2)");
+    expect(texts[1]).toMatch(/^1.*Công sửa/);
+    expect(texts[2]).toMatch(/^2.*Công tháo/);
+    expect(texts[3]).toBe("Phụ tùng (2)");
+    expect(texts[4]).toMatch(/^3.*Kèn/);
+    expect(texts[5]).toMatch(/^4.*Lọc nhớt/);
+  });
+
+  it("chế độ sửa: giữ thứ tự nhập, không chia nhóm", () => {
+    render(
+      <GarageCaseEntryLines
+        lines={lines}
+        drafts={lines.map((line) => createGarageCaseLineDraft(line))}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByLabelText("Tên SP-DV 1")).toHaveValue("Kèn");
+    expect(screen.queryByText("Dịch vụ (1)")).toBeNull();
+  });
+
   it("dòng sửa đè có dấu và nút về KGara", () => {
     const onRevertLine = vi.fn();
     render(<GarageCaseEntryLines lines={lines} onRevertLine={onRevertLine} />);
     expect(screen.getByText("Đã sửa ở ERP")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Về giá trị KGara 2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Về giá trị KGara 1" }));
     expect(onRevertLine).toHaveBeenCalledWith("b");
   });
 

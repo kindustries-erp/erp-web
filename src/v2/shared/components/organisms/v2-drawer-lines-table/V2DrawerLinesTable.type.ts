@@ -17,6 +17,12 @@ export interface V2DrawerLinesColumn {
   wrap?: boolean;
 }
 
+/** Nhóm dòng: hàng tiêu đề `label` chèn trước dòng đầu tiên của nhóm */
+export interface V2DrawerLinesGroup {
+  key: string;
+  label: React.ReactNode;
+}
+
 export interface V2DrawerLinesTableProps<R> {
   ariaLabel: string;
   columns: V2DrawerLinesColumn[];
@@ -27,6 +33,8 @@ export interface V2DrawerLinesTableProps<R> {
     row: R,
     index: number,
   ) => React.ReactNode;
+  /** Chia nhóm dòng; `rows` phải được sắp sẵn để các dòng cùng nhóm nằm liền nhau */
+  getRowGroup?: (row: R) => V2DrawerLinesGroup;
   /** Ô tổng ở chân bảng theo id cột; các cột trước cột đầu tiên có giá trị gộp vào nhãn */
   footerCells?: Record<string, React.ReactNode>;
   footerLabel?: React.ReactNode;

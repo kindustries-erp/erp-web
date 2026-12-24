@@ -157,6 +157,7 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
       afterTaxAmount: "Thành tiền sau thuế",
     },
     lineTypes: { PT: "PT", DV: "DV" },
+    lineGroups: { PT: "Phụ tùng", DV: "Dịch vụ" },
     addLine: "Thêm dòng",
     addLineHint:
       "Gõ mã hoặc tên để tìm hàng; Enter ở dòng cuối để thêm dòng; phím mũi tên để chuyển ô",
@@ -344,6 +345,7 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
       afterTaxAmount: "Amount after tax",
     },
     lineTypes: { PT: "Part", DV: "Service" },
+    lineGroups: { PT: "Parts", DV: "Services" },
     addLine: "Add line",
     addLineHint:
       "Type a code or name to search; press Enter on the last line to add one; use arrow keys to move between cells",

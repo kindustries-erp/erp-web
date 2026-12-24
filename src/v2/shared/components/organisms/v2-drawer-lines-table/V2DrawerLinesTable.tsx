@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/v2/shared/utils/cn";
+import { V2DrawerLinesGroupRow } from "./V2DrawerLinesTable.group";
 import type {
   V2DrawerLinesColumn,
   V2DrawerLinesTableProps,
@@ -58,6 +59,7 @@ export function V2DrawerLinesTable<R>({
   rows,
   getRowKey,
   renderCell,
+  getRowGroup,
   footerCells,
   footerLabel,
   footerOffsetCols = 0,
@@ -130,15 +132,29 @@ export function V2DrawerLinesTable<R>({
               </td>
             </tr>
           ) : (
-            rows.map((row, index) => (
-              <V2DrawerLinesRow
-                key={getRowKey(row, index)}
-                row={row}
-                index={index}
-                columns={columns}
-                renderCell={renderCell}
-              />
-            ))
+            rows.map((row, index) => {
+              const group = getRowGroup?.(row);
+              const startsGroup =
+                group &&
+                (index === 0 ||
+                  getRowGroup?.(rows[index - 1]).key !== group.key);
+              return (
+                <React.Fragment key={getRowKey(row, index)}>
+                  {startsGroup && (
+                    <V2DrawerLinesGroupRow
+                      group={group}
+                      colSpan={columns.length}
+                    />
+                  )}
+                  <V2DrawerLinesRow
+                    row={row}
+                    index={index}
+                    columns={columns}
+                    renderCell={renderCell}
+                  />
+                </React.Fragment>
+              );
+            })
           )}
         </tbody>
         {hasFooter && rows.length > 0 && (
