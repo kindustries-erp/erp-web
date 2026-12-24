@@ -122,12 +122,33 @@ describe("quy trình con của đơn vị", () => {
     expect(into("repair/garage-stock-balances")).toEqual([
       "supply/garage-stock-vouchers",
     ]);
-    // Thu chi (Kế toán đơn vị): bước trước không có thẻ cùng phòng ban nên nhận từ mọi thẻ.
+    // Kế toán đơn vị: bước trước không có ô cùng phòng ban nên nhận từ mọi ô, mỗi ô một mũi tên
+    // (thẻ cuối ô nguồn → thẻ đầu ô đích), không nối từng thẻ với từng thẻ.
     expect(into("payment/cashflow-garage:vouchers")).toEqual([
       "repair/cases-garage:workshop",
-      "repair/garage-stock-balances",
       "repair/garage-stock-balances:invoice-stock",
     ]);
+    const paymentTargets = canvas.edges.filter((e) =>
+      e.target.startsWith("payment/"),
+    );
+    expect(paymentTargets).toHaveLength(2);
+    expect(
+      canvas.edges.filter((e) => e.target.startsWith("care/")),
+    ).toHaveLength(1);
+  });
+
+  it("mũi tên gom vẫn sáng khi câu Tôi muốn trỏ tới thẻ bất kỳ trong ô đích", () => {
+    const { canvas } = canvasOf(GARAGE_PROCESS);
+    for (const flow of canvas.flows ?? []) {
+      const lit = (flow.nodes ?? []).filter(
+        (id) => !id.startsWith("reception/"),
+      );
+      if (lit.length === 0) continue;
+      expect(
+        canvas.edges.some((e) => e.flows?.includes(flow.id)),
+        flow.id,
+      ).toBe(true);
+    }
   });
 
   it("Lê Văn Lương không có nhóm menu riêng nhưng vẫn dựng được sơ đồ", () => {

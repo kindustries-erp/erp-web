@@ -250,6 +250,7 @@ describe("useV2ShellNavSections", () => {
     expect(pages.filter((i) => isBranchItem(i.id)).map((i) => i.href)).toEqual([
       "/employees-management?branch=PQ01",
       "/invoices-v2?branch=PQ01",
+      "/invoice-debts-finance?branch=PQ01",
       "/cashflow-management?branch=PQ01",
       "/journal-entries-finance?branch=PQ01",
       "/financial-statements-finance?branch=PQ01",

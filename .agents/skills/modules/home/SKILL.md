@@ -129,10 +129,11 @@ Quy tắc:
 
 - Đơn vị `vinfast` trên sơ đồ công ty hiện tên "Đào Trí" (id `vinfast`, `?group=vinfast` và `data-id="unit-lane/vinfast/..."` giữ nguyên). Thêm thẻ `finance` ở cột Kế toán, `scope: "branch"`, mở `cashflow-management?branch=ĐT02`.
 - Mục menu theo chi nhánh (`branch:<mã>:<pageKey>`) không có thẻ riêng trên trang chủ: `homeCanvas.spec.ts` bỏ qua các mục này.
-- Nhóm GARAGE có thêm năm mục `branch:PQ01:<pageKey>` (KINDU-6105 đợt 2); `unitProcesses.spec.ts` và `useV2ShellNavSections.test.ts` bỏ qua id `branch:` khi kiểm thẻ và processGroup.
+- Nhóm GARAGE có thêm các mục `branch:PQ01:<pageKey>` (KINDU-6105 đợt 2: năm mục; KINDU-6134 thêm Công nợ `invoice-debts-finance`); `unitProcesses.spec.ts` và `useV2ShellNavSections.test.ts` bỏ qua id `branch:` khi kiểm thẻ và processGroup.
 - Canvas quy trình phân hệ (KINDU-6105 đợt 3): `fitWhole: true` trên định nghĩa sơ đồ, "Vừa khung" không phóng quá 100% và thu theo chiều dọc tối đa tới 75% (`wholeFitZoom` trong `core/workflow/WorkflowCanvasFit.tsx`); hàng cao 92px thay vì 108. Không hạ hàng dưới 92: thử 84 thì bộ dẫn mũi tên hết khe, đường nối rối. Sơ đồ toàn công ty giữ vừa chiều ngang như cũ.
 - Bố cục quy trình phân hệ (KINDU-6129): phân hệ có `departments` (Garage, Đào Trí, Lê Văn Lương) xếp cột là phòng ban (`dept/<id>`), hàng là bước (`step/<id>`), chứng từ đi từ trên xuống; hàng Nguồn (nếu có), Thiết lập, Bản cũ giữ nguyên. Cột phòng ban rộng `WORKFLOW_NODE_WIDTH + 64` để mũi tên có khe đi dọc (hẹp hơn thì bộ dẫn vẽ đường chéo). Phân hệ không chia phòng ban (Kế toán tổng) giữ cột là bước. Mô tả trang dùng `canvasDescByDepartment`, góc bảng `cornerByDepartment`.
 - Vùng kéo canvas (`panExtent` / `usePanExtent` trong `core/workflow/WorkflowCanvasFit.tsx`): sơ đồ nhỏ hơn khung thì nới `translateExtent` tới mép khung, neo mép trái và mép trên. Nếu để extent đúng bằng sơ đồ, thư viện tự canh giữa khi kéo và sơ đồ giật.
+- Mũi tên quy trình phân hệ chia phòng ban (KINDU-6133): `buildCellEdges` trong `sectionProcessCanvas.flows.ts` gom theo ô, mỗi cặp (phòng ban bước trước, phòng ban bước sau) một mũi tên từ thẻ cuối ô nguồn tới thẻ đầu ô đích; thẻ cùng trang với bước trước vẫn nối một-một. `covers` (id mũi tên → các thẻ nó đại diện) truyền cho `buildIntentFlows` để câu "Tôi muốn…" trỏ tới thẻ bất kỳ trong ô vẫn làm sáng mũi tên. Garage từ hơn 40 còn 9 mũi tên. Phân hệ không chia phòng ban vẫn dùng `buildProcessEdges` (nối từng thẻ).
 
 ## 6. Kiểm tra
 

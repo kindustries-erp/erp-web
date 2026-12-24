@@ -464,6 +464,12 @@ try {
     lowest > 0 && lowest <= 1270 * 1.5,
     `đáy thẻ thấp nhất ${Math.round(lowest)}px / 1270px`,
   );
+  const garageEdges = await page.locator(".react-flow__edge").count();
+  check(
+    "A0d4 quy trình Garage gom mũi tên theo ô: không quá 16 mũi tên",
+    garageEdges > 0 && garageEdges <= 16,
+    `${garageEdges} mũi tên`,
+  );
   await waitToastsGone(page);
   await page.screenshot({ path: SHOTS + "00e-quy-trinh-garage-man-rong.png" });
   // Sơ đồ hẹp hơn khung: kéo ngang không được làm sơ đồ nhảy vào giữa.

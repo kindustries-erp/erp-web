@@ -108,6 +108,7 @@ async function openAndCatch(page, url, apiPath) {
 
 const PAGES = [
   ["Hóa đơn", "/invoices-v2", "/api/v2/invoices"],
+  ["Công nợ", "/invoice-debts-finance", "/api/v2/invoice-debts-finance"],
   [
     "Sao kê & sổ quỹ",
     "/cashflow-management",
@@ -331,6 +332,59 @@ try {
       !(await seen(upage.getByText("KẾ TOÁN", { exact: true }), 2000)),
   );
   await upage.screenshot({ path: `${SHOTS}02-daotri-nhat-ky.png` });
+
+  // ── C. Công nợ V2 trong nhóm đơn vị (KINDU-6134) ──
+  const debtReq = await openAndCatch(
+    upage,
+    "/invoice-debts-finance",
+    "/api/v2/invoice-debts-finance",
+  );
+  check(
+    "C1 tài khoản giới hạn mở Công nợ: trang tự khóa ĐT",
+    debtReq?.branch === dt.id,
+    JSON.stringify(debtReq),
+  );
+  check(
+    "C2 Công nợ không bị 403 và có dải chi nhánh",
+    (await seen(banner(upage))) &&
+      !(await seen(upage.getByText(/403|Không có quyền/), 2500)),
+  );
+  const debtApi = await api(
+    userToken,
+    "GET",
+    "/invoice-debts-finance?page=1&pageSize=5",
+  );
+  const firstDebt = (debtApi.data?.items ?? []).find((r) => r.taxCode);
+  check(
+    "C3 API công nợ trả đối tác có MST của ĐT",
+    debtApi.status === 200 && !!firstDebt,
+    debtApi.status,
+  );
+  const partnerLink = upage
+    .getByRole("button", { name: firstDebt?.partnerName ?? "—", exact: true })
+    .first();
+  check("C4 bảng hiện đối tác còn nợ nhiều nhất", await seen(partnerLink));
+  await partnerLink.click();
+  const debtDrawer = upage.getByTestId("partner-debt-drawer");
+  check("C5 bấm tên đối tác mở drawer chi tiết", await seen(debtDrawer));
+  check(
+    "C6 drawer có phân tích công nợ và danh sách hóa đơn",
+    (await seen(debtDrawer.getByText("Còn lại").first())) &&
+      (await seen(debtDrawer.getByText("Số / Ký hiệu HĐ"))),
+  );
+  await upage.screenshot({ path: `${SHOTS}04-daotri-cong-no-drawer.png` });
+  await upage.keyboard.press("Escape");
+  await upage.getByRole("tab", { name: "Phải trả" }).click();
+  check(
+    "C7 tab Phải trả có cột Nhà cung cấp",
+    await seen(upage.getByText("Nhà cung cấp").first()),
+  );
+
+  // Mục menu: mở nhóm con Sổ sách & Nhân sự của ĐÀO TRÍ thì thấy Công nợ.
+  await upage.getByText("Sổ sách & Nhân sự", { exact: true }).first().click();
+  const debtMenu = upage.getByText("Công nợ", { exact: true }).first();
+  check("C8 menu nhóm ĐÀO TRÍ có mục Công nợ", await seen(debtMenu, 8000));
+  await upage.screenshot({ path: `${SHOTS}05-daotri-menu-cong-no.png` });
 } catch (error) {
   check("E2E chạy hết kịch bản", false, error?.message ?? error);
 } finally {

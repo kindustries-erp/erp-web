@@ -25,4 +25,5 @@ export const V2_BRANCH_SCOPED_PAGES: Readonly<
   "financial-statements-finance": {
     collection: V2ErpResource.JOURNAL_ENTRIES,
   },
+  "invoice-debts-finance": { collection: V2ErpResource.INVOICES },
 };

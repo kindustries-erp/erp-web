@@ -21,6 +21,7 @@ import {
   PackageCheck,
   Receipt,
   ReceiptText,
+  Scale,
   ClipboardList,
   Sliders,
   Calculator,
@@ -117,7 +118,7 @@ const branchItem =
 /**
  * Trang dùng chung bảng với kế toán tổng, mở kèm chi nhánh của nhóm: nhập ở đây thì kế toán tổng
  * thấy, kế toán tổng nhập có gán chi nhánh đó thì ở đây cũng thấy.
- * Công nợ chưa có ở đây: trang trên shell còn là bản V1, chưa gửi chi nhánh.
+ * Công nợ mở bản V2 (`invoice-debts-finance`); trang V1 `/invoice-debts` của kế toán tổng không gửi chi nhánh.
  */
 const branchItems = (branch: string): V2ShellNavItemDef[] => {
   const item = branchItem(branch);
@@ -135,6 +136,13 @@ const branchItems = (branch: string): V2ShellNavItemDef[] => {
       "Hóa đơn",
       ReceiptText,
       read(V2ErpResource.INVOICES),
+    ),
+    item(
+      "invoice-debts-finance",
+      "v2.nav.items.branchDebts",
+      "Công nợ",
+      Scale,
+      [read(V2ErpResource.INVOICE_DEBTS), read(V2ErpResource.INVOICES)],
     ),
     item(
       "cashflow-management",

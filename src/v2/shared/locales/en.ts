@@ -98,6 +98,7 @@ export const v2En: V2Dictionary = {
         branchInvoices: "Invoices",
         branchJournal: "General journal",
         branchFinancialStatements: "Financial statements",
+        branchDebts: "Debts",
         erpEmployees: "HR & Employees",
         attachments: "File Attachments",
         approvals: "Approvals",

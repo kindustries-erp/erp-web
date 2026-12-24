@@ -98,6 +98,7 @@ export const v2Vi = {
         branchInvoices: "Hóa đơn",
         branchJournal: "Nhật ký chung",
         branchFinancialStatements: "Báo cáo tài chính",
+        branchDebts: "Công nợ",
         erpEmployees: "Nhân sự",
         attachments: "Tệp đính kèm",
         approvals: "Chờ duyệt",

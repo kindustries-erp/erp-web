@@ -376,6 +376,11 @@ const FinancialStatementsPage = lazy(() =>
     default: m.FinancialStatementsPage,
   })),
 );
+const InvoiceDebtsFinancePage = lazy(() =>
+  import("@/v2/modules/invoice-debts/pages/InvoiceDebtsPage").then((m) => ({
+    default: m.InvoiceDebtsPage,
+  })),
+);
 const JournalEntriesPage = lazy(() =>
   import("@/v2/modules/journal-entries-finance").then((m) => ({
     default: m.JournalEntriesPage,
@@ -562,6 +567,7 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "posting-rules-finance": PostingRulesPage,
   "journal-entries-finance": JournalEntriesPage,
   "financial-statements-finance": FinancialStatementsPage,
+  "invoice-debts-finance": InvoiceDebtsFinancePage,
   "settings-bank": ThietLapNganHang,
   "settings-cash-fund": ThietLapQuy,
   "settings-branch": SettingsBranch,

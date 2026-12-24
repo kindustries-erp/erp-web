@@ -6,6 +6,7 @@ import type {
 import { companyTone, type CompanyGroupsView } from "./companyGroups";
 import { findOrgUnitBySection } from "./orgStructure.data";
 import {
+  buildCellEdges,
   buildIntentFlows,
   buildProcessEdges,
   sourceNodeId,
@@ -209,13 +210,19 @@ export function buildSectionProcessCanvas(
     ? PROCESS_STEP_HEADER_WIDTH
     : PROCESS_HEADER_WIDTH;
 
-  const edges = buildProcessEdges(sources, stepCells, cards);
+  const { edges, covers } = byDepartment
+    ? buildCellEdges(sources, stepCells, cards, departments)
+    : {
+        edges: buildProcessEdges(sources, stepCells, cards),
+        covers: undefined,
+      };
   const flows = buildIntentFlows(
     view.intents,
     cards,
     sources,
     edges,
     intentTitles,
+    covers,
   );
 
   return {

@@ -36,6 +36,10 @@ describe("isV2BranchScopedRequest", () => {
       true,
     );
     expect(isV2BranchScopedRequest("/api/v1/erp-invoices/debts")).toBe(false);
+    expect(isV2BranchScopedRequest("/api/v2/invoice-debts-finance")).toBe(true);
+    expect(
+      isV2BranchScopedRequest("/api/v2/invoice-debts-finance/column-options"),
+    ).toBe(true);
     expect(isV2BranchScopedRequest("/api/v2/invoices-other")).toBe(false);
     expect(isV2BranchScopedRequest("/api/v2/cashflow-garage/vouchers")).toBe(
       false,

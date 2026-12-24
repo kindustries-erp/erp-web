@@ -24,6 +24,7 @@ export const V2_BRANCH_UNSCOPED = "0";
 export const V2_BRANCH_SCOPED_API_PREFIXES: readonly string[] = [
   "/api/v2/employees",
   "/api/v2/invoices",
+  "/api/v2/invoice-debts-finance",
   "/api/v2/cashflow-vouchers-management",
   "/api/v2/journal-entries-finance",
   "/api/v2/financial-statements-finance",
