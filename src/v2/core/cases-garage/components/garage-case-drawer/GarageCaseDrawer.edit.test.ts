@@ -109,8 +109,10 @@ describe("buildGarageCaseDrawerPrintItems", () => {
     ]);
   });
 
-  it("Hoàn thành: mọi xe có Quyết toán lệnh và Excel quyết toán, không còn báo giá", () => {
+  it("Hoàn thành: vẫn có báo giá và Excel báo giá, thêm Quyết toán lệnh và Excel quyết toán", () => {
     expect(labels(t, { onPrint: vi.fn() }, false, "COMPLETED")).toEqual([
+      "Báo giá sửa chữa",
+      "Xuất Excel báo giá",
       "Quyết toán lệnh",
       "Xuất Excel quyết toán",
       "Lợi nhuận dự kiến",
@@ -121,6 +123,7 @@ describe("buildGarageCaseDrawerPrintItems", () => {
     const onPrint = vi.fn();
     expect(labels(t, { onPrint }, true)).toEqual(["Báo giá sửa chữa"]);
     expect(labels(t, { onPrint }, true, "COMPLETED")).toEqual([
+      "Báo giá sửa chữa",
       "Quyết toán lệnh",
       "Lợi nhuận dự kiến",
     ]);

@@ -195,7 +195,7 @@ describe("Tab Hóa đơn nháp của /invoices-v2", () => {
     );
   });
 
-  it("chọn phiếu garage: chỉ tìm phiếu đã kết thúc", async () => {
+  it("chọn phiếu garage: tìm phiếu mọi trạng thái, trừ đã hủy", async () => {
     renderDrafts();
     fireEvent.click(await screen.findByTestId("einvoice-draft-create"));
     fireEvent.click(
@@ -205,7 +205,8 @@ describe("Tab Hóa đơn nháp của /invoices-v2", () => {
     await waitFor(() =>
       expect(get).toHaveBeenCalledWith("/api/v2/cases-garage", {
         params: expect.objectContaining({
-          column_filters: '{"status":["COMPLETED"]}',
+          column_filters:
+            '{"status":["INTAKE","QUOTED","IN_PROGRESS","COMPLETED"]}',
         }),
       }),
     );

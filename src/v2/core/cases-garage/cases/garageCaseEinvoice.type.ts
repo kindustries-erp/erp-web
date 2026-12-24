@@ -96,7 +96,7 @@ export interface GarageCaseEinvoicePdf {
 }
 
 /**
- * Phiếu tạo được hóa đơn nháp: đã kết thúc và chọn "Xuất hóa đơn" (backend kiểm lại). Dòng danh sách có
+ * Phiếu tạo được hóa đơn nháp: chọn "Xuất hóa đơn" và chưa hủy (backend kiểm lại). Dòng danh sách có
  * `wantsInvoice`, chi tiết phiếu có `quoteDetail.wantsInvoice`.
  */
 export const isGarageCaseEinvoiceEligible = (record: {
@@ -104,7 +104,7 @@ export const isGarageCaseEinvoiceEligible = (record: {
   wantsInvoice?: boolean | null;
   quoteDetail?: { wantsInvoice?: boolean | null } | null;
 }): boolean =>
-  record.status === "COMPLETED" &&
+  record.status !== "CANCELLED" &&
   (record.wantsInvoice ?? record.quoteDetail?.wantsInvoice) === true;
 
 /** Nháp còn hiệu lực của một bên (bỏ nháp lỗi); danh sách từ API đã xếp mới nhất trước. */

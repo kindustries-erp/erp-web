@@ -1,6 +1,6 @@
 // E2E hóa đơn nháp Viettel trên /cases-garage (không gọi Viettel: chỉ mở hộp, xác nhận rồi bấm Hủy).
-// A. Menu dòng: phiếu Kết thúc có "Xuất hóa đơn" có mục "Tạo hóa đơn nháp", mở hộp có bên Khách hàng "Chưa tạo";
-//    bấm Tạo nháp thì hỏi xác nhận, bấm Hủy thì không gửi POST tạo nháp. Phiếu Đang làm không có mục này.
+// A. Menu dòng: phiếu có "Xuất hóa đơn" (Đang làm hay Kết thúc) có mục "Tạo hóa đơn nháp", mở hộp có bên Khách hàng "Chưa tạo";
+//    bấm Tạo nháp thì hỏi xác nhận, bấm Hủy thì không gửi POST tạo nháp. Phiếu không xuất hóa đơn không có mục này.
 // B. Drawer chi tiết: phiếu Kết thúc có khối "Hóa đơn nháp Viettel" trong vùng Xuất hóa đơn & Bảo hiểm.
 // C. Xe bảo hiểm: hộp có cả hai bên, hiện người mua và số tiền sẽ xuất (BH 1.404.000, khách 540.000).
 // D. Danh sách: cột "HĐ Viettel" có link mở SInvoice ở tab mới, bấm không mở chi tiết phiếu; lọc cột theo bên đã xuất
@@ -159,8 +159,14 @@ try {
   });
   const openItem = await openRowMenu(open.caseCode, "Tạo hóa đơn nháp");
   check(
-    "A1 phiếu Đang làm không có mục Tạo hóa đơn nháp",
-    (await openItem.count()) === 0,
+    "A1 phiếu Đang làm có mục Tạo hóa đơn nháp",
+    (await openItem.count()) > 0,
+  );
+  await page.keyboard.press("Escape");
+  const untaxedItem = await openRowMenu(untaxed.caseCode, "Tạo hóa đơn nháp");
+  check(
+    "A1b phiếu không xuất hóa đơn thì không có mục",
+    (await untaxedItem.count()) === 0,
   );
   await page.keyboard.press("Escape");
 

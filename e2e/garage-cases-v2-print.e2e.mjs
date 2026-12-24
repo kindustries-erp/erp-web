@@ -1,7 +1,7 @@
 // E2E menu In báo giá theo trạng thái phiếu dịch vụ Garage V2 (/cases-garage). Chỉ đọc, không ghi DB.
 // Tự chọn 4 phiếu qua API: chưa hoàn thành và Hoàn thành, mỗi loại một xe bảo hiểm và một xe không bảo hiểm.
 // A. Menu: chưa hoàn thành có Báo giá sửa chữa, Xuất Excel báo giá, Lợi nhuận dự kiến; Hoàn thành (xe
-//    bảo hiểm và xe thường) có Quyết toán lệnh, Xuất Excel quyết toán, Lợi nhuận dự kiến.
+//    bảo hiểm và xe thường) có thêm Quyết toán lệnh, Xuất Excel quyết toán.
 // B. Báo giá xe không bảo hiểm: mẫu hai nhóm hạng mục, số tiền bằng chữ.
 // C. Báo giá xe bảo hiểm: có KHTT/BHTT, dịch vụ trên phụ tùng dưới, tổng BH trả khớp API; Excel cùng mẫu.
 // D. Quyết toán lệnh, Lợi nhuận dự kiến dựng được; Excel quyết toán tải từ menu cùng số với bản in.
@@ -201,6 +201,8 @@ try {
   };
 
   const DONE = [
+    "Báo giá sửa chữa",
+    "Xuất Excel báo giá",
     "Quyết toán lệnh",
     "Xuất Excel quyết toán",
     "Lợi nhuận dự kiến",

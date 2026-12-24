@@ -115,6 +115,8 @@ describe("buildGarageCaseRowActions", () => {
     [
       "COMPLETED" as const,
       [
+        ["Báo giá sửa chữa", GarageCasePrintKind.REPAIR_QUOTE],
+        ["Xuất Excel báo giá", GarageCasePrintKind.REPAIR_QUOTE_EXCEL],
         ["Quyết toán lệnh", GarageCasePrintKind.INSURANCE_SETTLEMENT],
         [
           "Xuất Excel quyết toán",

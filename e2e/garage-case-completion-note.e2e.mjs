@@ -3,7 +3,7 @@
 //    chuyển sang Đang sửa.
 // B. Drawer chi tiết: "Chuyển trạng thái" → "Hoàn thành" mở modal ghi chú. "Quay lại" không gửi PATCH;
 //    nhập ghi chú rồi "Hoàn thành" gửi PATCH status kèm `completionNote`, API lưu đúng.
-// C. Phiếu đã Hoàn thành: menu In báo giá không còn "Báo giá sửa chữa" và "Xuất Excel báo giá".
+// C. Phiếu đã Hoàn thành: menu In báo giá vẫn có "Báo giá sửa chữa" và "Xuất Excel báo giá".
 // D. File Excel báo giá (GET export/repair-quote) có "Ghi chú: <nội dung>".
 // E. Drawer tạo phiếu mới: gõ biển số của phiếu thử, chọn gợi ý thì hiện khung "Ghi chú lần trước" dưới
 //    Yêu cầu của khách; bấm mã phiếu cũ mở drawer chi tiết chồng lên, form tạo vẫn giữ biển số. Không lưu.
@@ -182,7 +182,7 @@ try {
     .getByText(/^(Báo giá sửa chữa|Xuất Excel báo giá)$/)
     .locator("visible=true")
     .count();
-  check("C1 Hoàn thành thì ẩn các mục báo giá", quoteItems === 0, quoteItems);
+  check("C1 Hoàn thành vẫn có hai mục báo giá", quoteItems === 2, quoteItems);
   await printMenu.click();
 
   // ---------- D. file Excel ----------
