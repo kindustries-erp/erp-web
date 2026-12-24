@@ -1,5 +1,5 @@
-import { useCallback, useEffect } from "react";
-import { useReactFlow, useStore } from "@xyflow/react";
+import { useCallback, useEffect, useMemo } from "react";
+import { useReactFlow, useStore, type CoordinateExtent } from "@xyflow/react";
 
 import type { WorkflowBounds } from "./useWorkflowExport";
 import type { WorkflowCanvasDefinition } from "./workflowTypes";
@@ -43,6 +43,45 @@ export const wholeFitZoom = (
       ),
     ),
   );
+
+/**
+ * Vùng được kéo. Sơ đồ nhỏ hơn khung thì thư viện tự canh giữa phần thừa ngay khi kéo,
+ * lệch với vị trí lúc mở (sát mép trên, bản hòa vào trang còn sát mép trái) nên sơ đồ giật.
+ * Nới vùng kéo bằng đúng phần khung còn thừa để hai vị trí trùng nhau.
+ */
+export const panExtent = (
+  { x, y, width, height }: WorkflowBounds,
+  frame: { width: number; height: number },
+  zoom: number,
+  alignStart = false,
+): CoordinateExtent => {
+  const scale = zoom > 0 ? zoom : 1;
+  const right = alignStart ? Math.max(width, frame.width / scale) : width;
+  const bottom = Math.max(height, frame.height / scale);
+  return [
+    [x, y],
+    [x + right, y + bottom],
+  ];
+};
+
+export function usePanExtent(
+  bounds: WorkflowBounds,
+  alignStart = false,
+): CoordinateExtent {
+  const frameWidth = useStore((state) => state.width);
+  const frameHeight = useStore((state) => state.height);
+  const zoom = useStore((state) => state.transform[2]);
+  return useMemo(
+    () =>
+      panExtent(
+        bounds,
+        { width: frameWidth, height: frameHeight },
+        zoom,
+        alignStart,
+      ),
+    [bounds, frameWidth, frameHeight, zoom, alignStart],
+  );
+}
 
 /** Fit lại toàn bộ sơ đồ khi khung đổi kích thước (vào/ra full screen, kéo drawer) hoặc đổi sơ đồ. */
 export function FitOnResize({ canvasId }: { canvasId: string }) {

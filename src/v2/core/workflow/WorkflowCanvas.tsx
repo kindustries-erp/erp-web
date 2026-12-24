@@ -3,7 +3,6 @@ import {
   Background,
   ReactFlow,
   ReactFlowProvider,
-  type CoordinateExtent,
   type NodeMouseHandler,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
@@ -12,11 +11,10 @@ import { cn } from "@/v2/shared/utils/cn";
 
 import { canvasBounds } from "./canvasBounds";
 import { buildToolbarFlows, buildToolbarLabels } from "./canvasToolbarProps";
-import { useFitWidth } from "./WorkflowCanvasFit";
+import { useFitWidth, usePanExtent } from "./WorkflowCanvasFit";
 import { WorkflowViewportAids } from "./WorkflowViewportAids";
 import { useRevealFocusedCard } from "./useRevealFocusedCard";
 import { useWorkflowGraph } from "./useWorkflowGraph";
-import type { WorkflowBounds } from "./useWorkflowExport";
 import { WorkflowEdge } from "./WorkflowEdge";
 import {
   WorkflowCanvasVariant,
@@ -45,17 +43,6 @@ const NODE_TYPES = {
 const EDGE_TYPES = {
   "workflow-edge": WorkflowEdge,
 };
-
-/** Không cho kéo sơ đồ ra khỏi vùng có nội dung. */
-const toExtent = ({
-  x,
-  y,
-  width,
-  height,
-}: WorkflowBounds): CoordinateExtent => [
-  [x, y],
-  [x + width, y + height],
-];
 
 const noop = () => undefined;
 
@@ -114,6 +101,7 @@ function CanvasFrame({
   );
 
   const fitWidth = useFitWidth(bounds, canvas, isSeamless);
+  const extent = usePanExtent(bounds, isSeamless);
 
   const [frameElement, setFrameElement] = useState<HTMLDivElement | null>(null);
   const setFrame = useCallback(
@@ -199,7 +187,7 @@ function CanvasFrame({
             fitView={!isWidthFit}
             fitViewOptions={{ padding: 0.05 }}
             panOnScroll={isWidthFit}
-            translateExtent={isWidthFit ? toExtent(bounds) : undefined}
+            translateExtent={isWidthFit ? extent : undefined}
             nodesFocusable={!cardActions}
             edgesFocusable={!cardActions}
             minZoom={0.1}

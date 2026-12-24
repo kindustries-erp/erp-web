@@ -15,8 +15,10 @@ import {
   cardTitle,
   layoutProcessCanvas,
   PROCESS_CARD_HEIGHT,
+  PROCESS_DEPARTMENT_COLUMN_WIDTH,
   PROCESS_FIT_MIN_ZOOM,
   PROCESS_HEADER_WIDTH,
+  PROCESS_STEP_HEADER_WIDTH,
   processText,
   SOURCES_COLUMN,
   spreadAcross,
@@ -54,8 +56,8 @@ export const resolveProcessSources = (
     .map(({ id, section, firstPage }) => ({ id, section, firstPage }));
 
 /**
- * Sơ đồ quy trình của một phân hệ: cột Nguồn rồi các bước từ trái sang phải; hàng Quy trình,
- * Thiết lập, Bản cũ. Một trang có thể nằm ở nhiều bước nên id thẻ là `<bước>/<trang[:tab]>`.
+ * Sơ đồ quy trình của một phân hệ. Không chia phòng ban: cột Nguồn rồi các bước từ trái sang
+ * phải; hàng Quy trình, Thiết lập, Bản cũ. Có phòng ban: cột là phòng ban, hàng là bước từ trên xuống. Một trang có thể nằm ở nhiều bước nên id thẻ là `<bước>/<trang[:tab]>`.
  * Mỗi câu "Tôi muốn…" có trang đích là một luồng: chọn câu thì thẻ đích và mũi tên dẫn tới sáng lên.
  */
 export function buildSectionProcessCanvas(
@@ -132,59 +134,80 @@ export function buildSectionProcessCanvas(
     };
   });
 
-  // Phân hệ không nhận chứng từ từ nơi khác (đơn vị con) thì bỏ hẳn cột Nguồn.
+  // Phân hệ không nhận chứng từ từ nơi khác (đơn vị con) thì bỏ hẳn phần Nguồn.
   const hasSources = sourceDrafts.length > 0;
-  const columnCount = stepIds.length + (hasSources ? 1 : 0);
-  // Có phòng ban thì mỗi phòng ban một hàng; thẻ nguồn và thẻ không ghi phòng ban vào hàng đầu.
-  const lanesOf = view.departments.length ? view.departments : [undefined];
-  const processLanes: ProcessLaneDraft[] = lanesOf.map((dept, index) => ({
-    id: dept ? `dept/${dept}` : "process",
-    title: dept
-      ? { key: `v2.home.company.org.departments.${dept}`, fallback: dept }
-      : processText("stepsTitle", "Các bước"),
-    tone,
-    cells: [
-      ...(hasSources ? [index === 0 ? sourceDrafts : []] : []),
-      ...stepCells.map((cell) =>
-        cell.filter((draft) => {
-          const owner = cards.get(draft.id)?.department;
-          const known = owner && view.departments.includes(owner);
-          return dept && known ? owner === dept : index === 0;
-        }),
-      ),
-    ],
-  }));
-  const layout = layoutProcessCanvas(
-    [
-      ...(hasSources
-        ? [
-            {
-              id: SOURCES_COLUMN,
-              title: processText("sourcesTitle", "Nguồn chứng từ"),
-            },
-          ]
-        : []),
-      ...stepIds.map((id) => ({
-        id,
-        title: processText(`${group}.steps.${id}.title`, id),
-      })),
-    ],
-    [
-      ...processLanes,
-      {
-        id: "setup",
-        title: processText("setupTitle", "Thiết lập"),
-        tone: "slate",
-        cells: spreadAcross(extra("setup", view.setup), columnCount),
-      },
-      {
-        id: "legacy",
-        title: processText("legacyTitle", "Bản cũ"),
-        tone: "slate",
-        cells: spreadAcross(extra("legacy", view.legacy), columnCount),
-      },
-    ],
-  );
+  const stepTitle = (id: string) =>
+    processText(`${group}.steps.${id}.title`, id);
+  const sourcesTitle = processText("sourcesTitle", "Nguồn chứng từ");
+  const extraLanes = (columnCount: number): ProcessLaneDraft[] => [
+    {
+      id: "setup",
+      title: processText("setupTitle", "Thiết lập"),
+      tone: "slate",
+      cells: spreadAcross(extra("setup", view.setup), columnCount),
+    },
+    {
+      id: "legacy",
+      title: processText("legacyTitle", "Bản cũ"),
+      tone: "slate",
+      cells: spreadAcross(extra("legacy", view.legacy), columnCount),
+    },
+  ];
+  // Có phòng ban: cột là phòng ban, hàng là bước (như sơ đồ toàn công ty), chứng từ đi từ trên
+  // xuống. Thẻ không ghi phòng ban vào cột đầu.
+  const departments = view.departments;
+  const byDepartment = departments.length > 0;
+  const columnOf = (draft: ProcessNodeDraft) =>
+    Math.max(0, departments.indexOf(cards.get(draft.id)?.department ?? ""));
+  const layout = byDepartment
+    ? layoutProcessCanvas(
+        departments.map((dept) => ({
+          id: `dept/${dept}`,
+          title: {
+            key: `v2.home.company.org.departments.${dept}`,
+            fallback: dept,
+          },
+        })),
+        [
+          {
+            id: SOURCES_COLUMN,
+            title: sourcesTitle,
+            tone: "slate",
+            cells: spreadAcross(sourceDrafts, departments.length),
+          },
+          ...stepIds.map(
+            (id, index): ProcessLaneDraft => ({
+              id: `step/${id}`,
+              title: stepTitle(id),
+              tone,
+              cells: departments.map((_, column) =>
+                stepCells[index].filter((draft) => columnOf(draft) === column),
+              ),
+            }),
+          ),
+          ...extraLanes(departments.length),
+        ],
+        PROCESS_STEP_HEADER_WIDTH,
+        PROCESS_DEPARTMENT_COLUMN_WIDTH,
+      )
+    : layoutProcessCanvas(
+        [
+          ...(hasSources ? [{ id: SOURCES_COLUMN, title: sourcesTitle }] : []),
+          ...stepIds.map((id) => ({ id, title: stepTitle(id) })),
+        ],
+        [
+          {
+            id: "process",
+            title: processText("stepsTitle", "Các bước"),
+            tone,
+            cells: [...(hasSources ? [sourceDrafts] : []), ...stepCells],
+          },
+          ...extraLanes(stepIds.length + (hasSources ? 1 : 0)),
+        ],
+      );
+  const headerWidth = byDepartment
+    ? PROCESS_STEP_HEADER_WIDTH
+    : PROCESS_HEADER_WIDTH;
 
   const edges = buildProcessEdges(sources, stepCells, cards);
   const flows = buildIntentFlows(
@@ -209,9 +232,11 @@ export function buildSectionProcessCanvas(
       corner: {
         x: 0,
         y: 0,
-        width: PROCESS_HEADER_WIDTH,
+        width: headerWidth,
         height: 48,
-        title: processText("corner", "Hàng / Bước"),
+        title: byDepartment
+          ? processText("cornerByDepartment", "Bước / Phòng ban")
+          : processText("corner", "Hàng / Bước"),
       },
       flows,
       ...layout,

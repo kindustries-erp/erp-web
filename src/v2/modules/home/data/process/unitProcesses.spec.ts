@@ -79,22 +79,31 @@ describe("quy trình con của đơn vị", () => {
     expect(tabs).toEqual(["requests", "orders"]);
   });
 
-  it("sơ đồ Garage: mỗi phòng ban một hàng, thẻ nằm đúng hàng của phòng ban", () => {
+  it("sơ đồ Garage: cột là phòng ban, hàng là bước, thẻ nằm đúng ô", () => {
     const { canvas, cards } = canvasOf(GARAGE_PROCESS);
-    const lanes = canvas.lanes.filter((lane) => lane.id.startsWith("dept/"));
-    expect(lanes.map((lane) => lane.id)).toEqual(
+    expect(canvas.columns.map((c) => c.id)).toEqual(
       GARAGE_PROCESS.departments?.map((id) => `dept/${id}`),
     );
+    // Đơn vị con không nhận chứng từ từ phân hệ khác nên không có hàng Nguồn.
+    const lanes = canvas.lanes.filter((lane) => lane.id.startsWith("step/"));
+    expect(lanes.map((lane) => lane.id)).toEqual(
+      GARAGE_PROCESS.steps.map((step) => `step/${step.id}`),
+    );
+    expect(canvas.lanes.some((lane) => lane.id === "sources")).toBe(false);
     for (const node of canvas.nodes) {
       const card = cards.get(node.id);
       if (!card?.department) continue;
+      const column = canvas.columns.find(
+        (c) => node.x >= c.x && node.x < c.x + c.width,
+      );
+      expect(column?.id, node.id).toBe(`dept/${card.department}`);
       const lane = lanes.find((l) => node.y >= l.y && node.y < l.y + l.height);
-      expect(lane?.id, node.id).toBe(`dept/${card.department}`);
+      expect(lane?.id, node.id).toBe(`step/${node.id.split("/")[0]}`);
     }
-    // Đơn vị con không nhận chứng từ từ phân hệ khác nên không có cột Nguồn.
-    expect(canvas.columns.map((c) => c.id)).toEqual(
-      GARAGE_PROCESS.steps.map((step) => step.id),
-    );
+    // Bước sau luôn nằm dưới bước trước.
+    lanes.forEach((lane, i) => {
+      if (i > 0) expect(lane.y).toBeGreaterThan(lanes[i - 1].y);
+    });
     const ids = canvas.nodes.map((n) => n.id);
     expect(new Set(ids).size).toBe(ids.length);
     const edgeIds = canvas.edges.map((e) => e.id);
@@ -131,7 +140,7 @@ describe("quy trình con của đơn vị", () => {
     expect(view.section).toBeUndefined();
     expect(view.hasAccess).toBe(true);
     const { canvas } = canvasOf(LVL_PROCESS);
-    expect(canvas.lanes.map((l) => l.id)).toEqual(["dept/sales", "dept/hr"]);
+    expect(canvas.columns.map((c) => c.id)).toEqual(["dept/sales", "dept/hr"]);
   });
 
   it("Garage có các câu Tôi muốn, gồm cả đề nghị mua và nhập xuất kho", () => {

@@ -10,11 +10,14 @@ export const homeProcessVi = {
   stepsTitle: "Các bước",
   sourcesTitle: "Nguồn chứng từ",
   corner: "Hàng / Bước",
+  cornerByDepartment: "Bước / Phòng ban",
   canvasTitle: "Quy trình",
   flowsLabel: "Tôi muốn:",
   pickerPlaceholder: "Chọn việc bạn muốn làm để xem đường đi",
   canvasDesc:
     "Chứng từ đi từ trái sang phải. Chọn việc bạn muốn làm để thấy đường đi, bấm thẻ để mở trang.",
+  canvasDescByDepartment:
+    "Cột là phòng ban, hàng là bước; chứng từ đi từ trên xuống. Chọn việc bạn muốn làm để thấy đường đi, bấm thẻ để mở trang.",
   setupTitle: "Thiết lập",
   setupDesc: "Danh mục dùng chung, khai báo một lần trước khi làm.",
   legacyTitle: "Bản cũ",
@@ -222,11 +225,14 @@ export const homeProcessEn: typeof homeProcessVi = {
   stepsTitle: "Steps",
   sourcesTitle: "Document sources",
   corner: "Row / Step",
+  cornerByDepartment: "Step / Department",
   canvasTitle: "Workflow",
   flowsLabel: "I want to:",
   pickerPlaceholder: "Pick what you want to do to see the path",
   canvasDesc:
     "Documents move from left to right. Pick what you want to do to see the path, click a card to open the page.",
+  canvasDescByDepartment:
+    "Columns are departments, rows are steps; documents move from top to bottom. Pick what you want to do to see the path, click a card to open the page.",
   setupTitle: "Setup",
   setupDesc: "Shared master data, set once before you start.",
   legacyTitle: "Old versions",

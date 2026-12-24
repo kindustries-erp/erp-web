@@ -16,7 +16,7 @@ const STATUS_VARIANT = {
   missing: "warning",
 } as const;
 
-/** Trang quy trình trên desktop: ô chọn việc muốn làm, sơ đồ trái sang phải và khung các bước. */
+/** Trang quy trình trên desktop: ô chọn việc muốn làm, sơ đồ và khung các bước. */
 export const SectionProcessPageDesktop: React.FC<
   SectionProcessPageDesktopProps
 > = (props) => {

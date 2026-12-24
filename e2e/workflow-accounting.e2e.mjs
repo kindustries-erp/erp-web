@@ -430,11 +430,24 @@ try {
     "payment/cashflow-garage:vouchers",
   ).boundingBox();
   check(
-    "A0d quy trình Garage chạy trái sang phải, Kế toán đơn vị nằm hàng dưới Dịch vụ",
+    "A0d quy trình Garage: cột là phòng ban, hàng là bước từ trên xuống",
     serviceBox &&
       financeBox &&
       financeBox.x > serviceBox.x &&
-      financeBox.y > serviceBox.y,
+      financeBox.y > serviceBox.y &&
+      (await page.getByText("Bước / Phòng ban").count()) > 0 &&
+      // Hai thẻ cùng phòng ban Kho, khác bước: thẳng cột, bước sau nằm dưới.
+      (await (async () => {
+        const a = await node(
+          page,
+          "supply/garage-stock-vouchers",
+        ).boundingBox();
+        const b = await node(
+          page,
+          "repair/garage-stock-balances",
+        ).boundingBox();
+        return a && b && Math.abs(a.x - b.x) < 2 && b.y > a.y;
+      })()),
   );
   await waitToastsGone(page);
   await page.screenshot({ path: SHOTS + "00b-quy-trinh-garage.png" });
@@ -451,7 +464,25 @@ try {
     lowest > 0 && lowest <= 1270 * 1.5,
     `đáy thẻ thấp nhất ${Math.round(lowest)}px / 1270px`,
   );
+  await waitToastsGone(page);
   await page.screenshot({ path: SHOTS + "00e-quy-trinh-garage-man-rong.png" });
+  // Sơ đồ hẹp hơn khung: kéo ngang không được làm sơ đồ nhảy vào giữa.
+  const firstCard = page.locator(".react-flow__node-workflow-card").first();
+  const before = await firstCard.boundingBox();
+  const pane = await page.locator(".react-flow__pane").boundingBox();
+  const startX = pane.x + pane.width - 40;
+  const startY = pane.y + pane.height - 40;
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  await page.mouse.move(startX - 60, startY, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForTimeout(200);
+  const after = await firstCard.boundingBox();
+  check(
+    "A0d3 kéo canvas hẹp hơn khung: sơ đồ không giật vào giữa",
+    Math.abs(after.x - before.x) < 2 && Math.abs(after.y - before.y) < 2,
+    `lệch ${Math.round(after.x - before.x)}px ngang, ${Math.round(after.y - before.y)}px dọc`,
+  );
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto(WEB + "/workflow?group=lvl", {
     waitUntil: "domcontentloaded",
@@ -726,7 +757,7 @@ Sơ đồ hòa vào nền trang ở cả giao diện sáng và tối:
 
 ![Sơ đồ toàn công ty, giao diện tối](00a-so-do-cong-ty-toi.png)
 
-Quy trình con của Garage: mỗi hàng là một phòng ban của Garage (Dịch vụ, Mua hàng, Kho, Kế toán đơn vị, Chăm sóc khách), đọc từ trái sang phải từ lúc tiếp nhận xe tới lúc hóa đơn về kế toán công ty.
+Quy trình con của Garage: mỗi cột là một phòng ban của Garage (Dịch vụ, Mua hàng, Kho, Kế toán đơn vị, Chăm sóc khách), mỗi hàng là một bước, đọc từ trên xuống từ lúc tiếp nhận xe tới lúc hóa đơn về kế toán công ty.
 
 ![Quy trình con của Garage](00b-quy-trinh-garage.png)
 
