@@ -6,10 +6,12 @@ import {
   activeGarageCaseLines,
   applyGarageLinesDiscountPct,
   createGarageCaseLineDraft,
+  sortGarageLinesForView,
   sumGarageEntryLinesTotals,
   type GarageCaseEntryLineDraft,
 } from "../garageCaseEntryLines.helper";
 import "../garageCaseEntry.locale";
+import { useGarageLineGroup } from "../useGarageLineGroup";
 import { GarageCaseEntryBulkBar } from "./GarageCaseEntryBulkBar";
 import { GarageCaseEntryLineCell } from "./GarageCaseEntryLineCell";
 import {
@@ -54,10 +56,15 @@ export function GarageCaseEntryLines({
   const editing = Boolean(drafts && onChange);
   const rows = React.useMemo(
     () =>
-      drafts ??
-      originals.map((line) => createGarageCaseLineDraft(line, origin)),
-    [drafts, originals, origin],
+      editing && drafts
+        ? drafts
+        : sortGarageLinesForView(
+            drafts ??
+              originals.map((line) => createGarageCaseLineDraft(line, origin)),
+          ),
+    [editing, drafts, originals, origin],
   );
+  const getRowGroup = useGarageLineGroup(rows);
   const totals = React.useMemo(
     () => sumGarageEntryLinesTotals(lines, rows),
     [lines, rows],
@@ -141,6 +148,7 @@ export function GarageCaseEntryLines({
         rows={rows}
         getRowKey={(row) => row.key}
         renderCell={renderCell}
+        getRowGroup={editing ? undefined : getRowGroup}
         maxHeight="none"
         fillHeight={fillHeight}
         footerOffsetCols={addLineButton ? 1 : 0}

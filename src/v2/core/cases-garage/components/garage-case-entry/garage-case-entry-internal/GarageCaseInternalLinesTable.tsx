@@ -17,8 +17,10 @@ import {
   GARAGE_LINE_TYPE_SERVICE,
   isBlankGarageCaseLine,
   isGarageServiceDraft,
+  sortGarageLinesForView,
   type GarageCaseEntryLineDraft,
 } from "../garageCaseEntryLines.helper";
+import { useGarageLineGroup } from "../useGarageLineGroup";
 import { isGarageLineCostMissing } from "../garageCaseEntryMissingCost.helper";
 
 type Column =
@@ -68,7 +70,9 @@ export function GarageCaseInternalLinesTable({
   const editing = Boolean(drafts && onChange);
   const all =
     drafts ?? originals.map((line) => createGarageCaseLineDraft(line, origin));
-  const rows = all.filter((row) => !isBlankGarageCaseLine(row));
+  const filled = all.filter((row) => !isBlankGarageCaseLine(row));
+  const rows = editing ? filled : sortGarageLinesForView(filled);
+  const getRowGroup = useGarageLineGroup(rows);
   const originalOf = (row: GarageCaseEntryLineDraft) =>
     row.lineId ? byId.get(row.lineId) : undefined;
   const totalOf = (row: GarageCaseEntryLineDraft) =>
@@ -151,6 +155,7 @@ export function GarageCaseInternalLinesTable({
       rows={rows}
       getRowKey={(row) => row.key}
       renderCell={renderCell}
+      getRowGroup={editing ? undefined : getRowGroup}
       maxHeight="50vh"
       footerLabel={
         <V2Text as="span" variant="body-sm" weight="semibold">
