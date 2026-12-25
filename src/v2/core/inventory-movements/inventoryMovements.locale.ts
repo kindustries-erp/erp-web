@@ -7,7 +7,12 @@ registerV2ModuleLocale("inventoryMovements", {
     empty: "Chưa có chứng từ kho nào",
     views: { overview: "Tổng quan", all: "Tất cả cột" },
     allTypes: "Tất cả",
-    status: { draft: "Nháp", posted: "Đã ghi sổ", cancelled: "Đã hủy" },
+    status: {
+      draft: "Nháp",
+      sent: "Đang chuyển",
+      posted: "Đã ghi sổ",
+      cancelled: "Đã hủy",
+    },
     columns: {
       voucherNo: "Số phiếu",
       type: "Loại phiếu",
@@ -70,6 +75,21 @@ registerV2ModuleLocale("inventoryMovements", {
       qtyOut: "Xuất",
       unitCost: "Đơn giá",
       empty: "Chưa có giao dịch",
+      types: {
+        RECEIPT: "Nhập kho",
+        PURCHASE_RECEIPT: "Nhập mua hàng",
+        OTHER_RECEIPT: "Nhập khác",
+        RECEIPT_CANCEL: "Hủy nhập kho",
+        ISSUE: "Xuất kho",
+        ISSUE_CANCEL: "Hủy xuất kho",
+        ADJUSTMENT: "Điều chỉnh",
+        ADJUSTMENT_CANCEL: "Hủy điều chỉnh",
+        INVENTORY_COUNT: "Kiểm kê kho",
+        TRANSFER: "Chuyển kho",
+        TRANSFER_CANCEL: "Hủy chuyển kho",
+        TRANSFER_BRANCH: "Chuyển chi nhánh",
+        TRANSFER_BRANCH_CANCEL: "Hủy chuyển chi nhánh",
+      },
     },
     issue: {
       create: "Xuất kho",
@@ -105,6 +125,8 @@ registerV2ModuleLocale("inventoryMovements", {
         INSUFFICIENT_STOCK: "Chưa ghi sổ được vì thiếu tồn kho",
         ITEM_NOT_IN_CATALOG:
           "Chưa ghi sổ được vì mã hàng chưa có trong danh mục",
+        STOCK_IN_OTHER_WAREHOUSE:
+          "Kho lấy hàng không đủ nhưng kho khác còn. Đổi kho xuất hoặc điều chuyển hàng về",
       },
       saveSuccess: "Đã lưu phiếu xuất",
       saveError: "Không thể lưu phiếu xuất",
@@ -217,7 +239,12 @@ registerV2ModuleLocale("inventoryMovements", {
     empty: "No stock vouchers yet",
     views: { overview: "Overview", all: "All columns" },
     allTypes: "All",
-    status: { draft: "Draft", posted: "Posted", cancelled: "Cancelled" },
+    status: {
+      draft: "Draft",
+      sent: "In transit",
+      posted: "Posted",
+      cancelled: "Cancelled",
+    },
     columns: {
       voucherNo: "Voucher No.",
       type: "Type",
@@ -280,6 +307,21 @@ registerV2ModuleLocale("inventoryMovements", {
       qtyOut: "Out",
       unitCost: "Unit cost",
       empty: "No transactions yet",
+      types: {
+        RECEIPT: "Receipt",
+        PURCHASE_RECEIPT: "Purchase receipt",
+        OTHER_RECEIPT: "Other receipt",
+        RECEIPT_CANCEL: "Receipt cancelled",
+        ISSUE: "Issue",
+        ISSUE_CANCEL: "Issue cancelled",
+        ADJUSTMENT: "Adjustment",
+        ADJUSTMENT_CANCEL: "Adjustment cancelled",
+        INVENTORY_COUNT: "Stock count",
+        TRANSFER: "Warehouse transfer",
+        TRANSFER_CANCEL: "Warehouse transfer cancelled",
+        TRANSFER_BRANCH: "Branch transfer",
+        TRANSFER_BRANCH_CANCEL: "Branch transfer cancelled",
+      },
     },
     issue: {
       create: "Issue stock",
@@ -314,6 +356,8 @@ registerV2ModuleLocale("inventoryMovements", {
       pending: {
         INSUFFICIENT_STOCK: "Not posted yet: insufficient stock",
         ITEM_NOT_IN_CATALOG: "Not posted yet: item code is not in the catalog",
+        STOCK_IN_OTHER_WAREHOUSE:
+          "Not enough in the picking warehouse but another one has stock. Change the warehouse or transfer it over",
       },
       saveSuccess: "Stock issue saved",
       saveError: "Unable to save the stock issue",

@@ -31,6 +31,8 @@
     "e2e:garage-stock-flow": "node e2e/garage-stock-flow.e2e.mjs",
     "e2e:garage-invoice-stock": "node e2e/garage-invoice-stock.e2e.mjs",
     "e2e:garage-invoice-offset": "node e2e/garage-invoice-offset.e2e.mjs",
+    "e2e:garage-warehouses": "node e2e/garage-warehouses.e2e.mjs",
+    "e2e:tour-check": "node e2e/tour-check.mjs",
     "e2e:garage-invoice-tour": "node e2e/garage-invoice-tour.e2e.mjs",
     "e2e:garage-full-flow-tour": "node e2e/garage-full-flow-tour.e2e.mjs",
     "e2e:garage-branch-flow": "node e2e/garage-branch-flow.e2e.mjs",

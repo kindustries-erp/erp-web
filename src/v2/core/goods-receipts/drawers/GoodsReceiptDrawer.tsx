@@ -78,6 +78,7 @@ export function GoodsReceiptDrawer({
             t={t}
             setField={state.setField}
             sourceOrder={config.sourceOrder}
+            WarehouseField={config.WarehouseField}
             onPickOrder={state.pickOrder}
             orderLocked={state.orderLocked}
             hideLines

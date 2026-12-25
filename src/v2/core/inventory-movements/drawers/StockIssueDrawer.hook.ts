@@ -16,6 +16,7 @@ import {
   type StockIssueFormError,
   type StockIssueFormValue,
 } from "../domain/stockIssue";
+import type { StockWarehouse } from "../domain/stockWarehouse";
 import type {
   InventoryMovementsModuleConfig,
   StockIssueModuleConfig,
@@ -32,7 +33,7 @@ export interface StockIssueDrawerProps {
   onChanged?: () => void;
 }
 
-export type StockIssueConfirm = "cancel" | "delete" | null;
+export type StockIssueConfirm = "cancel" | "delete" | "warehouse" | null;
 
 const today = () => new Date().toLocaleDateString("sv-SE");
 
@@ -67,6 +68,10 @@ export function useStockIssueDrawer(props: StockIssueDrawerProps) {
   const [error, setError] = React.useState<StockIssueFormError | null>(null);
   const [confirm, setConfirm] = React.useState<StockIssueConfirm>(null);
   const [reason, setReason] = React.useState("");
+  /** Phiếu dịch vụ: đang mở ô chọn kho, và kho vừa chọn chờ xác nhận (`null` là tự chọn) */
+  const [choosingWarehouse, setChoosingWarehouse] = React.useState(false);
+  const [nextWarehouse, setNextWarehouse] =
+    React.useState<StockWarehouse | null>(null);
 
   // Phiếu nạp lại (sau lưu, ghi sổ, hủy) thì form theo dữ liệu máy chủ, trừ khi đang sửa dở
   React.useEffect(() => {
@@ -85,12 +90,30 @@ export function useStockIssueDrawer(props: StockIssueDrawerProps) {
     onRemoved: onClose,
     onChanged,
   });
-  const { save, post, cancel, remove } = mutations;
+  const { save, post, cancel, remove, setWarehouse } = mutations;
 
   const change = (next: StockIssueFormValue) => {
     setForm(next);
     setDirty(true);
     setError(null);
+  };
+  const canSetWarehouse = Boolean(
+    detail?.sourceId &&
+    detail.status === "DRAFT" &&
+    canUpdate &&
+    issue.api.setWarehouse,
+  );
+  /** Phiếu sinh từ phiếu dịch vụ hỏi lại rồi lưu, vì đủ hàng là ghi sổ luôn; phiếu lập tay thì theo form nháp */
+  const pickWarehouse = (row: StockWarehouse | null) => {
+    if (canSetWarehouse) {
+      setNextWarehouse(row);
+      setConfirm("warehouse");
+    } else
+      change({
+        ...form,
+        warehouseId: row?.id ?? "",
+        branchId: row?.branchId ?? "",
+      });
   };
   const submit = () => {
     const invalid = validateStockIssueForm(form);
@@ -107,10 +130,13 @@ export function useStockIssueDrawer(props: StockIssueDrawerProps) {
   const closeConfirm = () => {
     setConfirm(null);
     setReason("");
+    setChoosingWarehouse(false);
   };
   const runConfirm = () => {
     if (!id) return;
     if (confirm === "delete") remove.mutate(id);
+    if (confirm === "warehouse")
+      setWarehouse.mutate({ id, warehouseId: nextWarehouse?.id ?? null });
     if (confirm === "cancel")
       cancel.mutate({ id, reason: reason.trim() || undefined });
     closeConfirm();
@@ -127,11 +153,20 @@ export function useStockIssueDrawer(props: StockIssueDrawerProps) {
     dirty,
     loading: Boolean(id) && query.isLoading,
     busy:
-      save.isPending || post.isPending || cancel.isPending || remove.isPending,
+      save.isPending ||
+      post.isPending ||
+      cancel.isPending ||
+      remove.isPending ||
+      setWarehouse.isPending,
     saving: save.isPending,
     posting: post.isPending,
     cancelling: cancel.isPending,
     fromSource: Boolean(detail?.sourceId),
+    canSetWarehouse,
+    pickWarehouse,
+    choosingWarehouse,
+    chooseWarehouse: () => setChoosingWarehouse(true),
+    nextWarehouse,
     canEdit: Boolean(detail && canUpdate && canEditStockIssue(detail)),
     canPost: Boolean(detail && canUpdate && canPostStockIssue(detail)),
     canCancel: Boolean(detail && canUpdate && canCancelStockIssue(detail)),

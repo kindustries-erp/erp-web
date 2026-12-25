@@ -280,26 +280,34 @@ try {
     dateTo: today,
     ids: [invoiceId],
   });
-  const entry = await poll(async () => {
-    const list = await call(
-      "GET",
-      `/api/v2/journal-entries-finance?pageSize=50&search=${INVOICE_NO}`,
-    );
-    const hit = (list.d?.items ?? []).find((e) => e.sourceId === invoiceId);
-    return hit
-      ? (await call("GET", `/api/v2/journal-entries-finance/${hit.id}`)).d
-      : null;
-  }, Boolean);
-  const reversal = (entry?.lines ?? []).find(
+  // Mỗi bút toán thuộc một sổ: vế đảo nằm ở bút toán của sổ không hóa đơn, nên đọc mọi bút toán của hóa đơn.
+  const entries = await poll(
+    async () => {
+      const list = await call(
+        "GET",
+        `/api/v2/journal-entries-finance?pageSize=50&search=${INVOICE_NO}`,
+      );
+      const hits = (list.d?.items ?? []).filter(
+        (e) => e.sourceId === invoiceId,
+      );
+      return Promise.all(
+        hits.map(
+          async (e) =>
+            (await call("GET", `/api/v2/journal-entries-finance/${e.id}`)).d,
+        ),
+      );
+    },
+    (list) => list.length > 1,
+  );
+  const entryLines = (entries ?? []).flatMap((e) => e.lines ?? []);
+  const reversal = entryLines.find(
     (l) =>
       Number(l.debit) === 300000 && String(l.accountCode).startsWith("331"),
   );
   check(
     "A7 bút toán hóa đơn có vế đảo sổ không hóa đơn: Nợ 331 300.000",
     Boolean(reversal),
-    JSON.stringify(
-      (entry?.lines ?? []).map((l) => [l.accountCode, l.debit, l.credit]),
-    ),
+    JSON.stringify(entryLines.map((l) => [l.accountCode, l.debit, l.credit])),
   );
 
   // ---------- B. Phía phiếu nhập ----------

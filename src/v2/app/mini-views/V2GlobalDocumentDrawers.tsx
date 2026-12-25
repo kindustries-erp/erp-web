@@ -155,7 +155,7 @@ export const LazyProcurementOrderGlobalDrawer = React.lazy(() =>
   })),
 );
 
-/** Chứng từ kho garage, chỉ xem; `tabKey` là loại phiếu (`PURCHASE_RECEIPT`, `OTHER_RECEIPT`, `ISSUE`, `ADJUSTMENT`). */
+/** Chứng từ kho garage, chỉ xem; `tabKey` là loại phiếu (`PURCHASE_RECEIPT`, `OTHER_RECEIPT`, `ISSUE`, `ADJUSTMENT`, `TRANSFER`). */
 export const LazyGarageStockVoucherGlobalDrawer = React.lazy(() =>
   Promise.all([
     import("@/v2/core/goods-receipts"),

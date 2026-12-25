@@ -276,13 +276,10 @@ try {
     .getByText("Chứng từ kho Garage", { exact: true })
     .first()
     .waitFor({ timeout: 40000 });
-  const more = page.getByRole("button", { name: /Thao tác khác|Mở menu|More/ });
-  if (await seen(more, 5000)) await more.first().click();
-  else
-    await page
-      .getByRole("button", { name: "Nhập mua hàng" })
-      .locator("xpath=following-sibling::button[1]")
-      .click();
+  await page
+    .getByRole("button", { name: "Thao tác khác" })
+    .first()
+    .click({ timeout: 40000 });
   const createItem = page.getByRole("button", {
     name: "Xuất kho",
     exact: true,

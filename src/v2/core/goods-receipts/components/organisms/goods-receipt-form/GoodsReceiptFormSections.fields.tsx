@@ -126,9 +126,25 @@ const renderBranchName: FieldRenderer = ({
       onChange={(id, name) => {
         setField("branchId", id);
         setField("branchName", name);
+        setField("warehouseId", "");
       }}
     />
   );
+
+const renderWarehouse: FieldRenderer = ({
+  form,
+  viewing,
+  setField,
+  WarehouseField,
+}) =>
+  WarehouseField ? (
+    <WarehouseField
+      value={form.warehouseId}
+      branchId={form.branchId}
+      viewing={viewing}
+      onChange={(id) => setField("warehouseId", id)}
+    />
+  ) : null;
 
 const renderTotalAmount: FieldRenderer = ({ form, viewing, setField }) => (
   <V2TextField
@@ -160,6 +176,7 @@ export const GOODS_RECEIPT_FIELD_RENDERERS: Partial<
   receiptDate: renderReceiptDate,
   supplierName: renderSupplierName,
   branchName: renderBranchName,
+  warehouseId: renderWarehouse,
   totalAmount: renderTotalAmount,
   sourceOrderId: renderSourceOrderId,
   sourceOrderTotal: renderSourceOrderTotal,

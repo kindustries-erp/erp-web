@@ -6,6 +6,7 @@ import {
 import type { GoodsReceiptModuleConfig } from "@/v2/core/goods-receipts";
 import { garageGoodsReceiptsV2Api } from "./api/garageGoodsReceiptsApi";
 import { garageInvoiceItemLinkApi } from "../api/garageInvoiceStockApi";
+import { GarageReceivingWarehouseField } from "../components/GarageReceivingWarehouseField";
 import { garageSourceOrderLoader } from "./api/garageGoodsReceiptSourceOrder";
 
 /** Cấu hình ghép core cho màn Nhập kho Garage: API, khóa cache, bảng và quyền riêng của garage */
@@ -20,6 +21,7 @@ export const garageGoodsReceiptsConfig: GoodsReceiptModuleConfig = {
   // Lập phiếu nhập từ đơn mua garage đã phát hành (?fromOrder=<id>)
   sourceOrder: garageSourceOrderLoader,
   lineInvoice: true,
+  WarehouseField: GarageReceivingWarehouseField,
   // Hóa đơn thay thế đang bù cho dòng không hóa đơn của phiếu
   invoiceOffsets: (receiptId) =>
     garageInvoiceItemLinkApi.receiptOffsets!(receiptId),

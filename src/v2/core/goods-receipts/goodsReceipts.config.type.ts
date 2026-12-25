@@ -1,3 +1,4 @@
+import type { ComponentType } from "react";
 import type { V2ErpResource } from "@/v2/shared/types";
 import type { GoodsReceiptFormField } from "./domain/goodsReceipt";
 import type { GoodsReceiptFormLine } from "./domain/goodsReceiptLine";
@@ -32,6 +33,15 @@ export interface GoodsReceiptSourceOrderOption {
   totalAmount: number;
 }
 
+/** Ô chọn kho nhận hàng do module cung cấp */
+export interface GoodsReceiptWarehouseFieldProps {
+  value: string;
+  /** Chi nhánh của phiếu; rỗng thì chọn được kho của mọi chi nhánh */
+  branchId: string;
+  viewing: boolean;
+  onChange: (warehouseId: string) => void;
+}
+
 /** Cấu hình để một module ghép core: API riêng, khóa cache, bảng, quyền và trường bắt buộc */
 export interface GoodsReceiptModuleConfig {
   api: GoodsReceiptApi;
@@ -48,6 +58,8 @@ export interface GoodsReceiptModuleConfig {
   sourceOrder?: GoodsReceiptSourceOrderLoader;
   /** Ghi nhận từng dòng hàng có hay không có hóa đơn mua (cột "Hóa đơn") */
   lineInvoice?: boolean;
+  /** Họ theo dõi tồn theo kho thì khai báo ô chọn kho nhận hàng */
+  WarehouseField?: ComponentType<GoodsReceiptWarehouseFieldProps>;
   /** Hóa đơn thay thế đang bù cho dòng không hóa đơn của phiếu; họ không hỗ trợ thì bỏ trống */
   invoiceOffsets?: (receiptId: string) => Promise<GoodsReceiptInvoiceOffset[]>;
 }

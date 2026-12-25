@@ -10,6 +10,7 @@ export interface UseStockBalancesQueryParams {
   keys: InventoryMovementsKeys;
   query: V2TableQuery;
   tab: StockTab;
+  warehouseId?: string;
   onError?: (error: unknown) => void;
 }
 
@@ -19,11 +20,12 @@ export function useStockBalancesQuery({
   keys,
   query,
   tab,
+  warehouseId,
   onError,
 }: UseStockBalancesQueryParams) {
   const result = useQuery({
-    queryKey: keys.balances(query, tab),
-    queryFn: () => api.listBalances(query, tab),
+    queryKey: keys.balances(query, tab, warehouseId),
+    queryFn: () => api.listBalances(query, tab, warehouseId),
     placeholderData: keepPreviousData,
     staleTime: 30_000,
   });

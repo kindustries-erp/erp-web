@@ -30,6 +30,8 @@ export interface GoodsReceiptRecord {
   supplierName?: string | null;
   branchId?: string | null;
   branchName?: string | null;
+  /** Kho nhận hàng; trống là kho mặc định của chi nhánh */
+  warehouseId?: string | null;
   totalAmount?: number | null;
   status?: string | null;
   paymentStatus?: string | null;
@@ -57,6 +59,7 @@ export interface GoodsReceiptFormValue {
   supplierName: string;
   branchId: string;
   branchName: string;
+  warehouseId: string;
   totalAmount: string;
   status: GoodsReceiptStatusType;
   paymentStatus: string;
@@ -79,6 +82,7 @@ export const emptyGoodsReceiptForm = (): GoodsReceiptFormValue => ({
   supplierName: "",
   branchId: "",
   branchName: "",
+  warehouseId: "",
   totalAmount: "0",
   status: GoodsReceiptStatus.DRAFT,
   paymentStatus: "UNPAID",
@@ -112,6 +116,8 @@ export const applyGoodsReceiptPrefill = (
   supplierName: prefill.supplierName,
   branchId: prefill.branchId,
   branchName: prefill.branchName,
+  // Kho thuộc chi nhánh của đơn cũ nên chọn lại
+  warehouseId: "",
   lines: prefill.lines,
   totalAmount: String(
     prefill.lines.reduce((sum, l) => sum + (Number(l.amount) || 0), 0),
@@ -128,6 +134,7 @@ export const toGoodsReceiptForm = (
   supplierName: data.supplierName ?? "",
   branchId: data.branchId ?? "",
   branchName: data.branchName ?? "",
+  warehouseId: data.warehouseId ?? "",
   totalAmount: data.totalAmount == null ? "" : String(data.totalAmount),
   status: (data.status as GoodsReceiptStatusType) || GoodsReceiptStatus.DRAFT,
   paymentStatus: data.paymentStatus || "UNPAID",
@@ -163,6 +170,7 @@ export const clearGoodsReceiptSourceOrder = (
   supplierName: "",
   branchId: "",
   branchName: "",
+  warehouseId: "",
   totalAmount: "0",
   lines: [],
 });

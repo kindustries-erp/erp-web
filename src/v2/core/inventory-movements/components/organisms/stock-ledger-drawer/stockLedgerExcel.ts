@@ -1,5 +1,6 @@
 import * as XLSX from "xlsx";
 import { format } from "date-fns";
+import { stockTransactionLabel } from "./stockTransactionLabels";
 import type { StockLedgerDisplayRow } from "./stockLedgerCalculator";
 
 export function exportStockLedgerToExcel(
@@ -8,7 +9,10 @@ export function exportStockLedgerToExcel(
     itemCode: string;
     itemName: string;
     costingMethod: string;
+    /** Thẻ của một kho thì ghi tên kho ở đầu file */
+    warehouseName?: string;
   },
+  t: (key: string, fallback?: string) => string,
 ) {
   const wb = XLSX.utils.book_new();
 
@@ -22,6 +26,7 @@ export function exportStockLedgerToExcel(
           ? "FIFO (Nhập trước xuất trước)"
           : "Bình quân gia quyền"
       }`,
+      ...(itemInfo.warehouseName ? [`Kho: ${itemInfo.warehouseName}`] : []),
     ],
     [`Ngày xuất báo cáo: ${format(new Date(), "dd/MM/yyyy HH:mm")}`],
     [],
@@ -63,7 +68,7 @@ export function exportStockLedgerToExcel(
         : r.transactionDate
           ? format(new Date(r.transactionDate), "dd/MM/yyyy")
           : "",
-      r.transactionType || "",
+      r.transactionType ? stockTransactionLabel(t, r.transactionType) : "",
       r.documentNo || "",
       r.qtyIn > 0 ? r.qtyIn : "",
       r.qtyOut > 0 ? r.qtyOut : "",

@@ -55,6 +55,11 @@ export const GOODS_RECEIPT_FIELD_META: GoodsReceiptFieldMeta[] = [
     defaultLabel: "Chi nhánh",
   },
   {
+    key: "warehouseId",
+    labelKey: "v2.goodsReceipts.columns.warehouse",
+    defaultLabel: "Kho nhập",
+  },
+  {
     key: "remarks",
     labelKey: "v2.goodsReceipts.columns.remarks",
     defaultLabel: "Ghi chú",

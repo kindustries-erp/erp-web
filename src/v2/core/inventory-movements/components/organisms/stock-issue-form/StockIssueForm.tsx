@@ -10,6 +10,7 @@ import {
   type DrawerRowConfig,
   type V2DrawerFieldItem,
 } from "@/v2/shared/components";
+import { formatStockVoucherDate } from "../../../domain/stockIssue";
 import type { StockIssueFormValue } from "../../../domain/stockIssue";
 import type { StockIssueFormProps } from "./StockIssueForm.type";
 import { StockIssueLinesTable } from "./StockIssueLinesTable";
@@ -28,6 +29,8 @@ const ERROR_FALLBACK: Record<string, string> = {
 const PENDING_FALLBACK: Record<string, string> = {
   INSUFFICIENT_STOCK: "Chưa ghi sổ được vì thiếu tồn kho",
   ITEM_NOT_IN_CATALOG: "Chưa ghi sổ được vì mã hàng chưa có trong danh mục",
+  STOCK_IN_OTHER_WAREHOUSE:
+    "Kho lấy hàng không đủ nhưng kho khác còn. Đổi kho xuất hoặc điều chuyển hàng về",
 };
 
 /** Đầu phiếu và bảng dòng của phiếu xuất kho; dùng cho cả tạo, sửa nháp và xem */
@@ -41,6 +44,8 @@ export function StockIssueForm(props: StockIssueFormProps) {
     ? t(`${K}.issue.errors.${error}`, ERROR_FALLBACK[error])
     : undefined;
 
+  const warehouseLabel = t("v2.stockWarehouses.picking", "Kho xuất");
+
   const rows: DrawerRowConfig[] = [
     {
       key: "voucherNo",
@@ -51,7 +56,7 @@ export function StockIssueForm(props: StockIssueFormProps) {
     {
       key: "voucherDate",
       label: t(`${K}.columns.voucherDate`, "Ngày phiếu"),
-      value: form.voucherDate || "—",
+      value: formatStockVoucherDate(form.voucherDate),
     },
     {
       key: "source",
@@ -59,6 +64,12 @@ export function StockIssueForm(props: StockIssueFormProps) {
       value: props.sourceCode,
       copyable: true,
       hidden: !props.sourceCode,
+    },
+    {
+      key: "warehouse",
+      label: warehouseLabel,
+      value: props.warehouseField,
+      hidden: !props.warehouseField,
     },
     {
       key: "partnerName",
@@ -97,6 +108,16 @@ export function StockIssueForm(props: StockIssueFormProps) {
         />
       ),
     },
+    ...(props.warehouseField
+      ? [
+          {
+            key: "warehouse",
+            label: warehouseLabel,
+            className: "sm:col-span-2",
+            render: () => props.warehouseField,
+          },
+        ]
+      : []),
     {
       key: "remarks",
       label: t(`${K}.columns.remarks`, "Ghi chú"),

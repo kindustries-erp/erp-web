@@ -19,9 +19,10 @@ import {
   v2ViewPresetStorage,
 } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
+import { useV2GlobalDocumentDrawerStore } from "@/v2/shared/stores/useV2GlobalDocumentDrawerStore";
 import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
 import {
-  inventoryMovementsGarageConfig as config,
+  garageStockTransferConfig as config,
   garageInvoiceStockConfig,
 } from "../inventoryMovementsGarage.config";
 import "../inventoryMovementsGarage.locale";
@@ -32,6 +33,9 @@ import {
 } from "./GarageStockBalancesPage.tabs";
 import { GarageInvoiceStockOverlays } from "./GarageInvoiceStockOverlays";
 import { useGarageInvoiceStockTabs } from "./GarageInvoiceStockTabs.hook";
+import { GarageWarehouseFilter } from "./GarageWarehouseFilter";
+import { GarageWarehouseOverlays } from "./GarageWarehouseOverlays";
+import { useGarageWarehouseTab } from "./GarageWarehouseTab.hook";
 
 const INVOICE_STOCK = V2ErpResource.GARAGE_INVOICE_STOCK;
 
@@ -41,6 +45,7 @@ function GarageStockBalancesContent() {
   const overview = useStockBalancesOverviewQuery({
     api: config.api,
     keys: config.keys,
+    warehouseId: state.warehouseId,
   });
   const counts = overview.tabCounts;
   const { totalQty, totalValue } = overview;
@@ -58,6 +63,17 @@ function GarageStockBalancesContent() {
     action: V2ErpAction.UPDATE,
   });
   const invoiceStock = useGarageInvoiceStockTabs(t, canUpdateInvoiceStock);
+  const warehouse = useGarageWarehouseTab(t);
+  const openDocument = useV2GlobalDocumentDrawerStore(
+    (s) => s.openGlobalDocument,
+  );
+
+  const warehouseFilter = warehouse.canRead ? (
+    <GarageWarehouseFilter
+      value={state.warehouseId}
+      onChange={state.setWarehouseId}
+    />
+  ) : undefined;
 
   const tabs = React.useMemo<V2ModuleTab<StockBalanceRow>[]>(() => {
     const stockTabs: V2ModuleTab<StockBalanceRow>[] =
@@ -76,14 +92,14 @@ function GarageStockBalancesContent() {
           t,
         ),
         kind: "list" as const,
-        resetKey: `${state.tableId}-${tab}-${state.tableKey}`,
+        resetKey: `${state.tableId}-${tab}-${state.tableKey}-${state.warehouseId}`,
         table: {
           tableId: state.tableId,
           columns: state.columns,
           getRowKey: (row) => row.id,
           mode: "server" as const,
           fetchOptions: config.api.balanceOptions
-            ? (params) => config.api.balanceOptions!(params)
+            ? (params) => config.api.balanceOptions!(params, state.warehouseId)
             : undefined,
           preferencesStorage: v2ColumnPreferencesStorage,
           viewPresetStorage: v2ViewPresetStorage,
@@ -91,6 +107,7 @@ function GarageStockBalancesContent() {
             "v2.inventoryMovements.balance.empty",
             "Chưa có hàng tồn kho",
           ),
+          toolbarExtra: warehouseFilter,
           toolbar: {
             search: {},
             filterPanel: {},
@@ -117,13 +134,27 @@ function GarageStockBalancesContent() {
             keys: config.keys,
             query,
             tab,
+            warehouseId: state.warehouseId || undefined,
             onError: state.onListError,
           }),
       }));
-    return canReadInvoiceStock
-      ? [...stockTabs, ...invoiceStock.tabs]
-      : stockTabs;
-  }, [state, t, counts, canReadInvoiceStock, invoiceStock.tabs]);
+    return [
+      ...stockTabs,
+      ...(canReadInvoiceStock ? invoiceStock.tabs : []),
+      ...(warehouse.canRead ? [warehouse.tab] : []),
+    ];
+  }, [
+    state,
+    t,
+    counts,
+    totalQty,
+    totalValue,
+    warehouseFilter,
+    canReadInvoiceStock,
+    invoiceStock.tabs,
+    warehouse.canRead,
+    warehouse.tab,
+  ]);
 
   return (
     <V2ModulePage<StockBalanceRow>
@@ -144,12 +175,21 @@ function GarageStockBalancesContent() {
               itemCode={state.ledger.itemCode}
               itemName={state.ledger.itemName}
               itemInfo={state.ledger}
+              warehouseId={state.warehouseId || undefined}
+              onOpenDocument={(tabKey, recordId) =>
+                openDocument({
+                  docType: "garage_stock_voucher",
+                  tabKey,
+                  recordId,
+                })
+              }
               onClose={state.closeLedger}
             />
           )}
           {canReadInvoiceStock && (
             <GarageInvoiceStockOverlays state={invoiceStock} />
           )}
+          {warehouse.canRead && <GarageWarehouseOverlays state={warehouse} />}
         </>
       }
     />

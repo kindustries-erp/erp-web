@@ -1,4 +1,6 @@
 import * as React from "react";
+import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useStockWarehousesQuery } from "../../../api/queries/useStockWarehousesQuery";
 import { useStockTransactionsQuery } from "../../../api/queries/useStockTransactionsQuery";
 import {
   calculateStockLedger,
@@ -33,7 +35,18 @@ export function useStockLedgerDrawer(props: StockLedgerDrawerProps) {
     page: 1,
     pageSize: 200,
     costingMethod,
+    warehouseId: props.warehouseId,
   });
+
+  const { t } = useV2Translation();
+  const warehouses = useStockWarehousesQuery({
+    api: props.warehouseId ? config.warehouses?.api : undefined,
+    keys: config.keys,
+  });
+  const warehouse = warehouses.data?.find((w) => w.id === props.warehouseId);
+  const warehouseName =
+    warehouse &&
+    [warehouse.name, warehouse.branchName].filter(Boolean).join(" · ");
 
   const rawItems = data?.items ?? [];
   const calculated = React.useMemo(
@@ -67,7 +80,8 @@ export function useStockLedgerDrawer(props: StockLedgerDrawerProps) {
     };
   }, []);
 
-  const handleOpenDoc = (docType: string, docId: string) => {
+  const handleOpenDoc = (ledgerType: string, docId: string) => {
+    const docType = config.ledgerDocumentTypes?.[ledgerType] ?? ledgerType;
     if (onOpenDocument) {
       onOpenDocument(docType, docId);
     } else {
@@ -76,11 +90,11 @@ export function useStockLedgerDrawer(props: StockLedgerDrawerProps) {
   };
 
   const handleExport = () => {
-    exportStockLedgerToExcel(calculated.rows, {
-      itemCode,
-      itemName,
-      costingMethod,
-    });
+    exportStockLedgerToExcel(
+      calculated.rows,
+      { itemCode, itemName, costingMethod, warehouseName },
+      t,
+    );
   };
 
   const itemDetails: StockLedgerDrawerItemInfo = {
@@ -92,6 +106,7 @@ export function useStockLedgerDrawer(props: StockLedgerDrawerProps) {
   };
 
   return {
+    warehouseName,
     costingMethod,
     isSwitching,
     page,

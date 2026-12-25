@@ -1,6 +1,8 @@
+import type { ComponentType } from "react";
 import type {
   GoodsReceiptFormValue,
   GoodsReceiptSourceOrderLoader,
+  GoodsReceiptWarehouseFieldProps,
 } from "@/v2/core/goods-receipts";
 
 export interface FormSectionsProps {
@@ -20,6 +22,7 @@ export interface FormSectionsProps {
   onPickOrder?: (orderId: string | null) => void;
   /** Phiếu đã lưu kèm đơn mua: không đổi đơn */
   orderLocked?: boolean;
+  WarehouseField?: ComponentType<GoodsReceiptWarehouseFieldProps>;
   hideLines?: boolean;
   columns?: 1 | 2;
 }

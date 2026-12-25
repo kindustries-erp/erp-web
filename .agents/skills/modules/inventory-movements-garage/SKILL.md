@@ -178,3 +178,13 @@ Trang `/garage-stock-balances` có thêm hai tab, chỉ hiện khi có quyền `
 - Tab "Kho hóa đơn": nhãn "Chỉ trên hóa đơn" trước tên món (`isInvoiceOnly`). Cột Tên hàng ở tab ghép ghi kèm mã món trên hóa đơn.
 - Locale cảnh báo bút toán mới `OFFSET_ISSUED`, `OFFSET_RECEIPT_PAID` ở core `journal-entries`.
 - Phiếu dịch vụ: `GarageCaseInvoiceStockPickModal` (core `cases-garage`) và nút "Chọn từ kho hóa đơn" ở `GarageCaseInvoiceLinesSection`; panel của module nạp tồn kho hóa đơn và thêm dòng mang mã, tên, đơn vị của món.
+
+## Nhiều kho và điều chuyển (2026-12-25, KINDU-6243)
+
+- **Core** (`@/v2/core/inventory-movements`): `domain/stockWarehouse.ts`, `domain/stockTransfer.ts`, `StockWarehouseSelect`, `StockItemWarehouses`, `StockWarehouseFormModal`, `StockTransferDrawer`. Chữ ở `stockWarehouse.locale.ts` (`v2.stockWarehouses.*`, `v2.stockTransfers.*`). Kho mẫu cho test và story: `stockWarehouse.fixture.ts`.
+- **Cấu hình module:** `warehouses`, `transfer` và `ledgerDocumentTypes` trong `InventoryMovementsModuleConfig`. Họ không khai báo thì không có ô kho, không có khối phân bổ. Kho hóa đơn (`garageInvoiceStockConfig`) đặt cả ba là `undefined`.
+- **Trang Tồn kho:** ô lọc kho trên thanh công cụ (đổi kho thì bảng về trang 1, chip đếm theo kho đó); tab "Danh mục kho" (`GarageWarehouseTab.hook.tsx`, `GarageWarehouseOverlays.tsx`), cần quyền `garage_warehouses`. Kho "Hàng đang chuyển" không có thao tác.
+- **Thẻ kho:** khối "Đang nằm ở kho"; bấm số phiếu mở chứng từ qua drawer toàn cục `garage_stock_voucher`, loại phiếu đổi từ loại chứng từ sổ kho bằng `ledgerDocumentTypes`.
+- **Trang Chứng từ kho:** tab và mục tạo "Điều chuyển kho", trạng thái `SENT` "Đang chuyển". Nút theo bước: Ghi sổ (cùng chi nhánh), Gửi hàng, Xác nhận đã nhận (có hỏi lại).
+- **Ô chọn kho trên phiếu:** phiếu nhập mua dùng `GoodsReceiptModuleConfig.WarehouseField`; phiếu xuất lập tay lưu theo form; phiếu xuất của phiếu dịch vụ hiện kho dạng chữ kèm nút "Đổi kho", chọn xong phải xác nhận rồi mới gọi `PATCH /warehouse` (đủ hàng là ghi sổ luôn). Phiếu nhập chưa biết chi nhánh thì ô kho bị khóa.
+- **Thẻ kho của một kho** ghi tên kho ở tiêu đề và file Excel. Tên nghiệp vụ lấy từ `stockTransactionLabels.ts` (`v2.inventoryMovements.ledger.types.*`); thêm loại giao dịch mới thì thêm nhãn ở đó và hai ngôn ngữ.

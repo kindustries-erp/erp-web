@@ -22,6 +22,7 @@ const VOUCHER_TONE: Record<string, V2StatusChipTone> = {
   OTHER_RECEIPT: "success",
   ISSUE: "warning",
   ADJUSTMENT: "muted",
+  TRANSFER: "neutral",
 };
 
 type PageState = ReturnType<typeof useGarageStockVouchersPage>;

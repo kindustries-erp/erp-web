@@ -87,6 +87,10 @@ export function StockVoucherDetailDrawer({
     return String(row[col.id as "itemCode" | "itemName" | "unit"] ?? "");
   };
   const lines = data?.lines ?? [];
+  // Phiếu điều chuyển không có đối tác; API trả tuyến chuyển ở trường này
+  const isTransfer = config.voucherTypes.some(
+    (row) => row.code === type && row.direction === "TRANSFER",
+  );
 
   return (
     <V2StandardDrawer
@@ -128,7 +132,11 @@ export function StockVoucherDetailDrawer({
               )}
             />
             <DrawerRow
-              label={t("v2.inventoryMovements.columns.partnerName", "Đối tác")}
+              label={
+                isTransfer
+                  ? t("v2.stockTransfers.route", "Tuyến chuyển")
+                  : t("v2.inventoryMovements.columns.partnerName", "Đối tác")
+              }
               value={data.partnerName || "—"}
             />
             <DrawerRow

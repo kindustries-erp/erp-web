@@ -26,6 +26,10 @@ export enum V2ErpResource {
   GARAGE_STOCK_ISSUES = "garage_stock_issues",
   /** Phiếu điều chỉnh kho */
   GARAGE_STOCK_ADJUSTMENTS = "garage_stock_adjustments",
+  /** Phiếu điều chuyển giữa các kho */
+  GARAGE_STOCK_TRANSFERS = "garage_stock_transfers",
+  /** Danh mục kho */
+  GARAGE_WAREHOUSES = "garage_warehouses",
   GARAGE_STOCK_LEDGER = "garage_stock_ledger",
   GARAGE_INVOICE_STOCK = "garage_invoice_stock",
   GARAGE_ITEMS = "garage_items",

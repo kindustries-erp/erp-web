@@ -76,6 +76,8 @@ export const toGarageGoodsReceiptPayload = (
   // Chi nhánh tùy chọn: rỗng gửi null để cập nhật xóa được chi nhánh cũ
   branchId: form.branchId.trim() || null,
   branchName: form.branchName.trim() || null,
+  // Rỗng gửi null: nhập vào kho mặc định của chi nhánh
+  warehouseId: form.warehouseId || null,
   totalAmount: form.totalAmount.trim() ? Number(form.totalAmount) : undefined,
   status: form.status,
   paymentStatus: form.paymentStatus,

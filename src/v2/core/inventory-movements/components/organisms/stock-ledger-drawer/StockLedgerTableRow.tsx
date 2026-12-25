@@ -2,6 +2,8 @@ import * as React from "react";
 import { format } from "date-fns";
 import { TableCell, TableRow } from "@/shared/components/ui/table";
 import { V2Text } from "@/v2/shared/components";
+import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { stockTransactionLabel } from "./stockTransactionLabels";
 import type { StockLedgerDisplayRow } from "./stockLedgerCalculator";
 
 interface StockLedgerTableRowProps {
@@ -27,23 +29,12 @@ const tintAdj =
 const tintStock =
   "bg-slate-500/[0.02] dark:bg-zinc-500/[0.03] group-hover:bg-slate-500/[0.05] dark:group-hover:bg-zinc-500/[0.06]";
 
-const TRANSACTION_TYPE_LABELS: Record<string, string> = {
-  RECEIPT: "Nhập kho",
-  PURCHASE_RECEIPT: "Nhập mua hàng",
-  OTHER_RECEIPT: "Nhập khác",
-  RECEIPT_CANCEL: "Hủy nhập kho",
-  ISSUE: "Xuất kho",
-  ISSUE_CANCEL: "Hủy xuất kho",
-  ADJUSTMENT: "Điều chỉnh",
-  ADJUSTMENT_CANCEL: "Hủy điều chỉnh",
-  INVENTORY_COUNT: "Kiểm kê kho",
-};
-
 export function StockLedgerTableRow({
   row,
   index,
   onOpenDocument,
 }: StockLedgerTableRowProps) {
+  const { t } = useV2Translation();
   const formattedDate = row.transactionDate
     ? format(new Date(row.transactionDate), "dd/MM/yyyy")
     : "—";
@@ -52,8 +43,7 @@ export function StockLedgerTableRow({
     ? format(new Date(row.createdAt), "HH:mm:ss")
     : null;
 
-  const displayType =
-    TRANSACTION_TYPE_LABELS[row.transactionType] || row.transactionType;
+  const displayType = stockTransactionLabel(t, row.transactionType);
 
   return (
     <TableRow className="group border-b border-border/20 dark:border-white/[0.03] hover:bg-muted/40 transition-colors">

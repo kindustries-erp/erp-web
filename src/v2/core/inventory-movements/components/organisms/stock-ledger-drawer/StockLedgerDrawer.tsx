@@ -9,6 +9,7 @@ import {
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { InventoryMovementsModuleConfig } from "../../../inventoryMovements.config.type";
 import { StockVoucherDetailDrawer } from "../stock-voucher-detail-drawer/StockVoucherDetailDrawer";
+import { StockItemWarehouses } from "../stock-item-warehouses";
 import { useStockLedgerDrawer } from "./StockLedgerDrawer.hook";
 import { StockLedgerItemInfoPanel } from "./StockLedgerItemInfoPanel";
 import { StockLedgerPagination } from "./StockLedgerPagination";
@@ -30,7 +31,10 @@ export interface StockLedgerDrawerProps {
   itemCode: string;
   itemName: string;
   itemInfo?: StockLedgerDrawerItemInfo;
+  /** Chỉ xem thẻ của một kho */
+  warehouseId?: string;
   onClose: () => void;
+  /** Nhận mã loại phiếu (đã đổi từ loại chứng từ của sổ kho) và id phiếu */
   onOpenDocument?: (docType: string, docId: string) => void;
 }
 
@@ -56,17 +60,28 @@ export function StockLedgerDrawer(props: StockLedgerDrawerProps) {
           "v2.inventoryMovements.ledger.drawerTitle",
           "Lịch sử xuất nhập kho",
         )}
-        subtitle={`${itemCode} - ${itemName}`}
+        subtitle={[`${itemCode} - ${itemName}`, state.warehouseName]
+          .filter(Boolean)
+          .join(" - ")}
         layout={V2DrawerLayout.TWO_COLUMNS}
         size={V2DrawerSize.XL}
         collapsibleRightPanel={true}
         rightPanel={
-          <StockLedgerItemInfoPanel
-            item={state.itemDetails}
-            totals={state.totals}
-            costingMethod={state.costingMethod}
-            isLoading={state.showSkeleton}
-          />
+          <div className="flex flex-col gap-4">
+            <StockLedgerItemInfoPanel
+              item={state.itemDetails}
+              totals={state.totals}
+              costingMethod={state.costingMethod}
+              isLoading={state.showSkeleton}
+            />
+            {config.warehouses && (
+              <StockItemWarehouses
+                api={config.warehouses.api}
+                keys={config.keys}
+                itemCode={itemCode}
+              />
+            )}
+          </div>
         }
       >
         <div className="flex flex-col gap-4 pb-6">

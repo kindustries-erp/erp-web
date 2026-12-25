@@ -77,6 +77,12 @@ export function GoodsReceiptFormSections(props: FormSectionsProps) {
       value: form.branchName || "—",
     },
     {
+      key: "warehouseId",
+      label: t("v2.goodsReceipts.columns.warehouse", "Kho nhập"),
+      value: viewing && GOODS_RECEIPT_FIELD_RENDERERS.warehouseId?.(props),
+      hidden: !props.WarehouseField,
+    },
+    {
       key: "remarks",
       label: t("v2.goodsReceipts.columns.remarks", "Ghi chú"),
       value: form.remarks || "—",
@@ -86,7 +92,8 @@ export function GoodsReceiptFormSections(props: FormSectionsProps) {
 
   const fields: V2DrawerFieldItem[] = GOODS_RECEIPT_FIELD_META.filter(
     (meta) =>
-      props.sourceOrder || !GOODS_RECEIPT_ORDER_FIELD_KEYS.has(meta.key),
+      (props.sourceOrder || !GOODS_RECEIPT_ORDER_FIELD_KEYS.has(meta.key)) &&
+      (props.WarehouseField || meta.key !== "warehouseId"),
   ).map((meta) => ({
     key: meta.key,
     label: t(meta.labelKey, meta.defaultLabel),

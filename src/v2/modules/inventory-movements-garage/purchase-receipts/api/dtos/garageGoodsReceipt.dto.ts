@@ -28,6 +28,8 @@ export interface GarageGoodsReceiptDto {
   supplierName?: string | null;
   branchId?: string | null;
   branchName?: string | null;
+  /** Kho nhận hàng */
+  warehouseId?: string | null;
   totalAmount?: number | null;
   status?: string | null;
   paymentStatus?: string | null;
@@ -75,6 +77,8 @@ export interface GarageGoodsReceiptPayloadDto {
   supplierName?: string;
   branchId?: string | null;
   branchName?: string | null;
+  /** Kho nhận hàng */
+  warehouseId?: string | null;
   totalAmount?: number;
   status?: string;
   paymentStatus?: string;

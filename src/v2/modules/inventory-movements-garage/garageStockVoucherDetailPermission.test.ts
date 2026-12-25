@@ -17,6 +17,7 @@ describe("getVoucherDetailRequirement", () => {
     ["OTHER_RECEIPT", V2ErpResource.GARAGE_STOCK_RECEIPTS],
     ["ISSUE", V2ErpResource.GARAGE_STOCK_ISSUES],
     ["ADJUSTMENT", V2ErpResource.GARAGE_STOCK_ADJUSTMENTS],
+    ["TRANSFER", V2ErpResource.GARAGE_STOCK_TRANSFERS],
   ])("%s chỉ mở được khi có quyền read của đúng resource", (type, resource) => {
     const requirement = getVoucherDetailRequirement(type);
     expect(hasV2Permission(readOnly(resource), requirement)).toBe(true);
