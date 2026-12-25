@@ -63,6 +63,11 @@ registerV2ModuleLocale("goodsReceipts", {
       posted: "Đã ghi sổ",
       cancelled: "Đã hủy",
     },
+    invoiceOffsets: {
+      title: "Hóa đơn bù cho phiếu nhập này",
+      invoice: "Hóa đơn",
+      qty: "bù",
+    },
     form: {
       identity: "Thông tin phiếu nhập",
       create: "Thêm mới phiếu nhập kho",
@@ -159,6 +164,11 @@ registerV2ModuleLocale("goodsReceipts", {
       draft: "Draft",
       posted: "Posted",
       cancelled: "Cancelled",
+    },
+    invoiceOffsets: {
+      title: "Invoices offsetting this receipt",
+      invoice: "Invoice",
+      qty: "offsets",
     },
     form: {
       identity: "Receipt Information",

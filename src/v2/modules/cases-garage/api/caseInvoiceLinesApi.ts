@@ -3,6 +3,7 @@ import type {
   GarageCaseInvoiceLineInput,
   GarageCaseInvoiceLinesDraftResponse,
   GarageCaseInvoiceLinesResponse,
+  GarageInvoiceStockPick,
 } from "@/v2/core/cases-garage";
 
 import { branchHeaders } from "./garageRequest";
@@ -48,3 +49,16 @@ export const caseInvoiceLinesApi = {
       )
     ).data,
 };
+
+const INVOICE_LEDGER = "/api/v2/inventory-movements-garage-invoice-ledger";
+
+/** Các món còn tồn trong kho hóa đơn, để chọn cho dòng xuất hóa đơn của phiếu. */
+export const listInvoiceStockPicks = async (): Promise<
+  GarageInvoiceStockPick[]
+> =>
+  (
+    await v2HttpClient.get<{ items: GarageInvoiceStockPick[] }>(
+      `${INVOICE_LEDGER}/balances`,
+      { params: { stockTab: "IN_STOCK", pageSize: 200, sort: "itemName" } },
+    )
+  ).data.items;

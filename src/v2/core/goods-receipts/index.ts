@@ -7,6 +7,7 @@ export * from "./api/queries/useGoodsReceiptsQuery";
 export * from "./components/molecules/goods-receipt-order-picker";
 export * from "./components/molecules/goods-receipt-status-badge";
 export * from "./components/organisms/goods-receipt-form";
+export * from "./components/organisms/goods-receipt-invoice-offsets";
 export * from "./components/organisms/goods-receipt-lines-editor";
 export * from "./components/organisms/goods-receipt-table";
 export * from "./domain/goodsReceipt";

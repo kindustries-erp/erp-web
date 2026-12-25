@@ -86,3 +86,6 @@ Khi đổi token, kiểm tra cả light và dark.
 - `invoices-v2`: bản toàn công ty vẫn chỉ admin; khi trang đang khóa chi nhánh thì mở theo quyền `invoices` (`BranchScopedRoute`).
 - Công nợ (2026-12-24, KINDU-6134): nhóm Đào Trí và Garage có mục Công nợ mở trang V2 `invoice-debts-finance` (`src/v2/modules/invoice-debts`, API `/api/v2/invoice-debts-finance` đã nằm trong `V2_BRANCH_SCOPED_API_PREFIXES` và `V2_BRANCH_SCOPED_PAGES`). Hai tab Phải thu, Phải trả; bấm tên đối tác có MST mở `PartnerDebtDrawer` (phân tích công nợ từ `core/invoices` và danh sách hóa đơn). Trang `invoice-debts` của kế toán tổng vẫn là bản V1, không gửi chi nhánh; Dashboard, xuất Excel và cấn trừ chưa có ở bản V2.
 - E2E: `e2e:daotri-branch`.
+
+## Mục Garage legacy chỉ admin (2026-12-24, KINDU-6198)
+- `garage-cases-legacy`, `garage-cashflow-legacy`, `garage-opex-legacy`, `garage-debts-legacy` có `adminOnly: true` trên menu và route bọc `adminOnly(...)`; chi tiết ở skill module `home`.

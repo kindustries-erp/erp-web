@@ -22,6 +22,8 @@ import {
 } from "../domain/journalEntry";
 
 export interface JournalEntryDrawerProps {
+  /** Mở bút toán cặp của cùng chứng từ ngay trong drawer */
+  onOpenEntry?: (id: string) => void;
   open: boolean;
   entryId: string;
   canUpdate: boolean;

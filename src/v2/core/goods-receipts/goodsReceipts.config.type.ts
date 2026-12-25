@@ -48,4 +48,16 @@ export interface GoodsReceiptModuleConfig {
   sourceOrder?: GoodsReceiptSourceOrderLoader;
   /** Ghi nhận từng dòng hàng có hay không có hóa đơn mua (cột "Hóa đơn") */
   lineInvoice?: boolean;
+  /** Hóa đơn thay thế đang bù cho dòng không hóa đơn của phiếu; họ không hỗ trợ thì bỏ trống */
+  invoiceOffsets?: (receiptId: string) => Promise<GoodsReceiptInvoiceOffset[]>;
+}
+
+/** Một hóa đơn đang bù cho một dòng không hóa đơn của phiếu nhập */
+export interface GoodsReceiptInvoiceOffset {
+  receiptLineId: string;
+  qty: number;
+  invoiceId: string;
+  invoiceNo: string;
+  invoiceDate: string;
+  sellerName: string | null;
 }

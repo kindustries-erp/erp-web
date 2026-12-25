@@ -23,6 +23,7 @@ export function useInvoiceDebtsPage() {
     null,
   );
   const [invoiceFlag, setInvoiceFlag] = React.useState<InvoiceDebtFlag>("");
+  const [groupLinks, setGroupLinks] = React.useState(false);
 
   const onListError = React.useCallback(
     (error: unknown) => {
@@ -58,6 +59,8 @@ export function useInvoiceDebtsPage() {
   return {
     invoiceFlag,
     setInvoiceFlag,
+    groupLinks,
+    setGroupLinks,
     t,
     columns,
     drawer,

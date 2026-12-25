@@ -6,6 +6,18 @@ export type InvoiceDebtPartnerType = "CUSTOMER" | "SUPPLIER";
 /** Lọc dòng sổ cái theo Y: "" là tất cả, "1" là có hóa đơn, "0" là không hóa đơn. */
 export type InvoiceDebtFlag = "" | "1" | "0";
 
+/** Tiền tố khóa của dòng gộp các đối tác liên kết "Cùng một đối tượng". */
+export const DEBT_GROUP_PREFIX = "GROUP:";
+
+/** Một dòng công nợ đã gộp vào dòng nhóm. */
+export interface InvoiceDebtMember {
+  id: string;
+  taxCode: string | null;
+  partnerName: string | null;
+  ledgerBalance: number;
+  balanceAmount: number;
+}
+
 /** Khóa của dòng gom các bút toán 131/331 chưa gắn đối tượng. */
 export const UNASSIGNED_DEBT_KEY = "UNASSIGNED";
 
@@ -37,7 +49,14 @@ export interface InvoiceDebt {
   maxAgingDays: number | null;
   /** yyyy-MM-dd */
   lastInvoiceDate: string | null;
+  /** Số đối tác của nhóm liên kết; 1 khi không gộp */
+  memberCount?: number;
+  /** Các dòng đã gộp; chỉ có ở dòng nhóm */
+  members?: InvoiceDebtMember[] | null;
 }
+
+export const isDebtGroupRow = (row: Pick<InvoiceDebt, "id">) =>
+  row.id.startsWith(DEBT_GROUP_PREFIX);
 
 /** Đối tác đang mở trong drawer chi tiết, kèm tab (phải thu hay phải trả) đã bấm. */
 export interface InvoiceDebtDrawerTarget {

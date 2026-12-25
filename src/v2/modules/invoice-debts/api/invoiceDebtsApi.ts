@@ -31,9 +31,11 @@ export const toInvoiceDebtsListParams = (
   query: V2TableQuery,
   partnerType: InvoiceDebtPartnerType,
   invoiceFlag: InvoiceDebtFlag = "",
+  groupLinks = false,
 ) => ({
   partner_type: partnerType,
   invoice_flag: invoiceFlag || undefined,
+  group_links: groupLinks ? "1" : undefined,
   page: query.page,
   pageSize: query.pageSize,
   search: query.search?.trim() || undefined,
@@ -74,10 +76,18 @@ export const invoiceDebtsV2Api = {
     query: V2TableQuery,
     partnerType: InvoiceDebtPartnerType,
     invoiceFlag: InvoiceDebtFlag = "",
+    groupLinks = false,
   ) => {
     const { data } = await v2HttpClient.get<InvoiceDebtListResultDto>(
       INVOICE_DEBTS_BASE,
-      { params: toInvoiceDebtsListParams(query, partnerType, invoiceFlag) },
+      {
+        params: toInvoiceDebtsListParams(
+          query,
+          partnerType,
+          invoiceFlag,
+          groupLinks,
+        ),
+      },
     );
     return data;
   },
@@ -105,6 +115,7 @@ export const invoiceDebtsV2Api = {
     params: V2FetchOptionsParams,
     partnerType: InvoiceDebtPartnerType,
     invoiceFlag: InvoiceDebtFlag = "",
+    groupLinks = false,
   ) => {
     const { data } = await v2HttpClient.get<InvoiceDebtColumnOptionsDto>(
       `${INVOICE_DEBTS_BASE}/column-options`,
@@ -112,6 +123,7 @@ export const invoiceDebtsV2Api = {
         params: {
           partner_type: partnerType,
           invoice_flag: invoiceFlag || undefined,
+          group_links: groupLinks ? "1" : undefined,
           column: params.columnKey,
           search: params.search || undefined,
           page: params.pageParam,

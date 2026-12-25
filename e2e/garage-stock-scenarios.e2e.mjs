@@ -629,6 +629,9 @@ try {
     {
       [child("632", 0)]: [600000, 0],
       [child("1563", 1)]: [0, 600000],
+      // Hai sổ: mỗi sổ một bút toán, tự cân qua tài khoản chuyển giữa sổ.
+      [child("1388", 0)]: [0, 600000],
+      [child("1388", 1)]: [600000, 0],
     },
   );
   const done2 = await completeCase(case2);
@@ -726,6 +729,8 @@ try {
     {
       [child("632", 1)]: [160000, 0],
       [child("1563", 0)]: [0, 160000],
+      [child("1388", 1)]: [0, 160000],
+      [child("1388", 0)]: [160000, 0],
     },
   );
   await shotJournal(issue3.reference, "but-toan-phieu-xuat");

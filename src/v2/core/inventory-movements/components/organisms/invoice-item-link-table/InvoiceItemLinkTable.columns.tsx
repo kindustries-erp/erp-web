@@ -7,6 +7,7 @@ import {
   invoiceDirectionLabel,
   invoiceItemLinkStatusLabel,
 } from "./invoiceItemLinkLabels";
+import { buildInvoiceSubstituteColumns } from "./InvoiceItemLinkTable.substituteColumns";
 
 type Translate = (key: string, fallback?: string) => string;
 const num = (value: number) => Number(value ?? 0).toLocaleString("vi-VN");
@@ -149,8 +150,14 @@ export const buildInvoiceItemLinkColumns = (
     size: 220,
     enableResizing: true,
     mobileSlot: "hidden",
-    cell: (row) => text(row.itemName),
+    cell: (row) =>
+      text(
+        row.invoiceItemCode
+          ? `${row.itemName ?? ""} · ${t("v2.inventoryMovements.invoiceStock.substitute.onInvoice", "trên hóa đơn")}: ${row.invoiceItemCode}`
+          : row.itemName,
+      ),
   },
+  ...buildInvoiceSubstituteColumns(t),
   {
     key: "note",
     label: t("v2.inventoryMovements.invoiceStock.link.note", "Ghi chú"),

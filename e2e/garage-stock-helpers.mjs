@@ -32,21 +32,36 @@ const sameMap = (got, want) =>
 
 /** Bộ đọc và kiểm bút toán. `call(method, path, body)` trả `{ status, ok, d }`. */
 export function journalKit({ call, check, poll }) {
-  /** Bút toán còn hiệu lực (chờ duyệt, đã ghi sổ) của một chứng từ, tìm theo số chứng từ. */
+  /** Bút toán còn hiệu lực (chờ duyệt, đã ghi sổ) của một chứng từ, tìm theo số chứng từ; hai sổ thì gộp dòng. */
   const entryOf = async (sourceType, sourceId, reference) => {
     const list = await call(
       "GET",
       `/api/v2/journal-entries-finance?pageSize=50&search=${encodeURIComponent(reference)}`,
     );
     if (!list.ok) throw new Error(`đọc nhật ký chung lỗi ${list.status}`);
-    const hit = (list.d?.items ?? []).find(
+    const hits = (list.d?.items ?? []).filter(
       (e) =>
         e.sourceType === sourceType &&
         e.sourceId === sourceId &&
         ["PENDING", "POSTED"].includes(e.status),
     );
-    if (!hit) return null;
-    return (await call("GET", `/api/v2/journal-entries-finance/${hit.id}`)).d;
+    if (!hits.length) return null;
+    // Chứng từ nằm ở hai sổ có hai bút toán cặp (mỗi sổ một cái): gộp dòng để kiểm cả chứng từ.
+    const entries = [];
+    for (const hit of hits) {
+      const one = await call(
+        "GET",
+        `/api/v2/journal-entries-finance/${hit.id}`,
+      );
+      if (one.d) entries.push(one.d);
+    }
+    entries.sort((x, y) => (y.invoiceFlag ?? -1) - (x.invoiceFlag ?? -1));
+    if (!entries.length) return null;
+    return {
+      ...entries[0],
+      lines: entries.flatMap((e) => e.lines ?? []),
+      entries,
+    };
   };
 
   /** Chờ bút toán khớp đúng tài khoản và số tiền; `want` null là không được có bút toán. */

@@ -49,6 +49,25 @@ registerV2ModuleLocale("journalEntries", {
         "Còn dòng ở tài khoản tổng hợp, chọn tài khoản chi tiết trước khi duyệt",
       BRANCH_MISMATCH:
         "Hóa đơn có hàng garage nhưng thuộc chi nhánh khác, kiểm tra lại chi nhánh",
+      OFFSET_SUPPLIER_MISMATCH:
+        "Hóa đơn bù phiếu nhập của nhà cung cấp khác; công nợ không hóa đơn đảo trên nhà cung cấp của phiếu nhập",
+      OFFSET_BELOW_RECEIPT:
+        "Giá trị hóa đơn thấp hơn giá phiếu nhập được bù, kiểm tra phần chênh",
+      OFFSET_ISSUED:
+        "Hóa đơn bù cho hàng đã xuất kho trước khi có hóa đơn; phần đó chuyển giữa hai sổ qua tài khoản chuyển giữa sổ",
+      OFFSET_RECEIPT_PAID:
+        "Phiếu nhập được bù đã có phiếu chi ở sổ không hóa đơn; cần chuyển khoản đã trả sang sổ có hóa đơn",
+    },
+    books: {
+      "1": "Có hóa đơn",
+      "0": "Không hóa đơn",
+      unknown: "Chưa rõ sổ",
+    },
+    siblings: {
+      title: "Bút toán cặp cùng chứng từ",
+      open: "Mở bút toán cặp",
+      pendingNotice:
+        "Chứng từ này nằm ở hai sổ. Bút toán ở sổ còn lại chưa cùng trạng thái, nên số liệu hai sổ chưa khớp nhau cho tới khi duyệt cả hai",
     },
     dimensions: {
       title: "Chi nhánh và hóa đơn theo dòng",
@@ -58,6 +77,7 @@ registerV2ModuleLocale("journalEntries", {
     columns: {
       entryNo: "Số chứng từ",
       entryDate: "Ngày hạch toán",
+      invoiceFlag: "Sổ",
       status: "Trạng thái",
       description: "Diễn giải",
       subjectName: "Đối tượng",
@@ -170,6 +190,25 @@ registerV2ModuleLocale("journalEntries", {
         "A line uses a summary account, pick a detail account before approving",
       BRANCH_MISMATCH:
         "The invoice has garage items but belongs to another branch, check it",
+      OFFSET_SUPPLIER_MISMATCH:
+        "The invoice offsets a receipt from another supplier; the no-invoice payable is reversed on the receipt's supplier",
+      OFFSET_BELOW_RECEIPT:
+        "The invoice value is below the offset receipt cost, check the difference",
+      OFFSET_ISSUED:
+        "The invoice offsets goods issued before it arrived; that part moves between the two books through the inter-book account",
+      OFFSET_RECEIPT_PAID:
+        "The offset receipt was already paid in the no-invoice book; move the payment to the invoice book",
+    },
+    books: {
+      "1": "With invoice",
+      "0": "Without invoice",
+      unknown: "Book not set",
+    },
+    siblings: {
+      title: "Paired entries of the same document",
+      open: "Open paired entry",
+      pendingNotice:
+        "This document sits in two books. The entry in the other book has a different status, so the two books will not agree until both are approved",
     },
     dimensions: {
       title: "Branch and invoice per line",
@@ -179,6 +218,7 @@ registerV2ModuleLocale("journalEntries", {
     columns: {
       entryNo: "Entry no.",
       entryDate: "Posting date",
+      invoiceFlag: "Book",
       status: "Status",
       description: "Description",
       subjectName: "Counterparty",

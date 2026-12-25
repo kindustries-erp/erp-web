@@ -81,7 +81,14 @@ describe("useV2ShellNavSections", () => {
     const ids = result.current.flatMap((s) => flattenIds(s.items));
 
     expect(ids).not.toContain("dashboard");
-    expect(ids).toContain("garage-cases-legacy");
+    for (const legacy of [
+      "garage-cases-legacy",
+      "garage-cashflow-legacy",
+      "garage-opex-legacy",
+      "garage-debts-legacy",
+      "cashflow-legacy",
+    ])
+      expect(ids).not.toContain(legacy);
     expect(ids).toContain("users-management");
     expect(ids).toContain("permission");
     expect(ids).toContain("erp-activity-logs");

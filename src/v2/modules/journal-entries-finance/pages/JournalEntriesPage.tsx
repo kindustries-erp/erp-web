@@ -49,6 +49,7 @@ function JournalEntriesContent() {
         <>
           {state.detailId && (
             <JournalEntryDrawer
+              key={state.detailId}
               open
               entryId={state.detailId}
               canUpdate={state.canUpdate}
@@ -59,6 +60,7 @@ function JournalEntriesContent() {
               onReject={(entry) => flow.ask("reject", entry.id)}
               onCancelEntry={(entry) => flow.ask("cancel", entry.id)}
               onRemove={(entry) => flow.ask("remove", entry.id)}
+              onOpenEntry={state.setDetailId}
               onClose={() => state.setDetailId(null)}
             />
           )}

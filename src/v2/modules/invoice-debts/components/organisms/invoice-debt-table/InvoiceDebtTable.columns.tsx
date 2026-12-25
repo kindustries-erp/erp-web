@@ -1,3 +1,4 @@
+import { V2Badge } from "@/v2/shared/components/atoms/v2-badge";
 import { V2Progress } from "@/v2/shared/components/atoms/v2-progress";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2TableText } from "@/v2/shared/components/molecules/v2-table-text";
@@ -77,16 +78,24 @@ export const buildInvoiceDebtsColumns = (
       mobileSlot: "title",
       summary: { variant: "label", label: t(`${C}.total`, "Tổng cộng:") },
       cell: (row) => (
-        <V2TableText
-          text={
-            row.id === UNASSIGNED_DEBT_KEY
-              ? t(`${C}.unassigned`, "Chưa gắn đối tượng")
-              : (row.partnerName ?? "—")
-          }
-          tooltip
-          onTextClick={() => openDetail(row)}
-          onDetailClick={() => openDetail(row)}
-        />
+        <div className="flex min-w-0 items-center gap-1.5">
+          <V2TableText
+            className="min-w-0"
+            text={
+              row.id === UNASSIGNED_DEBT_KEY
+                ? t(`${C}.unassigned`, "Chưa gắn đối tượng")
+                : (row.partnerName ?? "—")
+            }
+            tooltip
+            onTextClick={() => openDetail(row)}
+            onDetailClick={() => openDetail(row)}
+          />
+          {(row.memberCount ?? 1) > 1 && (
+            <V2Badge size="xs" variant="secondary" className="shrink-0">
+              {`+${(row.memberCount ?? 1) - 1} ${t(`${C}.linked`, "liên kết")}`}
+            </V2Badge>
+          )}
+        </div>
       ),
     },
     {

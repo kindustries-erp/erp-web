@@ -121,6 +121,7 @@ registerV2ModuleLocale("inventoryMovements", {
       empty: "Chưa có hàng trong kho hóa đơn",
       qtyOnHand: "Tồn hóa đơn",
       realQtyOnHand: "Tồn thật",
+      invoiceOnly: "Chỉ trên hóa đơn",
       gap: "Chênh lệch",
       gapTooltip: "Tồn hóa đơn trừ tồn thật",
       status: {
@@ -156,10 +157,38 @@ registerV2ModuleLocale("inventoryMovements", {
         reset: "Đưa về chờ ghép",
         rescan: "Quét lại",
       },
+      substitute: {
+        toggle: "Thay cho hàng khác",
+        hint: "Hóa đơn ghi tên hàng khác với hàng thực nhận. Kho hóa đơn theo dõi theo món ghi trên hóa đơn.",
+        invoiceItem: "Món trên hóa đơn",
+        invoiceItemPlaceholder: "Món trên hóa đơn: tự tạo theo tên trên dòng",
+        issued: "đã xuất",
+        issuedHint:
+          "Phần đã xuất kho chỉ chuyển sổ kế toán, không chuyển ngăn kho.",
+        needsOffset: "Cần bù phiếu nhập",
+        onInvoice: "trên hóa đơn",
+        receipt: "Bù cho phiếu nhập không hóa đơn",
+        receiptPlaceholder: "Không bù phiếu nhập",
+        noReceipt:
+          "Mã hàng này không có dòng phiếu nhập không hóa đơn nào còn bù được.",
+        remaining: "còn",
+        qty: "Số lượng bù",
+        max: "tối đa",
+        otherSupplier: "Khác bên xuất hóa đơn",
+        otherSupplierHint:
+          "Công nợ không hóa đơn sẽ đảo trên nhà cung cấp của phiếu nhập.",
+        column: "Thay thế",
+        badge: "Thay thế",
+        offsetColumn: "Bù phiếu nhập",
+        yes: "Thay cho hàng khác",
+        no: "Đúng hàng trên hóa đơn",
+      },
       match: {
         title: "Ghép dòng hóa đơn với mã hàng",
         description:
           "Tên hàng trên hóa đơn sẽ được ghi nhớ; hóa đơn sau có cùng tên và đơn vị sẽ tự ghép.",
+        descriptionSubstitute:
+          "Dòng này thay cho hàng khác: chọn mã hàng thực nhận; tên trên hóa đơn được theo dõi riêng trong kho hóa đơn.",
         itemCode: "Mã hàng trong danh mục",
         placeholder: "Gõ mã hoặc tên để tìm",
         submit: "Ghép",
@@ -301,6 +330,7 @@ registerV2ModuleLocale("inventoryMovements", {
       empty: "No items in invoice stock yet",
       qtyOnHand: "Invoice on hand",
       realQtyOnHand: "Physical on hand",
+      invoiceOnly: "Invoice only",
       gap: "Difference",
       gapTooltip: "Invoice stock minus physical stock",
       status: {
@@ -336,10 +366,39 @@ registerV2ModuleLocale("inventoryMovements", {
         reset: "Back to pending",
         rescan: "Rescan",
       },
+      substitute: {
+        toggle: "Stands in for another item",
+        hint: "The invoice names a different item from the one received. Invoice stock tracks the item named on the invoice.",
+        receipt: "Offset a receipt without invoice",
+        receiptPlaceholder: "No receipt offset",
+        invoiceItem: "Item on the invoice",
+        invoiceItemPlaceholder:
+          "Item on the invoice: created from the line name",
+        issued: "issued",
+        issuedHint:
+          "The issued part only moves between books; no stock bucket changes.",
+        needsOffset: "Needs receipt offset",
+        onInvoice: "on invoice",
+        noReceipt:
+          "This item has no receipt line without invoice left to offset.",
+        remaining: "left",
+        qty: "Offset quantity",
+        max: "up to",
+        otherSupplier: "Different from the invoice issuer",
+        otherSupplierHint:
+          "The no-invoice payable is reversed on the receipt's supplier.",
+        column: "Substitute",
+        badge: "Substitute",
+        offsetColumn: "Offsets receipt",
+        yes: "Stands in for another item",
+        no: "Same item as invoiced",
+      },
       match: {
         title: "Match invoice line to an item",
         description:
           "The item name on the invoice is remembered; later invoices with the same name and unit are matched automatically.",
+        descriptionSubstitute:
+          "This line stands in for another item: pick the item actually received; the invoice name is tracked separately in the invoice stock.",
         itemCode: "Catalog item code",
         placeholder: "Type a code or name to search",
         submit: "Match",

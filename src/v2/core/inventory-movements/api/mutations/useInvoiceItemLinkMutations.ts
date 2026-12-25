@@ -16,6 +16,8 @@ export interface UseInvoiceItemLinkMutationsParams {
   /** Gọi sau khi ghép, bỏ qua hoặc đưa về chờ ghép thành công */
   onLinked?: () => void;
   onRescanned?: () => void;
+  /** Khóa của sổ khác cũng đổi theo (kho thật, phiếu nhập được bù) */
+  relatedKeys?: readonly (readonly unknown[])[];
 }
 
 /**
@@ -28,9 +30,15 @@ export function useInvoiceItemLinkMutations({
   t,
   onLinked,
   onRescanned,
+  relatedKeys = [],
 }: UseInvoiceItemLinkMutationsParams) {
   const queryClient = useQueryClient();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: keys.all });
+  const refresh = () =>
+    Promise.all(
+      [keys.all, ...relatedKeys].map((queryKey) =>
+        queryClient.invalidateQueries({ queryKey }),
+      ),
+    );
   const toast = useV2ToastStore.getState().showToast;
   const fail = (fallback: string) => (error: unknown) =>
     toast({

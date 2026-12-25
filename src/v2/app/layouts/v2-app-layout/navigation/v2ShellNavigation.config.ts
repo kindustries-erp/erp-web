@@ -447,6 +447,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
             fallback: "Hoạt động garage (legacy)",
             icon: Car,
             href: "/garage-cases-legacy",
+            adminOnly: true,
             permission: {
               collection: V2ErpResource.GARAGE,
               action: V2ErpAction.READ,
@@ -525,6 +526,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
             fallback: "Thu chi garage (legacy)",
             icon: Wallet,
             href: "/garage-cashflow-legacy",
+            adminOnly: true,
             permission: {
               collection: V2ErpResource.GARAGE_CASHFLOW,
               action: V2ErpAction.READ,
@@ -553,6 +555,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
             fallback: "Chi phí vận hành Garage (legacy)",
             icon: Receipt,
             href: "/garage-opex-legacy",
+            adminOnly: true,
             permission: {
               collection: V2ErpResource.GARAGE,
               action: V2ErpAction.READ,
@@ -564,6 +567,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
             fallback: "Công nợ garage (legacy)",
             icon: Users,
             href: "/garage-debts-legacy",
+            adminOnly: true,
             permission: {
               collection: V2ErpResource.GARAGE_DEBTS,
               action: V2ErpAction.READ,

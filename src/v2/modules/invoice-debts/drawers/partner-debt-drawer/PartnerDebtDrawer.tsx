@@ -14,12 +14,14 @@ import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { usePartnerDebtAnalysisQuery } from "../../api/queries/useInvoiceDebtsQuery";
 import {
   debtDirection,
+  isDebtGroupRow,
   UNASSIGNED_DEBT_KEY,
   type InvoiceDebtDrawerTarget,
 } from "../../domain/entities/invoiceDebt";
 import "../../invoiceDebts.locale";
 import { PartnerDebtInvoices } from "./PartnerDebtInvoices";
 import { PartnerDebtLedgerLines } from "./PartnerDebtLedgerLines";
+import { PartnerDebtMembers } from "./PartnerDebtMembers";
 
 const K = "v2.invoiceDebts.drawer";
 
@@ -37,7 +39,8 @@ export const PartnerDebtDrawer: React.FC<PartnerDebtDrawerProps> = ({
   const { t } = useV2Translation();
   const scope = React.useMemo(
     () =>
-      target?.row.taxCode
+      // Dòng nhóm gộp nhiều MST: phân tích theo hóa đơn xem ở từng đối tác thành viên.
+      target?.row.taxCode && !isDebtGroupRow(target.row)
         ? { taxCode: target.row.taxCode, partnerType: target.partnerType }
         : null,
     [target],
@@ -61,6 +64,9 @@ export const PartnerDebtDrawer: React.FC<PartnerDebtDrawerProps> = ({
     >
       {target && (
         <div className="flex flex-col gap-4" data-testid="partner-debt-drawer">
+          {target.row.members?.length ? (
+            <PartnerDebtMembers members={target.row.members} />
+          ) : null}
           <PartnerDebtLedgerLines
             scope={{
               partnerKey: target.row.id,

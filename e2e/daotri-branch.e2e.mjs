@@ -408,6 +408,21 @@ try {
   await upage.getByText("Không hóa đơn (Y=0)", { exact: true }).last().click();
   check("C7c chọn Không hóa đơn thì lọc dòng sổ cái Y=0", await flagRequest);
   await upage.screenshot({ path: `${SHOTS}04b-daotri-cong-no-y0.png` });
+  // Gộp đối tác liên kết: request danh sách phải mang group_links=1.
+  const groupRequest = upage
+    .waitForRequest(
+      (req) =>
+        req.url().includes("/api/v2/invoice-debts-finance?") &&
+        req.url().includes("group_links=1"),
+      { timeout: 15000 },
+    )
+    .then(() => true)
+    .catch(() => false);
+  await upage.getByTestId("invoice-debts-group-links").click();
+  check(
+    "C7d bật Gộp đối tác liên kết thì danh sách tải ở chế độ gộp",
+    await groupRequest,
+  );
 
   // Mục menu: mở nhóm con Sổ sách & Nhân sự của ĐÀO TRÍ thì thấy Công nợ.
   await upage.getByText("Sổ sách & Nhân sự", { exact: true }).first().click();

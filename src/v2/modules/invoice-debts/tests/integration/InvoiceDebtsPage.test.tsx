@@ -117,7 +117,26 @@ describe("InvoiceDebtsPage", () => {
     renderPage();
     expect(await screen.findAllByText("Công ty Mẫu")).not.toHaveLength(0);
     await waitFor(() =>
-      expect(api.list).toHaveBeenCalledWith(expect.anything(), "CUSTOMER", ""),
+      expect(api.list).toHaveBeenCalledWith(
+        expect.anything(),
+        "CUSTOMER",
+        "",
+        false,
+      ),
+    );
+  });
+
+  it("bật Gộp đối tác liên kết thì tải lại danh sách ở chế độ gộp", async () => {
+    renderPage();
+    await screen.findAllByText("Công ty Mẫu");
+    fireEvent.click(screen.getByTestId("invoice-debts-group-links"));
+    await waitFor(() =>
+      expect(api.list).toHaveBeenCalledWith(
+        expect.anything(),
+        "CUSTOMER",
+        "",
+        true,
+      ),
     );
   });
 

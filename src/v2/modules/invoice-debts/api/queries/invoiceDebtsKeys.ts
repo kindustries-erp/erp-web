@@ -11,8 +11,16 @@ export const invoiceDebtsKeys = {
     partnerType: InvoiceDebtPartnerType,
     query: V2TableQuery,
     invoiceFlag: InvoiceDebtFlag = "",
+    groupLinks = false,
   ) =>
-    [...invoiceDebtsKeys.all, "list", partnerType, invoiceFlag, query] as const,
+    [
+      ...invoiceDebtsKeys.all,
+      "list",
+      partnerType,
+      invoiceFlag,
+      groupLinks,
+      query,
+    ] as const,
   ledger: (scope: LedgerDebtScope, page: number, pageSize: number) =>
     [...invoiceDebtsKeys.all, "ledger", scope, page, pageSize] as const,
   partner: (scope: PartnerDebtScope, ...rest: unknown[]) =>

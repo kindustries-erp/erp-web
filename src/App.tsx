@@ -174,13 +174,22 @@ const CashflowManagementPage = lazy(() =>
 /** Tài khoản kiểm thử được xem thêm các trang V2 chỉ admin để chạy E2E (chỉ khi chạy dev). */
 const GARAGE_V2_TEST_EMAILS = ["ai-test-admin@example.com"];
 
+/** Tài khoản kiểm thử mở được trang Garage legacy bằng URL để chạy E2E (chỉ khi chạy dev). */
+const GARAGE_LEGACY_TEST_EMAILS = [
+  ...GARAGE_V2_TEST_EMAILS,
+  "ai-test-tao@example.com",
+];
+
 const adminOnly = (page: React.ReactNode, devTestEmails?: string[]) => (
   <AdminOnlyRoute fallback={<NotFound />} devTestEmails={devTestEmails}>
     {page}
   </AdminOnlyRoute>
 );
 
-/** Trang legacy: ai có quyền đọc đều vào được, nhưng chỉ xem (mọi quyền ghi bị ép tắt). */
+/**
+ * Trang legacy chỉ xem (mọi quyền ghi bị ép tắt). Bốn trang Garage legacy có trên menu bọc thêm
+ * `adminOnly`: chỉ tài khoản admin mở được.
+ */
 const legacyView = (page: React.ReactNode) => (
   <LegacyReadOnlyProvider>{page}</LegacyReadOnlyProvider>
 );
@@ -580,16 +589,20 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "invoice-debts": InvoiceDebtsPage,
   "garage-dashboard": () =>
     legacyView(<GarageCasesPage initialTab="overview" />),
-  "garage-cases-legacy": () => legacyView(<GarageCasesPage />),
+  "garage-cases-legacy": () =>
+    adminOnly(legacyView(<GarageCasesPage />), GARAGE_LEGACY_TEST_EMAILS),
   "garage-stock-vouchers": GarageStockVouchersPage,
   "garage-stock-balances": GarageStockBalancesPage,
   "garage-items": GarageItemsPage,
   "garage-procurement": GarageProcurementRequestsPage,
-  "garage-opex-legacy": () => legacyView(<GarageOpex />),
-  "garage-cashflow-legacy": () => legacyView(<GarageCashflowPage />),
+  "garage-opex-legacy": () =>
+    adminOnly(legacyView(<GarageOpex />), GARAGE_LEGACY_TEST_EMAILS),
+  "garage-cashflow-legacy": () =>
+    adminOnly(legacyView(<GarageCashflowPage />), GARAGE_LEGACY_TEST_EMAILS),
   "garage-customers": () => legacyView(<GaragePartners />),
   "garage-partners": () => legacyView(<GaragePartners />),
-  "garage-debts-legacy": () => legacyView(<GaragePartners />),
+  "garage-debts-legacy": () =>
+    adminOnly(legacyView(<GaragePartners />), GARAGE_LEGACY_TEST_EMAILS),
   "after-sales": AfterSalesPage,
   "vinfast-parts": VinfastPartsTrackingPage,
   "vinfast-parts-dashboard": () => (

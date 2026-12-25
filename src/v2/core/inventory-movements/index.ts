@@ -3,6 +3,7 @@ import "./inventoryMovements.locale";
 export * from "./api/inventoryMovementsApi.type";
 export * from "./api/inventoryMovementsKeys";
 export * from "./api/queries/useInvoiceItemLinksQuery";
+export * from "./api/queries/useInvoiceOffsetQueries";
 export * from "./api/queries/useStockBalancesQuery";
 export * from "./api/queries/useStockCountsQuery";
 export * from "./api/queries/useStockTransactionsQuery";

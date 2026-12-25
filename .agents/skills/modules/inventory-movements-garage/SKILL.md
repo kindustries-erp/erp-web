@@ -161,3 +161,20 @@ Trang `/garage-stock-balances` có thêm hai tab, chỉ hiện khi có quyền `
 - Nguồn map duy nhất: `getGarageStockVoucherDetailRequirement` ở `@/v2/shared/utils/garageStockVoucherPermission`. Module bọc lại bằng `garageStockVoucherDetailPermission.ts`; hook `useGarageStockVouchersPage` dùng `useV2PermissionChecker` để không mở drawer và bỏ menu dòng khi thiếu quyền (dòng vẫn hiện trong danh sách).
 - Mini-view / drawer toàn cục: `canOpenMiniViewDoc(docType, tabKey)` trong `miniViewPermissions.ts`, dùng ở `useV2GlobalDocumentDrawerStore.openGlobalDocument`; `garage_stock_voucher` kiểm thêm quyền theo `tabKey`.
 - `V2ErpResource` đã có `GARAGE_STOCK_RECEIPTS` và `GARAGE_STOCK_ADJUSTMENTS` (khớp enum API). Web chưa có UI tạo/sửa hai loại này.
+
+## Hóa đơn thay thế và bù phiếu nhập không hóa đơn (2026-12-24, KINDU-6199)
+
+- Modal ghép (`InvoiceItemLinkMatchModal`, core `inventory-movements`) có công tắc "Thay cho hàng khác" (`InvoiceSubstituteFields`). Bật thì tên trên hóa đơn không được ghi nhớ. Với hóa đơn mua, module truyền `onOffsetSearch`, `offsetCandidates`, `offsetLoading` để chọn một dòng phiếu nhập không hóa đơn và số lượng bù; số bù điền sẵn bằng trần (`maxOffsetQty`), vượt trần thì nút Ghép khóa. `onSubmit` của modal nhận cả payload (`itemCode`, `substitute`, `offsetReceiptLineId`, `offsetQty`), không còn chỉ mã hàng.
+- Query gợi ý nằm ở module (`GarageInvoiceStockOverlays` dùng `useInvoiceOffsetCandidatesQuery`), modal chỉ nhận dữ liệu qua props.
+- Bảng "Ghép dòng hóa đơn" thêm cột "Thay thế" (lọc được, gửi `substitute=1|0`) và "Bù phiếu nhập" (`<số phiếu> · <số lượng>`), khai trong `InvoiceItemLinkTable.substituteColumns.tsx`. Bộ lọc trạng thái mặc định (Chờ ghép, Thiếu tồn) ẩn dòng đã ghi sổ; muốn sửa dòng thay thế đã ghép thì bỏ lọc.
+- Drawer phiếu nhập (core `goods-receipts`) ở chế độ xem hiện khối "Hóa đơn bù cho phiếu nhập này" (`GoodsReceiptInvoiceOffsets`) khi config có `invoiceOffsets`; Garage nối vào `garageInvoiceItemLinkApi.receiptOffsets`.
+- Cảnh báo bút toán mới: `OFFSET_SUPPLIER_MISMATCH`, `OFFSET_BELOW_RECEIPT` (core `journal-entries`).
+- E2E `e2e:garage-invoice-offset` (10 kiểm tra).
+
+## Món trên hóa đơn, bù hàng đã xuất (2026-12-24, KINDU-6215)
+
+- `InvoiceSubstituteFields` thêm ô "Món trên hóa đơn" (chỉ hiện khi module truyền `invoiceItems`, lấy qua `InvoiceItemLinkApi.invoiceOnlyItems` và hook `useInvoiceOnlyItemsQuery`); để trống thì API tự tạo theo tên trên dòng. Hàm thuần (`maxOffsetQty`, `isSubstituteValid`, `candidateLabel`) nằm ở `invoiceSubstitute.helper.ts`.
+- Ô chọn phiếu nhập hiện "còn X · đã xuất Y"; không còn chặn theo tồn ngăn. Cột "Bù phiếu nhập" ghi thêm "(đã xuất N)". Cột "Thay thế" có nhãn đỏ "Cần bù phiếu nhập" khi `needsOffset`.
+- Tab "Kho hóa đơn": nhãn "Chỉ trên hóa đơn" trước tên món (`isInvoiceOnly`). Cột Tên hàng ở tab ghép ghi kèm mã món trên hóa đơn.
+- Locale cảnh báo bút toán mới `OFFSET_ISSUED`, `OFFSET_RECEIPT_PAID` ở core `journal-entries`.
+- Phiếu dịch vụ: `GarageCaseInvoiceStockPickModal` (core `cases-garage`) và nút "Chọn từ kho hóa đơn" ở `GarageCaseInvoiceLinesSection`; panel của module nạp tồn kho hóa đơn và thêm dòng mang mã, tên, đơn vị của món.

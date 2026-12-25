@@ -6,12 +6,14 @@ import {
   V2PostingLinesEditor,
   type PostingAccountOption,
 } from "@/v2/shared/components/organisms/v2-posting-lines-editor";
-import type {
-  JournalEntry,
-  JournalEntryFormValue,
+import {
+  journalBookLabel,
+  type JournalEntry,
+  type JournalEntryFormValue,
 } from "../../../domain/journalEntry";
 import { JournalStatusBadge } from "../../organisms/journal-entry-table";
 import { JournalLineDimensions } from "./JournalLineDimensions";
+import { JournalSiblingEntries } from "./JournalSiblingEntries";
 import { JournalSourceLink } from "./JournalSourceLink";
 
 type Translate = (key: string, fallback?: string) => string;
@@ -24,6 +26,8 @@ interface Props {
   errorMessage: string;
   /** Tên chi nhánh theo id, để hiện chiều hạch toán của từng dòng */
   branchNames?: Map<string, string>;
+  /** Mở bút toán cặp của cùng chứng từ */
+  onOpenEntry?: (id: string) => void;
   t: Translate;
   setForm: (patch: Partial<JournalEntryFormValue>) => void;
 }
@@ -55,8 +59,18 @@ export function JournalEntryFormSections(props: Props) {
           <V2Text as="span">
             {[entry.entryNo, entry.subjectName].filter(Boolean).join(" · ")}
           </V2Text>
+          <V2Text as="span" className="text-muted-foreground">
+            {journalBookLabel(t, entry.invoiceFlag)}
+          </V2Text>
           <JournalSourceLink entry={entry} t={t} />
         </div>
+      )}
+      {entry && (
+        <JournalSiblingEntries
+          entry={entry}
+          t={t}
+          onOpenEntry={props.onOpenEntry}
+        />
       )}
       {notices.length > 0 && (
         <ul className="space-y-1 rounded-md border border-warning bg-warning-bg p-3">

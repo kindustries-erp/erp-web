@@ -20,3 +20,11 @@ description: Trang Nhật ký chung V2 (/journal-entries-finance) - duyệt, t�
 
 - Nhãn cho `GOODS_RECEIPT`, `STOCK_ISSUE`, `STOCK_RECEIPT`, `STOCK_ADJUSTMENT`, `SERVICE_CASE`; phạm vi tạo bút toán có thêm `STOCK`. Cảnh báo mới: `ITEM_ACCOUNT_MISSING`, `PARENT_ACCOUNT`, `BRANCH_MISMATCH`.
 - `JournalSourceLink` mở chứng từ nguồn từ drawer bút toán.
+
+## Sổ của bút toán và bút toán cặp (2026-12-25, KINDU-6226)
+
+- `JournalEntry` có `invoiceFlag` (sổ) và `siblings` (bút toán cặp cùng chứng từ ở sổ còn lại). Nhãn sổ lấy từ `journalBookLabel` trong `core/journal-entries/domain/journalEntry.ts`, khóa `v2.journalEntries.books.*`.
+- Bảng Nhật ký chung có cột "Sổ" (`invoiceFlag`), lọc theo Có hóa đơn hoặc Không hóa đơn.
+- Drawer hiện sổ cạnh trạng thái và khối `JournalSiblingEntries`: liệt kê bút toán cặp, nút "Mở bút toán cặp" (prop `onOpenEntry` của `JournalEntryDrawer`, trang truyền `setDetailId`), kèm lời nhắc khi hai bút toán chưa cùng trạng thái.
+- API từ chối bút toán nhập tay hoặc sửa tay có dòng ở hai sổ (400 "Mỗi bút toán chỉ thuộc một sổ").
+- Drawer bút toán có `key` theo id và chỉ cho mở bút toán cặp ở chế độ xem, nên không mang chế độ sửa hay thay đổi dở sang bút toán khác.

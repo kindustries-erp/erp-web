@@ -9,6 +9,7 @@ import {
   sumGoodsReceiptLineAmounts,
   GoodsReceiptStatusBadge,
   GoodsReceiptFormSections,
+  GoodsReceiptInvoiceOffsets,
 } from "@/v2/core/goods-receipts";
 import type { GoodsReceiptFormLine } from "@/v2/core/goods-receipts";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -91,6 +92,13 @@ export function GoodsReceiptDrawer({
           lineInvoice={config.lineInvoice}
           onChangeLines={handleLinesChange}
         />
+        {state.viewing && (
+          <GoodsReceiptInvoiceOffsets
+            config={config}
+            receiptId={props.recordId}
+            lines={state.form.lines || []}
+          />
+        )}
       </V2StandardDrawer>
       <V2ConfirmModal
         open={state.discardOpen}

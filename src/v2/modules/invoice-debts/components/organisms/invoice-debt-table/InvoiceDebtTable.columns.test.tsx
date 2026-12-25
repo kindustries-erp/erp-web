@@ -91,6 +91,16 @@ describe("buildInvoiceDebtsColumns", () => {
     expect(screen.getByText("Chưa gắn đối tượng")).toBeTruthy();
   });
 
+  it("dòng nhóm hiện số đối tác liên kết, dòng thường thì không", () => {
+    const cell = column("partnerName").cell!;
+    const { rerender } = render(
+      <>{cell({ ...ROW, id: "GROUP:p-1", memberCount: 3 }, 0)}</>,
+    );
+    expect(screen.getByText("+2 liên kết")).toBeInTheDocument();
+    rerender(<>{cell({ ...ROW, memberCount: 1 }, 0)}</>);
+    expect(screen.queryByText(/liên kết/)).toBeNull();
+  });
+
   it("số dư sổ cái là cột chính, tách phần không hóa đơn", () => {
     render(
       <>

@@ -53,6 +53,14 @@ describe("invoiceDebtsV2Api", () => {
     );
   });
 
+  it("xem gộp gửi group_links=1, không gộp thì không gửi", async () => {
+    http.get.mockResolvedValue({ data: { items: [] } });
+    await invoiceDebtsV2Api.list(query(), "SUPPLIER", "", true);
+    expect(http.get.mock.calls[0][1].params.group_links).toBe("1");
+    await invoiceDebtsV2Api.list(query(), "SUPPLIER");
+    expect(http.get.mock.calls[1][1].params.group_links).toBeUndefined();
+  });
+
   it("column-options trả kiểu bảng cần (items, total, next)", async () => {
     http.get.mockResolvedValue({
       data: {

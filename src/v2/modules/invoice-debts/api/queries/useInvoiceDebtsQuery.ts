@@ -19,10 +19,17 @@ export function useInvoiceDebtsQuery(
   partnerType: InvoiceDebtPartnerType,
   onError?: (error: unknown) => void,
   invoiceFlag: InvoiceDebtFlag = "",
+  groupLinks = false,
 ): V2ModuleListData<InvoiceDebt> {
   const result = useQuery({
-    queryKey: invoiceDebtsKeys.list(partnerType, query, invoiceFlag),
-    queryFn: () => invoiceDebtsV2Api.list(query, partnerType, invoiceFlag),
+    queryKey: invoiceDebtsKeys.list(
+      partnerType,
+      query,
+      invoiceFlag,
+      groupLinks,
+    ),
+    queryFn: () =>
+      invoiceDebtsV2Api.list(query, partnerType, invoiceFlag, groupLinks),
     placeholderData: keepPreviousData,
     staleTime: 30_000,
   });
