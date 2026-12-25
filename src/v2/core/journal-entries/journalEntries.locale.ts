@@ -3,7 +3,7 @@ import { registerV2ModuleLocale } from "@/v2/shared/locales";
 /** Chữ hiển thị của họ journal-entries; khóa dạng `v2.journalEntries.<nhóm>.<khóa>` */
 registerV2ModuleLocale("journalEntries", {
   vi: {
-    title: "Nhật ký chung (v2)",
+    title: "Nhật ký chung",
     description: "Bút toán chờ duyệt và đã ghi sổ",
     empty: "Không có dữ liệu",
     listLoadError: "Không thể tải danh sách",
@@ -148,7 +148,7 @@ registerV2ModuleLocale("journalEntries", {
     },
   },
   en: {
-    title: "General journal (v2)",
+    title: "General journal",
     description: "Pending and posted journal entries",
     empty: "No data",
     listLoadError: "Could not load the list",

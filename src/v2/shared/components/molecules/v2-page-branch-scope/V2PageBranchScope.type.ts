@@ -5,6 +5,8 @@ export interface V2PageBranchScopeProps {
   collection?: string;
   /** Hiện dải "Đang xem chi nhánh…" phía trên trang. Tắt khi trang tự hiện (Nhân sự). */
   banner?: boolean;
+  /** Người xem mở được bản toàn công ty của trang. Tắt thì không có nút bỏ khóa. Mặc định bật. */
+  canViewCompany?: boolean;
   children: React.ReactNode;
 }
 

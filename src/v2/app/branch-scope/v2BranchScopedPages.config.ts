@@ -5,6 +5,8 @@ export interface V2BranchScopedPage {
   collection: V2ErpResource;
   /** Trang tự hiện nhãn chi nhánh (Nhân sự) thì tắt dải báo chung. */
   banner?: boolean;
+  /** Bản toàn công ty chỉ mở cho admin: người khác không có nút "Xem toàn công ty". */
+  companyAdminOnly?: boolean;
 }
 
 /**
@@ -19,7 +21,10 @@ export const V2_BRANCH_SCOPED_PAGES: Readonly<
     collection: V2ErpResource.EMPLOYEES,
     banner: false,
   },
-  "invoices-finance": { collection: V2ErpResource.INVOICES },
+  "invoices-finance": {
+    collection: V2ErpResource.INVOICES,
+    companyAdminOnly: true,
+  },
   "cashflow-management": { collection: V2ErpResource.BANK_STATEMENTS },
   "journal-entries-finance": { collection: V2ErpResource.JOURNAL_ENTRIES },
   "financial-statements-finance": {

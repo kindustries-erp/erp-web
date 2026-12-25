@@ -41,7 +41,7 @@ describe("HomeProcessStepper", () => {
 
   it("bấm thẻ mở trang kèm tab", () => {
     const { onActivate } = setup();
-    const link = screen.getByRole("link", { name: "Nhật ký chung (v2)" });
+    const link = screen.getByRole("link", { name: "Nhật ký chung" });
     expect(link).toHaveAttribute(
       "href",
       "/journal-entries-finance?tab=pending",

@@ -86,13 +86,6 @@ const InvoiceShapeContent: React.FC<InvoicesFinancePageProps> = ({
           <InvoiceHeaderActions
             t={t}
             canUpdate={state.canUpdate}
-            selectedCount={state.selected.length}
-            onBulkCategory={() =>
-              state.setBulkCategory({
-                ids: state.selected,
-                direction: state.selectedDirection,
-              })
-            }
             onOpen={header.open}
             syncRunning={syncRunning}
           />

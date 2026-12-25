@@ -7,7 +7,7 @@ description: Trang Nhật ký chung V2 (/journal-entries-finance) - duyệt, t�
 
 - Core `src/v2/core/journal-entries/`: kiểu, API (`journal-entries-finance` và `posting-flow-finance`), bảng, drawer, hộp thoại duyệt/tạo bút toán, locale `v2.journalEntries.*`.
 - Module `src/v2/modules/journal-entries-finance/`: trang, 3 tab (chờ duyệt, đã ghi sổ, tất cả), cổng quyền `journal_entries`.
-- PageKey và URL: `journal-entries-finance`. Trang cũ `/journal-entry` là sổ V1, không đổi.
+- PageKey và URL: `journal-entries-finance`. Tên hiển thị là "Nhật ký chung", không kèm "(v2)". Trang cũ `/journal-entry` (sổ V1) đã bỏ khỏi menu, tìm nhanh và Trang chủ (KINDU-6360); gõ thẳng URL vẫn mở được để tra cứu.
 - Editor dòng không hiện chi nhánh; `toJournalPayload` giữ `branchId` theo id dòng gốc.
 - Kết quả duyệt và tạo bút toán là `FlowResult`: lỗi từng chứng từ nằm trong `issues`, hiện bằng `V2FlowIssues`. "Duyệt dù lệch nguồn" chỉ gửi lại bút toán có mã `SOURCE_CHANGED` kèm `acceptStale`; không có thì ẩn nút.
 - Kiểm thử: `bunx vitest --run src/v2/core/journal-entries`.

@@ -103,8 +103,7 @@ export const HOME_LANES: HomeLaneDef[] = [
       { id: "opex", column: "report" },
       { id: "posting-rules-finance", column: "setup", row: 1 },
       {
-        id: "journal-entry",
-        v2Id: "journal-entries-finance",
+        id: "journal-entries-finance",
         column: "result",
         row: 1,
       },

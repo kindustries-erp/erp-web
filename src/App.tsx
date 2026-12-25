@@ -16,13 +16,9 @@ import { V2Toaster } from "@/v2/shared/components";
 import { V2PageFallback } from "@/v2/shared/components/atoms/v2-loading";
 import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
 import { TopProgressBar } from "@/shared/components/TopProgressBar";
-import {
-  V2AppContextMenu,
-  V2DrawerFloatingDock,
-  V2PageBranchScope,
-} from "@/v2/shared/components";
+import { V2AppContextMenu, V2DrawerFloatingDock } from "@/v2/shared/components";
 import { BranchScopedRoute } from "@/v2/app/router/guards/branch-scoped-route";
-import { V2_BRANCH_SCOPED_PAGES } from "@/v2/app/branch-scope/v2BranchScopedPages.config";
+import { V2BranchScopedPageFrame } from "@/v2/app/branch-scope/V2BranchScopedPageFrame";
 import { V2DrawerHostTabProvider } from "@/v2/shared/context/V2DrawerHostTabContext";
 import { V2MiniViewRegistryProvider } from "@/v2/shared/context/V2MiniViewRegistryContext";
 import { V2MiniViewHost } from "@/v2/app/mini-views/V2MiniViewHost";
@@ -1072,8 +1068,9 @@ export default function App() {
                           pageKey={activeTab.pageKey}
                           isActive
                         >
-                          <V2PageBranchScope
-                            {...V2_BRANCH_SCOPED_PAGES[activeTab.pageKey]}
+                          <V2BranchScopedPageFrame
+                            pageKey={activeTab.pageKey}
+                            devTestEmails={GARAGE_V2_TEST_EMAILS}
                           >
                             <Suspense fallback={PAGE_FALLBACK}>
                               <Component
@@ -1084,7 +1081,7 @@ export default function App() {
                                 }
                               />
                             </Suspense>
-                          </V2PageBranchScope>
+                          </V2BranchScopedPageFrame>
                         </V2DrawerHostTabProvider>
                       </div>
                     );

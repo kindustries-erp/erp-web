@@ -13,6 +13,7 @@ import { V2PageBranchScopeBanner } from "./V2PageBranchScopeBanner";
 export const V2PageBranchScope: React.FC<V2PageBranchScopeProps> = ({
   collection,
   banner = true,
+  canViewCompany = true,
   children,
 }) => {
   const queryClient = useQueryClient();
@@ -35,7 +36,7 @@ export const V2PageBranchScope: React.FC<V2PageBranchScopeProps> = ({
     <div className="flex h-full min-h-0 flex-col">
       <V2PageBranchScopeBanner
         label={scope.label}
-        onClear={locked ? undefined : clear}
+        onClear={locked || !canViewCompany ? undefined : clear}
         options={options}
         activeId={scope.id}
         onSelect={select}

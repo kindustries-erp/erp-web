@@ -139,7 +139,7 @@ describe("useNavItems RBAC Guard", () => {
     const { result } = renderHook(() => useNavItems());
     const keys = result.current.map((item) => item.key);
 
-    expect(keys).toContain("journal-entry");
+    expect(keys).toContain("journal-entries-finance");
     expect(keys).not.toContain("settings-accounts");
   });
 
@@ -152,7 +152,7 @@ describe("useNavItems RBAC Guard", () => {
     const keys = result.current.map((item) => item.key);
 
     expect(keys).toContain("settings-accounts");
-    expect(keys).not.toContain("journal-entry");
+    expect(keys).not.toContain("journal-entries-finance");
   });
 
   it("excludes journal-entry and settings-accounts when user lacks permissions, but includes personal loans", () => {
@@ -164,7 +164,7 @@ describe("useNavItems RBAC Guard", () => {
     const keys = result.current.map((item) => item.key);
 
     expect(keys).toContain("erp-invoices");
-    expect(keys).not.toContain("journal-entry");
+    expect(keys).not.toContain("journal-entries-finance");
     expect(keys).not.toContain("settings-accounts");
     expect(keys).toContain("loans");
   });

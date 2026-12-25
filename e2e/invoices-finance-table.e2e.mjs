@@ -1,5 +1,6 @@
 // E2E bảng hóa đơn V2 (/invoices-finance): link cũ /invoices-v2 tự chuyển, 4 cột riêng (số, ký hiệu, đối tác,
-// MST), bộ cột của 3 chế độ xem, lọc Số HĐ không còn giá trị ghép. Chỉ đọc. Chỉ demo/dev, KHÔNG production.
+// MST), bộ cột của 3 chế độ xem, lọc Số HĐ không còn giá trị ghép,
+// menu chọn dòng có Phân loại (mở rồi hủy), tìm nhanh còn một Nhật ký chung. Chỉ đọc. Chỉ demo/dev, KHÔNG production.
 // Chạy: E2E_API_URL=... E2E_WEB_URL=... bun run e2e:invoices-finance-table
 import {
   SHOTS,
@@ -220,6 +221,59 @@ try {
     values.slice(0, 5).join(", "),
   );
   await pickView("Tổng quan").catch(() => {});
+
+  // Chọn dòng: Phân loại nằm trong menu của ô đã chọn, không còn nút riêng trên đầu trang
+  await page.goto(`${WEB}/invoices-finance?tab=in`, {
+    waitUntil: "domcontentloaded",
+  });
+  await ready();
+  for (const at of [0, 1, 2]) {
+    await rows().nth(at).getByRole("checkbox").first().click();
+  }
+  const chip = page.getByRole("button", { name: /3/ }).filter({
+    hasText: "(3)",
+  });
+  await chip.first().waitFor({ timeout: 10000 });
+  check(
+    "E1 chọn 3 dòng: không còn nút Phân loại riêng trên đầu trang",
+    (await page.getByRole("button", { name: /^Phân loại \(/ }).count()) === 0,
+  );
+  await chip.first().click();
+  const categorize = page.getByText("Phân loại hóa đơn", { exact: true });
+  await categorize.first().waitFor({ timeout: 10000 });
+  check(
+    "E2 menu chọn dòng có Phân loại và So sánh",
+    (await page.getByText("So sánh hóa đơn", { exact: true }).count()) > 0,
+  );
+  await page.screenshot({ path: SHOTS + "invoices-finance-bulk-menu.png" });
+  await categorize.first().click();
+  check(
+    "E3 bấm Phân loại mở hộp chọn cho đúng 3 hóa đơn",
+    await page
+      .getByText("Phân loại hóa đơn (3)", { exact: true })
+      .first()
+      .waitFor({ timeout: 10000 })
+      .then(() => true)
+      .catch(() => false),
+  );
+  await page.screenshot({ path: SHOTS + "invoices-finance-bulk-modal.png" });
+  await page.getByRole("button", { name: "Hủy", exact: true }).last().click();
+
+  // Tìm nhanh chỉ còn một Nhật ký chung và mở bản mới
+  await page.keyboard.press("Control+k");
+  await page.waitForTimeout(600);
+  await page.keyboard.type("nhật ký chung");
+  await page.waitForTimeout(1500);
+  const found = page.locator(
+    "text=/^Nhật ký chung( \\(v2\\))?$/ >> visible=true",
+  );
+  await page.screenshot({ path: SHOTS + "invoices-finance-quick-search.png" });
+  const names = (await found.allTextContents()).map((v) => v.trim());
+  check(
+    "E4 tìm nhanh không còn Nhật ký chung (v2)",
+    names.length > 0 && names.every((v) => v === "Nhật ký chung"),
+    names.join(" | "),
+  );
 } catch (e) {
   state.failed++;
   console.log("FAIL  lỗi kịch bản —", e.message);

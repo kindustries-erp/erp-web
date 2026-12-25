@@ -63,5 +63,5 @@ export const ACCOUNTING_PROCESS: SectionProcessDef = {
     { id: "settings-bank" },
     { id: "settings-cash-fund" },
   ],
-  legacy: [{ id: "cashflow-legacy" }, { id: "journal-entry" }],
+  legacy: [{ id: "cashflow-legacy" }],
 };

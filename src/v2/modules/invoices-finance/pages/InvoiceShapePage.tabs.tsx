@@ -1,7 +1,6 @@
 import * as React from "react";
 import { ArrowDownLeft, ArrowUpRight, LayoutGrid } from "lucide-react";
 import type { V2ModuleTab } from "@/v2/shared/components";
-import { buildV2CompareBulkActions } from "@/v2/shared/components/organisms/v2-standard-table/utils/v2CompareBulkAction";
 import type { V2StatsResponse } from "@/v2/shared/types/v2-stats";
 import {
   InvoiceExcludedNote,
@@ -27,6 +26,7 @@ import {
 } from "./InvoiceShapePage.chip";
 import { getListFilters, invoiceTableId } from "./InvoiceShapePage.constants";
 import type { InvoiceShapePageState } from "./InvoiceShapePage.hook";
+import { buildInvoiceBulkActions } from "./invoiceBulkActions";
 
 /** Tab Tổng quan gắn query dữ liệu dashboard của module */
 const InvoicesDashboardTab: React.FC = () => {
@@ -56,6 +56,7 @@ const buildListTab = (
     setSelected,
     setSelectedDirection,
     openCompare,
+    setBulkCategory,
     changeListFilter,
     openDetail,
     canUpdate,
@@ -169,19 +170,12 @@ const buildListTab = (
         search: {
           placeholder: t("v2.invoices.table.searchPlaceholder"),
         },
-        bulkActions: buildV2CompareBulkActions({
-          groupLabel: t("v2.invoices.compare.groupLabel", "So sánh"),
-          actionLabel: t("v2.invoices.compare.action", "So sánh hóa đơn"),
-          needMinLabel: t(
-            "v2.invoices.compare.needMin",
-            "Chọn từ 2 đến 3 hóa đơn để so sánh",
-          ),
-          exceedMaxLabel: t(
-            "v2.invoices.compare.exceedMax",
-            "Chỉ so sánh được tối đa 3 hóa đơn cùng lúc",
-          ),
-          selectedCount: selected.length,
-          onCompare: () => openCompare(selected.slice(0, 3)),
+        bulkActions: buildInvoiceBulkActions({
+          t,
+          canUpdate,
+          selected,
+          onCategorize: (ids) => setBulkCategory({ ids, direction }),
+          onCompare: openCompare,
         }),
         filterPanel: {},
         enableFullscreen: true,

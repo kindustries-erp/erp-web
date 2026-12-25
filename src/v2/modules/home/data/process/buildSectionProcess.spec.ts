@@ -29,7 +29,7 @@ describe("buildSectionProcess", () => {
     const journal = card(view, "posting", "journal-entries-finance:pending");
     expect(journal?.target.id).toBe("journal-entries-finance");
     expect(journal?.tab).toBe("pending");
-    expect(journal?.guideId).toBe("journal-entry");
+    expect(journal?.guideId).toBe("journal-entries-finance");
     expect(card(view, "reports", "cashflow-management:b03")?.tab).toBe("b03");
     expect(view.steps[5].cards).toEqual([]);
     expect(view.setup.map((c) => c.target.id)).toContain("settings-bank");

@@ -229,7 +229,7 @@ describe("buildCompanyFlow", () => {
       [GARAGE_FINANCE, garageInbox],
     ]);
     // Nhật ký chung (hạch toán) không trình lên Ban giám đốc.
-    const journal = companyCardId("dept/accounting", "journal-entry");
+    const journal = companyCardId("dept/accounting", "journal-entries-finance");
     expect(nodeOf(view, journal)).toBeDefined();
     expect(approve.some((e) => e.source === journal)).toBe(false);
     // Đơn vị chưa có hộp duyệt riêng: thẻ khóa "chưa tách theo đơn vị".

@@ -49,9 +49,9 @@ export const cashDetailLocale = {
         title: "Hạch toán & định khoản",
         notPosted: "Chưa có bút toán trên sổ cũ.",
         legacyNotice:
-          "Sổ cũ không nhận bút toán mới. Bút toán mới nằm ở Nhật ký chung (v2).",
+          "Sổ cũ không nhận bút toán mới. Bút toán mới nằm ở Nhật ký chung.",
         keepEntry: "Giữ bút toán đã ghi (tắt để gỡ)",
-        openJournal: "Mở Nhật ký chung (v2)",
+        openJournal: "Mở Nhật ký chung",
         status: "Trạng thái",
         posted: "Đã hạch toán",
         journalNo: "Số bút toán",
@@ -118,9 +118,9 @@ export const cashDetailLocale = {
         title: "Accounting entry",
         notPosted: "No entry in the old ledger.",
         legacyNotice:
-          "The old ledger takes no new entries. New entries are in the general journal (v2).",
+          "The old ledger takes no new entries. New entries are in the general journal.",
         keepEntry: "Keep the posted entry (turn off to remove it)",
-        openJournal: "Open the general journal (v2)",
+        openJournal: "Open the general journal",
         status: "Status",
         posted: "Posted",
         journalNo: "Journal entry no.",

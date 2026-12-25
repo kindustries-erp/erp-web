@@ -811,7 +811,7 @@ Quy trình con của Garage: mỗi cột là một phòng ban của Garage (Dị
 
 ## 2. Đọc quy trình Kế toán
 
-Cột đầu **Nguồn chứng từ** là các phân hệ đưa chứng từ sang. Sáu cột tiếp theo là sáu bước: Chứng từ, Phân loại, Cấn trừ, Hạch toán, Báo cáo, Khóa kỳ. Bấm nút mũi tên trên một thẻ là mở đúng trang, đúng tab của bước đó. Ví dụ thẻ **Nhật ký chung (v2)** ở bước Hạch toán mở thẳng tab bút toán chờ duyệt.
+Cột đầu **Nguồn chứng từ** là các phân hệ đưa chứng từ sang. Sáu cột tiếp theo là sáu bước: Chứng từ, Phân loại, Cấn trừ, Hạch toán, Báo cáo, Khóa kỳ. Bấm nút mũi tên trên một thẻ là mở đúng trang, đúng tab của bước đó. Ví dụ thẻ **Nhật ký chung** ở bước Hạch toán mở thẳng tab bút toán chờ duyệt.
 
 - Bước **Khóa kỳ** ghi **Chưa hỗ trợ**: phần mềm chưa có chức năng khóa sổ, kết chuyển.
 - Hàng **Thiết lập** là các danh mục khai báo một lần. Hàng **Bản cũ** chỉ để tra cứu số liệu cũ, không nhập mới ở đó.

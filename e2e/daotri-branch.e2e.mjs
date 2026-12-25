@@ -3,6 +3,7 @@
 //    bấm "Xem toàn công ty" thì request không còn header.
 // B. Tài khoản bị giới hạn chi nhánh ĐT (conditions.branchIds) → trang tự khóa ĐT, không có nút bỏ khóa,
 //    mở kèm ?branch=PQ01 vẫn là ĐT, gọi API với chi nhánh khác bị 403.
+// D. Cùng tài khoản khi quyền không giới hạn chi nhánh (không phải admin): Hóa đơn không có nút về toàn công ty.
 // Cấu hình: E2E_WEB_URL, E2E_API_URL, E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL, E2E_CHROME_PATH.
 // Ghi DB: vai trò "E2E Đào Trí <tag>" (xóa ở cuối) và tài khoản ai-test-daotri-<tag>@example.com (vô hiệu hóa ở cuối).
 // Không ghi dữ liệu nghiệp vụ. Không chạy trên DB production.
@@ -218,6 +219,20 @@ try {
       : "trang không gọi /branches",
   );
   await page.screenshot({ path: `${SHOTS}03-admin-hoa-don-pq.png` });
+  const clearButton = "v2-page-branch-scope-clear";
+  check(
+    "A9e người mở được bản toàn công ty thì Hóa đơn có nút Xem toàn công ty",
+    await seen(page.getByTestId(clearButton), 5000),
+  );
+  await openAndCatch(
+    page,
+    `/employees-management?branch=${BRANCH}`,
+    "/api/v2/employees",
+  );
+  check(
+    "A9g Nhân sự mở theo chi nhánh có nút Xem toàn công ty",
+    await seen(page.getByTestId("employees-branch-clear")),
+  );
   check(
     "A9d menu nhóm GARAGE có mục mở kèm chi nhánh PQ01",
     (await page.locator('a[href*="branch=PQ01"]').count()) > 0 ||
@@ -319,6 +334,18 @@ try {
   check(
     "B5 không có nút Xem toàn công ty",
     !(await seen(upage.getByTestId("v2-page-branch-scope-clear"), 2000)),
+  );
+  const staff = await openAndCatch(
+    upage,
+    `/employees-management?branch=${BRANCH}`,
+    "/api/v2/employees",
+  );
+  check(
+    "B5b Nhân sự: khóa ĐT, có nhãn chi nhánh, không có nút Xem toàn công ty",
+    staff?.branch === dt.id &&
+      (await seen(upage.getByText(/chi nhánh ĐT · /))) &&
+      !(await seen(upage.getByTestId("employees-branch-clear"), 2000)),
+    JSON.stringify(staff),
   );
   const otherParam = await openAndCatch(
     upage,
@@ -431,6 +458,42 @@ try {
     "C7d bật Gộp đối tác liên kết thì danh sách tải ở chế độ gộp",
     await groupRequest,
   );
+
+  // ── D. Kế toán xem mọi chi nhánh nhưng không phải admin: bản toàn công ty của Hóa đơn chưa mở cho họ ──
+  await api(admin, "PATCH", `/rbac-roles/${roleId}/permissions`, {
+    permissions: [...scoped, "branches"].map((resource) => ({
+      resource,
+      action: "read",
+    })),
+  });
+  const wide = await loginUi(browser, email);
+  const wideInvoices = await openAndCatch(
+    wide,
+    `/invoices-finance?branch=${BRANCH}`,
+    "/api/v2/invoices",
+  );
+  check(
+    "D1 Hóa đơn theo chi nhánh: xem được, không có nút dẫn tới trang bị chặn",
+    wideInvoices?.branch === dt.id &&
+      (await seen(banner(wide))) &&
+      !(await seen(wide.getByTestId("v2-page-branch-scope-clear"), 2000)),
+    JSON.stringify(wideInvoices),
+  );
+  await openAndCatch(
+    wide,
+    `/journal-entries-finance?branch=${BRANCH}`,
+    "/api/v2/journal-entries-finance",
+  );
+  check(
+    "D2 Nhật ký chung vẫn có nút Xem toàn công ty",
+    await seen(wide.getByTestId("v2-page-branch-scope-clear")),
+  );
+  check(
+    "D3 menu không còn trang Nhật ký chung cũ, không còn chữ (v2) cạnh tên",
+    (await wide.locator('a[href="/journal-entry"]').count()) === 0 &&
+      (await wide.getByText("Nhật ký chung (v2)").count()) === 0,
+  );
+  await wide.context().close();
 
   // Mục menu: mở nhóm con Sổ sách & Nhân sự của ĐÀO TRÍ thì thấy Công nợ.
   await upage.getByText("Sổ sách & Nhân sự", { exact: true }).first().click();

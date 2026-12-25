@@ -643,16 +643,8 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
       }
       if (canReadJournalEntries) {
         items.push({
-          id: "journal-entry",
-          label: t("nav.items.journal", "Nhật ký chung"),
-          icon: FileText,
-          href: "/journal-entry",
-        });
-      }
-      if (canReadJournalEntries) {
-        items.push({
           id: "journal-entries-finance",
-          label: t("nav.items.journalV2", "Nhật ký chung (v2)"),
+          label: t("nav.items.journalV2", "Nhật ký chung"),
           icon: FileText,
           href: "/journal-entries-finance",
         });

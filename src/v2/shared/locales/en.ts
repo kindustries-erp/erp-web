@@ -93,7 +93,6 @@ export const v2En: V2Dictionary = {
         journal: "General Journal",
         accounts: "Chart of Accounts",
         postingRules: "Posting rules",
-        journalV2: "General journal (v2)",
         financialStatementsV2: "Financial statements (v2)",
         branchInvoices: "Invoices",
         branchJournal: "General journal",

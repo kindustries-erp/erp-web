@@ -8,18 +8,8 @@ const setup = (
   over: Partial<React.ComponentProps<typeof InvoiceHeaderActions>> = {},
 ) => {
   const onOpen = vi.fn();
-  const onBulkCategory = vi.fn();
-  render(
-    <InvoiceHeaderActions
-      t={t}
-      canUpdate
-      selectedCount={0}
-      onBulkCategory={onBulkCategory}
-      onOpen={onOpen}
-      {...over}
-    />,
-  );
-  return { onOpen, onBulkCategory };
+  render(<InvoiceHeaderActions t={t} canUpdate onOpen={onOpen} {...over} />);
+  return { onOpen };
 };
 
 describe("InvoiceHeaderActions", () => {
@@ -48,20 +38,13 @@ describe("InvoiceHeaderActions", () => {
     }
   });
 
-  it("không có quyền sửa: chỉ còn menu Tra cứu, không có Đồng bộ và Phân loại", () => {
-    setup({ canUpdate: false, selectedCount: 2 });
+  it("không có quyền sửa: chỉ còn menu Tra cứu, không có Đồng bộ", () => {
+    setup({ canUpdate: false });
     expect(screen.queryByTestId("invoices-sync")).toBeNull();
-    expect(screen.queryByText(/Phân loại/)).toBeNull();
     fireEvent.click(screen.getByTestId("invoices-actions-menu"));
     expect(screen.getByText("Xuất Excel")).toBeInTheDocument();
     expect(screen.queryByText("Đăng nhập Cổng Thuế")).toBeNull();
     expect(screen.queryByText("Ghép hóa đơn điều chỉnh")).toBeNull();
-  });
-
-  it("có dòng đang chọn thì hiện Phân loại (n)", () => {
-    const { onBulkCategory } = setup({ selectedCount: 3 });
-    fireEvent.click(screen.getByRole("button", { name: "Phân loại (3)" }));
-    expect(onBulkCategory).toHaveBeenCalled();
   });
 
   it("có lượt đồng bộ đang chạy thì nút Đồng bộ có chấm báo, vẫn bấm mở drawer được", () => {

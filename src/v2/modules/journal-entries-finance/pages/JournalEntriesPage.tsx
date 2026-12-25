@@ -18,7 +18,7 @@ function JournalEntriesContent() {
 
   return (
     <V2ModulePage<JournalEntry>
-      title={t("v2.journalEntries.title", "Nhật ký chung (v2)")}
+      title={t("v2.journalEntries.title", "Nhật ký chung")}
       description={t(
         "v2.journalEntries.description",
         "Bút toán chờ duyệt và đã ghi sổ",

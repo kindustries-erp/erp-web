@@ -366,23 +366,23 @@ describe("useV2AdaptedNavSections - garage-procurement in sec-garage", () => {
   });
 });
 
-describe("useV2AdaptedNavSections - accounting RBAC (journal-entry, settings-accounts)", () => {
+describe("useV2AdaptedNavSections - accounting RBAC (journal-entries-finance, settings-accounts)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("includes journal-entry when user has JOURNAL_ENTRIES permission", () => {
+  it("includes journal-entries-finance when user has JOURNAL_ENTRIES permission", () => {
     vi.mocked(useHasPermission).mockImplementation((resource) => {
       return resource === ErpResource.JOURNAL_ENTRIES;
     });
 
     const { result } = renderHook(() => useV2AdaptedNavSections());
     const sec = result.current.find((s) => s.id === "sec-accounting");
-    const item = findNavChild(sec?.items, "journal-entry");
+    const item = findNavChild(sec?.items, "journal-entries-finance");
 
     expect(sec).toBeDefined();
     expect(item).toBeDefined();
-    expect(item?.href).toBe("/journal-entry");
+    expect(item?.href).toBe("/journal-entries-finance");
     expect(findNavChild(sec?.items, "settings-accounts")).toBeUndefined();
   });
 
@@ -398,10 +398,10 @@ describe("useV2AdaptedNavSections - accounting RBAC (journal-entry, settings-acc
     expect(sec).toBeDefined();
     expect(item).toBeDefined();
     expect(item?.href).toBe("/settings-accounts");
-    expect(findNavChild(sec?.items, "journal-entry")).toBeUndefined();
+    expect(findNavChild(sec?.items, "journal-entries-finance")).toBeUndefined();
   });
 
-  it("excludes journal-entry and settings-accounts when user only has INVOICES permission", () => {
+  it("excludes journal-entries-finance and settings-accounts when user only has INVOICES permission", () => {
     vi.mocked(useHasPermission).mockImplementation((resource) => {
       return resource === ErpResource.INVOICES;
     });
@@ -411,7 +411,7 @@ describe("useV2AdaptedNavSections - accounting RBAC (journal-entry, settings-acc
 
     expect(sec).toBeDefined();
     expect(findNavChild(sec?.items, "erp-invoices")).toBeDefined();
-    expect(findNavChild(sec?.items, "journal-entry")).toBeUndefined();
+    expect(findNavChild(sec?.items, "journal-entries-finance")).toBeUndefined();
     expect(findNavChild(sec?.items, "settings-accounts")).toBeUndefined();
   });
 

@@ -172,7 +172,7 @@ const openVoucher = async (page) => {
   });
   await page.getByText(code).first().waitFor();
 };
-/** Mở bút toán chờ duyệt của dòng thử ở Nhật ký chung (v2). */
+/** Mở bút toán chờ duyệt của dòng thử ở Nhật ký chung. */
 const openJournal = async (page) => {
   await page.goto(`${WEB}/journal-entries-finance`, {
     waitUntil: "domcontentloaded",
@@ -354,7 +354,7 @@ try {
       page,
       "3. Bút toán sinh ra",
       "Tạo bút toán chờ duyệt",
-      "Nhật ký chung (v2) → Tạo bút toán: chọn nguồn Dòng tiền và khoảng ngày để dựng lại bút toán chờ duyệt. Ở các bước sau bài test gọi đúng lệnh này qua API cho một dòng.",
+      "Nhật ký chung → Tạo bút toán: chọn nguồn Dòng tiền và khoảng ngày để dựng lại bút toán chờ duyệt. Ở các bước sau bài test gọi đúng lệnh này qua API cho một dòng.",
     );
     await visibleButton(page, "Đóng").click();
     check("K3.1 hộp Tạo bút toán chờ duyệt", true);

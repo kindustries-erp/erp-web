@@ -207,7 +207,7 @@ export function useV2AdaptedTabs(): {
       case "posting-rules-finance":
         return t("nav.items.postingRules", "Quy tắc hạch toán");
       case "journal-entries-finance":
-        return t("nav.items.journalV2", "Nhật ký chung (v2)");
+        return t("nav.items.journalV2", "Nhật ký chung");
       case "financial-statements-finance":
         return t("nav.items.financialStatementsV2", "Báo cáo tài chính (v2)");
       case "invoice-debts-finance":

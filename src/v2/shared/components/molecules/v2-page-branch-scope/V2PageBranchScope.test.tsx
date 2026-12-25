@@ -30,10 +30,10 @@ const Page = () => {
   return <div data-testid="page" />;
 };
 
-const renderGate = (client = new QueryClient()) =>
+const renderGate = (client = new QueryClient(), canViewCompany?: boolean) =>
   render(
     <QueryClientProvider client={client}>
-      <V2PageBranchScope collection="invoices">
+      <V2PageBranchScope collection="invoices" canViewCompany={canViewCompany}>
         <Page />
       </V2PageBranchScope>
     </QueryClientProvider>,
@@ -94,6 +94,13 @@ describe("V2PageBranchScope", () => {
     unmount();
     hook.value = { ...hook.value, locked: true };
     renderGate();
+    await screen.findByTestId("v2-page-branch-scope");
+    expect(screen.queryByTestId("v2-page-branch-scope-clear")).toBeNull();
+  });
+
+  it("không mở được bản toàn công ty thì không có nút về, dù quyền không giới hạn chi nhánh", async () => {
+    hook.value.scope = { id: "id-dt", label: "ĐT · Đào Trí" };
+    renderGate(new QueryClient(), false);
     await screen.findByTestId("v2-page-branch-scope");
     expect(screen.queryByTestId("v2-page-branch-scope-clear")).toBeNull();
   });

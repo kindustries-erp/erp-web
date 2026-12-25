@@ -151,3 +151,6 @@ Quy tắc:
 - Bốn mục `garage-cases-legacy`, `garage-cashflow-legacy`, `garage-opex-legacy`, `garage-debts-legacy` có `adminOnly: true` trong `v2ShellNavigation.config.ts` (như `cashflow-legacy`). Người thường không thấy trên menu; thẻ `legacy/…` của quy trình Garage hiện khóa theo quyền (`resolveHomeCards`); trang mặc định của người chỉ có quyền Garage là `cases-garage`.
 - Route trong `App.tsx` bọc `adminOnly(legacyView(...), GARAGE_LEGACY_TEST_EMAILS)`: người thường gõ URL nhận `NotFound`; khi chạy dev, `ai-test-admin` và `ai-test-tao` vẫn mở được bằng URL để chạy E2E.
 - Công nợ V2 có công tắc "Gộp đối tác liên kết" (KINDU-6200, `data-testid="invoice-debts-group-links"`, mặc định tắt): gửi `group_links=1`, dòng nhóm có nhãn `+n liên kết`, drawer hiện bảng thành viên (`PartnerDebtMembers`) và sổ chi tiết của cả nhóm; phần phân tích và hóa đơn không hiện ở dòng nhóm.
+
+## Nhật ký chung chỉ còn bản mới (2026-12-25, KINDU-6360)
+- Thẻ, mũi tên và hướng dẫn dùng khóa `journal-entries-finance`, không còn cặp `journal-entry` + `v2Id`. Nhóm bản cũ của quy trình Kế toán chỉ còn `cashflow-legacy`.

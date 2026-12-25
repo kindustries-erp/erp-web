@@ -768,18 +768,6 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         },
       },
       {
-        id: "journal-entry",
-        hiddenWhenBranchRestricted: V2ErpResource.JOURNAL_ENTRIES,
-        labelKey: "v2.nav.items.journal",
-        fallback: "Nhật ký chung",
-        icon: FileText,
-        href: "/journal-entry",
-        permission: {
-          collection: V2ErpResource.JOURNAL_ENTRIES,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
         id: "settings-accounts",
         labelKey: "v2.nav.items.accounts",
         fallback: "Hệ thống tài khoản",
@@ -793,8 +781,8 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
       {
         id: "journal-entries-finance",
         hiddenWhenBranchRestricted: V2ErpResource.JOURNAL_ENTRIES,
-        labelKey: "v2.nav.items.journalV2",
-        fallback: "Nhật ký chung (v2)",
+        labelKey: "v2.nav.items.journal",
+        fallback: "Nhật ký chung",
         icon: FileText,
         href: "/journal-entries-finance",
         permission: {

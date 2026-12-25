@@ -136,7 +136,7 @@ export const ORG_DEPARTMENTS: readonly OrgDepartmentDef[] = [
       },
       { id: "cashflow-management" },
       { id: "invoice-debts" },
-      { id: "journal-entry", v2Id: "journal-entries-finance" },
+      { id: "journal-entries-finance" },
       {
         id: "financial-statements-finance",
       },
