@@ -15,7 +15,28 @@ describe("spreadsheetState.helper filters", () => {
 
     const off = toggleFilterRow(withFilter, 5);
     expect(off.filterRow).toBeNull();
+    expect(off.filterRowEnd).toBeNull();
+    expect(off.filterColRange).toBeNull();
     expect(off.columnFilters).toEqual({});
+  });
+
+  it("limits filterColRange and filterRowEnd to scanned range when toggling on a multi-row selection", () => {
+    const sheet = createDefaultSheet(1);
+    const on = toggleFilterRow(sheet, {
+      start: { row: 2, col: 1 },
+      end: { row: 6, col: 4 },
+    });
+    expect(on.filterRow).toBe(2);
+    expect(on.filterRowEnd).toBe(6);
+    expect(on.filterColRange).toEqual([1, 4]);
+
+    const singleRow = toggleFilterRow(sheet, {
+      start: { row: 2, col: 1 },
+      end: { row: 2, col: 4 },
+    });
+    expect(singleRow.filterRow).toBe(2);
+    expect(singleRow.filterRowEnd).toBeNull();
+    expect(singleRow.filterColRange).toEqual([1, 4]);
   });
 
   it("removes a column filter when given null or an empty list", () => {

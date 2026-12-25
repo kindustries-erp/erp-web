@@ -1,4 +1,5 @@
 import {
+  normalizeSelectionRange,
   SpreadsheetCellFormat,
   SpreadsheetShortcut,
   type CellCoord,
@@ -45,6 +46,10 @@ export function buildSpreadsheetShortcutActions(
     onUnhideRows,
     onHideCols,
     onUnhideCols,
+    onDeleteRows,
+    onDeleteCols,
+    onInsertRows,
+    onInsertCols,
     onEditNote,
   } = params;
   const active = selection.start;
@@ -65,6 +70,20 @@ export function buildSpreadsheetShortcutActions(
     [SpreadsheetShortcut.UNHIDE_ROWS]: onUnhideRows,
     [SpreadsheetShortcut.HIDE_COLS]: onHideCols,
     [SpreadsheetShortcut.UNHIDE_COLS]: onUnhideCols,
+    [SpreadsheetShortcut.DELETE_SELECTION]: () => {
+      const norm = normalizeSelectionRange(selection);
+      const isWholeCol =
+        norm.minRow === 0 && norm.maxRow === sheet.rowCount - 1;
+      if (isWholeCol) onDeleteCols?.();
+      else onDeleteRows?.();
+    },
+    [SpreadsheetShortcut.INSERT_SELECTION]: () => {
+      const norm = normalizeSelectionRange(selection);
+      const isWholeCol =
+        norm.minRow === 0 && norm.maxRow === sheet.rowCount - 1;
+      if (isWholeCol) onInsertCols?.();
+      else onInsertRows?.();
+    },
     [SpreadsheetShortcut.EDIT_NOTE]: onEditNote,
     [SpreadsheetShortcut.FIND]: onOpenFind && (() => onOpenFind(false)),
     [SpreadsheetShortcut.REPLACE]: onOpenFind && (() => onOpenFind(true)),
