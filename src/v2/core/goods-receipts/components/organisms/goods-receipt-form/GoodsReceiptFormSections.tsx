@@ -1,7 +1,8 @@
 import {
   DrawerSection,
+  formatIsoDateForDisplay,
   V2DrawerFieldGrid,
-  V2DrawerRowList,
+  V2DrawerInfoGrid,
   type DrawerRowConfig,
   type V2DrawerFieldItem,
 } from "@/v2/shared/components";
@@ -25,17 +26,12 @@ export function GoodsReceiptFormSections(props: FormSectionsProps) {
     setField("totalAmount", String(sumGoodsReceiptLineAmounts(newLines)));
   };
 
+  // Số phiếu đã nằm trên tiêu đề drawer
   const receiptRows: DrawerRowConfig[] = [
-    {
-      key: "receiptNo",
-      label: t("v2.goodsReceipts.columns.receiptNo", "Số phiếu"),
-      value: form.receiptNo || "—",
-      copyable: Boolean(form.receiptNo),
-    },
     {
       key: "receiptDate",
       label: t("v2.goodsReceipts.columns.receiptDate", "Ngày nhập"),
-      value: form.receiptDate || "—",
+      value: formatIsoDateForDisplay(form.receiptDate) || "—",
     },
     ...(props.sourceOrder
       ? [
@@ -86,7 +82,7 @@ export function GoodsReceiptFormSections(props: FormSectionsProps) {
       key: "remarks",
       label: t("v2.goodsReceipts.columns.remarks", "Ghi chú"),
       value: form.remarks || "—",
-      multiline: true,
+      className: form.remarks ? "col-span-full" : undefined,
     },
   ];
 
@@ -109,7 +105,7 @@ export function GoodsReceiptFormSections(props: FormSectionsProps) {
         title={t("v2.goodsReceipts.form.identity", "Thông tin phiếu nhập")}
       >
         {viewing ? (
-          <V2DrawerRowList rows={receiptRows} />
+          <V2DrawerInfoGrid rows={receiptRows} />
         ) : (
           <V2DrawerFieldGrid fields={fields} columns={columns} />
         )}

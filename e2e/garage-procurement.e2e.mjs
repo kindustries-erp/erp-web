@@ -808,13 +808,17 @@ await step(
           (e) => (e.textContent ?? "").replace(/\*/g, "").trim() === txt,
         );
         const el = c.find((x) => !c.some((o) => o !== x && x.contains(o)));
-        return el ? Math.round(el.getBoundingClientRect().top) : -1;
+        const box = el?.getBoundingClientRect();
+        return box ? { x: Math.round(box.left), y: Math.round(box.top) } : null;
       };
       return { invoice: top("Số hóa đơn NCC"), supplier: top("Nhà cung cấp") };
     });
     check(
-      "G1 số hóa đơn và NCC ở hai hàng khác nhau",
-      rows.invoice > 0 && rows.supplier > rows.invoice,
+      "G1 số hóa đơn đứng trước NCC, mỗi ô một vị trí riêng",
+      Boolean(rows.invoice && rows.supplier) &&
+        (rows.supplier.y > rows.invoice.y ||
+          (rows.supplier.y === rows.invoice.y &&
+            rows.supplier.x > rows.invoice.x)),
       JSON.stringify(rows),
     );
 
@@ -1344,6 +1348,17 @@ await step(
       waitUntil: "domcontentloaded",
     });
     await waitTable(page);
+    // Phiếu xếp theo số trong ngày nên có thể không nằm ở trang đầu
+    const search = page
+      .locator("input[placeholder^='Tìm kiếm']:visible")
+      .first();
+    if (!(await search.isVisible()))
+      await page
+        .getByRole("button", { name: /Tìm kiếm/ })
+        .locator("visible=true")
+        .first()
+        .click();
+    await search.fill(gr.receiptNo);
     await openRowMenu(page, gr.receiptNo);
     await menuItem(page, "Xem chi tiết").click();
     const dialog = page.getByRole("dialog").first();

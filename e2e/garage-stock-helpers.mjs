@@ -105,3 +105,25 @@ export async function tidy({ call, check }, steps) {
     errors.join("; "),
   );
 }
+
+const NO_INVOICE = "/api/v2/goods-receipt-invoices-garage/no-invoice";
+const linesOfReceipt = async (call, receiptId) =>
+  (await call("GET", `/api/v2/garage-goods-receipts/${receiptId}`)).d?.lines ??
+  [];
+
+/** Kế toán chốt mọi dòng của phiếu nhập là không có hóa đơn. */
+export const confirmNoInvoice = async (call, receiptId) =>
+  call("POST", NO_INVOICE, {
+    receiptLineIds: (await linesOfReceipt(call, receiptId)).map((l) => l.id),
+  });
+
+/** Bước dọn: phiếu đang chốt không có hóa đơn phải bỏ chốt trước khi hủy. */
+export async function revertNoInvoiceSteps(call, receiptIds) {
+  const ids = [];
+  for (const id of receiptIds)
+    for (const line of await linesOfReceipt(call, id))
+      if ((line.noInvoiceQty ?? 0) > 0) ids.push(line.id);
+  return ids.length
+    ? [["bỏ chốt", "POST", `${NO_INVOICE}/revert`, { receiptLineIds: ids }]]
+    : [];
+}

@@ -29,7 +29,7 @@ const LINES_ERROR_KEY = {
   qty: "v2.procurement.errors.qty",
 } as const;
 
-/** Phần trái của drawer đơn mua: bảng dòng hàng. Đầu đơn nằm ở cột phải. */
+/** Bảng dòng hàng của đơn mua, nằm dưới đầu đơn. */
 export function ProcurementOrderMainSections({
   form,
   errors,

@@ -68,6 +68,11 @@ registerV2ModuleLocale("inventoryMovements", {
       },
     },
     ledger: {
+      totalTransfer: "Điều chuyển (đến trừ đi)",
+      documentTypes: {
+        GARAGE_RECEIPT_NO_INVOICE: "Chốt không có hóa đơn",
+        GARAGE_INVOICE_OFFSET: "Bù hóa đơn thay thế",
+      },
       title: "Thẻ kho",
       date: "Ngày",
       type: "Nghiệp vụ",
@@ -179,6 +184,12 @@ registerV2ModuleLocale("inventoryMovements", {
         reset: "Đưa về chờ ghép",
         rescan: "Quét lại",
       },
+      receipt: {
+        column: "Phiếu nhập",
+        matched: "Đã khớp",
+        suggested: "Có gợi ý",
+        none: "Chưa có phiếu nhập",
+      },
       substitute: {
         toggle: "Thay cho hàng khác",
         hint: "Hóa đơn ghi tên hàng khác với hàng thực nhận. Kho hóa đơn theo dõi theo món ghi trên hóa đơn.",
@@ -192,7 +203,7 @@ registerV2ModuleLocale("inventoryMovements", {
         receipt: "Bù cho phiếu nhập không hóa đơn",
         receiptPlaceholder: "Không bù phiếu nhập",
         noReceipt:
-          "Mã hàng này không có dòng phiếu nhập không hóa đơn nào còn bù được.",
+          "Mã hàng này không có dòng phiếu nhập không hóa đơn nào còn bù được. Phiếu đang chờ hóa đơn thì chốt không có hóa đơn trước.",
         remaining: "còn",
         qty: "Số lượng bù",
         max: "tối đa",
@@ -300,6 +311,11 @@ registerV2ModuleLocale("inventoryMovements", {
       },
     },
     ledger: {
+      totalTransfer: "Transfers (in minus out)",
+      documentTypes: {
+        GARAGE_RECEIPT_NO_INVOICE: "Confirmed without invoice",
+        GARAGE_INVOICE_OFFSET: "Substitute invoice offset",
+      },
       title: "Stock card",
       date: "Date",
       type: "Transaction",
@@ -410,6 +426,12 @@ registerV2ModuleLocale("inventoryMovements", {
         reset: "Back to pending",
         rescan: "Rescan",
       },
+      receipt: {
+        column: "Receipt",
+        matched: "Matched",
+        suggested: "Suggested",
+        none: "No receipt yet",
+      },
       substitute: {
         toggle: "Stands in for another item",
         hint: "The invoice names a different item from the one received. Invoice stock tracks the item named on the invoice.",
@@ -424,7 +446,7 @@ registerV2ModuleLocale("inventoryMovements", {
         needsOffset: "Needs receipt offset",
         onInvoice: "on invoice",
         noReceipt:
-          "This item has no receipt line without invoice left to offset.",
+          "This item has no receipt line without invoice left to offset. For a receipt still awaiting its invoice, confirm it as without invoice first.",
         remaining: "left",
         qty: "Offset quantity",
         max: "up to",

@@ -98,7 +98,7 @@ export function ProcurementSupplierPicker({
   );
 }
 
-/** Ô ngày yyyy-MM-dd; ở chế độ xem hiện chữ. */
+/** Ô ngày yyyy-MM-dd; ở chế độ xem hiện chữ dd/MM/yyyy. */
 export function ProcurementDateField({
   value,
   viewing,
@@ -110,7 +110,10 @@ export function ProcurementDateField({
   onChange: (value: string) => void;
   minDate?: string;
 }) {
-  if (viewing) return <V2ReadValue value={value} />;
+  if (viewing) {
+    const [year, month, day] = value.slice(0, 10).split("-");
+    return <V2ReadValue value={day ? `${day}/${month}/${year}` : value} />;
+  }
   return (
     <V2DatePicker
       value={value || null}

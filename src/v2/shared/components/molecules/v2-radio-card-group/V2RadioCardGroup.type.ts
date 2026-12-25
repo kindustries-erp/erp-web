@@ -8,7 +8,7 @@ export enum V2RadioCardLayout {
 
 export interface V2RadioCardOption<T extends string> {
   value: T;
-  label: string;
+  label: React.ReactNode;
   description?: string;
   icon?: React.ReactNode;
   disabled?: boolean;

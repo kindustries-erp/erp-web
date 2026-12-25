@@ -1,5 +1,6 @@
 import {
   V2ConfirmModal,
+  V2CopyButton,
   V2StandardDrawer,
   V2DrawerLayout,
   V2DrawerSize,
@@ -10,6 +11,9 @@ import {
   GoodsReceiptStatusBadge,
   GoodsReceiptFormSections,
   GoodsReceiptInvoiceOffsets,
+  GoodsReceiptInvoices,
+  ReceiptInvoiceStatusBadge,
+  receiptInvoiceStatusOf,
 } from "@/v2/core/goods-receipts";
 import type { GoodsReceiptFormLine } from "@/v2/core/goods-receipts";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -40,6 +44,38 @@ export function GoodsReceiptDrawer({
     state.setField("totalAmount", String(sumGoodsReceiptLineAmounts(newLines)));
   };
 
+  // Chỉ phiếu đã nhập kho mới theo dõi hóa đơn
+  const invoices =
+    state.viewing && state.form.status === "POSTED"
+      ? config.invoiceMatching
+      : undefined;
+  const invoiceStatus = invoices
+    ? receiptInvoiceStatusOf(state.form.lines)
+    : null;
+
+  const offsets = state.viewing ? (
+    <GoodsReceiptInvoiceOffsets
+      config={config}
+      receiptId={props.recordId}
+      lines={state.form.lines || []}
+    />
+  ) : null;
+  // Cột phải chỉ có khi phiếu theo dõi hóa đơn, phiếu khác dùng một cột để không trống
+  const side = invoices ? (
+    <div className="space-y-3">
+      <GoodsReceiptInvoices
+        keys={config.keys}
+        matching={invoices}
+        receipt={{
+          id: props.recordId ?? "",
+          label: state.form.receiptNo ?? "",
+        }}
+        lines={state.form.lines || []}
+      />
+      {offsets}
+    </div>
+  ) : undefined;
+
   return (
     <>
       <V2StandardDrawer
@@ -57,9 +93,20 @@ export function GoodsReceiptDrawer({
         }
         title={state.form.receiptNo || modeLabel}
         subtitle={state.form.receiptNo ? modeLabel : undefined}
-        titleExtra={<GoodsReceiptStatusBadge status={state.form.status} />}
-        layout={V2DrawerLayout.TWO_COLUMNS}
-        size={V2DrawerSize.XL}
+        titleExtra={
+          <div className="flex items-center gap-1.5">
+            {state.viewing && state.form.receiptNo && (
+              <V2CopyButton value={state.form.receiptNo} />
+            )}
+            <GoodsReceiptStatusBadge status={state.form.status} />
+            {invoiceStatus && (
+              <ReceiptInvoiceStatusBadge status={invoiceStatus} />
+            )}
+          </div>
+        }
+        layout={side ? V2DrawerLayout.TWO_COLUMNS : V2DrawerLayout.ONE_COLUMN}
+        enableFullscreen
+        size={side ? V2DrawerSize.XL : V2DrawerSize.LG}
         loading={state.loading}
         confirmOnClose={state.dirty && !state.viewing}
         actions={buildGoodsReceiptActions({
@@ -67,7 +114,9 @@ export function GoodsReceiptDrawer({
           t,
           onClose: props.onClose,
         })}
-        rightPanel={
+        rightPanel={side}
+      >
+        <div className="space-y-3">
           <GoodsReceiptFormSections
             form={state.form}
             viewing={state.viewing}
@@ -82,24 +131,17 @@ export function GoodsReceiptDrawer({
             onPickOrder={state.pickOrder}
             orderLocked={state.orderLocked}
             hideLines
-            columns={1}
+            columns={4}
           />
-        }
-      >
-        <GoodsReceiptLinesTable
-          lines={state.form.lines || []}
-          viewing={state.viewing}
-          t={t}
-          lineInvoice={config.lineInvoice}
-          onChangeLines={handleLinesChange}
-        />
-        {state.viewing && (
-          <GoodsReceiptInvoiceOffsets
-            config={config}
-            receiptId={props.recordId}
+          <GoodsReceiptLinesTable
             lines={state.form.lines || []}
+            viewing={state.viewing}
+            t={t}
+            lineInvoice={config.lineInvoice}
+            onChangeLines={handleLinesChange}
           />
-        )}
+          {!side && offsets}
+        </div>
       </V2StandardDrawer>
       <V2ConfirmModal
         open={state.discardOpen}

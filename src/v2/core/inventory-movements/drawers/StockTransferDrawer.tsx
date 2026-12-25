@@ -1,4 +1,8 @@
-import { V2DrawerSize, V2StandardDrawer } from "@/v2/shared/components";
+import {
+  V2DrawerLayout,
+  V2DrawerSize,
+  V2StandardDrawer,
+} from "@/v2/shared/components";
 import { StockVoucherStatusBadge } from "../components/molecules/stock-voucher-badges";
 import { StockTransferForm } from "../components/organisms/stock-transfer-form";
 import { buildStockTransferActions } from "./StockTransferDrawer.actions";
@@ -34,7 +38,9 @@ export function StockTransferDrawer(props: StockTransferDrawerProps) {
         titleExtra={
           detail ? <StockVoucherStatusBadge status={detail.status} /> : null
         }
-        size={V2DrawerSize.XL}
+        layout={V2DrawerLayout.ONE_COLUMN}
+        enableFullscreen
+        size={V2DrawerSize.LG}
         loading={state.loading}
         confirmOnClose={state.dirty && !state.viewing}
         actions={buildStockTransferActions(state, onClose)}

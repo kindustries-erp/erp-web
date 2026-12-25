@@ -60,6 +60,20 @@
 
 ---
 
+## 2.0. Bố cục phiếu chứng từ: thông tin hai hàng đầu, cột phải là khối phụ
+
+Áp dụng cho phiếu kho và mua hàng (KINDU-6302), dùng lại khi làm phiếu chứng từ mới. Mọi phiếu mở từ bên phải, không có kiểu giữa màn hình.
+
+1. **Cột trái, từ trên xuống:** thông tin chung, dòng hàng, rồi khối cần bề ngang (tệp đính kèm, lịch sử nhập). Không đặt thông tin chung ở cột phải, vì phiếu ít dòng sẽ trống cột trái.
+2. **Khi xem:** thông tin chung dùng `V2DrawerInfoGrid` (nhận `DrawerRowConfig[]`): nhãn trên giá trị, bốn ô một hàng, màn hẹp hai ô. Giữ trong hai hàng, trừ khi ghi chú dài. Ô rộng gấp đôi đặt `className: "col-span-2"`.
+3. **Khi sửa:** `V2DrawerFieldGrid columns={4}`, thứ tự ô giống lúc xem.
+4. **Cột phải:** tổng quan, thanh toán, hóa đơn, nhật ký. Chỉ truyền `rightPanel` khi có nội dung; component có thể trả `null` thì phải kiểm trước ở drawer, nếu không sẽ còn một cột trống.
+5. **Khung:** có cột phải thì `2-columns` + `xl`; không có thì `1-column` + `lg`.
+6. **Không lộ mã nội bộ:** chưa có số chứng từ thì hiện `—`, không hiện UUID. Ngày qua `formatIsoDateForDisplay`.
+7. **Khối đặt ở cột phải** rộng khoảng 320px: nút nằm trong thân khối, không nhồi vào `titleExtra`; tên dài cho xuống dòng.
+
+---
+
 ## 2.1. Quy Chuẩn Xếp Tầng Multi-Drawer (Cascading Stack)
 
 1. **Desktop ($\ge 1024px$)**:

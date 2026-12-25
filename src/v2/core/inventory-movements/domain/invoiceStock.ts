@@ -48,6 +48,10 @@ export interface InvoiceItemLinkRow {
   invoiceItemName?: string | null;
   /** Hóa đơn mua tự ghép vào món chỉ có trên hóa đơn, chưa chọn hàng thực và phiếu nhập được bù */
   needsOffset?: boolean;
+  /** Số đã khớp với phiếu nhập chờ hóa đơn (dòng mua) */
+  receiptMatchedQty?: number;
+  /** Còn phiếu nhập cùng mã, cùng nhà cung cấp chờ hóa đơn */
+  receiptSuggested?: boolean;
 }
 
 /** Món chỉ có trên hóa đơn (không vào kho thật) để chọn cho dòng thay thế */

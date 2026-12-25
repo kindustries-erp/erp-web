@@ -7,7 +7,10 @@ import {
   V2TextField,
 } from "@/v2/shared/components";
 import type { GoodsReceiptFormValue } from "@/v2/core/goods-receipts";
-import { ProcurementBranchPicker } from "@/v2/core/procurement";
+import {
+  ProcurementBranchPicker,
+  ProcurementDateField,
+} from "@/v2/core/procurement";
 import { GoodsReceiptOrderPicker } from "../../molecules/goods-receipt-order-picker/GoodsReceiptOrderPicker";
 import { cn } from "@/v2/shared/utils/cn";
 import { V2_DRAWER_FOCUS_RING_CLASS } from "@/v2/shared/utils/v2FocusRing";
@@ -47,10 +50,9 @@ const renderReceiptNo: FieldRenderer = ({
 );
 
 const renderReceiptDate: FieldRenderer = ({ form, viewing, setField }) => (
-  <V2TextField
-    viewing={viewing}
+  <ProcurementDateField
     value={form.receiptDate}
-    className={V2_DRAWER_FOCUS_RING_CLASS}
+    viewing={viewing}
     onChange={(v) => setField("receiptDate", v)}
   />
 );

@@ -1,7 +1,7 @@
 import {
   DrawerSection,
   V2DrawerFieldGrid,
-  V2DrawerRowList,
+  V2DrawerInfoGrid,
   type V2DrawerFieldItem,
 } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -37,7 +37,7 @@ export interface ProcurementOrderHeaderSectionProps {
 }
 
 /**
- * Section đầu đơn mua (cột phải). Lưới 2 cột: Ngày đơn và Ngày dự kiến nhận cùng hàng.
+ * Section đầu đơn mua, nằm trên dòng hàng. Lưới 4 cột: Ngày đơn và Ngày dự kiến nhận cùng hàng.
  * Đơn Garage (`branchOptional`) sắp: ngày → đề nghị → số hóa đơn → NCC → chi nhánh → ghi chú.
  * Chi nhánh khóa khi đơn gắn đề nghị.
  */
@@ -64,7 +64,7 @@ export function ProcurementOrderHeaderSection({
     const rows = buildOrderViewRows(form, t, requestLabel, branchOptional);
     return (
       <DrawerSection title={title}>
-        <V2DrawerRowList rows={rows} />
+        <V2DrawerInfoGrid rows={rows} />
       </DrawerSection>
     );
   }
@@ -85,7 +85,7 @@ export function ProcurementOrderHeaderSection({
 
   return (
     <DrawerSection title={title}>
-      <V2DrawerFieldGrid fields={fields} />
+      <V2DrawerFieldGrid fields={fields} columns={4} />
     </DrawerSection>
   );
 }

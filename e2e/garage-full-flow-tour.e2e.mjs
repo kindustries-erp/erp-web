@@ -2,7 +2,7 @@
 // API phải chạy với `GARAGE_CASE_STOCK_ISSUE_FROM` và `GARAGE_INVOICE_STOCK_FROM` đã đặt (ngày <= hôm nay).
 // 1. Có hóa đơn: đề nghị mua -> đơn mua -> phiếu chi -> nhập kho có hóa đơn -> hóa đơn mua, ghép dòng ->
 //    phiếu dịch vụ có xuất hóa đơn (xuất kho lấy ngăn có hóa đơn trước) -> hoàn thành -> hóa đơn bán gắn vào phiếu.
-// 2. Không hóa đơn: cùng các bước, nhập kho "Không", không có hóa đơn mua bán.
+// 2. Không hóa đơn: cùng các bước, nhập kho xong chốt không có hóa đơn, không có hóa đơn mua bán.
 // 3. Trộn: mua món A không hóa đơn -> phiếu dịch vụ báo giá và xuất kho món A -> hóa đơn mua ghi món B:
 //    đánh dấu thay thế, bù phiếu nhập A (hàng đã xuất) -> kho hóa đơn có món B -> phiếu chọn món B từ kho hóa đơn
 //    cho dòng xuất hóa đơn riêng -> hóa đơn bán ghi B: kho thật giảm A, kho hóa đơn B về 0.
@@ -30,6 +30,8 @@ import {
   isBalanced,
   journalKit,
   tidy,
+  confirmNoInvoice,
+  revertNoInvoiceSteps,
 } from "./garage-stock-helpers.mjs";
 import { attachPrFile } from "./pr-attachment.mjs";
 
@@ -351,7 +353,7 @@ async function payOrder(order, amountText) {
   );
   return pay?.vouchers?.[0] ?? null;
 }
-/** Nhập kho từ đơn mua trên trang Đơn mua hàng; `noInvoice` thì chọn "Không" ở cột Hóa đơn. */
+/** Nhập kho từ đơn mua trên trang Đơn mua hàng; `noInvoice` thì chốt không có hóa đơn sau khi nhập. */
 async function receiveFromOrder(order, item, qty, noInvoice) {
   await page.goto(`${WEB}/garage-procurement`, {
     waitUntil: "domcontentloaded",
@@ -361,6 +363,17 @@ async function receiveFromOrder(order, item, qty, noInvoice) {
   await search(order.orderNo);
   const row = rowOf(order.orderNo);
   await row.waitFor({ timeout: 30000 });
+  // Bảng lọc xong mới bấm, nếu không bảng vẽ lại làm menu đóng ngay
+  await page.waitForFunction(
+    (no) => {
+      const rows = [...document.querySelectorAll("table tbody tr")].filter(
+        (r) => r.offsetParent && /\d{8}-\d/.test(r.textContent),
+      );
+      return rows.length === 1 && rows[0].textContent.includes(no);
+    },
+    order.orderNo,
+    { timeout: 20000 },
+  );
   await row.click({ button: "right" });
   await page.getByRole("menu").first().waitFor({ timeout: 10000 });
   await page.getByRole("menuitem", { name: "Nhập kho", exact: true }).click();
@@ -369,17 +382,9 @@ async function receiveFromOrder(order, item, qty, noInvoice) {
     item.name,
     { timeout: 30000 },
   );
-  if (noInvoice) {
-    const cell = page.getByLabel("Hóa đơn 1", { exact: true }).first();
-    await cell.scrollIntoViewIfNeeded();
-    await cell.click();
-    await page.getByRole("option", { name: "Không", exact: true }).click();
-  }
   await shot(
     "phieu-nhap",
-    noInvoice
-      ? `Chuột phải đơn mua, chọn "Nhập kho": phiếu điền sẵn, cột Hóa đơn chọn "Không" vì hàng về không có hóa đơn.`
-      : `Chuột phải đơn mua, chọn "Nhập kho": phiếu điền sẵn, cột Hóa đơn để "Có".`,
+    `Chuột phải đơn mua, chọn "Nhập kho": phiếu điền sẵn, dòng hàng ở trạng thái Chờ hóa đơn.`,
   );
   const saved = page.waitForResponse(
     (r) =>
@@ -403,6 +408,14 @@ async function receiveFromOrder(order, item, qty, noInvoice) {
     got === qty,
     `tồn ${got}`,
   );
+  if (noInvoice) {
+    const confirmed = await confirmNoInvoice(call, id);
+    check(
+      `${flowName}: chốt phiếu nhập không có hóa đơn`,
+      confirmed.ok,
+      confirmed.status,
+    );
+  }
   const receipt = (await call("GET", `/api/v2/garage-goods-receipts/${id}`)).d;
   return { id, reference: receipt?.receiptNo ?? "" };
 }
@@ -679,7 +692,7 @@ try {
   await shotJournal(
     gr2?.reference,
     "but-toan-phieu-nhap",
-    `Bút toán phiếu nhập ${gr2?.reference}: Nợ hàng tồn, Có phải trả, ở sổ không hóa đơn (chưa có hóa đơn nên ghi ngay lúc nhập).`,
+    `Bút toán phiếu nhập ${gr2?.reference}: Nợ hàng tồn, Có 335 lúc nhập kho. Kế toán chốt không có hóa đơn thì có thêm bút toán chuyển sang công nợ ở sổ không hóa đơn.`,
   );
   const case2 = await makeCase(A2, 2, 150000, `F2-${tag}`, false);
   const issue2 = await step("UC2 xuất kho", () =>
@@ -969,6 +982,7 @@ try {
         `/api/v2/cashflow-garage/vouchers/${id}/cancel`,
         note,
       ]),
+      ...(await revertNoInvoiceSteps(call, created.grs)),
       ...created.grs.map((id) => [
         "phiếu nhập",
         "POST",

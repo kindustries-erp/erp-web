@@ -3,7 +3,10 @@ import { format } from "date-fns";
 import { TableCell, TableRow } from "@/shared/components/ui/table";
 import { V2Text } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { stockTransactionLabel } from "./stockTransactionLabels";
+import {
+  isBucketMoveDocument,
+  stockTransactionLabel,
+} from "./stockTransactionLabels";
 import type { StockLedgerDisplayRow } from "./stockLedgerCalculator";
 
 interface StockLedgerTableRowProps {
@@ -43,7 +46,11 @@ export function StockLedgerTableRow({
     ? format(new Date(row.createdAt), "HH:mm:ss")
     : null;
 
-  const displayType = stockTransactionLabel(t, row.transactionType);
+  const displayType = stockTransactionLabel(
+    t,
+    row.transactionType,
+    row.documentType,
+  );
 
   return (
     <TableRow className="group border-b border-border/20 dark:border-white/[0.03] hover:bg-muted/40 transition-colors">
@@ -73,7 +80,9 @@ export function StockLedgerTableRow({
 
       {/* 4. Số phiếu */}
       <TableCell className={`${cellDivider} text-center text-xs`}>
-        {row.documentNo ? (
+        {row.documentNo && isBucketMoveDocument(row.documentType) ? (
+          <V2Text as="span">{row.documentNo}</V2Text>
+        ) : row.documentNo ? (
           <button
             type="button"
             onClick={() => onOpenDocument?.(row.documentType, row.documentId)}

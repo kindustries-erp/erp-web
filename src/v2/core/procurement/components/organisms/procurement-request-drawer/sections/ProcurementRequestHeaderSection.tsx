@@ -40,7 +40,7 @@ export interface ProcurementRequestHeaderSectionProps {
 }
 
 /**
- * Section đầu đề đề nghị mua (cột phải). Sửa: chi nhánh một hàng, hai ngày cùng hàng
+ * Section đầu đề đề nghị mua, nằm đầu cột trái. Sửa: lưới bốn cột, hai ngày cùng hàng
  * (ngày cần theo ngày đề nghị khi chưa sửa lệch), rồi nội dung và ghi chú.
  */
 export function ProcurementRequestHeaderSection({
@@ -182,6 +182,7 @@ export function ProcurementRequestHeaderSection({
   return (
     <DrawerSection title={title} sectionKey="info">
       <V2DrawerFieldGrid
+        columns={4}
         fields={fields.filter(
           (field) => !(hideBranch && field.key === "branchId"),
         )}

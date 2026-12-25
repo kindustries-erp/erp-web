@@ -9,8 +9,8 @@ import {
 /** Các nhóm của drawer đề nghị mua, theo thứ tự hiển thị (khớp `sectionKey` của `DrawerSection`). */
 export enum ProcurementRequestSection {
   INFO = "info",
-  ATTACHMENTS = "attachments",
   LINES = "lines",
+  ATTACHMENTS = "attachments",
 }
 
 /** Ô bắt buộc còn thiếu ở nhóm thông tin; dùng làm khóa dịch `v2.procurement.sectionNav.missing.*`. */
@@ -86,6 +86,15 @@ export function procurementRequestSectionStates(
   const result: Array<
     [ProcurementRequestSection, ProcurementRequestSectionState]
   > = [[ProcurementRequestSection.INFO, infoState(input)]];
+  result.push([
+    ProcurementRequestSection.LINES,
+    {
+      status: input.errors.lines
+        ? V2SectionStatus.ERROR
+        : done(lines.length > 0),
+      missing: [],
+    },
+  ]);
   if (input.withAttachments)
     result.push([
       ProcurementRequestSection.ATTACHMENTS,
@@ -96,14 +105,5 @@ export function procurementRequestSectionStates(
         missing: [],
       },
     ]);
-  result.push([
-    ProcurementRequestSection.LINES,
-    {
-      status: input.errors.lines
-        ? V2SectionStatus.ERROR
-        : done(lines.length > 0),
-      missing: [],
-    },
-  ]);
   return result;
 }

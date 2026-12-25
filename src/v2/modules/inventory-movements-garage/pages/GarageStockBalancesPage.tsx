@@ -14,6 +14,7 @@ import {
   useStockBalancesQuery,
 } from "@/v2/core/inventory-movements";
 import type { StockBalanceRow } from "@/v2/core/inventory-movements";
+import { ReceiptInvoiceActions } from "@/v2/core/goods-receipts";
 import {
   v2ColumnPreferencesStorage,
   v2ViewPresetStorage,
@@ -33,6 +34,7 @@ import {
 } from "./GarageStockBalancesPage.tabs";
 import { GarageInvoiceStockOverlays } from "./GarageInvoiceStockOverlays";
 import { useGarageInvoiceStockTabs } from "./GarageInvoiceStockTabs.hook";
+import { useGaragePendingInvoiceTab } from "./GaragePendingInvoiceTab.hook";
 import { GarageWarehouseFilter } from "./GarageWarehouseFilter";
 import { GarageWarehouseOverlays } from "./GarageWarehouseOverlays";
 import { useGarageWarehouseTab } from "./GarageWarehouseTab.hook";
@@ -62,7 +64,12 @@ function GarageStockBalancesContent() {
     collection: INVOICE_STOCK,
     action: V2ErpAction.UPDATE,
   });
-  const invoiceStock = useGarageInvoiceStockTabs(t, canUpdateInvoiceStock);
+  const pendingInvoice = useGaragePendingInvoiceTab(t);
+  const invoiceStock = useGarageInvoiceStockTabs(
+    t,
+    canUpdateInvoiceStock,
+    pendingInvoice.canRead ? pendingInvoice.pickReceipt : undefined,
+  );
   const warehouse = useGarageWarehouseTab(t);
   const openDocument = useV2GlobalDocumentDrawerStore(
     (s) => s.openGlobalDocument,
@@ -141,6 +148,7 @@ function GarageStockBalancesContent() {
     return [
       ...stockTabs,
       ...(canReadInvoiceStock ? invoiceStock.tabs : []),
+      ...(pendingInvoice.canRead ? [pendingInvoice.tab] : []),
       ...(warehouse.canRead ? [warehouse.tab] : []),
     ];
   }, [
@@ -152,6 +160,8 @@ function GarageStockBalancesContent() {
     warehouseFilter,
     canReadInvoiceStock,
     invoiceStock.tabs,
+    pendingInvoice.canRead,
+    pendingInvoice.tab,
     warehouse.canRead,
     warehouse.tab,
   ]);
@@ -188,6 +198,15 @@ function GarageStockBalancesContent() {
           )}
           {canReadInvoiceStock && (
             <GarageInvoiceStockOverlays state={invoiceStock} />
+          )}
+          {pendingInvoice.canRead && (
+            <ReceiptInvoiceActions
+              keys={pendingInvoice.keys}
+              matching={pendingInvoice.matching}
+              action={pendingInvoice.action}
+              onAction={pendingInvoice.setAction}
+              onDone={pendingInvoice.clearSelection}
+            />
           )}
           {warehouse.canRead && <GarageWarehouseOverlays state={warehouse} />}
         </>

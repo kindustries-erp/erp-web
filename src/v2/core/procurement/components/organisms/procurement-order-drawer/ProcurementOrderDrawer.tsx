@@ -10,12 +10,14 @@ import { ProcurementOrderSummarySection } from "./sections/ProcurementOrderSumma
 import { ProcurementAuditSection } from "../procurement-audit-section";
 import { ProcurementReceiptsSection } from "../procurement-receipts-section";
 
-/** Drawer đơn mua hàng 2 cột: trái là dòng hàng, phải là đầu đơn và tổng quan. */
+/** Đơn mua hàng: cột trái là đầu đơn, dòng hàng, lịch sử nhập; cột phải là các khối theo dõi, chỉ có ở đơn đã lưu. */
 export function ProcurementOrderDrawer(props: ProcurementDrawerProps) {
   const { t } = useV2Translation();
   const state = useProcurementOrderDrawer(props);
   const issued =
     state.viewing && (state.status === "ISSUED" || state.status === "CLOSED");
+  // Đơn mới chưa có trạng thái, thanh toán hay nhật ký để xem
+  const hasSide = !state.creating && Boolean(props.documentId);
   const title = state.creating
     ? t("v2.procurement.drawer.createOrder", "Tạo đơn mua hàng")
     : state.viewing
@@ -54,8 +56,9 @@ export function ProcurementOrderDrawer(props: ProcurementDrawerProps) {
           ) : undefined
         }
         subtitle={state.detail?.orderNo}
-        layout="2-columns"
-        size="xl"
+        layout={hasSide ? "2-columns" : "1-column"}
+        enableFullscreen
+        size={hasSide ? "xl" : "lg"}
         loading={state.loading}
         actions={
           state.viewing
@@ -107,17 +110,6 @@ export function ProcurementOrderDrawer(props: ProcurementDrawerProps) {
               ]
         }
         leftPanel={
-          <ProcurementOrderMainSections
-            form={state.form}
-            errors={state.errors}
-            viewing={state.viewing}
-            linesLocked={state.linesLocked}
-            itemCodeRequired={state.itemCodeRequired}
-            showReceived={issued}
-            setField={state.setField}
-          />
-        }
-        rightPanel={
           <div className="space-y-3">
             <ProcurementOrderHeaderSection
               form={state.form}
@@ -132,25 +124,38 @@ export function ProcurementOrderDrawer(props: ProcurementDrawerProps) {
               requestApi={state.requestApi}
               onPickRequest={state.pickRequest}
             />
-            <ProcurementOrderSummarySection
+            <ProcurementOrderMainSections
               form={state.form}
-              detail={state.detail}
+              errors={state.errors}
+              viewing={state.viewing}
+              linesLocked={state.linesLocked}
+              itemCodeRequired={state.itemCodeRequired}
+              showReceived={issued}
+              setField={state.setField}
             />
-            {state.detail && issued && props.orderExtras?.(state.detail)}
             {props.receiptHistory && props.documentId && issued && (
               <ProcurementReceiptsSection
                 orderId={props.documentId}
                 history={props.receiptHistory}
               />
             )}
-            {!state.creating && props.documentId && (
+          </div>
+        }
+        rightPanel={
+          hasSide && props.documentId ? (
+            <div className="space-y-3">
+              <ProcurementOrderSummarySection
+                form={state.form}
+                detail={state.detail}
+              />
+              {state.detail && issued && props.orderExtras?.(state.detail)}
               <ProcurementAuditSection
                 documentId={props.documentId}
                 api={props.api}
                 queryKey={props.queryKey}
               />
-            )}
-          </div>
+            </div>
+          ) : undefined
         }
       />
       <ProcurementDiscardModal

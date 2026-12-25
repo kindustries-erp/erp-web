@@ -1,13 +1,15 @@
+import { todayIsoDate } from "@/v2/core/procurement";
 import { V2DocumentStatus } from "@/v2/shared/types";
 import { GOODS_RECEIPT_DEFAULT_UNIT } from "./goodsReceiptConstants";
 import type { GoodsReceiptFormLine } from "./goodsReceiptLine";
+import type { ReceiptLineInvoice } from "./receiptInvoice";
 
 export const GoodsReceiptStatus = V2DocumentStatus;
 export type GoodsReceiptStatus = V2DocumentStatus;
 export type GoodsReceiptStatusType = V2DocumentStatus | `${V2DocumentStatus}`;
 
 /** Dòng phiếu như API trả về */
-export interface GoodsReceiptRecordLine {
+export interface GoodsReceiptRecordLine extends ReceiptLineInvoice {
   id?: string;
   lineNo?: number;
   itemCode?: string | null;
@@ -77,7 +79,7 @@ export type GoodsReceiptFormField = keyof GoodsReceiptFormValue;
 
 export const emptyGoodsReceiptForm = (): GoodsReceiptFormValue => ({
   receiptNo: "",
-  receiptDate: new Date().toISOString().slice(0, 10),
+  receiptDate: todayIsoDate(),
   supplierId: "",
   supplierName: "",
   branchId: "",
@@ -154,6 +156,10 @@ export const toGoodsReceiptForm = (
       amount: String(l.amount ?? 0),
       notes: l.notes ?? "",
       hasInvoice: l.hasInvoice,
+      invoiceStatus: l.invoiceStatus,
+      matchedQty: l.matchedQty,
+      noInvoiceQty: l.noInvoiceQty,
+      matchedInvoices: l.matchedInvoices,
       sourceLineId: l.sourceLineId ?? "",
     })) || [],
 });

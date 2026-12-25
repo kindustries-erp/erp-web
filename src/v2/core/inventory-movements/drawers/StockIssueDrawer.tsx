@@ -1,6 +1,7 @@
 import {
   V2AlertBanner,
   V2AlertBannerTone,
+  V2DrawerLayout,
   V2DrawerSize,
   V2StandardDrawer,
 } from "@/v2/shared/components";
@@ -40,7 +41,9 @@ export function StockIssueDrawer(props: StockIssueDrawerProps) {
         titleExtra={
           detail ? <StockVoucherStatusBadge status={detail.status} /> : null
         }
-        size={V2DrawerSize.XL}
+        layout={V2DrawerLayout.ONE_COLUMN}
+        enableFullscreen
+        size={V2DrawerSize.LG}
         loading={state.loading}
         confirmOnClose={state.dirty && !state.viewing}
         actions={buildStockIssueActions(state, props.onClose)}

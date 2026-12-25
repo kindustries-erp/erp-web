@@ -4,7 +4,7 @@ import {
   V2AlertBannerTone,
   V2DatePicker,
   V2DrawerFieldGrid,
-  V2DrawerRowList,
+  V2DrawerInfoGrid,
   V2Textarea,
   V2TextField,
   type DrawerRowConfig,
@@ -80,7 +80,7 @@ export function StockIssueForm(props: StockIssueFormProps) {
       key: "remarks",
       label: t(`${K}.columns.remarks`, "Ghi chú"),
       value: form.remarks || "—",
-      multiline: true,
+      className: "col-span-2",
     },
   ];
 
@@ -148,9 +148,9 @@ export function StockIssueForm(props: StockIssueFormProps) {
       )}
       <DrawerSection title={t(`${K}.detail.general`, "Thông tin chung")}>
         {viewing ? (
-          <V2DrawerRowList rows={rows} />
+          <V2DrawerInfoGrid rows={rows} />
         ) : (
-          <V2DrawerFieldGrid fields={fields} columns={2} />
+          <V2DrawerFieldGrid fields={fields} columns={4} />
         )}
       </DrawerSection>
       {error && error !== "voucherDate" && (

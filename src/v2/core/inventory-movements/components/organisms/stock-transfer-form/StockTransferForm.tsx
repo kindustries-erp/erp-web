@@ -3,7 +3,7 @@ import {
   V2AlertBanner,
   V2DatePicker,
   V2DrawerFieldGrid,
-  V2DrawerRowList,
+  V2DrawerInfoGrid,
   V2Textarea,
   type DrawerRowConfig,
   type V2DrawerFieldItem,
@@ -133,7 +133,7 @@ export function StockTransferForm(props: StockTransferFormProps) {
       key: "remarks",
       label: remarksLabel,
       value: form.remarks || "—",
-      multiline: true,
+      className: "col-span-2",
     },
   ];
   const fields: V2DrawerFieldItem[] = [
@@ -185,9 +185,9 @@ export function StockTransferForm(props: StockTransferFormProps) {
         title={t("v2.inventoryMovements.detail.general", "Thông tin chung")}
       >
         {viewing ? (
-          <V2DrawerRowList rows={rows} />
+          <V2DrawerInfoGrid rows={rows} />
         ) : (
-          <V2DrawerFieldGrid fields={fields} columns={2} />
+          <V2DrawerFieldGrid fields={fields} columns={4} />
         )}
       </DrawerSection>
       {error && !FIELD_ERRORS.includes(error) && (

@@ -151,7 +151,7 @@ Trang `/garage-stock-balances` có thêm hai tab, chỉ hiện khi có quyền `
 
 ## Cột Hóa đơn và chi nhánh mặc định (2026-12-20, module Plane `garage-stock-accounting`, KINDU-5558..5561)
 
-- Dòng phiếu nhập có cột "Hóa đơn" (Có/Không, mặc định Có) khi config đặt `lineInvoice: true`: `GoodsReceiptInvoiceCell`, và hai nút áp cho mọi dòng `GoodsReceiptInvoiceBulk` (hiện khi trên một dòng). Gửi `hasInvoice` trong payload.
+- Cột "Hóa đơn" trên dòng phiếu nhập (`lineInvoice: true`) từ 2026-12-25 là nhãn trạng thái chỉ đọc, không còn ô chọn và không gửi `hasInvoice`. Xem mục KINDU-6266 ở cuối.
 - Form đơn mua garage điền sẵn chi nhánh mặc định qua `useV2GarageDefaultBranchQuery` và prop `defaultBranch` của core procurement; phiếu nhập lấy theo đơn mua. Đề nghị mua ẩn ô chi nhánh, server tự điền.
 - `docType` `garage_stock_voucher` mở chứng từ kho từ màn khác (mini view).
 
@@ -188,3 +188,17 @@ Trang `/garage-stock-balances` có thêm hai tab, chỉ hiện khi có quyền `
 - **Trang Chứng từ kho:** tab và mục tạo "Điều chuyển kho", trạng thái `SENT` "Đang chuyển". Nút theo bước: Ghi sổ (cùng chi nhánh), Gửi hàng, Xác nhận đã nhận (có hỏi lại).
 - **Ô chọn kho trên phiếu:** phiếu nhập mua dùng `GoodsReceiptModuleConfig.WarehouseField`; phiếu xuất lập tay lưu theo form; phiếu xuất của phiếu dịch vụ hiện kho dạng chữ kèm nút "Đổi kho", chọn xong phải xác nhận rồi mới gọi `PATCH /warehouse` (đủ hàng là ghi sổ luôn). Phiếu nhập chưa biết chi nhánh thì ô kho bị khóa.
 - **Thẻ kho của một kho** ghi tên kho ở tiêu đề và file Excel. Tên nghiệp vụ lấy từ `stockTransactionLabels.ts` (`v2.inventoryMovements.ledger.types.*`); thêm loại giao dịch mới thì thêm nhãn ở đó và hai ngôn ngữ.
+
+## Phiếu nhập chờ hóa đơn, tự khớp (2026-12-25, KINDU-6266, KINDU-6267, KINDU-6268)
+
+- **Core `core/goods-receipts`:** `domain/receiptInvoice.ts`, `receiptInvoices.locale.ts` (`v2.receiptInvoices.*`), `useReceiptInvoiceQueries`, `useReceiptInvoiceMutation`. Dữ liệu mẫu cho test và story ở `receiptInvoice.fixture.ts`.
+- **Nối module:** `invoiceMatching` trong `GoodsReceiptModuleConfig` (`api`, `permissionCollection`, `relatedKeys`, `onReceiveOrder`). Garage khai `garageReceiptInvoiceMatching`, dùng chung cho phiếu nhập và trang tồn kho. Họ không khai báo thì không hiện gì.
+- **Phiếu nhập** đã ghi sổ có khối "Hóa đơn của phiếu" (`GoodsReceiptInvoices`), gộp theo hóa đơn: một nút "Chọn hóa đơn" cho cả phiếu, "Gỡ" theo hóa đơn, chốt không có hóa đơn, chờ lại hóa đơn. Món chưa trọn hóa đơn liệt kê bên dưới.
+- **Chọn hóa đơn cho phiếu** (KINDU-6285, `receipt-invoice-document-modal/`, hàm thuần ở `domain/receiptInvoiceDocument.ts`): bước 1 chọn hóa đơn, bước 2 xem từng món đã xếp sẵn. Phần kế toán sửa đè lên phần API xếp sẵn. `ReceiptInvoiceMatchModal` chỉ còn dùng cho chiều ngược lại, từ dòng hóa đơn chọn phiếu nhập. Danh sách chọn trong cửa sổ `z-[700]` cần bọc `V2DrawerLayerProvider`, nếu không sẽ nằm dưới cửa sổ.
+- **`ReceiptInvoiceActions`** gồm hai cửa sổ chọn và hộp xác nhận, điều khiển bằng một `ReceiptInvoiceAction`. Ba chỗ dùng: phiếu nhập, tab "Ghép dòng hóa đơn", tab "Chờ hóa đơn".
+- **Tab "Ghép dòng hóa đơn"** có cột "Phiếu nhập" (`InvoiceItemLinkTable.receiptColumn.tsx`): Đã khớp, Đã khớp 6/10, Có gợi ý, Chưa có phiếu nhập; "—" với hóa đơn bán, dòng chưa ghép mã, dòng thay thế.
+- **Tab "Chờ hóa đơn"** (`GaragePendingInvoiceTab.hook.tsx`): dòng phiếu nhập còn chờ, chọn nhiều dòng để chốt; "Chọn hóa đơn" mở cửa sổ của cả phiếu. Tab cùng tên ở công nợ là số dư theo nhà cung cấp, không phải danh sách này.
+- **Hóa đơn thay thế** chỉ bù được phiếu đã chốt không có hóa đơn, hoặc phiếu cũ khai "Không".
+- **Thẻ kho:** dòng `TRANSFER*` không cộng vào tổng nhập và tổng xuất, hiện riêng ở "Điều chuyển (đến trừ đi)". Dòng chuyển ngăn hóa đơn hiện tên theo `documentType`, số phiếu không bấm được vì không có phiếu riêng.
+- **Khung phiếu** (KINDU-6302): sáu phiếu kho và mua hàng mở từ bên phải, thông tin chung hai hàng đầu cột trái bằng `V2DrawerInfoGrid`. Phiếu nhập đã lưu có theo dõi hóa đơn thì thêm cột phải ("Hóa đơn của phiếu", phần bù); phiếu xuất, điều chuyển, chi tiết chứng từ dùng một cột. Quy tắc chung: skill `standardize-drawer`, `references/v2-drawer.md` mục 2.0.
+- E2E `e2e:garage-receipt-invoice`, có trang HTML ảnh.

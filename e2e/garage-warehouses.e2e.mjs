@@ -629,7 +629,7 @@ try {
     "G",
     "the-kho-cuoi",
     "Thẻ kho chung sau tất cả các bước",
-    `Xem không lọc kho thì chuyển trong cùng chi nhánh được ẩn, vì tồn chung không đổi. Chuyển sang chi nhánh khác hiện một dòng xuất và một dòng nhập, nên tổng nhập là 13 (10 + 3), tổng xuất là 8 (5 + 3). Tồn cuối 5 cái: 3 ở ${other.branchName}, 2 ở ${main.branchName}.`,
+    `Xem không lọc kho thì chuyển trong cùng chi nhánh được ẩn, vì tồn chung không đổi. Chuyển sang chi nhánh khác hiện một dòng xuất và một dòng nhập, nhưng không cộng vào tổng: tổng nhập vẫn là 10, tổng xuất là 5, khớp bảng tồn. Tồn cuối 5 cái: 3 ở ${other.branchName}, 2 ở ${main.branchName}.`,
   );
 } catch (error) {
   check("Kịch bản chạy hết", false, error?.message ?? error);

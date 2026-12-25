@@ -24,5 +24,5 @@ export interface FormSectionsProps {
   orderLocked?: boolean;
   WarehouseField?: ComponentType<GoodsReceiptWarehouseFieldProps>;
   hideLines?: boolean;
-  columns?: 1 | 2;
+  columns?: 1 | 2 | 4;
 }

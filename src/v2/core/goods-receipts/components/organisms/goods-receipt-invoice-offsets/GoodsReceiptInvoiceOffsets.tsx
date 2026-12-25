@@ -39,7 +39,6 @@ export function GoodsReceiptInvoiceOffsets({
     <DrawerSection
       title={t(`${P}.title`, "Hóa đơn bù cho phiếu nhập này")}
       collapsible={false}
-      className="mt-3"
     >
       <V2Stack gap="xs" data-testid="goods-receipt-invoice-offsets">
         {data.map((row) => (

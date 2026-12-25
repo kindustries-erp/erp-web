@@ -107,7 +107,7 @@ export function InvoiceSubstituteFields({
             <V2Text variant="body-sm" className="text-muted-fg">
               {t(
                 `${P}.noReceipt`,
-                "Mã hàng này không có dòng phiếu nhập không hóa đơn nào còn bù được.",
+                "Mã hàng này không có dòng phiếu nhập không hóa đơn nào còn bù được. Phiếu đang chờ hóa đơn thì chốt không có hóa đơn trước.",
               )}
             </V2Text>
           ) : (

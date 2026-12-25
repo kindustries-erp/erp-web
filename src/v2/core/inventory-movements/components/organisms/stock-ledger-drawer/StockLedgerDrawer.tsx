@@ -73,6 +73,7 @@ export function StockLedgerDrawer(props: StockLedgerDrawerProps) {
               totals={state.totals}
               costingMethod={state.costingMethod}
               isLoading={state.showSkeleton}
+              hasTransfers={state.hasTransfers}
             />
             {config.warehouses && (
               <StockItemWarehouses
@@ -120,6 +121,7 @@ export function StockLedgerDrawer(props: StockLedgerDrawerProps) {
                 <StockLedgerTable
                   rows={state.pagedRows}
                   totals={state.totals}
+                  hasTransfers={state.hasTransfers}
                   onOpenDocument={state.handleOpenDoc}
                 />
                 <StockLedgerPagination

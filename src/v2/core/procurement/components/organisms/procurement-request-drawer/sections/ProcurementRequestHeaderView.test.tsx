@@ -17,8 +17,8 @@ describe("ProcurementRequestHeaderView", () => {
   it("hiển thị đủ giá trị đầu đề ở dạng đọc", () => {
     render(<ProcurementRequestHeaderView form={form} />);
     expect(screen.getByText("Chi nhánh Quận 1")).toBeInTheDocument();
-    expect(screen.getByText("2026-11-05")).toBeInTheDocument();
-    expect(screen.getByText("2026-11-12")).toBeInTheDocument();
+    expect(screen.getByText("05/11/2026")).toBeInTheDocument();
+    expect(screen.getByText("12/11/2026")).toBeInTheDocument();
     expect(screen.getByText("Mua lốp xe")).toBeInTheDocument();
     expect(screen.getByText("Gấp trong tuần")).toBeInTheDocument();
   });

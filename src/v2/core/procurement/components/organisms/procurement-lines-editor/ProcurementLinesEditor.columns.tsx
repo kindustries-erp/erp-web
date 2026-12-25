@@ -94,10 +94,12 @@ export function getProcurementLineColumns(
       id: "itemCode",
       headerKey: "v2.procurement.lines.code",
       defaultHeader: "Mã",
-      layout: { width: 104, align: "left" },
+      layout: { width: 104, align: "left", wrap: true },
       renderCell: ({ viewing, line, onPatch, t }) =>
         viewing ? (
-          <V2Text className="font-mono text-xs">{line.itemCode || "—"}</V2Text>
+          <V2Text className="font-mono text-xs break-all">
+            {line.itemCode || "—"}
+          </V2Text>
         ) : (
           <LineItemCodeInput
             ariaLabel={t("v2.procurement.lines.code", "Mã")}

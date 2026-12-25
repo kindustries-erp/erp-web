@@ -4,6 +4,7 @@ import { useStockWarehousesQuery } from "../../../api/queries/useStockWarehouses
 import { useStockTransactionsQuery } from "../../../api/queries/useStockTransactionsQuery";
 import {
   calculateStockLedger,
+  isStockTransferRow,
   type CostingMethod,
 } from "./stockLedgerCalculator";
 import { exportStockLedgerToExcel } from "./stockLedgerExcel";
@@ -119,6 +120,7 @@ export function useStockLedgerDrawer(props: StockLedgerDrawerProps) {
     totalPages,
     pagedRows,
     totals: calculated.totals,
+    hasTransfers: calculated.rows.some(isStockTransferRow),
     itemDetails,
     handleChangeMethod,
     handleOpenDoc,
