@@ -21,6 +21,18 @@ export const invoiceDebtsKeys = {
       groupLinks,
       query,
     ] as const,
+  pendingInvoices: (
+    partnerType: InvoiceDebtPartnerType,
+    query: Pick<V2TableQuery, "page" | "pageSize" | "search">,
+  ) =>
+    [
+      ...invoiceDebtsKeys.all,
+      "pending-invoices",
+      partnerType,
+      query.page,
+      query.pageSize,
+      query.search?.trim() ?? "",
+    ] as const,
   ledger: (scope: LedgerDebtScope, page: number, pageSize: number) =>
     [...invoiceDebtsKeys.all, "ledger", scope, page, pageSize] as const,
   partner: (scope: PartnerDebtScope, ...rest: unknown[]) =>

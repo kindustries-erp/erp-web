@@ -607,16 +607,19 @@ try {
   );
   const gr2 = await receiveFromOrder(po2, B.name, [{ code: B.code, qty: 10 }]);
   await journal.expectEntry(
-    "K2 phiếu nhập có hóa đơn: không sinh bút toán, chờ hóa đơn mua",
+    "K2 phiếu nhập có hóa đơn, hóa đơn chưa về: Nợ 156 / Có 335, đuôi 1",
     gr2,
-    null,
+    {
+      [child("1563", 1)]: [2000000, 0],
+      [child("335", 1)]: [0, 2000000],
+    },
   );
   await matchLine(inNo2, B.name, B.code);
   await journal.expectEntry(
-    "K2 hóa đơn mua: Nợ 156, 1331 / Có 331, đuôi 1",
+    "K2 hóa đơn mua: Nợ 335, 1331 / Có 331, đuôi 1",
     await syncInvoiceJournal(inId2, inNo2),
     {
-      [child("1563", 1)]: [2000000, 0],
+      [child("335", 1)]: [2000000, 0],
       1331: [200000, 0],
       [child("331", 1)]: [0, 2200000],
     },
@@ -709,9 +712,11 @@ try {
     [1],
   );
   await journal.expectEntry(
-    "K3 phiếu nhập có cả dòng Có và Không: chỉ dòng Không sinh bút toán",
+    "K3 phiếu nhập có cả dòng Có và Không: dòng Không vào 331 đuôi 0, dòng Có vào 335 đuôi 1",
     gr3,
     {
+      [child("1563", 1)]: [900000, 0],
+      [child("335", 1)]: [0, 900000],
       [child("1563", 0)]: [800000, 0],
       [child("331", 0)]: [0, 800000],
     },

@@ -55,12 +55,15 @@ describe("GarageOrderFlowSection", () => {
         documentNo: "GDMH-1",
         documentDate: "2026-12-23",
         amount: 1000000,
-        entry: {
-          id: "e1",
-          entryNo: "BT-01",
-          status: "PENDING",
-          totalAmount: 1000000,
-        },
+        entries: [
+          {
+            id: "e1",
+            entryNo: "BT-01",
+            status: "PENDING",
+            totalAmount: 1000000,
+            invoiceFlag: 0,
+          },
+        ],
       },
       {
         step: "PAYMENT",
@@ -68,7 +71,7 @@ describe("GarageOrderFlowSection", () => {
         documentNo: "PC-01",
         documentDate: "2026-12-23",
         amount: 400000,
-        entry: null,
+        entries: [],
       },
     ]);
     api.accept.mockResolvedValue(undefined);
@@ -81,6 +84,31 @@ describe("GarageOrderFlowSection", () => {
     expect(screen.getByText("Chờ duyệt")).toBeInTheDocument();
     // Đề nghị, đơn mua và phiếu chi chưa có bút toán
     expect(screen.getAllByText("Chưa phát sinh bút toán")).toHaveLength(2);
+  });
+
+  it("chứng từ có hai sổ thì hiện đủ hai bút toán kèm tên sổ", async () => {
+    const entry = (id: string, invoiceFlag: number) => ({
+      id,
+      entryNo: id,
+      status: "PENDING",
+      totalAmount: 1000000,
+      invoiceFlag,
+    });
+    api.postings.mockResolvedValue([
+      {
+        step: "INVOICE",
+        documentId: "i1",
+        documentNo: "HD-1",
+        documentDate: "2026-12-23",
+        amount: 1100000,
+        entries: [entry("BT-Y1", 1), entry("BT-Y0", 0)],
+      },
+    ]);
+    renderSection(order("EXPENSE"));
+    expect(await screen.findByText("BT-Y1")).toBeInTheDocument();
+    expect(screen.getByText("BT-Y0")).toBeInTheDocument();
+    expect(screen.getByText("Có hóa đơn")).toBeInTheDocument();
+    expect(screen.getByText("Không hóa đơn")).toBeInTheDocument();
   });
 
   it("xác nhận đã nhận gửi số lượng còn lại của dòng dùng ngay", async () => {

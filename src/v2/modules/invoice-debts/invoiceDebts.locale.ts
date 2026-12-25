@@ -10,7 +10,26 @@ registerV2ModuleLocale("invoiceDebts", {
     empty: "Không có dữ liệu",
     search: "Tìm theo tên hoặc mã số thuế",
     listLoadError: "Không thể tải danh sách",
-    tabs: { receivable: "Phải thu", payable: "Phải trả" },
+    tabs: {
+      receivable: "Phải thu",
+      payable: "Phải trả",
+      pendingInvoices: "Chờ hóa đơn",
+    },
+    pendingInvoices: {
+      side: "Bên mua hoặc bên bán",
+      purchase: "Hàng mua",
+      sale: "Doanh thu",
+      total: "Tổng còn chờ hóa đơn:",
+      purchaseHint:
+        "Hàng đã nhập kho, hóa đơn mua chưa về. Số âm là hóa đơn ghi nhiều hơn phiếu nhập, cần kiểm tra.",
+      saleHint:
+        "Phiếu dịch vụ đã hoàn thành, hóa đơn bán chưa xuất. Số âm là hóa đơn ghi nhiều hơn phiếu, cần kiểm tra.",
+      branch: "Chi nhánh",
+      balance: "Còn chờ hóa đơn",
+      firstEntry: "Phát sinh đầu",
+      lastEntry: "Phát sinh cuối",
+      empty: "Không còn khoản nào chờ hóa đơn",
+    },
     groupLinks: "Gộp đối tác liên kết",
     members: {
       title: "Đối tác trong nhóm liên kết",
@@ -124,7 +143,26 @@ registerV2ModuleLocale("invoiceDebts", {
     empty: "No data",
     search: "Search by name or tax code",
     listLoadError: "Unable to load the list",
-    tabs: { receivable: "Receivables", payable: "Payables" },
+    tabs: {
+      receivable: "Receivables",
+      payable: "Payables",
+      pendingInvoices: "Awaiting invoice",
+    },
+    pendingInvoices: {
+      side: "Purchases or sales",
+      purchase: "Purchases",
+      sale: "Revenue",
+      total: "Total awaiting invoice:",
+      purchaseHint:
+        "Goods received, purchase invoice not yet arrived. A negative amount means the invoice exceeds the receipt and needs checking.",
+      saleHint:
+        "Service orders completed, sales invoice not yet issued. A negative amount means the invoice exceeds the order and needs checking.",
+      branch: "Branch",
+      balance: "Awaiting invoice",
+      firstEntry: "First entry",
+      lastEntry: "Last entry",
+      empty: "Nothing is awaiting an invoice",
+    },
     groupLinks: "Merge linked partners",
     members: {
       title: "Partners in this linked group",

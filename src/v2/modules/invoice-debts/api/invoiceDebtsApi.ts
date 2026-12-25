@@ -18,6 +18,7 @@ import type {
   InvoiceDebtColumnOptionsDto,
   InvoiceDebtListResultDto,
   LedgerDebtLinesResultDto,
+  PendingInvoiceListResultDto,
 } from "./dtos/invoiceDebt.dto";
 
 export const INVOICE_DEBTS_BASE = "/api/v2/invoice-debts-finance";
@@ -87,6 +88,24 @@ export const invoiceDebtsV2Api = {
           invoiceFlag,
           groupLinks,
         ),
+      },
+    );
+    return data;
+  },
+  /** Số dư chờ hóa đơn: hàng mua (SUPPLIER) hoặc doanh thu (CUSTOMER). */
+  pendingInvoices: async (
+    query: Pick<V2TableQuery, "page" | "pageSize" | "search">,
+    partnerType: InvoiceDebtPartnerType,
+  ) => {
+    const { data } = await v2HttpClient.get<PendingInvoiceListResultDto>(
+      `${INVOICE_DEBTS_BASE}/pending-invoices`,
+      {
+        params: {
+          partner_type: partnerType,
+          page: query.page,
+          pageSize: query.pageSize,
+          search: query.search?.trim() || undefined,
+        },
       },
     );
     return data;

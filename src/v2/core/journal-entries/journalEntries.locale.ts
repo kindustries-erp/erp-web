@@ -57,6 +57,8 @@ registerV2ModuleLocale("journalEntries", {
         "Hóa đơn bù cho hàng đã xuất kho trước khi có hóa đơn; phần đó chuyển giữa hai sổ qua tài khoản chuyển giữa sổ",
       OFFSET_RECEIPT_PAID:
         "Phiếu nhập được bù đã có phiếu chi ở sổ không hóa đơn; cần chuyển khoản đã trả sang sổ có hóa đơn",
+      ACCRUAL_PRICE_DIFF:
+        "Tiền hàng trên hóa đơn khác giá phiếu nhập; phần chênh còn nằm ở tài khoản chờ hóa đơn, cần kiểm tra rồi điều chỉnh",
     },
     books: {
       "1": "Có hóa đơn",
@@ -198,6 +200,8 @@ registerV2ModuleLocale("journalEntries", {
         "The invoice offsets goods issued before it arrived; that part moves between the two books through the inter-book account",
       OFFSET_RECEIPT_PAID:
         "The offset receipt was already paid in the no-invoice book; move the payment to the invoice book",
+      ACCRUAL_PRICE_DIFF:
+        "The invoiced goods value differs from the receipt cost; the difference stays on the pending-invoice account until it is checked and adjusted",
     },
     books: {
       "1": "With invoice",

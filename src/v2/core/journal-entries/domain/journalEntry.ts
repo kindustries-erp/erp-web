@@ -54,7 +54,8 @@ export type JournalWarning =
   | "OFFSET_SUPPLIER_MISMATCH"
   | "OFFSET_BELOW_RECEIPT"
   | "OFFSET_ISSUED"
-  | "OFFSET_RECEIPT_PAID";
+  | "OFFSET_RECEIPT_PAID"
+  | "ACCRUAL_PRICE_DIFF";
 
 export interface JournalEntryLine {
   id: string;

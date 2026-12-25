@@ -24,7 +24,8 @@ export interface GarageOrderPostingListProps {
 
 /**
  * Bút toán theo từng bước của đơn mua. Đề nghị mua và đơn mua không sinh bút toán;
- * nhập kho, nhận hàng dùng ngay, hóa đơn mua và chi tiền thì mỗi chứng từ một bút toán chờ kế toán duyệt.
+ * nhập kho, nhận hàng dùng ngay, hóa đơn mua và chi tiền thì mỗi chứng từ có tối đa hai bút toán
+ * (sổ có hóa đơn, sổ không hóa đơn) chờ kế toán duyệt.
  */
 export function GarageOrderPostingList({
   rows,
@@ -60,18 +61,29 @@ export function GarageOrderPostingList({
                 .join(" · ")}
             </V2Text>
           </div>
-          {row.entry ? (
-            <div className="flex shrink-0 items-center gap-2">
-              <V2Text as="span" className="font-mono text-xs">
-                {row.entry.entryNo ?? "—"}
-              </V2Text>
-              <V2Badge variant="outline">
-                {t(
-                  `v2.journalEntries.statuses.${row.entry.status}`,
-                  STATUS_FALLBACK[row.entry.status] ?? row.entry.status,
-                )}
-              </V2Badge>
-            </div>
+          {row.entries.length ? (
+            <ul className="flex shrink-0 flex-col items-end gap-1">
+              {row.entries.map((entry) => (
+                <li key={entry.id} className="flex items-center gap-2">
+                  <V2Text as="span" className="font-mono text-xs">
+                    {entry.entryNo ?? "—"}
+                  </V2Text>
+                  {row.entries.length > 1 && (
+                    <V2Text as="span" className="text-[11px] text-muted-fg">
+                      {entry.invoiceFlag === 1
+                        ? t(`${K}.withInvoice`, "Có hóa đơn")
+                        : t(`${K}.noInvoice`, "Không hóa đơn")}
+                    </V2Text>
+                  )}
+                  <V2Badge variant="outline">
+                    {t(
+                      `v2.journalEntries.statuses.${entry.status}`,
+                      STATUS_FALLBACK[entry.status] ?? entry.status,
+                    )}
+                  </V2Badge>
+                </li>
+              ))}
+            </ul>
           ) : (
             <V2Text
               as="span"

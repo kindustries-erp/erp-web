@@ -9,6 +9,7 @@ const api = vi.hoisted(() => ({
   partnerDebt: vi.fn(),
   partnerInvoices: vi.fn(),
   ledgerLines: vi.fn(),
+  pendingInvoices: vi.fn(),
 }));
 
 vi.mock("../../api/invoiceDebtsApi", () => ({ invoiceDebtsV2Api: api }));
@@ -41,6 +42,8 @@ const renderPage = () => {
 describe("InvoiceDebtsPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Tab đang mở nằm trên URL, trả về mặc định trước mỗi ca
+    window.history.replaceState(null, "", "/");
     api.list.mockResolvedValue({
       items: [
         {
@@ -122,6 +125,50 @@ describe("InvoiceDebtsPage", () => {
         "CUSTOMER",
         "",
         false,
+      ),
+    );
+  });
+
+  it("tab Chờ hóa đơn: tải bên mua, đổi sang doanh thu, ẩn bộ lọc công nợ", async () => {
+    api.pendingInvoices.mockResolvedValue({
+      items: [
+        {
+          id: "p-1:b-1",
+          partnerId: "p-1",
+          taxCode: "0101",
+          partnerName: "NCC chờ hóa đơn",
+          branchId: "b-1",
+          branchCode: "PQ",
+          branchName: "Phổ Quang",
+          balance: 300000,
+          pendingBalance: 300000,
+          firstEntryDate: "2026-12-25",
+          lastEntryDate: "2026-12-25",
+        },
+      ],
+      pagination: pagination(1),
+      extraData: {
+        accountId: "a335",
+        totalBalance: 300000,
+        totalPendingBalance: 300000,
+      },
+    });
+    renderPage();
+    fireEvent.click(await screen.findByRole("tab", { name: "Chờ hóa đơn" }));
+    expect(await screen.findAllByText("NCC chờ hóa đơn")).not.toHaveLength(0);
+    expect(screen.getByTestId("pending-invoice-total").textContent).toContain(
+      "300.000",
+    );
+    expect(screen.queryByTestId("invoice-debts-flag-filter")).toBeNull();
+    expect(api.pendingInvoices).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 1 }),
+      "SUPPLIER",
+    );
+    fireEvent.click(screen.getByRole("tab", { name: "Doanh thu" }));
+    await waitFor(() =>
+      expect(api.pendingInvoices).toHaveBeenLastCalledWith(
+        expect.objectContaining({ page: 1 }),
+        "CUSTOMER",
       ),
     );
   });
