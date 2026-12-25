@@ -38,6 +38,19 @@ describe("V2InvoiceNoCell", () => {
     ).toBeInTheDocument();
   });
 
+  it("tắt showSerial thì chỉ còn số hóa đơn", () => {
+    render(
+      <V2InvoiceNoCell
+        invoice={{ id: "inv-1", invoiceNo: "0001234", serialNo: "1C26TGA" }}
+        onOpen={vi.fn()}
+        showSerial={false}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "0001234" })).toBeInTheDocument();
+    expect(screen.queryByText("1C26TGA")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Copy Ký hiệu" })).toBeNull();
+  });
+
   it("renders em-dash when both invoiceNo and serialNo are empty", () => {
     render(
       <V2InvoiceNoCell

@@ -4,7 +4,7 @@ import { useV2ModuleTabState } from "@/v2/shared/hooks/useV2ModuleTabState";
 import { useInvoiceListFilter } from "./useInvoiceListFilter";
 
 const open = (search: string) =>
-  window.history.replaceState(null, "", `/invoices-v2${search}`);
+  window.history.replaceState(null, "", `/invoices-finance${search}`);
 
 const setup = () =>
   renderHook(() => ({

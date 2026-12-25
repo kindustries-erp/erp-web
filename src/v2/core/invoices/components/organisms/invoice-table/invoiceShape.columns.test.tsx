@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import "@/v2/core/invoices/locales/invoices.locale";
-import type { InvoiceRow } from "@/v2/core/invoices/domain/invoice.types";
+import type {
+  InvoiceDirection,
+  InvoiceRow,
+  InvoiceView,
+} from "@/v2/core/invoices/domain/invoice.types";
 import { buildInvoiceColumns } from "./invoiceShape.columns";
 
 const sampleRow: InvoiceRow = {
@@ -34,6 +38,7 @@ describe("buildInvoiceColumns", () => {
 
     const invoiceNoCol = cols.find((c) => c.key === "invoiceNo");
     const branchCol = cols.find((c) => c.key === "branchIds");
+    const serialCol = cols.find((c) => c.key === "serialNo");
 
     expect(branchCol?.filter?.filterOptions).toEqual(branchOptions);
     expect(branchCol?.filter?.showBlankOption).toBe(true);
@@ -41,6 +46,7 @@ describe("buildInvoiceColumns", () => {
     render(
       <>
         {invoiceNoCol?.cell?.(sampleRow, 0)}
+        {serialCol?.cell?.(sampleRow, 0)}
         {branchCol?.cell?.(sampleRow, 0)}
       </>,
     );
@@ -118,6 +124,90 @@ describe("buildInvoiceColumns", () => {
     expect(of("effectiveAmount").summary?.accessor?.(row)).toBe(0);
   });
 
+  const visible = (view: InvoiceView, direction: InvoiceDirection = "IN") =>
+    buildInvoiceColumns(view, vi.fn(), direction)
+      .filter((c) => !c.defaultHidden)
+      .map((c) => c.key);
+
+  it("Tổng quan ẩn ký hiệu, phân loại, tài khoản và cụm thu chi", () => {
+    expect(visible("overview")).toEqual([
+      "invoiceDate",
+      "invoiceNo",
+      "partner",
+      "taxCode",
+      "pdfStatus",
+      "grossAmount",
+      "discountAmount",
+      "preVatAmount",
+      "vatAmount",
+      "totalAmount",
+      "adjustmentAmount",
+      "effectiveAmount",
+      "taxInvoiceStatus",
+      "posting",
+      "branchIds",
+    ]);
+  });
+
+  it("Kiểm toán có hạch toán và công nợ; biển số, lệnh thanh toán chỉ ở bán ra", () => {
+    const expected = (outOnly: string[]) => [
+      "invoiceDate",
+      "invoiceNo",
+      "serialNo",
+      "partner",
+      "taxCode",
+      "pdfStatus",
+      "category",
+      "accounting",
+      "totalAmount",
+      "adjustmentAmount",
+      "effectiveAmount",
+      "netOffAmount",
+      "remainingAmount",
+      "overpaidAmount",
+      "taxInvoiceStatus",
+      "posting",
+      ...outOnly,
+      "branchIds",
+      "note",
+    ];
+    expect(visible("audit")).toEqual(expected([]));
+    expect(visible("audit", "OUT")).toEqual(
+      expected(["settlementOrder", "licensePlate"]),
+    );
+  });
+
+  it("Thuế đọc liền trước thuế, thuế suất, thuế, tổng", () => {
+    const expected = [
+      "invoiceDate",
+      "invoiceNo",
+      "serialNo",
+      "partner",
+      "taxCode",
+      "preVatAmount",
+      "vatRate",
+      "vatAmount",
+      "totalAmount",
+      "taxInvoiceStatus",
+      "pdfStatus",
+      "branchIds",
+      "note",
+    ];
+    expect(visible("tax")).toEqual(expected);
+    expect(visible("tax", "OUT")).toEqual(expected);
+  });
+
+  it("chế độ xem nào cũng đủ cột để bật lại, cột ẩn không lên thẻ mobile", () => {
+    const keys = (view: InvoiceView) =>
+      buildInvoiceColumns(view, vi.fn(), "OUT")
+        .map((c) => c.key)
+        .sort();
+    expect(keys("audit")).toEqual(keys("overview"));
+    expect(keys("tax")).toEqual(keys("overview"));
+    for (const col of buildInvoiceColumns("overview", vi.fn()))
+      if (col.defaultHidden) expect(col.mobileSlot).toBe("hidden");
+  });
+
   it("chế độ đối soát không lặp cột công nợ", () => {
     const keys = buildInvoiceColumns("audit", vi.fn()).map((c) => c.key);
     expect(new Set(keys).size).toBe(keys.length);
@@ -148,5 +238,23 @@ describe("buildInvoiceColumns", () => {
   it("cột trạng thái lọc được hóa đơn đã hủy", () => {
     const options = column("taxInvoiceStatus").filter?.filterOptions;
     expect(options).toContainEqual({ value: "6", label: "Đã hủy" });
+  });
+
+  it("thuế suất hiện theo phần trăm dù API trả 0.08 hay 8", () => {
+    const cell = buildInvoiceColumns("tax", vi.fn()).find(
+      (c) => c.key === "vatRate",
+    )?.cell;
+    render(
+      <>
+        <div data-testid="fraction">
+          {cell?.({ ...sampleRow, vatRate: 0.08 }, 0)}
+        </div>
+        <div data-testid="percent">
+          {cell?.({ ...sampleRow, vatRate: 8 }, 0)}
+        </div>
+      </>,
+    );
+    expect(screen.getByTestId("fraction")).toHaveTextContent(/^8%$/);
+    expect(screen.getByTestId("percent")).toHaveTextContent(/^8%$/);
   });
 });

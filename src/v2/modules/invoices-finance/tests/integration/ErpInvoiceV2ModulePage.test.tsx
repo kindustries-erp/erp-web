@@ -57,7 +57,8 @@ describe("InvoiceShape page (parity smoke test)", () => {
     renderPage();
     fireEvent.click(screen.getByText("Hóa đơn mua vào"));
     expect(await screen.findByText("1001")).toBeInTheDocument();
-    expect(screen.getAllByText("C26TGA").length).toBeGreaterThan(0);
+    // Tổng quan ẩn sẵn cột Ký hiệu HĐ
+    expect(screen.queryByText("C26TGA")).toBeNull();
     expect(screen.getAllByText("Chi nhánh Hà Nội").length).toBeGreaterThan(0);
     expect(screen.queryByRole("option", { name: /Thay thế/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Chế độ xem" }));

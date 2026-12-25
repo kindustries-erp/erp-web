@@ -131,7 +131,7 @@ const branchItems = (branch: string): V2ShellNavItemDef[] => {
       read(V2ErpResource.EMPLOYEES),
     ),
     item(
-      "invoices-v2",
+      "invoices-finance",
       "v2.nav.items.branchInvoices",
       "Hóa đơn",
       ReceiptText,
@@ -730,12 +730,13 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         },
       },
       {
-        id: "invoices-v2",
+        id: "invoices-finance",
+        isV2: true,
         hiddenWhenBranchRestricted: V2ErpResource.INVOICES,
         labelKey: "v2.nav.items.invoicesV2",
         fallback: "Hóa đơn điện tử (v2)",
         icon: ReceiptText,
-        href: "/invoices-v2",
+        href: "/invoices-finance",
         adminOnly: true,
         permission: {
           collection: V2ErpResource.INVOICES,

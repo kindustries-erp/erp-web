@@ -8,7 +8,7 @@ describe("V2_BRANCH_SCOPED_PAGES", () => {
       "employees-management",
       "financial-statements-finance",
       "invoice-debts-finance",
-      "invoices-v2",
+      "invoices-finance",
       "journal-entries-finance",
     ]);
     expect(V2_BRANCH_SCOPED_PAGES["employees-management"].banner).toBe(false);

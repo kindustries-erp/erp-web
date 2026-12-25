@@ -25,21 +25,30 @@ export const getListFilters = (t: Translate): V2FilterGroupItem[] => [
   },
 ];
 
+/**
+ * Chọn chế độ xem thì bỏ ẩn/hiện và thứ tự người dùng tự chỉnh, về bộ cột chuẩn trong
+ * `invoiceColumns.views.ts` (cột ẩn sẵn đi theo `defaultHidden`).
+ */
+const STANDARD_COLUMNS = { visibility: {}, order: [] };
+
 export const getViewModes = (t: Translate) => [
   {
     key: "overview",
     label: t("v2.invoices.views.overview", "Tổng quan"),
     isSystem: true,
+    columns: STANDARD_COLUMNS,
   },
   {
     key: "audit",
     label: t("v2.invoices.views.audit", "Kiểm toán / Đối soát"),
     isSystem: true,
+    columns: STANDARD_COLUMNS,
   },
   {
     key: "tax",
     label: t("v2.invoices.views.tax", "Thuế & Kê khai"),
     isSystem: true,
+    columns: STANDARD_COLUMNS,
   },
 ];
 

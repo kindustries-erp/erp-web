@@ -132,7 +132,7 @@ export const ORG_DEPARTMENTS: readonly OrgDepartmentDef[] = [
     cards: [
       {
         id: "erp-invoices",
-        v2Id: "invoices-v2",
+        v2Id: "invoices-finance",
       },
       { id: "cashflow-management" },
       { id: "invoice-debts" },

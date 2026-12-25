@@ -3,6 +3,7 @@ import { useV2OverlayState } from "@/v2/shared/hooks/useV2OverlayState";
 import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { v2ViewPresetStorage } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import {
@@ -29,6 +30,12 @@ const toInvoiceView = (saved: V2ViewPresetState): InvoiceView => {
   return base && isInvoiceView(base) ? base : "overview";
 };
 
+/** Đọc đúng nơi bảng đang lưu; mặc định của `readV2ViewState` là nơi lưu cũ nên phải truyền storage */
+const readInvoiceView = (direction: InvoiceDirection): InvoiceView =>
+  toInvoiceView(
+    readV2ViewState(invoiceTableId(direction), v2ViewPresetStorage),
+  );
+
 export interface InvoiceDrawerTarget {
   id: string;
   mode: InvoiceDetailMode;
@@ -51,9 +58,15 @@ export const useInvoiceShapePage = () => {
 
   const inFilter = useInvoiceListFilter("in");
   const outFilter = useInvoiceListFilter("out");
-  const [view, setView] = React.useState<InvoiceView>(() =>
-    toInvoiceView(readV2ViewState(invoiceTableId("IN"))),
-  );
+  /** Mỗi chiều hóa đơn nhớ chế độ xem riêng, đọc từ đúng bảng đã lưu */
+  const [views, setViews] = React.useState<
+    Record<InvoiceDirection, InvoiceView>
+  >(() => ({
+    IN: readInvoiceView("IN"),
+    OUT: readInvoiceView("OUT"),
+  }));
+  const setView = (direction: InvoiceDirection, view: InvoiceView) =>
+    setViews((current) => ({ ...current, [direction]: view }));
   const [selected, setSelected] = React.useState<string[]>([]);
   /** Chiều hóa đơn của các dòng đang chọn, quyết định tài khoản gợi ý khi gán phân loại */
   const [selectedDirection, setSelectedDirection] =
@@ -103,7 +116,7 @@ export const useInvoiceShapePage = () => {
   return {
     t,
     listFilters: { IN: inFilter.listFilter, OUT: outFilter.listFilter },
-    view,
+    views,
     setView,
     selected,
     setSelected,

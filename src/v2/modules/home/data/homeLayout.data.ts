@@ -97,7 +97,7 @@ export const HOME_LANES: HomeLaneDef[] = [
     tone: "violet",
     cards: [
       { id: "settings-accounts", column: "setup" },
-      { id: "erp-invoices", v2Id: "invoices-v2", column: "request" },
+      { id: "erp-invoices", v2Id: "invoices-finance", column: "request" },
       { id: "cashflow-management", column: "process" },
       { id: "invoice-debts", column: "result" },
       { id: "opex", column: "report" },

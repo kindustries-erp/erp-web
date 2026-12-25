@@ -100,7 +100,7 @@ export type PageKey =
   | "custom-fields"
   | "customers-v2"
   | "suppliers-v2"
-  | "invoices-v2"
+  | "invoices-finance"
   | "audit-logs-v2"
   | "admin-dashboard-v2"
   | "home"

@@ -464,7 +464,7 @@ describe("useV2AdaptedNavSections - V2 items visibility for admin@liouni.com", (
     const allItems = result.current.flatMap((s) => s.items);
     const customersV2 = findNavChild(allItems, "customers-v2");
     const suppliersV2 = findNavChild(allItems, "suppliers-v2");
-    const invoicesV2 = findNavChild(allItems, "invoices-v2");
+    const invoicesV2 = findNavChild(allItems, "invoices-finance");
     const auditLogsV2 = findNavChild(allItems, "audit-logs-v2");
     const adminDashboardV2 = findNavChild(allItems, "admin-dashboard-v2");
 
@@ -484,7 +484,7 @@ describe("useV2AdaptedNavSections - V2 items visibility for admin@liouni.com", (
     const allItems = result.current.flatMap((s) => s.items);
     const customersV2 = findNavChild(allItems, "customers-v2");
     const suppliersV2 = findNavChild(allItems, "suppliers-v2");
-    const invoicesV2 = findNavChild(allItems, "invoices-v2");
+    const invoicesV2 = findNavChild(allItems, "invoices-finance");
     const auditLogsV2 = findNavChild(allItems, "audit-logs-v2");
     const adminDashboardV2 = findNavChild(allItems, "admin-dashboard-v2");
 
@@ -498,7 +498,7 @@ describe("useV2AdaptedNavSections - V2 items visibility for admin@liouni.com", (
 
     expect(invoicesV2).toBeDefined();
     expect(invoicesV2?.label).toContain("(v2)");
-    expect(invoicesV2?.href).toBe("/invoices-v2");
+    expect(invoicesV2?.href).toBe("/invoices-finance");
 
     expect(auditLogsV2).toBeDefined();
     expect(auditLogsV2?.label).toContain("(v2)");

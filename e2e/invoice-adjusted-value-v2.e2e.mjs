@@ -1,4 +1,4 @@
-// E2E giá trị sau điều chỉnh của hóa đơn V2 (/invoices-v2): ghép hóa đơn điều chỉnh tăng, giảm vào hóa đơn gốc
+// E2E giá trị sau điều chỉnh của hóa đơn V2 (/invoices-finance): ghép hóa đơn điều chỉnh tăng, giảm vào hóa đơn gốc
 // (ghép nhanh, tự chọn hóa đơn gốc, xem trước), cột và drawer của hóa đơn gốc, chặn cấn tiền vào hóa đơn điều chỉnh,
 // bỏ ghép có lý do, chuyển tiền sang hóa đơn thay thế, mobile.
 // CÓ GHI DB: chỉ chạy trên DB dev/demo. Tự tạo hóa đơn và mượn một dòng thu còn dư; `finally` gỡ cấn trừ, bỏ ghép,
@@ -149,7 +149,7 @@ try {
     page.screenshot({ path: `${SHOTS}invoice-adjusted-${name}.png` });
   const open = async (invoice) => {
     await page.goto(
-      `${WEB}/invoices-v2?overlay=${encodeURIComponent(`invoice:${invoice.id}`)}`,
+      `${WEB}/invoices-finance?overlay=${encodeURIComponent(`invoice:${invoice.id}`)}`,
       { waitUntil: "domcontentloaded" },
     );
     await drawer()
@@ -286,7 +286,7 @@ try {
   });
 
   await section("E bảng", async () => {
-    await page.goto(`${WEB}/invoices-v2?tab=out`, {
+    await page.goto(`${WEB}/invoices-finance?tab=out`, {
       waitUntil: "domcontentloaded",
     });
     await page
@@ -307,6 +307,15 @@ try {
     await page.waitForFunction(
       () => document.querySelectorAll("table tbody tr").length <= 6,
     );
+    // Cụm thu chi chỉ hiện sẵn ở chế độ Kiểm toán / Đối soát
+    await page
+      .locator('button[aria-haspopup="dialog"][aria-label*="hế độ xem"]')
+      .first()
+      .click();
+    await page.getByRole("option", { name: /Kiểm toán/ }).click();
+    await page
+      .locator("table thead th", { hasText: "Đã thu/chi" })
+      .waitFor({ timeout: 20000 });
     const heads = (await page.locator("table thead th").allTextContents()).map(
       (h) => h.trim(),
     );

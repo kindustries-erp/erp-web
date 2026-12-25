@@ -27,9 +27,12 @@ export const buildInvoicePartnerLineColumns = (
   },
   {
     key: "invoiceNo",
-    ...headerFilter(t("v2.invoices.columns.invoiceNo", "Số / Ký hiệu HĐ"), {
-      showBlankOption: true,
-    }),
+    ...headerFilter(
+      t("v2.invoices.columns.invoiceNoSerial", "Số / Ký hiệu HĐ"),
+      {
+        showBlankOption: true,
+      },
+    ),
     size: 210,
     mobileSlot: "subtitle",
     cell: (row) => (

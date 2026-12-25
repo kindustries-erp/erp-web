@@ -14,8 +14,8 @@ export const ACCOUNTING_PROCESS: SectionProcessDef = {
       id: "documents",
       status: "available",
       cards: [
-        { id: "erp-invoices", v2Id: "invoices-v2", tab: "in" },
-        { id: "erp-invoices", v2Id: "invoices-v2", tab: "out" },
+        { id: "erp-invoices", v2Id: "invoices-finance", tab: "in" },
+        { id: "erp-invoices", v2Id: "invoices-finance", tab: "out" },
         { id: "cashflow-management", tab: "bank" },
         { id: "cashflow-management", tab: "cash" },
       ],
@@ -24,7 +24,7 @@ export const ACCOUNTING_PROCESS: SectionProcessDef = {
       id: "classify",
       status: "available",
       cards: [
-        { id: "erp-invoices", v2Id: "invoices-v2" },
+        { id: "erp-invoices", v2Id: "invoices-finance" },
         { id: "cashflow-management", tab: "bank" },
       ],
     },

@@ -210,12 +210,15 @@ const V2_REDIRECT_MAP: Record<string, string> = {
   "/v2/personal-spreadsheets": "/spreadsheet-personal",
   "/v2/permission": "/permission",
   "/v2/erp-permissions-core": "/permission",
+  // Hóa đơn V2 đổi URL theo tên module
+  "/invoices-v2": "/invoices-finance",
+  "/erp-invoices-v2": "/invoices-finance",
 };
 
 const V2_DIFF_ADMIN_REDIRECT_MAP: Record<string, string> = {
   "/v2/customers": "/customers-v2",
   "/v2/suppliers": "/suppliers-v2",
-  "/v2/invoices": "/invoices-v2",
+  "/v2/invoices": "/invoices-finance",
   "/v2/admin/audit-logs": "/audit-logs-v2",
   "/v2/admin/dashboard": "/admin-dashboard-v2",
 };
@@ -619,7 +622,7 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "customers-v2": () => adminOnly(<BusinessPartnersCustomersV2Page />),
   "suppliers-v2": () => adminOnly(<BusinessPartnersSuppliersV2Page />),
   // Bản toàn công ty còn giới hạn cho admin; mở từ nhóm đơn vị (khóa chi nhánh) thì theo quyền `invoices`.
-  "invoices-v2": () => (
+  "invoices-finance": () => (
     <BranchScopedRoute
       fallback={adminOnly(<InvoicesV2Page />, GARAGE_V2_TEST_EMAILS)}
     >

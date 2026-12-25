@@ -41,7 +41,7 @@ describe("buildSectionProcess", () => {
     );
     expect(
       card(build({ isAdmin: true }), "documents", "erp-invoices:in")?.target.id,
-    ).toBe("invoices-v2");
+    ).toBe("invoices-finance");
   });
 
   it("trang adminOnly khóa với người thường, mở với admin", () => {

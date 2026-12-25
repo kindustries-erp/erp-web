@@ -617,10 +617,11 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
         });
         if (isAdminEmail) {
           items.push({
-            id: "invoices-v2",
+            id: "invoices-finance",
+            isV2: true,
             label: t("nav.items.invoicesV2", "Hóa đơn điện tử (v2)"),
             icon: ReceiptText,
-            href: "/invoices-v2",
+            href: "/invoices-finance",
           });
         }
       }

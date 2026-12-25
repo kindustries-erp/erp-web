@@ -1,4 +1,4 @@
-// E2E bảng hóa đơn V2 (/invoices-v2): số - ký hiệu và đối tác - MST cùng hàng, nút copy, cột "PDF gốc"
+// E2E bảng hóa đơn V2 (/invoices-finance): nút copy, cột "PDF gốc"
 // (pdfStatus), popover "Bộ lọc" lưu ở ?in.status= / ?out.status=. Chỉ đọc. Chỉ demo/dev, KHÔNG production.
 // Chạy: E2E_API_URL=... E2E_WEB_URL=... bun run e2e:invoice-pdf-source
 import {
@@ -49,36 +49,15 @@ const pick = async (label) => {
 const itemsOf = (entry) => entry?.body?.items ?? entry?.body?.data?.items ?? [];
 
 try {
-  await page.goto(`${WEB}/invoices-v2?tab=in&in.size=50`, {
+  await page.goto(`${WEB}/invoices-finance?tab=in&in.size=50`, {
     waitUntil: "domcontentloaded",
   });
   await rows().first().waitFor({ timeout: 40000 });
   await settle();
 
-  const sameLine = async (a, b) => {
-    const [x, y] = [await a.boundingBox(), await b.boundingBox()];
-    return Boolean(
-      x && y && Math.abs(x.y + x.height / 2 - y.y - y.height / 2) < 4,
-    );
-  };
   const row = rows()
     .filter({ has: page.getByLabel("Copy MST") })
     .first();
-  check(
-    "C1 số và ký hiệu cùng hàng",
-    await sameLine(
-      row.getByLabel("Copy Số HĐ"),
-      row.getByLabel("Copy Ký hiệu"),
-    ),
-  );
-  check(
-    "C2 đối tác và MST cùng hàng",
-    await sameLine(
-      row.getByLabel("Copy tên đối tác"),
-      row.getByLabel("Copy MST"),
-    ),
-  );
-
   const first = itemsOf(lists.at(-1));
   await row.hover();
   await page.screenshot({ path: SHOTS + "invoices-table.png" });

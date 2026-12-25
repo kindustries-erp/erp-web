@@ -19,7 +19,7 @@ export const V2_BRANCH_SCOPED_PAGES: Readonly<
     collection: V2ErpResource.EMPLOYEES,
     banner: false,
   },
-  "invoices-v2": { collection: V2ErpResource.INVOICES },
+  "invoices-finance": { collection: V2ErpResource.INVOICES },
   "cashflow-management": { collection: V2ErpResource.BANK_STATEMENTS },
   "journal-entries-finance": { collection: V2ErpResource.JOURNAL_ENTRIES },
   "financial-statements-finance": {

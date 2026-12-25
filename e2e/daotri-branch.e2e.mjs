@@ -107,7 +107,7 @@ async function openAndCatch(page, url, apiPath) {
 }
 
 const PAGES = [
-  ["Hóa đơn", "/invoices-v2", "/api/v2/invoices"],
+  ["Hóa đơn", "/invoices-finance", "/api/v2/invoices"],
   ["Công nợ", "/invoice-debts-finance", "/api/v2/invoice-debts-finance"],
   [
     "Sao kê & sổ quỹ",
@@ -170,7 +170,11 @@ try {
   );
   check("A4d dải chi nhánh biến mất", !(await seen(banner(page), 2000)));
 
-  const plain = await openAndCatch(page, "/invoices-v2", "/api/v2/invoices");
+  const plain = await openAndCatch(
+    page,
+    "/invoices-finance",
+    "/api/v2/invoices",
+  );
   check(
     "A7 trang Hóa đơn của kế toán tổng không gửi chi nhánh",
     plain !== undefined && plain.branch === null,
@@ -192,7 +196,7 @@ try {
     .catch(() => null);
   const garage = await openAndCatch(
     page,
-    "/invoices-v2?branch=PQ01",
+    "/invoices-finance?branch=PQ01",
     "/api/v2/invoices",
   );
   check(
@@ -301,7 +305,11 @@ try {
   );
 
   const upage = await loginUi(browser, email);
-  const noParam = await openAndCatch(upage, "/invoices-v2", "/api/v2/invoices");
+  const noParam = await openAndCatch(
+    upage,
+    "/invoices-finance",
+    "/api/v2/invoices",
+  );
   check(
     "B3 mở Hóa đơn không kèm branch: trang tự khóa ĐT",
     noParam?.branch === dt.id,

@@ -96,7 +96,7 @@ describe("useV2ShellNavSections", () => {
     expect(ids).not.toContain("admin-dashboard-v2");
     expect(ids).not.toContain("customers-v2");
     expect(ids).not.toContain("suppliers-v2");
-    expect(ids).not.toContain("invoices-v2");
+    expect(ids).not.toContain("invoices-finance");
     expect(ids).not.toContain("audit-logs-v2");
     expect(ids).toContain("cases-garage");
     expect(ids).not.toContain("opex");
@@ -256,7 +256,7 @@ describe("useV2ShellNavSections", () => {
     // Trang dùng chung bảng với kế toán tổng, mở kèm chi nhánh Phổ Quang.
     expect(pages.filter((i) => isBranchItem(i.id)).map((i) => i.href)).toEqual([
       "/employees-management?branch=PQ01",
-      "/invoices-v2?branch=PQ01",
+      "/invoices-finance?branch=PQ01",
       "/invoice-debts-finance?branch=PQ01",
       "/cashflow-management?branch=PQ01",
       "/journal-entries-finance?branch=PQ01",
@@ -323,8 +323,8 @@ describe("useV2ShellNavSections", () => {
     ];
     const { result } = renderHook(() => useV2ShellNavSections());
     const ids = result.current.flatMap((s) => flattenIds(s.items));
-    expect(ids).toContain("branch:ĐT02:invoices-v2");
-    expect(ids).not.toContain("branch:PQ01:invoices-v2");
+    expect(ids).toContain("branch:ĐT02:invoices-finance");
+    expect(ids).not.toContain("branch:PQ01:invoices-finance");
     expect(result.current.some((s) => s.id === "sec-garage")).toBe(false);
   });
 

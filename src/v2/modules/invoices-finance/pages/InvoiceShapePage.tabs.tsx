@@ -50,7 +50,7 @@ const buildListTab = (
   const {
     t,
     listFilters,
-    view,
+    views,
     setView,
     selected,
     setSelected,
@@ -70,6 +70,7 @@ const buildListTab = (
   } = state;
 
   const listFilter = listFilters[direction];
+  const view = views[direction];
 
   const columns = buildInvoiceColumns(
     view,
@@ -162,7 +163,7 @@ const buildListTab = (
           items: viewModes,
           activeKey: view,
           onSelect: (key) => {
-            if (isInvoiceView(key)) setView(key);
+            if (isInvoiceView(key)) setView(direction, key);
           },
         },
         search: {

@@ -88,6 +88,7 @@
     "e2e:invoice-partner-lines": "node e2e/invoice-partner-lines-v2.e2e.mjs",
     "e2e:invoice-partner-insights": "node e2e/invoice-partner-insights-v2.e2e.mjs",
     "e2e:invoice-pdf-source": "node e2e/invoice-pdf-source-filter.e2e.mjs",
+    "e2e:invoices-finance-table": "node e2e/invoices-finance-table.e2e.mjs",
     "e2e:garage-items": "node e2e/garage-items.e2e.mjs",
     "e2e:chart-of-accounts": "node e2e/chart-of-accounts.e2e.mjs",
     "e2e:garage-cases-v2-status": "node e2e/garage-cases-v2-status.e2e.mjs",

@@ -1,5 +1,4 @@
 import {
-  V2TableDateCell,
   V2Text,
   V2Tooltip,
   headerFilter,
@@ -13,14 +12,13 @@ import {
   type InvoiceRow,
 } from "@/v2/core/invoices";
 import { InvoiceTaxStatusBadge } from "../../molecules/invoice-tax-status-badge";
-import { InvoicePartnerCell } from "../../molecules/invoice-partner-cell";
-import { V2InvoiceNoCell } from "../../molecules/v2-invoice-no-cell";
 import {
   PostingBadgeCell,
   defaultInvoiceT,
   getPostingOptions,
   getTaxStatusOptions,
 } from "./invoiceColumns.helper";
+import { getIdentityInvoiceColumns } from "./invoiceColumns.identity";
 import {
   getDebtInvoiceColumns,
   getMoneyInvoiceColumns,
@@ -40,52 +38,14 @@ export const getBaseInvoiceColumns = (
   const postingOptions = getPostingOptions(t);
 
   return [
-    {
-      key: "invoiceDate",
-      ...headerFilter.date(t("v2.invoices.columns.invoiceDate", "Ngày lập")),
-      size: 120,
-      mobileSlot: "meta",
-      cell: (row) => <V2TableDateCell date={row.invoiceDate} />,
-    },
-    {
-      key: "invoiceNo",
-      ...headerFilter(t("v2.invoices.columns.invoiceNo", "Số / Ký hiệu HĐ"), {
-        showBlankOption: true,
-      }),
-      size: 230,
-      mobileSlot: "title",
-      cell: (row) => (
-        <V2InvoiceNoCell
-          invoice={row}
-          onOpen={() => onOpen(row.id)}
-          onOpenRelated={onOpen}
-        />
-      ),
-    },
-    {
-      key: "partner",
-      ...headerFilter(t("v2.invoices.columns.partner", "Đối tác / MST")),
-      size: 400,
-      mobileSlot: "subtitle",
-      cell: (row) => (
-        <InvoicePartnerCell
-          name={
-            row.partner || (direction === "IN" ? row.sellerName : row.buyerName)
-          }
-          taxCode={
-            row.taxCode ||
-            (direction === "IN" ? row.sellerTaxCode : row.buyerTaxCode)
-          }
-        />
-      ),
-    },
+    ...getIdentityInvoiceColumns(t, onOpen, direction),
     getPdfStatusColumn(t),
     {
       key: "category",
       ...headerFilter(t("v2.invoices.columns.category", "Phân loại"), {
         showBlankOption: true,
       }),
-      size: 200,
+      size: 180,
       mobileSlot: "meta",
       cell: (row) => (
         <V2Text as="span" variant="body-sm" truncate>
@@ -96,7 +56,7 @@ export const getBaseInvoiceColumns = (
     {
       key: "accounting",
       label: t("v2.invoices.columns.accounting", "Tài khoản"),
-      size: 220,
+      size: 200,
       mobileSlot: "hidden",
       cell: (row) => (
         <V2Text as="span" variant="body-sm" truncate>
@@ -116,7 +76,7 @@ export const getBaseInvoiceColumns = (
         t("v2.invoices.columns.taxInvoiceStatus", "Trạng thái HĐ"),
         taxStatusOptions,
       ),
-      size: 150,
+      size: 162,
       mobileSlot: "meta",
       cell: (row) => <InvoiceTaxStatusBadge invoice={row} />,
     },
@@ -126,14 +86,14 @@ export const getBaseInvoiceColumns = (
         t("v2.invoices.columns.posting", "Hạch toán"),
         postingOptions,
       ),
-      size: 140,
+      size: 136,
       mobileSlot: "meta",
       cell: (row) => PostingBadgeCell(row, t),
     },
     {
       key: "branchIds",
       label: t("v2.invoices.columns.branchIds", "Chi nhánh"),
-      size: 170,
+      size: 160,
       mobileSlot: "hidden",
       filter: {
         valueType: ColumnValueType.STATUS,

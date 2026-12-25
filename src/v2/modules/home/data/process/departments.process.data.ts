@@ -24,7 +24,7 @@ export const SALES_PROCESS: SectionProcessDef = {
     {
       id: "invoice",
       status: "available",
-      cards: [{ id: "erp-invoices", v2Id: "invoices-v2", tab: "out" }],
+      cards: [{ id: "erp-invoices", v2Id: "invoices-finance", tab: "out" }],
     },
     {
       id: "afterSales",
@@ -59,7 +59,7 @@ export const PURCHASING_PROCESS: SectionProcessDef = {
     {
       id: "invoice",
       status: "available",
-      cards: [{ id: "erp-invoices", v2Id: "invoices-v2", tab: "in" }],
+      cards: [{ id: "erp-invoices", v2Id: "invoices-finance", tab: "in" }],
     },
     {
       id: "report",

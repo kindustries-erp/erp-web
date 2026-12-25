@@ -21,11 +21,12 @@ const MAX_RELATIONS = 2;
 const HOVER_ACTION =
   "h-5 w-5 shrink-0 p-0 text-muted-fg opacity-0 transition-opacity hover:bg-transparent hover:text-foreground focus-visible:opacity-100 group-hover/invno:opacity-100 [@media(hover:none)]:opacity-100";
 
-/** Ô Số / Ký hiệu hóa đơn V2: số và ký hiệu cùng một hàng, mỗi giá trị có nút copy; hóa đơn liên quan ở dòng dưới. */
+/** Ô Số HĐ V2 (kèm ký hiệu nếu `showSerial`), mỗi giá trị có nút copy; hóa đơn liên quan ở dòng dưới. */
 export const V2InvoiceNoCell: React.FC<V2InvoiceNoCellProps> = ({
   invoice,
   onOpen,
   onOpenRelated,
+  showSerial = true,
 }) => {
   const { t } = useV2Translation();
   const invoiceNo = invoice.invoiceNo?.trim() || "";
@@ -80,7 +81,7 @@ export const V2InvoiceNoCell: React.FC<V2InvoiceNoCellProps> = ({
             className={HOVER_ACTION}
           />
         )}
-        {serialNo && (
+        {showSerial && serialNo && (
           <>
             <V2Tooltip
               content={`${t("v2.invoices.columns.serialNoPrefix", "Ký hiệu")}: ${serialNo}`}

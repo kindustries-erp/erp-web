@@ -1,6 +1,6 @@
 import * as React from "react";
 import { FileClock } from "lucide-react";
-import type { V2ModuleTab } from "@/v2/shared/components";
+import { V2Text, type V2ModuleTab } from "@/v2/shared/components";
 import { v2ColumnPreferencesStorage } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -40,7 +40,7 @@ export interface UseEinvoiceDraftsTabOptions {
   onOpenInvoice: (invoiceId: string) => void;
 }
 
-/** Tab Hóa đơn nháp của `/invoices-v2`: nháp nhập tay và nháp từ chứng từ khác. */
+/** Tab Hóa đơn nháp của `/invoices-finance`: nháp nhập tay và nháp từ chứng từ khác. */
 export function useEinvoiceDraftsTab({
   hasGarage,
   onOpenInvoice,
@@ -118,7 +118,9 @@ export function useEinvoiceDraftsTab({
       return {
         ...data,
         note: isError ? (
-          <span role="alert">{tr("loadFailed")}</span>
+          <V2Text as="span" variant="body-sm" role="alert">
+            {tr("loadFailed")}
+          </V2Text>
         ) : undefined,
       };
     },

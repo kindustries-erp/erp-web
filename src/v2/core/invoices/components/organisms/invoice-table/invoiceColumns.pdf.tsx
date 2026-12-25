@@ -31,7 +31,7 @@ export const getPdfStatusColumn = (
       t("v2.invoices.columns.pdfStatus", "PDF gốc"),
       options,
     ),
-    size: 120,
+    size: 116,
     mobileSlot: "meta",
     cell: (row) => {
       const status = resolveInvoicePdfStatus(row);

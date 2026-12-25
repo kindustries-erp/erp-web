@@ -1,4 +1,4 @@
-// E2E drawer và bảng hóa đơn V2 (/invoices-v2), chỉ đọc: khung hai cột, tab con, tab key cũ,
+// E2E drawer và bảng hóa đơn V2 (/invoices-finance), chỉ đọc: khung hai cột, tab con, tab key cũ,
 // bút toán, chứng từ liên kết, hóa đơn cùng đối tác, lịch sử, menu, quan hệ điều chỉnh/thay thế,
 // số tiền đọc ngang khớp, ghi chú đã loại khỏi tổng, mobile.
 // HĐ mẫu mặc định nằm trên erp_demo; DB khác thì đặt các biến E2E_INVOICE_*_ID.
@@ -43,7 +43,7 @@ const shot = (name) =>
   page.screenshot({ path: `${SHOTS}invoice-drawer-${name}.png` });
 const open = async (id) => {
   await page.goto(
-    `${WEB}/invoices-v2?overlay=${encodeURIComponent(`invoice:${id}`)}`,
+    `${WEB}/invoices-finance?overlay=${encodeURIComponent(`invoice:${id}`)}`,
     { waitUntil: "domcontentloaded" },
   );
   await tab(/Chi tiết hóa đơn/).waitFor({ timeout: 60000 });
@@ -170,7 +170,7 @@ await section("D chiết khấu", async () => {
 });
 
 await section("E bảng", async () => {
-  await page.goto(`${WEB}/invoices-v2?tab=out`, {
+  await page.goto(`${WEB}/invoices-finance?tab=out`, {
     waitUntil: "domcontentloaded",
   });
   await page

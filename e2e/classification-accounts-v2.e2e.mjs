@@ -73,15 +73,29 @@ check("B1 có danh mục với tài khoản riêng", Boolean(own));
 const category = categories.find((c) => c.code === own?.classificationCode);
 const expenseCode = debit(own)?.accountCode;
 
-const entries = async () =>
-  (await call("GET", `${JOURNAL}?page=1&pageSize=200`)).body.items ?? [];
+// Đọc hết các trang: chỉ lấy trang đầu thì chọn nhầm hóa đơn đã có bút toán
+const entries = async () => {
+  const all = [];
+  for (let page = 1; page; ) {
+    const { body } = await call("GET", `${JOURNAL}?page=${page}&pageSize=200`);
+    all.push(...(body.items ?? []));
+    page = body.pagination?.next ?? 0;
+  }
+  return all;
+};
 const used = new Set((await entries()).map((e) => e.sourceId));
-const invoices =
-  (await call("GET", `${INVOICES}?page=1&pageSize=50&direction=IN`)).body
-    .items ?? [];
-const invoice = invoices.find(
-  (i) => i.direction === "IN" && Number(i.totalAmount) > 0 && !used.has(i.id),
-);
+// Hóa đơn mới nhất thường đã có bút toán, nên lần theo từng trang tới khi gặp hóa đơn chưa có
+let invoice;
+for (let page = 1; page && !invoice; ) {
+  const { body } = await call(
+    "GET",
+    `${INVOICES}?page=${page}&pageSize=200&direction=IN`,
+  );
+  invoice = (body.items ?? []).find(
+    (i) => i.direction === "IN" && Number(i.totalAmount) > 0 && !used.has(i.id),
+  );
+  page = body.pagination?.next ?? 0;
+}
 check("B2 có hóa đơn mua chưa có bút toán", Boolean(invoice));
 if (!own || !invoice) process.exit(1);
 const originalCategory = invoice.categoryId ?? null;
@@ -157,7 +171,16 @@ try {
       await call("GET", "/api/v2/chart-of-accounts-management/options")
     ).body.items;
     const moneySide = item.direction === "IN" ? "DEBIT" : "CREDIT";
-    const other = accounts.find((a) => a.accountCode.startsWith("642"));
+    // Quy tắc không nhận tài khoản tổng hợp, nên lấy tài khoản 642 chi tiết nhất
+    const other = accounts.find(
+      (a) =>
+        a.accountCode.startsWith("642") &&
+        !accounts.some(
+          (b) =>
+            b.accountCode !== a.accountCode &&
+            b.accountCode.startsWith(a.accountCode),
+        ),
+    );
     const createdRule = await call("POST", RULES, {
       scope: item.scope,
       direction: item.direction,
@@ -189,18 +212,30 @@ try {
     `${codes(byDefault)} -> ${codes(changed)}`,
   );
 
-  await page.goto(`${WEB}/invoices-v2`, { waitUntil: "domcontentloaded" });
-  await page.getByText("Hóa đơn mua vào", { exact: true }).first().click();
+  await page.goto(
+    `${WEB}/invoices-finance?tab=in&in.q=${encodeURIComponent(invoice.invoiceNo)}`,
+    { waitUntil: "domcontentloaded" },
+  );
   await page
     .locator("table tbody tr:visible")
     .first()
     .waitFor({ timeout: 30000 });
+  // Cột Phân loại chỉ hiện sẵn ở chế độ Kiểm toán / Đối soát
+  await page
+    .locator('button[aria-haspopup="dialog"][aria-label*="hế độ xem"]')
+    .first()
+    .click();
+  await page.getByRole("option", { name: /Kiểm toán/ }).click();
+  await page
+    .locator("table thead th", { hasText: "Phân loại" })
+    .waitFor({ timeout: 20000 });
   await page.screenshot({ path: SHOTS + "ca-invoices.png" });
   const invoiceRow = page
     .locator("table tbody tr:visible")
     .filter({ hasText: category.name })
     .filter({ hasText: invoice.invoiceNo })
     .first();
+  await invoiceRow.waitFor({ timeout: 20000 }).catch(() => {});
   check("D3 bảng hóa đơn hiện phân loại", (await invoiceRow.count()) > 0);
   await invoiceRow.hover();
   await invoiceRow

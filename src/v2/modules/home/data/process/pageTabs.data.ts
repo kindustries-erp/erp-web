@@ -105,7 +105,7 @@ export const PAGE_TABS: Record<string, PageTabDef[]> = {
     },
     { id: "invoiceDrafts", tab: "draft", fallback: "Hóa đơn nháp" },
   ],
-  "invoices-v2": [
+  "invoices-finance": [
     {
       id: "invoiceIn",
       tab: "in",

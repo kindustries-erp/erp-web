@@ -20,7 +20,7 @@ export const VINFAST_PROCESS: SectionProcessDef = {
       id: "handover",
       status: "available",
       cards: [
-        { id: "erp-invoices", v2Id: "invoices-v2", department: "finance" },
+        { id: "erp-invoices", v2Id: "invoices-finance", department: "finance" },
         { id: DAO_TRI_DEBTS_ID, tab: "receivable", department: "finance" },
         { id: DAO_TRI_DEBTS_ID, tab: "payable", department: "finance" },
       ],

@@ -14,7 +14,7 @@ const item = (
   branch: string,
   permission: V2PermissionRequirement = read("invoices"),
 ) => ({
-  id: `branch:${branch}:invoices-v2`,
+  id: `branch:${branch}:invoices-finance`,
   permission,
 });
 
@@ -59,7 +59,7 @@ describe("isBranchNavItemHidden", () => {
   it("mục thường không bị ảnh hưởng", () => {
     expect(
       isBranchNavItemHidden(
-        { id: "invoices-v2", permission: read("invoices") },
+        { id: "invoices-finance", permission: read("invoices") },
         daoTri,
         BRANCHES,
       ),

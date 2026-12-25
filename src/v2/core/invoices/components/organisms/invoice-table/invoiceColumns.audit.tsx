@@ -6,6 +6,7 @@ import {
 } from "@/v2/shared/components";
 import { TableColumnAlign } from "@/v2/shared/types/v2-table";
 import type { InvoiceDirection, InvoiceRow } from "@/v2/core/invoices";
+import { toVatPercent } from "../invoice-items-section/invoiceItems.rule";
 import { VAT_RATE_OPTIONS } from "./invoiceColumns.constants";
 import { defaultInvoiceT, formatInvoiceVatRate } from "./invoiceColumns.helper";
 import type { BuildInvoiceColumnsOptions } from "./invoiceShape.columns";
@@ -23,12 +24,12 @@ export const getAuditInvoiceColumns = (
         t("v2.invoices.columns.vatRate", "Thuế suất"),
         VAT_RATE_OPTIONS,
       ),
-      size: 110,
+      size: 132,
       align: TableColumnAlign.RIGHT,
       mobileSlot: "hidden",
       cell: (row) => (
         <V2Text as="span" variant="body-sm">
-          {formatInvoiceVatRate(row.vatRate, t)}
+          {formatInvoiceVatRate(toVatPercent(row.vatRate ?? null), t)}
         </V2Text>
       ),
     },
@@ -39,7 +40,7 @@ export const getAuditInvoiceColumns = (
             ...headerFilter(
               t("v2.invoices.columns.settlementOrder", "Lệnh thanh toán"),
             ),
-            size: 160,
+            size: 184,
             mobileSlot: "hidden" as const,
             cell: (row: InvoiceRow) => (
               <V2Text as="span" variant="body-sm" truncate>
@@ -50,7 +51,7 @@ export const getAuditInvoiceColumns = (
           {
             key: "licensePlate",
             ...headerFilter(t("v2.invoices.columns.licensePlate", "Biển số")),
-            size: 130,
+            size: 120,
             mobileSlot: "hidden" as const,
             cell: (row: InvoiceRow) => (
               <V2Text as="span" variant="body-sm" truncate>
