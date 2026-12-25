@@ -79,6 +79,8 @@ export interface JournalEntrySibling {
   status: JournalStatus;
   invoiceFlag: number | null;
   totalAmount: number;
+  /** Dòng của bút toán cặp, API chi tiết trả về để vẽ sơ đồ sổ còn lại */
+  lines?: JournalEntryLine[];
 }
 
 export interface JournalEntry {

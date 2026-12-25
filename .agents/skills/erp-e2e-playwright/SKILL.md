@@ -186,3 +186,8 @@ Luồng mới hoặc đổi cách thao tác của người dùng thì script ph�
 - Kịch bản cần hàng không hóa đơn: nhập kho xong gọi `confirmNoInvoice`, lúc dọn thêm `revertNoInvoiceSteps` trước bước hủy phiếu nhập (`garage-stock-helpers.mjs`). Không còn ô chọn "Hóa đơn 1". Đơn mua trong hạn mức được duyệt ngay khi gửi, chỉ cần phát hành.
 - `garage-branch-flow` (29 kiểm tra): ô Chi nhánh của phiếu dịch vụ nằm trong khung "Thông tin khác", phiếu xuất kho nằm ở tab "Tài chính". Chạy một mình vì kịch bản đổi chi nhánh mặc định.
 - Danh sách chứng từ kho xếp theo số phiếu dạng chữ trong cùng ngày; quá 99 phiếu một ngày thì `-107` nằm dưới `-99`. Tìm theo số phiếu trước khi mở dòng.
+
+- Script `garage-entry-pair.e2e.mjs` (`bun run e2e:garage-entry-pair`, 25 kiểm tra, có ghi DB dev/demo, 2026-12-25, KINDU-6337): phiếu nhập của đơn chỉ gõ tên NCC, đo chiều cao ô ở 1600px và 390px, sơ đồ chữ T hai sổ, duyệt và hủy cả cặp, ô tìm hóa đơn. Ảnh sáng, tối, 1366px, 390px ở `e2e/.artifacts/garage-entry-pair/`. Khoảng một phút, tự dọn.
+- Đổi viewport qua ngưỡng điện thoại (640px) làm khung trang dựng lại và đóng drawer: phải mở lại chứng từ. Drawer trên điện thoại không có nút sửa, vào sửa từ menu "Thao tác khác" của thẻ.
+- Nút "Xem chi tiết" trên dòng bảng có hai bản, bản đầu có thể đang ẩn: lấy `.last()` sau khi rê chuột.
+- `posting-flow-finance`: chỉ lấy hóa đơn đầu ra chưa từng có bút toán (đầu vào chưa phân loại chi phí vướng tài khoản tạm). Chạy lại nhiều lần được.

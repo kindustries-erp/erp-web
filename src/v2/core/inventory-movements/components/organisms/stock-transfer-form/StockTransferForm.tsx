@@ -4,7 +4,7 @@ import {
   V2DatePicker,
   V2DrawerFieldGrid,
   V2DrawerInfoGrid,
-  V2Textarea,
+  V2DrawerNoteField,
   type DrawerRowConfig,
   type V2DrawerFieldItem,
 } from "@/v2/shared/components";
@@ -166,13 +166,11 @@ export function StockTransferForm(props: StockTransferFormProps) {
     {
       key: "remarks",
       label: remarksLabel,
-      className: "sm:col-span-2",
       render: () => (
-        <V2Textarea
-          className="min-h-16"
+        <V2DrawerNoteField
           aria-label={remarksLabel}
           value={form.remarks}
-          onChange={(e) => set({ remarks: e.target.value })}
+          onChange={(remarks) => set({ remarks })}
         />
       ),
     },

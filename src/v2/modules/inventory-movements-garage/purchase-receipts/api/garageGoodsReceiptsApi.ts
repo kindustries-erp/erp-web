@@ -58,7 +58,6 @@ export const toGarageGoodsReceipt = (
     ...dto,
     sourceOrderId: dto.garageProcurementOrderId ?? null,
     sourceOrderNo: dto.garageProcurementOrderNo ?? null,
-    sourceOrderTotal: dto.orderTotalAmount ?? null,
     lines: dto.lines?.map((l) => ({
       ...l,
       sourceLineId: l.procurementOrderLineId ?? null,
@@ -83,7 +82,6 @@ export const toGarageGoodsReceiptPayload = (
   paymentStatus: form.paymentStatus,
   remarks: form.remarks.trim() || undefined,
   lines: form.lines.map((l) => ({
-    id: l.id,
     itemCode: l.itemCode.trim() || undefined,
     itemName: l.itemName.trim(),
     unit: l.unit.trim() || GOODS_RECEIPT_DEFAULT_UNIT,

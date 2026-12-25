@@ -43,6 +43,11 @@ export interface GarageGoodsReceiptDto {
   /** Số đơn mua nguồn và tổng tiền đơn (API, chỉ đọc) */
   garageProcurementOrderNo?: string | null;
   orderTotalAmount?: number | null;
+  /** Tiền hàng đặt trên đơn và đã nhập kho theo đơn, không gồm dịch vụ */
+  orderGoodsAmount?: number | null;
+  orderReceivedAmount?: number | null;
+  /** Đơn đã chọn nhà cung cấp từ danh mục, phiếu không chọn lại */
+  orderSupplierPicked?: boolean;
   remarks?: string | null;
   lines?: GarageGoodsReceiptLineDto[];
   createdAt?: string | null;

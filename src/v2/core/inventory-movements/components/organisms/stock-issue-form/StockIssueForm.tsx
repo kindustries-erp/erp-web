@@ -5,7 +5,7 @@ import {
   V2DatePicker,
   V2DrawerFieldGrid,
   V2DrawerInfoGrid,
-  V2Textarea,
+  V2DrawerNoteField,
   V2TextField,
   type DrawerRowConfig,
   type V2DrawerFieldItem,
@@ -97,9 +97,19 @@ export function StockIssueForm(props: StockIssueFormProps) {
         />
       ),
     },
+    ...(props.warehouseField
+      ? [
+          {
+            key: "warehouse",
+            label: warehouseLabel,
+            render: () => props.warehouseField,
+          },
+        ]
+      : []),
     {
       key: "partnerName",
       label: t(`${K}.columns.partnerName`, "Đối tác"),
+      className: "sm:col-span-2",
       render: () => (
         <V2TextField
           viewing={false}
@@ -108,26 +118,17 @@ export function StockIssueForm(props: StockIssueFormProps) {
         />
       ),
     },
-    ...(props.warehouseField
-      ? [
-          {
-            key: "warehouse",
-            label: warehouseLabel,
-            className: "sm:col-span-2",
-            render: () => props.warehouseField,
-          },
-        ]
-      : []),
     {
       key: "remarks",
       label: t(`${K}.columns.remarks`, "Ghi chú"),
-      className: "sm:col-span-2",
+      className: props.warehouseField
+        ? "col-span-full"
+        : "sm:col-span-2 lg:col-span-1",
       render: () => (
-        <V2Textarea
-          className="min-h-16"
+        <V2DrawerNoteField
           aria-label={t(`${K}.columns.remarks`, "Ghi chú")}
           value={form.remarks}
-          onChange={(e) => set("remarks", e.target.value)}
+          onChange={(value) => set("remarks", value)}
         />
       ),
     },

@@ -50,7 +50,6 @@ registerV2ModuleLocale("goodsReceipts", {
       receiptNo: "Số phiếu",
       receiptDate: "Ngày nhập",
       sourceOrderId: "Đơn mua",
-      sourceOrderTotal: "Tổng tiền đơn mua",
       supplierName: "Nhà cung cấp",
       branchName: "Chi nhánh",
       warehouse: "Kho nhập",
@@ -82,6 +81,18 @@ registerV2ModuleLocale("goodsReceipts", {
       generateCode: "Sinh mã mới",
       orderPlaceholder: "Chọn đơn mua đã phát hành",
       supplierFromOrder: "Tự điền theo đơn mua",
+      supplierPlaceholder: "Chọn từ danh mục",
+      supplierNotInCatalog:
+        'Đơn mua ghi "{{name}}", chưa có trong danh mục. Chọn nhà cung cấp để công nợ ghi đúng người.',
+      supplierMissing: "Chọn nhà cung cấp để công nợ ghi đúng người.",
+      supplierRequired: "Chọn nhà cung cấp trước khi nhập kho",
+    },
+    compare: {
+      order: "Đơn mua",
+      elsewhere: "Đã nhận ở phiếu khác",
+      receipt: "Phiếu này",
+      remaining: "Còn chưa nhận",
+      over: "Cao hơn đơn mua",
     },
     delete: {
       title: "Xác nhận xóa phiếu",
@@ -149,7 +160,6 @@ registerV2ModuleLocale("goodsReceipts", {
       receiptNo: "Receipt No",
       receiptDate: "Receipt Date",
       sourceOrderId: "Purchase Order",
-      sourceOrderTotal: "PO Total Amount",
       supplierName: "Supplier",
       branchName: "Branch",
       warehouse: "Warehouse",
@@ -181,6 +191,19 @@ registerV2ModuleLocale("goodsReceipts", {
       generateCode: "Generate code",
       orderPlaceholder: "Select an issued purchase order",
       supplierFromOrder: "Filled from the purchase order",
+      supplierPlaceholder: "Choose from directory",
+      supplierNotInCatalog:
+        'The purchase order says "{{name}}", which is not in the directory. Choose a supplier so the payable goes to the right party.',
+      supplierMissing:
+        "Choose a supplier so the payable goes to the right party.",
+      supplierRequired: "Choose a supplier before receiving",
+    },
+    compare: {
+      order: "Purchase order",
+      elsewhere: "Received on other receipts",
+      receipt: "This receipt",
+      remaining: "Not yet received",
+      over: "Above purchase order",
     },
     delete: {
       title: "Confirm Delete",

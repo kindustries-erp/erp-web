@@ -300,6 +300,7 @@ export const invoicesVi = {
       over: "Vượt {{amount}}",
     },
   },
+  direction: { IN: "Đầu vào", OUT: "Đầu ra" },
   taxStatus: {
     new: "Mới",
     replacement: "Thay thế",

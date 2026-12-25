@@ -17,7 +17,7 @@ export interface FormSectionsProps {
     key: K,
     value: GoodsReceiptFormValue[K],
   ) => void;
-  /** Có cấu hình thì phiếu gắn đơn mua: chọn đơn, NCC/chi nhánh/tổng đơn chỉ đọc */
+  /** Có cấu hình thì phiếu gắn đơn mua: chọn đơn, NCC/chi nhánh chỉ đọc */
   sourceOrder?: GoodsReceiptSourceOrderLoader;
   onPickOrder?: (orderId: string | null) => void;
   /** Phiếu đã lưu kèm đơn mua: không đổi đơn */

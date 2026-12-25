@@ -12,7 +12,20 @@ export interface GoodsReceiptFieldMeta {
 /** Trường chỉ có khi phiếu gắn đơn mua (module cấu hình `sourceOrder`) */
 export const GOODS_RECEIPT_ORDER_FIELD_KEYS: ReadonlySet<
   keyof GoodsReceiptFormValue
-> = new Set(["sourceOrderId", "sourceOrderTotal"]);
+> = new Set(["sourceOrderId"]);
+
+/** Ghi chú lấp phần còn lại của hàng cuối trên lưới bốn cột */
+export const goodsReceiptRemarksClass = (
+  hasOrder: boolean,
+  hasWarehouse: boolean,
+): string => {
+  if (hasOrder) {
+    return hasWarehouse
+      ? "sm:col-span-2 lg:col-span-3"
+      : "sm:col-span-2 lg:col-span-4";
+  }
+  return hasWarehouse ? "sm:col-span-2 lg:col-span-1" : "sm:col-span-2";
+};
 
 export const GOODS_RECEIPT_FIELD_META: GoodsReceiptFieldMeta[] = [
   {
@@ -38,21 +51,17 @@ export const GOODS_RECEIPT_FIELD_META: GoodsReceiptFieldMeta[] = [
     key: "supplierName",
     labelKey: "v2.goodsReceipts.columns.supplierName",
     defaultLabel: "Nhà cung cấp",
-  },
-  {
-    key: "totalAmount",
-    labelKey: "v2.goodsReceipts.columns.totalAmount",
-    defaultLabel: "Tổng tiền",
-  },
-  {
-    key: "sourceOrderTotal",
-    labelKey: "v2.goodsReceipts.columns.sourceOrderTotal",
-    defaultLabel: "Tổng tiền đơn mua",
+    className: "sm:col-span-2",
   },
   {
     key: "branchName",
     labelKey: "v2.goodsReceipts.columns.branchName",
     defaultLabel: "Chi nhánh",
+  },
+  {
+    key: "totalAmount",
+    labelKey: "v2.goodsReceipts.columns.totalAmount",
+    defaultLabel: "Tổng tiền",
   },
   {
     key: "warehouseId",

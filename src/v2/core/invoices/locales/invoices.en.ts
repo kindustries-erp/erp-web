@@ -306,6 +306,7 @@ export const invoicesEn = {
       over: "Over by {{amount}}",
     },
   },
+  direction: { IN: "Input", OUT: "Output" },
   taxStatus: {
     new: "New",
     replacement: "Replacement",

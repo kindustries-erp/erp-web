@@ -1,5 +1,5 @@
 import {
-  V2Textarea,
+  V2DrawerNoteField,
   V2TextField,
   type V2DrawerFieldItem,
 } from "@/v2/shared/components";
@@ -206,11 +206,9 @@ export function buildOrderEditFields(
       label: t("v2.procurement.fields.remarks", "Ghi chú"),
       className: "sm:col-span-2",
       render: () => (
-        <V2Textarea
-          className={cn("min-h-20", V2_DRAWER_FOCUS_RING_CLASS)}
+        <V2DrawerNoteField
           value={form.remarks}
-          rows={2}
-          onChange={(e) => setField("remarks", e.target.value)}
+          onChange={(value) => setField("remarks", value)}
         />
       ),
     },

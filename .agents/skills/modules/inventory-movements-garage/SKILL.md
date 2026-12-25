@@ -75,7 +75,7 @@ src/v2/modules/inventory-movements-garage/
 
 - Ô `branchName` trên phiếu nhập Garage đổi từ ô text sang `ProcurementBranchPicker` (import từ `@/v2/core/procurement` barrel), `clearable`. Form lưu cả `branchId` và `branchName`.
 - Tối đa 1 chi nhánh; để trống = nhóm tồn kho không chi nhánh.
-- Vị trí: row chi nhánh nằm **sau NCC, trước tổng tiền** (thứ tự hiện tại: Số phiếu, Ngày nhập, Đơn mua, NCC, Chi nhánh, Tổng tiền, Tổng tiền đơn mua, Ghi chú) (`GoodsReceiptFormSections.fields.config.ts`, `GoodsReceiptFormSections.tsx`).
+- Vị trí: row chi nhánh nằm **sau NCC, trước tổng tiền** (thứ tự hiện tại: Số phiếu, Ngày nhập, Đơn mua, NCC, Chi nhánh, Tổng tiền, Kho nhập, Ghi chú) (`GoodsReceiptFormSections.fields.config.ts`, `GoodsReceiptFormSections.tsx`).
 - Payload (`toGarageGoodsReceiptPayload`): gửi `branchId` và `branchName` là `null` khi rỗng để xóa chi nhánh cũ khi sửa.
 - Picker dùng react-query: test render form phải bọc `QueryClientProvider` (`GoodsReceiptFormSections.test.tsx`).
 - Test: `api/garageGoodsReceiptsPayload.test.ts`.
@@ -95,7 +95,7 @@ src/v2/modules/inventory-movements-garage/
 
 - **Bắt buộc đơn mua**: field "Đơn mua" (`sourceOrderId`) là combobox `GoodsReceiptOrderPicker` (molecule trong core, có tìm kiếm trên server). Core không import core procurement: danh sách đơn đi qua `config.sourceOrder.search(term)` (Garage cấp `searchGarageReceiptOrders`: PO `ISSUED` chưa `FULL`).
 - Chọn đơn: `useGoodsReceiptDrawerData.pickOrder` gọi `config.sourceOrder.load(id)` rồi `applyGoodsReceiptPrefill` (điền NCC, chi nhánh, dòng còn lại, `maxQty`, số đơn, tổng đơn). Bỏ chọn: `clearGoodsReceiptSourceOrder`. Lỗi đơn (`notIssued`/`fullyReceived`/`noLines`) qua `describeSourceOrderError` (dùng chung với `?fromOrder=`).
-- **NCC, chi nhánh chỉ đọc** khi module cấu hình `sourceOrder` (không còn nhập tay); "Tổng tiền" = tổng dòng nhận (chỉ đọc) và thêm "Tổng tiền đơn mua" chỉ đọc (`sourceOrderTotal`, từ response `orderTotalAmount`). `sourceOrderNo`/`sourceOrderTotal` chỉ để hiển thị, không gửi API.
+- **NCC, chi nhánh chỉ đọc** khi module cấu hình `sourceOrder`, trừ khi đơn chỉ gõ tên NCC (xem mục KINDU-6337 cuối file). "Tổng tiền" = tổng dòng nhận (chỉ đọc). `sourceOrderNo` chỉ để hiển thị, không gửi API.
 - Phiếu đã lưu có đơn thì khóa không đổi đơn (`orderLocked`). Phiếu cũ không có đơn vẫn mở được; khi sửa phải gắn đơn vì `sourceOrderId` bắt buộc.
 - **Title drawer**: `title` = mã phiếu (hoặc "Thêm mới" khi chưa có mã), `titleExtra` = `GoodsReceiptStatusBadge` ngay cạnh (hiện cả khi tạo mới), `subtitle` = chế độ (Chi tiết/Chỉnh sửa). Đã bỏ dòng "Trạng thái" trong thông tin phiếu.
 - Test: `GoodsReceiptOrderPicker.test.tsx`, `goodsReceipt.test.ts`, `GoodsReceiptFormSections.test.tsx`, `garageGoodsReceiptSourceOrder.test.ts`; E2E mục I trong `e2e/garage-procurement.e2e.mjs`.
@@ -202,3 +202,12 @@ Trang `/garage-stock-balances` có thêm hai tab, chỉ hiện khi có quyền `
 - **Thẻ kho:** dòng `TRANSFER*` không cộng vào tổng nhập và tổng xuất, hiện riêng ở "Điều chuyển (đến trừ đi)". Dòng chuyển ngăn hóa đơn hiện tên theo `documentType`, số phiếu không bấm được vì không có phiếu riêng.
 - **Khung phiếu** (KINDU-6302): sáu phiếu kho và mua hàng mở từ bên phải, thông tin chung hai hàng đầu cột trái bằng `V2DrawerInfoGrid`. Phiếu nhập đã lưu có theo dõi hóa đơn thì thêm cột phải ("Hóa đơn của phiếu", phần bù); phiếu xuất, điều chuyển, chi tiết chứng từ dùng một cột. Quy tắc chung: skill `standardize-drawer`, `references/v2-drawer.md` mục 2.0.
 - E2E `e2e:garage-receipt-invoice`, có trang HTML ảnh.
+
+## Bố cục ô, ghi chú, NCC và số so với đơn (2026-12-25, KINDU-6337)
+
+- **Ghi chú** dùng `V2DrawerNoteField` (shared molecule): cao một dòng như ô khác, gõ dài thì tự cao tới bốn dòng rồi cuộn. Áp cho phiếu nhập, xuất, điều chuyển, đơn mua, đề nghị mua.
+- **Chiều cao ô**: 32px trên máy tính, 40px trên điện thoại, lấy từ `V2_FIELD_SIZE_CLASS`; nút cạnh ô (sinh mã) dùng `V2_FIELD_ICON_BUTTON_CLASS` (`shared/utils/v2FieldSize.ts`). `V2ReadValue` đã theo cùng cỡ.
+- **NCC**: đơn mua chỉ gõ tên thì hiện banner nhắc và ô chọn NCC từ danh mục; chưa chọn thì nút Nhập kho khóa kèm lý do (`isReceiptSupplierMissing`), vẫn lưu nháp được.
+- **So với đơn**: chỉ còn một ô Tổng tiền. Nhận không đủ thì hiện dòng "Đơn mua / Đã nhận ở phiếu khác / Phiếu này / Còn chưa nhận" (`compareReceiptWithOrder`, `GoodsReceiptOrderCompare`), chỉ tính dòng hàng.
+- Payload dòng không gửi `id` (API từ chối trường lạ). Trước đó sửa phiếu nháp rồi lưu hoặc nhập kho bị lỗi 400.
+- Phiếu điều chỉnh kho mới có màn xem, chưa có form nhập.

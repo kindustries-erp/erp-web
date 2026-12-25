@@ -66,11 +66,15 @@ export function ProcurementSupplierPicker({
   value,
   label,
   viewing,
+  placeholder,
+  clearable = true,
   onChange,
 }: {
   value: string | null;
   label: string;
   viewing: boolean;
+  placeholder?: string;
+  clearable?: boolean;
   onChange: (supplierId: string | null, supplierName: string) => void;
 }) {
   const { t } = useV2Translation();
@@ -84,12 +88,13 @@ export function ProcurementSupplierPicker({
   return (
     <V2Combobox
       aria-label={t("v2.procurement.fields.supplier", "Nhà cung cấp")}
+      placeholder={placeholder}
       options={options.data ?? []}
       loading={options.isFetching}
       value={value}
       fallbackLabel={label || undefined}
       onSearchChange={setSearch}
-      clearable
+      clearable={clearable}
       onValueChange={(v) => {
         const picked = options.data?.find((o) => o.value === v);
         onChange(v, picked?.label ?? "");

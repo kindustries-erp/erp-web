@@ -9,9 +9,12 @@ import type { GoodsReceiptKeys } from "./api/goodsReceiptKeys";
 /** Dữ liệu điền sẵn cho phiếu nhập mới khi lập từ một đơn mua */
 export interface GoodsReceiptPrefill {
   sourceOrderId: string;
-  /** Số và tổng tiền của đơn mua, hiển thị chỉ đọc trên phiếu */
+  /** Số đơn mua, hiển thị chỉ đọc trên phiếu */
   sourceOrderNo?: string;
-  sourceOrderTotal?: number;
+  /** Tiền hàng đặt trên đơn và tiền hàng đã nhận ở các phiếu trước, theo giá đơn (không gồm dịch vụ) */
+  orderGoodsAmount?: number;
+  orderReceivedAmount?: number;
+  /** Rỗng khi đơn mua chỉ gõ tên nhà cung cấp: người lập phiếu phải chọn trong danh mục */
   supplierId: string;
   supplierName: string;
   branchId: string;

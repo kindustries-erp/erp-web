@@ -351,9 +351,19 @@ try {
   );
   await pickFrom("Kho", SHOP_NAME);
   // Bảng vẫn liệt kê mã hết hàng, nên chỉ xét mã có tồn trong kho này
-  const only = ((await (await filtered).json()).items ?? []).filter(
-    (row) => Number(row.qtyOnHand) !== 0,
-  );
+  // Mã thử có thể nằm ngoài trang đầu, nên đọc hết các trang theo đúng bộ lọc màn hình vừa gửi
+  const url = new URL((await filtered).url());
+  const only = [];
+  url.searchParams.set("pageSize", "200");
+  for (let pageNo = 1, total = 1; (pageNo - 1) * 200 < total; pageNo++) {
+    url.searchParams.set("page", String(pageNo));
+    const part = await call("GET", `${url.pathname}${url.search}`);
+    total = part.d?.pagination?.total ?? part.d?.total ?? 0;
+    only.push(
+      ...(part.d?.items ?? []).filter((row) => Number(row.qtyOnHand) !== 0),
+    );
+    if (pageNo === 1) console.log(`     tổng ${total} mã trong bảng`);
+  }
   check(
     "C1 lọc theo kho xưởng chỉ còn mã thử, tồn 4",
     only.length === 1 &&

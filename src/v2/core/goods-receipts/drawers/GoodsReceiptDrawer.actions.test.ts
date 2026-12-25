@@ -58,6 +58,22 @@ describe("buildGoodsReceiptActions", () => {
     ]);
   });
 
+  it("chưa chọn nhà cung cấp: vẫn lưu nháp được, nút Nhập kho mờ kèm lý do", () => {
+    const postBlockedReason = "Chọn nhà cung cấp trước khi nhập kho";
+    const [, draft, receive] = buildGoodsReceiptActions(
+      base({ postBlockedReason }),
+    );
+    expect(draft.disabled).toBe(false);
+    expect(receive).toMatchObject({
+      disabled: true,
+      disabledReason: postBlockedReason,
+    });
+    const [view] = buildGoodsReceiptActions(
+      base({ viewing: true, canPost: true, postBlockedReason }),
+    );
+    expect(view.disabled).toBe(true);
+  });
+
   it("phiếu đã nhập kho chỉ còn Hoàn nhập, mờ kèm lý do khi hàng đã dùng", () => {
     const ok = buildGoodsReceiptActions(
       base({ viewing: true, canCancel: true }),

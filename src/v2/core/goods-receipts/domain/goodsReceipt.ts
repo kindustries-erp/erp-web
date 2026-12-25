@@ -42,8 +42,11 @@ export interface GoodsReceiptRecord {
   sourceOrderId?: string | null;
   /** Số đơn mua nguồn (chỉ đọc) */
   sourceOrderNo?: string | null;
-  /** Tổng tiền đơn mua nguồn (chỉ đọc) */
-  sourceOrderTotal?: number | null;
+  /** Tiền hàng đặt trên đơn và đã nhập kho theo đơn (chỉ đọc); phiếu đã nhập kho thì gồm cả phiếu này */
+  orderGoodsAmount?: number | null;
+  orderReceivedAmount?: number | null;
+  /** Đơn mua đã chọn nhà cung cấp từ danh mục */
+  orderSupplierPicked?: boolean;
   /** Phiếu đã nhập kho còn hoàn nhập được (hàng chưa xuất/điều chỉnh); chỉ họ có kiểm tra này mới trả */
   reversible?: boolean;
   /** Lý do chưa hoàn nhập được */
@@ -68,9 +71,12 @@ export interface GoodsReceiptFormValue {
   remarks: string;
   /** Id đơn mua nguồn; rỗng nếu không nhập từ đơn mua */
   sourceOrderId: string;
-  /** Số và tổng tiền đơn mua nguồn: chỉ để hiển thị, không gửi API */
+  /** Số đơn và tiền hàng của đơn mua nguồn: chỉ để hiển thị, không gửi API */
   sourceOrderNo: string;
-  sourceOrderTotal: string;
+  orderGoodsAmount: number | null;
+  orderReceivedAmount: number;
+  /** Nhà cung cấp lấy theo đơn mua nên không chọn trên phiếu */
+  supplierFromOrder: boolean;
   lines: GoodsReceiptFormLine[];
 }
 
@@ -91,7 +97,9 @@ export const emptyGoodsReceiptForm = (): GoodsReceiptFormValue => ({
   remarks: "",
   sourceOrderId: "",
   sourceOrderNo: "",
-  sourceOrderTotal: "",
+  orderGoodsAmount: null,
+  orderReceivedAmount: 0,
+  supplierFromOrder: false,
   lines: [],
 });
 
@@ -101,7 +109,8 @@ export const applyGoodsReceiptPrefill = (
   prefill: {
     sourceOrderId: string;
     sourceOrderNo?: string;
-    sourceOrderTotal?: number;
+    orderGoodsAmount?: number;
+    orderReceivedAmount?: number;
     supplierId: string;
     supplierName: string;
     branchId: string;
@@ -112,8 +121,9 @@ export const applyGoodsReceiptPrefill = (
   ...form,
   sourceOrderId: prefill.sourceOrderId,
   sourceOrderNo: prefill.sourceOrderNo ?? "",
-  sourceOrderTotal:
-    prefill.sourceOrderTotal == null ? "" : String(prefill.sourceOrderTotal),
+  orderGoodsAmount: prefill.orderGoodsAmount ?? null,
+  orderReceivedAmount: prefill.orderReceivedAmount ?? 0,
+  supplierFromOrder: Boolean(prefill.supplierId),
   supplierId: prefill.supplierId,
   supplierName: prefill.supplierName,
   branchId: prefill.branchId,
@@ -143,8 +153,9 @@ export const toGoodsReceiptForm = (
   remarks: data.remarks ?? "",
   sourceOrderId: data.sourceOrderId ?? "",
   sourceOrderNo: data.sourceOrderNo ?? "",
-  sourceOrderTotal:
-    data.sourceOrderTotal == null ? "" : String(data.sourceOrderTotal),
+  orderGoodsAmount: data.orderGoodsAmount ?? null,
+  orderReceivedAmount: data.orderReceivedAmount ?? 0,
+  supplierFromOrder: data.orderSupplierPicked ?? false,
   lines:
     data.lines?.map((l) => ({
       id: l.id,
@@ -171,7 +182,9 @@ export const clearGoodsReceiptSourceOrder = (
   ...form,
   sourceOrderId: "",
   sourceOrderNo: "",
-  sourceOrderTotal: "",
+  orderGoodsAmount: null,
+  orderReceivedAmount: 0,
+  supplierFromOrder: false,
   supplierId: "",
   supplierName: "",
   branchId: "",

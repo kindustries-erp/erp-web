@@ -1372,9 +1372,9 @@ await step(
       (await dialog.getByText(poRecv.orderNo, { exact: true }).count()) > 0,
     );
     check(
-      "I2 hiện Tổng tiền đơn mua",
-      (await dialog.getByText("Tổng tiền đơn mua", { exact: true }).count()) >
-        0,
+      "I2 chỉ còn một ô Tổng tiền",
+      (await dialog.getByText("Tổng tiền", { exact: true }).count()) === 1 &&
+        (await dialog.getByText("Tổng tiền đơn mua").count()) === 0,
     );
     check(
       "I2 không còn dòng Trạng thái trong thông tin phiếu",
@@ -1456,8 +1456,11 @@ await step(
       (await dialog.getByText("NCC E2E", { exact: true }).count()) > 0,
     );
     check(
-      "I3 chọn đơn mua: Tổng tiền đơn mua hiện 100",
-      (await dialog.getByText(/100\s*₫/).count()) > 0,
+      "I3 nhận đủ theo đơn: một ô Tổng tiền 100, không có dòng so sánh",
+      (await dialog
+        .locator("input")
+        .evaluateAll((els) => els.some((el) => el.value === "100"))) &&
+        (await dialog.getByText("Còn chưa nhận").count()) === 0,
     );
     check(
       "I3 Badge Nháp có ngay khi tạo mới",

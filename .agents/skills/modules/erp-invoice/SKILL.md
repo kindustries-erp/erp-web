@@ -561,3 +561,8 @@ Plan: `erp-api/.agents/plans/einvoice-drafts-finance/implementation_plan.md`. AP
 - Phần garage: module V2 không import nhau nên `src/v2/app/composition/InvoicesGaragePage.tsx` ghép `GarageCaseEinvoicePickModal` và hộp nháp của phiếu vào `InvoiceShapePage` qua prop `GarageEinvoice`. Route phải dùng `InvoicesGaragePage`, dùng thẳng `InvoiceShapePage` thì mất mục "Từ phiếu garage".
 - Mở PDF base64 ở tab mới: `src/v2/shared/utils/v2PdfTab.ts`.
 - Test: `bunx vitest --run src/v2/app/composition src/v2/modules/invoices-finance einvoice`; E2E `bun run e2e:invoice-drafts` (chặn POST tạo nháp ở trình duyệt, không tạo nháp thật).
+
+## Ô tìm trong cửa sổ chọn chứng từ, nhãn chiều hóa đơn (2026-12-25, KINDU-6337)
+
+- `V2LinkPickerModal` nhận `searchPlaceholder` và bật ô tìm trên bảng. Hóa đơn tìm theo số, đối tác, MST; đơn mua và đơn bán tìm theo số hoặc đối tác. Từ khóa đổi thì về trang 1.
+- `InvoiceDirectionBadge` (`core/invoices/components/molecules`): đầu vào nền vàng mũi tên vào, đầu ra viền xanh lá mũi tên ra. Dùng nhãn này ở mọi chỗ hiện chiều hóa đơn.

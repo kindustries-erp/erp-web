@@ -54,6 +54,16 @@ export function useJournalEntryDrawer(props: JournalEntryDrawerProps) {
     () => new Map((branches.data ?? []).map((b) => [b.value, b.label])),
     [branches.data],
   );
+  const accountInfo = React.useMemo(
+    () =>
+      new Map(
+        (accounts.data ?? []).map((a) => [
+          a.id,
+          { code: a.accountCode, name: a.accountName },
+        ]),
+      ),
+    [accounts.data],
+  );
   // Tài khoản mẹ đã tách không hạch toán tay được; vẫn giữ nếu dòng đang trỏ tới
   const accountOptions = React.useMemo(() => {
     const used = new Set(initial.lines.map((line) => line.accountId));
@@ -99,6 +109,7 @@ export function useJournalEntryDrawer(props: JournalEntryDrawerProps) {
     setForm: (patch: Partial<JournalEntryFormValue>) =>
       setFormState((current) => ({ ...current, ...patch })),
     accounts: accountOptions,
+    accountInfo,
     branchNames,
     error,
     submit: () => {

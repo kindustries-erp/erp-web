@@ -19,6 +19,7 @@ export * from "./components/organisms/pending-receipt-lines-table";
 export * from "./components/organisms/receipt-invoice-actions";
 export * from "./components/organisms/receipt-invoice-document-modal";
 export * from "./domain/goodsReceipt";
+export * from "./domain/goodsReceiptOrderAmounts";
 export * from "./domain/goodsReceiptConstants";
 export * from "./domain/goodsReceiptLine";
 export * from "./domain/goodsReceiptRules";

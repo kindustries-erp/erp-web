@@ -117,13 +117,16 @@ export function StockVoucherDetailDrawer({
             ? t("v2.stockTransfers.route", "Tuyến chuyển")
             : t("v2.inventoryMovements.columns.partnerName", "Đối tác"),
           value: data.partnerName || "—",
-          className: "col-span-2",
+          className: isTransfer ? "col-span-2" : undefined,
         },
         {
           key: "remarks",
           label: t("v2.inventoryMovements.columns.remarks", "Ghi chú"),
           value: data.remarks || "—",
-          className: "col-span-full",
+          className:
+            isTransfer || (data.remarks?.length ?? 0) > 40
+              ? "col-span-full"
+              : undefined,
         },
       ]
     : [];

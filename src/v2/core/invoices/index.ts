@@ -20,6 +20,7 @@ export * from "./components/molecules/invoice-money-cell";
 export * from "./components/molecules/invoice-adjustment-cell";
 export * from "./components/molecules/invoice-excluded-note";
 export * from "./components/molecules/invoice-tax-status-badge";
+export * from "./components/molecules/invoice-direction-badge";
 export * from "./components/organisms/invoice-related-section";
 export * from "./components/organisms/invoice-amount-section";
 export * from "./components/molecules/invoice-unmatch-modal";
