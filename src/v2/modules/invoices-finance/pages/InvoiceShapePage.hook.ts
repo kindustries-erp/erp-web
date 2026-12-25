@@ -5,7 +5,6 @@ import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
-import { resetV2TableUrl } from "@/v2/shared/utils/v2TableUrl";
 import {
   readV2ViewState,
   type V2ViewPresetState,
@@ -16,20 +15,13 @@ import {
   type InvoiceDetailTabKey,
   type InvoiceDirection,
   type InvoiceView,
-  type TaxTab,
 } from "@/v2/core/invoices";
 import { useInvoiceBranchesQuery } from "../api/queries/useInvoiceBranchesQuery";
 import { useInvoiceDetailQuery } from "../api/queries/useInvoiceDetailQuery";
 import { DETAIL_PREFIX } from "../components/organisms/invoice-shape-overlays";
-import {
-  TAX_TABS,
-  getViewModes,
-  invoiceTableId,
-} from "./InvoiceShapePage.constants";
+import { useInvoiceListFilter } from "../hooks/useInvoiceListFilter";
+import { getViewModes, invoiceTableId } from "./InvoiceShapePage.constants";
 import { useInvoicePageActions } from "./useInvoicePageActions";
-
-const toTaxTab = (key?: string): TaxTab =>
-  TAX_TABS.some((tab) => tab.key === key) ? (key as TaxTab) : "all";
 
 const toInvoiceView = (saved: V2ViewPresetState): InvoiceView => {
   const custom = saved.customViews.find((v) => v.key === saved.activeKey);
@@ -57,18 +49,15 @@ export const useInvoiceShapePage = () => {
     action: V2ErpAction.DELETE,
   });
 
-  const [saved] = React.useState(() => readV2ViewState(invoiceTableId("IN")));
-  const [taxTab, setTaxTab] = React.useState<TaxTab>(() =>
-    toTaxTab(saved.filterKey),
-  );
+  const inFilter = useInvoiceListFilter("in");
+  const outFilter = useInvoiceListFilter("out");
   const [view, setView] = React.useState<InvoiceView>(() =>
-    toInvoiceView(saved),
+    toInvoiceView(readV2ViewState(invoiceTableId("IN"))),
   );
   const [selected, setSelected] = React.useState<string[]>([]);
   /** Chiều hóa đơn của các dòng đang chọn, quyết định tài khoản gợi ý khi gán phân loại */
   const [selectedDirection, setSelectedDirection] =
     React.useState<InvoiceDirection>("IN");
-  const [resetCount, setResetCount] = React.useState(0);
   const [detailMode, setDetailMode] = React.useState<InvoiceDetailMode>("view");
   const [detailTab, setDetailTab] = React.useState<InvoiceDetailTabKey>("info");
   const [compareIds, setCompareIds] = React.useState<string[] | null>(null);
@@ -93,12 +82,9 @@ export const useInvoiceShapePage = () => {
     }
   }, [detailId]);
 
-  const changeTaxTab = (key: string) => {
-    setTaxTab(toTaxTab(key));
+  const changeListFilter = (direction: InvoiceDirection, key: string) => {
     setSelected([]);
-    resetV2TableUrl("in");
-    resetV2TableUrl("out");
-    setResetCount((count) => count + 1);
+    (direction === "IN" ? inFilter : outFilter).setListFilter(key);
   };
 
   const openDetail = (
@@ -116,14 +102,13 @@ export const useInvoiceShapePage = () => {
 
   return {
     t,
-    taxTab,
+    listFilters: { IN: inFilter.listFilter, OUT: outFilter.listFilter },
     view,
     setView,
     selected,
     setSelected,
     selectedDirection,
     setSelectedDirection,
-    resetCount,
     overlay,
     detailId,
     renderDrawers: drawerSlots.renderSlots,
@@ -132,7 +117,7 @@ export const useInvoiceShapePage = () => {
     branchOptions,
     branchMap,
     viewModes: getViewModes(t),
-    changeTaxTab,
+    changeListFilter,
     openDetail,
     detailMode,
     detailTab,

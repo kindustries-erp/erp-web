@@ -124,6 +124,27 @@ describe("buildInvoiceColumns", () => {
     expect(keys).toContain("overpaidAmount");
   });
 
+  it("cột PDF gốc có ở mọi chế độ xem và hiện theo file thật, không theo nguồn", () => {
+    for (const view of ["overview", "audit", "tax"] as const)
+      expect(
+        buildInvoiceColumns(view, vi.fn()).filter((c) => c.key === "pdfStatus"),
+      ).toHaveLength(1);
+    const cell = column("pdfStatus").cell;
+    render(
+      <>
+        {cell?.({ ...sampleRow, pdfStatus: "AVAILABLE", pdfSource: null }, 0)}
+        {cell?.(
+          { ...sampleRow, pdfStatus: "FAILED", pdfError: "Captcha sai" },
+          1,
+        )}
+        {cell?.(sampleRow, 2)}
+      </>,
+    );
+    expect(screen.getByText("Đã có")).toBeInTheDocument();
+    expect(screen.getByTitle("Captcha sai")).toHaveTextContent("Tải lỗi");
+    expect(screen.getByText("Chưa có")).toBeInTheDocument();
+  });
+
   it("cột trạng thái lọc được hóa đơn đã hủy", () => {
     const options = column("taxInvoiceStatus").filter?.filterOptions;
     expect(options).toContainEqual({ value: "6", label: "Đã hủy" });

@@ -3,8 +3,8 @@ import type { InvoiceDirection } from "@/v2/core/invoices";
 
 type Translate = (key: string, fallback?: string) => string;
 
-/** Nhóm lọc loại hóa đơn thuế (nằm trong popover chế độ xem) */
-export const getTaxTabs = (t: Translate): V2FilterGroupItem[] => [
+/** Các mục của popover "Bộ lọc" trên danh sách hóa đơn, chọn một mục mỗi lần */
+export const getListFilters = (t: Translate): V2FilterGroupItem[] => [
   { key: "all", label: t("v2.invoices.taxTabs.all", "Tất cả") },
   { key: "new", label: t("v2.invoices.taxTabs.new", "Mới") },
   {
@@ -15,11 +15,15 @@ export const getTaxTabs = (t: Translate): V2FilterGroupItem[] => [
     key: "adjustment",
     label: t("v2.invoices.taxTabs.adjustment", "Điều chỉnh"),
   },
+  {
+    key: "pdf-available",
+    label: t("v2.invoices.taxTabs.pdfAvailable", "Đã có PDF gốc"),
+  },
+  {
+    key: "pdf-missing",
+    label: t("v2.invoices.taxTabs.pdfMissing", "Chưa có PDF gốc"),
+  },
 ];
-
-export const TAX_TABS: V2FilterGroupItem[] = getTaxTabs(
-  (_k, fallback) => fallback ?? _k,
-);
 
 export const getViewModes = (t: Translate) => [
   {

@@ -13,6 +13,7 @@ import {
   type InvoiceRow,
 } from "@/v2/core/invoices";
 import { InvoiceTaxStatusBadge } from "../../molecules/invoice-tax-status-badge";
+import { InvoicePartnerCell } from "../../molecules/invoice-partner-cell";
 import { V2InvoiceNoCell } from "../../molecules/v2-invoice-no-cell";
 import {
   PostingBadgeCell,
@@ -24,6 +25,7 @@ import {
   getDebtInvoiceColumns,
   getMoneyInvoiceColumns,
 } from "./invoiceColumns.money";
+import { getPdfStatusColumn } from "./invoiceColumns.pdf";
 import type { BuildInvoiceColumnsOptions } from "./invoiceShape.columns";
 
 export const getBaseInvoiceColumns = (
@@ -50,7 +52,7 @@ export const getBaseInvoiceColumns = (
       ...headerFilter(t("v2.invoices.columns.invoiceNo", "Số / Ký hiệu HĐ"), {
         showBlankOption: true,
       }),
-      size: 170,
+      size: 230,
       mobileSlot: "title",
       cell: (row) => (
         <V2InvoiceNoCell
@@ -63,29 +65,21 @@ export const getBaseInvoiceColumns = (
     {
       key: "partner",
       ...headerFilter(t("v2.invoices.columns.partner", "Đối tác / MST")),
-      size: 280,
+      size: 400,
       mobileSlot: "subtitle",
       cell: (row) => (
-        <div className="flex flex-col leading-tight">
-          <V2Text as="span" variant="body-sm" weight="medium" truncate>
-            {row.partner ||
-              (direction === "IN" ? row.sellerName : row.buyerName) ||
-              "—"}
-          </V2Text>
-          <V2Text
-            as="span"
-            variant="caption"
-            color="muted"
-            className="font-mono"
-            truncate
-          >
-            {row.taxCode ||
-              (direction === "IN" ? row.sellerTaxCode : row.buyerTaxCode) ||
-              "—"}
-          </V2Text>
-        </div>
+        <InvoicePartnerCell
+          name={
+            row.partner || (direction === "IN" ? row.sellerName : row.buyerName)
+          }
+          taxCode={
+            row.taxCode ||
+            (direction === "IN" ? row.sellerTaxCode : row.buyerTaxCode)
+          }
+        />
       ),
     },
+    getPdfStatusColumn(t),
     {
       key: "category",
       ...headerFilter(t("v2.invoices.columns.category", "Phân loại"), {

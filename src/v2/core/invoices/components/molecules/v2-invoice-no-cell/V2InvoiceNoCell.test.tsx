@@ -26,7 +26,10 @@ describe("V2InvoiceNoCell", () => {
     fireEvent.click(screen.getByRole("button", { name: "0001234" }));
     expect(onOpen).toHaveBeenCalledTimes(2);
 
-    expect(screen.getByText("1C26TGA")).toBeInTheDocument();
+    const serial = screen.getByText("1C26TGA");
+    expect(serial.closest(".flex")).toContainElement(
+      screen.getByRole("button", { name: "0001234" }),
+    );
     expect(
       screen.getByRole("button", { name: "Copy Số HĐ" }),
     ).toBeInTheDocument();

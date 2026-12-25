@@ -13,6 +13,7 @@ export * from "./domain/rules/gdtCaptchaSolver";
 export * from "./api/invoiceCoreApi";
 export * from "./api/linkSources/linkSourceDto";
 export * from "./components/molecules/v2-invoice-no-cell";
+export * from "./components/molecules/invoice-partner-cell";
 export * from "./components/molecules/invoice-computed-amount";
 export * from "./components/molecules/invoice-relation-line";
 export * from "./components/molecules/invoice-money-cell";

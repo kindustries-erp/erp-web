@@ -1,5 +1,4 @@
 import {
-  V2Badge,
   V2TableText,
   V2Text,
   headerFilter,
@@ -8,11 +7,7 @@ import {
 import { TableColumnAlign } from "@/v2/shared/types/v2-table";
 import type { InvoiceDirection, InvoiceRow } from "@/v2/core/invoices";
 import { VAT_RATE_OPTIONS } from "./invoiceColumns.constants";
-import {
-  defaultInvoiceT,
-  formatInvoiceVatRate,
-  getPdfSourceOptions,
-} from "./invoiceColumns.helper";
+import { defaultInvoiceT, formatInvoiceVatRate } from "./invoiceColumns.helper";
 import type { BuildInvoiceColumnsOptions } from "./invoiceShape.columns";
 
 export const getAuditInvoiceColumns = (
@@ -20,7 +15,6 @@ export const getAuditInvoiceColumns = (
   options: BuildInvoiceColumnsOptions = {},
 ): V2Column<InvoiceRow>[] => {
   const t = options.t ?? defaultInvoiceT;
-  const pdfSourceOptions = getPdfSourceOptions(t);
 
   return [
     {
@@ -66,36 +60,6 @@ export const getAuditInvoiceColumns = (
           },
         ]
       : []),
-    {
-      key: "pdfSource",
-      ...headerFilter.select(
-        t("v2.invoices.columns.pdfSource", "PDF gốc"),
-        pdfSourceOptions,
-      ),
-      size: 160,
-      mobileSlot: "hidden",
-      cell: (row) => {
-        if (!row.pdfSource) {
-          return (
-            <V2Text as="span" variant="body-sm" color="muted">
-              —
-            </V2Text>
-          );
-        }
-        const opt = pdfSourceOptions.find((o) => o.value === row.pdfSource);
-        const variant =
-          row.pdfSource === "failed"
-            ? "destructive"
-            : row.pdfSource === "provider_original"
-              ? "success"
-              : "outline";
-        return (
-          <V2Badge variant={variant} title={row.pdfError ?? undefined}>
-            {opt?.label ?? row.pdfSource}
-          </V2Badge>
-        );
-      },
-    },
     {
       key: "note",
       ...headerFilter(t("v2.invoices.columns.note", "Ghi chú")),

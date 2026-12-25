@@ -25,7 +25,7 @@ import {
   buildInvoiceDirectionChipStats,
   buildInvoiceOverviewChipStats,
 } from "./InvoiceShapePage.chip";
-import { getTaxTabs, invoiceTableId } from "./InvoiceShapePage.constants";
+import { getListFilters, invoiceTableId } from "./InvoiceShapePage.constants";
 import type { InvoiceShapePageState } from "./InvoiceShapePage.hook";
 
 /** Tab Tổng quan gắn query dữ liệu dashboard của module */
@@ -49,15 +49,14 @@ const buildListTab = (
 ): V2ModuleTab<InvoiceRow> => {
   const {
     t,
-    taxTab,
+    listFilters,
     view,
     setView,
     selected,
     setSelected,
     setSelectedDirection,
     openCompare,
-    resetCount,
-    changeTaxTab,
+    changeListFilter,
     openDetail,
     canUpdate,
     canDelete,
@@ -69,6 +68,8 @@ const buildListTab = (
     setDeleteTarget,
     openConfig,
   } = state;
+
+  const listFilter = listFilters[direction];
 
   const columns = buildInvoiceColumns(
     view,
@@ -113,10 +114,14 @@ const buildListTab = (
     tone: direction === "IN" ? "warning" : "success",
     ...buildInvoiceDirectionChipStats(direction, stats, t),
     kind: "list",
-    resetKey: String(resetCount),
+    resetKey: listFilter,
     initialQuery: { pageSize: 20 },
     useData: (query) => {
-      const { excluded, ...data } = useInvoiceList(direction, taxTab, query);
+      const { excluded, ...data } = useInvoiceList(
+        direction,
+        listFilter,
+        query,
+      );
       return {
         ...data,
         note: excluded?.count ? (
@@ -147,10 +152,10 @@ const buildListTab = (
       onRowClick: (row) => openDetail(row.id, "view", "info"),
       toolbar: {
         filterGroup: {
-          title: t("v2.invoices.taxTabs.title", "Loại hóa đơn thuế"),
-          items: getTaxTabs(t),
-          activeKey: taxTab,
-          onChange: changeTaxTab,
+          title: t("v2.invoices.taxTabs.title", "Bộ lọc"),
+          items: getListFilters(t),
+          activeKey: listFilter,
+          onChange: (key) => changeListFilter(direction, key),
           allKey: "all",
         },
         viewModes: {
