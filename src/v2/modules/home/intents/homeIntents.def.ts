@@ -3,7 +3,7 @@ import type { HomeIntentDef } from "./homeIntent.type";
 const ACCOUNTING = ["accounting"];
 const GARAGE = ["garage"];
 const BOTH = ["accounting", "garage"];
-const INVOICES = { id: "erp-invoices", v2Id: "invoices-v2" };
+const INVOICES = { id: "erp-invoices", v2Id: "invoices-finance" };
 const STATEMENTS = { id: "cashflow-management", tab: "bank" };
 const JOURNAL_PENDING = { id: "journal-entries-finance", tab: "pending" };
 const GARAGE_REQUESTS = { id: "garage-procurement", tab: "requests" };

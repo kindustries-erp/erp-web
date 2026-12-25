@@ -78,7 +78,7 @@ export const accountingGuideEn = {
     ],
     notes: ["A category without a rule cannot produce automatic entries."],
   },
-  "journal-entry": {
+  "journal-entries-finance": {
     purpose:
       "The general journal: create entries from invoices and cashflow, check them, then approve.",
     steps: [
@@ -90,7 +90,6 @@ export const accountingGuideEn = {
       "An entry can be approved only when total debit equals total credit.",
       "If a kind of transaction has no posting rule, add one in Posting rules first.",
       "A source mismatch means the source document changed after the entry was created.",
-      "Old entries stay on the General journal page in the menu, for viewing only.",
     ],
   },
   "financial-statements-finance": {

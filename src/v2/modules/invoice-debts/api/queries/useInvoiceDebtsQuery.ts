@@ -4,19 +4,32 @@ import type { V2ModuleListData } from "@/v2/shared/components/templates/v2-modul
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import type {
   InvoiceDebt,
+  InvoiceDebtFlag,
   InvoiceDebtPartnerType,
 } from "../../domain/entities/invoiceDebt";
-import { invoiceDebtsV2Api, type PartnerDebtScope } from "../invoiceDebtsApi";
+import {
+  invoiceDebtsV2Api,
+  type LedgerDebtScope,
+  type PartnerDebtScope,
+} from "../invoiceDebtsApi";
 import { invoiceDebtsKeys } from "./invoiceDebtsKeys";
 
 export function useInvoiceDebtsQuery(
   query: V2TableQuery,
   partnerType: InvoiceDebtPartnerType,
   onError?: (error: unknown) => void,
+  invoiceFlag: InvoiceDebtFlag = "",
+  groupLinks = false,
 ): V2ModuleListData<InvoiceDebt> {
   const result = useQuery({
-    queryKey: invoiceDebtsKeys.list(partnerType, query),
-    queryFn: () => invoiceDebtsV2Api.list(query, partnerType),
+    queryKey: invoiceDebtsKeys.list(
+      partnerType,
+      query,
+      invoiceFlag,
+      groupLinks,
+    ),
+    queryFn: () =>
+      invoiceDebtsV2Api.list(query, partnerType, invoiceFlag, groupLinks),
     placeholderData: keepPreviousData,
     staleTime: 30_000,
   });
@@ -65,5 +78,17 @@ export const usePartnerDebtInvoicesQuery = (
         pageSize,
       ),
     enabled: Boolean(scope?.taxCode),
+    placeholderData: keepPreviousData,
+  });
+
+/** Sổ chi tiết 131/331 của một đối tác; phân trang ở server. */
+export const usePartnerLedgerLinesQuery = (
+  scope: LedgerDebtScope,
+  page: number,
+  pageSize: number,
+) =>
+  useQuery({
+    queryKey: invoiceDebtsKeys.ledger(scope, page, pageSize),
+    queryFn: () => invoiceDebtsV2Api.ledgerLines(scope, page, pageSize),
     placeholderData: keepPreviousData,
   });

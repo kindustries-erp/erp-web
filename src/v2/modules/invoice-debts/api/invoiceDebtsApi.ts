@@ -11,11 +11,14 @@ import { toSummaryKeysParam } from "@/v2/shared/utils/toSummaryKeysParam";
 import { toFetchOptionsResult } from "@/v2/shared/utils/v2FetchOptionsAdapter";
 import {
   debtDirection,
+  type InvoiceDebtFlag,
   type InvoiceDebtPartnerType,
 } from "../domain/entities/invoiceDebt";
 import type {
   InvoiceDebtColumnOptionsDto,
   InvoiceDebtListResultDto,
+  LedgerDebtLinesResultDto,
+  PendingInvoiceListResultDto,
 } from "./dtos/invoiceDebt.dto";
 
 export const INVOICE_DEBTS_BASE = "/api/v2/invoice-debts-finance";
@@ -28,8 +31,12 @@ const json = (value: Record<string, unknown>) =>
 export const toInvoiceDebtsListParams = (
   query: V2TableQuery,
   partnerType: InvoiceDebtPartnerType,
+  invoiceFlag: InvoiceDebtFlag = "",
+  groupLinks = false,
 ) => ({
   partner_type: partnerType,
+  invoice_flag: invoiceFlag || undefined,
+  group_links: groupLinks ? "1" : undefined,
   page: query.page,
   pageSize: query.pageSize,
   search: query.search?.trim() || undefined,
@@ -47,6 +54,13 @@ export const toInvoiceDebtsListParams = (
   summary_keys: toSummaryKeysParam(query),
 });
 
+/** Đối tác trên sổ cái: khóa `id` của dòng trong danh sách, kèm bộ lọc Y đang chọn. */
+export interface LedgerDebtScope {
+  partnerKey: string;
+  partnerType: InvoiceDebtPartnerType;
+  invoiceFlag: InvoiceDebtFlag;
+}
+
 export interface PartnerDebtScope {
   taxCode: string;
   partnerType: InvoiceDebtPartnerType;
@@ -59,22 +73,76 @@ const toScopeParams = (scope: PartnerDebtScope) => ({
 
 /** Công nợ V2. Chi nhánh đang xem do `v2HttpClient` gắn vào header, không truyền ở đây. */
 export const invoiceDebtsV2Api = {
-  list: async (query: V2TableQuery, partnerType: InvoiceDebtPartnerType) => {
+  list: async (
+    query: V2TableQuery,
+    partnerType: InvoiceDebtPartnerType,
+    invoiceFlag: InvoiceDebtFlag = "",
+    groupLinks = false,
+  ) => {
     const { data } = await v2HttpClient.get<InvoiceDebtListResultDto>(
       INVOICE_DEBTS_BASE,
-      { params: toInvoiceDebtsListParams(query, partnerType) },
+      {
+        params: toInvoiceDebtsListParams(
+          query,
+          partnerType,
+          invoiceFlag,
+          groupLinks,
+        ),
+      },
+    );
+    return data;
+  },
+  /** Số dư chờ hóa đơn: hàng mua (SUPPLIER) hoặc doanh thu (CUSTOMER). */
+  pendingInvoices: async (
+    query: Pick<V2TableQuery, "page" | "pageSize" | "search">,
+    partnerType: InvoiceDebtPartnerType,
+  ) => {
+    const { data } = await v2HttpClient.get<PendingInvoiceListResultDto>(
+      `${INVOICE_DEBTS_BASE}/pending-invoices`,
+      {
+        params: {
+          partner_type: partnerType,
+          page: query.page,
+          pageSize: query.pageSize,
+          search: query.search?.trim() || undefined,
+        },
+      },
+    );
+    return data;
+  },
+  /** Sổ chi tiết 131/331 của một đối tác, mới nhất trước. */
+  ledgerLines: async (
+    scope: LedgerDebtScope,
+    page: number,
+    pageSize: number,
+  ) => {
+    const { data } = await v2HttpClient.get<LedgerDebtLinesResultDto>(
+      `${INVOICE_DEBTS_BASE}/ledger-lines`,
+      {
+        params: {
+          partner_type: scope.partnerType,
+          partner_key: scope.partnerKey,
+          invoice_flag: scope.invoiceFlag || undefined,
+          page,
+          pageSize,
+        },
+      },
     );
     return data;
   },
   options: async (
     params: V2FetchOptionsParams,
     partnerType: InvoiceDebtPartnerType,
+    invoiceFlag: InvoiceDebtFlag = "",
+    groupLinks = false,
   ) => {
     const { data } = await v2HttpClient.get<InvoiceDebtColumnOptionsDto>(
       `${INVOICE_DEBTS_BASE}/column-options`,
       {
         params: {
           partner_type: partnerType,
+          invoice_flag: invoiceFlag || undefined,
+          group_links: groupLinks ? "1" : undefined,
           column: params.columnKey,
           search: params.search || undefined,
           page: params.pageParam,

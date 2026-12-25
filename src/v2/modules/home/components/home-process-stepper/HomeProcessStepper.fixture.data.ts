@@ -25,11 +25,7 @@ export const PROCESS_STEPS_FIXTURE: HomeProcessStepView[] = [
     desc: "Dựng bút toán rồi duyệt.",
     status: "available",
     cards: [
-      card(
-        "journal-entries-finance:pending",
-        "Nhật ký chung (v2)",
-        BookOpenCheck,
-      ),
+      card("journal-entries-finance:pending", "Nhật ký chung", BookOpenCheck),
       card("opex", "Chi phí vận hành"),
     ],
   },

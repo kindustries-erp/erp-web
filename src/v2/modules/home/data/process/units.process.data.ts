@@ -1,6 +1,7 @@
+import { DAO_TRI_DEBTS_ID } from "./pageTabs.data";
 import type { SectionProcessDef } from "./sectionProcess.type";
 
-/** Quy trình con của đơn vị VinFast (chi nhánh Đào Trí): hiện chỉ có sổ phụ tùng. */
+/** Quy trình con của đơn vị VinFast (chi nhánh Đào Trí): sổ phụ tùng, hóa đơn và công nợ theo sổ cái. */
 export const VINFAST_PROCESS: SectionProcessDef = {
   group: "vinfast",
   sectionId: "sec-vinfast",
@@ -19,7 +20,9 @@ export const VINFAST_PROCESS: SectionProcessDef = {
       id: "handover",
       status: "available",
       cards: [
-        { id: "erp-invoices", v2Id: "invoices-v2", department: "finance" },
+        { id: "erp-invoices", v2Id: "invoices-finance", department: "finance" },
+        { id: DAO_TRI_DEBTS_ID, tab: "receivable", department: "finance" },
+        { id: DAO_TRI_DEBTS_ID, tab: "payable", department: "finance" },
       ],
     },
   ],

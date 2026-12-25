@@ -65,7 +65,7 @@ let get: ReturnType<typeof vi.spyOn>;
 let post: ReturnType<typeof vi.spyOn>;
 
 const renderDrafts = () => {
-  window.history.replaceState(null, "", "/invoices-v2?tab=drafts");
+  window.history.replaceState(null, "", "/invoices-finance?tab=drafts");
   render(
     <QueryClientProvider
       client={
@@ -86,7 +86,7 @@ const openMenu = async (code: string, item: string) => {
 const type = (label: string | RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
-describe("Tab Hóa đơn nháp của /invoices-v2", () => {
+describe("Tab Hóa đơn nháp của /invoices-finance", () => {
   beforeEach(() => {
     permission.allowed = true;
     vi.spyOn(viewportHook, "useViewport").mockReturnValue({

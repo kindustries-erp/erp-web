@@ -4,6 +4,12 @@ import type { V2SummaryMetric } from "@/v2/shared/types/v2-table";
 
 export type InvoiceDirection = "IN" | "OUT";
 export type TaxTab = "all" | "new" | "replacement" | "adjustment";
+
+/** Mục trong popover "Bộ lọc" của danh sách: loại hóa đơn thuế hoặc tình trạng PDF gốc */
+export type InvoiceListFilter = TaxTab | "pdf-available" | "pdf-missing";
+
+/** Trạng thái PDF theo file thật, API tính (`pdfStatus` của `GET /api/v2/invoices`) */
+export type InvoicePdfStatus = "AVAILABLE" | "FAILED" | "MISSING";
 export type PostingStatus = "POSTED" | "PENDING" | "UNPOSTED";
 export type InvoiceView = "overview" | "audit" | "tax";
 export type InvoiceDetailMode = "view" | "edit";
@@ -166,6 +172,7 @@ export interface InvoiceRow {
   originalPdfStatus?: string | null;
   /** Nguồn PDF gốc: provider_original, manual_upload, failed; rỗng = chưa có */
   pdfSource?: string | null;
+  pdfStatus?: InvoicePdfStatus | null;
   pdfError?: string | null;
   providerCode?: string | null;
   lookupUrl?: string | null;
@@ -251,6 +258,7 @@ export interface InvoiceDto {
   settlementOrder?: string | null;
   licensePlate?: string | null;
   pdfSource?: string | null;
+  pdfStatus?: InvoicePdfStatus | null;
   pdfError?: string | null;
   providerCode?: string | null;
   lookupUrl?: string | null;

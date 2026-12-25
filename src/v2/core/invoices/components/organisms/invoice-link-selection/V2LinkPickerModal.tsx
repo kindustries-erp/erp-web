@@ -14,6 +14,8 @@ export interface V2LinkPickerModalProps<T extends { id: string }> {
   open: boolean;
   onClose: () => void;
   title: string;
+  /** Gợi ý trong ô tìm trên bảng */
+  searchPlaceholder: string;
   emptyLabel: string;
   loadErrorLabel: string;
   tableId: string;
@@ -34,6 +36,7 @@ export function V2LinkPickerModal<T extends { id: string }>({
   open,
   onClose,
   title,
+  searchPlaceholder,
   emptyLabel,
   loadErrorLabel,
   tableId,
@@ -88,6 +91,7 @@ export function V2LinkPickerModal<T extends { id: string }>({
         initialQuery={{ page: picker.page, pageSize: picker.pageSize }}
         onQueryChange={picker.onTableQueryChange}
         columns={allColumns}
+        toolbar={{ search: { placeholder: searchPlaceholder } }}
         getRowKey={(row) => row.id}
         loading={picker.loading}
         emptyLabel={picker.failed ? loadErrorLabel : emptyLabel}

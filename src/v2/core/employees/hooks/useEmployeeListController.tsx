@@ -75,7 +75,7 @@ export function useEmployeeListController(config: EmployeeModuleConfig) {
   }, [tableId, viewVisibility]);
 
   const branches = useEmployeeBranchOptionsQuery(api, keys);
-  const scope = useEmployeeBranchScope(branches.data);
+  const scope = useEmployeeBranchScope();
   const { departmentOptions, employmentTypeOptions } = useEmployeeCatalogQuery(
     api,
     keys,

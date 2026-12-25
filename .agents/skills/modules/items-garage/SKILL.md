@@ -46,3 +46,7 @@ Gợi ý mã hàng từ danh mục garage cho bảng dòng chứng từ. Ghi nh�
 ## Mã tự đặt và gia công ngoài (GCN) (2026-12-22)
 - Tạo mới: Loại đứng đầu và bắt buộc, không có ô Mã hàng vì server tự đặt mã theo loại khi lưu (`creating`). Sửa: có ô Mã hàng, mã và tên bắt buộc.
 - Loại DV có ô tick "Gia công ngoài (GCN)" (`isOutsourced`); đổi sang loại khác thì hook bỏ cờ. Bảng hiện `DV · GCN`.
+
+## Món chỉ có trên hóa đơn (2026-12-24, KINDU-6215)
+
+Trang danh mục gửi `invoiceOnly=include` (`toGarageItemsListParams`) để quản lý cả món `HD-…`; ô chọn mã hàng (`listGarageItemOptions`) không gửi nên API ẩn các món này.

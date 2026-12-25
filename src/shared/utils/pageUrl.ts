@@ -85,7 +85,7 @@ export const ALL_PAGE_KEYS: PageKey[] = [
   "custom-fields",
   "customers-v2",
   "suppliers-v2",
-  "invoices-v2",
+  "invoices-finance",
   "audit-logs-v2",
   "admin-dashboard-v2",
   "home",
@@ -110,7 +110,9 @@ const LEGACY_SLUGS: Record<string, PageKey> = {
   // Alias tiện ích cho các module V2
   "erp-customers-v2": "customers-v2",
   "erp-suppliers-v2": "suppliers-v2",
-  "erp-invoices-v2": "invoices-v2",
+  "erp-invoices-v2": "invoices-finance",
+  // URL cũ của hóa đơn V2, đổi theo tên module
+  "invoices-v2": "invoices-finance",
   "erp-activity-logs-v2": "audit-logs-v2",
   "admin-audit-logs": "audit-logs-v2",
   // URL cũ của trang người dùng V1, đã thay bằng module V2 users-management

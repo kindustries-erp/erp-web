@@ -131,7 +131,7 @@ const branchItems = (branch: string): V2ShellNavItemDef[] => {
       read(V2ErpResource.EMPLOYEES),
     ),
     item(
-      "invoices-v2",
+      "invoices-finance",
       "v2.nav.items.branchInvoices",
       "Hóa đơn",
       ReceiptText,
@@ -447,6 +447,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
             fallback: "Hoạt động garage (legacy)",
             icon: Car,
             href: "/garage-cases-legacy",
+            adminOnly: true,
             permission: {
               collection: V2ErpResource.GARAGE,
               action: V2ErpAction.READ,
@@ -525,6 +526,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
             fallback: "Thu chi garage (legacy)",
             icon: Wallet,
             href: "/garage-cashflow-legacy",
+            adminOnly: true,
             permission: {
               collection: V2ErpResource.GARAGE_CASHFLOW,
               action: V2ErpAction.READ,
@@ -553,6 +555,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
             fallback: "Chi phí vận hành Garage (legacy)",
             icon: Receipt,
             href: "/garage-opex-legacy",
+            adminOnly: true,
             permission: {
               collection: V2ErpResource.GARAGE,
               action: V2ErpAction.READ,
@@ -564,6 +567,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
             fallback: "Công nợ garage (legacy)",
             icon: Users,
             href: "/garage-debts-legacy",
+            adminOnly: true,
             permission: {
               collection: V2ErpResource.GARAGE_DEBTS,
               action: V2ErpAction.READ,
@@ -726,12 +730,13 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         },
       },
       {
-        id: "invoices-v2",
+        id: "invoices-finance",
+        isV2: true,
         hiddenWhenBranchRestricted: V2ErpResource.INVOICES,
         labelKey: "v2.nav.items.invoicesV2",
         fallback: "Hóa đơn điện tử (v2)",
         icon: ReceiptText,
-        href: "/invoices-v2",
+        href: "/invoices-finance",
         adminOnly: true,
         permission: {
           collection: V2ErpResource.INVOICES,
@@ -763,18 +768,6 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         },
       },
       {
-        id: "journal-entry",
-        hiddenWhenBranchRestricted: V2ErpResource.JOURNAL_ENTRIES,
-        labelKey: "v2.nav.items.journal",
-        fallback: "Nhật ký chung",
-        icon: FileText,
-        href: "/journal-entry",
-        permission: {
-          collection: V2ErpResource.JOURNAL_ENTRIES,
-          action: V2ErpAction.READ,
-        },
-      },
-      {
         id: "settings-accounts",
         labelKey: "v2.nav.items.accounts",
         fallback: "Hệ thống tài khoản",
@@ -788,8 +781,8 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
       {
         id: "journal-entries-finance",
         hiddenWhenBranchRestricted: V2ErpResource.JOURNAL_ENTRIES,
-        labelKey: "v2.nav.items.journalV2",
-        fallback: "Nhật ký chung (v2)",
+        labelKey: "v2.nav.items.journal",
+        fallback: "Nhật ký chung",
         icon: FileText,
         href: "/journal-entries-finance",
         permission: {

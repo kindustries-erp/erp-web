@@ -202,6 +202,16 @@ describe("URL nhân viên (employees-management)", () => {
     );
   });
 
+  it("URL cũ của hóa đơn V2 mở /invoices-finance, giữ tab và tham số", () => {
+    for (const slug of ["/invoices-v2", "/erp-invoices-v2"]) {
+      const out = pathToPage(slug, "?tab=out&out.status=new&branch=PQ01");
+      expect(out?.page).toBe("invoices-finance");
+      expect(out?.tab).toBe("out");
+      expect(out?.searchParams.get("branch")).toBe("PQ01");
+    }
+    expect(pageToPath("invoices-finance")).toBe("/invoices-finance");
+  });
+
   it("URL cũ /erp-users của trang V1 vẫn mở trang users V2", () => {
     expect(pathToPage("/erp-users", "")?.page).toBe("users-management");
     expect(pathToPage("/users-management", "")?.page).toBe("users-management");

@@ -61,6 +61,12 @@ export interface SpreadsheetGridProps {
   onHideCols?: () => void;
   onUnhideCols?: () => void;
   onUnhideAt?: (axis: HiddenAxis, index: number) => void;
+  /** Ctrl+-: xóa các dòng hoặc cột đang chọn. */
+  onDeleteRows?: () => void;
+  onDeleteCols?: () => void;
+  /** Ctrl+Shift++: chèn thêm dòng hoặc cột. */
+  onInsertRows?: () => void;
+  onInsertCols?: () => void;
   /** Shift+F2: thêm/sửa ghi chú ô đang chọn. */
   onEditNote?: () => void;
   onApplyFilter: (col: number, values: string[] | null) => void;
@@ -118,6 +124,7 @@ export const SpreadsheetGrid: React.FC<SpreadsheetGridProps> = (props) => {
           drop={grid.headerDrag.drop}
           hiddenCols={grid.hiddenCols}
           onUnhideAt={(col) => props.onUnhideAt?.("col", col)}
+          evalMap={props.evalMap}
           onHeaderMouseDown={grid.headerDrag.startColHeader}
           onStartResize={grid.startColResize}
           onAutoFit={grid.autoFitCol}

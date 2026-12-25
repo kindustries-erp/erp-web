@@ -34,7 +34,7 @@ describe("useV2PageBranchScope", () => {
   afterEach(() => window.history.replaceState(null, "", "/"));
 
   it("không có ?branch= và không bị giới hạn: toàn công ty, không tải danh sách chi nhánh", () => {
-    window.history.replaceState(null, "", "/invoices-v2");
+    window.history.replaceState(null, "", "/invoices-finance");
     const { result } = renderHook(() => useV2PageBranchScope("invoices"), {
       wrapper,
     });
@@ -47,7 +47,7 @@ describe("useV2PageBranchScope", () => {
   });
 
   it("?branch=PQ01 khóa trang theo Phổ Quang và bỏ khóa được", async () => {
-    window.history.replaceState(null, "", "/invoices-v2?branch=PQ01");
+    window.history.replaceState(null, "", "/invoices-finance?branch=PQ01");
     const { result } = renderHook(() => useV2PageBranchScope("invoices"), {
       wrapper,
     });
@@ -60,7 +60,7 @@ describe("useV2PageBranchScope", () => {
     auth.effectivePermissions = [
       { collection: "invoices", actions: ["read"], branchIds: ["id-dt"] },
     ];
-    window.history.replaceState(null, "", "/invoices-v2?branch=PQ01");
+    window.history.replaceState(null, "", "/invoices-finance?branch=PQ01");
     const { result } = renderHook(() => useV2PageBranchScope("invoices"), {
       wrapper,
     });
@@ -79,7 +79,7 @@ describe("useV2PageBranchScope", () => {
         branchIds: ["id-dt", "id-pq"],
       },
     ];
-    window.history.replaceState(null, "", "/invoices-v2");
+    window.history.replaceState(null, "", "/invoices-finance");
     const { result } = renderHook(() => useV2PageBranchScope("invoices"), {
       wrapper,
     });

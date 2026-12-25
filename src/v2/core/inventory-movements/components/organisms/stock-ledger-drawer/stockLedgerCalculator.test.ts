@@ -79,6 +79,7 @@ describe("stockLedgerCalculator", () => {
       totalOutQty: 15,
       totalOutValue: 2250,
       totalAdjustedQty: 0,
+      totalTransferQty: 0,
       finalBalanceQty: 5,
       finalBalanceValue: 750,
     });
@@ -111,8 +112,49 @@ describe("stockLedgerCalculator", () => {
       totalOutQty: 15,
       totalOutValue: 2000,
       totalAdjustedQty: 0,
+      totalTransferQty: 0,
       finalBalanceQty: 5,
       finalBalanceValue: 1000,
+    });
+  });
+
+  it("để điều chuyển ngoài tổng nhập và tổng xuất, các tổng vẫn cộng ra tồn cuối", () => {
+    const row = (
+      id: string,
+      transactionType: string,
+      qtyIn: number,
+      qtyOut: number,
+      day: number,
+    ): StockTransactionRow => ({
+      id,
+      transactionDate: `2026-02-0${day}T08:00:00Z`,
+      transactionType,
+      documentType: "X",
+      documentId: id,
+      qtyIn,
+      qtyOut,
+      unitCost: 100,
+    });
+    const receipt = row("nhap", "RECEIPT", 10, 0, 1);
+    const out = row("chuyen-di", "TRANSFER_OUT", 0, 3, 2);
+    const into = row("chuyen-den", "TRANSFER_IN", 3, 0, 3);
+    const issue = row("xuat", "ISSUE", 0, 5, 4);
+
+    const all = calculateStockLedger([issue, into, out, receipt]).totals;
+    expect(all).toMatchObject({
+      totalInQty: 10,
+      totalOutQty: 5,
+      totalTransferQty: 0,
+      finalBalanceQty: 5,
+    });
+
+    // Thẻ của một kho chỉ có chiều đi
+    const one = calculateStockLedger([issue, out, receipt]).totals;
+    expect(one).toMatchObject({
+      totalInQty: 10,
+      totalOutQty: 5,
+      totalTransferQty: -3,
+      finalBalanceQty: 2,
     });
   });
 

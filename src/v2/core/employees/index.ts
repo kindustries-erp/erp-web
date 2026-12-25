@@ -43,4 +43,3 @@ export * from "./drawers/EmployeeImportDrawer";
 export * from "./employees.config.type";
 export * from "./hooks/useEmployeeListController";
 export * from "./hooks/useEmployeeBranchScope";
-export * from "./domain/employeeBranchScope";

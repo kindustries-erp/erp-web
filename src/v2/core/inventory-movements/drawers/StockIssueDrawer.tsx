@@ -1,15 +1,17 @@
 import {
   V2AlertBanner,
   V2AlertBannerTone,
-  V2ConfirmModal,
+  V2DrawerLayout,
   V2DrawerSize,
   V2StandardDrawer,
-  V2Text,
-  V2Textarea,
 } from "@/v2/shared/components";
 import { StockVoucherStatusBadge } from "../components/molecules/stock-voucher-badges";
-import { StockIssueForm } from "../components/organisms/stock-issue-form";
+import {
+  StockIssueForm,
+  StockIssueWarehouseField,
+} from "../components/organisms/stock-issue-form";
 import { buildStockIssueActions } from "./StockIssueDrawer.actions";
+import { StockIssueConfirmModal } from "./StockIssueDrawer.confirm";
 import {
   useStockIssueDrawer,
   type StockIssueDrawerProps,
@@ -20,8 +22,7 @@ const K = "v2.inventoryMovements.issue";
 /** Drawer phiếu xuất kho: tạo, sửa nháp, ghi sổ, hủy và xóa nháp. Phiếu sinh từ phiếu dịch vụ chỉ xem và ghi sổ */
 export function StockIssueDrawer(props: StockIssueDrawerProps) {
   const state = useStockIssueDrawer(props);
-  const { t, detail, confirm } = state;
-  const cancelling = confirm === "cancel";
+  const { t, detail } = state;
 
   return (
     <>
@@ -40,7 +41,9 @@ export function StockIssueDrawer(props: StockIssueDrawerProps) {
         titleExtra={
           detail ? <StockVoucherStatusBadge status={detail.status} /> : null
         }
-        size={V2DrawerSize.XL}
+        layout={V2DrawerLayout.ONE_COLUMN}
+        enableFullscreen
+        size={V2DrawerSize.LG}
         loading={state.loading}
         confirmOnClose={state.dirty && !state.viewing}
         actions={buildStockIssueActions(state, props.onClose)}
@@ -66,52 +69,29 @@ export function StockIssueDrawer(props: StockIssueDrawerProps) {
               detail?.status === "DRAFT" ? detail.pendingReason : null
             }
             pendingItemCodes={detail?.pendingItemCodes}
+            warehouseField={
+              props.config.warehouses && (
+                <StockIssueWarehouseField
+                  warehouses={props.config.warehouses}
+                  keys={props.config.keys}
+                  t={t}
+                  value={state.form.warehouseId ?? ""}
+                  viewing={state.viewing && !state.choosingWarehouse}
+                  onRequestChange={
+                    state.canSetWarehouse && !state.busy
+                      ? state.chooseWarehouse
+                      : undefined
+                  }
+                  disabled={state.busy}
+                  branchId={state.fromSource ? detail?.branchId : undefined}
+                  onChange={state.pickWarehouse}
+                />
+              )
+            }
           />
         </div>
       </V2StandardDrawer>
-      <V2ConfirmModal
-        open={confirm !== null}
-        title={
-          cancelling
-            ? t(`${K}.confirm.cancelTitle`, "Hủy phiếu xuất kho?")
-            : t(`${K}.confirm.deleteTitle`, "Xóa phiếu nháp?")
-        }
-        message={
-          cancelling ? (
-            <div className="space-y-2">
-              <V2Text>
-                {t(
-                  `${K}.confirm.cancelMessage`,
-                  "Hàng đã xuất sẽ được nhập lại kho. Thao tác này không hoàn tác được.",
-                )}
-              </V2Text>
-              <V2Textarea
-                aria-label={t(`${K}.confirm.cancelReason`, "Lý do hủy")}
-                placeholder={t(`${K}.confirm.cancelReason`, "Lý do hủy")}
-                value={state.reason}
-                onChange={(e) => state.setReason(e.target.value)}
-              />
-            </div>
-          ) : (
-            t(
-              `${K}.confirm.deleteMessage`,
-              "Phiếu nháp sẽ bị xóa khỏi danh sách.",
-            )
-          )
-        }
-        confirmLabel={
-          cancelling
-            ? t(`${K}.actions.cancel`, "Hủy phiếu")
-            : t(`${K}.actions.delete`, "Xóa nháp")
-        }
-        cancelLabel={t("v2.common.close", "Đóng")}
-        variant="danger"
-        className="z-[700]"
-        overlayClassName="z-[699]"
-        onConfirm={state.runConfirm}
-        onCancel={state.closeConfirm}
-        onOpenChange={(next) => !next && state.closeConfirm()}
-      />
+      <StockIssueConfirmModal state={state} />
     </>
   );
 }

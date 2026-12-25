@@ -1,5 +1,7 @@
+import type { ReceiptLineInvoice } from "./receiptInvoice";
+
 /** Dòng phụ tùng trong phiếu nhập kho, dùng chung cho mọi họ phiếu nhập */
-export interface GoodsReceiptFormLine {
+export interface GoodsReceiptFormLine extends ReceiptLineInvoice {
   id?: string;
   /** Khóa React ổn định phía client, không gửi lên API */
   clientKey?: string;
@@ -10,7 +12,7 @@ export interface GoodsReceiptFormLine {
   unitCost: string;
   amount: string;
   notes: string;
-  /** Hàng có hóa đơn mua hay không; chỉ họ bật `lineInvoice` mới dùng. Bỏ trống là có. */
+  /** Phiếu cũ khai không có hóa đơn thì là `false`; bỏ trống là chờ hóa đơn. */
   hasInvoice?: boolean;
   /** Id dòng đơn mua nguồn (nếu nhập từ đơn mua); không hiển thị, gửi lên API */
   sourceLineId?: string;

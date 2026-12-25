@@ -1,4 +1,4 @@
-// E2E tab con "Bảng kê HHDV" trong drawer hóa đơn V2 (/invoices-v2), chỉ đọc: đúng đối tác và chiều,
+// E2E tab con "Bảng kê HHDV" trong drawer hóa đơn V2 (/invoices-finance), chỉ đọc: đúng đối tác và chiều,
 // tổng từ server, lọc số âm, tìm kiếm, sắp xếp, lọc cột, phân trang, gạch ngang, mở hóa đơn, EN, mobile.
 // HĐ mẫu: tự lấy HĐ mua vào mới nhất có MST ở API; đặt E2E_INVOICE_PARTNER_ID để chỉ định HĐ khác.
 // Chạy: bun run e2e:invoice-partner-lines
@@ -89,7 +89,7 @@ const waitTotal = (total) =>
   drawer().getByText(`(${total})`, { exact: true }).first().waitFor();
 const open = async () => {
   await page.goto(
-    `${WEB}/invoices-v2?overlay=${encodeURIComponent(`invoice:${invoice.id}`)}`,
+    `${WEB}/invoices-finance?overlay=${encodeURIComponent(`invoice:${invoice.id}`)}`,
     { waitUntil: "domcontentloaded" },
   );
   const main = drawer()

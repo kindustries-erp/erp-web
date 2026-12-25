@@ -53,6 +53,14 @@ describe("invoiceDebtsV2Api", () => {
     );
   });
 
+  it("xem gộp gửi group_links=1, không gộp thì không gửi", async () => {
+    http.get.mockResolvedValue({ data: { items: [] } });
+    await invoiceDebtsV2Api.list(query(), "SUPPLIER", "", true);
+    expect(http.get.mock.calls[0][1].params.group_links).toBe("1");
+    await invoiceDebtsV2Api.list(query(), "SUPPLIER");
+    expect(http.get.mock.calls[1][1].params.group_links).toBeUndefined();
+  });
+
   it("column-options trả kiểu bảng cần (items, total, next)", async () => {
     http.get.mockResolvedValue({
       data: {
@@ -93,5 +101,39 @@ describe("invoiceDebtsV2Api", () => {
         sort: "-invoiceDate",
       },
     });
+  });
+});
+
+describe("công nợ theo sổ cái", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("lọc Y gửi invoice_flag, chọn Tất cả thì không gửi", () => {
+    expect(
+      toInvoiceDebtsListParams(query(), "SUPPLIER", "0").invoice_flag,
+    ).toBe("0");
+    expect(
+      toInvoiceDebtsListParams(query(), "SUPPLIER").invoice_flag,
+    ).toBeUndefined();
+  });
+
+  it("sổ chi tiết gọi route ledger-lines theo khóa đối tác", async () => {
+    http.get.mockResolvedValue({ data: { items: [] } });
+    await invoiceDebtsV2Api.ledgerLines(
+      { partnerKey: "UNASSIGNED", partnerType: "CUSTOMER", invoiceFlag: "" },
+      2,
+      20,
+    );
+    expect(http.get).toHaveBeenCalledWith(
+      "/api/v2/invoice-debts-finance/ledger-lines",
+      {
+        params: {
+          partner_type: "CUSTOMER",
+          partner_key: "UNASSIGNED",
+          invoice_flag: undefined,
+          page: 2,
+          pageSize: 20,
+        },
+      },
+    );
   });
 });

@@ -1,6 +1,10 @@
 import * as XLSX from "xlsx";
 import { format } from "date-fns";
-import type { StockLedgerDisplayRow } from "./stockLedgerCalculator";
+import { stockTransactionLabel } from "./stockTransactionLabels";
+import {
+  isStockTransferRow,
+  type StockLedgerDisplayRow,
+} from "./stockLedgerCalculator";
 
 export function exportStockLedgerToExcel(
   rows: StockLedgerDisplayRow[],
@@ -8,7 +12,10 @@ export function exportStockLedgerToExcel(
     itemCode: string;
     itemName: string;
     costingMethod: string;
+    /** Thẻ của một kho thì ghi tên kho ở đầu file */
+    warehouseName?: string;
   },
+  t: (key: string, fallback?: string) => string,
 ) {
   const wb = XLSX.utils.book_new();
 
@@ -22,6 +29,7 @@ export function exportStockLedgerToExcel(
           ? "FIFO (Nhập trước xuất trước)"
           : "Bình quân gia quyền"
       }`,
+      ...(itemInfo.warehouseName ? [`Kho: ${itemInfo.warehouseName}`] : []),
     ],
     [`Ngày xuất báo cáo: ${format(new Date(), "dd/MM/yyyy HH:mm")}`],
     [],
@@ -44,6 +52,7 @@ export function exportStockLedgerToExcel(
   let totalInQty = 0;
   let totalOutQty = 0;
   let totalAdjustedQty = 0;
+  let totalTransferQty = 0;
   let finalBalanceQty = 0;
 
   if (rows.length > 0) {
@@ -52,8 +61,12 @@ export function exportStockLedgerToExcel(
   }
 
   const dataRows = rows.map((r, idx) => {
-    totalInQty += r.qtyIn || 0;
-    totalOutQty += r.qtyOut || 0;
+    if (isStockTransferRow(r)) {
+      totalTransferQty += (r.qtyIn || 0) - (r.qtyOut || 0);
+    } else {
+      totalInQty += r.qtyIn || 0;
+      totalOutQty += r.qtyOut || 0;
+    }
     totalAdjustedQty += r.qtyAdjusted || 0;
 
     return [
@@ -63,7 +76,9 @@ export function exportStockLedgerToExcel(
         : r.transactionDate
           ? format(new Date(r.transactionDate), "dd/MM/yyyy")
           : "",
-      r.transactionType || "",
+      r.transactionType
+        ? stockTransactionLabel(t, r.transactionType, r.documentType)
+        : "",
       r.documentNo || "",
       r.qtyIn > 0 ? r.qtyIn : "",
       r.qtyOut > 0 ? r.qtyOut : "",
@@ -85,7 +100,32 @@ export function exportStockLedgerToExcel(
     "",
   ];
 
-  const allSheetData = [...titleRows, ...headerRows, ...dataRows, footerRow];
+  // Có dòng điều chuyển thì ghi thêm phần thuần để các tổng vẫn cộng ra tồn cuối
+  const transferRows = rows.some(isStockTransferRow)
+    ? [
+        [
+          t(
+            "v2.inventoryMovements.ledger.totalTransfer",
+            "Điều chuyển (đến trừ đi)",
+          ),
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          totalTransferQty,
+        ],
+      ]
+    : [];
+
+  const allSheetData = [
+    ...titleRows,
+    ...headerRows,
+    ...dataRows,
+    ...transferRows,
+    footerRow,
+  ];
   const ws = XLSX.utils.aoa_to_sheet(allSheetData);
 
   ws["!cols"] = [

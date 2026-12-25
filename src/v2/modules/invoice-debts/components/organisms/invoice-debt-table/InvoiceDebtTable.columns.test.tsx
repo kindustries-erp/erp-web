@@ -15,6 +15,14 @@ const ROW: InvoiceDebt = {
   balanceAmount: 1500,
   maxAgingDays: 42,
   lastInvoiceDate: "2026-09-29",
+  partnerId: "p-1",
+  ledgerDebit: 2500,
+  ledgerCredit: 700,
+  ledgerBalance: 1800,
+  ledgerBalanceY1: 1500,
+  ledgerBalanceY0: 300,
+  pendingBalance: 1800,
+  differenceAmount: 300,
 };
 
 const column = (
@@ -43,9 +51,16 @@ describe("buildInvoiceDebtsColumns", () => {
       .map((item) => item.key);
     expect(keys).toEqual([
       "invoiceCount",
+      "ledgerDebit",
+      "ledgerCredit",
+      "ledgerBalance",
+      "ledgerBalanceY1",
+      "ledgerBalanceY0",
+      "pendingBalance",
       "totalAmount",
       "paidAmount",
       "balanceAmount",
+      "differenceAmount",
     ]);
   });
 
@@ -56,7 +71,7 @@ describe("buildInvoiceDebtsColumns", () => {
     expect(open).toHaveBeenCalledWith(ROW);
   });
 
-  it("đối tác không có MST thì không mở được chi tiết", () => {
+  it("đối tác không có MST vẫn mở được sổ chi tiết", () => {
     const open = vi.fn();
     const row = { ...ROW, id: "NAME:Khách lẻ", taxCode: null };
     render(
@@ -66,8 +81,36 @@ describe("buildInvoiceDebtsColumns", () => {
       </>,
     );
     fireEvent.click(screen.getByText("Công ty A"));
-    expect(open).not.toHaveBeenCalled();
+    expect(open).toHaveBeenCalledWith(row);
     expect(screen.getByText("—")).toBeTruthy();
+  });
+
+  it("dòng bút toán chưa gắn đối tượng hiện nhãn riêng", () => {
+    const row = { ...ROW, id: "UNASSIGNED", taxCode: null, partnerName: null };
+    render(<>{column("partnerName").cell?.(row, 0)}</>);
+    expect(screen.getByText("Chưa gắn đối tượng")).toBeTruthy();
+  });
+
+  it("dòng nhóm hiện số đối tác liên kết, dòng thường thì không", () => {
+    const cell = column("partnerName").cell!;
+    const { rerender } = render(
+      <>{cell({ ...ROW, id: "GROUP:p-1", memberCount: 3 }, 0)}</>,
+    );
+    expect(screen.getByText("+2 liên kết")).toBeInTheDocument();
+    rerender(<>{cell({ ...ROW, memberCount: 1 }, 0)}</>);
+    expect(screen.queryByText(/liên kết/)).toBeNull();
+  });
+
+  it("số dư sổ cái là cột chính, tách phần không hóa đơn", () => {
+    render(
+      <>
+        {column("ledgerBalance").cell?.(ROW, 0)}
+        {column("ledgerBalanceY0").cell?.(ROW, 0)}
+      </>,
+    );
+    expect(screen.getByText(/^1[.,]800/)).toBeTruthy();
+    expect(screen.getByText(/^300/)).toBeTruthy();
+    expect(column("balanceAmount").label).toBe("Còn lại theo hóa đơn");
   });
 
   it("hiện tiến độ, tuổi nợ và ngày theo kiểu Việt Nam", () => {

@@ -24,6 +24,15 @@ registerV2ModuleLocale("companyProfile", {
       TT200: "Mẫu B01-DN, B02-DN, B03-DN",
       TT133: "Mặc định. Mẫu B01-DNN, B02-DNN, B03-DNN",
     },
+    accrual: {
+      section: "Tài khoản chờ hóa đơn",
+      purchase: "Hàng mua chờ hóa đơn",
+      purchaseHint: "Ghi khi nhập kho hàng có hóa đơn mà hóa đơn mua chưa về",
+      purchaseDefault: "Mặc định: 335",
+      sale: "Doanh thu chờ xuất hóa đơn",
+      saleHint: "Ghi khi phiếu dịch vụ hoàn thành mà hóa đơn bán chưa xuất",
+      saleDefault: "Mặc định: 3387",
+    },
     generalSection: "Thông tin chung",
     contactSection: "Liên hệ",
     notesSection: "Ghi chú",
@@ -47,6 +56,7 @@ registerV2ModuleLocale("companyProfile", {
     uploadSuccess: "Upload logo thành công",
     uploadFail: "Không thể upload logo",
     validation: {
+      accrualAccountsSame: "Hai tài khoản chờ hóa đơn phải khác nhau",
       companyNameRequired: "Vui lòng nhập tên công ty",
       shortNameMax: "Tên viết tắt tối đa 100 ký tự",
       emailInvalid: "Email không đúng định dạng",
@@ -76,6 +86,17 @@ registerV2ModuleLocale("companyProfile", {
       TT200: "Forms B01-DN, B02-DN, B03-DN",
       TT133: "Default. Forms B01-DNN, B02-DNN, B03-DNN",
     },
+    accrual: {
+      section: "Pending-invoice accounts",
+      purchase: "Purchases awaiting invoice",
+      purchaseHint:
+        "Used when invoiced goods are received before the purchase invoice arrives",
+      purchaseDefault: "Default: 335",
+      sale: "Revenue awaiting invoice",
+      saleHint:
+        "Used when a service order is completed before the sales invoice is issued",
+      saleDefault: "Default: 3387",
+    },
     generalSection: "General Information",
     contactSection: "Contact",
     notesSection: "Notes",
@@ -99,6 +120,7 @@ registerV2ModuleLocale("companyProfile", {
     uploadSuccess: "Logo uploaded successfully",
     uploadFail: "Failed to upload logo",
     validation: {
+      accrualAccountsSame: "The two pending-invoice accounts must differ",
       companyNameRequired: "Please enter company name",
       shortNameMax: "Short name must be at most 100 characters",
       emailInvalid: "Invalid email format",

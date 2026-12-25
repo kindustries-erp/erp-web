@@ -1,4 +1,4 @@
-import { V2Text } from "@/v2/shared/components";
+import { V2Badge, V2Text } from "@/v2/shared/components";
 import type { V2Column } from "@/v2/shared/components";
 import { TableColumnAlign } from "@/v2/shared/types/v2-table";
 import {
@@ -65,6 +65,26 @@ export const buildInvoiceStockBalanceColumns = (
   ];
   return base
     .filter((column) => column.key !== "qtyAdjusted")
+    .map((column) =>
+      column.key === "itemName"
+        ? {
+            ...column,
+            cell: (row: InvoiceStockBalanceRow) => (
+              <V2Text as="span" variant="body-sm" className="block truncate">
+                {row.isInvoiceOnly && (
+                  <V2Badge variant="warning" size="xs" className="mr-2">
+                    {t(
+                      "v2.inventoryMovements.invoiceStock.invoiceOnly",
+                      "Chỉ trên hóa đơn",
+                    )}
+                  </V2Badge>
+                )}
+                {row.itemName}
+              </V2Text>
+            ),
+          }
+        : column,
+    )
     .flatMap((column) =>
       column.key === "qtyOnHand"
         ? [

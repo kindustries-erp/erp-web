@@ -22,7 +22,7 @@ const sampleTabStats = (): V2StatsResponse => ({
   },
 });
 
-/** Tải số liệu tháng hiện tại (`V2StatsResponse`) cho chip tab của `/invoices-v2`. */
+/** Tải số liệu tháng hiện tại (`V2StatsResponse`) cho chip tab của `/invoices-finance`. */
 export function useInvoiceTabStats(): V2StatsResponse | undefined {
   const { data } = useQuery<V2StatsResponse>({
     queryKey: INVOICE_TAB_STATS_QUERY_KEY,

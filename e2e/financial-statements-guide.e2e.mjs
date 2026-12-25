@@ -35,7 +35,7 @@ const DOC = {
     "Chi nhánh theo chi nhánh đang chọn ở thanh trên cùng; bỏ chọn là toàn công ty.",
   ],
   notes: [
-    "- Số liệu chỉ lấy từ bút toán V2 (Nhật ký chung v2).",
+    "- Số liệu chỉ lấy từ bút toán V2 (Nhật ký chung).",
     "- Công nợ 131/331 trình bày theo số dư ròng của TK, chưa tách theo từng đối tượng.",
     "- Chưa kết chuyển 911: lợi nhuận chưa phân phối trên B01 cộng thẳng từ nhóm TK 5–9.",
     "- Dòng **Chưa phân loại** khác 0 nghĩa là có TK chưa gắn vào chỉ tiêu nào (ví dụ TK tạm `T0003` “Chờ xử lý - Hóa đơn mua hàng”; trên demo hiện có 59 hóa đơn mua chưa phân loại). Phân loại hóa đơn và đồng bộ lại hạch toán thì dòng này về 0.",

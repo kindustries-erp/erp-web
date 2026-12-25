@@ -1,4 +1,5 @@
 import { V2ErpResource } from "@/v2/shared/types/v2-rbac";
+import { buildV2BranchNavId } from "@/v2/shared/types/v2-nav.type";
 import type { V2PermissionRequirement } from "@/v2/shared/utils/v2PermissionCheck";
 
 /** Một tab của trang đích được tách thành thẻ riêng; tên ở `v2.home.company.tabs.<id>`. */
@@ -17,11 +18,34 @@ export interface PageTabDef {
 const garageDebts = { collection: V2ErpResource.GARAGE_DEBTS };
 
 /**
+ * Mục menu Công nợ (bản V2, theo sổ cái 131/331) của nhóm đơn vị theo mã chi nhánh. Mã phải khớp
+ * `DAO_TRI_BRANCH` và `GARAGE_BRANCH` của menu; `unitProcesses.spec.ts` chặn khi lệch.
+ */
+export const DAO_TRI_DEBTS_ID = buildV2BranchNavId(
+  "ĐT02",
+  "invoice-debts-finance",
+);
+export const GARAGE_DEBTS_ID = buildV2BranchNavId(
+  "PQ01",
+  "invoice-debts-finance",
+);
+const LEDGER_DEBT_TABS: PageTabDef[] = [
+  {
+    id: "ledgerReceivable",
+    tab: "receivable",
+    fallback: "Công nợ phải thu (131)",
+  },
+  { id: "ledgerPayable", tab: "payable", fallback: "Công nợ phải trả (331)" },
+];
+
+/**
  * Tab của các trang nhiều màn, theo id mục menu (bản cũ và bản v2 khai báo riêng vì khóa tab
  * có thể lệch). Chỉ liệt kê tab là màn làm việc khác nhau; tab Tổng quan và tab chỉ lọc cùng
  * một bảng thì không tách. Đổi khóa tab ở trang đích thì sửa ở đây.
  */
 export const PAGE_TABS: Record<string, PageTabDef[]> = {
+  [DAO_TRI_DEBTS_ID]: LEDGER_DEBT_TABS,
+  [GARAGE_DEBTS_ID]: LEDGER_DEBT_TABS,
   "garage-procurement": [
     { id: "requests", tab: "requests", fallback: "Đề nghị mua hàng, dịch vụ" },
     { id: "orders", tab: "orders", fallback: "Đơn mua hàng" },
@@ -81,7 +105,7 @@ export const PAGE_TABS: Record<string, PageTabDef[]> = {
     },
     { id: "invoiceDrafts", tab: "draft", fallback: "Hóa đơn nháp" },
   ],
-  "invoices-v2": [
+  "invoices-finance": [
     {
       id: "invoiceIn",
       tab: "in",

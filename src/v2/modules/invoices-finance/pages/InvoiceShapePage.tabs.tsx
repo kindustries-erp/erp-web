@@ -1,7 +1,6 @@
 import * as React from "react";
 import { ArrowDownLeft, ArrowUpRight, LayoutGrid } from "lucide-react";
 import type { V2ModuleTab } from "@/v2/shared/components";
-import { buildV2CompareBulkActions } from "@/v2/shared/components/organisms/v2-standard-table/utils/v2CompareBulkAction";
 import type { V2StatsResponse } from "@/v2/shared/types/v2-stats";
 import {
   InvoiceExcludedNote,
@@ -25,8 +24,9 @@ import {
   buildInvoiceDirectionChipStats,
   buildInvoiceOverviewChipStats,
 } from "./InvoiceShapePage.chip";
-import { getTaxTabs, invoiceTableId } from "./InvoiceShapePage.constants";
+import { getListFilters, invoiceTableId } from "./InvoiceShapePage.constants";
 import type { InvoiceShapePageState } from "./InvoiceShapePage.hook";
+import { buildInvoiceBulkActions } from "./invoiceBulkActions";
 
 /** Tab Tổng quan gắn query dữ liệu dashboard của module */
 const InvoicesDashboardTab: React.FC = () => {
@@ -49,15 +49,15 @@ const buildListTab = (
 ): V2ModuleTab<InvoiceRow> => {
   const {
     t,
-    taxTab,
-    view,
+    listFilters,
+    views,
     setView,
     selected,
     setSelected,
     setSelectedDirection,
     openCompare,
-    resetCount,
-    changeTaxTab,
+    setBulkCategory,
+    changeListFilter,
     openDetail,
     canUpdate,
     canDelete,
@@ -69,6 +69,9 @@ const buildListTab = (
     setDeleteTarget,
     openConfig,
   } = state;
+
+  const listFilter = listFilters[direction];
+  const view = views[direction];
 
   const columns = buildInvoiceColumns(
     view,
@@ -113,10 +116,14 @@ const buildListTab = (
     tone: direction === "IN" ? "warning" : "success",
     ...buildInvoiceDirectionChipStats(direction, stats, t),
     kind: "list",
-    resetKey: String(resetCount),
+    resetKey: listFilter,
     initialQuery: { pageSize: 20 },
     useData: (query) => {
-      const { excluded, ...data } = useInvoiceList(direction, taxTab, query);
+      const { excluded, ...data } = useInvoiceList(
+        direction,
+        listFilter,
+        query,
+      );
       return {
         ...data,
         note: excluded?.count ? (
@@ -147,35 +154,28 @@ const buildListTab = (
       onRowClick: (row) => openDetail(row.id, "view", "info"),
       toolbar: {
         filterGroup: {
-          title: t("v2.invoices.taxTabs.title", "Loại hóa đơn thuế"),
-          items: getTaxTabs(t),
-          activeKey: taxTab,
-          onChange: changeTaxTab,
+          title: t("v2.invoices.taxTabs.title", "Bộ lọc"),
+          items: getListFilters(t),
+          activeKey: listFilter,
+          onChange: (key) => changeListFilter(direction, key),
           allKey: "all",
         },
         viewModes: {
           items: viewModes,
           activeKey: view,
           onSelect: (key) => {
-            if (isInvoiceView(key)) setView(key);
+            if (isInvoiceView(key)) setView(direction, key);
           },
         },
         search: {
           placeholder: t("v2.invoices.table.searchPlaceholder"),
         },
-        bulkActions: buildV2CompareBulkActions({
-          groupLabel: t("v2.invoices.compare.groupLabel", "So sánh"),
-          actionLabel: t("v2.invoices.compare.action", "So sánh hóa đơn"),
-          needMinLabel: t(
-            "v2.invoices.compare.needMin",
-            "Chọn từ 2 đến 3 hóa đơn để so sánh",
-          ),
-          exceedMaxLabel: t(
-            "v2.invoices.compare.exceedMax",
-            "Chỉ so sánh được tối đa 3 hóa đơn cùng lúc",
-          ),
-          selectedCount: selected.length,
-          onCompare: () => openCompare(selected.slice(0, 3)),
+        bulkActions: buildInvoiceBulkActions({
+          t,
+          canUpdate,
+          selected,
+          onCategorize: (ids) => setBulkCategory({ ids, direction }),
+          onCompare: openCompare,
         }),
         filterPanel: {},
         enableFullscreen: true,

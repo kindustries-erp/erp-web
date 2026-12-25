@@ -6,6 +6,8 @@ import { ColumnValueType, TableColumnAlign } from "@/v2/shared/types/v2-table";
 import { formatNumber } from "@/v2/shared/utils/v2TableFormat";
 import {
   formatJournalDate,
+  JOURNAL_BOOKS,
+  journalBookLabel,
   JOURNAL_ORIGINS,
   JOURNAL_SOURCE_TYPES,
   JOURNAL_STATUSES,
@@ -72,6 +74,18 @@ export const buildJournalEntryColumns = (
         filterOptions: options("statuses", JOURNAL_STATUSES),
       },
       cell: (row) => <JournalStatusBadge status={row.status} t={t} />,
+    },
+    {
+      ...base("invoiceFlag", "Sổ", 130),
+      mobileSlot: "meta",
+      filter: {
+        valueType: ColumnValueType.SELECT,
+        filterOptions: JOURNAL_BOOKS.map((value) => ({
+          value,
+          label: journalBookLabel(t, Number(value)),
+        })),
+      },
+      cell: (row) => plain(journalBookLabel(t, row.invoiceFlag)),
     },
     {
       ...base("description", "Diễn giải", 320),

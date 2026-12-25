@@ -28,6 +28,7 @@ const META_KEYS: Record<string, SpreadsheetShortcut> = {
   end: SpreadsheetShortcut.GO_LAST,
   ";": SpreadsheetShortcut.INSERT_TODAY,
   " ": SpreadsheetShortcut.SELECT_COLUMN,
+  "-": SpreadsheetShortcut.DELETE_SELECTION,
 };
 
 /** Ctrl+Shift+<số>: đọc theo `code` vì Shift đổi `key` thành ký hiệu (!, #, $, %). */
@@ -83,10 +84,19 @@ export function resolveSpreadsheetShortcut(
     return e.shiftKey && e.key === " " ? SpreadsheetShortcut.SELECT_ROW : null;
   }
   if (e.shiftKey) {
+    if (
+      e.code === "Equal" ||
+      e.code === "NumpadAdd" ||
+      e.key === "+" ||
+      e.key === "="
+    ) {
+      return SpreadsheetShortcut.INSERT_SELECTION;
+    }
     const code = e.code || SHIFT_DIGIT_KEYS[e.key];
     const digit = code ? META_SHIFT_DIGITS[code] : undefined;
     return digit ?? META_SHIFT_KEYS[key] ?? null;
   }
   const code = e.code || (/^\d$/.test(e.key) ? `Digit${e.key}` : "");
+  if (code === "Minus") return SpreadsheetShortcut.DELETE_SELECTION;
   return META_DIGITS[code] ?? META_KEYS[key] ?? null;
 }

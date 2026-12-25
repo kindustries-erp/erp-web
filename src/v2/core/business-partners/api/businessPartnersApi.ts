@@ -24,11 +24,18 @@ import type {
 const BASE = "/api/v2/business-partners";
 const OPTIONS_PAGE_SIZE = 20;
 
+/** Cột Phân hệ lọc qua tham số `groupKey` của API, không đi chung `column_filters` */
+const splitScopeFilter = (filters: V2TableQuery["columnFilters"]) => {
+  const { scopes, ...rest } = filters;
+  return { groupKey: scopes?.length ? scopes.join(",") : undefined, rest };
+};
+
 export const toBusinessPartnerListParams = (
   partnerType: BusinessPartnerType,
   query: V2TableQuery,
 ) => ({
   partnerType,
+  groupKey: splitScopeFilter(query.columnFilters).groupKey,
   page: query.page,
   pageSize: query.pageSize,
   search: query.search?.trim() || undefined,
@@ -39,8 +46,8 @@ export const toBusinessPartnerListParams = (
         )
         .join(",")
     : undefined,
-  column_filters: Object.keys(query.columnFilters).length
-    ? JSON.stringify(query.columnFilters)
+  column_filters: Object.keys(splitScopeFilter(query.columnFilters).rest).length
+    ? JSON.stringify(splitScopeFilter(query.columnFilters).rest)
     : undefined,
   column_search: Object.keys(query.columnSearch).length
     ? JSON.stringify(query.columnSearch)
@@ -69,6 +76,7 @@ export const toBusinessPartnerPayload = (
   contactName: form.contactName.trim() || undefined,
   status: form.status,
   notes: form.notes.trim() || undefined,
+  scopes: form.scopeGroups.map((groupKey) => ({ groupKey })),
 });
 
 export const businessPartnersV2Api = {

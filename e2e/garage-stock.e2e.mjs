@@ -38,10 +38,10 @@ const visible = (page, text, scope = page) =>
     .first()
     .isVisible()
     .catch(() => false);
-// Chip tab gộp nhãn, số đếm và % trong một khối chữ ("Tất cả (724) 100%"): khớp theo đầu nhãn
+// Tên tab gồm nhãn và số đếm ("Tất cả 17"): khớp theo đầu nhãn
 const tabVisible = (page, label) =>
   page
-    .getByText(new RegExp(`^\\s*${label}\\s*\\(`))
+    .getByRole("tab", { name: new RegExp(`^\\s*${label}`) })
     .first()
     .isVisible()
     .catch(() => false);
@@ -73,6 +73,9 @@ async function openPage(page, path, title) {
     .then(() => "denied");
   try {
     const outcome = await Promise.any([titleSeen, deniedSeen]);
+    // Tên trang có trên thanh tab trước khi trang tải xong: chờ thêm bảng hiện ra
+    if (outcome === "ok")
+      await page.locator("table thead:visible").first().waitFor();
     await page.waitForTimeout(1500);
     return outcome;
   } catch {

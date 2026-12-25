@@ -2,6 +2,7 @@ import * as React from "react";
 import { DrawerRow, DrawerSection } from "@/shared/components/DrawerModal";
 import { V2Badge, V2Skeleton, V2Text } from "@/v2/shared/components";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { StockLedgerKpiCards } from "./StockLedgerKpiCards";
 import type { CostingMethod, StockLedgerTotals } from "./stockLedgerCalculator";
 
 export interface StockLedgerItemInfo {
@@ -18,9 +19,12 @@ export interface StockLedgerItemInfoPanelProps {
   totals: StockLedgerTotals;
   costingMethod: CostingMethod;
   isLoading?: boolean;
+  /** Thẻ có dòng điều chuyển: hiện thêm số điều chuyển thuần */
+  hasTransfers?: boolean;
 }
 
 const num = (val: number) => Number(val ?? 0).toLocaleString("vi-VN");
+const signed = (val: number) => (val > 0 ? `+${num(val)}` : num(val));
 const money = (val: number) =>
   val ? `${Number(val).toLocaleString("vi-VN")} ₫` : "0 ₫";
 
@@ -29,6 +33,7 @@ export function StockLedgerItemInfoPanel({
   totals,
   costingMethod,
   isLoading,
+  hasTransfers = false,
 }: StockLedgerItemInfoPanelProps) {
   const { t } = useV2Translation();
 
@@ -76,71 +81,27 @@ export function StockLedgerItemInfoPanel({
           />
         </div>
 
-        {/* 3 Thẻ KPI (Tổng Nhập, Tổng Xuất, Tồn Cuối) theo chuẩn VinFast */}
-        <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-          {/* TỔNG NHẬP */}
-          <div className="flex flex-col items-center justify-center p-2.5 bg-amber-50/50 dark:bg-amber-950/30 border border-amber-200/50 dark:border-amber-900/40 rounded-md">
-            <V2Text
-              as="span"
-              className="text-[10px] font-semibold text-amber-700/80 dark:text-amber-400/80 uppercase tracking-wider mb-1"
-            >
-              {t("v2.inventoryMovements.ledger.totalIn", "Tổng Nhập")}
-            </V2Text>
-            {isLoading ? (
-              <V2Skeleton className="h-5 w-12 my-0.5" />
-            ) : (
-              <V2Text
-                as="span"
-                className="font-bold text-amber-700 dark:text-amber-400 text-base tabular-nums"
-              >
-                {num(totals.totalInQty)}
-              </V2Text>
-            )}
-          </div>
-
-          {/* TỔNG XUẤT */}
-          <div className="flex flex-col items-center justify-center p-2.5 bg-emerald-50/50 dark:bg-emerald-950/30 border border-emerald-200/50 dark:border-emerald-900/40 rounded-md">
-            <V2Text
-              as="span"
-              className="text-[10px] font-semibold text-emerald-700/80 dark:text-emerald-400/80 uppercase tracking-wider mb-1"
-            >
-              {t("v2.inventoryMovements.ledger.totalOut", "Tổng Xuất")}
-            </V2Text>
-            {isLoading ? (
-              <V2Skeleton className="h-5 w-12 my-0.5" />
-            ) : (
-              <V2Text
-                as="span"
-                className="font-bold text-emerald-700 dark:text-emerald-400 text-base tabular-nums"
-              >
-                {num(totals.totalOutQty)}
-              </V2Text>
-            )}
-          </div>
-
-          {/* TỒN CUỐI */}
-          <div className="flex flex-col items-center justify-center p-2.5 bg-slate-100/70 dark:bg-zinc-900/60 rounded-md border border-slate-200/80 dark:border-zinc-800">
-            <V2Text
-              as="span"
-              className="text-[10px] font-semibold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-1"
-            >
-              {t("v2.inventoryMovements.ledger.finalBalance", "Tồn Cuối")}
-            </V2Text>
-            {isLoading ? (
-              <V2Skeleton className="h-5 w-12 my-0.5" />
-            ) : (
-              <V2Text
-                as="span"
-                className="font-bold text-foreground text-lg tabular-nums"
-              >
-                {num(totals.finalBalanceQty)}
-              </V2Text>
-            )}
-          </div>
-        </div>
+        <StockLedgerKpiCards totals={totals} isLoading={isLoading} />
 
         {/* Thông tin Giá trị kho & Phương pháp */}
         <div className="mt-4 pt-3.5 border-t border-border/40 space-y-2">
+          {!isLoading && hasTransfers && (
+            <DrawerRow
+              label={t(
+                "v2.inventoryMovements.ledger.totalTransfer",
+                "Điều chuyển (đến trừ đi)",
+              )}
+              value={
+                <V2Text
+                  as="span"
+                  className="text-sm font-semibold tabular-nums"
+                  data-testid="stock-ledger-transfer-total"
+                >
+                  {signed(totals.totalTransferQty)}
+                </V2Text>
+              }
+            />
+          )}
           <DrawerRow
             label={t(
               "v2.inventoryMovements.ledger.balanceValue",

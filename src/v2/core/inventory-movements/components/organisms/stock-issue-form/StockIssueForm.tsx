@@ -4,12 +4,13 @@ import {
   V2AlertBannerTone,
   V2DatePicker,
   V2DrawerFieldGrid,
-  V2DrawerRowList,
-  V2Textarea,
+  V2DrawerInfoGrid,
+  V2DrawerNoteField,
   V2TextField,
   type DrawerRowConfig,
   type V2DrawerFieldItem,
 } from "@/v2/shared/components";
+import { formatStockVoucherDate } from "../../../domain/stockIssue";
 import type { StockIssueFormValue } from "../../../domain/stockIssue";
 import type { StockIssueFormProps } from "./StockIssueForm.type";
 import { StockIssueLinesTable } from "./StockIssueLinesTable";
@@ -28,6 +29,8 @@ const ERROR_FALLBACK: Record<string, string> = {
 const PENDING_FALLBACK: Record<string, string> = {
   INSUFFICIENT_STOCK: "Chưa ghi sổ được vì thiếu tồn kho",
   ITEM_NOT_IN_CATALOG: "Chưa ghi sổ được vì mã hàng chưa có trong danh mục",
+  STOCK_IN_OTHER_WAREHOUSE:
+    "Kho lấy hàng không đủ nhưng kho khác còn. Đổi kho xuất hoặc điều chuyển hàng về",
 };
 
 /** Đầu phiếu và bảng dòng của phiếu xuất kho; dùng cho cả tạo, sửa nháp và xem */
@@ -41,6 +44,8 @@ export function StockIssueForm(props: StockIssueFormProps) {
     ? t(`${K}.issue.errors.${error}`, ERROR_FALLBACK[error])
     : undefined;
 
+  const warehouseLabel = t("v2.stockWarehouses.picking", "Kho xuất");
+
   const rows: DrawerRowConfig[] = [
     {
       key: "voucherNo",
@@ -51,7 +56,7 @@ export function StockIssueForm(props: StockIssueFormProps) {
     {
       key: "voucherDate",
       label: t(`${K}.columns.voucherDate`, "Ngày phiếu"),
-      value: form.voucherDate || "—",
+      value: formatStockVoucherDate(form.voucherDate),
     },
     {
       key: "source",
@@ -59,6 +64,12 @@ export function StockIssueForm(props: StockIssueFormProps) {
       value: props.sourceCode,
       copyable: true,
       hidden: !props.sourceCode,
+    },
+    {
+      key: "warehouse",
+      label: warehouseLabel,
+      value: props.warehouseField,
+      hidden: !props.warehouseField,
     },
     {
       key: "partnerName",
@@ -69,7 +80,7 @@ export function StockIssueForm(props: StockIssueFormProps) {
       key: "remarks",
       label: t(`${K}.columns.remarks`, "Ghi chú"),
       value: form.remarks || "—",
-      multiline: true,
+      className: "col-span-2",
     },
   ];
 
@@ -86,9 +97,19 @@ export function StockIssueForm(props: StockIssueFormProps) {
         />
       ),
     },
+    ...(props.warehouseField
+      ? [
+          {
+            key: "warehouse",
+            label: warehouseLabel,
+            render: () => props.warehouseField,
+          },
+        ]
+      : []),
     {
       key: "partnerName",
       label: t(`${K}.columns.partnerName`, "Đối tác"),
+      className: "sm:col-span-2",
       render: () => (
         <V2TextField
           viewing={false}
@@ -100,13 +121,14 @@ export function StockIssueForm(props: StockIssueFormProps) {
     {
       key: "remarks",
       label: t(`${K}.columns.remarks`, "Ghi chú"),
-      className: "sm:col-span-2",
+      className: props.warehouseField
+        ? "col-span-full"
+        : "sm:col-span-2 lg:col-span-1",
       render: () => (
-        <V2Textarea
-          className="min-h-16"
+        <V2DrawerNoteField
           aria-label={t(`${K}.columns.remarks`, "Ghi chú")}
           value={form.remarks}
-          onChange={(e) => set("remarks", e.target.value)}
+          onChange={(value) => set("remarks", value)}
         />
       ),
     },
@@ -127,9 +149,9 @@ export function StockIssueForm(props: StockIssueFormProps) {
       )}
       <DrawerSection title={t(`${K}.detail.general`, "Thông tin chung")}>
         {viewing ? (
-          <V2DrawerRowList rows={rows} />
+          <V2DrawerInfoGrid rows={rows} />
         ) : (
-          <V2DrawerFieldGrid fields={fields} columns={2} />
+          <V2DrawerFieldGrid fields={fields} columns={4} />
         )}
       </DrawerSection>
       {error && error !== "voucherDate" && (

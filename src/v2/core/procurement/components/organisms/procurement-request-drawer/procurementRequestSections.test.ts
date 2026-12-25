@@ -23,7 +23,7 @@ const asMap = (input: ProcurementRequestSectionInput) =>
 describe("procurementRequestSectionStates", () => {
   it("tạo mới Garage: thông tin đủ (có ngày), dòng và tệp chưa có", () => {
     const s = asMap(base());
-    expect(Object.keys(s)).toEqual(["info", "attachments", "lines"]);
+    expect(Object.keys(s)).toEqual(["info", "lines", "attachments"]);
     expect(s.info.status).toBe(V2SectionStatus.COMPLETE);
     expect(s.lines.status).toBe(V2SectionStatus.EMPTY);
     expect(s.attachments.status).toBe(V2SectionStatus.EMPTY);

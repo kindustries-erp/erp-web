@@ -1,5 +1,9 @@
 import type { V2SummaryMetric } from "@/v2/shared/types/v2-table";
 import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
+import type {
+  BusinessPartnerLink,
+  BusinessPartnerScope,
+} from "../../domain/entities/businessPartner";
 
 /** Hình dạng bản ghi và payload của `/api/v2/business-partners` (khớp backend, không phụ thuộc V1) */
 
@@ -16,6 +20,7 @@ export interface BusinessPartnerDto {
   contactName?: string | null;
   status: string;
   notes?: string | null;
+  scopes?: BusinessPartnerScope[];
   isDeleted?: boolean;
   createdAt: string;
   updatedAt: string;
@@ -51,6 +56,18 @@ export interface BusinessPartnerPayloadDto {
   contactName?: string;
   status: string;
   notes?: string;
+  /** Gửi là thay toàn bộ phân hệ; không gửi mã thì API giữ mã đang có */
+  scopes?: { groupKey: string }[];
+}
+
+export interface BusinessPartnerLinksDto {
+  items: BusinessPartnerLink[];
+}
+
+export interface BusinessPartnerLinkPayloadDto {
+  relatedPartnerId: string;
+  linkType: string;
+  note?: string;
 }
 
 /** Backend bọc bản ghi đơn trong `{ message, data }` */

@@ -9,6 +9,7 @@ import {
   V2ReadValue as ReadValue,
   V2TextField as TextInput,
 } from "@/v2/shared/components";
+import { V2_FIELD_ICON_BUTTON_CLASS } from "@/v2/shared/utils/v2FieldSize";
 
 interface FormProps {
   form: BusinessPartnerFormValue;
@@ -45,7 +46,8 @@ export function BusinessPartnerFormSections(props: FormProps) {
               {!viewing && props.codeEditable && (
                 <V2Button
                   variant="outline"
-                  size="icon-sm"
+                  size="icon"
+                  className={V2_FIELD_ICON_BUTTON_CLASS}
                   aria-label={t("v2.partners.form.generateCode", "Sinh mã mới")}
                   onClick={props.onRegenerateCode}
                 >

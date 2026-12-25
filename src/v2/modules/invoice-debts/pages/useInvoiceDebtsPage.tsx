@@ -5,6 +5,7 @@ import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { buildInvoiceDebtsColumns } from "../components/organisms/invoice-debt-table";
 import type {
   InvoiceDebtDrawerTarget,
+  InvoiceDebtFlag,
   InvoiceDebtPartnerType,
 } from "../domain/entities/invoiceDebt";
 
@@ -21,6 +22,8 @@ export function useInvoiceDebtsPage() {
   const [drawer, setDrawer] = React.useState<InvoiceDebtDrawerTarget | null>(
     null,
   );
+  const [invoiceFlag, setInvoiceFlag] = React.useState<InvoiceDebtFlag>("");
+  const [groupLinks, setGroupLinks] = React.useState(false);
 
   const onListError = React.useCallback(
     (error: unknown) => {
@@ -43,17 +46,21 @@ export function useInvoiceDebtsPage() {
         INVOICE_DEBT_TABS.map(({ partnerType }) => [
           partnerType,
           buildInvoiceDebtsColumns(t, partnerType, (row) =>
-            setDrawer({ partnerType, row }),
+            setDrawer({ partnerType, row, invoiceFlag }),
           ),
         ]),
       ) as Record<
         InvoiceDebtPartnerType,
         ReturnType<typeof buildInvoiceDebtsColumns>
       >,
-    [t],
+    [t, invoiceFlag],
   );
 
   return {
+    invoiceFlag,
+    setInvoiceFlag,
+    groupLinks,
+    setGroupLinks,
     t,
     columns,
     drawer,

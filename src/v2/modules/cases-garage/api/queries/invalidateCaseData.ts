@@ -5,6 +5,9 @@ import { caseWorkshopKeys } from "./caseWorkshopKeys";
 import { casesDashboardKeys } from "./casesDashboardKeys";
 import { casesKeys } from "./casesKeys";
 
+/** Khóa gốc của kho garage: phiếu dịch vụ đổi trạng thái hoặc dòng thì phiếu xuất và tồn đổi theo */
+const GARAGE_STOCK_KEY = ["v2-garage-stock"] as const;
+
 /**
  * Dữ liệu phiếu vừa đổi: tải lại danh sách, drawer, dashboard, Kanban, bảng Tiến độ xưởng và sơ đồ chứng từ.
  * Trạng thái ở phiếu dịch vụ và Tiến độ xưởng là cùng một cột, đổi một bên thì cả hai bên phải tải lại.
@@ -16,4 +19,5 @@ export const invalidateCaseData = (client: QueryClient) =>
     client.invalidateQueries({ queryKey: caseProgressKeys.all }),
     client.invalidateQueries({ queryKey: caseWorkshopKeys.all }),
     client.invalidateQueries({ queryKey: v2TraceabilityKeys.all }),
+    client.invalidateQueries({ queryKey: GARAGE_STOCK_KEY }),
   ]);

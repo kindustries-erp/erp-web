@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { debtDirection, debtPaidPercent } from "./invoiceDebt";
+import {
+  DEBT_GROUP_PREFIX,
+  debtDirection,
+  debtPaidPercent,
+  isDebtGroupRow,
+} from "./invoiceDebt";
 
 describe("invoiceDebt", () => {
   it("phải thu đọc hóa đơn bán ra, phải trả đọc hóa đơn mua vào", () => {
@@ -16,5 +21,12 @@ describe("invoiceDebt", () => {
   it("tổng hóa đơn không dương thì không có phần trăm", () => {
     expect(debtPaidPercent({ totalAmount: 0, paidAmount: 0 })).toBeNull();
     expect(debtPaidPercent({ totalAmount: -10, paidAmount: 0 })).toBeNull();
+  });
+});
+
+describe("isDebtGroupRow", () => {
+  it("dòng nhóm liên kết có id mang tiền tố nhóm", () => {
+    expect(isDebtGroupRow({ id: `${DEBT_GROUP_PREFIX}g1` })).toBe(true);
+    expect(isDebtGroupRow({ id: "partner-1" })).toBe(false);
   });
 });

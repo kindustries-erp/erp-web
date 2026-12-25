@@ -33,6 +33,8 @@ export interface V2DrawerLinesTableProps<R> {
     row: R,
     index: number,
   ) => React.ReactNode;
+  /** Dòng cần tô nổi (ví dụ dòng của tài khoản đang chọn) */
+  isRowHighlighted?: (row: R) => boolean;
   /** Chia nhóm dòng; `rows` phải được sắp sẵn để các dòng cùng nhóm nằm liền nhau */
   getRowGroup?: (row: R) => V2DrawerLinesGroup;
   /** Ô tổng ở chân bảng theo id cột; các cột trước cột đầu tiên có giá trị gộp vào nhãn */

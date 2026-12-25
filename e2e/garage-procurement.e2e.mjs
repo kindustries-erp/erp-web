@@ -808,13 +808,17 @@ await step(
           (e) => (e.textContent ?? "").replace(/\*/g, "").trim() === txt,
         );
         const el = c.find((x) => !c.some((o) => o !== x && x.contains(o)));
-        return el ? Math.round(el.getBoundingClientRect().top) : -1;
+        const box = el?.getBoundingClientRect();
+        return box ? { x: Math.round(box.left), y: Math.round(box.top) } : null;
       };
       return { invoice: top("Số hóa đơn NCC"), supplier: top("Nhà cung cấp") };
     });
     check(
-      "G1 số hóa đơn và NCC ở hai hàng khác nhau",
-      rows.invoice > 0 && rows.supplier > rows.invoice,
+      "G1 số hóa đơn đứng trước NCC, mỗi ô một vị trí riêng",
+      Boolean(rows.invoice && rows.supplier) &&
+        (rows.supplier.y > rows.invoice.y ||
+          (rows.supplier.y === rows.invoice.y &&
+            rows.supplier.x > rows.invoice.x)),
       JSON.stringify(rows),
     );
 
@@ -1344,6 +1348,17 @@ await step(
       waitUntil: "domcontentloaded",
     });
     await waitTable(page);
+    // Phiếu xếp theo số trong ngày nên có thể không nằm ở trang đầu
+    const search = page
+      .locator("input[placeholder^='Tìm kiếm']:visible")
+      .first();
+    if (!(await search.isVisible()))
+      await page
+        .getByRole("button", { name: /Tìm kiếm/ })
+        .locator("visible=true")
+        .first()
+        .click();
+    await search.fill(gr.receiptNo);
     await openRowMenu(page, gr.receiptNo);
     await menuItem(page, "Xem chi tiết").click();
     const dialog = page.getByRole("dialog").first();
@@ -1357,9 +1372,9 @@ await step(
       (await dialog.getByText(poRecv.orderNo, { exact: true }).count()) > 0,
     );
     check(
-      "I2 hiện Tổng tiền đơn mua",
-      (await dialog.getByText("Tổng tiền đơn mua", { exact: true }).count()) >
-        0,
+      "I2 chỉ còn một ô Tổng tiền",
+      (await dialog.getByText("Tổng tiền", { exact: true }).count()) === 1 &&
+        (await dialog.getByText("Tổng tiền đơn mua").count()) === 0,
     );
     check(
       "I2 không còn dòng Trạng thái trong thông tin phiếu",
@@ -1441,8 +1456,11 @@ await step(
       (await dialog.getByText("NCC E2E", { exact: true }).count()) > 0,
     );
     check(
-      "I3 chọn đơn mua: Tổng tiền đơn mua hiện 100",
-      (await dialog.getByText(/100\s*₫/).count()) > 0,
+      "I3 nhận đủ theo đơn: một ô Tổng tiền 100, không có dòng so sánh",
+      (await dialog
+        .locator("input")
+        .evaluateAll((els) => els.some((el) => el.value === "100"))) &&
+        (await dialog.getByText("Còn chưa nhận").count()) === 0,
     );
     check(
       "I3 Badge Nháp có ngay khi tạo mới",

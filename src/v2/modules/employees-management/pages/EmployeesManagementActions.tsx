@@ -10,7 +10,8 @@ import type { EmployeesManagementPageState } from "./EmployeesManagementPage.hoo
 /**
  * Nút trên header màn Quản lý nhân viên: nút chia đôi "+ Thêm nhân viên".
  * Mũi tên mở menu "Thao tác" có Import Excel (cần thêm quyền sửa); không có quyền sửa thì chỉ còn nút thêm.
- * Đang xem theo chi nhánh (`?branch=`) thì có thêm nút quay về toàn công ty.
+ * Đang xem theo chi nhánh (`?branch=`) thì có thêm nút quay về toàn công ty,
+ * trừ khi quyền chỉ cho một số chi nhánh.
  */
 export function EmployeesManagementActions({
   state,
@@ -18,16 +19,17 @@ export function EmployeesManagementActions({
   state: EmployeesManagementPageState;
 }) {
   const { t } = state;
-  const showAll = state.branchScope ? (
-    <V2Button
-      size="sm"
-      variant="outline"
-      data-testid="employees-branch-clear"
-      onClick={state.clearBranchScope}
-    >
-      {t("v2.employeesManagement.branchScopeClear", "Xem toàn công ty")}
-    </V2Button>
-  ) : null;
+  const showAll =
+    state.branchScope && !state.branchScopeLocked ? (
+      <V2Button
+        size="sm"
+        variant="outline"
+        data-testid="employees-branch-clear"
+        onClick={state.clearBranchScope}
+      >
+        {t("v2.employeesManagement.branchScopeClear", "Xem toàn công ty")}
+      </V2Button>
+    ) : null;
   if (!state.canCreate) return showAll ?? undefined;
   return (
     <div className="flex items-center gap-2">

@@ -104,7 +104,7 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "garage-customer-care": MessageSquareText,
   "customers-v2": Users,
   "suppliers-v2": Building2,
-  "invoices-v2": ReceiptText,
+  "invoices-finance": ReceiptText,
   "audit-logs-v2": FileText,
   "admin-dashboard-v2": LayoutDashboard,
 };
@@ -207,7 +207,7 @@ export function useV2AdaptedTabs(): {
       case "posting-rules-finance":
         return t("nav.items.postingRules", "Quy tắc hạch toán");
       case "journal-entries-finance":
-        return t("nav.items.journalV2", "Nhật ký chung (v2)");
+        return t("nav.items.journalV2", "Nhật ký chung");
       case "financial-statements-finance":
         return t("nav.items.financialStatementsV2", "Báo cáo tài chính (v2)");
       case "invoice-debts-finance":
@@ -249,7 +249,7 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.customersV2", "Khách hàng (v2)");
       case "suppliers-v2":
         return t("nav.items.suppliersV2", "Nhà cung cấp (v2)");
-      case "invoices-v2":
+      case "invoices-finance":
         return t("nav.items.invoicesV2", "Hóa đơn điện tử (v2)");
       case "audit-logs-v2":
         return t("nav.items.auditLogsV2", "Nhật ký hoạt động (v2)");

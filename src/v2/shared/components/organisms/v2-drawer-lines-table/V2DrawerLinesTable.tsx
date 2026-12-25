@@ -17,6 +17,7 @@ interface V2DrawerLinesRowProps<R> {
   index: number;
   columns: V2DrawerLinesColumn[];
   renderCell: V2DrawerLinesTableProps<R>["renderCell"];
+  highlighted?: boolean;
 }
 
 function V2DrawerLinesRowInner<R>({
@@ -24,9 +25,16 @@ function V2DrawerLinesRowInner<R>({
   index,
   columns,
   renderCell,
+  highlighted = false,
 }: V2DrawerLinesRowProps<R>) {
   return (
-    <tr className="border-b border-border hover:bg-muted/30">
+    <tr
+      data-highlighted={highlighted || undefined}
+      className={cn(
+        "border-b border-border hover:bg-muted/30",
+        highlighted && "bg-primary/10",
+      )}
+    >
       {columns.map((col) => (
         <td
           key={col.id}
@@ -59,6 +67,7 @@ export function V2DrawerLinesTable<R>({
   rows,
   getRowKey,
   renderCell,
+  isRowHighlighted,
   getRowGroup,
   footerCells,
   footerLabel,
@@ -151,6 +160,7 @@ export function V2DrawerLinesTable<R>({
                     index={index}
                     columns={columns}
                     renderCell={renderCell}
+                    highlighted={isRowHighlighted?.(row)}
                   />
                 </React.Fragment>
               );

@@ -1,6 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { GoodsReceiptInvoiceCell } from "./GoodsReceiptInvoiceCell";
 
 const line = {
@@ -12,33 +11,25 @@ const line = {
   amount: "1",
   notes: "",
 };
-const base = {
-  index: 0,
-  viewing: false,
-  t: (key: string, fallback?: string) => fallback ?? key,
-  onUpdate: vi.fn(),
-  onRemove: vi.fn(),
-};
 
 describe("GoodsReceiptInvoiceCell", () => {
-  it("chọn Không thì ghi hasInvoice=false cho đúng dòng", async () => {
-    const onPatch = vi.fn();
-    render(<GoodsReceiptInvoiceCell {...base} line={line} onPatch={onPatch} />);
-    await userEvent.click(screen.getByLabelText("Hóa đơn 1"));
-    await userEvent.click(await screen.findByText("Không"));
-    expect(onPatch).toHaveBeenCalledWith(0, { hasInvoice: false });
+  it("chỉ hiện nhãn, không có ô chọn; dòng mới là chờ hóa đơn", () => {
+    render(<GoodsReceiptInvoiceCell line={line} />);
+    expect(screen.getByText("Chờ hóa đơn")).toBeDefined();
+    expect(screen.queryByRole("combobox")).toBeNull();
   });
 
-  it("chế độ xem chỉ hiện nhãn", () => {
+  it("trạng thái từ API thắng giá trị khai lúc nhập", () => {
     render(
       <GoodsReceiptInvoiceCell
-        {...base}
-        viewing
-        line={{ ...line, hasInvoice: false }}
-        onPatch={vi.fn()}
+        line={{ ...line, hasInvoice: false, invoiceStatus: "INVOICED" }}
       />,
     );
-    expect(screen.getByText("Không")).toBeDefined();
-    expect(screen.queryByLabelText("Hóa đơn 1")).toBeNull();
+    expect(screen.getByText("Đã có hóa đơn")).toBeDefined();
+  });
+
+  it("phiếu cũ khai không có hóa đơn giữ nguyên", () => {
+    render(<GoodsReceiptInvoiceCell line={{ ...line, hasInvoice: false }} />);
+    expect(screen.getByText("Không có hóa đơn")).toBeDefined();
   });
 });

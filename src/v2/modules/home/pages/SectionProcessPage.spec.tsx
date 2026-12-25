@@ -67,15 +67,15 @@ describe("SectionProcessPage", () => {
         name: "Hệ thống tài khoản",
       }),
     ).toBeInTheDocument();
-    expect(
-      within(screen.getByTestId("process-legacy")).getByText("Nhật ký chung"),
-    ).toBeInTheDocument();
+    const legacy = within(screen.getByTestId("process-legacy"));
+    expect(legacy.getByText(/Dòng tiền/)).toBeInTheDocument();
+    expect(legacy.queryByText("Nhật ký chung")).toBeNull();
   });
 
-  it("bấm Nhật ký chung (v2) mở trang ở tab Chờ duyệt", () => {
+  it("bấm Nhật ký chung mở trang ở tab Chờ duyệt", () => {
     const { onNavigate } = renderPage();
     const step = screen.getByTestId("process-step-posting");
-    const link = within(step).getByRole("link", { name: "Nhật ký chung (v2)" });
+    const link = within(step).getByRole("link", { name: "Nhật ký chung" });
     expect(link).toHaveAttribute(
       "href",
       "/journal-entries-finance?tab=pending",

@@ -76,7 +76,7 @@ export const accountingGuideVi = {
     ],
     notes: ["Phân loại chưa có quy tắc thì không tạo được bút toán tự động."],
   },
-  "journal-entry": {
+  "journal-entries-finance": {
     purpose:
       "Sổ nhật ký chung: tạo bút toán từ hóa đơn và dòng tiền, kiểm tra rồi duyệt.",
     steps: [
@@ -88,7 +88,6 @@ export const accountingGuideVi = {
       "Chỉ duyệt được khi tổng Nợ bằng tổng Có.",
       "Loại giao dịch chưa có quy tắc hạch toán thì khai báo ở Quy tắc hạch toán trước.",
       "Bút toán báo lệch nguồn nghĩa là chứng từ gốc đã đổi sau khi tạo bút toán.",
-      "Bút toán cũ nằm ở trang Nhật ký chung trên menu, chỉ để xem.",
     ],
   },
   "financial-statements-finance": {

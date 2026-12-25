@@ -97,14 +97,13 @@ export const HOME_LANES: HomeLaneDef[] = [
     tone: "violet",
     cards: [
       { id: "settings-accounts", column: "setup" },
-      { id: "erp-invoices", v2Id: "invoices-v2", column: "request" },
+      { id: "erp-invoices", v2Id: "invoices-finance", column: "request" },
       { id: "cashflow-management", column: "process" },
       { id: "invoice-debts", column: "result" },
       { id: "opex", column: "report" },
       { id: "posting-rules-finance", column: "setup", row: 1 },
       {
-        id: "journal-entry",
-        v2Id: "journal-entries-finance",
+        id: "journal-entries-finance",
         column: "result",
         row: 1,
       },

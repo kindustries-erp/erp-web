@@ -14,7 +14,7 @@ import {
 
 requireEnv();
 const { state, check } = makeChecker();
-// /invoices-v2 chỉ mở cho admin@liouni.com, admin-*@liouni.com và ai-test-admin khi web chạy `vite` dev.
+// /invoices-finance chỉ mở cho admin@liouni.com, admin-*@liouni.com và ai-test-admin khi web chạy `vite` dev.
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
 const call = apiCall(await apiLogin(ADMIN));
 const NAME = `e2e-att-${Date.now()}.pdf`;
@@ -27,7 +27,7 @@ page.on("response", (res) => {
 let invoiceId = null;
 let fileId = null;
 try {
-  await page.goto(`${WEB}/invoices-v2`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${WEB}/invoices-finance`, { waitUntil: "domcontentloaded" });
   await page.getByText("Hóa đơn mua vào", { exact: true }).first().click();
   await page.locator("table tbody tr").first().waitFor({ timeout: 30000 });
   const firstRow = page.locator("table tbody tr").first();

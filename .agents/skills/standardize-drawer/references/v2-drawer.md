@@ -60,6 +60,20 @@
 
 ---
 
+## 2.0. Bố cục phiếu chứng từ: thông tin hai hàng đầu, cột phải là khối phụ
+
+Áp dụng cho phiếu kho và mua hàng (KINDU-6302), dùng lại khi làm phiếu chứng từ mới. Mọi phiếu mở từ bên phải, không có kiểu giữa màn hình.
+
+1. **Cột trái, từ trên xuống:** thông tin chung, dòng hàng, rồi khối cần bề ngang (tệp đính kèm, lịch sử nhập). Không đặt thông tin chung ở cột phải, vì phiếu ít dòng sẽ trống cột trái.
+2. **Khi xem:** thông tin chung dùng `V2DrawerInfoGrid` (nhận `DrawerRowConfig[]`): nhãn trên giá trị, bốn ô một hàng, màn hẹp hai ô. Giữ trong hai hàng, trừ khi ghi chú dài. Ô rộng gấp đôi đặt `className: "col-span-2"`.
+3. **Khi sửa:** `V2DrawerFieldGrid columns={4}`, thứ tự ô giống lúc xem.
+4. **Cột phải:** tổng quan, thanh toán, hóa đơn, nhật ký. Chỉ truyền `rightPanel` khi có nội dung; component có thể trả `null` thì phải kiểm trước ở drawer, nếu không sẽ còn một cột trống.
+5. **Khung:** có cột phải thì `2-columns` + `xl`; không có thì `1-column` + `lg`.
+6. **Không lộ mã nội bộ:** chưa có số chứng từ thì hiện `—`, không hiện UUID. Ngày qua `formatIsoDateForDisplay`.
+7. **Khối đặt ở cột phải** rộng khoảng 320px: nút nằm trong thân khối, không nhồi vào `titleExtra`; tên dài cho xuống dòng.
+
+---
+
 ## 2.1. Quy Chuẩn Xếp Tầng Multi-Drawer (Cascading Stack)
 
 1. **Desktop ($\ge 1024px$)**:
@@ -399,7 +413,7 @@ Drawer V2 ở `mode="view"` hiển thị **nhãn - giá trị** (từng dòng, k
 - **View mode**: dùng `V2DrawerRowList` + `DrawerRowConfig` (`@/v2/shared/components`). `value` là `ReactNode` (badge trạng thái, link, text). `copyable` cho mã/email/SĐT, `multiline` cho văn bản dài, `hidden` để ẩn dòng theo điều kiện. Giá trị rỗng hiển thị `—`.
 - **Edit/create mode**: dùng `V2DrawerFieldGrid` hoặc `DrawerField` + control nhập (`V2TextField`, `V2Combobox`, `V2DatePicker`...).
 - **Tách file**: `<Section>View.tsx` (chỉ `V2DrawerRowList`) riêng với `<Section>.tsx` (edit). `<Section>.tsx` trả `<Section>View />` khi `viewing`. Mẫu: `src/v2/core/procurement/components/organisms/procurement-request-drawer/sections/ProcurementRequestHeaderView.tsx` và `ProcurementRequestHeaderSection.tsx`.
-- **Cấm ở view mode**: `V2TextField viewing`, `V2ReadValue`, `V2Input` hay `V2Textarea` `disabled`/`readOnly`, `V2Combobox`/`V2DatePicker` chỉ để hiển thị. `V2ReadValue` có hình ô nhập (viền, nền, `min-h-10`) nên chỉ dùng cho trường bị khóa **trong edit mode** (ví dụ mã tự sinh) khi cần giữ bố cục ô.
+- **Cấm ở view mode**: `V2TextField viewing`, `V2ReadValue`, `V2Input` hay `V2Textarea` `disabled`/`readOnly`, `V2Combobox`/`V2DatePicker` chỉ để hiển thị. `V2ReadValue` có hình ô nhập (viền, nền, cao 32px trên máy tính, 40px trên điện thoại như ô nhập) nên chỉ dùng cho trường bị khóa **trong edit mode** (ví dụ mã tự sinh) khi cần giữ bố cục ô.
 - **Section chỉ đọc cả hai mode** (ví dụ tài khoản liên kết): dùng `V2DrawerRowList`, không dùng `V2ReadValue`.
 - **Test bắt buộc**: render view mode và khẳng định không có `role` `textbox`, `combobox`, `spinbutton`; render edit mode vẫn có control. Mẫu: `UserFormView.test.tsx`, `EmployeeProfileView.test.tsx`.
 - **Audit bằng grep**: `/usr/bin/grep -rnE "V2ReadValue|V2TextField[^>]*viewing" src/v2/core src/v2/modules` (chỉ file `*View.tsx` và code edit mode có chủ đích mới được còn).
@@ -448,3 +462,9 @@ Drawer V2 ở `mode="view"` hiển thị **nhãn - giá trị** (từng dòng, k
   - **Adapter nhẹ theo `docType` (`V2MiniViewRegistryContext` / `v2MiniViewRegistry` / `fullMiniViewRegistry`)**: Chỉ gọi 1 query chi tiết cơ bản (`useCaseDetailQuery`, `useInvoiceDetailQuery`, `useGarageCashflowDetailQuery`, `procurement.get`, V1 PO/SO `get`), **tuyệt đối không gọi API tài chính, cấn trừ, traceability hay đính kèm**. Các drawer khác tự fallback về `generic` từ `snapshot`.
 - **Nền tảng Multi-slot & Resize của Full Drawer**:
   - `useV2DockedDrawerSlots<T>` (`src/v2/shared/hooks/useV2DockedDrawerSlots.ts`) + `V2DrawerSlotProvider` vẫn hỗ trợ mở nhiều slot song song trên cùng trang, đồng thời **Resize handle** ở mép trái của `V2StandardDrawer` / `DrawerModal` vẫn giữ nguyên (được tối ưu `requestAnimationFrame`).
+
+## Ô ghi chú và chiều cao ô (2026-12-25, KINDU-6337)
+
+- Ghi chú trong form drawer dùng `V2DrawerNoteField`, không dùng `V2Textarea` nhiều dòng cố định. Đặt cuối lưới, cho chiếm phần còn lại của hàng.
+- Mọi ô và nút trong cùng hàng lấy cỡ từ `shared/utils/v2FieldSize.ts` (`V2_FIELD_SIZE_CLASS`, `V2_FIELD_ICON_BUTTON_CLASS`), không tự đặt `h-*`.
+- Bảng dòng trong drawer cần tô nổi dòng: `V2DrawerLinesTable` có `isRowHighlighted`.

@@ -35,6 +35,8 @@ registerV2ModuleLocale("garageProcurementOrders", {
       postings: "Bút toán theo bước",
       postingsError: "Không tải được bút toán của đơn",
       noEntry: "Chưa phát sinh bút toán",
+      withInvoice: "Có hóa đơn",
+      noInvoice: "Không hóa đơn",
       invoice: "Hóa đơn mua",
       invoiceHint:
         "Chọn hóa đơn mua vào để bút toán hóa đơn không ghi lại chi phí đã ghi lúc nhận hàng.",
@@ -85,6 +87,8 @@ registerV2ModuleLocale("garageProcurementOrders", {
       postings: "Journal entries by step",
       postingsError: "Could not load the order's journal entries",
       noEntry: "No journal entry yet",
+      withInvoice: "With invoice",
+      noInvoice: "Without invoice",
       invoice: "Purchase invoice",
       invoiceHint:
         "Pick the purchase invoice so its entry does not book again the expense recorded on receipt.",

@@ -13,6 +13,9 @@ export const garageStockIssueApi: StockIssueApi = {
     (await v2HttpClient.post(`${ISSUES}/${id}/post`)).data.data,
   cancel: async (id, reason) =>
     (await v2HttpClient.post(`${ISSUES}/${id}/cancel`, { reason })).data.data,
+  setWarehouse: async (id, warehouseId) =>
+    (await v2HttpClient.patch(`${ISSUES}/${id}/warehouse`, { warehouseId }))
+      .data.data,
   remove: async (id) => {
     await v2HttpClient.delete(`${ISSUES}/${id}`);
   },

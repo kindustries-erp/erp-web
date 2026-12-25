@@ -16,13 +16,13 @@ const item = (id: string): V2NavItem => ({
 
 describe("mục menu theo chi nhánh", () => {
   it("dựng và đọc id `branch:<mã>:<trang>`", () => {
-    const id = buildV2BranchNavId("ĐT02", "invoices-v2");
-    expect(id).toBe("branch:ĐT02:invoices-v2");
+    const id = buildV2BranchNavId("ĐT02", "invoices-finance");
+    expect(id).toBe("branch:ĐT02:invoices-finance");
     expect(parseV2BranchNavId(id)).toEqual({
       branch: "ĐT02",
-      page: "invoices-v2",
+      page: "invoices-finance",
     });
-    expect(parseV2BranchNavId("invoices-v2")).toBeNull();
+    expect(parseV2BranchNavId("invoices-finance")).toBeNull();
     expect(parseV2BranchNavId("branch:ĐT02")).toBeNull();
     expect(parseV2BranchNavId("branch::x")).toBeNull();
   });

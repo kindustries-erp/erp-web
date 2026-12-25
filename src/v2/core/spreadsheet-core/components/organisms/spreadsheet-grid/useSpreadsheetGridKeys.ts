@@ -47,6 +47,12 @@ export interface UseSpreadsheetGridKeysParams {
   onUnhideRows?: () => void;
   onHideCols?: () => void;
   onUnhideCols?: () => void;
+  /** Ctrl+-: xóa các cột (khi chọn cả cột) hoặc xóa các dòng đang chọn. */
+  onDeleteRows?: () => void;
+  onDeleteCols?: () => void;
+  /** Ctrl+Shift++: chèn thêm cột (khi chọn cả cột) hoặc chèn thêm dòng. */
+  onInsertRows?: () => void;
+  onInsertCols?: () => void;
   /** Shift+F2: thêm/sửa ghi chú ô đang chọn. */
   onEditNote?: () => void;
 }

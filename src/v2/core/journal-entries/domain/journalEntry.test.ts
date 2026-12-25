@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   formatJournalDate,
+  journalBookLabel,
   toJournalForm,
   toJournalPayload,
   validateJournalForm,
@@ -61,5 +62,16 @@ describe("journalEntry domain", () => {
   it("định dạng ngày", () => {
     expect(formatJournalDate("2026-12-05")).toBe("05/12/2026");
     expect(formatJournalDate(null)).toBe("—");
+  });
+});
+
+describe("journalBookLabel", () => {
+  const t = (_key: string, fallback?: string) => fallback ?? "";
+
+  it("1 là sổ có hóa đơn, 0 là sổ không hóa đơn, còn lại là chưa rõ sổ", () => {
+    expect(journalBookLabel(t, 1)).toBe("Có hóa đơn");
+    expect(journalBookLabel(t, 0)).toBe("Không hóa đơn");
+    expect(journalBookLabel(t, null)).toBe("Chưa rõ sổ");
+    expect(journalBookLabel(t, undefined)).toBe("Chưa rõ sổ");
   });
 });

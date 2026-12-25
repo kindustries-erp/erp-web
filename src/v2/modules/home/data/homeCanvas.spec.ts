@@ -108,7 +108,7 @@ describe("resolveHomeCards", () => {
       "customers-v2",
     );
     expect(pick({}, "erp-customers")?.target.id).toBe("erp-customers");
-    expect(pick({}, "journal-entry")).toMatchObject({
+    expect(pick({}, "journal-entries-finance")).toMatchObject({
       target: { id: "journal-entries-finance" },
       lock: undefined,
     });

@@ -1,3 +1,4 @@
+import { GARAGE_DEBTS_ID } from "./pageTabs.data";
 import type { SectionProcessDef } from "./sectionProcess.type";
 
 /**
@@ -65,7 +66,9 @@ export const GARAGE_PROCESS: SectionProcessDef = {
       id: "handover",
       status: "available",
       cards: [
-        { id: "erp-invoices", v2Id: "invoices-v2", department: "finance" },
+        { id: "erp-invoices", v2Id: "invoices-finance", department: "finance" },
+        { id: GARAGE_DEBTS_ID, tab: "receivable", department: "finance" },
+        { id: GARAGE_DEBTS_ID, tab: "payable", department: "finance" },
       ],
     },
   ],

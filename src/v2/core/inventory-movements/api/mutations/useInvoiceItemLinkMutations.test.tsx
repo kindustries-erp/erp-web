@@ -25,7 +25,10 @@ const mocks = {
 };
 const api = mocks as unknown as InvoiceItemLinkApi;
 
-function setup(onLinked?: () => void) {
+function setup(
+  onLinked?: () => void,
+  relatedKeys?: readonly (readonly unknown[])[],
+) {
   const client = new QueryClient();
   const invalidate = vi.spyOn(client, "invalidateQueries");
   const wrapper = ({ children }: { children: ReactNode }) => (
@@ -38,6 +41,7 @@ function setup(onLinked?: () => void) {
         keys,
         t: (_k, fallback) => fallback ?? "",
         onLinked,
+        relatedKeys,
       }),
     { wrapper },
   );
@@ -98,5 +102,16 @@ describe("useInvoiceItemLinkMutations", () => {
         description: "Hóa đơn: 3 · Tự ghép: 2 · Ghi sổ: 1 · Thiếu tồn: 1",
       }),
     );
+  });
+
+  it("ghép xong làm mới cả khóa của sổ liên quan", async () => {
+    const { result, invalidate } = setup(undefined, [["other-stock"]]);
+    await act(async () => {
+      await result.current.setLink.mutateAsync({
+        id: "line-1",
+        payload: { itemCode: "PT01" },
+      });
+    });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["other-stock"] });
   });
 });

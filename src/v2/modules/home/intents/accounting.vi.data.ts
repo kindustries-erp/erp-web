@@ -35,7 +35,7 @@ export const accountingIntentsVi = {
     keywords: ["trích trước", "phân bổ", "bút toán tay", "dồn tích"],
     steps: [],
     workaround:
-      "Phần mềm chưa có bút toán tự nhập. Nút “Tạo bút toán” ở “Nhật ký chung (v2)” chỉ dựng bút toán từ hóa đơn, sao kê và phiếu đã có. Tạm thời theo dõi khoản trích trước ở sổ ngoài.",
+      "Phần mềm chưa có bút toán tự nhập. Nút “Tạo bút toán” ở “Nhật ký chung” chỉ dựng bút toán từ hóa đơn, sao kê và phiếu đã có. Tạm thời theo dõi khoản trích trước ở sổ ngoài.",
   },
   "fix-journal": {
     question: "Sửa hoặc hủy một bút toán",
@@ -46,7 +46,7 @@ export const accountingIntentsVi = {
       "hạch toán sai",
     ],
     steps: [
-      "Mở “Nhật ký chung (v2)”.",
+      "Mở “Nhật ký chung”.",
       "Bút toán ở tab “Chờ duyệt”: mở ra, bấm “Sửa bút toán” để sửa các dòng; sai hẳn thì bấm “Từ chối” hoặc “Xóa”.",
       "Bút toán ở tab “Đã ghi sổ”: bấm “Hủy bút toán”, rồi bấm “Tạo bút toán” để dựng lại từ chứng từ gốc.",
     ],
@@ -83,7 +83,7 @@ export const accountingIntentsVi = {
     question: "Tạo và duyệt bút toán từ chứng từ",
     keywords: ["hạch toán", "ghi sổ", "nhật ký chung", "định khoản"],
     steps: [
-      "Mở “Nhật ký chung (v2)”, bấm “Tạo bút toán”, chọn khoảng ngày để dựng bút toán chờ duyệt.",
+      "Mở “Nhật ký chung”, bấm “Tạo bút toán”, chọn khoảng ngày để dựng bút toán chờ duyệt.",
       "Mở từng bút toán, kiểm tra các dòng Nợ, Có và chứng từ gốc.",
       "Đúng thì bấm “Duyệt”, sai thì bấm “Từ chối”.",
     ],

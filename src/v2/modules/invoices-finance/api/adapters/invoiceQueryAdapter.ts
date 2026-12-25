@@ -1,6 +1,6 @@
 import { TableSortState, type V2TableQuery } from "@/v2/shared/types/v2-table";
 import { toSummaryKeysParam } from "@/v2/shared/utils/toSummaryKeysParam";
-import type { InvoiceDirection, TaxTab } from "@/v2/core/invoices";
+import type { InvoiceDirection, InvoiceListFilter } from "@/v2/core/invoices";
 
 /** Tham số `GET /api/v2/invoices` (xem `QueryInvoiceDto` và `TableQueryDto` phía API) */
 export interface InvoiceListQueryParams {
@@ -20,11 +20,18 @@ export interface InvoiceListQueryParams {
   summary_keys?: string;
 }
 
-const TAX_TAB_STATUS_MAP: Record<TaxTab, string[] | null> = {
+/** Điều kiện cột tương ứng từng mục của popover "Bộ lọc" */
+const LIST_FILTER_COLUMNS: Record<
+  InvoiceListFilter,
+  { key: string; values: string[] } | null
+> = {
   all: null,
-  new: ["1"],
-  replacement: ["2", "4"],
-  adjustment: ["3", "5"],
+  new: { key: "taxInvoiceStatus", values: ["1"] },
+  replacement: { key: "taxInvoiceStatus", values: ["2", "4"] },
+  adjustment: { key: "taxInvoiceStatus", values: ["3", "5"] },
+  "pdf-available": { key: "pdfStatus", values: ["AVAILABLE"] },
+  // Tải lỗi cũng là chưa có file
+  "pdf-missing": { key: "pdfStatus", values: ["MISSING", "FAILED"] },
 };
 
 /** Chuỗi sắp xếp của API v2 từ danh sách sort của bảng */
@@ -57,19 +64,15 @@ export const toTableParams = (query: V2TableQuery) => ({
 
 export function v2InvoiceQueryToParams(
   direction: InvoiceDirection,
-  taxTab: TaxTab,
+  listFilter: InvoiceListFilter,
   query: V2TableQuery,
 ): InvoiceListQueryParams {
   const columnFilters: Record<string, string[]> = { ...query.columnFilters };
 
-  // Tax tab status handling
-  const statusTabValues = TAX_TAB_STATUS_MAP[taxTab];
-  if (
-    statusTabValues &&
-    (!columnFilters.taxInvoiceStatus ||
-      columnFilters.taxInvoiceStatus.length === 0)
-  ) {
-    columnFilters.taxInvoiceStatus = statusTabValues;
+  // Người dùng đã lọc đúng cột đó ở tiêu đề thì điều kiện ở cột thắng
+  const preset = LIST_FILTER_COLUMNS[listFilter];
+  if (preset && !columnFilters[preset.key]?.length) {
+    columnFilters[preset.key] = preset.values;
   }
 
   // Khoảng ngày của cột hóa đơn: API v2 nhận YYYY-MM-DD

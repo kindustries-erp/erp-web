@@ -9,11 +9,13 @@ export const invoicesEn = {
     out: "Sales invoices",
   },
   taxTabs: {
-    title: "Tax invoice type",
+    title: "Filters",
     all: "All",
     new: "Original",
     replacement: "Replacement",
     adjustment: "Adjustment",
+    pdfAvailable: "Has original PDF",
+    pdfMissing: "No original PDF",
   },
   views: {
     overview: "Overview",
@@ -35,9 +37,12 @@ export const invoicesEn = {
   columns: {
     category: "Category",
     accounting: "Accounts",
-    invoiceNo: "Invoice / Serial no.",
+    invoiceNo: "Invoice no.",
+    serialNo: "Serial no.",
+    invoiceNoSerial: "Invoice / Serial no.",
     invoiceDate: "Invoice date",
-    partner: "Partner / Tax ID",
+    partner: "Partner",
+    taxCode: "Tax ID",
     grossAmount: "Goods amount",
     preVatAmount: "Pre-VAT amount",
     vatAmount: "(+) VAT amount",
@@ -54,7 +59,9 @@ export const invoicesEn = {
     netOffAmount: "Collected/paid",
     remainingAmount: "Remaining",
     overpaidAmount: "Overpaid",
-    pdfSource: "Original PDF",
+    pdfStatus: "Original PDF",
+    copyPartner: "Copy partner name",
+    copyTaxCode: "Copy tax code",
     note: "Notes",
     viewDetail: "View invoice details",
     invoiceNoPrefix: "Invoice no.",
@@ -76,9 +83,9 @@ export const invoicesEn = {
     kct: "Exempt",
     ktt: "Non-taxable",
   },
-  pdfSource: {
-    providerOriginal: "Provider PDF",
-    manualUpload: "Manual upload",
+  pdfStatus: {
+    available: "Available",
+    missing: "Missing",
     failed: "Download failed",
   },
   originalPdf: {
@@ -299,6 +306,7 @@ export const invoicesEn = {
       over: "Over by {{amount}}",
     },
   },
+  direction: { IN: "Input", OUT: "Output" },
   taxStatus: {
     new: "New",
     replacement: "Replacement",

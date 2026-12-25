@@ -5,6 +5,7 @@ import { StockVoucherStatus } from "./stockVoucher";
 export const StockIssuePendingReason = {
   INSUFFICIENT_STOCK: "INSUFFICIENT_STOCK",
   ITEM_NOT_IN_CATALOG: "ITEM_NOT_IN_CATALOG",
+  STOCK_IN_OTHER_WAREHOUSE: "STOCK_IN_OTHER_WAREHOUSE",
 } as const;
 
 export interface StockIssueFormLine {
@@ -24,7 +25,20 @@ export interface StockIssueFormValue {
   voucherDate: string;
   partnerName: string;
   remarks: string;
+  /** Kho xuất; rỗng là tự lấy kho xưởng rồi kho chính */
+  warehouseId?: string;
+  /** Chi nhánh của kho đã chọn */
+  branchId?: string;
   lines: StockIssueFormLine[];
+}
+
+/** Dòng hàng gửi API của phiếu xuất và phiếu điều chuyển */
+export interface StockVoucherPayloadLine {
+  itemCode: string;
+  itemName: string;
+  unit?: string;
+  qty: number;
+  notes?: string;
 }
 
 /** Thân request tạo hoặc sửa phiếu xuất nháp; đơn giá do sổ kho tính lúc ghi sổ nên không gửi */
@@ -32,21 +46,15 @@ export interface StockIssuePayload {
   voucherDate: string;
   partnerName?: string;
   remarks?: string;
-  lines: {
-    itemCode: string;
-    itemName: string;
-    unit?: string;
-    qty: number;
-    notes?: string;
-  }[];
+  /** `null` là bỏ kho đã chọn, để hệ thống tự lấy */
+  warehouseId?: string | null;
+  /** `null` là chi nhánh mặc định */
+  branchId?: string | null;
+  lines: StockVoucherPayloadLine[];
 }
 
-export type StockIssueFormError =
-  | "voucherDate"
-  | "lines"
-  | "itemCode"
-  | "itemName"
-  | "qty";
+export type StockVoucherLinesError = "lines" | "itemCode" | "itemName" | "qty";
+export type StockIssueFormError = "voucherDate" | StockVoucherLinesError;
 
 export const STOCK_ISSUE_DEFAULT_UNIT = "Cái";
 
@@ -68,20 +76,21 @@ export const emptyStockIssueForm = (today: string): StockIssueFormValue => ({
 });
 
 /** Ngày phiếu `yyyy-MM-dd` theo giờ máy người dùng: máy chủ trả mốc UTC nên cắt chuỗi sẽ lùi ngày với phiếu tạo trước 07:00 */
-const toIssueDate = (value: unknown): string => {
+export const toStockVoucherDate = (value: unknown): string => {
   const raw = String(value ?? "");
   if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
   const date = new Date(raw);
   return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("sv-SE");
 };
 
-export const toStockIssueForm = (
-  detail: StockVoucherDetail,
-): StockIssueFormValue => ({
-  voucherDate: toIssueDate(detail.voucherDate),
-  partnerName: detail.partnerName ?? "",
-  remarks: detail.remarks ?? "",
-  lines: detail.lines.map((line) => ({
+/** Ngày phiếu `yyyy-MM-dd` để đọc: `dd/MM/yyyy`; trống thì gạch ngang */
+export const formatStockVoucherDate = (value: string): string =>
+  value.split("-").reverse().join("/") || "—";
+
+export const toStockVoucherFormLines = (
+  lines: StockVoucherDetail["lines"],
+): StockIssueFormLine[] =>
+  lines.map((line) => ({
     clientKey: line.id,
     itemCode: line.itemCode,
     itemName: line.itemName,
@@ -90,16 +99,24 @@ export const toStockIssueForm = (
     notes: line.notes ?? "",
     unitCost: line.unitCost,
     amount: line.amount,
-  })),
+  }));
+
+export const toStockIssueForm = (
+  detail: StockVoucherDetail,
+): StockIssueFormValue => ({
+  voucherDate: toStockVoucherDate(detail.voucherDate),
+  partnerName: detail.partnerName ?? "",
+  remarks: detail.remarks ?? "",
+  warehouseId: detail.warehouseId ?? "",
+  branchId: detail.branchId ?? "",
+  lines: toStockVoucherFormLines(detail.lines),
 });
 
-/** Trả khóa lỗi đầu tiên của form, `null` khi hợp lệ */
-export function validateStockIssueForm(
-  form: StockIssueFormValue,
-): StockIssueFormError | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(form.voucherDate)) return "voucherDate";
-  if (!form.lines.length) return "lines";
-  for (const line of form.lines) {
+export function validateStockVoucherLines(
+  lines: StockIssueFormLine[],
+): StockVoucherLinesError | null {
+  if (!lines.length) return "lines";
+  for (const line of lines) {
     if (!line.itemCode.trim()) return "itemCode";
     if (!line.itemName.trim()) return "itemName";
     if (!(Number(line.qty) > 0)) return "qty";
@@ -107,19 +124,34 @@ export function validateStockIssueForm(
   return null;
 }
 
+/** Trả khóa lỗi đầu tiên của form, `null` khi hợp lệ */
+export function validateStockIssueForm(
+  form: StockIssueFormValue,
+): StockIssueFormError | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(form.voucherDate)) return "voucherDate";
+  return validateStockVoucherLines(form.lines);
+}
+
+export const toStockVoucherPayloadLines = (
+  lines: StockIssueFormLine[],
+): StockVoucherPayloadLine[] =>
+  lines.map((line) => ({
+    itemCode: line.itemCode.trim(),
+    itemName: line.itemName.trim(),
+    unit: line.unit.trim() || undefined,
+    qty: Number(line.qty),
+    notes: line.notes.trim() || undefined,
+  }));
+
 export const toStockIssuePayload = (
   form: StockIssueFormValue,
 ): StockIssuePayload => ({
   voucherDate: form.voucherDate,
   partnerName: form.partnerName.trim() || undefined,
   remarks: form.remarks.trim() || undefined,
-  lines: form.lines.map((line) => ({
-    itemCode: line.itemCode.trim(),
-    itemName: line.itemName.trim(),
-    unit: line.unit.trim() || undefined,
-    qty: Number(line.qty),
-    notes: line.notes.trim() || undefined,
-  })),
+  warehouseId: form.warehouseId || null,
+  branchId: form.branchId || null,
+  lines: toStockVoucherPayloadLines(form.lines),
 });
 
 type IssueState = Pick<StockVoucherDetail, "status" | "sourceId">;
@@ -151,4 +183,9 @@ export interface StockIssueApi {
   post: (id: string) => Promise<StockVoucherDetail>;
   cancel: (id: string, reason?: string) => Promise<StockVoucherDetail>;
   remove: (id: string) => Promise<void>;
+  /** Đổi kho xuất của phiếu sinh từ phiếu dịch vụ; `null` là tự chọn. Họ không theo dõi kho thì bỏ trống */
+  setWarehouse?: (
+    id: string,
+    warehouseId: string | null,
+  ) => Promise<StockVoucherDetail>;
 }

@@ -141,3 +141,16 @@ Quy tắc:
 - `VITEST_ALL=1 bunx vitest run src/shared/utils/pageUrl.test.ts`
 - `bun run e2e:home`, `bun run e2e:workflow`: API giả lập trong trình duyệt, không cần `E2E_PASSWORD`.
 - `VITEST_ALL=1 bunx vitest run src/core/components/layout`: điều hướng shell và Ctrl+K.
+
+## Thẻ Công nợ trên quy trình Đào Trí và Garage (2026-12-24, KINDU-6174)
+- `units.process.data.ts` (VinFast, bước `handover`) và `garage.process.data.ts` (bước `handover`) có hai thẻ Công nợ theo sổ cái: tab `receivable` và `payable`, phòng ban `finance`.
+- Thẻ trỏ mục menu theo chi nhánh: `DAO_TRI_DEBTS_ID` = `branch:ĐT02:invoice-debts-finance`, `GARAGE_DEBTS_ID` = `branch:PQ01:invoice-debts-finance` (khai ở `pageTabs.data.ts`, tab `ledgerReceivable`, `ledgerPayable`). `unitProcesses.spec.ts` chặn khi mã chi nhánh lệch menu.
+- `openPageAtTab` trong `App.tsx` hiểu id `branch:<mã>:<trang>`: mở trang gốc kèm `?branch=<mã>`. Trước đó bấm thẻ loại này bị đưa về trang chủ.
+
+## Mục Garage legacy chỉ admin thấy (2026-12-24, KINDU-6198)
+- Bốn mục `garage-cases-legacy`, `garage-cashflow-legacy`, `garage-opex-legacy`, `garage-debts-legacy` có `adminOnly: true` trong `v2ShellNavigation.config.ts` (như `cashflow-legacy`). Người thường không thấy trên menu; thẻ `legacy/…` của quy trình Garage hiện khóa theo quyền (`resolveHomeCards`); trang mặc định của người chỉ có quyền Garage là `cases-garage`.
+- Route trong `App.tsx` bọc `adminOnly(legacyView(...), GARAGE_LEGACY_TEST_EMAILS)`: người thường gõ URL nhận `NotFound`; khi chạy dev, `ai-test-admin` và `ai-test-tao` vẫn mở được bằng URL để chạy E2E.
+- Công nợ V2 có công tắc "Gộp đối tác liên kết" (KINDU-6200, `data-testid="invoice-debts-group-links"`, mặc định tắt): gửi `group_links=1`, dòng nhóm có nhãn `+n liên kết`, drawer hiện bảng thành viên (`PartnerDebtMembers`) và sổ chi tiết của cả nhóm; phần phân tích và hóa đơn không hiện ở dòng nhóm.
+
+## Nhật ký chung chỉ còn bản mới (2026-12-25, KINDU-6360)
+- Thẻ, mũi tên và hướng dẫn dùng khóa `journal-entries-finance`, không còn cặp `journal-entry` + `v2Id`. Nhóm bản cũ của quy trình Kế toán chỉ còn `cashflow-legacy`.

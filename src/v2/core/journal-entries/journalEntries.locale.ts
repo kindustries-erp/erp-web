@@ -3,7 +3,7 @@ import { registerV2ModuleLocale } from "@/v2/shared/locales";
 /** Chữ hiển thị của họ journal-entries; khóa dạng `v2.journalEntries.<nhóm>.<khóa>` */
 registerV2ModuleLocale("journalEntries", {
   vi: {
-    title: "Nhật ký chung (v2)",
+    title: "Nhật ký chung",
     description: "Bút toán chờ duyệt và đã ghi sổ",
     empty: "Không có dữ liệu",
     listLoadError: "Không thể tải danh sách",
@@ -30,6 +30,8 @@ registerV2ModuleLocale("journalEntries", {
       GOODS_RECEIPT: "Phiếu nhập hàng mua",
       STOCK_RECEIPT: "Phiếu nhập khác",
       STOCK_ADJUSTMENT: "Điều chỉnh kho",
+      STOCK_TRANSFER: "Điều chuyển kho",
+      RECEIPT_NO_INVOICE: "Chốt không có hóa đơn",
       SERVICE_CASE: "Phiếu dịch vụ",
       PURCHASE_ACCEPTANCE: "Nhận hàng dùng ngay",
       GARAGE_PAYMENT: "Phiếu chi đơn mua",
@@ -49,15 +51,73 @@ registerV2ModuleLocale("journalEntries", {
         "Còn dòng ở tài khoản tổng hợp, chọn tài khoản chi tiết trước khi duyệt",
       BRANCH_MISMATCH:
         "Hóa đơn có hàng garage nhưng thuộc chi nhánh khác, kiểm tra lại chi nhánh",
+      OFFSET_SUPPLIER_MISMATCH:
+        "Hóa đơn bù phiếu nhập của nhà cung cấp khác; công nợ không hóa đơn đảo trên nhà cung cấp của phiếu nhập",
+      OFFSET_BELOW_RECEIPT:
+        "Giá trị hóa đơn thấp hơn giá phiếu nhập được bù, kiểm tra phần chênh",
+      OFFSET_ISSUED:
+        "Hóa đơn bù cho hàng đã xuất kho trước khi có hóa đơn; phần đó chuyển giữa hai sổ qua tài khoản chuyển giữa sổ",
+      OFFSET_RECEIPT_PAID:
+        "Phiếu nhập được bù đã có phiếu chi ở sổ không hóa đơn; cần chuyển khoản đã trả sang sổ có hóa đơn",
+      ACCRUAL_PRICE_DIFF:
+        "Tiền hàng trên hóa đơn khác giá phiếu nhập; phần chênh còn nằm ở tài khoản chờ hóa đơn, cần kiểm tra rồi điều chỉnh",
     },
-    dimensions: {
-      title: "Chi nhánh và hóa đơn theo dòng",
-      noBranch: "Chưa có chi nhánh",
-      noInvoiceFlag: "Chưa rõ hóa đơn",
+    books: {
+      "1": "Có hóa đơn",
+      "0": "Không hóa đơn",
+      unknown: "Chưa rõ sổ",
+    },
+    general: "Thông tin chung",
+    sourceDocument: "Chứng từ gốc",
+    tDiagram: {
+      title: "Sơ đồ chữ T",
+      viewLabel: "Chọn sổ để xem",
+      both: "Cả hai sổ",
+      bookInvoice: "Sổ có hóa đơn",
+      bookNoInvoice: "Sổ không hóa đơn",
+      current: "Đang mở",
+      open: "Mở bút toán này",
+      debit: "Nợ",
+      credit: "Có",
+      total: "Tổng",
+      balanced: "Đã cân",
+      off: "Lệch",
+      interBook: "Tài khoản {{code}} qua hai sổ",
+      remaining: "còn",
+      interBookOff: "Hai sổ chưa bù nhau",
+    },
+    lines: {
+      title: "Dòng định khoản",
+      account: "Tài khoản",
+      debit: "Nợ",
+      credit: "Có",
+      branch: "Chi nhánh",
+      description: "Diễn giải",
+      total: "Tổng cộng",
+      empty: "Chưa có dòng hạch toán",
+    },
+    pair: {
+      approve: "Duyệt cả cặp",
+      reject: "Từ chối cả cặp",
+      cancel: "Hủy cả cặp",
+      remove: "Xóa cả cặp",
+      posted: "Bút toán ở sổ còn lại đã ghi sổ, hãy hủy bút toán đó trước",
+      mismatch:
+        "Bút toán ở sổ còn lại chưa cùng trạng thái, số liệu hai sổ chưa khớp nhau",
+      lead: "Chứng từ {{ref}} có hai bút toán, bút toán đang chọn {{amount}} đ.",
+      result: {
+        approve: "Cả hai sẽ cùng ghi sổ.",
+        reject: "Cả hai sẽ cùng bị từ chối.",
+        cancel: "Cả hai sẽ cùng bị hủy.",
+        remove: "Cả hai sẽ bị xóa, có thể tạo lại từ chứng từ gốc.",
+      },
+      bulk: "Kèm {{count}} bút toán cặp cùng chứng từ.",
+      bulkUnknown: "Bút toán cặp cùng chứng từ cũng được ghi sổ.",
     },
     columns: {
       entryNo: "Số chứng từ",
       entryDate: "Ngày hạch toán",
+      invoiceFlag: "Sổ",
       status: "Trạng thái",
       description: "Diễn giải",
       subjectName: "Đối tượng",
@@ -124,7 +184,7 @@ registerV2ModuleLocale("journalEntries", {
     },
   },
   en: {
-    title: "General journal (v2)",
+    title: "General journal",
     description: "Pending and posted journal entries",
     empty: "No data",
     listLoadError: "Could not load the list",
@@ -151,6 +211,8 @@ registerV2ModuleLocale("journalEntries", {
       GOODS_RECEIPT: "Purchase receipt",
       STOCK_RECEIPT: "Other receipt",
       STOCK_ADJUSTMENT: "Stock adjustment",
+      STOCK_TRANSFER: "Stock transfer",
+      RECEIPT_NO_INVOICE: "Confirmed without invoice",
       SERVICE_CASE: "Service order",
       PURCHASE_ACCEPTANCE: "Direct-use receipt",
       GARAGE_PAYMENT: "Purchase order payment",
@@ -170,15 +232,74 @@ registerV2ModuleLocale("journalEntries", {
         "A line uses a summary account, pick a detail account before approving",
       BRANCH_MISMATCH:
         "The invoice has garage items but belongs to another branch, check it",
+      OFFSET_SUPPLIER_MISMATCH:
+        "The invoice offsets a receipt from another supplier; the no-invoice payable is reversed on the receipt's supplier",
+      OFFSET_BELOW_RECEIPT:
+        "The invoice value is below the offset receipt cost, check the difference",
+      OFFSET_ISSUED:
+        "The invoice offsets goods issued before it arrived; that part moves between the two books through the inter-book account",
+      OFFSET_RECEIPT_PAID:
+        "The offset receipt was already paid in the no-invoice book; move the payment to the invoice book",
+      ACCRUAL_PRICE_DIFF:
+        "The invoiced goods value differs from the receipt cost; the difference stays on the pending-invoice account until it is checked and adjusted",
     },
-    dimensions: {
-      title: "Branch and invoice per line",
-      noBranch: "No branch",
-      noInvoiceFlag: "Invoice status unknown",
+    books: {
+      "1": "With invoice",
+      "0": "Without invoice",
+      unknown: "Book not set",
+    },
+    general: "General information",
+    sourceDocument: "Source document",
+    tDiagram: {
+      title: "T-account view",
+      viewLabel: "Choose a book",
+      both: "Both books",
+      bookInvoice: "With-invoice book",
+      bookNoInvoice: "Without-invoice book",
+      current: "Open now",
+      open: "Open this entry",
+      debit: "Debit",
+      credit: "Credit",
+      total: "Total",
+      balanced: "Balanced",
+      off: "Off by",
+      interBook: "Account {{code}} across both books",
+      remaining: "remaining",
+      interBookOff: "The two books do not offset",
+    },
+    lines: {
+      title: "Entry lines",
+      account: "Account",
+      debit: "Debit",
+      credit: "Credit",
+      branch: "Branch",
+      description: "Description",
+      total: "Total",
+      empty: "No entry lines",
+    },
+    pair: {
+      approve: "Approve both",
+      reject: "Reject both",
+      cancel: "Cancel both",
+      remove: "Delete both",
+      posted: "The entry in the other book is posted, cancel it first",
+      mismatch:
+        "The entry in the other book has a different status, so the two books do not agree yet",
+      lead: "Document {{ref}} has two entries; the selected one is {{amount}} VND.",
+      result: {
+        approve: "Both will be posted.",
+        reject: "Both will be rejected.",
+        cancel: "Both will be cancelled.",
+        remove:
+          "Both will be deleted and can be created again from the source document.",
+      },
+      bulk: "Includes {{count}} paired entries of the same documents.",
+      bulkUnknown: "Paired entries of the same documents will be posted too.",
     },
     columns: {
       entryNo: "Entry no.",
       entryDate: "Posting date",
+      invoiceFlag: "Book",
       status: "Status",
       description: "Description",
       subjectName: "Counterparty",

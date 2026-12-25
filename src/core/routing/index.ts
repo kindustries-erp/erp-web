@@ -36,7 +36,7 @@ export const ROUTES: RouteConfig[] = [
   },
   {
     key: "journal-entries-finance",
-    label: "Nhật ký chung (v2)",
+    label: "Nhật ký chung",
     group: "reports",
   },
   {

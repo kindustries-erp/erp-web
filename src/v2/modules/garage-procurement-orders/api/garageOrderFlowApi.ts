@@ -34,19 +34,23 @@ export type GarageOrderPostingStep =
   | "INVOICE"
   | "PAYMENT";
 
-/** Một bước đã thực hiện của đơn mua và bút toán của bước đó (null: chưa phát sinh). */
+export interface GarageOrderPostingEntry {
+  id: string;
+  entryNo: string | null;
+  status: string;
+  totalAmount: number;
+  /** 1 sổ có hóa đơn, 0 sổ không hóa đơn; null là bút toán cũ chưa có cờ */
+  invoiceFlag?: number | null;
+}
+
+/** Một bước đã thực hiện của đơn mua và bút toán ở từng sổ của bước đó (rỗng: chưa phát sinh). */
 export interface GarageOrderPosting {
   step: GarageOrderPostingStep;
   documentId: string;
   documentNo: string | null;
   documentDate: string | null;
   amount: number;
-  entry: {
-    id: string;
-    entryNo: string | null;
-    status: string;
-    totalAmount: number;
-  } | null;
+  entries: GarageOrderPostingEntry[];
 }
 
 export interface GarageOrderAcceptItem {

@@ -33,6 +33,7 @@ const toForm = (
   contactName: data.contactName ?? "",
   status: data.status === "INACTIVE" ? "INACTIVE" : "ACTIVE",
   notes: data.notes ?? "",
+  scopeGroups: (data.scopes ?? []).map((scope) => scope.groupKey),
 });
 
 export function useBusinessPartnerDrawer(props: BusinessPartnerDrawerProps) {
@@ -167,6 +168,7 @@ export function useBusinessPartnerDrawer(props: BusinessPartnerDrawerProps) {
     codeEditable: canEditBusinessPartnerCode(creating),
     dirty,
     ...cancel,
+    scopes: detail.data?.scopes,
     loading: detail.isFetching,
     saving: save.isPending,
     submit,

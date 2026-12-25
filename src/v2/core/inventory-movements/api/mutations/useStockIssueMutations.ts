@@ -97,5 +97,14 @@ export function useStockIssueMutations({
       t("v2.inventoryMovements.issue.deleteError", "Không thể xóa phiếu xuất"),
     ),
   });
-  return { save, post, cancel, remove };
+  const setWarehouse = useMutation({
+    mutationFn: (input: { id: string; warehouseId: string | null }) =>
+      api.setWarehouse!(input.id, input.warehouseId),
+    onSuccess: () =>
+      done(t("v2.stockWarehouses.changeSuccess", "Đã đổi kho xuất")),
+    onError: fail(
+      t("v2.stockWarehouses.changeError", "Không thể đổi kho xuất"),
+    ),
+  });
+  return { save, post, cancel, remove, setWarehouse };
 }

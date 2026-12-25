@@ -1,6 +1,6 @@
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { V2InvoiceSelectionModal } from "./V2InvoiceSelectionModal";
 import { invoiceLinkApi } from "@/v2/core/invoices/api/linkSources/invoiceLinkApi";
@@ -65,6 +65,20 @@ describe("V2InvoiceSelectionModal", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Chọn" })[1]);
     expect(onSelect).toHaveBeenCalledWith(invoice("b", "0000002", "IN"));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("gõ vào ô tìm thì gọi API với từ khóa, từ trang 1", async () => {
+    renderModal({});
+    await screen.findByText("C26T 0000001");
+    fireEvent.change(
+      screen.getByPlaceholderText("Tìm số hóa đơn, đối tác, MST"),
+      { target: { value: "0300000001" } },
+    );
+    await waitFor(() =>
+      expect(invoiceLinkApi.list).toHaveBeenLastCalledWith(
+        expect.objectContaining({ page: 1, search: "0300000001" }),
+      ),
+    );
   });
 
   it("hóa đơn đã gắn thì không chọn lại được", async () => {

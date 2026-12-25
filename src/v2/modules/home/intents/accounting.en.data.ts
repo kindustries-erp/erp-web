@@ -35,13 +35,13 @@ export const accountingIntentsEn = {
     keywords: ["accrual", "allocation", "manual journal entry"],
     steps: [],
     workaround:
-      "The system has no manual journal entry yet. “Create entries” in “General journal (v2)” only builds entries from existing invoices, statements and vouchers. For now track accruals outside the system.",
+      "The system has no manual journal entry yet. “Create entries” in “General journal” only builds entries from existing invoices, statements and vouchers. For now track accruals outside the system.",
   },
   "fix-journal": {
     question: "Edit or cancel a journal entry",
     keywords: ["adjust entry", "revert", "reverse entry", "wrong posting"],
     steps: [
-      "Open “General journal (v2)”.",
+      "Open “General journal”.",
       "Entries on the “Pending” tab: open one and click “Edit entry” to change its lines; if it is wrong altogether, click “Reject” or “Delete”.",
       "Entries on the “Posted” tab: click “Cancel entry”, then click “Create entries” to build it again from the source document.",
     ],
@@ -78,7 +78,7 @@ export const accountingIntentsEn = {
     question: "Create and approve journal entries from documents",
     keywords: ["posting", "general journal", "ledger"],
     steps: [
-      "Open “General journal (v2)”, click “Create entries” and choose the date range to build pending entries.",
+      "Open “General journal”, click “Create entries” and choose the date range to build pending entries.",
       "Open each entry and check the debit and credit lines and the source document.",
       "Click “Approve” if it is right, or “Reject” if it is wrong.",
     ],
