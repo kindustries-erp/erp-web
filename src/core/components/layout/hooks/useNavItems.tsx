@@ -566,19 +566,17 @@ export function useNavItems(): NavSearchItem[] {
     if (showAccounting) {
       if (canReadJournalEntries) {
         items.push({
-          key: "journal-entry",
-          label: t("nav.items.reportJournal"),
-          section: accountingSection,
-          keywords: ["nhat ky chung", "so cai", "ke toan", "journal", "ledger"],
-          icon: <FileText className="w-4 h-4" />,
-        });
-      }
-      if (canReadJournalEntries) {
-        items.push({
           key: "journal-entries-finance",
           label: t("nav.items.journalV2"),
           section: accountingSection,
-          keywords: ["nhat ky chung", "cho duyet", "journal"],
+          keywords: [
+            "nhat ky chung",
+            "cho duyet",
+            "so cai",
+            "ke toan",
+            "journal",
+            "ledger",
+          ],
           icon: <FileText className="w-4 h-4" />,
         });
         items.push({

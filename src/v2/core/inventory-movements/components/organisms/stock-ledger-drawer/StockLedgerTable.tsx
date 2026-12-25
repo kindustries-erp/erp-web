@@ -17,6 +17,7 @@ import type {
 interface StockLedgerTableProps {
   rows: StockLedgerDisplayRow[];
   totals: StockLedgerTotals;
+  hasTransfers?: boolean;
   onOpenDocument?: (docType: string, docId: string) => void;
 }
 
@@ -25,6 +26,7 @@ const TOTAL_COLUMNS = 9;
 export function StockLedgerTable({
   rows,
   totals,
+  hasTransfers,
   onOpenDocument,
 }: StockLedgerTableProps) {
   const { t } = useV2Translation();
@@ -56,7 +58,7 @@ export function StockLedgerTable({
           )}
         </TableBody>
 
-        <StockLedgerTableFooter totals={totals} />
+        <StockLedgerTableFooter totals={totals} hasTransfers={hasTransfers} />
       </Table>
     </div>
   );

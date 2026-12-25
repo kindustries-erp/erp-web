@@ -1,6 +1,9 @@
 import { Suspense, useEffect, useRef } from "react";
 import { lazyWithRetry as lazy } from "@/shared/utils/lazyWithRetry";
 import { useAppStore } from "@/core/config/appStore";
+import { openAppPath } from "@/core/config/appStore/openAppPath";
+import { openSectionProcess } from "@/core/components/layout/adapters/useV2ShellNavigate";
+import { parseV2BranchNavId } from "@/v2/shared/types/v2-nav.type";
 import { useEnsureActiveTab } from "@/core/config/appStore/useEnsureActiveTab";
 import { ShellFallbackView } from "@/core/config/appStore/ShellFallbackView";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
@@ -14,6 +17,8 @@ import { V2PageFallback } from "@/v2/shared/components/atoms/v2-loading";
 import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
 import { TopProgressBar } from "@/shared/components/TopProgressBar";
 import { V2AppContextMenu, V2DrawerFloatingDock } from "@/v2/shared/components";
+import { BranchScopedRoute } from "@/v2/app/router/guards/branch-scoped-route";
+import { V2BranchScopedPageFrame } from "@/v2/app/branch-scope/V2BranchScopedPageFrame";
 import { V2DrawerHostTabProvider } from "@/v2/shared/context/V2DrawerHostTabContext";
 import { V2MiniViewRegistryProvider } from "@/v2/shared/context/V2MiniViewRegistryContext";
 import { V2MiniViewHost } from "@/v2/app/mini-views/V2MiniViewHost";
@@ -45,6 +50,7 @@ import { resolvePublicTool } from "@/v2/app/router/publicTools.config";
 import { resolvePublicDeckKey } from "@/v2/app/router/publicDecks.config";
 import { resolveLandingPage } from "@/v2/app/layouts/v2-app-layout/navigation/defaultPermittedPage";
 import { V2NavigationActionProvider } from "@/v2/shared/context/V2NavigationActionContext";
+import { redirectAppPath } from "@/core/config/appStore/redirectAppPath";
 
 type PageLoader = () => Promise<unknown>;
 
@@ -138,13 +144,16 @@ const CustomerCareGarageV2Page = lazy(() =>
   })),
 );
 
-const OpexGarageV2Page = lazy(() =>
-  import("@/v2/modules/operating-expenses-garage").then((m) => ({
-    default: m.OpexGarageListPage,
+/** URL cũ `/garage-opex`: chuyển sang tab Chi phí vận hành của Kế toán Garage (hoặc trang riêng khi thiếu quyền thu chi). */
+const GarageOpexRoute = lazy(() =>
+  import("@/v2/app/composition/GarageOpexRoute").then((m) => ({
+    default: m.GarageOpexRoute,
   })),
 );
+const redirectGarageOpex = (path: string) =>
+  redirectAppPath("garage-opex", path);
 
-/** Tài chính garage: hai module không import nhau nên ghép ở tầng app. */
+/** Kế toán Garage: hai module không import nhau nên ghép ở tầng app. */
 const GarageCashflowV2Page = lazy(() =>
   import("@/v2/app/composition/GarageCashflowDebtsPage").then((m) => ({
     default: m.GarageCashflowDebtsPage,
@@ -161,13 +170,22 @@ const CashflowManagementPage = lazy(() =>
 /** Tài khoản kiểm thử được xem thêm các trang V2 chỉ admin để chạy E2E (chỉ khi chạy dev). */
 const GARAGE_V2_TEST_EMAILS = ["ai-test-admin@example.com"];
 
+/** Tài khoản kiểm thử mở được trang Garage legacy bằng URL để chạy E2E (chỉ khi chạy dev). */
+const GARAGE_LEGACY_TEST_EMAILS = [
+  ...GARAGE_V2_TEST_EMAILS,
+  "ai-test-tao@example.com",
+];
+
 const adminOnly = (page: React.ReactNode, devTestEmails?: string[]) => (
   <AdminOnlyRoute fallback={<NotFound />} devTestEmails={devTestEmails}>
     {page}
   </AdminOnlyRoute>
 );
 
-/** Trang legacy: ai có quyền đọc đều vào được, nhưng chỉ xem (mọi quyền ghi bị ép tắt). */
+/**
+ * Trang legacy chỉ xem (mọi quyền ghi bị ép tắt). Bốn trang Garage legacy có trên menu bọc thêm
+ * `adminOnly`: chỉ tài khoản admin mở được.
+ */
 const legacyView = (page: React.ReactNode) => (
   <LegacyReadOnlyProvider>{page}</LegacyReadOnlyProvider>
 );
@@ -188,12 +206,15 @@ const V2_REDIRECT_MAP: Record<string, string> = {
   "/v2/personal-spreadsheets": "/spreadsheet-personal",
   "/v2/permission": "/permission",
   "/v2/erp-permissions-core": "/permission",
+  // Hóa đơn V2 đổi URL theo tên module
+  "/invoices-v2": "/invoices-finance",
+  "/erp-invoices-v2": "/invoices-finance",
 };
 
 const V2_DIFF_ADMIN_REDIRECT_MAP: Record<string, string> = {
   "/v2/customers": "/customers-v2",
   "/v2/suppliers": "/suppliers-v2",
-  "/v2/invoices": "/invoices-v2",
+  "/v2/invoices": "/invoices-finance",
   "/v2/admin/audit-logs": "/audit-logs-v2",
   "/v2/admin/dashboard": "/admin-dashboard-v2",
 };
@@ -330,6 +351,20 @@ const FileAttachmentsPage = lazy(() =>
     ),
   })),
 );
+const ApprovalsInboxPage = lazy(() =>
+  import("@/v2/modules/approvals-inbox").then((m) => ({
+    default: function ApprovalsInboxWithBranch() {
+      // Trang V2 không import store của shell: chi nhánh và hàm điều hướng truyền từ đây.
+      const branchId = useAppStore((s) => s.currentBranchId);
+      return (
+        <m.ApprovalsInboxPage
+          branchId={branchId || undefined}
+          onOpenPath={openAppPath}
+        />
+      );
+    },
+  })),
+);
 const BankStatementPage = lazy(() =>
   import("@/pages/BankStatementPage").then((m) => ({
     default: m.BankStatementPage,
@@ -348,6 +383,11 @@ const PostingRulesPage = lazy(() =>
 const FinancialStatementsPage = lazy(() =>
   import("@/v2/modules/financial-statements-finance").then((m) => ({
     default: m.FinancialStatementsPage,
+  })),
+);
+const InvoiceDebtsFinancePage = lazy(() =>
+  import("@/v2/modules/invoice-debts/pages/InvoiceDebtsPage").then((m) => ({
+    default: m.InvoiceDebtsPage,
   })),
 );
 const JournalEntriesPage = lazy(() =>
@@ -440,6 +480,27 @@ const loadHome = () =>
 const Home = lazy(loadHome);
 const openPageFromHome = (pageId: string) =>
   useAppStore.getState().navigate(pageId as PageKey);
+const openPageAtTab = (
+  pageId: string,
+  tab?: string,
+  query?: Record<string, string>,
+): void => {
+  // Mục menu theo chi nhánh (`branch:<mã>:<trang>`): mở trang gốc kèm chi nhánh của nhóm.
+  const scoped = parseV2BranchNavId(pageId);
+  if (scoped)
+    return openPageAtTab(scoped.page, tab, { branch: scoped.branch, ...query });
+  if (!tab && !query) return openPageFromHome(pageId);
+  const [path, search = ""] = pageToPath(pageId as PageKey, tab).split("?");
+  const params = new URLSearchParams(search);
+  Object.entries(query ?? {}).forEach(([key, value]) => params.set(key, value));
+  const tail = params.toString();
+  return openAppPath(tail ? `${path}?${tail}` : path);
+};
+const loadSectionProcess = () =>
+  import("@/v2/app/composition/SectionProcess").then((m) => ({
+    default: m.SectionProcess,
+  }));
+const SectionProcess = lazy(loadSectionProcess);
 const FinishedGoodsPage = lazy(() =>
   import("@/pages/manufacturing/FinishedGoodsPage").then((m) => ({
     default: m.FinishedGoodsPage,
@@ -462,7 +523,17 @@ const InvoiceDebtsPage = lazy(() =>
 );
 
 const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
-  home: () => <Home onNavigate={openPageFromHome} />,
+  home: () => (
+    <Home onNavigate={openPageAtTab} onOpenProcess={openSectionProcess} />
+  ),
+  workflow: () => (
+    <SectionProcess
+      onNavigate={openPageAtTab}
+      onGoHome={() => openPageFromHome("home")}
+      onOpenProcess={openSectionProcess}
+      onOpenCompany={() => openAppPath(pageToPath("workflow"))}
+    />
+  ),
   opex: OpexPage,
   loans: LoansListPage,
   "spreadsheet-personal": SpreadsheetPersonalPage,
@@ -501,6 +572,7 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "invoice-dashboard": () => <ErpInvoicesPage initialTab="overview" />,
   "sys-tags": SysTagsPage,
   "file-attachments": FileAttachmentsPage,
+  approvals: ApprovalsInboxPage,
   "bank-statement": () => <BankStatementPage initialTab="bank" />,
   "cash-statement": () => <BankStatementPage initialTab="cash" />,
   "journal-entry": GeneralJournalPage,
@@ -508,6 +580,7 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "posting-rules-finance": PostingRulesPage,
   "journal-entries-finance": JournalEntriesPage,
   "financial-statements-finance": FinancialStatementsPage,
+  "invoice-debts-finance": InvoiceDebtsFinancePage,
   "settings-bank": ThietLapNganHang,
   "settings-cash-fund": ThietLapQuy,
   "settings-branch": SettingsBranch,
@@ -515,16 +588,20 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "invoice-debts": InvoiceDebtsPage,
   "garage-dashboard": () =>
     legacyView(<GarageCasesPage initialTab="overview" />),
-  "garage-cases-legacy": () => legacyView(<GarageCasesPage />),
+  "garage-cases-legacy": () =>
+    adminOnly(legacyView(<GarageCasesPage />), GARAGE_LEGACY_TEST_EMAILS),
   "garage-stock-vouchers": GarageStockVouchersPage,
   "garage-stock-balances": GarageStockBalancesPage,
   "garage-items": GarageItemsPage,
   "garage-procurement": GarageProcurementRequestsPage,
-  "garage-opex-legacy": () => legacyView(<GarageOpex />),
-  "garage-cashflow-legacy": () => legacyView(<GarageCashflowPage />),
+  "garage-opex-legacy": () =>
+    adminOnly(legacyView(<GarageOpex />), GARAGE_LEGACY_TEST_EMAILS),
+  "garage-cashflow-legacy": () =>
+    adminOnly(legacyView(<GarageCashflowPage />), GARAGE_LEGACY_TEST_EMAILS),
   "garage-customers": () => legacyView(<GaragePartners />),
   "garage-partners": () => legacyView(<GaragePartners />),
-  "garage-debts-legacy": () => legacyView(<GaragePartners />),
+  "garage-debts-legacy": () =>
+    adminOnly(legacyView(<GaragePartners />), GARAGE_LEGACY_TEST_EMAILS),
   "after-sales": AfterSalesPage,
   "vinfast-parts": VinfastPartsTrackingPage,
   "vinfast-parts-dashboard": () => (
@@ -540,13 +617,20 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "purchasing-report-dashboard": PurchasingReportDashboardPage,
   "customers-v2": () => adminOnly(<BusinessPartnersCustomersV2Page />),
   "suppliers-v2": () => adminOnly(<BusinessPartnersSuppliersV2Page />),
-  "invoices-v2": () => adminOnly(<InvoicesV2Page />, GARAGE_V2_TEST_EMAILS),
+  // Bản toàn công ty còn giới hạn cho admin; mở từ nhóm đơn vị (khóa chi nhánh) thì theo quyền `invoices`.
+  "invoices-finance": () => (
+    <BranchScopedRoute
+      fallback={adminOnly(<InvoicesV2Page />, GARAGE_V2_TEST_EMAILS)}
+    >
+      <InvoicesV2Page />
+    </BranchScopedRoute>
+  ),
   "audit-logs-v2": () => adminOnly(<AuditLogsV2Page />),
   "admin-dashboard-v2": () => adminOnly(<AdminDashboardV2Page />),
   "cashflow-management": () => <CashflowManagementPage />,
   // Mở theo quyền resource garage; trang tự chặn bằng V2PermissionGate
   "cases-garage": () => <GarageCasesV2Page />,
-  "garage-opex": () => <OpexGarageV2Page />,
+  "garage-opex": () => <GarageOpexRoute redirect={redirectGarageOpex} />,
   "cashflow-garage": () => <GarageCashflowV2Page />,
   "vehicle-check-settings": () =>
     adminOnly(<VehicleCheckSettingsV2Page />, GARAGE_V2_TEST_EMAILS),
@@ -558,6 +642,7 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
 
 const PAGE_PRELOADERS: Partial<Record<PageKey, PageLoader>> = {
   home: loadHome,
+  workflow: loadSectionProcess,
   "inventory-dashboard": loadInventoryDashboard,
   purchasing: loadMuaHang,
   "erp-inventory-stock": loadInventoryStockPage,
@@ -983,15 +1068,20 @@ export default function App() {
                           pageKey={activeTab.pageKey}
                           isActive
                         >
-                          <Suspense fallback={PAGE_FALLBACK}>
-                            <Component
-                              instanceIndex={
-                                activeTab.instanceId
-                                  ? activeTab.instanceIndex
-                                  : 0
-                              }
-                            />
-                          </Suspense>
+                          <V2BranchScopedPageFrame
+                            pageKey={activeTab.pageKey}
+                            devTestEmails={GARAGE_V2_TEST_EMAILS}
+                          >
+                            <Suspense fallback={PAGE_FALLBACK}>
+                              <Component
+                                instanceIndex={
+                                  activeTab.instanceId
+                                    ? activeTab.instanceIndex
+                                    : 0
+                                }
+                              />
+                            </Suspense>
+                          </V2BranchScopedPageFrame>
                         </V2DrawerHostTabProvider>
                       </div>
                     );

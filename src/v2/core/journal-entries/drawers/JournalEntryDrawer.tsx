@@ -41,7 +41,9 @@ export function JournalEntryDrawer(props: JournalEntryDrawerProps) {
           form={state.form}
           disabled={state.viewing}
           accounts={state.accounts}
+          accountInfo={state.accountInfo}
           branchNames={state.branchNames}
+          onOpenEntry={state.viewing ? props.onOpenEntry : undefined}
           errorMessage={
             state.error
               ? t(`v2.journalEntries.errors.${state.error}`, state.error)

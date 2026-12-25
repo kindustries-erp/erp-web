@@ -6,7 +6,11 @@ import { useV2ShellNavSections } from "./useV2ShellNavSections";
 
 interface MockAuthState {
   employee: { email: string } | null;
-  effectivePermissions: Array<{ collection: string; actions: string[] }>;
+  effectivePermissions: Array<{
+    collection: string;
+    actions: string[];
+    branchIds?: string[];
+  }>;
   impersonation: { active: boolean } | null;
 }
 
@@ -19,6 +23,18 @@ const mockAuthState: MockAuthState = {
 vi.mock("@/modules/auth/domain/authStore", () => ({
   useAuthStore: (selector: (s: MockAuthState) => unknown) =>
     selector(mockAuthState),
+}));
+
+/** Danh sách chi nhánh mà hook tải khi người dùng có quyền bị giới hạn chi nhánh. */
+const branchList: { data: unknown } = {
+  data: [
+    { id: "id-pq", code: "PQ", name: "Phổ Quang", branchNo: "01" },
+    { id: "id-dt", code: "ĐT", name: "Đào Trí", branchNo: "02" },
+  ],
+};
+vi.mock("@tanstack/react-query", () => ({
+  useQuery: (options: { enabled?: boolean }) =>
+    options.enabled ? branchList : { data: undefined },
 }));
 
 vi.mock("@/v2/shared/hooks/useV2Translation", () => ({
@@ -65,7 +81,14 @@ describe("useV2ShellNavSections", () => {
     const ids = result.current.flatMap((s) => flattenIds(s.items));
 
     expect(ids).not.toContain("dashboard");
-    expect(ids).toContain("garage-cases-legacy");
+    for (const legacy of [
+      "garage-cases-legacy",
+      "garage-cashflow-legacy",
+      "garage-opex-legacy",
+      "garage-debts-legacy",
+      "cashflow-legacy",
+    ])
+      expect(ids).not.toContain(legacy);
     expect(ids).toContain("users-management");
     expect(ids).toContain("permission");
     expect(ids).toContain("erp-activity-logs");
@@ -73,7 +96,7 @@ describe("useV2ShellNavSections", () => {
     expect(ids).not.toContain("admin-dashboard-v2");
     expect(ids).not.toContain("customers-v2");
     expect(ids).not.toContain("suppliers-v2");
-    expect(ids).not.toContain("invoices-v2");
+    expect(ids).not.toContain("invoices-finance");
     expect(ids).not.toContain("audit-logs-v2");
     expect(ids).toContain("cases-garage");
     expect(ids).not.toContain("opex");
@@ -174,30 +197,70 @@ describe("useV2ShellNavSections", () => {
     );
   });
 
+  it("Chi phí vận hành Garage: ẩn với người mở được Kế toán Garage, còn lại vẫn có mục riêng", () => {
+    mockAuthState.employee = { email: "ai-test-tao@example.com" };
+    const garageIds = () => {
+      const { result } = renderHook(() => useV2ShellNavSections());
+      return flattenIds(
+        result.current.find((s) => s.id === "sec-garage")?.items ?? [],
+      );
+    };
+    mockAuthState.effectivePermissions = [
+      { collection: "garage", actions: ["read"] },
+    ];
+    expect(garageIds()).toContain("garage-opex");
+    mockAuthState.effectivePermissions = [
+      { collection: "garage", actions: ["read"] },
+      { collection: "garage_cashflow", actions: ["read"] },
+    ];
+    expect(garageIds()).toContain("cashflow-garage");
+    expect(garageIds()).not.toContain("garage-opex");
+  });
+
   it("marks V2 garage pages with isV2 while keeping V1 garage pages unmarked", () => {
     mockAuthState.employee = { email: "admin@liouni.com" };
     mockAuthState.effectivePermissions = [{ collection: "*", actions: ["*"] }];
     const { result } = renderHook(() => useV2ShellNavSections());
     const garage = result.current.find((s) => s.id === "sec-garage");
-    const v1Ids = garage?.items.filter((i) => !i.isV2).map((i) => i.id);
-    const v2Ids = garage?.items.filter((i) => i.isV2).map((i) => i.id);
+    // Menu Garage gom theo nhóm con; trang nằm trong `children` của từng nhóm.
+    expect(garage?.items.map((i) => i.id)).toEqual([
+      "sub-garage-service",
+      "sub-garage-customers",
+      "sub-garage-accounting",
+      "sub-garage-supply",
+      "sub-garage-branch",
+    ]);
+    const pages = (garage?.items ?? []).flatMap((i) => i.children ?? []);
+    const v1Ids = pages.filter((i) => !i.isV2).map((i) => i.id);
+    const isBranchItem = (id: string) => id.startsWith("branch:");
+    const v2Ids = pages
+      .filter((i) => i.isV2 && !isBranchItem(i.id))
+      .map((i) => i.id);
 
     expect(v1Ids).toEqual([
       "garage-cases-legacy",
       "garage-cashflow-legacy",
-      "garage-debts-legacy",
       "garage-opex-legacy",
+      "garage-debts-legacy",
     ]);
     expect(v2Ids).toEqual([
       "cases-garage",
       "garage-customer-profiles",
       "garage-customer-care",
       "cashflow-garage",
-      "garage-opex",
       "garage-procurement",
       "garage-stock-vouchers",
       "garage-stock-balances",
       "garage-items",
+    ]);
+    // Trang dùng chung bảng với kế toán tổng, mở kèm chi nhánh Phổ Quang.
+    expect(pages.filter((i) => isBranchItem(i.id)).map((i) => i.href)).toEqual([
+      "/employees-management?branch=PQ01",
+      "/invoices-finance?branch=PQ01",
+      "/invoice-debts-finance?branch=PQ01",
+      "/cashflow-management?branch=PQ01",
+      "/journal-entries-finance?branch=PQ01",
+      "/financial-statements-finance?branch=PQ01",
     ]);
   });
 
@@ -222,5 +285,89 @@ describe("useV2ShellNavSections", () => {
     expect(
       withoutPermission.current.flatMap((s) => flattenIds(s.items)),
     ).not.toContain("garage-customer-profiles");
+  });
+
+  it("nhóm Kế toán mang processGroup; người không có trang nào trong nhóm thì không có lối vào", () => {
+    mockAuthState.effectivePermissions = [
+      { collection: V2ErpResource.INVOICES, actions: [V2ErpAction.READ] },
+    ];
+    const withAccess = renderHook(() => useV2ShellNavSections());
+    const accounting = withAccess.result.current.find(
+      (s) => s.id === "sec-accounting",
+    );
+    expect(accounting?.processGroup).toBe("accounting");
+    expect(
+      withAccess.result.current
+        // Nhóm Đào Trí và Garage dùng chung trang Hóa đơn nên người có quyền hóa đơn cũng thấy hai nhóm này.
+        .filter(
+          (s) =>
+            !["sec-accounting", "sec-vinfast", "sec-garage"].includes(s.id),
+        )
+        .every((s) => s.processGroup === undefined),
+    ).toBe(true);
+
+    mockAuthState.effectivePermissions = [];
+    const noAccess = renderHook(() => useV2ShellNavSections());
+    expect(
+      noAccess.result.current.some((s) => s.processGroup === "accounting"),
+    ).toBe(false);
+  });
+
+  it("người giới hạn Đào Trí không thấy mục chi nhánh Phổ Quang của nhóm Garage", () => {
+    mockAuthState.effectivePermissions = [
+      {
+        collection: V2ErpResource.INVOICES,
+        actions: [V2ErpAction.READ],
+        branchIds: ["id-dt"],
+      },
+    ];
+    const { result } = renderHook(() => useV2ShellNavSections());
+    const ids = result.current.flatMap((s) => flattenIds(s.items));
+    expect(ids).toContain("branch:ĐT02:invoices-finance");
+    expect(ids).not.toContain("branch:PQ01:invoices-finance");
+    expect(result.current.some((s) => s.id === "sec-garage")).toBe(false);
+  });
+
+  it("nhóm Đào Trí có mục trang dùng chung kèm chi nhánh; kế toán tổng vẫn thấy mục bên Kế toán", () => {
+    mockAuthState.effectivePermissions = [
+      {
+        collection: V2ErpResource.JOURNAL_ENTRIES,
+        actions: [V2ErpAction.READ],
+      },
+    ];
+    const { result } = renderHook(() => useV2ShellNavSections());
+    const daoTri = result.current.find((s) => s.id === "sec-vinfast");
+    expect(daoTri?.label).toBe("ĐÀO TRÍ");
+    expect(flattenIds(daoTri?.items ?? [])).toEqual([
+      "sub-vinfast-branch",
+      "branch:ĐT02:journal-entries-finance",
+      "branch:ĐT02:financial-statements-finance",
+    ]);
+    expect(daoTri?.items[0].href).toBe("/journal-entries-finance?branch=ĐT02");
+    const accounting = result.current.find((s) => s.id === "sec-accounting");
+    expect(flattenIds(accounting?.items ?? [])).toContain(
+      "journal-entries-finance",
+    );
+  });
+
+  it("quyền bị giới hạn chi nhánh thì ẩn mục bên Kế toán, chỉ còn mục trong nhóm đơn vị", () => {
+    mockAuthState.effectivePermissions = [
+      {
+        collection: V2ErpResource.JOURNAL_ENTRIES,
+        actions: [V2ErpAction.READ],
+        branchIds: ["id-dt"],
+      },
+      {
+        collection: V2ErpResource.EMPLOYEES,
+        actions: [V2ErpAction.READ],
+        branchIds: ["id-dt"],
+      },
+    ];
+    const { result } = renderHook(() => useV2ShellNavSections());
+    const ids = result.current.flatMap((s) => flattenIds(s.items));
+    expect(ids).toContain("branch:ĐT02:journal-entries-finance");
+    expect(ids).toContain("branch:ĐT02:employees-management");
+    expect(ids).not.toContain("journal-entries-finance");
+    expect(ids).not.toContain("employees-management");
   });
 });

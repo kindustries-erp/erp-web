@@ -10,15 +10,6 @@ import { createEmptyGarageCaseQuoteDraft } from "../garageCaseEntryQuote.helper"
 import { GarageCaseEntryInvoice } from "./GarageCaseEntryInvoice";
 
 describe("GarageCaseEntryInvoice", () => {
-  it("không bật Xuất hóa đơn và Xe bảo hiểm thì hiện hướng dẫn bật ở bảng trên", () => {
-    render(<GarageCaseEntryInvoice record={caseDetail({ services: [] })} />);
-    expect(screen.getByTestId("garage-case-entry-invoice")).toHaveTextContent(
-      /Bật Xuất hóa đơn hoặc Xe bảo hiểm/,
-    );
-    expect(screen.queryByRole("checkbox")).toBeNull();
-    expect(screen.queryByRole("switch")).toBeNull();
-  });
-
   it("bật Xuất hóa đơn & Xe bảo hiểm: hiện thẻ thông tin Khách hàng (CCCD, ĐC, SĐT) và Bảo hiểm (MST, ĐC, miễn thường/chế tài)", () => {
     render(
       <GarageCaseEntryInvoice

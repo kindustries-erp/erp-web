@@ -38,6 +38,7 @@ export function GarageCaseGeneralInfo({
   headerEdit,
   hideCustomer = false,
   hideVehicle = false,
+  hideAdvisor = false,
 }: {
   record: GarageCaseListItem;
   /** Chế độ sửa: căn đều chiều rộng các ô nhập liệu và căn phải. */
@@ -62,6 +63,8 @@ export function GarageCaseGeneralInfo({
   hideCustomer?: boolean;
   /** Ẩn các field xe đã gom sang section Thông tin xe ở tab Chi tiết. */
   hideVehicle?: boolean;
+  /** Ẩn Cố vấn dịch vụ khi đã có ở cột Thông tin báo giá. */
+  hideAdvisor?: boolean;
 }) {
   const { t } = useV2Translation();
   const hasSource = Boolean(
@@ -79,45 +82,53 @@ export function GarageCaseGeneralInfo({
     notesField,
     caseCodeField,
   ).flatMap((row) =>
-    // Form tạo phiếu chỉ có ô ghi chú nội bộ: chưa hoàn thành nên không hiện dòng ghi chú sửa chữa.
-    row.key === "internalNotes" && (completionNoteField || !notesField)
-      ? [
-          row,
-          withEditLayout(
-            {
-              key: "completionNote",
-              label: t("v2.garageCaseCompletionNote.label", "Ghi chú sửa chữa"),
-              value: completionNoteField ?? (record.completionNote || "—"),
-              multiline: 3,
-            },
-            Boolean(completionNoteField),
-          ),
-        ]
-      : row.key === "caseCode"
+    hideAdvisor && row.key === "advisorName"
+      ? []
+      : // Form tạo phiếu chỉ có ô ghi chú nội bộ: chưa hoàn thành nên không hiện dòng ghi chú sửa chữa.
+        row.key === "internalNotes" && (completionNoteField || !notesField)
         ? [
             row,
             withEditLayout(
               {
-                key: "branch",
-                label: t("v2.garageCaseSidePanel.general.branch", "Chi nhánh"),
-                value: branchField ?? (record.branchName || "—"),
+                key: "completionNote",
+                label: t(
+                  "v2.garageCaseCompletionNote.label",
+                  "Ghi chú sửa chữa",
+                ),
+                value: completionNoteField ?? (record.completionNote || "—"),
+                multiline: 3,
               },
-              Boolean(branchField),
+              Boolean(completionNoteField),
             ),
-            ...(receptionSlot
-              ? [
-                  {
-                    key: "reception",
-                    label: t(
-                      "v2.garageCaseSidePanel.general.reception",
-                      "Phiếu tiếp nhận",
-                    ),
-                    value: receptionSlot,
-                  },
-                ]
-              : []),
           ]
-        : [row],
+        : row.key === "caseCode"
+          ? [
+              row,
+              withEditLayout(
+                {
+                  key: "branch",
+                  label: t(
+                    "v2.garageCaseSidePanel.general.branch",
+                    "Chi nhánh",
+                  ),
+                  value: branchField ?? (record.branchName || "—"),
+                },
+                Boolean(branchField),
+              ),
+              ...(receptionSlot
+                ? [
+                    {
+                      key: "reception",
+                      label: t(
+                        "v2.garageCaseSidePanel.general.reception",
+                        "Phiếu tiếp nhận",
+                      ),
+                      value: receptionSlot,
+                    },
+                  ]
+                : []),
+            ]
+          : [row],
   );
   return (
     <DrawerSection

@@ -7,6 +7,7 @@ const DIRECTION_VARIANT = {
   IN: "success",
   OUT: "warning",
   ADJUST: "secondary",
+  TRANSFER: "outline",
 } as const;
 
 /** Nhãn loại chứng từ; loại lạ (không khai báo) hiển thị mã gốc */
@@ -27,7 +28,7 @@ export function StockVoucherTypeBadge({
   );
 }
 
-/** Nhãn trạng thái chứng từ kho: DRAFT, POSTED, CANCELLED */
+/** Nhãn trạng thái chứng từ kho: DRAFT, SENT, POSTED, CANCELLED */
 export function StockVoucherStatusBadge({
   status,
 }: {
@@ -38,6 +39,12 @@ export function StockVoucherStatusBadge({
     return (
       <V2Badge variant="success">
         {t("v2.inventoryMovements.status.posted", "Đã ghi sổ")}
+      </V2Badge>
+    );
+  if (status === StockVoucherStatus.SENT)
+    return (
+      <V2Badge variant="secondary">
+        {t("v2.inventoryMovements.status.sent", "Đang chuyển")}
       </V2Badge>
     );
   if (status === StockVoucherStatus.CANCELLED)

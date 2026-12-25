@@ -4,7 +4,7 @@ import type { V2DropdownItem, V2ModuleTab } from "@/v2/shared/components";
 import type { V2TabTooltipRow } from "@/v2/shared/components/molecules/v2-tab-bar";
 import type { GarageCashflowDrawerState } from "../../drawers/garage-cashflow-drawer";
 
-/** Thứ module khác (công nợ) gắn thêm vào trang thu chi: tab, nút header và overlay. */
+/** Thứ module khác (công nợ, chi phí vận hành) gắn thêm vào trang thu chi: tab, nút header và overlay. */
 export interface GarageCashflowExtension {
   /** Nối sau các tab thu chi. Khung không trộn dòng giữa các tab nên ép kiểu dòng là an toàn. */
   tabs: V2ModuleTab<CashflowVoucherRecord>[];

@@ -65,6 +65,7 @@ export async function listSupplierOptions(
 
 /** Hóa đơn mua vào (chiều IN) cho ô chọn số hóa đơn đơn mua Garage. */
 export interface PurchaseInvoiceRow {
+  id: string;
   invoiceNo: string;
   serialNo: string;
   invoiceDate: string;
@@ -73,6 +74,7 @@ export interface PurchaseInvoiceRow {
 }
 
 interface PurchaseInvoiceRowDto {
+  id?: string | null;
   invoiceNo?: string | null;
   serialNo?: string | null;
   invoiceDate?: string | null;
@@ -105,6 +107,7 @@ export async function listPurchaseInvoicePage(params: {
   const rows = data.items
     .filter((r) => Boolean(r.invoiceNo))
     .map((r) => ({
+      id: r.id ?? "",
       invoiceNo: r.invoiceNo ?? "",
       serialNo: r.serialNo ?? "",
       invoiceDate: r.invoiceDate ?? "",

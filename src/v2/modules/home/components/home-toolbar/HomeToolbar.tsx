@@ -16,7 +16,8 @@ export interface HomeToolbarProps {
   onSelectFlow: (flowId: string | null) => void;
   pdfBusy: boolean;
   onDownloadPdf: () => void;
-  onOpenCanvas?: () => void;
+  /** Mở trang Quy trình (sơ đồ toàn công ty). */
+  onOpenWorkflow?: () => void;
 }
 
 const FLOW_DOT_COLOR: Record<string, V2TabItemData["dotColor"]> = {
@@ -34,7 +35,7 @@ export const HomeToolbar: React.FC<HomeToolbarProps> = ({
   onSelectFlow,
   pdfBusy,
   onDownloadPdf,
-  onOpenCanvas,
+  onOpenWorkflow,
 }) => {
   const { t } = useV2Translation();
   const activeFlow = HOME_FLOWS.find((f) => f.id === activeFlowId);
@@ -86,15 +87,15 @@ export const HomeToolbar: React.FC<HomeToolbarProps> = ({
                 inputClassName="h-8 text-xs"
               />
             </div>
-            {onOpenCanvas && (
+            {onOpenWorkflow && (
               <V2Button
                 variant="outline"
                 size="sm"
                 className="h-8 shrink-0 px-3 text-xs"
                 leftIcon={<Workflow className="h-3.5 w-3.5" />}
-                onClick={onOpenCanvas}
+                onClick={onOpenWorkflow}
               >
-                {t("v2.home.viewMode.canvas", "Sơ đồ Canvas")}
+                {t("v2.home.openWorkflow", "Xem quy trình")}
               </V2Button>
             )}
             <V2Button

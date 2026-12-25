@@ -12,10 +12,12 @@ import { GarageCaseEinvoicePanel } from "./GarageCaseEinvoicePanel";
 import { useEinvoiceModalSize } from "./useEinvoiceModalSize";
 
 const PAGE_SIZE = 20;
-/** Chỉ phiếu đã kết thúc mới xuất hóa đơn được. */
-const COMPLETED_ONLY = JSON.stringify({ status: ["COMPLETED"] });
+/** Trạng thái nào cũng xuất hóa đơn được, trừ phiếu đã hủy. */
+const NOT_CANCELLED = JSON.stringify({
+  status: ["INTAKE", "QUOTED", "IN_PROGRESS", "COMPLETED"],
+});
 
-/** Chọn phiếu dịch vụ đã kết thúc rồi tạo hóa đơn nháp cho phiếu đó, mở từ màn hình khác. */
+/** Chọn phiếu dịch vụ rồi tạo hóa đơn nháp cho phiếu đó, mở từ màn hình khác. */
 export function GarageCaseEinvoicePickModal({
   onClose,
 }: {
@@ -33,7 +35,7 @@ export function GarageCaseEinvoicePickModal({
         search,
         page: 1,
         pageSize: PAGE_SIZE,
-        column_filters: COMPLETED_ONLY,
+        column_filters: NOT_CANCELLED,
       }),
     placeholderData: keepPreviousData,
     staleTime: 30_000,

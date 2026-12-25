@@ -28,6 +28,8 @@ export interface LineItemSearchFieldProps {
   field: LineItemSearchFieldKind;
   placeholder?: string;
   className?: string;
+  /** Ô tự giãn nhiều dòng khi chữ dài (ô tên); không có provider thì vẫn là ô một dòng. */
+  multiline?: boolean;
   /** Người dùng gõ tự do (chưa chọn gợi ý). */
   onTextChange: (text: string) => void;
   /** Chọn một hàng từ gợi ý. */

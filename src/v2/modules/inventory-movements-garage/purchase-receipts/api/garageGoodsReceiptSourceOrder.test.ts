@@ -66,7 +66,9 @@ describe("loadGarageReceiptPrefill", () => {
 
     expect(prefill.sourceOrderId).toBe("po-1");
     expect(prefill.sourceOrderNo).toBe("GDMH-1");
-    expect(prefill.sourceOrderTotal).toBe(950);
+    // Chỉ tính dòng hàng: 5 × 100 + 3 × 50, không gồm dịch vụ 200
+    expect(prefill.orderGoodsAmount).toBe(650);
+    expect(prefill.orderReceivedAmount).toBe(350);
     expect(prefill.supplierId).toBe("sup-1");
     expect(prefill.branchName).toBe("Chi nhánh 1");
     expect(prefill.lines).toHaveLength(1);

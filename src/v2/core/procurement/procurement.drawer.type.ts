@@ -1,3 +1,4 @@
+import type * as React from "react";
 import type { V2OwnerFilesApi } from "@/v2/shared/files";
 import type { V2ErpResource } from "@/v2/shared/types";
 import type { ProcurementActionKey } from "./procurement.rules";
@@ -103,6 +104,11 @@ export interface ProcurementDrawerProps {
     canReceive: (order: ProcurementOrderDetail) => boolean;
     onReceive: (row: ProcurementDocumentRef) => void;
   };
+  /**
+   * PO: mục bổ sung của module ở cột phải (đơn đã phát hành, chế độ xem), ví dụ thanh toán và
+   * bút toán theo bước của Garage. Core không biết API của các mục này.
+   */
+  orderExtras?: (order: ProcurementOrderDetail) => React.ReactNode;
   /** PO: mục "Lịch sử nhập kho" (đơn đã phát hành, chế độ xem). Thiếu thì không hiện. */
   receiptHistory?: ProcurementReceiptHistory;
 }

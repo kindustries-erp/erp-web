@@ -15,6 +15,7 @@ const DETAIL_BASE: Record<string, string> = {
   OTHER_RECEIPT: "/api/v2/inventory-movements-garage-receipts",
   ISSUE: "/api/v2/inventory-movements-garage-issues",
   ADJUSTMENT: "/api/v2/inventory-movements-garage-adjustments",
+  TRANSFER: "/api/v2/inventory-movements-garage-transfers",
 };
 const OPTIONS_PAGE_SIZE = 20;
 
@@ -62,8 +63,14 @@ export const createGarageLedgerReadApi = (
   InventoryMovementsApi,
   "getBalanceStats" | "listBalances" | "balanceOptions" | "listTransactions"
 > => ({
-  getBalanceStats: async () => (await v2HttpClient.get(`${LEDGER}/stats`)).data,
-  listBalances: async (query, stockTab) => {
+  getBalanceStats: async (warehouseId) =>
+    (
+      await v2HttpClient.get(
+        `${LEDGER}/stats`,
+        warehouseId ? { params: { warehouseId } } : undefined,
+      )
+    ).data,
+  listBalances: async (query, stockTab, warehouseId) => {
     const { data } = await v2HttpClient.get(`${LEDGER}/balances`, {
       params: {
         page: query.page,
@@ -71,6 +78,7 @@ export const createGarageLedgerReadApi = (
         search: query.search?.trim() || undefined,
         sort: toSort(query),
         stockTab,
+        warehouseId: warehouseId || undefined,
         column_filters: toColumnFilters(query),
         column_operators: toColumnOperators(query),
       },
@@ -84,9 +92,11 @@ export const createGarageLedgerReadApi = (
   },
   balanceOptions: async (
     params: V2FetchOptionsParams,
+    warehouseId?: string,
   ): Promise<V2FetchOptionsResult> => {
     const { data } = await v2HttpClient.get(`${LEDGER}/column-options`, {
       params: {
+        warehouseId: warehouseId || undefined,
         column: params.columnKey,
         search: params.search,
         page: params.pageParam,
@@ -102,6 +112,7 @@ export const createGarageLedgerReadApi = (
     pageSize,
     costingMethod,
     dateRange,
+    warehouseId,
   ) => {
     const { data } = await v2HttpClient.get(`${LEDGER}/transactions`, {
       params: {
@@ -111,6 +122,7 @@ export const createGarageLedgerReadApi = (
         costingMethod,
         dateFrom: dateRange?.dateFrom,
         dateTo: dateRange?.dateTo,
+        warehouseId: warehouseId || undefined,
       },
     });
     return { items: data.items, total: data.pagination.total };

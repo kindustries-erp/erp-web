@@ -1,5 +1,5 @@
 import type { V2PaginationMeta } from "@/v2/shared/types/v2-pagination";
-import type { InvoiceDirection } from "@/v2/core/invoices";
+import type { InvoiceDirection, InvoicePdfStatus } from "@/v2/core/invoices";
 import type { V2SummaryMetric } from "@/v2/shared/types/v2-table";
 
 /** Một dòng hóa đơn từ `GET /api/v1/erp-invoices`; số tiền API trả dạng chuỗi decimal */
@@ -29,6 +29,7 @@ export interface InvoiceDto {
   settlementOrder?: string | null;
   licensePlate?: string | null;
   pdfSource?: string | null;
+  pdfStatus?: InvoicePdfStatus | null;
   pdfError?: string | null;
   postingStatus?: string | null;
   notes?: string | null;

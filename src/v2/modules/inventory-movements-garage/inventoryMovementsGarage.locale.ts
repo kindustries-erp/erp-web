@@ -11,6 +11,7 @@ registerV2ModuleLocale("garageStockVouchers", {
       otherReceipt: "Nhập khác",
       issue: "Xuất kho",
       adjustment: "Điều chỉnh",
+      transfer: "Điều chuyển",
     },
     stats: {
       summary: "Tổng hợp",
@@ -19,7 +20,12 @@ registerV2ModuleLocale("garageStockVouchers", {
       byType: "Theo loại",
       value: "Giá trị (không gồm phiếu hủy)",
       amount: "Tổng giá trị",
-      status: { DRAFT: "Nháp", POSTED: "Đã ghi sổ", CANCELLED: "Đã hủy" },
+      status: {
+        DRAFT: "Nháp",
+        SENT: "Đang chuyển",
+        POSTED: "Đã ghi sổ",
+        CANCELLED: "Đã hủy",
+      },
     },
   },
   en: {
@@ -31,6 +37,7 @@ registerV2ModuleLocale("garageStockVouchers", {
       otherReceipt: "Other receipt",
       issue: "Issue",
       adjustment: "Adjustment",
+      transfer: "Transfer",
     },
     stats: {
       summary: "Summary",
@@ -39,7 +46,12 @@ registerV2ModuleLocale("garageStockVouchers", {
       byType: "By type",
       value: "Value (excluding cancelled)",
       amount: "Total value",
-      status: { DRAFT: "Draft", POSTED: "Posted", CANCELLED: "Cancelled" },
+      status: {
+        DRAFT: "Draft",
+        SENT: "In transit",
+        POSTED: "Posted",
+        CANCELLED: "Cancelled",
+      },
     },
   },
 });

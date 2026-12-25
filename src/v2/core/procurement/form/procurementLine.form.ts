@@ -3,7 +3,28 @@ import type {
   ProcurementLinePayload,
 } from "../procurement.types";
 
-export type ProcurementLineType = "GOODS" | "SERVICE";
+/** GOODS: nhập kho; SERVICE: dịch vụ; EXPENSE: hàng mua về dùng ngay, không qua kho. */
+export type ProcurementLineType = "GOODS" | "SERVICE" | "EXPENSE";
+
+const LINE_TYPE_BY_PREFIX: Record<string, ProcurementLineType> = {
+  DV: "SERVICE",
+  VT: "EXPENSE",
+  CCDC: "EXPENSE",
+  HC: "EXPENSE",
+};
+
+/** Loại dòng mặc định theo tiền tố mã hàng Garage (khớp `defaultProcurementLineTypeOf` của API). */
+export const defaultLineTypeOfItemCode = (
+  itemCode: string,
+): ProcurementLineType =>
+  LINE_TYPE_BY_PREFIX[itemCode.trim().split("-")[0]?.toUpperCase() ?? ""] ??
+  "GOODS";
+
+const LINE_TYPES: ProcurementLineType[] = ["GOODS", "SERVICE", "EXPENSE"];
+export const toProcurementLineType = (value: unknown): ProcurementLineType =>
+  LINE_TYPES.includes(value as ProcurementLineType)
+    ? (value as ProcurementLineType)
+    : "GOODS";
 
 /** Một dòng trên form. Số lượng và đơn giá giữ dạng chuỗi để người dùng gõ tự do. */
 export interface ProcurementLineFormValue {

@@ -35,6 +35,8 @@ export interface StockLedgerTotals {
   totalOutQty: number;
   totalOutValue: number;
   totalAdjustedQty: number;
+  /** Điều chuyển đến trừ điều chuyển đi; không nằm trong tổng nhập, tổng xuất (giống bảng tồn) */
+  totalTransferQty: number;
   finalBalanceQty: number;
   finalBalanceValue: number;
 }
@@ -43,6 +45,11 @@ interface FifoLayer {
   qty: number;
   unitCost: number;
 }
+
+/** Dòng điều chuyển giữa các kho hoặc chi nhánh: hàng đổi chỗ, không phải nhập hay xuất */
+export const isStockTransferRow = (
+  row: Pick<StockLedgerDisplayRow, "transactionType">,
+) => row.transactionType.startsWith("TRANSFER");
 
 const round = (val: number, decimals = 2) => {
   const p = Math.pow(10, decimals);
@@ -69,6 +76,7 @@ export function calculateStockLedger(
         totalOutQty: 0,
         totalOutValue: 0,
         totalAdjustedQty: 0,
+        totalTransferQty: 0,
         finalBalanceQty: 0,
         finalBalanceValue: 0,
       },
@@ -243,27 +251,24 @@ export function calculateStockLedger(
     });
   }
 
-  // Tính totals
-  const totalInQty = round(
-    displayRowsAsc.reduce((sum, r) => sum + r.qtyIn, 0),
-    3,
-  );
-  const totalInValue = round(
-    displayRowsAsc.reduce((sum, r) => sum + r.inTotal, 0),
-    2,
-  );
-  const totalOutQty = round(
-    displayRowsAsc.reduce((sum, r) => sum + r.qtyOut, 0),
-    3,
-  );
-  const totalOutValue = round(
-    displayRowsAsc.reduce((sum, r) => sum + r.outTotal, 0),
-    2,
-  );
-  const totalAdjustedQty = round(
-    displayRowsAsc.reduce((sum, r) => sum + r.qtyAdjusted, 0),
-    3,
-  );
+  // Tính totals: hàng điều chuyển để riêng, không cộng vào tổng nhập và tổng xuất
+  const moved = displayRowsAsc.filter((r) => !isStockTransferRow(r));
+  const transferred = displayRowsAsc.filter(isStockTransferRow);
+  const sum = (
+    list: StockLedgerDisplayRow[],
+    pick: (row: StockLedgerDisplayRow) => number,
+    decimals: number,
+  ) =>
+    round(
+      list.reduce((total, row) => total + pick(row), 0),
+      decimals,
+    );
+  const totalInQty = sum(moved, (r) => r.qtyIn, 3);
+  const totalInValue = sum(moved, (r) => r.inTotal, 2);
+  const totalOutQty = sum(moved, (r) => r.qtyOut, 3);
+  const totalOutValue = sum(moved, (r) => r.outTotal, 2);
+  const totalAdjustedQty = sum(moved, (r) => r.qtyAdjusted, 3);
+  const totalTransferQty = sum(transferred, (r) => r.qtyIn - r.qtyOut, 3);
 
   const lastRow = displayRowsAsc[displayRowsAsc.length - 1];
   const finalBalanceQty = lastRow?.balanceQty ?? 0;
@@ -280,6 +285,7 @@ export function calculateStockLedger(
       totalOutQty,
       totalOutValue,
       totalAdjustedQty,
+      totalTransferQty,
       finalBalanceQty,
       finalBalanceValue,
     },

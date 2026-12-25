@@ -1,5 +1,6 @@
-// E2E Chi phí vận hành Garage V2 (/garage-opex-v2), plan operating-expenses-garage-v2 mục 4.1.2.
-// A. Tải trang, dòng tổng, lọc theo tab nhóm chi phí (Giá vốn).
+// E2E Chi phí vận hành Garage V2, plan operating-expenses-garage-v2 mục 4.1.2.
+// Từ KINDU-6044 là tab `opex` của Kế toán Garage (/cashflow-garage?tab=opex); /garage-opex chuyển hướng về đó.
+// A. Tải trang, dòng tổng, lọc theo nhóm chi phí (Giá vốn).
 // B. Tạo chi phí qua drawer (có lặp tháng 2 kỳ sau) → API trải đủ 3 kỳ.
 // C. Sửa số tiền dòng lặp → hộp chọn phạm vi "Kỳ này và các kỳ sau" → 3 kỳ cùng số tiền.
 // D. Nhân đôi qua menu dòng → dòng mới không lặp. E. Xóa qua hộp xác nhận → xóa mềm.
@@ -35,6 +36,14 @@ const check = (step, pass, detail = "") => {
 };
 const shot = (page, name) =>
   page.screenshot({ path: `${SHOTS}opex-${name}.png` }).catch(() => {});
+/** Nhóm chi phí là bộ lọc nhanh trong nút "Nhóm chi phí" trên thanh công cụ (trước là tab). */
+async function pickCostGroup(page, label) {
+  await page.getByRole("button", { name: "Nhóm chi phí" }).first().click();
+  await page
+    .getByRole("listbox", { name: "Nhóm chi phí" })
+    .getByText(label, { exact: true })
+    .click();
+}
 async function step(name, page, fn) {
   try {
     await fn();
@@ -146,9 +155,17 @@ try {
     const first = listResponse(page);
     await page.goto(`${WEB}/garage-opex`, { waitUntil: "domcontentloaded" });
     const body = await (await first).json();
-    await page
-      .getByRole("heading", { name: "Chi phí vận hành Garage" })
-      .waitFor();
+    // KINDU-6044: URL cũ chuyển sang tab Chi phí vận hành của Kế toán Garage.
+    await page.waitForURL(/cashflow-garage\?.*tab=opex/);
+    await page.getByTestId("opex-garage-create").waitFor();
+    check(
+      "A0 /garage-opex chuyển sang tab Chi phí vận hành của Kế toán Garage",
+      (await page
+        .getByRole("tab", { name: "Chi phí vận hành" })
+        .first()
+        .getAttribute("aria-selected")) === "true",
+      page.url(),
+    );
     const rows = await page.locator("tbody tr").count();
     check(
       "A1 mở trang và có dữ liệu",
@@ -162,7 +179,7 @@ try {
       page,
       (u) => u.searchParams.get("costGroup") === "COGS",
     );
-    await page.getByRole("tab", { name: "Giá vốn" }).click();
+    await pickCostGroup(page, "Giá vốn");
     const body = await (await wait).json();
     const items = body.items ?? [];
     const allCogs = items.every((r) => r.costGroup === "COGS");
@@ -180,7 +197,7 @@ try {
       allCogs && uiOk,
       `items=${items.length} ui=${cells.join("|")}`,
     );
-    await page.getByRole("tab", { name: "Tất cả" }).click();
+    await pickCostGroup(page, "Tất cả");
   });
 
   // B. Tạo có lặp tháng: kỳ 01/YEAR, lặp đến 03/YEAR.
@@ -375,7 +392,8 @@ try {
   const m = await uiLogin(mobile);
   await step("G1 mobile: trang và drawer tạo", m, async () => {
     await m.goto(`${WEB}/garage-opex`, { waitUntil: "domcontentloaded" });
-    await m.getByRole("heading", { name: "Chi phí vận hành Garage" }).waitFor();
+    await m.waitForURL(/cashflow-garage\?.*tab=opex/);
+    await m.getByTestId("opex-garage-create").waitFor();
     await m.getByTestId("opex-garage-create").click();
     await m.getByTestId("opex-garage-drawer").waitFor();
     const saveVisible = await drawerSave(m).isVisible();

@@ -1,9 +1,11 @@
 import type { V2SummaryMetric } from "@/v2/shared/types/v2-table";
 import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
 
+import type { ReceiptLineInvoice } from "@/v2/core/goods-receipts";
+
 /** Hình dạng bản ghi và payload của `/api/v2/garage-goods-receipts` (khớp backend, không phụ thuộc V1) */
 
-export interface GarageGoodsReceiptLineDto {
+export interface GarageGoodsReceiptLineDto extends ReceiptLineInvoice {
   id?: string;
   lineNo?: number;
   itemCode?: string | null;
@@ -13,7 +15,7 @@ export interface GarageGoodsReceiptLineDto {
   unitCost?: number | null;
   amount?: number | null;
   notes?: string | null;
-  /** Hàng có hóa đơn mua; API mặc định true */
+  /** Phiếu cũ khai không có hóa đơn thì là false; API mặc định true (chờ hóa đơn) */
   hasInvoice?: boolean;
   /** Id dòng đơn mua garage được nhận (API) */
   procurementOrderLineId?: string | null;
@@ -28,6 +30,8 @@ export interface GarageGoodsReceiptDto {
   supplierName?: string | null;
   branchId?: string | null;
   branchName?: string | null;
+  /** Kho nhận hàng */
+  warehouseId?: string | null;
   totalAmount?: number | null;
   status?: string | null;
   paymentStatus?: string | null;
@@ -39,6 +43,11 @@ export interface GarageGoodsReceiptDto {
   /** Số đơn mua nguồn và tổng tiền đơn (API, chỉ đọc) */
   garageProcurementOrderNo?: string | null;
   orderTotalAmount?: number | null;
+  /** Tiền hàng đặt trên đơn và đã nhập kho theo đơn, không gồm dịch vụ */
+  orderGoodsAmount?: number | null;
+  orderReceivedAmount?: number | null;
+  /** Đơn đã chọn nhà cung cấp từ danh mục, phiếu không chọn lại */
+  orderSupplierPicked?: boolean;
   remarks?: string | null;
   lines?: GarageGoodsReceiptLineDto[];
   createdAt?: string | null;
@@ -75,6 +84,8 @@ export interface GarageGoodsReceiptPayloadDto {
   supplierName?: string;
   branchId?: string | null;
   branchName?: string | null;
+  /** Kho nhận hàng */
+  warehouseId?: string | null;
   totalAmount?: number;
   status?: string;
   paymentStatus?: string;

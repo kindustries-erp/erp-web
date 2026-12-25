@@ -35,8 +35,12 @@ export function ProcurementInvoicePicker({
   /** Số hóa đơn đang lưu (chuỗi rỗng khi chưa có) */
   value: string;
   viewing: boolean;
-  /** Ngay khi chọn: số hóa đơn và tên người bán (NCC hiển thị theo hóa đơn) */
-  onSelect: (invoice: { invoiceNo: string; sellerName: string }) => void;
+  /** Ngay khi chọn: id, số hóa đơn và tên người bán (NCC hiển thị theo hóa đơn) */
+  onSelect: (invoice: {
+    invoiceId: string | null;
+    invoiceNo: string;
+    sellerName: string;
+  }) => void;
   /** Sau khi tra MST: NCC trong danh mục khớp hóa đơn, null nếu không có */
   onSupplierResolved: (supplier: { id: string; name: string } | null) => void;
   /** Bỏ chọn hóa đơn: NCC phụ thuộc nên cũng phải xóa */
@@ -87,7 +91,11 @@ export function ProcurementInvoicePicker({
       return;
     }
     const row = seenRef.current.get(invoiceNo);
-    onSelect({ invoiceNo, sellerName: row?.sellerName ?? "" });
+    onSelect({
+      invoiceId: row?.id || null,
+      invoiceNo,
+      sellerName: row?.sellerName ?? "",
+    });
     if (!row?.sellerTaxCode) {
       setNoSupplierMatch(true);
       return;

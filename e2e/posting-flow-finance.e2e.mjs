@@ -27,18 +27,49 @@ const call = apiCall(await apiLogin());
 const command = (path, body) =>
   call("POST", `${FLOW}/${path}`, body, { "Idempotency-Key": randomUUID() });
 
-const entries = async () =>
-  (await call("GET", `${JOURNAL}?page=1&pageSize=200`)).body.items ?? [];
+/** Nhật ký xếp theo ngày hạch toán, bút toán của hóa đơn cũ nằm sâu nên đọc hết các trang */
+const entries = async () => {
+  const all = [];
+  for (let pageNo = 1; pageNo <= 100; pageNo++) {
+    const { body } = await call(
+      "GET",
+      `${JOURNAL}?page=${pageNo}&pageSize=200`,
+    );
+    const items = body.items ?? [];
+    all.push(...items);
+    if (items.length < 200) break;
+  }
+  return all;
+};
 const entryOf = async (sourceId) =>
   (await entries()).find((e) => e.sourceId === sourceId);
 const remember = (list) => list.forEach((e) => e && created.add(e.id));
 
-const invoiceList = await call("GET", "/api/v2/invoices?page=1&pageSize=50");
-const invoiceIds = (invoiceList.body.items ?? [])
-  .filter((i) => i.postingStatus === "UNPOSTED" && Number(i.totalAmount) > 0)
-  .slice(0, 4)
-  .map((i) => i.id);
+// Hóa đơn mới nhất thường đã hạch toán, nên lật tối đa 40 trang để tìm đủ 4 cái.
+// Lấy hóa đơn đầu ra: đầu vào chưa phân loại chi phí thì vướng tài khoản tạm, không duyệt được
+const invoiceIds = [];
+// Bỏ hóa đơn từng có bút toán (kể cả bị từ chối, đã hủy) để chạy lại nhiều lần vẫn đúng
+const taken = new Set((await entries()).map((e) => e.sourceId));
+for (let pageNo = 1; pageNo <= 40 && invoiceIds.length < 4; pageNo++) {
+  const list = await call("GET", `/api/v2/invoices?page=${pageNo}&pageSize=50`);
+  const items = list.body.items ?? [];
+  if (!items.length) break;
+  invoiceIds.push(
+    ...items
+      .filter(
+        (i) =>
+          !taken.has(i.id) &&
+          i.direction === "OUT" &&
+          i.postingStatus === "UNPOSTED" &&
+          Number(i.totalAmount) > 0,
+      )
+      .slice(0, 4 - invoiceIds.length)
+      .map((i) => i.id),
+  );
+}
 check("A1 có 4 hóa đơn chưa hạch toán", invoiceIds.length === 4);
+// Danh sách rỗng thì sync sẽ quét mọi hóa đơn, nên dừng luôn
+if (invoiceIds.length < 4) process.exit(1);
 
 const syncBody = {
   scope: "INVOICE",
@@ -118,14 +149,22 @@ const flows = (await call("GET", `${CASHFLOW}?page=1&pageSize=20`)).body.items;
 const accounts = (
   await call("GET", "/api/v2/chart-of-accounts-management/options")
 ).body.items;
-const accountId = (code) => accounts.find((a) => a.accountCode === code)?.id;
+// Tài khoản tiền đã tách theo chi nhánh và sổ, chỉ tài khoản con (không còn cấp dưới) mới ghi được
+const leafId = (prefix) => {
+  const codes = accounts.map((a) => a.accountCode);
+  return accounts.find(
+    (a) =>
+      a.accountCode.startsWith(prefix) &&
+      !codes.some((c) => c !== a.accountCode && c.startsWith(a.accountCode)),
+  )?.id;
+};
 const flow = flows.find((f) => f.postingStatus !== "POSTED") ?? flows[0];
 const amount = 1000;
 const posted = await call("POST", `${CASHFLOW}/${flow.id}/post`, {
   description: stamp,
   lines: [
-    { accountId: accountId("1111"), debit: amount, credit: 0 },
-    { accountId: accountId("1121"), debit: 0, credit: amount },
+    { accountId: leafId("1111"), debit: amount, credit: 0 },
+    { accountId: leafId("1121"), debit: 0, credit: amount },
   ],
 });
 const manual = await entryOf(flow.id);

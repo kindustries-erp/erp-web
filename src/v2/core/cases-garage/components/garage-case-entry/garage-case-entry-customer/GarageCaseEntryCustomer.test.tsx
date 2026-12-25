@@ -82,61 +82,16 @@ describe("GarageCaseEntryCustomer", () => {
     );
   });
 
-  it("form tạo phiếu: ghi chú lần trước hiện sau Yêu cầu của khách, bấm mã phiếu mở phiếu cũ", () => {
-    const onOpenCase = vi.fn();
-    const { container } = render(
-      <GarageCaseEntryCustomer
-        record={sample}
-        plateLookup={{
-          suggest: vi.fn(),
-          pick: vi.fn(),
-          previousNote: {
-            note: "Má phanh trước còn mỏng",
-            caseId: "c0",
-            caseCode: "VV-1",
-            completedAt: null,
-          },
-          onOpenCase,
-        }}
-      />,
+  it("includeKeys / excludeKeys chia ô giữa hàng đầu và Thông tin khác", () => {
+    const top = new Set(["customerPhone", "customerName"]);
+    const { unmount } = render(
+      <GarageCaseEntryCustomer record={sample} includeKeys={top} />,
     );
-    const text = container.textContent ?? "";
-    expect(text.indexOf("Kiểm tra phanh trước")).toBeLessThan(
-      text.indexOf("Má phanh trước còn mỏng"),
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Mở phiếu VV-1" }));
-    expect(onOpenCase).toHaveBeenCalledWith("c0");
-  });
-
-  it("nhóm thêm (Bảo hiểm) hiện ngay dưới lưới, trước ghi chú lần trước", () => {
-    const { container } = render(
-      <GarageCaseEntryCustomer
-        record={sample}
-        plateLookup={{
-          suggest: vi.fn(),
-          pick: vi.fn(),
-          previousNote: {
-            note: "Ghi chú cũ",
-            caseId: "c0",
-            caseCode: "VV-1",
-            completedAt: null,
-          },
-        }}
-      >
-        <p>Nhóm bảo hiểm</p>
-      </GarageCaseEntryCustomer>,
-    );
-    const text = container.textContent ?? "";
-    expect(text.indexOf("Yêu cầu của khách")).toBeLessThan(
-      text.indexOf("Nhóm bảo hiểm"),
-    );
-    expect(text.indexOf("Nhóm bảo hiểm")).toBeLessThan(
-      text.indexOf("Ghi chú cũ"),
-    );
-  });
-
-  it("không có ghi chú lần trước thì không có khung nhắc", () => {
-    render(<GarageCaseEntryCustomer record={sample} />);
-    expect(screen.queryByTestId("garage-case-previous-note")).toBeNull();
+    expect(screen.getByText("Số điện thoại")).toBeTruthy();
+    expect(screen.queryByText("Địa chỉ")).toBeNull();
+    unmount();
+    render(<GarageCaseEntryCustomer record={sample} excludeKeys={top} />);
+    expect(screen.queryByText("Số điện thoại")).toBeNull();
+    expect(screen.getByText("Địa chỉ")).toBeTruthy();
   });
 });

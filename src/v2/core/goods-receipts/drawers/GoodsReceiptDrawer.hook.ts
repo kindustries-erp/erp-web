@@ -11,6 +11,7 @@ import {
   GoodsReceiptStatus,
   type GoodsReceiptFormField,
 } from "../domain/goodsReceipt";
+import { isReceiptSupplierMissing } from "../domain/goodsReceiptOrderAmounts";
 import { useGoodsReceiptMutations } from "../api/mutations/useGoodsReceiptMutations";
 import type { GoodsReceiptDrawerState } from "./GoodsReceiptDrawer.type";
 import { useGoodsReceiptDrawerData } from "./GoodsReceiptDrawer.data.hook";
@@ -186,6 +187,12 @@ export function useGoodsReceiptDrawer({
     reverseOpen,
     openReverse: () => setReverseOpen(true),
     closeReverse: () => setReverseOpen(false),
+    postBlockedReason: isReceiptSupplierMissing(form)
+      ? t(
+          "v2.goodsReceipts.form.supplierRequired",
+          "Chọn nhà cung cấp trước khi nhập kho",
+        )
+      : undefined,
     reverseBlocked,
     reverseBlockedReason,
     canEdit,

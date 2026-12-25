@@ -36,6 +36,15 @@ describe("resolveFirstPermittedPage", () => {
       ],
       "quy.vn@greenwayauto.vn",
     );
+    // Mục Garage legacy chỉ admin thấy nên người thường vào trang Garage V2.
+    expect(page).toBe("cases-garage");
+  });
+
+  it("tài khoản admin vẫn chọn được mục Garage legacy đứng đầu menu", () => {
+    const page = resolveFirstPermittedPage(
+      [{ collection: V2ErpResource.GARAGE, actions: [V2ErpAction.READ] }],
+      "admin@liouni.com",
+    );
     expect(page).toBe("garage-cases-legacy");
   });
 

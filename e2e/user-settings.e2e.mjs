@@ -42,24 +42,40 @@ async function apiFetch(path, { method = "GET", token, body } = {}) {
 
 // 1. API Smoke (negative + positive)
 const unauth = await apiFetch("/api/v2/user-preferences");
-check("API1 GET /api/v2/user-preferences không token -> 401", unauth.status === 401, `status=${unauth.status}`);
+check(
+  "API1 GET /api/v2/user-preferences không token -> 401",
+  unauth.status === 401,
+  `status=${unauth.status}`,
+);
 
 const loginRes = await apiFetch("/api/v2/auth-sessions/login", {
   method: "POST",
   body: { email: EMAIL, password: PASSWORD },
 });
 const token = loginRes.data?.data?.accessToken;
-check("API2 Đăng nhập V2 lấy token", loginRes.status === 200 && Boolean(token), `status=${loginRes.status}`);
+check(
+  "API2 Đăng nhập V2 lấy token",
+  loginRes.status === 200 && Boolean(token),
+  `status=${loginRes.status}`,
+);
 
 const badPatch = await apiFetch("/api/v2/user-preferences", {
   method: "PATCH",
   token,
   body: { uiConfigs: { fontSize: "invalid-size" } },
 });
-check("API3 PATCH /api/v2/user-preferences enum sai -> 400", badPatch.status === 400, `status=${badPatch.status}`);
+check(
+  "API3 PATCH /api/v2/user-preferences enum sai -> 400",
+  badPatch.status === 400,
+  `status=${badPatch.status}`,
+);
 
 const initialPrefs = await apiFetch("/api/v2/user-preferences", { token });
-check("API4 GET /api/v2/user-preferences -> 200", initialPrefs.status === 200, `status=${initialPrefs.status}`);
+check(
+  "API4 GET /api/v2/user-preferences -> 200",
+  initialPrefs.status === 200,
+  `status=${initialPrefs.status}`,
+);
 const originalUiConfigs = initialPrefs.data?.data?.uiConfigs ?? {
   fontSize: "md",
   loadingVariant: "supercar-road",
@@ -85,7 +101,10 @@ try {
   );
 
   // Mở User Profile Popover ở sidebar dưới cùng
-  const userTrigger = page.locator("aside").locator("text=" + EMAIL).first();
+  const userTrigger = page
+    .locator("aside")
+    .locator("text=" + EMAIL)
+    .first();
   await userTrigger.waitFor({ state: "visible", timeout: 15000 });
   await userTrigger.click();
 
@@ -95,7 +114,9 @@ try {
 
   await settingsItem.click();
 
-  const drawerDialog = page.locator('[data-v2-standard-drawer]').filter({ hasText: "Cài đặt hệ thống cá nhân" });
+  const drawerDialog = page
+    .locator("[data-v2-standard-drawer]")
+    .filter({ hasText: "Cài đặt hệ thống cá nhân" });
   await drawerDialog.waitFor({ state: "visible", timeout: 5000 });
   check("UI2 Mở V2UserSettingsDrawer 2-columns", true);
 
@@ -116,9 +137,14 @@ try {
 
   // Đổi font size sang Rất nhỏ (11px) qua V2Combobox
   const patchXsPromise = page.waitForResponse(
-    (r) => r.url().includes("/api/v2/user-preferences") && r.request().method() === "PATCH",
+    (r) =>
+      r.url().includes("/api/v2/user-preferences") &&
+      r.request().method() === "PATCH",
   );
-  await drawerDialog.getByTestId("settings-font-size-combobox").getByRole("combobox").click();
+  await drawerDialog
+    .getByTestId("settings-font-size-combobox")
+    .getByRole("combobox")
+    .click();
   await page.getByRole("option", { name: /Rất nhỏ \(11px\)/i }).click();
   const patchXsRes = await patchXsPromise;
   const sidebarFontXs = await page.evaluate(() => {
@@ -127,15 +153,22 @@ try {
   });
   check(
     "UI4 Đổi cỡ chữ Rất nhỏ (11px) qua V2Combobox & sidebar font-size giảm theo scale",
-    patchXsRes.status() === 200 && sidebarFontXs > 0 && sidebarFontXs < sidebarFontBefore,
+    patchXsRes.status() === 200 &&
+      sidebarFontXs > 0 &&
+      sidebarFontXs < sidebarFontBefore,
     `before=${sidebarFontBefore}px, xs=${sidebarFontXs}px`,
   );
 
   // Đổi font size sang Lớn (14px) qua V2Combobox và chờ PATCH /api/v2/user-preferences
   const patchFontPromise = page.waitForResponse(
-    (r) => r.url().includes("/api/v2/user-preferences") && r.request().method() === "PATCH",
+    (r) =>
+      r.url().includes("/api/v2/user-preferences") &&
+      r.request().method() === "PATCH",
   );
-  await drawerDialog.getByTestId("settings-font-size-combobox").getByRole("combobox").click();
+  await drawerDialog
+    .getByTestId("settings-font-size-combobox")
+    .getByRole("combobox")
+    .click();
   await page.getByRole("option", { name: /Lớn \(14px\)/i }).click();
   const patchFontRes = await patchFontPromise;
   const scaleAfter = await page.evaluate(() =>
@@ -149,12 +182,20 @@ try {
 
   // Đổi loading variant sang Orbit qua V2Combobox
   const patchLoadingPromise = page.waitForResponse(
-    (r) => r.url().includes("/api/v2/user-preferences") && r.request().method() === "PATCH",
+    (r) =>
+      r.url().includes("/api/v2/user-preferences") &&
+      r.request().method() === "PATCH",
   );
-  await drawerDialog.getByTestId("settings-loading-variant-combobox").getByRole("combobox").click();
+  await drawerDialog
+    .getByTestId("settings-loading-variant-combobox")
+    .getByRole("combobox")
+    .click();
   await page.getByRole("option", { name: /Quỹ đạo vệ tinh/i }).click();
   const patchLoadingRes = await patchLoadingPromise;
-  check("UI6 Đổi loadingVariant sang orbit qua V2Combobox gọi PATCH 200", patchLoadingRes.status() === 200);
+  check(
+    "UI6 Đổi loadingVariant sang orbit qua V2Combobox gọi PATCH 200",
+    patchLoadingRes.status() === 200,
+  );
 
   await page.screenshot({ path: `${SHOTS}user-settings-drawer.png` });
 
@@ -179,5 +220,7 @@ try {
 }
 
 const failed = results.filter((r) => !r.pass);
-console.log(`\nSUMMARY: ${results.length - failed.length}/${results.length} PASS`);
+console.log(
+  `\nSUMMARY: ${results.length - failed.length}/${results.length} PASS`,
+);
 process.exit(failed.length > 0 ? 1 : 0);

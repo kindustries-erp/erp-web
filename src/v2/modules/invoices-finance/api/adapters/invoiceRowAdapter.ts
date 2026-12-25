@@ -135,6 +135,7 @@ export function toInvoiceRow(
     settlementOrder: inv.settlementOrder ?? null,
     licensePlate: inv.licensePlate ?? null,
     pdfSource: inv.pdfSource ?? null,
+    pdfStatus: inv.pdfStatus ?? null,
     pdfError: inv.pdfError ?? null,
     providerCode: inv.providerCode ?? null,
     lookupUrl: inv.lookupUrl ?? null,

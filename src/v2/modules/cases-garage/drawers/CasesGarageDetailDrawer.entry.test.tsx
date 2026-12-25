@@ -85,9 +85,13 @@ const EDIT = /chế độ chỉnh sửa|edit mode/i;
 const SAVE = /^(Lưu thay đổi|Save changes)$/;
 const CANCEL = /^(Hủy|Cancel)$/;
 const button = (name: RegExp | string) => screen.getByRole("button", { name });
+/** Ô ít nhập nằm trong drawer "Thông tin khác". */
+const openMore = () => fireEvent.click(button(/^Thông tin khác(?!h)/));
+const closeMore = () => fireEvent.click(button("Xong"));
 const startEdit = async () => {
   fireEvent.click(await screen.findByRole("button", { name: EDIT }));
-  await screen.findByLabelText("Yêu cầu của khách");
+  await screen.findByLabelText("Biển số xe");
+  openMore();
 };
 
 stubV2HttpOffline();
@@ -129,6 +133,7 @@ describe("GarageCaseDetailDrawer: nhập liệu", () => {
     fireEvent.change(screen.getByLabelText("Yêu cầu của khách"), {
       target: { value: "Thay kèn" },
     });
+    closeMore();
     fireEvent.change(screen.getByLabelText("Tên SP-DV 1"), {
       target: { value: "Lọc dầu xịn" },
     });
@@ -140,7 +145,7 @@ describe("GarageCaseDetailDrawer: nhập liệu", () => {
     fireEvent.click(screen.getByLabelText("Loại 2"));
     fireEvent.click(button(SAVE));
     await waitFor(() =>
-      expect(screen.queryByLabelText("Yêu cầu của khách")).toBeNull(),
+      expect(screen.queryByLabelText("Biển số xe")).toBeNull(),
     );
     expect(casesApi.update).toHaveBeenCalledWith("case-1", {
       requestDescription: "Thay kèn",
@@ -167,8 +172,10 @@ describe("GarageCaseDetailDrawer: nhập liệu", () => {
     fireEvent.change(screen.getByLabelText("Yêu cầu của khách"), {
       target: { value: "Thay kèn" },
     });
+    closeMore();
     fireEvent.click(button(CANCEL));
-    expect(screen.queryByLabelText("Yêu cầu của khách")).toBeNull();
+    expect(screen.queryByLabelText("Biển số xe")).toBeNull();
+    openMore();
     expect(screen.getByText("Kèn yếu")).toBeTruthy();
     expect(casesApi.update).not.toHaveBeenCalled();
   });
@@ -177,6 +184,7 @@ describe("GarageCaseDetailDrawer: nhập liệu", () => {
     vi.mocked(useV2HasPermission).mockReturnValue(false);
     renderDrawer();
     await screen.findByTestId("garage-case-entry-view");
+    openMore();
     await screen.findByText("Kèn yếu");
     expect(screen.queryByRole("button", { name: EDIT })).toBeNull();
     expect(
@@ -186,6 +194,8 @@ describe("GarageCaseDetailDrawer: nhập liệu", () => {
 
   it("về KGara theo field và theo dòng gọi đúng API", async () => {
     renderDrawer();
+    await screen.findByTestId("garage-case-entry-view");
+    openMore();
     await screen.findByText("Kèn yếu");
     fireEvent.click(button("Về giá trị KGara: Yêu cầu của khách"));
     await waitFor(() =>
@@ -193,6 +203,7 @@ describe("GarageCaseDetailDrawer: nhập liệu", () => {
         "requestDescription",
       ]),
     );
+    closeMore();
     fireEvent.click(button("Về giá trị KGara 1"));
     await waitFor(() =>
       expect(casesApi.revertLine).toHaveBeenCalledWith("case-1", "a"),

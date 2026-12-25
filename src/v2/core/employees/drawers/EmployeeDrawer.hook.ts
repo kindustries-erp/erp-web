@@ -21,6 +21,8 @@ export function useEmployeeDrawer(props: EmployeeDrawerProps) {
   const { api, keys } = props.config;
   const employeeId = props.recordId ?? null;
   const creating = !employeeId;
+  const defaultBranchIds = props.defaultBranchIds;
+  const defaultBranchKey = (defaultBranchIds ?? []).join(",");
 
   const [mode, setMode] = React.useState(props.mode);
   const [form, setForm] = React.useState<EmployeeFormValue>(emptyEmployeeForm);
@@ -63,11 +65,14 @@ export function useEmployeeDrawer(props: EmployeeDrawerProps) {
       setInitial(loaded);
     } else if (creating) {
       // Mã nhân viên do hệ thống cấp khi lưu, form tạo không có ô mã
-      const fresh = emptyEmployeeForm();
+      const fresh = {
+        ...emptyEmployeeForm(),
+        branchIds: defaultBranchIds ?? [],
+      };
       setForm(fresh);
       setInitial(fresh);
     }
-  }, [props.open, creating, detail.data, nationalId.data]);
+  }, [props.open, creating, detail.data, nationalId.data, defaultBranchKey]);
 
   React.useEffect(() => {
     if (!detail.error) return;

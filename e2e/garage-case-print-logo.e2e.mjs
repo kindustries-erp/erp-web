@@ -1,6 +1,6 @@
 // E2E In báo giá phiếu dịch vụ garage: logo ở đầu bản in phải hiện, không bị vỡ ảnh.
 // Logo trong Hồ sơ công ty lỗi hoặc trống thì phải dùng logo dự phòng (src/data/image.png).
-// B1: mở phiếu DV mới nhất chưa hoàn thành (phiếu Hoàn thành không còn mục báo giá), bấm "In báo giá" rồi chọn "Báo giá sửa chữa".
+// B1: mở phiếu DV mới nhất chưa hoàn thành, bấm "In báo giá" rồi chọn "Báo giá sửa chữa".
 // B2: trong khung in của react-to-print (#printWindow), ảnh logo tải được (naturalWidth > 0).
 // Chỉ đọc, không ghi DB. Hộp thoại in bị chặn bằng window.print rỗng.
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL (mặc định ai-test-admin).
@@ -75,7 +75,11 @@ try {
     `${WEB}/cases-garage?tab=cases&open=${encodeURIComponent(code)}`,
   );
 
-  await page.getByRole("button", { name: "In báo giá" }).first().click();
+  // exact: "Thông tin báo giá" trên thanh tiến độ cũng chứa chuỗi "in báo giá".
+  await page
+    .getByRole("button", { name: "In báo giá", exact: true })
+    .first()
+    .click();
   await page.getByText("Báo giá sửa chữa", { exact: true }).last().click();
   const frame = page.frameLocator("#printWindow");
   const logo = frame.locator("[data-testid=garage-print-header] img");

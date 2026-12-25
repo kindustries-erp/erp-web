@@ -4,12 +4,13 @@ import {
   V2Button,
   V2ReadValue,
   V2TextField,
-  V2Textarea,
+  V2DrawerNoteField,
 } from "@/v2/shared/components";
 import { cn } from "@/v2/shared/utils/cn";
 import { V2_DRAWER_FOCUS_RING_CLASS } from "@/v2/shared/utils/v2FocusRing";
 import type { PurchaseOrderFormField } from "../../../domain/purchaseOrder";
 import type { PurchaseOrderFormSectionsProps } from "./PurchaseOrderFormSections.type";
+import { V2_FIELD_ICON_BUTTON_CLASS } from "@/v2/shared/utils/v2FieldSize";
 
 type FieldRenderer = (props: PurchaseOrderFormSectionsProps) => ReactNode;
 
@@ -34,7 +35,8 @@ const renderPoNo: FieldRenderer = ({
     {!viewing && creating && (
       <V2Button
         variant="outline"
-        size="icon-sm"
+        size="icon"
+        className={V2_FIELD_ICON_BUTTON_CLASS}
         aria-label={t("v2.purchaseOrders.form.generateNo", "Sinh số mới")}
         onClick={onRegenerateNo}
       >
@@ -66,10 +68,9 @@ const renderRemarks: FieldRenderer = ({ form, viewing, setField }) =>
   viewing ? (
     <V2ReadValue value={form.remarks} />
   ) : (
-    <V2Textarea
-      className={cn("min-h-20", V2_DRAWER_FOCUS_RING_CLASS)}
+    <V2DrawerNoteField
       value={form.remarks}
-      onChange={(e) => setField("remarks", e.target.value)}
+      onChange={(value) => setField("remarks", value)}
     />
   );
 

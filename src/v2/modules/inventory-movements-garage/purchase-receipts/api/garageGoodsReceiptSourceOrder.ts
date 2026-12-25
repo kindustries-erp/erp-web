@@ -31,8 +31,13 @@ export async function loadGarageReceiptPrefill(
   if (order.status !== "ISSUED") throw new Error("notIssued");
   if (order.fulfillmentStatus === "FULL") throw new Error("fullyReceived");
 
-  const lines: GoodsReceiptFormLine[] = order.lines
-    .filter((line) => line.lineType === "GOODS")
+  const goods = order.lines.filter((line) => line.lineType === "GOODS");
+  const amountOf = (key: "qtyOrdered" | "qtyFulfilled") =>
+    goods.reduce(
+      (sum, line) => sum + toNumber(line[key]) * toNumber(line.unitPrice),
+      0,
+    );
+  const lines: GoodsReceiptFormLine[] = goods
     .map((line) => {
       const remaining = Math.max(
         0,
@@ -58,7 +63,8 @@ export async function loadGarageReceiptPrefill(
   return {
     sourceOrderId: order.id,
     sourceOrderNo: order.orderNo,
-    sourceOrderTotal: toNumber(order.totalAmount),
+    orderGoodsAmount: amountOf("qtyOrdered"),
+    orderReceivedAmount: amountOf("qtyFulfilled"),
     supplierId: order.supplierId ?? "",
     supplierName: order.supplierName ?? "",
     branchId: order.branchId ?? "",

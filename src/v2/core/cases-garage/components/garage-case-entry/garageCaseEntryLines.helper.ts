@@ -96,6 +96,22 @@ export const activeGarageCaseLines = (lines: GarageCaseLine[] = []) =>
     .filter((line) => !line.externalDeletedAt)
     .sort((a, b) => a.lineNumber - b.lineNumber);
 
+/** Nhóm hiển thị của dòng: DV là dịch vụ, còn lại là phụ tùng. */
+export const garageLineGroupOf = (
+  draft: Pick<GarageCaseEntryLineDraft, "productTypeCode">,
+) =>
+  isGarageServiceDraft(draft)
+    ? GARAGE_LINE_TYPE_SERVICE
+    : GARAGE_LINE_TYPE_PARTS;
+
+/** Thứ tự khi xem: dịch vụ trước, phụ tùng sau; trong nhóm giữ thứ tự trên phiếu. */
+export const sortGarageLinesForView = (
+  rows: readonly GarageCaseEntryLineDraft[],
+) => [
+  ...rows.filter((row) => isGarageServiceDraft(row)),
+  ...rows.filter((row) => !isGarageServiceDraft(row)),
+];
+
 /** Nháp từ dòng đang lưu; `origin` quyết định cách đọc giá vốn (mặc định phiếu nhập ở ERP). */
 export function createGarageCaseLineDraft(
   line: GarageCaseLine,

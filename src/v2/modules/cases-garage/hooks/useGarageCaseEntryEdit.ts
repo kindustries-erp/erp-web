@@ -110,8 +110,9 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
   const update = (patch: Partial<Session>) =>
     setStored((current) => current && { ...current, ...patch });
 
-  const save = async () => {
-    if (!plan || !draft || !dirty || mutations.saving) return;
+  /** Lưu cả phiên; true khi đã lưu xong và dữ liệu phiếu đã tải lại. */
+  const save = async (): Promise<boolean> => {
+    if (!plan || !draft || !dirty || mutations.saving) return false;
     const errors = validateGarageCaseEntryDraft(
       draft,
       record,
@@ -120,7 +121,7 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
     update({ errors });
     if (errors) {
       const firstError = errors.header.length
-        ? "header"
+        ? "customer"
         : errors.quote.length
           ? "quote"
           : "lines";
@@ -132,7 +133,7 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
         ),
         "destructive",
       );
-      return;
+      return false;
     }
     try {
       if (!isGarageCaseEntryPlanEmpty(plan)) {
@@ -146,16 +147,20 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
         "success",
       );
       config.onCancel();
+      return true;
     } catch (error) {
       const step =
         error instanceof CaseEntrySaveError
           ? error.step
           : GarageCaseEntrySaveStep.HEADER;
-      // Dòng có thể đã lưu một phần: bảng theo dữ liệu mới để không thêm trùng.
-      if (step === GarageCaseEntrySaveStep.LINES) update({ lines: null });
+      // Dòng mới có thể đã thêm một phần: bảng theo dữ liệu mới để không thêm trùng. Chỉ sửa hoặc xóa dòng cũ thì
+      // lưu lại không trùng nên giữ số vừa nhập.
+      if (step === GarageCaseEntrySaveStep.LINES && plan.addedLines.length)
+        update({ lines: null });
       const [key, fallback] = GARAGE_CASE_ENTRY_FAILED_KEYS[step];
       const cause = error instanceof CaseEntrySaveError ? error.cause : error;
       toast(extractV2ApiError(cause, t(key, fallback)), "destructive");
+      return false;
     }
   };
 
@@ -185,6 +190,7 @@ export function useGarageCaseEntryEdit(input: EntryEditInput) {
     dirty: dirty || config.dirty,
     saving: mutations.saving,
     onSave: () => void save(),
+    save,
     form,
     entry: draft
       ? {

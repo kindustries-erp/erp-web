@@ -483,7 +483,7 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
       if (canReadGarageCashflow) {
         items.push({
           id: "cashflow-garage",
-          label: t("nav.items.garageCashflow", "Tài chính garage"),
+          label: t("nav.items.garageCashflow", "Kế toán Garage"),
           icon: Wallet,
           href: "/cashflow-garage",
         });
@@ -523,7 +523,8 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           href: "/garage-opex-legacy",
         });
       }
-      if (canReadGarageOpex) {
+      // Chi phí vận hành đã là tab của Kế toán Garage; chỉ giữ mục riêng cho người không mở được trang đó.
+      if (canReadGarageOpex && !canReadGarageCashflow) {
         items.push({
           id: "garage-opex",
           label: t("nav.items.garageOpex", "Chi phí vận hành Garage"),
@@ -616,10 +617,11 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
         });
         if (isAdminEmail) {
           items.push({
-            id: "invoices-v2",
+            id: "invoices-finance",
+            isV2: true,
             label: t("nav.items.invoicesV2", "Hóa đơn điện tử (v2)"),
             icon: ReceiptText,
-            href: "/invoices-v2",
+            href: "/invoices-finance",
           });
         }
       }
@@ -641,16 +643,8 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
       }
       if (canReadJournalEntries) {
         items.push({
-          id: "journal-entry",
-          label: t("nav.items.journal", "Nhật ký chung"),
-          icon: FileText,
-          href: "/journal-entry",
-        });
-      }
-      if (canReadJournalEntries) {
-        items.push({
           id: "journal-entries-finance",
-          label: t("nav.items.journalV2", "Nhật ký chung (v2)"),
+          label: t("nav.items.journalV2", "Nhật ký chung"),
           icon: FileText,
           href: "/journal-entries-finance",
         });

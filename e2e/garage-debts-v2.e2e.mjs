@@ -218,8 +218,7 @@ try {
     await shot(page, "A-overview");
     check(
       "A2 trang mở tab Tổng quan, có thẻ KPI và mốc",
-      res.ok() &&
-        (await page.getByText("Tài chính Garage").first().isVisible()),
+      res.ok() && (await page.getByText("Kế toán Garage").first().isVisible()),
       `analytics ${res.status()}`,
     );
   });

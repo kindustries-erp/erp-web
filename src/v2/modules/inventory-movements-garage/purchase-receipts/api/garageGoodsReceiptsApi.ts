@@ -58,7 +58,6 @@ export const toGarageGoodsReceipt = (
     ...dto,
     sourceOrderId: dto.garageProcurementOrderId ?? null,
     sourceOrderNo: dto.garageProcurementOrderNo ?? null,
-    sourceOrderTotal: dto.orderTotalAmount ?? null,
     lines: dto.lines?.map((l) => ({
       ...l,
       sourceLineId: l.procurementOrderLineId ?? null,
@@ -76,12 +75,13 @@ export const toGarageGoodsReceiptPayload = (
   // Chi nhánh tùy chọn: rỗng gửi null để cập nhật xóa được chi nhánh cũ
   branchId: form.branchId.trim() || null,
   branchName: form.branchName.trim() || null,
+  // Rỗng gửi null: nhập vào kho mặc định của chi nhánh
+  warehouseId: form.warehouseId || null,
   totalAmount: form.totalAmount.trim() ? Number(form.totalAmount) : undefined,
   status: form.status,
   paymentStatus: form.paymentStatus,
   remarks: form.remarks.trim() || undefined,
   lines: form.lines.map((l) => ({
-    id: l.id,
     itemCode: l.itemCode.trim() || undefined,
     itemName: l.itemName.trim(),
     unit: l.unit.trim() || GOODS_RECEIPT_DEFAULT_UNIT,

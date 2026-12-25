@@ -8,6 +8,7 @@ import type {
 } from "../../../domain/invoice.types";
 import { getBaseInvoiceColumns } from "./invoiceColumns.base";
 import { getAuditInvoiceColumns } from "./invoiceColumns.audit";
+import { applyInvoiceViewLayout } from "./invoiceColumns.views";
 
 export type InvoiceTranslateFn = (key: string, fallback?: string) => string;
 
@@ -22,8 +23,11 @@ export const buildInvoiceColumns = (
   onOpen: (id: string) => void,
   direction: InvoiceDirection = "IN",
   options: BuildInvoiceColumnsOptions = {},
-): V2Column<InvoiceRow>[] => {
-  const baseColumns = getBaseInvoiceColumns(onOpen, direction, options);
-  if (view === "overview") return baseColumns;
-  return [...baseColumns, ...getAuditInvoiceColumns(direction, options)];
-};
+): V2Column<InvoiceRow>[] =>
+  applyInvoiceViewLayout(
+    [
+      ...getBaseInvoiceColumns(onOpen, direction, options),
+      ...getAuditInvoiceColumns(direction, options),
+    ],
+    view,
+  );

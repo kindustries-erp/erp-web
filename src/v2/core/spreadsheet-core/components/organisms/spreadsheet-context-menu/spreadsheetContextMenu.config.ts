@@ -45,6 +45,7 @@ export const CONTEXT_ITEM_DEFS: Record<Action, SpreadsheetContextItemDef> = {
   [Action.INSERT_ROW_ABOVE]: {
     fallback: "Chèn dòng phía trên",
     icon: BetweenHorizontalStart,
+    shortcut: "Ctrl+Shift++",
   },
   [Action.INSERT_ROW_BELOW]: {
     fallback: "Chèn dòng phía dưới",
@@ -53,6 +54,7 @@ export const CONTEXT_ITEM_DEFS: Record<Action, SpreadsheetContextItemDef> = {
   [Action.INSERT_COL_LEFT]: {
     fallback: "Chèn cột bên trái",
     icon: BetweenVerticalStart,
+    shortcut: "Ctrl+Shift++",
   },
   [Action.INSERT_COL_RIGHT]: {
     fallback: "Chèn cột bên phải",
@@ -61,11 +63,13 @@ export const CONTEXT_ITEM_DEFS: Record<Action, SpreadsheetContextItemDef> = {
   [Action.DELETE_ROWS]: {
     fallback: "Xóa dòng",
     icon: Trash2,
+    shortcut: "Ctrl+-",
     destructive: true,
   },
   [Action.DELETE_COLS]: {
     fallback: "Xóa cột",
     icon: Trash2,
+    shortcut: "Ctrl+-",
     destructive: true,
   },
   [Action.CLEAR_CONTENTS]: {

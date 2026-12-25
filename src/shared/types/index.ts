@@ -8,6 +8,7 @@ export type PageKey =
   | "cash-fund"
   | "bank-deposit"
   | "file-attachments"
+  | "approvals"
   | "email-inbox"
   | "settings-cash-fund"
   | "settings-bank"
@@ -15,6 +16,7 @@ export type PageKey =
   | "posting-rules-finance"
   | "journal-entries-finance"
   | "financial-statements-finance"
+  | "invoice-debts-finance"
   | "receivables"
   | "payables"
   | "invoice-debts"
@@ -98,10 +100,11 @@ export type PageKey =
   | "custom-fields"
   | "customers-v2"
   | "suppliers-v2"
-  | "invoices-v2"
+  | "invoices-finance"
   | "audit-logs-v2"
   | "admin-dashboard-v2"
-  | "home";
+  | "home"
+  | "workflow";
 export type TxSource = "cash-fund" | "bank-deposit";
 
 export interface Transaction {

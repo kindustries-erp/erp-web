@@ -21,7 +21,13 @@ import {
   openBrowser,
   requireEnv,
 } from "./file-attachments-helpers.mjs";
-import { PART_GROUP, journalKit, tidy } from "./garage-stock-helpers.mjs";
+import {
+  PART_GROUP,
+  journalKit,
+  tidy,
+  confirmNoInvoice,
+  revertNoInvoiceSteps,
+} from "./garage-stock-helpers.mjs";
 
 requireEnv();
 const EMAIL = process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
@@ -114,6 +120,22 @@ const rowOf = (text) =>
   page.locator("table tbody tr:visible").filter({ hasText: text }).first();
 const branchBox = () =>
   page.getByRole("combobox", { name: "Chi nhánh", exact: true }).last();
+/** Trên form phiếu dịch vụ, ô Chi nhánh nằm trong khung "Thông tin khác" */
+const openMoreInfo = async () => {
+  await page
+    .getByRole("button", { name: /^Thông tin khác(?!h)/ })
+    .first()
+    .click({ timeout: 40000 });
+  await branchBox().waitFor({ timeout: 15000 });
+};
+/** Phiếu xuất kho của phiếu dịch vụ nằm ở tab Tài chính */
+const openFinance = async () => {
+  const tab = page.getByRole("button", { name: /^Tài chính/ });
+  const asTab = page.getByRole("tab", { name: /^Tài chính/ });
+  await tab.or(asTab).locator("visible=true").first().click({ timeout: 40000 });
+};
+const closeMoreInfo = () =>
+  page.getByRole("button", { name: "Xong", exact: true }).last().click();
 const savedBody = (path) =>
   page
     .waitForResponse(
@@ -133,6 +155,7 @@ async function createCase(plate, branch) {
   await page
     .getByRole("combobox", { name: "Biển số xe" })
     .waitFor({ timeout: 40000 });
+  await openMoreInfo();
   await poll(
     () => branchBox().innerText(),
     (text) => text.includes(home.name),
@@ -143,18 +166,19 @@ async function createCase(plate, branch) {
     preset.includes(home.name),
     preset,
   );
-  const phone = `09${tag}${plate.slice(1, 2)}0`;
-  await page.getByRole("combobox", { name: "Số điện thoại" }).fill(phone);
-  await page
-    .getByRole("combobox", { name: "Khách hàng", exact: true })
-    .fill(`E2E khách chi nhánh ${tag}`);
-  await page.getByRole("combobox", { name: "Biển số xe" }).fill(plate);
   if (branch) {
     await branchBox().click();
     await page.getByRole("option", { name: branch.name }).first().click();
   }
   await branchBox().scrollIntoViewIfNeeded();
   await shot(branch ? "phieu-chon-chi-nhanh-khac" : "phieu-dich-vu-dien-san");
+  await closeMoreInfo();
+  const phone = `09${tag}${plate.slice(1, 2)}0`;
+  await page.getByRole("combobox", { name: "Số điện thoại" }).fill(phone);
+  await page
+    .getByRole("combobox", { name: "Khách hàng", exact: true })
+    .fill(`E2E khách chi nhánh ${tag}`);
+  await page.getByRole("combobox", { name: "Biển số xe" }).fill(plate);
   const code = page.getByRole("combobox", { name: "Mã SP 1", exact: true });
   await code.scrollIntoViewIfNeeded();
   await code.fill(ITEM.code);
@@ -252,7 +276,7 @@ try {
   await shot("danh-muc-chi-nhanh");
   await pickGarageDefault(other, "doi-chi-nhanh-mac-dinh");
   await open("/cases-garage?tab=cases&open=new");
-  await branchBox().waitFor({ timeout: 40000 });
+  await openMoreInfo();
   const prefilled = await poll(
     () => branchBox().innerText(),
     (text) => text.includes(other.name),
@@ -369,12 +393,10 @@ try {
   await openOrderMenu();
   await shot("don-mua-menu-nhap-kho");
   await page.getByRole("menuitem", { name: "Nhập kho", exact: true }).click();
-  const invoiceCell = page.getByLabel("Hóa đơn 1", { exact: true }).first();
+  // Cột Hóa đơn chỉ là nhãn: phiếu mới luôn ở Chờ hóa đơn
+  const invoiceCell = page.getByText("Chờ hóa đơn", { exact: true }).first();
   await invoiceCell.waitFor({ timeout: 30000 });
-  await invoiceCell.scrollIntoViewIfNeeded();
-  await invoiceCell.click();
-  await page.getByRole("option", { name: "Không", exact: true }).click();
-  await shot("phieu-nhap-khong-hoa-don");
+  await shot("phieu-nhap-cho-hoa-don");
   const savedReceipt = savedBody("/garage-goods-receipts");
   await page
     .getByRole("button", { name: "Nhập kho", exact: true })
@@ -394,18 +416,25 @@ try {
   check("Tồn kho sau nhập = 10", stocked === 10, stocked);
   const receiptRef = receipt?.receiptNo ?? receipt?.grNo ?? order.orderNo;
   await journal.expectEntry(
-    `Bút toán phiếu nhập: Nợ ${child("1563", 0)} / Có ${child("331", 0)}`,
+    `Bút toán phiếu nhập chờ hóa đơn: Nợ ${child("1563", 1)} / Có ${child("335", 1)}`,
     { type: "GOODS_RECEIPT", id: receiptId, reference: receiptRef },
     {
-      [child("1563", 0)]: [1000000, 0],
-      [child("331", 0)]: [0, 1000000],
+      [child("1563", 1)]: [1000000, 0],
+      [child("335", 1)]: [0, 1000000],
     },
   );
+  // Các bước sau đi theo hàng không hóa đơn: kế toán chốt, hàng chuyển sang ngăn không hóa đơn
+  const confirmed = await confirmNoInvoice(call, receiptId);
+  check("Chốt phiếu nhập không có hóa đơn", confirmed.ok, confirmed.status);
   await shotJournal(receiptRef, "1.000.000", "but-toan-phieu-nhap");
 
   // ================= 3. Phiếu dịch vụ =================
   const main = await createCase(`C1-${tag}`);
   await openCase(main);
+  await page
+    .getByRole("button", { name: /^Thông tin khác(?!h)/ })
+    .first()
+    .click({ timeout: 40000 });
   const branchRow = page
     .locator("xpath=//*[normalize-space(.)='Chi nhánh" + home.name + "']")
     .locator("visible=true");
@@ -414,6 +443,7 @@ try {
     await seen(branchRow, 40000),
   );
   await shot("chi-tiet-phieu-chi-nhanh");
+  await closeMoreInfo();
   await changeStatus("Đang làm");
   const issue = await poll(
     () => stockIssue(main),
@@ -425,6 +455,7 @@ try {
     JSON.stringify(issue),
   );
   await page.reload({ waitUntil: "domcontentloaded" });
+  await openFinance();
   const link = page.getByRole("button", {
     name: `Mở phiếu xuất kho ${issue?.voucherNo}`,
   });
@@ -472,6 +503,7 @@ try {
   const left = await onHand();
   check(`Kho ${home.name} vẫn còn 7, không bị lấy nhầm`, left === 7, left);
   await page.reload({ waitUntil: "domcontentloaded" });
+  await openFinance();
   const draftLink = page.getByRole("button", {
     name: `Mở phiếu xuất kho ${draft?.voucherNo}`,
   });
@@ -510,6 +542,7 @@ try {
         "DELETE",
         `/api/v2/cases-garage/${id}`,
       ]),
+      ...(await revertNoInvoiceSteps(call, created.grs)),
       ...created.grs.map((id) => [
         "phiếu nhập",
         "POST",

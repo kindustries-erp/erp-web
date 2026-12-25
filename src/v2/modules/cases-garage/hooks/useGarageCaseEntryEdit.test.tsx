@@ -210,14 +210,58 @@ describe("useGarageCaseEntryEdit", () => {
     });
   });
 
-  it("lỗi ở bước dòng: giữ phiên, bảng về dòng đang lưu", async () => {
+  it("save() trả true khi lưu xong; chưa đổi, có ô sai hoặc lưu lỗi thì false", async () => {
+    const { result } = setup();
+    const save = async () => {
+      let ok: boolean | undefined;
+      await act(async () => {
+        ok = await result.current.save();
+      });
+      return ok;
+    };
+    const setPlate = (licensePlate: string) =>
+      act(() =>
+        result.current.entry?.onHeaderChange({
+          ...result.current.entry.draft.header,
+          licensePlate,
+        }),
+      );
+    expect(await save()).toBe(false);
+    setPlate("");
+    expect(await save()).toBe(false);
+    setPlate("51A-999.99");
+    mocks.saveEntry.mockRejectedValueOnce(new Error("mất mạng"));
+    expect(await save()).toBe(false);
+    expect(await save()).toBe(true);
+  });
+
+  it("lỗi ở bước dòng, chỉ sửa dòng cũ: giữ giá vốn vừa nhập để lưu lại", async () => {
+    mocks.saveEntry.mockRejectedValueOnce(
+      new CaseEntrySaveError(GarageCaseEntrySaveStep.LINES, new Error("x")),
+    );
+    const { result } = setup();
+    act(() =>
+      result.current.entry?.onLinesChange(
+        result.current.entry.draft.lines.map((line) => ({
+          ...line,
+          unitCost: 90_000,
+        })),
+      ),
+    );
+    await act(async () => result.current.onSave());
+    expect(result.current.entry?.draft.lines[0].unitCost).toBe(90_000);
+  });
+
+  it("lỗi ở bước dòng khi có dòng mới: giữ phiên, bảng về dòng đang lưu", async () => {
     mocks.saveEntry.mockRejectedValue(
       new CaseEntrySaveError(GarageCaseEntrySaveStep.LINES, new Error("x")),
     );
     const { result } = setup();
     act(() =>
       result.current.entry?.onLinesChange(
-        result.current.entry.draft.lines.slice(0, 1),
+        result.current.entry.draft.lines.flatMap((line, index) =>
+          index ? [line] : [line, { ...line, key: "new", lineId: null }],
+        ),
       ),
     );
     await act(async () => result.current.onSave());

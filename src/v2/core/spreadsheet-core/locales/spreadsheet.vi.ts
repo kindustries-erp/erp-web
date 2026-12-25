@@ -190,7 +190,7 @@ export const spreadsheetVi = {
       "Ctrl+Mũi tên: Nhảy tới biên dữ liệu (thêm Shift để chọn vùng)",
       "Ctrl+A: Chọn vùng dữ liệu (bấm lần nữa chọn cả bảng)",
       "Home / Ctrl+Home / Ctrl+End: Đầu dòng / A1 / Ô dữ liệu cuối",
-      "Ctrl+Space / Shift+Space: Chọn cả cột / cả hàng",
+      "Ctrl+Space / Shift+Space: Chọn cả cột / cả hàng • Ctrl+Shift++ / Ctrl+-: Thêm / xóa dòng, cột",
       "Ctrl+B / I / U / 5: Đậm / Nghiêng / Gạch chân / Gạch ngang",
       "Ctrl+Shift+1 / 3 / 4 / 5: Định dạng Số / Ngày / Tiền VND / Phần trăm",
       "Ctrl+Shift+V: Dán giá trị • Ctrl+Enter: Điền cả vùng chọn",

@@ -38,11 +38,46 @@ describe("GarageCaseEntryLines", () => {
     expect(screen.queryByText("Thêm dòng")).toBeNull();
   });
 
+  it("chế độ xem: nhóm Dịch vụ trước, Phụ tùng sau, số thứ tự liền mạch", () => {
+    const mixed = [
+      ...lines,
+      caseLine({ id: "c", lineNumber: 3, productName: "Lọc nhớt" }),
+      caseLine({
+        id: "d",
+        lineNumber: 4,
+        productName: "Công tháo",
+        productTypeCode: "DV",
+      }),
+    ];
+    render(<GarageCaseEntryLines lines={mixed} />);
+    const body = screen.getByRole("table").querySelector("tbody")!;
+    const texts = Array.from(body.rows).map((row) => row.textContent ?? "");
+    expect(texts).toHaveLength(6);
+    expect(texts[0]).toBe("Dịch vụ (2)");
+    expect(texts[1]).toMatch(/^1.*Công sửa/);
+    expect(texts[2]).toMatch(/^2.*Công tháo/);
+    expect(texts[3]).toBe("Phụ tùng (2)");
+    expect(texts[4]).toMatch(/^3.*Kèn/);
+    expect(texts[5]).toMatch(/^4.*Lọc nhớt/);
+  });
+
+  it("chế độ sửa: giữ thứ tự nhập, không chia nhóm", () => {
+    render(
+      <GarageCaseEntryLines
+        lines={lines}
+        drafts={lines.map((line) => createGarageCaseLineDraft(line))}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByLabelText("Tên SP-DV 1")).toHaveValue("Kèn");
+    expect(screen.queryByText("Dịch vụ (1)")).toBeNull();
+  });
+
   it("dòng sửa đè có dấu và nút về KGara", () => {
     const onRevertLine = vi.fn();
     render(<GarageCaseEntryLines lines={lines} onRevertLine={onRevertLine} />);
     expect(screen.getByText("Đã sửa ở ERP")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Về giá trị KGara 2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Về giá trị KGara 1" }));
     expect(onRevertLine).toHaveBeenCalledWith("b");
   });
 
@@ -226,5 +261,61 @@ describe("GarageCaseEntryLines", () => {
     expect(screen.getAllByText("900.000").length).toBeGreaterThan(0);
     expect(screen.getAllByText("90.000").length).toBeGreaterThan(0);
     expect(screen.getAllByText("990.000").length).toBeGreaterThan(0);
+  });
+
+  it("bảng gọn: gộp chiết khấu %/đ một cột, không có giá vốn, GCN và các cột tiền thuế", () => {
+    const drafts = lines.map((line) => createGarageCaseLineDraft(line));
+    const onChange = vi.fn();
+    render(
+      <GarageCaseEntryLines
+        compact
+        lines={lines}
+        drafts={drafts}
+        onChange={onChange}
+      />,
+    );
+    const headers = screen
+      .getAllByRole("columnheader")
+      .map((el) => el.textContent?.trim());
+    expect(headers).toEqual([
+      "#",
+      "Loại",
+      "Mã SP",
+      "Tên SP-DV",
+      "ĐVT",
+      "SL",
+      "Đơn giá",
+      "Chiết khấu (% / đ)",
+      "Thuế %",
+      "Thành tiền",
+      "",
+    ]);
+    fireEvent.change(screen.getByLabelText("CK (%) 1"), {
+      target: { value: "10" },
+    });
+    expect(onChange).toHaveBeenLastCalledWith([
+      { ...drafts[0], lineDiscountAmount: 65_000 },
+      drafts[1],
+    ]);
+    expect(screen.getByLabelText("Chiết khấu 1")).toBeTruthy();
+  });
+
+  it("đổi dịch vụ GCN sang phụ tùng thì bỏ dấu GCN", () => {
+    const draft = {
+      ...createGarageCaseLineDraft(lines[1]),
+      isOutsourced: true,
+    };
+    const onChange = vi.fn();
+    render(
+      <GarageCaseEntryLines
+        lines={[lines[1]]}
+        drafts={[draft]}
+        onChange={onChange}
+      />,
+    );
+    fireEvent.click(screen.getByLabelText("Loại 1"));
+    expect(onChange).toHaveBeenLastCalledWith([
+      { ...draft, productTypeCode: "PT", isOutsourced: false },
+    ]);
   });
 });

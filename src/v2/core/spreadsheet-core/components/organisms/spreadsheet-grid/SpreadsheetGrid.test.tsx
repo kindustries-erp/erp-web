@@ -261,4 +261,57 @@ describe("SpreadsheetGrid", () => {
     fireEvent.keyDown(gridEl(), { key: "F2", shiftKey: true });
     expect(onEditNote).toHaveBeenCalledTimes(1);
   });
+
+  it("shows filter buttons only on columns inside filterColRange", () => {
+    const filtered: SpreadsheetSheet = {
+      ...baseProps().sheet,
+      filterRow: 0,
+      filterColRange: [1, 2],
+    };
+    render(
+      <SpreadsheetGrid
+        {...baseProps({
+          sheet: filtered,
+          evalMap: evaluateWorkbook([filtered]).s1,
+        })}
+      />,
+    );
+    const a1 = document.querySelector('[data-cell="A1"]') as HTMLElement;
+    const b1 = document.querySelector('[data-cell="B1"]') as HTMLElement;
+    const c1 = document.querySelector('[data-cell="C1"]') as HTMLElement;
+    const d1 = document.querySelector('[data-cell="D1"]') as HTMLElement;
+    expect(a1.querySelector("button")).toBeNull();
+    expect(b1.querySelector("button")).not.toBeNull();
+    expect(c1.querySelector("button")).not.toBeNull();
+    expect(d1.querySelector("button")).toBeNull();
+  });
+
+  it("suppresses neighbor grid border-r and border-b when a cell has custom left/top border", () => {
+    const bordered: SpreadsheetSheet = {
+      ...baseProps().sheet,
+      cells: {
+        B2: {
+          raw: "x",
+          style: {
+            border: {
+              top: { style: "thin" as never, color: "var(--foreground)" },
+              left: { style: "thin" as never, color: "var(--foreground)" },
+            },
+          },
+        },
+      },
+    };
+    render(
+      <SpreadsheetGrid
+        {...baseProps({
+          sheet: bordered,
+          evalMap: evaluateWorkbook([bordered]).s1,
+        })}
+      />,
+    );
+    const a2 = document.querySelector('[data-cell="A2"]') as HTMLElement;
+    const b1 = document.querySelector('[data-cell="B1"]') as HTMLElement;
+    expect(a2.className.split(/\s+/)).not.toContain("border-r");
+    expect(b1.className.split(/\s+/)).not.toContain("border-b");
+  });
 });

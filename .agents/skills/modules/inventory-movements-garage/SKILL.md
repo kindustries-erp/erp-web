@@ -75,7 +75,7 @@ src/v2/modules/inventory-movements-garage/
 
 - Ô `branchName` trên phiếu nhập Garage đổi từ ô text sang `ProcurementBranchPicker` (import từ `@/v2/core/procurement` barrel), `clearable`. Form lưu cả `branchId` và `branchName`.
 - Tối đa 1 chi nhánh; để trống = nhóm tồn kho không chi nhánh.
-- Vị trí: row chi nhánh nằm **sau NCC, trước tổng tiền** (thứ tự hiện tại: Số phiếu, Ngày nhập, Đơn mua, NCC, Chi nhánh, Tổng tiền, Tổng tiền đơn mua, Ghi chú) (`GoodsReceiptFormSections.fields.config.ts`, `GoodsReceiptFormSections.tsx`).
+- Vị trí: row chi nhánh nằm **sau NCC, trước tổng tiền** (thứ tự hiện tại: Số phiếu, Ngày nhập, Đơn mua, NCC, Chi nhánh, Tổng tiền, Kho nhập, Ghi chú) (`GoodsReceiptFormSections.fields.config.ts`, `GoodsReceiptFormSections.tsx`).
 - Payload (`toGarageGoodsReceiptPayload`): gửi `branchId` và `branchName` là `null` khi rỗng để xóa chi nhánh cũ khi sửa.
 - Picker dùng react-query: test render form phải bọc `QueryClientProvider` (`GoodsReceiptFormSections.test.tsx`).
 - Test: `api/garageGoodsReceiptsPayload.test.ts`.
@@ -95,7 +95,7 @@ src/v2/modules/inventory-movements-garage/
 
 - **Bắt buộc đơn mua**: field "Đơn mua" (`sourceOrderId`) là combobox `GoodsReceiptOrderPicker` (molecule trong core, có tìm kiếm trên server). Core không import core procurement: danh sách đơn đi qua `config.sourceOrder.search(term)` (Garage cấp `searchGarageReceiptOrders`: PO `ISSUED` chưa `FULL`).
 - Chọn đơn: `useGoodsReceiptDrawerData.pickOrder` gọi `config.sourceOrder.load(id)` rồi `applyGoodsReceiptPrefill` (điền NCC, chi nhánh, dòng còn lại, `maxQty`, số đơn, tổng đơn). Bỏ chọn: `clearGoodsReceiptSourceOrder`. Lỗi đơn (`notIssued`/`fullyReceived`/`noLines`) qua `describeSourceOrderError` (dùng chung với `?fromOrder=`).
-- **NCC, chi nhánh chỉ đọc** khi module cấu hình `sourceOrder` (không còn nhập tay); "Tổng tiền" = tổng dòng nhận (chỉ đọc) và thêm "Tổng tiền đơn mua" chỉ đọc (`sourceOrderTotal`, từ response `orderTotalAmount`). `sourceOrderNo`/`sourceOrderTotal` chỉ để hiển thị, không gửi API.
+- **NCC, chi nhánh chỉ đọc** khi module cấu hình `sourceOrder`, trừ khi đơn chỉ gõ tên NCC (xem mục KINDU-6337 cuối file). "Tổng tiền" = tổng dòng nhận (chỉ đọc). `sourceOrderNo` chỉ để hiển thị, không gửi API.
 - Phiếu đã lưu có đơn thì khóa không đổi đơn (`orderLocked`). Phiếu cũ không có đơn vẫn mở được; khi sửa phải gắn đơn vì `sourceOrderId` bắt buộc.
 - **Title drawer**: `title` = mã phiếu (hoặc "Thêm mới" khi chưa có mã), `titleExtra` = `GoodsReceiptStatusBadge` ngay cạnh (hiện cả khi tạo mới), `subtitle` = chế độ (Chi tiết/Chỉnh sửa). Đã bỏ dòng "Trạng thái" trong thông tin phiếu.
 - Test: `GoodsReceiptOrderPicker.test.tsx`, `goodsReceipt.test.ts`, `GoodsReceiptFormSections.test.tsx`, `garageGoodsReceiptSourceOrder.test.ts`; E2E mục I trong `e2e/garage-procurement.e2e.mjs`.
@@ -151,7 +151,7 @@ Trang `/garage-stock-balances` có thêm hai tab, chỉ hiện khi có quyền `
 
 ## Cột Hóa đơn và chi nhánh mặc định (2026-12-20, module Plane `garage-stock-accounting`, KINDU-5558..5561)
 
-- Dòng phiếu nhập có cột "Hóa đơn" (Có/Không, mặc định Có) khi config đặt `lineInvoice: true`: `GoodsReceiptInvoiceCell`, và hai nút áp cho mọi dòng `GoodsReceiptInvoiceBulk` (hiện khi trên một dòng). Gửi `hasInvoice` trong payload.
+- Cột "Hóa đơn" trên dòng phiếu nhập (`lineInvoice: true`) từ 2026-12-25 là nhãn trạng thái chỉ đọc, không còn ô chọn và không gửi `hasInvoice`. Xem mục KINDU-6266 ở cuối.
 - Form đơn mua garage điền sẵn chi nhánh mặc định qua `useV2GarageDefaultBranchQuery` và prop `defaultBranch` của core procurement; phiếu nhập lấy theo đơn mua. Đề nghị mua ẩn ô chi nhánh, server tự điền.
 - `docType` `garage_stock_voucher` mở chứng từ kho từ màn khác (mini view).
 
@@ -161,3 +161,53 @@ Trang `/garage-stock-balances` có thêm hai tab, chỉ hiện khi có quyền `
 - Nguồn map duy nhất: `getGarageStockVoucherDetailRequirement` ở `@/v2/shared/utils/garageStockVoucherPermission`. Module bọc lại bằng `garageStockVoucherDetailPermission.ts`; hook `useGarageStockVouchersPage` dùng `useV2PermissionChecker` để không mở drawer và bỏ menu dòng khi thiếu quyền (dòng vẫn hiện trong danh sách).
 - Mini-view / drawer toàn cục: `canOpenMiniViewDoc(docType, tabKey)` trong `miniViewPermissions.ts`, dùng ở `useV2GlobalDocumentDrawerStore.openGlobalDocument`; `garage_stock_voucher` kiểm thêm quyền theo `tabKey`.
 - `V2ErpResource` đã có `GARAGE_STOCK_RECEIPTS` và `GARAGE_STOCK_ADJUSTMENTS` (khớp enum API). Web chưa có UI tạo/sửa hai loại này.
+
+## Hóa đơn thay thế và bù phiếu nhập không hóa đơn (2026-12-24, KINDU-6199)
+
+- Modal ghép (`InvoiceItemLinkMatchModal`, core `inventory-movements`) có công tắc "Thay cho hàng khác" (`InvoiceSubstituteFields`). Bật thì tên trên hóa đơn không được ghi nhớ. Với hóa đơn mua, module truyền `onOffsetSearch`, `offsetCandidates`, `offsetLoading` để chọn một dòng phiếu nhập không hóa đơn và số lượng bù; số bù điền sẵn bằng trần (`maxOffsetQty`), vượt trần thì nút Ghép khóa. `onSubmit` của modal nhận cả payload (`itemCode`, `substitute`, `offsetReceiptLineId`, `offsetQty`), không còn chỉ mã hàng.
+- Query gợi ý nằm ở module (`GarageInvoiceStockOverlays` dùng `useInvoiceOffsetCandidatesQuery`), modal chỉ nhận dữ liệu qua props.
+- Bảng "Ghép dòng hóa đơn" thêm cột "Thay thế" (lọc được, gửi `substitute=1|0`) và "Bù phiếu nhập" (`<số phiếu> · <số lượng>`), khai trong `InvoiceItemLinkTable.substituteColumns.tsx`. Bộ lọc trạng thái mặc định (Chờ ghép, Thiếu tồn) ẩn dòng đã ghi sổ; muốn sửa dòng thay thế đã ghép thì bỏ lọc.
+- Drawer phiếu nhập (core `goods-receipts`) ở chế độ xem hiện khối "Hóa đơn bù cho phiếu nhập này" (`GoodsReceiptInvoiceOffsets`) khi config có `invoiceOffsets`; Garage nối vào `garageInvoiceItemLinkApi.receiptOffsets`.
+- Cảnh báo bút toán mới: `OFFSET_SUPPLIER_MISMATCH`, `OFFSET_BELOW_RECEIPT` (core `journal-entries`).
+- E2E `e2e:garage-invoice-offset` (10 kiểm tra).
+
+## Món trên hóa đơn, bù hàng đã xuất (2026-12-24, KINDU-6215)
+
+- `InvoiceSubstituteFields` thêm ô "Món trên hóa đơn" (chỉ hiện khi module truyền `invoiceItems`, lấy qua `InvoiceItemLinkApi.invoiceOnlyItems` và hook `useInvoiceOnlyItemsQuery`); để trống thì API tự tạo theo tên trên dòng. Hàm thuần (`maxOffsetQty`, `isSubstituteValid`, `candidateLabel`) nằm ở `invoiceSubstitute.helper.ts`.
+- Ô chọn phiếu nhập hiện "còn X · đã xuất Y"; không còn chặn theo tồn ngăn. Cột "Bù phiếu nhập" ghi thêm "(đã xuất N)". Cột "Thay thế" có nhãn đỏ "Cần bù phiếu nhập" khi `needsOffset`.
+- Tab "Kho hóa đơn": nhãn "Chỉ trên hóa đơn" trước tên món (`isInvoiceOnly`). Cột Tên hàng ở tab ghép ghi kèm mã món trên hóa đơn.
+- Locale cảnh báo bút toán mới `OFFSET_ISSUED`, `OFFSET_RECEIPT_PAID` ở core `journal-entries`.
+- Phiếu dịch vụ: `GarageCaseInvoiceStockPickModal` (core `cases-garage`) và nút "Chọn từ kho hóa đơn" ở `GarageCaseInvoiceLinesSection`; panel của module nạp tồn kho hóa đơn và thêm dòng mang mã, tên, đơn vị của món.
+
+## Nhiều kho và điều chuyển (2026-12-25, KINDU-6243)
+
+- **Core** (`@/v2/core/inventory-movements`): `domain/stockWarehouse.ts`, `domain/stockTransfer.ts`, `StockWarehouseSelect`, `StockItemWarehouses`, `StockWarehouseFormModal`, `StockTransferDrawer`. Chữ ở `stockWarehouse.locale.ts` (`v2.stockWarehouses.*`, `v2.stockTransfers.*`). Kho mẫu cho test và story: `stockWarehouse.fixture.ts`.
+- **Cấu hình module:** `warehouses`, `transfer` và `ledgerDocumentTypes` trong `InventoryMovementsModuleConfig`. Họ không khai báo thì không có ô kho, không có khối phân bổ. Kho hóa đơn (`garageInvoiceStockConfig`) đặt cả ba là `undefined`.
+- **Trang Tồn kho:** ô lọc kho trên thanh công cụ (đổi kho thì bảng về trang 1, chip đếm theo kho đó); tab "Danh mục kho" (`GarageWarehouseTab.hook.tsx`, `GarageWarehouseOverlays.tsx`), cần quyền `garage_warehouses`. Kho "Hàng đang chuyển" không có thao tác.
+- **Thẻ kho:** khối "Đang nằm ở kho"; bấm số phiếu mở chứng từ qua drawer toàn cục `garage_stock_voucher`, loại phiếu đổi từ loại chứng từ sổ kho bằng `ledgerDocumentTypes`.
+- **Trang Chứng từ kho:** tab và mục tạo "Điều chuyển kho", trạng thái `SENT` "Đang chuyển". Nút theo bước: Ghi sổ (cùng chi nhánh), Gửi hàng, Xác nhận đã nhận (có hỏi lại).
+- **Ô chọn kho trên phiếu:** phiếu nhập mua dùng `GoodsReceiptModuleConfig.WarehouseField`; phiếu xuất lập tay lưu theo form; phiếu xuất của phiếu dịch vụ hiện kho dạng chữ kèm nút "Đổi kho", chọn xong phải xác nhận rồi mới gọi `PATCH /warehouse` (đủ hàng là ghi sổ luôn). Phiếu nhập chưa biết chi nhánh thì ô kho bị khóa.
+- **Thẻ kho của một kho** ghi tên kho ở tiêu đề và file Excel. Tên nghiệp vụ lấy từ `stockTransactionLabels.ts` (`v2.inventoryMovements.ledger.types.*`); thêm loại giao dịch mới thì thêm nhãn ở đó và hai ngôn ngữ.
+
+## Phiếu nhập chờ hóa đơn, tự khớp (2026-12-25, KINDU-6266, KINDU-6267, KINDU-6268)
+
+- **Core `core/goods-receipts`:** `domain/receiptInvoice.ts`, `receiptInvoices.locale.ts` (`v2.receiptInvoices.*`), `useReceiptInvoiceQueries`, `useReceiptInvoiceMutation`. Dữ liệu mẫu cho test và story ở `receiptInvoice.fixture.ts`.
+- **Nối module:** `invoiceMatching` trong `GoodsReceiptModuleConfig` (`api`, `permissionCollection`, `relatedKeys`, `onReceiveOrder`). Garage khai `garageReceiptInvoiceMatching`, dùng chung cho phiếu nhập và trang tồn kho. Họ không khai báo thì không hiện gì.
+- **Phiếu nhập** đã ghi sổ có khối "Hóa đơn của phiếu" (`GoodsReceiptInvoices`), gộp theo hóa đơn: một nút "Chọn hóa đơn" cho cả phiếu, "Gỡ" theo hóa đơn, chốt không có hóa đơn, chờ lại hóa đơn. Món chưa trọn hóa đơn liệt kê bên dưới.
+- **Chọn hóa đơn cho phiếu** (KINDU-6285, `receipt-invoice-document-modal/`, hàm thuần ở `domain/receiptInvoiceDocument.ts`): bước 1 chọn hóa đơn, bước 2 xem từng món đã xếp sẵn. Phần kế toán sửa đè lên phần API xếp sẵn. `ReceiptInvoiceMatchModal` chỉ còn dùng cho chiều ngược lại, từ dòng hóa đơn chọn phiếu nhập. Danh sách chọn trong cửa sổ `z-[700]` cần bọc `V2DrawerLayerProvider`, nếu không sẽ nằm dưới cửa sổ.
+- **`ReceiptInvoiceActions`** gồm hai cửa sổ chọn và hộp xác nhận, điều khiển bằng một `ReceiptInvoiceAction`. Ba chỗ dùng: phiếu nhập, tab "Ghép dòng hóa đơn", tab "Chờ hóa đơn".
+- **Tab "Ghép dòng hóa đơn"** có cột "Phiếu nhập" (`InvoiceItemLinkTable.receiptColumn.tsx`): Đã khớp, Đã khớp 6/10, Có gợi ý, Chưa có phiếu nhập; "—" với hóa đơn bán, dòng chưa ghép mã, dòng thay thế.
+- **Tab "Chờ hóa đơn"** (`GaragePendingInvoiceTab.hook.tsx`): dòng phiếu nhập còn chờ, chọn nhiều dòng để chốt; "Chọn hóa đơn" mở cửa sổ của cả phiếu. Tab cùng tên ở công nợ là số dư theo nhà cung cấp, không phải danh sách này.
+- **Hóa đơn thay thế** chỉ bù được phiếu đã chốt không có hóa đơn, hoặc phiếu cũ khai "Không".
+- **Thẻ kho:** dòng `TRANSFER*` không cộng vào tổng nhập và tổng xuất, hiện riêng ở "Điều chuyển (đến trừ đi)". Dòng chuyển ngăn hóa đơn hiện tên theo `documentType`, số phiếu không bấm được vì không có phiếu riêng.
+- **Khung phiếu** (KINDU-6302): sáu phiếu kho và mua hàng mở từ bên phải, thông tin chung hai hàng đầu cột trái bằng `V2DrawerInfoGrid`. Phiếu nhập đã lưu có theo dõi hóa đơn thì thêm cột phải ("Hóa đơn của phiếu", phần bù); phiếu xuất, điều chuyển, chi tiết chứng từ dùng một cột. Quy tắc chung: skill `standardize-drawer`, `references/v2-drawer.md` mục 2.0.
+- E2E `e2e:garage-receipt-invoice`, có trang HTML ảnh.
+
+## Bố cục ô, ghi chú, NCC và số so với đơn (2026-12-25, KINDU-6337)
+
+- **Ghi chú** dùng `V2DrawerNoteField` (shared molecule): cao một dòng như ô khác, gõ dài thì tự cao tới bốn dòng rồi cuộn. Áp cho phiếu nhập, xuất, điều chuyển, đơn mua, đề nghị mua.
+- **Chiều cao ô**: 32px trên máy tính, 40px trên điện thoại, lấy từ `V2_FIELD_SIZE_CLASS`; nút cạnh ô (sinh mã) dùng `V2_FIELD_ICON_BUTTON_CLASS` (`shared/utils/v2FieldSize.ts`). `V2ReadValue` đã theo cùng cỡ.
+- **NCC**: đơn mua chỉ gõ tên thì hiện banner nhắc và ô chọn NCC từ danh mục; chưa chọn thì nút Nhập kho khóa kèm lý do (`isReceiptSupplierMissing`), vẫn lưu nháp được.
+- **So với đơn**: chỉ còn một ô Tổng tiền. Nhận không đủ thì hiện dòng "Đơn mua / Đã nhận ở phiếu khác / Phiếu này / Còn chưa nhận" (`compareReceiptWithOrder`, `GoodsReceiptOrderCompare`), chỉ tính dòng hàng.
+- Payload dòng không gửi `id` (API từ chối trường lạ). Trước đó sửa phiếu nháp rồi lưu hoặc nhập kho bị lỗi 400.
+- Phiếu điều chỉnh kho mới có màn xem, chưa có form nhập.

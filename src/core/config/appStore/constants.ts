@@ -9,6 +9,7 @@ export const RETIRED_PAGE_KEYS: ReadonlySet<string> = new Set([
 /** PageKey đã đổi tên: tab lưu từ phiên cũ được chuyển sang PageKey mới khi khôi phục. */
 export const RENAMED_PAGE_KEYS: Readonly<Record<string, PageKey>> = {
   "personal-spreadsheets": "spreadsheet-personal",
+  "invoices-v2": "invoices-finance",
 };
 
 export const STATIC_TABS: Partial<Record<PageKey, TabInfo>> = {};
@@ -118,6 +119,10 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "nav.items.financialStatementsV2",
     group: "accounting",
   },
+  "invoice-debts-finance": {
+    labelKey: "nav.items.partnerDebts",
+    group: "accounting",
+  },
   "erp-activity-logs": {
     labelKey: "nav.items.activitylog",
     group: "settings",
@@ -145,6 +150,10 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
   "file-attachments": {
     labelKey: "nav.items.attachments",
     group: "settings",
+  },
+  approvals: {
+    labelKey: "nav.items.approvals",
+    group: "dashboard",
   },
   "invoice-dashboard": {
     labelKey: "nav.items.invoiceDashboard",
@@ -421,6 +430,10 @@ export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
   "financial-statements-finance": [
     ["breadcrumb.accounting"],
     ["nav.items.financialStatementsV2"],
+  ],
+  "invoice-debts-finance": [
+    ["breadcrumb.accounting"],
+    ["nav.items.partnerDebts"],
   ],
   "bank-statement": [
     ["breadcrumb.accounting"],

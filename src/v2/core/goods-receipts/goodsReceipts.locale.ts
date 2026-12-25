@@ -50,9 +50,9 @@ registerV2ModuleLocale("goodsReceipts", {
       receiptNo: "Số phiếu",
       receiptDate: "Ngày nhập",
       sourceOrderId: "Đơn mua",
-      sourceOrderTotal: "Tổng tiền đơn mua",
       supplierName: "Nhà cung cấp",
       branchName: "Chi nhánh",
+      warehouse: "Kho nhập",
       totalAmount: "Tổng tiền",
       status: "Trạng thái",
       remarks: "Ghi chú",
@@ -62,6 +62,11 @@ registerV2ModuleLocale("goodsReceipts", {
       draft: "Nháp",
       posted: "Đã ghi sổ",
       cancelled: "Đã hủy",
+    },
+    invoiceOffsets: {
+      title: "Hóa đơn bù cho phiếu nhập này",
+      invoice: "Hóa đơn",
+      qty: "bù",
     },
     form: {
       identity: "Thông tin phiếu nhập",
@@ -76,6 +81,18 @@ registerV2ModuleLocale("goodsReceipts", {
       generateCode: "Sinh mã mới",
       orderPlaceholder: "Chọn đơn mua đã phát hành",
       supplierFromOrder: "Tự điền theo đơn mua",
+      supplierPlaceholder: "Chọn từ danh mục",
+      supplierNotInCatalog:
+        'Đơn mua ghi "{{name}}", chưa có trong danh mục. Chọn nhà cung cấp để công nợ ghi đúng người.',
+      supplierMissing: "Chọn nhà cung cấp để công nợ ghi đúng người.",
+      supplierRequired: "Chọn nhà cung cấp trước khi nhập kho",
+    },
+    compare: {
+      order: "Đơn mua",
+      elsewhere: "Đã nhận ở phiếu khác",
+      receipt: "Phiếu này",
+      remaining: "Còn chưa nhận",
+      over: "Cao hơn đơn mua",
     },
     delete: {
       title: "Xác nhận xóa phiếu",
@@ -96,10 +113,6 @@ registerV2ModuleLocale("goodsReceipts", {
       itemCodePlaceholder: "Mã SKU...",
       itemNamePlaceholder: "Tên phụ tùng...",
       hasInvoice: "Hóa đơn",
-      invoiceYes: "Có",
-      invoiceNo: "Không",
-      allInvoiceYes: "Tất cả có hóa đơn",
-      allInvoiceNo: "Tất cả không hóa đơn",
     },
   },
   en: {
@@ -147,9 +160,9 @@ registerV2ModuleLocale("goodsReceipts", {
       receiptNo: "Receipt No",
       receiptDate: "Receipt Date",
       sourceOrderId: "Purchase Order",
-      sourceOrderTotal: "PO Total Amount",
       supplierName: "Supplier",
       branchName: "Branch",
+      warehouse: "Warehouse",
       totalAmount: "Total Amount",
       status: "Status",
       remarks: "Remarks",
@@ -159,6 +172,11 @@ registerV2ModuleLocale("goodsReceipts", {
       draft: "Draft",
       posted: "Posted",
       cancelled: "Cancelled",
+    },
+    invoiceOffsets: {
+      title: "Invoices offsetting this receipt",
+      invoice: "Invoice",
+      qty: "offsets",
     },
     form: {
       identity: "Receipt Information",
@@ -173,6 +191,19 @@ registerV2ModuleLocale("goodsReceipts", {
       generateCode: "Generate code",
       orderPlaceholder: "Select an issued purchase order",
       supplierFromOrder: "Filled from the purchase order",
+      supplierPlaceholder: "Choose from directory",
+      supplierNotInCatalog:
+        'The purchase order says "{{name}}", which is not in the directory. Choose a supplier so the payable goes to the right party.',
+      supplierMissing:
+        "Choose a supplier so the payable goes to the right party.",
+      supplierRequired: "Choose a supplier before receiving",
+    },
+    compare: {
+      order: "Purchase order",
+      elsewhere: "Received on other receipts",
+      receipt: "This receipt",
+      remaining: "Not yet received",
+      over: "Above purchase order",
     },
     delete: {
       title: "Confirm Delete",
@@ -193,10 +224,6 @@ registerV2ModuleLocale("goodsReceipts", {
       itemCodePlaceholder: "SKU code...",
       itemNamePlaceholder: "Part name...",
       hasInvoice: "Invoice",
-      invoiceYes: "Yes",
-      invoiceNo: "No",
-      allInvoiceYes: "All with invoice",
-      allInvoiceNo: "All without invoice",
     },
   },
 });

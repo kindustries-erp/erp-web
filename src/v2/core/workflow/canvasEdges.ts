@@ -7,7 +7,12 @@ import {
   placeLabels,
   type LabelRequest,
 } from "./edgeLabels";
-import { routeEdges, type RoutePoint, type RouteRect } from "./edgeRouter";
+import {
+  routeEdges,
+  type RoutePoint,
+  type RouteRect,
+  type RouteSide,
+} from "./edgeRouter";
 import type { CardTexts } from "./canvasNodes";
 import type { WorkflowEdgeType } from "./WorkflowEdge";
 import {
@@ -61,6 +66,16 @@ export interface BuildCanvasRoutingInput {
 }
 
 /** Đường đi và vị trí nhãn chỉ phụ thuộc bố cục, không đổi khi chọn luồng hay thẻ. */
+/**
+ * Quan hệ "cùng phân hệ" nối hai thẻ thẳng cột: đi thẳng xuống nếu thông, không thì ra cùng
+ * một phía của hai thẻ rồi chạy dọc khe cột, tránh vòng quanh thẻ đích.
+ */
+const FAMILY_SIDES: [RouteSide, RouteSide][] = [
+  ["bottom", "top"],
+  ["right", "right"],
+  ["left", "left"],
+];
+
 export function buildCanvasRouting({
   canvas,
   t,
@@ -94,6 +109,7 @@ export function buildCanvasRouting({
     visibleEdges.map((edge) => ({
       source: cardRects.get(edge.source)!,
       target: cardRects.get(edge.target)!,
+      sides: edge.dotted ? FAMILY_SIDES : undefined,
     })),
   );
 
@@ -172,6 +188,7 @@ export function buildCanvasEdges({
         label: edge.label ? t(edge.label.key, edge.label.fallback) : undefined,
         mechanism: edge.mechanism,
         dashed: edge.dashed,
+        dotted: edge.dotted,
         read,
         step: edge.step,
         color,

@@ -6,7 +6,9 @@ import {
   FileSpreadsheet,
   Contact,
   Warehouse,
+  Workflow,
   MessageSquareText,
+  ClipboardCheck,
 } from "lucide-react";
 import { useAppStore, STATIC_TABS } from "@/core/config/appStore";
 import type { PageKey } from "@/shared/types";
@@ -57,6 +59,7 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "erp-bom": Network,
   "erp-production": Factory,
   "erp-finished-goods": PackageCheck,
+  workflow: Workflow,
   "garage-dashboard": LayoutDashboard,
   "garage-cases-legacy": Car,
   "cases-garage": Car,
@@ -85,6 +88,7 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "financial-statements-finance": FileText,
   "employees-management": UserSquare2,
   "file-attachments": Paperclip,
+  approvals: ClipboardCheck,
   "email-inbox": Mail,
   "users-management": Users,
   permission: Shield,
@@ -100,7 +104,7 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "garage-customer-care": MessageSquareText,
   "customers-v2": Users,
   "suppliers-v2": Building2,
-  "invoices-v2": ReceiptText,
+  "invoices-finance": ReceiptText,
   "audit-logs-v2": FileText,
   "admin-dashboard-v2": LayoutDashboard,
 };
@@ -128,6 +132,8 @@ export function useV2AdaptedTabs(): {
     switch (key) {
       case "home":
         return t("nav.items.home", "Trang chủ");
+      case "workflow":
+        return t("nav.items.workflow", "Quy trình");
       case "dashboard":
         return t("nav.items.dashboard", "Tổng quan");
       case "erp-sales-orders":
@@ -172,7 +178,7 @@ export function useV2AdaptedTabs(): {
       case "garage-debts-legacy":
         return t("nav.items.garageDebtsLegacy", "Công nợ garage (legacy)");
       case "cashflow-garage":
-        return t("nav.items.garageCashflow", "Tài chính garage");
+        return t("nav.items.garageCashflow", "Kế toán Garage");
       case "garage-opex-legacy":
         return t(
           "nav.items.garageOpexLegacy",
@@ -201,15 +207,19 @@ export function useV2AdaptedTabs(): {
       case "posting-rules-finance":
         return t("nav.items.postingRules", "Quy tắc hạch toán");
       case "journal-entries-finance":
-        return t("nav.items.journalV2", "Nhật ký chung (v2)");
+        return t("nav.items.journalV2", "Nhật ký chung");
       case "financial-statements-finance":
         return t("nav.items.financialStatementsV2", "Báo cáo tài chính (v2)");
+      case "invoice-debts-finance":
+        return t("nav.items.partnerDebts", "Công nợ");
       case "settings-accounts":
         return t("nav.items.accounts", "Hệ thống tài khoản");
       case "employees-management":
         return t("nav.items.erpEmployees", "Nhân sự");
       case "file-attachments":
         return t("nav.items.attachments", "Tệp đính kèm");
+      case "approvals":
+        return t("nav.items.approvals", "Chờ duyệt");
       case "email-inbox":
         return t("nav.items.emailInbox", "Hòm thư");
       case "users-management":
@@ -239,7 +249,7 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.customersV2", "Khách hàng (v2)");
       case "suppliers-v2":
         return t("nav.items.suppliersV2", "Nhà cung cấp (v2)");
-      case "invoices-v2":
+      case "invoices-finance":
         return t("nav.items.invoicesV2", "Hóa đơn điện tử (v2)");
       case "audit-logs-v2":
         return t("nav.items.auditLogsV2", "Nhật ký hoạt động (v2)");

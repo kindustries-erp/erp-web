@@ -37,6 +37,11 @@ export interface V2AutocompleteInputProps {
   sizeVariant?: V2InputSize;
   /** Class cho khung gợi ý (render qua portal, mặc định rộng bằng ô; ví dụ `w-[26rem]` khi ô nằm trong cột hẹp). */
   panelClassName?: string;
+  /**
+   * Ô tự giãn xuống nhiều dòng để đọc hết chữ dài (tên hàng trong bảng dòng). Vẫn là một dòng dữ liệu: Enter và
+   * nội dung dán có xuống dòng không tạo dòng mới. Chỉ dùng với cỡ `xs`; bỏ qua `type` và `leftIcon`.
+   */
+  multiline?: boolean;
   /** Rời ô (sau khi danh sách gợi ý đã đóng). */
   onBlur?: () => void;
 }

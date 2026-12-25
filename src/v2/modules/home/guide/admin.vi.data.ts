@@ -26,6 +26,20 @@ export const adminGuideVi = {
       "Tệp đã xóa vẫn giữ lại một thời gian theo cài đặt lưu giữ, sau đó mới xóa vĩnh viễn.",
     ],
   },
+  approvals: {
+    purpose:
+      "Một nơi gom mọi chứng từ đang chờ bạn duyệt: đề nghị mua và đơn mua Garage, bút toán, phiếu thu chi Garage.",
+    steps: [
+      "Xem số trên các tab để biết mỗi loại còn bao nhiêu chứng từ chờ.",
+      "Bấm một dòng để mở chứng từ ở trang gốc.",
+      "Xem nội dung, tệp đính kèm rồi bấm Duyệt hoặc Từ chối ngay tại đó.",
+      "Quay lại hộp duyệt: dòng đã xử lý tự biến mất.",
+    ],
+    notes: [
+      "Bạn chỉ thấy loại chứng từ mình có quyền duyệt, và không thấy chứng từ do chính mình gửi.",
+      "Đơn mua Garage chỉ có ở đây khi công ty bật bước duyệt cho loại này.",
+    ],
+  },
   "admin-dashboard-v2": {
     purpose:
       "Các chỉ số chính của toàn công ty trên một trang. Chỉ admin dùng được.",

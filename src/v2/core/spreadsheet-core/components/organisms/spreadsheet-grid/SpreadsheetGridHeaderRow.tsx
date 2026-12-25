@@ -1,5 +1,10 @@
 import * as React from "react";
-import { colIndexToLetters, type SpreadsheetSheet } from "../../../model";
+import {
+  colIndexToLetters,
+  formatCellAddress,
+  type EvaluatedCell,
+  type SpreadsheetSheet,
+} from "../../../model";
 import { cn } from "@/v2/shared/utils/cn";
 import { SPREADSHEET_TONE as TONE } from "../../../utils/spreadsheetTone";
 import { DEFAULT_COL_WIDTH } from "./SpreadsheetGrid.hook";
@@ -27,6 +32,7 @@ export interface SpreadsheetGridHeaderRowProps {
   onUnhideAt?: (hiddenCol: number) => void;
   /** `left` (px) của từng cột cố định, xem `frozenColOffsets`. */
   frozenLefts?: number[];
+  evalMap?: Record<string, EvaluatedCell>;
 }
 
 /** Hàng tiêu đề cột A, B, C… (sticky): chọn/kéo cột, tay kéo đổi độ rộng. */
@@ -42,6 +48,7 @@ export const SpreadsheetGridHeaderRow: React.FC<
   hiddenCols,
   onUnhideAt,
   frozenLefts = [],
+  evalMap,
 }) => {
   const wholeCols = range.minRow === 0 && range.maxRow === sheet.rowCount - 1;
   const colDrop = drop?.axis === "col" ? drop.at : null;
@@ -54,6 +61,9 @@ export const SpreadsheetGridHeaderRow: React.FC<
           const width = sheet.colWidths?.[String(col)] ?? DEFAULT_COL_WIDTH;
           const afterHidden = Boolean(hiddenCols?.has(col - 1));
           const isColSelected = col >= range.minCol && col <= range.maxCol;
+          const row0HasTopBorder = Boolean(
+            evalMap?.[formatCellAddress(0, col)]?.style?.border?.top,
+          );
           return (
             <th
               key={col}
@@ -70,7 +80,8 @@ export const SpreadsheetGridHeaderRow: React.FC<
                   : {}),
               }}
               className={cn(
-                "relative h-7 select-none border-b border-r border-border text-center text-[11px] font-semibold",
+                "relative h-7 select-none border-r border-border text-center text-[11px] font-semibold",
+                !row0HasTopBorder && "border-b",
                 isColSelected
                   ? TONE.headerActive
                   : "bg-muted text-muted-foreground",

@@ -224,7 +224,7 @@ export function useProcurementOrderDrawer(props: ProcurementDrawerProps) {
     itemCodeRequired,
     invoicePicker,
     canPickRequest,
-    requestLabel,
+    requestLabel: requestLabel || detail.data?.requestNo || "",
     requestApi: props.requestApi,
     pickRequest,
     /** Dòng do PR điền sẵn: không thêm, không xóa. PR không có dòng thì nhập tự do. */

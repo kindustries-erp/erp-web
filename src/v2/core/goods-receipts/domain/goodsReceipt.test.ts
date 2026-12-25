@@ -60,7 +60,8 @@ describe("đơn mua nguồn của phiếu", () => {
   const prefill = {
     sourceOrderId: "po-1",
     sourceOrderNo: "GDMH-1",
-    sourceOrderTotal: 950,
+    orderGoodsAmount: 950,
+    orderReceivedAmount: 200,
     supplierId: "sup-1",
     supplierName: "NCC A",
     branchId: "br-1",
@@ -83,23 +84,27 @@ describe("đơn mua nguồn của phiếu", () => {
     expect(form).toMatchObject({
       sourceOrderId: "po-1",
       sourceOrderNo: "GDMH-1",
-      sourceOrderTotal: "950",
+      orderGoodsAmount: 950,
+      orderReceivedAmount: 200,
+      supplierFromOrder: true,
       supplierName: "NCC A",
       totalAmount: "300",
     });
   });
 
-  it("đọc số đơn và tổng đơn từ phiếu API", () => {
+  it("đọc số đơn và tiền hàng của đơn từ phiếu API", () => {
     const form = toGoodsReceiptForm({
       id: "r1",
       receiptNo: "GGR-1",
       receiptDate: "2026-11-04",
       sourceOrderId: "po-1",
       sourceOrderNo: "GDMH-1",
-      sourceOrderTotal: 950,
+      orderGoodsAmount: 950,
+      orderSupplierPicked: true,
     });
     expect(form.sourceOrderNo).toBe("GDMH-1");
-    expect(form.sourceOrderTotal).toBe("950");
+    expect(form.orderGoodsAmount).toBe(950);
+    expect(form.supplierFromOrder).toBe(true);
   });
 
   it("bỏ đơn mua thì xóa NCC, chi nhánh, tổng và dòng", () => {

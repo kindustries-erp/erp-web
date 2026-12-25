@@ -22,6 +22,8 @@ export interface V2SidebarProps extends V2BaseProps<HTMLElement> {
   items?: V2SidebarItem[];
   activeId?: string;
   onNavigate?: (item: V2SidebarItem) => void;
+  /** Bấm tên nhóm có `processGroup`: mở trang quy trình của nhóm. */
+  onSectionOpen?: (section: V2SidebarSectionData) => void;
   onItemContextMenu?: (item: V2SidebarItem, event: React.MouseEvent) => void;
   user?: V2SidebarUserData;
   collapsed?: boolean;

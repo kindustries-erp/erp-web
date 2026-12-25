@@ -1,4 +1,7 @@
-import type { DrawerRowConfig } from "@/v2/shared/components";
+import {
+  formatIsoDateForDisplay,
+  type DrawerRowConfig,
+} from "@/v2/shared/components";
 import {
   GARAGE_ORDER_VIEW_KEYS,
   orderByKeys,
@@ -21,7 +24,7 @@ export function buildOrderViewRows(
           {
             key: "request",
             label: t("v2.procurement.fields.request", "Từ đề nghị mua"),
-            value: requestLabel || form.requestId,
+            value: requestLabel || "—",
           },
         ]
       : []),
@@ -33,12 +36,12 @@ export function buildOrderViewRows(
     {
       key: "orderDate",
       label: t("v2.procurement.fields.orderDate", "Ngày đơn"),
-      value: form.orderDate || "—",
+      value: formatIsoDateForDisplay(form.orderDate) || "—",
     },
     {
       key: "expectedDate",
       label: t("v2.procurement.fields.expectedDate", "Ngày dự kiến nhận"),
-      value: form.expectedDate || "—",
+      value: formatIsoDateForDisplay(form.expectedDate) || "—",
     },
     {
       key: "supplier",
@@ -56,6 +59,7 @@ export function buildOrderViewRows(
       label: t("v2.procurement.fields.remarks", "Ghi chú"),
       value: form.remarks || "—",
       multiline: true,
+      className: "col-span-2",
     },
   ];
   return branchOptional

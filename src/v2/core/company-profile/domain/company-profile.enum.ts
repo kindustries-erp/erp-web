@@ -8,4 +8,6 @@ export enum CompanyProfileFieldKey {
   NOTE = "note",
   LOGO = "logo",
   ACCOUNTING_REGIME = "accountingRegime",
+  PURCHASE_ACCRUAL_ACCOUNT = "purchaseAccrualAccountId",
+  SALE_ACCRUAL_ACCOUNT = "saleAccrualAccountId",
 }

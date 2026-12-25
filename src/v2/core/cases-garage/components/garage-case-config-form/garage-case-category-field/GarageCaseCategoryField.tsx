@@ -1,6 +1,5 @@
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2Combobox } from "@/v2/shared/components/molecules/v2-combobox";
-import { DrawerField } from "@/v2/shared/components/molecules/v2-drawer-field";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type {
   GarageCaseCategoryOption,
@@ -22,7 +21,7 @@ export interface GarageCaseCategoryFieldProps {
   defaultOpen?: boolean;
 }
 
-/** Ô chọn Phân loại theo danh mục phân loại; xe tài khoản OJ luôn khóa ở OJ. */
+/** Ô chọn Phân loại (không kèm nhãn, nơi dùng tự đặt) theo danh mục phân loại; xe tài khoản OJ luôn khóa ở OJ. */
 export function GarageCaseCategoryField({
   record,
   categories,
@@ -36,7 +35,7 @@ export function GarageCaseCategoryField({
   const locked = isCaseClassificationLocked(record);
   const label = t("v2.garageCaseConfigForm.classification", "Phân loại");
   return (
-    <DrawerField label={label}>
+    <>
       <V2Combobox
         aria-label={label}
         value={value}
@@ -64,6 +63,6 @@ export function GarageCaseCategoryField({
           )}
         </V2Text>
       )}
-    </DrawerField>
+    </>
   );
 }

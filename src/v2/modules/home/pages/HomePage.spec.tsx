@@ -16,7 +16,8 @@ vi.mock("@/modules/auth/domain/authStore", () => ({
   useAuthStore: (selector: (s: typeof auth) => unknown) => selector(auth),
 }));
 
-const renderPage = (isAdmin = false) => {
+const onOpenProcess = vi.fn();
+const renderPage = (isAdmin = false, withProcess = false) => {
   const onNavigate = vi.fn();
   render(
     <HomePage
@@ -24,6 +25,7 @@ const renderPage = (isAdmin = false) => {
       isAdmin={isAdmin}
       isImpersonating={false}
       onNavigate={onNavigate}
+      onOpenProcess={withProcess ? onOpenProcess : undefined}
     />,
   );
   return onNavigate;
@@ -94,25 +96,32 @@ describe("HomePage", () => {
     expect(onNavigate).toHaveBeenCalledWith("cases-garage");
   });
 
-  it("desktop: bấm Sơ đồ Canvas mở WorkflowCanvas hòa vào trang, bấm Dạng bản đồ quay lại Hub", () => {
+  it("desktop: nút Xem quy trình mở trang Quy trình, không còn sơ đồ tại chỗ", () => {
     viewport.isMobile = false;
-    renderPage(true);
+    const onNavigate = renderPage(true);
 
-    fireEvent.click(screen.getByRole("button", { name: "Sơ đồ Canvas" }));
-    expect(
-      screen.getByRole("button", { name: "Vừa khung" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Dạng bản đồ" }),
-    ).toBeInTheDocument();
-    const layoutContent = document.querySelector(
-      '[data-v2-page-content="true"]',
-    );
-    expect(layoutContent?.className).toContain("pb-0");
-
-    fireEvent.click(screen.getByRole("button", { name: "Dạng bản đồ" }));
+    expect(screen.queryByRole("button", { name: "Sơ đồ Canvas" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Xem quy trình" }));
+    expect(onNavigate).toHaveBeenLastCalledWith("workflow");
     expect(
       screen.getByText("Bản đồ phân hệ & liên kết nghiệp vụ"),
     ).toBeInTheDocument();
+  });
+
+  it("desktop: phân hệ có trang quy trình thì bấm trên bản đồ mở trang đó, còn lại lọc tại chỗ", () => {
+    viewport.isMobile = false;
+    onOpenProcess.mockClear();
+    renderPage(false, true);
+    fireEvent.click(screen.getByTestId("ecosystem-node-sec-accounting"));
+    expect(onOpenProcess).toHaveBeenCalledWith("accounting");
+    expect(screen.queryByText("Bước 1")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("ecosystem-node-sec-garage"));
+    expect(onOpenProcess).toHaveBeenLastCalledWith("garage");
+    expect(screen.queryByText("Bước 1")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("ecosystem-node-sec-sales"));
+    expect(onOpenProcess).toHaveBeenCalledTimes(2);
+    expect(screen.getByText("Bước 1")).toBeInTheDocument();
   });
 });

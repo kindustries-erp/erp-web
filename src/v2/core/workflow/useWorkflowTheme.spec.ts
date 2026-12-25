@@ -26,4 +26,15 @@ describe("useWorkflowTheme", () => {
     rerender({ exporting: false });
     expect(result.current.mode).toBe("dark");
   });
+
+  it("bản hòa vào trang: ô tiêu đề không tô nền, không đóng khung, phần còn lại giữ nguyên", () => {
+    const framed = renderHook(() => useWorkflowTheme(false)).result.current;
+    const seamless = renderHook(() => useWorkflowTheme(false, true)).result
+      .current;
+    expect(seamless.header.background).toBe("transparent");
+    expect(seamless.header.border).toBe("transparent");
+    expect(seamless.header.borderStrong).toBe(framed.header.borderStrong);
+    expect(seamless.card).toEqual(framed.card);
+    expect(framed.header.background).not.toBe("transparent");
+  });
 });

@@ -3,7 +3,10 @@ import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-moda
 import { V2DrawerHistoryTab } from "@/v2/shared/components/molecules/v2-drawer-history-tab";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { RoleFormSections } from "../components/organisms/role-form";
-import { RolePermissionsMatrix } from "../components/organisms/role-permissions-matrix";
+import {
+  RoleBranchScopeContext,
+  RolePermissionsMatrix,
+} from "../components/organisms/role-permissions-matrix";
 import { RoleUsersSection } from "../components/organisms/role-users-section";
 import type { RoleDrawerProps } from "./RoleDrawer.hook";
 import { useRoleDrawer } from "./RoleDrawer.hook";
@@ -107,17 +110,19 @@ export function RoleDrawer(props: RoleDrawerProps) {
         }
       >
         {state.activeTab === "permissions" ? (
-          <RolePermissionsMatrix
-            permMap={state.permMap}
-            setPermMap={state.setPermMap}
-            resources={state.resources}
-            loading={state.loading}
-            error={null}
-            isView={state.viewing}
-            isWildcard={state.isWildcard}
-            onReload={state.reload}
-            t={t}
-          />
+          <RoleBranchScopeContext.Provider value={state.branchScopeContext}>
+            <RolePermissionsMatrix
+              permMap={state.permMap}
+              setPermMap={state.setPermMap}
+              resources={state.resources}
+              loading={state.loading}
+              error={null}
+              isView={state.viewing}
+              isWildcard={state.isWildcard}
+              onReload={state.reload}
+              t={t}
+            />
+          </RoleBranchScopeContext.Provider>
         ) : (
           <V2DrawerHistoryTab
             items={state.historyItems}

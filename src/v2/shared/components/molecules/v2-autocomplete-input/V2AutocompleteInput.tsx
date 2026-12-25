@@ -6,6 +6,7 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { cn } from "@/v2/shared/utils/cn";
 import { V2ComboboxList } from "../v2-combobox/V2ComboboxList";
+import { V2AutocompleteTextarea } from "./V2AutocompleteTextarea";
 import { useV2AutocompleteInput } from "./V2AutocompleteInput.hook";
 import type { V2AutocompleteInputProps } from "./V2AutocompleteInput.type";
 
@@ -37,6 +38,7 @@ export const V2AutocompleteInput: React.FC<V2AutocompleteInputProps> = ({
   error,
   sizeVariant = "lg",
   panelClassName,
+  multiline = false,
   onBlur,
 }) => {
   const { t } = useV2Translation();
@@ -53,6 +55,25 @@ export const V2AutocompleteInput: React.FC<V2AutocompleteInputProps> = ({
     onSearchChange,
   });
 
+  const fieldProps = {
+    role: "combobox",
+    "aria-autocomplete": "list" as const,
+    "aria-expanded": a.open,
+    "aria-controls": listId,
+    "aria-label": ariaLabel ?? placeholder,
+    autoComplete: "off",
+    error,
+    value,
+    placeholder,
+    disabled,
+    onFocus: () => a.setOpen(true),
+    onBlur: () => {
+      a.setOpen(false);
+      onBlur?.();
+    },
+    onKeyDown: a.onKeyDown,
+  };
+
   return (
     <PopoverPrimitive.Root
       open={a.open}
@@ -60,33 +81,26 @@ export const V2AutocompleteInput: React.FC<V2AutocompleteInputProps> = ({
     >
       <PopoverPrimitive.Anchor asChild>
         <div ref={anchorRef} className={cn("relative w-full", className)}>
-          <V2Input
-            role="combobox"
-            aria-autocomplete="list"
-            aria-expanded={a.open}
-            aria-controls={listId}
-            aria-label={ariaLabel ?? placeholder}
-            autoComplete="off"
-            type={type}
-            inputMode={inputMode}
-            leftIcon={leftIcon}
-            error={error}
-            sizeVariant={sizeVariant}
-            inputClassName={cn(
-              sizeVariant === "lg" && "text-base md:text-sm",
-              inputClassName,
-            )}
-            value={value}
-            placeholder={placeholder}
-            disabled={disabled}
-            onChange={(e) => a.type(e.target.value)}
-            onFocus={() => a.setOpen(true)}
-            onBlur={() => {
-              a.setOpen(false);
-              onBlur?.();
-            }}
-            onKeyDown={a.onKeyDown}
-          />
+          {multiline ? (
+            <V2AutocompleteTextarea
+              {...fieldProps}
+              className={inputClassName}
+              onTextChange={a.type}
+            />
+          ) : (
+            <V2Input
+              {...fieldProps}
+              type={type}
+              inputMode={inputMode}
+              leftIcon={leftIcon}
+              sizeVariant={sizeVariant}
+              inputClassName={cn(
+                sizeVariant === "lg" && "text-base md:text-sm",
+                inputClassName,
+              )}
+              onChange={(e) => a.type(e.target.value)}
+            />
+          )}
         </div>
       </PopoverPrimitive.Anchor>
       <PopoverPrimitive.Portal>

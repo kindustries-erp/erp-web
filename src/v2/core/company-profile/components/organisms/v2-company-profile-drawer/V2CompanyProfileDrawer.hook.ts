@@ -29,6 +29,10 @@ function toFormValues(
     [CompanyProfileFieldKey.LOGO]: profile?.logo ?? "",
     [CompanyProfileFieldKey.ACCOUNTING_REGIME]:
       profile?.accountingRegime ?? V2_DEFAULT_ACCOUNTING_REGIME,
+    [CompanyProfileFieldKey.PURCHASE_ACCRUAL_ACCOUNT]:
+      profile?.purchaseAccrualAccountId ?? "",
+    [CompanyProfileFieldKey.SALE_ACCRUAL_ACCOUNT]:
+      profile?.saleAccrualAccountId ?? "",
   };
 }
 
@@ -116,6 +120,8 @@ export function useV2CompanyProfileDrawer({
         note: form.note.trim() || null,
         logo: form.logo.trim() || null,
         accountingRegime: form.accountingRegime,
+        purchaseAccrualAccountId: form.purchaseAccrualAccountId || null,
+        saleAccrualAccountId: form.saleAccrualAccountId || null,
       });
       setEditing(false);
     } catch {

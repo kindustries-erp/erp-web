@@ -12,15 +12,19 @@ const SHOTS = fileURLToPath(new URL("./.artifacts/home/", import.meta.url));
 mkdirSync(SHOTS, { recursive: true });
 
 const ALL = [{ resource: "*", action: "*" }];
-const GARAGE = ["garage", "garage_cashflow", "garage_debts"].map((resource) => ({
-  resource,
-  action: "read",
-}));
+const GARAGE = ["garage", "garage_cashflow", "garage_debts"].map(
+  (resource) => ({
+    resource,
+    action: "read",
+  }),
+);
 
 const results = [];
 const check = (step, pass, detail = "") => {
   results.push(!!pass);
-  console.log(`${pass ? "PASS" : "FAIL"}  ${step}${detail ? ` — ${detail}` : ""}`);
+  console.log(
+    `${pass ? "PASS" : "FAIL"}  ${step}${detail ? ` — ${detail}` : ""}`,
+  );
 };
 
 const browser = await chromium.launch({
@@ -29,7 +33,13 @@ const browser = await chromium.launch({
   args: ["--no-sandbox"],
 });
 
-async function openAs({ email, permissions, width = 1366, height = 768, preferences }) {
+async function openAs({
+  email,
+  permissions,
+  width = 1366,
+  height = 768,
+  preferences,
+}) {
   const context = await browser.newContext({
     viewport: { width, height },
     hasTouch: width < 768,
@@ -98,49 +108,68 @@ const waitHomeReady = async (page) => {
 };
 
 // A. Nhân viên thường: đăng nhập vào /, bấm thẻ có quyền, thẻ khóa không điều hướng
-const staff = await openAs({ email: "staff@greenwayauto.vn", permissions: GARAGE });
+const staff = await openAs({
+  email: "staff@greenwayauto.vn",
+  permissions: GARAGE,
+});
 try {
   await login(staff.page);
-  check("A1 đăng nhập vào trang chủ /", await waitPath(staff.page, "/"), pathOf(staff.page));
+  check(
+    "A1 đăng nhập vào trang chủ /",
+    await waitPath(staff.page, "/"),
+    pathOf(staff.page),
+  );
   await waitHomeReady(staff.page);
   await staff.page.screenshot({ path: SHOTS + "home-desktop.png" });
 
-  // Mở Sơ đồ Canvas hòa vào trang, chụp ảnh và quay lại Dạng bản đồ
-  await staff.page.getByRole("button", { name: "Sơ đồ Canvas" }).click();
-  await staff.page.locator(".react-flow").waitFor({ state: "visible" });
-  const seamlessCheck = await staff.page.evaluate(() => {
-    const flow = document.querySelector(".react-flow");
-    const frame = flow?.parentElement?.parentElement;
-    return {
-      hasFlow: Boolean(flow),
-      hasFrameBorder: frame?.className.includes("rounded-md") ?? true,
+  // Thanh bên: mục của nhóm đầu (không tên) cách nhau đúng bằng mục trong nhóm có tên
+  const gaps = await staff.page.evaluate(() => {
+    const gapsOf = (section) => {
+      const items = [...section.querySelectorAll('[class*="min-h-[34px]"]')];
+      return items
+        .slice(1)
+        .map(
+          (el, i) =>
+            el.getBoundingClientRect().top -
+            items[i].getBoundingClientRect().bottom,
+        );
     };
+    return [...document.querySelectorAll(".sidebar-nav-section")]
+      .map(gapsOf)
+      .filter((list) => list.length > 0);
   });
   check(
-    "A1b mở Sơ đồ Canvas hòa vào trang (không đóng khung hộp)",
-    seamlessCheck.hasFlow && !seamlessCheck.hasFrameBorder,
+    "A1d thanh bên: các mục đầu (Trang chủ, Quy trình…) cách đều như mục trong nhóm bên dưới",
+    gaps.length >= 2 &&
+      gaps[0][0] > 0 &&
+      gaps.flat().every((gap) => Math.abs(gap - gaps[1][0]) < 0.5),
+    JSON.stringify(gaps.map((list) => list.slice(0, 2))),
   );
-  await staff.page.screenshot({ path: SHOTS + "home-canvas-desktop.png" });
 
-  // Bấm Tải PDF từ Canvas: kiểm tra xuất PDF thành công, dung lượng gọn và thời gian nhanh
-  const tPdfStart = Date.now();
-  const [pdfDownload] = await Promise.all([
-    staff.page.waitForEvent("download", { timeout: 15000 }),
-    staff.page.getByRole("button", { name: "Tải PDF" }).click(),
-  ]);
-  const pdfPath = await pdfDownload.path();
-  const pdfElapsedMs = Date.now() - tPdfStart;
-  const pdfBytes = pdfPath ? readFileSync(pdfPath) : Buffer.alloc(0);
+  // Nút Xem quy trình dẫn sang trang Quy trình (sơ đồ công ty), rồi quay lại Trang chủ
+  await staff.page.getByRole("button", { name: "Xem quy trình" }).click();
   check(
-    "A1c tải PDF Canvas thành công (< 5s, hợp lệ %PDF-)",
-    pdfDownload.suggestedFilename().endsWith(".pdf") &&
-      pdfBytes.subarray(0, 5).toString() === "%PDF-" &&
-      pdfElapsedMs < 5000,
-    `${pdfElapsedMs}ms, ${(pdfBytes.length / 1024).toFixed(0)} KB`,
+    "A1b nút Xem quy trình mở /workflow với sơ đồ công ty, Trang chủ không còn nút Sơ đồ Canvas",
+    (await waitPath(staff.page, "/workflow")) &&
+      (await staff.page
+        .locator('.react-flow__node[data-id="column-accounting"]')
+        .waitFor()
+        .then(() => true)),
+    pathOf(staff.page),
   );
-
-  await staff.page.getByRole("button", { name: "Dạng bản đồ" }).click();
+  await staff.page.screenshot({ path: SHOTS + "home-mo-quy-trinh.png" });
+  // Quay lại bằng mục Trang chủ trên thanh bên (tải lại trang sẽ mất phiên giả lập).
+  await staff.page
+    .locator(".sidebar-nav-section")
+    .first()
+    .getByText("Trang chủ", { exact: true })
+    .click();
   await waitHomeReady(staff.page);
+  check(
+    "A1c Trang chủ không còn nút Sơ đồ Canvas",
+    (await staff.page.getByRole("button", { name: "Sơ đồ Canvas" }).count()) ===
+      0,
+  );
 
   // Bấm Tải PDF từ Hub (vector thuần, không chụp ảnh canvas)
   const tHubPdfStart = Date.now();
@@ -162,23 +191,45 @@ try {
   // Thẻ khóa bấm không điều hướng khỏi / (search để hiện HomeLaneList)
   const searchInput = staff.page.getByRole("textbox", { name: "Tìm trang" });
   await searchInput.fill("bom");
-  await staff.page.getByTestId("home-card-erp-bom").locator("button").first().click();
-  await staff.page.locator('[data-v2-sheet-overlay="true"]').waitFor({ state: "visible" });
+  await staff.page
+    .getByTestId("home-card-erp-bom")
+    .locator("button")
+    .first()
+    .click();
+  await staff.page
+    .locator('[data-v2-sheet-overlay="true"]')
+    .waitFor({ state: "visible" });
   check("A2 thẻ khóa mở hướng dẫn, không rời /", pathOf(staff.page) === "/");
-  await staff.page.getByRole("dialog").getByRole("button", { name: /Close drawer|Đóng/i }).first().click();
-  await staff.page.locator('[data-v2-sheet-overlay="true"]').waitFor({ state: "hidden" });
+  await staff.page
+    .getByRole("dialog")
+    .getByRole("button", { name: /Close drawer|Đóng/i })
+    .first()
+    .click();
+  await staff.page
+    .locator('[data-v2-sheet-overlay="true"]')
+    .waitFor({ state: "hidden" });
   await searchInput.fill("");
 
-  // Bấm phân hệ Garage trên sơ đồ để xem quy trình 5 bước
-  await staff.page.getByTestId("ecosystem-node-sec-garage").locator("h3").click();
-  await staff.page.getByText("Bước 1").waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
+  // Garage là đơn vị con có quy trình riêng: bấm trên sơ đồ mở trang quy trình của Garage
+  const garageCase = staff.page.locator(
+    '.react-flow__node[data-id="reception/cases-garage:receptions"]',
+  );
+  await staff.page
+    .getByTestId("ecosystem-node-sec-garage")
+    .locator("h3")
+    .click();
+  await garageCase
+    .waitFor({ state: "visible", timeout: 10000 })
+    .catch(() => {});
   check(
-    "A3 bấm phân hệ trên sơ đồ hiện quy trình từng bước",
-    await staff.page.getByText("Bước 1").isVisible(),
+    "A3 bấm Garage trên sơ đồ mở quy trình con của Garage",
+    (await garageCase.isVisible()) &&
+      new URL(staff.page.url()).search === "?group=garage",
+    staff.page.url(),
   );
 
   // Bấm thẻ có quyền mở trang luôn
-  await staff.page.getByTestId("home-card-cases-garage").locator("a").click();
+  await garageCase.locator("a").first().click();
   check(
     "A4 bấm thẻ có quyền mở trang",
     await waitPath(staff.page, "/cases-garage"),
@@ -194,11 +245,22 @@ try {
   await login(admin.page);
   await waitPath(admin.page, "/");
   await waitHomeReady(admin.page);
-  await admin.page.getByTestId("ecosystem-node-sec-garage").locator("h3").click();
-  await admin.page.getByTestId("home-card-cases-garage").locator("a").click();
+  await admin.page
+    .getByTestId("ecosystem-node-sec-garage")
+    .locator("h3")
+    .click();
+  await admin.page
+    .locator('.react-flow__node[data-id="reception/cases-garage:receptions"]')
+    .locator("a")
+    .first()
+    .click();
   await waitPath(admin.page, "/cases-garage");
   await admin.page.getByRole("button", { name: "Trang chủ" }).first().click();
-  check("B1 bấm Trang chủ từ trang con về /", await waitPath(admin.page, "/"), pathOf(admin.page));
+  check(
+    "B1 bấm Trang chủ từ trang con về /",
+    await waitPath(admin.page, "/"),
+    pathOf(admin.page),
+  );
 } finally {
   await admin.close();
 }
@@ -208,7 +270,10 @@ const none = await openAs({ email: "none@greenwayauto.vn", permissions: [] });
 try {
   await login(none.page);
   await none.page.getByText("403").first().waitFor();
-  check("C1 user không có quyền thấy 403", await none.page.getByText("403").first().isVisible());
+  check(
+    "C1 user không có quyền thấy 403",
+    await none.page.getByText("403").first().isVisible(),
+  );
 } finally {
   await none.close();
 }

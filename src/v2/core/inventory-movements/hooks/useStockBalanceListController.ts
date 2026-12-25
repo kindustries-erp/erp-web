@@ -21,6 +21,8 @@ export function useStockBalanceListController(
       useV2TablePreferencesStore.getState().tables[tableId]?.views?.activeKey ??
       "overview",
   );
+  /** Kho đang lọc; rỗng là mọi kho */
+  const [warehouseId, setWarehouseId] = React.useState("");
   const [tableKey, setTableKey] = React.useState(0);
 
   React.useEffect(() => {
@@ -67,6 +69,8 @@ export function useStockBalanceListController(
     columns,
     tab,
     setTab,
+    warehouseId,
+    setWarehouseId,
     ledger,
     closeLedger: () => setLedger(null),
     onListError,

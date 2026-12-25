@@ -1,4 +1,5 @@
 export * from "./v2-modal";
+export * from "./v2-drawer-note-field";
 export * from "./v2-confirm-modal";
 export * from "./v2-live-camera";
 export * from "./v2-branch-badge";
@@ -18,6 +19,7 @@ export * from "./v2-user-badge";
 export * from "./v2-drawer-section";
 export * from "./v2-drawer-field";
 export * from "./v2-drawer-field-grid";
+export * from "./v2-drawer-info-grid";
 export * from "./v2-drawer-audit-timeline";
 export * from "./v2-activity-timeline";
 export * from "./v2-drawer-header";
@@ -103,3 +105,4 @@ export * from "./v2-overview-card";
 export * from "./v2-overview-section-header";
 export * from "./v2-flow-issues";
 export * from "./v2-creatable-field";
+export * from "./v2-page-branch-scope";

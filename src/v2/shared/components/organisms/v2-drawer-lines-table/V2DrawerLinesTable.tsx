@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/v2/shared/utils/cn";
+import { V2DrawerLinesGroupRow } from "./V2DrawerLinesTable.group";
 import type {
   V2DrawerLinesColumn,
   V2DrawerLinesTableProps,
@@ -16,6 +17,7 @@ interface V2DrawerLinesRowProps<R> {
   index: number;
   columns: V2DrawerLinesColumn[];
   renderCell: V2DrawerLinesTableProps<R>["renderCell"];
+  highlighted?: boolean;
 }
 
 function V2DrawerLinesRowInner<R>({
@@ -23,9 +25,16 @@ function V2DrawerLinesRowInner<R>({
   index,
   columns,
   renderCell,
+  highlighted = false,
 }: V2DrawerLinesRowProps<R>) {
   return (
-    <tr className="border-b border-border hover:bg-muted/30">
+    <tr
+      data-highlighted={highlighted || undefined}
+      className={cn(
+        "border-b border-border hover:bg-muted/30",
+        highlighted && "bg-primary/10",
+      )}
+    >
       {columns.map((col) => (
         <td
           key={col.id}
@@ -58,11 +67,14 @@ export function V2DrawerLinesTable<R>({
   rows,
   getRowKey,
   renderCell,
+  isRowHighlighted,
+  getRowGroup,
   footerCells,
   footerLabel,
   footerOffsetCols = 0,
   emptyLabel,
   maxHeight = "60vh",
+  fillHeight = false,
 }: V2DrawerLinesTableProps<R>) {
   const minTableWidth = columns.reduce(
     (sum, col) => sum + (col.grow ? (col.minWidth ?? 120) : (col.width ?? 100)),
@@ -77,8 +89,11 @@ export function V2DrawerLinesTable<R>({
 
   return (
     <div
-      className="overflow-auto rounded border border-border bg-surface"
-      style={{ maxHeight }}
+      className={cn(
+        "overflow-auto rounded border border-border bg-surface",
+        fillHeight && "flex-1 min-h-0",
+      )}
+      style={fillHeight ? undefined : { maxHeight }}
     >
       <table
         aria-label={ariaLabel}
@@ -126,15 +141,30 @@ export function V2DrawerLinesTable<R>({
               </td>
             </tr>
           ) : (
-            rows.map((row, index) => (
-              <V2DrawerLinesRow
-                key={getRowKey(row, index)}
-                row={row}
-                index={index}
-                columns={columns}
-                renderCell={renderCell}
-              />
-            ))
+            rows.map((row, index) => {
+              const group = getRowGroup?.(row);
+              const startsGroup =
+                group &&
+                (index === 0 ||
+                  getRowGroup?.(rows[index - 1]).key !== group.key);
+              return (
+                <React.Fragment key={getRowKey(row, index)}>
+                  {startsGroup && (
+                    <V2DrawerLinesGroupRow
+                      group={group}
+                      colSpan={columns.length}
+                    />
+                  )}
+                  <V2DrawerLinesRow
+                    row={row}
+                    index={index}
+                    columns={columns}
+                    renderCell={renderCell}
+                    highlighted={isRowHighlighted?.(row)}
+                  />
+                </React.Fragment>
+              );
+            })
           )}
         </tbody>
         {hasFooter && rows.length > 0 && (

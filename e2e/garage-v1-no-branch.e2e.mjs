@@ -113,7 +113,9 @@ try {
     .catch(() => {});
 
   // C. Trang Công nợ
-  await page.goto(`${WEB}/garage-debts-legacy`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${WEB}/garage-debts-legacy`, {
+    waitUntil: "domcontentloaded",
+  });
   await page.waitForSelector("table tbody tr", { timeout: 45000 });
   await page.waitForTimeout(2500);
   const debtRows = await page.locator("table tbody tr").count();

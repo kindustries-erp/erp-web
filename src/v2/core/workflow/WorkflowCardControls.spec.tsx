@@ -42,13 +42,13 @@ describe("WorkflowCardControls", () => {
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it("thẻ khóa vẫn chọn được, không có liên kết, đọc được lý do", () => {
-    const { onSelect } = setup(true);
+  it("thẻ khóa không bấm được: không nút chọn, không liên kết, vẫn đọc được lý do", () => {
+    const { onSelect, onActivate } = setup(true);
     expect(screen.queryByRole("link")).toBeNull();
-    expect(
-      screen.getByRole("img", { name: "Hóa đơn. Chưa có quyền" }),
-    ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Hóa đơn" }));
-    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button")).toBeNull();
+    const lock = screen.getByRole("img", { name: "Hóa đơn. Chưa có quyền" });
+    fireEvent.click(lock);
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(onActivate).not.toHaveBeenCalled();
   });
 });

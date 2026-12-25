@@ -2,13 +2,15 @@ import type { garageCashflowVi } from "./garageCashflow.vi";
 
 export const garageCashflowEn: typeof garageCashflowVi = {
   page: {
-    title: "Garage Finance",
+    title: "Garage accounting",
     subtitle:
       "Create and approve vouchers, settle debts; track receivables and payables",
   },
   tabs: {
     overview: "Overview",
     vouchers: "Vouchers",
+    receivable: "Receivables",
+    payable: "Payables",
     stats: {
       thisWeek: "This week",
       periodGroup: "In period",

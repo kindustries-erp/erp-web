@@ -57,6 +57,8 @@ export interface WorkflowCanvasLane extends WorkflowCanvasRect {
   headerWidth?: number;
   /** "read": khung của lớp chỉ đọc, ẩn mặc định và hiện cùng nút bật luồng đọc. */
   layer?: "main" | "read";
+  /** Khung bao nhiều hàng con: thanh tiêu đề phía trên không chặn mũi tên đi xuyên qua. */
+  headerPassThrough?: boolean;
 }
 
 /** Cột giai đoạn của lưới end-user, vẽ từ đầu đến cuối canvas. */
@@ -102,6 +104,8 @@ export interface WorkflowCanvasEdge {
   /** Cơ chế gọi, ví dụ DI, cron, HTTP, ghi DB (chỉ canvas dev dùng). */
   mechanism?: string;
   dashed?: boolean;
+  /** Quan hệ "cùng phân hệ" (không phải chứng từ chuyển đi): nét chấm mảnh, không đầu mũi tên đậm. */
+  dotted?: boolean;
 }
 
 /** Một luồng tự động giữa các module: chữ cái, màu và tên hiển thị. */
@@ -113,6 +117,8 @@ export interface WorkflowCanvasFlow {
   title: WorkflowCanvasText;
   /** Một câu mô tả luồng (kích hoạt → kết quả): tooltip trong dropdown và tài liệu hướng dẫn. */
   description: WorkflowCanvasText;
+  /** Thẻ luôn sáng khi chọn luồng này, kể cả khi không có mũi tên nào của luồng chạm tới. */
+  nodes?: string[];
 }
 
 export interface WorkflowCanvasDefinition {
@@ -128,6 +134,13 @@ export interface WorkflowCanvasDefinition {
   flows?: WorkflowCanvasFlow[];
   /** Chiều cao tối thiểu của thẻ; mặc định `WORKFLOW_CARD_MIN_HEIGHT`. */
   cardMinHeight?: number;
+  /** Mức phóng nhỏ nhất khi vừa theo chiều ngang; mặc định 0.7. Hạ xuống để sơ đồ ít cột hiện trọn một màn hình. */
+  fitMinZoom?: number;
+  /**
+   * Vừa cả chiều dọc: thu nhỏ (không dưới `fitMinZoom`, không quá cỡ gốc) để thấy trọn sơ đồ
+   * trong một màn hình thay vì chỉ vừa chiều ngang rồi cuộn.
+   */
+  fitWhole?: boolean;
   lanes: WorkflowCanvasLane[];
   columns: WorkflowCanvasColumn[];
   nodes: WorkflowCanvasNode[];

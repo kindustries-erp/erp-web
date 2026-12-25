@@ -1,4 +1,4 @@
-// E2E bảng kê dòng hàng (tab con "Chi tiết hóa đơn") trong drawer hóa đơn V2 (/invoices-v2), chỉ đọc: số dòng, thứ tự, tổng,
+// E2E bảng kê dòng hàng (tab con "Chi tiết hóa đơn") trong drawer hóa đơn V2 (/invoices-finance), chỉ đọc: số dòng, thứ tự, tổng,
 // cuộn có header dính, trạng thái trống, mobile, tiếng Anh.
 // HĐ mẫu mặc định nằm trên erp_demo; DB khác thì đặt E2E_INVOICE_ID, E2E_INVOICE_LARGE_ID, E2E_INVOICE_EMPTY_ID.
 // Chạy: bun run e2e:invoice-items
@@ -38,7 +38,7 @@ const table = (name = "Bảng kê chi tiết hàng hóa & dịch vụ") =>
 
 async function openItemsTab(id, tabName = /Chi tiết hóa đơn/) {
   await page.goto(
-    `${WEB}/invoices-v2?overlay=${encodeURIComponent(`invoice:${id}`)}`,
+    `${WEB}/invoices-finance?overlay=${encodeURIComponent(`invoice:${id}`)}`,
     { waitUntil: "domcontentloaded" },
   );
   const tab = drawer().getByRole("tab", { name: tabName }).first();
@@ -144,7 +144,7 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 });
 
   // E. Mở từ bảng danh sách: dòng danh sách không kèm items nên drawer phải tự tải
-  await page.goto(`${WEB}/invoices-v2`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${WEB}/invoices-finance`, { waitUntil: "domcontentloaded" });
   await page.getByText("Hóa đơn mua vào", { exact: true }).first().click();
   const listRow = page.locator("table tbody tr").first();
   await listRow.waitFor({ timeout: 30000 });
@@ -154,7 +154,8 @@ try {
       /\/api\/v2\/invoices\/[0-9a-f-]{36}$/.test(r.url()),
     { timeout: 30000 },
   );
-  await listRow.locator("td").nth(3).click();
+  // Ô ngày: ô Số HĐ có nút copy ở giữa
+  await listRow.locator("td").nth(2).click();
   const body = await (await detail).json();
   const opened = body.data ?? body;
   await drawer()
@@ -182,7 +183,8 @@ try {
     .last()
     .click();
   await page.keyboard.press("Escape");
-  await listRow.locator("td").nth(3).click();
+  // Ô ngày: ô Số HĐ có nút copy ở giữa
+  await listRow.locator("td").nth(2).click();
   await drawer()
     .getByRole("tab", { name: /Invoice lines|Invoice details/ })
     .first()

@@ -109,19 +109,23 @@ describe("buildGarageCaseDrawerPrintItems", () => {
     ]);
   });
 
-  it("Hoàn thành: mọi xe có Quyết toán lệnh và Excel quyết toán, không còn báo giá", () => {
+  it("Hoàn thành: vẫn có báo giá và Excel báo giá, thêm Quyết toán lệnh và Excel quyết toán", () => {
     expect(labels(t, { onPrint: vi.fn() }, false, "COMPLETED")).toEqual([
+      "Báo giá sửa chữa",
+      "Xuất Excel báo giá",
       "Quyết toán lệnh",
       "Xuất Excel quyết toán",
       "Lợi nhuận dự kiến",
     ]);
   });
 
-  it("đang nhập chỉ có bản in từ bản nháp; không truyền print thì không có menu", () => {
+  it("đang nhập không có Excel; Lợi nhuận dự kiến chỉ có ở phiếu đã tạo; không truyền print thì không có menu", () => {
     const onPrint = vi.fn();
     expect(labels(t, { onPrint }, true)).toEqual(["Báo giá sửa chữa"]);
     expect(labels(t, { onPrint }, true, "COMPLETED")).toEqual([
+      "Báo giá sửa chữa",
       "Quyết toán lệnh",
+      "Lợi nhuận dự kiến",
     ]);
     expect(labels(t, undefined, false, "QUOTED")).toBeUndefined();
   });

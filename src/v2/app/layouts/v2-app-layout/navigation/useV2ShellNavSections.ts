@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useAuthStore } from "@/modules/auth/domain/authStore";
 import type {
   V2SidebarItem,
@@ -10,6 +11,12 @@ import {
 } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
+import { restrictedV2BranchIds } from "@/v2/shared/utils/v2PageBranchScope";
+import { v2BranchOptionsApi } from "@/v2/shared/api/v2BranchOptionsApi";
+import {
+  hasBranchRestrictedGrant,
+  isBranchNavItemHidden,
+} from "./branchNavVisibility";
 import { resolveLandingPage } from "./defaultPermittedPage";
 import {
   V2_SHELL_SECTIONS,
@@ -18,6 +25,8 @@ import {
 
 type TranslateFn = (key: string, fallback?: string) => string;
 type CanFn = (req?: V2PermissionRequirement) => boolean;
+type BranchRestrictedFn = (collection: string) => boolean;
+type BranchItemHiddenFn = (def: V2ShellNavItemDef) => boolean;
 
 function buildShellNavItems(
   defs: V2ShellNavItemDef[],
@@ -26,6 +35,8 @@ function buildShellNavItems(
   isAdminEmail: boolean,
   isImpersonating: boolean,
   hasLanding: boolean,
+  isBranchRestricted: BranchRestrictedFn,
+  isBranchItemHidden: BranchItemHiddenFn,
 ): V2SidebarItem[] {
   const result: V2SidebarItem[] = [];
   for (const def of defs) {
@@ -40,6 +51,8 @@ function buildShellNavItems(
         isAdminEmail,
         isImpersonating,
         hasLanding,
+        isBranchRestricted,
+        isBranchItemHidden,
       );
       if (children.length === 0) continue;
       const isV2 = Boolean(def.isV2 || def.id.endsWith("-v2"));
@@ -54,6 +67,14 @@ function buildShellNavItems(
       continue;
     }
     if (!can(def.permission)) continue;
+    if (isBranchItemHidden(def)) continue;
+    if (def.hiddenWhen && can(def.hiddenWhen)) continue;
+    if (
+      def.hiddenWhenBranchRestricted &&
+      isBranchRestricted(def.hiddenWhenBranchRestricted)
+    ) {
+      continue;
+    }
     const isV2 = Boolean(def.isV2 || def.id.endsWith("-v2"));
     result.push({
       id: def.id,
@@ -80,6 +101,25 @@ export function useV2ShellNavSections(): V2SidebarSectionData[] {
   const hasLanding =
     resolveLandingPage(permissions ?? [], employeeEmail) === "home";
 
+  const isBranchRestricted = useCallback(
+    (collection: string) =>
+      restrictedV2BranchIds(permissions ?? [], collection).length > 0,
+    [permissions],
+  );
+
+  // Người bị giới hạn chi nhánh chỉ thấy mục của nhóm chi nhánh mình; người khác không cần tải danh sách.
+  const branches = useQuery({
+    queryKey: ["v2-branches", "scope-options"],
+    queryFn: v2BranchOptionsApi.listBranchScopeOptions,
+    staleTime: 5 * 60_000,
+    enabled: hasBranchRestrictedGrant(permissions ?? []),
+  });
+  const isBranchItemHidden = useCallback(
+    (def: V2ShellNavItemDef) =>
+      isBranchNavItemHidden(def, permissions ?? [], branches.data),
+    [permissions, branches.data],
+  );
+
   return useMemo(() => {
     return V2_SHELL_SECTIONS.filter(
       (sec) => !(sec.personalOnly && isImpersonating),
@@ -87,6 +127,7 @@ export function useV2ShellNavSections(): V2SidebarSectionData[] {
       .map((sec) => ({
         id: sec.id,
         label: sec.labelKey ? t(sec.labelKey, sec.fallback) : undefined,
+        ...(sec.processGroup ? { processGroup: sec.processGroup } : {}),
         items: buildShellNavItems(
           sec.items,
           t,
@@ -94,8 +135,19 @@ export function useV2ShellNavSections(): V2SidebarSectionData[] {
           isAdmin,
           isImpersonating,
           hasLanding,
+          isBranchRestricted,
+          isBranchItemHidden,
         ),
       }))
       .filter((sec) => sec.items.length > 0);
-  }, [t, locale, can, isAdmin, isImpersonating, hasLanding]);
+  }, [
+    t,
+    locale,
+    can,
+    isAdmin,
+    isImpersonating,
+    hasLanding,
+    isBranchRestricted,
+    isBranchItemHidden,
+  ]);
 }

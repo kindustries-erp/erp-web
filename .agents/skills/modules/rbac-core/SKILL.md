@@ -205,3 +205,11 @@ Các tài nguyên được gom thành 8 nhóm nghiệp vụ chính:
 ## Đăng nhập dưới quyền từ "Người dùng được gán" (2026-12-05)
 
 Nút hiện khi `selectCanImpersonate` (suy từ `profile.email`: `admin@liouni.com` hoặc `admin-*@liouni.com`). Người dùng đích phải ACTIVE và không phải tài khoản admin (`canImpersonateUser`). Ô có nhiều người dùng thì nút nằm trong popover.
+
+## Chọn chi nhánh cho quyền (2026-12-24, KINDU-6105)
+
+- Trên ma trận quyền của drawer vai trò, sáu tài nguyên dùng chung bảng (`employees`, `invoices`, `invoice_debts`, `bank_statements`, `cash_statements`, `journal_entries`; `BRANCH_SCOPED_RESOURCES` trong `domain/rules/roleBranchScope.ts`) có ô chọn "Chi nhánh được phép" dưới tên tài nguyên. Để trống là toàn công ty.
+- Chi nhánh áp cho cả tài nguyên: khi lưu, `applyRoleBranchScope` ghi `conditions.branchIds` vào mọi dòng quyền của tài nguyên đó và giữ các khóa `conditions` khác. State nằm ở `RoleDrawer.branchScope.hook.ts`, truyền xuống hàng qua `RoleBranchScopeContext`.
+- `authStore` đọc `conditions.branchIds` thành `effectivePermissions[].branchIds` (chỉ khi mọi dòng quyền của tài nguyên đều bị giới hạn). Menu và trang dựa vào đó, xem `erp-web-truth/references/ui-shell-and-theme.md` mục 6.
+- Đợt 2: `RoleBranchScopeSelect` có stories riêng; `RoleDrawer.branchScope.hook.ts` có test (`load`, `dirty`, `apply`, `reset`). Ô chọn chi nhánh của màn Vai trò lấy đủ danh sách chi nhánh, không bị khóa theo trang.
+- Thêm tài nguyên vào danh sách chỉ sau khi API của nó đã gắn `@BranchScoped`; nếu không, người được gán sẽ nhận 403 ở mọi route của tài nguyên đó.

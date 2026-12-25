@@ -9,11 +9,13 @@ export const invoicesVi = {
     out: "Hóa đơn bán ra",
   },
   taxTabs: {
-    title: "Loại hóa đơn thuế",
+    title: "Bộ lọc",
     all: "Tất cả",
     new: "Mới",
     replacement: "Thay thế",
     adjustment: "Điều chỉnh",
+    pdfAvailable: "Đã có PDF gốc",
+    pdfMissing: "Chưa có PDF gốc",
   },
   views: {
     overview: "Tổng quan",
@@ -34,9 +36,12 @@ export const invoicesVi = {
   columns: {
     category: "Phân loại",
     accounting: "Tài khoản",
-    invoiceNo: "Số / Ký hiệu HĐ",
+    invoiceNo: "Số HĐ",
+    serialNo: "Ký hiệu HĐ",
+    invoiceNoSerial: "Số / Ký hiệu HĐ",
     invoiceDate: "Ngày lập",
-    partner: "Đối tác / MST",
+    partner: "Đối tác",
+    taxCode: "MST",
     grossAmount: "Tiền hàng",
     preVatAmount: "Tiền trước thuế",
     vatAmount: "(+) Tiền thuế",
@@ -53,7 +58,9 @@ export const invoicesVi = {
     netOffAmount: "Đã thu/chi",
     remainingAmount: "Còn lại",
     overpaidAmount: "Thu/chi vượt",
-    pdfSource: "PDF gốc",
+    pdfStatus: "PDF gốc",
+    copyPartner: "Copy tên đối tác",
+    copyTaxCode: "Copy MST",
     note: "Ghi chú",
     viewDetail: "Xem chi tiết hóa đơn",
     invoiceNoPrefix: "Số HĐ",
@@ -75,9 +82,9 @@ export const invoicesVi = {
     kct: "KCT",
     ktt: "KTT",
   },
-  pdfSource: {
-    providerOriginal: "PDF gốc NCC",
-    manualUpload: "Tải lên thủ công",
+  pdfStatus: {
+    available: "Đã có",
+    missing: "Chưa có",
     failed: "Tải lỗi",
   },
   originalPdf: {
@@ -293,6 +300,7 @@ export const invoicesVi = {
       over: "Vượt {{amount}}",
     },
   },
+  direction: { IN: "Đầu vào", OUT: "Đầu ra" },
   taxStatus: {
     new: "Mới",
     replacement: "Thay thế",

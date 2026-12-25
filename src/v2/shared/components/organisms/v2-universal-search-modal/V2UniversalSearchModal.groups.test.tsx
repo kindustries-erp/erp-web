@@ -142,4 +142,40 @@ describe("V2UniversalSearchModal nhóm tab đang mở", () => {
     expect(screen.queryByTestId("search-group-open-tab")).toBeNull();
     expect(screen.queryByTestId("search-group-menu")).toBeNull();
   });
+
+  it("gõ không dấu tìm ra câu Tôi muốn theo từ khóa, chọn thì trả đúng mục", () => {
+    const onSelect = vi.fn();
+    const intent: V2SearchItem = {
+      id: "intent:accounting:payment-request",
+      title: "Tạo đề nghị mua hàng, dịch vụ để sếp duyệt",
+      category: "Kế toán",
+      keywords: ["đề nghị thanh toán"],
+      section: "intent",
+      processGroup: "accounting",
+      intentId: "payment-request",
+    };
+    render(
+      <V2UniversalSearchModal
+        open={true}
+        onClose={vi.fn()}
+        onSelect={onSelect}
+        items={[...groupedItems, intent]}
+      />,
+    );
+
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "de nghi thanh toan" },
+    });
+    expect(screen.getByTestId("search-group-intent")).toHaveTextContent(
+      "Tôi muốn…",
+    );
+    expect(screen.queryByTestId("search-group-menu")).toBeNull();
+    fireEvent.click(screen.getByText(intent.title));
+    expect(onSelect).toHaveBeenCalledWith(
+      expect.objectContaining({
+        processGroup: "accounting",
+        intentId: "payment-request",
+      }),
+    );
+  });
 });

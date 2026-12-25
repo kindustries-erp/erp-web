@@ -98,7 +98,7 @@ describe("GoodsReceiptLinesTable", () => {
     expect(Number(last[0].qtyReceived)).toBeLessThanOrEqual(3);
   });
 
-  it("chỉ hiện cột Hóa đơn khi họ phiếu bật lineInvoice; dòng trống coi là Có", () => {
+  it("chỉ hiện cột Hóa đơn khi họ phiếu bật lineInvoice; dòng trống là chờ, không có ô chọn", () => {
     const view = (lineInvoice: boolean) => (
       <GoodsReceiptLinesTable
         lines={[dummyLines[0], { ...dummyLines[0], hasInvoice: false }]}
@@ -112,26 +112,7 @@ describe("GoodsReceiptLinesTable", () => {
     expect(screen.queryByText("Hóa đơn")).toBeNull();
     rerender(view(true));
     expect(screen.getByText("Hóa đơn")).toBeDefined();
-    expect(screen.getByText("Có")).toBeDefined();
-    expect(screen.getByText("Không")).toBeDefined();
-  });
-
-  it("áp Không hóa đơn cho tất cả dòng", () => {
-    const onChangeLines = vi.fn();
-    render(
-      <GoodsReceiptLinesTable
-        lines={[dummyLines[0], { ...dummyLines[0], hasInvoice: false }]}
-        viewing={false}
-        t={t}
-        lineInvoice
-        onChangeLines={onChangeLines}
-      />,
-    );
-    fireEvent.click(screen.getByText("Tất cả không hóa đơn"));
-    expect(
-      onChangeLines.mock.calls[0][0].map(
-        (l: GoodsReceiptFormLine) => l.hasInvoice,
-      ),
-    ).toEqual([false, false]);
+    expect(screen.getByText("Chờ hóa đơn")).toBeDefined();
+    expect(screen.getByText("Không có hóa đơn")).toBeDefined();
   });
 });

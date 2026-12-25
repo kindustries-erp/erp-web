@@ -431,7 +431,7 @@ export const erpInvoicesEn = {
   importNoteAutoDetail:
     "Invoice {{invoiceNo}} (series: {{serial}}) - {{amount}}",
   legacyPostingNotice:
-    "The old ledger takes no new entries. New entries are in General Journal (v2).",
+    "The old ledger takes no new entries. New entries are in General Journal.",
   disableAccounting: "Unpost",
   keepAccounting: "Keep entry",
 };

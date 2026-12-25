@@ -43,7 +43,7 @@ function Demo({ loading, error, edit, sync }: DemoProps) {
       }}
       onOpenLinkedDocs={() => undefined}
       linkedDocsCount={3}
-      rightPanel={<V2Text>Thông tin chung</V2Text>}
+      financialsRightPanel={<V2Text>Hiệu quả kinh doanh</V2Text>}
     />
   );
 }

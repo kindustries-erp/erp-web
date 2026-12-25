@@ -19,7 +19,7 @@ export const erpInvoicesViDrawers = {
   syncProgressSummary:
     "Đã lấy {{imported}} hóa đơn mới, bỏ qua {{skipped}} trùng, xếp hàng {{queued}} file XML.",
   legacyPostingNotice:
-    "Sổ cũ không nhận bút toán mới. Bút toán mới nằm ở Nhật ký chung (v2).",
+    "Sổ cũ không nhận bút toán mới. Bút toán mới nằm ở Nhật ký chung.",
   disableAccounting: "Hủy hạch toán",
   keepAccounting: "Giữ bút toán",
 };

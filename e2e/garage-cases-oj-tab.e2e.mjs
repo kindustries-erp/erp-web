@@ -1,4 +1,4 @@
-// E2E KINDU-5733 + KINDU-5774 + KINDU-5798 + KINDU-5811: tab "Phiếu dịch vụ OJ" (/cases-garage?tab=oj) tách phiếu sync TK2 (GN-*)
+// E2E KINDU-5733 + KINDU-5774 + KINDU-5798 + KINDU-5811: phiếu OJ (/cases-garage?tab=oj, từ KINDU-6044 là một nguồn trong tab Phiếu dịch vụ) tách phiếu sync TK2 (GN-*)
 // khỏi tab Phiếu dịch vụ, nút "Đồng bộ phiếu OJ từ KGara" mở drawer chọn kỳ; chế độ Tổng quan có
 // bộ cột tiền kiểu KGara theo đúng thứ tự, ngày giờ trên một dòng; biển số, hãng xe, dòng xe tách riêng;
 // khách hàng chỉ hiện tên, tên in trên phiếu là cột riêng; view Hiệu quả kinh doanh giữ cột lãi,
@@ -171,8 +171,35 @@ const step = async (name, run) => {
 try {
   await step("Tab Phiếu dịch vụ OJ", async () => {
     await open("/cases-garage?tab=oj");
-    const tab = page.getByRole("tab", { name: /^Phiếu dịch vụ OJ/ });
-    check("Có tab Phiếu dịch vụ OJ", (await tab.count()) > 0);
+    // KINDU-6044: phiếu OJ không còn chip riêng; chip Phiếu dịch vụ sáng và bộ chọn nguồn đang ở OJ.
+    const source = page.getByRole("tablist", { name: "Nguồn phiếu" }).first();
+    check(
+      "Phiếu OJ là một nguồn của tab Phiếu dịch vụ, không có chip riêng",
+      (await page.getByRole("tab", { name: /^Phiếu dịch vụ OJ/ }).count()) ===
+        0 &&
+        (await page
+          .getByRole("tab", { name: /^\s*Phiếu dịch vụ/ })
+          .first()
+          .getAttribute("aria-selected")) === "true" &&
+        (await source
+          .getByRole("tab", { name: "OJ" })
+          .getAttribute("aria-selected")) === "true",
+    );
+    await source.getByRole("tab", { name: "Garage" }).click();
+    await page.waitForURL(/tab=cases/);
+    check(
+      "Bộ chọn nguồn đổi sang phiếu Garage rồi quay lại OJ",
+      new URL(page.url()).searchParams.get("tab") === "cases",
+      page.url(),
+    );
+    await page
+      .getByRole("tablist", { name: "Nguồn phiếu" })
+      .locator("visible=true")
+      .first()
+      .getByRole("tab", { name: "OJ" })
+      .click();
+    await page.waitForURL(/tab=oj/);
+    await page.waitForTimeout(1500);
     const found = await codes();
     check("Tab OJ có phiếu", found.length > 0, "bảng trống");
     check(

@@ -1,8 +1,11 @@
+import * as React from "react";
 import {
   InvoiceItemLinkMatchModal,
   StockLedgerDrawer,
   recentDateRange,
   useInvoiceItemLinkMutations,
+  useInvoiceOffsetCandidatesQuery,
+  useInvoiceOnlyItemsQuery,
 } from "@/v2/core/inventory-movements";
 import { V2ConfirmModal } from "@/v2/shared/components";
 import { LineItemCodeFieldProvider } from "@/v2/shared/context/LineItemCodeFieldContext";
@@ -11,6 +14,7 @@ import { GarageItemCodeField } from "@/v2/modules/items-garage";
 import {
   garageInvoiceItemLinks as links,
   garageInvoiceStockConfig as config,
+  inventoryMovementsGarageConfig as stock,
 } from "../inventoryMovementsGarage.config";
 import type { GarageInvoiceStockTabsState } from "./GarageInvoiceStockTabs.hook";
 
@@ -28,12 +32,29 @@ export function GarageInvoiceStockOverlays({
   const { setLink, rescan } = useInvoiceItemLinkMutations({
     api: links.api,
     keys: config.keys,
+    // Bù phiếu nhập chuyển ngăn kho thật và đổi khối "Hóa đơn bù" trên phiếu nhập
+    relatedKeys: [stock.keys.all],
     t,
     onLinked: () => {
       state.closeMatching();
       state.closeConfirm();
     },
     onRescanned: state.closeConfirm,
+  });
+
+  const [offsetCode, setOffsetCode] = React.useState<string | null>(null);
+  const candidates = useInvoiceOffsetCandidatesQuery({
+    api: links.api,
+    keys: config.keys,
+    invoiceItemId: matching?.id,
+    itemCode: offsetCode ?? "",
+    enabled: Boolean(matching && offsetCode),
+  });
+
+  const invoiceItems = useInvoiceOnlyItemsQuery({
+    api: links.api,
+    keys: config.keys,
+    enabled: Boolean(matching),
   });
 
   const onConfirm = () => {
@@ -63,9 +84,12 @@ export function GarageInvoiceStockOverlays({
           row={matching}
           saving={setLink.isPending}
           onClose={state.closeMatching}
-          onSubmit={(itemCode) =>
-            matching &&
-            setLink.mutate({ id: matching.id, payload: { itemCode } })
+          onOffsetSearch={setOffsetCode}
+          offsetCandidates={candidates.data}
+          offsetLoading={candidates.isFetching}
+          invoiceItems={invoiceItems.data}
+          onSubmit={(payload) =>
+            matching && setLink.mutate({ id: matching.id, payload })
           }
         />
       </LineItemCodeFieldProvider>

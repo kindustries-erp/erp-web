@@ -200,8 +200,9 @@ registerV2ModuleLocale("procurement", {
       amount: "Thành tiền",
       add: "Thêm dòng",
       remove: "Xóa dòng",
-      goods: "Hàng hóa",
+      goods: "Nhập kho",
       service: "Dịch vụ",
+      expense: "Dùng ngay",
     },
     errors: {
       neededBeforeRequest: "Ngày cần hàng không được trước ngày đề nghị",
@@ -456,8 +457,9 @@ registerV2ModuleLocale("procurement", {
       amount: "Amount",
       add: "Add line",
       remove: "Remove line",
-      goods: "Goods",
+      goods: "Stocked",
       service: "Service",
+      expense: "Direct use",
     },
     errors: {
       neededBeforeRequest: "Needed date cannot be before the request date",

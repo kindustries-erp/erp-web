@@ -3,7 +3,6 @@ import { useAppStore } from "@/core/config/appStore";
 import { V2ContextMenu } from "@/v2/shared/components/molecules/v2-context-menu";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { HomeEcosystemChart } from "../components/home-ecosystem-chart";
-import { LANE_TO_FLOW } from "../components/home-ecosystem-chart/homeEcosystemGraph.data";
 import { HomeFlowStepper } from "../components/home-flow-stepper";
 import { HomeGuideDrawer } from "../components/home-guide-drawer";
 import { HomeLaneList } from "../components/home-lane-list";
@@ -22,10 +21,14 @@ import { useHomeCardMenu } from "../hooks/useHomeCardMenu";
 import { useHomeCards } from "../hooks/useHomeCards";
 import { useHomeExport } from "../hooks/useHomeExport";
 import { useHomeGuide } from "../hooks/useHomeGuide";
-import type { HomePageDesktopProps } from "./HomePage.type";
+import { useHomeLaneSelection } from "../hooks/useHomeLaneSelection";
+import type { HomePageProps } from "./HomePage.type";
 
-export const HomePageDesktop: React.FC<HomePageDesktopProps> = (props) => {
-  const { sections, onNavigate, onOpenCanvas } = props;
+/** Id mục menu của trang Quy trình: nút trên thanh công cụ dẫn sang đó thay cho sơ đồ tại chỗ. */
+const WORKFLOW_PAGE_ID = "workflow";
+
+export const HomePageDesktop: React.FC<HomePageProps> = (props) => {
+  const { sections, onNavigate } = props;
   const { t } = useV2Translation();
   const { cards, actions } = useHomeCards(props);
   const guide = useHomeGuide(props, cards);
@@ -37,8 +40,8 @@ export const HomePageDesktop: React.FC<HomePageDesktopProps> = (props) => {
   const openTabs = useAppStore((s) => s.openTabs);
 
   const [search, setSearch] = React.useState("");
-  const [activeFlowId, setActiveFlowId] = React.useState<string | null>(null);
-  const [activeLaneId, setActiveLaneId] = React.useState<string | null>(null);
+  const lane = useHomeLaneSelection(props.onOpenProcess);
+  const { activeFlowId, activeLaneId } = lane;
 
   const viewCards = React.useMemo(
     () => buildHomeViewCards(cards, t, guide.guides),
@@ -105,13 +108,10 @@ export const HomePageDesktop: React.FC<HomePageDesktopProps> = (props) => {
         search={search}
         onSearchChange={setSearch}
         activeFlowId={activeFlowId}
-        onSelectFlow={(flowId) => {
-          setActiveFlowId(flowId);
-          setActiveLaneId(null);
-        }}
+        onSelectFlow={lane.selectFlow}
         pdfBusy={pdf.busy}
         onDownloadPdf={() => void pdf.downloadPdf()}
-        onOpenCanvas={onOpenCanvas}
+        onOpenWorkflow={() => onNavigate(WORKFLOW_PAGE_ID)}
       />
       {!showStepper && search.trim() === "" && (
         <HomeRecentStrip items={recentItems} />
@@ -123,16 +123,7 @@ export const HomePageDesktop: React.FC<HomePageDesktopProps> = (props) => {
             lanes={allLanes}
             actions={actions}
             activeLaneId={activeLaneId}
-            onSelectLane={(laneId) => {
-              const mappedFlow = laneId ? LANE_TO_FLOW[laneId] : undefined;
-              if (mappedFlow) {
-                setActiveFlowId(mappedFlow);
-                setActiveLaneId(null);
-                return;
-              }
-              setActiveLaneId(laneId);
-              if (laneId) setActiveFlowId(null);
-            }}
+            onSelectLane={lane.selectLane}
           />
         )}
 
@@ -143,10 +134,7 @@ export const HomePageDesktop: React.FC<HomePageDesktopProps> = (props) => {
             actions={actions}
             onViewGuide={(cardId) => void guide.openGuide(cardId)}
             onCardContextMenu={handleCardContextMenu}
-            onBack={() => {
-              setActiveFlowId(null);
-              setActiveLaneId(null);
-            }}
+            onBack={lane.reset}
           />
         ) : search.trim() !== "" ? (
           <HomeLaneList

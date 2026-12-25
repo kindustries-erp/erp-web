@@ -16,10 +16,28 @@ export const JOURNAL_SOURCE_TYPES = [
   "GOODS_RECEIPT",
   "STOCK_RECEIPT",
   "STOCK_ADJUSTMENT",
+  "STOCK_TRANSFER",
+  "RECEIPT_NO_INVOICE",
   "SERVICE_CASE",
+  "PURCHASE_ACCEPTANCE",
+  "GARAGE_PAYMENT",
   "MANUAL",
 ] as const;
 export type JournalSourceType = (typeof JOURNAL_SOURCE_TYPES)[number];
+
+/** Sổ của bút toán theo cờ hóa đơn: "1" có hóa đơn, "0" không hóa đơn. */
+export const JOURNAL_BOOKS = ["1", "0"] as const;
+
+/** Tên sổ của bút toán; cờ khác 0 và 1 thì là "Chưa rõ sổ". */
+export const journalBookLabel = (
+  t: (key: string, fallback?: string) => string,
+  invoiceFlag: number | null | undefined,
+): string =>
+  invoiceFlag === 1
+    ? t("v2.journalEntries.books.1", "Có hóa đơn")
+    : invoiceFlag === 0
+      ? t("v2.journalEntries.books.0", "Không hóa đơn")
+      : t("v2.journalEntries.books.unknown", "Chưa rõ sổ");
 
 export const JOURNAL_ORIGINS = ["AUTO", "MANUAL"] as const;
 export type JournalOrigin = (typeof JOURNAL_ORIGINS)[number];
@@ -34,7 +52,12 @@ export type JournalWarning =
   | "CHILD_ACCOUNT_MISSING"
   | "ITEM_ACCOUNT_MISSING"
   | "PARENT_ACCOUNT"
-  | "BRANCH_MISMATCH";
+  | "BRANCH_MISMATCH"
+  | "OFFSET_SUPPLIER_MISMATCH"
+  | "OFFSET_BELOW_RECEIPT"
+  | "OFFSET_ISSUED"
+  | "OFFSET_RECEIPT_PAID"
+  | "ACCRUAL_PRICE_DIFF";
 
 export interface JournalEntryLine {
   id: string;
@@ -47,6 +70,17 @@ export interface JournalEntryLine {
   debit: number;
   credit: number;
   description: string | null;
+}
+
+/** Bút toán cùng chứng từ ở sổ còn lại (chứng từ nằm ở hai sổ thì có hai bút toán cặp). */
+export interface JournalEntrySibling {
+  id: string;
+  entryNo: string | null;
+  status: JournalStatus;
+  invoiceFlag: number | null;
+  totalAmount: number;
+  /** Dòng của bút toán cặp, API chi tiết trả về để vẽ sơ đồ sổ còn lại */
+  lines?: JournalEntryLine[];
 }
 
 export interface JournalEntry {
@@ -64,11 +98,14 @@ export interface JournalEntry {
   subjectName: string | null;
   reference: string | null;
   totalAmount: number;
+  /** Sổ của bút toán: 1 có hóa đơn, 0 không hóa đơn, null khi chưa rõ */
+  invoiceFlag?: number | null;
   branchIds: string[];
   warnings: JournalWarning[];
   statusReason: string | null;
   approvedAt: string | null;
   lines?: JournalEntryLine[];
+  siblings?: JournalEntrySibling[];
 }
 
 export interface JournalEntryFormValue {

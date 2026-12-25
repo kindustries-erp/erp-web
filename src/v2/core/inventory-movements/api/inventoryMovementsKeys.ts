@@ -7,14 +7,18 @@ export const createInventoryMovementsKeys = (base: readonly string[]) => ({
     [...base, "vouchers", type ?? "ALL", query] as const,
   voucher: (type: string, id: string) =>
     [...base, "voucher", type, id] as const,
-  balances: (query: V2TableQuery, tab: string) =>
-    [...base, "balances", tab, query] as const,
+  balances: (query: V2TableQuery, tab: string, warehouseId?: string) =>
+    [...base, "balances", tab, warehouseId ?? "", query] as const,
+  warehouses: () => [...base, "warehouses"] as const,
+  itemWarehouses: (itemCode: string) =>
+    [...base, "item-warehouses", itemCode] as const,
   transactions: (
     itemCode: string,
     page: number,
     costingMethod?: string,
     dateFrom?: string,
     dateTo?: string,
+    warehouseId?: string,
   ) =>
     [
       ...base,
@@ -24,9 +28,10 @@ export const createInventoryMovementsKeys = (base: readonly string[]) => ({
       costingMethod ?? "WEIGHTED_AVG",
       dateFrom ?? "",
       dateTo ?? "",
+      warehouseId ?? "",
     ] as const,
-  counts: (scope: "vouchers" | "balances") =>
-    [...base, "counts", scope] as const,
+  counts: (scope: "vouchers" | "balances", warehouseId?: string) =>
+    [...base, "counts", scope, ...(warehouseId ? [warehouseId] : [])] as const,
 });
 
 export type InventoryMovementsKeys = ReturnType<
