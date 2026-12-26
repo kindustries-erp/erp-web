@@ -10,3 +10,5 @@ export * from "./domain/rules/debtGroupBy.rule";
 export * from "./domain/rules/debtListScope.rule";
 export * from "./components";
 export * from "./hooks/useDebtGroupByParam";
+export * from "./domain/types/debtDiagnosis.types";
+export * from "./domain/rules/debtDiagnosis.rule";

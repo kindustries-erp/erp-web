@@ -1,4 +1,7 @@
+import { debtDiagnosisVi } from "./debtDiagnosis.vi";
+
 export const debtsVi = {
+  diagnosis: debtDiagnosisVi,
   empty: "Không có công nợ",
   unassigned: "Chưa gắn",
   unknownParty: "Khác",

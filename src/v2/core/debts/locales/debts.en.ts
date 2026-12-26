@@ -1,6 +1,9 @@
+import { debtDiagnosisEn } from "./debtDiagnosis.en";
+
 import type { debtsVi } from "./debts.vi";
 
 export const debtsEn: typeof debtsVi = {
+  diagnosis: debtDiagnosisEn,
   empty: "No debts",
   unassigned: "Unassigned",
   unknownParty: "Other",

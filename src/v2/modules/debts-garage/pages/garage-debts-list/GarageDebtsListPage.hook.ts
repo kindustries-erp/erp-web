@@ -81,6 +81,10 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
   // Drawer phiếu thu chi mở từ công nợ (cùng lúc chỉ mở một drawer nhóm hoặc phiếu thu chi).
   const [voucherDrawer, setVoucherDrawer] =
     React.useState<GarageCashflowDrawerState | null>(null);
+  // Câu hỏi "Vì sao còn nợ?" gửi từ drawer sang khung chat; object mới là một lần hỏi mới.
+  const [diagnosisRequest, setDiagnosisRequest] = React.useState<{
+    question: string;
+  } | null>(null);
   /** Query bảng mới nhất theo chiều nợ, cho xuất Excel theo bộ lọc hiện tại */
   const tableQueries = React.useRef<
     Partial<Record<DebtDirection, V2TableQuery>>
@@ -159,6 +163,16 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
     [onOpenVoucher, setHorizon, setSelectedGroup],
   );
 
+  /** Đóng drawer (drawer che khung chat) rồi hỏi trong chat. */
+  const askWhyOwed = React.useCallback(
+    (question: string) => {
+      setSelectedGroup(null);
+      setHorizon(null);
+      setDiagnosisRequest({ question });
+    },
+    [setHorizon, setSelectedGroup],
+  );
+
   const openGroupVoucher = useGroupVoucherOpener(openVoucher);
   const rowActions = React.useMemo(() => {
     const build = (direction: DebtDirection) =>
@@ -201,6 +215,8 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
     voucherDrawer,
     setVoucherDrawer,
     openVoucher,
+    diagnosisRequest,
+    askWhyOwed,
   };
 }
 

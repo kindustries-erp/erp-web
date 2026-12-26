@@ -77,3 +77,16 @@ src/v2/modules/debts-garage/               # module mỏng
 - Chip đọc `GET debts-garage/stats` theo khung chung `V2StatsResponse` (`total`, `groups`, `metrics`; `@/v2/shared/types`). Trang tổng quan giữ endpoint riêng (`analytics`).
 - Thêm số mới cho chip: bổ sung vào `stats` ở API, không gọi endpoint danh sách hay tổng quan chỉ để lấy số.
 - Nút Làm mới phải tải lại cả `stats`: truyền `onRefresh` cho `V2ModulePage` kèm `useV2InvalidateQueries(<khóa stats>)`.
+
+## Chat "Vì sao còn nợ?" (2026-12-24, KINDU-6191; đợt 2 ngày 2026-12-25)
+
+- UI, hook, kiểu, locale ở lõi: `core/debts/components/organisms/debt-diagnosis-chat/`, `hooks/useDebtDiagnosisChat.ts`, `v2.debts.diagnosis.*`. Module giữ `api/debtDiagnosisApi.ts` (`/api/v2/debt-diagnosis-garage`) và gắn chat trong `GarageDebtsOverlays`, nên chat có ở mọi tab của `/cashflow-garage` khi có quyền đọc công nợ.
+- Chat chỉ nhận biển số xe. Mã phiếu, tên khách trả "không tìm thấy". Nút "Vì sao còn nợ?" trong drawer nhóm chỉ hiện khi xem theo xe, nhóm có biển số (không phải `case:<id>`) và còn phải thu; `askWhyOwed` đóng drawer rồi gửi biển số vào chat.
+- Giao diện cho người đối soát:
+  - Dòng tóm tắt (`debt-diagnosis-summary`): số phiếu, số cần xử lý, số đã xong. Phiếu cần xử lý đứng trước (`sortDebtDiagnosisCases`); phiếu đã xong thu gọn, bấm mũi tên để mở.
+  - Thẻ phiếu (`DebtDiagnosisCaseCard`) là bảng kiểm: bước 1 Hóa đơn ở cấp phiếu; mỗi bên trả (`DebtDiagnosisPartyBlock`) có ba số để so (`DebtDiagnosisAmounts`), bước 2 Phiếu thu, bước 3 Sao kê và dòng "Việc cần làm".
+  - Hóa đơn sai hoặc thiếu: dừng ở bước 1, việc cần làm nằm ở cấp phiếu (`todoInvoice`). Phiếu không xuất hóa đơn: bước 3 ghi "không đối chiếu sao kê".
+- Web không tự tính kết luận. Trạng thái từng bước suy từ dữ liệu API bằng hàm thuần ở `domain/rules/debtDiagnosis.rule.ts` (`debtReceiptStep`, `debtBankStep`, `debtCaseNeedsAction`, `debtPartyTodo`). Thêm mã `verdict` ở API thì thêm `todo.<mã>` VI và EN, và sắc thái ở `VERDICT_TONE`.
+- Mở chứng từ: `DebtDiagnosisDocLink` gọi `useV2GlobalDocumentDrawerStore.openGlobalDocument` (`garage_case`, `cashflow_voucher`, `cashflow_management`, `invoice`); hóa đơn chỉ có ở bảng cũ (`source: "V1"`) mở bằng `openErpDocument("INVOICE", id)`. Drawer mở phía trên chat, đóng drawer thì chat còn nguyên. `V2FloatingChat` không đóng bằng Escape khi có drawer hoặc modal mở phía trên.
+- Xác nhận dòng sao kê không đổi công nợ. Bỏ xác nhận phải qua `V2ConfirmModal`.
+- E2E: `bun run e2e:garage-debt-diagnosis` (6 kiểm tra; D6 mở phiếu dịch vụ và phiếu thu từ chat, đóng drawer bằng nút Đóng). Ngày 2026-12-25 trên `erp_greenway_production_clone_01` (API 3000, web 5173): 6/6 PASS.

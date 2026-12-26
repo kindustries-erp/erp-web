@@ -1,5 +1,7 @@
 import { FileSpreadsheet } from "lucide-react";
+import { DebtDiagnosisChat } from "@/v2/core/debts";
 import { V2Button } from "@/v2/shared/components";
+import { debtDiagnosisApi } from "../../api";
 import { DebtExportDrawer } from "../../drawers/debt-export-drawer";
 import { DEBT_EXPORT_KIND_BY_TAB } from "../../drawers/debt-export-drawer/DebtExportDrawer.helper";
 import { DebtGroupDrawer } from "../../drawers/debt-group-drawer";
@@ -68,8 +70,13 @@ export function GarageDebtsOverlays({
             }
           }}
           onOpenVoucher={state.openVoucher}
+          onAskWhyOwed={state.askWhyOwed}
         />
       ))}
+      <DebtDiagnosisChat
+        api={debtDiagnosisApi}
+        request={state.diagnosisRequest}
+      />
     </>
   );
 }
