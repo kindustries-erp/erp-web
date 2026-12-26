@@ -24,3 +24,4 @@ export const Confirmed: Story = {
     }),
   },
 };
+export const CanCreateReceipt: Story = { args: { onCreateReceipt: () => {} } };

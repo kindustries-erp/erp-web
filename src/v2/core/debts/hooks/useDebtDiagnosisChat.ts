@@ -50,9 +50,9 @@ export function useDebtDiagnosisChat(api: DebtDiagnosisApi) {
 
   const change = async (
     entry: DebtDiagnosisEntry,
-    run: () => Promise<void>,
+    run?: () => Promise<void>,
   ) => {
-    await run();
+    await run?.();
     patch(entry.id, {
       answer: await api.ask(entry.question),
       error: undefined,
@@ -64,11 +64,14 @@ export function useDebtDiagnosisChat(api: DebtDiagnosisApi) {
       run,
     }: {
       entry: DebtDiagnosisEntry;
-      run: () => Promise<void>;
+      run?: () => Promise<void>;
     }) => change(entry, run),
-    onError: (error, { entry }) =>
+    onError: (error, { entry, run }) =>
       patch(entry.id, {
-        error: extractV2ApiError(error, t("v2.debts.diagnosis.confirmError")),
+        error: extractV2ApiError(
+          error,
+          t(`v2.debts.diagnosis.${run ? "confirmError" : "error"}`),
+        ),
       }),
   });
 
@@ -79,6 +82,8 @@ export function useDebtDiagnosisChat(api: DebtDiagnosisApi) {
     saving: changeMutation.isPending,
     confirm: (entry: DebtDiagnosisEntry, input: DebtDiagnosisConfirmInput) =>
       changeMutation.mutate({ entry, run: () => api.confirm(input) }),
+    /** Hỏi lại đúng câu đó sau khi dữ liệu đã đổi (vd. vừa lập phiếu thu). */
+    refresh: (entry: DebtDiagnosisEntry) => changeMutation.mutate({ entry }),
     removeConfirmation: (entry: DebtDiagnosisEntry, id: string) =>
       changeMutation.mutate({ entry, run: () => api.removeConfirmation(id) }),
   };

@@ -2,10 +2,10 @@
 // D1. Hỏi theo biển số lấy từ bảng Phải thu: có thẻ kết quả, có bước hóa đơn.
 // D2. Biển số không có trong công nợ, hoặc gõ tên khách (chat chỉ nhận biển số): báo không tìm thấy.
 // D3. Drawer nhóm: nút "Vì sao còn nợ?" đóng drawer, mở chat và hỏi đúng biển số.
-// D4. Xác nhận một dòng sao kê rồi bỏ xác nhận (qua hộp xác nhận); công nợ không đổi. Bỏ qua khi không có dòng gợi ý.
+// D4. Tạo phiếu thu từ dòng sao kê: gắn sao kê, trừ nợ; lập lần hai trên cùng dòng bị 409; hủy phiếu thử, công nợ trở lại.
 // D5. Mobile 390x844: chat mở dạng bottom sheet, không tràn ngang.
 // D6. Bảng kiểm: dòng tóm tắt, ba số để so; bấm mã phiếu dịch vụ và mã phiếu thu mở drawer, đóng thì quay lại chat.
-// Ghi rồi hoàn lại một dòng xác nhận; không đụng công nợ. Không chạy trên production.
+// Có ghi: tạo một phiếu thu rồi hủy (phiếu đã hủy còn lại trong DB). Không chạy trên production.
 // Biến môi trường: E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL, E2E_CHROME_PATH.
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
@@ -119,30 +119,126 @@ await step(page, "D3 mở từ drawer", async () => {
   const closed = (await page.getByTestId("debt-group-drawer").count()) === 0;
   check("D3 mở từ drawer", sent === rows[0].groupKey && closed, sent);
 });
-await step(page, "D4 xác nhận và bỏ xác nhận", async () => {
-  for (const row of rows.slice(0, 15)) {
+await step(page, "D4 tạo phiếu thu từ sao kê", async () => {
+  const usable = (l) => l.receiptCodes.length === 0;
+  for (const row of rows.slice(0, 40)) {
     const answer = await ask(page, row.groupKey);
     const open = (answer.cases ?? [])
-      .flatMap((c) => c.parties.flatMap((p) => p.candidates))
-      .find((l) => !l.confirmation);
+      .flatMap((c) =>
+        c.parties.filter((p) => p.outstanding > 1).flatMap((p) => p.candidates),
+      )
+      .find(usable);
     if (!open) continue;
     const line = page.getByTestId(`debt-diagnosis-line-${open.id}`).last();
-    await line.getByRole("button", { name: /Đúng là tiền trả/ }).click();
-    await line.getByText(/Đã xác nhận/).waitFor();
-    const after = waitAsk(page);
-    await line.getByRole("button", { name: "Bỏ xác nhận" }).click();
-    await page.getByText("Bỏ xác nhận dòng tiền?").waitFor();
-    await page.getByRole("button", { name: "Bỏ xác nhận" }).last().click();
-    const back = await unwrap(await after);
-    await line.getByRole("button", { name: /Đúng là tiền trả/ }).waitFor();
+    await line.getByRole("button", { name: "Tạo phiếu thu" }).click();
+    // Dùng chung drawer "Tạo phiếu thu chi": số tiền theo sao kê, không sửa được.
+    const drawer = page
+      .getByRole("dialog")
+      .filter({ has: page.getByTestId("garage-cashflow-drawer") })
+      .last();
+    await drawer.getByTestId("garage-cashflow-statement-notice").waitFor();
+    const amount = drawer.getByPlaceholder("Nhập số tiền");
     check(
-      "D4 xác nhận và bỏ xác nhận",
-      back.outstanding === answer.outstanding,
-      row.groupKey,
+      "D4a drawer điền sẵn theo sao kê, khóa số tiền",
+      (await amount.isDisabled()) &&
+        Number((await amount.inputValue()).replace(/\D/g, "")) === open.amount,
+      await amount.inputValue(),
     );
+    await drawer
+      .getByPlaceholder("Lý do, chứng từ kèm theo")
+      .fill("E2E thử, sẽ hủy");
+    await page.screenshot({ path: `${SHOTS}debt-diagnosis-D4-drawer.png` });
+    const isCreate = (r) => new URL(r.url()).pathname === `${BASE}/receipts`;
+    const created = page.waitForResponse(isCreate);
+    const asked = waitAsk(page);
+    await drawer.getByRole("button", { name: "Lưu phiếu" }).click();
+    // Hộp hỏi thêm của drawer: còn tiền chưa chia, hoặc nghi trùng phiếu cũ.
+    let saved = false;
+    void created.then(
+      () => (saved = true),
+      () => (saved = true),
+    );
+    const extra = page.getByRole("button", { name: /^Vẫn lưu/ });
+    while (!saved) {
+      // Đang lưu thì nút bị khóa: lỗi bấm không được làm bỏ qua bước hủy phiếu thử ở dưới.
+      if (
+        await extra
+          .last()
+          .isEnabled({ timeout: 200 })
+          .catch(() => false)
+      )
+        await extra
+          .last()
+          .click({ timeout: 2000 })
+          .catch(() => {});
+      await page.waitForTimeout(300);
+    }
+    const res = await created;
+    const sent = res.request();
+    const voucher = (await res.json()).data;
+    const headers = await sent.allHeaders();
+    const post = (url, body, key) =>
+      context.request.post(url, {
+        data: body,
+        headers: {
+          ...Object.fromEntries(
+            Object.entries(headers).filter(([k]) =>
+              /^(authorization|x-)/i.test(k),
+            ),
+          ),
+          "Idempotency-Key": key,
+        },
+      });
+    const origin = new URL(sent.url()).origin;
+    try {
+      const after = await unwrap(await asked);
+      const split = sent
+        .postDataJSON()
+        .caseSplits.reduce((sum, s) => sum + s.amount, 0);
+      const receipts = after.cases.flatMap((c) =>
+        c.parties.flatMap((p) => p.receipts),
+      );
+      const mine = receipts.find((r) => r.id === voucher.id);
+      check(
+        "D4b tạo phiếu thu gắn sao kê và trừ nợ",
+        mine?.evidence === "LINKED" &&
+          mine.bankLine?.id === open.id &&
+          voucher.amount === open.amount &&
+          Math.abs(answer.outstanding - after.outstanding - split) < 1,
+        `nợ ${answer.outstanding} → ${after.outstanding}, chia ${split}`,
+      );
+      await page
+        .getByTestId(`debt-diagnosis-receipt-${voucher.voucherCode}`)
+        .last()
+        .waitFor();
+      await page.screenshot({ path: `${SHOTS}debt-diagnosis-D4-done.png` });
+      const again = await post(
+        sent.url(),
+        sent.postDataJSON(),
+        `e2e-again-${Date.now()}`,
+      );
+      const message = JSON.stringify(await again.json());
+      check(
+        "D4c một dòng sao kê chỉ một phiếu thu",
+        again.status() === 409 && message.includes(voucher.voucherCode),
+        String(again.status()),
+      );
+    } finally {
+      const cancelled = await post(
+        `${origin}/api/v2/cashflow-garage/vouchers/${voucher.id}/cancel`,
+        { note: "E2E hủy phiếu thử" },
+        `e2e-cancel-${voucher.id}`,
+      );
+      const back = await ask(page, row.groupKey);
+      check(
+        "D4d hủy phiếu thử, công nợ trở lại",
+        cancelled.ok() && back.outstanding === answer.outstanding,
+        `${voucher.voucherCode}: ${back.outstanding}`,
+      );
+    }
     return;
   }
-  console.log("SKIP  D4 không có dòng sao kê gợi ý trong 15 xe đầu");
+  console.log("SKIP  D4 không có dòng sao kê dùng được trong 40 xe đầu");
 });
 await step(page, "D6 bảng kiểm và mở chứng từ", async () => {
   for (const row of rows.slice(0, 20)) {

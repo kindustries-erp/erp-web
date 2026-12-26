@@ -47,6 +47,13 @@ export const DebtDiagnosisReceiptItem: React.FC<{
             method: r.method ?? "",
           })}
         </V2Text>
+        {r.unallocated > 1 && (
+          <V2Text as="span" className="text-xs text-warn-fg">
+            {t("v2.debts.diagnosis.unallocated", {
+              amount: formatAmount(r.unallocated),
+            })}
+          </V2Text>
+        )}
         {r.bankLine && (
           <DebtDiagnosisDocLink
             kind="bankLine"

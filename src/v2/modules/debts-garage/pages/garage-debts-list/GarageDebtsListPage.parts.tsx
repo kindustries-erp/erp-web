@@ -75,6 +75,7 @@ export function GarageDebtsOverlays({
       ))}
       <DebtDiagnosisChat
         api={debtDiagnosisApi}
+        onCreateReceipt={state.createDiagnosisReceipt}
         request={state.diagnosisRequest}
       />
     </>

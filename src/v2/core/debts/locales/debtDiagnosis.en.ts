@@ -95,6 +95,9 @@ export const debtDiagnosisEn = {
     NONE: "Not linked, no matching bank line",
     NOT_REQUIRED: "{{method}}",
   },
+  unallocated: "{{amount}} of this receipt is not split yet",
+  createReceipt: "Create receipt",
+  hasReceipt: "Already has receipt {{codes}}",
   candidates: "Statement lines that may belong to this order",
   signals: {
     PLATE: "Plate matches",

@@ -17,6 +17,8 @@ export interface GarageCaseVoucherFormProps {
   disabled?: boolean;
   /** Sửa phiếu: không đổi được Thu/Chi. */
   lockType?: boolean;
+  /** Các ô chỉ đọc vì giá trị do nơi mở quyết định (vd. số tiền, ngày theo dòng sao kê). */
+  lockedFields?: readonly (keyof GarageCaseVoucherDraft)[];
   /** Lập phiếu ngoài phiếu dịch vụ: hiện ô biển số. */
   showLicensePlate?: boolean;
   /** Ô chọn phiếu dịch vụ do module gắn vào (cần gọi API), hiện đầu nhóm "Đối tượng và xe". */

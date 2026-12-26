@@ -1,15 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "../../../debts.locale";
 import { debtPartyTodo } from "../../../domain/rules/debtDiagnosis.rule";
-import { DEBT_DIAGNOSIS_VERDICTS } from "../../../domain/types/debtDiagnosis.types";
+import {
+  DEBT_DIAGNOSIS_VERDICTS,
+  type DebtDiagnosisCreateReceipt,
+} from "../../../domain/types/debtDiagnosis.types";
 import { debtsVi } from "../../../locales/debts.vi";
 import { DebtDiagnosisChat } from "./DebtDiagnosisChat";
 import { diagnosisAnswer, diagnosisLine } from "./debtDiagnosis.fixtures";
 
+const viewport = { isMobile: false, isDesktop: true, isTablet: false };
 vi.mock("@/v2/shared/hooks/useViewport", () => ({
-  useViewport: () => ({ isMobile: false, isDesktop: true, isTablet: false }),
+  useViewport: () => viewport,
 }));
 
 const api = {
@@ -26,15 +37,23 @@ const confirmed = diagnosisLine({
   },
 });
 
-const tree = (request: { question: string } | null) => (
+const tree = (
+  request: { question: string } | null,
+  onCreateReceipt?: DebtDiagnosisCreateReceipt,
+) => (
   <QueryClientProvider client={new QueryClient()}>
-    <DebtDiagnosisChat api={api} request={request} />
+    <DebtDiagnosisChat
+      api={api}
+      request={request}
+      onCreateReceipt={onCreateReceipt}
+    />
   </QueryClientProvider>
 );
 
 describe("DebtDiagnosisChat", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    viewport.isMobile = false;
     api.ask.mockResolvedValue(diagnosisAnswer());
     api.confirm.mockResolvedValue(undefined);
     api.removeConfirmation.mockResolvedValue(undefined);
@@ -110,6 +129,60 @@ describe("DebtDiagnosisChat", () => {
     fireEvent.click(buttons[buttons.length - 1]);
     await screen.findByRole("button", { name: /Đúng là tiền trả/ });
     expect(api.removeConfirmation).toHaveBeenCalledWith("f1");
+  });
+
+  it("có quyền tạo phiếu thu: mở form theo dòng sao kê, lưu xong thì hỏi lại", async () => {
+    const onCreateReceipt = vi.fn();
+    render(tree({ question: "30A12345" }, onCreateReceipt));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Tạo phiếu thu" }),
+    );
+    expect(
+      screen.queryByRole("button", { name: /Đúng là tiền trả/ }),
+    ).toBeNull();
+    const [source, onCreated] = onCreateReceipt.mock.calls[0];
+    expect(source).toMatchObject({
+      case: { caseId: "c1" },
+      party: "CUSTOMER",
+      line: { id: "l1" },
+    });
+    act(() => onCreated());
+    await waitFor(() => expect(api.ask).toHaveBeenCalledTimes(2));
+  });
+
+  it("điện thoại: tạm đóng chat để thấy form, lưu xong thì mở lại", async () => {
+    viewport.isMobile = true;
+    const onCreateReceipt = vi.fn();
+    render(tree({ question: "30A12345" }, onCreateReceipt));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Tạo phiếu thu" }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByTestId("v2-floating-chat-sheet-body")).toBeNull(),
+    );
+    act(() => onCreateReceipt.mock.calls[0][1]());
+    expect(
+      await screen.findByTestId("debt-diagnosis-case-PDV-0001"),
+    ).toBeDefined();
+    await waitFor(() => expect(api.ask).toHaveBeenCalledTimes(2));
+  });
+
+  it("dòng đã có phiếu thu của chính phiếu này thì báo mã phiếu, không cho tạo nữa", async () => {
+    api.ask.mockResolvedValue(
+      diagnosisAnswer(diagnosisLine({ receiptCodes: ["PT-9"] })),
+    );
+    render(tree({ question: "30A12345" }, vi.fn()));
+    expect(await screen.findByText("Đã có phiếu thu PT-9")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Tạo phiếu thu" })).toBeNull();
+  });
+
+  it("bên trả đã hết nợ thì không cho tạo phiếu thu", async () => {
+    const answer = diagnosisAnswer();
+    answer.cases[0].parties[0].outstanding = 0;
+    api.ask.mockResolvedValue(answer);
+    render(tree({ question: "30A12345" }, vi.fn()));
+    await screen.findByTestId("debt-diagnosis-case-PDV-0001");
+    expect(screen.queryByRole("button", { name: "Tạo phiếu thu" })).toBeNull();
   });
 
   it("nhiều xe thì chọn một xe để hỏi tiếp", async () => {

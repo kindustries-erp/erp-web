@@ -10,6 +10,7 @@ import {
 import type {
   DebtDiagnosisAnswer,
   DebtDiagnosisConfirmInput,
+  DebtDiagnosisReceiptSource,
 } from "../../../domain/types/debtDiagnosis.types";
 import { DebtDiagnosisCaseCard } from "./DebtDiagnosisCaseCard";
 
@@ -19,12 +20,13 @@ export interface DebtDiagnosisAnswerViewProps {
   onAsk: (question: string) => void;
   onConfirm: (input: DebtDiagnosisConfirmInput) => void;
   onRemove: (confirmationId: string) => void;
+  onCreateReceipt?: (source: DebtDiagnosisReceiptSource) => void;
 }
 
 /** Câu trả lời: danh sách xe để chọn, hoặc dòng tóm tắt và bảng kiểm từng phiếu (phiếu cần xử lý đứng trước). */
 export const DebtDiagnosisAnswerView: React.FC<
   DebtDiagnosisAnswerViewProps
-> = ({ answer, disabled, onAsk, onConfirm, onRemove }) => {
+> = ({ answer, disabled, onAsk, onConfirm, onRemove, onCreateReceipt }) => {
   const { t } = useV2Translation();
   if (answer.type === "NOT_FOUND") {
     return <V2ChatBubble>{t("v2.debts.diagnosis.notFound")}</V2ChatBubble>;
@@ -78,6 +80,7 @@ export const DebtDiagnosisAnswerView: React.FC<
             disabled={disabled}
             onConfirm={onConfirm}
             onRemove={onRemove}
+            onCreateReceipt={onCreateReceipt}
           />
         </V2ChatBubble>
       ))}

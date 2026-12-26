@@ -1,3 +1,4 @@
+import { v2TraceabilityKeys } from "@/v2/shared/utils/v2TraceabilityKeys";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import type { GarageCashflowListFilter } from "../dtos/garageCashflow.dto";
 
@@ -26,4 +27,10 @@ export const garageCashflowKeys = {
 export const GARAGE_CASHFLOW_RELATED_ROOTS = [
   ["v2", "debts-garage"],
   ["cases-garage"],
+] as const;
+
+/** Lập phiếu kèm gắn dòng sao kê: drawer dòng sao kê và sơ đồ chứng từ cũng đổi. */
+export const GARAGE_CASHFLOW_STATEMENT_ROOTS = [
+  ["v2", "cashflow-vouchers-management"],
+  v2TraceabilityKeys.all,
 ] as const;

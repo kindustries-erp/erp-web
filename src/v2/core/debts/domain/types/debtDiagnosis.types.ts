@@ -40,6 +40,10 @@ export type DebtDiagnosisVerdict = (typeof DEBT_DIAGNOSIS_VERDICTS)[number];
 export interface DebtDiagnosisBankLine {
   id: string;
   code: string | null;
+  /** BANK: sao kê ngân hàng; CASH: sổ quỹ */
+  sourceType: string;
+  /** Tài khoản công ty nhận tiền; null khi là sổ quỹ */
+  bankAccountId: string | null;
   date: string;
   amount: number;
   /** Phần còn lại sau khi trừ các phiếu khác đã dùng */
@@ -49,6 +53,8 @@ export interface DebtDiagnosisBankLine {
   signals: DebtDiagnosisSignal[];
   strength: "STRONG" | "LIKELY" | "POSSIBLE";
   usedByCaseCodes: string[];
+  /** Mọi phiếu còn hiệu lực đang gắn dòng này; có thì không lập thêm phiếu thu */
+  receiptCodes: string[];
   confirmation: {
     id: string;
     party: DebtDiagnosisParty;
@@ -63,6 +69,8 @@ export interface DebtDiagnosisReceipt {
   date: string | null;
   amount: number;
   method: string | null;
+  /** Phần tiền của phiếu thu chưa chia cho phiếu dịch vụ nào */
+  unallocated: number;
   evidence: DebtDiagnosisEvidence;
   bankLine: DebtDiagnosisBankLine | null;
 }
@@ -133,6 +141,19 @@ export interface DebtDiagnosisConfirmInput {
   managementId: string;
   party: DebtDiagnosisParty;
 }
+
+/** Dòng sao kê người dùng chọn để lập phiếu thu, và phiếu dịch vụ đang xem. */
+export interface DebtDiagnosisReceiptSource {
+  case: DebtDiagnosisCase;
+  party: DebtDiagnosisParty;
+  line: DebtDiagnosisBankLine;
+}
+
+/** Mở form phiếu thu của module; lưu xong thì gọi `onCreated` để chat hỏi lại. */
+export type DebtDiagnosisCreateReceipt = (
+  source: DebtDiagnosisReceiptSource,
+  onCreated: () => void,
+) => void;
 
 export interface DebtDiagnosisApi {
   ask: (question: string) => Promise<DebtDiagnosisAnswer>;

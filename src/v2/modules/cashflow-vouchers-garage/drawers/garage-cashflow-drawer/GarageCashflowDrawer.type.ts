@@ -1,4 +1,9 @@
-import type { GarageCashflowCaseOption } from "../../api";
+import type { FlowResult } from "@/v2/shared/api/flowResult";
+import type {
+  GarageCashflowCaseOption,
+  GarageCashflowCreatePayload,
+  GarageCashflowRow,
+} from "../../api";
 
 export enum GarageCashflowDrawerMode {
   VIEW = "view",
@@ -18,16 +23,39 @@ export interface GarageCashflowSplitPreset {
   amount: number | null;
 }
 
+/** Dòng tiền (sao kê hoặc sổ quỹ) mà phiếu thu được lập từ đó. Số tiền là `preset.amount`. */
+export interface GarageCashflowStatementSource {
+  code: string | null;
+  date: string;
+  isCash: boolean;
+  /** Tài khoản công ty đã nhận tiền. */
+  bankAccountId: string | null;
+  senderName: string | null;
+  description: string | null;
+  /** Nội dung chưa đủ để chắc là tiền của phiếu đang xem: dấu hiệu yếu hoặc ghi biển số khác. */
+  caution: "weak" | "otherPlate" | null;
+  payerType: "KH" | "BH";
+  partnerName: string;
+  /** Số từng bên còn nợ trên phiếu dịch vụ đang xem; chia không được quá số của bên trả đang chọn. */
+  debt: { caseId: string; KH: number; BH: number };
+  /** Ghi phiếu và gắn dòng tiền trong một lệnh, thay lệnh tạo phiếu thường. */
+  create: (
+    payload: GarageCashflowCreatePayload,
+  ) => Promise<FlowResult<GarageCashflowRow>>;
+}
+
 /**
  * Điền sẵn khi mở phiếu mới từ màn khác: biển số để gợi ý phiếu DV, `amount` là số tiền điền sẵn.
  * `case` là một phiếu DV chọn sẵn (công nợ); `cases` là nhiều phiếu DV chọn sẵn, mỗi phiếu một dòng
  * cấn trừ kèm số tiền riêng (chọn nhiều ở bảng phiếu dịch vụ). Có `cases` thì bỏ qua `case`.
+ * `statement`: lập phiếu thu từ dòng tiền, số tiền, ngày và hình thức theo dòng đó nên không sửa được.
  */
 export interface GarageCashflowDrawerPreset {
   licensePlate?: string;
   case?: GarageCashflowCaseOption;
   cases?: GarageCashflowSplitPreset[];
   amount?: number | null;
+  statement?: GarageCashflowStatementSource;
 }
 
 /**

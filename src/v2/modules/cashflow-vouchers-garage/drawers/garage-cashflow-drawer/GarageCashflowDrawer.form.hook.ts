@@ -24,6 +24,7 @@ import {
   createGarageCashflowDraft,
   presetCaseSplit,
 } from "./GarageCashflowDrawer.createDraft";
+import { validateStatementReceipt } from "./GarageCashflowDrawer.statement";
 import type { GarageCashflowDrawerPreset } from "./GarageCashflowDrawer.type";
 import { useGarageCashflowCaseSplits } from "./GarageCashflowDrawer.splits.hook";
 
@@ -141,10 +142,16 @@ export function useGarageCashflowForm(
 
   /** Kiểm lỗi; hợp lệ thì trả body, không thì `null`. */
   const validate = () => {
-    const found = validateGarageVoucherDraft(
-      draft,
-      editing ? (record?.paymentContent ?? undefined) : undefined,
-    );
+    const statement = preset?.statement
+      ? validateStatementReceipt(draft, splits.items, preset.statement.debt)
+      : null;
+    const found = {
+      ...validateGarageVoucherDraft(
+        draft,
+        editing ? (record?.paymentContent ?? undefined) : undefined,
+      ),
+      ...statement?.errors,
+    };
     setErrors(found);
     const hasCase = !!splits.first;
     const unchangedEdit =
@@ -160,7 +167,8 @@ export function useGarageCashflowForm(
           hasCase,
           draft.note,
         );
-    const splitCode = splits.errors[0] ?? contentCaseError ?? null;
+    const splitCode =
+      splits.errors[0] ?? statement?.splitError ?? contentCaseError ?? null;
     setSplitError(splitCode);
     return !hasGarageVoucherErrors(found) && !splitCode;
   };

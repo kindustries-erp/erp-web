@@ -24,6 +24,7 @@ export const V2PendingFilesField: React.FC<V2PendingFilesFieldProps> = ({
   maxSizeBytes,
   label,
   hint,
+  compact,
   disabled,
   className,
 }) => {
@@ -54,6 +55,7 @@ export const V2PendingFilesField: React.FC<V2PendingFilesFieldProps> = ({
           accept={accept}
           maxSizeBytes={maxSizeBytes}
           hint={hint}
+          compact={compact}
           disabled={disabled}
           onFilesSelected={(accepted, skipped) => {
             setRejected(skipped.length > 0);

@@ -81,6 +81,14 @@ export const garageCashflowEn: typeof garageCashflowVi = {
     voucherCodeAuto: "The code is generated on save",
     loadError: "Could not load the voucher",
   },
+  statement: {
+    title: "Created from statement {{code}}",
+    noSender: "No sender name",
+    hint: "Amount, date and method follow the statement. Saving also links the statement.",
+    weak: "The transfer text does not show that this money is for this order. Check before saving.",
+    otherPlate:
+      "The transfer text mentions another plate. Check before saving.",
+  },
   balances: {
     title: "Debts after this voucher",
     subtitle: "Voucher {{code}} changed the debts below",

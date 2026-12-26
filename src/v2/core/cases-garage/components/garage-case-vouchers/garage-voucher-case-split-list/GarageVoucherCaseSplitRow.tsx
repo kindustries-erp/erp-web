@@ -2,6 +2,7 @@ import type * as React from "react";
 import { Trash } from "lucide-react";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Icon } from "@/v2/shared/components/atoms/v2-icon";
+import { V2AmountInWords } from "@/v2/shared/components/molecules/v2-amount-in-words";
 import { V2MoneyInput } from "@/v2/shared/components/molecules/v2-money-input";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -50,6 +51,7 @@ export function GarageVoucherCaseSplitRow({
           value={item.amount}
           onValueChange={onAmountChange}
           min={0}
+          hideWords
           disabled={disabled}
           className={over ? "border-warning" : undefined}
         />
@@ -69,6 +71,12 @@ export function GarageVoucherCaseSplitRow({
       >
         <V2Icon icon={Trash} size={14} />
       </V2Button>
+      {/* Bằng chữ chạy hết bề ngang: cột số tiền hẹp nên để trong cột sẽ gãy thành nhiều dòng. */}
+      {!!item.amount && (
+        <div className="sm:col-span-full sm:text-right">
+          <V2AmountInWords value={item.amount} />
+        </div>
+      )}
       {item.caseId && (
         <div className="sm:col-span-full">
           <GarageVoucherCaseFinancials item={item} voucherType={voucherType} />

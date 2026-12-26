@@ -11,6 +11,7 @@ import {
   debtReceiptStepTone,
   isDebtReceiptUnlinked,
 } from "../../../domain/rules/debtDiagnosis.rule";
+import { isDebtPartyOwing } from "../../../domain/rules/debtDiagnosisReceipt.rule";
 import type {
   DebtDiagnosisBankLine,
   DebtDiagnosisInvoiceStatus,
@@ -27,13 +28,22 @@ export interface DebtDiagnosisPartyBlockProps {
   disabled?: boolean;
   onConfirm: (line: DebtDiagnosisBankLine) => void;
   onRemove: (confirmationId: string) => void;
+  onCreateReceipt?: (line: DebtDiagnosisBankLine) => void;
 }
 
 /** Phần của khách hoặc bảo hiểm: ba số để so, bước phiếu thu, bước sao kê và việc cần làm. */
 export const DebtDiagnosisPartyBlock: React.FC<
   DebtDiagnosisPartyBlockProps
-> = ({ result, invoiceStatus, disabled, onConfirm, onRemove }) => {
+> = ({
+  result,
+  invoiceStatus,
+  disabled,
+  onConfirm,
+  onRemove,
+  onCreateReceipt,
+}) => {
   const { t } = useV2Translation();
+  const createReceipt = isDebtPartyOwing(result) ? onCreateReceipt : undefined;
   const due = debtPartyDue(result);
   const amounts = {
     paid: formatAmount(result.paid),
@@ -86,6 +96,7 @@ export const DebtDiagnosisPartyBlock: React.FC<
               line={line}
               disabled={disabled}
               onConfirm={() => onConfirm(line)}
+              onCreateReceipt={createReceipt && (() => createReceipt(line))}
               onRemove={() =>
                 line.confirmation && onRemove(line.confirmation.id)
               }

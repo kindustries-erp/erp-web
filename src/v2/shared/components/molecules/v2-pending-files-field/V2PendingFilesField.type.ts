@@ -11,6 +11,8 @@ export interface V2PendingFilesFieldProps {
   /** Nhãn trên ô chọn tệp. Mặc định "Đính kèm tài liệu". */
   label?: string;
   hint?: string;
+  /** Ô chọn tệp thấp một hàng. */
+  compact?: boolean;
   disabled?: boolean;
   className?: string;
 }

@@ -106,7 +106,10 @@ async function chooseFrom(trigger, pick) {
     await listbox.getByRole("option", { name: pick, exact: true }).click();
   } else {
     // Popover đóng khi bấm ra ngoài; Escape sẽ đóng cả drawer nên không dùng.
-    await drawer().getByText("Loại phiếu", { exact: true }).click();
+    await drawer()
+      .locator('[data-section-key="info"]')
+      .getByText("Thông tin phiếu", { exact: true })
+      .click();
   }
   await listbox.waitFor({ state: "hidden", timeout: 10000 });
   return options;

@@ -11,6 +11,7 @@ import {
 import type {
   DebtDiagnosisCase,
   DebtDiagnosisConfirmInput,
+  DebtDiagnosisReceiptSource,
 } from "../../../domain/types/debtDiagnosis.types";
 import { DebtDiagnosisDocLink } from "./DebtDiagnosisDocLink";
 import { DebtDiagnosisPartyBlock } from "./DebtDiagnosisPartyBlock";
@@ -21,6 +22,7 @@ export interface DebtDiagnosisCaseCardProps {
   disabled?: boolean;
   onConfirm: (input: DebtDiagnosisConfirmInput) => void;
   onRemove: (confirmationId: string) => void;
+  onCreateReceipt?: (source: DebtDiagnosisReceiptSource) => void;
 }
 
 /** Bảng kiểm một phiếu dịch vụ: hóa đơn, rồi phiếu thu và sao kê của từng bên. Phiếu đã xong thì thu gọn. */
@@ -29,6 +31,7 @@ export const DebtDiagnosisCaseCard: React.FC<DebtDiagnosisCaseCardProps> = ({
   disabled,
   onConfirm,
   onRemove,
+  onCreateReceipt,
 }) => {
   const { t } = useV2Translation();
   const { invoice } = item;
@@ -142,6 +145,15 @@ export const DebtDiagnosisCaseCard: React.FC<DebtDiagnosisCaseCardProps> = ({
                 })
               }
               onRemove={onRemove}
+              onCreateReceipt={
+                onCreateReceipt &&
+                ((line) =>
+                  onCreateReceipt({
+                    case: item,
+                    party: result.party,
+                    line,
+                  }))
+              }
             />
           ))}
         </>

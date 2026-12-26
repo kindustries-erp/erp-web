@@ -9,6 +9,7 @@ import {
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatAmount } from "@/v2/shared/utils/v2TableFormat";
 import { formatDiagnosisDate } from "../../../domain/rules/debtDiagnosis.rule";
+import { isDebtLineUnused } from "../../../domain/rules/debtDiagnosisReceipt.rule";
 import type { DebtDiagnosisBankLine } from "../../../domain/types/debtDiagnosis.types";
 import { DebtDiagnosisDocLink } from "./DebtDiagnosisDocLink";
 
@@ -17,14 +18,17 @@ export interface DebtDiagnosisBankLineItemProps {
   disabled?: boolean;
   onConfirm: () => void;
   onRemove: () => void;
+  /** Không truyền khi người dùng không có quyền tạo phiếu thu. */
+  onCreateReceipt?: () => void;
 }
 
 /** Dòng sao kê có thể là tiền của khách: người gửi, nội dung, dấu hiệu khớp và nút xác nhận. */
 export const DebtDiagnosisBankLineItem: React.FC<
   DebtDiagnosisBankLineItemProps
-> = ({ line, disabled, onConfirm, onRemove }) => {
+> = ({ line, disabled, onConfirm, onRemove, onCreateReceipt }) => {
   const { t } = useV2Translation();
   const { confirmation } = line;
+  const createReceipt = isDebtLineUnused(line) ? onCreateReceipt : undefined;
   return (
     <div
       className="ml-6 flex flex-col gap-1.5 rounded-lg border border-border p-2"
@@ -77,7 +81,14 @@ export const DebtDiagnosisBankLineItem: React.FC<
           })}
         </V2Text>
       )}
-      {confirmation ? (
+      {line.usedByCaseCodes.length === 0 && line.receiptCodes.length > 0 && (
+        <V2Text as="span" className="text-xs text-warn-fg">
+          {t("v2.debts.diagnosis.hasReceipt", {
+            codes: line.receiptCodes.join(", "),
+          })}
+        </V2Text>
+      )}
+      {confirmation && (
         <div className="flex items-center justify-between gap-2">
           <V2Text as="span" className="min-w-0 text-xs text-up-fg">
             {t("v2.debts.diagnosis.confirmed", {
@@ -95,7 +106,18 @@ export const DebtDiagnosisBankLineItem: React.FC<
             {t("v2.debts.diagnosis.remove")}
           </V2Button>
         </div>
-      ) : (
+      )}
+      {createReceipt && (
+        <V2Button
+          size="sm"
+          disabled={disabled}
+          onClick={createReceipt}
+          className="min-h-11 sm:min-h-0"
+        >
+          {t("v2.debts.diagnosis.createReceipt")}
+        </V2Button>
+      )}
+      {!confirmation && !createReceipt && (
         <V2Button
           variant="outline"
           size="sm"

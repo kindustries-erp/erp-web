@@ -62,6 +62,16 @@ describe("V2FormGrid Molecule", () => {
     expect(onChange).toHaveBeenCalledWith("name", "Trần Thị B");
   });
 
+  it("hideLabel: ẩn nhãn trên màn hình nhưng vẫn giữ trong DOM", () => {
+    render(
+      <V2FormGrid
+        fields={[{ name: "note", label: "Ghi chú", hideLabel: true }]}
+        values={{ note: "" }}
+      />,
+    );
+    expect(screen.getByText("Ghi chú")).toHaveClass("sr-only");
+  });
+
   it("renders in viewing mode without input controls", () => {
     render(
       <V2FormGrid<TestForm>

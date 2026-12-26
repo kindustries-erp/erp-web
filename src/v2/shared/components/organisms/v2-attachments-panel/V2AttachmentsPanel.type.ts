@@ -20,5 +20,7 @@ export interface V2AttachmentsPanelProps {
   variant?: V2AttachmentsVariant;
   /** Tổng số tệp tối đa của owner (vd. phiếu thu chi: 3). Đủ thì ẩn ô tải lên. */
   maxFiles?: number;
+  /** Ô tải lên thấp một hàng. */
+  compactUpload?: boolean;
   className?: string;
 }

@@ -7,6 +7,7 @@ import {
   parseDebtListScope,
   useDebtGroupByParam,
   type DebtAgingHorizon,
+  type DebtDiagnosisCreateReceipt,
   type DebtDirection,
   type DebtGroupBy,
   type DebtListScope,
@@ -25,6 +26,7 @@ import {
   type GarageDebtsTabKey,
 } from "./garageDebtsList.config";
 import { DebtGroupPaymentDetails } from "../../components/debt-group-payment-details";
+import { voucherDrawerStateFromBankLine } from "./diagnosisReceiptDrawer.helper";
 import { useGarageDebtsDrawerParams } from "./useGarageDebtsDrawerParams";
 import { useGarageDebtsSelection } from "./useGarageDebtsSelection";
 import { useGroupVoucherOpener } from "./useGroupVoucherOpener";
@@ -190,6 +192,10 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
     return { RECEIVABLE: build("RECEIVABLE"), PAYABLE: build("PAYABLE") };
   }, [canCreateVoucher, openGroup, openGroupVoucher, t]);
 
+  /** Lập phiếu thu từ dòng sao kê trong chat, dùng chung drawer phiếu thu chi. */
+  const createDiagnosisReceipt: DebtDiagnosisCreateReceipt = (source, done) =>
+    openVoucher(voucherDrawerStateFromBankLine(source, done));
+
   return {
     t,
     activeTab,
@@ -216,6 +222,9 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
     setVoucherDrawer,
     openVoucher,
     diagnosisRequest,
+    createDiagnosisReceipt: canCreateVoucher
+      ? createDiagnosisReceipt
+      : undefined,
     askWhyOwed,
   };
 }

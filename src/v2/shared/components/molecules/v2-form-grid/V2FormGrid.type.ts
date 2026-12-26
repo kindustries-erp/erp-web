@@ -34,6 +34,8 @@ export interface V2FormFieldConfig<T = any> {
   viewMode?: V2FormFieldViewModeInput;
   orientation?: V2FieldOrientationInput;
   className?: string;
+  /** Ẩn nhãn trên màn hình (tiêu đề nhóm đã nói rõ), vẫn đọc được bằng trình đọc màn hình */
+  hideLabel?: boolean;
   /** Render tuỳ biến chỉ khi ở chế độ xem (View Mode) */
   renderView?: (
     props: V2FormFieldProps,

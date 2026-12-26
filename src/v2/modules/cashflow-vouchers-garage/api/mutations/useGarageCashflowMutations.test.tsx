@@ -9,6 +9,7 @@ vi.mock("../garageCashflowApi", () => ({
   },
 }));
 
+import { v2TraceabilityKeys } from "@/v2/shared/utils/v2TraceabilityKeys";
 import { useGarageCashflowMutations } from "./useGarageCashflowMutations";
 
 describe("useGarageCashflowMutations", () => {
@@ -28,5 +29,24 @@ describe("useGarageCashflowMutations", () => {
       ["v2", "debts-garage"],
       ["cases-garage"],
     ]);
+  });
+
+  it("lập phiếu từ dòng sao kê làm mới cả drawer sao kê và sơ đồ chứng từ", async () => {
+    const qc = new QueryClient();
+    const spy = vi.spyOn(qc, "invalidateQueries");
+    const createWith = vi.fn().mockResolvedValue({ data: { id: "v1" } });
+    const { result } = renderHook(
+      () => useGarageCashflowMutations(createWith),
+      {
+        wrapper: ({ children }: { children: React.ReactNode }) => (
+          <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+        ),
+      },
+    );
+    await act(() => result.current.create.mutateAsync({} as never));
+    expect(createWith).toHaveBeenCalledTimes(1);
+    const keys = spy.mock.calls.map((c) => c[0]?.queryKey);
+    expect(keys).toContainEqual(["v2", "cashflow-vouchers-management"]);
+    expect(keys).toContainEqual(v2TraceabilityKeys.all);
   });
 });

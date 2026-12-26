@@ -90,6 +90,9 @@ export const debtDiagnosisVi = {
     NONE: "Chưa gắn sao kê, không thấy dòng khớp",
     NOT_REQUIRED: "{{method}}",
   },
+  unallocated: "Phiếu thu còn {{amount}} chưa chia",
+  createReceipt: "Tạo phiếu thu",
+  hasReceipt: "Đã có phiếu thu {{codes}}",
   candidates: "Tiền có thể của phiếu này trên sao kê",
   signals: {
     PLATE: "Đúng biển số",

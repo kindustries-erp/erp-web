@@ -57,6 +57,9 @@ export function V2FormGrid<
             <V2FormField
               name={field.name}
               label={field.label}
+              labelClassName={
+                field.hideLabel ? "sr-only [&+*]:!mt-0" : undefined
+              }
               type={field.type}
               value={val}
               onChange={handleFieldChange}

@@ -8,6 +8,8 @@ export const diagnosisLine = (
 ): DebtDiagnosisBankLine => ({
   id: "l1",
   code: "BNK-1",
+  sourceType: "BANK",
+  bankAccountId: "acc-2",
   date: "2026-11-27",
   amount: 5_000_000,
   available: 5_000_000,
@@ -16,6 +18,7 @@ export const diagnosisLine = (
   signals: ["PLATE", "NAME"],
   strength: "STRONG",
   usedByCaseCodes: [],
+  receiptCodes: [],
   confirmation: null,
   ...over,
 });
@@ -65,6 +68,7 @@ export const diagnosisAnswer = (
               date: "2026-10-20",
               amount: 3_500_000,
               method: "Chuyển khoản",
+              unallocated: 0,
               evidence: "NONE",
               bankLine: null,
             },

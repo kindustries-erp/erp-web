@@ -9,7 +9,7 @@ describe("GarageCaseVoucherForm.nav", () => {
   it("nhóm hiện theo slot, đúng thứ tự", () => {
     expect(garageVoucherNavKeys({})).toEqual([K.INFO, K.PARTNER, K.NOTE]);
     expect(garageVoucherNavKeys({ transfer: true, attachments: true })).toEqual(
-      [K.INFO, K.PARTNER, K.TRANSFER, K.ATTACHMENTS, K.NOTE],
+      [K.INFO, K.PARTNER, K.ATTACHMENTS, K.NOTE, K.TRANSFER],
     );
   });
 

@@ -12,3 +12,4 @@ export * from "./components";
 export * from "./hooks/useDebtGroupByParam";
 export * from "./domain/types/debtDiagnosis.types";
 export * from "./domain/rules/debtDiagnosis.rule";
+export * from "./domain/rules/debtDiagnosisReceipt.rule";

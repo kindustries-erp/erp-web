@@ -36,18 +36,18 @@ export function garageCashflowViewNavItems(
         ]
       : []),
     {
-      key: "transfer",
-      label: label("transfer"),
-      shortLabel: short("transfer"),
-      icon: QrCode,
-      status: done(!!(record.qrAccountNumber || record.qrCompanyAccountId)),
-    },
-    {
       key: "attachments",
       label: label("attachments"),
       shortLabel: short("attachments"),
       icon: Paperclip,
       status: done(ctl.nav.attachmentCount > 0),
+    },
+    {
+      key: "transfer",
+      label: label("transfer"),
+      shortLabel: short("transfer"),
+      icon: QrCode,
+      status: done(!!(record.qrAccountNumber || record.qrCompanyAccountId)),
     },
   ];
   return nav;

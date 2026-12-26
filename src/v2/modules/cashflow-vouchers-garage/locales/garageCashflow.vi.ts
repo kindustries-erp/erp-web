@@ -77,6 +77,14 @@ export const garageCashflowVi = {
     voucherCodeAuto: "Hệ thống tự sinh mã khi lưu",
     loadError: "Không tải được phiếu",
   },
+  statement: {
+    title: "Tạo từ sao kê {{code}}",
+    noSender: "Không có tên người gửi",
+    hint: "Số tiền, ngày và hình thức lấy theo sao kê. Lưu phiếu thì sao kê được gắn luôn.",
+    weak: "Nội dung chuyển khoản không cho thấy đây là tiền của phiếu này. Hãy kiểm tra trước khi lưu.",
+    otherPlate:
+      "Nội dung chuyển khoản ghi biển số khác. Hãy kiểm tra trước khi lưu.",
+  },
   balances: {
     title: "Công nợ sau khi ghi phiếu",
     subtitle: "Phiếu {{code}} đã làm thay đổi các khoản nợ dưới đây",

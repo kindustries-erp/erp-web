@@ -5,7 +5,12 @@ import { V2ChatComposer } from "@/v2/shared/components/molecules/v2-chat-compose
 import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
 import { V2FloatingChat } from "@/v2/shared/components/organisms/v2-floating-chat";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import type { DebtDiagnosisApi } from "../../../domain/types/debtDiagnosis.types";
+import { useViewport } from "@/v2/shared/hooks/useViewport";
+import type {
+  DebtDiagnosisApi,
+  DebtDiagnosisCreateReceipt,
+  DebtDiagnosisReceiptSource,
+} from "../../../domain/types/debtDiagnosis.types";
 import {
   useDebtDiagnosisChat,
   type DebtDiagnosisEntry,
@@ -14,6 +19,8 @@ import { DebtDiagnosisAnswerView } from "./DebtDiagnosisAnswerView";
 
 export interface DebtDiagnosisChatProps {
   api: DebtDiagnosisApi;
+  /** Lập phiếu thu từ dòng sao kê; bỏ trống thì chat chỉ cho xác nhận dòng tiền. */
+  onCreateReceipt?: DebtDiagnosisCreateReceipt;
   /** Câu hỏi gửi từ nơi khác (vd. nút trong drawer). Object mới thì mở chat và hỏi ngay. */
   request?: { question: string } | null;
 }
@@ -21,9 +28,11 @@ export interface DebtDiagnosisChatProps {
 /** Chat nổi trả lời vì sao xe hoặc khách còn nợ. */
 export const DebtDiagnosisChat: React.FC<DebtDiagnosisChatProps> = ({
   api,
+  onCreateReceipt,
   request,
 }) => {
   const { t } = useV2Translation();
+  const { isMobile } = useViewport();
   const [open, setOpen] = React.useState(false);
   const [removing, setRemoving] = React.useState<{
     entry: DebtDiagnosisEntry;
@@ -32,6 +41,18 @@ export const DebtDiagnosisChat: React.FC<DebtDiagnosisChatProps> = ({
   const chat = useDebtDiagnosisChat(api);
   const { ask } = chat;
   const busy = chat.asking || chat.saving;
+
+  /** Trên điện thoại chat che hết màn hình: tạm đóng để thấy form phiếu thu, lưu xong thì mở lại. */
+  const createReceipt = (
+    entry: DebtDiagnosisEntry,
+    source: DebtDiagnosisReceiptSource,
+  ) => {
+    if (isMobile) setOpen(false);
+    onCreateReceipt?.(source, () => {
+      setOpen(true);
+      chat.refresh(entry);
+    });
+  };
 
   const handled = React.useRef<typeof request>(null);
   React.useEffect(() => {
@@ -72,6 +93,9 @@ export const DebtDiagnosisChat: React.FC<DebtDiagnosisChatProps> = ({
                 onAsk={ask}
                 onConfirm={(input) => chat.confirm(entry, input)}
                 onRemove={(id) => setRemoving({ entry, id })}
+                onCreateReceipt={
+                  onCreateReceipt && ((source) => createReceipt(entry, source))
+                }
               />
             )}
             {entry.error && (

@@ -83,6 +83,12 @@ export function GarageCashflowDrawerBody({
           </div>
         </DrawerSection>
       )}
+      <DrawerSection title={label("attachments")} sectionKey="attachments">
+        <V2AttachmentsPanel
+          api={garageCashflowFilesApi(record.id)}
+          maxFiles={GARAGE_CASHFLOW_MAX_FILES}
+        />
+      </DrawerSection>
       <DrawerSection title={label("transfer")} sectionKey="transfer">
         <GarageCashflowPaymentQr
           voucherType={record.voucherType}
@@ -93,12 +99,6 @@ export function GarageCashflowDrawerBody({
             voucherCode: record.voucherCode,
             licensePlate: record.licensePlate,
           })}
-        />
-      </DrawerSection>
-      <DrawerSection title={label("attachments")} sectionKey="attachments">
-        <V2AttachmentsPanel
-          api={garageCashflowFilesApi(record.id)}
-          maxFiles={GARAGE_CASHFLOW_MAX_FILES}
         />
       </DrawerSection>
     </>

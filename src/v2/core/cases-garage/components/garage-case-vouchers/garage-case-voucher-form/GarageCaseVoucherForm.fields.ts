@@ -46,6 +46,23 @@ export function groupGarageVoucherFields(
   return groups;
 }
 
+/** Khóa các ô do nơi mở quyết định (vd. số tiền, ngày theo dòng sao kê). */
+export function lockGarageVoucherFields(
+  fields: V2FormFieldConfig<GarageCaseVoucherDraft>[],
+  locked: readonly (keyof GarageCaseVoucherDraft)[] = [],
+): V2FormFieldConfig<GarageCaseVoucherDraft>[] {
+  if (!locked.length) return fields;
+  return fields.map((field) =>
+    locked.includes(field.name)
+      ? {
+          ...field,
+          disabled: true,
+          options: field.options?.map((o) => ({ ...o, disabled: true })),
+        }
+      : field,
+  );
+}
+
 export interface GarageVoucherFieldParams {
   t: Translate;
   draft: GarageCaseVoucherDraft;
@@ -55,6 +72,8 @@ export interface GarageVoucherFieldParams {
   showLicensePlate?: boolean;
   /** Ô đối tượng do module gắn vào (gợi ý danh bạ): ẩn ô nhập tên mặc định. */
   hidePartnerName?: boolean;
+  /** Ghép trạng thái sau khi lưu vào gợi ý loại phiếu (form rộng, không có dòng `statusNote`). */
+  statusInTypeHint?: boolean;
 }
 
 /** Cấu hình ô của form phiếu thu chi garage. */
@@ -66,6 +85,7 @@ export function buildGarageVoucherFields({
   lockType,
   showLicensePlate,
   hidePartnerName,
+  statusInTypeHint,
 }: GarageVoucherFieldParams): V2FormFieldConfig<GarageCaseVoucherDraft>[] {
   const tr = (key: string) => t(`v2.garageCaseVouchers.form.${key}`);
   const error = (field: keyof GarageCaseVoucherErrors) =>
@@ -100,12 +120,14 @@ export function buildGarageVoucherFields({
         typeOption("RECEIPT", t("v2.garageCaseVouchers.type.RECEIPT")),
         typeOption("PAYMENT", t("v2.garageCaseVouchers.type.PAYMENT")),
       ],
-      helperText: (values) =>
-        lockType
-          ? tr("typeLocked")
-          : tr(
-              values.voucherType === "RECEIPT" ? "receiptHint" : "paymentHint",
-            ),
+      helperText: (values) => {
+        if (lockType) return tr("typeLocked");
+        const type = values.voucherType === "RECEIPT" ? "receipt" : "payment";
+        const hint = tr(`${type}Hint`);
+        return statusInTypeHint && !values.expected
+          ? `${hint}. ${tr(`${type}Status`)}`
+          : hint;
+      },
     },
     {
       name: "amount",
