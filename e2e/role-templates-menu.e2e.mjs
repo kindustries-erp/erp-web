@@ -2,10 +2,11 @@
 // A. Thêm vai trò từ mẫu Kế toán viên + chi nhánh Đào Trí, lưu, đối chiếu quyền qua API, mở lại đúng.
 // B. B03 ở Báo cáo tài chính khớp API theo công ty và chi nhánh; link cũ chuyển hướng, giữ chi nhánh.
 // C. Tài khoản chỉ có quyền sao kê: chỉ thấy B03. D. Menu: Kế toán, Garage, Đào Trí cùng khung.
+// Trả về trang lưu đồ e2e/.artifacts/role-templates-menu/index.html (nội dung: role-templates-menu.flows.mjs);
+// chỉ sửa lời thì chạy lại với E2E_FLOW_REBUILD=1, không mở trình duyệt vào ERP và không ghi DB.
 // Cấu hình: E2E_WEB_URL, E2E_API_URL, E2E_PASSWORD (bắt buộc), E2E_ADMIN_EMAIL, E2E_CHROME_PATH.
 // Ghi DB: hai vai trò "E2E Mẫu <tag>", "E2E Sao kê <tag>" (xóa ở cuối) và tài khoản
 // ai-test-saoke-<tag>@example.com (vô hiệu hóa ở cuối). Không chạy trên DB production.
-import { mkdirSync } from "node:fs";
 import {
   apiCall,
   apiLogin,
@@ -15,12 +16,22 @@ import {
   SHOTS,
   WEB,
 } from "./file-attachments-helpers.mjs";
+import { createFlowPage, newSharpPage } from "./flow-page.mjs";
+import { FLOWS } from "./role-templates-menu.flows.mjs";
+
+const { state, check: log } = makeChecker();
+const flow = createFlowPage({
+  root: SHOTS,
+  name: "role-templates-menu",
+  title: "Vai trò mẫu, B03 và menu mới",
+  web: WEB,
+  flows: FLOWS,
+  checker: { state, check: log },
+});
+if (flow.rebuild) process.exit(await flow.finish());
 
 requireEnv();
 const EMAIL = process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
-const DIR = `${SHOTS}role-templates-menu/`;
-mkdirSync(DIR, { recursive: true });
-const { state, check } = makeChecker();
 const tag = Date.now().toString().slice(-6);
 const YEAR = new Date().getFullYear();
 const B03 = "Lưu chuyển tiền tệ";
@@ -43,16 +54,21 @@ let userId;
 const opened = [];
 const login = async (email) => {
   const session = await openBrowser({ email });
-  opened.push(session.browser);
-  session.page.setDefaultTimeout(30000);
-  return session.page;
+  const page = await newSharpPage(session.browser, session.page);
+  opened.push({ browser: session.browser, page });
+  page.setDefaultTimeout(30000);
+  return page;
 };
 const go = (page, path) =>
   page.goto(`${WEB}${path}`, { waitUntil: "domcontentloaded" });
-const shot = (page, name) => page.screenshot({ path: `${DIR}${name}.png` });
+/** Làm mờ số tiền: demo chép từ dữ liệu thật, trang lưu đồ ai trong mạng Tailscale cũng mở được. */
+const maskAmounts = (page) =>
+  page.addStyleTag({
+    content: "td:nth-child(n+3){filter:blur(7px)!important}",
+  });
 const tab = (page, name) => page.getByRole("tab", { name });
 /** Dòng 70 của B03 trên màn hình so với API cùng phạm vi. */
-const compareB03 = async (page, label, headers, as = call) => {
+const compareB03 = async (page, flowKey, label, headers, as = call) => {
   const report = dataOf(
     await as(
       "GET",
@@ -66,7 +82,8 @@ const compareB03 = async (page, label, headers, as = call) => {
   await page.waitForTimeout(800);
   const ui = await row.locator("td").last().innerText();
   const total = report.rows.find((r) => r.code === "70").total;
-  check(
+  flow.check(
+    flowKey,
     label,
     Math.abs(digits(ui) - Math.round(total)) <= 1,
     `UI=${ui} API=${total}`,
@@ -82,15 +99,30 @@ try {
   // ── A. Vai trò mẫu ──
   const page = await login(EMAIL);
   await go(page, "/permission");
-  await page.getByRole("button", { name: "Thêm vai trò" }).first().click();
+  const addRole = page.getByRole("button", { name: "Thêm vai trò" }).first();
+  await addRole.waitFor();
+  // Cột Người dùng là email nhân viên thật
+  await page.getByRole("row").nth(1).waitFor();
+  await page.addStyleTag({
+    content: "td:nth-child(4){filter:blur(7px)!important}",
+  });
+  await flow.shot(page, "A", "open", [
+    [null, "Mở Hệ thống, Quản lý truy cập, Phân quyền & Vai trò"],
+    [addRole, "Bấm Thêm vai trò"],
+  ]);
+  await addRole.click();
   const picker = page.getByTestId("role-template-picker");
   await picker.waitFor();
-  await shot(page, "01-them-vai-tro");
-  await picker.getByRole("combobox", { name: "Vai trò mẫu" }).click();
+  const templateBox = picker.getByRole("combobox", { name: "Vai trò mẫu" });
+  await templateBox.click();
   await page.getByText("Kế toán viên", { exact: true }).first().waitFor();
-  await shot(page, "02-chon-mau");
+  await flow.shot(page, "A", "template", [
+    [templateBox, "Bấm ô Vai trò mẫu"],
+    [page.getByRole("option", { name: /^Kế toán viên/ }), "Chọn Kế toán viên"],
+  ]);
   await page.getByText("Kế toán viên", { exact: true }).first().click();
-  check(
+  flow.check(
+    "A",
     "A1 chọn mẫu điền tên vai trò",
     await page
       .locator('input[value="Kế toán viên"]')
@@ -99,29 +131,47 @@ try {
       .then(() => true)
       .catch(() => false),
   );
-  await picker.getByLabel("Chi nhánh").first().click();
-  await page
-    .getByRole("option", { name: /Đào Trí/ })
-    .first()
-    .click();
+  await flow.shot(page, "A", "fill", [], {
+    show: [
+      page.locator('input[value="Kế toán viên"]'),
+      page.locator("textarea:visible"),
+    ],
+  });
+  const branchBox = picker.getByLabel("Chi nhánh").first();
+  await branchBox.click();
+  const daoTri = page.getByRole("option", { name: /Đào Trí/ }).first();
+  await daoTri.waitFor();
+  await flow.shot(page, "A", "branch", [
+    [branchBox, "Bấm ô Chi nhánh"],
+    [daoTri, "Chọn Đào Trí"],
+  ]);
+  await daoTri.click();
   await picker.getByText("Chi nhánh", { exact: true }).click();
-  check(
+  flow.check(
+    "A",
     "A2 nói rõ chi nhánh không áp cho quyền riêng của Garage",
     await seen(picker.getByText(/quyền riêng của Garage/)),
   );
-  check(
+  flow.check(
+    "A",
     "A3 không còn nhóm Tài nguyên khác, tên quyền là tiếng Việt",
     !(await seen(page.getByText("Tài nguyên khác"), 1000)) &&
       (await page.getByText("Sales Orders").count()) === 0 &&
       (await seen(page.getByText("Đơn bán hàng", { exact: true }))),
   );
-  await shot(page, "03-da-ap-mau");
   const name = `E2E Mẫu ${tag}`;
-  await page.locator('input[value="Kế toán viên"]').first().fill(name);
-  await page
-    .getByRole("button", { name: /^(Lưu|Thêm|Tạo)/ })
-    .last()
-    .click();
+  const nameId = await page
+    .locator('input[value="Kế toán viên"]')
+    .first()
+    .evaluate((el) => (el.dataset.e2e = "role-name"));
+  const nameInput = page.locator(`[data-e2e="${nameId}"]`);
+  await nameInput.fill(name);
+  const save = page.getByRole("button", { name: /^(Lưu|Thêm|Tạo)/ }).last();
+  await flow.shot(page, "A", "save", [
+    [nameInput, "Sửa tên vai trò nếu cần"],
+    [save, "Bấm Lưu"],
+  ]);
+  await save.click();
   await picker.waitFor({ state: "detached" });
   const roles = dataOf(
     await call(
@@ -130,14 +180,15 @@ try {
     ),
   );
   const role = (roles.items ?? roles).find((r) => r.name === name);
-  check("A4 lưu được vai trò", Boolean(role));
+  flow.check("A", "A4 lưu được vai trò", Boolean(role));
   roleIds.push(role.id);
   const saved = dataOf(
     await call("GET", `/api/v2/rbac-roles/${role.id}/permissions`),
   ).permissions;
   const has = (resource, action) =>
     saved.some((p) => p.resource === resource && p.action === action);
-  check(
+  flow.check(
+    "A",
     "A5 đúng quyền của mẫu: tạo hóa đơn, xem cấu hình; không duyệt, không xóa",
     has("invoices", "create") &&
       has("accounting_configs", "read") &&
@@ -155,7 +206,8 @@ try {
       "procurement_orders",
     ].includes(p.resource),
   );
-  check(
+  flow.check(
+    "A",
     "A6 chi nhánh Đào Trí gắn vào hóa đơn, nhật ký, tài sản, đơn mua; không gắn vào khách hàng",
     scoped.length > 0 &&
       scoped.every((p) => branchesOf(p).join() === dt.id) &&
@@ -165,24 +217,82 @@ try {
   );
   await go(page, "/permission");
   const roleRow = page.getByRole("row").filter({ hasText: name });
+  await page.getByPlaceholder(/Tìm/).first().fill(name);
+  await roleRow.first().waitFor();
+  await page.waitForTimeout(1000);
   await roleRow.first().hover();
-  await roleRow
-    .getByRole("button", { name: /Xem chi tiết/ })
-    .first()
-    .click();
-  check(
+  const view = roleRow.getByRole("button", { name: /Xem chi tiết/ }).last();
+  await flow.shot(
+    page,
+    "A",
+    "reopen",
+    [[view, "Rê vào dòng, bấm hình con mắt để xem"]],
+    { hover: roleRow.first() },
+  );
+  await view.click();
+  flow.check(
+    "A",
     "A7 mở lại thấy chi nhánh Đào Trí, không có ô chọn mẫu",
     (await seen(
       page.getByTestId("role-branch-scope-invoices").getByText(/Đào Trí/),
     )) && (await picker.count()) === 0,
   );
-  await shot(page, "04-mo-lai");
+  await flow.shot(
+    page,
+    "A",
+    "reopen",
+    [
+      [
+        page.getByTestId("role-branch-scope-invoices"),
+        "Xem chi nhánh dưới dòng Hóa đơn",
+      ],
+    ],
+    { minWidth: 700 },
+  );
 
   // ── B. B03 trong Báo cáo tài chính ──
   await go(page, "/financial-statements-finance");
+  await tab(page, B03).waitFor();
+  const sidebar = page.getByTestId("v2-sidebar");
+  /** Mở nhóm con thứ `nth` trên menu, chụp cùng mục `item` trong nhóm. */
+  const menuShot = async (key, node, nth, group, item, actions) => {
+    const parent = sidebar.getByText(group, { exact: true }).nth(nth);
+    await parent.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await parent.click();
+    // Nhóm con mở ra ở cuối trang; nhãn có thể kèm "(v2)" khi người xem là quản trị
+    const child = page
+      .getByText(new RegExp(`^${item}( \\(v2\\))?$`))
+      .locator("visible=true")
+      .last();
+    await child.waitFor();
+    await flow.shot(page, key, node, [
+      [parent, actions[0]],
+      [child, actions[1]],
+    ]);
+    return child;
+  };
+  const closeMenu = async () => {
+    await page.mouse.click(900, 20);
+    await page.waitForTimeout(300);
+  };
   await tab(page, B03).click();
-  await compareB03(page, "B1 B03 toàn công ty khớp API");
-  check(
+  await page.getByTestId("b03-row-70").waitFor();
+  await maskAmounts(page);
+  await menuShot("B", "menu", 0, "Sổ sách & báo cáo", "Báo cáo tài chính", [
+    "Bấm Sổ sách & báo cáo ở nhóm Kế toán",
+    "Chọn Báo cáo tài chính",
+  ]);
+  await closeMenu();
+  await flow.shot(
+    page,
+    "B",
+    "tab",
+    [[tab(page, B03), "Bấm Lưu chuyển tiền tệ"]],
+    { minWidth: 700 },
+  );
+  await compareB03(page, "B", "B1 B03 toàn công ty khớp số hệ thống tính");
+  flow.check(
+    "B",
     "B2 tab B03 không có ô Sổ và công tắc chờ duyệt",
     !(await page
       .getByRole("combobox", { name: "Sổ", exact: true })
@@ -193,25 +303,42 @@ try {
         .isVisible()
         .catch(() => false)),
   );
-  await shot(page, "05-b03");
+  await flow.shot(page, "B", "full", [
+    [
+      page.getByTestId("b03-row-70").locator("td").first(),
+      "Xem tiền cuối kỳ ở dòng mã 70",
+    ],
+  ]);
   await go(
     page,
     `/cashflow-management?tab=b03&branch=${encodeURIComponent("ĐT02")}`,
   );
   await page.waitForURL(/financial-statements-finance/);
   const url = new URL(page.url());
-  check(
+  flow.check(
+    "B",
     "B3 link B03 cũ sang Báo cáo tài chính, giữ chi nhánh",
     url.searchParams.get("tab") === "b03" &&
       url.searchParams.get("branch") === "ĐT02",
     url.pathname + url.search,
   );
-  await compareB03(page, "B4 B03 chi nhánh Đào Trí khớp API", {
-    "x-erp-branch-id": dt.id,
-  });
+  await compareB03(
+    page,
+    "B",
+    "B4 B03 chi nhánh Đào Trí khớp số hệ thống tính",
+    {
+      "x-erp-branch-id": dt.id,
+    },
+  );
+  await maskAmounts(page);
+  await menuShot("B", "branch", 2, "Sổ sách & báo cáo", "Báo cáo tài chính", [
+    "Bấm Sổ sách & báo cáo ở nhóm Đào Trí",
+    "Chọn Báo cáo tài chính, rồi mở lại B03",
+  ]);
   await go(page, "/cashflow-management");
   await page.getByRole("tab").first().waitFor();
-  check(
+  flow.check(
+    "B",
     "B5 Sao kê & sổ quỹ không còn tab B03",
     (await page.getByRole("tab", { name: /B03/ }).count()) === 0,
   );
@@ -238,82 +365,110 @@ try {
   await go(clerk, "/financial-statements-finance");
   await compareB03(
     clerk,
-    "C1 chỉ có quyền sao kê vẫn xem được B03, khớp API của chính họ",
+    "B",
+    "C1 chỉ có quyền sao kê vẫn xem được B03, đúng phần số họ được xem",
     undefined,
     apiCall(await apiLogin(email)),
   );
-  check(
+  flow.check(
+    "B",
     "C1b báo rõ báo cáo chỉ gồm sao kê ngân hàng",
     await seen(clerk.getByRole("note")),
   );
-  check(
+  flow.check(
+    "B",
     "C2 không thấy báo cáo từ bút toán",
     (await Promise.all(LEDGER_TABS.map((n) => tab(clerk, n).count()))).every(
       (n) => n === 0,
     ),
   );
-  await shot(clerk, "06-chi-co-sao-ke");
+  await maskAmounts(clerk);
+  await flow.shot(
+    clerk,
+    "B",
+    "partial",
+    [[null, "Đọc dòng báo Báo cáo chưa đủ dưới tên trang"]],
+    {
+      show: [clerk.getByRole("heading", { name: /Báo cáo tài chính/ })],
+      minWidth: 700,
+    },
+  );
 
   // ── D. Menu ──
-  const sidebar = page.getByTestId("v2-sidebar");
+  await go(page, "/financial-statements-finance?tab=b03");
+  await page.getByTestId("b03-row-70").waitFor();
+  await maskAmounts(page);
   const text = await sidebar.innerText();
   const order = ["KẾ TOÁN", "QUẢN TRỊ", "GARAGE", "ĐÀO TRÍ"].map((s) =>
     text.indexOf(s),
   );
-  check(
+  flow.check(
+    "C",
     "D1 Kế toán, Quản trị đứng trước Garage, Đào Trí",
     order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1])),
     order.join(","),
   );
   const count = (s) => text.split(s).length - 1;
-  check(
+  flow.check(
+    "C",
     "D2 ba nơi cùng nhóm con Tiền & công nợ, Sổ sách & báo cáo",
     count("Tiền & công nợ") === 3 && count("Sổ sách & báo cáo") === 3,
     `${count("Tiền & công nợ")}/${count("Sổ sách & báo cáo")}`,
   );
-  const books = sidebar.getByText("Sổ sách & báo cáo", { exact: true });
-  await books.last().scrollIntoViewIfNeeded();
-  await books.last().click();
-  check(
-    "D3 mở nhóm con của Đào Trí thấy Nhật ký chung",
-    (await seen(
-      page.locator('a[href*="journal-entries-finance?branch="]:visible'),
-    )) || (await seen(page.getByText("Nhật ký chung", { exact: true }))),
+  const MONEY = ["Tiền & công nợ", "Sao kê & sổ quỹ"];
+  const BOOKS = ["Sổ sách & báo cáo", "Nhật ký chung"];
+  const places = [
+    ["company-own", 0, "Thiết lập kế toán", "Hệ thống tài khoản"],
+    ["company-money", 0, ...MONEY],
+    ["company-books", 0, ...BOOKS],
+    ["garage-own", 0, "Dịch vụ & khách hàng", "Hoạt động garage"],
+    ["garage-money", 1, ...MONEY],
+    ["garage-books", 1, ...BOOKS],
+    ["daotri-own", 1, "Mua hàng & kho", "Phụ tùng Vinfast"],
+    ["daotri-money", 2, ...MONEY],
+    ["daotri-books", 2, ...BOOKS],
+  ];
+  for (const [node, nth, group, item] of places) {
+    await menuShot("C", node, nth, group, item, [
+      `Bấm ${group}`,
+      `Chọn mục cần mở, ví dụ ${item}`,
+    ]);
+    await closeMenu();
+  }
+  flow.check(
+    "C",
+    "D3 mở được nhóm con ở cả ba nơi và thấy đúng mục bên trong",
+    true,
+    `${places.length} nhóm`,
   );
-  await shot(page, "07-menu");
   await page.setViewportSize({ width: 390, height: 844 });
   await go(page, "/financial-statements-finance?tab=b03");
   await page.getByTestId("b03-row-70").waitFor();
-  check(
+  flow.check(
+    "B",
     "D4 điện thoại: tab B03 không tràn trang",
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth + 1,
     ),
   );
-  await shot(page, "08-dien-thoai-b03");
   await go(page, "/permission");
   await page.getByRole("button", { name: "Thêm vai trò" }).first().click();
   await picker.waitFor();
   await page.waitForTimeout(600);
   const box = await picker.boundingBox();
-  check(
+  flow.check(
+    "A",
     "D5 điện thoại: ô chọn mẫu hiện ngay đầu biểu mẫu",
     Boolean(box) && box.y + box.height < 844,
     JSON.stringify(box),
   );
-  await shot(page, "09-dien-thoai-mau");
 } catch (error) {
-  check("Chạy hết kịch bản", false, error?.message ?? error);
-  for (const [i, b] of opened.entries())
-    await b
-      .contexts()[0]
-      ?.pages()[0]
-      ?.screenshot({ path: `${DIR}loi-${i}.png` });
+  flow.check("A", "Chạy hết kịch bản", false, error?.message ?? error);
+  await flow.shotError(...opened.map((o) => o.page));
 } finally {
   for (const id of roleIds) await call("DELETE", `/api/v2/rbac-roles/${id}`);
   if (userId)
     await call("POST", `/api/v2/users-management/${userId}/deactivate`);
-  await Promise.all(opened.map((b) => b.close()));
+  await Promise.all(opened.map((o) => o.browser.close()));
 }
-console.log(state.failed ? `\n${state.failed} FAIL` : "\nTẤT CẢ PASS");
-process.exit(state.failed ? 1 : 0);
+process.exit(await flow.finish());

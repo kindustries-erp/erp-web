@@ -1,17 +1,14 @@
 # Tài liệu hướng dẫn có hình từ E2E
 
-Dùng khi plan có mục "Hướng dẫn sử dụng", hoặc người dùng xin hướng dẫn, giải thích, chụp màn hình. Ảnh lấy từ chính lần chạy E2E đã PASS nên tài liệu luôn khớp với phần mềm.
+Quy tắc viết lời và chụp ảnh cho tài liệu sinh từ E2E. Ảnh lấy từ chính lần chạy đã PASS nên tài liệu luôn khớp với phần mềm.
 
-Mẫu hoàn chỉnh: `e2e/cashflow-b03-guide.e2e.mjs` (dùng helper `e2e/guide-md.mjs`, mẫu nên theo cho script mới), `e2e/garage-branch-flow.e2e.mjs` (một luồng) và `e2e/garage-stock-scenarios.e2e.mjs` (nhiều kịch bản).
+**Sản phẩm bàn giao là trang HTML dạng lưu đồ**, làm theo skill `../../e2e-flow-page/SKILL.md`. Trang đó đã lo đánh số, tên file, dựng, soát và link; ở đây chỉ còn quy tắc nội dung (mục 2, 3, 4).
 
-## 1. Nơi lưu và cách xem
+## 1. Script cũ còn dùng file Markdown
 
-- Thư mục `e2e/.artifacts/<chủ-đề>-guide/`, gồm ảnh, `summary.json` và `HUONG-DAN-<CHU-DE>.md`.
-- **File md là sản phẩm bàn giao chính.** Người dùng mở trong VS Code bằng `Ctrl+Shift+V` (Markdown Preview) và thấy ảnh ngay, vì ảnh nằm cùng thư mục và được nhắc bằng đường dẫn tương đối. Khi bàn giao, đưa đường dẫn file md tính từ workspace.
-- Chỉ dựng trang artifact (HTML) khi người dùng xin riêng.
-- Thư mục này bị gitignore: tài liệu và ảnh chỉ có ở máy chạy. Báo rõ điều đó khi bàn giao. Muốn đưa lên wiki hay gửi ra ngoài thì hỏi người dùng trước.
+`HUONG-DAN-<CHU-DE>.md` và helper `e2e/guide-md.mjs` chỉ giữ cho các script viết trước 2026-12-26 (ví dụ `cashflow-b03-guide`, `workflow-accounting`, `approvals-inbox`). Không dùng cho script mới. Khi task chạm tới luồng của script cũ thì chuyển sang trang HTML.
 
-## 1a. Khung script (helper `e2e/guide-md.mjs`)
+### Khung Markdown cũ (helper `e2e/guide-md.mjs`)
 
 - `shot(page, section, title, caption)` chụp ảnh tên `shotFileName(no, title)` (`NN-<tiêu-đề-không-dấu>.png`) và đẩy `{ no, section, title, caption, file }` vào `guide[]`. Bước có lựa chọn thì thêm `why` để md in dòng "Lý do: ...".
 - Khai báo `DOC = { title, intro, notes }` ở đầu script. `intro` là khối "Giải thích trước khi bấm" (bảng: thông tin, lấy từ đâu, ai quyết định, đổi ở đâu; cách đọc mã), `notes` là mục "Lưu ý". Phần này viết tay, không sinh tự động.
@@ -58,7 +55,7 @@ Viết cho người dùng cuối: câu ngắn, từ ngữ trên màn hình. Khô
 1. E2E của lần chụp này PASS hết.
 2. Mở ảnh ra xem: đúng bước, không bị che, không có trạng thái đang tải.
 3. Số trong lời khớp với số trong ảnh.
-4. Mọi ảnh được nhắc tới đều tồn tại, và không còn ảnh thừa. Chạy trong thư mục tài liệu:
+4. Trang HTML: script soát đã đạt và đã nhìn từng ảnh soát. File Markdown cũ: mọi ảnh được nhắc tới đều tồn tại, không còn ảnh thừa. Chạy trong thư mục tài liệu:
 
    ```bash
    diff <(/usr/bin/grep -ohE '[0-9a-z-]+\.png' HUONG-DAN-*.md | sort -u) <(ls | /usr/bin/grep '\.png$' | sort)
@@ -66,4 +63,4 @@ Viết cho người dùng cuối: câu ngắn, từ ngữ trên màn hình. Khô
 
 5. Tính năng đổi thì tìm và sửa các câu đã cũ ("chưa có màn hình", "chưa hiện"), không chỉ thêm đoạn mới.
 
-Khi báo xong, đưa link tới file hướng dẫn và nói ngắn gọn người dùng làm được gì mới.
+Khi báo xong, đặt link Tailscale của trang ở đầu tin và nói ngắn gọn người dùng làm được gì mới.

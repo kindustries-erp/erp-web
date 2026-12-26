@@ -110,9 +110,11 @@ Phạm vi: kiểm tra luồng thật trên trình duyệt với API đang chạy
 - Trạng thái nghiệp vụ (ví dụ PO đã APPROVED) phải poll qua API tối đa vài giây, không chờ cố định. Request có thể chậm hơn thao tác UI.
 - Dữ liệu nền tạo qua API (`apiLogin`, `api`) để giảm phụ thuộc UI, nhưng xác nhận kết quả cuối bằng UI.
 
-### 3.1 Tài liệu hướng dẫn có hình
+### 3.1 Trả về trang HTML dạng lưu đồ (bắt buộc)
 
-Luồng mới hoặc đổi cách thao tác của người dùng thì script phải chụp ảnh từng bước, và bàn giao kèm `HUONG-DAN-<CHU-DE>.md` giải thích chi tiết. Chuẩn chụp ảnh, bố cục và cách kiểm: `references/user-guide.md`. Script mới dùng helper `e2e/guide-md.mjs` (`shot` + `DOC` + `writeGuideMd`, `E2E_GUIDE_MD_ONLY=1` để dựng lại md). Bàn giao bằng file md (xem trong VS Code bằng `Ctrl+Shift+V`); artifact chỉ khi người dùng xin. Chỉ sửa lỗi, không đổi thao tác thì bỏ qua và ghi lý do.
+Luồng mới, hoặc đổi thao tác hay quy trình của người dùng: kịch bản dùng khung `e2e/flow-page.mjs` để vừa kiểm vừa chụp, cuối lượt tự dựng `e2e/.artifacts/<tên>/index.html`, tự soát và in link Tailscale. Cách làm: skill `../e2e-flow-page/SKILL.md`. Chưa có trang đạt soát thì chưa báo xong.
+
+Miễn khi chỉ sửa lỗi không đổi thao tác hoặc E2E chỉ gọi API: ghi lý do. `tour-page.mjs` và `guide-md.mjs` chỉ giữ cho script cũ, không dùng cho script mới.
 
 ## 4. Quy tắc bảo mật
 
@@ -193,5 +195,5 @@ Luồng mới hoặc đổi cách thao tác của người dùng thì script ph�
 - Đổi viewport qua ngưỡng điện thoại (640px) làm khung trang dựng lại và đóng drawer: phải mở lại chứng từ. Drawer trên điện thoại không có nút sửa, vào sửa từ menu "Thao tác khác" của thẻ.
 - Nút "Xem chi tiết" trên dòng bảng có hai bản, bản đầu có thể đang ẩn: lấy `.last()` sau khi rê chuột.
 - `posting-flow-finance`: chỉ lấy hóa đơn đầu ra chưa từng có bút toán (đầu vào chưa phân loại chi phí vướng tài khoản tạm). Chạy lại nhiều lần được.
-- `e2e:role-templates-menu` (20 kiểm tra, CÓ GHI DB dev/demo rồi tự dọn, 2026-12-26, KINDU-6435): A thêm vai trò từ mẫu Kế toán viên và chi nhánh Đào Trí, đối chiếu quyền qua API; B B03 ở Báo cáo tài chính khớp API theo công ty và chi nhánh, link cũ `/cashflow-management?tab=b03` chuyển đúng; C tài khoản chỉ có quyền sao kê chỉ thấy B03 và thấy dòng báo cáo chưa đủ; D khung menu và 390px. Phím Escape khi danh sách chọn đang mở trong drawer sẽ gọi hộp xác nhận đóng biểu mẫu: đóng danh sách bằng cách bấm lại nhãn hoặc chọn lại mục.
+- `e2e:role-templates-menu` (mẫu chuẩn của skill `e2e-flow-page`: trả về `e2e/.artifacts/role-templates-menu/index.html`, lời ở `role-templates-menu.flows.mjs`; 20 kiểm tra, CÓ GHI DB dev/demo rồi tự dọn, 2026-12-26, KINDU-6435): A thêm vai trò từ mẫu Kế toán viên và chi nhánh Đào Trí, đối chiếu quyền qua API; B B03 ở Báo cáo tài chính khớp API theo công ty và chi nhánh, link cũ `/cashflow-management?tab=b03` chuyển đúng; C tài khoản chỉ có quyền sao kê chỉ thấy B03 và thấy dòng báo cáo chưa đủ; D khung menu và 390px. Phím Escape khi danh sách chọn đang mở trong drawer sẽ gọi hộp xác nhận đóng biểu mẫu: đóng danh sách bằng cách bấm lại nhãn hoặc chọn lại mục.
 - Dev server nghe trên IP Tailscale thì `localhost` bị từ chối: đặt `E2E_WEB_URL` và `E2E_API_URL` theo IP đó.
