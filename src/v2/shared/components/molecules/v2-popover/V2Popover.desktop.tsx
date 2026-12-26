@@ -15,6 +15,8 @@ import { V2PopoverProps } from "./V2Popover.type";
 const stopScrollPropagation = (event: React.SyntheticEvent) =>
   event.stopPropagation();
 
+const preventAutoFocus = (event: Event) => event.preventDefault();
+
 export const V2PopoverDesktop: React.FC<V2PopoverProps> = ({
   trigger,
   children,
@@ -34,6 +36,8 @@ export const V2PopoverDesktop: React.FC<V2PopoverProps> = ({
   modal = false,
   persistent = false,
   onInteractOutside,
+  disableAutoFocus = false,
+  onEscapeKeyDown,
   style,
   portalContainer,
 }) => {
@@ -66,7 +70,11 @@ export const V2PopoverDesktop: React.FC<V2PopoverProps> = ({
         onPointerDownOutside={
           persistent ? (e) => e.preventDefault() : undefined
         }
-        onEscapeKeyDown={persistent ? (e) => e.preventDefault() : undefined}
+        onEscapeKeyDown={
+          persistent ? (e) => e.preventDefault() : onEscapeKeyDown
+        }
+        onOpenAutoFocus={disableAutoFocus ? preventAutoFocus : undefined}
+        onCloseAutoFocus={disableAutoFocus ? preventAutoFocus : undefined}
         // Popover portal ra <body>, nằm ngoài vùng khóa cuộn của Dialog modal (drawer): react-remove-scroll
         // chặn wheel/touchmove ở document. Dừng lan sự kiện tại đây để danh sách trong popover cuộn được.
         onWheel={stopScrollPropagation}

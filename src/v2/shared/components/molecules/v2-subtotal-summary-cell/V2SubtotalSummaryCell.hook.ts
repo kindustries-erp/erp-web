@@ -86,7 +86,8 @@ export function useV2SubtotalPopover() {
     closeNow();
   };
 
-  const onEscape = (event: React.KeyboardEvent) => {
+  /** Nhận cả sự kiện React ở trigger lẫn sự kiện gốc từ popover (mở bằng hover thì focus ở nơi khác) */
+  const onEscape = (event: Pick<KeyboardEvent, "key">) => {
     if (event.key !== "Escape") return;
     focusedRef.current = false;
     hoveredRef.current = false;

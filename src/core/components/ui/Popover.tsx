@@ -12,7 +12,11 @@ interface PopoverProps {
   sideOffset?: number;
   className?: string;
   glass?: boolean;
+  /** Popover chỉ để xem: không nhận focus khi mở, không trả focus về trigger khi đóng */
+  disableAutoFocus?: boolean;
 }
+
+const preventAutoFocus = (event: Event) => event.preventDefault();
 
 export function Popover({
   children,
@@ -24,6 +28,7 @@ export function Popover({
   sideOffset = 8,
   className,
   glass,
+  disableAutoFocus = false,
 }: PopoverProps) {
   return (
     <RadixPopover.Root open={open} onOpenChange={onOpenChange}>
@@ -33,6 +38,8 @@ export function Popover({
           side={side}
           align={align}
           sideOffset={sideOffset}
+          onOpenAutoFocus={disableAutoFocus ? preventAutoFocus : undefined}
+          onCloseAutoFocus={disableAutoFocus ? preventAutoFocus : undefined}
           style={{
             background: "var(--popup-bg, rgba(246, 248, 252, 0.65))",
             backdropFilter: "blur(24px) saturate(200%)",

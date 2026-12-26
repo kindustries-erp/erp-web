@@ -186,11 +186,13 @@ const columns = useMemo<V2Column<Order>[]>(() => [
 - Ô chọn dòng/chọn tất cả (desktop header, desktop cell, mobile card) dùng molecule `V2TableSelectCheckbox` (nhận `checked: boolean | "indeterminate"`, `aria-label` bắt buộc do bên gọi truyền i18n). Checkbox dùng style chuẩn V1 sắc nét: `rounded-[4px]`, viền mờ `border-border`, nền `bg-surface`, chỉ khi checked/indeterminate mới lên `bg-primary`, và hiện icon `Minus` khi indeterminate.
 - Không thay `<table>` trong `grid/V2StandardTable.grid.tsx` bằng primitive `Table` của `shared/ui`: primitive bọc thêm `div.overflow-auto`, làm mất sticky header.
 
+- Tooltip của ô bị cắt chữ (`body/V2StandardTable.data-cell.hook.ts` + `.tooltip.tsx`) đặt bên trong `<td>` và trỏ anchor vào `<td>`. Không bọc `<td>` bằng `AppTooltip` theo điều kiện: cây React đổi sẽ dựng lại cả ô, nút hoặc popover đang bấm trong ô bị gỡ giữa chừng.
+
 ## 6. V2SubtotalSummaryCell (molecule `v2-subtotal-summary-cell/`)
 
 - Props: `variant: "qty" | "amount" | "count" | "label"`, `pageValue`, `totalValue`, `label`, `page`, `totalPages`, `cumulativeValue`, `displayMode: "page" | "total"`, `metricTitle`, `unit`, `locale`.
 - Trực quan: Ô số có **gạch chân nét đứt** (`border-b border-dashed border-current/40`) kèm **icon `Info` (`ⓘ`)** báo hiệu popover; ô `label` hiển thị nhãn (mặc định "Tổng cộng:") kèm icon `Info` (`ⓘ`), hover mở popover xem chi tiết số dòng.
-- Mở popover bằng hover (delay 120ms mở, 180ms đóng), focus, click; Esc đóng. Logic nằm ở `V2SubtotalSummaryCell.hook.ts`; hàm thuần (tỷ lệ, lũy kế, định dạng) ở `V2SubtotalSummaryCell.utils.ts`.
+- Mở popover bằng hover (delay 120ms mở, 180ms đóng), focus, click; Esc đóng. Popover chỉ để xem nên bắt buộc giữ `disableAutoFocus` của `V2Popover`: focus trigger là mở, nên nếu trả focus về trigger khi đóng thì popover mở/đóng lặp vô hạn, làm tắt mọi popover khác và kéo cuộn ngang. Logic nằm ở `V2SubtotalSummaryCell.hook.ts`; hàm thuần (tỷ lệ, lũy kế, định dạng) ở `V2SubtotalSummaryCell.utils.ts`.
 - Chỉ là UI, nhận số liệu qua props, không gọi API.
 
 ## 7. Hàng tổng (summary row) của V2StandardTable

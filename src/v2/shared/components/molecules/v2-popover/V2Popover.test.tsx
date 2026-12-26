@@ -141,6 +141,50 @@ describe("V2Popover Molecule", () => {
     }
   });
 
+  it.each([
+    { disableAutoFocus: true, focusReturns: false },
+    { disableAutoFocus: false, focusReturns: true },
+  ])(
+    "Desktop: disableAutoFocus=$disableAutoFocus thì trigger nhận lại focus khi đóng = $focusReturns",
+    async ({ disableAutoFocus, focusReturns }) => {
+      vi.spyOn(useViewportModule, "useViewport").mockReturnValue({
+        width: 1280,
+        height: 800,
+        isMobile: false,
+        isTablet: false,
+        isDesktop: true,
+      });
+      const onEscapeKeyDown = vi.fn();
+      const ui = (open: boolean) => (
+        <>
+          <input aria-label="ô khác" />
+          <V2Popover
+            open={open}
+            onOpenChange={vi.fn()}
+            onEscapeKeyDown={onEscapeKeyDown}
+            disableAutoFocus={disableAutoFocus}
+            content={<div>Nội dung</div>}
+            trigger={<button type="button">Trigger</button>}
+          />
+        </>
+      );
+      const { rerender } = render(ui(false));
+      const other = screen.getByLabelText("ô khác");
+      other.focus();
+
+      rerender(ui(true));
+      expect(document.activeElement === other).toBe(disableAutoFocus);
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      expect(onEscapeKeyDown).toHaveBeenCalledTimes(1);
+
+      rerender(ui(false));
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(document.activeElement === screen.getByText("Trigger")).toBe(
+        focusReturns,
+      );
+    },
+  );
+
   it("exports AppPopover as alias of V2Popover", () => {
     expect(AppPopover).toBe(V2Popover);
   });

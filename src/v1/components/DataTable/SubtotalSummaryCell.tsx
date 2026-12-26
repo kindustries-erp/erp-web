@@ -710,6 +710,8 @@ export const SubtotalSummaryCell = React.memo(function SubtotalSummaryCell({
       align="end"
       sideOffset={6}
       glass={true}
+      // Mở bằng hover: không được cướp focus của ô đang nhập hay bộ lọc đang mở
+      disableAutoFocus
     >
       <div
         className={cn(

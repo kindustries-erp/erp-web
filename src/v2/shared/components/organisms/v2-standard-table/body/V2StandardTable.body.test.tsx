@@ -1,8 +1,9 @@
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { TableHarness } from "../mocks/V2StandardTable.table-harness";
 import type { V2Column } from "../V2StandardTable.type";
+import { V2Popover } from "@/v2/shared/components/molecules/v2-popover";
 import { V2TableBodyRows } from "./V2StandardTable.body";
 
 type Row = { id: string; code: string };
@@ -313,6 +314,96 @@ describe("V2TableBodyRows", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  describe("ô bị cắt chữ có popover bên trong", () => {
+    const popoverColumns: ColumnDef<Row, unknown>[] = [
+      {
+        id: "code",
+        accessorKey: "code",
+        header: "Mã",
+        cell: ({ getValue }) => (
+          <V2Popover
+            content={<input aria-label="ô trong popover" />}
+            trigger={<button type="button">{String(getValue())}</button>}
+          />
+        ),
+      },
+    ];
+    const renderTruncated = () => {
+      render(
+        <TableHarness
+          data={[{ id: "1", code: "HD-001" }]}
+          columns={popoverColumns}
+        >
+          {(table) => (
+            <V2TableBodyRows
+              table={table}
+              layoutKey="layout"
+              columnsByKey={columnsByKey}
+              colSpan={2}
+              loading={false}
+              emptyLabel="Không có dữ liệu"
+              loadingLabel="Đang tải dữ liệu..."
+              menuRowKey={null}
+              onRowContextMenu={vi.fn()}
+            />
+          )}
+        </TableHarness>,
+      );
+      const button = screen.getByRole("button", { name: "HD-001" });
+      const cell = button.closest("td")!;
+      Object.defineProperty(cell, "scrollWidth", { value: 160 });
+      Object.defineProperty(cell, "clientWidth", { value: 80 });
+      return { button, cell };
+    };
+    const press = (button: HTMLElement) => {
+      fireEvent.pointerDown(button);
+      act(() => button.focus());
+      fireEvent.pointerUp(button);
+      fireEvent.click(button);
+    };
+
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    it("hiện tooltip không dựng lại ô và nút trong ô", () => {
+      const { button, cell } = renderTruncated();
+      fireEvent.mouseEnter(cell);
+      act(() => vi.advanceTimersByTime(350));
+      expect(screen.getByRole("tooltip")).toHaveTextContent("HD-001");
+      expect(cell.isConnected).toBe(true);
+      expect(button.isConnected).toBe(true);
+    });
+
+    it.each([30, 330, 900])(
+      "bấm nút sau khi rê %ims: popover mở và giữ nguyên, tooltip không chen vào",
+      (hoverMs) => {
+        const { button, cell } = renderTruncated();
+        fireEvent.mouseEnter(cell);
+        act(() => vi.advanceTimersByTime(hoverMs));
+        press(button);
+        act(() => vi.advanceTimersByTime(1000));
+        expect(screen.getByLabelText("ô trong popover")).toBeInTheDocument();
+        expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+      },
+    );
+
+    it("chạm bị hủy để cuộn (pointercancel) thì focus bàn phím vẫn mở tooltip", () => {
+      const { button } = renderTruncated();
+      fireEvent.pointerDown(button);
+      fireEvent.pointerCancel(button);
+      act(() => button.focus());
+      expect(screen.getByRole("tooltip")).toBeInTheDocument();
+    });
+
+    it("focus rời ô thì tooltip đóng", () => {
+      const { button } = renderTruncated();
+      act(() => button.focus());
+      expect(screen.getByRole("tooltip")).toBeInTheDocument();
+      act(() => button.blur());
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    });
   });
 
   it("gọi onRowClick khi click bình thường và bỏ qua khi đang bôi đen, bỏ bôi đen hoặc kéo chuột", () => {

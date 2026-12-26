@@ -1,17 +1,12 @@
 import * as React from "react";
 import { flexRender } from "@tanstack/react-table";
 import type { Cell } from "@tanstack/react-table";
-import {
-  AppTooltip,
-  findEllipsizedText,
-  useEllipsisTooltip,
-} from "@/v2/shared/components/atoms/v2-tooltip";
 import { TableCell } from "@/v2/shared/ui";
 import { TableColumnAlign } from "@/v2/shared/types/v2-table";
 import { cn } from "@/v2/shared/utils/cn";
 import type { V2Column } from "../V2StandardTable.type";
-
-const HOVER_TOOLTIP_DELAY_MS = 350;
+import { useV2TableDataCellTooltip } from "./V2StandardTable.data-cell.hook";
+import { V2TableDataCellTooltip } from "./V2StandardTable.data-cell.tooltip";
 
 export const ALIGN_CLASS: Record<TableColumnAlign, string> = {
   [TableColumnAlign.LEFT]: "text-left",
@@ -36,53 +31,13 @@ function V2TableDataCellInner<T>({
   isUtilityCell,
   size,
 }: V2TableDataCellProps<T>) {
-  const ellipsis = useEllipsisTooltip<HTMLTableCellElement>({
-    ignoreNested: true,
-  });
-  const [tooltipMounted, setTooltipMounted] = React.useState(false);
-  const hoverTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
+  const tooltip = useV2TableDataCellTooltip();
 
-  const clearHoverTimer = React.useCallback(() => {
-    if (hoverTimerRef.current !== null) {
-      clearTimeout(hoverTimerRef.current);
-      hoverTimerRef.current = null;
-    }
-  }, []);
-
-  React.useEffect(() => clearHoverTimer, [clearHoverTimer]);
-
-  const handleRevealTooltip = React.useCallback(() => {
-    if (isUtilityCell || tooltipMounted) return;
-    if (findEllipsizedText(ellipsis.targetRef.current, true)) {
-      setTooltipMounted(true);
-      ellipsis.onOpenChange(true);
-    }
-  }, [isUtilityCell, tooltipMounted, ellipsis]);
-
-  const handleMouseEnter = React.useCallback(() => {
-    if (isUtilityCell || tooltipMounted) return;
-    clearHoverTimer();
-    hoverTimerRef.current = setTimeout(() => {
-      hoverTimerRef.current = null;
-      handleRevealTooltip();
-    }, HOVER_TOOLTIP_DELAY_MS);
-  }, [isUtilityCell, tooltipMounted, clearHoverTimer, handleRevealTooltip]);
-
-  const cellNode = (
+  return (
     <TableCell
-      ref={isUtilityCell ? undefined : ellipsis.targetRef}
+      ref={tooltip.targetRef}
       style={{ width: size }}
-      onMouseEnter={
-        isUtilityCell || tooltipMounted ? undefined : handleMouseEnter
-      }
-      onMouseLeave={
-        isUtilityCell || tooltipMounted ? undefined : clearHoverTimer
-      }
-      onFocus={
-        isUtilityCell || tooltipMounted ? undefined : handleRevealTooltip
-      }
+      {...(isUtilityCell ? undefined : tooltip.cellHandlers)}
       className={cn(
         "border-r border-border py-1 text-xs",
         isUtilityCell ? "px-1 text-center" : "truncate px-2",
@@ -91,22 +46,15 @@ function V2TableDataCellInner<T>({
       )}
     >
       {flexRender(cell.column.columnDef.cell, cell.getContext())}
+      {tooltip.truncatedText !== null && (
+        <V2TableDataCellTooltip
+          cellRef={tooltip.targetRef}
+          text={tooltip.truncatedText}
+          open={tooltip.open}
+          onOpenChange={tooltip.onOpenChange}
+        />
+      )}
     </TableCell>
-  );
-
-  if (isUtilityCell || !tooltipMounted) {
-    return cellNode;
-  }
-
-  return (
-    <AppTooltip
-      content={ellipsis.truncatedText ?? "\u200b"}
-      side="bottom"
-      open={ellipsis.open}
-      onOpenChange={ellipsis.onOpenChange}
-    >
-      {cellNode}
-    </AppTooltip>
   );
 }
 
