@@ -61,7 +61,7 @@ describe("GarageCaseEntryView", () => {
   const size = { width: window.innerWidth, height: window.innerHeight };
   afterEach(() => resize(size.width, size.height));
 
-  it("hàng đầu chỉ có biển số, SĐT, tên khách, bảo hiểm; ô khác nằm ở Thông tin khác", () => {
+  it("khung đầu phiếu có biển số, SĐT, tên khách, bảo hiểm, số khung, số máy, MST, địa chỉ; ô khác nằm ở Thông tin khác", () => {
     render(
       <GarageCaseEntryView
         record={record}
@@ -75,7 +75,11 @@ describe("GarageCaseEntryView", () => {
     fireEvent.click(top.getByRole("button", { name: /^Thông tin khác/ }));
     const more = within(screen.getByTestId("garage-case-entry-more"));
     expect(more.getByText("Kèn yếu")).toBeTruthy();
-    expect(more.getByText("Số khung")).toBeTruthy();
+    for (const label of ["Số khung", "Số máy", "Mã số thuế", "Địa chỉ"]) {
+      expect(top.getByText(label)).toBeTruthy();
+      expect(more.queryByText(label)).toBeNull();
+    }
+    expect(more.getByText("Hãng xe")).toBeTruthy();
     expect(more.queryByText("Biển số xe")).toBeNull();
     expect(more.getByTestId("more-extra")).toBeTruthy();
   });

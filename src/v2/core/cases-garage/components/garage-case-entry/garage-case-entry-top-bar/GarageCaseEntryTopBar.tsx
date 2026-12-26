@@ -17,6 +17,13 @@ const CUSTOMER_KEYS: ReadonlySet<string> = new Set([
   "customerPhone",
   "customerName",
 ]);
+/** Hàng thứ hai của khung đầu phiếu. */
+const VEHICLE_ID_KEYS: readonly ReadonlySet<string>[] = [
+  new Set(["chassisNumber"]),
+  new Set(["engineNumber"]),
+];
+const TAX_KEYS: ReadonlySet<string> = new Set(["taxCode"]);
+const ADDRESS_KEYS: ReadonlySet<string> = new Set(["customerAddress"]);
 
 export interface GarageCaseEntryTopBarProps {
   record: GarageCaseDetail;
@@ -30,7 +37,10 @@ export interface GarageCaseEntryTopBarProps {
   moreError: boolean;
 }
 
-/** Hàng đầu của phiếu: biển số, SĐT, tên khách, xe bảo hiểm và bên bảo hiểm; ô còn lại nằm ở "Thông tin khác". */
+/**
+ * Khung đầu phiếu. Hàng một: biển số, SĐT, tên khách, xe bảo hiểm và bên bảo hiểm. Hàng hai: số khung, số máy,
+ * MST và địa chỉ khách. Ô còn lại nằm ở "Thông tin khác".
+ */
 export function GarageCaseEntryTopBar({
   record,
   form,
@@ -42,6 +52,16 @@ export function GarageCaseEntryTopBar({
   const { t } = useV2Translation();
   const quote = form?.draft.quote ?? createGarageCaseQuoteDraft(record);
   const previousNote = form?.plateLookup?.previousNote;
+  const customerProps = {
+    record,
+    headerDraft: form?.draft.header,
+    quoteDraft: form?.draft.quote,
+    headerErrors: form?.errors?.header,
+    quoteErrors: form?.errors?.quote,
+    onHeaderChange: form?.onHeaderChange,
+    onQuoteChange: form?.onQuoteChange,
+    onRevertHeader: onRevertField,
+  };
   return (
     <DrawerSection
       hideHeader
@@ -66,16 +86,9 @@ export function GarageCaseEntryTopBar({
         </div>
         <div className="w-full min-w-0 sm:w-auto sm:min-w-[24rem] sm:flex-[2]">
           <GarageCaseEntryCustomer
-            record={record}
-            headerDraft={form?.draft.header}
-            quoteDraft={form?.draft.quote}
-            headerErrors={form?.errors?.header}
-            quoteErrors={form?.errors?.quote}
+            {...customerProps}
             includeKeys={CUSTOMER_KEYS}
             lookup={form?.plateLookup}
-            onHeaderChange={form?.onHeaderChange}
-            onQuoteChange={form?.onQuoteChange}
-            onRevertHeader={onRevertField}
           />
         </div>
         <div
@@ -109,6 +122,36 @@ export function GarageCaseEntryTopBar({
             </V2Badge>
           ) : null}
         </V2Button>
+      </div>
+      <div
+        className="mt-2 flex flex-wrap items-start gap-x-3 gap-y-2"
+        data-testid="garage-case-entry-top-bar-extra"
+      >
+        {/* Rộng bằng ô Biển số xe để hai hàng thẳng cột. */}
+        {VEHICLE_ID_KEYS.map((keys) => (
+          <div key={[...keys][0]} className="w-full sm:w-44">
+            <GarageCaseEntryHeader
+              record={record}
+              draft={form?.draft.header}
+              errors={form?.errors?.header}
+              quoteDraft={form?.draft.quote}
+              quoteErrors={form?.errors?.quote}
+              includeKeys={keys}
+              onChange={form?.onHeaderChange}
+              onQuoteChange={form?.onQuoteChange}
+              onRevert={onRevertField}
+            />
+          </div>
+        ))}
+        <div className="w-full sm:w-44">
+          <GarageCaseEntryCustomer {...customerProps} includeKeys={TAX_KEYS} />
+        </div>
+        <div className="w-full min-w-0 sm:w-auto sm:min-w-[16rem] sm:flex-1">
+          <GarageCaseEntryCustomer
+            {...customerProps}
+            includeKeys={ADDRESS_KEYS}
+          />
+        </div>
       </div>
       {previousNote && (
         <GarageCasePreviousNoteHint

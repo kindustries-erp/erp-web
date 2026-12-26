@@ -11,13 +11,15 @@ import {
   type GarageCaseQuoteField,
 } from "../garageCaseEntryQuote.helper";
 
-/** Ô đầu phiếu nằm trong drawer "Thông tin khác" (không có ở hàng đầu, cột báo giá hay phần xuất hóa đơn). */
+/**
+ * Ô đầu phiếu nằm trong drawer "Thông tin khác" (không có ở khung đầu phiếu, cột báo giá hay phần xuất hóa đơn).
+ * Số khung, số máy, MST và địa chỉ khách nằm ở khung đầu phiếu nên không tính ở đây.
+ */
 const MORE_HEADER_KEYS: readonly GarageCaseHeaderKey[] = [
   "customerCode",
   "voucherCustomerName",
   "payerName",
   "requestDescription",
-  "chassisNumber",
   "vehicleBrandName",
   "vehicleModelName",
   "manufactureYear",
@@ -32,10 +34,7 @@ const MORE_HEADER_KEYS: readonly GarageCaseHeaderKey[] = [
 
 /** Ô báo giá nằm trong drawer "Thông tin khác". */
 const MORE_QUOTE_KEYS: readonly GarageCaseQuoteField["key"][] = [
-  "customerAddress",
-  "taxCode",
   "driverName",
-  "engineNumber",
   "odometerKm",
   "previousOdometerKm",
 ];

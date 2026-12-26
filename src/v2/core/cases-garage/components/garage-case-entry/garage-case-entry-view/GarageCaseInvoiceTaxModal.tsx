@@ -44,7 +44,7 @@ export function GarageCaseInvoiceTaxModal({
       open
       onOpenChange={(open) => !open && onClose()}
       title={k("title", "Nhập thuế suất để xuất hóa đơn")}
-      size="sm"
+      size="md"
       // Phải nằm trên drawer.
       className="z-[700]"
       overlayClassName="z-[699]"

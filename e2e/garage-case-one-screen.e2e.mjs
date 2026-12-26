@@ -26,10 +26,10 @@ const DOC = {
     "",
     "| Cần nhập | Nằm ở đâu |",
     "| :--- | :--- |",
-    "| Biển số, số điện thoại, tên khách, xe bảo hiểm, bên bảo hiểm | Hàng đầu của phiếu |",
+    "| Biển số, số điện thoại, tên khách, xe bảo hiểm, bên bảo hiểm, số khung, số máy, mã số thuế, địa chỉ | Khung đầu phiếu |",
     "| Hạng mục, chiết khấu, thuế suất | Bảng bên trái |",
     "| Phân loại, cố vấn, chiết khấu phiếu, hoa hồng, tổng tiền | Cột **Thông tin báo giá** bên phải |",
-    "| Mã khách, địa chỉ, số khung, số km, ngày giờ, ghi chú, chi nhánh | Nút **Thông tin khác** |",
+    "| Mã khách, hãng xe, số km, ngày giờ, ghi chú, chi nhánh | Nút **Thông tin khác** |",
     "| Giá vốn, gia công ngoài (GCN), phụ tùng ngoài phiếu | Nút **Nội bộ** |",
     "| Thông tin người mua trên hóa đơn | Tick **Xuất hóa đơn** |",
     "| Phiếu xuất kho, hiệu quả kinh doanh, tổng kết chi phí | Tab **Tài chính** |",
@@ -355,18 +355,28 @@ try {
       "Ở cột **Thông tin báo giá**, chọn phân loại, cố vấn rồi nhập hoa hồng. Xe thường cũng nhập được **Hoa hồng GĐV** và **Giám định viên**. Ví dụ nhập Hoa hồng GĐV 50.000.",
     );
 
+    const topText = await page
+      .getByTestId("garage-case-entry-top-bar-extra")
+      .innerText();
+    check(
+      "B3c khung đầu phiếu có Số khung, Số máy, Mã số thuế, Địa chỉ",
+      ["Số khung", "Số máy", "Mã số thuế", "Địa chỉ"].every((v) =>
+        topText.includes(v),
+      ),
+    );
+    await type("Địa chỉ", "12 Phổ Quang");
     await button(/^Thông tin khác(?!h)/, false)
       .first()
       .click();
     const more = page.getByTestId("garage-case-entry-more");
     await more.waitFor();
-    await type("Địa chỉ", "12 Phổ Quang");
     const moreText = await more.innerText();
     check(
-      "B4 Thông tin khác có khách, xe, thông tin chung, ghi chú",
-      ["Địa chỉ", "Số khung", "Số chứng từ", "Chi nhánh", "Ghi chú"].every(
+      "B4 Thông tin khác có khách, xe, thông tin chung, ghi chú; không lặp ô đã ở khung đầu phiếu",
+      ["Mã khách", "Hãng xe", "Số chứng từ", "Chi nhánh", "Ghi chú"].every(
         (v) => moreText.includes(v),
-      ),
+      ) &&
+        !["Số khung", "Số máy", "Mã số thuế"].some((v) => moreText.includes(v)),
     );
     const [general, attributes] = await Promise.all(
       ["Thông tin chung", "Thuộc tính mặc định"].map((title) =>
@@ -382,7 +392,7 @@ try {
       page,
       "Nhập phiếu",
       "Mở Thông tin khác",
-      "Bấm **Thông tin khác** ở hàng đầu để nhập các ô ít dùng: địa chỉ, mã số thuế, số khung, số km, ngày giờ, ghi chú. Nhập xong bấm **Xong**, các ô này được lưu cùng phiếu.",
+      "Bấm **Thông tin khác** ở hàng đầu để nhập các ô ít dùng: mã khách, hãng xe, dòng xe, số km, ngày giờ, ghi chú. Nhập xong bấm **Xong**, các ô này được lưu cùng phiếu.",
     );
     await page
       .getByRole("dialog")
