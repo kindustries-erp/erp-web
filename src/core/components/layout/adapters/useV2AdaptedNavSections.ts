@@ -182,6 +182,14 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     ErpResource.CASH_STATEMENTS,
     ErpAction.READ,
   );
+  const canReadProcurementOrders = useHasPermission(
+    ErpResource.PROCUREMENT_ORDERS,
+    ErpAction.READ,
+  );
+  const canReadFixedAssets = useHasPermission(
+    ErpResource.FIXED_ASSETS,
+    ErpAction.READ,
+  );
   const canReadJournalEntries = useHasPermission(
     ErpResource.JOURNAL_ENTRIES,
     ErpAction.READ,
@@ -198,6 +206,7 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     showCashflow ||
     showOpex ||
     canReadJournalEntries ||
+    canReadFixedAssets ||
     canReadAccountingConfigs;
 
   // Personal (Cá nhân)
@@ -348,6 +357,14 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           label: t("nav.items.purchasing", "Mua hàng"),
           icon: FileText,
           href: "/purchasing",
+        });
+      }
+      if (canReadProcurementOrders) {
+        items.push({
+          id: "procurement-orders-erp",
+          label: t("nav.items.procurementOrdersErp", "Đơn mua chung"),
+          icon: FileText,
+          href: "/procurement-orders-erp",
         });
       }
       if (canReadSuppliers) {
@@ -655,6 +672,14 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           href: "/financial-statements-finance",
         });
       }
+      if (canReadFixedAssets) {
+        items.push({
+          id: "fixed-assets-finance",
+          label: t("nav.items.fixedAssets", "Tài sản & công cụ dụng cụ"),
+          icon: Layers,
+          href: "/fixed-assets-finance",
+        });
+      }
       if (canReadAccountingConfigs) {
         items.push({
           id: "posting-rules-finance",
@@ -889,6 +914,8 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
     canReadInvoices,
     canReadDebts,
     canReadJournalEntries,
+    canReadProcurementOrders,
+    canReadFixedAssets,
     canReadAccountingConfigs,
     showOpex,
     showPersonal,

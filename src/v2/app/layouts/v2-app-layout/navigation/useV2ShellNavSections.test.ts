@@ -261,6 +261,8 @@ describe("useV2ShellNavSections", () => {
       "/cashflow-management?branch=PQ01",
       "/journal-entries-finance?branch=PQ01",
       "/financial-statements-finance?branch=PQ01",
+      "/procurement-orders-erp?branch=PQ01",
+      "/fixed-assets-finance?branch=PQ01",
     ]);
   });
 

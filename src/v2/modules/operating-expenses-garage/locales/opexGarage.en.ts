@@ -24,7 +24,17 @@ export const opexGarageEn: typeof opexGarageVi = {
     title: "Delete expense",
     message: "The expense will be soft-deleted from the list. Are you sure?",
   },
+  depreciation: {
+    label: "Depreciation from the asset register, {{year}}",
+    monthColumn: "Month",
+    amount: "Amount",
+    total: "Total",
+    empty: "no month posted yet",
+    open: "Open asset register",
+  },
   drawer: {
+    depreciationNotice:
+      "From 01/2027 depreciation comes from the asset register. A manual line in this period is left out of profit and loss, so pick another type or delete the line.",
     viewTitle: "Expense details",
     createTitle: "Add expense",
     editTitle: "Edit expense",

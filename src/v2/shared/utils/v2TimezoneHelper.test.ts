@@ -6,6 +6,7 @@ import {
   getV2TimezoneOptions,
   isValidTimezoneSetting,
   resolveEffectiveTimezone,
+  toV2BusinessDay,
 } from "./v2TimezoneHelper";
 
 describe("v2TimezoneHelper", () => {
@@ -50,5 +51,13 @@ describe("v2TimezoneHelper", () => {
     expect(hcm).toBeDefined();
     expect(hcm?.label).toContain("Asia/Ho_Chi_Minh");
     expect(formatUtcOffset("Asia/Ho_Chi_Minh")).toContain("GMT");
+  });
+});
+
+describe("toV2BusinessDay", () => {
+  it("lấy ngày theo giờ Việt Nam, giữ nguyên chuỗi chỉ có ngày", () => {
+    expect(toV2BusinessDay("2026-12-25T17:00:00.000Z")).toBe("2026-12-26");
+    expect(toV2BusinessDay("2026-12-25T16:59:59.000Z")).toBe("2026-12-25");
+    expect(toV2BusinessDay("2026-12-26")).toBe("2026-12-26");
   });
 });

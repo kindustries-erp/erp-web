@@ -97,6 +97,7 @@ export const ORG_DEPARTMENTS: readonly OrgDepartmentDef[] = [
     cards: [
       { id: "erp-suppliers", v2Id: "suppliers-v2" },
       { id: "purchasing" },
+      { id: "procurement-orders-erp" },
     ],
   },
   {

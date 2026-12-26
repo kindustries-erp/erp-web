@@ -86,6 +86,8 @@ const TAB_ICONS: Partial<Record<PageKey, LucideIcon>> = {
   "posting-rules-finance": Layers,
   "journal-entries-finance": FileText,
   "financial-statements-finance": FileText,
+  "procurement-orders-erp": FileText,
+  "fixed-assets-finance": Layers,
   "employees-management": UserSquare2,
   "file-attachments": Paperclip,
   approvals: ClipboardCheck,
@@ -210,6 +212,10 @@ export function useV2AdaptedTabs(): {
         return t("nav.items.journalV2", "Nhật ký chung");
       case "financial-statements-finance":
         return t("nav.items.financialStatementsV2", "Báo cáo tài chính (v2)");
+      case "procurement-orders-erp":
+        return t("nav.items.procurementOrdersErp", "Đơn mua chung");
+      case "fixed-assets-finance":
+        return t("nav.items.fixedAssets", "Tài sản & công cụ dụng cụ");
       case "invoice-debts-finance":
         return t("nav.items.partnerDebts", "Công nợ");
       case "settings-accounts":

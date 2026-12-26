@@ -23,7 +23,17 @@ export const opexGarageVi = {
     message:
       "Khoản chi phí sẽ bị xóa mềm khỏi danh sách. Anh/chị có chắc không?",
   },
+  depreciation: {
+    label: "Khấu hao từ sổ tài sản năm {{year}}",
+    monthColumn: "Tháng",
+    amount: "Số tiền",
+    total: "Tổng",
+    empty: "chưa chốt tháng nào",
+    open: "Mở sổ tài sản",
+  },
   drawer: {
+    depreciationNotice:
+      "Từ 01/2027 khấu hao lấy từ sổ tài sản. Dòng nhập tay ở kỳ này không tính vào lãi lỗ, hãy chọn loại khác hoặc xóa dòng.",
     viewTitle: "Chi tiết chi phí",
     createTitle: "Thêm chi phí",
     editTitle: "Sửa chi phí",

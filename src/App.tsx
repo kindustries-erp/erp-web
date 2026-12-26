@@ -385,6 +385,16 @@ const FinancialStatementsPage = lazy(() =>
     default: m.FinancialStatementsPage,
   })),
 );
+const ProcurementOrdersErpPage = lazy(() =>
+  import("@/v2/modules/procurement-orders-erp").then((m) => ({
+    default: m.ProcurementOrdersErpPage,
+  })),
+);
+const FixedAssetsPage = lazy(() =>
+  import("@/v2/modules/fixed-assets-finance").then((m) => ({
+    default: m.FixedAssetsPage,
+  })),
+);
 const InvoiceDebtsFinancePage = lazy(() =>
   import("@/v2/modules/invoice-debts/pages/InvoiceDebtsPage").then((m) => ({
     default: m.InvoiceDebtsPage,
@@ -580,6 +590,8 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   "posting-rules-finance": PostingRulesPage,
   "journal-entries-finance": JournalEntriesPage,
   "financial-statements-finance": FinancialStatementsPage,
+  "procurement-orders-erp": ProcurementOrdersErpPage,
+  "fixed-assets-finance": FixedAssetsPage,
   "invoice-debts-finance": InvoiceDebtsFinancePage,
   "settings-bank": ThietLapNganHang,
   "settings-cash-fund": ThietLapQuy,

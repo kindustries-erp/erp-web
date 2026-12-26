@@ -49,6 +49,7 @@ export const HOME_LANES: HomeLaneDef[] = [
     cards: [
       { id: "erp-suppliers", v2Id: "suppliers-v2", column: "setup" },
       { id: "purchasing", column: "request" },
+      { id: "procurement-orders-erp", column: "process" },
       { id: "purchasing-report-dashboard", column: "report" },
     ],
   },
@@ -101,6 +102,7 @@ export const HOME_LANES: HomeLaneDef[] = [
       { id: "cashflow-management", column: "process" },
       { id: "invoice-debts", column: "result" },
       { id: "opex", column: "report" },
+      { id: "fixed-assets-finance", column: "process", row: 1 },
       { id: "posting-rules-finance", column: "setup", row: 1 },
       {
         id: "journal-entries-finance",

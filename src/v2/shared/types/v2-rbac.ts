@@ -33,6 +33,10 @@ export enum V2ErpResource {
   GARAGE_STOCK_LEDGER = "garage_stock_ledger",
   GARAGE_INVOICE_STOCK = "garage_invoice_stock",
   GARAGE_ITEMS = "garage_items",
+  /** Đơn mua chung toàn công ty (tài sản, công cụ dụng cụ, dịch vụ) */
+  PROCUREMENT_ORDERS = "procurement_orders",
+  /** Sổ tài sản cố định và công cụ dụng cụ */
+  FIXED_ASSETS = "fixed_assets",
   GARAGE_PROCUREMENT_ORDERS = "garage_procurement_orders",
   GARAGE_PROCUREMENT_REQUESTS = "garage_procurement_requests",
   /** Phiếu tiếp nhận và bàn giao xe */

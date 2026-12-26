@@ -18,6 +18,11 @@ import {
   type ProcurementLineColumnContext,
 } from "./ProcurementLinesEditor.columns";
 import {
+  emptyAssetLine,
+  type ProcurementAssetCategoryOption,
+} from "../../../form/procurementLine.asset";
+import { withAssetColumns } from "./ProcurementLinesEditor.columns.asset";
+import {
   buildFooterCells,
   withReceivedColumns,
 } from "./ProcurementLinesEditor.helper";
@@ -40,6 +45,8 @@ export interface ProcurementLinesEditorProps {
   sectionKey?: string;
   /** Dòng hàng tùy chọn: xóa được cả dòng cuối */
   allowEmpty?: boolean;
+  /** Có thì bảng dùng loại dòng tài sản và cột nhóm (đơn mua chung) */
+  assetCategories?: ProcurementAssetCategoryOption[];
 }
 
 /** Bảng dòng chứng từ PR/PO chuẩn V2: dùng V2DrawerLinesTable (table-fixed, cuộn, header không xuống dòng). */
@@ -56,6 +63,7 @@ export function ProcurementLinesEditor({
   showReceived = false,
   sectionKey,
   allowEmpty = false,
+  assetCategories,
 }: ProcurementLinesEditorProps) {
   const { t } = useV2Translation();
   const patch = (key: string, ch: Partial<ProcurementLineFormValue>) =>
@@ -67,21 +75,32 @@ export function ProcurementLinesEditor({
     { value: "EXPENSE", label: t("v2.procurement.lines.expense", "Dùng ngay") },
   ];
   const columns: ProcurementLineColumn[] = React.useMemo(
-    () => getProcurementLineColumns(priceLabel),
-    [priceLabel],
+    () =>
+      withAssetColumns(
+        getProcurementLineColumns(priceLabel),
+        assetCategories,
+        viewing,
+      ),
+    [priceLabel, assetCategories, viewing],
   );
 
+  const hideNote =
+    viewing &&
+    Boolean(assetCategories) &&
+    !lines.some((l) => l.description.trim());
   const visibleColumns = React.useMemo(
     () =>
       withReceivedColumns(
         columns.filter(
           (col) =>
             (!viewing || !col.hideWhenViewing) &&
+            // Đơn có cột nhóm tài sản đã rộng: khi xem, không dòng nào có ghi chú thì bỏ cột
+            !(hideNote && col.id === "note") &&
             !(lockLines && col.id === "actions"),
         ),
         showReceived,
       ),
-    [columns, viewing, lockLines, showReceived],
+    [columns, viewing, lockLines, showReceived, hideNote],
   );
   const canEditLines = !viewing && !lockLines;
 
@@ -133,7 +152,12 @@ export function ProcurementLinesEditor({
           <V2Button
             variant="outline"
             size="sm"
-            onClick={() => onChange([...lines, emptyProcurementLine()])}
+            onClick={() =>
+              onChange([
+                ...lines,
+                assetCategories ? emptyAssetLine() : emptyProcurementLine(),
+              ])
+            }
           >
             <Plus className="w-3.5 h-3.5 mr-1" />
             {addButtonLabel ?? t("v2.procurement.lines.add", "Thêm dòng")}

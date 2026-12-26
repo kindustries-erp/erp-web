@@ -31,6 +31,8 @@ import {
   Contact,
   MessageSquareText,
   ClipboardCheck,
+  ShoppingCart,
+  Armchair,
 } from "lucide-react";
 import type { V2SidebarItem } from "@/v2/shared/components/organisms/v2-sidebar";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
@@ -167,6 +169,20 @@ const branchItems = (branch: string): V2ShellNavItemDef[] => {
       "Báo cáo tài chính",
       FileText,
       read(V2ErpResource.JOURNAL_ENTRIES),
+    ),
+    item(
+      "procurement-orders-erp",
+      "v2.nav.items.procurementOrdersErp",
+      "Đơn mua chung",
+      ShoppingCart,
+      read(V2ErpResource.PROCUREMENT_ORDERS),
+    ),
+    item(
+      "fixed-assets-finance",
+      "v2.nav.items.fixedAssets",
+      "Tài sản & công cụ dụng cụ",
+      Armchair,
+      read(V2ErpResource.FIXED_ASSETS),
     ),
   ];
 };
@@ -306,6 +322,18 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         href: "/purchasing",
         permission: {
           collection: V2ErpResource.PURCHASE_ORDERS,
+          action: V2ErpAction.READ,
+        },
+      },
+      {
+        id: "procurement-orders-erp",
+        hiddenWhenBranchRestricted: V2ErpResource.PROCUREMENT_ORDERS,
+        labelKey: "v2.nav.items.procurementOrdersErp",
+        fallback: "Đơn mua chung",
+        icon: ShoppingCart,
+        href: "/procurement-orders-erp",
+        permission: {
+          collection: V2ErpResource.PROCUREMENT_ORDERS,
           action: V2ErpAction.READ,
         },
       },
@@ -799,6 +827,18 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
         href: "/financial-statements-finance",
         permission: {
           collection: V2ErpResource.JOURNAL_ENTRIES,
+          action: V2ErpAction.READ,
+        },
+      },
+      {
+        id: "fixed-assets-finance",
+        hiddenWhenBranchRestricted: V2ErpResource.FIXED_ASSETS,
+        labelKey: "v2.nav.items.fixedAssets",
+        fallback: "Tài sản & công cụ dụng cụ",
+        icon: Armchair,
+        href: "/fixed-assets-finance",
+        permission: {
+          collection: V2ErpResource.FIXED_ASSETS,
           action: V2ErpAction.READ,
         },
       },

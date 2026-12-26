@@ -1,0 +1,22 @@
+import "./fixedAssets.locale";
+
+export * from "./domain/fixedAssets.types";
+export * from "./domain/fixedAssets.rules";
+export * from "./domain/movementForm";
+export * from "./api/fixedAssetsApi";
+export * from "./api/fixedAssetsQueries";
+export * from "./hooks/useAssetText";
+export * from "./components/molecules/asset-selects";
+export * from "./components/organisms/asset-table";
+export * from "./components/organisms/asset-form";
+export * from "./components/organisms/asset-view";
+export * from "./components/organisms/run-panel";
+export * from "./components/organisms/movement-form";
+export * from "./components/organisms/category-form";
+export * from "./components/organisms/report-panel";
+export * from "./drawers/AssetDrawer.hook";
+export * from "./drawers/AssetDrawer";
+export * from "./drawers/OpeningAssetDrawer";
+export * from "./drawers/OpeningImportDrawer";
+export * from "./drawers/AssetCountDrawer";
+export * from "./drawers/AssetCountCreateModal";

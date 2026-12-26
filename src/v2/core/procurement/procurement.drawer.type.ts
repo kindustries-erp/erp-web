@@ -2,6 +2,7 @@ import type * as React from "react";
 import type { V2OwnerFilesApi } from "@/v2/shared/files";
 import type { V2ErpResource } from "@/v2/shared/types";
 import type { ProcurementActionKey } from "./procurement.rules";
+import type { ProcurementAssetCategoryOption } from "./form/procurementLine.asset";
 import type { ApprovalGate } from "./approval/approval.gate";
 import type {
   ProcurementApi,
@@ -89,6 +90,13 @@ export interface ProcurementDrawerProps {
   attachmentsRequired?: boolean;
   /** Mã hàng bắt buộc cho mọi dòng đơn mua (Garage). PR và ERP giữ mã tùy chọn. */
   itemCodeRequired?: boolean;
+  /**
+   * PO: đơn mua chung có dòng tài sản. Có danh sách nhóm (kể cả rỗng) thì cột Loại gồm tài sản,
+   * công cụ dụng cụ, chi phí kèm theo, dịch vụ. Thiếu thì giữ các loại dòng cũ.
+   */
+  assetCategories?: ProcurementAssetCategoryOption[];
+  /** PO: ẩn ô Số hóa đơn NCC ở đầu đơn (hóa đơn gắn ở mục riêng sau khi phát hành) */
+  hideInvoiceNo?: boolean;
   /** Số hóa đơn là combobox hóa đơn mua vào (Garage); thiếu quyền đọc hóa đơn thì dùng ô text */
   invoicePicker?: boolean;
   /**

@@ -4,6 +4,7 @@ import type {
   ProcurementOrderFormErrors,
   ProcurementOrderFormValue,
 } from "../../../form/procurementOrder.form";
+import type { ProcurementAssetCategoryOption } from "../../../form/procurementLine.asset";
 import { ProcurementLinesEditor } from "../procurement-lines-editor/ProcurementLinesEditor";
 
 export interface ProcurementOrderMainSectionsProps {
@@ -16,6 +17,8 @@ export interface ProcurementOrderMainSectionsProps {
   itemCodeRequired?: boolean;
   /** Hiện cột Đã nhận / Còn lại (đơn đã phát hành, chỉ xem) */
   showReceived?: boolean;
+  /** Nhóm tài sản cho dòng ASSET (đơn mua chung) */
+  assetCategories?: ProcurementAssetCategoryOption[];
   setField: <K extends keyof ProcurementOrderFormValue>(
     key: K,
     value: ProcurementOrderFormValue[K],
@@ -27,6 +30,8 @@ const LINES_ERROR_KEY = {
   itemName: "v2.procurement.errors.itemName",
   itemCode: "v2.procurement.errors.itemCode",
   qty: "v2.procurement.errors.qty",
+  assetQty: "v2.procurement.errors.assetQty",
+  assetCost: "v2.procurement.errors.assetCost",
 } as const;
 
 /** Bảng dòng hàng của đơn mua, nằm dưới đầu đơn. */
@@ -37,6 +42,7 @@ export function ProcurementOrderMainSections({
   linesLocked = false,
   itemCodeRequired = false,
   showReceived = false,
+  assetCategories,
   setField,
 }: ProcurementOrderMainSectionsProps) {
   const { t } = useV2Translation();
@@ -54,6 +60,7 @@ export function ProcurementOrderMainSections({
       lockLines={linesLocked}
       itemCodeRequired={itemCodeRequired}
       showReceived={showReceived}
+      assetCategories={assetCategories}
     />
   );
 }

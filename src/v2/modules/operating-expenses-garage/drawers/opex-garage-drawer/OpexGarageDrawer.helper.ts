@@ -1,5 +1,6 @@
 import {
   isAutoCommissionCategory,
+  isAutoDepreciation,
   resolveCostGroup,
   validateOpexAmounts,
   type OperatingExpenseFormValue,
@@ -55,6 +56,7 @@ export const isOpexFormValid = (f: OperatingExpenseFormValue) =>
   !!f.categoryKey &&
   !!f.categoryName.trim() &&
   !isAutoCommissionCategory(f.categoryKey) &&
+  !isAutoDepreciation(f.categoryKey, f.periodYear) &&
   validateOpexAmounts(f.amount, f.ojAmount) === null;
 
 /** Sửa dòng đang lặp (hoặc vừa bật lặp) mà không đổi kỳ thì hỏi phạm vi áp dụng, giống V1. */

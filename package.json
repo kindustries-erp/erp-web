@@ -33,6 +33,7 @@
     "e2e:garage-invoice-offset": "node e2e/garage-invoice-offset.e2e.mjs",
     "e2e:garage-receipt-invoice": "node e2e/garage-receipt-invoice.e2e.mjs",
     "e2e:garage-entry-pair": "node e2e/garage-entry-pair.e2e.mjs",
+    "e2e:fixed-assets": "node e2e/fixed-assets.e2e.mjs",
     "e2e:garage-warehouses": "node e2e/garage-warehouses.e2e.mjs",
     "e2e:tour-check": "node e2e/tour-check.mjs",
     "e2e:garage-invoice-tour": "node e2e/garage-invoice-tour.e2e.mjs",

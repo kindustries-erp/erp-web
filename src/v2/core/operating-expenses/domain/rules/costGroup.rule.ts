@@ -63,6 +63,17 @@ export function resolveCostGroup(categoryKey?: string | null): OpexCostGroup {
   return OpexCostGroup.OPEX;
 }
 
+/** Từ kỳ 01/2027 khấu hao lấy từ sổ tài sản, không nhập tay (giống API). */
+export const DEPRECIATION_CATEGORY_KEY = "KHAU_HAO";
+export const AUTO_DEPRECIATION_FROM_YEAR = 2027;
+
+export const isAutoDepreciation = (
+  key: string | null | undefined,
+  periodYear: number,
+) =>
+  key === DEPRECIATION_CATEGORY_KEY &&
+  periodYear >= AUTO_DEPRECIATION_FROM_YEAR;
+
 /** Danh mục được chọn khi tạo/sửa tay (bỏ hoa hồng tự tính). */
 export const selectableCategoryKeys = (group: OpexCostGroup) =>
   OPEX_CATEGORY_PRESETS[group].filter((k) => !isAutoCommissionCategory(k));

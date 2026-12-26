@@ -39,4 +39,18 @@ export const purchasingGuideEn = {
     ],
     notes: ["This page is read-only. Figures come from purchase orders."],
   },
+  "procurement-orders-erp": {
+    purpose:
+      "One purchase order for every branch, used to buy fixed assets, tools and services.",
+    steps: [
+      "Click “New order”, pick the branch and supplier, then add asset or tool lines.",
+      "Add an “Attached cost” line for delivery or installation so it joins the original cost.",
+      "Confirm the order, issue it to the supplier, then click “Confirm received” on arrival.",
+      "Link the invoice in the Receipt and invoice section once it arrives.",
+    ],
+    notes: [
+      "Each asset received becomes a draft card on the Assets & tools page.",
+      "An order received without an invoice cannot be linked to one unless the receipt is undone.",
+    ],
+  },
 } satisfies HomeGuideMap;

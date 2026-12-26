@@ -41,6 +41,7 @@ export const ACCOUNTING_PROCESS: SectionProcessDef = {
       status: "available",
       cards: [
         { id: "journal-entries-finance", tab: "pending" },
+        { id: "fixed-assets-finance" },
         { id: "opex" },
         { id: "approvals" },
       ],

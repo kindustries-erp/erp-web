@@ -120,7 +120,10 @@ export interface ProcurementApprovalEvent {
 /** Dòng chi tiết dùng chung của PR và PO khi đọc một chứng từ. */
 export interface ProcurementDetailLine {
   id: string;
-  lineType: "GOODS" | "SERVICE" | "EXPENSE";
+  lineType: "GOODS" | "SERVICE" | "EXPENSE" | "ASSET" | "ASSET_COST";
+  /** Loại và nhóm tài sản (chỉ dòng ASSET của đơn mua chung) */
+  assetClass?: "FIXED_ASSET" | "TOOL" | null;
+  assetCategoryId?: string | null;
   itemId?: string | null;
   itemCode?: string | null;
   itemName?: string | null;

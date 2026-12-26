@@ -56,6 +56,8 @@ export const navEn = {
     postingRules: "Posting rules",
     journalV2: "General journal",
     financialStatementsV2: "Financial statements (v2)",
+    procurementOrdersErp: "Company purchase orders",
+    fixedAssets: "Assets & tools",
     erpInventoryMasters: "Inventory Settings",
     erpInventoryUom: "Unit of Measure",
     erpInventoryItemTypes: "Item Types",

@@ -94,6 +94,8 @@ export const v2En: V2Dictionary = {
         accounts: "Chart of Accounts",
         postingRules: "Posting rules",
         financialStatementsV2: "Financial statements (v2)",
+        procurementOrdersErp: "Company purchase orders",
+        fixedAssets: "Assets & tools",
         branchInvoices: "Invoices",
         branchJournal: "General journal",
         branchFinancialStatements: "Financial statements",

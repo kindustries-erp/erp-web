@@ -203,6 +203,16 @@ registerV2ModuleLocale("procurement", {
       goods: "Nhập kho",
       service: "Dịch vụ",
       expense: "Dùng ngay",
+      kinds: {
+        FIXED_ASSET: "Tài sản cố định",
+        TOOL: "Công cụ dụng cụ",
+        ASSET_COST: "Chi phí kèm theo",
+        SERVICE: "Dịch vụ",
+        GOODS: "Nhập kho",
+      },
+      assetCategory: "Nhóm tài sản",
+      assetCategoryPick: "Chọn nhóm",
+      assetCostHint: "Cộng vào giá tài sản",
     },
     errors: {
       neededBeforeRequest: "Ngày cần hàng không được trước ngày đề nghị",
@@ -212,6 +222,8 @@ registerV2ModuleLocale("procurement", {
       itemName: "Dòng hàng thiếu tên",
       itemCode: "Mã hàng bắt buộc",
       qty: "Số lượng phải lớn hơn 0",
+      assetQty: "Số lượng tài sản phải là số nguyên",
+      assetCost: "Chi phí kèm theo cần ít nhất một dòng tài sản",
     },
     drawer: {
       order: "Đơn mua hàng",
@@ -460,6 +472,16 @@ registerV2ModuleLocale("procurement", {
       goods: "Stocked",
       service: "Service",
       expense: "Direct use",
+      kinds: {
+        FIXED_ASSET: "Fixed asset",
+        TOOL: "Tool",
+        ASSET_COST: "Related cost",
+        SERVICE: "Service",
+        GOODS: "Stocked",
+      },
+      assetCategory: "Asset category",
+      assetCategoryPick: "Choose a category",
+      assetCostHint: "Added to the asset cost",
     },
     errors: {
       neededBeforeRequest: "Needed date cannot be before the request date",
@@ -469,6 +491,8 @@ registerV2ModuleLocale("procurement", {
       itemName: "A line is missing its name",
       itemCode: "Item code is required",
       qty: "Quantity must be greater than 0",
+      assetQty: "Asset quantity must be a whole number",
+      assetCost: "A related cost needs at least one asset line",
     },
     drawer: {
       order: "Purchase order",

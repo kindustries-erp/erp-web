@@ -30,5 +30,7 @@ export const V2_BRANCH_SCOPED_PAGES: Readonly<
   "financial-statements-finance": {
     collection: V2ErpResource.JOURNAL_ENTRIES,
   },
+  "procurement-orders-erp": { collection: V2ErpResource.PROCUREMENT_ORDERS },
+  "fixed-assets-finance": { collection: V2ErpResource.FIXED_ASSETS },
   "invoice-debts-finance": { collection: V2ErpResource.INVOICES },
 };

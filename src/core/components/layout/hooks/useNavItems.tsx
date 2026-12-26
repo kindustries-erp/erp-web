@@ -129,6 +129,14 @@ export function useNavItems(): NavSearchItem[] {
     ErpResource.CASH_STATEMENTS,
     ErpAction.READ,
   );
+  const canReadProcurementOrders = useHasPermission(
+    ErpResource.PROCUREMENT_ORDERS,
+    ErpAction.READ,
+  );
+  const canReadFixedAssets = useHasPermission(
+    ErpResource.FIXED_ASSETS,
+    ErpAction.READ,
+  );
   const canReadJournalEntries = useHasPermission(
     ErpResource.JOURNAL_ENTRIES,
     ErpAction.READ,
@@ -143,6 +151,7 @@ export function useNavItems(): NavSearchItem[] {
     canReadDebts ||
     canReadCashflow ||
     canReadJournalEntries ||
+    canReadFixedAssets ||
     canReadAccountingConfigs;
 
   const canReadEmployees = useHasPermission(
@@ -245,6 +254,15 @@ export function useNavItems(): NavSearchItem[] {
         label: t("nav.items.purchasing"),
         section: purchasingSection,
         keywords: ["purchase orders", "don mua hang", "po"],
+        icon: <FileText className="w-4 h-4" />,
+      });
+    }
+    if (canReadProcurementOrders) {
+      items.push({
+        key: "procurement-orders-erp",
+        label: t("nav.items.procurementOrdersErp"),
+        section: purchasingSection,
+        keywords: ["don mua chung", "mua tai san", "ccdc", "purchase order"],
         icon: <FileText className="w-4 h-4" />,
       });
     }
@@ -593,6 +611,22 @@ export function useNavItems(): NavSearchItem[] {
           icon: <FileText className="w-4 h-4" />,
         });
       }
+      if (canReadFixedAssets) {
+        items.push({
+          key: "fixed-assets-finance",
+          label: t("nav.items.fixedAssets"),
+          section: accountingSection,
+          keywords: [
+            "tai san co dinh",
+            "tscd",
+            "ccdc",
+            "cong cu dung cu",
+            "khau hao",
+            "phan bo",
+          ],
+          icon: <Layers className="w-4 h-4" />,
+        });
+      }
       if (canReadAccountingConfigs) {
         items.push({
           key: "posting-rules-finance",
@@ -807,6 +841,8 @@ export function useNavItems(): NavSearchItem[] {
     canReadInvoices,
     canReadBankStatements,
     canReadJournalEntries,
+    canReadProcurementOrders,
+    canReadFixedAssets,
     canReadAccountingConfigs,
     isImpersonating,
     showAccounting,

@@ -94,6 +94,8 @@ export const v2Vi = {
         accounts: "Hệ thống tài khoản",
         postingRules: "Quy tắc hạch toán",
         financialStatementsV2: "Báo cáo tài chính (v2)",
+        procurementOrdersErp: "Đơn mua chung",
+        fixedAssets: "Tài sản & công cụ dụng cụ",
         branchInvoices: "Hóa đơn",
         branchJournal: "Nhật ký chung",
         branchFinancialStatements: "Báo cáo tài chính",

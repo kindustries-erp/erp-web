@@ -103,4 +103,18 @@ export const accountingGuideVi = {
       "Chi nhánh lấy theo chi nhánh đang chọn ở thanh trên cùng.",
     ],
   },
+  "fixed-assets-finance": {
+    purpose:
+      "Theo dõi tài sản cố định và công cụ dụng cụ, tính khấu hao và phân bổ hằng tháng cho từng chi nhánh.",
+    steps: [
+      "Nhận hàng ở Đơn mua chung để có thẻ nháp, hoặc nhập số đầu kỳ cho tài sản cũ.",
+      "Mở thẻ nháp, bấm “Đưa vào dùng” rồi chọn nhóm, số tháng và nơi chịu chi phí.",
+      "Mỗi tháng mở tab Tính hằng tháng, xem trước rồi chốt từng chi nhánh.",
+      "Điều chuyển, đổi giá trị, thanh lý hoặc báo mất làm ngay trên thẻ.",
+    ],
+    notes: [
+      "Bút toán tự sinh và chờ duyệt ở Nhật ký chung.",
+      "Phải chốt lần lượt từng tháng; chỉ bỏ chốt được tháng mới nhất khi bút toán chưa duyệt.",
+    ],
+  },
 } satisfies HomeGuideMap;

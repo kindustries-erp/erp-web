@@ -35,6 +35,9 @@ registerV2ModuleLocale("journalEntries", {
       SERVICE_CASE: "Phiếu dịch vụ",
       PURCHASE_ACCEPTANCE: "Nhận hàng dùng ngay",
       GARAGE_PAYMENT: "Phiếu chi đơn mua",
+      ASSET_RECEIPT: "Nhận tài sản",
+      ASSET_DEPRECIATION: "Khấu hao, phân bổ",
+      ASSET_MOVEMENT: "Biến động tài sản",
       MANUAL: "Nhập tay",
     },
     openSource: "Mở chứng từ nguồn",
@@ -61,6 +64,8 @@ registerV2ModuleLocale("journalEntries", {
         "Phiếu nhập được bù đã có phiếu chi ở sổ không hóa đơn; cần chuyển khoản đã trả sang sổ có hóa đơn",
       ACCRUAL_PRICE_DIFF:
         "Tiền hàng trên hóa đơn khác giá phiếu nhập; phần chênh còn nằm ở tài khoản chờ hóa đơn, cần kiểm tra rồi điều chỉnh",
+      ASSET_PRICE_DIFF:
+        "Tiền trên hóa đơn khác giá trị tài sản đã ghi nhận; lập phiếu đổi giá trị ở thẻ tài sản cho phần chênh",
     },
     books: {
       "1": "Có hóa đơn",
@@ -216,6 +221,9 @@ registerV2ModuleLocale("journalEntries", {
       SERVICE_CASE: "Service order",
       PURCHASE_ACCEPTANCE: "Direct-use receipt",
       GARAGE_PAYMENT: "Purchase order payment",
+      ASSET_RECEIPT: "Asset receipt",
+      ASSET_DEPRECIATION: "Depreciation and allocation",
+      ASSET_MOVEMENT: "Asset movement",
       MANUAL: "Manual",
     },
     openSource: "Open source document",
@@ -242,6 +250,8 @@ registerV2ModuleLocale("journalEntries", {
         "The offset receipt was already paid in the no-invoice book; move the payment to the invoice book",
       ACCRUAL_PRICE_DIFF:
         "The invoiced goods value differs from the receipt cost; the difference stays on the pending-invoice account until it is checked and adjusted",
+      ASSET_PRICE_DIFF:
+        "The invoiced amount differs from the recorded asset value; adjust the value on the asset card for the difference",
     },
     books: {
       "1": "With invoice",
