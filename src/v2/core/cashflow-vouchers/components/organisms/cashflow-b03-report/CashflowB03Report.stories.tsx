@@ -1,4 +1,3 @@
-import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import "../../../cashflow-vouchers.locale";
 import type { CashflowB03ReportData } from "../../../domain/types/cashflowB03.types";
@@ -62,12 +61,8 @@ function ReportStory(props: {
   isError?: boolean;
   empty?: boolean;
 }) {
-  const [year, setYear] = React.useState(2026);
   return (
     <CashflowB03Report
-      year={year}
-      onYearChange={setYear}
-      currentYear={2026}
       report={props.empty ? { ...report, rows: [] } : report}
       isLoading={props.isLoading}
       isError={props.isError}

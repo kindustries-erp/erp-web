@@ -81,10 +81,10 @@ try {
   const page = await uiLogin(desktop);
 
   await step("A1 tab Báo cáo B03 khớp API", page, async () => {
-    await page.goto(`${WEB}/cashflow-management`, {
+    await page.goto(`${WEB}/financial-statements-finance`, {
       waitUntil: "domcontentloaded",
     });
-    await page.getByRole("tab", { name: /Báo cáo B03/ }).click();
+    await page.getByRole("tab", { name: "Lưu chuyển tiền tệ" }).click();
     const row = page.getByTestId("b03-row-70");
     await row.waitFor();
     const last = await row.locator("td").last().innerText();
@@ -140,10 +140,17 @@ try {
         options.some((o) => /B03 22/.test(o)),
       `${options.length} lựa chọn`,
     );
-    await page.keyboard.press("Escape");
+    // Escape mở hộp xác nhận đóng drawer, nên đóng danh sách bằng cách chọn lại mục đang chọn.
+    await page.getByRole("option", { selected: true }).first().click();
+    await page.getByRole("combobox", { name: "Hóa đơn", exact: true }).click();
+    await page.getByRole("option").first().waitFor();
+    const statuses = await page.getByRole("option").allTextContents();
     check(
       "B1 ô Hóa đơn 3 trạng thái",
-      (await page.getByText(/Chưa có HĐ|Có HĐ|Không HĐ/).count()) > 0,
+      ["Có HĐ", "Không HĐ", "Chưa có HĐ"].every((s) =>
+        statuses.some((o) => o.includes(s)),
+      ),
+      statuses.join(" | "),
     );
   });
 
@@ -153,10 +160,9 @@ try {
   });
   const phone = await uiLogin(mobile);
   await step("C1 mobile tab B03 không tràn trang", phone, async () => {
-    await phone.goto(`${WEB}/cashflow-management`, {
+    await phone.goto(`${WEB}/financial-statements-finance?tab=b03`, {
       waitUntil: "domcontentloaded",
     });
-    await phone.getByRole("tab", { name: /Báo cáo B03/ }).click();
     await phone.getByTestId("b03-row-70").waitFor();
     const overflow = await phone.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth + 1,

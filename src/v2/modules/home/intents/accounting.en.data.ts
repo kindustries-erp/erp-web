@@ -89,7 +89,7 @@ export const accountingIntentsEn = {
     steps: [
       "Open “Financial statements (v2)” and choose the year and the book.",
       "Check the “Trial balance”, “Income statement” (B02) and “Balance sheet” (B01) tabs.",
-      "Cash flow statement: open “Statements & cash books”, the “B03 report” tab.",
+      "Cash flow statement: check the “Cash flow” (B03) tab, taken from bank statements and cash books.",
     ],
   },
   "add-account": {

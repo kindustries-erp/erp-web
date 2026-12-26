@@ -38,6 +38,4 @@ export const cashflowManagementKeys = {
   statementGaps: (sourceType: CashflowSourceType, accountId: string) =>
     [...ROOT, "statement-gaps", sourceType, accountId] as const,
   stats: () => [...ROOT, "stats"] as const,
-  b03: (year: number, branchId: string | null) =>
-    [...ROOT, "b03", year, branchId] as const,
 };

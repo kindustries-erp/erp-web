@@ -69,7 +69,7 @@ describe("RolePermissionsMatrix", () => {
         t={(_k, fb) => fb ?? ""}
       />,
     );
-    expect(screen.getByText("Garage & Xưởng dịch vụ")).toBeInTheDocument();
+    expect(screen.getByText("Garage & Dịch vụ")).toBeInTheDocument();
     expect(
       screen.getByText("Tiến độ xưởng Garage (công đoạn, nhật ký, người làm)"),
     ).toBeInTheDocument();

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FALLBACK_RESOURCES } from "../domain/data/fallbackResources.data";
 import type { ResourceItem } from "../domain/entities/permission";
 import {
   arePermissionMapsEqual,
@@ -139,5 +140,35 @@ describe("RoleDrawer.helper — quyền approve/reject", () => {
     expect(areUserIdListsEqual(["u1", "u2"], ["u2", "u1"])).toBe(true);
     expect(areUserIdListsEqual(["u1", "u2"], ["u1", "u3"])).toBe(false);
     expect(areUserIdListsEqual(["u1"], ["u1", "u2"])).toBe(false);
+  });
+});
+
+describe("RoleDrawer.helper — mở và lưu lại vai trò cũ", () => {
+  /** Trích quyền thật của "Kế Toán & Admin" trên erp_demo (2026-12-26). */
+  const perms = [
+    ["attachments", "*"],
+    ["custom_fields", "manage"],
+    ["fixed_assets", "read"],
+    ["fixed_assets", "approve"],
+    ["fixed_assets", "reject"],
+    ["journal_entries", "approve"],
+    ["journal_entries", "reject"],
+    ["garage_customer_care", "update"],
+    ["garage_customers", "read"],
+    ["loans", "read"],
+  ].map(([resource, action]) => ({ resource, action }));
+
+  it("không mất quyền nào, kể cả quyền ma trận không có ô", () => {
+    const map = buildInitialPermissionMap(FALLBACK_RESOURCES, perms);
+    const meta = extractRolePermissionMeta(FALLBACK_RESOURCES, perms);
+    const saved = serializePermissionsMap(map, meta).map(
+      (p) => `${p.resource}|${p.action}`,
+    );
+    for (const { resource, action } of perms) {
+      if (action === "*") continue;
+      expect(saved).toContain(`${resource}|${action}`);
+    }
+    expect(saved).toContain("attachments|delete");
+    expect(new Set(saved).size).toBe(saved.length);
   });
 });

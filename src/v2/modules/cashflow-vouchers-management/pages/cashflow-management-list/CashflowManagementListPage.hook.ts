@@ -15,10 +15,7 @@ import {
   CASHFLOW_MANAGEMENT_TABS,
   type CashflowManagementTab,
 } from "./cashflowManagementList.config";
-import {
-  buildCashflowB03Tab,
-  buildCashflowManagementTabs,
-} from "./CashflowManagementListPage.tabs";
+import { buildCashflowManagementTabs } from "./CashflowManagementListPage.tabs";
 import {
   CASHFLOW_CREATE_RESOURCE,
   type CashflowManagementPanel,
@@ -90,7 +87,7 @@ export function useCashflowManagementListPage() {
   const tabStats = useCashflowTabStatsQuery(allowedTabs.length > 0);
   const refreshStats = useV2InvalidateQueries(cashflowManagementKeys.stats());
 
-  const listTabs = buildCashflowManagementTabs({
+  const tabs = buildCashflowManagementTabs({
     t,
     tabs: allowedTabs,
     columnsBySource,
@@ -106,7 +103,6 @@ export function useCashflowManagementListPage() {
     onQueryChange,
     stats: tabStats.data,
   });
-  const tabs = listTabs.length ? [...listTabs, buildCashflowB03Tab(t)] : [];
 
   const activeTab =
     tabs.find((tab) => tab.key === search.get("tab")) ?? tabs[0];

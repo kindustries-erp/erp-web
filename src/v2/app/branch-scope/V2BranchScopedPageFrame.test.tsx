@@ -1,12 +1,18 @@
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { V2BranchScopedPageFrame } from "./V2BranchScopedPageFrame";
 
 const TESTER = "tester@example.com";
-const auth = vi.hoisted(() => ({ email: "" }));
+const auth = vi.hoisted(() => ({
+  email: "",
+  permissions: [] as { collection: string; actions: string[] }[],
+}));
 vi.mock("@/modules/auth/domain/authStore", () => ({
   useAuthStore: (select: (s: unknown) => unknown) =>
-    select({ profile: { email: auth.email } }),
+    select({
+      profile: { email: auth.email },
+      effectivePermissions: auth.permissions,
+    }),
 }));
 vi.mock("@/v2/shared/components", () => ({
   V2PageBranchScope: (props: {
@@ -32,6 +38,7 @@ const scopeOf = (pageKey: string, email: string) => {
 describe("V2BranchScopedPageFrame", () => {
   beforeEach(() => {
     auth.email = "";
+    auth.permissions = [];
   });
 
   it("Hóa đơn: chỉ admin và tài khoản kiểm thử được về bản toàn công ty", () => {
@@ -46,6 +53,18 @@ describe("V2BranchScopedPageFrame", () => {
 
   it("trang có bản toàn công ty mở theo quyền thì ai cũng được về", () => {
     expect(scopeOf("journal-entries-finance", "user@example.com")).toBe(
+      "journal_entries:true",
+    );
+  });
+
+  it("Báo cáo tài chính: có nhật ký thì khóa theo nhật ký, không thì theo sao kê", () => {
+    auth.permissions = [{ collection: "bank_statements", actions: ["read"] }];
+    expect(scopeOf("financial-statements-finance", "user@example.com")).toBe(
+      "bank_statements:true",
+    );
+    cleanup();
+    auth.permissions.push({ collection: "journal_entries", actions: ["read"] });
+    expect(scopeOf("financial-statements-finance", "user@example.com")).toBe(
       "journal_entries:true",
     );
   });

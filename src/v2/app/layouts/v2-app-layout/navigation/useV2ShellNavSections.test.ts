@@ -225,12 +225,12 @@ describe("useV2ShellNavSections", () => {
     // Menu Garage gom theo nhóm con; trang nằm trong `children` của từng nhóm.
     expect(garage?.items.map((i) => i.id)).toEqual([
       "sub-garage-service",
-      "sub-garage-customers",
-      "sub-garage-accounting",
       "sub-garage-supply",
-      "sub-garage-branch",
+      "sub-garage-money",
+      "sub-garage-books",
+      "branch:PQ01:employees-management",
     ]);
-    const pages = (garage?.items ?? []).flatMap((i) => i.children ?? []);
+    const pages = (garage?.items ?? []).flatMap((i) => i.children ?? [i]);
     const v1Ids = pages.filter((i) => !i.isV2).map((i) => i.id);
     const isBranchItem = (id: string) => id.startsWith("branch:");
     const v2Ids = pages
@@ -247,22 +247,22 @@ describe("useV2ShellNavSections", () => {
       "cases-garage",
       "garage-customer-profiles",
       "garage-customer-care",
-      "cashflow-garage",
       "garage-procurement",
       "garage-stock-vouchers",
       "garage-stock-balances",
       "garage-items",
+      "cashflow-garage",
     ]);
     // Trang dùng chung bảng với kế toán tổng, mở kèm chi nhánh Phổ Quang.
     expect(pages.filter((i) => isBranchItem(i.id)).map((i) => i.href)).toEqual([
-      "/employees-management?branch=PQ01",
+      "/procurement-orders-erp?branch=PQ01",
+      "/cashflow-management?branch=PQ01",
       "/invoices-finance?branch=PQ01",
       "/invoice-debts-finance?branch=PQ01",
-      "/cashflow-management?branch=PQ01",
       "/journal-entries-finance?branch=PQ01",
       "/financial-statements-finance?branch=PQ01",
-      "/procurement-orders-erp?branch=PQ01",
       "/fixed-assets-finance?branch=PQ01",
+      "/employees-management?branch=PQ01",
     ]);
   });
 
@@ -341,7 +341,7 @@ describe("useV2ShellNavSections", () => {
     const daoTri = result.current.find((s) => s.id === "sec-vinfast");
     expect(daoTri?.label).toBe("ĐÀO TRÍ");
     expect(flattenIds(daoTri?.items ?? [])).toEqual([
-      "sub-vinfast-branch",
+      "sub-vinfast-books",
       "branch:ĐT02:journal-entries-finance",
       "branch:ĐT02:financial-statements-finance",
     ]);

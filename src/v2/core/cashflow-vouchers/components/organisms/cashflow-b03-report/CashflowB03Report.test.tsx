@@ -1,28 +1,20 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { CashflowB03ReportData as Report } from "../../../domain/types/cashflowB03.types";
 import { render, screen } from "@testing-library/react";
 
 import "../../../cashflow-vouchers.locale";
 import { CashflowB03Report } from "./CashflowB03Report";
-import { formatB03Amount, b03YearOptions } from "./cashflowB03Format";
+import { formatB03Amount } from "./cashflowB03Format";
 
 const months = (v: number) => Array.from({ length: 12 }, () => v);
 
-const renderReport = (report: Report, onYearChange = vi.fn()) =>
-  render(
-    <CashflowB03Report
-      year={2026}
-      currentYear={2026}
-      onYearChange={onYearChange}
-      report={report}
-    />,
-  );
+const renderReport = (report: Report) =>
+  render(<CashflowB03Report filter={<span>bộ lọc</span>} report={report} />);
 
 describe("CashflowB03Report", () => {
-  it("định dạng: chi trong ngoặc, 0 để trống; năm gần nhất trước", () => {
+  it("định dạng: chi trong ngoặc, 0 để trống", () => {
     expect(formatB03Amount(-1500)).toMatch(/^\(1.500\)$/);
     expect(formatB03Amount(0)).toBe("");
-    expect(b03YearOptions(2026, 3)).toEqual([2026, 2025, 2024]);
   });
 
   it("hiện chỉ tiêu theo nhãn i18n, mã số và số cả năm", async () => {
@@ -69,6 +61,7 @@ describe("CashflowB03Report", () => {
       screen.getByTestId("b03-row-UNCLASSIFIED").textContent,
     ).not.toContain("UNCLASSIFIED");
     expect(screen.getByText(/B03-DNN/)).toBeTruthy();
+    expect(screen.getByText("bộ lọc")).toBeTruthy();
     expect(screen.queryByText("Chưa có số liệu cho năm này")).toBeNull();
   });
 
@@ -92,7 +85,7 @@ describe("CashflowB03Report", () => {
 
 describe("CashflowB03Report trạng thái", () => {
   it("lỗi tải thì báo lỗi, không vẽ bảng", () => {
-    render(<CashflowB03Report year={2026} onYearChange={vi.fn()} isError />);
+    render(<CashflowB03Report isError />);
     expect(screen.getByText("Không tải được báo cáo B03")).toBeTruthy();
   });
 });

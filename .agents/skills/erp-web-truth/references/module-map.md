@@ -30,7 +30,7 @@ Tra module cần sửa ở bảng dưới, rồi đọc `../../modules/<module>/
 | `erp-invoice` | Module tri thức Quản lý Hóa đơn Điện tử & Dashboard Hóa đơn (ERP Invoices & Dashboard) trong erp-web |
 | `erp-suppliers` | Module tri thức Quản lý Đối Tác Kinh Doanh (Khách Hàng & Nhà Cung Cấp / Business Partners) trong erp-web |
 | `file-attachments` | Module web V2 file đính kèm dùng chung - client/hook src/v2/shared/files, organism V2AttachmentsPanel, tab "Tài liệu" ở drawer hóa đơn V2 và… |
-| `financial-statements-finance` | Trang Báo cáo tài chính (v2) /financial-statements-finance - 3 tab cân đối phát sinh, kết quả kinh doanh (B02), cân đối kế toán (B01) theo T… |
+| `financial-statements-finance` | Trang Báo cáo tài chính (v2) /financial-statements-finance - 4 tab cân đối phát sinh, kết quả kinh doanh (B02), cân đối kế toán (B01), lưu c… |
 | `fixed-assets-finance` | Module tri thức Tài sản và công cụ dụng cụ V2 trong erp-web (route /fixed-assets-finance, lõi src/v2/core/fixed-assets, module src/v2/module… |
 | `garage-cases` | Module tri thức Quản lý Vụ việc Dịch vụ Garage & Sửa chữa xe trên erp-web (Frontend) |
 | `garage-customers` | Module Frontend V2 Khách hàng garage (garage-customers, PageKey garage-customer-profiles) và ô SĐT khách dùng trên phiếu tiếp nhận, phiếu dị… |

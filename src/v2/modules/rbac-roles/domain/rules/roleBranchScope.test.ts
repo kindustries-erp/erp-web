@@ -3,6 +3,7 @@ import {
   applyRoleBranchScope,
   areRoleBranchScopesEqual,
   extractRoleBranchScope,
+  uniformRoleBranchScope,
 } from "./roleBranchScope";
 
 describe("phạm vi chi nhánh của vai trò", () => {
@@ -65,5 +66,13 @@ describe("phạm vi chi nhánh của vai trò", () => {
     ).toBe(true);
     expect(areRoleBranchScopesEqual({ invoices: [] }, {})).toBe(true);
     expect(areRoleBranchScopesEqual({ invoices: ["a"] }, {})).toBe(false);
+  });
+
+  it("một phạm vi cho mọi tài nguyên dùng chung bảng, trống là toàn công ty", () => {
+    const scope = uniformRoleBranchScope(["dt"]);
+    expect(scope.fixed_assets).toEqual(["dt"]);
+    expect(scope.procurement_orders).toEqual(["dt"]);
+    expect(scope.garage).toBeUndefined();
+    expect(uniformRoleBranchScope([])).toEqual({});
   });
 });

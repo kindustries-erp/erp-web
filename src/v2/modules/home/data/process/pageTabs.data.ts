@@ -15,6 +15,7 @@ export interface PageTabDef {
   permission?: V2PermissionRequirement;
 }
 
+const journal = { collection: V2ErpResource.JOURNAL_ENTRIES };
 const garageDebts = { collection: V2ErpResource.GARAGE_DEBTS };
 
 /**
@@ -133,16 +134,34 @@ export const PAGE_TABS: Record<string, PageTabDef[]> = {
       fallback: "Sổ quỹ",
       permission: { collection: V2ErpResource.CASH_STATEMENTS },
     },
-    { id: "b03", tab: "b03", fallback: "Báo cáo B03" },
   ],
   "invoice-debts": [
     { id: "debtCustomers", tab: "customers", fallback: "Công nợ khách hàng" },
     { id: "debtSuppliers", tab: "suppliers", fallback: "Công nợ nhà cung cấp" },
   ],
   "financial-statements-finance": [
-    { id: "trialBalance", tab: "trial-balance", fallback: "Cân đối phát sinh" },
-    { id: "b02", tab: "b02", fallback: "Kết quả kinh doanh" },
-    { id: "b01", tab: "b01", fallback: "Cân đối kế toán" },
+    {
+      id: "trialBalance",
+      tab: "trial-balance",
+      fallback: "Cân đối phát sinh",
+      permission: journal,
+    },
+    {
+      id: "b02",
+      tab: "b02",
+      fallback: "Kết quả kinh doanh",
+      permission: journal,
+    },
+    { id: "b01", tab: "b01", fallback: "Cân đối kế toán", permission: journal },
+    {
+      id: "b03",
+      tab: "b03",
+      fallback: "Lưu chuyển tiền tệ (B03)",
+      permission: [
+        { collection: V2ErpResource.BANK_STATEMENTS },
+        { collection: V2ErpResource.CASH_STATEMENTS },
+      ],
+    },
   ],
 };
 

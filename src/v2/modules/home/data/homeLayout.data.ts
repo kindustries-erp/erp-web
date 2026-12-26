@@ -73,27 +73,6 @@ export const HOME_LANES: HomeLaneDef[] = [
     ],
   },
   {
-    id: "sec-garage",
-    tone: "rose",
-    cards: [
-      { id: "garage-customer-profiles", column: "setup" },
-      { id: "cases-garage", column: "request" },
-      { id: "cashflow-garage", column: "process" },
-      { id: "garage-debts-legacy", column: "result" },
-      { id: "garage-customer-care", column: "report" },
-      { id: "garage-items", column: "setup", row: 1 },
-      { id: "garage-procurement", column: "request", row: 1 },
-      { id: "garage-stock-vouchers", column: "process", row: 1 },
-      { id: "garage-stock-balances", column: "result", row: 1 },
-      { id: "garage-opex", column: "report", row: 1 },
-    ],
-  },
-  {
-    id: "sec-vinfast",
-    tone: "teal",
-    cards: [{ id: "vinfast-parts-stock", column: "result" }],
-  },
-  {
     id: "sec-accounting",
     tone: "violet",
     cards: [
@@ -121,6 +100,27 @@ export const HOME_LANES: HomeLaneDef[] = [
       { id: "approvals", column: "process" },
       { id: "admin-dashboard-v2", column: "report" },
     ],
+  },
+  {
+    id: "sec-garage",
+    tone: "rose",
+    cards: [
+      { id: "garage-customer-profiles", column: "setup" },
+      { id: "cases-garage", column: "request" },
+      { id: "cashflow-garage", column: "process" },
+      { id: "garage-debts-legacy", column: "result" },
+      { id: "garage-customer-care", column: "report" },
+      { id: "garage-items", column: "setup", row: 1 },
+      { id: "garage-procurement", column: "request", row: 1 },
+      { id: "garage-stock-vouchers", column: "process", row: 1 },
+      { id: "garage-stock-balances", column: "result", row: 1 },
+      { id: "garage-opex", column: "report", row: 1 },
+    ],
+  },
+  {
+    id: "sec-vinfast",
+    tone: "teal",
+    cards: [{ id: "vinfast-parts-stock", column: "result" }],
   },
   {
     id: "sec-personal",

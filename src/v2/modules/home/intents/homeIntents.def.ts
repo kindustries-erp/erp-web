@@ -68,7 +68,7 @@ export const HOME_INTENT_DEFS: readonly HomeIntentDef[] = [
     status: "available",
     targets: [
       { id: "financial-statements-finance" },
-      { id: "cashflow-management", tab: "b03" },
+      { id: "financial-statements-finance", tab: "b03" },
     ],
   },
   {

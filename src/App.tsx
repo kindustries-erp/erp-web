@@ -161,11 +161,13 @@ const GarageCashflowV2Page = lazy(() =>
 );
 
 /** Sao kê ngân hàng và sổ quỹ (`/cashflow-management`), phân quyền theo bank_statements / cash_statements. */
-const CashflowManagementPage = lazy(() =>
-  import("@/v2/modules/cashflow-vouchers-management").then((m) => ({
-    default: m.CashflowManagementListPage,
+const CashflowManagementRoute = lazy(() =>
+  import("@/v2/app/composition/CashflowManagementRoute").then((m) => ({
+    default: m.CashflowManagementRoute,
   })),
 );
+const redirectCashflow = (path: string) =>
+  redirectAppPath("cashflow-management", path);
 
 /** Tài khoản kiểm thử được xem thêm các trang V2 chỉ admin để chạy E2E (chỉ khi chạy dev). */
 const GARAGE_V2_TEST_EMAILS = ["ai-test-admin@example.com"];
@@ -639,7 +641,9 @@ const PAGE_COMPONENTS: Partial<Record<PageKey, React.ElementType>> = {
   ),
   "audit-logs-v2": () => adminOnly(<AuditLogsV2Page />),
   "admin-dashboard-v2": () => adminOnly(<AdminDashboardV2Page />),
-  "cashflow-management": () => <CashflowManagementPage />,
+  "cashflow-management": () => (
+    <CashflowManagementRoute redirect={redirectCashflow} />
+  ),
   // Mở theo quyền resource garage; trang tự chặn bằng V2PermissionGate
   "cases-garage": () => <GarageCasesV2Page />,
   "garage-opex": () => <GarageOpexRoute redirect={redirectGarageOpex} />,

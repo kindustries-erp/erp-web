@@ -2,6 +2,7 @@ import { V2StandardDrawer } from "@/v2/shared/components/organisms/v2-standard-d
 import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
 import { V2DrawerHistoryTab } from "@/v2/shared/components/molecules/v2-drawer-history-tab";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { RoleTemplatePicker } from "../components/molecules/role-template-picker";
 import { RoleFormSections } from "../components/organisms/role-form";
 import {
   RoleBranchScopeContext,
@@ -58,17 +59,25 @@ export function RoleDrawer(props: RoleDrawerProps) {
         tabs={drawerTabs}
         activeTabKey={state.activeTab}
         onTabChange={state.setActiveTab}
+        mobileRightPanelFirst={state.creating}
         rightPanel={
           state.activeTab === "permissions" ? (
             <div className="flex flex-col w-full">
+              {state.creating && (
+                <RoleTemplatePicker
+                  templateKey={state.template.templateKey}
+                  onTemplateChange={state.template.selectTemplate}
+                  branchOptions={state.branchScopeContext.options}
+                  branchIds={state.template.branchIds}
+                  onBranchChange={state.template.selectBranches}
+                  disabled={state.loading || state.saving}
+                />
+              )}
               <RoleFormSections
                 form={state.form}
                 viewing={state.viewing}
                 errorField={state.errorField}
-                errorMessage={t(
-                  "v2.rbacRoles.form.required",
-                  "Trường này là bắt buộc",
-                )}
+                errorMessage={t("v2.rbacRoles.form.required")}
                 t={t}
                 setField={state.setField}
               />
@@ -135,6 +144,19 @@ export function RoleDrawer(props: RoleDrawerProps) {
           />
         )}
       </V2StandardDrawer>
+      <V2ConfirmModal
+        open={state.template.confirming}
+        onOpenChange={(v) => !v && state.template.cancelReplace()}
+        title={t("v2.rbacRoles.template.overwriteTitle")}
+        message={t("v2.rbacRoles.template.overwriteMessage")}
+        confirmLabel={t("v2.rbacRoles.template.overwriteConfirm")}
+        cancelLabel={t("v2.rbacRoles.template.overwriteCancel")}
+        variant="danger"
+        className="z-[700]"
+        overlayClassName="z-[699]"
+        onConfirm={state.template.confirmReplace}
+        onCancel={state.template.cancelReplace}
+      />
       <V2ConfirmModal
         open={state.showDiscardConfirm}
         onOpenChange={(v) => !v && state.cancelDiscard()}

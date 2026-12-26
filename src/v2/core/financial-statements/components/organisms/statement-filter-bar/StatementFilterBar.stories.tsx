@@ -41,3 +41,8 @@ export const TrialBalance: Story = { args: { showMonth: true } };
 export const Statement: Story = {
   args: { showRegime: true, appliedRegime: "TT133" },
 };
+
+/** B03: chỉ có Năm và Chế độ. */
+export const CashflowStatement: Story = {
+  args: { showRegime: true, showLedger: false, appliedRegime: "TT133" },
+};

@@ -439,16 +439,16 @@ try {
 
   // ===== K4. Báo cáo B03 =====
   await step("K4.1 báo cáo B03", page, async () => {
-    await page.goto(`${WEB}/cashflow-management`, {
+    await page.goto(`${WEB}/financial-statements-finance`, {
       waitUntil: "domcontentloaded",
     });
-    await page.getByRole("tab", { name: /Báo cáo B03/ }).click();
+    await page.getByRole("tab", { name: "Lưu chuyển tiền tệ" }).click();
     await page.getByTestId("b03-row-70").waitFor();
     await shot(
       page,
       "4. Báo cáo B03",
       "Báo cáo lưu chuyển tiền tệ theo tháng",
-      "Tab Báo cáo B03: chỉ tiêu × 12 tháng theo B03-DN (trực tiếp). Số chi trong ngoặc, ô 0 để trống. Chi nhánh theo bộ chọn chi nhánh ở đầu trang.",
+      "Báo cáo tài chính, tab Lưu chuyển tiền tệ: chỉ tiêu × 12 tháng theo B03-DN (trực tiếp). Số chi trong ngoặc, ô 0 để trống. Chi nhánh theo bộ chọn chi nhánh ở đầu trang.",
     );
     await page.getByTestId("b03-row-70").scrollIntoViewIfNeeded();
     await shot(
@@ -466,10 +466,9 @@ try {
   });
   const phone = await uiLogin(mobile);
   await step("K4.2 báo cáo B03 trên điện thoại", phone, async () => {
-    await phone.goto(`${WEB}/cashflow-management`, {
+    await phone.goto(`${WEB}/financial-statements-finance?tab=b03`, {
       waitUntil: "domcontentloaded",
     });
-    await phone.getByRole("tab", { name: /Báo cáo B03/ }).click();
     await phone.getByTestId("b03-row-70").waitFor();
     await shot(
       phone,

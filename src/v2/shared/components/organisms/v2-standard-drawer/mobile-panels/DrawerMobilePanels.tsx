@@ -24,8 +24,28 @@ export const DrawerMobilePanels: React.FC<DrawerMobilePanelsProps> = ({
 }) => {
   const subTabVariant = props.subTabVariant ?? V2TabBarVariant.UNDERLINE;
 
+  const panelFirst = props.mobileRightPanelFirst ?? false;
+  const rightPanel = h.activeRightPanel && !h.activeTabItem?.hideRightPanel && (
+    <V2Stack gap="xs" data-testid="drawer-mobile-stacked-panel">
+      {!panelFirst && (
+        <V2Divider orientation="horizontal" className="bg-border/50" />
+      )}
+      {props.rightTabs && props.rightTabs.length > 0 && (
+        <V2TabBar
+          variant={subTabVariant}
+          tabs={props.rightTabs}
+          activeTabKey={h.activeRightTabKey}
+          onTabChange={h.handleRightTabChange}
+          extra={props.rightTabExtra}
+        />
+      )}
+      {h.activeRightPanel}
+    </V2Stack>
+  );
+
   return (
     <V2Stack gap="sm">
+      {panelFirst && rightPanel}
       <V2Stack gap="xs">
         {props.leftTabs && props.leftTabs.length > 0 && (
           <V2TabBar
@@ -44,21 +64,7 @@ export const DrawerMobilePanels: React.FC<DrawerMobilePanelsProps> = ({
         </div>
       </V2Stack>
 
-      {h.activeRightPanel && !h.activeTabItem?.hideRightPanel && (
-        <V2Stack gap="xs" data-testid="drawer-mobile-stacked-panel">
-          <V2Divider orientation="horizontal" className="bg-border/50" />
-          {props.rightTabs && props.rightTabs.length > 0 && (
-            <V2TabBar
-              variant={subTabVariant}
-              tabs={props.rightTabs}
-              activeTabKey={h.activeRightTabKey}
-              onTabChange={h.handleRightTabChange}
-              extra={props.rightTabExtra}
-            />
-          )}
-          {h.activeRightPanel}
-        </V2Stack>
-      )}
+      {!panelFirst && rightPanel}
 
       {hasRelated && (
         <DrawerRelatedDeck

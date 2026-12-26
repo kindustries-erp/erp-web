@@ -6,7 +6,3 @@ export const formatB03Amount = (value: number): string => {
   const text = formatNumber(Math.abs(value));
   return value < 0 ? `(${text})` : text;
 };
-
-/** Năm chọn được: 5 năm gần nhất tính tới năm hiện tại. */
-export const b03YearOptions = (current: number, count = 5): number[] =>
-  Array.from({ length: count }, (_, i) => current - i);

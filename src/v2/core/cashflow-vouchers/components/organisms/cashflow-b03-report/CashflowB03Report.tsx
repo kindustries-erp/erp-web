@@ -1,29 +1,23 @@
 import * as React from "react";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
-import { V2Combobox } from "@/v2/shared/components/molecules/v2-combobox";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import type { CashflowB03ReportData } from "../../../domain/types/cashflowB03.types";
-import { b03YearOptions } from "./cashflowB03Format";
 import { CashflowB03ReportTable } from "./CashflowB03ReportTable";
 
 export interface CashflowB03ReportProps {
-  year: number;
-  onYearChange: (year: number) => void;
+  /** Bộ lọc (năm, chế độ) do nơi dùng ghép vào, nằm cạnh tiêu đề. */
+  filter?: React.ReactNode;
   report?: CashflowB03ReportData;
   isLoading?: boolean;
   isError?: boolean;
-  /** Năm hiện tại để dựng danh sách năm; mặc định theo đồng hồ máy. */
-  currentYear?: number;
 }
 
-/** Báo cáo B03 theo tháng: chọn năm, bảng chỉ tiêu × tháng và ghi chú. Dữ liệu do nơi dùng truyền vào. */
+/** Báo cáo B03 theo tháng: bộ lọc, bảng chỉ tiêu × tháng và ghi chú. Dữ liệu do nơi dùng truyền vào. */
 export const CashflowB03Report: React.FC<CashflowB03ReportProps> = ({
-  year,
-  onYearChange,
+  filter,
   report,
   isLoading = false,
   isError = false,
-  currentYear = new Date().getFullYear(),
 }) => {
   const { t } = useV2Translation();
   const b = (key: string) => t(`v2.cashflowVouchers.b03.${key}`);
@@ -37,18 +31,7 @@ export const CashflowB03Report: React.FC<CashflowB03ReportProps> = ({
           {b("title")}
           {report?.form ? ` · ${report.form}` : ""}
         </V2Text>
-        <div className="w-32">
-          <V2Combobox
-            aria-label={b("year")}
-            options={b03YearOptions(currentYear).map((y) => ({
-              value: String(y),
-              label: String(y),
-            }))}
-            value={String(year)}
-            onValueChange={(next) => next && onYearChange(Number(next))}
-            searchable={false}
-          />
-        </div>
+        {filter}
       </div>
       {isError ? (
         <V2Text as="p" color="destructive">

@@ -32,7 +32,10 @@ describe("resolveFirstPermittedPage", () => {
     const page = resolveFirstPermittedPage(
       [
         { collection: V2ErpResource.GARAGE, actions: [V2ErpAction.READ] },
-        { collection: V2ErpResource.INVOICES, actions: [V2ErpAction.READ] },
+        {
+          collection: V2ErpResource.GARAGE_ITEMS,
+          actions: [V2ErpAction.READ],
+        },
       ],
       "quy.vn@greenwayauto.vn",
     );
@@ -40,12 +43,23 @@ describe("resolveFirstPermittedPage", () => {
     expect(page).toBe("cases-garage");
   });
 
-  it("tài khoản admin vẫn chọn được mục Garage legacy đứng đầu menu", () => {
+  it("nhóm Kế toán đứng trước Garage nên người có cả hai quyền vào trang Hóa đơn trước", () => {
+    const page = resolveFirstPermittedPage(
+      [
+        { collection: V2ErpResource.GARAGE, actions: [V2ErpAction.READ] },
+        { collection: V2ErpResource.INVOICES, actions: [V2ErpAction.READ] },
+      ],
+      "quy.vn@greenwayauto.vn",
+    );
+    expect(page).toBe("erp-invoices");
+  });
+
+  it("tài khoản admin cũng vào trang Garage V2, mục legacy xếp cuối nhóm", () => {
     const page = resolveFirstPermittedPage(
       [{ collection: V2ErpResource.GARAGE, actions: [V2ErpAction.READ] }],
       "admin@liouni.com",
     );
-    expect(page).toBe("garage-cases-legacy");
+    expect(page).toBe("cases-garage");
   });
 
   it("bỏ qua mục adminOnly đối với tài khoản thường và chọn mục hợp lệ kế tiếp", () => {
