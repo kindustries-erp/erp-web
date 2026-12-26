@@ -28,6 +28,7 @@ export * from "./components/organisms/invoice-link-selection";
 export * from "./components/organisms/invoice-table";
 export * from "./components/organisms/invoice-category-field";
 export * from "./components/organisms/invoice-shape-dashboard";
+export { invoiceOverviewFixture } from "./components/organisms/invoice-shape-dashboard/invoiceShapeDashboard.fixture";
 export * from "./drawers";
 export * from "./drawers/InvoiceShapeDetailDrawer";
 export * from "./drawers/invoiceDrawerTabs.rule";

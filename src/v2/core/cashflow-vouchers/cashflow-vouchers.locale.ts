@@ -5,6 +5,12 @@ import {
   cashflowInvoiceStatusEn,
   cashflowInvoiceStatusVi,
 } from "./locales/cashflowInvoiceStatus.locale";
+import {
+  cashflowOverviewEn,
+  cashflowOverviewVi,
+  cashflowPartnerFlowEn,
+  cashflowPartnerFlowVi,
+} from "./locales/cashflowOverview.locale";
 import { cashflowVouchersEn } from "./locales/cashflowVouchers.en";
 import { cashflowVouchersVi } from "./locales/cashflowVouchers.vi";
 
@@ -14,12 +20,16 @@ registerV2ModuleLocale("cashflowVouchers", {
     ...cashflowVouchersVi,
     ...cashflowAttributeLabels.vi,
     b03: cashflowB03Vi,
+    overview: cashflowOverviewVi,
+    partnerFlow: cashflowPartnerFlowVi,
     invoiceStatus: cashflowInvoiceStatusVi,
   },
   en: {
     ...cashflowVouchersEn,
     ...cashflowAttributeLabels.en,
     b03: cashflowB03En,
+    overview: cashflowOverviewEn,
+    partnerFlow: cashflowPartnerFlowEn,
     invoiceStatus: cashflowInvoiceStatusEn,
   },
 });

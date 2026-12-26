@@ -42,7 +42,7 @@ async function step(name, page, fn) {
     check(name, false, err instanceof Error ? err.message : err);
     // Drawer có thể còn mở: tải lại trang để các bước sau chạy độc lập.
     await page
-      .goto(PAGE_URL, { waitUntil: "domcontentloaded" })
+      .goto(`${PAGE_URL}?tab=bank`, { waitUntil: "domcontentloaded" })
       .catch(() => {});
   }
 }
@@ -279,7 +279,7 @@ const page = await uiLogin(desktop);
 
 try {
   await step("A1 nhập tay BANK qua drawer", page, async () => {
-    await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+    await page.goto(`${PAGE_URL}?tab=bank`, { waitUntil: "domcontentloaded" });
     await page.getByRole("tab", { name: /Sao kê ngân hàng/ }).click();
     await openAction(page, "Tạo giao dịch");
     const drawer = page.getByRole("dialog").last();
@@ -436,7 +436,7 @@ try {
     );
 
     // Mở lại, kiểm tra đúng tệp đó: mọi dòng đã có nên không import được nữa.
-    await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+    await page.goto(`${PAGE_URL}?tab=bank`, { waitUntil: "domcontentloaded" });
     await page.getByRole("tab", { name: /Sổ quỹ/ }).click();
     await openAction(page, "Import sao kê");
     await drawer.getByRole("heading", { name: "Import sổ quỹ" }).waitFor();
@@ -479,13 +479,15 @@ try {
     if (delRes.ok()) importBatchId = null;
     await latest.getByText("Đã hoàn tác", { exact: true }).waitFor();
     check("B5 lịch sử ghi lô đã hoàn tác", true);
-    await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+    await page.goto(`${PAGE_URL}?tab=bank`, { waitUntil: "domcontentloaded" });
   });
 
   await step("G1 hở sao kê, bù, hoàn tác lô bù", page, async () => {
     const drawer = page.getByRole("dialog").last();
     const openCashImport = async () => {
-      await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+      await page.goto(`${PAGE_URL}?tab=bank`, {
+        waitUntil: "domcontentloaded",
+      });
       await page.getByRole("tab", { name: /Sổ quỹ/ }).click();
       await openAction(page, "Import sao kê");
       await drawer.getByRole("heading", { name: "Import sổ quỹ" }).waitFor();
@@ -529,7 +531,7 @@ try {
     await hole.first().waitFor();
     await shot(page, "G4-history");
     check("G4 hoàn tác lô bù thì cảnh báo hiện lại", undone.ok());
-    await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+    await page.goto(`${PAGE_URL}?tab=bank`, { waitUntil: "domcontentloaded" });
   });
 
   await step("C1 xuất Excel Theo kỳ (BANK)", page, async () => {
@@ -588,7 +590,7 @@ try {
   });
 
   await step("C4 xuất Excel Theo filter hiện tại", page, async () => {
-    await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+    await page.goto(`${PAGE_URL}?tab=bank`, { waitUntil: "domcontentloaded" });
     await page.getByRole("tab", { name: /Sao kê ngân hàng/ }).click();
     const box = page
       .getByPlaceholder("Tìm diễn giải, mã giao dịch, đối tác")
@@ -646,7 +648,7 @@ try {
     });
     const m = await uiLogin(mobile);
     try {
-      await m.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+      await m.goto(`${PAGE_URL}?tab=bank`, { waitUntil: "domcontentloaded" });
       await m.getByTestId("cashflow-actions-menu").waitFor();
       const overflow = { page: await overflowX(m) };
       for (const [key, button, heading] of [

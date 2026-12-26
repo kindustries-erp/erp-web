@@ -1,10 +1,8 @@
-import * as React from "react";
 import { ArrowDownLeft, ArrowUpRight, LayoutGrid } from "lucide-react";
-import type { V2ModuleTab } from "@/v2/shared/components";
+import { V2_PERIOD_PARAM, type V2ModuleTab } from "@/v2/shared/components";
 import type { V2StatsResponse } from "@/v2/shared/types/v2-stats";
 import {
   InvoiceExcludedNote,
-  InvoiceShapeDashboard,
   buildInvoiceColumns,
   buildInvoiceRowActions,
   isInvoiceView,
@@ -18,8 +16,8 @@ import {
 import { useV2MiniViewStore } from "@/v2/shared/stores/useV2MiniViewStore";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { createInvoiceFetchOptions } from "../api/queries/useInvoiceColumnOptions";
-import { useInvoiceDashboardQuery } from "../api/queries/useInvoiceDashboardQuery";
 import { useInvoiceList } from "../api/queries/useInvoiceShapeQuery";
+import { InvoiceOverviewTab } from "./InvoiceOverviewTab";
 import {
   buildInvoiceDirectionChipStats,
   buildInvoiceOverviewChipStats,
@@ -27,19 +25,6 @@ import {
 import { getListFilters, invoiceTableId } from "./InvoiceShapePage.constants";
 import type { InvoiceShapePageState } from "./InvoiceShapePage.hook";
 import { buildInvoiceBulkActions } from "./invoiceBulkActions";
-
-/** Tab Tổng quan gắn query dữ liệu dashboard của module */
-const InvoicesDashboardTab: React.FC = () => {
-  const { data, isLoading, isError, refetch } = useInvoiceDashboardQuery();
-  return (
-    <InvoiceShapeDashboard
-      data={data}
-      isLoading={isLoading}
-      isError={isError}
-      onRetry={() => void refetch()}
-    />
-  );
-};
 
 const buildListTab = (
   state: InvoiceShapePageState,
@@ -68,6 +53,7 @@ const buildListTab = (
     onDownloadPdf,
     setDeleteTarget,
     openConfig,
+    listResetKey,
   } = state;
 
   const listFilter = listFilters[direction];
@@ -116,7 +102,7 @@ const buildListTab = (
     tone: direction === "IN" ? "warning" : "success",
     ...buildInvoiceDirectionChipStats(direction, stats, t),
     kind: "list",
-    resetKey: listFilter,
+    resetKey: `${listFilter}:${listResetKey(direction.toLowerCase())}`,
     initialQuery: { pageSize: 20 },
     useData: (query) => {
       const { excluded, ...data } = useInvoiceList(
@@ -196,7 +182,8 @@ export const buildInvoiceTabs = (
     tone: "neutral",
     ...buildInvoiceOverviewChipStats(stats, state.t),
     kind: "dashboard",
-    content: <InvoicesDashboardTab />,
+    sharedParams: [V2_PERIOD_PARAM],
+    content: <InvoiceOverviewTab onOpenList={state.openList} />,
   },
   buildListTab(
     state,

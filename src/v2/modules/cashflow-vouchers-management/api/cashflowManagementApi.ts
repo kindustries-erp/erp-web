@@ -31,7 +31,7 @@ const json = (record: object) =>
 /** Query bảng V2 + bộ lọc ngoài bảng → tham số list. Khóa cột của bảng trùng khóa API. */
 export const toCashflowManagementListParams = (
   query: V2TableQuery,
-  filter: CashflowManagementListFilter,
+  filter: Partial<CashflowManagementListFilter>,
 ) => ({
   page: query.page,
   pageSize: query.pageSize,

@@ -17,6 +17,8 @@ export interface V2ProgressProps {
   /** 0–100. Bỏ trống nghĩa là chưa biết tiến độ (thanh nhấp nháy) */
   value?: number;
   tone?: V2ProgressTone;
+  /** Màu thanh cụ thể (bảng màu biểu đồ), thay cho `tone` */
+  color?: string;
   /** Nhãn hiển thị phía trên thanh (đã dịch) */
   label?: string;
   /** Hiện phần trăm bên phải nhãn */

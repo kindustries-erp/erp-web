@@ -1,75 +1,71 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
-  buildInvoiceDashboard,
-  toMillion,
-  toPartnerShare,
+  buildInvoiceMonthSeries,
+  buildInvoicePartnerItems,
+  toInvoiceKpis,
 } from "./invoiceDashboard.logic";
 
-const partner = (name: string, out: number) => ({
-  taxCode: name,
-  partnerName: name,
-  totalInAmount: 0,
-  totalOutAmount: out,
-  payableAmount: 0,
-  receivableAmount: 0,
+const flow = (preVat: number, vat = 0) => ({
+  count: 1,
+  preVat,
+  vat,
+  total: preVat + vat,
 });
 
-describe("buildInvoiceDashboard", () => {
-  it("derives KPIs from pre-VAT and total amounts", () => {
-    const view = buildInvoiceDashboard({
-      out: { monthTotal: 1_100, monthPreVat: 1_000 },
-      in: { monthTotal: 550, monthPreVat: 500 },
-      trend: [],
-      partners: [],
-    });
-    expect(view.kpis).toEqual({
+describe("toInvoiceKpis", () => {
+  it("bán ra lấy từ OUT, mua vào lấy từ IN", () => {
+    expect(toInvoiceKpis({ out: flow(1_000, 80), in: flow(300, 24) })).toEqual({
       sales: 1_000,
-      purchases: 500,
-      vatOut: 100,
-      vatNet: 50,
+      purchases: 300,
+      margin: 700,
+      vatOut: 80,
+      vatIn: 24,
+      vatNet: 56,
     });
   });
+});
 
-  it("builds cash and VAT series aligned with the trend labels", () => {
-    const view = buildInvoiceDashboard({
-      out: { monthTotal: 0, monthPreVat: 0 },
-      in: { monthTotal: 0, monthPreVat: 0 },
-      trend: [
-        { label: "2026-01", cashIn: 1, cashOut: 2, vatIn: 3, vatOut: 4 },
-        { label: "2026-02", cashIn: 5, cashOut: 6 },
-      ],
-      partners: [],
-    });
-    expect(view.labels).toEqual(["2026-01", "2026-02"]);
-    expect(view.cashSeries.map((s) => s.data)).toEqual([
-      [1, 5],
-      [2, 6],
-    ]);
-    expect(view.vatSeries.map((s) => s.data)).toEqual([
-      [3, 0],
-      [4, 0],
+describe("buildInvoiceMonthSeries", () => {
+  it("nhãn Bán ra đi với số OUT, Mua vào đi với số IN", () => {
+    const series = buildInvoiceMonthSeries(
+      [{ month: "2026-12", out: flow(9), in: flow(4) }],
+      "preVat",
+      { out: "Bán ra", in: "Mua vào" },
+      { in: "green", out: "orange" },
+    );
+    expect(series.map((s) => [s.label, s.data[0], s.color])).toEqual([
+      ["Bán ra", 9, "green"],
+      ["Mua vào", 4, "orange"],
     ]);
   });
 });
 
-describe("toPartnerShare", () => {
-  it("keeps the top partners by outgoing amount with their share", () => {
-    const result = toPartnerShare([
-      partner("A", 100),
-      partner("B", 300),
-      partner("C", 600),
-    ]);
-    expect(result.labels).toEqual(["C", "B", "A"]);
-    expect(result.share).toEqual([60, 30, 10]);
+describe("buildInvoicePartnerItems", () => {
+  const labels = { unnamed: "Không có tên", others: "Còn lại" };
+
+  it("dòng có tên hoặc MST thì bấm được, phần còn lại màu xám ở cuối", () => {
+    const onOpen = vi.fn();
+    const partner = { taxCode: "01", name: "A", count: 1, amount: 5 };
+    const items = buildInvoicePartnerItems(
+      {
+        items: [partner, { taxCode: null, name: null, count: 1, amount: 2 }],
+        others: 3,
+      },
+      labels,
+      onOpen,
+    );
+    items[0].onSelect?.();
+    expect(onOpen).toHaveBeenCalledWith(partner);
+    expect(items[1]).toMatchObject({
+      label: "Không có tên",
+      onSelect: undefined,
+    });
+    expect(items[2]).toMatchObject({ label: "Còn lại", value: 3, muted: true });
   });
 
-  it("returns zero shares when nothing was sold", () => {
-    expect(toPartnerShare([partner("A", 0)]).share).toEqual([0]);
-  });
-});
-
-describe("toMillion", () => {
-  it("converts VND to whole millions", () => {
-    expect(toMillion(3_390_400_000)).toBe(3_390);
+  it("không còn phần dư thì không thêm dòng", () => {
+    expect(
+      buildInvoicePartnerItems({ items: [], others: 0 }, labels, vi.fn()),
+    ).toEqual([]);
   });
 });

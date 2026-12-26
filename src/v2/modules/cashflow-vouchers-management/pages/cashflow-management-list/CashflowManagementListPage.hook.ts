@@ -3,6 +3,7 @@ import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
 import { useV2PermissionChecker } from "@/v2/shared/hooks/useV2HasPermission";
+import { useV2TabDrill } from "@/v2/shared/hooks/useV2TabDrill";
 import { useV2SearchParams } from "@/v2/shared/hooks/useV2SearchParams";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
@@ -13,9 +14,15 @@ import { cashflowManagementKeys } from "../../api/queries/cashflowManagementKeys
 import { useCashflowTabStatsQuery } from "../../api/queries/useCashflowManagementQueries";
 import {
   CASHFLOW_MANAGEMENT_TABS,
+  defaultCashflowTab,
   type CashflowManagementTab,
 } from "./cashflowManagementList.config";
+import {
+  buildCashflowOverviewTab,
+  buildCashflowPartnersTab,
+} from "./CashflowManagementListPage.dashboards";
 import { buildCashflowManagementTabs } from "./CashflowManagementListPage.tabs";
+import { buildCashflowOverviewHandlers } from "./cashflowOverviewDrill";
 import {
   CASHFLOW_CREATE_RESOURCE,
   type CashflowManagementPanel,
@@ -32,6 +39,8 @@ export function useCashflowManagementListPage() {
   const can = useV2PermissionChecker();
   const showToast = useV2ToastStore((s) => s.showToast);
   const search = useV2SearchParams();
+  const tabDrill = useV2TabDrill();
+  const [defaultTab] = React.useState(() => defaultCashflowTab(search));
   const drawer = useCashflowManagementDrawerState();
   const { openDetail } = drawer;
   const [panel, setPanel] = React.useState<CashflowManagementPanel | null>(
@@ -87,7 +96,7 @@ export function useCashflowManagementListPage() {
   const tabStats = useCashflowTabStatsQuery(allowedTabs.length > 0);
   const refreshStats = useV2InvalidateQueries(cashflowManagementKeys.stats());
 
-  const tabs = buildCashflowManagementTabs({
+  const listTabs = buildCashflowManagementTabs({
     t,
     tabs: allowedTabs,
     columnsBySource,
@@ -96,16 +105,34 @@ export function useCashflowManagementListPage() {
     onSelectionChange,
     onCompare: setCompareIds,
     accountOf: (tab) => search.get(tab.accountParam),
-    resetKeyOf: (tab) => String(resets[tab.key]),
+    resetKeyOf: (tab) => `${resets[tab.key]}:${tabDrill.resetKeyOf(tab.key)}`,
     selectAccount,
     openDetail,
     onListError,
     onQueryChange,
     stats: tabStats.data,
   });
+  const tabs = listTabs.length
+    ? [
+        buildCashflowOverviewTab(t, {
+          sources: allowedTabs.map((tab) => tab.sourceType),
+          buildHandlers: (period) =>
+            buildCashflowOverviewHandlers(
+              allowedTabs,
+              tabDrill.drill,
+              openDetail,
+              period,
+            ),
+        }),
+        ...listTabs,
+        buildCashflowPartnersTab(t, openDetail),
+      ]
+    : [];
 
   const activeTab =
-    tabs.find((tab) => tab.key === search.get("tab")) ?? tabs[0];
+    tabs.find((tab) => tab.key === search.get("tab")) ??
+    tabs.find((tab) => tab.key === defaultTab) ??
+    tabs[0];
   const activeConfig = CASHFLOW_MANAGEMENT_TABS.find(
     (tab) => tab.key === activeTab?.key,
   );
@@ -133,6 +160,9 @@ export function useCashflowManagementListPage() {
   return {
     t,
     tabs,
+    defaultTab: tabs.some((tab) => tab.key === defaultTab)
+      ? defaultTab
+      : tabs[0]?.key,
     drawer,
     actions,
     refreshStats,

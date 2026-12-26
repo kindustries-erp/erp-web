@@ -278,6 +278,18 @@ export const v2En: V2Dictionary = {
       defaultCancel: "Cancel",
       processing: "Processing...",
     },
+    periodBar: {
+      ariaLabel: "Choose period",
+      select: "Period",
+      month: "Month",
+      quarter: "Quarter",
+      year: "Year",
+      monthLabel: "{{month}}/{{year}}",
+      quarterLabel: "Q{{quarter}} {{year}}",
+      yearLabel: "{{year}}",
+      compare: "{{percent}} vs {{from}}–{{to}}",
+      noCompare: "No earlier figures to compare",
+    },
     periodPicker: {
       ariaLabel: "Choose period unit",
       week: "Week",

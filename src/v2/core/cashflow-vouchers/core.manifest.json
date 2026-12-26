@@ -9,6 +9,9 @@
     "types": "cashflowVoucher.types",
     "statusRules": "cashflowStatus.rule",
     "qrRules": "cashflowVoucherQr.rule",
-    "partnerRules": "cashflowPartner.rule"
+    "partnerRules": "cashflowPartner.rule",
+    "overviewRules": "cashflowOverview.rule",
+    "overviewTypes": "cashflowOverview.types",
+    "partnerFlowTypes": "cashflowPartnerFlow.types"
   }
 }

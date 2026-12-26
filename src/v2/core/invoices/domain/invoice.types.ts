@@ -310,35 +310,42 @@ export interface InvoiceColumnOptionsResponseDto {
   pagination: V2PaginationMeta;
 }
 
-export interface InvoiceStatsDto {
-  monthTotal: number;
-  monthPreVat: number;
-}
-
-export interface InvoiceCashTrendDto {
-  label: string;
-  cashIn: number;
-  cashOut: number;
-  vatIn?: number;
-  vatOut?: number;
-}
-
-export interface InvoiceDashboardStatsDto {
-  cashTrend: InvoiceCashTrendDto[];
-}
-
-export interface InvoiceDashboardPartnerDto {
-  taxCode: string;
-  partnerName: string;
-  totalInAmount: number;
-  totalOutAmount: number;
-  payableAmount: number;
-  receivableAmount: number;
-}
-
-export interface InvoiceDashboardPartnersDto {
-  items: InvoiceDashboardPartnerDto[];
+export interface InvoiceOverviewFlow {
+  count: number;
+  /** Tiền trước thuế */
+  preVat: number;
+  vat: number;
   total: number;
+}
+
+export interface InvoiceOverviewTotals {
+  /** Bán ra */
+  out: InvoiceOverviewFlow;
+  /** Mua vào */
+  in: InvoiceOverviewFlow;
+}
+
+export interface InvoiceOverviewPartner {
+  taxCode: string | null;
+  name: string | null;
+  count: number;
+  amount: number;
+}
+
+export interface InvoiceOverviewPartners {
+  items: InvoiceOverviewPartner[];
+  /** Phần của các đối tác ngoài danh sách */
+  others: number;
+}
+
+/** `GET /api/v2/invoices/overview` */
+export interface InvoiceOverviewDto {
+  totals: InvoiceOverviewTotals;
+  compare: InvoiceOverviewTotals | null;
+  /** 12 tháng gần nhất, cũ trước mới sau */
+  months: (InvoiceOverviewTotals & { month: string })[];
+  customers: InvoiceOverviewPartners;
+  suppliers: InvoiceOverviewPartners;
 }
 
 export interface UpdateInvoicePayload {

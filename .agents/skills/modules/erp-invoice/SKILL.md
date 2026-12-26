@@ -449,7 +449,7 @@ bun run lint:check
 ### 7.2. Dữ liệu, Chi nhánh & API V2
 - **Client**: `src/v2/modules/invoices-finance/api/financeInvoiceV2Api.ts` (`v2HttpClient`, không import từ `@/modules`).
 - **Endpoints V2 đang dùng**: `GET /api/v2/invoices` (list), `GET /api/v2/invoices/column-options` (`ColumnOptionsInvoiceQueryDto`), `GET/PATCH/DELETE /api/v2/invoices/:id` (chi tiết, cập nhật `branchIds`/`notes`, xóa hóa đơn nháp), và **`GET /api/v2/branches`** (`listBranches` + `useInvoiceBranchesQuery`) thay hoàn toàn danh sách mẫu `BRANCHES` trước đây cho cột Chi nhánh, filter `branchIds` và select box trong Detail Drawer.
-- **Endpoints V1 còn lại**: `GET /api/v1/erp-invoices/stats`, `/dashboard/stats`, `/dashboard/partners`, tải XML/PDF gốc qua `getLegacyDownloadUrl` & `downloadAttachmentsZip`.
+- **Endpoints V1 còn lại**: tải XML/PDF gốc qua `getLegacyDownloadUrl` & `downloadAttachmentsZip`.
 - **Cấn trừ hóa đơn V2**: đi qua `/api/v2/netoff-flow-finance` (`api/invoiceNetoffApi.ts`): cấn bằng `POST allocations` + `Idempotency-Key`; drawer có tab "Cấn trừ" (`InvoiceDrawerWithNetoff` truyền `netoffContent` vào core, danh sách `InvoiceNetoffList`, bỏ cấn có xác nhận, ẩn khi API trả 403). Modal chọn dòng tiền nhận `maxTotal` = số còn phải cấn; chọn lại dòng đã cấn là cộng thêm. Cần quyền sửa sao kê/sổ quỹ và xem hóa đơn. Danh sách giao dịch và gợi ý trong modal vẫn đọc API V1.
 - **Tham số list (`invoiceQueryAdapter.ts`)**: hỗ trợ `direction`, `sort=-key,key`, `date_ranges`, `column_operators`, `column_filters` (bao gồm `branchIds`), `column_search`, `summary_keys`.
 - **Dữ liệu mẫu (`api/sampleMode.ts`, `isInvoiceSampleMode`)**: chỉ dùng khi `MODE=test` hoặc chạy Storybook (`.storybook/main.ts` đặt `VITE_STORYBOOK`). `VITE_API_BASE_URL` rỗng là bản deploy gọi API cùng địa chỉ, không phải chế độ mẫu. Lỗi API thật không tự fallback dữ liệu mẫu.
@@ -566,3 +566,10 @@ Plan: `erp-api/.agents/plans/einvoice-drafts-finance/implementation_plan.md`. AP
 
 - `V2LinkPickerModal` nhận `searchPlaceholder` và bật ô tìm trên bảng. Hóa đơn tìm theo số, đối tác, MST; đơn mua và đơn bán tìm theo số hoặc đối tác. Từ khóa đổi thì về trang 1.
 - `InvoiceDirectionBadge` (`core/invoices/components/molecules`): đầu vào nền vàng mũi tên vào, đầu ra viền xanh lá mũi tên ra. Dùng nhãn này ở mọi chỗ hiện chiều hóa đơn.
+
+## Tổng quan hóa đơn V2 (2026-12-26, KINDU-6440)
+
+- `InvoiceShapeDashboard` (core) + `pages/InvoiceOverviewTab.tsx`, đọc `GET /api/v2/invoices/overview` theo kỳ `?period=`. Không còn gọi API thống kê V1.
+- `OUT` là bán ra, `IN` là mua vào (bản cũ hiển thị ngược nhãn). Mọi tiền là trước thuế trừ thẻ và biểu đồ VAT.
+- Bấm cột tháng mở `tab=in|out` lọc `invoiceDate` trọn tháng. Bấm đối tác lọc cột MST; không có MST thì tìm theo tên.
+- E2E chỉ đọc: `bun run e2e:finance-overview-v2`.

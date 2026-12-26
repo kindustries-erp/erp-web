@@ -111,6 +111,7 @@
     "e2e:garage-debts-v2-groupby": "node e2e/garage-debts-v2-groupby.e2e.mjs",
     "e2e:garage-debt-diagnosis": "node e2e/garage-debt-diagnosis.e2e.mjs",
     "e2e:cashflow-management-v2": "node e2e/cashflow-management-v2.e2e.mjs",
+    "e2e:finance-overview-v2": "node e2e/finance-overview-v2.e2e.mjs",
     "e2e:cashflow-b03": "node e2e/cashflow-b03-money-books.e2e.mjs",
     "e2e:cashflow-b03-guide": "node e2e/cashflow-b03-guide.e2e.mjs",
     "e2e:financial-statements-guide": "node e2e/financial-statements-guide.e2e.mjs",

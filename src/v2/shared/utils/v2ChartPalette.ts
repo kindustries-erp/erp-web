@@ -24,6 +24,12 @@ export const getV2SeriesColor = (index: number, mode: V2ChartMode): string => {
   return color;
 };
 
+/** Hai chiều tiền: xanh lá cho bán ra / tiền vào, cam cho mua vào / tiền ra. */
+export const v2FlowColors = (mode: V2ChartMode) => ({
+  in: V2_CHART_SERIES[mode][1] as string,
+  out: V2_CHART_SERIES[mode][0] as string,
+});
+
 export interface V2CappableSeries {
   key: string;
   label: string;

@@ -14,6 +14,11 @@ const api = vi.hoisted(() => ({
   stats: vi.fn(),
 }));
 
+const overviewApi = vi.hoisted(() => ({
+  overview: vi.fn(),
+  partners: vi.fn(),
+}));
+
 // Factory không import module khác (tránh vòng import với authStore làm treo vitest)
 vi.mock("@/modules/auth/domain/authStore", () => ({
   useAuthStore: (selector?: (s: object) => unknown) => {
@@ -31,6 +36,17 @@ vi.mock("../../api/queries/useCashflowBranchOptionsQuery", () => ({
   useCashflowBranchOptionsQuery: () => ({ data: [] }),
 }));
 
+vi.mock("../../api/cashflowOverviewApi", () => ({
+  cashflowOverviewApi: overviewApi,
+}));
+vi.mock("react-chartjs-2", () => ({
+  Chart: () => null,
+  Line: () => null,
+  Bar: () => null,
+  Doughnut: () => null,
+}));
+
+import { cashflowOverviewFixture } from "@/v2/core/cashflow-vouchers";
 import { CashflowManagementListPage } from "./CashflowManagementListPage";
 
 const renderPage = () =>
@@ -51,6 +67,7 @@ describe("CashflowManagementListPage", () => {
   beforeEach(() => {
     window.history.replaceState({}, "", "/cashflow-management");
     api.list.mockReset().mockResolvedValue({ items: [], total: 0 });
+    overviewApi.overview.mockReset().mockResolvedValue(cashflowOverviewFixture);
     api.bankAccounts.mockResolvedValue([]);
     api.cashBooks.mockResolvedValue([]);
     api.stats.mockResolvedValue({
@@ -79,6 +96,7 @@ describe("CashflowManagementListPage", () => {
 
   it("chỉ có quyền sổ quỹ thì chỉ tải sổ quỹ", async () => {
     allow("cash_statements");
+    window.history.replaceState({}, "", "/cashflow-management?tab=cash");
     renderPage();
     await waitFor(() => expect(api.list).toHaveBeenCalled());
     expect(api.list.mock.calls[0][1]).toEqual({
@@ -88,6 +106,19 @@ describe("CashflowManagementListPage", () => {
     expect(
       screen.queryByText(/Sao kê ngân hàng|Bank statements/),
     ).not.toBeInTheDocument();
+  });
+
+  it("mở trang vào Tổng quan, chưa tải bảng; bấm mục đích mở bảng đã lọc", async () => {
+    allow("bank_statements", "cash_statements");
+    renderPage();
+    const salary = await screen.findByRole("button", { name: /^Lương/ });
+    expect(api.list).not.toHaveBeenCalled();
+    await userEvent.click(salary);
+    await waitFor(() => expect(api.list).toHaveBeenCalled());
+    const [query, filter] = api.list.mock.calls[0];
+    expect(query.columnFilters).toEqual({ cashflowPurpose: ["SALARY"] });
+    expect(filter.sourceType).toBe("BANK");
+    expect(new URLSearchParams(window.location.search).get("tab")).toBe("bank");
   });
 
   it("tài khoản trên URL được đưa vào bộ lọc tab ngân hàng", async () => {

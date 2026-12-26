@@ -157,7 +157,7 @@ const row = page
 try {
   await step("A1 trang có 2 tab và dòng dữ liệu", page, async () => {
     const wait = listResponse(page);
-    await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+    await page.goto(`${PAGE_URL}?tab=bank`, { waitUntil: "domcontentloaded" });
     await wait;
     await page.getByRole("tab", { name: /Sao kê ngân hàng/ }).waitFor();
     await page.getByRole("tab", { name: /Sổ quỹ/ }).waitFor();
@@ -269,7 +269,7 @@ try {
   });
 
   await step("C2 bảng hiện hóa đơn đã link", page, async () => {
-    await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+    await page.goto(`${PAGE_URL}?tab=bank`, { waitUntil: "domcontentloaded" });
     await page.locator("tbody tr").first().waitFor();
     const box = page.getByPlaceholder("Tìm diễn giải, mã giao dịch, đối tác");
     await box.first().fill(target.referenceNumber);
@@ -320,7 +320,7 @@ try {
   const m = await uiLogin(mobile);
   await step("G1 mobile: trang và drawer", m, async () => {
     const wait = listResponse(m);
-    await m.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+    await m.goto(`${PAGE_URL}?tab=bank`, { waitUntil: "domcontentloaded" });
     await wait;
     await m.waitForTimeout(800);
     const pageOverflow = await overflowX(m);

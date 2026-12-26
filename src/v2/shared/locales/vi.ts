@@ -278,6 +278,18 @@ export const v2Vi = {
       defaultCancel: "Hủy",
       processing: "Đang xử lý...",
     },
+    periodBar: {
+      ariaLabel: "Chọn kỳ xem",
+      select: "Kỳ",
+      month: "Tháng",
+      quarter: "Quý",
+      year: "Năm",
+      monthLabel: "Tháng {{month}}/{{year}}",
+      quarterLabel: "Quý {{quarter}}/{{year}}",
+      yearLabel: "Năm {{year}}",
+      compare: "{{percent}} so với {{from}}–{{to}}",
+      noCompare: "Kỳ trước chưa có số để so",
+    },
     periodPicker: {
       ariaLabel: "Chọn đơn vị kỳ",
       week: "Tuần",

@@ -22,6 +22,7 @@ const clamp = (value: number) => Math.min(100, Math.max(0, value));
 export const V2Progress: React.FC<V2ProgressProps> = ({
   value,
   tone = "primary",
+  color,
   label,
   showValue = false,
   size = V2ProgressSize.DEFAULT,
@@ -44,11 +45,18 @@ export const V2Progress: React.FC<V2ProgressProps> = ({
         value={percent ?? 100}
         aria-label={label}
         data-size={size}
+        style={
+          color
+            ? ({ "--v2-progress-color": color } as React.CSSProperties)
+            : undefined
+        }
         className={cn(
           size === V2ProgressSize.HAIRLINE && "h-[2px] rounded-none bg-border",
         )}
         indicatorClassName={cn(
-          V2_TONE_FILL_CLASS[TONE[tone]],
+          color
+            ? "bg-[var(--v2-progress-color)]"
+            : V2_TONE_FILL_CLASS[TONE[tone]],
           size === V2ProgressSize.HAIRLINE &&
             "duration-150 ease-out motion-reduce:transition-none",
           !known && "animate-pulse",

@@ -8,7 +8,7 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 ## 1. Phạm vi
 
 - Trang `/cashflow-management` (trước là `/cashflow-management-v2`), ai có quyền đọc `bank_statements` hoặc `cash_statements` đều thấy; nút tạo/sửa theo quyền từng nguồn. Trang V1 cũ đổi thành `/cashflow-legacy`, chỉ `admin@` và `admin-*@liouni.com`. Menu mục KẾ TOÁN "Sao kê & sổ quỹ".
-- Chưa có (đợt sau): hạch toán, tab Tổng quan, danh mục tài khoản/sổ quỹ, link từ phía hóa đơn, gắn phiếu garage, sửa category.
+- Chưa có (đợt sau): hạch toán, danh mục tài khoản/sổ quỹ, link từ phía hóa đơn, gắn phiếu garage, sửa category.
 - Không gọi API `bank-transactions-core`.
 
 ## 2. Cấu trúc
@@ -22,7 +22,7 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 
 - Tab theo quyền `BANK_STATEMENTS` / `CASH_STATEMENTS`; sửa và link cần quyền UPDATE theo nguồn của dòng.
 - Cột Số tiền: một cột có dấu `signedAmount` (`buildCashflowAmountColumns` của lõi, dùng chung với phiếu thu chi garage), tổng là Thu − Chi; không còn cột Thu / Chi riêng.
-- URL: `?tab=bank|cash`, `?bankAccount=`, `?cashBook=`, `?open=<id>`.
+- URL: `?tab=overview|bank|cash|partners`, `?period=` (kỳ của Tổng quan và Theo đối tượng), `?bankAccount=`, `?cashBook=`, `?open=<id>`.
 - `partnerName` của API là tên đối ứng chép từ sao kê; đối tác đã chọn là `partnerMasterName`. Lọc/sắp cột Đối tác (khóa `partnerName`) theo tên đang hiện: danh mục, rồi `partnerName`, rồi `correspondentName`. Đổi tài khoản/sổ quỹ khi đang ở trang 2 trở đi thì bảng dựng lại ở trang 1.
 - Form chỉ gửi trường đã đổi. Đối tượng lấy từ hóa đơn (chưa có trong danh mục) phải tạo trước vì API chỉ nhận `partnerId`.
 - Nút đầu trang là `V2SplitButton`, theo tab đang xem (`?tab=`): nút chính "Tạo giao dịch", menu bên cạnh (`cashflow-actions-menu`) có Import sao kê, Đối chiếu, Xuất Excel. Không có quyền tạo thì nút chính là "Thao tác", chỉ mở menu. Xuất Excel cần quyền đọc của tab; Import sao kê và Tạo giao dịch chỉ hiện khi có `CREATE` của nguồn đó (`BANK_STATEMENTS`/`CASH_STATEMENTS`). Tài khoản/sổ quỹ đang lọc là giá trị mặc định của ba drawer.
@@ -75,3 +75,13 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 - B03 không còn là tab của trang này từ 2026-12-26 (KINDU-6420): xem ở Báo cáo tài chính, tab Lưu chuyển tiền tệ (skill `financial-statements-finance`). `CashflowManagementRoute` (`src/v2/app/composition/`) chuyển `/cashflow-management?tab=b03&branch=X` sang chỗ mới. Bảng vẫn ở core `cashflow-vouchers` (`CashflowB03Report` nhận `filter`, `report`, `isLoading`, `isError`; key `v2.cashflowVouchers.b03.*`).
 - Cài đặt TK ngân hàng / sổ quỹ (V1 `src/modules/settings`) đã chuyển sang API V2 qua `financeMastersApi`, có trường Loại sổ, combobox chỉ TK gốc 111x/112x. Bảng V1 `erp_bank_accounts` / `erp_cash_books` không còn được cập nhật từ trang cài đặt.
 - E2E: `bun run e2e:cashflow-b03` (chỉ đọc: B03 ở Báo cáo tài chính khớp API, drawer chỉ có Mục đích chiều thu đủ 13 mục, ô Hóa đơn 3 trạng thái, mobile 390×844). 9/9 PASS ngày 2026-12-26 trên `erp_demo`.
+
+## Tổng quan và Theo đối tượng (2026-12-26, KINDU-6440)
+
+- Thứ tự tab: Tổng quan, Sao kê, Sổ quỹ, Theo đối tượng. Không có `?tab=` thì mở Tổng quan; link cũ có `bankAccount`, `cashBook` hoặc bộ lọc `bank.*`/`cash.*` vẫn mở bảng (`defaultCashflowTab`).
+- UI ở core: `CashflowOverview`, `CashflowPartnerFlow`; rule `cashflowOverview.rule.ts`; locale `cashflowOverview.locale.ts`. Module giữ API (`cashflowOverviewApi`), query, `CashflowOverviewTab`, `CashflowPartnersTab`, drawer `cashflow-partner-drawer`.
+- Thu chi không tính chuyển nội bộ; số dư thì có, khớp B03. Thẻ của tab Theo đối tượng tính cả kỳ, không đổi theo tìm kiếm và bộ lọc.
+- Bấm biểu đồ (`cashflowOverviewDrill.ts`): biểu đồ gộp mọi nguồn, bảng tách theo nguồn, nên tháng và mục đích mở bảng đầu tiên người dùng được xem. Bảng tháng còn gồm chuyển nội bộ.
+- Thẻ của `V2StandardTable` trên điện thoại không nhận bấm cả dòng: cột tên/mã phải dùng `V2TableText onTextClick`. Bảng nằm trong trang tự cuộn cần `className="max-md:h-auto max-md:shrink-0"`, nếu không danh sách thẻ co về 0.
+- Dùng chung: `V2PeriodBar` + `useV2PeriodBar` (khai `V2_PERIOD_PARAM` trong `sharedParams`), `useV2PeriodTrend`, `useV2TabDrill` (đưa `resetKeyOf` vào `resetKey` của tab đích), `V2RankedBarList`, `v2FlowColors` (xanh lá là vào/bán ra, cam là ra/mua vào).
+- E2E chỉ đọc: `bun run e2e:finance-overview-v2`.

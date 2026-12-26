@@ -12,7 +12,12 @@ vi.mock("@/v2/shared/hooks/useV2HasPermission", () => ({
 
 vi.mock("react-chartjs-2", () => {
   const stub = (name: string) => () => <div data-testid={name} />;
-  return { Bar: stub("bar"), Line: stub("line"), Doughnut: stub("donut") };
+  return {
+    Chart: stub("chart"),
+    Bar: stub("bar"),
+    Line: stub("line"),
+    Doughnut: stub("donut"),
+  };
 });
 
 const renderPage = () =>
@@ -47,10 +52,18 @@ describe("InvoiceShape page (parity smoke test)", () => {
     expect(
       screen.getByRole("heading", { name: "Hóa đơn điện tử" }),
     ).toBeInTheDocument();
-    expect(await screen.findByText("Doanh số bán ra")).toBeInTheDocument();
-    expect(await screen.findByTestId("line")).toBeInTheDocument();
-    expect(screen.getByTestId("donut")).toBeInTheDocument();
-    expect(screen.getByTestId("bar")).toBeInTheDocument();
+    expect(await screen.findByText("Bán ra (trước thuế)")).toBeInTheDocument();
+    expect(screen.getAllByTestId("chart")).toHaveLength(2);
+  });
+
+  it("bấm một khách hàng mở danh sách bán ra lọc theo MST trong kỳ", async () => {
+    window.history.replaceState(null, "", "/v2/invoices?period=2026-11");
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: /Khách A/ }));
+    const params = new URLSearchParams(window.location.search);
+    expect(params.get("tab")).toBe("out");
+    expect(params.get("out.cf")).toBe("taxCode:0100");
+    expect(params.get("out.dr")).toBe("invoiceDate:2026-11-01,2026-11-30");
   });
 
   it("loads a list tab on demand, shows rows and the tax filter group in the view popover", async () => {

@@ -1,22 +1,23 @@
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import type { V2StatsResponse } from "@/v2/shared/types/v2-stats";
+import {
+  toV2PeriodParams,
+  type V2PeriodRange,
+} from "@/v2/shared/utils/v2Period";
 import type {
   InvoiceBranchRef,
   InvoiceColumnOptionsResponseDto,
-  InvoiceDashboardPartnersDto,
-  InvoiceDashboardStatsDto,
   InvoiceDto,
   InvoiceListResponseDto,
-  InvoiceStatsDto,
+  InvoiceOverviewDto,
   UpdateInvoicePayload,
 } from "@/v2/core/invoices";
 import type { InvoiceListQueryParams } from "./adapters/invoiceQueryAdapter";
 
-/** CRUD, chi nhánh và gợi ý cột dùng API v2; dashboard/stats & fallback tải file cũ dùng v1 */
+/** CRUD, chi nhánh và gợi ý cột dùng API v2; fallback tải file cũ dùng v1 */
 const V1_BASE_URL = "/api/v1/erp-invoices";
 const V2_INVOICES_URL = "/api/v2/invoices";
 const V2_BRANCHES_URL = "/api/v2/branches";
-const DASHBOARD_URL = `${V1_BASE_URL}/dashboard`;
 const BRANCH_PAGE_SIZE = 200;
 
 export interface InvoiceColumnOptionsParams {
@@ -132,30 +133,11 @@ export const invoicesFinanceApi = {
     return data;
   },
 
-  /** KPI tháng hiện tại của một chiều (IN = mua vào, OUT = bán ra) */
-  getStats: async (direction: "IN" | "OUT"): Promise<InvoiceStatsDto> => {
-    const { data } = await v2HttpClient.get<InvoiceStatsDto>(
-      `${V1_BASE_URL}/stats`,
-      { params: { direction } },
-    );
-    return data;
-  },
-
-  /** Xu hướng dòng tiền và VAT theo tháng */
-  getDashboardStats: async (): Promise<InvoiceDashboardStatsDto> => {
-    const { data } = await v2HttpClient.get<InvoiceDashboardStatsDto>(
-      `${DASHBOARD_URL}/stats`,
-    );
-    return data;
-  },
-
-  /** Đối tác và công nợ; trang đầu để vẽ cơ cấu đối tác */
-  getDashboardPartners: async (
-    pageSize: number,
-  ): Promise<InvoiceDashboardPartnersDto> => {
-    const { data } = await v2HttpClient.get<InvoiceDashboardPartnersDto>(
-      `${DASHBOARD_URL}/partners`,
-      { params: { page: 1, pageSize } },
+  /** Tổng quan theo kỳ: bán ra, mua vào, VAT, 12 tháng và đối tác lớn */
+  getOverview: async (range: V2PeriodRange): Promise<InvoiceOverviewDto> => {
+    const { data } = await v2HttpClient.get<InvoiceOverviewDto>(
+      `${V2_INVOICES_URL}/overview`,
+      { params: toV2PeriodParams(range) },
     );
     return data;
   },

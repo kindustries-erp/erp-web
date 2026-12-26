@@ -1,11 +1,13 @@
 import * as React from "react";
 import { useV2OverlayState } from "@/v2/shared/hooks/useV2OverlayState";
+import { useV2TabDrill } from "@/v2/shared/hooks/useV2TabDrill";
 import { useV2DockedDrawerSlots } from "@/v2/shared/hooks/useV2DockedDrawerSlots";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { v2ViewPresetStorage } from "@/v2/shared/preferences/v2TablePreferenceStorages";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
+import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import {
   readV2ViewState,
   type V2ViewPresetState,
@@ -100,6 +102,16 @@ export const useInvoiceShapePage = () => {
     (direction === "IN" ? inFilter : outFilter).setListFilter(key);
   };
 
+  const tabDrill = useV2TabDrill();
+  /** Từ tab Tổng quan sang danh sách đã lọc sẵn */
+  const openList = (
+    direction: InvoiceDirection,
+    query: Partial<V2TableQuery>,
+  ) => {
+    setSelected([]);
+    tabDrill.drill(direction.toLowerCase(), query);
+  };
+
   const openDetail = (
     id: string,
     mode: InvoiceDetailMode = "view",
@@ -132,6 +144,8 @@ export const useInvoiceShapePage = () => {
     viewModes: getViewModes(t),
     changeListFilter,
     openDetail,
+    openList,
+    listResetKey: tabDrill.resetKeyOf,
     detailMode,
     detailTab,
     invoice: detail.data,
