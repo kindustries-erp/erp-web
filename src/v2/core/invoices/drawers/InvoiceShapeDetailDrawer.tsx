@@ -105,6 +105,7 @@ export const InvoiceShapeDetailDrawer: React.FC<
         onClose,
       })
     : [];
+  const isOut = invoice?.direction === "OUT";
   const number = invoice
     ? `${invoice.serialNo ? `${invoice.serialNo}-` : ""}${invoice.invoiceNo}`
     : "";
@@ -134,10 +135,14 @@ export const InvoiceShapeDetailDrawer: React.FC<
       }
       title={
         invoice
-          ? `${t("v2.invoices.detail.titlePrefix", "Thông tin nội bộ")}: ${invoice.invoiceNo}`
+          ? `${isOut ? t("v2.invoices.detail.titleOut", "Hóa đơn bán ra") : t("v2.invoices.detail.titleIn", "Hóa đơn mua vào")}: ${invoice.invoiceNo}`
           : t("v2.financeInvoiceSync.detail.title", "Chi tiết hóa đơn")
       }
-      subtitle={invoice?.partner}
+      subtitle={
+        invoice?.partner
+          ? `${isOut ? t("v2.invoices.detail.partyRole.customer", "Khách hàng") : t("v2.invoices.detail.partyRole.supplier", "Nhà cung cấp")}: ${invoice.partner}`
+          : undefined
+      }
       titleExtra={
         invoice ? (
           <span className="inline-flex items-center gap-1.5">

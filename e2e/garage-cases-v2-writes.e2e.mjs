@@ -380,7 +380,7 @@ try {
       const drawerHit = await page
         .getByRole("dialog")
         .filter({ hasText: invoiceNo })
-        .filter({ hasText: "Chi tiết hóa đơn" })
+        .filter({ hasText: "Dòng hàng" })
         .last()
         .waitFor({ timeout: 20000 })
         .then(() => true)

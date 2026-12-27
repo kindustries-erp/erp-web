@@ -1,4 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { invoiceFilesPath } from "@/v2/core/invoices";
+import { v2FilesKeys } from "@/v2/shared/files";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
@@ -14,8 +16,8 @@ export const invoiceOriginalPdfLookupKey = (id: string) => [
 const K = "v2.invoices.originalPdf";
 
 /**
- * PDF gốc một hóa đơn: đọc thông tin tra cứu khi `enabled` (tab Chi tiết đang mở), tải lại và
- * tải lên tay. Xong thì làm mới bảng, chi tiết và tra cứu (đều dưới `finance-invoices`).
+ * PDF gốc một hóa đơn: đọc thông tin tra cứu khi `enabled` (tab Tài liệu & PDF đang mở), tải lại và
+ * tải lên tay. Xong thì làm mới bảng, chi tiết, tra cứu (đều dưới `finance-invoices`) và danh sách tệp.
  */
 export function useInvoiceOriginalPdf(invoiceId: string, enabled: boolean) {
   const { t } = useV2Translation();
@@ -29,7 +31,12 @@ export function useInvoiceOriginalPdf(invoiceId: string, enabled: boolean) {
     staleTime: 60_000,
   });
 
-  const refresh = () => invalidateInvoiceLists(queryClient);
+  const refresh = () => {
+    invalidateInvoiceLists(queryClient);
+    void queryClient.invalidateQueries({
+      queryKey: v2FilesKeys.list(invoiceFilesPath(invoiceId)),
+    });
+  };
   const fail = (title: string) => (error: unknown) =>
     showToast({
       title,

@@ -1,7 +1,11 @@
 import type { InvoiceDetailTabKey } from "../domain/invoice.types";
 
 export type InvoiceDrawerMainTab = "detail" | "partner" | "history";
-export type InvoiceDrawerSubTab = "lines" | "accounting" | "linked";
+export type InvoiceDrawerSubTab =
+  | "lines"
+  | "accounting"
+  | "linked"
+  | "documents";
 
 /** Khóa đang lưu trong link, mini view và nơi gọi cũ; vị trí trên khung drawer suy ra từ khóa này. */
 const TAB_KEYS: readonly InvoiceDetailTabKey[] = [
@@ -27,7 +31,7 @@ export const mainTabOf = (tab: InvoiceDetailTabKey): InvoiceDrawerMainTab => {
 };
 
 export const subTabOf = (tab: InvoiceDetailTabKey): InvoiceDrawerSubTab => {
-  if (tab === "accounting") return "accounting";
+  if (tab === "accounting" || tab === "documents") return tab;
   return tab === "netoff" ? "linked" : "lines";
 };
 
@@ -35,4 +39,5 @@ export const SUB_TAB_KEY: Record<InvoiceDrawerSubTab, InvoiceDetailTabKey> = {
   lines: "info",
   accounting: "accounting",
   linked: "netoff",
+  documents: "documents",
 };

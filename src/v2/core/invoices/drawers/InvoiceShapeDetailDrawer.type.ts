@@ -57,7 +57,7 @@ export interface InvoiceShapeDetailDrawerProps {
   panels?: InvoiceDrawerPanels;
   /** Mục của menu "Thao tác" ở footer */
   menuItems?: V2DropdownEntry[];
-  /** Mục hóa đơn gốc ở cột phải (module cấp dữ liệu và hành động). */
+  /** Thanh PDF gốc ở tab con Tài liệu & PDF (module cấp dữ liệu và hành động). */
   originalPdfSection?: React.ReactNode;
   /** Dòng hàng tải riêng khi `invoice` lấy từ danh sách; bỏ trống thì dùng `invoice.items`. */
   itemsState?: InvoiceItemsState;

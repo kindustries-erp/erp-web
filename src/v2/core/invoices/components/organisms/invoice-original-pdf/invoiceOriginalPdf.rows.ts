@@ -1,4 +1,6 @@
 import type { DrawerRowConfig } from "@/v2/shared/components";
+import type { V2BadgeVariantType } from "@/v2/shared/components/atoms/v2-badge/V2Badge.type";
+import type { InvoiceRow } from "../../../domain/invoice.types";
 import type {
   InvoiceOriginalPdfLookup,
   InvoiceOriginalPdfState,
@@ -15,6 +17,17 @@ export type InvoiceOriginalPdfStatus =
   | "attached"
   | "none";
 
+export const ORIGINAL_PDF_STATUS_BADGE: Record<
+  InvoiceOriginalPdfStatus,
+  { variant: V2BadgeVariantType; fallback: string }
+> = {
+  provider_original: { variant: "success", fallback: "PDF gốc NCC" },
+  manual_upload: { variant: "secondary", fallback: "Tải lên thủ công" },
+  attached: { variant: "outline", fallback: "Đã có PDF" },
+  failed: { variant: "destructive", fallback: "Tải lỗi" },
+  none: { variant: "warning", fallback: "Chưa có PDF gốc" },
+};
+
 /** Trạng thái hiển thị: có file nhưng không rõ nguồn (XML nhập kèm, hệ cũ) là `attached`. */
 export function originalPdfStatus(
   state: InvoiceOriginalPdfState,
@@ -26,6 +39,15 @@ export function originalPdfStatus(
   if (state.pdfFileKey) return "attached";
   if (state.pdfSource === "failed") return "failed";
   return "none";
+}
+
+/** Trạng thái theo dòng hóa đơn, chưa cần đọc tra cứu. API báo có file thì không ghi là chưa có. */
+export function invoicePdfStatusOf(
+  invoice: Pick<InvoiceRow, "pdfSource" | "pdfFileKey" | "pdfStatus">,
+): InvoiceOriginalPdfStatus {
+  const status = originalPdfStatus(invoice);
+  const missing = status === "none" || status === "failed";
+  return missing && invoice.pdfStatus === "AVAILABLE" ? "attached" : status;
 }
 
 /** Dòng thông tin tra cứu: NCC, mã cơ quan thuế cấp, mã tra cứu và gợi ý đọc từ XML. */

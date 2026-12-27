@@ -57,6 +57,9 @@ describe("useInvoiceOriginalPdf", () => {
     const { hook, invalidate } = setup(false);
     await act(() => hook.result.current.download.mutateAsync());
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["finance-invoices"] });
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: ["v2-owner-files", "/api/v2/invoices/inv-1/attachments"],
+    });
     expect(showToast).toHaveBeenCalledWith(
       expect.objectContaining({ variant: "success" }),
     );

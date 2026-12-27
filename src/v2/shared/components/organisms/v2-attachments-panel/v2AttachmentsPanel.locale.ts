@@ -3,6 +3,7 @@ import { registerV2ModuleLocale } from "@/v2/shared/locales";
 registerV2ModuleLocale("attachmentsPanel", {
   vi: {
     category: "Loại tài liệu",
+    original: "PDF gốc",
     categories: {
       HOA_DON: "Hóa đơn",
       BANG_KE: "Bảng kê",
@@ -66,6 +67,7 @@ registerV2ModuleLocale("attachmentsPanel", {
   },
   en: {
     category: "Document type",
+    original: "Original PDF",
     categories: {
       HOA_DON: "Invoice",
       BANG_KE: "Statement",
