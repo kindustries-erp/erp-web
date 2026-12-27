@@ -8,7 +8,7 @@ description: Chuẩn bàn giao E2E giao diện ERP bằng một trang HTML dạn
 Đầu ra: `e2e/.artifacts/<tên>/index.html`, một file, ảnh nhúng sẵn. Đây là **bản bàn giao chính** của E2E theo `/erp-plan`, thay cho file `HUONG-DAN-*.md`.
 
 - Chạy E2E, biến môi trường, bảo mật: skill `erp-e2e-playwright`.
-- Bố cục lưu đồ, spec, mẹo mũi tên: skill chung `process-flowchart` (mục 3 và 4).
+- Bố cục lưu đồ, spec, mẹo mũi tên: skill `../process-flowchart/SKILL.md` (mục 3 và 4).
 - Quy tắc viết lời: `../erp-e2e-playwright/references/user-guide.md`.
 
 Mẫu đang chạy: `e2e/role-templates-menu.e2e.mjs` và nội dung trang `e2e/role-templates-menu.flows.mjs`.

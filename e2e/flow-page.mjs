@@ -1,6 +1,6 @@
 // Khung cho E2E trả về trang HTML dạng lưu đồ: vừa kiểm vừa chụp và đánh số từng thao tác, cuối lượt tự
 // dựng `index.html`, tự soát và in link Tailscale. Cách dùng: `.agents/skills/e2e-flow-page/SKILL.md`.
-// Phần dựng và soát trang nằm ở skill chung `process-flowchart`; đổi giao diện thì sửa ở đó.
+// Phần dựng và soát trang nằm ở `.agents/skills/process-flowchart/scripts`; đổi giao diện thì sửa ở đó.
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   cpSync,
@@ -12,19 +12,15 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { homedir } from "node:os";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import {
+  captureStep,
+  newSharpPage,
+} from "../.agents/skills/process-flowchart/scripts/capture.mjs";
 
-const SCRIPTS =
-  process.env.FLOWCHART_SCRIPTS ??
-  join(homedir(), ".agents/skills/process-flowchart/scripts");
-if (!existsSync(join(SCRIPTS, "capture.mjs")))
-  throw new Error(
-    `Không thấy skill process-flowchart ở ${SCRIPTS}. Đặt FLOWCHART_SCRIPTS trỏ tới thư mục scripts của skill.`,
-  );
-const { captureStep, newSharpPage } = await import(
-  pathToFileURL(join(SCRIPTS, "capture.mjs")).href
+const SCRIPTS = fileURLToPath(
+  new URL("../.agents/skills/process-flowchart/scripts", import.meta.url),
 );
 export { newSharpPage };
 
