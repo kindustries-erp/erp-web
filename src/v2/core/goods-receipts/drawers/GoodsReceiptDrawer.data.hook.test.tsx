@@ -79,6 +79,8 @@ describe("useGoodsReceiptDrawerData", () => {
     expect(get).toHaveBeenCalledWith("r1");
     expect(nextCode).not.toHaveBeenCalled();
     expect(result.current.form.status).toBe("POSTED");
+    // Phiếu đã lưu vẫn gửi số của nó
+    expect(result.current.formToSave().receiptNo).toBe("GGR-1");
   });
 
   it("regenerateCode gán mã mới vào form", async () => {
@@ -95,6 +97,21 @@ describe("useGoodsReceiptDrawerData", () => {
     act(() => result.current.regenerateCode());
 
     await waitFor(() => expect(result.current.form.receiptNo).toBe("GGR-B"));
+    expect(result.current.formToSave().receiptNo).toBe("");
+  });
+
+  it("số gợi ý không gửi lên khi lưu, số tự gõ thì gửi đúng số đó", async () => {
+    nextCode.mockResolvedValue({ nextCode: "GGR-A" });
+
+    const { result } = renderHook(
+      () => useGoodsReceiptDrawerData({ config, open: true, recordId: null }),
+      { wrapper: makeWrapper() },
+    );
+    await waitFor(() => expect(result.current.form.receiptNo).toBe("GGR-A"));
+    expect(result.current.formToSave().receiptNo).toBe("");
+
+    act(() => result.current.setField("receiptNo", "TAY-1"));
+    expect(result.current.formToSave().receiptNo).toBe("TAY-1");
   });
 
   it("lỗi tải chi tiết: hiện toast destructive", async () => {

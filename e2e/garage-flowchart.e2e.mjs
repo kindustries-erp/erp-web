@@ -1,5 +1,5 @@
 // Chụp ảnh đánh số cho lưu đồ "Mua vào và bán ra" của Garage (skill process-flowchart).
-// Ba phần độc lập, mỗi phần tự dựng và tự dọn dữ liệu. Chạy lần lượt: tạo hai phiếu nhập cùng lúc có thể trùng số phiếu.
+// Ba phần độc lập, mỗi phần tự dựng và tự dọn dữ liệu. Chạy song song được.
 //   PART=mua      đề nghị mua -> duyệt -> đơn mua -> phiếu chi -> nhập kho -> bút toán treo 335 (trên giao diện)
 //   PART=hoadon   ghép mã hàng cho dòng hóa đơn, hóa đơn ghi món khác, đối chiếu kho hóa đơn với kho thật
 //   PART=ban      phiếu dịch vụ -> Đang làm -> phiếu xuất kho, giá vốn -> món ghi trên hóa đơn -> đối chiếu

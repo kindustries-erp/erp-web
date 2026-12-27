@@ -39,6 +39,7 @@
     "e2e:garage-invoice-tour": "node e2e/garage-invoice-tour.e2e.mjs",
     "e2e:garage-full-flow-tour": "node e2e/garage-full-flow-tour.e2e.mjs",
     "e2e:garage-flowchart": "node e2e/garage-flowchart.e2e.mjs",
+    "e2e:garage-receipt-no": "node e2e/garage-receipt-no.e2e.mjs",
     "e2e:garage-branch-flow": "node e2e/garage-branch-flow.e2e.mjs",
     "e2e:garage-stock-scenarios": "node e2e/garage-stock-scenarios.e2e.mjs",
     "e2e:garage-link-override": "node e2e/garage-link-override.e2e.mjs",
