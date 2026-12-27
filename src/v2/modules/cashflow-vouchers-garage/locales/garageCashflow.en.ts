@@ -89,6 +89,48 @@ export const garageCashflowEn: typeof garageCashflowVi = {
     otherPlate:
       "The transfer text mentions another plate. Check before saving.",
   },
+  statementLink: {
+    title: "Statement, cash book",
+    short: "Statement",
+    linked: "Linked",
+    notLinked: "Not linked",
+    matches: "{{count}} lines match the amount and date",
+    noMatch: "No line matches the amount and date yet",
+    noSource: "Linking needs permission to view statements or the cash book",
+    hidden:
+      "This voucher is linked to a line. You cannot view that line, or it was deleted.",
+    link: "Link statement",
+    unlink: "Unlink",
+    openLine: "Open line {{code}}",
+    loadError: "Could not load the statement link",
+    retry: "Try again",
+    linkDone: "{{code}} linked to the voucher",
+    unlinkDone: "Line unlinked from the voucher",
+    linkError: "Could not link the statement",
+    unlinkError: "Could not unlink the statement",
+    picker: {
+      title: "Choose a statement or cash book line",
+      search: "Search code, content, sender, amount",
+      suggested: "Suggested",
+      others: "Other lines",
+      match: "Good match",
+      remaining: "{{amount}} not linked yet",
+      notEnough: "Not enough left, {{amount}} not linked yet",
+      empty: "No lines",
+      loadError: "Could not load the list",
+      posting:
+        "This payment belongs to a purchase order. Once linked, posting follows the statement line instead of the voucher.",
+      confirm: "Link to voucher",
+    },
+    unlinkConfirm: {
+      title: "Unlink the statement?",
+      message:
+        "{{code}} will no longer be linked to the line. Amounts and debts stay the same.",
+      posting: "Posting returns to this voucher.",
+      confirm: "Unlink",
+      cancel: "Keep it",
+    },
+  },
   balances: {
     title: "Debts after this voucher",
     subtitle: "Voucher {{code}} changed the debts below",

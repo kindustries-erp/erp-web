@@ -92,7 +92,11 @@ Lỗi luôn đè các trạng thái khác. Phiếu thu mới có sẵn nội dun
 - Hành động dòng theo `cashflowVoucherCommands(status)`: Tra cứu (xem, in), Thao tác (sửa, duyệt, xác nhận đã thu chi, hủy). Hủy mở xác nhận nói rõ phần trừ nợ sẽ được đảo; lỗi thì hộp vẫn mở.
 - Ghi phiếu làm mới cả khóa công nợ (`["v2","debts-garage"]`) và phiếu DV (`["cases-garage"]`) theo gốc khóa, không import chéo module.
 
+- Mục "Sao kê, sổ quỹ" khi xem phiếu (2026-12-27, KINDU-6514): `components/garage-cashflow-statement-link`. Hiện dòng tiền V2 đang gắn; `canUpdate` và có quyền nguồn (`sources` từ API) thì gắn, gỡ được. Hộp chọn chia "Gợi ý" và "Dòng khác", đổi từ khóa hoặc trang thì bỏ chọn. Mã dòng mở drawer bằng `openGlobalDocument` (không dùng mini view: thẻ nằm dưới drawer trên điện thoại). `affectsPosting` thì báo trước hạch toán chuyển sang dòng tiền. Gắn, gỡ làm mới thu chi, công nợ, phiếu dịch vụ, sao kê và sơ đồ chứng từ.
+
 ## 4. Kiểm thử
+
+- E2E `bun run e2e:garage-voucher-statement-link` (14 kiểm tra, có ghi, tự dọn, ra trang lưu đồ).
 - Vitest: `bunx vitest run src/v2/modules/cashflow-vouchers-garage src/v2/core/cashflow-vouchers src/v2/core/cases-garage/components/garage-case-vouchers`.
 - Nav: `src/core/components/layout/adapters/__tests__/useV2AdaptedNavSections.test.ts`.
 - E2E: `bun run e2e:garage-cashflow-v2` (25 kiểm tra, desktop + 390×844) và `bun run e2e:garage-cashflow-splits` (8 kiểm tra, cấn trừ 2 phiếu DV), chi tiết ở skill `erp-e2e-playwright`. Smoke API: `test/smoke/garage-cashflow-v2.smoke.mjs` của erp-api.

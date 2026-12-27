@@ -19,6 +19,8 @@ export type GarageCashflowStatus =
 
 /** Dòng phiếu = bản ghi lõi + trường riêng của garage. */
 export interface GarageCashflowRow extends CashflowVoucherRecord {
+  /** Dòng sao kê, sổ quỹ V2 đang gắn với phiếu. */
+  cashflowManagementId?: string | null;
   branchExternalId: string | null;
   status: GarageCashflowStatus | string;
   isAutoExpected: boolean;

@@ -85,6 +85,48 @@ export const garageCashflowVi = {
     otherPlate:
       "Nội dung chuyển khoản ghi biển số khác. Hãy kiểm tra trước khi lưu.",
   },
+  statementLink: {
+    title: "Sao kê, sổ quỹ",
+    short: "Sao kê",
+    linked: "Đã gắn",
+    notLinked: "Chưa gắn",
+    matches: "Có {{count}} dòng khớp số tiền và ngày",
+    noMatch: "Chưa thấy dòng khớp số tiền và ngày",
+    noSource: "Cần quyền xem sao kê hoặc sổ quỹ để gắn",
+    hidden:
+      "Phiếu đã gắn một dòng tiền. Bạn chưa có quyền xem dòng đó, hoặc dòng đã bị xóa.",
+    link: "Gắn sao kê",
+    unlink: "Gỡ",
+    openLine: "Mở dòng tiền {{code}}",
+    loadError: "Không tải được thông tin sao kê",
+    retry: "Thử lại",
+    linkDone: "Đã gắn {{code}} vào phiếu",
+    unlinkDone: "Đã gỡ dòng tiền khỏi phiếu",
+    linkError: "Không gắn được sao kê",
+    unlinkError: "Không gỡ được sao kê",
+    picker: {
+      title: "Chọn dòng sao kê, sổ quỹ",
+      search: "Tìm mã, nội dung, người chuyển, số tiền",
+      suggested: "Gợi ý",
+      others: "Dòng khác",
+      match: "Khớp tốt",
+      remaining: "Chưa gắn {{amount}}",
+      notEnough: "Không đủ tiền, chưa gắn {{amount}}",
+      empty: "Không có dòng nào",
+      loadError: "Không tải được danh sách",
+      posting:
+        "Phiếu chi này theo đơn mua. Khi gắn, hạch toán đi theo dòng sao kê thay cho phiếu.",
+      confirm: "Gắn vào phiếu",
+    },
+    unlinkConfirm: {
+      title: "Gỡ sao kê khỏi phiếu?",
+      message:
+        "{{code}} sẽ không còn gắn với dòng tiền. Số tiền và công nợ giữ nguyên.",
+      posting: "Hạch toán quay về theo phiếu chi này.",
+      confirm: "Gỡ sao kê",
+      cancel: "Giữ lại",
+    },
+  },
   balances: {
     title: "Công nợ sau khi ghi phiếu",
     subtitle: "Phiếu {{code}} đã làm thay đổi các khoản nợ dưới đây",

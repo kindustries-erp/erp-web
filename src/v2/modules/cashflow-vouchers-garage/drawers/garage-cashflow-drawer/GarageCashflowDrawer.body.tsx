@@ -16,6 +16,7 @@ import { V2AttachmentsPanel } from "@/v2/shared/components";
 import { GARAGE_CASHFLOW_MAX_FILES, garageCashflowFilesApi } from "../../api";
 import { useGarageCashflowContentFormatter } from "../../components/garage-cashflow-content";
 import { GarageCashflowPaymentQr } from "../../components/garage-cashflow-payment-qr";
+import { GarageCashflowStatementLink } from "../../components/garage-cashflow-statement-link";
 import { GarageCashflowDrawerEditBody } from "./GarageCashflowDrawer.edit";
 import type { GarageCashflowDrawerController } from "./GarageCashflowDrawer.hook";
 import { garageCashflowViewNavItems } from "./GarageCashflowDrawer.viewNav";
@@ -28,10 +29,13 @@ import {
 export function GarageCashflowDrawerBody({
   ctl,
   inlineNav = false,
+  canUpdate = false,
 }: {
   ctl: GarageCashflowDrawerController;
   /** Mục lục nằm trong thân (mobile). Desktop đưa mục lục lên header nên không render ở đây. */
   inlineNav?: boolean;
+  /** Được gắn, gỡ sao kê khi xem phiếu. */
+  canUpdate?: boolean;
 }) {
   const { mode, record, t } = ctl;
   const formatContent = useGarageCashflowContentFormatter();
@@ -83,6 +87,7 @@ export function GarageCashflowDrawerBody({
           </div>
         </DrawerSection>
       )}
+      <GarageCashflowStatementLink voucher={record} canUpdate={canUpdate} />
       <DrawerSection title={label("attachments")} sectionKey="attachments">
         <V2AttachmentsPanel
           api={garageCashflowFilesApi(record.id)}

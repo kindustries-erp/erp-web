@@ -97,7 +97,13 @@ const GarageCashflowDrawerInner: React.FC<GarageCashflowDrawerProps> = (
     />
   ) : undefined;
 
-  const body = <GarageCashflowDrawerBody ctl={ctl} inlineNav={isMobile} />;
+  const body = (
+    <GarageCashflowDrawerBody
+      ctl={ctl}
+      inlineNav={isMobile}
+      canUpdate={props.canUpdate}
+    />
+  );
 
   return (
     <>

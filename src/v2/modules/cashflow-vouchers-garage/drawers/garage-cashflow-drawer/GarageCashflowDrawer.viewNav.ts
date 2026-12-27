@@ -1,4 +1,4 @@
-import { FileText, Paperclip, QrCode, Wrench } from "lucide-react";
+import { FileText, Landmark, Paperclip, QrCode, Wrench } from "lucide-react";
 import type { V2SectionNavItem } from "@/v2/shared/components/molecules/v2-section-nav";
 import { V2SectionStatus } from "@/v2/shared/components/molecules/v2-section-nav";
 import type { GarageCashflowDrawerController } from "./GarageCashflowDrawer.hook";
@@ -35,6 +35,13 @@ export function garageCashflowViewNavItems(
           },
         ]
       : []),
+    {
+      key: "statement",
+      label: t("v2.garageCashflow.statementLink.title"),
+      shortLabel: t("v2.garageCashflow.statementLink.short"),
+      icon: Landmark,
+      status: done(!!record.cashflowManagementId),
+    },
     {
       key: "attachments",
       label: label("attachments"),
