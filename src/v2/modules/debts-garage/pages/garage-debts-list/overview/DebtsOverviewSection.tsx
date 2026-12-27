@@ -36,6 +36,7 @@ export function DebtsOverviewSection({
       <DebtsOverviewTab
         groupBy={state.groupBy}
         onOpenHorizon={state.setHorizon}
+        onOpenExcess={state.setExcess}
         onOpenGroup={(direction, item) =>
           state.openGroup(direction, {
             groupKey: item.groupKey,

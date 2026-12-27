@@ -4,7 +4,10 @@ import type {
   DebtDirection,
   DebtGroupBy,
 } from "../domain/types/debtGroup.types";
-import type { DebtHorizon } from "../domain/types/debtAnalytics.types";
+import type {
+  DebtExcessKind,
+  DebtHorizon,
+} from "../domain/types/debtAnalytics.types";
 
 /**
  * Khóa React Query của họ debts. `base` do module truyền vào để giữ cache riêng của module.
@@ -32,6 +35,8 @@ export const createDebtGroupKeys = (base: readonly string[]) => {
       query: V2TableQuery,
       groupBy: DebtGroupBy,
     ) => [...all, "horizon", horizon, groupBy, query] as const,
+    excessCases: (kind: DebtExcessKind, query: V2TableQuery) =>
+      [...all, "excess", kind, query] as const,
   };
 };
 

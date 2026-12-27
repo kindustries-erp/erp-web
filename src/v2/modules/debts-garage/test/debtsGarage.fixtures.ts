@@ -18,6 +18,12 @@ export const debtsAnalyticsFixture: DebtAnalytics = {
     netBalance: -10_000_000,
     collectionRate: 60,
     paymentRate: 37.5,
+    overCollected: 1_500_000,
+    overCollectedCount: 2,
+    overPaid: 0,
+    overPaidCount: 0,
+    supplierExcess: 7_000_000,
+    supplierExcessCount: 3,
   },
   agingComparison: [],
   timeHorizons: {

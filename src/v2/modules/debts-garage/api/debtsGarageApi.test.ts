@@ -166,6 +166,25 @@ describe("debtsGarageApi", () => {
     expect(r.total).toBe(7);
   });
 
+  it("phiếu thu/chi vượt gọi đúng loại, sắp theo một cột", async () => {
+    const summary = { kind: "over-paid" };
+    http.get.mockResolvedValueOnce({
+      data: { items: [], pagination: { total: 8 }, extraData: { summary } },
+    });
+    const r = await api.excessCases("over-paid", {
+      ...query,
+      sorts: [{ columnKey: "excessAmount", direction: TableSortState.ASC }],
+    });
+    const [url, config] = http.get.mock.lastCall!;
+    expect(url).toBe(`${DEBTS_GARAGE_BASE}/overview/excess/over-paid/cases`);
+    expect(config.params).toMatchObject({
+      sortBy: "excessAmount",
+      sortOrder: "ASC",
+      groupBy: undefined,
+    });
+    expect(r).toEqual({ items: [], total: 8, summary });
+  });
+
   it("xuất Excel theo loại file", async () => {
     http.post.mockResolvedValue({ data: { jobId: "j1" } });
     await debtsGarageExportApi("all").startBackgroundExport({

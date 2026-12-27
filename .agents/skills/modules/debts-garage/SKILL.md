@@ -6,6 +6,7 @@ description: Module tri thức Công nợ Garage V2 trong erp-web gồm lõi src
 # Công nợ Garage V2 - Frontend (`erp-web`)
 
 ## 1. Phạm vi
+- Cập nhật 2026-12-27 (KINDU-4960): Tổng quan có hàng thẻ `DebtExcessGrid` (Thu dư, Chi dư, Chi vượt phần NCC) giữa ba thẻ tổng và Tuổi nợ. Số lấy từ `summary.overCollected/overPaid/supplierExcess` và `…Count`; API chưa trả thì ẩn cả hàng, bằng 0 thì thẻ hiện nhưng không bấm được. Bấm thẻ mở `DebtExcessDrawer`, gọi `overview/excess/:kind/cases`. Drawer chỉ để xem, không chuyển phần chi vượt sang hoa hồng.
 - Cập nhật 2026-12-23 (KINDU-6044): trang chứa đổi tên "Kế toán Garage"; chip hai tab hiện "Công nợ phải thu", "Công nợ phải trả" (ghi đè ở composition `GarageCashflowDebtsPage`, khóa `receivable`/`payable` và nhãn trong module không đổi). Test và E2E tìm chip theo tên mới.
 - Cập nhật 2026-12-13 (KINDU-4329, KINDU-4336, KINDU-4355, KINDU-4360, KINDU-4365, KINDU-4372): bảng Phải thu/Phải trả (`buildDebtGroupColumns`, `DebtCustomerCell`, `DebtVehicleCell`, `DebtVehicleInfoCell`) hiển thị Tên + Mã khách hàng (`customerCodes`, kèm badge `accountKey` nếu khác `MAIN`), cột Xe có icon `Car` trước biển số + Số khung (`chassisNumbers`) và thêm cột `Hãng / Dòng xe` (`vehicleInfo`: `vehicleBrandNames` + `vehicleModelNames`); filter cột Xe qua `g.vehicle_filter` (`Biển số (Số khung)`), cột `Hãng / Dòng xe` qua `g.vehicle_info_filter` (`Hãng (Dòng)`), cột Khách hàng qua `g.customer_filter` (`Tên (Mã)`); độ rộng cột mặc định: Xe `150` (`groupBy=vehicle`) / `130` (`licensePlates`), `Hãng / Dòng xe` `150`, Khách hàng `210`, Đối tượng `210`.
 - Cập nhật 2026-12-07 (KINDU-3621): tooltip chip Phải thu/Phải trả có 5 mốc tuổi nợ từ `timeHorizons` (`buildGarageDebtsChipStats`); ô tìm kiếm ghi rõ trường (biển số, khách hàng, đối tượng) theo `searchColumns` của API, đổi cột tìm ở API thì sửa placeholder.
@@ -22,12 +23,12 @@ src/v2/core/debts/                         # lõi họ công nợ, không chứa
 ├── debts.locale.ts                        # v2.debts.* (fields, aging, horizons, groupBy, scope, parties, kpi)
 ├── api/                                   # DebtGroupApi (interface), DebtListFilter {groupBy, scope}, createDebtGroupKeys
 ├── domain/types/                          # DebtGroupRow, DebtGroupCaseRow, DebtAmounts, DebtAnalytics, DebtHorizon*
-├── domain/rules/                          # debtAging (tuổi nợ, tone), debtGroupBy (nhãn nhóm, phần theo bên), debtListScope
+├── domain/rules/                          # debtAging (tuổi nợ, tone), debtGroupBy (nhãn nhóm, phần theo bên), debtListScope, debtExcess (số theo loại, đọc loại từ URL)
 ├── hooks/useDebtGroupByParam.ts           # "Xem theo" trên URL `?groupBy=` (mặc định xe thì bỏ tham số)
 └── components/
     ├── debtTone.styles.ts                 # tone → token up/warn/down/muted; debtNetToneText
     ├── molecules/                         # DebtAgingBadge, DebtAgingBuckets, DebtPartyAmounts, DebtTopList, DebtBreakdownList, DebtGroupBySelect
-    └── organisms/                         # DebtKpiGrid, DebtHorizonGrid, debt-table (cột nhóm, cột phiếu, buildDebtScopeFilterGroup)
+    └── organisms/                         # DebtKpiGrid, DebtHorizonGrid, DebtExcessGrid, debt-table (cột nhóm, cột phiếu, buildDebtScopeFilterGroup)
 
 src/v2/modules/debts-garage/               # module mỏng
 ├── debtsGarage.locale.ts                  # v2.debtsGarage.* (import "@/v2/core/debts" để chắc locale lõi đã nạp)
@@ -36,6 +37,7 @@ src/v2/modules/debts-garage/               # module mỏng
 ├── drawers/debt-group-drawer/             # drawer nhóm: 3 thẻ tổng, tab Phải thu / Phải trả / Liên quan
 │                                          # + debtGroupVoucherDrawer.helper.ts: state drawer phiếu thu chi từ menu
 ├── drawers/debt-horizon-drawer/           # phiếu theo mốc thời gian
+├── drawers/debt-excess-drawer/            # phiếu thu dư, chi dư, chi vượt phần NCC
 ├── drawers/debt-export-drawer/            # xuất Excel nền: Phải thu / Phải trả / Cả hai
 ├── pages/garage-debts-list/               # V2ModulePage, 3 tab, overview/
 └── test/                                  # fixtures, debtsGarage.story.tsx (nạp cache cho stories)
@@ -55,6 +57,7 @@ src/v2/modules/debts-garage/               # module mỏng
 - Vitest: `bunx vitest run src/v2/core/debts src/v2/modules/debts-garage`.
 - Nav: `src/core/components/layout/adapters/__tests__/useV2AdaptedNavSections.test.ts`. Cổng quyền: `GarageDebtsListPage.gate.test.tsx`. Xem theo: `GarageDebtsListPage.groupBy.test.tsx`, `useDebtGroupByParam.test.ts`, `DebtGroupBySelect.test.tsx`.
 - E2E: `bun run e2e:garage-debts-v2` (13 kiểm tra, desktop + 390×844, tạo phiếu thu rồi hủy) và `bun run e2e:garage-debts-v2-groupby` (9 kiểm tra, chỉ đọc: 3 cách xem, tổng không đổi, drawer, xuất Excel, mobile); chi tiết ở skill `erp-e2e-playwright`.
+- E2E `bun run e2e:garage-debt-excess` (12 kiểm tra, chỉ đọc, ra trang lưu đồ).
 - Stories: drawer và tab dùng `withSeededQueries` (khóa cache phải khớp `debtGroupInitialQuery`, `debtHorizonInitialQuery`).
 
 ## 5. Việc để sau
@@ -69,7 +72,7 @@ src/v2/modules/debts-garage/               # module mỏng
 - E2E chỉ đọc: `e2e/garage-debts-v2-selection.e2e.mjs`.
 
 ## Drawer theo URL
-- `useGarageDebtsDrawerParams`: `?group=[<chiều viết thường>:]<cách gộp>:<khóa>` (bỏ chiều khi trùng `tab`) (kèm `groupLabel` khi tiêu đề khác khóa) và `?horizon=<mốc>`. Giá trị sai bị bỏ qua.
+- `useGarageDebtsDrawerParams`: `?group=[<chiều viết thường>:]<cách gộp>:<khóa>` (bỏ chiều khi trùng `tab`) (kèm `groupLabel` khi tiêu đề khác khóa) `?horizon=<mốc>` và `?excess=over-collected|over-paid|supplier-excess`. `closeDrawers` đóng cả ba; ô drawer do `useGarageDebtsDrawers` giữ. Giá trị sai bị bỏ qua.
 - Ba tab công nợ khai báo `sharedParams` (`groupBy`, `debts.scope`), sang tab thu chi thì hai param này được cất đi.
 
 ## Số liệu tab chip (`/stats`)

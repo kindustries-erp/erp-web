@@ -6,6 +6,7 @@ export * from "./api/debtGroupKeys";
 export * from "./domain/types/debtGroup.types";
 export * from "./domain/types/debtAnalytics.types";
 export * from "./domain/rules/debtAging.rule";
+export * from "./domain/rules/debtExcess.rule";
 export * from "./domain/rules/debtGroupBy.rule";
 export * from "./domain/rules/debtListScope.rule";
 export * from "./components";

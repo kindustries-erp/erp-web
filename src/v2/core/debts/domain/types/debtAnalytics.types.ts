@@ -35,6 +35,14 @@ export interface DebtAgingComparisonItem {
   netAmount: number;
 }
 
+/** Loại thu, chi vượt, khớp `GET overview/excess/:kind/cases`. */
+export const DEBT_EXCESS_KINDS = [
+  "over-collected",
+  "over-paid",
+  "supplier-excess",
+] as const;
+export type DebtExcessKind = (typeof DEBT_EXCESS_KINDS)[number];
+
 export interface DebtAnalyticsSummary {
   totalReceivable: number;
   paidReceivable: number;
@@ -45,6 +53,13 @@ export interface DebtAnalyticsSummary {
   netBalance: number;
   collectionRate: number;
   paymentRate: number;
+  /** Thu dư, chi dư, chi vượt phần NCC. API cũ chưa trả các trường này. */
+  overCollected?: number;
+  overCollectedCount?: number;
+  overPaid?: number;
+  overPaidCount?: number;
+  supplierExcess?: number;
+  supplierExcessCount?: number;
 }
 
 export interface DebtTopGroup {
@@ -132,4 +147,27 @@ export interface DebtHorizonSummary {
   receivedAmount: number;
   receivableCount: number;
   topPartners: DebtHorizonTopPartner[];
+}
+
+/** Một phiếu thu/chi vượt; số tiền chỉ gồm các khoản nợ đang vượt của phiếu. */
+export interface DebtExcessCaseRow {
+  id: string;
+  caseId: string | null;
+  caseCode: string;
+  licensePlate: string;
+  customerName: string;
+  partyNames: string;
+  dueBaseDate: string | null;
+  totalAmount: number;
+  paidAmount: number;
+  excessAmount: number;
+}
+
+/** `extraData.summary` của danh sách phiếu thu/chi vượt. */
+export interface DebtExcessSummary {
+  kind: DebtExcessKind;
+  totalAmount: number;
+  paidAmount: number;
+  excessAmount: number;
+  caseCount: number;
 }

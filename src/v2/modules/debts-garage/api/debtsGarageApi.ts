@@ -18,6 +18,7 @@ import {
 import { toSummaryKeysParam } from "@/v2/shared/utils/toSummaryKeysParam";
 import { toFetchOptionsResult } from "@/v2/shared/utils/v2FetchOptionsAdapter";
 import type {
+  DebtExcessCasesDto,
   DebtGroupCasesDto,
   DebtGroupListDto,
   DebtHorizonCasesDto,
@@ -69,10 +70,10 @@ export const toDebtListParams = (
   summary_keys: toSummaryKeysParam(query),
 });
 
-/** Danh sách theo mốc: API chỉ nhận một cột sắp (`sortBy`, `sortOrder`). */
+/** Danh sách theo mốc và phiếu thu/chi vượt: API chỉ nhận một cột sắp (`sortBy`, `sortOrder`). */
 export const toDebtHorizonParams = (
   query: V2TableQuery,
-  groupBy: DebtListFilter["groupBy"],
+  groupBy?: DebtListFilter["groupBy"],
 ) => {
   const [sort] = query.sorts;
   return {
@@ -146,6 +147,17 @@ export const debtsGarageApi: DebtGroupApi = {
     const { data } = await v2HttpClient.get<DebtHorizonCasesDto>(
       `${DEBTS_GARAGE_BASE}/overview/time-horizons/${horizon}/cases`,
       { params: toDebtHorizonParams(query, groupBy) },
+    );
+    return {
+      items: data.items ?? [],
+      total: data.pagination?.total ?? 0,
+      summary: data.extraData.summary,
+    };
+  },
+  excessCases: async (kind, query) => {
+    const { data } = await v2HttpClient.get<DebtExcessCasesDto>(
+      `${DEBTS_GARAGE_BASE}/overview/excess/${kind}/cases`,
+      { params: toDebtHorizonParams(query) },
     );
     return {
       items: data.items ?? [],

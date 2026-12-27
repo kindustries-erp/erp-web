@@ -2,8 +2,10 @@ import * as React from "react";
 import {
   DEBT_AGING_HORIZONS,
   DEBT_GROUP_BY,
+  parseDebtExcessKind,
   type DebtAgingHorizon,
   type DebtDirection,
+  type DebtExcessKind,
   type DebtGroupBy,
 } from "@/v2/core/debts";
 import { useV2SearchParams } from "@/v2/shared/hooks/useV2SearchParams";
@@ -17,6 +19,7 @@ import type { SelectedDebtGroup } from "../../types/debtsGarage.types";
 const GROUP = "group";
 const GROUP_LABEL = "groupLabel";
 const HORIZON = "horizon";
+const EXCESS = "excess";
 
 const DIRECTIONS: readonly string[] = ["receivable", "payable"];
 
@@ -46,7 +49,7 @@ const parseGroup = (
 };
 
 /**
- * Drawer công nợ đang mở nằm trên URL (nhóm hoặc mốc tuổi nợ) nên tải lại và gửi link vẫn mở đúng.
+ * Drawer công nợ đang mở nằm trên URL (nhóm, mốc tuổi nợ hoặc loại thu/chi vượt) nên tải lại và gửi link vẫn mở đúng.
  * Mở bằng push để nút Back đóng lại; đóng bằng replace.
  */
 export function useGarageDebtsDrawerParams() {
@@ -55,6 +58,7 @@ export function useGarageDebtsDrawerParams() {
   const rawLabel = params.get(GROUP_LABEL);
   const rawHorizon = params.get(HORIZON);
   const tab = params.get("tab");
+  const excess = parseDebtExcessKind(params.get(EXCESS));
 
   const selectedGroup = React.useMemo(
     () => parseGroup(rawGroup, rawLabel, tab),
@@ -96,5 +100,35 @@ export function useGarageDebtsDrawerParams() {
     [],
   );
 
-  return { selectedGroup, setSelectedGroup, horizon, setHorizon };
+  const setExcess = React.useCallback(
+    (next: DebtExcessKind | null) =>
+      updateV2SearchParams(
+        (search) => {
+          if (next) search.set(EXCESS, next);
+          else search.delete(EXCESS);
+        },
+        next ? "push" : "replace",
+      ),
+    [],
+  );
+
+  /** Đóng mọi drawer công nợ đang mở. */
+  const closeDrawers = React.useCallback(
+    () =>
+      updateV2SearchParams((search) => {
+        for (const key of [GROUP, GROUP_LABEL, HORIZON, EXCESS])
+          search.delete(key);
+      }, "replace"),
+    [],
+  );
+
+  return {
+    selectedGroup,
+    setSelectedGroup,
+    horizon,
+    setHorizon,
+    excess,
+    setExcess,
+    closeDrawers,
+  };
 }

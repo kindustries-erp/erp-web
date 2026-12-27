@@ -4,6 +4,7 @@ import { V2Button } from "@/v2/shared/components";
 import { debtDiagnosisApi } from "../../api";
 import { DebtExportDrawer } from "../../drawers/debt-export-drawer";
 import { DEBT_EXPORT_KIND_BY_TAB } from "../../drawers/debt-export-drawer/DebtExportDrawer.helper";
+import { DebtExcessDrawer } from "../../drawers/debt-excess-drawer";
 import { DebtGroupDrawer } from "../../drawers/debt-group-drawer";
 import { DebtHorizonDrawer } from "../../drawers/debt-horizon-drawer";
 import type { GarageDebtsListState } from "./GarageDebtsListPage.hook";
@@ -31,7 +32,7 @@ export function GarageDebtsHeaderActions({
   );
 }
 
-/** Drawer mốc tuổi nợ, xuất Excel và chi tiết nhóm. Drawer phiếu thu chi do trang chủ quản giữ. */
+/** Drawer mốc tuổi nợ, thu/chi vượt, xuất Excel và chi tiết nhóm. Drawer phiếu thu chi do trang chủ quản giữ. */
 export function GarageDebtsOverlays({
   state,
 }: {
@@ -46,6 +47,15 @@ export function GarageDebtsOverlays({
           onClose={() => {
             slot.close();
             if (state.horizon === slotHorizon) state.setHorizon(null);
+          }}
+        />
+      ))}
+      {state.renderExcessDrawers((slotKind, slot) => (
+        <DebtExcessDrawer
+          kind={slotKind}
+          onClose={() => {
+            slot.close();
+            if (state.excess === slotKind) state.setExcess(null);
           }}
         />
       ))}
