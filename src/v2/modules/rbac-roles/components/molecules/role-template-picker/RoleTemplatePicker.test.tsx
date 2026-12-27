@@ -1,0 +1,33 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import "../../../rbacRoles.locale";
+import { RoleTemplatePicker } from "./RoleTemplatePicker";
+
+const setup = (branchIds: string[] = []) => {
+  const onTemplateChange = vi.fn();
+  render(
+    <RoleTemplatePicker
+      templateKey={null}
+      onTemplateChange={onTemplateChange}
+      branchOptions={[{ value: "id-dt", label: "ĐT — Đào Trí" }]}
+      branchIds={branchIds}
+      onBranchChange={vi.fn()}
+    />,
+  );
+  return onTemplateChange;
+};
+
+describe("RoleTemplatePicker", () => {
+  it("mở danh sách mẫu theo nhóm và trả về mẫu đã chọn", async () => {
+    const onTemplateChange = setup();
+    fireEvent.click(screen.getByRole("combobox", { name: "Vai trò mẫu" }));
+    expect(await screen.findByText("Điều hành")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Kế toán viên"));
+    expect(onTemplateChange).toHaveBeenCalledWith("accountant");
+  });
+
+  it("nói rõ chi nhánh không áp cho quyền riêng của Garage", () => {
+    setup(["id-dt"]);
+    expect(screen.getByText(/quyền riêng của Garage/)).toBeInTheDocument();
+  });
+});

@@ -107,6 +107,8 @@ export interface V2StandardDrawerProps {
   isRightPanelCollapsed?: boolean;
   onRightPanelCollapseChange?: (collapsed: boolean) => void;
   stickyRightPanel?: boolean;
+  /** Mobile: xếp panel phải lên trên nội dung chính (mặc định nằm dưới) */
+  mobileRightPanelFirst?: boolean;
 
   // 1. Header Tabs (Toàn cục qua V2TabBar variant="header")
   tabs?: V2TabItemData[];

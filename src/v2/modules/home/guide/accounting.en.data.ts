@@ -94,15 +94,30 @@ export const accountingGuideEn = {
   },
   "financial-statements-finance": {
     purpose:
-      "View the trial balance, income statement (B02) and balance sheet (B01) by month, built from V2 journal entries.",
+      "View the trial balance, income statement (B02), balance sheet (B01) and cash flow (B03) by month.",
     steps: [
       "Choose the year and the book (financial or management); turn on “Include pending entries” to preview.",
       "Trial balance tab: expand a split account to see each child account by branch.",
       "Income statement and Balance sheet tabs: read the figures for each month and the whole year.",
+      "Cash flow (B03) tab: figures come from bank statements and cash books; people with only statement or cash book access can still open this tab.",
     ],
     notes: [
       "The form follows the accounting regime in the company profile (TT133 by default); the Regime box only changes it for viewing.",
       "The branch follows the branch selected in the top bar.",
+    ],
+  },
+  "fixed-assets-finance": {
+    purpose:
+      "Track fixed assets and tools, and calculate monthly depreciation and allocation for each branch.",
+    steps: [
+      "Receive goods on a company purchase order to get a draft card, or enter opening balances for older assets.",
+      "Open the draft card, click “Put in use”, then pick the group, months and cost branches.",
+      "Each month open the Monthly charge tab, review it, then post each branch.",
+      "Transfer, revalue, dispose or report a loss from the card itself.",
+    ],
+    notes: [
+      "Entries are generated and wait for approval in the General journal.",
+      "Months are posted in order; only the latest one can be reopened, while its entry is not approved.",
     ],
   },
 } satisfies HomeGuideMap;

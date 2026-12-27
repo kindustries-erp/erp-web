@@ -21,5 +21,7 @@ export interface V2FileUploadProps extends V2FileValidationOptions {
   title?: string;
   /** Dòng gợi ý định dạng, ví dụ "XML, ZIP, tối đa 20 MB" */
   hint?: string;
+  /** Ô thấp một hàng (icon cạnh chữ), dùng khi form cần vừa một màn hình */
+  compact?: boolean;
   className?: string;
 }

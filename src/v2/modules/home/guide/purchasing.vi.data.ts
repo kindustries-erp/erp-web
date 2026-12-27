@@ -37,4 +37,18 @@ export const purchasingGuideVi = {
     ],
     notes: ["Trang chỉ để xem. Số liệu lấy từ đơn mua hàng."],
   },
+  "procurement-orders-erp": {
+    purpose:
+      "Đơn mua dùng chung cho mọi chi nhánh, để mua tài sản cố định, công cụ dụng cụ và dịch vụ.",
+    steps: [
+      "Bấm “Tạo đơn mua”, chọn chi nhánh, nhà cung cấp và thêm dòng tài sản hoặc công cụ.",
+      "Vận chuyển, lắp đặt thì thêm dòng “Chi phí kèm theo” để cộng vào giá gốc.",
+      "Xác nhận đơn, phát hành cho nhà cung cấp, rồi bấm “Xác nhận đã nhận” khi hàng về.",
+      "Có hóa đơn thì gắn vào đơn ở mục Nhận hàng và hóa đơn.",
+    ],
+    notes: [
+      "Mỗi tài sản nhận thành một thẻ nháp bên trang Tài sản & công cụ dụng cụ.",
+      "Đơn đã nhận theo diện không có hóa đơn thì không gắn hóa đơn được nữa, trừ khi hủy nhận.",
+    ],
+  },
 } satisfies HomeGuideMap;

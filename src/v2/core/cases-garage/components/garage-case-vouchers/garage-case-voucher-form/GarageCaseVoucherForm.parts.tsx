@@ -6,14 +6,21 @@ import { DrawerSection } from "@/v2/shared/components/molecules/v2-drawer-sectio
 export function GarageVoucherFormSection({
   sectionKey,
   title,
+  className,
   children,
 }: {
   sectionKey: string;
   title: string;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <DrawerSection title={title} collapsible sectionKey={sectionKey}>
+    <DrawerSection
+      title={title}
+      collapsible
+      sectionKey={sectionKey}
+      className={className}
+    >
       <div data-testid={`garage-voucher-section-${sectionKey}`}>{children}</div>
     </DrawerSection>
   );

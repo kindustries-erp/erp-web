@@ -1,8 +1,12 @@
 import { registerV2ModuleLocale } from "@/v2/shared/locales";
+import { RBAC_RESOURCE_LABELS } from "./rbacResources.locale";
+import { ROLE_TEMPLATE_LABELS } from "./roleTemplates.locale";
 
 /** Chữ hiển thị của module; khóa dùng dạng `v2.rbacRoles.<nhóm>.<khóa>` */
 registerV2ModuleLocale("rbacRoles", {
   vi: {
+    ...ROLE_TEMPLATE_LABELS.vi,
+    resources: RBAC_RESOURCE_LABELS.vi,
     title: "Phân quyền & Vai trò",
     description: "Quản lý vai trò và phân quyền truy cập trong hệ thống",
     list: "Danh sách vai trò",
@@ -72,6 +76,7 @@ registerV2ModuleLocale("rbacRoles", {
       popoverEmpty: "Không có người dùng phù hợp",
     },
     groups: {
+      overview: "Tổng quan",
       sales: "Bán hàng",
       purchasing: "Mua hàng",
       inventory: "Kho & Tồn kho",
@@ -104,6 +109,8 @@ registerV2ModuleLocale("rbacRoles", {
     },
   },
   en: {
+    ...ROLE_TEMPLATE_LABELS.en,
+    resources: RBAC_RESOURCE_LABELS.en,
     title: "Roles & Permissions",
     description: "Manage system roles and access permissions",
     list: "Roles List",
@@ -173,6 +180,7 @@ registerV2ModuleLocale("rbacRoles", {
       popoverEmpty: "No matching users",
     },
     groups: {
+      overview: "Overview",
       sales: "Sales",
       purchasing: "Purchasing",
       inventory: "Inventory",

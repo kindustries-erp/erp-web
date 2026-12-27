@@ -94,7 +94,7 @@ export const accountingIntentsVi = {
     steps: [
       "Mở “Báo cáo tài chính (v2)”, chọn năm và sổ.",
       "Xem tab “Cân đối phát sinh”, “Kết quả kinh doanh” (B02) và “Cân đối kế toán” (B01).",
-      "Lưu chuyển tiền tệ: mở “Sao kê & sổ quỹ”, tab “Báo cáo B03”.",
+      "Lưu chuyển tiền tệ: xem tab “Lưu chuyển tiền tệ” (B03), lấy từ sao kê và sổ quỹ.",
     ],
   },
   "add-account": {

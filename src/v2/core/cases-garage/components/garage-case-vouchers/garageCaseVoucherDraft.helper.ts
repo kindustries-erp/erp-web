@@ -52,6 +52,7 @@ export type GarageVoucherErrorCode =
   | "invalid"
   | "positive"
   | "tooLarge"
+  | "restNote"
   | "tooLong";
 export type GarageCaseVoucherErrors = Partial<
   Record<GarageVoucherField, GarageVoucherErrorCode>

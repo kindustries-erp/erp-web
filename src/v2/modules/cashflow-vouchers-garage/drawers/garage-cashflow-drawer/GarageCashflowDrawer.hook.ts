@@ -55,7 +55,8 @@ export function useGarageCashflowDrawer({
   const [tab, setTab] = React.useState(
     state?.initialTab ?? GarageCashflowDrawerTab.DETAIL,
   );
-  const { create, update } = useGarageCashflowMutations();
+  const statement = state?.preset?.statement;
+  const { create, update } = useGarageCashflowMutations(statement?.create);
   const qc = useQueryClient();
   const [duplicates, setDuplicates] =
     React.useState<CashflowDuplicateResult | null>(null);
@@ -189,6 +190,8 @@ export function useGarageCashflowDrawer({
     tab,
     setTab,
     form,
+    /** Có khi phiếu thu được lập từ dòng sao kê. */
+    statement,
     pendingFiles,
     addPendingFiles: (files: File[]) =>
       setPendingFiles((prev) => [...prev, ...files]),

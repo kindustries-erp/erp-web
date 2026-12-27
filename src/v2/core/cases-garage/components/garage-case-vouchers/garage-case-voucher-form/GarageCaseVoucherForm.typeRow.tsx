@@ -1,4 +1,5 @@
 import type * as React from "react";
+import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import type { V2FormFieldConfig } from "@/v2/shared/components/molecules/v2-form-grid";
 import { V2InfoHint } from "@/v2/shared/components/molecules/v2-info-hint";
 import { V2RadioCardGroup } from "@/v2/shared/components/molecules/v2-radio-card-group";
@@ -55,19 +56,22 @@ export function GarageVoucherExpectedToggle({
 
 /**
  * Gắn công tắc dự kiến vào cùng hàng với radio Thu/Chi (ô `voucherType`).
- * Không có `addon` thì giữ nguyên cấu hình ô.
+ * `inlineHint`: gợi ý loại phiếu nằm cùng hàng (form rộng, đỡ một dòng chiều cao).
+ * Không có `addon` và `inlineHint` thì giữ nguyên cấu hình ô.
  */
 export function withGarageVoucherTypeAddon(
   fields: V2FormFieldConfig<GarageCaseVoucherDraft>[],
   addon: React.ReactNode,
+  inlineHint = false,
 ): V2FormFieldConfig<GarageCaseVoucherDraft>[] {
-  if (!addon) return fields;
+  if (!addon && !inlineHint) return fields;
   return fields.map((field) =>
     field.name !== "voucherType"
       ? field
       : {
           ...field,
-          renderEdit: (props, onChange) => (
+          helperText: inlineHint ? undefined : field.helperText,
+          renderEdit: (props, onChange, values) => (
             <div className="flex flex-wrap items-center gap-1.5">
               <V2RadioCardGroup
                 name={props.name || "voucherType"}
@@ -78,6 +82,17 @@ export function withGarageVoucherTypeAddon(
                 layout={field.optionsLayout}
               />
               {addon}
+              {inlineHint && (
+                <V2Text
+                  variant="helper"
+                  color="muted"
+                  className="leading-tight"
+                >
+                  {typeof field.helperText === "function"
+                    ? field.helperText(values)
+                    : field.helperText}
+                </V2Text>
+              )}
             </div>
           ),
         },

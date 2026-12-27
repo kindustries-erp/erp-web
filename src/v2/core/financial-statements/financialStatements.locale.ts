@@ -4,11 +4,13 @@ import { registerV2ModuleLocale } from "@/v2/shared/locales";
 registerV2ModuleLocale("financialStatements", {
   vi: {
     title: "Báo cáo tài chính (v2)",
-    description: "Cân đối phát sinh, kết quả kinh doanh và cân đối kế toán",
+    description:
+      "Cân đối phát sinh, kết quả kinh doanh, cân đối kế toán và lưu chuyển tiền tệ",
     tabs: {
       trialBalance: "Cân đối phát sinh",
       b02: "Kết quả kinh doanh",
       b01: "Cân đối kế toán",
+      b03: "Lưu chuyển tiền tệ",
     },
     filter: {
       year: "Năm",
@@ -49,6 +51,10 @@ registerV2ModuleLocale("financialStatements", {
       "Tổng tài sản khác tổng nguồn vốn, xem dòng Chênh lệch và Chưa phân loại",
     empty: "Chưa có số liệu trong kỳ",
     loadError: "Không tải được báo cáo",
+    b03Partial: {
+      bank: "Báo cáo chưa đủ: chỉ gồm sao kê ngân hàng, vì tài khoản không có quyền xem sổ quỹ.",
+      cash: "Báo cáo chưa đủ: chỉ gồm sổ quỹ tiền mặt, vì tài khoản không có quyền xem sao kê.",
+    },
     notes: {
       SOURCE_POSTED: "Số liệu lấy từ bút toán V2 đã ghi sổ.",
       SOURCE_WITH_PENDING:
@@ -63,11 +69,12 @@ registerV2ModuleLocale("financialStatements", {
   },
   en: {
     title: "Financial statements (v2)",
-    description: "Trial balance, income statement and balance sheet",
+    description: "Trial balance, income statement, balance sheet and cash flow",
     tabs: {
       trialBalance: "Trial balance",
       b02: "Income statement",
       b01: "Balance sheet",
+      b03: "Cash flow",
     },
     filter: {
       year: "Year",
@@ -108,6 +115,10 @@ registerV2ModuleLocale("financialStatements", {
       "Total assets differ from total sources, see the Difference and Unmapped rows",
     empty: "No figures in this period",
     loadError: "Could not load the report",
+    b03Partial: {
+      bank: "Partial report: bank statements only, because this account cannot view cash books.",
+      cash: "Partial report: cash books only, because this account cannot view bank statements.",
+    },
     notes: {
       SOURCE_POSTED: "Figures come from posted V2 journal entries.",
       SOURCE_WITH_PENDING:

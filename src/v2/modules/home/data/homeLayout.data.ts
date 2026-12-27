@@ -49,6 +49,7 @@ export const HOME_LANES: HomeLaneDef[] = [
     cards: [
       { id: "erp-suppliers", v2Id: "suppliers-v2", column: "setup" },
       { id: "purchasing", column: "request" },
+      { id: "procurement-orders-erp", column: "process" },
       { id: "purchasing-report-dashboard", column: "report" },
     ],
   },
@@ -72,6 +73,35 @@ export const HOME_LANES: HomeLaneDef[] = [
     ],
   },
   {
+    id: "sec-accounting",
+    tone: "violet",
+    cards: [
+      { id: "settings-accounts", column: "setup" },
+      { id: "erp-invoices", v2Id: "invoices-finance", column: "request" },
+      { id: "cashflow-management", column: "process" },
+      { id: "invoice-debts", column: "result" },
+      { id: "opex", column: "report" },
+      { id: "fixed-assets-finance", column: "process", row: 1 },
+      { id: "posting-rules-finance", column: "setup", row: 1 },
+      {
+        id: "journal-entries-finance",
+        column: "result",
+        row: 1,
+      },
+      { id: "financial-statements-finance", column: "report", row: 1 },
+    ],
+  },
+  {
+    id: "sec-admin",
+    tone: "slate",
+    cards: [
+      { id: "employees-management", column: "setup" },
+      { id: "file-attachments", column: "request" },
+      { id: "approvals", column: "process" },
+      { id: "admin-dashboard-v2", column: "report" },
+    ],
+  },
+  {
     id: "sec-garage",
     tone: "rose",
     cards: [
@@ -91,34 +121,6 @@ export const HOME_LANES: HomeLaneDef[] = [
     id: "sec-vinfast",
     tone: "teal",
     cards: [{ id: "vinfast-parts-stock", column: "result" }],
-  },
-  {
-    id: "sec-accounting",
-    tone: "violet",
-    cards: [
-      { id: "settings-accounts", column: "setup" },
-      { id: "erp-invoices", v2Id: "invoices-finance", column: "request" },
-      { id: "cashflow-management", column: "process" },
-      { id: "invoice-debts", column: "result" },
-      { id: "opex", column: "report" },
-      { id: "posting-rules-finance", column: "setup", row: 1 },
-      {
-        id: "journal-entries-finance",
-        column: "result",
-        row: 1,
-      },
-      { id: "financial-statements-finance", column: "report", row: 1 },
-    ],
-  },
-  {
-    id: "sec-admin",
-    tone: "slate",
-    cards: [
-      { id: "employees-management", column: "setup" },
-      { id: "file-attachments", column: "request" },
-      { id: "approvals", column: "process" },
-      { id: "admin-dashboard-v2", column: "report" },
-    ],
   },
   {
     id: "sec-personal",

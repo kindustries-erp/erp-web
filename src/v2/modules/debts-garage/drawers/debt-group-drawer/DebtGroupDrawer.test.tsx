@@ -42,7 +42,11 @@ const party = {
 };
 
 const onOpenVoucher = vi.fn();
-const renderDrawer = (direction: "RECEIVABLE" | "PAYABLE" = "RECEIVABLE") =>
+const onAskWhyOwed = vi.fn();
+const renderDrawer = (
+  direction: "RECEIVABLE" | "PAYABLE" = "RECEIVABLE",
+  groupBy: "vehicle" | "customer" = "vehicle",
+) =>
   render(
     <QueryClientProvider
       client={
@@ -51,9 +55,10 @@ const renderDrawer = (direction: "RECEIVABLE" | "PAYABLE" = "RECEIVABLE") =>
     >
       <DebtGroupDrawer
         onOpenVoucher={onOpenVoucher}
+        onAskWhyOwed={onAskWhyOwed}
         group={{
           direction,
-          groupBy: "vehicle",
+          groupBy,
           groupKey: "30A12345",
           label: "30A12345",
         }}
@@ -83,6 +88,19 @@ describe("DebtGroupDrawer", () => {
           : { items: [], total: 0, extra: null },
       ),
     );
+  });
+
+  it("nút Vì sao còn nợ gửi biển số sang chat", async () => {
+    renderDrawer();
+    fireEvent.click(await screen.findByTestId("debt-group-ask-why"));
+    expect(onAskWhyOwed).toHaveBeenCalledWith("30A12345");
+  });
+
+  it("xem theo khách thì không có nút Vì sao còn nợ (chat chỉ nhận biển số)", async () => {
+    renderDrawer("RECEIVABLE", "customer");
+    await waitFor(() => expect(api.cases).toHaveBeenCalled());
+    await screen.findAllByText(/10.000.000/);
+    expect(screen.queryByTestId("debt-group-ask-why")).toBeNull();
   });
 
   it("tải cả hai chiều cùng groupKey theo xe; thẻ thu/trả/chênh lệch", async () => {

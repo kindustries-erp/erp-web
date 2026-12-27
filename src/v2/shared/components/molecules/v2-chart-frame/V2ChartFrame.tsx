@@ -84,7 +84,7 @@ export const V2ChartFrame: React.FC<V2ChartFrameProps> = ({
             size="xs"
             aria-pressed={view === "chart"}
             aria-label={t("v2.chart.viewChart", "Xem biểu đồ")}
-            className="h-6 w-6 p-0"
+            className="h-11 w-11 p-0 sm:h-6 sm:w-6"
             onClick={() => setView("chart")}
           >
             <BarChart3 className="h-3.5 w-3.5" />
@@ -95,7 +95,7 @@ export const V2ChartFrame: React.FC<V2ChartFrameProps> = ({
             size="xs"
             aria-pressed={view === "table"}
             aria-label={t("v2.chart.viewTable", "Xem dạng bảng")}
-            className="h-6 w-6 p-0"
+            className="h-11 w-11 p-0 sm:h-6 sm:w-6"
             onClick={() => setView("table")}
           >
             <Table2 className="h-3.5 w-3.5" />

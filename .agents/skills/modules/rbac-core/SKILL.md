@@ -153,15 +153,7 @@ Trong `useCorePermissionsEditor.ts`:
 - Ngược lại, khi đọc `action: "*"`, hệ thống tự động bung ra 4 dấu tích cho cả 4 thao tác.
 
 ### 5.3. Phân nhóm Tài nguyên Giao diện (Permission Resource Groups)
-Các tài nguyên được gom thành 8 nhóm nghiệp vụ chính:
-- **Bán hàng (`sales`)**: `sales_orders`, `sales_reports`.
-- **Mua hàng (`purchasing`)**: `purchase_orders`, `purchase_requests`, `purchasing_reports`.
-- **Kho & Tồn kho (`inventory`)**: `inventory_items`, `inventory_vouchers`, `goods_receipts`, `goods_issues`, `inventory_adjustments`.
-- **Sản xuất & BOM (`manufacturing`)**: `bom`, `production`.
-- **Garage & Dịch vụ (`garage`)**: `garage`.
-- **VinFast & Xe cộ (`vinfast`)**: `vinfast`, `vehicles`.
-- **Kế toán & Dòng tiền (`accounting`)**: `invoices`, `bank_statements`, `cash_statements`, `journal_entries`, `accounting_configs`, `payment_vouchers`, `erp_cashflow_vouchers`.
-- **Quản trị & Hệ thống (`system`)**: `admin_users`, `employees`, `business_partners`, `activity_logs`, `email_ingest`, `sys_tags`.
+Nhóm và thứ tự hiển thị khai báo ở `src/v2/modules/rbac-roles/domain/data/permissionGroups.data.ts` (V2, từ 2026-12-26), nhãn i18n ở `rbacRoles.locale.ts` và `rbacResources.locale.ts`. Thêm tài nguyên vào `available-resources.data.ts` của API thì phải xếp vào một nhóm ở đây, nếu không sẽ rơi vào "Tài nguyên khác".
 
 ---
 
@@ -208,8 +200,16 @@ Nút hiện khi `selectCanImpersonate` (suy từ `profile.email`: `admin@liouni.
 
 ## Chọn chi nhánh cho quyền (2026-12-24, KINDU-6105)
 
-- Trên ma trận quyền của drawer vai trò, sáu tài nguyên dùng chung bảng (`employees`, `invoices`, `invoice_debts`, `bank_statements`, `cash_statements`, `journal_entries`; `BRANCH_SCOPED_RESOURCES` trong `domain/rules/roleBranchScope.ts`) có ô chọn "Chi nhánh được phép" dưới tên tài nguyên. Để trống là toàn công ty.
+- Trên ma trận quyền của drawer vai trò, tám tài nguyên dùng chung bảng (`employees`, `invoices`, `invoice_debts`, `bank_statements`, `cash_statements`, `journal_entries`, `procurement_orders`, `fixed_assets`; `BRANCH_SCOPED_RESOURCES` trong `domain/rules/roleBranchScope.ts`) có ô chọn "Chi nhánh được phép" dưới tên tài nguyên. Để trống là toàn công ty.
 - Chi nhánh áp cho cả tài nguyên: khi lưu, `applyRoleBranchScope` ghi `conditions.branchIds` vào mọi dòng quyền của tài nguyên đó và giữ các khóa `conditions` khác. State nằm ở `RoleDrawer.branchScope.hook.ts`, truyền xuống hàng qua `RoleBranchScopeContext`.
 - `authStore` đọc `conditions.branchIds` thành `effectivePermissions[].branchIds` (chỉ khi mọi dòng quyền của tài nguyên đều bị giới hạn). Menu và trang dựa vào đó, xem `erp-web-truth/references/ui-shell-and-theme.md` mục 6.
 - Đợt 2: `RoleBranchScopeSelect` có stories riêng; `RoleDrawer.branchScope.hook.ts` có test (`load`, `dirty`, `apply`, `reset`). Ô chọn chi nhánh của màn Vai trò lấy đủ danh sách chi nhánh, không bị khóa theo trang.
 - Thêm tài nguyên vào danh sách chỉ sau khi API của nó đã gắn `@BranchScoped`; nếu không, người được gán sẽ nhận 403 ở mọi route của tài nguyên đó.
+
+## Vai trò mẫu khi thêm vai trò (2026-12-26, KINDU-6419)
+
+- 15 mẫu tĩnh ở `domain/data/roleTemplates.data.ts` (Giám đốc, Quản lý chi nhánh, Kế toán trưởng, Kế toán viên, Thủ quỹ, ...), tên và mô tả ở `roleTemplates.locale.ts`. Không ghi sẵn vào DB: chọn mẫu chỉ điền vào form, lưu qua API cũ.
+- Ô chọn ở `RoleTemplatePicker`, chỉ hiện khi thêm mới; state ở `RoleDrawer.template.hook.ts`. Đã sửa tay mà đổi mẫu thì hỏi xác nhận. Chi nhánh chọn ở đây áp cho mọi tài nguyên trong `BRANCH_SCOPED_RESOURCES`; quyền riêng của Garage không chia theo chi nhánh.
+- Mẫu không được chứa `*`, `admin_users`, `manage`, `purge`; mọi quyền trong mẫu phải có trên ma trận (`roleTemplate.test.ts` chặn).
+- Trên điện thoại drawer dùng `mobileRightPanelFirst` của `V2StandardDrawer` để ô chọn mẫu nằm trên ma trận.
+- E2E: `bun run e2e:role-templates-menu`.

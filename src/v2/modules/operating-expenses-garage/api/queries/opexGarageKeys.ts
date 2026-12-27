@@ -10,3 +10,6 @@ export const opexGarageBranchesKey = [
   "operating-expenses-garage",
   "branches",
 ] as const;
+
+export const opexGarageDepreciationKey = (year: number) =>
+  ["v2", "operating-expenses-garage", "depreciation", year] as const;

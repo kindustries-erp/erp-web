@@ -83,6 +83,9 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
         CASE_LINKED: "Nội dung này bắt buộc gắn phiếu dịch vụ",
         CASE_REQUIRED:
           "Nội dung này cần gắn phiếu dịch vụ. Nếu chưa có (thu trước, trả gộp), hãy ghi lý do vào Ghi chú",
+        STATEMENT_CASE: "Chọn ít nhất một phiếu dịch vụ mà khoản tiền này trả",
+        STATEMENT_OVER:
+          "Số chia vượt số còn nợ của phiếu dịch vụ. Giảm lại, phần dư để chưa chia và ghi lý do vào Ghi chú",
       },
     },
     form: {
@@ -119,6 +122,8 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       type: "Loại phiếu",
       receiptHint: "Tiền khách hoặc bảo hiểm trả cho phiếu dịch vụ",
       paymentHint: "Tiền chi cho nhà cung cấp, gia công ngoài",
+      receiptStatus: "Lưu xong là ghi đã thu.",
+      paymentStatus: "Lưu xong ở trạng thái chờ duyệt.",
       expected: "Phiếu dự kiến",
       expectedHintAria: "Giải thích phiếu dự kiến",
       expectedHint:
@@ -155,6 +160,7 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
         invalid: "Nội dung không dùng cho loại phiếu này",
         positive: "Số tiền phải lớn hơn 0",
         tooLarge: "Số tiền quá lớn",
+        restNote: "Còn tiền chưa chia cho phiếu dịch vụ, hãy ghi lý do",
         tooLong: "Quá dài",
       },
     },
@@ -239,6 +245,9 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
         CASE_LINKED: "This payment content requires linking a service case",
         CASE_REQUIRED:
           "This payment content requires a service case, or enter a reason in Notes",
+        STATEMENT_CASE: "Select at least one service case this money pays for",
+        STATEMENT_OVER:
+          "The amount is more than the service case still owes. Lower it, leave the rest unsplit and enter a reason in Notes",
       },
     },
     form: {
@@ -274,6 +283,8 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       type: "Voucher type",
       receiptHint: "Money paid by the customer or insurer for this case",
       paymentHint: "Money paid to suppliers and outside work",
+      receiptStatus: "Recorded as received once saved.",
+      paymentStatus: "Waits for approval once saved.",
       expected: "Expected voucher",
       expectedHintAria: "About expected vouchers",
       expectedHint:
@@ -311,6 +322,7 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
         invalid: "This description does not fit the voucher type",
         positive: "The amount must be greater than 0",
         tooLarge: "The amount is too large",
+        restNote: "Part of the money is not split yet, enter a reason",
         tooLong: "Too long",
       },
     },

@@ -107,7 +107,7 @@ describe("GarageCaseVoucherForm: nhóm DrawerSection và slot", () => {
     unmount();
   });
 
-  it("slot QR là nhóm riêng sau Đối tượng và xe; nhóm có data-section-key cho mục lục", () => {
+  it("slot QR là nhóm riêng ở cuối, sau Đính kèm và Ghi chú; nhóm có data-section-key cho mục lục", () => {
     render(
       <GarageCaseVoucherForm
         context={context}
@@ -123,14 +123,44 @@ describe("GarageCaseVoucherForm: nhóm DrawerSection và slot", () => {
     expect(keys).toEqual([
       "info",
       "partner",
-      "transfer",
       "attachments",
       "note",
+      "transfer",
     ]);
     expect(
       screen.getByTestId("garage-voucher-section-transfer"),
     ).toHaveTextContent("qr-slot");
     expect(screen.getByText("Chuyển khoản & QR")).toBeInTheDocument();
+  });
+
+  it("columns=4: Đính kèm cạnh Ghi chú, trạng thái sau khi lưu nằm ở gợi ý loại phiếu", () => {
+    const form = (patch: Partial<typeof draft> = {}) => (
+      <GarageCaseVoucherForm
+        context={context}
+        draft={{ ...draft, ...patch }}
+        onChange={vi.fn()}
+        columns={4}
+        attachmentSlot={<span>files</span>}
+      />
+    );
+    const { rerender } = render(form({ voucherType: "RECEIPT" }));
+    const row = document.querySelector('[data-section-key="attachments"]')
+      ?.parentElement as HTMLElement;
+    expect(row.className).toContain("md:grid-cols-2");
+    expect(row.lastElementChild).toHaveAttribute("data-section-key", "note");
+    // Nhãn ẩn trên màn hình nhưng vẫn gọi được ô bằng tên.
+    expect(within(row).getByText("Ghi chú", { selector: "label" })).toHaveClass(
+      "sr-only",
+    );
+    expect(screen.getByText(/Lưu xong là ghi đã thu/)).toBeInTheDocument();
+    expect(screen.queryByText(/Mã phiếu do hệ thống tự sinh/)).toBeNull();
+    rerender(form({ voucherType: "PAYMENT" }));
+    expect(
+      screen.getByText(/Lưu xong ở trạng thái chờ duyệt/),
+    ).toBeInTheDocument();
+    // Phiếu dự kiến chưa ghi đã thu nên không nói trạng thái.
+    rerender(form({ voucherType: "RECEIPT", expected: true }));
+    expect(screen.queryByText(/Lưu xong/)).toBeNull();
   });
 
   it("mặc định 2 cột cho modal", () => {

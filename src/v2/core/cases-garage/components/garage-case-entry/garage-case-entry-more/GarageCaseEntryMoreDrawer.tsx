@@ -17,6 +17,8 @@ import "../garageCaseEntry.locale";
 const TOP_BAR_CUSTOMER_KEYS: ReadonlySet<string> = new Set([
   "customerPhone",
   "customerName",
+  "taxCode",
+  "customerAddress",
 ]);
 
 export interface GarageCaseEntryMoreDrawerProps {
@@ -26,7 +28,7 @@ export interface GarageCaseEntryMoreDrawerProps {
   form?: GarageCaseEntryForm;
   onRevertField?: (key: GarageCaseHeaderKey) => void;
   /** Ô đầu phiếu không hiện ở phần xe (đã có ở hàng đầu, phần khách hoặc nhóm quản lý phiếu). */
-  excludeHeaderKeys: ReadonlySet<GarageCaseHeaderKey>;
+  excludeHeaderKeys: ReadonlySet<string>;
   /** Nhóm quản lý phiếu (số chứng từ, chi nhánh, mốc ngày, ghi chú, thuộc tính), do tầng module ghép. */
   children?: React.ReactNode;
 }

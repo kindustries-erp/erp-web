@@ -11,9 +11,11 @@ import { V2AttachmentsPanel } from "@/v2/shared/components";
 import { GARAGE_CASHFLOW_MAX_FILES, garageCashflowFilesApi } from "../../api";
 import { GarageCashflowPartnerField } from "../../components/garage-cashflow-partner-field";
 import { GarageCashflowPaymentQr } from "../../components/garage-cashflow-payment-qr";
+import { GarageCashflowStatementNotice } from "../../components/garage-cashflow-statement-notice";
 import { GarageCashflowCasePicker } from "../garage-cashflow-case-picker";
 import type { GarageCashflowDrawerController } from "./GarageCashflowDrawer.hook";
 import { GARAGE_CASHFLOW_PARTNER_PLACEMENT } from "./GarageCashflowDrawer.nav.hook";
+import { STATEMENT_LOCKED_FIELDS } from "./GarageCashflowDrawer.statement";
 import { GarageCashflowDrawerMode as Mode } from "./GarageCashflowDrawer.type";
 
 /**
@@ -27,7 +29,7 @@ export function GarageCashflowDrawerEditBody({
   ctl: GarageCashflowDrawerController;
   inlineNav?: boolean;
 }) {
-  const { mode, record, form } = ctl;
+  const { mode, record, form, statement } = ctl;
   const transferContent = buildCashflowTransferContent({
     note: form.draft.note,
     voucherCode: record?.voucherCode,
@@ -42,6 +44,7 @@ export function GarageCashflowDrawerEditBody({
           ariaLabel={ctl.t("v2.garageCashflow.drawer.sectionNav")}
         />
       )}
+      {statement && <GarageCashflowStatementNotice source={statement} />}
       <GarageCaseVoucherForm
         context={form.context}
         draft={form.draft}
@@ -50,7 +53,8 @@ export function GarageCashflowDrawerEditBody({
         submitError={ctl.submitError}
         disabled={ctl.saving}
         lockType={mode === Mode.EDIT}
-        allowExpected={mode === Mode.CREATE}
+        lockedFields={statement && STATEMENT_LOCKED_FIELDS}
+        allowExpected={mode === Mode.CREATE && !statement}
         columns={4}
         partnerPlacement={GARAGE_CASHFLOW_PARTNER_PLACEMENT}
         transferSlot={
@@ -61,6 +65,7 @@ export function GarageCashflowDrawerEditBody({
             onChange={ctl.saving ? undefined : form.changeQr}
             isNew={mode === Mode.CREATE}
             defaultContent={transferContent}
+            onlyAccountId={statement ? statement.bankAccountId : undefined}
           />
         }
         attachmentSlot={
@@ -68,11 +73,13 @@ export function GarageCashflowDrawerEditBody({
             <V2AttachmentsPanel
               api={garageCashflowFilesApi(record.id)}
               canEdit={!ctl.saving}
+              compactUpload
               maxFiles={GARAGE_CASHFLOW_MAX_FILES}
             />
           ) : (
             <V2PendingFilesField
               files={ctl.pendingFiles}
+              compact
               onAdd={ctl.addPendingFiles}
               onRemove={ctl.removePendingFile}
               maxFiles={GARAGE_CASHFLOW_MAX_FILES}

@@ -1,9 +1,11 @@
 ---
 name: e2e-tour-page
-description: Tạo trang HTML một file xem lại luồng nghiệp vụ ERP theo từng bước, ảnh chụp thật nhúng sẵn, từ kịch bản E2E Playwright (khung tour-page.mjs, script soát tour-check.mjs). Dùng khi người dùng muốn "file html e2e kèm hình ảnh", demo quy trình có hình, tài liệu hướng dẫn thao tác từng bước, hoặc xem lại một tính năng vừa làm xong.
+description: Khung trang ảnh E2E kiểu cũ (tour-page.mjs, tour-check.mjs), chỉ để bảo trì các kịch bản đã dùng nó như garage-warehouses và garage-receipt-invoice. Kịch bản mới, hoặc khi người dùng xin "file html e2e", dùng skill e2e-flow-page.
 ---
 
 # Trang xem lại E2E có hình (`e2e-tour-page`)
+
+> **Chỉ bảo trì script cũ.** Từ 2026-12-26 mọi E2E mới trả về trang lưu đồ theo skill `e2e-flow-page`. Khi task chạm tới luồng của một tour cũ thì chuyển sang khung đó.
 
 Đầu ra: `erp-web/e2e/.artifacts/<tên>/index.html`, một file duy nhất, mở được khi không có mạng, gửi cho người khác xem được. Trang gồm mục lục, các luồng, từng bước (tiêu đề, một hai câu diễn giải, số liệu sau bước đó, ảnh bấm để phóng to) và danh sách kiểm tra.
 
@@ -18,7 +20,7 @@ Cách chạy E2E, biến môi trường, bảo mật: skill `erp-e2e-playwright`
 5. **Soát bằng script:** `bun run e2e:tour-check <tên>`. Script bắt ảnh hỏng, kiểm tra không đạt, mô tả trống hoặc còn chữ của code, tràn ngang trên điện thoại, và xuất các tờ xem nhanh (6 ảnh một tờ).
 6. **Soát bằng mắt: mở và nhìn từng tờ** theo mục 4. Script PASS chưa đủ để gửi.
 7. Có lỗi thì sửa, chạy lại từ bước 4. Lỗi giao diện thật thì sửa trong app và thêm test, không né bằng cách chụp chỗ khác.
-8. **Báo người dùng:** đường dẫn tuyệt đối của `index.html`, các luồng có trong trang, số kiểm tra đạt, dữ liệu thử đã dọn chưa, chỗ nào chưa có trong trang.
+8. **Báo người dùng:** link `http://<IP Tailscale>:<cổng web>/e2e/.artifacts/<tên>/index.html`, các luồng có trong trang, số kiểm tra đạt, dữ liệu thử đã dọn chưa, chỗ nào chưa có trong trang.
 9. Ghi kịch bản mới vào skill `erp-e2e-playwright`.
 
 ## 2. Dùng khung

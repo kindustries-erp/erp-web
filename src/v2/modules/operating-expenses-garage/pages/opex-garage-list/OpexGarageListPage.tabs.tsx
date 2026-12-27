@@ -1,5 +1,6 @@
 import {
   OPEX_COST_GROUPS,
+  OpexCostGroup,
   type OperatingExpenseRecord,
 } from "@/v2/core/operating-expenses";
 import type { V2ModuleTab } from "@/v2/shared/components";
@@ -12,6 +13,7 @@ import {
   OPEX_GARAGE_ALL_TAB,
   OPEX_GARAGE_TABLE_ID,
 } from "./opexGarageList.config";
+import { OpexDepreciationButton } from "./OpexDepreciationButton";
 import type { OpexGarageListState } from "./OpexGarageListPage.hook";
 
 /** Một tab bảng cho "Tất cả" và mỗi nhóm chi phí; tab nhóm gửi `costGroup` lên API. */
@@ -38,6 +40,11 @@ export function buildOpexGarageTabs(
         preferencesStorage: v2ColumnPreferencesStorage,
         viewPresetStorage: v2ViewPresetStorage,
         emptyLabel: t("v2.operatingExpenses.empty"),
+        // Khấu hao thuộc nhóm chi phí vận hành: chỉ hiện ở tab Tất cả và tab nhóm đó
+        toolbarExtra:
+          !costGroup || costGroup === OpexCostGroup.OPEX ? (
+            <OpexDepreciationButton />
+          ) : undefined,
         toolbar: { search: {}, filterPanel: {} },
       },
       useData: (query) => {

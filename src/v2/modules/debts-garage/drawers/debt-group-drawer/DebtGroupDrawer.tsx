@@ -1,5 +1,7 @@
 import * as React from "react";
+import { MessageCircleQuestion } from "lucide-react";
 import { debtNetToneText } from "@/v2/core/debts";
+import { V2Button } from "@/v2/shared/components/atoms";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2StatCard } from "@/v2/shared/components/molecules/v2-stat-card";
 import {
@@ -21,6 +23,8 @@ export interface DebtGroupDrawerProps {
   onClose: () => void;
   /** Mở drawer phiếu thu chi (trang đóng drawer nhóm khi nhận) */
   onOpenVoucher: (state: GarageCashflowDrawerState) => void;
+  /** Hỏi chat vì sao xe này còn nợ (gửi biển số). Bỏ trống thì ẩn nút; nút chỉ hiện khi xem theo xe. */
+  onAskWhyOwed?: (question: string) => void;
 }
 
 /** Drawer xe (hoặc khách, đối tượng): thẻ phải thu / phải trả / chênh lệch, bảng phiếu hai chiều, bên liên quan. */
@@ -28,6 +32,7 @@ export const DebtGroupDrawer: React.FC<DebtGroupDrawerProps> = ({
   group,
   onClose,
   onOpenVoucher,
+  onAskWhyOwed,
 }) => {
   const s = useDebtGroupDrawer(group, onOpenVoucher);
   const { t, totals } = s;
@@ -43,6 +48,12 @@ export const DebtGroupDrawer: React.FC<DebtGroupDrawerProps> = ({
     />
   );
 
+  // Chat chỉ nhận biển số: chỉ hỏi được khi xem theo xe và nhóm có biển số (không phải nhóm `case:<id>`).
+  const askQuestion =
+    group?.groupBy === "vehicle" && !group.groupKey.startsWith("case:")
+      ? group.groupKey
+      : null;
+
   const header = (
     <div
       className="grid grid-cols-1 gap-3 sm:grid-cols-3"
@@ -54,6 +65,18 @@ export const DebtGroupDrawer: React.FC<DebtGroupDrawerProps> = ({
         t("v2.debts.kpi.netBalance"),
         totals.net,
         debtNetToneText(totals.net),
+      )}
+      {askQuestion && onAskWhyOwed && totals.receivable > 0 && (
+        <V2Button
+          variant="outline"
+          size="sm"
+          data-testid="debt-group-ask-why"
+          leftIcon={<MessageCircleQuestion aria-hidden className="h-4 w-4" />}
+          onClick={() => onAskWhyOwed(askQuestion)}
+          className="min-h-11 justify-self-start sm:col-span-3 sm:min-h-0"
+        >
+          {t("v2.debts.diagnosis.title")}
+        </V2Button>
       )}
       {s.isError && (
         <V2Text

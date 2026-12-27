@@ -431,6 +431,7 @@ Drawer V2 ở `mode="view"` hiển thị **nhãn - giá trị** (từng dòng, k
 - Ô `SWITCH` của `V2FormField` chỉ có nhãn cạnh công tắc (không in nhãn `DrawerField` phía trên). Không truyền thêm nhãn trùng.
 - Radio ít lựa chọn (Thu/Chi, KH/BH): `optionsLayout: V2RadioCardLayout.INLINE` (field config hoặc `V2FormGrid`) thay cho thẻ dọc; mặc định vẫn `STACK`.
 - Drawer rộng (MD trở lên) có nhiều ô ngắn (số tiền, ngày): lưới `grid-cols-1 sm:grid-cols-2 xl:grid-cols-4`, ô dài dùng `sm:col-span-2` hoặc `col-span-full`; nhóm ô con trong cùng lưới dùng `V2FormGrid gridClassName="contents"`. Mẫu: `GarageCaseVoucherForm.layout.ts`.
+- Form cần vừa một màn hình: ô tải tệp dùng `compact` (`V2FileUpload`, `V2PendingFilesField`; `V2AttachmentsPanel` là `compactUpload`), ô có nhãn trùng tiêu đề nhóm dùng `hideLabel` của `V2FormGrid` (nhãn vẫn đọc được bằng trình đọc màn hình).
 - Mô tả phụ của một ô (công tắc, lựa chọn) không in thành helper dài: dùng `V2InfoHint` (shared molecule, icon chấm than; desktop hover/focus hiện tooltip, mobile chạm hiện popover). Công tắc đi kèm radio ít lựa chọn thì đặt cùng hàng, đóng khung giống thẻ radio inline (mẫu `GarageCaseVoucherForm.typeRow.tsx`, KINDU-3159).
 - Báo lỗi trên tab: dùng `dot`/`dotColor` của `V2TabItemData`, không truyền `label` là `V2Text` (base `text-foreground` đè màu chữ tab đang chọn, lệch theme).
 - Nhóm phụ dài (QR, chuyển khoản) đưa sang tab riêng của drawer thay vì kéo dài form; khi tạo/sửa giữ cả hai tab mount (`hidden`) để không mất dữ liệu, lưu lỗi thì quay về tab chứa ô lỗi.

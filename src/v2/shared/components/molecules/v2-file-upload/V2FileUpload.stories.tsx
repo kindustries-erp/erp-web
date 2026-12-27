@@ -40,4 +40,6 @@ const XmlOnlyDemo = (args: React.ComponentProps<typeof V2FileUpload>) => {
 
 export const XmlOnly: Story = { render: (args) => <XmlOnlyDemo {...args} /> };
 
+export const Compact: Story = { args: { compact: true } };
+
 export const Disabled: Story = { args: { disabled: true } };

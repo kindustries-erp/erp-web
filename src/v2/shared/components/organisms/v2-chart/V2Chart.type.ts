@@ -25,6 +25,8 @@ export interface V2LineChartProps extends V2ChartBaseProps {
   series: V2ChartSeries[];
   /** Tô nhẹ vùng dưới đường */
   area?: boolean;
+  /** Màu theo thứ tự chuỗi; bỏ trống thì dùng bảng màu chuẩn */
+  colors?: string[];
 }
 
 export interface V2DonutChartProps extends V2ChartBaseProps {

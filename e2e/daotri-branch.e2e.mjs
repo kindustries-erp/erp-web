@@ -495,8 +495,8 @@ try {
   );
   await wide.context().close();
 
-  // Mục menu: mở nhóm con Sổ sách & Nhân sự của ĐÀO TRÍ thì thấy Công nợ.
-  await upage.getByText("Sổ sách & Nhân sự", { exact: true }).first().click();
+  // Mục menu: mở nhóm con Tiền & công nợ của ĐÀO TRÍ thì thấy Công nợ.
+  await upage.getByText("Tiền & công nợ", { exact: true }).first().click();
   const debtMenu = upage.getByText("Công nợ", { exact: true }).first();
   check("C8 menu nhóm ĐÀO TRÍ có mục Công nợ", await seen(debtMenu, 8000));
   await upage.screenshot({ path: `${SHOTS}05-daotri-menu-cong-no.png` });

@@ -8,11 +8,14 @@ import {
   buildGarageVoucherFields,
   GarageVoucherSection as Section,
   groupGarageVoucherFields,
+  lockGarageVoucherFields,
 } from "./GarageCaseVoucherForm.fields";
 import {
+  garageVoucherExtrasClass,
   garageVoucherFullClass,
   garageVoucherGridClass,
   garageVoucherHalfClass,
+  garageVoucherSectionClass,
   layoutGarageVoucherFields,
 } from "./GarageCaseVoucherForm.layout";
 import {
@@ -32,8 +35,8 @@ import {
 
 /**
  * Form phiếu thu chi garage V2: tạo trong phiếu dịch vụ (điền sẵn), hoặc tạo/sửa ngoài phiếu DV.
- * Chia nhóm: Thông tin phiếu (kèm hình thức), Đối tượng và xe (kèm phiếu DV), Chuyển khoản & QR (slot),
- * Đính kèm (slot), Ghi chú. Mỗi nhóm có `sectionKey` (xem `garageVoucherNavKeys`) cho thanh mục lục.
+ * Chia nhóm: Thông tin phiếu (kèm hình thức), Đối tượng và xe (kèm phiếu DV), Đính kèm (slot), Ghi chú,
+ * Chuyển khoản & QR (slot, để cuối vì dài nhất). Mỗi nhóm có `sectionKey` (xem `garageVoucherNavKeys`) cho thanh mục lục.
  */
 export function GarageCaseVoucherForm({
   context,
@@ -43,6 +46,7 @@ export function GarageCaseVoucherForm({
   submitError,
   disabled,
   lockType,
+  lockedFields,
   showLicensePlate,
   caseSlot,
   partnerSlot,
@@ -54,17 +58,21 @@ export function GarageCaseVoucherForm({
 }: GarageCaseVoucherFormProps) {
   const { t } = useV2Translation();
   const tr = (key: string) => t(`v2.garageCaseVouchers.form.${key}`);
-  const fields = buildGarageVoucherFields({
-    t,
-    draft,
-    errors,
-    disabled,
-    lockType,
-    showLicensePlate,
-    hidePartnerName: !!partnerSlot,
-  });
+  const fields = lockGarageVoucherFields(
+    buildGarageVoucherFields({
+      t,
+      draft,
+      errors,
+      disabled,
+      lockType,
+      showLicensePlate,
+      hidePartnerName: !!partnerSlot,
+      statusInTypeHint: columns === 4,
+    }),
+    lockedFields,
+  );
   const handleChange = (name: keyof GarageCaseVoucherDraft, value: unknown) => {
-    if (disabled) return;
+    if (disabled || lockedFields?.includes(name)) return;
     const next = applyGarageVoucherFieldChange(
       draft,
       name,
@@ -85,7 +93,7 @@ export function GarageCaseVoucherForm({
   );
   const groups = groupGarageVoucherFields(
     layoutGarageVoucherFields(
-      withGarageVoucherTypeAddon(fields, expectedToggle),
+      withGarageVoucherTypeAddon(fields, expectedToggle, columns === 4),
       columns,
     ),
   );
@@ -115,6 +123,7 @@ export function GarageCaseVoucherForm({
   const section = (key: string, children: React.ReactNode) => (
     <GarageVoucherFormSection
       sectionKey={key}
+      className={garageVoucherSectionClass(columns)}
       title={tr(
         `section.${garageVoucherSectionLabelKey(key as GarageVoucherNavKey, placement)}`,
       )}
@@ -173,6 +182,21 @@ export function GarageCaseVoucherForm({
           )}
         </div>,
       )}
+      <div className={garageVoucherExtrasClass(attachmentSlot ? columns : 2)}>
+        {attachmentSlot &&
+          section(GarageVoucherNavKey.ATTACHMENTS, attachmentSlot)}
+        {section(
+          Section.NOTE,
+          <>
+            {grid(Section.NOTE)}
+            {columns !== 4 && (
+              <V2Text variant="caption" color="muted">
+                {tr("statusNote")}
+              </V2Text>
+            )}
+          </>,
+        )}
+      </div>
       {transferSlot &&
         section(
           GarageVoucherNavKey.TRANSFER,
@@ -191,17 +215,6 @@ export function GarageCaseVoucherForm({
             transferSlot
           ),
         )}
-      {attachmentSlot &&
-        section(GarageVoucherNavKey.ATTACHMENTS, attachmentSlot)}
-      {section(
-        Section.NOTE,
-        <>
-          {grid(Section.NOTE)}
-          <V2Text variant="caption" color="muted">
-            {tr("statusNote")}
-          </V2Text>
-        </>,
-      )}
     </>
   );
 }

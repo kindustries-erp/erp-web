@@ -24,6 +24,8 @@ export interface ProcurementOrderHeaderSectionProps {
   branchOptional?: boolean;
   /** Số hóa đơn là combobox hóa đơn mua vào (Garage). Cần quyền đọc `invoices`, thiếu thì dùng ô text */
   invoicePicker?: boolean;
+  /** Ẩn ô Số hóa đơn NCC (đơn mua chung gắn hóa đơn ở mục riêng) */
+  hideInvoiceNo?: boolean;
   setField: <K extends keyof ProcurementOrderFormValue>(
     key: K,
     value: ProcurementOrderFormValue[K],
@@ -48,6 +50,7 @@ export function ProcurementOrderHeaderSection({
   branchLocked,
   branchOptional = false,
   invoicePicker = false,
+  hideInvoiceNo = false,
   setField,
   canPickRequest = false,
   requestLabel = "",
@@ -61,7 +64,12 @@ export function ProcurementOrderHeaderSection({
   const title = t("v2.procurement.sections.header", "Thông tin đơn");
 
   if (viewing) {
-    const rows = buildOrderViewRows(form, t, requestLabel, branchOptional);
+    const rows = buildOrderViewRows(
+      form,
+      t,
+      requestLabel,
+      branchOptional,
+    ).filter((row) => !hideInvoiceNo || row.key !== "supplierInvoiceNo");
     return (
       <DrawerSection title={title}>
         <V2DrawerInfoGrid rows={rows} />
@@ -81,7 +89,7 @@ export function ProcurementOrderHeaderSection({
     onPickRequest,
     setField,
     t,
-  });
+  }).filter((field) => !hideInvoiceNo || field.key !== "supplierInvoiceNo");
 
   return (
     <DrawerSection title={title}>

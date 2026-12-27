@@ -16,6 +16,8 @@ export const BRANCH_SCOPED_RESOURCES: ReadonlySet<string> = new Set([
   "bank_statements",
   "cash_statements",
   "journal_entries",
+  "procurement_orders",
+  "fixed_assets",
 ]);
 
 const readBranchIds = (conditions: unknown): string[] => {
@@ -78,3 +80,11 @@ export function areRoleBranchScopesEqual(
   }
   return true;
 }
+
+/** Cùng một danh sách chi nhánh cho mọi tài nguyên dùng chung bảng; trống là toàn công ty. */
+export const uniformRoleBranchScope = (branchIds: string[]): RoleBranchScope =>
+  branchIds.length
+    ? Object.fromEntries(
+        [...BRANCH_SCOPED_RESOURCES].map((resource) => [resource, branchIds]),
+      )
+    : {};

@@ -25,8 +25,22 @@ const WIDTH_4: Partial<Record<keyof GarageCaseVoucherDraft, string>> = {
   note: FULL[4],
 };
 
+/** Ô ẩn nhãn ở lưới 4 cột: tiêu đề nhóm hoặc chính lựa chọn đã nói rõ, đỡ một dòng chiều cao. */
+const HIDE_LABEL_4: readonly (keyof GarageCaseVoucherDraft)[] = [
+  "voucherType",
+  "note",
+];
+
 export const garageVoucherGridClass = (columns: GarageVoucherColumns) =>
   GRID[columns];
+
+/** Hàng Đính kèm + Ghi chú: hai nhóm cạnh nhau ở drawer rộng để vừa một màn hình, còn lại xếp dọc. */
+export const garageVoucherExtrasClass = (columns: GarageVoucherColumns) =>
+  columns === 4 ? "grid grid-cols-1 gap-3 md:grid-cols-2" : "contents";
+
+/** Drawer 4 cột đã có `gap` giữa các nhóm, bỏ lề dưới mặc định của DrawerSection để khỏi cộng đôi. */
+export const garageVoucherSectionClass = (columns: GarageVoucherColumns) =>
+  columns === 4 ? "mb-0" : undefined;
 
 export const garageVoucherFullClass = (columns: GarageVoucherColumns) =>
   FULL[columns];
@@ -45,5 +59,6 @@ export function layoutGarageVoucherFields(
     ...field,
     colSpan: undefined,
     className: WIDTH_4[field.name] ?? field.className,
+    hideLabel: HIDE_LABEL_4.includes(field.name),
   }));
 }

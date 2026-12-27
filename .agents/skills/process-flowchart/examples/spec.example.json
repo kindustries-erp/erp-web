@@ -1,0 +1,26 @@
+{
+  "title": "Ví dụ: duyệt đề nghị mua hàng",
+  "lead": "Ví dụ tối thiểu cho skill process-flowchart: có thao tác, kết quả, một điểm rẽ và một nhánh quay lại. Bản thật phải có ảnh ở mọi bước do người làm.",
+  "lanes": [
+    { "id": "user", "title": "Người đề nghị" },
+    { "id": "sys", "title": "Hệ thống tự làm", "auto": true },
+    { "id": "boss", "title": "Người duyệt" }
+  ],
+  "phases": [
+    { "title": "Lập đề nghị", "col": 0, "tools": ["Đề nghị mua"] },
+    { "title": "Duyệt", "col": 1, "span": 2, "tools": ["Chờ duyệt"] },
+    { "title": "Đơn mua", "col": 3, "tools": ["Đơn mua"] }
+  ],
+  "nodes": [
+    { "id": "draft", "col": 0, "lane": "user", "title": "Lập đề nghị mua", "actions": ["Bấm Thêm đề nghị", "Chọn hàng, nhập số lượng", "Bấm Gửi duyệt"], "result": "Đề nghị chuyển sang Chờ duyệt", "noImg": "file ví dụ, không kèm ảnh" },
+    { "id": "notify", "col": 1, "lane": "sys", "kind": "auto", "title": "Báo người duyệt", "result": "Đề nghị có trong danh sách Chờ duyệt" },
+    { "id": "ok", "col": 2, "lane": "boss", "kind": "decision", "title": "Duyệt?" },
+    { "id": "order", "col": 3, "lane": "sys", "kind": "auto", "title": "Sinh đơn mua", "result": "Đơn mua có sẵn dòng hàng của đề nghị", "detail": "Hệ thống tạo đơn mua ở trạng thái mới." }
+  ],
+  "edges": [
+    { "from": "draft", "fromSide": "b", "to": "notify", "toSide": "l" },
+    { "from": "notify", "fromSide": "b", "to": "ok", "toSide": "l" },
+    { "from": "ok", "fromSide": "r", "to": "order", "toSide": "b", "label": "Đồng ý" },
+    { "from": "ok", "fromSide": "b", "to": "draft", "toSide": "b", "via": { "lane": "boss", "side": "bottom" }, "label": "Từ chối, sửa lại", "warn": true }
+  ]
+}

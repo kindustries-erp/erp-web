@@ -670,13 +670,17 @@ try {
           .getByRole("navigation", { name: "Mục lục phiếu" })
           .locator("[data-section-nav-item]")
           .evaluateAll((els) => els.map((e) => e.dataset.label));
+        // Thứ tự thật trên form: chuyển khoản nằm cuối.
+        const navKeys = await drawer
+          .locator("[data-section-key]")
+          .evaluateAll((els) => els.map((e) => e.dataset.sectionKey));
         const checked = await drawer
           .getByRole("radio", { name: "Chi", exact: true })
           .getAttribute("aria-checked");
         check(
           "G1 nút chia đôi → Tạo phiếu chi, drawer chia nhóm",
           checked === "true" &&
-            sections.join(",") === "info,partner,transfer,attachments,note" &&
+            navKeys.join(",") === "info,partner,attachments,note,transfer" &&
             caseInPartner === 1 &&
             drawerTabs === 0 &&
             navLabels.length === 5,

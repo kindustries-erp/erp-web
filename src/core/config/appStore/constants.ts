@@ -119,6 +119,14 @@ export const SECTION_ROOTS: Partial<Record<PageKey, SectionRoot>> = {
     labelKey: "nav.items.financialStatementsV2",
     group: "accounting",
   },
+  "procurement-orders-erp": {
+    labelKey: "nav.items.procurementOrdersErp",
+    group: "purchasing",
+  },
+  "fixed-assets-finance": {
+    labelKey: "nav.items.fixedAssets",
+    group: "accounting",
+  },
   "invoice-debts-finance": {
     labelKey: "nav.items.partnerDebts",
     group: "accounting",
@@ -430,6 +438,14 @@ export const BREADCRUMBS: Partial<Record<PageKey, Array<[string, string?]>>> = {
   "financial-statements-finance": [
     ["breadcrumb.accounting"],
     ["nav.items.financialStatementsV2"],
+  ],
+  "procurement-orders-erp": [
+    ["breadcrumb.purchasing"],
+    ["nav.items.procurementOrdersErp"],
+  ],
+  "fixed-assets-finance": [
+    ["breadcrumb.accounting"],
+    ["nav.items.fixedAssets"],
   ],
   "invoice-debts-finance": [
     ["breadcrumb.accounting"],

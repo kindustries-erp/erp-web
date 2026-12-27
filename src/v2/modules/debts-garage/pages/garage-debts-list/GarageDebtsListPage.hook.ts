@@ -7,6 +7,7 @@ import {
   parseDebtListScope,
   useDebtGroupByParam,
   type DebtAgingHorizon,
+  type DebtDiagnosisCreateReceipt,
   type DebtDirection,
   type DebtGroupBy,
   type DebtListScope,
@@ -25,6 +26,7 @@ import {
   type GarageDebtsTabKey,
 } from "./garageDebtsList.config";
 import { DebtGroupPaymentDetails } from "../../components/debt-group-payment-details";
+import { voucherDrawerStateFromBankLine } from "./diagnosisReceiptDrawer.helper";
 import { useGarageDebtsDrawerParams } from "./useGarageDebtsDrawerParams";
 import { useGarageDebtsSelection } from "./useGarageDebtsSelection";
 import { useGroupVoucherOpener } from "./useGroupVoucherOpener";
@@ -81,6 +83,10 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
   // Drawer phiếu thu chi mở từ công nợ (cùng lúc chỉ mở một drawer nhóm hoặc phiếu thu chi).
   const [voucherDrawer, setVoucherDrawer] =
     React.useState<GarageCashflowDrawerState | null>(null);
+  // Câu hỏi "Vì sao còn nợ?" gửi từ drawer sang khung chat; object mới là một lần hỏi mới.
+  const [diagnosisRequest, setDiagnosisRequest] = React.useState<{
+    question: string;
+  } | null>(null);
   /** Query bảng mới nhất theo chiều nợ, cho xuất Excel theo bộ lọc hiện tại */
   const tableQueries = React.useRef<
     Partial<Record<DebtDirection, V2TableQuery>>
@@ -159,6 +165,16 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
     [onOpenVoucher, setHorizon, setSelectedGroup],
   );
 
+  /** Đóng drawer (drawer che khung chat) rồi hỏi trong chat. */
+  const askWhyOwed = React.useCallback(
+    (question: string) => {
+      setSelectedGroup(null);
+      setHorizon(null);
+      setDiagnosisRequest({ question });
+    },
+    [setHorizon, setSelectedGroup],
+  );
+
   const openGroupVoucher = useGroupVoucherOpener(openVoucher);
   const rowActions = React.useMemo(() => {
     const build = (direction: DebtDirection) =>
@@ -175,6 +191,10 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
       });
     return { RECEIVABLE: build("RECEIVABLE"), PAYABLE: build("PAYABLE") };
   }, [canCreateVoucher, openGroup, openGroupVoucher, t]);
+
+  /** Lập phiếu thu từ dòng sao kê trong chat, dùng chung drawer phiếu thu chi. */
+  const createDiagnosisReceipt: DebtDiagnosisCreateReceipt = (source, done) =>
+    openVoucher(voucherDrawerStateFromBankLine(source, done));
 
   return {
     t,
@@ -201,6 +221,11 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
     voucherDrawer,
     setVoucherDrawer,
     openVoucher,
+    diagnosisRequest,
+    createDiagnosisReceipt: canCreateVoucher
+      ? createDiagnosisReceipt
+      : undefined,
+    askWhyOwed,
   };
 }
 

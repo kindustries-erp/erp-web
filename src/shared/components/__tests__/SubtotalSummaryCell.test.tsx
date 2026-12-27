@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect, vi } from "vitest";
+import { act, render, screen, fireEvent } from "@testing-library/react";
 import { SubtotalSummaryCell } from "../DataTable/SubtotalSummaryCell";
 
 describe("SubtotalSummaryCell component", () => {
@@ -19,6 +19,38 @@ describe("SubtotalSummaryCell component", () => {
 
     // Trigger should show 2.905 (subtotal in default subtotal mode)
     expect(screen.getByText("2.905")).toBeInTheDocument();
+  });
+
+  it("rê chuột qua ô tổng không cướp focus của ô đang nhập", () => {
+    vi.useFakeTimers();
+    try {
+      render(
+        <>
+          <input aria-label="ô đang nhập" />
+          <SubtotalSummaryCell
+            variantType="qty"
+            metricTitle="SL Tồn kho"
+            grandTotalQty={7}
+            subtotalQty={7}
+          />
+        </>,
+      );
+      const input = screen.getByLabelText("ô đang nhập");
+      act(() => input.focus());
+      const trigger = screen.getByText("7");
+
+      fireEvent.mouseEnter(trigger);
+      act(() => vi.advanceTimersByTime(120));
+      expect(screen.getByText("SL Tồn kho")).toBeInTheDocument();
+      expect(input).toHaveFocus();
+
+      fireEvent.mouseLeave(trigger);
+      act(() => vi.advanceTimersByTime(1000));
+      expect(screen.queryByText("SL Tồn kho")).not.toBeInTheDocument();
+      expect(input).toHaveFocus();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("renders popover with ratio format (150/10.000 style) in multi-page mode when clicked", () => {

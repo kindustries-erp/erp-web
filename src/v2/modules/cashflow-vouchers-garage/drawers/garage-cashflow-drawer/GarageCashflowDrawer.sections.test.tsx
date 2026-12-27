@@ -112,9 +112,9 @@ describe("GarageCashflowDrawer: một form có mục lục, QR là một nhóm",
     expect(full).toEqual([
       "Thông tin phiếu",
       "Xe và phiếu dịch vụ",
-      "Đối tượng & chuyển khoản",
       "Đính kèm",
       "Ghi chú",
+      "Đối tượng & chuyển khoản",
     ]);
     const activeLabels = Array.from(
       nav.querySelectorAll("[data-section-nav-label]"),

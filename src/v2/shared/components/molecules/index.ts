@@ -106,3 +106,4 @@ export * from "./v2-overview-section-header";
 export * from "./v2-flow-issues";
 export * from "./v2-creatable-field";
 export * from "./v2-page-branch-scope";
+export * from "./v2-ranked-bar-list";

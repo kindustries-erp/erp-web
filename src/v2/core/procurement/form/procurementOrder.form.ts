@@ -4,6 +4,10 @@ import type {
   ProcurementPoDraft,
   ProcurementRequestDetail,
 } from "../procurement.types";
+import {
+  validateAssetLines,
+  type AssetLinesError,
+} from "./procurementLine.asset";
 import { newProcurementLineKey } from "./procurementLine.form";
 import {
   emptyProcurementLine,
@@ -33,10 +37,13 @@ export interface ProcurementOrderFormValue {
 export interface ProcurementOrderFormErrors {
   branchId?: true;
   orderDate?: true;
-  lines?: ProcurementLinesError;
+  lines?: ProcurementLinesError | AssetLinesError;
 }
 
-export const emptyOrderForm = (today: string): ProcurementOrderFormValue => ({
+export const emptyOrderForm = (
+  today: string,
+  line: ProcurementLineFormValue = emptyProcurementLine(),
+): ProcurementOrderFormValue => ({
   branchId: "",
   branchName: "",
   orderDate: today,
@@ -46,7 +53,7 @@ export const emptyOrderForm = (today: string): ProcurementOrderFormValue => ({
   remarks: "",
   supplierInvoiceNo: "",
   requestId: null,
-  lines: [emptyProcurementLine()],
+  lines: [line],
 });
 
 export const validateOrderForm = (
@@ -57,7 +64,9 @@ export const validateOrderForm = (
   const errors: ProcurementOrderFormErrors = {};
   if (!branchOptional && !form.branchId) errors.branchId = true;
   if (!form.orderDate) errors.orderDate = true;
-  const linesError = validateProcurementLines(form.lines, itemCodeRequired);
+  const linesError =
+    validateProcurementLines(form.lines, itemCodeRequired) ??
+    validateAssetLines(form.lines);
   if (linesError) errors.lines = linesError;
   return errors;
 };

@@ -53,36 +53,3 @@ export interface InvoiceColumnOptionsResponseDto {
   items: InvoiceColumnOptionDto[];
   pagination: V2PaginationMeta;
 }
-
-/** `GET /api/v1/erp-invoices/stats`: KPI theo tháng/tuần/ngày của một chiều hóa đơn */
-export interface InvoiceStatsDto {
-  monthTotal: number;
-  monthPreVat: number;
-}
-
-/** Một tháng trong `GET /api/v1/erp-invoices/dashboard/stats` */
-export interface InvoiceCashTrendDto {
-  label: string;
-  cashIn: number;
-  cashOut: number;
-  vatIn?: number;
-  vatOut?: number;
-}
-
-export interface InvoiceDashboardStatsDto {
-  cashTrend: InvoiceCashTrendDto[];
-}
-
-export interface InvoiceDashboardPartnerDto {
-  taxCode: string;
-  partnerName: string;
-  totalInAmount: number;
-  totalOutAmount: number;
-  payableAmount: number;
-  receivableAmount: number;
-}
-
-export interface InvoiceDashboardPartnersDto {
-  items: InvoiceDashboardPartnerDto[];
-  total: number;
-}

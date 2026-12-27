@@ -87,11 +87,16 @@ describe("SectionProcessPage", () => {
     );
   });
 
-  it("thẻ Báo cáo B03 mở Sao kê & sổ quỹ ở tab b03", () => {
+  it("thẻ Báo cáo B03 mở Báo cáo tài chính ở tab b03", () => {
     const { onNavigate } = renderPage();
     const step = screen.getByTestId("process-step-reports");
-    fireEvent.click(within(step).getByRole("link", { name: "Báo cáo B03" }));
-    expect(onNavigate).toHaveBeenCalledWith("cashflow-management", "b03");
+    fireEvent.click(
+      within(step).getByRole("link", { name: "Lưu chuyển tiền tệ (B03)" }),
+    );
+    expect(onNavigate).toHaveBeenCalledWith(
+      "financial-statements-finance",
+      "b03",
+    );
   });
 
   it("trang adminOnly khóa với người thường", () => {

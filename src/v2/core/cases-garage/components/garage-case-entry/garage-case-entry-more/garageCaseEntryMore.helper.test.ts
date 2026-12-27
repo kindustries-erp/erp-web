@@ -26,6 +26,19 @@ describe("summarizeGarageCaseMore", () => {
     expect(summarizeGarageCaseMore(record, draft).count).toBe(2);
   });
 
+  it("số khung, số máy, MST và địa chỉ nằm ở khung đầu phiếu nên không đếm", () => {
+    const top = {
+      header: { ...draft.header, chassisNumber: "RL4-01" },
+      quote: {
+        ...draft.quote,
+        engineNumber: "2NR-02",
+        taxCode: "0312345678",
+        customerAddress: "12 Lê Lợi",
+      },
+    };
+    expect(summarizeGarageCaseMore(record, top).count).toBe(2);
+  });
+
   it("chỉ báo sai khi ô sai nằm trong Thông tin khác", () => {
     const invalid = (keys: GarageCaseHeaderKey[]) =>
       summarizeGarageCaseMore(record, draft, errors(keys)).invalid;

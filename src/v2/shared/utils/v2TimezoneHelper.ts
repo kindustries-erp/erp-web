@@ -204,3 +204,11 @@ export function getZonedWallClockDate(
     parts.second,
   );
 }
+
+/** Ngày hạch toán (`YYYY-MM-DD`, giờ Việt Nam) của một mốc thời gian; chuỗi chỉ có ngày thì giữ nguyên. */
+export function toV2BusinessDay(value: string): string {
+  if (!value.includes("T")) return value;
+  return new Date(value).toLocaleDateString("sv-SE", {
+    timeZone: V2_FALLBACK_TIMEZONE,
+  });
+}

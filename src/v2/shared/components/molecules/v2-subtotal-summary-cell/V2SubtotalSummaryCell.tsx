@@ -125,6 +125,9 @@ export const V2SubtotalSummaryCell: React.FC<V2SubtotalSummaryCellProps> = ({
       <V2Popover
         open={popover.open}
         onOpenChange={popover.onOpenChange}
+        onEscapeKeyDown={popover.onEscape}
+        // Focus trigger là mở popover: nếu popover trả focus về trigger khi đóng thì sẽ mở/đóng lặp vô hạn
+        disableAutoFocus
         side="bottom"
         align="end"
         hideCloseButton

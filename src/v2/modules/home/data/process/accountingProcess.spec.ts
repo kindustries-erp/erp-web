@@ -33,8 +33,8 @@ const TAB_SOURCES: Record<string, string> = {
     "src/v2/modules/journal-entries-finance/pages/JournalEntriesPage.tabs.ts",
   "cashflow-management:bank":
     "src/v2/modules/cashflow-vouchers-management/pages/cashflow-management-list/cashflowManagementList.config.ts",
-  "cashflow-management:b03":
-    "src/v2/modules/cashflow-vouchers-management/pages/cashflow-management-list/CashflowManagementListPage.tabs.tsx",
+  "financial-statements-finance":
+    "src/v2/modules/financial-statements-finance/pages/FinancialStatementsPage.tabs.tsx",
 };
 
 describe("quy trình Kế toán khớp menu", () => {
