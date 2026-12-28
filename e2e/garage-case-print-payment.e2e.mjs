@@ -159,8 +159,8 @@ async function openCase(c) {
             n.addEventListener("load", () => {
               if (n.contentWindow)
                 n.contentWindow.print = () => {
-                  window.__printedHtml =
-                    n.contentDocument.documentElement.outerHTML;
+                  // Giữ doctype như tài liệu thật, thiếu thì bảng sai cỡ chữ và đếm trang sai.
+                  window.__printedHtml = `<!DOCTYPE html>${n.contentDocument.documentElement.outerHTML}`;
                 };
             });
     }).observe(document.body, { childList: true, subtree: true });

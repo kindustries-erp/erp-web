@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { PRINT_FLOW_CSS } from "./garageCasePrint.style";
+import { PRINT_FLOW_CSS } from "@/v2/shared/constants";
 
 /**
  * Kích thước bản in "Báo giá sửa chữa", đo từ file PDF mẫu Excel của Greenway (đơn vị pt):

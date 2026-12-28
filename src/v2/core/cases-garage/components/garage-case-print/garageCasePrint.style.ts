@@ -1,9 +1,5 @@
-/**
- * Khung app khóa html, body cao bằng màn hình và ẩn phần tràn; thư viện in chép cả CSS đó sang tài liệu in.
- * Mẫu in nào cũng phải ghép đoạn này, không thì phiếu dài mất hết phần sau trang đầu.
- */
-export const PRINT_FLOW_CSS =
-  "@media print { html, body { height: auto !important; overflow: visible !important; } }";
+import { PRINT_FLOW_CSS } from "@/v2/shared/constants";
+
 /** Lớp Tailwind dùng chung cho hai bản in A4: viền đen, chữ nhỏ cố định, nền trắng. */
 export const PRINT_PAGE_CSS = `@page { size: A4 portrait; margin: 8mm 9mm; } ${PRINT_FLOW_CSS}`;
 export const PRINT_CELL = "border border-black px-1 py-[1px] leading-[1.3]";
