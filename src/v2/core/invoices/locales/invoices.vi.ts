@@ -103,7 +103,7 @@ export const invoicesVi = {
     lookupCode: "Mã tra cứu",
     download: "Tải PDF gốc",
     redownload: "Tải lại PDF gốc",
-    upload: "Tải lên PDF tải từ cổng NCC",
+    upload: "Tải lên PDF gốc",
     uploading: "Đang tải lên...",
     attempts: "Đã thử tự động {{count}} lần, gần nhất {{at}}",
     failKind: {
@@ -111,7 +111,7 @@ export const invoicesVi = {
       retryableHint: "Lỗi tạm từ cổng NCC, hệ thống tự tải lại sau.",
       manual: "Cần tải tay",
       manualHint:
-        "Cổng NCC không cho tải tự động. Mở cổng tra cứu, tải PDF rồi tải lên bên dưới.",
+        "Cổng NCC không cho tải tự động. Mở cổng tra cứu, tải PDF rồi bấm Tải lên PDF gốc.",
       not_found: "Cổng không có HĐ",
       not_foundHint:
         "Cổng NCC báo không có hóa đơn với mã tra cứu này. Kiểm lại mã hoặc liên hệ người bán.",
@@ -314,7 +314,8 @@ export const invoicesVi = {
   accounting: {
     title: "Bút toán hạch toán",
     empty: "Hóa đơn chưa có bút toán",
-    emptyHint: "Bút toán được tạo ở màn Sổ nhật ký khi đồng bộ hạch toán.",
+    emptyHint:
+      "Bút toán được tạo ở màn Sổ nhật ký khi đồng bộ hạch toán, theo tài khoản của phân loại hóa đơn.",
     loading: "Đang tải bút toán...",
     loadFailed: "Không tải được bút toán",
     forbidden: "Bạn không có quyền xem bút toán",
@@ -430,7 +431,15 @@ export const invoicesVi = {
   },
   detail: {
     categoryPlaceholder: "Chọn phân loại...",
-    titlePrefix: "Thông tin nội bộ",
+    titleIn: "Hóa đơn mua vào",
+    titleOut: "Hóa đơn bán ra",
+    partyRole: {
+      supplier: "Nhà cung cấp",
+      customer: "Khách hàng",
+      self: "Công ty mình",
+    },
+    contactPerson: "Người mua",
+    taxCodeShort: "MST",
     tabInfo: "Thông tin",
     tabPartner: "Đối tượng",
     tabDocuments: "Tài liệu",
@@ -439,14 +448,12 @@ export const invoicesVi = {
     tabByCustomer: "Chi tiết theo Khách hàng",
     tabHistory: "Lịch sử & Kiểm duyệt",
     subTabsLabel: "Nội dung chi tiết hóa đơn",
-    subLines: "Chi tiết hóa đơn",
+    subLines: "Dòng hàng",
     subAccounting: "Hạch toán",
     subLinked: "Chứng từ liên kết",
     noLinked: "Chưa có chứng từ liên kết",
-    viewLabel: "Cách xem hóa đơn",
-    viewLines: "Xem trước HĐ thuần",
-    viewDocuments: "Tài liệu & PDF",
-    defaultsSection: "Thuộc tính mặc định",
+    subDocuments: "Tài liệu & PDF",
+    partiesSection: "Bên bán & Bên mua",
     seller: "Bên bán",
     buyer: "Bên mua",
     generalSection: "Thông tin chung",

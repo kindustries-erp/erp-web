@@ -90,6 +90,8 @@ export const V2AttachmentList: React.FC<V2AttachmentListProps> = ({
                 variant="caption"
                 className="text-xs text-muted-fg"
               >
+                {item.isOriginal &&
+                  `${t("v2.attachmentsPanel.original", "PDF gốc")} · `}
                 {t(
                   `v2.attachmentsPanel.categories.${item.category}`,
                   item.category,

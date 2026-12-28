@@ -1,5 +1,6 @@
 import * as React from "react";
 import { V2Image } from "@/v2/shared/components/atoms/v2-image";
+import { PRINT_FLOW_CSS } from "@/v2/shared/constants";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { hasAnyResult } from "../../../domain/rules/receptionPrintLayout.rule";
 import {
@@ -39,7 +40,7 @@ export const ReceptionPrintSheet = React.forwardRef<
       data-testid="reception-print-sheet"
       className="bg-white text-black"
     >
-      <style>{"@page { size: A4 portrait; margin: 8mm 9mm; }"}</style>
+      <style>{`@page { size: A4 portrait; margin: 8mm 9mm; } ${PRINT_FLOW_CSS}`}</style>
       {stages.map((stage) => (
         <ReceptionPrintForm
           key={stage}

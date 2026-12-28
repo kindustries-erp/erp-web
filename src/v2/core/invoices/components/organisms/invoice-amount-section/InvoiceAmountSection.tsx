@@ -8,10 +8,9 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import "../../../locales/invoices.locale";
 import type { InvoiceRow } from "../../../domain/invoice.types";
 import { formatInvoiceMoney } from "../../../domain/invoiceLookup.rule";
-import { isCountedInvoice } from "../../../domain/rules/invoiceAmount.rule";
 import {
   formatSignedAmount,
-  matchedOriginalOf,
+  hasOwnDebt,
   resolveInvoiceDebt,
 } from "../../../domain/rules/invoiceDebt.rule";
 
@@ -26,7 +25,7 @@ export const InvoiceAmountSection: React.FC<{ invoice: InvoiceRow }> = ({
   invoice,
 }) => {
   const { t } = useV2Translation();
-  if (!isCountedInvoice(invoice) || matchedOriginalOf(invoice)) return null;
+  if (!hasOwnDebt(invoice)) return null;
 
   const debt = resolveInvoiceDebt(invoice);
   const adjustments = (invoice.relations ?? []).filter(

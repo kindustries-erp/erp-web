@@ -1,8 +1,18 @@
+import * as React from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import type { GarageCashflowCaseOption } from "../../api";
+import { describe, expect, it, vi } from "vitest";
+import { garageCashflowApi, type GarageCashflowCaseOption } from "../../api";
 import { useGarageCashflowForm } from "./GarageCashflowDrawer.form.hook";
 import type { GarageCashflowDrawerPreset } from "./GarageCashflowDrawer.type";
+
+vi.spyOn(garageCashflowApi, "caseDebtLines").mockResolvedValue([]);
+const wrapper = ({ children }: { children: React.ReactNode }) =>
+  React.createElement(
+    QueryClientProvider,
+    { client: new QueryClient() },
+    children,
+  );
 
 const caseOption: GarageCashflowCaseOption = {
   id: "case-1",
@@ -13,15 +23,17 @@ const caseOption: GarageCashflowCaseOption = {
 };
 
 const openCreate = (preset?: GarageCashflowDrawerPreset, type = "RECEIPT") =>
-  renderHook(() =>
-    useGarageCashflowForm(
-      undefined,
-      false,
-      null,
-      type as "RECEIPT" | "PAYMENT",
-      false,
-      preset,
-    ),
+  renderHook(
+    () =>
+      useGarageCashflowForm(
+        undefined,
+        false,
+        null,
+        type as "RECEIPT" | "PAYMENT",
+        false,
+        preset,
+      ),
+    { wrapper },
   );
 
 describe("useGarageCashflowForm preset từ công nợ", () => {
@@ -88,8 +100,7 @@ describe("useGarageCashflowForm preset nhiều phiếu DV", () => {
       expect.objectContaining({ caseId: "case-1", amount: 7_000_000 }),
       expect.objectContaining({ caseId: "case-2", amount: 3_000_000 }),
     ]);
-    expect(result.current.splits.errors).toEqual([]);
-    expect(result.current.splits.dirty).toBe(false);
+    expect(result.current.dirty).toBe(false);
   });
 
   it("khác khách, khác xe thì để trống biển số và đối tượng", () => {

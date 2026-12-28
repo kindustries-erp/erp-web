@@ -6,11 +6,7 @@ import {
   V2Button,
   V2Text,
 } from "@/v2/shared/components/atoms";
-import {
-  V2MultiCombobox,
-  V2TabBar,
-  V2TabBarVariant,
-} from "@/v2/shared/components/molecules";
+import { V2MultiCombobox } from "@/v2/shared/components/molecules";
 import { V2ExportConditionSection } from "@/v2/shared/components/molecules/v2-export-condition-section";
 import { V2ExportHistoryList } from "@/v2/shared/components/molecules/v2-export-history-list";
 import { V2ExportExcelDrawer } from "@/v2/shared/components/organisms/v2-export-excel-drawer";
@@ -23,6 +19,7 @@ import {
   useGarageExportDrawer,
   type GarageExportKind,
 } from "./GarageExportDrawer.hook";
+import { GarageExportKindField } from "./GarageExportKindField";
 
 export interface GarageExportDrawerProps {
   onClose: () => void;
@@ -32,7 +29,7 @@ export interface GarageExportDrawerProps {
   tableParams?: CaseListParams;
 }
 
-/** Drawer Xuất Excel báo cáo Garage hợp nhất (Báo cáo theo kỳ + Bảng kê phiếu dịch vụ). */
+/** Drawer Xuất Excel báo cáo Garage hợp nhất (Báo cáo theo kỳ, Bảng kê phiếu dịch vụ, Báo cáo lợi nhuận). */
 export function GarageExportDrawer({
   onClose,
   defaultKind = "period",
@@ -40,38 +37,16 @@ export function GarageExportDrawer({
 }: GarageExportDrawerProps) {
   const { t } = useV2Translation();
   const vm = useGarageExportDrawer({ defaultKind, tableParams });
-  const { isPeriod, casesVm, periodVm, activeHistory } = vm;
+  const { isPeriod, isProfit, casesVm, periodVm, profitVm, activeHistory } = vm;
 
   const sectionOptions = PERIOD_REPORT_SECTIONS.map((key) => ({
     value: key,
     label: t(`v2.garagePeriodReport.sections.${key}`, key),
   }));
 
-  const kindTabs = [
-    {
-      key: "period",
-      label: t("v2.garagePeriodReport.kindPeriod", "Báo cáo theo kỳ"),
-    },
-    {
-      key: "cases",
-      label: t("v2.garagePeriodReport.kindCases", "Bảng kê phiếu dịch vụ"),
-    },
-  ];
-
   const topContent = (
     <div className="space-y-3">
-      <div className="space-y-1.5">
-        <V2Text variant="label">
-          {t("v2.garagePeriodReport.reportKindLabel", "Loại báo cáo")}
-        </V2Text>
-        <V2TabBar
-          variant={V2TabBarVariant.BUTTON_GROUP}
-          tabs={kindTabs}
-          activeTabKey={vm.kind}
-          onTabChange={(key) => vm.setKind(key as GarageExportKind)}
-          stretch
-        />
-      </div>
+      <GarageExportKindField value={vm.kind} onChange={vm.setKind} />
 
       {isPeriod ? (
         <div className="space-y-1.5">
@@ -97,10 +72,15 @@ export function GarageExportDrawer({
         </div>
       ) : (
         <V2Text variant="caption" color="muted">
-          {t(
-            "v2.garagePeriodReport.casesDescription",
-            "Xuất bảng kê chi tiết từng phiếu dịch vụ theo kỳ hoặc theo bộ lọc đang xem.",
-          )}
+          {isProfit
+            ? t(
+                "v2.garagePeriodReport.profitDescription",
+                "Doanh thu, chi phí, lãi gộp từng phiếu đã hoàn thành, cộng theo tháng hoàn thành. Không gồm phiếu OJ.",
+              )
+            : t(
+                "v2.garagePeriodReport.casesDescription",
+                "Xuất bảng kê chi tiết từng phiếu dịch vụ theo kỳ hoặc theo bộ lọc đang xem.",
+              )}
         </V2Text>
       )}
     </div>
@@ -119,7 +99,7 @@ export function GarageExportDrawer({
         "Chọn loại báo cáo rồi chọn kỳ. Dù mở từ tab nào, cùng loại và cùng kỳ sẽ ra cùng một file. Tải lại file đã tạo trong 24 tiếng",
       )}
       icon={<FileSpreadsheet className="h-4 w-4" />}
-      showColumnSelector={!isPeriod}
+      showColumnSelector={vm.kind === "cases"}
       columnGroups={casesVm.columnGroups}
       selectedColumns={casesVm.selectedColumns}
       defaultColumns={CASE_EXPORT_DEFAULT_COLUMNS}
@@ -182,6 +162,16 @@ export function GarageExportDrawer({
               )}
             </V2Text>
           </V2ExportConditionSection>
+        ) : isProfit ? (
+          <V2ExportConditionSection
+            topContent={topContent}
+            {...profitVm.period}
+            exportMode="by-period"
+            onExportModeChange={profitVm.period.setExportMode}
+            showModeSelector={false}
+            starting={profitVm.starting}
+            onStart={profitVm.start}
+          />
         ) : (
           <V2ExportConditionSection
             topContent={topContent}

@@ -1,9 +1,11 @@
 import * as React from "react";
+import type { InvoiceRow } from "@/v2/core/invoices";
 import {
   JournalStatusBadge,
   formatJournalDate,
   type JournalEntryLine,
 } from "@/v2/core/journal-entries";
+import { ClassificationAccounts } from "@/v2/core/posting-rules";
 import {
   DrawerSection,
   V2AlertBanner,
@@ -37,12 +39,12 @@ const renderCell = (column: V2DrawerLinesColumn, line: JournalEntryLine) => {
   }
 };
 
-/** Tab con Hạch toán: bút toán của hóa đơn, chỉ xem. */
-export const InvoiceAccountingPanel: React.FC<{ invoiceId: string }> = ({
-  invoiceId,
+/** Tab con Hạch toán, chỉ xem: bút toán của hóa đơn, chưa có thì tài khoản dự kiến theo phân loại. */
+export const InvoiceAccountingPanel: React.FC<{ invoice: InvoiceRow }> = ({
+  invoice,
 }) => {
   const { t } = useV2Translation();
-  const query = useInvoiceJournalEntryQuery(invoiceId);
+  const query = useInvoiceJournalEntryQuery(invoice.id);
   const title = t(`${K}.title`, "Bút toán hạch toán");
   const entry = query.data;
 
@@ -73,15 +75,22 @@ export const InvoiceAccountingPanel: React.FC<{ invoiceId: string }> = ({
   if (!entry) {
     return (
       <DrawerSection title={title}>
-        <V2Text as="p" color="muted">
-          {t(`${K}.empty`, "Hóa đơn chưa có bút toán")}
-        </V2Text>
-        <V2Text as="p" variant="caption" color="muted">
-          {t(
-            `${K}.emptyHint`,
-            "Bút toán được tạo ở màn Sổ nhật ký khi đồng bộ hạch toán.",
-          )}
-        </V2Text>
+        <div className="flex flex-col gap-3">
+          <V2Text as="p" color="muted">
+            {t(`${K}.empty`, "Hóa đơn chưa có bút toán")}
+          </V2Text>
+          <V2Text as="p" variant="caption" color="muted">
+            {t(
+              `${K}.emptyHint`,
+              "Bút toán được tạo ở màn Sổ nhật ký khi đồng bộ hạch toán, theo tài khoản của phân loại hóa đơn.",
+            )}
+          </V2Text>
+          <ClassificationAccounts
+            scope="INVOICE"
+            direction={invoice.direction}
+            classificationCode={invoice.categoryCode ?? null}
+          />
+        </div>
       </DrawerSection>
     );
   }

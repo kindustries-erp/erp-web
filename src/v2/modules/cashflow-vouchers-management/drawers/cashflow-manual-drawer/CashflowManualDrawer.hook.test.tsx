@@ -3,6 +3,13 @@ import { act, renderHook } from "@testing-library/react";
 
 const mutateAsync = vi.hoisted(() => vi.fn());
 const showToast = vi.hoisted(() => vi.fn());
+const upload = vi.hoisted(() => vi.fn());
+vi.mock("../../api/cashflowManagementFilesApi", () => ({
+  CASHFLOW_MANAGEMENT_MAX_FILES: 3,
+  cashflowManagementFilesApi: (id: string) => ({
+    upload: (files: File[]) => upload(id, files),
+  }),
+}));
 vi.mock("../../api/mutations/useCashflowManagementMutations", () => ({
   useCashflowManagementMutations: () => ({
     createManual: { mutateAsync, isPending: false },
@@ -83,5 +90,22 @@ describe("useCashflowManualDrawer", () => {
     expect(showToast).toHaveBeenCalledWith(
       expect.objectContaining({ variant: "destructive" }),
     );
+  });
+
+  it("tệp chọn trước tải lên sau khi có id; tải lỗi thì vẫn đóng và cảnh báo", async () => {
+    mutateAsync.mockResolvedValue({ id: "v1" });
+    upload.mockRejectedValueOnce(new Error("500"));
+    const onClose = vi.fn();
+    const { result } = setup(onClose);
+    const file = new File(["x"], "a.pdf");
+    act(() => result.current.change({ amount: 100 }));
+    act(() => result.current.addPendingFiles([file]));
+    expect(result.current.dirty).toBe(true);
+    await act(() => result.current.submit());
+    expect(upload).toHaveBeenCalledWith("v1", [file]);
+    expect(showToast).toHaveBeenCalledWith(
+      expect.objectContaining({ variant: "warning" }),
+    );
+    expect(onClose).toHaveBeenCalled();
   });
 });

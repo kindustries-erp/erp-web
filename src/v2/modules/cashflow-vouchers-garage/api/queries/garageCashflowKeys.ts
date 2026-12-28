@@ -1,6 +1,10 @@
 import { v2TraceabilityKeys } from "@/v2/shared/utils/v2TraceabilityKeys";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import type { GarageCashflowListFilter } from "../dtos/garageCashflow.dto";
+import type {
+  GarageStatementCandidatesQuery,
+  GarageStatementVoucherRef,
+} from "../dtos/garageCashflowStatement.dto";
 
 const ROOT = ["v2", "cashflow-vouchers-garage"] as const;
 
@@ -16,6 +20,13 @@ export const garageCashflowKeys = {
     [...ROOT, "stats", dateFrom ?? "", dateTo ?? ""] as const,
   detail: (id: string) => [...ROOT, "detail", id] as const,
   allocations: (id: string) => [...ROOT, "detail", id, "allocations"] as const,
+  caseDebtLines: (caseId: string, voucherId?: string) =>
+    [...ROOT, "case-debt-lines", caseId, voucherId ?? ""] as const,
+  statementLink: (id: string) => [...ROOT, "detail", id, "statement"] as const,
+  statementCandidates: (
+    voucher: GarageStatementVoucherRef,
+    query: GarageStatementCandidatesQuery,
+  ) => [...ROOT, "detail", voucher, "statement-candidates", query] as const,
   companyAccounts: () => [...ROOT, "company-accounts"] as const,
   partners: (search: string) => [...ROOT, "partners", search] as const,
 };

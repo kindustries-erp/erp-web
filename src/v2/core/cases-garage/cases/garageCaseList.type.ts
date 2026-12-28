@@ -107,6 +107,19 @@ export interface GarageCaseStockIssueRef {
   pendingItemCodes: string[];
 }
 
+/** Tiền của một bên theo sổ công nợ. */
+export interface GarageCasePayerMoney {
+  due: number;
+  paid: number;
+  outstanding: number;
+  overCollected: number;
+}
+
+export interface GarageCasePayerMoneySplit {
+  customer: GarageCasePayerMoney;
+  insurer: GarageCasePayerMoney;
+}
+
 export interface GarageCaseDetail extends GarageCaseListItem {
   services?: GarageCaseLine[];
   customAttributes: GarageCaseCustomAttributes;
@@ -119,6 +132,8 @@ export interface GarageCaseDetail extends GarageCaseListItem {
   separateInvoiceLines?: boolean;
   /** Đối chiếu tổng dịch vụ xuất hóa đơn với tổng phiếu. */
   invoiceLinesSummary?: GarageCaseInvoiceLinesSummary;
+  /** Tiền từng bên theo sổ công nợ, dùng cho bản in; null khi phiếu chưa có khoản nợ hoặc sổ lệch. */
+  payerCollection?: GarageCasePayerMoneySplit | null;
 }
 
 export interface GarageCaseSummaryMetric {

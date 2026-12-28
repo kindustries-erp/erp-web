@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import type { V2RowAction, V2RowActionGroup } from "@/v2/shared/types/v2-table";
 import type { CashflowManagementRow } from "../../../api/dtos/cashflowManagement.dto";
-import type { CashflowDrawerTab } from "../../../drawers/cashflow-management-drawer/CashflowManagementDrawer.nav.hook";
+import type { CashflowDrawerTab } from "../../../drawers/cashflow-management-drawer/cashflowDrawerTabs.rule";
 
 type Translate = (key: string, fallback?: string) => string;
 

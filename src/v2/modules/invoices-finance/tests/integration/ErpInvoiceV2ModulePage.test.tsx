@@ -89,7 +89,7 @@ describe("InvoiceShape page (parity smoke test)", () => {
     fireEvent.click(screen.getByText("Hóa đơn mua vào"));
     fireEvent.click(await screen.findByText("1001"));
     expect(
-      await screen.findByText("Thông tin nội bộ: 1001"),
+      await screen.findByText("Hóa đơn mua vào: 1001"),
     ).toBeInTheDocument();
     expect(window.location.search).toContain("overlay=");
     expect(screen.getByText("Thông tin chung")).toBeInTheDocument();
@@ -107,7 +107,7 @@ describe("InvoiceShape page (parity smoke test)", () => {
     );
     renderPage();
     expect(
-      await screen.findByText("Thông tin nội bộ: 1001"),
+      await screen.findByText("Hóa đơn mua vào: 1001"),
     ).toBeInTheDocument();
   });
 
@@ -119,7 +119,7 @@ describe("InvoiceShape page (parity smoke test)", () => {
     );
     renderPage();
     expect(
-      await screen.findByText("Thông tin nội bộ: 1003"),
+      await screen.findByText("Hóa đơn mua vào: 1003"),
     ).toBeInTheDocument();
   });
 

@@ -34,7 +34,18 @@ export const cashflowVouchersVi = {
     label: "Đối tượng",
     placeholder: "Gõ tên hoặc số tài khoản để tìm",
   },
+  detail: {
+    info: "Thông tin",
+    subTabs: "Nội dung chi tiết",
+    amount: "Số tiền",
+  },
   qr: {
+    view: {
+      bank: "Ngân hàng",
+      accountNumber: "Số tài khoản",
+      accountName: "Chủ tài khoản",
+      content: "Nội dung",
+    },
     companyAccount: "Tài khoản công ty nhận tiền",
     selectCompanyAccount: "Chọn tài khoản nhận",
     partnerBank: "Ngân hàng thụ hưởng",
@@ -48,7 +59,8 @@ export const cashflowVouchersVi = {
     amountHint: "Bằng số tiền phiếu, sửa ở nhóm Thông tin phiếu",
     content: "Nội dung chuyển khoản",
     contentPlaceholder: "Nội dung",
-    download: "Tải QR",
+    download: "Tải ảnh QR",
+    downloading: "Đang tạo ảnh…",
     empty: "Nhập ngân hàng và số tài khoản để tạo mã QR",
   },
   kpi: {

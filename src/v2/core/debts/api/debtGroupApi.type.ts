@@ -14,6 +14,9 @@ import type {
 } from "../domain/types/debtGroup.types";
 import type {
   DebtAnalytics,
+  DebtExcessCaseRow,
+  DebtExcessKind,
+  DebtExcessSummary,
   DebtHorizon,
   DebtHorizonCaseRow,
   DebtHorizonSummary,
@@ -47,6 +50,12 @@ export interface DebtHorizonCasesResult {
   summary: DebtHorizonSummary;
 }
 
+export interface DebtExcessCasesResult {
+  items: DebtExcessCaseRow[];
+  total: number;
+  summary: DebtExcessSummary;
+}
+
 /**
  * Hợp đồng API của họ debts (chỉ đọc). Mỗi module cung cấp đối tượng đúng hợp đồng này
  * với endpoint riêng; lõi chỉ gọi qua interface.
@@ -75,4 +84,9 @@ export interface DebtGroupApi {
     query: V2TableQuery,
     groupBy: DebtGroupBy,
   ) => Promise<DebtHorizonCasesResult>;
+  /** Phiếu thu dư, chi dư hoặc chi vượt phần NCC. */
+  excessCases: (
+    kind: DebtExcessKind,
+    query: V2TableQuery,
+  ) => Promise<DebtExcessCasesResult>;
 }

@@ -105,6 +105,20 @@ export const debtsVi = {
     overdue: "Quá hạn",
     cases: "{{count}} phiếu",
   },
+  excess: {
+    title: "Thu, chi vượt số phải thu, phải trả",
+    count: "{{count}} phiếu",
+    kinds: {
+      "over-collected": "Thu dư",
+      "over-paid": "Chi dư",
+      "supplier-excess": "Chi vượt phần NCC",
+    },
+    hints: {
+      "over-collected": "Khách, bảo hiểm trả nhiều hơn số phải thu",
+      "over-paid": "Chi nhiều hơn số phải trả",
+      "supplier-excess": "Phiếu có hoa hồng, kiểm lại khoản chi",
+    },
+  },
   kpi: {
     remainingReceivable: "Còn phải thu",
     remainingPayable: "Còn phải trả",

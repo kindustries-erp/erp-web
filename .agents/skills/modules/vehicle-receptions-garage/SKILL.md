@@ -30,6 +30,7 @@ description: Module Frontend V2 Phiếu tiếp nhận và bàn giao xe Garage (v
 
 - Unit: test cạnh file cho rule, hook (`ReceptionDrawer.hook`, `ReceptionActions.hook`, `ReceptionPhotos.hook`, `useReceptionOpenParam`, `CheckSettingsPanel.hook`, `useVehicleReceptionsTab`) và component drawer.
 - E2E: `bun run e2e:vehicle-receptions-garage` (tạo phiếu + tải nhiều ảnh vào danh sách chung, nhận xe, giao xe, hủy có lý do, xóa nháp). Xem skill `erp-e2e-playwright`.
+- E2E bản in: `bun run e2e:vehicle-receptions-garage-print` đếm trang của tài liệu gửi ra máy in (KINDU-6566). `ReceptionPrintSheet` ghép `PRINT_FLOW_CSS` (`@/v2/shared/constants`); thiếu thì phiếu chỉ in trang đầu, mất trang giao xe và trang ảnh.
 
 ## 4. Khách garage và tạo phiếu dịch vụ (2026-12-05)
 

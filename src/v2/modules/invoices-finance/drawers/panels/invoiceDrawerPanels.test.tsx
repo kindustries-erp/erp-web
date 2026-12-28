@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import "@/v2/core/invoices";
 import type { InvoiceRow } from "@/v2/core/invoices";
 import type { JournalEntry } from "@/v2/core/journal-entries";
+import { postingRulesV2Api, type PostingRule } from "@/v2/core/posting-rules";
 import { invoiceDrawerApi } from "../../api/invoiceDrawerApi";
 import { InvoiceAccountingPanel } from "./InvoiceAccountingPanel";
 import { InvoicePartnerInvoicesPanel } from "./InvoicePartnerInvoicesPanel";
@@ -21,6 +22,22 @@ vi.mock("../../api/invoiceDrawerApi", () => ({
 vi.mock("./openInvoiceDocument", () => ({ openInvoiceDocument: vi.fn() }));
 
 const api = vi.mocked(invoiceDrawerApi);
+const accountingInvoice = {
+  id: "i1",
+  direction: "IN",
+  categoryCode: "PARTS",
+} as InvoiceRow;
+const partsRule = {
+  id: "r1",
+  scope: "INVOICE",
+  direction: "IN",
+  classificationCode: "PARTS",
+  isActive: true,
+  lines: [
+    { side: "DEBIT", accountSource: "FIXED", accountCode: "1561" },
+    { side: "CREDIT", accountSource: "FIXED", accountCode: "331" },
+  ],
+} as unknown as PostingRule;
 
 const renderPanel = (panel: React.ReactNode) =>
   render(
@@ -33,7 +50,10 @@ const renderPanel = (panel: React.ReactNode) =>
     </QueryClientProvider>,
   );
 
-beforeEach(() => vi.resetAllMocks());
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.spyOn(postingRulesV2Api, "listAll").mockResolvedValue([partsRule]);
+});
 
 describe("InvoiceAccountingPanel", () => {
   it("hiện từng dòng Nợ/Có và tổng", async () => {
@@ -48,26 +68,33 @@ describe("InvoiceAccountingPanel", () => {
         { id: "l3", accountCode: "3331", debit: 0, credit: 100 },
       ],
     } as unknown as JournalEntry);
-    renderPanel(<InvoiceAccountingPanel invoiceId="i1" />);
+    renderPanel(<InvoiceAccountingPanel invoice={accountingInvoice} />);
     expect(await screen.findByText("BT-01")).toBeInTheDocument();
     expect(screen.getByText("131")).toBeInTheDocument();
     // dòng 131, tổng Nợ, tổng Có
     expect(screen.getAllByText("1.100")).toHaveLength(3);
+    expect(screen.queryByTestId("classification-accounts")).toBeNull();
   });
 
-  it("chưa có bút toán thì báo trống; thiếu quyền thì báo riêng", async () => {
+  it("chưa có bút toán thì báo trống kèm tài khoản dự kiến; thiếu quyền thì báo riêng", async () => {
     api.journalEntry.mockResolvedValue(null);
-    const { unmount } = renderPanel(<InvoiceAccountingPanel invoiceId="i1" />);
+    const { unmount } = renderPanel(
+      <InvoiceAccountingPanel invoice={accountingInvoice} />,
+    );
     expect(
       await screen.findByText("Hóa đơn chưa có bút toán"),
     ).toBeInTheDocument();
+    const expected = await screen.findByTestId("classification-accounts");
+    expect(expected).toHaveTextContent("1561");
+    expect(expected).toHaveTextContent("331");
     unmount();
 
     api.journalEntry.mockRejectedValue({ response: { status: 403 } });
-    renderPanel(<InvoiceAccountingPanel invoiceId="i1" />);
+    renderPanel(<InvoiceAccountingPanel invoice={accountingInvoice} />);
     expect(
       await screen.findByText("Bạn không có quyền xem bút toán"),
     ).toBeInTheDocument();
+    expect(screen.queryByTestId("classification-accounts")).toBeNull();
   });
 });
 

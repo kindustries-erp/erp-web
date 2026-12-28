@@ -256,7 +256,7 @@ await section("D", async () => {
     .first()
     .click();
   await page
-    .getByText(`Thông tin nội bộ: ${target.invoiceNo}`)
+    .getByText(new RegExp(`Hóa đơn (mua vào|bán ra): ${target.invoiceNo}`))
     .first()
     .waitFor({ timeout: 30000 });
   check("D2 bấm số hóa đơn mở hóa đơn của dòng", true, target.invoiceNo);

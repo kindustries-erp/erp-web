@@ -21,7 +21,7 @@ const KIND: Record<
   manual: {
     variant: "destructive",
     label: "Cần tải tay",
-    hint: "Cổng NCC không cho tải tự động. Mở cổng tra cứu, tải PDF rồi tải lên bên dưới.",
+    hint: "Cổng NCC không cho tải tự động. Mở cổng tra cứu, tải PDF rồi bấm Tải lên PDF gốc.",
   },
   not_found: {
     variant: "secondary",

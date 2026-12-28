@@ -2,6 +2,7 @@ import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type {
   DebtDirection,
+  DebtExcessCasesResult,
   DebtGroupCaseRow,
   DebtGroupCasesResult,
   DebtHorizonCasesResult,
@@ -89,6 +90,31 @@ export const storyHorizonResult: DebtHorizonCasesResult = {
     receivedAmount: 2_000_000,
     receivableCount: 1,
     topPartners: [],
+  },
+};
+
+export const storyExcessResult: DebtExcessCasesResult = {
+  items: [
+    {
+      id: "e-1",
+      caseId: "00000000-0000-4000-8000-000000000001",
+      caseCode: "GR-PDV2611-0001",
+      licensePlate: "30A12345",
+      customerName: "Khách mẫu A",
+      partyNames: "NCC mẫu",
+      dueBaseDate: "2026-10-20",
+      totalAmount: 10_000_000,
+      paidAmount: 12_000_000,
+      excessAmount: 2_000_000,
+    },
+  ],
+  total: 1,
+  summary: {
+    kind: "supplier-excess",
+    totalAmount: 10_000_000,
+    paidAmount: 12_000_000,
+    excessAmount: 2_000_000,
+    caseCount: 1,
   },
 };
 

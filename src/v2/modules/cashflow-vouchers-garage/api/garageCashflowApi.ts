@@ -15,6 +15,7 @@ import type {
   GarageCashflowAllocation,
   GarageCashflowCreatePayload,
   GarageCashflowDashboard,
+  GarageCashflowDebtLine,
   GarageCashflowDuplicateQuery,
   GarageCashflowDuplicateResult,
   GarageCashflowListFilter,
@@ -141,6 +142,14 @@ export const garageCashflowApi = {
     (
       await v2HttpClient.get<GarageCashflowAllocation[]>(
         url(id, "/allocations"),
+      )
+    ).data,
+  /** Các khoản nợ của một phiếu dịch vụ; có `voucherId` thì còn nợ là số trước khi có phiếu đó. */
+  caseDebtLines: async (caseId: string, voucherId?: string) =>
+    (
+      await v2HttpClient.get<GarageCashflowDebtLine[]>(
+        `${GARAGE_CASHFLOW_BASE}/case-debt-lines`,
+        { params: { caseId, voucherId } },
       )
     ).data,
   duplicateCheck: async (q: GarageCashflowDuplicateQuery) =>

@@ -22,6 +22,7 @@ describe("createDebtGroupKeys", () => {
       keys.cases("PAYABLE", "30A1", query, filter),
       keys.analytics("vehicle"),
       keys.horizonCases("overdue31To60", query, "customer"),
+      keys.excessCases("over-paid", query),
     ]) {
       expect(key.slice(0, 2)).toEqual(["v2", "debts-garage"]);
     }

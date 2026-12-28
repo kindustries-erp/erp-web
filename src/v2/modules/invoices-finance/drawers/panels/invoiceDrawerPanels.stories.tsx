@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { InvoicePartnerLine, InvoiceRow } from "@/v2/core/invoices";
+import { postingRulesKeys } from "@/v2/core/posting-rules";
 import { InvoiceAccountingPanel } from "./InvoiceAccountingPanel";
 import { InvoiceHistoryPanel } from "./InvoiceHistoryPanel";
 import {
@@ -70,6 +71,19 @@ const seeded = () => {
     ],
   });
   client.setQueryData(["finance-invoices", "journal-entry", "unposted"], null);
+  client.setQueryData(postingRulesKeys.lookup(), [
+    {
+      id: "r1",
+      scope: "INVOICE",
+      direction: "IN",
+      classificationCode: "*",
+      isActive: true,
+      lines: [
+        { side: "DEBIT", accountSource: "FIXED", accountCode: "1561" },
+        { side: "CREDIT", accountSource: "FIXED", accountCode: "331" },
+      ],
+    },
+  ]);
   client.setQueryData(
     ["finance-invoices", "partner", "0101243150", "IN", 1, 20],
     { items: [row("1474"), row("1739", { taxInvoiceStatus: 4 })], total: 2 },
@@ -155,10 +169,10 @@ export default meta;
 type Story = StoryObj;
 
 export const Accounting: Story = {
-  render: () => <InvoiceAccountingPanel invoiceId="posted" />,
+  render: () => <InvoiceAccountingPanel invoice={row("posted")} />,
 };
 export const AccountingEmpty: Story = {
-  render: () => <InvoiceAccountingPanel invoiceId="unposted" />,
+  render: () => <InvoiceAccountingPanel invoice={row("unposted")} />,
 };
 export const PartnerInvoices: Story = {
   render: () => <InvoicePartnerInvoicesPanel invoice={row("1474")} />,

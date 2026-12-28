@@ -1,4 +1,4 @@
-import type { CashflowDrawerTab } from "./CashflowManagementDrawer.nav.hook";
+import type { CashflowDrawerTab } from "./cashflowDrawerTabs.rule";
 
 export interface CashflowManagementDrawerProps {
   /** Id dòng đang xem; `null` là đóng. */

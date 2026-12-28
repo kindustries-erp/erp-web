@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useV2SearchParams } from "@/v2/shared/hooks/useV2SearchParams";
 import { updateV2SearchParams } from "@/v2/shared/utils/v2Url";
-import type { CashflowDrawerTab } from "../../drawers/cashflow-management-drawer/CashflowManagementDrawer.nav.hook";
+import type { CashflowDrawerTab } from "../../drawers/cashflow-management-drawer/cashflowDrawerTabs.rule";
 
 const OPEN = "open";
 

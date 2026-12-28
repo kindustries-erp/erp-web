@@ -16,9 +16,12 @@ export const garagePeriodReportLocale: V2ModuleLocale = {
     reportKindLabel: "Loại báo cáo",
     kindPeriod: "Báo cáo theo kỳ",
     kindCases: "Bảng kê phiếu dịch vụ",
+    kindProfit: "Báo cáo lợi nhuận",
     periodHint: "Chọn một hoặc nhiều mục báo cáo kỳ.",
     casesDescription:
       "Xuất bảng kê chi tiết từng phiếu dịch vụ theo kỳ hoặc theo bộ lọc đang xem.",
+    profitDescription:
+      "Doanh thu, chi phí, lãi gộp từng phiếu đã hoàn thành, cộng theo tháng hoàn thành. Không gồm phiếu OJ.",
     baselineNote:
       "Đã thu, đã chi theo ngày giao dịch phiếu thu chi xưởng; nợ còn mở và tuổi nợ tính đến ngày xuất; kết quả kinh doanh tính theo tháng chứa ngày kết thúc kỳ.",
     sectionsTitle: "Mục báo cáo",
@@ -46,9 +49,12 @@ export const garagePeriodReportLocale: V2ModuleLocale = {
     reportKindLabel: "Report type",
     kindPeriod: "Period report",
     kindCases: "Service cases list",
+    kindProfit: "Profit report",
     periodHint: "Select one or more period report sections.",
     casesDescription:
       "Export detailed service cases by period or by current table filters.",
+    profitDescription:
+      "Revenue, cost and gross profit of each completed case, totalled by completion month. OJ cases are excluded.",
     baselineNote:
       "Collected and paid follow workshop cashflow transaction date; open debt and aging are as of export date; P&L follows the month containing period end date.",
     sectionsTitle: "Report sections",

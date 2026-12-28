@@ -2,6 +2,7 @@ import * as React from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type {
   DebtDirection,
+  DebtExcessKind,
   DebtGroupBy,
   DebtGroupRow,
   DebtHorizon,
@@ -78,6 +79,19 @@ export const useDebtHorizonCasesQuery = (
     queryKey: keys.horizonCases(horizon ?? "nextWeekDue", query, groupBy),
     queryFn: () => api.horizonCases(horizon as DebtHorizon, query, groupBy),
     enabled: !!horizon,
+    placeholderData: keepPreviousData,
+    staleTime: STALE,
+  });
+
+/** Phiếu thu dư, chi dư, chi vượt phần NCC (drawer từ thẻ); chỉ chạy khi đã chọn loại. */
+export const useDebtExcessCasesQuery = (
+  kind: DebtExcessKind | null,
+  query: V2TableQuery,
+) =>
+  useQuery({
+    queryKey: keys.excessCases(kind ?? "over-collected", query),
+    queryFn: () => api.excessCases(kind as DebtExcessKind, query),
+    enabled: !!kind,
     placeholderData: keepPreviousData,
     staleTime: STALE,
   });

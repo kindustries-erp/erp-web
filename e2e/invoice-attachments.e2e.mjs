@@ -41,7 +41,7 @@ try {
   const dialog = page.locator('[role="dialog"]').first();
   await dialog.waitFor({ timeout: 10000 });
   check(
-    "A1 drawer có tab Chi tiết và nút Tài liệu & PDF",
+    "A1 drawer có tab Chi tiết và tab con Tài liệu & PDF",
     (await dialog.getByRole("tab", { name: "Chi tiết", exact: true }).count()) >
       0 &&
       (await dialog.getByRole("tab", { name: /Tài liệu & PDF/ }).count()) > 0,
@@ -50,7 +50,7 @@ try {
   await dialog.getByRole("tab", { name: /Tài liệu & PDF/ }).click();
   await dialog
     .locator("input[type=file]")
-    .first()
+    .last() // ô đầu là "Tải lên PDF gốc"
     .waitFor({ state: "attached", timeout: 10000 });
   const list = netCalls.find(
     (c) => c.m === "GET" && /invoices\/[0-9a-f-]+\/attachments$/.test(c.u),
@@ -64,7 +64,7 @@ try {
 
   await dialog
     .locator("input[type=file]")
-    .first()
+    .last() // ô đầu là "Tải lên PDF gốc"
     .setInputFiles({ name: NAME, mimeType: "application/pdf", buffer: PDF });
   await dialog.getByText(NAME).first().waitFor({ timeout: 20000 });
   check("B1 tải lên: file hiện trong danh sách", true);

@@ -16,6 +16,7 @@ import {
   type GarageVoucherSectionInput,
 } from "@/v2/core/cases-garage";
 import {
+  findV2ScrollParent,
   revealV2Section,
   V2SectionStatus,
   type V2SectionNavItem,
@@ -102,7 +103,11 @@ export function useGarageCashflowSectionNav(
   });
   React.useEffect(() => {
     if (!tick || !latest.current || !bodyRef.current) return;
-    revealV2Section(latest.current, bodyRef.current);
+    // Nhóm Đối tượng ở cột phải, ngoài thân cột trái: tìm trong cả vùng cuộn của drawer.
+    revealV2Section(
+      latest.current,
+      findV2ScrollParent(bodyRef.current) ?? bodyRef.current,
+    );
   }, [tick]);
 
   const items: V2SectionNavItem[] = keys.map((key) => {
