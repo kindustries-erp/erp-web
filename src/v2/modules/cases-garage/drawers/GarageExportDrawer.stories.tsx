@@ -56,6 +56,10 @@ export const CasesList: Story = {
   args: { defaultKind: "cases" },
 };
 
+export const ProfitReport: Story = {
+  args: { defaultKind: "profit" },
+};
+
 export const Mobile: Story = {
   parameters: { viewport: { defaultViewport: "mobile1" } },
 };
