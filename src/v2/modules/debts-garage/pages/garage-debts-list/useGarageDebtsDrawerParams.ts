@@ -1,7 +1,7 @@
 import * as React from "react";
 import {
   DEBT_AGING_HORIZONS,
-  DEBT_GROUP_BY,
+  debtGroupByOptions,
   parseDebtExcessKind,
   type DebtAgingHorizon,
   type DebtDirection,
@@ -31,16 +31,17 @@ const parseGroup = (
   const parts = (raw ?? "").split(":");
   // Link cũ ghi chiều nợ viết hoa.
   const explicit = DIRECTIONS.includes(parts[0].toLowerCase());
-  const direction = explicit ? parts.shift()!.toLowerCase() : (tab ?? "");
+  const side = explicit ? parts.shift()!.toLowerCase() : (tab ?? "");
+  const direction = side.toUpperCase() as DebtDirection;
   const [groupBy = "", ...rest] = parts;
   const groupKey = rest.join(":");
   const valid =
-    DIRECTIONS.includes(direction) &&
-    (DEBT_GROUP_BY as readonly string[]).includes(groupBy) &&
+    DIRECTIONS.includes(side) &&
+    (debtGroupByOptions(direction) as readonly string[]).includes(groupBy) &&
     !!groupKey;
   return valid
     ? {
-        direction: direction.toUpperCase() as DebtDirection,
+        direction,
         groupBy: groupBy as DebtGroupBy,
         groupKey,
         label: label ?? groupKey,

@@ -43,7 +43,7 @@ export function GarageDebtsOverlays({
       {state.renderHorizonDrawers((slotHorizon, slot) => (
         <DebtHorizonDrawer
           horizon={slotHorizon}
-          groupBy={state.groupBy}
+          groupBy={state.sharedGroupBy}
           onClose={() => {
             slot.close();
             if (state.horizon === slotHorizon) state.setHorizon(null);
