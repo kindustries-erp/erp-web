@@ -204,7 +204,7 @@ const excess = {
   ],
   phases: [
     { title: "Lập phiếu", col: 0, span: 1, tools: ["Tạo phiếu thu chi"] },
-    { title: "Sau khi lưu", col: 1, span: 2, tools: ["Phiếu dịch vụ"] },
+    { title: "Sau khi lưu", col: 1, span: 3, tools: ["Phiếu dịch vụ"] },
   ],
   nodes: [
     {
@@ -224,7 +224,7 @@ const excess = {
       title: "Ghi phần dư",
       result: "Khách hết nợ, dư 260.000 đ",
       detail:
-        "Phần dư của từng bên nằm ở tab Tài chính của phiếu dịch vụ và ở Tổng quan công nợ. Cột Thu dư ngoài danh sách tính trên cả phiếu, nên khi bảo hiểm còn nợ như ví dụ này thì cột đó bằng 0. Nếu người khác vừa thu khoản này, hệ thống chưa lưu mà tải lại số còn nợ và hiện cảnh báo. Bấm lưu lần nữa mới ghi.",
+        "Phần dư của từng bên nằm ở tab Tài chính của phiếu dịch vụ và ở Tổng quan công nợ. Nếu người khác vừa thu khoản này, hệ thống chưa lưu mà tải lại số còn nợ và hiện cảnh báo. Bấm lưu lần nữa mới ghi.",
     },
     {
       id: "case",
@@ -235,10 +235,20 @@ const excess = {
       detail:
         "Phiếu thu chi trả cho nhiều xe thì mỗi phiếu dịch vụ chỉ hiện phần tiền của mình.",
     },
+    {
+      id: "list",
+      col: 3,
+      lane: "acc",
+      title: "Xem ngoài danh sách",
+      result: "Còn phải thu 2.160.000 đ, Thu dư 260.000 đ",
+      detail:
+        "Hai cột tính riêng khách và bảo hiểm, nên tiền khách trả dư không trừ vào số bảo hiểm còn nợ. Lọc Tình trạng thu theo Thu dư hay Thu 1 phần đều thấy phiếu này. Phiếu cũ có sổ công nợ lệch tổng phiếu, hoặc chưa có công nợ, thì vẫn tính trên cả phiếu.",
+    },
   ],
   edges: [
     { from: "over", to: "record" },
     { from: "record", to: "case" },
+    { from: "case", to: "list" },
   ],
 };
 

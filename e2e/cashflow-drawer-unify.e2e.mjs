@@ -544,6 +544,53 @@ try {
     { show: [vouchers] },
   );
 
+  // Danh sách: Còn phải thu và Thu dư tính riêng khách, bảo hiểm.
+  await page.goto(`${WEB}/cases-garage?tab=cases&cases.page=1`, {
+    waitUntil: "domcontentloaded",
+  });
+  await page.getByRole("button", { name: "Chế độ xem", exact: true }).click();
+  await page
+    .getByRole("option", { name: /^Đối soát/ })
+    .first()
+    .click();
+  await page
+    .getByPlaceholder(/^Tìm số chứng từ/)
+    .locator("visible=true")
+    .first()
+    .fill(record.caseCode);
+  const listRow = page.locator("tbody tr:visible", {
+    hasText: record.caseCode,
+  });
+  await listRow.first().waitFor();
+  const cellOf = async (key) => {
+    const index = await page
+      .locator(`th[data-column="${key}"]:visible`)
+      .first()
+      .evaluate((th) => th.cellIndex);
+    return listRow.first().locator("td").nth(index);
+  };
+  const owed = await cellOf("outstandingAmount");
+  const over = await cellOf("overCollectedAmount");
+  await over.scrollIntoViewIfNeeded();
+  const owedText = (await owed.innerText()).replace(/\s+/g, " ");
+  const overText = (await over.innerText()).trim();
+  flow.check(
+    "C",
+    "Ngoài danh sách: bảo hiểm còn nợ 2.160.000 đ, Thu dư 260.000 đ",
+    /BH 2\.160\.000/.test(owedText) && /^260\.000/.test(overText),
+    `${owedText} | ${overText}`,
+  );
+  await flow.shot(
+    page,
+    "C",
+    "list",
+    [
+      [owed, "Đọc cột Còn phải thu: phần bảo hiểm còn nợ"],
+      [over, "Đọc cột Thu dư: phần khách trả dư"],
+    ],
+    { show: [listRow.first()] },
+  );
+
   // ---------- B. Giao dịch ngân hàng ----------
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${WEB}/cashflow-management?tab=bank`, {
