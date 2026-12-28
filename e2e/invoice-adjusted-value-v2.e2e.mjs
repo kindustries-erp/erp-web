@@ -153,7 +153,7 @@ try {
       { waitUntil: "domcontentloaded" },
     );
     await drawer()
-      .getByText(`Thông tin nội bộ: ${invoice.no}`)
+      .getByText(new RegExp(`Hóa đơn (mua vào|bán ra): ${invoice.no}`))
       .first()
       .waitFor({ timeout: 60000 });
   };

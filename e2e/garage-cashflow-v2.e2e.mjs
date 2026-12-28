@@ -190,6 +190,8 @@ const searchList = async (page, text) => {
   await page.locator("tbody tr", { hasText: text }).first().waitFor();
   await page.waitForTimeout(300);
 };
+/** Cả drawer, gồm cột phải (Đối tượng & chuyển khoản) nằm ngoài testid của cột chính. */
+const wholeDrawer = (page) => page.locator("[data-v2-standard-drawer]").last();
 /** Mục trong menu của nút chia đôi (V2Dropdown: nút thường, không có role menuitem). */
 const pickHeaderMenu = async (page, name) => {
   await page.getByTestId("garage-cashflow-create-menu").click();
@@ -279,7 +281,7 @@ try {
     "A2 tab Phiếu thu chi: một bảng, cột Số tiền có dấu, summary thu − chi",
     page,
     async () => {
-      await page.getByRole("tab", { name: "Thu chi", exact: true }).click();
+      await page.getByRole("tab", { name: /^Thu chi/ }).click();
       const res = await firstList;
       const body = res ? await res.json() : {};
       const panel = page.getByRole("tabpanel");
@@ -355,9 +357,14 @@ try {
         .last()
         .fill(caseRow.caseCode);
       await page
-        .getByRole("option", { name: new RegExp(caseRow.caseCode) })
+        .getByRole("option", { name: new RegExp(`${caseRow.caseCode}(?!-)`) })
         .first()
         .click();
+      // Khoản Khách hàng được tick sẵn theo Bên trả; chưa tick thì tick khoản đầu còn nợ.
+      const lines = drawer.getByTestId("garage-voucher-debt-lines");
+      await lines.waitFor();
+      if (!(await lines.getByRole("textbox").count()))
+        await lines.getByRole("checkbox", { disabled: false }).first().click();
       await drawer
         .getByPlaceholder("Lý do, chứng từ kèm theo")
         .fill("e2e garage-cashflow-v2");
@@ -418,7 +425,7 @@ try {
       });
 
       await step(
-        "B3 drawer xem: tab Trừ công nợ có phân bổ",
+        "B3 drawer xem: tab Phiếu DV & công nợ có phân bổ",
         page,
         async () => {
           await page.keyboard.press("Escape");
@@ -432,51 +439,32 @@ try {
             .click();
           const drawer = page.getByTestId("garage-cashflow-drawer");
           await drawer.getByTestId("cashflow-voucher-info").waitFor();
-          // B4: xem có 2 tab; QR là nhóm trong Chi tiết; chữ tab đang chọn theo màu nút tab ở sáng/tối.
-          const viewTabs = await page
-            .locator("[data-v2-standard-drawer]")
-            .getByRole("tab")
-            .allInnerTexts();
-          const viewNav = await page
+          // B4: xem có ba tab con, không còn mục lục; chuyển khoản & QR ở cột phải.
+          const viewTabs = (
+            await wholeDrawer(page).getByRole("tab").allInnerTexts()
+          ).map((s) => s.replace(/[\s\d]+$/, "").trim());
+          const navCount = await page
             .getByRole("navigation", { name: "Mục lục phiếu" })
-            .locator("[data-section-nav-item]")
-            .evaluateAll((els) => els.map((e) => e.dataset.label));
-          const tabColors = () =>
-            page
-              .locator("[data-v2-standard-drawer]")
-              .getByRole("tab", { name: "Chi tiết" })
-              .evaluate((el) => {
-                const label = el.querySelector("span") ?? el;
-                return [
-                  getComputedStyle(el).color,
-                  getComputedStyle(label).color,
-                ];
-              });
-          const light = await tabColors();
-          await page.evaluate(() =>
-            document.documentElement.classList.add("dark"),
-          );
-          const dark = await tabColors();
-          await page.evaluate(() =>
-            document.documentElement.classList.remove("dark"),
-          );
+            .count();
+          const qrTitle = await wholeDrawer(page)
+            .getByText(/chuyển khoản/i)
+            .first()
+            .isVisible();
           await shot(page, "B4-view");
           check(
-            "B4 xem: tab Chi tiết | Trừ công nợ, QR trong Chi tiết, màu chữ tab đúng theme",
-            viewTabs.join("|") === "Chi tiết|Trừ công nợ" &&
-              viewNav.includes("Chuyển khoản & QR") &&
-              light[0] === light[1] &&
-              dark[0] === dark[1],
-            `tab=${viewTabs.join("|")} mục lục=${viewNav.join("|")} sáng=${light.join("|")} tối=${dark.join("|")}`,
+            "B4 xem: ba tab con, chuyển khoản & QR ở cột phải",
+            viewTabs.join("|") === "Phiếu DV & công nợ|Sao kê|Đính kèm" &&
+              navCount === 0 &&
+              qrTitle,
+            `tab=${viewTabs.join("|")} mục lục=${navCount} qr=${qrTitle}`,
           );
-          await page.getByRole("tab", { name: "Trừ công nợ" }).click();
           await drawer.getByTestId("cashflow-allocations").waitFor();
           const text = await drawer
             .getByTestId("cashflow-allocations")
             .innerText();
           await shot(page, "B3-allocations");
           check(
-            "B3 drawer xem: tab Trừ công nợ có phân bổ",
+            "B3 drawer xem: tab Phiếu DV & công nợ có phân bổ",
             text.includes(caseRow.caseCode) || /1\.234/.test(text),
             text.replace(/\s+/g, " ").slice(0, 160),
           );
@@ -646,6 +634,7 @@ try {
         const drawer = page.getByTestId("garage-cashflow-drawer");
         await drawer.waitFor();
         const sections = [];
+        const panel = wholeDrawer(page);
         for (const key of [
           "case",
           "info",
@@ -655,7 +644,7 @@ try {
           "attachments",
           "note",
         ])
-          if (await drawer.getByTestId(`garage-voucher-section-${key}`).count())
+          if (await panel.getByTestId(`garage-voucher-section-${key}`).count())
             sections.push(key);
         const caseInPartner = await drawer
           .getByTestId("garage-voucher-section-partner")
@@ -670,13 +659,17 @@ try {
           .getByRole("navigation", { name: "Mục lục phiếu" })
           .locator("[data-section-nav-item]")
           .evaluateAll((els) => els.map((e) => e.dataset.label));
+        // Thứ tự thật trên form: chuyển khoản nằm cuối.
+        const navKeys = await panel
+          .locator("[data-section-key]")
+          .evaluateAll((els) => els.map((e) => e.dataset.sectionKey));
         const checked = await drawer
           .getByRole("radio", { name: "Chi", exact: true })
           .getAttribute("aria-checked");
         check(
           "G1 nút chia đôi → Tạo phiếu chi, drawer chia nhóm",
           checked === "true" &&
-            sections.join(",") === "info,partner,transfer,attachments,note" &&
+            navKeys.join(",") === "info,partner,attachments,note,transfer" &&
             caseInPartner === 1 &&
             drawerTabs === 0 &&
             navLabels.length === 5,
@@ -710,24 +703,21 @@ try {
     );
 
     await step("H9 các ô một dòng cao bằng nhau (32px)", page, async () => {
-      const heights = await page
-        .getByTestId("garage-cashflow-drawer")
-        .evaluate((root) =>
-          Array.from(
-            root.querySelectorAll(
-              "input:not([type=file]):not([type=radio]):not([type=checkbox]):not([type=hidden]), button[role=combobox]",
+      const heights = await wholeDrawer(page).evaluate((root) =>
+        Array.from(
+          root.querySelectorAll(
+            "input:not([type=file]):not([type=radio]):not([type=checkbox]):not([type=hidden]), button[role=combobox]",
+          ),
+        )
+          .filter((el) => el.getBoundingClientRect().height > 0)
+          .map((el) => ({
+            ph: (el.getAttribute("placeholder") ?? el.textContent ?? "").slice(
+              0,
+              18,
             ),
-          )
-            .filter((el) => el.getBoundingClientRect().height > 0)
-            .map((el) => ({
-              ph: (
-                el.getAttribute("placeholder") ??
-                el.textContent ??
-                ""
-              ).slice(0, 18),
-              h: Math.round(el.getBoundingClientRect().height),
-            })),
-        );
+            h: Math.round(el.getBoundingClientRect().height),
+          })),
+      );
       const off = heights.filter((x) => Math.abs(x.h - 32) > 1);
       check(
         "H9 các ô một dòng cao bằng nhau (32px)",
@@ -982,7 +972,7 @@ try {
           (v) => v === "partial",
           4000,
         );
-        const account = drawer
+        const account = wholeDrawer(page)
           .getByTestId("garage-voucher-section-transfer")
           .getByPlaceholder("Nhập số tài khoản");
         await account.fill("123456");
@@ -1046,13 +1036,20 @@ try {
           4000,
         );
         const colors = await page.evaluate(() => {
+          // Chrome trả `color(srgb ...)` hoặc `rgb(...)` tùy cách khai báo: quy về cùng một dạng.
+          const rgb = (css) => {
+            const ctx = document.createElement("canvas").getContext("2d");
+            ctx.fillStyle = css;
+            ctx.fillRect(0, 0, 1, 1);
+            return ctx.getImageData(0, 0, 1, 1).data.slice(0, 3).join(",");
+          };
           const probe = (css) => {
             const el = document.createElement("span");
             el.style.color = css;
             document.body.appendChild(el);
             const c = getComputedStyle(el).color;
             el.remove();
-            return c;
+            return rgb(c);
           };
           const marker = document.querySelector(
             '[data-section-nav-item="note"] span[data-status="complete"]',
@@ -1061,9 +1058,11 @@ try {
             document.querySelectorAll("table [class*='approve-fg']"),
           )[0];
           return {
-            marker: marker ? getComputedStyle(marker).backgroundColor : null,
+            marker: marker
+              ? rgb(getComputedStyle(marker).backgroundColor)
+              : null,
             token: probe("var(--approve-fg)"),
-            badge: badge ? getComputedStyle(badge).color : null,
+            badge: badge ? rgb(getComputedStyle(badge).color) : null,
             badgeToken: probe(
               "color-mix(in srgb, var(--approve-fg) 78%, var(--foreground))",
             ),
@@ -1168,13 +1167,13 @@ try {
               (toggleBox.y + toggleBox.height / 2),
           ) <= 12 &&
           toggleBox.x > typeBox.x;
-        // Phiếu thu: Bên trả nằm cùng hàng, bên trái ô Đối tượng.
+        // Phiếu thu: Bên trả nằm ngay trên ô Đối tượng ở cột phải.
         await info.getByRole("radio", { name: "Thu", exact: true }).click();
-        const payer = await info
+        const payer = await wholeDrawer(page)
           .getByText("Bên trả", { exact: true })
           .first()
           .boundingBox();
-        const partnerBox = await info
+        const partnerBox = await wholeDrawer(page)
           .getByTestId("cashflow-partner-autocomplete")
           .boundingBox();
         await shot(page, "H7-receipt");
@@ -1182,8 +1181,8 @@ try {
         const payerFirst =
           !!payer &&
           !!partnerBox &&
-          payer.x < partnerBox.x &&
-          Math.abs(payer.y - partnerBox.y) <= 40;
+          payer.y < partnerBox.y &&
+          partnerBox.y - payer.y <= 120;
         // H8: lưu khi đang ở cuối form mà thiếu số tiền → cuộn về Thông tin phiếu, mục báo lỗi.
         await jumpTo("note");
         await page
@@ -1222,7 +1221,7 @@ try {
         const drawer = page.getByTestId("garage-cashflow-drawer");
         // Ô Đối tượng khóa tới khi có số tiền (nằm trong nhóm Đối tượng & chuyển khoản).
         await fillAmount(page, AMOUNT);
-        const box = drawer
+        const box = wholeDrawer(page)
           .getByTestId("cashflow-partner-autocomplete")
           .getByRole("combobox");
         await box.click();
@@ -1250,7 +1249,7 @@ try {
         await option.click();
         const name = await box.inputValue();
         // H5b: tài khoản nhận nằm ở nhóm Chuyển khoản & QR của cùng form.
-        const account = drawer
+        const account = wholeDrawer(page)
           .getByTestId("garage-voucher-section-transfer")
           .getByPlaceholder("Nhập số tài khoản");
         await poll(
@@ -1260,7 +1259,7 @@ try {
         );
         const accountValue = await account.inputValue();
         await shot(page, "G2-partner-picked");
-        const kept = await drawer
+        const kept = await wholeDrawer(page)
           .getByTestId("cashflow-partner-autocomplete")
           .getByRole("combobox")
           .inputValue();

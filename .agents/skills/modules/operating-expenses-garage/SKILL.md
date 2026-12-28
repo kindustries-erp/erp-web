@@ -5,6 +5,10 @@ description: Module tri thức Chi phí vận hành Garage V2 trong erp-web gồ
 
 # Chi phí vận hành Garage V2 - Frontend (`erp-web`)
 
+## 0a. Cập nhật 2026-12-26 (KINDU-6404): khấu hao lấy từ sổ tài sản
+
+- Từ kỳ 01/2027 không nhập tay loại `KHAU_HAO` (`isAutoDepreciation`); drawer ẩn loại này và hiện ghi chú. Nút `OpexDepreciationButton` hiện số đã chốt theo tháng.
+
 ## 0. Cập nhật 2026-12-23 (KINDU-6044): thành tab của Kế toán Garage
 
 - Chi phí vận hành là tab `opex` của `/cashflow-garage`. `useOpexGarageEmbeddedTab()` (export ở barrel module) trả `{ tab, actions, overlays }`: một tab bảng duy nhất, các nhóm chi phí thành `toolbar.filterGroup` ("Nhóm chi phí"); đổi nhóm thì `resetV2TableUrl("opex")` và bảng dựng lại (`resetKey`). Nút và drawer dùng chung với trang riêng qua `OpexGarageListPage.parts.tsx`.

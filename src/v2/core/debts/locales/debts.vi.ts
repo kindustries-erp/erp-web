@@ -1,4 +1,7 @@
+import { debtDiagnosisVi } from "./debtDiagnosis.vi";
+
 export const debtsVi = {
+  diagnosis: debtDiagnosisVi,
   empty: "Không có công nợ",
   unassigned: "Chưa gắn",
   unknownParty: "Khác",
@@ -101,6 +104,20 @@ export const debtsVi = {
     topPayable: "Phải trả nhiều nhất",
     overdue: "Quá hạn",
     cases: "{{count}} phiếu",
+  },
+  excess: {
+    title: "Thu, chi vượt số phải thu, phải trả",
+    count: "{{count}} phiếu",
+    kinds: {
+      "over-collected": "Thu dư",
+      "over-paid": "Chi dư",
+      "supplier-excess": "Chi vượt phần NCC",
+    },
+    hints: {
+      "over-collected": "Khách, bảo hiểm trả nhiều hơn số phải thu",
+      "over-paid": "Chi nhiều hơn số phải trả",
+      "supplier-excess": "Phiếu có hoa hồng, kiểm lại khoản chi",
+    },
   },
   kpi: {
     remainingReceivable: "Còn phải thu",

@@ -96,6 +96,8 @@ export interface CaseSyncState {
 
 export interface CaseExportPayload extends CaseTableFilterParams {
   mode: "by-period" | "by-current-filter";
+  /** `profit` = báo cáo lợi nhuận chi tiết, chỉ theo kỳ; bỏ trống là bảng kê. */
+  template?: "cases" | "profit";
   date_type?: "completion_date" | "case_date";
   /** Chỉ dùng cho `by-period`. */
   classification?: string;

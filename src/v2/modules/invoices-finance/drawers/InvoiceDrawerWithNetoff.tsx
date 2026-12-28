@@ -1,7 +1,6 @@
 import * as React from "react";
 import {
   InvoiceShapeDetailDrawer,
-  mainTabOf,
   type InvoiceDetailTabKey,
   type InvoiceShapeDetailDrawerProps,
 } from "@/v2/core/invoices";
@@ -85,7 +84,7 @@ export function InvoiceDrawerWithNetoff(
           props.invoice ? (
             <InvoiceOriginalPdfPanel
               invoice={props.invoice}
-              active={mainTabOf(tab) === "detail"}
+              active={tab === "documents"}
               canEdit={canEditInvoice}
             />
           ) : undefined

@@ -1,4 +1,4 @@
-import { PERMISSION_RESOURCE_GROUPS } from "@/modules/system/types/rbac";
+import { PERMISSION_GROUPS } from "../../../domain/data/permissionGroups.data";
 import type {
   GroupedResource,
   ResourceItem,
@@ -17,14 +17,18 @@ export function normalizeSearchText(value: string): string {
 
 /** Gom nhóm tài nguyên và lọc theo từ khóa (tên hiển thị, mã resource hoặc tên nhóm). */
 export function buildFilteredResourceGroups(
-  resources: ResourceItem[],
+  rawResources: ResourceItem[],
   searchQuery: string,
   t: (key: string, fallback?: string) => string,
 ): GroupedResource[] {
+  const resources = rawResources.map((item) => ({
+    ...item,
+    label: t(`v2.rbacRoles.resources.${item.resource}`, item.label),
+  }));
   const groups: GroupedResource[] = [];
   const matchedKeys = new Set<string>();
 
-  for (const group of PERMISSION_RESOURCE_GROUPS) {
+  for (const group of PERMISSION_GROUPS) {
     const groupItems: ResourceItem[] = [];
     for (const resKey of group.resources) {
       const found = resources.find((r) => r.resource === resKey);
@@ -36,7 +40,7 @@ export function buildFilteredResourceGroups(
     if (groupItems.length > 0) {
       groups.push({
         groupKey: group.groupKey,
-        label: t(group.labelKey, group.defaultLabel),
+        label: t(`v2.rbacRoles.groups.${group.groupKey}`, group.label),
         items: groupItems,
       });
     }

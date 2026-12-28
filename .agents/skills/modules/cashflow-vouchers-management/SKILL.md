@@ -8,7 +8,7 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 ## 1. Phạm vi
 
 - Trang `/cashflow-management` (trước là `/cashflow-management-v2`), ai có quyền đọc `bank_statements` hoặc `cash_statements` đều thấy; nút tạo/sửa theo quyền từng nguồn. Trang V1 cũ đổi thành `/cashflow-legacy`, chỉ `admin@` và `admin-*@liouni.com`. Menu mục KẾ TOÁN "Sao kê & sổ quỹ".
-- Chưa có (đợt sau): hạch toán, tab Tổng quan, danh mục tài khoản/sổ quỹ, link từ phía hóa đơn, gắn phiếu garage, sửa category.
+- Chưa có (đợt sau): hạch toán, danh mục tài khoản/sổ quỹ, link từ phía hóa đơn, gắn phiếu garage, sửa category.
 - Không gọi API `bank-transactions-core`.
 
 ## 2. Cấu trúc
@@ -22,7 +22,7 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 
 - Tab theo quyền `BANK_STATEMENTS` / `CASH_STATEMENTS`; sửa và link cần quyền UPDATE theo nguồn của dòng.
 - Cột Số tiền: một cột có dấu `signedAmount` (`buildCashflowAmountColumns` của lõi, dùng chung với phiếu thu chi garage), tổng là Thu − Chi; không còn cột Thu / Chi riêng.
-- URL: `?tab=bank|cash`, `?bankAccount=`, `?cashBook=`, `?open=<id>`.
+- URL: `?tab=overview|bank|cash|partners`, `?period=` (kỳ của Tổng quan và Theo đối tượng), `?bankAccount=`, `?cashBook=`, `?open=<id>`.
 - `partnerName` của API là tên đối ứng chép từ sao kê; đối tác đã chọn là `partnerMasterName`. Lọc/sắp cột Đối tác (khóa `partnerName`) theo tên đang hiện: danh mục, rồi `partnerName`, rồi `correspondentName`. Đổi tài khoản/sổ quỹ khi đang ở trang 2 trở đi thì bảng dựng lại ở trang 1.
 - Form chỉ gửi trường đã đổi. Đối tượng lấy từ hóa đơn (chưa có trong danh mục) phải tạo trước vì API chỉ nhận `partnerId`.
 - Nút đầu trang là `V2SplitButton`, theo tab đang xem (`?tab=`): nút chính "Tạo giao dịch", menu bên cạnh (`cashflow-actions-menu`) có Import sao kê, Đối chiếu, Xuất Excel. Không có quyền tạo thì nút chính là "Thao tác", chỉ mở menu. Xuất Excel cần quyền đọc của tab; Import sao kê và Tạo giao dịch chỉ hiện khi có `CREATE` của nguồn đó (`BANK_STATEMENTS`/`CASH_STATEMENTS`). Tài khoản/sổ quỹ đang lọc là giá trị mặc định của ba drawer.
@@ -35,11 +35,11 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 - Tab Lịch sử là `V2StandardTable` `mode="server"` 20 dòng/trang, Hoàn tác nằm ở menu dòng. Cột cuối không được có nút bấm vì menu dòng hiện đè lên; tên tệp dùng `V2TableText onTextClick` để không mất cú bấm đầu tiên khi ô tự bọc tooltip. Lô không có tệp gốc thì hộp xác nhận nói rõ phải có sẵn file để import lại.
 - Hoàn tác lô (kết quả import và lịch sử) cần quyền `DELETE` của nguồn; lô đã gắn HĐ/cấn trừ/phiếu garage hoặc còn bút toán chờ duyệt/đã ghi sổ bị API từ chối và hiện thông điệp backend.
 - Xuất Excel: "Theo kỳ" gửi `date_from`/`date_to` ngày trần; "Theo filter hiện tại" dùng truy vấn bảng do `onQueryChange` của `buildCashflowManagementTabs` lưu vào ref (`toCashflowManagementListParams`, bỏ phân trang). Cùng tham số thì API trả file cũ đã tạo (`reused`), nên số liệu mới thêm có thể chưa có trong file.
-- Drawer cỡ `MD`, một cột, bật toàn màn hình (`enableFullscreen`), bốn tab chính (`.tabs.tsx`): "Chi tiết sao kê" / "Chi tiết sổ quỹ" (`.summary.tsx`), "Cấn trừ & liên kết" (`.panels.tsx`), "Chứng từ liên kết" (`.documents.tsx`), "Lịch sử". Không có `INVOICES:READ` thì tab giữa tên "Liên kết" và không có tab Lịch sử. Không có nút hành động chính trong thân drawer.
-- Tab "Chứng từ liên kết" (KINDU-5339): sơ đồ chỉ xem, gọi `GET :id/traceability-graph` khi mở tab; ai xem được dòng tiền đều có tab. Bấm chứng từ mở drawer V2 bằng `openV2TraceDocument` (hóa đơn, dòng tiền, phiếu dịch vụ; loại khác `openErpDocument`). Dòng tiền của chi nhánh khác chi nhánh đang chọn thì báo không tải được.
+- Drawer cỡ `XL` hai cột (KINDU-6519), khung lấy từ `core/cashflow-vouchers` (`CashflowVoucherFormLayout`, `CashflowVoucherDetailPane`), cùng khung với thu chi Garage. Hai tab chính: Chi tiết và Lịch sử (cần `INVOICES:READ`). Màn xem (`.view.tsx`): lưới thông tin ở trên, tab con Cấn trừ, Liên kết, Đính kèm ở dưới; cột phải (`.side.tsx`, testid `cashflow-drawer-side`) là Số tiền, Đối tượng, QR, Ghi chú. Cột phải nằm ngoài testid của cột chính.
+- Sơ đồ chứng từ (KINDU-5339) nằm trong tab con Liên kết: chỉ xem, gọi `GET :id/traceability-graph`; ai xem được dòng tiền đều có. Bấm chứng từ mở drawer V2 bằng `openV2TraceDocument` (loại khác `openErpDocument`). Dòng tiền của chi nhánh khác chi nhánh đang chọn thì báo không tải được. Link có `drawerTab` cũ (cấn trừ, chứng từ, lịch sử) đổi sang chỗ mới bằng `toCashflowDrawerTab` (`cashflowDrawerTabs.rule.ts`).
 - Sau mỗi lệnh ghi gọi `invalidateCashflow(client)` (`api/mutations/`): làm mới dữ liệu module và `v2TraceabilityKeys.all` (`v2/shared/utils`). Hóa đơn và phiếu dịch vụ cũng làm mới khóa này (`invalidateInvoiceCash`, `invalidateCaseData`). Hook sơ đồ đặt `refetchOnMount: true` vì app tắt mặc định này; bỏ đi thì mở lại tab vẫn thấy sơ đồ cũ.
-- Thanh bước `V2SectionNav` riêng từng tab (`.steps.ts`): tab chi tiết có Thông tin, Đối tượng; tab giữa có Cấn trừ, Liên kết; Lịch sử không có; còn dưới hai bước thì ẩn. Bấm bước chỉ cuộn trong tab.
-- Nút ở footer (`actions`, dựng trong `.actions.ts`): tab chi tiết đang sửa là Hủy / Lưu, đang xem trên mobile là Chỉnh sửa (header mobile không có nút này); tab giữa là Gắn đối tượng và Cấn trừ. Nút của từng dòng vẫn tại dòng.
+- Mục lục trên header chỉ có ở form tạo và sửa (`useCashflowFormNav`); màn xem dùng tab con nên không có mục lục.
+- Nút ở footer (`actions`, dựng trong `.actions.ts`): đang sửa là Đóng / Lưu ("Hủy" bên garage nghĩa là hủy phiếu nên không dùng), đang xem trên mobile là Chỉnh sửa; tab con Cấn trừ là Gắn đối tượng và Cấn trừ. Nút của từng dòng vẫn tại dòng.
 - State sửa nhãn (`.labels.hook.ts`), phiếu nháp và đối tượng đang chọn (`.netoff.hook.ts`) giữ ở drawer (`.hook.ts`), nên đổi tab không mất dữ liệu và không hỏi. Chỉ hỏi khi bấm Hủy hoặc đóng drawer (phiếu nháp cấn trừ cũng tính là chưa lưu).
 - Bảng có cột "Cấn trừ" (`netoffStatus`: NONE/PARTIAL/FULL) và "Chưa cấn" (`unnettedAmount`), lọc và sắp phía server.
 - Hai mục tách nhau, mỗi mục có `V2InfoHint` (mục nhãn cũng có): "Cấn trừ công nợ hóa đơn" (trừ nợ thật) và "Liên kết tra cứu (không trừ nợ)". Người có `INVOICES:READ` chỉ thấy dòng `LINK` ở mục liên kết kèm số hóa đơn đã cấn; người không có quyền đó thấy cả hai loại kèm badge, không có ô tìm và nút gắn.
@@ -72,6 +72,25 @@ description: Module tri thức Sao kê & sổ quỹ V2 trong erp-web (src/v2/mod
 
 - `CashflowInvoiceStatusField` (từ 2026-12-23 nằm ở core `src/v2/core/cashflow-vouchers/components/molecules/cashflow-invoice-status-field`; hàm thuần `CASHFLOW_INVOICE_STATUSES`, `invoiceStatusOf` ở `domain/value-objects/cashflowInvoiceStatus.ts`; key `v2.cashflowVouchers.invoiceStatus.*`): Có HĐ / Không HĐ / Chưa có HĐ, để trống là chưa xác định; `invoiceStatusOf(record)` đọc `hasInvoice` cũ khi thiếu. Cột bảng `invoiceStatus` có lọc; chip danh sách cảnh báo khi còn dòng "Chưa có HĐ".
 - Drawer sửa nhãn và nhập tay chỉ chọn Mục đích (`purposeOptionsFor(direction, t)`, lọc theo chiều, mô tả "Mã B03 xx"); nhóm hiện ở helperText, không còn ô Nhóm. Mirror catalog ở `src/v2/core/cashflow-vouchers/domain/value-objects/cashflowAttributes.ts` phải khớp API.
-- Tab "Báo cáo B03": UI ở core `src/v2/core/cashflow-vouchers/components/organisms/cashflow-b03-report` (`CashflowB03Report` nhận `year`, `onYearChange`, `report`, `isLoading`, `isError`; bảng dựng trên `V2ReportMatrixTable`; type `CashflowB03ReportData`; key `v2.cashflowVouchers.b03.*`). Module giữ container `pages/cashflow-management-list/CashflowB03Tab` gọi `useCashflowB03Query` (GET `/reports/b03`), số âm trong ngoặc, 0 để trống; chi nhánh theo header.
+- B03 không còn là tab của trang này từ 2026-12-26 (KINDU-6420): xem ở Báo cáo tài chính, tab Lưu chuyển tiền tệ (skill `financial-statements-finance`). `CashflowManagementRoute` (`src/v2/app/composition/`) chuyển `/cashflow-management?tab=b03&branch=X` sang chỗ mới. Bảng vẫn ở core `cashflow-vouchers` (`CashflowB03Report` nhận `filter`, `report`, `isLoading`, `isError`; key `v2.cashflowVouchers.b03.*`).
 - Cài đặt TK ngân hàng / sổ quỹ (V1 `src/modules/settings`) đã chuyển sang API V2 qua `financeMastersApi`, có trường Loại sổ, combobox chỉ TK gốc 111x/112x. Bảng V1 `erp_bank_accounts` / `erp_cash_books` không còn được cập nhật từ trang cài đặt.
-- E2E: `bun run e2e:cashflow-b03` (chỉ đọc: tab B03 khớp API, drawer chỉ có Mục đích chiều thu đủ 13 mục, ô Hóa đơn 3 trạng thái, mobile 390×844). 9/9 PASS ngày 2026-12-22 trên `erp_demo`.
+- E2E: `bun run e2e:cashflow-b03` (chỉ đọc: B03 ở Báo cáo tài chính khớp API, drawer chỉ có Mục đích chiều thu đủ 13 mục, ô Hóa đơn 3 trạng thái, mobile 390×844). 9/9 PASS ngày 2026-12-26 trên `erp_demo`.
+
+## Tổng quan và Theo đối tượng (2026-12-26, KINDU-6440)
+
+- Thứ tự tab: Tổng quan, Sao kê, Sổ quỹ, Theo đối tượng. Không có `?tab=` thì mở Tổng quan; link cũ có `bankAccount`, `cashBook` hoặc bộ lọc `bank.*`/`cash.*` vẫn mở bảng (`defaultCashflowTab`).
+- UI ở core: `CashflowOverview`, `CashflowPartnerFlow`; rule `cashflowOverview.rule.ts`; locale `cashflowOverview.locale.ts`. Module giữ API (`cashflowOverviewApi`), query, `CashflowOverviewTab`, `CashflowPartnersTab`, drawer `cashflow-partner-drawer`.
+- Thu chi không tính chuyển nội bộ; số dư thì có, khớp B03. Thẻ của tab Theo đối tượng tính cả kỳ, không đổi theo tìm kiếm và bộ lọc.
+- Bấm biểu đồ (`cashflowOverviewDrill.ts`): biểu đồ gộp mọi nguồn, bảng tách theo nguồn, nên tháng và mục đích mở bảng đầu tiên người dùng được xem. Bảng tháng còn gồm chuyển nội bộ.
+- Thẻ của `V2StandardTable` trên điện thoại không nhận bấm cả dòng: cột tên/mã phải dùng `V2TableText onTextClick`. Bảng nằm trong trang tự cuộn cần `className="max-md:h-auto max-md:shrink-0"`, nếu không danh sách thẻ co về 0.
+- Dùng chung: `V2PeriodBar` + `useV2PeriodBar` (khai `V2_PERIOD_PARAM` trong `sharedParams`), `useV2PeriodTrend`, `useV2TabDrill` (đưa `resetKeyOf` vào `resetKey` của tab đích), `V2RankedBarList`, `v2FlowColors` (xanh lá là vào/bán ra, cam là ra/mua vào).
+- E2E chỉ đọc: `bun run e2e:finance-overview-v2`.
+
+## Form chung, đính kèm và QR (2026-12-27, KINDU-6519)
+
+- Một form cho cả tạo và sửa: `drawers/cashflow-voucher-form/` (`CashflowVoucherForm` cột trái, `.own` nhóm Quản lý, `.party` cột phải, `cashflowVoucherFormValues.rule.ts` đổi giá trị sang payload). Khi sửa, Loại, Số tiền, Ngày, Tài khoản và ba ô lấy từ sao kê (Tên trên sao kê, Mã giao dịch, Diễn giải) bị khóa vì là dữ liệu gốc.
+- Bốn ô Số tiền, Ngày thu chi, Tài khoản, Mục đích phải nằm cùng chỗ với phiếu thu chi Garage; ở 1440×900 cột trái không được phải cuộn. E2E `cashflow-drawer-unify` đo cả hai.
+- Đính kèm: tối đa 3 tệp, `cashflowManagementFilesApi` (`createV2OwnerFilesApi`). Khi tạo thì chọn trước, tải lên sau khi có id (`uploadV2PendingFiles`); tải lỗi thì giao dịch vẫn lưu và có cảnh báo.
+- QR (`CashflowManagementPaymentQr`, chỉ ngân hàng): tiền vào lấy tài khoản công ty của dòng, tiền ra lấy ngân hàng và số tài khoản đối ứng. Thiếu số tài khoản hoặc không nhận ra ngân hàng thì ghi rõ thiếu gì (`cashflow-management-qr-gap`), không dựng mã đoán. Tạo tay tiền ra có thêm ô Ngân hàng nhận, Số tài khoản nhận.
+- Thẻ QR trên màn hình chỉ có mã và logo (`TransferQrCardVariant.QR_ONLY`), dùng chung với thu chi Garage. `CashflowQrDetails` chọn dòng thông tin phía trên mã: `NONE` khi form đã có ô, `ACCOUNT` hoặc `FULL` ở màn xem. Nút Tải ảnh QR nằm ở chân thẻ (`footer` của `TransferQrPreview`), chụp thẻ `FULL` dựng ẩn ngoài màn hình, nên ảnh vẫn đủ thông tin.
+- Ô chọn ngân hàng chỉ dựng phần đang thấy: E2E phải gõ tên để lọc.

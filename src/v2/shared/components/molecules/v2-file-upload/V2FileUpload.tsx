@@ -23,6 +23,7 @@ export const V2FileUpload: React.FC<V2FileUploadProps> = ({
   disabled = false,
   title,
   hint,
+  compact = false,
   className,
 }) => {
   const { t } = useV2Translation();
@@ -50,13 +51,22 @@ export const V2FileUpload: React.FC<V2FileUploadProps> = ({
         onDragOver={upload.onDragOver}
         onDragLeave={upload.onDragLeave}
         className={cn(
-          "flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-border bg-background px-4 py-6 text-center transition-colors",
+          "flex cursor-pointer items-center justify-center rounded-lg border border-dashed border-border bg-background px-4 text-center transition-colors",
+          compact
+            ? "min-h-11 flex-wrap gap-x-2 gap-y-0.5 py-2"
+            : "flex-col gap-1 py-6",
           "hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           upload.dragging && "border-primary bg-muted",
           disabled && "cursor-not-allowed opacity-50",
         )}
       >
-        <UploadCloud aria-hidden className="h-6 w-6 text-muted-foreground" />
+        <UploadCloud
+          aria-hidden
+          className={cn(
+            "shrink-0 text-muted-foreground",
+            compact ? "h-4 w-4" : "h-6 w-6",
+          )}
+        />
         <span className="text-sm font-medium">{label}</span>
         {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
         <input

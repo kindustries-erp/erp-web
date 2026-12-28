@@ -9,6 +9,7 @@ import { V2DrawerLinesTable } from "@/v2/shared/components/organisms/v2-drawer-l
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatGarageMoney } from "../../../cases/garageCaseMoney.format";
 import {
+  garageCaseVoucherMoney,
   garageVoucherStatusBadge,
   isKnownGarageVoucherStatus,
   sortGarageCaseVouchers,
@@ -41,6 +42,8 @@ export function GarageCaseVoucherList({
   const summaryRows = [
     { key: "receiptPaid", value: totals.receiptPaid },
     { key: "paymentPaid", value: totals.paymentPaid },
+    { key: "receiptOther", value: totals.receiptOther, optional: true },
+    { key: "paymentOther", value: totals.paymentOther, optional: true },
     { key: "receiptPending", value: totals.receiptPending, optional: true },
     { key: "paymentPending", value: totals.paymentPending, optional: true },
   ]
@@ -86,6 +89,14 @@ export function GarageCaseVoucherList({
           <V2Text variant="caption" color="muted">
             {subtitle(row) || "—"}
           </V2Text>
+          {garageCaseVoucherMoney(row).other > 0 && (
+            <V2Text variant="caption" color="muted">
+              {t("v2.garageCaseVouchers.shareOther", {
+                amount: formatGarageMoney(garageCaseVoucherMoney(row).other),
+                note: row.caseShare?.otherNote ?? "—",
+              })}
+            </V2Text>
+          )}
         </V2Stack>
       ),
       status: (row) => (
@@ -95,7 +106,7 @@ export function GarageCaseVoucherList({
             : row.status}
         </V2Badge>
       ),
-      amount: (row) => formatGarageMoney(row.amount),
+      amount: (row) => formatGarageMoney(garageCaseVoucherMoney(row).total),
     };
 
   return (

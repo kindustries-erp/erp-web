@@ -2,14 +2,24 @@ import {
   GARAGE_VOUCHER_CONTENTS_LINKED_CASE,
   GARAGE_VOUCHER_CONTENTS_REQUIRING_CASE,
 } from "./garageCaseVoucherCatalog";
+import type { GarageVoucherDebtPick } from "./garageVoucherDebtLine.rule";
 
 /**
  * Quy tắc chia số tiền một phiếu thu/chi cho nhiều phiếu dịch vụ (hàm thuần, đơn vị đồng).
- * Khớp API: tổng các dòng ≤ số tiền phiếu, mỗi dòng > 0, không trùng phiếu DV.
+ * Khớp API: tổng các dòng (gồm phần Khác) ≤ số tiền phiếu, mỗi dòng > 0, không trùng phiếu DV.
  */
 export interface GarageVoucherCaseSplitDraft {
   caseId: string | null;
+  /** Phần của phiếu dịch vụ, không gồm `other`. */
   amount: number | null;
+  /** Có giá trị là đang tick "Khác của phiếu này". */
+  other?: GarageVoucherCaseOther | null;
+}
+
+/** Tiền gắn với phiếu dịch vụ nhưng không trừ công nợ. */
+export interface GarageVoucherCaseOther {
+  amount: number | null;
+  note: string;
 }
 
 export type GarageVoucherCaseSplitError =
@@ -18,7 +28,13 @@ export type GarageVoucherCaseSplitError =
   | "INVALID_AMOUNT"
   | "DUPLICATE_CASE"
   | "CASE_LINKED"
-  | "CASE_REQUIRED";
+  | "CASE_REQUIRED"
+  /** Có công nợ nhưng chưa chọn khoản nào, cũng không có phần Khác. */
+  | "NO_LINE"
+  /** Hoa hồng chi quá số còn nợ; khoản khác được phép dư. */
+  | "LINE_OVER"
+  | "OTHER_REASON"
+  | "LINES_LOADING";
 
 /** Kiểm tra nội dung thanh toán có bắt buộc gắn phiếu DV (hoặc ghi chú lý do) trước khi gọi API. */
 export function validateCaseContentRequirement(
@@ -39,8 +55,15 @@ const toDong = (value: number | null | undefined): number =>
   Number.isFinite(value) ? Math.round(value as number) : 0;
 
 export function sumCaseSplits(splits: GarageVoucherCaseSplitDraft[]): number {
-  return splits.reduce((sum, s) => sum + toDong(s.amount), 0);
+  return splits.reduce(
+    (sum, s) => sum + toDong(s.amount) + toDong(s.other?.amount),
+    0,
+  );
 }
+
+/** Tổng phần Khác của các phiếu dịch vụ. */
+export const sumCaseOthers = (splits: GarageVoucherCaseSplitDraft[]): number =>
+  splits.reduce((sum, s) => sum + toDong(s.other?.amount), 0);
 
 /** Phần tiền phiếu chưa chia (không âm). */
 export function remainingCaseSplit(
@@ -72,7 +95,9 @@ export function validateCaseSplits(
     if (!s.caseId) errors.add("MISSING_CASE");
     else if (seen.has(s.caseId)) errors.add("DUPLICATE_CASE");
     else seen.add(s.caseId);
-    if (!(toDong(s.amount) > 0)) errors.add("INVALID_AMOUNT");
+    if (s.other ? !(toDong(s.other.amount) > 0) : !(toDong(s.amount) > 0))
+      errors.add("INVALID_AMOUNT");
+    else if (s.other && !s.other.note.trim()) errors.add("OTHER_REASON");
   }
   if (splits.length && sumCaseSplits(splits) > toDong(total))
     errors.add("OVER_TOTAL");
@@ -142,6 +167,11 @@ export interface GarageVoucherCaseSplitItem extends GarageVoucherCaseSplitDraft 
   customerReceivable?: number | null;
   /** Phải thu bảo hiểm của phiếu DV. */
   insurerReceivable?: number | null;
+  customerName?: string | null;
+  /** Phiếu DV có hóa đơn: thường trả qua tài khoản công ty nên gợi ý gắn sao kê. */
+  hasInvoice?: boolean;
+  /** Các khoản nợ đã chọn, tổng luôn bằng `amount`. Bỏ trống thì hệ thống tự chia. */
+  picks?: GarageVoucherDebtPick[];
 }
 
 /** Số dòng tối đa, khớp `GARAGE_VOUCHER_MAX_CASE_SPLITS` ở erp-api. */

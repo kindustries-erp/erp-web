@@ -13,7 +13,7 @@ export const buildInvoiceDrawerPanels = (
   history: ReturnType<typeof useInvoiceHistory>,
   onOpenMatching?: () => void,
 ): InvoiceDrawerPanels => ({
-  accounting: <InvoiceAccountingPanel invoiceId={invoice.id} />,
+  accounting: <InvoiceAccountingPanel invoice={invoice} />,
   traceability: <InvoiceTraceabilityPanel invoiceId={invoice.id} />,
   partnerInvoices: (
     <InvoicePartnerInvoicesPanel key={invoice.id} invoice={invoice} />

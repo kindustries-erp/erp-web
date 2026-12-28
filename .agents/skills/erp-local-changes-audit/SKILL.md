@@ -1,6 +1,6 @@
 ---
 name: erp-local-changes-audit
-description: Kiểm tra thay đổi local chưa commit của erp-web có tuân thủ erp-ui-structure không (giới hạn 180 và 250 dòng, cấu trúc Atomic, import một chiều, tên hook, i18n, No Blue, react-query, bảng và drawer chuẩn, template trang và ánh xạ UI tự dựng sang component V2, test đi kèm). Nếu chưa đạt thì lập plan enhance và fix và dừng chờ OK. Không sửa code.
+description: Kiểm tra thay đổi local chưa commit của erp-web có tuân thủ erp-ui-structure không (giới hạn 180 và 250 dòng, cấu trúc Atomic, import một chiều, tên hook, i18n, No Blue, react-query, bảng và drawer chuẩn, template trang và ánh xạ UI tự dựng sang component V2, test đi kèm). Nếu chưa đạt thì lập plan enhance và fix và dừng chờ OK. Khi chạy trước commit/push (erp-git-workflow gọi) thì sửa luôn lỗi trong diff.
 ---
 
 # ERP Web — Audit thay đổi local theo erp-ui-structure
@@ -9,9 +9,10 @@ Nạp `erp-ui-structure` và `erp-web-truth` trước. Quy trình đầy đủ v
 
 ## Nguyên tắc
 
-- Chỉ đọc. Không sửa code, không commit, không chạy build hay test.
+- Phần kiểm chỉ đọc. Không sửa code, không commit, không chạy build hay test.
 - Chỉ kết luận từ mã đã đọc. Chưa kiểm thì ghi "chưa kiểm".
 - Nếu có FAIL, lập plan enhance và fix theo `/erp-plan` và **dừng chờ `OK`**.
+- Ngoại lệ: chạy trước commit/push hoặc người dùng bảo "fix nếu có" thì theo mục "Chế độ trước commit" của workflow, sửa luôn lỗi trong diff rồi audit lại.
 
 ## Các bước
 
@@ -35,4 +36,4 @@ Nạp `erp-ui-structure` và `erp-web-truth` trước. Quy trình đầy đủ v
 5c-2. **Ánh xạ UI tự dựng → V2**: đối chiếu file đổi với bảng ánh xạ ở workflow (bước 6c): timeline → `V2ActivityTimeline`, nhóm chọn dạng thẻ → `V2RadioCardGroup` (≥5 lựa chọn → `V2Combobox` không tìm kiếm), kanban → `V2KanbanBoard`, khung có tiêu đề → `V2Panel`/`DrawerSection`, nhãn + control → `V2FormField`/`DrawerField`, chọn từ danh sách → `V2Combobox`/`V2LinkedField`, nhập tự do có gợi ý → `V2AutocompleteInput`, ngày → `V2DatePicker`, ngày giờ → `V2DateTimePicker` (cấm `datetime-local`), giờ → `V2TimePicker` (cấm `type="time"`), xác nhận → `V2ConfirmModal`, hộp thoại → `V2Modal`/`V2BottomSheet`, rỗng → `V2EmptyState`, tab → `V2TabBar`. Đọc mã trước khi kết luận; ngoại lệ ghi lý do. Báo cáo: `Template/Ánh xạ V2: PASS/FAIL`.
 5d. **Tách core/modules** (AC-3): `grep -rnE "from \"@/v2/modules/" src/v2/core/` (core import module = FAIL); `grep -rnE "from \"@/v2/(core|modules)/[^\"]+/[^\"]+/" <file đổi>` (import sâu = FAIL); tính năng mới nằm ở V2, không thêm vào `src/modules` (V1). Báo cáo: `Core/Modules: PASS/FAIL`.
 6. Ghi bảng tuân thủ: rule | file#dòng | PASS hoặc FAIL. Bảng phải có đủ các dòng: tái sử dụng atom V2, màu theo token, stories, V2 chuẩn mọi tầng, template trang, ánh xạ UI tự dựng → V2, tách core/modules.
-7. Nếu có FAIL: quét Plane tiền lệ (skill `plane-work-items`, mục Quét tiền lệ) rồi đưa plan enhance và fix theo mẫu `/erp-plan`. Plan có bước tạo hoặc cập nhật Plane (Module, Cycle, Story, Task con) **trước** mọi sửa file, và báo cáo ghi `Plane: KINDU-xx`. Sau đó dừng chờ `OK`.
+7. Nếu có FAIL: quét Plane tiền lệ (skill `plane-work-items`, mục Quét tiền lệ) rồi đưa plan enhance và fix theo mẫu `/erp-plan`. Plan có bước tạo hoặc cập nhật Plane (Module, Cycle, Story, Task con) **trước** mọi sửa file, và báo cáo ghi `Plane: KINDU-xx`. Sau đó dừng chờ `OK`. Ở "Chế độ trước commit" thì sửa luôn lỗi trong diff.

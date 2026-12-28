@@ -80,6 +80,7 @@ export const CashflowDrawerNetoff: React.FC<CashflowDrawerNetoffProps> = ({
             : undefined
         }
         source={data.source}
+        hideAmounts
         items={data.items}
         candidates={netoff.candidates}
         loadingCandidates={netoff.loadingCandidates}

@@ -12,6 +12,7 @@ import {
   type ProcurementOrderFormErrors,
   type ProcurementOrderFormValue,
 } from "../../../form/procurementOrder.form";
+import { emptyAssetLine } from "../../../form/procurementLine.asset";
 import { isProcurementFormDirty } from "../../../form/procurementDirty";
 import type {
   ProcurementOrderDetail,
@@ -40,10 +41,10 @@ export function useProcurementOrderDrawer(props: ProcurementDrawerProps) {
   const branchOptional = Boolean(props.branchOptional);
   const itemCodeRequired = Boolean(props.itemCodeRequired);
   const invoicePicker = Boolean(props.invoicePicker);
+  const newForm = () =>
+    emptyOrderForm(todayIsoDate(), props.assetCategories && emptyAssetLine());
   const [mode, setMode] = React.useState(props.mode);
-  const [form, setForm] = React.useState<ProcurementOrderFormValue>(() =>
-    emptyOrderForm(todayIsoDate()),
-  );
+  const [form, setForm] = React.useState<ProcurementOrderFormValue>(newForm);
   const [initial, setInitial] = React.useState<ProcurementOrderFormValue>(
     () => form,
   );
@@ -72,7 +73,6 @@ export function useProcurementOrderDrawer(props: ProcurementDrawerProps) {
     enabled: props.open && !creating,
   });
 
-  // Tạo PO từ PR: đọc PR và bản nháp còn lại để điền sẵn
   const fromRequest = useQuery({
     queryKey: [props.queryKey, "from-request", props.fromRequestId],
     queryFn: async () => {
@@ -140,7 +140,7 @@ export function useProcurementOrderDrawer(props: ProcurementDrawerProps) {
     } else if (creating && fromRequest.data) {
       applyRequest(fromRequest.data.request, fromRequest.data.draft);
     } else if (creating) {
-      const empty = emptyOrderForm(todayIsoDate());
+      const empty = newForm();
       setForm(empty);
       setInitial(empty);
       setRequestLabel("");

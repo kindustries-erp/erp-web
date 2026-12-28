@@ -69,6 +69,11 @@ export const ReadOnly: Story = {
   },
 };
 
+/** Cột hẹp của drawer khi xem: dòng thông tin, dưới là mã QR và logo. */
+export const StackedReadOnly: Story = {
+  args: { ...ReadOnly.args, stacked: true },
+};
+
 export const Mobile: Story = {
   parameters: { viewport: { defaultViewport: "mobile1" } },
 };

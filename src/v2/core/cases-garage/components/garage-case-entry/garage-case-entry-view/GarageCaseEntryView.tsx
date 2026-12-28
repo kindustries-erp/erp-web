@@ -56,9 +56,12 @@ export function GarageCaseEntryView({
   const [internalOpen, setInternalOpen] = React.useState(false);
   const vehicleExcludeKeys = React.useMemo(
     () =>
-      new Set<GarageCaseHeaderKey>([
+      new Set<string>([
         ...GARAGE_CASE_CUSTOMER_HEADER_KEYS,
         "licensePlate",
+        // Đã có ở khung đầu phiếu.
+        "chassisNumber",
+        "engineNumber",
         ...(excludeHeaderKeys ?? []),
       ]),
     [excludeHeaderKeys],

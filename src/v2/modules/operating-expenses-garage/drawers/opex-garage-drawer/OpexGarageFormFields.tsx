@@ -6,6 +6,7 @@ import {
   OpexPeriodSelect,
   OpexRecurrenceFields,
   formatOpexPeriod,
+  isAutoDepreciation,
   resolveCostGroup,
   selectableCategoryKeys,
 } from "@/v2/core/operating-expenses";
@@ -32,12 +33,14 @@ export const OpexGarageFormFields: React.FC<Props> = ({ ctl, viewing }) => {
   const categoryOptions = React.useMemo(
     () =>
       OPEX_COST_GROUPS.flatMap((g) =>
-        selectableCategoryKeys(g).map((key) => ({
-          value: key,
-          label: `${t(ek(`costGroups.${g}`))} · ${t(ek(`categories.${key}`), key)}`,
-        })),
+        selectableCategoryKeys(g)
+          .filter((key) => !isAutoDepreciation(key, form.periodYear))
+          .map((key) => ({
+            value: key,
+            label: `${t(ek(`costGroups.${g}`))} · ${t(ek(`categories.${key}`), key)}`,
+          })),
       ),
-    [t],
+    [t, form.periodYear],
   );
   const branchOptions = (branches.data ?? []).map((b) => ({
     value: b.id,

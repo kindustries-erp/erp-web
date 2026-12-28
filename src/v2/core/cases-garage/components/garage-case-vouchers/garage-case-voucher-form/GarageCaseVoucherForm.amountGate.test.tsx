@@ -12,22 +12,16 @@ const context = {
 };
 const base = createGarageVoucherDraft(context, "RECEIPT", "2026-12-01");
 
-describe("GarageCaseVoucherForm: khóa Đối tượng và xe khi chưa nhập số tiền", () => {
-  it("chưa nhập số tiền: khóa ô đối tượng, biển số và slot phiếu DV, hiện gợi ý", () => {
+describe("GarageCaseVoucherForm: khóa Đối tượng khi chưa nhập số tiền", () => {
+  it("chưa nhập số tiền: khóa ô đối tượng, hiện gợi ý", () => {
     render(
       <GarageCaseVoucherForm
         context={context}
         draft={{ ...base, amount: null }}
         onChange={vi.fn()}
-        showLicensePlate
-        caseSlot={<button type="button">case-btn</button>}
         partnerSlot={<button type="button">partner-btn</button>}
       />,
     );
-    const partner = screen.getByTestId("garage-voucher-section-partner");
-    for (const box of within(partner).getAllByRole("textbox"))
-      expect(box).toBeDisabled();
-    expect(screen.getByRole("button", { name: "case-btn" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "partner-btn" })).toBeDisabled();
     expect(screen.getByTestId("garage-voucher-amount-first")).toHaveTextContent(
       "Nhập số tiền trước",
@@ -40,14 +34,11 @@ describe("GarageCaseVoucherForm: khóa Đối tượng và xe khi chưa nhập s
         context={context}
         draft={{ ...base, amount: 1000 }}
         onChange={vi.fn()}
-        showLicensePlate
-        caseSlot={<button type="button">case-btn</button>}
       />,
     );
     const partner = screen.getByTestId("garage-voucher-section-partner");
     for (const box of within(partner).getAllByRole("textbox"))
       expect(box).toBeEnabled();
-    expect(screen.getByRole("button", { name: "case-btn" })).toBeEnabled();
     expect(screen.queryByTestId("garage-voucher-amount-first")).toBeNull();
   });
 });

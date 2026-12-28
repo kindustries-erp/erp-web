@@ -112,9 +112,9 @@ describe("GarageCashflowDrawer: một form có mục lục, QR là một nhóm",
     expect(full).toEqual([
       "Thông tin phiếu",
       "Xe và phiếu dịch vụ",
-      "Đối tượng & chuyển khoản",
       "Đính kèm",
       "Ghi chú",
+      "Đối tượng & chuyển khoản",
     ]);
     const activeLabels = Array.from(
       nav.querySelectorAll("[data-section-nav-label]"),
@@ -176,15 +176,20 @@ describe("GarageCashflowDrawer: một form có mục lục, QR là một nhóm",
     );
   });
 
-  it("xem: tab Chi tiết / Trừ công nợ; QR là nhóm trong Chi tiết", async () => {
+  it("xem: ba tab con, không có mục lục; chuyển khoản ở cột phải", async () => {
     renderDrawer(Mode.VIEW, "v1");
-    await screen.findByRole("tab", { name: /Chi tiết/ });
-    expect(screen.getAllByRole("tab")).toHaveLength(2);
-    expect(tab(/Trừ công nợ/)).toBeInTheDocument();
-    expect(await screen.findByText(/111/)).toBeInTheDocument();
-    expect(navChip(/Chuyển khoản & QR/)).toHaveAttribute(
-      "data-status",
-      "complete",
+    expect(await screen.findAllByRole("tab")).toHaveLength(3);
+    expect(tab(/Phiếu DV & công nợ/)).toHaveAttribute("aria-selected", "true");
+    expect(
+      screen.queryByRole("navigation", { name: "Mục lục phiếu" }),
+    ).toBeNull();
+    expect(screen.getByText("Đối tượng & chuyển khoản")).toBeInTheDocument();
+    expect(await screen.findByTestId("cashflow-qr-details")).toHaveTextContent(
+      /111/,
     );
+    await userEvent.click(tab(/Đính kèm/));
+    expect(
+      screen.getByTestId("cashflow-detail-attachments"),
+    ).toBeInTheDocument();
   });
 });

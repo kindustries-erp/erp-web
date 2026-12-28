@@ -46,6 +46,8 @@ export enum ErpResource {
   ACTIVITY_LOGS = "activity_logs",
   EMAIL_INGEST = "email_ingest",
   JOURNAL_ENTRIES = "journal_entries",
+  PROCUREMENT_ORDERS = "procurement_orders",
+  FIXED_ASSETS = "fixed_assets",
   GARAGE = "garage",
   /** Trang tiến độ xưởng: xem (`read`), ghi công đoạn/nhật ký (`update`). */
   GARAGE_WORKSHOP = "garage_workshop",

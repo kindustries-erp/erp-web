@@ -1,7 +1,10 @@
 import type { V2LinkedSelectFilter } from "@/v2/shared/components";
 import type { GarageCaseTranslate } from "./GarageCaseColumns.type";
 
-/** Khóa lọc đặc thù của API (`column_filters`): so đã thu (đã trả) với tổng, mọi trạng thái phiếu. */
+/**
+ * Khóa lọc đặc thù của API (`column_filters`): so đã thu (đã trả) với tổng, mọi trạng thái phiếu.
+ * Thu tính riêng khách và bảo hiểm, nên một phiếu có thể vừa `PARTIAL` vừa `OVER`.
+ */
 export const GARAGE_RECEIVABLE_STATUS_KEY = "receivableStatus";
 export const GARAGE_PAYABLE_STATUS_KEY = "payableStatus";
 

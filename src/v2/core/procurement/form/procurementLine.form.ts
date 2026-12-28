@@ -3,8 +3,16 @@ import type {
   ProcurementLinePayload,
 } from "../procurement.types";
 
-/** GOODS: nhập kho; SERVICE: dịch vụ; EXPENSE: hàng mua về dùng ngay, không qua kho. */
-export type ProcurementLineType = "GOODS" | "SERVICE" | "EXPENSE";
+/**
+ * GOODS: nhập kho; SERVICE: dịch vụ; EXPENSE: hàng mua về dùng ngay, không qua kho.
+ * ASSET (tài sản, công cụ dụng cụ) và ASSET_COST (chi phí kèm theo) chỉ có ở đơn mua chung.
+ */
+export type ProcurementLineType =
+  | "GOODS"
+  | "SERVICE"
+  | "EXPENSE"
+  | "ASSET"
+  | "ASSET_COST";
 
 const LINE_TYPE_BY_PREFIX: Record<string, ProcurementLineType> = {
   DV: "SERVICE",
@@ -39,6 +47,9 @@ export interface ProcurementLineFormValue {
   requestLineId: string | null;
   /** Số đã nhận của dòng PO (chỉ đọc, từ API; không gửi lên khi lưu) */
   qtyFulfilled?: string;
+  /** Loại và nhóm tài sản của dòng ASSET (đơn mua chung) */
+  assetClass?: "FIXED_ASSET" | "TOOL" | null;
+  assetCategoryId?: string | null;
 }
 
 let lineSeq = 0;
@@ -138,6 +149,12 @@ export const toOrderLinePayload = (
   qtyOrdered: toNumberOrNull(line.qty),
   unitPrice: toNumberOrNull(line.price) ?? undefined,
   requestLineId: line.requestLineId ?? undefined,
+  ...(line.lineType === "ASSET"
+    ? {
+        assetClass: line.assetClass ?? undefined,
+        assetCategoryId: line.assetCategoryId ?? undefined,
+      }
+    : {}),
 });
 
 export const toRequestLinePayload = (
@@ -168,4 +185,10 @@ export const procurementLineFromDetail = (
   price: toInputText(detail.unitPrice ?? detail.estUnitPrice) ?? "",
   requestLineId: detail.requestLineId ?? null,
   qtyFulfilled: toInputText(detail.qtyFulfilled) ?? undefined,
+  ...(detail.assetClass
+    ? {
+        assetClass: detail.assetClass,
+        assetCategoryId: detail.assetCategoryId ?? null,
+      }
+    : {}),
 });

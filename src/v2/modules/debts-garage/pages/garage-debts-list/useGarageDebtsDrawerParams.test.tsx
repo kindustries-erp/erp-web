@@ -41,10 +41,28 @@ describe("useGarageDebtsDrawerParams", () => {
     expect(result.current.selectedGroup?.direction).toBe("PAYABLE");
   });
 
+  it("ghi, đọc loại thu/chi vượt và đóng mọi drawer, giữ tham số khác", () => {
+    window.history.replaceState(null, "", "/x?tab=overview");
+    const { result } = renderHook(() => useGarageDebtsDrawerParams());
+    act(() => result.current.setExcess("over-paid"));
+    expect(window.location.search).toBe("?tab=overview&excess=over-paid");
+    expect(result.current.excess).toBe("over-paid");
+    act(() => result.current.setHorizon("overdue31To60"));
+    act(() => result.current.closeDrawers());
+    expect(window.location.search).toBe("?tab=overview");
+    expect(result.current.excess).toBeNull();
+    expect(result.current.horizon).toBeNull();
+  });
+
   it("bỏ qua giá trị sai trên URL", () => {
-    window.history.replaceState(null, "", "/x?group=ABC:party:1&horizon=zzz");
+    window.history.replaceState(
+      null,
+      "",
+      "/x?group=ABC:party:1&horizon=zzz&excess=abc",
+    );
     const { result } = renderHook(() => useGarageDebtsDrawerParams());
     expect(result.current.selectedGroup).toBeNull();
     expect(result.current.horizon).toBeNull();
+    expect(result.current.excess).toBeNull();
   });
 });

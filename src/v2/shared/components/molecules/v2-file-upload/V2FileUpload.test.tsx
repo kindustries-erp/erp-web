@@ -15,6 +15,13 @@ describe("V2FileUpload", () => {
     expect(screen.getByText("XML, ZIP")).toBeInTheDocument();
   });
 
+  it("compact: icon and title share one row", () => {
+    render(<V2FileUpload compact onFilesSelected={vi.fn()} />);
+    const zone = screen.getByRole("button");
+    expect(zone.className).toContain("min-h-11");
+    expect(zone.className).not.toContain("flex-col");
+  });
+
   it("reports files chosen through the input", () => {
     const onFilesSelected = vi.fn();
     render(

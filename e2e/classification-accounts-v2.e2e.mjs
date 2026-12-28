@@ -242,13 +242,21 @@ try {
     .getByRole("button", { name: /Xem chi tiết|Chi tiết/ })
     .first()
     .click();
-  const box = page.getByTestId("classification-accounts").first();
+  // Hóa đơn đã có bút toán chờ duyệt: tab Hạch toán hiện bút toán thật, không hiện tài khoản dự kiến
+  await page
+    .getByRole("dialog")
+    .getByRole("tab", { name: "Hạch toán", exact: true })
+    .click();
+  const box = page
+    .getByRole("dialog")
+    .getByRole("table", { name: "Bút toán hạch toán" });
   await box.waitFor({ timeout: 15000 });
   await page.screenshot({ path: SHOTS + "ca-invoice-drawer.png" });
   const text = await box.innerText();
   check(
-    "D4 drawer hiện tài khoản của phân loại đang chọn",
-    text.includes(expenseCode),
+    "D4 tab Hạch toán hiện bút toán theo phân loại đang chọn, không lặp tài khoản dự kiến",
+    text.includes(expenseCode) &&
+      (await page.getByTestId("classification-accounts").count()) === 0,
     text.replace(/\n/g, " | "),
   );
 

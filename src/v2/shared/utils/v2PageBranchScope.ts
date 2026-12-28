@@ -28,6 +28,8 @@ export const V2_BRANCH_SCOPED_API_PREFIXES: readonly string[] = [
   "/api/v2/cashflow-vouchers-management",
   "/api/v2/journal-entries-finance",
   "/api/v2/financial-statements-finance",
+  "/api/v2/procurement-orders-erp",
+  "/api/v2/fixed-assets-finance",
   // Danh sách chi nhánh: ô lọc cột và ô chọn chi nhánh của trang chỉ còn chi nhánh đang khóa.
   "/api/v2/branches",
 ];

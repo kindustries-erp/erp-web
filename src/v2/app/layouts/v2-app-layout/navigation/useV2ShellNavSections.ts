@@ -10,6 +10,7 @@ import {
   type V2PermissionRequirement,
 } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { pickReadableResource } from "@/v2/shared/utils/v2PermissionCheck";
 import { isAdminEmail } from "@/v2/shared/utils/v2AdminEmail";
 import { restrictedV2BranchIds } from "@/v2/shared/utils/v2PageBranchScope";
 import { v2BranchOptionsApi } from "@/v2/shared/api/v2BranchOptionsApi";
@@ -71,7 +72,9 @@ function buildShellNavItems(
     if (def.hiddenWhen && can(def.hiddenWhen)) continue;
     if (
       def.hiddenWhenBranchRestricted &&
-      isBranchRestricted(def.hiddenWhenBranchRestricted)
+      isBranchRestricted(
+        pickReadableResource([def.hiddenWhenBranchRestricted].flat(), can),
+      )
     ) {
       continue;
     }

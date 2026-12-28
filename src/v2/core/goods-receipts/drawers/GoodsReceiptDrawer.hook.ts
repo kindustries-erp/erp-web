@@ -102,7 +102,7 @@ export function useGoodsReceiptDrawer({
     if (!validate()) return;
     save.mutate({
       id: state.recordId,
-      form: { ...form, status: GoodsReceiptStatus.DRAFT },
+      form: { ...data.formToSave(), status: GoodsReceiptStatus.DRAFT },
     });
   };
 
@@ -111,7 +111,7 @@ export function useGoodsReceiptDrawer({
     if (!validate()) return;
     saveAndPost.mutate({
       id: state.recordId,
-      form: { ...form, status: GoodsReceiptStatus.DRAFT },
+      form: { ...data.formToSave(), status: GoodsReceiptStatus.DRAFT },
     });
   };
 

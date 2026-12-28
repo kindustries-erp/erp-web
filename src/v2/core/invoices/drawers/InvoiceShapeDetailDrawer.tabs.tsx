@@ -2,6 +2,7 @@ import * as React from "react";
 import { FileText, History, Users } from "lucide-react";
 import type { V2TabItemData } from "@/v2/shared/components/molecules/v2-tab-bar";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useViewport } from "@/v2/shared/hooks/useViewport";
 import type { InvoiceDetailTabKey, InvoiceRow } from "../domain/invoice.types";
 import { InvoiceDetailPane } from "./InvoiceDetailPane";
 import { InvoiceDrawerSidePanel } from "./InvoiceDrawerSidePanel";
@@ -44,6 +45,8 @@ export function useInvoiceDrawerTabs({
   matching,
 }: InvoiceDrawerTabsInput): V2TabItemData[] {
   const { t } = useV2Translation();
+  const { isMobile } = useViewport();
+  const editing = state.drawerMode === "edit" && tab !== "netoff";
   const hasLinked = Boolean(panels.traceability || netoffTab);
 
   return [
@@ -60,6 +63,7 @@ export function useInvoiceDrawerTabs({
           api={state.api}
           attachmentCount={state.attachmentCount}
           accounting={panels.accounting}
+          originalPdf={originalPdfSection}
           linked={
             hasLinked ? (
               <div className="flex flex-col gap-4">
@@ -70,14 +74,17 @@ export function useInvoiceDrawerTabs({
           }
         />
       ),
+      // Mobile không có nút thu gọn: tab tài liệu bỏ cột phải, trừ khi đang sửa.
+      hideRightPanel: isMobile && tab === "documents" && !editing,
       rightPanel: (
         <InvoiceDrawerSidePanel
           invoice={invoice}
           state={state}
-          editing={state.drawerMode === "edit" && tab !== "netoff"}
+          editing={editing}
           branchOptions={branchOptions}
           branchMap={branchMap}
-          originalPdfSection={originalPdfSection}
+          hasOriginalPdf={Boolean(originalPdfSection)}
+          onOpenDocuments={() => onTabChange("documents")}
           onOpenInvoice={onOpenInvoice}
           matching={matching}
         />

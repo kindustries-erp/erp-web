@@ -1,15 +1,14 @@
 import type { DrawerAction } from "@/v2/shared/components/organisms/v2-standard-drawer";
 import type { CashflowDrawerLabels } from "./CashflowManagementDrawer.labels.hook";
-import type { CashflowDrawerTab } from "./CashflowManagementDrawer.nav.hook";
+import type { CashflowDrawerNav } from "./CashflowManagementDrawer.nav.hook";
 import type { CashflowDrawerNetoffState } from "./CashflowManagementDrawer.netoff.hook";
 
 export interface CashflowDrawerActionsInput {
   /** `t` toàn cục của V2. */
   t: (key: string) => string;
-  tab: CashflowDrawerTab;
+  nav: Pick<CashflowDrawerNav, "main" | "sub">;
   labels: CashflowDrawerLabels;
   netoff: CashflowDrawerNetoffState;
-  partnerId: string | null;
   canUpdate: boolean;
   /** Header mobile không có nút sửa nên đưa xuống footer. */
   mobileEdit?: () => void;
@@ -19,50 +18,56 @@ export interface CashflowDrawerActionsInput {
 /** Nút ở footer drawer theo tab đang mở; nút của từng dòng vẫn nằm tại dòng. */
 export function buildCashflowDrawerActions({
   t,
-  tab,
+  nav,
   labels,
   netoff,
   canUpdate,
   mobileEdit,
   onCancel,
 }: CashflowDrawerActionsInput): DrawerAction[] {
-  if (tab === "detail") {
-    if (labels.editing) {
-      return [
-        {
-          label: t("v2.cashflowManagement.form.cancel"),
-          variant: "outline",
-          disabled: labels.saving,
-          onClick: onCancel,
-        },
-        {
-          label: t("v2.cashflowManagement.form.save"),
-          primary: true,
-          disabled: !labels.dirty,
-          loading: labels.saving,
-          onClick: () => void labels.save(),
-        },
-      ];
-    }
-    return mobileEdit
+  if (nav.main !== "detail") return [];
+  if (labels.editing) {
+    return [
+      {
+        label: t("v2.cashflowManagement.form.close"),
+        variant: "outline",
+        disabled: labels.saving,
+        onClick: onCancel,
+      },
+      {
+        label: t("v2.cashflowManagement.form.save"),
+        primary: true,
+        disabled: !labels.dirty,
+        loading: labels.saving,
+        onClick: () => void labels.save(),
+      },
+    ];
+  }
+  const canSubmit =
+    nav.sub === "netoff" &&
+    canUpdate &&
+    netoff.open &&
+    netoff.draft.lines.length > 0;
+  return [
+    ...(mobileEdit
       ? [
           {
             label: t("v2.cashflowManagement.drawer.edit"),
-            primary: true,
+            variant: canSubmit ? ("outline" as const) : undefined,
+            primary: !canSubmit,
             onClick: mobileEdit,
           },
         ]
-      : [];
-  }
-  if (tab !== "netoff" || !canUpdate) return [];
-  const actions: DrawerAction[] = [];
-  if (netoff.open && netoff.draft.lines.length) {
-    actions.push({
-      label: t("v2.netoff.submit"),
-      primary: true,
-      disabled: netoff.busy || !netoff.draft.summary.valid,
-      onClick: () => netoff.draft.setConfirming(true),
-    });
-  }
-  return actions;
+      : []),
+    ...(canSubmit
+      ? [
+          {
+            label: t("v2.netoff.submit"),
+            primary: true,
+            disabled: netoff.busy || !netoff.draft.summary.valid,
+            onClick: () => netoff.draft.setConfirming(true),
+          },
+        ]
+      : []),
+  ];
 }

@@ -1,6 +1,5 @@
 import * as React from "react";
-import { ExternalLink } from "lucide-react";
-import { ClassificationAccounts } from "@/v2/core/posting-rules";
+import { ExternalLink, FileText } from "lucide-react";
 import {
   DrawerSection,
   V2Button,
@@ -13,6 +12,11 @@ import {
   formatInvoiceMoney,
   resolveInvoiceBranchLabels,
 } from "../domain/invoiceLookup.rule";
+import { hasOwnDebt } from "../domain/rules/invoiceDebt.rule";
+import {
+  invoicePdfStatusOf,
+  ORIGINAL_PDF_STATUS_BADGE,
+} from "../components/organisms/invoice-original-pdf/invoiceOriginalPdf.rows";
 import type { InvoiceBranchRef, InvoiceRow } from "../domain/invoice.types";
 
 interface Props {
@@ -20,16 +24,20 @@ interface Props {
   branchMap?: ReadonlyMap<string, InvoiceBranchRef>;
   /** Mục hóa đơn gốc đã có thông tin tra cứu thì không lặp lại. */
   hideLookup?: boolean;
+  /** Mở tab Tài liệu & PDF; bỏ trống thì không hiện dòng PDF gốc. */
+  onOpenDocuments?: () => void;
 }
 
-/** View mode thông tin chung và thông tin tra cứu cổng NCC của hóa đơn (chỉ nhãn - giá trị) */
+/** View mode thông tin chung và thông tin tra cứu cổng NCC của hóa đơn (chỉ nhãn - giá trị). Hai bên nằm ở đầu tab Chi tiết, tài khoản ở tab Hạch toán. */
 export const InvoiceDetailInfoView: React.FC<Props> = ({
   invoice,
   branchMap,
   hideLookup = false,
+  onOpenDocuments,
 }) => {
   const { t } = useV2Translation();
   const branch = resolveInvoiceBranchLabels(invoice, branchMap) || "—";
+  const pdfStatus = invoicePdfStatusOf(invoice);
   const hasLookup =
     !hideLookup &&
     Boolean(invoice.providerCode || invoice.lookupCode || invoice.lookupUrl);
@@ -53,28 +61,40 @@ export const InvoiceDetailInfoView: React.FC<Props> = ({
       value: formatDateTimeParts(invoice.invoiceDate)?.date ?? "—",
     },
     {
-      key: "partner",
-      label:
-        invoice.direction === "OUT"
-          ? t("v2.invoices.detail.buyer", "Bên mua")
-          : t("v2.invoices.detail.seller", "Bên bán"),
-      value: invoice.partner || "—",
-    },
-    {
-      key: "taxCode",
-      label: t("v2.invoices.detail.taxCode", "Mã số thuế"),
-      value: invoice.taxCode || "—",
-      copyable: Boolean(invoice.taxCode),
-    },
-    {
       key: "branch",
       label: t("v2.invoices.detail.branch", "Chi nhánh"),
       value: branch,
     },
     {
+      key: "category",
+      label: t("v2.invoices.columns.category", "Phân loại"),
+      value: invoice.categoryName || "—",
+    },
+    {
       key: "total",
       label: t("v2.invoices.columns.totalAmount", "Tổng tiền"),
       value: formatInvoiceMoney(invoice.totalAmount ?? invoice.total),
+      // Đã có ở khối Giá trị & công nợ.
+      hidden: hasOwnDebt(invoice),
+    },
+    {
+      key: "originalPdf",
+      label: t("v2.invoices.originalPdf.title", "PDF gốc"),
+      hidden: !onOpenDocuments,
+      value: (
+        <V2Button
+          type="button"
+          variant="link"
+          leftIcon={<FileText className="h-3.5 w-3.5" />}
+          size="sm"
+          onClick={onOpenDocuments}
+        >
+          {t(
+            `v2.invoices.originalPdf.status.${pdfStatus}`,
+            ORIGINAL_PDF_STATUS_BADGE[pdfStatus].fallback,
+          )}
+        </V2Button>
+      ),
     },
     {
       key: "note",
@@ -105,25 +125,6 @@ export const InvoiceDetailInfoView: React.FC<Props> = ({
       >
         <V2DrawerRowList rows={generalRows} />
       </DrawerSection>
-      <DrawerSection
-        title={t("v2.invoices.detail.defaultsSection", "Thuộc tính mặc định")}
-      >
-        <V2DrawerRowList
-          rows={[
-            {
-              key: "category",
-              label: t("v2.invoices.columns.category", "Phân loại"),
-              value: invoice.categoryName || "—",
-            },
-          ]}
-        />
-        <ClassificationAccounts
-          scope="INVOICE"
-          direction={invoice.direction}
-          classificationCode={invoice.categoryCode ?? null}
-        />
-      </DrawerSection>
-
       {hasLookup && (
         <DrawerSection
           title={t(

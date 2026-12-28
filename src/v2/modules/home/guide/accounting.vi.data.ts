@@ -92,15 +92,30 @@ export const accountingGuideVi = {
   },
   "financial-statements-finance": {
     purpose:
-      "Xem cân đối số phát sinh, kết quả kinh doanh (B02) và cân đối kế toán (B01) theo tháng, lấy từ bút toán V2.",
+      "Xem cân đối số phát sinh, kết quả kinh doanh (B02), cân đối kế toán (B01) và lưu chuyển tiền tệ (B03) theo tháng.",
     steps: [
       "Chọn năm, sổ (tài chính hoặc quản trị); bật “Gồm bút toán chờ duyệt” nếu muốn xem trước.",
       "Tab Cân đối phát sinh: mở TK đã tách để xem từng TK con theo chi nhánh.",
       "Tab Kết quả kinh doanh và Cân đối kế toán: xem số từng tháng và cả năm.",
+      "Tab Lưu chuyển tiền tệ (B03): số lấy từ sao kê và sổ quỹ; người chỉ có quyền sao kê hoặc sổ quỹ vẫn xem được tab này.",
     ],
     notes: [
       "Mẫu báo cáo theo chế độ kế toán trong Hồ sơ công ty (mặc định TT133); ô Chế độ chỉ đổi để xem tạm.",
       "Chi nhánh lấy theo chi nhánh đang chọn ở thanh trên cùng.",
+    ],
+  },
+  "fixed-assets-finance": {
+    purpose:
+      "Theo dõi tài sản cố định và công cụ dụng cụ, tính khấu hao và phân bổ hằng tháng cho từng chi nhánh.",
+    steps: [
+      "Nhận hàng ở Đơn mua chung để có thẻ nháp, hoặc nhập số đầu kỳ cho tài sản cũ.",
+      "Mở thẻ nháp, bấm “Đưa vào dùng” rồi chọn nhóm, số tháng và nơi chịu chi phí.",
+      "Mỗi tháng mở tab Tính hằng tháng, xem trước rồi chốt từng chi nhánh.",
+      "Điều chuyển, đổi giá trị, thanh lý hoặc báo mất làm ngay trên thẻ.",
+    ],
+    notes: [
+      "Bút toán tự sinh và chờ duyệt ở Nhật ký chung.",
+      "Phải chốt lần lượt từng tháng; chỉ bỏ chốt được tháng mới nhất khi bút toán chưa duyệt.",
     ],
   },
 } satisfies HomeGuideMap;

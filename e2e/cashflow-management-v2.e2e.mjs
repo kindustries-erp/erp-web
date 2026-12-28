@@ -141,12 +141,9 @@ const desktop = await browser.newContext({
 });
 const page = await uiLogin(desktop);
 const drawer = page.getByTestId("cashflow-management-drawer");
-/** Liên kết nằm ở tab thứ hai của drawer. */
-const openLinks = () =>
-  page.getByRole("tab", { name: "Cấn trừ & liên kết", exact: true }).click();
-/** Tab sơ đồ: chỉ gọi API khi mở, nút gốc là chính dòng tiền. */
-const openGraph = () =>
-  page.getByRole("tab", { name: "Chứng từ liên kết", exact: true }).click();
+/** Tab con Liên kết gồm hóa đơn tra cứu và sơ đồ chứng từ (chỉ gọi API khi mở). */
+const openLinks = (target = page) =>
+  target.getByRole("tab", { name: /^Liên kết/ }).click();
 const graphCards = drawer.getByTestId("v2-trace-node-card");
 const invoiceName = suggestion.invoiceNo || suggestion.code;
 const invoiceCard = graphCards.filter({ hasText: invoiceName });
@@ -157,7 +154,7 @@ const row = page
 try {
   await step("A1 trang có 2 tab và dòng dữ liệu", page, async () => {
     const wait = listResponse(page);
-    await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+    await page.goto(`${PAGE_URL}?tab=bank`, { waitUntil: "domcontentloaded" });
     await wait;
     await page.getByRole("tab", { name: /Sao kê ngân hàng/ }).waitFor();
     await page.getByRole("tab", { name: /Sổ quỹ/ }).waitFor();
@@ -190,14 +187,13 @@ try {
     );
     await box.first().fill(target.referenceNumber);
     await wait;
-    await row.dblclick();
+    await row.click();
     await drawer.waitFor();
     // Mở sơ đồ trước khi gắn để C3 kiểm được việc tải lại, không phải lần tải đầu.
-    await openGraph();
+    await openLinks();
     await graphCards.first().waitFor();
     const shownBefore = await invoiceCard.count();
     check("C0 sơ đồ chưa có hóa đơn", shownBefore === 0, shownBefore);
-    await openLinks();
     const posted = page.waitForResponse(
       (r) =>
         r.request().method() === "POST" && r.url().includes("/invoice-links"),
@@ -218,7 +214,7 @@ try {
   });
 
   await step("C3 sơ đồ hiện hóa đơn và mở drawer V2", page, async () => {
-    await openGraph();
+    await openLinks();
     await invoiceCard.first().waitFor();
     await shot(page, "graph");
     const opened = page.waitForResponse(
@@ -260,7 +256,8 @@ try {
       .getByRole("button", { name: "Lưu", exact: true })
       .click();
     const res = await patched;
-    await drawer.getByText(NOTE).waitFor();
+    // Ghi chú nằm ở cột phải, ngoài cột chính của drawer.
+    await page.getByTestId("cashflow-drawer-side").getByText(NOTE).waitFor();
     check(
       "D1 sửa ghi chú",
       res.ok() && (await detail(target.id)).note === NOTE,
@@ -269,7 +266,7 @@ try {
   });
 
   await step("C2 bảng hiện hóa đơn đã link", page, async () => {
-    await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+    await page.goto(`${PAGE_URL}?tab=bank`, { waitUntil: "domcontentloaded" });
     await page.locator("tbody tr").first().waitFor();
     const box = page.getByPlaceholder("Tìm diễn giải, mã giao dịch, đối tác");
     await box.first().fill(target.referenceNumber);
@@ -278,11 +275,10 @@ try {
   });
 
   await step("E1 gỡ link qua hộp xác nhận", page, async () => {
-    await row.dblclick();
+    await row.click();
     await drawer.waitFor();
-    await openGraph();
-    await invoiceCard.first().waitFor();
     await openLinks();
+    await invoiceCard.first().waitFor();
     await drawer.getByRole("button", { name: /^Gỡ liên kết/ }).click();
     const deleted = page.waitForResponse(
       (r) => r.request().method() === "DELETE",
@@ -295,7 +291,6 @@ try {
       res.ok() && (await detail(target.id)).linkedInvoices.length === 0,
       res.status(),
     );
-    await openGraph();
     await graphCards.first().waitFor();
     await invoiceCard.first().waitFor({ state: "detached" });
     check("E2 sơ đồ hết hóa đơn vừa gỡ", true);
@@ -320,7 +315,7 @@ try {
   const m = await uiLogin(mobile);
   await step("G1 mobile: trang và drawer", m, async () => {
     const wait = listResponse(m);
-    await m.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+    await m.goto(`${PAGE_URL}?tab=bank`, { waitUntil: "domcontentloaded" });
     await wait;
     await m.waitForTimeout(800);
     const pageOverflow = await overflowX(m);
@@ -332,9 +327,7 @@ try {
     await m.waitForTimeout(500);
     let drawerOverflow = await overflowX(m);
     await shot(m, "mobile-drawer");
-    await m
-      .getByRole("tab", { name: "Chứng từ liên kết", exact: true })
-      .click();
+    await openLinks(m);
     await m.getByTestId("v2-trace-node-card").first().waitFor();
     drawerOverflow ||= await overflowX(m);
     await shot(m, "mobile-graph");

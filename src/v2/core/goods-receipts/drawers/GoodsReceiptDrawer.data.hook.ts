@@ -67,6 +67,9 @@ export function useGoodsReceiptDrawerData({
     setInitial(loaded);
   }, [open, detail.data]);
 
+  /** Số hệ thống gợi ý gần nhất; người khác lưu trước thì số này đã có chủ */
+  const [suggestedNo, setSuggestedNo] = React.useState<string | null>(null);
+
   // Phiếu mới bắt đầu từ form rỗng, hoặc từ dữ liệu điền sẵn của đơn mua
   React.useEffect(() => {
     if (!open || !creating) return;
@@ -80,6 +83,7 @@ export function useGoodsReceiptDrawerData({
   React.useEffect(() => {
     const code = nextCode.data?.nextCode;
     if (!creating || !code) return;
+    setSuggestedNo(code);
     setForm((value) => ({ ...value, receiptNo: code }));
     setInitial((value) => ({ ...value, receiptNo: code }));
   }, [creating, nextCode.data]);
@@ -111,7 +115,10 @@ export function useGoodsReceiptDrawerData({
         queryFn: () => api.nextCode(),
         staleTime: 0,
       })
-      .then(({ nextCode: code }) => setField("receiptNo", code));
+      .then(({ nextCode: code }) => {
+        setSuggestedNo(code);
+        setField("receiptNo", code);
+      });
   };
 
   /**
@@ -136,6 +143,15 @@ export function useGoodsReceiptDrawerData({
       );
   };
 
+  /**
+   * Form để gửi API. Phiếu mới còn giữ số gợi ý thì gửi số trống, API cấp số thật lúc lưu;
+   * người dùng tự gõ số khác thì gửi đúng số đó.
+   */
+  const formToSave = (): GoodsReceiptFormValue =>
+    creating && form.receiptNo.trim() === suggestedNo
+      ? { ...form, receiptNo: "" }
+      : form;
+
   /** Bỏ thay đổi chưa lưu: đưa form về bản gốc */
   const resetForm = () => setForm(initial);
 
@@ -146,6 +162,7 @@ export function useGoodsReceiptDrawerData({
     resetForm,
     pickOrder,
     regenerateCode,
+    formToSave,
     creating,
     /** Bản ghi server (có `reversible`/`reverseBlockedReason` của phiếu đã nhập kho) */
     record: detail.data ?? null,

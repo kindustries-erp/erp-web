@@ -49,6 +49,7 @@ describe("garageCashflowCaseLookupApi", () => {
         remainingPayable: null,
         customerReceivable: null,
         insurerReceivable: null,
+        hasInvoice: false,
       },
       {
         id: "c2",
@@ -63,6 +64,7 @@ describe("garageCashflowCaseLookupApi", () => {
         remainingPayable: null,
         customerReceivable: null,
         insurerReceivable: null,
+        hasInvoice: false,
       },
     ]);
   });
@@ -83,6 +85,7 @@ describe("garageCashflowCaseLookupApi", () => {
             remainingPayable: 1200,
             customerReceivableAmount: 1000,
             insurerReceivableAmount: 4000,
+            linkedInvoiceCount: 1,
           },
         ],
       },
@@ -94,6 +97,7 @@ describe("garageCashflowCaseLookupApi", () => {
       remainingPayable: 1200,
       customerReceivable: 1000,
       insurerReceivable: 4000,
+      hasInvoice: true,
     });
   });
 });

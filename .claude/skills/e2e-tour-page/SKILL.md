@@ -1,6 +1,6 @@
 ---
 name: e2e-tour-page
-description: "Tạo trang HTML một file xem lại luồng nghiệp vụ ERP theo từng bước, ảnh chụp thật nhúng sẵn, từ kịch bản E2E Playwright (khung tour-page.mjs, script soát tour-check.mjs). Dùng khi người dùng muốn \"file html e2e kèm hình ảnh\", demo quy trình có hình, tài liệu hướng dẫn thao tác từng bước, hoặc xem lại một tính năng vừa làm xong."
+description: "Khung trang ảnh E2E kiểu cũ (tour-page.mjs, tour-check.mjs), chỉ để bảo trì các kịch bản đã dùng nó như garage-warehouses và garage-receipt-invoice. Kịch bản mới, hoặc khi người dùng xin \"file html e2e\", dùng skill e2e-flow-page."
 ---
 
 <!-- GENERATED FILE - DO NOT EDIT. Nguồn canonical: .agents/skills/e2e-tour-page/SKILL.md -->

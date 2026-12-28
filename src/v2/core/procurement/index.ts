@@ -16,6 +16,7 @@ export * from "./components/organisms/procurement-request-drawer";
 export * from "./components/organisms/procurement-audit-section";
 export * from "./components/organisms/procurement-receipts-section";
 export * from "./form/procurementLine.form";
+export * from "./form/procurementLine.asset";
 export * from "./form/procurementOrder.form";
 export * from "./form/procurementRequest.form";
 export * from "./procurement.toast";

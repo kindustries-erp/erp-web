@@ -50,7 +50,11 @@ export const PURCHASING_PROCESS: SectionProcessDef = {
       status: "available",
       cards: [{ id: "erp-suppliers", v2Id: "suppliers-v2" }],
     },
-    { id: "orders", status: "available", cards: [{ id: "purchasing" }] },
+    {
+      id: "orders",
+      status: "available",
+      cards: [{ id: "purchasing" }, { id: "procurement-orders-erp" }],
+    },
     {
       id: "receipt",
       status: "available",

@@ -21,6 +21,9 @@ export const JOURNAL_SOURCE_TYPES = [
   "SERVICE_CASE",
   "PURCHASE_ACCEPTANCE",
   "GARAGE_PAYMENT",
+  "ASSET_RECEIPT",
+  "ASSET_DEPRECIATION",
+  "ASSET_MOVEMENT",
   "MANUAL",
 ] as const;
 export type JournalSourceType = (typeof JOURNAL_SOURCE_TYPES)[number];
@@ -57,7 +60,8 @@ export type JournalWarning =
   | "OFFSET_BELOW_RECEIPT"
   | "OFFSET_ISSUED"
   | "OFFSET_RECEIPT_PAID"
-  | "ACCRUAL_PRICE_DIFF";
+  | "ACCRUAL_PRICE_DIFF"
+  | "ASSET_PRICE_DIFF";
 
 export interface JournalEntryLine {
   id: string;

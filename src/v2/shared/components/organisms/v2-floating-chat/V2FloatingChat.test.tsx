@@ -52,6 +52,18 @@ describe("V2FloatingChat", () => {
     expect(onOpenChange.mock.calls).toEqual([[false], [false]]);
   });
 
+  it("có drawer hoặc modal mở phía trên thì Escape không đóng khung chat", () => {
+    const onOpenChange = setup(true);
+    const drawer = document.createElement("div");
+    drawer.setAttribute("role", "dialog");
+    document.body.appendChild(drawer);
+    fireEvent.keyDown(window, { key: "Escape" });
+    drawer.remove();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
   it("mobile: nút nổi nằm trên vùng an toàn, mở ra bottom sheet", () => {
     viewport.isMobile = true;
     setup(false);

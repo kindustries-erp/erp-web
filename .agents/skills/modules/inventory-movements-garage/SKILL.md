@@ -65,7 +65,7 @@ src/v2/modules/inventory-movements-garage/
 - **Đa ngôn ngữ 100%**: nhãn bảng, form, toast, action dùng `v2.goodsReceipts.*` (core). Tiêu đề và nút tạo dùng `v2.garageStockVouchers.*`.
 - **Lưới trường dùng chung**: form phiếu nhập render qua `V2DrawerFieldGrid` (shared molecule), cùng lưới với đầu đề PR/PO procurement. Bảng dòng phụ tùng giữ riêng vì khác nghiệp vụ với bảng dòng procurement.
 - **Drawer 2 cột**: `GoodsReceiptDrawer` dùng `V2DrawerLayout.TWO_COLUMNS` và `V2DrawerSize.XL`; cột trái là bảng dòng phụ tùng, cột phải là form thông tin phiếu.
-- **Sinh mã phiếu**: `nextCode` qua `useQuery` (khóa `keys.nextCode()`), bật khi tạo mới. Nút sinh lại dùng `queryClient.fetchQuery`. Không gọi API bằng `useEffect`.
+- **Sinh mã phiếu**: `nextCode` qua `useQuery` (khóa `keys.nextCode()`), bật khi tạo mới. Nút sinh lại dùng `queryClient.fetchQuery`. Không gọi API bằng `useEffect`. Số này chỉ là gợi ý: `formToSave()` gửi `receiptNo` trống khi người dùng chưa sửa, API cấp số thật lúc lưu, nên hai người cùng mở form đều lưu được.
 - **Validate**: báo đúng trường thiếu qua `requiredFields` và nhãn `v2.goodsReceipts.columns.<trường>`.
 - **Đơn vị mặc định**: `GOODS_RECEIPT_DEFAULT_UNIT` (core), không hardcode `"Cái"` trong module.
 - **Drawer remount**: `GarageStockVouchersPage` đặt `key` theo `id` và `mode` để reset state mỗi lần mở, thay cho effect đồng bộ mode.

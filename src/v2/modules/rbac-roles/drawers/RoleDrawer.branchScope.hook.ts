@@ -6,6 +6,7 @@ import {
   applyRoleBranchScope,
   areRoleBranchScopesEqual,
   extractRoleBranchScope,
+  uniformRoleBranchScope,
   type RoleBranchScope,
 } from "../domain/rules/roleBranchScope";
 
@@ -32,6 +33,11 @@ export function useRoleDrawerBranchScope(open: boolean) {
       setScope((prev) => ({ ...prev, [resource]: branchIds })),
     [],
   );
+  /** Một phạm vi cho mọi tài nguyên dùng chung bảng, kể cả tài nguyên tick thêm sau đó. */
+  const setAll = React.useCallback(
+    (branchIds: string[]) => setScope(uniformRoleBranchScope(branchIds)),
+    [],
+  );
   const context = React.useMemo<RoleBranchScopeContextValue>(
     () => ({ scope, options: branches.data ?? [], onChange }),
     [scope, branches.data, onChange],
@@ -41,6 +47,7 @@ export function useRoleDrawerBranchScope(open: boolean) {
     context,
     load,
     reset,
+    setAll,
     dirty: !areRoleBranchScopesEqual(scope, initial),
     apply: <T extends { resource: string; action: string }>(list: T[]) =>
       applyRoleBranchScope(list, scope),

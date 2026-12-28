@@ -380,7 +380,7 @@ Mỗi thanh điều hướng trong drawer chỉ dùng cho một việc:
 - Khoảng cách và viền (KINDU-3256): khung cuộn ngang có `px-px` để viền `ring-1` của pill ở mục đầu/cuối không bị `overflow` cắt. Nav dùng `-mt-1 sm:-mt-2 md:-mt-[10px]` kèm mốc dính `-top-*` bằng đúng lề đó (sticky `top-0` giữ nav ở mép padding nên lề âm mất tác dụng) và `-mb-1`: nút mục cách mép trên khung cuộn và cách nhóm đầu đều 12px, bằng `gap-3` của form. Các con số này bù padding `V2StandardDrawer` (12/16/18px); dùng nav ở khung có padding khác thì chỉnh lại.
 - Cuộn từ code: `revealV2Section(key, scope)` (helper của `v2-section-nav`) phát sự kiện mở nhóm rồi `scrollIntoView` ở frame sau; trả `false` khi không tìm thấy nhóm. Lưu bị chặn: tính nhóm lỗi đầu tiên, gọi reveal **sau** lần render có lỗi (mẫu `useGarageCashflowSectionNav.requestReveal`).
 - Ô nhập của mọi nhóm luôn nằm trong DOM nên `dirty`, close-confirm và payload không cần xử lý riêng theo tab.
-- Mẫu: `GarageCashflowDrawer` (tạo/sửa: một form + mục lục; xem: tab Chi tiết | Trừ công nợ, Chi tiết có mục lục). Drawer tiếp nhận xe (`ReceptionOnePage`) chưa chuyển sang `V2SectionNav` (để Story sau).
+- Mẫu: `GarageCashflowDrawer`, `CashflowManagementDrawer` (KINDU-6519): tạo/sửa là một form hai cột có mục lục, không chia tab để ô báo lỗi không bị giấu; xem là lưới thông tin + tab con, không có mục lục. Hai bên dùng chung `CashflowVoucherFormLayout`, `CashflowVoucherDetailPane` của `core/cashflow-vouchers`. Drawer tiếp nhận xe (`ReceptionOnePage`) chưa chuyển sang `V2SectionNav` (để Story sau).
 
 ## Bổ sung: nhúng bảng, xem trước tệp, xếp tầng
 
@@ -431,6 +431,7 @@ Drawer V2 ở `mode="view"` hiển thị **nhãn - giá trị** (từng dòng, k
 - Ô `SWITCH` của `V2FormField` chỉ có nhãn cạnh công tắc (không in nhãn `DrawerField` phía trên). Không truyền thêm nhãn trùng.
 - Radio ít lựa chọn (Thu/Chi, KH/BH): `optionsLayout: V2RadioCardLayout.INLINE` (field config hoặc `V2FormGrid`) thay cho thẻ dọc; mặc định vẫn `STACK`.
 - Drawer rộng (MD trở lên) có nhiều ô ngắn (số tiền, ngày): lưới `grid-cols-1 sm:grid-cols-2 xl:grid-cols-4`, ô dài dùng `sm:col-span-2` hoặc `col-span-full`; nhóm ô con trong cùng lưới dùng `V2FormGrid gridClassName="contents"`. Mẫu: `GarageCaseVoucherForm.layout.ts`.
+- Form cần vừa một màn hình: ô tải tệp dùng `compact` (`V2FileUpload`, `V2PendingFilesField`; `V2AttachmentsPanel` là `compactUpload`), ô có nhãn trùng tiêu đề nhóm dùng `hideLabel` của `V2FormGrid` (nhãn vẫn đọc được bằng trình đọc màn hình).
 - Mô tả phụ của một ô (công tắc, lựa chọn) không in thành helper dài: dùng `V2InfoHint` (shared molecule, icon chấm than; desktop hover/focus hiện tooltip, mobile chạm hiện popover). Công tắc đi kèm radio ít lựa chọn thì đặt cùng hàng, đóng khung giống thẻ radio inline (mẫu `GarageCaseVoucherForm.typeRow.tsx`, KINDU-3159).
 - Báo lỗi trên tab: dùng `dot`/`dotColor` của `V2TabItemData`, không truyền `label` là `V2Text` (base `text-foreground` đè màu chữ tab đang chọn, lệch theme).
 - Nhóm phụ dài (QR, chuyển khoản) đưa sang tab riêng của drawer thay vì kéo dài form; khi tạo/sửa giữ cả hai tab mount (`hidden`) để không mất dữ liệu, lưu lỗi thì quay về tab chứa ô lỗi.

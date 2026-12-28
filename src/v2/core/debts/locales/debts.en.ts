@@ -1,6 +1,9 @@
+import { debtDiagnosisEn } from "./debtDiagnosis.en";
+
 import type { debtsVi } from "./debts.vi";
 
 export const debtsEn: typeof debtsVi = {
+  diagnosis: debtDiagnosisEn,
   empty: "No debts",
   unassigned: "Unassigned",
   unknownParty: "Other",
@@ -103,6 +106,20 @@ export const debtsEn: typeof debtsVi = {
     topPayable: "Top payables",
     overdue: "Overdue",
     cases: "{{count}} cases",
+  },
+  excess: {
+    title: "Collected or paid above the amount due",
+    count: "{{count}} cases",
+    kinds: {
+      "over-collected": "Over-collected",
+      "over-paid": "Over-paid",
+      "supplier-excess": "Supplier overpayment",
+    },
+    hints: {
+      "over-collected": "Customers or insurers paid more than due",
+      "over-paid": "Paid more than the amount payable",
+      "supplier-excess": "Cases with commission, check the payment",
+    },
   },
   kpi: {
     remainingReceivable: "Receivable balance",

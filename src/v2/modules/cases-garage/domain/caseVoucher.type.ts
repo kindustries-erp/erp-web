@@ -34,6 +34,12 @@ export interface CaseVoucherRow {
   createdAt: string;
   /** Mã cảnh báo nghi nhập sai (`SUSPECT_VOUCHER_*`); API cũ chưa trả thì không có. */
   warnings?: string[];
+  /** Phần của phiếu dịch vụ đang lọc theo `caseId`; API cũ chưa trả thì không có. */
+  caseShare?: {
+    amount: number;
+    otherAmount: number;
+    otherNote: string | null;
+  } | null;
 }
 
 export interface CaseVoucherListResponse {

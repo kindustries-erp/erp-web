@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mockInvoice } from "../../components/organisms/invoice-items-section/InvoiceItemsSection.mock";
 import {
   formatSignedAmount,
+  hasOwnDebt,
   isAdjustmentUnmatched,
   matchedOriginalOf,
   replacedInvoiceOf,
@@ -97,5 +98,16 @@ describe("invoiceDebt.rule", () => {
     expect(formatSignedAmount(14067)).toBe("+14.067");
     expect(formatSignedAmount(-5)).toBe("-5");
     expect(formatSignedAmount(0)).toBe("0");
+  });
+
+  it("công nợ riêng: bỏ hóa đơn đã bị thay thế và bản điều chỉnh đã ghép", () => {
+    const relation = { id: "o1", role: "ADJUSTS" };
+    const withRelation = (over: object) =>
+      ({ ...row, relations: [{ ...relation, ...over }] }) as typeof row;
+
+    expect(hasOwnDebt({ ...row, isCounted: true })).toBe(true);
+    expect(hasOwnDebt({ ...row, isCounted: false })).toBe(false);
+    expect(hasOwnDebt(withRelation({ matchId: null }))).toBe(true);
+    expect(hasOwnDebt(withRelation({ matchId: "m1" }))).toBe(false);
   });
 });

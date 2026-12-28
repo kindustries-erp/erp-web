@@ -26,7 +26,6 @@ const FIELD_SECTION: Partial<
 > = {
   payerType: GarageVoucherSection.PARTNER,
   partnerName: GarageVoucherSection.PARTNER,
-  licensePlate: GarageVoucherSection.PARTNER,
   note: GarageVoucherSection.NOTE,
 };
 
@@ -46,15 +45,35 @@ export function groupGarageVoucherFields(
   return groups;
 }
 
+/** Khóa các ô do nơi mở quyết định (vd. số tiền, ngày theo dòng sao kê). */
+export function lockGarageVoucherFields(
+  fields: V2FormFieldConfig<GarageCaseVoucherDraft>[],
+  locked: readonly (keyof GarageCaseVoucherDraft)[] = [],
+): V2FormFieldConfig<GarageCaseVoucherDraft>[] {
+  if (!locked.length) return fields;
+  return fields.map((field) =>
+    locked.includes(field.name)
+      ? {
+          ...field,
+          disabled: true,
+          options: field.options?.map((o) => ({ ...o, disabled: true })),
+        }
+      : field,
+  );
+}
+
 export interface GarageVoucherFieldParams {
   t: Translate;
   draft: GarageCaseVoucherDraft;
   errors: GarageCaseVoucherErrors;
   disabled?: boolean;
   lockType?: boolean;
-  showLicensePlate?: boolean;
   /** Ô đối tượng do module gắn vào (gợi ý danh bạ): ẩn ô nhập tên mặc định. */
   hidePartnerName?: boolean;
+  /** Khóa đối tượng tới khi có số tiền (modal); drawer thì số tiền có thể tự cộng từ các khoản nợ. */
+  amountFirst?: boolean;
+  /** Ghép trạng thái sau khi lưu vào gợi ý loại phiếu (form rộng, không có dòng `statusNote`). */
+  statusInTypeHint?: boolean;
 }
 
 /** Cấu hình ô của form phiếu thu chi garage. */
@@ -64,8 +83,9 @@ export function buildGarageVoucherFields({
   errors,
   disabled,
   lockType,
-  showLicensePlate,
   hidePartnerName,
+  statusInTypeHint,
+  amountFirst,
 }: GarageVoucherFieldParams): V2FormFieldConfig<GarageCaseVoucherDraft>[] {
   const tr = (key: string) => t(`v2.garageCaseVouchers.form.${key}`);
   const error = (field: keyof GarageCaseVoucherErrors) =>
@@ -80,9 +100,8 @@ export function buildGarageVoucherFields({
     label,
     disabled: disabled || lockType,
   });
-  // Đối tượng và xe chỉ mở khi đã nhập số tiền (xem `amountFirstHint` ở form).
   const partnerDisabled = (values: GarageCaseVoucherDraft) =>
-    !!disabled || !(Number(values.amount) > 0);
+    !!disabled || (!!amountFirst && !(Number(values.amount) > 0));
   const contents = garageVoucherContentsFor(draft.voucherType);
   const contentOptions =
     draft.paymentContent && !contents.includes(draft.paymentContent)
@@ -100,12 +119,14 @@ export function buildGarageVoucherFields({
         typeOption("RECEIPT", t("v2.garageCaseVouchers.type.RECEIPT")),
         typeOption("PAYMENT", t("v2.garageCaseVouchers.type.PAYMENT")),
       ],
-      helperText: (values) =>
-        lockType
-          ? tr("typeLocked")
-          : tr(
-              values.voucherType === "RECEIPT" ? "receiptHint" : "paymentHint",
-            ),
+      helperText: (values) => {
+        if (lockType) return tr("typeLocked");
+        const type = values.voucherType === "RECEIPT" ? "receipt" : "payment";
+        const hint = tr(`${type}Hint`);
+        return statusInTypeHint && !values.expected
+          ? `${hint}. ${tr(`${type}Status`)}`
+          : hint;
+      },
     },
     {
       name: "amount",
@@ -178,14 +199,6 @@ export function buildGarageVoucherFields({
       options: contentOptions.map((content) =>
         option(content, garageVoucherContentLabel(t, content)),
       ),
-    },
-    {
-      name: "licensePlate",
-      label: tr("licensePlate"),
-      placeholder: tr("licensePlatePlaceholder"),
-      uppercase: true,
-      disabled: partnerDisabled,
-      visible: () => !!showLicensePlate,
     },
     {
       name: "note",

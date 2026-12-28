@@ -29,7 +29,8 @@ export function useV2InlinePreview({
       const found = items.find((item) => item.id === selectedId);
       if (found) return found;
     }
-    return items[0];
+    // Có tệp gốc của chứng từ thì mở sẵn tệp đó.
+    return items.find((item) => item.isOriginal) ?? items[0];
   }, [enabled, items, selectedId]);
 
   const activeId = activeItem?.id ?? null;

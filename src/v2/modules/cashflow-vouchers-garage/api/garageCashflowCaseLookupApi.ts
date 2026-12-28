@@ -22,6 +22,8 @@ export interface GarageCashflowCaseOption {
   customerReceivable?: number | null;
   /** Phải thu bảo hiểm của phiếu DV. */
   insurerReceivable?: number | null;
+  /** Đã có hóa đơn hoặc khách muốn lấy hóa đơn. */
+  hasInvoice?: boolean;
 }
 
 /** Phần của dòng `GET api/v2/cases-garage` mà lookup đọc. */
@@ -38,6 +40,9 @@ interface GarageCashflowCaseLookupRow {
   remainingPayable?: number | null;
   customerReceivableAmount?: number | null;
   insurerReceivableAmount?: number | null;
+  linkedInvoiceCount?: number | null;
+  ojHasInvoice?: boolean | null;
+  wantsInvoice?: boolean | null;
 }
 
 const PAGE_SIZE = 20;
@@ -67,6 +72,8 @@ export const garageCashflowCaseLookupApi = {
       remainingPayable: c.remainingPayable ?? null,
       customerReceivable: c.customerReceivableAmount ?? null,
       insurerReceivable: c.insurerReceivableAmount ?? null,
+      hasInvoice:
+        (c.linkedInvoiceCount ?? 0) > 0 || !!c.ojHasInvoice || !!c.wantsInvoice,
     }));
   },
 };

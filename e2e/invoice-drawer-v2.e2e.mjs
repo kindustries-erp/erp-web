@@ -1,6 +1,9 @@
 // E2E drawer và bảng hóa đơn V2 (/invoices-finance), chỉ đọc: khung hai cột, tab con, tab key cũ,
 // bút toán, chứng từ liên kết, hóa đơn cùng đối tác, lịch sử, menu, quan hệ điều chỉnh/thay thế,
 // số tiền đọc ngang khớp, ghi chú đã loại khỏi tổng, mobile.
+// G. bên bán/bên mua, thanh PDF gốc trong Tài liệu & PDF, trả về trang lưu đồ
+// e2e/.artifacts/invoice-drawer-guide/index.html (nội dung: invoice-drawer-v2.flows.mjs; chỉ sửa lời thì
+// chạy với E2E_FLOW_REBUILD=1). Tên, MST, dòng hàng trong ảnh được thay bằng dữ liệu mẫu ngay trên trình duyệt.
 // HĐ mẫu mặc định nằm trên erp_demo; DB khác thì đặt các biến E2E_INVOICE_*_ID.
 // Chạy: bun run e2e:invoice-drawer
 import {
@@ -12,23 +15,38 @@ import {
   openBrowser,
   requireEnv,
 } from "./file-attachments-helpers.mjs";
+import { createFlowPage } from "./flow-page.mjs";
+import { FLOWS } from "./invoice-drawer-v2.flows.mjs";
+import { captureInvoiceDrawerGuide } from "./invoice-drawer-v2.guide.mjs";
+
+const { state, check } = makeChecker();
+const flow = createFlowPage({
+  root: SHOTS,
+  name: "invoice-drawer-guide",
+  title: "Drawer hóa đơn: bên bán, bên mua và PDF gốc",
+  web: WEB,
+  flows: FLOWS,
+  checker: { state, check },
+});
+if (flow.rebuild) process.exit(await flow.finish());
 
 requireEnv();
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "ai-test-admin@example.com";
 const NORMAL =
-  process.env.E2E_INVOICE_ID ?? "2edfcc46-a4f9-44c1-9ae4-748d4aebd7a5";
+  process.env.E2E_INVOICE_ID ?? "e3760160-5c54-4f33-ad51-a4832c4fe972";
 const ADJUSTED =
   process.env.E2E_INVOICE_ADJUSTED_ID ?? "42b081db-b6b8-4b9d-a70b-f632a337e13d";
 const DISCOUNT =
-  process.env.E2E_INVOICE_DISCOUNT_ID ?? "c2eaaf63-5caf-43a3-8d48-35e0aa62680d";
+  process.env.E2E_INVOICE_DISCOUNT_ID ?? "0714960f-618b-4e4b-b474-18632d505bd9";
 
-const { state, check } = makeChecker();
 const call = apiCall(await apiLogin(ADMIN));
 const fetchInvoice = async (id) => {
   const res = await call("GET", `/api/v2/invoices/${id}`);
   if (res.status !== 200) throw new Error(`API hóa đơn ${id}: ${res.status}`);
   return res.body.data ?? res.body;
 };
+const titleOf = (inv) =>
+  `${inv.direction === "OUT" ? "Hóa đơn bán ra" : "Hóa đơn mua vào"}: ${inv.invoiceNo}`;
 const digits = (text) => (text ?? "").replace(/\D/g, "");
 const money = (text) => {
   const value = Number(digits(text));
@@ -46,7 +64,7 @@ const open = async (id) => {
     `${WEB}/invoices-finance?overlay=${encodeURIComponent(`invoice:${id}`)}`,
     { waitUntil: "domcontentloaded" },
   );
-  await tab(/Chi tiết hóa đơn/).waitFor({ timeout: 60000 });
+  await tab(/Dòng hàng/).waitFor({ timeout: 60000 });
 };
 const section = async (name, run) => {
   try {
@@ -60,10 +78,7 @@ const section = async (name, run) => {
 await section("A khung", async () => {
   const inv = await fetchInvoice(NORMAL);
   await open(NORMAL);
-  await drawer()
-    .getByText(`Thông tin nội bộ: ${inv.invoiceNo}`)
-    .first()
-    .waitFor();
+  await drawer().getByText(titleOf(inv)).first().waitFor();
   const headers = drawer().locator("table").first().locator("thead th");
   await headers.first().waitFor({ timeout: 30000 });
   const fit = await drawer()
@@ -76,8 +91,10 @@ await section("A khung", async () => {
   check("A1 bảng kê đủ 10 cột", (await headers.count()) === 10);
   const text = await drawer().innerText();
   check(
-    "A2 cột phải có thông tin chung và thuộc tính mặc định",
-    /Thông tin chung/i.test(text) && /Thuộc tính mặc định/i.test(text),
+    "A2 cột phải có thông tin chung kèm phân loại, không còn Thuộc tính mặc định",
+    /Thông tin chung/i.test(text) &&
+      /Phân loại/i.test(text) &&
+      !/Thuộc tính mặc định/i.test(text),
   );
   check(
     "A3 tổng cộng lấy từ đầu hóa đơn",
@@ -146,7 +163,7 @@ await section("C quan hệ", async () => {
     .first()
     .click();
   await page
-    .getByText(`Thông tin nội bộ: ${other.invoiceNo}`)
+    .getByText(new RegExp(`Hóa đơn (mua vào|bán ra): ${other.invoiceNo}`))
     .first()
     .waitFor({ timeout: 30000 });
   await drawer().getByText("ĐC cho").first().waitFor({ timeout: 30000 });
@@ -234,6 +251,20 @@ await section("F mobile", async () => {
   await shot("mobile");
 });
 
+await captureInvoiceDrawerGuide({
+  browser,
+  page,
+  flow,
+  fetchInvoice,
+  ids: {
+    missing: NORMAL,
+    noEntry:
+      process.env.E2E_INVOICE_NO_ENTRY_ID ??
+      "54ee3f87-7449-44d1-993e-f3d0412e65bd",
+    ready:
+      process.env.E2E_INVOICE_PDF_ID ?? "57732e0f-243e-4770-8b89-5e175d652c92",
+  },
+});
+
 await browser.close();
-console.log(state.failed ? `\n${state.failed} FAIL` : "\nTất cả PASS");
-process.exit(state.failed ? 1 : 0);
+process.exit(await flow.finish());

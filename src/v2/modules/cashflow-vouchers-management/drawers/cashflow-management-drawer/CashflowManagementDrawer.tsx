@@ -1,8 +1,8 @@
 import * as React from "react";
 import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
 import {
-  findV2ScrollParent,
   V2SectionNav,
+  V2SectionNavVariant,
 } from "@/v2/shared/components/molecules/v2-section-nav";
 import {
   V2DrawerLayout,
@@ -14,11 +14,16 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import "../../cashflowManagement.locale";
 import { useCashflowBranchOptionsQuery } from "../../api/queries/useCashflowBranchOptionsQuery";
 import { useCashflowManagementDrawer } from "./CashflowManagementDrawer.hook";
-import { CashflowDrawerSummary } from "./CashflowManagementDrawer.summary";
+import {
+  CashflowDrawerEditMain,
+  CashflowDrawerEditParty,
+} from "./CashflowManagementDrawer.edit";
+import { CashflowDrawerSide } from "./CashflowManagementDrawer.side";
+import { CashflowDrawerView } from "./CashflowManagementDrawer.view";
 import { buildCashflowDrawerTabs } from "./CashflowManagementDrawer.tabs";
 import type { CashflowManagementDrawerProps } from "./CashflowManagementDrawer.type";
 
-/** Drawer một dòng sao kê / sổ quỹ: chi tiết, cấn trừ & liên kết, sơ đồ chứng từ, lịch sử theo tab chính. */
+/** Drawer hai cột của một dòng sao kê / sổ quỹ: Chi tiết (có tab con) và Lịch sử; sửa dùng chung form tạo. */
 export const CashflowManagementDrawer: React.FC<
   CashflowManagementDrawerProps
 > = ({ recordId, initialTab, initialMode, onClose }) => {
@@ -35,51 +40,62 @@ export const CashflowManagementDrawer: React.FC<
     t(`v2.cashflowManagement.drawer.${key}`, v);
   const f = (key: string) => t(`v2.cashflowManagement.form.${key}`);
 
-  // Vùng cuộn của thân drawer: thanh bước trên header cần biết để theo dõi và cuộn.
-  const bodyRef = React.useRef<HTMLDivElement>(null);
-  const scrollRootRef = React.useMemo(
-    () => ({
-      get current() {
-        return findV2ScrollParent(bodyRef.current);
-      },
-    }),
-    [],
+  const editing = h.nav.main === "detail" && !!h.form;
+  const sectionNav = (variant: V2SectionNavVariant) => (
+    <V2SectionNav
+      variant={variant}
+      items={h.formNav.items}
+      ariaLabel={t("v2.cashflowManagement.voucherForm.sectionNav")}
+      scrollRootRef={h.formNav.scrollRootRef}
+    />
   );
-  const sectionNav = (variant: "header" | "body") =>
-    h.steps.length ? (
-      <V2SectionNav
-        key={h.nav.tab}
-        variant={variant}
-        items={h.steps}
-        ariaLabel={k("stepsLabel")}
-        scrollRootRef={scrollRootRef}
-      />
-    ) : undefined;
 
   const tabs =
     record &&
     buildCashflowDrawerTabs({
       k,
-      record,
-      canUpdate: h.canUpdate,
+      recordId: record.id,
+      isCash: record.sourceType === "CASH",
       canReadInvoices: h.canReadInvoices,
-      netoff: h.netoff,
-      onGoToPartnerEdit: h.edit,
-      summary: (
-        <CashflowDrawerSummary
+      side: h.form ? (
+        <CashflowDrawerEditParty
+          key={record.id}
           record={record}
-          branches={branches}
+          form={h.form}
           labels={h.labels}
         />
+      ) : (
+        <CashflowDrawerSide
+          record={record}
+          branches={branches}
+          source={h.canReadInvoices ? h.netoff.detail.data?.source : undefined}
+        />
       ),
-      pane: (content) => (
+      main: (
         <div
-          ref={bodyRef}
+          ref={h.formNav.bodyRef}
           className="flex flex-col gap-3"
           data-testid="cashflow-management-drawer"
         >
-          {h.isMobile && sectionNav("body")}
-          {content}
+          {h.isMobile && editing && sectionNav(V2SectionNavVariant.BODY)}
+          {h.form ? (
+            <CashflowDrawerEditMain
+              record={record}
+              form={h.form}
+              labels={h.labels}
+              branches={branches}
+            />
+          ) : (
+            <CashflowDrawerView
+              record={record}
+              nav={h.nav}
+              netoff={h.netoff}
+              canUpdate={h.canUpdate}
+              canReadInvoices={h.canReadInvoices}
+              attachmentCount={h.attachmentCount}
+              onGoToPartnerEdit={h.edit}
+            />
+          )}
         </div>
       ),
     });
@@ -95,7 +111,7 @@ export const CashflowManagementDrawer: React.FC<
         title={k("title", {
           code: record?.referenceNumber || record?.voucherCode || "",
         })}
-        size={V2DrawerSize.MD}
+        size={V2DrawerSize.XL}
         enableFullscreen
         enableMiniView={Boolean(record)}
         miniView={
@@ -115,10 +131,15 @@ export const CashflowManagementDrawer: React.FC<
             : undefined
         }
         mode={h.labels.editing ? V2DrawerMode.EDIT : V2DrawerMode.VIEW}
-        layout={V2DrawerLayout.ONE_COLUMN}
-        headerNav={record && !h.isMobile ? sectionNav("header") : undefined}
+        layout={V2DrawerLayout.TWO_COLUMNS}
+        collapsibleRightPanel
+        headerNav={
+          editing && !h.isMobile
+            ? sectionNav(V2SectionNavVariant.HEADER)
+            : undefined
+        }
         tabs={tabs}
-        activeTabKey={h.nav.tab}
+        activeTabKey={h.nav.main}
         onTabChange={h.nav.onTabChange}
         actions={h.actions}
         loading={h.detail.isLoading}

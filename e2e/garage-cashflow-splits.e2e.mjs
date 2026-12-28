@@ -1,7 +1,6 @@
 // E2E Thu chi garage V2: phiếu thu cấn trừ nhiều phiếu DV (KINDU-3125, mục I1 của plan).
-// I1a: tạo phiếu thu 2.000, thêm 2 phiếu DV → "Chia đều" = 1.000/1.000; "Theo tỷ trọng doanh thu" khớp
-//      phương pháp phần dư lớn nhất và tổng = số tiền phiếu.
-// I1b: sửa tay dòng 2 làm tổng vượt → báo đỏ, không gọi API.
+// I1a: tạo phiếu thu 2.000, thêm 2 phiếu DV, chọn khoản 1.500 và 400 → ô Khác tự còn 100.
+// I1b: Khác lớn hơn 0 mà chưa ghi lý do → báo đỏ, không gọi API.
 // I1c: sửa tay 1.500/500 → lưu; GET :id có caseSplits đúng số đã sửa; công nợ V2 từng phiếu DV giảm đúng.
 // I1d: V1 có 2 settlement (id = id dòng chia). I1e: drawer xem liệt kê 2 phiếu DV.
 // I1f: hủy phiếu → công nợ V2 trở lại, settlement V1 bị gỡ.
@@ -91,19 +90,6 @@ const poll = async (fn, ok, ms = 15000) => {
   }
   return value;
 };
-/** Chia theo doanh thu, phần dư lớn nhất (giống rule web). */
-const byRevenue = (total, revenues) => {
-  const sum = revenues.reduce((a, b) => a + b, 0);
-  const exact = revenues.map((r) => (total * r) / sum);
-  const out = exact.map(Math.floor);
-  let left = total - out.reduce((a, b) => a + b, 0);
-  exact
-    .map((x, i) => ({ i, f: x - Math.floor(x) }))
-    .sort((a, b) => b.f - a.f || a.i - b.i)
-    .forEach(({ i }) => left-- > 0 && (out[i] += 1));
-  return out;
-};
-
 // Hai phiếu DV còn phải thu, có doanh thu, để thử chia.
 const ledger = await api(
   "GET",
@@ -156,11 +142,12 @@ await page.waitForFunction(
 );
 
 const drawer = page.getByTestId("garage-cashflow-drawer");
-const amountInputs = () => drawer.getByRole("textbox", { name: "Số tiền cấn" });
-const amounts = async () =>
-  (await amountInputs().evaluateAll((els) => els.map((e) => e.value))).map(
-    (v) => Number(v.replace(/\D/g, "")),
-  );
+/** Dòng phiếu DV thứ `index` trong form và khoản nợ đầu tiên chọn được của nó. */
+const caseRow = (index) =>
+  drawer.getByTestId(`garage-voucher-case-split-row-${index}`);
+const lineAmount = (index) =>
+  caseRow(index).getByRole("textbox", { name: /^Số tiền cho/ });
+const other = drawer.getByTestId("garage-voucher-other");
 const typeInto = async (locator, value) => {
   await locator.click();
   await page.keyboard.press("Control+A");
@@ -179,7 +166,7 @@ const pickCase = async (index, code) => {
     .last()
     .fill(code);
   await page
-    .getByRole("option", { name: new RegExp(code) })
+    .getByRole("option", { name: new RegExp(`${code}(?!-)`) })
     .first()
     .click();
 };
@@ -196,63 +183,69 @@ try {
     .getByPlaceholder("Lý do, chứng từ kèm theo")
     .fill("e2e garage-cashflow-splits");
 
-  await step("I1a chia đều và theo tỷ trọng doanh thu", page, async () => {
-    await pickCase(0, cases[0].caseCode);
-    await pickCase(1, cases[1].caseCode);
-    await drawer.getByRole("button", { name: "Chia đều" }).click();
-    const even = await amounts();
-    await drawer
-      .getByRole("button", { name: "Theo tỷ trọng doanh thu" })
-      .click();
-    const rev = await amounts();
-    const expected = byRevenue(
-      TOTAL,
-      cases.map((c) => Math.round(Number(c.totalAmountWithTax))),
-    );
-    await shot(page, "I1a-revenue");
-    check(
-      "I1a chia đều và theo tỷ trọng doanh thu",
-      even.join() === "1000,1000" &&
-        rev.join() === expected.join() &&
-        rev[0] + rev[1] === TOTAL,
-      `đều=${even} doanhThu=${rev} kỳVọng=${expected}`,
-    );
-  });
-
-  await step("I1b tổng vượt số tiền phiếu thì không lưu", page, async () => {
-    let posted = false;
-    const onReq = (r) =>
-      r.method() === "POST" &&
-      new URL(r.url()).pathname === BASE &&
-      (posted = true);
-    page.on("request", onReq);
-    await typeInto(amountInputs().nth(1), 1900);
-    await typeInto(amountInputs().nth(0), 1000);
-    await page
-      .getByRole("button", { name: "Lưu phiếu", exact: true })
-      .last()
-      .click();
-    const alert = await drawer
-      .getByRole("alert")
-      .filter({ hasText: "Tổng cấn trừ vượt số tiền phiếu" })
-      .first()
-      .isVisible();
-    await page.waitForTimeout(800);
-    page.off("request", onReq);
-    await shot(page, "I1b-over");
-    check(
-      "I1b tổng vượt số tiền phiếu thì không lưu",
-      alert && !posted,
-      `báoĐỏ=${alert} gọiAPI=${posted}`,
-    );
-  });
-
   await step(
-    "I1c sửa tay rồi lưu, công nợ V2 từng phiếu DV giảm đúng",
+    "I1a tick khoản của từng phiếu DV, phần dư vào Khác",
     page,
     async () => {
-      await typeInto(amountInputs().nth(0), 1500);
-      await typeInto(amountInputs().nth(1), 500);
+      for (const [index, amount] of [
+        [0, 1500],
+        [1, 400],
+      ]) {
+        await pickCase(index, cases[index].caseCode);
+        const tick = caseRow(index).getByRole("checkbox", { disabled: false });
+        await tick.first().waitFor();
+        if (!(await lineAmount(index).count())) await tick.first().click();
+        await typeInto(lineAmount(index).first(), amount);
+      }
+      const rest = await other
+        .getByRole("textbox", { name: /^Khác/ })
+        .inputValue();
+      await shot(page, "I1a-lines");
+      check(
+        "I1a tick khoản của từng phiếu DV, phần dư vào Khác",
+        rest.replace(/\D/g, "") === "100",
+        rest,
+      );
+    },
+  );
+
+  await step(
+    "I1b có tiền Khác mà thiếu lý do thì không lưu",
+    page,
+    async () => {
+      let posted = false;
+      const onReq = (r) =>
+        r.method() === "POST" &&
+        new URL(r.url()).pathname === BASE &&
+        (posted = true);
+      page.on("request", onReq);
+      await page
+        .getByRole("button", { name: "Lưu phiếu", exact: true })
+        .last()
+        .click();
+      const alert = await drawer
+        .getByText("Phần tiền Khác phải có lý do")
+        .first()
+        .waitFor()
+        .then(() => true)
+        .catch(() => false);
+      await page.waitForTimeout(800);
+      page.off("request", onReq);
+      await shot(page, "I1b-over");
+      check(
+        "I1b có tiền Khác mà thiếu lý do thì không lưu",
+        alert && !posted,
+        `báoĐỏ=${alert} gọiAPI=${posted}`,
+      );
+    },
+  );
+
+  await step(
+    "I1c chọn khoản rồi lưu, công nợ V2 từng phiếu DV giảm đúng",
+    page,
+    async () => {
+      await typeInto(lineAmount(0).first(), 1500);
+      await typeInto(lineAmount(1).first(), 500);
       const saved = page.waitForResponse(
         (r) =>
           r.request().method() === "POST" && new URL(r.url()).pathname === BASE,
@@ -295,13 +288,19 @@ try {
         ),
       ];
       check(
-        "I1c sửa tay rồi lưu, công nợ V2 từng phiếu DV giảm đúng",
+        "I1c chọn khoản rồi lưu, công nợ V2 từng phiếu DV giảm đúng",
         res.ok() &&
-          JSON.stringify(body.caseSplits) ===
+          JSON.stringify(
+            body.caseSplits.map(({ caseId, amount }) => ({ caseId, amount })),
+          ) ===
             JSON.stringify([
               { caseId: cases[0].id, amount: 1500 },
               { caseId: cases[1].id, amount: 500 },
             ]) &&
+          body.caseSplits.every(
+            (s) =>
+              s.debtLines?.length === 1 && s.debtLines[0].amount === s.amount,
+          ) &&
           rows.join() === `${cases[0].id}:1500,${cases[1].id}:500` &&
           before[0] - after[0] === 1500 &&
           before[1] - after[1] === 500,

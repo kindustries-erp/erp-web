@@ -44,6 +44,16 @@ export const ROUTES: RouteConfig[] = [
     label: "Báo cáo tài chính (v2)",
     group: "reports",
   },
+  {
+    key: "procurement-orders-erp",
+    label: "Đơn mua chung",
+    group: "purchasing",
+  },
+  {
+    key: "fixed-assets-finance",
+    label: "Tài sản & công cụ dụng cụ",
+    group: "reports",
+  },
   { key: "invoice-debts-finance", label: "Công nợ (v2)", group: "debt" },
   { key: "receivables", label: "Phải thu", group: "debt" },
   { key: "payables", label: "Phải trả", group: "debt" },

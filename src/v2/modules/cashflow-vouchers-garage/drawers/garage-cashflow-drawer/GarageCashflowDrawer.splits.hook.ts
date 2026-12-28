@@ -1,154 +1,136 @@
 import * as React from "react";
 import {
-  suggestCaseSplitAmount,
-  validateCaseSplits,
-  type GarageVoucherCaseSplitItem,
-  type GarageVoucherType,
+  sumCaseOthers,
+  sumCaseSplits,
+  type GarageVoucherCaseOther,
+  type GarageVoucherDebtLine,
 } from "@/v2/core/cases-garage";
-import type {
-  GarageCashflowCaseOption,
-  GarageCashflowCaseSplitInput,
-  GarageCashflowRow,
+import {
+  useGarageCashflowDebtLinesQueries,
+  type GarageCashflowCaseOption,
 } from "../../api";
-import type { GarageCashflowSplitPreset } from "./GarageCashflowDrawer.type";
+import { pickCase, settlePending } from "./GarageCashflowDrawer.changes";
+import {
+  linesOfItem,
+  moneyOf,
+  picksOfItem,
+  type GarageCashflowFormState,
+} from "./GarageCashflowDrawer.money";
+import {
+  allowsCaseOther,
+  changeManualAmount,
+  changeOther,
+  changePickAmount,
+  patchItem,
+  toggleCaseOther,
+  togglePick,
+} from "./GarageCashflowDrawer.picks";
+import type { GarageCashflowSplitItem } from "./GarageCashflowDrawer.splits";
 
-export type { GarageCashflowSplitPreset };
+type State = GarageCashflowFormState;
+const NO_LINES = { lines: [], loading: false, error: false, retry: () => {} };
 
-/** Còn nợ để so cảnh báo: phiếu đã PAID thì cộng lại phần chính phiếu này đã trừ. */
-const balanceOf = (
-  record: GarageCashflowRow,
-  split: NonNullable<GarageCashflowRow["caseSplits"]>[number],
-) => {
-  const balance =
-    record.voucherType === "PAYMENT"
-      ? split.payableBalance
-      : split.receivableBalance;
-  if (balance == null) return null;
-  return record.status === "PAID" ? balance + split.amount : balance;
-};
+let nextKey = 0;
+const newKey = () => `split-${Date.now()}-${nextKey++}`;
 
-/** Dòng chia ban đầu của phiếu đang sửa; phiếu cũ không chia thì một dòng = cả phiếu vào `caseId`. */
-export function caseSplitItemsFromRecord(
-  record: GarageCashflowRow | undefined,
-  caseCode: string | null,
-): GarageVoucherCaseSplitItem[] {
-  if (!record) return [];
-  if (record.caseSplits?.length)
-    return record.caseSplits.map((s) => ({
-      key: s.id,
-      caseId: s.caseId,
-      caseCode: s.caseCode,
-      licensePlate: s.licensePlate,
-      amount: s.amount,
-      revenue: s.revenue,
-      balance: balanceOf(record, s),
-    }));
-  if (!record.caseId) return [];
-  return [
-    {
-      key: record.caseId,
-      caseId: record.caseId,
-      caseCode: caseCode ?? record.licensePlate ?? record.caseId,
-      licensePlate: record.licensePlate,
-      amount: record.amount,
-    },
-  ];
-}
-
-/** Bỏ dòng trống hẳn (chưa chọn phiếu DV, chưa nhập tiền). */
-const filledOf = (items: GarageVoucherCaseSplitItem[]) =>
-  items.filter((i) => i.caseId || i.amount != null);
-
-const signature = (items: GarageVoucherCaseSplitItem[]) =>
-  JSON.stringify(filledOf(items).map((i) => [i.caseId, i.amount]));
-
-/** Danh sách phiếu DV phiếu cấn trừ: chọn, sửa số tiền, theo số tiền phiếu khi chỉ có một dòng, kiểm lỗi, dựng body. */
-export function useGarageCashflowCaseSplits(
-  record: GarageCashflowRow | undefined,
-  editing: boolean,
-  caseCode: string | null,
-  amount: number | null,
-  voucherType: GarageVoucherType,
-  presets?: readonly GarageCashflowSplitPreset[] | null,
+/**
+ * Các phiếu DV của phiếu thu chi: tải khoản nợ, chọn khoản, ô Khác. Phiếu lập từ dòng sao kê
+ * (`debtLines` false) chỉ chia số tiền theo phiếu DV, hệ thống tự trừ vào khoản nợ.
+ */
+export function useGarageCashflowSplits(
+  state: State,
+  setState: React.Dispatch<React.SetStateAction<State>>,
+  /** Việc máy tự làm sau khi tải khoản nợ: dời cả mốc "chưa sửa" khi người dùng chưa đụng vào form. */
+  onSettle: (settle: (state: State) => State) => void,
+  voucherId: string | undefined,
+  debtLines: boolean,
 ) {
-  const initial = React.useCallback(() => {
-    if (editing) return caseSplitItemsFromRecord(record, caseCode);
-    // Tạo mới từ màn khác: mỗi phiếu DV chọn sẵn thành một dòng, số tiền lấy từ preset.
-    return (presets ?? []).map(({ option, amount: presetAmount }) => ({
-      key: option.id,
-      caseId: option.id,
-      caseCode: option.caseCode,
-      licensePlate: option.licensePlate,
-      amount: presetAmount,
-      revenue: option.revenue ?? null,
-      balance: option.receivableBalance ?? null,
-      cost: option.cost ?? null,
-      payableAmount: option.payableAmount ?? null,
-      remainingPayable: option.remainingPayable ?? null,
-      customerReceivable: option.customerReceivable ?? null,
-      insurerReceivable: option.insurerReceivable ?? null,
-    }));
-  }, [caseCode, editing, presets, record]);
-  const [items, setItems] = React.useState(initial);
-  React.useEffect(() => setItems(initial()), [initial]);
+  const { items } = state;
+  const queries = useGarageCashflowDebtLinesQueries(
+    items.map((i) => i.caseId).filter((id): id is string => !!id),
+    voucherId,
+    debtLines,
+  );
+  const linesOf = (caseId: string) =>
+    (debtLines && queries.get(caseId)) || NO_LINES;
 
-  // Một dòng duy nhất đang bằng số tiền phiếu (hoặc trống) thì đi theo số tiền phiếu.
-  const lastAmount = React.useRef(amount);
+  const ready = items.some(
+    (i) => i.pending && i.caseId && !linesOf(i.caseId).loading,
+  );
+  const latest = React.useRef(linesOf);
+  React.useLayoutEffect(() => {
+    latest.current = linesOf;
+  });
   React.useEffect(() => {
-    const prev = lastAmount.current;
-    lastAmount.current = amount;
-    if (prev === amount) return;
-    setItems((cur) =>
-      cur.length === 1 && (cur[0].amount == null || cur[0].amount === prev)
-        ? [{ ...cur[0], amount }]
-        : cur,
-    );
-  }, [amount]);
+    if (ready) onSettle((s) => settlePending(s, latest.current));
+  }, [ready, onSettle]);
 
-  const pick = (index: number, option: GarageCashflowCaseOption | null) =>
-    setItems((cur) =>
-      cur.map((item, i) => {
-        if (i !== index) return item;
-        const balance =
-          voucherType === "RECEIPT"
-            ? (option?.receivableBalance ?? null)
-            : null;
-        const others = cur.filter((_, j) => j !== index);
-        return {
-          ...item,
-          caseId: option?.id ?? null,
-          caseCode: option?.caseCode ?? null,
-          licensePlate: option?.licensePlate ?? null,
-          revenue: option?.revenue ?? null,
-          balance,
-          cost: option?.cost ?? null,
-          payableAmount: option?.payableAmount ?? null,
-          remainingPayable: option?.remainingPayable ?? null,
-          customerReceivable: option?.customerReceivable ?? null,
-          insurerReceivable: option?.insurerReceivable ?? null,
-          amount:
-            item.amount ??
-            (option ? suggestCaseSplitAmount(amount, others, balance) : null),
-        };
-      }),
-    );
-
-  const filled = filledOf(items);
-  const errors = validateCaseSplits(amount, filled);
+  const run = (change: (s: State) => State) => setState(change);
+  const money = moneyOf(state);
 
   return {
     items,
-    setItems,
-    pick,
+    linesOf,
+    ...money,
+    caseOther: sumCaseOthers(items),
+    allowsCaseOther: allowsCaseOther(state),
+    /** Lưu lỗi: tải lại số còn nợ, người khác có thể vừa thu chi khoản đó. */
+    reload: () => items.forEach((i) => i.caseId && linesOf(i.caseId).retry()),
+    otherNote: state.otherNote,
+    typed: state.typed,
     /** Phiếu DV đầu (phiếu chính của phiếu thu chi). */
-    first: filled.find((i) => i.caseId) ?? null,
-    errors,
-    dirty: signature(items) !== signature(initial()),
-    payload: (): GarageCashflowCaseSplitInput[] =>
-      filled.map((i) => ({ caseId: i.caseId ?? "", amount: i.amount ?? 0 })),
+    first: items.find((i) => i.caseId) ?? null,
+    linesOfItem: (item: GarageCashflowSplitItem) =>
+      linesOfItem(state, item, linesOf),
+    picksOfItem: (item: GarageCashflowSplitItem) =>
+      picksOfItem(state, item, linesOf),
+    allPicks: items.flatMap((i) => picksOfItem(state, i, linesOf)),
+    setItems: (next: GarageCashflowSplitItem[]) =>
+      run((s) => ({ ...s, items: next })),
+    add: () =>
+      run((s) => ({
+        ...s,
+        items: [...s.items, { key: newKey(), caseId: null, amount: null }],
+      })),
+    remove: (index: number) =>
+      run((s) => ({ ...s, items: s.items.filter((_, i) => i !== index) })),
+    pick: (index: number, option: GarageCashflowCaseOption | null) =>
+      run((s) => {
+        const next = pickCase(s, index, option);
+        if (debtLines) return next;
+        // Không chọn khoản: gợi ý số tiền theo phần chưa chia và số còn nợ của phiếu DV.
+        const others = sumCaseSplits(s.items.filter((_, i) => i !== index));
+        const rest = Math.max(0, (s.draft.amount ?? 0) - others);
+        const item = next.items[index];
+        const amount =
+          s.items[index].amount ??
+          (option ? Math.min(rest, item.balance ?? rest) : null);
+        return {
+          ...next,
+          items: next.items.map((it, i) =>
+            i === index
+              ? { ...it, amount, picks: undefined, pending: undefined }
+              : it,
+          ),
+        };
+      }),
+    toggle: (index: number, line: GarageVoucherDebtLine) =>
+      run((s) => togglePick(s, index, line, linesOf)),
+    changeAmount: (
+      index: number,
+      line: GarageVoucherDebtLine,
+      amount: number | null,
+    ) => run((s) => changePickAmount(s, index, line, amount, linesOf)),
+    changeManual: (index: number, amount: number | null) =>
+      run((s) => changeManualAmount(s, index, amount)),
+    toggleOther: (index: number) => run((s) => toggleCaseOther(s, index)),
+    changeCaseOther: (index: number, other: GarageVoucherCaseOther) =>
+      run((s) => patchItem(s, index, { other })),
+    changeOther: (amount: number | null) => run((s) => changeOther(s, amount)),
+    changeOtherNote: (otherNote: string) => run((s) => ({ ...s, otherNote })),
   };
 }
 
-export type GarageCashflowCaseSplitsController = ReturnType<
-  typeof useGarageCashflowCaseSplits
+export type GarageCashflowSplitsController = ReturnType<
+  typeof useGarageCashflowSplits
 >;

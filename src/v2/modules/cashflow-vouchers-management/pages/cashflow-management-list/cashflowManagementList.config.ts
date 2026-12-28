@@ -34,6 +34,14 @@ export const CASHFLOW_MANAGEMENT_TABS: readonly CashflowManagementTab[] = [
   },
 ];
 
+/** Không có `?tab=`: link cũ mang tài khoản hoặc bộ lọc của bảng thì mở bảng đó, còn lại mở Tổng quan. */
+export const defaultCashflowTab = (search: URLSearchParams): string =>
+  CASHFLOW_MANAGEMENT_TABS.find(
+    (tab) =>
+      search.has(tab.accountParam) ||
+      [...search.keys()].some((key) => key.startsWith(`${tab.key}.`)),
+  )?.key ?? "overview";
+
 /** Đủ một trong hai quyền là vào được trang. */
 export const CASHFLOW_MANAGEMENT_PERMISSIONS = CASHFLOW_MANAGEMENT_TABS.map(
   (tab) => tab.permission,

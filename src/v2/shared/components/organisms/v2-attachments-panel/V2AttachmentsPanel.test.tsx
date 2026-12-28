@@ -172,4 +172,22 @@ describe("V2AttachmentsPanel xem trước", () => {
       (await screen.findAllByText("Chi tiết tài liệu")).length,
     ).toBeGreaterThan(0);
   });
+
+  it("variant PREVIEW: có tệp gốc thì gắn nhãn và mở sẵn tệp đó", async () => {
+    const api = makeApi();
+    const { policy, categories } = await api.list();
+    api.list = vi.fn().mockResolvedValue({
+      items: [
+        item,
+        { ...item, id: "2", fileName: "goc.pdf", isOriginal: true },
+      ],
+      policy,
+      categories,
+    });
+    renderPanel(api, false, V2AttachmentsVariant.PREVIEW);
+    expect(await screen.findByText(/PDF gốc · Hóa đơn/)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(document.querySelector('iframe[title="goc.pdf"]')).not.toBeNull(),
+    );
+  });
 });

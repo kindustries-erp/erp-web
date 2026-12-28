@@ -118,6 +118,7 @@ export function ProcurementOrderDrawer(props: ProcurementDrawerProps) {
               branchLocked={state.branchLocked}
               branchOptional={state.branchOptional}
               invoicePicker={state.invoicePicker}
+              hideInvoiceNo={props.hideInvoiceNo}
               setField={state.setField}
               canPickRequest={state.canPickRequest}
               requestLabel={state.requestLabel}
@@ -131,6 +132,7 @@ export function ProcurementOrderDrawer(props: ProcurementDrawerProps) {
               linesLocked={state.linesLocked}
               itemCodeRequired={state.itemCodeRequired}
               showReceived={issued}
+              assetCategories={props.assetCategories}
               setField={state.setField}
             />
             {props.receiptHistory && props.documentId && issued && (

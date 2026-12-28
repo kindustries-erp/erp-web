@@ -64,7 +64,7 @@ export interface GarageCaseEntryCustomerProps {
   onHeaderChange?: (draft: GarageCaseHeaderDraft) => void;
   onQuoteChange?: (draft: GarageCaseQuoteDraft) => void;
   onRevertHeader?: (key: GarageCaseHeaderKey) => void;
-  /** Chỉ hiện các field này (hàng đầu của phiếu), xếp hai cột; bỏ trống là hiện đủ. */
+  /** Chỉ hiện các field này (hàng đầu của phiếu), xếp tối đa hai cột; bỏ trống là hiện đủ. */
   includeKeys?: ReadonlySet<string>;
   /** Ẩn các field đã có ở hàng đầu. */
   excludeKeys?: ReadonlySet<string>;
@@ -204,6 +204,9 @@ export function GarageCaseEntryCustomer({
     .filter((item): item is V2DrawerFieldItem => Boolean(item));
 
   return (
-    <V2DrawerFieldGrid columns={includeKeys ? 2 : 3} fields={orderedFields} />
+    <V2DrawerFieldGrid
+      columns={includeKeys ? (includeKeys.size > 1 ? 2 : 1) : 3}
+      fields={orderedFields}
+    />
   );
 }

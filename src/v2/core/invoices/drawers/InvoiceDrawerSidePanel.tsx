@@ -17,19 +17,22 @@ export interface InvoiceDrawerSidePanelProps {
   editing: boolean;
   branchOptions: V2FilterOption[];
   branchMap?: ReadonlyMap<string, InvoiceBranchRef>;
-  originalPdfSection?: React.ReactNode;
+  /** Có thanh PDF gốc ở tab Tài liệu & PDF thì không lặp thông tin tra cứu ở đây */
+  hasOriginalPdf?: boolean;
+  onOpenDocuments?: () => void;
   onOpenInvoice?: (id: string) => void;
   matching?: InvoiceMatchActions;
 }
 
-/** Cột phải của drawer: hóa đơn gốc, giá trị và công nợ, hóa đơn liên quan, thông tin chung hoặc form sửa. */
+/** Cột phải của drawer: giá trị và công nợ, hóa đơn liên quan, thông tin chung hoặc form sửa. */
 export const InvoiceDrawerSidePanel: React.FC<InvoiceDrawerSidePanelProps> = ({
   invoice,
   state,
   editing,
   branchOptions,
   branchMap,
-  originalPdfSection,
+  hasOriginalPdf = false,
+  onOpenDocuments,
   onOpenInvoice,
   matching,
 }) => (
@@ -47,7 +50,6 @@ export const InvoiceDrawerSidePanel: React.FC<InvoiceDrawerSidePanelProps> = ({
         isPosted={state.isPosted}
       />
     )}
-    {originalPdfSection}
     <InvoiceAmountSection invoice={invoice} />
     <InvoiceRelatedSection
       invoice={invoice}
@@ -58,7 +60,8 @@ export const InvoiceDrawerSidePanel: React.FC<InvoiceDrawerSidePanelProps> = ({
       <InvoiceDetailInfoView
         invoice={invoice}
         branchMap={branchMap}
-        hideLookup={Boolean(originalPdfSection)}
+        hideLookup={hasOriginalPdf}
+        onOpenDocuments={onOpenDocuments}
       />
     )}
   </div>
