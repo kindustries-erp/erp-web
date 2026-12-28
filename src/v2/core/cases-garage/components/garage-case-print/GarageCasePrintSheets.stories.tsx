@@ -2,7 +2,12 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { GaragePrintHeader } from "./GaragePrintHeader";
 import { GarageExpectedProfitPrintSheet } from "./GarageExpectedProfitPrintSheet";
 import { GarageRepairQuotePrintSheet } from "./GarageRepairQuotePrintSheet";
-import { insuranceQuoteCase, printCase } from "./mocks/garageCasePrint.fixture";
+import { GarageInsuranceSettlementPrintSheet } from "./GarageInsuranceSettlementPrintSheet";
+import {
+  insuranceQuoteCase,
+  overpaidInsuranceCase,
+  printCase,
+} from "./mocks/garageCasePrint.fixture";
 
 const meta: Meta = { title: "Core/CasesGarage/GarageCasePrint" };
 
@@ -26,6 +31,25 @@ export const InsuranceRepairQuote: StoryObj = {
   render: () => (
     <GarageRepairQuotePrintSheet
       record={insuranceQuoteCase()}
+      header={header}
+    />
+  ),
+};
+
+export const OverpaidRepairQuote: StoryObj = {
+  render: () => (
+    <GarageRepairQuotePrintSheet
+      record={printCase({ paidAmount: 5_903_600 })}
+      header={header}
+    />
+  ),
+};
+
+/** Khách trả dư, bảo hiểm còn nợ: hai số in riêng, không bù cho nhau. */
+export const OverpaidInsuranceSettlement: StoryObj = {
+  render: () => (
+    <GarageInsuranceSettlementPrintSheet
+      record={overpaidInsuranceCase()}
       header={header}
     />
   ),

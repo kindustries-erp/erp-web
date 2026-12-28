@@ -4,6 +4,7 @@ import {
   type GaragePrintLineGroup,
   type GarageRepairQuotePrintModel,
 } from "./garageCasePrint.helper";
+import { garageWholePayment } from "./garageCasePrintPayment.helper";
 
 const SERVICE_TYPE_CODE = "DV";
 const num = (value: number | null | undefined) => value ?? 0;
@@ -66,7 +67,6 @@ export function buildGarageInvoiceQuotePrint(
   const total = sum(sorted, (line) => line.amountWithTax);
   const subtotal = sum(sorted, grossOf);
   const discount = sum(sorted, (line) => num(line.lineDiscountAmount));
-  const paid = num(record.paidAmount);
   return {
     party: buildGaragePrintParty(record),
     services: toGroup(services),
@@ -76,8 +76,10 @@ export function buildGarageInvoiceQuotePrint(
       discount,
       vat: r2(total - (subtotal - discount)),
       total,
-      paid,
-      remaining: r2((record.totalAmountWithTax ?? total) - paid),
+      ...garageWholePayment(
+        record.totalAmountWithTax ?? total,
+        num(record.paidAmount),
+      ),
     },
   };
 }
