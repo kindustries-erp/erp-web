@@ -1,5 +1,9 @@
 import * as React from "react";
-import type { DebtDirection, DebtGroupCaseRow } from "@/v2/core/debts";
+import type {
+  DebtDirection,
+  DebtGroupCaseRow,
+  DebtListScope,
+} from "@/v2/core/debts";
 import { createInitialQuery } from "@/v2/shared/components/organisms/v2-standard-table";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
@@ -30,6 +34,7 @@ const initialQueries = (): Record<DebtDirection, V2TableQuery> => ({
 
 /**
  * Drawer một nhóm (mặc định một xe): tải cả phải thu và phải trả của cùng `groupKey`.
+ * Nhóm theo tháng chỉ có phải thu, mặc định chỉ hiện phiếu chưa thanh toán (đổi được sang Tất cả).
  * Chiều không có nợ trả rỗng (`extra = null`). Mở từ dòng phải trả thì vào tab Phải trả.
  */
 export function useDebtGroupDrawer(
@@ -39,7 +44,9 @@ export function useDebtGroupDrawer(
   const { t } = useV2Translation();
   const [tab, setTab] = React.useState<DebtGroupDrawerTab>("RECEIVABLE");
   const [queries, setQueries] = React.useState(initialQueries);
+  const [scope, setScopeState] = React.useState<DebtListScope>("outstanding");
   const groupKey = group?.groupKey ?? null;
+  const isMonth = group?.groupBy === "month";
   const canCreateVoucher = useV2HasPermission({
     collection: V2ErpResource.GARAGE_CASHFLOW,
     action: V2ErpAction.CREATE,
@@ -49,9 +56,19 @@ export function useDebtGroupDrawer(
     if (!group) return;
     setTab(group.direction);
     setQueries(initialQueries());
+    setScopeState("outstanding");
   }, [group]);
 
-  const filter = { groupBy: group?.groupBy ?? "vehicle" } as const;
+  /** Đổi phạm vi phiếu thì về trang 1 (bảng dựng lại theo `scope`). */
+  const setScope = React.useCallback((next: DebtListScope) => {
+    setScopeState(next);
+    setQueries(initialQueries());
+  }, []);
+
+  const filter = {
+    groupBy: group?.groupBy ?? "vehicle",
+    ...(isMonth ? { scope } : {}),
+  } as const;
   const receivable = useDebtGroupCasesQuery(
     "RECEIVABLE",
     groupKey,
@@ -60,7 +77,7 @@ export function useDebtGroupDrawer(
   );
   const payable = useDebtGroupCasesQuery(
     "PAYABLE",
-    groupKey,
+    isMonth ? null : groupKey,
     queries.PAYABLE,
     filter,
   );
@@ -85,6 +102,9 @@ export function useDebtGroupDrawer(
   return {
     t,
     group,
+    isMonth,
+    scope,
+    setScope,
     tab,
     setTab,
     openVoucher,
@@ -95,6 +115,9 @@ export function useDebtGroupDrawer(
     totals: {
       receivable: rec?.balanceAmount ?? 0,
       payable: pay?.balanceAmount ?? 0,
+      /** Phát sinh và đã thu của phải thu (thẻ tổng khi xem theo tháng). */
+      billed: rec?.totalAmount ?? 0,
+      received: rec?.paidAmount ?? 0,
       net: (rec?.balanceAmount ?? 0) - (pay?.balanceAmount ?? 0),
     },
     loading: receivable.isLoading || payable.isLoading,
