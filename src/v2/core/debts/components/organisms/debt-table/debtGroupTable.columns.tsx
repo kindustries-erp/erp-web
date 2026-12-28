@@ -11,6 +11,7 @@ import type {
 } from "../../../domain/types/debtGroup.types";
 import { DebtCustomerCell } from "./DebtCustomerCell";
 import { DebtVehicleCell, DebtVehicleInfoCell } from "./DebtVehicleCell";
+import { buildDebtMonthColumns } from "./debtMonthTable.columns";
 import {
   debtAmountColumn,
   debtMoneyColumns,
@@ -48,6 +49,7 @@ export function buildDebtGroupColumns(
     renderPaymentDetails,
   }: DebtGroupColumnOptions,
 ): V2Column<DebtGroupRow>[] {
+  if (groupBy === "month") return buildDebtMonthColumns(t, openGroup);
   const f = (k: string, fb: string) => t(`v2.debts.fields.${k}`, fb);
   const titleLabel = t(`v2.debts.groupBy.${groupBy}`, groupBy);
   const groupLabelSize = groupBy === "vehicle" ? 150 : 210;

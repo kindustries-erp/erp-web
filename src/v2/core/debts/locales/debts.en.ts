@@ -31,6 +31,7 @@ export const debtsEn: typeof debtsVi = {
     vehicle: "Vehicle",
     customer: "Customer",
     party: "Party",
+    month: "Month",
   },
   partyColumns: {
     CUSTOMER: "Customer receivable",
