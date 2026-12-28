@@ -86,6 +86,20 @@ const pickCosted = async () => {
   }
   return null;
 };
+/** Phiếu Hoàn thành đủ giá vốn có nhiều dòng nhất, để kiểm bản in nhiều trang. */
+const pickLongest = async () => {
+  const done = listed.filter((c) => c.status === "COMPLETED");
+  let longest = null;
+  for (let i = 0; i < done.length; i += 10) {
+    const details = await Promise.all(
+      done.slice(i, i + 10).map((c) => get(`/api/v2/cases-garage/${c.id}`)),
+    );
+    for (const d of details)
+      if (d.services?.length > (longest?.services.length ?? 0) && isCosted(d))
+        longest = d;
+  }
+  return longest;
+};
 const [openPlain, openInsured, donePlain, doneInsured] = await Promise.all([
   pick(false, false),
   pick(false, true),
@@ -134,6 +148,8 @@ try {
                 if (n.contentWindow)
                   n.contentWindow.print = () => {
                     window.__printCalls += 1;
+                    window.__printedHtml =
+                      n.contentDocument.documentElement.outerHTML;
                   };
               });
       }).observe(document.body, { childList: true, subtree: true });
@@ -361,6 +377,34 @@ try {
     );
     const calls = await page.evaluate(() => window.__printCalls);
     check("D3 đã gọi in", calls >= 1, calls);
+
+    // In đúng tài liệu gửi ra máy in: CSS khung app từng cắt mất phần sau trang đầu.
+    const longest = await pickLongest();
+    await openCase(longest);
+    await printKind(
+      "Lợi nhuận dự kiến",
+      "garage-expected-profit-print-sheet",
+      "profit-long",
+    );
+    await page.waitForFunction(() => window.__printedHtml);
+    const tab = await page.context().newPage();
+    await tab.setContent(await page.evaluate(() => window.__printedHtml), {
+      waitUntil: "load",
+    });
+    const pdf = await tab.pdf({ preferCSSPageSize: true, format: "A4" });
+    await tab.close();
+    const file = `${SHOTS}gcv2p-profit-long.pdf`;
+    writeFileSync(file, pdf);
+    const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) ?? [])
+      .length;
+    const last = execFileSync("pdftotext", ["-f", String(pages), file, "-"], {
+      encoding: "utf8",
+    });
+    check(
+      "D4 phiếu dài in đủ trang, trang cuối có lãi tạm tính và chữ ký",
+      pages > 1 && /Lãi tạm tính/.test(last) && /Kế Toán Dịch Vụ/.test(last),
+      `${longest.caseCode}: ${longest.services.length} dòng, ${pages} trang`,
+    );
   }
 } catch (err) {
   await page.screenshot({ path: `${SHOTS}gcv2p-error.png` }).catch(() => {});
