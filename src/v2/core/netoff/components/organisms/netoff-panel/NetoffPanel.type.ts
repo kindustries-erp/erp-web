@@ -22,6 +22,8 @@ export interface NetoffPanelProps {
   /** `target`: đứng từ hóa đơn, `source` là hóa đơn và ứng viên là dòng tiền. */
   perspective?: NetoffPerspective;
   source: NetoffSource;
+  /** Số tiền, đã cấn, còn lại đã có ở cột phải của drawer. */
+  hideAmounts?: boolean;
   items: NetoffAllocationItem[];
   candidates: NetoffCandidate[];
   loadingCandidates?: boolean;

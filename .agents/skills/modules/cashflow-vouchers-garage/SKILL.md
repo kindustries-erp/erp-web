@@ -117,3 +117,15 @@ Lỗi luôn đè các trạng thái khác. Phiếu thu mới có sẵn nội dun
 - Chip đọc `GET cashflow-vouchers-garage/stats` theo khung chung `V2StatsResponse` (`total`, `groups`, `metrics`; `@/v2/shared/types`). Trang tổng quan giữ endpoint riêng (`dashboard`).
 - Thêm số mới cho chip: bổ sung vào `stats` ở API, không gọi endpoint danh sách hay tổng quan chỉ để lấy số.
 - Nút Làm mới phải tải lại cả `stats`: truyền `onRefresh` cho `V2ModulePage` kèm `useV2InvalidateQueries(<khóa stats>)`.
+
+## Bố cục hai cột, chọn khoản nợ và ô Sao kê (2026-12-27, KINDU-6519)
+
+Mục này thay các mô tả cũ ở trên về vị trí nhóm Đối tượng & chuyển khoản, tab Chi tiết | Trừ công nợ, và ô số tiền kèm bảng số liệu của dòng chia.
+
+- Drawer cỡ `XL` hai cột, khung `CashflowVoucherFormLayout` / `CashflowVoucherDetailPane` của `core/cashflow-vouchers`. Tạo, sửa: Đối tượng & chuyển khoản, QR ở cột phải. Xem: lưới thông tin, tab con Phiếu DV & công nợ, Sao kê, Đính kèm; cột phải là số tiền, đối tượng, QR, ghi chú. Modal tạo phiếu trong phiếu dịch vụ giữ hai cột và vẫn tự chia.
+- Chọn phiếu DV thì hiện bảng khoản nợ (`GarageVoucherDebtLineTable`, testid `garage-voucher-debt-line-<partyType>`), lấy từ `GET vouchers/case-debt-lines`. Tick thì điền sẵn số còn nợ, sửa được, quá số còn nợ thì cảnh báo Thu dư, Chi dư và vẫn lưu (gửi `acceptOver`); riêng hoa hồng báo lỗi. API báo số còn nợ đã đổi thì form tải lại, lưu lần nữa mới ghi. Luật thuần ở `garageVoucherDebtLine.rule.ts`; thao tác ở `GarageCashflowDrawer.picks.ts`, `.money.ts`, `.changes.ts`.
+- Chưa gõ số tiền phiếu thì tự cộng; đã gõ thì phần chưa chọn khoản vào ô Khác (`GarageVoucherOtherAmount`), lớn hơn 0 phải có lý do, không trừ nợ. Hoa hồng không đi chung với NCC. Phiếu DV chưa có công nợ chỉ có một ô thu trước hoặc chi trước.
+- Mỗi phiếu DV có dòng "Khác của phiếu này" (`GarageVoucherCaseOtherRow`): số tiền, lý do bắt buộc, tick một mình được, không trừ nợ. Nội dung không trừ nợ không có dòng này. Danh sách phiếu trong phiếu DV đọc `caseShare`, hiện phần của đúng phiếu đó.
+- Phiếu lập từ dòng sao kê không chọn khoản (`debtLines` false), chỉ chia tiền theo phiếu DV.
+- Ô Sao kê trong form (`garage-cashflow-statement-field`), không bắt buộc: chỉ hiện khi tiền qua tài khoản (Chuyển khoản, Chuyển khoản khác, Thẻ tín dụng) hoặc phiếu DV có hóa đơn (`asksForStatement`), và người dùng có quyền sao kê. Gửi `managementVoucherId` khi người dùng đổi. Đổi sang trường hợp không hiện thì bỏ dòng vừa chọn và báo.
+- E2E: `bun run e2e:cashflow-drawer-unify` (23 kiểm tra).

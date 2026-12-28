@@ -380,7 +380,7 @@ Mỗi thanh điều hướng trong drawer chỉ dùng cho một việc:
 - Khoảng cách và viền (KINDU-3256): khung cuộn ngang có `px-px` để viền `ring-1` của pill ở mục đầu/cuối không bị `overflow` cắt. Nav dùng `-mt-1 sm:-mt-2 md:-mt-[10px]` kèm mốc dính `-top-*` bằng đúng lề đó (sticky `top-0` giữ nav ở mép padding nên lề âm mất tác dụng) và `-mb-1`: nút mục cách mép trên khung cuộn và cách nhóm đầu đều 12px, bằng `gap-3` của form. Các con số này bù padding `V2StandardDrawer` (12/16/18px); dùng nav ở khung có padding khác thì chỉnh lại.
 - Cuộn từ code: `revealV2Section(key, scope)` (helper của `v2-section-nav`) phát sự kiện mở nhóm rồi `scrollIntoView` ở frame sau; trả `false` khi không tìm thấy nhóm. Lưu bị chặn: tính nhóm lỗi đầu tiên, gọi reveal **sau** lần render có lỗi (mẫu `useGarageCashflowSectionNav.requestReveal`).
 - Ô nhập của mọi nhóm luôn nằm trong DOM nên `dirty`, close-confirm và payload không cần xử lý riêng theo tab.
-- Mẫu: `GarageCashflowDrawer` (tạo/sửa: một form + mục lục; xem: tab Chi tiết | Trừ công nợ, Chi tiết có mục lục). Drawer tiếp nhận xe (`ReceptionOnePage`) chưa chuyển sang `V2SectionNav` (để Story sau).
+- Mẫu: `GarageCashflowDrawer`, `CashflowManagementDrawer` (KINDU-6519): tạo/sửa là một form hai cột có mục lục, không chia tab để ô báo lỗi không bị giấu; xem là lưới thông tin + tab con, không có mục lục. Hai bên dùng chung `CashflowVoucherFormLayout`, `CashflowVoucherDetailPane` của `core/cashflow-vouchers`. Drawer tiếp nhận xe (`ReceptionOnePage`) chưa chuyển sang `V2SectionNav` (để Story sau).
 
 ## Bổ sung: nhúng bảng, xem trước tệp, xếp tầng
 

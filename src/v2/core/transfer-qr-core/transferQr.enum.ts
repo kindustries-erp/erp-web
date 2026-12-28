@@ -31,4 +31,6 @@ export enum TransferQrCardVariant {
   FULL = "full",
   COMPACT = "compact",
   HORIZONTAL = "horizontal",
+  /** Chỉ mã QR và các logo, dùng khi thông tin tài khoản đã hiện ở chỗ khác. */
+  QR_ONLY = "qrOnly",
 }

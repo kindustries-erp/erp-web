@@ -22,6 +22,30 @@ describe("garageCaseVouchers.helper", () => {
       paymentPaid: 30,
       receiptPending: 50,
       paymentPending: 20,
+      receiptOther: 0,
+      paymentOther: 0,
+    });
+  });
+
+  it("phiếu chia nhiều phiếu dịch vụ: chỉ tính phần của phiếu này, phần Khác để riêng", () => {
+    const caseShare = { amount: 60, otherAmount: 15, otherNote: "Gửi xe" };
+    expect(
+      summarizeGarageCaseVouchers([
+        v({ amount: 500, caseShare }),
+        v({ amount: 500, caseShare, status: "PENDING" }),
+        v({
+          amount: 500,
+          voucherType: "PAYMENT",
+          caseShare: { ...caseShare, amount: 0 },
+        }),
+      ]),
+    ).toEqual({
+      receiptPaid: 60,
+      paymentPaid: 0,
+      receiptPending: 75,
+      paymentPending: 0,
+      receiptOther: 15,
+      paymentOther: 15,
     });
   });
 

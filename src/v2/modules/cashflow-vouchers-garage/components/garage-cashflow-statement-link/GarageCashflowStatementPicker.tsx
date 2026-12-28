@@ -15,14 +15,20 @@ import { V2RadioCardGroup } from "@/v2/shared/components/molecules/v2-radio-card
 import { V2SearchInput } from "@/v2/shared/components/molecules/v2-search-input";
 import { V2TablePagination } from "@/v2/shared/components/molecules/v2-table-pagination";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import type { GarageCashflowRow, GarageStatementCandidate } from "../../api";
+import type {
+  GarageStatementCandidate,
+  GarageStatementVoucherRef,
+} from "../../api";
 import {
   STATEMENT_PICKER_PAGE_SIZES,
   useGarageCashflowStatementPicker,
 } from "./GarageCashflowStatementPicker.hook";
 
 export interface GarageCashflowStatementPickerProps {
-  voucher: GarageCashflowRow;
+  /** Phiếu đã lưu (id) hoặc phiếu đang soạn. */
+  voucher: GarageStatementVoucherRef;
+  /** Dòng phụ dưới tiêu đề: mã phiếu, số tiền. */
+  description?: string;
   /** Phiếu chi theo đơn mua: báo trước hạch toán chuyển sang dòng tiền. */
   affectsPosting: boolean;
   saving: boolean;
@@ -33,11 +39,11 @@ export interface GarageCashflowStatementPickerProps {
 /** Hộp chọn dòng sao kê, sổ quỹ: gợi ý trước, rồi các dòng cùng chiều khác. */
 export const GarageCashflowStatementPicker: React.FC<
   GarageCashflowStatementPickerProps
-> = ({ voucher, affectsPosting, saving, onClose, onConfirm }) => {
+> = ({ voucher, description, affectsPosting, saving, onClose, onConfirm }) => {
   const { t } = useV2Translation();
   const k = (key: string, params?: Record<string, unknown>) =>
     t(`v2.garageCashflow.statementLink.picker.${key}`, params);
-  const picker = useGarageCashflowStatementPicker(voucher.id);
+  const picker = useGarageCashflowStatementPicker(voucher);
   const { query, selected, suggested, others } = picker;
 
   const toOption = (line: GarageStatementCandidate) => ({
@@ -102,7 +108,7 @@ export const GarageCashflowStatementPicker: React.FC<
       className="z-[700]"
       overlayClassName="z-[699]"
       title={k("title")}
-      description={`${voucher.voucherCode} · ${formatGarageMoney(voucher.amount)}`}
+      description={description}
       footerActions={
         <V2Button
           disabled={!selected || picker.stale}

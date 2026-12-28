@@ -53,10 +53,9 @@ const Harness = (props: {
   });
   const actions = buildCashflowDrawerActions({
     t,
-    tab: "netoff",
+    nav: { main: "detail", sub: "netoff" },
     labels: {} as CashflowDrawerLabels,
     netoff: netoffState,
-    partnerId: props.partnerId,
     canUpdate: props.canUpdate,
     onCancel: vi.fn(),
   });
@@ -210,7 +209,7 @@ describe("CashflowDrawerNetoff", () => {
     });
   });
 
-  it("dòng chưa có đối tượng thì mời chọn ở Chi tiết; có quyền sửa thì hiện nút chuyển tab", async () => {
+  it("dòng chưa có đối tượng thì mời chọn; có quyền sửa thì có nút mở form sửa", async () => {
     const onGoToPartnerEdit = vi.fn();
     render(
       <QueryClientProvider client={new QueryClient()}>
@@ -227,7 +226,7 @@ describe("CashflowDrawerNetoff", () => {
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
     await userEvent.click(
       screen.getByRole("button", {
-        name: /Chọn đối tác ở Chi tiết|Select partner in Details/,
+        name: /^(Chọn đối tượng|Select counterparty)$/,
       }),
     );
     expect(onGoToPartnerEdit).toHaveBeenCalledTimes(1);

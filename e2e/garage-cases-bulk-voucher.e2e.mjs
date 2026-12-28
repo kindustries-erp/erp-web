@@ -124,12 +124,24 @@ await page.waitForFunction(
 );
 
 const drawer = page.getByTestId("garage-cashflow-drawer");
-const splitInputs = () => drawer.getByRole("textbox", { name: "Số tiền cấn" });
+/** Dòng phiếu DV thứ `index` trong form và khoản nợ đầu tiên chọn được của nó. */
+const caseRow = (index) =>
+  drawer.getByTestId(`garage-voucher-case-split-row-${index}`);
+const lineAmount = (index) =>
+  caseRow(index).getByRole("textbox", { name: /^Số tiền cho/ });
 const digits = (v) => Number(String(v).replace(/\D/g, ""));
-const splitAmounts = async () =>
-  (await splitInputs().evaluateAll((els) => els.map((e) => e.value))).map(
-    digits,
-  );
+/** Tổng các khoản đang chọn của từng phiếu DV, chờ bảng khoản tải xong. */
+const splitAmounts = async () => {
+  const out = [];
+  for (const index of [0, 1]) {
+    await lineAmount(index).first().waitFor();
+    const values = await lineAmount(index).evaluateAll((els) =>
+      els.map((e) => e.value),
+    );
+    out.push(values.map(digits).reduce((a, b) => a + b, 0));
+  }
+  return out;
+};
 const typeInto = async (locator, value) => {
   await locator.click();
   await page.keyboard.press("ControlOrMeta+A");
@@ -141,7 +153,9 @@ const selectCase = async (code) => {
     .getByPlaceholder(/^Tìm số chứng từ/)
     .locator("visible=true");
   await search.first().fill(code);
-  const row = page.locator("tbody tr:visible", { hasText: code }).first();
+  const row = page
+    .locator("tbody tr:visible", { hasText: new RegExp(`${code}(?!-)`) })
+    .first();
   await row.waitFor();
   await row.getByRole("checkbox", { name: "Chọn dòng" }).click();
 };
@@ -196,8 +210,8 @@ try {
   );
 
   await step("B3 sửa số tiền rồi lưu, POST có caseSplits", page, async () => {
-    await typeInto(splitInputs().nth(0), 1000);
-    await typeInto(splitInputs().nth(1), 500);
+    await typeInto(lineAmount(0).first(), 1000);
+    await typeInto(lineAmount(1).first(), 500);
     await typeInto(drawer.getByPlaceholder("Nhập số tiền"), 1500);
     await drawer
       .getByPlaceholder("Lý do, chứng từ kèm theo")
@@ -234,7 +248,9 @@ try {
       "B3 sửa số tiền rồi lưu, POST có caseSplits",
       res.ok() &&
         body.voucherType === "RECEIPT" &&
-        JSON.stringify(body.caseSplits) ===
+        JSON.stringify(
+          body.caseSplits.map(({ caseId, amount }) => ({ caseId, amount })),
+        ) ===
           JSON.stringify([
             { caseId: cases[0].id, amount: 1000 },
             { caseId: cases[1].id, amount: 500 },
@@ -249,7 +265,9 @@ try {
       .getByRole("radio", { name: /^Chi/ })
       .first()
       .getAttribute("aria-checked");
-    const rows = await splitInputs().count();
+    const rows = await drawer
+      .getByTestId(/^garage-voucher-case-split-row-/)
+      .count();
     await shot(page, "B4-payment");
     await page
       .getByRole("button", { name: /^\s*Đóng\s*$/ })

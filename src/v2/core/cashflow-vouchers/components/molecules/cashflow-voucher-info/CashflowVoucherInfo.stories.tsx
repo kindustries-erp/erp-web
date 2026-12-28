@@ -8,7 +8,7 @@ const meta: Meta<typeof CashflowVoucherInfo> = {
   title: "Core/CashflowVouchers/CashflowVoucherInfo",
   component: CashflowVoucherInfo,
   tags: ["autodocs"],
-  args: { record: cashflowRecordFixture(), caseCode: "GR-PDV2611-0001" },
+  args: { record: cashflowRecordFixture() },
 };
 
 export default meta;
@@ -27,6 +27,6 @@ export const Payment: Story = {
       paymentContent: "9. Phụ tùng / vật tư",
       partnerName: "Nhà cung cấp mẫu",
     }),
-    caseCode: null,
+    licensePlate: "51A-000.11",
   },
 };

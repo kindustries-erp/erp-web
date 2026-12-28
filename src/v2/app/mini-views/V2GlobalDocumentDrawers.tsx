@@ -79,10 +79,9 @@ export const LazyCashflowGlobalDrawer = React.lazy(() =>
     }) {
       const canUpdate = useCanUpdateMiniViewDoc("cashflow_voucher");
       const [mode, setMode] = React.useState(m.GarageCashflowDrawerMode.VIEW);
-      const initialTab =
-        tabKey === "allocations"
-          ? m.GarageCashflowDrawerTab.ALLOCATIONS
-          : m.GarageCashflowDrawerTab.DETAIL;
+      const initialTab = Object.values(m.GarageCashflowDrawerTab).find(
+        (tab) => tab === tabKey,
+      );
       return (
         <m.GarageCashflowDrawer
           state={{ mode, recordId, initialTab }}
@@ -203,14 +202,10 @@ export const LazyCashflowManagementGlobalDrawer = React.lazy(() =>
       tabKey?: string;
       onClose: () => void;
     }) {
-      const initialTab =
-        tabKey === "netoff" || tabKey === "documents" || tabKey === "history"
-          ? tabKey
-          : "detail";
       return (
         <m.CashflowManagementDrawer
           recordId={recordId}
-          initialTab={initialTab}
+          initialTab={m.toCashflowDrawerTab(tabKey)}
           onClose={onClose}
         />
       );

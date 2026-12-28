@@ -26,7 +26,6 @@ const FIELD_SECTION: Partial<
 > = {
   payerType: GarageVoucherSection.PARTNER,
   partnerName: GarageVoucherSection.PARTNER,
-  licensePlate: GarageVoucherSection.PARTNER,
   note: GarageVoucherSection.NOTE,
 };
 
@@ -69,9 +68,10 @@ export interface GarageVoucherFieldParams {
   errors: GarageCaseVoucherErrors;
   disabled?: boolean;
   lockType?: boolean;
-  showLicensePlate?: boolean;
   /** Ô đối tượng do module gắn vào (gợi ý danh bạ): ẩn ô nhập tên mặc định. */
   hidePartnerName?: boolean;
+  /** Khóa đối tượng tới khi có số tiền (modal); drawer thì số tiền có thể tự cộng từ các khoản nợ. */
+  amountFirst?: boolean;
   /** Ghép trạng thái sau khi lưu vào gợi ý loại phiếu (form rộng, không có dòng `statusNote`). */
   statusInTypeHint?: boolean;
 }
@@ -83,9 +83,9 @@ export function buildGarageVoucherFields({
   errors,
   disabled,
   lockType,
-  showLicensePlate,
   hidePartnerName,
   statusInTypeHint,
+  amountFirst,
 }: GarageVoucherFieldParams): V2FormFieldConfig<GarageCaseVoucherDraft>[] {
   const tr = (key: string) => t(`v2.garageCaseVouchers.form.${key}`);
   const error = (field: keyof GarageCaseVoucherErrors) =>
@@ -100,9 +100,8 @@ export function buildGarageVoucherFields({
     label,
     disabled: disabled || lockType,
   });
-  // Đối tượng và xe chỉ mở khi đã nhập số tiền (xem `amountFirstHint` ở form).
   const partnerDisabled = (values: GarageCaseVoucherDraft) =>
-    !!disabled || !(Number(values.amount) > 0);
+    !!disabled || (!!amountFirst && !(Number(values.amount) > 0));
   const contents = garageVoucherContentsFor(draft.voucherType);
   const contentOptions =
     draft.paymentContent && !contents.includes(draft.paymentContent)
@@ -200,14 +199,6 @@ export function buildGarageVoucherFields({
       options: contentOptions.map((content) =>
         option(content, garageVoucherContentLabel(t, content)),
       ),
-    },
-    {
-      name: "licensePlate",
-      label: tr("licensePlate"),
-      placeholder: tr("licensePlatePlaceholder"),
-      uppercase: true,
-      disabled: partnerDisabled,
-      visible: () => !!showLicensePlate,
     },
     {
       name: "note",

@@ -37,7 +37,18 @@ export const cashflowVouchersEn: typeof cashflowVouchersVi = {
     label: "Party",
     placeholder: "Type a name or account number",
   },
+  detail: {
+    info: "Details",
+    subTabs: "Voucher content",
+    amount: "Amount",
+  },
   qr: {
+    view: {
+      bank: "Bank",
+      accountNumber: "Account number",
+      accountName: "Account holder",
+      content: "Description",
+    },
     companyAccount: "Company receiving account",
     selectCompanyAccount: "Choose the receiving account",
     partnerBank: "Beneficiary bank",
@@ -51,7 +62,8 @@ export const cashflowVouchersEn: typeof cashflowVouchersVi = {
     amountHint: "Same as the voucher amount; change it under Voucher details",
     content: "Transfer description",
     contentPlaceholder: "Description",
-    download: "Download QR",
+    download: "Download QR image",
+    downloading: "Creating image…",
     empty: "Enter a bank and account number to create the QR code",
   },
   kpi: {

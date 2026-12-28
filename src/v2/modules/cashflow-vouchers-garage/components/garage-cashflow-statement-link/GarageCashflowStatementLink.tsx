@@ -1,4 +1,5 @@
 import * as React from "react";
+import { formatGarageMoney } from "@/v2/core/cases-garage";
 import { V2Badge } from "@/v2/shared/components";
 import { DrawerSection } from "@/v2/shared/components/molecules";
 import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
@@ -37,7 +38,8 @@ export const GarageCashflowStatementLink: React.FC<
       </div>
       {ctl.picking && (
         <GarageCashflowStatementPicker
-          voucher={voucher}
+          voucher={voucher.id}
+          description={`${voucher.voucherCode} · ${formatGarageMoney(voucher.amount)}`}
           affectsPosting={!!data?.affectsPosting}
           saving={ctl.linking}
           onClose={ctl.closePicker}

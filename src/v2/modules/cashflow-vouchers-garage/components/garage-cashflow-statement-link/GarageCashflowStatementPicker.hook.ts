@@ -2,12 +2,15 @@ import * as React from "react";
 import {
   useGarageCashflowStatementCandidatesQuery,
   type GarageStatementCandidate,
+  type GarageStatementVoucherRef,
 } from "../../api";
 
 export const STATEMENT_PICKER_PAGE_SIZES = [10, 20, 50] as const;
 
 /** Tìm, phân trang và dòng đang chọn. Đổi từ khóa hoặc trang thì bỏ chọn, tránh gắn dòng không còn thấy. */
-export function useGarageCashflowStatementPicker(voucherId: string) {
+export function useGarageCashflowStatementPicker(
+  voucher: GarageStatementVoucherRef,
+) {
   const [query, setQuery] = React.useState({
     search: "",
     page: 1,
@@ -15,7 +18,7 @@ export function useGarageCashflowStatementPicker(voucherId: string) {
   });
   const [selected, setSelected] =
     React.useState<GarageStatementCandidate | null>(null);
-  const result = useGarageCashflowStatementCandidatesQuery(voucherId, query);
+  const result = useGarageCashflowStatementCandidatesQuery(voucher, query);
   const items = result.data?.items ?? [];
   const change = (patch: Partial<typeof query>) => {
     setSelected(null);

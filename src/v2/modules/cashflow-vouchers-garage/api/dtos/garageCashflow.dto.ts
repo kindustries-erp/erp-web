@@ -6,6 +6,10 @@ import type {
   CashflowVoucherQrFields,
   CashflowVoucherRecord,
 } from "@/v2/core/cashflow-vouchers";
+import type {
+  GarageVoucherDebtLine,
+  GarageVoucherDebtPick,
+} from "@/v2/core/cases-garage";
 import type { V2PaginationMeta } from "@/v2/shared/types/v2-pagination";
 import type { V2SummaryMetric } from "@/v2/shared/types/v2-table";
 
@@ -24,6 +28,8 @@ export interface GarageCashflowRow extends CashflowVoucherRecord {
   branchExternalId: string | null;
   status: GarageCashflowStatus | string;
   isAutoExpected: boolean;
+  /** Lý do của phần tiền không chia cho phiếu dịch vụ nào. */
+  otherNote?: string | null;
   warnings: string[];
   /** Chỉ có ở `GET :id`: phiếu DV phiếu cấn trừ, mỗi phiếu DV một số tiền (rỗng = phiếu cũ, cấn trọn vào `caseId`). */
   caseSplits?: GarageCashflowCaseSplit[];
@@ -40,12 +46,31 @@ export interface GarageCashflowCaseSplit {
   revenue: number | null;
   receivableBalance: number | null;
   payableBalance: number | null;
+  /** Khoản nợ người dùng đã chọn; `null` là hệ thống tự chia. */
+  debtLines?: GarageVoucherDebtPick[] | null;
+  /** Khác của phiếu dịch vụ này: không trừ nợ, không nằm trong `amount`. */
+  otherAmount?: number;
+  otherNote?: string | null;
+  hasInvoice?: boolean;
 }
+
+/** `GET vouchers/case-debt-lines`: các khoản phải thu, phải trả của một phiếu dịch vụ. */
+export type GarageCashflowDebtLine = GarageVoucherDebtLine;
 
 /** Dòng chia gửi lên khi tạo/sửa; tổng ≤ số tiền phiếu, tối đa 20 dòng, không trùng phiếu DV. */
 export interface GarageCashflowCaseSplitInput {
   caseId: string;
   amount: number;
+  /** Trừ đúng các khoản này, tổng bằng `amount`; bỏ trống thì hệ thống tự chia. */
+  debtLines?: {
+    partyType: string;
+    partyKey: string;
+    amount: number;
+    /** Đồng ý ghi dư khi số tiền quá số còn nợ; thiếu thì API chặn. */
+    acceptOver?: boolean;
+  }[];
+  otherAmount?: number;
+  otherNote?: string;
 }
 
 export interface GarageCashflowListResultDto {
@@ -125,6 +150,10 @@ export interface GarageCashflowCreatePayload extends CashflowVoucherQrFields {
   partnerName?: string;
   payerType?: "KH" | "BH";
   note?: string;
+  /** Lý do phần tiền Khác; `null` để xóa. */
+  otherNote?: string | null;
+  /** Dòng sao kê, sổ quỹ gắn kèm; khi sửa: `null` là bỏ gắn, không gửi là giữ nguyên. */
+  managementVoucherId?: string | null;
 }
 
 /** Body sửa: không đổi loại, mã, trạng thái (trạng thái qua lệnh riêng). */

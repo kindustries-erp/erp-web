@@ -31,7 +31,7 @@ const link = {
       title: "Bấm Gắn sao kê",
       result: "Mở hộp chọn dòng",
       detail:
-        "Nút chỉ hiện khi có quyền sửa thu chi garage và quyền xem sao kê hoặc sổ quỹ.",
+        "Mở tab Sao kê ở dưới phần thông tin phiếu. Nút chỉ hiện khi có quyền sửa thu chi garage và quyền xem sao kê hoặc sổ quỹ.",
     },
     {
       id: "pick",

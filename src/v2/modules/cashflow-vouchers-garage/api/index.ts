@@ -8,6 +8,7 @@ export * from "./queries/useGarageCashflowCompanyAccountsQuery";
 export * from "./queries/useGarageCashflowPartnerSuggestions";
 export * from "./queries/garageCashflowKeys";
 export * from "./queries/useGarageCashflowQueries";
+export * from "./queries/useGarageCashflowDebtLinesQueries";
 export * from "./queries/useGarageCashflowStatementQueries";
 export * from "./mutations/useGarageCashflowMutations";
 export * from "./mutations/useGarageCashflowStatementMutations";

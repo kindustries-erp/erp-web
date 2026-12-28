@@ -2,17 +2,20 @@ import * as React from "react";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { useV2OwnerFilesQuery } from "@/v2/shared/files";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import "../../cashflowManagement.locale";
+import { cashflowManagementFilesApi } from "../../api/cashflowManagementFilesApi";
 import { useCashflowManagementDetailQuery } from "../../api/queries/useCashflowManagementQueries";
+import {
+  cashflowRecordFormValues,
+  useCashflowFormNav,
+} from "../cashflow-voucher-form";
 import { buildCashflowDrawerActions } from "./CashflowManagementDrawer.actions";
 import { useCashflowDrawerLabels } from "./CashflowManagementDrawer.labels.hook";
-import {
-  useCashflowDrawerNav,
-  type CashflowDrawerTab,
-} from "./CashflowManagementDrawer.nav.hook";
+import type { CashflowDrawerTab } from "./cashflowDrawerTabs.rule";
+import { useCashflowDrawerNav } from "./CashflowManagementDrawer.nav.hook";
 import { useCashflowDrawerNetoff } from "./CashflowManagementDrawer.netoff.hook";
-import { buildCashflowDrawerSteps } from "./CashflowManagementDrawer.steps";
 
 /** Ghép dữ liệu, quyền, state sửa và nút footer của drawer dòng tiền. */
 export function useCashflowManagementDrawer(
@@ -36,7 +39,11 @@ export function useCashflowManagementDrawer(
     collection: V2ErpResource.INVOICES,
     action: V2ErpAction.READ,
   });
-  const nav = useCashflowDrawerNav(record?.id ?? "", initialTab);
+  const nav = useCashflowDrawerNav(
+    record?.id ?? "",
+    canReadInvoices,
+    initialTab,
+  );
   const labels = useCashflowDrawerLabels(recordId);
   const autoEditRef = React.useRef<string | null>(null);
   React.useEffect(() => {
@@ -59,7 +66,7 @@ export function useCashflowManagementDrawer(
     record,
     canUpdate,
     canReadInvoices,
-    active: nav.tab === "netoff",
+    active: nav.main === "detail" && nav.sub === "netoff",
   });
   const [discarding, setDiscarding] = React.useState(false);
 
@@ -72,23 +79,25 @@ export function useCashflowManagementDrawer(
       : undefined;
   const actions = buildCashflowDrawerActions({
     t,
-    tab: nav.tab,
+    nav,
     labels,
     netoff,
-    partnerId: record?.partnerId ?? null,
     canUpdate,
     mobileEdit: isMobile ? edit : undefined,
     onCancel: () => (labels.dirty ? setDiscarding(true) : labels.stop()),
   });
-  const steps = record
-    ? buildCashflowDrawerSteps({
-        t,
-        record,
-        tab: nav.tab,
-        canReadInvoices,
-        netoffSource: netoff.detail.data?.source,
-      })
-    : [];
+  const filesApi = React.useMemo(
+    () => cashflowManagementFilesApi(record?.id ?? "_"),
+    [record?.id],
+  );
+  const attachmentCount =
+    useV2OwnerFilesQuery(filesApi, !!record).data?.items.length ?? 0;
+  /** Giá trị của form khi đang sửa, `null` khi xem. */
+  const form =
+    record && labels.draft
+      ? cashflowRecordFormValues(record, labels.draft)
+      : null;
+  const formNav = useCashflowFormNav({ form, attachmentCount });
 
   return {
     detail,
@@ -101,8 +110,9 @@ export function useCashflowManagementDrawer(
     netoff,
     edit,
     actions,
-    // Một bước thì thanh bước không giúp gì.
-    steps: steps.length > 1 ? steps : [],
+    attachmentCount,
+    form,
+    formNav,
     dirty: labels.dirty || netoff.dirty,
     discarding,
     cancelDiscard: () => setDiscarding(false),

@@ -1,12 +1,16 @@
 import * as React from "react";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { uploadV2PendingFiles } from "@/v2/shared/files";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import { toLocalDateTime } from "@/v2/shared/components/molecules/v2-date-time-picker/V2DateTimePicker.helper";
+import "../../cashflowManagement.locale";
+import { cashflowManagementFilesApi } from "../../api/cashflowManagementFilesApi";
 import type { CashflowSourceType } from "../../api/dtos/cashflowManagement.dto";
 import { useCashflowManagementMutations } from "../../api/mutations/useCashflowManagementMutations";
 import { useCashflowBranchOptionsQuery } from "../../api/queries/useCashflowBranchOptionsQuery";
 import { useCashflowAccountOptionsQuery } from "../../api/queries/useCashflowManagementQueries";
+import { useCashflowFormNav } from "../cashflow-voucher-form";
 import {
   emptyCashflowManualForm,
   isCashflowManualFormDirty,
@@ -44,6 +48,14 @@ export function useCashflowManualDrawer({
   const [form, setForm] = React.useState(initial);
   const [errorField, setErrorField] =
     React.useState<CashflowManualFieldError | null>(null);
+  // Tệp chọn trước, tải lên sau khi giao dịch đã có id.
+  const [pendingFiles, setPendingFiles] = React.useState<File[]>([]);
+  const [uploading, setUploading] = React.useState(false);
+  const nav = useCashflowFormNav({
+    form,
+    errorField,
+    attachmentCount: pendingFiles.length,
+  });
 
   // Mỗi lần mở: form trống, thời điểm là bây giờ, tài khoản mặc định theo bộ lọc.
   React.useEffect(() => {
@@ -52,6 +64,7 @@ export function useCashflowManualDrawer({
     setInitial(fresh);
     setForm(fresh);
     setErrorField(null);
+    setPendingFiles([]);
   }, [open, sourceType, defaultAccountId]);
 
   const change = React.useCallback((patch: Partial<CashflowManualForm>) => {
@@ -63,6 +76,7 @@ export function useCashflowManualDrawer({
     const invalid = validateCashflowManualForm(form);
     if (invalid) {
       setErrorField(invalid);
+      nav.reveal(invalid);
       showToast({
         title: t("v2.cashflowManagement.manual.missingInfo"),
         variant: "destructive",
@@ -70,8 +84,22 @@ export function useCashflowManualDrawer({
       return;
     }
     try {
-      await createManual.mutateAsync(toCashflowManualPayload(form, sourceType));
-      showToast({ title: t("v2.cashflowManagement.manual.saved") });
+      const saved = await createManual.mutateAsync(
+        toCashflowManualPayload(form, sourceType),
+      );
+      setUploading(true);
+      const uploaded = await uploadV2PendingFiles(
+        cashflowManagementFilesApi(saved.id),
+        pendingFiles,
+      );
+      showToast(
+        uploaded
+          ? { title: t("v2.cashflowManagement.manual.saved") }
+          : {
+              title: t("v2.cashflowManagement.manual.filesFailed"),
+              variant: "warning",
+            },
+      );
       onClose();
     } catch (error) {
       showToast({
@@ -81,6 +109,8 @@ export function useCashflowManualDrawer({
         ),
         variant: "destructive",
       });
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -90,10 +120,16 @@ export function useCashflowManualDrawer({
     change,
     errorField,
     submit,
-    saving: createManual.isPending,
+    nav,
+    pendingFiles,
+    addPendingFiles: (files: File[]) =>
+      setPendingFiles((current) => [...current, ...files]),
+    removePendingFile: (index: number) =>
+      setPendingFiles((current) => current.filter((_, i) => i !== index)),
+    saving: createManual.isPending || uploading,
     accountOptions: accounts.data ?? [],
     branchOptions: branches.data ?? [],
     loading: accounts.isFetching && !accounts.data,
-    dirty: isCashflowManualFormDirty(form, initial),
+    dirty: isCashflowManualFormDirty(form, initial) || pendingFiles.length > 0,
   };
 }

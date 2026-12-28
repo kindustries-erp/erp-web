@@ -1,12 +1,23 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import "../../../cashflow-vouchers.locale";
+import { exportCardImage } from "@/v2/core/transfer-qr-core";
 import { CashflowPaymentQrSection } from "./CashflowPaymentQrSection";
-import type { CashflowPaymentQrSectionProps } from "./CashflowPaymentQrSection.type";
+import {
+  CashflowQrDetails,
+  type CashflowPaymentQrSectionProps,
+} from "./CashflowPaymentQrSection.type";
 
 vi.mock("@/v2/core/transfer-qr-core", async (orig) => ({
   ...(await orig<typeof import("@/v2/core/transfer-qr-core")>()),
   renderVietQrDataUrl: vi.fn(async () => "data:image/png;base64,QR"),
+  exportCardImage: vi.fn(async () => true),
 }));
 
 const company = {
@@ -130,6 +141,63 @@ describe("CashflowPaymentQrSection", () => {
     ).toBeInTheDocument();
     expect(screen.getByTestId("cashflow-qr-account-number")).toBeDisabled();
     expect(screen.getByTestId("cashflow-qr-content")).toHaveValue("Tra NCC");
+  });
+
+  it("cột hẹp chỉ xem: thẻ chỉ có mã và logo, thông tin ghi thành dòng phía trên, ảnh tải về vẫn đủ", async () => {
+    const view = props({
+      voucherType: "PAYMENT",
+      stacked: true,
+      value: {
+        qrBankBin: "970422",
+        qrBankCode: "MB",
+        qrAccountNumber: "999",
+        qrAccountName: "NCC MAU",
+        qrTransferContent: "Tra NCC",
+      },
+    });
+    const { rerender } = render(<CashflowPaymentQrSection {...view} />);
+    const card = await screen.findByTestId("transfer-qr-only");
+    expect(card).not.toHaveTextContent("999");
+    expect(card).not.toHaveTextContent("Tra NCC");
+    fireEvent.error(within(card).getByAltText(/MB/));
+    expect(card).toHaveTextContent("MB");
+    const details = screen.getByTestId("cashflow-qr-details");
+    expect(details).toHaveTextContent("MB");
+    for (const text of ["999", "NCC MAU", "Tra NCC"]) {
+      expect(details).toHaveTextContent(text);
+      expect(screen.getByTestId("cashflow-qr-export-card")).toHaveTextContent(
+        text,
+      );
+    }
+    expect(screen.queryByRole("textbox")).toBeNull();
+    rerender(
+      <CashflowPaymentQrSection {...view} details={CashflowQrDetails.NONE} />,
+    );
+    expect(screen.queryByTestId("cashflow-qr-details")).toBeNull();
+  });
+
+  it("cột hẹp: nút tải nằm trong chân thẻ, không lọt vào ảnh, khóa trong lúc tạo ảnh", async () => {
+    let finish: (saved: boolean) => void = () => {};
+    vi.mocked(exportCardImage).mockImplementationOnce(
+      () => new Promise((resolve) => (finish = resolve)),
+    );
+    render(<CashflowPaymentQrSection {...props({ stacked: true })} />);
+    const card = await screen.findByTestId("transfer-qr-only");
+    const button = within(card).getByRole("button", { name: "Tải ảnh QR" });
+    const exported = screen.getByTestId("cashflow-qr-export-card");
+    expect(exported.querySelector("[data-testid=cashflow-qr-download]")).toBe(
+      null,
+    );
+    fireEvent.click(button);
+    expect(button).toBeDisabled();
+    expect(button).toHaveTextContent("Đang tạo ảnh…");
+    expect(
+      exported.contains(
+        vi.mocked(exportCardImage).mock.calls[0][0].cardElement,
+      ),
+    ).toBe(true);
+    finish(true);
+    await waitFor(() => expect(button).toBeEnabled());
   });
 
   it("chưa đủ ngân hàng + số TK: hiện hướng dẫn, không có nút tải", () => {

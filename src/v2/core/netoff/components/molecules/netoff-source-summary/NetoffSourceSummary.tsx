@@ -11,11 +11,14 @@ import type { NetoffSource } from "../../../domain/types/netoff.types";
 
 export interface NetoffSourceSummaryProps {
   source: NetoffSource;
+  /** Màn chứa đã hiện ba số này ở chỗ khác; chỉ còn cảnh báo. */
+  hideAmounts?: boolean;
 }
 
 /** Số tiền, đã cấn, còn lại của dòng tiền và cảnh báo trước khi cấn. */
 export const NetoffSourceSummary: React.FC<NetoffSourceSummaryProps> = ({
   source,
+  hideAmounts = false,
 }) => {
   const { t } = useV2Translation();
   const rows = (["amount", "used", "remaining"] as const).map((key) => ({
@@ -24,9 +27,12 @@ export const NetoffSourceSummary: React.FC<NetoffSourceSummaryProps> = ({
     value: formatAmount(source[key]),
   }));
 
+  if (hideAmounts && !source.blockedReason && !source.journalPosted)
+    return null;
+
   return (
     <div className="flex flex-col gap-2">
-      <V2DrawerRowList rows={rows} />
+      {!hideAmounts && <V2DrawerRowList rows={rows} />}
       {source.blockedReason && (
         <V2AlertBanner>{source.blockedReason}</V2AlertBanner>
       )}

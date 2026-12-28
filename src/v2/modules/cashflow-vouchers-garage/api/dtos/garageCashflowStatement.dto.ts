@@ -13,6 +13,8 @@ export interface GarageStatementLine {
   remainingAmount: number;
   correspondentName: string | null;
   description: string | null;
+  /** Tài khoản công ty của dòng sao kê; sổ quỹ không có. */
+  bankAccountId?: string | null;
 }
 
 export interface GarageStatementCandidate extends GarageStatementLine {
@@ -37,6 +39,19 @@ export interface GarageStatementCandidatesQuery {
   page: number;
   pageSize: number;
 }
+
+/** Phiếu đang soạn, chưa lưu; đang sửa thì kèm `voucherId`. */
+export interface GarageStatementDraftVoucher {
+  voucherType: "RECEIPT" | "PAYMENT";
+  amount?: number;
+  transDate?: string;
+  paymentMethod?: string;
+  licensePlate?: string;
+  voucherId?: string;
+}
+
+/** Tìm dòng tiền cho phiếu đã lưu (id) hoặc phiếu đang soạn. */
+export type GarageStatementVoucherRef = string | GarageStatementDraftVoucher;
 
 export interface GarageStatementCandidatesDto {
   items: GarageStatementCandidate[];

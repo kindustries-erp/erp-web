@@ -20,16 +20,17 @@ import {
 import { useViewport } from "@/v2/shared/hooks/useViewport";
 import "../../garageCashflow.locale";
 import { GarageVoucherBalancesModal } from "../../components/garage-voucher-balances";
-import { GarageCashflowDrawerBody } from "./GarageCashflowDrawer.body";
+import {
+  GarageCashflowDrawerBody,
+  GarageCashflowDrawerSide,
+} from "./GarageCashflowDrawer.body";
 import { useGarageCashflowDrawer } from "./GarageCashflowDrawer.hook";
-import { garageCashflowViewNavItems } from "./GarageCashflowDrawer.viewNav";
 import {
   GarageCashflowDrawerMode as Mode,
-  GarageCashflowDrawerTab as Tab,
   type GarageCashflowDrawerProps,
 } from "./GarageCashflowDrawer.type";
 
-/** Thân drawer: xem (tab Chi tiết / Trừ công nợ), tạo và sửa (một form có thanh mục lục). */
+/** Drawer hai cột: xem (thông tin và tab con), tạo và sửa (một form có thanh mục lục). */
 const GarageCashflowDrawerInner: React.FC<GarageCashflowDrawerProps> = (
   props,
 ) => {
@@ -65,14 +66,6 @@ const GarageCashflowDrawerInner: React.FC<GarageCashflowDrawerProps> = (
           onClick: () => void ctl.save(),
         },
       ];
-  // Xem: tab Chi tiết | Trừ công nợ. Tạo/sửa: một form có thanh mục lục, không có tab.
-  const tabs = viewing
-    ? [
-        { key: Tab.DETAIL, label: k("tabDetail") },
-        { key: Tab.ALLOCATIONS, label: k("tabAllocations") },
-      ]
-    : [];
-
   // Desktop: mục lục nằm trên header cùng hàng title. Mobile: giữ mục lục dính đầu thân.
   const { isMobile } = useViewport();
   // Vùng cuộn của thân drawer, đọc khi cần (lúc mục lục mount, thân đã có trong DOM).
@@ -84,18 +77,16 @@ const GarageCashflowDrawerInner: React.FC<GarageCashflowDrawerProps> = (
     }),
     [ctl.nav.bodyRef],
   );
-  const showHeaderNav =
-    !isMobile &&
-    !(viewing && ctl.tab === Tab.ALLOCATIONS) &&
-    (!viewing || !!record);
-  const headerNav = showHeaderNav ? (
-    <V2SectionNav
-      variant={V2SectionNavVariant.HEADER}
-      items={viewing ? garageCashflowViewNavItems(ctl) : ctl.nav.items}
-      ariaLabel={t("v2.garageCashflow.drawer.sectionNav")}
-      scrollRootRef={scrollRootRef}
-    />
-  ) : undefined;
+  // Màn xem đã chia tab con nên không có mục lục.
+  const headerNav =
+    !isMobile && !viewing ? (
+      <V2SectionNav
+        variant={V2SectionNavVariant.HEADER}
+        items={ctl.nav.items}
+        ariaLabel={t("v2.garageCashflow.drawer.sectionNav")}
+        scrollRootRef={scrollRootRef}
+      />
+    ) : undefined;
 
   const body = (
     <GarageCashflowDrawerBody
@@ -125,15 +116,14 @@ const GarageCashflowDrawerInner: React.FC<GarageCashflowDrawerProps> = (
               }
             : undefined
         }
-        size={V2DrawerSize.MD}
+        size={V2DrawerSize.XL}
         mode={viewing ? V2DrawerMode.VIEW : V2DrawerMode.EDIT}
-        layout={V2DrawerLayout.ONE_COLUMN}
+        layout={V2DrawerLayout.TWO_COLUMNS}
+        collapsibleRightPanel
+        rightPanel={<GarageCashflowDrawerSide ctl={ctl} />}
         loading={ctl.loading}
         error={ctl.loadError ? k("loadError") : null}
         headerNav={headerNav}
-        tabs={tabs}
-        activeTabKey={ctl.tab}
-        onTabChange={(key) => ctl.setTab(key as Tab)}
         onToggleEdit={
           canEdit
             ? () => props.onModeChange({ mode: Mode.EDIT, recordId: record.id })

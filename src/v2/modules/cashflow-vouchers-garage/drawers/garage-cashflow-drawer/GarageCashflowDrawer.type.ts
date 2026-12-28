@@ -11,10 +11,12 @@ export enum GarageCashflowDrawerMode {
   CREATE = "create",
 }
 
+/** Tab con khi xem phiếu; tạo/sửa là một form có thanh mục lục, không có tab. */
 export enum GarageCashflowDrawerTab {
-  /** Chỉ dùng khi xem; tạo/sửa là một form có thanh mục lục, không có tab. */
-  DETAIL = "detail",
+  /** Phiếu dịch vụ và phần đã trừ công nợ; mở sẵn khi xem phiếu. */
   ALLOCATIONS = "allocations",
+  STATEMENT = "statement",
+  ATTACHMENTS = "attachments",
 }
 
 /** Phiếu DV chọn sẵn khi mở phiếu mới (số tiền điền sẵn, không đi theo số tiền phiếu sau đó). */

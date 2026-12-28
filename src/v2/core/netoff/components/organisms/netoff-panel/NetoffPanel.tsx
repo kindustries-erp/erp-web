@@ -22,7 +22,7 @@ export const NetoffPanel: React.FC<NetoffPanelProps> = (props) => {
   return (
     <NetoffPerspectiveContext.Provider value={perspective}>
       <div className="flex flex-col gap-3">
-        <NetoffSourceSummary source={source} />
+        <NetoffSourceSummary source={source} hideAmounts={props.hideAmounts} />
         {props.partner && (
           <NetoffPartnerSummary
             overview={props.partner.overview}

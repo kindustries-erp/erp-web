@@ -116,6 +116,9 @@ try {
   await page.goto(url, { waitUntil: "domcontentloaded" });
   const section = page.getByTestId("garage-cashflow-statement-link");
   const openPicker = section.getByRole("button", { name: "Gắn sao kê" });
+  /** Sao kê nằm ở tab con của màn xem. */
+  const openTab = () => page.getByRole("tab", { name: /^Sao kê/ }).click();
+  await openTab();
   await openPicker.waitFor();
   flow.check(
     "A",
@@ -223,6 +226,7 @@ try {
   flow.check("A", "Bấm mã thì mở chi tiết dòng tiền", opened);
 
   await page.goto(url, { waitUntil: "domcontentloaded" });
+  await openTab();
   await remove.waitFor();
   flow.check("A", "Tải lại trang vẫn hiện Đã gắn", await remove.isVisible());
   await remove.scrollIntoViewIfNeeded();
@@ -263,6 +267,7 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(url, { waitUntil: "domcontentloaded" });
+  await openTab();
   await openPicker.waitFor();
   await openPicker.click();
   await radios.first().waitFor();
