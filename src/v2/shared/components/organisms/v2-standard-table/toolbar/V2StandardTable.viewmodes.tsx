@@ -58,17 +58,20 @@ export const V2TableViewModes: React.FC<V2TableViewModesProps> = ({
 
   return (
     <>
-      <V2ViewModeCombobox
-        viewModesTitle={viewModes?.title}
-        items={viewModes?.items}
-        activeKey={viewModes?.activeKey}
-        onSelect={viewModes?.onSelect}
-        onCreate={viewModes?.onCreate}
-        onEdit={viewModes?.onEdit}
-        onDelete={viewModes?.onDelete}
-        filterGroup={filterGroup}
-        customFilters={customFilters}
-      />
+      {/* Hộp thoại bên dưới luôn gắn: drawer Bộ lọc cũng mở chúng */}
+      {(viewModes || filterGroup) && (
+        <V2ViewModeCombobox
+          viewModesTitle={viewModes?.title}
+          items={viewModes?.items}
+          activeKey={viewModes?.activeKey}
+          onSelect={viewModes?.onSelect}
+          onCreate={viewModes?.onCreate}
+          onEdit={viewModes?.onEdit}
+          onDelete={viewModes?.onDelete}
+          filterGroup={filterGroup}
+          customFilters={customFilters}
+        />
+      )}
       {dialog && (
         <V2ViewConfigDialog
           mode={dialog.mode}

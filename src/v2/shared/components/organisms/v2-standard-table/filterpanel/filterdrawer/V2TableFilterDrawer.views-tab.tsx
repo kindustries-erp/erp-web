@@ -8,8 +8,8 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { V2InlineCreateViewForm } from "./V2TableFilterDrawer.inline-forms";
 import type { V2TableFilterDrawerProps } from "./V2TableFilterDrawer.type";
 
-/** Dựng cặp panel Trái (bật/tắt & sắp xếp cột + nút lưu) & Phải (xem trước + chế độ xem đã lưu). */
-export function useViewTabPanels<T>({
+/** Tab Chế độ xem: chế độ xem đã lưu ở trên, bật/tắt và sắp xếp cột ở dưới. */
+export function V2TableViewsTab<T>({
   columnToggle,
   viewModes,
   viewCreate,
@@ -17,12 +17,12 @@ export function useViewTabPanels<T>({
   onInlineCreateModeChange,
 }: V2TableFilterDrawerProps<T>) {
   const { t } = useV2Translation();
-  if (!columnToggle) return { leftPanel: null, rightPanel: undefined };
+  if (!columnToggle) return null;
 
   const visibleCols = columnToggle.columns.filter((c) => c.visible);
   const visibleKeys = visibleCols.map((c) => c.key);
 
-  const leftPanel = (
+  const columnsSection = (
     <DrawerSection
       title={t("v2.table.filterTabColumnVisibility", "Hiển thị cột")}
       count={visibleCols.length}
@@ -65,7 +65,7 @@ export function useViewTabPanels<T>({
     </DrawerSection>
   );
 
-  const rightPanel =
+  const savedSection =
     viewModes || viewCreate ? (
       <DrawerSection
         title={t("v2.table.filterTabViews", "Chế độ xem")}
@@ -148,7 +148,12 @@ export function useViewTabPanels<T>({
           </ul>
         )}
       </DrawerSection>
-    ) : undefined;
+    ) : null;
 
-  return { leftPanel, rightPanel };
+  return (
+    <div className="flex flex-col gap-4">
+      {savedSection}
+      {columnsSection}
+    </div>
+  );
 }

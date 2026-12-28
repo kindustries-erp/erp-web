@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Settings2 } from "lucide-react";
+import { ListFilter } from "lucide-react";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import {
   V2DrawerLayout,
@@ -7,73 +7,69 @@ import {
   V2StandardDrawer,
 } from "@/v2/shared/components/organisms/v2-standard-drawer";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { useV2TableState } from "../../hooks/V2StandardTable.state.hook";
+import { hasConditions, toPresetQuery } from "../../utils/v2FilterPresets";
 import {
   buildFilterDrawerActions,
   buildFilterDrawerTabs,
 } from "./V2TableFilterDrawer.actions";
-import { useFilterTabPanels } from "./V2TableFilterDrawer.filters-tab";
+import { V2TableFiltersTab } from "./V2TableFilterDrawer.filters-tab";
 import type { V2TableFilterDrawerProps } from "./V2TableFilterDrawer.type";
 import {
   V2FilterDrawerTab,
+  useV2FilterDrawerDraft,
   useV2FilterDrawerTab,
 } from "./V2TableFilterDrawer.ui.hook";
-import { useViewTabPanels } from "./V2TableFilterDrawer.views-tab";
+import { V2TableViewsTab } from "./V2TableFilterDrawer.views-tab";
 
-/** Drawer cài đặt bảng dùng chuẩn V2StandardDrawer 2-column (có collapse cột phải & preview). */
+/** Drawer lọc một cột của bảng V2: tab Bộ lọc và tab Chế độ xem (khi bật cấu hình cột). */
 export function V2TableFilterDrawer<T>(props: V2TableFilterDrawerProps<T>) {
   const { t } = useV2Translation();
-  const { panel, state, columnToggle, requestedTab } = props;
+  const {
+    panel,
+    state,
+    columnToggle,
+    requestedTab,
+    presets,
+    inlineCreateMode,
+    onInlineCreateModeChange,
+  } = props;
   const hasColumnSettings = Boolean(columnToggle);
   const { activeTab, setTab } = useV2FilterDrawerTab(
     hasColumnSettings,
     requestedTab,
   );
-  const [rightCollapsed, setRightCollapsed] = React.useState(false);
 
   React.useEffect(() => {
-    if (props.inlineCreateMode === "filter") {
-      setTab(V2FilterDrawerTab.COLUMNS);
-      setRightCollapsed(false);
-    } else if (props.inlineCreateMode === "view") {
+    if (inlineCreateMode === "filter") setTab(V2FilterDrawerTab.COLUMNS);
+    if (inlineCreateMode === "view") {
       setTab(V2FilterDrawerTab.COLUMN_VISIBILITY);
-      setRightCollapsed(false);
     }
-  }, [props.inlineCreateMode, setTab]);
+  }, [inlineCreateMode, setTab]);
 
-  const draftState = useV2TableState({ initialQuery: state.query });
-  const wasOpenRef = React.useRef(false);
-  React.useEffect(() => {
-    if (panel.open && !wasOpenRef.current) {
-      draftState.applyQuery(state.query);
-    }
-    wasOpenRef.current = panel.open;
-  }, [panel.open, state.query, draftState]);
-
-  const filterPanels = useFilterTabPanels({ ...props, state: draftState });
-  const viewPanels = useViewTabPanels({ ...props, state: draftState });
-  const isViewsTab =
-    activeTab === V2FilterDrawerTab.COLUMN_VISIBILITY && Boolean(columnToggle);
-  const activePanels = isViewsTab ? viewPanels : filterPanels;
-  const hasRightPanel = Boolean(activePanels.rightPanel);
-  const activeCount = draftState.activeFilterCount;
-  const tabs = buildFilterDrawerTabs(t, hasColumnSettings, activeCount);
+  const draft = useV2FilterDrawerDraft(panel.open, state);
+  const isViewsTab = activeTab === V2FilterDrawerTab.COLUMN_VISIBILITY;
+  const activeCount = draft.activeFilterCount;
+  const canSave =
+    Boolean(presets?.onCreate) &&
+    inlineCreateMode !== "filter" &&
+    hasConditions(toPresetQuery(draft.query));
 
   return (
     <V2StandardDrawer
       open={panel.open}
-      onClose={panel.close}
+      onClose={() => {
+        onInlineCreateModeChange?.(null);
+        panel.close();
+      }}
       floating
-      layout={
-        hasRightPanel ? V2DrawerLayout.TWO_COLUMNS : V2DrawerLayout.ONE_COLUMN
+      layout={V2DrawerLayout.ONE_COLUMN}
+      size={V2DrawerSize.SM}
+      title={
+        isViewsTab
+          ? t("v2.table.filterTabViews", "Chế độ xem")
+          : t("v2.table.filterPanelTitle", "Bộ lọc")
       }
-      size={hasRightPanel ? V2DrawerSize.LG : V2DrawerSize.SM}
-      collapsibleRightPanel={hasRightPanel}
-      isRightPanelCollapsed={rightCollapsed}
-      onRightPanelCollapseChange={setRightCollapsed}
-      stickyRightPanel
-      title={t("v2.table.tableSettings", "Cài đặt bảng")}
-      icon={<Settings2 className="h-4 w-4" />}
+      icon={<ListFilter className="h-4 w-4" />}
       titleExtra={
         !isViewsTab && activeCount > 0 ? (
           <V2Text
@@ -87,23 +83,32 @@ export function V2TableFilterDrawer<T>(props: V2TableFilterDrawerProps<T>) {
         ) : undefined
       }
       closeAriaLabel={t("v2.table.closePanel")}
-      tabs={tabs}
+      tabs={buildFilterDrawerTabs(t, hasColumnSettings, activeCount)}
       activeTabKey={activeTab}
       onTabChange={(key) => {
-        props.onInlineCreateModeChange?.(null);
+        onInlineCreateModeChange?.(null);
         setTab(key as V2FilterDrawerTab);
       }}
-      leftPanel={activePanels.leftPanel}
-      rightPanel={activePanels.rightPanel}
+      leftPanel={
+        isViewsTab ? (
+          <V2TableViewsTab {...props} />
+        ) : (
+          <V2TableFiltersTab {...props} state={draft} />
+        )
+      }
       actions={buildFilterDrawerActions({
         tab: activeTab,
         activeCount,
-        onReset: draftState.resetAll,
+        onReset: draft.resetAll,
         onClose: panel.close,
         onApply: () => {
-          state.applyQuery(draftState.query);
+          state.applyQuery(draft.query);
           panel.close();
         },
+        canSaveFilters: Boolean(presets && props.filterCreate),
+        onSave: canSave
+          ? () => onInlineCreateModeChange?.("filter")
+          : undefined,
         onResetLayout: columnToggle?.onReset,
         isCustomized: columnToggle?.isCustomized,
         t,

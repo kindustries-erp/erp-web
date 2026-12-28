@@ -1,11 +1,10 @@
 import * as React from "react";
-import { V2Button, V2Icon } from "@/v2/shared/components/atoms";
+import { V2Button, V2Icon, V2Text } from "@/v2/shared/components/atoms";
 import { SlidersHorizontal } from "@/v2/shared/components/atoms/v2-icon/icons";
 import { V2BottomSheet } from "@/v2/shared/components/molecules/v2-bottom-sheet";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import { V2TableFilterDrawerBody } from "../filterpanel/filterdrawer/V2TableFilterDrawer.body";
+import { V2TableFiltersTab } from "../filterpanel/filterdrawer/V2TableFilterDrawer.filters-tab";
 import type { V2TableFilterDrawerProps } from "../filterpanel/filterdrawer/V2TableFilterDrawer.type";
-import { V2FilterDrawerTab } from "../filterpanel/filterdrawer/V2TableFilterDrawer.ui.hook";
 import type { V2TableToolbarConfig } from "../V2StandardTable.type";
 import {
   FilterGroupSection,
@@ -113,10 +112,10 @@ export function V2TableSearchFilterSheet<T>({
 
       {hasFilterableCols && (
         <section className="flex flex-col gap-2">
-          <V2TableFilterDrawerBody
-            {...filterDrawer}
-            tab={V2FilterDrawerTab.COLUMNS}
-          />
+          <V2Text as="h3" variant="label" color="muted" weight="semibold">
+            {t("v2.table.columnFiltersSectionTitle", "Bộ lọc theo cột")}
+          </V2Text>
+          <V2TableFiltersTab {...filterDrawer} showSort touch />
         </section>
       )}
     </V2BottomSheet>

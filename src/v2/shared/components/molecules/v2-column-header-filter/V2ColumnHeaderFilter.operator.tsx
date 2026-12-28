@@ -31,12 +31,15 @@ interface Props {
   /** Giá trị đang chờ áp dụng; null khi chưa có toán tử hiệu lực */
   value?: V2OperatorFilter | null;
   onChange: (filter: V2OperatorFilter | null) => void;
+  /** Bỏ dòng tiêu đề, toán tử và giá trị nằm chung một hàng (drawer lọc) */
+  inline?: boolean;
 }
 
 export const V2OperatorFilterField: React.FC<Props> = ({
   group,
   value,
   onChange,
+  inline = false,
 }) => {
   const { t } = useV2Translation();
   const [pickerOpen, setPickerOpen] = React.useState(false);
@@ -70,21 +73,29 @@ export const V2OperatorFilterField: React.FC<Props> = ({
   const operators = getOperators(group);
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between gap-1">
-        <V2Text
-          variant="caption"
-          className="text-[10px] font-semibold uppercase tracking-wide"
-        >
-          {t("v2.table.advancedFilter", "Bộ lọc nâng cao")}
-        </V2Text>
-        <V2OperatorGuidePopover
-          group={group}
-          operators={operators}
-          label={label}
-          hint={hint}
-        />
-      </div>
+    <div
+      className={
+        inline
+          ? "grid grid-cols-1 gap-1.5 sm:grid-cols-2"
+          : "flex flex-col gap-1.5"
+      }
+    >
+      {!inline && (
+        <div className="flex items-center justify-between gap-1">
+          <V2Text
+            variant="caption"
+            className="text-[10px] font-semibold uppercase tracking-wide"
+          >
+            {t("v2.table.advancedFilter", "Bộ lọc nâng cao")}
+          </V2Text>
+          <V2OperatorGuidePopover
+            group={group}
+            operators={operators}
+            label={label}
+            hint={hint}
+          />
+        </div>
+      )}
       <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
         <PopoverTrigger asChild>
           <V2Button
