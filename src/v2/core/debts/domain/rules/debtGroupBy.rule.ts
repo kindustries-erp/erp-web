@@ -1,5 +1,6 @@
 import {
   DEBT_GROUP_BY,
+  DEBT_RECEIVABLE_GROUP_BY,
   type DebtAmounts,
   type DebtDirection,
   type DebtGroupBy,
@@ -10,11 +11,30 @@ import {
 export const DEFAULT_DEBT_GROUP_BY: DebtGroupBy = "vehicle";
 
 export const isDebtGroupBy = (value: unknown): value is DebtGroupBy =>
-  (DEBT_GROUP_BY as readonly unknown[]).includes(value);
+  (DEBT_RECEIVABLE_GROUP_BY as readonly unknown[]).includes(value);
 
 /** Đọc `groupBy` từ URL hoặc lưu trữ; giá trị lạ trả về mặc định. */
 export const parseDebtGroupBy = (value: unknown): DebtGroupBy =>
   isDebtGroupBy(value) ? value : DEFAULT_DEBT_GROUP_BY;
+
+/** Các cách gộp chọn được của một chiều nợ. */
+export const debtGroupByOptions = (
+  direction: DebtDirection,
+): readonly DebtGroupBy[] =>
+  direction === "RECEIVABLE" ? DEBT_RECEIVABLE_GROUP_BY : DEBT_GROUP_BY;
+
+/** Cách gộp áp cho một chiều nợ: cách không có ở chiều đó (theo tháng ở phải trả) thì về mặc định. */
+export const debtGroupByOf = (
+  direction: DebtDirection,
+  groupBy: DebtGroupBy,
+): DebtGroupBy =>
+  debtGroupByOptions(direction).includes(groupBy)
+    ? groupBy
+    : DEFAULT_DEBT_GROUP_BY;
+
+/** `2026-08` thành `08/2026`. */
+export const debtMonthText = (groupKey: string): string =>
+  groupKey.split("-").reverse().join("/");
 
 /** Nhóm không gắn được xe, khách hay bên công nợ: API để riêng theo phiếu với khóa `case:<id>`. */
 export const isUnassignedDebtGroupKey = (groupKey: string): boolean =>
@@ -53,6 +73,9 @@ export function debtGroupLabel(
   t: Translate,
   row: { groupBy: DebtGroupBy; groupKey: string; groupLabel: string },
 ): string {
+  if (row.groupBy === "month") {
+    return `${t("v2.debts.groupBy.month", "Tháng")} ${debtMonthText(row.groupKey)}`;
+  }
   const placeholder = debtPlaceholderPartyCode(row.groupBy, row.groupKey);
   if (placeholder) {
     return t(`v2.debts.placeholderParty.${placeholder}`, row.groupLabel);

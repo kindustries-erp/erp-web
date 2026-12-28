@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { GaragePrintHeader } from "./GaragePrintHeader";
 import { GarageExpectedProfitPrintSheet } from "./GarageExpectedProfitPrintSheet";
+import { GarageRepairOrderPrintSheet } from "./GarageRepairOrderPrintSheet";
 import { GarageRepairQuotePrintSheet } from "./GarageRepairQuotePrintSheet";
 import { GarageInsuranceSettlementPrintSheet } from "./GarageInsuranceSettlementPrintSheet";
 import {
@@ -53,6 +54,10 @@ export const OverpaidInsuranceSettlement: StoryObj = {
       header={header}
     />
   ),
+};
+
+export const RepairOrder: StoryObj = {
+  render: () => <GarageRepairOrderPrintSheet record={insuranceQuoteCase()} />,
 };
 
 export const ExpectedProfit: StoryObj = {

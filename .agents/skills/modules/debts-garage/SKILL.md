@@ -94,3 +94,12 @@ src/v2/modules/debts-garage/               # module mỏng
 - Tạo phiếu thu từ sao kê: có quyền `GARAGE_CASHFLOW` CREATE, bên trả còn nợ và dòng chưa có phiếu nào gắn (`receiptCodes` rỗng, tính cả phiếu của chính phiếu dịch vụ đang xem) thì nút là "Tạo phiếu thu" (thay nút xác nhận). Dùng chung `GarageCashflowDrawer`, không dựng form riêng: core gọi `onCreateReceipt(source, onCreated)`, module đổi sang `preset.statement` ở `pages/garage-debts-list/diagnosisReceiptDrawer.helper.ts`, lưu bằng `POST /receipts` (`createDebtDiagnosisReceipt`), xong thì chat hỏi lại. Trên điện thoại chat tạm đóng khi mở drawer và mở lại sau khi lưu.
 - Xác nhận dòng sao kê không đổi công nợ. Bỏ xác nhận phải qua `V2ConfirmModal`.
 - E2E: `bun run e2e:garage-debt-diagnosis` (9 kiểm tra; D4 tạo phiếu thu từ sao kê bằng drawer rồi hủy, phiếu hủy còn trong DB nên không chạy trên production; D6 mở chứng từ từ chat). Ngày 2026-12-26 trên `erp_greenway_production_clone_01`: 9/9 PASS.
+
+## Xem theo Tháng (2026-12-28, KINDU-6567)
+
+- Chỉ tab Phải thu có `month` (`DEBT_RECEIVABLE_GROUP_BY`, `debtGroupByOptions`). Phải trả, Tổng quan và drawer mốc dùng `debtGroupByOf("PAYABLE", groupBy)`, tức vẫn theo xe khi URL là `?groupBy=month`.
+- Cột riêng ở `core/debts/.../debtMonthTable.columns.tsx`, `tableId` riêng (`garageDebtsTableId`). Khóa nhóm `YYYY-MM`, hiện `Tháng MM/YYYY` qua `debtGroupLabel`.
+- `setGroupBy` xóa bộ lọc `receivable.*` trên URL khi vào hoặc rời Tháng (`resetV2TableUrl`): cột hai bảng khác nhau, giữ lại thì bảng rỗng.
+- `DebtGroupDrawer` theo tháng: chỉ tab Phải thu, ba thẻ Tổng phải thu / Đã thu / Còn phải thu, mặc định "Chưa thanh toán" (`scope=outstanding`). Dòng tháng không có Tạo phiếu thu.
+- Popup phiếu thu trong drawer tháng tải theo xe của phiếu (`allocationGroup`) vì API giới hạn 200 dòng mỗi nhóm.
+- Số khác bảng tháng ở trang cũ là do nguồn: trang cũ đọc `kgara_cases` và đếm cả phiếu không tính nợ, V2 đọc sổ `debts_garage`.

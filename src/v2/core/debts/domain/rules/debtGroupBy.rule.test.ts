@@ -3,6 +3,7 @@ import { lookupV2ModuleKey } from "@/v2/shared/locales";
 import "../../debts.locale";
 import {
   DEFAULT_DEBT_GROUP_BY,
+  debtGroupByOf,
   debtPartiesOf,
   debtPartyAmounts,
   isUnassignedDebtGroupKey,
@@ -110,5 +111,23 @@ describe("mã giữ chỗ của đối tượng", () => {
         groupLabel: "Gia công ngoài",
       }),
     ).toBe("Gia công ngoài");
+  });
+});
+
+describe("gộp theo tháng", () => {
+  it("chỉ có ở phải thu; phải trả về mặc định theo xe", () => {
+    expect(parseDebtGroupBy("month")).toBe("month");
+    expect(debtGroupByOf("RECEIVABLE", "month")).toBe("month");
+    expect(debtGroupByOf("PAYABLE", "month")).toBe("vehicle");
+    expect(debtGroupByOf("PAYABLE", "party")).toBe("party");
+  });
+
+  it("nhãn hiện Tháng MM/YYYY", () => {
+    const row = {
+      groupBy: "month" as const,
+      groupKey: "2026-08",
+      groupLabel: "2026-08",
+    };
+    expect(debtGroupLabel((_k, fb) => fb ?? "", row)).toBe("Tháng 08/2026");
   });
 });

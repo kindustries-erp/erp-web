@@ -29,6 +29,7 @@ export const debtsVi = {
     vehicle: "Xe",
     customer: "Khách hàng",
     party: "Đối tượng",
+    month: "Tháng",
   },
   partyColumns: {
     CUSTOMER: "Phải thu KH",

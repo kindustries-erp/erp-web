@@ -109,6 +109,7 @@ describe("buildGarageCaseRowActions", () => {
       [
         ["Báo giá sửa chữa", GarageCasePrintKind.REPAIR_QUOTE],
         ["Xuất Excel báo giá", GarageCasePrintKind.REPAIR_QUOTE_EXCEL],
+        ["Lệnh sửa chữa", GarageCasePrintKind.REPAIR_ORDER],
         ["Lợi nhuận dự kiến", GarageCasePrintKind.EXPECTED_PROFIT],
       ],
     ],
@@ -117,6 +118,7 @@ describe("buildGarageCaseRowActions", () => {
       [
         ["Báo giá sửa chữa", GarageCasePrintKind.REPAIR_QUOTE],
         ["Xuất Excel báo giá", GarageCasePrintKind.REPAIR_QUOTE_EXCEL],
+        ["Lệnh sửa chữa", GarageCasePrintKind.REPAIR_ORDER],
         ["Quyết toán lệnh", GarageCasePrintKind.INSURANCE_SETTLEMENT],
         [
           "Xuất Excel quyết toán",

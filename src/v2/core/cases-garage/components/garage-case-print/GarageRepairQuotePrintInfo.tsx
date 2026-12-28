@@ -6,6 +6,8 @@ import "./garageCasePrint.locale";
 
 /** Mỗi dòng trong ô cao 15.4pt như hàng Excel của mẫu; địa chỉ chiếm hai dòng. */
 const ROW = "flex min-h-[15.4pt] items-center";
+/** Lệnh sửa chữa chưa có SĐT thì in dòng chấm để ghi tay. */
+const PHONE_BLANK = ".".repeat(21);
 
 function Field({ label, value }: { label: string; value?: string }) {
   return (
@@ -39,13 +41,16 @@ function Pair({
 /**
  * Hai ô bo góc dưới tiêu đề: khách hàng bên trái, xe bên phải. Có `insurerName` (mẫu Quyết toán lệnh) thì
  * ô trái thêm dòng Bảo hiểm và địa chỉ chỉ chiếm một dòng để hai ô vẫn cao bằng nhau.
+ * `repairOrder` (mẫu Lệnh sửa chữa) thì bỏ Mã số thuế, thiếu SĐT thì in dòng chấm.
  */
 export function GarageRepairQuotePrintInfo({
   party,
   insurerName,
+  repairOrder = false,
 }: {
   party: GaragePrintParty;
   insurerName?: string;
+  repairOrder?: boolean;
 }) {
   const withInsurer = insurerName !== undefined;
   const { t } = useV2Translation();
@@ -70,15 +75,17 @@ export function GarageRepairQuotePrintInfo({
         <div className={ROW}>
           <Field
             label={q("customerPhone", "Điện thoại")}
-            value={party.domesticPhone}
+            value={party.domesticPhone || (repairOrder ? PHONE_BLANK : "")}
           />
         </div>
-        <div className={ROW}>
-          <Field
-            label={t("v2.garageCasePrint.common.taxCode", "Mã số thuế")}
-            value={party.taxCode}
-          />
-        </div>
+        {repairOrder ? null : (
+          <div className={ROW}>
+            <Field
+              label={t("v2.garageCasePrint.common.taxCode", "Mã số thuế")}
+              value={party.taxCode}
+            />
+          </div>
+        )}
         <Pair
           className={QUOTE_SMALL}
           offset="w-[168.9pt]"

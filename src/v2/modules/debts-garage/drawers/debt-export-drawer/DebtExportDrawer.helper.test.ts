@@ -68,4 +68,17 @@ describe("DebtExportDrawer.helper", () => {
     expect(customer).not.toContain("fields.customerNames");
     expect(customer).toContain("parties.COMMISSION_BROKER");
   });
+
+  it("theo tháng: phải thu gộp theo tháng, phải trả về theo xe", () => {
+    const filter = { groupBy: "month" as const, scope: "all" as const };
+    expect(buildDebtExportPayload("customers", filter, {})).toEqual(filter);
+    expect(
+      buildDebtExportPayload("suppliers", filter, { PAYABLE: query() }),
+    ).toMatchObject({ groupBy: "vehicle", scope: "all" });
+    const month = debtExportColumnKeys("RECEIVABLE", "month");
+    expect(month.slice(0, 2)).toEqual(["groupBy.month", "fields.caseCount"]);
+    expect(debtExportColumnKeys("PAYABLE", "month")[0]).toBe(
+      "fields.licensePlates",
+    );
+  });
 });
