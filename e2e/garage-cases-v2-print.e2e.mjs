@@ -1,6 +1,6 @@
 // E2E menu In báo giá theo trạng thái phiếu dịch vụ Garage V2 (/cases-garage). Chỉ đọc, không ghi DB.
 // Tự chọn 4 phiếu qua API: chưa hoàn thành và Hoàn thành, mỗi loại một xe bảo hiểm và một xe không bảo hiểm.
-// A. Menu: chưa hoàn thành có Báo giá sửa chữa, Xuất Excel báo giá, Lợi nhuận dự kiến; Hoàn thành (xe
+// A. Menu: chưa hoàn thành có Báo giá sửa chữa, Xuất Excel báo giá, Lệnh sửa chữa, Lợi nhuận dự kiến; Hoàn thành (xe
 //    bảo hiểm và xe thường) có thêm Quyết toán lệnh, Xuất Excel quyết toán.
 // B. Báo giá xe không bảo hiểm: mẫu hai nhóm hạng mục, số tiền bằng chữ.
 // C. Báo giá xe bảo hiểm: có KHTT/BHTT, dịch vụ trên phụ tùng dưới, tổng BH trả khớp API; Excel cùng mẫu.
@@ -160,6 +160,7 @@ try {
   const LABELS = [
     "Báo giá sửa chữa",
     "Xuất Excel báo giá",
+    "Lệnh sửa chữa",
     "Quyết toán lệnh",
     "Xuất Excel quyết toán",
     "Lợi nhuận dự kiến",
@@ -219,11 +220,17 @@ try {
   const DONE = [
     "Báo giá sửa chữa",
     "Xuất Excel báo giá",
+    "Lệnh sửa chữa",
     "Quyết toán lệnh",
     "Xuất Excel quyết toán",
     "Lợi nhuận dự kiến",
   ];
-  const OPEN = ["Báo giá sửa chữa", "Xuất Excel báo giá", "Lợi nhuận dự kiến"];
+  const OPEN = [
+    "Báo giá sửa chữa",
+    "Xuất Excel báo giá",
+    "Lệnh sửa chữa",
+    "Lợi nhuận dự kiến",
+  ];
 
   await checkMenu("A1 chưa hoàn thành, xe thường", openPlain, OPEN);
   if (openPlain) {
@@ -239,6 +246,20 @@ try {
         /VẬT TƯ PHỤ TÙNG/i.test(text) &&
         /bằng chữ/i.test(text) &&
         !text.includes("BHTT"),
+    );
+  }
+
+  if (openPlain) {
+    const text = await printKind(
+      "Lệnh sửa chữa",
+      "garage-repair-order-print-sheet",
+      "repair-order",
+    );
+    check(
+      "B2 Lệnh sửa chữa: có KTV, Ghi chú, không có tổng tiền",
+      ["Lệnh sửa chữa", openPlain.caseCode, "KTV", "Ghi chú"].every((v) =>
+        text.includes(v),
+      ) && !/bằng chữ/i.test(text),
     );
   }
 

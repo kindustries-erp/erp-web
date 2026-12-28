@@ -342,3 +342,16 @@ describe("useGarageCasePrint Quyết toán lệnh", () => {
     },
   );
 });
+
+describe("useGarageCasePrint Lệnh sửa chữa", () => {
+  it("in luôn theo hạng mục thực làm, không hỏi bộ dòng, khung in dựng đúng mẫu", () => {
+    handlePrint.mockClear();
+    const saved = { ...printCase(), separateInvoiceLines: true };
+    const { result } = renderHook(() => useGarageCasePrint(saved));
+    act(() => result.current.print(GarageCasePrintKind.REPAIR_ORDER));
+    expect(result.current.lineSetChoice.choice).toBeNull();
+    expect(handlePrint).toHaveBeenCalledTimes(1);
+    render(<GarageCasePrintFrame printer={result.current} />);
+    expect(screen.getByTestId("garage-repair-order-print-sheet")).toBeTruthy();
+  });
+});

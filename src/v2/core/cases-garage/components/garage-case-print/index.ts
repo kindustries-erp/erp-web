@@ -4,6 +4,7 @@ export * from "./garageCasePrint.locale";
 export * from "./garageCasePrintPayment.helper";
 export * from "./GaragePrintHeader";
 export * from "./GarageRepairQuotePrintSheet";
+export * from "./GarageRepairOrderPrintSheet";
 export * from "./GarageExpectedProfitPrintSheet";
 export * from "./garageCaseInvoicePrint.helper";
 export * from "./garageInsuranceSettlementPrint.helper";

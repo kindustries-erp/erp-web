@@ -486,7 +486,8 @@ Cùng cơ chế với "Xuất Excel hóa đơn": tạo job nền → tiến đ�
 
 ## Menu In báo giá theo trạng thái và mẫu báo giá xe bảo hiểm (2026-12-22, KINDU-5916)
 - Mục menu lấy ở một chỗ: `garageCasePrintKinds({ status, insurance, editing })` (`garage-case-print/garageCasePrintMenu.helper.ts`), dùng cho drawer (`buildGarageCaseDrawerPrintItems`) và menu dòng (`GarageCasesTable.print-action.tsx`).
-  - Mọi trạng thái (đổi 2026-12-24): Báo giá sửa chữa, Xuất Excel báo giá, Lợi nhuận dự kiến.
+  - Mọi trạng thái (đổi 2026-12-24): Báo giá sửa chữa, Xuất Excel báo giá, Lệnh sửa chữa, Lợi nhuận dự kiến.
+  - Lệnh sửa chữa (`REPAIR_ORDER`, `GarageRepairOrderPrintSheet`, 2026-12-28): bản giao xưởng, mọi loại xe cùng mẫu, in được từ bản nháp, luôn lấy hạng mục thực làm (không hỏi bộ dòng hóa đơn). Không in giá; cột Đơn giá, KTV, Ghi chú để trống ghi tay; không có đầu công ty và Mã số thuế.
   - Hoàn thành (`COMPLETED`, danh sách hiện nhãn "Kết thúc") có thêm Quyết toán lệnh và Xuất Excel quyết toán (mọi xe).
   - Xuất Excel quyết toán (`INSURANCE_SETTLEMENT_EXCEL`): `casesApi.exportInsuranceSettlement` → `GET :id/export/insurance-settlement`, file `QuyetToanLenh_<số lệnh>[_HoaDon].xlsx`, server dựng cùng bố cục bản in. Kiểm loại Excel bằng `isGarageCasePrintExcel(kind)`. Đầu công ty cố định ở hai nơi: `garagePrintCompany.config.ts` (web) và `insurance-settlement-company.config.ts` (API); đổi thì sửa cả hai.
   - Đang nhập (chưa lưu): bỏ Excel. Lợi nhuận dự kiến có khi đang sửa phiếu đã tạo (lưu rồi mới in), không có khi tạo mới. Hết mục thì ẩn cả menu.
