@@ -41,11 +41,13 @@ const Demo = ({
   optionsState = READY,
   initialSelected = [],
   label = "Mã phiếu",
+  monthOnly = false,
 }: {
   valueType?: ColumnValueType;
   optionsState?: V2FilterOptionsState;
   initialSelected?: string[];
   label?: string;
+  monthOnly?: boolean;
 }) => {
   const [sort, setSort] = useState(TableSortState.NONE);
   const [selected, setSelected] = useState(initialSelected);
@@ -57,6 +59,7 @@ const Demo = ({
       columnKey="demo"
       label={label}
       valueType={valueType}
+      monthOnly={monthOnly}
       sort={sort}
       onSortChange={setSort}
       selected={selected}
@@ -84,6 +87,9 @@ export const NumberColumn = () => (
 );
 export const DateColumn = () => (
   <Demo valueType={ColumnValueType.DATE} label="Ngày HĐ" />
+);
+export const MonthColumn = () => (
+  <Demo valueType={ColumnValueType.DATE} label="Kỳ" monthOnly />
 );
 export const Status = () => (
   <Demo valueType={ColumnValueType.STATUS} label="Trạng thái" />

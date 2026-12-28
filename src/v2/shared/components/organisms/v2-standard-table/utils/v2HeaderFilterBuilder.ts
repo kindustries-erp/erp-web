@@ -34,6 +34,11 @@ export const headerFilter = Object.assign(
     build(label, ColumnValueType.TEXT, options),
   {
     date: (label: string) => build(label, ColumnValueType.DATE),
+    /** Cột ngày lọc theo tháng và năm: khoảng gửi đi là trọn tháng. */
+    month: (label: string): V2HeaderFilterResult => ({
+      label,
+      filter: { valueType: ColumnValueType.DATE, monthOnly: true },
+    }),
     amount: (label: string, options?: V2HeaderFilterOptions) =>
       build(label, ColumnValueType.NUMBER, {
         formatOptionLabel: formatAmountOptionLabel,

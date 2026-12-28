@@ -111,6 +111,7 @@ function V2TableHeaderCellInner<T>({
         onOptionsSearchChange={filters.onOptionsSearchChange}
         formatOptionLabel={formatOptionLabel}
         quickPresets={spec.quickPresets}
+        monthOnly={spec.monthOnly}
         {...linkedFilterProps(spec, query, state.setColumnFilter)}
         align={column.align}
       />

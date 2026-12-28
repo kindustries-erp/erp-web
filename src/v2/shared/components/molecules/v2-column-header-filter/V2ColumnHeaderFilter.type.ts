@@ -68,6 +68,8 @@ export interface V2ColumnHeaderFilterProps {
   onOperatorChange: (filter: V2OperatorFilter | null) => void;
   dateRange?: V2DateRange;
   onDateRangeChange: (range: V2DateRange | null) => void;
+  /** Cột ngày chỉ chọn theo tháng và năm; khoảng ngày gửi đi là trọn tháng */
+  monthOnly?: boolean;
   /** Xóa toàn bộ bộ lọc của riêng cột này */
   onClear: () => void;
   /** Ẩn nhanh cột hiện tại từ popover header */
