@@ -1,7 +1,11 @@
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useExportJobHistory } from "@/v2/core/export-jobs";
-import type { DebtDirection, DebtListFilter } from "@/v2/core/debts";
+import {
+  debtGroupByOf,
+  type DebtDirection,
+  type DebtListFilter,
+} from "@/v2/core/debts";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
@@ -46,7 +50,13 @@ export function useDebtExportDrawer(
   const filterSummaryRows = [
     {
       label: t("v2.debts.groupBy.label"),
-      value: t(`v2.debts.groupBy.${filter.groupBy}`),
+      value: [
+        ...new Set(
+          DEBT_EXPORT_DIRECTIONS[kind].map((d) =>
+            t(`v2.debts.groupBy.${debtGroupByOf(d, filter.groupBy)}`),
+          ),
+        ),
+      ].join(" / "),
     },
     {
       label: t("v2.debts.scopeTitle"),
