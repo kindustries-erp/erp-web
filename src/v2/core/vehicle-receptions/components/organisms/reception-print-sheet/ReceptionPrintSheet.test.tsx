@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
+import { PRINT_FLOW_CSS } from "@/v2/shared/constants";
 import "../../../vehicle-receptions.locale";
 import {
   CheckResult,
@@ -78,6 +79,13 @@ describe("ReceptionPrintSheet (mẫu Excel)", () => {
     expect(
       screen.queryByText(/Hình ảnh tình trạng xe/),
     ).not.toBeInTheDocument();
+  });
+
+  it("mở khóa chiều cao khi in để trang giao xe và trang ảnh không bị cắt", () => {
+    render(<ReceptionPrintSheet detail={receptionDetail({})} photoSrcs={{}} />);
+    expect(
+      screen.getByTestId("reception-print-sheet").querySelector("style"),
+    ).toHaveTextContent(PRINT_FLOW_CSS);
   });
 
   it("đèn cảnh báo chỉ in icon kèm ô tick; mã lạ in tên", () => {

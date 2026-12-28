@@ -6,6 +6,7 @@ import { GarageRepairQuotePrintSheet } from "./GarageRepairQuotePrintSheet";
 import { GarageInsuranceSettlementPrintSheet } from "./GarageInsuranceSettlementPrintSheet";
 import {
   insuranceQuoteCase,
+  overpaidInsuranceCase,
   printCase,
   settlementCase,
 } from "./mocks/garageCasePrint.fixture";
@@ -32,6 +33,62 @@ describe("GarageRepairQuotePrintSheet", () => {
     expect(lines).toHaveTextContent("0%");
     expect(container).toHaveTextContent("Năm triệu tám trăm tám mươi hai");
     expect(screen.getByText("Nguyễn Văn A")).toBeTruthy();
+  });
+});
+
+/** Nhãn đầu dòng → các ô còn lại của bảng chia theo bên trả. */
+const splitRow = (label: string) => {
+  const cell = within(screen.getByTestId("print-settlement-split")).queryByText(
+    label,
+  );
+  return cell
+    ? [...cell.closest("tr")!.querySelectorAll("td")]
+        .slice(1)
+        .map((td) => td.textContent)
+    : null;
+};
+
+describe("Đã TT, Còn phải TT, Thu dư", () => {
+  it("báo giá xe thường: thu quá thì còn lại 0 và có dòng Thu dư; đủ thì bỏ dòng", () => {
+    const { rerender } = render(
+      <GarageRepairQuotePrintSheet
+        record={printCase({ paidAmount: 5_903_600 })}
+      />,
+    );
+    const totals = screen.getByTestId("print-quote-totals");
+    expect(totals).toHaveTextContent("Còn phải TT:0");
+    expect(totals).toHaveTextContent("Thu dư:21,600");
+    rerender(
+      <GarageRepairQuotePrintSheet
+        record={printCase({ paidAmount: 5_882_000 })}
+      />,
+    );
+    expect(screen.queryByText("Thu dư:")).toBeNull();
+  });
+
+  it("báo giá xe bảo hiểm và quyết toán lệnh tách theo từng bên", () => {
+    const record = overpaidInsuranceCase();
+    const { unmount } = render(<GarageRepairQuotePrintSheet record={record} />);
+    expect(splitRow("Đã TT")).toEqual(["0", "2,105,100", "0", "2,105,100"]);
+    unmount();
+    render(<GarageInsuranceSettlementPrintSheet record={record} />);
+    expect(splitRow("Còn phải TT")).toEqual([
+      "0",
+      "0",
+      "6.605.900",
+      "6.605.900",
+    ]);
+    expect(splitRow("Thu dư")).toEqual(["0", "260.000", "0", "260.000"]);
+  });
+
+  it("đã thu mà sổ không dùng được: cột từng bên in gạch", () => {
+    render(
+      <GarageInsuranceSettlementPrintSheet
+        record={{ ...overpaidInsuranceCase(), payerCollection: null }}
+      />,
+    );
+    expect(splitRow("Đã TT")).toEqual(["0", "—", "—", "2.105.100"]);
+    expect(splitRow("Thu dư")).toBeNull();
   });
 });
 

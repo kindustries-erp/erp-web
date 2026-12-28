@@ -1,5 +1,9 @@
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { formatPrintNumber } from "./garageCasePrint.helper";
+import {
+  hasGarageOverPayment,
+  type GaragePrintPayment,
+} from "./garageCasePrintPayment.helper";
 import type {
   GarageInsuranceSettlementPrintModel,
   GarageSettlementPartyAmounts,
@@ -11,6 +15,10 @@ import {
 } from "./garageRepairQuotePrint.style";
 import "./garageCasePrint.locale";
 
+/** Nội bộ không có phiếu thu riêng nên luôn bằng 0. */
+const NO_PAYMENT: GaragePrintPayment = { paid: 0, remaining: 0, over: 0 };
+/** Không biết chắc bên nào đã trả thì in gạch, không in số đoán. */
+const UNKNOWN = "—";
 const SPLIT_CELL = `${QUOTE_CELL} text-center font-bold italic`;
 const SPLIT_LABEL = `${QUOTE_CELL} pr-[3pt] text-right font-bold italic`;
 
@@ -26,6 +34,7 @@ function Cols({ widths }: { widths: number[] }) {
 
 export interface GarageInsuranceSettlementPrintTotalsProps {
   split: GarageInsuranceSettlementPrintModel["split"];
+  payments: GarageInsuranceSettlementPrintModel["payments"];
   advisorName: string;
   /** Độ rộng 5 cột bảng chia; mặc định theo mẫu Quyết toán lệnh. */
   widths?: number[];
@@ -33,9 +42,10 @@ export interface GarageInsuranceSettlementPrintTotalsProps {
   format?: (value: number) => string;
 }
 
-/** Dưới bảng hạng mục: bảng chia theo bên trả và hai ô chữ ký (dùng chung Quyết toán lệnh, Báo giá bảo hiểm). */
+/** Dưới bảng hạng mục: bảng chia theo bên trả (phải trả, đã trả, còn lại, thu dư khi có) và hai ô chữ ký (dùng chung Quyết toán lệnh, Báo giá bảo hiểm). */
 export function GarageInsuranceSettlementPrintTotals({
   split,
+  payments,
   advisorName,
   widths = SETTLEMENT_SPLIT_WIDTHS,
   format = formatPrintNumber,
@@ -49,17 +59,34 @@ export function GarageInsuranceSettlementPrintTotals({
     split.insurer,
     split.total,
   ];
-  const splitRows: [string, keyof GarageSettlementPartyAmounts][] = [
-    [s("split.amount", "Thành tiền"), "preTax"],
-    [s("split.tax", "Thuế"), "tax"],
-    [s("split.grandTotal", "Tổng cộng"), "afterTax"],
+  const paid = [
+    NO_PAYMENT,
+    payments.customer,
+    payments.insurer,
+    payments.total,
   ];
+  const q = (key: string, fallback: string) =>
+    t(`v2.garageCasePrint.quote.${key}`, fallback);
+  const due = (key: keyof GarageSettlementPartyAmounts) =>
+    parties.map((party) => party[key]);
+  const payment = (key: keyof GaragePrintPayment) =>
+    paid.map((party) => party?.[key] ?? null);
+  const splitRows: [string, (number | null)[]][] = [
+    [s("split.amount", "Thành tiền"), due("preTax")],
+    [s("split.tax", "Thuế"), due("tax")],
+    [s("split.grandTotal", "Tổng cộng"), due("afterTax")],
+    [q("paid", "Đã TT"), payment("paid")],
+    [q("remaining", "Còn phải TT"), payment("remaining")],
+  ];
+  if (hasGarageOverPayment(payments.total))
+    splitRows.push([q("over", "Thu dư"), payment("over")]);
   const signers: [string, string][] = [
     [s("signCustomer", "KHÁCH HÀNG"), ""],
     [s("signAdvisor", "CỐ VẤN DỊCH VỤ"), advisorName],
   ];
   return (
-    <>
+    // Bảng chia và chữ ký luôn cùng trang, không để riêng chữ ký sang trang sau.
+    <div className="break-inside-avoid">
       <table
         className="mt-[10pt] table-fixed border-collapse"
         data-testid="print-settlement-split"
@@ -81,12 +108,12 @@ export function GarageInsuranceSettlementPrintTotals({
           </tr>
         </thead>
         <tbody>
-          {splitRows.map(([label, key]) => (
-            <tr key={key}>
+          {splitRows.map(([label, values]) => (
+            <tr key={label}>
               <td className={SPLIT_LABEL}>{label}</td>
-              {parties.map((party, index) => (
+              {values.map((value, index) => (
                 <td key={index} className={SPLIT_CELL}>
-                  {format(Math.round(party[key]))}
+                  {value === null ? UNKNOWN : format(Math.round(value))}
                 </td>
               ))}
             </tr>
@@ -104,6 +131,6 @@ export function GarageInsuranceSettlementPrintTotals({
           </div>
         ))}
       </div>
-    </>
+    </div>
   );
 }

@@ -123,13 +123,16 @@ export const GarageExpectedProfitPrintSheet = React.forwardRef<
         group={model.parts}
         withCost
       />
-      <GarageExpectedProfitPrintTotals totals={model.totals} />
-      <div className="mt-3 grid grid-cols-4 gap-2 text-center">
-        {signers.map((label) => (
-          <p key={label} className="min-h-20 font-bold">
-            {label}
-          </p>
-        ))}
+      {/* Tổng tiền và chữ ký luôn cùng trang. */}
+      <div className="break-inside-avoid">
+        <GarageExpectedProfitPrintTotals totals={model.totals} />
+        <div className="mt-3 grid grid-cols-4 gap-2 text-center">
+          {signers.map((label) => (
+            <p key={label} className="min-h-20 font-bold">
+              {label}
+            </p>
+          ))}
+        </div>
       </div>
     </div>
   );

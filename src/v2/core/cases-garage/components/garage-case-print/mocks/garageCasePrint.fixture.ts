@@ -154,3 +154,24 @@ export const insuranceQuoteCase = (
       preTaxAmount: 7_825_000,
     }),
   });
+
+/** Khách phải trả 1.845.100, đã trả dư 260.000; bảo hiểm chưa trả 6.605.900. */
+export const overpaidInsuranceCase = (): GarageCaseDetail => ({
+  ...insuranceQuoteCase(),
+  status: "COMPLETED",
+  paidAmount: 2_105_100,
+  payerCollection: {
+    customer: {
+      due: 1_845_100,
+      paid: 2_105_100,
+      outstanding: 0,
+      overCollected: 260_000,
+    },
+    insurer: {
+      due: 6_605_900,
+      paid: 0,
+      outstanding: 6_605_900,
+      overCollected: 0,
+    },
+  },
+});

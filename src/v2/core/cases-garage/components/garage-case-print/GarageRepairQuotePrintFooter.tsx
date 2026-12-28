@@ -4,6 +4,7 @@ import {
   formatQuotePrintNumber,
   type GarageRepairQuotePrintModel,
 } from "./garageCasePrint.helper";
+import { hasGarageOverPayment } from "./garageCasePrintPayment.helper";
 import { QUOTE_BOX, QUOTE_SMALL } from "./garageRepairQuotePrint.style";
 import "./garageCasePrint.locale";
 
@@ -15,7 +16,7 @@ export interface GarageRepairQuotePrintFooterProps {
 }
 
 /** Chiều cao từng dòng tổng tiền theo mẫu (pt); mẫu không chia đều. */
-const TOTAL_ROW_HEIGHTS = [12.2, 12.2, 13, 13.2, 10.4, 12.3];
+const TOTAL_ROW_HEIGHTS = [12.2, 12.2, 13, 13.2, 10.4, 12.3, 12.3];
 /** Ba ô chữ ký đặt theo tâm cột của mẫu (không chia đều). */
 const SIGN_GRID = "grid grid-cols-[182pt_145pt_1fr] text-center";
 
@@ -36,6 +37,8 @@ export function GarageRepairQuotePrintFooter({
     [q("paid", "Đã TT"), totals.paid, true],
     [q("remaining", "Còn phải TT"), totals.remaining, true],
   ];
+  if (hasGarageOverPayment(totals))
+    rows.push([q("over", "Thu dư"), totals.over, true]);
   const note = completionNote?.trim();
   const signers = [
     q("signAdvisor", "CỐ VẤN DỊCH VỤ"),
