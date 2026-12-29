@@ -269,7 +269,7 @@ try {
   await flow.shot(page, "A", "fill", [
     [
       null,
-      "Mở Garage, Tiền & công nợ, Kế toán Garage, tab Thu chi, bấm Tạo phiếu",
+      "Mở Garage, Tiền & công nợ, Thu chi & công nợ, tab Thu chi, bấm Tạo phiếu",
     ],
     [amount, "Nhập 2.100.000"],
     [method, "Chọn Tiền mặt"],

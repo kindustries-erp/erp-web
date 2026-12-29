@@ -1,11 +1,12 @@
 ---
 name: debts-garage
-description: Module tri thức Công nợ Garage V2 trong erp-web gồm lõi src/v2/core/debts (kiểu, rule tuổi nợ/mốc/gộp/phạm vi, KPI, mốc thời gian, top list, cột bảng nhóm và phiếu, bộ lọc Còn nợ/Tất cả) và module src/v2/modules/debts-garage (route /garage-debts-v2 chỉ admin, API /api/v2/debts-garage, tab Tổng quan/Phải thu/Phải trả gộp theo xe, drawer nhóm hai chiều, drawer phiếu theo mốc, tạo phiếu thu, xuất Excel nền). Đọc trước khi sửa công nợ garage V2 hoặc dùng lại lõi debts.
+description: Module tri thức Công nợ Garage V2 trong erp-web gồm lõi src/v2/core/debts (kiểu, rule tuổi nợ/mốc/gộp/phạm vi, KPI, mốc thời gian, top list, cột bảng nhóm và phiếu, bộ lọc Còn nợ/Tất cả) và module src/v2/modules/debts-garage (route /garage-debts-v2 chỉ admin, API /api/v2/cashflow-garage/debts, tab Tổng quan/Phải thu/Phải trả gộp theo xe, drawer nhóm hai chiều, drawer phiếu theo mốc, tạo phiếu thu, xuất Excel nền). Đọc trước khi sửa công nợ garage V2 hoặc dùng lại lõi debts.
 ---
 
 # Công nợ Garage V2 - Frontend (`erp-web`)
 
 ## 1. Phạm vi
+- Cập nhật 2026-12-29 (KINDU-6679): trang chứa đổi tên "Thu chi & công nợ" (EN "Cash & debts"), URL và quyền giữ nguyên; các ghi chú "Kế toán Garage" bên dưới là tên cũ. Có cột và bộ lọc Hóa đơn, xem mục "Tình trạng hóa đơn". Công nợ sổ cái 131/331 là tab `ledger`, xem mục "Tab Đối chiếu sổ cái".
 - Cập nhật 2026-12-27 (KINDU-4960): Tổng quan có hàng thẻ `DebtExcessGrid` (Thu dư, Chi dư, Chi vượt phần NCC) giữa ba thẻ tổng và Tuổi nợ. Số lấy từ `summary.overCollected/overPaid/supplierExcess` và `…Count`; API chưa trả thì ẩn cả hàng, bằng 0 thì thẻ hiện nhưng không bấm được. Bấm thẻ mở `DebtExcessDrawer`, gọi `overview/excess/:kind/cases`. Drawer chỉ để xem, không chuyển phần chi vượt sang hoa hồng.
 - Cập nhật 2026-12-23 (KINDU-6044): trang chứa đổi tên "Kế toán Garage"; chip hai tab hiện "Công nợ phải thu", "Công nợ phải trả" (ghi đè ở composition `GarageCashflowDebtsPage`, khóa `receivable`/`payable` và nhãn trong module không đổi). Test và E2E tìm chip theo tên mới.
 - Cập nhật 2026-12-13 (KINDU-4329, KINDU-4336, KINDU-4355, KINDU-4360, KINDU-4365, KINDU-4372): bảng Phải thu/Phải trả (`buildDebtGroupColumns`, `DebtCustomerCell`, `DebtVehicleCell`, `DebtVehicleInfoCell`) hiển thị Tên + Mã khách hàng (`customerCodes`, kèm badge `accountKey` nếu khác `MAIN`), cột Xe có icon `Car` trước biển số + Số khung (`chassisNumbers`) và thêm cột `Hãng / Dòng xe` (`vehicleInfo`: `vehicleBrandNames` + `vehicleModelNames`); filter cột Xe qua `g.vehicle_filter` (`Biển số (Số khung)`), cột `Hãng / Dòng xe` qua `g.vehicle_info_filter` (`Hãng (Dòng)`), cột Khách hàng qua `g.customer_filter` (`Tên (Mã)`); độ rộng cột mặc định: Xe `150` (`groupBy=vehicle`) / `130` (`licensePlates`), `Hãng / Dòng xe` `150`, Khách hàng `210`, Đối tượng `210`.
@@ -103,3 +104,17 @@ src/v2/modules/debts-garage/               # module mỏng
 - `DebtGroupDrawer` theo tháng: chỉ tab Phải thu, ba thẻ Tổng phải thu / Đã thu / Còn phải thu, mặc định "Chưa thanh toán" (`scope=outstanding`). Dòng tháng không có Tạo phiếu thu.
 - Popup phiếu thu trong drawer tháng tải theo xe của phiếu (`allocationGroup`) vì API giới hạn 200 dòng mỗi nhóm.
 - Số khác bảng tháng ở trang cũ là do nguồn: trang cũ đọc `kgara_cases` và đếm cả phiếu không tính nợ, V2 đọc sổ `debts_garage`.
+
+## Tình trạng hóa đơn (2026-12-29, KINDU-6679)
+
+- Cột `invoiceStatus` ("Hóa đơn") đứng ngay sau Tổng phải thu / phải trả ở mọi cách xem, bảng phiếu trong drawer nhóm và Excel. Cột ở `core/debts/.../debtTable.invoice.tsx`: `debtInvoiceColumn`, `withDebtInvoiceColumn`. Dòng tổng cộng `invoiceMissing` (`summary.apiKey` vì khóa cột khác khóa tổng).
+- Số lấy từ API, web không tự tính. Cấn hóa đơn không giảm công nợ; cấn, gỡ vẫn làm ở tab Tài chính của phiếu.
+- Vật tư kho ở Phải trả ghi "Theo dõi ở đơn mua".
+- `useCanReadDebtInvoices`: thiếu `INVOICES:READ` thì ẩn cột. Quyền hóa đơn giới hạn theo chi nhánh cũng ẩn, vì API chỉ trả số khi lọc đúng chi nhánh đó.
+
+## Tab Đối chiếu sổ cái (2026-12-29, KINDU-6679)
+
+- Khóa `ledger`, cuối thanh tab của `/cashflow-garage`, chỉ hiện khi có `INVOICE_DEBTS:READ` và `INVOICES:READ`. Ghép ở `v2/app/composition/GarageLedgerDebtsTab.tsx` bằng `InvoiceDebtsPanel` của module `invoice-debts`, khóa chi nhánh PQ01 qua `InvoiceDebtsBranchContext`. Phần đang xem nằm ở URL `ledger.view`.
+- Menu Garage ẩn mục "Công nợ" với người có `GARAGE_CASHFLOW:READ`; URL cũ `/invoice-debts-finance?branch=PQ01` vẫn mở được. Đào Trí không đổi.
+- Không cộng số tab này với công nợ theo phiếu: một bên đọc bút toán 131/331, một bên đọc `debts_garage`.
+- E2E: `bun run e2e:garage-debts-invoice-status` (18 kiểm tra, có ghi và tự dọn, ra trang lưu đồ).

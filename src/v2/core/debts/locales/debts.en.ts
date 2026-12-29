@@ -45,6 +45,20 @@ export const debtsEn: typeof debtsVi = {
     SUPPLIER: "Supplier",
     COMMISSION_BROKER: "Commission",
   },
+  invoice: {
+    column: "Invoice",
+    has: "Invoiced",
+    missing: "Invoice shortfall",
+    stockHint: "Tracked on purchase orders",
+    status: {
+      NONE: "No invoice",
+      LINKED: "Linked, not allocated",
+      PARTIAL: "Partly invoiced",
+      FULL: "Fully invoiced",
+      NOT_REQUIRED: "Not required",
+      REVIEW: "Needs review",
+    },
+  },
   scopeTitle: "Show",
   scope: {
     outstanding: "Outstanding",

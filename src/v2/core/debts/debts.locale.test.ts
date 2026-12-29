@@ -3,7 +3,10 @@ import { lookupV2ModuleKey, walkV2Dictionary } from "@/v2/shared/locales";
 import "./debts.locale";
 import { debtsEn } from "./locales/debts.en";
 import { debtsVi } from "./locales/debts.vi";
-import { DEBT_GROUP_BY } from "./domain/types/debtGroup.types";
+import {
+  DEBT_GROUP_BY,
+  DEBT_INVOICE_STATUSES,
+} from "./domain/types/debtGroup.types";
 import {
   DEBT_AGING_HORIZONS,
   DEBT_EXCESS_KINDS,
@@ -35,6 +38,12 @@ describe("debts locale", () => {
       expect(debtsVi.excess.kinds[k]).toBeTruthy();
       expect(debtsVi.excess.hints[k]).toBeTruthy();
     });
+  });
+
+  it("có nhãn cho mọi tình trạng hóa đơn", () => {
+    DEBT_INVOICE_STATUSES.forEach((k) =>
+      expect(debtsVi.invoice.status[k]).toBeTruthy(),
+    );
   });
 
   it("có nhãn cho mọi cách gộp, nhóm tuổi nợ và mốc", () => {

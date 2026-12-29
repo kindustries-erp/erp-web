@@ -47,6 +47,8 @@ export interface V2ColumnSummary<T> {
   variant: V2SubtotalVariant;
   /** Nhãn hiển thị nếu variant === 'label', ví dụ "Tổng cộng:" */
   label?: string;
+  /** Khóa tổng của API khi khác khóa cột (ví dụ cột lọc theo tình trạng nhưng tổng là số tiền); kèm `accessor` */
+  apiKey?: string;
   /** Lấy số để cộng; mặc định đọc theo `key` của cột (hỗ trợ "a.b") */
   accessor?: (row: T) => unknown;
   /**

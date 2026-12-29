@@ -130,4 +130,15 @@ const branchItems = (branch: string): BranchNavItems => {
 };
 
 export const DAO_TRI_BRANCH_NAV = branchItems(DAO_TRI_BRANCH);
-export const GARAGE_BRANCH_NAV = branchItems(GARAGE_BRANCH);
+
+const garageItems = branchItems(GARAGE_BRANCH);
+
+/** Garage: công nợ sổ cái đã là tab "Đối chiếu sổ cái" của Thu chi & công nợ, chỉ giữ mục riêng cho người không mở được trang đó. */
+export const GARAGE_BRANCH_NAV: BranchNavItems = {
+  ...garageItems,
+  money: garageItems.money.map((def) =>
+    def.id === buildV2BranchNavId(GARAGE_BRANCH, "invoice-debts-finance")
+      ? { ...def, hiddenWhen: read(V2ErpResource.GARAGE_CASHFLOW) }
+      : def,
+  ),
+};

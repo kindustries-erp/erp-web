@@ -7,6 +7,8 @@ registerV2ModuleLocale("invoiceDebts", {
     title: "Công nợ",
     description:
       "Công nợ phải thu, phải trả theo đối tác trên sổ cái 131/331, gồm cả khoản không hóa đơn; đối chiếu với hóa đơn",
+    panelHint:
+      "Số trên sổ cái 131/331, để kế toán đối chiếu. Công nợ theo phiếu xem ở hai tab Công nợ.",
     empty: "Không có dữ liệu",
     search: "Tìm theo tên hoặc mã số thuế",
     listLoadError: "Không thể tải danh sách",
@@ -140,6 +142,8 @@ registerV2ModuleLocale("invoiceDebts", {
     title: "Debts",
     description:
       "Receivables and payables by partner from ledger accounts 131/331, including amounts without invoices; reconciled with invoices",
+    panelHint:
+      "General ledger 131/331 balances, for reconciliation. For debts by service case, use the two debt tabs.",
     empty: "No data",
     search: "Search by name or tax code",
     listLoadError: "Unable to load the list",

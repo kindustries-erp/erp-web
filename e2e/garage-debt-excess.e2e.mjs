@@ -90,7 +90,7 @@ try {
   await mask(page);
   await card.scrollIntoViewIfNeeded();
   await flow.shot(page, "A", "cards", [
-    [null, "Mở Garage, Tiền & công nợ, Kế toán Garage, tab Tổng quan"],
+    [null, "Mở Garage, Tiền & công nợ, Thu chi & công nợ, tab Tổng quan"],
     [card, "Bấm thẻ Chi vượt phần NCC"],
   ]);
   await card.click();

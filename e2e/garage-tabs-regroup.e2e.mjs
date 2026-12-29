@@ -39,8 +39,9 @@ const shot = (name) =>
   page.screenshot({ path: `${SHOTS}gtr-${name}.png` }).catch(() => {});
 const search = () => new URL(page.url()).search;
 const params = () => new URL(page.url()).searchParams;
+// "Thu chi" không được khớp tab trang "Thu chi & công nợ" trên thanh tab của shell.
 const chip = (label) =>
-  page.getByRole("tab", { name: new RegExp(`^\\s*${label}`) }).first();
+  page.getByRole("tab", { name: new RegExp(`^\\s*${label}(?! &)`) }).first();
 const visible = async (locator) => {
   try {
     await locator.waitFor({ state: "visible", timeout: 8000 });
@@ -180,7 +181,7 @@ await step(
   },
 );
 
-// ---------- B. Kế toán Garage ----------
+// ---------- B. Thu chi & công nợ ----------
 await step("B1 chip thu chi và công nợ", async () => {
   await openPage("/cashflow-garage");
   const names = [
@@ -189,19 +190,21 @@ await step("B1 chip thu chi và công nợ", async () => {
     "Công nợ phải thu",
     "Công nợ phải trả",
     "Chi phí vận hành",
+    "Đối chiếu sổ cái",
   ];
   const found = await Promise.all(names.map((n) => visible(chip(n))));
-  check("B1 5 chip", found.every(Boolean), found.join());
+  check("B1 đủ 6 chip", found.every(Boolean), found.join());
   const order = await page.getByRole("tab").allInnerTexts();
-  const at = (name) => order.findIndex((text) => text.trim().startsWith(name));
+  const at = (name) =>
+    order.findIndex((text) => new RegExp(`^\\s*${name}(?! &)`).test(text));
   check(
-    "B1a thứ tự: Tổng quan, Thu chi, công nợ, rồi Chi phí vận hành",
+    "B1a thứ tự: Tổng quan, Thu chi, công nợ, Chi phí vận hành, rồi Đối chiếu sổ cái",
     names.every((name, i) => i === 0 || at(name) > at(names[i - 1])),
     order.map((text) => text.trim().split("\n")[0]).join(" | "),
   );
   check(
-    "B1c tiêu đề trang là Kế toán Garage",
-    await visible(page.getByRole("heading", { name: "Kế toán Garage" })),
+    "B1c tiêu đề trang là Thu chi & công nợ",
+    await visible(page.getByRole("heading", { name: "Thu chi & công nợ" })),
   );
   check(
     "B1b mặc định mở Thu chi (có nút tạo phiếu)",
@@ -596,7 +599,7 @@ await step("G2 Mua hàng Garage: tab Tổng quan đứng đầu", async () => {
     search(),
   );
 });
-await step("G3 Kế toán Garage: tab Chi phí vận hành", async () => {
+await step("G3 Thu chi & công nợ: tab Chi phí vận hành", async () => {
   await openPage("/cashflow-garage?tab=opex");
   check(
     "G3a tab Chi phí vận hành mở bảng chi phí, có nút Thêm chi phí và Xuất Excel",
@@ -627,11 +630,11 @@ await step("G4 URL cũ /garage-opex chuyển về tab mới", async () => {
     page.url(),
   );
   check(
-    "G4b menu Garage không còn mục Chi phí vận hành Garage riêng, có mục Kế toán Garage",
+    "G4b menu Garage không còn mục Chi phí vận hành Garage riêng, có mục Thu chi & công nợ",
     (await page
       .getByText("Chi phí vận hành Garage", { exact: true })
       .locator("visible=true")
-      .count()) === 0 && (await visible(menu("Kế toán Garage"))),
+      .count()) === 0 && (await visible(menu("Thu chi & công nợ"))),
   );
 });
 

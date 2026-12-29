@@ -500,7 +500,7 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
       if (canReadGarageCashflow) {
         items.push({
           id: "cashflow-garage",
-          label: t("nav.items.garageCashflow", "Kế toán Garage"),
+          label: t("nav.items.garageCashflow", "Thu chi & công nợ"),
           icon: Wallet,
           href: "/cashflow-garage",
         });
@@ -540,7 +540,7 @@ export function useV2AdaptedNavSections(): V2SidebarSectionData[] {
           href: "/garage-opex-legacy",
         });
       }
-      // Chi phí vận hành đã là tab của Kế toán Garage; chỉ giữ mục riêng cho người không mở được trang đó.
+      // Chi phí vận hành đã là tab của Thu chi & công nợ; chỉ giữ mục riêng cho người không mở được trang đó.
       if (canReadGarageOpex && !canReadGarageCashflow) {
         items.push({
           id: "garage-opex",
