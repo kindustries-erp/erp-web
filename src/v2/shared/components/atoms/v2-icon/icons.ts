@@ -92,6 +92,7 @@ export {
   ArrowRight,
   ArrowUp,
   ArrowDown,
+  ArrowUpDown,
   ArrowDownAZ,
   ArrowUpAZ,
   ArrowDown01,

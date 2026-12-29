@@ -95,3 +95,11 @@ export interface V2ColumnHeaderFilterPanelProps extends V2ColumnHeaderFilterProp
   /** Tự động commit mỗi lần chọn (dùng trong drawer lọc, ẩn nút Áp dụng riêng của card) */
   autoCommit?: boolean;
 }
+
+export interface V2ColumnFilterCompactPanelProps extends Omit<
+  V2ColumnHeaderFilterPanelProps,
+  "isActive" | "onClose" | "autoCommit" | "onHideColumn" | "searchInputRef"
+> {
+  /** Hiện nút sắp xếp; dùng trên mobile vì ở đó không có tiêu đề cột */
+  showSort?: boolean;
+}

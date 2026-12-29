@@ -12,7 +12,7 @@ Hợp đồng API: skill API `garage-customers` mục 0.
 - **Module** `src/v2/modules/garage-customers/`: `garageCustomers.config.ts` (`tableId` `v2-garage-customer-profiles-table`, key cache `v2-garage-customer-profiles`, quyền `V2ErpResource.GARAGE_CUSTOMERS`), `pages/GarageCustomersPage` (+ `.hook`), locale `v2.garageCustomerProfiles.*`.
 - **Core** `src/v2/core/garage-customers/` (khóa `v2.garageCustomers.*`, `v2.garageCustomersPage.*`):
   - `api/`: `garageCustomersApi` (`/api/v2/garage-customers`), `garageCustomerDocumentsApi` (phiếu dịch vụ qua `/api/v2/cases-garage/by-garage-customer/:id`, phiếu tiếp nhận qua `/api/v2/vehicle-receptions-garage?customerId=`), keys, query, mutation.
-  - `domain/`: record, form, enum `GarageCustomerType` (`INDIVIDUAL` | `COMPANY` | `INSURER` | `SUPPLIER` | `INTERNAL` | `OUTSOURCE`, khớp API; `isCompanyCustomer` = mọi loại trừ `INDIVIDUAL`), `validateGarageCustomerForm` (tên bắt buộc, đủ 9 số; CCCD 12 số và MST 10 số hoặc `10-3` không bắt buộc, chỉ kiểm field của đúng loại khách).
+  - `domain/`: record, form, enum `GarageCustomerType` (`INDIVIDUAL` | `COMPANY` | `INSURER` | `SUPPLIER` | `INTERNAL` | `OUTSOURCE`, khớp API; `isCompanyCustomer` = mọi loại trừ `INDIVIDUAL`), `validateGarageCustomerForm` (tên bắt buộc, đủ 9 số; CCCD 12 số và MST 10 số hoặc `10-3` không bắt buộc, CCCD chỉ kiểm với cá nhân, MST kiểm với mọi loại).
   - `components/molecules/customer-phone-field`: `CustomerPhoneField`, `CustomerPhoneInput`, `useCustomerPhoneField`; `hooks/useCustomerPhoneSearch`.
   - `components/organisms/`: cột bảng và view, form, xe, phiếu tiếp nhận, phiếu dịch vụ, công nợ.
   - `drawers/GarageCustomerDrawer`: tab `info`, `vehicles`, `history`, `debt`; tạo mới chỉ có `info`; `onCreated`, `onOpenCase`.
@@ -20,8 +20,8 @@ Hợp đồng API: skill API `garage-customers` mục 0.
 
 ## 1a. Loại khách: cá nhân và công ty
 
-- Form drawer có ô chọn `V2RadioCardGroup` (inline) ở đầu. Cá nhân hiện CCCD và Ngày sinh. Các loại tổ chức (Công ty, Bảo hiểm, Nhà cung cấp, Nội bộ, Gia công ngoài) hiện Mã số thuế, nhãn tên đổi thành "Tên công ty".
-- `toGarageCustomerPayload` gửi `customerType` và gửi null cho field của loại kia. API cũng tự xóa, nên hai phía khớp nhau.
+- Form drawer có ô chọn `V2RadioCardGroup` (inline) ở đầu. Mọi loại đều có Mã số thuế (cá nhân từ 2026-12-28). Cá nhân hiện thêm CCCD và Ngày sinh. Các loại tổ chức (Công ty, Bảo hiểm, Nhà cung cấp, Nội bộ, Gia công ngoài) không có CCCD và Ngày sinh, nhãn tên đổi thành "Tên công ty".
+- `toGarageCustomerPayload` gửi `customerType`; loại tổ chức gửi null cho CCCD và ngày sinh, MST luôn gửi. API cũng tự xóa, nên hai phía khớp nhau.
 - CCCD và MST duy nhất phía API; trùng thì API trả 409 kèm mã khách và drawer hiện toast lỗi đó.
 - Bảng: cột `customerType` (badge, lọc `headerFilter.select`) và cột `identityNumber`. View `overview` hiện Loại khách, view `all` hiện đủ cột.
 

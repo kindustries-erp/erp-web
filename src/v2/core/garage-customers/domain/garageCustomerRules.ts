@@ -22,7 +22,7 @@ export const IDENTITY_NUMBER_PATTERN = /^\d{12}$/;
 /** MST 10 số, hoặc 10 số kèm `-` và 3 số của chi nhánh. */
 export const TAX_CODE_PATTERN = /^\d{10}(-\d{3})?$/;
 
-/** Lỗi theo field của form khách; rỗng là hợp lệ. CCCD và MST không bắt buộc, chỉ kiểm field của đúng loại khách. */
+/** Lỗi theo field của form khách; rỗng là hợp lệ. CCCD và MST không bắt buộc; CCCD chỉ kiểm với cá nhân, MST kiểm với mọi loại. */
 export function validateGarageCustomerForm(
   f: GarageCustomerFormValue,
 ): Partial<Record<GarageCustomerFormErrorField, GarageCustomerFormError>> {
@@ -37,7 +37,7 @@ export function validateGarageCustomerForm(
   const taxCode = f.taxCode.trim();
   if (!company && identity && !IDENTITY_NUMBER_PATTERN.test(identity))
     errors.identityNumber = GarageCustomerFormError.IDENTITY_INVALID;
-  if (company && taxCode && !TAX_CODE_PATTERN.test(taxCode))
+  if (taxCode && !TAX_CODE_PATTERN.test(taxCode))
     errors.taxCode = GarageCustomerFormError.TAX_CODE_INVALID;
   return errors;
 }

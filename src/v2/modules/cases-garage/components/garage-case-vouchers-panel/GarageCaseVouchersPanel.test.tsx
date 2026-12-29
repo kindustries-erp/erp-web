@@ -83,6 +83,36 @@ describe("GarageCaseVouchersPanel", () => {
     ).toBeInTheDocument();
   });
 
+  it("có danh sách khoản: thu gọn, bỏ phiếu đã hiện, giữ phiếu có phần không trừ nợ", () => {
+    const share = { amount: 400, otherAmount: 100, otherNote: "Phí gửi xe" };
+    setList({
+      data: {
+        items: [
+          voucher,
+          { ...voucher, id: "v2", voucherCode: "PT-02" },
+          { ...voucher, id: "v3", voucherCode: "PT-03", caseShare: share },
+        ],
+      },
+      isPending: false,
+      error: null,
+    });
+    render(
+      <GarageCaseVouchersPanel
+        caseId="c1"
+        context={context}
+        settledVoucherIds={new Set(["v1", "v3"])}
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: /Tạo phiếu thu\/chi/ }),
+    ).toBeInTheDocument();
+    if (!screen.queryByText("PT-02"))
+      fireEvent.click(screen.getByText("Phiếu thu chi khác"));
+    expect(screen.getByText("PT-02")).toBeInTheDocument();
+    expect(screen.getByText("PT-03")).toBeInTheDocument();
+    expect(screen.queryByText("PT-01")).toBeNull();
+  });
+
   it("không có quyền hoặc chưa có phiếu dịch vụ thì không có nút", () => {
     can.mockReturnValue(false);
     const { rerender } = render(
@@ -96,6 +126,37 @@ describe("GarageCaseVouchersPanel", () => {
     expect(
       screen.queryByRole("button", { name: /Tạo phiếu thu\/chi/ }),
     ).not.toBeInTheDocument();
+  });
+
+  it("có danh sách khoản: nút Khoản khác, chỉ lập phiếu chi không trừ nợ", () => {
+    render(
+      <GarageCaseVouchersPanel
+        caseId="c1"
+        context={context}
+        scope={{ canReceive: false, hiddenContents: ["13. Khác"] }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Khoản khác" }));
+    expect(
+      screen.getByText(/chỉ lập phiếu chi không trừ công nợ/),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("radio", { name: /^Thu/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Lưu phiếu" }));
+    expect(create).not.toHaveBeenCalled();
+    expect(screen.getAllByText("Bắt buộc nhập")).toHaveLength(2);
+  });
+
+  it("xe chưa hoàn thành: vẫn thu tạm ứng được ở Khoản khác", () => {
+    render(
+      <GarageCaseVouchersPanel
+        caseId="c1"
+        context={context}
+        scope={{ canReceive: true, hiddenContents: [] }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Khoản khác" }));
+    expect(screen.getByRole("radio", { name: /^Thu/ })).toBeChecked();
+    expect(screen.queryByText(/chỉ lập phiếu chi/)).toBeNull();
   });
 
   it("đang tải thì chưa hiện; lỗi tải thì báo lỗi", () => {
@@ -136,7 +197,7 @@ describe("GarageCaseVouchersPanel", () => {
       }),
     );
 
-    callbacks.onCreated?.({ voucherCode: "PT-02" } as never, []);
+    callbacks.onCreated?.({ voucherCode: "PT-02" } as never, [], []);
     await waitFor(() =>
       expect(screen.queryByText("Tạo phiếu thu chi")).not.toBeInTheDocument(),
     );
@@ -149,15 +210,19 @@ describe("GarageCaseVouchersPanel", () => {
     render(<GarageCaseVouchersPanel caseId="c1" context={context} />);
     fireEvent.click(screen.getByRole("button", { name: /Tạo phiếu thu\/chi/ }));
     act(() =>
-      callbacks.onCreated?.({ voucherCode: "PT-03" } as never, [
-        {
-          ref: { type: "DEBT_GARAGE", id: "d1", code: "SC-1 - Anh Minh" },
-          total: 100,
-          used: 0,
-          adding: 40,
-          remaining: 60,
-        },
-      ]),
+      callbacks.onCreated?.(
+        { voucherCode: "PT-03" } as never,
+        [
+          {
+            ref: { type: "DEBT_GARAGE", id: "d1", code: "SC-1 - Anh Minh" },
+            total: 100,
+            used: 0,
+            adding: 40,
+            remaining: 60,
+          },
+        ],
+        [],
+      ),
     );
     expect(
       await screen.findByTestId("garage-voucher-balances"),

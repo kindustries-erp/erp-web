@@ -41,9 +41,11 @@ export const garageCashflowStatementApi = {
       url: url(id, "management-link"),
       body: { managementVoucherId },
     }),
-  unlink: (id: string) =>
+  /** `dryRun`: chỉ tính những gì sẽ bị gỡ, không ghi. */
+  unlink: (id: string, dryRun = false) =>
     flowRequest<GarageCashflowRow>({
       url: url(id, "management-link"),
       method: "DELETE",
+      ...(dryRun ? { body: { dryRun } } : {}),
     }),
 };

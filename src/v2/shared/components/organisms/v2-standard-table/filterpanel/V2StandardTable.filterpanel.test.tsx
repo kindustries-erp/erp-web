@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { V2StandardTableDesktop } from "../desktop/V2StandardTable.desktop";
 import {
   demoFetchOptions,
+  memoryStorage,
   mockViewport,
   renderTable,
 } from "../mocks/V2StandardTable.fixture";
@@ -13,7 +14,15 @@ const withPanel = (
   extra: Partial<V2TableToolbarConfig> = {},
 ): V2TableToolbarConfig => ({ filterPanel, ...extra });
 
-const panel = () => screen.queryByRole("dialog", { name: /Cài đặt bảng/i });
+const panel = () => screen.queryByRole("dialog", { name: /^Bộ lọc/ });
+
+const rowTitles = (p: HTMLElement) =>
+  Array.from(p.querySelectorAll('[id^="filter-card-"][data-active]')).map(
+    (row) => row.querySelector("button")?.textContent,
+  );
+const summaryOf = (p: HTMLElement, key: string) =>
+  p.querySelector(`#filter-card-${key} [data-testid="filter-row-summary"]`)
+    ?.textContent;
 
 describe("V2StandardTable filter panel", () => {
   beforeEach(() => {
@@ -58,20 +67,38 @@ describe("V2StandardTable filter panel", () => {
     expect(panel()).toBeNull();
   });
 
-  it("liệt kê card cho mọi cột có filter và tìm cột thu hẹp danh sách", () => {
+  it("liệt kê cột theo thứ tự bảng, không nhóm theo kiểu; tìm cột thu hẹp danh sách", () => {
     renderTable(V2StandardTableDesktop, {
       toolbar: withPanel({ defaultOpen: true }),
     });
     const p = panel() as HTMLElement;
-    expect(within(p).getByText("Bộ lọc theo cột (4)")).toBeInTheDocument();
+    expect(rowTitles(p)).toEqual(["Mã", "Tên", "Số lượng", "Ngày"]);
+    expect(within(p).queryByText("Văn bản")).toBeNull();
     fireEvent.change(within(p).getByLabelText("Tìm cột cần lọc..."), {
       target: { value: "ngày" },
     });
-    expect(within(p).getByText("Bộ lọc theo cột (1)")).toBeInTheDocument();
+    expect(rowTitles(p)).toEqual(["Ngày"]);
     fireEvent.change(within(p).getByLabelText("Tìm cột cần lọc..."), {
       target: { value: "zzz" },
     });
     expect(within(p).getByText("Không có cột phù hợp")).toBeInTheDocument();
+  });
+
+  it("người dùng đổi thứ tự cột thì danh sách lọc đổi theo", () => {
+    renderTable(V2StandardTableDesktop, {
+      preferencesStorage: memoryStorage({
+        order: ["createdAt", "code", "name", "qty"],
+        visibility: {},
+        sizing: {},
+      }),
+      toolbar: withPanel({ defaultOpen: true }),
+    });
+    expect(rowTitles(panel() as HTMLElement)).toEqual([
+      "Ngày",
+      "Mã",
+      "Tên",
+      "Số lượng",
+    ]);
   });
 
   it("chỉ card đang mở mới gọi fetchOptions, mở card khác thì đóng card cũ", async () => {
@@ -80,12 +107,12 @@ describe("V2StandardTable filter panel", () => {
     });
     expect(demoFetchOptions).not.toHaveBeenCalled();
     const p = panel() as HTMLElement;
-    fireEvent.click(within(p).getByRole("button", { name: /Mã/ }));
+    fireEvent.click(within(p).getByRole("button", { name: /^Mã/ }));
     await waitFor(() => expect(demoFetchOptions).toHaveBeenCalled());
     const calls = vi.mocked(demoFetchOptions).mock.calls;
     expect(calls.every(([params]) => params.columnKey === "code")).toBe(true);
     fireEvent.click(within(p).getByRole("button", { name: /^Tên/ }));
-    expect(within(p).getByRole("button", { name: /Mã/ })).toHaveAttribute(
+    expect(within(p).getByRole("button", { name: /^Mã/ })).toHaveAttribute(
       "aria-expanded",
       "false",
     );
@@ -95,14 +122,14 @@ describe("V2StandardTable filter panel", () => {
     );
   });
 
-  it("áp dụng lọc trong card: cập nhật draft chip, commit khi bấm Áp dụng ở footer, gỡ chip và xóa tất cả", async () => {
+  it("lọc trong dòng: giá trị hiện ngay trên dòng, gỡ được, chỉ ghi lên bảng khi bấm Áp dụng", async () => {
     const onQueryChange = vi.fn();
     renderTable(V2StandardTableDesktop, {
       onQueryChange,
       toolbar: withPanel({ defaultOpen: true }),
     });
     const p = panel() as HTMLElement;
-    fireEvent.click(within(p).getByRole("button", { name: /Mã/ }));
+    fireEvent.click(within(p).getByRole("button", { name: /^Mã/ }));
     const option = await within(p).findByText("HD-001");
     fireEvent.click(option);
     await waitFor(() =>
@@ -110,19 +137,14 @@ describe("V2StandardTable filter panel", () => {
         "(1)",
       ),
     );
-    expect(within(p).getByText("Đang lọc (1)")).toBeInTheDocument();
+    expect(summaryOf(p, "code")).toBe("HD-001");
+    expect(onQueryChange).not.toHaveBeenCalled();
 
-    fireEvent.click(
-      within(p).getAllByRole("button", { name: "Gỡ bộ lọc: Mã" })[0],
-    );
-    await waitFor(() =>
-      expect(within(p).queryByText("Đang lọc (1)")).toBeNull(),
-    );
+    fireEvent.click(within(p).getByRole("button", { name: "Gỡ bộ lọc: Mã" }));
+    await waitFor(() => expect(summaryOf(p, "code")).toBe(""));
 
     fireEvent.click(option);
-    await waitFor(() =>
-      expect(within(p).getByText("Đang lọc (1)")).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(summaryOf(p, "code")).toBe("HD-001"));
     fireEvent.click(within(p).getByRole("button", { name: "Áp dụng" }));
     await waitFor(() =>
       expect(onQueryChange).toHaveBeenLastCalledWith(
@@ -146,12 +168,50 @@ describe("V2StandardTable filter panel", () => {
     expect(within(p).getByTestId("filter-drawer-count")).toHaveTextContent(
       "(2)",
     );
-    fireEvent.click(
-      within(p).getByRole("button", { name: "Xóa tất cả bộ lọc" }),
-    );
+    fireEvent.click(within(p).getByRole("button", { name: "Xóa tất cả" }));
     await waitFor(() =>
       expect(within(p).queryByTestId("filter-drawer-count")).toBeNull(),
     );
+  });
+
+  it("sắp xếp trên dòng: chỉ một cột, không mở dòng, bảng đổi khi bấm Áp dụng, Xóa tất cả giữ nguyên", async () => {
+    const onQueryChange = vi.fn();
+    renderTable(V2StandardTableDesktop, {
+      onQueryChange,
+      initialQuery: { pageSize: 20, columnFilters: { code: ["HD-001"] } },
+      toolbar: withPanel({ defaultOpen: true }),
+    });
+    const p = panel() as HTMLElement;
+    const sortBtn = (label: string) =>
+      within(p).getByRole("button", {
+        name: new RegExp(`^Sắp xếp: ${label}`),
+      });
+    fireEvent.click(sortBtn("Ngày"));
+    fireEvent.click(sortBtn("Số lượng"));
+    fireEvent.click(sortBtn("Số lượng"));
+    expect(sortBtn("Ngày")).toHaveAccessibleName("Sắp xếp: Ngày");
+    expect(sortBtn("Số lượng")).toHaveAccessibleName(
+      "Sắp xếp: Số lượng (Lớn → nhỏ)",
+    );
+    expect(p.querySelector('[aria-expanded="true"]')).toBeNull();
+    expect(onQueryChange).not.toHaveBeenCalled();
+
+    fireEvent.click(within(p).getByRole("button", { name: "Xóa tất cả" }));
+    fireEvent.click(within(p).getByRole("button", { name: "Áp dụng" }));
+    await waitFor(() =>
+      expect(onQueryChange).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          columnFilters: {},
+          sorts: [{ columnKey: "qty", direction: "desc" }],
+        }),
+      ),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Bộ lọc" }));
+    expect(
+      within(panel() as HTMLElement).getByRole("button", {
+        name: "Sắp xếp: Số lượng (Lớn → nhỏ)",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("extraContent hiện trên danh sách cột", () => {
@@ -169,16 +229,15 @@ describe("V2StandardTable filter drawer", () => {
   beforeEach(() => mockViewport(false));
   afterEach(() => vi.restoreAllMocks());
 
-  it("có section Bộ lọc đã lưu ngay trong tab Bộ lọc; chưa có preset thì hiện gợi ý tạo", () => {
+  it("chưa có bộ lọc đã lưu thì không hiện hàng Đã lưu; nút Lưu bộ lọc khóa khi chưa có điều kiện", () => {
     renderTable(V2StandardTableDesktop, {
       toolbar: withPanel({ defaultOpen: true }),
     });
     const p = panel() as HTMLElement;
+    expect(within(p).queryByText("Đã lưu")).toBeNull();
     expect(
-      within(p).getByText(
-        "Chưa có bộ lọc đã lưu. Bấm 'Tạo bộ lọc mới' để lưu điều kiện lọc hiện tại.",
-      ),
-    ).toBeInTheDocument();
+      within(p).getByRole("button", { name: "Lưu bộ lọc" }),
+    ).toBeDisabled();
   });
 
   it("nút Xóa tất cả bộ lọc bị vô hiệu khi chưa có điều kiện", () => {
@@ -187,11 +246,11 @@ describe("V2StandardTable filter drawer", () => {
     });
     const p = panel() as HTMLElement;
     expect(
-      within(p).getByRole("button", { name: "Xóa tất cả bộ lọc" }),
+      within(p).getByRole("button", { name: "Xóa tất cả" }),
     ).toBeDisabled();
   });
 
-  it("chỉ có 2 tab Bộ lọc và Chế độ xem; tạo bộ lọc mới chặn lưu khi chưa có điều kiện", () => {
+  it("chỉ có 2 tab Bộ lọc và Chế độ xem; đổi tab thì đổi tiêu đề", () => {
     renderTable(V2StandardTableDesktop, {
       toolbar: withPanel(
         { defaultOpen: true },
@@ -217,16 +276,9 @@ describe("V2StandardTable filter drawer", () => {
     expect(
       within(p).getByRole("tab", { name: "Chế độ xem" }),
     ).toBeInTheDocument();
-    fireEvent.click(within(p).getByRole("button", { name: "Tạo bộ lọc mới" }));
+    fireEvent.click(within(p).getByRole("tab", { name: "Chế độ xem" }));
     expect(
-      within(p).getByText("Chọn ít nhất một điều kiện lọc bên dưới rồi lưu"),
-    ).toBeInTheDocument();
-    fireEvent.change(within(p).getByPlaceholderText("Nhập tên bộ lọc"), {
-      target: { value: "Bộ lọc test" },
-    });
-    fireEvent.click(within(p).getByRole("button", { name: "Lưu bộ lọc" }));
-    expect(
-      within(p).getByText("Thêm ít nhất một điều kiện lọc để lưu"),
+      screen.getByRole("dialog", { name: /^Chế độ xem/ }),
     ).toBeInTheDocument();
   });
 

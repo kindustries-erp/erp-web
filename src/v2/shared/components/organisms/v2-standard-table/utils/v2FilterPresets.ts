@@ -76,6 +76,7 @@ export const isSameConditions = (
 
 /**
  * Bộ lọc tùy chỉnh đang khớp với điều kiện hiện tại của bảng (cùng nhóm, cùng điều kiện).
+ * Bảng không có nhóm lọc thì chỉ so điều kiện.
  * Bộ lọc không có điều kiện không bao giờ khớp, để không trùng mục có sẵn.
  */
 export const findMatchingPreset = (
@@ -86,6 +87,6 @@ export const findMatchingPreset = (
   presets.find(
     (preset) =>
       hasConditions(preset.query) &&
-      preset.groupKey === activeGroupKey &&
+      (activeGroupKey === undefined || preset.groupKey === activeGroupKey) &&
       isSameConditions(preset.query, current),
   );

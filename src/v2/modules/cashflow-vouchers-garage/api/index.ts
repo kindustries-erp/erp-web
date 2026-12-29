@@ -10,6 +10,7 @@ export * from "./queries/garageCashflowKeys";
 export * from "./queries/useGarageCashflowQueries";
 export * from "./queries/useGarageCashflowDebtLinesQueries";
 export * from "./queries/useGarageCashflowStatementQueries";
+export * from "./queries/useGarageVoucherImpactQueries";
 export * from "./mutations/useGarageCashflowMutations";
 export * from "./mutations/useGarageCashflowStatementMutations";
 export type * from "./dtos/garageCashflow.dto";

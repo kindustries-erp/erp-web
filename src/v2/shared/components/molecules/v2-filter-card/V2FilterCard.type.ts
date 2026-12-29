@@ -14,3 +14,17 @@ export interface V2FilterCardProps {
   children: React.ReactNode;
   className?: string;
 }
+
+export interface V2FilterRowProps extends Omit<
+  V2FilterCardProps,
+  "valueType" | "active"
+> {
+  /** Tóm tắt điều kiện đang lọc; có giá trị thì dòng được coi là đang lọc */
+  summary?: string;
+  /** Gỡ điều kiện của cột ngay trên dòng, không cần mở */
+  onClear?: () => void;
+  /** Nút phụ rộng 28px nằm trên dòng, trước mũi tên mở (ví dụ sắp xếp) */
+  action?: React.ReactNode;
+  /** Dòng cao 44px cho màn hình cảm ứng */
+  touch?: boolean;
+}

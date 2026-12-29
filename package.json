@@ -111,6 +111,8 @@
     "e2e:garage-cashflow-rules": "node e2e/garage-cashflow-rules.e2e.mjs",
     "e2e:garage-voucher-statement-link": "node e2e/garage-voucher-statement-link.e2e.mjs",
     "e2e:garage-debt-excess": "node e2e/garage-debt-excess.e2e.mjs",
+    "e2e:garage-case-settlement": "node e2e/garage-case-settlement.e2e.mjs",
+    "e2e:garage-cashflow-one-rule": "node e2e/garage-cashflow-one-rule.e2e.mjs",
     "e2e:garage-case-print-payment": "node e2e/garage-case-print-payment.e2e.mjs",
     "e2e:garage-debts-v2": "node e2e/garage-debts-v2.e2e.mjs",
     "e2e:garage-payment-progress": "node e2e/garage-payment-progress.e2e.mjs",
@@ -143,7 +145,8 @@
     "e2e:posting-flow-finance": "node e2e/posting-flow-finance.e2e.mjs",
     "e2e:classification-accounts-v2": "node e2e/classification-accounts-v2.e2e.mjs",
     "e2e:role-templates-menu": "node e2e/role-templates-menu.e2e.mjs",
-    "e2e:spreadsheet-personal": "node e2e/spreadsheet-personal.e2e.mjs"
+    "e2e:spreadsheet-personal": "node e2e/spreadsheet-personal.e2e.mjs",
+    "e2e:v2-filter-drawer": "node e2e/v2-filter-drawer.e2e.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

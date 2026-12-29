@@ -5,6 +5,10 @@ import { DrawerSection } from "@/v2/shared/components/molecules";
 import { V2ConfirmModal } from "@/v2/shared/components/molecules/v2-confirm-modal";
 import "../../garageCashflow.locale";
 import type { GarageCashflowRow } from "../../api";
+import {
+  GarageVoucherImpact,
+  isImpactBlocking,
+} from "../garage-voucher-impact";
 import { GarageCashflowStatementLinkContent } from "./GarageCashflowStatementLink.content";
 import { useGarageCashflowStatementLink } from "./GarageCashflowStatementLink.hook";
 import { GarageCashflowStatementPicker } from "./GarageCashflowStatementPicker";
@@ -50,16 +54,22 @@ export const GarageCashflowStatementLink: React.FC<
         open={ctl.confirming}
         onOpenChange={(open) => !open && ctl.cancelUnlink()}
         title={k("unlinkConfirm.title")}
-        message={[
-          k("unlinkConfirm.message", { code: voucher.voucherCode }),
-          data?.affectsPosting && k("unlinkConfirm.posting"),
-        ]
-          .filter(Boolean)
-          .join(" ")}
+        message={
+          <GarageVoucherImpact
+            message={[
+              k("unlinkConfirm.message", { code: voucher.voucherCode }),
+              data?.affectsPosting && k("unlinkConfirm.posting"),
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            impact={ctl.impact}
+          />
+        }
         confirmLabel={k("unlinkConfirm.confirm")}
         cancelLabel={k("unlinkConfirm.cancel")}
         variant="warning"
         isLoading={ctl.unlinking}
+        confirmDisabled={isImpactBlocking(ctl.impact)}
         className="z-[700]"
         overlayClassName="z-[699]"
         onConfirm={() => void ctl.unlinkLine()}

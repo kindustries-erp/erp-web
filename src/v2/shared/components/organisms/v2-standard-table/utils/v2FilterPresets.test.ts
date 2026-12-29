@@ -78,6 +78,7 @@ describe("v2FilterPresets", () => {
       "p2",
     );
     expect(findMatchingPreset(presets, { q: "PO" }, "all")).toBeUndefined();
+    expect(findMatchingPreset(presets, { q: "PO" }, undefined)).toBeDefined();
   });
 
   it("bộ lọc chỉ có nền (không điều kiện) không bao giờ khớp", () => {

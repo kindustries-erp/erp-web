@@ -1,40 +1,36 @@
-import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
+import { flowRequest } from "@/v2/shared/api/flowResult";
 import type {
   CaseLinkInvoiceItem,
   CaseLinkInvoicesResult,
   CaseUnlinkInvoiceResult,
 } from "../domain/caseWrites.type";
 
-import { branchHeaders } from "./garageRequest";
-
 const BASE = "/api/v2/cases-garage";
 
-/** Gắn, gỡ hóa đơn liên kết của phiếu. Hóa đơn đã gắn thì backend bỏ qua (`skippedInvoiceIds`). */
+/**
+ * Gắn, gỡ hóa đơn liên kết của phiếu, gửi kèm `Idempotency-Key`. Hóa đơn đã gắn thì backend bỏ qua
+ * (`skippedInvoiceIds`).
+ */
 export const caseLinkedInvoicesApi = {
   link: async (
     caseId: string,
     items: CaseLinkInvoiceItem[],
-    branchId?: string,
-  ): Promise<CaseLinkInvoicesResult> => {
-    const { data } = await v2HttpClient.post<{ data: CaseLinkInvoicesResult }>(
-      `${BASE}/${caseId}/linked-invoices`,
-      { items },
-      branchHeaders(branchId),
-    );
-    return data.data;
-  },
+  ): Promise<CaseLinkInvoicesResult> =>
+    (
+      await flowRequest<CaseLinkInvoicesResult>({
+        url: `${BASE}/${caseId}/linked-invoices`,
+        body: { items },
+      })
+    ).data,
 
   unlink: async (
     caseId: string,
     linkedId: string,
-    branchId?: string,
-  ): Promise<CaseUnlinkInvoiceResult> => {
-    const { data } = await v2HttpClient.delete<{
-      data: CaseUnlinkInvoiceResult;
-    }>(
-      `${BASE}/${caseId}/linked-invoices/${linkedId}`,
-      branchHeaders(branchId),
-    );
-    return data.data;
-  },
+  ): Promise<CaseUnlinkInvoiceResult> =>
+    (
+      await flowRequest<CaseUnlinkInvoiceResult>({
+        url: `${BASE}/${caseId}/linked-invoices/${linkedId}`,
+        method: "DELETE",
+      })
+    ).data,
 };

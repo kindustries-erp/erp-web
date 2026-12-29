@@ -35,7 +35,15 @@ describe("GarageCustomerInfoView", () => {
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     expect(screen.getByText("Cá nhân")).toBeInTheDocument();
     expect(screen.getByText("CCCD")).toBeInTheDocument();
-    expect(screen.queryByText("Mã số thuế")).not.toBeInTheDocument();
+  });
+
+  it("individual shows the tax code next to CCCD", () => {
+    render(
+      <GarageCustomerInfoView record={{ ...record, taxCode: "0312345678" }} />,
+    );
+    expect(screen.getByText("Mã số thuế")).toBeInTheDocument();
+    expect(screen.getByText("0312345678")).toBeInTheDocument();
+    expect(screen.getByText("CCCD")).toBeInTheDocument();
   });
 
   it("company shows tax code and hides CCCD and birth date", () => {
@@ -82,7 +90,7 @@ describe("GarageCustomerFormSection", () => {
     expect(setField).toHaveBeenCalledWith("name", "An");
   });
 
-  it("individual shows CCCD and birth date; switching type reports the change", () => {
+  it("individual shows CCCD, tax code and birth date; switching type reports the change", () => {
     const setField = vi.fn();
     render(
       <GarageCustomerFormSection
@@ -92,7 +100,11 @@ describe("GarageCustomerFormSection", () => {
       />,
     );
     expect(screen.getByLabelText("CCCD")).toBeInTheDocument();
-    expect(screen.queryByLabelText("Mã số thuế")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Mã số thuế"), {
+      target: { value: "0312345678" },
+    });
+    expect(setField).toHaveBeenCalledWith("taxCode", "0312345678");
+    expect(screen.getByLabelText("Ngày sinh")).toBeInTheDocument();
     expect(screen.getByText("CCCD cần đủ 12 số")).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("CCCD"), {

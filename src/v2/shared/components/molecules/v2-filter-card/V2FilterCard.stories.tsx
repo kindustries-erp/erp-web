@@ -2,6 +2,7 @@ import type { Meta } from "@storybook/react";
 import React, { useState } from "react";
 import { ColumnValueType } from "@/v2/shared/types/v2-table";
 import { V2FilterCard } from "./V2FilterCard";
+import { V2FilterRow } from "./V2FilterRow";
 
 const meta: Meta<typeof V2FilterCard> = {
   title: "Components/Molecules/V2FilterCard",
@@ -65,6 +66,33 @@ export const ByType = () => {
           <Body />
         </V2FilterCard>
       ))}
+    </div>
+  );
+};
+
+export const FlatRows = () => {
+  const [open, setOpen] = useState<string | null>("status");
+  const [status, setStatus] = useState("Chờ duyệt");
+  return (
+    <div className="divide-y divide-border-light border-y border-border-light">
+      <V2FilterRow
+        columnKey="code"
+        title="Số đề nghị"
+        open={open === "code"}
+        onOpenChange={(o) => setOpen(o ? "code" : null)}
+      >
+        <Body />
+      </V2FilterRow>
+      <V2FilterRow
+        columnKey="status"
+        title="Trạng thái"
+        summary={status}
+        onClear={() => setStatus("")}
+        open={open === "status"}
+        onOpenChange={(o) => setOpen(o ? "status" : null)}
+      >
+        <Body />
+      </V2FilterRow>
     </div>
   );
 };

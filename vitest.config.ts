@@ -3,6 +3,7 @@ import path from "path";
 
 // Mặc định (`bun run test`, CI) chỉ chạy V2 và các thư mục V1 đã được giữ test.
 const DEFAULT_INCLUDE = [
+  "vite/**/*.test.ts",
   "src/v2/**/*.{test,spec}.{ts,tsx}",
   "src/shared/utils/*.test.ts",
   "src/core/components/layout/**/*.{test,spec}.{ts,tsx}",

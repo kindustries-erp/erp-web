@@ -4,13 +4,17 @@ import { V2MoneyInput } from "@/v2/shared/components/molecules/v2-money-input";
 import { V2RadioCardLayout } from "@/v2/shared/components/molecules/v2-radio-card-group";
 import {
   GARAGE_VOUCHER_METHODS,
+  defaultGarageVoucherContent,
   garageVoucherContentsFor,
+  isGarageVoucherPayerContent,
 } from "../garageCaseVoucherCatalog";
 import { garageVoucherContentLabel } from "../garageCaseVoucherContent";
 import type {
   GarageCaseVoucherDraft,
   GarageCaseVoucherErrors,
 } from "../garageCaseVoucherDraft.helper";
+
+import type { GarageOtherVoucherScope } from "../garageOtherVoucher.rule";
 
 type Translate = (key: string) => string;
 
@@ -68,6 +72,7 @@ export interface GarageVoucherFieldParams {
   errors: GarageCaseVoucherErrors;
   disabled?: boolean;
   lockType?: boolean;
+  scope?: GarageOtherVoucherScope;
   /** Ô đối tượng do module gắn vào (gợi ý danh bạ): ẩn ô nhập tên mặc định. */
   hidePartnerName?: boolean;
   /** Khóa đối tượng tới khi có số tiền (modal); drawer thì số tiền có thể tự cộng từ các khoản nợ. */
@@ -86,6 +91,7 @@ export function buildGarageVoucherFields({
   hidePartnerName,
   statusInTypeHint,
   amountFirst,
+  scope,
 }: GarageVoucherFieldParams): V2FormFieldConfig<GarageCaseVoucherDraft>[] {
   const tr = (key: string) => t(`v2.garageCaseVouchers.form.${key}`);
   const error = (field: keyof GarageCaseVoucherErrors) =>
@@ -102,11 +108,21 @@ export function buildGarageVoucherFields({
   });
   const partnerDisabled = (values: GarageCaseVoucherDraft) =>
     !!disabled || (!!amountFirst && !(Number(values.amount) > 0));
-  const contents = garageVoucherContentsFor(draft.voucherType);
+  const contents = garageVoucherContentsFor(draft.voucherType).filter(
+    (content) => !scope?.hiddenContents.includes(content),
+  );
+  // Khách hay bảo hiểm trả đã rõ ở Bên trả và khoản được chọn: form chỉ còn một mục "Thanh toán".
+  const payerContent = isGarageVoucherPayerContent(draft.paymentContent)
+    ? draft.paymentContent
+    : defaultGarageVoucherContent("RECEIPT", draft.payerType);
+  const offered = contents.filter(
+    (content) =>
+      !isGarageVoucherPayerContent(content) || content === payerContent,
+  );
   const contentOptions =
-    draft.paymentContent && !contents.includes(draft.paymentContent)
-      ? [draft.paymentContent, ...contents]
-      : contents;
+    draft.paymentContent && !offered.includes(draft.paymentContent)
+      ? [draft.paymentContent, ...offered]
+      : offered;
 
   return [
     {
@@ -115,6 +131,8 @@ export function buildGarageVoucherFields({
       type: "radio",
       colSpan: 2,
       optionsLayout: V2RadioCardLayout.INLINE,
+      // Chỉ còn phiếu chi thì không có gì để chọn.
+      visible: () => scope?.canReceive !== false,
       options: [
         typeOption("RECEIPT", t("v2.garageCaseVouchers.type.RECEIPT")),
         typeOption("PAYMENT", t("v2.garageCaseVouchers.type.PAYMENT")),
@@ -197,7 +215,12 @@ export function buildGarageVoucherFields({
       disabled,
       error: error("paymentContent"),
       options: contentOptions.map((content) =>
-        option(content, garageVoucherContentLabel(t, content)),
+        option(
+          content,
+          isGarageVoucherPayerContent(content)
+            ? tr("contentLabel.payment")
+            : garageVoucherContentLabel(t, content),
+        ),
       ),
     },
     {

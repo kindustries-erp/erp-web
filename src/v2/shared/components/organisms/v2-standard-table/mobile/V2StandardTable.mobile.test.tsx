@@ -208,6 +208,13 @@ describe("V2StandardTableMobile", () => {
     const dialog = screen.getByRole("dialog");
     expect(dialog).toBeInTheDocument();
     expect(within(dialog).getByText(/Bộ lọc theo cột/)).toBeInTheDocument();
+    const row = within(dialog).getByRole("button", { name: "Mã" });
+    expect(row).toHaveClass("h-11");
+    fireEvent.click(row);
+    expect(
+      within(dialog).getByRole("button", { name: "Sắp xếp tăng dần" }),
+    ).toBeInTheDocument();
+    fireEvent.click(row);
 
     const searchInput = within(dialog).getByLabelText("Tìm kiếm...");
     fireEvent.change(searchInput, { target: { value: "HD-001" } });

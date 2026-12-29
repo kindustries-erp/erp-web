@@ -38,7 +38,7 @@ const k = (key: string) => `v2.garageCustomersPage.${key}`;
 
 /**
  * Form tạo/sửa khách garage (chế độ sửa). Chế độ xem dùng `GarageCustomerInfoView`.
- * Cá nhân: CCCD và ngày sinh. Loại tổ chức (công ty, bảo hiểm, NCC...): mã số thuế, nhãn tên đổi thành "Tên công ty".
+ * Mọi loại có mã số thuế. Cá nhân thêm CCCD và ngày sinh; loại tổ chức (công ty, bảo hiểm, NCC...) đổi nhãn tên thành "Tên công ty".
  */
 export function GarageCustomerFormSection({
   form,
@@ -106,47 +106,46 @@ export function GarageCustomerFormSection({
               onChange={(v) => setField("email", v)}
             />
           </DrawerField>
-          {company ? (
+          {!company && (
             <DrawerField
-              label={t(k("columns.taxCode"), "Mã số thuế")}
-              error={errorText(errors.taxCode)}
+              label={t(k("columns.identityNumber"), "CCCD")}
+              error={errorText(errors.identityNumber)}
             >
               <V2TextField
                 viewing={false}
                 className="font-mono"
-                value={form.taxCode}
-                aria-label={t(k("columns.taxCode"), "Mã số thuế")}
-                placeholder="0312345678"
-                onChange={(v) => setField("taxCode", v)}
+                inputMode="numeric"
+                maxLength={12}
+                value={form.identityNumber}
+                aria-label={t(k("columns.identityNumber"), "CCCD")}
+                placeholder="001090012345"
+                onChange={(v) => setField("identityNumber", v)}
               />
             </DrawerField>
-          ) : (
-            <>
-              <DrawerField
-                label={t(k("columns.identityNumber"), "CCCD")}
-                error={errorText(errors.identityNumber)}
-              >
-                <V2TextField
-                  viewing={false}
-                  className="font-mono"
-                  inputMode="numeric"
-                  maxLength={12}
-                  value={form.identityNumber}
-                  aria-label={t(k("columns.identityNumber"), "CCCD")}
-                  placeholder="001090012345"
-                  onChange={(v) => setField("identityNumber", v)}
-                />
-              </DrawerField>
-              <DrawerField label={t(k("columns.birthDate"), "Ngày sinh")}>
-                <V2DatePicker
-                  clearable
-                  value={form.birthDate || null}
-                  maxDate={format(new Date(), "yyyy-MM-dd")}
-                  aria-label={t(k("columns.birthDate"), "Ngày sinh")}
-                  onValueChange={(v) => setField("birthDate", v ?? "")}
-                />
-              </DrawerField>
-            </>
+          )}
+          <DrawerField
+            label={t(k("columns.taxCode"), "Mã số thuế")}
+            error={errorText(errors.taxCode)}
+          >
+            <V2TextField
+              viewing={false}
+              className="font-mono"
+              value={form.taxCode}
+              aria-label={t(k("columns.taxCode"), "Mã số thuế")}
+              placeholder="0312345678"
+              onChange={(v) => setField("taxCode", v)}
+            />
+          </DrawerField>
+          {!company && (
+            <DrawerField label={t(k("columns.birthDate"), "Ngày sinh")}>
+              <V2DatePicker
+                clearable
+                value={form.birthDate || null}
+                maxDate={format(new Date(), "yyyy-MM-dd")}
+                aria-label={t(k("columns.birthDate"), "Ngày sinh")}
+                onValueChange={(v) => setField("birthDate", v ?? "")}
+              />
+            </DrawerField>
           )}
         </div>
       </DrawerSection>

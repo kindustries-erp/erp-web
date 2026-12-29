@@ -31,6 +31,10 @@ export const garageCashflowKeys = {
   partners: (search: string) => [...ROOT, "partners", search] as const,
 };
 
+/** Chạy thử hủy phiếu, gỡ sao kê. Gốc riêng để ghi xong không chạy thử lại lệnh vừa làm. */
+export const garageVoucherImpactKey = (kind: "cancel" | "unlink", id: string) =>
+  ["v2", "cashflow-vouchers-garage-impact", kind, id] as const;
+
 /**
  * Ghi phiếu làm đổi công nợ và tab thu chi của phiếu dịch vụ: các trang đó dùng gốc khóa riêng
  * (`["v2","debts-garage"]`, `["cases-garage"]`), làm mới theo gốc để không import chéo module.
@@ -40,7 +44,7 @@ export const GARAGE_CASHFLOW_RELATED_ROOTS = [
   ["cases-garage"],
 ] as const;
 
-/** Lập phiếu kèm gắn dòng sao kê: drawer dòng sao kê và sơ đồ chứng từ cũng đổi. */
+/** Ghi phiếu còn gắn, gỡ, cấn dòng sao kê: drawer dòng sao kê và sơ đồ chứng từ cũng đổi. */
 export const GARAGE_CASHFLOW_STATEMENT_ROOTS = [
   ["v2", "cashflow-vouchers-management"],
   v2TraceabilityKeys.all,

@@ -153,6 +153,10 @@ export interface GarageVoucherCaseSplitItem extends GarageVoucherCaseSplitDraft 
   key: string;
   caseCode?: string | null;
   licensePlate?: string | null;
+  /** Mã trạng thái phiếu DV; bỏ trống khi nơi mở drawer không có. */
+  caseStatus?: string | null;
+  /** Tên trạng thái để hiển thị. */
+  caseStatusName?: string | null;
   /** Doanh thu phiếu DV (tổng tiền có thuế). */
   revenue?: number | null;
   /** Còn phải thu (phiếu thu) hoặc còn phải trả (phiếu chi) của phiếu DV. */

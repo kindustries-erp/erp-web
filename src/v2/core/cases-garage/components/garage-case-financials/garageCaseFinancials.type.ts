@@ -4,11 +4,6 @@ import type {
   GarageCaseSettlementDetail,
 } from "../../cases";
 
-export enum GarageCaseSide {
-  RECEIVABLE = "receivable",
-  PAYABLE = "payable",
-}
-
 export enum GarageCaseDocumentKind {
   INVOICE = "invoice",
   SETTLEMENT = "settlement",

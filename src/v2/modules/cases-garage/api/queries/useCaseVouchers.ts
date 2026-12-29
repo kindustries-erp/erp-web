@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { FlowBalance } from "@/v2/shared/api/flowResult";
+import type { FlowBalance, FlowIssue } from "@/v2/shared/api/flowResult";
 import type {
   CaseVoucherRow,
   CreateCaseVoucherPayload,
@@ -18,7 +18,11 @@ export const useCaseVouchersQuery = (caseId: string, enabled = true) =>
   });
 
 interface CreateCallbacks {
-  onCreated?: (voucher: CaseVoucherRow, balances: FlowBalance[]) => void;
+  onCreated?: (
+    voucher: CaseVoucherRow,
+    balances: FlowBalance[],
+    issues: FlowIssue[],
+  ) => void;
   onError?: (error: unknown) => void;
 }
 
@@ -34,7 +38,8 @@ export function useCreateCaseVoucherMutation(
   const mutation = useMutation({
     mutationFn: (payload: Omit<CreateCaseVoucherPayload, "caseId">) =>
       caseVouchersApi.create({ ...payload, caseId }),
-    onSuccess: ({ data, balances }) => onCreated?.(data, balances),
+    onSuccess: ({ data, balances, issues }) =>
+      onCreated?.(data, balances, issues),
     onError: (error) => onError?.(error),
     onSettled: () => invalidateCaseData(client),
   });

@@ -1,5 +1,8 @@
 import { endOfMonth, format } from "date-fns";
-import { GarageCaseColumnKey } from "@/v2/core/cases-garage";
+import {
+  GARAGE_CASE_CANCELLED_STATUS_NAME,
+  GarageCaseColumnKey,
+} from "@/v2/core/cases-garage";
 import { useV2UiSettingsStore } from "@/v2/shared/stores/useV2UiSettingsStore";
 import { getZonedWallClockDate } from "@/v2/shared/utils/v2TimezoneHelper";
 import { TextFilterOperator } from "@/v2/shared/types/v2-table";
@@ -9,13 +12,10 @@ import type {
   V2TableQuery,
 } from "@/v2/shared/types/v2-table";
 
-/** Tên trạng thái phiếu hủy do API trả (`CASE_STATUS_LABELS`): giá trị lọc, không phải nhãn UI. */
-const CANCELLED_STATUS_NAME = "Phiếu hủy";
-
 /** Điều kiện "mọi trạng thái trừ Phiếu hủy" của cột Trạng thái. */
 export const isExcludeCancelledFilter = (filter?: V2OperatorFilter): boolean =>
   filter?.operator === TextFilterOperator.NOT_EQUALS &&
-  filter.value === CANCELLED_STATUS_NAME;
+  filter.value === GARAGE_CASE_CANCELLED_STATUS_NAME;
 
 /** Tháng hiện tại `yyyy-MM` theo múi giờ cài đặt, cùng cách tính preset "Tháng này" của bộ chọn ngày. */
 export const currentCaseMonth = (now: Date = new Date()): string =>
@@ -63,7 +63,7 @@ export const buildCaseDefaultFilter = (
       columnOperators: {
         [GarageCaseColumnKey.STATUS_NAME]: {
           operator: TextFilterOperator.NOT_EQUALS,
-          value: CANCELLED_STATUS_NAME,
+          value: GARAGE_CASE_CANCELLED_STATUS_NAME,
         },
       },
     },

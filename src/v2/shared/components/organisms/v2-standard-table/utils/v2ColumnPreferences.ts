@@ -91,3 +91,14 @@ export const localStorageColumnPreferences: V2ColumnPreferencesStorage = {
     }
   },
 };
+
+/** Xếp cột theo thứ tự khóa của bảng; cột không có trong danh sách nằm cuối, giữ thứ tự gốc */
+export const sortColumnsByKeys = <C extends { key: string }>(
+  columns: C[],
+  orderedKeys?: string[],
+): C[] => {
+  if (!orderedKeys || orderedKeys.length === 0) return columns;
+  const rank = new Map(orderedKeys.map((key, index) => [key, index]));
+  const rankOf = (column: C) => rank.get(column.key) ?? orderedKeys.length;
+  return [...columns].sort((a, b) => rankOf(a) - rankOf(b));
+};

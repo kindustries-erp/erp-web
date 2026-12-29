@@ -99,3 +99,56 @@ export function buildPayableSummaryRows(
     }),
   ];
 }
+
+/** Các dòng chỉ hiện khi có số bất thường, giữ lại ở bản rút gọn. */
+const NOTABLE = new Set([
+  "overCollectedTotal",
+  "unassignedCommission",
+  "generalCommissionOutside",
+  "commissionPaid",
+  "overPaid",
+  "supplierExcess",
+]);
+
+const compactRow = (
+  t: TranslateFn,
+  key: string,
+  [total, done, left]: [string, number | null][],
+): SummaryRow => ({
+  key,
+  label: t(`${K}${total[0]}`),
+  value: [
+    formatQuoteMoney(total[1]),
+    ...[done, left].map(
+      ([name, value]) => `${t(`${K}${name}`)} ${formatQuoteMoney(value)}`,
+    ),
+  ].join(" · "),
+  multiline: 3,
+});
+
+/** Bản rút gọn: một dòng tổng và các dòng bất thường; chi tiết từng bên nằm ở danh sách khoản. */
+export const compactReceivableRows = (
+  receivable: GarageCaseFinancialSummary["receivable"],
+  t: TranslateFn,
+): SummaryRow[] => [
+  compactRow(t, "receivable", [
+    ["receivableTotal", receivable.total],
+    ["paid", receivable.paid],
+    ["outstanding", receivable.outstanding],
+  ]),
+  ...buildReceivableSummaryRows(receivable, t).filter((r) =>
+    NOTABLE.has(r.key),
+  ),
+];
+
+export const compactPayableRows = (
+  payable: GarageCaseFinancialSummary["payable"],
+  t: TranslateFn,
+): SummaryRow[] => [
+  compactRow(t, "payable", [
+    ["payableAmount", payable.amount],
+    ["paidOut", payable.paidOut],
+    ["payableRemaining", payable.remaining],
+  ]),
+  ...buildPayableSummaryRows(payable, t).filter((r) => NOTABLE.has(r.key)),
+];

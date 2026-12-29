@@ -205,6 +205,7 @@ export function CasesGarageDetailDrawer({
           classificationOpen,
           internalPrint,
           performance,
+          InvoicePicker,
         })}
         financialsRightPanel={
           detail.data && (

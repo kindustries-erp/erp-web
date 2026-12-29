@@ -55,10 +55,15 @@ export const garageCashflowVi = {
   },
   cancel: {
     title: "Hủy phiếu thu chi",
-    message:
-      "Phiếu {{code}} sẽ chuyển sang Đã hủy. Phần đã trừ vào công nợ sẽ được đảo lại, công nợ trở về như trước. Không hoàn tác được.",
+    message: "Phiếu {{code}} sẽ chuyển sang Đã hủy. Không hoàn tác được.",
     confirm: "Hủy phiếu",
     back: "Quay lại",
+  },
+  impact: {
+    title: "Khi xác nhận",
+    loading: "Đang tính",
+    failed: "Chưa xem trước được phần sẽ đổi",
+    debtUp: "Nợ tăng lại {{amount}}",
   },
   drawer: {
     viewTitle: "Phiếu {{code}}",
