@@ -22,6 +22,8 @@ export interface V2CompanyProfile {
   email: string | null;
   note: string | null;
   logo: string | null;
+  /** Logo cho bản in, PDF, Excel; trống là dùng `logo` */
+  documentLogo?: string | null;
   accountingRegime?: V2AccountingRegime;
   /** TK treo hàng mua chờ hóa đơn; null là dùng 335 */
   purchaseAccrualAccountId?: string | null;
@@ -41,6 +43,7 @@ export interface V2UpdateCompanyProfilePayload {
   email?: string | null;
   note?: string | null;
   logo?: string | null;
+  documentLogo?: string | null;
   accountingRegime?: V2AccountingRegime;
   /** TK treo hàng mua chờ hóa đơn; null là dùng 335 */
   purchaseAccrualAccountId?: string | null;

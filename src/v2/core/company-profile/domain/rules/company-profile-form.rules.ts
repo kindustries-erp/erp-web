@@ -1,15 +1,6 @@
 import { CompanyProfileFieldKey } from "../company-profile.enum";
 import type { V2AccountingRegime } from "../entities/company-profile.entity";
 
-export const MAX_COMPANY_LOGO_BYTES = 5 * 1024 * 1024;
-export const ALLOWED_COMPANY_LOGO_TYPES = new Set([
-  "image/png",
-  "image/jpeg",
-  "image/jpg",
-  "image/webp",
-  "image/svg+xml",
-]);
-
 export interface CompanyProfileFormValues {
   [CompanyProfileFieldKey.COMPANY_NAME]: string;
   [CompanyProfileFieldKey.SHORT_NAME]: string;
@@ -19,6 +10,7 @@ export interface CompanyProfileFormValues {
   [CompanyProfileFieldKey.EMAIL]: string;
   [CompanyProfileFieldKey.NOTE]: string;
   [CompanyProfileFieldKey.LOGO]: string;
+  [CompanyProfileFieldKey.DOCUMENT_LOGO]: string;
   [CompanyProfileFieldKey.ACCOUNTING_REGIME]: V2AccountingRegime;
   /** Chuỗi rỗng là để mặc định */
   [CompanyProfileFieldKey.PURCHASE_ACCRUAL_ACCOUNT]: string;
@@ -57,26 +49,4 @@ export function validateCompanyProfileForm(
       "v2.companyProfile.validation.accrualAccountsSame";
   }
   return errors;
-}
-
-export function validateCompanyLogoFile(file: File): string | null {
-  if (!ALLOWED_COMPANY_LOGO_TYPES.has(file.type)) {
-    return "v2.companyProfile.validation.logoType";
-  }
-  if (file.size > MAX_COMPANY_LOGO_BYTES) {
-    return "v2.companyProfile.validation.logoSize";
-  }
-  return null;
-}
-
-export function resolveCompanyLogoUrl(
-  logo: string | null | undefined,
-  apiBaseUrl: string,
-): string | undefined {
-  const trimmed = logo?.trim();
-  if (!trimmed) return undefined;
-  if (trimmed.startsWith("/")) {
-    return `${apiBaseUrl.replace(/\/$/, "")}${trimmed}`;
-  }
-  return trimmed;
 }

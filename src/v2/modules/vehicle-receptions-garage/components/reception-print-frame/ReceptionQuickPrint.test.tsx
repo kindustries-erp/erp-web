@@ -25,7 +25,7 @@ vi.mock("@/v2/modules/company-profile-management", () => ({
   useV2CompanyProfile: () => ({
     data: { companyName: "Garage Demo", logo: null },
   }),
-  resolveCompanyLogoUrl: () => undefined,
+  resolveDocumentLogoUrl: () => undefined,
 }));
 
 describe("ReceptionQuickPrint", () => {

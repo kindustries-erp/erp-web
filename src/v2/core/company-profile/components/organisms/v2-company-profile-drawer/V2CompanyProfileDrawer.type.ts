@@ -1,3 +1,4 @@
+import type { CompanyLogoField } from "../../../domain/company-profile.enum";
 import type {
   V2CompanyAccountOption,
   V2CompanyProfile,
@@ -21,7 +22,11 @@ export interface V2CompanyProfileDrawerProps {
   /** Tài khoản gốc đang dùng, cho hai ô TK chờ hóa đơn */
   accountOptions?: V2CompanyAccountOption[];
   onSave: (payload: V2UpdateCompanyProfilePayload) => Promise<unknown>;
-  onUploadLogo: (file: File) => Promise<V2UploadCompanyLogoResult>;
+  /** `field` cho biết đang tải logo web hay logo chứng từ */
+  onUploadLogo: (
+    file: File,
+    field: CompanyLogoField,
+  ) => Promise<V2UploadCompanyLogoResult>;
 }
 
 export type CompanyProfileFormState = CompanyProfileFormValues;
