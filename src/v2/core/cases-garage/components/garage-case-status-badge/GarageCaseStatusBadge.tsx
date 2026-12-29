@@ -7,6 +7,8 @@ import { resolveCaseStatusVariant } from "./GarageCaseStatusBadge.helper";
 export interface GarageCaseStatusBadgeProps {
   /** Tên trạng thái (`statusName`). */
   status?: string | null;
+  /** Rộng theo chữ, để đặt cạnh số phiếu; mặc định rộng cố định cho cột bảng. */
+  compact?: boolean;
   className?: string;
 }
 
@@ -16,6 +18,7 @@ const SOFT_DESTRUCTIVE =
 
 export const GarageCaseStatusBadge: React.FC<GarageCaseStatusBadgeProps> = ({
   status,
+  compact,
   className,
 }) => {
   const label = status?.trim();
@@ -29,6 +32,7 @@ export const GarageCaseStatusBadge: React.FC<GarageCaseStatusBadgeProps> = ({
       className={cn(
         "w-[88px] shrink-0 justify-center text-xs font-medium",
         variant === V2BadgeVariant.DESTRUCTIVE && SOFT_DESTRUCTIVE,
+        compact && "w-auto border-border px-1.5 py-0",
         className,
       )}
     >

@@ -98,6 +98,7 @@ describe("garageCashflowApi", () => {
     await api.update("v1", { amount: 2 });
     await api.changeStatus("v1", "PAID");
     await api.cancel("v1");
+    await api.cancel("v1", true);
     expect(created).toEqual(result);
     const sent = http.request.mock.calls.map(([config]) => config);
     expect(sent.map((c) => `${c.method} ${c.url}`)).toEqual([
@@ -105,8 +106,11 @@ describe("garageCashflowApi", () => {
       `PATCH ${GARAGE_CASHFLOW_BASE}/v1`,
       `POST ${GARAGE_CASHFLOW_BASE}/v1/status`,
       `POST ${GARAGE_CASHFLOW_BASE}/v1/cancel`,
+      `POST ${GARAGE_CASHFLOW_BASE}/v1/cancel`,
     ]);
     expect(sent[2].data).toEqual({ status: "PAID" });
+    expect(sent[3].data).toEqual({});
+    expect(sent[4].data).toEqual({ dryRun: true });
     expect(sent.every((c) => c.headers["Idempotency-Key"])).toBe(true);
   });
 

@@ -2,6 +2,7 @@ import {
   GARAGE_VOUCHER_DEFAULT_METHOD,
   defaultGarageVoucherContent,
   garageVoucherContentsFor,
+  isGarageVoucherPayerContent,
 } from "./garageCaseVoucherCatalog";
 
 export type GarageVoucherType = "RECEIPT" | "PAYMENT";
@@ -114,13 +115,13 @@ export function switchGarageVoucherPayer(
   draft: GarageCaseVoucherDraft,
   payerType: GarageVoucherPayer,
 ): GarageCaseVoucherDraft {
-  const wasDefault =
-    draft.paymentContent ===
-    defaultGarageVoucherContent(draft.voucherType, draft.payerType);
+  const followsPayer =
+    draft.voucherType === "RECEIPT" &&
+    isGarageVoucherPayerContent(draft.paymentContent);
   return {
     ...draft,
     payerType,
-    paymentContent: wasDefault
+    paymentContent: followsPayer
       ? defaultGarageVoucherContent(draft.voucherType, payerType)
       : draft.paymentContent,
   };

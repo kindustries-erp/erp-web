@@ -1,10 +1,18 @@
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
+import {
+  GARAGE_CASE_CANCELLED_STATUS_NAME,
+  GarageCaseColumnKey,
+} from "@/v2/core/cases-garage";
+import { TextFilterOperator } from "@/v2/shared/types/v2-table";
 import type { V2PaginatedResponse } from "@/v2/shared/types/v2-pagination";
 
 /** Phần phiếu dịch vụ cần để gắn phiếu thu chi. */
 export interface GarageCashflowCaseOption {
   id: string;
   caseCode: string;
+  /** Mã và tên trạng thái phiếu DV; bỏ trống khi nơi mở drawer không có. */
+  status?: string | null;
+  statusName?: string | null;
   licensePlate: string | null;
   customerCode?: string | null;
   customerName: string | null;
@@ -30,6 +38,8 @@ export interface GarageCashflowCaseOption {
 interface GarageCashflowCaseLookupRow {
   id: string;
   caseCode: string;
+  status?: string | null;
+  statusName?: string | null;
   licensePlate: string | null;
   customerCode?: string | null;
   customerName: string | null;
@@ -47,7 +57,15 @@ interface GarageCashflowCaseLookupRow {
 
 const PAGE_SIZE = 20;
 
-/** Tìm phiếu dịch vụ theo mã / biển số / khách (`GET api/v2/cases-garage?search=`). */
+/** Phiếu đã hủy không gắn thu chi được nên bỏ ngay từ API, đủ dòng cho mỗi lần tìm. */
+const EXCLUDE_CANCELLED = JSON.stringify({
+  [GarageCaseColumnKey.STATUS_NAME]: {
+    operator: TextFilterOperator.NOT_EQUALS,
+    value: GARAGE_CASE_CANCELLED_STATUS_NAME,
+  },
+});
+
+/** Tìm phiếu dịch vụ theo mã / biển số / khách (`GET api/v2/cases-garage?search=`), trừ phiếu đã hủy. */
 export const garageCashflowCaseLookupApi = {
   search: async (search: string): Promise<GarageCashflowCaseOption[]> => {
     const { data } = await v2HttpClient.get<
@@ -57,11 +75,14 @@ export const garageCashflowCaseLookupApi = {
         page: 1,
         pageSize: PAGE_SIZE,
         search: search.trim() || undefined,
+        column_operators: EXCLUDE_CANCELLED,
       },
     });
     return data.items.map((c) => ({
       id: c.id,
       caseCode: c.caseCode,
+      status: c.status ?? null,
+      statusName: c.statusName ?? null,
       licensePlate: c.licensePlate,
       customerCode: c.customerCode ?? null,
       customerName: c.customerName,

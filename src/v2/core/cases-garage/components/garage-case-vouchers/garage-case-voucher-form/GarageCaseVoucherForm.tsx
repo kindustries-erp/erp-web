@@ -56,6 +56,11 @@ export function GarageCaseVoucherForm({
   return (
     <>
       <GarageVoucherSubmitError message={submitError} />
+      {form.scope && !form.scope.canReceive && (
+        <V2Text variant="body-sm" color="muted">
+          {tr("otherHint")}
+        </V2Text>
+      )}
       {section(Section.INFO, grid(Section.INFO))}
       {section(
         Section.PARTNER,

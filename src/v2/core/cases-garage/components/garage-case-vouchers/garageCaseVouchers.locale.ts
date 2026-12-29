@@ -36,6 +36,7 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
     warning: { title: "Cảnh báo phiếu thu chi" },
     create: {
       button: "Tạo phiếu thu/chi",
+      other: "Khoản khác",
       title: "Tạo phiếu thu chi",
       save: "Lưu phiếu",
       cancel: "Hủy",
@@ -128,7 +129,23 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       retry: "Thử lại",
       advanceReceipt: "Thu trước cho phiếu này",
       advancePayment: "Chi trước cho phiếu này",
-      advanceHint: "Phiếu dịch vụ chưa có công nợ phù hợp để chọn",
+      noDebt: {
+        RECEIPT: {
+          notCompleted:
+            'Xe đang "{{status}}", chưa ghi công nợ. Tiền thu là tạm ứng, tự trừ khi xe hoàn thành',
+          completed: "Phiếu dịch vụ đã kết thúc, không có khoản phải thu",
+          cancelled: "Phiếu dịch vụ đã hủy, không có khoản phải thu",
+          unknown: "Phiếu dịch vụ chưa có khoản phải thu",
+        },
+        PAYMENT: {
+          notCompleted: 'Xe đang "{{status}}", chưa ghi khoản phải trả',
+          completed:
+            "Phiếu dịch vụ đã kết thúc, không có khoản phải trả hợp với nội dung đang chọn",
+          cancelled: "Phiếu dịch vụ đã hủy, không có khoản phải trả",
+          unknown:
+            "Phiếu dịch vụ chưa có khoản phải trả hợp với nội dung đang chọn",
+        },
+      },
       nonDebt: "Số tiền cho phiếu này",
       nonDebtHint: "Nội dung đang chọn không trừ công nợ",
       other: "Khác, không thuộc phiếu DV nào",
@@ -190,6 +207,7 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       paymentContent: "Nội dung",
       paymentContentPlaceholder: "Chọn nội dung",
       contentLabel: {
+        payment: "1. Thanh toán",
         customerPays: "1. Khách hàng thanh toán",
         insurancePays: "3. Bảo hiểm thanh toán",
         salesCommission: "5. Hoa hồng bán hàng",
@@ -203,6 +221,8 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       licensePlate: "Biển số",
       licensePlatePlaceholder: "Biển số xe (không bắt buộc)",
       typeLocked: "Không đổi được loại phiếu sau khi tạo",
+      otherHint:
+        "Ở đây chỉ lập phiếu chi không trừ công nợ. Thu, chi theo khoản thì bấm nút ở từng khoản; thu dư thì lập ở trang Thu chi.",
       statusNote:
         "Phiếu thu ghi là đã thu ngay. Phiếu chi ở trạng thái chờ duyệt. Mã phiếu do hệ thống tự sinh.",
       amountFirstHint: "Nhập số tiền trước để chọn đối tượng và phiếu dịch vụ.",
@@ -248,6 +268,7 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
     warning: { title: "Voucher warnings" },
     create: {
       button: "New receipt/payment",
+      other: "Other",
       title: "New cash voucher",
       save: "Save voucher",
       cancel: "Cancel",
@@ -342,7 +363,22 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       retry: "Retry",
       advanceReceipt: "Advance received for this case",
       advancePayment: "Advance paid for this case",
-      advanceHint: "This case has no matching debt to select yet",
+      noDebt: {
+        RECEIPT: {
+          notCompleted:
+            'The case is "{{status}}", no debt recorded yet. Money collected now is an advance, deducted when the case is completed',
+          completed: "The case is completed and has nothing to collect",
+          cancelled: "The case is cancelled and has nothing to collect",
+          unknown: "This case has nothing to collect yet",
+        },
+        PAYMENT: {
+          notCompleted: 'The case is "{{status}}", no payable recorded yet',
+          completed:
+            "The case is completed and has no payable matching the selected content",
+          cancelled: "The case is cancelled and has nothing to pay",
+          unknown: "This case has no payable matching the selected content yet",
+        },
+      },
       nonDebt: "Amount for this case",
       nonDebtHint: "The selected content does not settle debts",
       other: "Other, not for any service case",
@@ -404,6 +440,7 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       paymentContent: "Description",
       paymentContentPlaceholder: "Choose a description",
       contentLabel: {
+        payment: "1. Payment",
         customerPays: "1. Customer payment",
         insurancePays: "3. Insurance payment",
         salesCommission: "5. Sales commission",
@@ -417,6 +454,8 @@ export const garageCaseVouchersLocale: V2ModuleLocale = {
       licensePlate: "License plate",
       licensePlatePlaceholder: "Vehicle plate (optional)",
       typeLocked: "Voucher type cannot change after creation",
+      otherHint:
+        "Only payments that settle no debt are created here. To collect or pay a line, use its button; record overpayments on the Cash flow page.",
       statusNote:
         "Receipts are recorded as received right away. Payments wait for approval. The voucher code is generated automatically.",
       amountFirstHint:

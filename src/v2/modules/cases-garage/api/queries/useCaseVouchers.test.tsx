@@ -31,9 +31,11 @@ function render<T>(hook: () => T) {
 
 beforeEach(() => {
   api.listByCase.mockReset().mockResolvedValue({ items: [] } as never);
-  api.create
-    .mockReset()
-    .mockResolvedValue({ data: { id: "v1" }, balances: [] } as never);
+  api.create.mockReset().mockResolvedValue({
+    data: { id: "v1" },
+    balances: [],
+    issues: [],
+  } as never);
 });
 
 describe("useCaseVouchersQuery", () => {
@@ -67,7 +69,7 @@ describe("useCreateCaseVoucherMutation", () => {
     );
     act(() => result.current.create(payload));
     await waitFor(() =>
-      expect(onCreated).toHaveBeenCalledWith({ id: "v1" }, []),
+      expect(onCreated).toHaveBeenCalledWith({ id: "v1" }, [], []),
     );
     expect(api.create).toHaveBeenCalledWith({ ...payload, caseId: "c1" });
     await waitFor(() => {

@@ -183,6 +183,10 @@ export const garageCashflowApi = {
         { params: { search: search.trim() || undefined, limit } },
       )
     ).data ?? [],
-  cancel: (id: string) =>
-    flowRequest<GarageCashflowRow>({ url: url(id, "/cancel") }),
+  /** `dryRun`: chỉ tính những gì sẽ bị gỡ, không ghi. */
+  cancel: (id: string, dryRun = false) =>
+    flowRequest<GarageCashflowRow>({
+      url: url(id, "/cancel"),
+      ...(dryRun ? { body: { dryRun } } : {}),
+    }),
 };

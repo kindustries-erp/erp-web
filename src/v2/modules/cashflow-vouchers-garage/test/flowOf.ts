@@ -1,4 +1,8 @@
-import type { FlowBalance, FlowResult } from "@/v2/shared/api/flowResult";
+import type {
+  FlowBalance,
+  FlowIssue,
+  FlowResult,
+} from "@/v2/shared/api/flowResult";
 
 /** `FlowResult` giả của lệnh ghi phiếu cho test. */
 export const flowOf = <T>(
@@ -20,4 +24,16 @@ export const debtOf = (id: string, adding: number): FlowBalance => ({
   used: 0,
   adding,
   remaining: 100 - adding,
+});
+
+/** Cảnh báo giả về phần sao kê cấn hóa đơn đi theo lệnh. */
+export const nettingIssue = (
+  message: string,
+  code = "NETTING_RELEASED",
+): FlowIssue => ({
+  code,
+  severity: "warning",
+  message,
+  ref: null,
+  rowNumber: null,
 });

@@ -1,93 +1,92 @@
+import type * as React from "react";
 import { V2Skeleton } from "@/v2/shared/components/atoms/v2-skeleton";
 import { V2Stack } from "@/v2/shared/components/atoms/v2-stack";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
+import { V2DrawerRowList } from "@/v2/shared/components/molecules/v2-drawer-field";
+import { DrawerSection } from "@/v2/shared/components/molecules/v2-drawer-section";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
-import type {
-  GarageCaseFinancialSummary,
-  GarageCaseLinkedInvoiceDetail,
-  GarageCaseSettlementDetail,
-} from "../../../cases";
-import { buildGarageCaseDocumentRows } from "../garageCaseDocument.helper";
-import {
-  GarageCaseSide,
-  type GarageCaseDocumentRef,
-} from "../garageCaseFinancials.type";
-import { GarageSettlementSection } from "../garage-settlement-section";
+import type { GarageCaseFinancialSummary } from "../../../cases";
+import { formatQuoteMoney } from "../../garage-case-quote/garage-quote-summary/GarageQuoteSummary.sections";
 import {
   buildPayableSummaryRows,
   buildReceivableSummaryRows,
+  compactPayableRows,
+  compactReceivableRows,
 } from "./GarageCaseFinancialsView.summary";
 
 export interface GarageCaseFinancialsViewProps {
   summary?: GarageCaseFinancialSummary;
-  settlements?: GarageCaseSettlementDetail[];
-  invoices?: GarageCaseLinkedInvoiceDetail[];
   loading?: boolean;
-  /** Một trong ba nguồn tải lỗi thì không hiện số thiếu. */
   failed?: boolean;
-  onOpenDocument: (document: GarageCaseDocumentRef) => void;
+  /** Danh sách khoản. Có thì phần tổng rút gọn; người không xem được công nợ chỉ thấy phần tổng đầy đủ. */
+  children?: React.ReactNode;
 }
 
-/** Tab Tài chính của phiếu: phải thu, phải trả và chứng từ cấn trừ; số lấy nguyên từ API. */
+/** Tab Tài chính của phiếu: tổng phải thu, phải trả và các khoản; số lấy nguyên từ API. */
 export function GarageCaseFinancialsView({
   summary,
-  settlements,
-  invoices,
   loading,
   failed,
-  onOpenDocument,
+  children,
 }: GarageCaseFinancialsViewProps) {
   const { t } = useV2Translation();
+  const tr = (key: string) => t(`v2.garageCaseFinancials.${key}`);
 
   if (failed) {
     return (
       <V2Text variant="caption" color="muted" role="alert">
-        {t("v2.garageCaseFinancials.loadFailed")}
+        {tr("loadFailed")}
       </V2Text>
     );
   }
-  if (loading || !summary || !settlements || !invoices) {
-    return <V2Skeleton className="h-48 w-full" />;
-  }
+  if (loading || !summary) return <V2Skeleton className="h-48 w-full" />;
 
-  const rows = (side: GarageCaseSide) =>
-    buildGarageCaseDocumentRows(side, settlements, invoices, t);
-
+  const { receivable, payable } = summary;
   return (
-    <V2Stack gap="none" data-testid="garage-case-financials">
-      <GarageSettlementSection
-        data-testid="garage-case-receivables"
-        title={t("v2.garageCaseFinancials.receivableTitle")}
-        summaryRows={buildReceivableSummaryRows(summary.receivable, t)}
-        rows={rows(GarageCaseSide.RECEIVABLE)}
-        total={summary.receivable.total}
-        notice={
-          summary.receivable.checkPayer ? (
+    <DrawerSection
+      title={tr("title")}
+      titleExtra={
+        // Điện thoại không đủ chỗ; số này có ngay ở dòng tổng bên dưới.
+        <V2Text variant="body-sm" className="hidden tabular-nums md:block">
+          {`${tr("summary.outstanding")} `}
+          <strong>{formatQuoteMoney(receivable.outstanding)}</strong>
+        </V2Text>
+      }
+    >
+      <V2Stack gap="sm" data-testid="garage-case-financials">
+        <V2Stack gap="xs" data-testid="garage-case-receivables">
+          <V2DrawerRowList
+            rows={
+              children
+                ? compactReceivableRows(receivable, t)
+                : buildReceivableSummaryRows(receivable, t)
+            }
+          />
+          {receivable.checkPayer && (
             <V2Text
               variant="caption"
               className="rounded-md bg-warn-bg px-2 py-1 text-warn-fg"
             >
-              {t("v2.garageCaseFinancials.checkPayer")}
+              {tr("checkPayer")}
             </V2Text>
-          ) : null
-        }
-        onOpenDocument={onOpenDocument}
-      />
-      <GarageSettlementSection
-        data-testid="garage-case-payables"
-        title={t("v2.garageCaseFinancials.payableTitle")}
-        summaryRows={buildPayableSummaryRows(summary.payable, t)}
-        rows={rows(GarageCaseSide.PAYABLE)}
-        total={summary.payable.amount}
-        notice={
-          summary.payable.cost === null ? (
+          )}
+        </V2Stack>
+        <V2Stack gap="xs" data-testid="garage-case-payables">
+          <V2DrawerRowList
+            rows={
+              children
+                ? compactPayableRows(payable, t)
+                : buildPayableSummaryRows(payable, t)
+            }
+          />
+          {payable.cost === null && (
             <V2Text variant="caption" color="muted">
-              {t("v2.garageCaseFinancials.costNotRecorded")}
+              {tr("costNotRecorded")}
             </V2Text>
-          ) : null
-        }
-        onOpenDocument={onOpenDocument}
-      />
-    </V2Stack>
+          )}
+        </V2Stack>
+        {children}
+      </V2Stack>
+    </DrawerSection>
   );
 }

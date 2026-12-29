@@ -524,14 +524,22 @@ try {
   const finance = dialog.getByRole("tab", { name: /Tài chính/ });
   await finance.first().click();
   const vouchers = page.getByTestId("garage-case-vouchers");
+  // Mục "Phiếu thu chi khác" thu gọn sẵn: mở ra mới đọc được.
+  await vouchers.waitFor({ state: "attached" });
+  await vouchers
+    .locator('xpath=ancestor::*[@data-testid="drawer-section-body-wrapper"][1]')
+    .locator("xpath=preceding-sibling::*[1]")
+    .getByTestId("drawer-section-toggle-btn")
+    .click();
   await vouchers.waitFor();
   await vouchers.scrollIntoViewIfNeeded();
   const listText = (await vouchers.innerText()).replace(/\s+/g, " ");
+  // Phiếu thu dư 1.500.000 nằm ở khoản của khách, mục này chỉ còn phiếu có phần Khác.
   flow.check(
     "C",
     "Trong phiếu dịch vụ: tách riêng phí gửi xe, đã thu chỉ gồm phần trừ nợ",
     /Gồm khác 100\.000.*Phí gửi xe/.test(listText) &&
-      /Đã thu 3\.500\.000/.test(listText) &&
+      /Đã thu 2\.000\.000/.test(listText) &&
       /Thu khác, không trừ nợ 100\.000/.test(listText),
     listText,
   );

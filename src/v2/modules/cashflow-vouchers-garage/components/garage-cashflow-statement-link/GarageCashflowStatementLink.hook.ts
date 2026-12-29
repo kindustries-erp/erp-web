@@ -6,9 +6,11 @@ import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import {
   useGarageCashflowStatementLinkQuery,
   useGarageCashflowStatementMutations,
+  useGarageUnlinkImpactQuery,
   type GarageCashflowRow,
   type GarageStatementCandidate,
 } from "../../api";
+import { voucherSavedToast } from "../garage-voucher-impact";
 
 /** Trạng thái và lệnh của mục Sao kê, sổ quỹ trong drawer phiếu. */
 export function useGarageCashflowStatementLink(
@@ -21,6 +23,7 @@ export function useGarageCashflowStatementLink(
   const { link, unlink } = useGarageCashflowStatementMutations(voucher.id);
   const [picking, setPicking] = React.useState(false);
   const [confirming, setConfirming] = React.useState(false);
+  const impact = useGarageUnlinkImpactQuery(confirming ? voucher.id : null);
   const k = (key: string, params?: Record<string, unknown>) =>
     t(`v2.garageCashflow.statementLink.${key}`, params);
   const { data } = query;
@@ -60,24 +63,28 @@ export function useGarageCashflowStatementLink(
     linking: link.isPending,
     linkLine: async (target: GarageStatementCandidate) => {
       try {
-        await link.mutateAsync(target.id);
+        const { issues } = await link.mutateAsync(target.id);
         setPicking(false);
-        showToast({
-          title: k("linkDone", { code: target.voucherCode }),
-          variant: "success",
-        });
+        showToast(
+          voucherSavedToast(
+            k("linkDone", { code: target.voucherCode }),
+            issues,
+          ),
+        );
       } catch (error) {
         fail(error, "linkError");
       }
     },
     confirming,
+    /** Chạy thử lệnh gỡ: những gì đi theo. */
+    impact,
     askUnlink: () => setConfirming(true),
     cancelUnlink: () => setConfirming(false),
     unlinking: unlink.isPending,
     unlinkLine: async () => {
       try {
-        await unlink.mutateAsync();
-        showToast({ title: k("unlinkDone"), variant: "success" });
+        const { issues } = await unlink.mutateAsync();
+        showToast(voucherSavedToast(k("unlinkDone"), issues));
       } catch (error) {
         fail(error, "unlinkError");
       }

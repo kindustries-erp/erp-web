@@ -98,18 +98,21 @@ export const V2ComboboxList: React.FC<V2ComboboxListProps> = ({
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <V2Text
-              as="span"
-              variant={isMobile ? "body" : "body-sm"}
-              truncate={!isMobile}
-              className={cn(
-                "block",
-                isMobile && "whitespace-normal leading-snug",
-                isMobile && isSelected && "text-primary font-medium",
-              )}
-            >
-              {option.label}
-            </V2Text>
+            <div className="flex min-w-0 items-center gap-2">
+              <V2Text
+                as="span"
+                variant={isMobile ? "body" : "body-sm"}
+                truncate={!isMobile}
+                className={cn(
+                  "block min-w-0",
+                  isMobile && "whitespace-normal leading-snug",
+                  isMobile && isSelected && "text-primary font-medium",
+                )}
+              >
+                {option.label}
+              </V2Text>
+              {option.badge}
+            </div>
             {option.description && (
               <V2Text
                 color="muted"

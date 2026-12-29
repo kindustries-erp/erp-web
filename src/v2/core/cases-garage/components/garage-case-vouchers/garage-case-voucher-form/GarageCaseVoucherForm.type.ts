@@ -4,6 +4,7 @@ import type {
   GarageCaseVoucherDraft,
   GarageCaseVoucherErrors,
 } from "../garageCaseVoucherDraft.helper";
+import type { GarageOtherVoucherScope } from "../garageOtherVoucher.rule";
 
 /** Phần chung của form phiếu trong modal và trong drawer. */
 export interface GarageVoucherFormBaseProps {
@@ -16,6 +17,8 @@ export interface GarageVoucherFormBaseProps {
   lockType?: boolean;
   /** Các ô chỉ đọc vì giá trị do nơi mở quyết định (vd. số tiền, ngày theo dòng sao kê). */
   lockedFields?: readonly (keyof GarageCaseVoucherDraft)[];
+  /** Giới hạn loại phiếu và nội dung chọn được; bỏ trống là đủ danh mục. */
+  scope?: GarageOtherVoucherScope;
 }
 
 export interface GarageCaseVoucherFormProps extends Omit<

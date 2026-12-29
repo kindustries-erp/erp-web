@@ -7,11 +7,13 @@ import {
   validateGarageVoucherDraft,
   type GarageCaseVoucherContext,
   type GarageCaseVoucherErrors,
+  type GarageOtherVoucherScope,
 } from "@/v2/core/cases-garage";
 import {
   GarageCashflowPartnerField,
   GarageVoucherBalancesModal,
   changedVoucherBalances,
+  voucherSavedToast,
   type GarageVoucherBalancesResult,
 } from "@/v2/modules/cashflow-vouchers-garage";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
@@ -24,6 +26,8 @@ import { useCreateCaseVoucherMutation } from "../../api/queries/useCaseVouchers"
 export interface GarageCaseVoucherCreateModalProps {
   caseId: string;
   context: GarageCaseVoucherContext;
+  /** Có thì form chỉ cho loại phiếu, nội dung này và mang tên "Khoản khác". */
+  scope?: GarageOtherVoucherScope;
   onClose: () => void;
 }
 
@@ -31,23 +35,30 @@ export interface GarageCaseVoucherCreateModalProps {
 export function GarageCaseVoucherCreateModal({
   caseId,
   context,
+  scope,
   onClose,
 }: GarageCaseVoucherCreateModalProps) {
   const { t } = useV2Translation();
   const tr = (key: string, options?: Record<string, unknown>) =>
     t(`v2.garageCaseVouchers.create.${key}`, options);
-  const [draft, setDraft] = useState(() => createGarageVoucherDraft(context));
+  const [draft, setDraft] = useState(() =>
+    createGarageVoucherDraft(
+      context,
+      scope?.canReceive === false ? "PAYMENT" : "RECEIPT",
+    ),
+  );
   const [errors, setErrors] = useState<GarageCaseVoucherErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const [saved, setSaved] = useState<GarageVoucherBalancesResult | null>(null);
 
   const { create, isSaving } = useCreateCaseVoucherMutation(caseId, {
-    onCreated: ({ voucherCode }, balances) => {
-      useV2ToastStore.getState().showToast({
-        title: tr("success", { code: voucherCode }),
-        variant: "success",
-      });
+    onCreated: ({ voucherCode }, balances, issues) => {
+      useV2ToastStore
+        .getState()
+        .showToast(
+          voucherSavedToast(tr("success", { code: voucherCode }), issues),
+        );
       const changed = changedVoucherBalances(balances);
       if (changed.length) setSaved({ voucherCode, balances: changed });
       else onClose();
@@ -70,7 +81,7 @@ export function GarageCaseVoucherCreateModal({
     <V2Modal
       open
       onOpenChange={(open) => !open && !isSaving && onClose()}
-      title={tr("title")}
+      title={tr(scope ? "other" : "title")}
       description={[context.caseCode, context.licensePlate]
         .filter(Boolean)
         .join(" · ")}
@@ -93,6 +104,7 @@ export function GarageCaseVoucherCreateModal({
     >
       <GarageCaseVoucherForm
         context={context}
+        scope={scope}
         draft={draft}
         onChange={setDraft}
         errors={errors}

@@ -58,10 +58,15 @@ export const garageCashflowEn: typeof garageCashflowVi = {
   },
   cancel: {
     title: "Cancel voucher",
-    message:
-      "Voucher {{code}} will be cancelled. Amounts it settled will be reversed and the debts restored. This cannot be undone.",
+    message: "Voucher {{code}} will be cancelled. This cannot be undone.",
     confirm: "Cancel voucher",
     back: "Go back",
+  },
+  impact: {
+    title: "When you confirm",
+    loading: "Calculating",
+    failed: "Could not preview the changes",
+    debtUp: "Debt goes back up by {{amount}}",
   },
   drawer: {
     viewTitle: "Voucher {{code}}",

@@ -79,6 +79,8 @@ export const splitFieldsFromOption = (
 ): Omit<GarageCashflowSplitItem, "key" | "amount"> => ({
   caseId: option?.id ?? null,
   caseCode: option?.caseCode ?? null,
+  caseStatus: option?.status ?? null,
+  caseStatusName: option?.statusName ?? null,
   licensePlate: option?.licensePlate ?? null,
   customerName: option?.customerName ?? null,
   hasInvoice: option?.hasInvoice,

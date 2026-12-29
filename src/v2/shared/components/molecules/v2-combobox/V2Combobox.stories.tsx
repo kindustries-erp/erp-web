@@ -1,5 +1,6 @@
 import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
+import { V2Badge } from "@/v2/shared/components/atoms/v2-badge";
 import { V2Combobox } from "./V2Combobox";
 
 const options = [
@@ -46,5 +47,17 @@ export const Clearable: Story = {
 };
 export const WithoutSearch: Story = {
   render: (args) => <Controlled {...args} searchable={false} />,
+};
+export const WithBadge: Story = {
+  render: (args) => (
+    <Controlled
+      {...args}
+      value="sc-1"
+      options={[
+        { value: "sc-1", label: "SC-001", badge: <V2Badge>Báo giá</V2Badge> },
+        { value: "sc-2", label: "SC-002", badge: <V2Badge>Kết thúc</V2Badge> },
+      ]}
+    />
+  ),
 };
 export const Disabled: Story = { args: { disabled: true } };

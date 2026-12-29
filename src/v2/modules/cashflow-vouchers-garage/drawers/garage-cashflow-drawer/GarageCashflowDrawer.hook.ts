@@ -7,6 +7,7 @@ import {
 } from "@/v2/core/cashflow-vouchers";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import type { FlowIssue } from "@/v2/shared/api/flowResult";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
 import {
   useGarageCashflowAllocationsQuery,
@@ -18,6 +19,7 @@ import {
   changedVoucherBalances,
   type GarageVoucherBalancesResult,
 } from "../../components/garage-voucher-balances";
+import { voucherSavedToast } from "../../components/garage-voucher-impact";
 import { useGarageCashflowStatementField } from "../../components/garage-cashflow-statement-field";
 import { findGarageCashflowDuplicates } from "./GarageCashflowDrawer.duplicates";
 import { useGarageCashflowForm } from "./GarageCashflowDrawer.form.hook";
@@ -93,17 +95,24 @@ export function useGarageCashflowDrawer({
     setPendingFiles([]);
   }, [id, mode, state?.initialTab]);
 
-  const toast = (key: string, code?: string, warn = false) =>
-    showToast({
-      title: t(`v2.garageCashflow.toast.${key}`, { code }),
-      variant: warn ? "warning" : "success",
-    });
+  const toast = (key: string, code: string, issues: FlowIssue[]) =>
+    showToast(
+      voucherSavedToast(
+        t(`v2.garageCashflow.toast.${key}`, { code }),
+        issues,
+        key === "uploadFailed",
+      ),
+    );
 
   /** Lưu thật (sau kiểm lỗi, sau cảnh báo trùng). */
   const persist = async () => {
     try {
       const editing = mode === Mode.EDIT && record;
-      const { data: saved, balances } = editing
+      const {
+        data: saved,
+        balances,
+        issues,
+      } = editing
         ? await update.mutateAsync({
             id: record.id,
             payload: { ...form.updatePayload(), ...statementField.payload },
@@ -113,13 +122,13 @@ export function useGarageCashflowDrawer({
             ...statementField.payload,
           });
       if (editing) {
-        toast("updated", saved.voucherCode);
+        toast("updated", saved.voucherCode, issues);
       } else {
         const ok = await uploadGarageCashflowPendingFiles(
           saved.id,
           pendingFiles,
         );
-        toast(ok ? "created" : "uploadFailed", saved.voucherCode, !ok);
+        toast(ok ? "created" : "uploadFailed", saved.voucherCode, issues);
       }
       const changed = changedVoucherBalances(balances);
       if (changed.length)

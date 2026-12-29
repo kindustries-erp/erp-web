@@ -1,3 +1,4 @@
+import type * as React from "react";
 import {
   GARAGE_CASE_GENERAL_HEADER_KEYS,
   GarageCaseEntryView,
@@ -11,6 +12,7 @@ import {
   type GarageCasePerformanceProps,
   type GarageCaseDocumentRef,
   type GarageCaseDrawerPanels,
+  type GarageInvoicePickerProps,
 } from "@/v2/core/cases-garage";
 import type { DrawerAuditItem } from "@/v2/shared/components/molecules/v2-drawer-audit-timeline";
 import {
@@ -47,6 +49,8 @@ interface PanelsInput {
   classificationOpen?: boolean;
   internalPrint: GarageCaseEntryViewProps["internalPrint"];
   performance: GarageCasePerformanceProps;
+  /** Hộp chọn hóa đơn ghép từ tầng app, để phiếu xe ngoài gắn hóa đơn đầu ra ngay tại tab Tài chính. */
+  InvoicePicker?: React.ComponentType<GarageInvoicePickerProps>;
 }
 
 /** Nội dung của từng tab trong drawer phiếu dịch vụ. */
@@ -65,6 +69,7 @@ export function buildGarageCaseDrawerPanels({
   internalPrint,
   performance,
   invoiceLines,
+  InvoicePicker,
 }: PanelsInput): GarageCaseDrawerPanels {
   return {
     entry: record ? (
@@ -123,6 +128,7 @@ export function buildGarageCaseDrawerPanels({
         record={record}
         performance={performance}
         onOpenDocument={onOpenDocument}
+        InvoicePicker={InvoicePicker}
       />
     ),
     customer: record ? (

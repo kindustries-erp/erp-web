@@ -31,4 +31,11 @@ describe("GarageCaseStatusBadge", () => {
     const { container } = render(<GarageCaseStatusBadge status={s} />);
     expect(container).toBeEmptyDOMElement();
   });
+
+  it("compact: rộng theo chữ thay vì rộng cố định", () => {
+    render(<GarageCaseStatusBadge status="Báo giá" compact />);
+    const badge = screen.getByTitle("Báo giá");
+    expect(badge.className).toContain("w-auto");
+    expect(badge.className).not.toContain("w-[88px]");
+  });
 });

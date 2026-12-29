@@ -9,6 +9,7 @@ import {
   changedVoucherBalances,
   type GarageVoucherBalancesResult,
 } from "../../components/garage-voucher-balances";
+import { voucherSavedToast } from "../../components/garage-voucher-impact";
 
 /** Duyệt, xác nhận đã thu chi, hủy (qua hộp xác nhận); báo kết quả bằng toast, công nợ đổi thì hiện số dư. */
 export function useGarageCashflowCommands() {
@@ -27,10 +28,12 @@ export function useGarageCashflowCommands() {
   ) => {
     try {
       const result = await action();
-      showToast({
-        title: t(`v2.garageCashflow.toast.${toastKey}`, { code }),
-        variant: "success",
-      });
+      showToast(
+        voucherSavedToast(
+          t(`v2.garageCashflow.toast.${toastKey}`, { code }),
+          result.issues,
+        ),
+      );
       const changed = changedVoucherBalances(result.balances);
       if (changed.length) setBalances({ voucherCode: code, balances: changed });
       return true;
