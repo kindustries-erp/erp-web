@@ -52,6 +52,20 @@ describe("V2ColumnFilterCompactPanel", () => {
     expect(props.onOperatorChange).toHaveBeenCalled();
   });
 
+  it("cột ngày chỉ chọn theo tháng: có lưới tháng, không có ô từ ngày", () => {
+    const props = renderPanel({
+      valueType: ColumnValueType.DATE,
+      monthOnly: true,
+      dateRange: { from: "2026-12-01", to: "2026-12-31" },
+    });
+    expect(screen.queryByText("Từ ngày")).toBeNull();
+    fireEvent.click(more("Tháng 2"));
+    expect(props.onDateRangeChange).toHaveBeenCalledWith({
+      from: "2026-02-01",
+      to: "2026-02-28",
+    });
+  });
+
   it("cột chữ đang có toán tử thì phần gập tự mở", () => {
     renderPanel({
       operator: { operator: TextFilterOperator.CONTAINS, value: "HD" },

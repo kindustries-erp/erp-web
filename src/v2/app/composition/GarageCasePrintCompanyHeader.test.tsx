@@ -9,6 +9,10 @@ import {
   usePrintLogoUrl,
 } from "./GarageCasePrintCompanyHeader";
 
+const logos = vi.hoisted(() => ({
+  logo: null as string | null,
+  documentLogo: null as string | null,
+}));
 vi.mock("@/v2/modules/company-profile-management", async (importOriginal) => ({
   ...(await importOriginal<
     typeof import("@/v2/modules/company-profile-management")
@@ -17,7 +21,7 @@ vi.mock("@/v2/modules/company-profile-management", async (importOriginal) => ({
     data: {
       companyName: "Tên khác - Chi nhánh",
       address: "1 đường A",
-      logo: null,
+      ...logos,
     },
   }),
 }));
@@ -68,6 +72,25 @@ describe("usePrintLogoUrl", () => {
 });
 
 describe("GarageCasePrintCompanyHeader", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    Object.assign(logos, { logo: null, documentLogo: null });
+  });
+
+  it("có cả hai logo thì in logo chứng từ", async () => {
+    vi.stubGlobal("Image", FakeImage);
+    Object.assign(logos, {
+      logo: "/files/web-ok",
+      documentLogo: "/files/doc-ok",
+    });
+    const { container } = render(<GarageCasePrintCompanyHeader />, { wrapper });
+    await waitFor(() =>
+      expect(container.querySelector("img")?.getAttribute("src")).toMatch(
+        /\/files\/doc-ok$/,
+      ),
+    );
+  });
+
   it("in tên, hai chi nhánh và hotline cố định theo mẫu, không lấy từ hồ sơ", () => {
     render(<GarageCasePrintCompanyHeader />, { wrapper });
     expect(

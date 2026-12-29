@@ -4,7 +4,7 @@ import {
   type ReceptionDetail,
 } from "@/v2/core/vehicle-receptions";
 import {
-  resolveCompanyLogoUrl,
+  resolveDocumentLogoUrl,
   useV2CompanyProfile,
 } from "@/v2/modules/company-profile-management";
 import { V2_API_BASE_URL } from "@/v2/shared/api/v2HttpClient";
@@ -29,7 +29,7 @@ export const ReceptionPrintFrame: React.FC<Props> = ({
         detail={detail}
         photoSrcs={photoSrcs}
         companyName={company?.companyName}
-        logoUrl={resolveCompanyLogoUrl(company?.logo, V2_API_BASE_URL)}
+        logoUrl={resolveDocumentLogoUrl(company, V2_API_BASE_URL)}
       />
     </div>
   );

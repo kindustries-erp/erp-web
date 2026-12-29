@@ -499,6 +499,7 @@ bun run lint:check
   - Phần "Tổng hóa đơn" lấy từ đầu hóa đơn, không cộng các dòng. Nhiều dòng cũ có thuế suất nhưng tiền thuế lưu 0: API tính bù khi đọc và đánh dấu trong `computedFields`.
   - Bảng luôn đủ 10 cột, vừa khung ở màn 1440. Dòng ghi chú (số lượng, đơn giá, thành tiền đều 0) hiện `—`. `vatRate` lưu `0.08` hoặc `8`, quy về phần trăm bằng `toVatPercent` (`invoiceItems.rule.ts`).
   - E2E: `bun run e2e:invoice-items`.
+- Tên đối tác lấy qua `resolveInvoicePartnerName` (`core/invoices/domain/rules/invoicePartner.rule.ts`, KINDU-6703): bán ra không có tên đơn vị thì dùng `buyerPersonalName`. Không tự viết `buyerName ?? …`, vì khách cá nhân có thể lưu chuỗi rỗng.
 - Hai tab danh sách có `toolbar.search` (server). `INVOICE_SEARCH_COLUMNS` phía API: cột ngày phải bọc `to_char`, không thì `lower(date)` làm mọi từ khóa lỗi 500.
 
 ## Hóa đơn V2: drawer hai cột, số tự tính, quan hệ điều chỉnh/thay thế (2026-12-19, KINDU-5288)

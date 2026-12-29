@@ -125,6 +125,19 @@ describe("GarageCasePrintFrame", () => {
     expect(screen.queryByTestId("garage-case-print-frame")).toBeNull();
   });
 
+  it("chưa in thì mount sẵn đầu công ty (ẩn) để logo tải xong trước lần in đầu", () => {
+    const printer = renderHook(() => useGarageCasePrint(printCase())).result
+      .current;
+    render(
+      <GarageCasePrintFrame
+        printer={printer}
+        PrintHeader={() => <p>dau-cong-ty</p>}
+      />,
+    );
+    expect(screen.getByText("dau-cong-ty")).not.toBeVisible();
+    expect(screen.queryByTestId("garage-case-print-frame")).toBeNull();
+  });
+
   it("dựng đúng bản in theo loại, kèm đầu công ty", () => {
     const { rerender } = render(
       <GarageCasePrintFrame

@@ -69,6 +69,35 @@ describe("V2FilterRow", () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
+  it("nút ghim chỉ hiện khi có onTogglePin; bấm ghim không mở dòng", () => {
+    const onTogglePin = vi.fn();
+    const onOpenChange = vi.fn();
+    const row = (props: object) => (
+      <V2FilterRow
+        {...base}
+        open={false}
+        onOpenChange={onOpenChange}
+        {...props}
+      >
+        x
+      </V2FilterRow>
+    );
+    const { rerender } = render(row({}));
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    rerender(row({ onTogglePin }));
+    const pin = screen.getByRole("button", {
+      name: "Ghim ra ngoài danh sách: Trạng thái",
+    });
+    expect(pin).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(pin);
+    expect(onTogglePin).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    rerender(row({ onTogglePin, pinned: true }));
+    expect(
+      screen.getByRole("button", { name: "Bỏ ghim: Trạng thái" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("touch: dòng cao 44px", () => {
     render(
       <V2FilterRow {...base} touch open onOpenChange={vi.fn()}>

@@ -18,6 +18,13 @@ describe("headerFilter", () => {
     });
   });
 
+  it("builds a month-only date filter", () => {
+    expect(headerFilter.month("Kỳ")).toEqual({
+      label: "Kỳ",
+      filter: { valueType: ColumnValueType.DATE, monthOnly: true },
+    });
+  });
+
   it("formats amount and quantity option labels with thousand separators", () => {
     const amount = headerFilter.amount("Tiền").filter;
     const qty = headerFilter.qty("SL").filter;

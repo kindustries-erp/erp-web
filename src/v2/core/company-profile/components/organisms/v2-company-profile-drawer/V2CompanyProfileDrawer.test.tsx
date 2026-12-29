@@ -80,6 +80,80 @@ describe("V2CompanyProfileDrawer", () => {
     });
   });
 
+  it("tải logo chứng từ: gửi đúng trường, chặn SVG, lưu tách khỏi logo web", async () => {
+    const onSave = vi.fn().mockResolvedValue(sampleProfile);
+    const onUploadLogo = vi
+      .fn()
+      .mockResolvedValue({ fileId: "doc-1", url: "/api/v1/files/doc-1" });
+    render(
+      <V2CompanyProfileDrawer
+        open
+        onClose={vi.fn()}
+        profile={sampleProfile}
+        canEdit
+        onSave={onSave}
+        onUploadLogo={onUploadLogo}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Chỉnh sửa/i }));
+    const input = screen.getByLabelText("Logo trên chứng từ", {
+      selector: "input",
+    });
+
+    const svg = new File(["x"], "a.svg", { type: "image/svg+xml" });
+    fireEvent.change(input, { target: { files: [svg] } });
+    expect(
+      await screen.findByText("Logo trên chứng từ chỉ hỗ trợ ảnh PNG hoặc JPG"),
+    ).toBeTruthy();
+    expect(onUploadLogo).not.toHaveBeenCalled();
+    // Lỗi hiện trong form, không làm mất form đang nhập.
+    expect(screen.getByDisplayValue("GREENWAY DEMO")).toBeTruthy();
+
+    const png = new File(["x"], "a.png", { type: "image/png" });
+    fireEvent.change(input, { target: { files: [png] } });
+    await screen.findByRole("button", {
+      name: "Xóa logo: Logo trên chứng từ",
+    });
+    expect(onUploadLogo).toHaveBeenCalledWith(png, "documentLogo");
+
+    fireEvent.click(screen.getByRole("button", { name: /Lưu thay đổi/i }));
+    await waitFor(() =>
+      expect(onSave).toHaveBeenCalledWith(
+        expect.objectContaining({
+          logo: "/api/v1/files/logo-1",
+          documentLogo: "/api/v1/files/doc-1",
+        }),
+      ),
+    );
+  });
+
+  it("xóa logo chứng từ thì gửi null, giữ logo web", async () => {
+    const onSave = vi.fn().mockResolvedValue(sampleProfile);
+    render(
+      <V2CompanyProfileDrawer
+        open
+        onClose={vi.fn()}
+        profile={{ ...sampleProfile, documentLogo: "/api/v1/files/doc-1" }}
+        canEdit
+        onSave={onSave}
+        onUploadLogo={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Chỉnh sửa/i }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Xóa logo: Logo trên chứng từ" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Lưu thay đổi/i }));
+    await waitFor(() =>
+      expect(onSave).toHaveBeenCalledWith(
+        expect.objectContaining({
+          logo: "/api/v1/files/logo-1",
+          documentLogo: null,
+        }),
+      ),
+    );
+  });
+
   it("chế độ xem hiện chế độ kế toán, mặc định TT133 khi API chưa trả", () => {
     render(
       <V2CompanyProfileDrawer

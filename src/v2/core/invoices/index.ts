@@ -5,6 +5,7 @@ export * from "./domain/invoiceAdjustment.types";
 export * from "./domain/invoiceLookup.rule";
 export * from "./domain/entities/invoiceShape.data";
 export * from "./domain/rules/invoiceAmount.rule";
+export * from "./domain/rules/invoicePartner.rule";
 export * from "./domain/rules/invoiceRelation.rule";
 export * from "./domain/rules/invoiceDebt.rule";
 export * from "./domain/rules/invoiceDashboard.logic";

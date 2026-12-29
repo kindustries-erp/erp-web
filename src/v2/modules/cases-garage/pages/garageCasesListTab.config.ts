@@ -18,7 +18,7 @@ export interface GarageCasesListTabConfig {
   allowCreate: boolean;
   /** Menu dòng có "Tạo hóa đơn nháp" Viettel (tab Phiếu dịch vụ OJ thì không). */
   allowEinvoice: boolean;
-  /** Mở tab thì lọc sẵn tháng này và trừ phiếu hủy (tab Phiếu dịch vụ OJ thì không). */
+  /** Mở tab thì lọc sẵn Kỳ là tháng này (tab Phiếu dịch vụ OJ thì không). */
   hasDefaultFilter: boolean;
 }
 

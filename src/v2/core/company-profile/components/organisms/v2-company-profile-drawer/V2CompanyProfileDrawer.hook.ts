@@ -6,10 +6,15 @@ import {
   type V2UpdateCompanyProfilePayload,
   type V2UploadCompanyLogoResult,
 } from "../../../domain/entities/company-profile.entity";
-import { CompanyProfileFieldKey } from "../../../domain/company-profile.enum";
+import {
+  CompanyProfileFieldKey,
+  type CompanyLogoField,
+} from "../../../domain/company-profile.enum";
 import {
   resolveCompanyLogoUrl,
   validateCompanyLogoFile,
+} from "../../../domain/rules/company-logo.rules";
+import {
   validateCompanyProfileForm,
   type CompanyProfileFormErrors,
   type CompanyProfileFormValues,
@@ -27,6 +32,7 @@ function toFormValues(
     [CompanyProfileFieldKey.EMAIL]: profile?.email ?? "",
     [CompanyProfileFieldKey.NOTE]: profile?.note ?? "",
     [CompanyProfileFieldKey.LOGO]: profile?.logo ?? "",
+    [CompanyProfileFieldKey.DOCUMENT_LOGO]: profile?.documentLogo ?? "",
     [CompanyProfileFieldKey.ACCOUNTING_REGIME]:
       profile?.accountingRegime ?? V2_DEFAULT_ACCOUNTING_REGIME,
     [CompanyProfileFieldKey.PURCHASE_ACCRUAL_ACCOUNT]:
@@ -42,7 +48,10 @@ export interface UseV2CompanyProfileDrawerParams {
   apiBaseUrl: string;
   onClose: () => void;
   onSave: (payload: V2UpdateCompanyProfilePayload) => Promise<unknown>;
-  onUploadLogo: (file: File) => Promise<V2UploadCompanyLogoResult>;
+  onUploadLogo: (
+    file: File,
+    field: CompanyLogoField,
+  ) => Promise<V2UploadCompanyLogoResult>;
 }
 
 export function useV2CompanyProfileDrawer({
@@ -119,6 +128,7 @@ export function useV2CompanyProfileDrawer({
         email: form.email.trim() || null,
         note: form.note.trim() || null,
         logo: form.logo.trim() || null,
+        documentLogo: form.documentLogo.trim() || null,
         accountingRegime: form.accountingRegime,
         purchaseAccrualAccountId: form.purchaseAccrualAccountId || null,
         saleAccrualAccountId: form.saleAccrualAccountId || null,
@@ -130,17 +140,17 @@ export function useV2CompanyProfileDrawer({
   }, [form, onSave, t]);
 
   const handleLogoFile = useCallback(
-    async (file: File | undefined) => {
+    async (field: CompanyLogoField, file: File | undefined) => {
       if (!file) return;
-      const errKey = validateCompanyLogoFile(file);
+      const errKey = validateCompanyLogoFile(file, field);
       if (errKey) {
         setSubmitError(t(errKey));
         return;
       }
       setSubmitError(null);
       try {
-        const uploaded = await onUploadLogo(file);
-        setField(CompanyProfileFieldKey.LOGO, uploaded.url);
+        const uploaded = await onUploadLogo(file, field);
+        setField(field, uploaded.url);
       } catch {
         setSubmitError(t("v2.companyProfile.uploadFail"));
       }
@@ -148,9 +158,18 @@ export function useV2CompanyProfileDrawer({
     [onUploadLogo, setField, t],
   );
 
-  const resolvedLogoUrl = useMemo(
-    () => resolveCompanyLogoUrl(form.logo, apiBaseUrl),
-    [form.logo, apiBaseUrl],
+  const logoUrls = useMemo(
+    () => ({
+      [CompanyProfileFieldKey.LOGO]: resolveCompanyLogoUrl(
+        form.logo,
+        apiBaseUrl,
+      ),
+      [CompanyProfileFieldKey.DOCUMENT_LOGO]: resolveCompanyLogoUrl(
+        form.documentLogo,
+        apiBaseUrl,
+      ),
+    }),
+    [form.logo, form.documentLogo, apiBaseUrl],
   );
 
   return {
@@ -158,7 +177,7 @@ export function useV2CompanyProfileDrawer({
     form,
     fieldErrors,
     submitError,
-    resolvedLogoUrl,
+    logoUrls,
     setField,
     handleToggleEdit,
     handleClose,

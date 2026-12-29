@@ -1,7 +1,9 @@
-import type {
-  V2CompanyProfile,
-  V2UpdateCompanyProfilePayload,
-  V2UploadCompanyLogoResult,
+import {
+  CompanyProfileFieldKey,
+  type CompanyLogoField,
+  type V2CompanyProfile,
+  type V2UpdateCompanyProfilePayload,
+  type V2UploadCompanyLogoResult,
 } from "@/v2/core/company-profile";
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import type {
@@ -26,13 +28,19 @@ export async function updateV2CompanyProfile(
   return data.data;
 }
 
+const LOGO_PATH: Record<CompanyLogoField, string> = {
+  [CompanyProfileFieldKey.LOGO]: "logo",
+  [CompanyProfileFieldKey.DOCUMENT_LOGO]: "document-logo",
+};
+
 export async function uploadV2CompanyLogo(
   file: File,
+  field: CompanyLogoField,
 ): Promise<V2UploadCompanyLogoResult> {
   const formData = new FormData();
   formData.append("file", file);
   const { data } = await v2HttpClient.post<V2UploadCompanyLogoEnvelopeDto>(
-    `${BASE}/logo`,
+    `${BASE}/${LOGO_PATH[field]}`,
     formData,
     {
       headers: { "Content-Type": "multipart/form-data" },
