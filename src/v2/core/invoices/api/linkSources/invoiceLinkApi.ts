@@ -1,5 +1,6 @@
 import { v2HttpClient } from "@/v2/shared/api/v2HttpClient";
 import type { InvoiceListResponseDto } from "../../domain/invoice.types";
+import { resolveInvoicePartnerName } from "../../domain/rules/invoicePartner.rule";
 import type {
   InvoiceLinkDto,
   LinkPageDto,
@@ -29,8 +30,7 @@ export const invoiceLinkApi = {
         invoiceNo: row.invoiceNo ?? null,
         serialNo: row.serialNo ?? null,
         invoiceDate: row.invoiceDate ?? null,
-        partnerName:
-          (row.direction === "IN" ? row.sellerName : row.buyerName) ?? null,
+        partnerName: resolveInvoicePartnerName(row) ?? null,
         totalAmount:
           row.totalAmount === null || row.totalAmount === undefined
             ? null
