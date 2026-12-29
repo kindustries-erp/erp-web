@@ -73,6 +73,7 @@ export const ByType = () => {
 export const FlatRows = () => {
   const [open, setOpen] = useState<string | null>("status");
   const [status, setStatus] = useState("Chờ duyệt");
+  const [pinned, setPinned] = useState(true);
   return (
     <div className="divide-y divide-border-light border-y border-border-light">
       <V2FilterRow
@@ -88,6 +89,8 @@ export const FlatRows = () => {
         title="Trạng thái"
         summary={status}
         onClear={() => setStatus("")}
+        pinned={pinned}
+        onTogglePin={() => setPinned(!pinned)}
         open={open === "status"}
         onOpenChange={(o) => setOpen(o ? "status" : null)}
       >

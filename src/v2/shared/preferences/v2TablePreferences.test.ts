@@ -130,6 +130,17 @@ describe("v2 table storages", () => {
     expect(v2ColumnPreferencesStorage.load("unknown")).toBeNull();
   });
 
+  it("chọn view hệ thống không làm mất bộ lọc đã ghim", () => {
+    v2ViewPresetStorage.save("erp-customers-table", {
+      customViews: [],
+      pinnedFilters: ["code"],
+    });
+    applyV2SystemView("erp-customers-table", "all", { code: true });
+    expect(
+      v2ViewPresetStorage.load("erp-customers-table")?.pinnedFilters,
+    ).toEqual(["code"]);
+  });
+
   it("applies a system view by updating visibility and the active key", () => {
     applyV2SystemView("erp-customers-table", "all", {
       code: true,

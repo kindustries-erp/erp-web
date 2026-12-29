@@ -19,7 +19,9 @@ import { V2TableSkeletonCards } from "../skeleton";
 import { useV2ToolbarPortal } from "@/v2/shared/components/molecules/v2-tab-panel";
 import { useV2HeaderFilters } from "../hooks/V2StandardTable.filter.hook";
 import { useV2FilterPanelToolbar } from "../filterpanel/V2StandardTable.filterpanel.hook";
-import type { V2StandardTableProps } from "../V2StandardTable.type";
+import { useV2PinnedFilters } from "../filterpanel/V2StandardTable.pinnedfilters.hook";
+import { V2TablePinnedFilters } from "../filterpanel/V2StandardTable.pinnedfilters";
+import type { V2Column, V2StandardTableProps } from "../V2StandardTable.type";
 
 export function V2StandardTableMobile<T>(props: V2StandardTableProps<T>) {
   const { columns, getRowKey, rowActions, loading = false } = props;
@@ -37,6 +39,8 @@ export function V2StandardTableMobile<T>(props: V2StandardTableProps<T>) {
     fetchOptionsForKey,
     filtersStrFor: view.filtersStrFor,
   });
+  const canFilter = (column: V2Column<T>) =>
+    Boolean(column.filter && view.fetchOptionsFor(column));
   const { panel, toolbarConfig } = useV2FilterPanelToolbar({
     toolbar: props.toolbar
       ? {
@@ -46,15 +50,19 @@ export function V2StandardTableMobile<T>(props: V2StandardTableProps<T>) {
       : undefined,
     columns,
     filters,
-    canFilter: (column) =>
-      Boolean(column.filter && view.fetchOptionsFor(column)),
+    canFilter,
     committedSearchOf: (key) => state.query.columnSearch[key] ?? "",
   });
-  // Mobile chỉ có nhóm lọc (không có chế độ xem tùy chỉnh): vẫn nhớ filter đã chọn
-  useV2ViewPresets({
+  // Mobile chỉ có nhóm lọc (không có chế độ xem tùy chỉnh): vẫn nhớ filter đã chọn và bộ lọc ghim
+  const views = useV2ViewPresets({
     tableId: props.tableId,
     filterGroup: toolbarConfig?.filterGroup,
     storage: props.viewPresetStorage,
+  });
+  const pinnedFilters = useV2PinnedFilters({
+    config: toolbarConfig?.filterPanel,
+    columns: columns.filter(canFilter),
+    views,
   });
   const slots = React.useMemo(() => resolveMobileSlots(columns), [columns]);
   const selected = React.useMemo(
@@ -83,7 +91,18 @@ export function V2StandardTableMobile<T>(props: V2StandardTableProps<T>) {
           activeFilterCount={state.activeFilterCount}
           onClearAllFilters={state.resetAll}
           selectedCount={selection.selectedCount}
-          toolbarExtra={props.toolbarExtra}
+          toolbarExtra={
+            pinnedFilters.columns.length > 0 ? (
+              <V2TablePinnedFilters
+                columns={pinnedFilters.columns}
+                state={state}
+                filters={filters}
+                lead={props.toolbarExtra}
+              />
+            ) : (
+              props.toolbarExtra
+            )
+          }
           config={toolbarConfig && { ...toolbarConfig, viewModes: undefined }}
           portalTarget={slot}
           onClearSelection={() => selection.onRowSelectionChange({})}
@@ -182,6 +201,7 @@ export function V2StandardTableMobile<T>(props: V2StandardTableProps<T>) {
           state,
           filters,
           extraContent: props.toolbar?.filterPanel?.extraContent,
+          pins: pinnedFilters.pins,
         }}
       />
     </div>

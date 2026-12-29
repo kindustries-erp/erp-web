@@ -37,6 +37,8 @@ export interface V2ColumnFilterSpec {
   formatOptionLabel?: (value: string) => string;
   filterOptions?: V2FilterOption[];
   quickPresets?: V2QuickOperatorPreset[];
+  /** Cột ngày chỉ chọn theo tháng và năm, gửi khoảng trọn tháng. */
+  monthOnly?: boolean;
   /** Ô chọn nhóm ghi vào khóa lọc phụ (server mode). */
   linkedSelect?: V2LinkedSelectFilter;
 }

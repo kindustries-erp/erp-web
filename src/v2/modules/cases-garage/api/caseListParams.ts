@@ -15,7 +15,7 @@ const STATUS_COLUMN = "statusName";
 
 /**
  * Nhóm trạng thái đi kèm bộ lọc cột; người dùng đang lọc cột Trạng thái thì bỏ qua nhóm.
- * Điều kiện mặc định "trừ Phiếu hủy" không mâu thuẫn với nhóm nào nên vẫn gửi nhóm.
+ * Điều kiện "trừ Phiếu hủy" (URL, bộ lọc đã lưu) không mâu thuẫn với nhóm nào nên vẫn gửi nhóm.
  */
 const columnFiltersWithGroup = (
   query: V2TableQuery,

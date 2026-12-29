@@ -9,6 +9,8 @@ import type {
 export enum GarageCaseColumnKey {
   CASE_DATE = "caseDate",
   COMPLETED_AT = "completedAt",
+  /** Ngày xếp kỳ: phiếu Kết thúc theo ngày kết thúc, phiếu khác theo ngày tiếp nhận. */
+  PERIOD_DATE = "periodDate",
   CASE_CODE = "caseCode",
   LICENSE_PLATE = "licensePlate",
   CUSTOMER = "customer",

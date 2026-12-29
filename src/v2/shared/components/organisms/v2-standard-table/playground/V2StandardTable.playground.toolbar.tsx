@@ -31,7 +31,7 @@ const DEMO_TOOLBAR: Required<V2TableToolbarConfig> = {
       items: [{ label: "Tải ZIP", icon: <Download className="h-3.5 w-3.5" /> }],
     },
   ],
-  filterPanel: { defaultOpen: false },
+  filterPanel: { defaultOpen: false, pinnable: true },
   onFilterToggle: () => {},
   onRefresh: () => {},
   search: { placeholder: "Tìm kiếm" },

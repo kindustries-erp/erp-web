@@ -18,6 +18,12 @@ export const V2_DATE_PRESETS: V2DatePreset[] = [
   V2DatePreset.LAST_MONTH,
 ];
 
+/** Kiểu nút lựa chọn (chọn nhanh, tháng) trong popup lọc ngày */
+export const V2_FILTER_CHOICE_ACTIVE_CLASS =
+  "border-[color:color-mix(in_srgb,var(--primary)_45%,transparent)] bg-[color:color-mix(in_srgb,var(--primary)_12%,var(--surface))] font-medium text-primary hover:bg-[color:color-mix(in_srgb,var(--primary)_16%,var(--surface))] hover:text-primary";
+export const V2_FILTER_CHOICE_INACTIVE_CLASS =
+  "border-border bg-surface/60 font-normal text-foreground/85 hover:bg-surface-hover hover:text-foreground";
+
 const pad = (value: number): string => String(value).padStart(2, "0");
 
 export const toISODate = (date: Date): string =>

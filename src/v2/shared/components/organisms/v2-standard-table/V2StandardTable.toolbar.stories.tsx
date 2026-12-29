@@ -101,6 +101,27 @@ export const WithFilterPanel = () => {
   );
 };
 
+export const WithPinnedFilters = () => {
+  const { columns } = useDemoActions();
+  return (
+    <V2StandardTable<MockOrder>
+      tableId="story-orders-pinned-filters"
+      className="min-h-0 flex-1"
+      mode="client"
+      columns={columns}
+      items={MOCK_ORDERS}
+      getRowKey={(row) => row.id}
+      initialQuery={{ columnFilters: { status: ["DONE"] } }}
+      toolbar={{
+        filterPanel: {
+          pinnable: true,
+          defaultPinnedKeys: ["createdAt", "status"],
+        },
+      }}
+    />
+  );
+};
+
 export const FilterPanelWithExtraContent = () => {
   const { columns } = useDemoActions();
   return (

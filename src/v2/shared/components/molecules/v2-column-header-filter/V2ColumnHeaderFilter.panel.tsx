@@ -10,6 +10,7 @@ import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { ColumnValueType } from "@/v2/shared/types/v2-table";
 import { V2DateRangeSlot } from "./V2ColumnHeaderFilter.date-slot";
 import { useHeaderFilterDraft } from "./V2ColumnHeaderFilter.hook";
+import { V2MonthSlot } from "./V2ColumnHeaderFilter.month-slot";
 import { V2OperatorFilterField } from "./V2ColumnHeaderFilter.operator";
 import { getOperatorGroup } from "./V2ColumnHeaderFilter.operators";
 import { V2FilterOptionsList } from "./V2ColumnHeaderFilter.options";
@@ -42,10 +43,18 @@ export const V2ColumnHeaderFilterPanel: React.FC<
       <div className="flex flex-col">
         {sortSection}
         <div className="p-2.5">
-          <V2DateRangeSlot
-            value={props.dateRange}
-            onChange={props.onDateRangeChange}
-          />
+          {props.monthOnly ? (
+            <V2MonthSlot
+              value={props.dateRange}
+              onChange={props.onDateRangeChange}
+              onPicked={props.autoCommit ? undefined : onClose}
+            />
+          ) : (
+            <V2DateRangeSlot
+              value={props.dateRange}
+              onChange={props.onDateRangeChange}
+            />
+          )}
         </div>
       </div>
     );
