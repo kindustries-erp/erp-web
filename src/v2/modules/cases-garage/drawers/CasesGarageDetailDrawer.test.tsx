@@ -168,20 +168,12 @@ describe("GarageCaseDetailDrawer", () => {
     expect(caseFinancialsApi.traceabilityGraph).not.toHaveBeenCalled();
   });
 
-  it("mở tab Tài chính: hiện số, xem tóm tắt một khoản thu rồi đóng", async () => {
-    vi.mocked(caseFinancialsApi.settlements).mockResolvedValue({
-      ...page(1),
-      items: [settlement()],
-    });
+  it("mở tab Tài chính: hiện số từ API tổng hợp", async () => {
     renderDrawer(GarageCaseDrawerTab.FINANCIALS);
-    await screen.findByTestId("garage-case-financials");
-    expect(caseFinancialsApi.summary).toHaveBeenCalledWith("case-1");
-    fireEvent.click(
-      screen.getByRole("button", { name: /Xem tóm tắt|View summary/ }),
-    );
     expect(
-      screen.getByTestId("garage-case-document-summary"),
-    ).toHaveTextContent("0123456789");
+      await screen.findByTestId("garage-case-receivables"),
+    ).toHaveTextContent("10.000.000");
+    expect(caseFinancialsApi.summary).toHaveBeenCalledWith("case-1");
   });
 
   it("sơ đồ chỉ xem; bấm nút giao dịch thì hiện tóm tắt, không phát sự kiện mở màn V1", async () => {

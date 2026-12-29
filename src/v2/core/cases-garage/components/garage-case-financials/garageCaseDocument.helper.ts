@@ -4,11 +4,6 @@ import type {
   GarageCaseLinkedInvoiceDetail,
   GarageCaseSettlementDetail,
 } from "../../cases";
-import {
-  GarageCaseDocumentKind,
-  GarageCaseSide,
-  type GarageCaseDocumentRef,
-} from "./garageCaseFinancials.type";
 
 const K = "v2.garageCaseFinancials.";
 
@@ -20,17 +15,6 @@ export const joinParts = (parts: (string | null | undefined)[]): string =>
 
 export const formatDocumentDate = (value: string | null): string | null =>
   formatDateTimeParts(value)?.date ?? null;
-
-/** Tỷ trọng trên tổng; không có tổng thì không tính. */
-export function formatShare(
-  amount: number | null,
-  total: number | null,
-): string {
-  if (amount === null || !total || total <= 0) return "—";
-  return `${((amount / total) * 100).toLocaleString("vi-VN", {
-    maximumFractionDigits: 1,
-  })}%`;
-}
 
 /** Nguồn ghi nhận của khoản thu, chi. */
 export function settlementSourceLabel(
@@ -71,62 +55,4 @@ export function invoiceTitle(
 ): string {
   const kind = t(`${K}invoice.${item.linkType === "OUT" ? "out" : "in"}`);
   return item.invoiceNo ? `${kind} #${item.invoiceNo}` : kind;
-}
-
-export interface GarageCaseDocumentRow {
-  key: string;
-  title: string;
-  subtitle: string;
-  amount: number | null;
-  /** Chỉ khoản thu, chi mới cộng vào số đã thu, đã chi. */
-  counted: boolean;
-  /** Người trả ghi trên khoản thu; không suy từ tên đối tác. */
-  insurerPaid: boolean;
-  invoiceDeleted: boolean;
-  ref: GarageCaseDocumentRef;
-}
-
-/** Dòng của một phía: khoản thu/chi trước, hóa đơn tham chiếu sau; giữ thứ tự API trả. */
-export function buildGarageCaseDocumentRows(
-  side: GarageCaseSide,
-  settlements: GarageCaseSettlementDetail[],
-  invoices: GarageCaseLinkedInvoiceDetail[],
-  t: TranslateFn,
-): GarageCaseDocumentRow[] {
-  const receivable = side === GarageCaseSide.RECEIVABLE;
-  const settlementRows = settlements
-    .filter((s) => (s.settlementType === "RECEIPT") === receivable)
-    .map<GarageCaseDocumentRow>((record) => ({
-      key: `settlement-${record.id}`,
-      title: settlementTitle(record, t),
-      subtitle: joinParts([
-        formatDocumentDate(record.transDate),
-        settlementSourceLabel(record, t),
-        settlementCategoryLabel(record.category, t),
-        record.partnerName || record.correspondentName,
-        record.note,
-      ]),
-      amount: record.amount,
-      counted: true,
-      insurerPaid: receivable && record.payerType === INSURER_PAYER_TYPE,
-      invoiceDeleted: false,
-      ref: { kind: GarageCaseDocumentKind.SETTLEMENT, record },
-    }));
-  const invoiceRows = invoices
-    .filter((i) => (i.linkType === "OUT") === receivable)
-    .map<GarageCaseDocumentRow>((record) => ({
-      key: `invoice-${record.id}`,
-      title: invoiceTitle(record, t),
-      subtitle: joinParts([
-        formatDocumentDate(record.invoiceDate),
-        record.serialNo,
-        receivable ? record.buyerName : record.sellerName,
-      ]),
-      amount: record.totalAmount,
-      counted: false,
-      insurerPaid: false,
-      invoiceDeleted: record.isInvoiceDeleted,
-      ref: { kind: GarageCaseDocumentKind.INVOICE, record },
-    }));
-  return [...settlementRows, ...invoiceRows];
 }

@@ -59,6 +59,7 @@ export const debtsGarageEn: typeof debtsGarageVi = {
     },
   },
   groupDrawer: {
+    unpaidCases: "Unpaid",
     createReceipt: "New receipt",
     related: "Related",
     receivableParties: "Customers, insurers (receivable)",

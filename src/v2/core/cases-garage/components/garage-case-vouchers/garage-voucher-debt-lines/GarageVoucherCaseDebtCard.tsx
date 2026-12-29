@@ -6,6 +6,8 @@ import { V2Skeleton } from "@/v2/shared/components/atoms/v2-skeleton";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
 import { V2MoneyInput } from "@/v2/shared/components/molecules/v2-money-input";
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
+import { cn } from "@/v2/shared/utils/cn";
+import { garageVoucherNoDebtHintKey } from "../garageVoucherNoDebt.rule";
 import type {
   GarageVoucherCaseOther,
   GarageVoucherCaseSplitItem,
@@ -51,7 +53,8 @@ export function GarageVoucherCaseDebtCard({
   ...table
 }: GarageVoucherCaseDebtCardProps) {
   const { t } = useV2Translation();
-  const tr = (key: string) => t(`v2.garageCaseVouchers.debtLines.${key}`);
+  const tr = (key: string, params?: Record<string, string>) =>
+    t(`v2.garageCaseVouchers.debtLines.${key}`, params);
   const manualLabel = tr(
     nonDebt
       ? "nonDebt"
@@ -73,7 +76,15 @@ export function GarageVoucherCaseDebtCard({
           role={loadError ? "alert" : undefined}
         >
           {tr(
-            loadError ? "loadError" : nonDebt ? "nonDebtHint" : "advanceHint",
+            loadError
+              ? "loadError"
+              : nonDebt
+                ? "nonDebtHint"
+                : garageVoucherNoDebtHintKey(
+                    table.voucherType,
+                    item.caseStatus,
+                  ),
+            { status: item.caseStatusName ?? "" },
           )}
           {loadError && onRetry && (
             <V2Button variant="link" size="xs" onClick={onRetry}>
@@ -109,15 +120,20 @@ export function GarageVoucherCaseDebtCard({
           <V2Icon icon={Trash} size={14} />
         </V2Button>
       </div>
-      {item.caseId && content}
-      {item.caseId && !loading && onOtherToggle && onOtherChange && (
-        <GarageVoucherCaseOtherRow
-          value={item.other}
-          onToggle={onOtherToggle}
-          onChange={onOtherChange}
-          noteError={otherNoteError}
-          disabled={table.disabled}
-        />
+      {item.caseId && (
+        // Có bảng khoản thì "Khác của phiếu này" là dòng cuối của bảng: không chừa khoảng trống ở giữa.
+        <div className={cn("flex flex-col", !table.lines.length && "gap-2")}>
+          {content}
+          {!loading && onOtherToggle && onOtherChange && (
+            <GarageVoucherCaseOtherRow
+              value={item.other}
+              onToggle={onOtherToggle}
+              onChange={onOtherChange}
+              noteError={otherNoteError}
+              disabled={table.disabled}
+            />
+          )}
+        </div>
       )}
     </div>
   );

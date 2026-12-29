@@ -3,7 +3,10 @@
  * Phải thu và phải trả dùng chung một dạng dòng; `groupBy` quyết định cách gộp.
  */
 export const DEBT_GROUP_BY = ["vehicle", "customer", "party"] as const;
-export type DebtGroupBy = (typeof DEBT_GROUP_BY)[number];
+
+/** Cách gộp của phải thu: thêm theo tháng (tháng của ngày tính nợ). Phải trả và Tổng quan không có. */
+export const DEBT_RECEIVABLE_GROUP_BY = [...DEBT_GROUP_BY, "month"] as const;
+export type DebtGroupBy = (typeof DEBT_RECEIVABLE_GROUP_BY)[number];
 
 /** Phạm vi bảng: chỉ nhóm còn nợ, hoặc cả nhóm đã trả hết. */
 export const DEBT_LIST_SCOPES = ["outstanding", "all"] as const;

@@ -18,6 +18,7 @@ import { casesApi } from "../../api/casesApi";
 
 const TITLE_PREFIX: Record<GarageCasePrintKind, string> = {
   [GarageCasePrintKind.REPAIR_QUOTE]: "BaoGiaSuaChua",
+  [GarageCasePrintKind.REPAIR_ORDER]: "LenhSuaChua",
   [GarageCasePrintKind.EXPECTED_PROFIT]: "LoiNhuanDuKien",
   [GarageCasePrintKind.INSURANCE_SETTLEMENT]: "QuyetToanLenh",
   [GarageCasePrintKind.REPAIR_QUOTE_EXCEL]: "BaoGiaSuaChua",

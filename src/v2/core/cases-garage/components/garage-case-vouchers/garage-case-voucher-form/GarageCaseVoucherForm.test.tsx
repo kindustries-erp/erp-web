@@ -58,7 +58,7 @@ describe("GarageCaseVoucherForm", () => {
       ...draft,
       note: "Khách trả đợt 1",
     });
-    expect(screen.getByText("1. Khách hàng thanh toán")).toBeInTheDocument();
+    expect(screen.getByText("1. Thanh toán")).toBeInTheDocument();
     expect(screen.getByText("Chuyển khoản")).toBeInTheDocument();
   });
 

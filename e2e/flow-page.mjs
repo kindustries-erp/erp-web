@@ -76,9 +76,19 @@ async function shareLink(web, name, title) {
  * Ảnh ghi vào `<root><name>.dang-chay/`. Mọi kiểm tra đạt và trang qua script soát thì mới thay trang ở
  * `<root><name>/`; ngược lại để ở `<root><name>.loi/` và trang cũ còn nguyên.
  *
+ * `dataNote`: câu nói về dữ liệu ở phần kết quả; kịch bản chỉ đọc thì truyền câu riêng.
+ *
  * `E2E_FLOW_REBUILD=1`: dựng lại từ ảnh và kết quả của lần chạy đạt gần nhất, dùng khi chỉ sửa lời.
  */
-export function createFlowPage({ root, name, title, web, flows, checker }) {
+export function createFlowPage({
+  root,
+  name,
+  title,
+  web,
+  flows,
+  checker,
+  dataNote = "Dữ liệu thử do kịch bản tạo và tự dọn.",
+}) {
   const target = `${root}${name}/`;
   const work = `${root}${name}.dang-chay/`;
   const failed = `${root}${name}.loi/`;
@@ -155,7 +165,7 @@ export function createFlowPage({ root, name, title, web, flows, checker }) {
           return shots.length ? { ...n, shots } : n;
         }),
         checks: {
-          note: `Kết quả của lần chạy ${day} trên môi trường thử. Dữ liệu thử do kịch bản tạo và tự dọn.`,
+          note: `Kết quả của lần chạy ${day} trên môi trường thử. ${dataNote}`,
           items: mine(run.checks).map((c) => ({
             name: forReader(c.name),
             ok: c.ok,

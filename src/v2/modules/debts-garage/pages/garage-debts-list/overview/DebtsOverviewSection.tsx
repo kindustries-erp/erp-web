@@ -24,7 +24,7 @@ export function DebtsOverviewSection({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <DebtGroupBySelect
-            value={state.groupBy}
+            value={state.sharedGroupBy}
             onChange={state.setGroupBy}
           />
           <GarageDebtsHeaderActions
@@ -34,7 +34,7 @@ export function DebtsOverviewSection({
         </div>
       </div>
       <DebtsOverviewTab
-        groupBy={state.groupBy}
+        groupBy={state.sharedGroupBy}
         onOpenHorizon={state.setHorizon}
         onOpenExcess={state.setExcess}
         onOpenGroup={(direction, item) =>

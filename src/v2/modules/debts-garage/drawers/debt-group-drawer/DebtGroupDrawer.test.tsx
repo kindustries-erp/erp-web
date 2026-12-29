@@ -45,7 +45,7 @@ const onOpenVoucher = vi.fn();
 const onAskWhyOwed = vi.fn();
 const renderDrawer = (
   direction: "RECEIVABLE" | "PAYABLE" = "RECEIVABLE",
-  groupBy: "vehicle" | "customer" = "vehicle",
+  groupBy: "vehicle" | "customer" | "month" = "vehicle",
 ) =>
   render(
     <QueryClientProvider
@@ -122,6 +122,35 @@ describe("DebtGroupDrawer", () => {
     expect(cards).toHaveTextContent("Còn phải thu");
     expect(cards).toHaveTextContent("10.000.000 đ");
     expect(cards).toHaveTextContent("0 đ");
+  });
+
+  it("theo tháng: chỉ tải phải thu, mặc định phiếu chưa thanh toán, đổi được sang Tất cả", async () => {
+    renderDrawer("RECEIVABLE", "month");
+    await screen.findByText("PSC-0001");
+    expect(api.cases).toHaveBeenCalledTimes(1);
+    expect(api.cases).toHaveBeenLastCalledWith(
+      "RECEIVABLE",
+      "30A12345",
+      expect.objectContaining({ page: 1 }),
+      { groupBy: "month", scope: "outstanding" },
+    );
+    expect(screen.queryByTestId("debt-group-tab-PAYABLE")).toBeNull();
+    expect(screen.queryByRole("tab", { name: /Phải trả/ })).toBeNull();
+    const cards = screen.getByTestId("debt-group-drawer");
+    expect(cards).toHaveTextContent("Tổng phải thu");
+    expect(cards).toHaveTextContent("Đã thu");
+    expect(cards).not.toHaveTextContent("Còn phải trả");
+
+    fireEvent.click(screen.getByText("Chưa thanh toán"));
+    fireEvent.click(await screen.findByText("Tất cả"));
+    await waitFor(() =>
+      expect(api.cases).toHaveBeenLastCalledWith(
+        "RECEIVABLE",
+        "30A12345",
+        expect.objectContaining({ page: 1 }),
+        { groupBy: "month", scope: "all" },
+      ),
+    );
   });
 
   it("mở từ phải trả thì vào tab Phải trả; chiều không có nợ hiện bảng rỗng", async () => {

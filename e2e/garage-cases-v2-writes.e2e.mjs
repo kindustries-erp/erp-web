@@ -207,34 +207,36 @@ const clickTab = (p, name) =>
     .click();
 
 try {
-  // ---------- A. Tạo phiếu thu V2 ----------
-  await step("A tab Tài chính: tạo phiếu thu", page, async () => {
+  // ---------- A. Tạo phiếu chi khác V2 ----------
+  await step("A tab Tài chính: tạo phiếu chi không trừ nợ", page, async () => {
     const before = await vouchersOf(caseId);
     await openCase(page, "financials");
     const section = page.getByTestId("garage-case-vouchers");
-    await section.waitFor({ timeout: 30000 });
+    // Mục "Phiếu thu chi khác" thu gọn sẵn, nút tạo nằm ở đầu mục.
+    await section.waitFor({ state: "attached", timeout: 30000 });
     check("A2 thấy mục Phiếu thu chi trong tab Tài chính", true);
     // Nút nằm ở đầu mục (DrawerSection), ngoài phần tử mang data-testid của danh sách.
-    await page
-      .getByRole("button", { name: "Tạo phiếu thu/chi" })
-      .first()
-      .click();
+    await page.getByRole("button", { name: "Khoản khác" }).first().click();
     const modal = page
       .getByRole("dialog")
-      .filter({ hasText: "Tạo phiếu thu chi" })
+      .filter({ hasText: "Khoản khác" })
       .last();
     await modal.waitFor();
-    const partner = modal.locator('input[aria-label="Đối tượng"]');
     check(
-      "A3 ô đối tượng điền sẵn tên khách",
-      (await partner.inputValue()).length > 0,
-      await partner.inputValue(),
+      "A3 đã có khoản phải thu thì không lập phiếu thu ở đây",
+      (await modal.getByRole("radio").count()) === 0,
     );
     // Gõ như người dùng: chọn hết số điền sẵn rồi gõ đè.
     await modal.getByPlaceholder("Nhập số tiền").click();
     await page.keyboard.press("Control+A");
     await page.keyboard.press("Backspace");
     await page.keyboard.type(String(AMOUNT));
+    await modal
+      .locator("div:has(> label)", { hasText: /^Nội dung/ })
+      .getByRole("combobox")
+      .first()
+      .click();
+    await page.getByRole("option", { name: /^10\. / }).click();
     const saved = page.waitForResponse(
       (r) =>
         r.request().method() === "POST" &&
@@ -242,7 +244,7 @@ try {
     );
     await modal.getByRole("button", { name: "Lưu phiếu" }).click();
     const res = await saved;
-    check("A4 POST phiếu thu trả 2xx", res.ok(), res.status());
+    check("A4 POST phiếu chi trả 2xx", res.ok(), res.status());
     const body = await res.json().catch(() => ({}));
     if (body?.data?.id) createdVoucherIds.push(body.data.id);
     await page
@@ -260,18 +262,14 @@ try {
       "A6 API có phiếu mới đúng phiếu dịch vụ",
       fresh &&
         Number(fresh.amount) === AMOUNT &&
-        fresh.voucherType === "RECEIPT",
+        fresh.voucherType === "PAYMENT",
       fresh
         ? `${fresh.voucherCode} ${fresh.status} ${fresh.amount}`
         : "không thấy",
     );
     if (fresh && !createdVoucherIds.includes(fresh.id))
       createdVoucherIds.push(fresh.id);
-    check(
-      "A7 phiếu thu ghi trạng thái đã thu",
-      fresh?.status === "PAID",
-      fresh?.status,
-    );
+    check("A7 phiếu chi chờ duyệt", fresh?.status === "PENDING", fresh?.status);
     check(
       "A8 biển số lấy từ phiếu dịch vụ",
       !caseRow.licensePlate || fresh?.licensePlate === caseRow.licensePlate,
@@ -504,7 +502,7 @@ const mobile = await uiLogin(mobileCtx);
 await step("E mobile: hộp tạo phiếu", mobile, async () => {
   const before = (await vouchersOf(caseId)).length;
   await openCase(mobile, "financials");
-  const button = mobile.getByRole("button", { name: "Tạo phiếu thu/chi" });
+  const button = mobile.getByRole("button", { name: "Khoản khác" });
   await button.waitFor({ timeout: 30000 });
   const box = await button.boundingBox();
   check(
@@ -515,7 +513,7 @@ await step("E mobile: hộp tạo phiếu", mobile, async () => {
   await button.click();
   const modal = mobile
     .getByRole("dialog")
-    .filter({ hasText: "Tạo phiếu thu chi" })
+    .filter({ hasText: "Khoản khác" })
     .last();
   await modal.waitFor();
   const amount = modal.getByPlaceholder("Nhập số tiền");
@@ -527,7 +525,7 @@ await step("E mobile: hộp tạo phiếu", mobile, async () => {
   );
   await shot(mobile, "E-mobile-modal");
   await modal.getByRole("button", { name: "Hủy", exact: true }).click();
-  await modal.waitFor({ state: "hidden" });
+  await amount.waitFor({ state: "detached" });
   check(
     "E3 hủy thì không tạo phiếu",
     (await vouchersOf(caseId)).length === before,

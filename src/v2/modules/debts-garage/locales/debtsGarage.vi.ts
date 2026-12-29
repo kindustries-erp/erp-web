@@ -56,6 +56,7 @@ export const debtsGarageVi = {
     },
   },
   groupDrawer: {
+    unpaidCases: "Chưa thanh toán",
     createReceipt: "Tạo phiếu thu",
     related: "Liên quan",
     receivableParties: "Khách hàng, bảo hiểm (phải thu)",

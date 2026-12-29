@@ -502,11 +502,14 @@ try {
           .getByRole("dialog")
           .filter({ hasText: "Hủy phiếu thu chi" });
         await dialog.waitFor();
-        const warned = (await dialog.innerText()).includes("đảo lại");
+        // Hộp chạy thử trước nên biết nợ tăng lại bao nhiêu.
+        await dialog.getByText(/^Nợ tăng lại/).waitFor();
+        const warned = /Nợ tăng lại [1-9]/.test(await dialog.innerText());
         const cancelled = page.waitForResponse(
           (r) =>
             r.request().method() === "POST" &&
-            r.url().includes(`${BASE}/${voucher.id}/cancel`),
+            r.url().includes(`${BASE}/${voucher.id}/cancel`) &&
+            !r.request().postData()?.includes("dryRun"),
         );
         await dialog
           .getByRole("button", { name: "Hủy phiếu", exact: true })

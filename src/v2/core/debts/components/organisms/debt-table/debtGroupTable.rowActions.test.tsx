@@ -46,6 +46,15 @@ describe("buildDebtGroupRowActions", () => {
     ]);
   });
 
+  it("dòng tháng không có Tạo phiếu thu/chi dù có quyền", () => {
+    const groups = buildDebtGroupRowActions({
+      t,
+      canCreateVoucher: true,
+      ...handlers(),
+    })({ ...row, groupBy: "month", groupKey: "2026-08" });
+    expect(groups.map((g) => g.groupLabel)).toEqual(["Tra cứu"]);
+  });
+
   it("Xem chi tiết gọi openGroup, Tạo phiếu thu/chi gọi createVoucher đúng loại", () => {
     const h = handlers();
     const groups = buildDebtGroupRowActions({

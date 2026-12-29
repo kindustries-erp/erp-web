@@ -23,10 +23,17 @@ const formatDate = (iso?: string): string => {
   return m ? `${m[3]}/${m[2]}/${m[1]}` : (iso ?? "…");
 };
 
-const summarizeValues = (values: string[], t: Translate): string => {
+const summarizeValues = (
+  values: string[],
+  t: Translate,
+  labelOf: (value: string) => string | undefined,
+): string => {
   if (values[0] === V2_ALL_MATCHING_VALUE) return `"${values[1] ?? ""}"`;
   if (values.length === 1) {
-    return formatCompositeFilterValue(values[0], t("v2.table.blank"));
+    return (
+      labelOf(values[0]) ??
+      formatCompositeFilterValue(values[0], t("v2.table.blank"))
+    );
   }
   return t("v2.table.valuesCount", { count: values.length });
 };
@@ -36,6 +43,8 @@ export function buildActiveFilterChips(
   query: V2TableQuery,
   columns: V2FilterColumn[],
   t: Translate,
+  /** Nhãn hiển thị của giá trị; trả undefined thì hiện giá trị gốc */
+  labelOf?: (columnKey: string, value: string) => string | undefined,
 ): V2ActiveFilterChip[] {
   return columns.flatMap((column) => {
     const valueType = column.filter?.valueType;
@@ -47,7 +56,9 @@ export function buildActiveFilterChips(
     if (linked) parts.push(linked);
 
     const values = query.columnFilters[key] ?? [];
-    if (values.length > 0) parts.push(summarizeValues(values, t));
+    if (values.length > 0) {
+      parts.push(summarizeValues(values, t, (v) => labelOf?.(key, v)));
+    }
 
     const search = (query.columnSearch[key] ?? "").trim();
     if (search) parts.push(`"${search}"`);

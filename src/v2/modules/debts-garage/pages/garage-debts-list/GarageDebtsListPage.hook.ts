@@ -3,6 +3,7 @@ import {
   DEFAULT_DEBT_LIST_SCOPE,
   buildDebtGroupColumns,
   buildDebtGroupRowActions,
+  debtGroupByOf,
   debtGroupDisplayLabel,
   parseDebtListScope,
   useDebtGroupByParam,
@@ -19,6 +20,7 @@ import type { GarageCashflowDrawerState } from "@/v2/modules/cashflow-vouchers-g
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import type { V2TableQuery } from "@/v2/shared/types/v2-table";
 import { extractV2ApiError } from "@/v2/shared/utils/v2ApiError";
+import { resetV2TableUrl } from "@/v2/shared/utils/v2TableUrl";
 import {
   GARAGE_DEBTS_SCOPE_PARAM,
   type GarageDebtsTabKey,
@@ -53,6 +55,8 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
   const activeTab = options.activeTab ?? ownTab;
   // "Xem theo" nằm trên URL (`?groupBy=`); mặc định theo xe cho cả hai chiều.
   const { groupBy, setGroupBy: writeGroupBy } = useDebtGroupByParam();
+  // Tổng quan có cả hai chiều nên dùng cách gộp chung (theo tháng chỉ có ở phải thu).
+  const sharedGroupBy = debtGroupByOf("PAYABLE", groupBy);
   // Bảng mặc định chỉ hiện nhóm còn nợ; gạt "Tất cả" để xem cả nhóm đã trả hết (nằm trên URL).
   const [scopeParam, writeScope] = useV2UrlParam(GARAGE_DEBTS_SCOPE_PARAM);
   const scope = parseDebtListScope(scopeParam);
@@ -64,7 +68,7 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
   // Chọn dòng theo chiều nợ; đổi cách gộp hoặc phạm vi thì lựa chọn cũ tự hết hiệu lực.
   const selection = useGarageDebtsSelection(`${groupBy}:${scope}`);
   const [exportOpen, setExportOpen] = React.useState(false);
-  const drawers = useGarageDebtsDrawers(groupBy);
+  const drawers = useGarageDebtsDrawers(sharedGroupBy);
   const { closeDrawers, setSelectedGroup } = drawers;
   // Drawer phiếu thu chi mở từ công nợ (cùng lúc chỉ mở một drawer nhóm hoặc phiếu thu chi).
   const [voucherDrawer, setVoucherDrawer] =
@@ -82,9 +86,12 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
   const setGroupBy = React.useCallback(
     (next: DebtGroupBy) => {
       closeDrawers();
+      // Bảng tháng có cột khác hẳn: bộ lọc cũ (vd. lọc biển số) sẽ làm bảng rỗng.
+      if (next === "month" || groupBy === "month")
+        resetV2TableUrl("receivable");
       writeGroupBy(next);
     },
-    [closeDrawers, writeGroupBy],
+    [closeDrawers, groupBy, writeGroupBy],
   );
 
   const onListError = React.useCallback(
@@ -104,19 +111,19 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
       if (!row.groupKey) return;
       setSelectedGroup({
         direction,
-        groupBy: row.groupBy ?? groupBy,
+        groupBy: row.groupBy ?? sharedGroupBy,
         groupKey: row.groupKey,
         label: row.label,
       });
     },
-    [groupBy, setSelectedGroup],
+    [sharedGroupBy, setSelectedGroup],
   );
 
   const columns = React.useMemo(() => {
     const build = (direction: DebtDirection) =>
       buildDebtGroupColumns(t, {
         direction,
-        groupBy,
+        groupBy: debtGroupByOf(direction, groupBy),
         openGroup: (row) =>
           openGroup(direction, {
             ...row,
@@ -184,6 +191,7 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
     activeTab,
     setActiveTab,
     groupBy,
+    sharedGroupBy,
     setGroupBy,
     scope,
     setScope,

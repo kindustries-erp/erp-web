@@ -137,10 +137,11 @@ try {
   await page.getByTestId("garage-cashflow-create").click();
   await drawer().waitFor({ timeout: 15000 });
 
-  const receiptContents = await chooseFrom("1. Khách hàng thanh toán");
+  const receiptContents = await chooseFrom("1. Thanh toán");
   check(
     "A2 phiếu thu: chỉ nội dung thu",
-    receiptContents.includes("3. Bảo hiểm thanh toán") &&
+    receiptContents.includes("1. Thanh toán") &&
+      !receiptContents.includes("3. Bảo hiểm thanh toán") &&
       !receiptContents.includes("4. HHBH"),
     receiptContents.join("|"),
   );
@@ -175,13 +176,13 @@ try {
   await page.waitForTimeout(500);
   check(
     "A5 đổi sang phiếu chi: bỏ nội dung sai loại",
-    (await drawer().getByText("1. Khách hàng thanh toán").count()) === 0,
+    (await drawer().getByText("1. Thanh toán").count()) === 0,
   );
   const paymentContents = await chooseFrom("Chọn nội dung");
   check(
     "A6 phiếu chi: chỉ nội dung chi",
     paymentContents.includes("9. Phụ tùng / vật tư") &&
-      !paymentContents.includes("3. Bảo hiểm thanh toán"),
+      !paymentContents.includes("1. Thanh toán"),
     paymentContents.join("|"),
   );
   await page.screenshot({ path: `${ART}garage-cashflow-rules-drawer.png` });

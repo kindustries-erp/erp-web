@@ -18,6 +18,7 @@ export function useGarageVoucherFormFields(
     disabled,
     lockType,
     lockedFields,
+    scope,
   }: GarageVoucherFormBaseProps,
   options: Pick<
     GarageVoucherFieldParams,
@@ -32,6 +33,7 @@ export function useGarageVoucherFormFields(
       errors,
       disabled,
       lockType,
+      scope,
       ...options,
     }),
     lockedFields,

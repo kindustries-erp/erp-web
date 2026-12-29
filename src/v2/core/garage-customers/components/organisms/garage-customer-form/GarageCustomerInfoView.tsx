@@ -24,15 +24,14 @@ export function GarageCustomerInfoView({
   const { t } = useV2Translation();
   const phone = formatV2Phone(record.phone);
   const company = isCompanyCustomer(record.customerType);
+  const taxCodeRow: DrawerRowConfig = {
+    key: "taxCode",
+    label: t(k("taxCode"), "Mã số thuế"),
+    value: record.taxCode || "—",
+    copyable: Boolean(record.taxCode),
+  };
   const identityRows: DrawerRowConfig[] = company
-    ? [
-        {
-          key: "taxCode",
-          label: t(k("taxCode"), "Mã số thuế"),
-          value: record.taxCode || "—",
-          copyable: Boolean(record.taxCode),
-        },
-      ]
+    ? [taxCodeRow]
     : [
         {
           key: "identityNumber",
@@ -40,6 +39,7 @@ export function GarageCustomerInfoView({
           value: record.identityNumber || "—",
           copyable: Boolean(record.identityNumber),
         },
+        taxCodeRow,
         {
           key: "birthDate",
           label: t(k("birthDate"), "Ngày sinh"),

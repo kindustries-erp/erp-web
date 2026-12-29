@@ -31,6 +31,8 @@ function CasePicker({
           ? {
               id: item.caseId,
               caseCode: item.caseCode ?? item.caseId,
+              status: item.caseStatus,
+              statusName: item.caseStatusName,
               licensePlate: item.licensePlate ?? null,
               customerName: null,
             }

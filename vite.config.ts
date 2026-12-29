@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
 import { VitePWA } from "vite-plugin-pwa";
+import { reviewStorePlugin } from "./vite/review-store.plugin";
 
 const buildVersion =
   process.env.BUILD_VERSION ??
@@ -31,6 +32,7 @@ export default defineConfig(({ mode }) => {
           "**/db/**",
           "**/docs/**",
           "**/.vscode/**",
+          "**/e2e/.artifacts/**",
         ],
       },
     },
@@ -94,6 +96,7 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       react(),
+      reviewStorePlugin(),
       VitePWA({
         registerType: "autoUpdate",
         includeAssets: ["favicon.svg", "icon-192.png", "icon-512.png"],

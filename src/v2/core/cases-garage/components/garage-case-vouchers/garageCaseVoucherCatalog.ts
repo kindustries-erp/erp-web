@@ -61,6 +61,13 @@ export const garageVoucherContentsFor = (
     ? GARAGE_VOUCHER_PAYMENT_CONTENTS
     : GARAGE_VOUCHER_RECEIPT_CONTENTS;
 
+/**
+ * Hai nội dung thu của khách và bảo hiểm: form gộp thành một mục "Thanh toán", giá trị lưu theo bên trả.
+ * Nơi đọc phiếu (danh sách, lọc, in, báo cáo) vẫn phân biệt hai nội dung.
+ */
+export const isGarageVoucherPayerContent = (content: string): boolean =>
+  content === "1. KH thanh toán" || content === "3. BH thanh toán";
+
 /** Nội dung chọn sẵn: phiếu thu theo bên trả; phiếu chi để người dùng tự chọn. */
 export const defaultGarageVoucherContent = (
   voucherType: "RECEIPT" | "PAYMENT",

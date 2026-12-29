@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { GaragePrintHeader } from "./GaragePrintHeader";
 import { GarageExpectedProfitPrintSheet } from "./GarageExpectedProfitPrintSheet";
+import { GarageRepairOrderPrintSheet } from "./GarageRepairOrderPrintSheet";
 import { GarageRepairQuotePrintSheet } from "./GarageRepairQuotePrintSheet";
 import { GarageInsuranceSettlementPrintSheet } from "./GarageInsuranceSettlementPrintSheet";
 import {
@@ -199,5 +200,56 @@ describe("GarageRepairQuotePrintSheet xe bảo hiểm", () => {
     ["1,708,426", "489,326", "6,605,900", "8,451,000"].forEach((value) =>
       expect(split.getByText(value)).toBeTruthy(),
     );
+  });
+});
+
+describe("GarageRepairOrderPrintSheet", () => {
+  it("in hạng mục theo hai nhóm, không có giá, để trống Đơn giá, KTV và Ghi chú", () => {
+    const { container } = render(
+      <GarageRepairOrderPrintSheet record={printCase()} />,
+    );
+    expect(screen.getByText("Lệnh sửa chữa")).toBeTruthy();
+    expect(container).toHaveTextContent("Số lệnh: PDV-2026-001");
+    expect(container).toHaveTextContent("Điện thoại: 0912 345 678");
+    expect(container).not.toHaveTextContent("Mã số thuế");
+    const lines = screen.getByTestId("print-order-lines");
+    expect(
+      [...lines.querySelectorAll("th")].map((th) => th.textContent),
+    ).toEqual([
+      "STT",
+      "Mã số",
+      "Nội dung sửa chữa",
+      "SL",
+      "Đơn giá",
+      "KTV",
+      "Ghi chú",
+    ]);
+    const row = within(lines).getByText("Dầu nhớt").closest("tr");
+    expect([...(row?.children ?? [])].map((td) => td.textContent)).toEqual([
+      "1",
+      "PT3",
+      "Dầu nhớt",
+      "6.6",
+      "",
+      "",
+      "",
+    ]);
+    expect(lines).toHaveTextContent("Tổng Cộng VẬT TƯ PHỤ TÙNG");
+    expect(container).not.toHaveTextContent(/320[.,]000|5[.,]882[.,]000/);
+  });
+
+  it("xe bảo hiểm dùng cùng mẫu; thiếu SĐT thì in dòng chấm", () => {
+    const record = insuranceQuoteCase();
+    const { container } = render(
+      <GarageRepairOrderPrintSheet
+        record={{
+          ...record,
+          customerPhone: null,
+          quoteDetail: { ...record.quoteDetail!, customerPhone: null },
+        }}
+      />,
+    );
+    expect(container).toHaveTextContent(/Điện thoại: \.{21}/);
+    expect(container).not.toHaveTextContent("BHTT");
   });
 });

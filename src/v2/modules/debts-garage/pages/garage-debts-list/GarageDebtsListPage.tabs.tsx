@@ -1,7 +1,9 @@
 import {
-  DEBT_GROUP_BY,
   buildDebtScopeFilterGroup,
+  debtGroupByOf,
+  debtGroupByOptions,
   debtGroupDisplayLabel,
+  debtMonthText,
   type DebtGroupBy,
   type DebtGroupRow,
 } from "@/v2/core/debts";
@@ -13,20 +15,36 @@ import {
 import { debtsGarageApi, useDebtGroupListQuery } from "../../api";
 import {
   GARAGE_DEBTS_SHARED_PARAMS,
-  GARAGE_DEBTS_TABLE_IDS,
   GARAGE_DEBTS_TAB_DIRECTION,
+  garageDebtsTableId,
 } from "./garageDebtsList.config";
 import type { GarageDebtsListState } from "./GarageDebtsListPage.hook";
+
+/** Gợi ý lọc cột Tháng: API trả `YYYY-MM`, hiện `MM/YYYY`. */
+const withMonthLabels = async (
+  result: ReturnType<typeof debtsGarageApi.options>,
+) => {
+  const page = await result;
+  return {
+    ...page,
+    items: page.items.map((o) => ({
+      ...o,
+      label: debtMonthText(o.value),
+    })),
+  };
+};
 
 /** Hai tab bảng Phải thu / Phải trả, gộp theo `groupBy`. Tổng quan nợ nằm trong tab Tổng quan của trang. */
 export function buildGarageDebtsTabs(
   state: GarageDebtsListState,
 ): V2ModuleTab<DebtGroupRow>[] {
-  const { t, groupBy, scope } = state;
-  const filter = { groupBy, scope };
+  const { t, scope } = state;
   const scopeGroup = buildDebtScopeFilterGroup(t, scope, state.setScope);
   const lists = (["receivable", "payable"] as const).map((key) => {
     const direction = GARAGE_DEBTS_TAB_DIRECTION[key];
+    // Theo tháng chỉ có ở phải thu; phải trả khi đó vẫn gộp theo xe.
+    const groupBy = debtGroupByOf(direction, state.groupBy);
+    const filter = { groupBy, scope };
     return {
       key,
       label: t(`v2.debtsGarage.tabs.${key}`),
@@ -35,7 +53,7 @@ export function buildGarageDebtsTabs(
       // Đổi cách gộp hoặc phạm vi thì dựng lại bảng từ trang 1.
       resetKey: `${groupBy}:${scope}`,
       table: {
-        tableId: GARAGE_DEBTS_TABLE_IDS[direction],
+        tableId: garageDebtsTableId(direction, groupBy),
         columns: state.columns[direction],
         rowActions: state.rowActions[direction],
         getRowKey: (row: DebtGroupRow) => row.groupKey,
@@ -45,8 +63,14 @@ export function buildGarageDebtsTabs(
             label: debtGroupDisplayLabel(t, row),
           }),
         mode: "server" as const,
-        fetchOptions: (params: Parameters<typeof debtsGarageApi.options>[1]) =>
-          debtsGarageApi.options(direction, params, filter),
+        fetchOptions: (
+          params: Parameters<typeof debtsGarageApi.options>[1],
+        ) => {
+          const result = debtsGarageApi.options(direction, params, filter);
+          return groupBy === "month" && params.columnKey === "groupLabel"
+            ? withMonthLabels(result)
+            : result;
+        },
         preferencesStorage: v2ColumnPreferencesStorage,
         viewPresetStorage: v2ViewPresetStorage,
         emptyLabel: t("v2.debts.empty"),
@@ -56,7 +80,7 @@ export function buildGarageDebtsTabs(
           filterGroup: scopeGroup,
           viewModes: {
             title: t("v2.debts.groupBy.label"),
-            items: DEBT_GROUP_BY.map((itemKey) => ({
+            items: debtGroupByOptions(direction).map((itemKey) => ({
               key: itemKey,
               label: t(`v2.debts.groupBy.${itemKey}`),
             })),

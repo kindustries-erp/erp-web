@@ -15,6 +15,7 @@ vi.mock("../../api/garageCashflowStatementApi", () => ({
 
 import { useV2GlobalDocumentDrawerStore } from "@/v2/shared/stores/useV2GlobalDocumentDrawerStore";
 import { useV2ToastStore } from "@/v2/shared/stores/useV2ToastStore";
+import { flowOf, nettingIssue } from "../../test/flowOf";
 import { storyVoucher } from "../../test/garageCashflow.story";
 import {
   statementCandidates,
@@ -54,8 +55,8 @@ describe("GarageCashflowStatementLink", () => {
       items: statementCandidates,
       pagination: { page: 1, pageSize: 10, total: 3, totalPages: 1 },
     });
-    api.link.mockResolvedValue({ data: storyVoucher });
-    api.unlink.mockResolvedValue({ data: storyVoucher });
+    api.link.mockResolvedValue(flowOf(storyVoucher));
+    api.unlink.mockResolvedValue(flowOf(storyVoucher));
   });
 
   it("chọn dòng gợi ý rồi gắn; làm mới phiếu và sao kê", async () => {
@@ -152,11 +153,15 @@ describe("GarageCashflowStatementLink", () => {
         recordId: "m1",
       }),
     );
+    const note = nettingIssue("Gỡ phần cấn sao kê BNK-1 với hóa đơn HĐ 1: 5 đ");
+    api.unlink.mockResolvedValue({ ...flowOf(storyVoucher), issues: [note] });
     await userEvent.click(button("Gỡ"));
-    expect(api.unlink).not.toHaveBeenCalled();
+    // Mở hộp thì chỉ chạy thử, và nói trước phần cấn đi theo.
+    expect(await screen.findByText(note.message)).toBeInTheDocument();
+    expect(api.unlink.mock.calls).toEqual([[storyVoucher.id, true]]);
     await userEvent.click(button("Gỡ sao kê"));
     await waitFor(() =>
-      expect(api.unlink).toHaveBeenCalledWith(storyVoucher.id),
+      expect(api.unlink).toHaveBeenLastCalledWith(storyVoucher.id),
     );
   });
 

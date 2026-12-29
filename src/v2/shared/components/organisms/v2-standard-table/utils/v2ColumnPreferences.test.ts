@@ -5,6 +5,7 @@ import {
   parsePreferences,
   reorderColumnKeys,
   resolveColumnOrder,
+  sortColumnsByKeys,
 } from "./v2ColumnPreferences";
 
 describe("parsePreferences", () => {
@@ -101,5 +102,21 @@ describe("localStorageColumnPreferences", () => {
     expect(storage.load("t1")).toBeNull();
     expect(() => storage.save("t1", createEmptyPreferences())).not.toThrow();
     expect(() => storage.clear("t1")).not.toThrow();
+  });
+});
+
+describe("sortColumnsByKeys", () => {
+  const cols = [{ key: "a" }, { key: "b" }, { key: "c" }];
+
+  it("xếp theo thứ tự của bảng, cột lạ nằm cuối", () => {
+    expect(sortColumnsByKeys(cols, ["c", "a"]).map((c) => c.key)).toEqual([
+      "c",
+      "a",
+      "b",
+    ]);
+  });
+
+  it("không có thứ tự thì giữ nguyên", () => {
+    expect(sortColumnsByKeys(cols)).toBe(cols);
   });
 });

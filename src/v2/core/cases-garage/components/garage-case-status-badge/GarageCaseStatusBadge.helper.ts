@@ -46,3 +46,6 @@ export function resolveCaseStatusTextClass(
     STATUS_TEXT_CLASS[resolveCaseStatusVariant(label)] ?? "text-foreground"
   );
 }
+
+/** Tên trạng thái phiếu hủy do API trả (`CASE_STATUS_LABELS`): giá trị lọc, không phải nhãn UI. */
+export const GARAGE_CASE_CANCELLED_STATUS_NAME = "Phiếu hủy";

@@ -15,14 +15,14 @@ const base = {
 };
 
 describe("toGarageCustomerPayload", () => {
-  it("cá nhân gửi CCCD và ngày sinh, bỏ MST", () => {
+  it("cá nhân gửi CCCD, ngày sinh và MST", () => {
     expect(toGarageCustomerPayload(base)).toMatchObject({
       name: "An",
       phone: "84912345678",
       customerType: GarageCustomerType.INDIVIDUAL,
       birthDate: "1990-05-21",
       identityNumber: "001090012345",
-      taxCode: null,
+      taxCode: "0312345678",
       email: null,
     });
   });

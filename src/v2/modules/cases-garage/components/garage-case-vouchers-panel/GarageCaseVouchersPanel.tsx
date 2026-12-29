@@ -2,7 +2,9 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 import {
   GarageCaseVoucherList,
+  garageCaseVoucherMoney,
   type GarageCaseVoucherContext,
+  type GarageOtherVoucherScope,
 } from "@/v2/core/cases-garage";
 import { V2Button } from "@/v2/shared/components/atoms/v2-button";
 import { V2Text } from "@/v2/shared/components/atoms/v2-text";
@@ -16,12 +18,21 @@ export interface GarageCaseVouchersPanelProps {
   caseId: string;
   /** Có thì mới tạo phiếu được (cần mã phiếu, biển số, khách để điền sẵn). */
   context?: GarageCaseVoucherContext;
+  /**
+   * Phiếu đã hiện ở danh sách khoản. Có thì phần này thu gọn sẵn, chỉ liệt kê phiếu còn lại và phiếu có
+   * phần không trừ nợ.
+   */
+  settledVoucherIds?: ReadonlySet<string>;
+  /** Có danh sách khoản: form chỉ còn việc không làm được ở từng khoản. */
+  scope?: GarageOtherVoucherScope;
 }
 
 /** Phiếu thu chi garage V2 của phiếu dịch vụ và nút tạo phiếu (theo quyền tạo phiếu thu chi garage). */
 export function GarageCaseVouchersPanel({
   caseId,
   context,
+  settledVoucherIds,
+  scope,
 }: GarageCaseVouchersPanelProps) {
   const { t } = useV2Translation();
   const vouchers = useCaseVouchersQuery(caseId);
@@ -51,15 +62,24 @@ export function GarageCaseVouchersPanel({
         onClick={() => setCreating(true)}
       >
         <Plus className="h-3.5 w-3.5" />
-        {t("v2.garageCaseVouchers.create.button")}
+        {t(`v2.garageCaseVouchers.create.${scope ? "other" : "button"}`)}
       </V2Button>
     ) : null;
 
   return (
     <>
       <GarageCaseVoucherList
-        items={vouchers.data?.items ?? []}
-        outstanding={context?.outstanding}
+        items={(vouchers.data?.items ?? []).filter(
+          (voucher) =>
+            !settledVoucherIds?.has(voucher.id) ||
+            garageCaseVoucherMoney(voucher).other > 0,
+        )}
+        {...(settledVoucherIds
+          ? {
+              title: t("v2.garageCaseSettlement.otherVouchers"),
+              collapsed: true,
+            }
+          : { outstanding: context?.outstanding })}
         actions={createButton}
         data-testid="garage-case-vouchers"
       />
@@ -67,6 +87,7 @@ export function GarageCaseVouchersPanel({
         <GarageCaseVoucherCreateModal
           caseId={caseId}
           context={context}
+          scope={scope}
           onClose={() => setCreating(false)}
         />
       )}

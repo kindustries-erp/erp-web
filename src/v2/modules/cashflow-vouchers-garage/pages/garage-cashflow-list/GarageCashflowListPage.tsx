@@ -3,7 +3,6 @@ import { useIsFetching } from "@tanstack/react-query";
 import { Wallet } from "lucide-react";
 import type { CashflowVoucherRecord } from "@/v2/core/cashflow-vouchers";
 import {
-  V2ConfirmModal,
   V2ModulePage,
   V2ModulePageTabVariant,
   V2PermissionGate,
@@ -11,6 +10,7 @@ import {
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
 import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries";
 import { GarageVoucherBalancesModal } from "../../components/garage-voucher-balances";
+import { GarageCashflowCancelModal } from "../../components/garage-cashflow-cancel-modal";
 import { GarageCashflowPrintFrame } from "../../components/garage-cashflow-print";
 import { GarageCashflowDrawer } from "../../drawers/garage-cashflow-drawer";
 import { GarageCashflowExportDrawer } from "../../drawers/garage-cashflow-export-drawer";
@@ -153,20 +153,14 @@ const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({
             result={state.commands.balances}
             onClose={state.commands.closeBalances}
           />
-          <V2ConfirmModal
-            open={!!cancelTarget}
-            title={t("v2.garageCashflow.cancel.title")}
-            message={t("v2.garageCashflow.cancel.message", {
-              code: cancelTarget?.voucherCode ?? "",
-            })}
-            confirmLabel={t("v2.garageCashflow.cancel.confirm")}
-            cancelLabel={t("v2.garageCashflow.cancel.back")}
-            variant="danger"
-            isLoading={state.commands.cancelling}
-            onConfirm={() => void state.commands.confirmCancel()}
-            onCancel={state.commands.closeCancel}
-            onOpenChange={(open) => !open && state.commands.closeCancel()}
-          />
+          {cancelTarget && (
+            <GarageCashflowCancelModal
+              voucher={cancelTarget}
+              cancelling={state.commands.cancelling}
+              onConfirm={() => void state.commands.confirmCancel()}
+              onClose={state.commands.closeCancel}
+            />
+          )}
         </>
       }
     />

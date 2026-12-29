@@ -17,6 +17,8 @@ const found = {
   caseCode: "SC-001",
   licensePlate: "51A-1",
   customerName: "Khách A",
+  status: "QUOTED",
+  statusName: "Báo giá",
 };
 
 describe("GarageCashflowCasePicker", () => {
@@ -31,6 +33,7 @@ describe("GarageCashflowCasePicker", () => {
     await userEvent.click(
       screen.getByRole("combobox", { name: "Phiếu dịch vụ" }),
     );
+    expect(await screen.findByText("Báo giá")).toBeInTheDocument();
     await userEvent.click(await screen.findByText("SC-001"));
     expect(onChange).toHaveBeenCalledWith(found);
     expect(search).toHaveBeenCalled();

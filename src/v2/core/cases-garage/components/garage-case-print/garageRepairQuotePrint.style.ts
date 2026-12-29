@@ -16,6 +16,10 @@ export const QUOTE_BOX = "rounded-[6pt] border-[1pt] border-black";
 export const QUOTE_COL_WIDTHS = [
   25.8, 59.1, 151.1, 36.2, 25.2, 55.1, 57.7, 35.1, 60.3, 31.4,
 ];
+/**
+ * Mẫu "Lệnh sửa chữa": 7 cột, tổng 537pt. STT, Mã số, Nội dung sửa chữa, SL, Đơn giá, KTV, Ghi chú.
+ */
+export const ORDER_COL_WIDTHS = [25.8, 59.5, 185.8, 24.5, 55.8, 92.6, 93];
 const CELL_BOX = "h-[15.7pt] border-black py-[0.45pt] align-middle";
 /** `pl` chừa lề trái để chữ không sát vạch bảng. */
 export const QUOTE_CELL = `${CELL_BOX} border-[0.4pt] px-[0.2pt] pl-[1.5pt]`;

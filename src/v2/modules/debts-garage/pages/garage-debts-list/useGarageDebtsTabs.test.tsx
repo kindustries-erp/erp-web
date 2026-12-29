@@ -73,7 +73,7 @@ describe("useGarageDebtsTabs", () => {
     expect(hook("overview").actions).toBeNull();
   });
 
-  it("tab Phải thu có toolbar.viewModes cho Xem theo (vehicle/customer/party)", () => {
+  it("tab Phải thu có toolbar.viewModes cho Xem theo (xe, khách, đối tượng, tháng)", () => {
     const { result } = renderHook(
       () =>
         useGarageDebtsTabs({ activeKey: "receivable", onOpenVoucher: vi.fn() }),
@@ -84,8 +84,43 @@ describe("useGarageDebtsTabs", () => {
     if (receivable?.kind === "list") {
       expect(
         receivable.table.toolbar?.viewModes?.items.map((i) => i.key),
-      ).toEqual(["vehicle", "customer", "party"]);
+      ).toEqual(["vehicle", "customer", "party", "month"]);
       expect(receivable.table.toolbar?.viewModes?.activeKey).toBe("vehicle");
     }
+  });
+
+  it("đang xem theo Tháng: chỉ Phải thu đổi cột; Phải trả và Tổng quan vẫn theo Xe", () => {
+    window.history.replaceState(null, "", "/cashflow-garage?groupBy=month");
+    const { result } = renderHook(
+      () => ({
+        page: useGarageDebtsListPage(),
+        tabs: useGarageDebtsTabs({
+          activeKey: "receivable",
+          onOpenVoucher: vi.fn(),
+        }).tabs,
+      }),
+      { wrapper },
+    );
+    const [receivable, payable] = result.current.tabs;
+    if (receivable.kind !== "list" || payable.kind !== "list") {
+      throw new Error("Tab công nợ phải là bảng");
+    }
+    expect(receivable.table.toolbar?.viewModes?.activeKey).toBe("month");
+    expect(receivable.table.columns.map((c) => c.key)).toEqual([
+      "groupLabel",
+      "caseCount",
+      "totalAmount",
+      "paidAmount",
+      "balanceAmount",
+    ]);
+    expect(receivable.table.tableId).not.toBe(payable.table.tableId);
+    expect(payable.table.toolbar?.viewModes?.activeKey).toBe("vehicle");
+    expect(payable.table.toolbar?.viewModes?.items.map((i) => i.key)).toEqual([
+      "vehicle",
+      "customer",
+      "party",
+    ]);
+    expect(payable.table.columns.map((c) => c.key)).toContain("customerNames");
+    expect(result.current.page.sharedGroupBy).toBe("vehicle");
   });
 });

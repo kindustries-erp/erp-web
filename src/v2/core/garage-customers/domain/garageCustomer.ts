@@ -1,8 +1,8 @@
 import { toV2PhoneLocal } from "@/v2/shared/utils/v2Phone";
 
 /**
- * Loại khách garage (khớp enum API, theo nhóm đối tác KGara): cá nhân dùng CCCD và ngày sinh,
- * các loại tổ chức (công ty, bảo hiểm, nhà cung cấp, nội bộ, gia công ngoài) dùng MST.
+ * Loại khách garage (khớp enum API, theo nhóm đối tác KGara): chỉ cá nhân có CCCD và ngày sinh,
+ * MST dùng cho mọi loại (cá nhân, công ty, bảo hiểm, nhà cung cấp, nội bộ, gia công ngoài).
  */
 export enum GarageCustomerType {
   INDIVIDUAL = "INDIVIDUAL",
@@ -35,7 +35,7 @@ export interface GarageCustomerRecord {
   customerType: GarageCustomerType;
   /** CCCD 12 số, chỉ khách cá nhân. */
   identityNumber: string | null;
-  /** MST, chỉ khách loại tổ chức. */
+  /** MST, mọi loại khách. */
   taxCode: string | null;
   notes: string | null;
   createdAt: string | null;
@@ -92,6 +92,6 @@ export const toGarageCustomerForm = (
   notes: r.notes ?? "",
 });
 
-/** Loại tổ chức (mọi loại trừ cá nhân): dùng MST, không có CCCD và ngày sinh. Khớp `ORGANIZATION_CUSTOMER_TYPES` của API. */
+/** Loại tổ chức (mọi loại trừ cá nhân): không có CCCD và ngày sinh. Khớp `ORGANIZATION_CUSTOMER_TYPES` của API. */
 export const isCompanyCustomer = (type: GarageCustomerType) =>
   type !== GarageCustomerType.INDIVIDUAL;

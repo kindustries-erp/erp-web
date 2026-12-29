@@ -103,6 +103,27 @@ describe("GarageVoucherCaseDebtCard", () => {
     expect(screen.queryByTestId("garage-voucher-debt-lines")).toBeNull();
   });
 
+  it("không có khoản để chọn thì nói rõ vì sao theo trạng thái phiếu", () => {
+    const at = (caseStatus?: string, caseStatusName?: string) =>
+      card({
+        lines: [],
+        voucherType: "RECEIPT",
+        item: { ...item, caseStatus, caseStatusName },
+      });
+    const { rerender } = render(at("QUOTED", "Báo giá"));
+    expect(
+      screen.getByText(/Xe đang "Báo giá", chưa ghi công nợ/),
+    ).toBeInTheDocument();
+    rerender(at("COMPLETED", "Kết thúc"));
+    expect(
+      screen.getByText("Phiếu dịch vụ đã kết thúc, không có khoản phải thu"),
+    ).toBeInTheDocument();
+    rerender(at());
+    expect(
+      screen.getByText("Phiếu dịch vụ chưa có khoản phải thu"),
+    ).toBeInTheDocument();
+  });
+
   it("lỗi tải thì thử lại được", () => {
     const onRetry = vi.fn();
     render(card({ lines: [], loadError: true, onRetry }));

@@ -30,6 +30,8 @@ function toSplitPreset(
     option: {
       id: row.id,
       caseCode: row.caseCode,
+      status: row.status,
+      statusName: row.statusName,
       licensePlate: row.licensePlate,
       customerCode: row.customerCode ?? null,
       customerName: row.customerName,

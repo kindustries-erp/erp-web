@@ -129,3 +129,15 @@ Mục này thay các mô tả cũ ở trên về vị trí nhóm Đối tượng
 - Phiếu lập từ dòng sao kê không chọn khoản (`debtLines` false), chỉ chia tiền theo phiếu DV.
 - Ô Sao kê trong form (`garage-cashflow-statement-field`), không bắt buộc: chỉ hiện khi tiền qua tài khoản (Chuyển khoản, Chuyển khoản khác, Thẻ tín dụng) hoặc phiếu DV có hóa đơn (`asksForStatement`), và người dùng có quyền sao kê. Gửi `managementVoucherId` khi người dùng đổi. Đổi sang trường hợp không hiện thì bỏ dòng vừa chọn và báo.
 - E2E: `bun run e2e:cashflow-drawer-unify` (23 kiểm tra).
+
+## Hủy, gỡ nói trước phần bị gỡ (2026-12-29, KINDU-6640)
+
+- Hộp hủy phiếu (`components/garage-cashflow-cancel-modal/`) và hộp gỡ sao kê chạy thử lệnh khi mở (`useGarageVoucherImpactQueries.ts`), liệt kê "Khi xác nhận" bằng `GarageVoucherImpact`: nợ tăng lại (chỉ cộng `balances` loại `DEBT_GARAGE`, vì lệnh gỡ trả số dư của dòng sao kê) và các `issues` mức `warning`.
+- Lưu, duyệt, hủy, gắn, gỡ xong báo bằng `voucherSavedToast`: kèm phần đã cấn; `NETTING_SKIPPED` thì thành cảnh báo.
+- E2E: `bun run e2e:garage-cashflow-one-rule`.
+
+## Nội dung Thanh toán và trạng thái phiếu dịch vụ trên form (2026-12-29, KINDU-6678)
+
+- Form gộp "1. KH thanh toán" và "3. BH thanh toán" thành một mục "1. Thanh toán" (`isGarageVoucherPayerContent`); giá trị lưu vẫn theo Bên trả, đổi Bên trả thì đổi theo. Danh sách, bộ lọc, bản in, báo cáo giữ hai tên.
+- Ô chọn phiếu dịch vụ hiện `GarageCaseStatusBadge compact` ngay sau số phiếu (`V2ComboboxOption.badge`) và không liệt kê phiếu đã hủy (`column_operators` gửi API). Không có khoản để chọn thì câu giải thích lấy theo trạng thái phiếu (`garageVoucherNoDebt.rule.ts`); nơi mở drawer không truyền `status` thì hiện câu chung.
+- "Khác của phiếu này" là dòng cuối của bảng khoản, không có khoảng trống ở giữa.

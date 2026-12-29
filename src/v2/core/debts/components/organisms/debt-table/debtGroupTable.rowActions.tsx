@@ -17,7 +17,7 @@ export type DebtVoucherType = "RECEIPT" | "PAYMENT";
 
 /**
  * Menu dòng của bảng Phải thu / Phải trả (desktop và chuột phải).
- * Nhóm TRA CỨU luôn có; nhóm PHIẾU THU / CHI chỉ hiện khi có quyền tạo phiếu.
+ * Nhóm TRA CỨU luôn có; nhóm PHIẾU THU / CHI chỉ hiện khi có quyền tạo phiếu và không gộp theo tháng.
  */
 export function buildDebtGroupRowActions({
   t,
@@ -38,7 +38,8 @@ export function buildDebtGroupRowActions({
         ],
       },
     ];
-    if (canCreateVoucher) {
+    // Một tháng gồm nhiều xe: tạo phiếu từ từng phiếu DV trong drawer.
+    if (canCreateVoucher && row.groupBy !== "month") {
       groups.push({
         groupLabel: t("v2.debts.rowActions.voucherGroup", "Phiếu thu / chi"),
         items: [

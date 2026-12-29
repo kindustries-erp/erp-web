@@ -1,4 +1,8 @@
-import { DEBT_GROUP_BY_PARAM, type DebtDirection } from "@/v2/core/debts";
+import {
+  DEBT_GROUP_BY_PARAM,
+  type DebtDirection,
+  type DebtGroupBy,
+} from "@/v2/core/debts";
 
 /** Key `debts-overview` (không phải `overview`) để không trùng tab Tổng quan của trang gộp. */
 export enum GarageDebtsTab {
@@ -40,3 +44,12 @@ export const GARAGE_DEBTS_TABLE_IDS: Record<DebtDirection, string> = {
   RECEIVABLE: "erp-debts-garage-receivable-table",
   PAYABLE: "erp-debts-garage-payable-table",
 };
+
+/** Gộp theo tháng có bộ cột riêng nên lưu cấu hình cột riêng. */
+export const garageDebtsTableId = (
+  direction: DebtDirection,
+  groupBy: DebtGroupBy,
+): string =>
+  groupBy === "month"
+    ? "erp-debts-garage-receivable-month-table"
+    : GARAGE_DEBTS_TABLE_IDS[direction];
