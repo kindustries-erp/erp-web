@@ -98,7 +98,16 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
     done: "Xong",
     invoiceSectionTitle: "Thông tin xuất hóa đơn",
     linesTotal: "Tổng hạng mục",
-    afterTaxCaption: "Sau thuế",
+    payers: {
+      preTax: "Trước thuế",
+      deductible: "Miễn thường",
+      penalty: "Giảm trừ / Chế tài",
+      difference: "Chênh lệch",
+      differenceHint:
+        "Phần khách trả đã lưu nằm ngoài Miễn thường và Chế tài (trước thuế)",
+      insurerTotal: "Tổng bảo hiểm trả",
+      customerTotal: "Tổng khách hàng trả",
+    },
     internal: {
       button: "Nội bộ",
       title: "Thông tin nội bộ",
@@ -178,7 +187,7 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
       afterDiscount: "Tổng Hạng mục ({{lines}}) − Chiết khấu ({{discount}})",
       deductible: "Khách hàng tự trả theo hợp đồng BH (trước thuế)",
       penalty: "Phần BH từ chối/chế tài, khách hàng chịu (trước thuế)",
-      insurerAuto: "Sau CK − Miễn thường − Chế tài (× thuế {{rate}}%)",
+      insurerAuto: "Sau chiết khấu − Miễn thường − Chế tài",
       insurerKgara: "Số liệu theo phân bổ đã lưu",
       customer: "Tổng thanh toán − Bảo hiểm trả",
       grandTotal: "Sau chiết khấu + Tiền thuế",
@@ -286,7 +295,16 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
     done: "Done",
     invoiceSectionTitle: "Invoice details",
     linesTotal: "Line items total",
-    afterTaxCaption: "After tax",
+    payers: {
+      preTax: "Before tax",
+      deductible: "Deductible",
+      penalty: "Deduction / Penalty",
+      difference: "Difference",
+      differenceHint:
+        "Saved customer share outside the deductible and penalty (before tax)",
+      insurerTotal: "Total insurer pays",
+      customerTotal: "Total customer pays",
+    },
     internal: {
       button: "Internal",
       title: "Internal information",
@@ -366,7 +384,7 @@ export const garageCaseEntryLocale: V2ModuleLocale = {
       afterDiscount: "Line items ({{lines}}) − Discount ({{discount}})",
       deductible: "Customer out-of-pocket per policy (before tax)",
       penalty: "Disallowed/penalized by insurer, customer pays (before tax)",
-      insurerAuto: "After discount − Deductible − Penalty (× {{rate}}% tax)",
+      insurerAuto: "After discount − Deductible − Penalty",
       insurerKgara: "Saved allocation amounts",
       customer: "Total payable − Insurer pays",
       grandTotal: "After discount + Tax amount",

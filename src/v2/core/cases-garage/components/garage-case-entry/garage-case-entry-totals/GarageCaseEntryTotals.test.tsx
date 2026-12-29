@@ -1,5 +1,6 @@
+import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { caseDetail } from "../../garage-case-quote/mocks/garageQuote.fixture";
 import {
   createGarageCaseQuoteDraft,
@@ -72,9 +73,21 @@ describe("GarageCaseEntryTotals", () => {
     // 2.000.000 − 600.000 = 1.400.000 trước thuế, thuế 8% thành 1.512.000
     expect(box("Bảo hiểm trả")).toHaveValue("1.400.000");
     expect(box("Khách hàng trả")).toHaveValue("600.000");
-    expect(wrap).toHaveTextContent("Sau thuế: 1.512.000");
+    const pays = (name: string) => screen.getByRole("region", { name });
+    expect(pays("Bảo hiểm trả")).toHaveTextContent(
+      /Trước thuế\(1\).*Tiền thuế\(2\)112\.000.*Tổng bảo hiểm trả\(1\) \+ \(2\)1\.512\.000/,
+    );
+    expect(pays("Khách hàng trả")).toHaveTextContent(
+      /Miễn thường\(1\).*Chế tài\(2\).*Trước thuế= \(1\) \+ \(2\).*Tiền thuế\(3\)48\.000.*Tổng khách hàng trả\(1\) \+ \(2\) \+ \(3\)648\.000/,
+    );
+    expect(
+      within(pays("Bảo hiểm trả")).queryByRole("textbox", {
+        name: "Miễn thường",
+      }),
+    ).toBeNull();
+    expect(wrap).not.toHaveTextContent("Chênh lệch");
 
-    type("Miễn thường (KH chịu)", "600000");
+    type("Miễn thường", "600000");
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ deductibleAmount: 600_000 }),
     );
@@ -88,13 +101,13 @@ describe("GarageCaseEntryTotals", () => {
     expect(onChange).toHaveBeenLastCalledWith(split);
   });
 
-  it("phiếu KGara: sửa Miễn thường thì cập nhật Bảo hiểm trả", () => {
+  it("phiếu KGara: sửa Miễn thường thì cập nhật Bảo hiểm trả sau thuế", () => {
     const { onChange } = setup(
       {
         isInsuranceVehicle: true,
         discountRate: 10,
-        deductibleAmount: 71_640,
-        penaltyAmount: 644_760,
+        deductibleAmount: 500_000,
+        penaltyAmount: null,
       },
       { preTaxAmount: 5_050_000, linesWithTax: 5_050_000 },
       caseDetail({
@@ -104,13 +117,86 @@ describe("GarageCaseEntryTotals", () => {
         customerReceivableAmount: 1_080_000,
       }),
     );
-    type("Miễn thường (KH chịu)", "1000000");
+    // (4.545.000 − 1.000.000) × 1,08: đúng số bảo hiểm trả KGara đã lưu
+    const split = expect.objectContaining({
+      deductibleAmount: 1_000_000,
+      insurerReceivableAmount: 3_828_600,
+    });
+    type("Miễn thường", "1000000");
+    expect(onChange).toHaveBeenLastCalledWith(split);
+    type("Bảo hiểm trả", "3445000");
     expect(onChange).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        deductibleAmount: 1_000_000,
-        insurerReceivableAmount: 2_900_240,
+      expect.objectContaining({ insurerReceivableAmount: 3_720_600 }),
+    );
+  });
+
+  it("phiếu KGara có số đã lưu không khớp: thêm Chênh lệch vào công thức", () => {
+    setup(
+      {
+        isInsuranceVehicle: true,
+        wantsInvoice: false,
+        deductibleAmount: 500_000,
+        penaltyAmount: null,
+      },
+      { preTaxAmount: 2_000_000, linesWithTax: 2_000_000 },
+      caseDetail({
+        origin: "KGARA_SYNC",
+        totalAmountWithTax: 2_000_000,
+        insurerReceivableAmount: 1_200_000,
+        customerReceivableAmount: 800_000,
       }),
     );
+    const customer = screen.getByRole("region", { name: "Khách hàng trả" });
+    expect(customer).toHaveTextContent("Chênh lệch(3)300.000");
+    expect(customer).toHaveTextContent(
+      "Tổng khách hàng trả(1) + (2) + (3)800.000",
+    );
+    expect(customer).not.toHaveTextContent("Tiền thuế");
+  });
+
+  it("gõ từng phím vào Khách hàng trả không làm mất Miễn thường đã nhập", () => {
+    const record = caseDetail({ origin: "NATIVE", totalAmountWithTax: 0 });
+    function Form() {
+      const [draft, setDraft] = React.useState<GarageCaseQuoteDraft>({
+        ...createGarageCaseQuoteDraft(record),
+        discountRate: null,
+        discountAmount: null,
+        isInsuranceVehicle: true,
+        deductibleAmount: 500_000,
+        penaltyAmount: null,
+      });
+      return (
+        <GarageCaseEntryTotals
+          record={record}
+          draft={draft}
+          showTax={false}
+          preTaxAmount={2_000_000}
+          linesWithTax={2_000_000}
+          onChange={setDraft}
+        />
+      );
+    }
+    render(<Form />);
+    const input = box("Khách hàng trả");
+    fireEvent.focus(input);
+    for (const value of ["", "8", "80", "800000"])
+      fireEvent.change(input, { target: { value } });
+    fireEvent.blur(input);
+    expect(box("Miễn thường")).toHaveValue("500.000");
+    expect(box("Giảm trừ / Chế tài")).toHaveValue("300.000");
+  });
+
+  it("chưa nhập Miễn thường, Chế tài thì ô để trống", () => {
+    setup(
+      {
+        isInsuranceVehicle: true,
+        deductibleAmount: null,
+        penaltyAmount: null,
+      },
+      { preTaxAmount: 1_000_000, linesWithTax: 1_000_000 },
+    );
+    expect(box("Miễn thường")).toHaveValue("");
+    expect(box("Giảm trừ / Chế tài")).toHaveValue("");
   });
 
   it("chỉ xem thì không có ô nhập", () => {
