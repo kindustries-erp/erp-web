@@ -39,7 +39,7 @@ export interface GarageCashflowListPageProps {
 }
 
 /**
- * Trang `/cashflow-garage` (Kế toán Garage): Tổng quan, Thu chi (gồm dự thu, dự chi) và các tab do tầng ghép
+ * Trang `/cashflow-garage` (Thu chi & công nợ): Tổng quan, Thu chi (gồm dự thu, dự chi) và các tab do tầng ghép
  * gắn thêm (công nợ phải thu, phải trả, chi phí vận hành). Tab đang mở nằm trên URL (`?tab=`) nên rời trang rồi quay lại vẫn giữ.
  */
 const GarageCashflowListPageContent: React.FC<GarageCashflowListPageProps> = ({

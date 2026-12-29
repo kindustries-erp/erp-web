@@ -112,6 +112,7 @@ describe("useGarageDebtsTabs", () => {
       "totalAmount",
       "paidAmount",
       "balanceAmount",
+      "invoiceStatus",
     ]);
     expect(receivable.table.tableId).not.toBe(payable.table.tableId);
     expect(payable.table.toolbar?.viewModes?.activeKey).toBe("vehicle");

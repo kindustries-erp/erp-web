@@ -1,5 +1,5 @@
 // E2E Chi phí vận hành Garage V2, plan operating-expenses-garage-v2 mục 4.1.2.
-// Từ KINDU-6044 là tab `opex` của Kế toán Garage (/cashflow-garage?tab=opex); /garage-opex chuyển hướng về đó.
+// Từ KINDU-6044 là tab `opex` của Thu chi & công nợ (/cashflow-garage?tab=opex); /garage-opex chuyển hướng về đó.
 // A. Tải trang, dòng tổng, lọc theo nhóm chi phí (Giá vốn).
 // B. Tạo chi phí qua drawer (có lặp tháng 2 kỳ sau) → API trải đủ 3 kỳ.
 // C. Sửa số tiền dòng lặp → hộp chọn phạm vi "Kỳ này và các kỳ sau" → 3 kỳ cùng số tiền.
@@ -155,11 +155,11 @@ try {
     const first = listResponse(page);
     await page.goto(`${WEB}/garage-opex`, { waitUntil: "domcontentloaded" });
     const body = await (await first).json();
-    // KINDU-6044: URL cũ chuyển sang tab Chi phí vận hành của Kế toán Garage.
+    // KINDU-6044: URL cũ chuyển sang tab Chi phí vận hành của Thu chi & công nợ.
     await page.waitForURL(/cashflow-garage\?.*tab=opex/);
     await page.getByTestId("opex-garage-create").waitFor();
     check(
-      "A0 /garage-opex chuyển sang tab Chi phí vận hành của Kế toán Garage",
+      "A0 /garage-opex chuyển sang tab Chi phí vận hành của Thu chi & công nợ",
       (await page
         .getByRole("tab", { name: "Chi phí vận hành" })
         .first()

@@ -10,6 +10,7 @@ import {
   type DebtPaymentDetailsRenderer,
   type DebtTranslate,
 } from "./debtTable.amounts";
+import { withDebtInvoiceColumn } from "./debtTable.invoice";
 
 export interface DebtCaseColumnOptions {
   direction: DebtDirection;
@@ -17,6 +18,8 @@ export interface DebtCaseColumnOptions {
   openCase?: (row: DebtGroupCaseRow) => void;
   /** Popup phiếu thu/chi của ô theo bên (module gọi API, lọc theo phiếu). */
   renderPaymentDetails?: DebtPaymentDetailsRenderer<DebtGroupCaseRow>;
+  /** Có cột Hóa đơn (người xem có quyền đọc hóa đơn). */
+  withInvoices?: boolean;
 }
 
 const text = (v: string) => (
@@ -28,7 +31,12 @@ const text = (v: string) => (
 /** Cột bảng phiếu trong một nhóm công nợ. Khóa cột trùng khóa API `.../cases`. */
 export function buildDebtCaseColumns(
   t: DebtTranslate,
-  { direction, openCase, renderPaymentDetails }: DebtCaseColumnOptions,
+  {
+    direction,
+    openCase,
+    renderPaymentDetails,
+    withInvoices,
+  }: DebtCaseColumnOptions,
 ): V2Column<DebtGroupCaseRow>[] {
   const f = (k: string, fb: string) => t(`v2.debts.fields.${k}`, fb);
   return [
@@ -87,11 +95,16 @@ export function buildDebtCaseColumns(
       mobileSlot: "hidden",
       cell: (row) => <V2TableDateCell date={row.oldestDate} />,
     },
-    ...debtMoneyColumns<DebtGroupCaseRow>(
+    ...withDebtInvoiceColumn(
+      debtMoneyColumns<DebtGroupCaseRow>(
+        t,
+        direction,
+        true,
+        renderPaymentDetails,
+      ),
       t,
       direction,
-      true,
-      renderPaymentDetails,
+      withInvoices,
     ),
   ];
 }

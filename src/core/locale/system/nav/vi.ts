@@ -151,7 +151,7 @@ export const navVi = {
     garageDebtsLegacy: "Công nợ garage (legacy)",
     garageCustomerProfiles: "Khách hàng garage",
     garageCustomerCare: "Chăm sóc khách Zalo",
-    garageCashflow: "Kế toán Garage",
+    garageCashflow: "Thu chi & công nợ",
     cashflowManagement: "Sao kê & sổ quỹ",
     garageCustomers: "Khách hàng",
     garageSuppliers: "Nhà cung cấp",

@@ -133,7 +133,10 @@ try {
     "A",
     "open",
     [
-      [null, "Mở phiếu ở Garage, Tiền & công nợ, Kế toán Garage, tab Thu chi"],
+      [
+        null,
+        "Mở phiếu ở Garage, Tiền & công nợ, Thu chi & công nợ, tab Thu chi",
+      ],
       [openPicker, "Bấm Gắn sao kê"],
     ],
     { show: [section] },

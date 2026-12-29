@@ -218,7 +218,8 @@ try {
     await shot(page, "A-overview");
     check(
       "A2 trang mở tab Tổng quan, có thẻ KPI và mốc",
-      res.ok() && (await page.getByText("Kế toán Garage").first().isVisible()),
+      res.ok() &&
+        (await page.getByText("Thu chi & công nợ").first().isVisible()),
       `analytics ${res.status()}`,
     );
   });
@@ -302,6 +303,14 @@ try {
     );
     const amountInput = voucherDrawer.getByPlaceholder("Nhập số tiền").first();
     await amountInput.click();
+    await page.keyboard.press("Control+A");
+    await page.keyboard.press("Backspace");
+    await page.keyboard.type(String(AMOUNT));
+    // Phiếu chia theo khoản nợ (KINDU-6519): số của khoản đang chọn phải khớp số tiền phiếu.
+    await voucherDrawer
+      .getByRole("textbox", { name: /^Số tiền cho / })
+      .first()
+      .click();
     await page.keyboard.press("Control+A");
     await page.keyboard.press("Backspace");
     await page.keyboard.type(String(AMOUNT));

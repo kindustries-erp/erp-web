@@ -68,7 +68,7 @@ const pickFromPopover = (label: string) => {
 
 const metric = (v: number) => ({ total: v, pageSubtotal: v, cumulative: v });
 
-describe("Công nợ trong Kế toán Garage — Xem theo", () => {
+describe("Công nợ trong Thu chi & công nợ — Xem theo", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     window.history.replaceState(null, "", "/cashflow-garage?tab=overview");

@@ -1,5 +1,5 @@
 /**
- * Kiểu dữ liệu công nợ V2 (họ debts), khớp response `/api/v2/debts-garage`.
+ * Kiểu dữ liệu công nợ V2 (họ debts), khớp response `/api/v2/cashflow-garage/debts`.
  * Phải thu và phải trả dùng chung một dạng dòng; `groupBy` quyết định cách gộp.
  */
 export const DEBT_GROUP_BY = ["vehicle", "customer", "party"] as const;
@@ -39,6 +39,17 @@ export interface DebtGroupAllocation {
   licensePlate: string;
 }
 
+/** Tình trạng hóa đơn của khoản nợ, theo thứ tự hiện trong bộ lọc. Hóa đơn không làm giảm công nợ. */
+export const DEBT_INVOICE_STATUSES = [
+  "NONE",
+  "LINKED",
+  "PARTIAL",
+  "FULL",
+  "NOT_REQUIRED",
+  "REVIEW",
+] as const;
+export type DebtInvoiceStatus = (typeof DEBT_INVOICE_STATUSES)[number];
+
 /** Cột tiền chung của mọi dòng công nợ. Ngày dạng `YYYY-MM-DD`. */
 export interface DebtAmounts {
   caseCount: number;
@@ -65,6 +76,11 @@ export interface DebtAmounts {
   aging31_60: number;
   aging61_90: number;
   agingOver90: number;
+  /** Số cần hóa đơn, đã có, còn thiếu; `null` khi không được xem hóa đơn. */
+  invoiceRequired: number | null;
+  invoicedAmount: number | null;
+  invoiceMissing: number | null;
+  invoiceStatus: DebtInvoiceStatus | null;
 }
 
 /** Một dòng công nợ đã gộp; mở chi tiết bằng `groupBy` + `groupKey`. */

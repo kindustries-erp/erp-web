@@ -281,7 +281,7 @@ try {
     "A2 tab Phiếu thu chi: một bảng, cột Số tiền có dấu, summary thu − chi",
     page,
     async () => {
-      await page.getByRole("tab", { name: /^Thu chi/ }).click();
+      await page.getByRole("tab", { name: /^Thu chi(?! &)/ }).click();
       const res = await firstList;
       const body = res ? await res.json() : {};
       const panel = page.getByRole("tabpanel");

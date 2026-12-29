@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ArrowDownCircle, ArrowUpCircle } from "lucide-react";
+import { ArrowDownCircle, ArrowUpCircle, Scale } from "lucide-react";
 import type { CashflowVoucherRecord } from "@/v2/core/cashflow-vouchers";
 import {
   GarageCashflowListPage,
@@ -22,6 +22,10 @@ import { useV2InvalidateQueries } from "@/v2/shared/hooks/useV2InvalidateQueries
 import { useV2Translation } from "@/v2/shared/hooks/useV2Translation";
 import { useV2HasPermission } from "@/v2/shared/hooks/useV2HasPermission";
 import { V2ErpAction, V2ErpResource } from "@/v2/shared/types";
+import {
+  GARAGE_LEDGER_TAB,
+  GarageLedgerDebtsTab,
+} from "./GarageLedgerDebtsTab";
 import { buildGarageDebtsChipStats } from "./garageDebtsChipStats";
 import { useGarageReconcileLookup } from "./useGarageReconcileLookup";
 
@@ -65,7 +69,7 @@ const useGarageDebtsExtension: UseGarageCashflowExtension = ({
       tabs: debts.tabs.map((tab) => ({
         ...tab,
         ...DEBT_TAB_STYLE[tab.key],
-        // Trên trang Kế toán Garage ghi rõ là công nợ; trang công nợ riêng giữ nhãn ngắn.
+        // Trên trang Thu chi & công nợ ghi rõ là công nợ; trang công nợ riêng giữ nhãn ngắn.
         label: t(`v2.garageCashflow.tabs.${tab.key}`, String(tab.label)),
         ...stats[tab.key as "receivable" | "payable"],
       })) as unknown as V2ModuleTab<CashflowVoucherRecord>[],
@@ -93,7 +97,7 @@ const useGarageDebtsExtension: UseGarageCashflowExtension = ({
 };
 
 /**
- * Chi phí vận hành Garage là một tab của Kế toán Garage, chỉ hiện khi có quyền đọc Garage
+ * Chi phí vận hành Garage là một tab của Thu chi & công nợ, chỉ hiện khi có quyền đọc Garage
  * (cùng quyền với trang `/garage-opex` trước đây). Nút và drawer của nó chỉ dùng khi tab này đang mở.
  */
 const useGarageOpexExtension = (activeKey: string) => {
@@ -115,18 +119,48 @@ const useGarageOpexExtension = (activeKey: string) => {
   );
 };
 
+/** Công nợ sổ cái 131/331, chỉ để đối chiếu; cùng quyền với trang `/invoice-debts-finance`. */
+const useGarageLedgerTabs = () => {
+  const { t } = useV2Translation();
+  const canReadDebts = useV2HasPermission({
+    collection: V2ErpResource.INVOICE_DEBTS,
+    action: V2ErpAction.READ,
+  });
+  const canReadInvoices = useV2HasPermission({
+    collection: V2ErpResource.INVOICES,
+    action: V2ErpAction.READ,
+  });
+  const canRead = canReadDebts || canReadInvoices;
+  return React.useMemo<V2ModuleTab<CashflowVoucherRecord>[]>(
+    () =>
+      canRead
+        ? [
+            {
+              key: GARAGE_LEDGER_TAB,
+              label: t("v2.garageCashflow.tabs.ledger", "Đối chiếu sổ cái"),
+              icon: Scale,
+              kind: "dashboard",
+              content: <GarageLedgerDebtsTab />,
+            },
+          ]
+        : [],
+    [canRead, t],
+  );
+};
+
 /**
- * Ghép công nợ, chi phí vận hành với Đối chiếu thu chi (menu Tra cứu ở các tab thu chi). Đối chiếu có hiệu lực
+ * Ghép công nợ, chi phí vận hành, đối chiếu sổ cái với Đối chiếu thu chi (menu Tra cứu ở các tab thu chi). Đối chiếu có hiệu lực
  * cả khi không có quyền công nợ.
  */
 const useGarageFinanceExtension: UseGarageCashflowExtension = (context) => {
   const debts = useGarageDebtsExtension(context);
   const opex = useGarageOpexExtension(context.activeKey);
+  const ledgerTabs = useGarageLedgerTabs();
   const reconcile = useGarageReconcileLookup();
   return React.useMemo<GarageCashflowExtension>(
     () => ({
       ...debts,
-      tabs: [...debts.tabs, ...opex.tabs],
+      tabs: [...debts.tabs, ...opex.tabs, ...ledgerTabs],
       actions: opex.actions ?? debts.actions,
       lookupItems: reconcile.lookupItems,
       overlays: (
@@ -137,11 +171,11 @@ const useGarageFinanceExtension: UseGarageCashflowExtension = (context) => {
         </>
       ),
     }),
-    [debts, opex, reconcile.lookupItems, reconcile.overlay],
+    [debts, opex, ledgerTabs, reconcile.lookupItems, reconcile.overlay],
   );
 };
 
-/** Trang `/cashflow-garage`: Kế toán Garage (thu chi, công nợ, chi phí vận hành) trong một trang nhiều tab. */
+/** Trang `/cashflow-garage`: Thu chi & công nợ (thu chi, công nợ, chi phí vận hành, đối chiếu sổ cái) trong một trang nhiều tab. */
 export function GarageCashflowDebtsPage() {
   return <GarageCashflowListPage useExtension={useGarageFinanceExtension} />;
 }

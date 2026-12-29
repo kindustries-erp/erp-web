@@ -144,7 +144,7 @@ const CustomerCareGarageV2Page = lazy(() =>
   })),
 );
 
-/** URL cũ `/garage-opex`: chuyển sang tab Chi phí vận hành của Kế toán Garage (hoặc trang riêng khi thiếu quyền thu chi). */
+/** URL cũ `/garage-opex`: chuyển sang tab Chi phí vận hành của Thu chi & công nợ (hoặc trang riêng khi thiếu quyền thu chi). */
 const GarageOpexRoute = lazy(() =>
   import("@/v2/app/composition/GarageOpexRoute").then((m) => ({
     default: m.GarageOpexRoute,
@@ -153,7 +153,7 @@ const GarageOpexRoute = lazy(() =>
 const redirectGarageOpex = (path: string) =>
   redirectAppPath("garage-opex", path);
 
-/** Kế toán Garage: hai module không import nhau nên ghép ở tầng app. */
+/** Thu chi & công nợ: hai module không import nhau nên ghép ở tầng app. */
 const GarageCashflowV2Page = lazy(() =>
   import("@/v2/app/composition/GarageCashflowDebtsPage").then((m) => ({
     default: m.GarageCashflowDebtsPage,
