@@ -30,6 +30,10 @@ export const debtAmountsFixture: DebtAmounts = {
   aging31_60: 1_500_000,
   aging61_90: 0,
   agingOver90: 5_000_000,
+  invoiceRequired: 12_000_000,
+  invoicedAmount: 8_000_000,
+  invoiceMissing: 4_000_000,
+  invoiceStatus: "PARTIAL",
 };
 
 export const debtGroupRowFixture: DebtGroupRow = {

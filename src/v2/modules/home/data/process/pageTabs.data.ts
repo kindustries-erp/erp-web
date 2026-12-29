@@ -19,15 +19,11 @@ const journal = { collection: V2ErpResource.JOURNAL_ENTRIES };
 const garageDebts = { collection: V2ErpResource.GARAGE_DEBTS };
 
 /**
- * Mục menu Công nợ (bản V2, theo sổ cái 131/331) của nhóm đơn vị theo mã chi nhánh. Mã phải khớp
- * `DAO_TRI_BRANCH` và `GARAGE_BRANCH` của menu; `unitProcesses.spec.ts` chặn khi lệch.
+ * Mục menu Công nợ (bản V2, theo sổ cái 131/331) của Đào Trí. Mã phải khớp `DAO_TRI_BRANCH` của menu;
+ * Garage xem ở tab Đối chiếu sổ cái của `cashflow-garage`; `unitProcesses.spec.ts` chặn khi lệch.
  */
 export const DAO_TRI_DEBTS_ID = buildV2BranchNavId(
   "ĐT02",
-  "invoice-debts-finance",
-);
-export const GARAGE_DEBTS_ID = buildV2BranchNavId(
-  "PQ01",
   "invoice-debts-finance",
 );
 const LEDGER_DEBT_TABS: PageTabDef[] = [
@@ -46,7 +42,6 @@ const LEDGER_DEBT_TABS: PageTabDef[] = [
  */
 export const PAGE_TABS: Record<string, PageTabDef[]> = {
   [DAO_TRI_DEBTS_ID]: LEDGER_DEBT_TABS,
-  [GARAGE_DEBTS_ID]: LEDGER_DEBT_TABS,
   "garage-procurement": [
     { id: "requests", tab: "requests", fallback: "Đề nghị mua hàng, dịch vụ" },
     { id: "orders", tab: "orders", fallback: "Đơn mua hàng" },
@@ -76,6 +71,15 @@ export const PAGE_TABS: Record<string, PageTabDef[]> = {
       permission: garageDebts,
     },
     { id: "opex", tab: "opex", fallback: "Chi phí vận hành" },
+    {
+      id: "ledger",
+      tab: "ledger",
+      fallback: "Đối chiếu sổ cái",
+      permission: [
+        { collection: V2ErpResource.INVOICE_DEBTS },
+        { collection: V2ErpResource.INVOICES },
+      ],
+    },
   ],
   "garage-customer-care": [
     { id: "careSettings", tab: "settings", fallback: "Cài đặt gửi tin" },

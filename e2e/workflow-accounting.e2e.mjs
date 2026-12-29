@@ -500,9 +500,9 @@ try {
       .then(() => true)) &&
       (await node(page, "customers/employees-management").count()) === 1,
   );
-  // Thẻ Công nợ theo sổ cái 131/331 trên quy trình Đào Trí và Garage (KINDU-6174).
+  // Thẻ Công nợ theo sổ cái 131/331 trên quy trình Đào Trí (KINDU-6174); Garage là tab Đối chiếu sổ cái (KINDU-6679).
   const DT_DEBTS = "handover/branch:ĐT02:invoice-debts-finance";
-  const PQ_DEBTS = "handover/branch:PQ01:invoice-debts-finance";
+  const PQ_LEDGER = "handover/cashflow-garage:ledger";
   await page.goto(WEB + "/workflow?group=vinfast", {
     waitUntil: "domcontentloaded",
   });
@@ -535,12 +535,11 @@ try {
     waitUntil: "domcontentloaded",
   });
   check(
-    "A0e4 quy trình Garage có thẻ Công nợ phải thu và phải trả",
-    (await node(page, `${PQ_DEBTS}:receivable`)
+    "A0e4 quy trình Garage có thẻ Đối chiếu sổ cái",
+    await node(page, PQ_LEDGER)
       .waitFor()
       .then(() => true)
-      .catch(() => false)) &&
-      (await node(page, `${PQ_DEBTS}:payable`).count()) === 1,
+      .catch(() => false),
   );
   await page.goto(WEB + "/workflow", { waitUntil: "domcontentloaded" });
   await node(page, "sec-accounting").waitFor();

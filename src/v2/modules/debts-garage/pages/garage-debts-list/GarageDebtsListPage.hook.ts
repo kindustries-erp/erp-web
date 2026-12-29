@@ -26,6 +26,7 @@ import {
   type GarageDebtsTabKey,
 } from "./garageDebtsList.config";
 import { DebtGroupPaymentDetails } from "../../components/debt-group-payment-details";
+import { useCanReadDebtInvoices } from "../../hooks/useCanReadDebtInvoices";
 import { voucherDrawerStateFromBankLine } from "./diagnosisReceiptDrawer.helper";
 import { useGarageDebtsDrawers } from "./useGarageDebtsDrawers";
 import { useGarageDebtsSelection } from "./useGarageDebtsSelection";
@@ -119,10 +120,12 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
     [sharedGroupBy, setSelectedGroup],
   );
 
+  const withInvoices = useCanReadDebtInvoices();
   const columns = React.useMemo(() => {
     const build = (direction: DebtDirection) =>
       buildDebtGroupColumns(t, {
         direction,
+        withInvoices,
         groupBy: debtGroupByOf(direction, groupBy),
         openGroup: (row) =>
           openGroup(direction, {
@@ -138,7 +141,7 @@ export function useGarageDebtsListPage(options: GarageDebtsListOptions = {}) {
           }),
       });
     return { RECEIVABLE: build("RECEIVABLE"), PAYABLE: build("PAYABLE") };
-  }, [groupBy, openGroup, t]);
+  }, [groupBy, openGroup, t, withInvoices]);
 
   const canCreateVoucher = useV2HasPermission({
     collection: V2ErpResource.GARAGE_CASHFLOW,

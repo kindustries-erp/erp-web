@@ -9,7 +9,7 @@ const excess = {
   lead: "Ví dụ đi suốt trang: kế toán muốn biết phiếu nào đã chi cho nhà cung cấp nhiều hơn số phải trả. Mở Tổng quan, bấm thẻ Chi vượt phần NCC, tìm phiếu rồi kiểm lại khoản chi.",
   lanes: [ACC, SYSTEM],
   phases: [
-    { title: "Mở Tổng quan", col: 0, span: 2, tools: ["Kế toán Garage"] },
+    { title: "Mở Tổng quan", col: 0, span: 2, tools: ["Thu chi & công nợ"] },
     { title: "Xem danh sách", col: 2, span: 2, tools: ["Ngăn bên phải"] },
     { title: "Kiểm lại", col: 4, tools: ["Ngăn bên phải"] },
   ],

@@ -12,14 +12,14 @@ import type { V2SummaryMetric } from "@/v2/shared/types/v2-table";
 
 type Summaries = Record<string, V2SummaryMetric | null>;
 
-/** `GET api/v2/debts-garage/{customers|suppliers}` */
+/** `GET api/v2/cashflow-garage/debts/{customers|suppliers}` */
 export interface DebtGroupListDto {
   items: DebtGroupRow[];
   pagination: V2PaginationMeta;
   summaries?: Summaries;
 }
 
-/** `GET api/v2/debts-garage/{customers|suppliers}/cases` */
+/** `GET api/v2/cashflow-garage/debts/{customers|suppliers}/cases` */
 export interface DebtGroupCasesDto {
   items: DebtGroupCaseRow[];
   pagination: V2PaginationMeta;

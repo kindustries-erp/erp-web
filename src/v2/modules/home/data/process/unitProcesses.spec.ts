@@ -6,7 +6,7 @@ import { flattenMenu } from "../resolveHomeCards";
 import { buildSectionProcess } from "./buildSectionProcess";
 import { GARAGE_PROCESS } from "./garage.process.data";
 import { ORG_UNITS } from "./orgStructure.data";
-import { DAO_TRI_DEBTS_ID, GARAGE_DEBTS_ID, PAGE_TABS } from "./pageTabs.data";
+import { DAO_TRI_DEBTS_ID, PAGE_TABS } from "./pageTabs.data";
 import { buildSectionProcessCanvas } from "./sectionProcessCanvas";
 import { findSectionProcess } from "./sectionProcesses.data";
 import { LVL_PROCESS, VINFAST_PROCESS } from "./units.process.data";
@@ -181,21 +181,22 @@ describe("quy trình con của đơn vị", () => {
     );
   });
 
-  it("Đào Trí và Garage có thẻ Công nợ theo sổ cái, tách phải thu và phải trả", () => {
-    for (const [def, id] of [
-      [VINFAST_PROCESS, DAO_TRI_DEBTS_ID],
-      [GARAGE_PROCESS, GARAGE_DEBTS_ID],
-    ] as const) {
-      expect(menuIds.has(id), id).toBe(true);
-      const cards = def.steps
-        .flatMap((step) => step.cards)
-        .filter((card) => card.id === id);
-      expect(cards.map((card) => card.tab)).toEqual(["receivable", "payable"]);
-      expect(cards.every((card) => card.department === "finance")).toBe(true);
-      expect(PAGE_TABS[id].map((tab) => tab.tab)).toEqual([
-        "receivable",
-        "payable",
-      ]);
-    }
+  it("Đào Trí có thẻ Công nợ theo sổ cái tách phải thu, phải trả; Garage có thẻ Đối chiếu sổ cái", () => {
+    const cardsOf = (def: (typeof UNIT_PROCESSES)[number], id: string) =>
+      def.steps.flatMap((step) => step.cards).filter((card) => card.id === id);
+    expect(menuIds.has(DAO_TRI_DEBTS_ID)).toBe(true);
+    const cards = cardsOf(VINFAST_PROCESS, DAO_TRI_DEBTS_ID);
+    expect(cards.map((card) => card.tab)).toEqual(["receivable", "payable"]);
+    expect(cards.every((card) => card.department === "finance")).toBe(true);
+    expect(PAGE_TABS[DAO_TRI_DEBTS_ID].map((tab) => tab.tab)).toEqual([
+      "receivable",
+      "payable",
+    ]);
+    expect(
+      cardsOf(GARAGE_PROCESS, "cashflow-garage").map((card) => card.tab),
+    ).toContain("ledger");
+    expect(PAGE_TABS["cashflow-garage"].map((tab) => tab.tab)).toContain(
+      "ledger",
+    );
   });
 });

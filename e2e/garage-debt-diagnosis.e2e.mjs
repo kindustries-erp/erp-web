@@ -1,4 +1,4 @@
-// E2E chat "Vì sao còn nợ?" trên trang Kế toán Garage (/cashflow-garage), KINDU-6191.
+// E2E chat "Vì sao còn nợ?" trên trang Thu chi & công nợ (/cashflow-garage), KINDU-6191.
 // D1. Hỏi theo biển số lấy từ bảng Phải thu: có thẻ kết quả, có bước hóa đơn.
 // D2. Biển số không có trong công nợ, hoặc gõ tên khách (chat chỉ nhận biển số): báo không tìm thấy.
 // D3. Drawer nhóm: nút "Vì sao còn nợ?" đóng drawer, mở chat và hỏi đúng biển số.

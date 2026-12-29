@@ -37,6 +37,10 @@ vi.mock("@/v2/modules/operating-expenses-garage", () => ({
     overlays: <span data-testid="opex-overlays" />,
   }),
 }));
+vi.mock("./GarageLedgerDebtsTab", () => ({
+  GARAGE_LEDGER_TAB: "ledger",
+  GarageLedgerDebtsTab: () => null,
+}));
 vi.mock("@/v2/modules/cases-garage", () => ({
   ReconciliationGarageDrawer: () => <span data-testid="recon-drawer" />,
 }));
@@ -57,7 +61,7 @@ vi.mock("@/v2/modules/cashflow-vouchers-garage", () => ({
         </span>
         <span data-testid="styled">
           {ext.tabs
-            .filter((tab) => tab.key !== "opex")
+            .filter((tab) => !["opex", "ledger"].includes(tab.key))
             .every((tab) => tab.tone && tab.icon)
             ? "yes"
             : "no"}
@@ -82,10 +86,10 @@ describe("GarageCashflowDebtsPage", () => {
     active.key = "payable";
   });
 
-  it("có quyền: hai tab công nợ (có icon, chấm màu) rồi tab chi phí vận hành, kèm khối tổng quan, nút và overlay", () => {
+  it("có quyền: hai tab công nợ (có icon, chấm màu) rồi chi phí vận hành và đối chiếu sổ cái, kèm khối tổng quan, nút và overlay", () => {
     render(<GarageCashflowDebtsPage />);
     expect(screen.getByTestId("keys").textContent).toBe(
-      "receivable,payable,opex",
+      "receivable,payable,opex,ledger",
     );
     expect(screen.getByTestId("opex-overlays")).toBeInTheDocument();
     // Nút của chi phí vận hành chỉ hiện khi tab đó đang mở.

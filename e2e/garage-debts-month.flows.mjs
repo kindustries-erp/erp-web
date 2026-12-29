@@ -12,7 +12,7 @@ const month = {
   lead: "Ví dụ đi suốt trang: kế toán muốn biết mỗi tháng còn phải thu bao nhiêu, và phiếu nào của tháng đó chưa thu xong. Mở Công nợ phải thu, chọn xem theo Tháng, bấm vào tháng để ra danh sách phiếu.",
   lanes: [ACC],
   phases: [
-    { title: "Chọn cách xem", col: 0, tools: ["Kế toán Garage"] },
+    { title: "Chọn cách xem", col: 0, tools: ["Thu chi & công nợ"] },
     { title: "Xem từng tháng", col: 1, tools: ["Bảng theo tháng"] },
     { title: "Xem phiếu", col: 2, span: 2, tools: ["Ngăn bên phải"] },
   ],
