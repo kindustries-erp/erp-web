@@ -23,6 +23,17 @@ const formatDate = (iso?: string): string => {
   return m ? `${m[3]}/${m[2]}/${m[1]}` : (iso ?? "…");
 };
 
+/** "Tháng 12/2026" khi khoảng ngày đúng trọn một tháng. */
+const wholeMonth = (from = "", to = "", t: Translate): string | null => {
+  const [year, month] = from.split("-").map(Number);
+  if (!year || !month) return null;
+  const mm = String(month).padStart(2, "0");
+  const last = new Date(year, month, 0).getDate();
+  return from === `${year}-${mm}-01` && to === `${year}-${mm}-${last}`
+    ? t("v2.table.monthLabel", { month: `${mm}/${year}` })
+    : null;
+};
+
 const summarizeValues = (
   values: string[],
   t: Translate,
@@ -45,6 +56,8 @@ export function buildActiveFilterChips(
   t: Translate,
   /** Nhãn hiển thị của giá trị; trả undefined thì hiện giá trị gốc */
   labelOf?: (columnKey: string, value: string) => string | undefined,
+  /** `monthLabel`: khoảng ngày trọn tháng hiện gọn thành tên tháng */
+  options: { monthLabel?: boolean } = {},
 ): V2ActiveFilterChip[] {
   return columns.flatMap((column) => {
     const valueType = column.filter?.valueType;
@@ -74,7 +87,12 @@ export function buildActiveFilterChips(
 
     const range = query.dateRanges[key];
     if (range && (range.from || range.to)) {
-      parts.push(`${formatDate(range.from)} – ${formatDate(range.to)}`);
+      const month = options.monthLabel
+        ? wholeMonth(range.from, range.to, t)
+        : null;
+      parts.push(
+        month ?? `${formatDate(range.from)} – ${formatDate(range.to)}`,
+      );
     }
 
     return parts.length === 0

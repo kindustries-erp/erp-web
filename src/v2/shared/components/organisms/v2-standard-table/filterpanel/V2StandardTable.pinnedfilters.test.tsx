@@ -1,0 +1,144 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { V2StandardTableDesktop } from "../desktop/V2StandardTable.desktop";
+import { V2StandardTableMobile } from "../mobile/V2StandardTable.mobile";
+import {
+  demoFetchOptions,
+  mockViewport,
+  renderTable,
+} from "../mocks/V2StandardTable.fixture";
+import { createViewStorage } from "../mocks/V2StandardTable.views.fixture";
+import type { V2StandardTableProps } from "../V2StandardTable.type";
+import type { DemoRow } from "../mocks/V2StandardTable.fixture";
+import type { V2ViewPresetState } from "../toolbar/V2StandardTable.toolbar.type";
+
+const setup = (
+  saved: V2ViewPresetState | null = null,
+  overrides: Partial<V2StandardTableProps<DemoRow>> = {},
+  Component: typeof V2StandardTableDesktop = V2StandardTableDesktop,
+) => {
+  const storage = createViewStorage(saved);
+  const onQueryChange = vi.fn();
+  renderTable(Component, {
+    viewPresetStorage: storage,
+    onQueryChange,
+    mode: "server",
+    toolbar: {
+      filterPanel: {
+        pinnable: true,
+        defaultPinnedKeys: ["createdAt", "name"],
+        defaultOpen: false,
+      },
+    },
+    ...overrides,
+  });
+  return { storage, onQueryChange };
+};
+const pinnedKeys = () =>
+  screen
+    .queryAllByTestId(/^pinned-filter-/)
+    .map((el) => el.getAttribute("data-testid")!.replace("pinned-filter-", ""));
+
+describe("bộ lọc ghim của V2StandardTable", () => {
+  beforeEach(() => mockViewport(false));
+  afterEach(() => vi.restoreAllMocks());
+
+  it("không bật pinnable: không có hàng ghim, thẻ lọc không có nút ghim", () => {
+    setup(
+      { customViews: [], pinnedFilters: ["name"] },
+      { toolbar: { filterPanel: { defaultOpen: true } } },
+    );
+    expect(pinnedKeys()).toEqual([]);
+    expect(screen.queryByRole("button", { name: /^Ghim/ })).toBeNull();
+  });
+
+  it("chưa chọn thì theo mặc định; đã chọn thì theo thứ tự ghim, bỏ khóa lạ", () => {
+    setup();
+    expect(pinnedKeys()).toEqual(["createdAt", "name"]);
+  });
+
+  it("đọc danh sách đã lưu; mảng rỗng nghĩa là đã bỏ ghim hết", () => {
+    setup({ customViews: [], pinnedFilters: ["qty", "khong_co", "code"] });
+    expect(pinnedKeys()).toEqual(["qty", "code"]);
+  });
+
+  it("đã bỏ ghim hết thì không bật lại mặc định, toolbarExtra vẫn còn", () => {
+    setup(
+      { customViews: [], pinnedFilters: [] },
+      { toolbarExtra: <span>Nguồn phiếu</span> },
+    );
+    expect(pinnedKeys()).toEqual([]);
+    expect(screen.getByText("Nguồn phiếu")).toBeInTheDocument();
+  });
+
+  it("ghim và bỏ ghim trong Cài đặt bảng: hiện ngay và lưu lại", async () => {
+    const { storage } = setup();
+    fireEvent.click(screen.getByRole("button", { name: "Bộ lọc" }));
+    const drawer = screen.getByRole("dialog", { name: /^Bộ lọc/ });
+    fireEvent.click(
+      within(drawer).getByRole("button", {
+        name: "Ghim ra ngoài danh sách: Mã",
+      }),
+    );
+    expect(pinnedKeys()).toEqual(["createdAt", "name", "code"]);
+    fireEvent.click(
+      within(drawer).getByRole("button", { name: "Bỏ ghim: Tên" }),
+    );
+    expect(pinnedKeys()).toEqual(["createdAt", "code"]);
+    await waitFor(() =>
+      expect(storage.save).toHaveBeenLastCalledWith(
+        "t-test",
+        expect.objectContaining({ pinnedFilters: ["createdAt", "code"] }),
+      ),
+    );
+  });
+
+  it("trọn tháng hiện tên tháng; bấm x gỡ đúng điều kiện đó", () => {
+    setup(null, {
+      initialQuery: {
+        columnFilters: { name: ["Alpha"] },
+        dateRanges: { createdAt: { from: "2026-12-01", to: "2026-12-31" } },
+      },
+    });
+    const period = screen.getByTestId("pinned-filter-createdAt");
+    const name = screen.getByTestId("pinned-filter-name");
+    expect(period).toHaveTextContent("Tháng 12/2026");
+    expect(name).toHaveTextContent("Alpha");
+    fireEvent.click(
+      within(period).getByRole("button", { name: "Gỡ bộ lọc: Ngày" }),
+    );
+    expect(period).toHaveTextContent("Tất cả");
+    expect(period).toHaveAttribute("data-active", "false");
+    expect(name).toHaveTextContent("Alpha");
+  });
+
+  it("chọn giá trị trong popup rồi Áp dụng thì bảng lọc ngay", async () => {
+    setup({ customViews: [], pinnedFilters: ["code"] });
+    const pinned = screen.getByTestId("pinned-filter-code");
+    fireEvent.click(within(pinned).getByRole("button"));
+    fireEvent.click(
+      await screen.findByText("HD-002", { selector: "label *, label, span" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Áp dụng" }));
+    await waitFor(() => expect(pinned).toHaveTextContent("HD-002"));
+    expect(demoFetchOptions).toHaveBeenCalled();
+  });
+
+  it("điện thoại: có hàng ghim và nút ghim trong bảng Tìm kiếm & Bộ lọc", () => {
+    mockViewport(true);
+    setup(
+      null,
+      {
+        toolbar: {
+          search: {},
+          filterPanel: { pinnable: true, defaultPinnedKeys: ["name"] },
+        },
+      },
+      V2StandardTableMobile,
+    );
+    expect(pinnedKeys()).toEqual(["name"]);
+    fireEvent.click(screen.getByTestId("v2-table-mobile-search-filter-btn"));
+    fireEvent.click(screen.getByRole("button", { name: "Bỏ ghim: Tên" }));
+    expect(pinnedKeys()).toEqual([]);
+  });
+});

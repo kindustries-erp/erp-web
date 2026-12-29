@@ -21,6 +21,7 @@ export function V2TableFiltersTab<T>({
   state,
   filters,
   extraContent,
+  pins,
   presets,
   inlineCreateMode,
   onInlineCreateModeChange,
@@ -71,6 +72,7 @@ export function V2TableFiltersTab<T>({
           expandedKey={panel.expandedKey}
           onExpandedChange={panel.setExpanded}
           showSort={showSort}
+          pins={pins}
           touch={touch}
         />
       )}

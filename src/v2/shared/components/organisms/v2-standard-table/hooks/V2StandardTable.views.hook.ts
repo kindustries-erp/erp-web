@@ -112,9 +112,16 @@ export function useV2ViewPresets({
     [],
   );
 
+  const setPinnedFilters = React.useCallback(
+    (pinnedFilters: string[]) => setState((s) => ({ ...s, pinnedFilters })),
+    [],
+  );
+
   return {
     customFilters,
     setCustomFilters,
+    pinnedFilters: state.pinnedFilters,
+    setPinnedFilters,
     viewModes: viewModes
       ? {
           title: viewModes.title,

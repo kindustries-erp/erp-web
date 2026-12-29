@@ -6,6 +6,7 @@ import { useV2TableColumns } from "../hooks/V2StandardTable.hook";
 import { useV2RowExpansion } from "../hooks/V2StandardTable.expand.hook";
 import { useV2TableController } from "../hooks/V2StandardTable.controller.hook";
 import { useV2FilterPanelToolbar } from "../filterpanel/V2StandardTable.filterpanel.hook";
+import { useV2PinnedFilters } from "../filterpanel/V2StandardTable.pinnedfilters.hook";
 import { useV2DesktopDrawerRoutes } from "./V2StandardTable.desktop.drawer.hook";
 import { useV2DesktopRowCallbacks } from "./V2StandardTable.desktop.callbacks.hook";
 import { useV2DesktopToolbar } from "../toolbar/V2StandardTable.toolbar.hook";
@@ -161,6 +162,11 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
         })),
     [columns, view.fetchOptionsFor],
   );
+  const pinnedFilters = useV2PinnedFilters({
+    config: toolbarConfig?.filterPanel,
+    columns: editorColumns,
+    views,
+  });
   const filterPresets = useV2FilterPresets({
     tableId,
     presets: views.customFilters,
@@ -227,6 +233,7 @@ export function useV2DesktopTable<T>(props: V2StandardTableProps<T>) {
     panel,
     views,
     filterPresets,
+    pinnedFilters,
     toolbarProps: resolvedToolbarProps,
     requestedTab,
     inlineCreateMode,

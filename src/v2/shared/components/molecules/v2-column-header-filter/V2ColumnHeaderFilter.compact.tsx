@@ -13,6 +13,7 @@ import { cn } from "@/v2/shared/utils/cn";
 import { V2DateRangeSlot } from "./V2ColumnHeaderFilter.date-slot";
 import { useHeaderFilterDraft } from "./V2ColumnHeaderFilter.hook";
 import { V2LinkedSelectSection } from "./V2ColumnHeaderFilter.linked";
+import { V2MonthSlot } from "./V2ColumnHeaderFilter.month-slot";
 import { V2OperatorFilterField } from "./V2ColumnHeaderFilter.operator";
 import { getOperatorGroup } from "./V2ColumnHeaderFilter.operators";
 import { V2FilterOptionsList } from "./V2ColumnHeaderFilter.options";
@@ -82,13 +83,11 @@ export const V2ColumnFilterCompactPanel: React.FC<
   );
 
   if (props.valueType === ColumnValueType.DATE) {
+    const DateSlot = props.monthOnly ? V2MonthSlot : V2DateRangeSlot;
     return (
       <div className="flex flex-col gap-2">
         {sortBar}
-        <V2DateRangeSlot
-          value={props.dateRange}
-          onChange={props.onDateRangeChange}
-        />
+        <DateSlot value={props.dateRange} onChange={props.onDateRangeChange} />
       </div>
     );
   }

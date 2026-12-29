@@ -11,6 +11,7 @@ import type { V2TableState } from "../../hooks/V2StandardTable.state.hook";
 import type { V2ViewSubmitInput } from "../../hooks/V2StandardTable.views.hook";
 import type { V2Column } from "../../V2StandardTable.type";
 import type { V2FilterPanelController } from "../V2StandardTable.filterpanel.hook";
+import type { V2FilterPins } from "../V2StandardTable.pinnedfilters.hook";
 import type { V2FilterDrawerTab } from "./V2TableFilterDrawer.ui.hook";
 
 /** Phần preset của bảng đưa vào drawer: chọn, bỏ chọn, tạo, sửa, xóa */
@@ -39,6 +40,8 @@ export interface V2TableFilterDrawerProps<T> {
   state: V2TableState;
   filters: V2HeaderFilters;
   extraContent?: React.ReactNode;
+  /** Có thì mỗi dòng lọc có nút ghim; bấm là lưu ngay, không chờ Áp dụng */
+  pins?: V2FilterPins;
   /** Undefined khi bảng không bật bộ lọc đã lưu: không hiện tab Bộ lọc đã lưu */
   presets?: V2TableFilterDrawerPresets;
   /** Có thì thêm tab Hiển thị cột vào chung drawer */

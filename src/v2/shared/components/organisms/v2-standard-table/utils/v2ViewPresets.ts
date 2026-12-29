@@ -73,10 +73,8 @@ export const parseViewPresetState = (
   raw: unknown,
 ): V2ViewPresetState | null => {
   if (typeof raw !== "object" || raw === null) return null;
-  const { customViews, customFilters, activeKey, filterKey } = raw as Record<
-    string,
-    unknown
-  >;
+  const { customViews, customFilters, pinnedFilters, activeKey, filterKey } =
+    raw as Record<string, unknown>;
   return {
     customViews: Array.isArray(customViews)
       ? customViews
@@ -88,6 +86,9 @@ export const parseViewPresetState = (
       ? customFilters
           .map(parseFilterPreset)
           .filter((preset): preset is V2FilterPreset => preset !== null)
+      : undefined,
+    pinnedFilters: Array.isArray(pinnedFilters)
+      ? pinnedFilters.filter((key): key is string => typeof key === "string")
       : undefined,
     activeKey: typeof activeKey === "string" ? activeKey : undefined,
     filterKey: typeof filterKey === "string" ? filterKey : undefined,

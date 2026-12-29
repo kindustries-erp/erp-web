@@ -7,6 +7,7 @@ import { V2TableContextMenu } from "@/v2/shared/components/molecules/v2-table-ro
 import { cn } from "@/v2/shared/utils/cn";
 import { V2TableGrid } from "../grid/V2StandardTable.grid";
 import { V2TableFilterDrawer } from "../filterpanel/filterdrawer";
+import { V2TablePinnedFilters } from "../filterpanel/V2StandardTable.pinnedfilters";
 import { V2TableToolbar } from "../toolbar/V2StandardTable.toolbar";
 import { fromPresetQuery } from "../utils/v2FilterPresets";
 import type { V2StandardTableProps } from "../V2StandardTable.type";
@@ -41,6 +42,7 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
     panel,
     views,
     filterPresets,
+    pinnedFilters,
     toolbarProps,
     requestedTab,
     inlineCreateMode,
@@ -64,7 +66,18 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
           activeFilterCount={state.activeFilterCount}
           onClearAllFilters={state.resetAll}
           selectedCount={selection.selectedCount}
-          toolbarExtra={props.toolbarExtra}
+          toolbarExtra={
+            pinnedFilters.columns.length > 0 ? (
+              <V2TablePinnedFilters
+                columns={pinnedFilters.columns}
+                state={state}
+                filters={filters}
+                lead={props.toolbarExtra}
+              />
+            ) : (
+              props.toolbarExtra
+            )
+          }
           loading={loading}
           search={{
             value: state.query.search ?? "",
@@ -144,6 +157,7 @@ export function V2StandardTableDesktop<T>(props: V2StandardTableProps<T>) {
         state={state}
         filters={filters}
         extraContent={props.toolbar?.filterPanel?.extraContent}
+        pins={pinnedFilters.pins}
         columnToggle={hasTableSettings ? toolbarProps.columnToggle : undefined}
         requestedTab={requestedTab}
         inlineCreateMode={inlineCreateMode}
