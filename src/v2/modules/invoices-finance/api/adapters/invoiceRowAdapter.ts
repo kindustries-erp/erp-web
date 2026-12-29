@@ -1,5 +1,6 @@
 import {
   isCountedTaxStatus,
+  resolveInvoicePartnerName,
   type FakeInvoice,
   type InvoiceDirection,
 } from "@/v2/core/invoices";
@@ -81,7 +82,10 @@ export function toInvoiceRow(
     invoiceNo: inv.invoiceNo ?? "",
     serialNo: inv.serialNo ?? "",
     invoiceDate: inv.invoiceDate ? inv.invoiceDate.split("T")[0] : "",
-    partner: (isIn ? inv.sellerName : inv.buyerName) ?? inv.partner ?? "",
+    partner:
+      resolveInvoicePartnerName({ ...inv, direction: isIn ? "IN" : "OUT" }) ??
+      inv.partner ??
+      "",
     taxCode: (isIn ? inv.sellerTaxCode : inv.buyerTaxCode) ?? inv.taxCode ?? "",
     taxTab: (inv.taxTab ?? "new") as FakeInvoice["taxTab"],
     branchId: inv.branchId ?? "",

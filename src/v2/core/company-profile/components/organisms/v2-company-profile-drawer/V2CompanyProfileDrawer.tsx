@@ -1,5 +1,6 @@
 import "../../../companyProfile.locale";
 import {
+  V2AlertBanner,
   V2Image,
   V2Stack,
   V2StandardDrawer,
@@ -38,7 +39,7 @@ export function V2CompanyProfileDrawer({
     form,
     fieldErrors,
     submitError,
-    resolvedLogoUrl,
+    logoUrls,
     setField,
     handleToggleEdit,
     handleClose,
@@ -56,7 +57,7 @@ export function V2CompanyProfileDrawer({
   const headerIcon = (
     <div className="w-8 h-8 rounded-full overflow-hidden border border-border bg-background flex items-center justify-center shrink-0">
       <V2Image
-        src={resolvedLogoUrl}
+        src={logoUrls[CompanyProfileFieldKey.LOGO]}
         alt={form.companyName || t("v2.companyProfile.title")}
         className="w-full h-full object-contain"
         containerClassName="w-full h-full flex items-center justify-center bg-primary text-primary-foreground"
@@ -103,17 +104,22 @@ export function V2CompanyProfileDrawer({
       layout="1-column"
       size="sm"
       loading={loading}
-      error={submitError}
       confirmOnClose={editing}
       actions={actions}
       leftPanel={
         <V2Stack gap="md">
+          {/* Không đưa vào prop `error` của drawer: prop đó thay cả form bằng màn báo lỗi. */}
+          {submitError && (
+            <div className="sticky top-0 z-10 rounded-lg bg-background">
+              <V2AlertBanner className="px-3 py-2">{submitError}</V2AlertBanner>
+            </div>
+          )}
           {editing && (
             <CompanyLogoSection
-              logoUrl={resolvedLogoUrl}
+              logoUrls={logoUrls}
               uploading={uploadingLogo}
-              onSelectFile={(file) => void handleLogoFile(file)}
-              onRemoveLogo={() => setField(CompanyProfileFieldKey.LOGO, "")}
+              onSelectFile={(field, file) => void handleLogoFile(field, file)}
+              onRemoveLogo={(field) => setField(field, "")}
             />
           )}
           {editing ? (

@@ -21,6 +21,18 @@ describe("toInvoiceRow", () => {
     expect(toInvoiceRow(row, "OUT")).toMatchObject({ partner: "Buyer" });
   });
 
+  it.each([null, ""])(
+    "khách cá nhân (tên đơn vị %j): đối tác là tên người mua",
+    (buyerName) => {
+      expect(
+        toInvoiceRow(
+          { id: "1", buyerName, buyerPersonalName: "Nguyễn Văn B" },
+          "OUT",
+        ).partner,
+      ).toBe("Nguyễn Văn B");
+    },
+  );
+
   it("maps pdfSource and pdfError for the original PDF column", () => {
     expect(
       toInvoiceRow({ id: "1", pdfSource: "failed", pdfError: "timeout" }, "IN"),

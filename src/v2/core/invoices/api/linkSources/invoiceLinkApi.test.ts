@@ -67,6 +67,24 @@ describe("invoiceLinkApi", () => {
     });
   });
 
+  it("khách cá nhân: đối tác là tên người mua", async () => {
+    http.get.mockResolvedValueOnce({
+      data: {
+        items: [
+          {
+            id: "c",
+            direction: "OUT",
+            buyerName: null,
+            buyerPersonalName: "Nguyễn Văn B",
+          },
+        ],
+        pagination: { total: 1, page: 1, pageSize: 20, totalPages: 1 },
+      },
+    } as never);
+    const page = await invoiceLinkApi.list({ page: 1, pageSize: 20 });
+    expect(page.items[0].partnerName).toBe("Nguyễn Văn B");
+  });
+
   it("không tìm thì không gửi search", async () => {
     await invoiceLinkApi.list({ page: 1, pageSize: 20 });
     expect(http.get.mock.calls[0][1]).toEqual({

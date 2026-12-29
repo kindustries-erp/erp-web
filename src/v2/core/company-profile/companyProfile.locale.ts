@@ -13,7 +13,12 @@ registerV2ModuleLocale("companyProfile", {
     uploadLogo: "Tải lên",
     uploadingLogo: "Đang tải...",
     removeLogo: "Xóa logo",
-    logoHint: "Hỗ trợ PNG, JPG, WEBP, SVG dung lượng tối đa 5MB.",
+    webLogo: "Logo trên web",
+    webLogoHint:
+      "Thanh điều hướng, icon tab. Nên dùng ảnh vuông. PNG, JPG, WEBP, SVG, tối đa 5MB.",
+    documentLogo: "Logo trên chứng từ",
+    documentLogoHint:
+      "Bản in, PDF, Excel. Để trống thì dùng logo trên web. Chỉ PNG, JPG, tối đa 5MB.",
     accountingSection: "Kế toán",
     accountingRegime: "Chế độ kế toán",
     regime: {
@@ -61,6 +66,7 @@ registerV2ModuleLocale("companyProfile", {
       shortNameMax: "Tên viết tắt tối đa 100 ký tự",
       emailInvalid: "Email không đúng định dạng",
       logoType: "Chỉ hỗ trợ ảnh định dạng PNG, JPG, WEBP hoặc SVG",
+      documentLogoType: "Logo trên chứng từ chỉ hỗ trợ ảnh PNG hoặc JPG",
       logoSize: "Dung lượng logo tối đa 5MB",
     },
   },
@@ -75,7 +81,12 @@ registerV2ModuleLocale("companyProfile", {
     uploadLogo: "Upload",
     uploadingLogo: "Uploading...",
     removeLogo: "Remove logo",
-    logoHint: "Supports PNG, JPG, WEBP, SVG up to 5MB.",
+    webLogo: "Web logo",
+    webLogoHint:
+      "Navigation bar and tab icon. Square images work best. PNG, JPG, WEBP, SVG up to 5MB.",
+    documentLogo: "Document logo",
+    documentLogoHint:
+      "Prints, PDF and Excel. Leave empty to use the web logo. PNG or JPG only, up to 5MB.",
     accountingSection: "Accounting",
     accountingRegime: "Accounting regime",
     regime: {
@@ -125,6 +136,7 @@ registerV2ModuleLocale("companyProfile", {
       shortNameMax: "Short name must be at most 100 characters",
       emailInvalid: "Invalid email format",
       logoType: "Only PNG, JPG, WEBP or SVG images are supported",
+      documentLogoType: "The document logo must be a PNG or JPG image",
       logoSize: "Logo size must not exceed 5MB",
     },
   },

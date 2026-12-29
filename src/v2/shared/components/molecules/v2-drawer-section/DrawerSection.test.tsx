@@ -163,4 +163,15 @@ describe("V2 DrawerSection Molecule", () => {
     const wrapper = wrapperOf();
     expect(wrapper).toHaveClass("flex-1", "min-h-0");
   });
+
+  it("thu gọn trong cột flex chật thì không bị ép thấp hơn header", () => {
+    render(
+      <DrawerSection title="Thu gọn" className="min-h-[18rem]" collapsed>
+        <p>Nội dung</p>
+      </DrawerSection>,
+    );
+    const root = wrapperOf().parentElement;
+    expect(root).toHaveClass("!min-h-[auto]");
+    expect(root).not.toHaveClass("!min-h-0");
+  });
 });

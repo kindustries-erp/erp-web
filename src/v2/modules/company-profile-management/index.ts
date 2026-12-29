@@ -3,6 +3,7 @@ export * from "./hooks/useV2CompanyProfile";
 export {
   CompanyProfileFieldKey,
   resolveCompanyLogoUrl,
+  resolveDocumentLogoUrl,
   type V2CompanyProfile,
   type V2UpdateCompanyProfilePayload,
   type V2UploadCompanyLogoResult,

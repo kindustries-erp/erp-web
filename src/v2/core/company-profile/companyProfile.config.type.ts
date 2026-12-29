@@ -1,3 +1,4 @@
+import type { CompanyLogoField } from "./domain/company-profile.enum";
 import type {
   V2CompanyProfile,
   V2UpdateCompanyProfilePayload,
@@ -9,5 +10,8 @@ export interface CompanyProfileApiAdapter {
   updateProfile: (
     payload: V2UpdateCompanyProfilePayload,
   ) => Promise<V2CompanyProfile>;
-  uploadLogo: (file: File) => Promise<V2UploadCompanyLogoResult>;
+  uploadLogo: (
+    file: File,
+    field: CompanyLogoField,
+  ) => Promise<V2UploadCompanyLogoResult>;
 }
