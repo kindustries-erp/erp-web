@@ -7,11 +7,8 @@ import type {
   InvoiceDebtFlag,
   InvoiceDebtPartnerType,
 } from "../../domain/entities/invoiceDebt";
-import {
-  invoiceDebtsV2Api,
-  type LedgerDebtScope,
-  type PartnerDebtScope,
-} from "../invoiceDebtsApi";
+import type { LedgerDebtScope, PartnerDebtScope } from "../invoiceDebtsApi";
+import { useInvoiceDebtsSource } from "../useInvoiceDebtsSource";
 import { invoiceDebtsKeys } from "./invoiceDebtsKeys";
 
 export function useInvoiceDebtsQuery(
@@ -21,15 +18,12 @@ export function useInvoiceDebtsQuery(
   invoiceFlag: InvoiceDebtFlag = "",
   groupLinks = false,
 ): V2ModuleListData<InvoiceDebt> {
+  const { api, keyOf } = useInvoiceDebtsSource();
   const result = useQuery({
-    queryKey: invoiceDebtsKeys.list(
-      partnerType,
-      query,
-      invoiceFlag,
-      groupLinks,
+    queryKey: keyOf(
+      invoiceDebtsKeys.list(partnerType, query, invoiceFlag, groupLinks),
     ),
-    queryFn: () =>
-      invoiceDebtsV2Api.list(query, partnerType, invoiceFlag, groupLinks),
+    queryFn: () => api.list(query, partnerType, invoiceFlag, groupLinks),
     placeholderData: keepPreviousData,
     staleTime: 30_000,
   });
@@ -49,46 +43,52 @@ export function useInvoiceDebtsQuery(
 }
 
 /** Phân tích công nợ của một đối tác; chỉ gọi khi đối tác có MST. */
-export const usePartnerDebtAnalysisQuery = (scope: PartnerDebtScope | null) =>
-  useQuery({
-    queryKey: invoiceDebtsKeys.partner(
-      scope ?? { taxCode: "", partnerType: "CUSTOMER" },
-      "analysis",
+export const usePartnerDebtAnalysisQuery = (scope: PartnerDebtScope | null) => {
+  const { api, keyOf } = useInvoiceDebtsSource();
+  return useQuery({
+    queryKey: keyOf(
+      invoiceDebtsKeys.partner(
+        scope ?? { taxCode: "", partnerType: "CUSTOMER" },
+        "analysis",
+      ),
     ),
-    queryFn: () => invoiceDebtsV2Api.partnerDebt(scope as PartnerDebtScope),
+    queryFn: () => api.partnerDebt(scope as PartnerDebtScope),
     enabled: Boolean(scope?.taxCode),
   });
+};
 
 export const usePartnerDebtInvoicesQuery = (
   scope: PartnerDebtScope | null,
   page: number,
   pageSize: number,
-) =>
-  useQuery({
-    queryKey: invoiceDebtsKeys.partner(
-      scope ?? { taxCode: "", partnerType: "CUSTOMER" },
-      "invoices",
-      page,
-      pageSize,
-    ),
-    queryFn: () =>
-      invoiceDebtsV2Api.partnerInvoices(
-        scope as PartnerDebtScope,
+) => {
+  const { api, keyOf } = useInvoiceDebtsSource();
+  return useQuery({
+    queryKey: keyOf(
+      invoiceDebtsKeys.partner(
+        scope ?? { taxCode: "", partnerType: "CUSTOMER" },
+        "invoices",
         page,
         pageSize,
       ),
+    ),
+    queryFn: () =>
+      api.partnerInvoices(scope as PartnerDebtScope, page, pageSize),
     enabled: Boolean(scope?.taxCode),
     placeholderData: keepPreviousData,
   });
+};
 
 /** Sổ chi tiết 131/331 của một đối tác; phân trang ở server. */
 export const usePartnerLedgerLinesQuery = (
   scope: LedgerDebtScope,
   page: number,
   pageSize: number,
-) =>
-  useQuery({
-    queryKey: invoiceDebtsKeys.ledger(scope, page, pageSize),
-    queryFn: () => invoiceDebtsV2Api.ledgerLines(scope, page, pageSize),
+) => {
+  const { api, keyOf } = useInvoiceDebtsSource();
+  return useQuery({
+    queryKey: keyOf(invoiceDebtsKeys.ledger(scope, page, pageSize)),
+    queryFn: () => api.ledgerLines(scope, page, pageSize),
     placeholderData: keepPreviousData,
   });
+};

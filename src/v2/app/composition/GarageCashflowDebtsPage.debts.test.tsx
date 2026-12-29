@@ -69,7 +69,7 @@ const summary = (total: number) => ({
   cumulative: total,
 });
 
-describe("Công nợ trong Kế toán Garage", () => {
+describe("Công nợ trong Thu chi & công nợ", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     window.history.replaceState(null, "", "/cashflow-garage?tab=overview");

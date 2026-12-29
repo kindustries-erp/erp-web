@@ -27,7 +27,7 @@ export interface OpexGarageEmbeddedTab {
 }
 
 /**
- * Chi phí vận hành Garage gói thành một tab để trang Kế toán Garage gắn vào. Các tab nhóm chi phí
+ * Chi phí vận hành Garage gói thành một tab để trang Thu chi & công nợ gắn vào. Các tab nhóm chi phí
  * của trang riêng trở thành nhóm lọc nhanh trên thanh công cụ; bảng, drawer, xuất Excel dùng lại nguyên.
  */
 export function useOpexGarageEmbeddedTab(): OpexGarageEmbeddedTab {

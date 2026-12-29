@@ -676,7 +676,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
           {
             id: "cashflow-garage",
             labelKey: "v2.nav.items.garageCashflow",
-            fallback: "Kế toán Garage",
+            fallback: "Thu chi & công nợ",
             icon: Wallet,
             href: "/cashflow-garage",
             isV2: true,
@@ -697,7 +697,7 @@ export const V2_SHELL_SECTIONS: V2ShellSectionDef[] = [
               collection: V2ErpResource.GARAGE,
               action: V2ErpAction.READ,
             },
-            // Đã là tab "Chi phí vận hành" của Kế toán Garage.
+            // Đã là tab "Chi phí vận hành" của Thu chi & công nợ.
             hiddenWhen: {
               collection: V2ErpResource.GARAGE_CASHFLOW,
               action: V2ErpAction.READ,

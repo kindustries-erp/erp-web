@@ -6,6 +6,7 @@ import {
   type DebtGroupCaseRow,
   type DebtGroupCasesResult,
 } from "@/v2/core/debts";
+import { useCanReadDebtInvoices } from "../../hooks/useCanReadDebtInvoices";
 import { DebtGroupPaymentDetails } from "../../components/debt-group-payment-details";
 import {
   applyV2ColumnSummaries,
@@ -22,10 +23,16 @@ import type {
   V2TableQuery,
 } from "@/v2/shared/types/v2-table";
 
-/** Khóa tổng của bảng phiếu theo chiều (theo cột có `summary`); dùng cả cho query đầu tiên của drawer. */
+/**
+ * Khóa tổng của bảng phiếu theo chiều (theo cột có `summary`); dùng cả cho query đầu tiên của drawer.
+ * Luôn hỏi tổng hóa đơn: thiếu quyền thì API trả rỗng và cột không hiện.
+ */
 export const debtCaseSummaryKeys = (direction: DebtDirection) =>
   getV2SummaryKeys(
-    buildDebtCaseColumns((key, fallback) => fallback ?? key, { direction }),
+    buildDebtCaseColumns((key, fallback) => fallback ?? key, {
+      direction,
+      withInvoices: true,
+    }),
   );
 
 export interface DebtGroupCasesTableProps {
@@ -66,10 +73,12 @@ export const DebtGroupCasesTable: React.FC<DebtGroupCasesTableProps> = ({
   filterGroup,
 }) => {
   const { t } = useV2Translation();
+  const withInvoices = useCanReadDebtInvoices();
   const base = React.useMemo(
     () =>
       buildDebtCaseColumns(t, {
         direction,
+        withInvoices,
         renderPaymentDetails: group
           ? (row, party) => (
               <DebtGroupPaymentDetails
@@ -81,7 +90,7 @@ export const DebtGroupCasesTable: React.FC<DebtGroupCasesTableProps> = ({
             )
           : undefined,
       }),
-    [direction, group, t],
+    [direction, group, t, withInvoices],
   );
   const columns = React.useMemo(
     () => applyV2ColumnSummaries(base, data?.summaries),

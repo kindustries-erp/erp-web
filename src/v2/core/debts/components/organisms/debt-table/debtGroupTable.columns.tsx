@@ -18,6 +18,7 @@ import {
   type DebtPaymentDetailsRenderer,
   type DebtTranslate,
 } from "./debtTable.amounts";
+import { withDebtInvoiceColumn } from "./debtTable.invoice";
 
 export interface DebtGroupColumnOptions {
   direction: DebtDirection;
@@ -25,6 +26,8 @@ export interface DebtGroupColumnOptions {
   openGroup: (row: DebtGroupRow) => void;
   /** Popup phiếu thu/chi của ô theo bên; module gọi API. */
   renderPaymentDetails?: DebtPaymentDetailsRenderer<DebtGroupRow>;
+  /** Có cột Hóa đơn (người xem có quyền đọc hóa đơn). */
+  withInvoices?: boolean;
 }
 
 /** Tên hiển thị của nhóm (giữ tên cũ cho nơi đang dùng). */
@@ -47,9 +50,16 @@ export function buildDebtGroupColumns(
     groupBy,
     openGroup,
     renderPaymentDetails,
+    withInvoices,
   }: DebtGroupColumnOptions,
 ): V2Column<DebtGroupRow>[] {
-  if (groupBy === "month") return buildDebtMonthColumns(t, openGroup);
+  if (groupBy === "month")
+    return withDebtInvoiceColumn(
+      buildDebtMonthColumns(t, openGroup),
+      t,
+      direction,
+      withInvoices,
+    );
   const f = (k: string, fb: string) => t(`v2.debts.fields.${k}`, fb);
   const titleLabel = t(`v2.debts.groupBy.${groupBy}`, groupBy);
   const groupLabelSize = groupBy === "vehicle" ? 150 : 210;
@@ -158,7 +168,12 @@ export function buildDebtGroupColumns(
       mobileSlot: "hidden",
       cell: (row) => <V2Text as="span">{row.caseCount}</V2Text>,
     },
-    ...debtMoneyColumns<DebtGroupRow>(t, direction, true, renderPaymentDetails),
+    ...withDebtInvoiceColumn(
+      debtMoneyColumns<DebtGroupRow>(t, direction, true, renderPaymentDetails),
+      t,
+      direction,
+      withInvoices,
+    ),
     ...DEBT_AGING_BUCKETS.map((b) =>
       debtAmountColumn<DebtGroupRow>(b, t(`v2.debts.aging.${b}`, b), {
         size: 130,

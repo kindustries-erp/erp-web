@@ -197,7 +197,7 @@ describe("useV2ShellNavSections", () => {
     );
   });
 
-  it("Chi phí vận hành Garage: ẩn với người mở được Kế toán Garage, còn lại vẫn có mục riêng", () => {
+  it("Chi phí vận hành Garage: ẩn với người mở được Thu chi & công nợ, còn lại vẫn có mục riêng", () => {
     mockAuthState.employee = { email: "ai-test-tao@example.com" };
     const garageIds = () => {
       const { result } = renderHook(() => useV2ShellNavSections());
@@ -215,6 +215,24 @@ describe("useV2ShellNavSections", () => {
     ];
     expect(garageIds()).toContain("cashflow-garage");
     expect(garageIds()).not.toContain("garage-opex");
+  });
+
+  it("Công nợ sổ cái của Garage: ẩn với người mở được Thu chi & công nợ; Đào Trí luôn còn", () => {
+    mockAuthState.employee = { email: "ai-test-tao@example.com" };
+    const idsWith = (collections: string[]) => {
+      mockAuthState.effectivePermissions = collections.map((collection) => ({
+        collection,
+        actions: ["read"],
+      }));
+      const { result } = renderHook(() => useV2ShellNavSections());
+      return result.current.flatMap((s) => flattenIds(s.items));
+    };
+    expect(idsWith(["invoices"])).toContain(
+      "branch:PQ01:invoice-debts-finance",
+    );
+    const both = idsWith(["invoices", "garage_cashflow"]);
+    expect(both).not.toContain("branch:PQ01:invoice-debts-finance");
+    expect(both).toContain("branch:ĐT02:invoice-debts-finance");
   });
 
   it("marks V2 garage pages with isV2 while keeping V1 garage pages unmarked", () => {
@@ -258,7 +276,6 @@ describe("useV2ShellNavSections", () => {
       "/procurement-orders-erp?branch=PQ01",
       "/cashflow-management?branch=PQ01",
       "/invoices-finance?branch=PQ01",
-      "/invoice-debts-finance?branch=PQ01",
       "/journal-entries-finance?branch=PQ01",
       "/financial-statements-finance?branch=PQ01",
       "/fixed-assets-finance?branch=PQ01",

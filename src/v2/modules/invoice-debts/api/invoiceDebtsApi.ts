@@ -8,6 +8,10 @@ import type {
   V2TableQuery,
 } from "@/v2/shared/types/v2-table";
 import { toSummaryKeysParam } from "@/v2/shared/utils/toSummaryKeysParam";
+import {
+  V2_BRANCH_HEADER,
+  V2_BRANCH_STRICT_HEADER,
+} from "@/v2/shared/utils/v2PageBranchScope";
 import { toFetchOptionsResult } from "@/v2/shared/utils/v2FetchOptionsAdapter";
 import {
   debtDirection,
@@ -71,8 +75,21 @@ const toScopeParams = (scope: PartnerDebtScope) => ({
   direction: debtDirection(scope.partnerType),
 });
 
-/** Công nợ V2. Chi nhánh đang xem do `v2HttpClient` gắn vào header, không truyền ở đây. */
-export const invoiceDebtsV2Api = {
+const branchHeaders = (branchId: string | undefined) =>
+  branchId
+    ? {
+        headers: {
+          [V2_BRANCH_HEADER]: branchId,
+          [V2_BRANCH_STRICT_HEADER]: "1",
+        },
+      }
+    : {};
+
+/**
+ * Client công nợ V2. Bỏ trống `branchId` thì chi nhánh của trang do `v2HttpClient` gắn vào header; có
+ * `branchId` thì khóa riêng các request này, dùng khi nhúng vào trang không khóa chi nhánh.
+ */
+export const createInvoiceDebtsApi = (branchId?: string) => ({
   list: async (
     query: V2TableQuery,
     partnerType: InvoiceDebtPartnerType,
@@ -82,6 +99,7 @@ export const invoiceDebtsV2Api = {
     const { data } = await v2HttpClient.get<InvoiceDebtListResultDto>(
       INVOICE_DEBTS_BASE,
       {
+        ...branchHeaders(branchId),
         params: toInvoiceDebtsListParams(
           query,
           partnerType,
@@ -100,6 +118,7 @@ export const invoiceDebtsV2Api = {
     const { data } = await v2HttpClient.get<PendingInvoiceListResultDto>(
       `${INVOICE_DEBTS_BASE}/pending-invoices`,
       {
+        ...branchHeaders(branchId),
         params: {
           partner_type: partnerType,
           page: query.page,
@@ -119,6 +138,7 @@ export const invoiceDebtsV2Api = {
     const { data } = await v2HttpClient.get<LedgerDebtLinesResultDto>(
       `${INVOICE_DEBTS_BASE}/ledger-lines`,
       {
+        ...branchHeaders(branchId),
         params: {
           partner_type: scope.partnerType,
           partner_key: scope.partnerKey,
@@ -139,6 +159,7 @@ export const invoiceDebtsV2Api = {
     const { data } = await v2HttpClient.get<InvoiceDebtColumnOptionsDto>(
       `${INVOICE_DEBTS_BASE}/column-options`,
       {
+        ...branchHeaders(branchId),
         params: {
           partner_type: partnerType,
           invoice_flag: invoiceFlag || undefined,
@@ -157,7 +178,7 @@ export const invoiceDebtsV2Api = {
   partnerDebt: async (scope: PartnerDebtScope): Promise<InvoicePartnerDebt> => {
     const { data } = await v2HttpClient.get<InvoicePartnerDebt>(
       `${INVOICES_BASE}/partner-debt-analytics`,
-      { params: toScopeParams(scope) },
+      { ...branchHeaders(branchId), params: toScopeParams(scope) },
     );
     return data;
   },
@@ -170,6 +191,7 @@ export const invoiceDebtsV2Api = {
     const { data } = await v2HttpClient.get<InvoiceListResponseDto>(
       INVOICES_BASE,
       {
+        ...branchHeaders(branchId),
         params: {
           ...toScopeParams(scope),
           page,
@@ -180,4 +202,7 @@ export const invoiceDebtsV2Api = {
     );
     return data;
   },
-};
+});
+
+export type InvoiceDebtsApi = ReturnType<typeof createInvoiceDebtsApi>;
+export const invoiceDebtsV2Api = createInvoiceDebtsApi();

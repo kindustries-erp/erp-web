@@ -97,5 +97,9 @@ export const debtGroupRow = (
   aging31_60: 4_000_000,
   aging61_90: 6_000_000,
   agingOver90: 0,
+  invoiceRequired: null,
+  invoicedAmount: null,
+  invoiceMissing: null,
+  invoiceStatus: null,
   ...over,
 });

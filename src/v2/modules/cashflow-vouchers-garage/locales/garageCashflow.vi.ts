@@ -1,13 +1,17 @@
 export const garageCashflowVi = {
   page: {
-    title: "Kế toán Garage",
+    title: "Thu chi & công nợ",
     subtitle: "Lập phiếu, duyệt, trừ công nợ; theo dõi phải thu, phải trả",
+  },
+  ledger: {
+    noBranch: "Không tìm thấy chi nhánh của Garage nên chưa xem được sổ cái.",
   },
   tabs: {
     overview: "Tổng quan",
     vouchers: "Thu chi",
     receivable: "Công nợ phải thu",
     payable: "Công nợ phải trả",
+    ledger: "Đối chiếu sổ cái",
     stats: {
       thisWeek: "Tuần này",
       periodGroup: "Trong kỳ",

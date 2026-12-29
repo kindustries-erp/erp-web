@@ -644,7 +644,7 @@ try {
   );
 
   await openPeriodRecon(
-    "G1 Kế toán Garage tab Tổng quan: menu có đối chiếu theo kỳ",
+    "G1 Thu chi & công nợ tab Tổng quan: menu có đối chiếu theo kỳ",
     `${WEB}/cashflow-garage?tab=overview`,
     () =>
       page
@@ -655,7 +655,7 @@ try {
   );
 
   await openPeriodRecon(
-    "G2 Kế toán Garage tab Thu chi: menu có đối chiếu theo kỳ",
+    "G2 Thu chi & công nợ tab Thu chi: menu có đối chiếu theo kỳ",
     `${WEB}/cashflow-garage?tab=vouchers`,
     () =>
       page

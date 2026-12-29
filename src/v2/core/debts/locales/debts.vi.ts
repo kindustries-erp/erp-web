@@ -43,6 +43,20 @@ export const debtsVi = {
     SUPPLIER: "Nhà cung cấp",
     COMMISSION_BROKER: "Hoa hồng",
   },
+  invoice: {
+    column: "Hóa đơn",
+    has: "Đã có",
+    missing: "Còn thiếu hóa đơn",
+    stockHint: "Theo dõi ở đơn mua",
+    status: {
+      NONE: "Chưa có",
+      LINKED: "Đã gắn, chưa cấn",
+      PARTIAL: "Thiếu",
+      FULL: "Đủ",
+      NOT_REQUIRED: "Không cần hóa đơn",
+      REVIEW: "Cần kiểm tra",
+    },
+  },
   scopeTitle: "Hiển thị",
   scope: {
     outstanding: "Còn nợ",

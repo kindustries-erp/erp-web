@@ -37,6 +37,10 @@ const amounts: DebtAmounts = {
   aging31_60: 0,
   aging61_90: 0,
   agingOver90: 0,
+  invoiceRequired: null,
+  invoicedAmount: null,
+  invoiceMissing: null,
+  invoiceStatus: null,
 };
 
 describe("debtGroupBy.rule", () => {
